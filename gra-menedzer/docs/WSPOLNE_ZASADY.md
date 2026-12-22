@@ -57,3 +57,20 @@ Liczby przepisowe trzymaj w jednym module (`przepisyIfab` — sesja 1), importuj
 - iPhone (Safari/PWA nie pozwala zablokować orientacji ze strony): przy starcie meczu w pionie scena meczu renderuje się obrócona o 90° (układ poziomy) — gracz obraca telefon i ma poziomy mecz nawet z włączoną blokadą obrotu; gdy telefon sam przejdzie w poziom — normalny układ poziomy. Krótka podpowiedź „Obróć telefon” tylko przy pierwszym meczu. Dotyk/joystick przeliczane do obróconego układu.
 - Po meczu automatyczny powrót do pionu.
 - Właściciele: sesja 4 (scena, sterowanie, obrót), sesja 7 (plansze/belka w układzie poziomym). Test: zrzuty iPhone 17 Pro Max poziomo + pionowo-obrócone, żaden element poza kadrem.
+
+## 8. PEŁNA LISTA DECYZJI GRACZA (22.12 od 18:01) — każda sesja potwierdza punkt po punkcie
+D1. Wszystko w 4K: każdy element gry A–Z ma źródło 4K (do 4096); profil najwyższy „4K”; słabsze telefony tylko automatycznie obniżają.
+D2. Postać od twarzy do stóp w 4K, zbudowana od zera (stara grafika postaci do wyrzucenia): skóra, pory, włosy, mięśnie, proporcje, dłonie; naturalny ruch.
+D3. Wzorzec 1:1 = nowsze filmy gracza (Gra B); starsze tylko dodatek. Wygląd NASZ — niczego nie kopiujemy (modele, tekstury, UI, logo).
+D4. Silnik i mechanika na najwyższym możliwym poziomie (fizyka ciała przy kontakcie, mocap + motion matching + IK, tłum na GPU, trawa, tkanina, siatka, pogoda, SSGI/AO, TAA, reżyser z powtórkami) — fundament od razu pod ten poziom.
+D5. ZERO kanciastych / zastępczych kształtów na każdym poziomie LOD i w każdym widoku (tłum, budynki, konie, trybuny, ludzie). Rzecz kanciasta = do wymiany, nie do łatania.
+D6. Urządzenie wzorcowe: iPhone 17 Pro Max, 60 kl./s, WebGPU (+WebGL2). Przeglądarka/PWA, bez Unity/Godot, bez kont Apple, wszystko DARMOWE dla gracza i wszystkich. Później darmowy plik instalacyjny Android (APK).
+D7. Darmowe narzędzia faktycznie POBRANE i używane: Blender headless, MakeHuman CC0, Rapier, basisu/KTX2, gltf-transform; mocap tylko z licencją na grę; bez Mixamo, bez zdjęć/skanów cudzych ludzi, bez klatek z filmów w repo.
+D8. Stroje: kołnierz zawsze zapięty pod szyję (zero rozcięcia, zero szpary/skóry przy kołnierzu); opaska kapitana dociśnięta, zero szpary, także w ruchu; korki = prawdziwe buty piłkarskie (nigdy „laczki”), JEDEN właściciel (agent 4K); lajkry nigdy dłuższe niż spodenki; jedna definicja długości spodenek/getrów/rękawów; materiał nie jak sweter; sponsor nadrukiem, nie konturem; spodenki z objętością.
+D9. Ludzie: każdy 100% unikalny (DNA), ten sam każdego dnia i po wczytaniu; juniorzy <18 bez prawdziwych twarzy.
+D10. Mecz automatycznie POZIOMO (menu pionowo), układ 1:1 jak w nowszych filmach, wszystko widoczne (§7).
+D11. Powtórki w 4K 3D (w meczu i po meczu „Zobacz w 3D”).
+D12. Cała gra wg oficjalnych przepisów; NIC NIE ZMYŚLAMY; źródła w README, nie w UI.
+D13. 4 kariery 1:1, jeden organizm; sesje współpracują, zgłaszają i poprawiają cudze błędy (§6); nikt nie robi „swojej wersji”.
+D14. Wszystkie 220 punktów listy muszą wejść do gry; potem etapy do 3.02 i wszystko nowe — pełne obroty.
+D15. Jakość sprawdzana zrzutami przed pokazaniem graczowi; poprawiamy do skutku.
