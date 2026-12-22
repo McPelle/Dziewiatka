@@ -154,6 +154,9 @@
 //     pozycji — bramkarz nie jest lisem pola karnego); generowani zawodnicy — z DNA (stare zapisy bez pola); jedna funkcja
 //     wpływu stylu w meczu w tle / z raportem i na żywo (lis — gole, rozgrywający — asysty, box-to-box — zmęczenie, drybler —
 //     faule rywala); rytuał: opanowanie w obu silnikach, komentarz z tunelu, raport dnia kariery, gest przy wyjściu z tunelu 3D.
+// 72. Łatka 2.1.17 — zniknięte flagi i herby („2120ZniknieteHerby”): prawdziwe napisy flag ze źródeł (Arka „HFA”) wracają na płot
+//     przez węższy filtr napisRealnyDozwolony (te same flagi w obu trybach); herb klubu i rezerwy (= 1. drużyna) identyczny w każdym
+//     widoku i trybie; odznaka 3D bez pustych klatek; strażnicy scripts/inwentarz (spadek = czerwono) i scripts/herby-audyt.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -1271,7 +1274,7 @@ async function sekcjaP5Swiat() {
 async function sekcjaP2() {
   console.log("31. Paczka P2 — kibice (filtr, Do boju Polsko, nazwy grup), marki i unikalny sprzęt — jeden silnik");
   const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-  const { napisFlagiDozwolony } = await import("../../src/engine/kibiceRelacje");
+  const { napisFlagiDozwolony, napisRealnyDozwolony } = await import("../../src/engine/kibiceRelacje");
   const { planOpraw } = await import("../../src/engine/oprawy");
   const { kulturaTrybun } = await import("../../src/engine/flagi");
   const { rejestrujSwiatSprzetu, sprzetZRejestru, statystykaRejestru, przydzial, wyczyscPamiecSprzetu } = await import("../../src/engine/generatorKorkow");
@@ -1291,7 +1294,7 @@ async function sekcjaP2() {
   ok(o1 === o2, "plan opraw (hasła, hasze projektów) identyczny w obu trybach");
   const fl = (s: typeof zs) => JSON.stringify(liga.map((k) => kulturaTrybun(s, s.kluby[k]).flagi.map((f) => f.tekst)));
   ok(fl(zs) === fl(ms), "flagi kibiców (prawdziwe nazwy grup) identyczne w obu trybach");
-  ok(liga.every((k) => kulturaTrybun(zs, zs.kluby[k]).flagi.every((f) => napisFlagiDozwolony(f.tekst))), "napisy flag przechodzą filtr treści (zasada 40)");
+  ok(liga.every((k) => kulturaTrybun(zs, zs.kluby[k]).flagi.every((f) => (f.realna || ["klub", "dzielnica", "fanklub", "zgoda"].includes(f.typ) ? napisRealnyDozwolony(f.tekst, f.typ) : napisFlagiDozwolony(f.tekst)))), "napisy flag przechodzą filtr treści (zasada 40; prawdziwe nazwy — filtr 2.1.17)");
   const spr = (s: typeof zs) => { wyczyscPamiecSprzetu(); cisza(() => rejestrujSwiatSprzetu(s as never, new Date(s.sezon, 7, 1))); const p = przydzial("buty"); return { st: statystykaRejestru("buty"), h: JSON.stringify([...p].sort()) }; };
   const a = spr(zs), b = spr(ms);
   ok(a.h === b.h && a.st.spojny && a.st.osob === a.st.sygnatur, `przydział sprzętu (globalny rejestr) identyczny w obu trybach, ${a.st.osob} osób = ${a.st.sygnatur} sygnatur`);
@@ -2829,6 +2832,49 @@ async function sekcja2116HistoriaHaliPlazy() {
   ok(/PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam panel w obu trybach kariery (1:1)");
 }
 
+async function sekcja2120ZniknieteHerby() {
+  console.log("\n72. Łatka 2.1.17 — przywrócone prawdziwe flagi kibiców (HFA…), inwentarz gry, audyt herbów A–Z (rezerwy = herb 1. drużyny, odznaka 3D bez pustych klatek) — 4 kariery 1:1");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { kulturaTrybun } = await import("../../src/engine/flagi");
+  const { napisRealnyDozwolony, napisFlagiDozwolony } = await import("../../src/engine/kibiceRelacje");
+  const { wczytajFlagiKibicow } = await import("../../src/engine/flagiRealne");
+  await import("../herby-brakujace/png"); // require(*.png) w Node — jak w testerach herbów
+  const { kluczHerbu, nazwaPierwszejDruzyny } = await import("../../src/ui/herbKlucz");
+  const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
+  await wczytajFlagiKibicow();
+  // filtr: oryginalne nazwy grup wracają, treści zakazane dalej nie
+  ok(napisRealnyDozwolony("HFA (Hooligans From Arka)", "ekipa") && napisRealnyDozwolony("Hooligans From Arka", "haslo") && napisRealnyDozwolony("FANKLUB Bolszewo", "fanklub") && napisRealnyDozwolony("FANKLUB Józefów", "fanklub") && napisRealnyDozwolony("Ultras Broń Radom", "grupa"),
+    "prawdziwe napisy ze źródeł (HFA, fankluby z miejscowości, nazwa klubu) przechodzą filtr 2.1.17");
+  ok(!napisRealnyDozwolony("Jude Gang", "ekipa") && !napisRealnyDozwolony("White Power 88", "grupa") && !napisRealnyDozwolony("kurwa mać", "haslo") && !napisRealnyDozwolony("Bóg i ojczyzna", "haslo") && !napisFlagiDozwolony("HOOLIGANS CREW '99"),
+    "obelgi etniczne, szyfry skrajnych ugrupowań, wulgaryzmy, hasła religijne/polityczne — dalej zakazane; napisy WYMYŚLANE przez grę — pełny filtr P2");
+  // Arka Gdynia i Arka II Gdynia (IV liga pomorska) — flagi „HFA” na płocie w świecie menedżera i w kreatorze kariery zawodnika
+  ustawZiarno(7272); const mp = cisza(() => nowaGra("Trener 72", SCIEZKI.find((x) => x.id === "pomorskie-gdansk")!));
+  ustawZiarno(7272); const zp = cisza(() => swiatDlaKreatora("pomorskie-gdansk"));
+  const arka = (st: typeof mp, n: string) => Object.values(st.kluby).find((k) => k.nazwa === n)!;
+  for (const n of ["Arka Gdynia", "Arka II Gdynia"]) {
+    const fm = kulturaTrybun(mp, arka(mp, n)).flagi.map((f) => f.tekst), fz = kulturaTrybun(zp, arka(zp, n)).flagi.map((f) => f.tekst);
+    ok(fm.includes("HFA (Hooligans From Arka)") && JSON.stringify(fm) === JSON.stringify(fz), `${n}: flaga „HFA (Hooligans From Arka)” na płocie, identyczne flagi w obu trybach (${fm.length})`);
+  }
+  // herby: ten sam klucz w obu trybach; rezerwa = herb pierwszej drużyny w każdym widoku (lista, podgląd po nazwie, historia bez świata)
+  let roz = 0, rez = 0, rezZle = 0;
+  for (const k of Object.values(mp.kluby)) {
+    const kz = Object.values(zp.kluby).find((x) => x.nazwa === k.nazwa && x.miasto === k.miasto); if (kz && kluczHerbu(kz) !== kluczHerbu(k)) roz++;
+    const p = nazwaPierwszejDruzyny(k.nazwa); if (!p) continue; const kp = kluczHerbu({ nazwa: p } as never); if (!kp) continue; rez++;
+    const z1 = herbDlaNazwy(mp, k.nazwa), z2 = herbDlaNazwy(undefined, k.nazwa);
+    const kl = (h: typeof z1) => (h.typ === "klub" ? kluczHerbu(h.klub) : h.typ === "plik" ? h.klucz : undefined);
+    if (kluczHerbu(k) !== kp || kl(z1) !== kp || kl(z2) !== kp) rezZle++;
+  }
+  ok(roz === 0, "herb każdego klubu identyczny w świecie menedżera i zawodnika");
+  ok(rez > 5 && rezZle === 0, `rezerwy (${rez}) — herb pierwszej drużyny w każdym widoku (Arka II Gdynia → ${kluczHerbu(arka(mp, "Arka II Gdynia"))})`);
+  // odznaka 3D herbu: pusta klatka nie trafia do pamięci, pusta z pamięci → render od nowa, błąd obrazu → herb 2D
+  ok(/pokrycie\(klatkaObrazu\)/.test(czytaj("src/ui/obraz3d/przedmiot.ts")) && /obrazWidoczny\(z\)/.test(czytaj("src/ui/obraz3d/obrazPrzedmiotu.ts")) && /WERSJA_OBRAZU_PRZEDMIOTU = 2/.test(czytaj("src/ui/obraz3d/obrazPrzedmiotu.ts")) && /onError=\{\(\) => setZly\(obraz\)\}/.test(czytaj("src/ui/obraz3d/Przedmiot3D.tsx")),
+    "herb-odznaka 3D: bez pustych klatek (kontekst WebGL zabrany w trakcie renderu) i z zapasem 2D przy błędzie obrazu");
+  // 4 kariery: jedna funkcja flag i herbów (mecz symulowany i grany menedżera, mecz symulowany i grany zawodnika)
+  ok(!KZ.some((f) => /function\s+(kulturaTrybun|kluczHerbu|herbDlaNazwy|napisRealnyDozwolony)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnych kopii flag i wyboru herbu");
+  ok(/kulturaTrybun\(/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /kulturaTrybun\(/.test(czytaj("src/engine/kibice.ts")), "flagi płotu z kulturaTrybun w meczu granym (MeczNaZywo) i w symulacji dnia (kibice) — wspólne dla obu karier");
+  ok(fs.existsSync(path.join(GRA, "scripts/inwentarz/wzorzec.json")) && fs.existsSync(path.join(GRA, "scripts/herby-audyt/tester.ts")), "strażnicy: inwentarz gry (spadek = czerwono) i audyt herbów A–Z istnieją");
+}
+
 async function sekcja2119FauleFutsal() {
   console.log("\n69. Łatka 2.1.17 — hala (tylko dodatek): przepisy futsalu — faule akumulowane (od 6. faulu rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik");
   const FP = await import("../../src/engine/futsalPlaza");
@@ -2997,7 +3043,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -27,6 +27,8 @@ latka116/tester.ts
 latka206/tester.ts
 kalendarz-zawodnika/tester.ts
 herby-wyszukiwanie/tester.ts
+herby-audyt/tester.ts
+inwentarz/tester.ts
 latka203/tester.ts
 latka205/tester.ts
 latka19/tester.ts
