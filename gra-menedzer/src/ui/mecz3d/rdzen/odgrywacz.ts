@@ -133,8 +133,8 @@ export class Odgrywacz {
     // obieg przed akcją (tryb pełny: do wypełnienia minuty; skrót: najwyżej 1). Podział między drużyny wg posiadania
     // z silnika w tej minucie; zmiana drużyny = przechwyt podania (podanie niecelne). Ostatnia faza: drużyna z początku sekwencji.
     const czasSek = this.szacujCzas(sek);
-    const budzet = this.o.tryb === "pelny" ? 60 * (this.o.efektywny ?? 0.6) - czasSek : 3;
-    const ile = this.o.tryb === "pelny" ? Math.max(0, Math.round(budzet / 4.1)) : budzet > 2 && this.los.n() < 0.5 ? 1 : 0;
+    const budzet = this.o.tryb === "pelny" ? 60 * (this.o.efektywny ?? 0.72) - czasSek : 3;
+    const ile = this.o.tryb === "pelny" ? Math.max(0, Math.round(budzet / 4.8)) : 0;
     const sd0 = this.sd(sek[0].nosnik) ?? this.ostSd ?? 0, teraz = this.ostSd ?? sd0;
     const udz = w.pos === undefined ? 0.5 : kl(w.pos, 0, 1), ileD = Math.round(ile * udz), ileG = ile - ileD;
     const fazy: { sd: Strona; ile: number }[] = [];
@@ -142,11 +142,28 @@ export class Odgrywacz {
     if (teraz === sd0) { const p1 = Math.floor(ileS(sd0) / 2); fazy.push({ sd: sd0, ile: p1 }, { sd: inna(sd0), ile: ileS(inna(sd0)) }, { sd: sd0, ile: ileS(sd0) - p1 }); }
     else fazy.push({ sd: teraz, ile: ileS(teraz) }, { sd: sd0, ile: ileS(sd0) });
     for (const f of fazy) if (f.ile > 0) this.zadania.push({ r: "obieg", ile: f.ile, sd: f.sd });
-    // przejście do początku sekwencji
-    const p0 = sek[0];
-    if (p0.nosnik && p0.nosnik !== this.przy) this.zadania.push({ r: "kopnij", kto: "?", cel: [XM(p0.x), R, ZM(p0.y)], ziemia: true, odbiorca: p0.nosnik, i: 0 });
-    if (p0.zdarzenie && SFG.has(p0.zdarzenie)) this.zadania.push({ r: "przerwa", s: this.przerwa(p0.zdarzenie), typ: p0.zdarzenie as RodzajZdarzenia3D, kto: p0.nosnik, gdzie: [XM(p0.x), ZM(p0.y)], i: 0 });
-    for (let i = 1; i < sek.length; i++) {
+    // tryb skrótu (mecz z grą, zegar 12–15× szybciej — FILMY_ANALIZA §7.1): grany jest decydujący fragment minuty —
+    // od dwóch zagrań przed pierwszym zdarzeniem (strzał, faul, stały fragment, spalony), a minuta bez zdarzeń to ostatnie
+    // 1–2 zagrania. Wszystkie strzały i zdarzenia z silnika zostają (parytet 140), pominięte są tylko podania w środku pola.
+    let k0 = 0;
+    if (this.o.tryb === "skrot") {
+      let pierwsze = -1;
+      for (let i = 1; i < sek.length; i++) if (this.plan.odcinki[i].strzal || sek[i].zdarzenie || sek[i - 1].zdarzenie) { pierwsze = i; break; }
+      k0 = pierwsze >= 0 ? Math.max(0, pierwsze - 1) : Math.max(0, sek.length - 2);
+    }
+    // skrót, minuta bez zdarzeń: jedno podanie (≤ 25 m) w stronę miejsca, w którym silnik kończy minutę, do zawodnika,
+    // który ma piłkę na końcu minuty (posiadanie zgodne z silnikiem); zegar biegnie 12–15× szybciej niż gra
+    if (this.o.tryb === "skrot" && k0 === Math.max(0, sek.length - 2) && !sek.some((p, i) => i > 0 && (p.zdarzenie || this.plan!.odcinki[i].strzal))) {
+      const ost = sek[sek.length - 1], tx = XM(ost.x), tz = ZM(ost.y), bx = this.pilka.p[0], bz = this.pilka.p[2], dd = Math.hypot(tx - bx, tz - bz), k = dd > 25 ? 25 / dd : 1;
+      if (ost.nosnik && this.ciala.has(ost.nosnik) && ost.nosnik !== this.przy) this.zadania.push({ r: "kopnij", kto: "?", cel: [bx + (tx - bx) * k, R, bz + (tz - bz) * k], ziemia: true, odbiorca: ost.nosnik, i: sek.length - 1 });
+      return;
+    }
+    // przejście do początku (granego fragmentu) sekwencji
+    const p0 = sek[k0];
+    // wznowienie (wolny, rożny, aut, karny): piłka jest poza grą — ustawiana na miejscu wznowienia, bez podania przejściowego
+    if (p0.nosnik && p0.nosnik !== this.przy && !(p0.zdarzenie && SFG.has(p0.zdarzenie))) this.zadania.push({ r: "kopnij", kto: "?", cel: [XM(p0.x), R, ZM(p0.y)], ziemia: true, odbiorca: p0.nosnik, i: k0 });
+    if (p0.zdarzenie && SFG.has(p0.zdarzenie)) this.zadania.push({ r: "przerwa", s: this.przerwa(p0.zdarzenie), typ: p0.zdarzenie as RodzajZdarzenia3D, kto: p0.nosnik, gdzie: [XM(p0.x), ZM(p0.y)], i: k0 });
+    for (let i = k0 + 1; i < sek.length; i++) {
       const a = sek[i - 1], b = sek[i], od = this.plan.odcinki[i];
       const kto = a.nosnik ?? "?";
       const cel: V3 = [XM(b.x), R + Math.max(0, b.hk ?? 0), ZM(b.y)];
@@ -214,6 +231,15 @@ export class Odgrywacz {
     if (this.lot?.odbiorca) { syt.odbiorca = this.lot.odbiorca; syt.celPodania = [this.lot.cel[0], this.lot.cel[2]]; syt.czasDoCelu = Math.max(0.1, this.lot.T - (this.t - this.lot.t0)); }
     const z = this.zadania[0];
     if (z && z.r === "kopnij" && z.odbiorca && !this.lot) { syt.odbiorca = z.odbiorca; syt.celPodania = [z.cel[0], z.cel[2]]; syt.czasDoCelu = (z.T ?? 1.5) + 0.5; }
+    // kolejni odbiorcy z kolejki zadań (do 3 zagrań naprzód) zaczynają wybieganie na swoje miejsca — czas do zagrania szacowany
+    const wyb = new Map<string, [number, number, number]>(); let tNap = 0.4;
+    for (const z of this.zadania.slice(0, 5)) {
+      if (z.r === "przerwa") break;
+      if (z.r === "kopnij") { tNap += (z.jT ?? 1) * 1.2 + 0.3; if (z.odbiorca && z.odbiorca !== syt.odbiorca && !wyb.has(z.odbiorca)) wyb.set(z.odbiorca, [z.cel[0], z.cel[2], tNap]); }
+      else if (z.r === "prowadz") tNap += 1.2;
+      if (wyb.size >= 3) break;
+    }
+    syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
   }
@@ -249,7 +275,8 @@ export class Odgrywacz {
     if (odb && dtl > 0.15) {
       const d = Math.hypot(odb.p[0] - p.p[0], odb.p[1] - p.p[2]);
       // zasięg przyjęcia: noga/klatka ~1,1 m; przy piłce mijającej odbiorcę (wypad, krok w bok) do 2 m — MODEL
-      const zasieg = p.p[1] < 1.2 ? 2.0 : 1.3;
+      // w trybie skrótu po czasie zagrania odbiorca „wychodzi do piłki” z dalszej odległości (wypad, przyjęcie w biegu)
+      const zasieg = (p.p[1] < 1.2 ? 2.0 : 1.3) + (this.o.tryb === "skrot" && dtl > this.lot.T ? 2.5 : 0);
       if (d < zasieg && p.p[1] < 2.6) { odb.p = [odb.p[0] + (p.p[0] - odb.p[0]) * 0.35, odb.p[1] + (p.p[2] - odb.p[1]) * 0.35]; this.przyjmij(odb); return; }
     }
     // strzał: obrona bramkarza / koniec lotu
@@ -262,7 +289,8 @@ export class Odgrywacz {
         p.v = [-p.v[0] * 0.25, Math.abs(p.v[1]) * 0.3 + 1.5, p.v[2] * 0.3 + (p.p[2] >= 0 ? 4 : -4)]; this.lot = null; // piąstkowanie
         return;
       }
-      if (dtl > this.lot.T + 1.2) { this.lot = null; return; }
+      if (dtl > this.lot.T + (this.o.tryb === "skrot" ? 0.5 : 1.2)) { this.lot = null; return; }
+    } else if (!odb && dtl > this.lot.T + 0.3) { this.lot = null; // zagranie bez odbiorcy (wybicie, piłka do linii): dalej toczy się wolna
     } else if (dtl > this.lot.T + 1.6) {
       // nikt nie przyjął w czasie (przeszkoda): najbliższy z drużyny odbiorcy dobiega — przyjęcie z opóźnieniem
       if (odb) { odb.cel = [p.p[0], p.p[2]]; odb.celV = odb.vMax; if (dtl > this.lot.T + 3.5) { odb.p = [p.p[0] - odb.h[0] * 0.5, p.p[2] - odb.h[1] * 0.5]; this.przyjmij(odb); } }
@@ -358,7 +386,8 @@ export class Odgrywacz {
     if (!T && !z.v) T = czasZagrania(dAkt, z.h ?? 0, false, 0) * (z.jT ?? 1);
     // odbiorca musi zdążyć do miejsca przyjęcia: zagranie wolniejsze, gdy jest daleko (podający „czeka” na wbiegającego)
     const odbC = z.odbiorca ? this.ciala.get(z.odbiorca) : undefined;
-    if (T && odbC) T = Math.max(T, Math.hypot(odbC.p[0] - cel[0], odbC.p[1] - cel[2]) / (0.85 * odbC.vMax) + 0.25);
+    // (tryb skrótu: najwyżej +0,8 s — odbiorca wybiega wcześniej, a resztę dystansu nadrabia wypadem do piłki)
+    if (T && odbC) T = Math.max(T, Math.min(this.o.tryb === "skrot" ? T + 0.8 : 99, Math.hypot(odbC.p[0] - cel[0], odbC.p[1] - cel[2]) / (0.85 * odbC.vMax) + 0.25));
     let wyn = celuj({ start, cel, T, v: z.v, krec: z.krec, rotacja: z.rot, ziemia: z.ziemia }, this.warunki);
     // granica prędkości zagrania (MODEL: podanie po ziemi ≤ 26 m/s, górą ≤ 30 m/s, strzał ≤ 33 m/s) — gdy piłka zeszła z toru
     const vMax = z.v ? 33 : z.ziemia ? 26 : 30, sp0 = Math.hypot(...wyn.v);

@@ -164,3 +164,14 @@ wychodzi zawyżona (próg kontaktu stopy 13 cm łapie prawie każdą klatkę —
 klipu. Animacji z motion matchingu NIE włączam jeszcze w scenie (zostaje dotychczasowe `animuj`), dopóki laboratorium ruchu nie
 pokaże poślizgu < 3 cm na krok. Następne kroki: więcej klipów (CMU 69_xx bok/tył, 16_xx zwroty, ACCAD, 100STYLE), przeniesienie
 rotacji na rig modelu (retarget z pozy T z klatki 0), kontakt stopy z prędkości.
+
+## Tempo meczu z grą (FILMY_ANALIZA §7.1: zegar 12–15× szybciej niż czas rzeczywisty)
+- Tryb skrótu gra decydujący fragment minuty silnika: od zagrania przed pierwszym zdarzeniem (strzał, faul, stały fragment,
+  spalony). Minuta bez zdarzeń to jedno podanie (≤ 25 m) do zawodnika, który ma piłkę na końcu minuty. Przed wznowieniem piłka
+  jest ustawiana na miejscu (piłka poza grą), bez podania przez pół boiska. Kolejni odbiorcy z sekwencji silnika wybiegają
+  na swoje miejsca od startu minuty (ruch bez piłki pod podanie).
+- Wynik: z 25 s gry na minutę (2,4×) do **7,3 s gry na minutę, czyli ok. 8×** (zegar stoi na przerwach). Parytet i strażniki
+  bez zmian (0 błędów). **Do zrobienia: 12–15×.** Następny krok to krótsze podania przejściowe między minutami (silnik zaczyna
+  minutę w innym miejscu boiska niż poprzednia; średnie podanie ma dziś 31 m).
+- Tryb pełny (laboratorium) po zmianie: podania 958, celność 82%, dystans 9,8 km, bieg > 20 km/h 717 m, sprinty 35 (w normie,
+  bliżej dolnych granic). Parytet 0 błędów.

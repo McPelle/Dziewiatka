@@ -17,6 +17,7 @@ export interface SytuacjaAI {
   /** id zawodnika przy piłce i odbiorcy podania w locie */ przy?: string; odbiorca?: string;
   /** punkt i czas dojścia podania w locie — odbiorca biegnie tam */ celPodania?: [number, number]; czasDoCelu?: number;
   /** czas meczu [s] — drobne korekty ustawienia (zawodnik nie stoi jak słup) */ t?: number;
+  /** wybiegnięcia pod podania tej minuty (kolejni odbiorcy z sekwencji silnika): id → [x, z, czas do zagrania s] */ wybiegi?: Map<string, [number, number, number]>;
   /** zawodnicy sterowani przez kogoś innego (gracz joystickiem, skrypt akcji) — AI ich nie rusza */ wolni?: Set<string>;
 }
 
@@ -75,6 +76,10 @@ export function krokAI(druz: [StanDruzynyAI, StanDruzynyAI], syt: SytuacjaAI) {
         continue;
       }
       if (c.bramkarz) { bramkarz(c, d.kier, syt.pilka); continue; }
+      const wb = syt.wybiegi?.get(c.id);
+      if (wb) { // ruch bez piłki pod podanie, które zaraz do niego pójdzie (miejsce z sekwencji silnika)
+        c.cel = [wb[0], wb[1]]; c.celV = Math.min(c.vMax, dyst(c.p, wb) / Math.max(0.6, wb[2]) + 1.2); continue;
+      }
       const [sg, sb] = SLOT_XY[z.slot] ?? [40, 50];
       // głębokość: slot 19–76 → [linia, linia + dlug] (blok), przesunięcie bloku za piłką
       const t = kl((sg - 19) / 57, 0, 1);
