@@ -197,3 +197,13 @@ Zdarzenia liczone z hasza meczu / ziarna meczu; strumień losowania wyniku się 
 * **P18** — `raport.numerPrzepisu`: numer przepisu przy każdym wpisie (relacja `ui/mecz/Relacja.tsx`, raport dnia).
 * **P21** — `sedziaDoSymulacji` zwraca też `faule` i `korzysc` (jak `sedziaNaZywo`); mecz symulowany liczy z nich faule i korzyść.
 * **P22** — `Wynik.sedzia.klubowi`: w klasach A–C, gdy kolegium deleguje samego sędziego, relacja pokazuje asystentów klubowych.
+
+## 2.1.22 — domknięcie luk 2.1.20
+
+* **P17 / Przepis 12.3** — `mecz.ts: kartkaProcedury` (napomnienia proceduralne meczu symulowanego): zawodnik już wykluczony nie
+  dostaje kartki; druga żółta w meczu → czerwona („druga żółta — pauza 1 kol.”, pauza +1, kara jak za czerwoną), jak `dajKartke` na żywo.
+* **P15** — podejrzenie wstrząśnienia w meczu symulowanym (`przebieg.ocenaGlowySym`, `wraca = false`) nadaje prawdziwy uraz
+  „wstrząśnienie mózgu” przez `urazy.nadajUraz` (7–15 dni z hasza meczu — ten sam zakres co `lista2Reszta/naZywo`; fazy powrotu
+  do gry z modelu urazów, bez zmian w module zdrowia). `doliczony.minutyZZdarzen` nie liczy tej kontuzji drugi raz (2,5 min za ocenę).
+* Kalibracja na żywo II liga: `modelWyniku.NA_ZYWO.korekta[2]` 0,814 → 0,835 (symulator, 8 sezonów: 2,75 gola/mecz, norma 2,6–3,0).
+  Szybki model bez zmian (korekta działa tylko w meczu minutowym).

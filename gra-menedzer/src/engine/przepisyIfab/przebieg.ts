@@ -44,11 +44,12 @@ export const tekstWyrownania = (ile: number) => ile < 11 ? `po czerwonych kartka
 
 /** P15 (IFAB — protokół urazów głowy; lista2Reszta/naZywo w meczu na żywo): zderzenie głowami z oceną przy linii.
  *  Częstość i odsetek powrotów jak na żywo (≈1 na 12 meczów, 68% wraca po ocenie). Mecz symulowany: wpis protokołu i 2,5 min
- *  doliczone (uraz z pauzą — z modelu kontuzji meczu, jak dotąd). Zmiany „wstrząśnieniowe” poza limitem tylko w rozgrywkach,
+ *  doliczone; przy podejrzeniu wstrząśnienia (2.1.22) — prawdziwy uraz „wstrząśnienie mózgu” 7–15 dni jak na żywo
+ *  (lista2Reszta/naZywo), nadany przez urazy.nadajUraz (fazy powrotu: trening indywidualny → pełny → gra, jak każdy uraz). Zmiany „wstrząśnieniowe” poza limitem tylko w rozgrywkach,
  *  które przyjęły protokół (PROTOKOL_WSTRZASNIEN). */
-export function ocenaGlowySym(klucz: string): { min: number; j: 0 | 1; wraca: boolean } | null {
+export function ocenaGlowySym(klucz: string): { min: number; j: 0 | 1; wraca: boolean; dni: number } | null {
   const x = h32(`${klucz}|glowa`) / 4294967296; if (x >= 1 / 12) return null;
-  return { min: 3 + (h32(`${klucz}|glowaMin`) % 87), j: (h32(`${klucz}|glowaJ`) & 1) as 0 | 1, wraca: x < 0.68 / 12 };
+  return { min: 3 + (h32(`${klucz}|glowaMin`) % 87), j: (h32(`${klucz}|glowaJ`) & 1) as 0 | 1, wraca: x < 0.68 / 12, dni: 7 + (h32(`${klucz}|glowaDni`) % 9) };
 }
 export const DOLICZ_GLOWA = 2.5;
 export const tekstOcenyGlowy = (wraca: boolean, poziom: number) => {

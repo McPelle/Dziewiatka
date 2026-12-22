@@ -925,9 +925,15 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
     // rzut karny (Przepis 14): wykorzystany z planu goli + (warunkowo) niewykorzystany — przebieg z tego samego modelu
     const kartkaProcedury = (id: string, j: number, min: number, powod: string) => {
       const z = s.zawodnicy[id]; if (!z) return; const d = strony[j].d, pz = s.kluby[d.klubId].poziom;
-      z.kartki++; if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
+      // 2.1.22 (Przepis 12.3, jak dajKartke na żywo): zawodnik wcześniej wykluczony nie dostaje kartki; druga żółta w meczu = czerwona
+      const wczesniej = [...zdarzenia, ...nowe].filter((e) => e.zawodnikId === id && e.min <= min);
+      if (wczesniej.some((e) => e.typ === "czerwona")) return;
+      const druga = wczesniej.some((e) => e.typ === "zolta");
+      z.kartki++; if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, druga ? "czerwona" : "zolta");
       { const kz = karaZolta(pz, z.kartki); s.kluby[d.klubId].kasa -= kz; if (d.klubId === s.mojKlub) karaMoja += kz; }
       nowe.push({ min, klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta — ${powod}` });
+      if (druga) { z.zawieszenie += 1; const kc = KARA_CZERWONA[Math.min(8, pz - 1)]; s.kluby[d.klubId].kasa -= kc; if (d.klubId === s.mojKlub) karaMoja += kc;
+        nowe.push({ min, klubId: d.klubId, typ: "czerwona", zawodnikId: z.id, opis: "druga żółta — pauza 1 kol." }); }
       if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); nowe.push({ min: 90, klubId: d.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
     };
     for (const [id, j, min] of bezZgody) kartkaProcedury(id, j, min, "wejście na boisko bez zgody sędziego"); // P17 (Przepis 3.9 / 12)
@@ -1071,7 +1077,12 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   }
   if (zZdarzeniami && doliczony) { const og = ocenaGlowySym(`${s.sezon}:${s.kolejka}:${dom.klubId}:${gosc.klubId}`); // P15: protokół urazów głowy (wpis + czas)
     if (og) { const nb = [...(og.j === 0 ? pD : pG).naBoisku].filter((x) => s.zawodnicy[x]?.poz !== "BR"); const id = nb.length ? nb[h32mecz(`${dom.klubId}|${gosc.klubId}|${og.min}`) % nb.length] : "";
-      zdarzenia.push({ min: og.min, klubId: og.j === 0 ? dom.klubId : gosc.klubId, typ: "przepis", zawodnikId: id, opis: tekstOcenyGlowy(og.wraca, pozMeczu) }); zdarzenia.sort((a, b) => a.min - b.min); } }
+      const kid = og.j === 0 ? dom.klubId : gosc.klubId;
+      zdarzenia.push({ min: og.min, klubId: kid, typ: "przepis", zawodnikId: id, opis: tekstOcenyGlowy(og.wraca, pozMeczu) });
+      const zg = s.zawodnicy[id]; // 2.1.22 P15: podejrzenie wstrząśnienia → uraz z protokołem powrotu (ten sam typ i zakres dni co na żywo)
+      if (zg && !og.wraca && !zdarzenia.some((e) => e.typ === "kontuzja" && e.zawodnikId === id)) { nadajUraz(s, zg, "wstrząśnienie mózgu", og.dni); zg.urazy = (zg.urazy ?? 0) + 1;
+        zdarzenia.push({ min: og.min, klubId: kid, typ: "kontuzja", zawodnikId: id, opis: `wstrząśnienie mózgu — ok. ${og.dni} dni` }); }
+      zdarzenia.sort((a, b) => a.min - b.min); } }
   if (zZdarzeniami && doliczony) { const ch = chlodzenieMeczu(s, dom.klubId, org2120); // P12: przerwy na schłodzenie — ten sam warunek i czas co na żywo
     if (ch) { for (const mn of ch.minuty) zdarzenia.push({ min: mn, klubId: dom.klubId, typ: "przepis", zawodnikId: "", opis: tekstChlodzenia(ch.czasMin) }); zdarzenia.sort((a, b) => a.min - b.min); } }
   if (zZdarzeniami && doliczony) { // ostateczny doliczony: wszystkie zdarzenia (także przepisy 2026/27 i protokół VAR) — jak dolicz() na żywo

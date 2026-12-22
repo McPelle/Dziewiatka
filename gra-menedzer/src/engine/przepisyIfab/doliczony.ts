@@ -20,7 +20,7 @@ export function minutyZZdarzen(zd: readonly Zdarzenie[], varCzas: (e: Zdarzenie)
     const j = e.min <= 45 ? 0 : 1; let t = 0;
     if (e.typ === "gol" || e.typ === "samoboj") t = DOLICZ.gol;
     else if (e.typ === "zmiana") t = e.min === 45 || e.min === 46 ? 0 : DOLICZ.zmiana;
-    else if (e.typ === "kontuzja") t = DOLICZ.uraz;
+    else if (e.typ === "kontuzja") t = /^wstrząśnienie mózgu/.test(e.opis) && zd.some((x) => x.typ === "przepis" && x.zawodnikId === e.zawodnikId && x.min === e.min && /ocena urazu głowy/.test(x.opis)) ? 0 : DOLICZ.uraz; // P15: czas liczy ocena przy linii (2,5 min), jak na żywo
     else if (e.typ === "zolta") t = /gra na czas|opóźnianie/.test(e.opis) ? DOLICZ.naCzas : DOLICZ.zolta;
     else if (e.typ === "czerwona") t = DOLICZ.czerwona;
     else if (e.typ === "przepis") t = /zszedł na minutę/.test(e.opis) ? DOLICZ.opieka : /powtórka/.test(e.opis) ? DOLICZ.powtorkaKarnego : /ocena urazu głowy/.test(e.opis) ? DOLICZ_GLOWA : minutyChlodzenia(e.opis);

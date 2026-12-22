@@ -75,6 +75,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.22
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Druga żółta kartka za wejście na boisko bez zgody sędziego (i inne napomnienia przy stałych fragmentach) daje… | `parytet-trybow (74)` [łańcuch] |
+| 2 | Wstrząśnienie mózgu w meczu symulowanym to prawdziwy uraz: zawodnik pauzuje 1–2 tygodnie i wraca etapami jak… | `parytet-trybow (74)` [łańcuch] |
+| 3 | Mecze II ligi oglądane na żywo mają teraz tyle goli, ile w meczach symulowanych | `model-wyniku/symulator.ts --model zywy --poziomy 3` + `parytet-trybow (74: P52)` [łańcuch] |
+
 ## 2.1.20
 
 | # | Nowość (skrót) | Kontrola |
