@@ -49,7 +49,8 @@ import type { StrojeMeczu } from "../strojeDane";
 import { klinKameryTV } from "./klinKameryTV";
 import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
-import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
+import { kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczowe, kwestieZmiany, spikerKarny, spikerMeczu, spikerPirotechnika, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
+import { NapisySpikera, powiedzSpiker } from "../spiker";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
 import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
@@ -678,8 +679,12 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     if (wyjscie > 0) planszaBand(12); // bandy LED w barwach rozgrywek na wyjście drużyn
     // ——— spiker zawodów (engine/spiker → głos roli „spiker”): powitanie, zmiany, doliczony czas, frekwencja, komunikat o pirotechnice,
     // przerwa, koniec, wykonawcy w serii karnych; tylko przy normalnym tempie (≤ 2×), gdy na obiekcie jest nagłośnienie (oprawa szczebla) ———
-    const spikerJest = spikerWl && !zewn && !ust.pusto && ust.widzowie > 0 && !studio && jestSpiker(op?.spiker, m.poziom);
-    const mowSpiker = (t: string, emocje = 0.3) => { if (!spikerJest || !t || stan.current.predkosc > 2 || !stan.current.aktywny) return; try { mow(t, "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M", emocje }); } catch { /* bez głosu */ } };
+    // 2.1.18 (S1): spiker na każdym meczu z widzami — w klasie C wolontariusz z megafonem (engine/spiker/osoba); głos i napisy: ui/spiker
+    const spikerJest = spikerWl && !zewn && !ust.pusto && ust.widzowie > 0 && !studio;
+    const spikerOs = (() => { try { return spikerMeczu(s, m); } catch { return undefined; } })();
+    const wolnoSpiker = () => stan.current.predkosc <= 2 && stan.current.aktywny;
+    const mowKw = (kw: KwestiaSpikera[]) => { if (!spikerJest || !spikerOs || !kw.length || !wolnoSpiker()) return; powiedzSpiker(spikerOs, kw, { wolno: wolnoSpiker, timery }); };
+    const mowSpiker = (t: string, emocje = 0.3) => { if (t) mowKw([{ kto: "spiker", tekst: t, emocje, po: 0 }]); };
     const spk = { powitanie: false, przerwa: m.polowa > 1 || m.koniec, frek: m.polowa > 2 || (m.polowa === 2 && m.min >= 70), koniec: m.koniec, piro: 0, karny: "" };
     // ——— dzieci wyprowadzające (eskorta): Ekstraklasa, I i II liga, puchary, okazje — jedna siatka instancjonowana ———
     const eskorta: Eskorta3D | undefined = wyjscie > 0 && czyEskorta(m.poziom, { puchar: !!m.puchar, okazja: !!derbyN || !!zalobaN, pusto: ust.pusto, widzowie: ust.widzowie }) ? stworzEskorte(22, [stroje.dom.pole.baza, stroje.dom.pole.dodatek]) : undefined;
@@ -1338,9 +1343,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (!powtAkcji) nadajZdarzenie3D({ typ: "minuta", min: m.min, polowa: m.polowa, gd: m.gd, gg: m.gg, dom: kd.nazwa, gosc: kg.nazwa, wazne: m.wazne?.typ === "przerwa" ? "przerwa" : m.wazne?.typ === "koniec" || m.koniec ? "koniec" : undefined }); // łatka 1.8
         // spiker: przerwa, frekwencja (2. połowa), koniec — z opóźnieniem, po komentatorze i gwizdku
         if (!spk.przerwa && m.wazne?.typ === "przerwa") { spk.przerwa = true; timery.push(setTimeout(() => mowSpiker(spikerPrzerwa(s, m)), 4000)); }
-        if (!spk.frek && m.polowa === 2 && m.min >= 70) { spk.frek = true; mowSpiker(spikerFrekwencja(s, m, m.bezp?.widzowie ?? ust.widzowie)); }
+        if (!spk.frek && m.polowa === 2 && m.min >= 70) { spk.frek = true; mowKw(kwestieFrekwencji(s, m, m.bezp?.widzowie ?? ust.widzowie)); }
         if (!spk.koniec && m.koniec) { spk.koniec = true; const kr: [number, number] | undefined = m.karne ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined;
-          timery.push(setTimeout(() => mowSpiker(spikerKoniec(s, m, { sektorGosci: (m.sektorGosci ?? 0) > 0 && kdS.pojemnosc >= 3000, karne: kr }), 0.5), 5000)); }
+          timery.push(setTimeout(() => mowKw(kwestiePozegnania(s, m, { sektorGosci: (m.sektorGosci ?? 0) > 0 && kdS.pojemnosc >= 3000, karne: kr })), 5000)); }
         // kartki sztabu z tej minuty (hak realizmMeczu)
         try { for (const k of kartkiSztabuTeraz(m)) { const key = `${k.min}|${k.klubId}|${k.kto}|${k.typ}`; if (kartkiSztabuWidziane.has(key)) continue; kartkiSztabuWidziane.add(key);
           const sdK: "dom" | "gosc" = k.klubId === m.dom.klubId ? "dom" : "gosc", kto = k.kto === "trener" ? trenerzy.find((x) => x.sd === sdK)?.t : asystentSd(sdK);
@@ -1444,7 +1449,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         // ——— wyjście z tunelu: sędziowie na czele, drużyny parami (kapitan z opaską prowadzi), ustawienie przy linii środkowej,
         // potem rozbiegnięcie na pozycje; kapitanowie idą do sędziego w kole środkowym na losowanie ———
         wyjscie -= dt; emD = Math.max(emD, 0.45); emG = Math.max(emG, 0.45);
-        if (!spk.powitanie && wyjscie < 9.6) { spk.powitanie = true; mowSpiker(spikerPowitanie(s, m), 0.6); }
+        if (!spk.powitanie && wyjscie < 9.6) { spk.powitanie = true; mowKw(kwestiePrzedmeczowe(s, m, { odzew: ust.widzowie > 0 })); }
         const fazaW = wyjscie > 6 ? 0 : wyjscie > 2.4 ? 1 : 2;
         const druz = [[m.dom.naBoisku, -1, "dom"], [m.gosc.naBoisku, 1, "gosc"]] as const;
         for (const [ids0, str, sdW] of druz) {
@@ -1983,7 +1988,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         while (ostKoszulek < (m.koszulkiZapasowe?.length ?? 0)) { const zk = m.koszulkiZapasowe![ostKoszulek++]; const pk = postacie.get(zk.id); if (pk?.rig) { const kz = stroje[strona.get(zk.id) ?? "dom"]; koszulkaZapasowa3d(pk.rig, { ...zk, kolorTasmy: zk.kolorTasmy ? kolorTasmyNumeru(s.zawodnicy[zk.id]?.poz === "BR" ? kz.br.baza : kz.pole.baza) : null }); opatrunek3d(pk.rig, zk.opatrunek); } }
         while (ostZmian < m.zmianyLog.length) {
           const x = m.zmianyLog[ostZmian++]; const pw = postacie.get(x.wchodzi); if (pw) wstanZLawki(pw);
-          { const nrZ = ostZmian; timery.push(setTimeout(() => mowSpiker(spikerZmiana(s, m, x.klubId, x.schodzi, x.wchodzi, nrZ)), 1500 + (nrZ % 3) * 6000)); }
+          { const nrZ = ostZmian; timery.push(setTimeout(() => mowKw(kwestieZmiany(s, m, x.klubId, x.schodzi, x.wchodzi, nrZ)), 1500 + (nrZ % 3) * 6000)); }
           nadajZdarzenie3D({ typ: "zmiana", wchodzi: x.wchodzi, schodzi: x.schodzi, strona: x.klubId === m.dom.klubId ? "dom" : "gosc", kontuzja: x.powod === "kontuzja" }); // łatka 1.8: komentarz + oklaski dla schodzącego (most3d)
           const ps = postacie.get(x.schodzi); if (ps) ps.g.userData.doLinii = true;
           if (pw) { pw.g.position.set(1.2, 0, SZ / 2 + 1.1); pw.g.userData.czekaDo = czas + 3.4; } // wchodzący czeka przy linii obok sędziego technicznego
@@ -2057,7 +2062,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           else if (e.typ === "postac") { e.obj.position.y = 15 + Math.abs(Math.sin(e.t * 6)) * 0.3; const pp = e.obj.userData.postac as Postac | undefined; if (pp) anim(pp, 0, dt); } }
         // sędzia techniczny / sędzia główny: tablica z doliczonym czasem i numerami przy zmianach (kolejno, po 4,5 s)
         const klDol = m.polowa === 1 && m.min >= 46 ? 1 : m.polowa === 2 && m.min >= 91 ? 2 : 0; // po ogłoszeniu doliczonego czasu (silnik ustala go w 46./91. min)
-        if (klDol && klDol !== tabDolicz && !m.koniec) { tabDolicz = klDol; const w = m.dolicz[klDol - 1]; mowSpiker(spikerDoliczony(s, m, w, klDol)); if (techniczny.g.visible) kolejkaTab.push(() => rysujTab(`+${w}`)); else sedziaDolT = 3; }
+        if (klDol && klDol !== tabDolicz && !m.koniec) { tabDolicz = klDol; const w = m.dolicz[klDol - 1]; mowKw(kwestieDoliczonego(s, m, w, klDol)); if (techniczny.g.visible) kolejkaTab.push(() => rysujTab(`+${w}`)); else sedziaDolT = 3; }
         if (tabT <= 0 && kolejkaTab.length) { kolejkaTab.shift()!(); tabT = 4.5; }
         tabT = Math.max(0, tabT - dt); tablica.visible = tabT > 0 && techniczny.g.visible;
         if (tabT > 0 && techniczny.rig) { techniczny.poza = "trzymaSzal"; techniczny.pozaT = 0.2; } // tablica oburącz nad głową
@@ -2523,6 +2528,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     <View style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#0b1226", borderRadius: 10, overflow: "hidden" }}>
       <View ref={host} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }} />
       <NapisyKomentarza s={s} m={m} o={opcjeKom} wlaczony={spikerWl && !powtorkaAkcji} />
+      <NapisySpikera wlaczony={spikerWl && !powtorkaAkcji && !zewn} />
     </View>
   );
 }
