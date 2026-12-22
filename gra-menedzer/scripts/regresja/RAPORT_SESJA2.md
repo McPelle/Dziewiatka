@@ -313,3 +313,17 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Wpisowe turnieju halowego:** brak źródła — nie liczone.
 * **Wiedza o bramkarzu rywala:** efekt w meczu działa przez wytrenowane umiejętności (`pGolKarnego`, `pGolSerii`: karne,
   refleks, sam na sam); osobnej premii „za wiedzę” nie ma w źródłach — nie dodaję.
+
+## (2) #87 — nowe fikcyjne kluby co sezon (audyt + przegląd)
+
+* **Audyt — już jest (#1160, `generatorNowychKlubow/`, `sezon.ts: zalozNowyKlub`):** pula prawdziwych miejscowości OSM/PRNG/TERYT
+  dla WSZYSTKICH 16 województw (od 30 do 186 miejscowości), zgłoszenie do najniższej klasy podokręgu (B/C, gdzie brak — A),
+  przynależność ZPN z gminy (TERC), boisko i adres z OSM, nazwa bez powtórzenia członu prawdziwego klubu, herb SVG studia,
+  barwy → stroje (generator 4K, bez zmian), trener z DNA, sztab, kadra; wycofania i odnowa puli po 5 sezonach; ten sam
+  silnik sezonu w obu karierach; wiadomość „🆕 Nowy klub” widoczna także w karierze zawodnika (`wiadomosciZawodnika`).
+* **Nowe:** `engine/noweKlubySwiata.ts` + sekcja „Nowe kluby w świecie gry” w `ui/PrzegladLig.tsx` (ten sam ekran w obu
+  karierach; dotknięcie → WidokKlubu).
+* **Luki / do sesji głównej:** częstość zgłoszeń (0,9 / grupa) i wycofań (0,6) to wciąż „szacunek modelu” w `data/noweKluby.ts` —
+  pomiar (`nowy-sezon nowe-kluby czestosc`) wymaga list ZPN z dwóch kolejnych sezonów (2027/28 jeszcze nie ma). Licencja
+  i wymogi obiektu najniższej klasy — moduł licencji poza moim obszarem (zakaz), liczony leniwie jak dla każdego klubu.
+* **Parytet:** 136.
