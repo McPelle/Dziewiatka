@@ -49,3 +49,4 @@ Plaża: po czerwonej kartce drużyna gra 2 minuty w osłabieniu, a przy trzech w
 Plaża: na zjeździe grasz dzień po dniu — z każdym meczem jesteś bardziej zmęczony i trudniej o dobrą ocenę.
 Plaża: pogoda ma znaczenie — w upale są przerwy na picie, a burza przerywa mecz, dopóki nie przejdzie.
 Plaża: w protokole meczu jest od 3 do 12 zawodników, zmiany są bez limitu, a kadra na sezon liczy najwyżej 24 osoby.
+Plaża: drużyny zgłaszają się wiosną, a zawodnik musi być na liście tydzień przed pierwszym zjazdem — inaczej zagra dopiero od następnego.

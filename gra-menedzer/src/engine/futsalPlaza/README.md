@@ -393,6 +393,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P140 — protokół plażowy**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.1–3.2 (5 zawodników, min. 3; zmiany bez limitu, najwyżej 7 rezerwowych → 12); Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 6 ust. 8 (3–12 zawodników + 4 osoby towarzyszące), ust. 10 (protokół 45 min przed meczem), ust. 3–4 (kadra do 24, w sezonie do 3 spoza klubu), ust. 12 (mniej niż 3 — mecz nie rusza / nie jest kontynuowany). Gra: `PROTOKOL.plaza` w `sprawdzProtokol`, `KADRA_PLAZY`, `kadraPlazyOk`.
 
+- **P141 — zgłoszenia plażowe i letnie okno**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 5 ust. 4 (zgłoszenia drużyn: Ekstraklasa M do 22.03.2026, pozostałe do 18.05.2026), ust. 5 (listy zawodników najpóźniej 7 dni przed rozgrywkami), ust. 3 (wpisowe), art. 6 ust. 4 (w sezonie do 3 spoza klubu). Uprawnienie w drużynie — okna.ts (H33): po terminie od pierwszego zjazdu ≥ 7 dni później. Gra: `terminZgloszeniaPlazy`, `ZGLOSZENIA_PLAZY`. Uwaga: czy listy składa się w Extranecie — w zebranych źródłach niezweryfikowane (w grze — „lista zawodników”). MODEL: kolejne sezony — te same dni.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

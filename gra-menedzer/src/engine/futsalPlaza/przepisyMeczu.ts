@@ -233,3 +233,13 @@ export function kadraPlazyOk(zgloszonych: number, dopisanychSpozaKlubu: number):
   if (dopisanychSpozaKlubu > KADRA_PLAZY.dopisaniSpozaKlubu) return { ok: false, powod: `w sezonie najwyżej ${KADRA_PLAZY.dopisaniSpozaKlubu} zawodników spoza klubu` };
   return { ok: true, powod: "kadra zgodna z regulaminem" };
 }
+
+// ——— P141: zgłoszenia na plaży i letnie okno ———
+// Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29): art. 5 ust. 4 — zgłoszenia drużyn: Ekstraklasa mężczyzn do 22.03.2026, pozostałe
+// rozgrywki do 18.05.2026; art. 5 ust. 5 — listy zawodników najpóźniej 7 dni przed rozpoczęciem rozgrywek; art. 5 ust. 3 — wpisowe (Ekstraklasa M
+// 1000 zł, I liga 500 zł); art. 6 ust. 4 — w trakcie sezonu do 3 zawodników spoza klubu. Uprawnienie zawodnika w drużynie — okna.ts (H33):
+// zgłoszenie po terminie działa od pierwszego zjazdu ≥ 7 dni później. Sposób składania list (Extranet czy pisemnie) — regulamin 2026 nie przesądza
+// w zebranych źródłach (niezweryfikowane); w grze — „lista zawodników” bez nazwy systemu. MODEL: sezony od 2027 — te same dni i miesiące.
+export const ZGLOSZENIA_PLAZY = { pEkstra: "03-22", inne: "05-18", listaDniPrzed: 7 };
+dodaj({ kod: "P141", dysc: "plaza", tresc: "Zgłoszenia na plaży: drużyny Ekstraklasy zgłaszają się do 22 marca, pozostałe — do 18 maja; listy zawodników najpóźniej 7 dni przed rozpoczęciem rozgrywek, a w trakcie sezonu można dopisać najwyżej 3 zawodników spoza klubu. Zawodnik zgłoszony później gra od kolejnego zjazdu." });
+export const terminZgloszeniaPlazy = (kod: string, R: number) => `${R}-${kod === "pEkstra" ? ZGLOSZENIA_PLAZY.pEkstra : ZGLOSZENIA_PLAZY.inne}`;

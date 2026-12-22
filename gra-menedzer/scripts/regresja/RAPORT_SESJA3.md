@@ -375,3 +375,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** składy drużyn rywali nie są modelowane imiennie.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P141 — zgłoszenia na plaży i letnie okno
+- **Zrobione:** ZGLOSZENIA_PLAZY, terminZgloszeniaPlazy, przepis w Zasadach, kontrola z oknami (H33); test w sekcji 100.
+- **Źródło:** PZPN II/29 z 19.02.2026 art. 5 ust. 3–5, art. 6 ust. 4.
+- **Model gry:** terminy kolejnych sezonów.
+- **Ryzyka:** system składania list (Extranet) — niezweryfikowany.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
