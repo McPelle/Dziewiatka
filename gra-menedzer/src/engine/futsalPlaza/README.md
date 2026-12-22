@@ -181,6 +181,13 @@ Wynik kontroli: wszystkie formaty zaimplementowane w 2.1.17–2.1.18 są zgodne 
 - Gra: zakładka pokazuje 16 zdobywców i finalistów pucharów ZPN (wynik finału); drużyna osoby, która zagrała w finale ZPN, trafia do gabloty (1. lub 2. miejsce) i do raportu dnia.
 - Model gry (bez zmian od 2.1.17): 8 drużyn w każdym województwie, 1/4, 1/2 i finał jednym meczem (wrzesień–październik) — regulaminy 16 ZPN różnią się i nie są zebrane w jednym źródle.
 
+## Rozgrywki w tle — sesja 3 (2.1.19): wspólny silnik i rejestr
+Moduły `turniej.ts` (silnik: grupy „każdy z każdym” z rewanżem lub bez, mini-turnieje, mecz pucharowy, dwumecz, Final Four; tabela z meczami bezpośrednimi) i `swiat.ts` (rejestr: organ, nazwa, tag losu, etapy, drużyny, drużyna osoby). `swiatDnia` wołane z `futsalPlazaDnia` (zawsze symulowane, 4 kariery 1:1); wyniki w raporcie dnia osób, których drużyna gra; miejsca w gablocie; zakładka „Świat”. Zapis: nowe pole opcjonalne `swiat` (stare zapisy bez zmian), edycje starsze niż 3 lata usuwane. Każda rozgrywka ma własny tag losu — mecze lig, pucharów, finałów i młodzieży z 2.1.17–2.1.18 bez zmian.
+- Punkty: futsal 3/1/0; plaża 3 / 2 po dogrywce / 1 po karnych, bez remisów (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Law 10.2). Dogrywka: futsal dwie części do 5 min (Przepisy Gry w Futsal FIFA 2025/26, Law 10.2), plaża jedna do 3 min. Mecze: model Poisson (jak liga gry).
+
+### Zimowe turnieje halowe (H10) — MODEL GRY
+Brak ogólnopolskiego regulaminu: zimowe turnieje halowe klubów piłki 11-osobowej organizują kluby, gminy i ZPN-y według własnych zasad. Model: „Zimowy Turniej Halowy” (własna nazwa), druga sobota stycznia, 8 drużyn (kluby osób gry + kluby z ich szczebla i województwa), 2 grupy po 4, półfinały A1–B2 / B1–A2, mecz o 3. miejsce i finał tego samego dnia, mecze na przepisach futsalu; siła drużyny wg szczebla klubu (model). Los: `zimoweFP`.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

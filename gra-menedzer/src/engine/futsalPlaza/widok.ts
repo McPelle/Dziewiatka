@@ -14,6 +14,7 @@ import type { Dyscyplina } from "./typy";
 import { widokPucharu } from "./puchar";
 import { finalyOsoby } from "./finaly";
 import { widokMlodziezy } from "./mlodziez";
+import { widokSwiata } from "./rejestrSwiata";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki } from "./rozgrywki";
 
@@ -52,6 +53,8 @@ export function widokFP(s: StanGry, zid: string) {
     finaly: finalyOsoby(st?.finaly, o),
     // 2.1.18: CLJ U-19 i MMP w futsalu (U-19, U-17, U-15, U-13) — tabele, etapy, drużyna osoby
     mlodziez: widokMlodziezy(st?.mlodziez, zid),
+    // 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, puchary europejskie, turnieje reprezentacji
+    swiat: widokSwiata(s, zid),
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),

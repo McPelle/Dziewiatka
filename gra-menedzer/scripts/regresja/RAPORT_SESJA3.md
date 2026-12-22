@@ -15,3 +15,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** format pucharów ZPN (8 drużyn, 3 rundy, terminy) — bez zmian, model z 2.1.17.
 - **Ryzyka:** regulaminy 16 ZPN nieznane — format wojewódzki może się różnić (więcej rund, turnieje); brak zmian losu.
 - **Commit:** commit z kodem punktu w tytule
+
+## H10 — zimowe turnieje halowe w tle
+- **Zrobione:** wspólny silnik turniejów (turniej.ts), rejestr rozgrywek w tle (swiat.ts, rejestrSwiata.ts), turniej zimowy (zimowe.ts), wpisy w raporcie dnia, gablota, zakładka „Świat” (PanelHaliPlazy), test w sekcji 100.
+- **Źródło:** brak ogólnopolskiego regulaminu — punkty i dogrywka z Przepisów Gry FIFA (futsal 2025/26, plaża 2024/25).
+- **Model gry:** cały format turnieju zimowego (termin, 8 drużyn, grupy, półfinały), dobór drużyn i ich siła.
+- **Ryzyka:** turniej zawsze jeden na sezon (kluby osób + kluby z ligi pierwszej osoby); kluby różnych osób z różnych lig grają w jednym turnieju (uproszczenie).
+- **Commit:** commit z kodem punktu w tytule

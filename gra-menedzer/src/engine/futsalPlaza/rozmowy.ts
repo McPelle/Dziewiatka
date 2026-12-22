@@ -59,6 +59,13 @@ const G: Gramatyka = {
   mmp_odpada: ["{rozgrywki} — {faza}: {druzyna} kończy na {miejsce}. miejscu w turnieju[ i odpada| — koniec przygody w tej edycji]. {imie}: [nauka na przyszły sezon|głowa do góry]."],
   mmp_final: ["Turniej finałowy — {rozgrywki}: {druzyna} na {miejsce}. miejscu. {imie} [z medalem na szyi|wraca z cennym doświadczeniem|dumny z drużyny]."],
   mmp_tytul: ["[Złoto!|Mistrzowie Polski!] {druzyna} wygrywa: {rozgrywki}. {imie} [świętuje z kolegami|unosi puchar|nie może uwierzyć w to, co się stało]."],
+  // 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, europejskie puchary, turnieje reprezentacji
+  swiat_mecz: ["{rozgrywki} — {etap}: {druzyna} — {rywal} {wynik}. [{imie} na boisku|{imie} w składzie|{imie} gra od początku][| i wychodzi z boiska zmęczony|, trener chwali po meczu].", "{rozgrywki}, {etap}: {druzyna} {wynik} z drużyną {rywal}. [{imie} w składzie|{imie} dokłada swoje]."],
+  swiat_awans: ["{rozgrywki}: {druzyna} [przechodzi dalej|awansuje] po etapie „{etap}”. {imie} [czeka na kolejne losowanie|już myśli o następnym rywalu]."],
+  swiat_odpada: ["{rozgrywki}: {druzyna} [kończy udział|odpada] na etapie „{etap}”. {imie}: [„wrócimy silniejsi”|nauka na przyszłość]."],
+  swiat_koniec: ["{rozgrywki} zakończone — {druzyna} na {miejsce}. miejscu. {imie} [wraca do domu z doświadczeniem|zapisuje to w pamięci|ma o czym opowiadać w szatni]."],
+  swiat_tytul: ["[Złoto!|Puchar jest nasz!|Zwycięstwo!] {druzyna} wygrywa: {rozgrywki}. {imie} [unosi trofeum|świętuje z kolegami|nie kryje łez radości]."],
+  kadra_turniej: ["{rozgrywki} — {etap}: Polska — {rywal} {wynik}. {imie} [w kadrze meczowej|na boisku|gra dla reprezentacji]: {gole_t}."],
   zostan: ["[Telefon od trenera drużyny {druzyna}|Wiadomość od kierownika drużyny {druzyna}] — [chcą {imie} na kolejny sezon|zapraszają {imie} z powrotem] ({liga}, {ruch}). [„Liczymy na ciebie”|„Miejsce w składzie czeka”]."],
   dolacza: ["{imie} [dołącza do drużyny {druzyna}|podpisuje deklarację gry w drużynie {druzyna}] ({liga}) — [pierwszy trening w {miasto}|zbiórka w hali w {miasto}|zgrupowanie w {miasto}]."],
 };

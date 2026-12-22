@@ -16,6 +16,7 @@ import { tekstFP } from "./rozmowy";
 import { nagrodySezonuFP } from "./nagrody";
 import { pucharyDnia } from "./puchar";
 import { finalyDnia } from "./finaly";
+import { swiatDnia } from "./rejestrSwiata";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -209,4 +210,5 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
   try { pucharyDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.17: Puchar Polski w futsalu i w piłce plażowej (w tle)
   try { finalyDnia(s, osoby); } catch (e) { if (scisly()) throw e; }
   try { mlodziezDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.18: CLJ U-19 i MMP w futsalu (w tle) // 2.1.18: play-off, Superpuchar, MP plażowe, awanse/spadki/baraże (w tle)
+  try { swiatDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.19 (sesja 3): turnieje zimowe, kobiety, puchary europejskie, reprezentacje (w tle)
 }

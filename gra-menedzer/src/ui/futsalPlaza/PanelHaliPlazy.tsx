@@ -13,8 +13,8 @@ import { komunikat, potwierdz } from "../okna";
 import { K, st } from "../styl";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
-type Zak = "futsal" | "plaza" | "kadry" | "historia" | "zasady";
-const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["kadry", "Kadry"], ["historia", "Historia"], ["zasady", "Zasady"]];
+type Zak = "futsal" | "plaza" | "swiat" | "kadry" | "historia" | "zasady";
+const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["swiat", "Świat"], ["kadry", "Kadry"], ["historia", "Historia"], ["zasady", "Zasady"]];
 const STATUS: Record<string, string> = { niepotrzebna: "niepotrzebna", wniosek: "wniosek czeka", udzielona: "zgoda wydana", odmowa: "odmowa", cofnieta: "zgoda cofnięta", wygasla: "wygasła" };
 const KOLOR_STREFY: Record<string, string> = { awans: "#3fd47f", playoff: "#3fd47f", mp: "#3fd47f", baraz: "#ffd166", spadek: "#ff6470" };
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
@@ -171,6 +171,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           </Sekcja>
         </>
       ) : null}
+      {zak === "swiat" ? <Swiat w={w} styl={styl} /> : null}
       {zak === "historia" ? <Historia w={w} styl={styl} /> : null}
       {zak === "zasady" ? (
         <>
@@ -185,6 +186,32 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
         </>
       ) : null}
     </View>
+  );
+}
+
+/** 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, młodzież, puchary europejskie, reprezentacje (dane z silnika). */
+const RODZAJ: Record<string, string> = { zimowe: "Turnieje zimowe", kobiety: "Rozgrywki kobiet", mlodziez: "Młodzież", klubowe: "Puchary europejskie", reprezentacje: "Reprezentacje" };
+function Swiat({ w, styl }: { w: WidokFP; styl?: object }) {
+  if (!w.swiat.length) return <PustyStan maly ikona="🌍" tytul="Jeszcze nic się nie toczy" podpowiedz="Turnieje zimowe, rozgrywki kobiet, puchary europejskie i turnieje reprezentacji pojawią się tu, gdy ruszą." />;
+  return (
+    <>
+      {Object.keys(RODZAJ).map((r) => w.swiat.filter((x) => x.rodzaj === r)).filter((l) => l.length).map((l) => (
+        <View key={l[0].rodzaj}>
+          <Text style={[st.maly, { fontWeight: "800", color: K.tekst, marginTop: 8 }]}>{RODZAJ[l[0].rodzaj]}</Text>
+          {l.map((x) => (
+            <Sekcja key={x.kod} tytul={x.nazwa} ikona={x.ikona} styl={styl}>
+              <WierszDanych pierwszy etyk="Etap" wart={x.etap || "—"} />
+              <WierszDanych etyk="Drużyny" wart={String(x.druzyn)} />
+              {x.druzyna ? <WierszDanych etyk={x.druzyna} wart={x.miejsce ? `${x.miejsce}. miejsce` : x.sciezka.length ? "w grze" : "czeka na start"} kolor={x.miejsce === 1 ? "#3fd47f" : undefined} /> : null}
+              {x.podium.length ? <Text style={[st.maly, { marginTop: 3 }]}>Podium: {x.podium.map((n, j) => `${j + 1}. ${n}`).join(" · ")}</Text> : null}
+              {x.tabelaLigi ? x.tabelaLigi.map((r) => <Text key={r.poz} style={[st.maly, { marginTop: 2 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs})</Text>)
+                : x.tabele.map((g) => <Text key={g.nazwa} style={[st.maly, { marginTop: 3 }]}>{g.nazwa}: {g.wiersze.map((r) => `${r.moja ? "▶ " : ""}${r.nazwa} ${r.pkt}`).join(" · ")}</Text>)}
+              {x.sciezka.slice(-8).map((m, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {m.etap}: {m.rywal} {m.wynik}</Text>)}
+            </Sekcja>
+          ))}
+        </View>
+      ))}
+    </>
   );
 }
 

@@ -3439,6 +3439,24 @@ async function sekcja100HalaSesja3() {
     }
     ok(sg[0].split("|").length === 16 && sg[1].split("|").length === 16, "H9: ten sam etap wojewódzki w obu światach");
   }
+  // H10: zimowe turnieje halowe (model) — wspólny silnik turniejów (turniej.ts) i rejestr rozgrywek w tle (swiat.ts)
+  { const sg: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2027-01-31", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && s.kluby[x.klubId]); const o: any = FS.osobaFP(s, z.id);
+      FP.swiatDnia(s, [{ z, o }]); const E = FP.odczytSwiata(s)!["zimHala|2026"];
+      const g = E.etapy[0], f4 = E.etapy[1]; const my = E.osoby[z.id];
+      ok(E.druzyny.length === 8 && E.druzyny[my]?.nazwa === s.kluby[z.klubId].nazwa && g.grupy!.length === 2 && g.mecze.length === 12 && f4.mecze.length === 4 && E.koniec && new Set(E.klasyfikacja).size === 8, `${tryb}: H10 — Zimowy Turniej Halowy ${E.sezon + 1}: 8 drużyn (klub osoby: ${E.druzyny[my]?.nazwa}), 2 grupy po 4, półfinały, o 3. miejsce i finał`);
+      const pf = f4.mecze.filter((m: any) => m.etap === "półfinał"); const A = g.tabele![0], B = g.tabele![1];
+      ok(pf[0].a === A[0].i && pf[0].b === B[1].i && pf[1].a === B[0].i && pf[1].b === A[1].i && f4.mecze.every((m: any) => FP.wygranyT(m) >= 0), `${tryb}: H10 — półfinały A1–B2 i B1–A2, mecze pucharowe z rozstrzygnięciem`);
+      const wpis = o.turnieje.find((x: any) => /Zimowy Turniej Halowy/.test(x.nazwa));
+      ok(wpis && wpis.miejsce === E.klasyfikacja!.indexOf(my) + 1 && FP.widokFP(s, z.id)!.swiat.some((x: any) => x.kod === "zimHala" && x.druzyna === E.druzyny[my].nazwa), `${tryb}: H10 — miejsce w gablocie (${wpis?.miejsce}.) i sekcja w zakładce „Świat”`);
+      sg.push(`${E.etapy.length}|${E.etapy.map((x: any) => x.mecze.length).join()}`);
+    }
+    ok(sg[0] === sg[1], "H10: ta sama struktura turnieju w obu światach (1:1)");
+    const Tz = czytaj("src/engine/futsalPlaza/zimowe.ts"), Dz = czytaj("src/engine/futsalPlaza/dzien.ts");
+    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
+  }
 }
 
 async function main() {

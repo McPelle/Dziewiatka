@@ -15,3 +15,8 @@ export { PIRAMIDA, GRUPY_I_LIGI, GRUPY_II_LIGI, PARY_ZPN, paraZPN, regionLigi, s
 export { KLUBY_FE_2026, TERMINY_FE_2026, TERMINARZ_FE_2026, realneFE } from "./kluby2026";
 export { mlodziezDnia, ligaCLJ, edycjaMMP, tabelaCLJ, tabelaM, meczM, wygranyM, kategoriaOsoby, widokMlodziezy, KATEGORIE_MMP, WIEK_MMP, MMP_ZASADY, CLJ_ZASADY, GRUPY_CLJ, TERMINY_MLODZIEZ, NAZWA_CLJ, nazwaMMP, type EdycjaMMP, type LigaCLJ, type KatMMP } from "./mlodziez";
 export { kontrolaFinalu, kontrolaPucharu, FORMATY_FP } from "./kontrolaFormatu";
+// 2.1.19 (sesja 3): rozgrywki w tle — wspólny silnik turniejów i rejestr
+export { swiatDnia, widokSwiata, edycjaSwiata, katalogSwiata } from "./rejestrSwiata";
+export type { WidokSwiataFP, KatalogT } from "./swiat";
+export { postepT, tabelaT, meczT, wygranyT, klasyfikacjaT, odczytSwiata, type EdycjaT, type DefEtapu, type DruzynaT, type MeczT } from "./turniej";
+export { ZIMOWE } from "./zimowe";
