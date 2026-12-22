@@ -187,7 +187,7 @@ function wyprowadz(k: KlubWe, ligaPodp?: string): PrzynaleznoscZapis | null {
 const _przyn = new Map<string, Przynaleznosc | null>();
 /** Przynależność klubu (ZPN / podokręg / powiat / gmina). `ligaPodp` — liga, w której klub zaczyna (dla klubów spoza danych). */
 export function przynaleznoscKlubu(k: KlubWe, ligaPodp?: string): Przynaleznosc | null {
-  const kl = `${k.nazwa}|${k.miasto}|${k.przynaleznosc?.jednostka ?? ""}|${k.przynaleznosc?.terc ?? ""}|${ligaPodp ?? ""}`;
+  const kl = `${k.nazwa}|${k.miasto}|${k.przynaleznosc?.jednostka ?? ""}|${k.przynaleznosc?.terc ?? ""}|${k.przynaleznosc?.liga ?? ""}|${ligaPodp ?? ""}`; // 2.1.23: także liga z zapisu (kotwica linii) — dwa kluby o tej samej nazwie i miejscowości z różnych gier dzieliły wpis
   if (_przyn.has(kl)) return _przyn.get(kl)!;
   const kd = klubyDanych().get(k.nazwa);
   let z: PrzynaleznoscZapis | null; let zrodlo: Przynaleznosc["zrodlo"]; let uwagi: string | undefined;
