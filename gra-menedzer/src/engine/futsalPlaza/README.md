@@ -368,6 +368,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P128 — Fair Play**: Regulamin Futsal Ekstraklasy art. 18 (kluby przestrzegają zasad Fair Play); kryteria tabeli (art. 5.2) nie zawierają klasyfikacji Fair Play; osobnego Pucharu Fair Play w regulaminach PZPN futsalu i plaży nie znaleziono → MODEL GRY: klasyfikacja kartek osoby w sezonie (żółta 1 pkt, czerwona 3 pkt), tylko informacja w zakładce (bez wpływu na tabelę). Gra: `punktyFairPlay`.
 
+- **P130 — statystyki w profilu (osobno od piłki 11-osobowej)**: moduł `profil.ts` — dane z sezonów w drużynach; mecze, minuty (średnio na mecz), gole i asysty na 40 minut gry w futsalu (czas gry 2 × 20 min — Przepisy Gry w Futsal FIFA 2025/26, Przepis 7.1) i na 36 minut na plaży (3 × 12 — Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 7.1), kartki, MVP, średnia ocena, najlepszy sezon. Widok w Historii („Futsal w liczbach”, „Piłka plażowa w liczbach”) — profil zawodnika u menedżera i kariera zawodnika (ten sam panel).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

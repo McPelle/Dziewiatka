@@ -288,3 +288,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** punktacja kartek — w całości model.
 - **Ryzyka:** brak źródła na Puchar Fair Play — tylko informacja.
 - **Commit:** commit z kodem punktu w tytule
+
+## P130 — statystyki futsalowe w profilu
+- **Zrobione:** profil.ts, wiersze w Historii; test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG 2025/26 Przepis 7.1; FIFA Beach Soccer LotG 2024/25 Przepis 7.1 (czas gry do wskaźników).
+- **Model gry:** —
+- **Ryzyka:** historia sezonów ograniczona do 20 ostatnich (jak w 2.0.6).
+- **Commit:** commit z kodem punktu w tytule

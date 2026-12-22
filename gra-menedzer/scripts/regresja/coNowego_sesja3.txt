@@ -39,3 +39,4 @@ Hala: wniosek o uprawnienie składa się w Extranecie — w ostatnim dniu okna t
 Hala: w seniorskim futsalu zagrasz od 16 lat — 15-latek tylko ze zgodą rodziców i lekarza sportowego.
 Hala i plaża: protest po meczu w futsalu składa się w 48 godzin z kaucją 500 zł, na plaży — w 2 godziny; decyzji sędziego nie oprotestujesz.
 Hala i plaża: przy kartkach widać punkty Fair Play — to tylko informacja, bo kolejność w tabeli od nich nie zależy.
+Hala i plaża: w profilu zawodnika statystyki futsalu i plaży są osobno — z minutami, golami na mecz i najlepszym sezonem.

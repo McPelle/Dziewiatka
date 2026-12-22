@@ -783,6 +783,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 39 | Hala: junior w seniorskim futsalu — od 16 lat, 15-latek tylko ze zgodą rodziców i opinią lekarza sportowego (P126) | `parytet-trybow (100)` [łańcuch] |
 | 40 | Hala i plaża: protesty — futsal 48 h i kaucja 500 zł (zwrot po uwzględnieniu, odwołanie w 3 dni), plaża 2 h do Komisji Technicznej, decyzji sędziego nie można oprotestować (P127) | `parytet-trybow (100)` [łańcuch] |
 | 41 | Hala i plaża: Fair Play — klasyfikacja kartek osoby w sezonie (model: żółta 1, czerwona 3 pkt), bez wpływu na tabelę (regulaminy nie przewidują) (P128) | `parytet-trybow (100)` [łańcuch] |
+| 42 | Hala i plaża: profil — statystyki futsalu i plaży osobno od piłki 11-osobowej: minuty, gole i asysty na 40 min (plaża — na 36), najlepszy sezon (P130) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
