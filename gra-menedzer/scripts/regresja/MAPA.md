@@ -24,6 +24,8 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 6 | Odprawa przed meczem: mocne i słabe strony rywala, jego wykonawcy stałych fragmentów, 5 ostatnich meczów, przewidywana jedenastka. | `parytet-trybow (185)` [łańcuch] |
 | 7 | Kapitan i liderzy: reakcja drużyny po straconym golu i spokój w kartkach — w każdym klubie. | `parytet-trybow (186)` [łańcuch] |
 | 8 | Asystent AUTO ustawia od A do Z także nowe instrukcje, krycie i pełny plan stałych fragmentów — w każdym trybie. | `parytet-trybow (187)` [łańcuch] |
+| 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
+| 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
 
 ## Podsumowanie
 

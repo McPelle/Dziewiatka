@@ -136,6 +136,22 @@ w aplikacji iOS/Android — obecny układ aplikacji (dolny pasek, jedna kolumna)
 * **Blok przy rożnym:** Przepis 12.2 karze przeszkadzanie w poruszaniu się bez kontaktu — w grze „blok” to stojąca zasłona (dozwolona);
   silnik nie modeluje fauli z bloku (brak danych o częstości).
 
+## Obszar A — API taktyki dla meczu 3D (zlecenie głównej sesji, 22.12)
+
+`src/engine/taktykaZespolu/mecz3d.ts`: `intencjaTaktyczna3D`, `intencjaZMeczuNaZywo`, `miejsceZaslony` — blok (linia, długość, szerokość,
+przesunięcie), pressing (intensywność, zasięg, wyzwalacze, naciskający), pułapka, tempo, rozegranie, kanał, cel i zadanie każdego
+zawodnika w 6 fazach, stałe fragmenty z planu SFG z odległościami wg Przepisów 13–17, zmiany w meczu z MeczLive. Ten sam przydział
+slotów i plan co szybki silnik. Parytet 188: 14/14. Nazwa API przekazana sesji 4. Źródła i luki liczb kształtu: README modułu.
+`przepisyIfab/wymiary.ts` — kopia 1:1 pliku sesji 4 (ten sam hash) dla Przepisu 1.
+
+## Obszar B — kreator zawodnika
+
+Audyt (`src/engine/kreatorZawodnika/README.md`): wszystkie pozycje listy B już są w grze (łatki 2.1.10–2.1.14) — dane i UI w obu
+kreatorach (kariera zawodnika, „Stwórz zawodnika”), ten sam edytor tożsamości i wyglądu. Dołożone: jedno API dla 3D
+(`kreatorZawodnika/api3d.ts: profil3dZawodnika, cieszynkaNaGol`) i parytet 189. Bez zmian wizualnych (zrzuty niepotrzebne).
+Zgłoszone: kolczyk w modelu 3D w meczu (Przepis 4, sesja 5), animacje cieszynek i gesty rytuałów (sesja 4/5 — API gotowe),
+krój rękawic „hybryda” (istnieje u producentów; sesja 5).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

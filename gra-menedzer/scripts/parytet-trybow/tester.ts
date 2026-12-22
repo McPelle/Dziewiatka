@@ -36,6 +36,7 @@
 // 180–187. Sesja 6 — taktyka: P30 formacje 4-3-1-2 / 4-2-2-2 / 3-4-2-1 / 3-2-4-1, P31 instrukcje indywidualne, P32 edytor stałych
 //     fragmentów (Przepis 13), P37 kontrtaktyka AI wg bystrości, P38 zgranie formacji i instrukcji, P39 odprawa z danymi,
 //     P42 kapitan i lider po straconym golu, #76 AUTO A–Z — 4 kariery 1:1, AI tym samym systemem, determinizm z ziarna.
+// 189. Sesja 6 — kreator zawodnika: audyt pozycji listy B (dane + UI w obu kreatorach) i API 3D profilu (kreatorZawodnika/api3d).
 // 188. Sesja 6 — API taktyki dla meczu 3D (taktykaZespolu/mecz3d): ten sam plan i przydział slotów co szybki silnik, zmiany w meczu, przepisy 13–17.
 // 73. K1 — duet komentatorów: sprawozdawca + ekspert na każdym meczu (liga i puchar), identyczny w świecie menedżera i zawodnika,
 //     stałe DNA między dniami, filtr prawdziwych komentatorów i dziennikarzy, kod bez trybu kariery; K2: profil transmisji
@@ -3605,6 +3606,27 @@ async function sekcja188Api3D() {
   ok(!/Math\.random|karieraZawodnika/.test(czytaj("src/engine/taktykaZespolu/mecz3d.ts").replace(/\/\/[^\n]*/g, "")), "API 3D bez losowania i bez wiedzy o trybie kariery");
 }
 
+async function sekcja189KreatorAudyt() {
+  console.log("\n189. Sesja 6 / B — kreator zawodnika: każda pozycja listy (dane + UI w obu kreatorach) i jedno API dla 3D; 4 kariery 1:1");
+  const A3 = await import("../../src/engine/kreatorZawodnika/api3d"); const WD = await import("../../src/engine/wygladDodatki");
+  const TZ = await import("../../src/engine/tozsamosc/katalog");
+  const kz = czytaj("src/ui/zawodnik/KreatorZawodnika.tsx"), ez = czytaj("src/ui/EdytorZawodnika.tsx");
+  ok(/EdytorTozsamosci/.test(kz) && /EdytorTozsamosci/.test(ez), "ten sam edytor tożsamości (cel, pochodzenie, ścieżka, agent, rodzina, charakter, rytuał, styl, cieszynki) w kreatorze kariery zawodnika i w „Stwórz zawodnika”");
+  ok(/(KreatorWygladu|EdytorWygladu)/.test(kz) && /(KreatorWygladu|EdytorWygladu)/.test(ez), "ten sam edytor wyglądu (korki, rękawice, taśmy, tatuaże, fryzura meczowa, poza portretu) w obu kreatorach");
+  ok(/PRZED ZMIANAMI/.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx")), "porównanie przed / po w edytorze wyglądu");
+  const pola = ["podeszwa", "cholewka", "rekawiceKroj", "tatuazMiejsce", "tatuazMotyw", "fryzuraMecz", "kartaPoza", "kartaTlo"] as const;
+  ok(pola.every((p) => (WD.OPCJE_2110 as Record<string, readonly unknown[]>)[p]?.length >= 3), `opcje wyglądu: ${pola.join(", ")}`);
+  ok(TZ.CIESZYNKI.length >= 10 && TZ.RYTUALY.length >= 9 && TZ.STYLE.length >= 7 && TZ.CELE.length >= 5, "katalogi: 10 cieszynek, 9 rytuałów, 7 stylów, 5 celów kariery");
+  const m = klonS6(swiatM6()), z = klonS6(swiatZ6());
+  const ids = Object.keys(m.zawodnicy).slice(0, 60);
+  const p = (st: StanGry) => r6(ids.map((id) => A3.profil3dZawodnika(st.zawodnicy[id])));
+  ok(p(m) === p(z) && p(m) === p(klonS6(m)), "profil 3D (charakter, styl, rytuał→gest, cieszynki→id3d, wygląd, sprzęt) — ten sam w świecie menedżera i zawodnika, deterministyczny");
+  const z0 = m.zawodnicy[ids[0]];
+  ok(A3.profil3dZawodnika(z0).cieszynki.every((c) => c.id3d >= 0) && A3.cieszynkaNaGol(z0, { wazny: true, klucz: "k" }).ulubiona, "cieszynka na ważnego gola = ulubiona; każda ma numer animacji 3D");
+  ok(!/Math\.random|karieraZawodnika/.test(czytaj("src/engine/kreatorZawodnika/api3d.ts").replace(/\/\/[^\n]*/g, "")), "API 3D kreatora bez losowania i bez wiedzy o trybie");
+  ok(/zdejmowana na mecz/.test(czytaj("src/ui/zawodnik/wygladSchemat.ts")) && /kod: "bizuteria"/.test(czytaj("src/engine/generatorKorkow/smaczki.ts")), "biżuteria zdejmowana na mecz (IFAB Przepis 4) — kontrola sprzętu przed meczem");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3618,7 +3640,7 @@ async function main() {
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
   await wczytajDaneGry();
-  sekcje.push([180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D]); // sesja 6 — taktyka
+  sekcje.push([180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt]); // sesja 6 — taktyka
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");
