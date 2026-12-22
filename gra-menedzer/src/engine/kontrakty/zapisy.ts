@@ -318,12 +318,15 @@ export function premiePunktoweKolejki(s: StanGry, wyniki: readonly { dom: string
 
 /** 2.1.19 P77: rozbicie wynagrodzenia rocznego wg formy umowy. PIT: skala art. 27 ust. 1 (12% z kwotą zmniejszającą 3600 zł,
  *  32% ponad 120 000 zł), działalność — 19% (art. 30c ust. 1); ZUS zawodnika przy umowie o pracę i zleceniu: emerytalne 9,76%
- *  (połowa z 19,52%), rentowe 1,5%, chorobowe 2,45% — przy zleceniu chorobowe dobrowolne, gra go nie liczy (ustawa o s.u.s. art. 11 ust. 2, 16, 22). Uproszczenie: bez składki zdrowotnej,
- *  kosztów uzyskania przychodu i stałego ZUS przedsiębiorcy. Licencja na wizerunek — osobna część kwoty, ten sam podatek. */
-export function rozbicieWynagrodzenia(bruttoRok: number, forma: FormaUmowy = "praca", wizerunekProc = 0): { brutto: number; wizerunek: number; zus: number; pit: number; netto: number } {
+ *  (połowa z 19,52%), rentowe 1,5%, chorobowe 2,45% — przy zleceniu chorobowe dobrowolne, gra go nie liczy (ustawa o s.u.s. art. 11 ust. 2, 16, 22). Uproszczenie:
+ *  kosztów uzyskania przychodu i stałego ZUS przedsiębiorcy. 2.1.20: składka zdrowotna — ustawa o świadczeniach opieki
+ *  zdrowotnej (t.j. Dz.U. 2025 poz. 1461) art. 79 ust. 1: 9% podstawy (podstawa pomniejszona o ZUS zawodnika, art. 81 ust. 6);
+ *  działalność z podatkiem 19% — 4,9% (art. 79a ust. 1; bez minimalnej składki). Nie odliczana od podatku. Licencja na wizerunek — osobna część kwoty, ten sam podatek. */
+export function rozbicieWynagrodzenia(bruttoRok: number, forma: FormaUmowy = "praca", wizerunekProc = 0): { brutto: number; wizerunek: number; zus: number; zdrowotna: number; pit: number; netto: number } {
   const b = Math.max(0, bruttoRok); const wiz = Math.round(b * wizerunekProc / 100);
   const zus = forma === "dzialalnosc" ? 0 : Math.round(b * (forma === "zlecenie" ? 0.1126 : 0.1371)); // zlecenie: chorobowe dobrowolne (art. 11 ust. 2)
   const pdst = Math.max(0, b - zus);
   const pit = forma === "dzialalnosc" ? Math.round(pdst * 0.19) : Math.max(0, Math.round(pdst <= 120_000 ? pdst * 0.12 - 3600 : 10_800 + (pdst - 120_000) * 0.32));
-  return { brutto: b, wizerunek: wiz, zus, pit, netto: b - zus - pit };
+  const zdrowotna = Math.round(pdst * (forma === "dzialalnosc" ? 0.049 : 0.09));
+  return { brutto: b, wizerunek: wiz, zus, zdrowotna, pit, netto: b - zus - zdrowotna - pit };
 }

@@ -2,5 +2,5 @@
 export * from "./typy";
 export { ksieguj, wplac, uzgodnij, etap, probkaKasy, razem, stanKsiegi, sumySezonu, zamknijSezonKsiegi, przelomSezonuKsiegi, migrujKsiege, wlaczDiagnostykeKsiegi } from "./ksiega";
 export { migrujKsiegeFinansow } from "./migracja";
-export { progUefa, wskaznikZSum, graWEuropie, ostrzezenieWskaznikaKadry, rozliczWskaznikKadry, limitListyA, type WpisUefaKoszty } from "./uefaKosztyKadry";
+export { progUefa, wskaznikZSum, wskaznikRoku, kartyKlubu, klubyWEuropie, graWEuropie, ostrzezenieWskaznikaKadry, rozliczWskaznikKadry, limitListyA, type WpisUefaKoszty } from "./uefaKosztyKadry";
 export { koniecDniaKsiegi, przelomSezonuFinansow } from "./haki";

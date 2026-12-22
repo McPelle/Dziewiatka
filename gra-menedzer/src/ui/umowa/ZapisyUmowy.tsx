@@ -78,7 +78,7 @@ export function KartaZapisow({ s, z, gracz, odswiez, Wiersz }: { s: StanGry; z: 
   return (
     <>
       <Wiersz etyk="Zapisy umowy" wart={op.length ? op.join(" · ") : "brak"} />
-      {z.pensja ? (() => { const r = rozbicieWynagrodzenia(z.pensja * kolejekLigi(s, s.kluby[z.klubId ?? ""]?.poziom ?? 5), x.formaUmowy, x.wizerunekProc); return <Wiersz etyk="Wynagrodzenie roczne" wart={`brutto ${zl(r.brutto)}${r.wizerunek ? ` (w tym wizerunek ${zl(r.wizerunek)})` : ""} · ZUS ${zl(r.zus)} · PIT ${zl(r.pit)} · netto ok. ${zl(r.netto)} (bez składki zdrowotnej)`} />; })() : null}
+      {z.pensja ? (() => { const r = rozbicieWynagrodzenia(z.pensja * kolejekLigi(s, s.kluby[z.klubId ?? ""]?.poziom ?? 5), x.formaUmowy, x.wizerunekProc); return <Wiersz etyk="Wynagrodzenie roczne" wart={`brutto ${zl(r.brutto)}${r.wizerunek ? ` (w tym wizerunek ${zl(r.wizerunek)})` : ""} · ZUS ${zl(r.zus)} · zdrowotna ${zl(r.zdrowotna)} · PIT ${zl(r.pit)} · netto ok. ${zl(r.netto)}`} />; })() : null}
       {gracz && klauzulaOdejsciaCzynna(s, z) ? (
         <Pressable onPress={() => potwierdz("Skorzystać z klauzuli odejścia po spadku? Umowa zostanie rozwiązana bez odstępnego — zostajesz wolnym zawodnikiem.", () => { const b = skorzystajZKlauzuliOdejscia(s, z.id); komunikat(b ?? "Umowa rozwiązana. Jesteś wolnym zawodnikiem — kluby mogą Cię zarejestrować od razu."); odswiez?.(); }, "Odchodzę")} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center", marginTop: 6, borderColor: "#ff9f43" }]}>
           <Text style={st.przyciskMalyTekst}>Skorzystaj z klauzuli odejścia po spadku</Text>

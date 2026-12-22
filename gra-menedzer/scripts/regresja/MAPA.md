@@ -75,6 +75,18 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.20
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Wskaźnik kosztów kadry UEFA za rok kalendarzowy do 31 grudnia, amortyzacja kart przez kontrakt, wynik na zbyciu z 3 lat, siatka kar UEFA — każdy polski klub w pucharach… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Lista A/B w pucharach: szkolenie lokalne z historii kariery (bez względu na obywatelstwo), lista B po 2 latach w klubie, zimą maks. 3 nowe nazwiska, te same zgłoszenia dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Licencja na awans: oświetlenie, podgrzewana murawa i monitoring obok pojemności — ta sama ocena dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Zmiana właściciela: sprzedaż klubu nowemu inwestorowi (szybki awans albo oszczędności), zgłoszenie do komisji licencyjnej, reakcja kibiców… | `parytet-trybow (85)` [łańcuch] |
+| 5 | Klubowe Mistrzostwa Świata FIFA co 4 lata — ogłoszenie 12 klubów z Europy (mistrzowie Ligi Mistrzów i ranking)… | `parytet-trybow (85)` [łańcuch] |
+| 6 | Karta umowy: składka zdrowotna w rozbiciu wynagrodzenia (9%, przy działalności 4,9%)… | `parytet-trybow (85)` [łańcuch] |
+| 7 | Sponsorzy nie grożą klauzulą etyczną po szkoleniu z uczciwości ani po aferze na stadionie rywala — tylko po aferach własnego klubu… | `parytet-trybow (85)` [łańcuch] |
+
 ## 2.1.19
 
 | # | Nowość (skrót) | Kontrola |

@@ -192,3 +192,21 @@ oddłużeń w Polsce — wartości są założeniem, jawnie opisanym):
 
 Obniżka pensji po spadku: kluby AI — klauzula renegocjacji w tej samej funkcji (kadra opłacana > 145% typowej dla szczebla);
 klub gracza — zapisy umów (`kontrakty/zapisy`: `obnizkaPoSpadku`), które negocjuje gracz. Parytet: sekcja 85.
+
+## Zmiana właściciela (2.1.20, P85) — `engine/zmianaWlasciciela.ts`
+
+Jedna reguła dla każdego klubu (gracz i AI), na przełomie sezonu, tylko dla klubów-spółek i klubów inwestora. Źródło
+procedury: System licencyjny dla klubów Ekstraklasy 2026/27 (uchwała PZPN VI/133), pkt 4.1.11–4.1.14 i 12.16 lit. k:
+zbycie akcji dopuszczalne na zasadach ogólnych; klub zawiadamia Komisję ds. Licencji Klubowych w 3 dni robocze; przy
+zbyciu ≥ 20% akcji (lub zmianie podmiotu kontrolującego) komisja z urzędu weryfikuje licencję (do 14 dni).
+Model gry (bez źródła na częstość): szansa 3% na sezon (6% przy długu); nabywca — wymyślona firma; profil 55% „szybki
+awans” (dokapitalizowanie 20–35% rocznych przychodów planu, księga: „właściciel”), 45% „oszczędności” (bez dopłat).
+Klub staje się klubem inwestora. W karierze menedżera: zaufanie zarządu −6/−3, przy oszczędnościach zaufanie kibiców −8.
+
+## Licencja na awans (2.1.20, P89) — `engine/licencjaKlubu.ts`
+
+`ocenaLicencjiAwansu` — ta sama dla klubu gracza i klubów AI, które wywalczyły awans: pojemność, oświetlenie (Ekstraklasa
+PLE I.10 A 1600 lx, 1. Liga PL1 I.10 A 1400 lx, 2./3. Liga — `przepisyPzpn/licencjaCykl`), podgrzewana murawa (PLE/PL1 I.16 A)
+i monitoring wizyjny (PLE I.23 A, PL1 I.23 A, PL2 I.22 A). Kryterium liczy się tylko, gdy obiekt jest w grze opisany (brak
+danych = bez zarzutu). Braki → stadion zastępczy w województwie, który je spełnia (licencja z nadzorem), inaczej odmowa
+i awans przechodzi na kolejną drużynę.

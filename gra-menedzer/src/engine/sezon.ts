@@ -1,5 +1,6 @@
 import { wplywStylu } from "./kreatorMenedzera";
 import { opisRaportu, raportTransferowy } from "./raportTransferowy";
+import { przelomWlascicieli } from "./zmianaWlasciciela";
 import { kosztZapisowKolejki, migawkaZapisow, premiePunktoweKolejki, rozliczZapisySezonu } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { kronikaSezonu } from "./kronikaSwiata";
@@ -74,7 +75,7 @@ import { regulaGranicy, spadekMinEfekt, typLigi, type RegulaGranicy } from "./re
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
-import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
+import { brakLicencjiNaAwans, brakLicencjiNaAwansKlubu, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
@@ -2059,6 +2060,7 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
 /** Kary finansowe PZPN (B1): kluby z utrzymującym się zadłużeniem dostają ujemne punkty na nowy sezon — jak w polskim futbolu.
  * Próg zależny od szczebla; po uregulowaniu finansów kara cofnięta. Odejmowana w tabelaLigi (nie schodzi poniżej 0 pkt). */
 function karyFinansowe(s: StanGry) {
+  przelomWlascicieli(s); // 2.1.20 P85: sprzedaż klubów nowym inwestorom (każdy klub, ta sama reguła)
   przelomSezonuFinanse(s); // generatorFinansow: klauzule spadkowe w kontraktach AI, oddłużanie klubów przez gminy/właścicieli
   for (const k of Object.values(s.kluby)) {
     const poprz = k.karaPunktowa ?? 0;
@@ -2672,11 +2674,13 @@ function nowySezonWlasciwy(s: StanGry) {
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     // R101: klub gracza bez licencji na wyższy szczebel nie awansuje — miejsce przechodzi na kolejną drużynę tabeli
     let zLicencji: string | undefined;
-    if (i <= 3 && awansuja.includes(s.mojKlub) && brakLicencjiNaAwans(s)) { // także licencja na 3. Ligę (IV liga → III liga, proces nadzwyczajny pkt 3.6)
-      const kolejny = dolnaE.find((x) => x !== s.mojKlub && !awansuja.includes(x));
-      awansuja = awansuja.filter((x) => x !== s.mojKlub).concat(kolejny ? [kolejny] : []);
-      zLicencji = kolejny;
-      wiadomosc(s, `⛔ Brak licencji na grę ${wLidze(s.ligi[i].nazwa)}: mimo miejsca premiowanego awansem ${s.kluby[s.mojKlub].nazwa} zostaje ${wLidze(s.ligi[i + 1].nazwa)}${kolejny ? ` — awansuje ${s.kluby[kolejny].nazwa}` : ""}.`);
+    // 2.1.20 P89: ta sama ocena licencyjna dla klubów AI (pojemność, oświetlenie, murawa, monitoring — engine/licencjaKlubu)
+    const bezLic = i <= 3 ? awansuja.filter((x) => brakLicencjiNaAwansKlubu(s, x)) : [];
+    for (const odrzucony of bezLic) { // także licencja na 3. Ligę (IV liga → III liga, proces nadzwyczajny pkt 3.6)
+      const kolejny = dolnaE.find((x) => !bezLic.includes(x) && !awansuja.includes(x) && !brakLicencjiNaAwansKlubu(s, x));
+      awansuja = awansuja.filter((x) => x !== odrzucony).concat(kolejny ? [kolejny] : []);
+      if (odrzucony === s.mojKlub) zLicencji = kolejny;
+      wiadomosc(s, `⛔ Brak licencji na grę ${wLidze(s.ligi[i].nazwa)}: mimo miejsca premiowanego awansem ${s.kluby[odrzucony].nazwa} zostaje ${wLidze(s.ligi[i + 1].nazwa)}${kolejny ? ` — awansuje ${s.kluby[kolejny].nazwa}` : ""}.`);
     }
     wGore[i + 1] = awansuja;
     // Awanse z grup-rodzeństwa (spoza Twojej piramidy, np. mistrzowie pozostałych grup III ligi → II liga).
@@ -2757,7 +2761,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const bilansSpadkow = Math.min(ileSpada, bilansSurowy);
     let dodatkoweAwanse: string[] = [];
     if (reg && !spadajaPZPN && reg.uzupelnienie !== "utrzymanie" && (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
-      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 3 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
+      const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 3 && brakLicencjiNaAwansKlubu(s, x))).slice(0, spadaja.length - bilansSpadkow);
       dodatkoweAwanse = dodatkowi;
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }

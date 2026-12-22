@@ -68,5 +68,12 @@ W grze:
   „premie” (`premiePunktoweKolejki`, `rozliczPremieKontraktowe`, `rozliczZapisySezonu`). Widełki (10% pensji za punkt) — model.
 * **P77** — zapisy `formaUmowy` (umowa o pracę / zlecenie / działalność) i `wizerunekProc` (część wynagrodzenia jako licencja
   na wizerunek; do 20% w Ekstraklasie i 1. Lidze, 10% w 2. Lidze — model). `rozbicieWynagrodzenia` liczy roczne brutto, ZUS,
-  PIT i netto (uproszczenie: bez składki zdrowotnej, kosztów uzyskania i stałego ZUS przedsiębiorcy; wizerunek opodatkowany
+  składkę zdrowotną, PIT i netto (uproszczenie: bez kosztów uzyskania i stałego ZUS przedsiębiorcy; wizerunek opodatkowany
   tak samo jak reszta — brak źródła na odmienne traktowanie). Karta umowy pokazuje rozbicie w obu karierach.
+
+### 2.1.20 — składka zdrowotna
+
+Ustawa o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (t.j. Dz.U. 2025 poz. 1461; nowelizacja Dz.U. 2026
+poz. 1713 nie zmienia art. 79): art. 79 ust. 1 — 9% podstawy; art. 81 ust. 6 — podstawa pomniejszona o składki ZUS
+finansowane przez ubezpieczonego; art. 79a ust. 1 — 4,9% przy działalności opodatkowanej 19% (minimalnej składki gra nie liczy).
+Składka nie jest odliczana od podatku. Netto w karcie umowy uwzględnia ją we wszystkich formach umowy.

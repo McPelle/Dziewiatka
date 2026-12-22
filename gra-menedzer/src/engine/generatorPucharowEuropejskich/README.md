@@ -210,3 +210,19 @@ liczba klubów i zawodników, brak klubów-gości po sezonie, premie klubu gracz
 - Losowania rund pucharowych odbywają się w dniu, w którym znani są wszyscy uczestnicy, a nie w realnych datach losowań.
 - Mecze zagraniczne eliminacji i fazy ligowej są usuwane z zapisu po rozstrzygnięciu. Zostają wyniki par, tabela 1–36
   i klasyfikacja strzelców. Sezon zajmuje w zapisie ok. 180 KB.
+
+## 2.1.20 — listy A/B (P105) i KMŚ (P98)
+
+Regulamin LM 2026/27 (REG_LM), art. 31–32:
+* „szkolony w klubie” (31.06) / „w federacji” (31.07): 3 pełne sezony albo 36 miesięcy zarejestrowania w wieku 15–21 lat
+  w obecnym klubie / w klubach tej samej federacji, **bez względu na obywatelstwo**. Gra liczy to z historii kariery
+  (`sezonyWWieku15do21`); bez historii — wychowanek klubu jest szkolony w klubie. Polak bez szkolenia w Polsce nie jest już
+  liczony jako „szkolony w federacji”.
+* lista B (31.12): urodzeni 1.01.2005 lub później **i** od 15. urodzin 2 lata nieprzerwanie uprawnieni do gry w klubie.
+* min. 2 bramkarzy na liście A i 3 łącznie (31.13) — ostrzeżenie w zgłoszeniu.
+* po fazie ligowej maks. 3 nowe nazwiska (32.01) — zimowe zgłoszenie bierze poprzednie.
+* te same zgłoszenia robią polskie kluby AI (`sz.kadryPL`); siła i skład polskich klubów w meczach UEFA — tylko zgłoszeni.
+
+KMŚ FIFA (`engine/klubowyMs.ts`): co 4 lata (od 2025), w czerwcu wiadomość z 12 klubami UEFA wg zasad edycji 2025
+(inside.fifa.com: 4 zwycięzców LM z czterech sezonów + ranking czterech sezonów — w grze punkty współczynnika z archiwum).
+Format edycji 2029 i limit klubów z jednej federacji nie są potwierdzone w oficjalnym źródle — gra turnieju nie rozgrywa.

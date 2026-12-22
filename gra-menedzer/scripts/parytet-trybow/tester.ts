@@ -3018,7 +3018,7 @@ async function sekcja71StrojeUltra() {
 }
 
 async function sekcja85NadzorFinansowy() {
-  console.log("\n85. 2.1.18–2.1.19 — P24 zakaz rejestracji za długi (RSTP FIFA 12bis/24), P83 nadzór finansowy licencji (PLE 12.19–12.20), P82 restrukturyzacja/upadłość — gracz = AI");
+  console.log("\n85. 2.1.18–2.1.20 — P24 zakaz rejestracji za długi (RSTP FIFA 12bis/24), P83 nadzór finansowy licencji (PLE 12.19–12.20), P82 restrukturyzacja/upadłość — gracz = AI");
   const NF = await import("../../src/engine/nadzorFinansowy");
   const KL = await import("../../src/engine/kadryLimity/zgloszenie");
   const DZ = 86_400_000;
@@ -3118,7 +3118,7 @@ async function sekcja85NadzorFinansowy() {
     ok(/ksieguj\(s, k\.id, -kw, "premie"\)/.test(czytaj("src/engine/sezon.ts")) && /ksieguj\(s, k\.id, -kw, "premie"\)/.test(czytaj("src/engine/kontrakty/zapisy.ts")), "P76: premie za gole/występy, awans, utrzymanie i punkty — wszystkie kluby, księgowane jako „premie”");
     // P77
     const a77 = ZP.rozbicieWynagrodzenia(100_000, "praca", 20), b77 = ZP.rozbicieWynagrodzenia(100_000, "dzialalnosc"), c77 = ZP.rozbicieWynagrodzenia(200_000, "zlecenie");
-    ok(a77.zus === 13_710 && a77.pit === 6755 && a77.wizerunek === 20_000 && b77.zus === 0 && b77.pit === 19_000 && c77.zus === 22_520 && c77.pit === Math.round(10_800 + (200_000 - 22_520 - 120_000) * 0.32), "P77: netto wg formy umowy — PIT art. 27 (12%/32%, 3600 zł), art. 30c (19%), ZUS zawodnika 13,71% (zlecenie 11,26% — chorobowe dobrowolne); wizerunek jako osobna część");
+    ok(a77.zus === 13_710 && a77.pit === 6755 && a77.wizerunek === 20_000 && b77.zus === 0 && b77.pit === 19_000 && c77.zus === 22_520 && a77.zdrowotna === 7766 && b77.zdrowotna === 4900 && c77.zdrowotna === 15_973 && a77.netto === 100_000 - 13_710 - 7766 - 6755 && c77.pit === Math.round(10_800 + (200_000 - 22_520 - 120_000) * 0.32), "P77: netto wg formy umowy — PIT art. 27 (12%/32%, 3600 zł), art. 30c (19%), ZUS zawodnika 13,71% (zlecenie 11,26% — chorobowe dobrowolne), zdrowotna 9% / 4,9% (art. 79, 79a); wizerunek jako osobna część");
     ok(ZP.opisZapisow({ formaUmowy: "zlecenie", wizerunekProc: 10, premiaPunkt: 300 }).length === 3, "P76/P77: zapisy (premia za punkt, forma umowy, wizerunek) w karcie umowy obu karier");
   }
   // P80 raport transferowy — ten sam dla klubu gracza i AI
@@ -3135,6 +3135,90 @@ async function sekcja85NadzorFinansowy() {
     const g80 = p80(true), a80 = p80(false);
     ok(JSON.stringify(g80) === JSON.stringify(a80), "P80: raport transferowy identyczny dla klubu gracza i AI");
     ok(a80.r.saldo === 130_000 && a80.r.roi[0]?.roi === 50 && a80.r.wychowankowieSuma === 80_000 && !!a80.r.liga && a80.r.liga.miejsceSalda >= 1, "P80: saldo, zwrot z inwestycji (+50%), odsprzedaż wychowanków, porównanie z ligą");
+  }
+  // ——— 2.1.20 ———
+  {
+    // P90: wskaźnik kosztów kadry UEFA — rok kalendarzowy, amortyzacja liniowa, wynik na zbyciu kart, siatka L.4, każdy klub
+    const UK = await import("../../src/engine/ksiegaFinansow/uefaKosztyKadry");
+    const RJ = await import("../../src/engine/rejestrTransferow");
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, inny.id); s.rejTr = { kluby: [], w: [] }; s.sezon = 2026;
+    const k = s.kluby[klub.id]; const z = s.zawodnicy[k.zawodnicy[0]]; z.kontraktDo = 2030;
+    (s as { okres?: unknown }).okres = undefined; s.kolejka = 0; s.koniecSezonu = false;
+    RJ.zapiszTransfer(s, z, "Inny", k.nazwa, "kupno", 960_000);
+    const a26 = UK.kartyKlubu(s, k.nazwa, 2026), a27 = UK.kartyKlubu(s, k.nazwa, 2027);
+    s.sezon = 2027; (s as { okres?: unknown }).okres = { rodzaj: "zima" };
+    RJ.zapiszTransfer(s, z, k.nazwa, "Kupiec", "kupno", 900_000);
+    const a28 = UK.kartyKlubu(s, k.nazwa, 2028);
+    ok(a26.amortyzacja === 120_000 && a27.amortyzacja === 240_000 && a28.amortyzacja === 0 && a28.zbycie === 900_000 - (960_000 - 20_000 * 18), `P90: amortyzacja liniowa przez kontrakt (2026: ${a26.amortyzacja}, 2027: ${a27.amortyzacja}) i wynik na zbyciu karty (${a28.zbycie}) — zał. K`);
+    const kara = (gracz: boolean) => {
+      const s2 = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s2, gracz ? klub.id : inny.id); s2.europa = undefined; s2.uefaKoszty = []; s2.uefaKal = undefined;
+      s2.uefa = { ...(s2.uefa ?? {}), przydzialPL: [{ k: `pl:${klub.id}` }] } as never;
+      const k2 = s2.kluby[klub.id];
+      s2.ksiega = { ...(s2.ksiega ?? { sezon: s2.sezon, kolejki: [], kasa: [], historia: [] }), kluby: { [klub.id]: { ost: k2.kasa, zaks: 0, start: k2.kasa, sumy: { pensje: [0, -6_000_000], tv: [4_000_000, 0], sztab: [0, -1_000_000] } } } } as never;
+      const k0 = k2.kasa; UK.rozliczWskaznikKadry(s2); const w = s2.uefaKoszty!.find((x) => x.klubId === klub.id)!;
+      return { d: k0 - k2.kasa, w: w.wskaznik, ogr: !!w.ograniczenieListyA, lim: (s2.sezon++, UK.limitListyA(s2, klub.id)) };
+    };
+    const g90 = kara(true), a90 = kara(false);
+    ok(JSON.stringify(g90) === JSON.stringify(a90) && a90.d > 0, `P90: kara UEFA i ograniczenie listy A — klub gracza = klub AI (${a90.w}%, kara ${a90.d} zł, lista A ${a90.lim})`);
+    ok(/okres = sezon gry/.test(czytaj("src/engine/ksiegaFinansow/uefaKosztyKadry.ts")) === false && /93\.04/.test(czytaj("src/engine/ksiegaFinansow/uefaKosztyKadry.ts")), "P90: okres do 31 grudnia (art. 93.04), bez uproszczenia „okres = sezon gry”");
+  }
+  {
+    // P105: lista A/B — szkolenie lokalne z historii kariery (bez względu na obywatelstwo), lista B (2 lata w klubie), zima maks. 3 nowe
+    const KU = await import("../../src/engine/generatorPucharowEuropejskich/kadra");
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, inny.id); const k = s.kluby[klub.id];
+    const [z1, z2, z3, z4] = k.zawodnicy.map((id) => s.zawodnicy[id]);
+    Object.assign(z1, { wiek: 22, kraj: "Brazylia", kariera: [{ klub: k.nazwa, od: s.sezon - 7, do: null, mecze: 0, gole: 0 }] });
+    Object.assign(z2, { wiek: 25, kraj: "Polska", wychowanek: undefined, kariera: [{ klub: "FC Zagranica", od: s.sezon - 10, do: s.sezon - 1, mecze: 0, gole: 0 }, { klub: k.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }] });
+    Object.assign(z3, { wiek: 19, dataUr: undefined, kariera: [{ klub: k.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }] });
+    Object.assign(z4, { wiek: 19, dataUr: undefined, kariera: [{ klub: k.nazwa, od: s.sezon - 3, do: null, mecze: 0, gole: 0 }] });
+    ok(KU.szkolenie(z1, k.nazwa, s) === "klub" && KU.szkolenie(z2, k.nazwa, s) === null, "P105: „szkolony w klubie” wg 3 sezonów w wieku 15–21 (art. 31.06) — obywatelstwo bez znaczenia; Polak bez szkolenia w Polsce nie jest szkolony lokalnie");
+    ok(!KU.mozeNaListeB(s, z3, k.nazwa, 2026) && KU.mozeNaListeB(s, z4, k.nazwa, 2026), "P105: lista B tylko po 2 latach nieprzerwanie w klubie od 15. urodzin (art. 31.12)");
+    const jes = KU.zglosKadre(s, klub.id, 2026, "2026-09-02");
+    const nowi = Object.values(s.zawodnicy).filter((z) => !z.klubId || z.klubId !== klub.id).sort((a, b) => b.umiej - a.umiej).slice(0, 6);
+    for (const z of nowi) { k.zawodnicy.push(z.id); z.umiej = 99; z.kariera = []; }
+    const zim = KU.zglosKadre(s, klub.id, 2026, "2027-02-03", jes);
+    const doszli = zim.A.filter((id) => !jes.A.includes(id) && !jes.B.includes(id));
+    ok(doszli.length <= 3 && nowi.filter((z) => zim.A.includes(z.id)).length === 3, `P105: zimą maks. 3 nowe nazwiska na liście A (art. 32.01) — dopisano ${doszli.length}`);
+    const gra = czytaj("src/engine/generatorPucharowEuropejskich/gra.ts");
+    ok(/zgloszeniaPL\(s, sz, dzis\)/.test(gra) && /silaUefa\(s, sz, id\)/.test(gra) && /zgloszony\(kadraUefaKlubu\(s, sz, id\), x\)/.test(gra), "P105: polskie kluby AI zgłaszają listy A/B tak samo; siła i skład w meczach UEFA tylko ze zgłoszonych");
+  }
+  {
+    // P89: kryteria infrastrukturalne licencji na awans — ta sama ocena dla gracza i AI
+    const LK = await import("../../src/engine/licencjaKlubu");
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, inny.id); const k = s.kluby[klub.id];
+    Object.assign(k, { murawa: "naturalna", monitoring: false, oswietlenieLx: 900, pojemnosc: 12_000 });
+    ok(LK.brakiInfraObiektu(k, 2).length === 3 && LK.brakiInfraObiektu(k, 3).length === 1 && LK.brakiInfraObiektu(k, 4).length === 0 && LK.brakiInfraObiektu({ ...k, monitoring: undefined, oswietlenieLx: undefined, murawa: undefined } as never, 2).length === 0, "P89: oświetlenie (1. Liga 1400 lx), podgrzewana murawa, monitoring — braki tylko z opisanego obiektu");
+    const oc = LK.ocenaLicencjiAwansu(s, k, k.poziom - 1);
+    const sg = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(sg, klub.id); Object.assign(sg.kluby[klub.id], { murawa: "naturalna", monitoring: false, oswietlenieLx: 900, pojemnosc: 12_000 });
+    const n = sg.ligi[sg.kluby[klub.id].poziom - 1].terminarz.length; LK.proceduraLicencyjna(sg, n - 6, n);
+    ok(sg.licencjaAwans?.przyznana === oc.przyznana && (sg.licencjaAwans?.zastepczyId ?? "") === (oc.zastepczyId ?? "") && LK.brakLicencjiNaAwansKlubu(s, klub.id) === !oc.przyznana, `P89: decyzja licencyjna klubu gracza = ocena klubu AI (${oc.przyznana ? oc.zastepczyId ? "z nadzorem, stadion zastępczy" : "bez nadzoru" : "odmowa"})`);
+    ok(/brakLicencjiNaAwansKlubu\(s, x\)/.test(czytaj("src/engine/sezon.ts")), "P89: awans AI też wymaga licencji (miejsce przechodzi na kolejną drużynę)");
+  }
+  {
+    // P85: zmiana właściciela — ta sama reguła dla klubu gracza i AI
+    const ZW = await import("../../src/engine/zmianaWlasciciela");
+    const p85 = (gracz: boolean) => {
+      const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, gracz ? klub.id : inny.id); const k = s.kluby[klub.id]; k.wlasciciel = "spolka";
+      let sz = s.sezon; while (!ZW.sprzedazKlubu(s, k) && s.sezon < sz + 200) s.sezon++;
+      const k0 = k.kasa; ZW.przelomWlascicieli(s); return { sezon: s.sezon, d: k.kasa - k0, wl: k.wlasciciel, z: s.zmianyWlascicieli?.find((x) => x.klubId === klub.id)?.profil };
+    };
+    const g85 = p85(true), a85 = p85(false);
+    ok(JSON.stringify(g85) === JSON.stringify(a85) && !!a85.z && a85.wl === "inwestor", `P85: sprzedaż klubu (sezon ${a85.sezon}, profil ${a85.z}, dopłata ${a85.d} zł) — klub gracza = AI`);
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; let n = 0, m = 0;
+    for (let r = 0; r < 20; r++) { for (const k of Object.values(s.kluby)) { if (k.pozaLiga || k.rezerwaDla) continue; const w = k.wlasciciel ?? "x"; void w; m++; if (ZW.sprzedazKlubu(s, k)) n++; } s.sezon++; }
+    ok(n / m < 0.05, `P85: sprzedaże rzadkie (model 3–6% klubów-spółek na sezon): ${(100 * n / m).toFixed(1)}% wszystkich klubów`);
+  }
+  ok(/!x\.startsWith\("🎓"\) && swoje\(x\)/.test(czytaj("src/engine/generatorSponsorow/haki.ts")), "ekonomia: klauzula etyczna sponsora tylko po aferze własnego klubu (nie po szkoleniu z uczciwości ani zamkniętym stadionie rywala)");
+  {
+    // P98: KMŚ FIFA — co 4 lata, 12 klubów UEFA (4 mistrzów LM + ranking 4 sezonów)
+    const KM = await import("../../src/engine/klubowyMs");
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry;
+    s.uefaHist = { kraje: {}, polska: {}, zwyciezcy: { 2026: { LM: "eng:a" }, 2027: { LM: "eng:b" } }, nazwy: { "eng:a": "Klub A", "eng:b": "Klub B", [`pl:${klub.id}`]: klub.nazwa },
+      kluby: Object.fromEntries([...Array(15)].map((_, i) => [`x:${i}`, { 2026: 30 - i, 2027: 10 }]).concat([[`pl:${klub.id}`, { 2026: 100 }]])) } as never;
+    const l = KM.kwalifikacjaKMS(s, 2029);
+    ok(KM.rokKMS(2029) && !KM.rokKMS(2030) && l.length === 12 && l.filter((x) => x.droga === "mistrz").length === 3 && l[0].nazwa === "Paris Saint-Germain" && l.some((x) => x.polski === klub.id), "P98: KMŚ 2029 — zwycięzcy LM 2024/25–2027/28 (bez powtórzeń) + ranking 4 sezonów do 12 miejsc; polski klub z rankingu");
+    s.wiadomosci = []; KM.kalendarzKMS(s, new Date(2029, 5, 1)); KM.kalendarzKMS(s, new Date(2029, 5, 2));
+    ok(s.wiadomosci.length === 1 && /Klubowe Mistrzostwa Świata FIFA 2029/.test(s.wiadomosci[0].tekst), "P98: ogłoszenie uczestników raz na edycję (czerwiec)");
   }
   // P92: klub postaci w karierze zawodnika — ten sam hamulec akumulacji co kluby AI
   const GF = await import("../../src/engine/generatorFinansow");
