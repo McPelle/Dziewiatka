@@ -190,3 +190,12 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** brak przepisu; bez nowych liczb (tempo i rozwój — istniejący silnik).
 * **Parytet:** sekcja 123 (prawdziwa kariera zawodnika: postęp rośnie co tydzień).
 * **Ryzyka:** historia tylko dla kadry klubu gracza (migawka tygodnia liczy się dla niego).
+
+## P58 — rozwój zależny od minut (wypożyczenie vs ławka)
+
+* **Co:** silnik już liczył czynnik minut młodych (×0,85–×1,30) — wydzielony do `rownowaga/rozwoj.ts: mnoznikMinut` (bez zmiany
+  wartości), `wskaznikRozwojuMinut` + `ui/zawodnik/RozwojMinuty.tsx` w obu profilach (teraz / regularna gra / ławka).
+* **Źródła (KROK 0):** brak przepisu; istniejąca formuła gry.
+* **Parytet:** sekcja 124 (formuła bez zmian dla 0–10 meczów, wypożyczenie z grą > ławka, oba tryby).
+* **Ryzyka / luka:** „właściwy poziom” = minuty i standard szczebla klubu; gra wyraźnie poniżej własnego poziomu nie ma osobnej
+  kary (brak źródła na wielkość takiego efektu).
