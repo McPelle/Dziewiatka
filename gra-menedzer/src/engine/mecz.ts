@@ -45,6 +45,7 @@ import { imieINazwisko } from "./odmiana";
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
 import { organyLigi } from "./generatorDyscypliny/organy";
+import { bezOdpoczywajacych, planMinut60, type RodzajMeczuAI } from "./aiKlubu/rotacja"; // 2.1.22 P34 (hak: lekki moduł, bez cyklu)
 
 /** Czy zawodnik jest Polakiem lub obywatelem UE/EOG (brak limitu). */
 export function czyUE(z: Zawodnik): boolean {
@@ -229,10 +230,10 @@ export function ocenaNaMecz(z: Zawodnik): number {
  *  (dopasowanie pozycji × forma × kondycja × morale), potem pilnuje przepisów: młodzieżowiec (PZPN) i limit spoza UE.
  *  Zwraca skład w kolejności slotów formacji.
  *  `dodatkowi` = zawodnicy spoza kadry klubu brani pod uwagę (np. powołani do rezerw z pierwszego zespołu). */
-export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkowi?: string[]): string[] {
+export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkowi?: string[], rodzaj?: RodzajMeczuAI): string[] {
   const sloty = FORMACJE_SLOTY[formacja] ?? FORMACJE_SLOTY["4-4-2"];
   const pula = dodatkowi?.length ? [...new Set([...s.kluby[klubId].zawodnicy, ...dodatkowi])] : s.kluby[klubId].zawodnicy;
-  const kadra = pula.map((id) => s.zawodnicy[id]).filter((z) => z && dostepny(s, z));
+  const kadra = bezOdpoczywajacych(s, klubId, pula.map((id) => s.zawodnicy[id]).filter((z) => z && dostepny(s, z)), sloty, rodzaj); // P34: rotacja / ochrona przed pauzą (aiKlubu/rotacja)
   // Wartości liczone raz (stan zawodników nie zmienia się w trakcie doboru): ocena na mecz per zawodnik, dopasowanie per rodzaj
   // slotu, wartość pary W[i·n + j]; młodzieżowiec / spoza UE per zawodnik. Wynik identyczny jak przy liczeniu w pętlach.
   const n = kadra.length;
@@ -632,10 +633,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // ofensywne, gdy drużyna słabsza (goni wynik) — napastnik/pomocnik za obrońcę lub pomocnika
     if (slabsi && sloty > 0 && szansa(0.6)) { const z = polowi().filter((x) => x.poz === "OBR" || x.poz === "POM").sort((a, b) => efektywna(a) - efektywna(b))[0]; if (z) { const pz = charakterTrenera(s, d.klubId).zmianyPrzesun; wejdzie(z.id, losInt(58 + pz, 75 + pz), "ofensywa"); } } // trener z charakterem: jedni reagują wcześnie, inni czekają
     // zmęczenie: najsłabsza kondycja / forma, 60.–85. minuta
-    let proby = 0;
+    let proby = 0; const p60 = planMinut60(s, d.klubId, d.sklad, opcje?.puchar ? "puchar" : "liga"); // P34: plan minut w tygodniu z dwoma meczami
     while (sloty > 0 && rz.limit - sloty < plan && proby++ < 12) {
-      const z = polowi().filter((x) => !naBoisku.has(x.id) || d.sklad.includes(x.id)).sort((a, b) => (a.kondycja + a.forma * 3) - (b.kondycja + b.forma * 3))[0];
-      if (!z) break; if (!wejdzie(z.id, losInt(60, 85), "zmeczenie")) continue;
+      const z = polowi().filter((x) => !naBoisku.has(x.id) || d.sklad.includes(x.id)).sort((a, b) => (a.kondycja + a.forma * 3 - (p60.has(a.id) ? 25 : 0)) - (b.kondycja + b.forma * 3 - (p60.has(b.id) ? 25 : 0)))[0];
+      if (!z) break; if (!wejdzie(z.id, p60.has(z.id) ? losInt(58, 68) : losInt(60, 85), "zmeczenie")) continue; // P34: plan ok. 60 minut
     }
     // „zmiana na czas” w doliczonym czasie — silniejsza drużyna broni wyniku
     if (!slabsi && sloty > 0 && szansa(0.35)) { const z = polowi().filter((x) => x.poz === "NAP" || x.poz === "POM")[0]; if (z) wejdzie(z.id, losInt(88, 90), "czas"); }

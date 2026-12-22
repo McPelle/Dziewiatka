@@ -75,6 +75,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.22
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Rotacja w tygodniu z dwoma meczami (liga + puchar / UEFA): odpoczywają zmęczeni z XI, plan ok. 60 minut — kluby AI i asystent gracza tak samo… | `parytet-trybow (92)` [łańcuch] |
+| 2 | Ochrona przed pauzą za kartki: zawodnik o krok od pauzy (RD PZPN art. 58 § 1) odpoczywa przed derbami / ważnym meczem… | `parytet-trybow (92)` [łańcuch] |
+| 3 | Okienka zmian: każda drużyna (gracz i AI) ≤ limit zmian w ≤ 3 przerwach, przerwa w połowie się nie liczy; protokół wstrząśnień wspólny… | `parytet-trybow (92)` [łańcuch] |
+| 4 | Trener AI gra na czas wg charakteru (Przepis 12.3 — żółta za opóźnianie, Przepis 7.3 — doliczony) z tym samym efektem co instrukcja gracza… | `parytet-trybow (92)` [łańcuch] |
+| 5 | Styl klubu budowany latami: zarząd i kibice oczekują stylu, akademia szlifuje umiejętności stylu, trener spoza stylu ma krótszą cierpliwość… | `parytet-trybow (92)` [łańcuch] |
+| 6 | Rynek AI wg potrzeb taktycznych: kupno i wolni na brakującą rolę w formacji; klub postaci w karierze zawodnika też kupuje… | `parytet-trybow (92)` [łańcuch] |
+
 ## 2.1.20
 
 | # | Nowość (skrót) | Kontrola |

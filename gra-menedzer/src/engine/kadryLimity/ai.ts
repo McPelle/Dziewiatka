@@ -7,6 +7,7 @@
 // Chronieni: bramkarze i minimum pozycji (2 BR, 5 OBR, 5 POM, 3 NAP), młodzieżowcy potrzebni do wymogu szczebla, zawodnicy
 // wypożyczeni do klubu, zawodnicy z prawami gracza (pierwokup/odkup) i ci, z którymi gracz negocjuje.
 // Deterministycznie: los z klucza (klub, sezon, dzień). Liczniki STAT_KADR — dla testera (nie są zapisywane).
+import { szlifStyluAkademii } from "../aiKlubu/stylKlubu";
 import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
 import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
@@ -218,7 +219,7 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
     if (k.poziom > 2 || kadra.filter((x) => x.wiek <= 21).length >= 8) return false;
     const poz = brak ?? (["OBR", "POM", "POM", "NAP"] as Pozycja[])[k.zawodnicy.length % 4];
     const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
-    m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id);
+    m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id); szlifStyluAkademii(s, k, m); // 2.1.22 P40
     m.pensja = pensjaDla(m.umiej, k.poziom); m.kontraktTyp = kontraktTyp(k.poziom);
     m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
     przejscieDoKlubu(s, m, k.nazwa); zapiszTransfer(s, m, undefined, k.nazwa, "akademia"); nadajNumerNowemu(s, k, m);

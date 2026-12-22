@@ -373,7 +373,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const odpAs = s.taktyka.auto && !s.meczLiveUefa ? asystentMeczu(s, { rywalId: rywId, uSiebie, rodzaj: "uefa" }) : null; // generatorTaktyki: AUTO układa całą drużynę wg przepisów UEFA
   if (odpAs?.length) wiad(s, `🧑‍🏫 ${NAZWA_R[m.r]} — odprawa asystenta: ${odpAs.join(" ")}`);
   const zle = s.taktyka.sklad.filter((id) => s.niedostepni[id] || !s.zawodnicy[id] || s.zawodnicy[id].kontuzja > 0);
-  const mojSklad = zle.length ? autoSklad(s, moj, s.taktyka.formacja) : s.taktyka.sklad;
+  const mojSklad = zle.length ? autoSklad(s, moj, s.taktyka.formacja, undefined, "uefa") : s.taktyka.sklad;
   if (zle.length) wiad(s, `📋 ${NAZWA_R[m.r]}: poza składem ${zle.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean).join(", ")} (${zle.map((id) => s.niedostepni[id] ?? "uraz").filter((x, i, t) => t.indexOf(x) === i).join("; ")}) — asystent uzupełnił skład.`);
   const mojD = { klubId: moj, sklad: mojSklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   const rywD = { klubId: rywId, sklad: autoSklad(s, rywId, "4-3-3"), formacja: "4-3-3", nastawienie: "zrownowazone" as const };
