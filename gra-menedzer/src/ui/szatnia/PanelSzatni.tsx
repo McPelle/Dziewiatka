@@ -12,6 +12,7 @@ import { rywalizacjaOPozycje } from "../../engine/szatnia/relacjaTrenera";
 import { ryzykoUrazuZawodnika } from "../../engine/generatorTreningu/obciazenia"; // P53
 import { BlokMentoringu } from "./BlokMentoringu"; // P59
 import { BlokKryzysu } from "./BlokKryzysu"; // P66
+import { BlokRehabilitacji } from "./BlokRehabilitacji"; // P56
 import { regeneracjaZawodnika } from "../../engine/smaczki/dieta"; // P64 // P110: relacja z trenerem i rywalizacja (obie kariery)
 
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
@@ -25,6 +26,7 @@ export function PanelSzatni({ s, zid, bez = [], styl, dodatki }: { s: StanGry; z
   return (
     <>
       {/* P59: mentoring — para, cechy młodego vs mentora, charakter; w karierze zawodnika prośba o mentora / zostań mentorem */}
+      <BlokRehabilitacji s={s} zid={zid} styl={styl} />
       <BlokKryzysu s={s} zid={zid} styl={styl} />
       <BlokMentoringu s={s} zid={zid} styl={styl} />
       {/* P53: obciążenie i ryzyko urazu (ACWR, wellness) z zaleceniem sztabu — dokładność wg monitoringu klubu */}

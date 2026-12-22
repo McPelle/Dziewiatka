@@ -22,6 +22,7 @@ export interface Uraz {
   indyw?: number; // od tego dnia trening indywidualny
   pelny?: number; // od tego dnia pełny trening z drużyną
   ciezki?: boolean;
+  decyzja?: "pelna" | "szybka" | "operacja" | "zachowawcza"; spec?: boolean; // P56: decyzja o rehabilitacji, konsultacja u specjalisty
   mech?: string;  // P55 (2.1.20): mechanizm urazu (zderzenie głową, wślizg, sprint, zmęczenie, przeciążenie)
   kol?: number;   // ostatnio zsynchronizowana wartość z.kontuzja (zmiany z innych modułów przesuwają datę powrotu o 7 dni/kolejkę)
 }
@@ -113,6 +114,7 @@ export function nadajUraz(s: StanGry, z: Zawodnik, typ: string, dni: number, cie
   const od = dzisiaj(s);
   const u: Uraz = { typ, od, do: od + dni, ciezki };
   const mech = ostatniMech.get(z.id); if (mech) { u.mech = mech; ostatniMech.delete(z.id); } // P55: mechanizm z losowania urazu
+  z.skrotRehab = 0; // P56: nowy uraz — nowa decyzja o rehabilitacji
   if (dni >= 10) { u.indyw = od + Math.round(dni * 0.6); u.pelny = od + Math.round(dni * 0.85); }
   z.kontuzja = Math.max(1, Math.ceil(dni / 7));
   u.kol = z.kontuzja;
@@ -156,7 +158,7 @@ export function ryzykoNawrotu(s: StanGry, z: Zawodnik): number {
   const ile = dzisiaj(s) - z.powrotPoUrazie;
   if (ile > 21 || ile < 0) return 1;
   const fizjo = z.klubId === s.mojKlub ? poziomSztabu(s, "fizjo") : 2;
-  return 1 + (1.2 - fizjo * 0.15) * (1 - ile / 21);
+  return 1 + (1.2 - fizjo * 0.15) * (1 - ile / 21) * (1 + (z.skrotRehab ?? 0) / 21); // P56: skrócona rehabilitacja — wyższe ryzyko w tym samym oknie
 }
 
 /** Etap powrotu po urazie (do UI). */

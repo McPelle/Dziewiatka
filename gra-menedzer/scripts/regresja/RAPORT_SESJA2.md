@@ -245,3 +245,11 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** Ekstrand i in. 2011 (BJSM) — jakościowo; liczby normalizowane do średniej (50) i z `ocenaNaMecz`.
 * **Parytet:** sekcja 129.
 * **Luka:** pogoda w meczu nie wpływa na rodzaj urazu (odczyt pogody losuje, a pogoda meczu wymagałaby haka w `mecz.ts`).
+
+## P56 — rehabilitacja z decyzjami
+
+* **Co:** `src/engine/rehabilitacja.ts` + README; `urazy.ts` (pola decyzji, ryzyko nawrotu po skróconej rehabilitacji),
+  `ui/szatnia/BlokRehabilitacji.tsx`. Decyzje: menedżer — własny zawodnik; kariera zawodnika — gracz o sobie.
+* **Źródła (KROK 0):** model gry; wartości z istniejących etapów urazu, okna nawrotu, efektu fizjoterapeuty i kosztu wyjazdu.
+* **Parytet:** sekcja 130.
+* **Ryzyka:** operacja vs zachowawczo różni się tylko czasem i ryzykiem nawrotu (bez osobnych typów powikłań — brak źródła).

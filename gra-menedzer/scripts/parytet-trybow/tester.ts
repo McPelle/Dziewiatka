@@ -205,6 +205,8 @@
 //      albo dobry mecz pomaga; jeden hak po meczu (obie kariery).
 // 129. P55 (2.1.20) — mechanizm urazu („129MechanizmUrazu”): rodzaj urazu wg gry głową, odbioru, szybkości i zmęczenia
 //      (przy przeciętnej umiejętności bez zmian); mechanizm zapisany przy urazie; ten sam w obu silnikach i karierach.
+// 130. P56 (2.1.20) — rehabilitacja („130Rehabilitacja”): operacja / zachowawczo, pełna / szybsza (ryzyko nawrotu ↑), specjalista;
+//      decyduje menedżer albo zawodnik-gracz.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -3949,6 +3951,33 @@ async function sekcja129MechanizmUrazu() {
   ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka \}\)/.test(czytaj("src/engine/meczNaZywo.ts")), "to samo losowanie w meczu symulowanym i na żywo (oba silniki bez zmian), obie kariery");
 }
 
+// ——— 130. P56 (2.1.20): rehabilitacja z decyzjami — operacja/zachowawczo, szybszy powrót z ryzykiem nawrotu, specjalista ———
+async function sekcja130Rehabilitacja() {
+  console.log("\n130. P56 — rehabilitacja: szybszy powrót do etapu pełnego treningu (ryzyko nawrotu ↑), specjalista (koszt wyjazdu), decyduje menedżer / zawodnik");
+  const R = await import("../../src/engine/rehabilitacja");
+  const U = await import("../../src/engine/urazy");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[2].kluby[0]; M.kluby[M.mojKlub].kasa = 1e7;
+  const z = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[1]];
+  U.nadajUraz(M, z, "naderwanie mięśnia dwugłowego uda", 30, false);
+  const o = R.opcjeRehabilitacji(M, z)!; const do0 = z.uraz!.do;
+  ok(!o.ciezki && o.decyduje && o.skrotDni === do0 - z.uraz!.pelny!, `opcje: pełna / szybsza (−${o.skrotDni} dni do etapu pełnego treningu)`);
+  ok(/rehabilitacją/.test(R.wybierzRehabilitacje(M, z.id, "operacja") ?? ""), "lekki uraz — bez operacji (pełna albo szybsza rehabilitacja)");
+  ok(R.wybierzRehabilitacje(M, z.id, "szybka") === null && z.uraz!.do === do0 - o.skrotDni && z.skrotRehab === o.skrotDni, "szybszy powrót: powrót w dniu pełnego treningu, zapamiętane skrócenie");
+  ok(/zapadła/.test(R.wybierzRehabilitacje(M, z.id, "pelna") ?? ""), "decyzja raz na uraz");
+  z.powrotPoUrazie = U.dzisiaj(M); const zR = { ...z, skrotRehab: 0 } as Zawodnik;
+  ok(U.ryzykoNawrotu(M, z) > U.ryzykoNawrotu(M, zR), `ryzyko nawrotu po skróconej rehabilitacji: ×${U.ryzykoNawrotu(M, z).toFixed(2)} vs ×${U.ryzykoNawrotu(M, zR).toFixed(2)} (to samo okno 21 dni)`);
+  const y = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[2]]; U.nadajUraz(M, y, "zerwanie więzadła krzyżowego przedniego", 200, true);
+  const kasa0 = M.kluby[M.mojKlub].kasa, d0 = y.uraz!.do;
+  ok(R.opcjeRehabilitacji(M, y)!.ciezki && R.wybierzRehabilitacje(M, y.id, "operacja") === null && y.uraz!.do === d0, "ciężki uraz: operacja — pełny czas przerwy (jak dotąd)");
+  ok(R.konsultacjaSpecjalisty(M, y.id) === null && y.uraz!.do < d0 && M.kluby[M.mojKlub].kasa === kasa0 - R.kosztSpecjalisty(M) && /specjalisty/.test(M.wiadomosci[0].tekst), `specjalista: krótsza przerwa (${d0 - y.uraz!.do} dni), koszt wyjazdu ${R.kosztSpecjalisty(M)} zł`);
+  ok(/już była/.test(R.konsultacjaSpecjalisty(M, y.id) ?? ""), "specjalista raz na uraz");
+  const obcy = M.zawodnicy[M.kluby[M.ligi[2].kluby[1]].zawodnicy[0]]; U.nadajUraz(M, obcy, "stłuczenie", 5, false);
+  ok(!R.opcjeRehabilitacji(M, obcy)!.decyduje && /klub zawodnika/.test(R.wybierzRehabilitacje(M, obcy.id, "szybka") ?? ""), "zawodnik innego klubu — decyduje jego klub (AI: pełna rehabilitacja)");
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: y.id } as never;
+  ok(R.opcjeRehabilitacji(Z, Z.zawodnicy[y.id])!.decyduje && !R.opcjeRehabilitacji(Z, Z.zawodnicy[z.id])!.decyduje, "kariera zawodnika: decyduje gracz o sobie (z lekarzem), nie o kolegach");
+  ok(/<BlokRehabilitacji s=\{s\} zid=\{zid\}/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "ten sam blok w panelu szatni (obie kariery)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3957,7 +3986,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

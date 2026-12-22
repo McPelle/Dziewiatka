@@ -752,6 +752,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 8 | Dieta, sen i regeneracja: sen z planu zawodnika trafia do ankiety wellness (ryzyko urazu), w szatni widać regenerację między meczami (dieta, sen, dług snu, kondycja dziennie) | `parytet-trybow (127)` [łańcuch] |
 | 9 | Kryzys po nieudanym meczu: krytyka obniża pewność siebie i formę, seria pogłębia kryzys; pomaga rozmowa z psychologiem sportu albo dobry mecz | `parytet-trybow (128)` [łańcuch] |
 | 10 | Rodzaj urazu zależy od mechanizmu: gra głową (wstrząśnienia), wślizgi (staw skokowy, więzadła), sprinty (mięśnie dwugłowe), zmęczenie (mięśnie i ścięgna); mechanizm widać w opisie urazu | `parytet-trybow (129)` [łańcuch] |
+| 11 | Leczenie urazu z decyzjami: operacja albo leczenie zachowawcze, pełna albo szybsza rehabilitacja (większe ryzyko nawrotu), wyjazd do specjalisty; w karierze zawodnika decydujesz z lekarzem klubu | `parytet-trybow (130)` [łańcuch] |
 
 ## 2.1.18 (sesja 2 — w przygotowaniu)
 
