@@ -1,0 +1,107 @@
+{
+ "wersja": 1,
+ "ziarno": 2120,
+ "meczeNaSzczebel": 600,
+ "szczeble": [
+  {
+   "poziom": 1,
+   "szybki": {
+    "mecze": 600,
+    "gole": 2.47,
+    "wygraneGosp": 40.17,
+    "remisy": 28.83,
+    "wygraneGosci": 31,
+    "zeroZero": 8.67,
+    "zolte": 4.65,
+    "czerwone": 0.23,
+    "urazy": 0.37
+   },
+   "naZywo": {
+    "mecze": 600,
+    "gole": 2.88,
+    "wygraneGosp": 45.17,
+    "remisy": 22.83,
+    "wygraneGosci": 32,
+    "zeroZero": 7.5,
+    "zolte": 4.95,
+    "czerwone": 0.27,
+    "urazy": 0.34
+   }
+  },
+  {
+   "poziom": 2,
+   "szybki": {
+    "mecze": 600,
+    "gole": 2.7,
+    "wygraneGosp": 43.67,
+    "remisy": 21.67,
+    "wygraneGosci": 34.67,
+    "zeroZero": 5.67,
+    "zolte": 4.57,
+    "czerwone": 0.25,
+    "urazy": 0.31
+   },
+   "naZywo": {
+    "mecze": 600,
+    "gole": 3.05,
+    "wygraneGosp": 47,
+    "remisy": 21.67,
+    "wygraneGosci": 31.33,
+    "zeroZero": 6,
+    "zolte": 4.59,
+    "czerwone": 0.26,
+    "urazy": 0.33
+   }
+  },
+  {
+   "poziom": 3,
+   "szybki": {
+    "mecze": 600,
+    "gole": 2.76,
+    "wygraneGosp": 44.17,
+    "remisy": 24.83,
+    "wygraneGosci": 31,
+    "zeroZero": 6.17,
+    "zolte": 4.6,
+    "czerwone": 0.28,
+    "urazy": 0.34
+   },
+   "naZywo": {
+    "mecze": 600,
+    "gole": 2.83,
+    "wygraneGosp": 39.67,
+    "remisy": 26.67,
+    "wygraneGosci": 33.67,
+    "zeroZero": 7.67,
+    "zolte": 4.51,
+    "czerwone": 0.21,
+    "urazy": 0.34
+   }
+  },
+  {
+   "poziom": 4,
+   "szybki": {
+    "mecze": 600,
+    "gole": 2.8,
+    "wygraneGosp": 42.5,
+    "remisy": 23.5,
+    "wygraneGosci": 34,
+    "zeroZero": 5,
+    "zolte": 4.29,
+    "czerwone": 0.31,
+    "urazy": 0.36
+   },
+   "naZywo": {
+    "mecze": 600,
+    "gole": 2.82,
+    "wygraneGosp": 45.83,
+    "remisy": 24.67,
+    "wygraneGosci": 29.5,
+    "zeroZero": 7.5,
+    "zolte": 4.24,
+    "czerwone": 0.19,
+    "urazy": 0.34
+   }
+  }
+ ]
+}

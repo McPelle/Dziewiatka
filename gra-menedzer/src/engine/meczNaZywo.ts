@@ -48,6 +48,8 @@ import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from 
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
 import { marginesGoluZeSpalonego, ocenSpalonego, opisSpalonego } from "./silnikSymulacja/spalony";
 import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
+import { zLosem, zLosemMeczu, ziarnoLosuMeczu } from "./statystykiMeczu/los";
+import { zbierzMinute } from "./statystykiMeczu/zbieranie"; // 2.1.20: ziarno meczu (P43), pełne statystyki (P44)
 import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu";
 import { podpowiedzTrenera, okrzykKolegi, type FaktyMeczu, type SytuacjaLawki, type SytuacjaKolegi } from "./generatorRozmow/meczZawodnika";
 import { czyKarny, nowyStanOczu, notaNaZywo, ryzykoFaulu, strefaZawodnika, szansaDecyzji, szansaKarnego, wyborAI, xgMiejsca, zbudujMoment, NAZWA_DECYZJI, type Decyzja, type KontekstDecyzji, type MomentDecyzji, type StanOczu, type WyborKarnego, type WyborOczu } from "./silnikSymulacja/decyzje"; // 2.0.3: mecz z oczu zawodnika
@@ -224,7 +226,7 @@ export interface OpcjeStartu {
   /** łatka 1.13: mecz reprezentacji na żywo (kariera zawodnika) — strona drużyny zawodnika i przepisy meczu (zmiany, ławka) */
   moja?: "dom" | "gosc"; zasady?: ZasadyZmian;
 }
-export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
+function rozpocznijMeczNaZywoBezLosu(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
   const zas = opc?.zasady ?? zasadyZmian(s);
   const zesp = (id: string, rywal: string): ZespolLive => {
     const moj = id === s.mojKlub;
@@ -372,7 +374,7 @@ function pGolSerii(wyk: Zawodnik | undefined, gk: Zawodnik | undefined, nr: numb
 }
 
 /** Jedna minuta meczu. Zwraca true, gdy padł gol. W `m.wazne` zostaje ważne zdarzenie (gol, czerwona, uraz, VAR…) do auto-pauzy. */
-export function krokMinuty(s: StanGry, m: MeczLive): boolean {
+function krokMinutyBezLosu(s: StanGry, m: MeczLive): boolean {
   if (m.koniec) return false;
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
@@ -1615,3 +1617,16 @@ export function wejscieZLawki(s: StanGry, m: MeczLive, id: string, odMin = 75): 
 /** Dograj mecz z decyzjami AI (gracz zszedł, dostał czerwoną albo chce szybciej). */
 export function dograjZOczami(s: StanGry, m: MeczLive) { let n = 0; while (!m.koniec && n++ < 400) { krokMinuty(s, m); if (m.oczy?.moment) decyzjaAuto(m); } }
 export { NAZWA_DECYZJI };
+
+// ——— 2.1.20 (P43, P44): start i minuta meczu z własnym ziarnem losowania + zbieranie pełnych statystyk (engine/statystykiMeczu) ———
+export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
+  const st = { v: ziarnoLosuMeczu(s, domId, goscId) };
+  const m = zLosem(st, () => rozpocznijMeczNaZywoBezLosu(s, domId, goscId, opc));
+  m.losM = st.v;
+  return m;
+}
+export function krokMinuty(s: StanGry, m: MeczLive): boolean {
+  const r = zLosemMeczu(m, () => krokMinutyBezLosu(s, m));
+  try { zbierzMinute(m); } catch { /* statystyki nie zatrzymują meczu */ }
+  return r;
+}

@@ -22,8 +22,10 @@ export const NAZWA_ROZGRYWEK: Record<KodRozgrywek, string> = {
 export const LZ = {
   min: 0, mecze: 1, wyj: 2, gole: 3, asysty: 4, zolte: 5, czerwone: 6, zoltoCzerwone: 7, sumaOcen: 8, ileOcen: 9,
   czysteKonta: 10, wszedl: 11, zszedl: 12, pelne: 13, karne: 14, wygrane: 15, remisy: 16, porazki: 17,
+  // 2.1.20 (P49): z modelu meczu na żywo (engine/statystykiMeczu) — minP = minuty w meczach tego modelu
+  strzaly: 18, xg100: 19, kluczowe: 20, minP: 21, podania: 22, podCelne: 23, przechwyty: 24,
 } as const;
-export const DL_LZ = 18;
+export const DL_LZ = 25;
 export type Licznik = number[];
 
 /** Agregat sezonu zawodnika (jeden segment = jeden klub w sezonie; transfer otwiera nowy segment). */
@@ -87,4 +89,6 @@ export interface MeczDoStatystyk {
   dlugosc: number;            // 90 albo 120 (dogrywka)
   puchar?: "woj" | "polski";
   xg?: [number, number];
+  /** 2.1.20: liczniki zawodników z modelu na żywo (engine/statystykiMeczu, indeksy PZ); brak = model szybki */
+  pelne?: Record<string, number[]>;
 }

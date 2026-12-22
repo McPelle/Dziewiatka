@@ -1,0 +1,100 @@
+// P44 — pełne statystyki meczu dla obu drużyn, czytane z toru piłki każdej minuty (m.sekwencja: punkty x/y z nośnikiem
+// i fizyką zagrania). Hak: koniec kroku minuty (meczNaZywo → krokMinuty) — ten sam dla meczu oglądanego, meczu z oczu
+// zawodnika i meczu tła modelem na żywo, więc w 4 karierach liczby powstają identycznie.
+// Definicje (README): odcinek toru = zagranie od nośnika punktu i do punktu i+1.
+//  • podanie: odcinek po ziemi lub górą (fiz.r „z”/„g”) od zawodnika drużyny A; celne — gdy kończy się u partnera;
+//  • przechwyt: podanie po ziemi kończy się u rywala (pojedynek na ziemi wygrany przez przechwytującego);
+//  • pojedynek w powietrzu: piłka górą („g”/„gl”) kończy się u zawodnika na połowie rywala podającego albo u rywala;
+//  • faul: punkt „faul” — pojedynek na ziemi wygrany przez faulowanego (nośnik punktu);
+//  • wybicie: zagranie z własnego pola karnego, które nie trafia do partnera (nie liczy się jako podanie);
+//  • akcja w polu karnym: punkt z nośnikiem drużyny atakującej w polu karnym rywala (raz na akcję);
+//  • strzały, xG, interwencje bramkarza, faule, spalone — z m.staty (silnik); strzelec — ostatni nośnik drużyny przed strzałem;
+//  • kluczowe podanie: ostatnie podanie partnera do strzelca w tej samej akcji.
+import type { MeczLive, PunktAkcji } from "../meczNaZywo";
+import { DL_PZ, PZ, type StanStatyPelne, type StatyDruzynMeczu } from "./typy";
+
+declare module "../meczNaZywo" {
+  interface MeczLive {
+    /** P44: pełne statystyki zbierane z toru piłki (engine/statystykiMeczu) */
+    stP?: StanStatyPelne;
+  }
+}
+
+const para = (): [number, number] => [0, 0];
+export const noweStatyDruzyn = (): StatyDruzynMeczu => ({ pod: para(), podC: para(), pk: para(), pow: para(), ziem: para(), prz: para(), wyb: para() });
+/** Pole karne: 16,5 m z 105 m długości (oś x 0–100), 40,32 m z 68 m szerokości (oś y 0–100). */
+const PK_X = (16.5 / 105) * 100, PK_Y = (40.32 / 68) * 50;
+const wPolu = (p: PunktAkcji, bramkaStrony: 0 | 1) => Math.abs(p.y - 50) <= PK_Y && (bramkaStrony === 0 ? p.x <= PK_X : p.x >= 100 - PK_X);
+
+/** Stan zbierania (leniwie — mecz wznowiony ze starego zapisu zaczyna od zera w bieżącej minucie). */
+export function stanStatyPelne(m: MeczLive): StanStatyPelne {
+  return (m.stP ??= { v: 1, d: noweStatyDruzyn(), zaw: {}, nStrz: m.staty.strzaly.length });
+}
+
+const PRZETWORZONE = new WeakSet<PunktAkcji[]>();
+
+/** Koniec kroku minuty: dolicza tor tej minuty (albo tor ostatniej minuty połowy). */
+export function zbierzMinute(m: MeczLive) {
+  const sek = m.sekwencjaKonca?.sek ?? m.sekwencja;
+  if (!sek || PRZETWORZONE.has(sek)) return;
+  PRZETWORZONE.add(sek);
+  const S = stanStatyPelne(m);
+  const D = new Set([...m.dom.zagrali, ...m.dom.naBoisku]), G = new Set([...m.gosc.zagrali, ...m.gosc.naBoisku]);
+  const strona = (id?: string): number => (!id ? -1 : D.has(id) ? 0 : G.has(id) ? 1 : -1);
+  const zaw = (id: string) => { let l = S.zaw[id]; if (!l) l = S.zaw[id] = new Array(DL_PZ).fill(0); return l; };
+  const d = S.d;
+  const wPk: boolean[] = [false, false];
+  const strzalSek = sek.findIndex((p) => p.zdarzenie === "strzal" || p.zdarzenie === "gol" || p.zdarzenie === "obrona" || p.zdarzenie === "slupek" || p.zdarzenie === "karny");
+  for (let i = 0; i < sek.length; i++) {
+    const p = sek[i], sp = strona(p.nosnik);
+    if (sp >= 0 && !wPk[sp] && wPolu(p, sp === 0 ? 1 : 0)) { wPk[sp] = true; d.pk[sp]++; }
+    if (p.zdarzenie === "faul" && sp >= 0) { d.ziem[sp]++; if (p.nosnik) zaw(p.nosnik)[PZ.pojW]++; }
+    if (i === 0) continue;
+    const a = sek[i - 1], sa = strona(a.nosnik);
+    if (sa < 0 || !a.nosnik) continue;
+    if (strzalSek >= 0 && i - 1 >= strzalSek) continue; // od strzału dalej to lot piłki, nie podanie
+    if (p.zdarzenie === "faul" || (a.zdarzenie === "aut" && p.zdarzenie === "aut")) continue;
+    const r = p.fiz?.r;
+    if (r === "s") continue;
+    const zWlasnegoPola = wPolu(a, sa === 0 ? 0 : 1);
+    const doPartnera = sp === sa && p.nosnik !== a.nosnik;
+    if (p.nosnik === a.nosnik) continue; // prowadzenie piłki
+    if (zWlasnegoPola && !doPartnera) { d.wyb[sa]++; zaw(a.nosnik)[PZ.wyb]++; continue; }
+    d.pod[sa]++; zaw(a.nosnik)[PZ.pod]++;
+    if (doPartnera) { d.podC[sa]++; zaw(a.nosnik)[PZ.podC]++; }
+    const gora = r === "g" || r === "gl";
+    if (sp >= 0 && sp !== sa && !gora) { d.prz[sp]++; d.ziem[sp]++; const l = zaw(p.nosnik!); l[PZ.prz]++; l[PZ.pojW]++; }
+    if (gora && sp >= 0 && (sp !== sa || (sa === 0 ? p.x > 50 : p.x < 50))) { d.pow[sp]++; zaw(p.nosnik!)[PZ.pojW]++; }
+  }
+  // strzały tej minuty: strzelec i kluczowe podanie
+  const n = m.staty.strzaly.length;
+  for (let k = S.nStrz; k < n; k++) {
+    const st = m.staty.strzaly[k]; const sd = st.strona === "dom" ? 0 : 1;
+    const koniec = strzalSek >= 0 ? strzalSek : sek.length - 1;
+    let j = -1;
+    const wg = m.realizm?.strzalyKto?.[k]; // przypisanie modułu realizmu (gdy działa) — to samo co w analizie meczu
+    if (wg) j = sek.findIndex((p) => p.nosnik === wg);
+    if (j < 0) for (let q = koniec; q >= 0; q--) if (strona(sek[q]?.nosnik) === sd) { j = q; break; }
+    if (j < 0) continue;
+    const kto = wg ?? sek[j].nosnik!; const l = zaw(kto); l[PZ.strzaly]++; l[PZ.xg100] += Math.round(st.xg * 100);
+    for (let q = j - 1; q >= 0; q--) { const id = sek[q].nosnik; if (!id) break; if (id === kto) continue; if (strona(id) === sd) zaw(id)[PZ.kluczowe]++; break; }
+  }
+  S.nStrz = n;
+}
+/** Tabela pełnych statystyk [etykieta, gosp., gość] — wspólna dla relacji na żywo i protokołu po meczu. */
+export function tabelaPelnych(d: StatyDruzynMeczu, staty?: { faule?: [number, number]; spalone?: [number, number]; obrony?: [number, number] }): [string, string, string][] {
+  const proc = (c: number, a: number) => (a ? `${Math.round((c / a) * 100)}%` : "—");
+  const w: [string, string, string][] = [
+    ["Podania", String(d.pod[0]), String(d.pod[1])],
+    ["Celność podań", proc(d.podC[0], d.pod[0]), proc(d.podC[1], d.pod[1])],
+    ["Akcje w polu karnym", String(d.pk[0]), String(d.pk[1])],
+    ["Pojedynki w powietrzu (wygrane)", String(d.pow[0]), String(d.pow[1])],
+    ["Pojedynki na ziemi (wygrane)", String(d.ziem[0]), String(d.ziem[1])],
+    ["Przechwyty", String(d.prz[0]), String(d.prz[1])],
+  ];
+  if (d.wyb[0] + d.wyb[1] > 0) w.push(["Wybicia", String(d.wyb[0]), String(d.wyb[1])]);
+  if (staty?.obrony) w.push(["Interwencje bramkarza", String(staty.obrony[0]), String(staty.obrony[1])]);
+  if (staty?.faule) w.push(["Faule", String(staty.faule[0]), String(staty.faule[1])]);
+  if (staty?.spalone) w.push(["Spalone", String(staty.spalone[0]), String(staty.spalone[1])]);
+  return w;
+}
