@@ -88,3 +88,10 @@ silnikach (sekcja parytetu 74). Cele na mecz — model gry (brak oficjalnych sta
 i przy rzucie od bramki 0,14, 8 s 0,11 (przed warunkami). Wagi powodów kartek — model gry; wykluczenia ważone jak rozkład
 kar meczu symulowanego (1 mecz 24,5%, 2 mecze 45,5%, rażące 30%). Koszulka przy celebracji — 2% goli (bez samobójów).
 Szybki model tła bez zdarzeń (`zZdarzeniami: false`) nie zapisuje powodów ani zdarzeń (skrócony zapis zna tylko gole, kartki i urazy).
+
+## Wymiary (Przepis 1 i 2) — `wymiary.ts`
+
+Jedno źródło liczb przepisowych dla wszystkich działów (WSPOLNE_ZASADY §3, D12): pole gry, pola karne i bramkowe, punkt karny,
+koło, łuk rożny, bramka (7,32 × 2,44 m, słupki ≤ 12 cm), chorągiewki (≥ 1,5 m), piłka (obwód 68–70 cm, masa 410–450 g,
+ciśnienie 0,6–1,1 atm). Źródło: IFAB, Laws of the Game 2026/27, Przepis 1 i 2 — https://www.theifab.com/laws/latest/.
+Dodane przez sesję 4 (mecz 3D) jako minimalny hak za zgodą sesji głównej; właściciel modułu: sesja 1.
