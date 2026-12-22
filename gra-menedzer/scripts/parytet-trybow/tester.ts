@@ -2993,6 +2993,31 @@ async function sekcja2118FinalyHaliPlazy() {
     wyniki.push(`${P.mecze.length > 0}|${MP.mecze.length}|${BI.mecze.length}|${SP.mecze.length}`);
   }
   ok(wyniki[0] === wyniki[1], "ta sama struktura rozgrywek w świecie menedżera i zawodnika (1:1)");
+  // H6/H7: prawdziwe kluby i terminarz Futsal Ekstraklasy 2026/27 (oficjalny terminarz futsalekstraklasa.pl)
+  {
+    const K = FP.KLUBY_FE_2026, T = FP.TERMINARZ_FE_2026, D0 = FP.TERMINY_FE_2026;
+    const pary = new Map<string, number>(); for (const k of T) for (const [a, b] of k) { const x = [a, b].sort().join("-"); pary.set(x, (pary.get(x) ?? 0) + 1); }
+    ok(K.length === 16 && new Set(K.map((k) => k.nazwa)).size === 16 && K.every((k) => k.miasto && k.woj), "H6: 16 prawdziwych klubów Futsal Ekstraklasy 2026/27 (nazwa, miasto, województwo)");
+    ok(T.length === 30 && D0.length === 30 && T.every((k) => k.length === 8 && new Set(k.flat()).size === 16) && pary.size === 120 && [...pary.values()].every((v) => v === 2), "H7: terminarz — 30 kolejek po 8 meczów, każda para gra dwa razy (mecz i rewanż)");
+    ok(D0[0] === "2026-08-29" && D0[15] === "2027-01-10" && D0[29] === "2027-04-24" && D0.every((d, i) => !i || d > D0[i - 1]), "H7: daty kolejek z terminarza — start 29.08.2026, runda rewanżowa od 10.01.2027, koniec 24.04.2027");
+    const kar: string[] = [];
+    for (const sw of [swiatMenedzera(), swiatZawodnika()]) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined, { nazwa: K[5].nazwa, miasto: K[5].miasto });
+      ok(E.druzyny.map((d) => d.nazwa).join("|") === K.map((k) => k.nazwa).join("|") && JSON.stringify(E.terminarz) === JSON.stringify(T) && E.terminy.join() === D0.join(), "liga w grze = prawdziwe kluby, pary i daty (drużyna osoby z tej ligi niczego nie podmienia)");
+      const E27 = FP.ligaFP(s, "fEkstra", 2027, undefined);
+      ok(!E27.druzyny.some((d) => K.some((k) => k.nazwa === d.nazwa)), "2027/28 — brak oficjalnych danych: drużyny modelowe");
+      const s2 = JSON.parse(JSON.stringify(sw)) as any; delete s2.futsalPlaza;
+      const PP = FP.postepPucharu(s2, "futsal", 2026, "2026-09-01", [])!;
+      ok(K.every((k) => PP.druzyny.some((d) => d.nazwa === k.nazwa && d.poz === 1 && d.woj === k.woj)) && PP.druzyny.filter((d) => d.poz === 1).length === 16, "Puchar Polski 2026/27 — 16 prawdziwych klubów Ekstraklasy (makroregiony wg województw)");
+      const s3 = JSON.parse(JSON.stringify(sw)) as any; delete s3.futsalPlaza;
+      const st = FS.stanFP(s3); const stara: any = { key: "fEkstra|2026|PL", kod: "fEkstra", dysc: "futsal", nazwa: "Futsal Ekstraklasa", poziom: 1, sezon: 2026, druzyny: [{ nazwa: "Stara A", miasto: "M", sila: 50 }, { nazwa: "Stara B", miasto: "M", sila: 50 }], terminy: ["2026-09-01", "2026-09-08"], terminarz: [[[0, 1]], [[1, 0]]], wyniki: [null, null] };
+      st.ligi[stara.key] = stara; ok(FP.ligaFP(s3, "fEkstra", 2026, undefined).druzyny[0].nazwa === "Stara A", "zgodność zapisu: liga zapisana przed 2.1.18 zostaje bez zmian");
+      kar.push(E.druzyny.map((d) => d.sila).join(","));
+    }
+    ok(kar.length === 2, "H6/H7: ten sam kod w obu światach (4 kariery)");
+    ok(/realneFE\(kod, rok\)/.test(czytaj("src/engine/futsalPlaza/liga.ts")) && !/futsalekstraklasa|pzpn\.pl/i.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "dane w silniku ligi; źródła tylko w README (nie w UI)");
+  }
   const Ft = czytaj("src/engine/futsalPlaza/finaly.ts"), D = czytaj("src/engine/futsalPlaza/dzien.ts"), Pn = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
   ok(/losFP\(s, "finalyFP"/.test(Ft) && !/symulujMecz|meczPP|"pucharFP"/.test(Ft), "osobny los (losFP \"finalyFP\"); silnik meczów ligowych i pucharów nietknięty");
   ok(/finalyDnia\(s, osoby\)/.test(D) && /w\.finaly/.test(Pn) && /x\.piramida/.test(Pn) && /PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "jeden silnik dnia (oba tryby) + sekcje w zakładce Hala i plaża (ten sam panel w obu karierach)");

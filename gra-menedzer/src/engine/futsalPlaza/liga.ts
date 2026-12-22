@@ -5,6 +5,7 @@ import { losFP, stanFP } from "./stan";
 import { rozgrywki, terminy } from "./rozgrywki";
 import { regionLigi } from "./piramida";
 import { MIASTA } from "./puchar";
+import { KLUBY_FE_2026, TERMINARZ_FE_2026, TERMINY_FE_2026, realneFE } from "./kluby2026";
 import type { LigaFP, MeczFP } from "./typy";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
@@ -34,15 +35,17 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   const r = losFP(s, "liga", key);
   const miasta = reg.woj ? losFP(s, "miasta", key).tasuj(reg.woj.flatMap((w) => MIASTA[w] ?? [])).slice(0, r0.druzyn) : miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
   const uzyte = new Set<string>();
-  const druzyny = Array.from({ length: r0.druzyn }, (_, i) => {
+  // 2.1.18 (H6/H7): Futsal Ekstraklasa 2026/27 — prawdziwe kluby i terminarz (kluby2026.ts); siła — model (ten sam los „liga”)
+  const realne = realneFE(kod, rok);
+  const druzyny = realne ? KLUBY_FE_2026.map((k) => ({ nazwa: k.nazwa, miasto: k.miasto, sila: Math.round((35 + r.f() * 50) - r0.poziom * 6) })) : Array.from({ length: r0.druzyn }, (_, i) => {
     let nazwa = ""; const m = miasta[i % Math.max(1, miasta.length)] ?? "Miasto";
     for (let p = 0; p < 20 && (!nazwa || uzyte.has(nazwa)); p++) nazwa = `${r.wybierz(RDZEN[r0.dysc])} ${m}`;
     uzyte.add(nazwa);
     return { nazwa, miasto: m, sila: Math.round((35 + r.f() * 50) - r0.poziom * 6) };
   });
-  if (druzynaOsoby) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
-  const terminarz = okrezny(druzyny.length, r0.format === "liga");
-  const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: reg.nazwa ? `${r0.nazwa}, ${reg.nazwa}` : r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
+  if (druzynaOsoby && !druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
+  const terminarz = realne ? TERMINARZ_FE_2026.map((k) => k.map(([a, b]) => [a, b] as [number, number])) : okrezny(druzyny.length, r0.format === "liga");
+  const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: reg.nazwa ? `${r0.nazwa}, ${reg.nazwa}` : r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: realne ? [...TERMINY_FE_2026] : terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
   st.ligi[key] = L; return L;
 }
 

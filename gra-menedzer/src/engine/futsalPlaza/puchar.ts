@@ -14,6 +14,7 @@ import { losFP, stanFP } from "./stan";
 import { sezonDaty } from "./zgoda";
 import { tekstFP } from "./rozmowy";
 import type { Dyscyplina, OsobaFP } from "./typy";
+import { KLUBY_FE_2026, realneFE } from "./kluby2026";
 
 export interface DruzynaPP { nazwa: string; miasto: string; woj: string; poz: number /* 1 Ekstraklasa, 2 I liga, 3 II liga, 4 liga ZPN (plaża: 1 Ekstraklasa, 2 1 Liga) */; sila: number }
 export interface MeczPP { a: number; b: number; ga: number; gb: number; dogr?: boolean; karne?: [number, number] }
@@ -114,8 +115,10 @@ function nowyPuchar(s: StanGry, dysc: Dyscyplina, sezon: number): PucharPP {
   // drużyny lig z gry (jeśli ktoś w nich gra) — te same nazwy co w tabeli
   for (const L of Object.values(stanFP(s).ligi)) {
     const poz = KOD_POZ[L.kod]; if (!poz || L.dysc !== dysc || L.sezon !== sezon || L.poziom > 1) continue;
-    for (const d of L.druzyny) if (!uzyte.has(d.nazwa)) { uzyte.add(d.nazwa); const woj = WOJ.find((w) => MIASTA[w].includes(d.miasto)) ?? r.wybierz(WOJ); druzyny.push({ nazwa: d.nazwa, miasto: d.miasto, woj, poz, sila: sila(poz, r.f(), dysc) }); }
+    for (const d of L.druzyny) if (!uzyte.has(d.nazwa)) { uzyte.add(d.nazwa); const woj = KLUBY_FE_2026.find((k) => k.nazwa === d.nazwa)?.woj ?? WOJ.find((w) => MIASTA[w].includes(d.miasto)) ?? r.wybierz(WOJ); druzyny.push({ nazwa: d.nazwa, miasto: d.miasto, woj, poz, sila: sila(poz, r.f(), dysc) }); }
   }
+  // 2.1.18 (H6): sezon 2026/27 — prawdziwe kluby Futsal Ekstraklasy (kluby2026.ts), gdy ligi nie ma jeszcze w grze
+  if (dysc === "futsal" && realneFE("fEkstra", sezon)) for (const k of KLUBY_FE_2026) if (!uzyte.has(k.nazwa) && druzyny.filter((d) => d.poz === 1).length < LICZBA_FUTSAL[1]) { uzyte.add(k.nazwa); druzyny.push({ nazwa: k.nazwa, miasto: k.miasto, woj: k.woj, poz: 1, sila: sila(1, r.f(), dysc) }); }
   if (dysc === "futsal") {
     for (const poz of [1, 2, 3]) while (druzyny.filter((d) => d.poz === poz).length < LICZBA_FUTSAL[poz]) { const w = WOJ[druzyny.filter((d) => d.poz === poz).length % WOJ.length]; nowa(poz, w, MIASTA[w]); }
     for (const w of WOJ) for (let i = 0; i < ZPN_NA_WOJ; i++) nowa(4, w, MIASTA[w]);

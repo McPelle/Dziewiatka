@@ -117,10 +117,25 @@ Model gry (brak w regulaminach — w README, w UI neutralnie):
 - mistrz Polski do Superpucharu, gdy w grze nie toczyła się Futsal Ekstraklasa — najsilniejsza drużyna Ekstraklasy z pucharu (poza zdobywcą);
 - rywale w barażach spoza lig gry — drużyny fikcyjne z miast województw grupy; siła meczu jak w pucharze (Poisson).
 
+## Prawdziwe kluby i terminarz (2.1.18 — H6, H7)
+- **Futsal Ekstraklasa 2026/27** — oficjalny terminarz fazy zasadniczej (futsalekstraklasa.pl → Terminarz, Futsal Ekstraklasa sp. z o.o.;
+  zapowiedź „Terminarz fazy zasadniczej sezonu 2026/27”): 16 klubów, 30 kolejek po 8 meczów, pary gospodarz–gość i daty kolejek (data z
+  nagłówka kolejki; kolejka 11 „31 października – 1 listopada 2026” → 31.10). Dane w `kluby2026.ts`; liga `fEkstra|2026` w grze ma te kluby,
+  pary i daty, Puchar Polski 2026/27 — te kluby jako drużyny Ekstraklasy. Nazwy klubów — oficjalne (z nazwami sponsorów tytularnych, jak w
+  terminarzu; bez logo i herbów). Miasta — z nazw klubów; „Futsal Wiara Lecha” — Poznań (oficjalna zapowiedź meczu na futsalekstraklasa.pl:
+  „Legia Warszawa – Futsal Wiara Lecha Poznań”). Województwa — wg miast (makroregiony losowania pucharu).
+- Uwaga o źródle: w opublikowanym terminarzu para TEXOM EUROBUS PRZEMYŚL – AZS UŚ Katowice ma gospodarza Przemyśl w kolejce 13 i 28 (brak meczu
+  w Katowicach) — gra zachowuje pary dokładnie jak w źródle.
+- Model: siła drużyn (ten sam los „liga”), godziny i dni meczów w ramach kolejki, sezony od 2027/28 (drużyny modelowe).
+- **Bez oficjalnych danych (model, drużyny fikcyjne)**: I liga futsalu 2026/27 — PZPN opublikował listę klubów z licencją (komunikat Komisji
+  ds. Licencji Klubowych PZPN z 1.07.2026, 22 kluby), ale bez podziału na grupy i terminarza (tabele i terminarze na pzpn.pl bez danych w
+  treści strony); II liga futsalu i ligi ZPN — brak list; piłka plażowa 2026 — regulamin (uchwała II/29 z 19.02.2026) nie wymienia drużyn,
+  lista klubów Ekstraklasy plażowej i terminy turniejów — nieopublikowane w dostępnych źródłach.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
-- Nazwy i liczebność I/II ligi futsalu 2026/27, ligi ZPN — model; dokładne terminy kolejek (poza startem Ekstraklasy) — model.
+- Nazwy i liczebność I/II ligi futsalu 2026/27, ligi ZPN — model; terminy kolejek niższych lig — model (Ekstraklasa 2026/27 — z terminarza, wyżej).
 - Terminy zgrupowań kadr futsalu i plaży, rywale — model; drużyny fikcyjne.
 - Kary za żółte kartki w futsalu — uproszczone (co 3. żółta).
 - Puchar Polski: regulaminy pucharów wojewódzkich ZPN i formuła pucharu plażowego — model (wyżej); śledzona tylko drużyna osoby, statystyki indywidualne w pucharze — nie.

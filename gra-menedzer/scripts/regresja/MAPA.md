@@ -747,6 +747,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 3 | Plaża: turniej finałowy mistrzostw Polski — ósemka Ekstraklasy w grupach 1-4-5-8 i 2-3-6-7, punkty startowe 2/1, punktacja 3/2/1, finał i mecz o 3. miejsce | `parytet-trybow (82)` [łańcuch] |
 | 4 | Hala: piramida futsalu 1:1 — I liga w grupach północ/południe, II liga w 4 grupach wg województw, III ligi ZPN; awanse, spadki, baraże (2. miejsca I ligi, mistrzowie III lig w parach ZPN); strefy w tabeli | `parytet-trybow (82)` [łańcuch] |
 | 5 | Hala i plaża: przed nowym sezonem drużyna proponuje dalszą grę na nowym szczeblu (po awansie / spadku); sekcja „Następny sezon” i piramida w zakładce | `parytet-trybow (82)` [łańcuch] |
+| 6 | Hala: prawdziwe kluby i terminarz Futsal Ekstraklasy 2026/27 (16 klubów, 30 kolejek, pary i daty z oficjalnego terminarza); te kluby w Pucharze Polski 2026/27; I/II liga i plaża 2026 — model (brak oficjalnych list) | `parytet-trybow (82)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 
