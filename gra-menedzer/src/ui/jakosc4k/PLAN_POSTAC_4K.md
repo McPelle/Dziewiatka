@@ -2,6 +2,12 @@
 
 Status: **PLAN** (2.1.18). W tej łatce nie wdrażamy go, tylko zapisujemy. Wymóg gracza: „cały model ciała i twarzy budujemy od nowa, w 4K”. Obecna grafika postaci jest „do wywalenia całkowicie”, a postać ma się „naturalnie poruszać”.
 
+## Decyzja gracza (22.12) — ramy techniczne
+
+- Gra zostaje **darmowa, w przeglądarce / PWA**. Na iPhonie to ikona z Safari („Do ekranu początkowego”), bez sklepu i bez płatnego konta deweloperskiego.
+- **Jeden silnik**: three.js z rendererem **WebGPU** (Safari na iOS 26+, Chrome) i zapasem **WebGL2**. **Bez Unity, Godota i wersji natywnej.**
+- **Ruch**: gracz niczego nie nagrywa. Źródła animacji: (1) darmowe biblioteki mocap **wyłącznie z licencją pozwalającą na użycie w grze**, (2) nasze klipy z Blendera (strzał, przyjęcie, wślizg, cieszynki), (3) **motion matching** i **IK stóp**.
+
 ## 0. Skąd startujemy (stan obecny, sprawdzony)
 
 | Co | Stan dziś | Źródło |
@@ -82,11 +88,27 @@ Przełączanie po wielkości postaci na ekranie (px), z histerezą bez „skakan
 - **Twarz**: blendshape'y emocji (radość, złość, ból, skupienie, zmęczenie), mruganie, ruch oczu za piłką, usta do mowy (wizemy) w wywiadach i konferencjach.
 - **Spójność z mechaniką meczu**: chwile kontaktu z piłką zgodne z `CHWILE_KONTAKTU` (`pilkarzModel.ts`), prędkości z symulacji i zdarzenia (faul, spalony, kontuzja) zgodne z planem meczu 3D. Mechanika wzorowana na filmach, wygląd nasz.
 
-**Źródła animacji**:
-1. **nasze nagrania/klucze w Blenderze** (studio_ruchu): klucze ręczne i proceduralne generatory (bieg z parametrów kroku);
-2. biblioteki **CC0** z licencją sprawdzaną przy każdym pliku (np. zestawy mocap udostępnione jako CC0);
-3. **bez Mixamo** i bez mocapów o licencji niepozwalającej na redystrybucję.
+**Źródła animacji** (gracz nie nagrywa ruchu):
+1. **darmowe biblioteki mocap z licencją na użycie w grze**. Kandydat: baza CMU Graphics Lab Motion Capture (strona bazy pozwala na swobodne użycie, także komercyjne; przed importem sprawdzamy aktualny tekst warunków). Każdy inny zbiór dopuszczamy tylko po sprawdzeniu licencji (CC0 lub CC-BY z atrybucją). **Odrzucamy zbiory „tylko niekomercyjne / badawcze”** (NC, licencje akademickie) oraz Mixamo.
+2. **nasze klipy z Blendera** (studio_ruchu): strzał, przyjęcie, wślizg, cieszynki, gesty. Klucze ręczne plus generatory proceduralne (bieg z parametrów kroku).
+3. **motion matching**: baza klatek z (1) i (2) z cechami (prędkość i kierunek miednicy, pozycje stóp, trajektoria 0,5 s naprzód). W każdej klatce wybieramy najbliższą klatkę bazy i miksujemy przejście (inercjalizacja). Do tego **IK stóp** (bez ślizgu) i IK głowy (patrzenie na piłkę).
 Każdy klip ma wpis w `docs/ATRYBUCJE_ANIMACJE.md`: źródło, licencja, autor, zmiany.
+
+## 6a. Potok realizmu obrazu (jeden silnik: WebGPU, zapas WebGL2)
+
+| Element | iPhone 17 Pro Max, profil 4K (cel 60 kl./s) | Słaby telefon (cel 30 kl./s) |
+|---|---|---|
+| Oświetlenie obrazem (IBL): mapa otoczenia stadionu (dzień, noc z reflektorami, zachód) | prefiltrowana kostka 256 + SH | tylko SH (9 współczynników) |
+| Wypalone lightmapy stadionu (trybuny, dach, tunel) i cienie dachu na murawie | 2048 na stadion, cienie dachu jako maska wypalona + ruch słońca | 512 |
+| Cienie dynamiczne postaci + **cienie kontaktowe / AO** (stopy, piłka, pachy) | mapa 4096 kaskadowo + GTAO w połowie rozdzielczości | bloby pod stopami |
+| **Skóra: subsurface scattering** (rozmycie w przestrzeni ekranu, profil czerwieni), pot | zbliżenia L0/L1 | wrap lighting |
+| **Włosy: karty włosów** z alfą i anizotropowym połyskiem | L0/L1, sortowanie warstw | siatka „hełm” |
+| **Tkanina**: fałdy z kości pomocniczych i shader dzianiny (połysk poliestru, perforacja), brud/deszcz | L0/L1 | normalna 512 |
+| **Grading ACES / TV** (krzywa tonalna jak transmisja), bloom reflektorów, winieta powtórek | tak | ACES bez bloomu |
+| **Głębia ostrości** w zbliżeniach (cieszynka, kontuzja, wywiad) | bokeh w połowie rozdzielczości | brak |
+| **TAA** (wygładzanie czasowe) + wyostrzenie | tak, z MSAA 4× na postaciach | FXAA |
+
+**Budżet klatki** iPhone 17 Pro Max 60 kl./s (16,6 ms): postaci ~4 ms (22+5 w L1/L2, L0 tylko w zbliżeniu), stadion i murawa ~3 ms, cienie ~2,5 ms, SSS/AO/DOF ~3 ms, TAA i grading ~1,5 ms, zapas ~2,5 ms. Pamięć GPU ≤ 1,2 GB (BudzetTekstur). Słaby telefon 30 kl./s: wszystkie efekty ekranowe poza FXAA wyłączone, postacie L2/L3, tekstury ≤ 1024. Profil schodzi automatycznie o stopień przy spadku kl./s (już działa w fundamencie 4K).
 
 ## 7. Wiersze inwentarza 4K (INWENTARZ_4K.md)
 
