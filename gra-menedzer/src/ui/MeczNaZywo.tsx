@@ -68,7 +68,7 @@ import { sedziaGlownyTV } from "../engine/realizmMeczu/oprawaTV";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
-import { odm } from "../engine/losuj";
+import { odm, ziarnoZTekstu } from "../engine/losuj";
 import { ukaranyKlub } from "../engine/audyt2026/rodzaj";
 import { webglJakikolwiek } from "./sondaWebgl";
 
@@ -180,7 +180,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
         if (wg.length) nm.momentum -= 0.05 * Math.min(4, wg.length); if (wd.length) nm.momentum += 0.05 * Math.min(4, wd.length);
       }
       { const t = dojazdKibicow(s, kg0, kd0, gosci, !!u.derby); if (t) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: t }); }
-      { const pz = pozdrowieniaZgod(s, kd0, s.kolejka); if (pz && u.widzowie > 0) (nm.akcjeKibicow ??= []).push({ min: 20 + Math.floor(Math.random() * 50), sektor: "gospodarzy", tekst: pz }); }
+      { const pz = pozdrowieniaZgod(s, kd0, s.kolejka); if (pz && u.widzowie > 0) (nm.akcjeKibicow ??= []).push({ min: 20 + (ziarnoZTekstu(`pozdrowienia|${nm.dom.klubId}|${nm.gosc.klubId}|${s.sezon}|${s.kolejka}`) % 50), sektor: "gospodarzy", tekst: pz }); }
       const kd0Poz = s.kluby[s.mojKlub]?.poziom ?? 9;
       if (gosci > 0) nm.sektorGosci = gosci; // jawne pole zamiast wykrywania z tekstu komentarza (B58)
       if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${dopKlubu(kg0.nazwa)} na ${odm(sg.miejsca, "miejsce", "miejsca", "miejsc")} (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} ${zKlubem(kg0.nazwa)} w wydzielonej części trybuny.` });
