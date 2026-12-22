@@ -1,5 +1,14 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔ NADRZĘDNE: KAŻDY ELEMENT STROJU MAKSYMALNIE REALNIE PRZYLEGA DO CIAŁA (gracz 22.12, sesje 1–7 i agenci)
+Koszulka, kołnierz, rękawy, opaska, spodenki, lajkry, getry, ochraniacze, taśmy, rękawice, korki, strój bramkarza i sędziego — każdy element leży na ciele jak w rzeczywistości: zero szpar, zero przenikania skóry przez materiał, zero „unoszenia się” nad ciałem, w spoczynku i w KAŻDYM ruchu (bieg, sprint, strzał, wślizg, upadek, cieszynka, ragdoll), na każdym ciele z DNA (wzrost, budowa, wiek) i każdym LOD.
+NIEZAWODNY MECHANIZM (obowiązkowy, jeden wspólny):
+1. Stroje skórowane tymi samymi wagami kości co skóra pod nimi (przeniesienie wag z ciała), kształt z morfów ciała (te same shape keys) — strój zmienia się razem z ciałem.
+2. Dopasowanie do powierzchni ciała: odstęp materiał–skóra liczony z rzeczywistej siatki (nie z elips), stały i realny dla typu materiału (obcisłe: 0–2 mm; luźniejsze koszulki/spodenki: fałdy, ale bez szpar przy brzegach).
+3. Ukrywanie skóry pod strojem (maska/usunięcie trójkątów skóry zakrytych) — skóra fizycznie nie może przebić materiału.
+4. Strażnik w testach (parytet) dla każdego elementu: pomiar szpar i przenikań w zestawie póz ruchu (min. 12 póz: spoczynek, bieg, sprint, strzał, wślizg, upadek, ręce w górze, skłon) × kilka typów ciała × LOD; próg przekroczony = test czerwony = brak wydania.
+Właściciel mechanizmu: sesja 5 (ciało + dopasowanie); agent 4K stosuje go dla kołnierza/opaski; sesja 4 zachowuje go w ragdollu/animacji.
+
 ## ⛔ NADRZĘDNE: NIE WIESZ, JAK COŚ WYGLĄDA → SPRAWDŹ W INTERNECIE I ODWZORUJ 1:1 (gracz 22.12, sesje 1–7 i agenci)
 Każdy szczegół, nawet najdrobniejszy (hala, arena plażowa, trybuna, bramka, siatka, korek, kołnierz, LED, wóz TV, koń, murawa…): zanim zbudujesz — obejrzyj publicznie dostępne zdjęcia/rysunki/przepisy w internecie i odwzoruj 1:1 kształt, proporcje, wymiary, materiały, układ i detale. Nie zgadujemy, nie upraszczamy.
 TO SAMO Z INFORMACJAMI: nie wiesz czegoś (przepis, wymiar, dane klubu/ligi, realia, terminarz, regulamin, jak coś działa) → znajdź w ogólnodostępnych źródłach w internecie (najpierw oficjalne: IFAB, FIFA, UEFA, PZPN, ZPN, kluby, producenci) i zastosuj; nic nie zmyślamy — brak źródła = luka w raporcie.
