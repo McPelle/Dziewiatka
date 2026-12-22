@@ -73,3 +73,17 @@ Problem znaleziony: klub postaci w karierze zawodnika (zarządzany „przez AI�
 akumulacji, który mają kluby AI (`hamulecNadwyzki` — nadwyżka ponad 25% budżetu idzie w obiekt, młodzież, premie), więc
 po 5 sezonach trzymał ponad 2× roczne przychody. Poprawka: ten sam hamulec dla tego klubu (`finanseKolejkiAI` w sezon.ts).
 Kariera menedżera bez zmian (wydatki to decyzje gracza). Bez masowych upadłości i bez nieograniczonych pieniędzy.
+
+## 2.1.20 — Ekstraklasa −11,5% → −2,9%
+
+Przyczyna: sponsorzy gracza zrywali umowy z klauzuli etycznej po „aferach”, których klub nie popełnił. `skanujSkandale`
+(generatorSponsorow/haki.ts) brał każdą świeżą wiadomość pasującą do wzorca — w tym szkolenie z uczciwości rozgrywek
+(słowo „korupcja” w treści, w każdym sezonie około 17. dnia) i zamknięty stadion RYWALA, na którym klub gracza grał jako
+gość. W Ekstraklasie odchodził tak sponsor główny (np. 4,6 mln zł z 14 mln umów), a kluby AI dostawały pełny plan.
+Poprawka: tylko afery własnego klubu (komunikaty organu dyscyplinarnego, wiadomości z nazwą/stadionem klubu lub „nasz”).
+
+Pomiar 22.12.2026 (ziarna 2026, 7, 42): Ekstraklasa −10,4 / −8,8 / −11,4% → **−2,7 / +2,9 / −9,0%, średnia −2,9%**;
+III liga (szczebel 4) średnia +9,2% (2026: +16,4%, bez poprawki +11,6%) — w progu, ale blisko; 3 sezony `dziesiecSezonow`
+(m i z) bez zmian względem 2.1.19. Pozostaje asymetria: zdarzenie „sponsor chce zerwać umowę” (generatorWydarzen,
+domyślnie „rozstanie za porozumieniem”) i upadłości sponsorów dotyczą tylko klubu gracza (ok. 1–3 mln zł w Ekstraklasie).
+Czas `rozliczPremieKontraktowe` (2.1.19, wszystkie kluby): ok. 1,4 ms na kolejkę przy 3263 zawodnikach.

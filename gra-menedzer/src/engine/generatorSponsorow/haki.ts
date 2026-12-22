@@ -5,6 +5,7 @@
 //  • przelomSezonuSponsorow(s, wynik)  — sezon.ts (przed wygaśnięciem umów): premie z warunków, klauzule spadek/awans,
 //                                          przedłużenia zadowolonych sponsorów, historia, wierzytelności
 //  • umowaNaStroju(sp)                  — generatorReklamStroju: umowa oczekująca na zatwierdzenie wzoru stroju nie trafia na koszulkę
+import { dopKlubu } from "../odmiana";
 import { jestDerby } from "../derby";
 import { zapiszWplyw } from "../poprawkiGracza/sponsorzy";
 import { tabelaLigi } from "../swiat";
@@ -86,7 +87,11 @@ function skanujSkandale(s: StanGry): void {
   const pierwsza = s.wiadomosci?.[0]; if (pierwsza) st.wiadomosciWidziane = `${pierwsza.sezon}|${pierwsza.kolejka}|${pierwsza.tekst.slice(0, 40)}`;
   if (!ostatnia) return;
   const re = /zamknięci[ea] (stadionu|trybun|sektora)|zakaz wyjazdów|burd|zadym|walkower.{0,30}(z winy|naszego)|korupc|doping .*pozytywn|ukarany .*grzywn|wtargnięci/i;
-  const t = nowe.find((x) => re.test(x) && !x.startsWith("🤝"));
+  // 2.1.20: tylko afery WŁASNEGO klubu — wcześniej klauzulę etyczną uruchamiało szkolenie z uczciwości rozgrywek („korupcja”
+  // w treści) i zamknięty stadion rywala, na którym klub gracza grał jako gość (ekonomia-rownowaga: Ekstraklasa −11,5%).
+  const k = s.kluby[s.mojKlub];
+  const swoje = (x: string) => x.startsWith("📜 Komunikat") || (!!k && (x.includes(k.nazwa) || x.includes(dopKlubu(k.nazwa)) || (!!k.stadion && x.includes(k.stadion)) || /(^|[^\p{L}])(nasz|naszego|naszej|naszych|u siebie)([^\p{L}]|$)/iu.test(x)));
+  const t = nowe.find((x) => re.test(x) && !x.startsWith("🤝") && !x.startsWith("🎓") && swoje(x));
   if (t && (st.flagi.ostatniSkandal ?? -99) < dzienGry(s) - 30) {
     st.flagi.ostatniSkandal = dzienGry(s);
     const opis = t.replace(/^[^\p{L}]+/u, "").slice(0, 90);
