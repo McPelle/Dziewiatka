@@ -10,6 +10,7 @@ import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
+import { Obiekt3DFP } from "./Obiekt3DFP";
 import { K, st } from "../styl";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
@@ -93,6 +94,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <WierszDanych etyk="Saldo sezonu" wart={zl(x.budzet.saldo)} kolor={x.budzet.saldo >= 0 ? "#3fd47f" : "#ff6470"} />
         </Sekcja>
       ) : null}
+      {x.obiekt ? <Obiekt3D obiekt={x.obiekt} styl={styl} /> : null}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} /> : null}
       {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
       {x.licencja ? (
@@ -184,6 +186,15 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
 }
 
 /** 2.1.19 (H46): relacja tekstowa „na żywo” ostatniego meczu — wpisy odsłaniane co sekundę (albo od razu całość). */
+/** 2.1.19 (H48): obiekt drużyny w 3D (wspólny renderer) — na żądanie. */
+function Obiekt3D({ obiekt, styl }: { obiekt: { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number }; styl?: object }) {
+  const [pokaz, setPokaz] = useState(false);
+  return (
+    <Sekcja tytul={`${obiekt.nazwa} — 3D`} ikona="🏟" styl={styl}>
+      {pokaz ? <Obiekt3DFP obiekt={obiekt} /> : <Przycisk t="Pokaż obiekt w 3D" na={() => setPokaz(true)} />}
+    </Sekcja>
+  );
+}
 type TablicaUI = { dysc: string; a: string; b: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] };
 /** 2.1.19 (H47): tablica wyniku TV (własna grafika, bez logo) — wynik, okres, czas, faule akumulowane i time-outy (futsal). */
 function TablicaTV({ t }: { t: TablicaUI }) {

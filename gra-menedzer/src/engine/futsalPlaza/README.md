@@ -335,6 +335,11 @@ Moduł `grafikaTV.ts` + komponenty w zakładce (własna grafika gry — bez logo
 - Plansza TV tabeli ligi: pozycja, skrót drużyny, nazwa (pełna oficjalna — tylko tekst), punkty, strefa.
 - MODEL GRY: kolory i układ, skróty (3 litery z nazwy), licznik fauli pokazuje 5 po zdarzeniu „5. faul akumulowany” relacji.
 
+## Hala i boisko plażowe w 3D (2.1.19 — H48)
+Komponent `ui/futsalPlaza/Obiekt3DFP.tsx` na wspólnym silniku renderowania (`renderer/scenaZywa` → `startujScene`: fabryka WebGPU/WebGL, prerender, oszczędzanie baterii, lekka grafika). System jakości obrazu (4K) — tylko przez to API, bez zmian w jakosc4k/ i Mecz3D.tsx. Zakładka: „Pokaż obiekt w 3D” przy drużynie osoby.
+- Wymiary i linie z silnika (obiekty.ts) i z Przepisu 1: futsal (Przepisy Gry w Futsal FIFA 2025/26) — boisko dł. × szer., linia środkowa, koło środkowe r = 3 m, pola karne (ćwierćokręgi r = 6 m), punkt karny 6 m i drugi punkt karny 10 m, bramki 3 × 2 m, linie 8 cm; plaża (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25) — boisko 35–37 × 26–28 m, linie z taśmy 10 cm, linia pola karnego 9 m, bramki 5,5 × 2,2 m, chorągiewki narożne.
+- MODEL GRY: trybuny (liczba rzędów z pojemności), kolory parkietu i piasku, sufit hali, morze w tle areny, kamera krążąca. Własna grafika — bez logo.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

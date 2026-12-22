@@ -773,6 +773,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 29 | Hala i plaża: prasa i wywiady — artykuł po medalu, nagrodzie, dublecie w kadrze; wywiad z wyborem odpowiedzi (morale, rozpoznawalność); redakcje fikcyjne (H45) | `parytet-trybow (100)` [łańcuch] |
 | 30 | Hala i plaża: relacja tekstowa na żywo z ostatniego meczu — futsal 2×20 (time-outy, faule akumulowane, 10 m), plaża 3×12 (przewrotki, tercje), czerwona = 2 min, sędziowie z obsady; wynik z silnika (H46) | `parytet-trybow (100)` [łańcuch] |
 | 31 | Hala i plaża: grafiki TV (własne, bez logo) — tablica wyniku z okresem, czasem, faulami akumulowanymi i time-outami (futsal) albo tercją (plaża), zmieniana z relacją; plansza tabeli ze skrótami drużyn (H47) | `parytet-trybow (100)` [łańcuch] |
+| 32 | Hala i plaża: obiekt drużyny w 3D na wspólnym rendererze — parkiet z liniami futsalu (koło 3 m, pola karne 6 m, punkty 6 i 10 m, bramki 3×2) i arena plażowa (taśmy, pole karne 9 m, bramki 5,5×2,2, chorągiewki) (H48) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

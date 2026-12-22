@@ -218,3 +218,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** wygląd, skróty, licznik fauli uproszczony.
 - **Ryzyka:** to grafika 2D w panelu — grafiki 3D/4K oprawy TV meczu 11-osobowego nie są ruszane.
 - **Commit:** commit z kodem punktu w tytule
+
+## H48 — hala i boisko plażowe w 3D (wspólny renderer)
+- **Zrobione:** Obiekt3DFP.tsx (scena, linie, bramki, trybuny), przycisk w zakładce; kontrola statyczna w sekcji 100; tsc czysty.
+- **Źródło:** FIFA Futsal LotG 2025/26 Przepis 1; FIFA Beach Soccer LotG 2024/25 Przepis 1.
+- **Model gry:** trybuny, kolory, otoczenie, kamera.
+- **Ryzyka:** nie sprawdzone wizualnie w przeglądarce w tej sesji (brak bramki zrzutów dla tego widoku) — warto dodać do bramki zrzutów; bez zawodników na boisku (wersja streszczona).
+- **Commit:** commit z kodem punktu w tytule

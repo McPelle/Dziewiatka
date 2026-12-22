@@ -3737,6 +3737,9 @@ async function sekcja100HalaSesja3() {
       const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const mb = FP.symulujMecz(s, B, 0, B.terminarz[0][0][0], B.terminarz[0][0][1]); const Tb = FP.tablicaTV(B, mb.a, mb.b, FP.relacjaMeczu(s, B, 0, mb), 99);
       const P = FP.planszaTabeliTV(L);
       ok(T.ga === m.ga && T.gb === m.gb && T.okres === "2. połowa" && T.czas === "40:00" && T1.ga === 0 && T1.okres === "1. połowa" && !!T.faule && Tb.okres === "3. tercja" && !Tb.faule && P.length === 16 && P.every((w: any) => w.skrot.length === 3) && !/logo|herb/i.test(czytaj("src/engine/futsalPlaza/grafikaTV.ts").replace(/bez logo/g, "")), `H47 — tablica TV: ${T.a} ${T.ga}:${T.gb} ${T.b}, ${T.okres} ${T.czas}, faule ${T.faule?.join("–")}; plaża — tercje; plansza tabeli 16 drużyn ze skrótami (${P.slice(0, 3).map((w: any) => w.skrot).join(", ")})`); }
+    // H48: hala i boisko plażowe w 3D — wspólny renderer (startujScene), wymiary i linie z Przepisu 1
+    { const O = czytaj("src/ui/futsalPlaza/Obiekt3DFP.tsx");
+      ok(/startujScene\(/.test(O) && /from "\.\.\/three\/renderer\/scenaZywa"/.test(O) && !/jakosc4k|Mecz3D/.test(O.replace(/systemie 4K/g, "")) && /<Obiekt3DFP/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")) && /bramka\(3, 2,/.test(O) && /bramka\(5\.5, 2\.2,/.test(O) && /\[6, 10\]/.test(O), "H48 — obiekt 3D na wspólnym rendererze (startujScene; system jakości bez zmian), bramki 3 × 2 i 5,5 × 2,2 m, punkty 6 i 10 m, pole karne plaży 9 m"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
