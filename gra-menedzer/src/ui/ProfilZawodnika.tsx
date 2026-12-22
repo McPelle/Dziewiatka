@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
 import { RozwojMinuty } from "./zawodnik/RozwojMinuty"; // P58
 import { PlanNauki } from "./zawodnik/PlanNauki"; // P57
 import { TestyPrzygotowan } from "./zawodnik/TestyPrzygotowan"; // P65
@@ -239,16 +240,17 @@ function Wiersz({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: str
 }
 
 /** Wykres rozwoju umiejętności (słupki co sezon + bieżąca) z linią potencjału. */
-function WykresRozwoju({ z }: { z: Zawodnik }) {
+function WykresRozwoju({ z, s }: { z: Zawodnik; s: StanGry }) {
   const H = 72;
+  const pw = potencjalWidoczny(s, z); const pot = pw?.srodek ?? Math.round(z.umiej); // P62: ocena, nie prawdziwa liczba
   const dane = [...(z.rozwoj ?? []), Math.round(z.umiej * 10) / 10];
-  const min = Math.floor(Math.min(...dane, z.potencjal) - 1);
-  const max = Math.ceil(Math.max(...dane, z.potencjal) + 0.5);
+  const min = Math.floor(Math.min(...dane, pot) - 1);
+  const max = Math.ceil(Math.max(...dane, pot) + 0.5);
   const zakres = Math.max(1, max - min);
   const wys = (v: number) => Math.max(3, ((v - min) / zakres) * H);
   const start = dane[0], teraz = dane[dane.length - 1];
   const przyrost = Math.round((teraz - start) * 10) / 10;
-  const linPot = H - (wys(z.potencjal));
+  const linPot = H - (wys(pot));
   return (
     <View style={{ marginTop: 16 }}>
       <Text style={st.naglowek}>Rozwój umiejętności</Text>
@@ -263,7 +265,7 @@ function WykresRozwoju({ z }: { z: Zawodnik }) {
       </View>
       <View style={[st.wiersz, { justifyContent: "space-between", marginTop: 4 }]}>
         <Text style={st.maly}>Start {Math.floor(start)} → teraz {Math.floor(teraz)} {przyrost !== 0 && <Text style={{ color: przyrost > 0 ? K.zielony : K.czerwony, fontWeight: "700" }}>({przyrost > 0 ? "+" : ""}{przyrost})</Text>}</Text>
-        <Text style={st.maly}>Potencjał <Text style={{ color: M.akcent, fontWeight: "700" }}>{Math.floor(z.potencjal)}</Text></Text>
+        <Text style={st.maly}>Potencjał <Text style={{ color: M.akcent, fontWeight: "700" }}>{tekstPotencjalu(s, z)}</Text>{pw ? ` · pewność ${pw.pewnosc}%` : ""}</Text>
       </View>
       {dane.length < 2 && <Text style={[st.maly, { marginTop: 2 }]}>Słupki przybędą po każdym sezonie — tu zobaczysz krzywą rozwoju.</Text>}
     </View>
@@ -307,7 +309,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "700" }}>{etykietaPoz(z.poz, z.pozS)}</Text>{z.pozycjeDodatkowe?.length ? <Text style={{ color: K.niebieski }}> (też: {z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})</Text> : null} · {narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.kraj ?? "Polska"}{z.kraj && !narodowoscKraju(z.kraj)?.ue ? " (spoza UE)" : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 8, gap: 10, alignItems: "center", flexWrap: "wrap" }]}>
-                    <PierscienOVR ovr={z.umiej} potencjal={z.potencjal} rozmiar={72} klucz={z.id} />
+                    <PierscienOVR ovr={z.umiej} potencjal={potencjalWidoczny(s, z)?.srodek} rozmiar={72} klucz={z.id} />
                     {(() => { // OVR na innych pozycjach (z umiejętności) — gdzie jeszcze mógłby grać
                       const inne = (z.pozycjeDodatkowe ?? []).map((p) => [p, ovrNaPozycjiZ(z, p)] as const);
                       return inne.length ? <Text style={[st.maly, { fontSize: 11 }]}>{inne.map(([p, v]) => `${SKROT_POZ[p]} ${Math.floor(v)}`).join(" · ")}</Text> : null;
@@ -567,7 +569,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               })()}
 
               <BiografiaZawodnika s={s} z={z} />
-              <WykresRozwoju z={z} />
+              <WykresRozwoju s={s} z={z} />
 
               <KarieraReprezentacyjna z={z} />
               <View style={{ marginTop: 16 }}><NagrodyZawodnika z={z} /></View>

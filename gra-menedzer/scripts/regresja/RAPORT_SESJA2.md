@@ -208,3 +208,12 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **DNA:** bez zmian celowo — w grze DNA = wygląd osoby (twarz, sylwetka); „wpływ na DNA” zrealizowany jako zmiana zapisanej
   tożsamości (charakter), która ma pierwszeństwo przed wartością wyliczoną z DNA.
 * **Parytet:** sekcja 125.
+
+## P62 — niepewny, ale widoczny potencjał
+
+* **Co:** `src/engine/potencjalWidoczny.ts` + README; wszystkie ekrany, które pokazywały dokładny potencjał (profil, transfery
+  z sortowaniem, akademia, skład, sztab, trening), pokazują przedział z oceny sztabu / raportu skauta albo „?”. Kariera
+  zawodnika: opinia trenera i agenta (wcześniej przedział był wyśrodkowany na prawdziwej liczbie — zdradzał ją).
+* **Źródła (KROK 0):** formuła raportu skauta (bez nowych liczb); agent — model.
+* **Parytet:** sekcja 126.
+* **Ryzyka:** zmiana w wielu ekranach (tylko tekst i sortowanie); logika AI i silnik nadal używają prawdziwego potencjału.

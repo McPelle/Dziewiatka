@@ -48,6 +48,7 @@ import { Samouczek, KROKI_ZAWODNIKA } from "../Samouczek"; // powołania — ten
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { MojTydzien } from "./MojTydzien";
+import { opinieOPotencjale } from "../../engine/potencjalWidoczny"; // P62
 import { TestyPrzygotowan } from "./TestyPrzygotowan"; // P65
 import { PlanNauki } from "./PlanNauki"; // P57
 import { RozwojMinuty } from "./RozwojMinuty"; // P58
@@ -340,7 +341,8 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
         </View>
       </View>
       <View style={[st.karta, { paddingVertical: 12 }]}>
-        <WierszDanych pierwszy etyk="Potencjał (prognoza)" wart={`${p.potencjal.od}–${p.potencjal.do} · ${p.potencjal.opis}`} />
+        <WierszDanych pierwszy etyk="Potencjał — zdaniem trenera" wart={`${p.potencjal.od}–${p.potencjal.do} · ${p.potencjal.opis}`} />
+        {(() => { const a = opinieOPotencjale(s, z).agent; return <WierszDanych etyk="Potencjał — zdaniem agenta" wart={`${a.od}–${a.do} · ${a.opis}`} />; })()}
         <WierszDanych etyk="Rozgrywki" wart={p.liga} />
         <WierszDanych etyk="Status" wart={p.status} kolor={p.kontuzja > 0 ? K.czerwony : undefined} />
         {z.kontuzja > 0 && z.uraz ? <WierszDanych etyk="Uraz" wart={opisPowrotu(s, z)} kolor={K.czerwony} /> : null}
@@ -379,7 +381,7 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
 
       {/* atrybuty */}
       <Sekcja tytul="Atrybuty" ikona="📊">
-        <View style={{ alignItems: "center", marginBottom: 8 }}><PierscienOVR ovr={z.umiej} potencjal={z.potencjal} klucz={`kz-${z.id}`} /></View>
+        <View style={{ alignItems: "center", marginBottom: 8 }}><PierscienOVR ovr={z.umiej} potencjal={Math.round((p.potencjal.od + p.potencjal.do) / 2)} klucz={`kz-${z.id}`} /></View>
         {p.atrybuty.map((a) => <PasekAtrybutu key={a.klucz} etykieta={a.nazwa} v={a.wartosc} wyrozniony={a.klucz === (z.poz === "BR" ? "br" : z.poz === "OBR" ? "obr" : z.poz === "POM" ? "pod" : "str")} />)}
         {p.cechy.length ? <Text style={[st.maly, { marginTop: 6 }]}>Cechy: {p.cechy.join(", ")}</Text> : null}
       </Sekcja>

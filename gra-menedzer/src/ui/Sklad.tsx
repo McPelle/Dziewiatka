@@ -1,4 +1,5 @@
 import { dlaczegoNieGra, wymogiPrzedMeczem } from "../engine/asystentPrzepisow";
+import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
 import { zlMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
@@ -178,7 +179,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       </View>
                     </Pressable>
                     <Pressable onPress={() => setProfil(z.id)} style={{ marginLeft: 8 }} accessibilityLabel={`OVR ${Math.floor(z.umiej)}`}>
-                      <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
+                      <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${tekstPotencjalu(s, z)}`} />
                     </Pressable>
                   </View>
                 );

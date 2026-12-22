@@ -748,6 +748,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 4 | Nauka nowej pozycji i słabszej nogi z paskiem postępu, tempem, liczbą tygodni do końca i historią ostatnich tygodni (profil zawodnika w obu karierach) | `parytet-trybow (123)` [łańcuch] |
 | 5 | Rozwój a minuty: wskaźnik w profilu (teraz / przy regularnej grze / sama ławka) — młody gracz rozwija się szybciej, gdy gra, także na wypożyczeniu w niższej lidze | `parytet-trybow (124)` [łańcuch] |
 | 6 | Mentoring: w szatni widać parę mentor–podopieczny i ich cechy; porywczy młody, który dorówna mentorowi w opanowaniu, uspokaja się; w karierze zawodnika można poprosić o mentora albo nim zostać | `parytet-trybow (125)` [łańcuch] |
+| 7 | Potencjał jako przedział zamiast liczby: ocena sztabu albo raport skauta (pewność rośnie z obserwacjami), obcy bez raportu — „?”; w karierze zawodnika opinia trenera i agenta | `parytet-trybow (126)` [łańcuch] |
 
 ## 2.1.18 (sesja 2 — w przygotowaniu)
 
