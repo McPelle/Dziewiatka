@@ -3608,6 +3608,21 @@ async function sekcja100HalaSesja3() {
       sg24.push(`${Object.keys(R.ranking.futsal).length}|${R.ranking.przetworzone.length > 0}`); void suma;
     }
     ok(sg24[0] === sg24[1], "H24: ten sam ranking w obu światach (1:1)");
+    // H27: sędziowie futsalu i plaży — kategorie PZPN (III/34), obsady (Przepisy 5–6)
+    const sg27: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const S = FP.sedziowieFP(s, 2026); const ile = (k: string) => S.futsal.filter((x: any) => x.klasa === k).length;
+      const imiona = [...S.futsal, ...S.plaza].map((x: any) => `${x.imie} ${x.nazwisko}`);
+      ok(ile("Ekstraklasa") === 24 && ile("TopAmator A") === 20 && ile("TopAmator C") === 20 && S.plaza.length === 16 && new Set(imiona).size === imiona.length && S.futsal.every((x: any) => x.wiek <= 48) && S.futsal.filter((x: any) => x.fifa).every((x: any) => x.klasa === "Ekstraklasa" && x.meczeE >= 15), `${tryb}: H27 — klasy Ekstraklasa / TopAmator A–C, sędziowie plażowi; unikalne osoby; limit wieku 48; FIFA tylko z ≥15 meczami Ekstraklasy`);
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
+      const oE = FP.obsadaFP(s, E, 0, 0, 1), oZ = FP.obsadaFP(s, Z, 0, 0, 1), oB = FP.obsadaFP(s, B, 0, 0, 1);
+      ok(oE.trzeci && oE.czas && ["Ekstraklasa", "TopAmator A"].includes(oE.klasa) && oE.sedzia !== oE.drugi && /Zespół Futsalu/.test(oE.organ) && oZ.organ.includes("wojewódzkiego") && !!oB.trzeci, `${tryb}: H27 — obsada: Ekstraklasa — 2 sędziów + trzeci + mierzący czas (ZF KS PZPN), III liga — sędziowie ZPN, plaża — 2 + trzeci + czas`);
+      for (let i = 0; i < 12; i++) S.futsal[i].wiek = 48; const S2 = FP.sedziowieFP(s, 2027);
+      ok(S2.sezon === 2027 && S2.futsal.every((x: any) => x.wiek <= 48) && S2.futsal.filter((x: any) => x.klasa === "Ekstraklasa").length === 24, `${tryb}: H27 — nowy sezon: odejście po 48. roku życia, awanse i spadki, uzupełnienie klas`);
+      sg27.push(`${S.futsal.length}|${S2.futsal.length}`);
+    }
+    ok(sg27[0] === sg27[1], "H27: ta sama struktura w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

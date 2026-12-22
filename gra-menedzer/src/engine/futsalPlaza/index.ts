@@ -27,3 +27,4 @@ export { FEDERACJE_FUTSAL, GRUPA_PIASTA_2026, UFCL, mistrzPolskiFutsal, FEDERACJ
 export { UEFA_FUTSAL, KANDYDACI_EURO_2030, HISTORIA_REPREZENTACJI, gospodarzEuro2030, U19_FUTSAL, KOBIETY_EURO, MS, POZA_UEFA_FUTSAL, POZA_UEFA_PLAZA, EBSL, dywizjeEBSL, IGRZYSKA } from "./reprezentacje";
 export { progKadry } from "./kadry";
 export { tabelaRankingu, silaRank, punkty as punktyRankingu, aktualizujRanking, WAGI_RANKINGU } from "./ranking";
+export { sedziowieFP, obsadaFP, sedziowieDoUI, SEDZIOWIE_FP, type SedziaFP, type ObsadaFP } from "./sedziowie";

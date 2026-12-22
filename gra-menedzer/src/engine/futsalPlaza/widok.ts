@@ -18,6 +18,7 @@ import { widokSwiata } from "./rejestrSwiata";
 import { sekcjaJuniorowFutsalu } from "./akademia";
 import { HISTORIA_REPREZENTACJI } from "./reprezentacje";
 import { tabelaRankingu } from "./ranking";
+import { obsadaFP, sedziowieDoUI } from "./sedziowie";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki } from "./rozgrywki";
 
@@ -34,9 +35,9 @@ export function widokFP(s: StanGry, zid: string) {
     const para = L && nast ? L.terminarz[nast.k].find(([a, b]) => a === idx || b === idx) : undefined;
     return {
       nazwa: NAZWA_DYSC[d], uprawnienie: uprawnienie(s, z, d), zgoda: o?.zgody[d], udzial: u, ocena: ocenaDyscypliny(z, d), rating: o?.rating[d] ?? 0,
-      liga: L ? { nazwa: L.nazwa, sezon: L.sezon, tabela: tab.map((w, i) => { const sf = strefa(L.kod, i + 1, tab.length); return { ...w, poz: i + 1, moja: w.i === idx, strefa: sf ? NAZWA_STREFY[sf] : undefined, kodStrefy: sf }; }), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
+      liga: L ? { nazwa: L.nazwa, sezon: L.sezon, tabela: tab.map((w, i) => { const sf = strefa(L.kod, i + 1, tab.length); return { ...w, poz: i + 1, moja: w.i === idx, strefa: sf ? NAZWA_STREFY[sf] : undefined, kodStrefy: sf }; }), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa, sedziowie: (st as { sedziowie?: { sezon: number } } | undefined)?.sedziowie?.sezon === L.sezon ? obsadaFP(s, L, nast.k, para[0], para[1]) : undefined } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
       // 2.1.18: piramida (szczeble, awanse, spadki) i drużyna osoby w następnym sezonie
-      piramida: piramidaDoUI(d), nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
+      piramida: piramidaDoUI(d), sedziowie: L ? sedziowieDoUI(s, L.sezon, d) : undefined, /* 2.1.19 (H27) */ nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
   };

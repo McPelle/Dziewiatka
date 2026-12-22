@@ -17,6 +17,7 @@ import { nagrodySezonuFP } from "./nagrody";
 import { pucharyDnia } from "./puchar";
 import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
+import { obsadaFP, sedziowieFP } from "./sedziowie";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -160,6 +161,8 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         return m;
       });
       L.wyniki[k] = wynikiK;
+      // 2.1.19 (H27): obsada sędziowska meczów kolejki — licznik meczów sędziów (osobny los „sedziowieFP”, wyniki bez zmian)
+      try { const S = sedziowieFP(s, L.sezon); for (const [a, b] of L.terminarz[k]) { const ob = obsadaFP(s, L, k, a, b); for (const x of [...S.futsal, ...S.plaza]) if (`${x.imie} ${x.nazwisko}` === ob.sedzia || `${x.imie} ${x.nazwisko}` === ob.drugi) { x.mecze++; if (L.kod === "fEkstra") x.meczeE++; } } } catch (e) { if (scisly()) throw e; }
     }
     if (L.wyniki.every(Boolean)) {
       const tab = tabelaFP(L);

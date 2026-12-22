@@ -106,3 +106,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** punkty startowe, wagi meczów, przeliczenie na siłę.
 - **Ryzyka:** punkty nie odpowiadają realnym rankingom FIFA/BSWW (brak wpisanych wartości); współczynnik UEFA liczony inaczej niż Elo.
 - **Commit:** commit z kodem punktu w tytule
+
+## H27 — sędziowie futsalu i plaży
+- **Zrobione:** sedziowie.ts (pula, obsady, awanse/spadki), licznik meczów w rozegrajLigi (dzien.ts, osobny los), obsada następnego meczu i liczebność klas w zakładce; test w sekcji 100.
+- **Źródło:** Konwencja Sędziowska PZPN (VII/93), PZPN III/34 z 9.02.2022, Regulamin FE art. 25.1, FIFA Futsal LotG 2025/26 i Beach Soccer LotG 2024/25 Przepisy 5–6.
+- **Model gry:** liczebność klas, oceny, zasady awansu/spadku (po 2), skład obsady w niższych ligach, sędziowie ZPN bez nazwisk.
+- **Ryzyka:** rzeczywista lista sędziów PZPN nie jest wpisana (generowani); kryteria awansów III/34 uproszczone do oceny.
+- **Commit:** commit z kodem punktu w tytule

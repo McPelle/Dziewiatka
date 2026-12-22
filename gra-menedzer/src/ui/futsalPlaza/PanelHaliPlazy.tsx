@@ -69,6 +69,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
           <WierszDanych etyk="Zwrot kosztów" wart={`${zl(u.zwrot)} / mecz · razem ${zl(u.zarobek)}`} />
           {x.liga?.nastepny ? <WierszDanych etyk="Następny mecz" wart={`${x.liga.nastepny.data} · ${x.liga.nastepny.rywal}`} /> : null}
+          {x.liga?.nastepny?.sedziowie ? <WierszDanych etyk="Sędziowie (obsada)" wart={`${x.liga.nastepny.sedziowie.sedzia}, ${x.liga.nastepny.sedziowie.drugi}${x.liga.nastepny.sedziowie.trzeci ? ` · trzeci: ${x.liga.nastepny.sedziowie.trzeci}` : ""}${x.liga.nastepny.sedziowie.czas ? ` · czas: ${x.liga.nastepny.sedziowie.czas}` : ""}`} /> : null}
+          {x.sedziowie ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie {d === "futsal" ? "szczebla centralnego" : "piłki plażowej"}: {x.sedziowie.map((k) => `${k.klasa} ${k.liczba}${k.fifa ? ` (FIFA ${k.fifa})` : ""}`).join(" · ")}</Text> : null}
           {x.liga ? (
             <View style={{ marginTop: 8 }}>
               <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Tabela ({x.liga.rozegrane}/{x.liga.kolejek} kolejek)</Text>
