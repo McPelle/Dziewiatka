@@ -3,7 +3,7 @@
 Wymóg gracza (22.12.2026): **wszystko w 4K, od A do Z, 1:1** — każdy element ma źródło 4096 px (albo wektor); profile niższe
 (wysoki/średni 2048, słaby 1024) to wyłącznie automatyczne zmniejszenie dla słabszych telefonów. Najwyższy profil nazywa się **4K**.
 
-**Elementy ze źródłem 4K: 9/47** (stan po łatce 2.1.18). Dane: `inwentarz.ts`; test: `scripts/jakosc4k/tester.ts`
+**Elementy ze źródłem 4K: 9/50** (stan po łatce 2.1.18). Dane: `inwentarz.ts`; test: `scripts/jakosc4k/tester.ts`
 (element ze statusem 4K musi mieć potwierdzenie w kodzie — `zrodlo4k()` / `ZRODLO_4K`).
 
 | Grupa | Element | Plik | Źródło dziś (profil 4K) | Cel | Status | Łatka |
@@ -33,8 +33,11 @@ Wymóg gracza (22.12.2026): **wszystko w 4K, od A do Z, 1:1** — każdy element
 | Stadion | Tablica wyników / zegar | `src/ui/three/Mecz3D.tsx` | 256 | 4096 | do zrobienia | 2.1.20 |
 | Stadion | Oprawy, flagi i transparenty kibiców | `src/ui/three/oprawaStadionu3d.ts` | 64–1024 | 4096 | do zrobienia | 2.1.20 |
 | Ludzie | Kibice (tłum, instancje) | `src/ui/three/stadion3d.ts` | kolory instancji | 4096 | do zrobienia | 2.1.21 |
-| Ludzie | Twarze i skóra zawodników | `src/ui/three/skoraJednolita.ts` | 256 (próbka) | 4096 | do zrobienia | 2.1.21 |
-| Ludzie | Włosy (atlas kart) | `src/ui/three/wlosy/tekstura.ts` | atlas kart (do zmierzenia) | 4096 | do zrobienia | 2.1.21 |
+| Ludzie | Twarz: skóra, pory, oczy, zęby (nowy model — PLAN_POSTAC_4K.md, etap E2) | `src/ui/three/twarz3d.ts` | 1024 (portret), w meczu jedna skóra 1024 | 4096 | do zrobienia | 2.1.20 |
+| Ludzie | Włosy i zarost (karty włosów, zarost warstwowy, brwi — etap E3) | `src/ui/three/wlosy/tekstura.ts` | atlas kart (do zmierzenia) | 4096 | do zrobienia | 2.1.21 |
+| Ludzie | Ciało: skóra, mięśnie, proporcje z DNA (nowa siatka L0–L3 — etap E1/E2) | `src/ui/three/skoraJednolita.ts` | 1024 (jedna skóra), siatka ~12 tys. trójkątów | 4096 | do zrobienia | 2.1.19 |
+| Ludzie | Dłonie (palce, paznokcie w L0 — etap E6) | `src/ui/three/pilkarzModel.ts` | wspólna skóra 1024 | 4096 | do zrobienia | 2.1.24 |
+| Ludzie | Inne osoby: sędziowie, sztab, kibice (nowa postać, impostory tłumu — etap E6) | `src/ui/three/pilkarzModel.ts` | 1024 / tłum: atlas impostorów (do zmierzenia) | 4096 | do zrobienia | 2.1.24 |
 | Ludzie | Sędziowie (napis roli, emblemat) | `src/ui/three/pilkarzModel.ts` | 96–256 | 4096 | do zrobienia | 2.1.21 |
 | Ludzie | Sztab i odzież niemeczowa (herb, nazwa klubu) | `src/ui/three/pilkarzModel.ts` | 128 / 512×64 | 4096 | do zrobienia | 2.1.21 |
 | Ludzie | Ubiór cywilny (tkaniny) | `src/ui/three/zasoby/tkaninyCywilne.ts` | kafle (do zmierzenia) | 4096 | do zrobienia | 2.1.21 |
