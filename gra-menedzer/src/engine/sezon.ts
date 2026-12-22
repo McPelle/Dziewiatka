@@ -1,3 +1,4 @@
+import { klubGenerowany } from "./osobyGenerowane/osoby";
 import { zapewnijDna } from "./dna";
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { wplywStylu } from "./kreatorMenedzera";
@@ -3515,7 +3516,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     // Realizm (engine/rynekRealia.ts): kandydaci pasujący do szczebla kupca; młodzi z wyższych lig — tylko wypożyczenie,
     // zawodnik w sile wieku nie schodzi o kilka lig (chyba że bogaty klub), weterani — jak najbardziej.
     const kandydaci = seller.zawodnicy.map((id) => s.zawodnicy[id])
-      .filter((z) => z && !z.macierzysty && !juniorSet.has(z.id) && z.umiej >= prog && !z.przyszlyKlub && !pozyskanyWTymSezonie(s, z) /* #78: bez odsprzedaży w tym samym sezonie */ && !maPrawoGracza(s, z.id)) // prawo pierwokupu/odkupu gracza — tylko przez licytację
+      .filter((z) => z && !z.macierzysty && !juniorSet.has(z.id) && !(z.realny && klubGenerowany(buyer)) /* prawdziwi tylko w ligach z danych (E–II liga) — osobyGenerowane */ && z.umiej >= prog && !z.przyszlyKlub && !pozyskanyWTymSezonie(s, z) /* #78: bez odsprzedaży w tym samym sezonie */ && !maPrawoGracza(s, z.id)) // prawo pierwokupu/odkupu gracza — tylko przez licytację
       .sort((a, b) => b.umiej - a.umiej);
     let kand: Zawodnik | undefined; let forma: "kupno" | "wypozyczenie" | null = null;
     for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma && buyer.poziom <= 1 && blokadaZgloszenia(s, buyer.id, z)) forma = null; /* kadryLimity: lista A Ekstraklasy */ if (forma) { kand = z; break; } }
@@ -3566,7 +3567,7 @@ function wypozyczeniaMlodziezowcowAI(s: StanGry, kluby: Klub[], juniorSet: Set<s
     if (!szansa(0.5)) continue;
     const mlody = seller.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek <= 21 && !z.macierzysty && !juniorSet.has(z.id) && miejsceWKadrze(s, z) > 3).sort((a, b) => b.potencjal - a.potencjal)[0];
     if (!mlody) continue;
-    const cele = kluby.filter((k) => oknoKlubu(s, k) && k.poziom > seller.poziom && k.poziom <= seller.poziom + 2 && k.zawodnicy.length < 24 && wolneMiejsca(s, k) > 1 && !k.pozaLiga && !k.pozaPiramida);
+    const cele = kluby.filter((k) => !(mlody.realny && klubGenerowany(k)) /* prawdziwi tylko w ligach z danych (E–II liga) */ && oknoKlubu(s, k) && k.poziom > seller.poziom && k.poziom <= seller.poziom + 2 && k.zawodnicy.length < 24 && wolneMiejsca(s, k) > 1 && !k.pozaLiga && !k.pozaPiramida);
     if (!cele.length) continue;
     wypozyczenieAI(s, mlody, seller, wybierzWazone(cele, (k) => wagaBliskosci(s, seller, k) * (k.poziom === seller.poziom + 1 ? 2 : 1)));
   }

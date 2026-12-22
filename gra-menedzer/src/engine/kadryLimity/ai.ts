@@ -21,6 +21,7 @@ import { bierOsoby, dopKlubu, imieINazwisko, zKlubu } from "../odmiana";
 import { czTer } from "../audyt2026/rodzaj";
 import { zl } from "../losuj";
 import { przepisyKadry } from "./przepisy";
+import { klubGenerowany } from "../osobyGenerowane/osoby";
 import { CENNIK } from "../rynekTransferowy/wycena";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
@@ -49,6 +50,7 @@ function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number, zKlubem
     const gracz = c.id === s.mojKlub;
     if (!aktywny(c) || c.id === k.id || c.rezerwaDla || (!gracz && mojeZespoly.has(c.id)) || (gracz && !zKlubemGracza)) continue;
     if (c.poziom < k.poziom + od || c.poziom > k.poziom + doP) continue;
+    if (z.realny && klubGenerowany(c)) continue; // prawdziwi zawodnicy tylko w ligach z danych (E–II liga) — osobyGenerowane: POZIOM_REALNYCH
     if (c.poziom >= 4 && (c.woj ?? "") !== (k.woj ?? "")) continue;
     if (wolne(s, c) < 2) continue;
     if (c.zawodnicy.length >= przepisyKadry(s, c.poziom).celAI && c.poziom >= 4) continue;
