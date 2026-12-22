@@ -64,3 +64,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** format eliminacji 2030, terminy, wybór gospodarza losem, skład 16 przy jednym gospodarzu, siła reprezentacji.
 - **Ryzyka:** UEFA ogłosi format i gospodarza 2030 — wtedy trzeba podmienić model; cała runda główna ujawniana naraz.
 - **Commit:** commit z kodem punktu w tytule
+
+## H19 — Mistrzostwa Europy U-19 w futsalu
+- **Zrobione:** U-19 EURO w reprezentacje.ts (rejestr), test w sekcji 100.
+- **Źródło:** uefa.com „2027 U19 Futsal EURO: Match dates”.
+- **Model gry:** cykl od 2029, gospodarz od 2029, przydział do rund, brak meczu o 3. miejsce, siła.
+- **Ryzyka:** granica wieku U-19 (rocznik) — z progu kadry gry, nie z regulaminu UEFA (niezweryfikowany rocznik).
+- **Commit:** commit z kodem punktu w tytule

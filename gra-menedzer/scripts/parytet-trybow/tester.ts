@@ -3545,6 +3545,16 @@ async function sekcja100HalaSesja3() {
     }
     ok(sg18[0] === sg18[1], "H18: ta sama struktura w obu światach (1:1)");
     ok(FP.HISTORIA_REPREZENTACJI[0].polska.includes("Węgry 2:4"), "H18: EURO 2026 (przed startem gry) — zapis historyczny wyników Polski");
+    // H19: Mistrzostwa Europy U-19 w futsalu 2027 (uefa.com)
+    const sg19: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const E = FP.edycjaSwiata(s, "euroU19Futsal", 2027, "2027-12-31")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
+      const fin = et("g").grupy!.flat();
+      ok(E.koniec && et("wst").awans.length === 3 && et("gl").grupy!.length === 7 && et("gl").awans.length === 7 && fin.length === 8 && E.druzyny[37].nazwa === "Kazachstan U-19" && fin.includes(37) && et("pf").mecze.length === 2 && et("f").mecze.length === 1, `${tryb}: H19 — U-19 EURO 2027: wstępna 12 (3 grupy, awans zwycięzców), główna 7×4 (awans zwycięzców), finał w Astanie: Kazachstan + 7, 2 grupy, półfinały, finał`);
+      sg19.push(E.etapy.map((x: any) => x.mecze.length).join());
+    }
+    ok(sg19[0] === sg19[1], "H19: ta sama struktura w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
