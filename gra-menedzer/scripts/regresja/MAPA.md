@@ -744,6 +744,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Mecz na żywo: zła aura i stan boiska zwiększają ryzyko urazu tak samo jak w meczu symulowanym; sztuczna murawa wpływa na rodzaj urazu w obu | `parytet-trybow (135)` [łańcuch] |
 | 2 | Przegląd lig: lista nowych klubów założonych w świecie gry (miejscowość, województwo, klasa, status) — obie kariery | `parytet-trybow (136)` [łańcuch] |
+| 3 | Sztab szkoleniowy: kontrola licencji (Konwencja Trenerska UEFA, PZPN), wymogi szczebli i sztaby klubów AI — obie kariery | `parytet-trybow (137)` [łańcuch] |
 
 ## 2.1.20 (sesja 2 — w przygotowaniu)
 

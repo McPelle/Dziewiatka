@@ -327,3 +327,15 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   pomiar (`nowy-sezon nowe-kluby czestosc`) wymaga list ZPN z dwóch kolejnych sezonów (2027/28 jeszcze nie ma). Licencja
   i wymogi obiektu najniższej klasy — moduł licencji poza moim obszarem (zakaz), liczony leniwie jak dla każdego klubu.
 * **Parytet:** 136.
+
+## (3) #83 — sztab szkoleniowy (audyt)
+
+* **Już jest (generatorSztabu, licencje.ts):** 37 ról (trenerzy, medyczni, organizacja, skauting, klub/obiekt, akademia);
+  drabiny kwalifikacji zgodne z Konwencją Trenerską UEFA i PZPN: Grassroots C → UEFA C/B/A/Pro, UEFA Goalkeeper B/A,
+  UEFA Youth B, UEFA Elite Youth A; ważność 3 lata i doszkalanie; kursy i koszty; wymogi wg szczebla (uchwały PZPN + regulaminy
+  ZPN KP, WM, WLKP, LUBL 2026/27), P.21 dla I ligi; wpływ na trening i mecz (`efekty.ts`, `wplyw.ts`, `poziomSztabu`); rynek
+  kandydatów, negocjacje, kuszenie przez inne kluby; kluby AI — deterministyczny sztab z tego samego katalogu (`personelKlubu`);
+  kariera zawodnika — ten sam ekran `Sztab` (odczyt).
+* **Pomiar:** 150 pierwszych trenerów AI — 1 poniżej wymogu: Odra Opole (UEFA A w 1. Lidze, wymagana Pro; licencja z danych
+  klubu, AI nie ma okresu P.21) → „Znalezione u innych” (dane klubów).
+* **Nowego kodu nie dodaję** — brak luki w moim obszarze, której nie pokrywa istniejący moduł. Parytet 137 pilnuje stanu.
