@@ -9,3 +9,4 @@ export { opoznienieReakcji, kontraNaUstawienie, przewagaKsztaltu, bystroscReakcj
 export { odprawaPrzedmeczowa, ostatnieMecze, type Odprawa } from "./odprawa";
 export { zastosujAutoZespolu, kontrolaAutoZespolu } from "./auto";
 export type { PlanSfg, PlanZespolu, EfektZespolu, TaktykaZespoluStan } from "./typy";
+export { intencjaTaktyczna3D, intencjaZMeczuNaZywo, miejsceZaslony, taktykaKlubu, BOISKO_DOMYSLNE, type IntencjaZespolu3D, type ZapytanieTaktyki3D, type FazaGry, type StalyFragment, type Wyzwalacz } from "./mecz3d";

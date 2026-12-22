@@ -77,3 +77,42 @@ na wszystkich szczeblach w przedziale 0,997–1,007; laboratorium — tabela w `
 
 `npx tsx scripts/parytet-trybow/tester.ts --tylko 180-187` — każdy punkt: to samo w 4 karierach, AI tym samym systemem,
 determinizm. Kalibracja: `npx tsx scripts/laboratorium/symuluj.ts --sezony 0 --poziom 1,3,5,7,9 --mecze 1500 --ziarno 42`.
+
+## API dla meczu 3D (`mecz3d.ts`, dla sesji 4)
+
+```ts
+import { intencjaZMeczuNaZywo, intencjaTaktyczna3D, miejsceZaslony, BOISKO_DOMYSLNE } from "src/engine/taktykaZespolu";
+// co tick (albo przy zmianie fazy / piłki o kilka metrów) — dla każdej drużyny:
+const i = intencjaZMeczuNaZywo(s, meczLive, "dom", { x, y }, "obrona", { wyzwalacz: "podanieDoTylu", boisko: { dl: 105, sz: 68 } });
+// i.blok {liniaObrony, dlugosc, szerokosc, przesuniecieDoPilki} · i.pressing {intensywnosc, zasieg, wyzwalacze, naciskajacy[]}
+// i.pulapkaOfsajdowa · i.tempo · i.rozegranie · i.kanal · i.zawodnicy[{ id, slot, slotSiatki, instrukcje[], cel{x,y}, zadanie, kryje? }]
+// stały fragment: faza "sfg" + { sfg: { rodzaj: "rozny"|"wolny"|"karny"|"aut", atakujemy, miejsce } } → i.sfg {wykonawca, wariant, mur[], liczbaMuru}
+// zasłona przy własnym wolnym (zna mur rywala): miejsceZaslony(plan, punktyMuru) — odstęp ≥ 1 m przy murze 3+ (Przepis 13.2)
+```
+
+* **Ramka współrzędnych** (metry, ramka drużyny): x od własnej linii bramkowej (0) do bramki rywala (`dl`), y od lewej linii
+  bocznej patrząc na bramkę rywala. Druga drużyna w scenie: x' = dl − x, y' = sz − y. Domyślne boisko 105 × 68 m (FIFA, zalecenia
+  stadionowe; w zakresie Przepisu 1 dla meczów międzynarodowych 100–110 × 64–75 m).
+* **Fazy:** `budowanie`, `atak`, `przejscieDoAtaku`, `przejscieDoObrony`, `obrona`, `sfg`. **Zadania:** `pozycja`, `pressing`, `kryje`,
+  `asekuracja`, `wykonawca`, `mur`, `zaslona`, `naGlowki`, `slupek`, `strefa`, `kontra`, `bramka`, `bieg`.
+* **Jeden mechanizm:** przydział slotów = `przydzielSloty` (silnik), instrukcje/krycie/SFG/wykonawcy = `planZespolu` (to samo co
+  `hakiMeczu` w obu silnikach), linia/pressing/szerokość/tempo/pułapka = pola `Taktyka` klubu gracza (te, które czyta `efektTaktyki`)
+  albo tożsamość trenera AI; zmiany w meczu — z `MeczLive` (formacja, nastawienie, skład po zmianach, odpowiedź kontrtaktyki P37).
+  Parytet 188 sprawdza zgodność, odległości przepisowe i determinizm.
+* **Przepisy (liczby z `przepisyIfab/wymiary` — Przepis 1 — i `przepisyIfab/odleglosci` — 13–17):** mur 9,15 m od piłki na prostej do
+  środka bramki; zasłona ≥ 1 m od muru 3+; karny — pozostali poza polem karnym i ≥ 9,15 m od punktu, bramkarz broniący na linii;
+  rożny rywala — obrońca ≥ 9,15 m od łuku; aut rywala — przeciwnicy ≥ 2 m. `wymiary.ts` — kopia 1:1 pliku z gałęzi sesji 4
+  (ten sam hash 17e1d864…), żeby scalanie nie dało konfliktu.
+
+### Liczby kształtu — źródła i luki
+
+| liczba | wartość | źródło |
+|---|---|---|
+| linia obrony: niska / normalna / wysoka | 25 / 38 / 50 m od własnej bramki (± nastawienie −8…+5 m) | analityka publiczna (nierecenzowana): niski blok ~22–28 m, średni ~35–45 m, wysoki ~52–55 m (the-footballanalyst.com, „Defensive Line Height”); SkillCorner: wysoka linia > 30 m — **częściowo luka** |
+| długość × szerokość drużyny w posiadaniu | 38 × 43–62 m (szerokość wg instrukcji) | PLOS ONE (mecze z czołowymi rywalami): ~38 m długości na ~43 m szerokości — baza; warianty szerokości — **luka** |
+| blok w obronie 32 × 40 m, przesunięcie do piłki 0,35, linia ≤ 12 m za piłką, zasięg pressingu 45/65/100% długości | — | **luka** (model; do kalibracji z danymi śledzenia, gdy będą dostępne) |
+| odstęp w murze 0,6 m | — | **luka** (szerokość barków dorosłego; brak źródła przyjętego w grze) |
+
+Uwaga dla sesji 1 (zgłoszone): szybki silnik liczy instrukcje ZESPOŁOWE klubów AI neutralnie (dawna zasada kalibracji, `efektTaktyki`),
+a kształt 3D klubu AI bierze linię/pressing z tożsamości trenera — liczby gry (gole, kartki) się nie rozjeżdżają, ale pressing
+i linia AI w szybkim silniku nie mają efektu. Decyzja należy do właściciela silnika.
