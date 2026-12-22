@@ -75,6 +75,24 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.20
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Seria rzutów karnych zgodna z przepisami: po czerwonych kartkach obie drużyny wyznaczają tyle samo… | `parytet-trybow (74)` [łańcuch] |
+| 2 | Korzyść: gdy po kilku sekundach nic z niej nie wyjdzie, sędzia wraca do przewinienia, a kartkę za faul… | `parytet-trybow (74)` [łańcuch] |
+| 3 | Trenerzy i asystenci dostają żółte i czerwone kartki w każdym trybie gry; ukarany trafia na trybuny, a kartka… | `parytet-trybow (74)` [łańcuch] |
+| 4 | Zagranie ręką według przepisów: ręka odsunięta od ciała to rzut wolny, ręka przy ciele nie jest karana; przy… | `parytet-trybow (74)` [łańcuch] |
+| 5 | Więcej sytuacji ze spalonym: zasłonięcie bramkarzowi piłki to spalony, a po celowym zagraniu obrońcy albo z… | `parytet-trybow (74)` [łańcuch] |
+| 6 | Doliczony czas: w Ekstraklasie, I i II lidze oraz w Pucharze Polski od 1/32 finału i w pucharach europejskich pokazuje go tablica sędziego technicznego, w… | `parytet-trybow (74)` [łańcuch] |
+| 7 | Przerwy na schłodzenie w upale działają w każdym trybie gry, a ich czas doliczany jest do połowy | `parytet-trybow (74)` [łańcuch] |
+| 8 | Zderzenia głowami z oceną lekarza przy linii działają też w meczach symulowanych i doliczają czas gry | `parytet-trybow (74)` [łańcuch] |
+| 9 | Przed meczem sędzia sprawdza boisko: linie, bramki, siatki i chorągiewki, przy śniegu, deszczu, mrozie i mgle… | `parytet-trybow (74)` [łańcuch] |
+| 10 | Zawodnik, który wraca na boisko bez zgody sędziego, dostaje żółtą kartkę; kibic na murawie przerywa grę | `parytet-trybow (74)` [łańcuch] |
+| 11 | Relacja i raport meczu podają przy każdej decyzji numer przepisu gry, którego dotyczy | `parytet-trybow (74)` [łańcuch] |
+| 12 | Charakter sędziego (liczba odgwizdywanych fauli, puszczanie korzyści) działa tak samo w meczu symulowanym i… | `parytet-trybow (74)` [łańcuch] |
+| 13 | Relacja pokazuje pełny skład sędziowski; w klasach A–C, gdy kolegium deleguje samego sędziego, przy liniach… | `parytet-trybow (74)` [łańcuch] |
+
 ## 2.1.19
 
 | # | Nowość (skrót) | Kontrola |

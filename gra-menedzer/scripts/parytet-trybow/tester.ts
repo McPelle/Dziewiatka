@@ -2879,7 +2879,7 @@ async function sekcja74PrzepisyIfab() {
   const s = swiatMenedzera() as StanGry; const moj0 = s.mojKlub; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
   const l = s.ligi[0]; const kol0 = s.kolejka; const N = 120;
   const reset = () => { for (const id of [...new Set(l.kluby.flatMap((k) => s.kluby[k].zawodnicy))]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete (z as any).uraz; } };
-  const kat = (o: string) => /^opatrywany|odliczania|ponad 8 s/.test(o) ? "2026" : /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : "wrzut/od bramki";
+  const kat = (o: string) => /^opatrywany|odliczania|ponad 8 s/.test(o) ? "2026" : /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : /^(gol bezpośrednio z wrzutu|wrzut wprost|rzut od bramki do własnej)/.test(o) ? "wrzut/od bramki" : "inne (2.1.20)";
   const A: Record<string, number> = {}, B: Record<string, number> = {}; let zgodne = 0, wszystkie = 0;
   const kat26 = (o: string) => /^opatrywany/.test(o) ? "Law 5.3" : /odliczania/.test(o) ? "5 s" : /ponad 8 s/.test(o) ? "8 s" : null;
   const A26: Record<string, number> = {}, B26: Record<string, number> = {}; const powS = new Set<string>(), powL = new Set<string>();
@@ -3130,6 +3130,85 @@ async function sekcja74PrzepisyIfab() {
       const g1 = graj(), g2 = graj();
       ok(i0 > 0 && !/Math\.random/.test(ciało.slice(i0, i1)) && g1 === g2 && !/Math\.random\(\) \* 50/.test(czytaj("src/ui/MeczNaZywo.tsx")),
         `P109: decyzje zawodnika z ziarna meczu (bez Math.random) — ten sam mecz z tymi samymi decyzjami daje ten sam przebieg (${JSON.parse(g1)[2]?.length ?? 0} decyzji)`); }
+  }  // L) 2.1.20: P5 seria karnych, P6 korzyść, P7 kartki sztabu, P9 ręka, P10 spalony, P11 doliczony (tablica), P12 schłodzenie,
+  //    P15 urazy głowy, P16 kontrola boiska, P17 Przepis 3.9, P18 numer przepisu, P21 profil sędziego, P22 skład obsady
+  {
+    const PB = await import("../../src/engine/przepisyIfab/przebieg");
+    const SY = await import("../../src/engine/przepisyIfab/sytuacje");
+    const SZ = await import("../../src/engine/przepisyIfab/sztab");
+    const RP = await import("../../src/engine/przepisyIfab/raport");
+    const DL = await import("../../src/engine/przepisyIfab/doliczony");
+    const OB = await import("../../src/engine/generatorSedziow/obsada");
+    const { seriaKarnych } = await import("../../src/engine/rozstrzygniecie");
+    const { zZiarnem } = await import("../../src/engine/losuj");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const nowe = ["korzyscPowrot", "rekaObrys", "rekaNaturalna", "spalonyBramkarz", "spalonyCelowe", "spalonyStaly", "osobaZZewnatrz", "wejscieBezZgody"] as const;
+    const zn: Record<string, any> = {}; for (let i = 0; i < 3e6 && Object.keys(zn).length < nowe.length; i++) { const z = P.zdarzeniaMinuty(`t74L|${i}`); if (z && (nowe as readonly string[]).includes(z.kod) && !zn[z.kod]) zn[z.kod] = z; }
+    const tx = (k: string) => P.tekstZdarzenia(zn[k], { dla: "Gości", ryw: "Gospodarzy", zaw: "J. Kowalski", gk: "A. Nowak", gkDla: "Nowaka" });
+    ok(nowe.every((k) => zn[k] && tx(k).krotki.length > 10) && nowe.every((k) => P.PRZEPIS_KODU[k] > 0) && Object.keys(P.NA_MECZ).every((k) => (P.PRZEPIS_KODU as any)[k] > 0),
+      `nowe zdarzenia przepisów w modelu minut (wspólny hasz obu silników): ${nowe.join(", ")} — każdy kod z numerem przepisu`);
+    // stare kody: te same progi (kody dopisane na końcu) — zdarzenia sprzed 2.1.20 bez zmian
+    { const zwykle = P.KODY.slice(0, -nowe.length); let zg = true; for (let i = 0; i < 2e5; i++) { const z = P.zdarzeniaMinuty(`t74Ls|${i}`); if (z && !(nowe as readonly string[]).includes(z.kod) && !zwykle.includes(z.kod)) zg = false; }
+      ok(zg && P.KODY.slice(-nowe.length).join() === nowe.join(), "kody 2.1.20 dopisane na końcu tabeli (progi hasza wcześniejszych kodów bez zmian) — dotychczasowe zdarzenia meczu te same"); }
+    ok(/RZUT WOLNY BEZPOŚREDNI/.test(tx("rekaObrys").komentarz) && /gra toczy się dalej/.test(tx("rekaNaturalna").krotki), "P9 (Przepis 12.1): ręka powiększająca obrys ciała → rzut wolny bezpośredni; ręka przy ciele → bez przewinienia");
+    ok(/SPALONY/.test(tx("spalonyBramkarz").komentarz) && /pośredni/.test(tx("spalonyBramkarz").krotki) && /celowym zagraniu/.test(tx("spalonyCelowe").krotki) && /bez spalonego/.test(tx("spalonyStaly").krotki),
+      "P10 (Przepis 11): przeszkadzanie bramkarzowi (rzut wolny pośredni), celowe zagranie obrońcy i stały fragment (wrzut / rożny / od bramki) — bez spalonego");
+    ok(/napomnienie/.test(tx("wejscieBezZgody").krotki) && /rzut sędziowski/.test(tx("osobaZZewnatrz").krotki) && /dajKartke\(s, m, sprawca, zaw, minZap, minTxt, "zolta", "wejście na boisko bez zgody sędziego"\)/.test(bk("src/engine/meczNaZywo.ts")) && /kartkaProcedury\(id, j, min, "wejście na boisko bez zgody sędziego"\)/.test(bk("src/engine/mecz.ts")),
+      "P17 (Przepis 3.9): zawodnik wraca bez zgody — żółta kartka i rzut wolny pośredni w obu silnikach; osoba z zewnątrz — przerwa i rzut sędziowski");
+    // P5
+    { const br = (id: string) => id === "GK"; const a = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "GK"], b = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9"]; const ile = PB.wyrownajWykonawcow(a, b, br);
+      const s1 = zZiarnem({ rng: 77 }, () => seriaKarnych(60, 55)), s2 = zZiarnem({ rng: 77 }, () => seriaKarnych(60, 55));
+      ok(ile === 9 && a.length === 9 && a.includes("GK") && !a.includes("a10") && !a.includes("a9") && JSON.stringify(s1) === JSON.stringify(s2) && !/Math\.random/.test(czytaj("src/engine/rozstrzygniecie.ts").split("export function seriaKarnych")[1].split("\n}\n")[0])
+        && /zZiarnem\(\{ rng: ziarnoZTekstu\(`karne\|/.test(czytaj("src/engine/puchar.ts")) && /wyrownajWykonawcow\(wykD, wykG/.test(bk("src/engine/meczNaZywo.ts")),
+        "P5 (Przepis 10.3): wyrównanie wykonawców do drużyny w osłabieniu — bramkarz zostaje, odpadają najsłabsi z pola; seria w meczu symulowanym z ziarna meczu (ten sam wynik przy wczytaniu)"); }
+    // P6 + P21
+    { const N = 20000; let a = 0, b = 0; for (let i = 0; i < N; i++) { if (SY.kartkaPoKorzysci(`t74k|${i}`, 1)) a++; if (SY.kartkaPoKorzysci(`t74k|${i}`, 1.5)) b++; }
+      ok(Math.abs(a / N - 0.12) < 0.01 && b > a && /kartkaPoKorzysci\(/.test(bk("src/engine/mecz.ts")) && /kartkaPoKorzysci\(/.test(bk("src/engine/meczNaZywo.ts")) && /sedziaKorzysc/.test(bk("src/engine/mecz.ts")) && /sL\.korzysc/.test(bk("src/engine/meczNaZywo.ts")),
+        `P6 (Przepis 5.3): kartka za faul po puszczonej korzyści — ${(100 * a / N).toFixed(1)}% żółtych za faul, częściej u sędziego chętnie puszczającego korzyść (${(100 * b / N).toFixed(1)}%); ten sam hasz w obu silnikach`);
+      const lg = s.ligi[0]; const [d, g] = lg.terminarz[0][0]; const sl = OB.sedziaNaZywo(s, { dom: { klubId: d }, gosc: { klubId: g } }), sd = OB.sedziaDoSymulacji(s, d, g, {}, 0, () => 0);
+      ok(sd.faule === sl.faule && sd.korzysc === sl.korzysc && /sedziaFaule/.test(bk("src/engine/mecz.ts")),
+        `P21: charakter sędziego (próg fauli ${sl.faule.toFixed(2)}, korzyść ${sl.korzysc.toFixed(2)}) ten sam w meczu symulowanym i na żywo — wpływa na faule, korzyść i kartki`); }
+    // P7
+    { let n = 0, cz = 0, zl = 0; for (let i = 0; i < 2000; i++) { const k = SZ.kartkiSztabuSym(`t74s|${i}`, ["A", "B"], () => 0.5); n += k.length; cz += k.filter((x) => x.typ === "czerwona").length; zl += k.filter((x) => x.typ === "zolta").length; }
+      ok(n > 0 && zl > cz && cz > 0 && /kartkiSztabuSym\(/.test(bk("src/engine/mecz.ts")) && /POWODY_SZTABU/.test(bk("src/engine/realizmMeczu/lawkaLive.ts")) && /krotkiKartkiSztabu\(/.test(bk("src/engine/realizmMeczu/lawkaLive.ts")),
+        `P7 (Przepisy 5 i 12): kartki dla trenera / asystenta — ten sam generator strefy technicznej i powody w obu silnikach, wpis w relacji (${(zl / 2000).toFixed(2)} żółtych, ${(cz / 2000).toFixed(3)} czerwonych na mecz przy średnich emocjach)`); }
+    // P9 kalibracja: średnia czerwonych przy karnych jak przed 2.1.20 (wagi rodzajów z generatorAkcji/sporne, bez VAR)
+    { const W: Record<string, number> = { podciecie: 4, reka: 1.2, trzymanie: 1.5, wslizg: 2, pchniecie: 1.2, nadepniecie: 0.3 }; const sw = Object.values(W).reduce((a, b) => a + b, 0);
+      const czer = Object.entries(W).reduce((a, [r, w]) => a + w / sw * (SY.bezProbyGry(r) ? 0.31 : 0.12) * (SY.kartkaPrzyKarnym(r, true).typ === "czerwona" ? 1 : 0), 0);
+      ok(SY.kartkaPrzyKarnym("reka", true).typ === "czerwona" && SY.kartkaPrzyKarnym("reka", false).typ === "zolta" && SY.kartkaPrzyKarnym("podciecie", true).typ === "zolta" && SY.kartkaPrzyKarnym("trzymanie", true).typ === "czerwona" && Math.abs(czer - 0.12) < 0.012,
+        `P9 (Przepis 12.3): przy karnym ręka SPA → żółta, DOGSO ręką → czerwona, DOGSO przy próbie gry piłką → żółta; średnia czerwonych przy karnych ${(100 * czer).toFixed(1)}% (przed: 12%)`); }
+    // P11 + P12 + P15 + P16 — mecz symulowany i na żywo, ta sama para i ten sam dzień meczu
+    { const lg = s.ligi[0]; const [d, g] = lg.terminarz[s.kolejka]?.[0] ?? lg.terminarz[0][0]; const pr0 = s.prognoza;
+      s.prognoza = { sezon: s.sezon, kolejka: s.kolejka, miasto: s.kluby[d].miasto, p: { nazwa: "Upał", ikona: "", gole: 1, frek: 1, atut: 1, kod: "upal" } as any, pewnosc: 1, temp: 33 } as any;
+      const ch = PB.chlodzenieMeczu(s, d, "PZPN"), chU = PB.chlodzenieMeczu(s, d, "UEFA");
+      const KOP = JSON.stringify(s.zawodnicy), KK = JSON.stringify(s.kluby);
+      const Dd = { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, Gg = { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+      const lm0 = (s as any).licznikMeczow; const w = cisza(() => zagrajMecz(s, Dd, Gg, true, { domAtut: 1.1 })); s.zawodnicy = JSON.parse(KOP); s.kluby = JSON.parse(KK); (s as any).licznikMeczow = lm0;
+      const w2 = cisza(() => zagrajMecz(s, Dd, Gg, true, { domAtut: 1.1 })); s.zawodnicy = JSON.parse(KOP); s.kluby = JSON.parse(KK);
+      const pz = (w.zdarzenia ?? []).filter((e) => e.typ === "przepis");
+      const m = cisza(() => rozpocznijMeczNaZywo(s, d, g));
+      s.prognoza = pr0;
+      const dolS = pz.filter((e) => /^doliczony czas/.test(e.opis)), chS = pz.filter((e) => /^przerwa na/.test(e.opis)), kbS = pz.find((e) => /^kontrola boiska/.test(e.opis));
+      ok(!!ch && ch.minuty.join() === "30,75" && ch.czasMin === 1 && chU!.czasMin === 3 && chS.length === 2 && JSON.stringify(m.chlodzenie) === JSON.stringify(ch.minuty) && DL.minutyZZdarzen(chS)[0] === 1,
+        `P12: przerwa na schłodzenie (upał 33°C) — ten sam warunek w obu silnikach: PZPN ${ch?.czasMin} min w ${ch?.minuty.join("' i ")}', UEFA ${chU?.czasMin} min; wpis w protokole i czas doliczony`);
+      ok(dolS.length === 2 && dolS.every((e, i) => new RegExp(`: ${w.doliczony![i]} min`).test(e.opis)) && /tablica sędziego technicznego/.test(dolS[0].opis) && /tekstDoliczonego\(/.test(bk("src/engine/meczNaZywo.ts")),
+        `P11 (Przepis 7.3): ogłoszenie doliczonego czasu w protokole — Ekstraklasa: tablica sędziego technicznego (${w.doliczony?.join(" + ")} min), niżej sygnalizuje sędzia główny; ten sam tekst na żywo`);
+      ok(!!kbS && m.przepisy?.[0]?.opis === kbS.opis && JSON.stringify(w.zdarzenia) === JSON.stringify(w2.zdarzenia),
+        "P16 (Przepis 1): kontrola boiska przed meczem — ten sam wpis w meczu symulowanym i na żywo; protokół meczu deterministyczny (ten sam stan → te same wpisy)");
+      let n = 0, wr = 0; for (let i = 0; i < 24000; i++) { const o = PB.ocenaGlowySym(`t74g|${i}`); if (o) { n++; if (o.wraca) wr++; } }
+      ok(Math.abs(n / 24000 - 1 / 12) < 0.01 && Math.abs(wr / n - 0.68) < 0.04 && DL.minutyZZdarzen([{ min: 20, klubId: d, typ: "przepis", zawodnikId: "", opis: PB.tekstOcenyGlowy(true, 1) }])[0] === 2.5 && /tekstOcenyGlowy\(wraca, m\.poziom\)/.test(bk("src/engine/lista2Reszta/naZywo.ts")),
+        `P15: zderzenie głowami z oceną przy linii — w meczu symulowanym jak na żywo (${(100 * n / 24000).toFixed(1)}% meczów, ${Math.round(100 * wr / n)}% wraca), 2,5 min doliczone, ten sam wpis protokołu`); }
+    // P18
+    { const pr = (opis: string, typ = "przepis") => RP.numerPrzepisu({ typ: typ as any, opis });
+      ok(pr(PB.kontrolaBoiska(s, s.ligi[0].kluby[0], s.ligi[0].kluby[1])) === "Przepis 1" && pr(tx("osobaZZewnatrz").krotki) === "Przepis 3" && pr(tx("korzyscPowrot").krotki) === "Przepis 5" && pr(PB.tekstDoliczonego(3, 2, true).krotki) === "Przepis 7"
+        && pr(tx("spalonyStaly").krotki) === "Przepis 11" && pr(tx("rekaObrys").krotki) === "Przepis 12" && pr("seria rzutów karnych: x") === "Przepis 10" && pr("3. żółta — faul od tyłu", "zolta") === "Przepis 12" && pr("x", "var") === "Protokół VAR"
+        && /numerPrzepisu\(z\)/.test(czytaj("src/ui/mecz/Relacja.tsx")) && /numerPrzepisu\(e\)/.test(czytaj("src/engine/przepisyIfab/raport.ts")),
+        "P18: asystent przepisów — każdy wpis protokołu z numerem Przepisu Gry (relacja meczu i raport dnia, wszystkie 4 kariery)"); }
+    // P22
+    { let kl = 0, bezAs = 0, n = 0; const L9 = s.ligi[s.ligi.length - 1]; for (const [d, g] of L9.terminarz.slice(0, 6).flat()) { const o = OB.obsadaNaMecz(s, d, g); n++; if (o.spoleczni) { kl++; if (o.wynik.klubowi && o.wynik.asystenci.length === 0) bezAs++; } }
+      const ek = OB.obsadaNaMecz(s, s.ligi[0].terminarz[0][0][0], s.ligi[0].terminarz[0][0][1]);
+      ok(kl > 0 && bezAs === kl && !!ek.techniczny && ek.wynik.asystenci.length === 2 && !ek.wynik.klubowi && /Asystenci klubowi/.test(czytaj("src/ui/mecz/Relacja.tsx")),
+        `P22: skład obsady wg szczebla — Ekstraklasa: główny, 2 asystentów, techniczny${ek.varSedzia ? ", VAR" : ""}; klasa C: ${kl}/${n} meczów z klubowymi asystentami (pokazani w relacji)`); }
   }
 }
 
