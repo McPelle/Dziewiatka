@@ -742,6 +742,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 8 | Lajkry nigdy spod spodenek (każda długość z DNA, sędzia też; do kostki tylko spodnie bramkarza); jedna definicja długości stroju `DLUGOSCI_STROJU` (IFAB P4 — tylko kolory, długości = model gry) [łańcuch] | `parytet-trybow (83)` [łańcuch] |
+| 7 | Kołnierz bez szczerby przy obojczykach: ściągacz po powierzchni skóry (trójkąty), przykrywa brzeg dekoltu 360°, gładki górny brzeg (144 kierunki) [łańcuch] | `parytet-trybow (83)` [łańcuch] |
 | 5 | Kołnierz zawsze zapięty pod szyję: każdy krój (okrągły, V, polo, stójka, mandaryn, koperta…) bez serka, rozcięcia, listwy i guzików; kołnierz 3D ze ściągaczem od brzegu dekoltu do szyi (prążek, grubość, bez szpary), każdy profil i każda postać (zawodnicy, bramkarze, sędziowie); oba tryby… [łańcuch] | `parytet-trybow (83)`, `kolnierze` |
 | 6 | Opaska kapitana jako pierścień z przekroju ramienia (dwie elipsy z wierzchołków rękawa), bez „płata” przy pasze: wstawki boczne koszulki kończą się pod pachą, lamówka rękawa tylko na rękawie (wagi kości); oba tryby… [łańcuch] | `parytet-trybow (83)` |
 | 1 | Fundament 4K: jakość obrazu 3D Auto / Słaby / Średni / Wysoki / ULTRA 4K (wykrywanie urządzenia, pomiar klatek na rozgrzewce z obniżaniem i powrotem), tekstury do 4096 px (murawa, stroje, herby 3D, banery, zdjęcie drużyny), budżet pamięci tekstur (iOS), KTX2/Basis z zapasem; oba tryby… | `parytet-trybow (76)` [łańcuch] |

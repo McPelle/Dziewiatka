@@ -42,7 +42,9 @@ export const KOSTKA_LAJKR = 0.135 - 6 * 0.003;
 /** Cięcie lajkr: krótkie i do połowy uda — równo z dołem nogawki spodenek (1.6.6; wcześniej pasek 0,8–1,5 cm, a „udo” ~12 cm
  *  spod nogawki); długie (kolano, łydka, spodnie bramkarza) — legginsy do kostki pod skarpetą (z DNA, ±1,8 cm). */
 export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "spodnie", h: number): number {
-  if (dlugosc === "krotkie" || dlugosc === "udo") return BRZEG_SPODENEK;
+  // 2.1.18 (decyzja gracza 22.12, WSPOLNE_ZASADY §2): lajkry NIGDY nie wystają spod spodenek — każda długość z DNA (krótkie,
+  // udo, kolano, łydka) kończy się z brzegiem nogawki; do kostki tylko spodnie dresowe bramkarza (IFAB P4: odzież wierzchnia).
+  if (dlugosc !== "spodnie") return BRZEG_SPODENEK;
   return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
 }
 /** 1.6.6: dół nogawki jest SKOŚNY — 0,774 m od wewnątrz-tyłu uda, 0,794 m z boku-przodu (siatka „Spodenki”). Szereg Fouriera

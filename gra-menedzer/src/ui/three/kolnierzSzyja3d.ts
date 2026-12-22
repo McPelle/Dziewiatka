@@ -8,9 +8,11 @@
 import * as THREE from "three";
 
 /** Wysokość ściągacza ponad brzegiem dekoltu (m) i luz przy szyi (m). */
-export const KOLNIERZ_SZYI = { wysokosc: 0.022, luz: 0.0025, grubosc: 0.0035, kierunki: 96 } as const;
+/** Rzędy zewnętrznej ściany ściągacza (od brzegu dekoltu do górnego brzegu) — idą po mapie wysokości skóry. */
+const ZEWN = 8;
+export const KOLNIERZ_SZYI = { wysokosc: 0.022, luz: 0.004, grubosc: 0.0035, kierunki: 144 } as const;
 
-type Dane = { geo: THREE.BufferGeometry };
+type Dane = { geo: THREE.BufferGeometry; cx: number; cz: number; prof: [number, number, number][][]; brzeg: number[] };
 const pamiec = new WeakMap<THREE.BufferGeometry, Dane | null>();
 
 const naj = (P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, x: number, y: number, z: number, filtr?: (i: number) => boolean) => {
@@ -43,31 +45,56 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   const pelne = (a: number[], brak: (v: number) => boolean) => { for (let k = 0; k < NA; k++) if (brak(a[k])) { let j = 1; while (j < NA && brak(a[(k + j) % NA]) && brak(a[(k - j + NA) % NA])) j++; const p = a[(k + j) % NA], q = a[(k - j + NA) % NA]; a[k] = brak(p) ? q : brak(q) ? p : (p + q) / 2; } };
   if (yB.filter((v) => v > 0).length < NA / 5) { pamiec.set(kosz.geometry, null); return null; } // ~40 z 96 kierunków ma wierzchołek brzegu — reszta z interpolacji
   pelne(yB, (v) => v < 0); pelne(rB, (v) => v <= 0); wygladz(yB, 2, 3); wygladz(rB, 2, 3);
+  // 2.1.18 (zgłoszenie gracza: „zacięcie” przy kołnierzu): kołnierz ma przykryć KAŻDY wierzchołek brzegu dekoltu — zewnętrzny
+  // promień i wysokość brzegu z sąsiednich kierunków (±2), nie tylko wierzchołek najbliższy szyi
+  const rBz = new Array<number>(NA).fill(0), yBz = new Array<number>(NA).fill(-1);
+  for (const i of brzeg) { const x = KP.getX(i), y = KP.getY(i), z = KP.getZ(i), r = Math.hypot(x - cx, z - cz); if (y < 1.5 || r > 0.15) continue; const k0 = kat(x, z);
+    for (let j = -2; j <= 2; j++) { const k = (k0 + j + NA) % NA; if (r > rBz[k]) rBz[k] = r; if (y > yBz[k]) yBz[k] = y; } }
+  for (let k = 0; k < NA; k++) { if (rBz[k] > rB[k]) rB[k] = rBz[k]; if (yBz[k] > yB[k]) yB[k] = yBz[k]; }
   // szyja: promień skóry na wysokości górnej krawędzi (mediana w kierunku)
   const yT = yB.map((v) => v + KOLNIERZ_SZYI.wysokosc), rN: number[][] = Array.from({ length: NA }, () => []);
   for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), y = SP.getY(i), z = SP.getZ(i), r = Math.hypot(x - cx, z - cz); if (r > 0.1) continue; const k = kat(x, z); if (Math.abs(y - yT[k]) < 0.01) rN[k].push(r); }
-  const rS = rN.map((a) => { if (!a.length) return -1; a.sort((p, q) => p - q); return a[Math.floor(a.length * 0.6)]; });
-  if (rS.filter((v) => v > 0).length < NA / 3) { pamiec.set(kosz.geometry, null); return null; }
-  pelne(rS, (v) => v <= 0); wygladz(rS, 2, 3);
+  const rS = rN.map((a) => { if (!a.length) return -1; a.sort((p, q) => p - q); return a[Math.min(a.length - 1, Math.floor(a.length * 0.9))]; }); // zewnętrzne wierzchołki szyi — górny brzeg nie przecina grubej siatki skóry (ząbki)
+  if (rS.filter((v) => v > 0).length < NA / 5) { pamiec.set(kosz.geometry, null); return null; } // promień szyi z ~1/3 kierunków, reszta z interpolacji
+  pelne(rS, (v) => v <= 0); wygladz(rS, 3, 6); // mocniej: górny brzeg równy (bez „ząbków” przy obojczykach)
   const { luz, grubosc } = KOLNIERZ_SZYI;
   // powierzchnie pod kołnierzem: koszulka tuż pod brzegiem (największy promień — pierś/barki) i skóra między brzegiem a szyją
   // (najwyższy punkt w połowie drogi — bark/kark wypukły ponad prostą stożka)
   const rKosz = new Array<number>(NA).fill(-1), ySk = new Array<number>(NA).fill(-1);
   for (let i = 0; i < KP.count; i++) { const x = KP.getX(i), y = KP.getY(i), z = KP.getZ(i), rr = Math.hypot(x - cx, z - cz); if (rr > 0.16) continue; const k = kat(x, z); if (y > yB[k] - 0.02 && y < yB[k] - 0.004 && rr > rKosz[k]) rKosz[k] = rr; }
   for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), y = SP.getY(i), z = SP.getZ(i), rr = Math.hypot(x - cx, z - cz); const k = kat(x, z); const rm = (Math.max(rB[k], rS[k]) + rS[k]) / 2; if (Math.abs(rr - rm) < 0.012 && y > ySk[k] && y < yT[k] + 0.03) ySk[k] = y; }
-  pelne(rKosz, (v) => v <= 0); pelne(ySk, (v) => v < 0); wygladz(rKosz, 2, 2); wygladz(ySk, 2, 2);
+  pelne(rKosz, (v) => v <= 0); pelne(ySk, (v) => v < 0); wygladz(rKosz, 3, 4); wygladz(ySk, 3, 4);
+  // 2.1.18 („ząbki” na górnym brzegu z boku): skóra to gruba siatka — trójkąt od wierzchołka szyi (nad kołnierzem) do wierzchołka
+  // barku (pod kołnierzem) przecina zewnętrzną ścianę ściągacza, choć same wierzchołki leżą pod nią. Mapa wysokości skóry
+  // próbkowana PO POWIERZCHNI trójkątów (siatka barycentryczna 8×8) w kierunkach × promieniach co 2 mm.
+  const RB = 0.002, NRB = 90, hSk = new Float32Array(NA * NRB).fill(-1);
+  { const IXs = skora.geometry.getIndex(), nt = IXs ? IXs.count / 3 : SP.count / 3, vi = (t: number) => (IXs ? IXs.getX(t) : t), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let t = 0; t < nt; t++) { a.fromBufferAttribute(SP, vi(t * 3)); b.fromBufferAttribute(SP, vi(t * 3 + 1)); c.fromBufferAttribute(SP, vi(t * 3 + 2));
+      if (Math.max(a.y, b.y, c.y) < 1.5 || Math.min(a.y, b.y, c.y) > 1.72) continue; if (Math.min(Math.hypot(a.x - cx, a.z - cz), Math.hypot(b.x - cx, b.z - cz), Math.hypot(c.x - cx, c.z - cz)) > 0.17) continue;
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8 - i; j++) { const u = i / 8, v = j / 8, w = 1 - u - v, x = a.x * u + b.x * v + c.x * w, y = a.y * u + b.y * v + c.y * w, z = a.z * u + b.z * v + c.z * w;
+        const rr = Math.hypot(x - cx, z - cz), ri = Math.floor(rr / RB); if (ri >= NRB) continue; const id = kat(x, z) * NRB + ri; if (y > hSk[id]) hSk[id] = y; } } }
+  /** najwyższa skóra w kierunku k (±1) na promieniu r (±2 mm), ale tylko poniżej `ymax` (szyja nad kołnierzem się nie liczy) */
+  const wysSkory = (k: number, r: number, ymax: number) => { let h = -1; const ri = Math.floor(r / RB); for (let dk = -1; dk <= 1; dk++) for (let dr = -1; dr <= 1; dr++) { const kk = (k + dk + NA) % NA, rr = ri + dr; if (rr < 0 || rr >= NRB) continue; const v = hSk[kk * NRB + rr]; if (v > h && v < ymax) h = v; } return h; };
   // przekrój (r, y) ściągacza: brzeg na koszulce → zewnętrzna ściana → zawinięty brzeg → wewnętrzna ściana (przy skórze)
   const przekroj = (k: number): [number, number, number][] => {
     const rb = Math.max(rB[k], rS[k] + luz), yb = yB[k], rn = rS[k] + luz, yt = yT[k], rk = Math.max(rb, rKosz[k]);
     const rm = (rb + rn) / 2, ym = Math.min(Math.max((yb + yt) / 2, ySk[k] + 0.003), yt - 0.004); // środek nad wypukłością barku/karku
     const yg = Math.max(yt, ym + 0.004);
-    return [[rk + 0.003, yb - 0.012, 0], [rb + 0.0028, yb + 0.0015, 0.1], [rm + 0.0024, ym, 0.45], [rn + grubosc, yg - 0.003, 0.82], [rn + grubosc * 0.55, yg + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
+    void rm; const zew: [number, number, number][] = [];
+    for (let i = 0; i < ZEWN; i++) { const t = i / (ZEWN - 1), r = rb + 0.0028 + (rn + grubosc - rb - 0.0028) * t, y0 = (yb + 0.0015) + (yg - 0.003 - yb - 0.0015) * t;
+      const h = wysSkory(k, r, yg + 0.002); zew.push([r, Math.min(yg + 0.0008, Math.max(y0, t > 0 && t < 1 ? Math.max(ym * 0 + y0, h + 0.0025) : y0, t === 1 ? h + 0.0015 : -1)), 0.1 + 0.72 * t]); }
+    return [[rk + 0.003, yb - 0.012, 0], ...zew, [rn + grubosc * 0.55, Math.max(yg, zew[ZEWN - 1][1] + 0.002) + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
   };
-  const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
+  // profile wygładzone wokół szyi (wysokości): maksimum w oknie ±4 kierunków, potem średnia — górny brzeg równy (bez „piły”),
+  // a nigdzie nie niżej niż wymaga skóra pod spodem
+  const PROF = Array.from({ length: NA }, (_, k) => przekroj(k));
+  for (let j = 1; j < ZEWN + 4; j++) { const y0 = PROF.map((p) => p[j][1]), yd = y0.map((_, k) => { let m = -9; for (let d = -4; d <= 4; d++) m = Math.max(m, y0[(k + d + NA) % NA]); return m; });
+    wygladz(yd, 4, 3); for (let k = 0; k < NA; k++) PROF[k][j][1] = Math.max(yd[k], y0[k]); }
+  const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
   for (let k = 0; k <= NA; k++) {
-    const kk = k % NA, a = (kk / NA) * 2 * Math.PI - Math.PI, sx = Math.sin(a), sz = Math.cos(a), pr = przekroj(kk);
+    const kk = k % NA, a = (kk / NA) * 2 * Math.PI - Math.PI, sx = Math.sin(a), sz = Math.cos(a), pr = PROF[kk];
     for (let j = 0; j < NR; j++) {
       const [r, y, v] = pr[j], x = cx + sx * r, z = cz + sz * r; poz.push(x, y, z); uv.push(k / NA, v);
       // wagi: dół z koszulki (barki), góra ze skóry szyi — z najbliższego wierzchołka; indeksy kości skóry przepisane na szkielet koszulki
@@ -81,7 +108,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4));
   g.setIndex(ind); g.computeVertexNormals(); g.computeBoundingSphere();
-  pamiec.set(kosz.geometry, { geo: g });
+  pamiec.set(kosz.geometry, { geo: g, cx, cz, prof: PROF, brzeg: [...brzeg] });
   return g;
 }
 
@@ -109,4 +136,33 @@ export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, sk
   sm.onBeforeRender = () => { (m.color as THREE.Color).copy(kolor.value); };
   kosz.parent?.add(sm);
   return sm;
+}
+
+/** STRAŻNIK (wymóg gracza 22.12: zero szpary między kołnierzem a koszulką, 360°): wierzchołki skóry i brzegu dekoltu koszulki
+ *  w strefie kołnierza, które wystają ponad jego zewnętrzną powierzchnię (widać skórę / biały brzeg). Poza spoczynkowa. */
+export function szczelinyKolnierza(kosz: THREE.SkinnedMesh, skora: THREE.SkinnedMesh): { skora: number; brzeg: number; kierunki: number[]; zabki: number } {
+  if (!geometriaKolnierzaSzyi(kosz, skora)) return { skora: -1, brzeg: -1, kierunki: [], zabki: 1 };
+  const d = pamiec.get(kosz.geometry)!, NA = KOLNIERZ_SZYI.kierunki;
+  const zewn = (k: number) => d.prof[k].slice(0, ZEWN + 2).map(([r, y]) => [r, y] as [number, number]).sort((a, b) => a[0] - b[0]);
+  // wysokość zewnętrznej powierzchni kołnierza nad promieniem r w kierunku k (łamana po rzędach przekroju); poza zasięgiem — null
+  const wys = (k: number, r: number): number | null => { const z = zewn(k); if (r < d.prof[k][ZEWN][0] + 0.001 || r > z[z.length - 1][0]) return null; /* od zewnętrznej krawędzi brzegu górnego — szyja nad kołnierzem to nie szpara */ for (let i = 0; i < z.length - 1; i++) if (r <= z[i + 1][0]) { const t = (r - z[i][0]) / Math.max(1e-6, z[i + 1][0] - z[i][0]); return z[i][1] + (z[i + 1][1] - z[i][1]) * t; } return z[z.length - 1][1]; };
+  const kat = (x: number, z: number) => { const a = Math.atan2(x - d.cx, z - d.cz); return (((Math.round(((a + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA); };
+  const kier = new Set<number>();
+  const policz = (P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, idx: Iterable<number>, ymin: (k: number) => number) => { let n = 0;
+    for (const i of idx) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), r = Math.hypot(x - d.cx, z - d.cz); if (y < 1.5 || r > 0.17) continue; const k = kat(x, z);
+      // w strefie kołnierza: każdy z sąsiednich kierunków (wierzchołek może leżeć między przekrojami)
+      let zle = true; for (const kk of [k, (k + 1) % NA, (k + NA - 1) % NA]) { const h = wys(kk, r); if (h === null || y < ymin(kk) || y > d.prof[kk][ZEWN + 1][1] + 0.004 || y <= h + 0.0004) { zle = false; break; } }
+      if (zle) { n++; kier.add(k); } }
+    return n; };
+  // skóra: wierzchołki ORAZ punkty na powierzchni trójkątów (siatka 6×6) — trójkąt grubej siatki może wystać między wierzchołkami
+  const S0 = skora.geometry.getAttribute("position"), K = kosz.geometry.getAttribute("position"), pr: number[] = [];
+  { const IXs = skora.geometry.getIndex(), nt = IXs ? IXs.count / 3 : S0.count / 3, vi = (t: number) => (IXs ? IXs.getX(t) : t), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let t = 0; t < nt; t++) { a.fromBufferAttribute(S0, vi(t * 3)); b.fromBufferAttribute(S0, vi(t * 3 + 1)); c.fromBufferAttribute(S0, vi(t * 3 + 2)); if (Math.max(a.y, b.y, c.y) < 1.5 || Math.min(a.y, b.y, c.y) > 1.72) continue;
+      for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6 - i; j++) { const u = i / 6, v = j / 6, w = 1 - u - v; pr.push(a.x * u + b.x * v + c.x * w, a.y * u + b.y * v + c.y * w, a.z * u + b.z * v + c.z * w); } } }
+  const S = new THREE.Float32BufferAttribute(pr, 3), wsz = Array.from({ length: S.count }, (_, i) => i);
+  const nS = policz(S, wsz, (k) => d.prof[k][1][1] - 0.002), nB = policz(K, d.brzeg, () => 0);
+  // „ząbki” górnego brzegu: największe odchylenie wysokości brzegu od średniej sąsiadów (m) — piła = widoczne zęby
+  const gb = d.prof.map((p) => p[ZEWN + 1][1]);
+  let zabki = 0; for (let k = 0; k < gb.length; k++) zabki = Math.max(zabki, Math.abs(gb[k] - (gb[(k + gb.length - 1) % gb.length] + gb[(k + 1) % gb.length]) / 2));
+  return { skora: nS, brzeg: nB, kierunki: [...kier].sort((a, b) => a - b), zabki };
 }

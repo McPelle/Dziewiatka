@@ -3082,6 +3082,21 @@ async function sekcja2118Zrodlo4K() {
       n++; const P: [number, number, number, number] = [szer / 1000, glab / 1000, guziki, gs], t = T.KOD_TYPU[typ];
       for (let y = 1.45; y < 1.63; y += 0.002) for (let x = -0.08; x <= 0.08; x += 0.0025) { const [d, , l, det] = K.kolnierzPunkt(t, P, x, y, 0.1), d0 = K.kolnierzPunkt(0, P, x, y, 0.1)[0]; if (d < Math.min(0, d0) - 1e-9 || l > 0.5 || (det > 0.01 && det < 1.01) || Math.round(det) === 2 || Math.round(det) === 3) zle.add(typ); } } // otwór większy niż w okrągłym (nigdzie szpary ponad brzeg ściągacza), listwa, guzik, sznurowanie, wstawka w rozcięciu (zakładka 4 i szew koperty 5 to zdobienie ściągacza, nie szpara)
     ok(n > 0 && zle.size === 0, `kołnierz zapięty pod szyję: ${T.TYPY_KROJU.length} krojów × ${n / T.TYPY_KROJU.length} wariantów — 0 serków, rozcięć, listew i guzików z przodu${zle.size ? ` — ZŁE: ${[...zle].join(", ")}` : ""}`);
+    { // WSPOLNE_ZASADY §2 (decyzja gracza 22.12): bielizna termoaktywna NIGDY spod spodenek. Cięcie liczone w GLSL z pozycji
+      // spoczynkowej (attribute position) — niezależne od pozy i budowy (kości skalują skórę i spodenki razem); obie jakości tą samą funkcją.
+      const B = await import("../../src/ui/three/bielizna3d"), D = await import("../../src/ui/three/dlugosciStroju"); let zle = 0, n = 0;
+      for (const dl of ["krotkie", "udo", "kolano", "lydka"] as const) for (let h = 0; h < 1 << 20; h += 7919) { const c = B.ciecieLajkr(dl, h);
+        for (let a = 0; a < 24; a++) for (const zn of [1, -1]) { const t = (a / 24) * 2 * Math.PI, x = zn * (0.13 + 0.06 * Math.cos(t)), z = 0.03 + 0.06 * Math.sin(t); n++;
+          if (B.ciecieWPunkcie(c, x, z) < B.brzegNogawki(x, z) + B.BRZEG_NOGAWKI.zapas - 1e-9 || B.ciecieWPunkcie(c, x, z) < D.MIN_KRAWEDZ_LAJKR - 1e-9) zle++; } }
+      const pm = czytaj("src/ui/three/pilkarzModel.ts");
+      ok(zle === 0 && n > 10000 && !/lajkryDlugie \? "spodnie"/.test(pm) && D.DLUGOSCI_STROJU.lajkry.maksDol <= D.DLUGOSCI_STROJU.spodenki.brzeg,
+        `lajkry nigdy dłuższe niż spodenki: ${n} punktów (4 długości z DNA × osoby × 360° uda, obie nogi), poniżej brzegu nogawki ${zle}; sędzia bez legginsów; jedna definicja DLUGOSCI_STROJU`); }
+    { const { wczytajGlb } = await import("../silnik-ruchu/glbNode"), K3 = await import("../../src/ui/three/kolnierzSzyja3d"), M = await import("../../src/ui/three/modelPilkarza");
+      const gl = await wczytajGlb(M.PILKARZ_GLB); let ko: import("three").SkinnedMesh | undefined, sk: import("three").SkinnedMesh | undefined;
+      gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (!m.isSkinnedMesh) return; const n = (m.material as import("three").Material).name; if (n === "Koszulka") ko ??= m; if (n === "Skora") sk ??= m; });
+      const sz = ko && sk ? K3.szczelinyKolnierza(ko, sk) : { skora: -1, brzeg: -1, kierunki: [] as number[], zabki: 1 };
+      ok(sz.zabki < 0.0006, `kołnierz 3D: górny brzeg gładki wokół szyi (bez „ząbków”) — max odchylenie ${(sz.zabki * 1000).toFixed(2)} mm < 0,6 mm`);
+      ok(sz.skora === 0 && sz.brzeg === 0, `kołnierz 3D bez szpary 360° (model gry, poza spoczynkowa): 0 wierzchołków skóry i brzegu dekoltu nad kołnierzem — skóra ${sz.skora}, brzeg ${sz.brzeg}${sz.kierunki.length ? `, kierunki ${sz.kierunki.join(",")}` : ""}`); }
     ok(/gl = 0\.0 \* P\.y/.test(czytaj("src/ui/three/kolnierz3d.ts")) && /gl = 0 \* P\[1\]/.test(czytaj("src/engine/generatorKolnierzy/kod.ts")), "shader 3D kołnierza i jego lustro: głębokość dekoltu zawsze 0 (każdy profil i postać: zawodnicy, bramkarze, sędziowie)"); }
   ok(/Elementy ze źródłem 4K: \d+\/\d+/.test(czytaj("src/ui/jakosc4k/INWENTARZ_4K.md")) && /KROK 0 — wymogi strojów/.test(czytaj("src/ui/jakosc4k/README.md")), "INWENTARZ_4K.md i README (KROK 0: numery, nazwiska, wymiary wg PZPN/UEFA)");
 }

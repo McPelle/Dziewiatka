@@ -169,6 +169,17 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
   łapały tułów przy pasze; teraz działają tylko przy wadze kości ramienia > 0,93 (`kosciRamion` z `pilkarzModel`).
 * Znak wodny (monogram) mniejszy (72/88 px), nie wchodzi pod krawędź taśmy.
 
+### Długości stroju — jedna definicja (2.1.18, WSPOLNE_ZASADY §2)
+* `ui/three/dlugosciStroju.ts` → `DLUGOSCI_STROJU`: dół spodenek (0,705 m, ~2/3 uda), lajkry (najniżej brzeg nogawki − 3,5 mm),
+  spodnie bramkarza (do kostki pod skarpetą), getry (`WYSOKOSC_GETRA`), brzeg krótkiego rękawa (`BRZEG_REKAWA`).
+* Źródło: IFAB Laws of the Game, Przepis 4 „The Players' Equipment” (theifab.com) — przepis NIE podaje długości spodenek,
+  getrów, rękawów ani bielizny; reguluje kolory (spodenki termoaktywne/rajtuzy w kolorze głównym spodenek lub ich dołu,
+  bielizna pod koszulką w kolorze rękawa, ochraniacze zakryte getrami; bramkarz może grać w spodniach dresowych).
+  Regulaminu sprzętowego UEFA pod kątem długości nie sprawdzaliśmy — długości są **modelem gry** (współczesne komplety).
+* Decyzja gracza 22.12: lajkry NIGDY nie wystają spod spodenek. `ciecieLajkr` — każda długość z DNA (krótkie, udo, kolano,
+  łydka) kończy się z nogawką; do kostki tylko spodnie dresowe bramkarza (odzież wierzchnia). Sędzia — też bez legginsów.
+  Cięcie liczone w shaderze z pozycji spoczynkowej → niezależne od pozy, budowy ciała i profilu. Strażnik: parytet 83.
+
 ### Kołnierz zapięty pod szyję (2.1.18, wymóg gracza)
 * Wszystkie kroje (12 z generatora kołnierzy) są w 3D zamknięte: głębokość dekoltu = 0 w shaderze `kolnierz3d` i w jego lustrze
   `kod.ts`. Bez serka, rozcięcia mandaryna, listwy i guzików z przodu. Kroje różnią się dalej kolorem, pasami, lamówką,
@@ -176,6 +187,12 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
 * Kołnierz 3D (`ui/three/kolnierzSzyja3d.ts`): ściągacz z grubością od brzegu dekoltu siatki koszulki (krawędzie brzegowe) do
   szyi (promień skóry + 2,5 mm luzu), prążek w mapie normalnych, wagi skóry z najbliższych wierzchołków, kolor = kolor kołnierza
   z projektu. Dokładany w `pilkarzModel` każdej postaci w stroju, w każdym profilu (na słabym telefonie Lambert).
+* Szczerba przy obojczykach (zgłoszenie gracza: biały ząbek i skóra przy kołnierzu po prawej): brzeg dekoltu siatki wystawał
+  ~3 mm nad kołnierz w 4 kierunkach (oba barki), a górny brzeg miał „piłę”. Teraz: przekrój ściągacza (12 rzędów) idzie po
+  mapie wysokości skóry próbkowanej PO TRÓJKĄTACH (nie tylko wierzchołkach), przykrywa brzeg dekoltu z ±2 kierunków, wysokości
+  wygładzone wokół szyi (maksimum w oknie, potem średnia), 144 kierunki; siatka koszulki nad brzegiem w kolorze ściągacza.
+  Strażnik (parytet 83, model gry z GLB): 0 wierzchołków/punktów trójkątów skóry i 0 wierzchołków brzegu dekoltu nad kołnierzem
+  w 360°, odchylenie górnego brzegu < 0,6 mm (jest 0,07 mm).
 * Strażnik w parytecie 83: każdy krój × 216 wariantów parametrów nie jest nigdzie bardziej otwarty niż okrągły (z elipsą szyi),
   zero listew i guzików. Kod kołnierza w katalogu to zawsze (krój, parametry), więc test obejmuje cały katalog klubów.
 

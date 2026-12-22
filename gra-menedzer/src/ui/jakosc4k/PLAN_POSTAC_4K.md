@@ -134,3 +134,31 @@ Kolejność E2 przed E4 jest celowa: zbliżenia twarzy (W1) gracz zauważa najpi
 - **Słabe telefony**: twarde progi profilu; nowa postać nie może obniżyć kl./s względem obecnej w profilu słabym.
 - **Licencje**: każdy asset z zewnątrz trafia do pliku atrybucji przed commitem. Bez wpisu nie ma go w grze.
 - **Przeniesienie strojów** na nowe UV: wszystkie warstwy (kołnierz, rękawy, opaska 3D, naszywki, numery) trzeba przetestować na nowej siatce. Tester parytetu i audyt strojów muszą przejść przed wydaniem E1.
+
+## 10. Stabilne API stroju i szkieletu (dla sesji 4 — mecz, sesji 5 — nowe ciało)
+Właściciel geometrii stroju: agent 4K (WSPOLNE_ZASADY §1–2). Inne sesje zakładają strój WYŁĄCZNIE tymi funkcjami, nie modelują
+własnych spodenek/koszulek/getrów i nie nadpisują długości.
+
+**Szkielet (stan 2.1.18, model MakeHuman/MPFB CC0, 53 kości, nazwy w stylu UE — zgodne z typowym retargetem):**
+`Root pelvis spine_01 spine_02 spine_03 neck_01 head`, `clavicle_{l,r} upperarm_{l,r} lowerarm_{l,r} hand_{l,r}`,
+palce `{thumb,index,middle,ring,pinky}_0{1,2,3}_{l,r}`, `thigh_{l,r} calf_{l,r} foot_{l,r} ball_{l,r}`.
+Sesja 4 (animacje/IK) i sesja 5 (nowe ciało) trzymają TE NAZWY i tę hierarchię; nowe kości (twarz, skręty) wolno dodać jako
+dzieci, nie zmieniać istniejących. Kod stroju szuka kości po nazwie (np. `upperarm.*_[lr]$` — opaska, lamówka rękawa).
+
+**Wejście (pilkarzModel.ts):** `ladujModelPilkarza()`, `stworzModel(o: OpcjeModelu) → { g, rig }`, `zmienStroj(rig, kit)`,
+`animujModel(rig, poza, v, dt)`, `klatkaRig(rig, cam)`, `ustawProgGetrow`, `koscRig/przyczep`. Strój = materiały i siatki
+rozpoznawane po NAZWIE MATERIAŁU: `Koszulka, Spodenki, Getry, Buty, Lajkry, Skarpety, Przedramie, Dlonie, Skora, Wlosy`
+(+ dokładane: `KolnierzSzyi`, opaska `Dodatek2110`, `Korki`). Nowe ciało musi dawać siatki z tymi nazwami materiałów.
+
+**Moduły stroju (sygnatury stałe):** `wzorStroju` (projekt → tekstura 2×2 + atlas rękawów, `projektZOpcji`, `wlaczRekawy`),
+`kolnierz3d` (12 krojów, zawsze zapięty), `kolnierzSzyja3d` (`dodajKolnierzSzyi(g, kosz, skora, kolor, lekka)`,
+`szczelinyKolnierza` — strażnik), `bielizna3d` (`hakKoszulki`, `hakSpodenek`, `bieliznaWSkorze`, `ciecieLajkr`),
+`krojStroju.dopasujKrojStroju(scena)`, `dlugosciStroju.DLUGOSCI_STROJU` (jedna definicja długości).
+
+**Zależność od proporcji ciała (ważne dla E1 w sesji 5):** kilka stałych jest dopasowanych do obecnej siatki w pozie
+spoczynkowej (m): rzut koszulki `RZUT.koszulka` (x0 −0,37, y1 1,68, s 0,74), `BIODRO/KOLANO` i `KROJ_SPODENEK.brzeg` 0,705,
+`BRZEG_REKAWA` (Fourier), `WYSOKOSC_GETRA`, wstawki boczne do 1,36. Kołnierz 3D i opaska liczą się SAME z siatki (koszulka+skóra,
+wagi kości) — przeniosą się na nowe ciało bez zmian. Jeśli nowe ciało zmieni wzrost/proporcje w pozie spoczynkowej, sesja 5
+zgłasza to agentowi 4K: stałe zostaną przeliczone z nowej siatki (te same strażniki parytetu 79/83: kołnierz bez szpary 360°,
+brzeg gładki, opaska bez szpary, lajkry nigdy spod spodenek). Najprościej: nowe ciało w tej samej pozie spoczynkowej i skali
+(wzrost modelu ~1,80 m, szyja ~1,60 m) — wtedy strój pasuje 1:1.
