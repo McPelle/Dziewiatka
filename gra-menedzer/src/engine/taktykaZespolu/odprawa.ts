@@ -71,7 +71,7 @@ export function odprawaPrzedmeczowa(s: StanGry, rywal?: { klubId: string; uSiebi
   }
   return {
     rywalId: r.klubId, nazwa: a.nazwa, uSiebie: r.uSiebie, puchar: r.puchar, raport, formacja,
-    xi: (raport ? xi : []).map((z) => ({ id: z.id, nazwisko: z.nazwisko, poz: z.pozS ? SKROT_POZ[z.pozS] : z.poz, ovr: z.umiej })),
+    xi: (raport ? xi : []).map((z) => ({ id: z.id, nazwisko: z.nazwisko, poz: z.pozS ? SKROT_POZ[z.pozS] : z.poz, ovr: Math.round(z.umiej) })),
     mocne, slabe, wykonawcy: wyk, ostatnie: ostatnieMecze(s, r.klubId),
     gwiazda: gw && raport ? { nazwisko: imieINazwisko(gw), opis: rel(gw, ["przysp", "szyb"]) > 0.2 ? "szybki — nie zostawiać mu miejsca za plecami" : rel(gw, ["dryb", "tech"]) > 0.2 ? "drybler — podwajać krycie" : "groźny w polu karnym — krycie blisko" } : undefined,
     silaWzgl: a.silaWzgl,
