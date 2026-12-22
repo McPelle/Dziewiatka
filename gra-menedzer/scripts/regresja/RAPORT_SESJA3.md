@@ -319,3 +319,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** licznik urazów kariery (z.urazy) prowadzi moduł zdrowia (sesja 2) — tu nie zmieniany.
 - **Zgodność z WSPOLNE_ZASADY:** OK (zdrowie — tylko odczyt wspólnego urazu, bez zmian w module sesji 2)
 - **Commit:** commit z kodem punktu w tytule
+
+## P133 — dogrywka 2×5 min i karne w meczach pucharowych
+- **Zrobione:** ROZSTRZYGNIECIE, czasDogrywki, tekst w Przepisach meczu, kontrola meczów pucharowych; test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG 2025/26 Przepisy 7.3, 10.2, 10.3, 13; PZPN II/29 z 11.08.2025; II/24 art. 6; FIFA Beach Soccer LotG 2024/25 Przepisy 10.2–10.3.
+- **Model gry:** wynik karnych (3–5 trafień) — model z 2.1.17.
+- **Ryzyka:** przeniesienie fauli akumulowanych do dogrywki nie wpływa na wynik streszczony (tylko w opisie).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

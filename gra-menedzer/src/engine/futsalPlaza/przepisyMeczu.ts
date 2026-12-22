@@ -161,3 +161,13 @@ dodaj({ kod: "P132", dysc: "obie", tresc: "Ubezpieczenie: na plaży zawodnik bez
 export function dopuszczenieNaPlaze(dokument: boolean, nnw: boolean): { ok: boolean; powod: string } {
   if (!dokument) return { ok: false, powod: "brak ważnego dokumentu tożsamości" }; if (!nnw) return { ok: false, powod: "brak ubezpieczenia NNW" }; return { ok: true, powod: "dokument i NNW w porządku" };
 }
+
+// ——— P133: rozstrzygnięcie meczu pucharowego — dogrywka i rzuty karne ———
+// Przepisy Gry w Futsal FIFA 2025/26, Przepis 10.2 — dogrywka: dwie równe części, każda najwyżej 5 minut (regulamin rozgrywek ustala długość);
+// faule akumulowane z drugiej połowy przechodzą na dogrywkę (Przepis 13); w dogrywce bez time-outów (7.3); Przepis 10.3 — rzuty karne: po 5 na
+// drużynę, potem do pierwszej różnicy. Puchar Polski w futsalu (PZPN II/29 z 11.08.2025): mecz jednorazowy — remis → dogrywka 2 × 5 min → karne;
+// dwumecz 1/2 i finału — punkty, bilans, dogrywka 2 × 5, karne. Superpuchar (II/24 art. 6) — bez dogrywki od razu karne. Plaża (Przepisy Gry
+// w Piłkę Nożną Plażową FIFA 2024/25, Przepis 10.2–10.3): dogrywka jedna część do 3 minut, potem karne (5 + nagła śmierć).
+export const ROZSTRZYGNIECIE = { futsal: { dogrywka: [5, 5], karne: 5, timeoutWDogrywce: false, fauleZDrugiejPolowy: true }, plaza: { dogrywka: [3], karne: 5 } };
+dodaj({ kod: "P133", dysc: "obie", tresc: "Mecz pucharowy bez zwycięzcy: w futsalu dogrywka 2 × 5 minut (faule akumulowane z drugiej połowy liczą się dalej, w dogrywce nie ma time-outów), potem rzuty karne — po 5, a dalej do pierwszej różnicy. W Superpucharze od razu karne. Na plaży dogrywka trwa 3 minuty, potem karne." });
+export const czasDogrywki = (d: Dyscyplina) => ROZSTRZYGNIECIE[d].dogrywka.reduce((a, b) => a + b, 0);

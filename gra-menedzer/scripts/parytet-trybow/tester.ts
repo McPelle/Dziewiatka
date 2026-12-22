@@ -3791,6 +3791,9 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.uraz = undefined; z.podatnosc = 50; const o: any = FS.osobaFP(s, z.id);
       const { poMeczuRozwoj } = await import("../../src/engine/futsalPlaza/rozwoj"); for (let i = 0; i < 40 && !z.uraz; i++) { o.licz.plaza = i; poMeczuRozwoj(s, z, o, "plaza", 30, 2027, true, 33); }
       ok(!!z.uraz && o.urazyFP?.[0]?.typ === z.uraz.typ && !FP.dopuszczenieNaPlaze(true, false).ok && !FP.dopuszczenieNaPlaze(false, true).ok && FP.dopuszczenieNaPlaze(true, true).ok, `P132 — uraz z plaży (${z.uraz?.typ}) to wspólny uraz zawodnika (z.uraz) + wpis w dzienniku hali i plaży; bez NNW albo dokumentu — brak dopuszczenia do turnieju`); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const P = FP.postepPucharu(s, "futsal", 2026, "2027-06-30", [])!;
+      const jedn = P.rundy.filter((r: any) => r.daty.length === 1).flatMap((r: any) => (r.mecze ?? []).flat().filter(Boolean));
+      ok(FP.czasDogrywki("futsal") === 10 && FP.czasDogrywki("plaza") === 3 && jedn.length > 50 && jedn.every((m: any) => (m.ga !== m.gb || m.karne) && (!m.karne || m.dogr)) && jedn.some((m: any) => m.dogr) && /10 \/ 40/.test(czytaj("src/engine/futsalPlaza/puchar.ts")) && /3 \/ 36/.test(czytaj("src/engine/futsalPlaza/puchar.ts")), `P133 — mecze pucharowe (${jedn.length}): remis → dogrywka 2 × 5 min (plaża 3 min) → karne; każdy z rozstrzygnięciem`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

@@ -379,6 +379,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P132 — ubezpieczenie i urazy**: piłka plażowa 2026 — PZPN II/29 art. 6 ust. 6 (bez ważnego dokumentu tożsamości i ubezpieczenia NNW zawodnik nie zostaje dopuszczony do turnieju), art. 14 ust. 3 (drużyna ubezpieczona od wszystkich ryzyk udziału); Regulamin Futsal Ekstraklasy art. 22.4 (polisa klubu od wszystkich ryzyk udziału, OC gospodarza); osobnego wymogu NNW zawodnika w futsalu nie znaleziono. Gra: uraz z hali i plaży to ten sam uraz zawodnika (`z.uraz` — nadajUraz z urazy.ts, wspólny z piłką 11-osobową; zdrowie — obszar sesji 2, bez zmian) + dziennik urazów drugiej dyscypliny (`urazyFP`, nowe pole opcjonalne) w Historii → „Zdrowie — hala i plaża”; `dopuszczenieNaPlaze`. MODEL GRY: NNW na plaży zapewnia drużyna przy zgłoszeniu.
 
+- **P133 — rozstrzygnięcie meczu pucharowego**: Przepisy Gry w Futsal FIFA 2025/26 — Przepis 10.2 (dogrywka: dwie równe części, każda najwyżej 5 min), 13 (faule akumulowane z drugiej połowy przechodzą na dogrywkę), 7.3 (bez time-outów w dogrywce), 10.3 (karne: po 5, potem do pierwszej różnicy); Puchar Polski w futsalu (PZPN II/29 z 11.08.2025) — remis → dogrywka 2 × 5 min → karne, dwumecze — punkty, bilans, dogrywka, karne; Superpuchar (II/24 art. 6) — od razu karne; plaża — Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 10.2–10.3 (dogrywka do 3 min, potem karne). W grze działa od 2.1.17 (puchar.ts — `meczPP`: 10/40 i 3/36 tempa goli); tu — przepis w Zasadach, `ROZSTRZYGNIECIE`, `czasDogrywki` i kontrola meczów pucharowych.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
