@@ -749,6 +749,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 5 | Wyszukiwarka „🔎 Szukaj”: zawodnicy, kluby, sędziowie i ligi z filtrami (pozycja, wiek, szczebel, bez klubu, koniec umowy); zapisane filtry misji skauta | `parytet-trybow (94)` [łańcuch] |
 | 6 | Dostępność: rozmiar tekstu 100–150%, tryb dla daltonistów (strefy tabeli ze znakami ▲ ▼, barwy drużyn na boisku 2D i w statystykach), czytnik ekranu dla komentarza tekstowego meczu | `parytet-trybow (95)` [łańcuch] |
 | 7 | „Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 (IFAB, PZPN, ZPN) — co się zmieniło i jak działa w grze | `parytet-trybow (96)` [łańcuch] |
+| 8 | Relacja z trenerem zmienia rolę i minuty: przy wyrównanej rywalizacji o miejsce w składzie trener stawia na tego, komu bardziej ufa; panel „Relacja z trenerem i rywalizacja” (obietnice, rozmowy, hierarchia pozycji) | `parytet-trybow (97)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

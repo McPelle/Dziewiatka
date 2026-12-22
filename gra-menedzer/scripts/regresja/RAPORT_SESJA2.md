@@ -96,3 +96,15 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   Usunięte z listy: podwójne dotknięcie przy karnym (zmiana z 2025/26, nie „nowa”).
 * **Parytet:** sekcja 96 — pozycje mają plik + funkcję w silniku, opisy = liczby silnika, UI bez źródeł, ten sam ekran w obu karierach.
 * **Ryzyka:** lista jest ręczna — nowa zmiana przepisów w silniku nie pojawi się tu sama (trzeba dopisać pozycję).
+
+## P110 — relacja z trenerem AI zmienia rolę i minuty
+
+* **Co:** `src/engine/szatnia/relacjaTrenera.ts` — `korektaZaufania` (wyrównana rywalizacja ≤ 3% oceny na mecz, różnica zaufania
+  ≥ 20 → gra bardziej zaufany; obietnica minut ma pierwszeństwo; tylko automat składu) i `rywalizacjaOPozycje` (hierarchia,
+  różnica oceny, zaufanie, co trzeba, by wyprzedzić rywala). Hak: jedna linia w `szatnia/ustalenia.ts: przedKolejkaSzatni`.
+  UI: sekcja w `ui/szatnia/PanelSzatni.tsx` (Szatnia zawodnika i profil u menedżera).
+* Prośby, rozmowy, obietnice i ich rozliczenie już istniały — wykorzystane bez kopii.
+* **Źródła (KROK 0):** brak przepisu — MODEL GRY (progi w `szatnia/README.md`).
+* **Parytet:** sekcja 97 — zamiana przy wyrównanej rywalizacji, progi, pierwszeństwo obietnicy, ręczny skład, ten sam skład w obu karierach.
+* **Ryzyka:** zmienia składy klubu gracza przy automacie (rzadko — tylko przy wyrównanej rywalizacji i dużej różnicy
+  zaufania); testery z twardymi oczekiwaniami przebiegu kariery mogą wymagać przeliczenia.

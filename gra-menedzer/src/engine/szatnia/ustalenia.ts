@@ -10,6 +10,7 @@ import { dzienGry, kolejkaKlucz, stanSzatni } from "./stan";
 import { przytnijRelacje, relacjePoKolejce } from "./relacje";
 import { kapitanNaSezon } from "./kapitan";
 
+import { korektaZaufania } from "./relacjaTrenera";
 export function przedKolejkaSzatni(s: StanGry): string[] {
   const wpisy: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k || !s.taktyka.auto) return wpisy;
@@ -44,6 +45,7 @@ export function przedKolejkaSzatni(s: StanGry): string[] {
       if (zamiast && lawka.length >= regulaZmian(s, k.poziom).rezerwowi) lawka[lawka.indexOf(zamiast)] = id; else lawka.push(id);
     }
   }
+  wpisy.push(...korektaZaufania(s)); // P110: wyrównana rywalizacja — rozstrzyga zaufanie (po obietnicach)
   return wpisy;
 }
 
