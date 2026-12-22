@@ -11,3 +11,4 @@ Licencja trenera: bez wymaganej licencji nie obejmiesz klubu w wyższej lidze, a
 Obciążenia a urazy: gdy obciążenie treningowe gwałtownie rośnie, częściej zdarzają się urazy mięśni i ścięgien; w szatni widać ryzyko i zalecenie sztabu.
 Trening przed meczem: wykonawcy karnych, wolnych i rożnych oraz bramkarz mogą ćwiczyć indywidualnie; ze skautem lub analitykiem poznasz bramkarza i wykonawców rywala.
 Testy przygotowań: wyniki beep testu, sprintu 30 m, skoku i tkanki tłuszczowej są zapisywane w profilu zawodnika i porównywane z poprzednim sezonem.
+Nauka pozycji i słabszej nogi: w profilu zawodnika pasek postępu, tempo nauki, ile tygodni zostało i jak szło w ostatnich tygodniach.

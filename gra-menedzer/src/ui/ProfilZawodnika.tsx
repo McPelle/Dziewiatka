@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { PlanNauki } from "./zawodnik/PlanNauki"; // P57
 import { TestyPrzygotowan } from "./zawodnik/TestyPrzygotowan"; // P65
 import { PasekPorownania, PrzyciskPorownania } from "./PorownanieZawodnikow"; // P115
 import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery
@@ -461,6 +462,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               {z.klubId === s.mojKlub && s.kluby[s.mojKlub]?.zawodnicy.includes(z.id) ? (<>
                 <ProsbaDoMenedzera s={s} zid={z.id} odswiez={odswiez} />
                 <TestyPrzygotowan z={z} styl={{ marginHorizontal: 0, marginTop: 14 }} />
+                <PlanNauki s={s} z={z} odswiez={odswiez} edycja={z.klubId === s.mojKlub && !s.karieraZawodnika} styl={{ marginHorizontal: 0, marginTop: 14 }} />
                 <PanelSzatni s={s} zid={z.id} styl={{ marginHorizontal: 0, marginTop: 14 }} />
               </>) : null}
               {z.klubId === s.mojKlub ? <RozglosZawodnika s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}

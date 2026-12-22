@@ -18,3 +18,11 @@ z fokusem na umiejętność. Wykonawcy SFG: ustalenia trenera (`s.wykonawcy`) al
 dla klubów AI). Rywal (`analizaRywalaSfg`): bramkarz z hierarchii oceny na mecz i wykonawcy SFG — tylko ze skautem lub
 analitykiem (jak raport rywala w `skauting.ts`). UI: `ui/trening/PanelPrzedmeczowy.tsx` (Trening › Kadra; Szatnia zawodnika).
 Wiedza o rywalu nie zmienia przebiegu meczu (to wymagałoby haka w `mecz.ts` / `meczNaZywo.ts`). Parytet 121.
+
+## P57 (2.1.20) — plan nauki pozycji i słabszej nogi (`planNauki.ts`)
+
+KROK 0 — źródła: brak przepisu; bez nowych liczb. Tempo pozycji = `trening.ts: tempoNauki` (% na tydzień przy pełnej obecności),
+słabsza noga = umiejętność `slabN` (1–5) z planu indywidualnego / treningu 1:1. `zapiszTydzienNauki` — raz w tygodniu
+w migawce tygodnia (`tydzien.ts: migawka`, klub gracza w obu karierach) do `Zawodnik.postepNauki` (max 12; stare zapisy bez
+pola). `planNauki` — postęp, tempo, tygodnie do końca, historia. UI: `ui/zawodnik/PlanNauki.tsx` (profil zawodnika u menedżera
+i profil kariery zawodnika; przycisk: plan indywidualny „słabsza noga” / trening 1:1). Parytet 123.

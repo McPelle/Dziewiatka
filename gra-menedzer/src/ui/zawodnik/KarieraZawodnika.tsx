@@ -49,6 +49,7 @@ import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Św
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { MojTydzien } from "./MojTydzien";
 import { TestyPrzygotowan } from "./TestyPrzygotowan"; // P65
+import { PlanNauki } from "./PlanNauki"; // P57
 import { PanelDostepnosci } from "../dostepnosc/PanelDostepnosci"; // P118 // P113: tygodniowe podsumowanie
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
@@ -372,6 +373,7 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
 
       {/* P65: testy okresu przygotowawczego i porównanie z poprzednim */}
       <TestyPrzygotowan z={z} />
+      <PlanNauki s={s} z={z} edycja />
 
       {/* atrybuty */}
       <Sekcja tytul="Atrybuty" ikona="📊">

@@ -181,3 +181,12 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** istniejący model testów (README okresu); bez nowych liczb.
 * **Parytet:** sekcja 122.
 * **Ryzyka:** testy liczy się tylko dla kadry klubu gracza (jak dotąd) — zawodnicy innych klubów nie mają historii.
+
+## P57 — nauka pozycji i słabszej nogi jako plan z postępem
+
+* **Co:** `generatorTreningu/planNauki.ts` (historia tygodni w `Zawodnik.postepNauki`, tempo z `tempoNauki`, tygodnie do końca,
+  słabsza noga 1–5 z postępem do kolejnego poziomu), hak w `generatorTreningu/tydzien.ts` (migawka tygodnia),
+  `ui/zawodnik/PlanNauki.tsx` w obu profilach.
+* **Źródła (KROK 0):** brak przepisu; bez nowych liczb (tempo i rozwój — istniejący silnik).
+* **Parytet:** sekcja 123 (prawdziwa kariera zawodnika: postęp rośnie co tydzień).
+* **Ryzyka:** historia tylko dla kadry klubu gracza (migawka tygodnia liczy się dla niego).

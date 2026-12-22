@@ -745,6 +745,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 1 | Obciążenia treningowe a urazy: przy skoku obciążeń (ACWR) częściej urazy mięśniowe i ścięgien — w meczu i na treningu; w szatni wskaźnik ryzyka z zaleceniem sztabu | `parytet-trybow (120)` [łańcuch] |
 | 2 | Trening przed meczem: zajęcia indywidualne dla wykonawców karnych, wolnych i rożnych oraz bramkarza; ze skautem lub analitykiem — bramkarz i wykonawcy rywala | `parytet-trybow (121)` [łańcuch] |
 | 3 | Testy okresu przygotowawczego (Yo-Yo/beep test, sprint 30 m, skok, tkanka tłuszczowa) zapisywane przy zawodniku i porównywane z poprzednim sezonem w jego profilu | `parytet-trybow (122)` [łańcuch] |
+| 4 | Nauka nowej pozycji i słabszej nogi z paskiem postępu, tempem, liczbą tygodni do końca i historią ostatnich tygodni (profil zawodnika w obu karierach) | `parytet-trybow (123)` [łańcuch] |
 
 ## 2.1.18 (sesja 2 — w przygotowaniu)
 
