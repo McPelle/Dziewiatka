@@ -2,4 +2,5 @@
 import "./zimowe";
 import "./mlodziezPlaza";
 import "./kobiety";
+import "./europa";
 export { swiatDnia, widokSwiata, edycjaSwiata, katalogSwiata } from "./swiat";

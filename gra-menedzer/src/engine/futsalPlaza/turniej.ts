@@ -19,7 +19,7 @@ export interface DefEtapu {
   bezAwansu?: number[];               // etap równoległy: drużyny z wcześniejszego etapu, które tu NIE grają (np. Path A / Path B)
   zEtapu?: string[];                  // skąd awansują uczestnicy (domyślnie poprzedni etap)
   neutralny?: boolean; pierwszyUSlabszego?: boolean; bezDogrywki?: boolean; dni?: number[];
-  grupyStale?: number[][];            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
+  grupyStale?: number[][]; grupaStala?: number[]; // grupy z regulaminu / jedna znana grupa (reszta losowana)            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
   losuj?: boolean; gospodarzSlabszy?: boolean; // losowanie par (bez rozstawienia) i gospodarz — słabsza drużyna (niższa klasa)
   pary?: [[number, number], [number, number]][]; // pary z tabel etapu źródłowego: [[grupa, miejsce], [grupa, miejsce]] (gospodarz 1. meczu — pierwsza)
 }
@@ -90,7 +90,7 @@ function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 
   const r = losFP(s, E.tag, E.key, d.kod, "losowanie"); const D = E.druzyny; const mecze: MeczT[] = [];
   const dni = d.dni ?? [0, 1, 2, 3, 4, 5];
   if (d.typ === "grupy") {
-    const grupy = d.grupyStale ?? doGrup(r, ucz, D, d.grupa ?? 4); const tabele: WierszT[][] = [];
+    const grupy = d.grupyStale ?? (d.grupaStala ? [d.grupaStala, ...doGrup(r, ucz.filter((x) => !d.grupaStala!.includes(x)), D, d.grupa ?? 4)] : doGrup(r, ucz, D, d.grupa ?? 4)); const tabele: WierszT[][] = [];
     grupy.forEach((g, gi) => {
       const pary = kazdy(g.length); const mm: MeczT[] = [];
       const rund = g.length % 2 ? g.length : g.length - 1;

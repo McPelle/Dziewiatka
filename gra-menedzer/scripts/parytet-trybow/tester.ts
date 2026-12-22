@@ -3499,6 +3499,23 @@ async function sekcja100HalaSesja3() {
       sg14.push([E, I, P, EK, PK, M].map((x: any) => x.etapy.length).join());
     }
     ok(sg14[0] === sg14[1], "H14: ta sama struktura rozgrywek kobiet w obu światach");
+    // H16: Liga Mistrzów UEFA w futsalu (regulamin 2026/27 art. 14, terminy i format z uefa.com)
+    const sg16: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-07-10", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); const o: any = FS.osobaFP(s, z.id);
+      o.udzial.futsal = { dysc: "futsal", druzyna: "Piast Gliwice", ligaKey: "fEkstra|2026|PL", ligaNazwa: "Futsal Ekstraklasa", sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 };
+      FP.swiatDnia(s, [{ z, o }]); for (const d of ["2026-11-01", "2026-12-20", "2027-03-01", "2027-05-15"]) { s.okres = { start: d, dzien: 0 }; FP.swiatDnia(s, [{ z, o }]); }
+      const E = FP.odczytSwiata(s)!["ufcl|2026"]; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
+      const B = et("B"); const g5 = B.grupy![0].map((i: number) => E.druzyny[i].nazwa);
+      ok(E.koniec && et("wst").awans.length === 4 && et("A").grupy!.length === 4 && et("A").awans.length === 12 && B.awans.length === 4 && g5.join() === "Piast Gliwice,Buba Mara,Araz-Naxçivan,Újpest", `${tryb}: H16 — runda wstępna (4 do Path B), Path A 4×4 (awans 3), Path B 4×4 (awans zwycięzców); grupa Piasta 2026/27 jak w losowaniu UEFA`);
+      const r16 = et("r16"); const m1 = r16.mecze.filter((m: any) => m.etap.endsWith("1. mecz")); const topA = new Set(et("A").awans.slice(0, 8));
+      ok(m1.length === 8 && m1.every((m: any) => topA.has(m.b) && !topA.has(m.a)) && et("cf").mecze.length === 8 && et("f4").mecze.length === 4 && E.etapy.flatMap((x: any) => x.mecze).filter((m: any) => m.data).every((m: any) => m.data >= "2026-08-25" && m.data <= "2027-05-09"), `${tryb}: H16 — 1/8 w dwumeczach (drużyny z miejsc 1–2 Path A grają 1. mecz na wyjeździe), 1/4 w dwumeczach, Final Four; terminy 25.08.2026–9.05.2027`);
+      const my = E.osoby[z.id]; const log = o.turnieje.find((x: any) => /Liga Mistrzów UEFA w futsalu/.test(x.nazwa));
+      ok(my === 16 && E.druzyny[16].nazwa === "Piast Gliwice" && log && log.miejsce === E.klasyfikacja!.indexOf(16) + 1, `${tryb}: H16 — zawodnik Piasta gra w Lidze Mistrzów; miejsce w gablocie (${log?.miejsce}.)`);
+      sg16.push(E.etapy.map((x: any) => x.mecze.length).join());
+    }
+    ok(sg16[0] === sg16[1], "H16: ta sama struktura Ligi Mistrzów w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

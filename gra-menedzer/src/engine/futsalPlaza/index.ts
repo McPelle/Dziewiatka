@@ -23,3 +23,4 @@ export { ZIMOWE } from "./zimowe";
 export { MMP_PLAZA, juniorPlazowy } from "./mlodziezPlaza";
 export { sekcjaJuniorowFutsalu, druzynaAkademii, nazwaSekcjiJuniorow, AKADEMIA_FUTSAL } from "./akademia";
 export { KOBIETY } from "./kobiety";
+export { FEDERACJE_FUTSAL, GRUPA_PIASTA_2026, UFCL, mistrzPolskiFutsal } from "./europa";

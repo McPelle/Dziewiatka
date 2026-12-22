@@ -43,3 +43,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** drużyny i siła, terminy, grupy ZPN Ekstraligi, Puchar plażowy kobiet (8 drużyn), finał MP kobiet po grupach.
 - **Ryzyka:** regulamin Ekstraligi z 2021 i I ligi z 2017 mogą być nieaktualne (PP 2025 wymienia 32 drużyny I ligi); brak oficjalnych list drużyn.
 - **Commit:** commit z kodem punktu w tytule
+
+## H16 — Liga Mistrzów UEFA w futsalu
+- **Zrobione:** europa.ts (UFCL w rejestrze), mistrzPolskiFutsal(), silnik: jedna znana grupa (grupaStala); test w sekcji 100.
+- **Źródło:** Regulamin UFCL 2026/27 art. 14; uefa.com (format i terminy 2026/27, nowy format od 2025/26, grupy rundy głównej).
+- **Model gry:** liczba drużyn (44), przydział do ścieżek, siła federacji, etykiety klubów zagranicznych, terminy od 2027/28, losowanie 1/4.
+- **Ryzyka:** rzeczywisty przebieg 2026/27 (Piast w 1/8 z Semey — tylko w wynikach wyszukiwania) nie jest odtwarzany — wynik symulowany; zwycięzca 2025/26 nieznany (etykieta „obrońca tytułu”).
+- **Commit:** commit z kodem punktu w tytule
