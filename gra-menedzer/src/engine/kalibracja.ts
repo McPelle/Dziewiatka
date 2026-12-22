@@ -111,7 +111,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
   },
   kartkiNaZywo: {
     zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
-    czerwonaNaMinute: 0.0003,
+    czerwonaNaMinute: 0.00052, // P52: bezpośrednie czerwone jak w meczu symulowanym (czerwonaBezposrednia × szczebel) — było 0,0003 (o ~45% mniej)
     ostroznoscPoZoltej: 0.25,
   },
   urazy: {

@@ -742,6 +742,9 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 13 | Mecz tła ten sam co mecz gracza: przepisy zmian ligi tego meczu, czerwone kartki jak w meczu symulowanym… | `parytet-trybow (74)` [łańcuch] |
+| 12 | Decyzje taktyczne działają tak samo w meczu symulowanym i oglądanym; trener AI robi tyle zmian co w symulacji… | `parytet-trybow (74)` [łańcuch] |
+| 11 | Doliczony czas liczony z tych samych zdarzeń w meczu symulowanym i na żywo (zmiany, urazy, kartki, VAR, gra na czas); monitor VAR w 3D… | `parytet-trybow (74)` [łańcuch] |
 | 10 | Raport dnia po „Dalej” i relacja meczu we wszystkich karierach pokazują przepisy gry (rzut sędziowski, wolne pośrednie, 5 s / 8 s, minuta poza boiskiem…), powody kartek i przebieg VAR… | `parytet-trybow (74)` [łańcuch] |
 | 9 | Pełny protokół VAR: tylko oczywisty i ewidentny błąd, 4 kategorie (gol, karny, bezpośrednia czerwona, tożsamość), przegląd przy monitorze albo z wozu, czas doliczony; VAR wg rozgrywek (Ekstraklasa, I liga, STS PP od 1/32, UEFA wg rundy, kadry)… | `parytet-trybow (74)` [łańcuch] |
 | 8 | Każdy mecz ma własne ziarno losowania zapisane w grze: po wczytaniu zapisu w trakcie meczu dalszy przebieg jest taki sam, a ten sam mecz wychodzi tak samo w każdej karierze… | `parytet-trybow (74)` [łańcuch] |

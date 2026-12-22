@@ -136,3 +136,22 @@ Relacja meczu (wspólna dla menedżera i zawodnika: `ui/mecz/Relacja.tsx`) pokaz
 (`karieraZawodnika/dzien.ts`, z protokołu meczu) — dostaje te same wpisy z `wpisyPrzepisowMeczu`: 📐 przepisy gry, ⚖ powody
 kartek, 📺 VAR (sprawdzenia, przeglądy przy monitorze i z wozu, zmienione decyzje). Mecz rozegrany na żywo trafia do raportu
 przez `meczZeScenariusza` (te same typy zdarzeń co mecz symulowany).
+
+# Doliczony czas (Przepis 7.3) — `doliczony.ts`
+
+Jedna tabela minut za zdarzenie (model gry) dla obu silników: gol 0,6, zmiana 0,4 (w przerwie 0), uraz 1, żółta 0,15 (gra na
+czas 0,5), czerwona 0,5, opieka / krew 0,5, powtórka karnego 0,5, VAR wg protokołu (sprawdzenie 0,5, z wozu 1, OFR 2).
+Ogłoszenie: suma + zaokrąglenie 0,3–1,2 min, 1–10 min. Na żywo — `dolicz()` w chwili zdarzenia (plus incydenty kibiców i
+schłodzenie); symulowany — z protokołu zdarzeń (`minutyZZdarzen`), wstępnie przed przepisami 2026/27, ostatecznie po nich.
+Plan zmian trenera AI (`silnikSymulacja/planZmian.ts`) — ta sama liczba zmian w obu silnikach; mecz tła na żywo stosuje
+przepisy zmian ligi TEGO meczu (nie ligi gracza). Pomiar (sekcja 74, 60 meczów): Ekstraklasa II poł. 6,2 / 6,2 min,
+IV liga 6,3 / 6,5; zmiany 8,2 / 7,7.
+
+# P114 i P52 — te same skutki decyzji i ten sam rozkład w każdym trybie
+
+P114: formacja, pressing, nastawienie i tempo działają przez `taktyka.ts: efektTaktyki` w obu silnikach; zmiany trenera AI —
+wspólny plan. Pomiar 80 meczów na ustawienie (Ekstraklasa, względem 4-4-2): ofensywa + wysoki pressing — symulowany +0,85:+0,30,
+na żywo +0,79:+0,24; obrona + niski pressing — −0,01:−0,58 / −0,23:−0,63. Więcej zmian AI na żywo podniosło gole o ~4,5%
+(A/B, 400 meczów, szczeble 1, 2, 5) — `modelWyniku.NA_ZYWO.korekta` ×0,958; normy goli symulatora bez zmian (2,72 / 3,15).
+P52: szybki model tła, mecz gracza symulowany i tło na żywo — gole, wygrane gospodarzy, kartki; bezpośrednie czerwone na
+żywo wyrównane do meczu symulowanego (`kartkiNaZywo.czerwonaNaMinute` 0,0003 → 0,00052: Ekstraklasa 0,25 / 0,25 na mecz).

@@ -3,6 +3,9 @@
   "data": "20.12.2026",
   "wydana": true,
   "coNowego": [
+    "Doliczony czas wynika z przebiegu meczu — zmian, urazów, kartek, gry na czas i przeglądów VAR — tak samo w meczu symulowanym i oglądanym (koniec z 8 minutami w symulacji i 3 na żywo); monitor VAR przy linii pojawia się tylko tam, gdzie mecz ma VAR.",
+    "Ustawienie, pressing, nastawienie i tempo działają tak samo w meczu symulowanym i oglądanym, a trenerzy rywali wykorzystują zmiany jak w symulacji.",
+    "Mecze innych drużyn liczone w tle dają ten sam rozkład wyników i zdarzeń co mecz gracza: zmiany według przepisów ligi tego meczu i tyle samo czerwonych kartek.",
     "Raport dnia po meczu i relacja meczu — u menedżera i u zawodnika, w meczu symulowanym i oglądanym — pokazują zdarzenia z przepisów gry (rzut sędziowski, rzuty wolne pośrednie, odliczanie 5 i 8 sekund, minuta poza boiskiem po opiece), powody kartek i przebieg VAR.",
     "Pełny protokół VAR: wóz VAR wkracza tylko przy oczywistym i ewidentnym błędzie — przy golu, karnym, bezpośredniej czerwonej kartce i pomyłce co do zawodnika; sędzia ogląda powtórkę przy monitorze albo decyduje z informacji z wozu, a czas przeglądu wydłuża doliczony czas. VAR jest tam, gdzie naprawdę: w Ekstraklasie i I lidze, w STS Pucharze Polski od 1/32 finału, w pucharach UEFA zależnie od rundy i w meczach kadr — tak samo w meczu symulowanym i oglądanym.",
     "Każdy mecz ma własne ziarno losowania zapisane w grze: wczytanie zapisu w trakcie meczu daje ten sam dalszy przebieg przy tych samych decyzjach (bez „przegrywania do skutku”), a ten sam mecz wychodzi tak samo w karierze menedżera i zawodnika — także w hali i na plaży.",
