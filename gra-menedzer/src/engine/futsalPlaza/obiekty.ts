@@ -12,7 +12,7 @@ import { losFP } from "./stan";
 import type { Dyscyplina } from "./typy";
 
 export const PRZEPIS_1 = {
-  futsal: { miedzynarodowe: { dl: [38, 42], szer: [20, 25] }, krajowe: { dl: [25, 42], szer: [16, 25] }, bramka: [3, 2], linie: 0.08, licencja: { dl: 38, szer: 18 } },
+  futsal: { miedzynarodowe: { dl: [38, 42], szer: [20, 25] }, krajowe: { dl: [25, 42], szer: [16, 25] }, bramka: [3, 2], linie: 0.08, licencja: { dl: 38, szer: 18 }, koloSrodkowe: 3, poleKarneR: 6, punktyKarne: [6, 10] },
   plaza: { dl: [35, 37], szer: [26, 28], bramka: [5.5, 2.2], piasekCm: 40, poleKarne: 9, linie: 0.1 },
 };
 const POJEMNOSC: Record<number, [number, number]> = { 1: [500, 3000], 2: [200, 1000], 3: [100, 500], 4: [50, 300], 5: [30, 200] };

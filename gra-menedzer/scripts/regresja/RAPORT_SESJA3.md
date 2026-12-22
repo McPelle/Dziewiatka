@@ -295,3 +295,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** —
 - **Ryzyka:** historia sezonów ograniczona do 20 ostatnich (jak w 2.0.6).
 - **Commit:** commit z kodem punktu w tytule
+
+## Przegląd zgodności z WSPOLNE_ZASADY (H8–P130)
+- **Zrobione:** przegląd punktów H8–P130 pod WSPOLNE_ZASADY; poprawka Obiekt3DFP.tsx (import PRZEPIS_1, usunięte kształty zastępcze), PRZEPIS_1 uzupełniony o koło środkowe, pole karne i punkty karne.
+- **Źródło:** docs/WSPOLNE_ZASADY.md (gałąź claude/wspolne-zasady) §1–§5.
+- **Model gry:** —
+- **Ryzyka:** widok 3D jest uboższy (bez trybun i siatek) do czasu udostępnienia modeli przez właścicieli; siatka bramek futsalu/plaży — do zgłoszenia w sesji głównej.
+- **Zgodność z WSPOLNE_ZASADY:** OK po poprawce; wcześniej odstępstwa w H48 (kształty zastępcze, wymiary przepisane ręcznie) — naprawione w tym commicie. Pozostałe punkty H8–P130: OK (bez strojów 3D, bez ciał/twarzy, bez zmian w meczu 3D i silniku meczu 11-osobowego).
+- **Commit:** commit z kodem punktu w tytule

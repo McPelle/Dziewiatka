@@ -370,6 +370,11 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P130 — statystyki w profilu (osobno od piłki 11-osobowej)**: moduł `profil.ts` — dane z sezonów w drużynach; mecze, minuty (średnio na mecz), gole i asysty na 40 minut gry w futsalu (czas gry 2 × 20 min — Przepisy Gry w Futsal FIFA 2025/26, Przepis 7.1) i na 36 minut na plaży (3 × 12 — Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 7.1), kartki, MVP, średnia ocena, najlepszy sezon. Widok w Historii („Futsal w liczbach”, „Piłka plażowa w liczbach”) — profil zawodnika u menedżera i kariera zawodnika (ten sam panel).
 
+### Zgodność z WSPOLNE_ZASADY (claude/wspolne-zasady, docs/WSPOLNE_ZASADY.md)
+- Liczby futsalu i plaży w jednym module — `obiekty.ts` (`PRZEPIS_1`: bramki, linie, koło środkowe, pole karne, punkty karne, piasek); widok 3D (H48) importuje je zamiast przepisywać.
+- Widok 3D obiektu (H48): bez kształtów zastępczych (usunięte trybuny z prostopadłościanów, siatka z prostopadłościanu i stożki chorągiewek) — trybuny i siatki 3D dopiero z modułów właścicieli (agent 4K / wspólny moduł siatek), pojemność pokazana tekstem.
+- Stroje (H49): tylko wybór i walidacja obuwia wg przepisów (futsal — obuwie halowe obowiązkowe, plaża — boso / opaski wg Przepisu 4.4); żadnych własnych modeli 3D strojów — kształt i wymiary strojów wyłącznie przez API agenta 4K.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

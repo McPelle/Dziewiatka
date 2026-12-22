@@ -10,6 +10,7 @@ import { startujScene } from "../three/renderer/scenaZywa";
 import { lekkaGrafika } from "../three/Stadion3DWidok";
 import { uproscMaterialy } from "../three/stadion3d";
 import { st } from "../styl";
+import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 
 type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number };
 
@@ -24,33 +25,31 @@ function bramka(szer: number, wys: number, x: number, kier: number, kolor: numbe
   const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.4, metalness: 0.2 }); const r = 0.04;
   for (const z of [-szer / 2, szer / 2]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, wys, 10), m); s.position.set(x, wys / 2, z); g.add(s); }
   const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, szer, 10), m); p.rotation.x = Math.PI / 2; p.position.set(x, wys, 0); g.add(p);
-  const siatka = new THREE.Mesh(new THREE.BoxGeometry(1, wys, szer), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, wireframe: true }));
-  siatka.position.set(x + kier * 0.5, wys / 2, 0); g.add(siatka); return g;
+  void kier; return g; // siatka bramki — tylko przez wspólny moduł siatek, gdy obsłuży bramki futsalu i plaży (WSPOLNE_ZASADY §4: zero kształtów zastępczych)
 }
 
 /** Budowa sceny obiektu (eksport do testów: liczba linii i wymiary zgodne z Przepisem 1). */
 export function zbudujObiektFP(o: Obiekt): { scena: THREE.Group; elementy: Record<string, number> } {
   const g = new THREE.Group(); const L = o.dl, S = o.szer; const fut = o.dysc === "futsal";
-  const gr = fut ? 0.08 : 0.1; const bialy = new THREE.MeshStandardMaterial({ color: fut ? 0xffffff : 0x1f5fbf, roughness: 0.6 });
+  const gr = fut ? PRZEPIS_1.futsal.linie : PRZEPIS_1.plaza.linie; const bialy = new THREE.MeshStandardMaterial({ color: fut ? 0xffffff : 0x1f5fbf, roughness: 0.6 });
   const pod = new THREE.Mesh(new THREE.PlaneGeometry(L + 8, S + 8), new THREE.MeshStandardMaterial({ color: fut ? 0xc68a4e : 0xe9d6a3, roughness: fut ? 0.35 : 0.95 }));
   pod.rotation.x = -Math.PI / 2; g.add(pod); let linie = 0; const dodaj = (m: THREE.Mesh) => { g.add(m); linie++; };
   dodaj(linia(-L / 2, -S / 2, L / 2, -S / 2, gr, bialy)); dodaj(linia(-L / 2, S / 2, L / 2, S / 2, gr, bialy));
   dodaj(linia(-L / 2, -S / 2, -L / 2, S / 2, gr, bialy)); dodaj(linia(L / 2, -S / 2, L / 2, S / 2, gr, bialy));
   if (fut) {
-    dodaj(linia(0, -S / 2, 0, S / 2, gr, bialy)); dodaj(luk(0, 0, 3, 0, Math.PI * 2, gr, bialy));
+    dodaj(linia(0, -S / 2, 0, S / 2, gr, bialy)); dodaj(luk(0, 0, PRZEPIS_1.futsal.koloSrodkowe, 0, Math.PI * 2, gr, bialy)); const R6 = PRZEPIS_1.futsal.poleKarneR;
     for (const k of [-1, 1]) { const x = k * L / 2; // pole karne: ćwierćokręgi r = 6 m od słupków + odcinek 3 m (Przepis 1)
-      dodaj(luk(x, -1.5, 6, k < 0 ? -Math.PI / 2 : Math.PI / 2, k < 0 ? 0 : Math.PI, gr, bialy)); dodaj(luk(x, 1.5, 6, k < 0 ? 0 : Math.PI / 2, k < 0 ? Math.PI / 2 : Math.PI, gr, bialy));
-      dodaj(linia(x - k * 6, -1.5, x - k * 6, 1.5, gr, bialy));
-      for (const d of [6, 10]) dodaj(luk(x - k * d, 0, 0.1, 0, Math.PI * 2, 0.2, bialy)); // punkt karny 6 m, drugi punkt karny 10 m
-      g.add(bramka(3, 2, x, k, 0xd62828)); }
+      dodaj(luk(x, -1.5, R6, k < 0 ? -Math.PI / 2 : Math.PI / 2, k < 0 ? 0 : Math.PI, gr, bialy)); dodaj(luk(x, 1.5, R6, k < 0 ? 0 : Math.PI / 2, k < 0 ? Math.PI / 2 : Math.PI, gr, bialy));
+      dodaj(linia(x - k * R6, -1.5, x - k * R6, 1.5, gr, bialy));
+      for (const d of PRZEPIS_1.futsal.punktyKarne) dodaj(luk(x - k * d, 0, 0.1, 0, Math.PI * 2, 0.2, bialy)); // punkt karny 6 m, drugi punkt karny 10 m
+      g.add(bramka(PRZEPIS_1.futsal.bramka[0], PRZEPIS_1.futsal.bramka[1], x, k, 0xd62828)); }
   } else {
-    for (const k of [-1, 1]) { const x = k * L / 2; dodaj(linia(x - k * 9, -S / 2, x - k * 9, S / 2, gr, new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.6 }))); g.add(bramka(5.5, 2.2, x, k, 0xffd23f)); }
-    for (const [x, z] of [[-L / 2, -S / 2], [L / 2, -S / 2], [-L / 2, S / 2], [L / 2, S / 2]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.15, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0xff6b35 })); c.position.set(x, 0.75, z); g.add(c); }
+    for (const k of [-1, 1]) { const x = k * L / 2; dodaj(linia(x - k * PRZEPIS_1.plaza.poleKarne, -S / 2, x - k * PRZEPIS_1.plaza.poleKarne, S / 2, gr, new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.6 }))); g.add(bramka(PRZEPIS_1.plaza.bramka[0], PRZEPIS_1.plaza.bramka[1], x, k, 0xffd23f)); }
+    for (const [x, z] of [[-L / 2, -S / 2], [L / 2, -S / 2], [-L / 2, S / 2], [L / 2, S / 2]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 16), new THREE.MeshStandardMaterial({ color: 0xff6b35 })); c.position.set(x, 0.75, z); g.add(c); }
     const morze = new THREE.Mesh(new THREE.PlaneGeometry(300, 120), new THREE.MeshStandardMaterial({ color: 0x2a7fb8, roughness: 0.2, metalness: 0.3 })); morze.rotation.x = -Math.PI / 2; morze.position.set(0, -0.05, -S / 2 - 70); g.add(morze);
   }
-  // trybuny (hala: wzdłuż boku; plaża: tymczasowe rusztowania) — rzędy wg pojemności (model)
-  const rzedy = Math.max(3, Math.min(14, Math.round(o.pojemnosc / Math.max(1, L) / 2.2))); const trib = new THREE.MeshStandardMaterial({ color: fut ? 0x3d5a80 : 0x9aa5b1, roughness: 0.7 });
-  for (let i = 0; i < rzedy; i++) for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(L, 0.45, 0.8), trib); b.position.set(0, 0.25 + i * 0.45, k * (S / 2 + 3 + i * 0.8)); g.add(b); }
+  // trybuny 3D — tylko z modeli właściciela (WSPOLNE_ZASADY §1, §4: zero kształtów zastępczych); pojemność w panelu tekstem
+  const rzedy = 0;
   if (fut) { const sufit = new THREE.Mesh(new THREE.PlaneGeometry(L + 30, S + 30), new THREE.MeshStandardMaterial({ color: 0x8d99ae, side: THREE.BackSide })); sufit.rotation.x = -Math.PI / 2; sufit.position.y = 12; g.add(sufit); }
   return { scena: g, elementy: { linie, rzedy } };
 }
