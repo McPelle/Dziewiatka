@@ -3455,6 +3455,21 @@ async function sekcja100HalaSesja3() {
     }
     ok(sg[0] === sg[1], "H10: ta sama struktura turnieju w obu światach (1:1)");
     const Tz = czytaj("src/engine/futsalPlaza/zimowe.ts"), Dz = czytaj("src/engine/futsalPlaza/dzien.ts");
+    // H13: MMP U-21 w piłce plażowej (II/29 z 19.02.2026; format — model)
+    const sg13: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2027-06-01", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.wiek = 20; delete z.dataUr; const o: any = FS.osobaFP(s, z.id);
+      const z2: any = Object.values(s.zawodnicy).filter((x: any) => x.klubId)[1]; z2.wiek = 27; delete z2.dataUr; const o2: any = FS.osobaFP(s, z2.id);
+      FP.swiatDnia(s, [{ z, o }, { z: z2, o: o2 }]);
+      const ud = (d: string) => ({ dysc: "plaza", druzyna: d, ligaKey: "x", ligaNazwa: "x", sezon: 2027, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 });
+      o.udzial.plaza = ud("Plaża Test"); o2.udzial.plaza = ud("Plaża Stara");
+      s.okres = { start: "2027-08-31", dzien: 0 }; FP.swiatDnia(s, [{ z, o }, { z: z2, o: o2 }]);
+      const E = FP.odczytSwiata(s)!["mmpPlazaU21|2027"]; const my = E.osoby[z.id];
+      ok(E.koniec && E.druzyny.length === 8 && E.druzyny[my]?.nazwa === "Plaża Test U-21" && E.osoby[z2.id] === undefined && E.etapy[0].mecze.every((m: any) => FP.wygranyT(m) >= 0) && o.turnieje.some((x: any) => /U-21 w piłce nożnej plażowej 2027/.test(x.nazwa)), `${tryb}: H13 — MMP U-21 na plaży: 8 drużyn, junior (20 lat) gra w zespole U-21 swojej drużyny, 27-latek nie; bez remisów; miejsce w gablocie`);
+      sg13.push(E.etapy.map((x: any) => x.mecze.length).join());
+    }
+    ok(sg13[0] === sg13[1] && sg13[0] === "12,4", "H13: ta sama struktura w obu światach (12 meczów grupowych + 4 o medale)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

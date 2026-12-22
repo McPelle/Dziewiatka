@@ -20,3 +20,4 @@ export { swiatDnia, widokSwiata, edycjaSwiata, katalogSwiata } from "./rejestrSw
 export type { WidokSwiataFP, KatalogT } from "./swiat";
 export { postepT, tabelaT, meczT, wygranyT, klasyfikacjaT, odczytSwiata, type EdycjaT, type DefEtapu, type DruzynaT, type MeczT } from "./turniej";
 export { ZIMOWE } from "./zimowe";
+export { MMP_PLAZA, juniorPlazowy } from "./mlodziezPlaza";

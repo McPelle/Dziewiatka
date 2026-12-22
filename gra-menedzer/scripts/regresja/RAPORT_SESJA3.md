@@ -22,3 +22,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** cały format turnieju zimowego (termin, 8 drużyn, grupy, półfinały), dobór drużyn i ich siła.
 - **Ryzyka:** turniej zawsze jeden na sezon (kluby osób + kluby z ligi pierwszej osoby); kluby różnych osób z różnych lig grają w jednym turnieju (uproszczenie).
 - **Commit:** commit z kodem punktu w tytule
+
+## H13 — MMP U-21 w piłce plażowej
+- **Zrobione:** mlodziezPlaza.ts (rejestr), wstawianie drużyny osoby zgłoszonej po utworzeniu edycji, test w sekcji 100.
+- **Źródło:** PZPN II/29 z 19.02.2026 (art. 5, 6, 8, 12).
+- **Model gry:** formuła turnieju (8 drużyn, grupy, półfinały), termin, granica wieku z nazwy kategorii, drużyny fikcyjne.
+- **Ryzyka:** realna formuła MMP U-21 może być inna (np. eliminacje); brak oficjalnej listy drużyn.
+- **Commit:** commit z kodem punktu w tytule

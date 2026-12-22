@@ -188,6 +188,10 @@ Moduły `turniej.ts` (silnik: grupy „każdy z każdym” z rewanżem lub bez, 
 ### Zimowe turnieje halowe (H10) — MODEL GRY
 Brak ogólnopolskiego regulaminu: zimowe turnieje halowe klubów piłki 11-osobowej organizują kluby, gminy i ZPN-y według własnych zasad. Model: „Zimowy Turniej Halowy” (własna nazwa), druga sobota stycznia, 8 drużyn (kluby osób gry + kluby z ich szczebla i województwa), 2 grupy po 4, półfinały A1–B2 / B1–A2, mecz o 3. miejsce i finał tego samego dnia, mecze na przepisach futsalu; siła drużyny wg szczebla klubu (model). Los: `zimoweFP`.
 
+### Młodzieżowe Mistrzostwa Polski U-21 w piłce nożnej plażowej (H13)
+- Źródło: Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026): MMP U-21 w katalogu rozgrywek PZPN; wycofanie z MMP U-21 — wykluczenie i 5000 zł (art. 12 ust. 1b); zgłoszenia do 18.05.2026 (art. 5 ust. 4–5); protokół 3–12 (art. 6 ust. 8); punkty 3/2/1 (art. 8 ust. 1).
+- MODEL GRY (regulamin nie podaje formuły): 8 drużyn, 2 grupy po 4, półfinały A1–B2 / B1–A2, o 3. miejsce i finał; trzy dni od drugiej soboty sierpnia, obiekt neutralny; drużyny — zespoły U-21 klubów Ekstraklasy plażowej z gry (inaczej fikcyjne); drużyna osoby: gracz plażowy, który w roku turnieju kończy najwyżej 21 lat (granica kategorii — model z nazwy U-21). Los: `mmpPlazaFP`.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
