@@ -3952,7 +3952,7 @@ async function sekcja129MechanizmUrazu() {
   const sr = kopia(() => {});
   ok(Math.abs(udzial(sr, /./) - 1) < 1e-9, "każde losowanie daje uraz (zmienia się rodzaj, nie częstość — tę liczy mecz.ts / trening)");
   const ur = U.losujUraz(M, gH); U.nadajUraz(M, gH, ur.typ, ur.dni); ok(!!gH.uraz?.mech && U.opisPowrotu(M, gH).includes(`(${gH.uraz!.mech})`), `mechanizm zapisany przy urazie i widoczny w opisie: „${U.opisPowrotu(M, gH).slice(0, 60)}…”`);
-  ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka \}\)/.test(czytaj("src/engine/meczNaZywo.ts")), "to samo losowanie w meczu symulowanym i na żywo (oba silniki bez zmian), obie kariery");
+  ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka, murawa: s\.kluby\[m\.dom\.klubId\]\?\.murawa \}\)/.test(czytaj("src/engine/meczNaZywo.ts")), "to samo losowanie w meczu symulowanym i na żywo (od 2.1.21 także murawa gospodarza na żywo — sekcja 135), obie kariery");
 }
 
 // ——— 130. P56 (2.1.20): rehabilitacja z decyzjami — operacja/zachowawczo, szybszy powrót z ryzykiem nawrotu, specjalista ———
