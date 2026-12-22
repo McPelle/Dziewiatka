@@ -24,5 +24,5 @@ export { MMP_PLAZA, juniorPlazowy } from "./mlodziezPlaza";
 export { sekcjaJuniorowFutsalu, druzynaAkademii, nazwaSekcjiJuniorow, AKADEMIA_FUTSAL } from "./akademia";
 export { KOBIETY } from "./kobiety";
 export { FEDERACJE_FUTSAL, GRUPA_PIASTA_2026, UFCL, mistrzPolskiFutsal, FEDERACJE_PLAZA, EWC, mistrzPolskiPlaza } from "./europa";
-export { UEFA_FUTSAL, KANDYDACI_EURO_2030, HISTORIA_REPREZENTACJI, gospodarzEuro2030, U19_FUTSAL, KOBIETY_EURO, MS, POZA_UEFA_FUTSAL, POZA_UEFA_PLAZA } from "./reprezentacje";
+export { UEFA_FUTSAL, KANDYDACI_EURO_2030, HISTORIA_REPREZENTACJI, gospodarzEuro2030, U19_FUTSAL, KOBIETY_EURO, MS, POZA_UEFA_FUTSAL, POZA_UEFA_PLAZA, EBSL, dywizjeEBSL } from "./reprezentacje";
 export { progKadry } from "./kadry";

@@ -238,6 +238,11 @@ Moduł `reprezentacje.ts`, los `reprFP`. Osoba gra w meczach Polski, gdy spełni
 - Gra: powołany zawodnik (próg kadry A futsalu / plaży — kadry.ts) gra w meczach Polski (historia kadry, raport dnia, gablota). Los `reprFP`.
 - MODEL GRY: przejście z rundy głównej do elitarnej (12 zwycięzców + 8 najlepszych drugich — baraże rundy głównej uproszczone), baraże elitarne (4 najlepsze drugie → 2 dwumecze), terminy eliminacji, uczestnicy spoza Europy i ich siła (kraje z ostatnich turniejów — lista modelowa, bez rozkładu miejsc konfederacji), termin MŚ plażowych 2027 (maj — jak 2025), kwalifikacje plażowe do MŚ 2027 w formacie 2025 (październik 2026), format finałów plażowych: 4 grupy po 4, ćwierćfinały, półfinały, o 3. miejsce, finał (32 mecze jak w 2025), kolejne MŚ plażowe co 2 lata, w futsalu co 4.
 
+### Euro Beach Soccer League (H22)
+- Źródła: beachsoccer.com (BSWW) — sezon 2025: Superfinał Dywizji A w Viareggio (9–14.09.2025), 8 drużyn w 2 grupach po 4; 4 ostatnie drużyny Dywizji A grają rundę spadkową, 2 spadają (2025: Łotwa i Gruzja po porażkach z Turcją i Estonią); finał Dywizji B 6 drużyn (2 grupy po 3), zwycięzcy półfinałów awansują (2025: Litwa i Rumunia). Sezon 2026 (en.wikipedia — źródło wtórne): wygrała Hiszpania, 2. Włochy, Polska 5. w Dywizji A; Dywizja B — Azerbejdżan (beachsoccer.com) — zapis historyczny w zakładce Kadry; gra zaczyna od sezonu 2027.
+- Gra: powołany zawodnik plażowy (próg kadry A — kadry.ts) gra w meczach Polski; los `reprFP`.
+- MODEL GRY: Dywizja A 12 drużyn (jak 2025; 2026 wg źródła wtórnego 8 — sprzeczność źródeł, przyjęto stan z beachsoccer.com 2025), faza zasadnicza 3 grupy po 4 (turnieje maj–lipiec), do Superfinału 2 najlepsze z grup + 2 najlepsze trzecie, pozostałe 4 — runda spadkowa w parach (przegrani spadają); Superfinał — finał zwycięzców grup, o 3. miejsce drugich; Dywizja B 10 drużyn w 2 grupach po 5, 3 najlepsze z grup do finału B; skład dywizji 2027 (wg 2025/2026), kolejne sezony — awanse i spadki z poprzedniej edycji; siła; terminy.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

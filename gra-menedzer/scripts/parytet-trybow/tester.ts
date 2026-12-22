@@ -3576,6 +3576,17 @@ async function sekcja100HalaSesja3() {
       sg21.push(`${F.etapy.map((x: any) => x.mecze.length).join()}|${P.etapy.map((x: any) => x.mecze.length).join()}`);
     }
     ok(sg21[0] === sg21[1], "H21: ta sama struktura w obu światach (1:1)");
+    // H22: Euro Beach Soccer League (BSWW) — Dywizja A/B, Superfinał, spadki i awanse
+    const sg22: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const E = FP.edycjaSwiata(s, "ebsl", 2027, "2027-12-31")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
+      const sp = et("spad").mecze.map((m: any) => E.druzyny[FP.wygranyT(m) === m.a ? m.b : m.a].kraj); const aw = et("bsf").awans.slice(0, 2).map((i: number) => E.druzyny[i].kraj);
+      const D2 = FP.dywizjeEBSL(s, 2028);
+      ok(E.koniec && et("sfg").grupy!.flat().length === 8 && et("spad").mecze.length === 2 && et("bf").grupy!.length === 2 && aw.length === 2 && D2.A.length === 12 && sp.every((k: string) => D2.B.includes(k) && !D2.A.includes(k)) && aw.every((k: string) => D2.A.includes(k)) && E.etapy.flatMap((x: any) => x.mecze).every((m: any) => FP.wygranyT(m) >= 0), `${tryb}: H22 — EBSL 2027: Superfinał 8 drużyn, runda spadkowa (spadają: ${sp.join(", ")}), finał Dywizji B (awans: ${aw.join(", ")}); skład dywizji 2028 po awansach i spadkach`);
+      sg22.push(E.etapy.map((x: any) => x.mecze.length).join());
+    }
+    ok(sg22[0] === sg22[1], "H22: ta sama struktura w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

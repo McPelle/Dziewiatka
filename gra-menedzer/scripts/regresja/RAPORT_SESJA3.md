@@ -85,3 +85,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** przejścia między rundami, baraże, terminy, uczestnicy spoza Europy, termin MŚ plażowych 2027, format kwalifikacji plażowych 2027.
 - **Ryzyka:** gospodarz MŚ 2028 i terminy MŚ plażowych 2027 nieznane; kwalifikacje plażowe do MŚ 2027 mogły już się odbyć — wynik w grze symulowany.
 - **Commit:** commit z kodem punktu w tytule
+
+## H22 — Euro Beach Soccer League
+- **Zrobione:** EBSL w reprezentacje.ts (dywizjeEBSL — awanse/spadki), silnik: etap „reszta” (runda spadkowa); test w sekcji 100.
+- **Źródło:** beachsoccer.com (Superfinał, spadki i awanse 2025; Dywizja B 2026); en.wikipedia (wtórne — sezon 2026).
+- **Model gry:** liczba drużyn Dywizji A (12), faza zasadnicza, awans do Superfinału, Dywizja B 10, terminy, siła.
+- **Ryzyka:** sprzeczne źródła co do liczby drużyn Dywizji A w 2026 (8 vs 12 w 2025); regulamin BSWW niepublikowany.
+- **Commit:** commit z kodem punktu w tytule
