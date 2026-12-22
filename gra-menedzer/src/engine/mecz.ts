@@ -4,7 +4,7 @@ import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { KALIBRACJA, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { atutSzczebla, kontekstMeczu, przebiegGoli, xgSil } from "./modelWyniku"; // jeden model wyniku: szybka symulacja = mecz na żywo / 3D
 import { bonusTrudnosci } from "./osiagniecia";
-import { los, losInt, szansa, wybierz, wybierzWazone, odm } from "./losuj";
+import { los, losInt, szansa, wybierz, wybierzWazone, odm, rnd, zZiarnem, ziarnoNowegoMeczu } from "./losuj";
 import { statystykiMeczuNaZywo, statystykiSzybkiegoMeczu } from "./statystykiLigowe/rejestr";
 import { jestMlodziezowcem, wymogMlodziezowca, liczySieJakoMlodziezowiec, silaKlubu } from "./swiat";
 import { narodowoscKraju } from "../data/narodowosci";
@@ -425,7 +425,13 @@ export function zaliczWystep(z: Zawodnik, klubId: string) {
 const wInnymZespole = (z: Zawodnik, klubId: string) => !!z.klubId && z.klubId !== klubId;
 function hashTekst(t: string): number { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
-export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number; /** mecz tła (każda liga): zapisz krótki przebieg (Wynik.zt) */ kompakt?: boolean }): Wynik {
+/** P43 / P107: mecz symulowany losuje z ziarna meczu (para, sezon, kolejka, numer meczu w świecie) — ten sam mecz po
+ *  wczytaniu zapisu sprzed meczu, bez zużywania losowania świata. */
+export function zagrajMecz(...a: Parameters<typeof zagrajMecz_>): Wynik {
+  const [s, dom, gosc] = a; const st: { rng?: number } = { rng: ziarnoNowegoMeczu(s, dom.klubId, gosc.klubId) };
+  return zZiarnem(st, () => zagrajMecz_(...a));
+}
+function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number; /** mecz tła (każda liga): zapisz krótki przebieg (Wynik.zt) */ kompakt?: boolean }): Wynik {
   // Mecz obejrzany na żywo — rozliczamy dokładnie to, co widziałeś (gole, kartki, zmiany, urazy).
   if (zZdarzeniami && !opcje?.puchar && s.meczLive?.koniec && s.meczLive.dom.klubId === dom.klubId && s.meczLive.gosc.klubId === gosc.klubId) {
     const m = s.meczLive; s.meczLive = undefined;
@@ -757,7 +763,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const minutyD = [...p1.minD, ...p2.minD], minutyG = [...p1.minG, ...p2.minG];
   // Minuty i rodzaje goli (rzut karny / wolny / rożny / z gry) wg udziałów stałych fragmentów obu drużyn.
   const listaGoli = (minuty: number[], u: typeof uD) => minuty.map((min) => {
-    const r = Math.random() * u.razem;
+    const r = rnd() * u.razem;
     const typ: "karny" | "wolny" | "rozny" | "zGry" = r < u.karny * sedziaKarne ? "karny" : r < u.karny + u.wolny ? "wolny" : r < u.karny + u.wolny + u.rozny ? "rozny" : "zGry";
     return { min, typ };
   });
@@ -793,7 +799,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const wyk = (r: "karne" | "wolne" | "rozne") => { const w = (d.klubId === dom.klubId ? wykD : wykG)[r]; return (w && zs.includes(w) ? w : wykSFG(d.klubId, zs, r)) ?? zs[0]; };
       const karny = g.typ === "karny", wolny = g.typ === "wolny", rozny = g.typ === "rozny";
       // z gry: dośrodkowanie/główka, strzał z dystansu albo akcja w polu karnym
-      const rodz = rozny ? "glowa" : karny || wolny ? "sfg" : (() => { const r = Math.random(); const pg = 0.12 * ef.glowki, pd = 0.16 * ef.dystans; return r < pg ? "glowa" : r < pg + pd ? "dystans" : "pole"; })();
+      const rodz = rozny ? "glowa" : karny || wolny ? "sfg" : (() => { const r = rnd(); const pg = 0.12 * ef.glowki, pd = 0.16 * ef.dystans; return r < pg ? "glowa" : r < pg + pd ? "dystans" : "pole"; })();
       let strzelec: Zawodnik;
       if (karny) strzelec = wyk("karne");
       else if (wolny) strzelec = wyk("wolne");

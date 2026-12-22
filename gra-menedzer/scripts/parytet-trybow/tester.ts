@@ -2926,6 +2926,40 @@ async function sekcja74PrzepisyIfab() {
   ok(powS.size >= 8 && powL.size >= 8 && wsp.length >= 7, `powody kartek w obu silnikach (symulowany ${powS.size}, na żywo ${powL.size}, wspólne ${wsp.length})`);
   ok([1, 2, 3].every((k) => Array.from({ length: 300 }, (_, i) => S.powodCzerwonej(`t74r|${i}`, k as 1 | 2 | 3)).every((p) => p.kara === k && (k === 1 ? /szansy/.test(p.tekst) : k === 3 ? /brutaln|uderzenie/.test(p.tekst) : !/szansy|brutaln|uderzenie/.test(p.tekst)))),
     "powód czerwonej zgodny z wymiarem kary (rozliczenie meczu: szansa → 1 mecz, brutalny / uderzenie → 3+, pozostałe → 2)");
+  // G) P43 / P107 / P146: ziarno losowania meczu — zapis w połowie meczu → wczytanie → identyczny dalszy przebieg; ten sam mecz w 4 karierach
+  const SCIEZKA_MECZU = ["src/engine/meczNaZywo.ts", "src/engine/mecz.ts", "src/engine/lista2Reszta/naZywo.ts", "src/engine/modelWyniku/index.ts", "src/engine/generatorSedziow/obsada.ts", "src/engine/silnikSymulacja/spalony.ts", "src/engine/realia5.ts", "src/engine/urazy.ts", "src/engine/przepisyIfab/index.ts", "src/engine/przepisyIfab/sytuacje.ts", "src/engine/futsalPlaza/liga.ts"];
+  const bezKom = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  ok(SCIEZKA_MECZU.every((f) => !/Math\.random/.test(bezKom(czytaj(f)))) && !/Math\.random\(\)\s*[*<]/.test(bezKom(czytaj("src/engine/losuj.ts"))) && /zZiarnem/.test(czytaj("src/engine/losuj.ts")), `test statyczny: brak Math.random w ścieżce meczu (${SCIEZKA_MECZU.length} plików); losuj.ts losuje z generatora meczu w trakcie meczu`);
+  s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+  { // w trakcie meczu nikt nie woła globalnego Math.random (także moduły pośrednie: sędziowie, kartki, urazy, spalony)
+    const r0 = Math.random; let wywolania = 0; Math.random = () => { wywolania++; return r0(); };
+    try { const [d, g] = [l.kluby[2], l.kluby[3]]; reset(); cisza(() => zagrajMecz(s, { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      const m = cisza(() => rozpocznijMeczNaZywo(s, d, g)); cisza(() => dograjDoKonca(s, m)); } finally { Math.random = r0; }
+    ok(wywolania === 0, `mecz symulowany i na żywo: ${wywolania} wywołań globalnego Math.random (całe losowanie z ziarna meczu)`);
+  }
+  {
+    const { mowaWPrzerwie, mowaTreneraAI, przerwa, krokMinuty } = await import("../../src/engine/meczNaZywo");
+    const kon = (x: any) => { const mm = x.meczLive; cisza(() => { dograjDoKonca(x, mm, true); if (przerwa(mm) && !mm.mowa) mowaWPrzerwie(x, mm, mowaTreneraAI(x, mm)); dograjDoKonca(x, mm); }); return JSON.stringify([mm.gd, mm.gg, mm.gole, mm.kartki, mm.urazy, mm.zmianyLog, mm.komentarz.map((c: any) => c.tekst), mm.staty, mm.przepisy]); };
+    let zg = 0; const n = 4; const r0 = Math.random;
+    for (let i = 0; i < n; i++) {
+      reset(); const m = cisza(() => rozpocznijMeczNaZywo(s, l.kluby[i], l.kluby[i + 4])); s.meczLive = m; for (let k = 0; k < 25 + i * 15; k++) cisza(() => krokMinuty(s, m));
+      const zapis = JSON.stringify(s); const a = kon(s); Math.random = () => 0.37; // inna sesja: inne losowanie świata
+      try { const b = kon(JSON.parse(zapis)); if (a === b) zg++; } finally { Math.random = r0; }
+    }
+    s.meczLive = undefined; s.mojKlub = moj0;
+    ok(zg === n, `zapis w trakcie meczu (25.–70. min) → wczytanie → identyczny wynik, kartki, zmiany, komentarz i statystyki (${zg}/${n}); stare zapisy bez ziarna — ziarno z pary i minuty`);
+  }
+  {
+    const { swiatKariery } = await import("../latka19/scenariusz");
+    const sz = swiatKariery(1170, "zawodnik"); const sm = JSON.parse(JSON.stringify(sz)) as StanGry; delete sm.karieraZawodnika;
+    const lg = sz.ligi.find((x) => x.kluby.length >= 4 && !x.kluby.includes(sz.mojKlub))!; const [d, g] = lg.kluby;
+    const graj = (x: StanGry) => { const w = cisza(() => zagrajMecz(x, { klubId: d, sklad: autoSklad(x, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(x, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      const m = cisza(() => rozpocznijMeczNaZywo(x, g, d, { tlo: true })); cisza(() => dograjDoKonca(x, m)); return JSON.stringify([w.gd, w.gg, w.zdarzenia, w.staty, m.gd, m.gg, m.gole, m.kartki, m.staty]); };
+    ok(graj(sz) === graj(sm), "P107: ten sam mecz w karierze zawodnika i menedżera (to samo ziarno) — identyczny wynik, zdarzenia i statystyki, symulowany i na żywo");
+    const FP = await import("../../src/engine/futsalPlaza");
+    const L = { key: "t74fp", kod: "fEkstra", dysc: "futsal", nazwa: "T", poziom: 1, sezon: 2026, druzyny: [{ nazwa: "A", miasto: "M", sila: 50 }, { nazwa: "B", miasto: "M", sila: 52 }], terminy: ["2026-09-01"], terminarz: [], wyniki: [] } as any;
+    ok(JSON.stringify(FP.symulujMecz(sz, L, 0, 0, 1)) === JSON.stringify(FP.symulujMecz(sm, L, 0, 0, 1)), "P146: mecz hali i plaży z ziarna (para, kolejka) — ten sam wynik po wczytaniu i w obu karierach");
+  }
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {

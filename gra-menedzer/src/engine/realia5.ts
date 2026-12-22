@@ -1,6 +1,6 @@
 // Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 // Wołane co tydzień z sezon.ts (zagrajKolejke, przed s.kolejka++). r = indeks właśnie rozegranej kolejki (0-based).
-import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
+import { los, losInt, szansa, wybierz, zl, odm, rnd } from "./losuj";
 import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu, progCeluMiejsca } from "./swiat";
 import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
@@ -272,7 +272,7 @@ export function tydzienListy2d(s: StanGry, r: number, n: number): string[] {
   }
   return out;
 }
-function tasujDwa<T>(l: T[]): [T, T] { const a = Math.floor(Math.random() * l.length); let b = Math.floor(Math.random() * (l.length - 1)); if (b >= a) b++; return [l[a], l[b]]; }
+function tasujDwa<T>(l: T[]): [T, T] { const a = Math.floor(rnd() * l.length); let b = Math.floor(rnd() * (l.length - 1)); if (b >= a) b++; return [l[a], l[b]]; }
 
 /** #148/#179 Nieobecności zawodowe przed kolejką: dyżury policjantów i strażaków, sesja studentów AZS. */
 export function nieobecnosciListy2(s: StanGry, n: number): void {
@@ -729,11 +729,11 @@ export function nieobecnosciListy2o(s: StanGry, n: number): string[] {
   const zdrowi = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id] && x.kontuzja === 0);
   if ((r === pol || r === pol + 1 || r === pol + 2) && p.grypa !== s.sezon && zdrowi.length > 16 && szansa(0.3)) {
     p.grypa = s.sezon; const ile = losInt(2, 4);
-    const chorzy = [...zdrowi].sort(() => Math.random() - 0.5).slice(0, ile);
+    const chorzy = [...zdrowi].sort(() => rnd() - 0.5).slice(0, ile);
     for (const x of chorzy) { s.niedostepni[x.id] = "grypa sezonowa (gorączka)"; x.kondycja = Math.max(50, x.kondycja - 10); }
     out.push(`🤒 Grypa w szatni: ${chorzy.map((x) => `${x.imie ? `${x.imie[0]}. ` : ""}${x.nazwisko}`).join(", ")} — z gorączką, nie zagrają w tej kolejce. Lekarz zaleca szczepienia przed kolejnym sezonem.`);
   } else if (p.kwar !== s.sezon && zdrowi.length > 18 && szansa(0.004)) {
-    p.kwar = s.sezon; const chorzy = [...zdrowi].sort(() => Math.random() - 0.5).slice(0, 3);
+    p.kwar = s.sezon; const chorzy = [...zdrowi].sort(() => rnd() - 0.5).slice(0, 3);
     for (const x of chorzy) s.niedostepni[x.id] = "izolacja (choroba zakaźna)";
     out.push(`🦠 Sanepid: trzech zawodników z dodatnim wynikiem testu na chorobę zakaźną — izolacja domowa, nie zagrają w tej kolejce.`);
   }
@@ -903,7 +903,7 @@ export function tydzienListy2u(_s: StanGry, _r: number, _n: number): string[] {
  *  do relacji albo null; kartkę (licznik, karę, pauzę) nalicza zagrajMecz tak samo jak przy zawodniku z boiska. */
 export function kartkaRezerwowego(rezerwowi: Zawodnik[], sedziaSur: number, emo: number): { z: Zawodnik; min: number; opis: string } | null {
   if (!rezerwowi.length || !szansa(0.006 * sedziaSur * emo)) return null;
-  const z = rezerwowi[Math.floor(Math.random() * rezerwowi.length)];
+  const z = rezerwowi[Math.floor(rnd() * rezerwowi.length)];
   const opis = wybierz([
     "rezerwowy — niesportowe zachowanie podczas rozgrzewki",
     "rezerwowy — krytykował decyzje sędziego ze strefy rozgrzewki",
@@ -927,7 +927,7 @@ export function wybierzFuzje(s: StanGry, gorna: string[], dolna: string[], wyklu
   const ok = (id: string) => { const k = s.kluby[id]; return !!k && id !== s.mojKlub && !wykluczeni.has(id) && !k.rezerwaDla && !k.rezerwaId && !k.wycofany && !k.wlasny; };
   const kandA = gorna.filter(ok); if (!kandA.length) return null;
   const kandB = dolna.filter(ok);
-  for (const a of [...kandA].sort(() => Math.random() - 0.5)) {
+  for (const a of [...kandA].sort(() => rnd() - 0.5)) {
     const ka = s.kluby[a], woj = wojKlubu(ka);
     const wMiescie = kandB.find((b) => s.kluby[b].miasto === ka.miasto);
     if (wMiescie) return { a, b: wMiescie };

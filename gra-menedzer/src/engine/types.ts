@@ -574,6 +574,7 @@ export interface StanGry {
   relacjeDyn?: { a: string; b: string; typ: "zgoda" | "uklad" | "kosa"; od: number }[]; // relacje kibicowskie zmienione w trakcie gry
   znaniZawodnicy?: string[]; // kadra przy ostatniej prezentacji (do wykrywania nowych)
   prognoza?: import("./pogoda").Prognoza; // prognoza pogody na mecz tej kolejki
+  licznikMeczow?: number; // P43: numer kolejnego meczu w świecie — ziarno losowania meczu (ten sam mecz po wczytaniu zapisu sprzed meczu)
   ziarnoPogody?: string; // ziarno generatora pogody (engine/generatorPogody) — stała historia pogody kariery
   wedrujacaOprawa?: import("./trybunyKibicow/typy").WedrujacaOprawa; // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy, historia trasy
   trudnosc?: string; // poziom trudności (engine/trudnosc): latwy | sredni | trudny | bardzoTrudny | legendarny (dawny „normalny” = sredni)

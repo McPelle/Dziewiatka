@@ -88,3 +88,12 @@ silnikach (sekcja parytetu 74). Cele na mecz — model gry (brak oficjalnych sta
 i przy rzucie od bramki 0,14, 8 s 0,11 (przed warunkami). Wagi powodów kartek — model gry; wykluczenia ważone jak rozkład
 kar meczu symulowanego (1 mecz 24,5%, 2 mecze 45,5%, rażące 30%). Koszulka przy celebracji — 2% goli (bez samobójów).
 Szybki model tła bez zdarzeń (`zZdarzeniami: false`) nie zapisuje powodów ani zdarzeń (skrócony zapis zna tylko gole, kartki i urazy).
+
+# P43 / P107 / P146 — ziarno losowania meczu
+
+Cała ścieżka meczu losuje z generatora meczu (`losuj.ts`: `rnd`, `zZiarnem`, mulberry32). Ziarno nowego meczu:
+para, sezon, kolejka i numer meczu w świecie (`StanGry.licznikMeczow`, w zapisie) — mecz symulowany (`zagrajMecz`) i na żywo
+(`rozpocznijMeczNaZywo`). Stan generatora meczu na żywo jest w `MeczLive.rng` i aktualizuje się w każdej akcji zmieniającej
+mecz (minuta, zmiany, taktyka, okrzyki, mowa, decyzje zawodnika, karne), więc zapis w trakcie meczu → wczytanie daje
+identyczny dalszy przebieg. Stare zapisy bez `rng` — ziarno z pary, połowy, minuty i wyniku. Poza meczem `rnd` = `Math.random`.
+Mecze hali i plaży losują już z hasza pary i kolejki (`futsalPlaza/liga.ts`, `losFP`). Test statyczny i dynamiczny — sekcja 74.

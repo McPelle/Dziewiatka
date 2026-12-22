@@ -12,6 +12,7 @@
 // Kolejka ligowa jest obsadzana CAŁA naraz (przydzialKolejki): żaden sędzia nie prowadzi dwóch meczów tego samego dnia,
 // sędzia główny szczebla centralnego nie pochodzi z ZPN żadnej z drużyn (gdy jest wybór), w ZPN — nie z miejscowości klubów.
 // Rotacja: ten sam arbiter nie prowadzi Twojej drużyny częściej niż co 4 kolejki.
+import { rnd } from "../losuj"; // P43: losowanie z ziarna meczu (w trakcie meczu)
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { dnaOsoby, plecZImienia } from "../dna";
 import { idTwarzySedziego } from "../../data/twarzeRealne";
@@ -319,8 +320,8 @@ export function wstepSedziegoNaZywo(s: StanGry, m: MLive, tekst: (s: StanGry, o:
 }
 /** Korzyść (sędzia puszcza grę po faulu) — krótki komentarz do relacji, rzadko; null = brak. */
 export function komentarzKorzysci(s: StanGry, sl: SedziaLive, druzynaFaulowana: string): string | null {
-  if (!WLACZONY || Math.random() >= 0.006 * sl.korzysc) return null;
+  if (!WLACZONY || rnd() >= 0.006 * sl.korzysc) return null;
   const g = sl.obsada.glowny; const k = s.kluby[druzynaFaulowana]?.nazwa ?? "gospodarzy";
   const w = [`👐 Faul na zawodniku ${dopKlubu(k)}, ale sędzia ${g.nazwisko} rozkłada ręce — korzyść, gramy dalej!`, `👐 Sędzia ${g.nazwisko} nie przerywa gry — ${k} zostaje przy piłce, korzyść.`, `👐 Sędzia ${g.nazwisko} pokazuje korzyść, a ${k} wychodzi z kontrą.`];
-  return w[Math.floor(Math.random() * w.length)];
+  return w[Math.floor(rnd() * w.length)];
 }
