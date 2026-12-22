@@ -176,6 +176,11 @@ Moduł `kontrolaFormatu.ts` (czysta funkcja, bez losu): `kontrolaFinalu(F)` i `k
 - MP w piłce plażowej (II/29 z 19.02.2026, art. 2 ust. 3, art. 8): grupy 1-4-5-8 / 2-3-6-7, start 2-2-1-1 pkt, punkty 3/2/1; bez remisów — dogrywka 3 min (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Law 10.2: jedna część do 3 min), potem karne.
 Wynik kontroli: wszystkie formaty zaimplementowane w 2.1.17–2.1.18 są zgodne (test na 5 sezonach w obu światach). Brak zmian w losowaniu i wynikach.
 
+## Puchary ZPN — etap wojewódzki Pucharu Polski w futsalu (2.1.19 — H9)
+- Źródło: uchwała Zarządu PZPN nr II/29 z 11.08.2025 (Regulamin Rozgrywek o Puchar Polski w Futsalu Mężczyzn na sezon 2025/2026 i następne): etap I prowadzą wojewódzkie ZPN według własnych regulaminów i wyłaniają 16 zdobywców (po jednym z ZPN), którzy wchodzą do I rundy etapu PZPN.
+- Gra: zakładka pokazuje 16 zdobywców i finalistów pucharów ZPN (wynik finału); drużyna osoby, która zagrała w finale ZPN, trafia do gabloty (1. lub 2. miejsce) i do raportu dnia.
+- Model gry (bez zmian od 2.1.17): 8 drużyn w każdym województwie, 1/4, 1/2 i finał jednym meczem (wrzesień–październik) — regulaminy 16 ZPN różnią się i nie są zebrane w jednym źródle.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

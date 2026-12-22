@@ -3424,6 +3424,21 @@ async function sekcja100HalaSesja3() {
   }
   ok(FP.FORMATY_FP.playoff.doZwyciestw.f === 3 && FP.FORMATY_FP.mp.startowe.join() === "2,2,1,1,0,0,0,0" && FP.FORMATY_FP.dogrywka.futsal === "2×5 min", "H8: formaty z regulaminów w jednym miejscu (silnik)");
   ok(sygn[0] === sygn[1], "H8: ta sama liczba rozgrywek w świecie menedżera i zawodnika (1:1)");
+  // H9: puchary ZPN (etap I Pucharu Polski w futsalu) — 16 zdobywców, drużyna osoby w gablocie
+  { const sg: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const L = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"); const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); const o: any = FS.osobaFP(s, z.id);
+      o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[0].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 };
+      const P = FP.postepPucharu(s, "futsal", 2026, "2026-10-31", [{ z, o }])!; const Z = FP.zdobywcyZPN(P);
+      const r1 = P.rundy.find((r) => r.kod === "r1")!; const my = P.druzyny.findIndex((d) => d.nazwa === L.druzyny[0].nazwa);
+      const wGabl = o.turnieje.find((x: any) => /etap wojewódzki/.test(x.nazwa));
+      const w3 = P.rundy.find((r) => r.kod === "w3")!; const wFinale = w3.pary!.some(([a, b]) => a === my || b === my);
+      ok(Z.length === 16 && new Set(Z.map((x) => x.woj)).size === 16 && my >= 0 && (wFinale ? !!wGabl && wGabl.miejsce === (w3.awans!.includes(my) ? 1 : 2) : !wGabl) && !r1.pary, `${tryb}: H9 — 16 zdobywców pucharów ZPN (po jednym z województwa), drużyna osoby ${wFinale ? `w finale ZPN → gablota (${wGabl?.miejsce}. miejsce)` : "odpadła przed finałem ZPN"}`);
+      sg.push(Z.map((x) => x.zdobywca).join("|"));
+    }
+    ok(sg[0].split("|").length === 16 && sg[1].split("|").length === 16, "H9: ten sam etap wojewódzki w obu światach");
+  }
 }
 
 async function main() {

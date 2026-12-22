@@ -743,6 +743,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
 | 1 | Hala i plaża: kontrola formatu — play-off (serie do 2/3 zwycięstw, gospodarze 1-2 / 1-2-2), Superpuchar, baraże, MP plażowe i dwumecze Pucharu Polski sprawdzane z regulaminami na 5 sezonach (H8) | `parytet-trybow (100)` [łańcuch] |
+| 2 | Hala: puchary ZPN — 16 zdobywców i finalistów etapu wojewódzkiego Pucharu Polski w futsalu w zakładce; finał ZPN drużyny osoby w gablocie i raporcie dnia (H9) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

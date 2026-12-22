@@ -99,6 +99,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {p.druzyna ? <WierszDanych etyk={p.druzyna} wart={p.wGrze ? (p.zwyciezca ? "zdobywca pucharu" : "w grze") : "odpadła"} kolor={p.wGrze ? "#3fd47f" : undefined} /> : null}
           {p.sciezka.map((m, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {m.runda}: {m.rywal} {m.wynik}</Text>)}
           {p.final.map((f) => <Text key={f} style={[st.maly, { marginTop: 3 }]}>Finał: {f}</Text>)}
+          {p.zpn.length ? <Text style={[st.maly, { marginTop: 6, fontWeight: "800", color: K.tekst }]}>Etap wojewódzki — zdobywcy pucharów ZPN ({p.zpn.length})</Text> : null}
+          {p.zpn.map((x) => <Text key={x.woj} style={[st.maly, { marginTop: 2 }, x.zdobywca === p.druzyna || x.finalista === p.druzyna ? { color: K.akcent, fontWeight: "800" } : null]}>• {x.woj}: {x.zdobywca} ({x.wynik} z {x.finalista})</Text>)}
         </Sekcja>
       ))}
       {d === "futsal" && w.mlodziez?.mmp.length ? (
