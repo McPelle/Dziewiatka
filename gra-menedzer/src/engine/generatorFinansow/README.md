@@ -178,3 +178,17 @@ do zbadania w następnej łatce.
 Pomiar: klasa A +16,2% → **+1,7%** (wynik sezonu gracza −1,9%); ziarno 42 (Szreniawa) −22,1% — szum jednego sezonu:
 Program „KLUB” (4,5–9 tys. zł, przyznawany z szansą 50–70%) tym razem nie przyszedł (dotacje 28 → 19 tys. zł), a plan AI liczy
 go jako wartość oczekiwaną. Klasa B −7,7%, III liga −2,2%, Ekstraklasa −2,6%.
+
+## Ratunek zadłużonego klubu (2.1.19) — jeden model dla wszystkich
+
+`ratunekKlubu(s, k, budżet)` w `rozliczenie.ts`, wołany na przełomie sezonu (`przelomSezonuFinanse`) dla **każdego** klubu
+piramidy — także klubu gracza w karierze menedżera i zawodnika (dotąd pomijanego). Model gry (brak źródła na częstość
+oddłużeń w Polsce — wartości są założeniem, jawnie opisanym):
+
+* warunek: dług ≥ 12% rocznych przychodów planu klubu;
+* szansa: samorząd 55%, inwestor 45%, spółka 40%, stowarzyszenie 30% × (0,7 + 0,5 × gotowość właściciela);
+* pokrycie: 50–100% długu; los z hasza (id klubu, sezon) — bez losowania silnika, powtarzalny przy wczytaniu;
+* wpływ księgowany jako „właściciel”; gracz dostaje komunikat.
+
+Obniżka pensji po spadku: kluby AI — klauzula renegocjacji w tej samej funkcji (kadra opłacana > 145% typowej dla szczebla);
+klub gracza — zapisy umów (`kontrakty/zapisy`: `obnizkaPoSpadku`), które negocjuje gracz. Parytet: sekcja 85.

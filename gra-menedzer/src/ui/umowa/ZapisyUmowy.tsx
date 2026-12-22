@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../../engine/types";
 import type { WarunkiKontraktu } from "../../engine/transfery";
-import { MODEL_ZAPISOW, NAZWA_HP, NAZWA_SWIADCZENIA, klauzulaOdejsciaCzynna, opisZapisow, skorzystajZKlauzuliOdejscia, zapisyZawodnika, type Swiadczenie } from "../../engine/kontrakty/zapisy";
+import { MODEL_ZAPISOW, NAZWA_FORMY, NAZWA_HP, NAZWA_SWIADCZENIA, klauzulaOdejsciaCzynna, opisZapisow, rozbicieWynagrodzenia, skorzystajZKlauzuliOdejscia, zapisyZawodnika, type FormaUmowy, type Swiadczenie } from "../../engine/kontrakty/zapisy";
 import { klauzula } from "../../engine/futsalPlaza/zgoda";
 import { kolejekLigi } from "../../engine/przepisyKadrowe/pensje";
 import { zl } from "../format";
@@ -13,6 +13,7 @@ import { komunikat, potwierdz } from "../okna";
 
 const HP = ["zakaz", "zaZgoda", "dozwolone"] as const;
 const SW: Swiadczenie[] = ["mieszkanie", "samochod", "praca"];
+const FORMY: FormaUmowy[] = ["praca", "zlecenie", "dzialalnosc"];
 const r10 = (x: number) => Math.round(x / 10) * 10;
 
 function Chip({ t, akt, na }: { t: string; akt: boolean; na: () => void }) {
@@ -27,7 +28,7 @@ function Chip({ t, akt, na }: { t: string; akt: boolean; na: () => void }) {
 export function EdytorZapisow<T extends WarunkiKontraktu>({ s, w, setW, poziom, wiek, amator, oczek }: { s: StanGry; w: T; setW: (w: T) => void; poziom: number; wiek: number; amator?: boolean; oczek?: WarunkiKontraktu }) {
   const baza = Math.max(w.pensja, oczek?.pensja ?? 0);
   const prz = (k: keyof WarunkiKontraktu, v: unknown) => setW({ ...w, [k]: v });
-  const kw = (k: "premiaAwans" | "premiaUtrzymanie" | "premiaLojalnosc" | "wystepyKwota", pk: number) => (w[k] ? undefined : r10(Math.max(baza, 50) * pk));
+  const kw = (k: "premiaAwans" | "premiaUtrzymanie" | "premiaLojalnosc" | "wystepyKwota" | "premiaPunkt", pk: number) => (w[k] ? undefined : r10(Math.max(baza, 50) * pk));
   const sw = new Set(w.swiadczenia ?? []);
   return (
     <View style={{ marginTop: 6, width: "100%" }}>
@@ -41,9 +42,17 @@ export function EdytorZapisow<T extends WarunkiKontraktu>({ s, w, setW, poziom, 
           {poziom >= 2 ? <Chip t={`Za awans${w.premiaAwans ? ` ${zl(w.premiaAwans)}` : ""}`} akt={!!w.premiaAwans} na={() => prz("premiaAwans", kw("premiaAwans", MODEL_ZAPISOW.awansPk))} /> : null}
           <Chip t={`Za utrzymanie${w.premiaUtrzymanie ? ` ${zl(w.premiaUtrzymanie)}` : ""}`} akt={!!w.premiaUtrzymanie} na={() => prz("premiaUtrzymanie", kw("premiaUtrzymanie", MODEL_ZAPISOW.utrzymaniePk))} />
           <Chip t={`Za występy${w.wystepyKwota ? ` ${zl(w.wystepyKwota)} (${w.wystepyProg}+ m.)` : ""}`} akt={!!w.wystepyKwota} na={() => setW({ ...w, wystepyKwota: kw("wystepyKwota", MODEL_ZAPISOW.wystepyPk), wystepyProg: w.wystepyKwota ? undefined : Math.round(kolejekLigi(s, poziom) * MODEL_ZAPISOW.wystepyUdzial) })} />
+          <Chip t={`Za punkt${w.premiaPunkt ? ` ${zl(w.premiaPunkt)}` : ""}`} akt={!!w.premiaPunkt} na={() => prz("premiaPunkt", kw("premiaPunkt", MODEL_ZAPISOW.punktPk))} />
           <Chip t={`Lojalnościowa${w.premiaLojalnosc ? ` ${zl(w.premiaLojalnosc)}/sez.` : ""}`} akt={!!w.premiaLojalnosc} na={() => prz("premiaLojalnosc", kw("premiaLojalnosc", MODEL_ZAPISOW.lojalnoscPk))} />
           {poziom >= 2 ? <Chip t={`Pensja po spadku −${w.obnizkaPoSpadku || MODEL_ZAPISOW.obnizka(poziom)}%`} akt={!!w.obnizkaPoSpadku} na={() => prz("obnizkaPoSpadku", w.obnizkaPoSpadku ? undefined : MODEL_ZAPISOW.obnizka(poziom))} /> : null}
           {poziom >= 2 ? <Chip t="Odejście po spadku bez odstępnego" akt={!!w.odejsciePoSpadku} na={() => prz("odejsciePoSpadku", w.odejsciePoSpadku ? undefined : true)} /> : null}
+        </View>
+      </>) : null}
+      {!amator ? (<>
+        <Text style={[st.maly, { fontWeight: "800", color: K.tekst, marginTop: 6 }]}>Forma umowy i wizerunek</Text>
+        <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 3 }]}>
+          {FORMY.map((f) => <Chip key={f} t={NAZWA_FORMY[f]} akt={(w.formaUmowy ?? "praca") === f} na={() => prz("formaUmowy", f)} />)}
+          {MODEL_ZAPISOW.wizerunekMax(poziom) ? [0, 10, 20].filter((p) => p <= MODEL_ZAPISOW.wizerunekMax(poziom)).map((p) => <Chip key={`w${p}`} t={p ? `wizerunek ${p}%` : "bez licencji wizerunku"} akt={(w.wizerunekProc ?? 0) === p} na={() => prz("wizerunekProc", p || undefined)} />) : null}
         </View>
       </>) : null}
       {poziom >= MODEL_ZAPISOW.swiadczeniaOdPoziomu ? (<>
@@ -69,6 +78,7 @@ export function KartaZapisow({ s, z, gracz, odswiez, Wiersz }: { s: StanGry; z: 
   return (
     <>
       <Wiersz etyk="Zapisy umowy" wart={op.length ? op.join(" · ") : "brak"} />
+      {z.pensja ? (() => { const r = rozbicieWynagrodzenia(z.pensja * kolejekLigi(s, s.kluby[z.klubId ?? ""]?.poziom ?? 5), x.formaUmowy, x.wizerunekProc); return <Wiersz etyk="Wynagrodzenie roczne" wart={`brutto ${zl(r.brutto)}${r.wizerunek ? ` (w tym wizerunek ${zl(r.wizerunek)})` : ""} · ZUS ${zl(r.zus)} · PIT ${zl(r.pit)} · netto ok. ${zl(r.netto)} (bez składki zdrowotnej)`} />; })() : null}
       {gracz && klauzulaOdejsciaCzynna(s, z) ? (
         <Pressable onPress={() => potwierdz("Skorzystać z klauzuli odejścia po spadku? Umowa zostanie rozwiązana bez odstępnego — zostajesz wolnym zawodnikiem.", () => { const b = skorzystajZKlauzuliOdejscia(s, z.id); komunikat(b ?? "Umowa rozwiązana. Jesteś wolnym zawodnikiem — kluby mogą Cię zarejestrować od razu."); odswiez?.(); }, "Odchodzę")} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center", marginTop: 6, borderColor: "#ff9f43" }]}>
           <Text style={st.przyciskMalyTekst}>Skorzystaj z klauzuli odejścia po spadku</Text>

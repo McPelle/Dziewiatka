@@ -5,6 +5,7 @@
 //  • przyjazdy: kluby szczebla centralnego biorą cudzoziemców (wolnych albo za niewielkie kwoty),
 //  • emigracja zarobkowa w niższych ligach: amator wyjeżdża do pracy (Niemcy, Holandia, Anglia…) i gra tam w okręgówce;
 //    po roku–dwóch część wraca i szuka klubu (lista wolnych).
+import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/europa-kluby";
 import { losujNarodowosc } from "../../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
@@ -138,6 +139,7 @@ function przytnijZagr(s: StanGry) { const st = stanRynku(s); if (st.zagr.length 
 const POZ_MIN: Record<Pozycja, number> = { BR: 2, OBR: 6, POM: 6, NAP: 3 };
 /** Przyjazd cudzoziemca do klubu szczebla centralnego (wolny albo za niewielką kwotę). */
 export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null {
+  if (!wolnoRejestrowac(s, k.id)) return null; // 2.1.19: zakaz rejestracji (nadzorFinansowy)
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const brak = (Object.keys(POZ_MIN) as Pozycja[]).find((p) => kadra.filter((z) => z.poz === p).length < POZ_MIN[p]) ?? r.wybierz(KADRA);
   const z = nowyZawodnik(s, k.poziom, brak);

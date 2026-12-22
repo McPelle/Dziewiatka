@@ -75,6 +75,18 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.19
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Zakaz rejestracji obejmuje każdą drogę pozyskania zawodnika przez kluby AI (wolni, wypożyczenia, zakupy, zagranica, powroty weteranów) i oferty w karierze zawodnika… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Ratunek zadłużonego klubu (samorząd, właściciel, inwestor) — jeden model dla każdego klubu, także klubu gracza… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Upadłość klubu w karierze menedżera: syndyk wypowiada umowę trenera (Kodeks pracy art. 41[1], 36), trener od razu wolny i z ofertami… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Premie w umowie: za punkt w meczu z udziałem zawodnika (nowe), za gola, występ, awans, utrzymanie — płaci każdy klub, z księgi… | `parytet-trybow (85)` [łańcuch] |
+| 5 | Forma umowy (o pracę, zlecenie, działalność) i licencja na wizerunek jako osobna część wynagrodzenia; karta umowy pokazuje brutto, ZUS, PIT i netto… | `parytet-trybow (85)` [łańcuch] |
+| 6 | Raport transferowy sezonu: wydatki, wpływy, saldo, porównanie z ligą, zwrot z inwestycji, odsprzedaż wychowanków (każdy klub, obie kariery)… | `parytet-trybow (85)` [łańcuch] |
+| 7 | Tester ekonomii (ekonomia-rownowaga/tester.ts): po zwolnieniu przejmuje klub poprawnie (lista id klubów)… | `parytet-trybow (85)` [łańcuch] |
+
 ## 2.1.18
 
 | # | Nowość (skrót) | Kontrola |

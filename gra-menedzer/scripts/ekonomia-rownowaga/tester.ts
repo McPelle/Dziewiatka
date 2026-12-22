@@ -59,7 +59,7 @@ async function main() {
     const D = diag ? K.wlaczDiagnostykeKsiegi() : null;
     let zw = 0;
     for (let i = 0; i < 560 && !s.koniecSezonu; i++) {
-      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s); if (!w.length) break; przejmijKlub(s, w[0].id); zw++; continue; }
+      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s); if (!w.length) break; przejmijKlub(s, w[0]); zw++; continue; }
       dalejDzien(s);
     }
     const liga = mojaLiga(s);

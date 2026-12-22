@@ -1,5 +1,6 @@
 import { wplywStylu } from "./kreatorMenedzera";
-import { kosztZapisowKolejki, migawkaZapisow, rozliczZapisySezonu } from "./kontrakty/zapisy";
+import { opisRaportu, raportTransferowy } from "./raportTransferowy";
+import { kosztZapisowKolejki, migawkaZapisow, premiePunktoweKolejki, rozliczZapisySezonu } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
@@ -23,7 +24,7 @@ import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienL
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
 import { oknoWDniu } from "./generatorRynku/okna";
-import { zakazRejestracji } from "./nadzorFinansowy";
+import { wolnoRejestrowac, zakazRejestracji } from "./nadzorFinansowy";
 import { sezonKontraktow } from "./kontrakty";
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
@@ -587,17 +588,19 @@ function zapewnijBramkarza(s: StanGry) {
 /** Premie kontraktowe za gole i występy (z negocjacji transferowych) — od ostatniego rozliczenia. SIL-034: wołane też
  *  w nowySezon przed wyzerowaniem statystyk, żeby ostatnia kolejka sezonu nie przepadała. */
 function rozliczPremieKontraktowe(s: StanGry) {
-  if (s.mojKlub && s.kluby[s.mojKlub]) {
-    let suma = 0;
-    for (const id of s.kluby[s.mojKlub].zawodnicy) {
-      const z = s.zawodnicy[id]; if (!z?.bonusy) continue;
-      const lg = z.bonusLicz ?? { g: z.gole, m: z.mecze };
-      const dg = z.gole >= lg.g ? z.gole - lg.g : z.gole, dm = z.mecze >= lg.m ? z.mecze - lg.m : z.mecze;
-      suma += dg * z.bonusy.gol + dm * z.bonusy.mecz;
-      z.bonusLicz = { g: z.gole, m: z.mecze };
-    }
-    if (suma > 0) { s.kluby[s.mojKlub].kasa -= suma; wiadomosc(s, `💵 Premie kontraktowe za gole i występy: ${zl(suma)}.`); }
+  // 2.1.19 P76: każdy klub (gracz i AI) płaci premie z umów za gole i występy — z księgi („premie”)
+  let moja = 0;
+  for (const z of Object.values(s.zawodnicy)) {
+    if (!z?.bonusy || !z.klubId) continue; const k = s.kluby[z.klubId]; if (!k) continue;
+    const lg = z.bonusLicz ?? { g: z.gole, m: z.mecze };
+    const dg = z.gole >= lg.g ? z.gole - lg.g : z.gole, dm = z.mecze >= lg.m ? z.mecze - lg.m : z.mecze;
+    const kw = dg * z.bonusy.gol + dm * z.bonusy.mecz;
+    z.bonusLicz = { g: z.gole, m: z.mecze };
+    if (kw <= 0) continue;
+    k.kasa -= kw; ksieguj(s, k.id, -kw, "premie");
+    if (k.id === s.mojKlub) moja += kw;
   }
+  if (moja > 0) wiadomosc(s, `💵 Premie kontraktowe za gole i występy: ${zl(moja)}.`);
 }
 export function przygotujKolejke(s: StanGry) {
   const g = przygotujKolejkeEtapami(s);
@@ -1487,6 +1490,7 @@ export function zagrajKolejke(s: StanGry) {
       return w;
     });
     liga.wyniki[r] = wyniki;
+    { const pp = premiePunktoweKolejki(s, wyniki); if (pp > 0) wiadomosc(s, `💵 Premie za punkty z umów zawodników: ${zl(pp)}.`); } // 2.1.19 P76: każdy klub, z księgi
     premieZwyciestwAmatorow(s, liga, wyniki); // łatka 1.6: premie za zwycięstwo w klasach A–C płacą też kluby AI (gracz — realia.ts #65)
     for (const m of poKolejceLigi(s, liga, r)) wiadomosc(s, m); // generatorAwansowSpadkow: walkowery i skreślenia (klasy A–C)
     { const mw = wyniki.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw && !mw.walkower) poMeczuWydzial(s, mw, s.ligi.indexOf(liga), r); if (mw) { try { poKolejceSzatni(s, mw); } catch { /* relacje w szatni — bez wpływu na kolejkę */ } } } // walkower (z własnej winy) nie podlega protestowi // ocena sędziego, ew. protest
@@ -2569,6 +2573,7 @@ function nowySezonWlasciwy(s: StanGry) {
   for (let i = 0; i < 4 && barazDoRozegrania(s); i++) symulujBarazGracza(s); // nierozegrane Twoje baraże → symulacja
   dograjDluzszeLigi(s, false); // dogranie pozostałych kolejek w dłuższych ligach (zwykle już przy koniecSezonu — N23)
 
+  { const rt = s.mojKlub ? raportTransferowy(s, s.mojKlub) : null; if (rt && (rt.przyszli || rt.odeszli)) wiadomosc(s, `📊 Raport transferowy ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${opisRaportu(rt, zl)}.`); } // 2.1.19 P80 (obie kariery)
   koniecSezonuRynku(s); sezonKontraktow(s); // 2.0.2: wygasanie umów z agentami // generatorRynku: wykupy z wypożyczeń AI, bonusy z umów (przed zerowaniem statystyk)
   const tabele = s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId));
   const migEpoki = migawkaEpoki(s, tabele); // generator epoki: stan świata na koniec sezonu (porównanie po przejściu)
@@ -3486,7 +3491,7 @@ function uzupelnijKadreAI(s: StanGry, k: Klub) {
   const brakBR = () => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < 2;
   for (let i = 0; i < 6 && (k.zawodnicy.length < MIN_KADRA_AI || brakBR()); i++) {
     const poz: import("./types").Pozycja = brakBR() ? "BR" : wybierz(KADRA);
-    const idx = indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
+    const idx = !wolnoRejestrowac(s, k.id) ? -1 : indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
     if (idx >= 0) {
       const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
       zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
@@ -3552,7 +3557,7 @@ export function rynekAI(s: StanGry, skala = 1) {
 
 /** Wypożyczenie AI→AI „na ogranie”: zawodnik zostaje własnością klubu macierzystego, wraca po sezonie. */
 function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
-  if (!wolnoWypozyczycAI(s, z, seller, buyer)) return; // rynekTransferowy: limity wypożyczeń FIFA/PZPN także dla klubów AI
+  if (!wolnoWypozyczycAI(s, z, seller, buyer) || !wolnoRejestrowac(s, buyer.id, z)) return; // 2.1.19: zakaz rejestracji (nadzorFinansowy) // rynekTransferowy: limity wypożyczeń FIFA/PZPN także dla klubów AI
   seller.zawodnicy = seller.zawodnicy.filter((x) => x !== z.id);
   z.klubId = buyer.id; buyer.zawodnicy.push(z.id);
   z.macierzysty = seller.id; z.wypozyczenieDo = s.sezon;
@@ -3580,7 +3585,7 @@ function powrotyWeteranow(s: StanGry, kluby: Klub[]) {
   for (const z of Object.values(s.zawodnicy)) {
     if (z.wiek < 33 || !z.wychowanek || !z.klubId || z.klubId === s.mojKlub || z.macierzysty || !szansa(0.15)) continue;
     const obecny = s.kluby[z.klubId]; const dom = kluby.find((k) => k.nazwa === z.wychowanek);
-    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1) continue;
+    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1 || !wolnoRejestrowac(s, dom.id, z)) continue;
     obecny.zawodnicy = obecny.zawodnicy.filter((x) => x !== z.id);
     z.klubId = dom.id; dom.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, dom.poziom);
     z.kontraktTyp = kontraktTyp(dom.poziom); z.kontraktDo = koniecUmowy(s, 1, z.wiek);
@@ -4460,6 +4465,7 @@ export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, p
   if (!z || !cel || z.klubId !== moj.id) return "Wypożyczenie nieaktualne.";
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
   if (moj.zawodnicy.length <= 15) return "Za mała kadra, żeby wypożyczać (min 15).";
+  { const zr = zakazRejestracji(s, cel.id, z); if (zr) return `${cel.nazwa}: ${zr}`; } // 2.1.19
   { const l = limitWypozyczen(s, moj.id, cel.id, z, "z"); if (l) return l; }
   // Dopłata: gdy wypożyczasz do niższej (biedniejszej) ligi, pokrywasz część pensji.
   const proc = procKlubu != null ? Math.max(0, Math.min(1, 1 - procKlubu / 100)) : doplataProc(moj.poziom, cel.poziom);

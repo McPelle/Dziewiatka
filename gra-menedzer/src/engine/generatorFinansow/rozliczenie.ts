@@ -166,16 +166,30 @@ export function karaZaDlug(s: StanGry, k: Klub): number {
   return d > 0.7 ? 9 : d > 0.4 ? 6 : d > 0.2 ? 3 : 0;
 }
 
-/** Przełom sezonów (przed karami PZPN): klauzule spadkowe w kontraktach AI i ratowanie zadłużonych klubów AI —
- *  gmina oddłuża klub, właściciel umarza pożyczki, nowy sponsor, sprzedaż zawodników. Zwraca liczbę uratowanych. */
+/** Przełom sezonów (przed karami PZPN): klauzule spadkowe w kontraktach AI i ratowanie zadłużonych klubów —
+ *  gmina oddłuża klub, właściciel umarza pożyczki, nowy sponsor. 2.1.19: ratunek to JEDEN model dla każdego klubu
+ *  (także klubu gracza w obu karierach): dług ≥ 12% rocznych przychodów, szansa wg typu właściciela i jego gotowości,
+ *  pokrycie 50–100% długu, los z hasza (klub, sezon) — bez losowania silnika. Opis: generatorFinansow/README.md.
+ *  Obniżki pensji po spadku: kluby AI tutaj; klub gracza — zapisami umów (kontrakty/zapisy: obnizkaPoSpadku). Zwraca liczbę uratowanych. */
+const NAZWA_RATUNKU: Record<string, string> = { samorzad: "Samorząd (właściciel klubu)", inwestor: "Inwestor", spolka: "Akcjonariusze spółki", stowarzyszenie: "Zarząd stowarzyszenia ze sponsorami" };
+/** 2.1.19: model ratunku (jeden dla każdego klubu): kwota pokrycia długu albo 0. Dług ≥ 12% rocznych przychodów planu;
+ *  szansa wg typu właściciela × gotowość; pokrycie 50–100%; los z hasza (klub, sezon). */
+export function ratunekKlubu(s: StanGry, k: Klub, b: { przychodyRazem: number; wlasciciel: string; gotowosc: number }): number {
+  if (k.kasa >= 0) return 0;
+  const dlug = -k.kasa; if (dlug / Math.max(1000, b.przychodyRazem) < 0.12) return 0;
+  const szansa = ({ samorzad: 0.55, inwestor: 0.45, spolka: 0.4, stowarzyszenie: 0.3 } as Record<string, number>)[b.wlasciciel] * (0.7 + 0.5 * b.gotowosc);
+  if ((haszDna(`ratunek:${k.id}:${s.sezon}`) % 10000) / 10000 >= szansa) return 0;
+  return Math.round(dlug * (0.5 + 0.5 * ((haszDna(`ratunek2:${k.id}:${s.sezon}`) % 1000) / 1000)));
+}
 export function przelomSezonuFinanse(s: StanGry): number {
   let ile = 0;
   for (const k of Object.values(s.kluby)) {
-    if (k.id === s.mojKlub || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
+    if (k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
+    const gracz = k.id === s.mojKlub;
     const typ = placeTypowe(s, k);
     const place = placeKlubu(s, k) * kolejekKlubu(s, k);
     // klauzula spadkowa / renegocjacja: kadra opłacana ponad stan szczebla (np. po spadku) — pensje schodzą ku stawkom ligi
-    if (place > typ * 1.45) {
+    if (!gracz && place > typ * 1.45) {
       for (const id of k.zawodnicy) {
         const z = s.zawodnicy[id]; if (!z) continue;
         const docel = pensjaDla(z.umiej, k.poziom) * 1.15;
@@ -183,14 +197,10 @@ export function przelomSezonuFinanse(s: StanGry): number {
       }
     }
     if (k.kasa >= 0) continue;
-    const b = budzetKlubu(s, k);
-    const dlug = -k.kasa, wzgl = dlug / Math.max(1000, b.przychodyRazem);
-    if (wzgl < 0.12) continue;
-    const szansa = { samorzad: 0.55, inwestor: 0.45, spolka: 0.4, stowarzyszenie: 0.3 }[b.wlasciciel] * (0.7 + 0.5 * b.gotowosc);
-    const los = (haszDna(`ratunek:${k.id}:${s.sezon}`) % 10000) / 10000;
-    if (los < szansa) {
-      const czesc = 0.5 + 0.5 * ((haszDna(`ratunek2:${k.id}:${s.sezon}`) % 1000) / 1000);
-      k.kasa += Math.round(dlug * czesc);
+    const kw = ratunekKlubu(s, k, budzetKlubu(s, k));
+    if (kw > 0) {
+      k.kasa += kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, kw, "wlasciciel");
+      if (gracz) wiad(s, `🏛️ ${NAZWA_RATUNKU[budzetKlubu(s, k).wlasciciel]} pokrywa część zadłużenia klubu (${zl(kw)}) — ten sam ratunek przysługuje każdemu klubowi w podobnej sytuacji.`);
       ile++;
     }
   }

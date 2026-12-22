@@ -19,7 +19,10 @@ import { wiescK } from "./stan";
 import { oknoKlubu } from "./przepisy";
 import { poZmianieKlubu } from "./haki";
 import { zapiszTransfer } from "../rejestrTransferow";
+import { ksieguj } from "../ksiegaFinansow/ksiega";
 
+export type FormaUmowy = "praca" | "zlecenie" | "dzialalnosc";
+export const NAZWA_FORMY: Record<FormaUmowy, string> = { praca: "umowa o pracę", zlecenie: "umowa zlecenia (cywilnoprawna)", dzialalnosc: "kontrakt B2B (działalność gospodarcza)" };
 export type Swiadczenie = "mieszkanie" | "samochod" | "praca";
 export const NAZWA_SWIADCZENIA: Record<Swiadczenie, string> = { mieszkanie: "mieszkanie od klubu", samochod: "samochód służbowy", praca: "praca u sponsora" };
 export const NAZWA_HP: Record<Klauzula, string> = { dozwolone: "gra dozwolona", zaZgoda: "za zgodą klubu", zakaz: "zakaz" };
@@ -37,12 +40,15 @@ export interface ZapisyUmowy {
   swiadczenia?: Swiadczenie[];
   /** umowa szkoleniowa: nauka / internat (juniorzy) */ szkola?: boolean;
   /** zł za każdy pełny sezon w klubie */ premiaLojalnosc?: number;
+  /** 2.1.19 P76: zł za każdy punkt ligowy klubu w meczu, w którym zawodnik zagrał (wynagrodzenie dodatkowe — PZPN VI/90 art. 7 ust. 1 b) */ premiaPunkt?: number;
+  /** 2.1.19 P77: forma umowy (o pracę / zlecenie / działalność) — wpływ na netto (PIT, ZUS) */ formaUmowy?: FormaUmowy;
+  /** 2.1.19 P77: część wynagrodzenia jako licencja na wizerunek (%) — zasady wizerunku w kontrakcie: PZPN VI/90 art. 7 ust. 4 f */ wizerunekProc?: number;
   /** TYLKO oczekiwania zawodnika: jak bardzo zależy mu na zapisie o hali i plaży (0–1) */ wagaHP?: number;
 }
 /** Zapisy w kontrakcie zawodnika (z klubem, z którym je podpisał). */
-export type ZapisyZawodnika = Omit<ZapisyUmowy, "wagaHP"> & { klubId: string; od: number; /** sezon, do którego końca okna działa klauzula odejścia */ odejscieDo?: number };
+export type ZapisyZawodnika = Omit<ZapisyUmowy, "wagaHP"> & { klubId: string; od: number; /** sezon, do którego końca okna działa klauzula odejścia */ odejscieDo?: number; /** licznik występów przy ostatnim rozliczeniu premii za punkty */ mLicz?: number };
 
-const POLA: (keyof ZapisyUmowy)[] = ["halaPlaza", "premiaAwans", "premiaUtrzymanie", "wystepyProg", "wystepyKwota", "obnizkaPoSpadku", "odejsciePoSpadku", "swiadczenia", "szkola", "premiaLojalnosc"];
+const POLA: (keyof ZapisyUmowy)[] = ["halaPlaza", "premiaAwans", "premiaUtrzymanie", "wystepyProg", "wystepyKwota", "obnizkaPoSpadku", "odejsciePoSpadku", "swiadczenia", "szkola", "premiaLojalnosc", "premiaPunkt", "formaUmowy", "wizerunekProc"];
 
 /** MODEL (README kontraktów): widełki zapisów wg szczebla. Kwoty w pensjach za kolejkę (pk); świadczenia — ułamek pensji. */
 export const MODEL_ZAPISOW = {
@@ -50,6 +56,8 @@ export const MODEL_ZAPISOW = {
   utrzymaniePk: 2,
   wystepyPk: 2, wystepyUdzial: 0.5, // próg: połowa kolejek ligi
   lojalnoscPk: 1,
+  punktPk: 0.1,          // 2.1.19 P76: premia za punkt — 10% pensji za kolejkę (model gry)
+  wizerunekMax: (poziom: number) => (poziom <= 2 ? 20 : poziom <= 3 ? 10 : 0), // 2.1.19 P77: % pensji jako licencja wizerunku (model gry)
   obnizka: (poziom: number) => (poziom <= 2 ? 30 : poziom <= 4 ? 25 : 20), // % pensji po spadku
   swiadczenieWartosc: { mieszkanie: 0.15, samochod: 0.06, praca: 0.12 } as Record<Swiadczenie, number>, // dla zawodnika
   swiadczenieKoszt: { mieszkanie: 0.15, samochod: 0.06, praca: 0.02 } as Record<Swiadczenie, number>,   // dla klubu (praca — płaci sponsor)
@@ -109,6 +117,9 @@ export function zapisyKlubu(s: StanGry, z: Zawodnik, klubId: string, pensja: num
     max.premiaUtrzymanie = r10(pensja * MODEL_ZAPISOW.utrzymaniePk);
     max.wystepyProg = Math.round(kolejekLigi(s, p) * MODEL_ZAPISOW.wystepyUdzial); max.wystepyKwota = r10(pensja * MODEL_ZAPISOW.wystepyPk);
     max.premiaLojalnosc = r10(pensja * MODEL_ZAPISOW.lojalnoscPk);
+    max.premiaPunkt = r10(pensja * MODEL_ZAPISOW.punktPk);
+    start.formaUmowy = p <= 3 ? "praca" : "zlecenie"; max.formaUmowy = start.formaUmowy;
+    if (MODEL_ZAPISOW.wizerunekMax(p)) max.wizerunekProc = MODEL_ZAPISOW.wizerunekMax(p);
     if (p >= 2 && p <= 5) { start.obnizkaPoSpadku = MODEL_ZAPISOW.obnizka(p); max.obnizkaPoSpadku = 0; }
   }
   if (p >= MODEL_ZAPISOW.swiadczeniaOdPoziomu) {
@@ -131,7 +142,7 @@ export function ocenaZapisow(p: WarunkiKontraktu, w: WarunkiKontraktu): number {
     const d = RANGA_HP[p.halaPlaza ?? w.halaPlaza ?? "zaZgoda"] - RANGA_HP[w.halaPlaza ?? "zaZgoda"];
     o += d < 0 ? d * (w.wagaHP ?? 0.02) : Math.min(0.01, d * 0.005);
   }
-  const kw = (x: WarunkiKontraktu) => (x.premiaAwans ?? 0) * 0.25 + (x.premiaUtrzymanie ?? 0) * 0.6 + (x.wystepyKwota ?? 0) * 0.5 + (x.premiaLojalnosc ?? 0) * 0.9;
+  const kw = (x: WarunkiKontraktu) => (x.premiaAwans ?? 0) * 0.25 + (x.premiaUtrzymanie ?? 0) * 0.6 + (x.wystepyKwota ?? 0) * 0.5 + (x.premiaLojalnosc ?? 0) * 0.9 + (x.premiaPunkt ?? 0) * 12; // ~12 pkt w meczach z udziałem zawodnika na sezon (model)
   o += (kw(p) - kw(w)) / (baza * 20);
   o -= ((p.obnizkaPoSpadku ?? 0) - (w.obnizkaPoSpadku ?? 0)) / 100 * 0.15;
   o += ((p.odejsciePoSpadku ? 1 : 0) - (w.odejsciePoSpadku ? 1 : 0)) * 0.02;
@@ -161,6 +172,9 @@ export function opisZapisow(w: ZapisyUmowy): string[] {
   if (w.premiaUtrzymanie) t.push(`premia za utrzymanie ${zl(w.premiaUtrzymanie)}`);
   if (w.wystepyKwota && w.wystepyProg) t.push(`premia ${zl(w.wystepyKwota)} za ${w.wystepyProg}+ występów w sezonie`);
   if (w.premiaLojalnosc) t.push(`premia lojalnościowa ${zl(w.premiaLojalnosc)} za sezon`);
+  if (w.premiaPunkt) t.push(`premia ${zl(w.premiaPunkt)} za każdy punkt w meczu z udziałem zawodnika`);
+  if (w.formaUmowy) t.push(NAZWA_FORMY[w.formaUmowy]);
+  if (w.wizerunekProc) t.push(`wizerunek: ${w.wizerunekProc}% wynagrodzenia jako licencja`);
   if (w.obnizkaPoSpadku) t.push(`po spadku pensja −${w.obnizkaPoSpadku}%`);
   if (w.odejsciePoSpadku) t.push("po spadku możliwe odejście bez odstępnego");
   for (const x of w.swiadczenia ?? []) t.push(NAZWA_SWIADCZENIA[x]);
@@ -198,7 +212,7 @@ export function rozliczZapisySezonu(s: StanGry, m: MigawkaZapisow, czyGracz: (zi
     const awans = k.poziom < x.poziom, spadek = k.poziom > x.poziom;
     const gracz = czyGracz(zid); const mojKlub = k.id === s.mojKlub;
     const plac = (kw: number, opis: string) => {
-      if (kw <= 0) return; k.kasa -= kw; z.morale = Math.min(100, z.morale + 2);
+      if (kw <= 0) return; k.kasa -= kw; z.morale = Math.min(100, z.morale + 2); if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, -kw, "premie"); // 2.1.19 P76: z księgi
       const p = s.kontrakty?.portfele?.[zid];
       if (p) { p.saldo += kw; const w = p.sezony.find((y) => y.sezon === s.sezon) ?? (p.sezony.push({ sezon: s.sezon, pensje: 0, premie: 0, inne: 0 }), p.sezony[p.sezony.length - 1]); w.premie += kw; }
       if (gracz) wiescK(s, zid, "💰", `${opis} z umowy: ${zl(kw)}.`);
@@ -280,4 +294,36 @@ export function decyzjaAneksuAI(s: StanGry, z: Zawodnik): boolean {
 /** Widok zapisów dla karty umowy (oba tryby). */
 export function zapisyDlaUI(z: Zawodnik): { opis: string[]; odejscie: boolean; zapisy?: ZapisyZawodnika } {
   const x = zapisyZawodnika(z); return { opis: x ? opisZapisow(x) : [], odejscie: !!x?.odejsciePoSpadku && x.odejscieDo != null, zapisy: x };
+}
+
+/** 2.1.19 P76: premie za punkty — po kolejce ligi, każdy klub (gracz i AI) płaci zawodnikom z zapisem `premiaPunkt`,
+ *  którzy zagrali w tym meczu (licznik występów wzrósł od ostatniego rozliczenia). Księguje „premie”. Zwraca sumę klubu gracza. */
+export function premiePunktoweKolejki(s: StanGry, wyniki: readonly { dom: string; gosc: string; gd: number; gg: number; walkower?: boolean }[]): number {
+  let mojaSuma = 0;
+  for (const w of wyniki) {
+    for (const [id, pkt] of [[w.dom, w.gd > w.gg ? 3 : w.gd === w.gg ? 1 : 0], [w.gosc, w.gg > w.gd ? 3 : w.gd === w.gg ? 1 : 0]] as [string, number][]) {
+      const k = s.kluby[id]; if (!k) continue;
+      for (const zid of k.zawodnicy) {
+        const z = s.zawodnicy[zid]; const x = z && zapisyZawodnika(z); if (!x?.premiaPunkt) continue;
+        const zagral = (z.mecze ?? 0) > (x.mLicz ?? 0); x.mLicz = z.mecze ?? 0;
+        if (!zagral || !pkt || w.walkower) continue;
+        const kw = x.premiaPunkt * pkt; k.kasa -= kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, -kw, "premie");
+        const p = s.kontrakty?.portfele?.[zid]; if (p) { p.saldo += kw; p.premie += kw; }
+        if (k.id === s.mojKlub) mojaSuma += kw;
+      }
+    }
+  }
+  return mojaSuma;
+}
+
+/** 2.1.19 P77: rozbicie wynagrodzenia rocznego wg formy umowy. PIT: skala art. 27 ust. 1 (12% z kwotą zmniejszającą 3600 zł,
+ *  32% ponad 120 000 zł), działalność — 19% (art. 30c ust. 1); ZUS zawodnika przy umowie o pracę i zleceniu: emerytalne 9,76%
+ *  (połowa z 19,52%), rentowe 1,5%, chorobowe 2,45% — przy zleceniu chorobowe dobrowolne, gra go nie liczy (ustawa o s.u.s. art. 11 ust. 2, 16, 22). Uproszczenie: bez składki zdrowotnej,
+ *  kosztów uzyskania przychodu i stałego ZUS przedsiębiorcy. Licencja na wizerunek — osobna część kwoty, ten sam podatek. */
+export function rozbicieWynagrodzenia(bruttoRok: number, forma: FormaUmowy = "praca", wizerunekProc = 0): { brutto: number; wizerunek: number; zus: number; pit: number; netto: number } {
+  const b = Math.max(0, bruttoRok); const wiz = Math.round(b * wizerunekProc / 100);
+  const zus = forma === "dzialalnosc" ? 0 : Math.round(b * (forma === "zlecenie" ? 0.1126 : 0.1371)); // zlecenie: chorobowe dobrowolne (art. 11 ust. 2)
+  const pdst = Math.max(0, b - zus);
+  const pit = forma === "dzialalnosc" ? Math.round(pdst * 0.19) : Math.max(0, Math.round(pdst <= 120_000 ? pdst * 0.12 - 3600 : 10_800 + (pdst - 120_000) * 0.32));
+  return { brutto: b, wizerunek: wiz, zus, pit, netto: b - zus - pit };
 }

@@ -18,7 +18,8 @@ import type { Klub, StanGry, Zawodnik } from "../types";
 import { dataGry } from "../extranet";
 import { oknoWDniu } from "../generatorRynku/okna";
 import { wycofajDruzyne } from "../zgloszenie";
-import { punktyF09 } from "../przepisyPzpn/licencjaCykl"; // widełki pkt 6.2.4 f (WIDELKI_KAR_LICENCYJNYCH)
+import { punktyF09 } from "../przepisyPzpn/licencjaCykl";
+import { koniecPracyTreneraPoUpadlosci } from "./trener"; // widełki pkt 6.2.4 f (WIDELKI_KAR_LICENCYJNYCH)
 
 const DZIEN = 86_400_000;
 export const RSTP = { zwlokaDni: 30, wezwanieDni: 10, zaplataDni: 45, maxOkresow: 3 } as const;
@@ -64,6 +65,8 @@ export function zakazRejestracji(s: StanGry, klubId: string, z?: Zawodnik): stri
   if (st.zakazLic != null && st.zakazLic === rokLic(s)) return "Zakaz transferów — środek kontroli Komisji ds. Licencji Klubowych PZPN (nadzór finansowy), do końca sezonu licencyjnego lub spłaty zaległości.";
   return null;
 }
+/** Skrót dla ścieżek pozyskania AI i gracza: czy klub może dziś zarejestrować tego zawodnika. */
+export const wolnoRejestrowac = (s: StanGry, klubId: string, z?: Zawodnik) => !zakazRejestracji(s, klubId, z);
 /** Sezon licencyjny trwa od 1 lipca do 30 czerwca — rok jesieni. */
 function rokLic(s: StanGry, d = dataGry(s)): number { return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; }
 
@@ -142,6 +145,7 @@ export function krokKlubu(s: StanGry, k: Klub, dzis: number): void {
       u.etap = "upadlosc"; u.od = dzis;
       const opis = k.wycofanaZRozgrywek == null ? wycofajDruzyne(s, k.id, "upadłość likwidacyjna — licencja wygasła") : "";
       msgKlub(s, k, `💥 Układ nie został wykonany w ${UPADLOSC.ukladMiesiecy} miesięcy — sąd ogłosił upadłość likwidacyjną, licencja wygasła. ${opis}`.trim());
+      if (k.id === s.mojKlub) { const t = koniecPracyTreneraPoUpadlosci(s, k.nazwa); if (t) msgKlub(s, k, t); } // 2.1.19: kariera menedżera — KP art. 41[1], 36
     }
   } else if (u.etap === "upadlosc" && splacone(k)) { delete st.upad; delete st.od; delete st.wezwanie; delete st.decyzja; delete st.zakaz; }
 }

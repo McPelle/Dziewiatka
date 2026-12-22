@@ -3018,7 +3018,7 @@ async function sekcja71StrojeUltra() {
 }
 
 async function sekcja85NadzorFinansowy() {
-  console.log("\n85. 2.1.18 — P24 zakaz rejestracji za długi (RSTP FIFA 12bis/24), P83 nadzór finansowy licencji (PLE 12.19–12.20), P82 restrukturyzacja/upadłość — gracz = AI");
+  console.log("\n85. 2.1.18–2.1.19 — P24 zakaz rejestracji za długi (RSTP FIFA 12bis/24), P83 nadzór finansowy licencji (PLE 12.19–12.20), P82 restrukturyzacja/upadłość — gracz = AI");
   const NF = await import("../../src/engine/nadzorFinansowy");
   const KL = await import("../../src/engine/kadryLimity/zgloszenie");
   const DZ = 86_400_000;
@@ -3076,6 +3076,66 @@ async function sekcja85NadzorFinansowy() {
   ok(!/W\.zakazTransferow = true/.test(czytaj("src/engine/wydzialGier.ts")), "brak osobnej, natychmiastowej ścieżki zakazu tylko dla klubu gracza");
   ok(/!zakazRejestracji\(s, k\.id\)/.test(czytaj("src/engine/sezon.ts")), "rynek AI (sezon.ts): kupiec z zakazem rejestracji odpada");
   ok(!/f09 !== s\.sezon/.test(czytaj("src/engine/przepisyPzpn/licencjaCykl.ts")), "F.09 nie jest już liczone osobno tylko dla klubu gracza");
+  // ——— 2.1.19 ———
+  ok(!!g.s.zwolniony && g.s.powodWolny === "wygasl" && !a.s.zwolniony, "upadłość klubu gracza (menedżer): syndyk wypowiada umowę trenera (KP art. 41[1]) — trener wolny, z ofertami jak po wygaśnięciu; klub AI — bez wpływu na gracza");
+  {
+    const TR = await import("../../src/engine/nadzorFinansowy/trener");
+    ok(TR.wypowiedzenieTygodnie(0.2) === 2 && TR.wypowiedzenieTygodnie(1) === 4 && TR.wypowiedzenieTygodnie(5) === 4 && TR.wypowiedzenieTygodnie(5, false) === 13, "KP art. 36 § 1 i 36[1]: okres wypowiedzenia wg stażu, przy upadłości 3 mies. skrócone do 1");
+  }
+  // wszystkie ścieżki pozyskania AI przez zakaz rejestracji
+  for (const [plik, re] of [["src/engine/sezon.ts", /indeksWolnegoAI\(s, k, \(z\) => !z\.klubId[\s\S]{0,0}/], ["src/engine/kadryLimity/ai.ts", /!wolnoRejestrowac\(s, c\.id, z\)/], ["src/engine/kadryLimity/ai.ts", /!wolnoRejestrowac\(s, k\.id\)\) return false/], ["src/engine/generatorRynku/index.ts", /wolnoRejestrowac\(s, kupiec\.id, z\)/], ["src/engine/generatorRynku/zagranica.ts", /wolnoRejestrowac\(s, k\.id\)\) return null/], ["src/engine/kontrakty/przepisy.ts", /wolnoRejestrowac\(s, klubId, z\)/]] as [string, RegExp][])
+    ok(re.test(czytaj(plik)), `ścieżka pozyskania AI z kontrolą zakazu rejestracji: ${plik}`);
+  ok(/!wolnoRejestrowac\(s, k\.id\) \? -1 : indeksWolnegoAI/.test(czytaj("src/engine/sezon.ts")) && /!wolnoRejestrowac\(s, buyer\.id, z\)/.test(czytaj("src/engine/sezon.ts")) && /!wolnoRejestrowac\(s, dom\.id, z\)/.test(czytaj("src/engine/sezon.ts")), "sezon.ts: wolni (przelomKadrAI → uzupelnijKadreAI), wypożyczenia AI i powroty weteranów — przez zakaz rejestracji");
+  {
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; (s as { nadzorFin?: unknown }).nadzorFin = undefined; rozpocznij(s, inny.id);
+    NF.stanNF(s).kluby[klub.id] = { zakaz: { od: 0, pelne: 0, trwa: true, okno: false } };
+    const RY = await import("../../src/engine/generatorRynku");
+    const ZG = await import("../../src/engine/generatorRynku/zagranica");
+    const LOS = await import("../../src/engine/generatorRynku/los");
+    const sprz = Object.values(s.kluby).find((k) => k.poziom === 4 && k.id !== klub.id && !k.rezerwaDla && k.zawodnicy.length > 16)!;
+    ok(RY.transferRynkuAI(s, s.zawodnicy[sprz.zawodnicy[0]], sprz, s.kluby[klub.id]) === null && ZG.przyjazdZZagranicy(s, s.kluby[klub.id], LOS.losStaly("t85")) === null, "rynek AI i przyjazdy z zagranicy: klub z zakazem nie rejestruje nikogo");
+  }
+  // przelomSezonuFinanse — jeden model ratunku dla klubu gracza i AI
+  {
+    const GF0 = await import("../../src/engine/generatorFinansow");
+    const r = (gracz: boolean, sz: number) => { const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, gracz ? klub.id : inny.id); s.sezon = sz; const k = s.kluby[klub.id]; k.kasa = -3_000_000; return GF0.ratunekKlubu(s, k, { przychodyRazem: 4_000_000, wlasciciel: "samorzad", gotowosc: 0.8 }); };
+    const wyn = [2026, 2027, 2028, 2029, 2030, 2031].map((sz) => [r(true, sz), r(false, sz)]);
+    ok(wyn.every(([x, y]) => x === y) && wyn.some(([x]) => x > 0) && wyn.some(([x]) => x === 0), `ratunek zadłużonego klubu: jeden model dla klubu gracza i AI (${wyn.map(([x, y]) => `${x}/${y}`).join(", ")})`);
+    ok(/const kw = ratunekKlubu\(s, k, budzetKlubu\(s, k\)\)/.test(czytaj("src/engine/generatorFinansow/rozliczenie.ts")), "przelomSezonuFinanse: ratunek z ratunekKlubu dla każdego klubu");
+    ok(!/k\.id === s\.mojKlub \|\| k\.pozaLiga/.test(czytaj("src/engine/generatorFinansow/rozliczenie.ts")), "przelomSezonuFinanse nie pomija klubu gracza");
+  }
+  ok(/przejmijKlub\(s, w\[0\]\)/.test(czytaj("scripts/ekonomia-rownowaga/tester.ts")), "ekonomia-rownowaga/tester: przejmijKlub dostaje id klubu (lista id), nie .id");
+  // P76 premie za punkty — każdy klub, z księgi
+  {
+    const ZP = await import("../../src/engine/kontrakty/zapisy");
+    const p76 = (gracz: boolean) => {
+      const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, gracz ? klub.id : inny.id);
+      const k = s.kluby[klub.id]; const z = s.zawodnicy[k.zawodnicy[0]]; z.zapisy = { klubId: k.id, od: s.sezon, premiaPunkt: 500, mLicz: z.mecze }; z.mecze += 1;
+      const k0 = k.kasa; ZP.premiePunktoweKolejki(s, [{ dom: k.id, gosc: "x", gd: 2, gg: 0 }]); const d1 = k0 - k.kasa;
+      ZP.premiePunktoweKolejki(s, [{ dom: k.id, gosc: "x", gd: 1, gg: 1 }]); return [d1, k0 - k.kasa];
+    };
+    ok(JSON.stringify(p76(true)) === JSON.stringify(p76(false)) && p76(false)[0] === 1500 && p76(false)[1] === 1500, "P76: premia za punkt (3 pkt × 500 zł) tylko za mecz z udziałem zawodnika — klub gracza = AI");
+    ok(/ksieguj\(s, k\.id, -kw, "premie"\)/.test(czytaj("src/engine/sezon.ts")) && /ksieguj\(s, k\.id, -kw, "premie"\)/.test(czytaj("src/engine/kontrakty/zapisy.ts")), "P76: premie za gole/występy, awans, utrzymanie i punkty — wszystkie kluby, księgowane jako „premie”");
+    // P77
+    const a77 = ZP.rozbicieWynagrodzenia(100_000, "praca", 20), b77 = ZP.rozbicieWynagrodzenia(100_000, "dzialalnosc"), c77 = ZP.rozbicieWynagrodzenia(200_000, "zlecenie");
+    ok(a77.zus === 13_710 && a77.pit === 6755 && a77.wizerunek === 20_000 && b77.zus === 0 && b77.pit === 19_000 && c77.zus === 22_520 && c77.pit === Math.round(10_800 + (200_000 - 22_520 - 120_000) * 0.32), "P77: netto wg formy umowy — PIT art. 27 (12%/32%, 3600 zł), art. 30c (19%), ZUS zawodnika 13,71% (zlecenie 11,26% — chorobowe dobrowolne); wizerunek jako osobna część");
+    ok(ZP.opisZapisow({ formaUmowy: "zlecenie", wizerunekProc: 10, premiaPunkt: 300 }).length === 3, "P76/P77: zapisy (premia za punkt, forma umowy, wizerunek) w karcie umowy obu karier");
+  }
+  // P80 raport transferowy — ten sam dla klubu gracza i AI
+  {
+    const RT = await import("../../src/engine/raportTransferowy");
+    const RJ = await import("../../src/engine/rejestrTransferow");
+    const p80 = (gracz: boolean) => {
+      const s = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(s, gracz ? klub.id : inny.id); s.rejTr = { kluby: [], w: [] };
+      const k = s.kluby[klub.id]; const [a1, a2] = k.zawodnicy.map((id) => s.zawodnicy[id]);
+      RJ.zapiszTransfer(s, a1, "Inny", k.nazwa, "kupno", 100_000); RJ.zapiszTransfer(s, a1, k.nazwa, "Kupiec", "kupno", 150_000);
+      RJ.zapiszTransfer(s, a2, undefined, k.nazwa, "akademia"); RJ.zapiszTransfer(s, a2, k.nazwa, "Kupiec", "kupno", 80_000);
+      const r = RT.raportTransferowy(s, k.id)!; return { r: { ...r }, t: RT.opisRaportu(r, (n) => String(n)) };
+    };
+    const g80 = p80(true), a80 = p80(false);
+    ok(JSON.stringify(g80) === JSON.stringify(a80), "P80: raport transferowy identyczny dla klubu gracza i AI");
+    ok(a80.r.saldo === 130_000 && a80.r.roi[0]?.roi === 50 && a80.r.wychowankowieSuma === 80_000 && !!a80.r.liga && a80.r.liga.miejsceSalda >= 1, "P80: saldo, zwrot z inwestycji (+50%), odsprzedaż wychowanków, porównanie z ligą");
+  }
   // P92: klub postaci w karierze zawodnika — ten sam hamulec akumulacji co kluby AI
   const GF = await import("../../src/engine/generatorFinansow");
   ok(GF.hamulecNadwyzki({ kasa: 2_000_000 } as never, 1_000_000) > 0 && GF.hamulecNadwyzki({ kasa: 200_000 } as never, 1_000_000) === 0, "hamulec nadwyżki: powyżej 25% budżetu część kasy idzie w inwestycje");

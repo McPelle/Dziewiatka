@@ -7,6 +7,7 @@
 // Chronieni: bramkarze i minimum pozycji (2 BR, 5 OBR, 5 POM, 3 NAP), młodzieżowcy potrzebni do wymogu szczebla, zawodnicy
 // wypożyczeni do klubu, zawodnicy z prawami gracza (pierwokup/odkup) i ci, z którymi gracz negocjuje.
 // Deterministycznie: los z klucza (klub, sezon, dzień). Liczniki STAT_KADR — dla testera (nie są zapisywane).
+import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
 import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
 import { zespolyKlubu, nrZespolu } from "../rezerwy";
@@ -51,6 +52,7 @@ function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number, zKlubem
     if (c.poziom < k.poziom + od || c.poziom > k.poziom + doP) continue;
     if (c.poziom >= 4 && (c.woj ?? "") !== (k.woj ?? "")) continue;
     if (wolne(s, c) < 2) continue;
+    if (!wolnoRejestrowac(s, c.id, z)) continue; // 2.1.19: zakaz rejestracji (nadzorFinansowy) — wypożyczenie i sprzedaż AI
     if (c.zawodnicy.length >= przepisyKadry(s, c.poziom).celAI && c.poziom >= 4) continue;
     out.push(c);
   }
@@ -198,7 +200,7 @@ function* porzadkujKadreAIEtapami(s: StanGry, k: Klub, cel: number, okno: boolea
 /** Klub AI z za wąską kadrą dobiera wolnego zawodnika pasującego do szczebla (najpierw brakująca pozycja). */
 function dobierzWolnego(s: StanGry, k: Klub): boolean {
   const p = przepisyKadry(s, k.poziom);
-  if (k.zawodnicy.length >= p.celAI || (k.kasa ?? 0) <= 0) return false;
+  if (k.zawodnicy.length >= p.celAI || (k.kasa ?? 0) <= 0 || !wolnoRejestrowac(s, k.id)) return false; // 2.1.19: klub z zakazem nie bierze wolnych
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const brak = (Object.keys(MIN_POZ) as Pozycja[]).find((poz) => kadra.filter((x) => x.poz === poz).length < MIN_POZ[poz] + 1);
   const lo = zakresUmiej(k.poziom)[0] - 3;

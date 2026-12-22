@@ -35,3 +35,19 @@ w `przepisyPzpn/licencjaCykl.ts` (1. i 2. Liga: bez odczytanych widełek → 1 p
 * Upadłość: drużyna wycofana z rozgrywek (`wycofajDruzyne`, skutki wg `przepisyKadrowe/wycofanie`); dług nie jest umarzany
   (RSTP art. 25 ust. 1 — następca sportowy odpowiada za długi), postępowanie kończy się przy saldzie ≥ 0.
 * Kryterium F.09 dla klubu gracza liczone dotąd w `licencjaCykl` — przeniesione tutaj (te same widełki, wszystkie kluby 1–4).
+
+## 2.1.19
+
+* **Każda ścieżka pozyskania przechodzi przez zakaz** (`wolnoRejestrowac` / `zakazRejestracji`): `kadryLimity/blokadaZgloszenia`
+  (gracz i rynek AI), kupcy i wypożyczenia AI, powroty weteranów i wolni zawodnicy w `uzupelnijKadreAI` (przełom kadr AI,
+  `przelomKadrAI`), `kadryLimity/ai` (dobór wolnych, wypożyczenie, sprzedaż), `generatorRynku` (`transferRynkuAI`, przyjazdy
+  z zagranicy), `kontrakty/przepisy.moznaZarejestrowac` (oferty w karierze zawodnika — czekają do zdjęcia zakazu), wypożyczenie
+  zawodnika gracza do klubu z zakazem. **Wyjątek (model gry, bez źródła):** zawodnik „z miejscowej drużyny” generowany, gdy kadra
+  spada poniżej minimum do protokołu (16, w tym 2 bramkarzy), oraz wychowanek z akademii — jak zawodnik już zarejestrowany
+  w klubie (RSTP art. 25 ust. 3 lit. d), żeby klub mógł wystawić drużynę.
+* **Trener po upadłości klubu gracza (kariera menedżera)** — `trener.ts`. Kodeks pracy (t.j. Dz.U. 2026 poz. 1245): art. 41[1] § 1
+  (przy upadłości bez ochrony przed wypowiedzeniem), art. 36 § 1 (okres wypowiedzenia wg stażu: 2 tyg. / 1 mies. / 3 mies.),
+  art. 36[1] § 1 (przy upadłości 3 mies. można skrócić do 1). Gra: syndyk wypowiada umowę ze zwolnieniem z obowiązku pracy,
+  trener od razu jest wolny (ekran bez klubu, oferty jak po wygaśnięciu kontraktu — bez winy trenera). Wynagrodzenie za okres
+  wypowiedzenia to wierzytelność w upadłości — gra niczego nie wypłaca (brak źródła, ile odzyska masa). Kariera zawodnika:
+  postać traci klub razem z kadrą (`wycofajDruzyne`).
