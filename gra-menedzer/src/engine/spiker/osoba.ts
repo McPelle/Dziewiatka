@@ -9,6 +9,8 @@ import { osobaSwiata, zapewnijLudziKlubu, type OsobaSwiata } from "../ludzieSwia
 import { osobaZKlucza } from "../generatorRozmow/osobowosc";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { OBSERWATORZY_ZPN, REALNI_ZPN } from "../../data/sedziowieZpnRealni";
+import { NARODOWOSCI } from "../../data/narodowosci";
+import { JEZYK_KRAJU as JEZYK_KRAJU_OS } from "./jezyki";
 
 export type StylSpikera = "showman" | "klasyczny" | "rzeczowy" | "ludowy" | "kibic";
 export type Naglosnienie = "pelne" | "skromne" | "megafon";
@@ -20,6 +22,8 @@ export interface SpikerKlubu {
   zwroty: { gol: string; doping: string; pozegnanie: string; brawa: string };
   /** wolontariusz klubu (najniższa klasa) */ wolontariusz: boolean;
   /** głos: stałe przesunięcie wysokości i tempa (ponad profil osoby z generatora głosów) */ glos: { ton: number; tempo: number };
+  /** S7: spiker gospodarza za granicą — miejscowy, mówi w języku kraju (klucz zestawu z jezyki.ts) */ jezyk?: string; kraj?: string;
+  /** S8 / test głosu: nagłośnienie tego meczu (filtr głosu) i mecz młodzieżowy (spokojny ton) — ustawia spikerMeczu */ naglosnienie?: Naglosnienie; mlodziez?: boolean;
 }
 export interface WarunkiNaglosnienia { naglosnienie: Naglosnienie; telebim: boolean; opis: string }
 
@@ -105,4 +109,42 @@ export function spikerKlubu(s: StanGry, klubId: string, poziom?: number): Spiker
     glos: { ton: Math.round(((cechy.temperament - 10.5) / 9.5) * 0.25 * 100) / 100, tempo: Math.round(((cechy.gadatliwosc - 10.5) / 9.5) * 0.08 * 100) / 100 },
   };
   mp.set(klucz, sp); return sp;
+}
+
+/** S7: spiker gospodarza za granicą — miejscowy (imię i nazwisko z puli kraju: dane narodowości gry, a gdy ich brak — imiona
+ *  i nazwiska zawodników tego kraju w świecie gry, łączone krzyżowo), z filtrem prawdziwych nazwisk i tą samą unikalnością
+ *  imienia i charakteru co spikerzy polskich klubów (wspólny rejestr profili). `klucz` — stadion/kadra gospodarza. */
+export function spikerObcy(s: StanGry, klucz: string, kraj: string, jezyk: string, klubId: string): SpikerKlubu {
+  const pid = `obcy:${klucz}`, P = profile(s), dna = haszDna(`spiker-obcy:${klucz}`) >>> 0;
+  let pr = P[pid];
+  if (!pr) {
+    // pule coraz szersze: dane narodowości kraju → zawodnicy kraju → zawodnicy krajów tego samego języka → zawodnicy z zagranicy
+    const zaw = Object.values(s.zawodnicy ?? {}) as { kraj?: string; imie: string; nazwisko: string }[];
+    const pula = (f: (k?: string) => boolean): [string[], string[]] => { const zz = zaw.filter((z) => f(z.kraj)); return [[...new Set(zz.map((z) => z.imie).filter(Boolean))], [...new Set(zz.map((z) => z.nazwisko).filter(Boolean))]]; };
+    const nar = NARODOWOSCI.find((x) => x.kraj === kraj && x.imiona.length && x.nazwiska.length);
+    const pule: [string[], string[]][] = [...(nar ? [[nar.imiona, nar.nazwiska] as [string[], string[]]] : []), pula((k) => k === kraj),
+      pula((k) => !!k && k !== "Polska" && JEZYK_KRAJU_OS[k] === jezyk), pula((k) => !!k && k !== "Polska")].filter(([a, b]) => a.length && b.length);
+    const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x);
+    const nazwy = new Set(inni.map((x) => norm(x.imie, x.nazwisko)));
+    let imie = "—", nazwisko = "—", jest = false;
+    for (const [pi, [im, na]] of pule.entries()) {
+      for (let n = 0; n < 200 && !jest; n++) {
+        const r = losDna(haszDna(`spiker-obcy-imie:${klucz}#${pi}#${n}`));
+        imie = im[Math.floor(r() * im.length) % im.length]; nazwisko = na[Math.floor(r() * na.length) % na.length];
+        jest = !nazwiskoPrawdziwe(s, imie, nazwisko) && !nazwy.has(norm(imie, nazwisko));
+      }
+      if (jest) break;
+    }
+    let n = 0, cechy = cechyZ(dna, 0);
+    while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(dna, ++n);
+    pr = P[pid] = { cechy, n, imie, nazwisko };
+  }
+  const cechy = pr.cechy, r = losDna(haszDna(`spiker-styl:${dna}#${pr.n}`));
+  const styl: StylSpikera = cechy.temperament >= 15 && cechy.humor >= 8 ? "showman" : cechy.patos >= 15 ? "klasyczny" : cechy.gadatliwosc <= 7 ? "rzeczowy" : STYLE[Math.floor(r() * STYLE.length) % STYLE.length];
+  return {
+    klubId, kto: `spiker-obcy:${klucz}:${dna}`, imie: pr.imie, nazwisko: pr.nazwisko, plec: "M", wiek: 30 + (dna % 25), dna, od: undefined,
+    cechy, styl, zwroty: zwrotySpikera(r, styl, s.kluby[klubId]?.nazwa ?? kraj), wolontariusz: false,
+    glos: { ton: Math.round(((cechy.temperament - 10.5) / 9.5) * 0.25 * 100) / 100, tempo: Math.round(((cechy.gadatliwosc - 10.5) / 9.5) * 0.08 * 100) / 100 },
+    jezyk, kraj,
+  };
 }

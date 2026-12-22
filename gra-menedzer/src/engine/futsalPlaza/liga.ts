@@ -79,7 +79,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   }
   const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(akum[0] || akum[1] ? { z10m: akum } : {}) };
   // plaża: remis rozstrzyga dogrywka i rzuty karne — tu: gol w dogrywce/karnych dla lepszej drużyny
-  if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol], ...cz };
+  if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol], ...cz, dk: true };
   return { a, b, ga, gb, data: L.terminy[kol], ...cz };
 }
 

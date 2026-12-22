@@ -6,3 +6,7 @@ export const subskrybujSpikera = (f: () => void) => { sluchacze.add(f); return (
 /** Domyślnie włączone. */
 export const napisySpikera = () => LS(KLUCZ) !== "0";
 export function ustawNapisySpikera(w: boolean) { try { localStorage.setItem(KLUCZ, w ? "1" : "0"); } catch { /* */ } sluchacze.forEach((f) => { try { f(); } catch { /* */ } }); }
+// S7: polskie tłumaczenie napisów spikera za granicą — osobny przełącznik (domyślnie włączony); wyłączony — napisy w oryginale.
+const KLUCZ_PL = "dz_napisy_spikera_pl";
+export const tlumaczenieSpikera = () => LS(KLUCZ_PL) !== "0";
+export function ustawTlumaczenieSpikera(w: boolean) { try { localStorage.setItem(KLUCZ_PL, w ? "1" : "0"); } catch { /* */ } sluchacze.forEach((f) => { try { f(); } catch { /* */ } }); }

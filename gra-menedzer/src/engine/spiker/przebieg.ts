@@ -12,9 +12,11 @@ import { odm } from "../losuj";
 import { haszDna, losDna } from "../dna";
 import { bilansZRywalem } from "../zywySwiat";
 import { sedziaNaZywo } from "../generatorSedziow/obsada";
-import { spikerKlubu, warunkiNaglosnienia, type SpikerKlubu } from "./osoba";
+import { spikerKlubu, spikerObcy, warunkiNaglosnienia, type SpikerKlubu } from "./osoba";
+import { gospodarzZaGranica, jezykGosci, kwestieHymnow, mlodziezowy, obceDoliczony, obceFrekwencja, obceGol, obcePowitanie, obcePozegnanie, obceSklady, obceZmiana } from "./zagranica";
+import { JEZYKI } from "./jezyki";
 
-export interface KwestiaSpikera { kto: "spiker" | "kibice"; tekst: string; emocje: number; /** pauza przed kwestią (ms) */ po: number }
+export interface KwestiaSpikera { kto: "spiker" | "kibice"; tekst: string; emocje: number; /** pauza przed kwestią (ms) */ po: number; /** S7: język kwestii (BCP 47), gdy nie polski */ jezyk?: string; /** S7: polskie tłumaczenie (napisy) */ pl?: string }
 const K = (tekst: string, emocje = 0.3, po = 400): KwestiaSpikera => ({ kto: "spiker", tekst: tekst.replace(/\s+/g, " ").trim(), emocje, po });
 const C = (tekst: string, po = 250): KwestiaSpikera => ({ kto: "kibice", tekst, emocje: 1, po });
 const idMeczu = (s: StanGry, m: MeczLive) => `${s.sezon}|${s.kolejka}|${m.dom.klubId}|${m.gosc.klubId}`;
@@ -22,12 +24,19 @@ const los = (s: StanGry, m: MeczLive, sp: SpikerKlubu, t: string) => losDna(hasz
 const cz = <T,>(r: () => number, t: readonly T[]) => t[Math.floor(r() * t.length) % t.length];
 const imieNaz = (z?: Zawodnik) => (z ? `${z.imie} ${z.nazwisko}`.trim() : "");
 
-/** Spiker meczu = spiker stadionu gospodarza (S1). */
-export const spikerMeczu = (s: StanGry, m: MeczLive) => spikerKlubu(s, m.dom.klubId, m.poziom);
+/** Spiker meczu = spiker stadionu gospodarza (S1); za granicą — miejscowy w języku kraju (S7). Nagłośnienie tego meczu
+ *  (filtr głosu) i ton meczu młodzieżowego (S8). */
+export function spikerMeczu(s: StanGry, m: MeczLive): SpikerKlubu {
+  const ob = gospodarzZaGranica(s, m);
+  const sp = ob ? spikerObcy(s, ob.klucz, ob.kraj, ob.jezyk, m.dom.klubId) : spikerKlubu(s, m.dom.klubId, m.poziom);
+  return { ...sp, naglosnienie: ob ? "pelne" : warunkiNaglosnienia(s, m.poziom, m.puchar).naglosnienie, mlodziez: mlodziezowy(s, m) };
+}
+const zaGranica = (s: StanGry, m: MeczLive) => !!gospodarzZaGranica(s, m);
 
 /** Powitanie: spiker się przedstawia, wita gości, pamięć (od kiedy przy mikrofonie, ostatni mecz z rywalem). */
 export function kwestiePowitania(s: StanGry, m: MeczLive): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "powitanie");
+  if (sp.jezyk) return obcePowitanie(s, m, sp);
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) return [];
   const w = warunkiNaglosnienia(s, m.poziom, m.puchar);
   const przy = sp.wolontariusz ? `Przy megafonie ${sp.imie} ${sp.nazwisko}.` : cz(r, [`Przy mikrofonie ${sp.imie} ${sp.nazwisko}.`, `Mówi ${sp.imie} ${sp.nazwisko}, spiker zawodów.`, `Witam Państwa — ${sp.imie} ${sp.nazwisko} przy mikrofonie.`]);
@@ -44,6 +53,7 @@ export function kwestiePowitania(s: StanGry, m: MeczLive): KwestiaSpikera[] {
 /** Składy: najpierw goście (krótko), potem gospodarze — spiker numer i imię, kibice nazwisko (polski zwyczaj). */
 export function kwestieSkladow(s: StanGry, m: MeczLive, o: { odzew: boolean } = { odzew: true }): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "sklady");
+  if (sp.jezyk) return obceSklady(s, m, sp);
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) return [];
   const xi = (ids: string[]) => ids.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z).sort((a, b) => (a.poz === "BR" ? -1 : 0) - (b.poz === "BR" ? -1 : 0) || (a.numer ?? 99) - (b.numer ?? 99));
   const out: KwestiaSpikera[] = [];
@@ -61,6 +71,7 @@ export function kwestieSkladow(s: StanGry, m: MeczLive, o: { odzew: boolean } = 
 
 /** Sędziowie zawodów (z obsady meczu — ta sama co w silniku i na planszy). */
 export function kwestieSedziow(s: StanGry, m: MeczLive): KwestiaSpikera[] {
+  if (zaGranica(s, m)) return []; // brak zestawu zdań o sędziach w innych językach — spiker gospodarza ich nie przedstawia
   try {
     const o = sedziaNaZywo(s, m).obsada;
     const as = o.asystenci.filter((a) => a.imie || a.nazwisko).map((a) => `${a.imie} ${a.nazwisko}`.trim());
@@ -71,12 +82,14 @@ export function kwestieSedziow(s: StanGry, m: MeczLive): KwestiaSpikera[] {
 /** Wyjście drużyn na murawę. */
 export function kwestieWyjscia(s: StanGry, m: MeczLive): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "wyjscie");
+  if (sp.jezyk) return [];
   return [K(`${cz(r, ["Proszę Państwa — drużyny wychodzą na boisko!", "Na murawę wychodzą obie drużyny!", "Powitajmy zawodników!"])} ${sp.zwroty.doping}`, 0.8, 300)];
 }
 
 /** Gol: gospodarze — numer i imię, trybuny nazwisko (showman powtarza); goście — rzeczowo; zawsze stan meczu. */
 export function kwestieGola(s: StanGry, m: MeczLive, g: ScenGol): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), nrG = m.gole.indexOf(g), r = los(s, m, sp, `gol|${nrG}`);
+  if (sp.jezyk) return obceGol(s, m, sp, g);
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId], z = s.zawodnicy[g.strzelec]; if (!kd || !kg) return [];
   const dotad = m.gole.slice(0, nrG + 1), gd = dotad.filter((x) => x.klubId === m.dom.klubId).length, gg = dotad.length - gd; // stan po tej bramce (samobój liczony w klubId beneficjenta)
   const stan = K(`Stan meczu: ${kd.nazwa} ${nrG >= 0 ? gd : m.gd}, ${kg.nazwa} ${nrG >= 0 ? gg : m.gg}.`, 0.2, 900);
@@ -98,6 +111,7 @@ export function kwestieGola(s: StanGry, m: MeczLive, g: ScenGol): KwestiaSpikera
 /** Zmiana zawodnika. */
 export function kwestieZmiany(s: StanGry, m: MeczLive, klubId: string, schodzi: string, wchodzi: string, licznik: number): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), r = los(s, m, sp, `zmiana|${licznik}`);
+  if (sp.jezyk) return obceZmiana(s, m, sp, klubId, schodzi, wchodzi);
   const gosp = klubId === m.dom.klubId, kl = s.kluby[klubId], zs = s.zawodnicy[schodzi], zw = s.zawodnicy[wchodzi]; if (!zs || !zw || !kl) return [];
   const wst = cz(r, [`Zmiana w drużynie ${gosp ? "gospodarzy" : "gości"}.`, `Zmiana w zespole ${dopKlubu(kl.nazwa)}.`]);
   if (!gosp) return [K(`${wst} Schodzi ${imieNaz(zs)}, wchodzi ${imieNaz(zw)}.`, 0, 0)];
@@ -108,6 +122,7 @@ export function kwestieZmiany(s: StanGry, m: MeczLive, klubId: string, schodzi: 
 export function kwestieDoliczonego(s: StanGry, m: MeczLive, minut: number, polowa: number): KwestiaSpikera[] {
   if (minut <= 0) return [];
   const sp = spikerMeczu(s, m), r = los(s, m, sp, `dolicz|${polowa}`);
+  if (sp.jezyk) return obceDoliczony(sp, minut);
   return [K(cz(r, [`Sędzia doliczył ${odm(minut, "minutę", "minuty", "minut")}.`, `Do ${polowa === 1 ? "pierwszej" : "drugiej"} połowy doliczono ${odm(minut, "minutę", "minuty", "minut")}.`]), 0.3, 0)];
 }
 
@@ -115,6 +130,7 @@ export function kwestieDoliczonego(s: StanGry, m: MeczLive, minut: number, polow
 export function kwestieFrekwencji(s: StanGry, m: MeczLive, widzowie: number): KwestiaSpikera[] {
   if (widzowie <= 0) return [];
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "frekwencja");
+  if (sp.jezyk) return obceFrekwencja(sp, widzowie);
   const liczba = String(Math.round(widzowie)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const f = s.frekwencjaSezonu; const sr = f && f.klubId === m.dom.klubId && f.mecze >= 2 ? f.suma / f.mecze : 0;
   const por = sr && widzowie > sr * 1.15 ? " To więcej niż średnio w tym sezonie — dziękujemy!" : "";
@@ -128,7 +144,7 @@ export function zawodnikMeczu(s: StanGry, m: MeczLive): Zawodnik | undefined {
   return best && bo > 0 ? s.zawodnicy[best] : undefined;
 }
 export function kwestieZawodnikaMeczu(s: StanGry, m: MeczLive): KwestiaSpikera[] {
-  const z = zawodnikMeczu(s, m); if (!z) return [];
+  const z = zawodnikMeczu(s, m); if (!z || zaGranica(s, m)) return [];
   const dom = [...m.dom.zagrali, ...m.dom.naBoisku].includes(z.id), kl = s.kluby[dom ? m.dom.klubId : m.gosc.klubId];
   const out = [K(`Zawodnikiem meczu został ${imieNaz(z)}${kl ? `, ${kl.nazwa}` : ""}.`, dom ? 0.6 : 0.2, 1200)];
   if (dom) out.push(C(`${z.nazwisko}!`));
@@ -138,14 +154,17 @@ export function kwestieZawodnikaMeczu(s: StanGry, m: MeczLive): KwestiaSpikera[]
 /** Pożegnanie: wynik, zawodnik meczu, komunikat dla sektora gości (UEFA art. 46 — powtórzenie), własne pożegnanie spikera. */
 export function kwestiePozegnania(s: StanGry, m: MeczLive, o: { sektorGosci: boolean; karne?: [number, number] }): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "koniec");
+  if (sp.jezyk) return obcePozegnanie(s, m, sp, o);
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) return [];
   const out = [K(`Koniec meczu! ${kd.nazwa} ${m.gd}, ${kg.nazwa} ${m.gg}${o.karne ? `, w rzutach karnych ${o.karne[0]} do ${o.karne[1]}` : ""}.`, m.gd > m.gg ? 0.8 : 0.2, 0), ...kwestieZawodnikaMeczu(s, m)];
   if (o.sektorGosci) out.push(K(cz(r, ["Kibiców gości prosimy o pozostanie w sektorze do czasu komunikatu służb porządkowych.", "Sektor gości zostanie otwarty po opuszczeniu stadionu przez kibiców gospodarzy."]), 0, 800));
+  const jg = jezykGosci(s, m); // S7: goście z zagranicy — ten sam komunikat w ich języku (UEFA SSR art. 46)
+  if (o.sektorGosci && jg !== "pl" && JEZYKI[jg]) out.push({ kto: "spiker", tekst: JEZYKI[jg].zostan, jezyk: JEZYKI[jg].kod, pl: JEZYKI.pl.zostan, emocje: 0, po: 600 });
   out.push(K(`${sp.zwroty.pozegnanie} ${sp.wolontariusz ? "" : `Przy mikrofonie był${sp.plec === "K" ? "a" : ""} ${sp.imie} ${sp.nazwisko}.`}`, 0.3, 800));
   return out;
 }
 
 /** Komplet przedmeczowy (S2): powitanie → składy → sędziowie → wyjście drużyn. */
 export function kwestiePrzedmeczowe(s: StanGry, m: MeczLive, o: { odzew: boolean } = { odzew: true }): KwestiaSpikera[] {
-  return [...kwestiePowitania(s, m), ...kwestieSkladow(s, m, o), ...kwestieSedziow(s, m), ...kwestieWyjscia(s, m)];
+  return [...kwestiePowitania(s, m), ...kwestieSkladow(s, m, o), ...kwestieSedziow(s, m), ...kwestieWyjscia(s, m), ...kwestieHymnow(s, m, spikerMeczu(s, m))];
 }

@@ -65,6 +65,29 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 - Unikalność: repertuar spikera (konkurs, okrzyk, słowa minuty ciszy i aplauzu, zapowiedź oprawy, podziękowanie partnerom)
   przydzielany raz (`s.spikerzy.repertuar`), różny od każdego innego spikera — test 150/150 i świat 600 klubów 600/600.
 
+## S7 i S8 — za granicą, kadry, młodzież, hala i plaża (KROK 0, `zagranica.ts`, `jezyki.ts`, `hala.ts`)
+- Za granicą (decyzja projektu 21.12): spiker gospodarza jest miejscowy i mówi w języku kraju (`JEZYK_KRAJU`: kraj klubu
+  z pucharów — `krajUefa` — albo kadra rywala u siebie). W Polsce zawsze Polak. Teren neutralny — angielski.
+  Imię i nazwisko: pula kraju (`data/narodowosci`), a gdy jej brak — imiona i nazwiska zawodników tego kraju, tego samego
+  języka, wreszcie zagranicznych w świecie gry, łączone krzyżowo; filtr prawdziwych nazwisk i wspólny rejestr unikalności
+  (imię + charakter) ze spikerami polskich klubów.
+- Każde zdanie ma polskie tłumaczenie: napisy spikera z osobnym przełącznikiem „Za granicą: polskie napisy / w oryginale”
+  (`dz_napisy_spikera_pl`), niezależnym od napisów komentarza; pasek u góry ekranu, przezroczysty dla dotyku (nie zasłania gry).
+- UEFA Safety and Security Regulations, art. 46 (komunikaty do kibiców gości w ich języku): komunikat dla sektora gości
+  — w języku gości, także w meczu UEFA w Polsce.
+- Za granicą polskie prawo (UBIM, regulaminy PZPN) nie obowiązuje: rasizm — komunikat procedury UEFA (art. 14 DR,
+  `uefa3kroki`), inne zdarzenia — neutralny apel bez kar. Życie klubu i doping (S5/S6) — tylko u siebie (brak danych
+  o klubie zagranicznym).
+- Kadry: Regulamin Ligi Narodów UEFA 2026/27, art. 50.03 — hymny obu drużyn (wersje instrumentalne do 90 s) po ustawieniu
+  się zawodników; kolejności przepis nie podaje, więc spiker zapowiada „hymny obu reprezentacji” bez kolejności.
+- Młodzież (model): rozgrywki U-xx / juniorzy / CLJ albo średni wiek składów ≤ 19 — spokojny ton (emocje głosu ×0,5),
+  życzliwe powitanie, bez „spiker kontra trybuna”.
+- Hala i plaża (zawsze symulowane) — spiker streszczony jednym zdaniem w raporcie meczu osoby, tylko ze zdarzeń liczonych
+  przez silnik i przepisów FIFA z `futsalPlaza/README.md`: faule akumulowane (rzuty z 10 m), czerwona kartka (2 minuty
+  osłabienia; futsal — albo do straconego gola), plaża — remis → dogrywka i karne (flaga `dk`, bez zmiany losowania).
+- Głos wg szczebla (istniejące filtry generatora głosów, `Emocje.naglosnienie`): pełne nagłośnienie — pogłos stadionu;
+  skromne głośniki — ciszej; megafon (klasa C) — filtr pasmowy 320–3400 Hz, bez pogłosu trybun, mocniej. Web Speech — głośność.
+
 ## Model gry (brak przepisu)
 - Warunki wg szczebla (`warunkiNaglosnienia`): Ekstraklasa i duże puchary — pełne nagłośnienie i telebim; I–III liga — pełne
   nagłośnienie; IV liga – klasa B — skromne głośniki; klasa C — wolontariusz z megafonem. Spiker jest na każdym meczu z widzami.
@@ -85,10 +108,14 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   odzew trybun — chór kibiców. Napisy spikera: u góry ekranu, osobny przełącznik w Ustawieniach dźwięku.
 
 ## Luki
-- Akustyka megafonu i małych głośników (szczebel) — ten sam pogłos „stadion” (zmiana DSP poza zakresem); różni się tekst.
+- Zestawy zdań w innych językach — przygotowane w projekcie (stałe, krótkie formuły), bez weryfikacji przez rodzimych
+  użytkowników. Kraje bez zestawu (m.in. Islandia, Albania, Kosowo, Macedonia Północna, Izrael, Azerbejdżan, Armenia, Gruzja,
+  Łotwa, Litwa, Estonia, Wyspy Owcze, Andora) — angielski. Głos: etap A — głos systemowy urządzenia w danym języku; etap B
+  (otwarty TTS dla innych języków) — nie zrobiony. Za granicą spiker nie przedstawia sędziów ani zawodnika meczu.
+- Przerw na żądanie w hali i na plaży silnik nie liczy — spiker o nich nie mówi.
 - 3. krok w rozgrywkach krajowych nie zachodzi (wynik zależy od decyzji organu dyscyplinarnego — brak reguły). Przy remisie
   w dwumeczu UEFA po walkowerze działa dotychczasowe zabezpieczenie rozliczenia (bez osobnej reguły). Ewakuacja — bez osobnego
   komunikatu (brak odczytanej procedury).
-- S7–S8 (puchary za granicą, kadry, młodzież, hala i plaża) — kolejne łatki. S5/S6 — tylko w meczu na żywo (scena 3D);
+- S5–S7 — tylko w meczu na żywo (scena 3D);
   w meczu symulowanym nie ma głosu spikera.
 - Pamięć z archiwum dotyczy meczów klubu gracza; innych par klubów spiker nie wspomina.

@@ -14,7 +14,8 @@ import { kadryFPDnia } from "./kadry";
 import { tekstFP } from "./rozmowy";
 import { nagrodySezonuFP } from "./nagrody";
 import { pucharyDnia } from "./puchar";
-import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
+import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
+import { spikerHaliPlazy } from "../spiker/hala";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
 const scisly = () => !!(globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle;
@@ -109,7 +110,7 @@ export function zakonczUdzial(s: StanGry, zid: string, dysc: Dyscyplina, miejsce
   return `Koniec gry w drużynie ${u.druzyna}.`;
 }
 
-function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, kol: number, mecz: { a: number; b: number; ga: number; gb: number }, idx: number, flagi: FlagiDniaFP) {
+function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, kol: number, mecz: MeczFP, idx: number, flagi: FlagiDniaFP) {
   const r = losFP(s, "graFP", z.id, L.key, kol);
   const nasz = mecz.a === idx ? mecz.ga : mecz.gb, ich = mecz.a === idx ? mecz.gb : mecz.ga;
   const rywal = L.druzyny[mecz.a === idx ? mecz.b : mecz.a].nazwa;
@@ -127,6 +128,7 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   const wynik = `${nasz}:${ich}`;
   const gole_t = g ? odm(g, "gol", "gole", "goli") : "bez gola";
   logB(s, osobaB(s, z.id), 31, L.dysc === "futsal" ? "🥅" : "🏖", tekstFP(s, L.dysc === "plaza" && r.szansa(0.5) ? "mecz_plaza" : "mecz", `m|${z.id}|${L.key}|${kol}`, { imie: pelne(z), druzyna: u.druzyna, rywal, wynik, gole_t, ocena: String(ocena).replace(".", ","), minuty, liga: L.nazwa, dysc_m: L.dysc === "futsal" ? "Futsal" : "Plaża" }), g >= 2 ? 2 : 1);
+  { const sp = spikerHaliPlazy(L.dysc, mecz, idx); if (sp) logB(s, osobaB(s, z.id), 31, "📢", sp, 1); } // 2.1.18 S8: spiker w hali i na plaży (streszczenie)
   poMeczuRozwoj(s, z, o, L.dysc, minuty, sezonDaty(dataB(s)), !!flagi.mecz11Jutro && z.klubId === s.mojKlub);
 }
 

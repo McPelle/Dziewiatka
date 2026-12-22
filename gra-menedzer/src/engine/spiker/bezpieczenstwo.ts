@@ -6,6 +6,7 @@
 import type { StanGry } from "../types";
 import { haszDna } from "../dna";
 import { szczebelPoziomu } from "../obsadaSedziowska";
+import { JEZYKI } from "./jezyki";
 
 export interface PrzepisSpikera { tresc: string; zrodlo: string }
 const UBIM = "Ustawa z 20.03.2009 o bezpieczeństwie imprez masowych (t.j. Dz.U. 2023 poz. 616)";
@@ -104,7 +105,12 @@ export function opisProcedury(p: ProceduraDyskryminacji): string {
 }
 
 /** Komunikaty spikera przy zdarzeniu na trybunach (S3, S4). Tylko skutki z PRZEPISY_SPIKERA. */
-export function komunikatyBezpieczenstwa(s: StanGry, o: { typ: string; opanowany: boolean; dyskryminacja?: boolean; /** wcześniej w meczu był już krok 2 (poKroku2) */ poKroku2?: boolean; sektor: "gospodarzy" | "gosci"; zamaskowani?: boolean; poziom: number; puchar?: { nazwa: string }; klucz: string; wolontariusz?: boolean; nr: number }): { teksty: string[]; przepisy: KodPrzepisuSpikera[] } {
+export function komunikatyBezpieczenstwa(s: StanGry, o: { typ: string; opanowany: boolean; dyskryminacja?: boolean; /** wcześniej w meczu był już krok 2 (poKroku2) */ poKroku2?: boolean; /** S7: spiker gospodarza za granicą — klucz zestawu języka (jezyki.ts) */ jezyk?: string; sektor: "gospodarzy" | "gosci"; zamaskowani?: boolean; poziom: number; puchar?: { nazwa: string }; klucz: string; wolontariusz?: boolean; nr: number }): { teksty: string[]; przepisy: KodPrzepisuSpikera[]; /** S7 */ jezyk?: string; pl?: string[] } {
+  if (o.jezyk && o.jezyk !== "pl") { // za granicą: polskie prawo nie obowiązuje — rasizm: komunikat procedury UEFA, reszta: neutralny apel
+    const j = JEZYKI[o.jezyk] ?? JEZYKI.en;
+    const pr = o.dyskryminacja ? proceduraDyskryminacji(s, o) : undefined;
+    return { teksty: [o.dyskryminacja ? j.rasizm : j.apel], przepisy: pr ? pr.przepisy : [], jezyk: j.kod, pl: [o.dyskryminacja ? JEZYKI.pl.rasizm : JEZYKI.pl.apel] };
+  }
   const sk = o.sektor === "gosci" ? "w sektorze gości" : "w sektorze gospodarzy";
   const wyb = <T,>(t: T[]) => t[haszDna(`spk-bezp|${o.klucz}|${o.nr}`) % t.length];
   const t: string[] = [], p: KodPrzepisuSpikera[] = [];

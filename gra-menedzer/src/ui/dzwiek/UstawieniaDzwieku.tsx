@@ -6,7 +6,7 @@ import { Ikona, TekstZIkona } from "../Ikona";
 import { WARSTWY_OPCJI, glosnoscWarstwy, przestrzenWlaczona, przyciszanie, subskrybujPrzestrzen, trybPrzestrzeni, ustawGlosnoscWarstwy, ustawPrzestrzen, ustawPrzyciszanie, ustawTrybPrzestrzeni, type TrybUstawien } from "./przestrzen/ustawienia";
 import { NAZWY_TRYBOW, subskrybujKomentarz, tempoKomentarza, trybKomentarza, ustawTempoKomentarza, ustawTrybKomentarza, komentarzGlos } from "../komentarz3d/ustawienia";
 import { glosMeczu, opisGlosu } from "../komentarz3d/glosKomentatora";
-import { napisySpikera, subskrybujSpikera, ustawNapisySpikera } from "../spiker/ustawienia";
+import { napisySpikera, subskrybujSpikera, tlumaczenieSpikera, ustawNapisySpikera, ustawTlumaczenieSpikera } from "../spiker/ustawienia";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
 
 const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];
@@ -75,6 +75,7 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
       <Text style={st.maly}>Każdy stadion ma swojego spikera (głos z nagłośnienia i pogłosem trybun). Napisy spikera — niezależnie od napisów komentarza, u góry ekranu.</Text>
       <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
         <Chip et={napisySpikera() ? "Napisy spikera: wł." : "Napisy spikera: wył."} akt={napisySpikera()} f={() => ustawNapisySpikera(!napisySpikera())} />
+        <Chip et={tlumaczenieSpikera() ? "Za granicą: polskie napisy" : "Za granicą: napisy w oryginale"} akt={tlumaczenieSpikera()} f={() => ustawTlumaczenieSpikera(!tlumaczenieSpikera())} />
       </View>
       {!kompakt && (
         <View style={[st.wiersz, { gap: 6, marginTop: 10, flexWrap: "wrap" }]}>

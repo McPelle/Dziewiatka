@@ -4,7 +4,7 @@
 import type { KwestiaSpikera, SpikerKlubu } from "../../engine/spiker";
 import { mow } from "../three/glos";
 
-export interface LiniaSpikera { kto: "spiker" | "kibice"; tekst: string; autor: string; id: number }
+export interface LiniaSpikera { kto: "spiker" | "kibice"; tekst: string; autor: string; id: number; /** S7: polskie tłumaczenie (napisy) */ pl?: string }
 const sluchacze = new Set<(l: LiniaSpikera) => void>();
 export const sluchajSpikera = (f: (l: LiniaSpikera) => void) => { sluchacze.add(f); return () => { sluchacze.delete(f); }; };
 let nr = 0;
@@ -12,7 +12,7 @@ let nr = 0;
 export const czasKwestii = (k: KwestiaSpikera) => Math.max(900, k.tekst.length * (k.kto === "kibice" ? 70 : 85));
 
 /** Parametry głosu spikera dla mow(): ta sama osoba przy każdym meczu na tym stadionie. */
-export const opcjeGlosuSpikera = (sp: SpikerKlubu, emocje: number) => ({ kto: sp.kto, dna: sp.dna, plec: sp.plec, wiek: sp.wiek, region: sp.region, emocje: Math.max(-1, Math.min(1, emocje * (0.6 + sp.cechy.temperament / 50))), intonacja: sp.glos });
+export const opcjeGlosuSpikera = (sp: SpikerKlubu, emocje: number) => ({ kto: sp.kto, dna: sp.dna, plec: sp.plec, wiek: sp.wiek, region: sp.region, emocje: Math.max(-1, Math.min(1, emocje * (0.6 + sp.cechy.temperament / 50) * (sp.mlodziez ? 0.5 : 1))), naglosnienie: sp.naglosnienie, intonacja: sp.glos });
 
 /** Mówi kwestie po kolei (z pauzami), zwraca funkcję przerwania. `wolno()` — sprawdzane przed każdą kwestią (tempo, aktywność). */
 export function powiedzSpiker(sp: SpikerKlubu, kwestie: KwestiaSpikera[], o: { wolno?: () => boolean; timery?: ReturnType<typeof setTimeout>[] } = {}): () => void {
@@ -23,8 +23,8 @@ export function powiedzSpiker(sp: SpikerKlubu, kwestie: KwestiaSpikera[], o: { w
     t += k.po;
     const h = setTimeout(() => {
       if (stop || (o.wolno && !o.wolno())) return;
-      try { if (k.kto === "kibice") mow(k.tekst, "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 1 }); else mow(k.tekst, "spiker", opcjeGlosuSpikera(sp, k.emocje)); } catch { /* bez głosu */ }
-      const l: LiniaSpikera = { kto: k.kto, tekst: k.tekst, autor: k.kto === "kibice" ? "Trybuny" : autor, id: ++nr };
+      try { if (k.kto === "kibice") mow(k.tekst, "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 1 }); else mow(k.tekst, "spiker", { ...opcjeGlosuSpikera(sp, k.emocje), ...(k.jezyk && !k.jezyk.startsWith("pl") ? { jezyk: k.jezyk } : {}) }); } catch { /* bez głosu */ }
+      const l: LiniaSpikera = { kto: k.kto, tekst: k.tekst, autor: k.kto === "kibice" ? "Trybuny" : autor, id: ++nr, ...(k.pl ? { pl: k.pl } : {}) };
       sluchacze.forEach((f) => { try { f(l); } catch { /* */ } });
     }, t);
     moje.push(h); o.timery?.push(h);

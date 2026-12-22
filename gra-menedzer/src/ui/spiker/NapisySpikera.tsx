@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { sluchajSpikera, type LiniaSpikera } from "./glosSpikera";
-import { napisySpikera, subskrybujSpikera } from "./ustawienia";
+import { napisySpikera, subskrybujSpikera, tlumaczenieSpikera } from "./ustawienia";
 
 export function NapisySpikera({ wlaczony = true }: { wlaczony?: boolean }) {
   const [wl, setWl] = useState(napisySpikera());
+  const [pl, setPl] = useState(tlumaczenieSpikera()); // S7: spiker za granicą — polskie tłumaczenie (osobny przełącznik)
   const [linie, setLinie] = useState<(LiniaSpikera & { do: number })[]>([]);
-  useEffect(() => subskrybujSpikera(() => setWl(napisySpikera())), []);
+  useEffect(() => subskrybujSpikera(() => { setWl(napisySpikera()); setPl(tlumaczenieSpikera()); }), []);
   useEffect(() => {
     if (!wlaczony || !wl) { setLinie([]); return; }
     const odp = sluchajSpikera((l) => setLinie((x) => [...x.slice(-1), { ...l, do: Date.now() + Math.min(6000, 1800 + l.tekst.length * 45) }]));
@@ -20,7 +21,7 @@ export function NapisySpikera({ wlaczony = true }: { wlaczony?: boolean }) {
     <View pointerEvents="none" style={{ position: "absolute", top: "9%", left: 0, right: 0, alignItems: "center", paddingHorizontal: 16 }}>
       {linie.map((l) => (
         <View key={l.id} style={{ maxWidth: "80%", marginTop: 3, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 5, backgroundColor: l.kto === "kibice" ? "rgba(90,20,20,0.55)" : "rgba(20,40,20,0.6)" }}>
-          <Text style={{ color: "#e8f4e0", fontSize: 12, fontWeight: "700", textAlign: "center" }} numberOfLines={2}>📢 {l.autor}: {l.tekst}</Text>
+          <Text style={{ color: "#e8f4e0", fontSize: 12, fontWeight: "700", textAlign: "center" }} numberOfLines={2}>📢 {l.autor}: {pl && l.pl ? l.pl : l.tekst}</Text>
         </View>
       ))}
     </View>

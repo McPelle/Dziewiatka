@@ -14,6 +14,9 @@ import { dopKlubu } from "../odmiana";
 import { okazjeMeczu } from "../generatorKibicow/okazje";
 import { warunkiNaglosnienia, type SpikerKlubu, type StylSpikera } from "./osoba";
 import { kwestiePrzedmeczowe, spikerMeczu, type KwestiaSpikera } from "./przebieg";
+import { gospodarzZaGranica } from "./zagranica";
+/** S7: za granicą życie klubu i doping gospodarza — bez danych o klubie zagranicznym, więc spiker o nich nie mówi. */
+const obcy = (s: StanGry, m: MeczLive) => !!gospodarzZaGranica(s, m);
 
 const K = (tekst: string, emocje = 0.3, po = 400): KwestiaSpikera => ({ kto: "spiker", tekst: tekst.replace(/\s+/g, " ").trim(), emocje, po });
 const C = (tekst: string, po = 250): KwestiaSpikera => ({ kto: "kibice", tekst, emocje: 1, po });
@@ -80,7 +83,7 @@ export function okrzykKlubu(nazwa: string): string {
 // ——— S5: życie klubu ———
 /** Okazje meczu u spikera (po wyjściu drużyn): jubileusz, minuta ciszy, minuta aplauzu, awans/mistrzostwo, start sezonu. */
 export function kwestieZyciaKlubu(s: StanGry, m: MeczLive): KwestiaSpikera[] {
-  const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) return [];
+  const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg || obcy(s, m)) return [];
   const sp = spikerMeczu(s, m), rep = repertuarSpikera(s, sp), r = los(s, m, sp, "okazje");
   let ok: ReturnType<typeof okazjeMeczu> = [];
   try { ok = okazjeMeczu(s, kd, kg, { puchar: !!m.puchar, kolejka: s.kolejka }); } catch { /* stare zapisy */ }
@@ -104,12 +107,14 @@ export function kwestieZyciaKlubu(s: StanGry, m: MeczLive): KwestiaSpikera[] {
 
 /** Komplet przed meczem: S2 (powitanie → składy → sędziowie → wyjście) + S5 (okazje) + S6 (derby). */
 export function kwestiePrzedmeczoweZycie(s: StanGry, m: MeczLive, o: { odzew: boolean } = { odzew: true }): KwestiaSpikera[] {
-  return [...kwestiePrzedmeczowe(s, m, o), ...kwestieZyciaKlubu(s, m), ...kwestieDerby(s, m)];
+  const sp = obcy(s, m) ? undefined : spikerMeczu(s, m);
+  const mlodz = sp?.mlodziez ? [K("Witamy na meczu drużyn młodzieżowych. Prosimy o życzliwy doping dla młodych zawodników obu drużyn.", 0, 700)] : []; // S8: spokojny ton
+  return [...kwestiePrzedmeczowe(s, m, o), ...mlodz, ...kwestieZyciaKlubu(s, m), ...kwestieDerby(s, m)];
 }
 
 /** Przerwa (S5): partnerzy klubu (marki z gry), konkurs dla kibiców, sklep kibica, podziękowanie za zbiórkę. */
 export function kwestiePrzerwy(s: StanGry, m: MeczLive): KwestiaSpikera[] {
-  const kd = s.kluby[m.dom.klubId]; if (!kd) return [];
+  const kd = s.kluby[m.dom.klubId]; if (!kd || obcy(s, m)) return [];
   const sp = spikerMeczu(s, m), rep = repertuarSpikera(s, sp), r = los(s, m, sp, "przerwa");
   const w = warunkiNaglosnienia(s, m.poziom, m.puchar);
   const out: KwestiaSpikera[] = [];
@@ -130,7 +135,7 @@ export function kwestiePrzerwy(s: StanGry, m: MeczLive): KwestiaSpikera[] {
 /** Zbiórka charytatywna (akcja kibiców gospodarzy w silniku meczu, ❤️ w relacji) — podziękowanie spikera; raz na połowę. */
 export function kwestieZbiorki(s: StanGry, m: MeczLive, polowa: 1 | 2): KwestiaSpikera[] {
   const jest = (m.komentarz ?? []).some((c) => c.typ === "kibice" && c.tekst.startsWith("❤️") && /zbiórk/.test(c.tekst) && (polowa === 1 ? !/^(4[6-9]|[5-9]\d|1\d\d)/.test(c.min) : /^(4[6-9]|[5-9]\d|1\d\d)/.test(c.min)));
-  if (!jest) return [];
+  if (!jest || obcy(s, m)) return [];
   const sp = spikerMeczu(s, m);
   return [K(sp.styl === "rzeczowy" ? "Dziękujemy za udział w zbiórce na trybunach." : "Z całego serca dziękujemy za każdy grosz wrzucony do puszek — to jest nasza drużyna poza boiskiem!", 0.5, 800)];
 }
@@ -138,7 +143,7 @@ export function kwestieZbiorki(s: StanGry, m: MeczLive, polowa: 1 | 2): KwestiaS
 // ——— S6: trybuny ———
 /** Zapowiedź oprawy (sektorówka, kartoniada…) — tylko trybuna gospodarzy i bez pirotechniki (race: komunikaty S3). */
 export function kwestieOprawy(s: StanGry, m: MeczLive, p: PokazOprawy): KwestiaSpikera[] {
-  if (p.o.pirotechnika || p.o.rodzaj === "pirotechniczna") return [];
+  if (p.o.pirotechnika || p.o.rodzaj === "pirotechniczna" || obcy(s, m)) return [];
   const sp = spikerMeczu(s, m), rep = repertuarSpikera(s, sp);
   if (p.sektor === "gosci") return sp.styl === "klasyczny" || sp.styl === "rzeczowy" ? [K("Brawa również dla kibiców gości za przygotowaną oprawę.", 0.2, 1500)] : [];
   const co = p.o.rodzaj === "sektorowka" || p.o.rodzaj === "dwupoziomowa" ? "sektorówkę" : p.o.rodzaj === "kartoniada" ? "kartoniadę" : p.o.rodzaj === "szaliki" ? "choreografię z szalikami" : p.o.rodzaj === "flagi_na_kijach" ? "flagi na kijach" : p.o.rodzaj === "folie" ? "oprawę z folii" : "oprawę";
@@ -152,8 +157,9 @@ export const minutaDopingu = (s: StanGry, m: MeczLive) => 55 + (haszDna(`doping|
 
 /** Doping „spiker kontra trybuna”: okrzyk spikera i odzew kibiców (3×); na derbach zamiast tego apel o sportowy doping. */
 export function kwestieDopingu(s: StanGry, m: MeczLive): KwestiaSpikera[] {
-  const kd = s.kluby[m.dom.klubId]; if (!kd || (m.bezp?.widzowie ?? 1) <= 0) return [];
+  const kd = s.kluby[m.dom.klubId]; if (!kd || (m.bezp?.widzowie ?? 1) <= 0 || obcy(s, m)) return [];
   const sp = spikerMeczu(s, m), rep = repertuarSpikera(s, sp);
+  if (sp.mlodziez) return []; // S8: mecz młodzieżowy — bez okrzyków „spiker kontra trybuna”
   if (m.derby || m.bezp?.derby) return [K(sp.styl === "kibic" || sp.styl === "showman" ? "Gorąco, ale sportowo! Wspieramy swoich, rywala szanujemy." : "Prosimy o sportowy doping. Derby wygrywa się na boisku.", 0.15, 0)];
   const [okrzyk, odzew] = OKRZYKI[sp.styl][rep.okrzyk];
   const od = odzew === "klub" ? `${okrzykKlubu(kd.nazwa)}!` : odzew === "miasto" ? `${kd.miasto}!` : "My!";
@@ -166,7 +172,7 @@ export function kwestieDopingu(s: StanGry, m: MeczLive): KwestiaSpikera[] {
 
 /** Derby (S6): osobny, spokojniejszy ton i apel o spokój przed meczem. */
 export function kwestieDerby(s: StanGry, m: MeczLive): KwestiaSpikera[] {
-  if (!(m.derby || m.bezp?.derby)) return [];
+  if (!(m.derby || m.bezp?.derby) || obcy(s, m)) return [];
   const kg = s.kluby[m.gosc.klubId]; if (!kg) return [];
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "derby");
   return [K(`Szanowni Państwo, przed nami derby. ${r() < 0.5 ? `Witamy także kibiców ${dopKlubu(kg.nazwa)}.` : "To święto dla obu stron."} Prosimy o doping bez obrażania rywala, o spokój na trybunach i wykonywanie poleceń służb porządkowych.`, 0.1, 900)];

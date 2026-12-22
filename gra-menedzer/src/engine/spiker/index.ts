@@ -103,3 +103,7 @@ export { spikerKlubu, odlegloscCech, ODLEGLOSC_CHARAKTERU, CECHY_SPIKERA, warunk
 export { spikerMeczu, kwestiePowitania, kwestieSkladow, kwestieSedziow, kwestieWyjscia, kwestieGola, kwestieZmiany, kwestieDoliczonego, kwestieFrekwencji, kwestieZawodnikaMeczu, kwestiePozegnania, kwestiePrzedmeczowe, zawodnikMeczu, type KwestiaSpikera } from "./przebieg";
 export { PRZEPISY_SPIKERA, podstawaProcedury, proceduraDyskryminacji, opisProcedury, komunikatyBezpieczenstwa, poKroku2, przebiegProcedury, walkowerUefa, zakonczenieKrokiem3, type ZdarzenieProcedury, type PrzepisSpikera, type KodPrzepisuSpikera, type PodstawaProcedury, type ProceduraDyskryminacji } from "./bezpieczenstwo";
 export { repertuarSpikera, okrzykKlubu, kwestieZyciaKlubu, kwestiePrzedmeczoweZycie, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieDerby, type RepertuarSpikera } from "./zycie";
+export { gospodarzZaGranica, jezykGosci, mlodziezowy, meczKadr, kwestieHymnow, obceBezpieczenstwo, type GospodarzZaGranica, type KwestiaObca } from "./zagranica";
+export { JEZYKI, JEZYK_KRAJU, jezykKraju, type ZestawJezyka } from "./jezyki";
+export { spikerObcy } from "./osoba";
+export { spikerHaliPlazy } from "./hala";
