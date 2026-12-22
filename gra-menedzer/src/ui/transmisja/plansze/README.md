@@ -66,6 +66,7 @@ import { pokazPlansze, schowajPlansze } from "../transmisja/plansze/kolejka";
 
 pokazPlansze("napisSytuacji", { sytuacja: "spalony" });         // SPALONY | rzutWolny | rzutKarny | aut | rzutOdBramki | rzutRozny | przerwa | koniec | dogrywka | seriaKarnych | przerwaWGrze
 pokazPlansze("napisSytuacji", { tekst: "RZUT WOLNY · 20 M" });  // własny krótki napis (wersaliki)
+pokazPlansze("planszaZdarzenia", { zdarzenie: "gol", podpis: "Lewandowski 23'" }); // pełnoekranowy pas (Gra B): gol 1,6 s; faul | rozny | karny | spalony | wolny 1,6 s (0,3 + 1,0 + 0,3)
 pokazPlansze("strzal", { zawodnikId, strzaly: 3, celne: 2 });  // po celnym strzale; liczby strzałów zawodnika liczy scena 3D
 pokazPlansze("kontuzja", { zawodnikId, min: 63 });             // przypomnienie; kontuzje z m.urazy warstwa pokazuje sama
 pokazPlansze("ostrzezenieKartki", { zawodnikId });              // przypomnienie; po 1. żółtej warstwa pokazuje sama

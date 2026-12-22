@@ -14,12 +14,12 @@ import type { ProfilOprawyTV } from "../oprawaTV/typy";
 export type TypPlanszy =
   | "belkaWyniku" | "zapowiedz" | "sklady" | "rezerwowi" | "sedziowie"
   | "gol" | "kartka" | "ostrzezenieKartki" | "zmiana" | "tablicaSedziego" | "kontuzja"
-  | "napisSytuacji" | "var" | "doliczony" | "wipePowtorki" | "strzal"
+  | "napisSytuacji" | "planszaZdarzenia" | "var" | "doliczony" | "wipePowtorki" | "strzal"
   | "przerwa" | "koniec" | "statystyki" | "zawodnikMeczu" | "karne";
 
 export const TYPY_PLANSZ: readonly TypPlanszy[] = [
   "belkaWyniku", "zapowiedz", "sklady", "rezerwowi", "sedziowie", "gol", "kartka", "ostrzezenieKartki", "zmiana", "tablicaSedziego",
-  "kontuzja", "napisSytuacji", "var", "doliczony", "wipePowtorki", "strzal", "przerwa", "koniec", "statystyki", "zawodnikMeczu", "karne",
+  "kontuzja", "napisSytuacji", "planszaZdarzenia", "var", "doliczony", "wipePowtorki", "strzal", "przerwa", "koniec", "statystyki", "zawodnikMeczu", "karne",
 ];
 
 export type WariantPlanszy = "pelna" | "prosta" | "brak";
@@ -40,6 +40,7 @@ export function kompletPlanszProfilu(p: ProfilOprawyTV): KompletPlansz {
     tablicaSedziego: p.tablicaSedziego === "elektroniczna" ? "pelna" : "brak", // ręczna — tabliczka kierownika w 3D, bez grafiki
     kontuzja: p.zmiana === "pelna" ? "pelna" : p.zmiana === "prosta" ? "prosta" : "brak",
     napisSytuacji: tv ? "pelna" : p.pakiet === "zwiazek" ? "prosta" : "brak",
+    planszaZdarzenia: tv ? "pelna" : p.pakiet === "zwiazek" ? "prosta" : "brak",
     var: p.var ? "pelna" : "brak",
     doliczony: p.doliczony === "belka" ? "pelna" : p.doliczony === "tekst" ? "prosta" : "brak",
     wipePowtorki: p.przejscie !== "ciecie" ? "pelna" : p.napisPowtorki ? "prosta" : "brak",
@@ -61,6 +62,13 @@ export const NAPISY_SYTUACJI: Record<Sytuacja, string> = {
 };
 /** Sytuacje „końca okresu” — zostają dłużej (4 s zamiast 2,2 s). */
 export const czasNapisu = (x: Sytuacja): number => (x === "przerwa" || x === "koniec" || x === "dogrywka" || x === "seriaKarnych" ? 4000 : 2200);
+
+// ——— pełnoekranowa plansza zdarzenia (FILMY_ANALIZA §7.2, Gra B: faul / róg / gol) ———
+// Pas wjeżdża od prawej w 0,3 s, stoi 0,8–1,2 s, wyjeżdża; gol: 1,6 s (0,4 + 0,8 + 0,4). Napisy i wygląd nasze.
+export type ZdarzeniePlanszy = "gol" | "faul" | "rozny" | "karny" | "spalony" | "wolny";
+export const NAPISY_ZDARZEN: Record<ZdarzeniePlanszy, string> = { gol: "GOL!", faul: "FAUL", rozny: "RZUT ROŻNY", karny: "RZUT KARNY", spalony: "SPALONY", wolny: "RZUT WOLNY" };
+/** Czasy planszy zdarzenia w ms: wjazd, przytrzymanie, wyjazd. */
+export const czasyPlanszyZdarzenia = (z: ZdarzeniePlanszy): [number, number, number] => (z === "gol" ? [400, 800, 400] : [300, 1000, 300]);
 
 // ——— dane plansz dla jednego zawodnika ———
 export interface OsobaPlanszy { id: string; klubId: string; strona: "dom" | "gosc"; nr?: number; imie: string; nazwisko: string }

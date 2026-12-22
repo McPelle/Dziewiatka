@@ -8,7 +8,7 @@ import { SCENARIUSZE, dograj, przygotujScen, type MeczScen } from "./scenariusze
 import type { MeczLive } from "../../src/engine/meczNaZywo";
 import { BelkaRozgrywek } from "../../src/ui/realizm/OprawaTV";
 import { NAPISY_SYTUACJI, belkaStrzaluTV, kompletPlanszProfilu, kontuzjeTV, osobaPlanszy, ostrzezeniaKartekTV, zawodnikMeczuTV, type KompletPlansz } from "../../src/engine/realizmMeczu/planszeTV";
-import { BelkaStrzaluTV, NapisSytuacjiTV, OstrzezenieKartkiTV, PlanszaKontuzjiTV, TOP_PRZY_KARNYCH, ZawodnikMeczuPlanszaTV, stylPlansz, type StylPlansz } from "../../src/ui/transmisja/plansze/WarstwaPlanszTV";
+import { BelkaStrzaluTV, NapisSytuacjiTV, OstrzezenieKartkiTV, PlanszaKontuzjiTV, PlanszaZdarzeniaTV, TOP_PRZY_KARNYCH, ZawodnikMeczuPlanszaTV, stylPlansz, type StylPlansz } from "../../src/ui/transmisja/plansze/WarstwaPlanszTV";
 import { wczytajSedziowUefa } from "../../src/engine/generatorSedziow/uefa";
 
 const klon = <T,>(x: T): T => { try { return structuredClone(x); } catch { return JSON.parse(JSON.stringify(x)); } };
@@ -69,8 +69,26 @@ function Arkusz({ d }: { d: Dane }) {
     </View>);
 }
 
+/** Tryb poziomy (#id:poziom:<plansza>): jeden kadr meczu 800×367 pt (DPR 2 → 1600×734, proporcje iPhone 17 Pro Max w poziomie,
+ *  §7 WSPOLNE_ZASADY), belka wyniku + plansza; strefy HUD sesji 4 (gałka, przyciski, mini-mapa) zaznaczone obrysem. */
+function Poziom({ d, plansza }: { d: Dane; plansza: string }) {
+  const { s, m, o, st, mLive } = d; const W = 800, H = 367;
+  const zm = zawodnikMeczuTV(s, m)!; const strz = m.gole.find((g) => g.typ !== "samoboj")?.strzelec;
+  const os = strz ? osobaPlanszy(s, m, strz)! : osobaPlanszy(s, m, m.dom.start[9])!;
+  const strefa = (st0: object) => <View style={[{ position: "absolute", borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.35)" }, st0]} />;
+  return (
+    <View style={{ width: W, height: H, overflow: "hidden", backgroundColor: "#2f7a35", ...({ backgroundImage: "linear-gradient(180deg, #1b2430 0%, #2a3140 22%, #3c4a3a 23%, #2f7a35 24%, #2f7a35 100%), repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 60px, transparent 60px 120px)" } as object) }}>
+      {strefa({ left: 0, bottom: 0, width: W * 0.45, height: H * 0.55 })}{strefa({ right: 0, bottom: 0, width: 290 * 0.84, height: 300 * 0.84 })}{strefa({ left: W / 2 - 55, bottom: 0, width: 110, height: 72 })}
+      <BelkaRozgrywek s={s} m={plansza === "gol" ? m : mLive} o={o} />
+      {plansza === "spalony" && <View style={{ position: "absolute", left: 8, top: 54 }}><NapisSytuacjiTV st={st} tekst={NAPISY_SYTUACJI.spalony} zamroz /></View>}
+      {plansza === "gol" && <PlanszaZdarzeniaTV o={o} st={st} zdarzenie="gol" podpis={`${os.imie} ${os.nazwisko}`} W={W} H={H} zamroz={1} />}
+      {plansza === "faul" && <PlanszaZdarzeniaTV o={o} st={st} zdarzenie="faul" W={W} H={H} zamroz={1} />}
+      {plansza === "zawodnik" && zm && <View style={{ position: "absolute", left: 0, right: 0, top: "24%", alignItems: "center" }}><ZawodnikMeczuPlanszaTV s={s} st={st} osoba={zm.osoba} ocena={zm.ocena} gole={zm.gole} asysty={zm.asysty} szer={W} zamroz /></View>}
+    </View>);
+}
+
 function Podglad() {
-  const id = location.hash.slice(1) || "ekstraklasa";
+  const [id0, tryb, plansza] = (location.hash.slice(1) || "ekstraklasa").split(":"); const id = id0;
   const sc = SCENARIUSZE.find((x) => x.id === id) ?? SCENARIUSZE[0];
   const [d, setD] = useState<Dane | null>(null); const [blad, setBlad] = useState("");
   useEffect(() => {
@@ -84,6 +102,7 @@ function Podglad() {
   }, []);
   if (blad) return <Text style={{ color: "#f88", padding: 10 }}>{blad}</Text>;
   if (!d) return <Text style={{ color: "#9fb4c8", padding: 10 }}>…</Text>;
+  if (tryb === "poziom") return <Poziom d={d} plansza={plansza ?? "spalony"} />;
   return <Arkusz d={d} />;
 }
 (window as unknown as { __SCEN: string[] }).__SCEN = SCENARIUSZE.map((x) => x.id);

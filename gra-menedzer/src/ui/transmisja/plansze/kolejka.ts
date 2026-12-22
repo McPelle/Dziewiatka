@@ -1,12 +1,14 @@
 // API plansz transmisji dla sceny meczu (sesja 4 — reżyser/kamera decyduje KIEDY, sesja 7 — CO i JAK wygląda).
 // Czysty TypeScript (bez Reacta): Mecz3D / reżyser woła `pokazPlansze(typ, dane)`, warstwa WarstwaPlanszTV (MeczNaZywo)
 // rysuje planszę w stylu rozgrywek meczu. Opis w README.md obok.
-import type { Sytuacja, TypPlanszy } from "../../../engine/realizmMeczu/planszeTV";
+import type { Sytuacja, TypPlanszy, ZdarzeniePlanszy } from "../../../engine/realizmMeczu/planszeTV";
 
 /** Dane plansz wywoływanych przez reżysera. Plansze z silnika (gol, kartka, zmiana, VAR, doliczony, kontuzja, ostrzeżenie
  *  kartki) warstwy pokazują SAME z danych meczu — wywołanie ich tutaj tylko przypomina („pokaż jeszcze raz”). */
 export interface DanePlansz {
   napisSytuacji: { sytuacja: Sytuacja } | { tekst: string };
+  /** pełnoekranowy pas zdarzenia (Gra B): gol / faul / rzut rożny / karny / spalony / rzut wolny */
+  planszaZdarzenia: { zdarzenie: ZdarzeniePlanszy; podpis?: string };
   kontuzja: { zawodnikId: string; min?: number };
   strzal: { zawodnikId: string; strzaly: number; celne: number };
   ostrzezenieKartki: { zawodnikId: string; min?: number };

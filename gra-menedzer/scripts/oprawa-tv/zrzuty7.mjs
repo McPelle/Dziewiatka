@@ -28,6 +28,18 @@ const ctx = await b.newContext({ viewport: { width: 800, height: 800 }, deviceSc
 const p0 = await ctx.newPage(); await p0.goto(`file://${TMP}/podglad7.html#ekstraklasa`); await p0.waitForFunction(() => window.__SCEN, null, { timeout: 120000 });
 const wszystkie = await p0.evaluate(() => window.__SCEN); await p0.close();
 const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split(",");
+// --poziom=id:plansza,id:plansza — kadry meczu w poziomie 1600×734 (§7 WSPOLNE_ZASADY)
+const poziom = process.argv.find((a) => a.startsWith("--poziom="))?.slice(9).split(",");
+if (poziom) {
+  const c2 = await b.newContext({ viewport: { width: 800, height: 367 }, deviceScaleFactor: 2 });
+  for (const x of poziom) { const [id, pl] = x.split(":"); const p = await c2.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
+    await p.goto(`file://${TMP}/podglad7.html#${id}:poziom:${pl}`); try { await p.waitForFunction(() => window.__GOTOWE, null, { timeout: 180000 }); } catch { bledy.push("timeout"); }
+    await p.waitForTimeout(700); const png = path.join(TMP, `${id}_${pl}.png`), jpg = path.join(WY, `poziom_${pl}_${id}.jpg`);
+    await p.screenshot({ path: png, clip: { x: 0, y: 0, width: 800, height: 367 } });
+    execFileSync("python3", ["-I", "-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]);
+    console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB${bledy.length ? ` BŁĘDY: ${bledy.join(" | ")}` : ""}`); await p.close(); }
+  await b.close(); fs.rmSync(TMP, { recursive: true, force: true }); process.exit(0);
+}
 let zle = 0;
 for (const id of wszystkie.filter((x) => !wyb || wyb.includes(x))) {
   const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));

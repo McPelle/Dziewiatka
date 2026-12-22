@@ -25,15 +25,25 @@ const SCEN = [["ekstraklasa", { sz: "ekstraklasa" }], ["ekstraklasa_sponsorzy_gr
   ["4liga", { sz: "4liga" }], ["okregowa", { sz: "okregowa" }], ["klasaB", { sz: "B" }], ["LM_faza_ligowa", { sz: "ekstraklasa", mecz: "lm" }], ["LM_playoff", { sz: "ekstraklasa", mecz: "lmpo" }],
   ["PP_1_4", { sz: "1liga", mecz: "pp" }], ["kadra", { sz: "ekstraklasa", mecz: "kadra" }]];
 const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split(",");
+// --poziom: kadry 1600×734 (proporcje iPhone 17 Pro Max w poziomie) — gra z kamery głównej, bandy z bliska, gol na LED
+const POZIOM = process.argv.includes("--poziom");
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let zle = 0;
 for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
-  const ctx = await b.newContext({ viewport: { width: 1600, height: 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 1600, height: POZIOM ? 734 : 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
   await p.goto("file://" + H + "/index.html#" + new URLSearchParams(par).toString());
   try { await p.waitForFunction(() => window.__dzScena3D || window.__dzAwaria3D, null, { timeout: 180000 }); } catch { bledy.push("brak sceny"); }
   if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
   await p.waitForTimeout(4000);
+  if (POZIOM) {
+    const zapisz = async (nazwa) => { const png = path.join(H, `${id}_${nazwa}.png`), jpg = path.join(WY, `poziom_led_${id}_${nazwa}.jpg`); await p.screenshot({ path: png });
+      execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]); console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB`); };
+    await p.evaluate(() => window.__dzKameraMeczu("tv")); await p.waitForTimeout(1200); await zapisz("gra");
+    await p.evaluate(() => window.__dzKameraMeczu("zblizenie")); await p.waitForTimeout(1200); await zapisz("blisko");
+    await p.evaluate(() => window.__dzGol()); await p.waitForTimeout(700); await zapisz("gol");
+    if (bledy.length) { console.log(`BŁĘDY: ${bledy.join(" | ")}`); zle++; } await ctx.close(); continue;
+  }
   const a = path.join(H, `${id}_a.png`), g = path.join(H, `${id}_b.png`);
   await p.evaluate(() => window.__dzKameraMeczu("tv")); await p.waitForTimeout(1200); await p.screenshot({ path: a });
   await p.evaluate(() => window.__dzKameraMeczu("zblizenie"));
