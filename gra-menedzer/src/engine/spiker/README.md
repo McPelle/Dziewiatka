@@ -13,9 +13,30 @@ i zawodnika; kwestie deterministyczne (ziarno: spiker + mecz), więc 4 kariery m
   nagłośnienie w języku tej grupy i powtarza krótko przed końcem meczu. W grze: komunikat dla sektora gości w pożegnaniu.
 - Regulamin rozgrywek 1., 2. i 3. Ligi PZPN 2026/27 (uchwała VI/78), art. 19 ust. 2: spiker wśród obowiązków organizatora
   zawodów (por. `przepisyPzpn/delegat.ts`).
-- Ustawa o bezpieczeństwie imprez masowych, art. 54 (pirotechnika) — komunikat porządkowy (bez zmian, `index.ts`).
 - Zwyczaj polskich stadionów (nie przepis): przy składzie i golu gospodarzy spiker podaje numer i imię, trybuny odkrzykują
   nazwisko; frekwencję podaje się w drugiej połowie; na końcu wynik i komunikat dla sektora gości.
+
+## S3 i S4 — bezpieczeństwo i procedura przeciw rasizmowi (KROK 0, `bezpieczenstwo.ts`)
+Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test: każdy wariant komunikatu ze skutkiem ma źródło).
+- Ustawa o bezpieczeństwie imprez masowych, t.j. Dz.U. 2023 poz. 616 (tekst z api.sejm.gov.pl): art. 59 ust. 1 — wyroby
+  pirotechniczne (grzywna min. 180 stawek dziennych, ograniczenie wolności albo pozbawienie wolności 3 mies.–5 lat); art. 60 ust. 1 —
+  wdarcie się na teren zawodów (do 3 lat); art. 60 ust. 2 — rzucanie przedmiotów (min. 120 stawek, do 2 lat); art. 57a — zasłanianie
+  twarzy (min. 2000 zł); art. 54 ust. 1 — niewykonanie poleceń służb porządkowych (min. 2000 zł); art. 61 — prowokowanie kibiców;
+  art. 34 ust. 1 pkt 1 — wojewoda: zakaz imprezy z publicznością na obiekcie lub w sektorach; art. 34a — wojewoda może przerwać
+  imprezę. (Ustawa zmieniająca Dz.U. 2026 poz. 875, od 1.01.2027, upraszcza procedury administracyjne — jej treści nie odczytano;
+  do sprawdzenia, czy dotyka art. 34–61.) Wcześniejszy komentarz „art. 54 — pirotechnika” poprawiony na art. 59.
+- IFAB, Przepisy Gry, Przepis 5.3: sędzia przerywa, wstrzymuje lub kończy zawody z powodu ingerencji z zewnątrz (np. przedmiot
+  rzucony przez widza). W grze: race na murawie i nieopanowane race/przedmioty — przerwa gry i doliczony czas (istniejący silnik).
+- UEFA Safety and Security Regulations, Annex B pkt 6 i komunikat UEFA z 15.10.2019: procedura trzech kroków — 1) przerwanie gry
+  i komunikat przez nagłośnienie, 2) zawieszenie meczu na rozsądny czas (np. 5–10 minut), drużyny w szatniach, kolejny komunikat,
+  3) po uzgodnieniu ze służbami — zakończenie meczu (drużyna odpowiedzialna przegrywa).
+- Odpowiednik krajowy: Regulamin rozgrywek 1., 2. i 3. Ligi PZPN 2025/2026, art. 3 ust. 10–11 (sędzia wstrzymuje grę, spiker
+  wygłasza oświadczenie; drużyny do szatni i kolejne oświadczenie; po konsultacji z Delegatem Meczowym PZPN — zakończenie meczu).
+  Ekstraklasa, ligi ZPN, Puchar Polski — regulaminu z taką procedurą nie odczytano: apel spikera + kara klubu z RD PZPN art. 67.
+- Kary klubów, zamknięte trybuny i decyzje wojewody liczą dotychczasowe moduły (`bezpieczenstwo.ts`, `generatorDyscypliny`).
+- Oba silniki: procedura i jej opis w raporcie po meczu powstają w `rozliczBezpieczenstwo` (ten sam rozrachunek dla meczu
+  symulowanego i rozegranego na żywo); scena 3D mówi głosem spikera te same komunikaty (`komunikatyBezpieczenstwa`).
+  Krok: zdarzenie opanowane — krok 1; nieopanowane — krok 2 (bez nowego losowania); czas zawieszenia (UEFA) z ziarna meczu.
 
 ## Model gry (brak przepisu)
 - Warunki wg szczebla (`warunkiNaglosnienia`): Ekstraklasa i duże puchary — pełne nagłośnienie i telebim; I–III liga — pełne
@@ -38,5 +59,7 @@ i zawodnika; kwestie deterministyczne (ziarno: spiker + mecz), więc 4 kariery m
 
 ## Luki
 - Akustyka megafonu i małych głośników (szczebel) — ten sam pogłos „stadion” (zmiana DSP poza zakresem); różni się tekst.
-- S3–S8 (bezpieczeństwo, procedura UEFA przeciw rasizmowi, życie klubu, oprawy, puchary za granicą, hala i plaża) — kolejne łatki.
+- 3. krok procedury (zakończenie meczu) w grze nie zachodzi: wynik przerwanego meczu w rozgrywkach krajowych nie ma źródła, a walkower
+  UEFA wymagałby zmian w silniku meczu i pucharów. Ewakuacja — bez osobnego komunikatu (brak odczytanej procedury).
+- S5–S8 (życie klubu, oprawy, puchary za granicą, hala i plaża) — kolejne łatki.
 - Pamięć z archiwum dotyczy meczów klubu gracza; innych par klubów spiker nie wspomina.

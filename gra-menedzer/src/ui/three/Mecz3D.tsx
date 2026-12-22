@@ -49,7 +49,7 @@ import type { StrojeMeczu } from "../strojeDane";
 import { klinKameryTV } from "./klinKameryTV";
 import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
-import { kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczowe, kwestieZmiany, spikerKarny, spikerMeczu, spikerPirotechnika, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
+import { komunikatyBezpieczenstwa, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczowe, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
 import { NapisySpikera, powiedzSpiker } from "../spiker";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
@@ -2020,7 +2020,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if ((m.incydenty ?? []).length > ostInc) {
           const inc = m.incydenty![m.incydenty!.length - 1]; ostInc = m.incydenty!.length;
           const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? DL / 2 - 10 : 0;
-          if (inc.typ === "race" && spk.piro < 2) { const nr = spk.piro++; timery.push(setTimeout(() => mowSpiker(spikerPirotechnika(s, m, nr)), 2500)); } // komunikat porządkowy spikera
+          if (spk.piro < 4) { const nr = spk.piro++; // 2.1.18 (S3/S4): komunikat porządkowy spikera — skutki tylko z przepisów (engine/spiker/bezpieczenstwo)
+            const kb = komunikatyBezpieczenstwa(s, { typ: inc.typ, opanowany: inc.opanowany, dyskryminacja: inc.dyskryminacja, sektor: inc.sektor, zamaskowani: inc.typ === "race", poziom: m.poziom, puchar: m.puchar, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${inc.min}`, wolontariusz: spikerOs?.wolontariusz, nr });
+            if (kb.teksty.length) timery.push(setTimeout(() => mowKw(kb.teksty.map((t, i) => ({ kto: "spiker" as const, tekst: t, emocje: 0.1, po: i ? 600 : 0 }))), 2500)); }
           if (inc.typ === "race" && race && dym && inc.sektor !== "gosci") { raceT = 9; const pa = race.geometry.getAttribute("position") as THREE.BufferAttribute; (pa.array as Float32Array).set(pozycjeRac(pa.count, obrysMlyna(), DL, SZ)); pa.needsUpdate = true; } // gospodarze: w młynie, nie przed kamerą
           else if (inc.typ === "race" && race && dym) { raceT = 9; (race.geometry.getAttribute("position") as THREE.BufferAttribute).array.forEach((_, i, a) => { if (i % 3 === 0) (a as Float32Array)[i] = xSek - 12 + Math.random() * 24; if (i % 3 === 1) (a as Float32Array)[i] = 3 + Math.random() * 1.5; if (i % 3 === 2) (a as Float32Array)[i] = zSek + Math.sign(zSek) * Math.random() * 8; }); race.geometry.getAttribute("position").needsUpdate = true; dym.position.set(xSek, 12, zSek + Math.sign(zSek) * 5); }
           if (inc.typ === "wtargniecie") { intruzT = inc.opanowany ? 5 : 8; intruz.g.visible = true; intruz.g.position.set(xSek, 0, Math.sign(zSek) * (SZ / 2 + 2)); }
