@@ -1264,9 +1264,9 @@ async function sekcja2120StatystykiMeczu() {
     const sT1 = nowy(), sT2 = nowy(); const t1 = N.rozpocznijMeczNaZywo(sT1, l.kluby[2], l.kluby[3], { tlo: true }); N.dograjDoKonca(sT1, t1);
     const t2 = N.rozpocznijMeczNaZywo(sT2, l.kluby[2], l.kluby[3]); N.dograjDoKonca(sT2, t2);
     ok(t1.gd === t2.gd && t1.gg === t2.gg && JSON.stringify(t1.staty.xg) === JSON.stringify(t2.staty.xg), `${tryb}: 2.1.21 mecz w tle i oglądany — ten sam wynik (${t1.gd}:${t1.gg}) i xG`);
-    raz.push(JSON.stringify([a.gd, a.gg, a.staty, a.stP, zap, q, z6?.model, await dyscyplina2121(nowy(), tryb)]));
+    raz.push(JSON.stringify([a.gd, a.gg, a.staty, a.stP, zap, q, z6?.model, await dyscyplina2121(nowy(), tryb), await relacja2122(nowy, tryb)]));
   }
-  ok(raz.length === 2 && raz[0] === raz[1], "1:1 — ten sam mecz, te same statystyki, zapis, wskaźniki i dyscyplina (2.1.21) w karierze menedżera i zawodnika (ZG, ZS liczą tym samym kodem)");
+  ok(raz.length === 2 && raz[0] === raz[1], "1:1 — ten sam mecz, te same statystyki, zapis, wskaźniki, dyscyplina (2.1.21) i relacja (2.1.22) w karierze menedżera i zawodnika (ZG, ZS liczą tym samym kodem)");
   // — P52: pomiar —
   const P = SM.POMIAR_MODELI;
   ok(P.szczeble.length >= 4 && P.szczeble.every((x) => x.szybki.mecze >= 600 && x.naZywo.mecze >= 600) && P.ziarno > 0, `P52 pomiar modeli w pliku: ${P.szczeble.length} szczeble × ${P.meczeNaSzczebel} meczów (ziarno ${P.ziarno}, skrypt scripts/statystyki-meczu/pomiar-modeli.ts)`);
@@ -1281,6 +1281,56 @@ async function sekcja2120StatystykiMeczu() {
   ok(/zapiszMeczNaZywo\(/.test(rej) && /zapiszMeczSzybki\(/.test(rej) && /pelne: m\.stP\.zaw/.test(rej), "hak w statystykiLigowe/rejestr.ts: zapis obu modeli i liczniki zawodnika (mecz.ts bez zmian)");
   const ui = ["src/ui/MeczNaZywo.tsx:PelneStatyLive", "src/ui/mecz/Relacja.tsx:PelneStatyPoMeczu", "src/ui/statystykiLigowe/StatystykiZawodnika.tsx:Na90Kafle", "src/ui/zawodnik/KarieraZawodnika.tsx:Na90Kafle", "src/ui/SkautPanel.tsx:linia90", "src/ui/ProfilZawodnika.tsx:Na90Porownanie", "src/ui/Osiagniecia.tsx:ostrzezenieModelu"];
   ok(ui.every((x) => { const [f, n] = x.split(":"); return czytaj(f).includes(`<${n}`) || czytaj(f).includes(`${n}(`); }), "widoki: statystyki na żywo i po meczu (relacja wspólna dla obu karier), na 90' w profilu, karierze zawodnika, skautingu i porównaniu, ostrzeżenie w ustawieniach");
+}
+
+/** 2.1.22 — relacja meczu (P47, P48, P50, P51): protokół, analiza przerwy, powtórka, inne boiska; wynik 1:1 między karierami. */
+async function relacja2122(nowy: () => StanGry, tryb: string): Promise<string> {
+  const N = await import("../../src/engine/meczNaZywo");
+  const MZ = await import("../../src/engine/mecz");
+  const SZ = await import("../../src/engine/sezon");
+  const RM = await import("../../src/engine/relacjaMeczu");
+  const { ustawZiarno: uz } = await import("../testy-gry/srodowisko");
+  const out: unknown[] = [];
+  const s = nowy(); const mk = s.mojKlub; const l = s.ligi[s.kluby[mk].poziom - 1]; const ryw = l.kluby.find((x) => x !== mk)!;
+  const m = N.rozpocznijMeczNaZywo(s, mk, ryw); N.dograjDoKonca(s, m); const w = MZ.meczZeScenariusza(s, m);
+  // P47
+  const p = RM.protokolDlaWyniku(s, w);
+  const kartki = m.kartki.length, zm = m.zmianyLog.length;
+  ok(!!p && p.dom.sklad.length === 11 && p.gosc.sklad.length === 11 && p.dom.rezerwowi.length > 0 && p.dom.sklad.some((o) => o.kapitan) && p.dom.sklad.every((o) => o.nr > 0)
+    && p.dom.zmiany.length + p.gosc.zmiany.length === zm && p.dom.kary.length + p.gosc.kary.length === kartki && [...p.dom.kary, ...p.gosc.kary].every((k) => !!k.powod) && !!p.sedziowie.glowny && p.dom.sztab.length > 0,
+    `${tryb}: P47 protokół zawodów po meczu: skład 11+${p?.dom.rezerwowi.length} rezerwowych, osoby funkcyjne (${p?.dom.sztab.length}), zmiany ${zm} z minutą, kartki ${kartki} z powodem, sędzia ${p?.sedziowie.glowny}${p?.delegat ? `, delegat ${p.delegat}` : ""}`);
+  ok(/<ProtokolMeczu s=\{s\} w=\{w\}/.test(czytaj("src/ui/mecz/Relacja.tsx")), `${tryb}: P47 protokół w relacji meczu (ten sam widok w obu karierach)`);
+  // P50
+  const pw = RM.powtorkaDlaWyniku(s, w);
+  const s2 = nowy(); const m2 = N.rozpocznijMeczNaZywo(s2, mk, ryw); N.dograjDoKonca(s2, m2);
+  const syt = pw ? RM.sytuacja(pw, Math.floor(pw.minuty.length / 2)) : null;
+  ok(!!pw && pw.minuty.length >= 90 && JSON.stringify(pw.minuty) === JSON.stringify(m2.powt?.minuty) && pw.ziarno === m2.losM0 && !!syt && syt.punkty.length > 0 && RM.wazneMinuty(pw).length > 0,
+    `${tryb}: P50 powtórka: ${pw?.minuty.length} minut z torem piłki, ponowne rozegranie z ziarna daje ten sam zapis; ${syt?.min}' — ${syt?.punkty.length} punktów na boisku 2D`);
+  // P48
+  const s3 = nowy(); const m3 = N.rozpocznijMeczNaZywo(s3, mk, ryw); N.dograjDoKonca(s3, m3, true);
+  const a = RM.analizaPrzerwy(s3, m3);
+  ok(N.przerwa(m3) && a.xg[0] === Math.round(m3.staty.xg[m3.moja === "dom" ? 0 : 1] * 100) / 100 && a.dziala.length + a.nieDziala.length > 0 && !!a.rekomendacja.tekst && /<AnalizaPrzerwyKarta s=\{s\} m=\{m\}/.test(czytaj("src/ui/MeczNaZywo.tsx")),
+    `${tryb}: P48 przerwa: xG ${a.xg.join("–")}, straty ${a.straty.join("/")}; działa ${a.dziala.length}, nie działa ${a.nieDziala.length}; asystent: ${a.rekomendacja.tekst}`);
+  const s4 = nowy(); (s4 as any).karieraZawodnika = { zawodnikId: s4.taktyka.sklad[5] }; const m4 = N.rozpocznijMeczNaZywo(s4, mk, ryw); N.dograjDoKonca(s4, m4, true);
+  const a4 = RM.analizaPrzerwy(s4, m4);
+  ok(!!a4.uwagiDoZawodnika?.length && a4.zrodloStylu === "trener AI", `${tryb}: P48 kariera zawodnika — uwagi trenera AI do zawodnika: ${a4.uwagiDoZawodnika?.join(" ")}`);
+  out.push(p?.dom.sklad, p?.kolejka, pw?.minuty.length, a, a4.uwagiDoZawodnika);
+  // P51 — kolejka jednoczesna (wymuszona w teście): to, co widać na innych boiskach, rozlicza kolejka; tor oglądany = symulowany
+  RM.wymusJednoczesne(true);
+  try {
+    const sA = nowy(); uz(7); RM.przygotujPrzedMeczem(sA, SZ.druzynaKolejki); const kon = RM.koncoweInnychBoisk(sA);
+    const pol = RM.inneBoiska(sA, 30, 1), kon2 = RM.inneBoiska(sA, 95, 2);
+    uz(7); SZ.zagrajKolejke(sA); const wA = sA.ligi[l.poziom - 1].wyniki[0].map((x) => `${x.dom}|${x.gosc}:${x.gd}:${x.gg}`);
+    const sB = nowy(); uz(7); SZ.zagrajKolejke(sB); const wB = sB.ligi[l.poziom - 1].wyniki[0].map((x) => `${x.dom}|${x.gosc}:${x.gd}:${x.gg}`);
+    ok(kon.length >= 5 && kon.every(([k, d, g]) => wA.includes(`${k}:${d}:${g}`)) && JSON.stringify(wA) === JSON.stringify(wB) && pol.every((x) => x.gd + x.gg <= (kon.find(([k]) => k === `${x.dom}|${x.gosc}`)?.[1] ?? 0) + (kon.find(([k]) => k === `${x.dom}|${x.gosc}`)?.[2] ?? 0)) && kon2.every((x) => x.koniec),
+      `${tryb}: P51 inne boiska (${kon.length} meczów): gole minuta po minucie (30': ${pol.map((x) => `${x.gd}:${x.gg}`).join(" ")}), kolejka rozlicza te same wyniki; mecz oglądany i symulowany — ta sama kolejka`);
+    const tab = RM.tabelaNaZywoKolejki(sA, { dom: mk, gosc: ryw, gd: 1, gg: 0 }, kon2);
+    ok(tab.length === l.kluby.length && tab.filter((x) => x.gra).length >= 2 * kon.length, `${tryb}: P51 tabela na żywo z wszystkimi meczami kolejki (${tab.filter((x) => x.gra).length} drużyn gra)`);
+    out.push(kon, wA);
+  } finally { RM.wymusJednoczesne(false); }
+  const liga0 = { ...l, terminarz: l.terminarz } as typeof l;
+  ok(RM.kolejkaJednoczesna(liga0, l.terminarz.length - 1) && !RM.kolejkaJednoczesna(liga0, 0) && /<InneBoiskaLive s=\{s\} m=\{m\}/.test(czytaj("src/ui/MeczNaZywo.tsx")), `${tryb}: P51 jednoczesna jest ostatnia kolejka (ZPN — dwie ostatnie), relacja w meczu na żywo`);
+  return JSON.stringify(out);
 }
 
 /** 2.1.21 — dyscyplina z listy 150 (P23, P25, P26, P27, P28) na jednym świecie; wynik do porównania 1:1 między karierami. */

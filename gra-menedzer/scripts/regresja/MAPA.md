@@ -738,6 +738,15 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.22 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Protokół zawodów po meczu klubu gracza: składy z numerami, kapitan, rezerwowi, osoby funkcyjne, zmiany z minutą, kartki z minutą i powodem, gole, kontuzje, sędziowie, delegat, widzowie i uwagi — w relacji meczu obu karier | `parytet-trybow (88)` [łańcuch] |
+| 2 | Przerwa z analizą: co działa i co nie, straty piłki wg tercji, xG na tle stylu gry, rada asystenta z przyciskiem „zastosuj”; w karierze zawodnika — uwagi trenera AI do zawodnika | `parytet-trybow (88)` [łańcuch] |
+| 3 | Powtórka meczu z zapisu: oś czasu minut (akcje wyróżnione) i tor piłki na boisku 2D; ponowne rozegranie z ziarna daje ten sam zapis | `parytet-trybow (88)` [łańcuch] |
+| 4 | Wyniki z innych boisk w kolejce rozgrywanej jednocześnie: gole minuta po minucie i tabela na żywo; kolejka rozlicza dokładnie te mecze, mecz oglądany i symulowany dają tę samą kolejkę | `parytet-trybow (88)` [łańcuch] |
+
 ## 2.1.21 (22.12.2026)
 
 | # | Co działa | Test |
