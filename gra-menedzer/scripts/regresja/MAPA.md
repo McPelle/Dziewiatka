@@ -738,6 +738,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Komentatorzy świata: ~400 wymyślonych Polaków w zapisie (zawodowi, regionalni z województw, lokalni, młodzież, hala, plaża), stałe DNA, słownik i głos; pamięć meczów i typów; kariery (awanse, emerytury, nowi, byli zawodnicy jako eksperci); chemia duetu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
+
 ## 2.1.17 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

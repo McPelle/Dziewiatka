@@ -2891,7 +2891,7 @@ async function sekcja2117NagrodyHaliPlazy() {
 }
 
 async function sekcjaK1DuetKomentatorow() {
-  console.log("\n73. K1–K2 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; 4 kariery 1:1");
+  console.log("\n73. K1–K4 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; pula ~400 osób w zapisie, pamięć, kariery komentatorów; 4 kariery 1:1");
   const D = await import("../../src/ui/komentarz3d/duet");
   const { wojKlubu } = await import("../../src/engine/regiony");
   const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
@@ -2910,11 +2910,34 @@ async function sekcjaK1DuetKomentatorow() {
   ok(dm.every((d) => !D.czyPrawdziwaOsobaMediow(d.sprawozdawca.imie, d.sprawozdawca.nazwisko) && !D.czyPrawdziwaOsobaMediow(d.ekspert.imie, d.ekspert.nazwisko)), "żaden komentator nie nosi nazwiska prawdziwego komentatora, dziennikarza ani osoby z danych gry");
   const s2 = { ...m, kolejka: (m.kolejka ?? 0) + 7, sezon: m.sezon + 1 } as StanGry;
   ok(JSON.stringify(duety(s2)) === JSON.stringify(dm), "DNA stałe między dniami i sezonami (klucz duetu bez daty, kolejki i sezonu)");
-  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
+  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/pula.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
   ok(pliki.every((f) => !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj(f))), "kod duetu nie rozróżnia trybu kariery i nie losuje (deterministyczny)");
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");
   ok(/duetMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /this\.duet = k\.duet \?\? duetMeczu/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "mecz grany: napisy przydzielają duet, komentator bez duetu i tak tworzy 2 osoby (nigdy sam spiker)");
+  // K3–K4: pula komentatorów świata w stanie gry (s.komentatorzy) — na kopiach światów (nie zmieniamy stanu innych sekcji)
+  const km = structuredClone(m), kz = structuredClone(z);
+  const pm = D.stanKomentatorow(km), pz = D.stanKomentatorow(kz);
+  ok(Object.keys(pm.osoby).length === D.ROZMIAR_PULI && D.ROZMIAR_PULI >= 380 && D.ROZMIAR_PULI <= 420, `K3: pula ~400 wymyślonych osób w stanie gry (${D.ROZMIAR_PULI})`);
+  ok(JSON.stringify(pm) === JSON.stringify(pz), "K3: menedżer i zawodnik (ten sam świat): identyczna pula komentatorów");
+  const ligaMecz = (s: StanGry, k: (typeof m.kluby)[string]) => ({ dom: k.id, gosc: "rywal", poziom: k.poziom, liga: ligaKlubu(s, k.id), rezerwy: !!k.rezerwaDla, woj: wojKlubu(k) });
+  const kl = Object.values(km.kluby).filter((k) => k.poziom > 0);
+  const swm = kl.map((k) => D.duetMeczuSwiata(km, ligaMecz(km, k))), swz = kl.map((k) => D.duetMeczuSwiata(kz, ligaMecz(kz, k)));
+  ok(swm.every((d) => !!d.sprawozdawca && !!d.ekspert && d.sprawozdawca.id !== d.ekspert.id) && JSON.stringify(swm) === JSON.stringify(swz), `K3: każdy klub ma duet z puli, ten sam w obu karierach (${swm.length})`);
+  ok(swm.every((d, i) => d.grupa === "zawodowi" || (pm.osoby[d.sprawozdawca.id].woj === wojKlubu(kl[i]) && pm.osoby[d.ekspert.id].woj === wojKlubu(kl[i]))), "K3: regionalny i lokalny duet z województwa klubu (nigdy obcy)");
+  const ids = Object.values(pm.osoby);
+  ok(new Set(ids.map((o) => o.dna)).size === ids.length && new Set(ids.map(D.kluczSlownika)).size === ids.length && new Set(ids.map((o) => D.kluczMowy(D.osobaZZapisu(o).mowa))).size === ids.length, "K3: różne DNA, słownik i brzmienie każdej osoby");
+  const wczytany = JSON.parse(JSON.stringify(km)) as StanGry;
+  ok(JSON.stringify(kl.map((k) => D.duetMeczuSwiata({ ...wczytany, kolejka: (wczytany.kolejka ?? 0) + 7 } as StanGry, ligaMecz(wczytany, k)))) === JSON.stringify(swm), "K3: po zapisie i wczytaniu oraz w kolejnych dniach te same osoby (DNA)");
+  D.zapamietajMecz(km, swm[0], { s: km.sezon, d: kl[0].id, g: "rywal", w: "2:0" }); D.zapamietajMecz(kz, swz[0], { s: kz.sezon, d: kl[0].id, g: "rywal", w: "2:0" });
+  const pw = JSON.parse(JSON.stringify(km)) as StanGry;
+  ok(D.pamiecDuetu(pw, D.duetMeczuSwiata(pw, ligaMecz(pw, kl[0])), kl[0].id, "rywal").poprzedni?.w === "2:0" && JSON.stringify(D.stanKomentatorow(km)) === JSON.stringify(D.stanKomentatorow(kz)), "K3: pamięć meczu po wczytaniu, identyczna w obu karierach");
+  const stary = structuredClone(m) as StanGry & { komentatorzy?: unknown }; delete stary.komentatorzy;
+  ok(!!D.duetMeczuSwiata(stary, ligaMecz(stary, kl[0])).ekspert, "K3: stary zapis bez puli komentatorów działa (pula tworzy się sama)");
+  km.sezon++; kz.sezon++;
+  const nm = D.stanKomentatorow(km), nz = D.stanKomentatorow(kz);
+  ok(nm.sezon === km.sezon && JSON.stringify(nm) === JSON.stringify(nz) && Object.keys(nm.osoby).length === D.ROZMIAR_PULI, "K4: przełom sezonu (emerytury, awanse, nowi) identyczny w obu karierach");
+  ok(/duetMeczuSwiata\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /zapamietajMecz\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && os.has(path.join(GRA, "src/ui/komentarz3d/duet/pula.ts")), "K3: mecz grany w obu karierach bierze duet z puli i zapisuje pamięć (ten sam moduł)");
 }
 
 async function sekcja2114UmowaButow() {

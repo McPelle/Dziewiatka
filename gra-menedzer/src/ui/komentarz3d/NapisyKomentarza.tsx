@@ -13,7 +13,7 @@ import { glosMeczu } from "./glosKomentatora";
 import { Komentator, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
-import { duetMeczu, rodzajZMeczu } from "./duet";
+import { duetMeczu, duetMeczuSwiata, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { wojKlubu } from "../../engine/regiony";
 
 /** Kolor oznaczenia mówiącego: sprawozdawca złoty, ekspert błękitny (napis i lewa krawędź). */
@@ -34,11 +34,21 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
     const kD = s.kluby[m.dom.klubId];
     // K2: rodzaj meczu z danych meczu (kadra, UEFA, puchar centralny/wojewódzki, młodzież, sparing) i szczebel z nazwy ligi gospodarza
     const rodzaj = rodzajZMeczu({ dom: m.dom.klubId, gosc: m.gosc.klubId, puchar: m.puchar?.nazwa, uefa: o.uefa, nazwyDruzyn: [kD?.nazwa ?? "", s.kluby[m.gosc.klubId]?.nazwa ?? ""] });
-    const duet = duetMeczu({
+    const mp = {
       dom: m.dom.klubId, gosc: m.gosc.klubId, poziom: m.poziom ?? 5, ...rodzaj,
       liga: s.ligi.find((l) => l.kluby.includes(m.dom.klubId))?.nazwa, rezerwy: !!kD?.rezerwaDla, woj: kD ? wojKlubu(kD) : undefined,
-    });
-    const k = new Komentator({ duet,
+    };
+    // K3/K4: duet z puli świata zapisanej w stanie gry (s.komentatorzy); awaryjnie (uszkodzony stan) — osoby z klucza meczu
+    let duet; try { duet = duetMeczuSwiata(s, mp); } catch { duet = duetMeczu(mp); }
+    const pm = (() => { try { return pamiecDuetu(s, duet, m.dom.klubId, m.gosc.klubId); } catch { return undefined; } })();
+    const bk = duet.ekspert.byly?.klubId;
+    const pamiec = pm ? {
+      poprzedni: pm.poprzedni && (() => { const [a, b] = pm.poprzedni.w.split(":").map(Number); return pm.poprzedni.d === m.dom.klubId ? { gd: a, gg: b } : { gd: b, gg: a }; })(),
+      meczeGospodarza: pm.meczeGospodarza, typy: pm.typy, bylyKlub: bk === m.dom.klubId ? ("dom" as const) : bk === m.gosc.klubId ? ("gosc" as const) : undefined,
+    } : undefined;
+    const sezonMeczu = s.sezon;
+    const k = new Komentator({ duet, pamiec,
+      naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),
       druzyny: { dom: s.kluby[m.dom.klubId]?.nazwa ?? "Gospodarze", gosc: s.kluby[m.gosc.klubId]?.nazwa ?? "Goście" },

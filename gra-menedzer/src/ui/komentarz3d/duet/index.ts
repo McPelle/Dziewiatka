@@ -5,3 +5,5 @@ export { osobaKomentatora, opisKomentatora, POWIEDZONKA } from "./osoby";
 export { czyPrawdziwaOsobaMediow } from "./prawdziwi";
 export { PROFILE, profilMeczu, rodzajZMeczu, grupaSzczebla, pucharCentralny, type ProfilTransmisji, type IdProfilu, type MeczDoProfilu } from "./profile";
 export { szczebelLigi, type Szczebel } from "./szczebel";
+export { stanKomentatorow, przelomSezonuKomentatorow, duetMeczuSwiata, pamiecDuetu, zapamietajMecz, chemiaDuetu, wszystkieSloty, ROZMIAR_PULI, DUETY, WOJEWODZTWA, type StanKomentatorow, type PamiecMeczu } from "./pula";
+export { osobaZZapisu, nowyZapis, kluczMowy, kluczSlownika, type ZapisKomentatora } from "./osoby";

@@ -67,6 +67,16 @@ export const FRAZY_DUETU = {
   eKoniec: ["To był mecz z charakterem.", "Dziękuję, było co komentować.", "Mecz, o którym się jeszcze porozmawia."],
   eKoniecZasluzone: ["Zwycięstwo {dD} zasłużone, więcej sytuacji.", "{d} to dziś lepsza drużyna i wynik to pokazuje."],
   eKoniecRemis: ["Podział punktów, po takim meczu chyba sprawiedliwy.", "Remis, który obie strony muszą zaakceptować."],
+  // ——— K3/K4: pamięć, typy i kariera eksperta (liczby tylko z zapisu meczów i z silnika) ———
+  eBylyKlub: ["Grałem kiedyś w barwach {dD}. To dla mnie wyjątkowy mecz.", "Barwy {dD} nosiłem przez lata, serce bije mocniej."],
+  ePamiec: ["Ostatni nasz mecz tych drużyn: {wp} dla {dD}.", "Pamiętam poprzednie spotkanie: {wp} dla {dD}."],
+  ePamiecRemis: ["Ostatni nasz mecz tych drużyn skończył się remisem {wp}.", "Pamiętam poprzednie spotkanie: remis {wp}."],
+  sLicznik: ["Komentujemy mecz {dD} już {n}. raz.", "To nasz {n}. mecz z udziałem {dD}."],
+  eTyp: ["Mój typ na koniec: wygra {d}.", "Stawiam na zwycięstwo {dD}, tak to widzę po przerwie."],
+  eTypRemis: ["Mój typ na koniec: remis.", "Po tej połowie stawiam na podział punktów."],
+  eTypOk: ["Mój typ z przerwy się sprawdził.", "Typ z przerwy trafiony, to cieszy."],
+  eTypZle: ["Tym razem mój typ się nie sprawdził.", "Pomyliłem się w przerwie, przyznaję."],
+  eTypy: ["W tym sezonie trafiłem {t} z {n} typów.", "Moje typy w tym sezonie: {t} trafionych na {n}."],
   // ——— K2: profile transmisji (duet/profile.ts): zapowiedź po pierwszym gwizdku i uwagi w ciszy wg rodzaju meczu ———
   zap_lokalna: ["Witamy przy boisku! Gramy: {d} kontra {r}.", "Lokalna transmisja, {d} u siebie. Zapraszamy!", "Witamy wszystkich kibiców {dD}!"],
   cisza_lokalna: [
