@@ -95,7 +95,7 @@ console.log("• powtórzenia w meczu i własny słownik osoby");
   for (let z = 1; z <= 6; z++) {
     const w = mecz(z); zdan += w.length; roznych += new Set(w.map((x) => x.tekst)).size;
     for (let i = 0; i < w.length; i++) { const cz = czesci(w[i].tekst); if (cz.length > 1) for (let j = Math.max(0, i - 10); j < i; j++) if (czesci(w[j].tekst).some((c) => cz.includes(c))) { czesciPowt++; break; } }
-    liczby += w.filter((x) => (x.tekst.match(/\d+/g) ?? []).some((n) => !/\d+:\d+/.test(x.tekst) && !/minut/.test(x.tekst) && !["1", "2", "3", "0", "90", "45"].includes(n))).length;
+    liczby += w.filter((x) => !ZRODLA_ZDAN[x.kat]).filter((x) => (x.tekst.match(/\d+/g) ?? []).some((n) => !/\d+:\d+/.test(x.tekst) && !/minut/.test(x.tekst) && !["1", "2", "3", "0", "90", "45"].includes(n))).length;
     puste += w.filter((x) => /[{}]|undefined|null|NaN/.test(x.tekst) || x.tekst.length > MAKS_ZDANIA).length;
   }
   if (process.env.GADAJ) { const w = mecz(1), c = new Map<string, number>(); for (const x of w) c.set(x.tekst, (c.get(x.tekst) ?? 0) + 1); console.log([...c].filter(([, n]) => n > 1).map(([k, n]) => `${n}× ${w.find((x) => x.tekst === k)!.kat}: ${k}`).slice(0, 30).join("\n")); }

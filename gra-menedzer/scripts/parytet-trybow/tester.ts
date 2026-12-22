@@ -2971,6 +2971,11 @@ async function sekcjaK1DuetKomentatorow() {
   ok(bezGracza(K.faktyMeczu(m, k1, k2)) === bezGracza(K.faktyMeczu(z, k1, k2)), "K7: menedżer i zawodnik (ten sam świat): te same fakty z tabeli, wyników i transferów");
   ok(!/Math\.random|Date\.now/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /fakty = \(\(\) => \{ try \{ return faktyMeczu\(s, m\.dom\.klubId, m\.gosc\.klubId/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K7: fakty deterministyczne, liczone w napisach meczu granego (wspólny Mecz3D)");
   ok(/kGracz/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /kTaktyka/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")), "K7: kariera zawodnika — bilans piłkarza gracza; kariera menedżera — ustawienie i plan gry z taktyki");
+  // K8: przepisy ze źródłem (KROK 0), te same w obu karierach (kod komentatora bez trybu)
+  const Zr = await import("../../src/ui/komentarz3d/zrodla");
+  const k8 = ["ePrzepisSpalony", "ePrzepisMur", "ePrzepisRozny", "ePrzepisAut", "ePrzepisKarny", "eDrugaZolta", "eVar"];
+  ok(k8.every((k) => !!Zr.ZRODLA_ZDAN[k]?.organ && Zr.ZRODLA_ZDAN[k].zrodlo.length > 10) && k8.every((k) => czytaj("src/ui/komentarz3d/README.md").includes(k)), `K8: ${k8.length} przepisów z organem i źródłem (zrodla.ts, README — KROK 0)`);
+  ok(!/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /this\.przepis\("ePrzepisSpalony"/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K8: wyjaśnienia przepisów po zdarzeniach silnika — ten sam komentator w 4 karierach");
 }
 
 async function sekcja2114UmowaButow() {

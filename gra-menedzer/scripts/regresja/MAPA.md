@@ -747,6 +747,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 3 | Komentarz: ok. 3000 zdań z poprawną odmianą (rdzenie + dopowiedzenia), bez powtórzeń w meczu, własny wybór zdań każdej osoby; zdania o przepisach ze źródłem (KROK 0)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
 | 4 | Każda osoba generowana jedyna: 0 powtórzeń imienia i nazwiska oraz DNA w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach; zapis: widoczni bez zmian… | `parytet-trybow (86)` [łańcuch] · `sedziowie/test` [łańcuch] |
 | 5 | Komentarz K7: kontekst z danych gry — miejsce w tabeli, lider, ostatni, forma, serie, wynik pierwszego meczu sezonu, nabytki, bilans piłkarza gracza, ustawienie i plan menedżera (liczby z silnika)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 6 | Komentarz K8: ekspert wyjaśnia przepisy po zdarzeniach (spalony, mur, rożny, aut, karny, druga żółta; VAR tylko w Ekstraklasie) — IFAB/PZPN ze źródłem, raz w meczu, bez hali i plaży… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

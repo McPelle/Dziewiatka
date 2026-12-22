@@ -22,6 +22,14 @@ albo mówimy neutralnie. Liczby tylko z silnika gry albo ze źródła.
 | 1.8 | Czerwona kartka — zawodnik opuszcza boisko | IFAB | Przepisy Gry, Przepis 12 | `czerwona` |
 | 1.8, K6 | Spalony (wznowienie rzutem wolnym); rzut karny z 11 m | IFAB | Przepisy Gry, Przepisy 11 i 14 | `spalony`, `spalonyBezLiniowych`, `golKarny`, `eGolKarny` |
 | K7 | Kontekst z danych gry: miejsce w tabeli, lider, ostatnie miejsce, forma (5 meczów), serie, wynik pierwszego meczu w sezonie, nabytki sezonu, bilans piłkarza gracza, ustawienie i plan gry menedżera | — (dane gry, nie przepis) | silnik: `tabelaLigi`, wyniki ligi przed bieżącą kolejką, rejestr transferów, statystyki zawodnika, taktyka | `duet/kontekst.ts` (`faktyMeczu`), kategorie `k…`; liczby tylko z pól silnika; „strefy spadkowej” nie nazywamy (zależy od regulaminu ligi) |
+| K8 | Spalony: bliżej bramki niż piłka i przedostatni rywal, na połowie rywala; rzut wolny pośredni | IFAB | Przepisy Gry, Przepis 11 | `ePrzepisSpalony` |
+| K8 | Mur 9,15 m; przy murze z 3+ zawodników atakujący co najmniej 1 m od muru | IFAB | Przepisy Gry, Przepis 13 | `ePrzepisMur` |
+| K8 | Bramka bezpośrednio z rzutu rożnego; bez spalonego bezpośrednio z rożnego | IFAB | Przepisy Gry, Przepisy 17 i 11 | `ePrzepisRozny` |
+| K8 | Z autu nie ma bramki bezpośrednio; bez spalonego bezpośrednio z autu | IFAB | Przepisy Gry, Przepisy 15 i 11 | `ePrzepisAut` |
+| K8 | Bramkarz przy karnym na linii (część stopy) do chwili kopnięcia | IFAB | Przepisy Gry, Przepis 14 | `ePrzepisKarny` |
+| K8 | Druga żółta w meczu = czerwona | IFAB | Przepisy Gry, Przepis 12 | `eDrugaZolta` |
+| K8 | VAR sprawdza bramkę | IFAB / PZPN | Przepisy Gry — Protokół VAR; VAR w Ekstraklasie — Kolegium Sędziów PZPN | `eVar`; w grze tylko liga na szczeblu 1 (niższych lig i pucharów nie zakładamy — brak źródła w danych gry) |
+| K8 | Akumulacja żółtych kartek (pauzy) | PZPN / UEFA | regulaminy dyscyplinarne — progi różne dla rozgrywek | NIE mówimy (bez źródła w danych gry dla każdej ligi) — tylko druga żółta w meczu (IFAB) |
 
 Lista w kodzie: `zrodla.ts` (ZRODLA_ZDAN). Kontrola: `scripts/komentarz3d/tester-zdania.ts` (zdanie z twierdzeniem o przepisie w kategorii bez źródła = czerwony), `scripts/komentarz3d/tester-pula.ts`
 i sekcja 73 `scripts/parytet-trybow/tester.ts`.

@@ -1,4 +1,5 @@
-// Tester K7 komentarza: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka menedżera). Uruchom: npx tsx scripts/komentarz3d/tester-kontekst.ts  (GADAJ=1 — każda kontrola)
+// Tester K7 + K8 komentarza: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka menedżera)
+// i przepisy ze źródłem (IFAB / PZPN). Uruchom: npx tsx scripts/komentarz3d/tester-kontekst.ts  (GADAJ=1 — każda kontrola)
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import "../../src/engine/osobyGenerowane/realne";
 import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
@@ -7,8 +8,11 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { duetMeczu, faktyMeczu, type FaktMeczu } from "../../src/ui/komentarz3d/duet";
 import { Komentator, type Wypowiedz } from "../../src/ui/komentarz3d/komentator";
+import { ZDANIA_DUETU } from "../../src/ui/komentarz3d/frazyOdmiana";
+import { ZRODLA_ZDAN, TWIERDZENIE_O_PRZEPISIE } from "../../src/ui/komentarz3d/zrodla";
 import type { StanGry } from "../../src/engine/types";
 import type { Zdarzenie3D } from "../../src/ui/three/zdarzenia3d";
+import * as fs from "node:fs";
 
 let testy = 0, bledy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗", opis); } else if (process.env.GADAJ) console.log("  ✓", opis); };
@@ -85,6 +89,45 @@ let s: StanGry;
   ok(!!g && /Nowak/.test(g.tekst) && /7/.test(g.tekst) && /3/.test(g.tekst), `kariera zawodnika: komentarz o piłkarzu gracza z liczbami z silnika (${g?.tekst})`);
   const liczbyObce = k7.filter((w) => (w.tekst.match(/\d+/g) ?? []).some((n) => !f.some((x) => Object.values(x.pola).some((v) => v.includes(n)))));
   ok(!liczbyObce.length, `liczby w zdaniach K7 tylko z pól silnika${liczbyObce.length ? ": " + liczbyObce[0].tekst : ""}`);
+}
+
+console.log("• K8: przepisy ze źródłem (IFAB / PZPN), raz w meczu, bez hali i plaży");
+{
+  const k8 = ["ePrzepisSpalony", "ePrzepisMur", "ePrzepisRozny", "ePrzepisAut", "ePrzepisKarny", "eDrugaZolta", "eVar"];
+  const zd = ZDANIA_DUETU as Record<string, readonly string[]>;
+  ok(k8.every((k) => !!ZRODLA_ZDAN[k] && /IFAB|PZPN/.test(ZRODLA_ZDAN[k].organ) && zd[k]?.length >= 2), "każdy przepis K8: organ, źródło i co najmniej 2 zdania");
+  ok(k8.every((k) => zd[k].every((t) => TWIERDZENIE_O_PRZEPISIE.test(t))), "zdania K8 rozpoznawane jako twierdzenia o przepisach (test KROK 0)");
+  const readme = fs.readFileSync("src/ui/komentarz3d/README.md", "utf8");
+  ok(k8.every((k) => readme.includes(k)), "README: KROK 0 — każdy przepis K8 z organem i źródłem");
+  const zdarzenia = (): Record<number, Zdarzenie3D[]> => {
+    const o: Record<number, Zdarzenie3D[]> = {};
+    for (let m = 5; m <= 85; m += 4) o[m] = [
+      { typ: "odcinek", zd: "spalony", kto: "z1", poprzedni: "z1", strona: "dom", x: 0, z: 0 },
+      { typ: "odcinek", zd: "wolny", strona: "gosc", x: 0, z: 0, dystans: 22 },
+      { typ: "odcinek", zd: "rozny", strona: "dom", x: 0, z: 0 },
+    ];
+    o[21].push({ typ: "kartka", kolor: "zolta", kto: "z2", strona: "gosc" }); o[61].push({ typ: "kartka", kolor: "czerwona", kto: "z2", strona: "gosc" });
+    o[33].push({ typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 10, gd: 1, gg: 0, min: 33 });
+    return o;
+  };
+  let razy = 0, var1 = 0, var4 = 0, druga = 0, wiele = 0;
+  for (let z = 1; z <= 30; z++) {
+    const w = mecz({ poziom: 1, zd: zdarzenia(), ziarno: z, osoby: { z1: "dom", z2: "gosc" } });
+    const p = w.filter((x) => k8.includes(x.kat)); razy += p.length;
+    if (p.some((x) => x.kat === "eVar")) var1++;
+    if (p.some((x) => x.kat === "eDrugaZolta")) druga++;
+    if (new Set(p.map((x) => x.kat)).size !== p.length) wiele++;
+    if (mecz({ poziom: 4, zd: zdarzenia(), ziarno: z, osoby: { z1: "dom", z2: "gosc" } }).some((x) => x.kat === "eVar")) var4++;
+  }
+  ok(razy >= 30, `ekspert wyjaśnia przepisy po zdarzeniach (${razy} wyjaśnień w 30 meczach)`);
+  ok(!wiele, "każdy przepis najwyżej raz w meczu (bez wykładu)");
+  ok(var1 >= 5 && var4 === 0, `VAR tylko w lidze na szczeblu 1 (${var1}/30 na szczeblu 1, ${var4} niżej)`);
+  ok(druga >= 10, `druga żółta → wyjaśnienie (${druga}/30)`);
+  const hala = duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: 1, rozgrywki: "liga", dyscyplina: "futsal" });
+  const wh: Wypowiedz[] = []; const kh = new Komentator({ osoba: () => undefined, bramkarz: () => undefined, druzyny: { dom: "A", gosc: "B" }, poziom: 1, widzow: 1, pojemnosc: 1, ziarno: 1, duet: hala }, (w) => wh.push(w));
+  kh.przyjmij({ typ: "gwizdek", rodzaj: "start" }, 0);
+  for (let i = 1; i < 200; i++) { kh.przyjmij({ typ: "odcinek", zd: "spalony", kto: "x", strona: "dom", x: 0, z: 0 }, i * 9000); for (let k = 0; k < 36; k++) kh.tik(i * 9000 + k * 250); }
+  ok(hala.profil.oprawa.streszczony ? !wh.some((x) => k8.includes(x.kat)) : true, "hala i plaża: bez przepisów piłki 11-osobowej");
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);

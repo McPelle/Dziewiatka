@@ -11,9 +11,17 @@ export const ZRODLA_ZDAN: Record<string, ZrodloZdania> = {
   spalonyBezLiniowych: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 11" },
   golKarny: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 14 (rzut karny z punktu 11 m)" },
   eGolKarny: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 1 (punkt karny 11 m od bramki) i Przepis 14" },
+  // K8 (wyjaśnienia eksperta po zdarzeniach; tylko piłka 11-osobowa — hala i plaża mają własne przepisy)
+  ePrzepisSpalony: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 11 (pozycja spalona: bliżej linii bramkowej niż piłka i przedostatni przeciwnik, na połowie przeciwnika; rzut wolny pośredni)" },
+  ePrzepisMur: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 13 (odległość 9,15 m; mur z 3 lub więcej zawodników — atakujący co najmniej 1 m od muru)" },
+  ePrzepisRozny: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 17 (bramka bezpośrednio z rzutu rożnego) i Przepis 11 (brak spalonego bezpośrednio z rzutu rożnego)" },
+  ePrzepisAut: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 15 (bramka nie może być zdobyta bezpośrednio z wrzutu) i Przepis 11 (brak spalonego bezpośrednio z wrzutu)" },
+  ePrzepisKarny: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 14 (bramkarz na linii bramkowej do chwili kopnięcia, co najmniej część stopy na linii lub nad nią)" },
+  eDrugaZolta: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 12 (druga żółta kartka w tym samym meczu — wykluczenie)" },
+  eVar: { organ: "IFAB / PZPN", zrodlo: "Przepisy Gry — Protokół VAR (bramka jako sytuacja sprawdzana przez VAR); VAR w PKO BP Ekstraklasie — Kolegium Sędziów PZPN (w grze: tylko liga, szczebel 1)" },
   cisza_uefa: { organ: "UEFA", zrodlo: "decyzja Komitetu Wykonawczego UEFA z 24.06.2021 — zniesienie zasady bramek na wyjeździe od sezonu 2021/22" },
   cisza_futsal: { organ: "FIFA", zrodlo: "Futsal Laws of the Game: Przepis 7 (czas gry zatrzymywany), Przepis 13 (faule akumulowane, drugi punkt karny 10 m), Przepisy 15–17 (4 sekundy)" },
   cisza_plaza: { organ: "FIFA / BSWW", zrodlo: "Beach Soccer Laws of the Game, Przepis 10 (bez remisów: dogrywka 3 min, potem rzuty karne)" },
 };
 /** Twierdzenia o przepisach (słowa-klucze): zdanie z nimi musi należeć do kategorii z listy ZRODLA_ZDAN. */
-export const TWIERDZENIE_O_PRZEPISIE = /(?:\d+|jedenastu|dziesięciu|szesnastu)\s+metr|\bsekund|od sezonu|od szóstego|nie liczą się|nie ma remisów|dogrywka trzy|trzydzieści minut|pół godziny|rzutem wolnym|opuścić boisko|jedenastu|10 m|czas gry jest/i;
+export const TWIERDZENIE_O_PRZEPISIE = /\bVAR\b|spalon(?:ego|y)\b(?=.*\b(?:nie ma|pośredni|bliżej))|\bbezpośrednio\b|\bkartka w meczu|dwie żółte|metr od muru|\d+,\d+ metra|nie ma spalonego|bramkarz \S+ na linii|na linii bramkowej|(?:\d+|jedenastu|dziesięciu|szesnastu)\s+metr|\bsekund|od sezonu|od szóstego|nie liczą się|nie ma remisów|dogrywka trzy|trzydzieści minut|pół godziny|rzutem wolnym|opuścić boisko|jedenastu|10 m|czas gry jest/i;

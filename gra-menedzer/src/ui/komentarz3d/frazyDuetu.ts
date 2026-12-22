@@ -96,6 +96,15 @@ export const FRAZY_DUETU = {
   kGracz: ["Bilans {kD} w tym sezonie: mecze {n}, gole {t}.", "Patrzymy na {kB}: w tym sezonie mecze {n}, bramki {t}."],
   kTaktyka: ["{d} w ustawieniu {f}.", "Ustawienie {dD} na dziś: {f}.", "Trener {dD} wybrał ustawienie {f}."],
   kStyl: ["Plan {dD}: {f}.", "Widać pomysł trenera {dD} — {f}."],
+  // ——— K8: przepisy (IFAB Przepisy Gry, protokół VAR; źródła w zrodla.ts) — ekspert wyjaśnia po zdarzeniu, raz w meczu ———
+  ePrzepisSpalony: ["Spalony: przy podaniu był bliżej bramki niż piłka i przedostatni rywal.", "Za spalonego jest rzut wolny pośredni.",
+    "Na własnej połowie nie ma spalonego — tu był już na połowie rywala."],
+  ePrzepisMur: ["Mur musi stać co najmniej 9,15 metra od piłki.", "Przy murze z trzech lub więcej zawodników rywale muszą stać metr od muru."],
+  ePrzepisRozny: ["Z rzutu rożnego można zdobyć bramkę bezpośrednio.", "Bezpośrednio z rzutu rożnego nie ma spalonego."],
+  ePrzepisAut: ["Z autu nie można zdobyć bramki bezpośrednio.", "Bezpośrednio z autu nie ma spalonego."],
+  ePrzepisKarny: ["Przy karnym bramkarz musi mieć choć część stopy na linii bramkowej.", "Przy karnym bramkarz zostaje na linii bramkowej do chwili kopnięcia."],
+  eDrugaZolta: ["Druga żółta kartka w meczu oznacza czerwoną.", "Dwie żółte to czerwona — zawodnik musi zejść."],
+  eVar: ["Przy bramce sędzia VAR sprawdza, czy nie było przewinienia.", "VAR jeszcze sprawdzi tę bramkę."],
   // ——— K2: profile transmisji (duet/profile.ts): zapowiedź po pierwszym gwizdku i uwagi w ciszy wg rodzaju meczu ———
   zap_lokalna: ["Witamy przy boisku! Gramy: {d} kontra {r}.", "Lokalna transmisja, {d} u siebie. Zapraszamy!", "Witamy wszystkich kibiców {dD}!"],
   cisza_lokalna: [
