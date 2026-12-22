@@ -50,12 +50,20 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   if (rS.filter((v) => v > 0).length < NA / 3) { pamiec.set(kosz.geometry, null); return null; }
   pelne(rS, (v) => v <= 0); wygladz(rS, 2, 3);
   const { luz, grubosc } = KOLNIERZ_SZYI;
+  // powierzchnie pod kołnierzem: koszulka tuż pod brzegiem (największy promień — pierś/barki) i skóra między brzegiem a szyją
+  // (najwyższy punkt w połowie drogi — bark/kark wypukły ponad prostą stożka)
+  const rKosz = new Array<number>(NA).fill(-1), ySk = new Array<number>(NA).fill(-1);
+  for (let i = 0; i < KP.count; i++) { const x = KP.getX(i), y = KP.getY(i), z = KP.getZ(i), rr = Math.hypot(x - cx, z - cz); if (rr > 0.16) continue; const k = kat(x, z); if (y > yB[k] - 0.02 && y < yB[k] - 0.004 && rr > rKosz[k]) rKosz[k] = rr; }
+  for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), y = SP.getY(i), z = SP.getZ(i), rr = Math.hypot(x - cx, z - cz); const k = kat(x, z); const rm = (Math.max(rB[k], rS[k]) + rS[k]) / 2; if (Math.abs(rr - rm) < 0.012 && y > ySk[k] && y < yT[k] + 0.03) ySk[k] = y; }
+  pelne(rKosz, (v) => v <= 0); pelne(ySk, (v) => v < 0); wygladz(rKosz, 2, 2); wygladz(ySk, 2, 2);
   // przekrój (r, y) ściągacza: brzeg na koszulce → zewnętrzna ściana → zawinięty brzeg → wewnętrzna ściana (przy skórze)
   const przekroj = (k: number): [number, number, number][] => {
-    const rb = rB[k], yb = yB[k], rn = rS[k] + luz, yt = yT[k];
-    return [[Math.max(rb, rn) + 0.004, yb - 0.014, 0], [Math.max(rb, rn) + 0.0026, yb + 0.001, 0.12], [rn + grubosc, yt - 0.003, 0.82], [rn + grubosc * 0.55, yt + 0.0012, 0.92], [rn, yt - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
+    const rb = Math.max(rB[k], rS[k] + luz), yb = yB[k], rn = rS[k] + luz, yt = yT[k], rk = Math.max(rb, rKosz[k]);
+    const rm = (rb + rn) / 2, ym = Math.min(Math.max((yb + yt) / 2, ySk[k] + 0.003), yt - 0.004); // środek nad wypukłością barku/karku
+    const yg = Math.max(yt, ym + 0.004);
+    return [[rk + 0.003, yb - 0.012, 0], [rb + 0.0028, yb + 0.0015, 0.1], [rm + 0.0024, ym, 0.45], [rn + grubosc, yg - 0.003, 0.82], [rn + grubosc * 0.55, yg + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
   };
-  const NR = 6, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
+  const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
   for (let k = 0; k <= NA; k++) {
