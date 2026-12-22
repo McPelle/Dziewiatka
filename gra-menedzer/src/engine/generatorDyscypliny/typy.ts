@@ -25,7 +25,9 @@ export interface Orzeczenie {
   kwota?: number;           // kara pieniężna (zł)
   pkt?: number;             // odjęte punkty
   moje: boolean;            // dotyczy klubu gracza
-  odwolanie?: { status: StatusOdwolania; termin: number; oplata: number; decyzja?: number; uzasadnienie?: string };
+  odwolanie?: { status: StatusOdwolania; termin: number; oplata: number; decyzja?: number; uzasadnienie?: string;
+    /** 2.1.21 (P26): rygor natychmiastowej wykonalności (RD art. 141), wstrzymana część kary (art. 144 § 6), skład II instancji, kto zdecydował */
+    rygor?: boolean; wstrzymane?: number; sklad?: string; decydent?: "gracz" | "klub" };
   korupcja?: boolean;       // łatka 1.17: kara za korupcję — nie ulega zatarciu (RD art. 167 § 1)
   zatarte?: boolean;        // łatka 1.17: zatarta po 3 latach — wykreślona z ewidencji (RD art. 167)
 }
