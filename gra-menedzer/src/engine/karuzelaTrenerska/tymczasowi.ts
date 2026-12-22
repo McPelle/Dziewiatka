@@ -8,6 +8,7 @@
 //    rundy, często pod warunkiem zapisu na kurs); bez uprawnień — kary finansowe za każdy mecz (taryfikator związku);
 //  • po okresie: zarząd zatrudnia następcę z rynku albo — gdy wyniki się poprawiły — „z tymczasowego na stałe”.
 // Hak: sezon.ts → trenerzyWTrakcie (zwolnienie AI i tydzień tymczasowych). Osoby: wygenerowane (DNA z trwałego id — dna.ts).
+import { zajmijWSwiecie } from "../osobyGenerowane/indeks";
 import { obsadzWakat, osobaTreneraZajeta, uwolnijTrenera } from "../../data/trenerzy";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { bezImiennika } from "../osobyGenerowane/bariera";
@@ -79,6 +80,7 @@ export function przydzielTymczasowego(s: StanGry, klub: Klub, poprzednik: string
     ppgPoprzednika: b.m ? b.pkt / b.m : 1, poprzednik,
   };
   K.tymczasowi[klub.id] = t;
+  zajmijWSwiecie(s, t.imie, t.nazwisko); // 2.1.18: indeks świata (osobyGenerowane/indeks)
   klub.trenerImie = t.imie; klub.trenerNazwisko = t.nazwisko; klub.trenerLicencja = lic; klub.trenerWiek = t.wiek;
   klub.trenerOd = s.sezon; klub.trenerReal = false; delete klub.trenerKraj; delete klub.trenerPolski;
   klub.trenerKontraktDo = s.sezon; klub.trenerHistoria = [{ klub: `${klub.nazwa} (${ROLA_TXT[rola]})`, od: s.sezon - losInt(0, 4), do: null }];

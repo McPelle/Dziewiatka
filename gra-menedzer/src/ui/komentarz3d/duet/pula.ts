@@ -13,6 +13,7 @@
 // odczycie (sezon w stanie < s.sezon). Wszystko deterministyczne (klucze slotów + sezon, bez zegara), więc kariera menedżera
 // i zawodnika, mecz symulowany i grany mają te same osoby. Emerytury brane tylko z sezonów zakończonych (sezon < bieżący) —
 // wynik nie zależy od dnia, w którym ktoś otworzył mecz. Stare zapisy bez s.komentatorzy działają (stan tworzy się sam).
+import { zarejestrujZrodloOsob } from "../../../engine/osobyGenerowane/indeks";
 import { haszDna } from "../../../engine/dna";
 import { wojKlubu } from "../../../engine/regiony";
 import { Los } from "../../../engine/generatorSwiata/los";
@@ -69,7 +70,8 @@ export const polskiBylyZawodnik = (imie: string, nazwisko: string) => IMIONA_PL.
  *  z nazwiskiem ani DNA. Zwracają pełne imiona i DNA osób danego stanu gry. */
 type ZrodloOsob = (s: object) => Iterable<{ imie?: string; nazwisko?: string; dna?: number }>;
 const ZRODLA: ZrodloOsob[] = [];
-export function zarejestrujOsobySwiata(f: ZrodloOsob) { if (!ZRODLA.includes(f)) ZRODLA.push(f); }
+/** Źródło osób spoza tej puli (np. spikerzy) — liczy się w unikalności komentatorów i w barierze świata (osobyGenerowane/indeks). */
+export function zarejestrujOsobySwiata(f: ZrodloOsob) { if (!ZRODLA.includes(f)) { ZRODLA.push(f); zarejestrujZrodloOsob((s) => f(s as SwiatPuli)); } }
 /** Osoby świata (zawodnicy, trenerzy klubów i gracza, ludzie świata, zarejestrowane źródła) do sprawdzenia unikalności. */
 export function osobySwiata(s: SwiatPuli): { imie?: string; nazwisko?: string; dna?: number }[] {
   const out: { imie?: string; nazwisko?: string; dna?: number }[] = [...Object.values(s.zawodnicy ?? {}), ...Object.values(s.ludzieSwiata?.osoby ?? {})];
