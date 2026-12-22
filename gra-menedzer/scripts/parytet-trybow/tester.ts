@@ -2910,7 +2910,7 @@ async function sekcjaK1DuetKomentatorow() {
   ok(dm.every((d) => !D.czyPrawdziwaOsobaMediow(d.sprawozdawca.imie, d.sprawozdawca.nazwisko) && !D.czyPrawdziwaOsobaMediow(d.ekspert.imie, d.ekspert.nazwisko)), "żaden komentator nie nosi nazwiska prawdziwego komentatora, dziennikarza ani osoby z danych gry");
   const s2 = { ...m, kolejka: (m.kolejka ?? 0) + 7, sezon: m.sezon + 1 } as StanGry;
   ok(JSON.stringify(duety(s2)) === JSON.stringify(dm), "DNA stałe między dniami i sezonami (klucz duetu bez daty, kolejki i sezonu)");
-  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/pula.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
+  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/pula.ts", "src/ui/komentarz3d/duet/wazne.ts", "src/ui/komentarz3d/frazyOdmiana.ts", "src/ui/komentarz3d/zrodla.ts", "src/ui/komentarz3d/bezPowtorzen.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
   ok(pliki.every((f) => !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj(f))), "kod duetu nie rozróżnia trybu kariery i nie losuje (deterministyczny)");
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");
@@ -2956,6 +2956,12 @@ async function sekcjaK1DuetKomentatorow() {
   const wm = wazne(km), wz = wazne(kz);
   ok(JSON.stringify(wm) === JSON.stringify(wz) && nrD(nm, wm[0]) === rz[0] && wm.slice(1).every((d) => !!d.waga && rz.slice(0, 3).includes(nrD(nm, d))), `K5: kadra — najlepszy duet, UEFA/hity/derby Ekstraklasy — czołówka rankingu, identycznie w obu karierach (${wm.length})`);
   ok(/hitMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /tabelaLigi\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K5: hit kolejki z tabeli silnika w meczu granym (obie kariery)");
+  // K6: słownik (tysiące zdań z odmianą) — jeden moduł dla meczu granego w obu karierach; własny wybór zdań osoby z DNA
+  const F = await import("../../src/ui/komentarz3d/frazyOdmiana"), Kom = await import("../../src/ui/komentarz3d/komentator");
+  ok(F.LICZBA_ZDAN + F.LICZBA_ZDAN_DUETU >= 2500, `K6: słownik ${F.LICZBA_ZDAN + F.LICZBA_ZDAN_DUETU} zdań (ogólne ${F.LICZBA_ZDAN}, duet ${F.LICZBA_ZDAN_DUETU})`);
+  const pz1 = swm.slice(0, 20).map((d) => Kom.pulaOsoby("podanie", d.sprawozdawca.dna, F.ZDANIA.podanie).length), pz2 = swz.slice(0, 20).map((d) => Kom.pulaOsoby("podanie", d.sprawozdawca.dna, F.ZDANIA.podanie).length);
+  ok(JSON.stringify(pz1) === JSON.stringify(pz2), "K6: własny słownik komentatora identyczny w obu karierach (z DNA osoby)");
+  ok(os.has(path.join(GRA, "src/ui/komentarz3d/frazyOdmiana.ts")) && /ZDANIA_DUETU/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K6: słownik osiągalny z kariery zawodnika (ten sam komentator)");
   ok(/duetMeczuSwiata\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /zapamietajMecz\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && os.has(path.join(GRA, "src/ui/komentarz3d/duet/pula.ts")), "K3: mecz grany w obu karierach bierze duet z puli i zapisuje pamięć (ten sam moduł)");
 }
 

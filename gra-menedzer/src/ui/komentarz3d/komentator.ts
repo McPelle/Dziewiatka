@@ -11,14 +11,24 @@ import { dopKlubu, narzKlubu, zKlubem } from "../../engine/odmiana";
 import { bierOsoby, dopOsoby, narzOsoby } from "../../engine/odmiana";
 import { krotkaNazwa } from "../../engine/generatorTransmisji/kontekst";
 import type { Strona, Zdarzenie3D } from "../three/zdarzenia3d";
-import { BezPowtorzen, type Pola } from "./bezPowtorzen";
-import { FRAZY, type KategoriaFrazy } from "./frazy";
+import { BezPowtorzen, hasz, type Pola } from "./bezPowtorzen";
+import { type KategoriaFrazy } from "./frazy";
+import { MAKS_ZDANIA, ZDANIA, ZDANIA_DUETU } from "./frazyOdmiana";
 import { FRAZY_DUETU, type KategoriaDuetu } from "./frazyDuetu";
 import { duetMeczu, type DuetKomentatorow, type OsobaKomentatora, type RolaKomentatora } from "./duet";
 
 /** Kategoria zdania: zdania sprawozdawcy (frazy.ts), kwestie duetu (frazyDuetu.ts) i własne powiedzonka osoby. */
 export type KategoriaKomentarza = KategoriaFrazy | KategoriaDuetu | "powiedzonko" | "porownanie";
-const PULE: Record<KategoriaFrazy | KategoriaDuetu, readonly string[]> = { ...FRAZY, ...FRAZY_DUETU };
+// K6: słownik ogólny rozszerzony (frazyOdmiana: rdzenie + złożenia z dopowiedzeniami) — tysiące zdań z odmianą
+const PULE: Record<KategoriaFrazy | KategoriaDuetu, readonly string[]> = { ...ZDANIA, ...ZDANIA_DUETU };
+/** K6: własny wybór zdań osoby — ok. 70% puli kategorii, stały z DNA (kategorie do 8 zdań w całości). Dwóch komentatorów nie mówi identycznie. */
+const PULE_OSOB = new Map<string, readonly string[]>();
+export function pulaOsoby(kat: string, dna: number, pula: readonly string[]): readonly string[] {
+  if (pula.length <= 8) return pula;
+  const k = `${dna}|${kat}`; let p = PULE_OSOB.get(k);
+  if (!p) { p = pula.filter((_, i) => hasz(`${dna}|${kat}|${i}`) % 100 < 70); if (p.length < 6) p = pula; PULE_OSOB.set(k, p); if (PULE_OSOB.size > 4000) PULE_OSOB.clear(); }
+  return p;
+}
 /** Pierwsza osoba czasu przeszłego dla mówiącej kobiety („widziałem” → „widziałam”). */
 const wRodzaju = (t: string, plec: "M" | "K") => (plec === "K" ? t.replace(/(\p{L})łem\b/gu, "$1łam") : t);
 
@@ -116,8 +126,8 @@ export class Komentator {
       if (prio < 7 && (t - this.ostWazneT) / 1000 < 3.5) return false; // po golu/paradzie chwila oddechu
     }
     const mowca = o.mowca ?? "sprawozdawca", osoba = this.duet[mowca];
-    const pula = kat === "powiedzonko" ? osoba.powiedzonka : kat === "porownanie" ? [osoba.porownanie] : PULE[kat];
-    const surowy = this.los.wybierz(kat === "powiedzonko" || kat === "porownanie" ? `${kat}:${mowca}` : kat, pula, { ...this.wspolne(), ...pola }, !o.scisle && (wymus || prio >= 7));
+    const pula = kat === "powiedzonko" ? osoba.powiedzonka : kat === "porownanie" ? [osoba.porownanie] : pulaOsoby(kat, osoba.dna, PULE[kat]);
+    const surowy = this.los.wybierz(`${kat}:${mowca}`, pula, { ...this.wspolne(), ...pola }, !o.scisle && (wymus || prio >= 7), MAKS_ZDANIA);
     if (!surowy) return false;
     const tekst = wRodzaju(surowy, osoba.plec);
     this.ostT = t; this.ostPrio = prio; if (prio >= 7) this.ostWazneT = t;

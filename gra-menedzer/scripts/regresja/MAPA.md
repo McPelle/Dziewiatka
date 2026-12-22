@@ -744,6 +744,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Komentatorzy świata: ~400 wymyślonych Polaków w zapisie (zawodowi, regionalni z województw, lokalni, młodzież, hala, plaża), stałe DNA, słownik i głos; pamięć meczów i typów; kariery (awanse, emerytury, nowi, byli zawodnicy jako eksperci); chemia duetu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
 | 2 | Komentatorzy: najlepsze duety na mecze kadry, UEFA, derby i hity kolejki (czołówka tabeli z silnika), lokalnie stały duet klubu; unikalność osób N/N także względem świata gry… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
+| 3 | Komentarz: ok. 3000 zdań z poprawną odmianą (rdzenie + dopowiedzenia), bez powtórzeń w meczu, własny wybór zdań każdej osoby; zdania o przepisach ze źródłem (KROK 0)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

@@ -68,6 +68,7 @@ dodatkowy-realizm/tester.ts
 komentarz3d/tester.ts
 komentarz3d/tester-duet.ts
 komentarz3d/tester-pula.ts
+komentarz3d/tester-zdania.ts
 dzwiek/tester.przestrzen.ts --bez-przegladarki
 latka111/tester.ts
 latka1111/tester.ts

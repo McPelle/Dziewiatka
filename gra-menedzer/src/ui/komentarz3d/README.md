@@ -20,9 +20,9 @@ albo mówimy neutralnie. Liczby tylko z silnika gry albo ze źródła.
 | 1.8 | Dogrywka 2 × 15 minut („trzydzieści minut”) | IFAB | Przepisy Gry, Przepis 7 i „Procedury wyłonienia zwycięzcy” | `dogrywka` |
 | 1.8 | Kartki dla osób funkcyjnych (ławka, sztab) | IFAB | Przepisy Gry, Przepis 12 (osoby funkcyjne zespołu) | `kartkaSztab` |
 | 1.8 | Czerwona kartka — zawodnik opuszcza boisko | IFAB | Przepisy Gry, Przepis 12 | `czerwona` |
-| 1.8 | Spalony; rzut karny | IFAB | Przepisy Gry, Przepisy 11 i 14 | `spalony`, `spalonyBezLiniowych`, `karny` |
+| 1.8, K6 | Spalony (wznowienie rzutem wolnym); rzut karny z 11 m | IFAB | Przepisy Gry, Przepisy 11 i 14 | `spalony`, `spalonyBezLiniowych`, `golKarny`, `eGolKarny` |
 
-Kontrola: `scripts/komentarz3d/tester-pula.ts` (lista kategorii z przepisami ma przypisane źródło; pozycja bez źródła = czerwony)
+Lista w kodzie: `zrodla.ts` (ZRODLA_ZDAN). Kontrola: `scripts/komentarz3d/tester-zdania.ts` (zdanie z twierdzeniem o przepisie w kategorii bez źródła = czerwony), `scripts/komentarz3d/tester-pula.ts`
 i sekcja 73 `scripts/parytet-trybow/tester.ts`.
 
 ## Unikalność osób (wymóg gracza: 100%)
