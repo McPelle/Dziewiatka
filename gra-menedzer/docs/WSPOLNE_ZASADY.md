@@ -2,6 +2,7 @@
 
 ## ⛔ NADRZĘDNE: NIE WIESZ, JAK COŚ WYGLĄDA → SPRAWDŹ W INTERNECIE I ODWZORUJ 1:1 (gracz 22.12, sesje 1–7 i agenci)
 Każdy szczegół, nawet najdrobniejszy (hala, arena plażowa, trybuna, bramka, siatka, korek, kołnierz, LED, wóz TV, koń, murawa…): zanim zbudujesz — obejrzyj publicznie dostępne zdjęcia/rysunki/przepisy w internecie i odwzoruj 1:1 kształt, proporcje, wymiary, materiały, układ i detale. Nie zgadujemy, nie upraszczamy.
+TO SAMO Z INFORMACJAMI: nie wiesz czegoś (przepis, wymiar, dane klubu/ligi, realia, terminarz, regulamin, jak coś działa) → znajdź w ogólnodostępnych źródłach w internecie (najpierw oficjalne: IFAB, FIFA, UEFA, PZPN, ZPN, kluby, producenci) i zastosuj; nic nie zmyślamy — brak źródła = luka w raporcie.
 Jak legalnie: zdjęcia służą tylko jako WZÓR do oglądania; model/teksturę robimy sami (Blender, generatory). Nie wrzucamy cudzych zdjęć/tekstur/modeli do repo ani do gry; bez logo marek. Zasady sieci bez zmian (bez obchodzenia blokad, logowania, captcha, limitów; bez FB/IG/Google scrapingu). W raporcie: „wzór: <opis źródła>” (np. przepisy, strona producenta, zdjęcie poglądowe) — źródła w README, nie w UI.
 
 ## ⛔ NADRZĘDNE DLA WSZYSTKICH (sesja 1 włącznie, gracz 22.12 — ostatnie słowo): wszystko w 4K, najwyższa realnie możliwa jakość; grafika, silnik, mechanika jak w nowszych filmach, raz a porządnie, zero poprawek.
