@@ -27,6 +27,7 @@ import { frekwencjaDruzyny } from "./frekwencja";
 import { glowna } from "./glowna";
 import { widokTrenera } from "./trener";
 import { statystykiKadry } from "./kadry";
+import { programDoUI } from "./trening";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -47,6 +48,7 @@ export function widokFP(s: StanGry, zid: string) {
       // 2.1.18: piramida (szczeble, awanse, spadki) i drużyna osoby w następnym sezonie
       piramida: piramidaDoUI(d), sedziowie: L ? sedziowieDoUI(s, L.sezon, d) : undefined, /* 2.1.19 (H27) */ licencja: d === "futsal" ? licencjaLigi(s, L, u?.druzyna) : undefined, /* H29 */
       obiekt: L && u ? (() => { const dr = L.druzyny.find((x) => x.nazwa === u.druzyna); const ob = obiektDruzyny(s, u.druzyna, dr?.miasto ?? "", d, L.poziom); return { ...ob, stoi: arenaStoi(ob, isoFP(dataB(s))) }; })() : undefined, /* H30/H31 */ budzet: L && u ? budzetDruzyny(s, L, u.druzyna, u.zwrot) : undefined, /* H32 */ okna: L ? oknaLigi(L) : undefined, /* H33 */ frekwencja: L && u ? frekwencjaDruzyny(s, L, u.druzyna) : undefined, /* H35 */ nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
+      trening: programDoUI(o, d), // H41
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
   };

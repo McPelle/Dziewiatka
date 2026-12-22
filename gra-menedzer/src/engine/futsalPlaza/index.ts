@@ -36,3 +36,4 @@ export { frekwencjaMeczu, frekwencjaDruzyny, BILET, type FrekwencjaFP } from "./
 export { przejdzDoDyscypliny, glowna, glownaDnia, GLOWNA } from "./glowna";
 export { zapiszNaKurs, warunkiKursu, trenerDnia, trenerFP, widokTrenera, KURSY_FUTSAL, type LicencjaTr } from "./trener";
 export { statystykiKadry } from "./kadry";
+export { treningDnia, wybierzProgram, programDoUI, PROGRAMY, DNI_TRENINGU } from "./trening";

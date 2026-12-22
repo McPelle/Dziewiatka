@@ -23,3 +23,4 @@ Hala: widać, ilu kibiców przychodzi na mecze drużyny, ile przynoszą bilety i
 Zawodnik: jako wolny zawodnik możesz na stałe przejść do futsalu albo na plażę — grasz bez zgody klubu i za kontrakt; w Historii widać obie kariery obok siebie.
 Trener: możesz zrobić licencje UEFA Futsal C, B i A — kurs trwa tygodnie, a do A potrzeba roku pracy w futsalu po licencji B.
 Kadry: w zakładce Kadry widać statystyki reprezentacyjne w każdej kategorii — powołania, mecze, gole, debiut i turnieje.
+Hala i plaża: w drużynie trenujesz dwa–trzy razy w tygodniu i sam wybierasz program — np. grę na małej przestrzeni albo siłę w piasku.

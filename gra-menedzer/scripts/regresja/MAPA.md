@@ -767,6 +767,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 23 | Zawodnik: stałe przejście do futsalu (albo na plażę) jako dyscyplina główna — tylko wolny zawodnik, gra bez zgody klubu, kontrakt zawodowy; umowa w piłce 11-osobowej przywraca układ; „Kariera dwutorowa” w Historii (H37) | `parytet-trybow (100)` [łańcuch] |
 | 24 | Trener: licencje UEFA Futsal C (60 h) → B (120 h) → A (180 h, po roku pracy w futsalu po licencji B) — zapis na kurs, postęp, zaliczenie; w obu karierach (H38) | `parytet-trybow (100)` [łańcuch] |
 | 25 | Kadry: powołania we wszystkich kategoriach (A i U-19 futsalu, A plaży) do zgrupowań i turniejów; statystyki reprezentacyjne — powołania, mecze, gole, debiut, turnieje (H39) | `parytet-trybow (100)` [łańcuch] |
+| 26 | Hala i plaża: trening w drużynie — futsal wt/czw, plaża pn/śr/pt latem; programy (mała przestrzeń, technika, lotny bramkarz, zwinność / gra w powietrzu, siła w piasku, skoczność, wytrzymałość); wspólny limit przyrostu z meczami (H41) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

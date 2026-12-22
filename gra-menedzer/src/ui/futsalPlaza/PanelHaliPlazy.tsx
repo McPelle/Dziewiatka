@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -166,6 +166,13 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           </View>
         ))}
       </Sekcja>
+      {u ? (
+        <Sekcja tytul="Trening w drużynie" ikona="🏋️" styl={styl}>
+          <Text style={st.maly}>Treningi: {x.trening.dni.map((n) => ["nd", "pn", "wt", "śr", "cz", "pt", "sb"][n]).join(", ")}{d === "plaza" ? " (czerwiec–sierpień)" : ""} — wspólny limit przyrostu z meczami.</Text>
+          {x.trening.programy.map((p) => <WierszDanych key={p.kod} etyk={p.nazwa} wart={x.trening.wybrany === p.kod ? "wybrany" : ""} kolor={x.trening.wybrany === p.kod ? "#3fd47f" : undefined} />)}
+          {gracz ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>{x.trening.programy.filter((p) => p.kod !== x.trening.wybrany).map((p) => <Przycisk key={p.kod} t={`Wybierz: ${p.nazwa}`} na={() => akcja(wybierzProgram(s, zid, d, p.kod))} />)}</View> : null}
+        </Sekcja>
+      ) : null}
       <Sekcja tytul="Nawyki z gry" ikona="✨" styl={styl}>
         {x.nawyki.map((n) => <WierszDanych key={n.nazwa} etyk={n.nazwa} wart={n.ma ? "nabyty" : `${Math.min(n.licz, n.prog)}/${n.prog} meczów`} kolor={n.ma ? "#3fd47f" : undefined} />)}
         {Object.keys(w.boost).length ? <Text style={[st.maly, { marginTop: 6 }]}>Przyrost umiejętności w sezonie: {Object.entries(w.boost).map(([k, v]) => `${k} +${PL(v, 2)}`).join(", ")} (limit {PL(w.limitBoost)})</Text> : null}

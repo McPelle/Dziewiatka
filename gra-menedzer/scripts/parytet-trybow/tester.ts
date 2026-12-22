@@ -3690,6 +3690,18 @@ async function sekcja100HalaSesja3() {
       FP.edycjaSwiata(s, "euroU19Futsal", 2027, "2027-12-31", [{ z, o }]); FP.edycjaSwiata(s, "ebsl", 2027, "2027-12-31", [{ z, o }]);
       const st = FP.statystykiKadry(o); const u19 = st.find((x: any) => /U-19/.test(x.kadra)), pa = st.find((x: any) => /plażowej/.test(x.kadra));
       ok(u19 && pa && u19.turnieje.some((t: string) => /U-19/.test(t)) && pa.turnieje.some((t: string) => /Euro Beach Soccer League/.test(t)) && st.every((x: any) => x.mecze <= x.powolania && (!x.mecze || x.debiut)), `H39 — statystyki kadry: ${st.map((x: any) => `${x.kadra}: ${x.powolania} pow., ${x.mecze} m., ${x.gole} g.`).join("; ")}`); }
+    // H41: trening w drużynie futsalu (wt, czw) i plaży (pn, śr, pt; czerwiec–sierpień) — wspólny limit z meczami
+    { const sg: string[] = [];
+      for (const sw of [swiatMenedzera(), swiatZawodnika()]) { const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.uraz = undefined; z.kondycja = 100; const o: any = FS.osobaFP(s, z.id);
+        o.udzial.futsal = { dysc: "futsal", druzyna: "T", ligaKey: "x", ligaNazwa: "x", sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 };
+        FP.wybierzProgram(s, z.id, "futsal", "mala"); let n = 0, dni: number[] = [];
+        for (let d = 0; d < 14; d++) { const x = new Date(2026, 9, 5 + d); s.okres = { start: `2026-10-${String(5 + d).padStart(2, "0")}`, dzien: 0 }; const k = FP.treningDnia(s, z, o, "futsal", false); if (k.length) { n++; dni.push(["przyj", "opan", "dec"].includes(k[0]) ? x.getDay() : -1); } z.kondycja = 100; }
+        const plaza = (() => { s.okres = { start: "2026-10-05", dzien: 0 }; o.udzial.plaza = { ...o.udzial.futsal, dysc: "plaza" }; return FP.treningDnia(s, z, o, "plaza", false).length; })();
+        const lim = (() => { o.boost = { przyj: FP.LIMIT_SEZON }; s.okres = { start: "2026-10-06", dzien: 0 }; return FP.treningDnia(s, z, o, "futsal", false).length; })();
+        ok(n === 4 && dni.every((x) => x === 2 || x === 4) && plaza === 0 && lim === 0, `H41 — 4 treningi futsalu w 2 tygodnie (wtorki i czwartki, program „gra na małej przestrzeni”), plaża poza sezonem — brak, po limicie sezonu — bez przyrostu`);
+        sg.push(String(n)); }
+      ok(sg[0] === sg[1], "H41: to samo w obu światach"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

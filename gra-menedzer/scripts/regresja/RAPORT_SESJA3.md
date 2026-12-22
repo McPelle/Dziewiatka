@@ -176,3 +176,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** progi powołań, udział w meczu, gole.
 - **Ryzyka:** brak kadry U-21 / U-17 futsalu w grze (nie zweryfikowane w źródłach); kadry kobiet bez osób.
 - **Commit:** commit z kodem punktu w tytule
+
+## H41 — trening futsalowy i plażowy
+- **Zrobione:** trening.ts (programy, dni, przyrost, zmęczenie), wołany z dnia gry, sekcja Trening w zakładce; testy: sekcja 100, 66–69/77/82, latka206b.
+- **Źródło:** literatura jak w README 2.0.6 (Travassos 2018, Lejeune 1998) — brak regulacji.
+- **Model gry:** dni, przyrost, zmęczenie, programy.
+- **Ryzyka:** dodatkowy przyrost umiejętności (w granicach istniejącego limitu sezonu) — balans do obserwacji.
+- **Commit:** commit z kodem punktu w tytule
