@@ -19,6 +19,7 @@ import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
 import { obsadaFP, sedziowieFP } from "./sedziowie";
 import { uprawnionyOd } from "./okna";
+import { glowna, glownaDnia } from "./glowna";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -50,14 +51,14 @@ const TERMINY_OFERT: { m: number; d: number; dysc: Dyscyplina; lato: boolean }[]
 /** Nowa propozycja gry w drugiej dyscyplinie (drużyna z ligi regionu albo sekcja futsalu własnego klubu). */
 export function nowaOfertaFP(s: StanGry, z: Zawodnik, dysc: Dyscyplina, lato: boolean, r = losFP(s, "oferta", z.id, dzienB(s), dysc)): OfertaFP {
   const o = osobaFP(s, z.id); const dt = dataB(s); const t = { dysc, lato };
-  const wlasna = t.dysc === "futsal" && !t.lato && sekcjaFutsalu(s, z.klubId!);
+  const wlasna = t.dysc === "futsal" && !t.lato && !!z.klubId && sekcjaFutsalu(s, z.klubId);
   const kod = wlasna ? "fZPN" : kodOferty(s, z, t.dysc, t.lato, r);
-  const roz = rozgrywki(kod); const k = s.kluby[z.klubId!];
+  const roz = rozgrywki(kod); const k = z.klubId ? s.kluby[z.klubId] : undefined;
   const rok = roz.dysc === "futsal" && roz.format === "liga" ? sezonDaty(dt) : dt.getFullYear();
-  const L = ligaFP(s, kod, rok, k.woj);
+  const L = ligaFP(s, kod, rok, k?.woj);
   const kand = L.druzyny[r.int(0, L.druzyny.length - 1)];
-  const druzyna = wlasna ? `${k.nazwa} Futsal` : kand.nazwa;
-  const of: OfertaFP = { id: `fp${dzienB(s).toString(36)}${r.int(100, 999)}`, dysc: t.dysc, druzyna, miasto: wlasna ? k.miasto : kand.miasto, ligaKod: kod, ligaNazwa: roz.nazwa, poziom: roz.poziom, zwrot: Math.round((roz.poziom <= 1 ? 250 : roz.poziom === 2 ? 150 : 60) * (0.8 + r.f() * 0.5) / 10) * 10, d: dzienB(s), wlasnaSekcja: wlasna || undefined };
+  const druzyna = wlasna && k ? `${k.nazwa} Futsal` : kand.nazwa;
+  const of: OfertaFP = { id: `fp${dzienB(s).toString(36)}${r.int(100, 999)}`, dysc: t.dysc, druzyna, miasto: wlasna && k ? k.miasto : kand.miasto, ligaKod: kod, ligaNazwa: roz.nazwa, poziom: roz.poziom, zwrot: Math.round((roz.poziom <= 1 ? 250 : roz.poziom === 2 ? 150 : 60) * (0.8 + r.f() * 0.5) / 10) * 10 * (glowna(o) === dysc ? 3 : 1), d: dzienB(s), wlasnaSekcja: wlasna || undefined };
   o.oferty.unshift(of); if (o.oferty.length > 5) o.oferty.length = 5;
   logB(s, osobaB(s, z.id), 31, t.dysc === "futsal" ? "🏟" : "🏖", tekstFP(s, t.dysc === "futsal" ? "oferta_futsal" : "oferta_plaza", `of|${z.id}|${of.id}`, { imie: pelne(z), druzyna, liga: roz.nazwa, zwrot: of.zwrot }), 2);
   return of;
@@ -66,9 +67,9 @@ export function nowaOfertaFP(s: StanGry, z: Zawodnik, dysc: Dyscyplina, lato: bo
 function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
   const dt = dataB(s); o.oferty = o.oferty.filter((x) => dzienB(s) - x.d <= 45);
   const t = TERMINY_OFERT.find((x) => !o.udzial[x.dysc] && terminDzis(o, dt, x.m, x.d, "of"));
-  if (!t || !z.klubId || z.wiek < 16 || z.wiek > 40 || o.udzial[t.dysc]) return;
+  if (!t || (!z.klubId && glowna(o) !== t.dysc) || z.wiek < 16 || z.wiek > 40 || o.udzial[t.dysc]) return; // 2.1.19 (H37): bez klubu 11-osobowego — oferty tylko w dyscyplinie głównej
   const r = losFP(s, "oferta", z.id, dzienB(s));
-  const poz = s.kluby[z.klubId]?.poziom ?? 5;
+  const poz = (z.klubId ? s.kluby[z.klubId]?.poziom : undefined) ?? 5;
   const szansa = (z.wiek <= 30 ? 0.3 : 0.22) + (poz >= 5 ? 0.15 : poz >= 3 ? 0.05 : -0.1) + (z.umiej >= 50 ? 0.05 : 0); // niższe ligi: halówka i plażówka to codzienność; skala umiejętności zależy od szczebla
   if (!r.szansa(Math.max(0.12, Math.min(0.75, szansa)))) return;
   const of = nowaOfertaFP(s, z, t.dysc, t.lato, r);
@@ -87,7 +88,7 @@ function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
 function dolacz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
   const dt = dataB(s); const roz = rozgrywki(of.ligaKod);
   const rok = roz.dysc === "futsal" && roz.format === "liga" ? sezonDaty(dt) : dt.getFullYear();
-  const L = ligaFP(s, of.ligaKod, rok, s.kluby[z.klubId!]?.woj, { nazwa: of.druzyna, miasto: of.miasto });
+  const L = ligaFP(s, of.ligaKod, rok, z.klubId ? s.kluby[z.klubId]?.woj : undefined, { nazwa: of.druzyna, miasto: of.miasto });
   if (L.terminy[L.terminy.length - 1] < isoB(dt)) return "Te rozgrywki już się skończyły.";
   // 2.1.19 (H33): uprawnienie w Extranecie tylko w oknie (FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem)
   const odKiedy = uprawnionyOd(L, isoB(dt)); if (!odKiedy) return "Okno uprawnień w tym sezonie jest już zamknięte — wniosek możliwy w kolejnym sezonie.";
@@ -206,6 +207,7 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
     const z = s.zawodnicy[id]; if (!z) continue;
     const o = osobaFP(s, id); osoby.push({ z, o });
     try {
+      glownaDnia(s, z, o, ocenaDyscypliny(z, "futsal")); // 2.1.19 (H37)
       zgodyDnia(s, z);
       ofertyDnia(s, z, o);
       // AI: oferta czeka na zgodę — dołącza, gdy prawo gry już jest

@@ -3662,6 +3662,18 @@ async function sekcja100HalaSesja3() {
       const all = E.terminarz.flatMap((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.frekwencjaMeczu(s, E, ki, a, b)));
       const f = FP.frekwencjaDruzyny(s, E, E.druzyny[0].nazwa)!; const bud = FP.budzetDruzyny(s, E, E.druzyny[0].nazwa, 100);
       ok(all.every((m: any) => m.widzowie <= m.pojemnosc && m.widzowie >= m.pojemnosc * 0.24 && m.transmisja !== "brak") && f.mecze >= 14 && f.mecze <= 16 && bud.przychody.some((x: any) => /bilety/.test(x.tytul) && x.kwota === f.przychod), `H35 — frekwencja ≤ pojemność hali, każdy mecz Ekstraklasy transmitowany (model), ${f.mecze} meczów domowych (terminarz 2026/27): średnio ${f.srednia} widzów; bilety w budżecie`); }
+    // H37: kariera dwutorowa i stałe przejście do futsalu (VII/104 art. 2 i 5)
+    { const sg: string[] = [];
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-12", dzien: 0 };
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20); const kl = z.klubId;
+        const t1 = FP.przejdzDoDyscypliny(s, z.id, "futsal"); z.klubId = null;
+        const przed = FP.uprawnienie(s, z, "futsal").moze; const t2 = FP.przejdzDoDyscypliny(s, z.id, "futsal"); const po = FP.uprawnienie(s, z, "futsal");
+        const o: any = FS.osobaFP(s, z.id); const byla = FP.glowna(o); z.klubId = kl; FP.glownaDnia(s, z, o, 70);
+        ok(/rozwiąż umowę/.test(t1) && !przed && po.moze && !po.potrzebnaZgoda && /dyscyplina główna/.test(t2) && byla === "futsal" && !FP.glowna(o), `${tryb}: H37 — z umową w piłce 11-osobowej nie można przejść; wolny zawodnik wybiera futsal (prawo gry bez zgody klubu); podpisanie umowy w piłce przywraca układ`);
+        sg.push(`${przed}|${po.moze}`);
+      }
+      ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

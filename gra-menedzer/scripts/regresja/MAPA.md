@@ -764,6 +764,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 20 | Hala i plaża: budżet sezonu drużyny osoby — sponsorzy i dotacja (model), nagrody i opłaty z regulaminów (Superpuchar 10/5 tys. zł, wpisowe plaży, sędziów Ekstraklasy płaci PZPN), koszty hali, podróży, premii; saldo (H32) | `parytet-trybow (100)` [łańcuch] |
 | 21 | Hala i plaża: okna rejestracyjne — letnie (1.07 – piątek przed rundą jesienną) i zimowe (koniec jesieni – piątek przed wiosną); dołączenie poza oknem = uprawnienie w Extranecie od okna, plaża — 7 dni przed zjazdem; zakładka pokazuje okna (H33) | `parytet-trybow (100)` [łańcuch] |
 | 22 | Hala: frekwencja meczów domowych (≤ pojemność hali, czołówka, derby, końcówka sezonu), bilety w budżecie, transmisje (Ekstraklasa — internet / TV) — model (H35) | `parytet-trybow (100)` [łańcuch] |
+| 23 | Zawodnik: stałe przejście do futsalu (albo na plażę) jako dyscyplina główna — tylko wolny zawodnik, gra bez zgody klubu, kontrakt zawodowy; umowa w piłce 11-osobowej przywraca układ; „Kariera dwutorowa” w Historii (H37) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

@@ -155,3 +155,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** wypełnienie hali, ceny biletów, transmisje — całość.
 - **Ryzyka:** liczby nie odpowiadają realnej frekwencji Futsal Ekstraklasy (świadomie bez wymyślonych danych „realnych”).
 - **Commit:** commit z kodem punktu w tytule
+
+## H37 — kariera dwutorowa i stałe przejście do futsalu
+- **Zrobione:** glowna.ts (przejście, powrót, AI), zgoda.ts (uprawnienie w dyscyplinie głównej), dzien.ts (oferty bez klubu 11-osobowego), przycisk i sekcja Kariera dwutorowa; testy: sekcja 100, 66–69/77/82, latka206b zielone.
+- **Źródło:** PZPN VII/104 z 30.07.2024 art. 2 i 5.
+- **Model gry:** wynagrodzenie (×3), decyzja AI, warunek „wolny zawodnik”.
+- **Ryzyka:** rozwiązanie umowy w piłce 11-osobowej odbywa się w module kontraktów (poza obszarem sesji) — tu tylko warunek.
+- **Commit:** commit z kodem punktu w tytule

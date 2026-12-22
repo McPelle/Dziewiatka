@@ -24,6 +24,7 @@ import { arenaStoi, obiektDruzyny } from "./obiekty";
 import { budzetDruzyny } from "./budzet";
 import { oknaLigi } from "./okna";
 import { frekwencjaDruzyny } from "./frekwencja";
+import { glowna } from "./glowna";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -49,6 +50,8 @@ export function widokFP(s: StanGry, zid: string) {
   };
   return {
     menedzerDecyduje: !czyKarieraZawodnika(s) && z.klubId === s.mojKlub,
+    // 2.1.19 (H37): dyscyplina główna (stałe przejście do futsalu / na plażę) i kariera dwutorowa
+    glowna: glowna(o), bezKlubu: !z.klubId || !s.kluby[z.klubId], kariera11: { mecze: z.meczeKariera ?? z.mecze ?? 0, gole: z.goleKariera ?? z.gole ?? 0 },
     klauzula: NAZWA_KLAUZULI[klauzula(s, z)], kodKlauzuli: klauzula(s, z), sekcjaFutsalu: sekcjaFutsalu(s, z.klubId),
     futsal: dysc("futsal"), plaza: dysc("plaza"),
     oferty: o?.oferty ?? [], historia: o?.historia ?? [], turnieje: o?.turnieje ?? [], kadry: o?.kadry ?? [], nagrody: o?.nagrody ?? [],

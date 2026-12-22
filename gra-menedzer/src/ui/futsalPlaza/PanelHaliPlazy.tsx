@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -33,6 +33,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         <WierszDanych pierwszy etyk="Zapis w umowie z klubem" wart={`${w.klauzula}${w.maKontrakt && !w.zapisZUmowy ? " (zasady klubu — umowa bez osobnego zapisu)" : ""}`} />
         {w.menedzerDecyduje && w.maKontrakt && w.zalezy ? <Text style={[st.maly, { marginTop: 4 }]}>Zawodnikowi zależy na grze w hali i na plaży — odmowa obniży morale i zaufanie do trenera.</Text> : null}
         {d === "futsal" && w.sekcjaFutsalu ? <WierszDanych etyk="Klub macierzysty" wart="ma sekcję futsalu" /> : null}
+        {w.glowna === d ? <WierszDanych etyk="Dyscyplina główna" wart={`${d === "futsal" ? "futsal" : "piłka plażowa"} — klub tej dyscypliny jest klubem macierzystym`} kolor="#3fd47f" /> : null}
+        {gracz && w.bezKlubu && w.glowna !== d ? <Przycisk t={`Przejdź na stałe: ${d === "futsal" ? "futsal" : "piłka plażowa"} jako dyscyplina główna`} na={() => potwierdz("Wybrać tę dyscyplinę jako główną? Wrócisz do piłki 11-osobowej, podpisując umowę z klubem.", () => akcja(przejdzDoDyscypliny(s, zid, d)), "Przechodzę")} /> : null}
         {x.zgoda ? <WierszDanych etyk="Zgoda klubu (Extranet)" wart={`${STATUS[x.zgoda.status]}${x.zgoda.powod ? ` — ${x.zgoda.powod}` : ""}`} /> : null}
         <SiatkaKafli kolumny={2} styl={{ marginTop: 6 }} kafle={[{ etykieta: d === "futsal" ? "Ocena halowa" : "Ocena plażowa", wartosc: x.ocena }, { etykieta: "Forma w drużynie", wartosc: x.rating || "—" }]} />
         {gracz && !x.uprawnienie.moze && x.uprawnienie.potrzebnaZgoda && w.kodKlauzuli !== "zakaz" && x.zgoda?.status !== "wniosek" ? <Przycisk t="Poproś klub o zgodę" na={() => akcja(poprosOZgode(s, zid, d))} /> : null}
@@ -268,6 +270,11 @@ function Historia({ w, styl }: { w: WidokFP; styl?: object }) {
       </Sekcja>
       <Sekcja tytul={`Nagrody indywidualne${h.nagrody.length ? ` · ${h.nagrody.length}` : ""}`} ikona="🏅" styl={styl}>
         {h.nagrody.length ? h.nagrody.map((n, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${n.znak} ${n.nazwa}`} wart={`${n.opis}${n.wart ? ` · ${n.wart}` : ""}`} />) : <Text style={st.maly}>Król strzelców, najlepszy zawodnik rozgrywek i drużyna sezonu — przyznawane po zakończonych rozgrywkach (trzeba zagrać co najmniej połowę meczów).</Text>}
+      </Sekcja>
+      <Sekcja tytul="Kariera dwutorowa" ikona="🔀" styl={styl}>
+        <WierszDanych pierwszy etyk="Piłka 11-osobowa" wart={`${w.kariera11.mecze} meczów · ${w.kariera11.gole} goli`} />
+        <WierszDanych etyk="Futsal" wart={`${h.futsal.mecze} meczów · ${h.futsal.gole} goli${w.glowna === "futsal" ? " · dyscyplina główna" : ""}`} />
+        <WierszDanych etyk="Piłka plażowa" wart={`${h.plaza.mecze} meczów · ${h.plaza.gole} goli${w.glowna === "plaza" ? " · dyscyplina główna" : ""}`} />
       </Sekcja>
       {liczby("futsal")}{liczby("plaza")}
       {!h.futsal.sezony && !h.plaza.sezony && !h.futsal.powolania && !h.plaza.powolania ? <PustyStan maly ikona="🏟" tytul="Jeszcze bez gry w hali i na plaży" podpowiedz="Oferty z drużyn futsalu i piłki plażowej znajdziesz w zakładkach Futsal i Plaża." /> : null}

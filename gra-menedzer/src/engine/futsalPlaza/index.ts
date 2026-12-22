@@ -33,3 +33,4 @@ export { obiektDruzyny, zgodnyZPrzepisem1, arenaStoi, PRZEPIS_1, type ObiektFP }
 export { budzetDruzyny, NAGRODY_REGULAMINOWE, type BudzetFP } from "./budzet";
 export { oknaLigi, uprawnionyOd, oknoOtwarte, type OknoFP } from "./okna";
 export { frekwencjaMeczu, frekwencjaDruzyny, BILET, type FrekwencjaFP } from "./frekwencja";
+export { przejdzDoDyscypliny, glowna, glownaDnia, GLOWNA } from "./glowna";

@@ -288,6 +288,12 @@ Moduł `okna.ts`; wpływ na grę: dołączenie do drużyny poza oknem → uprawn
 Moduł `frekwencja.ts` (los `frekwencjaFP`). Brak źródeł z liczbami (frekwencje, ceny biletów, umowy transmisyjne Futsal Ekstraklasy i niższych lig nie są wpisywane) — wszystkie wartości z silnika: pojemność hali (obiekty.ts), miejsce w tabeli obu drużyn, derby (to samo miasto), końcówka sezonu; sektor gości ≥ 5% miejsc, min. 15 (Przepisy Licencyjne futsalu I.03, PZPN V/85).
 - Model: wypełnienie hali 25–95%, bilet wg szczebla (Ekstraklasa 15–30 zł, I liga 10–20 zł, niżej 0–10 zł), transmisja: Futsal Ekstraklasa — każdy mecz w internecie, część także w TV; I liga i Ekstraklasa plażowa — część w internecie; niżej — brak. Zakładka: średnia i rekord frekwencji u siebie, liczba transmisji; bilety w budżecie drużyny (H32).
 
+## Kariera dwutorowa i stałe przejście do futsalu / na plażę (2.1.19 — H37)
+Moduł `glowna.ts` (nowe pole opcjonalne `glowna`), los `glownaFP` (decyzje AI).
+- Źródło: uchwała Zarządu PZPN nr VII/104 z 30.07.2024: art. 2 — klub macierzysty to klub, w którym zawodnik jest uprawniony, łączenie dopiero po uprawnieniu w nim; art. 5 — w klubie drugiej dyscypliny bez kontraktu zawodowego. Wolny zawodnik (bez klubu piłki 11-osobowej), który wybiera futsal (albo plażę) jako dyscyplinę główną, jest uprawniony w klubie tej dyscypliny — zgoda innego klubu niepotrzebna, kontrakt zawodowy możliwy (zakaz z art. 5 dotyczy klubu drugiej dyscypliny). Podpisanie umowy w piłce 11-osobowej przywraca układ „piłka — dyscyplina główna”.
+- Gra: przycisk „Przejdź na stałe” (zakładka Futsal / Plaża, tylko wolny zawodnik), oferty futsalu dla zawodnika bez klubu 11-osobowego w dyscyplinie głównej, sekcja „Kariera dwutorowa” w Historii (piłka 11-osobowa, futsal, plaża). Te same funkcje dla gracza i AI (4 kariery).
+- MODEL GRY: wynagrodzenie zawodowe = 3 × zwrot kosztów, decyzja AI (wolny zawodnik ≥ 27 lat, ocena halowa ≥ 60, gra w futsal — szansa), zawodnik z umową musi ją najpierw rozwiązać (przejście tylko jako wolny zawodnik).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
