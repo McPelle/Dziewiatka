@@ -2984,6 +2984,7 @@ async function sekcjaK1DuetKomentatorow() {
   ok(/glosDlaOsoby\(/.test(czytaj("src/ui/komentarz3d/glosKomentatora.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/wyborGlosu.ts")), "K11: głos osoby z urządzenia i profilu osoby — bez zależności od trybu kariery");
   ok(!/karieraZawodnika|mojKlub|tryb\.|zawodnik/.test(czytaj("src/ui/komentarz3d/etapGlosuB.ts")), "K12: tryb głosu B zależy tylko od urządzenia — identyczny w 4 karierach");
   ok(/reakcjaNaAkcje/.test(czytaj("src/ui/komentarz3d/trybuny.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/trybuny.ts")), "K13: trybuny w komentarzu z tego samego scenariusza co dźwięk (szyna zdarzeń 3D wspólna dla 4 karier)");
+  ok(!!Zr.ZRODLA_ZDAN.fFaul6 && !!Zr.ZRODLA_ZDAN.plRemis && /faulAkumulowany\(przeciwna\(z\.strona\)/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K14: przepisy hali i plaży ze źródłem FIFA/BSWW, liczone ze zdarzeń meczu (4 kariery 1:1)");
 }
 
 async function sekcja2114UmowaButow() {

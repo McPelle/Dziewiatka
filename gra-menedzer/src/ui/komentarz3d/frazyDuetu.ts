@@ -116,6 +116,10 @@ export const FRAZY_DUETU = {
   tWybuchDerby: ["W derbach taki gol smakuje podwójnie — trybuny szaleją!", "Derby i taki wybuch radości na trybunach!"],
   tZawod: ["Pomruk zawodu na trybunach gospodarzy.", "Gol {dD} i niezadowolenie na trybunach gospodarzy.", "Kibice gospodarzy nie kryją zawodu."],
   tGwizdy: ["Gwizdy z trybun na przerwę — kibice {dD} oczekują więcej.", "Gospodarze schodzą przy gwizdach własnych kibiców."],
+  // ——— K14: hala i plaża (Futsal / Beach Soccer Laws of the Game 2025/26, BSWW — źródła w zrodla.ts) ———
+  fFaul5: ["Piąty faul {dD} w tej połowie. Kolejny to rzut z 10 metrów.", "{d}: pięć fauli w połowie. Następny — rzut z 10 metrów."],
+  fFaul6: ["{n}. faul {dD} w połowie — rzut z 10 metrów, bez muru.", "Faul akumulowany numer {n}. Rzut z 10 metrów, bez muru."],
+  plRemis: ["Remis, a na piasku remisów nie ma. Dogrywka: trzy minuty.", "Remis! Teraz dogrywka trzy minuty, a potem rzuty karne."],
   // ——— K8: przepisy (IFAB Przepisy Gry, protokół VAR; źródła w zrodla.ts) — ekspert wyjaśnia po zdarzeniu, raz w meczu ———
   ePrzepisSpalony: ["Spalony: przy podaniu był bliżej bramki niż piłka i przedostatni rywal.", "Za spalonego jest rzut wolny pośredni.",
     "Na własnej połowie nie ma spalonego — tu był już na połowie rywala."],

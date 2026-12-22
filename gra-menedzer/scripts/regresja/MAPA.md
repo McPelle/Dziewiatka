@@ -22,6 +22,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 4 | Głos K11: najlepszy polski głos, płeć głosu zgodna z osobą duetu, tempo i ton wg emocji i rodzaju wypowiedzi… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 | 5 | Głos K12: komentarz głosami gry offline, tryb wg szybkości urządzenia (pełny / oszczędny / systemowy), rozgrzanie modeli przed meczem… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 | 6 | Komentarz K13: emocje zdań w rytm trybun i zdania o trybunach zgodne ze scenariuszem dźwięku meczu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 7 | Komentarz K14: hala i plaża — faule akumulowane futsalu (5. ostrzeżenie, od 6. rzut z 10 m), remis na piasku (dogrywka 3 min, karne), przepisy FIFA 2025/26 i BSWW… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 
 ## Podsumowanie
 

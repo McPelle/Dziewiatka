@@ -24,8 +24,8 @@ let testy = 0, bledy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗", opis); } else if (process.env.GADAJ) console.log("  ✓", opis); };
 
 /** Mecz syntetyczny: 90 minut, zdarzenia z listy (minuta → zdarzenie), tik zegara jak w widoku. */
-function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; przerwa?: boolean; widzow?: number; derby?: boolean; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
-  const duet = duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: o.poziom ?? 1, rozgrywki: o.rozgrywki ?? "liga" });
+function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; przerwa?: boolean; widzow?: number; derby?: boolean; dyscyplina?: "futsal" | "plaza"; konc?: [number, number]; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
+  const duet = duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: o.poziom ?? 1, rozgrywki: o.rozgrywki ?? "liga", dyscyplina: o.dyscyplina });
   const wyp: Wypowiedz[] = [];
   const kom = new Komentator({ osoba: (id) => (o.osoby?.[id] ? { imie: "Jan", nazwisko: id === "z1" ? "Nowak" : id === "z3" ? "Schweinsteiger" : "Kowal", kraj: o.kraje?.[id], strona: o.osoby[id] } : undefined), bramkarz: () => undefined,
     druzyny: { dom: "Lech Poznań", gosc: "Pogoń Szczecin" }, poziom: o.poziom ?? 1, widzow: o.widzow ?? 5000, derby: o.derby, pojemnosc: 10000, ziarno: o.ziarno ?? 7, duet, fakty: o.fakty, liniowi: true, puchar: o.puchar, var: o.var }, (w) => wyp.push(w));
@@ -226,6 +226,22 @@ console.log("• K13: emocje w rytm trybun — ten sam scenariusz reakcji co dź
     if (a.some((x) => x.kat === "tZawod") || b.some((x) => x.kat === "tWybuch") || mecz({ widzow: 200, ziarno: z, zd: { 30: [golD] }, osoby: { z1: "dom" } }).some((x) => /^t[A-Z]/.test(x.kat))) falsz++;
   }
   ok(wyb >= 4 && zaw >= 4 && falsz === 0, `zdania o trybunach zgodne z dźwiękiem (wybuch ${wyb}/20, zawód ${zaw}/20, sprzeczne ${falsz})`);
+}
+
+console.log("• K14: hala i plaża — duety, faule akumulowane (futsal), remis na piasku (dogrywka, karne)");
+{
+  const fa = (strona: "dom" | "gosc"): Zdarzenie3D => ({ typ: "odcinek", zd: "faul", kto: strona === "dom" ? "z1" : "z2", poprzedni: strona === "dom" ? "z2" : "z1", strona, x: 0, z: 0 });
+  const zd: Record<number, Zdarzenie3D[]> = {}; for (const m of [3, 6, 9, 12, 15, 18]) zd[m] = [fa("dom")]; // 6 fauli gości w 1. połowie (faulowani gospodarze)
+  zd[50] = [fa("dom")]; // 2. połowa: licznik od nowa
+  const w = mecz({ dyscyplina: "futsal", zd, osoby: { z1: "dom", z2: "gosc" } });
+  const f5 = w.filter((x) => x.kat === "fFaul5"), f6 = w.filter((x) => x.kat === "fFaul6");
+  ok(f5.length === 1 && /Pogoni/.test(f5[0].tekst) && f6.length === 1 && /6\./.test(f6[0].tekst) || (f6.length === 1 && /numer 6/.test(f6[0].tekst)), `futsal: 5. faul — ostrzeżenie, 6. — rzut z 10 m, dla faulującej drużyny (${f5[0]?.tekst} / ${f6[0]?.tekst})`);
+  ok(!mecz({ zd, osoby: { z1: "dom", z2: "gosc" } }).some((x) => /^fFaul/.test(x.kat)), "piłka 11-osobowa — bez fauli akumulowanych");
+  ok(!!ZRODLA_ZDAN.fFaul5 && !!ZRODLA_ZDAN.fFaul6 && !!ZRODLA_ZDAN.plRemis && /Futsal Laws/.test(ZRODLA_ZDAN.fFaul6.zrodlo) && /Beach Soccer Laws/.test(ZRODLA_ZDAN.plRemis.zrodlo), "przepisy hali i plaży ze źródłem (FIFA, BSWW)");
+  const p = mecz({ dyscyplina: "plaza" }), p2 = mecz({ dyscyplina: "plaza", zd: { 20: [{ typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 9, gd: 1, gg: 0, min: 20 }] }, osoby: { z1: "dom" } });
+  ok(p.some((x) => x.kat === "plRemis") && !p.some((x) => /^koniecRemis|^eKoniecRemis/.test(x.kat)) && !p2.some((x) => x.kat === "plRemis") && !mecz({}).some((x) => x.kat === "plRemis"), "plaża: remis po czasie — dogrywka 3 min i karne; nie przy wygranej, nie w 11-osobowej");
+  const df = duetMeczu({ dom: "A", gosc: "B", poziom: 1, rozgrywki: "liga", dyscyplina: "futsal" }), dp = duetMeczu({ dom: "A", gosc: "B", poziom: 1, rozgrywki: "liga", dyscyplina: "plaza" });
+  ok(df.profil.id === "futsal" && dp.profil.id === "plaza" && df.profil.oprawa.streszczony && dp.profil.oprawa.streszczony && df.sprawozdawca.grupa === "futsal" && dp.sprawozdawca.grupa === "plaza", "osobne duety hali i plaży, komentarz streszczony");
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);

@@ -107,6 +107,8 @@ export class Komentator {
   private typ?: "1" | "X" | "2"; private zakonczony = false; private licznikPowiedziany = false;
   /** K7: fakty już powiedziane; K8: przepisy już wyjaśnione (raz w meczu); żółte kartki zawodników w tym meczu */
   private obcy = new Map<string, string>();
+  /** K14: futsal — faule akumulowane drużyn w bieżącej połowie (z zdarzeń „faul”: strona = faulowany) */
+  private fauleF = { dom: 0, gosc: 0 }; private plazaDogrywka = false;
   /** K13: ostatnia reakcja trybun (ten sam scenariusz co dźwięk meczu) i jej chwila */
   private trybuny?: Trybuny & { t: number };
   /** K10: statystyki z policzonych zdarzeń silnika (strzały, celne, rożne, kartki) i gole (minuta, strona, strzelec) — studio */
@@ -200,6 +202,7 @@ export class Komentator {
     switch (z.typ) {
       case "minuta": {
         const nowaPolowa = z.polowa !== this.polowa; const stara = this.polowa;
+        if (nowaPolowa) this.fauleF = { dom: 0, gosc: 0 }; // K14: faule akumulowane liczone na połowę
         this.min = z.min; this.polowa = z.polowa; if (z.min >= 1 && this.ruszyl < -1e8) this.ruszyl = t - 12000; // wznowienie w trakcie meczu
         // wynik z minuty dopiero, gdy 3D nie pokazało gola (B18: gol w silniku wyprzedza animację) — dwie minuty z rzędu
         if (z.gd + z.gg > this.gd + this.gg) { if (++this.nadmiar >= 2) { this.gd = z.gd; this.gg = z.gg; this.nadmiar = 0; } } else { this.gd = z.gd; this.gg = z.gg; this.nadmiar = 0; }
@@ -295,7 +298,8 @@ export class Komentator {
       case "slupek": // słupek z fizyki (kontakt) zwykle pierwszy; gdy kontaktu nie było (piłka po torze) — po chwili z odcinka
         this.pozniej(t, 450, () => { if (t - this.ostSlupek > 3000) { this.ostSlupek = t; this.powiedz("slupek", 7, 0.85, t + 450, { ...this.osobaPola("k", strzelec.id), ...this.druzynaPola(sAtak) }); } });
         return;
-      case "faul": { const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(z.strona) }; if (this.powiedz("faul", 4, 0.4, t, pola)) this.ekspert(t, 2000, ["eFaul"], pola, 0.07); return; }
+      case "faul": { if (this.duet.profil.id === "futsal" && z.strona) this.faulAkumulowany(przeciwna(z.strona), t);
+        const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(z.strona) }; if (this.powiedz("faul", 4, 0.4, t, pola)) this.ekspert(t, 2000, ["eFaul"], pola, 0.07); return; }
       case "wolny": {
         const blisko = (z.dystans ?? 99) < 30;
         if (this.powiedz(blisko ? "wolnyBlisko" : "wolny", blisko ? 5 : 3, blisko ? 0.5 : 0.3, t, this.druzynaPola(z.strona)) && blisko) this.przepis("ePrzepisMur", t, 2600, {}, 0.5);
@@ -347,6 +351,9 @@ export class Komentator {
 
   private koniec(t: number) {
     const r = this.gd - this.gg;
+    // K14: plaża — remis po regulaminowym czasie: dogrywka 3 min, potem karne (Beach Soccer Laws, BSWW); raz na mecz
+    // (bez „koniec meczu, remis” — rozstrzygnięcie i zapis w pamięci po dogrywce/karnych, z wyniku silnika)
+    if (r === 0 && this.duet.profil.id === "plaza") { if (!this.plazaDogrywka) { this.plazaDogrywka = true; this.powiedz("plRemis", 9, 0.7, t, {}, true, { wazna: 8000 }); } return; }
     const wyg: Strona = r >= 0 ? "dom" : "gosc";
     if (!this.powiedz(r === 0 ? "koniecRemis" : "koniecWygrana", 9, 0.6, t, this.druzynaPola(wyg), true)) return;
     const pw = this.przewaga();
@@ -381,6 +388,13 @@ export class Komentator {
     if (z.typ === "gol" && r.wybuch && this.los.szansa(0.5)) this.pozniej(t, 5200, () => { this.powiedz(this.k.derby ? "tWybuchDerby" : "tWybuch", 6, 0.8, t + 5200, this.druzynaPola("dom"), true, { wazna: 4000 }); });
     else if (z.typ === "gol" && r.zawod && this.los.szansa(0.6)) this.pozniej(t, 5200, () => { this.powiedz("tZawod", 6, 0.4, t + 5200, this.druzynaPola("gosc"), true, { wazna: 4000 }); });
     else if (z.typ === "minuta" && r.gwizdy) this.pozniej(t, 1800, () => { this.powiedz("tGwizdy", 6, 0.4, t + 1800, this.druzynaPola("dom"), true, { wazna: 5000 }); });
+  }
+  /** K14: futsal (Futsal Laws of the Game, Przepis 13): od 6. faulu akumulowanego drużyny w połowie — rzut wolny
+   *  z 10 m bez muru. Ostrzeżenie przy 5., przepis przy 6. i kolejnych. Licznik zeruje się w drugiej połowie. */
+  private faulAkumulowany(s: Strona, t: number) {
+    const n = ++this.fauleF[s];
+    if (n === 5) this.pozniej(t, 1600, () => { this.powiedz("fFaul5", 7, 0.5, t + 1600, { ...this.druzynaPola(s), n: "5" }, true, { wazna: 5000 }); });
+    else if (n >= 6) this.pozniej(t, 1600, () => { this.powiedz("fFaul6", 8, 0.6, t + 1600, { ...this.druzynaPola(s), n: String(n) }, true, { wazna: 5000 }); });
   }
   /** K10: pola statystyk (strzały, celne, rożne) z policzonych zdarzeń silnika. */
   private polaStatystyk(): Pola {
