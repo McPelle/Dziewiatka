@@ -3089,7 +3089,7 @@ async function sekcja2118Zrodlo4K() {
 // ——— sesja 5 (postać 4K, łatka 2.1.20): sekcje 160–162 ———
 /** JSON modelu postaci z paczki gry (GLB w base64: src/ui/three/modelPilkarza.ts). */
 function jsonModeluPostaci(): { meshes: { extras?: { targetNames?: string[]; postac4k?: number }; primitives: { material: number; extras?: Record<string, unknown> }[] }[]; materials: { name: string }[]; skins: { joints: number[] }[]; nodes: { name?: string }[]; animations: { name: string }[] } {
-  const b64 = /"([A-Za-z0-9+/=]{1000,})"/.exec(czytaj("src/ui/three/modelPilkarza.ts"))![1];
+  const b64 = czytaj("src/ui/three/modelPilkarza.ts").split('"').reduce((a, x) => (x.length > a.length ? x : a), ""); // najdłuższy napis (bez wyrażenia regularnego — stos przy ~6 MB)
   const buf = Buffer.from(b64, "base64"); const jl = buf.readUInt32LE(12);
   return JSON.parse(buf.subarray(20, 20 + jl).toString("utf8"));
 }
@@ -3114,7 +3114,7 @@ async function sekcja2120WygladUnikalny() {
   }
   ok(kolizje === 0, `${ludzie.length} zawodników świata: ${odcisk.size} różnych zestawów morfów (twarz + ciało + wzrost), powtórzeń: ${kolizje}`);
   const czesci = new Set(J.materials.map((m) => m.name));
-  ok(["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa"].every((n) => czesci.has(n)), "części modelu: kontrakt strojów (10) + oczy, rogówka, kołnierz korka");
+  ok(["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki"].every((n) => czesci.has(n)), "części modelu: kontrakt strojów (10) + oczy, rogówka, kołnierz korka, sznurówki 3D");
 }
 async function sekcja2120Determinizm() {
   console.log("\n161. Łatka 2.1.20 (postać 4K) — determinizm: ta sama osoba = ten sam wygląd (dzień po dniu, po zapisie i wczytaniu); szkielet i klipy bez zmian (animacje sesji meczu)");
@@ -3134,6 +3134,20 @@ async function sekcja2120Determinizm() {
   const gen = czytaj("scripts/postac4k/generuj.py");
   ok(/orientacje ze starego modelu/.test(gen) && /rig_game_engine/.test(gen) && /wagi_game_engine/.test(gen), "generator: orientacje kości z dotychczasowego szkieletu, położenia stawów z nowej siatki, wagi game_engine (MPFB CC0)");
 }
+async function sekcja2120Korki4k() {
+  console.log("\n163. Łatka 2.1.20 (postać 4K) — korki jak prawdziwe: cholewka do języka, sznurówki 3D, cienka płyta z kołkami, podeszwa do pogody i nawierzchni");
+  const { sznurowkiWidoczne } = await import("../../src/ui/three/postac4k/buty4k");
+  const { ocenaPodeszwy } = await import("../../src/engine/generatorKorkow/podeszwa");
+  ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && !sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu środkowym; krój „bez sznurówek” i boczne — bez poprzeczek 3D");
+  const pm = czytaj("src/ui/three/pilkarzModel.ts"), k3 = czytaj("src/ui/three/korki3d.ts"), gen = czytaj("scripts/postac4k/generuj.py");
+  ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\(kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
+  ok(/cienka \? 0\.0065/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3), "kopyto 4K: cienka płyta podeszwy z kołkami (FG/SG/AG/TF), skarpeta wchodzi DO buta");
+  ok(/język: płat cholewki/.test(gen) && /sznurówki: poprzeczki na podbiciu/.test(gen) && /wcisnij/.test(gen), "generator: język nad sznurowaniem, 6 poprzeczek + kokardka, stopa w skarpecie wciśnięta pod projekt buta");
+  const tr = { nawierzchnia: "naturalna" } as Parameters<typeof ocenaPodeszwy>[1];
+  ok(ocenaPodeszwy("FG", tr) === "idealne" && ocenaPodeszwy("SG", { ...tr, opad: "deszcz" }) === "idealne" && ocenaPodeszwy("SG", { ...tr, nawierzchnia: "sztuczna" }) === "zle"
+    && ocenaPodeszwy("AG", { ...tr, nawierzchnia: "sztuczna" }) === "idealne" && ocenaPodeszwy("TF", { ...tr, twardo: true }) === "idealne" && ocenaPodeszwy("IC", { ...tr, nawierzchnia: "hala" }) === "idealne",
+    "podeszwa do warunków: sucha trawa — lanki FG, deszcz — wkręty SG, sztuczna — AG (wkręty zakazane), zmrożona — turfy, hala — IC");
+}
 async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
   const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
@@ -3150,7 +3164,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

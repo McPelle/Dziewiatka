@@ -26,9 +26,17 @@
   (zasada wpisana do PLAN § 10; poproszono sesję główną o opisy/klatki filmów — nie ma ich w repo).
 
 **Nie zrobione / do akceptacji**
-* Korki: bryła wg opisów budowy korków (kołnierz pod kostką / dzianina na kostce, cienka cholewka opinająca stopę), ale gracz ocenia
-  je jako nierealne — wygląd cholewki (kolor, znak, podeszwa z kołkami) rysuje `korki3d` (agent 4K); do dopracowania wspólnie
-  na podstawie zdjęć referencyjnych (Wikimedia Commons odpowiadało 429 — bez obchodzenia, ponowić).
+* Korki — druga wersja (po uwagach gracza „trepy”, „dziadostwo”): przyczyna — dach cholewki niższy niż podbicie, skarpeta
+  przebijała całe podbicie (wyglądało jak balerina/kapeć), szpiczasty nosek. Teraz: kopyto z projektu prawdziwego korka FG
+  (cholewka zakrywa podbicie do języka ~9,5 cm, otwór tylko wokół kostki, zapiętek-miseczka ~6,8 cm, pod kostkami ~5,8 cm,
+  nosek migdałowy uniesiony ~1 cm, ścianki zbiegają się ku górze), stała topologia przekroju (otwór maleje płynnie — bez fałd),
+  stopa w skarpecie wciśnięta pod projekt (niewidoczna), but sztywny ze stopą (bez wag goleni), **sznurówki 3D** (6 poprzeczek +
+  kokardka, kolor pary z generatora korków albo kontrast), **język** nad sznurowaniem, cienka płyta z kołkami (lanki FG, wkręty SG,
+  AG, TF — widoczne przy uniesionej stopie). Dobór podeszwy do pogody i nawierzchni był już w grze (generatorKorkow/podeszwa:
+  sucho FG, deszcz SG, sztuczna AG — wkręty zakazane, mróz TF, hala IC) — test 163.
+  Zdjęć referencyjnych nadal brak: upload.wikimedia.org i API Commons odpowiadają 429 (bez obchodzenia) — kształt wg typowych
+  proporcji korka FG. Do dopracowania: wariant „ze skarpetą” — przód kołnierza przy języku ma jeszcze ostrą krawędź; kolor/znak
+  cholewki rysuje `korki3d` (agent 4K).
 * Skóra 4K (pory, SSS, pot) — E2; tekstura skóry tymczasowo z dawnego modelu (układ UV MakeHuman).
 * Włosy na nowej czaszce — brzeg „czapki” przy uchu schodkowy na podglądzie bez shadera (w grze przykrywają go malowane włosy
   i karty) — E3. Postacie cywilne (trenerzy, kibice, ochrona) dalej na dawnym modelu cywila — E6. LOD L0–L3 — E6/E7.
@@ -36,7 +44,7 @@
 **Ujęcia wzorcowe (W) — poziom z filmów**: W5/W6 (sylwetki, 3 różne osoby) — częściowo; W1–W4, W7–W8 — jeszcze nie (E2+).
 
 **Zrzuty** (`scripts/regresja/zrzuty_sesja5/`, 1600×1600): `e1_{twarz,cialo_przod,cialo_bok,cialo_tyl,dlonie,trzy_osoby}_{przed,po}.jpg`,
-`e1_buty_{niskie,kolnierz,bok}_po.jpg`, `e1_slaby_vs_4k_po.jpg`, `e1_gra_stroj4k_po.jpg` (prawdziwy widok gry: strój 4K na nowym ciele,
+`e1_buty_{niskie,kolnierz,bok}_po.jpg` (1. wersja korków), `e1_korki2_{skos,bok,tyl,kolnierz,lanki_FG,wkrety_SG}_po.jpg` (2. wersja: sznurówki, język, kołki), `e1_slaby_vs_4k_po.jpg`, `e1_gra_stroj4k_po.jpg` (prawdziwy widok gry: strój 4K na nowym ciele,
 zwykły i masywny zawodnik). Podgląd bez gry: jednolite kolory stroju (tylko kontrola bryły); strój 4K — zrzut z gry.
 
 **Testy**: `npx tsc --noEmit -p .` czysto; `parytet-trybow --tylko 160-162` + 29,50,54,64,76,79,83 zielone; `jakosc4k/tester.ts` — 46/46.

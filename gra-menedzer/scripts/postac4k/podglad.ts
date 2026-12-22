@@ -4,11 +4,12 @@ import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { przebudujButy } from "../../src/ui/three/korki3d";
 
-type Osoba = { bezKolnierza?: boolean; morfy?: Record<string, number>; kolory?: Record<string, string>; x?: number; obrot?: number; klip?: string; czas?: number; skora?: string };
+type Osoba = { bezKolnierza?: boolean; morfy?: Record<string, number>; kolory?: Record<string, string>; x?: number; obrot?: number; klip?: string; czas?: number; skora?: string; korki?: string };
 type Zlecenie = { skala?: number; bezCieni?: boolean; ujecie: string; osoby: Osoba[]; tlo?: string; w?: number; h?: number; cel?: [number, number, number]; kamera?: [number, number, number]; fov?: number; siatka?: boolean };
 
-const KOLORY: Record<string, string> = { Koszulka: "#c8102e", Spodenki: "#ffffff", Getry: "#c8102e", Skarpety: "#ffffff", Buty: "#151515", KolnierzButa: "#1d1d1d", Wlosy: "#2b1d12" };
+const KOLORY: Record<string, string> = { Koszulka: "#c8102e", Spodenki: "#ffffff", Getry: "#c8102e", Skarpety: "#ffffff", Buty: "#151515", KolnierzButa: "#1d1d1d", Sznurowki: "#f0f0f0", Wlosy: "#2b1d12" };
 
 let gltf: GLTF | null = null;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -21,6 +22,7 @@ const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 async function wczytaj(b64: string) {
   const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   gltf = await new GLTFLoader().parseAsync(u.buffer, "");
+  przebudujButy(gltf.scene); // podeszwa z kołkami jak w grze (FG/SG/AG/TF — widoczna jedna)
 }
 
 function postac(o: Osoba): THREE.Object3D {
@@ -28,6 +30,7 @@ function postac(o: Osoba): THREE.Object3D {
   g.traverse((x) => {
     const m = x as THREE.SkinnedMesh; if (!m.isMesh) return;
     m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+    if (m.name.startsWith("Korki")) { m.visible = m.name === "Korki" + (o.korki ?? "FG"); m.material = [new THREE.MeshStandardMaterial({ color: o.kolory?.Podeszwa ?? "#e8e8e8", roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: o.kolory?.Kolki ?? "#d9d9d9", roughness: 0.4 })]; return; }
     const nm = (m.material as THREE.Material).name;
     if (nm === "KolnierzButa" && o.bezKolnierza) { m.visible = false; return; }
     const stary = m.material as THREE.MeshStandardMaterial;

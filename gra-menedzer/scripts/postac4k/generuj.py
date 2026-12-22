@@ -162,6 +162,15 @@ def normalne(V, tri):
     a, b, c = V[tri[:, 0]], V[tri[:, 1]], V[tri[:, 2]]
     fn = np.cross(b - a, c - a)
     for k in range(3): np.add.at(N, tri[:, k], fn)
+    dl = np.linalg.norm(N, axis=1); zero = dl < 1e-14
+    if zero[np.unique(tri)].any():  # wierzchołki tylko w trójkątach zdegenerowanych (szwy, zwinięte odcinki) — normalna od sąsiadów
+        E = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); E = np.concatenate([E, E[:, ::-1]])
+        for _ in range(8):
+            z = np.nonzero(zero)[0]
+            if len(z) == 0: break
+            Nn = N / np.maximum(1e-14, np.linalg.norm(N, axis=1))[:, None]; S = np.zeros_like(N); np.add.at(S, E[:, 0], Nn[E[:, 1]])
+            N[zero] = S[zero]; zero = np.linalg.norm(N, axis=1) < 1e-14
+        N[zero] = [0.0, 1.0, 0.0]
     return N / np.maximum(1e-12, np.linalg.norm(N, axis=1))[:, None]
 
 
@@ -232,87 +241,159 @@ def oczy_mhclo(Vmh, sciezka=None):
     return P, VT, np.array(T), np.array(TU), I, Wr
 
 
-def _profil_buta(Wp, Wm, H, Wo, Xo, rr, nk, sp=0.004, rc=0.006):
-    """Zamknięty kontur przekroju buta (u, y), próbkowany równo po długości łuku (nk punktów, start: środek podeszwy, kierunek
-    +u). Wp/Wm — połowa szerokości po stronie +u / −u, H — wysokość brzegu/dachu, Wo/Xo — półszerokość i środek otworu na nogę
-    (0 = zamknięty dach), rr — promień zaokrąglenia dachu."""
+def _w_wielokacie(q, pr, marg=0.0):
+    """Czy punkty q (n×2) leżą wewnątrz zamkniętego wielokąta pr (promień parzystości), z marginesem marg (próbki przesunięte)."""
+    def wew(p):
+        x, y = p[:, 0][:, None], p[:, 1][:, None]; a = pr; b = np.roll(pr, -1, 0)
+        c = ((a[:, 1] > y) != (b[:, 1] > y)) & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / (b[:, 1] - a[:, 1] + 1e-12) + a[:, 0])
+        return c.sum(1) % 2 == 1
+    ok = wew(q)
+    for dx, dy in ((marg, 0), (-marg, 0), (0, marg)): ok &= wew(q + [dx, dy])
+    return ok
+
+
+def _profil_buta2(Wp, Wm, H, Wo, Xo, rr, sp=0.004, rc=0.006, pochyl=0.0):
+    """Przekrój buta (u, y) o STAŁEJ liczbie punktów w każdym odcinku (podeszwa, ścianki, łuki dachu, brzeg otworu, wnętrze
+    otworu) — otwór na nogę maleje do zera płynnie (bez zmiany topologii i „skręcania” siatki między przekrojami).
+    Wp/Wm — półszerokość po stronie +u/−u, H — wysokość dachu/brzegu, Wo/Xo — półszerokość i środek otworu (0 = dach zamknięty),
+    rr — promień łuku dachu. Kierunek: od środka podeszwy ku +u. Liczba punktów: NK_PROFIL."""
+    rr = max(0.002, min(rr, (H - sp - rc) * 0.95, Wp - 0.001, Wm - 0.001))
+    a = np.clip((Wo - 0.0015) / 0.004, 0, 1)  # 0 → dach zamknięty (odcinki otworu leżą płasko na dachu)
+    rb = 0.0016 * a; dep = 0.02 * a  # promień zaokrąglenia brzegu kołnierza, głębokość wnętrza otworu
+    gp, gm = Wp - rr - pochyl * (H - rr - sp), -(Wm - rr - pochyl * (H - rr - sp))  # krańce płaskiej części dachu
+    if Wo > 0: Woe = Wo
+    else: Woe = 0.0
+    Woe = max(Woe, 0.35 * max(0.0, min(gp - Xo, Xo - gm)))
+    Woe = min(Woe, gp - Xo - rb - 1e-4, Xo - gm - rb - 1e-4) if (gp - Xo > rb and Xo - gm > rb) else 0.0
     pts = []
-    def luk(cx, cy, r, a0, a1, n=8):
-        for a in np.linspace(a0, a1, n): pts.append((cx + r * np.cos(a), cy + r * np.sin(a)))
-    rr = max(0.002, min(rr, (H - sp) * 0.6, Wp * 0.8, Wm * 0.8))
-    pts.append((0.0, sp)); pts.append((Wp - rc, sp)); luk(Wp - rc, sp + rc, rc, -np.pi / 2, 0, 5)
-    if Wo > 0.003:
-        luk(Wp - rr, H - rr, rr, 0, np.pi / 2, 8)
-        ze = Xo + Wo + 0.003  # zewnętrzny brzeg kołnierza (grubość ~3 mm), wewnętrzna ścianka przy skarpecie
-        pts.append((min(ze, Wp - rr), H)); luk(Xo + Wo + 0.0015, H - 0.0015, 0.0015, np.pi / 2, np.pi, 4)
-        pts.append((Xo + Wo, H - 0.02)); pts.append((Xo - Wo, H - 0.02))  # dno otworu — wewnątrz skarpety (niewidoczne)
-        luk(Xo - Wo - 0.0015, H - 0.0015, 0.0015, 0, np.pi / 2, 4); pts.append((max(Xo - Wo - 0.003, -Wm + rr), H))
-        luk(-Wm + rr, H - rr, rr, np.pi / 2, np.pi, 8)
-    else:
-        luk(Wp - rr, H - rr, rr, 0, np.pi / 2, 10); luk(-Wm + rr, H - rr, rr, np.pi / 2, np.pi, 10)
-    luk(-Wm + rc, sp + rc, rc, np.pi, 1.5 * np.pi, 5); pts.append((0.0, sp))
-    P = np.array(pts); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    s_ = np.linspace(0, d[-1], nk + 1)[:-1]
-    return np.c_[np.interp(s_, d, P[:, 0]), np.interp(s_, d, P[:, 1])]
+    def odc(p0, p1, n):
+        for k in range(n): pts.append((p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n))
+    def luk(cx, cy, r, a0, a1, n):
+        for k in range(n): t_ = a0 + (a1 - a0) * k / n; pts.append((cx + r * np.cos(t_), cy + r * np.sin(t_)))
+    odc((0.0, sp), (Wp - rc, sp), 6); luk(Wp - rc, sp + rc, rc, -np.pi / 2, 0, 4)
+    lp, lm = pochyl * (H - rr - sp), pochyl * (H - rr - sp)  # ścianki zbiegają się ku górze (przekrój korka, nie „bochenek”)
+    odc((Wp, sp + rc), (Wp - lp, H - rr), 7); luk(Wp - lp - rr, H - rr, rr, 0, np.pi / 2, 9)
+    xr = Xo + Woe + rb
+    odc((gp, H), (xr, H), 4); luk(xr, H - rb, rb, np.pi / 2, np.pi, 3)
+    odc((Xo + Woe, H - rb), (Xo + Woe, H - dep), 3); odc((Xo + Woe, H - dep), (Xo - Woe, H - dep), 5)
+    odc((Xo - Woe, H - dep), (Xo - Woe, H - rb), 3); luk(Xo - Woe - rb, H - rb, rb, 0, np.pi / 2, 3)
+    odc((Xo - Woe - rb, H), (gm, H), 4); luk(-Wm + lm + rr, H - rr, rr, np.pi / 2, np.pi, 9)
+    odc((-Wm + lm, H - rr), (-Wm, sp + rc), 7); luk(-Wm + rc, sp + rc, rc, np.pi, 1.5 * np.pi, 4)
+    odc((-Wm + rc, sp), (0.0, sp), 6)
+    return np.array(pts)
 
 
-def but_loft(Vs, A, B, Sk=None, NT=60, NK=56):
-    """Korek (but piłkarski) z PROJEKTU — szyty jak prawdziwy: przekroje wzdłuż stopy (pięta → nosek), z tyłu otwarte
-    (ścianka zewnętrzna, zaokrąglony brzeg kołnierza, ścianka wewnętrzna przy skarpecie — otwór tam, gdzie noga wchodzi
-    do buta), z przodu zamknięte (podbicie, nosek). Niski korek: kołnierz ~6,3 cm na pięcie, ~5 cm pod kostkami; wąski obrys
-    z noskiem przesuniętym ku stronie przyśrodkowej, uniesiony czubek. Stopa w skarpecie zawsze mieści się w środku."""
+NK_PROFIL = 77
+
+
+def but_loft(Vs, A, B, Sk=None, NT=64, NK=NK_PROFIL):
+    """Korek (but piłkarski) z PROJEKTU, jak prawdziwy niski korek FG: cholewka zakrywa całe podbicie aż do języka przy kostce,
+    otwór tylko wokół kostki (zapiętek ~6,8 cm, pod kostkami ~5,8 cm, język ~9,5 cm), przekrój owalny (kopyto), nosek migdałowy
+    i uniesiony, szerokość jak stopa w śródstopiu (~10 cm). Przekroje wzdłuż stopy (pięta → nosek). Kształt NIE idzie za
+    nierównościami stopy: to, co ze stopy w skarpecie wystaje poza projekt (niewidoczne pod butem), wciska `wcisnij`.
+    Zwraca (P, UV, T, wcisnij)."""
     os_ = B - A; os_[1] = 0; os_ /= np.linalg.norm(os_); bok = np.cross([0, 1, 0], os_); bok /= np.linalg.norm(bok)
     zn = 1.0 if (A[0] > 0) else -1.0
     t = (Vs - A) @ os_; u = (Vs - A) @ bok; nis = Vs[:, 1] < 0.09
-    t0, t1 = t[nis].min() - 0.011, t[nis].max() + 0.01; L = t1 - t0  # pięta w skarpecie (4,5 mm) + cholewka w środku
-    xs = (np.percentile(u[nis], 99) + np.percentile(u[nis], 1)) / 2; Wmax = (np.percentile(u[nis], 99) - np.percentile(u[nis], 1)) / 2 + 0.004
+    t0, t1 = t[nis].min() - 0.010, t[nis].max() + 0.013; L = t1 - t0
+    xs = (np.percentile(u[nis], 99) + np.percentile(u[nis], 1)) / 2
     plus_med = (bok[0] * zn) < 0  # strona +u jest przyśrodkowa (ku osi ciała)?
-    fp = np.array([0.0, 0.04, 0.12, 0.3, 0.45, 0.62, 0.72, 0.82, 0.9, 0.95, 0.985, 1.0])
-    w_med = np.array([0.15, 0.55, 0.64, 0.58, 0.68, 0.95, 1.0, 0.9, 0.7, 0.48, 0.24, 0.05])
-    w_bok = np.array([0.15, 0.58, 0.72, 0.7, 0.78, 0.97, 1.0, 0.8, 0.52, 0.32, 0.13, 0.05])
-    h_dach = np.array([0.064, 0.064, 0.06, 0.055, 0.052, 0.049, 0.044, 0.037, 0.031, 0.027, 0.022, 0.014])
-    h_kol = np.array([0.064, 0.063, 0.052, 0.05, 0.056, 0.056, 0.056, 0.056, 0.056, 0.056, 0.056, 0.056])  # kołnierz (tył)
-    unies = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.003, 0.006, 0.009, 0.011])
+    sm = 1.0 if plus_med else -1.0
+    fv = (t - t0) / L; cu = (u - xs) * sm  # +: strona przyśrodkowa
+    def zakres(a_, b_, y_=0.05):
+        m = (fv > a_) & (fv < b_) & (Vs[:, 1] < y_); return np.percentile(cu[m], 99), -np.percentile(cu[m], 1)
+    Wm_b, Wb_b = zakres(0.6, 0.76)  # śródstopie (najszersze miejsce)
+    Wm_p, Wb_p = zakres(0.06, 0.22, 0.04)  # pięta
+    # obrys w planie (ułamek szerokości): pięta wąska i okrągła, najszerzej w śródstopiu, nosek migdałowy (duży palec dłuższy)
+    fp = np.array([0.0, 0.03, 0.08, 0.2, 0.32, 0.45, 0.58, 0.7, 0.8, 0.88, 0.94, 0.98, 1.0])
+    pm = np.array([0.25, 0.62, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 0.96, 0.84, 0.64, 0.38, 0.05])
+    pb = np.array([0.25, 0.62, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.72, 0.5, 0.26, 0.05])
+    def szer(f, Wp_, Wb_, Wpp, Wbp):
+        g = np.clip((f - 0.2) / 0.45, 0, 1); g = g * g * (3 - 2 * g)
+        return (Wpp + (Wp_ - Wpp) * g) * np.interp(f, fp, pm), (Wbp + (Wb_ - Wbp) * g) * np.interp(f, fp, pb)
+    LUZ = 0.0035  # skarpeta + cholewka
+    # linia kołnierza (otwór na nogę) i język: f → wysokość brzegu
+    fk = np.array([0.0, 0.05, 0.14, 0.24, 0.31, 0.37, 0.42, 0.46])
+    hk = np.array([0.068, 0.068, 0.060, 0.058, 0.062, 0.074, 0.088, 0.097])
+    F_GARDLO = 0.45
+    # linia grzbietu (podbicie → nosek): gładka krzywa tuż nad stopą (bez goleni), nosek ~2,8 cm
+    ff = np.linspace(F_GARDLO, 1.0, 24); hg = []
+    for f in ff:
+        m = (np.abs(fv - f) < 0.02) & (Vs[:, 1] < 0.1)
+        hg.append(Vs[m, 1].max() + 0.004 if m.any() else 0.03)
+    hg = np.array(hg); c_ = np.polyfit(ff, hg, 3); hfit = np.polyval(c_, ff); hfit += max(0.0, np.max(hg[ff < 0.9] - hfit[ff < 0.9]))
+    hfit[0] = max(hfit[0], hk[-1])
+    sk_ = Sk if Sk is not None else Vs
+    tS = (sk_ - A) @ os_; uS = (sk_ - A) @ bok; yS = sk_[:, 1]
     rows = []; UV = []
     for i in range(NT):
         f = i / (NT - 1); tt = t0 + f * L
-        m = np.abs(t - tt) < max(0.008, L / NT)
-        # cholewka OPINA stopę w skarpecie (skarpeta 4,5 mm + cholewka 2 mm), jak w prawdziwych korkach — bez nadmiaru objętości;
-        # profil projektowy tylko zaokrągla nosek i piętę (obwiednia palców = jeden nosek)
-        mm = (np.abs(t - tt) < max(0.012, L / NT)) & nis
-        if mm.any():
-            wm = np.max((u[mm] - xs) * (1 if plus_med else -1)) + 0.0065; wb = np.max((u[mm] - xs) * (-1 if plus_med else 1)) + 0.0065
-        else:
-            wm = np.interp(f, fp, w_med) * Wmax; wb = np.interp(f, fp, w_bok) * Wmax
-        if f > 0.78:  # nosek: zwężenie wg projektu (smukły, asymetryczny — nie palce)
-            wm = min(wm, np.interp(f, fp, w_med) * Wmax + 0.002); wb = min(wb, np.interp(f, fp, w_bok) * Wmax + 0.002)
-        Wp, Wmn = (wm, wb) if plus_med else (wb, wm)
-        H = np.interp(f, fp, h_dach); Hk = np.interp(f, fp, h_kol)
-        if mm.any() and f > 0.3: H = Vs[mm, 1].max() + 0.0065  # dach cholewki tuż nad stopą w skarpecie
-        if f < 0.6: H = min(H, np.interp(f, fp, h_dach) + 0.008)  # podbicie przy sznurowaniu — nie wspina się po nodze
-        # otwór: przekrój skarpety na wysokości kołnierza w tym przekroju
+        wm, wb = szer(f, Wm_b + LUZ, Wb_b + LUZ, Wm_p + LUZ, Wb_p + LUZ)
+        Hk = np.interp(f, fk, hk)
         Wo = 0.0; Xo = 0.0
-        if Sk is not None and f < 0.46:
-            tS = (Sk - A) @ os_; uS = (Sk - A) @ bok
-            ms = (np.abs(tS - tt) < 0.01) & (np.abs(Sk[:, 1] - Hk) < 0.008)
+        if f < F_GARDLO:
+            ms = (np.abs(tS - tt) < 0.012) & (np.abs(yS - Hk) < 0.01)
             if ms.sum() >= 3:
-                zw = np.clip((0.44 - f) / 0.12, 0, 1); zw = zw * zw * (3 - 2 * zw)  # otwór zamyka się na podbiciu (sznurowanie)
-                Wo = ((uS[ms].max() - uS[ms].min()) / 2 + 0.0015) * zw; Xo = (uS[ms].max() + uS[ms].min()) / 2 - xs
-                H = Hk * zw + H * (1 - zw)
-        rows.append([f, tt, Wp, Wmn, H, Wo, Xo, np.interp(f, fp, unies)])
+                Wo = (uS[ms].max() - uS[ms].min()) / 2 + 0.004; Xo = (uS[ms].max() + uS[ms].min()) / 2 - xs
+            H = Hk
+        else:
+            H = max(0.028, np.interp(f, ff, hfit))
+        if f > 0.9: H = 0.004 + (H - 0.004) * (0.6 + 0.4 * np.sqrt(max(0.0, 1 - ((f - 0.9) / 0.1) ** 2)))
+        if f < 0.1: z = np.sqrt(max(0.04, 1 - (1 - f / 0.1) ** 2)); wm *= z; wb *= z  # pięta w planie: półkole
+        rows.append([f, tt, wm, wb, H, Wo, Xo])
     R = np.array(rows)
-    for c in (2, 3, 4, 5, 6):
-        for _ in range(12): R[1:-1, c] = (R[:-2, c] + 2 * R[1:-1, c] + R[2:, c]) / 4
-    P = []
-    for f, tt, Wp, Wmn, H, Wo, Xo, ul in R:
-        rr = 0.018 + 0.03 * np.clip((f - 0.45) / 0.35, 0, 1)  # przód: owalny przekrój cholewki (nie „chodak”), tył: zapiętek
-        z = 1.0
-        if f < 0.06: z = np.sqrt(max(0.05, 1 - (1 - f / 0.06) ** 2))
-        if f > 0.93: z = max(0.05, 1 - ((f - 0.93) / 0.07) ** 2) ** 0.35
-        pr = _profil_buta(max(0.004, Wp * z), max(0.004, Wmn * z), H, Wo if Wo > 0.0035 else 0.0, Xo, rr, NK)
+    # otwór: obwiednia szerokości skarpety z sąsiednich przekrojów (bez „dziur” w pomiarze), potem łuk (U) przy języku
+    tyl = R[:, 0] < F_GARDLO
+    Wr = R[:, 5].copy(); Wr = np.array([Wr[max(0, i - 3):i + 4].max() if tyl[i] else 0.0 for i in range(NT)])
+    for _ in range(6): Wr[1:-1] = np.where(tyl[1:-1], np.maximum(Wr[1:-1], (Wr[:-2] + 2 * Wr[1:-1] + Wr[2:]) / 4), 0)
+    zw = np.clip(1 - np.clip((R[:, 0] - (F_GARDLO - 0.11)) / 0.11, 0, 1) ** 1.6, 0, 1)  # przód otworu łagodnym łukiem ku językowi
+    R[:, 5] = Wr * zw * tyl
+    # zapiętek: otwór (wg skarpety) domyka się łukiem za ścięgnem Achillesa — miseczka pięty obejmuje nogę od tyłu
+    iv = next((i for i in range(NT) if R[i, 5] > 0.0035), None)
+    if iv:
+        for i in range(iv):
+            g_ = np.clip((R[i, 0] - 0.015) / max(1e-3, R[iv, 0] - 0.015), 0, 1)
+            R[i, 5] = R[iv, 5] * np.sqrt(g_ * (2 - g_)); R[i, 6] = R[iv, 6]
+    for c, n_ in ((2, 4), (3, 4), (4, 4), (5, 4), (6, 10)):
+        for _ in range(n_): R[1:-1, c] = (R[:-2, c] + 2 * R[1:-1, c] + R[2:, c]) / 4
+    R[R[:, 0] >= F_GARDLO, 5] = 0.0  # przed językiem dach zamknięty (bez przecieku otworu z wygładzania)
+    P = []; PR = []
+    for f, tt, wm, wb, H, Wo, Xo in R:
+        Wp, Wmn = (wm, wb) if plus_med else (wb, wm)
+        ul = 0.011 * np.clip((f - 0.8) / 0.2, 0, 1) ** 2  # „toe spring”
+        # przekrój: z przodu owalny dach (kopyto), przy otworze ścianki zachodzą łukiem do kostki (zapiętek obejmuje piętę)
+        rr = 0.016 + (0.62 * min(Wp, Wmn) - 0.016) * np.clip((f - 0.3) / 0.25, 0, 1)
+        if Wo > 0.0035: rr = max(rr, min(Wp - (Xo + Wo), Wmn - (Wo - Xo)) - 0.002)
+        po = 0.22 * np.clip((f - 0.35) / 0.25, 0, 1)
+        pr = _profil_buta2(max(0.004, Wp), max(0.004, Wmn), H, Wo, Xo, rr, pochyl=po)
+        PR.append((_profil_buta2(max(0.004, Wp), max(0.004, Wmn), H, 0.0, 0.0, rr, pochyl=po), ul, H if Wo > 0.0035 else H + 0.008))  # obrys pełny (otwór = noga)
         for uu, yy in pr:
             p = A + os_ * tt + bok * (xs + uu); p[1] = yy + ul; P.append(p)
         UV += [(f, k / NK) for k in range(NK)]
+
+    def wcisnij(X, tylko_otwor=False):
+        """Punkty (skarpeta pod butem) wystające poza cholewkę — wciśnięte do środka (≥1,5 mm pod powierzchnią);
+        nad krawędzią otworu bez zmian, przejście łagodne (1 cm)."""
+        X = X.copy(); tX = (X - A) @ os_; f_ = (tX - t0) / L; i_ = np.clip(np.round(f_ * (NT - 1)).astype(int), 0, NT - 1)
+        for i in np.unique(i_):
+            pr, ul, rim = PR[i]; k = np.nonzero(i_ == i)[0]
+            if tylko_otwor and R[i, 5] <= 0.0035: continue  # kołnierz dzianinowy: tylko przy otworze (przód — język i gardło bez zmian)
+            q = np.c_[(X[k] - A) @ bok - xs, X[k, 1] - ul]
+            w = np.clip((rim - 0.0005 - q[:, 1]) / 0.003, 0, 1)
+            pod = (w > 0) & (q[:, 1] < max(pr[:, 1]) + 0.05)
+            if not pod.any(): continue
+            ok = _w_wielokacie(q, pr, 0.0015); zle = np.nonzero(pod & ~ok)[0]
+            if len(zle) == 0: continue
+            c = np.array([np.mean(pr[:, 0]), min(0.5 * max(pr[:, 1]), 0.03)])
+            lo = np.zeros(len(zle)); hi = np.ones(len(zle))
+            for _ in range(14):
+                mid = (lo + hi) / 2; qq = c + (q[zle] - c) * mid[:, None]
+                ins = _w_wielokacie(qq, pr, 0.0015); lo = np.where(ins, mid, lo); hi = np.where(ins, hi, mid)
+            qn = c + (q[zle] - c) * lo[:, None]; ww = w[zle][:, None]
+            qn = q[zle] * (1 - ww) + qn * ww
+            kk = k[zle]; X[kk] = A + os_[None] * tX[kk][:, None] + bok[None] * (xs + qn[:, :1]); X[kk, 1] = qn[:, 1] + ul
+        return X
+    P = np.array(P); c0 = P[:NK].mean(0); P[:NK, [0, 2]] = c0[[0, 2]] + (P[:NK, [0, 2]] - c0[[0, 2]]) * 0.15; P = list(P)  # tył pięty: szew pionowy (bez fałdy wachlarza)
     T = []
     for i in range(NT - 1):
         for k in range(NK):
@@ -333,10 +414,79 @@ def but_loft(Vs, A, B, Sk=None, NT=60, NK=56):
     tri = P[T]; nrm = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); cen = tri.mean(1)
     osp = A + os_ * ((cen - A) @ os_)[:, None] + bok * xs; osp[:, 1] = 0.025
     if (np.einsum("ij,ij->i", nrm, cen - osp) < 0).mean() > 0.5: T = T[:, [0, 2, 1]]
-    return P, np.array(UV), T
+    # ——— język: płat cholewki pod sznurowaniem, wystaje ~1,2 cm nad gardło buta (przylega do przodu skarpety nad kostką) ———
+    tS_ = (sk_ - A) @ os_; uS_ = (sk_ - A) @ bok - xs; fS_ = (tS_ - t0) / L
+    Hg = float(R[np.argmin(np.abs(R[:, 0] - F_GARDLO)), 4])  # wysokość gardła (przód otworu)
+    NHj, NUj = 9, 9; hj = np.linspace(Hg - 0.03, Hg + 0.013, NHj); Wj = 0.017
+    przod_ = (fS_ > 0.3) & (fS_ < 0.62)
+    Pj = np.zeros((NHj, NUj, 3))
+    for a_, h_ in enumerate(hj):
+        for b_, u_ in enumerate(np.linspace(-Wj, Wj, NUj)):
+            m = przod_ & (np.abs(sk_[:, 1] - h_) < 0.008) & (np.abs(uS_ - u_) < 0.009)
+            t_ = tS_[m].max() if m.any() else t0 + F_GARDLO * L
+            wz = 1 - (u_ / Wj) ** 2  # lekko wypukły
+            p = A + os_ * (t_ + 0.0022 + 0.0015 * wz) + bok * (xs + u_); p[1] = h_; Pj[a_, b_] = p
+    for _ in range(3):  # wygładzenie płata
+        Pj[1:-1, :, :] = (Pj[:-2] + 2 * Pj[1:-1] + Pj[2:]) / 4; Pj[:, 1:-1] = (Pj[:, :-2] + 2 * Pj[:, 1:-1] + Pj[:, 2:]) / 4
+    gr = 0.0018; nrmj = np.zeros_like(Pj); nrmj[:] = os_  # grubość płata (do przodu)
+    gora = hj[-1]; zaok = np.clip((hj - (gora - 0.006)) / 0.006, 0, 1)  # zaokrąglony górny brzeg (rogi języka)
+    for a_ in range(NHj):
+        for b_, u_ in enumerate(np.linspace(-1, 1, NUj)):
+            Pj[a_, b_, 1] -= 0.006 * zaok[a_] * u_ ** 4
+    przodj = Pj + nrmj * gr / 2; tylj = Pj - nrmj * gr / 2
+    o0 = len(P); P = np.vstack([P, przodj.reshape(-1, 3), tylj.reshape(-1, 3)]); oT = o0 + NHj * NUj
+    Tj = []
+    for a_ in range(NHj - 1):
+        for b_ in range(NUj - 1):
+            i00 = a_ * NUj + b_; i01 = i00 + 1; i10 = i00 + NUj; i11 = i10 + 1
+            Tj += [[o0 + i00, o0 + i10, o0 + i01], [o0 + i01, o0 + i10, o0 + i11], [oT + i00, oT + i01, oT + i10], [oT + i01, oT + i11, oT + i10]]
+    for b_ in range(NUj - 1):  # górny brzeg
+        i0 = (NHj - 1) * NUj + b_; Tj += [[o0 + i0, oT + i0, o0 + i0 + 1], [o0 + i0 + 1, oT + i0, oT + i0 + 1]]
+    for a_ in range(NHj - 1):  # boki
+        for b_ in (0, NUj - 1):
+            i0 = a_ * NUj + b_; i1 = i0 + NUj; Tj += [[o0 + i0, oT + i0, o0 + i1], [o0 + i1, oT + i0, oT + i1]] if b_ == NUj - 1 else [[o0 + i0, o0 + i1, oT + i0], [o0 + i1, oT + i1, oT + i0]]
+    T = np.vstack([T, np.array(Tj)])
+    UV = list(UV) + [(0.45, 0.5)] * (2 * NHj * NUj)
+    # ——— sznurówki: poprzeczki na podbiciu (końce w oczkach) i kokardka przy języku — leżą na gotowej cholewce ———
+    Q = P[:NT * NK].reshape(NT, NK, 3)
+    def _wiersz(i, uu):
+        q = Q[i]; ql = (q - A) @ bok - xs; tt_ = float(((q - A) @ os_).mean())
+        g = q[:, 1] > q[:, 1].max() - 0.025; o = np.argsort(ql[g]); return tt_, np.interp(uu, ql[g][o], q[g][o][:, 1])
+    def na_cholewce(f, uu, nad):  # punkt na dachu cholewki (interpolacja między przekrojami — bez skoków)
+        x = np.clip(f, 0, 1) * (NT - 1); i = min(int(x), NT - 2); a_ = x - i
+        t0_, y0_ = _wiersz(i, uu); t1_, y1_ = _wiersz(i + 1, uu)
+        p = A + os_ * (t0_ * (1 - a_) + t1_ * a_) + bok * (xs + uu); p[1] = y0_ * (1 - a_) + y1_ * a_ + nad; return p
+    rury = []
+    def rura(C, a=0.0024, b=0.0011, ns=8, zamk=False):
+        n_ = len(C); Tg = np.gradient(C, axis=0) if not zamk else (np.roll(C, -1, 0) - np.roll(C, 1, 0))
+        Tg /= np.linalg.norm(Tg, axis=1, keepdims=True) + 1e-12
+        G = np.array([0.0, 1.0, 0.0]); S = np.cross(Tg, G); S /= np.linalg.norm(S, axis=1, keepdims=True) + 1e-12; Gn = np.cross(S, Tg)
+        pk = []; uvk = []
+        for i_ in range(n_):
+            for k_ in range(ns):
+                al = 2 * np.pi * k_ / ns; pk.append(C[i_] + S[i_] * a * np.cos(al) + Gn[i_] * b * np.sin(al)); uvk.append((i_ / max(1, n_ - 1), k_ / ns))
+        tk = []
+        for i_ in range(n_ if zamk else n_ - 1):
+            for k_ in range(ns):
+                a_ = i_ * ns + k_; b_ = i_ * ns + (k_ + 1) % ns; c_ = ((i_ + 1) % n_) * ns + k_; d_ = ((i_ + 1) % n_) * ns + (k_ + 1) % ns
+                tk += [[a_, c_, b_], [b_, c_, d_]]
+        rury.append((np.array(pk), np.array(uvk), np.array(tk)))
+    W0 = min(R[int(0.55 * (NT - 1)), 2], R[int(0.55 * (NT - 1)), 3])
+    for j in range(6):  # poprzeczki od języka ku palcom, coraz węższe
+        f = 0.475 + j * 0.043; w = W0 * (0.36 - 0.05 * j / 5)
+        uu = np.linspace(-w, w, 11); nad = 0.0016 + 0.0012 * np.cos(np.linspace(-np.pi / 2, np.pi / 2, 11)) - 0.0018 * (np.abs(uu) > 0.92 * w)
+        rura(np.array([na_cholewce(f + 0.004 * (k / 10 - 0.5) * (1 if j % 2 else -1), u_, n_) for k, (u_, n_) in enumerate(zip(uu, nad))]))
+    for zn_ in (-1, 1):  # kokardka: dwie pętle i krótkie końce
+        kat = np.linspace(0, 2 * np.pi, 17)[:-1]
+        rura(np.array([na_cholewce(0.458 + 0.016 * np.sin(a_), zn_ * (0.0105 + 0.0095 * np.cos(a_)), 0.0035) for a_ in kat]), a=0.0021, zamk=True)
+        rura(np.array([na_cholewce(0.46 + 0.045 * k / 6, zn_ * (0.002 + 0.006 * k / 6), 0.003) for k in range(7)]), a=0.002)
+    Ps_, UVs_, Ts_ = [], [], []; o_ = 0
+    for pk, uvk, tk in rury: Ps_.append(pk); UVs_.append(uvk); Ts_.append(tk + o_); o_ += len(pk)
+    sznur = (np.concatenate(Ps_), np.concatenate(UVs_), np.concatenate(Ts_))
+    return P, np.array(UV), T, wcisnij, sznur
 
 
-def kolnierz_dzianinowy(Sk, y0=0.04, y1=0.118, NH=14, NK=48, luz=0.0025):
+def kolnierz_dzianinowy(Sk, y0=0.052, y1=0.118, NH=14, NK=48, luz=0.0025):
     """Kołnierz z dzianiny (korek „ze skarpetą”): gładki pierścień opinający skarpetę od wnętrza buta (y0) do nad kostkę (y1),
     z przodu niżej (wycięcie nad podbiciem); górny brzeg podwinięty do środka (grubość ~3 mm). Zwraca (P, UV, trójkąty)."""
     pas = (Sk[:, 1] > 0.08) & (Sk[:, 1] < 0.125)  # sama kostka (bez stopy)
@@ -347,7 +497,8 @@ def kolnierz_dzianinowy(Sk, y0=0.04, y1=0.118, NH=14, NK=48, luz=0.0025):
     wys_ = np.linspace(y0, y1, NH); R = np.zeros((NH, NK))
     for j, y in enumerate(wys_):
         m = np.abs(Sk[:, 1] - np.clip(y, Sk[:, 1].min() + 0.004, 0.2)) < 0.01
-        d = Sk[m][:, [0, 2]] - srodek(y); ks = np.arctan2(d[:, 1], d[:, 0]); rs = np.linalg.norm(d, axis=1)
+        d = Sk[m][:, [0, 2]] - srodek(y); rs = np.linalg.norm(d, axis=1); d = d[rs < 0.058]; rs = rs[rs < 0.058]  # sama kostka (bez stopy)
+        ks = np.arctan2(d[:, 1], d[:, 0])
         for k in range(NK):
             a = 2 * np.pi * k / NK; ok = np.abs((ks - a + np.pi) % (2 * np.pi) - np.pi) < 0.35
             R[j, k] = np.percentile(rs[ok], 95) if ok.sum() > 2 else np.nan
@@ -745,18 +896,32 @@ def main():
         Vs = Vg[mf]; iVs = np.nonzero(mf)[0]
         A_, B_ = jp["foot_" + st_], jp["ball_" + st_]
         msk = np.zeros(len(Pg), bool); msk[np.unique(tri_all[np.nonzero(reg == "Skarpety")[0]])] = True; msk &= np.sign(Vg[:len(Pg), 0]) == zn
-        Pbut, UVb, Tb = but_loft(Vs, A_, B_, Sk=Pg[msk])
+        if os.environ.get("POSTAC4K_ZRZUT") and zn > 0: np.savez(os.environ["POSTAC4K_ZRZUT"], Vs=Vs, A=A_, B=B_, Sk=Pg[msk])
+        Pbut, UVb, Tb, wcisnij, (Psz, UVsz, Tsz) = but_loft(Vs, A_, B_, Sk=Pg[msk])
+        Pg[msk] = wcisnij(Pg[msk])  # skarpeta pod butem — w środku cholewki (niewidoczna; kształt buta z projektu)
         Ii, Wi = idw(Pbut, Vs); gl_ = iVs[Ii]
         n_b = len(Vg); vt_b = len(VT)
-        Vg = np.concatenate([Vg, Pbut]); W = np.concatenate([W, (W[gl_] * Wi[:, :, None]).sum(1)])
+        Wb_ = (W[gl_] * Wi[:, :, None]).sum(1); Wb_[:, [j for j in range(W.shape[1]) if j not in kosci_stopy]] = 0  # but sztywny ze stopą (bez goleni)
+        Wb_ /= np.maximum(1e-9, Wb_.sum(1, keepdims=True))
+        Vg = np.concatenate([Vg, Pbut]); W = np.concatenate([W, Wb_])
         for k in nazwy: morfy[k] = np.concatenate([morfy[k], (morfy[k][gl_] * Wi[:, :, None]).sum(1)])
         VT = np.concatenate([VT, UVb]); but_t = np.arange(len(tri_all), len(tri_all) + len(Tb))
         tri_all = np.concatenate([tri_all, Tb + n_b]); tri_uv = np.concatenate([tri_uv, Tb + vt_b])
         n = len(Vg); Nall = np.concatenate([Nall, normalne(Vg, tri_all)[n_b:]])
         plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
         plan.append(("Buty", but_t, Vg))
+        # sznurówki (osobna część — kolor sznurówek z generatora korków; wagi z cholewki: zginają się ze stopą)
+        Ii, Wi = idw(Psz, Pbut); gl3 = n_b + Ii
+        n_s = len(Vg); vt_s = len(VT)
+        Vg = np.concatenate([Vg, Psz]); W = np.concatenate([W, (W[gl3] * Wi[:, :, None]).sum(1)])
+        for k in nazwy: morfy[k] = np.concatenate([morfy[k], (morfy[k][gl3] * Wi[:, :, None]).sum(1)])
+        VT = np.concatenate([VT, UVsz]); sz_t = np.arange(len(tri_all), len(tri_all) + len(Tsz))
+        tri_all = np.concatenate([tri_all, Tsz + n_s]); tri_uv = np.concatenate([tri_uv, Tsz + vt_s])
+        n = len(Vg); Nall = np.concatenate([Nall, normalne(Vg, tri_all)[n_s:]])
+        plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
+        plan.append(("Sznurowki", sz_t, Vg))
         # kołnierz dzianinowy (wariant korka „ze skarpetą” — widoczność wg DNA w grze)
-        Skn = Pg[msk]; Pk2, UVk, Tk = kolnierz_dzianinowy(Skn)
+        Skn = Pg[msk]; Pk2, UVk, Tk = kolnierz_dzianinowy(Skn); Pk2 = wcisnij(Pk2, tylko_otwor=True)  # dół kołnierza w bucie
         iS = np.nonzero(msk)[0]; Ii, Wi = idw(Pk2, Skn); gl2 = iS[Ii]
         n_k = len(Vg); vt_k = len(VT)
         Vg = np.concatenate([Vg, Pk2]); W = np.concatenate([W, (W[gl2] * Wi[:, :, None]).sum(1)])
@@ -767,7 +932,7 @@ def main():
         plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
         plan.append(("KolnierzButa", kol_t, Vg))
     # ——— budowa prymitywów ———
-    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa"]
+    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki"]
     prym = {}
     for nm, ti, P in plan:
         prym.setdefault(nm, []).append((ti, P))
@@ -786,6 +951,7 @@ def main():
         m["extras"] = {"postac4k": 1}
     nj_mat.append({"name": "Oczy", "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}, "metallicFactor": 0, "roughnessFactor": 0.08}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "KolnierzButa", "pbrMetallicRoughness": {"baseColorFactor": [0.08, 0.08, 0.08, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Sznurowki", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.92, 0.92, 1], "metallicFactor": 0, "roughnessFactor": 0.7}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image
