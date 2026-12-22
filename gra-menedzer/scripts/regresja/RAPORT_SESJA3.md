@@ -2,6 +2,29 @@
 
 Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 
+
+## Status D1–D15 (WSPOLNE_ZASADY §8) — audyt 22.12
+| D | Dotyczy | Status |
+|---|---|---|
+| D1 4K | tak (widok 3D hali/areny) | do poprawy: parkiet i piasek bez tekstur 4K — potrzebne źródła 4K (nie wymyślam własnych; do ustalenia z właścicielem 4K) |
+| D2 postać | nie (bez postaci w scenach hali/plaży) | nie dotyczy |
+| D3 wzorzec, nasz wygląd | tak (3D, tablica TV) | zgodne (własna grafika, bez logo); FILMY_ANALIZA — do zastosowania przy tablicy TV, gdy sesja 7 poda belkę wspólną |
+| D4 silnik | częściowo (wspólny renderer) | zgodne (startujScene, bez własnego silnika) |
+| D5 zero kształtów zastępczych | tak | poprawione (usunięte trybuny z prostopadłościanów, stożki, siatka-box; siatki ze wspólnego modułu) |
+| D6 iPhone 17 Pro Max, WebGPU | tak | zgodne (fabryka WebGPU/WebGL, oszczędzanie baterii) |
+| D7 narzędzia, bez cudzych zasobów | tak | zgodne (bez zewnętrznych modeli, zdjęć, Mixamo) |
+| D8 stroje | częściowo (wybór obuwia) | zgodne: bez własnych modeli strojów — 3D strojów tylko agent 4K; obuwie wg przepisów |
+| D9 unikalni ludzie, juniorzy bez twarzy | tak (sędziowie, juniorzy MMP) | zgodne (unikalni sędziowie, juniorzy tylko tekst) |
+| D10 mecz poziomo | nie (hala/plaża — streszczenie, relacja w panelu) | nie dotyczy |
+| D11 powtórki 3D | nie | nie dotyczy |
+| D12 przepisy, nic nie zmyślamy | tak | zgodne (organ + źródło w README, modele opisane) |
+| D13 4 kariery 1:1 | tak | zgodne (sekcja 100: rok gry w obu trybach, deterministycznie) |
+| D14 punkty listy | tak | zgodne: 60/60 punktów sesji 3 |
+| D15 zrzuty przed pokazaniem | tak (3D) | poprawione: zrzuty hali i areny sprawdzone, błąd pól karnych naprawiony |
+
+### Znalezione u innych
+- `ui/three/trybuny3d.ts` — `ustawWymiaryBoiska` przycina boisko do 90–120 × 45–90 m: trybun hali futsalu (25–42 m) i areny plażowej (35–37 m) nie da się zbudować tym modułem. Propozycja: opcjonalny tryb „hala/arena” w module trybun (właściciel modułu stadionu).
+
 ## H8 — kontrola formatu play-off i finałów
 - **Zrobione:** walidator formatu `kontrolaFormatu.ts` (play-off, Superpuchar, baraże, MP plażowe, Puchar Polski), FORMATY_FP, sekcja parytetu 100 — 20 rozgrywek finałowych i 10 pucharów bez naruszeń w obu światach.
 - **Źródło:** regulamin Futsal Ekstraklasy 2024/25 i kolejne art. 4.2; PZPN II/24, II/25, II/29 z 11.08.2025; PZPN II/29 z 19.02.2026; FIFA Futsal LotG 2025/26 Law 10; FIFA Beach Soccer LotG 2024/25 Law 10.
