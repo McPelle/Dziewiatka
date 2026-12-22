@@ -6,7 +6,7 @@
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
 import { karaZaDyskryminacje } from "./generatorDyscypliny/przepisy";
-import { opisProcedury, proceduraDyskryminacji } from "./spiker/bezpieczenstwo";
+import { opisProcedury, przebiegProcedury } from "./spiker/bezpieczenstwo";
 import { los, losInt, szansa, wybierz, zl, odm, losInt as losIntG, szansa as szansaG, wybierz as wybierzG } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
@@ -168,7 +168,7 @@ export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: 
   }
   if (suma) kd.kasa = Math.max(0, kd.kasa - suma);
   // 2.1.18 (S4): procedura przeciw rasizmowi — ten sam opis dla meczu symulowanego i rozegranego na żywo (spiker/bezpieczenstwo)
-  for (const i of inc) if (i.dyskryminacja) wp.push(opisProcedury(proceduraDyskryminacji(s, { poziom: kd.poziom, klucz: `${kd.id}|${kg.id}|${i.min}`, opanowany: i.opanowany })));
+  for (const p of przebiegProcedury(s, { poziom: kd.poziom, dom: kd.id, gosc: kg.id }, inc)) wp.push(opisProcedury(p)); // spiker/bezpieczenstwo: kroki procedury po kolei (liga: najwyżej krok 2)
   // zniszczenia i sankcje: osobno dla kibiców gospodarzy i gości (każdy odpowiada za swoich)
   const powazne = inc.filter((i) => !i.opanowany && (i.typ === "bojka" || i.typ === "race" || i.typ === "przedmioty")).length;
   wp.push(...nalozSankcje(s, kd, kd, inc.filter((i) => i.sektor === "gospodarzy"), derby));

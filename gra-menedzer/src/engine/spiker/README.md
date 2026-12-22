@@ -23,8 +23,9 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   wdarcie się na teren zawodów (do 3 lat); art. 60 ust. 2 — rzucanie przedmiotów (min. 120 stawek, do 2 lat); art. 57a — zasłanianie
   twarzy (min. 2000 zł); art. 54 ust. 1 — niewykonanie poleceń służb porządkowych (min. 2000 zł); art. 61 — prowokowanie kibiców;
   art. 34 ust. 1 pkt 1 — wojewoda: zakaz imprezy z publicznością na obiekcie lub w sektorach; art. 34a — wojewoda może przerwać
-  imprezę. (Ustawa zmieniająca Dz.U. 2026 poz. 875, od 1.01.2027, upraszcza procedury administracyjne — jej treści nie odczytano;
-  do sprawdzenia, czy dotyka art. 34–61.) Wcześniejszy komentarz „art. 54 — pirotechnika” poprawiony na art. 59.
+  imprezę. Ustawa zmieniająca Dz.U. 2026 poz. 875 (od 1.01.2027, tekst z api.sejm.gov.pl, art. 11) zmienia w tej ustawie tylko
+  art. 25a, 26, 29a, 31, 32 i art. 58 ust. 1 (milczące zezwolenie na imprezy artystyczno-rozrywkowe); art. 34, 34a, 54, 57a, 59,
+  60 i 61 zostają bez zmian, więc katalog spikera jest ten sam przed i po 1.01.2027 (art. 58 nie jest w katalogu). Wcześniejszy komentarz „art. 54 — pirotechnika” poprawiony na art. 59.
 - IFAB, Przepisy Gry, Przepis 5.3: sędzia przerywa, wstrzymuje lub kończy zawody z powodu ingerencji z zewnątrz (np. przedmiot
   rzucony przez widza). W grze: race na murawie i nieopanowane race/przedmioty — przerwa gry i doliczony czas (istniejący silnik).
 - UEFA Safety and Security Regulations, Annex B pkt 6 i komunikat UEFA z 15.10.2019: procedura trzech kroków — 1) przerwanie gry
@@ -37,6 +38,17 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 - Oba silniki: procedura i jej opis w raporcie po meczu powstają w `rozliczBezpieczenstwo` (ten sam rozrachunek dla meczu
   symulowanego i rozegranego na żywo); scena 3D mówi głosem spikera te same komunikaty (`komunikatyBezpieczenstwa`).
   Krok: zdarzenie opanowane — krok 1; nieopanowane — krok 2 (bez nowego losowania); czas zawieszenia (UEFA) z ziarna meczu.
+- Krok 3 i wynik przerwanego meczu (zad. 2.1.18). UEFA Disciplinary Regulations (edycja 2026 i 2024, documents.uefa.com): art. 14
+  ust. 4 — mecz zawieszony przez sędziego z powodu zachowań rasistowskich może zostać uznany za walkower; art. 27 ust. 1 — mecz, którego
+  nie da się rozegrać w całości, przegrywa odpowiedzialny klub; ust. 4 lit. a — 0:3 (futsal 0:5), chyba że wynik z boiska jest dla
+  niego mniej korzystny. W grze (deterministycznie, bez losowania): w rozgrywkach UEFA nieopanowane zachowania dyskryminacyjne po
+  kroku 2 (po wznowieniu gry) w tym samym meczu → krok 3, koniec meczu; odpowiada klub, którego sektor (gospodarzy/gości) to zrobił;
+  wynik 0:3 dla niego, chyba że przegrywał na boisku różnicą ≥ 3 (wtedy wynik z boiska). Jedna funkcja `zakonczenieKrokiem3`:
+  silnik na żywo (`meczNaZywo.ts` — hak: `m.koniec`, `m.krok3`) i rozliczenie meczu UEFA (`generatorPucharowEuropejskich/gra.ts` —
+  hak: wynik z funkcji). Mecz UEFA symulowany nie ma silnika incydentów, więc kroku 3 nie ma w nim z definicji.
+  PZPN: regulamin 1.–3. Ligi opisuje krok 3, ale wyniku nie ustala — art. 8 ust. 1 (dokończenie/powtórka) dotyczy tylko przyczyn
+  niezależnych od klubów i kibiców, a RD PZPN (styczeń 2026) art. 67 § 1 pkt 1 lit. b i art. 28 dają walkower (0:3) jako jedną
+  z możliwych kar organu dyscyplinarnego. Brak reguły w źródle → w 1.–3. Lidze gra zatrzymuje się na kroku 2 (wynik z boiska).
 
 ## Model gry (brak przepisu)
 - Warunki wg szczebla (`warunkiNaglosnienia`): Ekstraklasa i duże puchary — pełne nagłośnienie i telebim; I–III liga — pełne
@@ -59,7 +71,8 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 
 ## Luki
 - Akustyka megafonu i małych głośników (szczebel) — ten sam pogłos „stadion” (zmiana DSP poza zakresem); różni się tekst.
-- 3. krok procedury (zakończenie meczu) w grze nie zachodzi: wynik przerwanego meczu w rozgrywkach krajowych nie ma źródła, a walkower
-  UEFA wymagałby zmian w silniku meczu i pucharów. Ewakuacja — bez osobnego komunikatu (brak odczytanej procedury).
+- 3. krok w rozgrywkach krajowych nie zachodzi (wynik zależy od decyzji organu dyscyplinarnego — brak reguły). Przy remisie
+  w dwumeczu UEFA po walkowerze działa dotychczasowe zabezpieczenie rozliczenia (bez osobnej reguły). Ewakuacja — bez osobnego
+  komunikatu (brak odczytanej procedury).
 - S5–S8 (życie klubu, oprawy, puchary za granicą, hala i plaża) — kolejne łatki.
 - Pamięć z archiwum dotyczy meczów klubu gracza; innych par klubów spiker nie wspomina.

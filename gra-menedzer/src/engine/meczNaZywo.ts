@@ -18,6 +18,7 @@ import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from ".
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { losujIncydent } from "./bezpieczenstwo";
+import { zakonczenieKrokiem3 } from "./spiker/bezpieczenstwo";
 import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw";
@@ -125,7 +126,7 @@ export interface MeczLive {
   rozruch?: { do: number; mn: number };
   /** Bezpieczeństwo: plan zabezpieczenia (mecz u siebie), ryzyko i incydenty na trybunach. */
   bezp?: { ryzyko: number; plan?: import("./bezpieczenstwo").Zabezpieczenie; derby: boolean; widzowie: number; poziom?: number /* szczebel gospodarza — skala zadymy */ };
-  incydenty?: import("./bezpieczenstwo").Incydent[];
+  incydenty?: import("./bezpieczenstwo").Incydent[]; /** 2.1.18: minuta zakończenia meczu krokiem 3 procedury UEFA przeciw rasizmowi */ krok3?: number;
   incydentTeraz?: import("./bezpieczenstwo").Incydent;
   akcjeKibicow?: import("./kibice").AkcjaKibicow[]; akcjeIdx?: number;
   oprawa?: import("./oprawy").Oprawa; oprawaGosci?: import("./oprawy").Oprawa;
@@ -461,6 +462,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (inc.typ === "race") m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: "🥷 Przed odpaleniem grupa w sektorze przebrała się: czarne peleryny, kominiarki, kaptury — kamery widzą tylko ciemną plamę." });
     m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🚨 ${inc.opis} ${inc.opanowany ? "Stewardzi szybko opanowali sytuację." : (m.bezp.poziom ?? 5) >= 7 || m.bezp.widzowie < 400 ? "Gospodarz zawodów i porządkowi rozdzielają awanturników — sędzia na chwilę wstrzymuje grę." : m.bezp.derby && inc.typ === "bojka" && m.bezp.widzowie >= 2500 ? "Ochrona nie nadąża — policja wkracza, za stadionem pracuje armatka wodna!" : "Ochrona nie nadąża — wkracza policja, gra przerwana na kilka minut."}` });
     if (!inc.opanowany && (inc.typ === "race" || inc.typ === "przedmioty")) dolicz(m, 2, minTxt);
+    // 2.1.18 (spiker/bezpieczenstwo): krok 3 procedury UEFA — mecz zakończony; wynik rozlicza ta sama funkcja (UEFA DR art. 27)
+    if (inc.dyskryminacja) { const k3 = zakonczenieKrokiem3(s, m); if (k3) { m.koniec = true; m.krok3 = k3.min; m.komentarz.unshift({ min: tekstMinuty(m), typ: "info", tekst: `🏁 ${k3.tekst}` }); ocenyKoncowe(s, m); return false; } }
   }
   m.momentum *= 0.9;
   const pD = Math.max(0.28, Math.min(0.72, 0.5 + (lD - lG) * 22 + m.momentum * 0.08));
