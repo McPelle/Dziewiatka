@@ -19,6 +19,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 1 | Prawdziwi zawodnicy nie trafiają wypożyczeniem ani transferem AI do lig generowanych (III liga i niżej) | `osoby-generowane/test-nowa-gra` · `parytet-trybow (86)` [łańcuch] |
 | 2 | Komentarz K9: runda pucharu, finał, Superpuchar (regulamin PZPN), dwumecz z wynikiem 1. meczu i stanem dwumeczu, VAR wg składu obsady (Konwencja PZPN), wymowa obcych nazwisk w głosie… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 | 3 | Komentarz K10: studio — statystyki po połowie i meczu, bohater i kluczowy moment z policzonych zdarzeń silnika… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 4 | Głos K11: najlepszy polski głos, płeć głosu zgodna z osobą duetu, tempo i ton wg emocji i rodzaju wypowiedzi… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 
 ## Podsumowanie
 

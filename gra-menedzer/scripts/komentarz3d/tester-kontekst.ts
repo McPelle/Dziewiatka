@@ -12,6 +12,7 @@ import { ZDANIA_DUETU } from "../../src/ui/komentarz3d/frazyOdmiana";
 import { ZRODLA_ZDAN, TWIERDZENIE_O_PRZEPISIE } from "../../src/ui/komentarz3d/zrodla";
 import { wymowaNazwiska, tekstDoWymowy } from "../../src/ui/komentarz3d/wymowa";
 import { skladObsady, rundaPP } from "../../src/engine/generatorSedziow/zasady";
+import { glosDlaOsoby, parametryWypowiedzi, SPOKOJNE } from "../../src/ui/komentarz3d/wyborGlosu";
 import type { StanGry } from "../../src/engine/types";
 import type { Zdarzenie3D } from "../../src/ui/three/zdarzenia3d";
 import * as fs from "node:fs";
@@ -178,6 +179,19 @@ console.log("• K10: studio — statystyki w przerwie i po meczu, bohater, kluc
   const km = mecz({ poziom: 1, zd: zk, osoby: { z1: "dom", z2: "gosc", z3: "dom" } }).find((x) => x.kat === "eKluczowyMoment");
   ok(!!km && /77/.test(km.tekst) && /Lecha/.test(km.tekst), `kluczowy moment: gol na prowadzenie do końca (${km?.tekst})`);
   ok(!mecz({ poziom: 8, zd, przerwa: true, osoby: { z1: "dom", z2: "gosc" } }).some((x) => /^sStudio/.test(x.kat)), "studio tylko w transmisjach ze studiem (bez klasy A–C)");
+}
+
+console.log("• K11: głos etap A — najlepszy polski głos, płeć osoby, ton i tempo wg emocji i rodzaju wypowiedzi");
+{
+  const v = (name: string, lang = "pl-PL") => ({ name, lang });
+  const edge = [v("Microsoft Marek Online (Natural) - Polish (Poland)"), v("Microsoft Zofia Online (Natural) - Polish (Poland)"), v("Microsoft Paulina - Polish (Poland)"), v("Google polski")];
+  ok(glosDlaOsoby(edge, { plec: "M" })!.glos.name.includes("Marek") && glosDlaOsoby(edge, { plec: "K" })!.glos.name.includes("Zofia"), "komentatorka — kobiecy głos, komentator — męski (tej samej, najlepszej jakości)");
+  const jeden = [v("Microsoft Marek Online (Natural) - Polish (Poland)"), v("Microsoft Paulina - Polish (Poland)")];
+  ok(glosDlaOsoby(jeden, { plec: "K" })!.glos.name.includes("Marek"), "kobiecy głos gorszej jakości nie wygrywa z najlepszym (jakość przed płcią)");
+  ok(glosDlaOsoby([v("Samantha", "en-US")], { plec: "M" }) === null, "brak polskiego głosu → tylko napisy");
+  const gol = parametryWypowiedzi(null, 1, 1, undefined, "gol"), spok = parametryWypowiedzi(null, 0.3, 1, undefined, "sStudioKoniec"), zwykle = parametryWypowiedzi(null, 0.3, 1, undefined, "podanie");
+  ok(gol.rate > zwykle.rate && spok.rate < zwykle.rate && spok.pitch < zwykle.pitch, `ton i tempo: gol ${gol.rate.toFixed(2)} > relacja ${zwykle.rate.toFixed(2)} > studio ${spok.rate.toFixed(2)}`);
+  ok(["sStudioPrzerwa", "ePrzepisMur", "kTabela", "pDwumecz", "eBohater"].every((k) => SPOKOJNE.test(k)) && !["gol", "karny", "strzal"].some((k) => SPOKOJNE.test(k)), "spokojne kategorie: studio, przepisy, kontekst, puchar — nie akcje");
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);

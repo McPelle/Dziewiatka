@@ -35,6 +35,7 @@ albo mówimy neutralnie. Liczby tylko z silnika gry albo ze źródła.
 | K9 | VAR w meczu: Ekstraklasa, I liga, PP od 1/32 i Superpuchar | PZPN | Konwencja Sędziowska PZPN, zał. 6 — `generatorSedziow/zasady: skladObsady` | `eVar`; UEFA i kadra — bez twierdzeń o VAR (brak źródła w danych gry) |
 | K9 | Słownik wymowy obcych nazwisk (tylko głos, napis w oryginale) | — | reguły czytania wg języka kraju zawodnika (przybliżenie fonetyczne, nie fakt) | `wymowa.ts` |
 | K10 | Studio: statystyki w przerwie i po meczu (strzały, celne, rożne), bohater (≥ 2 gole albo jedyny gol), kluczowy moment (gol, od którego zwycięzca prowadził do końca) | — (dane gry) | zdarzenia silnika 3D policzone w tym meczu (`odcinek`, `gol`, `kartka`) | `sStudio…`, `eBohater…`, `eKluczowyMoment`; tylko profile z oprawą „studio” (liga zawodowa, PP krajowy, UEFA, kadra) |
+| K11 | Głos etap A: najlepszy polski głos urządzenia; komentatorka — głos kobiecy, komentator — męski (gdy tej samej jakości); analiza i studio wolniej, akcje i gol szybciej; krótka pauza przy zmianie mówiącego | — | Web Speech API (głosy systemowe urządzenia); bez danych faktograficznych | `wyborGlosu.ts: glosDlaOsoby, SPOKOJNE` |
 
 Lista w kodzie: `zrodla.ts` (ZRODLA_ZDAN). Kontrola: `scripts/komentarz3d/tester-zdania.ts` (zdanie z twierdzeniem o przepisie w kategorii bez źródła = czerwony), `scripts/komentarz3d/tester-pula.ts`
 i sekcja 73 `scripts/parytet-trybow/tester.ts`.
