@@ -1,0 +1,96 @@
+# Fundament 4K — profile jakości, tekstury do 4096 px, budżet pamięci (łatka 2.1.18)
+
+Decyzja gracza: każdy element grafiki w 4K, a gra płynna na każdym telefonie (słaby Android/iOS płynnie; iPhone 17 Pro Max
+= najwyższy profil, 60 kl./s, z pilnowaniem pamięci Safari). Ten katalog to wspólny fundament; kolejne kroki 4K (niżej)
+podpinają do niego następne sceny i zasoby.
+
+## Jak działał system jakości przed 2.1.18 (stan zastany)
+
+| Element | Plik | Co robi |
+|---|---|---|
+| Lekka grafika | `ui/leniwe/grafika.ts`, `three/Stadion3DWidok.tsx` (`lekkaGrafika`) | `localStorage.dz_lekka` = "1"/"0"; brak klucza → iPhone/iPad lekka. Lekka: szybkie materiały, bez cieni i poświaty, DPR 1–1,5. |
+| Auto-jakość startowa | `ui/ds/autoJakosc.ts` | Po starcie: renderer programowy, ≤ 3 GB, ≤ 4 rdzenie Androida, wolny test CPU → `dz_lekka=1` (+ `dz_lekka_auto`). Czuwanie: mediana klatki > 28 ms przez 6 s przy dużym płótnie → lekka dla następnych scen. |
+| Fabryka renderera | `three/renderer/utworzRenderer.ts`, `ustawienia.ts` | WebGPU (iOS 26, nowy Chrome) albo WebGL z automatycznym przejściem po awarii / niezgodnym shaderze; `dz_renderer`; licznik FPS (`dz_fps`). Nie ustala rozdzielczości — robi to każda scena. |
+| Mecz 3D | `three/Mecz3D.tsx` + `realizm3d/profilLod` | Własna auto-jakość w locie (poziomy 0–3): DPR ×0,66–1 od sufitu (lekka 1,25 / 2), cienie, bloom, aktualizacje szkieletów, limit 30 kl./s na telefonie. |
+| Sceny rozmów | `three/zywePostacie/autoJakosc.ts` | Poziomy DPR 2 → 1, 60/30 kl./s, cienie (zamrożenie mapy), udział postaci tła; z blokadą powrotu. |
+| Obraz meczu | `three/jakoscObrazu.ts` | Tone mapping (ACES/AgX/Neutral), cienie kontaktowe (1 instancja na wszystkich), limit cieni dalekich postaci, GTAO na mocnych. |
+| Pogoda i światło | `three/pogodaSwiatlo/plan.ts` | Plany komputer / telefon / lekki: krople, płatki, oktawy, mapa cieni 2048/1024. |
+| Murawa | `three/zasoby/murawa.ts` (PBR w shaderze), `stadion3d.ts` (płótno zapasowe) | Kafelkowalne mapy (albedo/normalne darni i gleby) + mapa zużycia, linie liczone proceduralnie w shaderze (ostre w każdej rozdzielczości). Anizotropia 8. Płótno zapasowe 2048×1328 (lekka 1024×664). |
+| Tekstury proceduralne | stroje (`wzorStroju`/`stroj3d`: atlas 2×768–2×1024), herb 3D (512 + normalne 256), banery (`sponsorzyStadionu3d`: 1024×158/205), piłka (`pilkaTekstura`: 256–1024), zdjęcie drużyny (`zdjecie/scena3d`: tło 1536/2048) | Każde miejsce miało własną stałą i własną anizotropię (4–8); brak wspólnego limitu i licznika pamięci. |
+| Pamięć obrazów | `obraz3d/pamiec.ts` | LRU gotowych obrazów 2D (blob: w RAM, limit kB) + IndexedDB; to pamięć obrazów, nie GPU. |
+| Konteksty WebGL | `stabilnosc/strazWebgl.ts`, `sondaWebgl.ts` | Liczenie kontekstów (iOS trzyma ich niewiele), jedna próbna sonda na sesję. |
+| Sprzątanie | `three/sprzatanie.ts` | `zwolnijScene` / `zwolnijWidok`: dispose geometrii, materiałów, tekstur, renderera. |
+
+## Co dodaje fundament 4K
+
+### 1. Profile (`profil.ts`, bez three.js)
+
+| | Słaby | Średni | Wysoki | ULTRA 4K |
+|---|---|---|---|---|
+| DPR (sufit) | 1,5 | 2 | 2 | natywny (3×), limit 8,3 Mpx |
+| Maks. tekstura | 1024 | 2048 | 2048 | 4096 |
+| Tekstury proceduralne | przycięte | jak dotąd | jak dotąd | ×2 |
+| Anizotropia | 2 | 4 | 8 | 16 |
+| Mapa cieni | brak (kontaktowe) | 1024 | 2048 miękkie | 4096 miękkie |
+| Antyaliasing (MSAA) | nie | tak | tak | tak |
+| Tłum (udział / pełne sylwetki do) | 35% / 25 m | 60% / 40 m | 85% / 60 m | 100% / 90 m |
+| Cel klatek | 30 | 60 | 60 | 60 |
+| Budżet tekstur | 96 MB | 192 MB | 384 MB | 768 MB (iOS 512 MB) |
+
+* **Wykrywanie** (`wykryjProfil`, czyste): renderer GPU (programowy → słaby; mapy znanych GPU Adreno/Mali/Immortalis/Xclipse,
+  NVIDIA/Radeon/Apple M), `deviceMemory`, rdzenie, test CPU, DPR i ekran, iOS + WebGPU/iOS 26 (klasa iPhone 16/17 Pro Max:
+  440×956 pt, DPR 3 → ULTRA), `MAX_TEXTURE_SIZE` (< 4096 → bez ULTRA, < 2048 → słaby). Starsze iPhone'y zostają na lekkiej
+  grafice (jak dotąd), Androidy średnie na pełnej (jak dotąd).
+* **Rozgrzewka** (`krokRozgrzewki` + `rozgrzewka.ts`): przy każdej nowej scenie 3D na ekranie 5 s pomiaru, potem 3 s co 20 s.
+  Mediana > 125% czasu celu → profil niżej; < 55% przez ≥ 30 s → wyżej, najwyżej do wykrytego sufitu. Wynik w
+  `dz_profil_korekta`, tylko w „Auto”. Bieżący mecz dalej ma swoją auto-jakość w locie (Mecz3D) — profil wyznacza jej sufit.
+* **Ustawienia**: Więcej → Ustawienia → Grafika → „Jakość obrazu 3D”: Auto / Słaby / Średni / Wysoki / ULTRA 4K
+  (`UstawieniaProfilu.tsx`, `dz_profil`). Ręczny wybór ustawia też `dz_lekka` (słaby = lekka), Auto oddaje decyzję.
+  Ta sama karta w karierze zawodnika (SwiatZawodnika → Grafika) — **identycznie w 4 karierach**: profil zależy tylko od urządzenia.
+* `lekkaDomyslna(ios)`: przy pustym `dz_lekka` iPhone jest lekki, chyba że profil Auto to wysoki/ULTRA (Pro Max).
+* `dprSceny(p, dpr, w, h, sufitSceny)`: niższe profile mogą tylko obniżyć sufit sceny (dzisiejsza ostrość bez regresji),
+  ULTRA podnosi do natywnego DPR w limicie pikseli 4K.
+
+### 2. Potok tekstur (`tekstury3d.ts`, three.js)
+
+* `rozmiar4k(bazowy, proporcja)` — bazowy = dzisiejsza pełna jakość; ULTRA ×2 (maks. 4096), średni/wysoki bez zmian
+  (maks. 2048), słaby maks. 1024; zawsze ≤ `MAX_TEXTURE_SIZE` i zmniejszane (połowa boku), gdy nie mieści się w budżecie.
+* `skala4k(bazowy)` — mnożnik dla kodu rysującego w stałych współrzędnych (`S` w murawie, `w/h` banerów).
+* `teksturaProceduralna(nazwa, w, h, rysuj)` — nowa tekstura: płótno w rozmiarze profilu, kontekst przeskalowany, mipmapy
+  (LinearMipmapLinear), anizotropia, rejestracja w budżecie.
+* `dostosujTeksture(tex, renderer)` / `anizotropia4k()` — anizotropia z profilu ograniczona przez GPU.
+* Podpięte w 2.1.18: mecz (DPR), podgląd stadionu (DPR), murawa PBR (anizotropia, licznik), płótno murawy, banery sponsorów,
+  atlas strojów (2×2048 na ULTRA, klucz pamięci obrazów z sufiksem „u”), herb 3D (512→1024, normalne 256→512), tło zdjęcia
+  drużyny (do 4096).
+
+### 3. Tekstury plikowe KTX2 / Basis (`ktx2.ts`)
+
+* `ladujTeksture({ ktx2, zapas }, renderer)` — `KTX2Loader` (jeden na sesję, leniwy import) → ASTC (iPhone, nowe Androidy),
+  BC7 (komputer), ETC (starsze). Każdy błąd / brak WebAssembly / profil słaby → zapasowy obraz (PNG/WebP).
+* Transkoder (`basis_transcoder.js` + `.wasm`, ~0,6 MB) nie jest w repozytorium: `scripts/build-strona.mjs` kopiuje go z
+  `node_modules/three/examples/jsm/libs/basis` do `3d/basis/` (poza `sw.js`, pobierany przy pierwszej teksturze KTX2).
+* Gra nie ma jeszcze plików `.ktx2` — patrz „Dalej”.
+
+### 4. Budżet pamięci (`budzet.ts`)
+
+* `BudzetTekstur`: szacunek bajtów (RGBA 4 B/px + ⅓ mipmapy; ASTC/BC7 1 B/px, ETC1/BC1 0,5 B/px), wpisy wg sceny, szczyt,
+  liczba przekroczeń. Tekstura z potoku wyrejestrowuje się sama przy `dispose()`.
+* `zwolnijTeksturySceny(scena, nazwa)` — przy zmianie sceny (tekstury `userData.wspolna` zostają, np. mapy murawy).
+* iOS: niższy sufit budżetu (ULTRA 512 MB) — Safari zamyka kartę po przekroczeniu pamięci WebContent; nowe tekstury
+  zmniejszają się zamiast przekroczyć limit.
+* Diagnostyka: `window.__dz4k.stan(renderer?)` (profil, parametry, budżet, `renderer.info.memory`), `window.__dzRozgrzewka`.
+
+## Testy
+
+* `npx tsx scripts/jakosc4k/tester.ts` — wykrywanie profili (iPhone 17 Pro Max, starszy iPhone, Androidy, komputery, renderer
+  programowy), rozgrzewka (przycięcia, obniżenie, powrót po 30 s, sufit), rozmiary tekstur, DPR, budżet, ustawienia gracza / Auto.
+* Parytet trybów, sekcja 76 (łańcuch wydania) — to samo + kontrola, że profil nie zależy od trybu i że karta jest wspólna.
+
+## Dalej (kolejne kroki 4K)
+
+1. Cienie i antyaliasing z profilu w Mecz3D / Stadion3DWidok (`p.cienie`, `p.cienieMiekkie`, `p.antyaliasing`) — dziś sceny
+   mają własne reguły, profil daje tylko DPR i tekstury.
+2. LOD tłumu (`p.tlum`) w `trybuny3d` / `duchTrybuny`.
+3. Mapy murawy 4096 (albedo/normalne) jako KTX2 (UASTC + zapas WebP 2048) wygenerowane z `scripts/generatory/murawa.py`.
+4. Atlas strojów meczowych w Mecz3D (płótno własne, anizotropia 4) i piłka (`rozmiarTeksturyPilki`) przez `rozmiar4k`.
+5. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na ULTRA i szczyt pamięci (`__dz4k.stan()`).

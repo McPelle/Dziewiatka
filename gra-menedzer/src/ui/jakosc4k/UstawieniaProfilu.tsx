@@ -1,0 +1,36 @@
+// Ustawienia → Grafika: jakość obrazu 3D — Auto / Słaby / Średni / Wysoki / ULTRA 4K (fundament 4K, łatka 2.1.18). Bez three.js.
+// Ta sama karta w hubie „Więcej” menedżera i w „Świecie” kariery zawodnika (UstawieniaGrafiki) — identycznie w 4 karierach.
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { K, st } from "../styl";
+import { PARAMETRY, PROFILE, profilAktywny, ustawienieProfilu, ustawUstawienieProfilu, type UstawienieProfilu } from "./profil";
+
+const OPCJE: { v: UstawienieProfilu; t: string }[] = [{ v: "auto", t: "Auto" }, ...PROFILE.map((p) => ({ v: p, t: PARAMETRY[p].etykieta }))];
+
+/** Opis profilu dla gracza (bez szczegółów technicznych urządzenia). */
+export function opisProfilu(): string {
+  const a = profilAktywny(), p = PARAMETRY[a.profil];
+  const tekst = p.teksturaMaks >= 4096 ? "tekstury do 4096 px (4K)" : `tekstury do ${p.teksturaMaks} px`;
+  const cien = p.cienie ? `cienie ${p.cienie} px` : "bez cieni z mapy (cienie kontaktowe)";
+  return `${a.reczny ? "Wybrany" : "Automatycznie"}: ${p.etykieta} — ${tekst}, ${cien}, ${p.fpsCel} kl./s${a.reczny ? "" : `. ${a.powod.charAt(0).toUpperCase()}${a.powod.slice(1)}`}.`;
+}
+
+export function UstawieniaProfilu({ poZmianie }: { poZmianie?: () => void }) {
+  const [ust, setUst] = useState<UstawienieProfilu>(ustawienieProfilu());
+  const [, odswiez] = useState(0);
+  return (
+    <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8 }}>
+      <Text style={st.tekst}>Jakość obrazu 3D</Text>
+      <Text style={st.maly}>„Auto” dobiera jakość do urządzenia i sam ją obniża, gdy obraz przestaje być płynny (i podnosi, gdy jest zapas). ULTRA 4K: tekstury murawy, strojów, herbów i banerów w 4K, pełna rozdzielczość ekranu. Zmiana działa od następnej sceny 3D.</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Jakość obrazu 3D">
+        {OPCJE.map((o) => (
+          <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: ust === o.v }} onPress={() => { ustawUstawienieProfilu(o.v); setUst(o.v); odswiez((n) => n + 1); poZmianie?.(); }}
+            style={{ flexGrow: 1, minWidth: 58, minHeight: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, backgroundColor: ust === o.v ? K.zielony : K.karta2 }}>
+            <Text style={[st.tekst, { fontSize: 13, color: ust === o.v ? "#fff" : undefined }]}>{o.t}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={[st.maly, { marginTop: 6 }]}>{opisProfilu()}</Text>
+    </View>
+  );
+}

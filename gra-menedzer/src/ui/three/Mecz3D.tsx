@@ -131,6 +131,7 @@ import { postacOsoby, postacZUbioru } from "./osoby3d";
 import { ubiorOsoby, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { dprSceny, parametryAktywne } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość renderu wg profilu (ULTRA: natywny DPR w limicie 4K)
 import { dnaTreneraGracza } from "../wiekOsoby";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
@@ -198,7 +199,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { onBlad(); return; }
     podepnijDiagnostyke(renderer, "mecz");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2));
+    renderer.setPixelRatio(dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), ust.lekka ? 1.25 : 2));
     renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !ust.lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = ust.noc ? 1.05 : 1.0; // wieczór: patrz niżej
@@ -2468,7 +2469,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       lod = profilLod({ telefon, lekka: !!ust.lekka, jakosc, wymuszona: studio?.jakosc != null });
       ustawOszczednosc(lod.oszczednosc); limit30 = lod.limit30;
       if (cienie4) cienie4.visible = jakosc >= 2;
-      const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
+      const pr = dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
       renderer.setPixelRatio(Math.max(1, pr)); composer.setPixelRatio(Math.max(1, pr)); composer.setSize(W(), H()); // nigdy poniżej 1 — „kwadratowy” obraz; najpierw wyłączane są efekty
       bloom.enabled = jakosc >= 2 && (ust.noc || wieczor);
       renderer.shadowMap.enabled = !ust.lekka && jakosc >= 1;

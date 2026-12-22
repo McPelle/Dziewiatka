@@ -3,6 +3,7 @@
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
+import { anizotropia4k, dostosujTeksture, skala4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
@@ -63,12 +64,12 @@ function wariantMurawy(klub: Klub, deszcz: boolean): WariantMurawy {
 }
 function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w?: WariantMurawy): THREE.CanvasTexture {
   const wr = w ?? { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 };
-  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${JSON.stringify(wr)}|${DL}x${SZ}`; let t = _cacheMurawy.get(k);
+  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${skala4k(2048)}|${JSON.stringify(wr)}|${DL}x${SZ}`; let t = _cacheMurawy.get(k);
   if (!t) { if (_cacheMurawy.size > 3) _cacheMurawy.clear(); t = rysujMurawe(sztuczna, Math.round(zuzycie * 20) / 20, snieg, lekka, wr); _cacheMurawy.set(k, t); }
   return t;
 }
 function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w: WariantMurawy = { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 }): THREE.CanvasTexture {
-  const S = lekka ? 1 : 2, c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
+  const S = lekka ? 1 : 2 * skala4k(2048), c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
   const a = sztuczna ? "#2f8f45" : "#3c9c41", b = sztuczna ? "#2a8340" : "#327f36";
   const PASY = w.pasy; let hz = w.ziarno; const los = () => { hz = (Math.imul(hz ^ (hz >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((hz >>> 0) % 10000) / 10000; };
   for (let i = 0; i < PASY; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect((i * W) / PASY, 0, W / PASY + 1, H); }
@@ -136,13 +137,13 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
     gc.globalCompositeOperation = "destination-out"; for (let i = 0; i < 260 * w.krzywe; i++) { gc.fillStyle = `rgba(0,0,0,${0.3 + los() * 0.6})`; gc.beginPath(); gc.arc(los() * W, los() * H, (1 + los() * 4) * S, 0, Math.PI * 2); gc.fill(); }
     gL.globalAlpha = 0.88; gL.drawImage(cl, 0, 0); gL.globalAlpha = 1;
   }
-  const t = new THREE.CanvasTexture(c); t.anisotropy = lekka ? 4 : 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; dostosujTeksture(t, undefined, { nazwa: "murawa-plotno", scena: "stadion" }); if (lekka) t.anisotropy = Math.min(4, t.anisotropy); return t;
 }
 
 /** Wypukłość trawy (bump) — drobny szum, powtarzany; nadaje murawie fakturę w świetle reflektorów i niskiego słońca. */
 function teksturaFaktury(): THREE.Texture {
   // źdźbła trawy wyrenderowane w Blenderze (mapa wysokości) — powtarzane na całym boisku
-  const t = new THREE.TextureLoader().load(TRAWA_TEX); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 45); t.anisotropy = 8; return t;
+  const t = new THREE.TextureLoader().load(TRAWA_TEX); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 45); t.anisotropy = Math.max(8, anizotropia4k()); return t;
 }
 
 /** Trawa wokół boiska: pasy koszenia i szum (powtarzana). */

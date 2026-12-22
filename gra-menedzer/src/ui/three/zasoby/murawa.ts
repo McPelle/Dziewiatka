@@ -8,6 +8,7 @@
 // – parametry jakości wg poziomu ligi (Ekstraklasa: hybryda, gęsta, ciemnozielona … klasa C: plamy, koniczyna, zeschnięta)
 // Siatka: PlaneGeometry (boisko DL×SZ albo otoczenie) obrócona -90° wokół X, środek w środku boiska — współrzędne lokalne = metry.
 import * as THREE from "three";
+import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d"; // 2.1.18: anizotropia wg profilu (ULTRA 16×), licznik pamięci
 import { MUR_MAPA, MUR_MAPA_ZASIEG, MUR_TRAWA_A, MUR_TRAWA_N, MUR_ZIEMIA_A, MUR_ZIEMIA_N } from "./murawaDane";
 import { widokMurawyNazwy } from "../../../engine/murawa/hak";
 import { GLSL_POL_LINII, glslLinii } from "../liniiBoiska";
@@ -63,7 +64,8 @@ function tekstury() {
   const ld = new THREE.TextureLoader();
   const t = (url: string, srgb = false, powt = true) => {
     const x = ld.load(url); x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; } return x;
+    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = Math.max(8, anizotropia4k()); }
+    x.userData.wspolna = true; zarejestrujTeksture(x, { nazwa: "murawa", scena: "wspolne" }); return x;
   };
   _tex = { ta: t(MUR_TRAWA_A), tn: t(MUR_TRAWA_N), za: t(MUR_ZIEMIA_A, true), zn: t(MUR_ZIEMIA_N), mapa: t(MUR_MAPA, false, false) };
   _tex.mapa.wrapS = _tex.mapa.wrapT = THREE.ClampToEdgeWrapping;

@@ -8,6 +8,8 @@
 // Diagnostyka: window.__dzAutoJakosc (powód decyzji). Na natywnych nic nie robi.
 import { Platform } from "react-native";
 import { sondaWebgl } from "../sondaWebgl";
+import { ustawSondeGpu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — profile słaby/średni/wysoki/ULTRA
+import { zainstalujRozgrzewkeProfilu } from "../jakosc4k/rozgrzewka";
 
 const WEB = Platform.OS === "web" && typeof window !== "undefined" && typeof document !== "undefined";
 const ls = () => { try { return window.localStorage; } catch { return null; } };
@@ -33,6 +35,7 @@ let zainstalowano = false;
 export function zainstalujAutoJakosc() {
   if (!WEB || zainstalowano) return; zainstalowano = true;
   (window as unknown as { __dzAutoJakosc: typeof diag }).__dzAutoJakosc = diag;
+  ustawSondeGpu(() => sondaWebgl()); zainstalujRozgrzewkeProfilu(); // profil 4K: GPU z wspólnej sondy, pomiar klatek na rozgrzewce scen 3D
   if (!wolnoZmieniac()) { diag.decyzja = "wybor gracza"; return; }
   // profil po starcie (w wolnej chwili — nie opóźnia pierwszego obrazu menu)
   const profil = () => {
