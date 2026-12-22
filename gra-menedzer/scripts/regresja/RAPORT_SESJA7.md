@@ -61,6 +61,33 @@ Działa we wszystkich rozgrywkach, od klasy B po finał LM i MŚ. Nie robiłem d
 - **Jedna funkcja** działa w nowej grze (`swiat.ts`) i przy wczytaniu zapisu (`zapis.ts`, krok migracji). Każdy z tych plików ma jeden hak.
 - **Paczka 1 (stan na 22.12.2026) nie ma żadnych zmian**, bo nie ma oficjalnych źródeł. Szczegóły w lukach.
 
+## Etap 4: audyt realiów oprawy (punkt nadrzędny), stan
+Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źródła realiów oprawy TV”.
+
+**Poprawione:**
+- LM, runda play-off: pakiet organizatora UEFA (Regulamin LM 2026/27, art. 71 i 86.16);
+- 2. Liga: u nadawcy 5 meczów kolejki zamiast wszystkich (TVP, HDTVPolska 24.07.2026).
+
+**Potwierdzone bez zmian:**
+- Ekstraklasa: CANAL+, centralny VAR PZPN;
+- 1. Liga: każdy mecz u nadawcy;
+- STS PP i STS Superpuchar: TVP;
+- LE i LK: eliminacje i play-off u gospodarza, pakiet UEFA od fazy ligowej;
+- kadry w Europie (także mecze towarzyskie do 06.2028): produkcja UEFA;
+- MŚ 2026: FIFA/HBS.
+
+**Bez źródła (reguły bez zmian, luka):**
+- 3. Liga;
+- IV liga poza Małopolskim ZPN;
+- klasa okręgowa i niżej;
+- finały PP na szczeblu ZPN;
+- VAR w 1. Lidze i od której rundy STS PP;
+- zegar MM:SS na ekranie;
+- realizacja PNA;
+- „clean stadium” w play-off LE i LK.
+
+**Następny krok audytu:** zrzuty prawdziwych transmisji nie są w repo i nie da się ich legalnie użyć jako źródła grafiki. Układ elementów (co, gdzie, kiedy) trzeba potwierdzać w opisach i regulaminach. Lista pozycji do sprawdzenia jest powyżej.
+
 ## Luki: nie zrobione z braku źródła albo do decyzji
 1. **Transfery zimowe 2026/27:** okno lig zawodowych otwiera się 1.02.2027, więc nie ma jeszcze oficjalnych potwierdzeń.
 2. **Sezon 2027/28:**
