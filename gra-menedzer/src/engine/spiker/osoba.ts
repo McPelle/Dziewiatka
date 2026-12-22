@@ -5,7 +5,7 @@
 // trenerzy, sędziowie i obserwatorzy ZPN) — wtedy wymyślony zastępca z generatora osób. Czysty silnik (oba tryby, 4 kariery).
 import type { StanGry } from "../types";
 import { haszDna, losDna } from "../dna";
-import { osobaSwiata, zapewnijLudziKlubu } from "../ludzieSwiata";
+import { osobaSwiata, zapewnijLudziKlubu, type OsobaSwiata } from "../ludzieSwiata";
 import { osobaZKlucza } from "../generatorRozmow/osobowosc";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { OBSERWATORZY_ZPN, REALNI_ZPN } from "../../data/sedziowieZpnRealni";
@@ -63,18 +63,40 @@ function zwrotySpikera(r: () => number, styl: StylSpikera, kd: string) {
 }
 
 const _cache = new WeakMap<object, Map<string, SpikerKlubu>>();
-/** Spiker stadionu klubu — ta sama osoba przy każdym meczu u siebie (oba tryby gry). */
+/** Minimalna odległość (suma różnic 6 cech 1–20) między charakterami dwóch spikerów — nikt nie ma „prawie takiego samego” charakteru. */
+export const ODLEGLOSC_CHARAKTERU = 4;
+export const CECHY_SPIKERA: (keyof CechySpikera)[] = ["temperament", "humor", "gadatliwosc", "dokladnosc", "patos", "lokalnosc"];
+export const odlegloscCech = (a: CechySpikera, b: CechySpikera) => CECHY_SPIKERA.reduce((x, c) => x + Math.abs(a[c] - b[c]), 0);
+interface ProfilSpikera { cechy: CechySpikera; n: number; imie: string; nazwisko: string }
+/** Zapis gry: przydzielone profile spikerów (klucz: id osoby świata albo „k:<klubId>”) — raz przydzielony charakter jest stały. */
+const profile = (s: StanGry): Record<string, ProfilSpikera> => (((s as StanGry & { spikerzy?: { profile: Record<string, ProfilSpikera> } }).spikerzy ??= { profile: {} }).profile);
+const cechyZ = (dna: number, n: number): CechySpikera => { const r = losDna(haszDna(`spiker-charakter:${dna}${n ? `#${n}` : ""}`)); return { temperament: cecha(r), humor: cecha(r), gadatliwosc: cecha(r), dokladnosc: cecha(r), patos: cecha(r), lokalnosc: cecha(r) }; };
+
+/** Spiker stadionu klubu — ta sama osoba przy każdym meczu u siebie (oba tryby gry). Imię i nazwisko oraz charakter unikalne
+ *  w całym świecie: nowy spiker dostaje profil różny od wszystkich już przydzielonych (nazwisko: także od prawdziwych osób). */
 export function spikerKlubu(s: StanGry, klubId: string, poziom?: number): SpikerKlubu {
   let mp = _cache.get(s); if (!mp) { mp = new Map(); _cache.set(s, mp); }
   const k = s.kluby?.[klubId];
-  let os: { imie: string; nazwisko: string; plec: "M" | "K"; wiek: number; dna: number; od?: number } | undefined;
+  let os: OsobaSwiata | undefined;
   try { zapewnijLudziKlubu(s, klubId); os = osobaSwiata(s, klubId, "spiker"); } catch { /* bez rejestru ludzi */ }
-  const klucz = `${klubId}|${os?.dna ?? "-"}|${poziom ?? k?.poziom ?? ""}`;
-  const c = mp.get(klucz); if (c) return c;
-  let o: { imie: string; nazwisko: string; plec: "M" | "K"; wiek: number; dna: number; od?: number } = os ?? osobaZKlucza(`spiker:${klubId}`, 0.15);
-  for (let n = 1; n < 20 && nazwiskoPrawdziwe(s, o.imie, o.nazwisko); n++) o = { ...osobaZKlucza(`spiker:${klubId}:zastepca:${n}`, 0.15), od: o.od };
-  const r = losDna(haszDna(`spiker-charakter:${o.dna}`));
-  const cechy: CechySpikera = { temperament: cecha(r), humor: cecha(r), gadatliwosc: cecha(r), dokladnosc: cecha(r), patos: cecha(r), lokalnosc: cecha(r) };
+  const pid = os?.id ?? `k:${klubId}`, P = profile(s);
+  const o: { imie: string; nazwisko: string; plec: "M" | "K"; wiek: number; dna: number; od?: number } = os ?? { ...osobaZKlucza(`spiker:${klubId}`, 0.15) };
+  let pr = P[pid];
+  if (!pr) {
+    const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x);
+    const nazwy = new Set(inni.map((x) => norm(x.imie, x.nazwisko)));
+    let imie = o.imie, nazwisko = o.nazwisko;
+    for (let n = 1; n < 200 && (nazwiskoPrawdziwe(s, imie, nazwisko) || nazwy.has(norm(imie, nazwisko))); n++) { const z = osobaZKlucza(`spiker:${klubId}:zastepca:${n}`, o.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+    let n = 0, cechy = cechyZ(o.dna, 0);
+    while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(o.dna, ++n);
+    pr = P[pid] = { cechy, n, imie, nazwisko };
+  }
+  // filtr na rejestrze ludzi świata: zmieniamy wyłącznie dane osobowe tego spikera (inni ludzie bez zmian)
+  if (os && (os.imie !== pr.imie || os.nazwisko !== pr.nazwisko)) { os.imie = pr.imie; os.nazwisko = pr.nazwisko; }
+  o.imie = pr.imie; o.nazwisko = pr.nazwisko;
+  const klucz = `${klubId}|${o.dna}|${pid}|${poziom ?? k?.poziom ?? ""}`;
+  const c = mp.get(klucz); if (c && c.imie === o.imie) return c;
+  const cechy = pr.cechy, r = losDna(haszDna(`spiker-styl:${o.dna}#${pr.n}`));
   const styl: StylSpikera = cechy.temperament >= 15 && cechy.humor >= 8 ? "showman" : cechy.patos >= 15 ? "klasyczny" : cechy.lokalnosc >= 15 ? "kibic" : cechy.humor >= 13 ? "ludowy" : cechy.gadatliwosc <= 7 ? "rzeczowy" : STYLE[Math.floor(r() * STYLE.length)];
   let sz: Szczebel | undefined; try { sz = szczebelPoziomu(s, poziom ?? k?.poziom ?? 1); } catch { /* */ }
   const sp: SpikerKlubu = {

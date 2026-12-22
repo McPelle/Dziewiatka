@@ -24,6 +24,9 @@ i zawodnika; kwestie deterministyczne (ziarno: spiker + mecz), więc 4 kariery m
   Filtr prawdziwych nazwisk: imię i nazwisko nie może się pokryć z prawdziwą osobą w danych gry (realni zawodnicy, trenerzy,
   sędziowie i obserwatorzy ZPN) — wtedy wymyślony zastępca. Publicznej, oficjalnej listy spikerów klubów nie ma, więc nie
   używamy żadnych nazwisk prawdziwych spikerów.
+- Unikalność 100% w całym świecie: imię i nazwisko różne od wszystkich innych spikerów i od prawdziwych osób; charakter (6 cech
+  1–20) w odległości ≥ 4 (suma różnic cech) od każdego innego spikera. Profil przydzielany raz i zapisywany (`s.spikerzy.profile`),
+  zmiana nazwiska trafia tylko do wpisu tego spikera w rejestrze ludzi świata. Test: 150/150 i świat 600 klubów 600/600.
 - Unikalność (KOMENTATORZY_PLAN §9): DNA osoby → cechy 1–20 (temperament, humor, gadatliwość, dokładność, patos, lokalność),
   styl (showman, klasyczny, rzeczowy, swojski, kibic z mikrofonem), własne zwroty (gol, doping, brawa, pożegnanie), stałe
   przesunięcie tonu i tempa głosu. Niska dokładność — czasem pomyli numer i od razu się poprawi.

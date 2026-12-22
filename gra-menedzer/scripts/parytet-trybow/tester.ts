@@ -2892,8 +2892,14 @@ async function sekcja2122Spikerzy() {
     const sp = ids.map((id) => SP.spikerKlubu(s, id));
     ok(sp.every((x) => x.imie && x.nazwisko && x.kto.startsWith("spiker:")), `${tryb}: każdy klub (${ids.length}) ma spikera — wymyśloną osobę`);
     ok(sp.every((x) => !SP.nazwiskoPrawdziwe(s, x.imie, x.nazwisko)) && SP.prawdziweOsoby(s).size > 100, `${tryb}: filtr prawdziwych nazwisk — żaden spiker nie nosi imienia i nazwiska prawdziwej osoby z danych gry (${SP.prawdziweOsoby(s).size} osób)`);
-    const sig = new Set(sp.map((x) => JSON.stringify([x.dna, x.cechy, x.zwroty, x.styl, x.glos])));
-    ok(sig.size === sp.length && new Set(sp.map((x) => x.dna)).size === sp.length, `${tryb}: każdy spiker unikalny (DNA, cechy, styl, zwroty, głos): ${sig.size}/${sp.length}`);
+    const imiona = new Set(sp.map((x) => `${x.imie} ${x.nazwisko}`.toLowerCase()));
+    ok(imiona.size === sp.length, `${tryb}: unikalne imiona i nazwiska spikerów w całym świecie = ${imiona.size}/${sp.length}`);
+    let minOdl = 999; for (let i = 0; i < sp.length; i++) for (let j = i + 1; j < sp.length; j++) minOdl = Math.min(minOdl, SP.odlegloscCech(sp[i].cechy, sp[j].cechy));
+    const prof = new Set(sp.map((x) => JSON.stringify([x.cechy, x.styl, x.zwroty, x.glos])));
+    ok(prof.size === sp.length && minOdl >= SP.ODLEGLOSC_CHARAKTERU, `${tryb}: unikalne charaktery (6 cech 1–20 + styl + zwroty + ton/tempo) = ${prof.size}/${sp.length}, najmniejsza odległość cech między dwoma spikerami: ${minOdl} (próg ${SP.ODLEGLOSC_CHARAKTERU})`);
+    const rej = Object.values(s.ludzieSwiata?.osoby ?? {}).filter((x: any) => x.funkcja === "spiker" && sp.some((y) => y.kto.endsWith(`:${x.dna >>> 0}`)));
+    ok(rej.every((x: any) => sp.some((y) => y.imie === x.imie && y.nazwisko === x.nazwisko)), `${tryb}: rejestr ludzi świata ma te same (unikalne) dane spikerów (${rej.length})`);
+    ok(new Set(sp.map((x) => x.dna)).size === sp.length, `${tryb}: unikalne DNA spikerów (głos z DNA)`);
     ok(JSON.stringify(SP.spikerKlubu(JSON.parse(JSON.stringify(s)), ids[0])) === JSON.stringify(sp[0]), `${tryb}: spiker stały dla stadionu (ten sam po wczytaniu zapisu)`);
     const war = Array.from({ length: s.ligi.length }, (_, i) => SP.warunkiNaglosnienia(s, i + 1));
     ok(war[0].naglosnienie === "pelne" && war[0].telebim && war.some((w) => w.naglosnienie === "skromne") && (war.some((w) => w.naglosnienie === "megafon") || !s.ligi.some((l: any) => /klasa C/i.test(l.nazwa))), `${tryb}: nagłośnienie wg szczebla: ${[...new Set(war.map((w) => w.opis))].join(" / ")}`);
@@ -2918,8 +2924,16 @@ async function sekcja2122Spikerzy() {
     ok(JSON.stringify(SP.kwestiePrzedmeczowe(st, m)) === JSON.stringify(przed) && JSON.stringify(SP.kwestieGola(st, m, gol)) === JSON.stringify(kg), `${tryb}: kwestie deterministyczne (te same przy powtórce)`);
     podpisy.push(JSON.stringify(ids.filter((id) => st.kluby[id]).sort().slice(0, 40).map((id) => { const x = SP.spikerKlubu(s, id); return [id, x.imie, x.nazwisko, x.styl, x.cechy]; })));
   }
+  { // świat powiększony do 600 klubów (np. wszystkie ligi wczytane): nadal 100% unikalnych nazwisk i charakterów
+    const duzy = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const baza = Object.values(duzy.kluby) as any[];
+    for (let i = 0; Object.keys(duzy.kluby).length < 600; i++) { const b = baza[i % baza.length]; const id = `test${i}`; duzy.kluby[id] = { ...b, id, nazwa: `${b.nazwa} ${i}` }; }
+    const sp = Object.keys(duzy.kluby).map((id) => SP.spikerKlubu(duzy, id));
+    let minOdl = 999; for (let i = 0; i < sp.length; i++) for (let j = i + 1; j < sp.length; j++) minOdl = Math.min(minOdl, SP.odlegloscCech(sp[i].cechy, sp[j].cechy));
+    const im = new Set(sp.map((x) => `${x.imie} ${x.nazwisko}`.toLowerCase())).size, pr = new Set(sp.map((x) => JSON.stringify([x.cechy, x.styl, x.zwroty, x.glos]))).size;
+    ok(im === sp.length && pr === sp.length && minOdl >= SP.ODLEGLOSC_CHARAKTERU && sp.every((x) => !SP.nazwiskoPrawdziwe(duzy, x.imie, x.nazwisko)), `świat 600 klubów: unikalne imiona i nazwiska = ${im}/${sp.length}, unikalne charaktery = ${pr}/${sp.length}, najmniejsza odległość cech ${minOdl}`);
+  }
   // spiker zależy tylko od danych świata (rejestr ludzi świata), nie od trybu: ten sam rejestr → ci sami spikerzy w obu trybach
-  const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata));
+  const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); zm2.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy));
   const wsp = Object.keys(zm2.kluby).filter((id) => (swiatMenedzera() as any).kluby[id]).sort().slice(0, 60);
   const rozne = wsp.filter((id) => { const a = SP.spikerKlubu(swiatMenedzera() as any, id), b = SP.spikerKlubu(zm2, id); return JSON.stringify([a.imie, a.nazwisko, a.dna, a.cechy, a.styl, a.zwroty]) !== JSON.stringify([b.imie, b.nazwisko, b.dna, b.cechy, b.styl, b.zwroty]); });
   ok(podpisy.length === 2 && rozne.length === 0, `ten sam rejestr ludzi świata → ci sami spikerzy w świecie menedżera i zawodnika (1:1, ${wsp.length} klubów)`);

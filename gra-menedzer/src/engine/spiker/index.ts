@@ -99,5 +99,5 @@ export function spikerKarny(s: StanGry, m: MeczLive, id: string, nrSerii: number
 }
 
 // 2.1.18: S1 — spiker każdego klubu (osoba, charakter, styl, nagłośnienie), S2 — przebieg meczu (kwestie spikera i odzew trybun)
-export { spikerKlubu, warunkiNaglosnienia, prawdziweOsoby, nazwiskoPrawdziwe, NAZWA_STYLU, type SpikerKlubu, type StylSpikera, type Naglosnienie, type WarunkiNaglosnienia } from "./osoba";
+export { spikerKlubu, odlegloscCech, ODLEGLOSC_CHARAKTERU, CECHY_SPIKERA, warunkiNaglosnienia, prawdziweOsoby, nazwiskoPrawdziwe, NAZWA_STYLU, type SpikerKlubu, type StylSpikera, type Naglosnienie, type WarunkiNaglosnienia } from "./osoba";
 export { spikerMeczu, kwestiePowitania, kwestieSkladow, kwestieSedziow, kwestieWyjscia, kwestieGola, kwestieZmiany, kwestieDoliczonego, kwestieFrekwencji, kwestieZawodnikaMeczu, kwestiePozegnania, kwestiePrzedmeczowe, zawodnikMeczu, type KwestiaSpikera } from "./przebieg";
