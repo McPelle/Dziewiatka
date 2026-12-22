@@ -746,6 +746,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 2 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
 | 3 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
 | 4 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
+| 5 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
 
 ## 2.1.16 (20.12.2026)
 

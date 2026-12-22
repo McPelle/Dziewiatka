@@ -33,12 +33,13 @@ import type { StanGry } from "../../src/engine/types";
 
 const argv = process.argv.slice(2);
 const opcja = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-const Z_WART = new Set(["--sezony", "--woj", "--sciezek"]);
+const Z_WART = new Set(["--sezony", "--woj", "--sciezek", "--sciezka"]);
 const WYJ = path.resolve(argv.find((a, i) => !a.startsWith("--") && !Z_WART.has(argv[i - 1])) ?? "regulaminy-wynik");
 const SZYBKO = argv.includes("--szybko");
 const SEZONY = Number(opcja("--sezony") ?? (SZYBKO ? 2 : 3));
 const SCIEZEK = opcja("--sciezek") ? Number(opcja("--sciezek")) : SZYBKO ? 2 : Infinity;
 const TYLKO = opcja("--woj")?.split(",");
+const SCIEZKA = opcja("--sciezka"); // tylko ścieżki o nazwie zawierającej tekst (to samo ziarno co w pełnym przebiegu)
 fs.mkdirSync(WYJ, { recursive: true });
 
 const WOJ16: [string, string][] = [["dolnoslaskie", "dolnośląskie"], ["kujawsko-pomorskie", "kujawsko-pomorskie"], ["lubelskie", "lubelskie"], ["lubuskie", "lubuskie"],
@@ -160,7 +161,11 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         // uprawnieni do awansu jak w silniku: rezerwy najwyżej klasę niżej niż I zespół (poziom I zespołu w chwili rozliczenia granicy)
         // (silnik idzie od góry: ruch I zespołu na granicy j < i jest już zastosowany — spadek na granicy przed−1, awans na przed−2)
         const wChwili = (id: string): number => { const b = s.kluby[id]?.poziom ?? 99, a = poziomPrzed.get(id) ?? b; return (b > a && a - 1 < i) || (b < a && a - 2 < i) ? b : a; };
-        const elig = dol.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= wChwili(k.rezerwaDla) || i + 1 <= 2)); });
+        // IX/140 § 18 ust. 1: w danej klasie tylko jedna drużyna klubu — rezerwy nie awansują do klasy, w której (po przejściu) gra zespół
+        // tego klubu wyższego stopnia (I zespół albo rezerwy z niższym numerem: „II” wobec „III”); miejsce przechodzi na kolejną drużynę
+        const nrZesp = (n: string) => ({ II: 2, III: 3, IV: 4, V: 5 } as Record<string, number>)[/\s(II|III|IV|V)(\s|$)/.exec(n)?.[1] ?? "II"] ?? 2;
+        const wyzszyWKlasie = (k: { id: string; nazwa: string; rezerwaDla?: string }) => [...po[i]].some((x) => { const o = s.kluby[x]; return !!o && x !== k.id && o.rezerwaDla === k.rezerwaDla && nrZesp(o.nazwa) < nrZesp(k.nazwa); });
+        const elig = dol.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= wChwili(k.rezerwaDla) || i + 1 <= 2 || wyzszyWKlasie(k))); });
         st.granic++;
         if (i === 3) { // IV liga → 3. Liga (VI/85)
           if (aw.length < 1 && elig.length) out.push(`${tag}: ${nazwaD} — mistrz nie awansował do 3. Ligi`);
@@ -214,7 +219,10 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
           // gdy sam bilans spadków zależnych sięga połowy grupy (skrajny układ: wielu spadkowiczów z ligi wyżej z tego okręgu,
           // grupy równoległe pełne) — spadek z 8. miejsca jest regulaminowy; liczy się do statystyki, nie jest błędem
           if (!k || k.rezerwaDla || k.wycofany || k.polaczonyZ || p0 + 1 > Math.floor(gora.length / 2)) return;
-          if (spadli.includes(id) && (slad.get(i)?.spadek ?? 0) >= gora.length - p0) { st.spadekZPolowy++; return; }
+          // drużyna wycofana po sezonie (niżej w tabeli) też opuszcza ligę i zalicza się do spadkowiczów — liczy się do tego bilansu
+          // (PodkarpZPN zał. 15 pkt 2: „spadają 15.–16. i tyle więcej, ile spadnie z IV ligi do tej grupy”; liczebność grupy stała)
+          const wycofaniNizej = gora.slice(p0 + 1).filter((x) => !!s.kluby[x]?.wycofany && !po[i].has(x)).length;
+          if (spadli.includes(id) && (slad.get(i)?.spadek ?? 0) + wycofaniNizej >= gora.length - p0) { st.spadekZPolowy++; return; }
           if (spadli.includes(id)) out.push(`${tag}: ${nazwaG} — spadek z górnej połowy: ${k.nazwa} (${p0 + 1}./${gora.length}; spadło ${spadli.length}, poziom ${k.poziom}, ślad ${JSON.stringify(slad.get(i))}, prognoza ${JSON.stringify(progG[i])})`);
         });
       }
@@ -232,7 +240,7 @@ for (const [klucz, woj] of WOJ16) {
   const sc = SCIEZKI.filter((x) => wojSciezki(x.nazwa) === woj);
   const wyb = SCIEZEK >= sc.length ? sc : [...new Set(Array.from({ length: SCIEZEK }, (_, k) => Math.floor((k * sc.length) / SCIEZEK)))].map((k) => sc[k]);
   const t0 = Date.now(); let bl = 0;
-  wyb.forEach((x, k) => { const w = symuluj(x, 4100 + k * 37 + klucz.length, st); sciezekSym++; bl += w.length; for (const b of w) bledy.push(`${x.nazwa}: ${b}`); });
+  wyb.forEach((x, k) => { if (SCIEZKA && !x.nazwa.includes(SCIEZKA)) return; const w = symuluj(x, 4100 + k * 37 + klucz.length, st); sciezekSym++; bl += w.length; for (const b of w) bledy.push(`${x.nazwa}: ${b}`); });
   const t = `  ${woj.padEnd(20)} ${String(wyb.length).padStart(3)} ścieżek × ${SEZONY} sezonów — ${((Date.now() - t0) / 1000).toFixed(1)} s, błędów ${bl}`;
   czasy.push(t); process.stderr.write(t + "\n");
 }
