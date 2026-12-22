@@ -160,7 +160,7 @@
 // 77. Łatka 2.1.17 — hala i plaża, wersja streszczona („2121PucharyHaliPlazy”): Puchar Polski w futsalu (puchary ZPN → I runda →
 //     1/32 … finał, losowania makroregiony / północ-południe / wolne, gospodarz niższej klasy, dwumecze 1/2 i finału 1 i 3 maja)
 //     i w piłce plażowej (model: 4 grupy, ćwierćfinały, finał); osobny los "pucharFP", raport dnia, zakładka, gablota — 1:1.
-// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S2 („2122Spikerzy”): spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
+// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S4 („2122Spikerzy”): S3 race/przedmioty/wtargnięcie/zadyma (UBIM, IFAB), S4 procedura UEFA/PZPN; spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
 //     DNA → cechy, styl, zwroty, głos; nagłośnienie wg szczebla, klasa C — megafon), przebieg meczu z odzewem trybun; głos roli
 //     „spiker” i napisy z osobnym przełącznikiem (ui/spiker) — te same komponenty meczu w 4 karierach.
 //
@@ -2931,6 +2931,31 @@ async function sekcja2122Spikerzy() {
     let minOdl = 999; for (let i = 0; i < sp.length; i++) for (let j = i + 1; j < sp.length; j++) minOdl = Math.min(minOdl, SP.odlegloscCech(sp[i].cechy, sp[j].cechy));
     const im = new Set(sp.map((x) => `${x.imie} ${x.nazwisko}`.toLowerCase())).size, pr = new Set(sp.map((x) => JSON.stringify([x.cechy, x.styl, x.zwroty, x.glos]))).size;
     ok(im === sp.length && pr === sp.length && minOdl >= SP.ODLEGLOSC_CHARAKTERU && sp.every((x) => !SP.nazwiskoPrawdziwe(duzy, x.imie, x.nazwisko)), `świat 600 klubów: unikalne imiona i nazwiska = ${im}/${sp.length}, unikalne charaktery = ${pr}/${sp.length}, najmniejsza odległość cech ${minOdl}`);
+  }
+  { // S3/S4: bezpieczeństwo i procedura przeciw rasizmowi — każdy skutek w komunikacie spikera ma przepis ze źródłem
+    const sw = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const P = SP.PRZEPISY_SPIKERA as Record<string, { tresc: string; zrodlo: string }>;
+    ok(Object.values(P).every((x) => x.tresc && /art\.|Przepis|Annex|three-step/.test(x.zrodlo)), `katalog przepisów spikera: ${Object.keys(P).length} pozycji, każda ze źródłem (ustawa o bezpieczeństwie imprez masowych, IFAB, UEFA, PZPN)`);
+    const poz = (sz: string) => { for (let p = 1; p <= sw.ligi.length; p++) { const n = SP.podstawaProcedury(sw, p); if (sz === "pzpn" ? n === "pzpn" : n === "apel") return p; } return 0; };
+    let bezZr = 0, n = 0;
+    for (const typ of ["race", "przedmioty", "wtargniecie", "bojka", "transparent"]) for (const opanowany of [true, false]) for (const dyskryminacja of [false, true]) for (const puchar of [undefined, { nazwa: "Liga Konferencji — 1/8 finału" }]) for (const pz of [1, poz("pzpn"), poz("apel")]) {
+      if (dyskryminacja && typ !== "transparent") continue;
+      const k = SP.komunikatyBezpieczenstwa(sw, { typ, opanowany, dyskryminacja, sektor: "gosci", zamaskowani: typ === "race", poziom: pz || 1, puchar, klucz: `t|${typ}|${n}`, nr: 0 }); n++;
+      if (k.teksty.some((t) => /przestępstw|kar[aęy]|sędzi|zakończony|wstrzyman|przerwał|zabronione/i.test(t)) && !k.przepisy.length) bezZr++;
+      if (k.przepisy.some((c) => !P[c])) bezZr++;
+    }
+    ok(bezZr === 0 && n > 30, `komunikaty spikera (race, przedmioty, wtargnięcie, zadyma, dyskryminacja; ${n} wariantów): skutki tylko z przepisów — bez źródła: ${bezZr}`);
+    const race = SP.komunikatyBezpieczenstwa(sw, { typ: "race", opanowany: false, sektor: "gospodarzy", zamaskowani: true, poziom: 1, klucz: "r", nr: 0 });
+    ok(race.przepisy.includes("pirotechnika") && race.przepisy.includes("sedzia") && race.przepisy.includes("zaslanianie") && /przerwa\w* gr|przerwaRac|dolicz\(m, 2, minTxt\)/.test(czytaj("src/engine/meczNaZywo.ts")), "race: apel spikera (UBIM art. 59 ust. 1, art. 57a) i przerwa sędziego (IFAB Przepis 5.3) — skutek w silniku meczu (przerwa i doliczony czas)");
+    const uefa = SP.proceduraDyskryminacji(sw, { poziom: 1, puchar: { nazwa: "Liga Mistrzów — faza ligowa" }, klucz: "u", opanowany: false });
+    const pzpn = poz("pzpn") ? SP.proceduraDyskryminacji(sw, { poziom: poz("pzpn"), klucz: "p", opanowany: false }) : undefined;
+    ok(uefa.podstawa === "uefa" && uefa.krok === 2 && (uefa.minutPrzerwy ?? 0) >= 5 && (uefa.minutPrzerwy ?? 0) <= 10 && SP.proceduraDyskryminacji(sw, { poziom: 1, puchar: { nazwa: "Liga Mistrzów" }, klucz: "u", opanowany: true }).krok === 1, `procedura UEFA: krok 1 (komunikat) → krok 2 (zawieszenie ${uefa.minutPrzerwy} min, szatnie)`);
+    ok(!!pzpn && pzpn.podstawa === "pzpn" && pzpn.krok === 2 && !pzpn.minutPrzerwy && (!poz("apel") || SP.proceduraDyskryminacji(sw, { poziom: poz("apel"), klucz: "a", opanowany: false }).podstawa === "apel"), "odpowiednik krajowy tylko ze źródłem: 1.–3. Liga — procedura z regulaminu PZPN (bez czasu przerwy, regulamin go nie podaje); pozostałe szczeble — apel spikera i kara z RD art. 67");
+    // oba silniki: ten sam raport po meczu (symulowany i na żywo) — rozliczBezpieczenstwo
+    const B = await import("../../src/engine/bezpieczenstwo"); const pzp = poz("pzpn");
+    const kd = Object.values(sw.kluby).find((k: any) => k.poziom === pzp) as any, kg = Object.values(sw.kluby).find((k: any) => k.poziom === pzp && k.id !== kd?.id) as any;
+    const wp = kd && kg ? B.rozliczBezpieczenstwo(sw, kd, kg, 3000, false, [{ typ: "transparent", min: 33, sektor: "gosci", opis: "x", opanowany: false, dyskryminacja: true } as any]) : [];
+    ok(wp.some((t) => /krok 2/.test(t)), "raport po meczu: procedura (krok 2) — wspólny dla meczu symulowanego i na żywo (rozliczBezpieczenstwo w sezonie)");
+    ok(/rozliczBezpieczenstwo\(s, kd, kg, widzowie, [^)]*incLive\)/.test(czytaj("src/engine/sezon.ts")) && /komunikatyBezpieczenstwa\(s, \{/.test(czytaj("src/ui/three/Mecz3D.tsx")), "jedna ścieżka: incydenty z meczu na żywo i z symulacji → ten sam rozrachunek; spiker w 3D mówi te same komunikaty");
   }
   // spiker zależy tylko od danych świata (rejestr ludzi świata), nie od trybu: ten sam rejestr → ci sami spikerzy w obu trybach
   const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); zm2.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy));
