@@ -199,3 +199,12 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 124 (formuła bez zmian dla 0–10 meczów, wypożyczenie z grą > ławka, oba tryby).
 * **Ryzyka / luka:** „właściwy poziom” = minuty i standard szczebla klubu; gra wyraźnie poniżej własnego poziomu nie ma osobnej
   kary (brak źródła na wielkość takiego efektu).
+
+## P59 — mentoring (cechy i charakter)
+
+* **Co:** `generatorTreningu/mentoring.ts` (pary, cotygodniowa zmiana charakteru porywczego podopiecznego po dorównaniu mentorowi
+  w opanowaniu, prośba o mentora / zostań mentorem w karierze zawodnika), hak w `tydzien.ts`, `ui/szatnia/BlokMentoringu.tsx`.
+* **Źródła (KROK 0):** brak przepisu; model gry bez nowych liczb.
+* **DNA:** bez zmian celowo — w grze DNA = wygląd osoby (twarz, sylwetka); „wpływ na DNA” zrealizowany jako zmiana zapisanej
+  tożsamości (charakter), która ma pierwszeństwo przed wartością wyliczoną z DNA.
+* **Parytet:** sekcja 125.

@@ -747,6 +747,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 3 | Testy okresu przygotowawczego (Yo-Yo/beep test, sprint 30 m, skok, tkanka tłuszczowa) zapisywane przy zawodniku i porównywane z poprzednim sezonem w jego profilu | `parytet-trybow (122)` [łańcuch] |
 | 4 | Nauka nowej pozycji i słabszej nogi z paskiem postępu, tempem, liczbą tygodni do końca i historią ostatnich tygodni (profil zawodnika w obu karierach) | `parytet-trybow (123)` [łańcuch] |
 | 5 | Rozwój a minuty: wskaźnik w profilu (teraz / przy regularnej grze / sama ławka) — młody gracz rozwija się szybciej, gdy gra, także na wypożyczeniu w niższej lidze | `parytet-trybow (124)` [łańcuch] |
+| 6 | Mentoring: w szatni widać parę mentor–podopieczny i ich cechy; porywczy młody, który dorówna mentorowi w opanowaniu, uspokaja się; w karierze zawodnika można poprosić o mentora albo nim zostać | `parytet-trybow (125)` [łańcuch] |
 
 ## 2.1.18 (sesja 2 — w przygotowaniu)
 

@@ -11,6 +11,7 @@ import { pl } from "./los";
 import { kosztPsychologa } from "./indywidualne";
 import { zapiszMigawkeTygodnia } from "./blizniak";
 import { zapiszTydzienNauki } from "./planNauki"; // P57
+import { tydzienMentoringu } from "./mentoring"; // P59
 import { nazwaCelu, opisCelu } from "./katalogUm";
 import { acwr, nowyLicznik, sprzatnijTrening, stanTreningu, type StanTreningu } from "./stan";
 import { imieINazwisko } from "../odmiana";
@@ -46,6 +47,7 @@ function migawka(s: StanGry, st: StanTreningu, k: string) {
   for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) { const z = s.zawodnicy[id]; if (z?.at) { at[id] = z.at; u[id] = z.umiej; } }
   st.snap = { k, at, u };
   for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) { const z = s.zawodnicy[id]; if (z) zapiszTydzienNauki(z, k); } // P57: postęp nauki tydzień po tygodniu
+  for (const w of tydzienMentoringu(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: w }); // P59: mentoring zmienia charakter
   zapiszMigawkeTygodnia(s, k); // historia kilku tygodni → strzałki zmian na karcie zawodnika
 }
 

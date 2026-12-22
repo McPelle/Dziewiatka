@@ -26,3 +26,12 @@ słabsza noga = umiejętność `slabN` (1–5) z planu indywidualnego / treningu
 w migawce tygodnia (`tydzien.ts: migawka`, klub gracza w obu karierach) do `Zawodnik.postepNauki` (max 12; stare zapisy bez
 pola). `planNauki` — postęp, tempo, tygodnie do końca, historia. UI: `ui/zawodnik/PlanNauki.tsx` (profil zawodnika u menedżera
 i profil kariery zawodnika; przycisk: plan indywidualny „słabsza noga” / trening 1:1). Parytet 123.
+
+## P59 (2.1.20) — mentoring (`mentoring.ts`)
+
+KROK 0 — źródła: brak przepisu; MODEL GRY bez nowych liczb (próg = poziom mentora). Para mentorska i codzienny przyrost cech
+— jak dotąd (`indywidualne.ts: ustawMentora, indywidualneDnia`). Nowe: `paryMentorskie` (cechy młodego vs mentora, charakter),
+`tydzienMentoringu` (raz w tygodniu: porywczy podopieczny, który dorównał mentorowi w opanowaniu, przejmuje jego charakter —
+zapis w `z.tozsamosc.charakter`), `poprosOMentora` / `zostanMentorem` (kariera zawodnika — przez `ustawMentora`).
+DNA osoby to w grze wygląd i stały strumień tożsamości — mentoring go nie zmienia. UI: `ui/szatnia/BlokMentoringu.tsx`
+(panel szatni w obu karierach). Parytet 125.

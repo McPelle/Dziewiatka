@@ -9,7 +9,8 @@ import { widokSzatni, KAMIZELKA_GPS, type WidokSzatni } from "../../engine/szatn
 import { Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { K, st } from "../styl";
 import { rywalizacjaOPozycje } from "../../engine/szatnia/relacjaTrenera";
-import { ryzykoUrazuZawodnika } from "../../engine/generatorTreningu/obciazenia"; // P53 // P110: relacja z trenerem i rywalizacja (obie kariery)
+import { ryzykoUrazuZawodnika } from "../../engine/generatorTreningu/obciazenia"; // P53
+import { BlokMentoringu } from "./BlokMentoringu"; // P59 // P110: relacja z trenerem i rywalizacja (obie kariery)
 
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const kolor = (v: number, odwrotnie = false) => { const x = odwrotnie ? 100 - v : v; return x >= 65 ? "#3fd47f" : x >= 40 ? "#ffce47" : "#ff6470"; };
@@ -21,6 +22,8 @@ export function PanelSzatni({ s, zid, bez = [], styl, dodatki }: { s: StanGry; z
   const pomin = new Set(bez);
   return (
     <>
+      {/* P59: mentoring — para, cechy młodego vs mentora, charakter; w karierze zawodnika prośba o mentora / zostań mentorem */}
+      <BlokMentoringu s={s} zid={zid} styl={styl} />
       {/* P53: obciążenie i ryzyko urazu (ACWR, wellness) z zaleceniem sztabu — dokładność wg monitoringu klubu */}
       {(() => { const z0 = s.zawodnicy[zid]; const r = z0 ? ryzykoUrazuZawodnika(s, z0) : null; if (!r) return null; const kol = r.strefa.kod === "ryzyko" ? K.czerwony : r.strefa.kod === "uwaga" ? "#ffce47" : r.strefa.kod === "nisko" ? K.niebieski : K.zielony; return (
         <Sekcja tytul="Obciążenie i ryzyko urazu" ikona="📈" styl={styl}>
