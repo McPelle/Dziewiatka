@@ -203,3 +203,23 @@ zarejestruj({
   ]; },
   osoba: polskaKadra("pA"),
 });
+
+//  • H23 — Igrzyska Europejskie i turnieje towarzyskie reprezentacji.
+//    Igrzyska Europejskie 2027 (Stambuł): program 26 dyscyplin zatwierdzony 13.03.2026 — BEZ piłki nożnej plażowej (ANOC „4th European Games
+//    Istanbul 2027 confirmed with 26 sports in the programme”) — w grze brak turnieju. Igrzyska Europejskie 2023 (Kraków-Małopolska): piłka
+//    nożna plażowa w Tarnowie — 8 drużyn mężczyzn, 6 kobiet (beachsoccer.com, european-games.org) — zapis historyczny (medaliści —
+//    niezweryfikowani, nie podajemy).
+//    Turniej towarzyski reprezentacji futsalu — MODEL GRY (brak źródła: reprezentacje rozgrywają towarzyskie turnieje 4 drużyn w oknach
+//    meczowych, terminy i rywale co rok inne): co roku w listopadzie, Polska + 3 reprezentacje UEFA (los), każdy z każdym w 3 dni, w Polsce.
+HISTORIA_REPREZENTACJI.push({ nazwa: "Igrzyska Europejskie 2023 (Kraków-Małopolska) — piłka nożna plażowa w Tarnowie", dysc: "plaza", wynik: "turniej mężczyzn (8 drużyn) i kobiet (6 drużyn)", polska: "gospodarz turnieju" });
+export const IGRZYSKA = { 2027: { miasto: "Stambuł", plaza: false, zrodlo: "ANOC, 13.03.2026" }, 2023: { miasto: "Kraków-Małopolska (Tarnów)", plaza: true, mezczyzn: 8, kobiet: 6 } };
+zarejestruj({
+  kod: "towFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🤝", organ: "PZPN (turniej towarzyski — model gry)", kadra: nazwaKadry("fA"),
+  nazwa: (R) => `Turniej towarzyski reprezentacji w futsalu ${R}`,
+  edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); return [{ sezon: y, od: `${y}-10-15` }]; },
+  druzyny: (s, R) => { const r = losFP(s, "reprFP", "towFutsal", R, "rywale"); const ryw = r.tasuj(UEFA_FUTSAL.filter((k) => k !== "Polska").slice(0, 24)).slice(0, 3);
+    return ["Polska", ...ryw].map((k) => ({ nazwa: k, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined })); },
+  etapy: (R) => { const x = new Date(R, 10, 20); while (x.getDay() !== 5) x.setDate(x.getDate() + 1); const d = `${R}-11-${String(x.getDate()).padStart(2, "0")}`;
+    return [{ kod: "g", nazwa: "turniej (każdy z każdym)", data: d, typ: "grupy", grupyStale: [[0, 1, 2, 3]], awans: 4, dni: [0, 1, 2] }]; },
+  osoba: polskaKadra("fA"),
+});

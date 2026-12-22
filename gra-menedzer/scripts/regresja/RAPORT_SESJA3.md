@@ -92,3 +92,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** liczba drużyn Dywizji A (12), faza zasadnicza, awans do Superfinału, Dywizja B 10, terminy, siła.
 - **Ryzyka:** sprzeczne źródła co do liczby drużyn Dywizji A w 2026 (8 vs 12 w 2025); regulamin BSWW niepublikowany.
 - **Commit:** commit z kodem punktu w tytule
+
+## H23 — Igrzyska Europejskie i turnieje towarzyskie reprezentacji
+- **Zrobione:** towFutsal (rejestr), IGRZYSKA i historia 2023; test w sekcji 100.
+- **Źródło:** ANOC 13.03.2026 (program Stambuł 2027); beachsoccer.com / european-games.org (Tarnów 2023).
+- **Model gry:** turniej towarzyski (termin, rywale, format).
+- **Ryzyka:** jeśli piłka plażowa zostanie dopisana do programu 2027 — trzeba dodać turniej.
+- **Commit:** commit z kodem punktu w tytule

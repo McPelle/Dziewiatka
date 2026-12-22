@@ -3587,6 +3587,10 @@ async function sekcja100HalaSesja3() {
       sg22.push(E.etapy.map((x: any) => x.mecze.length).join());
     }
     ok(sg22[0] === sg22[1], "H22: ta sama struktura w obu światach (1:1)");
+    // H23: Igrzyska Europejskie (2027 bez plaży — ANOC) i turniej towarzyski reprezentacji (model)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.edycjaSwiata(s, "towFutsal", 2026, "2026-12-31")!;
+      ok(E.koniec && E.druzyny.length === 4 && E.druzyny[0].polska && E.etapy[0].mecze.length === 6 && !FP.katalogSwiata().some((k) => /Igrzyska/.test(k.nazwa(2027))) && FP.IGRZYSKA[2027].plaza === false && FP.HISTORIA_REPREZENTACJI.some((h) => /Tarnowie/.test(h.nazwa)), "H23: turniej towarzyski reprezentacji (4 drużyny, każdy z każdym); Igrzyska Europejskie 2027 bez piłki plażowej — brak turnieju, 2023 (Tarnów) w historii"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

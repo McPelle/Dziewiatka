@@ -243,6 +243,10 @@ Moduł `reprezentacje.ts`, los `reprFP`. Osoba gra w meczach Polski, gdy spełni
 - Gra: powołany zawodnik plażowy (próg kadry A — kadry.ts) gra w meczach Polski; los `reprFP`.
 - MODEL GRY: Dywizja A 12 drużyn (jak 2025; 2026 wg źródła wtórnego 8 — sprzeczność źródeł, przyjęto stan z beachsoccer.com 2025), faza zasadnicza 3 grupy po 4 (turnieje maj–lipiec), do Superfinału 2 najlepsze z grup + 2 najlepsze trzecie, pozostałe 4 — runda spadkowa w parach (przegrani spadają); Superfinał — finał zwycięzców grup, o 3. miejsce drugich; Dywizja B 10 drużyn w 2 grupach po 5, 3 najlepsze z grup do finału B; skład dywizji 2027 (wg 2025/2026), kolejne sezony — awanse i spadki z poprzedniej edycji; siła; terminy.
 
+### Igrzyska Europejskie i turnieje towarzyskie reprezentacji (H23)
+- Igrzyska Europejskie 2027 (Stambuł): program 26 dyscyplin zatwierdzony 13.03.2026 — bez piłki nożnej plażowej (ANOC „4th European Games Istanbul 2027 confirmed with 26 sports in the programme”) → w grze nie ma turnieju igrzysk. Igrzyska Europejskie 2023 (Kraków-Małopolska): piłka plażowa w Tarnowie, 8 drużyn mężczyzn i 6 kobiet (beachsoccer.com, european-games.org) — zapis w historii (medalistów nie podajemy — niezweryfikowani).
+- Turniej towarzyski reprezentacji futsalu — MODEL GRY (brak jednego źródła; reprezentacje grają towarzyskie turnieje 4 drużyn w oknach meczowych): co roku w listopadzie, Polska + 3 reprezentacje UEFA (los), każdy z każdym w 3 dni; powołany zawodnik gra w meczach (historia kadry). Zgrupowania i mecze towarzyskie z 2.0.6 (kadry.ts) — bez zmian.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
