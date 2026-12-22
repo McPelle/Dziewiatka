@@ -418,6 +418,9 @@ Moduł `raportTygodnia.ts`. Dane wyłącznie z silnika: wpisy raportu dnia osoby
 Moduł `wycena.ts`. Wycena rynkowa należy do modułu transferów / finansów (poza obszarem sesji, bez zmian) — tu szacunek do odczytu: wartość bazowa z silnika (`wartosc`, swiat.ts) + premia z hali i plaży. Profil — statystyki osobno od piłki 11-osobowej (P130), przeniesienie umiejętności (H42), trofea, nagrody, kadra, prasa.
 - MODEL GRY: premia 1% za trofeum (miejsca 1–3), 1% za nagrodę indywidualną, 0,2% za mecz w reprezentacji futsalu / plaży, 0,1% za punkt rozpoznawalności — najwyżej 10%; przyrost umiejętności z hali i plaży jest już w OVR (nie liczony podwójnie). Podpięcie premii do wyceny transferowej — do decyzji właściciela modułu transferów (zgłoszone sesji głównej).
 
+## Asystent przepisów „Dlaczego nie gra?” (2.1.19 — P150)
+Moduł `dlaczego.ts` (czysta funkcja). Zbiera warunki, które silnik dnia faktycznie sprawdza przed meczem drugiej dyscypliny: drużyna, prawo gry i zgoda klubu macierzystego (uchwała PZPN VII/104, zapis w umowie), wiek seniora (P126), uprawnienie w Extranecie od okna (H33), uraz, kondycja (poniżej 35 — odpoczynek), pauza za kartki, okres przygotowawczy klubu (P144), NNW na plaży (P132), kolizja z meczem 11-osobowym. Zakładki Futsal i Plaża — lista ✓/✗ z powodami.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -57,3 +57,4 @@ Plaża: w relacji meczu słychać sędziów — kto odgwizdał faul, kto pilnuje
 Hala i plaża: po meczu może Cię czekać kontrola antydopingowa — zasady i kary są te same co w piłce 11-osobowej.
 Hala i plaża: w każdy poniedziałek dostajesz podsumowanie tygodnia w hali i na plaży — mecze, urazy, miejsce drużyny w tabeli.
 Hala i plaża: w Historii widać, o ile sukcesy w hali i na plaży podnoszą szacunkową wartość zawodnika.
+Hala i plaża: asystent przepisów wyjaśnia, dlaczego zawodnik nie gra — brak zgody, zamknięte okno, uraz, pauza za kartki albo obóz z klubem.

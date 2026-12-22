@@ -439,3 +439,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** premia nie wpływa na prawdziwe oferty transferowe, dopóki właściciel modułu transferów jej nie podepnie.
 - **Zgodność z WSPOLNE_ZASADY:** OK — bez zmian w module transferów/finansów (tylko odczyt wartosc)
 - **Commit:** commit z kodem punktu w tytule
+
+## P150 — asystent przepisów „dlaczego nie gra” (hala i plaża)
+- **Zrobione:** dlaczego.ts, sekcja w zakładkach Futsal/Plaża; regresja: sekcje 66–69, 77, 82, 100 (136 kontroli w sekcji 100), latka206b, tsc — zielone.
+- **Źródło:** zbiorczo: PZPN VII/104, Regulamin FE art. 9, PZPN II/25 art. 10, PZPN II/29 art. 6 — jak w punktach H33, P124–P126, P132, P144.
+- **Model gry:** próg kondycji 35 (z 2.0.6).
+- **Ryzyka:** kolizja z meczem 11-osobowym pokazywana ogólnie (wynik dnia meczu zależy od kalendarza ligi 11-osobowej).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

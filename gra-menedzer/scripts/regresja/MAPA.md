@@ -802,6 +802,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 58 | Hala i plaża: antydoping — wspólny moduł zasad z piłką 11-osobową (POLADA, 4 / 2 lata, kara na wszystkie dyscypliny), kontrole po meczach hali i plaży z ujemnym wynikiem (model) (P147) | `parytet-trybow (100)` [łańcuch] |
 | 59 | Hala i plaża: tygodniowy raport — mecze, urazy, kadra, drużyny i miejsca w tabelach; wpis w poniedziałek i sekcja w zakładce (P148) | `parytet-trybow (100)` [łańcuch] |
 | 60 | Hala i plaża: wycena — szacunek premii za trofea, nagrody, mecze kadry i rozpoznawalność (model, maks. 10%) w Historii; moduł transferów bez zmian (P149) | `parytet-trybow (100)` [łańcuch] |
+| 61 | Hala i plaża: asystent przepisów „dlaczego nie gra?” — drużyna, zgoda klubu, wiek, okno w Extranecie, uraz, kondycja, pauza, okres przygotowawczy, NNW, kolizja (P150) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

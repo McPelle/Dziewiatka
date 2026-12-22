@@ -50,3 +50,4 @@ export { graWOkresiePrzygotowawczym, wyborOboz, zakazOboz, okresPrzygotowawczy, 
 export { kontrolaPoMeczu, KONTROLE_FP } from "./antydopingFP";
 export { raportTygodniaFP, raportTygodniaDnia } from "./raportTygodnia";
 export { wplywNaWycene, PREMIA_WYCENY } from "./wycena";
+export { dlaczegoNieGra, type PowodFP } from "./dlaczego";

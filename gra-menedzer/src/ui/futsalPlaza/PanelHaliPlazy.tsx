@@ -101,6 +101,9 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
       {x.obiekt ? <Obiekt3D obiekt={x.obiekt} styl={styl} /> : null}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} /> : null}
       {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
+      <Sekcja tytul={x.dlaczego.gra ? "Asystent przepisów: może grać" : "Asystent przepisów: dlaczego nie gra?"} ikona="❓" styl={styl}>
+        {x.dlaczego.powody.map((p) => <Text key={p.kod} style={[st.maly, { marginTop: 2, color: p.ok ? undefined : "#ff9f43" }]}>{p.ok ? "✓" : "✗"} {p.tekst}</Text>)}
+      </Sekcja>
       {x.licencja ? (
         <Sekcja tytul={`Licencja klubowa ${x.licencja.sezon}/${String(x.licencja.sezon + 1).slice(2)}`} ikona="📄" styl={styl}>
           <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />
