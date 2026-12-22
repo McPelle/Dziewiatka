@@ -49,7 +49,7 @@ import type { StrojeMeczu } from "../strojeDane";
 import { klinKameryTV } from "./klinKameryTV";
 import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
-import { komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczowe, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
+import { komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczoweZycie, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
 import { NapisySpikera, powiedzSpiker } from "../spiker";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
@@ -685,7 +685,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const wolnoSpiker = () => stan.current.predkosc <= 2 && stan.current.aktywny;
     const mowKw = (kw: KwestiaSpikera[]) => { if (!spikerJest || !spikerOs || !kw.length || !wolnoSpiker()) return; powiedzSpiker(spikerOs, kw, { wolno: wolnoSpiker, timery }); };
     const mowSpiker = (t: string, emocje = 0.3) => { if (t) mowKw([{ kto: "spiker", tekst: t, emocje, po: 0 }]); };
-    const spk = { powitanie: false, przerwa: m.polowa > 1 || m.koniec, frek: m.polowa > 2 || (m.polowa === 2 && m.min >= 70), koniec: m.koniec, piro: 0, karny: "" };
+    const spk = { powitanie: false, przerwa: m.polowa > 1 || m.koniec, frek: m.polowa > 2 || (m.polowa === 2 && m.min >= 70), koniec: m.koniec, piro: 0, karny: "", oprawy: new Set<string>(), doping: m.polowa > 2 || (m.polowa === 2 && m.min >= minutaDopingu(s, m)) };
     // ——— dzieci wyprowadzające (eskorta): Ekstraklasa, I i II liga, puchary, okazje — jedna siatka instancjonowana ———
     const eskorta: Eskorta3D | undefined = wyjscie > 0 && czyEskorta(m.poziom, { puchar: !!m.puchar, okazja: !!derbyN || !!zalobaN, pusto: ust.pusto, widzowie: ust.widzowie }) ? stworzEskorte(22, [stroje.dom.pole.baza, stroje.dom.pole.dodatek]) : undefined;
     if (eskorta) scena.add(eskorta.obiekt);
@@ -1342,10 +1342,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         stan.current.wersja = wersjaRef.current;
         if (!powtAkcji) nadajZdarzenie3D({ typ: "minuta", min: m.min, polowa: m.polowa, gd: m.gd, gg: m.gg, dom: kd.nazwa, gosc: kg.nazwa, wazne: m.wazne?.typ === "przerwa" ? "przerwa" : m.wazne?.typ === "koniec" || m.koniec ? "koniec" : undefined }); // łatka 1.8
         // spiker: przerwa, frekwencja (2. połowa), koniec — z opóźnieniem, po komentatorze i gwizdku
-        if (!spk.przerwa && m.wazne?.typ === "przerwa") { spk.przerwa = true; timery.push(setTimeout(() => mowSpiker(spikerPrzerwa(s, m)), 4000)); }
+        if (!spk.przerwa && m.wazne?.typ === "przerwa") { spk.przerwa = true; timery.push(setTimeout(() => mowSpiker(spikerPrzerwa(s, m)), 4000)); if (m.polowa <= 2) timery.push(setTimeout(() => mowKw(kwestiePrzerwy(s, m)), 9000)); }
+        // S5/S6 (engine/spiker/zycie): zapowiedź oprawy gospodarzy, doping „spiker kontra trybuna” (derby: apel o spokój)
+        for (const p of m.oprawyPlan ?? []) { const kl = `${p.min}|${p.sektor}|${p.o.id}`; if (p.min === m.min && !spk.oprawy.has(kl)) { spk.oprawy.add(kl); mowKw(kwestieOprawy(s, m, p)); } }
+        if (!spk.doping && m.polowa === 2 && m.min === minutaDopingu(s, m)) { spk.doping = true; mowKw(kwestieDopingu(s, m)); }
         if (!spk.frek && m.polowa === 2 && m.min >= 70) { spk.frek = true; mowKw(kwestieFrekwencji(s, m, m.bezp?.widzowie ?? ust.widzowie)); }
         if (!spk.koniec && m.koniec) { spk.koniec = true; const kr: [number, number] | undefined = m.karne ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined;
-          timery.push(setTimeout(() => mowKw(kwestiePozegnania(s, m, { sektorGosci: (m.sektorGosci ?? 0) > 0 && kdS.pojemnosc >= 3000, karne: kr })), 5000)); }
+          timery.push(setTimeout(() => mowKw([...kwestieZbiorki(s, m, 2), ...kwestiePozegnania(s, m, { sektorGosci: (m.sektorGosci ?? 0) > 0 && kdS.pojemnosc >= 3000, karne: kr })]), 5000)); }
         // kartki sztabu z tej minuty (hak realizmMeczu)
         try { for (const k of kartkiSztabuTeraz(m)) { const key = `${k.min}|${k.klubId}|${k.kto}|${k.typ}`; if (kartkiSztabuWidziane.has(key)) continue; kartkiSztabuWidziane.add(key);
           const sdK: "dom" | "gosc" = k.klubId === m.dom.klubId ? "dom" : "gosc", kto = k.kto === "trener" ? trenerzy.find((x) => x.sd === sdK)?.t : asystentSd(sdK);
@@ -1449,7 +1452,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         // ——— wyjście z tunelu: sędziowie na czele, drużyny parami (kapitan z opaską prowadzi), ustawienie przy linii środkowej,
         // potem rozbiegnięcie na pozycje; kapitanowie idą do sędziego w kole środkowym na losowanie ———
         wyjscie -= dt; emD = Math.max(emD, 0.45); emG = Math.max(emG, 0.45);
-        if (!spk.powitanie && wyjscie < 9.6) { spk.powitanie = true; mowKw(kwestiePrzedmeczowe(s, m, { odzew: ust.widzowie > 0 })); }
+        if (!spk.powitanie && wyjscie < 9.6) { spk.powitanie = true; mowKw(kwestiePrzedmeczoweZycie(s, m, { odzew: ust.widzowie > 0 })); }
         const fazaW = wyjscie > 6 ? 0 : wyjscie > 2.4 ? 1 : 2;
         const druz = [[m.dom.naBoisku, -1, "dom"], [m.gosc.naBoisku, 1, "gosc"]] as const;
         for (const [ids0, str, sdW] of druz) {

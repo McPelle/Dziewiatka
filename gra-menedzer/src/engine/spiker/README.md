@@ -50,6 +50,21 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   niezależnych od klubów i kibiców, a RD PZPN (styczeń 2026) art. 67 § 1 pkt 1 lit. b i art. 28 dają walkower (0:3) jako jedną
   z możliwych kar organu dyscyplinarnego. Brak reguły w źródle → w 1.–3. Lidze gra zatrzymuje się na kroku 2 (wynik z boiska).
 
+## S5 i S6 — życie klubu i trybuny (KROK 0, `zycie.ts`)
+- Przepisu dla tych komunikatów nie ma (ustawa o bezpieczeństwie imprez masowych, regulamin 1.–3. Ligi PZPN i UEFA SSR nie
+  regulują minuty ciszy, konkursów ani zapowiedzi opraw) — zgodnie z zasadą „brak źródła → zdanie neutralne”: żadnych kar,
+  zakazów ani liczb spoza silnika gry (test: brak słów o karach w S5/S6).
+- Dane z gry: rok założenia klubu (`data/zalozenie`, jubileusz co 5 lat), okazje z generatora kibiców (`okazjeMeczu`: pamięć
+  zmarłego kibica → minuta ciszy; pożegnanie legendy → minuta aplauzu i odzew trybun; awans/mistrzostwo z historii; start
+  sezonu), zbiórka charytatywna = akcja kibiców z silnika meczu, oprawy = plan opraw meczu (pirotechnika bez zapowiedzi — S3).
+- Partnerzy: tylko nazwy z gry (umowy klubu gracza, bez katalogu marek strojów); klub AI — „partnerzy klubu” bez nazw.
+- Konkurs w przerwie (model): rodzaj z repertuaru spikera, wynik z ziarna meczu, nagroda bez kwoty. Sklep kibica — przy
+  pełnym nagłośnieniu (I–III liga, Ekstraklasa, duże puchary).
+- S6: doping „spiker kontra trybuna” raz w drugiej połowie (55.–79. min, z ziarna meczu): okrzyk spikera i odzew kibiców
+  (nazwa klubu, miasto albo „My!”); derby — spokojny ton: apel o doping bez obrażania rywala i o spokój zamiast okrzyków.
+- Unikalność: repertuar spikera (konkurs, okrzyk, słowa minuty ciszy i aplauzu, zapowiedź oprawy, podziękowanie partnerom)
+  przydzielany raz (`s.spikerzy.repertuar`), różny od każdego innego spikera — test 150/150 i świat 600 klubów 600/600.
+
 ## Model gry (brak przepisu)
 - Warunki wg szczebla (`warunkiNaglosnienia`): Ekstraklasa i duże puchary — pełne nagłośnienie i telebim; I–III liga — pełne
   nagłośnienie; IV liga – klasa B — skromne głośniki; klasa C — wolontariusz z megafonem. Spiker jest na każdym meczu z widzami.
@@ -74,5 +89,6 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 - 3. krok w rozgrywkach krajowych nie zachodzi (wynik zależy od decyzji organu dyscyplinarnego — brak reguły). Przy remisie
   w dwumeczu UEFA po walkowerze działa dotychczasowe zabezpieczenie rozliczenia (bez osobnej reguły). Ewakuacja — bez osobnego
   komunikatu (brak odczytanej procedury).
-- S5–S8 (życie klubu, oprawy, puchary za granicą, hala i plaża) — kolejne łatki.
+- S7–S8 (puchary za granicą, kadry, młodzież, hala i plaża) — kolejne łatki. S5/S6 — tylko w meczu na żywo (scena 3D);
+  w meczu symulowanym nie ma głosu spikera.
 - Pamięć z archiwum dotyczy meczów klubu gracza; innych par klubów spiker nie wspomina.
