@@ -456,3 +456,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - Zmiany zachowania z powodu regulaminowego (opisane w commitach): okna rejestracyjne (H33), kolizja futsal/plaża tego samego dnia (H43), okres przygotowawczy klubu (P144), zmęczenie w zjeździe plażowym (P138).
 - Do decyzji sesji głównej / właścicieli: siatki bramek futsalu i plaży oraz trybuny 3D (moduły właścicieli), podpięcie premii wyceny (P149) w module transferów, import wspólnego modułu `engine/antydoping` przez piłkę 11-osobową (P147).
 - **Zgodność z WSPOLNE_ZASADY:** OK (odstępstwa w H48 naprawione w commicie „zgodność z WSPOLNE_ZASADY”).
+
+## Poprawka H48 — siatki bramek ze wspólnego modułu, pola karne futsalu (zrzuty kontrolne)
+- **Zrobione:** siatki przez siatkaNaBramke (PRZEPIS_1), wydzielona budowa sceny, poprawione łuki pola karnego, zrzuty kontrolne (Playwright, hala i arena); test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG Przepis 1 (bramka 3 × 2 m, głębokość 0,8 / 1 m); FIFA Beach Soccer LotG 2024/25 Przepis 1 (5,5 × 2,2 m).
+- **Model gry:** głębokość siatki plażowej (domyślna modułu), kolory siatki.
+- **Ryzyka:** trybuny hali i areny — czekają na tryb hali w trybuny3d (właściciel); nawierzchnia (parkiet, piasek) bez tekstur 4K — do zrobienia przez źródła 4K (D1).
+- **Zgodność z WSPOLNE_ZASADY:** D5 OK (bez kształtów zastępczych); D1 — do poprawy (tekstury 4K parkietu i piasku); D15 — zrzuty sprawdzone.
+- **Commit:** commit z kodem punktu w tytule

@@ -421,6 +421,11 @@ Moduł `wycena.ts`. Wycena rynkowa należy do modułu transferów / finansów (p
 ## Asystent przepisów „Dlaczego nie gra?” (2.1.19 — P150)
 Moduł `dlaczego.ts` (czysta funkcja). Zbiera warunki, które silnik dnia faktycznie sprawdza przed meczem drugiej dyscypliny: drużyna, prawo gry i zgoda klubu macierzystego (uchwała PZPN VII/104, zapis w umowie), wiek seniora (P126), uprawnienie w Extranecie od okna (H33), uraz, kondycja (poniżej 35 — odpoczynek), pauza za kartki, okres przygotowawczy klubu (P144), NNW na plaży (P132), kolizja z meczem 11-osobowym. Zakładki Futsal i Plaża — lista ✓/✗ z powodami.
 
+### Hala i arena 3D — poprawka (2.1.19, po audycie D1–D15)
+- Siatki bramek: wspólny moduł `ui/three/siatkaBramki.ts` (`siatkaNaBramke` — szerokość i wysokość bramki jako parametry, bez zmian w module): futsal 3 × 2 m, głębokość bramki co najmniej 0,8 m u góry i 1 m przy ziemi (Przepisy Gry w Futsal FIFA, Przepis 1); plaża 5,5 × 2,2 m, głębokość — domyślna modułu (Przepisy plaży jej nie podają — model). Parametry w `PRZEPIS_1` (obiekty.ts).
+- Budowa sceny w `ui/futsalPlaza/obiekt3dBudowa.ts` (bez React Native — także do zrzutów kontrolnych); poprawione kąty ćwierćokręgów pola karnego futsalu (r = 6 m od słupków), sprawdzone na zrzutach (hala z góry i przy bramce, arena plażowa).
+- Trybuny 3D: moduł `ui/three/trybuny3d.ts` ma wymiary boiska przycięte do 90–120 × 45–90 m (`ustawWymiaryBoiska`) — hali 25–42 m nie zbuduje bez zmiany jego geometrii; zgłoszone sesji głównej (bez własnej wersji, bez kształtów zastępczych).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

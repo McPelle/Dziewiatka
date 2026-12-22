@@ -12,8 +12,10 @@ import { losFP } from "./stan";
 import type { Dyscyplina } from "./typy";
 
 export const PRZEPIS_1 = {
-  futsal: { miedzynarodowe: { dl: [38, 42], szer: [20, 25] }, krajowe: { dl: [25, 42], szer: [16, 25] }, bramka: [3, 2], linie: 0.08, licencja: { dl: 38, szer: 18 }, koloSrodkowe: 3, poleKarneR: 6, punktyKarne: [6, 10] },
-  plaza: { dl: [35, 37], szer: [26, 28], bramka: [5.5, 2.2], piasekCm: 40, poleKarne: 9, linie: 0.1 },
+  futsal: { miedzynarodowe: { dl: [38, 42], szer: [20, 25] }, krajowe: { dl: [25, 42], szer: [16, 25] }, bramka: [3, 2], linie: 0.08, licencja: { dl: 38, szer: 18 }, koloSrodkowe: 3, poleKarneR: 6, punktyKarne: [6, 10],
+    /** siatka (Przepis 1 futsalu: głębokość bramki co najmniej 0,8 m u góry i 1 m przy ziemi) — parametry wspólnego modułu siatek */ siatka: { wzor: "kwadrat" as const, kolor: "250,250,248", grubosc: 2, napiecie: "box" as const, glebGora: 0.8, glebDol: 1 } },
+  plaza: { dl: [35, 37], szer: [26, 28], bramka: [5.5, 2.2], piasekCm: 40, poleKarne: 9, linie: 0.1,
+    /** siatka — głębokości Przepisy plaży nie podają: domyślne wspólnego modułu (box 2 m) — model */ siatka: { wzor: "kwadrat" as const, kolor: "250,250,248", grubosc: 2, napiecie: "box" as const } },
 };
 const POJEMNOSC: Record<number, [number, number]> = { 1: [500, 3000], 2: [200, 1000], 3: [100, 500], 4: [50, 300], 5: [30, 200] };
 const WYNAJEM: Record<number, [number, number]> = { 1: [2500, 6000], 2: [1200, 3000], 3: [500, 1500], 4: [300, 900], 5: [150, 500] };
