@@ -28,6 +28,7 @@ export interface OsobaFP {
   turnieje: { d: number; nazwa: string; miejsce: number; dysc: Dyscyplina }[];
   zrobione?: string[];
   nagrody?: { d: number; nazwa: string; dysc: Dyscyplina; sezon: string; liga: string; wart?: string }[]; // 2.1.15: nagrody indywidualne po sezonie
+  nastepny?: Partial<Record<Dyscyplina, import("./finaly").NastepnyFP>>; // 2.1.18: ta sama drużyna w następnym sezonie (po awansie / spadku / w tej samej lidze)
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; z10m?: [number, number] }
@@ -38,5 +39,6 @@ export interface LigaFP {
   terminarz: [number, number][][];
   wyniki: (MeczFP[] | null)[];
   final?: { opis: string; miejsca: string[] };
+  rozliczona?: boolean;                   // 2.1.18: strefy tabeli rozliczone (awanse, spadki, baraże, play-off, MP)
 }
-export interface StanFP { /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }
+export interface StanFP { /** 2.1.18: play-off, Superpuchar, MP plażowe, baraże (finaly.ts) */ finaly?: Record<string, import("./finaly").FinalFP>; /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }

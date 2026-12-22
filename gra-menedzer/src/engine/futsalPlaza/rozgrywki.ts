@@ -4,10 +4,10 @@ import type { Dyscyplina } from "./typy";
 
 export interface RozgrywkiFP { kod: string; dysc: Dyscyplina; nazwa: string; poziom: number; druzyn: number; format: "liga" | "zjazdy" | "turniej"; opis: string; model?: boolean }
 export const ROZGRYWKI: RozgrywkiFP[] = [
-  { kod: "fEkstra", dysc: "futsal", nazwa: "Futsal Ekstraklasa", poziom: 1, druzyn: 16, format: "liga", opis: "najwyższa liga futsalu mężczyzn; sezon rusza w ostatni weekend sierpnia" },
-  { kod: "fI", dysc: "futsal", nazwa: "I liga futsalu", poziom: 2, druzyn: 12, format: "liga", opis: "zaplecze Ekstraklasy, grupy regionalne", model: true },
-  { kod: "fII", dysc: "futsal", nazwa: "II liga futsalu", poziom: 3, druzyn: 10, format: "liga", opis: "grupy regionalne", model: true },
-  { kod: "fZPN", dysc: "futsal", nazwa: "Liga futsalu ZPN", poziom: 4, druzyn: 8, format: "liga", opis: "rozgrywki wojewódzkie, sezon halowy jesień–wiosna", model: true },
+  { kod: "fEkstra", dysc: "futsal", nazwa: "Futsal Ekstraklasa", poziom: 1, druzyn: 16, format: "liga", opis: "najwyższa liga futsalu mężczyzn; 16 drużyn, mecz i rewanż, ósemka gra play-off o mistrzostwo Polski, trzy ostatnie spadają; sezon rusza w ostatni weekend sierpnia" },
+  { kod: "fI", dysc: "futsal", nazwa: "I liga futsalu", poziom: 2, druzyn: 12, format: "liga", opis: "zaplecze Ekstraklasy: grupa północna i południowa po 12 drużyn; zwycięzcy grup awansują, drugie drużyny grają baraż" },
+  { kod: "fII", dysc: "futsal", nazwa: "II liga futsalu", poziom: 3, druzyn: 8, format: "liga", opis: "cztery grupy po 8 drużyn wg województw; zwycięzcy grup awansują do I ligi" },
+  { kod: "fZPN", dysc: "futsal", nazwa: "III liga futsalu", poziom: 4, druzyn: 8, format: "liga", opis: "liga wojewódzka ZPN, sezon halowy jesień–wiosna; mistrz gra baraż o II ligę", model: true },
   { kod: "fLato", dysc: "futsal", nazwa: "Letni turniej futsalu", poziom: 5, druzyn: 8, format: "turniej", opis: "jednodniowe turnieje na hali lub orliku, czerwiec–sierpień", model: true },
   { kod: "pEkstra", dysc: "plaza", nazwa: "Ekstraklasa piłki nożnej plażowej", poziom: 1, druzyn: 10, format: "zjazdy", opis: "10 drużyn, każdy z każdym; najlepsza ósemka gra o mistrzostwo Polski" },
   { kod: "pI", dysc: "plaza", nazwa: "1 Liga piłki nożnej plażowej", poziom: 2, druzyn: 8, format: "zjazdy", opis: "dwie najlepsze drużyny awansują do Ekstraklasy" },

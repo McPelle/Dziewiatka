@@ -73,6 +73,50 @@ Model gry (brak formuły w regulaminie): turniej 16 drużyn w lipcu (10 z Ekstra
 (koszyk 1 — 4 najsilniejsze), dwie najlepsze do ćwierćfinałów (1. A — 2. B itd.), półfinały, finał i mecz o 3. miejsce
 tego samego dnia; dogrywka 3 min, potem karne; mecze na neutralnym obiekcie.
 
+## Mistrzostwa, Superpuchar, piramida z awansami i barażami (2.1.18, wersja streszczona — H2, H4, H5)
+Moduły `piramida.ts` (dane i strefy, bez losu) i `finaly.ts` (rozgrywki), wołane codziennie z `futsalPlazaDnia` po ligach i pucharach
+(zawsze symulowane, ten sam kod w 4 karierach). Po zakończeniu ligi (`rozliczLige`) strefy tabeli dają: play-off / turniej MP /
+baraż / awans / spadek; wyniki z datą ≤ dziś ujawniane w raporcie dnia osób, których drużyna gra; miejsca końcowe w gablocie.
+Przed nowym sezonem drużyna osoby proponuje dalszą grę na nowym szczeblu (oferta jak każda inna — AI przyjmuje, gracz decyduje).
+Zakładka „Hala i plaża”: strefy w tabeli, sekcje rozgrywek, „Następny sezon”, piramida. Osobny los (losFP "finalyFP"); mecze lig
+(`symulujMecz`, "czerwona", "faule") i pucharów ("pucharFP") bez zmian. Zapis: stare ligi zakończone ponad 30 dni wcześniej —
+oznaczane jako rozliczone bez wstecznych rozgrywek; nowe pola opcjonalne (`finaly`, `nastepny`, `rozliczona`).
+
+Regulaminy (organ + źródło):
+- **Futsal Ekstraklasa** — Regulamin Rozgrywek o Mistrzostwo Futsal Ekstraklasy na sezon 2024/25 i kolejne (tekst jednolity z 28.08.2024,
+  Futsal Ekstraklasa sp. z o.o., futsalekstraklasa.pl): 16 klubów, mecz i rewanż (art. 4.2); miejsca 1–8 → play-off: ćwierćfinały 1–8, 2–7,
+  3–6, 4–5 do dwóch zwycięstw (mecz 1 u niżej sklasyfikowanego, 2–3 u wyżej), półfinały 1/8–4/5 i 2/7–3/6 tak samo, finał do trzech
+  zwycięstw (1-2-2: mecz 1, 4, 5 u wyżej sklasyfikowanego), mecz o 3. miejsce do dwóch (1-2); każdy mecz musi wyłonić zwycięzcę (art. 4.2.1–4.2.2);
+  pokonani w ćwierćfinałach — miejsca 5–8 wg rundy zasadniczej; miejsca 14–16 spadają do I Ligi; awansują zwycięzcy obu grup I Ligi
+  i zwycięzca baraży drużyn z 2. miejsc (art. 7).
+- **I i II Liga futsalu** — uchwała Zarządu PZPN nr II/25 z 11.08.2025 (Regulamin Rozgrywek o Mistrzostwo I Ligi Futsalu Mężczyzn i II Ligi
+  Futsalu Mężczyzn na sezon 2025/2026 i następne, pzpn.pl → Dokumenty): I Liga — maks. 24 drużyny w grupie północnej (ZPN: zachodniopomorski,
+  pomorski, warmińsko-mazurski, podlaski, mazowiecki, kujawsko-pomorski, wielkopolski, łódzki) i południowej (dolnośląski, lubuski, lubelski,
+  podkarpacki, świętokrzyski, małopolski, śląski, opolski), po maks. 12; II Liga — maks. 32 w czterech grupach po maks. 8 (I: warmińsko-mazurski,
+  podlaski, mazowiecki, łódzki; II: pomorski, zachodniopomorski, kujawsko-pomorski, wielkopolski; III: dolnośląski, opolski, śląski, lubuski;
+  IV: świętokrzyski, małopolski, podkarpacki, lubelski) — art. 1; mecz i rewanż, 3/1/0 (art. 7); 1. miejsca I Ligi → Ekstraklasa, 2. miejsca →
+  baraż, 11–12 → II Liga (sezon 2025/26), 1. miejsca II Ligi → I Liga, 7–8 → III liga; mistrzowie III lig wojewódzkich — dwumecze barażowe w parach
+  ZPN (tabela par na sezony 2025/26, 2026/27, 2027/28) — art. 8; w dwumeczu barażowym: punkty, różnica bramek, dogrywka 2×5 min, karne (art. 7 ust. 4).
+- **Superpuchar Polski w futsalu** — uchwała Zarządu PZPN nr II/24 z 11.08.2025 (Regulamin Rozgrywek o Superpuchar Polski w Futsalu na rok 2025
+  i następne): organizator PZPN; aktualny Mistrz Polski i zdobywca Pucharu Polski ostatniej edycji, gdy to ta sama drużyna — finalista PP (art. 2);
+  organizatora meczu wyznacza Komisja Futsalu i Piłki Plażowej PZPN (art. 5); jeden mecz, remis → bez dogrywki rzuty karne (art. 6); termin
+  wyznacza Komisja (art. 8); nagrody: trofeum, 25 medali, 10 000 / 5 000 zł (art. 4) — w grze trofeum w gablocie (1. i 2. miejsce).
+- **Mistrzostwa Polski w piłce nożnej plażowej** — uchwała Zarządu PZPN nr II/29 z 19.02.2026 (Regulamin Rozgrywek Piłki Plażowej na sezon 2026),
+  art. 2 ust. 3 pkt 1–3: miejsca 1–8 Ekstraklasy → turniej finałowy w dwóch grupach (1, 4, 5, 8 oraz 2, 3, 6, 7); „drużyny, które po turniejach
+  eliminacyjnych zajęły miejsca 1–2” zaczynają z 2 pkt, „3–4” z 1 pkt (gra czyta to jako miejsca w Ekstraklasie); punktacja 3 / 2 po dogrywce /
+  1 po karnych, przy dwóch drużynach z równą liczbą punktów — mecz bezpośredni (art. 8); 1 Liga: miejsca 1–2 awansują.
+
+Model gry (brak w regulaminach — w README, w UI neutralnie):
+- terminy: play-off od 7 dni po ostatniej kolejce (ćwierćfinał +0/+3/+6, półfinał +14/+17/+20, finał +28…+40, o 3. miejsce +28…+34); baraże
+  14 i 21 dni po ostatniej kolejce (gospodarz pierwszego meczu — los; „zasady określi Departament Rozgrywek Krajowych PZPN”); MP plażowe 14 dni po
+  Ekstraklasie (3 dni); Superpuchar — tydzień przed startem Futsal Ekstraklasy, obiekt neutralny;
+- MP plażowe po fazie grupowej: finał zwycięzców grup, mecz o 3. miejsce drugich drużyn, miejsca 5–8 wg miejsc w grupach;
+- spadek z Ekstraklasy plażowej: miejsca 9–10 (regulamin wymienia spadkowiczów, ale nie ich liczbę; awansują 2 z 1 Ligi);
+- liczba spadkowiczów I/II Ligi „ulega zwiększeniu lub zmniejszeniu” zależnie od spadkowiczów wyżej — gra stosuje liczbę bazową;
+- pary baraży ZPN po sezonie 2027/28 — powtórka cyklu trzech sezonów; III liga futsalu (ZPN): 8 drużyn (regulaminy ZPN różne);
+- mistrz Polski do Superpucharu, gdy w grze nie toczyła się Futsal Ekstraklasa — najsilniejsza drużyna Ekstraklasy z pucharu (poza zdobywcą);
+- rywale w barażach spoza lig gry — drużyny fikcyjne z miast województw grupy; siła meczu jak w pucharze (Poisson).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -42,6 +42,19 @@ const G: Gramatyka = {
   puchar_odpada: ["[Koniec przygody z pucharem|Puchar się skończył]: {druzyna} odpada ({runda}). {imie}: [„w lidze się odkujemy”|„szkoda, było blisko”|cisza w szatni]."],
   puchar_final: ["[Srebro w pucharze|Finał przegrany, ale medal zostaje]: {druzyna} — {miejsce}. miejsce, {puchar}. {imie} [ma pierwszy medal pucharowy|przeżywa każdą akcję jeszcze raz]."],
   puchar_zdobyty: ["[PUCHAR!|Trofeum jest nasze!] {druzyna} zdobywa: {puchar}. {imie} [unosi puchar nad głową|tańczy z kolegami na środku boiska|dzwoni do domu jeszcze w szatni]."],
+  // 2.1.18: mistrzostwa, Superpuchar, baraże, awanse i spadki (finaly.ts)
+  awans: ["[AWANS!|Jest awans!|Szampan w szatni!] {druzyna} zagra w następnym sezonie w rozgrywkach: {liga}. {imie} [ma w tym swój udział|nie może przestać się uśmiechać|dostaje od kolegów kubeł wody na głowę]."],
+  spadek: ["[Spadek|Gorzki koniec sezonu|Smutny wieczór w szatni]: {druzyna} ({miejsce}. miejsce) spada — w następnym sezonie: {liga}. {imie} [„wrócimy szybciej, niż myślą”|siedzi długo w szatni|wie, że trzeba było zrobić więcej]."],
+  baraz: ["[Sezon trwa dalej|Jeszcze nie koniec|Baraże!] — {druzyna} ({miejsce}. miejsce) zagra o {liga}. {imie} [już myśli o dwumeczu|ogląda nagrania rywala|„to są mecze, dla których się gra”]."],
+  baraz_przegrany: ["[Baraż przegrany|Zabrakło niewiele]: {druzyna} zostaje w swojej lidze, awans do rozgrywek {liga} odjeżdża. {imie} [„za rok”|patrzy długo w tablicę wyników|długo nie zdejmuje koszulki]."],
+  faza_finalowa: ["[Najlepsza ósemka!|Jest awans do finałów!] {druzyna} ({miejsce}. miejsce) gra dalej — {liga}. {imie} [zaciera ręce|„teraz zaczyna się prawdziwe granie”|dostaje od trenera wolne na jeden dzień]."],
+  final_mecz: [
+    "{rozgrywki}, {etap}: {druzyna} — {rywal} {wynik}. [{imie} w składzie|{imie} gra od pierwszej minuty|{imie} wchodzi z ławki].",
+    "[Mecz o stawkę|Wielki mecz] — {etap} ({rozgrywki}): {druzyna} {wynik} z drużyną {rywal}. [Trybuny pełne|Kibice obu drużyn śpiewają od rozgrzewki|Telewizja na miejscu] — {imie} [daje z siebie wszystko|dokłada swoje].",
+  ],
+  final_wynik: ["[Koniec rozgrywek|Klasyfikacja końcowa]: {druzyna} — {miejsce}. miejsce, {rozgrywki}. {imie} [ma czego żałować|zabiera ze sobą doświadczenie z wielkich meczów|wraca do klubu z podniesioną głową]."],
+  final_tytul: ["[TYTUŁ!|Mamy to!|Złoto!] {druzyna} wygrywa: {rozgrywki}. {imie} [unosi trofeum nad głowę|tańczy z kolegami na środku boiska|dzwoni do domu jeszcze w szatni]."],
+  zostan: ["[Telefon od trenera drużyny {druzyna}|Wiadomość od kierownika drużyny {druzyna}] — [chcą {imie} na kolejny sezon|zapraszają {imie} z powrotem] ({liga}, {ruch}). [„Liczymy na ciebie”|„Miejsce w składzie czeka”]."],
   dolacza: ["{imie} [dołącza do drużyny {druzyna}|podpisuje deklarację gry w drużynie {druzyna}] ({liga}) — [pierwszy trening w {miasto}|zbiórka w hali w {miasto}|zgrupowanie w {miasto}]."],
 };
 function sl(x: Record<string, WartoscSlotu>): Record<string, WartoscSlotu> { return x; }

@@ -3,6 +3,8 @@
 import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
 import { rozgrywki, terminy } from "./rozgrywki";
+import { regionLigi } from "./piramida";
+import { MIASTA } from "./puchar";
 import type { LigaFP, MeczFP } from "./typy";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
@@ -26,10 +28,11 @@ function okrezny(n: number, rewanz: boolean): [number, number][][] {
 }
 /** Liga (tworzona leniwie): klucz = kod|rok|region. Druga drużyna (indeks 0) to drużyna osoby, jeśli podano. */
 export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undefined, druzynaOsoby?: { nazwa: string; miasto: string }): LigaFP {
-  const r0 = rozgrywki(kod); const key = `${kod}|${rok}|${r0.poziom <= 1 ? "PL" : woj ?? "PL"}`;
+  // 2.1.18: I i II liga futsalu w grupach wg ZPN (regulamin PZPN II/25 z 11.08.2025) — klucz i miasta grupy; reszta bez zmian
+  const r0 = rozgrywki(kod); const reg = regionLigi(kod, r0.poziom, woj); const key = `${kod}|${rok}|${reg.id}`;
   const st = stanFP(s); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
   const r = losFP(s, "liga", key);
-  const miasta = miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
+  const miasta = reg.woj ? losFP(s, "miasta", key).tasuj(reg.woj.flatMap((w) => MIASTA[w] ?? [])).slice(0, r0.druzyn) : miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
   const uzyte = new Set<string>();
   const druzyny = Array.from({ length: r0.druzyn }, (_, i) => {
     let nazwa = ""; const m = miasta[i % Math.max(1, miasta.length)] ?? "Miasto";
@@ -39,7 +42,7 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   });
   if (druzynaOsoby) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
   const terminarz = okrezny(druzyny.length, r0.format === "liga");
-  const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
+  const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: reg.nazwa ? `${r0.nazwa}, ${reg.nazwa}` : r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
   st.ligi[key] = L; return L;
 }
 

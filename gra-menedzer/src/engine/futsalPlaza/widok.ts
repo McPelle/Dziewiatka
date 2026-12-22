@@ -12,6 +12,9 @@ import { ocenaDyscypliny } from "./dzien";
 import { NAWYKI, LIMIT_SEZON } from "./rozwoj";
 import type { Dyscyplina } from "./typy";
 import { widokPucharu } from "./puchar";
+import { finalyOsoby } from "./finaly";
+import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
+import { rozgrywki } from "./rozgrywki";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -26,7 +29,9 @@ export function widokFP(s: StanGry, zid: string) {
     const para = L && nast ? L.terminarz[nast.k].find(([a, b]) => a === idx || b === idx) : undefined;
     return {
       nazwa: NAZWA_DYSC[d], uprawnienie: uprawnienie(s, z, d), zgoda: o?.zgody[d], udzial: u, ocena: ocenaDyscypliny(z, d), rating: o?.rating[d] ?? 0,
-      liga: L ? { nazwa: L.nazwa, sezon: L.sezon, tabela: tab.map((w, i) => ({ ...w, poz: i + 1, moja: w.i === idx })), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
+      liga: L ? { nazwa: L.nazwa, sezon: L.sezon, tabela: tab.map((w, i) => { const sf = strefa(L.kod, i + 1, tab.length); return { ...w, poz: i + 1, moja: w.i === idx, strefa: sf ? NAZWA_STREFY[sf] : undefined, kodStrefy: sf }; }), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
+      // 2.1.18: piramida (szczeble, awanse, spadki) i drużyna osoby w następnym sezonie
+      piramida: piramidaDoUI(d), nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
   };
@@ -42,6 +47,8 @@ export function widokFP(s: StanGry, zid: string) {
       const druz = o?.udzial[d]?.druzyna ?? o?.historia.find((h) => h.dysc === d && P && h.sezon === P.sezon)?.druzyna;
       return widokPucharu(P, druz);
     }).filter((x): x is NonNullable<ReturnType<typeof widokPucharu>> => !!x),
+    // 2.1.18: play-off o mistrzostwo, Superpuchar, turniej finałowy MP, baraże — rozgrywki z udziałem drużyny osoby
+    finaly: finalyOsoby(st?.finaly, o),
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),

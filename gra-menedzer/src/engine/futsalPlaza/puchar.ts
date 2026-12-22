@@ -38,7 +38,7 @@ export const MAKROREGIONY: Record<string, number> = {
 /** Model gry: „północ” = makroregiony I–II, „południe” = III–IV (regulamin nie wymienia województw). */
 const polnoc = (woj: string) => (MAKROREGIONY[woj] ?? 1) <= 2;
 const WOJ = Object.keys(MAKROREGIONY);
-const MIASTA: Record<string, string[]> = {
+export const MIASTA: Record<string, string[]> = {
   mazowieckie: ["Warszawa", "Radom", "Płock", "Siedlce", "Ostrołęka", "Ciechanów", "Pruszków", "Legionowo"], łódzkie: ["Łódź", "Piotrków Trybunalski", "Pabianice", "Tomaszów Mazowiecki", "Bełchatów", "Zgierz", "Skierniewice", "Kutno"],
   "warmińsko-mazurskie": ["Olsztyn", "Elbląg", "Ełk", "Ostróda", "Iława", "Giżycko", "Kętrzyn", "Mrągowo"], podlaskie: ["Białystok", "Suwałki", "Łomża", "Augustów", "Bielsk Podlaski", "Zambrów", "Grajewo", "Hajnówka"],
   zachodniopomorskie: ["Szczecin", "Koszalin", "Stargard", "Kołobrzeg", "Świnoujście", "Szczecinek", "Police", "Wałcz"], pomorskie: ["Gdańsk", "Gdynia", "Słupsk", "Tczew", "Starogard Gdański", "Wejherowo", "Chojnice", "Malbork"],

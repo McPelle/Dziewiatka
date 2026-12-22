@@ -16,6 +16,7 @@ type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
 type Zak = "futsal" | "plaza" | "kadry" | "historia" | "zasady";
 const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["kadry", "Kadry"], ["historia", "Historia"], ["zasady", "Zasady"]];
 const STATUS: Record<string, string> = { niepotrzebna: "niepotrzebna", wniosek: "wniosek czeka", udzielona: "zgoda wydana", odmowa: "odmowa", cofnieta: "zgoda cofnięta", wygasla: "wygasła" };
+const KOLOR_STREFY: Record<string, string> = { awans: "#3fd47f", playoff: "#3fd47f", mp: "#3fd47f", baraz: "#ffd166", spadek: "#ff6470" };
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 
 function Przycisk({ t, na, kolor }: { t: string; na: () => void; kolor?: string }) {
@@ -71,12 +72,26 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {x.liga ? (
             <View style={{ marginTop: 8 }}>
               <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Tabela ({x.liga.rozegrane}/{x.liga.kolejek} kolejek)</Text>
-              {x.liga.tabela.map((r) => <Text key={r.i} style={[st.maly, { marginTop: 2 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs})</Text>)}
+              {x.liga.tabela.map((r) => <Text key={r.i} style={[st.maly, { marginTop: 2 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs}){r.strefa ? <Text style={{ color: KOLOR_STREFY[r.kodStrefy ?? ""] ?? K.szary }}>{`  · ${r.strefa}`}</Text> : null}</Text>)}
             </View>
           ) : null}
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
         </Sekcja>
       ) : null}
+      {x.nastepny ? (
+        <Sekcja tytul="Następny sezon" ikona={x.nastepny.ruch === "awans" ? "⬆️" : x.nastepny.ruch === "spadek" ? "⬇️" : "📅"} styl={styl}>
+          <WierszDanych pierwszy etyk={x.nastepny.druzyna} wart={`${x.nastepny.liga}${x.nastepny.ruch === "awans" ? " · awans" : x.nastepny.ruch === "spadek" ? " · spadek" : ""}`} kolor={x.nastepny.ruch === "awans" ? "#3fd47f" : x.nastepny.ruch === "spadek" ? "#ff6470" : undefined} />
+          <Text style={[st.maly, { marginTop: 4 }]}>Drużyna odezwie się z propozycją przed nowym sezonem.</Text>
+        </Sekcja>
+      ) : null}
+      {w.finaly.filter((f) => f.dysc === d).map((f) => (
+        <Sekcja key={f.key} tytul={f.nazwa} ikona={f.typ === "baraz" ? "⚔️" : f.typ === "superpuchar" ? "⭐" : "🏆"} styl={styl}>
+          <WierszDanych pierwszy etyk="Etap" wart={f.rozliczone ? `zakończone${f.zwyciezca ? ` · ${f.typ === "baraz" ? "awans" : "zwycięzca"}: ${f.zwyciezca}` : ""}` : f.etap || "wkrótce"} />
+          {f.druzyna ? <WierszDanych etyk={f.druzyna} wart={f.miejsce ? (f.typ === "baraz" ? (f.miejsce === 1 ? "awans" : "bez awansu") : `${f.miejsce}. miejsce`) : "w grze"} kolor={f.miejsce === 1 ? "#3fd47f" : undefined} /> : null}
+          {f.grupy?.map((g) => <Text key={g.nazwa} style={[st.maly, { marginTop: 3 }]}>{g.nazwa}: {g.tabela.map((r) => `${r.moja ? "▶ " : ""}${r.nazwa} ${r.pkt}`).join(" · ")}</Text>)}
+          {f.sciezka.map((m, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {m.etap}: {m.rywal} {m.wynik}</Text>)}
+        </Sekcja>
+      ))}
       {w.puchary.filter((p) => p.dysc === d).map((p) => (
         <Sekcja key={p.nazwa} tytul={`${p.nazwa} ${p.sezon}`} ikona="🏆" styl={styl}>
           <WierszDanych pierwszy etyk="Etap" wart={p.zwyciezca ? `zakończony · zdobywca: ${p.zwyciezca}` : `${p.etap} · rozegrane rundy ${p.rozegrane}/${p.rund}`} />
@@ -94,6 +109,14 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
             {gracz ? <View style={{ flexDirection: "row", gap: 8 }}><Przycisk t="Przyjmij" na={() => akcja(przyjmijOferteFP(s, zid, o.id))} /><Przycisk t="Odrzuć" na={() => akcja(odrzucOferteFP(s, zid, o.id))} /></View> : null}
           </View>
         )) : <PustyStan maly ikona={d === "futsal" ? "🏟" : "🏖"} tytul="Brak propozycji" podpowiedz={d === "futsal" ? "Drużyny halowe szukają zawodników w sierpniu i wrześniu, letnie turnieje — w czerwcu." : "Drużyny plażowe szukają zawodników od kwietnia do lipca."} />}
+      </Sekcja>
+      <Sekcja tytul={d === "futsal" ? "Piramida futsalu" : "Rozgrywki plażowe"} ikona="🔺" styl={styl}>
+        {x.piramida.map((p) => (
+          <View key={p.nazwa} style={{ marginTop: p.szczebel > 1 ? 6 : 0 }}>
+            <Text style={[st.tekst, { fontWeight: "800" }]}>{p.szczebel}. {p.nazwa}</Text>
+            <Text style={st.maly}>{p.opis}</Text>
+          </View>
+        ))}
       </Sekcja>
       <Sekcja tytul="Nawyki z gry" ikona="✨" styl={styl}>
         {x.nawyki.map((n) => <WierszDanych key={n.nazwa} etyk={n.nazwa} wart={n.ma ? "nabyty" : `${Math.min(n.licz, n.prog)}/${n.prog} meczów`} kolor={n.ma ? "#3fd47f" : undefined} />)}
