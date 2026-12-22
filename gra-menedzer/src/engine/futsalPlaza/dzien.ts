@@ -27,6 +27,9 @@ import { artykulFP } from "./prasa";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
+/** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
+export const ZMECZENIE_TURNIEJU = { ocena: 0.2, kondycja: 4 };
+const dniMiedzy = (a: string, b: string) => { const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 864e5); };
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
 const scisly = () => !!(globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle;
 
@@ -131,9 +134,11 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   const lam = ({ N: 0.85, P: 0.5, O: 0.22, BR: 0.02 } as Record<string, number>)[z.poz] ?? 0.4;
   let g = 0; for (let i = 0; i < nasz; i++) if (r.szansa(Math.min(0.6, lam / 3 * (L.dysc === "plaza" ? 1.2 : 1) * (minuty / 30)))) g++;
   const a = Math.min(nasz - g, r.szansa(0.3) ? 1 : 0);
+  // 2.1.19 (P138): turniej plażowy — kolejne mecze zjazdu dzień po dniu (bez pełnej regeneracji): zmęczenie rośnie, forma spada (model)
+  const seria = L.dysc === "plaza" && u.seria && dniMiedzy(u.seria.data, L.terminy[kol]) <= 1 ? u.seria.n + 1 : 0; if (L.dysc === "plaza") u.seria = { data: L.terminy[kol], n: seria };
   u.ostatni = { kol, a: mecz.a, b: mecz.b, gole: g }; // 2.1.19 (H46)
   u.mecze++; u.gole += g; u.asysty += Math.max(0, a); u.minuty += minuty; u.zarobek += u.zwrot;
-  const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6) * 10) / 10));
+  const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6 - ZMECZENIE_TURNIEJU.ocena * seria) * 10) / 10));
   u.oceny += ocena; if (ocena >= 8.5) u.mvp++;
   if (r.szansa(0.09)) { u.zolte++; if (L.dysc === "plaza" ? u.zolte === 2 || u.zolte >= 4 : u.zolte % 3 === 0) u.pauza = 1; }
   if (r.szansa(0.012)) { u.czerwone++; u.pauza = (u.pauza ?? 0) + 1; }
@@ -144,6 +149,7 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   logB(s, osobaB(s, z.id), 31, L.dysc === "futsal" ? "🥅" : "🏖", tekstFP(s, L.dysc === "plaza" && r.szansa(0.5) ? "mecz_plaza" : "mecz", `m|${z.id}|${L.key}|${kol}`, { imie: pelne(z), druzyna: u.druzyna, rywal, wynik, gole_t, ocena: String(ocena).replace(".", ","), minuty, liga: L.nazwa, dysc_m: L.dysc === "futsal" ? "Futsal" : "Plaża" }), g >= 2 ? 2 : 1);
   const temp = L.dysc === "plaza" ? temperaturaPlazy(s, L.terminy[kol]) : undefined; // 2.1.19 (H43)
   if (temp !== undefined && upal(temp)) logB(s, osobaB(s, z.id), 31, "🌡", `Upał na plaży (${temp} °C) — ${pelne(z)} kończy mecz wyraźnie bardziej zmęczony.`, 1);
+  if (seria) z.kondycja = Math.max(0, (z.kondycja ?? 100) - ZMECZENIE_TURNIEJU.kondycja * seria);
   poMeczuRozwoj(s, z, o, L.dysc, minuty, sezonDaty(dataB(s)), !!flagi.mecz11Jutro && z.klubId === s.mojKlub, temp);
 }
 

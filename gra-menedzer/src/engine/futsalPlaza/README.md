@@ -387,6 +387,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P137 — czerwona kartka na plaży**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.8 (wykluczonego zastępuje rezerwowy po 2 min czystej gry albo wcześniej po golu rywala w przewadze; wykluczenie w przerwie / przed dogrywką — kolejna część w osłabieniu); Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 10 ust. 5 (2 min osłabienia) i ust. 6 (trzecia jednoczesna czerwona — przerwanie, walkower 0:5). Wpływ na wynik działa od 2.1.16 (`CZERWONA_FP`, los „czerwona”); tu: `czerwonePlaza`, `uzupelnienie`, przepis w Zasadach.
 
+- **P138 — turniej plażowy i zmęczenie**: format rozgrywek plażowych — zjazdy (piątek–niedziela, po 3 kolejki) w Ekstraklasie i 1 Lidze (2.0.6; regulamin 2026 — PZPN II/29: terminy ustala Komisja, art. 3 ust. 3–4), turniej finałowy MP (3 dni, H4), Puchar (1 dzień, H3). MODEL GRY: kolejne mecze zjazdu dzień po dniu bez pełnej regeneracji — za każdy kolejny dzień serii −0,2 oceny meczowej i −4 kondycji (`ZMECZENIE_TURNIEJU`, nowe pole opcjonalne `seria`); los meczów bez zmian.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

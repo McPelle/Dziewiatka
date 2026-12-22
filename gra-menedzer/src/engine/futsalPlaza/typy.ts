@@ -10,7 +10,8 @@ export interface UdzialFP {
   dysc: Dyscyplina; druzyna: string; ligaKey: string; ligaNazwa: string; sezon: number; od: number; do?: number;
   mecze: number; gole: number; asysty: number; zolte: number; czerwone: number; minuty: number; oceny: number; opuszczone: number; zwrot: number; zarobek: number; mvp: number; pauza?: number; miejsce?: number;
   uprawnionyOd?: string;
-  ostatni?: { kol: number; a: number; b: number; gole: number }; // 2.1.19 (H46): ostatni mecz osoby (relacja tekstowa)                  // 2.1.19 (H33): uprawnienie w Extranecie od otwarcia okna (dołączenie poza oknem)
+  ostatni?: { kol: number; a: number; b: number; gole: number };
+  seria?: { data: string; n: number }; // 2.1.19 (P138): kolejne mecze turnieju plażowego dzień po dniu // 2.1.19 (H46): ostatni mecz osoby (relacja tekstowa)                  // 2.1.19 (H33): uprawnienie w Extranecie od otwarcia okna (dołączenie poza oknem)
 }
 export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean; turniej?: string /* 2.1.19: mecz turnieju reprezentacji (swiat.ts) */ }
 export interface OsobaFP {

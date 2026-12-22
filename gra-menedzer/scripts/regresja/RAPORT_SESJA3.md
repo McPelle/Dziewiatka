@@ -351,3 +351,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** trzy jednoczesne czerwone nie występują w modelu streszczonym (najwyżej jedna czerwona drużyny w meczu) — reguła gotowa.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P138 — format turnieju plażowego i zmęczenie między meczami
+- **Zrobione:** seria meczów plażowych w graOsoby (dzien.ts), ZMECZENIE_TURNIEJU; testy: sekcja 100, 66–69/77/82, latka206b.
+- **Źródło:** format zjazdów i turniejów — regulamin 2026 (II/29) + model 2.0.6.
+- **Model gry:** wielkość kary oceny i kondycji.
+- **Ryzyka:** ocena osoby w zjeździe niższa niż wcześniej — wpływ na nagrody indywidualne (progi ocen) do obserwacji.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
