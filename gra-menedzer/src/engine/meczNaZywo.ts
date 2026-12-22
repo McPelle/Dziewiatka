@@ -58,7 +58,7 @@ import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski
 import { wMiejscowosci } from "./audyt2026/miejsce";
 import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // 2.1.10: charakter — ten sam mnożnik kartek co mecz w tle i z raportem; 2.1.11: styl gry i rytuał (te same funkcje)
 import { rytualyPrzedMeczem, tekstRytualuTunel } from "./tozsamosc/przedmecz"; // 2.1.11: rytuały w relacji z tunelu
-import { bezProbyGry, bramkarz8s, kartkaPoKorzysci, kartkaPrzyKarnym, tekstKartkiPoKorzysci, odliczanie5s, opiekaPoFaulu, powodCzerwonej, powodZoltej, POWOD_KOSZULKA, tekst8s, tekstOdliczania, tekstOpieki, zdjecieKoszulki } from "./przepisyIfab/sytuacje"; // P13–P14, P8 (wspólne z mecz.ts)
+import { bezProbyGry, bramkarz8s, kartkaZaGreNaCzas, kartkaPoKorzysci, kartkaPrzyKarnym, tekstKartkiPoKorzysci, odliczanie5s, opiekaPoFaulu, powodCzerwonej, powodZoltej, POWOD_KOSZULKA, tekst8s, tekstOdliczania, tekstOpieki, zdjecieKoszulki } from "./przepisyIfab/sytuacje"; // P13–P14, P8 (wspólne z mecz.ts)
 import { kluczMinuty, przebiegKarnego, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty, type WynikKopniecia } from "./przepisyIfab"; // P1–P4: Przepisy 8, 12–16 (wspólne z mecz.ts)
 import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
@@ -647,7 +647,7 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
         gol = true;
       }
     } else if (st) {
-      const celny = rnd() < 0.3 + xgB * 0.8;
+      const celny = rnd() < (0.3 + xgB * 0.8) * zSzczebla(KAL.celne.naZywoSzczebla, m.poziom); // 2.1.23: celne wg szczebla (gole bez zmian — strzał niebramkowy)
       const slupek = !celny && szansa(0.07);
       if (celny) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.18 + xgB); ocena(m, st.id, 0.05); sek.push({ x: X(99), y: wBramce(szansa(0.3)), h: los(0, 0.8), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.45)) m.staty.rozne[i]++; }
       else if (slupek) { m.staty.slupki[i]++; { const go = szansa(0.3); sek.push({ x: X(100), y: go ? los(46, 54) : szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.5, hk: go ? 2.44 : los(0.3, 2.2), zdarzenie: "slupek" }); } }
@@ -768,14 +768,16 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
       // P8 (Przepis 12): pełna lista powodów napomnień — ten sam model co mecz symulowany (engine/przepisyIfab/sytuacje)
       const roz = z === m.dom ? m.gd - m.gg : m.gg - m.gd;
       const pk = powodZoltej(`ifab|kartka|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${id}`, { prowadziKoncowka: roz > 0 && m.min >= 70 });
-      const powodK = moje && okr === "czas" && szansa(0.4) ? "gra na czas" : pk.tekst;
+      // 2.1.23 (Przepis 12.3 / 7.3): drużyna grająca na czas — gracz (okrzyk) albo trener AI (czasMn > 1, hak aiKlubu/graNaCzas,
+      // gdy moduł jest) — 40% jej żółtych to „gra na czas”, a dajKartke dolicza za nią DOLICZ.naCzas. Hasz meczu — strumień RNG bez zmian.
+      const powodK = czasMn > 1 && kartkaZaGreNaCzas(`ifab|czas|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minZap}|${id}`) ? "gra na czas" : pk.tekst;
       if (pk.faul && powodK !== "gra na czas") { faulPrzedKartka(s, m, z); kartkaZaFaul = true; }
       dajKartke(s, m, z, id, minZap, minTxt, "zolta", powodK);
       if (pk.faul && powodK !== "gra na czas" && kartkaPoKorzysci(`ifab|kor|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minZap}|${id}`, sL.korzysc)) { // P6 (Przepis 5.3)
         const fz = z === m.dom ? m.gosc : m.dom; const tk = tekstKartkiPoKorzysci(dopKlubu(s.kluby[fz.klubId].nazwa));
         (m.przepisy ??= []).push({ min: minZap, klubId: fz.klubId, zawodnikId: id, opis: tk }); m.komentarz.unshift({ min: minTxt, typ: "info", strona: fz === m.dom ? "dom" : "gosc", tekst: `👐 Sędzia puścił korzyść — ${tk}.` });
       }
-    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn)) {
+    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * zSzczebla(KAL.kartkiNaZywo.czerwoneKorektaSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn)) {
       faulPrzedKartka(s, m, z);
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * mnoznikKartekCharakteru(p) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       const pc = powodCzerwonej(`ifab|kartka|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${czerw}`); kartkaZaFaul = pc.faul; // P8 (Przepis 12): powody wykluczenia

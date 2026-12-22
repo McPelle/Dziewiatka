@@ -44,8 +44,15 @@ export interface KalibracjaSilnika {
     czerwonaNaMinute: number;
     /** Waga wyboru zawodnika JUŻ z żółtą kartką do kolejnego faulu z kartką (gra ostrożniej) — wcześniej 1. */
     ostroznoscPoZoltej: number;
+    czerwoneKorektaSzczebla: readonly number[];
     ostroznoscSzczebla: readonly number[];
   };
+  /** 2.1.23: strzały celne (statystyka meczu, nie wpływa na gole) per szczebel — mecz symulowany: mnożnik współczynnika celnych
+   *  z oczekiwanych goli; na żywo: mnożnik szansy, że niebramkowy strzał jest celny (obrona). Ekstraklasa wg oficjalnych
+   *  podsumowań kolejek 2024/25 (ok. 8,8 celnych na mecz); niższe szczeble bez źródła — bez zmian (1). */
+  celne: { symSzczebla: readonly number[]; naZywoSzczebla: readonly number[] };
+  /** 2.1.23: strzały drużyny w meczu symulowanym = 4·λ + stała (pomiar meczu na żywo: 7,8 na Ekstraklasie, 7,6 w okręgówce). */
+  strzalyStale: number;
   urazy: {
     /** Szansa urazu meczowego na drużynę na mecz (przed mnożnikami boiska/pogody/sztabu) — wcześniej 0.09. UEFA ECIS:
      *  ~0,4–0,5 urazu (time-loss) na drużynę na mecz, z czego ~60% trwa > 3 dni; gra modeluje tylko te poważniejsze. */
@@ -104,18 +111,25 @@ export const KALIBRACJA: KalibracjaSilnika = {
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
   kartki: {
     zolteBaza: 0.16,
-    zolteSzczebla: [1.35, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85],
+    zolteSzczebla: [1.02, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85],
     czerwonaBezposrednia: 0.0045,
     drugaZolta: 0.03,
-    czerwoneSzczebla: [1, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
+    czerwoneSzczebla: [0.92, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {
-    zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
+    zolteSzczebla: [1.02, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
     czerwonaNaMinute: 0.00052, // P52: bezpośrednie czerwone jak w meczu symulowanym (czerwonaBezposrednia × szczebel) — było 0,0003 (o ~45% mniej)
     ostroznoscPoZoltej: 0.25,
-    ostroznoscSzczebla: [0.9, 1.1, 1.2, 1.3, 1.6, 1.7, 2.2, 2.3, 2.4], // 2.1.19: druga żółta na żywo jak w meczu symulowanym na każdym szczeblu (pomiar 300 meczów/szczebel; niżej mniej żółtych → rzadziej ten sam ukarany)
+    /** 2.1.23: korekta bezpośrednich czerwonych na żywo per szczebel (Ekstraklasa wg danych ligi; niższe bez zmian). */
+    czerwoneKorektaSzczebla: [0.62, 1, 1, 1, 1, 1, 1, 1, 1],
+    ostroznoscSzczebla: [0.7, 1.1, 1.2, 1.3, 1.6, 1.7, 2.2, 2.3, 2.4], // 2.1.19: druga żółta na żywo jak w meczu symulowanym na każdym szczeblu (pomiar 300 meczów/szczebel; niżej mniej żółtych → rzadziej ten sam ukarany)
   },
+  // 2.1.23 (KROK 0): Ekstraklasa — oficjalne podsumowania kolejek PKO BP Ekstraklasy 2024/25 (ekstraklasa.org): żółte dla zawodników
+  // 463 w 14 kolejkach (126 meczów, 3,67/mecz), czerwone 21 w 14 kolejkach (0,17/mecz), strzały celne 958 w 12 kolejkach
+  // (108 meczów, 8,87/mecz). Szczebel 1 tabel zolteSzczebla / czerwoneSzczebla / celne dostrojony do tych wartości; niższe bez zmian.
+  strzalyStale: 7.7,
+  celne: { symSzczebla: [1.65, 1, 1, 1, 1, 1, 1, 1, 1], naZywoSzczebla: [0.68, 1, 1, 1, 1, 1, 1, 1, 1] },
   urazy: {
     meczBaza: 0.18,
     naZywoNaMinute: 0.0016,

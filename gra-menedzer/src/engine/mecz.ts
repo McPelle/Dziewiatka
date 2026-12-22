@@ -988,8 +988,8 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   if (zZdarzeniami) {
     const sumD = sd.atak + sd.obrona, sumG = sg.atak + sg.obrona;
     const posD = Math.max(28, Math.min(72, Math.round(50 + (sumD - sumG) * 1.1 + efD.posiadanie - efG.posiadanie + kD.posiadanie))); // + taktyka (krótkie podania, pressing) i przewaga w środku pola
-    const strz = (lam: number, g: number) => Math.max(g, Math.round(lam * 4 + los(-1, 2)));
-    const celne = (lam: number, g: number) => Math.max(g, Math.round(g + lam * 1.4));
+    const strz = (lam: number, g: number) => Math.max(g, Math.round(lam * 4 + KALIBRACJA.strzalyStale + los(-1, 2))); // 2.1.23: liczba strzałów jak na żywo (Ekstraklasa ~28,6/mecz wg podsumowań kolejek 2024/25)
+    const celne = (lam: number, g: number) => Math.max(g, Math.round(g + lam * 1.4 * zSzczebla(KALIBRACJA.celne.symSzczebla, pozMeczu))); // 2.1.23: Ekstraklasa wg danych ligi
     const roz = (lam: number) => Math.max(0, Math.round(lam * 2.3 + los(-1, 2)));
     const strzD = strz(lamD, gd), strzG = strz(lamG, gg);
     const celD = celne(lamD, gd), celG = celne(lamG, gg);

@@ -111,3 +111,7 @@ export function kartkaPrzyKarnym(rodzaj: string, dogso: boolean): { typ: "zolta"
   // obiecująca akcja przerwana próbą gry piłką w polu karnym — bez kartki; napomnienie tylko za faul nierozważny
   return { typ: "zolta", powod: proba ? "faul nierozważny" : rodzaj === "trzymanie" ? "przytrzymywanie przerywające obiecującą akcję" : "faul przerywający obiecującą akcję" };
 }
+
+/** 2.1.23 (Przepis 12.3): żółta drużyny aktywnie grającej na czas (gracz: okrzyk „Gramy na czas”; trener AI: aiKlubu/graNaCzas)
+ *  ma powód „gra na czas” z prawdopodobieństwem 40% (model gry, jak dotąd dla gracza) — ta sama reguła dla gracza i AI. */
+export const kartkaZaGreNaCzas = (klucz: string) => u01(`${klucz}|gnc`) < 0.4;

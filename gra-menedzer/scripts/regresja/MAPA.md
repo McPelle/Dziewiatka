@@ -75,6 +75,13 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.23
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Trenerzy rywali grający na czas dostają za to żółte kartki i doliczony czas tak samo jak Twoja drużyna | `parytet-trybow (74)` [łańcuch] |
+| 2 | Ekstraklasa jak w rzeczywistości: liczba żółtych i czerwonych kartek oraz celnych strzałów w meczu zgodna z… | `parytet-trybow (74)` [łańcuch] |
+
 ## 2.1.22
 
 | # | Nowość (skrót) | Kontrola |

@@ -3230,6 +3230,27 @@ async function sekcja74PrzepisyIfab() {
     ok(kk >= 0 && !!ev && ur?.typ === "wstrząśnienie mózgu" && (ur.do - ur.od) === og.dni && og.dni >= 7 && og.dni <= 15 && (z?.kontuzja ?? 0) >= 1 && dol === 2.5 && /tekstOcenyGlowy\(wraca, m\.poziom\)/.test(bk("src/engine/lista2Reszta/naZywo.ts")),
       `P15: podejrzenie wstrząśnienia w meczu symulowanym = prawdziwy uraz (${og.dni} dni, zakres 7–15 jak na żywo, fazy powrotu z urazy.nadajUraz), czas doliczony 2,5 min bez podwójnego liczenia`);
   }
+  // N) 2.1.23: gra na czas (Przepis 12.3 / 7.3) tak samo dla gracza i trenera AI; Ekstraklasa — kartki i strzały celne wg danych ligi
+  {
+    const SY = await import("../../src/engine/przepisyIfab/sytuacje");
+    const { KALIBRACJA } = await import("../../src/engine/kalibracja");
+    const { zagrajMeczTla } = await import("../../src/engine/silnikSymulacja/meczTla");
+    const { wynikDoRelacji } = await import("../../src/engine/zdarzeniaKompakt");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const kn = bk("src/engine/meczNaZywo.ts"); let n = 0; for (let i = 0; i < 20000; i++) if (SY.kartkaZaGreNaCzas(`t74n|${i}`)) n++;
+    ok(/const powodK = czasMn > 1 && kartkaZaGreNaCzas\(/.test(kn) && !/moje && okr === "czas" && szansa\(0\.4\)/.test(kn) && /powod === "gra na czas" \? DOLICZ\.naCzas/.test(kn) && Math.abs(n / 20000 - 0.4) < 0.015,
+      `gra na czas: powód żółtej „gra na czas” (${(100 * n / 20000).toFixed(1)}% kartek drużyny grającej na czas) i doliczony czas (DOLICZ.naCzas) dla każdej drużyny grającej na czas — gracz (okrzyk) i trener AI (czasMn z aiKlubu/graNaCzas, gdy moduł jest)`);
+    const lg = s.ligi[0]; const KOP = JSON.stringify(s.zawodnicy), kol0 = s.kolejka; const a = [0, 0, 0, 0, 0, 0, 0, 0]; let nm = 0;
+    for (let i = 0; i < 120; i++) { const kk = Math.floor(i / 9) % lg.terminarz.length; s.kolejka = kk; const para = lg.terminarz[kk][i % lg.terminarz[kk].length]; if (!para) continue; const [d, g] = para;
+      const D = { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, G = { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+      const w1 = wynikDoRelacji(cisza(() => zagrajMecz(s, D, G, true, { domAtut: 1.1 }))); s.zawodnicy = JSON.parse(KOP);
+      const w2 = wynikDoRelacji(cisza(() => zagrajMeczTla(s, D, G, { domAtut: 1.1 }))); s.zawodnicy = JSON.parse(KOP);
+      for (const [j, w] of [[0, w1], [1, w2]] as const) { const zd = w.zdarzenia ?? []; a[j] += zd.filter((e: any) => e.typ === "zolta").length; a[2 + j] += zd.filter((e: any) => e.typ === "czerwona").length; a[4 + j] += (w.staty?.celne?.[0] ?? 0) + (w.staty?.celne?.[1] ?? 0); a[6 + j] += (w.staty?.strz?.[0] ?? 0) + (w.staty?.strz?.[1] ?? 0); }
+      nm++; }
+    s.kolejka = kol0; const v = a.map((x) => x / nm);
+    ok(v[0] > 3.1 && v[0] < 4.3 && v[1] > 3.1 && v[1] < 4.3 && v[2] < 0.32 && v[3] < 0.32 && v[4] > 7.8 && v[4] < 9.8 && v[5] > 7.8 && v[5] < 9.8 && v[6] > 24 && v[6] < 33 && v[7] > 24 && v[7] < 33 && KALIBRACJA.kartki.zolteSzczebla.slice(1).join() === "1.35,1.18,1.1,1.03,1,0.95,0.9,0.85",
+      `Ekstraklasa jak w danych ligi 2024/25 (ok. 3,7 żółtej, 0,17 czerwonej, 8,8 celnego strzału na mecz) — symulowany / na żywo (${nm} meczów): żółte ${v[0].toFixed(2)}/${v[1].toFixed(2)}, czerwone ${v[2].toFixed(2)}/${v[3].toFixed(2)}, celne ${v[4].toFixed(1)}/${v[5].toFixed(1)}, strzały ${v[6].toFixed(1)}/${v[7].toFixed(1)} (liga: 28,6); niższe szczeble bez zmian`);
+  }
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {

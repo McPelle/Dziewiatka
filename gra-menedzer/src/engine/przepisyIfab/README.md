@@ -207,3 +207,17 @@ Zdarzenia liczone z hasza meczu / ziarna meczu; strumień losowania wyniku się 
   do gry z modelu urazów, bez zmian w module zdrowia). `doliczony.minutyZZdarzen` nie liczy tej kontuzji drugi raz (2,5 min za ocenę).
 * Kalibracja na żywo II liga: `modelWyniku.NA_ZYWO.korekta[2]` 0,814 → 0,835 (symulator, 8 sezonów: 2,75 gola/mecz, norma 2,6–3,0).
   Szybki model bez zmian (korekta działa tylko w meczu minutowym).
+
+## 2.1.23 — gra na czas AI i Ekstraklasa wg danych ligi
+
+* **Gra na czas (Przepis 12.3 / 7.3)** — `meczNaZywo`: powód żółtej „gra na czas” (40%, `sytuacje.kartkaZaGreNaCzas`, hasz meczu)
+  dla każdej drużyny, której mnożnik `czasMn` > 1 — gracz (okrzyk) albo trener AI (hak `aiKlubu/graNaCzas.graNaCzasAI` ustawia
+  `czasMn`, gdy moduł jest scalony; bez niego zachowanie jak dotąd). `dajKartke` dolicza za taką kartkę `DOLICZ.naCzas`.
+* **Ekstraklasa — KROK 0**: oficjalne podsumowania kolejek PKO BP Ekstraklasy 2024/25 (ekstraklasa.org, „Podsumowanie N. kolejki”):
+  żółte dla zawodników 463 w 14 kolejkach (126 meczów → 3,67/mecz), czerwone 21 w 14 kolejkach (0,17/mecz), strzały celne 958
+  w 12 kolejkach (108 meczów → 8,87/mecz); gole sezonu 843 w 306 meczach (2,75). Pełnych sum sezonu dla kartek i strzałów liga nie
+  publikuje — wartości z próbki ok. 40% meczów sezonu. Dostrojony tylko szczebel 1 (`kalibracja`: `kartki.zolteSzczebla[0]`,
+  `kartki.czerwoneSzczebla[0]`, `kartkiNaZywo.zolteSzczebla[0]`, `czerwoneKorektaSzczebla[0]`, `ostroznoscSzczebla[0]`, `celne`);
+  pomiar 500 par: symulowany / na żywo — żółte 3,58 / 3,69, czerwone 0,19 / 0,16, celne 8,8 / 8,7. Niższe szczeble bez zmian.
+* **Strzały (parytet)** — mecz symulowany liczył ok. 12 strzałów na mecz wobec ok. 27 na żywo (oficjalnie Ekstraklasa 3093 strzały
+  w 12 kolejkach = 28,6/mecz). Teraz strzały drużyny = 4·λ + `kalibracja.strzalyStale` (7,7, z pomiaru meczu na żywo) — 27,1 / 27,4.
