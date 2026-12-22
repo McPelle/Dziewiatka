@@ -69,6 +69,7 @@ export function widokFP(s: StanGry, zid: string) {
     przeniesienie: przeniesienieNa11(z, o), // H42
     prasa: prasaDoUI(o), // H45
     profil: { futsal: profilFP(o, "futsal"), plaza: profilFP(o, "plaza") }, // P130
+    urazy: (o as { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina }[] } | undefined)?.urazyFP ?? [], uraz: z.uraz ? { typ: z.uraz.typ, doDnia: z.uraz.do } : undefined, // P132
     stroj: { wybrany: strojOsoby(o), opcje: STROJ_FP, kolory: KOLORY_FP }, // H49
     glowna: glowna(o), bezKlubu: !z.klubId || !s.kluby[z.klubId], kariera11: { mecze: z.meczeKariera ?? z.mecze ?? 0, gole: z.goleKariera ?? z.gole ?? 0 },
     klauzula: NAZWA_KLAUZULI[klauzula(s, z)], kodKlauzuli: klauzula(s, z), sekcjaFutsalu: sekcjaFutsalu(s, z.klubId),

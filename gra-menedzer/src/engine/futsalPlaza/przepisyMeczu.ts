@@ -149,3 +149,15 @@ export function imprezaMasowa(dysc: Dyscyplina, udostepnioneMiejsca: number, mlo
   if (mlodziezowe) return { masowa: false, prog, powod: "zawody dzieci i młodzieży — poza ustawą" };
   return udostepnioneMiejsca >= prog ? { masowa: true, prog, powod: `${udostepnioneMiejsca} miejsc ≥ ${prog} — masowa impreza sportowa` } : { masowa: false, prog, powod: `${udostepnioneMiejsca} miejsc < ${prog} — nie jest imprezą masową` };
 }
+
+// ——— P132: ubezpieczenie NNW i urazy w hali i na plaży ———
+// Piłka plażowa 2026 (PZPN II/29 art. 6 ust. 6): zawodnik musi mieć ważny dokument tożsamości i ubezpieczenie NNW — inaczej nie zostaje dopuszczony
+// do turnieju; art. 14 ust. 3 — drużyna ma ubezpieczenie od wszystkich ryzyk udziału. Regulamin Futsal Ekstraklasy art. 22.4 — klub ma polisę
+// obejmującą wszystkie ryzyka udziału w rozgrywkach, gospodarz — OC organizatora; osobnego wymogu NNW zawodnika w futsalu nie znaleziono.
+// Gra: uraz z hali i plaży to ten sam uraz zawodnika (z.uraz — wspólny dla piłki 11-osobowej, nadajUraz z urazy.ts) + dziennik urazów
+// drugiej dyscypliny w zakładce. MODEL GRY: NNW na plaży zapewnia drużyna (zgłoszenie zawodnika = polisa).
+export const UBEZPIECZENIE = { plaza: { nnwZawodnika: true, dokument: true }, futsal: { polisaKlubu: true, ocGospodarza: true, nnwZawodnika: false } };
+dodaj({ kod: "P132", dysc: "obie", tresc: "Ubezpieczenie: na plaży zawodnik bez ważnego dokumentu tożsamości i ubezpieczenia NNW nie zostaje dopuszczony do turnieju; w futsalu klub ma polisę od wszystkich ryzyk udziału w lidze, a gospodarz — OC organizatora. Uraz z hali lub plaży to ten sam uraz, który wyklucza z gry w piłkę 11-osobową." });
+export function dopuszczenieNaPlaze(dokument: boolean, nnw: boolean): { ok: boolean; powod: string } {
+  if (!dokument) return { ok: false, powod: "brak ważnego dokumentu tożsamości" }; if (!nnw) return { ok: false, powod: "brak ubezpieczenia NNW" }; return { ok: true, powod: "dokument i NNW w porządku" };
+}

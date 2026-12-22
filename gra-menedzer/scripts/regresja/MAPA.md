@@ -786,6 +786,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 42 | Hala i plaża: profil — statystyki futsalu i plaży osobno od piłki 11-osobowej: minuty, gole i asysty na 40 min (plaża — na 36), najlepszy sezon (P130) | `parytet-trybow (100)` [łańcuch] |
 | 43 | Hala i plaża: zgodność z WSPOLNE_ZASADY — liczby przepisowe futsalu i plaży tylko z jednego modułu (PRZEPIS_1), widok 3D bez kształtów zastępczych, stroje 3D tylko przez agenta 4K (przegląd) | `parytet-trybow (100)` [łańcuch] |
 | 44 | Hala i plaża: bezpieczeństwo — mecz w hali od 300 udostępnionych miejsc (arena plażowa od 1000) to masowa impreza sportowa wg ustawy; zawody młodzieży poza ustawą (P131) | `parytet-trybow (100)` [łańcuch] |
+| 45 | Hala i plaża: zdrowie — uraz z hali i plaży to wspólny uraz zawodnika (wyklucza też z 11-osobowej) + dziennik urazów; plaża bez NNW i dokumentu — brak dopuszczenia (P132) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

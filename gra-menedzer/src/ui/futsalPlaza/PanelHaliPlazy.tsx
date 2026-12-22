@@ -374,6 +374,11 @@ function Historia({ w, styl, s, zid, akcja }: { w: WidokFP; styl?: object; s: St
           <Text style={[st.maly, { marginTop: 4 }]}>Razem w tym sezonie: około +{PL(w.przeniesienie.wkladOVR, 2)} OVR na Twojej pozycji — hala i plaża rozwijają te same umiejętności, z których korzystasz na boisku.</Text>
         </Sekcja>
       ) : null}
+      <Sekcja tytul="Zdrowie — hala i plaża" ikona="🩺" styl={styl}>
+        <WierszDanych pierwszy etyk="Teraz" wart={w.uraz ? `${w.uraz.typ} — wyklucza też z gry w piłkę 11-osobową` : "zdrowy"} kolor={w.uraz ? "#ff6470" : "#3fd47f"} />
+        {w.urazy.slice(0, 8).map((u, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {u.dysc === "futsal" ? "Hala" : "Plaża"}: {u.typ} (ok. {u.dni} dni)</Text>)}
+        <Text style={[st.maly, { marginTop: 4 }]}>Na plaży zgłoszenie do drużyny obejmuje ubezpieczenie NNW — bez niego i bez dokumentu nie zagrasz w turnieju.</Text>
+      </Sekcja>
       <Sekcja tytul="Kariera dwutorowa" ikona="🔀" styl={styl}>
         <WierszDanych pierwszy etyk="Piłka 11-osobowa" wart={`${w.kariera11.mecze} meczów · ${w.kariera11.gole} goli`} />
         <WierszDanych etyk="Futsal" wart={`${h.futsal.mecze} meczów · ${h.futsal.gole} goli${w.glowna === "futsal" ? " · dyscyplina główna" : ""}`} />

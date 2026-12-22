@@ -377,6 +377,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P131 — bezpieczeństwo, impreza masowa**: Ustawa z 20.03.2009 o bezpieczeństwie imprez masowych (t.j. Dz.U. 2023 poz. 616), art. 3 pkt 3 — masowa impreza sportowa: co najmniej 1000 miejsc na stadionie / obiekcie niebędącym budynkiem / terenie otwartym, co najmniej 300 w hali sportowej lub innym budynku; art. 3 pkt 1 — wyłączenia (m.in. zawody dzieci i młodzieży, osób niepełnosprawnych, imprezy w szkołach). Gra: `imprezaMasowa` (pojemność obiektu z obiekty.ts — model), wiersz „Bezpieczeństwo” przy drużynie. Szczegółowe obowiązki organizatora (zezwolenie, służby) — tylko jako informacja, bez wymyślonych liczb.
 
+- **P132 — ubezpieczenie i urazy**: piłka plażowa 2026 — PZPN II/29 art. 6 ust. 6 (bez ważnego dokumentu tożsamości i ubezpieczenia NNW zawodnik nie zostaje dopuszczony do turnieju), art. 14 ust. 3 (drużyna ubezpieczona od wszystkich ryzyk udziału); Regulamin Futsal Ekstraklasy art. 22.4 (polisa klubu od wszystkich ryzyk udziału, OC gospodarza); osobnego wymogu NNW zawodnika w futsalu nie znaleziono. Gra: uraz z hali i plaży to ten sam uraz zawodnika (`z.uraz` — nadajUraz z urazy.ts, wspólny z piłką 11-osobową; zdrowie — obszar sesji 2, bez zmian) + dziennik urazów drugiej dyscypliny (`urazyFP`, nowe pole opcjonalne) w Historii → „Zdrowie — hala i plaża”; `dopuszczenieNaPlaze`. MODEL GRY: NNW na plaży zapewnia drużyna przy zgłoszeniu.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

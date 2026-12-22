@@ -51,6 +51,7 @@ export function poMeczuRozwoj(s: StanGry, z: Zawodnik, o: OsobaFP, dysc: Dyscypl
   const p = (dysc === "futsal" ? 0.007 : 0.006) * (z.podatnosc ?? 1) * (mecz11Jutro ? 2 : 1) * ((z.kondycja ?? 100) < 50 ? 1.6 : 1);
   if (!z.uraz && r.szansa(p)) {
     const u = losujUraz(s, z, { lekki: true }); const typ = urazNawierzchni(s, z, dysc, u.typ, o.licz[dysc]); nadajUraz(s, z, typ, Math.min(u.dni, 21)); // 2.1.19 (H43): opis wg nawierzchni
+    { const x = o as OsobaFP & { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina }[] }; (x.urazyFP ??= []).unshift({ d: s.licznikDni ?? 0, typ, dni: Math.min(u.dni, 21), dysc }); if (x.urazyFP.length > 20) x.urazyFP.length = 20; } // P132: dziennik urazów hali i plaży (uraz — wspólny z.uraz)
     logB(s, osobaB(s, z.id), 31, "🚑", tekstFP(s, "uraz", `ur|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }) + ` (${typ}, ok. ${Math.min(u.dni, 21)} dni)`, 3);
   }
 }

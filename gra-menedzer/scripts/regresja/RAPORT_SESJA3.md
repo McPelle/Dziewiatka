@@ -311,3 +311,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** nie sprawdzono nowszego tekstu jednolitego po 2023.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P132 — ubezpieczenie NNW i urazy halowe we wspólnej historii zdrowia
+- **Zrobione:** dziennik urazyFP (rozwoj.ts), UBEZPIECZENIE, dopuszczenieNaPlaze, sekcja Zdrowie w Historii; test w sekcji 100.
+- **Źródło:** PZPN II/29 z 19.02.2026 art. 6 ust. 6, art. 14 ust. 3; Regulamin FE art. 22.4.
+- **Model gry:** NNW zapewniane przez drużynę.
+- **Ryzyka:** licznik urazów kariery (z.urazy) prowadzi moduł zdrowia (sesja 2) — tu nie zmieniany.
+- **Zgodność z WSPOLNE_ZASADY:** OK (zdrowie — tylko odczyt wspólnego urazu, bez zmian w module sesji 2)
+- **Commit:** commit z kodem punktu w tytule

@@ -3788,6 +3788,9 @@ async function sekcja100HalaSesja3() {
       const f = FP.profilFP(o, "futsal"), p2 = FP.profilFP(o, "plaza");
       ok(f.mecze === 20 && f.gole === 10 && f.minuty === 600 && f.golePerOkres === 0.67 && f.najlepszySezon?.druzyna === "A" && p2.mecze === 4 && p2.golePerOkres === 1.5 && p2.okresMin === 36, "P130 — profil: futsal osobno od plaży i piłki 11-osobowej — mecze, minuty, gole na 40 min (plaża — na 36), najlepszy sezon"); }
     ok(FP.imprezaMasowa("futsal", 300).masowa && !FP.imprezaMasowa("futsal", 299).masowa && !FP.imprezaMasowa("plaza", 999).masowa && FP.imprezaMasowa("plaza", 1000).masowa && !FP.imprezaMasowa("futsal", 2000, true).masowa, "P131 — impreza masowa: hala od 300 miejsc, teren otwarty (arena plażowa) od 1000, zawody młodzieży — poza ustawą");
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.uraz = undefined; z.podatnosc = 50; const o: any = FS.osobaFP(s, z.id);
+      const { poMeczuRozwoj } = await import("../../src/engine/futsalPlaza/rozwoj"); for (let i = 0; i < 40 && !z.uraz; i++) { o.licz.plaza = i; poMeczuRozwoj(s, z, o, "plaza", 30, 2027, true, 33); }
+      ok(!!z.uraz && o.urazyFP?.[0]?.typ === z.uraz.typ && !FP.dopuszczenieNaPlaze(true, false).ok && !FP.dopuszczenieNaPlaze(false, true).ok && FP.dopuszczenieNaPlaze(true, true).ok, `P132 — uraz z plaży (${z.uraz?.typ}) to wspólny uraz zawodnika (z.uraz) + wpis w dzienniku hali i plaży; bez NNW albo dokumentu — brak dopuszczenia do turnieju`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
