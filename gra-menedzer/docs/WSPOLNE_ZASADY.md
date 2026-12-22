@@ -48,3 +48,4 @@ Liczby przepisowe trzymaj w jednym module (`przepisyIfab` — sesja 1), importuj
 - Po każdym etapie: przejrzyj OSTATNIE WYDANIE gry (https://mcpelle.github.io/Dziewiatka/) pod kątem błędów poza swoim obszarem i dopisz je do raportu w sekcji „Znalezione u innych”.
 - Wspólne testy (parytet, kalibracja, tsc) muszą być zielone dla CAŁEJ gry, nie tylko dla swoich sekcji — czerwony test cudzej sekcji też zgłaszasz.
 - Filmy gracza → wymiary i ujęcia testowe: `docs/FILMY_ANALIZA.md` (ta gałąź). Obowiązuje wszystkich, którzy robią grafikę, ruch, kamerę lub oprawę.
+- Decyzja gracza 22.12: wzorzec 1:1 = NOWSZE nagrania (Gra B, N1–N14). Starsze (Gra A, F1–F22) tylko jako dodatek tam, gdzie nowsze czegoś nie pokazują (deszcz, dzień z cieniem dachu, kontuzja, seria karnych, odbarwienie przy spalonym). Przy sprzeczności zawsze wygrywa Gra B.
