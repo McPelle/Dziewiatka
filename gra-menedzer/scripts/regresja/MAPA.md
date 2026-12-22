@@ -749,6 +749,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 5 | Hala: akademia — sekcja futsalu juniorów klubu z sekcją futsalu (kategorie MMP wg wieku, kadra 14, wymóg licencyjny S.01); junior gra MMP w drużynie „<klub> Futsal U-19” (H15) | `parytet-trybow (100)` [łańcuch] |
 | 6 | Hala i plaża: rozgrywki kobiet w tle — Ekstraliga futsalu kobiet (2 grupy po 6, ćwierćfinały II4–I1…, Final Four), I liga, Puchar Polski kobiet (od rundy wstępnej do finału w dwumeczu); plaża: Ekstraklasa, Puchar i MP kobiet (grupy 1-4-5 / 2-3-6 + Puchar) — tabele w zakładce „Świat” (H14) | `parytet-trybow (100)` [łańcuch] |
 | 7 | Hala: Liga Mistrzów UEFA w futsalu w tle — runda wstępna, Path A/B (4×4), 1/8 i 1/4 w dwumeczach, Final Four; mistrz Polski (2026/27: Piast Gliwice w prawdziwej grupie 5 Path B); zawodnik mistrza gra w Europie (H16) | `parytet-trybow (100)` [łańcuch] |
+| 8 | Plaża: Euro Winners Cup w tle od 2027 — 35 klubów, 9 grup, 1/8 … finał bez remisów; mistrz Polski w piłce plażowej z zawodnikiem osoby (H17) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

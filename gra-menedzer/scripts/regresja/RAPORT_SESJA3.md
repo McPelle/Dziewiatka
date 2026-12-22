@@ -50,3 +50,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** liczba drużyn (44), przydział do ścieżek, siła federacji, etykiety klubów zagranicznych, terminy od 2027/28, losowanie 1/4.
 - **Ryzyka:** rzeczywisty przebieg 2026/27 (Piast w 1/8 z Semey — tylko w wynikach wyszukiwania) nie jest odtwarzany — wynik symulowany; zwycięzca 2025/26 nieznany (etykieta „obrońca tytułu”).
 - **Commit:** commit z kodem punktu w tytule
+
+## H17 — Euro Winners Cup (plaża)
+- **Zrobione:** EWC w europa.ts, mistrzPolskiPlaza(); test w sekcji 100.
+- **Źródło:** beachsoccer.com (EWC 2026: daty, miejsce, grupy A–I); en.wikipedia (wtórne: 35 klubów, format).
+- **Model gry:** liczba klubów na kraj, awans 7 drugich, termin od 2027, siła, etykiety klubów.
+- **Ryzyka:** BSWW nie publikuje formalnych zasad kwalifikacji; format zmienia się co rok.
+- **Commit:** commit z kodem punktu w tytule

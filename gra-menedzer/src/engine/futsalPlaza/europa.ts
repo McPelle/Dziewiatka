@@ -66,3 +66,39 @@ zarejestruj({
   },
   osoba: (_s, _z, o, E) => { const pl = E.druzyny.findIndex((d) => d.polska); const u = o.udzial.futsal ?? o.historia.find((h) => h.dysc === "futsal" && h.sezon === E.sezon); return pl >= 0 && u && u.druzyna === E.druzyny[pl].nazwa ? pl : undefined; },
 });
+
+//  • H17 — Euro Winners Cup (BSWW, piłka nożna plażowa, kluby): beachsoccer.com — edycja 2026: 7–14.06.2026, Nazaré (Estádio do Viveiro),
+//    faza grupowa w grupach A–I, potem faza pucharowa; uczestnicy — kluby z lig krajowych (wg en.wikipedia „2026 Euro Winners Cup”, źródło
+//    wtórne: 35 klubów z 23 krajów, grupy po 4, od 1/8 finału). Edycja 2026 rozegrana przed startem gry (20.07.2026) — gra zaczyna od 2027.
+// MODEL GRY: 35 klubów (kraje z kilkoma klubami — model), 9 grup, do 1/8 zwycięzcy grup i 7 najlepszych drugich drużyn (regulamin BSWW
+// niepublikowany: „play-off dla słabszych drugich” uproszczony), 1/8, 1/4, półfinały, o 3. miejsce i finał; termin — tydzień od pierwszej
+// niedzieli czerwca; Polskę reprezentuje mistrz Polski w piłce plażowej z poprzedniego roku (turniej finałowy MP z gry).
+export const FEDERACJE_PLAZA = ["Portugalia", "Hiszpania", "Włochy", "Białoruś", "Ukraina", "Szwajcaria", "Francja", "Polska", "Niemcy", "Turcja", "Azerbejdżan", "Gruzja",
+  "Grecja", "Węgry", "Czechy", "Estonia", "Łotwa", "Litwa", "Mołdawia", "Rumunia", "Holandia", "Dania", "Anglia", "Norwegia"];
+export const EWC = { druzyn: 35, grup: 9, zDrugich: 7, wieleKlubow: { Portugalia: 3, Hiszpania: 3, Włochy: 3, Ukraina: 2, Szwajcaria: 2, Białoruś: 2, Francja: 2, Niemcy: 2 } as Record<string, number>, odRoku: 2027 };
+/** Mistrz Polski w piłce plażowej roku R (turniej finałowy MP z gry). */
+export function mistrzPolskiPlaza(s: StanGry, R: number): string | undefined {
+  const F = Object.values(stanFP(s).finaly ?? {}).find((x) => x.typ === "mp" && x.sezon === R && x.klasyfikacja.length); return F ? F.druzyny[F.klasyfikacja[0]].nazwa : undefined;
+}
+const niedzielaCzerwca = (R: number) => { const x = new Date(R, 5, 1); while (x.getDay() !== 0) x.setDate(x.getDate() + 1); return `${R}-06-${String(x.getDate()).padStart(2, "0")}`; };
+zarejestruj({
+  kod: "ewc", dysc: "plaza", rodzaj: "klubowe", tag: "europaFP", ikona: "⭐", organ: "Beach Soccer Worldwide (BSWW)",
+  nazwa: (R) => `Euro Winners Cup ${R}`,
+  edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); return y >= EWC.odRoku ? [{ sezon: y, od: `${y}-05-01` }] : []; },
+  druzyny: (s, R) => {
+    const r = losFP(s, "europaFP", "ewc", R, "druzyny"); const D: DruzynaT[] = [];
+    const sila = (k: string, n: number) => Math.round(86 - Math.max(0, FEDERACJE_PLAZA.indexOf(k)) * 1.3 - n * 4 + (r.f() - 0.5) * 8);
+    for (const k of FEDERACJE_PLAZA) for (let n = 0; n < (EWC.wieleKlubow[k] ?? 1); n++) {
+      if (k === "Polska") { const mp = mistrzPolskiPlaza(s, R - 1); D.push({ nazwa: mp ?? "Polska — mistrz", kraj: k, sila: sila(k, 0), polska: true }); continue; }
+      D.push({ nazwa: `${k} — ${n ? `${n + 1}. drużyna` : "mistrz"}`, kraj: k, sila: sila(k, n) });
+    }
+    return D.slice(0, EWC.druzyn);
+  },
+  etapy: (R) => { const d = niedzielaCzerwca(R); return [
+    { kod: "g", nazwa: "faza grupowa", data: d, typ: "grupy", grupa: 4, awans: 1, najlepsze: { miejsce: 2, ile: EWC.zDrugich }, neutralny: true, dni: [0, 1, 2] },
+    { kod: "r16", nazwa: "1/8 finału", data: d, typ: "ko", neutralny: true, dni: [3] },
+    { kod: "cf", nazwa: "ćwierćfinał", data: d, typ: "ko", neutralny: true, dni: [4] },
+    { kod: "f4", nazwa: "półfinały i finał", data: d, typ: "final4", neutralny: true, dni: [5, 6] },
+  ]; },
+  osoba: (_s, _z, o, E) => { const pl = E.druzyny.findIndex((d) => d.polska); const h = [...(o.udzial.plaza ? [o.udzial.plaza] : []), ...o.historia].find((x) => x.dysc === "plaza" && x.sezon >= E.sezon - 1); return pl >= 0 && h && h.druzyna === E.druzyny[pl].nazwa ? pl : undefined; },
+});

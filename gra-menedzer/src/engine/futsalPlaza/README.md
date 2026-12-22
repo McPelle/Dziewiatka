@@ -211,6 +211,11 @@ Moduł `europa.ts`, los `europaFP`.
 - Gra: mistrz Polski (2025/26 — Piast Gliwice; od 2027/28 — zwycięzca play-off Futsal Ekstraklasy z gry) startuje w Path B; zawodnik drużyny mistrza gra w Lidze Mistrzów (raport dnia, gablota).
 - MODEL GRY: liczba zgłoszeń (44: 16 Path A, 12 Path B, 12 w rundzie wstępnej — UEFA nie podaje stałej liczby), przydział federacji do ścieżek i siła (kolejność federacji `FEDERACJE_FUTSAL`), etykiety klubów zagranicznych „<kraj> — mistrz” (nazw nie wymyślamy; poza grupą Piasta 2026/27), mini-turnieje na obiekcie neutralnym, losowanie 1/4, pary półfinałów, terminy kolejnych sezonów (te same dni), mistrz Polski bez play-off w grze — ostatni znany.
 
+### Euro Winners Cup — piłka plażowa, kluby (H17)
+- Źródła: beachsoccer.com (BSWW) — Euro Winners Cup 2026: 7–14.06.2026, Nazaré (Estádio do Viveiro), faza grupowa w grupach A–I, potem faza pucharowa; en.wikipedia „2026 Euro Winners Cup” (źródło wtórne): 35 klubów z 23 krajów, grupy po 4, od 1/8 finału, kluby z lig krajowych. Edycja 2026 rozegrana przed startem gry (20.07.2026) — gra zaczyna od edycji 2027.
+- Gra: Polskę reprezentuje mistrz Polski w piłce plażowej z poprzedniego roku (turniej finałowy MP z gry); zawodnik tej drużyny gra w Nazaré (raport dnia, gablota).
+- MODEL GRY: 35 klubów (federacje z kilkoma klubami — model; nazw klubów zagranicznych nie wymyślamy — etykiety „<kraj> — mistrz”), 9 grup, do 1/8 zwycięzcy grup i 7 najlepszych drugich drużyn (regulaminu BSWW nie opublikowano — „play-off słabszych drugich” uproszczony), 1/8, 1/4, półfinały, o 3. miejsce, finał; termin — tydzień od pierwszej niedzieli czerwca; siła wg kolejności federacji `FEDERACJE_PLAZA` (model). Los `europaFP`.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
