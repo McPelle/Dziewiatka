@@ -18,6 +18,7 @@ import { pucharyDnia } from "./puchar";
 import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
 import { obsadaFP, sedziowieFP } from "./sedziowie";
+import { uprawnionyOd } from "./okna";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -88,12 +89,15 @@ function dolacz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
   const rok = roz.dysc === "futsal" && roz.format === "liga" ? sezonDaty(dt) : dt.getFullYear();
   const L = ligaFP(s, of.ligaKod, rok, s.kluby[z.klubId!]?.woj, { nazwa: of.druzyna, miasto: of.miasto });
   if (L.terminy[L.terminy.length - 1] < isoB(dt)) return "Te rozgrywki już się skończyły.";
+  // 2.1.19 (H33): uprawnienie w Extranecie tylko w oknie (FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem)
+  const odKiedy = uprawnionyOd(L, isoB(dt)); if (!odKiedy) return "Okno uprawnień w tym sezonie jest już zamknięte — wniosek możliwy w kolejnym sezonie.";
   const u: UdzialFP = { dysc: of.dysc, druzyna: of.druzyna, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: rok, od: dzienB(s), mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: of.zwrot, zarobek: 0, mvp: 0 };
+  if (odKiedy > isoB(dt)) u.uprawnionyOd = odKiedy;
   o.udzial[of.dysc] = u; const sez = sezonDaty(dt);
   (o.kluby[sez] ??= []).push(`${of.dysc}:${of.druzyna}`);
   o.oferty = o.oferty.filter((x) => x.dysc !== of.dysc);
   logB(s, osobaB(s, z.id), 31, "🤝", tekstFP(s, "dolacza", `dol|${z.id}|${L.key}`, { imie: pelne(z), druzyna: of.druzyna, liga: L.nazwa, miasto: of.miasto }), 2);
-  return `Dołączasz do drużyny ${of.druzyna} (${L.nazwa}).`;
+  return `Dołączasz do drużyny ${of.druzyna} (${L.nazwa})${u.uprawnionyOd ? ` — uprawnienie w Extranecie od ${u.uprawnionyOd} (okno)` : ""}.`;
 }
 /** Przyjęcie oferty (gracz). Bez prawa gry — wniosek o zgodę albo powód odmowy. */
 export function przyjmijOferteFP(s: StanGry, zid: string, id: string): string {
@@ -146,6 +150,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         const grajacy = gracze.filter((g) => (g.idx === a || g.idx === b) && L.terminy[k] >= wczoraj);
         const ok = grajacy.filter((g) => {
           const up = uprawnienie(s, g.z, L.dysc, g.u.druzyna);
+          if (g.u.uprawnionyOd && L.terminy[k] < g.u.uprawnionyOd) return false; // 2.1.19 (H33): jeszcze bez uprawnienia (okno)
           if (!up.moze || g.z.uraz || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; }
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
           if (flagi.mecz11 && g.z.klubId === s.mojKlub) {

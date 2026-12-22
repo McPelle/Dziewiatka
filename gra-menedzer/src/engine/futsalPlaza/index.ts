@@ -31,3 +31,4 @@ export { sedziowieFP, obsadaFP, sedziowieDoUI, SEDZIOWIE_FP, type SedziaFP, type
 export { licencjaDruzyny, licencjaLigi, KRYTERIA_LICENCJI, TERMINY_LICENCJI, type LicencjaFP } from "./licencja";
 export { obiektDruzyny, zgodnyZPrzepisem1, arenaStoi, PRZEPIS_1, type ObiektFP } from "./obiekty";
 export { budzetDruzyny, NAGRODY_REGULAMINOWE, type BudzetFP } from "./budzet";
+export { oknaLigi, uprawnionyOd, oknoOtwarte, type OknoFP } from "./okna";

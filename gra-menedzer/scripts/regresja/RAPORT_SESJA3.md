@@ -141,3 +141,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** sponsorzy, dotacja, premie, podróże, sędziowie niższych lig, koszty obiektów.
 - **Ryzyka:** budżet tylko informacyjny — nie zasila finansów klubu (finanse poza obszarem sesji).
 - **Commit:** commit z kodem punktu w tytule
+
+## H33 — okna rejestracyjne i transfery w futsalu (Extranet)
+- **Zrobione:** okna.ts (oknaLigi, uprawnionyOd), dzien.ts: dolacz i rozegrajLigi (uprawnienie od okna), widok i zakładka; testy: sekcja 100, sekcje 66–69/77/82 i latka206b zielone.
+- **Źródło:** Regulamin FE art. 9.3, 9.6; PZPN II/25 art. 10; PZPN VII/104 art. 4; PZPN II/29 z 19.02.2026 art. 5–6.
+- **Model gry:** okno zimowe FE, III liga ZPN, runda jesienna = połowa terminarza.
+- **Ryzyka:** zmiana zachowania (regulaminowa): oferty z 20 września do lig już grających dają grę dopiero od okna zimowego — mniej meczów w jesieni dla takich osób.
+- **Commit:** commit z kodem punktu w tytule

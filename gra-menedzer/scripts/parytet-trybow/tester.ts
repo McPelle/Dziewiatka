@@ -3646,6 +3646,16 @@ async function sekcja100HalaSesja3() {
       const bE = FP.budzetDruzyny(s, E, E.druzyny[0].nazwa, 150), bI = FP.budzetDruzyny(s, I, I.druzyny[0].nazwa, 100), bB = FP.budzetDruzyny(s, B, B.druzyny[0].nazwa, 100);
       const sp = (b: any) => b.przychody.find((x: any) => x.tytul === "sponsor tytularny").kwota;
       ok(bE.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota === 0 && bI.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota > 0 && sp(bE) > sp(bI) && bB.koszty.some((x: any) => x.tytul === "wpisowe" && x.kwota === 1000) && FP.NAGRODY_REGULAMINOWE.superpuchar.join() === "10000,5000" && bE.saldo === bE.przychody.reduce((a: number, x: any) => a + x.kwota, 0) - bE.koszty.reduce((a: number, x: any) => a + x.kwota, 0), "H32 — budżet: sędziów Ekstraklasy pokrywa PZPN, wpisowe plaży 1000 zł (regulamin), nagrody Superpucharu 10 000 / 5 000 zł, sponsorzy wg szczebla (model), saldo"); }
+    // H33: okna rejestracyjne w futsalu (FE art. 9.3, PZPN II/25 art. 10) i plaży (II/29 art. 5 ust. 5); uprawnienie od okna
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const ok1 = FP.oknaLigi(E);
+      ok(ok1[0].od === "2026-07-01" && ok1[0].do === "2026-08-28" && ok1[1].od === E.terminy[14] && ok1[1].do < E.terminy[15] && FP.uprawnionyOd(E, "2026-09-20") === ok1[1].od && FP.uprawnionyOd(E, "2026-08-10") === "2026-08-10" && FP.uprawnionyOd(E, "2027-03-01") === undefined, `H33 — Futsal Ekstraklasa: okno letnie 1.07–28.08 (piątek przed 1. kolejką), zimowe ${ok1[1].od}–${ok1[1].do}; wniosek 20.09 → uprawnienie od okna zimowego, w marcu — brak okna`);
+      const B = FP.ligaFP(s, "pEkstra", 2027, undefined);
+      ok(FP.uprawnionyOd(B, "2027-05-01") === "2027-05-01" && FP.uprawnionyOd(B, B.terminy[0])! > B.terminy[0], "H33 — plaża: zgłoszenie najpóźniej 7 dni przed zjazdem, później — od kolejnego zjazdu");
+      s.okres = { start: "2026-09-20", dzien: 0 }; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 18 && !FP.sekcjaFutsalu(s, x.klubId) && FP.uprawnienie(s, x, "futsal", E.druzyny[2].nazwa).moze); const o: any = FS.osobaFP(s, z.id);
+      o.oferty = [{ id: "t1", dysc: "futsal", druzyna: E.druzyny[2].nazwa, miasto: E.druzyny[2].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 }];
+      const txt = FP.przyjmijOferteFP(s, z.id, "t1");
+      ok(o.udzial.futsal?.uprawnionyOd === ok1[1].od && /Extranecie od/.test(txt), `H33 — dołączenie 20.09 (poza oknem): ${txt}`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

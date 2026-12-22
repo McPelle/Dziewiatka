@@ -762,6 +762,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 18 | Hala: obiekt drużyny osoby — wymiary boiska z Przepisu 1 (25–42 × 16–25 m; Ekstraklasa ≥ 38 × 18 wg licencji), pojemność, sektor gości ≥ 5% (min. 15), wynajem za mecz (model) (H30) | `parytet-trybow (100)` [łańcuch] |
 | 19 | Plaża: sezonowa arena drużyny — boisko 35–37 × 26–28 m, piasek ≥ 40 cm (Przepis 1), trybuny tymczasowe, koszt rozstawienia (model), rozstawiona czerwiec–sierpień (H31) | `parytet-trybow (100)` [łańcuch] |
 | 20 | Hala i plaża: budżet sezonu drużyny osoby — sponsorzy i dotacja (model), nagrody i opłaty z regulaminów (Superpuchar 10/5 tys. zł, wpisowe plaży, sędziów Ekstraklasy płaci PZPN), koszty hali, podróży, premii; saldo (H32) | `parytet-trybow (100)` [łańcuch] |
+| 21 | Hala i plaża: okna rejestracyjne — letnie (1.07 – piątek przed rundą jesienną) i zimowe (koniec jesieni – piątek przed wiosną); dołączenie poza oknem = uprawnienie w Extranecie od okna, plaża — 7 dni przed zjazdem; zakładka pokazuje okna (H33) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

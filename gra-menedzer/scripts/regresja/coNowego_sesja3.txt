@@ -18,3 +18,4 @@ Hala: drużyna z Ekstraklasy albo I ligi przechodzi co roku licencję — w zak�
 Hala: przy drużynie widać jej halę — wymiary boiska, liczbę miejsc, sektor gości i koszt wynajmu za mecz.
 Plaża: drużyna gra na sezonowej arenie — boisko i głębokość piasku zgodne z przepisami, trybuny rozstawiane na lato i rozbierane jesienią.
 Hala i plaża: w zakładce drużyny widać budżet sezonu — sponsorów, nagrody, wynajem hali, podróże, premie i saldo.
+Hala i plaża: do drużyny można dołączyć tylko w oknie rejestracyjnym — przyjęcie oferty poza oknem oznacza grę dopiero od otwarcia następnego okna.
