@@ -19,3 +19,4 @@ Hala: przy drużynie widać jej halę — wymiary boiska, liczbę miejsc, sektor
 Plaża: drużyna gra na sezonowej arenie — boisko i głębokość piasku zgodne z przepisami, trybuny rozstawiane na lato i rozbierane jesienią.
 Hala i plaża: w zakładce drużyny widać budżet sezonu — sponsorów, nagrody, wynajem hali, podróże, premie i saldo.
 Hala i plaża: do drużyny można dołączyć tylko w oknie rejestracyjnym — przyjęcie oferty poza oknem oznacza grę dopiero od otwarcia następnego okna.
+Hala: widać, ilu kibiców przychodzi na mecze drużyny, ile przynoszą bilety i które mecze są transmitowane.

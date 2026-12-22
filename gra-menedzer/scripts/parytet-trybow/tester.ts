@@ -3656,6 +3656,12 @@ async function sekcja100HalaSesja3() {
       o.oferty = [{ id: "t1", dysc: "futsal", druzyna: E.druzyny[2].nazwa, miasto: E.druzyny[2].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 }];
       const txt = FP.przyjmijOferteFP(s, z.id, "t1");
       ok(o.udzial.futsal?.uprawnionyOd === ok1[1].od && /Extranecie od/.test(txt), `H33 — dołączenie 20.09 (poza oknem): ${txt}`); }
+    // H35: frekwencja, bilety, transmisje (model; pojemność z obiektu, sektor gości I.03)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); E.wyniki = E.terminarz.map((_: any, k: number) => E.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, E, k, a, b)));
+      const all = E.terminarz.flatMap((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.frekwencjaMeczu(s, E, ki, a, b)));
+      const f = FP.frekwencjaDruzyny(s, E, E.druzyny[0].nazwa)!; const bud = FP.budzetDruzyny(s, E, E.druzyny[0].nazwa, 100);
+      ok(all.every((m: any) => m.widzowie <= m.pojemnosc && m.widzowie >= m.pojemnosc * 0.24 && m.transmisja !== "brak") && f.mecze >= 14 && f.mecze <= 16 && bud.przychody.some((x: any) => /bilety/.test(x.tytul) && x.kwota === f.przychod), `H35 — frekwencja ≤ pojemność hali, każdy mecz Ekstraklasy transmitowany (model), ${f.mecze} meczów domowych (terminarz 2026/27): średnio ${f.srednia} widzów; bilety w budżecie`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

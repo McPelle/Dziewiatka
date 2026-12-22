@@ -10,6 +10,7 @@
 import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
 import { obiektDruzyny } from "./obiekty";
+import { frekwencjaDruzyny } from "./frekwencja";
 import type { Dyscyplina, LigaFP } from "./typy";
 
 export const NAGRODY_REGULAMINOWE = { superpuchar: [10000, 5000], mmpU19: [6000, 5000, 3000, 2000], plazaKobiety: { mp: 13000, pp: 12000 }, wpisowePlaza: { pEkstra: 1000, pI: 500 }, karyNiestawienie: { fI: 5000, fII: 2000, plaza: 1000 } };
@@ -28,6 +29,7 @@ export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMec
     { tytul: "sponsorzy lokalni", kwota: zaokr((sMin + r.f() * (sMax - sMin)) * 0.3), model: true },
     { tytul: "dotacja miasta", kwota: zaokr((sMin + r.f() * (sMax - sMin)) * 0.4), model: true },
   ];
+  const fr = frekwencjaDruzyny(s, L, druzyna); if (fr?.mecze) przychody.push({ tytul: `bilety (${fr.mecze} meczów, śr. ${fr.srednia} widzów)`, kwota: fr.przychod, model: true }); // H35
   // premie z regulaminów: Superpuchar (futsal) — gdy drużyna w nim grała
   const SP = Object.values(stanFP(s).finaly ?? {}).find((f) => f.typ === "superpuchar" && f.sezon === L.sezon && f.druzyny.some((d) => d.nazwa === druzyna));
   if (SP && SP.klasyfikacja.length) { const m = SP.klasyfikacja.indexOf(SP.druzyny.findIndex((d) => d.nazwa === druzyna)); if (m >= 0 && m <= 1) przychody.push({ tytul: `nagroda — ${SP.nazwa}`, kwota: NAGRODY_REGULAMINOWE.superpuchar[m] }); }

@@ -32,3 +32,4 @@ export { licencjaDruzyny, licencjaLigi, KRYTERIA_LICENCJI, TERMINY_LICENCJI, typ
 export { obiektDruzyny, zgodnyZPrzepisem1, arenaStoi, PRZEPIS_1, type ObiektFP } from "./obiekty";
 export { budzetDruzyny, NAGRODY_REGULAMINOWE, type BudzetFP } from "./budzet";
 export { oknaLigi, uprawnionyOd, oknoOtwarte, type OknoFP } from "./okna";
+export { frekwencjaMeczu, frekwencjaDruzyny, BILET, type FrekwencjaFP } from "./frekwencja";

@@ -148,3 +148,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** okno zimowe FE, III liga ZPN, runda jesienna = połowa terminarza.
 - **Ryzyka:** zmiana zachowania (regulaminowa): oferty z 20 września do lig już grających dają grę dopiero od okna zimowego — mniej meczów w jesieni dla takich osób.
 - **Commit:** commit z kodem punktu w tytule
+
+## H35 — frekwencja, bilety, transmisje (model)
+- **Zrobione:** frekwencja.ts (mecz i bilans drużyny), bilety w budzet.ts, wiersz w zakładce; test w sekcji 100.
+- **Źródło:** tylko I.03 (sektor gości) — PZPN V/85; reszta model.
+- **Model gry:** wypełnienie hali, ceny biletów, transmisje — całość.
+- **Ryzyka:** liczby nie odpowiadają realnej frekwencji Futsal Ekstraklasy (świadomie bez wymyślonych danych „realnych”).
+- **Commit:** commit z kodem punktu w tytule

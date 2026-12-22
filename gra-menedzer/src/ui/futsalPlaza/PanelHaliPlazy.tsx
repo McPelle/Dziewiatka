@@ -67,6 +67,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
           <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""}`} />
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
+          {x.frekwencja?.mecze ? <WierszDanych etyk="Frekwencja u siebie" wart={`śr. ${x.frekwencja.srednia} · rekord ${x.frekwencja.rekord} · ${x.frekwencja.mecze} meczów · transmisje ${x.frekwencja.transmisje}`} /> : null}
           {u.uprawnionyOd ? <WierszDanych etyk="Uprawnienie w Extranecie" wart={`od ${u.uprawnionyOd} (okno rejestracyjne)`} kolor="#ffd166" /> : null}
           {x.okna?.length ? <Text style={[st.maly, { marginTop: 4 }]}>Okna rejestracyjne: {x.okna.map((o) => `${o.nazwa} ${o.od.slice(5)}–${o.do.slice(5)}`).join(" · ")}</Text> : null}
           {x.obiekt ? <WierszDanych etyk={x.obiekt.nazwa} wart={`${x.obiekt.dl} × ${x.obiekt.szer} m · ${x.obiekt.pojemnosc} miejsc${x.obiekt.sektorGosci ? ` (goście ${x.obiekt.sektorGosci})` : ""}${x.obiekt.piasekCm ? ` · piasek ${x.obiekt.piasekCm} cm` : ""}${x.obiekt.sezonowy ? (x.obiekt.stoi ? " · arena rozstawiona" : " · arena rozebrana (poza sezonem)") : ""} · ${x.obiekt.kosztOpis}: ${zl(x.obiekt.koszt)}`} /> : null}
