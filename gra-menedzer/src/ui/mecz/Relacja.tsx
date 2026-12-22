@@ -24,7 +24,7 @@ import { kaskada } from "../ds/ruch";
 /** Znak zdarzenia w przebiegu meczu: ikona wektorowa (gol, zmiana, kontuzja, VAR) albo kartka w kolorze (zamiast emoji). */
 function ZnakZdarzenia({ typ }: { typ: string }) {
   if (typ === "zolta" || typ === "czerwona") return <View style={{ width: 11, height: 15, borderRadius: 2, backgroundColor: typ === "zolta" ? KOL.kartkaZolta : KOL.kartkaCzerwona, transform: [{ rotate: "8deg" }] }} />;
-  const n = { gol: "pilka", samoboj: "pilka", var: "ekierka", kontuzja: "krzyz", zmiana: "transfer", zawieszenie: "klodka", karny: "cel" }[typ];
+  const n = { gol: "pilka", samoboj: "pilka", var: "ekierka", kontuzja: "krzyz", zmiana: "transfer", zawieszenie: "klodka", karny: "cel", przepis: "ekierka" }[typ];
   return n ? <Ikona nazwa={n} rozmiar={15} kolor={typ === "kontuzja" ? KOL.blad : typ === "samoboj" ? KOL.tekst3 : typ === "gol" ? M.akcent : KOL.tekst2} /> : <Text style={{ color: KOL.tekst3 }}>•</Text>;
 }
 
@@ -72,7 +72,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             const gol = z.typ === "gol" || z.typ === "samoboj";
             const opis = z.typ === "gol" ? `${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
               : z.typ === "samoboj" ? z.opis
-              : z.typ === "var" ? z.opis
+              : z.typ === "var" || z.typ === "przepis" ? z.opis // przepis: rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu (engine/przepisyIfab)
               : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
               : nazw;
             const Opis = <View style={{ flex: 1, flexDirection: lewo ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
