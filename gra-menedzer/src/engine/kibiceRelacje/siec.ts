@@ -5,7 +5,7 @@
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
 import { REZERWY_SIECI } from "../../data/relacjeKibicowSiec";
 import { GRUPY_KIBICOW } from "../../data/grupyKibicow";
-import { trescDozwolona } from "../generatorKibicow/tekst";
+import { trescDozwolona, maWulgaryzm, powodOdrzucenia } from "../generatorKibicow/tekst";
 import type { Klub, StanGry } from "../types";
 import type { RelacjaPary, TypRelacji } from "./typy";
 
@@ -104,6 +104,24 @@ export const nazwaNeutralna = (n: string) => n.length >= 3 && n.length <= 32 && 
 const ZAKAZANE_FLAGI = /hool|terror|banit|chulig|firma|bojów|bojow|fight|army|armia|wojown|nienawi|krew|śmier|smier|zabij|wróg|wrog|kibole|szalikowc|sprawc|white|power|pride|honor|ojczyzn|narod|nacjo|combat|(?<![\d])(?:14|88|1488|c18)(?![\d])|ruski|zyd|żyd|cyga|mafi|gang|kartel|cartel/i;
 /** Czy napis może zawisnąć na płocie w grze (filtr treści zasady 40 + nazwy chuligańskie i szyfry). */
 export const napisFlagiDozwolony = (t: string): boolean => !!t && !ZAKAZANE_FLAGI.test(t) && trescDozwolona(t);
+
+// 2.1.17 (zgłoszenie gracza „zniknęły flagi kibiców”): filtr P2 (70fbdc2, 17.12) zdejmował z płotów PRAWDZIWE flagi ze źródeł
+// (data/flagiKibicow.ts, data/grupyKibicow.ts) — 158 napisów w 77 klubach (np. Arka „HFA (Hooligans From Arka)”), w tym pomyłki
+// filtra treści przyśpiewek na nazwach miejscowości („FANKLUB Bolszewo” ← „bolszew”, „Józefów” ← „józef”, „Pułtusk” ← „tusk”,
+// „Kościelec” ← „kościół”, „Płonki” ← „płon”, „Broń Radom” ← „broń”). Napis Z DANYCH (oryginalna pisownia ze źródła) przechodzi
+// węższy filtr: bez wulgaryzmów, obelg etnicznych/rasistowskich, szyfrów i symboli skrajnych ugrupowań, narkotyków; hasła (typ
+// „haslo”) dodatkowo bez polityki, religii i alkoholu (jak przyśpiewki). Nazwy grup („Hooligans…”, „Fighters”, „Army”) — oryginalne.
+// Napisy WYMYŚLANE przez grę (generator) dalej przechodzą pełny filtr napisFlagiDozwolony.
+const SKRAJNE_REALNE = /(?<![\d])(?:1488|14\s*\/\s*88|88|c18)(?![\d])|white\s*power|(?<!\p{L})(?:sieg\s*heil|heil)(?!\p{L})|nazi|hitler|faszy|gestapo|(?<!\p{L})ss(?!\p{L})|(?<!\p{L})(?:jude|żyd|zyd|cygan|murzyn|czarnuch|ciapat|pedał|pedal|ciot|cwel)/iu;
+/** Czy PRAWDZIWY napis flagi (ze źródeł) może zawisnąć w grze — węższy filtr niż dla napisów generowanych (patrz wyżej). */
+export function napisRealnyDozwolony(t: string, typ?: string): boolean {
+  if (!t || SKRAJNE_REALNE.test(t) || maWulgaryzm(t)) return false;
+  const p = powodOdrzucenia(t);
+  if (p === "narkotyki" || p === "wulgaryzm") return false;
+  // hasło jak przyśpiewka: bez polityki, religii, alkoholu i przemocy — nazwa grupy w haśle („Hooligans From Arka”) zostaje
+  if (typ === "haslo" && powodOdrzucenia(t.replace(/hool\p{L}*|chulig\p{L}*/giu, " "))) return false;
+  return true;
+}
 
 /** Relacja z najbliższym rywalem ligowym klubu (terminarz bieżącej kolejki) — dla życia klubu i zapowiedzi. */
 export function relacjaZNajblizszym(s: StanGry, klubId: string): (RelacjaPary & { rywalId: string; uSiebie: boolean }) | null {

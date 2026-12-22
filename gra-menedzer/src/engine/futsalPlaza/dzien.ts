@@ -13,6 +13,7 @@ import { poMeczuRozwoj } from "./rozwoj";
 import { kadryFPDnia } from "./kadry";
 import { tekstFP } from "./rozmowy";
 import { nagrodySezonuFP } from "./nagrody";
+import { pucharyDnia } from "./puchar";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -200,4 +201,5 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
   }
   const st1 = odczytFP(s); if (!st1) return; st1.ostatniDzien = dzis;
   try { rozegrajLigi(s, osoby, flagi); } catch (e) { if (scisly()) throw e; }
+  try { pucharyDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.17: Puchar Polski w futsalu i w piłce plażowej (w tle)
 }
