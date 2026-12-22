@@ -253,3 +253,14 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** model gry; wartości z istniejących etapów urazu, okna nawrotu, efektu fizjoterapeuty i kosztu wyjazdu.
 * **Parytet:** sekcja 130.
 * **Ryzyka:** operacja vs zachowawczo różni się tylko czasem i ryzykiem nawrotu (bez osobnych typów powikłań — brak źródła).
+
+## P61 — antydoping (jeden moduł z API)
+
+* **Co:** `src/engine/antydoping/` (index + README): `szansaKontroli` (po meczu / poza zawodami), `wynikProby` (Lista zabroniona,
+  TUE, kategorie tylko w zawodach), `sankcja` (Kodeks), `widocznyWynik` (ochrona danych), `KATEGORIE_LISTY`; parametr
+  `dyscyplina` — pod halę i plażę (sesja 3, P147). `smaczki/badania.ts` korzysta z modułu (kontrola poza zawodami — nowa;
+  lek na przeziębienie = S6, zabroniony tylko w zawodach; skażona odżywka = S1; kara w widełkach Kodeksu);
+  `smaczki/index.ts` — widok „Zdrowie” z ochroną danych. Kariera zawodnika: postać gracza ma ten sam dzień badań (obie kariery).
+* **Źródła (KROK 0):** Kodeks WADA 2027, Lista zabroniona, ISTUE, ISPPPI, ustawa z 21.04.2017 — README modułu.
+* **Parytet:** sekcja 131; sekcja 21 (smaczki) zielona.
+* **Ryzyka:** inna kolejność losowań w dniu badań (deterministycznie, ale przebieg inny niż w 2.1.18).
