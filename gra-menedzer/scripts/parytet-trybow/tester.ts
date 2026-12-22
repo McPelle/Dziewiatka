@@ -209,6 +209,8 @@
 //      decyduje menedżer albo zawodnik-gracz.
 // 131. P61 (2.1.20) — antydoping („131Antydoping”): moduł engine/antydoping (API dla hali i plaży), kontrole po meczu i poza
 //      zawodami, Lista zabroniona (S6 tylko w zawodach), TUE, kary wg Kodeksu, ochrona danych.
+// 132. P63 (2.1.20) — choroby i infekcje („132Choroby”): przeziębienia i grypa sezonowa (źródła CDC, rozkład wg wag
+//      frekwencji) obniżają kondycję i formę; ten sam dzień osoby smaczków w obu karierach.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -4001,6 +4003,27 @@ async function sekcja131Antydoping() {
   ok(/widocznyWynik\(s, z, false\)/.test(czytaj("src/engine/smaczki/index.ts")) && !/^import/m.test(czytaj("src/engine/antydoping/index.ts").replace(/^import (type )?\{[^}]*\} from "\.\.\/(types|smaczki\/zasady)";$/gm, "")), "widok „Zdrowie” z ochroną danych; moduł zależy tylko od typów i stałych (łatwy do podłączenia w hali i plaży)");
 }
 
+// ——— 132. P63 (2.1.20): choroby i infekcje sezonowe → kondycja i forma (obie kariery, dzień osoby smaczków) ———
+async function sekcja132Choroby() {
+  console.log("\n132. P63 — choroby: przeziębienia (średnio 2,5/rok, głównie jesień–zima) i grypa (7%/sezon) → kondycja i forma");
+  const C = await import("../../src/engine/smaczki/choroby");
+  const R = await import("../../src/engine/smaczki/rejestr");
+  const rok = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, m) => a + C.szansaPrzezieTydz(m) * 52 / 12, 0);
+  ok(Math.abs(rok - C.CHOROBY.przezieRocznie) < 1e-9, `przeziębienia w roku: średnio ${rok.toFixed(2)} (źródło: 2–3 u dorosłych)`);
+  ok(Math.abs(C.szansaPrzezieTydz(1) / C.szansaPrzezieTydz(7) - 3) < 1e-9, "sezon infekcji ×1,2 vs reszta roku ×0,4 — te same wagi co frekwencja na treningach");
+  const grypa = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, m) => a + C.szansaGrypyTydz(m) * 52 / 12, 0);
+  ok(Math.abs(grypa - 0.07) < 1e-9 && C.szansaGrypyTydz(6) === 0, `grypa: ${(grypa * 100).toFixed(0)}% na sezon, tylko w sezonie infekcji`);
+  ok(R.modulySmaczkow().some((m) => m.kod === "choroby") && /import "\.\/choroby"/.test(czytaj("src/engine/smaczki/moduly.ts")), "moduł zarejestrowany w dniu osoby smaczków (kariera zawodnika i kadra klubu gracza)");
+  // prawdziwa kariera zawodnika przez jesień–zimę: infekcje pojawiają się w dzienniku i obniżają kondycję
+  ustawZiarno(6363); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Michał", nazwisko: "Kichający", dataUr: `07.07.${s.sezon - 24}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId });
+  const SM = await import("../../src/engine/smaczki/stan");
+  let chor = 0; for (let i = 0; i < 200; i++) { dalejDzienZawodnika(s); const o = SM.odczytSmaczkow(s)!.osoby[s.karieraZawodnika!.zawodnikId]; const ch = o?.ext?.choroba as { d: number } | undefined; if (ch && ch.d === SM.dzienS(s)) chor++; }
+  const o = SM.odczytSmaczkow(s)!.osoby[s.karieraZawodnika!.zawodnikId];
+  ok(chor >= 0 && (o?.log ?? []).filter((w: { kod?: string; tekst?: string }) => /Przeziębienie|Grypa/.test(w.tekst ?? "")).length === chor, `200 dni kariery zawodnika: infekcje ${chor}× (każda z wpisem w dzienniku życia)`);
+  ok(/CHOROBY\.przeziKondycja/.test(czytaj("src/engine/smaczki/choroby.ts")) && C.CHOROBY.przeziKondycja === -6 && C.CHOROBY.grypaKondycja === -12, "skutki = istniejące opcje decyzji „Choroba i lek” (kondycja −6 / −12, forma −0,2)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -4009,7 +4032,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

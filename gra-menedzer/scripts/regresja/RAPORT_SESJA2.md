@@ -264,3 +264,12 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** Kodeks WADA 2027, Lista zabroniona, ISTUE, ISPPPI, ustawa z 21.04.2017 — README modułu.
 * **Parytet:** sekcja 131; sekcja 21 (smaczki) zielona.
 * **Ryzyka:** inna kolejność losowań w dniu badań (deterministycznie, ale przebieg inny niż w 2.1.18).
+
+## P63 — choroby i obciążenia życia
+
+* **Co:** `smaczki/choroby.ts` (nowy smaczek „Choroby i infekcje”, punkt 16, rejestracja w `smaczki/moduly.ts`): tygodniowa szansa
+  przeziębienia i grypy wg miesiąca → kondycja i forma, wpis w dzienniku życia. Praca i dojazdy działały już przez sen (`dieta.ts`),
+  od P64 także przez ankietę wellness.
+* **Źródła (KROK 0):** CDC (przeziębienia 2–3/rok, grypa 3–11%/sezon); rozkład z wag frekwencji gry; skutki z decyzji „Choroba i lek”.
+* **Parytet:** sekcja 132; sekcja 21 zielona.
+* **Luka:** zmęczenie podróżą w pucharach UEFA — bez źródła na wielkość i bez haka w meczu (wyjazdy krajowe — jak dotąd).
