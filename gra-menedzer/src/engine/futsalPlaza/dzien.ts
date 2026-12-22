@@ -26,6 +26,7 @@ import { temperaturaPlazy, upal } from "./nawierzchnia";
 import { artykulFP } from "./prasa";
 import { graWOkresiePrzygotowawczym } from "./oboz";
 import { kontrolaPoMeczu } from "./antydopingFP";
+import { raportTygodniaDnia } from "./raportTygodnia";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
@@ -238,6 +239,7 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
       if (!decydujeGracz(s, z.id)) for (const of of [...o.oferty]) if (!o.udzial[of.dysc] && uprawnienie(s, z, of.dysc, of.druzyna).moze) dolacz(s, z, o, of);
       kadryFPDnia(s, z, o);
       for (const d of ["futsal", "plaza"] as const) treningDnia(s, z, o, d, !!flagi.mecz11Jutro && z.klubId === s.mojKlub); // 2.1.19 (H41)
+      raportTygodniaDnia(s, z, o); // 2.1.19 (P148)
     } catch (e) { if (scisly()) throw e; }
   }
   // 2.1.19 (H38): kursy trenerskie UEFA Futsal — menedżer (klucz „menedzer”, praca: klub z sekcją futsalu) i postać zawodnika (jego id)

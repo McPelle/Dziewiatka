@@ -423,3 +423,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** moduł zasad nowy i wspólny — zgłoszony sesji głównej (piłka 11-osobowa powinna go importować, nie robić własnego).
 - **Zgodność z WSPOLNE_ZASADY:** OK — nowy wspólny moduł zamiast wersji tylko dla hali (zgłoszone do sesji głównej)
 - **Commit:** commit z kodem punktu w tytule
+
+## P148 — tygodniowy raport sekcji Hala i plaża
+- **Zrobione:** raportTygodnia.ts, wpis poniedziałkowy (dzien.ts), sekcja w zakładce; testy: sekcja 100, latka206b.
+- **Źródło:** dane gry (raport dnia).
+- **Model gry:** kategorie wpisów.
+- **Ryzyka:** dziennik osoby AI jest krótki (12 wpisów) — raport osób AI może być niepełny (gracz: 60 wpisów).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

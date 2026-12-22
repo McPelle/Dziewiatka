@@ -252,6 +252,13 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
   return (
     <View>
       <Zakladki opcje={ZAK} wartosc={zak} na={setZak} />
+      {zak === "futsal" && w.tydzien.wpisow ? (
+        <Sekcja tytul="Ten tydzień w hali i na plaży" ikona="🗞" styl={styl}>
+          <Text style={st.maly}>{Object.entries(w.tydzien.kategorie).map(([k, v]) => `${k}: ${v}`).join(" · ")}</Text>
+          {w.tydzien.druzyny.map((d) => <WierszDanych key={d.dysc} etyk={d.druzyna} wart={`${d.miejsce}. miejsce · ${d.liga} · ${d.mecze} m., ${d.gole} g.`} />)}
+          {w.tydzien.najwazniejsze.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {t}</Text>)}
+        </Sekcja>
+      ) : null}
       {zak === "futsal" || zak === "plaza" ? <Dysc s={s} zid={zid} d={zak} w={w} gracz={gracz} akcja={akcja} styl={styl} /> : null}
       {zak === "kadry" ? (
         <>
