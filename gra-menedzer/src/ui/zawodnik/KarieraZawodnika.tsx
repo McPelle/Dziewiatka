@@ -48,6 +48,7 @@ import { Samouczek, KROKI_ZAWODNIKA } from "../Samouczek"; // powołania — ten
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { MojTydzien } from "./MojTydzien";
+import { TestyPrzygotowan } from "./TestyPrzygotowan"; // P65
 import { PanelDostepnosci } from "../dostepnosc/PanelDostepnosci"; // P118 // P113: tygodniowe podsumowanie
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
@@ -368,6 +369,9 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
           { etykieta: "Morale", wartosc: `${p.morale}`, kolor: p.morale >= 70 ? "#3fd47f" : p.morale >= 45 ? "#ffce47" : "#ff6470" },
         ]} />
       </Sekcja>
+
+      {/* P65: testy okresu przygotowawczego i porównanie z poprzednim */}
+      <TestyPrzygotowan z={z} />
 
       {/* atrybuty */}
       <Sekcja tytul="Atrybuty" ikona="📊">

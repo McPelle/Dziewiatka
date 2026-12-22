@@ -5,6 +5,7 @@
 // zespołu, dzień medialny, prezentacja drużyny, dziennik okresu i podsumowanie na start rundy. Kluby AI — ai.ts.
 // Integracja: engine/okres.ts (rozpocznijOkres → inicjujOkresGen, dzienOkresu → dzienUrlopuGen/dzienPrzygotowanGen,
 // koniec → zakonczOkresGen). Bez importu okres.ts w czasie działania (brak cyklu) — tylko typy.
+import { zapiszTestyZawodnika } from "./historiaTestow"; // P65
 import type { Klub, StanGry, Zawodnik } from "../types";
 import type { Okres } from "../okres";
 import { um } from "../umiejetnosci";
@@ -265,6 +266,7 @@ function testyStartowe(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): string[
     const ocena: WynikTestow["ocena"] = pkt > 0.8 ? "bardzo dobra" : pkt > -0.2 ? "dobra" : pkt > -1.2 ? "przeciętna" : "słaba";
     const orzeczenie: WynikTestow["orzeczenie"] = r() < (k.poziom <= 3 ? 0.012 : 0.006) ? "do konsultacji" : tluszcz >= 16 ? "zdolny warunkowo" : "zdolny";
     g.testy[z.id] = { yoyo, beep, vo2, tluszcz, sprint30, cmj, ocena, orzeczenie };
+    zapiszTestyZawodnika(z, s.sezon, o.rodzaj, g.testy[z.id]); // P65: historia testów (porównanie z poprzednim okresem)
     if (orzeczenie === "do konsultacji") { g.opoznieni[z.id] = Math.max(g.opoznieni[z.id] ?? 0, o.dzien + 3); (g.ekg ??= []).push(z.id); }
   }
   const t = Object.entries(g.testy).sort((a, b) => b[1].yoyo - a[1].yoyo);

@@ -172,3 +172,12 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 121.
 * **Ryzyka / luka:** „znajomość bramkarza rywala” jest informacją dla gracza — nie zmienia skuteczności karnych w meczu
   (wymagałoby to haka w `mecz.ts` / `meczNaZywo.ts`, których nie ruszam).
+
+## P65 — testy okresu przygotowawczego i porównanie z poprzednim sezonem
+
+* **Co:** testy już były (`gra.ts: testyStartowe` — Yo-Yo/beep, sprint 30 m, CMJ, tkanka tłuszczowa), ale co okres były
+  nadpisywane. Teraz historia przy zawodniku (`Zawodnik.testyHist`, max 8) i porównanie z poprzednim
+  (`generatorOkresuPrzygotowawczego/historiaTestow.ts`); blok „Testy przygotowań” w profilu zawodnika i profilu kariery zawodnika.
+* **Źródła (KROK 0):** istniejący model testów (README okresu); bez nowych liczb.
+* **Parytet:** sekcja 122.
+* **Ryzyka:** testy liczy się tylko dla kadry klubu gracza (jak dotąd) — zawodnicy innych klubów nie mają historii.

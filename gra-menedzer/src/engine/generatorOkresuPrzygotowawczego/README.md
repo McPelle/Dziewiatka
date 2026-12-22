@@ -38,3 +38,10 @@ npx tsx scripts/okres-przygotowawczy/tester.ts                     # 5 wojewódz
 npx tsx scripts/okres-przygotowawczy/tester.ts --sciezki 12 --sezony 4 --gracz 1,3,5,7,9 --dziennik
 bash scripts/okres-przygotowawczy/zrzuty.sh [katalog]               # build przez kolejkę build.lock + zrzuty Playwright
 ```
+
+## P65 (2.1.20) — historia testów i porównanie z poprzednim okresem (`historiaTestow.ts`)
+
+KROK 0 — źródła: wyniki testów liczy istniejący model (`gra.ts: testyStartowe` — źródła wyżej, m.in. Bangsbo dla VO2max
+z Yo-Yo IR1); nowych liczb brak. `zapiszTestyZawodnika` dopisuje wynik do `Zawodnik.testyHist` (max 8, idzie za zawodnikiem
+przy transferze; stare zapisy bez pola), `porownanieTestow` — ostatni vs poprzedni (sprint i tkanka tłuszczowa: mniej =
+lepiej). UI: `ui/zawodnik/TestyPrzygotowan.tsx` w profilu zawodnika (menedżer) i profilu kariery zawodnika. Parytet 122.

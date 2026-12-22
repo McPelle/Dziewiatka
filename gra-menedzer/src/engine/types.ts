@@ -144,6 +144,7 @@ export interface Zawodnik {
   cieszynka?: number; // łatka 2.0.1: wybrana cieszynka (0–5, engine/szatnia/cieszynki.ts); brak = firmowa z DNA
   nastroj?: { p: number; pr: number; do: number }; // łatka 2.0.1: chwilowy impuls pewności siebie (p) i presji (pr) do dnia `do` (licznikDni) — engine/szatnia/nastroj.ts
   ocenaMeczu?: number; // ocena z ostatniego rozegranego meczu (1–10)
+  testyHist?: { s: number; r: string; yoyo: number; sprint30: number; cmj: number; tluszcz: number; beep: string }[]; // P65 (2.1.20): wyniki testów okresu przygotowawczego (max 8, najnowszy na końcu)
   rozwoj?: number[]; // historia umiejętności (próbka co sezon) — do wykresu rozwoju
   macierzysty?: string; // klub właściciel, gdy zawodnik jest na wypożyczeniu (klubId)
   wypozyczenieDo?: number; // sezon, po którym wraca do klubu macierzystego
