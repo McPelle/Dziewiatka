@@ -285,3 +285,182 @@ Każde ujęcie: nagrywamy nasz silnik w tej samej sytuacji, w kadrze 16:9 (oraz 
 - Wartości w tym dokumencie to **pomiary szacunkowe z zapisu ekranu 1280×588** (kompresja wideo, ±20–30%). Przy strojeniu trzymamy się kierunku i proporcji, a dokładne liczby dobieramy na ujęciach W1–W20 obok siebie.
 - Nie przenosimy żadnych elementów graficznych, logo, nazw rozgrywek, sponsorów, haseł z band ani układu kart. Wszystkie plansze, belki i napisy są nasze, po polsku.
 - Materiał źródłowy i klatki są lokalne (`/root/.claude/uploads/…`, `scratchpad/filmy_analiza/`). Nie commitujemy ich i nie publikujemy.
+
+> Uwaga scalenia (22.12): tam, gdzie §10 różni się od wcześniejszych punktów (proporcja głowy 1:7,6–8,0; słabsza głębia ostrości w zbliżeniach), obowiązuje §10 — pomiar na zbliżeniach jest dokładniejszy.
+
+## 10. Zbliżenia postaci — specyfikacja dla modelu 4K
+
+Wzorzec: **Gra B** (N1–N14, 20.12). Gra A tylko jako dodatek tam, gdzie B czegoś nie pokazuje (kontuzja, wywiad). Tak jak w całym dokumencie przenosimy **poziom realizmu**, a nie wygląd. Nie kopiujemy twarzy, fryzur, wzorów strojów, herbów, sponsorów ani napisów. Kadry robocze leżą lokalnie w `scratchpad/filmy_analiza/zb/` (≈ 90 MB) — **nie commitować i nie publikować**.
+
+### 10.0 Metoda i ograniczenia
+- Klatki: 3 kl./s z każdego okna zbliżeń (13 okien, ≈ 700 klatek, rozdzielczość natywna 1280×588) + serie gęste 10 kl./s (N3 1:03–1:17, N4 1:43–1:49) i 30 kl./s (okolice oczu, N3 1:05–1:08). Wycinki twarzy, dłoni i stroju powiększone 2–3× (Lanczos).
+- Znaczniki czasu: ±1 s (przewijanie ffmpeg + przenikania między ujęciami).
+- **Ważne ograniczenie:** zapis ma 588 px wysokości. Przy głowie zajmującej 30–36% kadru twarz ma ≈ 170–210 px. **Porów, pojedynczych włosów zarostu ani mikrozmarszczek nie da się w nagraniu zobaczyć.** Opis „poziomu detalu” to tutaj to, co widać przy tej rozdzielczości. Dla 4K (2160 px) ta sama głowa ma **650–780 px**, więc nasz model musi mieć detal, którego nagranie nie rozstrzyga (pkt 10.9).
+- Pomiary długości: skala z wysokości zawodnika 180 cm (cała sylwetka) albo z wysokości głowy ≈ 23 cm (czubek–broda). Dokładność ±15–25%.
+- Jasność: luminancja Rec.709 z pikseli nagrania (0–255, sRGB po gradacji gry).
+
+### 10.1 Katalog zbliżeń w Grze B
+
+| # | Plik @ czas | Sytuacja | Plan / głowa jako % wys. kadru | Kamera | Długość ujęcia |
+|---|---|---|---|---|---|
+| Z1 | N4 `9b9d3dd6` @ 1:30–1:34 | wyjście z tunelu | cała sylwetka / nogi z bliska, kamera przy kolanach | nisko (≈ 0,5–0,8 m), patrzy w górę, jazda równoległa | ≈ 4 s |
+| Z2 | N4 @ 1:42–1:44 | szereg, plan ogólny | całe sylwetki, wzrost ≈ 250 px (43%) | 1,0–1,3 m, wolna jazda boczna | ≈ 2 s |
+| Z3 | N4 @ 1:44,9–1:48,5 | szereg, jazda wzdłuż twarzy | od pasa w górę, głowa ≈ 15% | ≈ 1,3 m, lekko od dołu, dolly w bok | 3,6 s |
+| Z4 | N4 @ 1:58–2:00 | plecy zawodników przy wejściu | plecy z numerami, głowa ≈ 15–18% | zza pleców, na wysokości barków | ≈ 4 s |
+| Z5 | N1 `e9285c33` @ 0:53–1:00 | cieszynka: wskazanie w niebo, ślizg na kolanach, grupa | od pasa / plan amerykański, głowa ≈ 8–12% | 1,0–1,4 m, prowadzenie z ręki | ≈ 7 s, 2–3 ujęcia |
+| Z6 | N2 `12aba5c3` @ 0:50–0:54 | czerwona kartka, twarzą w twarz | zza barku zawodnika, sędzia en face, głowa ≈ 20% | z góry ≈ 25–35° (wyżej niż oczy) | ≈ 4 s |
+| Z7 | N2 @ 0:56–1:02 | protest po kartce | od piersi, głowa ≈ 33–36% | na wysokości oczu, z boku | ≈ 6 s, 2 ujęcia |
+| Z8 | N10 `590e84cb` @ 0:31,5–0:36,5 | zmarnowana szansa, frustracja | od piersi, głowa ≈ 34% | lekko poniżej oczu | ≈ 4,7 s |
+| Z9 | N10 @ 0:55–0:59 | zmiana: tablica nad głową | plecy wchodzącego + sędzia techniczny, mocno od dołu | ≈ 0,8–1,0 m, w górę 20–30° | ≈ 4,3 s |
+| Z10 | N10 @ 0:59–1:04 | zmiana: uścisk / poklepanie | dwaj zawodnicy od pasa, tłem jest murawa | z góry ≈ 30–45° | ≈ 4–5 s |
+| Z11 | N6 `33640fdc` @ 0:52–0:58 | zmiana (druga, jw.) + schodzący przy ławce | od pasa | jw. | ≈ 6 s |
+| Z12 | N7 `e65c9016` @ 0:32–0:50 | protest u sędziego przed karnym | sędzia + 2–3 zawodników, głowa ≈ 25–32% | na wysokości oczu, potem wyżej | ≈ 18 s, 4–5 ujęć |
+| Z13 | N7 @ 1:04–1:08 | salto po golu | cała sylwetka od dołu | bardzo nisko, w górę | ≈ 3 s |
+| Z14 | N8 `730a5678` @ 1:14–1:20 | ślizg na kolanach z rozłożonymi ramionami | od kolan, głowa ≈ 20% | wysokość bioder, cofa się przed zawodnikiem | ≈ 5 s |
+| Z15 | N3 `4590cddc` @ 0:46–0:50 | koniec meczu: plecy, ręce w górze | od pasa | ≈ 1,5 m | ≈ 4 s |
+| Z16 | N3 @ 1:04,8–1:09,5 | koniec meczu: twarz na tle nieba | od piersi, głowa ≈ 29% | ≈ 1,2 m, poniżej oczu, wolny obrót wokół postaci | ≈ 4,7 s |
+| Z17 | N3 @ 1:09,5–1:13,3 | oklaski nad głową dla kibiców | od pasa | jw. | ≈ 3,8 s |
+| Z18 | N11 `e214e418` @ 1:07–1:11 | koniec meczu: jazda wzdłuż twarzy, uśmiech | od piersi, głowa ≥ 35% (przycięta u góry) | na wysokości ust, dolly | ≈ 4 s |
+| Z19 | N11 @ 1:18–1:28 | piątki, obejmowanie | od pasa | z ręki | ≈ 10 s, 3–4 ujęcia |
+| — | N6 @ 2:30–2:58 | przerwa (kamera z góry + krótkie zbliżenia) | — | — | — |
+
+Gra A (dodatek):
+- **Kontuzja**: F14 `1d7b3f78` @ 0:08–0:22. Zawodnik siedzi na murawie, kolega kładzie mu rękę na barku, fizjoterapeuta klęka i opatruje nogę.
+- **Wywiad pomeczowy**: F5 `14521f83` @ ≈ 2:08–2:12. Plan średni na tle ścianki, mikrofon. Gra B nie ma ani kontuzji, ani wywiadu.
+
+Wspólne cechy montażu zbliżeń: przy wejściu i wyjściu z kamery głównej jest przenikanie ≤ 0,33 s (Z8: 1 klatka przy 3 kl./s), między zbliżeniami cięcia twarde. Najczęstsza długość ujęcia to **3,6–4,7 s**. Kamera zawsze się porusza (dolly, obrót wokół postaci albo „z ręki”).
+
+### 10.2 Twarz
+
+| Cecha | Obserwacja (plik @ czas) | Liczby / metoda |
+|---|---|---|
+| Wielkość w kadrze | Z16 N3 1:05: czubek głowy–broda 172 px; Z7 N2 0:59: 210 px; Z8 N10 0:33: ≈ 200 px; Z12 N7 0:34: ≈ 190 px; Z3 N4 1:46: ≈ 90 px | **29–36% wysokości kadru** w bliskich zbliżeniach, 15–20% w średnich. W 4K: 650–780 px na głowę |
+| Detal skóry | gładka, lekko „woskowa”; **porów nie widać** (granica rozdzielczości); brak plam, przebarwień i pieprzyków na żadnej z ≈ 15 twarzy | — |
+| Zmarszczki | **brak zmarszczek dynamicznych**: przy uniesionych brwiach (N2 0:59, N3 1:05) czoło zostaje gładkie; brak „kurzych łapek” przy uśmiechu (N11 1:08). Bruzda nosowo-wargowa widoczna jako miękki cień | to jest **luka jakościowa wzorca, którą mamy przebić** (pkt 10.9) |
+| Cieniowanie, SSS | miękkie przejście światło→cień bez twardej linii terminatora; uszy pod światło cieplejsze i jaśniejsze (N3 1:05, N11 1:09 — małżowina wyraźnie pomarańczowo-czerwona) | szerokość strefy przejścia na policzku ≈ 15–20% szerokości twarzy |
+| Połysk (specular) | jasne plamy na czole, grzbiecie i czubku nosa, kości policzkowej i dolnej wardze; przy ciemnej karnacji (N11 1:09) połysk mocniejszy i węższy | skóra jasna: mediana L ≈ 148–181, p99 ≈ 225–238 (prawie przepalone, ale nie płaskie 255); skóra ciemna: mediana L ≈ 93–125, p99 ≈ 180–193 |
+| Pot | **brak** widocznego potu i kropel, także na końcu meczu (N3, N11) | — |
+| Oczy | jeden wyraźny błysk (catchlight) od światła kluczowego na oku; tęczówka czytelna (brąz), białko złamane w ciepły szary, nie czysta biel; linii łez na dolnej powiece praktycznie nie widać; oko „szkliste”, ale bez widocznego menisku | błysk ≈ 1–2 px przy oku ≈ 12–15 px szerokości (≈ 10% szerokości oka) |
+| Mruganie | w serii 30 kl./s (N3 1:05,6–1:08) **brak mrugnięcia przez ≈ 2,4 s** | nie da się ustalić częstotliwości; przyjąć naturalne 12–20/min |
+| Kierunek wzroku | **wzrok wyprzedza głowę**: w N3 1:06,4 oczy przesuwają się w bok ≈ 0,2–0,3 s przed obrotem głowy | 30 kl./s: oczy w klatkach 49–57, głowa od 58 |
+| Brwi | tekstura (nie geometria), ciemniejsza od zarostu, miękki brzeg; brwi się ruszają: uniesione wewnętrzne końce przy proteście (N2) i frustracji (N10) | — |
+| Usta | lekko rozchylone w większości zbliżeń; wilgotny połysk na dolnej wardze; mikroruch warg w czasie oddechu (N3, 30 kl./s: szpara ust zmienia się o ≈ 1–2 px co ≈ 0,5–0,8 s) | — |
+| Zęby | widoczne w N2 0:59 (protest), N11 1:08 (uśmiech), N8 1:16 (krzyk): **jeden jasny blok** w kolorze ciepłej bieli (nie 255), bez rozdzielonych zębów i bez dziąseł; wnętrze ust ciemne | blok zębów L ≈ 190–215 |
+| Mimika i czas | Z16: patrzy w górę (zmęczenie, ulga) ≈ 2,2 s → obrót głowy ≈ 60° w **≈ 0,75 s** → kontakt z rywalem ≈ 0,5 s → odwraca się → podnosi ręce do oklasków w ≈ 0,7 s. Z8: głowa w górze, usta otwarte ≈ 1,3 s → spojrzenie w dół i obrót ≈ 1,5 s → wychodzi z kadru. Z14: krzyk z szeroko otwartymi ustami przez całe ≈ 5 s ślizgu | ekspresja zmienia się co **1–2,5 s**; żadna twarz nie stoi nieruchomo dłużej niż ≈ 2,5 s |
+
+### 10.3 Włosy i zarost
+
+| Cecha | Obserwacja | Uwagi dla nas |
+|---|---|---|
+| Technika | karty z alfą (hair cards), łączone w pęczki; krawędź sylwetki fryzury lekko poszarpana i ziarnista (dithering alfy) | do 4K: karty + strand shading albo pasma; krawędź bez ditheringu |
+| Krótkie cieniowanie (fade) | N4 1:46, N10 0:57: boki i kark to **tekstura na skórze głowy** z płynnym gradientem od ciemnego do skóry; na górze 2–4 cm włosów jako kępki kart | gradient fade'u ≈ 3–5 cm wysokości |
+| Kręcone / afro | N2 0:59, N2 0:52 (od tyłu): duża objętość z wyraźnych pęczków-loków ≈ 1–2 cm, matowe, z lekkim połyskiem na górze | — |
+| Długie | N10 0:33, N8 1:16: pasma do linii szczęki/barków, zebrane w grube pęczki; za uchem. W ślizgu (N8) włosy kołyszą się z opóźnieniem ≈ 0,1–0,2 s za głową | ruch wtórny jest, ale mały (amplituda ≈ 2–4 cm) |
+| Rozjaśnione skręty | N11 1:09: platynowe skręty o wyraźnej fakturze, ciemne odrosty u nasady | — |
+| Linia włosów | dość ostra krawędź, bez meszku; przy fade'ach miękka | u nas: cienka strefa przejścia 3–6 mm z meszkiem |
+| Zarost | kilkudniowy zarost jako **ciemniejsza tekstura z drobnym ziarnem** na szczęce, brodzie i nad wargą (N3 1:05, N4 1:46, N8 1:16), miękka krawędź na szyi; wąsy nieco ciemniejsze od policzków; brak włosków wystających poza sylwetkę szczęki | sylwetka zarostu na profilu (N3 1:07) gładka — u nas w 4K: krótkie karty/krzywe 1–3 mm na krawędzi |
+| Brwi | tekstura, bez pojedynczych włosków | jw. |
+
+### 10.4 Ciało i proporcje
+
+Pomiar 1: N4 @ 1:43 (Z2), zawodnik w środku szeregu, stoi prosto, kamera ≈ 1,2 m. Pomiar 2: N10 @ 0:59–1:00 (Z10).
+
+| Cecha | Pomiar | Na 180 cm |
+|---|---|---|
+| Wzrost | 252 px (czubek 260 → podeszwa 512) | 180 cm → 1,40 px/cm |
+| Głowa (z włosami) : wzrost | 31 px : 252 px = **1 : 8,1** (lekka perspektywa od dołu skraca głowę; w Z10 z góry ≈ 1 : 7,6) | przyjąć **1 : 7,6–8,0** (głowa ≈ 22,5–23,5 cm) |
+| Szerokość barków (bideltoidalna, bez rękawów) | ≈ 68 px | **≈ 48 cm** |
+| Szerokość bioder (na spodenkach) | ≈ 61 px | ≈ 44 cm na luźnych spodenkach (biodra ≈ 36–38 cm) |
+| Barki : biodra | 1,1 (na spodenkach) / ≈ 1,3 (biodra) | wcięcie w talii wyraźne, ale nie „kulturystyczne” |
+| Szyja | szerokość ≈ 17,5 px przy szerokości głowy ≈ 22,5 px → **0,78** | ≈ 12,5 cm z przodu; szyja grubsza niż w typowym modelu, płynnie wchodzi w mięsień czworoboczny (N3 1:05 — wyraźny mostkowo-obojczykowo-sutkowy w skręcie) |
+| Ramię | widoczny zarys naramiennego i trójgłowego w kontrze (N10 0:57), przedramię ze ścięgnami, delikatne żyły (N10 0:33) | definicja umiarkowana, bez przesady |
+| Nogi | czworogłowy z widocznym zarysem nad kolanem (N4 1:32), łydka z wyraźną głową przyśrodkową | — |
+| Dłonie (N10 0:33, N7 0:34) | 5 osobno ułożonych palców, zgięcia w stawach naturalne, paznokcie jaśniejsze, fałdy na knykciach słabo widoczne; dłoń ≈ 0,75 wysokości twarzy (broda–linia włosów) | długość dłoni ≈ 19 cm |
+| Różnorodność | w Z3 na 5 twarzach: 3 karnacje, 4 różne fryzury, różne szczęki i nosy; wzrost w szeregu różni się do ≈ 8% | — |
+
+### 10.5 Strój z bliska
+
+| Element | Obserwacja (plik @ czas) | Liczby / szacunek |
+|---|---|---|
+| Faktura dzianiny | **niewidoczna** w żadnym zbliżeniu: koszulka czyta się jako gładki materiał z nadrukiem sublimacyjnym na całej powierzchni (plamy, pędzel, mozaika) | u nas w 4K: siateczka/piké jako normal mapa, widoczna z ≤ 1 m |
+| Fałdy | pod pachami (ukośne, N3 1:05), na dole pleców przy pasie (pionowe, N10 0:57), na brzuchu przy pochyleniu, na przodzie przy rozłożonych ramionach (napięcie od pach ku mostkowi, N8 1:16); poza tym koszulka gładka | 3–6 fałd na stronę w ruchu, głębokość ≈ 0,5–1,5 cm |
+| Połysk | niski, matowy; miękkie światło na górze barków i na łopatkach w kontrze | — |
+| Jak wisi | przylega do barków i klatki, od pasa luźniej; **koszulka wyłożona na spodenki**, dół zakrywa gumkę i sięga ≈ 3–6 cm poniżej pasa | — |
+| Kołnierz | okrągły, ściągacz ≈ 1–1,5 cm (jedno- lub dwukolorowy: N10 0:33 dwa paski), przylega do szyi bez odstawania; u sędziego (N7 0:34) dekolt w szpic | wycięcie ≈ 2–3 cm poniżej jabłka Adama |
+| Rękaw | krótki, kończy się w **40–50% długości ramienia** (bark–łokieć); mankiet kontrastowy 2–3 cm (gładki lub w paski); w części strojów reglan (wzór biegnie od kołnierza do mankietu) | — |
+| Drobne zdobienia | rząd kropek/perforacji wzdłuż szwu barkowego (N10 0:33, N11 1:08) | kropka ≈ 1 cm |
+| Numer z tyłu | **płaski nadruk** w albedo (cieniowanie fałd przechodzi przez numer bez zmiany), bez wypukłości i grubości; dwutonowy (wewnętrzny jaśniejszy pasek), lekko wygięty na łopatkach (N10 0:57, 1:00) | wysokość cyfry ≈ **26 cm** (120 px przy głowie 105 px); nazwisko: litery ≈ 5–6 cm, jedna linia ≈ 5–7 cm pod kołnierzem; numer zaczyna się ≈ 3–5 cm pod nazwiskiem |
+| Numer z przodu na spodenkach | mały, ≈ 6–8 cm, nad kolanem na nogawce (N4 1:43) | — |
+| Herb | wygląda na naszywkę z delikatnym reliefem (ciemny obrys, jaśniejsza górna krawędź jak od światła) | szerokość ≈ 8–9 cm, środek ≈ 15–18 cm poniżej kołnierza, lewa pierś |
+| Nadruk sponsora | płaski, matowy, ostre krawędzie, idzie za krzywizną klatki; ≈ 25–30 cm szerokości | — |
+| Spodenki | luźne, z wyraźnymi fałdami w kroku i na udzie (N7 1:05, N8 1:16); **dół ≈ 9 cm nad środkiem rzepki** (≈ 5–7 cm nad górną krawędzią rzepki); widoczna długość pod koszulką ≈ 30 cm; szerokość nogawki ≈ 1,3× obwodu uda w rzucie | pomiar N4 1:43: dół 429 px, środek kolana 442 px, 1,40 px/cm |
+| Warstwa spodnia | **niewidoczna** (gołe ramiona, brak getrów termicznych pod spodenkami) | — |
+| Getry | do tuż pod kolano: górna krawędź ≈ 11 cm poniżej środka kolana; od podeszwy ≈ 39 cm; prążkowanie i 2–3 poziome fałdy na łydce (N4 1:32); kontrastowy pas u góry ≈ 4 cm (N7 1:05) | — |
+| Ochraniacze | **brak wyraźnego wybrzuszenia** — goleń w getrze gładka | u nas: subtelne wybrzuszenie 3–5 mm, czytelne tylko w kontrze |
+| Buty | w zbliżeniach prawie zawsze zasłonięte belką albo poza kadrem; w Z2 jasne buty z ciemnymi akcentami, jasna podeszwa, korków nie widać, sznurówek nie widać | Gra B nie daje wzorca dla butów z bliska — patrz 10.9 |
+| Opaska kapitańska | N1 0:55: ciemna opaska na lewym ramieniu tuż pod mankietem, ściśle przylega (bez odstawania i bez fałd), szer. ≈ 4–5 cm. **Pewność średnia** (może to być element mankietu) | — |
+| Taśmy | u sędziego i części zawodników jasny pasek na nadgarstku/przedramieniu (N7 0:34) | — |
+
+### 10.6 Światło w zbliżeniach
+
+| Cecha | Obserwacja | Liczby |
+|---|---|---|
+| Światło kluczowe | ciepłe (lekko złoto-pomarańczowe), **z przodu–góry od strony kamery**, 20–40° nad osią, 20–45° w bok | — |
+| Wypełnienie | mocne; strona cienia ≈ 1 przysłona ciemniejsza | key : fill ≈ **2 : 1** (najgłębsze cienie na twarzy L ≈ 40–75 przy medianie 150–180) |
+| Kontra (rim) | jupitery za postacią dają cienką jasną krawędź na włosach, uszach, barkach i ramionach (N10 0:57, N4 1:46); kontra jest chłodniejsza od światła kluczowego | szerokość krawędzi ≈ 1–3 px przy 588 (≈ 0,2–0,5% kadru) |
+| Tło nocne | niebo prawie czarne, zimne | RGB ≈ (9, 12, 20), L ≈ 12; kontrast twarz : niebo ≈ **12–15 : 1** |
+| Jupitery | rzędy lamp rozróżnialne pojedynczo, z poświatą (bloom) | promień poświaty ≈ 1–2% wysokości kadru |
+| Głębia ostrości | **umiarkowana, słabsza niż w kinie**: kibice za postacią są lekko zmiękczeni, ale sylwetki i twarze w tłumie zostają czytelne (N2 0:59, N7 0:34, N11 1:09); w Z16 (N3 1:05) tło praktycznie ostre (lampy rozróżnialne). Brak dużych krążków bokeh | promień rozmycia tła ≈ **1–3 px przy 588** (0,2–0,5% wysokości kadru) → w 4K ≈ 4–11 px |
+| Gradacja | wysoki kontrast, mocne nasycenie strojów, ciepłe tony skóry, zimne cienie i niebo (split toning: ciepłe światła / zimne cienie); światła na skórze dochodzą do 225–238, ale rzadko do 255 | — |
+| Ogniskowa (szac.) | twarze bez zniekształcenia „szerokiego kąta” (nos nie powiększony), tło mocno przybliżone → ekwiwalent ≈ **50–85 mm** | metoda: proporcja nos/uszy i skala trybuny za postacią |
+
+### 10.7 Ruch w zbliżeniach
+
+| Cecha | Obserwacja | Liczby |
+|---|---|---|
+| Oddech | w Z16 ramiona i klatka ruszają się bardzo lekko, usta rozchylają się rytmicznie | cykl ≈ 0,5–0,8 s (zmęczenie po meczu), amplituda barku ≈ 0,5–1 cm |
+| Kołysanie w miejscu | w szeregu (Z3) nikt nie stoi sztywno: przenoszenie ciężaru, ręce na biodrach, obrót głowy, jeden zawodnik zaciska wargi | ruch co 1–3 s, różny u każdego |
+| Głowa | obroty płynne, z wyprzedzeniem wzroku; obrót ≈ 60° w ≈ 0,75 s | — |
+| Oklaski (Z17) | ręce do góry w ≈ 0,7 s, klaskanie nad głową ≈ 2,6 s | ≈ 2–2,5 klaśnięcia/s (szac. z 10 kl./s, niepewne) |
+| Wskazanie w niebo (Z5) | dwa palce wskazujące w górę, tułów odchylony w tył ≈ 20–30° w ślizgu | — |
+| Ślizg na kolanach (Z14) | ramiona rozłożone poziomo, dłonie otwarte, głowa w tył, krzyk; tułów wyprostowany | ≈ 5 s ujęcia, ślizg ≈ 3–4 m |
+| Salto (Z13) | z murawy wylatują drobiny (ziemia/trawa); koszulka nie podwija się widocznie | — |
+| Protest (Z7, Z12) | ręce rozłożone dłońmi w górę, wskazywanie palcem, ręka na piersi („ja?”), sędzia wskazuje kierunek wyprostowaną ręką; odległość twarz–twarz ≈ 30–50 cm | gest co 0,7–1,5 s |
+| Zmiana (Z9–Z11) | sędzia techniczny trzyma tablicę oburącz nad głową przez całe ujęcie (≈ 4 s); uścisk / poklepanie po plecach ≈ 1 s; wchodzący wbiega truchtem | — |
+| Ruch tkaniny | koszulka reaguje na ruch ramion: fałdy pod pachą przy unoszeniu rąk, napięcie przy rozłożonych ramionach (Z14); spodenki falują przy biegu. **Brak widocznego trzepotania na wietrze** | opóźnienie tkaniny za ciałem ≈ 0,05–0,15 s |
+| Kamera | zawsze w ruchu: dolly boczne ≈ 0,3–0,6 m/s (Z3, Z18), obrót wokół postaci ≈ 10–15°/s (Z16), „z ręki” ±1–2° (Z5, Z19) | — |
+
+### 10.8 Gra A — dodatek
+- **Kontuzja (F14 @ 0:08–0:22):** plan średni z góry na siedzącego zawodnika, kolega nachyla się i kładzie mu dłoń na barku (≈ 2 s). Fizjoterapeuta klęka przy nodze i ją opatruje (≈ 6 s), potem zejście. Twarze bardziej „kamienne” niż w B, skóra z mocniejszym połyskiem. U nas: scenariusz z A, jakość z B.
+- **Wywiad (F5 @ ≈ 2:08–2:12):** plan od pasa, zawodnik w stroju na tle ścianki z logotypami, ręka gestykuluje przy mówieniu. U nas: własna ścianka bez cudzych marek, ruch ust zsynchronizowany z głosem (albo bez głosu: przynajmniej wizemy otwarte/zamknięte co 0,1–0,2 s).
+
+### 10.9 Co z tego wynika dla modelu 4K (cele „lepiej niż wzorzec”)
+Wzorzec pokazuje **poziom kompozycji, światła i ruchu**. Detal skóry i tkaniny jest w nim ograniczony rozdzielczością i optymalizacją mobilną. Przy 650–780 px na głowę w 4K potrzebujemy:
+1. **Twarz:** albedo + normal + roughness ≥ 4096² dla głowy; mapa detalu porów (kafelkowana, ≈ 0,3–0,5 mm na por) widoczna od 30% kadru; mapy zmarszczek dynamicznych (czoło, kąciki oczu, nos) sterowane mimiką — **wzorzec ich nie ma, my mamy**.
+2. **Skóra:** SSS z ciepłym rozproszeniem (uszy, nozdrza, krawędzie palców w kontrze), połysk dwuwarstwowy (szeroki + wąski olejowy na strefie T). Opcjonalnie pot po 60. minucie (nie ma go we wzorcu, ale nie może psuć gradacji).
+3. **Oczy:** osobna rogówka z refrakcją, menisk łzowy, mokra spojówka, błysk ≈ 10% szerokości oka; mruganie co 3–5 s (150–250 ms), sakkady wzroku wyprzedzające obrót głowy o 0,15–0,3 s.
+4. **Usta i zęby:** zęby jako osobne korony z cieniowaniem i dziąsłami, język, ciemne wnętrze ust z okluzją; wilgotny połysk warg.
+5. **Włosy i zarost:** karty/pasma bez widocznego ditheringu; zarost z krótkimi włoskami na sylwetce szczęki; meszek na linii włosów.
+6. **Tkanina:** widoczna struktura dzianiny z ≤ 1 m; fałdy symulowane albo z blendshape'ów zależnych od pozy; numer i nazwisko jako płaski nadruk (zgodnie ze wzorcem) z minimalnie innym połyskiem niż tkanina; herb jako naszywka z reliefem 0,5–1 mm.
+7. **Buty i getry:** wzorzec ich z bliska nie pokazuje, więc ustalamy sami: korki widoczne przy kamerze ≤ 0,6 m, kontrast but/murawa ≥ 3 : 1 w luminancji, sznurówki albo gładki „bezsznurowy” wierzch, ochraniacz 3–5 mm.
+
+### 10.10 Kryteria akceptacji zbliżeń (pass/fail)
+Sprawdzane na własnych renderach 3840×2160, w ujęciach odpowiadających Z3, Z7, Z10, Z14 i Z16 (oświetlenie nocne jak w 10.6).
+
+| # | Kryterium | Jak sprawdzić | Próg zaliczenia |
+|---|---|---|---|
+| K1 | Wielkość głowy w bliskim zbliżeniu | czubek–broda w px / 2160 | 29–36% (630–780 px) w ujęciach typu Z7/Z16 |
+| K2 | Proporcja głowa : wzrost | render T-pose / stania, kamera ortho | 1 : 7,6–8,0 |
+| K3 | Barki i szyja | szerokość bideltoidalna / wzrost; szyja / szerokość głowy | 0,26–0,28 (≈ 47–50 cm); szyja 0,72–0,82 szerokości głowy |
+| K4 | Brak kanciastości | powiększenie 200% konturu głowy, ucha, barku, palców | 0 widocznych załamań wielokąta na sylwetce |
+| K5 | Detal skóry | wycinek 256×256 px z policzka przy głowie ≥ 650 px | pory/mikrostruktura widoczne; brak „plastiku” (jednolity połysk na > 30% twarzy = fail) |
+| K6 | Zakres jasności skóry | histogram twarzy (L Rec.709, sRGB) | jasna karnacja: mediana 140–185, p99 215–245, piksele 255 < 0,5% powierzchni twarzy; ciemna: mediana 85–130, p99 170–205 |
+| K7 | Oświetlenie | stosunek średniej L strony światła do strony cienia; kontra | key : fill 1,7–2,5 : 1; krawędź kontry widoczna na włosach/barkach, 0,2–0,6% wysokości kadru |
+| K8 | Oczy | powiększenie oka | ≥ 1 błysk na każdym oku; białko nie jaśniejsze niż L 225; widoczna wilgotna krawędź dolnej powieki |
+| K9 | Mimika w czasie | nagranie 5 s ujęcia typu Z16 | ≥ 2 zmiany ekspresji w 5 s; ≥ 1 mrugnięcie w 5 s; wzrok rusza 0,15–0,3 s przed głową |
+| K10 | Zęby | ujęcie z krzykiem (Z14) | rozróżnialne pojedyncze zęby górne; zęby L ≤ 225 (nie czysta biel) |
+| K11 | Spodenki i getry | render stania, linijka 180 cm | dół spodenek 6–12 cm nad środkiem rzepki; górna krawędź getrów 8–14 cm pod środkiem rzepki |
+| K12 | Koszulka | ujęcie z rękami w górze (Z17) i rozłożonymi (Z14) | ≥ 3 fałdy pod pachą/na boku przy uniesionych rękach; rękaw kończy się w 40–50% długości ramienia; kołnierz przylega (szczelina do szyi ≤ 0,5 cm) |
+| K13 | Nadruki | ujęcie pleców (Z4/Z10) | cyfra 25–30 cm wysokości; numer wygina się z tkaniną (krawędź numeru podąża za fałdą); 0 obcych marek i napisów |
+| K14 | Głębia ostrości i tło | ujęcia Z7/Z16 | promień rozmycia tła 4–12 px (w 4K); sylwetki kibiców nadal rozpoznawalne; bloom jupiterów 1–2% wysokości kadru |
+| K15 | Ruch w bezruchu | 5 s stania w szeregu (Z3), 3 różne postacie | każda postać ma oddech (amplituda barku ≥ 0,5 cm) i ≥ 1 ruch wtórny (ciężar, głowa, dłonie); ruchy nie są zsynchronizowane między postaciami |
