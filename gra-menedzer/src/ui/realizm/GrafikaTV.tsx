@@ -5,7 +5,7 @@ import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import { planszaSkladu, zegarBelki, type ProfilGrafikiTV } from "../../engine/realizmMeczu/grafikaTV";
 import type { OprawaSzczebla } from "../../engine/realizmMeczu/typy";
-import { Herb } from "../Herb";
+import { HerbTV } from "../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { barwyKlubu } from "../../data/barwy";
 import { K, st, CZCIONKA, web } from "../styl";
 import { BelkaRozgrywek } from "./OprawaTV";
@@ -31,7 +31,7 @@ export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; p
       {pelna && <View style={{ width: 4, backgroundColor: prof.akcent }} />}
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: prof.tlo, paddingHorizontal: 5, gap: 4 }}>
         <View style={{ width: 3, height: 14, backgroundColor: bd }} />
-        {prof.herby && kd && <Herb klub={kd} rozmiar={14} bezPoswiaty />}
+        {prof.herby && kd && <HerbTV klub={kd} rozmiar={14} />}
         <Text style={{ color: prof.tekst, fontSize: 11, fontWeight: "900", letterSpacing: 0.5, fontFamily: CZCIONKA }}>{skr(kd?.skrot ?? kd?.nazwa)}</Text>
       </View>
       <View style={{ backgroundColor: pelna ? "#ffffff" : prof.akcent, paddingHorizontal: 6, justifyContent: "center" }}>
@@ -39,7 +39,7 @@ export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; p
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: prof.tlo, paddingHorizontal: 5, gap: 4 }}>
         <Text style={{ color: prof.tekst, fontSize: 11, fontWeight: "900", letterSpacing: 0.5, fontFamily: CZCIONKA }}>{skr(kg?.skrot ?? kg?.nazwa)}</Text>
-        {prof.herby && kg && <Herb klub={kg} rozmiar={14} bezPoswiaty />}
+        {prof.herby && kg && <HerbTV klub={kg} rozmiar={14} />}
         <View style={{ width: 3, height: 14, backgroundColor: bg }} />
       </View>
       {prof.zegar && <View style={{ backgroundColor: pelna ? prof.akcent : "#333", paddingHorizontal: 6, justifyContent: "center" }}>

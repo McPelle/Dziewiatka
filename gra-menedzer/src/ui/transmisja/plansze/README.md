@@ -40,6 +40,11 @@ schowajPlansze(id); schowajPlansze();                           // „Dotknij, a
   - cały ekran: stinger.
 - Podczas powtórki plansze czekają.
 
+## Herb zawsze bez tła (decyzja gracza 22.12.2026)
+- Herb klubu na każdej grafice transmisji rysuje wyłącznie `ui/transmisja/HerbTV.tsx`: sam herb, bez poświaty.
+- Nie wolno go wstawiać w kółko, blok ani ramkę w barwach klubu. Barwy klubu mogą być co najwyżej cienkim paskiem obok herbu.
+- Pilnuje tego tester parytetu, sekcja 204: `<Herb` w oprawie TV i kontener z kolorem lub ramką zawierający sam herb to błąd.
+
 ## Wydajność i jakość
 - Animacje to tylko `transform` i `opacity` (natywny sterownik). Na iPhonie 17 Pro Max daje to 60 kl./s.
 - Tekst jest pisany krojami systemowymi, więc jest ostry w każdej rozdzielczości.

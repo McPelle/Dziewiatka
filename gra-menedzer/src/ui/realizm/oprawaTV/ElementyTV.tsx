@@ -9,7 +9,7 @@ import type { StanGry } from "../../../engine/types";
 import type { GrafikaZdarzenia, PlanszaSedziowTV, PlanszaSkladuTV, ProfilOprawyTV, StatystykiTV } from "../../../engine/realizmMeczu/oprawaTV";
 import { miesz, planszaOtwarcia, rgba, type OprawaRozgrywek } from "../../../engine/realizmMeczu/oprawaRozgrywek";
 import { barwyKlubu } from "../../../data/barwy";
-import { Herb } from "../../Herb";
+import { HerbTV } from "../../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA } from "../../styl";
 import { LogoOprawy } from "./LogoOprawy";
 import { NATYWNIE, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs } from "./wspolne";
@@ -69,10 +69,11 @@ export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz }
   return (
     <Animated.View pointerEvents="none" style={[box, { opacity: c.opacity, transform: [{ translateX: c.translateX }] }]}>
       <View style={{ flexDirection: "row", borderRadius: Math.min(6, o.stylBelki.promien + 2), overflow: "hidden", backgroundColor: rgba(P.tlo, 0.95) }}>
-        <View style={{ width: fs * 3.4, alignItems: "center", justifyContent: "center", backgroundColor: b1, paddingVertical: 6 }}>
-          {k && <Herb klub={k} rozmiar={Math.round(fs * 2.3)} />}
-          <View style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 3, backgroundColor: b2 }} />
+        {/* herb sam, bez tła (HerbTV); barwy klubu — cienki pasek obok, nie podkład pod herbem */}
+        <View style={{ width: fs * 3.2, alignItems: "center", justifyContent: "center", paddingVertical: 6 }}>
+          {k && <HerbTV klub={k} rozmiar={Math.round(fs * 2.3)} />}
         </View>
+        <View style={{ width: 3, marginVertical: 6, borderRadius: 2, backgroundColor: b1 === P.tlo ? b2 : b1 }} />
         <View style={{ flex: 1, paddingHorizontal: 8, paddingVertical: 5, gap: 2 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {g.typ === "kartka" && <Kartka kolor={g.kolor} w={fs * 0.75} />}
@@ -166,7 +167,7 @@ export function ZapowiedzMeczuTV({ s, m, o, p, szer, sedzia }: { s: StanGry; m: 
   const k1 = kaskada(a, 0, 3), k2 = kaskada(a, 2, 3);
   const druzyna = (k: typeof kd, kk: typeof k1) => (
     <Animated.View style={{ flex: 1, alignItems: "center", gap: 6, opacity: kk.opacity, transform: [{ scale: kk.sk }] }}>
-      {k && <Herb klub={k} rozmiar={hb} />}
+      {k && <HerbTV klub={k} rozmiar={hb} />}
       <Text style={tekstTV(p, { color: P.tekst, fontSize: Math.max(12, W / 32), textAlign: "center", textTransform: "uppercase" })} numberOfLines={2}>{k?.nazwa}</Text>
     </Animated.View>);
   return (
@@ -205,7 +206,7 @@ export function PlanszaRezerwowychTV({ s, o, p, pl, szer }: { s: StanGry; o: Opr
         {pl.map((x, j) => { const k = s.kluby[x.klubId]; return (
           <View key={j} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 4, marginBottom: 4, borderBottomWidth: 3, borderBottomColor: x.barwy[0] }}>
-              {k && <Herb klub={k} rozmiar={22} />}<Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
+              {k && <HerbTV klub={k} rozmiar={22} />}<Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
             </View>
             {x.rezerwowi.map((z, i) => { const kk = kaskada(a, i + j * 2, x.rezerwowi.length + 2); return (
               <Animated.View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 1.5, opacity: kk.opacity, transform: [{ translateX: kk.tx }] }}>
@@ -257,9 +258,9 @@ export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true }: { s: 
         <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.05 })}>{st.naglowek}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingVertical: 6 }}>
-        {kd && <Herb klub={kd} rozmiar={26} />}
+        {kd && <HerbTV klub={kd} rozmiar={26} />}
         <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.2, textAlign: "center" })}>{m.gd} : {m.gg}</Text>
-        {kg && <Herb klub={kg} rozmiar={26} />}
+        {kg && <HerbTV klub={kg} rozmiar={26} />}
       </View>
       <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 5 }}>
         {st.wiersze.map((w, i) => { const kk = kaskada(a, i, st.wiersze.length); return (
@@ -279,7 +280,7 @@ export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true }: { s: 
       {zm && <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: P.akcent }}>
         <Text style={tekstTV(p, { color: napisNaTle(P.akcent), fontSize: fs * 0.8 })}>ZAWODNIK MECZU</Text>
         <Text style={tekstTV(p, { flex: 1, color: napisNaTle(P.akcent), fontSize: fs * 1.05 })} numberOfLines={1}>{zm.imie} {zm.nazwisko.toUpperCase()}</Text>
-        {s.kluby[zm.klubId] && <Herb klub={s.kluby[zm.klubId]} rozmiar={20} />}
+        {s.kluby[zm.klubId] && <HerbTV klub={s.kluby[zm.klubId]} rozmiar={20} />}
         <Text style={tekstTV(p, { color: napisNaTle(P.akcent), fontSize: fs })}>{zm.ocena}</Text>
       </View>}
     </View>);

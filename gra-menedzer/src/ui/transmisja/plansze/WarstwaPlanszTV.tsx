@@ -16,7 +16,7 @@ import {
   type KompletPlansz, type OsobaPlanszy,
 } from "../../../engine/realizmMeczu/planszeTV";
 import { barwyKlubu } from "../../../data/barwy";
-import { Herb } from "../../Herb";
+import { HerbTV } from "../HerbTV"; // herb na grafice TV — zawsze bez tła
 import { NATYWNIE, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
 import { StatystykiTVKarta, StingerTV } from "../../realizm/oprawaTV/ElementyTV";
 import { czyKadry, profilKadr, skorkaMeczu } from "../kadry/dane";
@@ -76,10 +76,11 @@ function KartaKlubu({ s, o, st, fs, children }: { s: StanGry; o: OsobaPlanszy; s
   const k = s.kluby[o.klubId]; const [b1, b2] = barwyKlubu(k?.nazwa ?? "");
   return (
     <View style={{ flexDirection: "row", borderRadius: 5, overflow: "hidden", backgroundColor: rgba(st.tlo, 0.96) }}>
-      <View style={{ width: fs * 3.2, alignItems: "center", justifyContent: "center", backgroundColor: b1, paddingVertical: 6 }}>
-        {k && <Herb klub={k} rozmiar={Math.round(fs * 2.2)} />}
-        <View style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 3, backgroundColor: b2 }} />
+      {/* herb sam, bez tła (HerbTV); barwy klubu — cienki pasek obok */}
+      <View style={{ width: fs * 3.2, alignItems: "center", justifyContent: "center", paddingVertical: 6 }}>
+        {k && <HerbTV klub={k} rozmiar={Math.round(fs * 2.2)} />}
       </View>
+      <View style={{ width: 3, marginVertical: 6, borderRadius: 2, backgroundColor: b1 === st.tlo ? b2 : b1 }} />
       <View style={{ flex: 1, paddingHorizontal: 8, paddingVertical: 5, gap: 2 }}>{children}</View>
     </View>);
 }
@@ -115,13 +116,13 @@ export function PlanszaKontuzjiTV({ s, st, osoba, min, opis, szer, prosta, czas 
     </Cykl>);
 }
 
-export function OstrzezenieKartkiTV({ st, osoba, tekst, czas = 3600, onKoniec = () => {}, zamroz }: { st: StylPlansz; osoba: OsobaPlanszy; tekst: string; czas?: number; onKoniec?: () => void; zamroz?: boolean }) {
+export function OstrzezenieKartkiTV({ st, osoba, tekst, szer = 390, czas = 3600, onKoniec = () => {}, zamroz }: { st: StylPlansz; osoba: OsobaPlanszy; tekst: string; szer?: number; czas?: number; onKoniec?: () => void; zamroz?: boolean }) {
   return (
     <Cykl czas={czas} onKoniec={onKoniec} zamroz={zamroz}>
-      <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 3, backgroundColor: rgba(st.tlo, 0.95), borderWidth: 1, borderColor: rgba("#ffd400", 0.7) }}>
+      <View style={{ alignSelf: "flex-start", maxWidth: szer - 16, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 3, backgroundColor: rgba(st.tlo, 0.95), borderWidth: 1, borderColor: rgba("#ffd400", 0.7) }}>
         <View style={{ width: 9, height: 12, borderRadius: 1.5, backgroundColor: "#ffd400" }} />
-        <Text style={tekstTV(st.p, { color: st.tekst, fontSize: 11.5 })} numberOfLines={1}>{osoba.nazwisko.toUpperCase()}</Text>
-        <Text style={tekstTV(st.p, { color: "#ffd400", fontSize: 10.5 })} numberOfLines={1}>{tekst}</Text>
+        <Text style={tekstTV(st.p, { color: st.tekst, fontSize: 11.5, flexShrink: 1 })} numberOfLines={1}>{osoba.nazwisko.toUpperCase()}</Text>
+        <Text style={tekstTV(st.p, { color: "#ffd400", fontSize: 10.5, flexShrink: 0 })} numberOfLines={1}>{szer < 340 ? "2. ŻÓŁTA = CZERWONA" : tekst}</Text>
       </View>
     </Cykl>);
 }
@@ -145,7 +146,7 @@ export function BelkaStrzaluTV({ s, st, osoba, strzaly, celne, gole, szer, czas 
 }
 
 export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer, czas = 6000, onKoniec = () => {}, zamroz }: { s: StanGry; st: StylPlansz; osoba: OsobaPlanszy; ocena: string; gole: number; asysty: number; szer: number; czas?: number; onKoniec?: () => void; zamroz?: boolean }) {
-  const k = s.kluby[osoba.klubId]; const [b1, b2] = barwyKlubu(k?.nazwa ?? "");
+  const k = s.kluby[osoba.klubId];
   const W = Math.min(szer - 24, 440); const fs = Math.max(12, Math.min(17, W / 24));
   const dop = [gole ? `${gole} ${gole === 1 ? "gol" : gole < 5 ? "gole" : "goli"}` : "", asysty ? `${asysty} ${asysty === 1 ? "asysta" : asysty < 5 ? "asysty" : "asyst"}` : ""].filter(Boolean).join(" · ");
   return (
@@ -155,8 +156,8 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
           <Text style={tekstTV(st.p, { color: napisNaTle(st.akcent), fontSize: fs * 0.82, textAlign: "center", letterSpacing: 1.4 })}>ZAWODNIK MECZU</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 10 }}>
-          <View style={{ width: fs * 4, height: fs * 4, borderRadius: fs * 2, backgroundColor: b1, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: b2 }}>
-            {k ? <Herb klub={k} rozmiar={Math.round(fs * 2.5)} /> : null}
+          <View style={{ width: fs * 4, height: fs * 4, alignItems: "center", justifyContent: "center" }}>
+            {k ? <HerbTV klub={k} rozmiar={Math.round(fs * 3.6)} /> : null}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })} numberOfLines={1}>{k?.nazwa ?? ""}</Text>
@@ -173,6 +174,8 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
 }
 
 // ——— warstwa ———
+/** Seria rzutów karnych: kółka serii leżą pod belką wyniku (KarneTV / BelkaKadr) — napisy i ostrzeżenia schodzą niżej. */
+export const TOP_PRZY_KARNYCH = 94;
 const POZ: Record<Miejsce, object> = {
   gora: { position: "absolute", left: 8, top: 54 }, // pod belką wyniku (lewy górny róg)
   dol: { position: "absolute", right: 8, bottom: 26, alignItems: "flex-end" }, // prawy dół (lewy dół — belki zdarzeń WarstwaOprawyTV)
@@ -194,7 +197,7 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja }: { s: StanGry; m: Mecz
   const auto = useMemo(() => {
     const out: Wpis[] = [];
     if (kp.kontuzja !== "brak") for (const u of kontuzjeTV(s, m)) out.push({ klucz: u.klucz, miejsce: "dol", czas: 5000, tresc: (st2, sz, _h, k) => <PlanszaKontuzjiTV s={s} st={st2} osoba={u.osoba} min={u.min} opis={u.opis} szer={sz} prosta={kp.kontuzja === "prosta"} onKoniec={k} /> });
-    if (kp.ostrzezenieKartki !== "brak") for (const x of ostrzezeniaKartekTV(s, m)) out.push({ klucz: x.klucz, miejsce: "gora", czas: 3600, tresc: (st2, _s, _h, k) => <OstrzezenieKartkiTV st={st2} osoba={x.osoba} tekst={x.tekst} onKoniec={k} /> });
+    if (kp.ostrzezenieKartki !== "brak") for (const x of ostrzezeniaKartekTV(s, m)) out.push({ klucz: x.klucz, miejsce: "gora", czas: 3600, tresc: (st2, sz, _h, k) => <OstrzezenieKartkiTV st={st2} osoba={x.osoba} tekst={x.tekst} szer={sz} onKoniec={k} /> });
     return out;
   }, [wersja, m.urazy?.length, m.kartki.length]);
   if (!widziane.current) widziane.current = new Set(auto.map((w) => w.klucz));
@@ -229,7 +232,7 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja }: { s: StanGry; m: Mecz
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
       {(Object.keys(biezace) as Miejsce[]).map((mj) => { const w = biezace[mj]!; return (
-        <View key={w.klucz} style={POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
+        <View key={w.klucz} style={mj === "gora" && m.karne ? { ...POZ.gora, top: TOP_PRZY_KARNYCH } : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
     </View>);
 }
 
@@ -256,7 +259,7 @@ export function wpisZApi(s: StanGry, m: MeczLive, o2: OprawaRozgrywek, st: StylP
     }
     case "ostrzezenieKartki": {
       const d = w.dane as { zawodnikId: string }; const os = osobaPlanszy(s, m, d.zawodnikId); if (!os) return null;
-      return { klucz: kl, miejsce: "gora", czas: w.czas ?? 3600, tresc: (st2, _s, _h, k) => <OstrzezenieKartkiTV st={st2} osoba={os} tekst="KOLEJNA ŻÓŁTA KARTKA = CZERWONA" czas={w.czas} onKoniec={k} /> };
+      return { klucz: kl, miejsce: "gora", czas: w.czas ?? 3600, tresc: (st2, sz, _h, k) => <OstrzezenieKartkiTV st={st2} osoba={os} tekst="KOLEJNA ŻÓŁTA KARTKA = CZERWONA" szer={sz} czas={w.czas} onKoniec={k} /> };
     }
     case "strzal": {
       const d = w.dane as { zawodnikId: string; strzaly: number; celne: number }; const b = belkaStrzaluTV(s, m, d.zawodnikId, d.strzaly, d.celne); if (!b) return null;

@@ -8,7 +8,7 @@ import { SCENARIUSZE, dograj, przygotujScen, type MeczScen } from "./scenariusze
 import type { MeczLive } from "../../src/engine/meczNaZywo";
 import { BelkaRozgrywek } from "../../src/ui/realizm/OprawaTV";
 import { NAPISY_SYTUACJI, belkaStrzaluTV, kompletPlanszProfilu, kontuzjeTV, osobaPlanszy, ostrzezeniaKartekTV, zawodnikMeczuTV, type KompletPlansz } from "../../src/engine/realizmMeczu/planszeTV";
-import { BelkaStrzaluTV, NapisSytuacjiTV, OstrzezenieKartkiTV, PlanszaKontuzjiTV, ZawodnikMeczuPlanszaTV, stylPlansz, type StylPlansz } from "../../src/ui/transmisja/plansze/WarstwaPlanszTV";
+import { BelkaStrzaluTV, NapisSytuacjiTV, OstrzezenieKartkiTV, PlanszaKontuzjiTV, TOP_PRZY_KARNYCH, ZawodnikMeczuPlanszaTV, stylPlansz, type StylPlansz } from "../../src/ui/transmisja/plansze/WarstwaPlanszTV";
 import { wczytajSedziowUefa } from "../../src/engine/generatorSedziow/uefa";
 
 const klon = <T,>(x: T): T => { try { return structuredClone(x); } catch { return JSON.parse(JSON.stringify(x)); } };
@@ -53,11 +53,11 @@ function Arkusz({ d }: { d: Dane }) {
         <Pole tytul="Napis sytuacji pod belką: SPALONY" brak={kp.napisSytuacji === "brak"}>
           <Kadr>{belka}{kp.napisSytuacji !== "brak" && <View style={POZ.gora}><NapisSytuacjiTV st={st} tekst={NAPISY_SYTUACJI.spalony} zamroz /></View>}</Kadr></Pole>
         <Pole tytul="Koniec meczu: KONIEC MECZU" brak={kp.napisSytuacji === "brak"}>
-          <Kadr><BelkaRozgrywek s={s} m={m} o={o} />{kp.napisSytuacji !== "brak" && <View style={POZ.gora}><NapisSytuacjiTV st={st} tekst={NAPISY_SYTUACJI.koniec} zamroz /></View>}</Kadr></Pole>
+          <Kadr><BelkaRozgrywek s={s} m={m} o={o} />{kp.napisSytuacji !== "brak" && <View style={m.karne ? { ...POZ.gora, top: TOP_PRZY_KARNYCH } : POZ.gora}><NapisSytuacjiTV st={st} tekst={NAPISY_SYTUACJI.koniec} zamroz /></View>}</Kadr></Pole>
         <Pole tytul={`Kontuzja (${kp.kontuzja === "pelna" ? "pełna" : "prosta"})`} brak={kp.kontuzja === "brak"} przyklad={!kont}>
           <Kadr>{belka}{kp.kontuzja !== "brak" && <View style={POZ.dol}><PlanszaKontuzjiTV s={s} st={st} osoba={osK} min={kont?.min ?? "58'"} opis={kont?.opis} szer={FW} prosta={kp.kontuzja === "prosta"} zamroz /></View>}</Kadr></Pole>
         <Pole tytul="Ostrzeżenie po pierwszej żółtej kartce" brak={kp.ostrzezenieKartki === "brak"} przyklad={!ost}>
-          <Kadr>{belka}{kp.ostrzezenieKartki !== "brak" && <View style={POZ.gora}><OstrzezenieKartkiTV st={st} osoba={osO} tekst="KOLEJNA ŻÓŁTA KARTKA = CZERWONA" zamroz /></View>}</Kadr></Pole>
+          <Kadr>{belka}{kp.ostrzezenieKartki !== "brak" && <View style={POZ.gora}><OstrzezenieKartkiTV st={st} osoba={osO} tekst="KOLEJNA ŻÓŁTA KARTKA = CZERWONA" szer={FW} zamroz /></View>}</Kadr></Pole>
         <Pole tytul="Belka strzału (liczby strzałów: przykład ze sceny 3D)" brak={kp.strzal === "brak"}>
           <Kadr>{belka}{kp.strzal !== "brak" && <View style={POZ.dol}><BelkaStrzaluTV s={s} st={st} osoba={bs.osoba} strzaly={bs.strzaly} celne={bs.celne} gole={bs.gole} szer={FW} zamroz /></View>}</Kadr></Pole>
         <Pole tytul="Zawodnik meczu (najwyższa ocena)" brak={kp.zawodnikMeczu === "brak"}>
