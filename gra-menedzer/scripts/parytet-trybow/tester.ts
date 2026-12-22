@@ -3483,6 +3483,22 @@ async function sekcja100HalaSesja3() {
       sg15.push(`${A.druzyny.length}`);
     }
     ok(sg15[0] === sg15[1], "H15: ta sama sekcja juniorów w obu światach");
+    // H14: rozgrywki kobiet (katalog + tabele) — Ekstraliga futsalu kobiet, I liga, Puchar Polski; plaża: Ekstraklasa, Puchar, MP kobiet
+    const sg14: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const X = (kod: string, R: number, d: string) => FP.edycjaSwiata(s, kod, R, d)!;
+      const E = X("ekstraligaK", 2026, "2027-06-30"), I = X("iLigaK", 2026, "2027-06-30"), P = X("ppK", 2026, "2027-06-30");
+      const g = E.etapy[0]; const cf = E.etapy[1]; const t0 = g.tabele![0], t1 = g.tabele![1];
+      const m1 = cf.mecze.filter((m: any) => m.etap.endsWith("1. mecz"));
+      ok(E.koniec && E.druzyny.length === 12 && g.mecze.length === 60 && m1.length === 4 && m1[0].a === t1[3].i && m1[0].b === t0[0].i && m1[3].a === t0[3].i && m1[3].b === t1[0].i && E.etapy[2].mecze.length === 4, `${tryb}: H14 — Ekstraliga futsalu kobiet: 2 grupy po 6 (mecz i rewanż, 60 meczów), ćwierćfinały II4–I1 … I4–II1 w dwumeczach, Final Four`);
+      ok(I.koniec && I.etapy[0].mecze.length === 60 && P.koniec && P.druzyny.length === 60 && P.etapy.map((e: any) => e.mecze.length).join() === "8,20,16,8,4,2,2", `${tryb}: H14 — I liga kobiet (2×6) i Puchar Polski kobiet: wstępna 16 → I runda (+32) → 1/16 (+12) → … → finał w dwumeczu`);
+      const EK = X("plazaEKK", 2027, "2027-07-31"), PK = X("plazaPPK", 2027, "2027-07-31"), M = X("plazaMPK", 2027, "2027-08-31");
+      const ek = EK.etapy[0].tabele![0].map((w: any) => EK.druzyny[w.i].nazwa); const G = M.etapy[0].grupy!.map((gr: number[]) => gr.map((i) => M.druzyny[i].nazwa));
+      ok(EK.koniec && EK.etapy[0].mecze.length === 15 && EK.etapy[0].mecze.every((m: any) => FP.wygranyT(m) >= 0) && PK.koniec && M.koniec && G[0][0] === ek[0] && G[0][1] === ek[3] && G[0][2] === ek[4] && G[1][0] === ek[1] && G[1][2] === ek[5] && !ek.includes(G[1][3]), `${tryb}: H14 — plaża kobiet: Ekstraklasa 6 drużyn każdy z każdym (bez remisów), MP: grupa 1 (1, 4, 5 + Puchar), grupa 2 (2, 3, 6 + zdobywca Pucharu)`);
+      sg14.push([E, I, P, EK, PK, M].map((x: any) => x.etapy.length).join());
+    }
+    ok(sg14[0] === sg14[1], "H14: ta sama struktura rozgrywek kobiet w obu światach");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

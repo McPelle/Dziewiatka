@@ -747,6 +747,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 3 | Hala: zimowy turniej halowy w tle — klub osoby i kluby z jego ligi, 2 grupy po 4, półfinały A1–B2/B1–A2, finał; raport dnia, gablota, nowa zakładka „Świat” (H10, model gry) | `parytet-trybow (100)` [łańcuch] |
 | 4 | Plaża: Młodzieżowe Mistrzostwa Polski U-21 w tle — 8 drużyn, grupy, półfinały i finał bez remisów; junior plażowy gra w zespole U-21 swojej drużyny; raport dnia, gablota (H13, formuła — model) | `parytet-trybow (100)` [łańcuch] |
 | 5 | Hala: akademia — sekcja futsalu juniorów klubu z sekcją futsalu (kategorie MMP wg wieku, kadra 14, wymóg licencyjny S.01); junior gra MMP w drużynie „<klub> Futsal U-19” (H15) | `parytet-trybow (100)` [łańcuch] |
+| 6 | Hala i plaża: rozgrywki kobiet w tle — Ekstraliga futsalu kobiet (2 grupy po 6, ćwierćfinały II4–I1…, Final Four), I liga, Puchar Polski kobiet (od rundy wstępnej do finału w dwumeczu); plaża: Ekstraklasa, Puchar i MP kobiet (grupy 1-4-5 / 2-3-6 + Puchar) — tabele w zakładce „Świat” (H14) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

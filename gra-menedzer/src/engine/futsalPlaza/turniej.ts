@@ -19,6 +19,9 @@ export interface DefEtapu {
   bezAwansu?: number[];               // etap równoległy: drużyny z wcześniejszego etapu, które tu NIE grają (np. Path A / Path B)
   zEtapu?: string[];                  // skąd awansują uczestnicy (domyślnie poprzedni etap)
   neutralny?: boolean; pierwszyUSlabszego?: boolean; bezDogrywki?: boolean; dni?: number[];
+  grupyStale?: number[][];            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
+  losuj?: boolean; gospodarzSlabszy?: boolean; // losowanie par (bez rozstawienia) i gospodarz — słabsza drużyna (niższa klasa)
+  pary?: [[number, number], [number, number]][]; // pary z tabel etapu źródłowego: [[grupa, miejsce], [grupa, miejsce]] (gospodarz 1. meczu — pierwsza)
 }
 export interface EtapT { kod: string; grupy?: number[][]; mecze: MeczT[]; awans: number[]; tabele?: WierszT[][] }
 export interface WierszT { i: number; m: number; pkt: number; bz: number; bs: number }
@@ -83,17 +86,18 @@ function uczestnicy(E: EdycjaT, defs: DefEtapu[], i: number): number[] | null {
   return [...out, ...(d.wchodza ?? [])];
 }
 
-function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 0): EtapT {
+function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 0, zrodlo?: EtapT): EtapT {
   const r = losFP(s, E.tag, E.key, d.kod, "losowanie"); const D = E.druzyny; const mecze: MeczT[] = [];
   const dni = d.dni ?? [0, 1, 2, 3, 4, 5];
   if (d.typ === "grupy") {
-    const grupy = doGrup(r, ucz, D, d.grupa ?? 4); const tabele: WierszT[][] = [];
+    const grupy = d.grupyStale ?? doGrup(r, ucz, D, d.grupa ?? 4); const tabele: WierszT[][] = [];
     grupy.forEach((g, gi) => {
       const pary = kazdy(g.length); const mm: MeczT[] = [];
+      const rund = g.length % 2 ? g.length : g.length - 1;
       pary.forEach(([x, y], k) => {
-        const kol = Math.floor(k / Math.max(1, Math.floor(g.length / 2)));
+        const kol = Math.min(rund - 1, Math.floor(k / Math.max(1, Math.floor(g.length / 2))));
         const dom = d.neutralny ? -1 : g[x]; mm.push(meczT(s, E, `${d.kod}|${gi}|${k}`, g[x], g[y], { etap: `${d.nazwa} — grupa ${String.fromCharCode(65 + gi)}`, data: dodajDni(d.data, dni[Math.min(kol, dni.length - 1)]), dom, rozstrzygnij: false }));
-        if (d.rewanz) mm.push(meczT(s, E, `${d.kod}|${gi}|${k}|r`, g[y], g[x], { etap: `${d.nazwa} — grupa ${String.fromCharCode(65 + gi)}`, data: dodajDni(d.data, dni[Math.min(kol + pary.length, dni.length - 1)] ?? 0), dom: d.neutralny ? -1 : g[y], rozstrzygnij: false }));
+        if (d.rewanz) mm.push(meczT(s, E, `${d.kod}|${gi}|${k}|r`, g[y], g[x], { etap: `${d.nazwa} — grupa ${String.fromCharCode(65 + gi)}`, data: dodajDni(d.data, dni[Math.min(kol + rund, dni.length - 1)] ?? 0), dom: d.neutralny ? -1 : g[y], rozstrzygnij: false }));
       });
       mecze.push(...mm); tabele.push(tabelaT(E, g, mm));
     });
@@ -104,21 +108,23 @@ function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 
   }
   // pary pucharowe: po grupach (awans = [1. miejsca…, 2. miejsca…]) — 1. z grupy g z 2. z grupy sąsiedniej (A1–B2, B1–A2, …);
   // inaczej rozstawienie: najwyższy z najniższym (kolejność uczestników)
+  if (d.losuj) ucz = r.tasuj([...ucz]);
   const n = ucz.length; const G = zGrup && n === 2 * zGrup && zGrup % 2 === 0 ? zGrup : 0; const pary: [number, number][] = [];
-  if (G) for (let g = 0; g < G; g++) pary.push([ucz[g], ucz[G + (g ^ 1)]]);
+  if (d.pary && zrodlo?.tabele) for (const [[g1, p1], [g2, p2]] of d.pary) pary.push([zrodlo.tabele[g1][p1 - 1].i, zrodlo.tabele[g2][p2 - 1].i]);
+  else if (G) for (let g = 0; g < G; g++) pary.push([ucz[g], ucz[G + (g ^ 1)]]);
   else for (let i = 0; i < Math.floor(n / 2); i++) pary.push([ucz[i], ucz[n - 1 - i]]);
   const czyste = pary;
   const awans: number[] = []; const przegrani: number[] = [];
   czyste.forEach(([a, b], k) => {
-    const [gosp, gosc] = d.pierwszyUSlabszego ? [b, a] : [a, b];
+    const [gosp, gosc] = d.gospodarzSlabszy ? (D[a].sila <= D[b].sila ? [a, b] : [b, a]) : d.pierwszyUSlabszego ? [b, a] : [a, b];
     if (d.typ === "dwumecz") {
       const m1 = meczT(s, E, `${d.kod}|${k}|1`, gosp, gosc, { etap: `${d.nazwa} — 1. mecz`, data: dodajDni(d.data, dni[0]), dom: gosp, rozstrzygnij: false });
       const m2 = meczT(s, E, `${d.kod}|${k}|2`, gosc, gosp, { etap: `${d.nazwa} — rewanż`, data: dodajDni(d.data, dni[1] ?? 7), dom: gosc, rozstrzygnij: true, doGoli: [m1.gb, m1.ga] });
       mecze.push(m1, m2); const w = m2.karne ? wygranyT(m2) : m1.ga + m2.gb > m1.gb + m2.ga ? gosp : gosc;
       awans.push(w); przegrani.push(w === gosp ? gosc : gosp);
     } else {
-      const m = meczT(s, E, `${d.kod}|${k}`, a, b, { etap: d.typ === "final4" ? "półfinał" : d.nazwa, data: dodajDni(d.data, dni[0]), dom: d.neutralny ? -1 : a, rozstrzygnij: true, bezDogrywki: d.bezDogrywki });
-      mecze.push(m); const w = wygranyT(m); awans.push(w); przegrani.push(w === a ? b : a);
+      const m = meczT(s, E, `${d.kod}|${k}`, gosp, gosc, { etap: d.typ === "final4" ? "półfinał" : d.nazwa, data: dodajDni(d.data, dni[0]), dom: d.neutralny ? -1 : gosp, rozstrzygnij: true, bezDogrywki: d.bezDogrywki });
+      mecze.push(m); const w = wygranyT(m); awans.push(w); przegrani.push(w === gosp ? gosc : gosp);
     }
   });
   if (d.typ === "final4" && awans.length === 2) {
@@ -127,7 +133,7 @@ function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 
     mecze.push(o3, f); const fw = wygranyT(f), ow = wygranyT(o3);
     return { kod: d.kod, mecze, awans: [fw, fw === awans[0] ? awans[1] : awans[0], ow, ow === przegrani[0] ? przegrani[1] : przegrani[0]] };
   }
-  return { kod: d.kod, mecze, awans: [...awans, ...(d.typ === "ko" && n === 2 ? przegrani : [])] };
+  return { kod: d.kod, mecze, awans: [...awans, ...(czyste.length === 1 && d.typ !== "final4" ? przegrani : [])] };
 }
 
 /** Postęp rozgrywki do dnia `dzis`: etap rozgrywany w całości, gdy minął jego ostatni dzień (wersja streszczona). */
@@ -139,7 +145,8 @@ export function postepT(s: StanGry, E: EdycjaT, defs: DefEtapu[], dzis: string):
     if (ost > dzis) break;
     const ucz = uczestnicy(E, defs, i); if (!ucz) break;
     const zr = d.zEtapu ?? (i > 0 ? [defs[i - 1].kod] : []); const pop = zr.length === 1 && !d.wchodza?.length ? E.etapy.find((x) => x.kod === zr[0]) : undefined;
-    const et = zagrajEtap(s, E, d, ucz, pop?.grupy && !d.bezAwansu?.length ? pop.grupy.length : 0); E.etapy.push(et); nowe.push(et);
+    const zrodlo = zr.length === 1 ? E.etapy.find((x) => x.kod === zr[0]) : undefined;
+    const et = zagrajEtap(s, E, d, ucz, pop?.grupy && !d.bezAwansu?.length ? pop.grupy.length : 0, zrodlo); E.etapy.push(et); nowe.push(et);
   }
   if (!E.koniec && E.etapy.length === defs.length) { E.koniec = true; E.klasyfikacja = klasyfikacjaT(E, defs); }
   return nowe;

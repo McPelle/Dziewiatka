@@ -22,3 +22,4 @@ export { postepT, tabelaT, meczT, wygranyT, klasyfikacjaT, odczytSwiata, type Ed
 export { ZIMOWE } from "./zimowe";
 export { MMP_PLAZA, juniorPlazowy } from "./mlodziezPlaza";
 export { sekcjaJuniorowFutsalu, druzynaAkademii, nazwaSekcjiJuniorow, AKADEMIA_FUTSAL } from "./akademia";
+export { KOBIETY } from "./kobiety";

@@ -36,3 +36,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** lista klubów z sekcją futsalu, dobór kadry 14 wg oceny halowej.
 - **Ryzyka:** Przepisy Licencyjne 2021 mogą być zastąpione nowszymi; junior bez sekcji w klubie nie gra MMP (jak wcześniej).
 - **Commit:** commit z kodem punktu w tytule
+
+## H14 — rozgrywki kobiet: futsal i plaża (katalog + tabele)
+- **Zrobione:** kobiety.ts (6 rozgrywek w rejestrze), silnik: grupy stałe, pary z tabel (II4–I1…), losowanie i gospodarz słabszy; test w sekcji 100.
+- **Źródło:** Regulamin Ekstraligi Futsalu Kobiet 2021/22 i następne (art. 1, 12, 23); PZPN VIII/130 z 30.08.2017; PZPN II/30 z 11.08.2025; PZPN II/29 z 19.02.2026 (art. 1, 2).
+- **Model gry:** drużyny i siła, terminy, grupy ZPN Ekstraligi, Puchar plażowy kobiet (8 drużyn), finał MP kobiet po grupach.
+- **Ryzyka:** regulamin Ekstraligi z 2021 i I ligi z 2017 mogą być nieaktualne (PP 2025 wymienia 32 drużyny I ligi); brak oficjalnych list drużyn.
+- **Commit:** commit z kodem punktu w tytule
