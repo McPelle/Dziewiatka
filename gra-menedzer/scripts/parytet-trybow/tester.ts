@@ -3268,7 +3268,7 @@ async function sekcja75TabeleKryteria() {
 }
 
 async function sekcja81LudzieMeczu() {
-  console.log("\n81. Łatka 2.1.18 — ludzie meczu: stałe i unikalne DNA (wygląd, charakter, zachowanie) każdej osoby przy meczu z rejestru stadionu/miasta; policja konna, straż PSP, maskotka 3D; 4 kariery 1:1");
+  console.log("\n81. Łatki 2.1.18–2.1.19 — ludzie meczu: stałe i unikalne DNA (wygląd, charakter, zachowanie) każdej osoby przy meczu z rejestru stadionu/miasta; policja konna, straż PSP, maskotka 3D; 4 kariery 1:1");
   const LM = await import("../../src/engine/ludzieMeczu");
   const { zapewnijLudziSwiata } = await import("../../src/engine/ludzieSwiata");
   const { planZabezpieczenia, FIRMY_OCHRONY, ustawieniaOchrony } = await import("../../src/engine/bezpieczenstwo");
@@ -3323,10 +3323,14 @@ async function sekcja81LudzieMeczu() {
   const d0 = JSON.stringify(reg(ms)); cisza(() => { for (let i = 0; i < 3; i++) { ustawZiarno(81 + i); dalejDzien(ms); } });
   const przed = JSON.parse(d0) as { osoby: Record<string, { d: number }> }, po = reg(ms)!;
   ok(Object.entries(przed.osoby).every(([k, o]) => po.osoby[k]?.d === o.d), "DNA nie zmienia się między dniami (3 dni kariery menedżera)");
+  // nowy sezon (2.1.19 — L4): kto zostaje — ten sam DNA i rok starszy; kto odchodzi (wiek ponad granicę grupy albo umowne odejście
+  // z klucza i sezonu) — na jego miejscu nowa osoba (następne pokolenie slotu); podający zawsze 11–17 lat
   const ns = JSON.parse(JSON.stringify(zs)) as StanGry; ns.sezon += 1; LM.obsadzStadion(ns, dom);
-  const st0 = LM.osobaMeczu(zs, dom, "steward", 9), st1 = LM.osobaMeczu(ns, dom, "steward", 9);
+  const st0 = LM.ludzieStadionu(zs, dom), st1 = LM.ludzieStadionu(ns, dom); let zost = 0, odsz = 0, zleR = 0;
+  st0.forEach((o, i) => { const n = st1[i]; if (o.zeSwiata) return; const odch = LM.odchodziWSezonie(o.zakres, o.grupa, o.nr, { d: o.dna, r: zs.sezon - o.wiek, p: o.plec, g: Number(o.klucz.split("#")[1] ?? 0) }, ns.sezon);
+    if (odch) { odsz++; if (n.dna === o.dna || n.klucz === o.klucz) zleR++; } else { zost++; if (n.dna !== o.dna || n.wiek !== o.wiek + 1) zleR++; } });
   const podN = LM.osobyGrupy(ns, dom, "podajacy");
-  ok(st1.dna === st0.dna && st1.wiek === st0.wiek + 1 && podN.every((o) => o.wiek <= 17 && o.junior), "nowy sezon: steward starszy o rok z tym samym DNA; podający zawsze 11–17 lat (dorosły ustępuje juniorowi)");
+  ok(zleR === 0 && zost > 0 && odsz > 0 && podN.every((o) => o.wiek <= 17 && o.junior), `nowy sezon: ${zost} osób zostaje (to samo DNA, +1 rok), ${odsz} odchodzi i na ich miejsce przychodzą nowe; podający zawsze 11–17 lat`);
   // juniorzy < 18: nigdy prawdziwa twarz
   ok(LM.osobyGrupy(zs, dom, "podajacy").every((o) => o.junior && o.wiek < 18) && cechyRealne({ seed: "Jan Kowalski", realna: true, wiek: 16 }) === undefined && /realnaDorosla/.test(czytaj("src/ui/three/twarzParametry.ts")), "juniorzy < 18 lat (podający, młodzi zawodnicy): twarz tylko z DNA — dane prawdziwej osoby wyłączone poniżej 18 lat");
   // charakter → gra tylko przez istniejące mechanizmy
@@ -3348,6 +3352,49 @@ async function sekcja81LudzieMeczu() {
   // maskotka 3D: własny projekt dla każdego zwierzęcia z kreatora klubu
   const pr = MASKOTKI.map((n) => projektMaskotki(n, ["#c8102e", "#ffffff"]));
   ok(pr.length === MASKOTKI.length && pr.every((x) => /^#[0-9a-f]{6}$/i.test(x.futro)) && /zbudujMaskotke\(/.test(M3) && /zbudujKonia\(/.test(M3) && /postacOsoby\("strazak"/.test(M3), `maskotka 3D (${pr.length} zwierząt z kreatora: ${[...new Set(pr.map((x) => x.glowa))].join(", ")}), koń policji konnej i strażacy w scenie meczu`);
+  // ——— 2.1.19 ———
+  console.log("   — 2.1.19: koń policji konnej (anatomia, rząd, ruch, LOD, źródło 4K), wyjazdowicze gości, ludzie przy stadionie, eskorta, loża VIP, sędziowie zapasowi, rotacja L4");
+  const K3 = await import("../../src/ui/three/kon3d");
+  const kon = K3.zbudujKonia(LM.osobaMeczu(zs, dom, "konny", 0).dna, { ultra: true }), kon2 = K3.zbudujKonia(LM.osobaMeczu(zs, dom, "konny", 0).dna, { ultra: true });
+  const czesci = ["cialo", "szyja", "leb", "ogon", "siodlo"].filter((n) => !!kon.g.getObjectByName(n));
+  let siatki = 0, troj = 0; kon.g.traverse((o) => { const m = o as import("three").Mesh; if (m.isMesh) { siatki++; const g = m.geometry; troj += (g.index ? g.index.count : g.getAttribute("position").count) / 3; } });
+  ok(czesci.length === 5 && JSON.stringify(kon.opis) === JSON.stringify(kon2.opis) && kon.opis.wysKlebu >= 1.58 && kon.opis.wysKlebu <= 1.75, `koń z DNA jeźdźca (ta sama para na każdym meczu): ${kon.opis.masc}, ${kon.opis.odmiana}, ${kon.opis.wysKlebu} m w kłębie; kłoda, szyja, łeb, ogon, siodło`);
+  const masci = new Set(Array.from({ length: 400 }, (_, i) => K3.cechyKonia(i * 7919 + 13).masc.nazwa));
+  ok(masci.size === 6, `maści z DNA: ${[...masci].join(", ")}`);
+  // ruch w miejscu: przestępowanie (odciążona tylna noga), głowa, ogon — po kilku sekundach obiekty się poruszyły
+  const leb = kon.g.getObjectByName("leb")!, ogon = kon.g.getObjectByName("ogon")!, cialo = kon.g.getObjectByName("cialo")!;
+  const stan0 = JSON.stringify([leb.rotation.toArray(), ogon.rotation.toArray(), cialo.rotation.z]); for (let i = 0; i < 600; i++) kon.aktualizuj(1 / 60, 0, 10);
+  const nogiRuch: number[] = []; cialo.children.forEach((c) => { if (c.type === "Group" && c.children.some((d) => d.type === "Group")) nogiRuch.push(Math.abs(c.rotation.x)); });
+  ok(stan0 !== JSON.stringify([leb.rotation.toArray(), ogon.rotation.toArray(), cialo.rotation.z]) && nogiRuch.length >= 4 && nogiRuch.some((x) => x > 0.05), `ruch w miejscu: głowa, ogon, odciążenie nogi (biodro ${cialo.rotation.z.toFixed(3)} rad; ${nogiRuch.length} nóg ze stawami)`);
+  const wodze = kon.g.getObjectByName("wodze");
+  kon.aktualizuj(1 / 60, 0, 200); for (let i = 0; i < 8; i++) kon.aktualizuj(1 / 60, 0, 200);
+  ok(!!wodze && wodze.visible === false, "LOD konia (L3): bardzo daleko — bez wodzy i drobnego włosia, ruch co 4. klatkę; blisko — pełny");
+  ok(troj < 65000 && siatki <= 60, `budżet konia: ${Math.round(troj)} trójkątów, ${siatki} siatek (ultra; zwykły — ok. 40% trójkątów)`);
+  const kodK = czytaj("src/ui/three/kon3d.ts");
+  ok(K3.ZRODLO_4K === 4096 && /rozdzielczosc\?: RozdzielczoscKonia/.test(kodK) && /POLICJA/.test(kodK) && /naczółek|odblask/i.test(kodK) && !/Mixamo|\.glb|\.fbx|GLTFLoader/.test(kodK), "koń: własna geometria i tekstury (bez modeli zewnętrznych), źródło tekstur 4096 (ZRODLO_4K), czaprak POLICJA i elementy odblaskowe");
+  ok(/kon\.siodlo\.add\(j\.g\)/.test(M3) && /k\.kon\.dosiad\(/.test(M3) && /posadzOsobe/.test(czytaj("src/ui/three/posadzOsobe.ts")), "jeździec siedzi w siodle konia (dosiad: uda na kłodzie, miednica na siodle — niezależnie od klipu)");
+  // wyjazdowicze: ci sami ludzie klubu gości na każdym wyjeździe, inni niż karnetowicze gospodarzy
+  const gosc = rywale[0], wy1 = Array.from({ length: 300 }, (_, i) => LM.dnaWyjazdowiczaBez(gosc, i).dna), wy2 = Array.from({ length: 300 }, (_, i) => LM.dnaWyjazdowiczaBez(gosc, i).dna);
+  const kibDom = new Set(LM.dnaKibicowMeczu(dom, 20000));
+  ok(JSON.stringify(wy1) === JSON.stringify(wy2) && new Set(wy1).size === 300 && wy1.every((d) => !kibDom.has(d) && LM.blokDna(d) === reg(zs)!.bloki[gosc]) && wy1[0] === LM.dnaKibicaMiejsca(gosc, "W", 0, 0), "sektor gości: wyjazdowicze klubu gości z jego rejestru (młyn własnego stadionu) — te same osoby na każdym wyjeździe, żaden nie jest karnetowiczem gospodarzy");
+  const ST = czytaj("src/ui/three/stadion3d.ts");
+  ok(/dnaWyjazdowiczaBez\(o\.goscie\.klubId/.test(ST) && /klubId: meczKadry \? undefined : m\.gosc\.klubId/.test(M3), "stadion 3D: sektor gości sadza wyjazdowiczów (klubId gości z meczu)");
+  const DT = czytaj("src/ui/three/detaleStadionu.ts");
+  ok(/dnaKibicaBez\(klubId, "T"/.test(DT) && !/dnaTla\(/.test(DT.replace(/\/\/.*$/gm, "")) && /klubId: klub\.id, zajeteDna: o\.zajeteDna/.test(ST), "ludzie przy stadionie (kolejki, bary, barierki — detaleStadionu) z rejestru stadionu (strefa T), nie z nazwy");
+  const esk = LM.osobyGrupy(zs, dom, "eskorta");
+  ok(esk.length === 22 && esk.every((o) => o.junior && o.wiek >= 6 && o.wiek <= 12) && new Set(esk.map((o) => o.dna)).size === 22 && /osobyGrupy\(s, m\.dom\.klubId, "eskorta", 22\)/.test(M3), "eskorta: 22 dzieci akademii z rejestru stadionu (6–12 lat, bez prawdziwych twarzy), każde ze swoim wzrostem");
+  ok(!/dnaOsoby\("sedzia", idM/.test(M3) && LM.dnaSedziegoZapasowego(zs, dom, "glowny") === LM.dnaSedziegoZapasowego(ms, dom, "glowny") && LM.dnaSedziegoZapasowego(zs, dom, "as1") !== LM.dnaSedziegoZapasowego(zs, dom, "as2"), "sędziowie zapasowi (brak obsady): stałe osoby okręgu miasta gospodarza, nie z pary klubów");
+  ok(/osobaMeczu\(s, m\.dom\.klubId, "vip", i\)/.test(M3) && /lozaVip/.test(ST) && /SIAD_KRZESLO/.test(M3), "loża VIP w 3D: goście klubu z rejestru (te same osoby), krzesełka wyłączone z tłumu, siad, LOD (daleko bez animacji)");
+  // L4: rotacja co sezon — starzenie, odejścia, nowi; identycznie w obu trybach; niezależnie od chwili przeliczenia
+  const rot = (s0: StanGry, lat: number, krokiem: boolean) => { const s1 = JSON.parse(JSON.stringify(s0)) as StanGry; if (krokiem) for (let i = 0; i < lat; i++) { s1.sezon += 1; LM.ludzieMeczuNowySezon(s1); } else { s1.sezon += lat; LM.ludzieMeczuNowySezon(s1); } return s1; };
+  const zA = rot(zs, 4, true), zB = rot(zs, 4, false), mA = rot(ms, 4, true);
+  const LA = reg(zA)! as unknown as { osoby: Record<string, { d: number; r: number; g: number }>; kronika?: Record<string, [number, number]> }, LB = reg(zB)! as unknown as typeof LA;
+  ok(JSON.stringify(LA.osoby) === JSON.stringify(LB.osoby) && JSON.stringify(LA.osoby) === JSON.stringify((reg(mA) as unknown as typeof LA).osoby), "rotacja L4 identyczna: menedżer = zawodnik, rok po roku = cztery lata naraz (deterministyczna z klucza osoby i sezonu)");
+  const nowi = Object.values(LA.osoby).filter((o) => o.g > 0).length, kr = Object.values(LA.kronika ?? {}).reduce((a, [o]) => a + o, 0);
+  const wiekOk = LM.LISTA_GRUP.every((g) => liga(zA).every((id) => LM.osobyGrupy(zA, id, g).every((o) => o.zeSwiata || (o.wiek >= LM.GRUPY_MECZU[g].wiek[0] && o.wiek <= LM.GRUPY_MECZU[g].wiek[1]))));
+  const dnaA = Object.values(LA.osoby).map((o) => o.d);
+  ok(nowi > 0 && kr > 0 && wiekOk && new Set(dnaA).size === dnaA.length, `po 4 sezonach: ${kr} odejść i tyle samo nowych osób (${nowi} slotów z nowym pokoleniem), wszyscy w przedziałach wieku grup, DNA nadal unikalne (${new Set(dnaA).size}/${dnaA.length})`);
+  ok(/ludzieMeczuNowySezon\(s\)/.test(czytaj("src/engine/ludzieSwiata/index.ts")), "nowy sezon (ludzieNowySezon) przelicza rotację rejestrów stadionów i miast");
 }
 
 async function main() {

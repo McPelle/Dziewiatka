@@ -738,6 +738,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.19 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Policja konna na nowych koniach: prawdziwa anatomia (łeb, szyja, kłąb, nogi ze stawami, kopyta, grzywa, ogon), siodło, wodze i odblaskowy czaprak POLICJA; koń przestępuje z nogi na nogę, rusza głową, uszami i ogonem; maść i odmiany z DNA, jeździec siedzi w siodle… | `parytet-trybow (81)` [łańcuch] |
+| 2 | W sektorze gości siedzą prawdziwi wyjazdowicze klubu gości (ci sami ludzie na każdym wyjeździe); ludzie w kolejkach i przy barach pod stadionem, dzieci z eskorty i sędziowie zapasowi to stałe osoby z rejestru… | `parytet-trybow (81)` [łańcuch] |
+| 3 | Loża VIP w meczu 3D: przeszklona loża na trybunie głównej, w niej siedzą goście klubu z rejestru stadionu… | `parytet-trybow (81)` [łańcuch] |
+| 4 | Ludzie przy stadionie starzeją się i zmieniają co sezon: część stewardów, policjantów, ratowników i VIP-ów odchodzi, a na ich miejsce przychodzą nowi; kto zostaje, ma ten sam wygląd i jest o rok starszy… | `parytet-trybow (81)` [łańcuch] |
+| 5 | Wydajność: koń z poziomami szczegółów (daleko — uproszczony i rzadziej liczony), loża VIP daleko bez animacji; tekstury konia gotowe w 4K… | `parytet-trybow (81)` [łańcuch] |
+
 ## 2.1.18 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
