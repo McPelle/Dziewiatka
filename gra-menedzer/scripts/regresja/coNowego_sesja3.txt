@@ -16,3 +16,4 @@ Hala i plaża: wyniki reprezentacji zmieniają ranking — od niego zależą kos
 Hala i plaża: przy następnym meczu widać obsadę sędziowską — dwóch sędziów, a w Ekstraklasie także trzeciego sędziego i mierzącego czas; sędziowie awansują i spadają między klasami co sezon.
 Hala: drużyna z Ekstraklasy albo I ligi przechodzi co roku licencję — w zakładce Futsal widać spełnione kryteria, decyzję i ewentualną karę.
 Hala: przy drużynie widać jej halę — wymiary boiska, liczbę miejsc, sektor gości i koszt wynajmu za mecz.
+Plaża: drużyna gra na sezonowej arenie — boisko i głębokość piasku zgodne z przepisami, trybuny rozstawiane na lato i rozbierane jesienią.

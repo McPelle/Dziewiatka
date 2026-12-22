@@ -269,6 +269,11 @@ Moduł `licencja.ts`, los `licencjaFP`.
 Moduł `obiekty.ts` (deterministycznie z nazwy drużyny, los `obiektyFP`); zakładka: obiekt drużyny osoby.
 - **Hala (H30)** — Przepisy Gry w Futsal FIFA 2025/26, Przepis 1: boisko w meczach międzynarodowych 38–42 × 20–25 m, w pozostałych 25–42 × 16–25 m, linie 8 cm, bramka 3 × 2 m; Przepisy Licencyjne dla klubów futsalu (PZPN V/85 z 25.05.2021) I.04 — boisko co najmniej 38 × 18 m, I.03 — sektor gości ≥ 5% miejsc, min. 15; Regulamin Futsal Ekstraklasy art. 23 — protokół weryfikacji hali. MODEL GRY: wymiary w dozwolonych przedziałach wg szczebla (Ekstraklasa / I liga ≥ 38 × 20), pojemność (np. Ekstraklasa 500–3000), koszt wynajmu hali za mecz (zł) — brak źródeł z cenami, wartości modelowe.
 
+### Sezonowa arena plażowa (H31)
+- Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 1: boisko 35–37 × 26–28 m, linie z taśmy 10 cm, piasek drobny, w zawodach międzynarodowych co najmniej 40 cm, bramka 5,5 × 2,2 m, pole karne 9 m od linii bramkowej. Rozgrywki plażowe PZPN — sezon letni (Regulamin Rozgrywek Piłki Plażowej 2026, uchwała II/29 z 19.02.2026).
+- Gra (`obiekty.ts`): arena drużyny plażowej osoby — wymiary z Przepisu 1, głębokość piasku ≥ 40 cm, pojemność trybun tymczasowych, koszt rozstawienia na sezon; arena stoi od 1 czerwca do 31 sierpnia (poza sezonem — „rozebrana”).
+- MODEL GRY: pojemność (60% hali tego szczebla), koszt rozstawienia areny (zł), daty sezonu areny.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

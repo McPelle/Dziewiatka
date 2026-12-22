@@ -127,3 +127,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** pojemności, dokładne wymiary w przedziałach, koszty wynajmu.
 - **Ryzyka:** koszty i pojemności nie pochodzą ze źródeł (model) — wyraźnie opisane w README.
 - **Commit:** commit z kodem punktu w tytule
+
+## H31 — sezonowa arena plażowa
+- **Zrobione:** arena plażowa w obiekty.ts (wymiary, piasek, sezon, koszt), wiersz w zakładce Plaża; test w sekcji 100 (kod w commicie H30, ten commit — dokumentacja i kontrola H31).
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepis 1; PZPN II/29 z 19.02.2026.
+- **Model gry:** pojemność, koszt, daty rozstawienia.
+- **Ryzyka:** 40 cm piasku to wymóg zawodów międzynarodowych — w grze stosowany do wszystkich aren (uproszczenie).
+- **Commit:** commit z kodem punktu w tytule
