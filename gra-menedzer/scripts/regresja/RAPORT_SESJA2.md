@@ -134,3 +134,16 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 99 zielona; `scripts/trener-kariera/tester.ts` — bez błędów (EXIT 0).
 * **Ryzyka:** klub AI z tymczasowym trenerem bez UEFA Pro wcześniej (po 4 zamiast 8 kolejkach) dostaje kary — zmienia finanse
   klubów AI I ligi i Ekstraklasy w przebiegu świata.
+
+## Podsumowanie sesji 2
+
+* Wszystkie 10 punktów zrobione (P113, P117, P46, P115, P116, P118, P120, P110, P111, P112) — każdy osobny commit, parytet 90–99.
+* Końcowy pełny przebieg `npx tsx scripts/parytet-trybow/tester.ts` na ostatnim commicie: **EXIT 0** (1355 kontroli ✓, 0 ✗);
+  `npx tsc --noEmit -p .` czysty; dodatkowo zielone: `scripts/latka205/tester.ts`, `scripts/trener-kariera/tester.ts`,
+  `scripts/osoby-stadion/tester.ts --szybko`.
+* Uwaga przy pierwszym pełnym przebiegu (pod obciążeniem — dwa testery naraz): sekcja 61 (podproces osoby-stadion) raz
+  zwróciła pusty wynik; uruchomiona osobno — zielona; w końcowym przebiegu zielona.
+* Stopka commitów: `Claude-Session` wg instrukcji sesji głównej (session_01GmL7GS7TS8eFAZMidCvEmR).
+* Nie ruszane: `strona/`, `src/data/wersja.json`, `mecz.ts`, `meczNaZywo.ts`, `przepisyIfab/`, `komentarz3d/`, `spiker/`,
+  `jakosc4k/`, `futsalPlaza/`, `rezerwyKlubu/`, `osobyGenerowane/`, `Mecz3D.tsx`. `MeczNaZywo.tsx` (ui) — tylko kolory boiska 2D
+  i pasków, `aria-live` i odczyt komentarza (P118).
