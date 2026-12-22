@@ -339,3 +339,19 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Pomiar:** 150 pierwszych trenerów AI — 1 poniżej wymogu: Odra Opole (UEFA A w 1. Lidze, wymagana Pro; licencja z danych
   klubu, AI nie ma okresu P.21) → „Znalezione u innych” (dane klubów).
 * **Nowego kodu nie dodaję** — brak luki w moim obszarze, której nie pokrywa istniejący moduł. Parytet 137 pilnuje stanu.
+
+## (4) Audyt „jednego organizmu” w UI (MS/MG/ZS/ZG)
+
+* MS = MG i ZS = ZG — te same ekrany (tryb gry nie zmienia UI kariery); porównanie menedżer ↔ zawodnik:
+  10 ekranów mojego obszaru (`PanelSzatni` z obciążeniami, regeneracją, mentoringiem, kryzysem i rehabilitacją,
+  `PanelPrzedmeczowy`, `TestyPrzygotowan`, `PlanNauki`, `RozwojMinuty`, `PanelPrzelozen`, `SekcjeOkresu`, `PrzegladLig`,
+  `Sztab`, `PierscienOVR`) wpiętych w obu karierach; ekrany menedżera w karierze zawodnika — na kopii stanu (`kopiaDoOdczytu`).
+* Hub „Więcej” vs „Świat” zawodnika: tylko u menedżera — dziennik, finanse, kariera, sklep, sponsorzy, trening, gra
+  wieloosobowa (decyzje klubu albo własne zakładki zawodnika: portfel, trening, dziennik). Różnic do naprawy w moim obszarze brak.
+* Parytet 138 pilnuje stanu.
+
+## Znalezione u innych (partia 3)
+
+* Dane klubów: Odra Opole — pierwszy trener z UEFA A w 1. Lidze (wymagana Pro); kluby AI nie mają okresu P.21 → raz sprawdzić dane.
+* `data/noweKluby.ts`: częstość nowych/wycofanych klubów to szacunek (0,9 / 0,6) — pomiar po publikacji list ZPN 2027/28.
+* Wydanie (ekran startowy): budynki w tle sceny stadionu — gołe prostopadłościany (zasada 4).
