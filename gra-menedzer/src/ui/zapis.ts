@@ -64,6 +64,8 @@ import { migrujTrudnosc } from "../engine/trudnosc/stan";
 import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trudnosc/jedenZapis";
 import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
 import { migrujKoniecKariery } from "../engine/koniecKariery/swiat";
+import { dataBiezaca } from "../engine/dzien";
+import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
@@ -148,6 +150,16 @@ async function usun(k: string): Promise<void> {
   await idb("readwrite", (st) => st.delete(k));
 }
 
+async function klucze(): Promise<string[]> {
+  if (!WEB) return [...(await AsyncStorage.getAllKeys())];
+  await migrujZLocalStorage();
+  return ((await idb<IDBValidKey[]>("readonly", (st) => st.getAllKeys())) ?? []).map(String);
+}
+/** P117: magazyn dla odpornego zapisu (zapisOdporny.ts) — ten sam dla kariery menedżera i zawodnika. */
+const MAG: Magazyn = { pobierz, wstaw, usun, klucze };
+const PIERSCIEN = (kz: boolean) => (kz ? "zawodnik" : "menedzer");
+const dzienZapisu = (s: StanGry): string | undefined => { try { const d = dataBiezaca(s); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; } catch { return undefined; } };
+
 /** Dane gry w osobnych częściach paczki (przynależność klubów, prawdziwe flagi kibiców, silnik i kadry pucharów europejskich,
  *  prawdziwi zawodnicy klubów UEFA dla rynku transferowego)
  *  — silnik używa ich synchronicznie, więc MUSZĄ być wczytane przed nową grą i przed wczytaniem zapisu (App.tsx czeka na nie
@@ -162,13 +174,8 @@ export async function wczytajDaneGry(): Promise<void> {
 export async function wczytaj(): Promise<StanGry | null> {
   await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
   // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
-  for (const k of [KLUCZ, KLUCZ_KOPII]) {
-    try {
-      const t = await pobierz(k);
-      if (!t) continue;
-      return przygotuj(JSON.parse(t) as StanGry);
-    } catch { /* uszkodzony — spróbuj kopii */ }
-  }
+  // P117: główny (z kontrolą znacznika) → roboczy (przerwany zapis) → pierścień autozapisów → dawna kopia
+  try { const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); if (o) return przygotuj(JSON.parse(o.tekst) as StanGry); } catch { /* uszkodzony */ }
   return null;
 }
 
@@ -220,9 +227,13 @@ export function zapisz(s: StanGry): Promise<void> {
       const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
       try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
       const t = JSON.stringify(st);
-      await wstaw(kz ? KLUCZ_KZ : KLUCZ, t); // kariera zawodnika — własny klucz (2.0.0)
+      await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
       if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
-      if (stanAutozapisu.zapisow++ % 10 === 0) await wstaw(kz ? KLUCZ_KZ_KOPII : KLUCZ_KOPII, t).catch(() => {});
+      if (stanAutozapisu.zapisow++ % CO_ILE === 0) {
+        await wstaw(kz ? KLUCZ_KZ_KOPII : KLUCZ_KOPII, t).catch(() => {});
+        // P117: rotacja autozapisów (3 miejsca) — brak miejsca w pamięci nie zatrzymuje autozapisu głównego
+        await wpiszDoPierscienia(MAG, PIERSCIEN(kz), t, { kiedy: Date.now(), nazwa: kz ? metaNazwaKZ(st) : k?.nazwa ?? "Kariera", liga: k ? st.ligi[k.poziom - 1]?.nazwa ?? "" : "", sezon: st.sezon, dzien: dzienZapisu(st) }).catch(() => {});
+      }
       stanAutozapisu.ostatniOk = Date.now(); stanAutozapisu.bledyZRzedu = 0; stanAutozapisu.ostatniBlad = "";
     } catch (e) {
       // autozapis nieudany — gra działa dalej; ręczny zapis zgłosi błąd
@@ -240,8 +251,9 @@ export function zapisz(s: StanGry): Promise<void> {
 export async function usunZapis() {
   _nastepny = null; if (_wToku) await _wToku.catch(() => {}); // trwający autozapis starej kariery nie może jej wskrzesić
   try { window.localStorage.removeItem("dz_meta"); } catch { /* */ }
-  await usun(KLUCZ);
+  await usunBezpiecznie(MAG, KLUCZ);
   await usun(KLUCZ_KOPII).catch(() => {});
+  await usunPierscien(MAG, PIERSCIEN(false)); // P117: autozapisy starej kariery
 }
 
 // ——— Wiele zapisów (sloty) — „Zapisz grę” / „Wczytaj grę” ———
@@ -263,10 +275,21 @@ async function listaZ(indeks: string): Promise<MetaZapisu[]> {
   try {
     const t = await pobierz(indeks);
     const arr = t ? (JSON.parse(t) as MetaZapisu[]) : [];
+    if (!Array.isArray(arr)) throw new Error("indeks");
     return arr.sort((a, b) => b.kiedy - a.kiedy);
   } catch {
-    return [];
+    // P117: uszkodzony indeks slotów — odbudowa z samych zapisów (sloty nie znikają z listy)
+    try {
+      const kz = indeks === INDEKS_KZ;
+      const lista = await odbudujIndeks<MetaZapisu>(MAG, kz ? "zawodnik-slot-" : "menedzer-slot-", (id, tekst) => metaZeStanu(JSON.parse(tekst) as StanGry, id, tekst.length));
+      if (lista.length) await wstaw(indeks, JSON.stringify(lista)).catch(() => {});
+      return lista;
+    } catch { return []; }
   }
+}
+function metaZeStanu(s: StanGry, id: string, dl: number): MetaZapisu {
+  const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
+  return { id, nazwa: kz ? metaNazwaKZ(s) : klub?.nazwa ?? "Kariera", liga: s.ligi?.[(klub?.poziom ?? 1) - 1]?.nazwa ?? "", sezon: s.sezon, kiedy: Number(id) || Date.now(), trener: s.trener, rozmiarKB: Math.round(dl / 1024) };
 }
 
 /** Zapisuje bieżący stan do slotu. Bez `id` nadpisuje slot tej kariery (s.slotId), a gdy go nie ma — tworzy nowy.
@@ -286,7 +309,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
     rozmiarKB: Math.round(json.length / 1024),
   };
   try {
-    await wstaw(kz ? SLOT_KZ(meta.id) : SLOT(meta.id), json); // kariera zawodnika — osobne sloty (2.0.0)
+    await zapiszBezpiecznie(MAG, kz ? SLOT_KZ(meta.id) : SLOT(meta.id), json); // kariera zawodnika — osobne sloty (2.0.0); P117: z potwierdzeniem
     const lista = (await (kz ? listaZapisowZawodnika() : listaZapisow())).filter((x) => x.id !== meta.id);
     lista.unshift(meta);
     await wstaw(kz ? INDEKS_KZ : INDEKS, JSON.stringify(lista));
@@ -381,9 +404,9 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
   odmowaWczytania = null;
   await wczytajDaneGry();
   try {
-    const t = await pobierz(SLOT(id));
-    if (!t) return null;
-    const s = przygotuj(JSON.parse(t) as StanGry);
+    const o = await odczytajBezpiecznie(MAG, SLOT(id)); // P117: ucięty slot → kompletny klucz roboczy
+    if (!o) return null;
+    const s = przygotuj(JSON.parse(o.tekst) as StanGry);
     odmowaWczytania = odmowaJednegoZapisu(s); if (odmowaWczytania) return null; // trudnosc: Legendarny „jeden zapis”
     s.slotId = id;
     return s;
@@ -396,22 +419,42 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
 /** Autozapis kariery zawodnika (null = brak). Zapisuje go `zapisz(s)` (rozpoznaje tryb po s.karieraZawodnika). */
 export async function wczytajKarieraZawodnika(): Promise<StanGry | null> {
   await wczytajDaneGry();
-  for (const k of [KLUCZ_KZ, KLUCZ_KZ_KOPII]) {
-    try { const t = await pobierz(k); if (!t) continue; const s = przygotuj(JSON.parse(t) as StanGry); if (jestKZ(s)) return s; } catch { /* uszkodzony — kopia */ }
-  }
+  try { const o = await odczytajBezpiecznie(MAG, KLUCZ_KZ, PIERSCIEN(true), [KLUCZ_KZ_KOPII]); if (o) { const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (jestKZ(s)) return s; } } catch { /* uszkodzony */ } // P117
   return null;
 }
 export async function wczytajSlotZawodnika(id: string): Promise<StanGry | null> {
   await wczytajDaneGry();
-  try { const t = await pobierz(SLOT_KZ(id)); if (!t) return null; const s = przygotuj(JSON.parse(t) as StanGry); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; }
+  try { const o = await odczytajBezpiecznie(MAG, SLOT_KZ(id)); if (!o) return null; const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; } // P117
 }
 export async function usunSlotZawodnika(id: string) {
-  try { await usun(SLOT_KZ(id)); await wstaw(INDEKS_KZ, JSON.stringify((await listaZapisowZawodnika()).filter((x) => x.id !== id))); } catch { /* nic */ }
+  try { await usunBezpiecznie(MAG, SLOT_KZ(id)); await wstaw(INDEKS_KZ, JSON.stringify((await listaZapisowZawodnika()).filter((x) => x.id !== id))); } catch { /* nic */ }
 }
 export async function usunZapisZawodnika() {
   _nastepny = null; if (_wToku) await _wToku.catch(() => {});
   try { window.localStorage.removeItem("dz_meta_kz"); } catch { /* */ }
-  await usun(KLUCZ_KZ); await usun(KLUCZ_KZ_KOPII).catch(() => {});
+  await usunBezpiecznie(MAG, KLUCZ_KZ); await usun(KLUCZ_KZ_KOPII).catch(() => {});
+  await usunPierscien(MAG, PIERSCIEN(true)); // P117
+}
+
+// ——— P117: autozapisy z rotacją (3 ostatnie momenty) i eksport dowolnego zapisu ———
+/** Autozapisy kariery (najnowszy pierwszy): menedżera albo zawodnika. */
+export async function listaAutozapisowGry(kz: boolean): Promise<MetaAutozapisu[]> { return listaAutozapisow(MAG, PIERSCIEN(kz)); }
+/** Wczytuje autozapis z pierścienia (tryb „jeden zapis” — odmowa jak przy slocie). */
+export async function wczytajAutozapis(nr: number, kz: boolean): Promise<StanGry | null> {
+  odmowaWczytania = null;
+  await wczytajDaneGry();
+  try {
+    const t = await pobierz(kluczPierscienia(PIERSCIEN(kz), nr)); if (!t) return null;
+    const s = przygotuj(JSON.parse(t) as StanGry); if (jestKZ(s) !== kz) return null;
+    if (!kz) { odmowaWczytania = odmowaJednegoZapisu(s); if (odmowaWczytania) return null; }
+    delete s.slotId; return s;
+  } catch { return null; }
+}
+/** Eksport slotu do pliku bez wczytywania gry (lista „Wczytaj grę”). */
+export async function eksportujSlot(id: string, kz: boolean): Promise<string | null> {
+  const o = await odczytajBezpiecznie(MAG, kz ? SLOT_KZ(id) : SLOT(id));
+  if (!o) return "Nie udało się odczytać tego zapisu.";
+  return eksportujDoPliku(JSON.parse(o.tekst) as StanGry);
 }
 export function metaMenuZawodnika(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta_kz") ?? "null"); } catch { return null; } }
 /** Przygotowanie (migracje) stanu z tekstu bez magazynu — testy i import. */
@@ -419,7 +462,7 @@ export function przygotujZTekstu(t: string): StanGry { return przygotuj(JSON.par
 
 export async function usunSlot(id: string) {
   try {
-    await usun(SLOT(id));
+    await usunBezpiecznie(MAG, SLOT(id));
     const lista = (await listaZapisow()).filter((x) => x.id !== id);
     await wstaw(INDEKS, JSON.stringify(lista));
   } catch { /* nic */ }

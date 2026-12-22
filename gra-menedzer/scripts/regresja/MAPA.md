@@ -743,6 +743,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
 | 1 | Kariera zawodnika: „Mój tydzień” — w poniedziałek podsumowanie minionego tygodnia (treningi z drużyną i 1:1, minuty, noty, rozwój OVR i umiejętności, forma, status u trenera), to samo dla meczów symulowanych i granych | `parytet-trybow (90)` [łańcuch] |
+| 2 | Zapis gry odporny na przerwanie (zamknięta karta, rozładowany telefon): zawsze zostaje ostatni dobry zapis; 3 wcześniejsze autozapisy do wyboru; eksport każdego slotu do pliku; stare zapisy bez zmian | `parytet-trybow (91)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

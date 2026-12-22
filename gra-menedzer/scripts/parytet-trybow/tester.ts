@@ -167,6 +167,8 @@
 // 90. P113 (2.1.18) — „Mój tydzień” („90MojTydzien”): tygodniowe podsumowanie kariery zawodnika (trening z drużyną i 1:1,
 //     minuty, noty, rozwój OVR i umiejętności, forma, status u trenera) z dziennika meczów i generatora treningów klubu —
 //     ten sam raport dla meczu symulowanego i granego; stare zapisy bez pól.
+// 91. P117 (2.1.18) — zapis gry („91ZapisOdporny”): zapis z potwierdzeniem (klucz roboczy + znacznik długości i sumy),
+//     przerwany zapis na telefonie, rotacja 3 autozapisów, odbudowa indeksu slotów, eksport slotu, stare zapisy — 4 kariery.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -3342,6 +3344,59 @@ async function sekcja90MojTydzien() {
   ok(okStary && (stary.karieraZawodnika!.raportyTyg?.length ?? 0) >= 1, "stary zapis bez licznika tygodnia: gra działa, raport od następnego tygodnia");
 }
 
+// ——— 91. P117 (2.1.18): sloty, autozapis z rotacją, eksport/import, odporność na przerwany zapis — 4 kariery 1:1 ———
+async function sekcja91ZapisOdporny() {
+  console.log("\n91. P117 — zapis gry: rotacja autozapisów, przerwany zapis na telefonie, uszkodzony indeks, stare zapisy (4 kariery)");
+  const O = await import("../../src/ui/zapisOdporny");
+  const Z = czytaj("src/ui/zapis.ts");
+  ok((Z.match(/zapiszBezpiecznie\(MAG, kz \? (KLUCZ_KZ : KLUCZ|SLOT_KZ\(meta\.id\) : SLOT\(meta\.id\))/g) ?? []).length === 2, "autozapis i slot — ta sama funkcja zapisu dla kariery menedżera i zawodnika (różny tylko prefiks kluczy)");
+  ok(/odczytajBezpiecznie\(MAG, KLUCZ, PIERSCIEN\(false\), \[KLUCZ_KOPII\]\)/.test(Z) && /odczytajBezpiecznie\(MAG, KLUCZ_KZ, PIERSCIEN\(true\), \[KLUCZ_KZ_KOPII\]\)/.test(Z), "odczyt z zapasem: główny → roboczy → pierścień → dawna kopia (oba tryby)");
+  ok(/odmowaJednegoZapisu\(s\); if \(odmowaWczytania\) return null; \}\s*\n\s*delete s\.slotId/.test(Z), "autozapis z pierścienia podlega trybowi „jeden zapis” (Legendarny) jak slot");
+  // prawdziwe światy: menedżer i zawodnik (mecz symulowany i grany zapisują ten sam StanGry)
+  const tM = JSON.stringify(swiatMenedzera());
+  ustawZiarno(9117); let zs = swiatDlaKreatora(SCIEZKA); zs = stworzKariereZawodnika(zs, { imie: "Kamil", nazwisko: "Zapisowy", dataUr: `02.02.${zs.sezon - 20}`, pozS: "SO", noga: "prawa", wzrost: 183, start: "amator", klubId: klubyStartowe(zs, "amator")[0].klubId });
+  const tZ = JSON.stringify(zs);
+  for (const [nazwa, tekst, klucz, pref] of [["menedżer", tM, "menedzer-zapis-1", "menedzer"], ["zawodnik", tZ, "zawodnik-zapis-1", "zawodnik"]] as const) {
+    const m = O.magazynWPamieci();
+    await O.zapiszBezpiecznie(m, klucz, tekst);
+    const o1 = await O.odczytajBezpiecznie(m, klucz, pref);
+    ok(o1?.tekst === tekst && o1.zrodlo === "glowny", `${nazwa}: zapis i odczyt z potwierdzeniem (${Math.round(tekst.length / 1024)} KB)`);
+    // przerwany zapis głównego klucza (połowa tekstu) — zostaje kompletny klucz roboczy
+    const nowy = tekst.replace(/"sezon":(\d+)/, (_x, n) => `"sezon":${n}`) + " ";
+    m.przerwijPo = m.zapisow + 1; await O.zapiszBezpiecznie(m, klucz, nowy).catch(() => {});
+    const o2 = await O.odczytajBezpiecznie(m, klucz, pref);
+    ok(!!o2 && o2.zrodlo === "roboczy" && o2.tekst === nowy, `${nazwa}: ubita aplikacja w trakcie zapisu głównego → kompletny zapis z klucza roboczego (${o2?.zrodlo})`);
+    // przerwany zapis roboczego — główny zostaje poprzedni (dobry)
+    const m2 = O.magazynWPamieci(); await O.zapiszBezpiecznie(m2, klucz, tekst);
+    m2.przerwijPo = m2.zapisow; await O.zapiszBezpiecznie(m2, klucz, nowy).catch(() => {});
+    const o3 = await O.odczytajBezpiecznie(m2, klucz, pref);
+    ok(o3?.tekst === tekst && o3.zrodlo === "glowny", `${nazwa}: przerwany zapis roboczy — wczytuje się poprzedni dobry zapis`);
+    // pierścień: 5 wpisów → 3 miejsca, najstarsze nadpisywane
+    const m3 = O.magazynWPamieci();
+    for (let i = 0; i < 5; i++) await O.wpiszDoPierscienia(m3, pref, tekst, { kiedy: 1000 + i, nazwa, liga: "L", sezon: 2026 + i });
+    const la = await O.listaAutozapisow(m3, pref);
+    ok(la.length === O.ROZMIAR_PIERSCIENIA && la.map((x) => x.sezon).join() === "2030,2029,2028" && new Set(la.map((x) => x.nr)).size === 3, `${nazwa}: rotacja — 3 ostatnie autozapisy (${la.map((x) => `#${x.nr}:${x.sezon}`).join(" ")})`);
+    // główny ucięty bez roboczego (np. błąd nośnika) → najnowszy z pierścienia
+    m3.mapa.set(klucz, tekst.slice(0, 1000));
+    const o4 = await O.odczytajBezpiecznie(m3, klucz, pref);
+    ok(!!o4 && o4.zrodlo === `auto-${la[0].nr}`, `${nazwa}: uszkodzony główny zapis → najnowszy autozapis z pierścienia (${o4?.zrodlo})`);
+    // stary zapis (bez znacznika, zapisany przed 2.1.18) — wczytuje się bez zmian
+    const m4 = O.magazynWPamieci(); m4.mapa.set(klucz, tekst);
+    const o5 = await O.odczytajBezpiecznie(m4, klucz, pref);
+    ok(o5?.tekst === tekst, `${nazwa}: stary zapis bez znacznika wczytuje się jak dotąd`);
+    const s5 = przygotujZTekstu(o5!.tekst);
+    ok(!!s5.ligi?.length && Object.keys(s5.kluby).length > 100 && (nazwa === "zawodnik") === !!s5.karieraZawodnika, `${nazwa}: migracje (przygotuj) przyjmują odczytany zapis, tryb kariery zachowany`);
+  }
+  // uszkodzony indeks slotów — odbudowa z kluczy
+  const m5 = O.magazynWPamieci();
+  await O.zapiszBezpiecznie(m5, "menedzer-slot-111", tM); await O.zapiszBezpiecznie(m5, "menedzer-slot-222", tM); m5.mapa.set("menedzer-sloty", "{zepsuty");
+  const ind = await O.odbudujIndeks(m5, "menedzer-slot-", (id, tx) => ({ id, kiedy: Number(id), dl: tx.length }));
+  ok(ind.map((x) => x.id).join() === "222,111", "uszkodzony indeks slotów — odbudowa z zapisanych slotów (bez kluczy roboczych i znaczników)");
+  ok(O.sumaKontrolna(tM) !== O.sumaKontrolna(tM.slice(0, -1)) && O.sumaKontrolna(tM) === O.sumaKontrolna(tM), "suma kontrolna wykrywa ucięty zapis");
+  // eksport/import: ten sam tekst JSON co zapis (bez nowego formatu)
+  ok(/export function zapisZTekstu/.test(Z) && /export async function eksportujSlot/.test(Z) && /eksportujSlot\(m\.id, kz\)/.test(czytaj("src/ui/WczytajGre.tsx")) && /listaAutozapisowGry\(kz\)/.test(czytaj("src/ui/WczytajGre.tsx")), "„Wczytaj grę”: eksport każdego slotu do pliku i lista wcześniejszych autozapisów — ten sam ekran w obu trybach");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3350,7 +3405,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

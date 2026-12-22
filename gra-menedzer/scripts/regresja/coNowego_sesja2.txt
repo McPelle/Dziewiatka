@@ -1,1 +1,2 @@
 Kariera zawodnika: w każdy poniedziałek „Mój tydzień” — co trenowałeś, ile grałeś, jakie miałeś noty i jak się rozwinąłeś (Profil › Mój tydzień).
+Zapis gry: przerwany zapis (np. rozładowany telefon) nie psuje kariery, w „Wczytaj grę” są 3 wcześniejsze autozapisy, a każdy zapis można wyeksportować do pliku.
