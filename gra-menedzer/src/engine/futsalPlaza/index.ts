@@ -40,3 +40,4 @@ export { treningDnia, wybierzProgram, programDoUI, PROGRAMY, DNI_TRENINGU } from
 export { przeniesienieNa11 } from "./przeniesienie";
 export { urazNawierzchni, temperaturaPlazy, upal, URAZY_NAWIERZCHNI, UPAL } from "./nawierzchnia";
 export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa";
+export { relacjaMeczu, type WpisRelacji } from "./relacja";

@@ -131,6 +131,7 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   const lam = ({ N: 0.85, P: 0.5, O: 0.22, BR: 0.02 } as Record<string, number>)[z.poz] ?? 0.4;
   let g = 0; for (let i = 0; i < nasz; i++) if (r.szansa(Math.min(0.6, lam / 3 * (L.dysc === "plaza" ? 1.2 : 1) * (minuty / 30)))) g++;
   const a = Math.min(nasz - g, r.szansa(0.3) ? 1 : 0);
+  u.ostatni = { kol, a: mecz.a, b: mecz.b, gole: g }; // 2.1.19 (H46)
   u.mecze++; u.gole += g; u.asysty += Math.max(0, a); u.minuty += minuty; u.zarobek += u.zwrot;
   const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6) * 10) / 10));
   u.oceny += ocena; if (ocena >= 8.5) u.mvp++;

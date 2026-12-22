@@ -3721,6 +3721,15 @@ async function sekcja100HalaSesja3() {
       for (let i = 0; i < 6; i++) FP.artykulFP(s, z, o, `t${i}`, "Tytuł", "Treść.");
       const P = FP.prasaDoUI(o); const wyw = P.wywiad; const odp = wyw ? FP.odpowiedzFP(s, z.id, "pewnie") : "";
       ok(P.artykuly === 6 && P.rozglos >= 6 && (!wyw || (/Wywiad/.test(odp) && !FP.prasaDoUI(o).wywiad && z.morale >= m0)) && FP.MEDIA_FP.every((m: string) => !/Przegląd Sportowy|Sport\.pl|TVP|Polsat|Canal/.test(m)), `H45 — 6 artykułów, rozpoznawalność ${P.rozglos}, wywiad${wyw ? ` (${wyw.media}) z odpowiedzią` : " — brak w tej serii"}; redakcje — własne marki gry`); }
+    // H46: relacja tekstowa na żywo — futsal (2×20, time-outy, faule akumulowane) i plaża (3×12, przewrotki), sędziowie z obsady
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const sg: string[] = [];
+      for (const [kod, woj, R] of [["fEkstra", undefined, 2026], ["pEkstra", undefined, 2027]] as const) {
+        const L = FP.ligaFP(s, kod, R, woj); const m = FP.symulujMecz(s, L, 0, L.terminarz[0][0][0], L.terminarz[0][0][1]);
+        const W = FP.relacjaMeczu(s, L, 0, m, m.a, "Jan Testowy"); const gole = W.filter((x: any) => x.gol).length;
+        const ost = W[W.length - 1]; const ob = FP.obsadaFP(s, L, 0, m.a, m.b);
+        ok(gole === m.ga + m.gb && ost.min === (kod === "fEkstra" ? "40:00" : "36:00") && ost.tekst.includes(`${m.ga}:${m.gb}`) && W[0].tekst.includes(ob.sedzia) && W.every((x: any, i: number) => !i || x.min.padStart(5, "0") >= W[i - 1].min.padStart(5, "0")) && (kod !== "fEkstra" || W.some((x: any) => /połowy/.test(x.tekst))) && (kod !== "pEkstra" || W.some((x: any) => /tercji/.test(x.tekst))), `H46 — relacja ${L.nazwa}: ${W.length} wpisów, ${gole} goli w kolejności czasu, koniec ${ost.min}, sędziowie z obsady`);
+        sg.push(String(W.length)); }
+      ok(sg.length === 2, "H46: relacja dla obu dyscyplin"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

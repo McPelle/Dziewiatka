@@ -771,6 +771,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 27 | Hala i plaża: przeniesienie na boisko 11-osobowe — przyrost cech z hali i plaży × waga cechy w OVR pozycji zawodnika (wagi silnika); sekcja w Historii (H42) | `parytet-trybow (100)` [łańcuch] |
 | 28 | Hala i plaża: urazy typowe dla parkietu i piasku (gra boso — oparzenia i otarcia stóp), upał na plaży (+40% zmęczenia), jeden mecz drugiej dyscypliny dziennie — kolizja futsal / plaża (H43) | `parytet-trybow (100)` [łańcuch] |
 | 29 | Hala i plaża: prasa i wywiady — artykuł po medalu, nagrodzie, dublecie w kadrze; wywiad z wyborem odpowiedzi (morale, rozpoznawalność); redakcje fikcyjne (H45) | `parytet-trybow (100)` [łańcuch] |
+| 30 | Hala i plaża: relacja tekstowa na żywo z ostatniego meczu — futsal 2×20 (time-outy, faule akumulowane, 10 m), plaża 3×12 (przewrotki, tercje), czerwona = 2 min, sędziowie z obsady; wynik z silnika (H46) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

@@ -324,6 +324,11 @@ Moduł `nawierzchnia.ts` (los `nawierzchniaFP` — tylko opis urazu, `pogodaFP` 
 Moduł `prasa.ts` (los `prasaFP`, nowe pole opcjonalne `prasa`). Brak regulacji. Redakcje — własne, fikcyjne marki gry (Tygodnik Hala i Plaża, Serwis Parkiet, Radio Bryza, Portal Piąty Zawodnik, Magazyn Piasek) — bez prawdziwych tytułów i logo.
 - Artykuł w raporcie dnia po ważnym wydarzeniu: podium lub nagroda indywidualna w lidze, medal w rozgrywkach w tle (turnieje, puchary europejskie, reprezentacje), dublet w meczu reprezentacji. Co drugi artykuł — prośba o wywiad: trzy odpowiedzi (skromnie / pewnie / „najważniejsza piłka 11-osobowa”), skutek: morale +1…+4, rozpoznawalność; AI odpowiada losowo. Zakładka Historia → Prasa.
 
+## Relacja tekstowa „na żywo” (2.1.19 — H46)
+Moduł `relacja.ts` (los `relacjaFP`). Wynik meczu — z silnika ligi (bez zmian); relacja rozkłada go w czasie zgodnie z przepisami; zakładka: „Relacja z ostatniego meczu” odsłaniana wpis po wpisie (albo całość). Mecz 11-osobowy na żywo — bez zmian.
+- Przepisy: futsal — 2 × 20 min czystej gry (Przepisy Gry w Futsal FIFA 2025/26, Przepis 7.1), jeden time-out 1 min na drużynę w połowie (7.3), faule akumulowane — od 6. faulu w połowie rzut z drugiego punktu karnego (10 m) (13.4–13.5), czerwona kartka — osłabienie 2 min lub do straconego gola (3.8); plaża — 3 × 12 min (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 7.1), przewrotki i nożyce chronione (12), czerwona — uzupełnienie po 2 min (3.8); sędziowie z obsady (Przepisy 5–6, sedziowie.ts).
+- MODEL GRY: minuty goli, fauli i time-outów (rozkład losowy), sposób zdobycia gola, autor gola (osoba gry — z wyniku jej meczu; rywale — nazwa drużyny, bez wymyślonych nazwisk).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

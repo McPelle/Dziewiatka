@@ -1,7 +1,7 @@
 // Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karierze
 // zawodnika (gracz przyjmuje oferty, prosi klub o zgodę) i sekcja w profilu zawodnika u menedżera (menedżer jako klub
 // macierzysty wydaje albo odmawia zgody, może ją cofnąć). Dane wyłącznie z engine/futsalPlaza (widokFP).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
@@ -93,6 +93,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <WierszDanych etyk="Saldo sezonu" wart={zl(x.budzet.saldo)} kolor={x.budzet.saldo >= 0 ? "#3fd47f" : "#ff6470"} />
         </Sekcja>
       ) : null}
+      {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} /> : null}
       {x.licencja ? (
         <Sekcja tytul={`Licencja klubowa ${x.licencja.sezon}/${String(x.licencja.sezon + 1).slice(2)}`} ikona="📄" styl={styl}>
           <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />
@@ -178,6 +179,21 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         {Object.keys(w.boost).length ? <Text style={[st.maly, { marginTop: 6 }]}>Przyrost umiejętności w sezonie: {Object.entries(w.boost).map(([k, v]) => `${k} +${PL(v, 2)}`).join(", ")} (limit {PL(w.limitBoost)})</Text> : null}
       </Sekcja>
     </>
+  );
+}
+
+/** 2.1.19 (H46): relacja tekstowa „na żywo” ostatniego meczu — wpisy odsłaniane co sekundę (albo od razu całość). */
+function Relacja({ wpisy, styl }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object }) {
+  const [n, setN] = useState(0); const [gra, setGra] = useState(false);
+  useEffect(() => { if (!gra) return; if (n >= wpisy.length) { setGra(false); return; } const t = setTimeout(() => setN((x) => x + 1), 900); return () => clearTimeout(t); }, [gra, n, wpisy.length]);
+  return (
+    <Sekcja tytul="Relacja z ostatniego meczu" ikona="🎙" styl={styl}>
+      {wpisy.slice(0, n).map((w, i) => <Text key={i} style={[st.maly, { marginTop: 2 }, w.gol ? { color: K.akcent, fontWeight: "800" } : null]}>{w.min} — {w.tekst}</Text>)}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {n < wpisy.length ? <Przycisk t={gra ? "Pauza" : n ? "Dalej na żywo" : "Słuchaj na żywo"} na={() => setGra((g) => !g)} /> : null}
+        {n < wpisy.length ? <Przycisk t="Pokaż całość" na={() => { setGra(false); setN(wpisy.length); }} /> : <Przycisk t="Od początku" na={() => setN(0)} />}
+      </View>
+    </Sekcja>
   );
 }
 

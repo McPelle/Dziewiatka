@@ -204,3 +204,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** całość (zdarzenia, odpowiedzi, skutki).
 - **Ryzyka:** brak połączenia z ogólnym modułem rozgłosu 11-osobowego (poza obszarem sesji).
 - **Commit:** commit z kodem punktu w tytule
+
+## H46 — relacja tekstowa na żywo (futsal i plaża)
+- **Zrobione:** relacja.ts, ostatni mecz osoby (UdzialFP.ostatni), komponent Relacja w zakładce; testy: sekcja 100, latka206b.
+- **Źródło:** FIFA Futsal LotG 2025/26 Przepisy 3.8, 7.1, 7.3, 13.4–13.5; FIFA Beach Soccer LotG 2024/25 Przepisy 3.8, 7.1, 12.
+- **Model gry:** czasy zdarzeń, opisy, autor gola.
+- **Ryzyka:** relacja nie jest symulacją na żywo (wynik znany wcześniej) — tryb streszczony zgodnie z zakresem sesji.
+- **Commit:** commit z kodem punktu w tytule
