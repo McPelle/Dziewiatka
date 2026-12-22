@@ -243,3 +243,8 @@ export function kadraPlazyOk(zgloszonych: number, dopisanychSpozaKlubu: number):
 export const ZGLOSZENIA_PLAZY = { pEkstra: "03-22", inne: "05-18", listaDniPrzed: 7 };
 dodaj({ kod: "P141", dysc: "plaza", tresc: "Zgłoszenia na plaży: drużyny Ekstraklasy zgłaszają się do 22 marca, pozostałe — do 18 maja; listy zawodników najpóźniej 7 dni przed rozpoczęciem rozgrywek, a w trakcie sezonu można dopisać najwyżej 3 zawodników spoza klubu. Zawodnik zgłoszony później gra od kolejnego zjazdu." });
 export const terminZgloszeniaPlazy = (kod: string, R: number) => `${R}-${kod === "pEkstra" ? ZGLOSZENIA_PLAZY.pEkstra : ZGLOSZENIA_PLAZY.inne}`;
+
+// ——— P142: przewrotki i nożyce (plaża) ———
+// Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 12: „przewrotki i nożyce są nieodłączną częścią piłki plażowej i ich wykonanie musi
+// być chronione” — przeszkadzanie w nich jest karane. Statystyka goli z przewrotki / nożyc — dzien.ts (los „golePlazaFP”, model udziału).
+dodaj({ kod: "P142", dysc: "plaza", tresc: "Przewrotki i nożyce są nieodłączną częścią piłki plażowej — przeszkadzanie w ich wykonaniu jest karane. Gole z przewrotki i nożyc liczą się w statystykach osobno." });

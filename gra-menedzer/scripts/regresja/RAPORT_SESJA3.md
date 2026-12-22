@@ -383,3 +383,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** system składania list (Extranet) — niezweryfikowany.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P142 — statystyki plażowe: przewrotki jako typ gola
+- **Zrobione:** typ gola w dzien.ts (osobny los), pole przewrotki, profil i wiersz w Historii, przepis w Zasadach; test w sekcji 100.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepis 12.
+- **Model gry:** udział 20%.
+- **Ryzyka:** brak danych o rzeczywistym udziale przewrotek w golach.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

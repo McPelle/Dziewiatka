@@ -350,6 +350,7 @@ function Historia({ w, styl, s, zid, akcja }: { w: WidokFP; styl?: object; s: St
       <WierszDanych etyk="Nagrody" wart={b.nagrody ? String(b.nagrody) : "—"} />
       <WierszDanych etyk="Minuty" wart={`${w.profil[d].minuty} (śr. ${w.profil[d].naMecz} na mecz)`} />
       <WierszDanych etyk={`Na ${w.profil[d].okresMin} minut gry`} wart={`${PL(w.profil[d].golePerOkres, 2)} gola · ${PL(w.profil[d].asystyPerOkres, 2)} asysty`} />
+      {d === "plaza" ? <WierszDanych etyk="Gole z przewrotki i nożyc" wart={`${w.profil.plaza.przewrotki} z ${w.profil.plaza.gole}`} /> : null}
       {w.profil[d].najlepszySezon ? <WierszDanych etyk="Najlepszy sezon" wart={`${w.profil[d].najlepszySezon!.druzyna} (${w.profil[d].najlepszySezon!.liga} ${w.profil[d].najlepszySezon!.sezon}) — ${w.profil[d].najlepszySezon!.gole} goli w ${w.profil[d].najlepszySezon!.mecze} meczach`} /> : null}
       <WierszDanych etyk="Reprezentacja" wart={b.powolania ? `${b.powolania} powołań · ${b.wKadrze} meczów · ${b.goleKadra} goli` : "bez powołań"} />
     </Sekcja>) : null; };

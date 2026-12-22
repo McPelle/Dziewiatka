@@ -29,6 +29,8 @@ import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
 export const ZMECZENIE_TURNIEJU = { ocena: 0.2, kondycja: 4 };
+/** P142: udział goli z przewrotki / nożyc wśród goli plażowych osoby (model; Przepis 12 plaży chroni takie strzały). */
+export const TYPY_GOLI_PLAZA = { przewrotka: 0.2 };
 const dniMiedzy = (a: string, b: string) => { const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 864e5); };
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
 const scisly = () => !!(globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle;
@@ -137,6 +139,7 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   // 2.1.19 (P138): turniej plażowy — kolejne mecze zjazdu dzień po dniu (bez pełnej regeneracji): zmęczenie rośnie, forma spada (model)
   const seria = L.dysc === "plaza" && u.seria && dniMiedzy(u.seria.data, L.terminy[kol]) <= 1 ? u.seria.n + 1 : 0; if (L.dysc === "plaza") u.seria = { data: L.terminy[kol], n: seria };
   u.ostatni = { kol, a: mecz.a, b: mecz.b, gole: g }; // 2.1.19 (H46)
+  if (L.dysc === "plaza" && g) { const rp = losFP(s, "golePlazaFP", z.id, L.key, kol); let p = 0; for (let i = 0; i < g; i++) if (rp.szansa(TYPY_GOLI_PLAZA.przewrotka)) p++; u.przewrotki = (u.przewrotki ?? 0) + p; } // P142
   u.mecze++; u.gole += g; u.asysty += Math.max(0, a); u.minuty += minuty; u.zarobek += u.zwrot;
   const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6 - ZMECZENIE_TURNIEJU.ocena * seria) * 10) / 10));
   u.oceny += ocena; if (ocena >= 8.5) u.mvp++;

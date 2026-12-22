@@ -11,6 +11,7 @@ export function profilFP(o: OsobaFP | undefined, d: Dyscyplina) {
   const najlepszy = [...sez].sort((a, b) => b.gole - a.gole || b.mecze - a.mecze)[0];
   return { dysc: d, sezony: sez.length, mecze, minuty, gole, asysty, zolte: sum("zolte"), czerwone: sum("czerwone"), mvp: sum("mvp"),
     naMecz: mecze ? Math.round(minuty / mecze) : 0, golePerOkres: minuty ? Math.round(gole / minuty * okres * 100) / 100 : 0, asystyPerOkres: minuty ? Math.round(asysty / minuty * okres * 100) / 100 : 0,
+    przewrotki: d === "plaza" ? sum("przewrotki") : 0, // P142
     srOcena: mecze ? Math.round(sum("oceny") / mecze * 100) / 100 : 0, okresMin: okres,
     najlepszySezon: najlepszy ? { druzyna: najlepszy.druzyna, liga: najlepszy.ligaNazwa, sezon: najlepszy.sezon, gole: najlepszy.gole, mecze: najlepszy.mecze } : undefined };
 }

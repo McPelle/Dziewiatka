@@ -795,6 +795,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 51 | Plaża: pogoda — temperatura i wiatr w relacji, upał ≥ 30 °C → przerwa na napój w każdej tercji, burza → przerwa i wznowienie decyzją sędziów (Przepisy 5 i 7.5) (P139) | `parytet-trybow (100)` [łańcuch] |
 | 52 | Plaża: protokół meczu 3–12 zawodników (5 + 7 rezerwowych) i 4 osoby towarzyszące, 45 min przed meczem; zmiany bez limitu; kadra do 24, w sezonie do 3 spoza klubu (P140) | `parytet-trybow (100)` [łańcuch] |
 | 53 | Plaża: zgłoszenia drużyn do 22.03 (Ekstraklasa) / 18.05, listy zawodników 7 dni przed rozgrywkami, później — od kolejnego zjazdu (P141) | `parytet-trybow (100)` [łańcuch] |
+| 54 | Plaża: gole z przewrotki i nożyc jako osobny typ gola w statystykach osoby (model udziału; Przepis 12 chroni takie strzały) (P142) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

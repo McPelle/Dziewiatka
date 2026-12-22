@@ -395,6 +395,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P141 — zgłoszenia plażowe i letnie okno**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 5 ust. 4 (zgłoszenia drużyn: Ekstraklasa M do 22.03.2026, pozostałe do 18.05.2026), ust. 5 (listy zawodników najpóźniej 7 dni przed rozgrywkami), ust. 3 (wpisowe), art. 6 ust. 4 (w sezonie do 3 spoza klubu). Uprawnienie w drużynie — okna.ts (H33): po terminie od pierwszego zjazdu ≥ 7 dni później. Gra: `terminZgloszeniaPlazy`, `ZGLOSZENIA_PLAZY`. Uwaga: czy listy składa się w Extranecie — w zebranych źródłach niezweryfikowane (w grze — „lista zawodników”). MODEL: kolejne sezony — te same dni.
 
+- **P142 — przewrotki i nożyce**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 12 — przewrotki i nożyce są nieodłączną częścią gry, ich wykonanie jest chronione (przeszkadzanie karane). Gra: gole osoby na plaży dzielone na typy (los `golePlazaFP`, wynik meczu bez zmian), nowe pole opcjonalne `przewrotki`, profil (P130) — „Gole z przewrotki i nożyc”. MODEL GRY: udział 20% goli plażowych (`TYPY_GOLI_PLAZA`).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

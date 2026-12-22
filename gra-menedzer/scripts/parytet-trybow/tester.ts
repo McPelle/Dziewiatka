@@ -3815,6 +3815,8 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const B = FP.ligaFP(s, "pI", 2027, undefined); const ok7 = FP.oknaLigi(B)[0].do;
       const d7 = (new Date(B.terminy[0]).getTime() - new Date(ok7).getTime()) / 864e5;
       ok(FP.terminZgloszeniaPlazy("pEkstra", 2026) === "2026-03-22" && FP.terminZgloszeniaPlazy("pI", 2026) === "2026-05-18" && d7 === 7, `P141 — plaża: zgłoszenia drużyn do 22.03 (Ekstraklasa) / 18.05, listy zawodników 7 dni przed pierwszym zjazdem (${ok7})`); }
+    { const o: any = { historia: [{ dysc: "plaza", druzyna: "P", ligaNazwa: "LP", sezon: 2026, mecze: 9, gole: 10, przewrotki: 3, asysty: 0, minuty: 270, oceny: 60, zolte: 0, czerwone: 0, mvp: 0 }], udzial: {} };
+      ok(FP.profilFP(o, "plaza").przewrotki === 3 && /losFP\(s, "golePlazaFP"/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && FP.PRZEPISY_MECZU.some((p: any) => p.kod === "P142"), "P142 — plaża: gole z przewrotki i nożyc jako osobny typ gola w statystykach (osobny los), przepis 12 w Zasadach"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
