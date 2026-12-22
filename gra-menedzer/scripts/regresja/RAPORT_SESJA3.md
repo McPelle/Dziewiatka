@@ -246,3 +246,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** —
 - **Ryzyka:** składy drużyn rywali nie są modelowane zawodnik po zawodniku — protokół sprawdzany dla list w silniku (osoby, testy).
 - **Commit:** commit z kodem punktu w tytule
+
+## P123 — walkower i wycofanie w futsalu
+- **Zrobione:** walkowerFutsal, wycofanieFutsal, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** Regulamin FE art. 5.6–5.8, 8; PZPN II/25 art. 9, 19.
+- **Model gry:** zapis walkowera obustronnego (0:0).
+- **Ryzyka:** drużyny w grze nie wycofują się same (brak symulacji kryzysów finansowych sekcji) — reguły gotowe do użycia.
+- **Commit:** commit z kodem punktu w tytule

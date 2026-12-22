@@ -28,3 +28,27 @@ export function sprawdzProtokol(d: Dyscyplina, lista: ZawodnikProtokolu[]): Wyni
 export const WARUNKI_PROTOKOLU: ((d: Dyscyplina, l: ZawodnikProtokolu[]) => string | undefined)[] = [];
 /** Zmiany lotne: liczba zmian w meczu nie jest ograniczona (Przepis 3.2) — zmiana dozwolona zawsze, gdy zawodnik jest w protokole. */
 export const zmianaDozwolona = (d: Dyscyplina, rezerwowi: string[], kto: string) => rezerwowi.includes(kto) && (d === "futsal" || d === "plaza");
+
+// ——— P123: walkower i wycofanie drużyny (futsal) ———
+// Regulamin Futsal Ekstraklasy art. 5.6.1 — walkower 0:5 (m.in. niestawienie się lub spóźnienie ponad 15 min, nieuprawniony zawodnik, zejście
+// z boiska / mniej niż 3 zawodników, wykluczony nie opuszcza boiska w 2 min, więcej niż 2 zawodników spoza UE w protokole); art. 5.7 — walkower
+// obustronny; art. 5.8 — gdy rzeczywisty wynik był korzystniejszy dla drużyny poszkodowanej, wynik zostaje; art. 8 — wycofanie: spadek o dwie
+// klasy, nierozegranie 3 meczów z winy klubu — ostatnie miejsce, wykluczenie, spadek o dwie klasy. Uchwała PZPN II/25 z 11.08.2025 (I i II liga):
+// art. 19 — walkower 0:5 (wg uchwały IX/140), art. 9 ust. 4 — kara za niestawienie: I liga 5000 zł, II liga 2000 zł, art. 9 ust. 1–3 — wycofanie:
+// spadek o jedną klasę, 3 nierozegrane mecze — wykluczenie; mniej niż 50% rozegranych meczów — wyniki anulowane, co najmniej 50% — pozostałe mecze
+// walkowerem dla rywali.
+export type PowodWalkowera = "niestawienie" | "spoznienie15" | "nieuprawniony" | "mniejNiz3" | "wykluczonyNieZszedl" | "obcokrajowcy";
+export const WALKOWER = { wynik: [0, 5] as [number, number], karyNiestawienie: { fI: 5000, fII: 2000 } as Record<string, number> };
+dodaj({ kod: "P123", dysc: "futsal", tresc: "Walkower w futsalu: 0:5 — za niestawienie się lub spóźnienie ponad 15 minut, nieuprawnionego zawodnika, mniej niż trzech zawodników, wykluczonego, który nie zszedł w 2 minuty, albo zbyt wielu zawodników spoza UE; gdy wynik na boisku był korzystniejszy dla poszkodowanych — zostaje. Wycofanie z Futsal Ekstraklasy: spadek o dwie klasy; z I i II ligi: o jedną; trzy nierozegrane mecze — wykluczenie. Przy mniej niż połowie rozegranych meczów wyniki drużyny są anulowane, przy co najmniej połowie — pozostałe mecze kończą się walkowerami." });
+/** Wynik po walkowerze dla drużyny `winna` (0 = gospodarz, 1 = gość, 2 = obie); `boisko` — wynik rzeczywisty (art. 5.8). */
+export function walkowerFutsal(winna: 0 | 1 | 2, boisko?: [number, number]): { ga: number; gb: number; obustronny: boolean } {
+  if (winna === 2) return { ga: 0, gb: 0, obustronny: true };
+  const w: [number, number] = winna === 0 ? [0, 5] : [5, 0];
+  if (boisko) { const poszk = winna === 0 ? 1 : 0; const roz = (x: [number, number]) => (poszk === 0 ? x[0] - x[1] : x[1] - x[0]); if (roz(boisko) > roz(w)) return { ga: boisko[0], gb: boisko[1], obustronny: false }; }
+  return { ga: w[0], gb: w[1], obustronny: false };
+}
+/** Skutki wycofania drużyny z ligi. */
+export function wycofanieFutsal(kod: string, rozegrane: number, wszystkie: number, nierozegraneZWiny = 0) {
+  const spadek = kod === "fEkstra" ? 2 : 1; const wykluczenie = nierozegraneZWiny >= 3;
+  return { spadekKlas: spadek, wykluczenie, wyniki: kod === "fEkstra" ? "ostatnie miejsce" : rozegrane < wszystkie / 2 ? "anulowane" : "pozostałe mecze walkowerem", kara: WALKOWER.karyNiestawienie[kod] ?? 0 };
+}

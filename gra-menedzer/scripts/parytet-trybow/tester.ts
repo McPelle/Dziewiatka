@@ -3771,6 +3771,8 @@ async function sekcja100HalaSesja3() {
     const zp = (n: number, o: any = {}) => Array.from({ length: n }, (_, i) => ({ id: `z${i}`, wiek: 25, polak: true, ue: true, ...o }));
     { const P14 = FP.sprawdzProtokol("futsal", zp(14)), P15 = FP.sprawdzProtokol("futsal", zp(15)), P2 = FP.sprawdzProtokol("futsal", zp(2));
       ok(P14.sklad.length === 5 && P14.rezerwowi.length === 9 && !P15.ok && !P2.ok && FP.zmianaDozwolona("futsal", P14.rezerwowi, "z13"), "P122 — protokół futsalu: 14 (5 + 9 rezerwowych), 15 — błąd, mniej niż 3 — mecz nie rusza; zmiany lotne bez limitu"); }
+    { const a = FP.walkowerFutsal(0), b = FP.walkowerFutsal(0, [1, 7]), c = FP.walkowerFutsal(2), w1 = FP.wycofanieFutsal("fI", 5, 22), w2 = FP.wycofanieFutsal("fII", 9, 14, 3), wE = FP.wycofanieFutsal("fEkstra", 10, 30);
+      ok(a.ga === 0 && a.gb === 5 && b.ga === 1 && b.gb === 7 && c.obustronny && w1.wyniki === "anulowane" && w1.spadekKlas === 1 && w1.kara === 5000 && w2.wykluczenie && w2.wyniki === "pozostałe mecze walkowerem" && wE.spadekKlas === 2, "P123 — walkower 0:5, korzystniejszy wynik z boiska zostaje (art. 5.8), obustronny; wycofanie: Ekstraklasa −2 klasy, I/II liga −1, <50% — wyniki anulowane, 3 nierozegrane — wykluczenie, kara 5000 zł"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
