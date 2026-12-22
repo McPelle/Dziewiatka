@@ -100,15 +100,16 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   const k = s.kluby[s.mojKlub];
   const b = budzetKlubu(s, k);
   const kolejek = kolejekKlubu(s, k);
-  const sztab = Object.values(k.sztab ?? {}).reduce((a, x) => a + ((x as { pensja?: number } | undefined)?.pensja ?? 0), 0) * kolejek;
   const umowy = (s.sponsorzy ?? []).filter((x) => x.sezonDo >= s.sezon).reduce((a, x) => a + x.wartosc, 0);
   // równowaga gracz–AI (rownowaga.ts): z planu tylko partnerzy spoza systemu umów (umowy sponsorskie gracza są w skali puli AI)
   // łatka 1.6: lokalnych partnerów spoza umów gracz dostaje też jako wydarzenia realiów (region.ts: lokalny sponsor z branży
   //   regionu, 70%; realia.ts: sponsor tytularny drużyny w klasach A–C, 30%) — w planie AI to ta sama pula sponsorów, więc plan
   //   gracza pomniejszamy o ich wartość oczekiwaną (wcześniej klasa A: +2 tys. zł sponsorów ponad AI przy budżecie ~45 tys.)
   const partnerzy = Math.round(Math.max(0, (b.partnerzyPozaUmowami ?? 0) - lokalniPartnerzyRealiow(k.poziom, !!klasaAmatorska(s.ligi[k.poziom - 1]?.nazwa))));
-  // potrzeby: płace + sztab + koszty pozapłacowe (narzut planu + systemy gry); źródła: plan + umowy
-  const potrzeby = placeWyplacane(s, k) * kolejek + sztab + b.kosztyPozaplacowe;
+  // potrzeby: płace + koszty pozapłacowe planu — TA SAMA luka co u klubu AI (rozliczKolejkeAI). Plan „sztab” już obejmuje sztab
+  // z gry (POKRYCIE: system gry ≈ pokrycie × plan, reszta to narzut) — dawne „+ sztab” liczyło sztab dwa razy i właściciel
+  // gracza dopłacał ok. 1,5–2× planu sztabu więcej niż właściciel klubu AI (3. Liga: +274 tys. przy sztabie 239 tys., 2.1.23)
+  const potrzeby = placeWyplacane(s, k) * kolejek + b.kosztyPozaplacowe;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
   // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
   //   — najwyżej UDZIAL_SEKCJI budżetu klubu-matki (rezerwy klubu z klasy A nie kosztują tyle, co pierwszy zespół)

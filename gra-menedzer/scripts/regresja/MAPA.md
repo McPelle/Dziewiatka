@@ -75,6 +75,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.23
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Budżet: dopłata właściciela klubu gracza liczona z tej samej luki co u klubów AI — sztab nie jest już liczony dwa razy… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+
 ## 2.1.22
 
 | # | Nowość (skrót) | Kontrola |

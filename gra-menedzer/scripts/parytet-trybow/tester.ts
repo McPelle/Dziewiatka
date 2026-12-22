@@ -3329,6 +3329,9 @@ async function sekcja92AIKlubu() {
     const kandInny = { ...wzor, id: "t-inny", poz: "NAP" as const, pozS: "NAP" as const, pozycjeDodatkowe: [], umiej: Math.round(luka.ovr + 6) } as typeof wzor;
     ok(luka.luka > 0 && PT.wartoscDlaKupca(kandLuka, potr) > PT.wartoscDlaKupca(kandInny, potr), `P41: największa luka ${luka.slot} (OVR ${luka.ovr}, luka ${luka.luka}) — kandydat na tę rolę wyprzedza lepszego zawodnika na obsadzonej pozycji`);
     const sz = czytaj("src/engine/sezon.ts");
+    // 2.1.23: dopłata właściciela gracza z tej samej luki co u klubu AI (bez podwójnego sztabu)
+    { const rz = czytaj("src/engine/generatorFinansow/rozliczenie.ts");
+      ok(/const potrzeby = placeWyplacane\(s, k\) \* kolejek \+ b\.kosztyPozaplacowe;/.test(rz) && /const luka = place \+ koszty - wplywy/.test(rz), "2.1.23: plan dopłaty właściciela gracza = luka planu jak u klubu AI (płace + koszty pozapłacowe; sztab z gry nie liczony drugi raz)"); }
     ok(/k\.id !== s\.mojKlub \|\| !!s\.karieraZawodnika/.test(sz) && /z\.id !== postac/.test(sz) && /wartoscDlaKupca\(b, potrz\)/.test(sz) && /premiaZaRole\(z, potrzW\)/.test(sz), "P41: rynek AI (kupno i wolni) wg potrzeb — także klub postaci w karierze zawodnika; postać nie jest towarem rynku AI");
   }
 }

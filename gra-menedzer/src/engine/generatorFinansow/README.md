@@ -27,6 +27,9 @@ ma **własny, realny plan budżetu na sezon**: skąd ma pieniądze i na co je wy
    Kasa ponad roczny budżet idzie w inwestycje/spłatę pożyczek (nie rośnie w nieskończoność).
 5. Klub gracza: dotacja + stali partnerzy (70% puli planu) + dopłata właściciela **zatwierdzona na start sezonu**;
    bilety, bufet, sklep, sztab i koszty dnia meczowego liczą istniejące systemy gry, umowy sponsorskie negocjuje gracz.
+   **2.1.23:** dopłata gracza z tej samej luki co u AI: płace + koszty pozapłacowe planu (`ulozPlanGracza`). Dawniej do potrzeb
+   dodawany był jeszcze sztab z gry, który plan „sztab” już obejmuje (POKRYCIE) — właściciel gracza w 3. Lidze dopłacał ~270 tys.
+   zł więcej niż właściciel porównywalnego klubu AI (`ekonomia-rownowaga --szczeble 4`: +10,1% → −5,4%).
 6. Przełom sezonu: kluby AI z kadrą opłacaną ponad stan szczebla (np. po spadku) — klauzula spadkowa (pensje ku stawkom
    ligi, maks. −35%); zadłużone ≥12% budżetu mogą zostać oddłużone (gmina 55%, inwestor 45%, spółka 40%,
    stowarzyszenie 30% szans). Potem kary PZPN: −3 pkt przy długu > 20% budżetu, −6 > 40%, −9 > 70%.
