@@ -21,3 +21,24 @@ export function materialKolnierzaButa(kolor: string, lekka: boolean): THREE.Mate
   if (!lekka) nalozTkanine(m, "getry");
   return m;
 }
+
+/** Sznurówki 3D (część „Sznurowki” z GLB): widoczne przy sznurowaniu środkowym; krój „bez sznurówek” (2) i „boczne
+ *  sznurowanie” (3) z generatora korków — bez poprzeczek 3D (boczne zostaje malowane w shaderze cholewki). */
+export function sznurowkiWidoczne(kroj: number | undefined): boolean {
+  return kroj !== 2 && kroj !== 3;
+}
+
+/** Materiał sznurówek: kolor pary z generatora korków (jak w shaderze cholewki), inaczej akcent buta; matowa plecionka. */
+export function materialSznurowek(kolor: string, lekka: boolean): THREE.Material {
+  const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
+  const m = new M({ color: new THREE.Color(kolor) });
+  if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; }
+  m.userData.sznurowki = true;
+  return m;
+}
+
+/** Kolor sznurówek: z generatora korków (para), inaczej kontrast do cholewki (jasne na ciemnej, ciemne na jasnej). */
+export function kolorSznurowek(wzorSzn: string | undefined, gorna: string): string {
+  if (wzorSzn) return wzorSzn;
+  const c = new THREE.Color(gorna); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#1c1c1c" : "#eeeeee";
+}

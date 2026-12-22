@@ -158,7 +158,7 @@ tylko `Root` i `pelvis`. Lewa = +x (strona postaci), przód = +z, metry.
 
 ### Części (materiały GLB → `userData.czesc`)
 Kontrakt strojów bez zmian: `Skora, Koszulka, Spodenki, Getry, Buty, Wlosy, Lajkry, Skarpety, Przedramie, Dlonie`.
-Nowe: `Oczy` (gałki, tekstura: tęczówka w kanale A), `Rogowka` (przezroczysta), `KolnierzButa` (korek „ze skarpetą”).
+Nowe: `Oczy` (gałki, tekstura: tęczówka w kanale A), `Rogowka` (przezroczysta), `KolnierzButa` (korek „ze skarpetą”), `Sznurowki` (sznurówki 3D; widoczne przy kroju 0/1, ukryte przy „bez sznurówek” (2) i bocznym (3) — `buty4k.sznurowkiWidoczne`). Język buta jest częścią siatki `Buty`.
 Stroje to **powłoki na ciele** (koszulka 10,5 mm + luz, spodenki 8,5 mm, getr 6 mm, skarpeta 4,5 mm) — skóra pod koszulką
 i spodenkami usunięta (zakładka 3,5 cm przy brzegach w części sąsiedniej skóry), **pod getrem zostaje** (opuszczony getr
 odsłania tę samą skórę — `Getry.userData.skoraPod`). Brzegi: cięcie dokładnie po linii (bez zębów), obrąbek podwinięty.

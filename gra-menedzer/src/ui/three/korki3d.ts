@@ -123,7 +123,7 @@ function uklad(rodzaj: RodzajKorkow): Uklad {
 }
 
 /** Podeszwa z kołkami (oba buty) — geometria skórowana na foot_* / ball_*; grupy: 0 podeszwa, 1 kołki. */
-function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, number>, zBall: Record<1 | -1, number>, rodzaj: RodzajKorkow): THREE.BufferGeometry {
+function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, number>, zBall: Record<1 | -1, number>, rodzaj: RodzajKorkow, cienka = false): THREE.BufferGeometry {
   const pos: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [], indK: number[] = [];
   const v = (x: number, y: number, z: number, s: 1 | -1) => {
     const w = sst(zBall[s] - 0.035, zBall[s] + 0.01, z), st = s > 0 ? "l" : "r";
@@ -131,7 +131,7 @@ function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, numbe
   };
   const N = 18;
   for (const s of [1, -1] as const) {
-    const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + 0.012, yD = pr.yMin - 0.0055;
+    const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + (cienka ? 0.0065 : 0.012), yD = pr.yMin - (cienka ? 0.0035 : 0.0055); // postać 4K: cienka płyta jak w korkach FG (~1 cm z rantem)
     // obrys: N przekrojów (zaokrąglone końce), krawędź górna 1,5 mm, dolna 2,5 mm poza cholewką (widoczny rant)
     const obrys = (wyp: number) => { const lewa: [number, number][] = [], prawa: [number, number][] = [];
       for (let k = 0; k <= N; k++) { const t = k / N, z = pr.zMin + 0.004 + t * (L - 0.008), kon = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 6))), pw = pr.pol(z) * (0.25 + 0.75 * kon) + wyp;
@@ -186,14 +186,14 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
   if (!buty || buty.geometry.userData.korki3d) return false;
   const g = buty.geometry; g.userData.korki3d = true;
   const prof = cholewka(g);
-  if (skarpety && !skarpety.geometry.userData.korki3d) { skarpety.geometry.userData.korki3d = true; nakladkaGetra(skarpety.geometry); }
+  if (skarpety && !skarpety.geometry.userData.korki3d) { skarpety.geometry.userData.korki3d = true; if (!g.userData.postac4k) nakladkaGetra(skarpety.geometry); } // postać 4K: skarpeta wchodzi DO buta (bez nakładki na kołnierz)
   const sk = buty.skeleton, kosci: Record<string, number> = {}; sk.bones.forEach((b, i) => { kosci[b.name] = i; });
   // kość ball_* w pozycji spoczynkowej (przestrzeń siatki): odwrotność boneInverses × bindMatrixInverse
   const zBall = { [1]: prof[1].zMin + (prof[1].zMax - prof[1].zMin) * 0.7, [-1]: prof[-1].zMin + (prof[-1].zMax - prof[-1].zMin) * 0.7 } as Record<1 | -1, number>;
   for (const [s, st] of [[1, "l"], [-1, "r"]] as const) { const i = kosci["ball_" + st]; if (i == null) continue; const m = new THREE.Matrix4().copy(sk.boneInverses[i]).invert().premultiply(buty.bindMatrixInverse); zBall[s] = new THREE.Vector3().setFromMatrixPosition(m).z; }
   for (const rodzaj of RODZAJE_KORKOW) {
     const pm = new THREE.MeshStandardMaterial({ name: "Podeszwa" }), km = new THREE.MeshStandardMaterial({ name: "Kolki" });
-    const m = new THREE.SkinnedMesh(podeszwa(prof, kosci, zBall, rodzaj), [pm, km]);
+    const m = new THREE.SkinnedMesh(podeszwa(prof, kosci, zBall, rodzaj, !!g.userData.postac4k), [pm, km]);
     m.name = "Korki" + rodzaj; m.userData.rodzajKorkow = rodzaj; m.castShadow = false;
     buty.parent!.add(m); m.bind(sk, buty.bindMatrix);
   }
