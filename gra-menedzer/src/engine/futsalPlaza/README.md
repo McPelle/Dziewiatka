@@ -397,6 +397,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P142 — przewrotki i nożyce**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 12 — przewrotki i nożyce są nieodłączną częścią gry, ich wykonanie jest chronione (przeszkadzanie karane). Gra: gole osoby na plaży dzielone na typy (los `golePlazaFP`, wynik meczu bez zmian), nowe pole opcjonalne `przewrotki`, profil (P130) — „Gole z przewrotki i nożyc”. MODEL GRY: udział 20% goli plażowych (`TYPY_GOLI_PLAZA`).
 
+- **P143 — walkower na plaży**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 7 (walkower 0:5 wg IX/140), art. 12 ust. 1 (nieusprawiedliwione niestawienie — 0:5 i 1000 zł), ust. 1a–1b (wycofanie — wykluczenie, 2000 / 5000 zł), jedna drużyna w sezonie (gra w drugiej — 0:5), art. 10 ust. 6 (trzecia jednoczesna czerwona — 0:5), art. 6 ust. 7 (mniej niż 3 Polaków — jak nieuprawniony), art. 8 ust. 1 (3 pkt za zwycięstwo w czasie regulaminowym). Gra: `walkowerPlaza`. MODEL zapisu: walkower jako 5:0 bez dogrywki (3 pkt).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

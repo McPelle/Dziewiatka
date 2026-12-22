@@ -248,3 +248,15 @@ export const terminZgloszeniaPlazy = (kod: string, R: number) => `${R}-${kod ===
 // Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 12: „przewrotki i nożyce są nieodłączną częścią piłki plażowej i ich wykonanie musi
 // być chronione” — przeszkadzanie w nich jest karane. Statystyka goli z przewrotki / nożyc — dzien.ts (los „golePlazaFP”, model udziału).
 dodaj({ kod: "P142", dysc: "plaza", tresc: "Przewrotki i nożyce są nieodłączną częścią piłki plażowej — przeszkadzanie w ich wykonaniu jest karane. Gole z przewrotki i nożyc liczą się w statystykach osobno." });
+
+// ——— P143: walkower i niestawienie się drużyny (plaża) ———
+// Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29): art. 7 — walkower 0:5 (wg uchwały IX/140); art. 12 ust. 1 — nieusprawiedliwione
+// niestawienie się: walkower 0:5 i 1000 zł; art. 12 ust. 1a–1b — wycofanie: wykluczenie i 2000 zł / 5000 zł; zawodnik gra w jednej drużynie
+// w sezonie (gra w drugiej — walkower 0:5); art. 10 ust. 6 — trzecia jednoczesna czerwona — przerwanie, 0:5; brak 3 Polaków na boisku (art. 6
+// ust. 7) — jak gra nieuprawnionego. Walkower w tabeli plażowej liczony jak zwycięstwo w czasie regulaminowym (3 pkt — art. 8 ust. 1; model
+// zapisu: 5:0 bez dogrywki).
+export type PowodWalkoweraPlazy = "niestawienie" | "nieuprawniony" | "druga-druzyna" | "trzecia-czerwona" | "mniej-niz-3-polakow";
+dodaj({ kod: "P143", dysc: "plaza", tresc: "Walkower na plaży: 0:5 — za niestawienie się (do tego 1000 zł kary), nieuprawnionego zawodnika, grę zawodnika w drugiej drużynie w sezonie, mniej niż trzech Polaków na boisku albo trzecią czerwoną kartkę naraz. Zwycięzca walkowerem dostaje 3 punkty." });
+export function walkowerPlaza(winna: 0 | 1, powod: PowodWalkoweraPlazy): { ga: number; gb: number; kara: number; punktyZwyciezcy: number } {
+  const [ga, gb] = winna === 0 ? [0, 5] : [5, 0]; return { ga, gb, kara: powod === "niestawienie" ? 1000 : 0, punktyZwyciezcy: 3 };
+}

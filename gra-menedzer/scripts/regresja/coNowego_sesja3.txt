@@ -51,3 +51,4 @@ Plaża: pogoda ma znaczenie — w upale są przerwy na picie, a burza przerywa m
 Plaża: w protokole meczu jest od 3 do 12 zawodników, zmiany są bez limitu, a kadra na sezon liczy najwyżej 24 osoby.
 Plaża: drużyny zgłaszają się wiosną, a zawodnik musi być na liście tydzień przed pierwszym zjazdem — inaczej zagra dopiero od następnego.
 Plaża: w statystykach widać, ile goli strzeliłeś przewrotką albo nożycami.
+Plaża: drużyna, która nie przyjedzie na mecz, przegrywa walkowerem 0:5 i płaci 1000 zł kary.

@@ -391,3 +391,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** brak danych o rzeczywistym udziale przewrotek w golach.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P143 — walkower i niestawienie się na plaży
+- **Zrobione:** walkowerPlaza, przepis w Zasadach; test w sekcji 100.
+- **Źródło:** PZPN II/29 z 19.02.2026 art. 6, 7, 8, 10, 12.
+- **Model gry:** zapis walkowera jako zwycięstwo w czasie regulaminowym.
+- **Ryzyka:** niestawienie drużyn nie jest symulowane — reguła gotowa.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
