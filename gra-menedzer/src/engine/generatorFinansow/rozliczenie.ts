@@ -22,6 +22,19 @@ const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst } as StanGry["wiadomosci"][number]); };
 export const stanEkonomii = (s: StanGry): StanEkonomii => (s.ekonomia ??= { wersja: 1 });
 
+/** Nadwyżka ponad bufor idzie w inwestycje (zł na kolejkę) — wspólne dla klubów AI i klubu postaci w karierze zawodnika
+ *  (P92, 2.1.18: klubem zawodnika zarządza „AI”, więc ten sam hamulec akumulacji co u innych klubów). */
+export function hamulecNadwyzki(k: Klub, budzet: number): number {
+  let koszty = 0;
+  if (k.kasa > budzet) koszty += (k.kasa - budzet) * 0.03; // nadwyżka: inwestycje w obiekt, spłata pożyczek właścicielskich
+  // Audyt 2026 — hamulec akumulacji: kluby w Polsce nie trzymają na kontach połowy rocznego budżetu (sprawozdania finansowe
+  // spółek Ekstraklasy w KRS: środki pieniężne na koniec roku zwykle kilka–kilkanaście % przychodów; w klubach amatorskich
+  // niewykorzystaną dotację gminy trzeba zwrócić — ustawa o finansach publicznych, art. 251). Ponad ćwierć budżetu kasa
+  // idzie w premie, obiekt i młodzież (~3% nadwyżki na kolejkę ≈ 2/3 nadwyżki w sezonie; równowaga ok. 30% budżetu).
+  if (k.kasa > budzet * 0.25) koszty += (k.kasa - budzet * 0.25) * 0.03;
+  return koszty;
+}
+
 /** Jedna kolejka klubu AI: wpływy, koszty, pensje i dopłaty właściciela. `tv` = roczne prawa TV klubu. `bezMeczu` — kolejka
  *  dogrywana w tle bez meczu ligi gracza (wpływy z biletów szacowane z planu, bo mecz nie liczy bramki). */
 export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: number, bezMeczu = false): void {
@@ -39,12 +52,7 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   if (k.kasa < 0) doplata += Math.min(-k.kasa * 0.05, budzet * 0.01) * b.gotowosc; // spłata zaległości (raty od właściciela)
   if (k.kasa > budzet * 0.6) doplata = 0; else if (k.kasa > budzet * 0.3) doplata *= 0.4; // gruba poduszka — właściciel nie dokłada
   doplata = Math.min(doplata, b.limitDoplat / n);
-  if (k.kasa > budzet) koszty += (k.kasa - budzet) * 0.03; // nadwyżka: inwestycje w obiekt, spłata pożyczek właścicielskich
-  // Audyt 2026 — hamulec akumulacji: kluby w Polsce nie trzymają na kontach połowy rocznego budżetu (sprawozdania finansowe
-  // spółek Ekstraklasy w KRS: środki pieniężne na koniec roku zwykle kilka–kilkanaście % przychodów; w klubach amatorskich
-  // niewykorzystaną dotację gminy trzeba zwrócić — ustawa o finansach publicznych, art. 251). Ponad ćwierć budżetu kasa
-  // idzie w premie, obiekt i młodzież (~3% nadwyżki na kolejkę ≈ 2/3 nadwyżki w sezonie; równowaga ok. 30% budżetu).
-  if (k.kasa > budzet * 0.25) koszty += (k.kasa - budzet * 0.25) * 0.03;
+  koszty += hamulecNadwyzki(k, budzet);
   k.kasa += wplywy + doplata - koszty - place;
   // księga finansów (kluby ligi gracza): te same kategorie, co u gracza — porównanie gracz–AI
   if (s.ksiega?.kluby[k.id]) {

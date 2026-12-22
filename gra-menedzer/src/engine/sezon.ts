@@ -154,7 +154,7 @@ import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
 import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepisy";
 import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
-import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, SPONSOR_MIN, narzutSezonuGracza, nagrodyKoncaSezonuAI, placeWyplacane, premiaSamorzaduZaAwans, premieZwyciestwAmatorow, wlascicielKlubu, wplywyKolejkiGraczaKsiega, wplywyStaleGracza } from "./generatorFinansow";
+import { budzetKlubu, hamulecNadwyzki, karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, SPONSOR_MIN, narzutSezonuGracza, nagrodyKoncaSezonuAI, placeWyplacane, premiaSamorzaduZaAwans, premieZwyciestwAmatorow, wlascicielKlubu, wplywyKolejkiGraczaKsiega, wplywyStaleGracza } from "./generatorFinansow";
 import { etap, ksieguj, uzgodnij, wplac } from "./ksiegaFinansow/ksiega";
 import { przelomSezonuFinansow } from "./ksiegaFinansow/haki"; // księga operacji finansowych (kategorie wpływów i wydatków)
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
@@ -1755,7 +1755,10 @@ function tvEkstraklasy(s: StanGry): Map<string, number> {
 /** SIL-003: wpływy (sponsor, TV) i pensje klubu AI za jedną kolejkę jego ligi — wołane z tydzien() i przy dograwaniu
  *  kolejek dłuższych lig w nowySezon (dzięki temu każdy klub dostaje i płaci dokładnie roczną kwotę). */
 function finanseKolejkiAI(s: StanGry, k: Klub, kolejek: number, tvE: Map<string, number>, bezMeczu = false) {
-  if (k.id === s.mojKlub) return;
+  if (k.id === s.mojKlub) { // P92 (2.1.18): klub postaci w karierze zawodnika — ten sam hamulec akumulacji co kluby AI (dotąd bez limitu: 2× budżetu po 5 sezonach)
+    if (s.karieraZawodnika && !bezMeczu) { const c = hamulecNadwyzki(k, Math.max(1, budzetKlubu(s, k).przychodyRazem)); if (c > 0) { k.kasa -= c; ksieguj(s, k.id, -c, "inwestycje"); } }
+    return;
+  }
   // generatorFinansow: plan budżetu klubu (dotacja, sponsorzy, właściciel, bufet, sklepik, koszty pozapłacowe) + pensje kadry
   rozliczKolejkeAI(s, k, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0), bezMeczu);
 }

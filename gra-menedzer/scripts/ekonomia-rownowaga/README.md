@@ -46,3 +46,30 @@ komunikatami ze skrzynki (szybkie znalezienie wpływu tylko-dla-gracza).
 `npx tsx scripts/ekonomia-rownowaga/uefaKariera.ts [--ziarno 2026] [--klub "Lech Poznań"] [--placa 3]` — jeden sezon klubem
 z pucharów UEFA: ostrzeżenia wskaźnika kosztów kadry, rozliczenie na przełomie sezonu, wpis w historii księgi, limit listy A.
 `--placa 3` mnoży pensje kadry, żeby wymusić przekroczenie 70% i sprawdzić karę.
+
+## P92 (2.1.18) — długa gra: `dziesiecSezonow.ts`
+
+```bash
+npx tsx scripts/ekonomia-rownowaga/dziesiecSezonow.ts --sezony 10 --kariery m   # menedżer (III liga), ~45–75 min
+npx tsx scripts/ekonomia-rownowaga/dziesiecSezonow.ts --sezony 10 --kariery z   # zawodnik (start amator), ~40–60 min
+```
+
+N sezonów samym „Dalej” (kariera menedżera i zawodnika na tym samym świecie i ziarnie; kariery „grane” różnią się
+tylko rozgrywaniem meczów — kod finansów jest wspólny). Na koniec sezonu: zmiana średniej pensji od startu, odsetek klubów
+AI pod kreską, mediana i p90 salda AI względem rocznych przychodów planu, saldo klubu gracza, zakazy rejestracji,
+restrukturyzacje i upadłości (`engine/nadzorFinansowy`). Progi: upadłości ≤ 1% aktywnych klubów na sezon, pod kreską
+≤ 30%, mediana salda ≤ 3× przychodów, inflacja płac ≤ +60% w N sezonów, saldo klubu gracza ≤ max(1, 2× p90 AI).
+W `wszystkie.sh` — 3 sezony (limit 1500 s na tester).
+
+Wynik 22.12.2026 (ziarno 2026, 10 sezonów 2026–2035):
+
+| | pensje (zmiana) | AI pod kreską | saldo AI mediana / p90 | klub gracza | zakazy / restrukturyzacje / upadłości |
+|---|---|---|---|---|---|
+| menedżer | −2,9% … +5,0% | 0–4,3% | 0,15–0,30 / 0,33–0,54 | 0,03–0,33 | 0 / 0 / 0 |
+| zawodnik — przed poprawką | −4,1% … −1,0% | 0–1,5% | 0,14–0,30 / 0,30–0,49 | **0,15 → 2,15 (rośnie bez końca)** | 0 / 0 / 0 |
+| zawodnik — po poprawce | −4,4% … −2,2% | 0–1,5% | 0,14–0,31 / 0,30–0,51 | 0,15–0,67 (stabilne) | 0 / 0 / 0 |
+
+Problem znaleziony: klub postaci w karierze zawodnika (zarządzany „przez AI”, bez decyzji gracza) nie miał hamulca
+akumulacji, który mają kluby AI (`hamulecNadwyzki` — nadwyżka ponad 25% budżetu idzie w obiekt, młodzież, premie), więc
+po 5 sezonach trzymał ponad 2× roczne przychody. Poprawka: ten sam hamulec dla tego klubu (`finanseKolejkiAI` w sezon.ts).
+Kariera menedżera bez zmian (wydatki to decyzje gracza). Bez masowych upadłości i bez nieograniczonych pieniędzy.

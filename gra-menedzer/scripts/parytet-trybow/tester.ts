@@ -3076,6 +3076,10 @@ async function sekcja85NadzorFinansowy() {
   ok(!/W\.zakazTransferow = true/.test(czytaj("src/engine/wydzialGier.ts")), "brak osobnej, natychmiastowej ścieżki zakazu tylko dla klubu gracza");
   ok(/!zakazRejestracji\(s, k\.id\)/.test(czytaj("src/engine/sezon.ts")), "rynek AI (sezon.ts): kupiec z zakazem rejestracji odpada");
   ok(!/f09 !== s\.sezon/.test(czytaj("src/engine/przepisyPzpn/licencjaCykl.ts")), "F.09 nie jest już liczone osobno tylko dla klubu gracza");
+  // P92: klub postaci w karierze zawodnika — ten sam hamulec akumulacji co kluby AI
+  const GF = await import("../../src/engine/generatorFinansow");
+  ok(GF.hamulecNadwyzki({ kasa: 2_000_000 } as never, 1_000_000) > 0 && GF.hamulecNadwyzki({ kasa: 200_000 } as never, 1_000_000) === 0, "hamulec nadwyżki: powyżej 25% budżetu część kasy idzie w inwestycje");
+  ok(/s\.karieraZawodnika && !bezMeczu\) \{ const c = hamulecNadwyzki/.test(czytaj("src/engine/sezon.ts")) && /koszty \+= hamulecNadwyzki\(k, budzet\)/.test(czytaj("src/engine/generatorFinansow/rozliczenie.ts")), "P92: ten sam hamulec dla klubów AI i klubu postaci w karierze zawodnika");
 }
 
 async function sekcja80WspolczynnikiTabeleFP() {
