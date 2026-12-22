@@ -45,3 +45,4 @@ Hala i plaża: uraz z hali czy plaży wyklucza też z gry w piłkę 11-osobową,
 Hala i plaża: w meczu pucharowym remis oznacza dogrywkę 2 × 5 minut (na plaży 3 minuty), a potem rzuty karne.
 Hala i plaża: kary dla drużyn są jak w regulaminach — za niestawienie, wycofanie czy licencję; kara licencyjna widać w budżecie.
 Hala i plaża: w rzutach karnych strzelają wszyscy uprawnieni po kolei — nikt nie strzela drugi raz, zanim nie strzelą wszyscy.
+Plaża: po czerwonej kartce drużyna gra 2 minuty w osłabieniu, a przy trzech wykluczonych naraz mecz jest przerywany walkowerem.

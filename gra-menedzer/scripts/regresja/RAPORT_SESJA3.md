@@ -343,3 +343,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** wynik karnych w meczach streszczonych nadal z modelu (3–5 trafień) — kolejność gotowa dla meczu na żywo.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P137 — czerwona kartka na plaży
+- **Zrobione:** czerwonePlaza, uzupelnienie, przepis w Zasadach; test w sekcji 100.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepis 3.8; PZPN II/29 z 19.02.2026 art. 10 ust. 5–6.
+- **Model gry:** szansa czerwonej i tempo goli w przewadze — model z 2.1.16.
+- **Ryzyka:** trzy jednoczesne czerwone nie występują w modelu streszczonym (najwyżej jedna czerwona drużyny w meczu) — reguła gotowa.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

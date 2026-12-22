@@ -204,3 +204,16 @@ export function kolejnoscKarnych(a: WykonawcaFP[], b: WykonawcaFP[], rzutow: num
   const A = upr(a), B = upr(b); const n = Math.min(A.length, B.length); const kol = (l: WykonawcaFP[]) => Array.from({ length: rzutow }, (_, i) => l.slice(0, n)[i % n]?.id ?? "");
   return { a: kol(A), b: kol(B), uprawnionych: n };
 }
+
+// ——— P137: czerwona kartka na plaży ———
+// Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.8 — wykluczonego zastępuje rezerwowy po 2 minutach czystej gry (wcześniej, gdy
+// przeciwnik zdobędzie gola w przewadze — zasady jak w futsalu); wykluczenie w przerwie albo przed dogrywką — drużyna zaczyna kolejną część
+// w osłabieniu. Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 10 ust. 5 — 2 minuty gry w osłabieniu; art. 10 ust. 6 — trzecia
+// jednoczesna czerwona kartka w drużynie: przerwanie meczu i walkower 0:5. Wpływ na wynik — od 2.1.16 (liga.ts: CZERWONA_FP, los „czerwona”).
+dodaj({ kod: "P137", dysc: "plaza", tresc: "Czerwona kartka na plaży: wykluczony zawodnik nie wraca, a drużyna po 2 minutach gry w osłabieniu (albo po straconym golu) uzupełnia skład rezerwowym. Gdy drużyna ma jednocześnie trzech wykluczonych, mecz zostaje przerwany — walkower 0:5." });
+export function czerwonePlaza(jednoczesnieWykluczonych: number): { przerwany: boolean; walkower?: [number, number]; naBoisku: number } {
+  if (jednoczesnieWykluczonych >= 3) return { przerwany: true, walkower: [0, 5], naBoisku: 5 - jednoczesnieWykluczonych };
+  return { przerwany: false, naBoisku: 5 - jednoczesnieWykluczonych };
+}
+/** Uzupełnienie składu: po 2 min albo po golu rywala (Przepis 3.8). */
+export const uzupelnienie = (sekundOdKartki: number, golRywala: boolean) => golRywala || sekundOdKartki >= 120;

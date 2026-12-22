@@ -3803,6 +3803,7 @@ async function sekcja100HalaSesja3() {
       const K = FP.kolejnoscKarnych(A, B, 7);
       ok(K.uprawnionych === 3 && K.a.join() === "a1,a2,a3,a1,a2,a3,a1" && !K.a.includes("wy") && !K.a.includes("br") && K.b.slice(0, 3).join() === "b1,b2,b3", "P135 — karne: wykluczony nie strzela, liczba uprawnionych wyrównana do rywala (3), każdy przed drugim rzutem kogokolwiek");
     }
+    ok(FP.czerwonePlaza(3).przerwany && FP.czerwonePlaza(3).walkower!.join() === "0,5" && !FP.czerwonePlaza(2).przerwany && FP.uzupelnienie(120, false) && FP.uzupelnienie(30, true) && !FP.uzupelnienie(100, false) && FP.CZERWONA_FP.minuty === 2 && /losFP\(s, "czerwona"/.test(czytaj("src/engine/futsalPlaza/liga.ts")), "P137 — plaża: uzupełnienie po 2 min albo po golu rywala, trzecia jednoczesna czerwona — przerwanie i 0:5; wpływ na wynik z 2.1.16 (los „czerwona”)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

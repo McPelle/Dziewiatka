@@ -385,6 +385,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P135 — kolejność karnych**: Przepisy Gry w Futsal FIFA 2025/26 i w Piłkę Nożną Plażową FIFA 2024/25, Przepis 10.3 — uprawnieni wszyscy zawodnicy i rezerwowi poza kontuzjowanymi, którzy opuścili boisko, i wykluczonymi; każdy uprawniony wykonuje rzut, zanim ktokolwiek wykona drugi; drużyna z większą liczbą uprawnionych może zmniejszyć ją do liczby rywala; po 5 rzutów, potem do pierwszej różnicy. Gra: `kolejnoscKarnych`. MODEL GRY: kolejność w drużynie wg oceny wykonawcy, bramkarz na końcu (przy wyrównaniu liczby odpada jako ostatni).
 
+- **P137 — czerwona kartka na plaży**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.8 (wykluczonego zastępuje rezerwowy po 2 min czystej gry albo wcześniej po golu rywala w przewadze; wykluczenie w przerwie / przed dogrywką — kolejna część w osłabieniu); Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 10 ust. 5 (2 min osłabienia) i ust. 6 (trzecia jednoczesna czerwona — przerwanie, walkower 0:5). Wpływ na wynik działa od 2.1.16 (`CZERWONA_FP`, los „czerwona”); tu: `czerwonePlaza`, `uzupelnienie`, przepis w Zasadach.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
