@@ -105,6 +105,12 @@ export const FRAZY_DUETU = {
   pDwumeczRewanzRemis: ["Rewanż: pierwszy mecz zakończył się remisem {wp}.", "Po pierwszym meczu remis {wp}, wszystko otwarte."],
   pDwumecz: ["W dwumeczu {wd} dla {dD}.", "Stan dwumeczu: {wd} dla {dD}."],
   pDwumeczRemis: ["W dwumeczu remis {wd}.", "Dwumecz na remis: {wd}."],
+  // ——— K10: studio (profil z oprawą „studio”): liczby tylko z policzonych zdarzeń silnika ———
+  sStudioPrzerwa: ["Liczby po pierwszej połowie: strzały {sd}:{sg}, celne {cd}:{cg}.", "Statystyki połowy — strzały {sd}:{sg}, w tym celne {cd}:{cg}."],
+  sStudioKoniec: ["Statystyki meczu: strzały {sd}:{sg}, celne {cd}:{cg}, rożne {rd}:{rg}.", "Po meczu w liczbach: strzały {sd}:{sg}, rzuty rożne {rd}:{rg}."],
+  eBohater: ["Bohater meczu? Dla mnie {k} — bramki: {n}.", "Zawodnik meczu: {k}, gole: {n}."],
+  eBohaterJedyny: ["Bohater meczu: {k}, autor jedynej bramki.", "Jedna bramka, jeden bohater — {k}."],
+  eKluczowyMoment: ["Kluczowy moment: gol w {m}. minucie — od niego prowadzenie {dD} do końca.", "Mecz ustawił gol z {m}. minuty — od tej chwili prowadzenie {dD}."],
   // ——— K8: przepisy (IFAB Przepisy Gry, protokół VAR; źródła w zrodla.ts) — ekspert wyjaśnia po zdarzeniu, raz w meczu ———
   ePrzepisSpalony: ["Spalony: przy podaniu był bliżej bramki niż piłka i przedostatni rywal.", "Za spalonego jest rzut wolny pośredni.",
     "Na własnej połowie nie ma spalonego — tu był już na połowie rywala."],

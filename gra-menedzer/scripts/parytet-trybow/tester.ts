@@ -2980,6 +2980,7 @@ async function sekcjaK1DuetKomentatorow() {
   const nap = czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx");
   ok(/puchar: m\.puchar \? \{ nazwa: m\.puchar\.nazwa/.test(nap) && /skladObsady\(szczebelLigi/.test(nap), "K9: runda, dwumecz i VAR z danych meczu i Konwencji PZPN (wspólne napisy 4 karier)");
   ok(!!Zr.ZRODLA_ZDAN.pSuperpuchar && /PZPN/.test(Zr.ZRODLA_ZDAN.pSuperpuchar.organ) && !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj("src/ui/komentarz3d/wymowa.ts")), "K9: Superpuchar ze źródłem PZPN; słownik wymowy bez trybu i losowania");
+  ok(/studioPoMeczu\(/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /oprawa\.studio/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K10: studio z policzonych zdarzeń meczu — ten sam komentator w 4 karierach");
 }
 
 async function sekcja2114UmowaButow() {

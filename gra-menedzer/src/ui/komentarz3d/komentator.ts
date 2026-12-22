@@ -106,6 +106,8 @@ export class Komentator {
   private typ?: "1" | "X" | "2"; private zakonczony = false; private licznikPowiedziany = false;
   /** K7: fakty już powiedziane; K8: przepisy już wyjaśnione (raz w meczu); żółte kartki zawodników w tym meczu */
   private obcy = new Map<string, string>();
+  /** K10: statystyki z policzonych zdarzeń silnika (strzały, celne, rożne, kartki) i gole (minuta, strona, strzelec) — studio */
+  private staty = { dom: { s: 0, c: 0, r: 0, k: 0 }, gosc: { s: 0, c: 0, r: 0, k: 0 } }; private goleMeczu: { strona: Strona; min: number; kto?: string }[] = [];
   private faktyUzyte = new Set<number>(); private przepisy = new Set<string>(); private zolte = new Map<string, number>();
 
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
@@ -199,6 +201,7 @@ export class Komentator {
         if (z.wazne === "przerwa" && t - this.ostPrzerwa > 60000) {
           this.ostPrzerwa = t; this.gd = z.gd; this.gg = z.gg; this.powiedz("przerwa", 9, 0.4, t, {}, true);
           const pw = this.przewaga(true); // analiza eksperta w przerwie: wynik z silnika, przewaga z policzonych akcji połowy
+          if (this.duet.profil.oprawa.studio) this.pozniej(t, 9800, () => { this.powiedz("sStudioPrzerwa", 6, 0.3, t + 9800, this.polaStatystyk(), true, { wazna: 8000 }); }); // K10: studio — liczby z silnika
           this.ekspert(t, 3200, [pw && "ePrzerwaPrzewaga", "ePrzerwa"], this.druzynaPola(pw), 1, 0.3);
           this.typujWPrzerwie(t + 3200);
           this.akcjePol = { dom: 0, gosc: 0 };
@@ -246,6 +249,7 @@ export class Komentator {
       case "gol": this.gol(z, t); return;
       case "kartka": {
         const o = this.k.osoba(z.kto), s = z.strona ?? o?.strona;
+        if (s && !z.sztab) this.staty[s].k++;
         if (z.sztab) { this.powiedz("kartkaSztab", 4, 0.4, t, this.druzynaPola(s)); return; }
         const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(s) }, cz = z.kolor === "czerwona";
         const zolte = this.zolte.get(z.kto) ?? 0; if (!cz) this.zolte.set(z.kto, zolte + 1);
@@ -267,6 +271,8 @@ export class Komentator {
   private odcinek(z: Extract<Zdarzenie3D, { typ: "odcinek" }>, t: number) {
     const strzelec = t - this.ostStrzelec.t < 4000 ? this.ostStrzelec : { id: z.poprzedni, strona: z.poprzedni ? this.k.osoba(z.poprzedni)?.strona : z.strona, t };
     const sAtak = strzelec.strona ?? z.strona;
+    if (sAtak && (z.zd === "strzal" || z.zd === "obrona" || z.zd === "slupek")) { this.staty[sAtak].s++; if (z.zd === "obrona") this.staty[sAtak].c++; }
+    if (z.zd === "rozny" && z.strona) this.staty[z.strona].r++;
     switch (z.zd) {
       case "strzal": {
         const daleko = (z.dystans ?? 0) > 19;
@@ -300,6 +306,7 @@ export class Komentator {
 
   private gol(z: Extract<Zdarzenie3D, { typ: "gol" }>, t: number) {
     this.gd = z.gd; this.gg = z.gg; this.min = z.min; this.nadmiar = 0;
+    this.staty[z.strona].s++; this.staty[z.strona].c++; this.goleMeczu.push({ strona: z.strona, min: z.min, kto: z.kto });
     const n = z.kto ? (this.gole.get(z.kto) ?? 0) + 1 : 0; if (z.kto) this.gole.set(z.kto, n);
     const pola = { ...this.osobaPola("k", z.kto), ...this.osobaPola("gk", this.k.bramkarz(przeciwna(z.strona))), ...this.druzynaPola(z.strona) };
     let kat: KategoriaKomentarza = !pola.k ? "golBez" : n === 3 ? "hattrick" : n === 2 ? "dublet" : z.karny ? "golKarny" : z.glowka ? "golGlowka" : z.dystans > 20 ? "golDaleko" : "gol";
@@ -343,6 +350,7 @@ export class Komentator {
     this.zakonczony = true;
     const wynik: "1" | "X" | "2" = r > 0 ? "1" : r < 0 ? "2" : "X", ok = this.typ ? this.typ === wynik : undefined;
     if (this.typ) this.ekspert(t, 7000, [ok ? "eTypOk" : "eTypZle"], {}, 0.6, 0.3); // K3: ekspert rozlicza swój typ z przerwy
+    if (this.duet.profil.oprawa.studio) this.studioPoMeczu(t + 10500); // K10: analiza pomeczowa (liczby i momenty z silnika)
     try { this.k.naKoniec?.({ gd: this.gd, gg: this.gg, typ: this.typ, ok }); } catch { /* zapis pamięci nie może zatrzymać komentarza */ }
   }
 
@@ -357,6 +365,25 @@ export class Komentator {
     const wyg: Strona | undefined = pp.gd > pp.gg ? "dom" : pp.gg > pp.gd ? "gosc" : undefined;
     const wp = wyg ? `${Math.max(pp.gd, pp.gg)}:${Math.min(pp.gd, pp.gg)}` : `${pp.gd}:${pp.gg}`;
     this.ekspert(t, 2600, [wyg ? "ePamiec" : "ePamiecRemis"], { ...this.druzynaPola(wyg), wp }, 1, 0.35);
+  }
+  /** K10: pola statystyk (strzały, celne, rożne) z policzonych zdarzeń silnika. */
+  private polaStatystyk(): Pola {
+    const d = this.staty.dom, g = this.staty.gosc;
+    return { sd: String(d.s), sg: String(g.s), cd: String(d.c), cg: String(g.c), rd: String(d.r), rg: String(g.r) };
+  }
+  /** K10: studio po meczu — statystyki, bohater (co najmniej 2 gole albo jedyny gol meczu) i kluczowy moment (gol, po którym
+   *  zwycięzca prowadził do końca). Wszystko z policzonych zdarzeń tego meczu. */
+  private studioPoMeczu(t: number) {
+    this.pozniej(t, 0, () => { this.powiedz("sStudioKoniec", 6, 0.3, t, this.polaStatystyk(), true, { wazna: 9000 }); });
+    const ile = new Map<string, number>(); for (const g of this.goleMeczu) if (g.kto) ile.set(g.kto, (ile.get(g.kto) ?? 0) + 1);
+    const top = [...ile].sort((a, b) => b[1] - a[1])[0];
+    const jedyny = this.goleMeczu.length === 1 && this.goleMeczu[0].kto;
+    if (top && (top[1] >= 2 || jedyny)) { const pola: Pola = { ...this.osobaPola("k", top[0]), n: String(top[1]) }; if (pola.k) { this.ekspert(t, 3600, [top[1] >= 2 ? "eBohater" : "eBohaterJedyny"], pola, 1, 0.4); return; } }
+    // kluczowy moment: gol zwycięzcy, od którego prowadził do końca
+    const r = this.gd - this.gg; if (!r) return;
+    const wyg: Strona = r > 0 ? "dom" : "gosc"; let a = 0, b = 0, moment: number | undefined;
+    for (const g of this.goleMeczu) { if (g.strona === "dom") a++; else b++; const prow = wyg === "dom" ? a > b : b > a; if (prow && moment === undefined) moment = g.min; if (!prow) moment = undefined; }
+    if (moment !== undefined) this.ekspert(t, 3600, ["eKluczowyMoment"], { ...this.druzynaPola(wyg), m: String(moment) }, 1, 0.4);
   }
   /** K9: zapowiedź rundy pucharu (z nazwy meczu w silniku), Superpucharu i dwumeczu (wynik 1. meczu z silnika). */
   private pucharNaStart(t: number) {

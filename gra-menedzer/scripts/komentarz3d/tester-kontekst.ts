@@ -20,7 +20,7 @@ let testy = 0, bledy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗", opis); } else if (process.env.GADAJ) console.log("  ✓", opis); };
 
 /** Mecz syntetyczny: 90 minut, zdarzenia z listy (minuta → zdarzenie), tik zegara jak w widoku. */
-function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
+function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; przerwa?: boolean; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
   const duet = duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: o.poziom ?? 1, rozgrywki: o.rozgrywki ?? "liga" });
   const wyp: Wypowiedz[] = [];
   const kom = new Komentator({ osoba: (id) => (o.osoby?.[id] ? { imie: "Jan", nazwisko: id === "z1" ? "Nowak" : id === "z3" ? "Schweinsteiger" : "Kowal", kraj: o.kraje?.[id], strona: o.osoby[id] } : undefined), bramkarz: () => undefined,
@@ -30,10 +30,12 @@ function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorPar
   for (let min = 1; min <= 90; min++) {
     t += 9000;
     kom.przyjmij({ typ: "minuta", min, polowa: min > 45 ? 2 : 1, gd, gg, dom: "", gosc: "" }, t);
+    if (min === 45 && o.przerwa) { t += 1000; kom.przyjmij({ typ: "minuta", min, polowa: 1, gd, gg, dom: "", gosc: "", wazne: "przerwa" }, t); }
     for (const z of o.zd?.[min] ?? []) { if (z.typ === "gol") { gd = z.gd; gg = z.gg; } kom.przyjmij(z, t); }
     for (let k = 0; k < 36; k++) { t += 250; kom.tik(t); }
   }
   kom.przyjmij({ typ: "minuta", min: 90, polowa: 2, gd, gg, dom: "", gosc: "", wazne: "koniec" }, t + 1000);
+  for (let k = 0; k < 100; k++) { t += 250; kom.tik(t + 1000); }
   return wyp;
 }
 
@@ -154,6 +156,28 @@ console.log("• K9: puchary i kadry — runda, finał, Superpuchar, dwumecz z s
   const gol: Record<number, Zdarzenie3D[]> = { 30: [{ typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 10, gd: 1, gg: 0, min: 30 }] };
   let zVar = 0, bezVar = 0; for (let z = 1; z <= 20; z++) { if (mecz({ poziom: 2, var: true, zd: gol, ziarno: z, osoby: { z1: "dom" } }).some((x) => x.kat === "eVar")) zVar++; if (mecz({ poziom: 1, var: false, zd: gol, ziarno: z, osoby: { z1: "dom" } }).some((x) => x.kat === "eVar")) bezVar++; }
   ok(zVar >= 4 && bezVar === 0, `VAR w komentarzu tylko, gdy obsada ma VAR (${zVar}/20 z VAR, ${bezVar} bez)`);
+}
+
+console.log("• K10: studio — statystyki w przerwie i po meczu, bohater, kluczowy moment (liczby z policzonych zdarzeń)");
+{
+  const zd: Record<number, Zdarzenie3D[]> = {};
+  const ev = (min: number, e: Zdarzenie3D) => { (zd[min] ??= []).push(e); };
+  // pierwsza połowa: gospodarze 3 strzały (1 obrona), goście 1 strzał; 2 rożne gospodarzy
+  ev(10, { typ: "odcinek", zd: "strzal", kto: "z1", poprzedni: "z1", strona: "dom", x: 0, z: 0, dystans: 15 });
+  ev(20, { typ: "odcinek", zd: "obrona", kto: "z1", poprzedni: "z1", strona: "dom", x: 0, z: 0 });
+  ev(25, { typ: "odcinek", zd: "rozny", strona: "dom", x: 0, z: 0 }); ev(28, { typ: "odcinek", zd: "rozny", strona: "dom", x: 0, z: 0 });
+  ev(30, { typ: "odcinek", zd: "strzal", kto: "z2", poprzedni: "z2", strona: "gosc", x: 0, z: 0, dystans: 20 });
+  ev(40, { typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 9, gd: 1, gg: 0, min: 40 });
+  ev(70, { typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 9, gd: 2, gg: 0, min: 70 });
+  const w = mecz({ poziom: 1, zd, przerwa: true, osoby: { z1: "dom", z2: "gosc" } });
+  const p = w.find((x) => x.kat === "sStudioPrzerwa"), k = w.find((x) => x.kat === "sStudioKoniec"), b = w.find((x) => x.kat === "eBohater");
+  ok(!!p && /3:1/.test(p.tekst) && /2:0/.test(p.tekst), `przerwa w studiu: strzały 3:1, celne 2:0 z policzonych zdarzeń (${p?.tekst})`);
+  ok(!!k && /4:1/.test(k.tekst), `po meczu: strzały 4:1 (${k?.tekst})`);
+  ok(!!b && /Nowak/.test(b.tekst) && /2/.test(b.tekst), `bohater: dwa gole z silnika (${b?.tekst})`);
+  const zk: Record<number, Zdarzenie3D[]> = { 20: [{ typ: "gol", strona: "gosc", kto: "z2", karny: false, glowka: false, dystans: 9, gd: 0, gg: 1, min: 20 }], 50: [{ typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 9, gd: 1, gg: 1, min: 50 }], 77: [{ typ: "gol", strona: "dom", kto: "z3", karny: false, glowka: false, dystans: 9, gd: 2, gg: 1, min: 77 }] };
+  const km = mecz({ poziom: 1, zd: zk, osoby: { z1: "dom", z2: "gosc", z3: "dom" } }).find((x) => x.kat === "eKluczowyMoment");
+  ok(!!km && /77/.test(km.tekst) && /Lecha/.test(km.tekst), `kluczowy moment: gol na prowadzenie do końca (${km?.tekst})`);
+  ok(!mecz({ poziom: 8, zd, przerwa: true, osoby: { z1: "dom", z2: "gosc" } }).some((x) => /^sStudio/.test(x.kat)), "studio tylko w transmisjach ze studiem (bez klasy A–C)");
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);
