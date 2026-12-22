@@ -40,3 +40,11 @@ Liczby przepisowe trzymaj w jednym module (`przepisyIfab` — sesja 1), importuj
 - 4 kariery 1:1 (menedżer sym./grany, zawodnik sym./grany), jeden silnik, determinizm z ziarna.
 - KROK 0: organ + źródło w README, nie w UI; NIC NIE ZMYŚLAMY.
 - Unikalność ludzi 100% (bariera parytetu 86).
+
+## 6. Jeden organizm — współpraca wszystkich sesji (decyzja gracza 22.12)
+- Wszystkie sesje (1–7 i kolejne) to jeden zespół. Nikt nie „kończy swojego i ma resztę w nosie”.
+- Kto zauważy błąd, braki lub niezgodność W DOWOLNYM obszarze (także cudzym) — zgłasza ją od razu do sesji głównej (send_message do sesji 1): plik, linia, jak odtworzyć, propozycja poprawki. Sesja główna przekazuje właścicielowi z priorytetem.
+- Drobny, oczywisty błąd w cudzym pliku (literówka, zła stała, brak importu, test czerwony przez cudzą zmianę): wolno poprawić minimalnie, w osobnym commicie z opisem „Poprawka w obszarze X (właściciel: …)”, i zgłosić to sesji głównej.
+- Po każdym etapie: przejrzyj OSTATNIE WYDANIE gry (https://mcpelle.github.io/Dziewiatka/) pod kątem błędów poza swoim obszarem i dopisz je do raportu w sekcji „Znalezione u innych”.
+- Wspólne testy (parytet, kalibracja, tsc) muszą być zielone dla CAŁEJ gry, nie tylko dla swoich sekcji — czerwony test cudzej sekcji też zgłaszasz.
+- Filmy gracza → wymiary i ujęcia testowe: `docs/FILMY_ANALIZA.md` (ta gałąź). Obowiązuje wszystkich, którzy robią grafikę, ruch, kamerę lub oprawę.
