@@ -112,7 +112,7 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
 
 ## Testy
 - Parytet `scripts/parytet-trybow/tester.ts`, sekcje 200, 201, 202, 203, 210, 211, 215. Wszystkie zielone.
-- Pełny przebieg testera: wynik w opisie commita.
+- Pełny przebieg testera parytetu (sekcje 1–77 i 200–215): 1267 sprawdzeń, 0 błędów, EXIT 0. Tester oprawy `scripts/oprawa-tv`: 790 sprawdzeń, 0 błędów. Tester band `scripts/banery-tv`: 1915 sprawdzeń, 0 błędów.
 - `npx tsc --noEmit -p .` bez błędów. `npx esbuild scripts/parytet-trybow/tester.ts` bez błędów.
 
 Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4, i w `zapis.ts`/`swiat.ts`, sesje 1–2: każdy jedna linia, opisany w commicie; prawdziwe emblematy lig — konflikt zgłoszony w punkcie 5, nie rozstrzygnięty samodzielnie).
