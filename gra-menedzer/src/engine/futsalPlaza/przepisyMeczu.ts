@@ -17,15 +17,16 @@ dodaj({ kod: "P122", dysc: "futsal", tresc: "Protokół meczu futsalu: do 14 zaw
 
 export interface WynikProtokolu { ok: boolean; sklad: string[]; rezerwowi: string[]; bledy: string[] }
 /** Sprawdzenie protokołu (liczba zawodników; kolejne przepisy dopisują swoje warunki — P124, P140). */
-export function sprawdzProtokol(d: Dyscyplina, lista: ZawodnikProtokolu[]): WynikProtokolu {
-  const P = PROTOKOL[d]; const bledy: string[] = [];
-  if (lista.length > P.max) bledy.push(`za dużo zawodników w protokole (${lista.length} > ${P.max})`);
+export interface KontekstProtokolu { kod?: string; sezon?: number }
+export function sprawdzProtokol(d: Dyscyplina, lista: ZawodnikProtokolu[], ctx: KontekstProtokolu = {}): WynikProtokolu {
+  const P = PROTOKOL[d]; const bledy: string[] = []; const max = P.max - brakMlodziezowcow(d, lista, ctx);
+  if (lista.length > max) bledy.push(`za dużo zawodników w protokole (${lista.length} > ${max}${max < P.max ? " — mniej miejsc z powodu braku młodzieżowców" : ""})`);
   if (lista.length < P.min) bledy.push(`za mało zawodników — mecz nie może się rozpocząć (${lista.length} < ${P.min})`);
-  for (const w of WARUNKI_PROTOKOLU) { const b = w(d, lista); if (b) bledy.push(b); }
+  for (const w of WARUNKI_PROTOKOLU) { const b = w(d, lista, ctx); if (b) bledy.push(b); }
   return { ok: !bledy.length, sklad: lista.slice(0, P.naBoisku).map((z) => z.id), rezerwowi: lista.slice(P.naBoisku, P.max).map((z) => z.id), bledy };
 }
 /** Warunki dodatkowe (P124 — obcokrajowcy i młodzieżowcy). */
-export const WARUNKI_PROTOKOLU: ((d: Dyscyplina, l: ZawodnikProtokolu[]) => string | undefined)[] = [];
+export const WARUNKI_PROTOKOLU: ((d: Dyscyplina, l: ZawodnikProtokolu[], ctx: KontekstProtokolu) => string | undefined)[] = [];
 /** Zmiany lotne: liczba zmian w meczu nie jest ograniczona (Przepis 3.2) — zmiana dozwolona zawsze, gdy zawodnik jest w protokole. */
 export const zmianaDozwolona = (d: Dyscyplina, rezerwowi: string[], kto: string) => rezerwowi.includes(kto) && (d === "futsal" || d === "plaza");
 
@@ -52,3 +53,30 @@ export function wycofanieFutsal(kod: string, rozegrane: number, wszystkie: numbe
   const spadek = kod === "fEkstra" ? 2 : 1; const wykluczenie = nierozegraneZWiny >= 3;
   return { spadekKlas: spadek, wykluczenie, wyniki: kod === "fEkstra" ? "ostatnie miejsce" : rozegrane < wszystkie / 2 ? "anulowane" : "pozostałe mecze walkowerem", kara: WALKOWER.karyNiestawienie[kod] ?? 0 };
 }
+
+// ——— P124: limity obcokrajowców i młodzieżowców ———
+// Futsal Ekstraklasa (regulamin art. 9.11, 32.6, 32.7): rejestracja obcokrajowców bez limitu, w protokole i na boisku jednocześnie najwyżej 2 spoza
+// UE; w protokole co najmniej 2 młodzieżowców (obywatel Polski, który w roku zakończenia sezonu kończy 21 lat lub mniej), brak — mniej rezerwowych.
+// I i II liga (PZPN II/25 art. 10 ust. 8–9): najwyżej 2 spoza UE w protokole; I liga — 2 młodzieżowców (2026/27: urodzeni w 2006 i później).
+// Ekstraliga futsalu kobiet (regulamin 2021/22 i następne): 1 zawodniczka spoza UE w protokole. Piłka plażowa 2026 (PZPN II/29 art. 6 ust. 5, 7, 9):
+// 1 zawodnik spoza UE w protokole, co najmniej 3 Polaków na boisku przez cały mecz (inaczej — gra nieuprawnionego), w Ekstraklasie M i MP M —
+// 3 młodzieżowców w protokole (obywatele Polski kończący w roku rozgrywek 22 lata lub mniej: 2026 — urodzeni w 2004 i później), brak — mniejsza kadra.
+export const LIMITY_PROTOKOLU: Record<string, { spozaUE: number; mlodziezowcy: number; wiekMlodziezowca: number; polakowNaBoisku?: number }> = {
+  fEkstra: { spozaUE: 2, mlodziezowcy: 2, wiekMlodziezowca: 21 }, fI: { spozaUE: 2, mlodziezowcy: 2, wiekMlodziezowca: 21 }, fII: { spozaUE: 2, mlodziezowcy: 0, wiekMlodziezowca: 21 },
+  ekstraligaK: { spozaUE: 1, mlodziezowcy: 0, wiekMlodziezowca: 21 }, pEkstra: { spozaUE: 1, mlodziezowcy: 3, wiekMlodziezowca: 22, polakowNaBoisku: 3 }, pI: { spozaUE: 1, mlodziezowcy: 0, wiekMlodziezowca: 22, polakowNaBoisku: 3 },
+};
+/** Młodzieżowiec: Polak kończący w roku zakończenia sezonu (futsal: R+1; plaża: rok rozgrywek) najwyżej `wiek` lat. */
+export function mlodziezowiec(z: ZawodnikProtokolu, ctx: KontekstProtokolu, d: Dyscyplina): boolean {
+  const L = LIMITY_PROTOKOLU[ctx.kod ?? ""]; if (!L || !z.polak || ctx.sezon === undefined) return false;
+  const rokKonca = d === "futsal" ? ctx.sezon + 1 : ctx.sezon; const ur = z.rokUr ?? rokKonca - z.wiek; return rokKonca - ur <= L.wiekMlodziezowca;
+}
+export function brakMlodziezowcow(d: Dyscyplina, l: ZawodnikProtokolu[], ctx: KontekstProtokolu): number {
+  const L = LIMITY_PROTOKOLU[ctx.kod ?? ""]; if (!L?.mlodziezowcy) return 0; return Math.max(0, L.mlodziezowcy - l.filter((z) => mlodziezowiec(z, ctx, d)).length);
+}
+WARUNKI_PROTOKOLU.push((_d, l, ctx) => { const L = LIMITY_PROTOKOLU[ctx.kod ?? ""]; if (!L) return undefined; const n = l.filter((z) => !z.ue).length; return n > L.spozaUE ? `za dużo zawodników spoza UE w protokole (${n} > ${L.spozaUE})${ctx.kod?.startsWith("f") ? " — walkower 0:5" : ""}` : undefined; });
+/** Plaża: co najmniej 3 Polaków na boisku przez cały mecz. */
+export function polacyNaBoisku(kod: string, naBoisku: ZawodnikProtokolu[]): { ok: boolean; powod?: string } {
+  const L = LIMITY_PROTOKOLU[kod]; if (!L?.polakowNaBoisku) return { ok: true }; const n = naBoisku.filter((z) => z.polak).length;
+  return n >= L.polakowNaBoisku ? { ok: true } : { ok: false, powod: `na boisku tylko ${n} Polaków (wymagane ${L.polakowNaBoisku}) — jak gra nieuprawnionego zawodnika` };
+}
+dodaj({ kod: "P124", dysc: "obie", tresc: "Obcokrajowcy i młodzieżowcy: w futsalu w protokole najwyżej 2 zawodników spoza UE (kobiety — 1); w Futsal Ekstraklasie i I lidze co najmniej 2 młodzieżowców (Polak, który w roku zakończenia sezonu kończy najwyżej 21 lat) — za każdego brakującego jedno miejsce rezerwowego mniej. Na plaży: 1 zawodnik spoza UE w protokole, przez cały mecz co najmniej 3 Polaków na boisku, w Ekstraklasie 3 młodzieżowców (najwyżej 22 lata w roku rozgrywek)." });

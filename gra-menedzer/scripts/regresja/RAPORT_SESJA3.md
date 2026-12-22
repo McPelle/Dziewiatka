@@ -253,3 +253,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** zapis walkowera obustronnego (0:0).
 - **Ryzyka:** drużyny w grze nie wycofują się same (brak symulacji kryzysów finansowych sekcji) — reguły gotowe do użycia.
 - **Commit:** commit z kodem punktu w tytule
+
+## P124 — limity obcokrajowców i młodzieżowców
+- **Zrobione:** LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, warunek spoza UE, polacyNaBoisku; test w sekcji 100.
+- **Źródło:** Regulamin FE art. 9.11, 32.6, 32.7; PZPN II/25 art. 10; Regulamin Ekstraligi Futsalu Kobiet; PZPN II/29 art. 6.
+- **Model gry:** —
+- **Ryzyka:** limit młodzieżowców II ligi — w źródle tylko dla I ligi (II liga: 0).
+- **Commit:** commit z kodem punktu w tytule

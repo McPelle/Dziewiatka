@@ -3773,6 +3773,11 @@ async function sekcja100HalaSesja3() {
       ok(P14.sklad.length === 5 && P14.rezerwowi.length === 9 && !P15.ok && !P2.ok && FP.zmianaDozwolona("futsal", P14.rezerwowi, "z13"), "P122 — protokół futsalu: 14 (5 + 9 rezerwowych), 15 — błąd, mniej niż 3 — mecz nie rusza; zmiany lotne bez limitu"); }
     { const a = FP.walkowerFutsal(0), b = FP.walkowerFutsal(0, [1, 7]), c = FP.walkowerFutsal(2), w1 = FP.wycofanieFutsal("fI", 5, 22), w2 = FP.wycofanieFutsal("fII", 9, 14, 3), wE = FP.wycofanieFutsal("fEkstra", 10, 30);
       ok(a.ga === 0 && a.gb === 5 && b.ga === 1 && b.gb === 7 && c.obustronny && w1.wyniki === "anulowane" && w1.spadekKlas === 1 && w1.kara === 5000 && w2.wykluczenie && w2.wyniki === "pozostałe mecze walkowerem" && wE.spadekKlas === 2, "P123 — walkower 0:5, korzystniejszy wynik z boiska zostaje (art. 5.8), obustronny; wycofanie: Ekstraklasa −2 klasy, I/II liga −1, <50% — wyniki anulowane, 3 nierozegrane — wykluczenie, kara 5000 zł"); }
+    { const ctx = { kod: "fEkstra", sezon: 2026 }; const lista = [...zp(12, { wiek: 30 }), ...zp(2, { wiek: 19, rokUr: 2006 })].map((z: any, i: number) => ({ ...z, id: `y${i}` }));
+      const bez = zp(14, { wiek: 30 }); const obc = [...zp(11), ...zp(3, { ue: false })].map((z: any, i: number) => ({ ...z, id: `o${i}`, rokUr: i < 2 ? 2006 : 1995 }));
+      const bP = FP.sprawdzProtokol("futsal", bez, ctx), oP = FP.sprawdzProtokol("futsal", obc, ctx), ok1 = FP.sprawdzProtokol("futsal", lista, ctx);
+      const pl = FP.polacyNaBoisku("pEkstra", [...zp(2), ...zp(3, { polak: false })]);
+      ok(ok1.ok && !bP.ok && /mniej miejsc/.test(bP.bledy.join()) && FP.sprawdzProtokol("futsal", bez.slice(0, 12), ctx).ok && !oP.ok && /spoza UE/.test(oP.bledy.join()) && !pl.ok && FP.mlodziezowiec({ id: "a", wiek: 21, rokUr: 2005, polak: true, ue: true }, ctx, "futsal") === false && FP.mlodziezowiec({ id: "a", wiek: 20, rokUr: 2006, polak: true, ue: true }, ctx, "futsal"), "P124 — 2 młodzieżowców (ur. 2006+ w 2026/27) albo mniej miejsc w protokole (12 zamiast 14), najwyżej 2 spoza UE, na plaży co najmniej 3 Polaków na boisku"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

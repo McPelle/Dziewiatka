@@ -778,6 +778,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 34 | Hala i plaża: jeden organizm — rok gry dzień po dniu w świecie menedżera i zawodnika: identyczny stan przy dwóch przebiegach, te same rozgrywki w tle; 24 nowe moduły bez rozróżniania trybów (H50) | `parytet-trybow (100)` [łańcuch] |
 | 35 | Hala: protokół meczu futsalu — do 14 zawodników (5 + 9), mecz nie rusza przy mniej niż 3, zmiany lotne bez limitu; sekcja „Przepisy meczu” w Zasadach (P122) | `parytet-trybow (100)` [łańcuch] |
 | 36 | Hala: walkower 0:5 (powody z regulaminu, korzystniejszy wynik z boiska zostaje, obustronny) i wycofanie (Ekstraklasa −2 klasy, I/II liga −1, anulowanie <50%, wykluczenie po 3 meczach, kary) (P123) | `parytet-trybow (100)` [łańcuch] |
+| 37 | Hala i plaża: limity w protokole — futsal najwyżej 2 spoza UE (kobiety 1), 2 młodzieżowców w Ekstraklasie i I lidze (brak = mniej miejsc); plaża 1 spoza UE, 3 Polaków na boisku, 3 młodzieżowców w Ekstraklasie (P124) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
