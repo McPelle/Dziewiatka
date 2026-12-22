@@ -756,6 +756,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 12 | Hala i plaża: Mistrzostwa Świata FIFA w tle — futsal 2028 (eliminacje UEFA: wstępna, główna 12×3, elitarna 5×4 + baraże → 7 miejsc; finał 24 drużyn) i plaża 2027 w Salwadorze (kwalifikacje 24 → 4 miejsca; finał 16 drużyn, 32 mecze); powołany zawodnik gra w meczach Polski (H21) | `parytet-trybow (100)` [łańcuch] |
 | 13 | Plaża: Euro Beach Soccer League w tle od 2027 — Dywizja A (faza zasadnicza, Superfinał 8 drużyn, runda spadkowa), Dywizja B (finał, awans 2); awanse i spadki między sezonami; powołany zawodnik gra w meczach Polski (H22) | `parytet-trybow (100)` [łańcuch] |
 | 14 | Hala i plaża: turniej towarzyski reprezentacji futsalu w listopadzie (model; 4 drużyny, każdy z każdym); Igrzyska Europejskie 2027 bez piłki plażowej — brak turnieju, Tarnów 2023 w historii kadr (H23) | `parytet-trybow (100)` [łańcuch] |
+| 15 | Hala i plaża: ranking reprezentacji (Elo jak ranking FIFA; wygrana/porażka po karnych 0,75/0,5) zmienia się po meczach kadr; rozstawienie do koszyków i siła w losowaniach z rankingu; czołówka i Polska w zakładce Kadry (H24) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

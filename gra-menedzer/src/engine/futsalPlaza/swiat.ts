@@ -7,6 +7,7 @@ import { dataB, dzienB, isoB, logB, osobaB, pelne } from "../smaczkiB/stan";
 import { odm } from "../losuj";
 import { losFP } from "./stan";
 import { tekstFP } from "./rozmowy";
+import { aktualizujRanking } from "./ranking";
 import { dodajDni, odczytSwiata, postepT, rozgrywkiSwiata, wygranyT, wynikT, type DefEtapu, type DruzynaT, type EdycjaT, type EtapT } from "./turniej";
 import type { Dyscyplina, OsobaFP } from "./typy";
 
@@ -22,6 +23,8 @@ export interface KatalogT {
   osoba?: (s: StanGry, z: Zawodnik, o: OsobaFP, E: EdycjaT) => number | undefined;
   /** Gra osoby w reprezentacji (wpis do kadr — H39) zamiast meczu w klubie. */
   kadra?: string;
+  /** H24: mecze liczone do rankingu reprezentacji (seniorzy) — „tow” = towarzyski. */
+  ranking?: "tak" | "tow";
 }
 export type OsobyT = { z: Zawodnik; o: OsobaFP }[];
 const KATALOG: KatalogT[] = [];
@@ -72,7 +75,7 @@ export function swiatDnia(s: StanGry, osoby: OsobyT): void {
         if (K.kadra) { const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; else delete E.osoby[z.id]; continue; } // reprezentacja: powołanie na bieżąco
         if (E.osoby[z.id] !== undefined || E.etapy.length) continue; const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; }
       const defs = K.etapy(sezon, E); const nowe = postepT(s, E, defs, dzis);
-      if (nowe.length) wpisy(s, K, E, nowe, osoby, defs);
+      if (nowe.length) { wpisy(s, K, E, nowe, osoby, defs); if (K.ranking) aktualizujRanking(s, E, nowe, K.ranking === "tow"); }
     }
   }
   const rok = dataB(s).getFullYear();
@@ -85,7 +88,7 @@ export function edycjaSwiata(s: StanGry, kod: string, sezon: number, dzis: strin
   const W = rozgrywkiSwiata(s); const key = `${kod}|${sezon}`;
   const E = (W[key] ??= { key, kod, nazwa: K.nazwa(sezon), dysc: K.dysc, sezon, tag: K.tag, druzyny: K.druzyny(s, sezon, osoby), etapy: [], osoby: {} });
   if (K.osoba) for (const { z, o } of osoby) { if (K.kadra || (E.osoby[z.id] === undefined && !E.etapy.length)) { const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; else if (K.kadra) delete E.osoby[z.id]; } }
-  const defs = K.etapy(sezon, E); const nowe = postepT(s, E, defs, dzis); if (nowe.length) wpisy(s, K, E, nowe, osoby, defs);
+  const defs = K.etapy(sezon, E); const nowe = postepT(s, E, defs, dzis); if (nowe.length) { wpisy(s, K, E, nowe, osoby, defs); if (K.ranking) aktualizujRanking(s, E, nowe, K.ranking === "tow"); }
   return E;
 }
 

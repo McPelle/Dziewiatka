@@ -17,6 +17,7 @@ import { widokMlodziezy } from "./mlodziez";
 import { widokSwiata } from "./rejestrSwiata";
 import { sekcjaJuniorowFutsalu } from "./akademia";
 import { HISTORIA_REPREZENTACJI } from "./reprezentacje";
+import { tabelaRankingu } from "./ranking";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki } from "./rozgrywki";
 
@@ -59,6 +60,8 @@ export function widokFP(s: StanGry, zid: string) {
     swiat: widokSwiata(s, zid),
     // 2.1.19 (H15): sekcja futsalu juniorów klubu zawodnika (kategorie MMP, kadra 14, kryterium licencyjne S.01)
     akademia: sekcjaJuniorowFutsalu(s, z.klubId),
+    // 2.1.19 (H24): ranking reprezentacji (model Elo jak ranking FIFA) — czołówka i Polska
+    ranking: (["futsal", "plaza"] as Dyscyplina[]).map((d) => { const t = tabelaRankingu(s, d); return { dysc: d, top: t.slice(0, 10), polska: t.find((x) => x.kraj === "Polska") }; }),
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),

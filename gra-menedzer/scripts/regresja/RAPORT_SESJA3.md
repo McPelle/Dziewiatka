@@ -99,3 +99,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** turniej towarzyski (termin, rywale, format).
 - **Ryzyka:** jeśli piłka plażowa zostanie dopisana do programu 2027 — trzeba dodać turniej.
 - **Commit:** commit z kodem punktu w tytule
+
+## H24 — ranking reprezentacji i rozstawienia
+- **Zrobione:** ranking.ts (Elo, siła z punktów), hook w swiat.ts po etapach reprezentacji seniorów, sekcja rankingu w zakładce Kadry; test w sekcji 100.
+- **Źródło:** inside.fifa.com (FIFA Futsal World Ranking — Elo, 2024); uefa.com (rozstawienia wg współczynnika); beachsoccer.com/rankings.
+- **Model gry:** punkty startowe, wagi meczów, przeliczenie na siłę.
+- **Ryzyka:** punkty nie odpowiadają realnym rankingom FIFA/BSWW (brak wpisanych wartości); współczynnik UEFA liczony inaczej niż Elo.
+- **Commit:** commit z kodem punktu w tytule

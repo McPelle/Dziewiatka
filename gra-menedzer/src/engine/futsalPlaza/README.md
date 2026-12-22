@@ -247,6 +247,12 @@ Moduł `reprezentacje.ts`, los `reprFP`. Osoba gra w meczach Polski, gdy spełni
 - Igrzyska Europejskie 2027 (Stambuł): program 26 dyscyplin zatwierdzony 13.03.2026 — bez piłki nożnej plażowej (ANOC „4th European Games Istanbul 2027 confirmed with 26 sports in the programme”) → w grze nie ma turnieju igrzysk. Igrzyska Europejskie 2023 (Kraków-Małopolska): piłka plażowa w Tarnowie, 8 drużyn mężczyzn i 6 kobiet (beachsoccer.com, european-games.org) — zapis w historii (medalistów nie podajemy — niezweryfikowani).
 - Turniej towarzyski reprezentacji futsalu — MODEL GRY (brak jednego źródła; reprezentacje grają towarzyskie turnieje 4 drużyn w oknach meczowych): co roku w listopadzie, Polska + 3 reprezentacje UEFA (los), każdy z każdym w 3 dni; powołany zawodnik gra w meczach (historia kadry). Zgrupowania i mecze towarzyskie z 2.0.6 (kadry.ts) — bez zmian.
 
+### Ranking reprezentacji i rozstawienia (H24)
+Moduł `ranking.ts` (nowe pole opcjonalne zapisu `ranking`).
+- Źródła: FIFA Futsal World Ranking — od 2024, mężczyźni i kobiety, metoda Elo, podstawa rozstawień MŚ (inside.fifa.com „FIFA launches FIFA Futsal World Ranking for women's and men's senior national teams”); UEFA rozstawia losowania eliminacji futsalu wg współczynnika reprezentacji (uefa.com — artykuły o formatach EURO 2026 i eliminacji MŚ 2028); BSWW publikuje ranking reprezentacji w piłce plażowej (beachsoccer.com/rankings).
+- Gra: po każdym etapie rozgrywek seniorskich reprezentacji mężczyzn (EURO, MŚ, EBSL, turniej towarzyski) punkty zmieniają się wzorem Elo: P = P0 + I·(W − We), We = 1 / (10^(−dr/600) + 1); W: wygrana 1, remis 0,5, porażka 0, wygrana po karnych 0,75, porażka po karnych 0,5 (zasady rankingu FIFA). Siła reprezentacji w nowych losowaniach i rozstawienie do koszyków — z punktów rankingu. Zakładka Kadry: czołówka i miejsce Polski.
+- MODEL GRY: punkty startowe z kolejności federacji (lista modelowa — prawdziwych punktów FIFA/UEFA/BSWW nie wpisujemy), wagi meczów I: towarzyski 10, eliminacje 25, turniej finałowy 50 (FIFA stosuje inne wagi zależne od rangi), przeliczenie punktów na siłę meczową; U-19 i kobiety — bez rankingu w grze.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -15,6 +15,7 @@ import type { StanGry } from "../types";
 import { losFP } from "./stan";
 import { FEDERACJE_FUTSAL } from "./europa";
 import { progKadry, nazwaKadry } from "./kadry";
+import { silaRank, ustawStartRankingu } from "./ranking";
 import { zarejestruj } from "./swiat";
 import { odczytSwiata, wygranyT, type DruzynaT } from "./turniej";
 import type { Dyscyplina } from "./typy";
@@ -30,13 +31,13 @@ export const gospodarzEuro2030 = (s: StanGry) => losFP(s, "reprFP", "euro2030", 
 const polskaKadra = (kod: string) => (s: StanGry, z: Parameters<typeof progKadry>[1], o: Parameters<typeof progKadry>[2], E: { druzyny: DruzynaT[] }) => (progKadry(s, z, o, kod) ? E.druzyny.findIndex((d) => d.polska) : undefined);
 
 zarejestruj({
-  kod: "euroFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🇪🇺", organ: "UEFA", kadra: nazwaKadry("fA"),
+  kod: "euroFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🇪🇺", organ: "UEFA", kadra: nazwaKadry("fA"), ranking: "tak",
   nazwa: (R) => `Mistrzostwa Europy w futsalu ${R} (z eliminacjami)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = 2030; R <= y + 3; R += 4) out.push({ sezon: R, od: `${R - 3}-09-30` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
     const r = losFP(s, "reprFP", "euroFutsal", R, "druzyny"); const gosp = R === 2030 ? gospodarzEuro2030(s) : r.wybierz(UEFA_FUTSAL.slice(0, 20));
     const el = UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 46);
-    return [...el, gosp].map((k) => ({ nazwa: k, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined }));
+    return [...el, gosp].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()), polska: k === "Polska" || undefined }));
   },
   etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
     { kod: "wst", nazwa: "eliminacje — runda wstępna", data: `${R - 2}-01-25`, typ: "grupy", wchodza: N(12, 34), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
@@ -124,13 +125,13 @@ export const POZA_UEFA_PLAZA = ["Brazylia", "Paragwaj", "Argentyna", "Senegal", 
 const EUROPA_PLAZA = ["Portugalia", "Hiszpania", "Włochy", "Białoruś", "Ukraina", "Szwajcaria", "Francja", "Polska", "Niemcy", "Turcja", "Azerbejdżan", "Gruzja", "Grecja", "Węgry", "Czechy", "Estonia", "Łotwa", "Litwa", "Mołdawia", "Rumunia", "Holandia", "Dania", "Anglia", "Norwegia"];
 export const MS = { futsal: { edycja: 2028, uefa: 7, druzyn: 24 }, plaza: { edycja: 2027, gospodarz2027: "Salwador", europa: 4, druzyn: 16 } };
 zarejestruj({
-  kod: "msFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (eliminacje — UEFA)", kadra: nazwaKadry("fA"),
+  kod: "msFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (eliminacje — UEFA)", kadra: nazwaKadry("fA"), ranking: "tak",
   nazwa: (R) => `Mistrzostwa Świata w futsalu ${R} (z eliminacjami UEFA)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = MS.futsal.edycja; R <= y + 2; R += 4) out.push({ sezon: R, od: `${R - 2}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
     const r = losFP(s, "reprFP", "msFutsal", R, "druzyny"); const eu = [...UEFA_FUTSAL, "Wyspy Owcze"];
-    return [...eu.map((k) => ({ nazwa: k, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined })),
-      ...POZA_UEFA_FUTSAL.map((k, i) => ({ nazwa: k, kraj: k, sila: Math.round(90 - i * 1.6 + (r.f() - 0.5) * 8) }))];
+    return [...eu.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()), polska: k === "Polska" || undefined })),
+      ...POZA_UEFA_FUTSAL.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()) }))];
   },
   etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
     { kod: "wst", nazwa: "eliminacje UEFA — runda wstępna", data: `${R - 1}-01-26`, typ: "grupy", wchodza: N(24, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
@@ -145,13 +146,13 @@ zarejestruj({
   osoba: polskaKadra("fA"),
 });
 zarejestruj({
-  kod: "msPlaza", dysc: "plaza", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (kwalifikacje europejskie — BSWW)", kadra: nazwaKadry("pA"),
+  kod: "msPlaza", dysc: "plaza", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (kwalifikacje europejskie — BSWW)", kadra: nazwaKadry("pA"), ranking: "tak",
   nazwa: (R) => `Mistrzostwa Świata w piłce nożnej plażowej ${R} (z kwalifikacjami)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = MS.plaza.edycja; R <= y + 2; R += 2) out.push({ sezon: R, od: `${R - 1}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
     const r = losFP(s, "reprFP", "msPlaza", R, "druzyny"); const gosp = R === MS.plaza.edycja ? MS.plaza.gospodarz2027 : "gospodarz (nieogłoszony)";
-    return [...EUROPA_PLAZA.map((k, i) => ({ nazwa: k, kraj: k, sila: Math.round(86 - i * 1.3 + (r.f() - 0.5) * 8), polska: k === "Polska" || undefined })),
-      ...POZA_UEFA_PLAZA.map((k, i) => ({ nazwa: k, kraj: k, sila: Math.round(90 - i * 2 + (r.f() - 0.5) * 8) })), { nazwa: gosp, kraj: gosp, sila: 55 }];
+    return [...EUROPA_PLAZA.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()), polska: k === "Polska" || undefined })),
+      ...POZA_UEFA_PLAZA.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()) })), { nazwa: gosp, kraj: gosp, sila: silaRank(s, "plaza", gosp, r.f()) }];
   },
   etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
     { kod: "kg", nazwa: "kwalifikacje europejskie — faza grupowa", data: `${R - 1}-10-04`, typ: "grupy", wchodza: N(24, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 1, 2] },
@@ -186,11 +187,11 @@ export function dywizjeEBSL(s: StanGry, R: number): { A: string[]; B: string[] }
   return { A, B };
 }
 zarejestruj({
-  kod: "ebsl", dysc: "plaza", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🏖", organ: "Beach Soccer Worldwide (BSWW)", kadra: nazwaKadry("pA"),
+  kod: "ebsl", dysc: "plaza", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🏖", organ: "Beach Soccer Worldwide (BSWW)", kadra: nazwaKadry("pA"), ranking: "tak",
   nazwa: (R) => `Euro Beach Soccer League ${R}`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); return y >= EBSL.odRoku ? [{ sezon: y, od: `${y}-04-15` }] : []; },
   druzyny: (s, R) => { const r = losFP(s, "reprFP", "ebsl", R, "druzyny"); const { A, B } = dywizjeEBSL(s, R); const lista = [...EBSL.dywizjaA2027, ...EBSL.dywizjaB2027];
-    return [...A, ...B].map((k) => ({ nazwa: k, kraj: k, sila: Math.round(86 - Math.max(0, lista.indexOf(k)) * 1.4 + (r.f() - 0.5) * 8), polska: k === "Polska" || undefined })); },
+    void lista; return [...A, ...B].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()), polska: k === "Polska" || undefined })); },
   etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
     { kod: "a", nazwa: "Dywizja A — faza zasadnicza", data: `${R}-05-20`, typ: "grupy", wchodza: N(12, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 2 }, neutralny: true, dni: [0, 30, 60] },
     { kod: "b", nazwa: "Dywizja B — faza zasadnicza", data: `${R}-07-15`, typ: "grupy", zEtapu: [], wchodza: N(10, 12), grupa: 5, awans: 3, neutralny: true, dni: [0, 1, 2, 3, 4] },
@@ -214,12 +215,16 @@ zarejestruj({
 HISTORIA_REPREZENTACJI.push({ nazwa: "Igrzyska Europejskie 2023 (Kraków-Małopolska) — piłka nożna plażowa w Tarnowie", dysc: "plaza", wynik: "turniej mężczyzn (8 drużyn) i kobiet (6 drużyn)", polska: "gospodarz turnieju" });
 export const IGRZYSKA = { 2027: { miasto: "Stambuł", plaza: false, zrodlo: "ANOC, 13.03.2026" }, 2023: { miasto: "Kraków-Małopolska (Tarnów)", plaza: true, mezczyzn: 8, kobiet: 6 } };
 zarejestruj({
-  kod: "towFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🤝", organ: "PZPN (turniej towarzyski — model gry)", kadra: nazwaKadry("fA"),
+  kod: "towFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🤝", organ: "PZPN (turniej towarzyski — model gry)", kadra: nazwaKadry("fA"), ranking: "tow",
   nazwa: (R) => `Turniej towarzyski reprezentacji w futsalu ${R}`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); return [{ sezon: y, od: `${y}-10-15` }]; },
   druzyny: (s, R) => { const r = losFP(s, "reprFP", "towFutsal", R, "rywale"); const ryw = r.tasuj(UEFA_FUTSAL.filter((k) => k !== "Polska").slice(0, 24)).slice(0, 3);
-    return ["Polska", ...ryw].map((k) => ({ nazwa: k, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined })); },
+    return ["Polska", ...ryw].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()), polska: k === "Polska" || undefined })); },
   etapy: (R) => { const x = new Date(R, 10, 20); while (x.getDay() !== 5) x.setDate(x.getDate() + 1); const d = `${R}-11-${String(x.getDate()).padStart(2, "0")}`;
     return [{ kod: "g", nazwa: "turniej (każdy z każdym)", data: d, typ: "grupy", grupyStale: [[0, 1, 2, 3]], awans: 4, dni: [0, 1, 2] }]; },
   osoba: polskaKadra("fA"),
 });
+
+// H24: punkty startowe rankingu (model) — listy federacji z tego modułu
+ustawStartRankingu({ uefa: [...UEFA_FUTSAL, "Wyspy Owcze"], inne: POZA_UEFA_FUTSAL }, { europa: [...EBSL.dywizjaA2027, ...EBSL.dywizjaB2027, ...EUROPA_PLAZA], inne: POZA_UEFA_PLAZA });
+export const RANKING_SENIORZY = ["euroFutsal", "msFutsal", "towFutsal", "msPlaza", "ebsl"];

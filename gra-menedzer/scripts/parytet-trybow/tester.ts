@@ -3591,6 +3591,23 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.edycjaSwiata(s, "towFutsal", 2026, "2026-12-31")!;
       ok(E.koniec && E.druzyny.length === 4 && E.druzyny[0].polska && E.etapy[0].mecze.length === 6 && !FP.katalogSwiata().some((k) => /Igrzyska/.test(k.nazwa(2027))) && FP.IGRZYSKA[2027].plaza === false && FP.HISTORIA_REPREZENTACJI.some((h) => /Tarnowie/.test(h.nazwa)), "H23: turniej towarzyski reprezentacji (4 drużyny, każdy z każdym); Igrzyska Europejskie 2027 bez piłki plażowej — brak turnieju, 2023 (Tarnów) w historii"); }
+    // H24: ranking reprezentacji (Elo jak ranking FIFA — model wag) i rozstawienia
+    const sg24: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const p0 = FP.punktyRankingu(s, "futsal", "Polska"); s.okres = { start: "2026-11-30", dzien: 0 }; FP.swiatDnia(s, []);
+      const T = FP.odczytSwiata(s)!["towFutsal|2026"]; const p1 = FP.punktyRankingu(s, "futsal", "Polska");
+      const pl = T.druzyny.findIndex((d: any) => d.polska); const bil = T.etapy[0].mecze.filter((m: any) => m.a === pl || m.b === pl).reduce((a: number, m: any) => a + (FP.wygranyT(m) === pl ? 1 : FP.wygranyT(m) < 0 ? 0 : -1), 0);
+      const suma = (r: any) => Object.values(r).reduce((a: number, x: any) => a + x, 0) as number;
+      const R = FS.stanFP(s) as any; const zmiana = T.druzyny.reduce((a: number, d: any) => a + (R.ranking.futsal[d.kraj] - FP.punktyRankingu({ futsalPlaza: undefined } as any, "futsal", d.kraj)), 0);
+      ok(p1 !== p0 && Math.abs(zmiana) < 0.5 && (bil > 0 ? p1 > p0 - 10 : true) && FP.tabelaRankingu(s, "futsal")[0].pkt >= 1550, `${tryb}: H24 — ranking: po turnieju towarzyskim Polska ${Math.round(p0)} → ${Math.round(p1)} pkt (suma zmian ≈ 0 — Elo), czołówka ${FP.tabelaRankingu(s, "futsal")[0].kraj}`);
+      const E0 = FP.edycjaSwiata(s, "euroFutsal", 2030, "2027-10-01")!; const zgodne = E0.druzyny.every((d: any) => Math.abs(d.sila - FP.silaRank(s, "futsal", d.kraj, 0.5)) <= 3);
+      const E = FP.edycjaSwiata(s, "euroFutsal", 2030, "2028-01-31")!; const wst = E.etapy[0]; const sila = (g: number[]) => g.map((i) => E.druzyny[i].sila);
+      const pot1 = wst.grupy!.map((g: number[]) => g[0]);
+      ok(zgodne && Math.min(...sila(pot1)) >= Math.max(...sila(wst.grupy!.map((g: number[]) => g[1]))), `${tryb}: H24 — siła z punktów rankingu, rozstawienie do koszyków (koszyk 1 silniejszy od koszyka 2)`);
+      sg24.push(`${Object.keys(R.ranking.futsal).length}|${R.ranking.przetworzone.length > 0}`); void suma;
+    }
+    ok(sg24[0] === sg24[1], "H24: ten sam ranking w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

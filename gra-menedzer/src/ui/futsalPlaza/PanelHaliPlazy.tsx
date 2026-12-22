@@ -172,6 +172,14 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
             {[...w.katalog.kadry.futsal, ...w.katalog.kadry.plaza].map((k, i) => <Text key={k.kod} style={[st.maly, { marginTop: i ? 3 : 0 }]}>• {k.nazwa}</Text>)}
             {w.katalog.historiaRepr.map((h) => <Text key={h.nazwa} style={[st.maly, { marginTop: 6 }]}>{h.nazwa}: {h.wynik}. Polska — {h.polska}.</Text>)}
           </Sekcja>
+          <Sekcja tytul="Ranking reprezentacji" ikona="📈" styl={styl}>
+            {w.ranking.map((r) => (
+              <View key={r.dysc} style={{ marginTop: r.dysc === "plaza" ? 8 : 0 }}>
+                <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>{r.dysc === "futsal" ? "Futsal" : "Piłka plażowa"}{r.polska ? ` · Polska: ${r.polska.poz}. miejsce (${r.polska.pkt} pkt)` : ""}</Text>
+                <Text style={st.maly}>{r.top.map((x) => `${x.poz}. ${x.kraj} ${x.pkt}`).join(" · ")}</Text>
+              </View>
+            ))}
+          </Sekcja>
           <Sekcja tytul="Sezony i turnieje" ikona="🏆" styl={styl}>
             {w.turnieje.length ? w.turnieje.map((t, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={t.nazwa} wart={`${t.miejsce}. miejsce`} />) : <Text style={st.maly}>Jeszcze żadnych.</Text>}
             {w.historia.map((h, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {h.druzyna} ({h.ligaNazwa}): {h.mecze} m., {h.gole} g., {h.asysty} as.</Text>)}
