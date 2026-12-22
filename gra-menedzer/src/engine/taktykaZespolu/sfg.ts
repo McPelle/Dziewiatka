@@ -5,7 +5,8 @@
 // Przepis 13.2 (IFAB): przy murze z co najmniej 3 obrońców atakujący stoją ≥ 1 m od muru — zasłona przy takim murze działa
 // słabiej (stoi z odstępem); przy murze 1–2 zawodników może stanąć tuż obok. Liczby z engine/przepisyIfab/odleglosci.
 import { MUR_ODSTEP_ATAKUJACYCH_M, MUR_PROG_ZAWODNIKOW, RZUT_WOLNY_ODLEGLOSC_M } from "../przepisyIfab/odleglosci";
-import { obsadaSfg, ocenaKarnego, wariantRoznych } from "../generatorTaktyki/sfg";
+import { obsadaSfg, ocenaKarnego, ocenaWolnego, wariantRoznych } from "../generatorTaktyki/sfg";
+const sredniaXI = (xi: Zawodnik[]) => (xi.length ? xi.reduce((a, z) => a + z.umiej, 0) / xi.length : 50);
 import type { StanGry, Taktyka, Zawodnik } from "../types";
 import type { PlanSfg } from "./typy";
 
@@ -18,7 +19,8 @@ export function planSfgAuto(s: StanGry, xi: Zawodnik[], rywalXi: Zawodnik[], poz
   const glowy = o.doPolaKarnego.length >= 3;
   return {
     rozne: { obrona: o.obronaRoznych, blok: glowy && w === "daleki", krotko: w === "krotko", strefa: w === "bliski" ? "bliski" : w === "daleki" ? "daleki" : "mieszane", naGlowki: o.doPolaKarnego },
-    wolne: { mur, zaslona: true, styl: "mieszane" },
+    // zasłona przy własnym wolnym — tylko przy groźnym wykonawcy bezpośrednich (inaczej ludzie potrzebni w polu karnym)
+    wolne: { mur, zaslona: !!o.wolneStrzal && ocenaWolnego(xi.find((z) => z.id === o.wolneStrzal)!) >= sredniaXI(xi) + 6, styl: "mieszane" },
     karne: [...o.karne, ...xi.filter((z) => z.poz !== "BR" && !o.karne.includes(z.id)).sort((a, b) => ocenaKarnego(b) - ocenaKarnego(a) || (a.id < b.id ? -1 : 1)).map((z) => z.id)],
     auty: { wykonawca: o.wrzutAutu, dlugie: !!o.wrzutAutu },
   };
@@ -33,6 +35,14 @@ export function planSfgGracza(s: StanGry, xi: Zawodnik[], rywalXi: Zawodnik[]): 
     // wykonawca karnych / autów wskazany gdzie indziej (Ustawienia → Kapitan i stałe fragmenty) — na czele, jedna prawda
     const wk = s.wykonawcy?.karne; if (wk && p.karne[0] !== wk) p.karne = [wk, ...p.karne.filter((x) => x !== wk)];
     if (s.wykonawcy?.wrzut && p.auty.wykonawca !== s.wykonawcy.wrzut) p.auty = { ...p.auty, wykonawca: s.wykonawcy.wrzut };
+    // plan zawsze dla AKTUALNEJ jedenastki (zmiana składu / formacji): zawodnicy spoza XI wypadają, luki uzupełnia auto
+    if (xi.length) {
+      const w = new Set(xi.map((z) => z.id));
+      p.karne = [...p.karne.filter((id) => w.has(id)), ...auto.karne.filter((id) => !p.karne.includes(id))].filter((id, i, a) => w.has(id) && a.indexOf(id) === i);
+      p.rozne = { ...p.rozne, naGlowki: p.rozne.naGlowki.filter((id) => w.has(id)) };
+      if (!p.rozne.naGlowki.length) p.rozne.naGlowki = auto.rozne.naGlowki;
+      if (p.auty.wykonawca && !w.has(p.auty.wykonawca)) p.auty = { ...p.auty, wykonawca: auto.auty.wykonawca };
+    }
     return p;
   }
   const t = s.taktyka.sfg;

@@ -54,7 +54,9 @@ export function kontraNaUstawienie(s: StanGry, klubAI: string, formacjaRywala: s
   const lista = [...rep].filter((f) => FORMACJE[f]).sort();
   const baza = ocena(obecna);
   let best = obecna, bestV = baza;
-  for (const f of lista) { const v = ocena(f); if (v > bestV + 1e-9) { best = f; bestV = v; } }
+  // neutralność kalibracji (jak rownowaga/formacjaAI: TOLERANCJA_GOLI): odpowiedź nie zmienia łącznej liczby goli meczu o > 3%
+  const p0 = przewagaKsztaltu(obecna, formacjaRywala), suma0 = p0.atak + p0.obrona;
+  for (const f of lista) { const pf = przewagaKsztaltu(f, formacjaRywala); if (Math.abs(pf.atak + pf.obrona - suma0) > 0.03 * suma0) continue; const v = ocena(f); if (v > bestV + 1e-9) { best = f; bestV = v; } }
   return best !== obecna && bestV - baza > 0.004 ? best : null;
 }
 

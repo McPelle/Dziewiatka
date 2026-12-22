@@ -62,7 +62,7 @@ export function tozsamoscTrenera(s: StanGry, klubId: string): TozsamoscTrenera {
   const r = losDna((ch.dna ^ 0x5bd1e995) >>> 0);
   const wiek = k?.trenerWiek ?? 45;
   // niżej (klasa okręgowa i niżej) trójka obrońców i warianty to rzadkość — gra się 4-4-2
-  const pula = FORMACJE_STYLU[ch.styl].map(([f, w]) => [f, w * (poziom >= 6 && /^3|5-2-3|diament/.test(f) ? 0.35 : 1) * (poziom >= 6 && f === "4-4-2" ? 2 : 1)] as [string, number]);
+  const pula = FORMACJE_STYLU[ch.styl].map(([f, w]) => [f, w * (poziom >= 6 && /^3|5-2-3|diament|4-2-2-2|4-3-1-2/.test(f) ? 0.35 : 1) * (poziom >= 6 && f === "4-4-2" ? 2 : 1)] as [string, number]);
   const ulubiona = wazony(r, pula);
   let kryzys = wazony(r, KRYZYS.map(([f, w]) => [f, w * (ch.ryzyko < 0.35 && f.startsWith("5") ? 1.6 : 1)] as [string, number]));
   if (kryzys === ulubiona) kryzys = ulubiona.startsWith("5") ? "4-5-1" : "5-3-2";

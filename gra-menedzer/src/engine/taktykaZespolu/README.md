@@ -56,8 +56,11 @@ na wszystkich szczeblach w przedziale 0,997–1,007; laboratorium — tabela w `
   mur 0 → +30%, mur 1–2 → +12% goli z wolnych rywala;
 * poziom narzędzi trenera AI: licencja trenera klubu, bez niej — wg szczebla (1–3: UEFA A, 4–6: UEFA B, niżej: C);
 * zgranie instrukcji: +1 na mecz (0–10), +0,5 za trening zgrania, po zmianie zestawu 40%; start 6;
-* kontrtaktyka: opóźnienie 2–15 min = 13 − 8 × (elastyczność × bystrość) + 0–3; próg zysku kształtu 0,4%;
-* kapitan: po straconym golu 8 minut, atak ×(1 + 0,05·r), kartki ×(1 − 0,3·r); kartki przez mecz ×(1 − 0,08·rk).
+* kontrtaktyka: opóźnienie 2–15 min = 13 − 8 × (elastyczność × bystrość) + 0–3; próg zysku kształtu 0,4%; odpowiedź nie zmienia
+  łącznych oczekiwanych goli meczu o > 3% (ta sama zasada co `rownowaga/formacjaAI`: TOLERANCJA_GOLI);
+* kapitan: cechy kapitana liczone NA TLE drużyny na boisku; po straconym golu 8 minut, atak ×(1 + 0,05·r), kartki ×(1 − 0,3·r);
+  kartki przez mecz ×(1 − 0,08·rk) (średnio −0,5…−3,4% zależnie od szczebla);
+* SFG trenera AI/AUTO: zasłona przy wolnym tylko przy groźnym wykonawcy (ocena wolnych ≥ średnia XI + 6).
 
 ## Testy
 
