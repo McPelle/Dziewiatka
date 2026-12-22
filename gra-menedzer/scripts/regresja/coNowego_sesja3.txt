@@ -59,3 +59,4 @@ Hala i plaża: w każdy poniedziałek dostajesz podsumowanie tygodnia w hali i n
 Hala i plaża: w Historii widać, o ile sukcesy w hali i na plaży podnoszą szacunkową wartość zawodnika.
 Hala i plaża: asystent przepisów wyjaśnia, dlaczego zawodnik nie gra — brak zgody, zamknięte okno, uraz, pauza za kartki albo obóz z klubem.
 Hala i plaża: bramki w widoku 3D mają siatki, a pola karne futsalu mają właściwy kształt.
+Hala i plaża: trofea, nagrody i mecze w reprezentacji futsalu i plaży podnoszą wartość transferową zawodnika (najwyżej o 10%).

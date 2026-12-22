@@ -487,3 +487,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** trybuny hali i areny — czekają na tryb hali w trybuny3d (właściciel); nawierzchnia (parkiet, piasek) bez tekstur 4K — do zrobienia przez źródła 4K (D1).
 - **Zgodność z WSPOLNE_ZASADY:** D5 OK (bez kształtów zastępczych); D1 — do poprawy (tekstury 4K parkietu i piasku); D15 — zrzuty sprawdzone.
 - **Commit:** commit z kodem punktu w tytule
+
+## P149 — hak premii hali i plaży w wycenie transferowej
+- **Zrobione:** premiaWyceny.ts (czysty odczyt, bez importów silnika — bez cyklu swiat.ts ↔ wycena), hak `>>> HAK sesji 3` w wycenaTransferowa (mnożnik 1 + premia); test w sekcji 100 (bez hali ×1, z osiągnięciami +5,5%); latka206b i parytet zielone.
+- **Źródło:** MODEL GRY (README P149) — przepisy nie określają wycen.
+- **Model gry:** wysokość premii (1% trofeum, 1% nagroda, 0,2% mecz kadry, 0,1% rozgłos, limit 10%).
+- **Ryzyka:** plik poza obszarem (transfery) — zmiana 4 linii, wydzielona komentarzami; do akceptacji właściciela przy scaleniu.
+- **Zgodność z WSPOLNE_ZASADY:** OK (D12 — model opisany w README)
+- **Commit:** commit z kodem punktu w tytule

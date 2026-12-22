@@ -804,6 +804,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 60 | Hala i plaża: wycena — szacunek premii za trofea, nagrody, mecze kadry i rozpoznawalność (model, maks. 10%) w Historii; moduł transferów bez zmian (P149) | `parytet-trybow (100)` [łańcuch] |
 | 61 | Hala i plaża: asystent przepisów „dlaczego nie gra?” — drużyna, zgoda klubu, wiek, okno w Extranecie, uraz, kondycja, pauza, okres przygotowawczy, NNW, kolizja (P150) | `parytet-trybow (100)` [łańcuch] |
 | 62 | Hala i plaża 3D: siatki bramek ze wspólnego modułu (futsal 3×2 m, głębokość 0,8/1 m; plaża 5,5×2,2 m), poprawione pola karne futsalu; zrzuty kontrolne (poprawka H48) | `parytet-trybow (100)` [łańcuch] |
+| 63 | Hala i plaża: premia z futsalu / plaży (maks. +10%) wliczana do wyceny transferowej — wydzielony hak w rynekTransferowy/wycena.ts; bez osiągnięć w hali wycena bez zmian [łańcuch: osiągnięcia FP → premiaWycenyFP → wycenaTransferowa] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
