@@ -756,6 +756,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 12 | Antydoping: kontrole po meczu i poza zawodami, lista zabroniona z wyjątkami terapeutycznymi (lek na przeziębienie groźny tylko w dniu meczu), kary według Kodeksu, wynik widzi tylko zawodnik i jego klub | `parytet-trybow (131)` [łańcuch] |
 | 13 | Choroby i infekcje: przeziębienia (najczęściej jesienią i zimą) i grypa obniżają kondycję i formę zawodników — w obu karierach, z wpisem w dzienniku życia | `parytet-trybow (132)` [łańcuch] |
 | 14 | Przełożenia meczów w terminarzu: aura, powołania do kadry (wniosek klubu i decyzja organu), puchary UEFA, zaległe mecze — obie kariery | `parytet-trybow (133)` [łańcuch] |
+| 15 | Przerwa zimowa: w niższych ligach lokalny turniej halowy w styczniu (rywale z okolicy, tabela), obozy w Turcji i na Cyprze z kosztami — obie kariery | `parytet-trybow (134)` [łańcuch] |
 
 ## 2.1.18 (sesja 2 — w przygotowaniu)
 

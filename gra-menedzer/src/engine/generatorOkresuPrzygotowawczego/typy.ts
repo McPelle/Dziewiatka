@@ -55,6 +55,8 @@ export interface StanOkresuGen {
   /** licznik przeciążenia drużyny (ostra:przewlekła) — rośnie przy ciężkich dniach, spada w dni wolne */
   zmeczenie: number;
   ostatniDzien?: number;
+  /** P103: lokalny turniej halowy w przerwie zimowej (niższe ligi) */
+  halowy?: import("./turniejHalowy").TurniejHalowy;
   podsumowanie?: { kondycja: number; zgranie: number; forma: number; urazy: number; sparingi: string; koszt: number };
 }
 

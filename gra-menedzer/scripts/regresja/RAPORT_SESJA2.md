@@ -285,3 +285,14 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Kariera zawodnika:** wniosek składa klub (zawodnik nie ma takiego uprawnienia w regulaminach) — panel to wyjaśnia.
 * **Parytet:** sekcja 133.
 * **Luka:** epidemia — brak aktualnego przepisu 2026/27, nie robione.
+
+## P103 — przerwa zimowa i obozy
+
+* **Co:** obozy zagraniczne zimą (Turcja, Hiszpania, Cypr, Portugalia) z kosztem osobodnia i przelotu oraz sparingi z klubami
+  z regionu obozu — już były (`osrodki.ts`, `oboz.ts`, `sparingi.ts`); nowe: `generatorOkresuPrzygotowawczego/turniejHalowy.ts` —
+  dla poziomu ≥ 5 konkretny turniej halowy w pierwszą styczniową sobotę urlopu (rywale z `pulaRywali`, wyniki z `wynikSparingu`,
+  tabela 3/1/0, poza oficjalnymi statystykami, bez wpływu na kondycję/formę). Hak w `gra.ts` (plan na starcie okresu, rozegranie
+  w dniu urlopu, `przelaczTurniejHalowy` dla menedżera). Blok w `ui/SekcjeOkresu.tsx` (zawodnik — odczyt + informacja o składzie).
+* **Źródła (KROK 0):** README modułu; format turnieju — regulamin organizatora (gra go nie wymyśla), brak liczb spoza silnika.
+* **Parytet:** sekcja 134.
+* **Luka:** koszt wpisowego turnieju — brak źródła, nie liczony.

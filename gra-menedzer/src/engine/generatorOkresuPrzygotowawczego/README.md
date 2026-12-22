@@ -45,3 +45,11 @@ KROK 0 — źródła: wyniki testów liczy istniejący model (`gra.ts: testyStar
 z Yo-Yo IR1); nowych liczb brak. `zapiszTestyZawodnika` dopisuje wynik do `Zawodnik.testyHist` (max 8, idzie za zawodnikiem
 przy transferze; stare zapisy bez pola), `porownanieTestow` — ostatni vs poprzedni (sprint i tkanka tłuszczowa: mniej =
 lepiej). UI: `ui/zawodnik/TestyPrzygotowan.tsx` w profilu zawodnika (menedżer) i profilu kariery zawodnika. Parytet 122.
+
+## P103 (2.1.20) — turniej halowy w przerwie zimowej niższych lig (`turniejHalowy.ts`)
+
+KROK 0 — źródła: obozy zimowe za granicą i ich koszty — `osrodki.ts`/`oboz.ts` (źródła w `zrodla.ts`). Turnieje halowe w styczniu
+organizują lokalnie gminy i ośrodki sportu; format i regulamin należą do organizatora, więc gra ich nie określa (tylko „każdy
+z każdym” i tabela 3/1/0 do podsumowania). Siła i wyniki — istniejący model sparingów (`wynikSparingu`), rywale — `pulaRywali`.
+Bez wpływu na kondycję/formę i bez wpisowego (brak źródła na wielkość). Kariera zawodnika: ten sam turniej, skład ustala trener.
+Parytet 134.
