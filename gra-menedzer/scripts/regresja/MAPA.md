@@ -759,6 +759,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 15 | Herb każdej drużyny w każdym widoku (rezerwy = herb 1. drużyny, kluby UEFA, reprezentacje); odznaka 3D bez pustych klatek… | `parytet-trybow (72)` [łańcuch]; `herby-audyt` [wszystkie.sh] |
 | 16 | Komentarz: na każdym meczu duet — sprawozdawca i ekspert (wymyśleni Polacy, stałe DNA i charakter), rozmowa, napisy z oznaczeniem mówiącego, dwa profile głosu… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
 | 17 | Komentarz: profile transmisji (lokalna, regionalna, rezerwy, liga zawodowa, puchar wojewódzki i krajowy, UEFA, kadra, młodzież, hala, plaża); komentatorzy wg szczebla z nazwy ligi i struktury województwa… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
+| 18 | Rezerwy: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu i schodzi do rezerw jak inni z góry (zasada klubu); oba tryby… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
 
 ## 2.1.16 (20.12.2026)
 
