@@ -8,7 +8,7 @@
 //  • faul: punkt „faul” — pojedynek na ziemi wygrany przez faulowanego (nośnik punktu);
 //  • wybicie: zagranie z własnego pola karnego, które nie trafia do partnera (nie liczy się jako podanie);
 //  • akcja w polu karnym: punkt z nośnikiem drużyny atakującej w polu karnym rywala (raz na akcję);
-//  • strzały, xG, interwencje bramkarza, faule, spalone — z m.staty (silnik); strzelec — ostatni nośnik drużyny przed strzałem;
+//  • strzały, xG, interwencje bramkarza, faule, spalone — z m.staty (silnik); strzelec — zapisany u źródła (zapiszStrzal);
 //  • kluczowe podanie: ostatnie podanie partnera do strzelca w tej samej akcji.
 import type { MeczLive, PunktAkcji } from "../meczNaZywo";
 import { DL_PZ, PZ, type StanStatyPelne, type StatyDruzynMeczu } from "./typy";
@@ -66,20 +66,21 @@ export function zbierzMinute(m: MeczLive) {
     if (sp >= 0 && sp !== sa && !gora) { d.prz[sp]++; d.ziem[sp]++; const l = zaw(p.nosnik!); l[PZ.prz]++; l[PZ.pojW]++; }
     if (gora && sp >= 0 && (sp !== sa || (sa === 0 ? p.x > 50 : p.x < 50))) { d.pow[sp]++; zaw(p.nosnik!)[PZ.pojW]++; }
   }
-  // strzały tej minuty: strzelec i kluczowe podanie
-  const n = m.staty.strzaly.length;
-  for (let k = S.nStrz; k < n; k++) {
-    const st = m.staty.strzaly[k]; const sd = st.strona === "dom" ? 0 : 1;
-    const koniec = strzalSek >= 0 ? strzalSek : sek.length - 1;
-    let j = -1;
-    const wg = m.realizm?.strzalyKto?.[k]; // przypisanie modułu realizmu (gdy działa) — to samo co w analizie meczu
-    if (wg) j = sek.findIndex((p) => p.nosnik === wg);
-    if (j < 0) for (let q = koniec; q >= 0; q--) if (strona(sek[q]?.nosnik) === sd) { j = q; break; }
-    if (j < 0) continue;
-    const kto = wg ?? sek[j].nosnik!; const l = zaw(kto); l[PZ.strzaly]++; l[PZ.xg100] += Math.round(st.xg * 100);
-    for (let q = j - 1; q >= 0; q--) { const id = sek[q].nosnik; if (!id) break; if (id === kto) continue; if (strona(id) === sd) zaw(id)[PZ.kluczowe]++; break; }
+  // strzały tej minuty — strzelec zapisany u źródła (zapiszStrzal przy każdym m.staty.strz++), kluczowe podanie z toru
+  for (const [sd, kto, xg100] of S.buf ?? []) {
+    const l = zaw(kto); l[PZ.strzaly]++; l[PZ.xg100] += xg100;
+    let j = -1; for (let q = sek.length - 1; q >= 0; q--) if (sek[q].nosnik === kto) { j = q; break; }
+    for (let q = j - 1; j > 0 && q >= 0; q--) { const id = sek[q].nosnik; if (!id) break; if (id === kto) continue; if (strona(id) === sd) zaw(id)[PZ.kluczowe]++; break; }
   }
-  S.nStrz = n;
+  S.buf = [];
+  S.nStrz = m.staty.strzaly.length;
+}
+
+/** Hak u źródła: strzał drużyny (0 gospodarz, 1 gość) z wykonawcą i xG — w tej samej linii co m.staty.strz++. */
+export function zapiszStrzal(m: MeczLive, sd: number, kto: string | undefined, xg: number) {
+  if (!kto) return;
+  const S = stanStatyPelne(m);
+  (S.buf ??= []).push([sd, kto, Math.round(xg * 100)]);
 }
 /** Tabela pełnych statystyk [etykieta, gosp., gość] — wspólna dla relacji na żywo i protokołu po meczu. */
 export function tabelaPelnych(d: StatyDruzynMeczu, staty?: { faule?: [number, number]; spalone?: [number, number]; obrony?: [number, number] }): [string, string, string][] {

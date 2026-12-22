@@ -15,6 +15,8 @@ declare module "../meczNaZywo" {
   interface MeczLive {
     /** P43: stan generatora losowania meczu (mulberry32) — zapisywany razem z meczem */
     losM?: number;
+    /** 2.1.21: stan osobnego strumienia losowania tekstów relacji (komentarz nie zużywa losowania gry) */
+    losT?: number;
   }
 }
 
@@ -39,26 +41,46 @@ export function ziarnoLosuMeczu(s: StanGry, domId: string, goscId: string, pucha
   return hash32(`${ziarnoMeczu(s.sezon, s.kolejka, domId, goscId, puchar ? 1 : 0)}|${dzien}|${ziarnoKarieryMeczow(s)}`);
 }
 
-let AKTYWNY = false;
-/** Wykonuje f z Math.random podmienionym na generator ze stanu `st` (stan przesuwa się). Zagnieżdżenie — bez podmiany. */
-export function zLosem<T>(st: { v: number }, f: () => T): T {
-  if (AKTYWNY) return f();
-  const stary = Math.random;
-  let a = st.v >>> 0;
-  Math.random = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
+/** mulberry32 na stanie `st.v` (stan przesuwa się przy każdym losowaniu). */
+function generator(st: { v: number }): () => number {
+  return () => {
+    st.v = (st.v + 0x6d2b79f5) >>> 0;
+    let t = st.v;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+let AKTYWNY = false;
+let MECZ: MeczLive | null = null;
+/** Wykonuje f z Math.random podmienionym na generator ze stanu `st` (stan przesuwa się). Zagnieżdżenie — bez podmiany. */
+export function zLosem<T>(st: { v: number }, f: () => T): T {
+  if (AKTYWNY) return f();
+  const stary = Math.random;
+  st.v >>>= 0;
+  Math.random = generator(st);
   AKTYWNY = true;
-  try { return f(); } finally { AKTYWNY = false; Math.random = stary; st.v = a; }
+  try { return f(); } finally { AKTYWNY = false; Math.random = stary; }
 }
 
 /** Minuta / krok meczu z jego własnym losowaniem (stary zapis bez m.losM — dotychczasowe Math.random). */
 export function zLosemMeczu<T>(m: MeczLive, f: () => T): T {
   if (typeof m.losM !== "number") return f();
   const st = { v: m.losM };
-  try { return zLosem(st, f); } finally { m.losM = st.v; }
+  const poprz = MECZ; MECZ = m;
+  try { return zLosem(st, f); } finally { m.losM = st.v; MECZ = poprz; }
+}
+
+/** Ziarno strumienia tekstów meczu (z ziarna meczu). */
+export const ziarnoTekstow = (ziarno: number) => hash32(`teksty|${ziarno >>> 0}`);
+
+/** 2.1.21: losowanie TYLKO dla tekstu relacji (komentarz, opis) — osobny strumień m.losT, więc to, czy i jaki komentarz
+ *  powstał (mecz oglądany / tło, długość nazwisk), nie przesuwa losowania gry. Poza meczem z ziarnem — zwykłe Math.random. */
+export function zTekstem<T>(f: () => T): T {
+  const m = MECZ;
+  if (!AKTYWNY || !m || typeof m.losT !== "number") return f();
+  const graj = Math.random; const st = { v: m.losT };
+  Math.random = generator(st);
+  try { return f(); } finally { Math.random = graj; m.losT = st.v; }
 }

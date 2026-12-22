@@ -41,7 +41,7 @@ zagranie od nośnika punktu i do punktu i+1. Definicje:
 * **akcja w polu karnym** — nośnik drużyny w polu karnym rywala (raz na akcję minuty);
 * **interwencje bramkarza, faule, spalone, strzały, xG, rożne, posiadanie** — `m.staty` (silnik);
 * zawodnik (`PZ`): podania, celne, **podania kluczowe** (ostatnie podanie partnera do strzelca), strzały, xG×100, przechwyty,
-  wygrane pojedynki. Strzelec — przypisanie modułu realizmu (`m.realizm.strzalyKto`), inaczej ostatni nośnik drużyny przed strzałem.
+  wygrane pojedynki. Strzelec — 2.1.21: zapisywany u źródła (`zapiszStrzal` przy każdym liczniku strzałów w `meczNaZywo.ts`: akcja, dobitka, główka, stały fragment, kontra, rzut karny i wolny) — suma strzałów zawodników = licznik drużyny.
 
 Tor piłki silnika to jedna akcja na minutę (kilka punktów), więc liczby podań są mniejsze niż w statystykach prawdziwych
 meczów — pokazujemy je bez skalowania, bo to dokładnie to, co policzył silnik.
@@ -71,4 +71,4 @@ Poisson). Ostrzeżenie widać w ustawieniu „Symulacja meczów innych drużyn�
 ## Luki
 
 * Model szybki nie liczy podań, pojedynków ani mapy strzałów — relacja takiego meczu pokazuje tylko wynik, xG i ostrzeżenie.
-* Część strzałów (np. dobitki w tej samej minucie, rzuty karne w serii) nie ma przypisanego strzelca w liczniku zawodnika.
+* (2.1.21) Wszystkie strzały z meczu mają strzelca. Losowania komentarza idą osobnym strumieniem (`zTekstem`, ziarno z ziarna meczu) — tekst nie zmienia wyniku; kadra sędziów nie zależy od nazwiska trenera.

@@ -25,6 +25,7 @@
 //    K-PZPN, WZPN, MałZPN) — bez tego protokołu; UEFA (LM/LE/LK) — bez (okólnik medyczny UEFA 42/2026: przepisy medyczne bez
 //    zmian). Dlatego PROTOKOL_WSTRZASNIEN jest pusty dla rozgrywek, które gra rozgrywa na żywo — mechanizm działa, gdy
 //    organizator go przyjmie (dopisanie kodu rozgrywek).
+import { zTekstem } from "../statystykiMeczu/los"; // 2.1.21: tekst relacji — osobny strumień losowania
 import { los, szansa, wybierz } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
@@ -182,7 +183,7 @@ function rezerwowi(s: StanGry, m: MeczLive, p: PamL2R, z: ZespolLive, minZap: nu
   const sd = strona(m, z), kl = s.kluby[z.klubId]?.nazwa ?? "";
   if (szansa(0.0006) && !(p.upom?.[sd])) { // upomnienie bez kartki (raz na mecz)
     (p.upom ??= {})[sd] = 1;
-    m.komentarz.unshift({ min: minTxt, typ: "info", strona: sd, tekst: `🦺 ${kontrolujacy(m)} przywołuje rezerwowych ${kl}: ${wybierz(UPOMNIENIA)}.` });
+    m.komentarz.unshift({ min: minTxt, typ: "info", strona: sd, tekst: `🦺 ${kontrolujacy(m)} przywołuje rezerwowych ${kl}: ${zTekstem(() => wybierz(UPOMNIENIA))}.` });
     return;
   }
   const kartka = 0.00009 * (p.upom?.[sd] ? 2.2 : 1) * (z.zmiany >= m.zasady.limit ? 1.6 : 1);

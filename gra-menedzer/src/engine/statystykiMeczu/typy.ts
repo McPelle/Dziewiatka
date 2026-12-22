@@ -29,6 +29,8 @@ export interface StanStatyPelne {
   zaw: Record<string, number[]>;
   /** ile strzałów z m.staty.strzaly już przypisano */
   nStrz: number;
+  /** 2.1.21: strzały bieżącej minuty zapisane u źródła: [strona 0/1, wykonawca, xG×100] */
+  buf?: [number, string, number][];
 }
 
 /** Zapisany mecz (lista s.statyMeczow — mecze śledzonych klubów, najnowsze pierwsze). */
