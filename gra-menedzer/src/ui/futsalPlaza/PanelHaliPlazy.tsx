@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -214,6 +214,15 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           <Sekcja tytul="Łączenie z piłką 11-osobową" ikona="📘" styl={styl}>
             {w.zasady.map((z, i) => <Text key={z.kod} style={[st.maly, { marginTop: i ? 6 : 0 }]}>• {z.tresc}{z.model ? " (uproszczenie gry)" : ""}</Text>)}
           </Sekcja>
+          {gracz || w.kluczTrenera === "menedzer" ? (
+            <Sekcja tytul="Licencje trenerskie w futsalu (UEFA)" ikona="🎓" styl={styl}>
+              <WierszDanych pierwszy etyk="Posiadane" wart={w.trener.licencje.length ? w.trener.licencje.join(", ") : "brak"} />
+              {w.trener.kurs ? <WierszDanych etyk={`Kurs ${w.trener.kurs.kod}`} wart={`${w.trener.kurs.godziny}/${w.trener.kurs.z} godzin`} /> : null}
+              <WierszDanych etyk="Sezony pracy w futsalu" wart={String(w.trener.sezonyPracy)} />
+              {w.trener.kursy.map((k) => k.moze ? <Przycisk key={k.kod} t={`Zapisz się: ${k.kod} (${k.powod})`} na={() => akcja(zapiszNaKurs(s, w.kluczTrenera, k.kod))} /> : <Text key={k.kod} style={[st.maly, { marginTop: 3 }]}>• {k.kod}: {k.powod}</Text>)}
+              <Text style={[st.maly, { marginTop: 4 }]}>W piłce plażowej UEFA nie prowadzi kursów trenerskich.</Text>
+            </Sekcja>
+          ) : null}
           <Sekcja tytul="Rozgrywki" ikona="🗓" styl={styl}>
             {w.katalog.rozgrywki.map((r, i) => <WierszDanych key={r.nazwa} pierwszy={i === 0} etyk={`${r.nazwa} (${r.dysc})`} wart={r.opis} />)}
             {[...w.katalog.inne.futsal, ...w.katalog.inne.plaza].map((n) => <Text key={n} style={[st.maly, { marginTop: 3 }]}>• {n}</Text>)}

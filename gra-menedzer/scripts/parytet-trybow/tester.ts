@@ -3674,6 +3674,13 @@ async function sekcja100HalaSesja3() {
         sg.push(`${przed}|${po.moze}`);
       }
       ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
+    // H38: licencje trenerskie UEFA Futsal C → B → A (UEFA Coaching Convention 2025)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-01", dzien: 0 };
+      const k = "menedzer"; s.licznikDni = 0; const nB = FP.zapiszNaKurs(s, k, "UEFA Futsal B"); const nC = FP.zapiszNaKurs(s, k, "UEFA Futsal C");
+      for (let d = 0; d <= 40; d++) { s.licznikDni = d; FP.trenerDnia(s, k, false); }
+      const poC = FP.trenerFP(s, k).licencje.map((x: any) => x.kod).join(); FP.zapiszNaKurs(s, k, "UEFA Futsal B"); for (let d = 41; d <= 120; d++) { s.licznikDni = d; FP.trenerDnia(s, k, false); }
+      const nA = FP.warunkiKursu(s, k, "UEFA Futsal A"); s.okres = { start: "2027-08-01", dzien: 0 }; FP.trenerDnia(s, k, true); const nA2 = FP.warunkiKursu(s, k, "UEFA Futsal A");
+      ok(/wymagana licencja UEFA Futsal C/.test(nB) && /Zapisano/.test(nC) && poC === "UEFA Futsal C" && FP.trenerFP(s, k).licencje.length === 2 && !nA.moze && /rok pracy/.test(nA.powod) && nA2.moze && FP.KURSY_FUTSAL["UEFA Futsal A"].godziny === 180, "H38 — Futsal B wymaga C; C (60 h) zaliczone po 5 tygodniach, B (120 h) po 10; Futsal A — dopiero po roku pracy w futsalu po licencji B (art. 23)"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

@@ -162,3 +162,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** wynagrodzenie (×3), decyzja AI, warunek „wolny zawodnik”.
 - **Ryzyka:** rozwiązanie umowy w piłce 11-osobowej odbywa się w module kontraktów (poza obszarem sesji) — tu tylko warunek.
 - **Commit:** commit z kodem punktu w tytule
+
+## H38 — licencje trenerskie UEFA Futsal C/B/A
+- **Zrobione:** trener.ts (warunki, kursy, postęp), dzien.ts (postęp kursu), sekcja w zakładce Zasady; test w sekcji 100.
+- **Źródło:** UEFA Coaching Convention 2025 (art. 23, godziny); uefa.com (Futsal B 120 h); PZPN V/85 P.04.
+- **Model gry:** tempo kursu, opłaty, liczenie roku pracy, brak wymogu UEFA C piłkarskiej.
+- **Ryzyka:** podpisanie Konwencji 2025 przez PZPN i jej wdrożenie — niezweryfikowane; licencja nie zmienia jeszcze uprawnień trenera w lidze (P.04 bez poziomu).
+- **Commit:** commit z kodem punktu w tytule

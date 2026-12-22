@@ -20,6 +20,8 @@ import { swiatDnia } from "./rejestrSwiata";
 import { obsadaFP, sedziowieFP } from "./sedziowie";
 import { uprawnionyOd } from "./okna";
 import { glowna, glownaDnia } from "./glowna";
+import { trenerDnia } from "./trener";
+import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -215,6 +217,11 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
       kadryFPDnia(s, z, o);
     } catch (e) { if (scisly()) throw e; }
   }
+  // 2.1.19 (H38): kursy trenerskie UEFA Futsal — menedżer (klucz „menedzer”, praca: klub z sekcją futsalu) i postać zawodnika (jego id)
+  try {
+    const kz = czyKarieraZawodnika(s); const kto = kz ? ids.find((id) => decydujeGracz(s, id)) : "menedzer";
+    const t = kto ? trenerDnia(s, kto, !kz && !!s.mojKlub && sekcjaFutsalu(s, s.mojKlub)) : undefined; if (t && kz && kto) logB(s, osobaB(s, kto), 31, "🎓", t, 3);
+  } catch (e) { if (scisly()) throw e; }
   const st1 = odczytFP(s); if (!st1) return; st1.ostatniDzien = dzis;
   try { rozegrajLigi(s, osoby, flagi); } catch (e) { if (scisly()) throw e; }
   try { pucharyDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.17: Puchar Polski w futsalu i w piłce plażowej (w tle)

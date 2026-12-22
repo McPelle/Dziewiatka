@@ -765,6 +765,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 21 | Hala i plaża: okna rejestracyjne — letnie (1.07 – piątek przed rundą jesienną) i zimowe (koniec jesieni – piątek przed wiosną); dołączenie poza oknem = uprawnienie w Extranecie od okna, plaża — 7 dni przed zjazdem; zakładka pokazuje okna (H33) | `parytet-trybow (100)` [łańcuch] |
 | 22 | Hala: frekwencja meczów domowych (≤ pojemność hali, czołówka, derby, końcówka sezonu), bilety w budżecie, transmisje (Ekstraklasa — internet / TV) — model (H35) | `parytet-trybow (100)` [łańcuch] |
 | 23 | Zawodnik: stałe przejście do futsalu (albo na plażę) jako dyscyplina główna — tylko wolny zawodnik, gra bez zgody klubu, kontrakt zawodowy; umowa w piłce 11-osobowej przywraca układ; „Kariera dwutorowa” w Historii (H37) | `parytet-trybow (100)` [łańcuch] |
+| 24 | Trener: licencje UEFA Futsal C (60 h) → B (120 h) → A (180 h, po roku pracy w futsalu po licencji B) — zapis na kurs, postęp, zaliczenie; w obu karierach (H38) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

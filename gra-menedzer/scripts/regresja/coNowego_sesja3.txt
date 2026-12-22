@@ -21,3 +21,4 @@ Hala i plaża: w zakładce drużyny widać budżet sezonu — sponsorów, nagrod
 Hala i plaża: do drużyny można dołączyć tylko w oknie rejestracyjnym — przyjęcie oferty poza oknem oznacza grę dopiero od otwarcia następnego okna.
 Hala: widać, ilu kibiców przychodzi na mecze drużyny, ile przynoszą bilety i które mecze są transmitowane.
 Zawodnik: jako wolny zawodnik możesz na stałe przejść do futsalu albo na plażę — grasz bez zgody klubu i za kontrakt; w Historii widać obie kariery obok siebie.
+Trener: możesz zrobić licencje UEFA Futsal C, B i A — kurs trwa tygodnie, a do A potrzeba roku pracy w futsalu po licencji B.

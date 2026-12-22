@@ -294,6 +294,12 @@ Moduł `glowna.ts` (nowe pole opcjonalne `glowna`), los `glownaFP` (decyzje AI).
 - Gra: przycisk „Przejdź na stałe” (zakładka Futsal / Plaża, tylko wolny zawodnik), oferty futsalu dla zawodnika bez klubu 11-osobowego w dyscyplinie głównej, sekcja „Kariera dwutorowa” w Historii (piłka 11-osobowa, futsal, plaża). Te same funkcje dla gracza i AI (4 kariery).
 - MODEL GRY: wynagrodzenie zawodowe = 3 × zwrot kosztów, decyzja AI (wolny zawodnik ≥ 27 lat, ocena halowa ≥ 60, gra w futsal — szansa), zawodnik z umową musi ją najpierw rozwiązać (przejście tylko jako wolny zawodnik).
 
+## Licencje trenerskie w futsalu — UEFA Futsal C, B, A (2.1.19 — H38)
+Moduł `trener.ts` (nowe pole opcjonalne `trenerzy`); te same funkcje dla menedżera (klucz „menedzer”) i postaci zawodnika (jego id).
+- Źródła: UEFA Coaching Convention 2025 — dyplomy podstawowe Futsal C, Futsal B, Futsal A; minimalnie 60 / 120 / 180 godzin kontaktowych (połowa w sali, połowa w praktyce); przyjęcie na Futsal A — ważna licencja Futsal B i co najmniej rok pracy jako pierwszy trener lub asystent w futsalu po uzyskaniu B (art. 23); licencje wg Konwencji 2020 zachowują ważność; w piłce plażowej UEFA nie prowadzi dyplomów. uefa.com „UEFA coaching licences: every course for which UEFA sets minimum” — Futsal B 120 h, warunek UEFA C lub krajowy certyfikat futsalu. Przepisy Licencyjne futsalu (PZPN V/85) P.04 — trener pierwszej drużyny z ważną licencją.
+- Gra: zakładka Zasady — posiadane licencje, kurs w toku (godziny), sezony pracy w futsalu, zapis na kurs (warunki), zaliczenie → licencja (raport dnia w karierze zawodnika).
+- MODEL GRY: tempo 12 godzin kontaktowych tygodniowo, opłaty (1500 / 4000 / 8000 zł — tylko informacja), rok pracy w futsalu = sezon menedżera klubu z sekcją futsalu (model), warunek UEFA C dla Futsal B realizowany kursem Futsal C; godziny i program Szkoły Trenerów PZPN — niezweryfikowane.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
