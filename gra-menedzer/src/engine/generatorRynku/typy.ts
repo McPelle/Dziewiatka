@@ -7,7 +7,8 @@ export interface OfertaLic {
   kw: number;         // kwota odstępnego (zł)
   ods?: number;       // % od następnego transferu dla sprzedającego (sell-on)
   bon?: number;       // bonus warunkowy (zł)
-  bw?: "mecze" | "awans"; // warunek bonusu
+  bw?: "mecze" | "awans" | "gole" | "kadra"; // warunek bonusu
+  bp?: number;        // próg warunku (występy / gole)
   raty?: number;      // liczba rat (sezony)
   dz: number;         // dzień złożenia
 }
@@ -48,8 +49,9 @@ export interface BonusTransferu {
   dla: string;        // klubId beneficjenta (sprzedający)
   pl: string;         // klubId płacącego (kupujący)
   kw: number;
-  war: "mecze" | "awans";
-  prog?: number;      // próg występów
+  war: "mecze" | "awans" | "gole" | "kadra"; // 2.1.18 (P67): także gole w sezonie i powołanie do reprezentacji
+  prog?: number;      // próg występów / goli
+  k0?: number;        // mecze w reprezentacji w chwili transferu (warunek „kadra”)
   pz: number;         // poziom kupującego w chwili transferu (warunek awansu)
   do: number;         // ostatni sezon, w którym bonus może wpaść
 }

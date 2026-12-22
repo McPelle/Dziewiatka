@@ -57,7 +57,8 @@ export function pilnujZawodnika(s: StanGry): number {
   if (kz.kopia) for (const p of ["imie", "nazwisko", "dataUr"] as const) if (kz.kopia[p] && z[p] !== kz.kopia[p]) { (z as unknown as Record<string, unknown>)[p] = kz.kopia[p]; n++; }
   // status i umowa (2.0.2: kontrakty z engine/kontrakty — amator ma deklarację odnawianą co sezon, bez pensji)
   if (typKontraktu(z) === "amator") { z.pensja = 0; if (z.kontraktDo < s.sezon + 1) z.kontraktDo = s.sezon + 1; }
-  delete z.przyszlyKlub; delete z.wystawionyWyp; // umowy wstępne i wystawianie na wypożyczenie — decyzje menedżera, nie zawodnika
+  if (z.przyszlyKlub && z.przyszlyKlub.klubId === z.klubId) delete z.przyszlyKlub; // 2.1.18 (P72): umowa wstępna z INNYM klubem (decyzja zawodnika) zostaje
+  delete z.wystawionyWyp; // wystawianie na wypożyczenie — decyzja menedżera, nie zawodnika
   synchronizujUmowe(s, z);
   return n;
 }

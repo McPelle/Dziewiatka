@@ -32,6 +32,9 @@ import { wczytajDaneRynkuUefa } from "../klubyUefa/rynek";
 import { propozycjeZagrDnia } from "../klubyUefa/propozycje";
 import { mozeWyjechac, notaMaloletniego } from "../przepisyPzpn/maloletni";
 import { czTer } from "../audyt2026/rodzaj";
+import { badaniaTransferuAI } from "../przepisyTransferowe/badania";
+import { opisWarunku } from "../przepisyTransferowe/warunkowe";
+import { dzienPrzepisowTr } from "../przepisyTransferowe";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -53,6 +56,7 @@ export function dzienRynku(s: StanGry): void {
   if (st.dz === dzis) return; st.dz = dzis;
   dzienRynkuTr(s); // rynekTransferowy: odpowiedzi na propozycje gracza, pierwokup, okno w mediach
   rozliczBonusy(s);
+  dzienPrzepisowTr(s); // 2.1.18: umowy wstępne klubów AI, zaległości (art. 14bis) — przepisyTransferowe
   postepLicytacji(s);
   noweLicytacjeDnia(s);
   zagranicaDnia(s);
@@ -215,8 +219,8 @@ export function odrzucOferteRynku(s: StanGry, idx: number): string {
 /** Nazwa oferenta do UI (klub z gry albo zagraniczny). */
 export const oferentOferty = (s: StanGry, o: { klubId: string; zagr?: string }) => o.zagr ?? s.kluby[o.klubId]?.nazwa ?? "klub";
 /** Klauzule oferty jako tekst do UI. */
-export function klauzuleOferty(o: { odsprzedazProc?: number; bonus?: { kwota: number; war: "mecze" | "awans"; prog?: number }; opcjaWykupu?: number; typ?: string }): string {
-  return [o.odsprzedazProc ? `+${o.odsprzedazProc}% od następnego transferu` : "", o.bonus ? `+ bonus ${zl(o.bonus.kwota)} (${o.bonus.war === "awans" ? "za awans kupującego" : `po ${o.bonus.prog ?? 15} występach`})` : "",
+export function klauzuleOferty(o: { odsprzedazProc?: number; bonus?: { kwota: number; war: "mecze" | "awans" | "gole" | "kadra"; prog?: number }; opcjaWykupu?: number; typ?: string }): string {
+  return [o.odsprzedazProc ? `+${o.odsprzedazProc}% od następnego transferu` : "", o.bonus ? `+ bonus ${zl(o.bonus.kwota)} (${opisWarunku(o.bonus)})` : "",
     o.typ === "wypozyczenie" && o.opcjaWykupu ? `opcja wykupu ${zl(o.opcjaWykupu)}` : ""].filter(Boolean).join(" · ");
 }
 
@@ -226,6 +230,7 @@ export function transferRynkuAI(s: StanGry, z: Zawodnik, sprzedajacy: import("..
   const w = warunkiAI(s, z, sprzedajacy, kupiec, r);
   if (!w) return null;
   if (kupiec.kasa < w.kwota / Math.max(1, w.raty ?? 1)) return null;
+  if (w.kwota > 0) { const b = badaniaTransferuAI(s, z, kupiec.id, w.kwota, "rynekAI"); if (!b) return null; w.kwota = b.kwota; } // 2.1.18 (P54)
   wykonajTransferAI(s, z, sprzedajacy, kupiec, w, r);
   return w.kwota;
 }

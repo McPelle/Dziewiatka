@@ -11,6 +11,9 @@ import { rozmowaKontraktowa, sygnaturaIzby } from "./generatorRozmow/kontrakty";
 import type { StanGry, Wynik, Zawodnik } from "./types";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { autoSklad, zagrajMecz } from "./mecz";
+import { terminWezwaniaMinal, wezwijDoZaplaty } from "./przepisyTransferowe/rozwiazanie";
+import { portfelZawodnika } from "./kontrakty/portfel";
+import { losPT } from "./przepisyTransferowe/los";
 import { ocenaObserwatora } from "./generatorSedziow/oceny";
 
 const los = () => Math.random(); // przez odwołanie przy KAŻDYM losowaniu: referencja pobrana przy imporcie omijała ziarno (testy-gry/srodowisko, zLosem) — niedeterminizm
@@ -135,6 +138,7 @@ export function tydzienWydzialu(s: StanGry) {
   if (mk.kasa < -Math.max(3000, place * 2)) W.zaleglosci++; else if (W.zaleglosci > 0 && mk.kasa >= 0) {
     if (W.zakazTransferow) msg(s, "✅ Zaległości wobec zawodników spłacone — Izba PZPN zdjęła zakaz transferów.");
     W.zaleglosci = 0; W.zakazTransferow = false; W.izba = [];
+    for (const id of mk.zawodnicy) { const p = s.kontrakty?.portfele[id]; if (p && id !== s.karieraZawodnika?.zawodnikId) { p.kolejkiZaleglosci = 0; delete p.wezwanie; } } // 2.1.18: wezwania z art. 14bis bez skutku
   }
   const kadra = mk.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   if (W.zaleglosci === 0) return;
@@ -149,6 +153,11 @@ export function tydzienWydzialu(s: StanGry) {
       zlozSpor(s, z.id, "zaleglosci", { kwota: Math.round(z.pensja * 9), bezOplaty: true });
       msg(s, `📑 ${rozmowaKontraktowa(s, "izbaWniosekZawodnika", { z, klub: mk, kwota: Math.round(z.pensja * 9), sygn: sygnaturaIzby(z.id, s.sezon), sluchacz: "menedzer" })}`);
     }
+    // 2.1.18 (P73, art. 14bis): ta sama droga co w klubach AI i w karierze zawodnika — wezwanie na piśmie, 15 dni, wniosek o rozwiązanie
+    for (const z of zawodowi) { const p = portfelZawodnika(s, z.id); p.kolejkiZaleglosci = Math.max(p.kolejkiZaleglosci, W.zaleglosci); }
+    const gotowy = zawodowi.find((z) => terminWezwaniaMinal(s, z.id));
+    if (gotowy) zlozSpor(s, gotowy.id, "rozwiazanie", { bezOplaty: true });
+    else if (zawodowi.length) { const r = losPT(s, "wezw", mk.id, s.sezon, s.kolejka); const cel = zawodowi.filter((z) => s.kontrakty?.portfele[z.id]?.wezwanie == null); if (cel.length && r.szansa(0.3)) wezwijDoZaplaty(s, r.wybierz(cel).id); }
     const amatorzy = kadra.filter((z) => z.kontraktTyp === "amator" && z.id !== kz);
     if (amatorzy.length && los() < 0.2) { const z = pick(amatorzy); odejdz(s, z); msg(s, `🚪 ${imieINazwisko(z)} (umowa amatorska) odchodzi z klubu — „nikt nie płaci za dojazdy od dwóch miesięcy”.`); }
   }

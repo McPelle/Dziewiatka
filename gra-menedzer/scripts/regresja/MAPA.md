@@ -738,6 +738,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Transfery: badania medyczne przed podpisem (RSTP art. 18 ust. 4) — wynik stopniowany: bez zastrzeżeń, uwagi (niższa kwota), leczenie (podpis później), niezdolny (zerwanie); ta sama reguła u menedżera, w ofertach dla zawodnika i w transferach AI… | `parytet-trybow (84)` [łańcuch]; `rynek/tester` [wszystkie.sh] |
+| 2 | Transfery: płatności warunkowe w umowie klubów — bonus za występy, awans kupującego, gole w sezonie, powołanie do reprezentacji; wypłacane automatycznie i księgowane po obu stronach (także sprzedaż przez menedżera i transfer zawodnika kariery)… | `parytet-trybow (84)` [łańcuch]; `rynek/tester` [wszystkie.sh] |
+| 3 | Agenci (FFAR): zakaz reprezentowania zawodnika i klubu zwalniającego w jednej transakcji — klub sprzedający nie płaci już agentowi zawodnika; każde wynagrodzenie agenta wpisane na platformie agentów FIFA; limity 5%/3% i 10%/6% bez zmian… | `parytet-trybow (84)` [łańcuch]; `rynek/tester` [wszystkie.sh] |
+| 4 | Umowa wstępna w ostatnich 6 miesiącach kontraktu (RSTP art. 18 ust. 3): podpisują ją też kluby AI i zawodnik kariery (oferta, decyzja gracza); obecny klub zawiadomiony na piśmie, przedłużenie zablokowane, przejście 1 lipca… | `parytet-trybow (84)` [łańcuch] |
+| 5 | Rozwiązanie kontraktu z ważnej przyczyny: art. 14bis — pisemne wezwanie i 15 dni na zapłatę, potem wniosek; art. 17 — odszkodowanie od klubu; art. 15 (mniej niż 10% meczów) we wszystkich klubach, zawodnik kariery decyduje sam przez 15 dni… | `parytet-trybow (84)` [łańcuch] |
+
 ## 2.1.17 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

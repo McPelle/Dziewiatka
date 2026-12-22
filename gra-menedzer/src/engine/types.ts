@@ -134,7 +134,7 @@ export interface Zawodnik {
   meczeJesien?: number; // mecze rozegrane do końca rundy jesiennej (limity gry w rezerwach liczone per runda)
   meczeRezerwy?: number; // mecze w INNYM zespole klubu w sezonie (powołanie I↔II↔III, PZPN IX/140) — poza z.mecze; zasada >50% po zakończeniu sezonu wyższego zespołu
   goleRezerwy?: number; // gole w meczach innego zespołu klubu (jak meczeRezerwy) — poza z.gole, żeby statystyki sezonu zgadzały się z meczami własnej drużyny
-  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu }; // umowa wstępna — przejdzie latem za darmo
+  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu; kontrakt?: import("./kontrakty/typy").TypKontraktu; sezon?: number }; // umowa wstępna — przejdzie latem za darmo (2.1.18 P72: także kluby AI i zawodnik kariery)
   bonusy?: { gol: number; mecz: number };
   bonusLicz?: { g: number; m: number }; // stan goli/meczów przy ostatnim rozliczeniu premii // premie kontraktowe (zł) za gola / występ
   wykup?: { kwota: number; obowiazek: boolean; klubId: string }; // wypożyczenie z opcją / obowiązkiem wykupu
@@ -385,7 +385,7 @@ export interface Oferta {
   odDnia?: number; // licznikDni złożenia oferty — ważność także w dniach (okres przygotowawczy, gdy kolejka stoi)
   kontra?: boolean; // już złożono kontrofertę
   odsprzedazProc?: number; // generatorRynku: % od następnego transferu zastrzeżony dla Twojego klubu (sell-on)
-  bonus?: { kwota: number; war: "mecze" | "awans"; prog?: number }; // generatorRynku: bonus warunkowy z umowy
+  bonus?: { kwota: number; war: "mecze" | "awans" | "gole" | "kadra"; prog?: number }; // generatorRynku: bonus warunkowy z umowy (2.1.18 P67: rozliczany po sprzedaży)
   zagr?: string; // generatorRynku: oferta klubu zagranicznego (opis; klubId = "")
   licytacja?: string; // generatorRynku: id licytacji, z której pochodzi oferta
 }
@@ -697,6 +697,7 @@ export interface StanGry {
   xiHistoria?: XIKolejki[]; // archiwum jedenastek kolejek z sezonu
   konferencja?: Konferencja;
   motywacjaMeczu?: number;
+  przepisyTr?: import("./przepisyTransferowe/typy").StanPrzepisowTr; // 2.1.18: umowy wstępne AI, zaległości klubów AI (14bis), platforma agentów FIFA
   rynekGen?: import("./generatorRynku/typy").StanRynku; // generator rynku: licytacje, plotki, bonusy, wyjazdy za granicę
   rynekTr?: import("./rynekTransferowy/typy").StanRynkuTr; // rynek transferowy gracza: propozycje sprzedaży/wypożyczeń/wymian, prawa (pierwokup, odkup), klauzule gry, raty, kronika okna
   negocjacje?: import("./transfery").Negocjacja[]; // transfery w toku (etapy rozłożone w dniach)

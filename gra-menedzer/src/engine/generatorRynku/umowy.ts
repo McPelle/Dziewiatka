@@ -11,19 +11,18 @@ import { klauzulaOdstepnego, popytKupca, sufitKupca, wycenaTransferowa } from ".
 import { bierOsoby, dopKlubu, dopOsoby, zKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
-import { profilAgenta } from "./agenci";
-import { prowizjaZwalniajacego } from "./agenciFifa";
 import { stanRynku, wiesc } from "./stan";
 import type { Rng } from "./los";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
+import { bonusAktywny, losujPlatnoscWarunkowa, opisWarunku, warunekSpelniony, wyplacBonus, zarejestrujPlatnosc, type PlatnoscWarunkowa } from "../przepisyTransferowe/warunkowe";
 
 export interface WarunkiAI {
   kwota: number;
   typ: TypTransferu;          // kupno / ekwiwalent / wolny (zgoda bez kwoty)
   ods?: number;               // % od następnego transferu
   raty?: number;
-  bonus?: { kwota: number; war: "mecze" | "awans"; prog?: number };
+  bonus?: PlatnoscWarunkowa;   // 2.1.18 (P67): występy / awans / gole / powołanie — przepisyTransferowe/warunkowe.ts
   opis?: string;              // np. powód zgody amatora
 }
 
@@ -65,11 +64,8 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
   else if (r.szansa(0.08)) w.ods = r.wybierz([5, 10]);
   // raty: większe kwoty na szczeblu centralnym
   if (kwota >= 250_000 && kupiec.poziom <= 2 && r.szansa(0.5)) w.raty = r.int(2, 3);
-  // bonus warunkowy (występy / awans kupującego)
-  if (kwota >= 15_000 && r.szansa(0.3)) {
-    const awans = kupiec.poziom > 1 && r.szansa(0.4);
-    w.bonus = { kwota: Math.round(kwota * (0.1 + r.f() * 0.25) / 100) * 100, war: awans ? "awans" : "mecze", ...(awans ? {} : { prog: r.int(12, 22) }) };
-  }
+  // bonus warunkowy (występy / awans kupującego / gole / powołanie) — jedna reguła wszystkich transferów (P67)
+  const b = losujPlatnoscWarunkowa(z, kwota, kupiec, r); if (b) w.bonus = b;
   return w;
 }
 
@@ -82,8 +78,10 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   if (w.kwota > 0) wyplacOdsprzedaz(s, z, w.kwota, sprzedajacy.id); // stara klauzula sell-on (np. dla klubu-wychowawcy)
   if (w.ods) z.odsprzedaz = { klubId: sprzedajacy.id, proc: w.ods };
   // agencja pracuje też na zlecenie klubu sprzedającego (osobna umowa, nie jako przedstawiciel zawodnika) — maks. 10% kwoty (agenciFifa.ts)
-  if (z.agent && w.kwota > 0) { const p = profilAgenta(z.agent).prowizjaKlub; if (p > 0) sprzedajacy.kasa -= prowizjaZwalniajacego(w.kwota, p); }
-  if (w.bonus) stanRynku(s).bon.push({ z: z.id, dla: sprzedajacy.id, pl: kupiec.id, kw: w.bonus.kwota, war: w.bonus.war, prog: w.bonus.prog, pz: kupiec.poziom, do: (s.koniecSezonu ? s.sezon + 1 : s.sezon) + (w.bonus.war === "awans" ? 1 : 0) });
+  // 2.1.18 (P71, FFAR): zakaz reprezentacji wielostronnej — agent zawodnika nie może w tej samej transakcji brać wynagrodzenia
+  // od klubu zwalniającego (przepisyTransferowe/agenci: konfliktReprezentacji). Dawniej klub sprzedający płacił agentowi
+  // zawodnika % kwoty — usunięte (klub zwalniający może mieć własnego agenta, do 10% kwoty: agenciFifa.prowizjaZwalniajacego).
+  if (w.bonus) zarejestrujPlatnosc(s, z, sprzedajacy, kupiec, w.bonus);
   sprzedajacy.zawodnicy = sprzedajacy.zawodnicy.filter((x) => x !== z.id);
   z.klubId = kupiec.id; if (!kupiec.zawodnicy.includes(z.id)) kupiec.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, kupiec.nazwa); zapiszTransfer(s, z, sprzedajacy.nazwa, kupiec.nazwa, w.typ, w.kwota || undefined);
@@ -134,14 +132,13 @@ export function rozliczBonusy(s: StanGry, poSezonie = false): void {
   st.bon = st.bon.filter((b) => {
     const z = s.zawodnicy[b.z], pl = s.kluby[b.pl], dla = s.kluby[b.dla];
     if (!pl || !dla) return false;
-    const spelniony = b.war === "awans" ? pl.poziom < b.pz : poSezonie && s.sezon === b.do && !!z && z.klubId === pl.id && (z.mecze ?? 0) >= (b.prog ?? 15);
-    if (spelniony) {
-      pl.kasa -= b.kw; dla.kasa += b.kw;
-      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${imieINazwisko(z)}` : "zawodnika"}`;
+    if (warunekSpelniony(s, b, poSezonie)) { // 2.1.18 (P67): jedna reguła warunków i wypłata z księgowaniem (przepisyTransferowe/warunkowe.ts)
+      wyplacBonus(s, b);
+      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${opisWarunku(b).replace(/^po |^za /, "")} — ${z ? `${imieINazwisko(z)}` : "zawodnik"}`;
       if (dla.id === s.mojKlub) wiesc(s, "g", `💰 Bonus z umowy transferowej: ${co} — ${pl.nazwa} ${czTer(pl.nazwa, "przelewa", "przelewają")} ${zl(b.kw)}.`, true);
       if (pl.id === s.mojKlub) wiesc(s, "g", `💸 Bonus z umowy transferowej dla ${dopKlubu(dla.nazwa)} (${co}): ${zl(b.kw)}.`, true);
       return false;
     }
-    return b.war === "mecze" ? !(poSezonie && s.sezon >= b.do) : s.sezon <= b.do; // występy liczone w pierwszym sezonie po transferze
+    return bonusAktywny(s, b, poSezonie); // występy i gole liczone w pierwszym sezonie po transferze
   });
 }

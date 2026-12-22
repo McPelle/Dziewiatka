@@ -160,6 +160,10 @@ import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
 import { wLidze } from "./audyt2026/ligi";
 import { czKlubu, ukaranyKlub, czTer, rodzajNazwyKlubu } from "./audyt2026/rodzaj";
+import { badaniaTransferuAI } from "./przepisyTransferowe/badania";
+import { zarejestrujPlatnosc } from "./przepisyTransferowe/warunkowe";
+import { art15KoniecSezonu } from "./przepisyTransferowe/rozwiazanie";
+import { wpisPlatformy } from "./przepisyTransferowe/agenci";
 import { przytnijSkrzynke } from "./skrzynka";
 import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
@@ -2495,22 +2499,7 @@ export function nowySezon(s: StanGry) {
  *  zagrał w mniej niż 10% oficjalnych meczów klubu, może w ciągu 15 dni po ostatnim meczu sezonu rozwiązać umowę
  *  (bez kar sportowych; klub może dochodzić odszkodowania). W grze korzysta z tego zawodnik klubu gracza z umową
  *  zawodową, w wieku 21+, z umiejętnościami na poziomie kadry (nie rezerwowy z braku jakości), niezadowolony z roli. */
-function sportowoUzasadnionaPrzyczyna(s: StanGry) {
-  const k = s.kluby[s.mojKlub]; const lg = k ? s.ligi[k.poziom - 1] : undefined; if (!k || !lg) return;
-  const kolejek = lg.terminarz.length; if (!kolejek) return;
-  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej);
-  const prog = kadra[Math.min(kadra.length - 1, 13)]?.umiej ?? 0; // „uznany” = w czołowej czternastce kadry pod względem umiejętności
-  for (const z of kadra) {
-    if (z.kontraktTyp !== "zawodowy" || z.wiek < 21 || z.macierzysty || z.kontraktDo <= s.sezon || z.umiej < prog) continue;
-    if ((z.mecze ?? 0) >= kolejek * 0.1 || z.kontuzja > 0) continue; // < 10% meczów — i nie z powodu kontuzji
-    if (!(z.prosiOTransfer || z.morale < 35) || !szansa(0.5)) continue;
-    k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
-    zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
-    z.klubId = null; z.kontraktDo = s.sezon; if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
-    s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
-    wiadomosc(s, `📜 ${imieINazwisko(z)} rozwiązał kontrakt ze sportowo uzasadnionej przyczyny: jako zawodnik uznany zagrał w ${z.mecze ?? 0} z ${kolejek} meczów (<10%). Odchodzi jako wolny zawodnik — bez kar sportowych.`);
-  }
-}
+function sportowoUzasadnionaPrzyczyna(s: StanGry) { art15KoniecSezonu(s); } // 2.1.18 (P73): wszystkie kluby + prawo zawodnika kariery (przepisyTransferowe/rozwiazanie.ts)
 /** R001 + audyt r9 #12/#30: Młodzieżowiec 2.0 — osobne pule (Ekstraklasa 10 mln, 1. Liga 12 mln, 2. Liga 6 mln), punkty za
  *  REALNE minuty młodzieżowców w lidze, Pucharze Polski, pucharach UEFA i reprezentacjach, progi zawodnika, wypożyczenia,
  *  spadkowicz i druga drużyna 50% — engine/mlodziezowiec20. */
@@ -4671,6 +4660,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   s.wolni = s.wolni.filter((x) => x !== z.id);
   { const st = z.klubId && z.kontraktTyp !== "amator" ? s.kluby[z.klubId] : undefined; zapiszTransfer(s, z, st?.nazwa ?? (z.klubId ? s.kluby[z.klubId]?.nazwa : ostatniKlub(z)), moj.nazwa, st && o.kwota > 0 ? "kupno" : (z as { _umowaWstepna?: boolean })._umowaWstepna ? "umowaWstepna" : "wolny", st ? o.kwota : undefined); }
   moj.kasa -= terazRazem;
+  if (prowizja) wpisPlatformy(s, z.agent, z.id, prowizja, "zawodnik"); // 2.1.18 (P71): FIFA Agent Platform
   // Amator, który w tym sezonie grał już w innym klubie i zmienia barwy poza oknem — karencja (kilka kolejek bez prawa gry).
   if (!oknoOtwarte(s) && z.klubId && z.kontraktTyp === "amator" && z.mecze > 0) (z as { karencja?: { sezon: number; do: number } }).karencja = { sezon: s.sezon, do: s.kolejka + 4 };
   z.klubId = moj.id;
@@ -4837,6 +4827,7 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
   const z = s.zawodnicy[zawodnikId];
   if (z.klubId !== moj.id) return "To nie jest Twój zawodnik.";
   if (z.macierzysty) return `${z.nazwisko} jest u Was tylko na wypożyczeniu — kontrakt przedłuża klub macierzysty.`;
+  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== s.mojKlub) return `${imieINazwisko(z)} podpisał umowę wstępną z ${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "innym klubem"} — od 1 lipca zmienia klub (RSTP art. 18 ust. 3).`; // 2.1.18 (P72)
   const nowaPensja = zadaniePlacowe(s, z, moj.poziom);
   const premia = premiaPodpisu(nowaPensja);
   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
@@ -4870,6 +4861,11 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   const ulubiony = ulubieniecTrybun(s, z, moj.id); // wychowanek-ulubieniec → sprzedaż rozgniewa trybuny
   const kupiec = s.kluby[o.klubId];
   if (!kupiec) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — klub kupujący nie istnieje (oferty zagraniczne obsługuje rynek)."; }
+  { // 2.1.18 (P54): klub kupujący bada zawodnika przed podpisem — ta sama reguła co AI–AI i oferty dla zawodnika kariery
+    const b = badaniaTransferuAI(s, z, kupiec.id, o.kwota, `sprzedaz|${o.licytacja ?? o.odDnia ?? idx}`);
+    if (!b) { s.oferty.splice(idx, 1); wiadomosc(s, `🩺 ${kupiec.nazwa} ${czTer(kupiec.nazwa, "wycofuje", "wycofują")} ofertę za ${bierOsoby(z)} po badaniach medycznych.`); return `${kupiec.nazwa}: badania medyczne — oferta wycofana.`; }
+    if (b.kwota < o.kwota) { wiadomosc(s, `🩺 Badania ${dopOsoby(z)} w ${kupiec.nazwa}: ${b.wynik.opis} — kwota obniżona z ${zl(o.kwota)} do ${zl(b.kwota)}.`); o.kwota = b.kwota; }
+  }
   if (s.kapitan === z.id) s.kapitan = null;
   moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
   kupiec.zawodnicy.push(z.id);
@@ -4881,6 +4877,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   moj.kasa += o.kwota;
   kupiec.kasa -= o.kwota;
   wyplacOdsprzedaz(s, z, o.kwota, moj.id); // klauzula odsprzedaży dla poprzedniego klubu, jeśli była
+  if (o.bonus) zarejestrujPlatnosc(s, z, moj, kupiec, o.bonus); // 2.1.18 (P67): bonus z oferty wpada automatycznie po spełnieniu warunku
   // Sprzedając wychowanka, klub zostawia sobie 15% z jego PRZYSZŁEJ odsprzedaży — wraca do kasy, gdy zabłyśnie gdzie indziej.
   if (z.wychowanek === moj.nazwa && !z.odsprzedaz) {
     z.odsprzedaz = { klubId: moj.id, proc: 15 };

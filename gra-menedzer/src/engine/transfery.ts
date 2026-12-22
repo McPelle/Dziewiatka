@@ -20,7 +20,7 @@ import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
 import { deklaracjaWazna, losAI, presjaPlotek, profilAgenta, prowizjaAgentaDla, stylNegocjacji, zgodaNaZmiane } from "./generatorRynku";
 import type { StanGry, Zawodnik } from "./types";
-import { ryzykoMedyczne } from "./rynekTransferowy/przepisy";
+import { wynikBadan } from "./przepisyTransferowe/badania";
 import { UDZIAL_ROLI, umowaZaMeczDostepna, ustawUmoweZaMecz } from "./lista2Reszta/zaMecz";
 import { korektaOceny, nastawienieDoRozmow, poPrzedluzeniu, reakcjaNaPropozycje } from "./poprawkiGracza/przedluzenie";
 import { czTer } from "./audyt2026/rodzaj";
@@ -28,6 +28,12 @@ import { ocenaWarunkow } from "./kontrakty/warunki";
 import { WIEK_KONTRAKTU, walidujWarunki } from "./kontrakty/przepisy";
 import { klauzulaKwota } from "./rynekTransferowy/wycena";
 import { przytnijSkrzynke } from "./skrzynka";
+import { realizujWstepnaInnegoKlubu, zapiszUmoweWstepna } from "./przepisyTransferowe/umowaWstepna";
+import { wpisPlatformy } from "./przepisyTransferowe/agenci";
+import { zastosujKontrakt } from "./kontrakty/oferty";
+import { typUmowyKlubu } from "./kontrakty/przepisy";
+import { wiescK } from "./kontrakty/stan";
+import { poZmianieKlubu } from "./kontrakty/haki";
 import { cenaKlubuAI, progKontryAI, progZawodnika, rundyKlubuAI, rundyZawodnika, szansaKonkurencji, zadaniaZawodnika } from "./trudnosc/haki";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -44,6 +50,7 @@ export interface Negocjacja {
   zrodlo?: "testy" | "wyroznienie" | "skauting"; // skąd zawodnik (testowany / wyróżniony w sparingu / raport skauta) // przedłużenie kontraktu własnego zawodnika (te same negocjacje co z wolnym zawodnikiem)
   dziennik: string[];
   uraz?: boolean;
+  badania?: import("./przepisyTransferowe/badania").WynikBadan; // 2.1.18 (P54): wynik badań przed podpisem (RSTP art. 18 ust. 4)
   koniec?: number; // dzień zamknięcia (do sprzątania listy)
 }
 
@@ -144,6 +151,8 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   const z = s.zawodnicy[zId];
   if (!z) return "Brak zawodnika.";
   if (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) return "To Twój zawodnik (także wypożyczony z Twojego klubu).";
+  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== s.mojKlub) return `${imieINazwisko(z)} podpisał umowę wstępną z ${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "innym klubem"} — od 1 lipca zmienia klub (RSTP art. 18 ust. 3).`; // 2.1.18 (P72)
+
   if (z.macierzysty) return `${imieINazwisko(z)} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
   { const minW = transferMiedzynarodowy(s, z) ? Math.max(WIEK_KONTRAKTU, wiekMinimalny(z)) : WIEK_KONTRAKTU; /* 2.0.2: wspólny wiek kontraktu obu trybów */ if (z.wiek < minW) return `${imieINazwisko(z)} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat.`; }
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
@@ -184,6 +193,7 @@ export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
   const z = s.zawodnicy[zId];
   if (!z || z.klubId !== s.mojKlub) return "To nie jest Twój zawodnik.";
   if (z.macierzysty) return `${z.nazwisko} jest tylko wypożyczony — kontrakt przedłuża klub macierzysty.`;
+  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== s.mojKlub) return `${imieINazwisko(z)} podpisał umowę wstępną z ${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "innym klubem"} — od 1 lipca zmienia klub (RSTP art. 18 ust. 3).`; // 2.1.18 (P72)
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już rozmawiasz z tym zawodnikiem.";
   if (z.prosiOTransfer && z.morale < 35) return `${imieINazwisko(z)} chce odejść — nie chce teraz rozmawiać o nowej umowie.`;
   const nast = nastawienieDoRozmow(s, z); if (nast.odmowa) return nast.odmowa; // poprawkiGracza: ambicje, relacja, „Bosman”, odmowa po zerwanych rozmowach
@@ -228,9 +238,10 @@ export function decyzjaMedyczna(s: StanGry, negId: string, d: "kontynuuj" | "ren
   const n = (s.negocjacje ?? []).find((x) => x.id === negId);
   if (!n || n.etap !== "medyczne" || !n.uraz) return;
   if (d === "zerwij") { n.etap = "zerwana"; n.dziennik.push("Transfer anulowany po badaniach medycznych."); return; }
-  if (d === "renegocjuj") { n.oferta = { ...n.oferta, kwota: Math.round(n.oferta.kwota * 0.85 / 100) * 100 }; n.dziennik.push(`Kwota obniżona o 15% po badaniach: ${zl(n.oferta.kwota)}.`); }
+  const ob = n.badania?.werdykt === "uwagi" ? n.badania.obnizka : 0.15;
+  if (d === "renegocjuj") { n.oferta = { ...n.oferta, kwota: Math.round(n.oferta.kwota * (1 - ob) / 100) * 100 }; n.dziennik.push(`Kwota obniżona o ${Math.round(ob * 100)}% po badaniach: ${zl(n.oferta.kwota)}.`); }
   n.uraz = false; n.etap = "rejestracja"; n.odpowiedz = dzienGry(s) + 1;
-  s.zawodnicy[n.zawodnikId].kontuzja = Math.max(s.zawodnicy[n.zawodnikId].kontuzja, losInt(1, 3));
+  if (n.badania?.werdykt === "niezdolny") s.zawodnicy[n.zawodnikId].kontuzja = Math.max(s.zawodnicy[n.zawodnikId].kontuzja, losInt(1, 3));
 }
 
 /** Ekwiwalent za wyszkolenie (uchwała PZPN): młody (≤23) podpisujący umowę — jego ostatni klub dostaje rekompensatę. */
@@ -302,12 +313,12 @@ export function przetworzNegocjacje(s: StanGry) {
           z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false; // SIL-006: wcześniej w komentarzu
           if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
           n.etap = "zakonczona"; rozmowaNeg(s, n, "✍️", "przedluzenie", { ...faktyNeg(s, z, p), klub: moj, doRoku: z.kontraktDo + 1 });
-          if (prow) n.dziennik.push(`💼 Prowizja agenta: ${zl(prow)}.`); continue;
+          if (prow) { n.dziennik.push(`💼 Prowizja agenta: ${zl(prow)} (wpis w platformie agentów FIFA).`); wpisPlatformy(s, z.agent, z.id, prow, "zawodnik"); } continue;
         }
         n.etap = n.wstepna ? "zakonczona" : "medyczne"; n.odpowiedz = dzis + 1;
         rozmowaNeg(s, n, "🤝", "zawodnikAkceptuje", { ...faktyNeg(s, z, p), klub: s.kluby[s.mojKlub] }, false);
         n.dziennik.push(n.wstepna ? "📝 Umowa wstępna podpisana." : "🩺 Jutro badania medyczne.");
-        if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
+        if (n.wstepna) { zapiszUmoweWstepna(s, z, s.kluby[s.mojKlub], p); n.dziennik.push(`✉️ ${s.kluby[z.klubId ?? ""]?.nazwa ?? "Obecny klub"} zawiadomiony pisemnie o umowie (RSTP art. 18 ust. 3).`); wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
       } else if (ocena >= progZawodnika(s) && n.rundyZaw < rundyZawodnika(s)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
         rozmowaNeg(s, n, "↩", "zawodnikKontra", { ...faktyNeg(s, z, w), klub: s.kluby[s.mojKlub], runda: n.rundyZaw, rundyMax: 3 });
@@ -317,7 +328,16 @@ export function przetworzNegocjacje(s: StanGry) {
     } else if (n.etap === "medyczne") {
       if (n.uraz) continue;
       // rynekTransferowy: ryzyko oblanych badań wg historii urazów, wieku i obecnego urazu (zamiast stałych 5%)
-      if (szansa(ryzykoMedyczne(z))) { n.uraz = true; n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
+      // 2.1.18 (P54): wspólny, stopniowany wynik badań (przepisyTransferowe/badania.ts) — ten sam co w ofertach dla zawodnika kariery i AI
+      if (!n.badania) {
+        n.badania = wynikBadan(s, z, `neg|${n.id}`);
+        if (n.badania.werdykt === "leczenie") { n.odpowiedz = dzis + n.badania.dni; n.dziennik.push(`🩺 Badania: ${n.badania.opis} — podpis przesunięty o ${odm(n.badania.dni, "dzień", "dni", "dni")}.`); continue; }
+        if (n.badania.werdykt === "uwagi" || n.badania.werdykt === "niezdolny") {
+          n.uraz = true; n.odpowiedz = dzis + 1e9;
+          n.dziennik.push(n.badania.werdykt === "uwagi" ? `🩺 Badania: ${n.badania.opis} — lekarz sugeruje obniżkę kwoty o ${Math.round(n.badania.obnizka * 100)}%. Zdecyduj: kontynuuj, renegocjuj albo zerwij.` : `🩺 Badania: ${n.badania.opis} — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij.`);
+          wiad(s, `🩺 Badania medyczne ${nazwa(s, z)}: ${n.badania.opis} — decyzja w Transfery → Negocjacje.`); continue;
+        }
+      }
       { // zawodnik spoza UE: zezwolenie na pracę (wojewoda) i certyfikat ITC z FIFA TMS — kilka dni dłużej
         const miedzyn = transferMiedzynarodowy(s, z); // ITC potrzebny, gdy zawodnik przychodzi z federacji zagranicznej (nie z polskiego klubu)
         const ukr = z.kraj === "Ukraina";
@@ -367,9 +387,17 @@ export function czekaNaCiebie(n: Negocjacja, s: StanGry): boolean { return n.odp
 export function realizujUmowyWstepne(s: StanGry) {
   for (const z of Object.values(s.zawodnicy)) {
     if (!z.przyszlyKlub) continue;
-    const { klubId, warunki } = z.przyszlyKlub;
+    const { klubId, warunki, kontrakt } = z.przyszlyKlub;
     z.przyszlyKlub = undefined;
-    if (klubId !== s.mojKlub) continue;
+    // 2.1.18 (P72): umowy wstępne klubów AI i zawodnika kariery — ta sama realizacja (wolny transfer 1 lipca)
+    if (klubId !== s.mojKlub || s.karieraZawodnika) {
+      realizujWstepnaInnegoKlubu(s, z, klubId, warunki, kontrakt, (zz, k, w, typ) => {
+        const opis = zastosujKontrakt(s, zz, typ ?? typUmowyKlubu(k.poziom, zz.wiek), { ...w }, k);
+        wiescK(s, zz.id, "✈️", `Umowa wstępna wchodzi w życie: od dziś grasz w ${k.nazwa}${opis.length ? ` (${opis.join("; ")})` : ""}.`);
+        poZmianieKlubu(s, zz, k.id, "wolny");
+      });
+      continue;
+    }
     const stary = z.klubId ? s.kluby[z.klubId] : undefined;
     if (stary) stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
     z.klubId = null; s.wolni.push(z.id);

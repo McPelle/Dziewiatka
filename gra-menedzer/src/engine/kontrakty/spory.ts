@@ -12,9 +12,10 @@ import { dzienK, losK, nowyIdK, stanKontraktow, wiescK } from "./stan";
 import { portfelZawodnika } from "./portfel";
 import { poZmianieKlubu } from "./haki";
 import { typKontraktu } from "./przepisy";
+import { DNI_WEZWANIA, rozwiazArt15, terminWezwaniaMinal, wezwijDoZaplaty, zaplacOdszkodowanie } from "../przepisyTransferowe/rozwiazanie";
 import { rozmowaKontraktowa, sygnaturaIzby } from "../generatorRozmow/kontrakty";
 
-export const NAZWA_SPORU: Record<PowodSporu, string> = { zaleglosci: "zapłata zaległych pensji", premie: "wypłata premii z kontraktu", rozwiazanie: "rozwiązanie kontraktu z winy klubu" };
+export const NAZWA_SPORU: Record<PowodSporu, string> = { zaleglosci: "zapłata zaległych pensji", premie: "wypłata premii z kontraktu", rozwiazanie: "rozwiązanie kontraktu z winy klubu", sportowa: "rozwiązanie ze sportowo uzasadnionej przyczyny" };
 export const KOLEJEK_DO_ROZWIAZANIA = 8;
 /** Wiadomość z izby dla zawodnika kariery (w karierze menedżera klub dostaje pismo przez wydzialGier.ts — ta sama scena generatora). */
 const wiescIzby = (s: StanGry, zid: string, ikona: string, t: () => string) => { if (zid === s.karieraZawodnika?.zawodnikId) wiescK(s, zid, ikona, t()); };
@@ -29,7 +30,11 @@ export function mozliweSpory(s: StanGry, z: Zawodnik): { powod: PowodSporu; mozn
   return [
     { powod: "zaleglosci", kwota: zal, mozna: zal > 0 && !amator && !toczy("zaleglosci"), opis: amator ? "amator nie ma pensji" : zal > 0 ? `zaległe ${zl(zal)}` : "klub płaci na czas" },
     { powod: "premie", kwota: Math.round(zal * 0.2), mozna: false, opis: "premie rozliczane razem z pensją" },
-    { powod: "rozwiazanie", kwota: zal, mozna: !amator && kol >= KOLEJEK_DO_ROZWIAZANIA && !toczy("rozwiazanie"), opis: kol >= KOLEJEK_DO_ROZWIAZANIA ? "zaległości ponad 2 miesiące" : `zaległości ${kol} kol. — potrzeba co najmniej ${KOLEJEK_DO_ROZWIAZANIA}` },
+    // 2.1.18 (P73, art. 14bis): najpierw pisemne wezwanie i 15 dni na zapłatę — pierwszy wniosek „rozwiązanie” wysyła wezwanie
+    { powod: "rozwiazanie", kwota: zal, mozna: !amator && kol >= KOLEJEK_DO_ROZWIAZANIA && !toczy("rozwiazanie") && (p?.wezwanie == null || terminWezwaniaMinal(s, z.id)),
+      opis: kol < KOLEJEK_DO_ROZWIAZANIA ? `zaległości ${kol} kol. — potrzeba co najmniej ${KOLEJEK_DO_ROZWIAZANIA}` : p?.wezwanie == null ? "zaległości ponad 2 miesiące — najpierw pisemne wezwanie (15 dni na zapłatę)" : terminWezwaniaMinal(s, z.id) ? "termin z wezwania minął — możesz rozwiązać kontrakt (z odszkodowaniem)" : `wezwanie wysłane — klub ma czas do ${DNI_WEZWANIA} dni` },
+    // 2.1.18 (P73, art. 15): sportowo uzasadniona przyczyna — 15 dni po ostatnim meczu sezonu
+    ...(p?.sportowa && dzienK(s) <= p.sportowa.do && z.klubId ? [{ powod: "sportowa" as PowodSporu, kwota: 0, mozna: !toczy("sportowa"), opis: "mniej niż 10% meczów jako zawodnik uznany — rozwiązanie bez kar sportowych" }] : []),
   ];
 }
 
@@ -40,8 +45,15 @@ export function zlozSpor(s: StanGry, zid: string, powod: PowodSporu, opcje: { kw
   const st = stanKontraktow(s);
   if (st.spory.some((x) => x.zid === zid && x.powod === powod && x.st === "toczy")) return "Taka sprawa już się toczy.";
   const p = portfelZawodnika(s, zid);
+  if (powod === "sportowa") { // art. 15 — jednostronne rozwiązanie przez zawodnika (bez izby, bez kar sportowych)
+    if (!p.sportowa || dzienK(s) > p.sportowa.do) return "Termin 15 dni po ostatnim meczu sezonu minął albo warunki art. 15 nie są spełnione.";
+    const kolejek = s.ligi[k.poziom - 1]?.terminarz.length ?? 30;
+    rozwiazArt15(s, z, k, z.mecze ?? 0, kolejek); return null;
+  }
+  if (powod === "rozwiazanie" && p.wezwanie == null && p.kolejkiZaleglosci >= KOLEJEK_DO_ROZWIAZANIA) return wezwijDoZaplaty(s, zid); // art. 14bis: najpierw wezwanie
+  if (powod === "rozwiazanie" && p.wezwanie != null && !terminWezwaniaMinal(s, zid)) return `Klub ma ${DNI_WEZWANIA} dni od wezwania na zapłatę.`;
   const kwota = opcje.kwota ?? p.zalegle;
-  const zasadny = powod === "rozwiazanie" ? p.kolejkiZaleglosci >= KOLEJEK_DO_ROZWIAZANIA : kwota > 0;
+  const zasadny = powod === "rozwiazanie" ? p.kolejkiZaleglosci >= KOLEJEK_DO_ROZWIAZANIA && terminWezwaniaMinal(s, zid) : kwota > 0;
   const oplata = opcje.bezOplaty ? 0 : oplataWniosku(k.poziom);
   if (oplata > p.saldo && !opcje.bezOplaty && zid === s.karieraZawodnika?.zawodnikId) return `Brakuje na opłatę od wniosku (${zl(oplata)}).`;
   p.saldo -= oplata;
@@ -71,7 +83,9 @@ export function rozpatrzSpory(s: StanGry): SporKontraktowy[] {
       const zaplata = p.zalegle; // zaległości z portfela (w karierze menedżera dług klubu jest już w jego kasie — bez podwójnego obciążenia)
       p.saldo += zaplata + sp.oplata; p.pensje += zaplata; p.zalegle = 0; k.kasa -= zaplata;
       if (sp.powod === "rozwiazanie" && z.klubId === k.id) {
-        sp.wynik = `kontrakt rozwiązany z winy klubu, nakaz zapłaty ${zl(Math.max(zaplata, sp.kwota))}`;
+        const ods = zaplacOdszkodowanie(s, z, k); // 2.1.18 (P73): art. 17 — odszkodowanie za rozwiązanie z winy klubu
+        sp.wynik = `kontrakt rozwiązany z winy klubu, nakaz zapłaty ${zl(Math.max(zaplata, sp.kwota))}${ods ? ` + odszkodowanie ${zl(ods)} (art. 17)` : ""}`;
+        delete p.wezwanie;
         k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id); k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== z.id);
         zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
         z.klubId = null; z.kontraktDo = s.sezon; delete z.klauzula; z.macierzysty = undefined; z.wypozyczenieDo = undefined;

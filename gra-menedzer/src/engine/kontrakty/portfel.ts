@@ -34,7 +34,7 @@ export function rozliczPortfel(s: StanGry, z: Zawodnik): void {
   if (pensja + premie <= 0) return;
   if (klubPlaci(s, z.klubId)) {
     const zal = p.zalegle;
-    p.saldo += pensja + premie + zal; p.pensje += pensja + zal; p.premie += premie; p.zalegle = 0; p.kolejkiZaleglosci = 0;
+    p.saldo += pensja + premie + zal; p.pensje += pensja + zal; p.premie += premie; p.zalegle = 0; p.kolejkiZaleglosci = 0; delete p.wezwanie; // 2.1.18: zapłata — wezwanie z art. 14bis bez skutku
     if (zal > 0) wiescK(s, z.id, "💰", `Klub wyrównał zaległości: ${zl(zal)}.`);
   } else {
     p.zalegle += pensja + premie; p.kolejkiZaleglosci++;

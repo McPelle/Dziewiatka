@@ -27,6 +27,7 @@ import { CENNIK } from "../rynekTransferowy/wycena";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
 import type { Rng } from "../generatorWydarzen/los";
+import { badaniaTransferuAI } from "../przepisyTransferowe/badania";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
 export type Droga = "wypozyczenie" | "rezerwy" | "sprzedaz" | "rozwiazanie" | "powrot";
@@ -97,6 +98,7 @@ function sprzedaj(s: StanGry, z: Zawodnik, k: Klub, r: Rng): { kupiec: Klub; kwo
     const w = warunkiAI(s, z, k, c, r, 0.75); // wyprzedaż nadmiaru: ~¾ ceny
     if (!w || w.kwota < progSprzedazy(s, k)) continue; // grosze — taniej rozwiązać umowę (zawodnik odejdzie jako wolny)
     if (c.kasa < w.kwota / Math.max(1, w.raty ?? 1) || c.kasa < 0) continue;
+    { const b = badaniaTransferuAI(s, z, c.id, w.kwota, "kadryAI"); if (!b) continue; w.kwota = b.kwota; } // 2.1.18 (P54): badania przed rejestracją
     wykonajTransferAI(s, z, k, c, w, r);
     return { kupiec: c, kwota: w.kwota };
   }

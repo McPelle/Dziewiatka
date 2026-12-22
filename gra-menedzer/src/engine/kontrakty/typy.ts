@@ -32,6 +32,9 @@ export interface OfertaZawodnika {
   kontrakt: TypKontraktu;   // rodzaj umowy w nowym klubie
   kwota: number;            // kwota dla obecnego klubu (transfer / ekwiwalent / porozumienie; 0 — wolny)
   ods?: number;             // % od następnego transferu zastrzeżony przez klub sprzedający
+  bad?: import("../przepisyTransferowe/badania").WynikBadan; // 2.1.18 (P54): wynik badań przed podpisem
+  bon?: import("../przepisyTransferowe/warunkowe").PlatnoscWarunkowa; // 2.1.18 (P67): płatność warunkowa między klubami
+  wstepna?: boolean;        // 2.1.18 (P72): umowa wstępna (ostatnie 6 miesięcy kontraktu, RSTP art. 18 ust. 3)
   procPensji?: number;      // wypożyczenie: % pensji płacony przez klub wypożyczający
   warunki: WarunkiOferty;   // ostatnia propozycja klubu
   max: WarunkiOferty;       // ukryty limit klubu (do oceny żądań)
@@ -48,7 +51,7 @@ export interface OfertaZawodnika {
 }
 
 /** Spór kontraktowy przed izbą PZPN (zaległości, premie, rozwiązanie umowy z winy klubu). */
-export type PowodSporu = "zaleglosci" | "premie" | "rozwiazanie";
+export type PowodSporu = "zaleglosci" | "premie" | "rozwiazanie" | "sportowa"; // 2.1.18 (P73): „sportowa” — art. 15 RSTP
 export interface SporKontraktowy {
   id: string; zid: string; klubId: string; powod: PowodSporu;
   kwota: number;            // kwota roszczenia
@@ -65,6 +68,8 @@ export interface Portfel {
   saldo: number;
   zalegle: number;          // niewypłacone pensje (zł)
   kolejkiZaleglosci: number; // ile kolejek z rzędu bez wypłaty
+  wezwanie?: number;        // 2.1.18 (P73, art. 14bis RSTP): dzień pisemnego wezwania klubu do zapłaty (termin 15 dni)
+  sportowa?: { sezon: number; do: number }; // 2.1.18 (P73, art. 15 RSTP): prawo do rozwiązania ze sportowo uzasadnionej przyczyny (do dnia)
   premie: number;           // premie w bieżącym sezonie
   pensje: number;           // pensje w bieżącym sezonie
   licz?: { k: string; g: number; m: number }; // ostatnie rozliczenie (klucz kolejki, gole i mecze kariery)
