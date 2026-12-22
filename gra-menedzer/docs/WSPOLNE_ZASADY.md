@@ -1,5 +1,7 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔ NADRZĘDNE DLA WSZYSTKICH (sesja 1 włącznie, gracz 22.12 — ostatnie słowo): wszystko w 4K, najwyższa realnie możliwa jakość; grafika, silnik, mechanika jak w nowszych filmach, raz a porządnie, zero poprawek.
+
 ## ⛔ PUNKT NADRZĘDNY — oprawa TV (gracz 22.12, przez sesję 7)
 1) Oprawy TV wszystkich rozgrywek 1:1 jak w rzeczywistości: Ekstraklasa…klasa C, PP i puchary ZPN/podokręgowe, superpuchary, LM/LE/LK od I rundy eliminacji po finał + Superpuchar UEFA, wszystkie rozgrywki kadr łącznie z towarzyskimi. 2) Wszystko prawdziwe ze źródłem, nic zmyślonego (brak źródła = luka w raporcie). 3) 4K. 4) Herb na grafice transmisji zawsze bez tła.
 Logo: oficjalne emblematy lig/rozgrywek/ZPN, które już są w grze (assets/ligi) — zostają (wcześniejsza decyzja gracza: oryginalne logo lig). NIE kopiujemy pakietów graficznych nadawców (ich belek/plansz 1:1 jako plików) — odwzorowujemy elementy, kolejność, położenie, dane i barwy rozgrywek własną grafiką.
