@@ -352,6 +352,10 @@ Moduł `stroje.ts` (nowe pole opcjonalne `stroj`); wybór w zakładce Futsal / P
 - Poprawka znaleziona przez test: widok licencji trenerskich (H38) zapisywał pusty wpis w stanie przy samym odczycie — widok jest teraz czysty.
 - Regresja: sekcje parytetu 66–69, 77, 82 i 100, tester łatki 2.0.6 B (`scripts/latka206b`), `npx tsc --noEmit` — zielone; MAPA 2.1.19 — wiersze każdego punktu.
 
+## Przepisy meczowe — lista P122–P150 (2.1.19, moduł `przepisyMeczu.ts`)
+Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źródeł).
+- **P122 — protokół futsalu**: Przepisy Gry w Futsal FIFA 2025/26, Przepis 3.1 (najwyżej 5 zawodników na boisku, mecz nie rozpoczyna się / nie jest wznawiany przy mniej niż 3), 3.2 (zmiany bez limitu, w rozgrywkach oficjalnych najwyżej 9 rezerwowych → 14), 3.4 (zmiany lotne w strefie zmian, także w czasie gry, bez zgody sędziego; zmieniony zawodnik wraca); Regulamin Futsal Ekstraklasy (tekst jednolity 28.08.2024) art. 32.4 (protokół 14, pierwsza piątka rozpoczyna) i art. 26.5 (dziewięciu rezerwowych). Gra: `sprawdzProtokol` (14 / min. 3), `zmianaDozwolona`.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

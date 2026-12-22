@@ -3767,6 +3767,10 @@ async function sekcja100HalaSesja3() {
       const nowe = ["turniej", "swiat", "zimowe", "mlodziezPlaza", "kobiety", "europa", "reprezentacje", "ranking", "sedziowie", "licencja", "obiekty", "budzet", "okna", "frekwencja", "glowna", "trening", "przeniesienie", "nawierzchnia", "prasa", "relacja", "grafikaTV", "stroje", "kontrolaFormatu", "akademia"];
       const rozr = nowe.filter((f) => /czyKarieraZawodnika|mojKlub|tryb ===|karieraZawodnika/.test(czytaj(`src/engine/futsalPlaza/${f}.ts`)));
       ok(!rozr.length, `H50 — ${nowe.length} nowych modułów nie rozróżnia trybów gry${rozr.length ? ` — ROZRÓŻNIAJĄ: ${rozr.join(", ")}` : ""}`); }
+    // P122–P150: przepisy meczowe (przepisyMeczu.ts)
+    const zp = (n: number, o: any = {}) => Array.from({ length: n }, (_, i) => ({ id: `z${i}`, wiek: 25, polak: true, ue: true, ...o }));
+    { const P14 = FP.sprawdzProtokol("futsal", zp(14)), P15 = FP.sprawdzProtokol("futsal", zp(15)), P2 = FP.sprawdzProtokol("futsal", zp(2));
+      ok(P14.sklad.length === 5 && P14.rezerwowi.length === 9 && !P15.ok && !P2.ok && FP.zmianaDozwolona("futsal", P14.rezerwowi, "z13"), "P122 — protokół futsalu: 14 (5 + 9 rezerwowych), 15 — błąd, mniej niż 3 — mecz nie rusza; zmiany lotne bez limitu"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

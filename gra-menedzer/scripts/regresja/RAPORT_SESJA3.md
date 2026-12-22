@@ -239,3 +239,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** —
 - **Ryzyka:** test nie przechodzi przez pełny dzień gry dalejDzien (świeży świat bez osób rozgłosu) — moduły dnia wołane bezpośrednio z listą osób.
 - **Commit:** commit z kodem punktu w tytule
+
+## P122 — protokół meczu futsalu
+- **Zrobione:** przepisyMeczu.ts (PROTOKOL, sprawdzProtokol, zmianaDozwolona), sekcja Przepisy meczu w Zasadach; test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG 2025/26 Przepisy 3.1, 3.2, 3.4; Regulamin FE art. 26.5, 32.4.
+- **Model gry:** —
+- **Ryzyka:** składy drużyn rywali nie są modelowane zawodnik po zawodniku — protokół sprawdzany dla list w silniku (osoby, testy).
+- **Commit:** commit z kodem punktu w tytule

@@ -297,6 +297,9 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
               <Text style={[st.maly, { marginTop: 4 }]}>W piłce plażowej UEFA nie prowadzi kursów trenerskich.</Text>
             </Sekcja>
           ) : null}
+          <Sekcja tytul="Przepisy meczu — futsal i plaża" ikona="📏" styl={styl}>
+            {w.katalog.przepisyMeczu.map((p, i) => <Text key={p.kod} style={[st.maly, { marginTop: i ? 6 : 0 }]}>• {p.dysc === "futsal" ? "Futsal" : p.dysc === "plaza" ? "Plaża" : "Futsal i plaża"}: {p.tresc}</Text>)}
+          </Sekcja>
           <Sekcja tytul="Rozgrywki" ikona="🗓" styl={styl}>
             {w.katalog.rozgrywki.map((r, i) => <WierszDanych key={r.nazwa} pierwszy={i === 0} etyk={`${r.nazwa} (${r.dysc})`} wart={r.opis} />)}
             {[...w.katalog.inne.futsal, ...w.katalog.inne.plaza].map((n) => <Text key={n} style={[st.maly, { marginTop: 3 }]}>• {n}</Text>)}
