@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { punktyFairPlay, ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -68,7 +68,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
       {u ? (
         <Sekcja tytul={`${u.druzyna} · ${u.ligaNazwa}`} ikona="📊" styl={styl}>
           <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
-          <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""}`} />
+          <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""} · Fair Play ${punktyFairPlay(u.zolte, u.czerwone)} pkt karnych`} />
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
           {x.frekwencja?.mecze ? <WierszDanych etyk="Frekwencja u siebie" wart={`śr. ${x.frekwencja.srednia} · rekord ${x.frekwencja.rekord} · ${x.frekwencja.mecze} meczów · transmisje ${x.frekwencja.transmisje}`} /> : null}
           {u.uprawnionyOd ? <WierszDanych etyk="Uprawnienie w Extranecie" wart={`od ${u.uprawnionyOd} (okno rejestracyjne)`} kolor="#ffd166" /> : null}

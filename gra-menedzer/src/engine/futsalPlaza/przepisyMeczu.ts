@@ -129,3 +129,11 @@ export function rozpatrzProtest(p: ProtestFP): { rozpatrzony: boolean; uwzgledni
   if (p.dysc === "plaza" && p.decyzjaSedziego) return nie("decyzja sędziego nie podlega protestowi");
   return { rozpatrzony: true, uwzgledniony: p.zasadny, kaucjaZwrot: p.zasadny, odwolanie: p.dysc === "futsal", powod: p.zasadny ? "protest uwzględniony" : "protest oddalony" };
 }
+
+// ——— P128: Fair Play i ranking kartek ———
+// Regulamin Futsal Ekstraklasy art. 18 — kluby przestrzegają zasad Fair Play; kryteria tabeli (art. 5.2) NIE zawierają klasyfikacji Fair Play,
+// osobnego Pucharu Fair Play w regulaminach PZPN futsalu i plaży nie znaleziono. MODEL GRY (README): klasyfikacja kartek osoby w sezonie
+// (żółta 1 pkt, czerwona 3 pkt) — tylko informacja w zakładce, bez wpływu na tabelę.
+export const FAIR_PLAY = { zolta: 1, czerwona: 3 };
+dodaj({ kod: "P128", dysc: "obie", tresc: "Fair Play: kluby mają przestrzegać zasad fair play, ale kolejność w tabeli nie zależy od kartek. Gra prowadzi własną klasyfikację kartek (żółta 1 pkt, czerwona 3 pkt) — tylko informacyjnie." });
+export const punktyFairPlay = (zolte: number, czerwone: number) => zolte * FAIR_PLAY.zolta + czerwone * FAIR_PLAY.czerwona;

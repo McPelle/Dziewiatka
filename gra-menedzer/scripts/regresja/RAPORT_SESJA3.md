@@ -281,3 +281,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** przedłużenie terminu w święto (+12 h).
 - **Ryzyka:** w grze drużyny nie składają protestów same (brak zdarzeń spornych w symulacji streszczonej).
 - **Commit:** commit z kodem punktu w tytule
+
+## P128 — Fair Play i ranking kartek
+- **Zrobione:** FAIR_PLAY, punktyFairPlay, wiersz Kartki w zakładce, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** Regulamin FE art. 5.2 i 18 (brak klasyfikacji w kryteriach).
+- **Model gry:** punktacja kartek — w całości model.
+- **Ryzyka:** brak źródła na Puchar Fair Play — tylko informacja.
+- **Commit:** commit z kodem punktu w tytule
