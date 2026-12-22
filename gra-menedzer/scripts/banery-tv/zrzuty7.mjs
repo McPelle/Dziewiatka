@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// Zrzuty sesji 7 — bandy LED / drukowane / banery w stadionie 3D wg rozgrywek: u góry ujęcie TV (rotacja reklam z umów),
+// u dołu zbliżenie na bandy w chwili gola gospodarzy („GOL! NAZWISKO” — engine/reklamyStadionu/ledTresc). Złożone w JPG
+// 1600×1600 (< 1 MB): scripts/regresja/zrzuty_sesja7/led_<id>.jpg. Harness: scripts/banery-tv/harness.tsx (#gol — __dzGol).
+//   node scripts/banery-tv/zrzuty7.mjs [--tylko=ekstraklasa,LM_playoff]
+import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs"; import path from "node:path";
+import * as esbuild from "esbuild";
+const require = createRequire(import.meta.url);
+const TU = path.dirname(new URL(import.meta.url).pathname), GRA = path.resolve(TU, "../..");
+const WY = path.join(GRA, "scripts/regresja/zrzuty_sesja7"); fs.mkdirSync(WY, { recursive: true });
+const H = fs.mkdtempSync(path.join(process.env.TMPDIR || "/tmp", "led7-"));
+const stub = { name: "stub", setup(b) {
+  b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));
+  b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
+  b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" }));
+} };
+await esbuild.build({ entryPoints: [path.join(TU, "harness.tsx")], bundle: true, outfile: H + "/harness.js", format: "iife", plugins: [stub], nodePaths: [GRA + "/node_modules"],
+  loader: { ".png": "dataurl", ".webp": "dataurl", ".jpg": "dataurl", ".ttf": "dataurl", ".glb": "dataurl", ".mp3": "dataurl", ".ogg": "dataurl" }, define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" },
+  jsx: "automatic", charset: "utf8", logLevel: "error", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
+fs.writeFileSync(H + "/index.html", '<html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b1622"><div id="root"></div><script src="harness.js"></script></body></html>');
+const { chromium } = require("playwright");
+const SCEN = [["ekstraklasa", { sz: "ekstraklasa" }], ["ekstraklasa_sponsorzy_gracza", { sz: "ekstraklasa", sponsorzy: 1, nr: 3 }], ["1liga", { sz: "1liga" }], ["2liga", { sz: "2liga" }], ["3liga", { sz: "3liga" }],
+  ["4liga", { sz: "4liga" }], ["okregowa", { sz: "okregowa" }], ["klasaB", { sz: "B" }], ["LM_faza_ligowa", { sz: "ekstraklasa", mecz: "lm" }], ["LM_playoff", { sz: "ekstraklasa", mecz: "lmpo" }],
+  ["PP_1_4", { sz: "1liga", mecz: "pp" }], ["kadra", { sz: "ekstraklasa", mecz: "kadra" }]];
+const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split(",");
+const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+let zle = 0;
+for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
+  const ctx = await b.newContext({ viewport: { width: 1600, height: 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
+  await p.goto("file://" + H + "/index.html#" + new URLSearchParams(par).toString());
+  try { await p.waitForFunction(() => window.__dzScena3D || window.__dzAwaria3D, null, { timeout: 180000 }); } catch { bledy.push("brak sceny"); }
+  if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
+  await p.waitForTimeout(4000);
+  const a = path.join(H, `${id}_a.png`), g = path.join(H, `${id}_b.png`);
+  await p.evaluate(() => window.__dzKameraMeczu("tv")); await p.waitForTimeout(1200); await p.screenshot({ path: a });
+  await p.evaluate(() => window.__dzKameraMeczu("zblizenie"));
+  const napis = await p.evaluate(() => window.__dzGol()); await p.waitForTimeout(700); await p.screenshot({ path: g });
+  const info = await p.evaluate(() => window.__dzBandy);
+  const jpg = path.join(WY, `led_${id}.jpg`);
+  execFileSync("python3", ["-I", "-c", `import sys
+from PIL import Image, ImageDraw, ImageFont
+a=Image.open(sys.argv[1]).convert('RGB'); b=Image.open(sys.argv[2]).convert('RGB'); o=Image.new('RGB',(1600,1600)); o.paste(a,(0,0)); o.paste(b,(0,800))
+d=ImageDraw.Draw(o)
+try: f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
+except Exception: f=ImageFont.load_default()
+for y,t in ((8,sys.argv[4]),(808,sys.argv[5])):
+  w=d.textlength(t,font=f); d.rectangle((8,y,24+w,y+40),fill=(8,14,24)); d.text((16,y+6),t,fill=(255,255,255),font=f)
+o.save(sys.argv[3], quality=84, optimize=True)`, a, g, jpg,
+    `${id}: ${info.klub} — ${info.rodzaj}${info.czysty ? " (stadion „czysty”: plansze rozgrywek i apele, bez reklam klubu)" : info.led ? " (LED, rotacja z umów sponsorów)" : ""}`, info.led && napis ? `gol gospodarzy na LED: ${napis}` : "zbliżenie: bandy bez LED — gol bez animacji na bandach"]);
+  const kb = Math.round(fs.statSync(jpg).size / 1024);
+  console.log(`${jpg} ${kb} KB | ${info.rodzaj} LED=${info.led} | ${info.lista.slice(0, 6).join(", ")}${bledy.length ? ` | BŁĘDY: ${bledy.join(" | ")}` : ""}`);
+  if (bledy.length || kb >= 1024) zle++;
+  await ctx.close();
+}
+await b.close(); fs.rmSync(H, { recursive: true, force: true });
+process.exit(zle ? 1 : 0);

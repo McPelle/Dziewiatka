@@ -21,6 +21,7 @@ import { planReklamStadionu as planSilnika, type NosnikReklamy, type PlanReklamS
 import type { ObrysTrybuny } from "./stadion3d";
 import { logoSponsora } from "../logoSponsora";
 import { planBandTV, type PlanBandTV } from "../../engine/reklamyStadionu/bandyTV";
+import { rotacjaLedMeczu } from "../../engine/reklamyStadionu/ledTresc";
 import { czyPlansza, rysujPlanszeBandy } from "./zasoby/planszeBand";
 import { barwyKlubu } from "../../data/barwy";
 import { DL, SZ } from "./trybuny3d";
@@ -54,6 +55,10 @@ export function planBand(s: StanGry | null, klub: Klub): PlanBandTV { return pla
 /** Marki/plansze na bandach (stadion3d.ts → bandy). `lokalne` — zgodność wywołania (firmy bez umowy nie trafiają już na bandy). */
 export function sponsorzyBand(s: StanGry | null, klub: Klub, _lokalne?: string[]): string[] {
   try { return planBand(s, klub).lista; } catch { return []; }
+}
+/** Sesja 7: czasy ekspozycji plansz w rotacji LED (wg wartości umów — engine/reklamyStadionu/ledTresc) i stadion „czysty”. */
+export function rotacjaBand(s: StanGry | null, klub: Klub): { czasy: number[]; czysty: boolean } {
+  try { const p = planBand(s, klub); return { czasy: rotacjaLedMeczu(s, klub, meczReklam, p).sloty.map((x) => x.czas), czysty: p.czysty }; } catch { return { czasy: [], czysty: false }; }
 }
 /** Czy bandy meczu są ekranami LED (rotacja reklam, animacja gola, plansze rozgrywek). */
 export function ledBand(s: StanGry | null, klub: Klub): boolean { try { return planBand(s, klub).led; } catch { return klub.poziom <= 3; } }

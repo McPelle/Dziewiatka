@@ -1,0 +1,8 @@
+W transmisji pod wynikiem pojawiają się napisy: SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY, PRZERWA i KONIEC MECZU
+Nowe plansze w meczu: kontuzja zawodnika, ostrzeżenie po pierwszej żółtej kartce, liczba strzałów strzelca i zawodnik meczu
+Każde rozgrywki, od klasy B po Ligę Mistrzów i mecze reprezentacji, mają pełny i spójny zestaw grafik w swoim stylu
+Bandy LED: droższy sponsor świeci dłużej, a po golu gospodarzy na bandach pojawia się „GOL!” z nazwiskiem strzelca
+Liga Mistrzów: od rundy play-off stadion jest „czysty”, bez reklam klubu, a w pucharach UEFA zawsze są bandy LED
+Aktualizacja świata: zmiany z prawdziwego futbolu trafiają do gry tylko z oficjalnych źródeł, a stare zapisy działają bez zmian
+Bandy reklamowe w jakości 4K: reklamy sponsorów i napis gola na bandach są wyraźnie ostrzejsze
+Herby klubów na grafikach transmisji stoją same, bez kolorowego tła

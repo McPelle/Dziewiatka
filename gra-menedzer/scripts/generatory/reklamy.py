@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from wspolne import G, webp, data_url, zapisz_ts, podglad, ZASOBY_3D
 
-W, H, KOL, WIER, SS = 512, 64, 4, 20, 4  # SS = nadpróbkowanie
+W, H, KOL, WIER, SS = 1024, 128, 4, 20, 4  # SS = nadpróbkowanie; sesja 7: 1024×128 na tablicę (4K: atlas 4096×2560, limit tekstur telefonu)
 FONTY = {
     'black': '/usr/share/fonts/opentype/inter/InterDisplay-Black.otf',
     'xbold': '/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf',
@@ -180,7 +180,7 @@ def generuj():
         atlas.paste(tablica(n), ((i % KOL) * W, (i // KOL) * H)); indeks[n] = i
     b = webp(atlas, 82)
     rozm = zapisz_ts(os.path.join(ZASOBY_3D, 'reklamyDane.ts'),
-                     'Bandy reklamowe fikcyjnych sponsorów (generator scripts/generatory/reklamy.py): atlas 4×20 tablic 512×64 px (WebP),\n'
+                     'Bandy reklamowe fikcyjnych sponsorów (generator scripts/generatory/reklamy.py): atlas 4×20 tablic 1024×128 px (WebP),\n'
                      'indeks nazwa sponsora → numer tablicy (wiersze od góry, kolumny od lewej). Nazwy z SPONSORZY_NAZWY (src/engine/sezon.ts).',
                      [('REKLAMY_KOL', str(KOL)), ('REKLAMY_WIER', str(WIER)), ('REKLAMY_W', str(W)), ('REKLAMY_H', str(H)),
                       ('REKLAMY_ATLAS', f'"{data_url(b)}"'),

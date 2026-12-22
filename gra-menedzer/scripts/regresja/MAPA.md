@@ -12,6 +12,19 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.22 (sesja 7)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Napisy pod wynikiem w transmisji: SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY, PRZERWA, KONIEC MECZU — w stylu rozgrywek | `parytet-trybow (200, 203)` [łańcuch]; zrzuty `regresja/zrzuty_sesja7/plansze_*.jpg` |
+| 2 | Plansza kontuzji, ostrzeżenie po pierwszej żółtej kartce, belka strzału i plansza zawodnika meczu — dane z silnika meczu | `parytet-trybow (202)` [łańcuch] |
+| 3 | Komplet plansz TV w każdych rozgrywkach (od Ekstraklasy do klasy B, puchary, UEFA, kadry) — to samo w 4 karierach | `parytet-trybow (200, 201)` [łańcuch] |
+| 4 | Bandy LED: czas reklamy wg wartości umowy sponsora, „GOL! NAZWISKO” po golu gospodarzy | `parytet-trybow (210, 211)` [łańcuch]; zrzuty `regresja/zrzuty_sesja7/led_*.jpg` |
+| 5 | Liga Mistrzów: stadion „czysty” (bez reklam klubu) już od rundy play-off, w pucharach UEFA zawsze bandy LED (regulamin UEFA) | `parytet-trybow (210)` [łańcuch]; `banery-tv` [wszystkie.sh] |
+| 6 | Roczna aktualizacja świata: zmiany z prawdziwego futbolu tylko ze źródeł, stare zapisy wczytują się bez zmian | `parytet-trybow (215)` [łańcuch] |
+| 7 | Bandy reklamowe w 4K: ostrzejsze reklamy sponsorów, plansze ligi i napis gola na bandach | `parytet-trybow (210)` [łańcuch]; `banery-tv` [wszystkie.sh]; zrzuty `regresja/zrzuty_sesja7/led_*.jpg` |
+| 8 | Herby na grafikach transmisji zawsze same, bez tła | `parytet-trybow (204)` [łańcuch] |
+
 ## Podsumowanie
 
 | | przed: uruchamiane w łańcuchu wydania | przed: jakikolwiek tester istniał (także nieuruchamiany) | po: łańcuch + wszystkie.sh + regresja |

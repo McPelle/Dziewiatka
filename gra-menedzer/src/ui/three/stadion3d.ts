@@ -25,7 +25,7 @@ import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBr
 import { IFAB, planLinii, szerLiniiPx, zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import { PAS_ZA_BRAMKA } from "../../engine/ukladTrybun";
 import { dodajMiniMiasto } from "./miniMiasto/scena3d";
-import { dodajSponsorowStadionu, ledBand, planBand, sponsorzyBand } from "./sponsorzyStadionu3d";
+import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand } from "./sponsorzyStadionu3d";
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
@@ -177,23 +177,28 @@ export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,2
 
 /** Sterowanie bandami LED (szczebel centralny): przewijanie reklam i animacja „GOOOL!” w barwach strzelców. */
 export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, akcent: string, napis?: string) => void;
-  /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void }
+  /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void;
+  /** sesja 7: stadion „czysty” (UEFA / PP od 1/4 / kadry) — treść gola w barwach rozgrywek (engine/reklamyStadionu/ledTresc) */ czysty?: boolean }
 
-function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = []): { g: THREE.Group; ledy?: Ledy } {
+function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = [], czasy?: number[]): { g: THREE.Group; ledy?: Ledy } {
   const g = new THREE.Group();
-  const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: pas ≤ 8 × 512 px (limit tekstur telefonu 4096)
-  // LED: jeden długi pas ze wszystkimi reklamami (siatka pikseli), przewijany w zsynchronizowanym rytmie na wszystkich bandach
+  const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: ≤ 8 plansz w rotacji
+  // LED (sesja 7, 4K): plansze 1024×128 px w siatce 4 × 2 (tekstura 4096×256 — limit tekstur telefonu); przewijanie planszy A → B
+  // liczone w shaderze (uvLed): wszystkie bandy w jednym rytmie. Mipmapy z ciągłych pochodnych (bez szwu na granicy komórek).
   let pas: THREE.CanvasTexture | undefined, golTex: THREE.CanvasTexture | undefined, golCanvas: HTMLCanvasElement | undefined;
   const matyLed: THREE.MeshStandardMaterial[] = [];
+  const LW = 1024, LH = 128, LKOL = 4;
+  const nLed = Math.max(4, lista.length), lWier = Math.ceil(nLed / LKOL);
+  const uLed = { uSlotA: { value: 0 }, uSlotB: { value: 1 }, uE: { value: 0 }, uKol: { value: LKOL }, uWier: { value: lWier }, uPas: { value: 1 } };
   if (led) {
-    const n = Math.max(4, lista.length), c = canvas(512 * n, 64), x = c.getContext("2d")!;
-    // projekty marek (atlas / w locie); gdy atlas jeszcze się wczytuje — przerysowanie po wczytaniu
-    const rysujPas = () => { let wszystkie = true; for (let i = 0; i < n; i++) wszystkie = rysujReklame(x, lista[i % lista.length], i * 512, 0, 512, 64) && wszystkie; return wszystkie; };
-    if (!rysujPas()) void zaladujReklamy().then(() => { rysujPas(); x.fillStyle = "rgba(0,0,0,0.35)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, 64); for (let py = 0; py < 64; py += 4) x.fillRect(0, py, c.width, 1); if (pas) pas.needsUpdate = true; });
-    // siatka diod (ciemne linie co 4 px) — efekt prawdziwego ekranu LED
-    x.fillStyle = "rgba(0,0,0,0.35)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, 64); for (let py = 0; py < 64; py += 4) x.fillRect(0, py, c.width, 1);
-    pas = new THREE.CanvasTexture(c); pas.colorSpace = THREE.SRGBColorSpace; pas.wrapS = THREE.RepeatWrapping; pas.repeat.x = 1 / n;
-    golCanvas = canvas(512, 64); golTex = new THREE.CanvasTexture(golCanvas); golTex.colorSpace = THREE.SRGBColorSpace;
+    const c = canvas(LW * LKOL, LH * lWier), x = c.getContext("2d")!;
+    const siatka = () => { x.fillStyle = "rgba(0,0,0,0.32)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, c.height); for (let py = 0; py < c.height; py += 4) x.fillRect(0, py, c.width, 1); }; // diody ekranu LED
+    // projekty marek (atlas 1024×128 / w locie); gdy atlas jeszcze się wczytuje — przerysowanie po wczytaniu
+    const rysujPas = () => { let wszystkie = true; for (let i = 0; i < nLed; i++) wszystkie = rysujReklame(x, lista[i % lista.length], (i % LKOL) * LW, Math.floor(i / LKOL) * LH, LW, LH) && wszystkie; return wszystkie; };
+    if (!rysujPas()) void zaladujReklamy().then(() => { rysujPas(); siatka(); if (pas) pas.needsUpdate = true; });
+    siatka();
+    pas = new THREE.CanvasTexture(c); pas.colorSpace = THREE.SRGBColorSpace; pas.anisotropy = 8;
+    golCanvas = canvas(LW, LH); golTex = new THREE.CanvasTexture(golCanvas); golTex.colorSpace = THREE.SRGBColorSpace; golTex.anisotropy = 8;
   }
   // wszystkie segmenty jako JEDNA siatka (bandyScalone: 1 wywołanie rysowania); drukowane — wspólny atlas canvas
   let i = 0; const segs: SegmentBandy[] = [];
@@ -204,48 +209,68 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   if (typeof document !== "undefined") {
     const at = led ? null : atlasBand(lista);
     const mat = led ? new THREE.MeshStandardMaterial({ map: pas, emissive: new THREE.Color(0xffffff), emissiveMap: pas, emissiveIntensity: 0.55, roughness: 0.5 }) : new THREE.MeshStandardMaterial({ map: at!.tex, roughness: 0.6 });
-    if (led) { matyLed.push(mat); mat.userData.tekstury = [pas, golTex]; } // plansza „GOOOL!” podmieniana w locie — zwalniana z materiałem
+    if (led) {
+      matyLed.push(mat); mat.userData.tekstury = [pas, golTex]; // plansza „GOL!” podmieniana w locie — zwalniana z materiałem
+      mat.onBeforeCompile = (sh) => { // sesja 7: rotacja w siatce plansz (uvLed); tryb planszy pojedynczej (gol, rozgrywki): uPas = 0
+        Object.assign(sh.uniforms, uLed);
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+uniform float uSlotA, uSlotB, uE, uKol, uWier, uPas;
+vec2 uvLed(vec2 uv) {
+  if (uPas < 0.5) return uv;
+  float u = uv.x + uE; float s = u < 1.0 ? uSlotA : uSlotB; u = clamp(u < 1.0 ? u : u - 1.0, 0.001, 0.999);
+  float kol = mod(s, uKol), wier = floor(s / uKol);
+  return vec2((kol + u) / uKol, 1.0 - (wier + 1.0 - uv.y) / uWier);
+}
+vec4 probkaLed(sampler2D t, vec2 uv) { vec2 b = uPas < 0.5 ? uv : vec2(uv.x / uKol, uv.y / uWier); return textureGrad(t, uvLed(uv), dFdx(b), dFdy(b)); }`)
+          .replace("#include <map_fragment>", THREE.ShaderChunk.map_fragment.replace("texture2D( map, vMapUv )", "probkaLed( map, vMapUv )"))
+          .replace("#include <emissivemap_fragment>", THREE.ShaderChunk.emissivemap_fragment.replace("texture2D( emissiveMap, vEmissiveMapUv )", "probkaLed( emissiveMap, vEmissiveMapUv )"));
+      };
+      mat.customProgramCacheKey = () => "bandy-led-4k";
+    }
     const m = new THREE.Mesh(geometriaBand(segs, at?.uv), mat); m.name = "bandy"; m.castShadow = true; g.add(m);
   }
   if (!led || !pas || !golTex || !golCanvas) return { g };
   // rytm: reklama stoi ~5 s, potem płynnie przesuwa się na następną (0,6 s)
   let tPas = 0, golT = 0, golKolor = "#c8102e", golAkcent = "#ffffff", golNapis = "GOOOL!", plansza = false;
-  const nSlot = 1 / pas.repeat.x;
   const rysujPlansze = () => { // tło z delikatnym gradientem, pasek akcentu, nazwa rozgrywek — przewijana w pętli wzdłuż bandy
-    const x = golCanvas!.getContext("2d")!; const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, golKolor); gr.addColorStop(1, "#000000");
+    const x = golCanvas!.getContext("2d")!; x.setTransform(LW / 512, 0, 0, LH / 64, 0, 0); // sesja 7: rysunek w układzie 512×64, tekstura 1024×128 (4K)
+    const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, golKolor); gr.addColorStop(1, "#000000");
     x.fillStyle = golKolor; x.fillRect(0, 0, 512, 64); x.globalAlpha = 0.35; x.fillStyle = gr; x.fillRect(0, 0, 512, 64); x.globalAlpha = 1;
     x.fillStyle = golAkcent; x.fillRect(0, 56, 512, 8); x.fillRect(0, 0, 10, 64); x.fillRect(502, 0, 10, 64);
     x.font = "900 34px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(golNapis, 256, 30, 470);
-    x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < 512; px += 4) x.fillRect(px, 0, 1, 64);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < LW; px += 4) x.fillRect(px, 0, 1, LH);
     golTex!.needsUpdate = true;
   };
   const rysujGol = (faza: number) => {
     if (plansza) return;
-    const x = golCanvas!.getContext("2d")!; const miga = Math.floor(faza * 6) % 2 === 0;
+    const x = golCanvas!.getContext("2d")!; const miga = Math.floor(faza * 6) % 2 === 0; x.setTransform(LW / 512, 0, 0, LH / 64, 0, 0);
     x.fillStyle = miga ? golKolor : golAkcent; x.fillRect(0, 0, 512, 64);
-    x.fillStyle = miga ? golAkcent : golKolor; x.font = "900 46px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
-    const przes = ((faza * 260) % 700) - 100; x.fillText(golNapis, 256 + (przes - 256) * 0.0, 34); x.fillText("★", przes, 34);
-    x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < 512; px += 4) x.fillRect(px, 0, 1, 64);
+    x.fillStyle = miga ? golAkcent : golKolor; x.font = `900 ${golNapis.length > 10 ? 38 : 46}px Arial`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(golNapis, 256, 34, 400); x.fillText("★", 30, 34); x.fillText("★", 482, 34); // sesja 7: „GOL! NAZWISKO” mieści się między gwiazdami (bez nachodzenia)
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < LW; px += 4) x.fillRect(px, 0, 1, LH);
     golTex!.needsUpdate = true;
   };
   const ledy: Ledy = {
     aktualizuj: (dt) => {
       if (golT > 0) {
         golT -= dt; rysujGol(4.5 - golT);
-        if (golT <= 0) { plansza = false; for (const m of matyLed) { m.map = pas!; m.emissiveMap = pas!; m.needsUpdate = true; } }
+        if (golT <= 0) { plansza = false; uLed.uPas.value = 1; for (const m of matyLed) { m.map = pas!; m.emissiveMap = pas!; m.needsUpdate = true; } }
         return;
       }
-      tPas += dt; const cykl = 5.6, slot = Math.floor(tPas / cykl), w = tPas % cykl;
-      const przejscie = w > 5 ? (w - 5) / 0.6 : 0, e = przejscie * przejscie * (3 - 2 * przejscie);
-      pas!.offset.x = ((slot + e) % nSlot) / nSlot;
+      // sesja 7: czas ekspozycji planszy z rotacji LED (engine/reklamyStadionu/ledTresc — wartość umowy); brak — 5 s każda
+      tPas += dt; const T = (j: number) => czasy?.[j % lista.length] ?? 5;
+      let cyklT = 0; for (let j = 0; j < nLed; j++) cyklT += T(j) + 0.6;
+      let w = tPas % cyklT, slot = 0; while (slot < nLed - 1 && w >= T(slot) + 0.6) { w -= T(slot) + 0.6; slot++; }
+      const przejscie = w > T(slot) ? (w - T(slot)) / 0.6 : 0, e = przejscie * przejscie * (3 - 2 * przejscie);
+      uLed.uSlotA.value = slot; uLed.uSlotB.value = (slot + 1) % nLed; uLed.uE.value = e; // sesja 7: przewijanie w shaderze (uvLed)
     },
     gol: (kolor, akcent, napis = "GOOOL!") => {
-      plansza = false; golKolor = kolor; golAkcent = akcent; golNapis = napis; golT = 4.5; rysujGol(0);
+      plansza = false; golKolor = kolor; golAkcent = akcent; golNapis = napis; golT = 4.5; rysujGol(0); uLed.uPas.value = 0;
       for (const m of matyLed) { m.map = golTex!; m.emissiveMap = golTex!; m.needsUpdate = true; }
     },
     plansza: (tlo, akcent, napis, czas = 8) => {
       if (golT > 0 && !plansza) return; // nie przerywa animacji gola
-      plansza = true; golKolor = tlo; golAkcent = akcent; golNapis = napis; golT = czas; rysujPlansze();
+      plansza = true; golKolor = tlo; golAkcent = akcent; golNapis = napis; golT = czas; rysujPlansze(); uLed.uPas.value = 0;
       for (const m of matyLed) { m.map = golTex!; m.emissiveMap = golTex!; m.needsUpdate = true; }
     },
   };
@@ -444,7 +469,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   const barierka = (() => { try { return planBand(s, klub).rodzaj === "banery"; } catch { return nisko; } })();
   let ledy: Ledy | undefined;
-  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2), strefa); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
+  if (!barierka) { const rot = rotacjaBand(s, klub); const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2), strefa, rot.czasy); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; if (ledy) ledy.czysty = rot.czysty; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);

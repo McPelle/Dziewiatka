@@ -1,6 +1,50 @@
 # Plansze transmisji (sesja 7, #74)
 
+> **PUNKT NADRZĘDNY (decyzja gracza 22.12.2026, ponad wszystkim innym w tym obszarze)**
+>
+> **1. Oprawy 1:1 jak w rzeczywistości.** Dotyczy wszystkich rozgrywek i wszystkich etapów:
+> - ligi od PKO BP Ekstraklasy do klasy C;
+> - STS Puchar Polski (każda runda), puchary wojewódzkie (ZPN) i podokręgowe, STS Superpuchar i superpuchary ZPN;
+> - Liga Mistrzów, Liga Europy i Liga Konferencji: od I rundy eliminacji, przez play-off i fazę ligową, po finał; Superpuchar UEFA;
+> - wszystkie rozgrywki reprezentacji: eliminacje, MŚ, EURO, turnieje konfederacji, Liga Narodów, mecze towarzyskie.
+>
+> **2. Wszystko prawdziwe, nic zmyślonego.** Nazwy, fazy, kluby, herby, kadry, numery, trenerzy, sędziowie, przepisy, to, co i kiedy pokazuje realizacja: każda informacja z oficjalnego źródła. Brak źródła to luka w raporcie, nigdy wymysł.
+>
+> **3. Jakość 4K.** Źródła grafik do 4096 px, ostry tekst. Słabsze telefony tylko automatycznie obniżają jakość.
+>
+> **4. Herb na grafice transmisji zawsze bez tła** (`ui/transmisja/HerbTV`, tester sekcja 204).
+>
+> **Granica.** Nie kopiujemy pakietów graficznych ani logo nadawców i organizatorów: to cudza własność, a WSPOLNE_ZASADY i zlecenie sesji to wykluczają. Gracz dopuścił kopiowanie, więc rozstrzygnięcie należy do głównego wątku. Odwzorowujemy realia: elementy, kolejność, położenie, dane i barwy rozgrywek.
+
+
 Ten moduł odpowiada za treść i wygląd grafik transmisji meczu. To, które ujęcie i kiedy, ustala reżyser sceny 3D (sesja 4, `claude/sesja4-mecz`). Reżyser woła API z tego modułu i nie rysuje plansz sam.
+
+## ZASADA NADRZĘDNA (decyzja gracza 22.12.2026): oprawa zgodna z realiami każdych rozgrywek
+Oprawa każdego meczu ma odpowiadać temu, jak te rozgrywki naprawdę wyglądają w transmisji. Dotyczy to:
+- lig od PKO BP Ekstraklasy do klasy C;
+- STS Pucharu Polski (każda runda), pucharów ZPN i podokręgów, STS Superpucharu i superpucharów ZPN;
+- LM, LE i LK od I rundy eliminacji, przez play-off i fazę ligową, po finał, oraz Superpucharu UEFA;
+- wszystkich rozgrywek kadr: eliminacji, turniejów (MŚ, EURO, turnieje konfederacji), Ligi Narodów i meczów towarzyskich.
+
+**Odwzorowujemy 1:1 (ze źródłami):**
+- które grafiki pokazuje dana realizacja (pełna TV / transmisja / stream związku / stream klubu / nagranie telefonem);
+- kiedy się pojawiają i jaka jest ich kolejność;
+- co na nich jest: zegar MM:SS, doliczony „+N”, VAR, tablica sędziego technicznego, oznaczenia (BR)/(K)/(M), statystyki;
+- położenie na ekranie, rodzina kroju, barwy z identyfikacji rozgrywek, prawdziwe nazwy rozgrywek, klubów i osób.
+
+Reguły są w jednym miejscu: `engine/realizmMeczu/oprawaTV/profil.ts` i `oprawaRozgrywek`.
+
+**Nie kopiujemy** projektu graficznego nadawców ani organizatorów i ich logo (WSPOLNE_ZASADY, PLAN_MECZ3D: „nasz wygląd”). Grafika jest nasza, w konwencji danej realizacji.
+
+Każda rozbieżność z realiami to błąd do naprawy. Brak źródła trafia do raportu, nie jest zmyślany.
+
+**Nic zmyślonego (decyzja gracza 22.12.2026, punkt nadrzędny).** Wszystko, co oprawa pokazuje, musi być prawdziwe i mieć źródło:
+- nazwy rozgrywek, faz, rund i kolejek;
+- kluby, herby, kadry i numery, trenerzy i sędziowie;
+- przepisy (VAR, zmiany, młodzieżowiec, doliczony czas);
+- to, co dana realizacja pokazuje, i kiedy to robi.
+
+Wymyślone są wyłącznie marki sponsorów na bandach i stacje realizatorów: prawdziwych firm i nadawców w grze nie ma.
 
 ## Pliki
 | plik | co robi |
