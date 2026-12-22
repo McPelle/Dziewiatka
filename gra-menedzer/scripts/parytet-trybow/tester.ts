@@ -3017,6 +3017,55 @@ async function sekcja71StrojeUltra() {
   ok(/bramkarzMeczuZ\(listaR/.test(KM) && !/kompletyBramkarzy\(m\.kat\)/.test(KM), "mecz kadry: bramkarz rywala w swoich kompletach bramkarskich (nie w zapasowym komplecie Polski), kontrast z obiema drużynami");
 }
 
+async function sekcja80WspolczynnikiTabeleFP() {
+  console.log("\n80. 2.1.18 — P97 współczynniki UEFA z wyników gry (Annex D), P121 tabela futsalu, P136 punktacja plażowa (PZPN 2026)");
+  const W = await import("../../src/engine/generatorPucharowEuropejskich/wspolczynniki");
+  const L = await import("../../src/engine/generatorPucharowEuropejskich/losowania");
+  const D = await import("../../src/engine/generatorPucharowEuropejskich/dostep");
+  const FP = await import("../../src/engine/futsalPlaza/liga");
+  // P97 — Annex D.7: do tysięcznych, bez zaokrąglania w górę
+  ok(W.doTysiecznych(12.3459) === 12.345 && W.doTysiecznych(0.1 + 0.2) === 0.3, "Annex D.7: współczynnik do tysięcznych, obcięty (12,3459 → 12,345)");
+  // Annex D.8 — równy współczynnik: najnowszy sezon, kolejne sezony, federacja
+  const A = { k: "A", kraj: "AAA", wsp: 20, tb: [5, 8, 0, 0, 0, 10] }, B = { k: "B", kraj: "BBB", wsp: 20, tb: [6, 1, 0, 0, 0, 1] }, C = { k: "C", kraj: "CCC", wsp: 20, tb: [5, 9, 0, 0, 0, 1] };
+  ok(JSON.stringify(L.koszyki([A, B, C], 1)[0]) === JSON.stringify(["B", "C", "A"]), "rozstawienie przy równym współczynniku — Annex D.8 (najnowszy sezon, potem kolejny), nie klucz/alfabet");
+  // ranking federacji z wyników gry: sezony 2026/27 i 2027/28 z historii gry wyznaczają listę dostępu 2029/30 (Annex D.2: koniec N-2)
+  const h0: any = { kraje: {}, kluby: {}, zwyciezcy: {}, polska: {} };
+  const h1: any = { kraje: { POL: { 2026: 30, 2027: 30 } }, kluby: {}, zwyciezcy: {}, polska: {} };
+  const r0 = W.rankingDlaSezonu(h0, 2029), r1 = W.rankingDlaSezonu(h1, 2029);
+  const p0 = r0.kolejnosc.indexOf("POL") + 1, p1 = r1.kolejnosc.indexOf("POL") + 1;
+  ok(p1 < p0 && p1 === 1, `ranking federacji liczony z wyników gry: Polska ${p0}. → ${p1}. po dwóch sezonach z wynikiem 30 pkt`);
+  const ml = (n: number) => D.miejscaLigowe(n).filter((m) => m.r === "LM").length;
+  ok(ml(p1) > ml(p0), `więcej miejsc w LM w kolejnych sezonach (${ml(p0)} → ${ml(p1)}) — lista dostępu wg rankingu z gry`);
+  ok(W.rankingDlaSezonu(h0, 2026).zrodlo.includes("oficjalny") && /\(sezony .*z gry\)|w tym wyniki z gry/.test(r1.zrodlo), "2026/27 — oficjalny ranking UEFA 2025; od 2028/29 — ranking z wyników gry");
+  const hk: any = { kraje: {}, kluby: { X: { 2026: 18, 2027: 20 } }, zwyciezcy: {}, polska: {} };
+  ok(W.wspKlubu(hk, "X", "POL", 2028, [0, 0, 0, 0, 0]) === W.doTysiecznych(Math.max(38, 0.2 * W.wspKraju5(hk, "POL", 2027))), "współczynnik klubu z punktów zdobytych w grze (5 sezonów albo 20% federacji)");
+  ok(/h\.kraje\[kraj\] \?\?= \{\}\)\[r\] = wspSezonuKraju/.test(czytaj("src/engine/generatorPucharowEuropejskich/gra.ts")) && /tb: kryteriaRownegoWsp/.test(czytaj("src/engine/generatorPucharowEuropejskich/obsada.ts")), "po sezonie współczynniki sezonowe zapisane w historii (jeden silnik — 4 kariery), rozstawienia z kryteriami D.8");
+  ok(W.bonusFazyLigowej("LM", 24) === 6.25 && W.bonusFazyLigowej("LE", 24) === 0.25 && W.bonusFazyLigowej("LK", 10) === 1.875 && W.bonusFazyLigowej("LK", 25) === 0, "bonusy fazy ligowej = tabela Annex D.5");
+  // P136 — plaża: 3 / 2 / 1 / 0 (regulamin PZPN 2026 art. 8 ust. 1)
+  const m = (ga: number, gb: number, x: object = {}) => ({ a: 0, b: 1, ga, gb, data: "2026-06-01", ...x }) as any;
+  ok(JSON.stringify([FP.punktyFP("plaza", m(4, 2)), FP.punktyFP("plaza", m(5, 4, { roz: "dogr" })), FP.punktyFP("plaza", m(3, 3, { roz: "karne", karne: [2, 3] }))]) === JSON.stringify([[3, 0], [2, 0], [0, 1]]), "plaża: zwycięstwo 3 pkt, po dogrywce 2, po karnych 1, porażka 0");
+  ok(JSON.stringify(FP.punktyFP("futsal", m(2, 2))) === "[1,1]" && JSON.stringify(FP.punktyFP("futsal", m(1, 4))) === "[0,3]", "futsal: 3 / 1 / 0");
+  // pełny sezon plażowy — oba tryby kariery: brak remisów, każdy mecz rozdaje 3, 2 albo 1 pkt
+  for (const [nazwa, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const st = JSON.parse(JSON.stringify(sw)); const Lg = FP.ligaFP(st, "pEkstra", 2026, undefined);
+    Lg.wyniki = Lg.terminarz.map((k, ki) => k.map(([a, b]) => FP.symulujMecz(st, Lg, ki, a, b)));
+    const ms = Lg.wyniki.flat() as any[]; const pk = ms.map((x) => FP.punktyFP("plaza", x)); const t = FP.tabelaFP(Lg);
+    ok(ms.every((x) => FP.zwyciezcaFP(x) !== null) && pk.every(([a, b]) => [1, 2, 3].includes(a + b)) && ms.some((x) => x.roz) && ms.filter((x) => x.roz === "karne").every((x) => x.ga === x.gb && x.karne[0] !== x.karne[1]), `${nazwa}: sezon plażowy (${ms.length} meczów) — bez remisu, dogrywki i karne rozstrzygnięte (${ms.filter((x) => x.roz).length})`);
+    ok(t.reduce((a, w) => a + w.pkt, 0) === pk.reduce((a, [x, y]) => a + x + y, 0), `${nazwa}: suma punktów tabeli = punkty z meczów`);
+  }
+  // P121 — futsal: dwa kluby z równą liczbą punktów
+  const lig = (dysc: "futsal" | "plaza", terminarz: [number, number][][], wyniki: any[][]): any => ({ key: "t", kod: "x", dysc, nazwa: "t", poziom: 1, sezon: 2026, druzyny: [{ nazwa: "Zeta" }, { nazwa: "Alfa" }, { nazwa: "Beta" }], terminy: [], terminarz, wyniki });
+  const ter: [number, number][][] = [[[0, 1]], [[1, 0]], [[0, 2]], [[2, 1]]];
+  // Zeta–Alfa 1:0 i 0:3, Zeta–Beta 9:0 → Zeta i Alfa po 6 pkt? (Zeta 3+3, Alfa 3+3 z Betą)
+  const fu = lig("futsal", ter, [[m(1, 0, { a: 0, b: 1 })], [m(3, 0, { a: 1, b: 0 })], [m(9, 0, { a: 0, b: 2 })], [m(0, 1, { a: 2, b: 1 })]]);
+  const tf = FP.tabelaFP(fu); ok(tf[0].pkt === tf[1].pkt && tf[0].nazwa === "Alfa", `futsal (art. 5.2.1): po komplecie meczów bezpośrednich decyduje bilans bezpośredni (Alfa przed Zetą mimo gorszego bilansu ogólnego) — ${tf.map((w) => w.nazwa).join(", ")}`);
+  const fu2 = lig("futsal", [[[0, 1]], [[1, 0]], [[1, 2]], [[0, 2]]], [[m(1, 0, { a: 0, b: 1 })], [], [m(9, 0, { a: 1, b: 2 })], []]);
+  const tf2 = FP.tabelaFP(fu2); ok(tf2[0].pkt === tf2[1].pkt && tf2[0].nazwa === "Alfa", `futsal (art. 5.3.2): przed rewanżem mecz bezpośredni nie decyduje — bilans bramek całego cyklu (Alfa przed Zetą) — ${tf2.map((w) => w.nazwa).join(", ")}`);
+  const pl = lig("plaza", [[[0, 1]], [[0, 2]], [[1, 2]]], [[m(0, 1, { a: 0, b: 1 })], [m(10, 0, { a: 0, b: 2 })], [m(2, 2, { a: 1, b: 2, roz: "karne", karne: [1, 2] })]]);
+  const tp = FP.tabelaFP(pl); ok(tp.map((w) => w.nazwa).join() === "Alfa,Zeta,Beta" && tp[0].pkt === tp[1].pkt, `plaża (art. 8 ust. 2): przy dwóch drużynach decyduje wynik meczu bezpośredniego (Alfa przed Zetą mimo bilansu) — ${tp.map((w) => `${w.nazwa} ${w.pkt}`).join(", ")}`);
+  ok(/tabelaFP\(L\)/.test(czytaj("src/engine/futsalPlaza/widok.ts")) && /tabelaFP\(L\)/.test(czytaj("src/engine/futsalPlaza/dzien.ts")), "jedna tabela dla zakładki i końca sezonu (wszystkie kariery z halą/plażą)");
+}
+
 async function sekcja75TabeleKryteria() {
   console.log("\n75. P93/P94 — tabele: ostatnie kryterium = losowanie organu (PZPN: ostatnie kryterium regulaminów), faza ligowa UEFA — punkty dyscyplinarne (art. 18) przed współczynnikiem");
   const SW = await import("../../src/engine/swiat"); const TL = await import("../../src/engine/tabelaLosowanie");
@@ -3068,7 +3117,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [75, sekcja75TabeleKryteria]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [75, sekcja75TabeleKryteria], [80, sekcja80WspolczynnikiTabeleFP]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

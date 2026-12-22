@@ -30,7 +30,9 @@ export interface OsobaFP {
   nagrody?: { d: number; nazwa: string; dysc: Dyscyplina; sezon: string; liga: string; wart?: string }[]; // 2.1.15: nagrody indywidualne po sezonie
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
-export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; z10m?: [number, number] }
+export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; z10m?: [number, number];
+  /** plaża (P136): rozstrzygnięcie remisu — „dogr” (dogrywka 3 min) albo „karne” (wynik ga:gb to remis po dogrywce, `karne` — seria) */
+  roz?: "dogr" | "karne"; karne?: [number, number] }
 export interface LigaFP {
   key: string; kod: string; dysc: Dyscyplina; nazwa: string; poziom: number; sezon: number;
   druzyny: { nazwa: string; miasto: string; sila: number }[];
