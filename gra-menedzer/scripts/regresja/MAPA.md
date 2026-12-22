@@ -743,6 +743,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
 | 1 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
+| 2 | Komentarz: na każdym meczu duet — sprawozdawca i ekspert (wymyśleni Polacy, stałe DNA i charakter), rozmowa, napisy z oznaczeniem mówiącego, dwa profile głosu… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
 
 ## 2.1.16 (20.12.2026)
 

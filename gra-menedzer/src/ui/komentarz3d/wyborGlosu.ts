@@ -28,17 +28,31 @@ export function ocenGlos<G extends GlosSystemowy>(g: G): OcenaGlosu<G> {
   return { glos: g, punkty: p, jakosc, meski };
 }
 
+/** Polskie głosy z listy, od najlepszego. */
+export function rankingGlosow<G extends GlosSystemowy>(lista: readonly G[]): OcenaGlosu<G>[] {
+  return lista.filter((g) => (g.lang ?? "").toLowerCase().replace("_", "-").startsWith("pl")).map(ocenGlos).sort((a, b) => b.punkty - a.punkty);
+}
 /** Najlepszy polski głos z listy (null: brak polskiego — tylko napisy). */
 export function wybierzGlos<G extends GlosSystemowy>(lista: readonly G[]): OcenaGlosu<G> | null {
-  const pl = lista.filter((g) => (g.lang ?? "").toLowerCase().replace("_", "-").startsWith("pl"));
-  if (!pl.length) return null;
-  return pl.map(ocenGlos).sort((a, b) => b.punkty - a.punkty)[0];
+  return rankingGlosow(lista)[0] ?? null;
+}
+/**
+ * Głosy duetu (K1, etap A): sprawozdawca dostaje najlepszy polski głos; ekspert — drugi, o ile jest tej samej jakości
+ * (np. dwa głosy „Natural” w Edge), inaczej ten sam głos. Dwie osoby i tak brzmią inaczej: każda ma własny profil mowy
+ * (tempo i wysokość z DNA, `parametryWypowiedzi`), więc nawet na telefonie z jednym polskim głosem duet jest rozróżnialny.
+ */
+export function glosyDuetu<G extends GlosSystemowy>(lista: readonly G[]): [OcenaGlosu<G>, OcenaGlosu<G>] | null {
+  const r = rankingGlosow(lista);
+  if (!r.length) return null;
+  const drugi = r.find((o, i) => i > 0 && o.jakosc === r[0].jakosc && o.glos.name !== r[0].glos.name);
+  return [r[0], drugi ?? r[0]];
 }
 
-/** Parametry wypowiedzi: tempo i wysokość z emocji (gol szybciej i wyżej), męski ton dla głosu damskiego tylko lekko niżej. */
-export function parametryWypowiedzi(o: OcenaGlosu | null, emocja: number, tempoUzytkownika = 1): { rate: number; pitch: number } {
+/** Parametry wypowiedzi: tempo i wysokość z emocji (gol szybciej i wyżej), męski ton dla głosu damskiego tylko lekko niżej.
+ *  `mowa` — profil mówiącego z duetu (tempo i ton z DNA osoby; ekspert wolniej i niżej niż sprawozdawca). */
+export function parametryWypowiedzi(o: OcenaGlosu | null, emocja: number, tempoUzytkownika = 1, mowa: { tempo: number; ton: number } = { tempo: 1, ton: 1 }): { rate: number; pitch: number } {
   const e = Math.max(0, Math.min(1, emocja));
-  const rate = (1.04 + e * 0.16) * tempoUzytkownika; // sprawozdawca mówi żwawo; gol ~1,2×
-  const pitch = (o?.meski === false ? 0.94 : 1) * (0.98 + e * 0.12);
+  const rate = (1.04 + e * 0.16) * tempoUzytkownika * mowa.tempo; // sprawozdawca mówi żwawo; gol ~1,2×
+  const pitch = (o?.meski === false ? 0.94 : 1) * (0.98 + e * 0.12) * mowa.ton;
   return { rate: Math.max(0.7, Math.min(1.6, rate)), pitch: Math.max(0.6, Math.min(1.5, pitch)) };
 }

@@ -3,12 +3,24 @@
 // zmiana, przerwa, koniec — a w ciszy wynik, minuta i atmosfera stadionu wg szczebla (klasa C … Ekstraklasa, puchary UEFA).
 // Rytm jak u żywego sprawozdawcy: ważne chwile zawsze i od razu, drobiazgi tylko w ciszy (priorytety i odstępy), bez
 // powtórek (bezPowtorzen). Czysty moduł (bez DOM) — wspólny dla kariery menedżera i zawodnika; testuje go tester CLI.
+// K1 (DUET): każdy mecz komentują DWIE osoby (duet/): sprawozdawca prowadzi akcję, ekspert po ważnych chwilach ocenia,
+// dopowiada i czasem się spiera; w ciszy rozmawiają (pytanie → odpowiedź, zgoda albo spór). Cechy charakteru osób
+// (temperament, odwaga ocen, gadatliwość, wiedza taktyczna, humor, obiektywizm, rodowód eksperta) decydują o doborze zdań.
+// Wnioski eksperta („częściej pod bramką rywala”) liczone wyłącznie ze zdarzeń silnika (okazje i strzały stron).
 import { dopKlubu } from "../../engine/odmiana";
 import { bierOsoby, dopOsoby, narzOsoby } from "../../engine/odmiana";
 import { krotkaNazwa } from "../../engine/generatorTransmisji/kontekst";
 import type { Strona, Zdarzenie3D } from "../three/zdarzenia3d";
 import { BezPowtorzen, type Pola } from "./bezPowtorzen";
 import { FRAZY, type KategoriaFrazy } from "./frazy";
+import { FRAZY_DUETU, type KategoriaDuetu } from "./frazyDuetu";
+import { duetMeczu, type DuetKomentatorow, type OsobaKomentatora, type RolaKomentatora } from "./duet";
+
+/** Kategoria zdania: zdania sprawozdawcy (frazy.ts), kwestie duetu (frazyDuetu.ts) i własne powiedzonka osoby. */
+export type KategoriaKomentarza = KategoriaFrazy | KategoriaDuetu | "powiedzonko";
+const PULE: Record<KategoriaFrazy | KategoriaDuetu, readonly string[]> = { ...FRAZY, ...FRAZY_DUETU };
+/** Pierwsza osoba czasu przeszłego dla mówiącej kobiety („widziałem” → „widziałam”). */
+const wRodzaju = (t: string, plec: "M" | "K") => (plec === "K" ? t.replace(/(\p{L})łem\b/gu, "$1łam") : t);
 
 export interface OsobaKomentarza { imie: string; nazwisko: string; kraj?: string; strona: Strona; bramkarz?: boolean }
 export interface KontekstKomentarza {
@@ -22,11 +34,16 @@ export interface KontekstKomentarza {
   /** asystenci z chorągiewkami (od klasy okręgowej w górę) */
   liniowi?: boolean;
   ziarno: number;
+  /** duet komentatorów meczu (duet/przydzial: duetMeczu); brak → przydział z drużyn i szczebla (zawsze 2 osoby) */
+  duet?: DuetKomentatorow;
   /** stan meczu na starcie widoku (wznowienie) */
   gd?: number; gg?: number; min?: number; polowa?: number;
 }
 export interface Wypowiedz {
-  tekst: string; kat: KategoriaFrazy;
+  tekst: string; kat: KategoriaKomentarza;
+  /** kto mówi (K1: duet) — napisy z oznaczeniem i osobny profil głosu. Komentator wypełnia zawsze; brak (próbka głosu
+   *  w ustawieniach) = sprawozdawca z domyślnym profilem mowy. */
+  mowca?: RolaKomentatora; osoba?: OsobaKomentatora;
   /** 0–10: 10 gol, 9 karny/czerwona/okresy gry, 7 parada/słupek, 5 okazja, 1 podanie, 0,5 cisza */
   prio: number;
   /** 0–1 — tempo i wysokość głosu, wyróżnienie napisu */
@@ -52,12 +69,17 @@ export class Komentator {
   private czekajace: { t: number; f: () => void }[] = []; private ruszyl = -1e9;
   private krotkie: { dom: string; gosc: string };
   /** licznik wypowiedzi wg kategorii (tester, diagnostyka) */
-  readonly statystyka: Partial<Record<KategoriaFrazy, number>> = {};
+  readonly statystyka: Partial<Record<KategoriaKomentarza, number>> = {};
+  /** duet tego meczu (2 osoby, stałe dla gospodarza i rozgrywek) */
+  readonly duet: DuetKomentatorow;
+  /** okazje i strzały stron (cały mecz i bieżąca połowa) — podstawa wniosków eksperta */
+  private akcje = { dom: 0, gosc: 0 }; private akcjePol = { dom: 0, gosc: 0 };
 
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
     this.los = new BezPowtorzen(k.ziarno);
     this.gd = k.gd ?? 0; this.gg = k.gg ?? 0; this.min = k.min ?? 0; this.polowa = k.polowa ?? 1;
     this.krotkie = { dom: krotkaNazwa(k.druzyny.dom, k.druzyny.gosc), gosc: krotkaNazwa(k.druzyny.gosc, k.druzyny.dom) };
+    this.duet = k.duet ?? duetMeczu({ dom: k.druzyny.dom, gosc: k.druzyny.gosc, poziom: k.poziom, rozgrywki: k.uefa ? "uefa" : "liga" });
   }
 
   // ——— pola zdań ———
@@ -75,18 +97,54 @@ export class Komentator {
   private wspolne(): Pola { return { w: this.wynik, min: String(Math.max(1, this.min)) }; }
 
   /** Mówi (o ile wolno teraz): kategoria → zdanie z worka; `pola` — nazwiska i drużyny. */
-  private powiedz(kat: KategoriaFrazy, prio: number, emocja: number, t: number, pola: Pola, wymus = false): boolean {
+  private powiedz(kat: KategoriaKomentarza, prio: number, emocja: number, t: number, pola: Pola, wymus = false, o: { mowca?: RolaKomentatora; wazna?: number } = {}): boolean {
     const odT = (t - this.ostT) / 1000;
     if (!wymus) {
       if (prio < 7 && odT < odstep(prio)) return false;
       if (prio < 7 && (t - this.ostWazneT) / 1000 < 3.5) return false; // po golu/paradzie chwila oddechu
     }
-    const tekst = this.los.wybierz(kat, FRAZY[kat], { ...this.wspolne(), ...pola }, wymus || prio >= 7);
-    if (!tekst) return false;
+    const mowca = o.mowca ?? "sprawozdawca", osoba = this.duet[mowca];
+    const pula = kat === "powiedzonko" ? osoba.powiedzonka : PULE[kat];
+    const surowy = this.los.wybierz(kat === "powiedzonko" ? `powiedzonko:${mowca}` : kat, pula, { ...this.wspolne(), ...pola }, wymus || prio >= 7);
+    if (!surowy) return false;
+    const tekst = wRodzaju(surowy, osoba.plec);
     this.ostT = t; this.ostPrio = prio; if (prio >= 7) this.ostWazneT = t;
     this.statystyka[kat] = (this.statystyka[kat] ?? 0) + 1;
-    this.wyjscie({ tekst, kat, prio, emocja, t, wazna: prio >= 9 ? 7000 : prio >= 6 ? 3500 : 2200 });
+    // temperament: wybuchowy sprawozdawca mówi przy emocjach szybciej i wyżej, spokojny ekspert — łagodniej
+    const tem = osoba.cechy.temperament / 20, em = Math.max(0, Math.min(1, mowca === "sprawozdawca" ? emocja * (0.85 + tem * 0.3) : emocja * (0.6 + tem * 0.3)));
+    this.wyjscie({ tekst, kat, prio, emocja: em, t, wazna: o.wazna ?? (prio >= 9 ? 7000 : prio >= 6 ? 3500 : 2200), mowca, osoba });
     return true;
+  }
+
+  // ——— duet: ekspert i rozmowa ———
+  private get eks() { return this.duet.ekspert.cechy; }
+  private get spr() { return this.duet.sprawozdawca.cechy; }
+  /** Strona z wyraźną przewagą okazji i strzałów (≥ 3 więcej i 1,6×) — tylko z policzonych zdarzeń silnika. */
+  private przewaga(polowa = false): Strona | undefined {
+    const a = polowa ? this.akcjePol : this.akcje;
+    if (a.dom - a.gosc >= 3 && a.dom >= a.gosc * 1.6) return "dom";
+    if (a.gosc - a.dom >= 3 && a.gosc >= a.dom * 1.6) return "gosc";
+    return undefined;
+  }
+  /** Ekspert zabiera głos po `ms`: pierwsza kategoria z listy, którą da się wypełnić. Szansa rośnie z gadatliwością. */
+  private ekspert(t: number, ms: number, kandydaci: (KategoriaKomentarza | false | undefined)[], pola: Pola, szansa: number, emocja = 0.4) {
+    const p = Math.min(1, szansa * (0.6 + (this.eks.gadatliwosc / 20) * 0.8));
+    if (p < 1 && !this.los.szansa(p)) return;
+    this.pozniej(t, ms, () => {
+      const t2 = t + ms;
+      for (const kat of kandydaci) if (kat && this.powiedz(kat, 6.5, emocja, t2, pola, true, { mowca: "ekspert", wazna: 9000 })) { this.poEksperta(kat, t2, pola); return; }
+    });
+  }
+  /** Rozmowa po słowach eksperta: sprawozdawca przytakuje albo się spiera (chemia duetu, odwaga), ekspert czasem ripostuje. */
+  private poEksperta(kat: KategoriaKomentarza, t: number, pola: Pola) {
+    const ostra = kat === "eKartkaSpor" || kat === "ePudloKrytyka" || kat === "eGolKrytyka" || kat === "eOdpowiedz" || kat === "ePrzewaga" || kat === "eCiszaTaktyka";
+    const ch = this.duet.chemia;
+    if (ostra && ch < 0.4 && this.los.szansa(0.25 + this.spr.odwaga / 80)) {
+      this.pozniej(t, 2600, () => {
+        if (!this.powiedz("sSpor", 6, 0.35, t + 2600, pola, true, { wazna: 7000 })) return;
+        if (this.los.szansa(0.5 + this.eks.odwaga / 60)) this.pozniej(t + 2600, 2400, () => { this.powiedz("eRiposta", 6, 0.35, t + 5000, pola, true, { mowca: "ekspert", wazna: 7000 }); });
+      });
+    } else if (ch >= 0.55 && this.los.szansa(0.2)) this.pozniej(t, 2400, () => { this.powiedz("sZgoda", 6, 0.25, t + 2400, pola, true, { wazna: 6000 }); });
   }
   private pozniej(t: number, ms: number, f: () => void) { this.czekajace.push({ t: t + ms, f }); }
 
@@ -99,9 +157,14 @@ export class Komentator {
         this.min = z.min; this.polowa = z.polowa; if (z.min >= 1 && this.ruszyl < -1e8) this.ruszyl = t - 12000; // wznowienie w trakcie meczu
         // wynik z minuty dopiero, gdy 3D nie pokazało gola (B18: gol w silniku wyprzedza animację) — dwie minuty z rzędu
         if (z.gd + z.gg > this.gd + this.gg) { if (++this.nadmiar >= 2) { this.gd = z.gd; this.gg = z.gg; this.nadmiar = 0; } } else { this.gd = z.gd; this.gg = z.gg; this.nadmiar = 0; }
-        if (z.wazne === "przerwa" && t - this.ostPrzerwa > 60000) { this.ostPrzerwa = t; this.gd = z.gd; this.gg = z.gg; this.powiedz("przerwa", 9, 0.4, t, {}, true); }
+        if (z.wazne === "przerwa" && t - this.ostPrzerwa > 60000) {
+          this.ostPrzerwa = t; this.gd = z.gd; this.gg = z.gg; this.powiedz("przerwa", 9, 0.4, t, {}, true);
+          const pw = this.przewaga(true); // analiza eksperta w przerwie: wynik z silnika, przewaga z policzonych akcji połowy
+          this.ekspert(t, 3200, [pw && "ePrzerwaPrzewaga", "ePrzerwa"], this.druzynaPola(pw), 1, 0.3);
+          this.akcjePol = { dom: 0, gosc: 0 };
+        }
         else if (z.wazne === "koniec") { this.gd = z.gd; this.gg = z.gg; this.koniec(t); }
-        else if (nowaPolowa && z.polowa === 2 && stara === 1) this.powiedz("drugaPolowa", 8, 0.4, t, {}, true);
+        else if (nowaPolowa && z.polowa === 2 && stara === 1) { this.akcjePol = { dom: 0, gosc: 0 }; this.powiedz("drugaPolowa", 8, 0.4, t, {}, true); }
         else if (nowaPolowa && z.polowa === 3) this.powiedz("dogrywka", 8, 0.5, t, {}, true);
         return;
       }
@@ -114,7 +177,7 @@ export class Komentator {
         const s = z.strona, poprz = this.ostKopiacy;
         const zmiana = !!s && !!poprz.strona && poprz.strona !== s && t - poprz.t < 6000;
         this.ostKopiacy = { id: z.kto, strona: s, t };
-        if (z.rodzaj === "strzal") { this.ostStrzelec = { id: z.kto, strona: s, t }; return; } // strzał komentujemy po wyniku (obok, parada, słupek, gol)
+        if (z.rodzaj === "strzal") { this.ostStrzelec = { id: z.kto, strona: s, t }; if (s) { this.akcje[s]++; this.akcjePol[s]++; } return; } // strzał komentujemy po wyniku (obok, parada, słupek, gol)
         if (s && this.seria.strona === s) this.seria.n++; else this.seria = { strona: s ?? "", n: 1, powiedziane: false };
         const pola = { ...this.osobaPola("k", z.kto), ...(z.doKogo !== z.kto ? this.osobaPola("c", z.doKogo) : {}), ...this.druzynaPola(s) };
         if (zmiana && z.rodzaj !== "wybicie" && this.los.szansa(0.3)) { this.powiedz("odbior", 3, 0.35, t, pola); return; }
@@ -126,13 +189,15 @@ export class Komentator {
       }
       case "okazja":
         if (t - this.ostOkazja < 6000) return;
+        if (z.strona) { this.akcje[z.strona]++; this.akcjePol[z.strona]++; }
         if (this.powiedz("okazja", 5, 0.65, t, { ...this.osobaPola("k", z.kto), ...this.druzynaPola(z.strona) })) this.ostOkazja = t;
         return;
       case "kontakt":
         if ((z.powierzchnia === "slupek" || z.powierzchnia === "poprzeczka") && z.v > 4 && t - this.ostSlupek > 4000) {
           this.ostSlupek = t;
           const st = t - this.ostStrzelec.t < 5000 ? this.ostStrzelec : this.ostKopiacy;
-          this.powiedz(z.powierzchnia, 7, 0.85, t, { ...this.osobaPola("k", st.id), ...this.druzynaPola(st.strona) });
+          const pola = { ...this.osobaPola("k", st.id), ...this.druzynaPola(st.strona) };
+          if (this.powiedz(z.powierzchnia, 7, 0.85, t, pola)) this.ekspert(t, 2600, ["eSlupek"], pola, 0.4, 0.5);
         }
         return;
       case "odcinek": this.odcinek(z, t); return;
@@ -140,7 +205,12 @@ export class Komentator {
       case "kartka": {
         const o = this.k.osoba(z.kto), s = z.strona ?? o?.strona;
         if (z.sztab) { this.powiedz("kartkaSztab", 4, 0.4, t, this.druzynaPola(s)); return; }
-        this.powiedz(z.kolor === "czerwona" ? "czerwona" : "zolta", z.kolor === "czerwona" ? 9 : 6, z.kolor === "czerwona" ? 0.75 : 0.4, t, { ...this.osobaPola("k", z.kto), ...this.druzynaPola(s) }, z.kolor === "czerwona");
+        const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(s) }, cz = z.kolor === "czerwona";
+        if (this.powiedz(cz ? "czerwona" : "zolta", cz ? 9 : 6, cz ? 0.75 : 0.4, t, pola, cz)) {
+          // ekspert ocenia kartkę: odważny i w słabo zgranym duecie częściej się nie zgadza (opinia postaci, nie przepis)
+          if (cz) this.ekspert(t, 3000, ["eCzerwona"], pola, 0.8, 0.5);
+          else this.ekspert(t, 2400, [this.eks.odwaga >= 14 && this.los.szansa(0.3) && "eKartkaSpor", "eKartka"], pola, 0.28);
+        }
         return;
       }
       case "zmiana":
@@ -155,25 +225,27 @@ export class Komentator {
     switch (z.zd) {
       case "strzal": {
         const daleko = (z.dystans ?? 0) > 19;
-        this.powiedz(daleko ? "strzalDaleko" : "strzal", 6, 0.55, t, { ...this.osobaPola("k", strzelec.id), ...this.druzynaPola(sAtak) });
+        const pola = { ...this.osobaPola("k", strzelec.id), ...this.druzynaPola(sAtak) };
+        if (this.powiedz(daleko ? "strzalDaleko" : "strzal", 6, 0.55, t, pola)) this.ekspert(t, 2300, [this.eks.odwaga >= 13 && this.los.szansa(0.5) && "ePudloKrytyka", "ePudlo"], pola, 0.24);
         return;
       }
       case "obrona": {
         const obr = sAtak ? przeciwna(sAtak) : undefined;
         const gkId = z.kto && this.k.osoba(z.kto)?.bramkarz ? z.kto : obr ? this.k.bramkarz(obr) : undefined;
-        this.powiedz("obrona", 7, 0.7, t, { ...this.osobaPola("k", strzelec.id), ...this.osobaPola("gk", gkId), ...this.druzynaPola(sAtak) });
+        const pola = { ...this.osobaPola("k", strzelec.id), ...this.osobaPola("gk", gkId), ...this.druzynaPola(sAtak) };
+        if (this.powiedz("obrona", 7, 0.7, t, pola)) this.ekspert(t, 2400, [this.duet.ekspert.rodowod === "bylyBramkarz" && this.los.szansa(0.6) && "eObronaBramkarz", "eObrona"], pola, 0.34);
         return;
       }
       case "slupek": // słupek z fizyki (kontakt) zwykle pierwszy; gdy kontaktu nie było (piłka po torze) — po chwili z odcinka
         this.pozniej(t, 450, () => { if (t - this.ostSlupek > 3000) { this.ostSlupek = t; this.powiedz("slupek", 7, 0.85, t + 450, { ...this.osobaPola("k", strzelec.id), ...this.druzynaPola(sAtak) }); } });
         return;
-      case "faul": this.powiedz("faul", 4, 0.4, t, { ...this.osobaPola("k", z.kto), ...this.druzynaPola(z.strona) }); return;
+      case "faul": { const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(z.strona) }; if (this.powiedz("faul", 4, 0.4, t, pola)) this.ekspert(t, 2000, ["eFaul"], pola, 0.07); return; }
       case "wolny": {
         const blisko = (z.dystans ?? 99) < 30;
         this.powiedz(blisko ? "wolnyBlisko" : "wolny", blisko ? 5 : 3, blisko ? 0.5 : 0.3, t, this.druzynaPola(z.strona));
         return;
       }
-      case "karny": this.powiedz("karny", 9, 0.85, t, this.druzynaPola(z.strona), true); return;
+      case "karny": if (this.powiedz("karny", 9, 0.85, t, this.druzynaPola(z.strona), true)) this.ekspert(t, 2200, ["eKarny"], this.druzynaPola(z.strona), 0.5, 0.6); return;
       case "rozny": this.powiedz("rozny", 3, 0.35, t, this.druzynaPola(z.strona)); return;
       case "aut": if (this.los.szansa(0.15)) this.powiedz("aut", 0.8, 0.15, t, this.druzynaPola(z.strona)); return;
       case "spalony": this.powiedz(this.k.liniowi === false ? "spalonyBezLiniowych" : "spalony", 4, 0.35, t, this.osobaPola("k", z.poprzedni ?? z.kto)); return;
@@ -185,8 +257,20 @@ export class Komentator {
     this.gd = z.gd; this.gg = z.gg; this.min = z.min; this.nadmiar = 0;
     const n = z.kto ? (this.gole.get(z.kto) ?? 0) + 1 : 0; if (z.kto) this.gole.set(z.kto, n);
     const pola = { ...this.osobaPola("k", z.kto), ...this.osobaPola("gk", this.k.bramkarz(przeciwna(z.strona))), ...this.druzynaPola(z.strona) };
-    const kat: KategoriaFrazy = !pola.k ? "golBez" : n === 3 ? "hattrick" : n === 2 ? "dublet" : z.karny ? "golKarny" : z.glowka ? "golGlowka" : z.dystans > 20 ? "golDaleko" : "gol";
-    this.powiedz(kat, 10, 1, t, pola, true);
+    let kat: KategoriaKomentarza = !pola.k ? "golBez" : n === 3 ? "hattrick" : n === 2 ? "dublet" : z.karny ? "golKarny" : z.glowka ? "golGlowka" : z.dystans > 20 ? "golDaleko" : "gol";
+    let emocja = 1;
+    // charakter sprawozdawcy: mało obiektywny „trzyma” z gospodarzami (gol gości chłodniej), wybuchowy krzyczy
+    if (kat === "gol" && this.spr.obiektywizm <= 7 && this.los.szansa(0.6)) { kat = z.strona === "dom" ? "golSwoi" : "golGosciChlodno"; if (z.strona !== "dom") emocja = 0.6; }
+    else if (kat === "gol" && this.spr.temperament >= 15 && this.los.szansa(0.5)) kat = "golKrzyk";
+    if (!this.powiedz(kat, 10, emocja, t, pola, true) && kat !== "gol") this.powiedz("gol", 10, emocja, t, pola, true);
+    if (this.los.szansa(0.1 + this.spr.temperament / 100)) this.pozniej(t, 1400, () => { this.powiedz("powiedzonko", 9, 0.8, t + 1400, {}, true, { wazna: 6000 }); });
+    // ekspert po golu: krytyka obrony (odwaga), oko byłego bramkarza, rodzaj gola, taktyka (wiedza), emocje (temperament)
+    const e = this.eks, rodBr = this.duet.ekspert.rodowod === "bylyBramkarz";
+    this.ekspert(t, 5200, [
+      e.odwaga >= 13 && this.los.szansa(0.35) && "eGolKrytyka", rodBr && this.los.szansa(0.45) && "eGolBramkarz",
+      z.karny && "eGolKarny", z.glowka && "eGolGlowka", z.dystans > 20 && "eGolDaleko",
+      e.wiedzaTaktyczna >= 13 && this.los.szansa(0.45) && "eGolTaktyka", e.temperament >= 14 && this.los.szansa(0.5) && "eGolEmocja", "eGol",
+    ], pola, 0.75, 0.6);
     // dopowiedzenie po 2,8 s: asysta albo wynik (prowadzenie / wyrównanie / kontakt)
     const roznica = z.strona === "dom" ? z.gd - z.gg : z.gg - z.gd;
     this.pozniej(t, 2800, () => {
@@ -198,7 +282,10 @@ export class Komentator {
 
   private koniec(t: number) {
     const r = this.gd - this.gg;
-    this.powiedz(r === 0 ? "koniecRemis" : "koniecWygrana", 9, 0.6, t, this.druzynaPola(r >= 0 ? "dom" : "gosc"), true);
+    const wyg: Strona = r >= 0 ? "dom" : "gosc";
+    if (!this.powiedz(r === 0 ? "koniecRemis" : "koniecWygrana", 9, 0.6, t, this.druzynaPola(wyg), true)) return;
+    const pw = this.przewaga();
+    this.ekspert(t, 3400, r === 0 ? [!pw && "eKoniecRemis", "eKoniec"] : [pw === wyg && "eKoniecZasluzone", "eKoniec"], this.druzynaPola(wyg), 1, 0.35);
   }
 
   /** Zegar (≈ 4 Hz z widoku): odłożone dopowiedzenia i komentarz w ciszy. */
@@ -213,6 +300,18 @@ export class Komentator {
       kat = this.k.derby && this.los.szansa(0.4) ? "ciszaDerby" : this.k.uefa ? "ciszaUefa"
         : this.k.widzow > 0 && zap < 0.2 && this.k.pojemnosc > 2000 ? "ciszaPuste"
         : this.k.poziom >= 7 || this.k.widzow < 400 ? "ciszaNiskie" : zap > 0.8 && this.k.widzow > 5000 ? "ciszaPelne" : "ciszaSrednie";
+    }
+    // rozmowa w ciszy: pytanie sprawozdawcy i odpowiedź eksperta albo uwaga eksperta (taktyka, humor, derby, powiedzonko)
+    if (kat !== "koncowka" && this.los.szansa(0.25 + this.eks.gadatliwosc / 50)) {
+      const pw = this.przewaga(), e = this.eks;
+      if (this.los.szansa(0.4)) {
+        if (this.powiedz("sPytanie", 0.5, 0.2, t, {})) this.ekspert(t, 2300, [pw && "ePrzewaga", "eOdpowiedz"], this.druzynaPola(pw), 1, 0.3);
+        return;
+      }
+      const kand: (KategoriaKomentarza | false)[] = [!!this.k.derby && this.los.szansa(0.4) && "eCiszaDerby", this.los.szansa(0.12) && "powiedzonko",
+        e.humor >= 13 && this.los.szansa(0.4) && "eCiszaHumor", e.wiedzaTaktyczna >= 13 && this.los.szansa(0.5) && "eCiszaTaktyka", !!pw && this.los.szansa(0.5) && "ePrzewaga", "eCisza"];
+      for (const kk of kand) if (kk && this.powiedz(kk, 0.5, 0.2, t, this.druzynaPola(pw), false, { mowca: "ekspert" })) { this.poEksperta(kk, t, this.druzynaPola(pw)); return; }
+      return;
     }
     if (!this.powiedz(kat, 0.5, 0.15, t, {})) this.powiedz("cisza", 0.5, 0.15, t, {});
   }
