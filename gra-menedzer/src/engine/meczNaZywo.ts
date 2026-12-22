@@ -759,7 +759,7 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
     // 2.1.10: charakter — średni mnożnik zawodników na boisku (jak suma szans indywidualnych w meczu w tle) i waga wyboru ukaranego
     const chMn = z.naBoisku.reduce((a, id) => a + (s.zawodnicy[id] ? mnoznikKartekCharakteru(s.zawodnicy[id]) * wplywStylu(s.zawodnicy[id]).kartki : 1), 0) / z.naBoisku.length * fRyw; // 2.1.11: + styl gry i faule wymuszane przez rywala
     if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn)) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * mnoznikKartekCharakteru(p) * wplywStylu(p).kartki * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
+      const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej * zSzczebla(KAL.kartkiNaZywo.ostroznoscSzczebla, m.poziom) : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * mnoznikKartekCharakteru(p) * wplywStylu(p).kartki * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
       // P8 (Przepis 12): pełna lista powodów napomnień — ten sam model co mecz symulowany (engine/przepisyIfab/sytuacje)
       const roz = z === m.dom ? m.gd - m.gg : m.gg - m.gd;

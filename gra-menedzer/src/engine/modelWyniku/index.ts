@@ -64,7 +64,8 @@ export function xgSil(atak: number, obronaRywala: number, poziom: number, skalaN
  *  (scripts/model-wyniku/symulator.ts --model oba) tak, by oba silniki dawały te same rozkłady wyników. */
 // P114/P52: trener AI na żywo robi tyle zmian co w meczu symulowanym (silnikSymulacja/planZmian) — świeże nogi dawały ~+4,5% goli;
 // korekta ×0,958 (pomiar A/B na 400 meczów, szczeble 1, 2 i 5), by rozkład goli meczu na żywo został bez zmian.
-export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.824, 0.805, 0.814, 0.747, 0.766, 0.728, 0.766, 0.728, 0.757] as number[] };
+// 2.1.19: III liga ×1,065, V liga ×1,085, klasa A ×0,975 — gole na żywo = szybki model tła na tym szczeblu (symulator sezonów).
+export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.824, 0.805, 0.814, 0.795, 0.766, 0.79, 0.766, 0.71, 0.757] as number[] };
 export const korektaNaZywo = (poziom: number) => NA_ZYWO.korekta[Math.max(0, Math.min(8, Math.round(poziom) - 1))];
 
 /** Atut własnego boiska szczebla (neutralny teren = 1). */

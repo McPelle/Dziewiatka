@@ -44,6 +44,7 @@ export interface KalibracjaSilnika {
     czerwonaNaMinute: number;
     /** Waga wyboru zawodnika JUŻ z żółtą kartką do kolejnego faulu z kartką (gra ostrożniej) — wcześniej 1. */
     ostroznoscPoZoltej: number;
+    ostroznoscSzczebla: readonly number[];
   };
   urazy: {
     /** Szansa urazu meczowego na drużynę na mecz (przed mnożnikami boiska/pogody/sztabu) — wcześniej 0.09. UEFA ECIS:
@@ -113,6 +114,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
     zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
     czerwonaNaMinute: 0.00052, // P52: bezpośrednie czerwone jak w meczu symulowanym (czerwonaBezposrednia × szczebel) — było 0,0003 (o ~45% mniej)
     ostroznoscPoZoltej: 0.25,
+    ostroznoscSzczebla: [0.9, 1.1, 1.2, 1.3, 1.6, 1.7, 2.2, 2.3, 2.4], // 2.1.19: druga żółta na żywo jak w meczu symulowanym na każdym szczeblu (pomiar 300 meczów/szczebel; niżej mniej żółtych → rzadziej ten sam ukarany)
   },
   urazy: {
     meczBaza: 0.18,
