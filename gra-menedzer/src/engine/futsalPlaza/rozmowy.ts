@@ -35,6 +35,13 @@ const G: Gramatyka = {
     "[Gala na koniec sezonu|Wyróżnienie po sezonie|Podsumowanie rozgrywek] — {imie}: {nagroda} ({liga}, {wart}). [Statuetka trafia na półkę obok medali|Klub macierzysty gratuluje w mediach społecznościowych|W szatni klubu 11-osobowego oklaski].",
     "{nagroda} dla {imie}! [{liga} — {wart}.|{wart} w rozgrywkach: {liga}.] [„Hala nauczyła mnie więcej, niż myślałem” — mówi po odebraniu nagrody|Trener drużyny mówi krótko: „zasłużył”|Lokalna gazeta daje to na pierwszą stronę działu sportowego].",
   ],
+  puchar_mecz: [
+    "{puchar}, {runda}: {druzyna} — {rywal} {wynik}. [{imie} w składzie|{imie} na parkiecie od pierwszej minuty|{imie} wchodzi z ławki].",
+    "[Mecz pucharowy|Puchar!] {runda} — {druzyna} {wynik} z drużyną {rywal}. [W pucharze nie ma jutra|Jeden mecz, wszystko albo nic|Trybuny pełniejsze niż w lidze] — {imie} [gra całą rundę|dokłada swoje].",
+  ],
+  puchar_odpada: ["[Koniec przygody z pucharem|Puchar się skończył]: {druzyna} odpada ({runda}). {imie}: [„w lidze się odkujemy”|„szkoda, było blisko”|cisza w szatni]."],
+  puchar_final: ["[Srebro w pucharze|Finał przegrany, ale medal zostaje]: {druzyna} — {miejsce}. miejsce, {puchar}. {imie} [ma pierwszy medal pucharowy|przeżywa każdą akcję jeszcze raz]."],
+  puchar_zdobyty: ["[PUCHAR!|Trofeum jest nasze!] {druzyna} zdobywa: {puchar}. {imie} [unosi puchar nad głową|tańczy z kolegami na środku boiska|dzwoni do domu jeszcze w szatni]."],
   dolacza: ["{imie} [dołącza do drużyny {druzyna}|podpisuje deklarację gry w drużynie {druzyna}] ({liga}) — [pierwszy trening w {miasto}|zbiórka w hali w {miasto}|zgrupowanie w {miasto}]."],
 };
 function sl(x: Record<string, WartoscSlotu>): Record<string, WartoscSlotu> { return x; }

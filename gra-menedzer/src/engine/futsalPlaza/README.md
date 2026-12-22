@@ -45,9 +45,38 @@ reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „H
 - Przepisy FIFA (futsal): 5 fauli drużyny na połowę bez kary; od 6. faulu rywal wykonuje rzut z drugiego punktu karnego (10 m) bez muru. Przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala.
 - Model (FAULE_FP): średnia fauli na połowę, skuteczność rzutu z 10 m, liczba przekroczeń 4 sekund i szansa gola z pośredniego; słabsza drużyna fauluje częściej. Osobny los (losFP "faule"). Nie dotyczy plaży.
 
+## Puchar Polski — futsal (H1) i piłka plażowa (H3) (2.1.17, wersja streszczona)
+Moduł `puchar.ts`, wołany codziennie z `futsalPlazaDnia` (zawsze symulowane, ten sam kod w 4 karierach). Rozgrywki toczą
+się w tle (losowania, wyniki, drabinka); osoba, której drużyna gra, dostaje wpisy w raporcie dnia, a w zakładce
+„Hala i plaża” widzi etap, ścieżkę drużyny i finał. Zdobywca i finalista (plaża: także 3. miejsce) — wpis w gablocie.
+Osobny los (losFP "pucharFP"); mecze lig (`symulujMecz`, "czerwona", "faule") bez zmian.
+
+Futsal — organizator i format (Regulamin Rozgrywek o Puchar Polski w Futsalu Mężczyzn na sezon 2025/2026 i następne,
+uchwała Zarządu PZPN nr II/29 z 11.08.2025):
+- Etap I — wojewódzkie ZPN (własne regulaminy), wyłania 16 zdobywców (po jednym z ZPN).
+- Etap II — PZPN: I runda — 32 drużyny II ligi + 16 zdobywców z ZPN, losowanie w 4 makroregionach (I: mazowieckie, łódzkie,
+  warmińsko-mazurskie, podlaskie; II: zachodniopomorskie, pomorskie, kujawsko-pomorskie, wielkopolskie; III: śląskie,
+  dolnośląskie, opolskie, lubuskie; IV: świętokrzyskie, lubelskie, podkarpackie, małopolskie).
+- 1/32 finału — 24 zwycięzców + 24 drużyny I ligi + 16 Futsal Ekstraklasy (makroregiony); 1/16 i 1/8 — losowanie
+  północ/południe; 1/4 — bez podziału. Jeden mecz, gospodarz — drużyna niższej klasy (ta sama klasa — wylosowana pierwsza);
+  remis → dogrywka 2×5 min → rzuty karne.
+- 1/2 i finał — dwumecz: punkty (3/1/0), bilans bramek, dogrywka 2×5 min, karne. Finał 1 i 3 maja.
+Model gry: puchar ZPN — 8 drużyn z każdego województwa, 1/4, 1/2 i finał (wrzesień–październik); terminy rund etapu II
+do 1/2 (soboty listopad–kwiecień) — model; podział północ = makroregiony I–II, południe = III–IV (regulamin go nie
+wymienia); drużyny spoza lig gry — fikcyjne, rdzeń nazwy + miasto województwa; siła wg szczebla + los.
+
+Piłka plażowa — organizator: PZPN (Komisja ds. Futsalu i Piłki Plażowej PZPN; Regulamin Rozgrywek Piłki Plażowej na sezon 2026,
+uchwała Zarządu PZPN nr II/29 z 19.02.2026). Formułę Pucharu ustala co sezon Komisja „w zależności od liczby zgłoszonych
+drużyn”; punktacja meczów: 3 pkt — zwycięstwo, 2 — po dogrywce, 1 — po karnych (art. 8); zgłoszenia drużyn spoza
+Ekstraklasy do 18 maja.
+Model gry (brak formuły w regulaminie): turniej 16 drużyn w lipcu (10 z Ekstraklasy, 6 z 1 Ligi), 4 grupy po 4
+(koszyk 1 — 4 najsilniejsze), dwie najlepsze do ćwierćfinałów (1. A — 2. B itd.), półfinały, finał i mecz o 3. miejsce
+tego samego dnia; dogrywka 3 min, potem karne; mecze na neutralnym obiekcie.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
 - Nazwy i liczebność I/II ligi futsalu 2026/27, ligi ZPN — model; dokładne terminy kolejek (poza startem Ekstraklasy) — model.
 - Terminy zgrupowań kadr futsalu i plaży, rywale — model; drużyny fikcyjne.
 - Kary za żółte kartki w futsalu — uproszczone (co 3. żółta).
+- Puchar Polski: regulaminy pucharów wojewódzkich ZPN i formuła pucharu plażowego — model (wyżej); śledzona tylko drużyna osoby, statystyki indywidualne w pucharze — nie.

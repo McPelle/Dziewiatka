@@ -11,6 +11,7 @@ import { dataB, maKontrakt } from "../smaczkiB/stan";
 import { ocenaDyscypliny } from "./dzien";
 import { NAWYKI, LIMIT_SEZON } from "./rozwoj";
 import type { Dyscyplina } from "./typy";
+import { widokPucharu } from "./puchar";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -35,6 +36,12 @@ export function widokFP(s: StanGry, zid: string) {
     futsal: dysc("futsal"), plaza: dysc("plaza"),
     oferty: o?.oferty ?? [], historia: o?.historia ?? [], turnieje: o?.turnieje ?? [], kadry: o?.kadry ?? [], nagrody: o?.nagrody ?? [],
     boost: o?.boost ?? {}, limitBoost: LIMIT_SEZON,
+    // 2.1.17: Puchar Polski w futsalu i w piłce plażowej — najnowszy puchar każdej dyscypliny (drużyna osoby, jeśli w nim gra)
+    puchary: (["futsal", "plaza"] as Dyscyplina[]).map((d) => {
+      const P = Object.values(st?.puchary ?? {}).filter((x) => x.dysc === d).sort((a, b) => b.sezon - a.sezon)[0];
+      const druz = o?.udzial[d]?.druzyna ?? o?.historia.find((h) => h.dysc === d && P && h.sezon === P.sezon)?.druzyna;
+      return widokPucharu(P, druz);
+    }).filter((x): x is NonNullable<ReturnType<typeof widokPucharu>> => !!x),
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),
