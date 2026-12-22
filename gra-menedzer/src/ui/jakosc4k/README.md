@@ -161,8 +161,23 @@ i wygląd 3D. Do zrobienia wg inwentarza (2.1.19+): tkanina (kafel splotu 1024),
 rękawice, kołnierze, bielizna, maska zabrudzeń.
 
 ### Opaska — dopasowanie (2.1.18)
-* Wagi kości opaski po obwodzie (z powłoki rękawa, wygładzone) — taśma idzie za koszulką 1:1 przy każdym ruchu ramienia.
-* Od strony pachy bez obwiedni koszulki tułowia, taśma dociśnięta do 3 mm — nie staje „płetwą” na piersi przy opuszczonej ręce.
+* Pierścień z przekroju ramienia: dwie elipsy (górny i dolny brzeg opaski) dopasowane do wierzchołków rękawa z dominującą kością
+  ramienia (tułów wykluczony), odporne dopasowanie w 3 przejściach. Taśma ma kształt ramienia i nigdzie nie wchodzi w rękaw.
+* „Płat” przy pasze z poprzednich zrzutów **nie był opaską** (diagnoza: opaska pokolorowana sektorami, potem ukryta). Były to:
+  (1) górna część wstawek bocznych koszulki (`wzorStroju`, krój jednolity, do 1,47 m), którą rzut z przodu rozlewał w klin
+  między tułowiem a rękawem; teraz kończą się na 1,36 m. (2) Lamówka i cięcie rękawa (`bielizna3d`) liczone od osi ramienia
+  łapały tułów przy pasze; teraz działają tylko przy wadze kości ramienia > 0,93 (`kosciRamion` z `pilkarzModel`).
+* Znak wodny (monogram) mniejszy (72/88 px), nie wchodzi pod krawędź taśmy.
+
+### Kołnierz zapięty pod szyję (2.1.18, wymóg gracza)
+* Wszystkie kroje (12 z generatora kołnierzy) są w 3D zamknięte: głębokość dekoltu = 0 w shaderze `kolnierz3d` i w jego lustrze
+  `kod.ts`. Bez serka, rozcięcia mandaryna, listwy i guzików z przodu. Kroje różnią się dalej kolorem, pasami, lamówką,
+  zakładką i szwem koperty.
+* Kołnierz 3D (`ui/three/kolnierzSzyja3d.ts`): ściągacz z grubością od brzegu dekoltu siatki koszulki (krawędzie brzegowe) do
+  szyi (promień skóry + 2,5 mm luzu), prążek w mapie normalnych, wagi skóry z najbliższych wierzchołków, kolor = kolor kołnierza
+  z projektu. Dokładany w `pilkarzModel` każdej postaci w stroju, w każdym profilu (na słabym telefonie Lambert).
+* Strażnik w parytecie 83: każdy krój × 216 wariantów parametrów nie jest nigdzie bardziej otwarty niż okrągły (z elipsą szyi),
+  zero listew i guzików. Kod kołnierza w katalogu to zawsze (krój, parametry), więc test obejmuje cały katalog klubów.
 
 ## Dalej (kolejne kroki 4K)
 
