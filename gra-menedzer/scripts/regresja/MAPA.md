@@ -12,6 +12,16 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.22 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Losowe reorganizacje lig ZPN wyłączone (brak źródła); zostaje tylko reforma Podkarpackiego ZPN z uchwały… | `parytet-trybow (89)` [łańcuch] |
+| 2 | Licencja na awans dla klubów AI (stadion, upadłość) — ta sama reguła co dla klubu gracza; bez licencji nie ma awansu ani baraży… | `parytet-trybow (89)` [łańcuch] |
+| 3 | Pełny sezon i baraże o Ekstraklasę sprawdzone w 4 karierach (menedżer/zawodnik × mecz symulowany/grany)… | `parytet-trybow (89)` [łańcuch] |
+| 4 | Centralna Liga Juniorów U-19 dla całej Polski: 16 drużyn, 13–16 spadają, 4 awansują; tabela w Akademii i w Tabeli juniora… | `parytet-trybow (89)` [łańcuch] |
+| 5 | Rozmowa z selekcjonerem w Szatni zawodnika: dlaczego nie ma powołania i co poprawić (raz na zgrupowanie)… | `parytet-trybow (89)` [łańcuch] |
+
 ## Podsumowanie
 
 | | przed: uruchamiane w łańcuchu wydania | przed: jakikolwiek tester istniał (także nieuruchamiany) | po: łańcuch + wszystkie.sh + regresja |

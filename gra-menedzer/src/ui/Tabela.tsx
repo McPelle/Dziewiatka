@@ -23,7 +23,7 @@ import { KOLOR_STREFY, LegendaStref, NaglowekZakladki, type StrefaLegendy } from
 import { useUklad, uklad, wg } from "./ds/responsywnosc";
 import { wierszWirtualny } from "./ds/listaStopniowa";
 import type { KatJun } from "../engine/types";
-import { mojaLigaJun } from "../engine/ligaJuniorow";
+import { ligaCljKrajowej, mojaLigaJun } from "../engine/ligaJuniorow";
 import { TabelaJuniorow } from "./TabelaJuniorow"; // 2.1.10: kariera juniora — tabela jego ligi juniorów // P10: wiersze tabel i strzelców poza ekranem nie są układane
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
@@ -95,7 +95,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
           })}
         </ScrollView>
       </View>
-      {poziom === 0 && ligaJun ? <ScrollView contentContainerStyle={{ paddingBottom: 30 }}><TabelaJuniorow s={s} liga={ligaJun} zawodnik={zawodnik} /></ScrollView> : <>
+      {poziom === 0 && ligaJun ? <ScrollView contentContainerStyle={{ paddingBottom: 30 }}><TabelaJuniorow s={s} liga={ligaJun} zawodnik={zawodnik} />{juniorzy === "U19" && (() => { const clj = ligaCljKrajowej(s); return clj && clj !== ligaJun ? <TabelaJuniorow s={s} liga={clj} /> : null; })() /* 2.1.22 (P102): CLJ U-19 — cała Polska */}</ScrollView> : <>
       {/* widoki — zakładki z podkreśleniem (inny wygląd niż wybór ligi, nic się nie zlewa) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 48, minHeight: 48, borderBottomWidth: 1, borderBottomColor: K.linia }} contentContainerStyle={{ paddingHorizontal: 8, alignItems: "stretch", height: 48 }}>
         {WIDOKI.map(([id, n]) => {

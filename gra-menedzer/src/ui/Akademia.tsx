@@ -7,7 +7,7 @@ import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
 import { LIMIT_JUNIOROW, promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
 import { oknoOtwarte } from "../engine/sezon";
-import { mojPucharJun, mojaLigaJun, mojeWynikiJun, najblizszeMeczeJun, raportAkademii, tabelaJun, wPucharzeJun } from "../engine/ligaJuniorow";
+import { ligaCljKrajowej, mojPucharJun, mojaLigaJun, mojeWynikiJun, najblizszeMeczeJun, raportAkademii, tabelaJun, wPucharzeJun } from "../engine/ligaJuniorow";
 import type { KatJun, StanGry } from "../engine/types";
 import { SKROT_POZ } from "../data/pozycje";
 import { ProfilZawodnika } from "./ProfilZawodnika";
@@ -233,6 +233,23 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
           })}
         </>
       )}
+
+      {kat === "U19" && (() => { // 2.1.22 (P102): Centralna Liga Juniorów U-19 — cała Polska (gdy Twoja drużyna gra niżej)
+        const clj = ligaCljKrajowej(s); if (!clj || clj === liga) return null;
+        return (
+          <>
+            <Text style={[st.naglowek, { marginTop: 16 }]}>{clj.nazwa} — cała Polska</Text>
+            {tabelaJun(clj, s.kluby).map((w, i) => (
+              <View key={w.klubId} style={[st.wiersz, { paddingVertical: 3, paddingHorizontal: 4 }]}>
+                <Text style={[st.maly, { width: 22, textAlign: "right" }]}>{i + 1}.</Text>
+                <Text style={[st.tekst, { flex: 1, fontSize: 13 }]} numberOfLines={1}> {s.kluby[w.klubId]?.nazwa ?? "?"}</Text>
+                <Text style={[st.maly, { width: 42, textAlign: "center" }]}>{w.bz}:{w.bs}</Text>
+                <Text style={[st.tekst, { width: 30, textAlign: "right", fontWeight: "800" }]}>{w.pkt}</Text>
+              </View>
+            ))}
+          </>
+        );
+      })()}
 
       {puchar && (
         <>

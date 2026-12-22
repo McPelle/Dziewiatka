@@ -3297,7 +3297,7 @@ async function sekcja75TabeleKryteria() {
 
 // ——— 84. 2.1.18 — przepisy transferowe FIFA/PZPN (P54, P67, P71, P72, P73): jedna reguła w 4 karierach i w klubach AI ———
 function sekcja89RozgrywkiKadry() {
-  console.log("\n89. 2.1.21 — P96 gospodarz PP, P99 ochrona klubów FIFA, P100 wybór federacji, P101 baraże, P102 CLJ, P104 reorganizacje, P106 hierarchia sztabu");
+  console.log("\n89. 2.1.21–2.1.22 — P96 gospodarz PP, P99 ochrona klubów FIFA, P100 wybór federacji, P101 baraże i licencja AI, P102 CLJ U-19 krajowa, P104 reorganizacje, P106 hierarchia i rozmowa z selekcjonerem");
   const GP = require("../../src/engine/rozgrywkiKadry/gospodarzPucharu") as typeof import("../../src/engine/rozgrywkiKadry/gospodarzPucharu");
   const OK = require("../../src/engine/rozgrywkiKadry/ochronaKlubow") as typeof import("../../src/engine/rozgrywkiKadry/ochronaKlubow");
   const SIL = require("../../src/engine/generatorPucharow/silnik") as typeof import("../../src/engine/generatorPucharow/silnik");
@@ -3305,6 +3305,7 @@ function sekcja89RozgrywkiKadry() {
   const SMD = require("../../src/engine/smaczki/decyzje") as typeof import("../../src/engine/smaczki/decyzje");
   const SMS = require("../../src/engine/smaczki/dzien") as typeof import("../../src/engine/smaczki/dzien");
   const RO = require("../../src/engine/reorganizacja") as typeof import("../../src/engine/reorganizacja");
+  const SZ = require("../../src/engine/sezon") as typeof import("../../src/engine/sezon");
   const klon = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
   ustawZiarno(2189); let zs = swiatDlaKreatora(SCIEZKA); const kl0 = klubyStartowe(zs, "amator")[0];
   zs = stworzKariereZawodnika(zs, { imie: "Bartosz", nazwisko: "Kadrowy", dataUr: "12.03.2006", pozS: "SP", noga: "lewa", wzrost: 183, start: "amator", klubId: kl0.klubId });
@@ -3341,18 +3342,63 @@ function sekcja89RozgrywkiKadry() {
   { const sz = czytaj("src/engine/sezon.ts");
     ok(/function regulyBarazy/.test(sz) && /dogrywkaWBarazu/.test(sz) && /przygotujBarazePZPN/.test(sz), "P101: baraże PZPN (półfinały u wyżej sklasyfikowanego, finał, dogrywka i karne) — jeden kod dla wszystkich klubów");
     ok(!/karieraZawodnika[^\n]{0,80}baraz\(/.test(sz), "P101: format baraży nie zależy od trybu kariery"); }
+  // P101 (2.1.22) — pełny sezon, potem baraże ESA ↔ 1. Liga w 4 karierach (menedżer/zawodnik × mecz symulowany/grany) + licencja AI
+  { const TS = require("../../src/engine/swiat") as typeof import("../../src/engine/swiat");
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const E = klon(ms); let r = 0; while (!E.koniecSezonu && r < 60) { ustawZiarno(9000 + r); cisza(() => SZ.zagrajKolejke(E)); r++; }
+    const t1 = TS.tabelaLigi(E, E.ligi[1]).map((w) => w.klubId); const X = t1[3], bezLic = t1[0];
+    const kzS = klon((zs as unknown as { karieraZawodnika: Record<string, unknown> }).karieraZawodnika);
+    const wariant = (kariera: boolean, grany: boolean) => {
+      const v = klon(E); v.mojKlub = X; delete (v as { barazeGracza?: unknown }).barazeGracza; delete (v as { licencjaAwans?: unknown }).licencjaAwans;
+      (v as unknown as { nadzorFin: unknown }).nadzorFin = { kluby: { [bezLic]: { upad: { etap: "upadlosc" } } } };
+      if (kariera) (v as unknown as { karieraZawodnika: unknown }).karieraZawodnika = { ...kzS, zawodnikId: v.kluby[X].zawodnicy[0], druzyna: "seniorzy" };
+      ustawZiarno(4242); cisza(() => SZ.przygotujBarazeGracza(v)); const pary = JSON.stringify(v.barazeGracza?.mecze.map((m) => [m.runda, m.dom, m.gosc]) ?? null);
+      for (let i = 0; i < 4 && SZ.barazDoRozegrania(v); i++) { const m = SZ.barazDoRozegrania(v)!; if (grany) cisza(() => SZ.zapiszBaraz(v, m.dom === X ? 2 : 1, m.dom === X ? 1 : 2, false)); else cisza(() => SZ.symulujBarazGracza(v)); }
+      const wyn = JSON.stringify(v.barazeGracza?.mecze.map((m) => [m.runda, m.dom, m.gosc, m.zwyc]) ?? null);
+      ustawZiarno(4343); cisza(() => SZ.nowySezon(v));
+      return { pary, wyn, esa: [...v.ligi[0].kluby].sort().join(","), l1: [...v.ligi[1].kluby].sort().join(","), bez: v.ligi[0].kluby.includes(bezLic), x: v.ligi[0].kluby.includes(X) };
+    };
+    const [ms0, mg, zs0, zg] = [wariant(false, false), wariant(false, true), wariant(true, false), wariant(true, true)];
+    ok(r >= 20 && ms0.pary !== "null" && ms0.pary === zs0.pary && ms0.pary === mg.pary, `P101: pełny sezon (${r} kolejek), potem baraże o Ekstraklasę z udziałem klubu gracza — te same pary i gospodarze w 4 karierach`);
+    ok(ms0.wyn === zs0.wyn && ms0.esa === zs0.esa && ms0.l1 === zs0.l1, "P101: mecz symulowany — ten sam przebieg baraży i te same awanse w karierze menedżera i zawodnika");
+    ok(mg.wyn === zg.wyn && mg.esa === zg.esa && mg.l1 === zg.l1 && mg.x, "P101: mecz grany — wynik z boiska decyduje tak samo w obu karierach (awans klubu gracza)");
+    ok(![ms0, mg, zs0, zg].some((w) => w.bez), `P101: lider 1. Ligi (AI) bez licencji (upadłość — PLE 4.3.4 d) nie awansuje w żadnej karierze; miejsce bierze kolejna drużyna`);
+    const LA = require("../../src/engine/rozgrywkiKadry/licencjaAwansu") as typeof import("../../src/engine/rozgrywkiKadry/licencjaAwansu");
+    { const v = klon(E); const k = Object.values(v.kluby).find((x) => x.poziom === 2 && x.id !== v.mojKlub)!; k.pojemnosc = 100;
+      for (const x of Object.values(v.kluby)) if (x.id !== k.id) x.pojemnosc = Math.min(x.pojemnosc ?? 0, 1000);
+      ok(LA.odmowaLicencjiNaAwans(v, k.id, 1), "P101: klub AI bez stadionu na 4500 miejsc (ani obiektu zastępczego w województwie) — odmowa licencji na Ekstraklasę");
+      k.pojemnosc = 5000; ok(!LA.odmowaLicencjiNaAwans(v, k.id, 1) && !LA.odmowaLicencjiNaAwans(v, k.id, 6), "P101: wymóg spełniony — licencja; szczeble poniżej 3. Ligi bez licencji PZPN"); } }
   // P102 — CLJ: baraże juniorów z ziarna świata
   { const lj = czytaj("src/engine/ligaJuniorow.ts"); ok(!/const wygrana = Math\.random\(\)/.test(lj) && /losBarazuJun\(s, gora\.klubId\)/.test(lj), "P102: baraż o CLJ — ten sam wynik w każdej z 4 karier (bez Math.random)"); }
-  // P104 — reorganizacja: ta sama uchwała ZPN w obu trybach
-  { const a = klon(ms), b = klon(zs); const n = 30; const r = Math.ceil(n / 2); let ta: (string | null)[] = [], tb: (string | null)[] = [];
-    for (let i = 0; i < 25; i++) { a.sezon = b.sezon = 2026 + i; ta.push(RO.ogloszenieReorganizacji(a, r, n)); tb.push(RO.ogloszenieReorganizacji(b, r, n)); }
-    ok(JSON.stringify(ta) === JSON.stringify(tb), `P104: te same reorganizacje ZPN w karierze zawodnika i menedżera (${ta.filter(Boolean).length}/25 sezonów)`);
-    ok(/regulaGranicy\(s, x\.i\)/.test(czytaj("src/engine/reorganizacja.ts")), "P104: granice z regulaminem ZPN 2026/27 nie są zmieniane losowo"); }
+  { const LJ = require("../../src/engine/ligaJuniorow") as typeof import("../../src/engine/ligaJuniorow");
+    const CL = require("../../src/engine/rozgrywkiKadry/cljKrajowa") as typeof import("../../src/engine/rozgrywkiKadry/cljKrajowa");
+    const cykl = (s0: typeof zs) => { const s = klon(s0); delete (s as { cljKrajowa?: unknown }).cljKrajowa; ustawZiarno(8102); LJ.inicjujRozgrywkiJun(s); const l = LJ.ligaCljKrajowej(s)!;
+      ustawZiarno(8103); LJ.dokonczLigiJun(s); const tab = LJ.tabelaJun(l, s.kluby).map((w) => w.klubId); s.sezon++; LJ.awanseSpadkiJun(s); const st = CL.stanCljKrajowej(s)!;
+      ustawZiarno(8104); LJ.inicjujRozgrywkiJun(s); const l2 = LJ.ligaCljKrajowej(s)!;
+      const RG = require("../../src/engine/regiony") as typeof import("../../src/engine/regiony"); const woj = new Set(l.kluby.map((id) => (s.kluby[id] ? RG.wojKlubu(s.kluby[id]) : undefined)).filter(Boolean));
+      return { start: l.kluby.join(","), n: l.kluby.length, kol: l.terminarz.length, tab: tab.join(","), spadli: st.spadli ?? [], tab13: tab.slice(12), nowa: l2.kluby, woj: woj.size, dubel: LJ.ligaCljKrajowej(s) && s.juniorRozgrywki!.ligi.filter((x) => x.kat === "U19" && x.poziom <= 2).length }; };
+    const M = cykl(ms), Z = cykl(zs);
+    ok(M.n === 16 && M.kol === 30 && M.woj >= 4, `P102: CLJ U-19 — 16 drużyn z całej Polski (${M.woj} województw), 30 kolejek (pkt 2, 2.4)`);
+    ok(JSON.stringify(M.spadli) === JSON.stringify(M.tab13) && M.spadli.length === 4 && M.nowa.length === 16 && M.spadli.every((id) => !M.nowa.includes(id)), "P102: miejsca 13–16 spadają, w nowym sezonie znów 16 drużyn (4 nowe)");
+    ok(M.dubel === 1, "P102: jedna CLJ U-19 (regionalnej „CLJ” już nie ma — kluby regionu spoza CLJ grają w lidze makroregionalnej)");
+    ok(M.start === Z.start && M.tab === Z.tab && JSON.stringify(M.nowa) === JSON.stringify(Z.nowa), "P102: ten sam skład, tabela i awanse/spadki CLJ w karierze zawodnika i menedżera"); }
+  // P104 (2.1.22) — reorganizacja bez źródła wyłączona; stary wpis z zapisu nie zmienia awansów
+  { const a = klon(ms); const w0 = JSON.stringify(a.wymiana); const og: (string | null)[] = [];
+    for (let i = 0; i < 25; i++) { a.sezon = 2026 + i; og.push(RO.ogloszenieReorganizacji(a, 15, 30)); }
+    (a as unknown as { reorganizacja?: unknown }).reorganizacja = { sezon: a.sezon, i: 4, z: 2, na: 3, opis: "stary zapis" };
+    ok(og.every((x) => x === null) && RO.zastosujReorganizacje(a) === null && JSON.stringify(a.wymiana) === w0 && !("reorganizacja" in a), "P104: brak losowych uchwał ZPN (bez źródła) — stary zapis wczytany, liczba awansów bez zmian");
+    ok(!/Math\.random|rng\(/.test(czytaj("src/engine/reorganizacja.ts")) && /reformaPkr/.test(czytaj("src/engine/przepisyPzpn/rejestr.ts")), "P104: zostaje tylko reorganizacja z uchwały (Podkarpacki ZPN — V liga od 2027/28, przepisyPzpn/reformaPkr.ts)"); }
   // P106 — hierarchia sztabu dla zawodnika kariery
   { const SP = require("../../src/engine/rozgrywkiKadry/szansePowolania") as typeof import("../../src/engine/rozgrywkiKadry/szansePowolania");
     ok(typeof SP.szansePowolania === "function" && /ocenaKandydata\(b, kat\) - ocenaKandydata\(a, kat\)/.test(czytaj("src/engine/rozgrywkiKadry/szansePowolania.ts")), "P106: ranking z tej samej oceny, którą wybiera selekcjoner AI");
     ok(/szansePowolania\(s, st, zg\.kat, rJ, zg\.od, kz\)/.test(czytaj("src/engine/generatorReprezentacji/studio.ts")), "P106: po ogłoszeniu powołań zawodnik kariery dostaje swoje miejsce w hierarchii");
     ok(SP.tekstSzansy({ kat: "U21", poz: "OBR", miejsce: 9, limit: 8, braki: ["więcej minut w klubie"] }).includes("9. wśród obrońców"), "P106: tekst hierarchii po polsku"); }
+  { const RS = require("../../src/engine/rozgrywkiKadry/rozmowaSelekcjonera") as typeof import("../../src/engine/rozgrywkiKadry/rozmowaSelekcjonera");
+    const s = klon(zs); delete (s as { reprezentacjePZPN?: unknown }).reprezentacjePZPN;
+    ok(typeof RS.rozmowaZSelekcjonerem(s, hid) === "string", "P106: bez powołań do omówienia — selekcjoner nie ma powodu do rozmowy (komunikat)");
+    ok(/szansePowolania\(s, st, zg\.kat/.test(czytaj("src/engine/rozgrywkiKadry/rozmowaSelekcjonera.ts")) && /linieRozmowy\(s, "kadra"/.test(czytaj("src/engine/rozgrywkiKadry/rozmowaSelekcjonera.ts")) && /pam\(s\)\[zid\] === zg\.id/.test(czytaj("src/engine/rozgrywkiKadry/rozmowaSelekcjonera.ts")),
+      "P106: rozmowa z selekcjonerem — ta sama ocena sztabu, wspólny mechanizm rozmów (system „kadra”), raz na zgrupowanie");
+    ok(/rozmowaZSelekcjonerem\(s, zid\)/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")), "P106: rozmowa dostępna w Szatni zawodnika kariery"); }
 }
 
 function sekcja84PrzepisyTransferowe() {

@@ -72,6 +72,7 @@ import { regulaGranicy, spadekMinEfekt, typLigi, type RegulaGranicy } from "./re
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
+import { odmowaLicencjiNaAwans } from "./rozgrywkiKadry/licencjaAwansu";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
@@ -1046,6 +1047,9 @@ export function premiaZaCel(s: StanGry): number {
  *  • V↔klasa A: klasa A mistrz + baraż o awans do klasy okręgowej/V ligi (Pomorski/Małopolski ZPN) → b=1, rb=0.
  *  • klasa A↔klasa B: zwycięzca grupy B awansuje bezpośrednio, bez barażu → b=0, rb=0.
  * Model gra jedną ścieżką (jedna grupa na szczebel), więc liczby są per grupa — realny system ma równoległe grupy III ligi i niżej. */
+/** 2.1.22 (P101): klub AI bez licencji na szczebel `poziomCel` (rozgrywkiKadry/licencjaAwansu.ts — ta sama reguła co komisja
+ *  licencyjna dla klubu gracza; klub gracza rozlicza dalej s.licencjaAwans z komunikatami). */
+const bezLicencjiAI = (s: StanGry, id: string, poziomCel: number) => id !== s.mojKlub && odmowaLicencjiNaAwans(s, id, poziomCel);
 function regulyBarazy(poziomGorny: number, n: number): { b: number; rb: number } {
   if (n < 2) return { b: 0, rb: 0 };
   if (poziomGorny === 1) return { b: 1, rb: 0 }; // Ekstraklasa/I liga
@@ -2611,7 +2615,8 @@ function nowySezonWlasciwy(s: StanGry) {
     const gorna = tabele[i];      // wyższa liga (spadki)
     const dolna = tabele[i + 1];  // niższa liga (awanse)
     // PZPN: zespół rezerw nie może awansować do ligi pierwszego zespołu (ani wyżej) — pomijamy go, slot bierze kolejny klub.
-    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !fuzjeB.has(id) && !(k.rezerwaDla && ((i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół
+    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !fuzjeB.has(id) && !(k.rezerwaDla && ((i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)) && !bezLicencjiAI(s, id, i + 1); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół; 2.1.22 (P101): klub AI bez licencji na wyższy szczebel nie awansuje ani nie gra w barażach
+    if (dolna.includes(s.mojKlub)) for (const id of dolna.slice(0, n + 4)) if (bezLicencjiAI(s, id, i + 1)) wiadomosc(s, `⛔ ${s.kluby[id].nazwa} bez licencji na grę ${wLidze(s.ligi[i].nazwa)} — nie awansuje i nie gra w barażach; miejsce zajmuje kolejna drużyna tabeli.`);
     const reg = regulaGranicy(s, i); // regulamin wojewódzkiego ZPN / podokręgu 2026/27 (IV liga i niżej)
     let { b, rb } = reg ? { b: 0, rb: 0 } : regulyBarazy(i + 1, n);
     if (dolnaE.length < n + b) b = 0;  // za mało drużyn na baraż awansowy
@@ -4997,7 +5002,7 @@ function przygotujBarazeGraczaW(s: StanGry) {
   let pula: string[] = [], kontekst: "awans" | "utrzymanie" = "awans", nazwa = "";
   if (p >= 2) { // baraż o awans: moja liga = dolna, wyższa liga = poziom p-1
     const i = p - 2, n = s.wymiana[i] ?? 0; const dolna = tab(p);
-    const dolnaE = dolna.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && ((i + 1) <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); });
+    const dolnaE = dolna.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && ((i + 1) <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)) && !bezLicencjiAI(s, id, i + 1); }); // 2.1.22 (P101): ta sama pula co w nowySezon
     const regZ = regulaGranicy(s, i); // granice wojewódzkie: format wg regulaminu ZPN/podokręgu
     if (regZ) {
       const bz = regZ.baraz;
@@ -5033,7 +5038,7 @@ function przygotujBarazeGraczaW(s: StanGry) {
  *  prawdziwe kluby z danych (dołączają do gry tylko na czas baraży, a przy awansie — na stałe). */
 function przygotujBarazePZPN(s: StanGry, p: number, tab: (lv: number) => string[]): boolean {
   const moj = s.mojKlub;
-  const bezRez = (lista: string[], doPoziomu: number) => lista.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && (doPoziomu <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || doPoziomu <= 2)); });
+  const bezRez = (lista: string[], doPoziomu: number) => lista.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && (doPoziomu <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || doPoziomu <= 2)) && !bezLicencjiAI(s, id, doPoziomu); }); // 2.1.22 (P101): licencja klubów AI
   const tymczasowy = (id: string | null) => { if (id) s.kluby[id].pozaPiramida = true; return id; };
   // wicemistrz grupy III ligi → I etap
   if (p === 4 && /3\.? ?Liga|III liga/i.test(s.ligi[3]?.nazwa ?? "") && bezRez(tab(4), 3)[1] === moj) {

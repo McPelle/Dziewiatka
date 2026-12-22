@@ -12,6 +12,7 @@ import { zpnGracza } from "./zpn";
 import { rozwinAtrybuty } from "./atrybuty";
 import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
+import { CLJ_U19, nastepnySkladClj, uczestnicyCljKrajowej } from "./rozgrywkiKadry/cljKrajowa";
 import { rng } from "./generatorWydarzen/los";
 import { stanSwiata } from "./generatorSwiata/stan";
 
@@ -108,13 +109,20 @@ export function inicjujRozgrywkiJun(s: StanGry): void {
   const ligi: LigaJun[] = [];
   // Łatka 2.0.0: szczebel z garstką klubów regionu (np. 1–3 kluby szczebla centralnego z województwa) nie jest już pomijany —
   // jego kluby grają w najbliższej niższej lidze juniorów (wcześniej juniorzy np. Arki czy Motoru nie mieli rozgrywek).
-  let zalegli: string[] = [];
-  for (let p = 1; p <= maxP; p++) {
-    const grupa = [...zalegli, ...kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p)];
-    if (grupa.length < MIN_LIGI_JUN && p < maxP) { zalegli = grupa; continue; } // za mała liga — kluby schodzą szczebel niżej
-    zalegli = [];
-    if (grupa.length < 3) { const ost = ligi.filter((l) => l.poziom === ligi[ligi.length - 1]?.poziom); if (ost.length) for (const l of ost) { l.kluby.push(...grupa); l.terminarz = terminarzJun(l.kluby); } continue; }
-    for (const kat of KAT) ligi.push({ kat, poziom: p, nazwa: nazwaLigi(s, kat, p), kluby: [...grupa], terminarz: terminarzJun(grupa), wyniki: [] });
+  // 2.1.22 (P102): CLJ U-19 dla całej Polski (16 drużyn, rozgrywkiKadry/cljKrajowa.ts). Kluby regionu ze szczebla
+  // juniorskiego 1–2, które nie grają w CLJ, grają w lidze makroregionalnej (U-19); U-17 — jak dotąd w piramidzie regionu.
+  const clj = uczestnicyCljKrajowej(s, (id) => silaJun(s, id, "U19")); const wClj = new Set(clj);
+  ligi.push({ kat: "U19", poziom: 1, nazwa: CLJ_U19.nazwa, kluby: [...clj], terminarz: terminarzJun(clj), wyniki: [] });
+  for (const kat of KAT) {
+    let zalegli: string[] = [];
+    for (let p = 1; p <= maxP; p++) {
+      let grupa = [...zalegli, ...kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p)];
+      if (kat === "U19") { grupa = grupa.filter((id) => !wClj.has(id)); if (p <= 2 && p < maxP) { zalegli = grupa; continue; } }
+      if (grupa.length < MIN_LIGI_JUN && p < maxP) { zalegli = grupa; continue; } // za mała liga — kluby schodzą szczebel niżej
+      zalegli = [];
+      if (grupa.length < 3) { const ostP = ligi.filter((l) => l.kat === kat && l.nazwa !== CLJ_U19.nazwa).pop()?.poziom; const ost = ligi.filter((l) => l.kat === kat && l.poziom === ostP && l.nazwa !== CLJ_U19.nazwa); for (const l of ost) { l.kluby.push(...grupa); l.terminarz = terminarzJun(l.kluby); } continue; }
+      ligi.push({ kat, poziom: p, nazwa: nazwaLigi(s, kat, p), kluby: [...grupa], terminarz: terminarzJun(grupa), wyniki: [] });
+    }
   }
   // Puchar wojewódzki juniorów — kluby juniorskich szczebli wojewódzkich i wyżej (poziom ≤ 5).
   const pucharKluby = kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) <= 5);
@@ -133,8 +141,10 @@ export function awanseSpadkiJun(s: StanGry): void {
     const m = tabelaJun(liga, s.kluby)[0];
     if (m && (m.klubId === s.mojKlub || liga.poziom <= 2)) { const sz = s.sezon; s.sezon = sz - 1; tytulJuniorow(s, m.klubId, liga.nazwa); s.sezon = sz; } // tabela minionego sezonu
   }
+  let cljMinionej: LigaJun | undefined; const wygraliBaraz: string[] = [];
   for (const liga of rg.ligi.filter((l) => l.kat === "U19")) { // kategoria wiodąca A1 decyduje o szczeblu klubu
     if (!liga.wyniki.some(Boolean)) continue;
+    if (liga.nazwa === CLJ_U19.nazwa && liga.poziom === 1) { cljMinionej = liga; continue; } // 2.1.22 (P102): CLJ krajowa — po pozostałych ligach
     const tab = tabelaJun(liga, s.kluby);
     const gora = tab[0], dol = tab[tab.length - 1];
     // Lista 2 #49: awans do Centralnej Ligi Juniorów przez baraże (mistrz ligi makroregionalnej z mistrzem innej grupy, dwumecz)
@@ -145,6 +155,7 @@ export function awanseSpadkiJun(s: StanGry): void {
       if (moj) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: wygrana ? `🎉 Juniorzy wygrali dwumecz barażowy o Centralną Ligę Juniorów U-19 — od nowego sezonu gramy w CLJ!` : `💔 Juniorzy przegrali dwumecz barażowy o Centralną Ligę Juniorów U-19 — zostają w lidze makroregionalnej.` });
       if (!wygrana) { if (dol && liga.poziom < maxP) { const k = s.kluby[dol.klubId]; if (k) k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); } continue; }
     }
+    if (gora && liga.poziom === 3) wygraliBaraz.push(gora.klubId); // 2.1.22 (P102): prawo gry w CLJ
     if (gora && liga.poziom > 1) {
       const k = s.kluby[gora.klubId]; if (k) { k.juniorPoziom = Math.max(1, (k.juniorPoziom ?? liga.poziom) - 1); if (gora.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎉 Wasi juniorzy wygrali rozgrywki „${liga.nazwa}” — AWANS do wyższej ligi juniorskiej!` }); }
     }
@@ -152,6 +163,20 @@ export function awanseSpadkiJun(s: StanGry): void {
       const k = s.kluby[dol.klubId]; if (k) { k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); if (dol.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⬇ Wasi juniorzy zajęli ostatnie miejsce ${wLidze(liga.nazwa)} — SPADEK do niższej ligi juniorskiej.` }); }
     }
   }
+  if (cljMinionej) awanseSpadkiClj(s, cljMinionej, wygraliBaraz);
+}
+
+/** 2.1.22 (P102): CLJ U-19 po sezonie — miejsca 13–16 spadają (kluby regionu gracza do ligi makroregionalnej), wchodzą 4 drużyny:
+ *  najpierw kluby regionu z wygranym barażem mistrza ligi makroregionalnej, dalej najsilniejsze U-19 spoza CLJ. */
+function awanseSpadkiClj(s: StanGry, liga: LigaJun, pierwsze: string[]) {
+  const reg = new Set(regionKluby(s));
+  const tab = tabelaJun(liga, s.kluby).map((w) => w.klubId);
+  const w = nastepnySkladClj(s, tab, pierwsze, (id) => silaJun(s, id, "U19"));
+  for (const id of w.spadli) { const k = s.kluby[id]; if (k && reg.has(id)) k.juniorPoziom = Math.max(3, k.juniorPoziom ?? 3); }
+  for (const id of [...w.zostaja, ...w.awansowali]) { const k = s.kluby[id]; if (k && reg.has(id)) k.juniorPoziom = Math.min(k.juniorPoziom ?? 2, 2); }
+  const moj = s.mojKlub;
+  if (w.spadli.includes(moj)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⬇ Juniorzy U-19 zajęli ${tab.indexOf(moj) + 1}. miejsce w Centralnej Lidze Juniorów i spadają do ligi makroregionalnej.` });
+  else if (w.awansowali.includes(moj)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎉 Juniorzy U-19 grają od nowego sezonu w Centralnej Lidze Juniorów (16 drużyn z całej Polski).` });
 }
 
 function terminarzJun(kluby: string[]): [string, string][][] {
@@ -262,6 +287,8 @@ export function ligaDruzynyGracza(s: StanGry): { nazwa: string; kluby: string[] 
   if (d === "U17" || d === "U19") { const lj = mojaLigaJun(s, d); if (lj) return lj; }
   return s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
 }
+/** 2.1.22 (P102): Centralna Liga Juniorów U-19 — tabela dla całej Polski (obie kariery). */
+export const ligaCljKrajowej = (s: StanGry): LigaJun | undefined => s.juniorRozgrywki?.ligi.find((l) => l.kat === "U19" && l.poziom === 1 && l.nazwa === CLJ_U19.nazwa);
 export function mojaLigaJun(s: StanGry, kat: KatJun): LigaJun | undefined {
   const p = s.kluby[s.mojKlub]?.juniorPoziom ?? s.kluby[s.mojKlub]?.poziom;
   return s.juniorRozgrywki?.ligi.find((l) => l.kat === kat && l.kluby.includes(s.mojKlub)) ?? s.juniorRozgrywki?.ligi.find((l) => l.kat === kat && l.poziom === p);

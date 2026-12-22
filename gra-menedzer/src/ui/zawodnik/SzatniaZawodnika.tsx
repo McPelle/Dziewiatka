@@ -1,7 +1,7 @@
 // Zakładka „Szatnia” kariery zawodnika (łatka 2.0.1): rozmowa z trenerem (minuty, pozycja, rola — trener AI decyduje tym samym
 // modelem, którym asystent doradza menedżerowi), gesty wobec kolegów, wybór cieszynki, a pod spodem wspólny panel szatni
 // (ui/szatnia/PanelSzatni — ten sam co w profilu zawodnika u menedżera). Logika wyłącznie w engine/szatnia.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import {
@@ -14,6 +14,8 @@ import { imieINazwisko } from "../../engine/odmiana";
 import { Sekcja } from "../komponenty";
 import { PanelSzatni } from "../szatnia/PanelSzatni";
 import { RozmowaWidok } from "../szatnia/RozmowaWidok";
+import { rozmowaZSelekcjonerem, sprawaSelekcjonera } from "../../engine/rozgrywkiKadry/rozmowaSelekcjonera"; // 2.1.22 (P106)
+import type { LiniaRozmowy } from "../../engine/generatorRozmow/szatnia";
 import { Rozmowa3DScena } from "../szatnia/Rozmowa3DScena"; // 1.15: rozmowa z trenerem w 3D (wspólna z menedżerem)
 import { KartaSztabu } from "../sztab/KartaSztabu"; // 1.15: sztab szkoleniowy klubu (wspólna karta)
 import { komunikat } from "../okna";
@@ -28,6 +30,22 @@ function Chip({ t, on, na }: { t: string; on: boolean; na: () => void }) {
   return <Pressable onPress={na} accessibilityRole="button" accessibilityState={{ selected: on }} style={[st.chip, on && st.chipAktywny]}><Text style={[{ color: K.tekst, fontWeight: "700", fontSize: 13, fontFamily: CZCIONKA }, on && st.chipTekstAktywny]}>{t}</Text></Pressable>;
 }
 const opisSzansy = (p: number) => (p >= 0.75 ? "trener raczej się zgodzi" : p >= 0.5 ? "szanse wyrównane, lekko na tak" : p >= 0.3 ? "trudna rozmowa" : "trener raczej odmówi");
+
+/** 2.1.22 (P106): rozmowa z selekcjonerem po pominięciu w powołaniach (raz na zgrupowanie). */
+function RozmowaSelekcjonera({ s, zid, odswiez }: { s: StanGry; zid: string; odswiez: () => void }) {
+  const [w, setW] = useState<{ linie: LiniaRozmowy[]; selekcjoner: string } | null>(null);
+  const sp = useMemo(() => (w ? null : sprawaSelekcjonera(s, zid)), [s, zid, s.sezon, s.kolejka, w]); // ocena sztabu przelicza całą pulę — raz na kolejkę
+  if (!w && !sp) return null;
+  return (
+    <Sekcja tytul="Rozmowa z selekcjonerem" ikona="📋">
+      {w ? <RozmowaWidok linie={w.linie} kto={{ zawodnik: "Ty", rozmowca: w.selekcjoner }} /> : (
+        <Pressable onPress={() => { const r = rozmowaZSelekcjonerem(s, zid); if (typeof r === "string") komunikat(r); else { setW(r); odswiez(); } }} accessibilityRole="button" style={[st.przycisk, { marginHorizontal: 0 }]}>
+          <Text style={st.przyciskTekst}>Zapytaj, dlaczego nie ma Cię w kadrze ({sp!.zg.kat === "A" ? "Polska" : sp!.zg.kat.replace("U", "U-")})</Text>
+        </Pressable>
+      )}
+    </Sekcja>
+  );
+}
 
 export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const z = mojZawodnik(s); const kz = kzStan(s);
@@ -87,6 +105,7 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
           {historia.slice(0, 5).map((h, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}><Text style={{ color: DEC_KOLOR[h.decyzja], fontWeight: "800" }}>{DEC_NAZWA[h.decyzja].toLowerCase()}</Text> · {h.temat} — „{h.tekst}”</Text>)}
         </>)}
       </Sekcja>
+      <RozmowaSelekcjonera s={s} zid={z.id} odswiez={odswiez} />
       {z.klubId ? <KartaSztabu s={s} klubId={z.klubId} junior={z.id} /> : null}
       <PanelSzatni s={s} zid={z.id} dodatki={{
         relacje: koledzy.length ? (
