@@ -738,6 +738,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.19
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Hala i plaża: kontrola formatu — play-off (serie do 2/3 zwycięstw, gospodarze 1-2 / 1-2-2), Superpuchar, baraże, MP plażowe i dwumecze Pucharu Polski sprawdzane z regulaminami na 5 sezonach (H8) | `parytet-trybow (100)` [łańcuch] |
+
 ## 2.1.18
 
 | # | Nowość (skrót) | Kontrola |

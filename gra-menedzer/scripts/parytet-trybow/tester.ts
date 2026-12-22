@@ -3398,6 +3398,34 @@ async function sekcja75TabeleKryteria() {
   ok(NL.zwyklaNazwaLigi("IV liga śląska") === "IV liga" && NL.zwyklaNazwaLigi("II Liga Śląska, gr. 1") === "V liga" && NL.zwyklaNazwaLigi("III Liga Śląska I (Bytom-Zabrze)") === "klasa okręgowa", "śląskie: I Liga Śląska = IV liga, II Liga Śląska = V liga, III Liga Śląska = klasa okręgowa");
 }
 
+// ——— 100. Sesja 3 — hala i plaża (2.1.19, wersja streszczona): kontrola formatów, nowe rozgrywki i przepisy — 4 kariery 1:1 ———
+async function sekcja100HalaSesja3() {
+  console.log("\n100. Sesja 3 (2.1.19) — hala i plaża: kontrola formatów play-off i finałów, nowe rozgrywki w tle, przepisy futsalu i piłki plażowej — 4 kariery 1:1");
+  const FP = await import("../../src/engine/futsalPlaza"); const FS = await import("../../src/engine/futsalPlaza/stan");
+  const zagraj = (s: any, L: any) => { L.wyniki = L.terminarz.map((_: any, k: number) => L.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, L, k, a, b))); return FP.tabelaFP(L); };
+  const sygn: string[] = [];
+  // H8: kontrola formatu — play-off, MP, baraże, Superpuchar, Puchar Polski (kilka sezonów = różne losy)
+  for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; const bl: string[] = []; let n = 0;
+    for (let R = 2027; R <= 2031; R++) {
+      const E = FP.ligaFP(s, "fEkstra", R, undefined); zagraj(s, E); FP.rozliczLige(s, E, [], E.terminy[E.terminy.length - 1]);
+      const B = FP.ligaFP(s, "pEkstra", R, undefined); zagraj(s, B); FP.rozliczLige(s, B, [], B.terminy[B.terminy.length - 1]);
+      for (const [wi, woj] of ["mazowieckie", "śląskie"].entries()) { const I = FP.ligaFP(s, "fI", R, woj); const tI = zagraj(s, I);
+        const z: any = Object.values(s.zawodnicy)[wi + R]; const o: any = FS.osobaFP(s, z.id); o.historia.unshift({ dysc: "futsal", druzyna: tI[1].nazwa, ligaKey: I.key, ligaNazwa: I.nazwa, sezon: R, od: 0, mecze: 10, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 60, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, miejsce: 2 });
+        FP.rozliczLige(s, I, [{ z, o }], I.terminy[I.terminy.length - 1]); }
+      const F = FS.stanFP(s).finaly!; for (const x of Object.values(F)) FP.postepFinalu(s, x, [], `${R + 2}-12-31`);
+      for (const d of ["futsal", "plaza"] as const) { const P = FP.postepPucharu(s, d, R, d === "futsal" ? `${R + 1}-06-30` : `${R}-09-30`, []); if (P) { bl.push(...FP.kontrolaPucharu(P)); n++; } }
+      FS.stanFP(s).puchary![`pp|futsal|${R}`] && FP.superpuchar(s, R + 1);
+    }
+    const F = Object.values(FS.stanFP(s).finaly!); for (const x of F) bl.push(...FP.kontrolaFinalu(x));
+    const typy = new Set(F.map((x) => x.typ));
+    ok(typy.has("playoff") && typy.has("mp") && typy.has("baraz") && typy.has("superpuchar") && n >= 8 && !bl.length, `${tryb}: H8 — ${F.length} rozgrywek finałowych i ${n} pucharów zgodnych z regulaminami${bl.length ? ` — NARUSZENIA: ${bl.slice(0, 3).join("; ")}` : ""}`);
+    sygn.push(`${F.length}|${n}`);
+  }
+  ok(FP.FORMATY_FP.playoff.doZwyciestw.f === 3 && FP.FORMATY_FP.mp.startowe.join() === "2,2,1,1,0,0,0,0" && FP.FORMATY_FP.dogrywka.futsal === "2×5 min", "H8: formaty z regulaminów w jednym miejscu (silnik)");
+  ok(sygn[0] === sygn[1], "H8: ta sama liczba rozgrywek w świecie menedżera i zawodnika (1:1)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3406,7 +3434,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy], [100, sekcja100HalaSesja3]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

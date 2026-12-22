@@ -167,6 +167,15 @@ Model gry (brak w regulaminach — w README, w UI neutralnie):
 - drużyna osoby: junior (wiek z art. 6), który w danym sezonie gra w futsal, wystawia drużynę „<drużyna> U-19/U-17” w eliminacjach swojego
   ZPN (zastępuje jedną z drużyn turnieju); wynik fazy i finału w raporcie dnia, miejsce w finale w gablocie; kategorie kobiet — tylko w katalogu.
 
+## Kontrola formatu play-off i finałów (2.1.19 — H8)
+Moduł `kontrolaFormatu.ts` (czysta funkcja, bez losu): `kontrolaFinalu(F)` i `kontrolaPucharu(P)` zwracają listę naruszeń formatu rozegranych w tle rozgrywek; `FORMATY_FP` — formaty w jednym miejscu.
+- Play-off Futsal Ekstraklasy (regulamin FE 2024/25 i kolejne, art. 4.2.1–4.2.2): 8 drużyn, pary 1–8, 2–7, 3–6, 4–5, półfinały 1/8–4/5 i 2/7–3/6, do 2 zwycięstw (mecz 1 u niżej sklasyfikowanego), finał do 3 (1-2-2), mecz o 3. miejsce do 2; każdy mecz z rozstrzygnięciem — dogrywka 2×5 min (Przepisy Gry w Futsal FIFA 2025/26, Law 10.2: dwie części po najwyżej 5 min), potem rzuty karne (Law 10.3).
+- Superpuchar (uchwała PZPN II/24 z 11.08.2025, art. 6): jeden mecz, remis → od razu karne.
+- Baraże I/II ligi (II/25 z 11.08.2025, art. 7 ust. 4): punkty, różnica bramek, dogrywka 2×5 min, karne.
+- Puchar Polski w futsalu (II/29 z 11.08.2025): 1/2 i finał w dwumeczu, finał 1 i 3 maja; mecze jednorazowe z rozstrzygnięciem.
+- MP w piłce plażowej (II/29 z 19.02.2026, art. 2 ust. 3, art. 8): grupy 1-4-5-8 / 2-3-6-7, start 2-2-1-1 pkt, punkty 3/2/1; bez remisów — dogrywka 3 min (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Law 10.2: jedna część do 3 min), potem karne.
+Wynik kontroli: wszystkie formaty zaimplementowane w 2.1.17–2.1.18 są zgodne (test na 5 sezonach w obu światach). Brak zmian w losowaniu i wynikach.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
