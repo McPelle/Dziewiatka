@@ -738,6 +738,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.20 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Klub sprzedaje, gdy musi: zaległości, nadzór finansowy / postępowanie i prośba zawodnika o transfer obniżają cenę i częściej wystawiają zawodników (licytacje AI, cena dla menedżera, oferty dla zawodnika kariery); zarząd klubu menedżera żąda sprzedaży… | `parytet-trybow (84)` [łańcuch]; `rynek/tester`, `kadry-ceny` [wszystkie.sh] |
+| 2 | Wypożyczony nie gra z klubem macierzystym tylko z klauzuli umowy wypożyczenia i tylko w lidze (puchary UEFA i Puchar Polski bez ograniczeń); ta sama reguła w składach gracza i AI… | `parytet-trybow (84)` [łańcuch] |
+| 3 | Ekwiwalent PZPN (V/88): nie przysługuje po ponad 12 miesiącach od wygaśnięcia umowy wolnego zawodnika… | `parytet-trybow (84)` [łańcuch] |
+
 ## 2.1.19 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

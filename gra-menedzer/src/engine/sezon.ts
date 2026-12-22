@@ -167,6 +167,8 @@ import { wpisPlatformy } from "./przepisyTransferowe/agenci";
 import { wiescK } from "./kontrakty/stan";
 import { klauzuleWypozyczenia } from "./przepisyTransferowe/wypozyczenia";
 import { losPT } from "./przepisyTransferowe/los";
+import { mnoznikSprzedazy } from "./przepisyTransferowe/sprzedaz";
+import { klauzulaMacierzystego, klauzuleMacierzystegoKolejki, zdejmijKlauzuleMacierzystego } from "./przepisyTransferowe/macierzysty";
 import { przytnijSkrzynke } from "./skrzynka";
 import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
@@ -632,6 +634,7 @@ function* przygotujKolejkeEtapami(s: StanGry): Generator<void, void, undefined> 
   }
   sezonoweNieobecnosci(s, ileKolejek(s)); for (const w of zycieAmatorowKolejki(s, ileKolejek(s), dzienMeczuTygodnia(s))) wiadomosc(s, w); /* życie amatorów: praca za granicą, ślub, dziecko (generatorZywegoSwiata) */ nieobecnosciListy2(s, ileKolejek(s)); for (const w of nieobecnosciListy2o(s, ileKolejek(s))) wiadomosc(s, w); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
+  klauzuleMacierzystegoKolejki(s); // 2.1.20 (P79): wypożyczeni z klauzulą nie grają z klubem macierzystym (liga)
   naKadrzePrzedSkladem(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // Twoi zawodnicy na zgrupowaniu kadry — niedostępni
   wniosekOPrzelozenie(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // I–III liga: wniosek o przełożenie meczu w oknie FIFA (art. 18 regulaminów; generatorSwiataReprezentacji)
   straznikPlanu(s); // poprawkiGracza: odeszli z zapisanego składu → trwałe zastępstwo w planie gracza
@@ -1174,6 +1177,7 @@ export function zagrajKolejke(s: StanGry) {
   zawieszeniPrzed = new Set(); kontuzjowaniPrzed = new Set();
   for (const l of s.ligi) for (const [a, b] of l.terminarz[r] ?? []) for (const kid of [a, b]) for (const zid of s.kluby[kid]?.zawodnicy ?? []) { const z = s.zawodnicy[zid]; if (z && z.zawieszenie > 0) zawieszeniPrzed.add(zid); }
   for (const z of Object.values(s.zawodnicy)) if (z.kontuzja > 0) kontuzjowaniPrzed.add(z.id);
+  klauzuleMacierzystegoKolejki(s); // 2.1.20 (P79): to samo dla wszystkich klubów (AI i gracza) — przed składami AI
   migawkaDyscypliny(s); // generatorDyscypliny: żółte/pauzy ligi przed meczami (różnica po kolejce = nowe kary)
   { const mk = s.kluby[s.mojKlub]; if (mk && (mk.rezerwaDla || mk.rezerwaId)) {
     (s.ostatnieSklady ??= {})[s.mojKlub] = [...s.taktyka.sklad];
@@ -1514,6 +1518,7 @@ export function zagrajKolejke(s: StanGry) {
       }
     }
   }
+  zdejmijKlauzuleMacierzystego(s); // 2.1.20 (P79): klauzula tylko w lidze — nie w pucharach (UEFA: nieważna)
   uzgodnij(s, "kosztyMeczowe", "mecze-kolejki");
   juniorKolejka(s, r); // liga i puchar juniorów (U-19, U-17)
   uzgodnij(s, "akademia", "juniorzy");
@@ -4415,13 +4420,14 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   moj.kasa -= oplata;
   z.macierzysty = parent.id;
   z.wypozyczenieDo = s.sezon;
+  klauzulaMacierzystego(s, z, parent, moj); // 2.1.20 (P79): ta sama reguła co wypożyczenia AI
   parent.zawodnicy = parent.zawodnicy.filter((x) => x !== z.id);
   z.klubId = moj.id;
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa); zapiszTransfer(s, z, parent.nazwa, moj.nazwa, "wypozyczenie", oplata);
   nadajNumerNowemu(s, moj, z);
   const dop = z.doplataMacierzystego ? `, ${parent.nazwa} dopłaca ${zlMies(s, z.doplataMacierzystego)} do pensji` : "";
-  wiadomosc(s, `Wypożyczono ${imieINazwisko(z)} ${zKlubem(parent.nazwa)} do końca sezonu${oplata ? ` (opłata ${zl(oplata)})` : ""}${dop}.`);
+  wiadomosc(s, `Wypożyczono ${imieINazwisko(z)} ${zKlubem(parent.nazwa)} do końca sezonu${oplata ? ` (opłata ${zl(oplata)})` : ""}${dop}.${z.bezMacierz ? ` Klauzula ${dopKlubu(parent.nazwa)}: w lidze nie zagra przeciw nim.` : ""}`);
   return null;
 }
 
@@ -4457,6 +4463,7 @@ export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, p
   z.pensja = Math.max(0, z.pensja - z.doplataMacierzystego); // tyle płaci klub goszczący
   z.macierzysty = moj.id;
   z.wypozyczenieDo = s.sezon;
+  klauzulaMacierzystego(s, z, moj, cel); // 2.1.20 (P79)
   moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
   s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);
   if (s.kapitan === z.id) s.kapitan = null;
@@ -4464,7 +4471,7 @@ export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, p
   uzupelnijSkladPoOdejsciu(s);
   cel.zawodnicy.push(z.id); przejscieDoKlubu(s, z, cel.nazwa); zapiszTransfer(s, z, moj.nazwa, cel.nazwa, "wypozyczenie");
   const dop = z.doplataMacierzystego ? ` (dopłacasz ${zlMies(s, z.doplataMacierzystego)} do pensji)` : "";
-  wiadomosc(s, `${imieINazwisko(z)} wypożyczony do ${dopKlubu(cel.nazwa)}${cel.poziom > moj.poziom ? " (niższa liga)" : ""} na sezon${dop} — będzie grał i się rozwijał.`);
+  wiadomosc(s, `${imieINazwisko(z)} wypożyczony do ${dopKlubu(cel.nazwa)}${cel.poziom > moj.poziom ? " (niższa liga)" : ""} na sezon${dop} — będzie grał i się rozwijał.${z.bezMacierz ? " W umowie klauzula: w lidze nie zagra przeciwko Wam." : ""}`);
   return null;
 }
 
@@ -4478,7 +4485,7 @@ function uzupelnijSkladPoOdejsciu(s: StanGry) {
 
 /** Powrót jednego zawodnika z wypożyczenia do klubu macierzystego (przywraca pensję, numer, rozwój). */
 export function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
-  delete z.odwZima; // 2.1.19 (P75)
+  delete z.bezMacierz; delete z.odwZima; // 2.1.19 (P75)
   const dom = z.macierzysty ? s.kluby[z.macierzysty] : undefined;
   { const gdzie = z.klubId ? s.kluby[z.klubId]?.nazwa : undefined; const wraca = (dom ?? s.kluby[s.mojKlub])?.nazwa; if (gdzie && wraca && gdzie !== wraca) zapiszTransfer(s, z, gdzie, wraca, "powrot"); }
   if (z.klubId && s.kluby[z.klubId]) s.kluby[z.klubId].zawodnicy = s.kluby[z.klubId].zawodnicy.filter((x) => x !== z.id);
@@ -4587,7 +4594,7 @@ export function cenaWywolawcza(s: StanGry, zawodnikId: string): number {
   if (!z.klubId || baza <= 0) return baza;
   const stary = s.kluby[z.klubId];
   const wazny = z.umiej >= silaKlubu(s, stary.id) - 2 && latDoKonca(s, z) >= 2;
-  const mnoznik = wazny ? 1.35 : 1.12;
+  const mnoznik = (wazny ? 1.35 : 1.12) * mnoznikSprzedazy(s, stary, z); // 2.1.20 (P78): klub w potrzebie / prośba o transfer
   return Math.round((baza * mnoznik) / 100) * 100;
 }
 

@@ -18,6 +18,7 @@ import { koniecUmowy, przejscieDoKlubu } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
+import { PROG_PRESJI_ZARZADU, potrzebaSprzedazy } from "./przepisyTransferowe/sprzedaz";
 import { deklaracjaWazna, losAI, presjaPlotek, profilAgenta, prowizjaAgentaDla, stylNegocjacji, zgodaNaZmiane } from "./generatorRynku";
 import type { StanGry, Zawodnik } from "./types";
 import { wynikBadan } from "./przepisyTransferowe/badania";
@@ -271,6 +272,7 @@ export function przetworzNegocjacje(s: StanGry) {
       const ask = cenaKlubuAI(s, cenaWywolawcza(s, z.id)) * (n.rundyKlub > 0 && szansa(0.15) ? 1.1 : 1); // trudnosc: żądania klubów AI wg poziomu
       const eff = n.oferta.kwota * (1 + (n.oferta.odsprzedazProc ?? 0) / 200) * (1 - Math.max(0, (n.oferta.ratySezony ?? 1) - 1) * 0.04);
       n.rundyKlub++;
+      { const pt = potrzebaSprzedazy(s, stary); if (n.rundyKlub === 1 && pt.st >= PROG_PRESJI_ZARZADU) n.dziennik.push(`💸 ${stary.nazwa}: ${pt.powody.join(", ")} — klub musi sprzedawać i obniża oczekiwania.`); } // 2.1.20 (P78)
       if (szansa(szansaKonkurencji(s)) && n.rundyKlub === 1) { // trudnosc: konkurencja / podkupowanie (Średni 12%)
         const konk = wybierz(Object.values(s.kluby).filter((k) => k.poziom <= s.kluby[s.mojKlub].poziom + 1 && k.id !== s.mojKlub && k.id !== stary.id && !k.pozaLiga && !k.pozaPiramida));
         rozmowaNeg(s, n, "⚔️", "konkurencja", { z, klub: s.kluby[s.mojKlub], stary, konkurent: konk?.nazwa ?? "inny klub" });

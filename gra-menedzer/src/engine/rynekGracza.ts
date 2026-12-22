@@ -9,6 +9,7 @@ import { ekwiwalentPZPN, oknoOtwarte, wiadomosc, wypozyczDoKlubu } from "./sezon
 import { bierOsoby, dopKlubu, dopOsoby, imieINazwisko } from "./odmiana";
 import type { StanGry, Zawodnik } from "./types";
 import { czTer } from "./audyt2026/rodzaj";
+import { odrzuconaWPotrzebie } from "./przepisyTransferowe/sprzedaz";
 
 const okolica = (s: StanGry, a: string, b: string) => { const ka = s.kluby[a], kb = s.kluby[b]; return ka && kb && (ka.woj ?? "") === (kb.woj ?? "") ? 2 : 1; };
 
@@ -90,7 +91,8 @@ export function odrzucOferteZa(s: StanGry, idx: number): string {
   const z = s.zawodnicy[o.zawodnikId];
   if (z && (o.typ ?? "kupno") === "kupno" && szansa(0.25)) { const kw = Math.round(o.kwota * los(1.08, 1.2) / 100) * 100; s.oferty.push({ ...o, kwota: kw, waznaDo: s.kolejka + 1, odDnia: s.licznikDni, kontra: true }); return `${s.kluby[o.klubId]?.nazwa} nie odpuszcza — wraca z lepszą ofertą: ${zl(kw)}.`; }
   if (z && z.prosiOTransfer) z.morale = Math.max(0, z.morale - 4);
-  return `Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} odrzucona.${z?.prosiOTransfer ? ` ${imieINazwisko(z)} liczył na odejście — morale spada.` : ""}`;
+  const zarz = z && (o.typ ?? "kupno") === "kupno" ? odrzuconaWPotrzebie(s, o.kwota, wycenaTransferowa(s, z)) : ""; // 2.1.20 (P78): presja zarządu
+  return `Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} odrzucona.${z?.prosiOTransfer ? ` ${imieINazwisko(z)} liczył na odejście — morale spada.` : ""}${zarz}`;
 }
 
 /** Kontroferta: żądasz więcej (sprzedaż) albo większego udziału w pensji (wypożyczenie). */

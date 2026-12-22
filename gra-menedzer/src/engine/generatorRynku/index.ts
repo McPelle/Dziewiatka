@@ -26,6 +26,7 @@ import { koncowkaOkna, oknoSzczebla } from "./okna";
 import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransferAI } from "./umowy";
 import { profilAgenta } from "./agenci";
 import { cenaKupna } from "../sezon";
+import { odrzuconaWPotrzebie } from "../przepisyTransferowe/sprzedaz";
 import type { StanGry, Zawodnik } from "../types";
 import { dzienRynkuTr, koniecSezonuRynkuTr, rozliczWyjazdFIFA } from "../rynekTransferowy/sezonowe";
 import { wczytajDaneRynkuUefa } from "../klubyUefa/rynek";
@@ -214,7 +215,8 @@ export function odrzucOferteRynku(s: StanGry, idx: number): string {
   s.oferty.splice(idx, 1);
   const z = s.zawodnicy[o.zawodnikId];
   if (z) z.morale = Math.max(0, z.morale - (z.prosiOTransfer ? 8 : 4)); // wyjazd za granicę to marzenie — odmowa boli
-  return `Oferta odrzucona (${o.zagr}).${z ? ` ${imieINazwisko(z)} liczył na wyjazd — morale spada.` : ""}`;
+  const zarz = z ? odrzuconaWPotrzebie(s, o.kwota, cenaKupna(s, z.id)) : ""; // 2.1.20 (P78): presja zarządu
+  return `Oferta odrzucona (${o.zagr}).${z ? ` ${imieINazwisko(z)} liczył na wyjazd — morale spada.` : ""}${zarz}`;
 }
 /** Nazwa oferenta do UI (klub z gry albo zagraniczny). */
 export const oferentOferty = (s: StanGry, o: { klubId: string; zagr?: string }) => o.zagr ?? s.kluby[o.klubId]?.nazwa ?? "klub";

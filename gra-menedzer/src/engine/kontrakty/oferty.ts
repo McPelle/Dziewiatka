@@ -39,6 +39,7 @@ import { koncowkaOkna } from "../generatorRynku/okna";
 import { klauzuleWypozyczenia } from "../przepisyTransferowe/wypozyczenia";
 import { kandydatWymiany, wartoscWWymianie, wykonajWymianeKlubow } from "../przepisyTransferowe/wymiana";
 import { imieINazwisko } from "../odmiana";
+import { mnoznikSprzedazy } from "../przepisyTransferowe/sprzedaz";
 import { tekstRozmowy } from "../generatorRozmow/rejestr";
 
 const KONCOWE = new Set(["zrealizowana", "odrzucona", "wygasla"]);
@@ -349,7 +350,7 @@ function zgodaKlubu(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
     o.kwota = z.klauzula; (o as OfertaZawodnika & { typT?: string }).typT = "klauzula";
     rozmowa(s, o, z, "📜", "odstepne", { klub: k, stary, kwota: z.klauzula }, false);
   } else if (!(z.klauzula && o.kwota >= z.klauzula)) {
-    const prog = r100(kwotaAI(s, z, stary, k) * (z.prosiOTransfer ? 0.7 : 0.9));
+    const prog = r100(kwotaAI(s, z, stary, k) * 0.9 * mnoznikSprzedazy(s, stary, z)); // 2.1.20 (P78): finanse klubu + prośba o transfer (jak cena wywoławcza)
     if (o.kwota < prog) {
       const budzet = budzetTransferowyAI(k);
       if (budzet >= prog && r.szansa(0.6)) { rozmowa(s, o, z, "↩", "klubDoplaca", { klub: k, stary, prog }, false); o.kwota = prog; }

@@ -13,11 +13,13 @@ import { imieINazwisko, dopKlubu } from "../odmiana";
 import { wiescK } from "../kontrakty/stan";
 import { poZmianieKlubu } from "../kontrakty/haki";
 import { losPT } from "./los";
+import { klauzulaMacierzystego } from "./macierzysty";
 
 /** Klauzule nowego wypożyczenia (właściciel `wl` → wypożyczający `pl`): opcja/obowiązek wykupu i odwołanie zimą. */
 export function klauzuleWypozyczenia(s: StanGry, z: Zawodnik, wl: Klub, pl: Klub, r: Rng): void {
   if (!z.wykup) opcjaWykupuAI(s, z, wl, pl, r);
   if (wl.poziom <= pl.poziom && r.szansa(0.3)) z.odwZima = true; else delete z.odwZima;
+  klauzulaMacierzystego(s, z, wl, pl, r); // 2.1.20 (P79): nie gra przeciwko klubowi macierzystemu (liga)
 }
 
 /** Raz na kolejkę: w zimowym oknie klub-właściciel (AI) korzysta z klauzuli odwołania — gdy brakuje mu zawodników albo

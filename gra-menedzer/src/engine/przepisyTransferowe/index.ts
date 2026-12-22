@@ -7,6 +7,7 @@ import { wstepneKlubowAI } from "./umowaWstepna";
 import { zaleglosciKlubowAI } from "./rozwiazanie";
 import { odwolaniaAI } from "./wypozyczenia";
 import { wymianyAI } from "./wymiana";
+import { presjaZarzaduNaSprzedaz } from "./sprzedaz";
 
 /** Codziennie (generatorRynku → dzienRynku); działa raz na kolejkę ligową. */
 export function dzienPrzepisowTr(s: StanGry): void {
@@ -16,6 +17,7 @@ export function dzienPrzepisowTr(s: StanGry): void {
   wstepneKlubowAI(s);
   odwolaniaAI(s);
   wymianyAI(s);
+  presjaZarzaduNaSprzedaz(s); // 2.1.20 (P78)
   zaleglosciKlubowAI(s, (zid) => { zlozSpor(s, zid, "rozwiazanie", { bezOplaty: true }); });
 }
 export * from "./badania";
@@ -27,3 +29,5 @@ export * from "./szkolenie";
 export * from "./wypozyczenia";
 export * from "./wymiana";
 export * from "./odsprzedaz";
+export * from "./sprzedaz";
+export * from "./macierzysty";

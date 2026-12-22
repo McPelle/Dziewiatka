@@ -3297,7 +3297,7 @@ async function sekcja75TabeleKryteria() {
 
 // ——— 84. 2.1.18 — przepisy transferowe FIFA/PZPN (P54, P67, P71, P72, P73): jedna reguła w 4 karierach i w klubach AI ———
 function sekcja84PrzepisyTransferowe() {
-  console.log("\n84. P54/P67/P71/P72/P73 — badania przed podpisem, płatności warunkowe, agenci FFAR, umowa wstępna, rozwiązanie z ważnej przyczyny");
+  console.log("\n84. P54/P67/P71/P72/P73 (+ 2.1.19 P68–P75, 2.1.20 P78/P79) — badania przed podpisem, płatności warunkowe, agenci FFAR, umowa wstępna, rozwiązanie z ważnej przyczyny");
   const PT = require("../../src/engine/przepisyTransferowe") as typeof import("../../src/engine/przepisyTransferowe");
   const UM = require("../../src/engine/generatorRynku/umowy") as typeof import("../../src/engine/generatorRynku/umowy");
   const OF = require("../../src/engine/kontrakty/oferty") as typeof import("../../src/engine/kontrakty/oferty");
@@ -3419,6 +3419,48 @@ function sekcja84PrzepisyTransferowe() {
     PT.odwolaj(s, z, wl, pl); ok(z.klubId === wl.id && !z.macierzysty && !z.odwZima && !pl.zawodnicy.includes(z.id), "P75: odwołanie z klauzuli — zawodnik wraca do klubu macierzystego");
     ok(/u\?\.odwolanieZima \|\| z\.odwZima/.test(czytaj("src/engine/przepisyKadrowe/wypozyczenia.ts")) && /odwolaniaAI\(s\)/.test(czytaj("src/engine/przepisyTransferowe/index.ts")), "P75: klauzula odwołania u menedżera (bez rekompensaty zimą) i decyzja AI — ta sama klauzula");
     ok(/z\.klubId === s\.mojKlub && !s\.karieraZawodnika\)\) continue/.test(czytaj("src/engine/generatorRynku/umowy.ts")) && /klauzuleWypozyczenia\(s, z, stary, k, r\)/.test(czytaj("src/engine/kontrakty/oferty.ts")), "P75: wypożyczenie zawodnika kariery z opcją wykupu — wykup rozlicza AI jak każdy klub"); }
+  // ——— 2.1.20: P78 klub sprzedaje, gdy musi; P79 klauzula „nie gra z klubem macierzystym” (tylko wypożyczenia, tylko liga) ———
+  { const MZ = require("../../src/engine/mecz") as typeof import("../../src/engine/mecz");
+    const proba = (s: typeof zs) => { const k = Object.values(s.kluby).find((x) => x.id !== s.mojKlub && x.zawodnicy.length > 14 && !x.rezerwaDla && x.poziom <= 3)!;
+      const z = s.zawodnicy[k.zawodnicy.find((id) => s.zawodnicy[id].kontraktTyp === "zawodowy" && !s.zawodnicy[id].macierzysty && !s.zawodnicy[id].prosiOTransfer)!];
+      k.kasa = 50_000_000; const c0 = SZ.cenaWywolawcza(s, z.id), p0 = PT.potrzebaSprzedazy(s, k).st;
+      k.kasa = -5_000_000; const p1 = PT.potrzebaSprzedazy(s, k); const c1 = SZ.cenaWywolawcza(s, z.id);
+      (s as unknown as { nadzorFin?: unknown }).nadzorFin = { kluby: { [k.id]: { nadzor: 9999 } } }; const p2 = PT.potrzebaSprzedazy(s, k);
+      return { p0, p1: p1.st, c0, c1, nadzor: p2.st > p1.st && p2.powody.some((x) => /nadzór/.test(x)), prosi: (z.prosiOTransfer = true, PT.mnoznikSprzedazy(s, k, z)) }; };
+    const a = proba(klon(zs)), b = proba(klon(ms));
+    ok(a.p0 === 0 && a.p1 >= 0.5 && a.c1 < a.c0, `P78: klub AI w kłopotach (zaległości) obniża cenę wywoławczą (${a.c0} → ${a.c1} zł)`);
+    ok(a.nadzor && b.nadzor, "P78: nadzór finansowy (stan nadzorFin, tylko odczyt) zwiększa przymus sprzedaży");
+    ok(JSON.stringify(a) === JSON.stringify(b), "P78: ta sama reguła w karierze zawodnika i menedżera (ten sam świat → te same ceny)");
+    ok(a.prosi < 0.75, `P78: prośba zawodnika o transfer obniża oczekiwania klubu (mnożnik ${a.prosi})`);
+    { const s = klon(ms); const mk = s.kluby[s.mojKlub]; mk.kasa = -5_000_000; const z0 = s.zarzad;
+      ok(PT.mnoznikSprzedazy(s, mk) === 1 && /Zarząd niezadowolony/.test(PT.odrzuconaWPotrzebie(s, 100_000, 100_000)) && s.zarzad < z0, "P78: klub menedżera — decyduje gracz, zarząd naciska (odrzucenie rozsądnej oferty w potrzebie obniża zaufanie)");
+      const t = klon(zs); const tk = t.kluby[t.mojKlub]; tk.kasa = -5_000_000;
+      ok(PT.mnoznikSprzedazy(t, tk) < 1 && PT.odrzuconaWPotrzebie(t, 100_000, 100_000) === "", "P78: kariera zawodnika — klub postaci (AI) sprzedaje wg reguły klubów AI"); }
+    ok(/mnoznikSprzedazy\(s, sprz, z\)/.test(czytaj("src/engine/generatorRynku/licytacje.ts")) && /potrzebaSprzedazy\(s, k\)\.st/.test(czytaj("src/engine/generatorRynku/licytacje.ts")) && /mnoznikSprzedazy\(s, stary, z\)/.test(czytaj("src/engine/kontrakty/oferty.ts")) && /mnoznikSprzedazy\(s, stary, z\)/.test(czytaj("src/engine/sezon.ts")) && /presjaZarzaduNaSprzedaz\(s\)/.test(czytaj("src/engine/przepisyTransferowe/index.ts")), "P78: licytacje AI, oferty dla zawodnika kariery, cena dla menedżera i presja zarządu — jedna funkcja");
+    ok(!imp("src/engine/przepisyTransferowe/sprzedaz.ts", /nadzorFinansowy/), "P78: moduł nadzorFinansowy tylko czytany (stan), bez importu");
+    // P79
+    { const s = klon(ms); const kl = Object.values(s.kluby).filter((x) => x.id !== s.mojKlub && x.zawodnicy.length > 10 && !x.rezerwaDla); const r = LOS.rng("p79"); let ten = 0, inny = 0;
+      for (let i = 0; i < 80; i++) { const wl = kl[i % kl.length]; const rowny = kl.find((x) => x.id !== wl.id && x.poziom === wl.poziom)!, nizej = kl.find((x) => x.poziom !== wl.poziom)!; const z = s.zawodnicy[wl.zawodnicy[0]];
+        PT.klauzulaMacierzystego(s, z, wl, rowny, r); if (z.bezMacierz) ten++; PT.klauzulaMacierzystego(s, z, wl, nizej, r); if (z.bezMacierz) inny++; }
+      ok(ten > 0 && inny === 0, `P79: klauzula tylko w umowie wypożyczenia między klubami tego samego szczebla (${ten}/80; inne szczeble: ${inny})`); }
+    const kol = (s: typeof zs) => { const l = s.ligi.find((x) => (x.terminarz?.[s.kolejka] ?? []).some(([d, g]) => d !== s.mojKlub && g !== s.mojKlub))!; const [d, g] = l.terminarz[s.kolejka].find(([d, g]) => d !== s.mojKlub && g !== s.mojKlub)!;
+      const z = s.zawodnicy[s.kluby[d].zawodnicy.find((id) => MZ.dostepny(s, s.zawodnicy[id]))!]; const bez = s.zawodnicy[s.kluby[d].zawodnicy.find((id) => id !== z.id && MZ.dostepny(s, s.zawodnicy[id]))!];
+      z.macierzysty = g; z.bezMacierz = true; bez.macierzysty = g; delete bez.bezMacierz;
+      PT.klauzuleMacierzystegoKolejki(s); const przed = [MZ.dostepny(s, z), MZ.dostepny(s, bez), (s.niedostepni[z.id] ?? "").startsWith(PT.PREFIKS_MACIERZ)];
+      PT.zdejmijKlauzuleMacierzystego(s); return [...przed, MZ.dostepny(s, z)]; };
+    const ka = kol(klon(zs)), kb = kol(klon(ms));
+    ok(JSON.stringify(ka) === JSON.stringify([false, true, true, true]), `P79: mecz ligowy z klubem macierzystym — z klauzulą nie gra, bez klauzuli gra; po kolejce (puchary) znów dostępny (${ka.join("/")})`);
+    ok(JSON.stringify(ka) === JSON.stringify(kb), "P79: ta sama reguła w karierze zawodnika i menedżera (składy AI przez dostepny/autoSklad)");
+    { const S = czytaj("src/engine/sezon.ts"); ok((S.match(/klauzuleMacierzystegoKolejki\(s\)/g) ?? []).length === 2 && /zdejmijKlauzuleMacierzystego\(s\);[^\n]*\n  uzgodnij\(s, "kosztyMeczowe"/.test(S) && /delete z\.bezMacierz/.test(S) && (S.match(/klauzulaMacierzystego\(s, z, /g) ?? []).length === 2, "P79: przed składem gracza i przed składami AI; zdjęta po meczach ligowych; wypożyczenia menedżera (do i z klubu) — ta sama klauzula"); }
+    ok(!/bezMacierz|PREFIKS_MACIERZ/.test(czytaj("src/engine/generatorPucharowEuropejskich/gra.ts") + czytaj("src/engine/puchar.ts")), "P79: rozgrywki UEFA — klauzula nieważna (oświadczenie UEFA), Puchar Polski — bez klauzuli");
+    { const s = klon(ms); const z = s.zawodnicy[Object.values(s.kluby).find((k) => k.id !== s.mojKlub && k.zawodnicy.length)!.zawodnicy[0]]; z.macierzysty = "x"; z.bezMacierz = true;
+      ok(PT.klauzuleTransferowe(s, z).some(([e]) => /macierzystym/.test(e)), "P79: klauzula widoczna na ekranie kontraktu / w profilu"); }
+    // V/88 art. 2 ust. 2 lit. d — po 12 miesiącach od wygaśnięcia umowy ekwiwalent nie przysługuje
+    { const s = klon(ms); const nab = Object.values(s.kluby).find((k) => k.id !== s.mojKlub && k.poziom === 2)!; const src = Object.values(s.kluby).find((k) => k.id !== nab.id && k.poziom === 3 && k.zawodnicy.length > 5)!;
+      const z = s.zawodnicy[src.zawodnicy[0]]; src.zawodnicy = src.zawodnicy.filter((x) => x !== z.id); z.klubId = null; z.wiek = 19; z.kariera = [{ klub: src.nazwa, od: s.sezon - 4, do: s.sezon } as (typeof z.kariera)[number]];
+      const swiezy = PT.ekwiwalentKrajowy(s, z, nab.id).kwota; z.kariera[0].do = s.sezon - 2; const stary = PT.ekwiwalentKrajowy(s, z, nab.id).kwota;
+      ok(swiezy > 0 && stary === 0, `P70/V88: ekwiwalent za wolnego zawodnika (${swiezy} zł), po ponad 12 miesiącach od wygaśnięcia umowy — 0`); }
+  }
   ok(/KROK 0/.test(czytaj("src/engine/przepisyTransferowe/README.md")) && /do weryfikacji/.test(czytaj("src/engine/przepisyTransferowe/README.md")), "KROK 0: organ i artykuł w README, niezweryfikowane oznaczone");
   ok(!pliki(path.join(GRA, "src/engine/przepisyTransferowe")).some((f) => /karieraZawodnika|Math\.random\(/.test(fs.readFileSync(f, "utf8").replace(/s\.karieraZawodnika/g, ""))), "moduł bez importów trybu i bez Math.random");
 }

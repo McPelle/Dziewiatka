@@ -139,6 +139,7 @@ export interface Zawodnik {
   bonusLicz?: { g: number; m: number }; // stan goli/meczów przy ostatnim rozliczeniu premii // premie kontraktowe (zł) za gola / występ
   wykup?: { kwota: number; obowiazek: boolean; klubId: string }; // wypożyczenie z opcją / obowiązkiem wykupu
   odwZima?: boolean; // 2.1.19 (P75): klauzula odwołania z wypożyczenia w zimowym oknie (umowa klubów)
+  bezMacierz?: boolean; // 2.1.20 (P79): klauzula wypożyczenia — nie gra przeciwko klubowi macierzystemu w lidze
   relacja?: number; // zaufanie zawodnika do trenera 0–100 (rozmowy, dotrzymane/złamane obietnice); brak = 60
   ostatniaRozmowa?: number; // sezon*100+kolejka ostatniej rozmowy (druga rozmowa w tygodniu waży mniej)
   obietnica?: { typ: "minuty" | "kontrakt"; doKolejki: number; mecze: number; kontraktDo: number }; // obietnica trenera do rozliczenia

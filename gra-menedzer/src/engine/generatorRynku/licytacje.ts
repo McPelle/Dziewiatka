@@ -24,6 +24,7 @@ import type { Klub, StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
 import { opisWarunku } from "../przepisyTransferowe/warunkowe";
 import { badaniaTransferuAI } from "../przepisyTransferowe/badania";
+import { mnoznikSprzedazy, potrzebaSprzedazy, wagaSprzedazyZPotrzeby } from "../przepisyTransferowe/sprzedaz";
 
 const aktywnyKlub = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla;
 const wMojejLidze = (s: StanGry, k?: Klub) => !!k && k.poziom === s.kluby[s.mojKlub]?.poziom;
@@ -72,10 +73,10 @@ export function noweLicytacjeDnia(s: StanGry): void {
     const p = r.wazone(poziomy, (x) => [6, 5, 4, 3, 2.5, 2, 1.5, 1, 1][x - 1] ?? 1)!;
     const kluby = (s.ligi[p - 1]?.kluby ?? []).map((id) => s.kluby[id]).filter((k) => aktywnyKlub(k) && k.zawodnicy.length > 17);
     if (!kluby.length) continue;
-    const sprz = r.wybierz(kluby);
+    const sprz = r.wazone(kluby, (k) => 1 + 3 * potrzebaSprzedazy(s, k).st)!; // 2.1.20 (P78): klub w potrzebie częściej wystawia zawodników
     const gr = sprz.id === s.mojKlub;
     const kand = sprz.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !z.przyszlyKlub && !zajeci.has(z.id) && (gr || (!chron.has(z.id) && !pozyskanyWTymSezonie(s, z))));
-    const z = r.wazone(kand, (x) => wyrozniaSie(s, x, sprz));
+    const z = r.wazone(kand, (x) => wyrozniaSie(s, x, sprz) + (gr ? 0 : wagaSprzedazyZPotrzeby(s, sprz, x)));
     if (!z) continue;
     if (gr && (s.oferty.some((o) => o.zawodnikId === z.id) || r.szansa(0.5))) continue; // gracz i tak dostaje oferty tygodniowo
     const kl = chetni(s, z, sprz, r, r.wazone([1, 2, 3, 4], (x) => [5, 4, 2, 0.7][x - 1])!);
@@ -133,7 +134,7 @@ export function postepLicytacji(s: StanGry): void {
 
 function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng): void {
   l.faza = "koniec";
-  const ask = kwotaAI(s, z, sprz, sprz) * (z.umiej >= zakresUmiej(sprz.poziom)[1] - 3 && (z.kontraktDo ?? 0) > s.sezon + 1 ? 1.2 : 1);
+  const ask = kwotaAI(s, z, sprz, sprz) * (z.umiej >= zakresUmiej(sprz.poziom)[1] - 3 && (z.kontraktDo ?? 0) > s.sezon + 1 ? 1.2 : 1) * mnoznikSprzedazy(s, sprz, z); // 2.1.20 (P78): klub w potrzebie sprzedaje taniej
   const akcept = l.of.filter((o) => { const k = s.kluby[o.k]; return k && !!oknoSzczebla(s, k.poziom) && !!oknoSzczebla(s, sprz.poziom) /* #78: rejestracja tylko w oknie obu szczebli */ && k.kasa >= o.kw / Math.max(1, o.raty ?? 1) && (jestAmatorem(z) || wartoscOferty(s, z, o) >= ask * 0.9); })
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));
   if (!akcept.length) {

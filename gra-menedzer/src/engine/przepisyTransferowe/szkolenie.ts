@@ -38,6 +38,9 @@ export function ekwiwalentKrajowy(s: StanGry, z: Zawodnik, nabywcaId: string): {
   const nab = s.kluby[nabywcaId]; if (!nab || z.wiek > 23) return { kwota: 0 };
   const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== nab.nazwa);
   if (!ostatni) return { kwota: 0 };
+  // V/88 art. 2 ust. 2 lit. d (2.1.20): po upływie 12 miesięcy od wygaśnięcia umowy ekwiwalent nie przysługuje
+  // (kalendarz gry liczy sezonami: umowa wygasła co najmniej dwa sezony temu)
+  if (!z.klubId && ostatni.do != null && ostatni.do <= s.sezon - 2) return { kwota: 0 };
   const kwota = ekwiwalentPZPN(z.wiek, nab.poziom, s.ligi[nab.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
   return kwota > 0 ? { kwota, klub: ostatni.klub } : { kwota: 0 };
 }
