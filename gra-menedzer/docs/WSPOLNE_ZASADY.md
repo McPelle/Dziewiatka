@@ -1,5 +1,13 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔ PRIORYTET GŁÓWNY: MECHANIKA I SILNIK GRY JAK NAJMOCNIEJSZE (gracz 22.12, sesje 1–7 i agenci)
+Silnik meczu (szybki i na żywo), silnik 3D (fizyka, ragdoll, ruch, AI, kamera, reżyser), mechanika kariery (świat, transfery, trening, zdrowie, finanse, taktyka) — najwyższy realnie osiągalny poziom, ten sam rygor co stroje:
+1. Realizm z danych: każda liczba (gole, strzały, kartki, urazy, posiadanie, prędkości, kalibracja szczebli) ze źródła oficjalnego/badań; brak źródła = luka, nie zgadywanie.
+2. Jeden mechanizm, nie dwa: obie ścieżki (symulacja/na żywo/3D, menedżer/zawodnik, 4 kariery) liczone jednym kodem — rozjazdy wykrywane testem.
+3. Niezawodność: determinizm z ziarna, strażniki w parytecie (statystyki w normie dla każdego szczebla, parytet trybów, brak NaN/zawieszeń, wydajność 60 kl./s na iPhone 17 Pro Max) — czerwony = brak wydania.
+4. Zachowanie jak w nowszych filmach (FILMY_ANALIZA): tempo, fizyka piłki, decyzje AI, reakcje zawodników, przebieg akcji.
+5. Raz a porządnie (D16): bez „poprawimy później”.
+
 ## ⛔ NADRZĘDNE: KAŻDY ELEMENT STROJU MAKSYMALNIE REALNIE PRZYLEGA DO CIAŁA (gracz 22.12, sesje 1–7 i agenci)
 Koszulka, kołnierz, rękawy, opaska, spodenki, lajkry, getry, ochraniacze, taśmy, rękawice, korki, strój bramkarza i sędziego — każdy element leży na ciele jak w rzeczywistości: zero szpar, zero przenikania skóry przez materiał, zero „unoszenia się” nad ciałem, w spoczynku i w KAŻDYM ruchu (bieg, sprint, strzał, wślizg, upadek, cieszynka, ragdoll), na każdym ciele z DNA (wzrost, budowa, wiek) i każdym LOD.
 NIEZAWODNY MECHANIZM (obowiązkowy, jeden wspólny):
