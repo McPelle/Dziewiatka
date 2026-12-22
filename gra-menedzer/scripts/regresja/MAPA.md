@@ -799,6 +799,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 55 | Plaża: walkower 0:5 — niestawienie (+1000 zł), nieuprawniony, druga drużyna w sezonie, brak 3 Polaków, trzecia czerwona; zwycięzca 3 pkt (P143) | `parytet-trybow (100)` [łańcuch] |
 | 56 | Hala i plaża: okres przygotowawczy klubu 11-osobowego — gracz wybiera drużynę albo obóz, menedżer może nie puścić zawodnika, klub AI zatrzymuje zawodnika z kontraktem (model); opuszczony mecz w raporcie dnia (P144) | `parytet-trybow (100)` [łańcuch] |
 | 57 | Plaża: sędziowie w komentarzu relacji — decyzje obu sędziów, trzeci sędzia i mierzący czas z obsady (P145) | `parytet-trybow (100)` [łańcuch] |
+| 58 | Hala i plaża: antydoping — wspólny moduł zasad z piłką 11-osobową (POLADA, 4 / 2 lata, kara na wszystkie dyscypliny), kontrole po meczach hali i plaży z ujemnym wynikiem (model) (P147) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

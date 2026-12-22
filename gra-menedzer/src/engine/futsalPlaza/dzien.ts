@@ -25,6 +25,7 @@ import { treningDnia } from "./trening";
 import { temperaturaPlazy, upal } from "./nawierzchnia";
 import { artykulFP } from "./prasa";
 import { graWOkresiePrzygotowawczym } from "./oboz";
+import { kontrolaPoMeczu } from "./antydopingFP";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
@@ -155,6 +156,7 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   if (temp !== undefined && upal(temp)) logB(s, osobaB(s, z.id), 31, "🌡", `Upał na plaży (${temp} °C) — ${pelne(z)} kończy mecz wyraźnie bardziej zmęczony.`, 1);
   if (seria) z.kondycja = Math.max(0, (z.kondycja ?? 100) - ZMECZENIE_TURNIEJU.kondycja * seria);
   poMeczuRozwoj(s, z, o, L.dysc, minuty, sezonDaty(dataB(s)), !!flagi.mecz11Jutro && z.klubId === s.mojKlub, temp);
+  kontrolaPoMeczu(s, z, o, L, kol); // P147: kontrola antydopingowa (wspólne zasady z piłką 11-osobową, osobny los)
 }
 
 function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: FlagiDniaFP) {

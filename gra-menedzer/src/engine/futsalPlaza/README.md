@@ -406,6 +406,11 @@ Moduł `oboz.ts` (los `obozFP`, nowe pole opcjonalne `oboz`); wpływ na grę: me
 
 - **P145 — sędziowie plażowi w komentarzu**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepisy 5–6 (dwóch sędziów + trzeci sędzia, czwarty sędzia, mierzący czas); obsada z `sedziowie.ts` (H27). Gra: relacja meczu plażowego (H46) zawiera decyzje obu sędziów, trzeciego sędziego i mierzącego czas z nazwiskami z obsady. MODEL GRY: treść i czas wpisów.
 
+## Antydoping — wspólne zasady (2.1.19 — P147)
+Nowy wspólny moduł `engine/antydoping/` (czyste funkcje, bez losu i bez haków w silniku 11-osobowym — do importu przez inne działy; w grze nie było wcześniej modułu antydopingowego zawodników) + `futsalPlaza/antydopingFP.ts` (los `antydopingFP`).
+- Źródła: ustawa z 21.04.2017 o zwalczaniu dopingu w sporcie (Dz.U. 2017 poz. 1051; t.j. Dz.U. 2022 poz. 1258) — Polska Agencja Antydopingowa (POLADA), przepisy obowiązują polskie związki sportowe i ich zawodników, bez odrębnych zasad dla futsalu i plaży; Przepisy Antydopingowe POLADA 2021 (wersja 1.3, na podstawie Kodeksu WADA 2021) art. 10.2.1 (4 lata: substancja niespecyficzna, chyba że zawodnik wykaże brak umyślności; specyficzna — gdy POLADA wykaże umyślność), art. 10.2.2 (pozostałe — 2 lata), obniżenia art. 10.5–10.7.
+- Gra: `okresDyskwalifikacji`, dyskwalifikacja obejmuje piłkę, futsal i plażę; kontrole po meczach ligowych osoby (raport dnia, dziennik `kontrole`). MODEL GRY: szansa kontroli 3% (najwyższe szczeble) / 1% (niżej), wynik zawsze ujemny — gra nie wymyśla wpadek dopingowych zawodników. Tekst Kodeksu WADA (źródło pierwotne) i zmiany Kodeksu 2027 — niezweryfikowane.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -263,3 +263,6 @@ export function walkowerPlaza(winna: 0 | 1, powod: PowodWalkoweraPlazy): { ga: n
 
 // ——— P145: sędziowie plażowi — opis w Zasadach; wpisy w relacji (relacja.ts) z obsady (sedziowie.ts, H27) ———
 dodaj({ kod: "P145", dysc: "plaza", tresc: "Sędziowie na plaży: mecz prowadzi dwóch sędziów, pomagają im trzeci sędzia (pilnuje m.in. strefy zmian) i mierzący czas; ich decyzje widać w relacji meczu." });
+
+// ——— P147: doping — zasady wspólne z piłką 11-osobową (engine/antydoping) ———
+dodaj({ kod: "P147", dysc: "obie", tresc: "Doping: w futsalu i na plaży obowiązują te same przepisy co w piłce 11-osobowej (Polska Agencja Antydopingowa). Kara za doping umyślny to 4 lata dyskwalifikacji, w pozostałych przypadkach 2 lata — i obejmuje wszystkie dyscypliny: piłkę, futsal i plażę." });

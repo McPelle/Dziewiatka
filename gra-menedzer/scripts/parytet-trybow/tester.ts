@@ -3828,6 +3828,9 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const mb = FP.symulujMecz(s, B, 0, B.terminarz[0][0][0], B.terminarz[0][0][1]);
       const W = FP.relacjaMeczu(s, B, 0, mb); const ob = FP.obsadaFP(s, B, 0, mb.a, mb.b);
       ok(W.filter((x: any) => x.tekst.includes(ob.sedzia) || x.tekst.includes(ob.drugi)).length >= 3 && W.some((x: any) => /Trzeci sędzia/.test(x.tekst)), "P145 — sędziowie plażowi w komentarzu relacji (obaj sędziowie, trzeci sędzia i mierzący czas z obsady)"); }
+    { const AD = await import("../../src/engine/antydoping"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy)[5]; const o: any = FS.osobaFP(s, z.id); const L = FP.ligaFP(s, "fEkstra", 2026, undefined); let n = 0; for (let k = 0; k < 30; k++) if (FP.kontrolaPoMeczu(s, z, o, L, k)) n++;
+      ok(AD.okresDyskwalifikacji("niespecyficzna", {}) === 4 && AD.okresDyskwalifikacji("niespecyficzna", { zawodnikWykazalBrakUmyslnosci: true }) === 2 && AD.okresDyskwalifikacji("specyficzna", {}) === 2 && AD.okresDyskwalifikacji("specyficzna", { agencjaWykazalaUmyslnosc: true }) === 4 && AD.dyskwalifikacjaObejmuje().includes("futsal") && (o.kontrole ?? []).every((k: any) => k.wynik === "ujemny") && /from "\.\.\/antydoping"/.test(czytaj("src/engine/futsalPlaza/antydopingFP.ts")), `P147 — antydoping: wspólny moduł zasad (POLADA, art. 10.2: 4 / 2 lata, kara obejmuje piłkę, futsal i plażę); kontrole po meczu (${n} w 30 meczach, model)`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

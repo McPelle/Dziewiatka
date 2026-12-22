@@ -415,3 +415,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P147 — doping w futsalu i na plaży (wspólny moduł z piłką 11-osobową)
+- **Zrobione:** engine/antydoping (wspólne zasady), antydopingFP.ts (kontrole), hook w graOsoby, przepis w Zasadach; testy: sekcja 100, latka206b.
+- **Źródło:** ustawa o zwalczaniu dopingu w sporcie (2017); Przepisy Antydopingowe POLADA 2021 art. 10.2.
+- **Model gry:** szansa kontroli, brak wpadek.
+- **Ryzyka:** moduł zasad nowy i wspólny — zgłoszony sesji głównej (piłka 11-osobowa powinna go importować, nie robić własnego).
+- **Zgodność z WSPOLNE_ZASADY:** OK — nowy wspólny moduł zamiast wersji tylko dla hali (zgłoszone do sesji głównej)
+- **Commit:** commit z kodem punktu w tytule
