@@ -36,12 +36,13 @@ import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
 import { karaZaNapomnieniePzpn, karaZespolowaZaKartki, PAUZA_ZA_NAPOMNIENIA, poDrugiejZoltej } from "./generatorDyscypliny/przepisy";
 import { lawkaZDodatkowymi, regulaZmian, rocznikDodatkowejLawki } from "./zmiany";
 import { rocznikZawodnika } from "./generatorTalentow/kategorie";
-import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
+import { charakterTrenera, formy, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
 import { kompaktZdarzen } from "./zdarzeniaKompakt";
 import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
-import { imieINazwisko } from "./odmiana";
+import { dopKlubu, imieINazwisko } from "./odmiana";
+import { karnyNiewykorzystany, karnyZPrzepisem, kluczMinuty, przebiegKarnegoZWynikiem, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty } from "./przepisyIfab"; // P1–P4: ten sam model co mecz na żywo
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
 import { organyLigi } from "./generatorDyscypliny/organy";
@@ -888,6 +889,54 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     doliczony = [d1, d2];
     for (const z of zdarzenia) if (z.typ === "gol" && z.min >= 86 && szansa(0.5)) z.min = 90 + losInt(1, d2); // „90+N"
   }
+  // ——— P1–P4 (engine/przepisyIfab): rzut sędziowski, procedura rzutu karnego, rzuty wolne pośrednie, bramka z wrzutu —
+  // ten sam model, te same klucze minut i teksty co mecz na żywo (hasz: strumień losowania i wynik meczu bez zmian). ———
+  const rozneIfab: [number, number] = [0, 0];
+  if (zZdarzeniami && doliczony) {
+    const nzS = (id: string) => { const z = s.zawodnicy[id]; return z ? (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko) : "?"; };
+    const nzD = (id: string) => { const z = s.zawodnicy[id]; return z ? formy(z).D : "bramkarza"; };
+    const strony = [{ d: dom, p: pD }, { d: gosc, p: pG }];
+    const gkDr = (j: number) => [...strony[j].p.naBoisku].find((id) => s.zawodnicy[id]?.poz === "BR");
+    const nazwa = (j: number) => dopKlubu(s.kluby[strony[j].d.klubId].nazwa);
+    const nowe: Zdarzenie[] = [];
+    for (const [pol, od, doMin] of [[1, 1, 45 + doliczony[0]], [2, 46, 90 + doliczony[1]]] as const) for (let min = od; min <= doMin; min++) {
+      const z = zdarzeniaMinuty(kluczMinuty(dom.klubId, gosc.klubId, s.sezon, s.kolejka, pol, min)); if (!z) continue;
+      const jd = z.dla, jr = 1 - z.dla, sprawca = z.kod === "rzutSedziowski" ? jd : jr;
+      const pola = strony[sprawca].d.sklad.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); if (!pola.length) continue;
+      const zaw = pola[z.wariant % pola.length], gkS = gkDr(sprawca), gkD = gkDr(jd), gkKod = z.kod === "pZwrotna" || z.kod === "pZWrzutu" || z.kod === "pPonowneDotkniecie";
+      if (gkKod && !gkS) continue;
+      const t = tekstZdarzenia(z, { dla: nazwa(jd), ryw: nazwa(jr), zaw: nzS(zaw), gk: gkS ? nzS(gkS) : "bramkarz", gkDla: gkD ? nzD(gkD) : "bramkarza" });
+      nowe.push({ min: pol === 1 ? Math.min(45, min) : min, klubId: strony[jd].d.klubId, typ: "przepis", zawodnikId: z.kod === "rzutSedziowski" ? "" : gkKod ? gkS! : zaw, opis: t.krotki });
+      if (rozneZdarzenia(z)) rozneIfab[jd]++;
+    }
+    for (const e of zdarzenia) if (e.typ === "kontuzja") { // uraz bez przewinienia → rzut sędziowski (Przepis 8.2)
+      const r = rzutSedziowskiPoUrazie(`ifab|uraz|${dom.klubId}|${gosc.klubId}|${s.sezon}|${s.kolejka}|${e.zawodnikId}|${e.min}`); if (!r) continue;
+      const ju = e.klubId === dom.klubId ? 0 : 1, jd = r.dlaDruzynyUrazu ? ju : 1 - ju, gk = gkDr(jd);
+      const t = tekstRzutuPoUrazie(r, { druzyna: nazwa(jd), gkDla: gk ? nzD(gk) : "bramkarza" });
+      nowe.push({ min: e.min, klubId: strony[jd].d.klubId, typ: "przepis", zawodnikId: "", opis: t.krotki });
+    }
+    // rzut karny (Przepis 14): wykorzystany z planu goli + (warunkowo) niewykorzystany — przebieg z tego samego modelu
+    const kartkaProcedury = (id: string, j: number, min: number, powod: string) => {
+      const z = s.zawodnicy[id]; if (!z) return; const d = strony[j].d, pz = s.kluby[d.klubId].poziom;
+      z.kartki++; if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
+      { const kz = karaZolta(pz, z.kartki); s.kluby[d.klubId].kasa -= kz; if (d.klubId === s.mojKlub) karaMoja += kz; }
+      nowe.push({ min, klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta — ${powod}` });
+      if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); nowe.push({ min: 90, klubId: d.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
+    };
+    for (const e of zdarzenia.filter((x) => x.typ === "gol" && x.opis === "rzut karny")) {
+      const ja = e.klubId === dom.klubId ? 0 : 1, gk = gkDr(1 - ja), pol = e.min <= 45 ? 1 : 2;
+      const kl = `ifab|karny|${dom.klubId}|${gosc.klubId}|${s.sezon}|${s.kolejka}|${pol}|${e.min}`;
+      const wpis = (gol: boolean, min: number, k: string) => {
+        const p = przebiegKarnegoZWynikiem(k, gol, varMecz); if (!karnyZPrzepisem(p)) return;
+        const t = tekstyKarnego(p, { strzelec: nzS(e.zawodnikId), bramkarz: gk ? nzS(gk) : "bramkarz", obroncy: nazwa(1 - ja) });
+        nowe.push({ min, klubId: e.klubId, typ: "przepis", zawodnikId: e.zawodnikId, opis: t.krotki });
+        for (const c of p.kartki) { const kto = c.kto === "strzelec" ? e.zawodnikId : gk; if (kto) kartkaProcedury(kto, c.kto === "strzelec" ? ja : 1 - ja, min, c.powod); }
+      };
+      wpis(true, e.min, kl);
+      const mn = karnyNiewykorzystany(kl); if (mn) wpis(false, mn, `${kl}|n`);
+    }
+    zdarzenia.push(...nowe);
+  }
 
   zdarzenia.sort((a, b) => a.min - b.min);
   // Statystyki meczu (posiadanie/strzały/celne/rożne) — pokazywane w relacji meczów gracza.
@@ -912,6 +961,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       obronione: [Math.max(0, celG - gg), Math.max(0, celD - gd)], // obrony bramkarza = celne rywala minus gole rywala
     };
   }
+  if (staty) { staty.rozne[0] += rozneIfab[0]; staty.rozne[1] += rozneIfab[1]; } // P4: rzut rożny po wrzucie / rzucie od bramki do własnej siatki
   // Obsada sędziowska (sedzia) policzona na początku meczu — patrz C2 wyżej.
   if (obserwatorzyMeczu.length || sluchaczeMeczu.length) for (const f of [...obserwatorzyMeczu, ...sluchaczeMeczu]) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku }, s, puchar: !!opcje?.puchar });
   statystykiSzybkiegoMeczu(s, { dom, gosc, gd, gg, zdarzenia, liniaD: pD.linia, liniaG: pG.linia, naBoiskuD: pD.naBoisku, naBoiskuG: pG.naBoisku, asysty: asyM, puchar: opcje?.puchar, xg: [lamD, lamG] }); // statystyki ligowe: minuty, oceny, kartki wg rozgrywek (engine/statystykiLigowe)
@@ -985,6 +1035,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany" });
     if (g.asysta && s.zawodnicy[g.asysta]) { if (!wInnymZespole(s.zawodnicy[g.asysta], g.klubId)) s.zawodnicy[g.asysta].asysty++; asyM.set(g.asysta, (asyM.get(g.asysta) ?? 0) + 1); }
   }
+  for (const p of m.przepisy ?? []) zdarzenia.push({ min: p.min, klubId: p.klubId, typ: "przepis", zawodnikId: p.zawodnikId, opis: p.opis }); // P1–P4: te same wpisy co mecz symulowany
   const czyste = (zesp: typeof m.dom, stracone: number) => { if (stracone) return; const br = zesp.naBoisku.map((id) => s.zawodnicy[id]).find((z) => z?.poz === "BR"); if (br && !wInnymZespole(br, zesp.klubId)) br.czysteKonta++; };
   czyste(m.dom, m.gg); czyste(m.gosc, m.gd);
   const ocen = (zesp: typeof m.dom, str: number, stra: number) => {

@@ -742,6 +742,10 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 2 | Przepisy gry w meczu: rzut sędziowski (dla bramkarza w polu karnym albo dla drużyny ostatnio przy piłce, rywale 4 m; po urazie bez przewinienia, po trafieniu sędziego)… | `parytet-trybow (74)` [łańcuch] |
+| 3 | Rzut karny według przepisów: powtórka po wbiegnięciu w pole karne, po zejściu bramkarza z linii i po przypadkowym podwójnym dotknięciu; rzut wolny pośredni i kartka za zwód… | `parytet-trybow (74)` [łańcuch] |
+| 4 | Rzuty wolne pośrednie: gra niebezpieczna, przeszkadzanie bez kontaktu, bramkarz łapiący podanie nogą lub wrzut partnera; strzał wprost do bramki się nie liczy… | `parytet-trybow (74)` [łańcuch] |
+| 5 | Gol bezpośrednio z wrzutu nie liczy się (rzut od bramki), wrzut i rzut od bramki do własnej siatki — rzut rożny; tak samo w meczu symulowanym i granym… | `parytet-trybow (74)` [łańcuch] |
 | 1 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
 
 ## 2.1.16 (20.12.2026)

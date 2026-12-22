@@ -314,7 +314,7 @@ export interface Wynik {
 export interface Zdarzenie {
   min: number;
   klubId: string;
-  typ: "gol" | "kontuzja" | "zolta" | "czerwona" | "zawieszenie" | "zmiana" | "karny" | "samoboj" | "var";
+  typ: "gol" | "kontuzja" | "zolta" | "czerwona" | "zawieszenie" | "zmiana" | "karny" | "samoboj" | "var" | "przepis"; // przepis: P1–P4 (engine/przepisyIfab) — rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu
   zawodnikId: string;
   za?: string; // przy zmianie: zawodnik schodzący z boiska
   opis: string;
