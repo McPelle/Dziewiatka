@@ -19,7 +19,7 @@ import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { liczba, dec, zl, sezonTxt } from "./format";
+import { liczba, dec, zl, sezonTxt, ovrInt } from "./format";
 import { potwierdz } from "./okna";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
 import { oknoZmianyNumerow, siatkaNumerow, szczebelNumeracji, zasadyNumeracji, zmienNumerGracza } from "../engine/poprawkiGracza/numery";
@@ -242,7 +242,7 @@ function Wiersz({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: str
 /** Wykres rozwoju umiejętności (słupki co sezon + bieżąca) z linią potencjału. */
 function WykresRozwoju({ z, s }: { z: Zawodnik; s: StanGry }) {
   const H = 72;
-  const pw = potencjalWidoczny(s, z); const pot = pw?.srodek ?? Math.round(z.umiej); // P62: ocena, nie prawdziwa liczba
+  const pw = potencjalWidoczny(s, z); const pot = pw?.srodek ?? ovrInt(z.umiej); // P62: ocena, nie prawdziwa liczba
   const dane = [...(z.rozwoj ?? []), Math.round(z.umiej * 10) / 10];
   const min = Math.floor(Math.min(...dane, pot) - 1);
   const max = Math.ceil(Math.max(...dane, pot) + 0.5);
