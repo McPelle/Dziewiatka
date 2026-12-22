@@ -101,6 +101,25 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {p.final.map((f) => <Text key={f} style={[st.maly, { marginTop: 3 }]}>Finał: {f}</Text>)}
         </Sekcja>
       ))}
+      {d === "futsal" && w.mlodziez?.mmp.length ? (
+        <Sekcja tytul="Młodzieżowe Mistrzostwa Polski" ikona="🧒" styl={styl}>
+          {w.mlodziez.mmp.map((m, i) => (
+            <View key={m.kat} style={{ marginTop: i ? 8 : 0 }}>
+              <WierszDanych pierwszy etyk={m.nazwa} wart={m.etap} />
+              {m.druzyna ? <WierszDanych etyk={m.druzyna} wart={m.status ?? ""} kolor={m.status === "1. miejsce" ? "#3fd47f" : undefined} /> : null}
+              {m.podium.length ? <Text style={[st.maly, { marginTop: 3 }]}>Podium: {m.podium.map((n, j) => `${j + 1}. ${n}`).join(" · ")}</Text> : null}
+              {m.sciezka.map((x, j) => <Text key={j} style={[st.maly, { marginTop: 3 }]}>• {x.etap}: {x.rywal} {x.wynik}</Text>)}
+            </View>
+          ))}
+        </Sekcja>
+      ) : null}
+      {d === "futsal" && w.mlodziez?.clj ? (
+        <Sekcja tytul={w.mlodziez.clj.nazwa} ikona="🎓" styl={styl}>
+          <WierszDanych pierwszy etyk="Etap" wart={w.mlodziez.clj.koniec ? "zakończona" : `rozegrane kolejki ${w.mlodziez.clj.rozegrane}/${w.mlodziez.clj.kolejek}`} />
+          {w.mlodziez.clj.grupy.map((g) => <Text key={g.nazwa} style={[st.maly, { marginTop: 3 }]}>{g.nazwa}: {g.tabela.map((r) => `${r.poz}. ${r.nazwa} ${r.pkt}`).join(" · ")}</Text>)}
+          <Text style={[st.maly, { marginTop: 4 }]}>Miejsca 1–2 — turniej finałowy MMP U-19, 3–6 — III faza eliminacji, 6. miejsce — spadek.</Text>
+        </Sekcja>
+      ) : null}
       <Sekcja tytul="Propozycje" ikona="📨" styl={styl}>
         {oferty.length ? oferty.map((o) => (
           <View key={o.id} style={{ marginTop: 6 }}>

@@ -132,6 +132,41 @@ Model gry (brak w regulaminach — w README, w UI neutralnie):
   treści strony); II liga futsalu i ligi ZPN — brak list; piłka plażowa 2026 — regulamin (uchwała II/29 z 19.02.2026) nie wymienia drużyn,
   lista klubów Ekstraklasy plażowej i terminy turniejów — nieopublikowane w dostępnych źródłach.
 
+## Młodzież w futsalu: MMP U-19/U-17/U-15/U-13 i CLJ U-19 (2.1.18, wersja streszczona — H11, H12)
+Moduł `mlodziez.ts`, wołany codziennie z `futsalPlazaDnia` (zawsze symulowany, ten sam kod w 4 karierach). Osobny los: losFP "mmpFP"
+(MMP) i "cljFP" (CLJ). Edycje sezonu R/R+1 powstają od 15 września; zapis — nowe pole opcjonalne `mlodziez` (stare zapisy bez zmian),
+edycje starsze niż poprzedni sezon usuwane. Zakładka „Hala i plaża” (futsal): sekcje MMP (etap, drużyna osoby, podium, ścieżka w finale)
+i CLJ (tabele grup ze strefami). Juniorzy — tylko tekst, bez twarzy i zdjęć.
+
+Regulaminy (organ + źródło; pzpn.pl → Dokumenty):
+- **MMP w futsalu** — uchwała Zarządu PZPN nr II/28 z 11.08.2025 (Regulamin Rozgrywek Młodzieżowych Mistrzostw Polski w Futsalu na sezon
+  2025/2026 i następne): kategorie mężczyzn U-19, U-17, U-15, U-13 (art. 2); kadra na turniej do 14 (art. 3 ust. 3); faza eliminacyjna —
+  „o podziale na grupy, systemie rozgrywek eliminacyjnych i liczbie drużyn awansujących […] zdecyduje Komisja ds. Futsalu i Piłki Plażowej
+  PZPN”, w U-19 miejsca 3–6 grup CLJ mają zapewniony udział w III fazie (art. 4 ust. 1a); turniej finałowy 16 drużyn: gospodarz, mistrz
+  poprzedniego sezonu, 14 z eliminacji, w U-19 miejsca 1–2 grup CLJ (art. 4 ust. 1b); 4 grupy, do ćwierćfinałów po 2 z grupy, pary A1–B2 (25),
+  B1–A2 (27), C1–D2 (26), D1–C2 (28), półfinały 25–26 i 27–28, finał i mecz o 3. miejsce, od ćwierćfinałów bez dogrywki — rzuty karne (art. 5);
+  wiek (art. 6); czas gry 2×10 w eliminacjach i w U-13, 2×12 „w fazie pucharowej w turniejach finałowych” (art. 1 ust. 1a); 3/1/0 i kryteria:
+  mecze bezpośrednie (punkty, bramki), bramki ogółem, losowanie (art. 13); nagrody U-19 6/5/3/2 tys. zł (art. 9 — w grze tylko gablota).
+- **CLJ Futsalu U-19** — uchwała Zarządu PZPN nr II/27 z 11.08.2025 (Regulamin Rozgrywek o Mistrzostwo CLJ Futsalu U-19 na sezon 2025/2026):
+  maks. 24 drużyny w 4 grupach po maks. 6 (I: warmińsko-mazurski, podlaski, mazowiecki, łódzki; II: pomorski, zachodniopomorski,
+  kujawsko-pomorski, wielkopolski; III: dolnośląski, opolski, śląski, lubuski; IV: świętokrzyski, małopolski, podkarpacki, lubelski — art. 1
+  ust. 1); w lidze drużyny z poprzedniego sezonu (art. 1 ust. 3); kluby CLJ nie grają eliminacji MMP U-19 (art. 1 ust. 4); 6. miejsce spada,
+  uzupełnienie — decyzja Komisji i DRK PZPN (art. 1 ust. 5); mecz i rewanż, 3/1/0 (art. 7); 1–2 → turniej finałowy MMP U-19, 3–6 → III faza
+  eliminacji (art. 8). Na sezon 2026/27 Zarząd PZPN przyjął nowe regulaminy MMP (uchwała VIII/118) i CLJ (VIII/119) z 21.08.2026 — ich treści
+  nie ma jeszcze w dokumentach pzpn.pl, gra stosuje teksty z 2025 (sprawozdanie z posiedzenia Zarządu PZPN nr VIII/2026).
+
+Model gry (brak w regulaminach — w README, w UI neutralnie):
+- eliminacje MMP: I faza — 16 turniejów w ZPN po 4 drużyny (U-19: awans zwycięzców, pozostałe: dwie pierwsze), II faza — turnieje po 4 w
+  makroregionach (U-19: dwie pierwsze → III faza z CLJ 3–6, 6 turniejów, awans zwycięzców; pozostałe: 8 zwycięzców + 6 najlepszych drugich);
+  turnieje eliminacyjne „każdy z każdym” jednego dnia na obiekcie neutralnym;
+- terminy: CLJ od pierwszej soboty października co 14 dni (przerwa 14.12–10.01), I faza — listopad, II — styczeń, III — marzec, finały:
+  U-19 maj, U-17 maj, U-15 czerwiec, U-13 czerwiec (3 dni od piątku); grupy turnieju finałowego 2×10 min (regulamin mówi o 2×12 w fazie
+  pucharowej); losowanie grup finału — los; miejsca 5–16 wg wyników grup;
+- drużyny i siła — fikcyjne (prawdziwych uczestników CLJ i MMP 2026/27 nie ma w dostępnych oficjalnych źródłach); uzupełnienie CLJ po spadku —
+  nowa drużyna z tych samych ZPN; mistrz sezonu startuje w następnym finale jako obrońca tytułu;
+- drużyna osoby: junior (wiek z art. 6), który w danym sezonie gra w futsal, wystawia drużynę „<drużyna> U-19/U-17” w eliminacjach swojego
+  ZPN (zastępuje jedną z drużyn turnieju); wynik fazy i finału w raporcie dnia, miejsce w finale w gablocie; kategorie kobiet — tylko w katalogu.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

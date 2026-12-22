@@ -7,6 +7,7 @@ import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
 import { ligaFP, symulujMecz, tabelaFP } from "./liga";
+import { mlodziezDnia } from "./mlodziez";
 import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
 import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
@@ -206,5 +207,6 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
   const st1 = odczytFP(s); if (!st1) return; st1.ostatniDzien = dzis;
   try { rozegrajLigi(s, osoby, flagi); } catch (e) { if (scisly()) throw e; }
   try { pucharyDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.17: Puchar Polski w futsalu i w piłce plażowej (w tle)
-  try { finalyDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.18: play-off, Superpuchar, MP plażowe, awanse/spadki/baraże (w tle)
+  try { finalyDnia(s, osoby); } catch (e) { if (scisly()) throw e; }
+  try { mlodziezDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.18: CLJ U-19 i MMP w futsalu (w tle) // 2.1.18: play-off, Superpuchar, MP plażowe, awanse/spadki/baraże (w tle)
 }

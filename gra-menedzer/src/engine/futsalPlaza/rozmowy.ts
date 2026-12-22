@@ -54,6 +54,11 @@ const G: Gramatyka = {
   ],
   final_wynik: ["[Koniec rozgrywek|Klasyfikacja końcowa]: {druzyna} — {miejsce}. miejsce, {rozgrywki}. {imie} [ma czego żałować|zabiera ze sobą doświadczenie z wielkich meczów|wraca do klubu z podniesioną głową]."],
   final_tytul: ["[TYTUŁ!|Mamy to!|Złoto!] {druzyna} wygrywa: {rozgrywki}. {imie} [unosi trofeum nad głowę|tańczy z kolegami na środku boiska|dzwoni do domu jeszcze w szatni]."],
+  // 2.1.18: młodzież w futsalu (MMP)
+  mmp_awans: ["{rozgrywki} — {faza}: {druzyna} {miejsce}. w turnieju[ i jedzie dalej| — awans do kolejnej fazy]. {imie} [w składzie od pierwszej minuty|dokłada swoje na parkiecie|zbiera pochwały trenera]."],
+  mmp_odpada: ["{rozgrywki} — {faza}: {druzyna} kończy na {miejsce}. miejscu w turnieju[ i odpada| — koniec przygody w tej edycji]. {imie}: [nauka na przyszły sezon|głowa do góry]."],
+  mmp_final: ["Turniej finałowy — {rozgrywki}: {druzyna} na {miejsce}. miejscu. {imie} [z medalem na szyi|wraca z cennym doświadczeniem|dumny z drużyny]."],
+  mmp_tytul: ["[Złoto!|Mistrzowie Polski!] {druzyna} wygrywa: {rozgrywki}. {imie} [świętuje z kolegami|unosi puchar|nie może uwierzyć w to, co się stało]."],
   zostan: ["[Telefon od trenera drużyny {druzyna}|Wiadomość od kierownika drużyny {druzyna}] — [chcą {imie} na kolejny sezon|zapraszają {imie} z powrotem] ({liga}, {ruch}). [„Liczymy na ciebie”|„Miejsce w składzie czeka”]."],
   dolacza: ["{imie} [dołącza do drużyny {druzyna}|podpisuje deklarację gry w drużynie {druzyna}] ({liga}) — [pierwszy trening w {miasto}|zbiórka w hali w {miasto}|zgrupowanie w {miasto}]."],
 };

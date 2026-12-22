@@ -13,3 +13,4 @@ export { pucharyDnia, postepPucharu, widokPucharu, meczPP, tabelaGrupyPP, rundyF
 export { finalyDnia, postepFinalu, wygrany as wygranyF, rozliczLige, superpuchar, playoffFutsal, turniejMP, tabelaGrupyMP, dwumecz, meczF, widokFinalu, finalyOsoby, TERMINY_F, NAZWA_SP, NAZWA_MP, type FinalFP, type NastepnyFP } from "./finaly";
 export { PIRAMIDA, GRUPY_I_LIGI, GRUPY_II_LIGI, PARY_ZPN, paraZPN, regionLigi, strefa, piramidaDoUI } from "./piramida";
 export { KLUBY_FE_2026, TERMINY_FE_2026, TERMINARZ_FE_2026, realneFE } from "./kluby2026";
+export { mlodziezDnia, ligaCLJ, edycjaMMP, tabelaCLJ, tabelaM, meczM, wygranyM, kategoriaOsoby, widokMlodziezy, KATEGORIE_MMP, WIEK_MMP, MMP_ZASADY, CLJ_ZASADY, GRUPY_CLJ, TERMINY_MLODZIEZ, NAZWA_CLJ, nazwaMMP, type EdycjaMMP, type LigaCLJ, type KatMMP } from "./mlodziez";

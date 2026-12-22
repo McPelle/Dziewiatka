@@ -3018,6 +3018,41 @@ async function sekcja2118FinalyHaliPlazy() {
     ok(kar.length === 2, "H6/H7: ten sam kod w obu światach (4 kariery)");
     ok(/realneFE\(kod, rok\)/.test(czytaj("src/engine/futsalPlaza/liga.ts")) && !/futsalekstraklasa|pzpn\.pl/i.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "dane w silniku ligi; źródła tylko w README (nie w UI)");
   }
+  // H11/H12: MMP w futsalu U-19/U-17/U-15/U-13 (uchwała PZPN II/28) i CLJ U-19 w futsalu (II/27)
+  {
+    const t = FP.tabelaM([0, 1, 2, 3], [{ a: 0, b: 1, ga: 1, gb: 0 }, { a: 2, b: 0, ga: 5, gb: 0 }, { a: 3, b: 0, ga: 1, gb: 0 }, { a: 1, b: 2, ga: 5, gb: 0 }, { a: 3, b: 1, ga: 1, gb: 0 }, { a: 2, b: 3, ga: 0, gb: 0 }]);
+    ok(t.map((w) => w.i).join() === "3,2,0,1", "art. 13: przy równej liczbie punktów decydują najpierw mecze bezpośrednie (potem bramki)");
+    ok(FP.GRUPY_CLJ.length === 4 && FP.GRUPY_CLJ.every((g) => g.woj.length === 4) && new Set(FP.GRUPY_CLJ.flatMap((g) => g.woj)).size === 16 && FP.GRUPY_CLJ[0].woj.includes("podlaskie") && FP.GRUPY_CLJ[2].woj.includes("lubuskie"), "CLJ U-19: 4 grupy wg ZPN (art. 1 ust. 1)");
+    const sygn: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2027-06-30", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.wiek = 18; delete z.dataUr; const o: any = FS.osobaFP(s, z.id);
+      o.udzial.futsal = { dysc: "futsal", druzyna: "Test Hala", ligaKey: "x", ligaNazwa: "x", sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 };
+      ok(FP.kategoriaOsoby(s, z, 2026) === "U-19", `${tryb}: wiek z art. 6 — 17 lat w roku startu sezonu → U-19`);
+      FP.mlodziezDnia(s, [{ z, o }]);
+      const M = FS.stanFP(s).mlodziez!; const C = M.clj["clj|2026"];
+      const pary = C.grupy.every((G) => { const m = new Map<string, number>(); for (const k of G.terminarz) for (const [a, b] of k) m.set(`${a}-${b}`, (m.get(`${a}-${b}`) ?? 0) + 1); return G.druzyny.length === 6 && G.terminarz.length === 10 && m.size === 30 && [...m.values()].every((v) => v === 1); });
+      ok(C.koniec && pary && C.terminy.every((d) => !/-12-(1[4-9]|2\d|3[01])$|-01-(0\d|10)$/.test(d)), `${tryb}: CLJ — 4×6 drużyn, mecz i rewanż (10 kolejek), przerwa świąteczna`);
+      const E = M.mmp["mmp|U-19|2026"]; const fin = new Set(E.final.klasyfikacja);
+      const cljTop = C.grupy.flatMap((_, gi) => FP.tabelaCLJ(C, gi).slice(0, 2).map((w) => C.druzyny[w.i].nazwa)), clj36 = C.grupy.flatMap((_, gi) => FP.tabelaCLJ(C, gi).slice(2, 6).map((w) => C.druzyny[w.i].nazwa));
+      const finN = E.final.klasyfikacja!.map((i) => E.druzyny[i].nazwa); const III = E.fazy[2].turnieje!.flatMap((x) => x.druzyny.map((i) => E.druzyny[i].nazwa));
+      ok(E.fazy.map((f) => f.awans!.length).join() === "16,8,6" && fin.size === 16 && cljTop.every((n) => finN.includes(n)) && clj36.every((n) => III.includes(n)) && finN.includes(E.druzyny[E.gospodarz].nazwa) && finN.includes(E.druzyny[E.obronca].nazwa), `${tryb}: MMP U-19 — eliminacje 16→8→6 (III faza z CLJ 3–6), finał: gospodarz, obrońca, 6 z eliminacji i CLJ 1–2`);
+      const cf = E.final.mecze!.filter((m) => m.etap!.startsWith("ćwierćfinał")); const G = E.final.grupy!;
+      const pozG = (g: number, p: number) => FP.tabelaM(G[g], E.final.mecze!.filter((m) => G[g].includes(m.a) && G[g].includes(m.b)))[p].i;
+      ok(cf.length === 4 && cf[0].a === pozG(0, 0) && cf[0].b === pozG(1, 1) && cf[1].a === pozG(1, 0) && cf[1].b === pozG(0, 1) && cf[2].a === pozG(2, 0) && cf[3].a === pozG(3, 0) && E.final.mecze!.filter((m) => !m.etap!.startsWith("grupa")).every((m) => FP.wygranyM(m) >= 0), `${tryb}: finał — 4 grupy, ćwierćfinały A1–B2, B1–A2, C1–D2, D1–C2, remis → karne`);
+      const inne = (["U-17", "U-15", "U-13"] as const).map((k) => M.mmp[`mmp|${k}|2026`]);
+      ok(inne.every((x) => x.fazy.map((f) => f.awans!.length).join() === "32,14" && new Set(x.final.klasyfikacja).size === 16 && x.koniec), `${tryb}: MMP U-17, U-15, U-13 — eliminacje (ZPN → makroregiony, 14 awansów) i finał 16 drużyn`);
+      const my = E.osoby[z.id]; const log = SB.osobaB(s, z.id).log.filter((x: any) => x.punkt === 31 && /Mistrzostwa Polski U-19/.test(x.tekst ?? x.t ?? JSON.stringify(x)));
+      ok(my !== undefined && E.druzyny[my].nazwa === "Test Hala U-19" && log.length >= 1 && (!fin.has(my) || o.turnieje.some((x: any) => /U-19 w futsalu 2026\/27/.test(x.nazwa))), `${tryb}: drużyna osoby (Test Hala U-19) w eliminacjach w swoim ZPN, wpisy w raporcie dnia (${log.length})${fin.has(my) ? ", miejsce w gablocie" : ""}`);
+      const W = FP.widokFP(s, z.id)!.mlodziez!; ok(W.mmp.length === 4 && W.clj!.grupy.length === 4 && W.mmp[0].druzyna === "Test Hala U-19", `${tryb}: zakładka — CLJ (4 grupy) i 4 kategorie MMP z drużyną osoby`);
+      s.okres = { start: "2027-09-20", dzien: 0 }; FP.mlodziezDnia(s, []); const C2 = M.clj["clj|2027"];
+      ok(C.grupy.every((G0, gi) => { const t0 = FP.tabelaCLJ(C, gi); const n2 = C2.grupy[gi].druzyny.map((i) => C2.druzyny[i].nazwa); return t0.slice(0, 5).every((w) => n2.includes(C.druzyny[w.i].nazwa)) && !n2.includes(C.druzyny[t0[5].i].nazwa); }) && M.mmp["mmp|U-19|2027"].druzyny[M.mmp["mmp|U-19|2027"].obronca].nazwa === finN[0], `${tryb}: nowy sezon — CLJ bez spadkowiczów (6. miejsca), obrońca tytułu MMP w finale`);
+      sygn.push(`${E.fazy.length}|${E.final.mecze!.length}|${inne.map((x) => x.final.mecze!.length).join()}`);
+    }
+    ok(sygn[0] === sygn[1], "H11/H12: ta sama struktura w świecie menedżera i zawodnika (1:1)");
+    const Ml = czytaj("src/engine/futsalPlaza/mlodziez.ts");
+    ok(/losFP\(s, tag/.test(Ml) && /"mmpFP"/.test(Ml) && /"cljFP"/.test(Ml) && !/symulujMecz|"finalyFP"|"pucharFP"/.test(Ml) && /mlodziezDnia\(s, osoby\)/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /w\.mlodziez/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "osobny los (mmpFP, cljFP), jeden silnik dnia, sekcje w zakładce (oba tryby)");
+  }
   const Ft = czytaj("src/engine/futsalPlaza/finaly.ts"), D = czytaj("src/engine/futsalPlaza/dzien.ts"), Pn = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
   ok(/losFP\(s, "finalyFP"/.test(Ft) && !/symulujMecz|meczPP|"pucharFP"/.test(Ft), "osobny los (losFP \"finalyFP\"); silnik meczów ligowych i pucharów nietknięty");
   ok(/finalyDnia\(s, osoby\)/.test(D) && /w\.finaly/.test(Pn) && /x\.piramida/.test(Pn) && /PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "jeden silnik dnia (oba tryby) + sekcje w zakładce Hala i plaża (ten sam panel w obu karierach)");

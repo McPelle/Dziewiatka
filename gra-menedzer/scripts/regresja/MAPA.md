@@ -748,6 +748,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 4 | Hala: piramida futsalu 1:1 — I liga w grupach północ/południe, II liga w 4 grupach wg województw, III ligi ZPN; awanse, spadki, baraże (2. miejsca I ligi, mistrzowie III lig w parach ZPN); strefy w tabeli | `parytet-trybow (82)` [łańcuch] |
 | 5 | Hala i plaża: przed nowym sezonem drużyna proponuje dalszą grę na nowym szczeblu (po awansie / spadku); sekcja „Następny sezon” i piramida w zakładce | `parytet-trybow (82)` [łańcuch] |
 | 6 | Hala: prawdziwe kluby i terminarz Futsal Ekstraklasy 2026/27 (16 klubów, 30 kolejek, pary i daty z oficjalnego terminarza); te kluby w Pucharze Polski 2026/27; I/II liga i plaża 2026 — model (brak oficjalnych list) | `parytet-trybow (82)` [łańcuch] |
+| 7 | Hala: Młodzieżowe Mistrzostwa Polski w futsalu U-19, U-17, U-15, U-13 — eliminacje (ZPN → makroregiony → III faza U-19) i turniej finałowy 16 drużyn (4 grupy, ćwierćfinały A1–B2…, karne); drużyna juniora-osoby, raport dnia, gablota | `parytet-trybow (82)` [łańcuch] |
+| 8 | Hala: Centralna Liga Juniorów U-19 w futsalu — 4 grupy po 6 wg ZPN, mecz i rewanż, 1–2 → finał MMP U-19, 3–6 → III faza eliminacji, 6. spada; tabele w zakładce | `parytet-trybow (82)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 
