@@ -1,3 +1,4 @@
 Kariera zawodnika: w każdy poniedziałek „Mój tydzień” — co trenowałeś, ile grałeś, jakie miałeś noty i jak się rozwinąłeś (Profil › Mój tydzień).
 Zapis gry: przerwany zapis (np. rozładowany telefon) nie psuje kariery, w „Wczytaj grę” są 3 wcześniejsze autozapisy, a każdy zapis można wyeksportować do pliku.
 Nota meczu z rozbiciem: zobaczysz, co dało plus, a co minus — gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki i błędy (raport meczu i oceny w relacji).
+Porównanie zawodników: dodaj 2–3 piłkarzy przyciskiem „⚖ Porównaj” (profil, skauting) i zobacz obok siebie atrybuty, statystyki na 90 minut, kontrakt i wycenę.

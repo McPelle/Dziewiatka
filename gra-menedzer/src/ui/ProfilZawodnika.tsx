@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { PasekPorownania, PrzyciskPorownania } from "./PorownanieZawodnikow"; // P115
 import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery
 import { KartaZapisow } from "./umowa/ZapisyUmowy";
 import { bilansSezonu } from "../engine/sezonZawodnika";
@@ -342,6 +343,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   )}
                 </View>
               </View>
+              {/* P115: porównanie 2–3 zawodników (kadra, transfery, skauting — ten sam profil) */}
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" }}><PrzyciskPorownania id={z.id} /></View>
+              <PasekPorownania s={s} />
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
                 {mojKlubowicz && (
                   <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.zielony }]} onPress={() => setRozmowa(true)}>

@@ -27,6 +27,8 @@ import { M, akcentA } from "./motyw";
 import { inicjalINazwisko, dopKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { komunikat } from "./okna";
+import { PasekPorownania } from "./PorownanieZawodnikow"; // P115: porównanie zawodników
+import { listaPorownania, przelaczPorownanie } from "../engine/porownanieZawodnikow";
 
 const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
@@ -83,6 +85,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
 
   return (
     <View>
+      <PasekPorownania s={s} />
       <Text style={[st.naglowek, { marginTop: 14 }]}>🔎 Sieć skautów</Text>
       <SiecSkautow s={s} odswiez={odswiez} />
       {!lvl && !siec.length ? (
@@ -257,6 +260,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                   {z.klubId !== s.mojKlub && <Chip on={!!(s.personel?.obserwacje ?? []).find((o) => o.zId === z.id)} t={(s.personel?.obserwacje ?? []).find((o) => o.zId === z.id) ? "Obserwacja w toku" : "Zleć obserwację"} onPress={() => { const p = planObserwacji(s, z.id); const b = zlecObserwacje(s, z.id); info(b ?? `Pojedzie: ${p?.skaut.nazwa}. Raport za ok. ${p?.dni} dni (${p?.mecze} ${p?.mecze === 1 ? "mecz" : "mecze"}), koszt ${zl(p?.koszt ?? 0)}.`); odswiez(); }} kolor={K.niebieski} />}
                   <Chip on={false} t="🔍 Obserwuj ponownie" onPress={() => { const b = obserwujPonownie(s, z.id); if (b) info(b); odswiez(); }} />
                   <Chip on={obserw} t={obserw ? "⭐ Na liście" : "☆ Na listę obserwowanych"} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} kolor={M.akcent} />
+                  <Chip on={listaPorownania().includes(z.id)} t={listaPorownania().includes(z.id) ? "⚖ W porównaniu" : "⚖ Porównaj"} onPress={() => { const e = przelaczPorownanie(z.id); if (e) komunikat(e); odswiez(); }} />
                   {talent && z.wiek >= minW && <Chip on={false} t="✍️ Ściągnij do akademii" onPress={() => { const b = sciagnijTalent(s, z.id); if (b) info(b); else usunRaport(s, z.id); odswiez(); }} kolor={K.zielony} />}
                   {talent && z.wiek < minW && <Text style={st.maly}>podpis od {minW} l.</Text>}
                   {!talent && !z.klubId && <Chip on={false} t="🤝 Negocjuj kontrakt" onPress={() => { const b = zlozOferte(s, z.id, { kwota: 0, pensja: r.pensja, lata: 2 }); info(b ?? "Rozmowy rozpoczęte — Transfery → Negocjacje."); odswiez(); }} kolor={K.zielony} />}

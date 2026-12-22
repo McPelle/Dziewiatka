@@ -52,3 +52,13 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   i relacje menedżera, mecz grany z decyzjami.
 * **Ryzyka:** w relacji menedżera reszta jest większa (asysty nieznane z protokołu, mecz na żywo liczony wagami symulacji).
   Zmiana wagi w silniku zrobi parytet 92 czerwonym — trzeba wtedy poprawić `WAGI_*`.
+
+## P115 — porównanie 2–3 zawodników
+
+* **Co:** `src/engine/porownanieZawodnikow.ts` (tabela: wiek, OVR, potencjał z raportu, 9 grup atrybutów, mecze, minuty, gole/asysty/
+  kartki na 90 min, średnia nota, kontrakt, pensja, wycena; najlepsza wartość wyróżniona), `src/ui/PorownanieZawodnikow.tsx`
+  (przycisk, pasek listy, arkusz). Wpięte w profil zawodnika (otwierany z kadry, transferów, tabeli, przeglądu lig…) i w skauting.
+* **Wiedza:** obcy zawodnicy tylko w zakresie raportu skauta — bez ujawniania ukrytych liczb.
+* **Źródła (KROK 0):** brak przepisów — odczyt danych gry.
+* **Parytet:** sekcja 93 — trzy poziomy wiedzy, statystyki na 90 min, wycena = profil, ta sama tabela w obu karierach.
+* **Ryzyka:** lista porównania żyje w pamięci ekranu (nie w zapisie) — po odświeżeniu strony znika (celowo).
