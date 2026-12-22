@@ -147,3 +147,18 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * Nie ruszane: `strona/`, `src/data/wersja.json`, `mecz.ts`, `meczNaZywo.ts`, `przepisyIfab/`, `komentarz3d/`, `spiker/`,
   `jakosc4k/`, `futsalPlaza/`, `rezerwyKlubu/`, `osobyGenerowane/`, `Mecz3D.tsx`. `MeczNaZywo.tsx` (ui) — tylko kolory boiska 2D
   i pasków, `aria-live` i odczyt komentarza (P118).
+
+---
+
+# Partia 2 (2.1.20) — sekcje parytetu 120–139
+
+## P53 — monitoring obciążeń (ACWR) a ryzyko urazu
+
+* **Co:** obciążenie zawodnika (istniejący ACWR i wellness z generatora treningów) wpływa teraz na RODZAJ urazu w każdym
+  losowaniu (mecz symulowany, na żywo, trening): przy skoku obciążeń więcej urazów mięśniowych i ścięgien. Wskaźnik ryzyka
+  z zaleceniem sztabu w panelu szatni (obie kariery). Pliki: `urazy.ts` (hak `ustawWplywObciazen`), `generatorTreningu/
+  obciazenia.ts` (`ryzykoUrazuZawodnika`), `ui/szatnia/PanelSzatni.tsx`. `mecz.ts` bez zmian.
+* **Źródła (KROK 0):** Gabbett 2016 (BJSM) — README generatora treningów. Wielkość efektu: istniejący model gry.
+* **Parytet:** sekcja 120.
+* **Ryzyka:** częstość urazów w meczu bez zmian (zmienia się tylko rodzaj); kto łapie uraz w meczu — nadal wg `mecz.ts`
+  (obciążenie nie wpływa na wybór poszkodowanego; to wymagałoby haka w `mecz.ts`).

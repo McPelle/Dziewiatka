@@ -7,7 +7,7 @@
 // wellness; III–IV liga — pulsometry, ankieta RPE; amatorzy — trener „na oko” (o ile nie ma trenera przygotowania).
 import type { StanGry, Zawodnik } from "../types";
 import { poziomSztabu } from "../sztab";
-import { etapUrazu } from "../urazy";
+import { etapUrazu, ustawWplywObciazen } from "../urazy";
 import { um } from "../umiejetnosci";
 import { profilPoza } from "./frekwencja";
 import { losZ } from "./los";
@@ -138,6 +138,19 @@ export function ryzykoObciazen(s: StanGry, z: Zawodnik): number {
   m = Math.min(2.4, m);
   if (z.powrotPoUrazie != null && m > 1) m = 1 + (m - 1) * 0.5;
   return m / (amator ? KAL_OBC.normRyzykaAmator : KAL_OBC.normRyzyka);
+}
+
+ustawWplywObciazen(ryzykoObciazen); // P53: ten sam mnożnik działa na rodzaj urazu w meczu i na treningu (urazy.ts: losujUraz)
+
+/** P53: ryzyko urazu zawodnika z obciążeń + zalecenie sztabu (ten sam odczyt w obu karierach; dokładność wg monitoringu). */
+export function ryzykoUrazuZawodnika(s: StanGry, z: Zawodnik): { acwr: number; strefa: ReturnType<typeof strefaAcwr>; mnoznik: number; wellness: number; zalecenie: string; monitoring: number } | null {
+  const r = stanTreninguOdczyt(s)?.obc[z.id]; if (!r) return null;
+  const x = acwr(r), st = strefaAcwr(x), mn = ryzykoObciazen(s, z), mon = poziomMonitoringu(s);
+  const zalecenie = st.kod === "ryzyko" ? "lżejsze zajęcia i dłuższa regeneracja — skok obciążeń, rośnie ryzyko urazu mięśniowego"
+    : st.kod === "uwaga" ? "pilnować objętości — obciążenie powyżej strefy bezpiecznej"
+    : st.kod === "nisko" ? "trening uzupełniający — za mało bodźców, po powrocie do gry ryzyko urazu"
+    : r.w < 50 ? "słaby wellness (sen, zmęczenie) — dzień odnowy" : "obciążenie w normie";
+  return { acwr: Math.round(x * 100) / 100, strefa: st, mnoznik: Math.round(mn * 100) / 100, wellness: Math.round(r.w), zalecenie, monitoring: mon };
 }
 
 /** Czy sztab (monitoring ≥ 2) zdejmuje zawodnika z części zajęć (przeciążenie). */

@@ -57,6 +57,16 @@ export function dzisiaj(s: StanGry): number {
   return memo.v;
 }
 
+// P53 (2.1.18 / 2.1.20): obciążenia → rodzaj urazu. Skoki obciążeń (ACWR) wiążą się z urazami bezkontaktowymi tkanek miękkich
+// (Gabbett T.J., „The training–injury prevention paradox”, Br J Sports Med 2016;50:273–280: strefa 0,8–1,3, ryzyko > 1,5).
+// Mnożnik = ten sam, którym obciążenia podnoszą ryzyko urazu na treningu (generatorTreningu/obciazenia: ryzykoObciazen —
+// rejestruje się sam, bez cyklu importów); działa w każdym losowaniu urazu (mecz symulowany, na żywo, trening), obie kariery.
+let wplywObciazen: ((s: StanGry, z: Zawodnik) => number) | null = null;
+export function ustawWplywObciazen(f: ((s: StanGry, z: Zawodnik) => number) | null) { wplywObciazen = f; }
+/** Urazy bezkontaktowe tkanek miękkich (mięśnie, ścięgna, pachwina) — na nie działa przeciążenie. */
+export const URAZ_PRZECIAZENIOWY = /mięśnia|pachwiny|ścięgna|dwugłowego|Achillesa/;
+export const mnoznikPrzeciazenia = (s: StanGry, z: Zawodnik) => Math.max(1, wplywObciazen?.(s, z) ?? 1);
+
 /** Losuje typ i długość urazu (dni) — ciężkość, podatność, wiek, naturalna sprawność; sztab medyczny i baza skracają (klub gracza). */
 export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?: boolean; murawa?: "podgrzewana" | "naturalna" | "sztuczna" } = {}): { typ: string; dni: number; ciezki: boolean } {
   const pula = TYPY_URAZOW.filter((t) => (o.ciezki ? t.ciezki || t.dni[1] >= 42 : o.lekki ? t.lekki : true) && (!t.tylkoSztuczna || o.murawa === "sztuczna"));
@@ -64,7 +74,8 @@ export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?
   // R161: sztuczna murawa — więcej skręceń stawu skokowego i urazów kolan (większa przyczepność korków), otarcia skóry
   const sztuczna = (x: TypUrazu) => (o.murawa !== "sztuczna" ? 1 : /stawu skokowego|kolana|krzyżowego/.test(x.typ) ? 1.5 : 1);
   const moj = z.klubId === s.mojKlub;
-  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) * (moj ? wagaCiezkiegoUrazu(s) : 1) : 1) * sztuczna(x)); // trudnosc: ciężkie urazy rzadziej na Łatwym
+  const prz = mnoznikPrzeciazenia(s, z); // P53: przeciążenie → więcej urazów mięśniowych i ścięgien
+  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) * (moj ? wagaCiezkiegoUrazu(s) : 1) : 1) * sztuczna(x) * (URAZ_PRZECIAZENIOWY.test(x.typ) ? prz : 1)); // trudnosc: ciężkie urazy rzadziej na Łatwym
   let dni = los(t.dni[0], t.dni[1]);
   const spraw = detale(z)[IDX.spraw];
   dni *= (1.15 - spraw / 330) * (z.wiek >= 31 ? 1.1 : 1) * (pod >= 1.2 ? 1.1 : 1);
