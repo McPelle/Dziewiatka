@@ -15,6 +15,7 @@ export interface Uczestnik {
   kraj: string;         // kod UEFA federacji
   sila: number;         // siła w sezonie (skala gry)
   wsp: number;          // współczynnik klubowy (5 sezonów / 20% federacji) — rozstawienia
+  tb?: number[];        // Annex D.8 — kryteria przy równym współczynniku (sezony od najnowszego, współczynnik federacji)
   idGry?: string;       // id w s.kluby (polskie kluby i goście przy meczach gracza)
   opis: string;         // „mistrz kraju”, „3. miejsce”, „zdobywca pucharu”, „obrońca tytułu”…
   mistrz?: boolean;

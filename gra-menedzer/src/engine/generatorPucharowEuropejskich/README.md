@@ -76,6 +76,14 @@ w komentarzach plików.
   - współczynnik klubu = maks(5 sezonów, 20% współczynnika federacji).
   Ranking z końca sezonu N−2 wyznacza listę dostępu sezonu N. Sezon 2026/27 korzysta z rankingu UEFA 2025, 2027/28
   z rankingu 2026, a od 2028/29 ranking liczy się z wyników gry (ostatnie 5 sezonów, w tym historyczne z danych).
+  - P97 (2.1.18, KROK 0 — Annex D regulaminu LM 2026/27, D.3–D.8, `ANNEX_D`): wartości liczone do tysięcznych i **obcinane**
+    (D.7, `doTysiecznych`); przy równym współczynniku klubu (rozstawienia w losowaniach eliminacji i koszykach fazy ligowej,
+    wolny los, tabela fazy ligowej) decyduje współczynnik najnowszego sezonu, potem kolejnych, potem federacji (D.8,
+    `kryteriaRownegoWsp`, pole `tb` uczestnika); przy równym współczynniku federacji — sezony od najnowszego (D.8). Ostatnie
+    kryterium klubowe D.8 (miejsce w lidze krajowej) gra pomija — ligi zagraniczne nie mają tej historii; dalej decyduje klucz.
+  - Przesunięcia listy dostępu: gdy same przepływy (nieparzysty etap bez drużyn bezpośrednich) dają fazie ligowej 35 albo 37
+    drużyn, awaryjnie przesuwa się 1–4 drużyny bezpośrednie o etap (najniżej notowane wstecz, najwyżej naprzód), aż każda faza
+    ligowa ma 36 (UEFA: decyzje administracji, D.9 / zasady przesunięć listy dostępu — model gry).
 
 ## Polska — miejsce / Puchar Polski → puchar i runda
 
