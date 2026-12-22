@@ -346,6 +346,12 @@ Moduł `stroje.ts` (nowe pole opcjonalne `stroj`); wybór w zakładce Futsal / P
 - Gra: plaża — boso albo opaski (skarpety zakrywające całą stopę i obuwie — odrzucane z powodem), futsal — obuwie halowe (gra boso — odrzucana); kolory.
 - MODEL GRY: warianty obuwia halowego (płaska podeszwa „niebrudząca” — wymóg zarządców hal, nie Przepisów; z bieżnikiem), zakaz korków na parkiecie (zasady hali), paleta kolorów; AI — warianty domyślne.
 
+## Jeden organizm — te same dane w obu trybach (2.1.19 — H50)
+- Wszystkie nowe moduły sesji 3 (24 pliki w `engine/futsalPlaza/`) nie rozróżniają trybów gry (kontrola statyczna w sekcji parytetu 100); jedyne miejsca zależne od kariery to klucz osoby trenera (menedżer / postać zawodnika — H38) i decyzja gracz/AI (decydujeGracz — jak w 2.0.6).
+- Test wielodniowy (sekcja 100): rok gry dzień po dniu (1.08.2026 – 31.07.2027) w świecie menedżera i zawodnika — dwa przebiegi dają identyczny stan hali i plaży (deterministyczność: każdy mechanizm ma własny tag losFP), w obu światach powstają te same rozgrywki w tle, ranking i widok „Świat”.
+- Poprawka znaleziona przez test: widok licencji trenerskich (H38) zapisywał pusty wpis w stanie przy samym odczycie — widok jest teraz czysty.
+- Regresja: sekcje parytetu 66–69, 77, 82 i 100, tester łatki 2.0.6 B (`scripts/latka206b`), `npx tsc --noEmit` — zielone; MAPA 2.1.19 — wiersze każdego punktu.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

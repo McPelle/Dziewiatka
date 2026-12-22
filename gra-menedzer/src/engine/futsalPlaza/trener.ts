@@ -23,8 +23,10 @@ export const trenerFP = (s: StanGry, kto: string): TrenerFP => (stT(s)[kto] ??= 
 const ma = (t: TrenerFP, k: LicencjaTr) => t.licencje.some((x) => x.kod === k);
 
 /** Warunki przyjęcia na kurs (Konwencja UEFA 2025, art. 23 dla Futsal A). */
-export function warunkiKursu(s: StanGry, kto: string, kod: LicencjaTr): { moze: boolean; powod: string } {
-  const t = trenerFP(s, kto); const K = KURSY_FUTSAL[kod];
+export function warunkiKursu(s: StanGry, kto: string, kod: LicencjaTr): { moze: boolean; powod: string } { return warunkiDla(odczytTrenera(s, kto), kod); }
+const odczytTrenera = (s: StanGry, kto: string): TrenerFP => (stanFP(s) as { trenerzy?: Record<string, TrenerFP> }).trenerzy?.[kto] ?? { licencje: [], sezonyPracy: [] };
+function warunkiDla(t: TrenerFP, kod: LicencjaTr): { moze: boolean; powod: string } {
+  const K = KURSY_FUTSAL[kod];
   if (ma(t, kod)) return { moze: false, powod: "masz już tę licencję" };
   if (t.kurs) return { moze: false, powod: `trwa kurs ${t.kurs.kod}` };
   if (K.wymaga && !ma(t, K.wymaga)) return { moze: false, powod: `wymagana licencja ${K.wymaga}` };
@@ -48,6 +50,5 @@ export function trenerDnia(s: StanGry, kto: string, pracaWFutsalu: boolean): str
 export function widokTrenera(s: StanGry, kto: string) {
   const t = (stanFP(s) as { trenerzy?: Record<string, TrenerFP> }).trenerzy?.[kto];
   return { licencje: t?.licencje.map((x) => x.kod) ?? [], kurs: t?.kurs ? { ...t.kurs, z: KURSY_FUTSAL[t.kurs.kod].godziny } : undefined, sezonyPracy: t?.sezonyPracy.length ?? 0,
-    kursy: (Object.keys(KURSY_FUTSAL) as LicencjaTr[]).map((k) => ({ kod: k, ...warunkiKursuBezZapisu(s, kto, k) })) };
+    kursy: (Object.keys(KURSY_FUTSAL) as LicencjaTr[]).map((k) => ({ kod: k, ...warunkiDla(odczytTrenera(s, kto), k) })) };
 }
-function warunkiKursuBezZapisu(s: StanGry, kto: string, k: LicencjaTr) { const W = (stanFP(s) as { trenerzy?: Record<string, TrenerFP> }).trenerzy; const had = !!W?.[kto]; const w = warunkiKursu(s, kto, k); if (!had && W) delete W[kto]; return w; }

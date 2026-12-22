@@ -3745,6 +3745,28 @@ async function sekcja100HalaSesja3() {
       const a = FP.ustawStroj(s, z.id, "plaza", "obuwie", "biały"), b = FP.ustawStroj(s, z.id, "plaza", "opaski", "czarny"), c = FP.ustawStroj(s, z.id, "futsal", "boso", "biały"), d = FP.ustawStroj(s, z.id, "futsal", "halowki", "czerwony");
       const W = FP.strojOsoby(FS.osobaFP(s, z.id));
       ok(/Niedozwolone/.test(a) && /zapisany/.test(b) && /Niedozwolone/.test(c) && /zapisany/.test(d) && W.plaza.obuwie === "opaski" && W.futsal.kolor === "czerwony", "H49 — plaża: obuwie niedozwolone, opaski dozwolone; futsal: boso niedozwolone, obuwie halowe zapisane w stroju osoby"); }
+    // H50: jeden organizm — ta sama kariera w obu trybach: dni gry od 1.08.2026 do 31.07.2027, deterministycznie, te same struktury
+    { const SB = await import("../../src/engine/smaczkiB/stan"); const sg: string[] = [];
+      const bieg = (sw: any) => { const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 22); const id = z?.id; if (!z) return null; void SB;
+        const o: any = FS.osobaFP(s, id); const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
+        o.udzial.futsal = { dysc: "futsal", druzyna: "Piast Gliwice", ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 100, zarobek: 0, mvp: 0 };
+        const d0 = new Date(2026, 7, 1);
+        for (let i = 0; i < 365; i += 2) { const d = new Date(d0); d.setDate(d.getDate() + i); s.okres = { start: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, dzien: 0 }; s.licznikDni = i; const os = [{ z, o }]; FP.pucharyDnia(s, os); FP.finalyDnia(s, os); FP.mlodziezDnia(s, os); FP.swiatDnia(s, os); }
+        return { s, id }; };
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const A = bieg(sw), B = bieg(sw); if (!A || !B) { ok(true, `${tryb}: H50 — brak osoby w świecie (pominięte)`); continue; }
+        const st = FS.stanFP(A.s) as any; const W = FP.widokFP(A.s, A.id)!;
+        { const a = FS.stanFP(A.s) as any, b = FS.stanFP(B.s) as any; const roz = Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+          if (roz.length && process.env.DBG_H50) for (const k of roz) { const x = a[k], y = b[k]; const kk = typeof x === "object" && x ? Object.keys(x).filter((q) => JSON.stringify(x[q]) !== JSON.stringify(y?.[q])) : []; console.log("RÓŻNICA", k, kk.slice(0, 5), kk[0] ? JSON.stringify(x[kk[0]]).slice(0, 300) + " ## " + JSON.stringify(y[kk[0]]).slice(0, 300) : ""); } }
+        ok(JSON.stringify(FS.stanFP(A.s)) === JSON.stringify(FS.stanFP(B.s)), `${tryb}: H50 — rok gry dzień po dniu — identyczny stan hali i plaży przy dwóch przebiegach (deterministycznie)`);
+        const klucze = Object.keys(st.swiat ?? {}).map((k: string) => k.split("|")[0]).sort();
+        ok(["ufcl", "zimHala", "ekstraligaK", "ppK", "towFutsal"].every((k) => klucze.includes(k)) && st.ranking && W.swiat.length >= 5, `${tryb}: H50 — rozgrywki w tle (${[...new Set(klucze)].join(", ")}), ranking i widok „Świat” po roku gry`);
+        sg.push([...new Set(klucze)].join(",") + "|" + !!st.ranking + "|" + Object.keys(st.puchary ?? {}).length);
+      }
+      if (sg.length === 2) ok(sg[0] === sg[1], "H50 — te same struktury w świecie menedżera i zawodnika (jeden organizm)");
+      const nowe = ["turniej", "swiat", "zimowe", "mlodziezPlaza", "kobiety", "europa", "reprezentacje", "ranking", "sedziowie", "licencja", "obiekty", "budzet", "okna", "frekwencja", "glowna", "trening", "przeniesienie", "nawierzchnia", "prasa", "relacja", "grafikaTV", "stroje", "kontrolaFormatu", "akademia"];
+      const rozr = nowe.filter((f) => /czyKarieraZawodnika|mojKlub|tryb ===|karieraZawodnika/.test(czytaj(`src/engine/futsalPlaza/${f}.ts`)));
+      ok(!rozr.length, `H50 — ${nowe.length} nowych modułów nie rozróżnia trybów gry${rozr.length ? ` — ROZRÓŻNIAJĄ: ${rozr.join(", ")}` : ""}`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

@@ -232,3 +232,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** warianty i kolory, korki/podeszwa — zasady hal.
 - **Ryzyka:** wybór nie zmienia jeszcze modelu 3D postaci (kreator 3D strojów — poza zakresem streszczonym); zapisany w osobie, gotowy do podpięcia.
 - **Commit:** commit z kodem punktu w tytule
+
+## H50 — jeden organizm: te same dane w obu trybach, test parytetu, regresja
+- **Zrobione:** test wielodniowy i statyczny w sekcji 100; poprawka czystości widoku trener.ts; regresja (66–69, 77, 82, 100, latka206b, tsc).
+- **Źródło:** zasada jednego silnika (docs/ZASADA_JEDNEGO_SILNIKA.md).
+- **Model gry:** —
+- **Ryzyka:** test nie przechodzi przez pełny dzień gry dalejDzien (świeży świat bez osób rozgłosu) — moduły dnia wołane bezpośrednio z listą osób.
+- **Commit:** commit z kodem punktu w tytule
