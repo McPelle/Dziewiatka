@@ -17,6 +17,7 @@ import { mozeTesty, wezNaTesty } from "../engine/testy";
 import { ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
 import { SiecSkautow } from "./SiecSkautow";
 import { OcenaRaportu } from "./Gwiazdki";
+import { linia90, na90Zawodnika } from "./statystykiMeczu/StatystykiMeczu";
 import { ocenaGwiazdek, planObserwacji, zlecObserwacje } from "../engine/skautingZlecenia";
 import { statusPrawny, zaprosNaTestyZKlubu } from "../engine/poprawkiGracza/testy";
 import { siecSkautow, wolniSkauciSieci, poziomSkautaSieci } from "../engine/poprawkiGracza/siecSkautow";
@@ -237,6 +238,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                     {r.mocne.length > 0 && <Text style={[st.maly, { color: K.zielony }]}>＋ {r.mocne.join(", ")}</Text>}
                     {r.slabe.length > 0 && <Text style={[st.maly, { color: K.czerwony }]}>－ {r.slabe.join(", ")}</Text>}
                     {r.uwagi.map((u, i) => <Text key={i} style={[st.maly, { fontSize: 10 }]}>⚖️ {u}</Text>)}
+                    {(() => { const t = linia90(na90Zawodnika(s, z)); return t ? <Text style={[st.maly, { fontSize: 10 }]}>⏱ {t}</Text> : null; })() /* 2.1.20 (P49) */}
                   </Pressable>
                   {r.obs >= 2 || r.ovrMax - r.ovrMin <= 8 ? (() => { // mała pajęczyna: profil umiejętności (dokładny dopiero po kilku obserwacjach) na tle Twojej kadry na tej pozycji
                     const osie = osieRadaru(z); const moi = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.poz === z.poz);

@@ -8,6 +8,8 @@ import {
   KODY_ROZGRYWEK, LZ, NAZWA_ROZGRYWEK, formaOcen, meczeDruzyny, opisFormy, sredniaOcen, statySezonu, wierszeKariery, wskazniki, sumuj, type Licznik,
 } from "../../engine/statystykiLigowe";
 import { KOL, ODST, TYP } from "../ds";
+import { na90 } from "../../engine/statystykiMeczu";
+import { Na90Kafle } from "../statystykiMeczu/StatystykiMeczu"; // 2.1.20 (P49): wskaźniki na 90 minut
 import { IskraFormy, kolorOceny, liczbaPL, MalyKafel, Sekcja, Segmenty, SiatkaKafli } from "./wspolne";
 
 const KOLUMNY: [string, number][] = [["M", 30], ["Min", 46], ["G", 28], ["A", 28], ["ŻK", 30], ["Oc.", 36]];
@@ -95,6 +97,7 @@ export function StatystykiZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
               ))}
             </View>
           ) : null}
+          <Na90Kafle a={na90(r)} />
           {sez.bd ? <Text style={[TYP.maly, { color: KOL.tekst3, marginTop: ODST.s }]}>{sez.bd} {sez.bd === 1 ? "mecz" : "meczów"} sprzed aktualizacji gry — bez minut i ocen.</Text> : null}
         </>
       ) : (
@@ -103,6 +106,7 @@ export function StatystykiZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
             <Naglowek pierwsza="SEZON · KLUB" />
             {kar.map((x, i) => <WierszTabeli key={i} etykieta={`${x.s}/${String((x.s + 1) % 100).padStart(2, "0")}`} podpis={s.kluby[x.k]?.nazwa ?? "inny klub"} l={x.razem} />)}
             {kar.length > 1 ? <WierszTabeli etykieta="Razem" l={karSuma} mocny /> : null}
+            <Na90Kafle a={na90(karSuma)} />
             <Text style={[TYP.maly, { color: KOL.tekst3, marginTop: ODST.s }]}>Kariera od początku Twojej przygody z klubem: mecze w Twojej lidze i w klubie.{karSuma[LZ.min] ? ` Średnio ${Math.round(karSuma[LZ.min] / Math.max(1, karSuma[LZ.mecze]))} minut na mecz.` : ""}</Text>
           </View>
         ) : <Text style={[TYP.maly, { color: KOL.tekst3 }]}>Jeszcze bez historii.</Text>

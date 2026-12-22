@@ -35,7 +35,9 @@ import { KartaKolekcjonerska } from "../KartaKolekcjonerska";
 import { SprzetZawodnika } from "../SprzetZawodnika";
 import { HistoriaKariery } from "../HistoriaKariery";
 import { PierscienOVR } from "../WykresyZawodnika";
-import { ProfilZawodnika } from "../ProfilZawodnika"; // pełna karta menedżera (uraz, biografia, statystyki w barwach klubu, kadra) — na kopii stanu
+import { ProfilZawodnika } from "../ProfilZawodnika";
+import { Na90Kafle, na90Zawodnika } from "../statystykiMeczu/StatystykiMeczu"; // 2.1.20 (P49)
+// ↑ ProfilZawodnika: pełna karta menedżera (uraz, biografia, statystyki w barwach klubu, kadra) — na kopii stanu
 import { KartaWychowankaModal } from "../akademia/KartaWychowanka"; // karta wychowanka akademii (szkoła, testy, urazy wzrostowe)
 import { BiografiaZawodnika } from "../BiografiaZawodnika";
 import { ListaWiadomosci } from "../ListaWiadomosci"; // ta sama skrzynka co na Pulpicie menedżera
@@ -636,6 +638,7 @@ function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) 
           { etykieta: "Mecze", wartosc: sez.suma.mecze }, { etykieta: "Minuty", wartosc: sez.suma.minuty }, { etykieta: "Gole", wartosc: sez.suma.gole }, { etykieta: "Asysty", wartosc: sez.suma.asysty },
         ]} />
         {sez.wiersze.map((w, i) => <Wiersz key={i} w={w} />)}
+        {(() => { const z = mojZawodnik(s); return z ? <Na90Kafle a={na90Zawodnika(s, z)} /> : null; })() /* 2.1.20 (P49): to samo co w profilu menedżera */}
       </Sekcja>
       <Sekcja tytul="Statystyki kariery" ikona="🏆">
         <SiatkaKafli kolumny={4} kafle={[

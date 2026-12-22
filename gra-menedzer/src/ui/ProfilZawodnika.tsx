@@ -64,7 +64,8 @@ import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
 import { ArkuszEkranu } from "./ds/arkusz";
 import { komunikat } from "./okna";
 
-import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
+import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika";
+import { Na90Porownanie } from "./statystykiMeczu/StatystykiMeczu"; // punkty 34–35: minuty, oceny, forma
 import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
 import { KartaCeluKariery, KartaOsobowosci } from "./zawodnik/EdytorTozsamosci"; // 2.1.10: osobowość, pochodzenie i cel kariery (oba tryby)
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
@@ -211,6 +212,7 @@ function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
         const zn = (d: number) => `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1).replace(".", ",")}`;
         return <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>📏 {z.wzrost} cm ({zn(dw)} cm) · ⚖ {Math.round(z.waga ?? 0)} kg ({zn(dk)} kg) względem {kolega ? kolega.nazwisko : "średniej pozycji w lidze"}</Text>;
       })()}
+      {kolega && <Na90Porownanie s={s} a={z} b={kolega} /> /* 2.1.20 (P49): porównanie na 90 minut */}
       {koledzy.length > 0 && (
         <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
           <Text style={[st.maly, { fontSize: 11 }]}>Porównaj z:</Text>

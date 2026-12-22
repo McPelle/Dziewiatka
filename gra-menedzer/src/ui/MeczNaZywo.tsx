@@ -68,6 +68,7 @@ import { oprawaTVAktywna, WarstwaOprawyTV } from "./realizm/oprawaTV/WarstwaOpra
 import { SekwencjaPrzedmeczowaTV } from "./realizm/oprawaTV/SekwencjaPrzedmeczowaTV"; // plansze składów przed pierwszym gwizdkiem
 import { sedziaGlownyTV } from "../engine/realizmMeczu/oprawaTV";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
+import { PelneStatyLive } from "./statystykiMeczu/StatystykiMeczu"; // 2.1.20 (P44): pełne statystyki obu drużyn
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
 import { odm } from "../engine/losuj";
@@ -549,6 +550,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Stat et="Spalone" a={m.staty.spalone[0]} b={m.staty.spalone[1]} />
               <Stat et="Słupki / poprzeczki" a={m.staty.slupki[0]} b={m.staty.slupki[1]} />
               <Stat et="Obrony bramkarza" a={m.staty.obrony[0]} b={m.staty.obrony[1]} />
+              <PelneStatyLive m={m} />
               <Text style={[st.naglowek, { marginTop: 8 }]}>Analiza: strzały, xG, heatmapy, skróty</Text>
               <AnalizaMeczu s={s} a={analizaMeczu(s, m)} on3D={bez3D ? undefined : (k) => { if (!k.sek) return; setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera("bramka"); setKom(`📽 ${k.min} ${k.tytul}: ${k.tekst}`); if (predkosc <= 0) setPredkosc(1); }} />
               <Text style={[st.naglowek, { marginTop: 8 }]}>Aktywność zawodników (kontakty z piłką)</Text>
