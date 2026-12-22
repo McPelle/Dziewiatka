@@ -30,6 +30,9 @@ function szczebelZNazwy(n: string): string | null {
   const sl = /\b(III|II|I) Liga Śląska/i.exec(n);
   if (sl) return { I: "IV liga", II: "V liga", III: "klasa okręgowa" }[sl[1].toUpperCase() as "I" | "II" | "III"];
   if (/ekstraklasa/i.test(n)) return "Ekstraklasa";
+  // Pomorski ZPN: szczebel pod IV ligą to oficjalnie „Klasa okręgowa” (nazwy oficjalne w danych, typ OKR w regulyZpn) — wewnętrzna
+  // nazwa danych „V liga pomorska (…)” to tylko etykieta; w tekstach potocznych ma być to samo co w tabeli
+  if (/^V liga pomorska/.test(n)) return "klasa okręgowa";
   if (/\b4\.\s*liga|\bIV liga/i.test(n)) return "IV liga";
   if (/\b5\.\s*liga|\bV liga/i.test(n)) return "V liga";
   if (/\b1\.\s*liga|\bI liga/i.test(n)) return "I liga";
