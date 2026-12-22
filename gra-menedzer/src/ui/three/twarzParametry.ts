@@ -187,16 +187,18 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
 const WERSJA = 17; // 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
-export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {
-  if (!o.seed || o.realna !== true || !cechyRealneWlaczone()) return undefined; // tylko osoby oznaczone jako realne (nie po samym imieniu i nazwisku)
+/** 2.1.18: juniorzy poniżej 18 lat — nigdy wygląd prawdziwej osoby (zasada gry), twarz zawsze z DNA. */
+const realnaDorosla = (o: Pick<OsobaTwarzy, "realna" | "wiek">) => o.realna === true && !(typeof o.wiek === "number" && o.wiek < 18);
+export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna" | "wiek">): CechyRealne | undefined {
+  if (!o.seed || !realnaDorosla(o) || !cechyRealneWlaczone()) return undefined; // tylko osoby oznaczone jako realne (nie po samym imieniu i nazwisku)
   return CECHY_REALNYCH[normNazwy(o.seed)];
 }
 
 /** P8 (pkt 42): parametry twarzy z wzoru (wyliczone skanerem gry ze zdjęcia na wolnej licencji — w grze tylko liczby) dla
  *  realnej osoby (z.realny / trenerReal: klucz imię+nazwisko) albo sędziego PZPN (klucz DNA). Brak → twarz z DNA jak dotąd.
  *  Jedno źródło prawdy dla portretu 2D/3D, karty, konferencji, scen 3D i meczu — wszystko liczy parametryTwarzy. */
-export function twarzWzoru(o: Pick<OsobaTwarzy, "seed" | "realna" | "dna">): Readonly<Record<string, number>> | undefined {
-  if (o.realna === true && o.seed) { const t = twarzWzoruOsoby(normNazwy(o.seed)); if (t) return t; }
+export function twarzWzoru(o: Pick<OsobaTwarzy, "seed" | "realna" | "dna" | "wiek">): Readonly<Record<string, number>> | undefined {
+  if (realnaDorosla(o) && o.seed) { const t = twarzWzoruOsoby(normNazwy(o.seed)); if (t) return t; }
   return o.dna != null ? twarzWzoruSedziego(o.dna) : undefined;
 }
 
@@ -221,7 +223,7 @@ function bezPolWzoru(znane: CechyRealne, wz: Readonly<Record<string, number>>): 
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const dna = dnaTwarzy(o);
   // P8: wzór to baza wyglądu (jak wartości z edytora) — starzenie, stres i ślady kariery dalej z DNA i historii osoby
-  const wz0 = twarzWzoru({ seed: o.seed, realna: o.realna, dna });
+  const wz0 = twarzWzoru({ seed: o.seed, realna: o.realna, dna, wiek: o.wiek });
   if (wz0 && o.cechy) o = { ...o, cechy: undefined };
   const seed = "dna:" + dna;
   const h = hash32(seed), R = losowe(h), R2 = losowe(hash32(seed + "#2")), R3 = losowe(hash32(seed + "#3"));
@@ -510,7 +512,7 @@ export function kluczPortretu(o: OsobaTwarzy): string {
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
   const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}${o.stroj.kolnierz ?? ""}` : "";
   const pz = o.cechy?.wlosy != null && postarzanieZdjec() ? "|pz" : ""; // wygląd ze zdjęcia postarzany (ustawienie gracza)
-  const zn = cechyRealne(o), wz = twarzWzoru({ seed: o.seed, realna: o.realna, dna: dnaTwarzy(o) });
+  const zn = cechyRealne(o), wz = twarzWzoru({ seed: o.seed, realna: o.realna, dna: dnaTwarzy(o), wiek: o.wiek });
   const rz = (zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : "") + (wz ? `|p${hash32(JSON.stringify(wz)).toString(36)}` : ""); // cechy realnej osoby i (P8) twarz z wzoru — zmiana danych = nowy portret tylko tej osoby
   const wh = `${kluczWygladu(o.dna != null ? o.dna : undefined)}${kluczHistorii(o.dna)}`; // 2.0.0: edytor wyglądu, stres i ślady kariery
   const mo = (() => { const r = o.rola ?? "zawodnik"; if (r !== "zawodnik" && r !== "junior" && r !== "bramkarz") return ""; try { const w = opaskaWlosowOsoby(dnaTwarzy(o)); return w?.marka ? `|mo${w.marka}` : ""; } catch { return ""; } })(); // 2.1.14: logo marki butów na opasce

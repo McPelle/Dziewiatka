@@ -46,6 +46,8 @@ function rekwizyt(a: UbiorOsoby["akcesoria"][number], u: UbiorOsoby): THREE.Obje
     case "mikrofon": { const g = new THREE.Group(); g.add(new THREE.Mesh(geo("mikR", () => new THREE.CylinderGeometry(0.015, 0.012, 0.18, 8)), std("#1b1b1b"))); const k = new THREE.Mesh(geo("mikK", () => new THREE.SphereGeometry(0.03, 10, 8)), std("#555a61", { metalness: 0.5 })); k.position.y = 0.1; g.add(k); return g; }
     case "notes": return new THREE.Mesh(geo("notes", () => new THREE.BoxGeometry(0.15, 0.014, 0.21)), std("#23272f"));
     case "torba": return new THREE.Mesh(geo("torbaR", () => new THREE.BoxGeometry(0.34, 0.22, 0.16)), std(u.rola === "ratownik" ? "#f4f4f4" : "#c62828"));
+    case "gasnica": { const g = new THREE.Group(); const b = new THREE.Mesh(geo("gasnicaB", () => new THREE.CylinderGeometry(0.07, 0.07, 0.42, 14)), std("#c4161c", { roughness: 0.35, metalness: 0.1 })); b.position.y = -0.22; g.add(b);
+      const z = new THREE.Mesh(geo("gasnicaZ", () => new THREE.BoxGeometry(0.05, 0.06, 0.09)), std("#1b1b1b", { roughness: 0.4 })); z.position.y = 0.02; g.add(z); return g; } // 2.1.18: gaśnica (art. 6 ust. 1 pkt 7 ustawy o bezpieczeństwie imprez masowych)
     default: return null; // radio, identyfikator, tarcza — scena (Mecz3D: tarcze w szyku, akredytacje)
   }
 }

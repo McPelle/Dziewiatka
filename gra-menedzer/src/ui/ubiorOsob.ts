@@ -13,7 +13,7 @@ import type { RolaOsoby } from "../engine/dna";
 import type { RolaRozmowcy } from "../engine/generatorRozmow/typy"; // 2.1.13: każda rola rozmówcy ma swój portret (typ wymusza komplet)
 
 export type RolaOsobyTla =
-  | "steward" | "ochrona" | "porzadkowy" | "gospodarz" | "policjant" | "ratownik"
+  | "steward" | "ochrona" | "porzadkowy" | "gospodarz" | "policjant" | "ratownik" | "strazak"
   | "fotoreporter" | "dziennikarz" | "prowadzacy" | "rzecznik"
   | "podajacy" | "dzialacz" | "greenkeeper" | "robotnik"
   | "prezes" | "vip" | "dyrektor" | "ambasador"
@@ -21,7 +21,7 @@ export type RolaOsobyTla =
   | "rodzina" | "agent" | "skaut";
 
 /** Wszystkie role (tester przechodzi 100%). */
-export const ROLE_OSOB: RolaOsobyTla[] = ["steward", "ochrona", "porzadkowy", "gospodarz", "policjant", "ratownik", "fotoreporter", "dziennikarz", "prowadzacy", "rzecznik",
+export const ROLE_OSOB: RolaOsobyTla[] = ["steward", "ochrona", "porzadkowy", "gospodarz", "policjant", "ratownik", "strazak", "fotoreporter", "dziennikarz", "prowadzacy", "rzecznik",
   "podajacy", "dzialacz", "greenkeeper", "robotnik", "prezes", "vip", "dyrektor", "ambasador", "kibic", "gniazdowy", "pirotechnik", "rodzina", "agent", "skaut"];
 
 /** Rozgrywki / środowisko: te same reguły wszędzie (różnią się tylko napisy akredytacji i liczba osób — plan otoczenia). */
@@ -37,6 +37,7 @@ export interface WarunkiOsoby {
   /** kolor kamizelki z planu otoczenia (stewardzi naprzemiennie dwa odcienie) */ kamizelka?: string;
   /** policja: oddział z tarczami (derby, podwyższone ryzyko) — kask zamiast czapki */ tarcze?: boolean;
   /** fotoreporter amator (telefon, bez kamizelki MEDIA) */ amator?: boolean;
+  /** 2.1.18: policjant w sekcji konnej — kask bez tarczy */ konny?: boolean;
 }
 
 export type NakrycieGlowy = "zimowa" | "z daszkiem" | "kask" | "czapkaPolicyjna" | "kominiarka" | "kaskBudowlany" | null;
@@ -55,7 +56,7 @@ export interface UbiorOsoby {
   /** skala postaci (podający-dzieci 0,78–0,88), 1 — dorosły */ skala: number;
   /** wiek orientacyjny (dziecko < 18 — bez prawdziwej twarzy) */ dziecko: boolean;
   /** warstwy od stóp do głów (kompletność — tester) */ warstwy: WarstwaUbioru[];
-  akcesoria: ("aparat" | "telefon" | "megafon" | "raca" | "pilka" | "notes" | "mikrofon" | "radio" | "tarcza" | "torba" | "identyfikator")[];
+  akcesoria: ("aparat" | "telefon" | "megafon" | "raca" | "pilka" | "notes" | "mikrofon" | "radio" | "tarcza" | "torba" | "identyfikator" | "gasnica")[];
   opis: string;
 }
 
@@ -86,13 +87,15 @@ export const KAMIZELKI: Record<"steward" | "ochrona" | "porzadkowy", { kolory: [
 export const MUNDUR_POLICJI = { kolor: "#14264a", spodnie: "#14264a", buty: "#0d0d0d", napis: "POLICJA", napisKolor: "#f2f2f2", kask: "#0f1c38", czapka: "#14264a" };
 
 const ROLA_DNA: Record<RolaOsobyTla, RolaOsoby> = {
-  steward: "steward", ochrona: "steward", porzadkowy: "steward", gospodarz: "sztab", policjant: "policjant", ratownik: "inna",
+  steward: "steward", ochrona: "steward", porzadkowy: "steward", gospodarz: "sztab", policjant: "policjant", ratownik: "inna", strazak: "inna",
   fotoreporter: "dziennikarz", dziennikarz: "dziennikarz", prowadzacy: "dziennikarz", rzecznik: "sztab",
   podajacy: "junior", dzialacz: "sztab", greenkeeper: "inna", robotnik: "inna",
   prezes: "prezes", vip: "prezes", dyrektor: "prezes", ambasador: "inna",
   kibic: "kibic", gniazdowy: "kibic", pirotechnik: "kibic", rodzina: "inna", agent: "inna", skaut: "inna",
 };
 
+/** 2.1.18: strażak PSP w zabezpieczeniu imprezy masowej — ciemnogranatowe ubranie z napisem STRAŻ (odblaskowy), czapka. */
+export const UBRANIE_STRAZY = { kolor: "#1c2740", spodnie: "#1c2740", buty: "#0d0d0d", napis: "STRAŻ", napisKolor: "#e3df52", czapka: "#1c2740" };
 /** Napis kamizelki fotoreportera wg rozgrywek (UEFA/kadra: PHOTO — akredytacja międzynarodowa). */
 const napisFoto = (g: GrupaRozgrywek) => (g === "uefa" || g === "kadra" ? "PHOTO" : "MEDIA");
 
@@ -133,11 +136,15 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
     case "policjant": {
       const m = MUNDUR_POLICJI;
       u.koszulka = m.kolor; u.dodatek = m.kolor; u.spodnie = m.spodnie; u.buty = m.buty; u.skarpety = "#0d0d0d"; u.napis = m.napis; u.napisKolor = m.napisKolor;
-      u.dlugiRekaw = temp <= 18 || !!w.tarcze || !!opad; u.czapka = w.tarcze ? "kask" : "czapkaPolicyjna"; u.kolorCzapki = w.tarcze ? m.kask : m.czapka; u.szalik = false;
+      const kask = !!w.tarcze || !!w.konny; // pododdział z tarczami i sekcja konna — w kaskach
+      u.dlugiRekaw = temp <= 18 || kask || !!opad; u.czapka = kask ? "kask" : "czapkaPolicyjna"; u.kolorCzapki = kask ? m.kask : m.czapka; u.szalik = false;
       if (w.tarcze) u.akcesoria.push("tarcza"); u.akcesoria.push("radio"); break;
     }
     case "ratownik": u.koszulka = "#c62828"; u.dodatek = u.dlugiRekaw ? "#b71c1c" : "#c62828"; u.wzor = u.dlugiRekaw ? "rekaw" : "jednolity"; u.spodnie = "#b71c1c"; u.buty = "#16181c"; u.skarpety = "#1b1b1b";
       u.napis = "RATOWNIK"; u.napisKolor = "#f4f4f4"; u.kolorCzapki = "#b71c1c"; u.szalik = false; u.akcesoria.push("torba", "radio"); break;
+    case "strazak": { const st = UBRANIE_STRAZY;
+      u.koszulka = st.kolor; u.dodatek = st.kolor; u.spodnie = st.spodnie; u.buty = st.buty; u.skarpety = "#0d0d0d"; u.napis = st.napis; u.napisKolor = st.napisKolor;
+      u.czapka = zimowa ? "zimowa" : "z daszkiem"; u.kolorCzapki = st.czapka; u.szalik = false; u.akcesoria.push("gasnica", "radio"); break; }
     case "fotoreporter":
       cywilnaKurtka(); if (!u.kurtka && !u.dlugiRekaw) u.koszulka = wyb(SWETRY, id, "foto");
       u.spodnie = wyb(["#22252b", "#2d3b55", "#3b3e44", "#4a3f35"], id, "spF"); u.buty = wyb(["#16181c", "#3a2a1e", "#2b2f36"], id, "butyF");

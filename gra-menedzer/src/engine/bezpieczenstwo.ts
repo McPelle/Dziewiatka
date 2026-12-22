@@ -15,6 +15,7 @@ import { sluzbyMeczu } from "./kibiceRelacje/mecz";
 import { mnoznikRecydywy, zapiszKareKibicow } from "./kibiceRelacje/stan";
 import { Los } from "./generatorKibicow/los";
 import { zarejestrujKare, zarejestrujZdarzenie } from "./trybunyKibicow/stan";
+import { stylSluzbPorzadkowych, taktykaPolicji } from "./ludzieMeczu"; // 2.1.18: charakter kierownika ds. bezpieczeństwa (surowy / pobłażliwy) — jakość służby
 import type { TypZdarzenia } from "./trybunyKibicow/typy";
 
 export type FirmaOchrony = "wolontariusze" | "lokalna" | "standard" | "premium";
@@ -31,6 +32,7 @@ export const ustawieniaOchrony = (s: StanGry): UstawieniaOchrony => (s.ochrona ?
 export interface Zabezpieczenie {
   masowa: boolean; podwyzszoneRyzyko: boolean; minimum: number; /** łatka 1.17: minimalna liczba członków służby porządkowej (20% / 50%) */ minimumPorzadkowej?: number; ochroniarze: number; koordynatorzy: number;
   policja: number; radiowozy: number; medyczne: number; koszt: number; firma: FirmaOchrony; jakosc: number; zgodne: boolean;
+  /** 2.1.18: taktyka dowódcy policji przy zadymie (charakter osoby z rejestru miasta) */ taktykaPolicji?: "deeskalacja" | "sila";
 }
 
 /** Łatka 1.17 — ustawa o bezpieczeństwie imprez masowych (rozporządzenie o liczbie służb): zwykła impreza — co najmniej 10 członków
@@ -64,7 +66,11 @@ export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyk
   const medyczne = masowa ? (widzowie > 5000 ? 2400 : 1200) : 0;
   const f = FIRMY_OCHRONY[firma];
   const koszt = Math.round((ochroniarze + koordynatorzy * 1.6) * f.stawka + medyczne + (u.wsparcieOpraw && widzowie > 0 ? Math.min(15000, 300 + widzowie * 0.4) : 0));
-  return { masowa, podwyzszoneRyzyko: ryzyko, minimum, ochroniarze, koordynatorzy, policja: Math.round(policja), radiowozy, medyczne, koszt, firma, jakosc: f.jakosc, zgodne: !masowa || u.obsada >= 1, ...(masowa ? { minimumPorzadkowej: ms.porzadkowa } : {}) };
+  // 2.1.18: przy imprezie masowej kierownik ds. bezpieczeństwa (art. 6 ust. 1 pkt 2 ustawy) prowadzi służbę wg swojego charakteru —
+  // surowy egzekwuje uprawnienia z art. 20 (kontrola uprawnień, bagaży i odzieży, polecenia, ujęcie), pobłażliwy mniej: ±0,05 jakości
+  // (ten sam istniejący mechanizm: ryzyko incydentu i szybkość opanowania; bez nowych kar). Osoba z rejestru stadionu — oba tryby.
+  const jakosc = masowa ? Math.max(0.05, Math.min(0.95, Math.round((f.jakosc + stylSluzbPorzadkowych(s, kd.id).korektaJakosci) * 1000) / 1000)) : f.jakosc;
+  return { masowa, podwyzszoneRyzyko: ryzyko, minimum, ochroniarze, koordynatorzy, policja: Math.round(policja), radiowozy, medyczne, koszt, firma, jakosc, ...(policja > 0 ? { taktykaPolicji: taktykaPolicji(s, kd.id) } : {}), zgodne: !masowa || u.obsada >= 1, ...(masowa ? { minimumPorzadkowej: ms.porzadkowa } : {}) };
 }
 
 export type TypIncydentu = "race" | "przedmioty" | "wtargniecie" | "bojka" | "transparent" | "oprawa";

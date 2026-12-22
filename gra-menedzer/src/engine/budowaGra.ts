@@ -71,12 +71,16 @@ export function budowaSedziegoPoNazwie(s: StanGry, nazwa: string): BudowaCiala {
 /** Osoba tła (kibic, steward/ochrona, policjant) bez trwałego id — płeć, wiek i budowa z DNA sceny. */
 export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: string, nr: number): { dna: number; plec: "m" | "k"; wiek: number; budowa: BudowaCiala } {
   const rolaDna: RolaOsoby = rola === "kibic" ? "kibic" : rola === "porzadkowy" ? "steward" : "policjant";
-  const dna = dnaTla(rolaDna, kontekst, nr);
+  return osobaTlaZDna(rola, dnaTla(rolaDna, kontekst, nr), `${kontekst}:${nr}`);
+}
+/** 2.1.18: osoba tła o podanym DNA (kibic z miejsca na stadionie — engine/ludzieMeczu: dnaKibicaMiejsca) — płeć, wiek i budowa z DNA. */
+export function osobaTlaZDna(rola: "kibic" | "porzadkowy" | "policja", dna: number, id: string): { dna: number; plec: "m" | "k"; wiek: number; budowa: BudowaCiala } {
+  const rolaDna: RolaOsoby = rola === "kibic" ? "kibic" : rola === "porzadkowy" ? "steward" : "policjant";
   const plec: "m" | "k" = plecTla(dna, rolaDna as RolaTla) === "K" ? "k" : "m";
   // generator starzenia (wiekTla): kibice ~7% dzieci (8–14), ~10% młodzież, dorośli do ~75; służby 21–57 — ten sam wiek co twarz
   // (twarzParametry) i tłum na trybunach (kibic3d), bo liczony z tego samego DNA
   const wiek = wiekTla(dna, rolaDna as RolaTla);
-  return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
+  return { dna, plec, wiek, budowa: budowaOsoby({ id, dna }, rola, { wiek, plec }) };
 }
 
 /**
@@ -97,6 +101,13 @@ export function postacSwiata(s: StanGry | undefined, klubId: string, f: FunkcjaS
   }
   const t = osobaTla(tlo.rola, tlo.kontekst, tlo.nr);
   return { dna: t.dna, osoba: tlo.osoba, budowa: t.budowa, wiek: t.wiek, trwala: false };
+}
+
+/** 2.1.18 — postać sceny z rejestru ludzi meczu (engine/ludzieMeczu): DNA, wiek z rejestru i budowa ciała z tego samego DNA
+ *  (ta sama osoba na każdym meczu swojego stadionu; juniorzy-podający jako dzieci i młodzież). */
+export function postacMeczu(o: import("./ludzieMeczu/typy").OsobaMeczu): { dna: number; osoba: string; budowa: BudowaCiala; wiek: number } {
+  const rb: RolaBudowy = o.grupa === "policjant" || o.grupa === "konny" ? "policja" : o.grupa === "steward" || o.grupa === "strazak" || o.grupa === "ratownik" ? "porzadkowy" : o.grupa === "vip" ? "sztab" : "kibic";
+  return { dna: o.dna, osoba: o.id, budowa: budowaOsoby({ id: o.id, dna: o.dna }, rb, { wiek: o.wiek, plec: o.plec === "K" ? "k" : "m" }), wiek: o.wiek };
 }
 
 /** Mnożniki postury do profilWygladu(dna, rola, plec, cialo) — 3D zgodne ze statystykami. */

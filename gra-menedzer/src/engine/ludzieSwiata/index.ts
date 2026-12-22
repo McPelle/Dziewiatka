@@ -15,6 +15,7 @@ import { osobaZKlucza } from "../generatorRozmow/osobowosc";
 import type { StanGry } from "../types";
 import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "./typy";
 import { slotLudzi as slot, zakresKlubu, zakresMiasta } from "./odczyt";
+import { obsadzStadion, wczytajLudziMeczu } from "../ludzieMeczu"; // 2.1.18: rejestr stadionów i miast (ludzie meczu) — obsadzany razem z ludźmi świata
 export type { FunkcjaSwiata, OsobaSwiata, OdejscieSwiata, StanLudziSwiata } from "./typy";
 
 interface OpisFunkcji { rola: RolaOsoby; ile: number; kobiety: number; wiek: [number, number]; emerytura: number; odejscie: number; zakres: "klub" | "miasto"; nastepca?: { z: FunkcjaSwiata; p: number }; nazwa: [string, string] }
@@ -141,6 +142,7 @@ const _gotowe = new WeakMap<object, string>();
 export function zapewnijLudziSwiata(s: StanGry): number {
   if (!s?.kluby || !s.mojKlub) return 0;
   const L = stanLudziSwiata(s);
+  try { wczytajLudziMeczu(s); } catch { /* 2.1.18: bloki kibiców do pamięci scen */ }
   const znacznik = `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`;
   if (_gotowe.get(s) === znacznik) return 0;
   let n = 0;
@@ -151,6 +153,7 @@ export function zapewnijLudziSwiata(s: StanGry): number {
       n += obsadzZakres(s, L, zakresMiasta(s.kluby[id].miasto));
     }
   } finally { zajete = null; }
+  for (const id of klubyWCentrum(s)) { try { obsadzStadion(s, id); } catch { /* 2.1.18: ludzie meczu stadionu */ } }
   for (const o of Object.values(L.osoby)) zapamietajWiek(o.dna, o.wiek);
   _gotowe.set(s, `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`);
   return n;
@@ -160,9 +163,10 @@ export function zapewnijLudziSwiata(s: StanGry): number {
 export function zapewnijLudziKlubu(s: StanGry, klubId: string): void {
   const k = s.kluby?.[klubId]; if (!k) return;
   const L = stanLudziSwiata(s);
-  if (L.zakresy[zakresKlubu(klubId)] != null && L.zakresy[zakresMiasta(k.miasto)] != null) return;
+  if (L.zakresy[zakresKlubu(klubId)] != null && L.zakresy[zakresMiasta(k.miasto)] != null) { try { obsadzStadion(s, klubId); } catch { /* 2.1.18 */ } return; }
   zajete = null;
   try { obsadzZakres(s, L, zakresKlubu(klubId), klubId); obsadzZakres(s, L, zakresMiasta(k.miasto)); } finally { zajete = null; }
+  try { obsadzStadion(s, klubId); } catch { /* 2.1.18: ludzie meczu stadionu */ }
   for (const o of Object.values(L.osoby)) if (o.zakres === zakresKlubu(klubId) || o.zakres === zakresMiasta(k.miasto)) zapamietajWiek(o.dna, o.wiek);
 }
 

@@ -32,8 +32,9 @@ import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, zimaZDaty } from "./zasoby/ubiorKibicow";
 import { dataGry } from "../../engine/extranet";
-import { dnaTla, profilWygladu } from "../../engine/dna";
-import { osobaTla } from "../../engine/budowaGra";
+import { profilWygladu } from "../../engine/dna";
+import { dnaKibicaBez } from "../../engine/ludzieMeczu"; // 2.1.18: kibice z rejestru stadionu (blok miejsc, bijekcja — każdy inny)
+import { osobaTlaZDna } from "../../engine/budowaGra";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
 /** Wyposażenie boiska, które WOLNO postawić w pasie bezpieczeństwa wokół pola gry (bramki, chorągiewki, ławki rezerwowych,
@@ -258,7 +259,7 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
   const h = (grupa.userData.wysokoscTrybun as number | undefined) ?? 0;
   return h <= 30 ? y : Math.max(y, r * Math.min(0.9, ((h - 30) / 30) * 0.9));
 }
-export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
+export interface OpcjeStadionu { /** 2.1.18: DNA osób meczu (zawodnicy, sztab, służby) — kibic, którego DNA miejsca wypadłoby na nie, dostaje zamiennik (unikalność N/N) */ zajeteDna?: Set<number>; noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** P6: mini-miasto dnia meczowego wokół stadionu (bramy, kasy, parkingi, budki) — tylko widok stadionu z menu */ miniMiasto?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
@@ -582,6 +583,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
     kand.sort((a, b) => b.s - a.s);
     const wybrane = zrodla.map(() => ({ dol: [] as number[], gor: [] as number[] }));
     for (const c of kand.slice(0, ile)) (c.tier ? wybrane[c.zi].gor : wybrane[c.zi].dol).push(c.i);
+    const zamK = { n: 0 }; // 2.1.18: licznik zamienników DNA kibiców (strefa zarezerwowana bloku stadionu)
     for (let zi = 0; zi < zrodla.length; zi++) {
       const z = zrodla[zi];
       const dol = wybrane[zi].dol, gor = wybrane[zi].gor, n = dol.length + gor.length;
@@ -593,14 +595,14 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       const mlyn = Math.abs(srX) > DL / 2 - 2 && srX < 0;
       const gK = geoK.clone(); gK.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = gK;
       let k = 0;
-      // każdy kibic = osoba z DNA miejsca (dnaTla: kibic, stadion+trybuna, nr krzesełka) — ten sam karnetowicz co mecz;
+      // każdy kibic = osoba z DNA miejsca (ludzieMeczu: blok stadionu, trybuna i poziom, nr krzesełka) — ten sam karnetowicz co mecz;
       // profilWygladu: wzrost, budowa, barki (macierz), tempo i nerwowość ruchu, styl reakcji, próg wstawania, ubiór, sylwetka z atlasu
       for (const [arr, lista, gora] of [[z.dolne, dol, 0], [z.gorne, gor, 1]] as [number[], number[], number][]) for (const i of lista) {
-        const dna = dnaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
+        const dna = dnaKibicaBez(klub.id, z.klucz, gora, i, o.zajeteDna, zamK), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216; // 2.1.18: karnetowicz z rejestru stadionu (bijekcja miejsca — unikalny)
         v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
-        { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
+        { const bd = osobaTlaZDna("kibic", dna, `${klub.id}:${z.klucz}:${gora}:${i}`).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
         { const u = ubiorKibica(dna, kol1, kol2, { mlyn }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
         kafel[k] = ((dna >>> 11) % KIBICE_N) + (((dna >>> 20) & 1) ? 1000 : 0); // +1000 = odbicie lustrzane

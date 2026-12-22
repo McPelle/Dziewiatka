@@ -37,10 +37,11 @@ export function moznaZadyma(m: MeczLive): boolean {
 
 export function startZadymy(m: MeczLive): Zadyma {
   const plan = m.bezp?.plan;
+  const losT = Math.random(); // 2.1.18: losowanie zostaje (ta sama kolejność losowań), decyduje charakter dowódcy policji z planu
   const z: Zadyma = {
     faza: "napiecie", napiecie: m.bezp?.derby ? 45 : 30, sektor: pick(["gospodarzy", "gosci", "oba"] as const), start: m.min,
     kibice: 0, stewardzi: plan?.ochroniarze ?? int(20, 80), policja: plan?.policja ?? (m.bezp?.derby ? 120 : 20),
-    jakosc: plan?.jakosc ?? 0.5, taktyka: Math.random() < 0.55 ? "deeskalacja" : "sila", zatrzymani: 0, ranni: 0, przerwaMin: 0, armatka: false, reakcje: [],
+    jakosc: plan?.jakosc ?? 0.5, taktyka: plan?.taktykaPolicji ?? (losT < 0.55 ? "deeskalacja" : "sila"), zatrzymani: 0, ranni: 0, przerwaMin: 0, armatka: false, reakcje: [],
   };
   const sk = skalaZadymy(m); z.skala = sk;
   const w = Math.max(10, m.bezp?.widzowie ?? 100);
