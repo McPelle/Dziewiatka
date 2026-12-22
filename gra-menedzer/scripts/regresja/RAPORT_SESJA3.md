@@ -260,3 +260,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** —
 - **Ryzyka:** limit młodzieżowców II ligi — w źródle tylko dla I ligi (II liga: 0).
 - **Commit:** commit z kodem punktu w tytule
+
+## P125 — uprawnienie w Extranecie (futsal)
+- **Zrobione:** EXTRANET, wniosekWTerminie, badaniaWazne, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** Regulamin FE art. 9.3, 9.6, 9.13.1; PZPN II/25 art. 10, 16.
+- **Model gry:** —
+- **Ryzyka:** gra nie śledzi godziny złożenia wniosku przez gracza (dzień gry bez godzin) — dołączenie w ostatnim dniu okna traktowane jak przed 16:00.
+- **Commit:** commit z kodem punktu w tytule

@@ -80,3 +80,22 @@ export function polacyNaBoisku(kod: string, naBoisku: ZawodnikProtokolu[]): { ok
   return n >= L.polakowNaBoisku ? { ok: true } : { ok: false, powod: `na boisku tylko ${n} Polaków (wymagane ${L.polakowNaBoisku}) — jak gra nieuprawnionego zawodnika` };
 }
 dodaj({ kod: "P124", dysc: "obie", tresc: "Obcokrajowcy i młodzieżowcy: w futsalu w protokole najwyżej 2 zawodników spoza UE (kobiety — 1); w Futsal Ekstraklasie i I lidze co najmniej 2 młodzieżowców (Polak, który w roku zakończenia sezonu kończy najwyżej 21 lat) — za każdego brakującego jedno miejsce rezerwowego mniej. Na plaży: 1 zawodnik spoza UE w protokole, przez cały mecz co najmniej 3 Polaków na boisku, w Ekstraklasie 3 młodzieżowców (najwyżej 22 lata w roku rozgrywek)." });
+
+// ——— P125: uprawnienie do gry w futsalu w Extranecie ———
+// Regulamin Futsal Ekstraklasy art. 9.6 — wnioski o uprawnienie wyłącznie przez Extranet; art. 9.3 — okno letnie do ostatniego piątku przed
+// rundą jesienną, do godziny 16:00; art. 9.13.1 — orzeczenie lekarskie ważne najwyżej 12 miesięcy. Uchwała PZPN II/25 art. 10 ust. 1–3
+// (Extranet), ust. 10–11 (trener lub kierownik drużyny potwierdza pisemnie aktualne badania przed każdym meczem), art. 16 ust. 3 — sprawozdanie
+// sędziego w Extranecie w ciągu 12 godzin. Okna — okna.ts (H33).
+import { oknaLigi } from "./okna";
+import type { LigaFP } from "./typy";
+export const EXTRANET = { godzinaGraniczna: 16, badaniaMiesiecy: 12, sprawozdanieGodzin: 12 };
+dodaj({ kod: "P125", dysc: "futsal", tresc: "Uprawnienie do gry w futsalu: wniosek tylko przez Extranet, w oknie rejestracyjnym — w ostatnim dniu okna (piątek przed rundą) do godziny 16:00. Badania lekarskie ważne najwyżej 12 miesięcy; przed każdym meczem trener lub kierownik drużyny potwierdza aktualne badania. Sprawozdanie sędziego trafia do Extranetu w ciągu 12 godzin." });
+/** Czy wniosek złożony w dniu `data` o godzinie `godz` mieści się w oknie (z granicą 16:00 w ostatnim dniu okna). */
+export function wniosekWTerminie(L: LigaFP, data: string, godz: number): boolean {
+  return oknaLigi(L).some((o) => data >= o.od && (data < o.do || (data === o.do && (L.dysc !== "futsal" || godz < EXTRANET.godzinaGraniczna))));
+}
+/** Badania ważne w dniu meczu (data badań + 12 miesięcy). */
+export function badaniaWazne(dataBadan: string, dataMeczu: string): boolean {
+  const [y, m, d] = dataBadan.split("-").map(Number); const k = new Date(y, m - 1 + EXTRANET.badaniaMiesiecy, d); const iso = `${k.getFullYear()}-${String(k.getMonth() + 1).padStart(2, "0")}-${String(k.getDate()).padStart(2, "0")}`;
+  return dataMeczu < iso;
+}

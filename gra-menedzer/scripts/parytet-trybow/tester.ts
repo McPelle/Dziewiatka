@@ -3778,6 +3778,8 @@ async function sekcja100HalaSesja3() {
       const bP = FP.sprawdzProtokol("futsal", bez, ctx), oP = FP.sprawdzProtokol("futsal", obc, ctx), ok1 = FP.sprawdzProtokol("futsal", lista, ctx);
       const pl = FP.polacyNaBoisku("pEkstra", [...zp(2), ...zp(3, { polak: false })]);
       ok(ok1.ok && !bP.ok && /mniej miejsc/.test(bP.bledy.join()) && FP.sprawdzProtokol("futsal", bez.slice(0, 12), ctx).ok && !oP.ok && /spoza UE/.test(oP.bledy.join()) && !pl.ok && FP.mlodziezowiec({ id: "a", wiek: 21, rokUr: 2005, polak: true, ue: true }, ctx, "futsal") === false && FP.mlodziezowiec({ id: "a", wiek: 20, rokUr: 2006, polak: true, ue: true }, ctx, "futsal"), "P124 — 2 młodzieżowców (ur. 2006+ w 2026/27) albo mniej miejsc w protokole (12 zamiast 14), najwyżej 2 spoza UE, na plaży co najmniej 3 Polaków na boisku"); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
+      ok(FP.wniosekWTerminie(L, "2026-08-28", 15) && !FP.wniosekWTerminie(L, "2026-08-28", 16) && !FP.wniosekWTerminie(L, "2026-09-05", 10) && FP.badaniaWazne("2026-01-10", "2027-01-09") && !FP.badaniaWazne("2026-01-10", "2027-01-10"), "P125 — Extranet: ostatni dzień okna (28.08) do 16:00, później — poza oknem; badania ważne 12 miesięcy"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
