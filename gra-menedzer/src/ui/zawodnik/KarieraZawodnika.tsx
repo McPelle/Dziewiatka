@@ -1,6 +1,7 @@
 // Ekran kariery zawodnika (łatka 2.0.0; obudowa 1:1 z karierą menedżera od 2.1.9): nagłówek kariery (ds/naglowekKariery),
 // dolny/boczny pasek zakładek, „Więcej” z zapisem (ds/zapisKariery), „Twoje mecze” (mecz/ListaTwoichMeczow), dzień w kalendarzu (PanelDnia).
 // Dane wyłącznie z selektorów silnika (src/engine/karieraZawodnika — README.md); akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis.
+import { PanelPrzelozen } from "../mecz/PanelPrzelozen"; // P95
 import { ZmianaNapisu } from "./KartaNapisu";
 import { napisZawodnika } from "../../engine/napisKoszulki";
 import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
@@ -647,6 +648,7 @@ function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) 
       {inne.length ? <ListaTwoichMeczow tytul="Puchary, sparingi i inne mecze" pozycje={inne.slice().reverse().map((m, i) => pozycjaZMeczu(s, m, `i${i}`, () => pokaz(m)))} /> : null}
       <TerminarzLigi s={kopia} otworz={setKarta} juniorzy={kz.druzyna !== "seniorzy" ? kz.druzyna : undefined} />
       <KartaMeczu s={kopia} mecz={karta} onClose={() => setKarta(null)} />
+      <PanelPrzelozen s={s} />
       <Sekcja tytul="Statystyki sezonu" ikona="📈">
         <SiatkaKafli kolumny={4} kafle={[
           { etykieta: "Mecze", wartosc: sez.suma.mecze }, { etykieta: "Minuty", wartosc: sez.suma.minuty }, { etykieta: "Gole", wartosc: sez.suma.gole }, { etykieta: "Asysty", wartosc: sez.suma.asysty },

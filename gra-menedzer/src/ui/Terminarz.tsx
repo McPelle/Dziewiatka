@@ -8,6 +8,7 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { ostatniMecz, Relacja } from "./mecz/Relacja";
 import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
 import { TerminarzLigi } from "./mecz/TerminarzLigi";
+import { PanelPrzelozen } from "./mecz/PanelPrzelozen"; // P95
 import { ListaTwoichMeczow, pozycjeTerminarza } from "./mecz/ListaTwoichMeczow";
 
 /** Relacja z ostatniego meczu + terminarz sezonu. */
@@ -51,6 +52,7 @@ export function Terminarz({ s }: { s: StanGry }) {
       <ListaTwoichMeczow pozycje={pozycje.map((p) => ({ ...p, onPress: p.pauza ? undefined : () => setKarta({ dom: p.dom!.id, gosc: p.gosc!.id, wynik: liga.wyniki[p.r]?.find((w) => w.dom === s.mojKlub || w.gosc === s.mojKlub) ?? null, liga, kolejka: p.r, rozgrywki: nazwaLigi(liga.nazwa), data: dataKolejki(s.sezon, liga.terminarz.length, p.r, kal).tekst }) }))}
         naKarte={(y) => { yKarty.current = y; }} naBiezacy={(y) => { yBiez.current = y; }} podpis="Dotknij meczu: rozegrany — relacja, przyszły — zapowiedź." />
       <TerminarzLigi s={s} otworz={setKarta} />
+      <PanelPrzelozen s={s} />
       </KolumnyUkladu>
       <KartaMeczu s={s} mecz={karta} onClose={() => setKarta(null)} />
     </ScrollView>

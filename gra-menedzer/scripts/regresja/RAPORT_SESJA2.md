@@ -273,3 +273,15 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** CDC (przeziębienia 2–3/rok, grypa 3–11%/sezon); rozkład z wag frekwencji gry; skutki z decyzji „Choroba i lek”.
 * **Parytet:** sekcja 132; sekcja 21 zielona.
 * **Luka:** zmęczenie podróżą w pucharach UEFA — bez źródła na wielkość i bez haka w meczu (wyjazdy krajowe — jak dotąd).
+
+## P95 — przełożenia meczów
+
+* **Co:** `engine/przelozeniaMeczow.ts` — rejestr przełożeń (`s.przelozenia`, maks. 30) + widok sezonu (dokłada przesunięcia UEFA
+  z `s.uefa.przelozenia` i zaległe mecze `s.zaleglosc`). Haki (po jednej linii): `sezon.ts` — obie gałęzie przełożenia z powodu aury;
+  `generatorSwiataReprezentacji/powolania.ts` — wniosek klubu (zgoda i odmowa). Panel `ui/mecz/PanelPrzelozen.tsx` w Terminarzu
+  i w Meczach kariery zawodnika. Kolizje terminów — rozwiązuje istniejący termin rezerwowy (bez zmian w silniku).
+* **Źródła (KROK 0):** art. 18 regulaminów rozgrywek 1., 2. i 3. Ligi PZPN 2026/27 (powołania w terminie FIFA — wniosek klubu,
+  decyzja organu prowadzącego); przełożenia z powodu aury i pucharów — istniejące mechanizmy gry; opis w nagłówku modułu.
+* **Kariera zawodnika:** wniosek składa klub (zawodnik nie ma takiego uprawnienia w regulaminach) — panel to wyjaśnia.
+* **Parytet:** sekcja 133.
+* **Luka:** epidemia — brak aktualnego przepisu 2026/27, nie robione.
