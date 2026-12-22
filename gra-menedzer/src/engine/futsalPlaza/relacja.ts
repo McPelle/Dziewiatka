@@ -10,6 +10,7 @@ import type { StanGry } from "../types";
 import { losFP } from "./stan";
 import { obsadaFP } from "./sedziowie";
 import { FAULE_FP } from "./liga";
+import { pogodaPlazy } from "./nawierzchnia";
 import type { LigaFP, MeczFP } from "./typy";
 
 export interface WpisRelacji { min: string; tekst: string; gol?: boolean }
@@ -40,7 +41,13 @@ export function relacjaMeczu(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasz
     }
     out.push({ t: okres, tekst: `Koniec pierwszej połowy — ${gole.filter((g) => g.t <= okres && g.kto === m.a).length}:${gole.filter((g) => g.t <= okres && g.kto === m.b).length}.` });
     if (m.z10m && (m.z10m[0] || m.z10m[1])) out.push({ t: r.int(okres + 120, czas - 60), tekst: `Rzut z drugiego punktu karnego (10 m) po 6. faulu akumulowanym!` });
-  } else for (const p of [1, 2]) out.push({ t: p * okres, tekst: `Koniec ${p === 1 ? "pierwszej" : "drugiej"} tercji.` });
+  } else {
+    for (const p of [1, 2]) out.push({ t: p * okres, tekst: `Koniec ${p === 1 ? "pierwszej" : "drugiej"} tercji.` });
+    // P139: pogoda na plaży (Przepis 5 — decyzja sędziów, Przepis 7.5 — przerwy na napój)
+    const pg = pogodaPlazy(s, L.terminy[kol]); out.push({ t: 1, tekst: `Pogoda: ${pg.temp} °C, wiatr ${pg.wiatr} km/h${pg.wiatr >= 35 ? " — piłka w powietrzu znosi na bok" : ""}.` });
+    if (pg.napoj) for (const p of [0, 1, 2]) out.push({ t: p * okres + 360, tekst: `Upał — przerwa na napój (1 minuta).` });
+    if (pg.burza) out.push({ t: r.int(okres, 2 * okres), tekst: `Burza nad plażą — sędziowie przerywają mecz na ${pg.przerwaMin} minut; po przejściu chmur gra zostaje wznowiona.` });
+  }
   if (m.czerw && (m.czerw[0] || m.czerw[1])) { const kto = m.czerw[0] ? A : B; out.push({ t: r.int(300, czas - 300), tekst: `Czerwona kartka — ${kto} gra w osłabieniu przez 2 minuty${fut ? " albo do straconego gola" : ", potem może uzupełnić skład"}.` }); }
   out.sort((x, y) => x.t - y.t);
   const res: WpisRelacji[] = out.map((x) => ({ min: mmss(x.t), tekst: x.tekst, gol: x.gol }));

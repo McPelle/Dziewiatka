@@ -792,6 +792,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 48 | Hala i plaża: kolejność karnych — strzelają wszyscy uprawnieni (bez wykluczonych i kontuzjowanych), każdy przed drugim rzutem kogokolwiek, liczba wyrównana do rywala (P135) | `parytet-trybow (100)` [łańcuch] |
 | 49 | Plaża: czerwona kartka — uzupełnienie składu po 2 min albo po golu rywala (wpływ na wynik od 2.1.16), trzecia jednoczesna czerwona — przerwanie i walkower 0:5 (P137) | `parytet-trybow (100)` [łańcuch] |
 | 50 | Plaża: zjazd piątek–niedziela — kolejne mecze dzień po dniu męczą bardziej i obniżają ocenę (model), przerwa między zjazdami ok. 4 tygodni (P138) | `parytet-trybow (100)` [łańcuch] |
+| 51 | Plaża: pogoda — temperatura i wiatr w relacji, upał ≥ 30 °C → przerwa na napój w każdej tercji, burza → przerwa i wznowienie decyzją sędziów (Przepisy 5 i 7.5) (P139) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

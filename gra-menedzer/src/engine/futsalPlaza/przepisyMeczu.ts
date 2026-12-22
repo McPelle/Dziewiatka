@@ -217,3 +217,6 @@ export function czerwonePlaza(jednoczesnieWykluczonych: number): { przerwany: bo
 }
 /** Uzupełnienie składu: po 2 min albo po golu rywala (Przepis 3.8). */
 export const uzupelnienie = (sekundOdKartki: number, golRywala: boolean) => golRywala || sekundOdKartki >= 120;
+
+// ——— P139: pogoda na plaży — opis w Zasadach (logika: nawierzchnia.ts → pogodaPlazy) ———
+dodaj({ kod: "P139", dysc: "plaza", tresc: "Pogoda na plaży: o tym, czy da się grać, decydują sędziowie — burza przerywa mecz, który wznawia się po jej przejściu; w upale regulamin może dać przerwę na napój do 1 minuty w każdej tercji." });

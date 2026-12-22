@@ -23,3 +23,15 @@ export function temperaturaPlazy(s: StanGry, data: string): number {
   const m = Number(data.slice(5, 7)); const [a, b] = UPAL.temp[m] ?? [16, 24]; const r = losFP(s, "pogodaFP", data); return Math.round(a + r.f() * (b - a));
 }
 export const upal = (t: number) => t >= UPAL.prog;
+
+// P139 (sesja 3) — pogoda na plaży. Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25: Przepis 5 — sędzia decyduje, czy stan boiska i pogoda
+// pozwalają na grę, może mecz przerwać lub zakończyć; Przepis 7.5 — regulamin rozgrywek może przewidzieć przerwy na napój / schłodzenie do 1 minuty.
+// MODEL GRY: wiatr 5–45 km/h, burza z szansą 6% (lipiec–sierpień), przerwa wtedy 10–40 min i wznowienie (wynik meczu z silnika bez zmian);
+// upał ≥ 30 °C — przerwa na napój 1 min w każdej tercji.
+export interface PogodaPlazy { temp: number; wiatr: number; burza: boolean; przerwaMin: number; napoj: boolean }
+export const POGODA_PLAZY = { burzaSzansa: 0.06, wiatr: [5, 45] as [number, number], przerwaBurzy: [10, 40] as [number, number], napojMin: 1 };
+export function pogodaPlazy(s: StanGry, data: string): PogodaPlazy {
+  const temp = temperaturaPlazy(s, data); const r = losFP(s, "pogodaFP", data, "wiatr"); const m = Number(data.slice(5, 7));
+  const burza = (m === 7 || m === 8) && r.szansa(POGODA_PLAZY.burzaSzansa);
+  return { temp, wiatr: r.int(...POGODA_PLAZY.wiatr), burza, przerwaMin: burza ? r.int(...POGODA_PLAZY.przerwaBurzy) : 0, napoj: upal(temp) };
+}

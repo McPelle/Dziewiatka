@@ -359,3 +359,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** ocena osoby w zjeździe niższa niż wcześniej — wpływ na nagrody indywidualne (progi ocen) do obserwacji.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P139 — pogoda na plaży
+- **Zrobione:** pogodaPlazy (nawierzchnia.ts), wpisy pogody w relacji, przepis w Zasadach; test w sekcji 100.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepisy 5 i 7.5.
+- **Model gry:** wiatr, szansa burzy, długość przerwy, próg upału.
+- **Ryzyka:** burza nie prowadzi do przełożenia meczu (zawsze wznowienie) — upraszczenie.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

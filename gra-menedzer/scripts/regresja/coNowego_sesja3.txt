@@ -47,3 +47,4 @@ Hala i plaża: kary dla drużyn są jak w regulaminach — za niestawienie, wyco
 Hala i plaża: w rzutach karnych strzelają wszyscy uprawnieni po kolei — nikt nie strzela drugi raz, zanim nie strzelą wszyscy.
 Plaża: po czerwonej kartce drużyna gra 2 minuty w osłabieniu, a przy trzech wykluczonych naraz mecz jest przerywany walkowerem.
 Plaża: na zjeździe grasz dzień po dniu — z każdym meczem jesteś bardziej zmęczony i trudniej o dobrą ocenę.
+Plaża: pogoda ma znaczenie — w upale są przerwy na picie, a burza przerywa mecz, dopóki nie przejdzie.

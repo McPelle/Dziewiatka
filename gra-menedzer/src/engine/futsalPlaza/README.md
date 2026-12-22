@@ -389,6 +389,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P138 — turniej plażowy i zmęczenie**: format rozgrywek plażowych — zjazdy (piątek–niedziela, po 3 kolejki) w Ekstraklasie i 1 Lidze (2.0.6; regulamin 2026 — PZPN II/29: terminy ustala Komisja, art. 3 ust. 3–4), turniej finałowy MP (3 dni, H4), Puchar (1 dzień, H3). MODEL GRY: kolejne mecze zjazdu dzień po dniu bez pełnej regeneracji — za każdy kolejny dzień serii −0,2 oceny meczowej i −4 kondycji (`ZMECZENIE_TURNIEJU`, nowe pole opcjonalne `seria`); los meczów bez zmian.
 
+- **P139 — pogoda na plaży**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 5 (sędzia decyduje, czy stan boiska i pogoda pozwalają na grę; może mecz przerwać lub zakończyć), Przepis 7.5 (regulamin rozgrywek może przewidzieć przerwy na napój / schłodzenie do 1 minuty). Gra: `pogodaPlazy` (nawierzchnia.ts, los `pogodaFP`) — temperatura (H43), wiatr, burza; w relacji meczu (H46): pogoda, przerwy na napój w upale, przerwa burzowa i wznowienie; wynik meczu z silnika bez zmian. MODEL GRY: wiatr 5–45 km/h, burza 6% dni lipca–sierpnia, przerwa 10–40 min, napój 1 min w każdej tercji przy ≥ 30 °C.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
