@@ -3476,6 +3476,30 @@ async function sekcja204HerbBezTla() {
   ok(podklad.test(`<View style={{ width: 4, backgroundColor: b1 }}>\n  {k && <HerbTV klub={k} rozmiar={20} />}\n</View>`), "kontrola wykrywa podkład pod herbem (próba)");
 }
 
+async function sekcja205KoszulkaZawodnikaTV() {
+  console.log("\n205. Sesja 7 — koszulka zawodnika na grafice TV (decyzja gracza 22.12): zawsze plecy PRAWDZIWEJ koszulki z tego meczu — komplet z doboru strojów (jak 3D), napis z nadruku (jak 3D), numer z protokołu");
+  const KZ = await import("../../src/ui/transmisja/koszulkaZawodnikaDane");
+  const SD = await import("../../src/ui/strojeDane"); const NK = await import("../../src/engine/napisKoszulki");
+  const PT = await import("../../src/engine/realizmMeczu/planszeTV");
+  const { out } = await scen7(); const zle: string[] = []; let n = 0;
+  for (const d of out) {
+    const uefa = d.o.rodzaj === "uefa" || d.o.rodzaj === "reprezentacja";
+    for (const id of [d.m.dom.start[0], d.m.dom.start[9], d.m.gosc.start[5]]) {
+      const os = PT.osobaPlanszy(d.s, d.m, id); if (!os) continue; n++;
+      const k = KZ.koszulkaZawodnikaTV(d.s, d.m, os, uefa); if (!k) { zle.push(`${d.sc.id}: brak koszulki`); continue; }
+      const st = SD.dobierzStroje(d.s.kluby[d.m.dom.klubId], d.s.kluby[d.m.gosc.klubId], d.m.moja)[os.strona];
+      const ocz = d.s.zawodnicy[id].poz === "BR" ? st.br : st.pole;
+      if (JSON.stringify(k.kit) !== JSON.stringify(ocz)) zle.push(`${d.sc.id}: komplet ≠ dobór strojów meczu`);
+      if (k.napis !== NK.napisZawodnika(d.s, d.s.zawodnicy[id], { uefa })) zle.push(`${d.sc.id}: napis ≠ nadruk`);
+      if (k.numer !== d.s.zawodnicy[id].numer) zle.push(`${d.sc.id}: numer`);
+    }
+  }
+  ok(n > 50 && !zle.length, `${n} zawodników w ${out.length} rozgrywkach: komplet = dobór strojów meczu (bramkarz — bramkarski), napis = nadruk z koszulki 3D, numer z protokołu${zle.length ? ` — ZŁE: ${zle.slice(0, 4).join(", ")}` : ""}`);
+  const W = czytaj("src/ui/transmisja/plansze/WarstwaPlanszTV.tsx"), K = czytaj("src/ui/transmisja/koszulkaZawodnikaDane.ts") + czytaj("src/ui/transmisja/KoszulkaZawodnikaTV.tsx");
+  ok(/<KoszulkaZawodnikaTV /.test(W) && !/KoszulkaWektor|StrojSvg|barwyKlubu\([^)]*\)\s*;\s*return \{ baza/.test(W), "karty zawodników w oprawie TV rysują koszulkę wyłącznie przez KoszulkaZawodnikaTV");
+  ok(/dobierzStroje\(/.test(K) && /napisZawodnika\(/.test(K) && /tylkoKoszulka tyl /.test(K), "KoszulkaZawodnikaTV: dobór strojów meczu + nadruk z koszulki + widok pleców");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3485,7 +3509,7 @@ async function main() {
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy],
-    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata]];
+    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

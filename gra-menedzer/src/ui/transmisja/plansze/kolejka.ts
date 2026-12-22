@@ -8,7 +8,7 @@ import type { Sytuacja, TypPlanszy, ZdarzeniePlanszy } from "../../../engine/rea
 export interface DanePlansz {
   napisSytuacji: { sytuacja: Sytuacja } | { tekst: string };
   /** pełnoekranowy pas zdarzenia (Gra B): gol / faul / rzut rożny / karny / spalony / rzut wolny */
-  planszaZdarzenia: { zdarzenie: ZdarzeniePlanszy; podpis?: string };
+  planszaZdarzenia: { zdarzenie: ZdarzeniePlanszy; podpis?: string; /** karta zawodnika (gol, kartka, karny) */ zawodnikId?: string };
   kontuzja: { zawodnikId: string; min?: number };
   strzal: { zawodnikId: string; strzaly: number; celne: number };
   ostrzezenieKartki: { zawodnikId: string; min?: number };

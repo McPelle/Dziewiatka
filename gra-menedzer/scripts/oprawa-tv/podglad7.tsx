@@ -71,7 +71,7 @@ function Arkusz({ d }: { d: Dane }) {
 
 /** Tryb poziomy (#id:poziom:<plansza>): jeden kadr meczu 800×367 pt (DPR 2 → 1600×734, proporcje iPhone 17 Pro Max w poziomie,
  *  §7 WSPOLNE_ZASADY), belka wyniku + plansza; strefy HUD sesji 4 (gałka, przyciski, mini-mapa) zaznaczone obrysem. */
-function Poziom({ d, plansza }: { d: Dane; plansza: string }) {
+function Poziom({ d, plansza, klatka }: { d: Dane; plansza: string; klatka?: number }) {
   const { s, m, o, st, mLive } = d; const W = 800, H = 367;
   const zm = zawodnikMeczuTV(s, m)!; const strz = m.gole.find((g) => g.typ !== "samoboj")?.strzelec;
   const os = strz ? osobaPlanszy(s, m, strz)! : osobaPlanszy(s, m, m.dom.start[9])!;
@@ -79,30 +79,35 @@ function Poziom({ d, plansza }: { d: Dane; plansza: string }) {
   return (
     <View style={{ width: W, height: H, overflow: "hidden", backgroundColor: "#2f7a35", ...({ backgroundImage: "linear-gradient(180deg, #1b2430 0%, #2a3140 22%, #3c4a3a 23%, #2f7a35 24%, #2f7a35 100%), repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 60px, transparent 60px 120px)" } as object) }}>
       {strefa({ left: 0, bottom: 0, width: W * 0.45, height: H * 0.55 })}{strefa({ right: 0, bottom: 0, width: 290 * 0.84, height: 300 * 0.84 })}{strefa({ left: W / 2 - 55, bottom: 0, width: 110, height: 72 })}
-      <BelkaRozgrywek s={s} m={plansza === "gol" ? m : mLive} o={o} />
+      <BelkaRozgrywek s={s} m={plansza === "gol" ? m : mLive} o={o} wynik={plansza === "gol" && !(m.gd + m.gg) ? [1, 0] : undefined} />
       {plansza === "spalony" && <View style={{ position: "absolute", left: 8, top: 54 }}><NapisSytuacjiTV st={st} tekst={NAPISY_SYTUACJI.spalony} zamroz /></View>}
-      {plansza === "gol" && <PlanszaZdarzeniaTV o={o} st={st} zdarzenie="gol" podpis={`${os.imie} ${os.nazwisko}`} W={W} H={H} zamroz={1} />}
-      {plansza === "faul" && <PlanszaZdarzeniaTV o={o} st={st} zdarzenie="faul" W={W} H={H} zamroz={1} />}
+      {plansza === "gol" && <PlanszaZdarzeniaTV s={s} o={o} st={st} zdarzenie="gol" podpis={o.krotka} m={m} osoba={os} min={`${m.gole.find((g) => g.strzelec === os.id)?.min ?? 27}'`} wynik={m.gd + m.gg ? [m.gd, m.gg] : [1, 0]} W={W} H={H} zamroz={klatka ?? 0.5} />}
+      {plansza === "faul" && <PlanszaZdarzeniaTV s={s} o={o} st={st} zdarzenie="faul" W={W} H={H} zamroz={klatka ?? 0.5} />}
       {plansza === "zawodnik" && zm && <View style={{ position: "absolute", left: 0, right: 0, top: "24%", alignItems: "center" }}><ZawodnikMeczuPlanszaTV s={s} st={st} osoba={zm.osoba} ocena={zm.ocena} gole={zm.gole} asysty={zm.asysty} szer={W} zamroz /></View>}
     </View>);
 }
 
 function Podglad() {
-  const [id0, tryb, plansza] = (location.hash.slice(1) || "ekstraklasa").split(":"); const id = id0;
+  const [id0, tryb, plansza, kl] = (location.hash.slice(1) || "ekstraklasa").split(":"); const id = id0;
   const sc = SCENARIUSZE.find((x) => x.id === id) ?? SCENARIUSZE[0];
   const [d, setD] = useState<Dane | null>(null); const [blad, setBlad] = useState("");
   useEffect(() => {
     (async () => {
       await wczytajSedziowUefa().catch(() => undefined);
-      const r = await przygotujScen(sc); const st = stylPlansz(r.s, r.m, r.o); const kp = kompletPlanszProfilu(st.p);
-      dograj(r, "live"); const mLive = klon(r.m); dograj(r, "koniec");
+      // stałe ziarno (jak testy gry: scripts/testy-gry/srodowisko.ustawZiarno) — ten sam mecz przy każdym wczytaniu, więc klatki
+      // jednej animacji pokazują tego samego strzelca i wynik; po przygotowaniu przywracamy Math.random
+      const los0 = Math.random; let x = 4242 ^ [...sc.id].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261);
+      Math.random = () => { x |= 0; x = (x + 0x6d2b79f5) | 0; let q = Math.imul(x ^ (x >>> 15), 1 | x); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
+      let r: Awaited<ReturnType<typeof przygotujScen>>, mLive: MeczLive;
+      try { r = await przygotujScen(sc); dograj(r, "live"); mLive = klon(r.m); dograj(r, "koniec"); } finally { Math.random = los0; }
+      const st = stylPlansz(r.s, r.m, r.o); const kp = kompletPlanszProfilu(st.p);
       setD({ ...r, st, kp, mLive });
       (window as unknown as { __GOTOWE: boolean }).__GOTOWE = true;
     })().catch((e) => { setBlad(String(e?.stack ?? e)); (window as unknown as { __GOTOWE: boolean }).__GOTOWE = true; });
   }, []);
   if (blad) return <Text style={{ color: "#f88", padding: 10 }}>{blad}</Text>;
   if (!d) return <Text style={{ color: "#9fb4c8", padding: 10 }}>…</Text>;
-  if (tryb === "poziom") return <Poziom d={d} plansza={plansza ?? "spalony"} />;
+  if (tryb === "poziom") return <Poziom d={d} plansza={plansza ?? "spalony"} klatka={kl != null ? Number(kl) : undefined} />;
   return <Arkusz d={d} />;
 }
 (window as unknown as { __SCEN: string[] }).__SCEN = SCENARIUSZE.map((x) => x.id);

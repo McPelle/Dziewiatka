@@ -5,6 +5,8 @@
 // Styl: oprawa rozgrywek meczu (paleta, krój z profilu) — w meczach kadr skórka turnieju (ui/transmisja/kadry). Wariant
 // (pełna / prosta / brak) z engine/realizmMeczu/planszeTV.kompletPlansz — ta sama reguła we wszystkich 4 karierach.
 // Animacje tylko transform/opacity (60 kl./s na telefonie). Tekst systemowymi krojami (ostry w każdej rozdzielczości).
+import { KoszulkaZawodnikaTV } from "../KoszulkaZawodnikaTV"; // plecy prawdziwej koszulki zawodnika (jeden mechanizm)
+import { podBelka } from "../ukladTV";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Text, View, type LayoutChangeEvent } from "react-native";
 import { przerwa as wPrzerwie, type MeczLive } from "../../../engine/meczNaZywo";
@@ -175,40 +177,80 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
     </Cykl>);
 }
 
-/** Pełnoekranowa plansza zdarzenia (FILMY_ANALIZA §7.2, Gra B): pas przez cały kadr wjeżdża od prawej, stoi, wyjeżdża w lewo.
- *  Nasz wzór: skośne krawędzie, gradient w barwach rozgrywek, linie akcentu, logo rozgrywek, duży napis. Wektorowo (ostre w 4K). */
-export function PlanszaZdarzeniaTV({ o, st, zdarzenie, podpis, W, H, onKoniec = () => {}, zamroz }: { o: OprawaRozgrywek; st: StylPlansz; zdarzenie: ZdarzeniePlanszy; podpis?: string; W: number; H: number; onKoniec?: () => void; zamroz?: number }) {
-  const [wj, stoi, wyj] = czasyPlanszyZdarzenia(zdarzenie);
-  const a = useRef(new Animated.Value(zamroz ?? 0)).current;
+/** Pełnoekranowa plansza zdarzenia (FILMY_ANALIZA §7.2, Gra B) — animacja transmisyjna, nasz wzór:
+ *  warstwy (pas akcentu z tyłu → główny pas z gradientem → przewijany skośny wzór z powtórzonym napisem → linie akcentu),
+ *  wjazd od prawej 0,3 s z przesunięciem warstw (0 / 60 / 120 ms), przytrzymanie z ruchem wzoru, wyjazd w lewo 0,3 s;
+ *  karta zawodnika po lewej (portret, numer, nazwisko, herb bez tła, minuta), znak rozgrywek i wynik po prawej.
+ *  Jedna oś czasu 0–1 (`zamroz` = ułamek czasu — klatki do porównania). Wektorowo, tylko transform/opacity. */
+export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min, wynik, W, H, onKoniec = () => {}, zamroz }: { s?: StanGry; /** mecz — komplet i protokół dla koszulki zawodnika */ m?: Pick<MeczLive, "dom" | "gosc" | "moja">; o: OprawaRozgrywek; st: StylPlansz; zdarzenie: ZdarzeniePlanszy; podpis?: string; osoba?: OsobaPlanszy; min?: string; wynik?: [number, number]; W: number; H: number; onKoniec?: () => void; zamroz?: number }) {
+  const [wj, stoi, wyj] = czasyPlanszyZdarzenia(zdarzenie); const T = wj + stoi + wyj;
+  const t = useRef(new Animated.Value(zamroz ?? 0)).current;
   useEffect(() => {
     if (zamroz != null) return;
-    const sq = Animated.sequence([
-      Animated.timing(a, { toValue: 1, duration: wj, easing: Easing.out(Easing.cubic), useNativeDriver: NATYWNIE }),
-      Animated.delay(stoi),
-      Animated.timing(a, { toValue: 2, duration: wyj, easing: Easing.in(Easing.cubic), useNativeDriver: NATYWNIE }),
-    ]);
-    sq.start(({ finished }) => { if (finished) onKoniec(); }); return () => sq.stop();
+    const an = Animated.timing(t, { toValue: 1, duration: T, easing: Easing.linear, useNativeDriver: NATYWNIE });
+    an.start(({ finished }) => { if (finished) onKoniec(); }); return () => an.stop();
   }, []);
-  const h = Math.round(Math.max(64, Math.min(H * 0.26, 150))), sk = h * 0.42, w = W + sk * 2;
-  const tx = a.interpolate({ inputRange: [0, 1, 2], outputRange: [W + sk, 0, -W - sk * 2] });
-  const gol = zdarzenie === "gol", fs = Math.round(h * (gol ? 0.5 : 0.36));
-  const d = `M${sk} 0 L${w} 0 L${w - sk} ${h} L0 ${h} Z`;
+  const gol = zdarzenie === "gol";
+  const h = Math.round(Math.max(72, Math.min(H * (gol ? 0.34 : 0.26), 190))), sk = h * 0.42, w = W + sk * 2;
+  const fr = (ms: number) => Math.min(1, Math.max(0, ms / T));
+  // warstwa k: wjazd od prawej z opóźnieniem k·60 ms (easing out), wyjazd w lewo z opóźnieniem (2−k)·50 ms (easing in)
+  const warstwa = (k: number) => {
+    const a0 = fr(k * 60), a1 = fr(k * 60 + wj), b0 = fr(T - wyj - (2 - k) * 50), b1 = fr(T - (2 - k) * 50);
+    return t.interpolate({ inputRange: [0, a0, a0 + (a1 - a0) * 0.6, a1, b0, b0 + (b1 - b0) * 0.4, b1, 1], outputRange: [W + sk * 2, W + sk * 2, (W + sk) * 0.08, 0, 0, -(W + sk) * 0.1, -(W + sk * 3), -(W + sk * 3)] });
+  };
+  const wzor = t.interpolate({ inputRange: [0, 1], outputRange: [0, -h * 2.2] }); // ruch wzoru w czasie przytrzymania
+  const skala = t.interpolate({ inputRange: [0, fr(wj + 40), fr(wj + 220), 1], outputRange: [1.18, 1.18, 1, 1] }); // „uderzenie” napisu
+  const fs = Math.round(h * (gol ? 0.46 : 0.34)); const napis = NAPISY_ZDARZEN[zdarzenie];
+  const pas = (y: number, hh: number, kolor: string, op = 1) => <Path d={`M${sk + y * 0.42} ${y} L${w} ${y} L${w - sk * (hh / h)} ${y + hh} L${sk - (y + hh) * 0.42 + y * 0.42} ${y + hh} Z`} fill={kolor} opacity={op} />;
+  const k = osoba && s ? s.kluby[osoba.klubId] : undefined;
+  const kart = h * 0.86;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: W, height: H, overflow: "hidden", justifyContent: "center" }}>
-      <Animated.View style={{ width: w, height: h, marginLeft: -sk, transform: [{ translateX: tx }] }}>
+      {/* 1. pas akcentu z tyłu, przesunięty w górę */}
+      <Animated.View style={{ position: "absolute", top: (H - h) / 2 - h * 0.16, left: -sk, width: w, height: h * 0.5, transform: [{ translateX: warstwa(0) }] }}>
+        <Svg width={w} height={h * 0.5}><Path d={`M${sk * 0.5} 0 L${w} 0 L${w - sk * 0.5} ${h * 0.5} L0 ${h * 0.5} Z`} fill={st.akcent} opacity={0.92} /></Svg>
+      </Animated.View>
+      {/* 2. główny pas z gradientem, wzorem i liniami */}
+      <Animated.View style={{ width: w, height: h, marginLeft: -sk, transform: [{ translateX: warstwa(1) }], overflow: "hidden" }}>
         <Svg width={w} height={h} style={{ position: "absolute" }}>
-          <Defs><LinearGradient id="pz" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={st.tlo2} /><Stop offset="1" stopColor={st.tlo} /></LinearGradient></Defs>
-          <Path d={d} fill="url(#pz)" />
-          <Path d={`M${sk} 0 L${w} 0 L${w - sk * 0.06} ${h * 0.06} L${sk * 0.94} ${h * 0.06} Z`} fill={st.akcent} />
-          <Path d={`M${sk * 0.06} ${h * 0.94} L${w - sk} ${h * 0.94} L${w - sk} ${h} L0 ${h} Z`} fill={st.akcent} />
+          <Defs>
+            <LinearGradient id="pzt" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={st.tlo2} /><Stop offset="0.55" stopColor={st.tlo} /><Stop offset="1" stopColor={st.tlo} stopOpacity={0.96} /></LinearGradient>
+            <LinearGradient id="pzb" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#ffffff" stopOpacity={0} /><Stop offset="0.5" stopColor="#ffffff" stopOpacity={0.14} /><Stop offset="1" stopColor="#ffffff" stopOpacity={0} /></LinearGradient>
+          </Defs>
+          <Path d={`M${sk} 0 L${w} 0 L${w - sk} ${h} L0 ${h} Z`} fill="url(#pzt)" />
+          <Path d={`M${sk} 0 L${w} 0 L${w - sk * 0.4} ${h * 0.4} L${sk * 0.6} ${h * 0.4} Z`} fill="url(#pzb)" />
+          {pas(0, h * 0.05, st.akcent)}{pas(h * 0.95, h * 0.05, st.akcent)}{pas(h * 0.075, h * 0.012, "#ffffff", 0.35)}
         </Svg>
-        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: h * 0.22 }}>
-          {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={Math.round(h * 0.5)} maxSzer={h * 1.4} plakietka={false} cien={false} znak={o.poziom === 1 && o.rodzaj === "liga"} />}{/* sam znak ligi — bez marki sponsora tytularnego */}
-          <View style={{ alignItems: "flex-start" }}>
-            <Text style={tekstTV(st.p, { color: st.tekst, fontSize: fs, letterSpacing: gol ? 4 : 2 })} numberOfLines={1}>{NAPISY_ZDARZEN[zdarzenie]}</Text>
-            {podpis ? <Text style={tekstTV(st.p, { color: st.akcent, fontSize: Math.round(h * 0.17), letterSpacing: 1 })} numberOfLines={1}>{podpis.toUpperCase()}</Text> : null}
+        {/* skośny powtórzony napis w tle (ruch w czasie przytrzymania) */}
+        <Animated.View style={{ position: "absolute", left: 0, top: -h * 0.1, flexDirection: "row", opacity: 0.09, transform: [{ translateX: wzor }, { skewX: "-14deg" }] }}>
+          {Array.from({ length: Math.ceil(w / (fs * 2.4)) + 3 }, (_, i) => <Text key={i} style={tekstTV(st.p, { color: "#ffffff", fontSize: h * 1.05, marginRight: h * 0.25, letterSpacing: 2 })}>{napis.replace(/[!]/g, "")}</Text>)}
+        </Animated.View>
+        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", paddingLeft: sk + W * 0.05, paddingRight: sk + W * 0.05, gap: h * 0.2 }}>
+          {/* karta zawodnika (gol/kartka/karny) */}
+          {osoba && s ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: h * 0.12 }}>
+              {/* plecy prawdziwej koszulki zawodnika z tego meczu: komplet, nazwisko z nadruku, numer (KoszulkaZawodnikaTV) */}
+              {m ? <KoszulkaZawodnikaTV s={s} m={m} osoba={osoba} szer={Math.round(kart * 0.95)} uefa={o.rodzaj === "uefa" || o.rodzaj === "reprezentacja"} /> : null}
+              <View style={{ gap: 0, justifyContent: "center" }}>
+                {k ? <HerbTV klub={k} rozmiar={Math.round(h * 0.22)} /> : null}
+                <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(h * 0.14), marginTop: h * 0.02 })} numberOfLines={1}>{osoba.imie}</Text>
+                <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(h * 0.2) })} numberOfLines={1}>{osoba.nazwisko.toUpperCase()}</Text>
+                {min ? <Text style={tekstTV(st.p, { color: st.akcent, fontSize: Math.round(h * 0.12) })}>{min}</Text> : null}
+              </View>
+            </View>) : null}
+          <Animated.View style={{ flex: 1, alignItems: "center", transform: [{ scale: skala }] }}>
+            <Text style={tekstTV(st.p, { color: st.tekst, fontSize: fs, letterSpacing: gol ? 6 : 3 })} numberOfLines={1}>{napis}</Text>
+            {podpis ? <Text style={tekstTV(st.p, { color: st.akcent, fontSize: Math.round(h * 0.13), letterSpacing: 1.5 })} numberOfLines={1}>{podpis.toUpperCase()}</Text> : null}
+          </Animated.View>
+          <View style={{ alignItems: "center", gap: h * 0.06 }}>
+            {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={Math.round(h * 0.34)} maxSzer={h * 1.1} plakietka={false} cien={false} znak={o.poziom === 1 && o.rodzaj === "liga"} />}
+            {wynik ? <View style={{ paddingHorizontal: h * 0.1, paddingVertical: h * 0.02, borderRadius: h * 0.05, backgroundColor: st.wynikTlo }}><Text style={tekstTV(st.p, { color: st.wynikTekst, fontSize: h * 0.2 })}>{wynik[0]}:{wynik[1]}</Text></View> : null}
           </View>
         </View>
+      </Animated.View>
+      {/* 3. cienka linia akcentu z przodu, przesunięta w dół (głębia) */}
+      <Animated.View style={{ position: "absolute", top: (H + h) / 2 + h * 0.04, left: -sk, width: w, height: h * 0.07, transform: [{ translateX: warstwa(2) }] }}>
+        <Svg width={w} height={h * 0.07}><Path d={`M${sk * 0.2} 0 L${w * 0.62} 0 L${w * 0.62 - sk * 0.07} ${h * 0.07} L0 ${h * 0.07} Z`} fill={st.akcent} /></Svg>
       </Animated.View>
     </View>);
 }
@@ -217,7 +259,7 @@ export function PlanszaZdarzeniaTV({ o, st, zdarzenie, podpis, W, H, onKoniec = 
 /** Seria rzutów karnych: kółka serii leżą pod belką wyniku (KarneTV / BelkaKadr) — napisy i ostrzeżenia schodzą niżej. */
 export const TOP_PRZY_KARNYCH = 94;
 const POZ: Record<Miejsce, object> = {
-  gora: { position: "absolute", left: 8, top: 54 }, // pod belką wyniku (lewy górny róg)
+  gora: podBelka(54), // pod belką wyniku (góra, środek — mecz poziomy §9)
   dol: { position: "absolute", right: 8, bottom: 26, alignItems: "flex-end" }, // prawy dół (lewy dół — belki zdarzeń WarstwaOprawyTV)
   srodek: { position: "absolute", left: 0, right: 0, top: "30%", alignItems: "center" },
   ekran: { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 },
@@ -272,7 +314,7 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja }: { s: StanGry; m: Mecz
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
       {(Object.keys(biezace) as Miejsce[]).map((mj) => { const w = biezace[mj]!; return (
-        <View key={w.klucz} style={mj === "gora" && m.karne ? { ...POZ.gora, top: TOP_PRZY_KARNYCH } : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
+        <View key={w.klucz} style={mj === "gora" && m.karne ? podBelka(TOP_PRZY_KARNYCH) : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
     </View>);
 }
 
@@ -289,8 +331,9 @@ export function wpisZApi(s: StanGry, m: MeczLive, o2: OprawaRozgrywek, st: StylP
       return { klucz: kl, miejsce: "gora", czas, tresc: (st2, _s, _h, k) => <NapisSytuacjiTV st={st2} tekst={tekst} czas={czas} onKoniec={k} /> };
     }
     case "planszaZdarzenia": {
-      const d = w.dane as { zdarzenie: ZdarzeniePlanszy; podpis?: string }; const [a1, b1, c1] = czasyPlanszyZdarzenia(d.zdarzenie);
-      return { klucz: kl, miejsce: "ekran", czas: a1 + b1 + c1, tresc: (st2, sz, h, k) => <PlanszaZdarzeniaTV o={o2} st={st2} zdarzenie={d.zdarzenie} podpis={d.podpis} W={sz} H={h} onKoniec={k} /> };
+      const d = w.dane as { zdarzenie: ZdarzeniePlanszy; podpis?: string; zawodnikId?: string }; const [a1, b1, c1] = czasyPlanszyZdarzenia(d.zdarzenie);
+      const os = d.zawodnikId ? osobaPlanszy(s, m, d.zawodnikId) ?? undefined : undefined;
+      return { klucz: kl, miejsce: "ekran", czas: a1 + b1 + c1, tresc: (st2, sz, h, k) => <PlanszaZdarzeniaTV s={s} o={o2} st={st2} zdarzenie={d.zdarzenie} podpis={d.podpis} m={m} osoba={os} min={`${m.min}'`} wynik={d.zdarzenie === "gol" ? [m.gd, m.gg] : undefined} W={sz} H={h} onKoniec={k} /> };
     }
     case "przerwa": case "koniec": {
       const tekst = NAPISY_SYTUACJI[w.typ]; const czas = w.czas ?? 4000;

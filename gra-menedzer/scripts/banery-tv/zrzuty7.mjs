@@ -39,7 +39,9 @@ for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
   if (POZIOM) {
     const zapisz = async (nazwa) => { const png = path.join(H, `${id}_${nazwa}.png`), jpg = path.join(WY, `poziom_led_${id}_${nazwa}.jpg`); await p.screenshot({ path: png });
       execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]); console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB`); };
+    // rotacja LED: trzy chwile z kamery głównej (różne plansze z umów — czasy ekspozycji z ledTresc)
     await p.evaluate(() => window.__dzKameraMeczu("tv")); await p.waitForTimeout(1200); await zapisz("gra");
+    await p.waitForTimeout(5200); await zapisz("gra2"); await p.waitForTimeout(5200); await zapisz("gra3");
     await p.evaluate(() => window.__dzKameraMeczu("zblizenie")); await p.waitForTimeout(1200); await zapisz("blisko");
     await p.evaluate(() => window.__dzGol()); await p.waitForTimeout(700); await zapisz("gol");
     if (bledy.length) { console.log(`BŁĘDY: ${bledy.join(" | ")}`); zle++; } await ctx.close(); continue;

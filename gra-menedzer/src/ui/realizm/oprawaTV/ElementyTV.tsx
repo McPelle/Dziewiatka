@@ -1,6 +1,7 @@
 // Grafiki transmisji w stylu rozgrywek (spec. sekcja 3): zapowiedź meczu, rezerwowi i trenerzy, sędziowie, stinger przejścia,
 // dolne belki (gol i strzelec, kartka, zmiana), VAR (sprawdzanie → decyzja), tablica sędziego technicznego (zmiana, doliczony
 // czas), statystyki z paskami w barwach drużyn i zawodnikiem meczu, karne pod belką. Wszystkie animacje: transform/opacity.
+import { podBelka } from "../../transmisja/ukladTV";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Text, View, type ViewStyle } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
@@ -96,7 +97,7 @@ export function VarTV({ o, p, g, czas = 5200, onKoniec, zamroz }: { o: OprawaRoz
   useEffect(() => { if (zamroz) return; const t = setTimeout(() => setDec(true), czas * 0.45); const l = Animated.loop(Animated.sequence([Animated.timing(puls, { toValue: 1, duration: 450, useNativeDriver: NATYWNIE }), Animated.timing(puls, { toValue: 0, duration: 450, useNativeDriver: NATYWNIE })])); l.start(); return () => { clearTimeout(t); l.stop(); }; }, []);
   const anul = /NIEUZNANY|BEZ/.test(g.decyzja ?? "");
   return (
-    <Animated.View pointerEvents="none" style={{ position: "absolute", top: 60, left: 8, /* pod belką i chipem fazy */ opacity: c.opacity, transform: [{ translateX: c.translateX }], flexDirection: "row", alignItems: "stretch", borderRadius: 3, overflow: "hidden" }}>
+    <Animated.View pointerEvents="none" style={{ ...podBelka(60), /* pod belką i chipem fazy (środek — mecz poziomy §9) */ opacity: c.opacity, transform: [{ translateX: c.translateX }], flexDirection: "row", alignItems: "stretch", borderRadius: 3, overflow: "hidden" }}>
       <Animated.View style={{ backgroundColor: "#ffffff", paddingHorizontal: 7, justifyContent: "center", opacity: dec ? 1 : puls.interpolate({ inputRange: [0, 1], outputRange: [1, 0.55] }) }}>
         <Text style={tekstTV(p, { color: "#111", fontSize: 12, fontWeight: "900" })}>VAR</Text>
       </Animated.View>
@@ -292,7 +293,7 @@ export function KarneTV({ m, o, wBelce }: { m: Pick<MeczLive, "karne">; o: Opraw
   const n = Math.max(5, k.d.length, k.g.length);
   const rzad = (l: boolean[]) => <View style={{ flexDirection: "row", gap: 3 }}>{Array.from({ length: n }, (_, i) => <View key={i} style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 1.5, borderColor: "#ffffff", backgroundColor: i < l.length ? (l[i] ? "#2fd36b" : "#ff4b55") : "transparent" }} />)}</View>;
   return (
-    <View pointerEvents="none" style={[{ gap: 3, padding: 5, borderRadius: 3, backgroundColor: rgba(o.paleta.tlo, 0.92) }, wBelce ? { alignSelf: "flex-start" } : { position: "absolute", top: 40, left: 8 }]}>
+    <View pointerEvents="none" style={[{ gap: 3, padding: 5, borderRadius: 3, backgroundColor: rgba(o.paleta.tlo, 0.92) }, wBelce ? { alignSelf: "center" } : { ...podBelka(40), alignSelf: "center" }]}>
       {rzad(k.d)}{rzad(k.g)}
     </View>);
 }

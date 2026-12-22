@@ -20,14 +20,14 @@ export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; p
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   if (prof.poziom === "brak") return null;
   if (prof.poziom === "amatorska") return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+    <View pointerEvents="none" style={{ position: "absolute", top: 8, alignSelf: "center", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: prof.akcent, marginRight: 5 }} />
       <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800", fontFamily: CZCIONKA }}>REC · nagranie z trybuny</Text>
     </View>);
   const [bd] = barwyKlubu(kd?.nazwa ?? ""), [bg] = barwyKlubu(kg?.nazwa ?? "");
   const pelna = prof.poziom === "pelna";
   return (
-    <View pointerEvents="none" style={[{ position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "stretch", borderRadius: pelna ? 3 : 2, overflow: "hidden", opacity: 0.95 }, web({ boxShadow: "0 2px 8px rgba(0,0,0,0.5)" })]}>
+    <View pointerEvents="none" style={[{ position: "absolute", top: 8, alignSelf: "center", flexDirection: "row", alignItems: "stretch", borderRadius: pelna ? 3 : 2, overflow: "hidden", opacity: 0.95 }, web({ boxShadow: "0 2px 8px rgba(0,0,0,0.5)" })]}>
       {pelna && <View style={{ width: 4, backgroundColor: prof.akcent }} />}
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: prof.tlo, paddingHorizontal: 5, gap: 4 }}>
         <View style={{ width: 3, height: 14, backgroundColor: bd }} />
