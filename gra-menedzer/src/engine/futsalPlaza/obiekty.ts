@@ -13,9 +13,14 @@ import type { Dyscyplina } from "./typy";
 
 export const PRZEPIS_1 = {
   futsal: { miedzynarodowe: { dl: [38, 42], szer: [20, 25] }, krajowe: { dl: [25, 42], szer: [16, 25] }, bramka: [3, 2], linie: 0.08, licencja: { dl: 38, szer: 18 }, koloSrodkowe: 3, poleKarneR: 6, punktyKarne: [6, 10],
-    /** siatka (Przepis 1 futsalu: głębokość bramki co najmniej 0,8 m u góry i 1 m przy ziemi) — parametry wspólnego modułu siatek */ siatka: { wzor: "kwadrat" as const, kolor: "250,250,248", grubosc: 2, napiecie: "box" as const, glebGora: 0.8, glebDol: 1 } },
+    /** Przepis 1 (2025/26): słupki 8 cm; punkty r 6 cm, znaczniki 5 m obok punktu 10 m r 4 cm; kreski 8 × 40 cm (5 m od łuku rożnego, 5 cm od linii końcowej; dla bramkarza 5 m przed punktem 10 m); łuk rożny r 25 cm; strefa zmian 5 m od linii środkowej, 5 m długości, kreski 80 cm (40 na boisku) */
+    slupek: 0.08, znaki: { punktR: 0.06, boczneR: 0.04, kreska: 0.4, przerwa: 0.05, rozny: 5, naroznikR: 0.25, zmianaOd: 5, zmianaDl: 5, zmianaKreska: 0.8 },
+    /** siatka (Przepis 1 futsalu: głębokość bramki co najmniej 0,8 m u góry i 1 m przy ziemi) — parametry wspólnego modułu siatek */ siatka: { wzor: "kwadrat" as const, kolor: "250,250,248", grubosc: 2, napiecie: "box" as const, glebGora: 0.8, glebDol: 1, oczko: 10 },
+    /** bramka: kolor inny niż boisko (Przepis 1); pasy 200 mm czerwono-białe — wzór producentów (README) */ kolory: { bramka: 0xd62828, bramka2: 0xf4f4f2 } },
   plaza: { dl: [35, 37], szer: [26, 28], bramka: [5.5, 2.2], piasekCm: 40, poleKarne: 9, linie: 0.1,
-    /** siatka — głębokości Przepisy plaży nie podają: domyślne wspólnego modułu (box 2 m) — model */ siatka: { wzor: "kwadrat" as const, kolor: "250,250,248", grubosc: 2, napiecie: "box" as const } },
+    /** Przepis 1 plaży (2024/25): linia środkowa i linia pola karnego WYOBRAŻONE (bez taśmy); taśmy niebieskie; znaczniki 1 m od narożników, +5 m (rzut rożny), 2,5 m od środka (strefa zmian, strona ławek), 5 m od środka (rozpoczęcie, druga strona), na wysokości linii pola karnego; 10 chorągiewek ≥ 1,5 m: czerwone w narożnikach i przy linii środkowej, żółte przy liniach pola karnego, 1–1,5 m za liniami bocznymi; słupki 10 cm, najlepiej żółte. Długość znacznika — nie podana (model 0,5 m) */
+    slupek: 0.1, znaki: { naroznik: 1, rozny: 5, zmiana: 2.5, rozpoczecie: 5, dl: 0.5 }, flagi: { wys: 1.5, odLinii: 1.25 }, kolory: { tasma: 0x1f5fbf, bramka: 0xffd23f, flagaCzerwona: 0xd62828, flagaZolta: 0xffd23f },
+    /** siatka — Przepisy plaży głębokości nie podają; producent (Artec): żółta, 4 mm, oczko 120 mm, głębokość 0,8 m u góry / 1 m przy ziemi */ siatka: { wzor: "kwadrat" as const, kolor: "245,205,60", grubosc: 2, napiecie: "box" as const, glebGora: 0.8, glebDol: 1, oczko: 12 } },
 };
 const POJEMNOSC: Record<number, [number, number]> = { 1: [500, 3000], 2: [200, 1000], 3: [100, 500], 4: [50, 300], 5: [30, 200] };
 const WYNAJEM: Record<number, [number, number]> = { 1: [2500, 6000], 2: [1200, 3000], 3: [500, 1500], 4: [300, 900], 5: [150, 500] };

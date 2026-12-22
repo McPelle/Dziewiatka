@@ -495,3 +495,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** plik poza obszarem (transfery) — zmiana 4 linii, wydzielona komentarzami; do akceptacji właściciela przy scaleniu.
 - **Zgodność z WSPOLNE_ZASADY:** OK (D12 — model opisany w README)
 - **Commit:** commit z kodem punktu w tytule
+
+## Nawierzchnie 4K, oznaczenia wg Przepisu 1 i bramki wg producentów (hala i plaża)
+- **Zrobione:** nawierzchnie 4K (parkiet — kafel powtarzalny ~550 px/m; piasek — 4096 px + normalne + geometria nierówności), oznaczenia futsalu i plaży wg Przepisu 1, bramki wg producentów, zrzuty kontrolne (hala z góry, przy bramce, narożnik; plaża przy bramce, z góry, narożnik). Poprawka w siatkaBramki (dach siatki) — osobny commit c746fc8d.
+- **Źródło:** FIFA Futsal LotG 2025/26 i Beach Soccer LotG 2024/25 (Przepis 1); Junckers, Mondo, UEFA.com; producenci bramek i siatek (Kübler, Artec, Huck, Stadia, Sodex, FORZA, Marty Sport, Pesmenpol, Decathlon).
+- **Model gry:** długości klepek, odcienie i połysk; barwa piasku; nierówności piasku; wymiar płótna chorągiewek; długość znaczników plaży (0,5 m).
+- **Ryzyka:** trybuny, ściany i dach hali oraz trybuny areny — następny etap (prośba użytkownika; zgłoszone sesji głównej); malowana nawierzchnia turniejowa — później.
+- **Zgodność z WSPOLNE_ZASADY:** D1 — tekstury do 4096 px; D5 — bez kształtów zastępczych; D12 — każdy wymiar ze źródła albo opisany jako model; D15/D16 — zrzuty sprawdzone (porównanie z W1–W20 dotyczy meczu 11-os.; tu kontrola z opisem przepisów i producentów).
+- **Commit:** commit z kodem punktu w tytule

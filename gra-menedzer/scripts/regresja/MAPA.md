@@ -805,6 +805,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 61 | Hala i plaża: asystent przepisów „dlaczego nie gra?” — drużyna, zgoda klubu, wiek, okno w Extranecie, uraz, kondycja, pauza, okres przygotowawczy, NNW, kolizja (P150) | `parytet-trybow (100)` [łańcuch] |
 | 62 | Hala i plaża 3D: siatki bramek ze wspólnego modułu (futsal 3×2 m, głębokość 0,8/1 m; plaża 5,5×2,2 m), poprawione pola karne futsalu; zrzuty kontrolne (poprawka H48) | `parytet-trybow (100)` [łańcuch] |
 | 63 | Hala i plaża: premia z futsalu / plaży (maks. +10%) wliczana do wyceny transferowej — wydzielony hak w rynekTransferowy/wycena.ts; bez osiągnięć w hali wycena bez zmian [łańcuch: osiągnięcia FP → premiaWycenyFP → wycenaTransferowa] | `parytet-trybow (100)` [łańcuch] |
+| 64 | Hala: parkiet sportowy 4K (deski 129 mm × 3,7 m z dwóch rzędów klepek, lakier półmatowy), pełne oznaczenia Przepisu 1 (łuki rożne, kreski 8×40 cm, znaczniki 10 m, strefy zmian, pole karne od zewnętrznej krawędzi słupków); bramki 80×80 w pasy z przeciwwagami [łańcuch: PRZEPIS_1 → obiekt3dBudowa → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 65 | Plaża: piasek 4K z górkami i dołkami w geometrii, taśmy na nierównościach, bez linii środkowej i linii pola karnego — 10 chorągiewek (czerwone/żółte), żółte bramki owalne w tulejach z siatką 120 mm [łańcuch: PRZEPIS_1 → obiekt3dBudowa → zrzut] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
