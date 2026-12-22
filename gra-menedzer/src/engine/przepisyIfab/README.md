@@ -128,3 +128,11 @@ Częstości i czasy — model gry (IFAB nie podaje czasu: „dokładność ważn
 - reprezentacje: mecze o punkty kadry A i turnieje finałowe U-21/U-20; towarzyskie i sparingi — nie.
 
 Mecz na żywo dostaje rozgrywki (`m.puchar`) po starcie — pierwsza minuta przelicza VAR. Mecz symulowany: `opcje.rozgrywki`.
+
+# P108 — przepisy w relacjach i raportach wszystkich 4 karier (`raport.ts`)
+
+Relacja meczu (wspólna dla menedżera i zawodnika: `ui/mecz/Relacja.tsx`) pokazuje wpisy przepisów (`przepis`), protokół VAR
+(`var`) i powody kartek (Przepis 12). Raport dnia po „Dalej” — menedżer (liga, puchar, UEFA: `engine/dzien.ts`) i zawodnik
+(`karieraZawodnika/dzien.ts`, z protokołu meczu) — dostaje te same wpisy z `wpisyPrzepisowMeczu`: 📐 przepisy gry, ⚖ powody
+kartek, 📺 VAR (sprawdzenia, przeglądy przy monitorze i z wozu, zmienione decyzje). Mecz rozegrany na żywo trafia do raportu
+przez `meczZeScenariusza` (te same typy zdarzeń co mecz symulowany).

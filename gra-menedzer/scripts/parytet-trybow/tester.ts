@@ -3004,6 +3004,22 @@ async function sekcja74PrzepisyIfab() {
       ok(a.var === true && b.var === false && !b.komentarz.some((k) => /z wozem VAR/.test(k.tekst)), "mecz na żywo: liga Ekstraklasy z VAR, runda wstępna STS PP tych samych klubów bez VAR (także w zapowiedzi sędziego)");
     }
   }
+  // I) P108: wydarzenia z przepisów (P1–P17) w relacjach i w raporcie dnia po „Dalej” — MS/MG (dzien.ts) i ZS/ZG (karieraZawodnika/dzien.ts)
+  {
+    const R = await import("../../src/engine/przepisyIfab/raport");
+    ok(/wpisyPrzepisowMeczu\(wM\)/.test(czytaj("src/engine/dzien.ts")) && /wpisyPrzepisowMeczu\(w\)/.test(czytaj("src/engine/dzien.ts")) && /wpisyPrzepisowMeczu\(s\.relacjaPuchar\.w\)/.test(czytaj("src/engine/dzien.ts"))
+      && /wpisyPrzepisowMeczu\(w\)/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")) && /powodKartkiZOpisu/.test(czytaj("src/ui/mecz/Relacja.tsx")) && /typ === "var" \|\| z\.typ === "przepis"/.test(czytaj("src/ui/mecz/Relacja.tsx")),
+      "P108: raport dnia menedżera (liga, puchar, UEFA) i zawodnika — ten sam generator wpisów; relacja (wspólna dla 4 karier) pokazuje przepisy, VAR i powody kartek");
+    const lg = s.ligi[0]; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0]; let sym = 0, zyw = 0, vS = 0, vZ = 0;
+    for (let i = 0; i < 12; i++) { reset(); s.kolejka = 700 + i; const [d, g] = [lg.kluby[i % lg.kluby.length], lg.kluby[(i + 2) % lg.kluby.length]];
+      const { meczZeScenariusza } = await import("../../src/engine/mecz");
+      const w = cisza(() => zagrajMecz(s, { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      reset(); const m = cisza(() => rozpocznijMeczNaZywo(s, d, g)); cisza(() => dograjDoKonca(s, m)); const w2 = cisza(() => meczZeScenariusza(s, m));
+      const a = R.wpisyPrzepisowMeczu(w), b = R.wpisyPrzepisowMeczu(w2);
+      if (a.some((x) => /^📐|^⚖/.test(x))) sym++; if (b.some((x) => /^📐|^⚖/.test(x))) zyw++; if (a.some((x) => /^📺 VAR/.test(x))) vS++; if (b.some((x) => /^📺 VAR/.test(x))) vZ++; }
+    s.kolejka = kol0; s.mojKlub = moj0;
+    ok(sym >= 10 && zyw >= 10 && vS >= 3 && vZ >= 3, `podsumowanie meczu: przepisy / powody kartek w ${sym}/12 (symulowany) i ${zyw}/12 (na żywo → relacja), protokół VAR w ${vS}/12 i ${vZ}/12`);
+  }
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {

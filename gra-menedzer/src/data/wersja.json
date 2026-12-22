@@ -3,6 +3,7 @@
   "data": "20.12.2026",
   "wydana": true,
   "coNowego": [
+    "Raport dnia po meczu i relacja meczu — u menedżera i u zawodnika, w meczu symulowanym i oglądanym — pokazują zdarzenia z przepisów gry (rzut sędziowski, rzuty wolne pośrednie, odliczanie 5 i 8 sekund, minuta poza boiskiem po opiece), powody kartek i przebieg VAR.",
     "Pełny protokół VAR: wóz VAR wkracza tylko przy oczywistym i ewidentnym błędzie — przy golu, karnym, bezpośredniej czerwonej kartce i pomyłce co do zawodnika; sędzia ogląda powtórkę przy monitorze albo decyduje z informacji z wozu, a czas przeglądu wydłuża doliczony czas. VAR jest tam, gdzie naprawdę: w Ekstraklasie i I lidze, w STS Pucharze Polski od 1/32 finału, w pucharach UEFA zależnie od rundy i w meczach kadr — tak samo w meczu symulowanym i oglądanym.",
     "Każdy mecz ma własne ziarno losowania zapisane w grze: wczytanie zapisu w trakcie meczu daje ten sam dalszy przebieg przy tych samych decyzjach (bez „przegrywania do skutku”), a ten sam mecz wychodzi tak samo w karierze menedżera i zawodnika — także w hali i na plaży.",
     "Nowe przepisy gry działają po prawdziwych sytuacjach meczu (także w meczach symulowanych): opatrywany po faulu schodzi na minutę, sędzia odlicza 5 sekund przy wrzucie i rzucie od bramki drużyny grającej na czas, bramkarz trzymający piłkę po obronie ponad 8 sekund daje rywalom rzut rożny. Kartki mają pełną listę powodów według przepisów: symulowanie, opóźnianie gry, niezachowanie odległości, zdjęcie koszulki po golu, pozbawienie realnej szansy na bramkę, plucie, obraźliwe słowa i inne.",

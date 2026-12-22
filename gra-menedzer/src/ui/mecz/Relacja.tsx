@@ -1,5 +1,6 @@
 // Relacja z rozegranego meczu (wynik, przebieg minuta po minucie, sędziowie, statystyki, oceny, analiza) — wspólna dla
 // terminarza klubu, pucharu i karty meczu (src/ui/mecz/KartaMeczu.tsx). Wydzielona z Terminarz.tsx (bez cyklu importów).
+import { powodKartkiZOpisu } from "../../engine/przepisyIfab/raport";
 import { Text, View } from "react-native";
 import { mojaLiga } from "../../engine/sezon";
 import type { StanGry, Wynik } from "../../engine/types";
@@ -73,7 +74,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             const opis = z.typ === "gol" ? `${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
               : z.typ === "samoboj" ? z.opis
               : z.typ === "var" || z.typ === "przepis" ? z.opis // przepis: rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu (engine/przepisyIfab)
-              : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
+              : (z.typ === "zolta" || z.typ === "czerwona") && powodKartkiZOpisu(z) ? `${nazw} (${powodKartkiZOpisu(z)})` // #38 rezerwowy; P8/P108: powód kartki (Przepis 12)
               : nazw;
             const Opis = <View style={{ flex: 1, flexDirection: lewo ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
               <ZnakZdarzenia typ={z.typ} /><Text style={[st.tekst, { flexShrink: 1, fontSize: 14, textAlign: lewo ? "right" : "left", fontWeight: gol ? "800" : "500" }]}>{opis}</Text></View>;
