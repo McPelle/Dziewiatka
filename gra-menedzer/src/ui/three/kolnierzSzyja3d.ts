@@ -10,7 +10,7 @@ import * as THREE from "three";
 /** Wysokość ściągacza ponad brzegiem dekoltu (m) i luz przy szyi (m). */
 /** Rzędy zewnętrznej ściany ściągacza (od brzegu dekoltu do górnego brzegu) — idą po mapie wysokości skóry. */
 const ZEWN = 8;
-export const KOLNIERZ_SZYI = { wysokosc: 0.022, luz: 0.004, grubosc: 0.0035, kierunki: 144 } as const;
+export const KOLNIERZ_SZYI = { wysokosc: 0.014, luz: 0.004, grubosc: 0.0035, kierunki: 144 } as const;
 
 type Dane = { geo: THREE.BufferGeometry; cx: number; cz: number; prof: [number, number, number][][]; brzeg: number[] };
 const pamiec = new WeakMap<THREE.BufferGeometry, Dane | null>();

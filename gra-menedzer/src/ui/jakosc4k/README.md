@@ -169,6 +169,13 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
   łapały tułów przy pasze; teraz działają tylko przy wadze kości ramienia > 0,93 (`kosciRamion` z `pilkarzModel`).
 * Znak wodny (monogram) mniejszy (72/88 px), nie wchodzi pod krawędź taśmy.
 
+### Opaska kapitana — zero szpary (2.1.18, D8)
+* `geometriaOpaskiNaRamie` (jedna ścieżka: gra i strażnik): promień w każdym z 160 kierunków na obu brzegach z powierzchni
+  trójkątów rękawa (dominująca kość ramienia, siatka 6×6), mediana ±5 kierunków + średnia; wierzch `DOCISK_OPASKI` = 1 mm nad
+  materiałem, ścianki brzegów 4 mm w głąb (brak prześwitu). Wagi kości w każdym kierunku = wagi rękawu pod opaską.
+* Strażnik parytet 79: wierzch nad rękawem < 4 mm wszędzie (jest 2,1 / 3,0 mm), nigdy pod rękawem, > 2 mm w ≤ 3% kierunków.
+* Ściągacz kołnierza 1,4 cm (FILMY_ANALIZA §10.5: 1–1,5 cm).
+
 ### Długości stroju — jedna definicja (2.1.18, WSPOLNE_ZASADY §2)
 * `ui/three/dlugosciStroju.ts` → `DLUGOSCI_STROJU`: dół spodenek (0,705 m, ~2/3 uda), lajkry (najniżej brzeg nogawki − 3,5 mm),
   spodnie bramkarza (do kostki pod skarpetą), getry (`WYSOKOSC_GETRA`), brzeg krótkiego rękawa (`BRZEG_REKAWA`).

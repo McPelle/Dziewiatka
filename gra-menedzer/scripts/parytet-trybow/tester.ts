@@ -3010,6 +3010,15 @@ async function sekcja2118Fundament4K() {
 }
 
 async function sekcja2118OpaskiKlubowe() {
+  { // D8 (gracz 22.12): opaska dociśnięta, zero szpary 360° i w ruchu — pomiar ze źródła (model gry z GLB, obie ręce)
+    const { wczytajGlb } = await import("../silnik-ruchu/glbNode"), M = await import("../../src/ui/three/modelPilkarza"), KR = await import("../../src/ui/three/krojStroju"), W = await import("../../src/ui/three/wyglad3d2110");
+    const gl = await wczytajGlb(M.PILKARZ_GLB); KR.dopasujKrojStroju(gl.scene); let ko: import("three").SkinnedMesh | undefined;
+    gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (m.isSkinnedMesh && (m.material as import("three").Material).name === "Koszulka") ko ??= m; });
+    for (const zn of [1, -1] as const) { const g = ko ? W.geometriaOpaskiNaRamie(ko, zn) : null, p = g?.userData.opaska as { odstaje: number; wchodzi: number; n: number; ponad2mm: number } | undefined;
+      ok(!!p && p.n >= 300 && p.wchodzi <= 0.0002 && p.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && p.ponad2mm / p.n <= 0.03,
+        `opaska ${zn > 0 ? "lewa" : "prawa"}: wierzch nad rękawem 360° (${p?.n ?? 0} kierunków) max ${((p?.odstaje ?? 0) * 1000).toFixed(1)} mm < ścianka brzegu ${((W.GRUBOSC_OPASKI_KAPITANA + 0.0015) * 1000).toFixed(1)} mm (brak prześwitu), >2 mm w ${p?.ponad2mm ?? "?"} kierunkach, pod rękawem ${((p?.wchodzi ?? 0) * 1000).toFixed(1)} mm`); }
+    const src = czytaj("src/ui/three/wyglad3d2110.ts");
+    ok(/const wk2 = wagiK\[/.test(src) && /DOCISK_OPASKI = 0\.001/.test(src), "opaska idzie za skórowaniem rękawu (wagi rękawu w każdym kierunku) — bieg, wymach, cieszynka; docisk 1 mm"); }
   console.log("\n79. Łatka 2.1.18 — opaski kapitana klubowe: każda drużyna (kluby, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach, znak wodny ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin; bryła 3D na obu ramionach (żałobna/własna)");
   const RK = await import("../../src/engine/generatorNaszywek/rekawy"); const GU = await import("../../src/engine/generatorUbioru"); const ED = await import("../../src/engine/generatorBrandinguLig/edycje");
   const OK = await import("../../src/engine/generatorBrandinguLig/opaskaKlubowa"); const RJ = await import("../../src/engine/generatorKolnierzy/rejestr");
