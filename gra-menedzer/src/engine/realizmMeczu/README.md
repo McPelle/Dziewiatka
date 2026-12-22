@@ -26,3 +26,11 @@ działają bez migracji; wznowiony mecz sprzed modułu dostaje stan leniwie.
 
 Tester: `npx tsx scripts/realizm-meczu/tester.ts [oprawa|relacja|pogoda|analiza|determinizm|wszystko] [--mecze N]`.
 Zrzuty (przez kolejkę build.lock): `bash scripts/realizm-meczu/zrzuty.sh [katalog]`.
+
+## KROK 0: źródła realiów oprawy TV (audyt sesji 7, punkt nadrzędny gracza „1:1 i nic zmyślonego”)
+| reguła w `oprawaTV/profil.ts` | stan | organ i źródło |
+|---|---|---|
+| LM, rundy eliminacyjne 1–3: realizuje gospodarz (pakiet nadawcy, nie UEFA) | potwierdzone | UEFA, *Regulations of the UEFA Champions League 2026/27*, art. 71.01 (prawa meczów eliminacyjnych ma związek lub klub gospodarza); PDF: https://rfef.es/sites/default/files/uefa_ucl_2627.pdf |
+| LM od rundy play-off: host broadcaster UEFA, grafika dostawcy UEFA (pakiet organizatora) | potwierdzone, **poprawione w sesji 7** (było: play-off jak eliminacje) | tamże, art. 86.01 („UEFA Champions League and/or the play-offs”), art. 86.16 („UEFA's graphics supplier”), aneks G.2.6 (grafika w surowym sygnale) |
+| LE i LK, runda play-off | do potwierdzenia | regulaminy LE i LK 2026/27; documents.uefa.com zwróciło 404 dla stron artykułów (raport sesji 7) |
+| pozostałe reguły (Ekstraklasa, 1–3 liga, IV liga i niżej, STS PP, puchary ZPN, kadry) | audyt w toku | badanie realiów wcześniejszej łatki (`oprawa_tv/spec.md`) było w scratchpadzie, nie w repo; źródła są uzupełniane w tej tabeli |

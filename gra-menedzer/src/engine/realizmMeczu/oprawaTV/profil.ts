@@ -35,7 +35,9 @@ function krojRozgrywek(o: OprawaRozgrywek): KrojTV {
 export function profilOprawyTV(o: OprawaRozgrywek, sezon?: number): ProfilOprawyTV {
   const r = o.realizacja, z = o.zasady;
   const kadra = o.rodzaj === "reprezentacja";
-  const uefaElim = o.rodzaj === "uefa" && /:(eliminacje|playoff)$/.test(o.klucz);
+  // eliminacje UEFA (rundy 1–3) — prawa i realizacja gospodarza (Regulamin LM 2026/27 art. 71); LM od play-off — host broadcaster
+  // UEFA i grafika dostawcy UEFA (art. 86.01, 86.16). LE/LK play-off — do potwierdzenia w ich regulaminach (raport sesji 7)
+  const uefaElim = o.rodzaj === "uefa" && (/:eliminacje$/.test(o.klucz) || (/:playoff$/.test(o.klucz) && !o.klucz.startsWith("LM:")));
   const organizator = (o.rodzaj === "uefa" && !uefaElim) || kadra;
   const ekstraklasa = o.rodzaj === "liga" && o.poziom === 1;
   // 2026/27 — 100. sezon ligi (jubileuszowe logo, trofeum i piłka): znak na belce, stingerze i planszach
