@@ -1,5 +1,26 @@
 # Raport sesji 6 — taktyka (gałąź `claude/sesja6-taktyka`)
 
+## Stan D1–D16 (WSPOLNE_ZASADY §8)
+
+| D | dotyczy? | stan |
+|---|---|---|
+| D1 4K | tak (ekrany Taktyki) | zgodne — UI wektorowy (React Native), bez bitmap; brak rysowanych tablic/boisk w części sesji 6 |
+| D2 postać 4K | nie | — |
+| D3 wzorzec nowsze filmy, wygląd nasz | częściowo | zgodne — nic nie skopiowane; ekrany w istniejącym systemie wizualnym gry |
+| D4 silnik i mechanika najwyżej | tak | zgodne — jeden mechanizm w obu silnikach, efekty z danych tam, gdzie są (README „Dane z badań”), reszta = luki |
+| D5 zero kanciastości | tak (UI) | zgodne — zaokrąglone przyciski/karty; znalezisko u innych: sylwetka na ekranie startowym |
+| D6 iPhone 17 Pro Max, PWA, 60 kl./s | tak | zgodne — emulacja iPhone 390 / Pixel 7, bez uciętych tekstów i małych celów; efekty liczone raz na mecz/skład (pamięć), bez kosztu na klatkę 3D |
+| D7 darmowe narzędzia | nie | — |
+| D8 stroje | nie | — |
+| D9 ludzie unikalni | nie (używa istniejących) | — |
+| D10 mecz poziomo | nie (ekrany menu: pionowo) | — |
+| D11 powtórki 3D | nie | — |
+| D12 przepisy, nic nie zmyślamy, źródła w README | tak | zgodne dla przepisów (IFAB 12–17 w `przepisyIfab/odleglosci.ts`); **luki** dla wielkości efektów bez badań — wypisane |
+| D13 4 kariery 1:1, jeden organizm | tak | zgodne — parytet 180–187; zgłoszenia i poprawka testów 53/56 wg §6 |
+| D14 wszystkie punkty listy | tak | P30, P31, P32, P37, P38, P39, P42, #76 — zrobione |
+| D15 zrzuty sprawdzone przed pokazaniem | tak | zgodne — 15 zrzutów obejrzanych (przeglądarka 1600 px, iPhone, Android) |
+| D16 raz a porządnie | tak | zgodne — poprawki po przeglądzie (OVR, plan SFG dla aktualnej XI, neutralność kalibracji) zrobione przed oddaniem; 3D nie dotyczy |
+
 Moduł: `src/engine/taktykaZespolu/` (README tamże: punkty, haki, KROK 0, model gry). Jeden system taktyczny dla klubu gracza,
 trenera AI klubu zawodnika i wszystkich klubów AI; oba silniki (symulacja `mecz.ts`, mecz na żywo / tła `meczNaZywo.ts`),
 4 kariery 1:1, bez `Math.random` (hasz z klucza meczu), stałe kalibracji bez zmian.
@@ -106,7 +127,9 @@ w aplikacji iOS/Android — obecny układ aplikacji (dolny pasek, jedna kolumna)
 * **Zmiana zachowania:** dawna premia „kapitan na boisku ×0,92 kartek” działała tylko dla klubu gracza — zastąpiona jedną regułą dla każdego
   klubu (wg opanowania kapitana na tle drużyny; średnio −0,5…−3,4% kartek). Dawna losowa reakcja trenera AI na zmianę formacji gracza
   (`Math.random`) zastąpiona kontrtaktyką; reakcja na zmianę nastawienia — bez zmian.
-* **Bez źródła (model gry, oznaczone w README):** wielkości efektów instrukcji, bloku, zasłony, muru 0–2, zgrania, kapitana, minut reakcji;
+* **Źródła danych (README modułu, „Dane z badań”):** krótki rożny ×0,8 zgodny z FIFA (MŚ U-17 K 2024: 2,7% vs 3,3%); baza rożnych/wolnych —
+  Power i in. 2018; strefa vs krycie — badania sprzeczne (Pulling 2013, Power 2018, Kubayi i Larkin 2019).
+* **LUKI (brak źródła — wielkości małe i średnio neutralne, do zastąpienia, gdy pojawią się dane):** wielkości efektów instrukcji, bloku, zasłony, muru 0–2, zgrania, kapitana, minut reakcji;
   poziom narzędzi trenerów AI bez licencji w danych — przyjęty wg szczebla. Publicznych statystyk o tych efektach nie znalazłem.
 * **Trening klubów AI:** silnik nie symuluje dziennego treningu klubów AI, więc ich zgranie instrukcji rośnie tylko z meczami
   (klub gracza: mecze + trening). Reguła meczowa jest wspólna.

@@ -44,6 +44,17 @@ zawodnik symulowany/grany). Silniki wołają wyłącznie `hakiMeczu.ts`; moduł 
 * Kapitan jako rozmówca z sędzią — opis organu w `engine/kapitanowie` (PZPN, Postanowienia do Przepisów Gry 2026/27).
 * Nazwy ustawień (4-3-1-2, 3-2-4-1 …) i instrukcji — ogólna terminologia piłkarska, bez źródła prawnego.
 
+## Dane z badań (sprawdzone 22.12) i luki
+
+| wielkość | źródło | jak w grze |
+|---|---|---|
+| rożny krótki vs bezpośredni | FIFA Training Centre, MŚ U-17 kobiet 2024 (stałe fragmenty, pierwsza faza): gol 1/37 = 2,7% (krótki) vs 1/30 = 3,3% (bezpośredni) → 0,82 | wariant „krótko” = ×0,8 udziału goli z rożnych (`engine/taktyka.ts: udzialyGoli`) — zgodne |
+| skuteczność rożnych i wolnych | Power i in. (2018): ok. 2,1% gola z rożnego, 1,1% z wolnego | baza udziałów goli SFG w `udzialyGoli` (sesja 1) — bez zmian |
+| krycie strefowe vs indywidualne przy rożnych | Pulling i in. (2013, Premier League, 436 rożnych): brak istotnego związku systemu z liczbą strzałów, mniej goli przy strefie (bez testu istotności); Power i in. (2018) — za strefą; Kubayi, Larkin (2019) — za kryciem | **wyniki sprzeczne** — dawne mnożniki `udzialyGoli` zależą od jakości kryjących/strefy (nie od samego systemu); blok ×1,4 na krycie / ×0,5 na strefę — **luka** (logika trenerska, bez danych) |
+| strzały i gole po straconym golu | preprint arXiv 2501.18606 (2025): gole tej samej drużyny skupiają się w czasie (hipoteza: pewność siebie); Gonin (2018): brak istotnego efektu „momentum” | P42 ±5% ataku przez 8 min — **luka** (brak badania o roli kapitana) |
+| czas reakcji trenera na zmianę ustawienia | brak badań (są tylko o czasie zmian zawodników: np. Myers / Wharton, KU Leuven) | P37: 2–15 min — **luka** |
+| zgranie instrukcji, wpływ pojedynczych instrukcji, zasłona przy wolnym | brak publicznych danych | **luka** — wielkości małe, neutralne średnio (pomiar w raporcie) |
+
 ## Model gry (wartości bez źródła — oznaczone, do kalibracji)
 
 Brak publicznych danych o wielkości wpływu poszczególnych instrukcji, bloku, zasłony, zgrania czy kapitana na wynik. Wartości
