@@ -85,6 +85,13 @@ przyNowejGrze(() => ostatniMech.clear());
 const mnZmeczenia = (z: Zawodnik) => (z.kondycja < 75 ? 1 + (75 - z.kondycja) * 0.012 : 1);
 
 /** Losuje typ i długość urazu (dni) — ciężkość, podatność, wiek, naturalna sprawność; sztab medyczny i baza skracają (klub gracza). */
+/** 2.1.21 (sesja 2): wpływ aury i stanu boiska na CZĘSTOŚĆ urazów w meczu — ta sama formuła co w zagrajMecz (mecz.ts:
+ *  `kontuzjaMn` = pogoda < 1 → 1 + (1 − pogoda)·2,2; boisko → 1 + (boisko − 1)·0,6), teraz również w meczu na żywo
+ *  (kariery grane = symulowane). Przy normalnej aurze i boisku = 1 (kalibracja bez zmian). */
+export function mnoznikUrazuWarunkow(pogodaGole = 1, boisko = 1): number {
+  return (pogodaGole < 1 ? 1 + (1 - pogodaGole) * 2.2 : 1) * (1 + (boisko - 1) * 0.6);
+}
+
 export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?: boolean; murawa?: "podgrzewana" | "naturalna" | "sztuczna" } = {}): { typ: string; dni: number; ciezki: boolean } {
   const pula = TYPY_URAZOW.filter((t) => (o.ciezki ? t.ciezki || t.dni[1] >= 42 : o.lekki ? t.lekki : true) && (!t.tylkoSztuczna || o.murawa === "sztuczna"));
   const pod = z.podatnosc ?? 1;

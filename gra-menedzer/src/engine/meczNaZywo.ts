@@ -41,7 +41,7 @@ import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
-import { losujUraz, ryzykoNawrotu } from "./urazy";
+import { losujUraz, mnoznikUrazuWarunkow, ryzykoNawrotu } from "./urazy";
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
@@ -762,9 +762,9 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     // zgubiony but (IFAB 4: gra do najbliższej przerwy w grze) — hasz zamiast losowania, by nie przesuwać strumienia RNG meczu
     if (z.naBoisku.length && u01Sprzetu(`but|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minTxt}|${z.klubId}`) < 0.0007) { const zz = s.zawodnicy[z.naBoisku[h32Sprzetu(`${minTxt}|${z.klubId}`) % z.naBoisku.length]]; if (zz) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: zgubionyBut(zz.nazwisko, `${m.dom.klubId}|${minTxt}|${zz.id}`) }); }
     // urazy
-    if (szansa(KAL.urazy.naZywoNaMinute) && z.naBoisku.length) {
+    if (szansa(KAL.urazy.naZywoNaMinute * mnoznikUrazuWarunkow(m.realizm?.pogoda?.gole, m.realizm?.pogoda?.kontuzje)) && z.naBoisku.length) { // 2.1.21 (sesja 2): aura i boisko jak w zagrajMecz
       const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, m.dom.klubId))!.id, ciezka = szansa(0.15);
-      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
+      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka, murawa: s.kluby[m.dom.klubId]?.murawa }); // 2.1.21: murawa gospodarza jak w zagrajMecz
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });
       m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });

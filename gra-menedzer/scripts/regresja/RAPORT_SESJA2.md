@@ -296,3 +296,20 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** README modułu; format turnieju — regulamin organizatora (gra go nie wymyśla), brak liczb spoza silnika.
 * **Parytet:** sekcja 134.
 * **Luka:** koszt wpisowego turnieju — brak źródła, nie liczony.
+
+# Partia 3 (2.1.21) — sekcje parytetu 135–139
+
+## (1) Domknięcie luk z partii 2
+
+* **Aura → urazy (zrobione):** `zagrajMecz` już mnożył szansę urazu przez aurę i stan boiska (`kontuzjaMn`), mecz na żywo — nie
+  (różnica trybów symulowany/grany). `urazy.ts: mnoznikUrazuWarunkow` (ta sama formuła; przy normalnej aurze = 1, kalibracja bez
+  zmian); hak 1 linia w `meczNaZywo.ts` (szansa urazu) + murawa gospodarza w `losujUraz` (jak w `zagrajMecz`);
+  `realizmMeczu/pogodaLive.ts` niesie `Pogoda.kontuzje`. `mecz.ts` nietknięty. Parytet 135 + 10, 17–20 zielone.
+* **Zmęczenie podróżą:** wyjazdy krajowe — już są (`generatorZywegoSwiata/podroz.ts`: czas jazdy, nocleg, przygody;
+  `smaczki/dojazdy.ts`: > 150 km). UEFA — klub leci czarterem dzień wcześniej (`przedmeczowe.ts`); badania (Fowler i in. 2017,
+  podróże w elitarnej piłce) nie pokazują istotnego spadku wydolności przy < 3 strefach czasowych, a wielkości w punktach
+  kondycji brak — nie dodaję (luka udokumentowana).
+* **Epidemia:** regulaminy 2026/27 bez przepisu o przełożeniach z powodu epidemii — nie robione.
+* **Wpisowe turnieju halowego:** brak źródła — nie liczone.
+* **Wiedza o bramkarzu rywala:** efekt w meczu działa przez wytrenowane umiejętności (`pGolKarnego`, `pGolSerii`: karne,
+  refleks, sam na sam); osobnej premii „za wiedzę” nie ma w źródłach — nie dodaję.
