@@ -6,3 +6,4 @@ Wyszukiwarka „🔎 Szukaj” (Więcej / Świat): znajdziesz zawodnika, klub, s
 Dostępność (Więcej): większy tekst, tryb dla daltonistów (tabela ze znakami ▲ ▼, rozróżnialne barwy drużyn) i czytanie komentarza meczu przez czytnik ekranu.
 „Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 — co się zmieniło (IFAB, PZPN, ZPN) i jak to działa w grze.
 Kariera zawodnika: relacja z trenerem ma znaczenie — przy wyrównanej rywalizacji gra ten, komu trener bardziej ufa; w Szatni widać rywali na pozycji i czego brakuje do składu.
+Po karierze zawodnika: droga trenerska UEFA C → Pro na jednym widoku, a rozpoczęty kurs i dyplomy przechodzą z Tobą do kariery menedżera.

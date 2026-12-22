@@ -642,6 +642,8 @@ export interface StanGry {
   trenerWyglad?: import("./wygladOsoby").WygladOsoby; // łatka 1.12: wygląd trenera gracza z kreatora menedżera (nadpisania na trenerDna)
   trenerProfil?: import("./kreatorMenedzera").ProfilMenedzera; // łatka 1.12: kreator menedżera — strój na ławkę, styl pracy, przeszłość
   trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
+  trenerDyplomy?: Partial<Record<"C" | "B" | "A" | "PRO", number>>; // P111 (2.1.18): sezon dyplomu każdej licencji (odstęp między kursami; stare zapisy bez pola)
+  trenerStaz?: { centralny: number; doIII: number }; // P111: staż zawodniczy byłego piłkarza (skróty kursów PZPN — uchwała V/75 § 17–20, § 30)
   trenerDoszkalanie?: { sezon: number; kolejka: number; h: number; forma?: string }[]; // szkolenia uzupełniające w cyklu licencji: h = punkty (15 pkt → przedłużenie; Konwencja Trenerska PZPN 2025, art. 42 i zał. 4); wpisy bez `forma` — dawne konferencje (5)
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
   trenerKariera?: WpisTrenera[]; // historia prowadzonych klubów ze statystykami

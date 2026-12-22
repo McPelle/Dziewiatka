@@ -108,3 +108,15 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 97 — zamiana przy wyrównanej rywalizacji, progi, pierwszeństwo obietnicy, ręczny skład, ten sam skład w obu karierach.
 * **Ryzyka:** zmienia składy klubu gracza przy automacie (rzadko — tylko przy wyrównanej rywalizacji i dużej różnicy
   zaufania); testery z twardymi oczekiwaniami przebiegu kariery mogą wymagać przeliczenia.
+
+## P111 — po karierze: trener albo działacz, płynne przejście, kursy PZPN UEFA C → Pro
+
+* **Stan wyjściowy:** 2.0.5 miało już 9 ścieżek po karierze (trener, dyrektor, działacz, sędzia…), kursy PZPN wg V/75
+  i przejście do kariery menedżera. Luki: kurs w toku przepadał przy objęciu klubu, kariera menedżera nie pilnowała odstępu
+  między kursami ani skrótu dla byłego zawodnika, brak widoku całej drogi C → Pro.
+* **Co:** `koniecKariery/drabina.ts` + `ui/trener/DrabinaLicencji.tsx` (Po karierze i profil trenera); `przejscie.ts` — kurs
+  w toku, dyplomy i staż przechodzą; `licencje.ts: warunekKursu` (rok po dyplomie, UEFA B dla byłego zawodnika z 5 sezonami
+  III ligi+); `koniecKariery/staleKursow.ts`; pola opcjonalne `trenerDyplomy`, `trenerStaz` w `types.ts`.
+* **Źródła (KROK 0):** uchwała PZPN V/75 (§ 5–7, 14–15, 17–20, 30), UEFA Coaching Convention (kolejność stopni) — README koniecKariery.
+* **Parytet:** sekcja 98; sekcje 9 i 12 bez zmian (zielone).
+* **Ryzyka:** nowsza uchwała PZPN o kursach (III/29 z 2022) wciąż nieprzeczytana (luka z 2.0.5) — szczegóły mogą się różnić.
