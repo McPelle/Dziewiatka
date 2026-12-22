@@ -1,17 +1,16 @@
 // Stałe fizyczne meczu 3D. KROK 0: każda liczba z przepisów albo z literatury — źródła w docs/ARCHITEKTURA_MECZ3D.md
 // (sekcja „Źródła stałych”). Wartości oznaczone MODEL to parametry modelu gry (opisane w README laboratorium), nie fakty.
 
+import { PRZEPIS_1, PRZEPIS_2 } from "../../../engine/przepisyIfab/wymiary";
 /** IFAB Przepis 1 — boisko meczów międzynarodowych 100–110 × 64–75 m; gra przyjmuje 105 × 68 (wymiary UEFA dla stadionów kat. 4). */
 export const BOISKO = { dl: 105, sz: 68 } as const;
-import { IFAB } from "../../three/liniiBoiska";
-// WSPOLNE_ZASADY §3: liczby przepisowe w JEDNYM miejscu — bramka i linie z IFAB (ui/three/liniiBoiska.ts, to samo źródło
-// co bramka 3D stadionu i murawa). Gdy przepisyIfab (sesja 1) wystawi wymiary, przełączyć import tutaj (jedna linia).
+// WSPOLNE_ZASADY §3 / D12: liczby przepisowe z JEDNEGO modułu — engine/przepisyIfab/wymiary.ts (Przepis 1 i 2 IFAB).
 /** IFAB Przepis 1 — bramka: 7,32 m między słupkami, 2,44 m do spodu poprzeczki, słupki i poprzeczka do 12 cm szerokości. */
-export const BRAMKA = { szer: IFAB.bramka.szer, wys: IFAB.bramka.wys, slupek: IFAB.bramka.slupek, glebokosc: 2.0 /* MODEL: głębokość siatki (siatkaBramki: glebGora/glebDol domyślnie 2 m) */ } as const;
+export const BRAMKA = { szer: PRZEPIS_1.bramka.szer, wys: PRZEPIS_1.bramka.wys, slupek: PRZEPIS_1.bramka.slupekMax, glebokosc: 2.0 /* MODEL: głębokość siatki (siatkaBramki: glebGora/glebDol domyślnie 2 m) */ } as const;
 /** IFAB Przepis 1 — pole karne 16,5 m, pole bramkowe 5,5 m, punkt karny 11 m, koło 9,15 m. */
-export const LINIE = { karne: IFAB.poleKarne.glebokosc, bramkowe: IFAB.poleBramkowe.glebokosc, punktKarny: IFAB.punktKarny, kolo: IFAB.kolo } as const;
+export const LINIE = { karne: PRZEPIS_1.poleKarne.glebokosc, bramkowe: PRZEPIS_1.poleBramkowe.glebokosc, punktKarny: PRZEPIS_1.punktKarny, kolo: PRZEPIS_1.kolo } as const;
 /** IFAB Przepis 2 — piłka rozmiaru 5: obwód 68–70 cm, masa 410–450 g. Gra: środek przedziałów. */
-export const PILKA = { obwod: 0.69, masa: 0.43, get r() { return this.obwod / (2 * Math.PI); } } as const;
+export const PILKA = { obwod: (PRZEPIS_2.obwod.min + PRZEPIS_2.obwod.max) / 2, masa: (PRZEPIS_2.masa.min + PRZEPIS_2.masa.max) / 2, get r() { return this.obwod / (2 * Math.PI); } } as const;
 /** Gęstość powietrza (ISA, 15 °C, poziom morza) i grawitacja standardowa. */
 export const POWIETRZE = { rho: 1.225 } as const;
 export const G = 9.80665;

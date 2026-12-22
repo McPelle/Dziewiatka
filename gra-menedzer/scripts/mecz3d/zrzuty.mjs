@@ -51,6 +51,14 @@ const zapisz = async (p, nazwa) => { const f = path.join(WYJ, `${ETAP}_${nazwa}.
 const czekaj = (p, war, ms = 240000) => p.waitForFunction(new Function("return (function(r){ return " + war + "; })(window.__rdzen)"), null, { timeout: ms, polling: 100 }).catch(() => console.log("  (nie doczekano:", war, ")"));
 const ua17 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
 const UA17 = ua17;
+// --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
+if (process.argv.includes("--w")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska");
+  await p.evaluate(() => { window.__klatka = 0.3; });
+  await czekaj(p, "Math.abs(r.o.pilka.p[0]) > 36 && r.rezyser.teraz.rodzaj === 'tv'"); await p.evaluate(() => { window.__klatka = 0.05; }); await p.waitForTimeout(2000); await zapisz(p, "W2_akcja_pod_polem_karnym");
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // 1) iPhone 17 Pro Max POZIOMO (956×440 pt): kamera główna Gry B + HUD, pod polem karnym, napis, sekwencja, gałka, przycisk
 { const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17); await p.waitForTimeout(8000); await zapisz(p, "01_poziomo_kamera_glowna"); await wKadrze(p, "poziomo");
   await p.evaluate(() => { window.__klatka = 0.3; });

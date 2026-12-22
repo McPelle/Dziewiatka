@@ -15,24 +15,26 @@ import { WZORCE_NAWIERZCHNI } from "./wzorce3d";
 export type Kontrola = [boolean, string];
 
 /** Mecz ligowy dwóch klubów AI rozegrany przez silnik + rdzeń 3D (tryb skrótu, jak w meczu z grą). */
-export function meczRdzenia(s: StanGry, tryb: "skrot" | "pelny" = "skrot") {
-  const liga = s.ligi[0];
+export function meczRdzenia(s: StanGry, tryb: "skrot" | "pelny" = "skrot", poziom = 1) {
+  const liga = s.ligi[poziom - 1] ?? s.ligi[0];
   if (!s.kluby[s.mojKlub]) s.mojKlub = liga.kluby[0]; // świat z kreatora kariery zawodnika (kopia): klub odniesienia dla zasad zmian
   const [d, g] = liga.terminarz[0].find(([a, b]) => a !== PAUZA && b !== PAUZA && a !== s.mojKlub && b !== s.mojKlub)!;
   const m = rozpocznijMeczNaZywo(s, d, g);
   const o = odgrywaczMeczu(s, m, { tryb });
-  let bladGoli = 0, bladStrz = 0, zawis = 0;
+  let bladGoli = 0, bladStrz = 0, zawis = 0, nan = 0;
   while (!m.koniec) {
     const { wejscie } = nastepnaMinuta(s, m, znani(o));
     const e0 = o.zdarzenia.length; o.minuta(wejscie);
     let n = 0; while (!o.gotowa && n < 60 * 240) { o.krok(1 / 60); n++; }
     if (n >= 60 * 240) zawis++;
+    // strażnik NaN/nieskończoności: piłka i wszystkie ciała po każdej minucie
+    if (![...o.pilka.p, ...o.pilka.v].every(Number.isFinite) || [...o.ciala.values()].some((c) => ![...c.p, ...c.v].every(Number.isFinite))) nan++;
     const nowe = o.zdarzenia.slice(e0);
     if (nowe.filter((z) => z.typ === "gol").length !== wejscie.delta.gole[0] + wejscie.delta.gole[1]) bladGoli++;
     if (nowe.filter((z) => z.typ === "strzal").length !== wejscie.delta.strz[0] + wejscie.delta.strz[1]) bladStrz++;
   }
   const odcisk = skrot(o.zdarzenia.map((z) => `${z.typ}${z.kto ?? ""}${z.x.toFixed(2)}${z.z.toFixed(2)}`).join("|"));
-  return { m, o, bladGoli, bladStrz, zawis, odcisk, gole3D: o.zdarzenia.filter((z) => z.typ === "gol").length };
+  return { m, o, bladGoli, bladStrz, zawis, nan, odcisk, gole3D: o.zdarzenia.filter((z) => z.typ === "gol").length };
 }
 
 /** 140: parytet wyniku — 3D = silnik (gole, strzały co do minuty), bez zawieszeń; ten sam rdzeń w obu karierach. */
@@ -40,10 +42,13 @@ export function kontrolaParytetu(swiaty: [string, StanGry][]): Kontrola[] {
   const out: Kontrola[] = [];
   for (const [tryb, s0] of swiaty) {
     const s = JSON.parse(JSON.stringify(s0)) as StanGry;
-    const r = meczRdzenia(s);
-    out.push([r.bladGoli === 0 && r.gole3D === r.m.gd + r.m.gg, `${tryb}: gole w 3D = gole silnika (${r.gole3D} = ${r.m.gd}:${r.m.gg}), zgodność w każdej minucie`]);
+    for (const poziom of [1, 5]) {
+    const r = meczRdzenia(JSON.parse(JSON.stringify(s)) as StanGry, "skrot", poziom);
+    out.push([r.bladGoli === 0 && r.gole3D === r.m.gd + r.m.gg, `${tryb}, szczebel ${poziom}: gole w 3D = gole silnika (${r.gole3D} = ${r.m.gd}:${r.m.gg}), zgodność w każdej minucie`]);
     out.push([r.bladStrz === 0, `${tryb}: strzały w 3D = strzały silnika w każdej minucie (${r.m.staty.strz.join("+")})`]);
     out.push([r.zawis === 0, `${tryb}: żadna minuta odgrywacza nie zawisła`]);
+    out.push([r.nan === 0, `${tryb}, szczebel ${poziom}: brak NaN/nieskończoności w pozycjach i prędkościach piłki i ciał (każda minuta)`]);
+    }
   }
   return out;
 }
