@@ -738,6 +738,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.19 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Ulga sponsoringowa: sponsor klubu non-profit (albo meczu, który nie jest imprezą masową) odlicza 50% wydatku — wyższa granica oferty w negocjacjach | `parytet-trybow (87)` [łańcuch] |
+| 2 | Prawa medialne: jeden podział puli (Ekstraklasa — równo, miejsce, ranking; 1. Liga po równo) dla AI i gracza | `parytet-trybow (87)` [łańcuch] |
+| 3 | Bilety: elastyczność popytu wg meczu (derby, forma, pogoda, pora) i strefy cenowe | `parytet-trybow (87)` [łańcuch] |
+| 4 | Godzina meczu pod transmisję w Ekstraklasie, 1. i 2. Lidze wpływa na frekwencję i wpływy | `parytet-trybow (87)` [łańcuch] |
+| 5 | Kredyt, pożyczka właściciela, faktoring praw TV; kapitał własny netto do licencji i nadzór finansowy | `parytet-trybow (87)` [łańcuch] |
+| 6 | Dotacja celowa gminy tylko dla klubu non-profit: umowa, rozliczenie, zwrot (z odsetkami po terminie lub przy wydatku niezgodnym z przeznaczeniem) | `parytet-trybow (87)` [łańcuch] |
+
 ## 2.1.18 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

@@ -1112,6 +1112,101 @@ function sekcjaPrzelom114() {
   ok(ligi(zs) === ligi(ms), "ten sam świat → ta sama struktura nowego sezonu w obu trybach (rozgrywki, liczba drużyn, nowe terminarze bez wyników)");
 }
 
+// ——— 87. łatka 2.1.19 — realia finansów: P81 ulga sponsoringowa, P84 prawa medialne, P86 bilety, P87 godzina TV, P88 kredyt/pożyczka/faktoring + licencja, P91 dotacja gminy ———
+async function sekcja2119Finanse() {
+  console.log("\n87. Łatka 2.1.19 — realia finansów klubu (P81, P84, P86, P87, P88, P91): jedna reguła dla klubów AI i gracza — 4 kariery 1:1");
+  const F = await import("../../src/engine/finanseRealia");
+  const GF = await import("../../src/engine/generatorFinansow");
+  const SG = await import("../../src/engine/generatorSponsorow/oferty");
+  // — stałe z aktów (KROK 0) —
+  ok(Math.abs(F.ODSETKI_USTAWOWE - 0.0725) < 1e-9 && Math.abs(F.ODSETKI_MAKS - 0.145) < 1e-9 && F.ODSETKI_ZALEGLOSCI === 0.105 && F.CIT === 0.19 && F.CIT_MALY === 0.09 && F.PIT_LINIOWY === 0.19 && F.PIT_SKALA_1 === 0.12 && F.ULGA_ODLICZENIE === 0.5,
+    "stałe z aktów: odsetki ustawowe 7,25% (NBP 3,75% + 3,5 — KC art. 359 § 2), maksymalne 14,5% (§ 2¹), za zwłokę 10,5% (M.P. 2026/269), CIT 19%/9%, PIT 12%/19%, ulga 50% (art. 18ee / 26ha)");
+  // — P81 —
+  const kM = { pojemnosc: 800 }, kD = { pojemnosc: 8000 };
+  const u1 = F.ulgaSponsora(100000, "CIT", F.podstawaUlgi(kD, "stowarzyszenie")), u2 = F.ulgaSponsora(100000, "CIT-maly", F.podstawaUlgi(kM, "spolka")), u3 = F.ulgaSponsora(100000, "CIT", F.podstawaUlgi(kD, "inwestor"));
+  const u4 = F.ulgaSponsora(100000, "brak", F.podstawaUlgi(kD, "samorzad")), u5 = F.ulgaSponsora(100000, "PIT-skala", F.podstawaUlgi(kD, "samorzad"), 20000);
+  ok(u1.pkt === 1 && u1.oszczednosc === 9500 && u2.pkt === 3 && u2.oszczednosc === 4500 && u3.pkt === null && u3.oszczednosc === 0 && u4.oszczednosc === 0 && u5.odliczenie === 20000 && u5.oszczednosc === 2400,
+    `P81 ulga: klub non-profit (pkt 1) — CIT 19% → ${u1.oszczednosc} zł od 100 tys.; spółka, mecz poniżej 1000 miejsc (pkt 3) — mały CIT → ${u2.oszczednosc} zł; spółka z imprezą masową — brak; gmina — brak; limit dochodu (odliczenie ${u5.odliczenie})`);
+  const oft = czytaj("src/engine/generatorSponsorow/oferty.ts");
+  ok(/mnoznikGranicyUlgi\(ulga\)/.test(oft) && /umowa\.ulga = /.test(oft) && /opisUlgi\(ulga, kwota\)/.test(oft), "P81 hak w ofertach sponsorów: ulga w umowie, opis w negocjacjach, wyższa górna granica oferty");
+  // — P84 —
+  const raz: string[] = [];
+  for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const s = JSON.parse(JSON.stringify(sw0)) as any;
+    const esa = F.podzialPuliTV(s, 1), l1 = F.podzialPuliTV(s, 2);
+    const suma = esa.reduce((a: number, x: any) => a + x.razem, 0);
+    ok(esa.length === s.ligi[0].kluby.length && Math.abs(suma - F.PULA_TV_ESA * 0.975) < 10 && esa.every((x: any) => Math.abs(x.rowno - F.PULA_TV_ESA * 0.5 / esa.length) < 1) && l1.every((x: any) => x.razem === l1[0].razem) && esa.every((x: any) => Math.abs(GF.prawaTV(s, s.kluby[x.klubId]) - x.razem) < 1),
+      `${tryb}: P84 Ekstraklasa — pula ${Math.round(suma / 1e6)} mln zł (50% po równo, 33,5% za miejsce, 14% ranking), 1. Liga po równo (${l1[0]?.razem} zł); plan budżetu AI = ta sama funkcja`);
+    // — P86 —
+    const e0 = F.elastycznosc({}), eD = F.elastycznosc({ derby: true }), eZ = F.elastycznosc({ pogoda: 0.7, forma: 0.1 });
+    const b1 = F.sprzedazBiletow(1000, 1), b2 = F.sprzedazBiletow(1000, 1.4), b3 = F.sprzedazBiletow(1000, 1.4, { derby: true });
+    ok(b1.widzowie === 1000 && Math.abs(b1.mnoznikPrzychodu - 1) < 1e-9 && eD < e0 && eZ > e0 && b2.widzowie < 1000 && b3.widzowie > b2.widzowie && b1.strefy.length === 4,
+      `${tryb}: P86 bilety — cena bazowa: ${b1.widzowie} widzów, przychód ×1 (AI bez zmian); ×1,4: ${b2.widzowie} widzów, na derbach ${b3.widzowie}; elastyczność ${e0} / derby ${eD} / deszcz i słaba forma ${eZ}`);
+    // — P87 —
+    const sr = [1, 2, 3].map((p) => { const sl = F.slotyTV(p); return sl.reduce((a: number, g: string) => a + F.mnoznikGodzinyTV(p, g, 9), 0) / sl.length; });
+    const GZ = await import("../../src/engine/generatorZywegoSwiata/godziny");
+    const godzOk = [1, 2, 3].every((p) => (s.ligi[p - 1]?.kluby ?? []).slice(0, 6).every((id: string) => [12, 13].every((dz) => F.slotyTV(p).includes(GZ.godzinaMeczuRealna(s, id, 3, new Date(2026, 8, dz)).godz) || !(s.kluby[id]?.oswietlenie ?? true))));
+    ok(sr.every((x) => Math.abs(x - 1) < 0.01) && F.mnoznikGodzinyTV(4, "20:00", 9) === 1 && F.mnoznikGodzinyTV(1, "20:15", 12) < F.mnoznikGodzinyTV(1, "20:15", 9) && F.mnoznikGodzinyTV(1, "12:15", 9) < 1 && godzOk,
+      `${tryb}: P87 godzina pod transmisję — średnia mnożnika na slotach ligi = ${sr.map((x) => x.toFixed(3)).join(" / ")} (Ekstraklasa, 1. Liga, 2. Liga), 3. Liga i niżej bez wpływu, zimowy wieczór słabszy; godziny terminarza = sloty nadawcy`);
+    // — P88 —
+    const id = s.ligi[0].kluby[0], k = s.kluby[id]; k.kasa = 1_000_000; delete k.finR;
+    const of = F.ofertaKredytu(s, k), kasa0 = k.kasa;
+    const r1 = F.zaciagnijKredyt(s, k, of.maks, 1);
+    const n = s.ligi[0].terminarz.length; let zaplacone = 0;
+    for (let i = 0; i < n; i++) { const przed = k.kasa; F.obslugaFinansowania(s, k, n, 0); zaplacone += przed - k.kasa; }
+    ok(r1.ok && of.stopa <= F.ODSETKI_MAKS && of.stopa >= F.STOPA_REF_NBP && k.finR.kredyt.saldo === 0 && zaplacone > of.maks && zaplacone < of.maks * (1 + of.stopa) && Math.abs(kasa0 + of.maks - zaplacone - k.kasa) < 1,
+      `${tryb}: P88 kredyt ${of.maks} zł na sezon (${(of.stopa * 100).toFixed(2)}% ≤ odsetki maksymalne): ${n} rat, spłacono ${Math.round(zaplacone)} zł`);
+    k.kasa = 100_000; delete k.finR; const kwn0 = F.kapitalWlasnyNetto(k);
+    k.wlasciciel = "inwestor"; F.pozyczkaWlasciciela(s, k, 500_000, true); const kwnP = F.kapitalWlasnyNetto(k);
+    delete k.finR; k.kasa = 100_000; F.pozyczkaWlasciciela(s, k, 500_000, false); const kwnO = F.kapitalWlasnyNetto(k);
+    ok(kwnP === kwn0 + Math.min(500_000, F.ofertaPozyczki({ ...s, kluby: { ...s.kluby, [id]: { ...k, finR: undefined } } } as any, { ...k, finR: undefined } as any).maks) && kwnO === kwn0,
+      `${tryb}: P88 pożyczka właściciela — podporządkowana i bez odsetek liczy się do kapitału (12.3.4): ${kwn0} → ${kwnP} zł; oprocentowana — nie (${kwnO} zł)`);
+    delete k.finR; k.kasa = -2_000_000; k.poziom = 1;
+    const o1 = F.ocenaKapitalu(k); const m1 = F.przelomFinansowania(s, k); k.kasa = -1_850_000; const o2 = F.ocenaKapitalu(k); k.kasa = -1_500_000; const o3 = F.ocenaKapitalu(k);
+    ok(!o1.spelnia && m1.some((x) => /nadzorem finansowym/.test(x)) && k.finR.nadzor === s.sezon && !o2.spelnia && o3.spelnia,
+      `${tryb}: P88 licencja — ujemny kapitał bez poprawy → IND.02 i nadzór finansowy (12.20.2b); poprawa o 7,5% — dalej naruszenie; o 25% — spełnia (12.3.1b)`);
+    delete k.finR; k.kasa = 0; const tvR = 18_000_000; s.kolejka = 2;
+    const fo = F.ofertaFaktoringu(s, k, tvR); F.faktoringTV(s, k, tvR); let pot = 0;
+    for (let i = 2; i < n; i++) { const p0 = k.kasa; F.obslugaFinansowania(s, k, n, tvR); pot += p0 - k.kasa; }
+    ok(fo.zaliczka < fo.wartosc && fo.dyskonto > 0 && Math.abs(pot - fo.wartosc) < 2 && k.finR.faktoring.doPotracenia < 1 && F.ofertaFaktoringu(s, k, tvR).odmowa,
+      `${tryb}: P88 faktoring praw TV — ${fo.zaliczka} zł od razu za ${fo.wartosc} zł rat (dyskonto ${fo.dyskonto}); raty TV do końca sezonu idą do faktora`);
+    // — P91 —
+    const kl = Object.values<any>(s.kluby).filter((x) => !x.pozaPiramida && !x.pozaLiga);
+    const nonp = kl.filter((x) => ["stowarzyszenie", "samorzad"].includes(GF.wlascicielKlubu(x))), prof = kl.filter((x) => ["spolka", "inwestor"].includes(GF.wlascicielKlubu(x)));
+    ok(nonp.length > 0 && prof.length > 0 && prof.every((x) => !F.umowaDotacji(s, x)) && nonp.filter((x) => GF.budzetKlubu(s, x).stale.dotacja > 0).every((x) => F.umowaDotacji(s, x)?.kwota === GF.budzetKlubu(s, x).stale.dotacja),
+      `${tryb}: P91 dotacja celowa tylko dla klubu non-profit (${nonp.length} stowarzyszeń i klubów samorządowych), spółki (${prof.length}) — bez dotacji (ustawa o sporcie art. 28 ust. 1)`);
+    const kd = nonp.find((x) => GF.budzetKlubu(s, x).stale.dotacja > 0)!; const d = F.umowaDotacji(s, kd)!;
+    d.kwalifikowane = d.kwota - 10_000; kd.kasa = 1_000_000; const ra = F.rozliczDotacje(s, kd)!;
+    d.stan = "umowa"; d.kwalifikowane = d.kwota; d.niezgodnie = 20_000; kd.kasa = 1_000_000; const rb = F.rozliczDotacje(s, kd)!;
+    d.stan = "umowa"; d.kwalifikowane = d.kwota - 10_000; d.niezgodnie = 0; kd.kasa = 0; const rc = F.rozliczDotacje(s, kd)!;
+    d.stan = "umowa"; d.kwalifikowane = d.kwota * 2; const rd = F.rozliczDotacje(s, kd)!;
+    ok(ra.zwrot === 10_000 && !ra.poTerminie && rb.zwrot === Math.round(20_000 * (1 + 0.105 * 182 / 365)) && rc.poTerminie && rc.zwrot > 10_000 && rd.zwrot === 0,
+      `${tryb}: P91 rozliczenie — niewykorzystane 10 tys. → zwrot w 15 dni (UFP art. 251 ust. 3); wydane niezgodnie 20 tys. → ${rb.zwrot} zł z odsetkami od przekazania (art. 252); zwrot po terminie z odsetkami (${rc.zwrot} zł); rozliczona w całości → 0`);
+    raz.push(JSON.stringify([esa.map((x: any) => Math.round(x.razem)), ra, rb, rc, fo, of]));
+  }
+  ok(raz[0] === raz[1], "P81–P91: ten sam świat → te same kwoty w świecie menedżera i zawodnika (1:1)");
+  // — haki —
+  const sez = czytaj("src/engine/sezon.ts"), drb = czytaj("src/engine/derby.ts"), bud = czytaj("src/engine/generatorFinansow/budzet.ts"), roz = czytaj("src/engine/generatorFinansow/rozliczenie.ts"), zs = czytaj("src/engine/zywySwiat.ts");
+  ok(/obslugaFinansowania\(s, k, kolejek, tvK\); umowaDotacji\(s, k\)/.test(sez) && /frekwencja\(s, dom, gosc, bonusFrek, kontPopytu\)/.test(sez) && /mnoznikGodzinyTV\(kd\.poziom/.test(sez) && /sprzedazBiletow\(1000, cena, kontPopytu\)\.mnoznikPrzychodu/.test(sez) && /podzialPuliTV\(s, 1\)/.test(sez) && !/PULA_TV_ESA \* 0\.5/.test(sez + bud),
+    "haki w sezon.ts (każdy klub): raty i faktoring, umowa dotacji, popyt z kontekstem, godzina TV w ligach centralnych, strefy cenowe, jeden podział praw TV (bez kopii w sezon.ts i budzet.ts)");
+  ok(/mnoznikPopytu\(cena, elastycznosc\(\{ forma: ppg, \.\.\.kont \}\)\)/.test(drb) && /prawaMedialneKlubu\(s, k\.id\)/.test(bud) && /przelomRealiow\(s\)/.test(roz) && /dotacjaCelowaPrzysluguje\(k\)/.test(zs) && /umowaDotacji\(s, k\); if \(d\) d\.kwota \+= kwota/.test(zs),
+    "haki: elastyczność w frekwencji, plan budżetu z podziału praw, przełom sezonu (dotacje, kapitał, pożyczki), konkurs gminy tylko dla non-profit i rozliczany jak dotacja");
+  const ui = czytaj("src/ui/FinanseRealia.tsx");
+  ok(/<FinanseRealia s=\{s\} \/>/.test(czytaj("src/ui/Finanse.tsx")) && /tylkoPodglad = !!s\.karieraZawodnika/.test(ui) && !/art\.|Dz\.U\.|ustaw[ay] o/.test(ui.replace(/^\/\/.*$/gm, "")),
+    "UI: sekcja „Finansowanie i przychody” w Finansach (kariera zawodnika — podgląd), bez przypisów źródeł w interfejsie");
+  // przełom sezonu w obu światach: dotacja z niewykorzystaną kwotą rozliczona tą samą funkcją
+  const prz: string[] = [];
+  for (const sw0 of [swiatMenedzera(), swiatZawodnika()]) {
+    const s = JSON.parse(JSON.stringify(sw0)) as any; s.wiadomosci = [];
+    const kd = Object.values<any>(s.kluby).find((x) => !x.pozaPiramida && ["stowarzyszenie", "samorzad"].includes(GF.wlascicielKlubu(x)) && GF.budzetKlubu(s, x).stale.dotacja > 0);
+    s.mojKlub = kd.id; const d = F.umowaDotacji(s, kd)!; d.kwalifikowane = d.kwota - 5000; kd.kasa = 500_000;
+    GF.przelomSezonuFinanse(s);
+    prz.push(JSON.stringify([kd.finR.dotacja, s.wiadomosci.filter((w: any) => /dotacji gminy/.test(w.tekst)).map((w: any) => w.tekst)]));
+  }
+  ok(prz[0] === prz[1] && /zwrot do budżetu gminy 5[\s ]?000 zł/.test(prz[0]), `przełom sezonu (oba tryby): rozliczenie dotacji — ${JSON.parse(prz[0])[1][0] ?? "brak komunikatu"}`);
+  void SG;
+}
+
 // ——— 27. łatka 1.19 B: silnik i balans — jeden kod w obu trybach i w kadrach ———
 async function sekcjaLatka119() {
   console.log("27. Łatka 1.19 B — telebim, selekcjoner kadry A, CLJ, pamięć modułów, smaczki AI, media: jeden silnik");
@@ -3337,7 +3432,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [87, sekcja2119Finanse]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
