@@ -4,7 +4,7 @@
 // Ten sam zestaw woła parytet trybów (sekcja 76) — sprawdzenieJakosci4k() zwraca listę [warunek, opis].
 import {
   PARAMETRY, PROFILE, wykryjProfil, krokRozgrzewki, nowaRozgrzewka, rozmiarTekstury, dprSceny, budzetTeksturMB, bajtyTekstury,
-  obnizProfil, iosProMax, ustawCechy, profilAktywny, ustawUstawienieProfilu, zapiszKorekte, lekkaDomyslna, type CechyUrzadzenia,
+  obnizProfil, iosProMax, mapaCieni, probkiMsaa, tlumProfilu, ustawCechy, profilAktywny, ustawUstawienieProfilu, zapiszKorekte, lekkaDomyslna, type CechyUrzadzenia,
 } from "../../src/ui/jakosc4k/profil";
 import { BudzetTekstur } from "../../src/ui/jakosc4k/budzet";
 
@@ -57,6 +57,13 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
   ok(Math.abs(dprSceny(PARAMETRY.ultra, 3, 1920, 1080, 1) - Math.sqrt(8.3e6 / (1920 * 1080))) < 0.01, "ULTRA ponad sufit sceny — tylko w limicie 4K (8,3 Mpx)");
   ok(dprSceny(PARAMETRY.wysoki, 3, 412, 915, 2) === 2 && dprSceny(PARAMETRY.sredni, 3, 412, 915, 2) === 2 && dprSceny(PARAMETRY.slaby, 3, 412, 915, 1.25) === 1.25, "niższe profile: ostrość scen jak dotąd");
   ok(PROFILE.every((p) => dprSceny(PARAMETRY[p], 0.5, 300, 200, 2) >= 1), "nigdy poniżej 1 piksela na punkt");
+  // 4b. cienie, MSAA, tłum (2.1.18 krok 2)
+  ok(mapaCieni(PARAMETRY.ultra, 2048, 16384) === 4096 && mapaCieni(PARAMETRY.ultra, 1024, 16384) === 2048 && mapaCieni(PARAMETRY.ultra, 2048, 2048) === 2048, "cienie ULTRA: mapa ×2 (do 4096, w limicie GPU; auto-jakość meczu dalej schodzi)");
+  ok(mapaCieni(PARAMETRY.wysoki, 2048) === 2048 && mapaCieni(PARAMETRY.sredni, 2048) === 1024 && mapaCieni(PARAMETRY.slaby, 1024) === 1024, "cienie: wysoki jak dotąd, średni do 1024");
+  ok(probkiMsaa(PARAMETRY.ultra, 3) === 2 && probkiMsaa(PARAMETRY.ultra, 2) === 4 && probkiMsaa(PARAMETRY.wysoki, 2) === 4 && probkiMsaa(PARAMETRY.slaby, 1) === 0, "MSAA: 4 próbki jak dotąd, ULTRA przy natywnym 3× — 2 (gęstość pikseli wygładza)");
+  ok(tlumProfilu(PARAMETRY.ultra, true).maks === 9000 && tlumProfilu(PARAMETRY.ultra, true).budzet3d === 0, "tłum w lekkiej grafice jak dotąd (9000 sylwetek, bez kibiców 3D)");
+  ok(tlumProfilu(PARAMETRY.wysoki, false).maks === 22000 && tlumProfilu(PARAMETRY.wysoki, false).pelneDo === 40 && tlumProfilu(PARAMETRY.wysoki, false).budzet3d === 700, "tłum wysoki/średni jak dotąd (22 000, kibice 3D do 40 m, 700 na klatkę)");
+  ok(tlumProfilu(PARAMETRY.ultra, false).maks > 22000 && tlumProfilu(PARAMETRY.ultra, false).pelneDo === 60 && tlumProfilu(PARAMETRY.ultra, false).budzet3d === 1400, "tłum ULTRA: 32 000 sylwetek, kibice 3D do 60 m, 1400 na klatkę");
   // 5. budżet pamięci
   const B = new BudzetTekstur(100 * 1048576);
   const a = B.zarejestruj(bajtyTekstury(2048, 2048), "murawa", "mecz"), b = B.zarejestruj(bajtyTekstury(1024, 1024), "baner", "mecz");

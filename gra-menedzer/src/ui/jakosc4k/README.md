@@ -86,11 +86,26 @@ podpinają do niego następne sceny i zasoby.
   programowy), rozgrzewka (przycięcia, obniżenie, powrót po 30 s, sufit), rozmiary tekstur, DPR, budżet, ustawienia gracza / Auto.
 * Parytet trybów, sekcja 76 (łańcuch wydania) — to samo + kontrola, że profil nie zależy od trybu i że karta jest wspólna.
 
+## Krok 2 (2.1.18, ciąg dalszy)
+
+* **Cienie** (`mapaCieni`): ULTRA — mapa ×2 (do 4096, w limicie GPU) w kaskadzie cieni meczu (`tv/oswietlenieTV.ts`, także
+  gdy auto-jakość meczu schodzi) i w słońcu stadionu (`stadion3d.ts`); średni przycina do 1024; wysoki/słaby jak dotąd.
+* **MSAA** (`probkiMsaa`): łańcuch efektów meczu 4 próbki jak dotąd; ULTRA przy natywnym 3× — 2 (gęstość pikseli wygładza,
+  oszczędność przepustowości dla 60 kl./s). Podgląd stadionu na ULTRA zawsze z antyaliasingiem.
+* **Tłum** (`tlumProfilu`, `stadion3d.ts`): lekka 9000 sylwetek bez kibiców 3D, średni/wysoki 22 000 + kibice 3D do 40 m
+  (700 na klatkę), ULTRA 32 000 + kibice 3D do 60 m (1400 na klatkę). `duchTrybuny` to podgląd projektowanej trybuny
+  (bryła + obrys), nie tłum — nie ma LOD do sterowania.
+* **Atlas strojów meczu** (Mecz3D): ULTRA 2×1536 (rękawy 2×1024), rezerwacja w budżecie od razu (kolejne atlasy mniejsze, gdy
+  brak miejsca), zwolnienie wszystkich atlasów po meczu; inne profile jak dotąd. **Piłka**: do 2048×1024 na ULTRA.
+* **Linie murawy**: dalekie linie były przerywane pod płaskim kątem — `fwidth(dL)` zanika, gdy czwórka pikseli leży po obu
+  stronach środka linii (załamanie `abs()` w SDF). Szerokość wygładzenia teraz także ze śladu piksela (`fwidth(pl)`), linia
+  węższa niż piksel poszerzona do ~1,5 px z jasnością wg pokrycia. Poprawka dla wszystkich profili.
+
 ## Dalej (kolejne kroki 4K)
 
-1. Cienie i antyaliasing z profilu w Mecz3D / Stadion3DWidok (`p.cienie`, `p.cienieMiekkie`, `p.antyaliasing`) — dziś sceny
-   mają własne reguły, profil daje tylko DPR i tekstury.
-2. LOD tłumu (`p.tlum`) w `trybuny3d` / `duchTrybuny`.
-3. Mapy murawy 4096 (albedo/normalne) jako KTX2 (UASTC + zapas WebP 2048) wygenerowane z `scripts/generatory/murawa.py`.
-4. Atlas strojów meczowych w Mecz3D (płótno własne, anizotropia 4) i piłka (`rozmiarTeksturyPilki`) przez `rozmiar4k`.
-5. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na ULTRA i szczyt pamięci (`__dz4k.stan()`).
+1. Mapy murawy 4096 jako KTX2: brak w środowisku narzędzi `toktx`/`basisu` — plan: `scripts/generatory/murawa.py` generuje
+   4096² (albedo/normalne trawy i gleby), `basisu -uastc -uastc_rdo_l 1 -mipmap` (normalne: `-normal_map`) → ~4 pliki po
+   ~3–6 MB w `public3d/tekstury/` (poza paczką startową i sw.js), zapas: obecne mapy z `murawaDane`. Wczytanie przez
+   `ladujTeksture({ ktx2, zapas })` tylko na profilu wysoki/ULTRA; pamięć GPU ~4×21 MB (UASTC→ASTC) zamiast ~4×85 MB.
+2. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na ULTRA i szczyt pamięci (`__dz4k.stan()`).
+3. Pozostałe sceny 3D (szatnia, konferencje, ośrodek, biuro) — DPR i mapy cieni przez `dprSceny` / `mapaCieni`.
