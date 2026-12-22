@@ -37,3 +37,18 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Ryzyka:** pierścień to do 3 dodatkowych kopii (~4 MB każda) — na webie IndexedDB to mieści; natywnie (AsyncStorage
   na Androidzie ma domyślny limit ~6 MB) zapis pierścienia przy braku miejsca jest cicho pomijany, autozapis główny działa.
   Chwilowo (w trakcie zapisu) w magazynie są dwie kopie głównego zapisu.
+
+## P46 — nota z rozbiciem (plusy i minusy)
+
+* **Co:** moduł `src/engine/rozbicieNoty.ts` odtwarza notę z wag silnika: punkt wyjścia, OVR, forma, gole, asysty, czyste konto
+  / stracone gole, wynik, kartki; w meczu granym („z oczu”) — decyzje zawodnika: odbiory, pojedynki w dryblingu, straty,
+  błąd prowadzący do gola („strata i gol rywala”). Reszta = to, czego silnik nie zapisuje (zawsze składniki + reszta = nota).
+  UI: `ui/mecz/RozbicieNoty.tsx` w raporcie meczu kariery zawodnika i w relacji meczu menedżera (dotknięcie oceny).
+* **mecz.ts / meczNaZywo.ts — bez zmian.** W `src/engine/rozbicieNoty.README.md` opisane, co silnik musiałby wystawić
+  (dziennik zmian noty w meczu na żywo, rozrzut noty w symulacji, asystent w zdarzeniu gola, znacznik meczu na żywo w Wyniku,
+  czerwona kartka w dzienniku meczu zawodnika).
+* **Źródła (KROK 0):** model gry — liczby tylko z silnika; strażnik wag w parytecie 92 czyta źródła silnika.
+* **Parytet:** sekcja 92 — 20 wag zgodnych z silnikiem, prawdziwe mecze kariery zawodnika (reszta w zakresie rozrzutu)
+  i relacje menedżera, mecz grany z decyzjami.
+* **Ryzyka:** w relacji menedżera reszta jest większa (asysty nieznane z protokołu, mecz na żywo liczony wagami symulacji).
+  Zmiana wagi w silniku zrobi parytet 92 czerwonym — trzeba wtedy poprawić `WAGI_*`.

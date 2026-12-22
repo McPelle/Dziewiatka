@@ -11,6 +11,9 @@ import { CZCIONKA, K, st, web } from "../styl";
 import { ODST } from "../ds/tokeny";
 import { NAZWA_DECYZJI, type Decyzja } from "../../engine/silnikSymulacja/decyzje";
 import { ArkuszEkranu } from "../ds/arkusz";
+import { RozbicieNoty } from "../mecz/RozbicieNoty"; // P46: plusy i minusy noty
+import { rozbicieMeczuZawodnika } from "../../engine/rozbicieNoty";
+import { mojZawodnik } from "../../engine/karieraZawodnika/wspolne";
 
 export const ROLA_MECZU: Record<MeczZawodnika["rola"], string> = {
   XI: "Pierwszy skład", zLawki: "Wejście z ławki", lawka: "Cały mecz na ławce", pozaKadra: "Poza kadrą meczową", niedostepny: "Niedostępny (uraz lub pauza)",
@@ -55,6 +58,7 @@ export function BlokMeczu({ s, m }: { s: StanGry; m: MeczZawodnika }) {
           { etykieta: "Kartki", wartosc: m.kartki, kolor: m.kartki ? "#ffce47" : undefined },
         ]} />
       </View>
+      {(() => { try { const r = rozbicieMeczuZawodnika(mojZawodnik(s), m); return r ? <View style={{ marginHorizontal: ODST.m, marginTop: ODST.s }}><RozbicieNoty r={r} /></View> : null; } catch { return null; } })()}
       {protokol ? <Relacja s={s} w={protokol} tytul="Protokół meczu" /> : null}
     </View>
   );

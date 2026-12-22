@@ -19,6 +19,10 @@ import { TablicaMeczu } from "../ds/ekranyGry";
 import { TytulSekcji, ZnakWyniku, rodzajWyniku } from "../ds/ekrany";
 import { Ikona } from "../Ikona";
 import { KOL, PROM } from "../ds/tokeny";
+import { Pressable } from "react-native";
+import { useState } from "react";
+import { RozbicieNoty } from "./RozbicieNoty"; // P46: plusy i minusy noty
+import { rozbicieZWyniku } from "../../engine/rozbicieNoty";
 import { kaskada } from "../ds/ruch";
 
 /** Znak zdarzenia w przebiegu meczu: ikona wektorowa (gol, zmiana, kontuzja, VAR) albo kartka w kolorze (zamiast emoji). */
@@ -157,6 +161,7 @@ function PasekStatystyki({ et, a, b }: { et: string; a: string | number; b: stri
 
 /** Oceny Twoich zawodników z ostatniego meczu (1–10) + zawodnik meczu. */
 function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
+  const [otwarty, setOtwarty] = useState<string | null>(null); // P46: rozbicie noty po dotknięciu wiersza
   // oceny zapisane przy tym meczu; starsze zapisy gry — tylko gdy to ostatni mecz
   const ost = ostatniMecz(s);
   const zrodlo = w.oceny ?? (ost && ost.dom === w.dom && ost.gosc === w.gosc && ost.gd === w.gd && ost.gg === w.gg ? s.ostatnieOceny : undefined);
@@ -175,14 +180,18 @@ function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
       )}
       {oceny.map((o, i) => {
         const z = s.zawodnicy[o.id];
+        const rb = otwarty === o.id ? rozbicieZWyniku(s, { ...w, oceny: zrodlo }, o.id) : null;
         return (
-          <View key={o.id} style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, ...kaskada(i, 25) }]}>
+          <View key={o.id}>
+          <Pressable onPress={() => setOtwarty(otwarty === o.id ? null : o.id)} accessibilityRole="button" accessibilityLabel={`${z.imie} ${z.nazwisko}, nota ${dec(o.ocena, 1)} — pokaż rozbicie noty`} style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, ...kaskada(i, 25) }]}>
             <TwarzZawodnika s={s} z={z} rozmiar={30} />
             <View style={{ marginHorizontal: 8 }}><PlakietkaPoz poz={z.poz} maly /></View>
             <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
             <View style={{ width: 44, height: 26, borderRadius: PROM.xs, backgroundColor: KOLOR_OCENY(o.ocena), alignItems: "center", justifyContent: "center", ...web({ boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.4)" }) }}>
               <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 13 }}>{dec(o.ocena, 1)}</Text>
             </View>
+          </Pressable>
+          {rb ? <View style={{ paddingHorizontal: 6, paddingBottom: 6 }}><RozbicieNoty r={rb} /></View> : null}
           </View>
         );
       })}
