@@ -169,3 +169,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** tempo kursu, opłaty, liczenie roku pracy, brak wymogu UEFA C piłkarskiej.
 - **Ryzyka:** podpisanie Konwencji 2025 przez PZPN i jej wdrożenie — niezweryfikowane; licencja nie zmienia jeszcze uprawnień trenera w lidze (P.04 bez poziomu).
 - **Commit:** commit z kodem punktu w tytule
+
+## H39 — powołania wszystkich kategorii i statystyki reprezentacyjne
+- **Zrobione:** statystykiKadry() w kadry.ts, sekcja w zakładce Kadry, powołania do turniejów (swiat.ts — H18); test w sekcji 100.
+- **Źródło:** kategorie kadr — KADRY_FP (2.0.6, pzpn.pl); dane z historii gry.
+- **Model gry:** progi powołań, udział w meczu, gole.
+- **Ryzyka:** brak kadry U-21 / U-17 futsalu w grze (nie zweryfikowane w źródłach); kadry kobiet bez osób.
+- **Commit:** commit z kodem punktu w tytule

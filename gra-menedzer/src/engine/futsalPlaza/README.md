@@ -300,6 +300,12 @@ Moduł `trener.ts` (nowe pole opcjonalne `trenerzy`); te same funkcje dla mened�
 - Gra: zakładka Zasady — posiadane licencje, kurs w toku (godziny), sezony pracy w futsalu, zapis na kurs (warunki), zaliczenie → licencja (raport dnia w karierze zawodnika).
 - MODEL GRY: tempo 12 godzin kontaktowych tygodniowo, opłaty (1500 / 4000 / 8000 zł — tylko informacja), rok pracy w futsalu = sezon menedżera klubu z sekcją futsalu (model), warunek UEFA C dla Futsal B realizowany kursem Futsal C; godziny i program Szkoły Trenerów PZPN — niezweryfikowane.
 
+## Powołania i statystyki reprezentacyjne (2.1.19 — H39)
+- Kategorie w grze: reprezentacja Polski w futsalu (A), U-19 w futsalu, reprezentacja w piłce nożnej plażowej (A) — progi powołań bez zmian (kadry.ts, model z 2.0.6); kadry kobiet (futsal, plaża) — tylko katalog (postacie gry to mężczyźni); młodzieżowych kadr plażowych w źródłach PZPN nie ma — nie wymyślamy.
+- Powołanie do meczów turniejów (EURO, MŚ, U-19 EURO, EBSL, turniej towarzyski) — na bieżąco wg progu (`progKadry`); każdy mecz w historii powołań.
+- Statystyki (`statystykiKadry`, zakładka Kadry): w każdej kategorii — powołania, mecze, gole, debiut (data i rywal), turnieje.
+- Model: próg powołania (ocena halowa/plażowa, szczebel ligi, wiek — z 2.0.6), udział w meczu (80%) i gole w meczu reprezentacji.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

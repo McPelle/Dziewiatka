@@ -3681,6 +3681,15 @@ async function sekcja100HalaSesja3() {
       const poC = FP.trenerFP(s, k).licencje.map((x: any) => x.kod).join(); FP.zapiszNaKurs(s, k, "UEFA Futsal B"); for (let d = 41; d <= 120; d++) { s.licznikDni = d; FP.trenerDnia(s, k, false); }
       const nA = FP.warunkiKursu(s, k, "UEFA Futsal A"); s.okres = { start: "2027-08-01", dzien: 0 }; FP.trenerDnia(s, k, true); const nA2 = FP.warunkiKursu(s, k, "UEFA Futsal A");
       ok(/wymagana licencja UEFA Futsal C/.test(nB) && /Zapisano/.test(nC) && poC === "UEFA Futsal C" && FP.trenerFP(s, k).licencje.length === 2 && !nA.moze && /rok pracy/.test(nA.powod) && nA2.moze && FP.KURSY_FUTSAL["UEFA Futsal A"].godziny === 180, "H38 — Futsal B wymaga C; C (60 h) zaliczone po 5 tygodniach, B (120 h) po 10; Futsal A — dopiero po roku pracy w futsalu po licencji B (art. 23)"); }
+    // H39: powołania wszystkich kategorii i statystyki kadry (A futsalu, U-19 futsalu, A plaży)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.wiek = 18; delete z.dataUr; z.uraz = undefined; const o: any = FS.osobaFP(s, z.id);
+      const L = FP.ligaFP(s, "fI", 2026, "mazowieckie"); o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[0].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 };
+      o.rating.futsal = 80; const B = FP.ligaFP(s, "pEkstra", 2027, undefined); o.udzial.plaza = { ...o.udzial.futsal, dysc: "plaza", druzyna: B.druzyny[0].nazwa, ligaKey: B.key, ligaNazwa: B.nazwa, sezon: 2027 }; o.rating.plaza = 80;
+      ok(FP.progKadry(s, z, o, "fU19") && !FP.progKadry(s, z, o, "fA") && FP.progKadry(s, z, o, "pA"), "H39 — progi kadr: 18-latek — U-19 futsalu i A plaży, nie A futsalu (wiek min. 19)");
+      FP.edycjaSwiata(s, "euroU19Futsal", 2027, "2027-12-31", [{ z, o }]); FP.edycjaSwiata(s, "ebsl", 2027, "2027-12-31", [{ z, o }]);
+      const st = FP.statystykiKadry(o); const u19 = st.find((x: any) => /U-19/.test(x.kadra)), pa = st.find((x: any) => /plażowej/.test(x.kadra));
+      ok(u19 && pa && u19.turnieje.some((t: string) => /U-19/.test(t)) && pa.turnieje.some((t: string) => /Euro Beach Soccer League/.test(t)) && st.every((x: any) => x.mecze <= x.powolania && (!x.mecze || x.debiut)), `H39 — statystyki kadry: ${st.map((x: any) => `${x.kadra}: ${x.powolania} pow., ${x.mecze} m., ${x.gole} g.`).join("; ")}`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

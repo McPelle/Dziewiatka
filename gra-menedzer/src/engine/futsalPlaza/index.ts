@@ -35,3 +35,4 @@ export { oknaLigi, uprawnionyOd, oknoOtwarte, type OknoFP } from "./okna";
 export { frekwencjaMeczu, frekwencjaDruzyny, BILET, type FrekwencjaFP } from "./frekwencja";
 export { przejdzDoDyscypliny, glowna, glownaDnia, GLOWNA } from "./glowna";
 export { zapiszNaKurs, warunkiKursu, trenerDnia, trenerFP, widokTrenera, KURSY_FUTSAL, type LicencjaTr } from "./trener";
+export { statystykiKadry } from "./kadry";

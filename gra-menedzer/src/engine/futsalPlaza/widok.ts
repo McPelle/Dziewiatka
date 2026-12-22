@@ -26,6 +26,7 @@ import { oknaLigi } from "./okna";
 import { frekwencjaDruzyny } from "./frekwencja";
 import { glowna } from "./glowna";
 import { widokTrenera } from "./trener";
+import { statystykiKadry } from "./kadry";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -53,6 +54,7 @@ export function widokFP(s: StanGry, zid: string) {
     menedzerDecyduje: !czyKarieraZawodnika(s) && z.klubId === s.mojKlub,
     // 2.1.19 (H37): dyscyplina główna (stałe przejście do futsalu / na plażę) i kariera dwutorowa
     trener: widokTrenera(s, czyKarieraZawodnika(s) ? zid : "menedzer"), kluczTrenera: czyKarieraZawodnika(s) ? zid : "menedzer", // H38
+    statKadry: statystykiKadry(o), // H39
     glowna: glowna(o), bezKlubu: !z.klubId || !s.kluby[z.klubId], kariera11: { mecze: z.meczeKariera ?? z.mecze ?? 0, gole: z.goleKariera ?? z.gole ?? 0 },
     klauzula: NAZWA_KLAUZULI[klauzula(s, z)], kodKlauzuli: klauzula(s, z), sekcjaFutsalu: sekcjaFutsalu(s, z.klubId),
     futsal: dysc("futsal"), plaza: dysc("plaza"),

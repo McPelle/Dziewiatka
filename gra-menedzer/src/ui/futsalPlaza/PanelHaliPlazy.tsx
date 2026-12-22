@@ -193,6 +193,15 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
             {[...w.katalog.kadry.futsal, ...w.katalog.kadry.plaza].map((k, i) => <Text key={k.kod} style={[st.maly, { marginTop: i ? 3 : 0 }]}>• {k.nazwa}</Text>)}
             {w.katalog.historiaRepr.map((h) => <Text key={h.nazwa} style={[st.maly, { marginTop: 6 }]}>{h.nazwa}: {h.wynik}. Polska — {h.polska}.</Text>)}
           </Sekcja>
+          {w.statKadry.length ? (
+            <Sekcja tytul="Statystyki reprezentacyjne" ikona="🧢" styl={styl}>
+              {w.statKadry.map((k, i) => <View key={k.kadra} style={{ marginTop: i ? 6 : 0 }}>
+                <WierszDanych pierwszy etyk={k.kadra} wart={`${k.powolania} powołań · ${k.mecze} meczów · ${k.gole} goli`} />
+                {k.debiut ? <Text style={st.maly}>Debiut: {k.debiut}</Text> : null}
+                {k.turnieje.length ? <Text style={st.maly}>Turnieje: {k.turnieje.join(" · ")}</Text> : null}
+              </View>)}
+            </Sekcja>
+          ) : null}
           <Sekcja tytul="Ranking reprezentacji" ikona="📈" styl={styl}>
             {w.ranking.map((r) => (
               <View key={r.dysc} style={{ marginTop: r.dysc === "plaza" ? 8 : 0 }}>

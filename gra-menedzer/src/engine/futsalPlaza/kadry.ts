@@ -50,3 +50,17 @@ export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
     z.morale = Math.min(100, z.morale + 4);
   }
 }
+
+/** 2.1.19 (H39): statystyki reprezentacyjne osoby w każdej kategorii (A, U-19 futsalu, A plaży): powołania, mecze, gole, debiut, turnieje.
+ *  Źródło danych: historia powołań (zgrupowania i mecze towarzyskie z 2.0.6 + mecze turniejów reprezentacji z 2.1.19 — swiat.ts). Kadry
+ *  kobiet — tylko w katalogu (postacie gry to mężczyźni); młodzieżowych kadr plażowych PZPN nie prowadzi w źródłach — nie wymyślamy. */
+export function statystykiKadry(o: OsobaFP | undefined) {
+  const out = new Map<string, { kadra: string; dysc: Dyscyplina; powolania: number; mecze: number; gole: number; debiut?: string; turnieje: string[] }>();
+  for (const k of [...(o?.kadry ?? [])].reverse()) {
+    const x = out.get(k.kadra) ?? { kadra: k.kadra, dysc: k.dysc, powolania: 0, mecze: 0, gole: 0, turnieje: [] as string[] };
+    x.powolania++; if (k.zagral) { x.mecze++; x.gole += k.gole || 0; x.debiut ??= `${k.data} vs ${k.rywal}`; }
+    const t = (k as { turniej?: string }).turniej; if (t && !x.turnieje.includes(t)) x.turnieje.push(t);
+    out.set(k.kadra, x);
+  }
+  return [...out.values()];
+}
