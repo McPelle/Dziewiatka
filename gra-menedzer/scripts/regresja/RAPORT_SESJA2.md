@@ -162,3 +162,13 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 120.
 * **Ryzyka:** częstość urazów w meczu bez zmian (zmienia się tylko rodzaj); kto łapie uraz w meczu — nadal wg `mecz.ts`
   (obciążenie nie wpływa na wybór poszkodowanego; to wymagałoby haka w `mecz.ts`).
+
+## P60 — indywidualny trening przedmeczowy
+
+* **Co:** `generatorTreningu/przedmeczowe.ts` (propozycje: wykonawcy karnych/wolnych/rożnych i pierwszy bramkarz; analiza
+  rywala: bramkarz i wykonawcy SFG ze skautem/analitykiem), `ui/trening/PanelPrzedmeczowy.tsx` (Trening › Kadra; Szatnia
+  zawodnika — trening 1:1 z fokusem).
+* **Źródła (KROK 0):** brak przepisu; efekt = istniejący plan indywidualny (bez nowych liczb).
+* **Parytet:** sekcja 121.
+* **Ryzyka / luka:** „znajomość bramkarza rywala” jest informacją dla gracza — nie zmienia skuteczności karnych w meczu
+  (wymagałoby to haka w `mecz.ts` / `meczNaZywo.ts`, których nie ruszam).

@@ -187,6 +187,8 @@
 //     bez pracy); I liga — 10 dni na zastępstwo (P.21) i sankcja po terminie; tymczasowy trener pierwszego zespołu 30 dni.
 // 120. P53 (2.1.20) — obciążenia a urazy („120ObciazeniaUrazy”): skok ACWR → więcej urazów przeciążeniowych w każdym
 //      losowaniu urazu (mecz, trening), wskaźnik ryzyka z zaleceniem sztabu; ten sam w obu karierach.
+// 121. P60 (2.1.20) — trening przedmeczowy („121Przedmeczowe”): wykonawcy SFG i bramkarz → istniejący plan indywidualny
+//      (menedżer) / trening 1:1 (zawodnik); rywal: bramkarz i wykonawcy z rankingu silnika (ze skautem/analitykiem).
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -3712,6 +3714,29 @@ async function sekcja120ObciazeniaUrazy() {
   ok(r6(OB.ryzykoUrazuZawodnika(Z, Z.zawodnicy[z.id])) === r6(OB.ryzykoUrazuZawodnika(M, z)) && /ryzykoUrazuZawodnika\(s, z0\)/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "ten sam wskaźnik w karierze menedżera i zawodnika (wspólny panel szatni)");
 }
 
+// ——— 121. P60 (2.1.20): trening przedmeczowy — wykonawcy SFG, bramkarz, wiedza o rywalu; ten sam plan indywidualny ———
+async function sekcja121Przedmeczowe() {
+  console.log("\n121. P60 — trening przed meczem: wykonawcy karnych/wolnych/rożnych i bramkarz → plan indywidualny; rywal: bramkarz i wykonawcy");
+  const P = await import("../../src/engine/generatorTreningu/przedmeczowe");
+  const SF = await import("../../src/engine/szatnia/sfg");
+  const ST = await import("../../src/engine/generatorTreningu/stan");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[0].kluby[0];
+  const lp = P.propozycjePrzedmeczowe(M);
+  ok(lp.filter((x) => ["karne", "wolne", "rozne"].includes(x.cel)).length === 3 && lp.some((x) => x.cel === "ref") && lp.some((x) => x.cel === "jeden"), `propozycje: 3 wykonawców SFG + bramkarz (refleks, sam na sam) — ${lp.length}`);
+  ok(lp.find((x) => x.cel === "karne")!.zid === (M.wykonawcy?.karne ?? SF.rankingSfg(M, M.mojKlub, "karne")[0].id), "wykonawca karnych = ustalenie trenera albo ranking SFG silnika");
+  ST.stanTreningu(M);
+  const e = P.zastosujPrzedmeczowa(M, lp[0]);
+  ok(e === null && ST.stanTreninguOdczyt(M)!.indyw[lp[0].zid]?.um === lp[0].cel && P.propozycjePrzedmeczowe(M)[0].wPlanie, "zastosowanie = istniejący plan indywidualny (bez nowej mechaniki rozwoju)");
+  const a = P.analizaRywalaSfg(M);
+  ok(typeof a === "string" ? /skaut|analityk|meczu/.test(a) : (!!a.klub && !!a.bramkarz), `wiedza o rywalu tylko ze sztabem (skaut/analityk): ${typeof a === "string" ? a : `${a.klub} — bramkarz ${a.bramkarz}, karne ${a.karne}`}`);
+  // kariera zawodnika: ten sam świat — propozycje dla postaci gracza (gdy jest wykonawcą) → trening 1:1 z fokusem
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: lp[0].zid } as never;
+  ok(r6(P.propozycjePrzedmeczowe(Z).map((x) => [x.zid, x.cel])) === r6(P.propozycjePrzedmeczowe(M).map((x) => [x.zid, x.cel])), "ten sam świat → te same propozycje w obu karierach");
+  const UI = czytaj("src/ui/trening/PanelPrzedmeczowy.tsx");
+  ok(/rodzaj: "trening1na1", fokus: \{ umiej: p\.cel \}/.test(UI) && /<PanelPrzedmeczowy/.test(czytaj("src/ui/Trening.tsx")) && /<PanelPrzedmeczowy/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")), "jeden panel: menedżer — plan indywidualny, zawodnik — trening 1:1 z fokusem (Szatnia)");
+  ok(!/Math\.random/.test(czytaj("src/engine/generatorTreningu/przedmeczowe.ts")), "bez losowania");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3720,7 +3745,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -9,3 +9,12 @@ Wielkość efektu w grze = istniejący model `ryzykoObciazen` (bez nowych liczb)
   stąd: `ustawWplywObciazen(ryzykoObciazen)`, bez cyklu importów). Każde losowanie urazu: mecz symulowany i na żywo, trening.
 * `ryzykoUrazuZawodnika(s, z)` — ACWR, strefa, wellness, zalecenie sztabu; UI: `ui/szatnia/PanelSzatni` (obie kariery;
   liczby przy monitoringu ≥ 1, inaczej ocena trenera). Parytet 120.
+
+## P60 (2.1.20) — trening przedmeczowy (`przedmeczowe.ts`)
+
+KROK 0 — źródła: brak przepisu; bez nowych liczb. Sesja = istniejący plan indywidualny (`indywidualne.ts:
+ustawPlanIndywidualny` — limit planów sztabu, tempo rozwoju z katalogu umiejętności), w karierze zawodnika — trening 1:1
+z fokusem na umiejętność. Wykonawcy SFG: ustalenia trenera (`s.wykonawcy`) albo `szatnia/sfg: rankingSfg` (ta sama funkcja
+dla klubów AI). Rywal (`analizaRywalaSfg`): bramkarz z hierarchii oceny na mecz i wykonawcy SFG — tylko ze skautem lub
+analitykiem (jak raport rywala w `skauting.ts`). UI: `ui/trening/PanelPrzedmeczowy.tsx` (Trening › Kadra; Szatnia zawodnika).
+Wiedza o rywalu nie zmienia przebiegu meczu (to wymagałoby haka w `mecz.ts` / `meczNaZywo.ts`). Parytet 121.
