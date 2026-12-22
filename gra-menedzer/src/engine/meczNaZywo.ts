@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { CZESTOSC_VAR, decyzjaVar, dopisekVar, losVar, powodCzerwonejVar, powodKarnego, powodNieuznania, powodZNieuznania, varWMeczu, type DecyzjaVar } from "./przepisyIfab/var"; // P19 + P20: protokół VAR i gdzie VAR jest
 import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { przemowaTrenera } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa w przerwie z generatora rozmów (oba tryby)
 import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
@@ -154,6 +155,10 @@ export interface MeczLive {
   koszulkiZapasowe?: import("./generatorUbioru/krew").ZmianaKoszulki[];
   /** P1–P4 (engine/przepisyIfab): rzut sędziowski, procedura karnego, rzuty wolne pośrednie, bramka z wrzutu — wpisy do przebiegu meczu (Wynik) */
   przepisy?: { min: number; klubId: string; zawodnikId: string; opis: string }[];
+  /** P19: wpisy protokołu VAR (kategoria, sprawdzenie / przegląd OFR / tylko z wozu) — do relacji i protokołu meczu */
+  varZd?: { min: number; klubId: string; zawodnikId: string; opis: string }[];
+  /** P20: VAR ustalony z rozgrywek meczu (m.puchar ustawiany po starcie — pierwsza minuta przelicza) */
+  varUst?: boolean;
   /** P43: stan generatora losowania meczu (mulberry32, 32 bity) — w zapisie; brak w starych zapisach (ziarno z pary i minuty) */
   rng?: number;
   /** Zmiany AI po kontuzji — wykonywane minutę później (po opatrzeniu zawodnika na murawie). */
@@ -246,7 +251,7 @@ function rozpocznijMeczNaZywo_(s: StanGry, domId: string, goscId: string, opc?: 
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },
     pilka: { x: 50, y: 50, strona: "dom" }, zasady: zas, atut: 1.12, kondStart: {},
-    oceny: {}, momentum: 0, sekwencja: [{ x: 50, y: 50 }], wazne: null, motMoj: 1, var: poziom <= 2, poziom, dotkniecia: {},
+    oceny: {}, momentum: 0, sekwencja: [{ x: 50, y: 50 }], wazne: null, motMoj: 1, var: varWMeczu(s, domId), poziom, dotkniecia: {},
   };
   for (const id of [...m.dom.naBoisku, ...m.dom.lawka, ...m.gosc.naBoisku, ...m.gosc.lawka]) {
     const z = s.zawodnicy[id]; m.kondStart[id] = z?.kondycja ?? 90;
@@ -379,6 +384,7 @@ function pGolSerii(wyk: Zawodnik | undefined, gk: Zawodnik | undefined, nr: numb
 /** Jedna minuta meczu. Zwraca true, gdy padł gol. W `m.wazne` zostaje ważne zdarzenie (gol, czerwona, uraz, VAR…) do auto-pauzy. */
 function krokMinuty_(s: StanGry, m: MeczLive): boolean {
   if (m.koniec) return false;
+  if (!m.varUst) ustalVar(s, m);
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
   if (m.sekwencjaKonca) m.sekwencjaKonca = undefined;
@@ -512,7 +518,7 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
     if (wyk) sek.push({ x: X(89.5), y: 50, nosnik: wyk.id, zdarzenie: "karny" }); // piłka na 11. metrze (w 3D: ustawienie do rzutu karnego)
     const kp = karnyPodyktowany(kSedz(s, m, G), faulujacy ? formy(faulujacy) : { M: "obrońca", D: "obrońcy", N: "obrońcą" }, dopKlubu(s.kluby[atak.klubId].nazwa), faulujacy?.poz === "BR");
     m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: kp.tekst });
-    if (kp.zVar) dolicz(m, 1.5);
+    if (kp.zVar) { const dv = decyzjaVar({ kategoria: "karny", powod: powodKarnego(kp.rodzaj), zmiana: true, skutek: "rzut karny podyktowany" }); zapiszVar(m, dv, minZap, atak.klubId, faulujacy?.id ?? ""); m.komentarz[0].tekst += dopisekVar(dv); } // P19
     if (faulujacy && szansa(0.35)) dajKartke(s, m, obr, faulujacy.id, minZap, minTxt, szansa(0.12) ? "czerwona" : "zolta", kp.powodKartki);
     pamiec(m, faulujacy?.id, -0.55, s, minTxt);
     if (wyk && m.oczy?.decyzje && m.oczy.id === wyk.id && !m.oczy.karnyCzeka && !m.tlo) {
@@ -609,8 +615,10 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
         const nu = golNieuznany(kSedz(s, m, G), formy(st)); // spalony na styk, ręka, faul w ataku… (VAR tylko tam, gdzie jest)
         if (nu.spalony) m.staty.spalone[i]++;
         const cmV = nu.spalony ? marginesGoluZeSpalonego(rnd, m.var) : 0;
-        sek.push({ x: X(100), y: wBramce(), h: los(0, 1), hk: los(0.2, 1.8), nosnik: st.id, zdarzenie: "spalony", ...(nu.spalony ? { spal: { linia: X(los(80, 88)), nap: X(los(80, 88)), cm: cmV, gwizdek: true } } : {}) }); dolicz(m, m.var ? 1.2 : 0.4);
-        m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: nu.tekst });
+        sek.push({ x: X(100), y: wBramce(), h: los(0, 1), hk: los(0.2, 1.8), nosnik: st.id, zdarzenie: "spalony", ...(nu.spalony ? { spal: { linia: X(los(80, 88)), nap: X(los(80, 88)), cm: cmV, gwizdek: true } } : {}) });
+        const dv = m.var ? decyzjaVar({ kategoria: "gol", powod: powodZNieuznania(nu.powod), zmiana: true }) : null; // P19: przegląd (OFR / tylko z wozu)
+        if (dv) zapiszVar(m, dv, minZap, atak.klubId, st.id); else dolicz(m, 0.4);
+        m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: nu.tekst + (dv ? dopisekVar(dv) : "") });
         if (nu.spalony && m.var && !m.tlo) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📏 Linie VAR na powtórce: ${cmV} cm spalonego — ${cmV <= 10 ? "dosłownie czubek buta" : cmV <= 30 ? "ramię przed obrońcą" : "wyraźnie przed linią"}.` });
         m.wazne = { typ: "var", strona, tekst: "Gol nieuznany!" };
       } else {
@@ -623,7 +631,10 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
           samo ? `⚽ GOL SAMOBÓJCZY! ${nz(s, sid)} niefortunnie pakuje piłkę do własnej siatki` : `⚽ GOOOL! ${nz(s, st.id)} — ${nazwaSyt}${asG ? ` (asysta: ${nz(s, asG)})` : ""}${blad && gk ? `, ale to prezent: ${opisBleduBramkarza(G, formy(gk), finisz, m.poziom)}` : ""}`,
           samo ? undefined : kodAkcjiNaZywo({ rodzaj: "zGry", budowa: opisA.budowa, finisz, asystent: asG, blad: blad && !!gk }));
         if (blad && gk) { ocena(m, gk.id, -0.7); pamiec(m, gk.id, -0.5, s, minTxt); if (G.szansa(0.6)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona: strona === "dom" ? "gosc" : "dom", tekst: `🧤 ${komentarzBledu(G, formy(gk), m.poziom)}` }); }
-        if (m.var && szansa(0.25)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "📺 Krótka weryfikacja VAR — bramka uznana." });
+        if (m.var && losVar(`${kluczVar(s, m)}|golS|${minZap}|${sid}`, CZESTOSC_VAR.golSprawdzony)) { // P19: sprawdzenie gola bez zmiany decyzji
+          const dv = decyzjaVar({ kategoria: "gol", powod: powodNieuznania(`${kluczVar(s, m)}|golS|${minZap}|${sid}`), zmiana: false }); zapiszVar(m, dv, minZap, atak.klubId, sid);
+          m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 ${dv.opis.replace(/^VAR · [^:]+: /, "Sprawdzenie VAR: ")}.` });
+        }
         else if (bs && szansa(bs.spalonyUznany)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "🚩 Protesty!" });
         else if (!m.var && !bs && G.szansa(0.04)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "" });
         { const rog = szansa(0.4); sek.push({ x: X(100), y: wBramce(rog), h: rodz === "glowka" ? 0.4 : los(0, 0.8), hk: rodz === "glowka" ? los(0.4, 2) : rog ? los(0.15, 2.15) : los(0.15, 1.3), nosnik: st.id, zdarzenie: "gol" }); }
@@ -987,6 +998,18 @@ function krokKarnych(s: StanGry, m: MeczLive) {
 export const przerwa = (m: MeczLive) => m.polowa === 2 && m.min === 45;
 
 /** Doliczony czas rośnie z przebiegu połowy; po ogłoszeniu (tablica) już się nie zmienia — sędzia najwyżej przedłuża w komentarzu. */
+/** P19: klucz haszu VAR meczu (ten sam co klucze przepisów; bez strumienia RNG). */
+const kluczVar = (s: StanGry, m: MeczLive) => `var|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}`;
+/** P19: wpis protokołu VAR + czas przeglądu doliczony (Przepis 7.3). */
+function zapiszVar(m: MeczLive, d: DecyzjaVar, min: number, klubId: string, zawodnikId: string) {
+  (m.varZd ??= []).push({ min, klubId, zawodnikId, opis: d.opis }); dolicz(m, d.doliczone);
+}
+/** P20: VAR wg rozgrywek meczu (m.puchar ustawiany po starcie) — jedna tabela przepisyIfab/var.ts. */
+function ustalVar(s: StanGry, m: MeczLive) {
+  m.varUst = true; const v = varWMeczu(s, m.dom.klubId, m.puchar?.nazwa); if (v === m.var) return;
+  m.var = v;
+  for (const k of m.komentarz) if (k.min === "1'" && /^Sędzia (\(z wozem VAR\) )?gwiżdże/.test(k.tekst)) k.tekst = k.tekst.replace(/^Sędzia (\(z wozem VAR\) )?/, `Sędzia ${v ? "(z wozem VAR) " : ""}`);
+}
 function dolicz(m: MeczLive, ile: number, minTxt?: string) {
   const i: number = m.polowa === 1 ? 0 : m.polowa === 2 ? 1 : m.polowa === 3 ? 2 : 3;
   const d = (m.dolDog ??= [0, 0]);
@@ -1132,16 +1155,23 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
   if (typ === "zolta" && !z.zolte.includes(id)) {
     z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3); dolicz(m, powod === "gra na czas" ? 0.5 : 0.15);
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: `🟨 Żółta kartka: ${nz(s, id)} — ${powod}.` });
-    if (m.var && varMozePrzejrzec("pomylka_osoby") && z.naBoisku.length > 1 && u01Sprzetu(`varOs|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < 0.02)
-      m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 VAR: sędzia najpierw pokazał kartkę innemu zawodnikowi, po sygnale z wozu VAR poprawia — napomniany zostaje ${nz(s, id)}.` });
+    if (m.var && varMozePrzejrzec("pomylka_osoby") && z.naBoisku.length > 1 && u01Sprzetu(`varOs|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < CZESTOSC_VAR.tozsamosc) {
+      const dv = decyzjaVar({ kategoria: "tozsamosc", powod: "tozsamosc", zmiana: true }); zapiszVar(m, dv, min, z.klubId, id); // P19: tożsamość — fakt, tylko z wozu
+      m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 VAR: sędzia najpierw pokazał kartkę innemu zawodnikowi, po sygnale z wozu VAR poprawia — napomniany zostaje ${nz(s, id)}.${dopisekVar(dv)}` });
+    }
     return;
   }
   const druga = typ === "zolta";
   // łatka 1.17 (protokół VAR IFAB 2026/27): VAR może przejrzeć czerwoną po ewidentnie błędnej drugiej żółtej
-  if (druga && m.var && varMozePrzejrzec("druga_zolta") && u01Sprzetu(`var2z|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < 0.06) {
-    dolicz(m, 1);
+  if (druga && m.var && varMozePrzejrzec("druga_zolta") && u01Sprzetu(`var2z|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < CZESTOSC_VAR.drugaZoltaAnulowana) {
+    zapiszVar(m, decyzjaVar({ kategoria: "czerwona", powod: "drugaZolta", zmiana: true, skutek: "druga żółta i czerwona anulowane" }), min, z.klubId, id); // P19: OFR
     m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 VAR sprawdza drugą żółtą dla ${nzD(s, id)} — powtórki pokazują czysty odbiór piłki. Sędzia anuluje drugą żółtą i czerwoną kartkę, ${nz(s, id)} gra dalej.` });
     return;
+  }
+  // P19: bezpośrednia czerwona po przeglądzie przy monitorze (poważne niezauważone zdarzenie / oczywisty błąd: sędzia dał grać albo żółtą)
+  if (!druga && m.var && losVar(`${kluczVar(s, m)}|czOfr|${min}|${id}`, CZESTOSC_VAR.czerwonaPoOfr)) {
+    const dv = decyzjaVar({ kategoria: "czerwona", powod: powodCzerwonejVar(`${kluczVar(s, m)}|czOfr|${min}|${id}`), zmiana: true, skutek: "czerwona kartka po przeglądzie" }); zapiszVar(m, dv, min, z.klubId, id);
+    m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 Sygnał z wozu VAR przy starciu z udziałem ${nzD(s, id)} — sędzia biegnie do monitora.${dopisekVar(dv)}` });
   }
   z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.naBoisku = z.naBoisku.filter((x) => x !== id);
   m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4); dolicz(m, 0.5);

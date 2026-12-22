@@ -97,3 +97,34 @@ para, sezon, kolejka i numer meczu w świecie (`StanGry.licznikMeczow`, w zapisi
 mecz (minuta, zmiany, taktyka, okrzyki, mowa, decyzje zawodnika, karne), więc zapis w trakcie meczu → wczytanie daje
 identyczny dalszy przebieg. Stare zapisy bez `rng` — ziarno z pary, połowy, minuty i wyniku. Poza meczem `rnd` = `Math.random`.
 Mecze hali i plaży losują już z hasza pary i kolejki (`futsalPlaza/liga.ts`, `losFP`). Test statyczny i dynamiczny — sekcja 74.
+
+# P19 + P20 — protokół VAR i gdzie VAR jest (`var.ts`)
+
+Organ: IFAB, Przepisy Gry — „Video Assistant Referee (VAR) protocol” i Przepis 7.3 (czas sprawdzeń i przeglądów doliczany).
+VAR pomaga **tylko przy oczywistym i ewidentnym błędzie** (albo poważnym niezauważonym zdarzeniu), w **4 kategoriach**: gol / brak
+gola, rzut karny / brak karnego, bezpośrednia czerwona kartka (także ewidentnie błędna druga żółta — 2026/27), pomyłka co do
+tożsamości. VAR sprawdza każdą taką sytuację (ciche sprawdzenie); przegląd zarządza sędzia: **przy monitorze (OFR)** przy
+decyzjach subiektywnych (ręka, ingerencja przy spalonym, faul, DOGSO, brutalność, druga żółta), **na podstawie informacji z wozu**
+przy faktach (pozycja spalonego, piłka poza grą, miejsce przewinienia, tożsamość). Bez błędu — decyzja boiskowa zostaje.
+
+| Sytuacja (oba silniki) | Częstość | Przegląd | Doliczone |
+|---|---|---|---|
+| gol z akcji anulowany | 0,07 goli z VAR (symulowany: 0,07/0,93 na uznany) | spalony — z wozu; ręka, faul, ingerencja — OFR | 1 / 2 min |
+| sprawdzenie uznanego gola z akcji | 0,25 goli | — | 0,5 min |
+| karny po interwencji VAR | 0,28 karnych | OFR | 2 min |
+| druga żółta anulowana | 0,06 drugich żółtych | OFR | 2 min |
+| bezpośrednia czerwona po przeglądzie | 0,25 bezpośrednich czerwonych | OFR | 2 min |
+| pomyłka tożsamości | 0,02 żółtych | z wozu | 0,5 min |
+
+Częstości i czasy — model gry (IFAB nie podaje czasu: „dokładność ważniejsza niż szybkość”). Losowanie haszem z klucza meczu.
+
+**Gdzie VAR jest** (`varWMeczu`, jedna tabela dla 4 karier, z tabel obsady `generatorSedziow`):
+- liga: Ekstraklasa i I liga — tak, od II ligi w dół — nie (Konwencja Sędziowska PZPN, zał. 6; Regulamin 1., 2. i 3. Ligi
+  2025/26: VAR lub VAR Light „może być wykorzystywany”, mecze wyznacza DRK PZPN; Podręcznik Licencyjny ESA 2026/27 I.66 bis);
+- STS Puchar Polski: od 1/32 finału i w Superpucharze, runda wstępna — nie (Konwencja zał. 6; Regulamin PP 2025/26 pkt 15.4);
+  puchary ZPN — nie;
+- UEFA (uefa.com, cykl 2024–27): Liga Mistrzów — wszystkie rundy, Liga Europy — od I rundy eliminacji, Liga Konferencji — od
+  rundy play-off;
+- reprezentacje: mecze o punkty kadry A i turnieje finałowe U-21/U-20; towarzyskie i sparingi — nie.
+
+Mecz na żywo dostaje rozgrywki (`m.puchar`) po starcie — pierwsza minuta przelicza VAR. Mecz symulowany: `opcje.rozgrywki`.

@@ -1,4 +1,5 @@
 import { sedziaOdsuniety } from "./wydzialGier";
+import { ANULOWANE_NA_GOL, CZESTOSC_VAR, decyzjaVar, losVar, powodCzerwonejVar, powodKarnego, powodNieuznania, varWMeczu, type DecyzjaVar } from "./przepisyIfab/var"; // P19 + P20
 import { bazaKlubuPrzyWystepie } from "./statyKlubowe";
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { KALIBRACJA, tempoWMinucie, zSzczebla } from "./kalibracja";
@@ -431,7 +432,7 @@ export function zagrajMecz(...a: Parameters<typeof zagrajMecz_>): Wynik {
   const [s, dom, gosc] = a; const st: { rng?: number } = { rng: ziarnoNowegoMeczu(s, dom.klubId, gosc.klubId) };
   return zZiarnem(st, () => zagrajMecz_(...a));
 }
-function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number; /** mecz tła (każda liga): zapisz krótki przebieg (Wynik.zt) */ kompakt?: boolean }): Wynik {
+function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** P20: nazwa rozgrywek/rundy (np. „STS Puchar Polski — 1/16 finału”, „Liga Konferencji UEFA — …”) — gdzie jest VAR */ rozgrywki?: string; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number; /** mecz tła (każda liga): zapisz krótki przebieg (Wynik.zt) */ kompakt?: boolean }): Wynik {
   // Mecz obejrzany na żywo — rozliczamy dokładnie to, co widziałeś (gole, kartki, zmiany, urazy).
   if (zZdarzeniami && !opcje?.puchar && s.meczLive?.koniec && s.meczLive.dom.klubId === dom.klubId && s.meczLive.gosc.klubId === gosc.klubId) {
     const m = s.meczLive; s.meczLive = undefined;
@@ -449,7 +450,9 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   const wielkiMecz = !!opcje?.derby || !!opcje?.puchar; // derby lub puchar — cecha „bigmecz" działa
   // Sędzia + jego TENDENCJA (C2): w meczach gracza obsada jest znana, a surowość pochodzi od KONKRETNEGO arbitra
   // (ten sam sędzia jest konsekwentnie „surowy/kartkowy" albo „pozwala grać"); w meczach tła — losowa. VAR: I–II poziom.
-  const varMecz = s.kluby[dom.klubId].poziom <= 2;
+  // P20: VAR wg rozgrywek meczu (jedna tabela z meczem na żywo — przepisyIfab/var.ts)
+  const varMecz = varWMeczu(s, dom.klubId, opcje?.rozgrywki ?? (opcje?.puchar === "polski" ? "STS Puchar Polski" : opcje?.puchar === "woj" ? "Puchar Polski (ZPN)" : undefined));
+  const kv = `var|${dom.klubId}|${gosc.klubId}|${s.sezon}|${s.kolejka}`, varAnul: { min: number; klubId: string; zid: string; d: DecyzjaVar }[] = [];
   const pObsady = Math.min(s.kluby[dom.klubId].poziom, s.kluby[gosc.klubId].poziom);
   let sedzia: Wynik["sedzia"] | undefined;
   let sedziaSur: number;
@@ -536,7 +539,8 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
           zdarzenia.push({ min: 90, klubId: d.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` });
         }
         // Druga żółta w tym samym meczu = czerwień (pauza 1 mecz) — częściej u surowego arbitra.
-        if (szansa(KK.drugaZolta * zSzczebla(KK.czerwoneSzczebla, pozMeczu) * emo * sedziaSur)) {
+        if (szansa(KK.drugaZolta * zSzczebla(KK.czerwoneSzczebla, pozMeczu) * emo * sedziaSur)
+          && !(varMecz && losVar(`${kv}|2z|${z.id}`, CZESTOSC_VAR.drugaZoltaAnulowana) && varAnul.push({ min: 40 + (h32Syt(`${kv}|2zm|${z.id}`) % 51), klubId: d.klubId, zid: z.id, d: decyzjaVar({ kategoria: "czerwona", powod: "drugaZolta", zmiana: true, skutek: "druga żółta i czerwona anulowane" }) }))) { // P19: OFR
           // RD PZPN art. 63 § 4: po czerwonej za dwie żółte OBIE żółte wliczają się do rejestru; pauza 1 mecz + ewentualne progi.
           { const pd = poDrugiejZoltej(przedK, przedZ); z.kartki = pd.kartki; z.zawieszenie = pd.zawieszenie; }
           kartaM.set(z.id, "czerwona");
@@ -873,25 +877,10 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   ocenDruzyne(pD.naBoisku, gd, gg);
   ocenDruzyne(pG.naBoisku, gg, gd);
 
-  // ——— VAR (C1): tylko Ekstraklasa/I liga/Puchar Polski — zdarzenia opisowe, NIE zmieniają wyniku (spójne z gd/gg). ———
-  if (zZdarzeniami && varMecz && szansa(0.35)) {
-    const opisy = [
-      "sprawdzenie bramki przez VAR — gol uznany",
-      "analiza VAR w polu karnym — bez podyktowania rzutu karnego",
-      "VAR sprawdza możliwy spalony — decyzja boiskowa utrzymana",
-      "interwencja VAR — żółta zamiast czerwonej po powtórce",
-      "VAR potwierdza prawidłową pozycję przy golu",
-    ];
-    const vMin = losInt(10, 90), vKlub = szansa(0.5) ? dom.klubId : gosc.klubId, vOpis = wybierz(opisy);
-    // generator akcji: interwencja powiązana z prawdziwym golem tego meczu (gdy był), inaczej ogólny opis
-    const vg = opisVarTla(s, dom.klubId, gosc.klubId, zdarzenia.filter((e) => e.typ === "gol"), vOpis);
-    const golV = vg ? zdarzenia.find((e) => e.typ === "gol" && e.min === vg.min) : undefined;
-    zdarzenia.push(vg && golV ? { min: vg.min, klubId: golV.klubId, typ: "var", zawodnikId: golV.zawodnikId, opis: vg.opis } : { min: vMin, klubId: vKlub, typ: "var", zawodnikId: "", opis: vOpis });
-  }
   // ——— Doliczony czas (C1): skalowany liczbą goli, kartek, zmian i interwencji VAR; późne gole padają w doliczonym. ———
   let doliczony: Wynik["doliczony"];
   if (zZdarzeniami) {
-    const przerwania = zdarzenia.filter((z) => z.typ !== "gol").length;
+    const przerwania = zdarzenia.filter((z) => z.typ !== "gol" && z.typ !== "var").length; // VAR: czas z protokołu (P19, niżej)
     const d1 = losInt(1, 3);
     const d2 = Math.max(2, Math.min(9, 2 + Math.floor((gd + gg) / 2) + Math.floor(przerwania / 3) + losInt(0, 2)));
     doliczony = [d1, d2];
@@ -944,6 +933,31 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
       const mn = karnyNiewykorzystany(kl); if (mn) wpis(false, mn, `${kl}|n`);
     }
     zdarzenia.push(...nowe);
+  }
+  // ——— P19 (engine/przepisyIfab/var): protokół VAR — tylko „oczywisty i ewidentny błąd”, 4 kategorie, sprawdzenie / przegląd
+  // przy monitorze (OFR) / tylko z wozu; te same częstości co mecz na żywo; czas przeglądów doliczony (Przepis 7.3). Hasz z klucza
+  // meczu (wynik i strumień losowania bez zmian; gole anulowane dopisywane obok uznanych w tym samym udziale co na żywo). ———
+  if (zZdarzeniami && varMecz && doliczony) {
+    const nowe: Zdarzenie[] = [], czas = [0, 0];
+    const dodaj = (min: number, klubId: string, zid: string, d: DecyzjaVar) => { nowe.push({ min, klubId, typ: "var", zawodnikId: zid, opis: d.opis }); czas[min <= 45 ? 0 : 1] += d.doliczone; };
+    for (const a of varAnul) dodaj(a.min, a.klubId, a.zid, a.d);
+    const strzelecAnul = (klubId: string, k: string) => { const xi = [...(klubId === dom.klubId ? pD : pG).naBoisku].filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); return xi.length ? xi[h32Syt(k) % xi.length] : ""; };
+    for (const e of zdarzenia) {
+      const k = `${kv}|${e.typ}|${e.min}|${e.zawodnikId}`;
+      if (e.typ === "gol") {
+        const zAkcji = !/^rzut karny|^rzut wolny|rzucie rożnym/.test(e.opis); // jak na żywo: sprawdzenie i anulowanie przy golach z akcji
+        if (zAkcji && losVar(`${k}|s`, CZESTOSC_VAR.golSprawdzony)) dodaj(e.min, e.klubId, e.zawodnikId, decyzjaVar({ kategoria: "gol", powod: powodNieuznania(`${k}|s`), zmiana: false }));
+        if (zAkcji && losVar(`${k}|a`, ANULOWANE_NA_GOL)) dodaj(3 + (h32Syt(`${k}|am`) % 86), e.klubId, strzelecAnul(e.klubId, `${k}|az`), decyzjaVar({ kategoria: "gol", powod: powodNieuznania(`${k}|a`), zmiana: true }));
+        if (e.opis === "rzut karny") { // karne: wykorzystany + niewykorzystany z modelu P1–P4 (te same klucze)
+          const kl = `ifab|karny|${dom.klubId}|${gosc.klubId}|${s.sezon}|${s.kolejka}|${e.min <= 45 ? 1 : 2}|${e.min}`, mn = karnyNiewykorzystany(kl);
+          for (const [mk, kk] of [[e.min, k], ...(mn ? [[mn, `${k}|n`]] as const : [])] as const)
+            if (losVar(`${kk}|k`, CZESTOSC_VAR.karnyZVar)) dodaj(mk, e.klubId, "", decyzjaVar({ kategoria: "karny", powod: powodKarnego(h32Syt(`${kk}|kr`) % 1000 < 190 ? "reka" : "faul"), zmiana: true, skutek: "rzut karny podyktowany" }));
+        }
+      } else if (e.typ === "zolta" && losVar(`${k}|t`, CZESTOSC_VAR.tozsamosc)) dodaj(e.min, e.klubId, e.zawodnikId, decyzjaVar({ kategoria: "tozsamosc", powod: "tozsamosc", zmiana: true }));
+      else if (e.typ === "czerwona" && !/^druga żółta/.test(e.opis) && losVar(`${k}|c`, CZESTOSC_VAR.czerwonaPoOfr)) dodaj(e.min, e.klubId, e.zawodnikId, decyzjaVar({ kategoria: "czerwona", powod: powodCzerwonejVar(k), zmiana: true, skutek: "czerwona kartka po przeglądzie" }));
+    }
+    zdarzenia.push(...nowe);
+    doliczony[0] = Math.min(9, doliczony[0] + Math.round(czas[0])); doliczony[1] = Math.min(12, doliczony[1] + Math.round(czas[1]));
   }
 
   zdarzenia.sort((a, b) => a.min - b.min);
@@ -1098,6 +1112,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     if (g.asysta && s.zawodnicy[g.asysta]) { if (!wInnymZespole(s.zawodnicy[g.asysta], g.klubId)) s.zawodnicy[g.asysta].asysty++; asyM.set(g.asysta, (asyM.get(g.asysta) ?? 0) + 1); }
   }
   for (const p of m.przepisy ?? []) zdarzenia.push({ min: p.min, klubId: p.klubId, typ: "przepis", zawodnikId: p.zawodnikId, opis: p.opis }); // P1–P4: te same wpisy co mecz symulowany
+  for (const p of m.varZd ?? []) zdarzenia.push({ min: p.min, klubId: p.klubId, typ: "var", zawodnikId: p.zawodnikId, opis: p.opis }); // P19: protokół VAR jak w meczu symulowanym
   const czyste = (zesp: typeof m.dom, stracone: number) => { if (stracone) return; const br = zesp.naBoisku.map((id) => s.zawodnicy[id]).find((z) => z?.poz === "BR"); if (br && !wInnymZespole(br, zesp.klubId)) br.czysteKonta++; };
   czyste(m.dom, m.gg); czyste(m.gosc, m.gd);
   const ocen = (zesp: typeof m.dom, str: number, stra: number) => {

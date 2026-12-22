@@ -742,6 +742,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 9 | Pełny protokół VAR: tylko oczywisty i ewidentny błąd, 4 kategorie (gol, karny, bezpośrednia czerwona, tożsamość), przegląd przy monitorze albo z wozu, czas doliczony; VAR wg rozgrywek (Ekstraklasa, I liga, STS PP od 1/32, UEFA wg rundy, kadry)… | `parytet-trybow (74)` [łańcuch] |
 | 8 | Każdy mecz ma własne ziarno losowania zapisane w grze: po wczytaniu zapisu w trakcie meczu dalszy przebieg jest taki sam, a ten sam mecz wychodzi tak samo w każdej karierze… | `parytet-trybow (74)` [łańcuch] |
 | 6 | Nowe przepisy 2026/27 wynikają z sytuacji meczu: minuta poza boiskiem po opiece po faulu, odliczanie 5 s po aucie i rzucie od bramki, 8 s bramkarza po obronie — także w meczu symulowanym… | `parytet-trybow (74)` [łańcuch] |
 | 7 | Pełna lista powodów kartek: symulowanie, opóźnianie gry, niezachowanie odległości, zdjęcie koszulki po golu, wejście bez zgody sędziego, DOGSO, plucie, obraźliwe słowa… | `parytet-trybow (74)` [łańcuch] |
