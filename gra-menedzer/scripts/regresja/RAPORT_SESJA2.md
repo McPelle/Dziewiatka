@@ -355,3 +355,19 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * Dane klubów: Odra Opole — pierwszy trener z UEFA A w 1. Lidze (wymagana Pro); kluby AI nie mają okresu P.21 → raz sprawdzić dane.
 * `data/noweKluby.ts`: częstość nowych/wycofanych klubów to szacunek (0,9 / 0,6) — pomiar po publikacji list ZPN 2027/28.
 * Wydanie (ekran startowy): budynki w tle sceny stadionu — gołe prostopadłościany (zasada 4).
+
+# Partia 4 (2.1.22) — sekcje parytetu 139, 230–239
+
+## (1) Parytet urazów: mecz symulowany = na żywo
+
+* **Przyczyna:** dwie ścieżki. Symulacja: `meczBaza 0,18 × aura × boisko (murawa, stan płyty, szczebel) × sztab medyczny` na drużynę
+  na mecz. Na żywo: stałe 0,0016 / min (bez boiska i sztabu, inny wybór poszkodowanego — bez „profesjonalisty”, ciężki uraz
+  zawsze 15%), losowanie także w doliczonym czasie, a do tego osobne wstrząśnienia ze zderzeń głowami (lista2Reszta), które
+  w symulacji są typem urazu w tej samej puli.
+* **Pomiar przed (moja uprząż, 300 par na szczebel, ta sama aura):** symulacja wyżej na 8 z 9 szczebli (średnio +0,05;
+  zgodnie z P52 agenta IFAB). **Po (400 par):** różnice −0,04…+0,055, wszystkie w szumie, znaki mieszane.
+* **Zmiana:** nowy `engine/urazyMeczu.ts` (mnożnik meczu, szansa drużyny, szansa na minutę regulaminową, waga poszkodowanego,
+  szansa ciężkiego urazu, stałe zderzeń głowami). `mecz.ts` — 4 wiersze zastąpione wywołaniami (wartości i kolejność losowań
+  bez zmian), `meczNaZywo.ts` — 1 blok, `lista2Reszta/naZywo.ts` — 2 stałe z modułu. Wzorem jest symulacja (kalibrowana);
+  przepis: 2 × 45 min (IFAB, Przepis 7). `KALIBRACJA.urazy.naZywoNaMinute` — już nieużywane (zostawione, plik kalibracji).
+* **Parytet:** 139 (+135 zaktualizowana; 10, 17–21, 129 zielone).

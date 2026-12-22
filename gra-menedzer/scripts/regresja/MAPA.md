@@ -738,6 +738,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.22 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Urazy: mecz oglądany na żywo i mecz symulowany dają tyle samo urazów (jedna ścieżka: boisko, aura, sztab medyczny, wybór poszkodowanego) | `parytet-trybow (139)` [łańcuch] |
+
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 
 | # | Nowość (skrót) | Kontrola |

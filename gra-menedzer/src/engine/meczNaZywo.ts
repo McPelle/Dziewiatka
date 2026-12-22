@@ -41,7 +41,8 @@ import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
-import { losujUraz, mnoznikUrazuWarunkow, ryzykoNawrotu } from "./urazy";
+import { losujUraz, ryzykoNawrotu } from "./urazy";
+import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
@@ -762,8 +763,10 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     // zgubiony but (IFAB 4: gra do najbliższej przerwy w grze) — hasz zamiast losowania, by nie przesuwać strumienia RNG meczu
     if (z.naBoisku.length && u01Sprzetu(`but|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minTxt}|${z.klubId}`) < 0.0007) { const zz = s.zawodnicy[z.naBoisku[h32Sprzetu(`${minTxt}|${z.klubId}`) % z.naBoisku.length]]; if (zz) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: zgubionyBut(zz.nazwisko, `${m.dom.klubId}|${minTxt}|${zz.id}`) }); }
     // urazy
-    if (szansa(KAL.urazy.naZywoNaMinute * mnoznikUrazuWarunkow(m.realizm?.pogoda?.gole, m.realizm?.pogoda?.kontuzje)) && z.naBoisku.length) { // 2.1.21 (sesja 2): aura i boisko jak w zagrajMecz
-      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, m.dom.klubId))!.id, ciezka = szansa(0.15);
+    // 2.1.22 (sesja 2): jedna ścieżka urazów z zagrajMecz (urazyMeczu.ts) — ta sama szansa na mecz (meczBaza × aura × boisko ×
+    // szczebel × sztab medyczny) rozłożona na 90 minut, ten sam wybór poszkodowanego i ta sama szansa ciężkiego urazu
+    if (z.naBoisku.length && minutaRegulaminowa(m.polowa, m.min) && szansa(szansaUrazuNaMinute(szansaUrazuDruzyny(s, z.klubId, mnoznikUrazowMeczu(s, m.dom.klubId, m.gosc.klubId, m.realizm?.pogoda?.gole ?? 1, m.realizm?.pogoda?.kontuzje ?? 1))))) {
+      const id = wybierzZ(s, z.naBoisku, (p) => wagaPoszkodowanego(s, p, m.dom.klubId))!.id, ciezka = szansa(szansaCiezkiegoUrazu(s.zawodnicy[id]));
       const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka, murawa: s.kluby[m.dom.klubId]?.murawa }); // 2.1.21: murawa gospodarza jak w zagrajMecz
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });
