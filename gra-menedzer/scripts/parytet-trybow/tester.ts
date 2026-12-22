@@ -3810,6 +3810,8 @@ async function sekcja100HalaSesja3() {
       for (let d = 1; d <= 31; d++) for (const m of ["07", "08"]) { const p = FP.pogodaPlazy(s, `2027-${m}-${String(d).padStart(2, "0")}`); if (p.burza) burze++; if (p.napoj) upaly++; }
       const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const mb = FP.symulujMecz(s, B, 0, B.terminarz[0][0][0], B.terminarz[0][0][1]); const W = FP.relacjaMeczu(s, B, 0, mb);
       ok(burze > 0 && burze < 15 && upaly > 0 && W.some((x: any) => /Pogoda: \d+ °C/.test(x.tekst)) && W[W.length - 1].tekst.includes(`${mb.ga}:${mb.gb}`), `P139 — pogoda na plaży: lipiec–sierpień ${burze} dni z burzą (przerwa i wznowienie), ${upaly} upalnych (przerwa na napój); w relacji meczu; wynik bez zmian`); }
+    { const P12 = FP.sprawdzProtokol("plaza", zp(12)), P13 = FP.sprawdzProtokol("plaza", zp(13));
+      ok(P12.ok && P12.rezerwowi.length === 7 && !P13.ok && !FP.sprawdzProtokol("plaza", zp(2)).ok && FP.kadraPlazyOk(24, 3).ok && !FP.kadraPlazyOk(25, 0).ok && !FP.kadraPlazyOk(20, 4).ok, "P140 — protokół plaży 3–12 (5 + 7 rezerwowych), kadra do 24, w sezonie najwyżej 3 spoza klubu"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

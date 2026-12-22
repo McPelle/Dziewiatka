@@ -220,3 +220,16 @@ export const uzupelnienie = (sekundOdKartki: number, golRywala: boolean) => golR
 
 // ——— P139: pogoda na plaży — opis w Zasadach (logika: nawierzchnia.ts → pogodaPlazy) ———
 dodaj({ kod: "P139", dysc: "plaza", tresc: "Pogoda na plaży: o tym, czy da się grać, decydują sędziowie — burza przerywa mecz, który wznawia się po jej przejściu; w upale regulamin może dać przerwę na napój do 1 minuty w każdej tercji." });
+
+// ——— P140: protokół meczu plażowego ———
+// Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.1–3.2: 5 zawodników (w tym bramkarz), mecz nie rusza przy mniej niż 3; zmiany bez
+// limitu, w rozgrywkach oficjalnych najwyżej 7 rezerwowych (12). Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29): art. 6 ust. 8 — w protokole
+// 3–12 zawodników i 4 osoby towarzyszące; ust. 10 — protokół 45 minut przed meczem; ust. 3–4 — kadra zgłoszona do 24 zawodników, w trakcie sezonu
+// do 3 spoza klubu (oraz młodzież klubu) w limicie 24; ust. 12 — mecz nie rozpoczyna się ani nie jest kontynuowany przy mniej niż 3 zawodnikach.
+export const KADRA_PLAZY = { kadraMax: 24, dopisaniSpozaKlubu: 3, osobTowarzyszacych: 4, protokolMinutPrzed: 45 };
+dodaj({ kod: "P140", dysc: "plaza", tresc: "Protokół meczu plażowego: od 3 do 12 zawodników (5 na boisku, do 7 rezerwowych) i 4 osoby towarzyszące, oddany 45 minut przed meczem; zmiany bez limitu. Kadra drużyny na sezon — do 24 zawodników, w trakcie sezonu można dopisać najwyżej 3 spoza klubu." });
+export function kadraPlazyOk(zgloszonych: number, dopisanychSpozaKlubu: number): { ok: boolean; powod: string } {
+  if (zgloszonych > KADRA_PLAZY.kadraMax) return { ok: false, powod: `kadra ponad ${KADRA_PLAZY.kadraMax}` };
+  if (dopisanychSpozaKlubu > KADRA_PLAZY.dopisaniSpozaKlubu) return { ok: false, powod: `w sezonie najwyżej ${KADRA_PLAZY.dopisaniSpozaKlubu} zawodników spoza klubu` };
+  return { ok: true, powod: "kadra zgodna z regulaminem" };
+}

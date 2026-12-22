@@ -367,3 +367,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** burza nie prowadzi do przełożenia meczu (zawsze wznowienie) — upraszczenie.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P140 — protokół meczu plażowego
+- **Zrobione:** KADRA_PLAZY, kadraPlazyOk, protokół plaży w sprawdzProtokol, przepis w Zasadach; test w sekcji 100.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepis 3; PZPN II/29 z 19.02.2026 art. 6.
+- **Model gry:** —
+- **Ryzyka:** składy drużyn rywali nie są modelowane imiennie.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

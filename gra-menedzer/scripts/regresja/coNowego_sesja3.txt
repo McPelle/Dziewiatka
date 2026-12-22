@@ -48,3 +48,4 @@ Hala i plaża: w rzutach karnych strzelają wszyscy uprawnieni po kolei — nikt
 Plaża: po czerwonej kartce drużyna gra 2 minuty w osłabieniu, a przy trzech wykluczonych naraz mecz jest przerywany walkowerem.
 Plaża: na zjeździe grasz dzień po dniu — z każdym meczem jesteś bardziej zmęczony i trudniej o dobrą ocenę.
 Plaża: pogoda ma znaczenie — w upale są przerwy na picie, a burza przerywa mecz, dopóki nie przejdzie.
+Plaża: w protokole meczu jest od 3 do 12 zawodników, zmiany są bez limitu, a kadra na sezon liczy najwyżej 24 osoby.
