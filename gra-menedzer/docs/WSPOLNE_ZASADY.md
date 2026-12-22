@@ -74,3 +74,4 @@ D12. Cała gra wg oficjalnych przepisów; NIC NIE ZMYŚLAMY; źródła w README,
 D13. 4 kariery 1:1, jeden organizm; sesje współpracują, zgłaszają i poprawiają cudze błędy (§6); nikt nie robi „swojej wersji”.
 D14. Wszystkie 220 punktów listy muszą wejść do gry; potem etapy do 3.02 i wszystko nowe — pełne obroty.
 D15. Jakość sprawdzana zrzutami przed pokazaniem graczowi; poprawiamy do skutku.
+D16. RAZ A PORZĄDNIE (gracz 22.12): grafika, silnik i mechanika od razu na 100–200%, jak w nowszych filmach — bez „wersji roboczych” do poprawiania później. Lepiej więcej pracy teraz niż przeróbki. Przed każdym pushem grafiki: porównanie obok siebie z odpowiednim ujęciem W1–W20 (FILMY_ANALIZA) + kontrola kanciastości z każdej strony i z każdej odległości; nie dorównuje → nie wypychasz, poprawiasz dalej. Nic kwadratowego nigdy nie trafia do gałęzi.
