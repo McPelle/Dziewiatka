@@ -2957,6 +2957,36 @@ async function sekcja2122Spikerzy() {
     ok(wp.some((t) => /krok 2/.test(t)), "raport po meczu: procedura (krok 2) — wspólny dla meczu symulowanego i na żywo (rozliczBezpieczenstwo w sezonie)");
     ok(/rozliczBezpieczenstwo\(s, kd, kg, widzowie, [^)]*incLive\)/.test(czytaj("src/engine/sezon.ts")) && /komunikatyBezpieczenstwa\(s, \{/.test(czytaj("src/ui/three/Mecz3D.tsx")), "jedna ścieżka: incydenty z meczu na żywo i z symulacji → ten sam rozrachunek; spiker w 3D mówi te same komunikaty");
   }
+  { // 2.1.18 (zad. 5): krok 3 procedury UEFA i wynik przerwanego meczu — UEFA DR art. 27; PZPN: krok 3 bez reguły wyniku → najwyżej krok 2
+    const P = SP.PRZEPISY_SPIKERA as Record<string, { tresc: string; zrodlo: string }>;
+    const inc = (min: number, sektor: "gospodarzy" | "gosci", opanowany = false) => ({ typ: "transparent", min, sektor, opis: "x", opanowany, dyskryminacja: true });
+    const dwa = [inc(30, "gosci"), { typ: "race", min: 41, sektor: "gospodarzy", opis: "r", opanowany: false }, inc(62, "gosci")];
+    const LM = { nazwa: "Liga Mistrzów — faza ligowa" };
+    const wyniki: string[] = [];
+    for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const sw = JSON.parse(JSON.stringify(sw0)) as any; const ids = Object.keys(sw.kluby).sort(); const [d, g] = [ids[0], ids[1]];
+      const pr = SP.przebiegProcedury(sw, { poziom: 1, puchar: LM, dom: d, gosc: g }, dwa as any);
+      const k3 = SP.zakonczenieKrokiem3(sw, { poziom: 1, puchar: LM, dom: { klubId: d }, gosc: { klubId: g }, incydenty: dwa as any, gd: 1, gg: 2 });
+      const pzp = (() => { for (let p = 1; p <= sw.ligi.length; p++) if (SP.podstawaProcedury(sw, p) === "pzpn") return p; return 0; })();
+      const prP = SP.przebiegProcedury(sw, { poziom: pzp, dom: d, gosc: g }, dwa as any);
+      const k3P = SP.zakonczenieKrokiem3(sw, { poziom: pzp, dom: { klubId: d }, gosc: { klubId: g }, incydenty: dwa as any, gd: 1, gg: 2 });
+      ok(pr.map((x) => x.krok).join() === "2,3" && pr[1].odpowiada === "gosci" && !!k3 && k3.gd === 3 && k3.gg === 0 && k3.min === 62 && /krok 3/.test(SP.opisProcedury(pr[1])), `${tryb}: UEFA — nieopanowane okrzyki po wznowieniu gry → krok 3, mecz zakończony; kibice gości → goście przegrywają walkowerem 3:0 (UEFA DR art. 27 ust. 1, 4a)`);
+      ok(!!pzp && prP.map((x) => x.krok).join() === "2,2" && !k3P, `${tryb}: 1.–3. Liga — bez kroku 3 (wynik przerwanego meczu rozstrzyga organ dyscyplinarny, RD art. 67 — brak reguły w źródle), wynik z boiska zostaje`);
+      wyniki.push(JSON.stringify([pr, k3, prP]));
+    }
+    ok(wyniki.length === 2 && wyniki[0] === wyniki[1], "krok 3 i walkower — wynik deterministyczny, ten sam w świecie menedżera i zawodnika (1:1)");
+    const w1 = SP.walkowerUefa(0, 4, "gospodarzy"), w2 = SP.walkowerUefa(2, 1, "gospodarzy"), w3 = SP.walkowerUefa(5, 0, "gosci"), w4 = SP.walkowerUefa(1, 1, "gosci");
+    ok(w1.gd === 0 && w1.gg === 4 && w2.gd === 0 && w2.gg === 3 && w3.gd === 5 && w3.gg === 0 && w4.gd === 3 && w4.gg === 0, "art. 27 ust. 4a: 0:3 dla odpowiedzialnego, chyba że wynik z boiska jest dla niego gorszy (0:4 zostaje, 2:1 → 0:3, goście 0:5 zostaje, 1:1 → 3:0)");
+    const sw = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const ids = Object.keys(sw.kluby).sort();
+    const opanowane = SP.przebiegProcedury(sw, { poziom: 1, puchar: LM, dom: ids[0], gosc: ids[1] }, [inc(20, "gosci"), inc(50, "gosci", true)] as any);
+    const kom = SP.komunikatyBezpieczenstwa(sw, { typ: "transparent", opanowany: false, dyskryminacja: true, poKroku2: true, sektor: "gosci", poziom: 1, puchar: LM, klucz: "k3", nr: 0 });
+    ok(opanowane.map((x) => x.krok).join() === "2,1" && kom.przepisy.includes("uefaWalkower") && /zakończony/.test(kom.teksty.join(" ")) && /art\. 27/.test(P.uefaWalkower.zrodlo), "po kroku 2 okrzyki opanowane → krok 1 (mecz trwa); krok 3: spiker ogłasza zakończenie, skutek z przepisu (UEFA DR art. 14 ust. 4, art. 27)");
+    const MN = czytaj("src/engine/meczNaZywo.ts"), GR = czytaj("src/engine/generatorPucharowEuropejskich/gra.ts"), BZ = czytaj("src/engine/bezpieczenstwo.ts");
+    ok(/zakonczenieKrokiem3\(s, m\)/.test(MN) && /m\.koniec = true; m\.krok3/.test(MN) && /zakonczenieKrokiem3\(s, live!\)/.test(GR) && /przebiegProcedury\(s, \{ poziom: kd\.poziom/.test(BZ), "oba silniki: mecz na żywo kończy się krokiem 3, rozliczenie meczu UEFA bierze wynik z tej samej funkcji; symulacja ligi — ten sam przebieg procedury");
+    // Dz.U. 2026 poz. 875 (od 1.01.2027): w ustawie o bezpieczeństwie imprez masowych zmienia art. 25a, 26, 29a, 31, 32 i art. 58 ust. 1
+    // (imprezy artystyczno-rozrywkowe) — żaden z przepisów katalogu spikera (art. 34, 34a, 54, 57a, 59, 60, 61) się nie zmienia
+    ok(Object.values(P).every((x) => !/art\. (25a|26|29a|31|32|58)\b/.test(x.zrodlo)) && /poz\. 875/.test(czytaj("src/engine/spiker/README.md")), "katalog po 1.01.2027 bez zmian: Dz.U. 2026 poz. 875 nie zmienia art. 34, 34a, 54, 57a, 59–61 (zmienia art. 58 ust. 1 — poza katalogiem)");
+  }
   // spiker zależy tylko od danych świata (rejestr ludzi świata), nie od trybu: ten sam rejestr → ci sami spikerzy w obu trybach
   const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); zm2.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy));
   const wsp = Object.keys(zm2.kluby).filter((id) => (swiatMenedzera() as any).kluby[id]).sort().slice(0, 60);
