@@ -743,14 +743,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
 | 1 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
-| 2 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
-| 3 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
-| 4 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
-| 5 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
-| 6 | Hala: Puchar Polski w futsalu — puchary ZPN, I runda, 1/32 … finał (losowania wg regulaminu, dwumecze 1/2 i finału 1 i 3 maja), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
-| 7 | Plaża: Puchar Polski w piłce nożnej plażowej — turniej (grupy 3/2/1 pkt, ćwierćfinały, finał, mecz o 3. miejsce), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
-| 8 | Wróciły prawdziwe flagi kibiców (np. Arka „HFA”) zdjęte przez filtr napisów — oryginalne nazwy grup, nasz rysunek; oba tryby… | `parytet-trybow (72)` [łańcuch]; `paczka-p2 (40)` [łańcuch]; `inwentarz` [wszystkie.sh] |
-| 9 | Herb każdej drużyny w każdym widoku (rezerwy = herb 1. drużyny, kluby UEFA, reprezentacje); odznaka 3D bez pustych klatek… | `parytet-trybow (72)` [łańcuch]; `herby-audyt` [wszystkie.sh] |
+| 1 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
+| 2 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
+| 3 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
+| 4 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
+| 5 | Hala: Puchar Polski w futsalu — puchary ZPN, I runda, 1/32 … finał (losowania wg regulaminu, dwumecze 1/2 i finału 1 i 3 maja), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
+| 6 | Plaża: Puchar Polski w piłce nożnej plażowej — turniej (grupy 3/2/1 pkt, ćwierćfinały, finał, mecz o 3. miejsce), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
+| 7 | Wróciły prawdziwe flagi kibiców (np. Arka „HFA”) zdjęte przez filtr napisów — oryginalne nazwy grup, nasz rysunek; oba tryby… | `parytet-trybow (72)` [łańcuch]; `paczka-p2 (40)` [łańcuch]; `inwentarz` [wszystkie.sh] |
+| 8 | Herb każdej drużyny w każdym widoku (rezerwy = herb 1. drużyny, kluby UEFA, reprezentacje); odznaka 3D bez pustych klatek… | `parytet-trybow (72)` [łańcuch]; `herby-audyt` [wszystkie.sh] |
+| 9 | Komentarz: na każdym meczu duet — sprawozdawca i ekspert (wymyśleni Polacy, stałe DNA i charakter), rozmowa, napisy z oznaczeniem mówiącego, dwa profile głosu… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
+| 10 | Komentarz: profile transmisji (lokalna, regionalna, rezerwy, liga zawodowa, puchar wojewódzki i krajowy, UEFA, kadra, młodzież, hala, plaża); komentatorzy wg szczebla z nazwy ligi i struktury województwa… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
 
 ## 2.1.16 (20.12.2026)
 

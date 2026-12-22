@@ -9,7 +9,7 @@ import { czyWyciszony } from "../three/dzwiek";
 import { wyciszonyMecz } from "../dzwiek/dzwiekMeczu";
 import type { Wypowiedz } from "./komentator";
 import { tempoKomentarza } from "./ustawienia";
-import { parametryWypowiedzi, wybierzGlos, type OcenaGlosu } from "./wyborGlosu";
+import { glosyDuetu, parametryWypowiedzi, wybierzGlos, type OcenaGlosu } from "./wyborGlosu";
 
 let ocena: OcenaGlosu<SpeechSynthesisVoice> | null | undefined;
 const synteza = () => (typeof window !== "undefined" ? window.speechSynthesis : undefined);
@@ -23,6 +23,13 @@ export function glosKomentatora(): OcenaGlosu<SpeechSynthesisVoice> | null | und
   return ocena;
 }
 if (typeof window !== "undefined" && window.speechSynthesis) { try { window.speechSynthesis.addEventListener?.("voiceschanged", () => { ocena = undefined; }); } catch { /* */ } }
+/** Głos systemowy mówiącego z duetu (K1): sprawozdawca — najlepszy, ekspert — drugi równie dobry albo ten sam. */
+function glosMowcy(w: Wypowiedz): OcenaGlosu<SpeechSynthesisVoice> | null {
+  const sy = synteza(); if (!sy) return null;
+  const pary = glosyDuetu(sy.getVoices());
+  if (!pary) return glosKomentatora() ?? null;
+  return pary[w.osoba?.mowa.glos === 1 ? 1 : 0];
+}
 /** Czy jest czym mówić: głos systemowy po polsku albo pobrane głosy neuronowe. */
 export const glosKomentatoraDostepny = () => glosyAktywne() || !!glosKomentatora() || glosKomentatora() === undefined && !!synteza();
 /** Opis do ustawień: nazwa i ocena głosu. */
@@ -41,8 +48,11 @@ class KolejkaGlosu {
   powiedz(w: Wypowiedz) {
     if (czyWyciszony() || wyciszonyMecz()) return;
     if (this.mowi && w.prio >= 9 && this.mowi.prio < w.prio) this.przerwij(); // gol przerywa drobiazg
-    this.kolejka.push(w); this.kolejka.sort((a, b) => b.prio - a.prio || a.t - b.t);
-    if (this.kolejka.length > 2) this.kolejka.length = 2; // dwie czekające — reszta i tak byłaby spóźniona
+    // K1: rozmowa duetu idzie w kolejności czasu (pytanie przed odpowiedzią); tylko najważniejsze chwile (≥ 9) wskakują na początek
+    this.kolejka.push(w); this.kolejka.sort((a, b) => Number(b.prio >= 9) - Number(a.prio >= 9) || a.t - b.t);
+    while (this.kolejka.length > 3) { // trzy czekające — reszta i tak byłaby spóźniona; wypada najmniej ważna
+      let min = 0; this.kolejka.forEach((x, i) => { if (x.prio < this.kolejka[min].prio) min = i; }); this.kolejka.splice(min, 1);
+    }
     this.dalej();
   }
   private dalej() {
@@ -53,10 +63,12 @@ class KolejkaGlosu {
     this.mowi = w; mowienieKomentatora(true);
     const koniec = () => { if (this.mowi !== w) return; this.mowi = null; if (this.straznik) clearTimeout(this.straznik); this.straznik = null; this.dalej(); };
     // strażnik: Chrome/Android potrafi nie wysłać onend — koniec po szacowanym czasie wypowiedzi
-    const p = parametryWypowiedzi(glosKomentatora() ?? null, w.emocja, tempoKomentarza());
+    const g = glosMowcy(w), mowa = w.osoba?.mowa;
+    const p = parametryWypowiedzi(g, w.emocja, tempoKomentarza(), mowa);
     this.straznik = setTimeout(koniec, 900 + (w.tekst.length * 72) / p.rate);
-    if (glosyAktywne()) { mow(w.tekst, "komentator", { kto: "komentator-meczu", plec: "M", emocje: w.emocja, przerwij: false, intonacja: { tempo: (p.rate - 1) * 0.5 } }); return; }
-    const sy = synteza(), g = glosKomentatora();
+    // głosy neuronowe: stały profil osoby z jej id i DNA (dwie osoby duetu — dwa różne głosy generatora)
+    if (glosyAktywne()) { mow(w.tekst, "komentator", { kto: w.osoba?.id ?? "komentator-meczu", dna: w.osoba?.dna, wiek: w.osoba?.wiek, plec: w.osoba?.plec ?? "M", emocje: w.emocja, przerwij: false, intonacja: { tempo: (p.rate - 1) * 0.5 } }); return; }
+    const sy = synteza();
     if (!sy || !g) { koniec(); return; }
     try {
       const u = new SpeechSynthesisUtterance(w.tekst);

@@ -79,7 +79,7 @@ let wszystkie = 0, rozne = new Set<string>();
 for (const ziarno of [1, 2, 3, 4, 5, 6, 7, 8]) {
   const { wyp, k, gole, czerwone, karne, czas } = mecz(ziarno);
   const kat = (c: string) => wyp.filter((w) => w.kat === c).length;
-  const golKat = ["gol", "golBez", "golGlowka", "golDaleko", "golKarny", "dublet", "hattrick"].reduce((s, c) => s + kat(c), 0);
+  const golKat = ["gol", "golBez", "golGlowka", "golDaleko", "golKarny", "dublet", "hattrick", "golKrzyk", "golSwoi", "golGosciChlodno"].reduce((s, c) => s + kat(c), 0);
   ok(golKat === gole, `ziarno ${ziarno}: każdy gol skomentowany (${golKat}/${gole})`);
   ok(kat("czerwona") === czerwone, `ziarno ${ziarno}: czerwone kartki (${kat("czerwona")}/${czerwone})`);
   ok(kat("karny") === karne, `ziarno ${ziarno}: rzuty karne (${kat("karny")}/${karne})`);
@@ -91,6 +91,7 @@ for (const ziarno of [1, 2, 3, 4, 5, 6, 7, 8]) {
   // bez powtórek w oknie 30 wypowiedzi
   let powt = 0;
   wyp.forEach((w, i) => { if (wyp.slice(Math.max(0, i - 30), i).some((x) => x.tekst === w.tekst)) powt++; });
+  if (powt) wyp.forEach((w, i) => { if (wyp.slice(Math.max(0, i - 30), i).some((x) => x.tekst === w.tekst)) console.log("    powt:", w.kat, w.tekst); });
   ok(powt === 0, `ziarno ${ziarno}: brak powtórzeń w oknie 30 zdań (powtórzeń: ${powt})`);
   // tempo: nie zagaduje
   const sr = czas / 1000 / Math.max(1, wyp.length);
