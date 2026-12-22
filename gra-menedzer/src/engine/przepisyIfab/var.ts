@@ -94,7 +94,9 @@ export function powodCzerwonejVar(klucz: string): PowodVar { return wazony(`${kl
 /** Częstości interwencji (te same w obu silnikach; meczNaZywo ma je od łatki 1.17 — tu jedno źródło). Gol anulowany
  *  (0,07 bramek z VAR), sprawdzenie uznanego gola (0,25), karny po interwencji VAR (0,28), druga żółta anulowana (0,06),
  *  pomyłka tożsamości (0,02 żółtych) — MODEL GRY. Bezpośrednia czerwona po przeglądzie przy monitorze (0,25) — MODEL GRY. */
-export const CZESTOSC_VAR = { golAnulowany: 0.07, golSprawdzony: 0.25, karnyZVar: 0.28, drugaZoltaAnulowana: 0.06, tozsamosc: 0.02, czerwonaPoOfr: 0.25 } as const;
+export const CZESTOSC_VAR = { golAnulowany: 0.07, golSprawdzony: 0.25, karnyZVar: 0.28, drugaZoltaAnulowana: 0.06, tozsamosc: 0.02, czerwonaPoOfr: 0.25,
+  /** sytuacje sporne w polu karnym bez gwizdka (na mecz; kalibracja z meczu na żywo: generatorAkcji/sporne) — sprawdzenie / karny odwołany po OFR */
+  sporneSprawdzenie: 0.37, sporneOdwolany: 0.07 } as const;
 /** Mecz symulowany: anulowane gole dopisywane na każdy uznany (0,07 / 0,93 — ten sam udział co na żywo). */
 export const ANULOWANE_NA_GOL = CZESTOSC_VAR.golAnulowany / (1 - CZESTOSC_VAR.golAnulowany);
 export function losVar(klucz: string, p: number): boolean { return u(klucz) < p; }

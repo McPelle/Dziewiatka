@@ -562,7 +562,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const linieSp = linieSpalonego(SZ); scena.add(linieSp.grupa); let spalT = 0;
     // monitor VAR przy linii (Ekstraklasa / I liga) — przegląd OFR przy anulowanym golu. Sami sędziowie VAR/AVAR od 2026/27 pracują
     // w centrum VAR PZPN w Warszawie — przy stadionie nie ma wozu ani stanowiska VAR, tylko ten monitor (obszar przeglądu sędziego).
-    const monitorVar = m.var ? (() => { const g = new THREE.Group(); const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), new THREE.MeshLambertMaterial({ color: 0x222222 })); st.position.y = 0.65; g.add(st); const ek = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), new THREE.MeshBasicMaterial({ color: 0x1a3a6a })); ek.position.set(0, 1.45, -0.04); ek.rotation.x = -0.2; g.add(ek); g.position.set(4, 0, SZ / 2 + 1.6); g.rotation.y = Math.PI; scena.add(g); return g; })() : undefined;
+    // m.var ustalany z rozgrywek w 1. minucie (przepisyIfab/var) — monitor budowany zawsze, widoczny wg bieżącego m.var (pętla)
+    const monitorVar = (() => { const g = new THREE.Group(); const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), new THREE.MeshLambertMaterial({ color: 0x222222 })); st.position.y = 0.65; g.add(st); const ek = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), new THREE.MeshBasicMaterial({ color: 0x1a3a6a })); ek.position.set(0, 1.45, -0.04); ek.rotation.x = -0.2; g.add(ek); g.position.set(4, 0, SZ / 2 + 1.6); g.rotation.y = Math.PI; g.visible = !!m.var; scena.add(g); return g; })();
     const linieVar = [0x3aa0ff, 0xff3b30].map((c) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, SZ), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false })); l.rotation.x = -Math.PI / 2; l.position.y = 0.03; l.visible = false; scena.add(l); return l; });
     const kartka = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: 0xffd600, side: THREE.DoubleSide }));
     kartka.visible = false; wDloni(sedzia, 0, kartka, 0.1); // kartka w prawej dłoni sędziego
@@ -1317,7 +1318,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (limit30 && performance.now() - ostatni < 1000 / 30 - 4) return;
       const teraz = performance.now(); const dtReal = Math.min(1, (teraz - ostatni) / 1000); ostatni = teraz; zapisKlatki(teraz);
       if (!stan.current.aktywny) return; // przerwa z szatnią 3D — jedna scena WebGL naraz
-      aktualizujOpaski(); aktualizujWstrzasnienia(dtReal);
+      aktualizujOpaski(); aktualizujWstrzasnienia(dtReal); monitorVar.visible = !!m.var;
       let dt = Math.min(studio?.dtMaks ?? 0.05, dtReal); czas += dt; klatkaNr++; // studio: większy krok przy programowym renderze (zrzuty z gry, nie z tunelu)
       // auto-jakość z prawdziwego czasu klatki: najpierw głębia ostrości, potem bloom, cienie i rozdzielczość; z histerezą w górę
       fpsAcc += dtReal; fpsN++;
@@ -2069,7 +2070,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         let vSedz = 0;
         // sędzia w systemie diagonalnym (lewa przekątna): 12–20 m od piłki, z boku akcji, po stronie przeciwnej do asystenta tej połowy
         { const stronaD = bx < 0 ? -1 : 1; let tx = Math.max(-DL / 2 + 3, Math.min(DL / 2 - 3, bx - Math.sign(bx || 1) * Math.min(10, Math.abs(bx) * 0.4) )), tzS = Math.max(-SZ / 2 + 2.5, Math.min(SZ / 2 - 2.5, bz + stronaD * 11));
-          if (varT > 1 && monitorVar) { tx = monitorVar.position.x - 0.8; tzS = monitorVar.position.z - 0.8; } // OFR: sędzia biegnie do monitora przy linii
+          if (varT > 1 && m.var) { tx = monitorVar.position.x - 0.8; tzS = monitorVar.position.z - 0.8; } // OFR: sędzia biegnie do monitora przy linii
           tmp.set(tx - sedzia.g.position.x, 0, tzS - sedzia.g.position.z); const ds = tmp.length();
           const vS = ds > 0.3 ? Math.min(ds, 7 * Math.max(dt * (sp > 0 ? 0.25 : 0), dtg)) : 0;
           if (vS > 0) sedzia.g.position.add(tmp.normalize().multiplyScalar(vS));

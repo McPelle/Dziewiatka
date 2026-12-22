@@ -1,4 +1,7 @@
 import { sedziaOdsuniety } from "./wydzialGier";
+import { planZmian } from "./silnikSymulacja/planZmian";
+import { minutyZZdarzen, ustalDoliczony } from "./przepisyIfab/doliczony"; // Przepis 7.3 — jedna tabela z meczem na żywo
+import { CZAS_VAR } from "./przepisyIfab/var";
 import { ANULOWANE_NA_GOL, CZESTOSC_VAR, decyzjaVar, losVar, powodCzerwonejVar, powodKarnego, powodNieuznania, varWMeczu, type DecyzjaVar } from "./przepisyIfab/var"; // P19 + P20
 import { bazaKlubuPrzyWystepie } from "./statyKlubowe";
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
@@ -632,7 +635,7 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
       }
     }
     // 2) plan zmian: ile wykorzysta trener (centralne ligi ~3–5, niższe częściej komplet, zmiany powrotne — rotacja)
-    const plan = rz.powrotne ? losInt(5, 9) : rz.limit >= 7 ? losInt(3, rz.limit) : losInt(Math.max(2, rz.limit - 2), rz.limit);
+    const plan = planZmian(rz.limit, rz.powrotne); // P114/P52: ta sama reguła co trener AI na żywo
     const polowi = () => linia.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && !kontuzjowani.includes(z.id) && (rz.powrotne || d.sklad.includes(z.id))); // wprowadzonego rezerwowego się nie zdejmuje (poza zmianami powrotnymi)
     // w przerwie: niższe ligi częściej (rotacja amatorów), wyżej — za zawodnika z żółtą kartką lub słabego
     const wPrzerwie = poziomD >= 6 ? (szansa(0.55) ? losInt(1, rz.powrotne ? 3 : 2) : 0) : szansa(0.3) ? 1 : 0;
@@ -877,12 +880,14 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   ocenDruzyne(pD.naBoisku, gd, gg);
   ocenDruzyne(pG.naBoisku, gg, gd);
 
-  // ——— Doliczony czas (C1): skalowany liczbą goli, kartek, zmian i interwencji VAR; późne gole padają w doliczonym. ———
+  // ——— Doliczony czas (Przepis 7.3): z tych samych zdarzeń i tą samą tabelą co mecz na żywo (przepisyIfab/doliczony);
+  // wstępny — do minut przepisów i goli „90+N”, ostateczny po dopisaniu zdarzeń przepisów i VAR (niżej). ———
   let doliczony: Wynik["doliczony"];
+  const rDol: [number, number] = [0, 0];
   if (zZdarzeniami) {
-    const przerwania = zdarzenia.filter((z) => z.typ !== "gol" && z.typ !== "var").length; // VAR: czas z protokołu (P19, niżej)
-    const d1 = losInt(1, 3);
-    const d2 = Math.max(2, Math.min(9, 2 + Math.floor((gd + gg) / 2) + Math.floor(przerwania / 3) + losInt(0, 2)));
+    rDol[0] = los(0.3, 1.2); rDol[1] = los(0.3, 1.2);
+    const sm = minutyZZdarzen(zdarzenia);
+    const d1 = ustalDoliczony(sm[0], rDol[0]), d2 = ustalDoliczony(sm[1], rDol[1]);
     doliczony = [d1, d2];
     for (const z of zdarzenia) if (z.typ === "gol" && z.min >= 86 && szansa(0.5)) z.min = 90 + losInt(1, d2); // „90+N"
   }
@@ -942,6 +947,12 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
     const dodaj = (min: number, klubId: string, zid: string, d: DecyzjaVar) => { nowe.push({ min, klubId, typ: "var", zawodnikId: zid, opis: d.opis }); czas[min <= 45 ? 0 : 1] += d.doliczone; };
     for (const a of varAnul) dodaj(a.min, a.klubId, a.zid, a.d);
     const strzelecAnul = (klubId: string, k: string) => { const xi = [...(klubId === dom.klubId ? pD : pG).naBoisku].filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); return xi.length ? xi[h32Syt(k) % xi.length] : ""; };
+    // sytuacje sporne bez gwizdka (apel o karnego, ręka) — te same częstości co na żywo (sprawdzenie albo karny odwołany po OFR)
+    for (let i = 0; i < 3; i++) for (const [rodz, p] of [["s", CZESTOSC_VAR.sporneSprawdzenie], ["o", CZESTOSC_VAR.sporneOdwolany]] as const) {
+      const k = `${kv}|sp|${rodz}|${i}`; if (!losVar(k, p / 3)) continue;
+      const j = h32Syt(`${k}|d`) & 1, kl = j ? gosc.klubId : dom.klubId;
+      dodaj(3 + (h32Syt(`${k}|m`) % 86), kl, strzelecAnul(kl, `${k}|z`), decyzjaVar({ kategoria: "karny", powod: rodz === "o" ? "karnyOdwolany" : "faulWPolu", zmiana: rodz === "o", skutek: rodz === "o" ? "karny odwołany" : undefined }));
+    }
     for (const e of zdarzenia) {
       const k = `${kv}|${e.typ}|${e.min}|${e.zawodnikId}`;
       if (e.typ === "gol") {
@@ -957,7 +968,6 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
       else if (e.typ === "czerwona" && !/^druga żółta/.test(e.opis) && losVar(`${k}|c`, CZESTOSC_VAR.czerwonaPoOfr)) dodaj(e.min, e.klubId, e.zawodnikId, decyzjaVar({ kategoria: "czerwona", powod: powodCzerwonejVar(k), zmiana: true, skutek: "czerwona kartka po przeglądzie" }));
     }
     zdarzenia.push(...nowe);
-    doliczony[0] = Math.min(9, doliczony[0] + Math.round(czas[0])); doliczony[1] = Math.min(12, doliczony[1] + Math.round(czas[1]));
   }
 
   zdarzenia.sort((a, b) => a.min - b.min);
@@ -1041,6 +1051,10 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   // Obsada sędziowska (sedzia) policzona na początku meczu — patrz C2 wyżej.
   if (obserwatorzyMeczu.length || sluchaczeMeczu.length) for (const f of [...obserwatorzyMeczu, ...sluchaczeMeczu]) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku }, s, puchar: !!opcje?.puchar });
   statystykiSzybkiegoMeczu(s, { dom, gosc, gd, gg, zdarzenia, liniaD: pD.linia, liniaG: pG.linia, naBoiskuD: pD.naBoisku, naBoiskuG: pG.naBoisku, asysty: asyM, puchar: opcje?.puchar, xg: [lamD, lamG] }); // statystyki ligowe: minuty, oceny, kartki wg rozgrywek (engine/statystykiLigowe)
+  if (zZdarzeniami && doliczony) { // ostateczny doliczony: wszystkie zdarzenia (także przepisy 2026/27 i protokół VAR) — jak dolicz() na żywo
+    const varCzas = (e: Zdarzenie) => /: sprawdzenie/.test(e.opis) ? CZAS_VAR.sprawdzenie : /\(OFR\)/.test(e.opis) ? CZAS_VAR.OFR : /^VAR · /.test(e.opis) ? CZAS_VAR.tylkoVAR : 0;
+    const sm = minutyZZdarzen(zdarzenia, varCzas); doliczony = [Math.max(doliczony[0], ustalDoliczony(sm[0], rDol[0])), Math.max(doliczony[1], ustalDoliczony(sm[1], rDol[1]))];
+  }
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
