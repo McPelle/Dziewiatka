@@ -41,3 +41,4 @@ export { przeniesienieNa11 } from "./przeniesienie";
 export { urazNawierzchni, temperaturaPlazy, upal, URAZY_NAWIERZCHNI, UPAL } from "./nawierzchnia";
 export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa";
 export { relacjaMeczu, type WpisRelacji } from "./relacja";
+export { tablicaTV, planszaTabeliTV, skrotTV, type TablicaTV } from "./grafikaTV";

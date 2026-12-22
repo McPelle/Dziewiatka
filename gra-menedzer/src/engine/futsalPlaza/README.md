@@ -329,6 +329,12 @@ Moduł `relacja.ts` (los `relacjaFP`). Wynik meczu — z silnika ligi (bez zmian
 - Przepisy: futsal — 2 × 20 min czystej gry (Przepisy Gry w Futsal FIFA 2025/26, Przepis 7.1), jeden time-out 1 min na drużynę w połowie (7.3), faule akumulowane — od 6. faulu w połowie rzut z drugiego punktu karnego (10 m) (13.4–13.5), czerwona kartka — osłabienie 2 min lub do straconego gola (3.8); plaża — 3 × 12 min (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 7.1), przewrotki i nożyce chronione (12), czerwona — uzupełnienie po 2 min (3.8); sędziowie z obsady (Przepisy 5–6, sedziowie.ts).
 - MODEL GRY: minuty goli, fauli i time-outów (rozkład losowy), sposób zdobycia gola, autor gola (osoba gry — z wyniku jej meczu; rywale — nazwa drużyny, bez wymyślonych nazwisk).
 
+## Grafiki TV i plansze rozgrywek (2.1.19 — H47)
+Moduł `grafikaTV.ts` + komponenty w zakładce (własna grafika gry — bez logo i znaków rozgrywek, dane wyłącznie z silnika).
+- Tablica wyniku wg przepisów: futsal — czas czystej gry 2 × 20 min, licznik fauli akumulowanych w połowie (5 bez kary, od 6. — 10 m), time-out na połowę (Przepisy Gry w Futsal FIFA 2025/26, 7.1, 7.3, 13.4–13.5); plaża — 3 tercje po 12 min (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, 7.1). Tablica zmienia się z każdym wpisem relacji (H46).
+- Plansza TV tabeli ligi: pozycja, skrót drużyny, nazwa (pełna oficjalna — tylko tekst), punkty, strefa.
+- MODEL GRY: kolory i układ, skróty (3 litery z nazwy), licznik fauli pokazuje 5 po zdarzeniu „5. faul akumulowany” relacji.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

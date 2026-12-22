@@ -211,3 +211,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** czasy zdarzeń, opisy, autor gola.
 - **Ryzyka:** relacja nie jest symulacją na żywo (wynik znany wcześniej) — tryb streszczony zgodnie z zakresem sesji.
 - **Commit:** commit z kodem punktu w tytule
+
+## H47 — grafiki TV i plansze rozgrywek
+- **Zrobione:** grafikaTV.ts (tablica, plansza, skróty), komponenty TablicaTV i PlanszaTabeli; test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG 2025/26 (7.1, 7.3, 13.4–13.5); FIFA Beach Soccer LotG 2024/25 (7.1).
+- **Model gry:** wygląd, skróty, licznik fauli uproszczony.
+- **Ryzyka:** to grafika 2D w panelu — grafiki 3D/4K oprawy TV meczu 11-osobowego nie są ruszane.
+- **Commit:** commit z kodem punktu w tytule

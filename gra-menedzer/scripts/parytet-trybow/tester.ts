@@ -3730,6 +3730,13 @@ async function sekcja100HalaSesja3() {
         ok(gole === m.ga + m.gb && ost.min === (kod === "fEkstra" ? "40:00" : "36:00") && ost.tekst.includes(`${m.ga}:${m.gb}`) && W[0].tekst.includes(ob.sedzia) && W.every((x: any, i: number) => !i || x.min.padStart(5, "0") >= W[i - 1].min.padStart(5, "0")) && (kod !== "fEkstra" || W.some((x: any) => /połowy/.test(x.tekst))) && (kod !== "pEkstra" || W.some((x: any) => /tercji/.test(x.tekst))), `H46 — relacja ${L.nazwa}: ${W.length} wpisów, ${gole} goli w kolejności czasu, koniec ${ost.min}, sędziowie z obsady`);
         sg.push(String(W.length)); }
       ok(sg.length === 2, "H46: relacja dla obu dyscyplin"); }
+    // H47: grafiki TV — tablica wyniku (okres, czas, faule akumulowane, time-out) i plansza tabeli; własne, bez logo
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const m = FP.symulujMecz(s, L, 0, L.terminarz[0][0][0], L.terminarz[0][0][1]); L.wyniki[0] = [m];
+      const W = FP.relacjaMeczu(s, L, 0, m); const T = FP.tablicaTV(L, m.a, m.b, W, W.length); const T1 = FP.tablicaTV(L, m.a, m.b, W, 1);
+      const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const mb = FP.symulujMecz(s, B, 0, B.terminarz[0][0][0], B.terminarz[0][0][1]); const Tb = FP.tablicaTV(B, mb.a, mb.b, FP.relacjaMeczu(s, B, 0, mb), 99);
+      const P = FP.planszaTabeliTV(L);
+      ok(T.ga === m.ga && T.gb === m.gb && T.okres === "2. połowa" && T.czas === "40:00" && T1.ga === 0 && T1.okres === "1. połowa" && !!T.faule && Tb.okres === "3. tercja" && !Tb.faule && P.length === 16 && P.every((w: any) => w.skrot.length === 3) && !/logo|herb/i.test(czytaj("src/engine/futsalPlaza/grafikaTV.ts").replace(/bez logo/g, "")), `H47 — tablica TV: ${T.a} ${T.ga}:${T.gb} ${T.b}, ${T.okres} ${T.czas}, faule ${T.faule?.join("–")}; plaża — tercje; plansza tabeli 16 drużyn ze skrótami (${P.slice(0, 3).map((w: any) => w.skrot).join(", ")})`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

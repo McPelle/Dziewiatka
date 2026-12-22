@@ -93,7 +93,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <WierszDanych etyk="Saldo sezonu" wart={zl(x.budzet.saldo)} kolor={x.budzet.saldo >= 0 ? "#3fd47f" : "#ff6470"} />
         </Sekcja>
       ) : null}
-      {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} /> : null}
+      {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} /> : null}
+      {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
       {x.licencja ? (
         <Sekcja tytul={`Licencja klubowa ${x.licencja.sezon}/${String(x.licencja.sezon + 1).slice(2)}`} ikona="📄" styl={styl}>
           <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />
@@ -183,11 +184,33 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
 }
 
 /** 2.1.19 (H46): relacja tekstowa „na żywo” ostatniego meczu — wpisy odsłaniane co sekundę (albo od razu całość). */
-function Relacja({ wpisy, styl }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object }) {
+type TablicaUI = { dysc: string; a: string; b: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] };
+/** 2.1.19 (H47): tablica wyniku TV (własna grafika, bez logo) — wynik, okres, czas, faule akumulowane i time-outy (futsal). */
+function TablicaTV({ t }: { t: TablicaUI }) {
+  const kafel = { backgroundColor: "#0d1b2a", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 };
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginVertical: 6, flexWrap: "wrap" }}>
+      <View style={kafel}><Text style={{ color: "#fff", fontWeight: "900" }}>{t.a} {t.ga} : {t.gb} {t.b}</Text></View>
+      <View style={[kafel, { backgroundColor: "#1b998b" }]}><Text style={{ color: "#fff", fontWeight: "800" }}>{t.okres} · {t.czas}</Text></View>
+      {t.faule ? <View style={[kafel, { backgroundColor: "#3d405b" }]}><Text style={{ color: "#fff" }}>faule {t.faule[0]}–{t.faule[1]}{t.timeout?.some(Boolean) ? ` · T-O ${t.timeout[0] ? "●" : "○"}${t.timeout[1] ? "●" : "○"}` : ""}</Text></View> : null}
+    </View>
+  );
+}
+function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot: string; nazwa: string; pkt: number; strefa?: string }[]; nazwa: string; styl?: object }) {
+  return (
+    <Sekcja tytul={`Plansza TV · ${nazwa}`} ikona="📺" styl={styl}>
+      {wiersze.map((w) => <View key={w.poz} style={{ flexDirection: "row", backgroundColor: w.poz % 2 ? "#0d1b2a" : "#13263b", paddingHorizontal: 6, paddingVertical: 2 }}>
+        <Text style={{ color: "#9fb3c8", width: 24 }}>{w.poz}</Text><Text style={{ color: "#fff", fontWeight: "800", width: 44 }}>{w.skrot}</Text>
+        <Text style={{ color: "#fff", flex: 1 }} numberOfLines={1}>{w.nazwa}</Text><Text style={{ color: w.strefa ? "#3fd47f" : "#fff", fontWeight: "800" }}>{w.pkt}</Text></View>)}
+    </Sekcja>
+  );
+}
+function Relacja({ wpisy, styl, tablica }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object; tablica?: (n: number, w: { min: string; tekst: string; gol?: boolean }[]) => TablicaUI }) {
   const [n, setN] = useState(0); const [gra, setGra] = useState(false);
   useEffect(() => { if (!gra) return; if (n >= wpisy.length) { setGra(false); return; } const t = setTimeout(() => setN((x) => x + 1), 900); return () => clearTimeout(t); }, [gra, n, wpisy.length]);
   return (
     <Sekcja tytul="Relacja z ostatniego meczu" ikona="🎙" styl={styl}>
+      {tablica && n ? <TablicaTV t={tablica(n, wpisy)} /> : null}
       {wpisy.slice(0, n).map((w, i) => <Text key={i} style={[st.maly, { marginTop: 2 }, w.gol ? { color: K.akcent, fontWeight: "800" } : null]}>{w.min} — {w.tekst}</Text>)}
       <View style={{ flexDirection: "row", gap: 8 }}>
         {n < wpisy.length ? <Przycisk t={gra ? "Pauza" : n ? "Dalej na żywo" : "Słuchaj na żywo"} na={() => setGra((g) => !g)} /> : null}
