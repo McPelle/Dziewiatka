@@ -10,8 +10,10 @@ import { FORMACJE } from "../engine/mecz";
 import { urazGlowyNaBoisku } from "../engine/lista2Reszta/naZywo";
 import { sledzZawodnika, wybierzDecyzje, wejscieZLawki } from "../engine/meczNaZywo"; // 2.0.3: mecz z oczu zawodnika (oba tryby)
 import { HudOczu, DecyzjaOczu, DziennikOczu, OstatniGlos } from "./mecz/PanelOczu";
+import { AnalizaPrzerwyKarta, InneBoiskaLive } from "./relacjaMeczu/RelacjaMeczu";
+import { przygotujPrzedMeczem } from "../engine/relacjaMeczu";
 import { decydujeGracz, dograjDoKonca, krokMinuty, mowaTreneraAI, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type OpcjeStartu, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
-import { maOswietlenie } from "../engine/sezon";
+import { druzynaKolejki, maOswietlenie } from "../engine/sezon";
 import { pilkaDlaMeczu } from "../engine/pilki";
 import { PodgladPilki } from "./PodgladPilki";
 import { jestDerby } from "../engine/derby";
@@ -248,6 +250,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   }, []);
   // transmisja i komentarz (dwa głosy, studio przed/po) — engine/generatorTransmisji
   useMemo(() => { const pr = s.prognoza && s.prognoza.miasto === kd.miasto ? (s.prognoza.final ?? s.prognoza.p).kod : undefined; startTransmisji(s, m, { pogoda: pr ?? ust.pogoda, widzowie: ust.pusto ? 0 : ust.widzowie, derby: jestDerby(s, m.dom.klubId, m.gosc.klubId), godz: ust.godz, noc: ust.noc, puchar: puchar?.nazwa, stacja: puchar?.oprawa?.transmisja && puchar.oprawa.medium ? { medium: puchar.oprawa.medium, stacja: puchar.oprawa.transmisja, format: puchar.oprawa.format ?? "transmisja na żywo" } : undefined }); }, []);
+  useMemo(() => { if (!m.puchar) try { przygotujPrzedMeczem(s, druzynaKolejki); } catch { /* 2.1.22 (P51) */ } }, []);
   const op = useMemo(() => oprawaMeczuLive(s, m), []); // oprawa wg szczebla (boisko, media, sędziowie) — engine/realizmMeczu
   const prof = useMemo(() => profilGrafikiTV(op?.grafika ?? (m.transmisja?.ekipa.medium === "tv" ? "pelna" : "stream"), m.transmisja?.ekipa.stacja, !!op?.var), []);
   const opr = useMemo(() => { try { return oprawaRozgrywek(s, m); } catch { return undefined; } }, []); // belka, plansze i przerywniki w stylu rozgrywek
@@ -518,6 +521,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {przerwa(m) && Platform.OS === "web" && grafika3D() && !bez3D && <View style={{ marginVertical: 8 }}><Szatnia3D s={s} klub={s.kluby[s.mojKlub]} zawodnicy={[...moj.naBoisku, ...moj.lawka]} kit={m.moja === "dom" ? stroje.dom.pole : stroje.gosc.pole} kitBr={m.moja === "dom" ? stroje.dom.br : stroje.gosc.br} nastroj={m.mowa ? (m.motMoj - 1) * 18 : (m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd) * 0.3} mowi={!!m.mowa} przerwa mowa={m.mowa ?? null} /></View>}
           {przerwa(m) && opr?.elementy.planszaWyniku && <PlanszaWynikuTV s={s} m={m} o={opr} etap="przerwa" />}
           {przerwa(m) && opr?.elementy.tabelaNaZywo && <TabelaNaZywoTV s={s} m={m} o={opr} />}
+          {przerwa(m) && <AnalizaPrzerwyKarta s={s} m={m} zastosuj={trenerAI ? undefined : (r) => { if (r.nastawienie) zmienTaktyke(s, m, { nastawienie: r.nastawienie }); if (r.stylAtaku) s.taktyka.stylAtaku = r.stylAtaku; setKom(`📋 Zmiana po radzie asystenta: ${r.tekst}`); odswiez(); }} /* 2.1.22 (P48) */ />}
           {przerwa(m) && !m.mowa && !trenerAI && !kz && (
             <View style={[st.karta, { marginHorizontal: 0, borderColor: M.akcent, borderWidth: 1 }]}>
               <Text style={st.naglowek}>🗣 Szatnia — przerwa ({m.gd}:{m.gg})</Text>
@@ -528,6 +532,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             </View>
           )}
           {kom && <Text style={[st.maly, { color: M.akcent, marginVertical: 4 }]}>{kom}</Text>}
+          {!m.puchar && <InneBoiskaLive s={s} m={m} /* 2.1.22 (P51): wyniki z innych boisk w kolejce rozgrywanej jednocześnie */ />}
 
           {/* zakładki */}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>

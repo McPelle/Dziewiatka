@@ -6,6 +6,9 @@ import type { StanGry } from "../types";
 import type { MeczLive } from "../meczNaZywo";
 import { analizaDlaWyniku, zapiszAnalize } from "../realizmMeczu/analiza";
 import type { ZapisStatMeczu } from "./typy";
+import { zapiszProtokol } from "../relacjaMeczu/protokol";
+import { zapiszPowtorke } from "../relacjaMeczu/powtorka";
+import "../relacjaMeczu/inneBoiska"; // 2.1.22 (P51): rejestruje hak „wyniki z innych boisk” (sezon.ts)
 
 export const MAKS_ZAPISOW = 80;
 type ZeStatami = StanGry & { statyMeczow?: ZapisStatMeczu[] };
@@ -29,6 +32,7 @@ export function zapiszMeczNaZywo(s: StanGry, m: MeczLive, sledzony: boolean) {
     ...(m.stP ? { d: JSON.parse(JSON.stringify(m.stP.d)) } : {}),
   });
   const moj = m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub;
+  if (moj) { try { zapiszProtokol(s, m); zapiszPowtorke(s, m); } catch { /* dodatek */ } } // 2.1.22 (P47, P50): protokół i powtórka
   if (moj && !analizaDlaWyniku(s, { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg })) zapiszAnalize(s, m);
 }
 

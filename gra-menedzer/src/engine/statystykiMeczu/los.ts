@@ -17,6 +17,8 @@ declare module "../meczNaZywo" {
     losM?: number;
     /** 2.1.21: stan osobnego strumienia losowania tekstów relacji (komentarz nie zużywa losowania gry) */
     losT?: number;
+    /** 2.1.22 (P50): ziarno, od którego mecz wystartował (powtórka) */
+    losM0?: number;
   }
 }
 

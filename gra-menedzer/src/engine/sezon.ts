@@ -109,6 +109,7 @@ import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/tr
 import { ludzieNowySezon, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
 import { jestKlubemCzekajacegoCzlowieka, taktykaCzlowieka } from "./hotseat/stan"; // gra wieloosobowa: taktyka czekających menedżerów
 import { meczTlaModelemNaZywo } from "./silnikSymulacja/hakTla"; // hak bez zależności (implementację rejestruje silnikSymulacja/index)
+import { przygotujInneBoiska, wynikInnegoBoiska } from "./relacjaMeczu/hakInneBoiska"; // 2.1.22 (P51): hak bez zależności (implementacja: relacjaMeczu/inneBoiska)
 import { przerwanieMeczu } from "./modelWyniku"; // mecz przerwany z winy drużyny → weryfikacja PZPN (walkower / wynik z boiska)
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
 import { rozliczSezonSedziow } from "./generatorSedziow/cykl";
@@ -1155,8 +1156,16 @@ export function ileKolejek(s: StanGry) {
 
 /** Rozgrywa najbliższą kolejkę we wszystkich ligach. */
 let zawieszeniPrzed = new Set<string>(), kontuzjowaniPrzed = new Set<string>();
+/** Drużyna klubu na mecz kolejki (skład, formacja, nastawienie) — klub gracza z taktyki, klub AI jak trener AI. */
+export function druzynaKolejki(s: StanGry, id: string, rywal: string) {
+  return id === s.mojKlub
+    ? { klubId: id, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie }
+    : taktykaCzlowieka(s, id, () => autoSkladAI(s, id, rywal)) // engine/hotseat: klub czekającego menedżera gra jego ustawieniem
+      ?? { klubId: id, sklad: autoSkladAI(s, id, rywal), formacja: formacjaAI(id, s, rywal), nastawienie: nastawienieAI(s, id, rywal) };
+}
 export function zagrajKolejke(s: StanGry) {
   if (s.koniecSezonu || s.zwolniony) return;
+  try { przygotujInneBoiska(s, druzynaKolejki); } catch { /* 2.1.22 (P51): wyniki z innych boisk — mecze ligi gracza w kolejce rozgrywanej jednocześnie */ }
   uzgodnij(s, "inne", "przed-kolejka");
   pzpnPrzedKolejka(s); // wpisowe / wycofania
   try { kolejkaRezerw(s); } catch (e) { console.warn("rezerwyKlubu", e); } // rezerwy: półrocze minut (450), sekcja rezerw gracza, plan na kolejkę
@@ -1180,11 +1189,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const liga of s.ligi) {
     if (r >= liga.terminarz.length) continue;
     const wyniki = liga.terminarz[r].map(([dom, gosc]) => {
-      const druz = (id: string, rywal: string) =>
-        id === s.mojKlub
-          ? { klubId: id, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie }
-          : taktykaCzlowieka(s, id, () => autoSkladAI(s, id, rywal)) // engine/hotseat: klub czekającego menedżera gra jego ustawieniem
-            ?? { klubId: id, sklad: autoSkladAI(s, id, rywal), formacja: formacjaAI(id, s, rywal), nastawienie: nastawienieAI(s, id, rywal) };
+      const druz = (id: string, rywal: string) => druzynaKolejki(s, id, rywal);
       const moj = dom === s.mojKlub || gosc === s.mojKlub;
       // Skład, który faktycznie wyszedł na boisko: przy meczu oglądanym na żywo — jedenastka z transmisji.
       const live = moj && s.meczLive?.koniec && s.meczLive.dom.klubId === dom && s.meczLive.gosc.klubId === gosc ? s.meczLive : undefined;
@@ -1358,7 +1363,7 @@ export function zagrajKolejke(s: StanGry) {
       if (moj) { uzgodnij(s, "kosztyMeczowe", "mecz-przed"); // księga (1.4.2): wcześniejsze mecze kolejki (koszty meczowe klubów ligi — jak „mecze-kolejki”)
          const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); uzgodnij(s, "wyjazdy", "bus"); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const dD = druz(dom, gosc), dG = druz(gosc, dom); // mecze tła: model meczu na żywo (engine/silnikSymulacja — ustawienie „silnik tła”), inaczej szybki model kolejki
-      const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
+      const w = (moj ? null : wynikInnegoBoiska(s, dom, gosc) ?? meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
       if (!moj) { const prz = przerwanieMeczu(liga.poziom, w.gd, w.gg); if (prz) { w.gd = prz.gd; w.gg = prz.gg; w.walkower = true; } } // rzadko: mecz przerwany (modelWyniku)
       if (liga === mojaL) zapiszWidzow(s, dom, gosc, widzowie); // statystyki ligowe: frekwencja ligi gracza (engine/statystykiLigowe)
       poMeczuAI(s, dom, dD.sklad, w.gd, w.gg); poMeczuAI(s, gosc, dG.sklad, w.gg, w.gd); // engine/rownowaga: morale i forma klubów AI jak u gracza (klub gracza — po_meczu/tydzien)

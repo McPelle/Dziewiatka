@@ -11,6 +11,7 @@
 //  • strzały, xG, interwencje bramkarza, faule, spalone — z m.staty (silnik); strzelec — zapisany u źródła (zapiszStrzal);
 //  • kluczowe podanie: ostatnie podanie partnera do strzelca w tej samej akcji.
 import type { MeczLive, PunktAkcji } from "../meczNaZywo";
+import { zapiszMinutePowtorki } from "../relacjaMeczu/powtorka";
 import { DL_PZ, PZ, type StanStatyPelne, type StatyDruzynMeczu } from "./typy";
 
 declare module "../meczNaZywo" {
@@ -38,6 +39,7 @@ export function zbierzMinute(m: MeczLive) {
   const sek = m.sekwencjaKonca?.sek ?? m.sekwencja;
   if (!sek || PRZETWORZONE.has(sek)) return;
   PRZETWORZONE.add(sek);
+  try { zapiszMinutePowtorki(m, sek); } catch { /* powtórka nie zatrzymuje meczu */ } // 2.1.22 (P50)
   const S = stanStatyPelne(m);
   const D = new Set([...m.dom.zagrali, ...m.dom.naBoisku]), G = new Set([...m.gosc.zagrali, ...m.gosc.naBoisku]);
   const strona = (id?: string): number => (!id ? -1 : D.has(id) ? 0 : G.has(id) ? 1 : -1);

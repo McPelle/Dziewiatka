@@ -14,6 +14,7 @@ import { TwarzZawodnika } from "../Twarz";
 import { dec, zl } from "../format";
 import { AnalizaPoMeczu } from "../realizm/AnalizaMeczu";
 import { PelneStatyPoMeczu } from "../statystykiMeczu/StatystykiMeczu";
+import { PowtorkaMeczu, ProtokolMeczu } from "../relacjaMeczu/RelacjaMeczu";
 import { analizaDlaWyniku } from "../../engine/realizmMeczu/analiza";
 import { opisGolaTla } from "../../engine/generatorAkcji/tla";
 import { TablicaMeczu } from "../ds/ekranyGry";
@@ -133,6 +134,8 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
       )}
       <OcenyMeczu s={s} w={w} />
       <PelneStatyPoMeczu s={s} w={w} /* 2.1.20 (P44, P52): statystyki drużyn; mecz modelu szybkiego — ostrzeżenie */ />
+      <ProtokolMeczu s={s} w={w} /* 2.1.22 (P47): protokół zawodów */ />
+      <PowtorkaMeczu s={s} w={w} /* 2.1.22 (P50): powtórka z zapisu zdarzeń */ />
       <AnalizaPoMeczu s={s} a={analizaDlaWyniku(s, w)} /* realizm meczu: heatmapy, xG, skróty (mecze obejrzane na żywo) */ />
     </View>
   );

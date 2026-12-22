@@ -1624,7 +1624,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
   const st = { v: ziarnoLosuMeczu(s, domId, goscId) };
   const st0 = st.v;
   const m = zLosem(st, () => rozpocznijMeczNaZywoBezLosu(s, domId, goscId, opc));
-  m.losM = st.v; m.losT = ziarnoTekstow(st0);
+  m.losM = st.v; m.losT = ziarnoTekstow(st0); m.losM0 = st0; // 2.1.22 (P50): ziarno startowe meczu w powtórce
   return m;
 }
 export function krokMinuty(s: StanGry, m: MeczLive): boolean {
