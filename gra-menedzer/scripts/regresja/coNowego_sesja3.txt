@@ -17,3 +17,4 @@ Hala i plaża: przy następnym meczu widać obsadę sędziowską — dwóch sęd
 Hala: drużyna z Ekstraklasy albo I ligi przechodzi co roku licencję — w zakładce Futsal widać spełnione kryteria, decyzję i ewentualną karę.
 Hala: przy drużynie widać jej halę — wymiary boiska, liczbę miejsc, sektor gości i koszt wynajmu za mecz.
 Plaża: drużyna gra na sezonowej arenie — boisko i głębokość piasku zgodne z przepisami, trybuny rozstawiane na lato i rozbierane jesienią.
+Hala i plaża: w zakładce drużyny widać budżet sezonu — sponsorów, nagrody, wynajem hali, podróże, premie i saldo.

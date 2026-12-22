@@ -81,6 +81,13 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
         </Sekcja>
       ) : null}
+      {x.budzet ? (
+        <Sekcja tytul={`Budżet drużyny · sezon ${x.budzet.sezon}`} ikona="💰" styl={styl}>
+          {x.budzet.przychody.map((p, i) => <WierszDanych key={`p${i}`} pierwszy={i === 0} etyk={`+ ${p.tytul}`} wart={zl(p.kwota)} kolor="#3fd47f" />)}
+          {x.budzet.koszty.map((p, i) => <WierszDanych key={`k${i}`} etyk={`− ${p.tytul}`} wart={zl(p.kwota)} />)}
+          <WierszDanych etyk="Saldo sezonu" wart={zl(x.budzet.saldo)} kolor={x.budzet.saldo >= 0 ? "#3fd47f" : "#ff6470"} />
+        </Sekcja>
+      ) : null}
       {x.licencja ? (
         <Sekcja tytul={`Licencja klubowa ${x.licencja.sezon}/${String(x.licencja.sezon + 1).slice(2)}`} ikona="📄" styl={styl}>
           <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />

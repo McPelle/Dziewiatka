@@ -30,3 +30,4 @@ export { tabelaRankingu, silaRank, punkty as punktyRankingu, aktualizujRanking, 
 export { sedziowieFP, obsadaFP, sedziowieDoUI, SEDZIOWIE_FP, type SedziaFP, type ObsadaFP } from "./sedziowie";
 export { licencjaDruzyny, licencjaLigi, KRYTERIA_LICENCJI, TERMINY_LICENCJI, type LicencjaFP } from "./licencja";
 export { obiektDruzyny, zgodnyZPrzepisem1, arenaStoi, PRZEPIS_1, type ObiektFP } from "./obiekty";
+export { budzetDruzyny, NAGRODY_REGULAMINOWE, type BudzetFP } from "./budzet";

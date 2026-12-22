@@ -274,6 +274,11 @@ Moduł `obiekty.ts` (deterministycznie z nazwy drużyny, los `obiektyFP`); zakł
 - Gra (`obiekty.ts`): arena drużyny plażowej osoby — wymiary z Przepisu 1, głębokość piasku ≥ 40 cm, pojemność trybun tymczasowych, koszt rozstawienia na sezon; arena stoi od 1 czerwca do 31 sierpnia (poza sezonem — „rozebrana”).
 - MODEL GRY: pojemność (60% hali tego szczebla), koszt rozstawienia areny (zł), daty sezonu areny.
 
+## Budżet drużyny: sponsorzy, nagrody, premie (2.1.19 — H32)
+Moduł `budzet.ts` (los `budzetFP`) — widok budżetu sezonu drużyny osoby (zakładka Futsal / Plaża). Finanse klubu piłki 11-osobowej bez zmian (tylko widok).
+- Kwoty z regulaminów: Superpuchar Polski w futsalu — 10 000 zł zwycięzca / 5 000 zł finalista (uchwała PZPN II/24 z 11.08.2025, art. 4); MMP U-19 w futsalu — 6 / 5 / 3 / 2 tys. zł (II/28 z 11.08.2025, art. 9); piłka plażowa 2026 — wpisowe Ekstraklasa M 1000 zł, I liga 500 zł (II/29 z 19.02.2026, art. 5 ust. 3), nagrody kobiet: mistrz 13 000 zł, Puchar 12 000 zł (art. 15); kary za niestawienie: I liga futsalu 5000 zł, II liga 2000 zł (II/25 art. 9 ust. 4), plaża 1000 zł (II/29 art. 12 ust. 1); sędziów Futsal Ekstraklasy opłaca PZPN (Regulamin FE art. 3.7 i 25.1).
+- MODEL GRY: sponsor tytularny, sponsorzy lokalni, dotacja miasta (kwoty wg szczebla), premie za zwycięstwa, podróże, sędziowie niższych lig, zwrot kosztów 14 zawodników z protokołu (stawka z umowy osoby), wynajem hali / rozstawienie areny (obiekty.ts).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

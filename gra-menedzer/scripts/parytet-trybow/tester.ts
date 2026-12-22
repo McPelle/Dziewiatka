@@ -3640,6 +3640,12 @@ async function sekcja100HalaSesja3() {
       // H31: sezonowa arena plażowa — Przepis 1 plaży (35–37 × 26–28 m, piasek ≥ 40 cm), rozstawiona czerwiec–sierpień
       const B = FP.ligaFP(s, "pEkstra", 2027, undefined).druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "plaza", 1));
       ok(B.every((a: any) => FP.zgodnyZPrzepisem1(a) && a.sezonowy && FP.arenaStoi(a, "2027-07-15") && !FP.arenaStoi(a, "2027-10-01")), "H31 — arena plażowa: boisko 35–37 × 26–28 m, piasek ≥ 40 cm, obiekt sezonowy (czerwiec–sierpień)"); }
+    // H32: budżet drużyny — nagrody z regulaminów, sponsorzy i koszty (model)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), I = FP.ligaFP(s, "fI", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
+      const bE = FP.budzetDruzyny(s, E, E.druzyny[0].nazwa, 150), bI = FP.budzetDruzyny(s, I, I.druzyny[0].nazwa, 100), bB = FP.budzetDruzyny(s, B, B.druzyny[0].nazwa, 100);
+      const sp = (b: any) => b.przychody.find((x: any) => x.tytul === "sponsor tytularny").kwota;
+      ok(bE.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota === 0 && bI.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota > 0 && sp(bE) > sp(bI) && bB.koszty.some((x: any) => x.tytul === "wpisowe" && x.kwota === 1000) && FP.NAGRODY_REGULAMINOWE.superpuchar.join() === "10000,5000" && bE.saldo === bE.przychody.reduce((a: number, x: any) => a + x.kwota, 0) - bE.koszty.reduce((a: number, x: any) => a + x.kwota, 0), "H32 — budżet: sędziów Ekstraklasy pokrywa PZPN, wpisowe plaży 1000 zł (regulamin), nagrody Superpucharu 10 000 / 5 000 zł, sponsorzy wg szczebla (model), saldo"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

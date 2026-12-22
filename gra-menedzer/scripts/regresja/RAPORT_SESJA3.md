@@ -134,3 +134,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** pojemność, koszt, daty rozstawienia.
 - **Ryzyka:** 40 cm piasku to wymóg zawodów międzynarodowych — w grze stosowany do wszystkich aren (uproszczenie).
 - **Commit:** commit z kodem punktu w tytule
+
+## H32 — sponsorzy, premie, budżet sekcji
+- **Zrobione:** budzet.ts, sekcja Budżet drużyny w zakładce; test w sekcji 100.
+- **Źródło:** PZPN II/24 art. 4, II/28 art. 9, II/25 art. 9, II/29 z 19.02.2026 art. 5, 12, 15; Regulamin FE art. 3.7 i 25.1.
+- **Model gry:** sponsorzy, dotacja, premie, podróże, sędziowie niższych lig, koszty obiektów.
+- **Ryzyka:** budżet tylko informacyjny — nie zasila finansów klubu (finanse poza obszarem sesji).
+- **Commit:** commit z kodem punktu w tytule
