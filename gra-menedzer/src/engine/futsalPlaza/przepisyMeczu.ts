@@ -112,3 +112,20 @@ export function juniorMozeGracSeniorow(wiek: number, zgodaRodzicow = false, opin
   if (wiek >= WIEK_SENIORA.wyjatkowoOd) return zgodaRodzicow && opiniaLekarza ? { moze: true, powod: "15 lat — zgoda rodziców i opinia lekarza sportowego" } : { moze: false, powod: `15 lat — potrzebna ${!zgodaRodzicow ? "pisemna zgoda rodziców" : ""}${!zgodaRodzicow && !opiniaLekarza ? " i " : ""}${!opiniaLekarza ? "opinia lekarza medycyny sportowej" : ""}` };
   return { moze: false, powod: "poniżej 15 lat — tylko rozgrywki młodzieżowe" };
 }
+
+// ——— P127: protesty i odwołania ———
+// Regulamin Futsal Ekstraklasy art. 16: protest w ciągu 48 godzin, e-mailem z kopią do przeciwnika; termin w dzień świąteczny — do 12:00 następnego
+// dnia roboczego; kaucja 500 zł, zwracana po uwzględnieniu protestu; protest spóźniony albo bez kaucji — nierozpatrywany. Uchwała PZPN II/25
+// art. 20: 48 godzin, kaucja 500 zł, odwołanie do Najwyższej Komisji Odwoławczej PZPN w ciągu 3 dni. Piłka plażowa 2026 (II/29 art. 16):
+// protest pisemny do Komisji Technicznej turnieju w ciągu 2 godzin po meczu, kaucja 500 zł; decyzje sędziego (faktyczne) nie podlegają protestowi;
+// decyzja Komisji Technicznej jest ostateczna.
+export const PROTESTY = { futsal: { godzin: 48, kaucja: 500, odwolanieDni: 3, organOdwolawczy: "Najwyższa Komisja Odwoławcza PZPN" }, plaza: { godzin: 2, kaucja: 500, odwolanieDni: 0, organ: "Komisja Techniczna turnieju" } };
+dodaj({ kod: "P127", dysc: "obie", tresc: "Protesty: w futsalu w ciągu 48 godzin od meczu (kopia do rywala), kaucja 500 zł zwracana po uwzględnieniu; spóźniony albo bez kaucji — nierozpatrywany; od decyzji odwołanie w 3 dni. Na plaży — pisemnie do Komisji Technicznej w ciągu 2 godzin po meczu, kaucja 500 zł, decyzja ostateczna. Decyzji sędziego o faktach nie można oprotestować." });
+export interface ProtestFP { dysc: Dyscyplina; godzinPoMeczu: number; kaucja: boolean; decyzjaSedziego?: boolean; zasadny: boolean; swieto?: boolean }
+export function rozpatrzProtest(p: ProtestFP): { rozpatrzony: boolean; uwzgledniony: boolean; kaucjaZwrot: boolean; odwolanie: boolean; powod: string } {
+  const P = PROTESTY[p.dysc]; const limit = p.dysc === "futsal" && p.swieto ? P.godzin + 12 : P.godzin; const nie = (powod: string) => ({ rozpatrzony: false, uwzgledniony: false, kaucjaZwrot: false, odwolanie: false, powod });
+  if (p.godzinPoMeczu > limit) return nie(`po terminie (${P.godzin} h)`);
+  if (!p.kaucja) return nie("brak kaucji 500 zł");
+  if (p.dysc === "plaza" && p.decyzjaSedziego) return nie("decyzja sędziego nie podlega protestowi");
+  return { rozpatrzony: true, uwzgledniony: p.zasadny, kaucjaZwrot: p.zasadny, odwolanie: p.dysc === "futsal", powod: p.zasadny ? "protest uwzględniony" : "protest oddalony" };
+}

@@ -274,3 +274,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** plaża — jak futsal (brak przepisu).
 - **Ryzyka:** wyjątek 15-latka nie jest dostępny w ofertach gry (oferty od 16 lat) — reguła gotowa.
 - **Commit:** commit z kodem punktu w tytule
+
+## P127 — protesty i odwołania
+- **Zrobione:** PROTESTY, rozpatrzProtest, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** Regulamin FE art. 16; PZPN II/25 art. 20; PZPN II/29 z 19.02.2026 art. 16.
+- **Model gry:** przedłużenie terminu w święto (+12 h).
+- **Ryzyka:** w grze drużyny nie składają protestów same (brak zdarzeń spornych w symulacji streszczonej).
+- **Commit:** commit z kodem punktu w tytule

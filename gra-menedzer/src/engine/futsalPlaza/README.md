@@ -364,6 +364,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P126 — junior w seniorach**: Regulamin Futsal Ekstraklasy art. 9.14–9.15 (od 16 lat; wyjątkowo od 15 — pisemna zgoda rodziców / opiekunów i pozytywna opinia przychodni sportowo-lekarskiej); Regulamin Ekstraligi Futsalu Kobiet 2021/22 i następne, art. 12 ust. 9 (tak samo). Piłka plażowa 2026 (II/29) — wieku minimalnego nie określa (MODEL: jak futsal). Gra: `juniorMozeGracSeniorow`; oferty drużyn seniorskich dla osób od 16 lat (dzien.ts — bez zmian od 2.0.6).
 
+- **P127 — protesty i odwołania**: Regulamin Futsal Ekstraklasy art. 16 (48 godzin, e-mailem z kopią do przeciwnika, termin w dzień świąteczny — do 12:00 następnego dnia roboczego, kaucja 500 zł zwracana po uwzględnieniu, protest spóźniony / bez kaucji nierozpatrywany); uchwała PZPN II/25 art. 20 (48 h, 500 zł, odwołanie do Najwyższej Komisji Odwoławczej PZPN w 3 dni); piłka plażowa — PZPN II/29 z 19.02.2026 art. 16 (pisemnie do Komisji Technicznej w 2 h po meczu, 500 zł, decyzje sędziego nie podlegają protestowi, decyzja ostateczna). Gra: `rozpatrzProtest`. Model: „dzień świąteczny” = +12 godzin terminu.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

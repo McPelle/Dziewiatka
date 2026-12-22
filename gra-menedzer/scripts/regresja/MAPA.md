@@ -781,6 +781,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 37 | Hala i plaża: limity w protokole — futsal najwyżej 2 spoza UE (kobiety 1), 2 młodzieżowców w Ekstraklasie i I lidze (brak = mniej miejsc); plaża 1 spoza UE, 3 Polaków na boisku, 3 młodzieżowców w Ekstraklasie (P124) | `parytet-trybow (100)` [łańcuch] |
 | 38 | Hala: uprawnienie w Extranecie — w ostatnim dniu okna do 16:00, badania ważne 12 miesięcy, sprawozdanie sędziego w 12 godzin (P125) | `parytet-trybow (100)` [łańcuch] |
 | 39 | Hala: junior w seniorskim futsalu — od 16 lat, 15-latek tylko ze zgodą rodziców i opinią lekarza sportowego (P126) | `parytet-trybow (100)` [łańcuch] |
+| 40 | Hala i plaża: protesty — futsal 48 h i kaucja 500 zł (zwrot po uwzględnieniu, odwołanie w 3 dni), plaża 2 h do Komisji Technicznej, decyzji sędziego nie można oprotestować (P127) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
