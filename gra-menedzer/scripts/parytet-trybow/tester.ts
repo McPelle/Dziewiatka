@@ -160,7 +160,7 @@
 // 77. Łatka 2.1.17 — hala i plaża, wersja streszczona („2121PucharyHaliPlazy”): Puchar Polski w futsalu (puchary ZPN → I runda →
 //     1/32 … finał, losowania makroregiony / północ-południe / wolne, gospodarz niższej klasy, dwumecze 1/2 i finału 1 i 3 maja)
 //     i w piłce plażowej (model: 4 grupy, ćwierćfinały, finał); osobny los "pucharFP", raport dnia, zakładka, gablota — 1:1.
-// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S4 („2122Spikerzy”): S3 race/przedmioty/wtargnięcie/zadyma (UBIM, IFAB), S4 procedura UEFA/PZPN; spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
+// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S6 („2122Spikerzy”): S5 życie klubu, S6 trybuny (unikalny repertuar), krok 3 UEFA i walkower (DR art. 27), S3 race/przedmioty/wtargnięcie/zadyma (UBIM, IFAB), S4 procedura UEFA/PZPN; spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
 //     DNA → cechy, styl, zwroty, głos; nagłośnienie wg szczebla, klasa C — megafon), przebieg meczu z odzewem trybun; głos roli
 //     „spiker” i napisy z osobnym przełącznikiem (ui/spiker) — te same komponenty meczu w 4 karierach.
 //
@@ -2930,6 +2930,8 @@ async function sekcja2122Spikerzy() {
     const sp = Object.keys(duzy.kluby).map((id) => SP.spikerKlubu(duzy, id));
     let minOdl = 999; for (let i = 0; i < sp.length; i++) for (let j = i + 1; j < sp.length; j++) minOdl = Math.min(minOdl, SP.odlegloscCech(sp[i].cechy, sp[j].cechy));
     const im = new Set(sp.map((x) => `${x.imie} ${x.nazwisko}`.toLowerCase())).size, pr = new Set(sp.map((x) => JSON.stringify([x.cechy, x.styl, x.zwroty, x.glos]))).size;
+    const rp = new Set(sp.map((x) => JSON.stringify(SP.repertuarSpikera(duzy, x)))).size;
+    ok(rp === sp.length, `świat 600 klubów: unikalny repertuar S5/S6 (konkurs, okrzyk, minuta ciszy/aplauzu, oprawa, partnerzy) = ${rp}/${sp.length}`);
     ok(im === sp.length && pr === sp.length && minOdl >= SP.ODLEGLOSC_CHARAKTERU && sp.every((x) => !SP.nazwiskoPrawdziwe(duzy, x.imie, x.nazwisko)), `świat 600 klubów: unikalne imiona i nazwiska = ${im}/${sp.length}, unikalne charaktery = ${pr}/${sp.length}, najmniejsza odległość cech ${minOdl}`);
   }
   { // S3/S4: bezpieczeństwo i procedura przeciw rasizmowi — każdy skutek w komunikacie spikera ma przepis ze źródłem
@@ -2987,6 +2989,55 @@ async function sekcja2122Spikerzy() {
     // (imprezy artystyczno-rozrywkowe) — żaden z przepisów katalogu spikera (art. 34, 34a, 54, 57a, 59, 60, 61) się nie zmienia
     ok(Object.values(P).every((x) => !/art\. (25a|26|29a|31|32|58)\b/.test(x.zrodlo)) && /poz\. 875/.test(czytaj("src/engine/spiker/README.md")), "katalog po 1.01.2027 bez zmian: Dz.U. 2026 poz. 875 nie zmienia art. 34, 34a, 54, 57a, 59–61 (zmienia art. 58 ust. 1 — poza katalogiem)");
   }
+  { // S5 (życie klubu) i S6 (trybuny): z danych gry, zdania neutralne (bez kar), repertuar unikalny dla każdego spikera
+    const ZR = await import("../../src/data/zalozenie");
+    const KAR = /przestępstw|\bkar[aęy]\b|zakończony|wstrzyman|zabronione|grzywn/i;
+    const wyniki: string[] = [];
+    for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const st = JSON.parse(JSON.stringify(sw0)) as any; if (tryb === "zawodnik") { st.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); st.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy)); }
+      const ids = Object.keys(st.kluby);
+      const rep = ids.map((id) => JSON.stringify(SP.repertuarSpikera(st, SP.spikerKlubu(st, id))));
+      ok(new Set(rep).size === ids.length, `${tryb}: unikalny repertuar S5/S6 każdego spikera = ${new Set(rep).size}/${ids.length}`);
+      const l = st.ligi[2]; st.mojKlub = l.kluby[l.kluby.length - 1];
+      const m: any = rozpocznijMeczNaZywo(st, l.kluby[0], l.kluby[1]); while (!m.koniec) krokMinuty(st, m);
+      const kd = st.kluby[m.dom.klubId]; const rz = ZR.rokZalozenia(kd.nazwa);
+      // jubileusz: okrągła rocznica założenia (rok z danych klubu), pierwszy mecz u siebie
+      let jub: any[] = [];
+      if (rz) { const s0 = st.sezon, k0 = st.kolejka; st.sezon = rz + 50; st.kolejka = 0; jub = SP.kwestieZyciaKlubu(st, m); st.sezon = s0; st.kolejka = k0; }
+      ok(!rz || jub.some((k) => /50-lecie|50 lat/.test(k.tekst)), `${tryb}: jubileusz z roku założenia (${rz ?? "brak roku — bez jubileuszu"}) — 50-lecie`);
+      // minuta ciszy: okazja „pamięć zmarłego kibica” z generatora kibiców
+      let cisza: any[] = [], kolC = -1; const k0 = st.kolejka;
+      for (let k = 0; k < 40 && !cisza.length; k++) { st.kolejka = k; const c = SP.kwestieZyciaKlubu(st, m).filter((x) => /minut[ąa] ciszy|ciszy/.test(x.tekst)); if (c.length) { cisza = c; kolC = k; } }
+      st.kolejka = k0;
+      ok(cisza.length === 1 && cisza[0].emocje === 0, `${tryb}: minuta ciszy tylko przy okazji z gry (pamięć zmarłego kibica, kolejka ${kolC + 1}) — spokojny ton`);
+      // pożegnanie legendy → minuta aplauzu (weteran z dorobkiem w klubie, ostatni mecz u siebie)
+      let leg: any[] = [];
+      for (const id of ids) { const kk = st.kluby[id]; for (const z of kk.zawodnicy ?? []) if (st.zawodnicy[z] && st.zawodnicy[z].wiek >= 34) { leg.push(id); break; } if (leg.length > 40) break; }
+      let aplauz: any[] = [];
+      for (const id of leg) { const lg = st.ligi[st.kluby[id].poziom - 1]; const t2 = lg?.terminarz ?? []; const ost = t2.map((kol: any, i: number) => (kol.some(([a]: any) => a === id) ? i : -1)).filter((i: number) => i >= 0).pop(); const rv = lg?.kluby.find((x: string) => x !== id); if (ost == null || !rv) continue;
+        const mm: any = { ...m, dom: { ...m.dom, klubId: id }, gosc: { ...m.gosc, klubId: rv }, poziom: st.kluby[id].poziom }; st.kolejka = ost; const a = SP.kwestieZyciaKlubu(st, mm); st.kolejka = k0; if (a.some((x) => /aplauz|oklask|braw/i.test(x.tekst))) { aplauz = a; break; } }
+      ok(!leg.length || aplauz.some((x) => x.kto === "kibice" && /Dziękujemy!/.test(x.tekst)), `${tryb}: pożegnanie legendy (ostatni mecz u siebie) — minuta aplauzu i odzew trybun${aplauz.length ? `: „${aplauz[0].tekst.slice(0, 70)}…”` : " (brak weteranów w świecie)"}`);
+      const prz = SP.kwestiePrzerwy(st, m); const repM = SP.repertuarSpikera(st, SP.spikerMeczu(st, m));
+      ok(prz.some((k) => /konkurs/.test(k.tekst)) && prz.some((k) => /partner/i.test(k.tekst)) && prz.every((k) => !/\d+ ?zł/.test(k.tekst)), `${tryb}: przerwa — partnerzy klubu, konkurs dla kibiców (bez kwot), ${SP.warunkiNaglosnienia(st, m.poziom).naglosnienie === "pelne" ? "sklep kibica" : "bez sklepu (skromne nagłośnienie)"}`);
+      const mm: any = { ...m, komentarz: [{ min: "30'", typ: "kibice", tekst: "❤️ Na trybunach trwa zbiórka do puszek na leczenie chorego dziecka." }] };
+      ok(SP.kwestieZbiorki(st, mm, 1).length === 1 && SP.kwestieZbiorki(st, mm, 2).length === 0 && SP.kwestieZbiorki(st, m, 1).length === (m.komentarz.some((c: any) => c.tekst.startsWith("❤️") && /zbiórk/.test(c.tekst) && !/^(4[6-9]|[5-9]\d)/.test(c.min)) ? 1 : 0), `${tryb}: zbiórka charytatywna (akcja kibiców w silniku meczu) — podziękowanie spikera tylko, gdy była`);
+      const op = (rodzaj: string, sektor: string, pirotechnika = false) => SP.kwestieOprawy(st, m, { min: 1, sektor, o: { id: "x", rodzaj, pirotechnika, haslo: "RAZEM", opis: "" } } as any);
+      ok(op("sektorowka", "gospodarzy").some((k) => /sektorówkę/.test(k.tekst)) && op("pirotechniczna", "gospodarzy", true).length === 0 && op("kartoniada", "gospodarzy").some((k) => /kartoniadę/.test(k.tekst)), `${tryb}: S6 zapowiedź oprawy gospodarzy (sektorówka, kartoniada); pokaz pirotechniczny — bez zapowiedzi (race: komunikaty S3)`);
+      const dop = SP.kwestieDopingu(st, { ...m, derby: false, bezp: { ...(m.bezp ?? {}), derby: false, widzowie: 1000 } });
+      const md = SP.minutaDopingu(st, m);
+      ok(dop.filter((k) => k.kto === "kibice").length >= 2 && dop.every((k, i) => k.kto !== "kibice" || dop[i - 1]?.kto === "spiker") && md >= 55 && md <= 79, `${tryb}: doping „spiker kontra trybuna” (${md}. min): „${dop[0]?.tekst}” → „${dop[1]?.tekst}”`);
+      const md2: any = { ...m, derby: true };
+      const dd = SP.kwestieDopingu(st, md2), pd = SP.kwestiePrzedmeczoweZycie(st, md2);
+      ok(dd.length === 1 && dd[0].emocje <= 0.2 && pd.some((k) => /derby/.test(k.tekst) && k.emocje <= 0.1 && /spokój/.test(k.tekst)), `${tryb}: derby — osobny, spokojny ton i apel o spokój (zamiast okrzyków)`);
+      const all = [...jub, ...cisza, ...aplauz, ...prz, ...dop, ...dd, ...pd.slice(-1), ...op("sektorowka", "gospodarzy"), ...op("folie", "gosci")].map((k: any) => k.tekst);
+      ok(all.every((x) => !KAR.test(x)), `${tryb}: KROK 0 — S5/S6 bez skutków prawnych i kar (brak przepisu → zdania neutralne; ${all.length} kwestii)`);
+      ok(JSON.stringify(SP.kwestiePrzerwy(st, m)) === JSON.stringify(prz) && JSON.stringify(SP.kwestieDopingu(st, { ...m, derby: false })) === JSON.stringify(SP.kwestieDopingu(st, { ...m, derby: false })), `${tryb}: S5/S6 deterministyczne`);
+      wyniki.push(JSON.stringify([rep.slice(0, 50), SP.kwestieDerby(st, md2), repM]));
+    }
+    ok(wyniki[0] === wyniki[1], "ten sam rejestr → ten sam repertuar i te same kwestie S5/S6 w świecie menedżera i zawodnika (1:1)");
+    const M3 = czytaj("src/ui/three/Mecz3D.tsx");
+    ok(/kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePrzerwy\(s, m\)/.test(M3) && /kwestieOprawy\(s, m, p\)/.test(M3) && /minutaDopingu\(s, m\)/.test(M3) && /kwestieZbiorki\(s, m, 2\)/.test(M3), "hak: scena 3D (przed meczem, przerwa, oprawy, doping, koniec) — ta sama w karierze menedżera i zawodnika");
+  }
   // spiker zależy tylko od danych świata (rejestr ludzi świata), nie od trybu: ten sam rejestr → ci sami spikerzy w obu trybach
   const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); zm2.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy));
   const wsp = Object.keys(zm2.kluby).filter((id) => (swiatMenedzera() as any).kluby[id]).sort().slice(0, 60);
@@ -2995,7 +3046,7 @@ async function sekcja2122Spikerzy() {
   UST.ustawNapisySpikera(false); const wyl = !UST.napisySpikera(); UST.ustawNapisySpikera(true);
   ok(wyl && UST.napisySpikera() && !/komentarz3d/.test(czytaj("src/ui/spiker/ustawienia.ts")), "przełącznik napisów spikera działa i jest niezależny od komentarza");
   const M3 = czytaj("src/ui/three/Mecz3D.tsx"), MN = czytaj("src/ui/MeczNaZywo.tsx"), GS = czytaj("src/ui/spiker/glosSpikera.ts"), UD = czytaj("src/ui/dzwiek/UstawieniaDzwieku.tsx");
-  ok(/kwestiePrzedmeczowe\(s, m/.test(M3) && /kwestiePozegnania\(s, m/.test(M3) && /<NapisySpikera/.test(M3) && /kwestieGola\(s, m, g\)/.test(MN), "hak: Mecz3D (przed meczem, zmiany, doliczony, frekwencja, koniec, napisy) i MeczNaZywo (gol) — te same komponenty w karierze menedżera i zawodnika");
+  ok(/kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePozegnania\(s, m/.test(M3) && /<NapisySpikera/.test(M3) && /kwestieGola\(s, m, g\)/.test(MN), "hak: Mecz3D (przed meczem, zmiany, doliczony, frekwencja, koniec, napisy) i MeczNaZywo (gol) — te same komponenty w karierze menedżera i zawodnika");
   ok(/MeczNaZywo/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /MeczNaZywo/.test(czytaj("src/ui/PanelDnia.tsx")), "mecz na żywo z tym samym spikerem w obu trybach");
   ok(/mow\(k\.tekst, "spiker"/.test(GS) && !/komentarz3d/.test(GS) && /ustawNapisySpikera/.test(UD), "głos roli „spiker” (pogłos stadionu, inny niż studio komentatora) przez istniejące API mowy; przełącznik w Ustawieniach dźwięku");
 }
