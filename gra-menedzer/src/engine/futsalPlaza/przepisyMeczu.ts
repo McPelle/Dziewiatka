@@ -137,3 +137,15 @@ export function rozpatrzProtest(p: ProtestFP): { rozpatrzony: boolean; uwzgledni
 export const FAIR_PLAY = { zolta: 1, czerwona: 3 };
 dodaj({ kod: "P128", dysc: "obie", tresc: "Fair Play: kluby mają przestrzegać zasad fair play, ale kolejność w tabeli nie zależy od kartek. Gra prowadzi własną klasyfikację kartek (żółta 1 pkt, czerwona 3 pkt) — tylko informacyjnie." });
 export const punktyFairPlay = (zolte: number, czerwone: number) => zolte * FAIR_PLAY.zolta + czerwone * FAIR_PLAY.czerwona;
+
+// ——— P131: bezpieczeństwo meczu — próg imprezy masowej ———
+// Ustawa z 20.03.2009 o bezpieczeństwie imprez masowych (t.j. Dz.U. 2023 poz. 616), art. 3 pkt 3: masowa impreza sportowa — co najmniej 1000 miejsc
+// udostępnionych na stadionie, innym obiekcie niebędącym budynkiem lub terenie otwartym; w hali sportowej lub innym budynku — co najmniej 300
+// miejsc; art. 3 pkt 1 — ustawy nie stosuje się m.in. do zawodów sportowych dzieci i młodzieży, osób niepełnosprawnych i imprez w szkołach.
+export const IMPREZA_MASOWA = { hala: 300, otwarte: 1000 };
+dodaj({ kod: "P131", dysc: "obie", tresc: "Bezpieczeństwo: mecz w hali, na który udostępniono co najmniej 300 miejsc, jest masową imprezą sportową (na otwartej arenie plażowej — od 1000 miejsc) — organizator musi spełnić wymogi ustawy o bezpieczeństwie imprez masowych. Nie dotyczy to zawodów dzieci i młodzieży." });
+export function imprezaMasowa(dysc: Dyscyplina, udostepnioneMiejsca: number, mlodziezowe = false): { masowa: boolean; prog: number; powod: string } {
+  const prog = dysc === "futsal" ? IMPREZA_MASOWA.hala : IMPREZA_MASOWA.otwarte;
+  if (mlodziezowe) return { masowa: false, prog, powod: "zawody dzieci i młodzieży — poza ustawą" };
+  return udostepnioneMiejsca >= prog ? { masowa: true, prog, powod: `${udostepnioneMiejsca} miejsc ≥ ${prog} — masowa impreza sportowa` } : { masowa: false, prog, powod: `${udostepnioneMiejsca} miejsc < ${prog} — nie jest imprezą masową` };
+}

@@ -43,5 +43,5 @@ export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa
 export { relacjaMeczu, type WpisRelacji } from "./relacja";
 export { tablicaTV, planszaTabeliTV, skrotTV, type TablicaTV } from "./grafikaTV";
 export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP } from "./stroje";
-export { FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
+export { IMPREZA_MASOWA, imprezaMasowa, FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
 export { profilFP } from "./profil";

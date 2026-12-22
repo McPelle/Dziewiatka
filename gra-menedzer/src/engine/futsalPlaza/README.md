@@ -375,6 +375,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 - Widok 3D obiektu (H48): bez kształtów zastępczych (usunięte trybuny z prostopadłościanów, siatka z prostopadłościanu i stożki chorągiewek) — trybuny i siatki 3D dopiero z modułów właścicieli (agent 4K / wspólny moduł siatek), pojemność pokazana tekstem.
 - Stroje (H49): tylko wybór i walidacja obuwia wg przepisów (futsal — obuwie halowe obowiązkowe, plaża — boso / opaski wg Przepisu 4.4); żadnych własnych modeli 3D strojów — kształt i wymiary strojów wyłącznie przez API agenta 4K.
 
+- **P131 — bezpieczeństwo, impreza masowa**: Ustawa z 20.03.2009 o bezpieczeństwie imprez masowych (t.j. Dz.U. 2023 poz. 616), art. 3 pkt 3 — masowa impreza sportowa: co najmniej 1000 miejsc na stadionie / obiekcie niebędącym budynkiem / terenie otwartym, co najmniej 300 w hali sportowej lub innym budynku; art. 3 pkt 1 — wyłączenia (m.in. zawody dzieci i młodzieży, osób niepełnosprawnych, imprezy w szkołach). Gra: `imprezaMasowa` (pojemność obiektu z obiekty.ts — model), wiersz „Bezpieczeństwo” przy drużynie. Szczegółowe obowiązki organizatora (zezwolenie, służby) — tylko jako informacja, bez wymyślonych liczb.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

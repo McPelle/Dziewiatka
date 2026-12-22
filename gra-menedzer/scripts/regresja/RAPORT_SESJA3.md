@@ -303,3 +303,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** widok 3D jest uboższy (bez trybun i siatek) do czasu udostępnienia modeli przez właścicieli; siatka bramek futsalu/plaży — do zgłoszenia w sesji głównej.
 - **Zgodność z WSPOLNE_ZASADY:** OK po poprawce; wcześniej odstępstwa w H48 (kształty zastępcze, wymiary przepisane ręcznie) — naprawione w tym commicie. Pozostałe punkty H8–P130: OK (bez strojów 3D, bez ciał/twarzy, bez zmian w meczu 3D i silniku meczu 11-osobowego).
 - **Commit:** commit z kodem punktu w tytule
+
+## P131 — bezpieczeństwo meczu w hali (impreza masowa)
+- **Zrobione:** IMPREZA_MASOWA, imprezaMasowa, wiersz w zakładce, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** Ustawa o bezpieczeństwie imprez masowych, art. 3 pkt 1 i 3 (t.j. Dz.U. 2023 poz. 616).
+- **Model gry:** pojemność obiektu (H30).
+- **Ryzyka:** nie sprawdzono nowszego tekstu jednolitego po 2023.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

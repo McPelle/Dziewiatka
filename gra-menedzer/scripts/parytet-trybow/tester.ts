@@ -3787,6 +3787,7 @@ async function sekcja100HalaSesja3() {
     { const o: any = { historia: [{ dysc: "futsal", druzyna: "A", ligaNazwa: "L", sezon: 2025, mecze: 10, gole: 8, asysty: 3, minuty: 300, oceny: 70, zolte: 1, czerwone: 0, mvp: 1 }, { dysc: "plaza", druzyna: "P", ligaNazwa: "LP", sezon: 2026, mecze: 4, gole: 5, asysty: 0, minuty: 120, oceny: 28, zolte: 0, czerwone: 0, mvp: 0 }], udzial: { futsal: { dysc: "futsal", druzyna: "B", ligaNazwa: "L2", sezon: 2026, mecze: 10, gole: 2, asysty: 1, minuty: 300, oceny: 65, zolte: 0, czerwone: 1, mvp: 0 } } };
       const f = FP.profilFP(o, "futsal"), p2 = FP.profilFP(o, "plaza");
       ok(f.mecze === 20 && f.gole === 10 && f.minuty === 600 && f.golePerOkres === 0.67 && f.najlepszySezon?.druzyna === "A" && p2.mecze === 4 && p2.golePerOkres === 1.5 && p2.okresMin === 36, "P130 — profil: futsal osobno od plaży i piłki 11-osobowej — mecze, minuty, gole na 40 min (plaża — na 36), najlepszy sezon"); }
+    ok(FP.imprezaMasowa("futsal", 300).masowa && !FP.imprezaMasowa("futsal", 299).masowa && !FP.imprezaMasowa("plaza", 999).masowa && FP.imprezaMasowa("plaza", 1000).masowa && !FP.imprezaMasowa("futsal", 2000, true).masowa, "P131 — impreza masowa: hala od 300 miejsc, teren otwarty (arena plażowa) od 1000, zawody młodzieży — poza ustawą");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

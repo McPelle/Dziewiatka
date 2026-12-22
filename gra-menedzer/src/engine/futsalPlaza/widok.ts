@@ -33,7 +33,7 @@ import { prasaDoUI } from "./prasa";
 import { relacjaMeczu } from "./relacja";
 import { planszaTabeliTV, tablicaTV } from "./grafikaTV";
 import { STROJ_FP, KOLORY_FP, strojOsoby } from "./stroje";
-import { PRZEPISY_MECZU } from "./przepisyMeczu";
+import { PRZEPISY_MECZU, imprezaMasowa } from "./przepisyMeczu";
 import { profilFP } from "./profil";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
@@ -54,7 +54,7 @@ export function widokFP(s: StanGry, zid: string) {
       liga: L ? { nazwa: L.nazwa, sezon: L.sezon, tabela: tab.map((w, i) => { const sf = strefa(L.kod, i + 1, tab.length); return { ...w, poz: i + 1, moja: w.i === idx, strefa: sf ? NAZWA_STREFY[sf] : undefined, kodStrefy: sf }; }), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa, sedziowie: (st as { sedziowie?: { sezon: number } } | undefined)?.sedziowie?.sezon === L.sezon ? obsadaFP(s, L, nast.k, para[0], para[1]) : undefined } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
       // 2.1.18: piramida (szczeble, awanse, spadki) i drużyna osoby w następnym sezonie
       piramida: piramidaDoUI(d), sedziowie: L ? sedziowieDoUI(s, L.sezon, d) : undefined, /* 2.1.19 (H27) */ licencja: d === "futsal" ? licencjaLigi(s, L, u?.druzyna) : undefined, /* H29 */
-      obiekt: L && u ? (() => { const dr = L.druzyny.find((x) => x.nazwa === u.druzyna); const ob = obiektDruzyny(s, u.druzyna, dr?.miasto ?? "", d, L.poziom); return { ...ob, stoi: arenaStoi(ob, isoFP(dataB(s))) }; })() : undefined, /* H30/H31 */ budzet: L && u ? budzetDruzyny(s, L, u.druzyna, u.zwrot) : undefined, /* H32 */ okna: L ? oknaLigi(L) : undefined, /* H33 */ frekwencja: L && u ? frekwencjaDruzyny(s, L, u.druzyna) : undefined, /* H35 */ nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
+      obiekt: L && u ? (() => { const dr = L.druzyny.find((x) => x.nazwa === u.druzyna); const ob = obiektDruzyny(s, u.druzyna, dr?.miasto ?? "", d, L.poziom); return { ...ob, stoi: arenaStoi(ob, isoFP(dataB(s))), impreza: imprezaMasowa(d, ob.pojemnosc) }; })() : undefined, /* H30/H31 */ budzet: L && u ? budzetDruzyny(s, L, u.druzyna, u.zwrot) : undefined, /* H32 */ okna: L ? oknaLigi(L) : undefined, /* H33 */ frekwencja: L && u ? frekwencjaDruzyny(s, L, u.druzyna) : undefined, /* H35 */ nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
       trening: programDoUI(o, d), // H41
       tv: L && u?.ostatni ? { tabela: planszaTabeliTV(L), tablica: (n: number, w: ReturnType<typeof relacjaMeczu>) => tablicaTV(L, u.ostatni!.a, u.ostatni!.b, w, n) } : undefined, // H47
       relacja: L && u?.ostatni ? (() => { const m = L.wyniki[u.ostatni!.kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); return m ? relacjaMeczu(s, L, u.ostatni!.kol, m, idx, `${z.imie} ${z.nazwisko}`) : undefined; })() : undefined, // H46
