@@ -120,3 +120,17 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** uchwała PZPN V/75 (§ 5–7, 14–15, 17–20, 30), UEFA Coaching Convention (kolejność stopni) — README koniecKariery.
 * **Parytet:** sekcja 98; sekcje 9 i 12 bez zmian (zielone).
 * **Ryzyka:** nowsza uchwała PZPN o kursach (III/29 z 2022) wciąż nieprzeczytana (luka z 2.0.5) — szczegóły mogą się różnić.
+
+## P112 — kariera trenera z licencją: blokada i wyjątek ograniczony w czasie
+
+* **Co:** `src/engine/uprawnieniaTrenera.ts` (stałe z podręcznika licencyjnego I ligi: P.08, P.09, P.21) + README;
+  `licencje.ts: tydzienLicencji` — I liga: 10 dni na zastępstwo, potem sankcja za mecz (także w trakcie kursu; asystent
+  z licencją w protokole zwalnia); `karuzelaTrenerska/tymczasowi.ts`, `bezPracy.ts` — trener tymczasowy pierwszego zespołu
+  30 dni zamiast 60 (poprawka wg P.21). Blokada pracy wyżej bez licencji — istniała, teraz pilnowana testem.
+* **Źródła (KROK 0):** PZPN, Podręcznik licencyjny dla klubów I ligi 2025/26 i następne (P.08, P.09, P.21) — przeczytany.
+  **Brak źródła:** uchwała PZPN o licencjach trenerskich z wyjątkiem „w trakcie kursu” — nie znaleziona; prowadzenie
+  warunkowe na niższych szczeblach zostaje jako dotychczasowy model gry (opisane w README). Podręczników Ekstraklasy,
+  II i III ligi nie czytano — tam bez zmian.
+* **Parytet:** sekcja 99 zielona; `scripts/trener-kariera/tester.ts` — bez błędów (EXIT 0).
+* **Ryzyka:** klub AI z tymczasowym trenerem bez UEFA Pro wcześniej (po 4 zamiast 8 kolejkach) dostaje kary — zmienia finanse
+  klubów AI I ligi i Ekstraklasy w przebiegu świata.

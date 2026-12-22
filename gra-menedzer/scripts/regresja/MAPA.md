@@ -751,6 +751,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 7 | „Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 (IFAB, PZPN, ZPN) — co się zmieniło i jak działa w grze | `parytet-trybow (96)` [łańcuch] |
 | 8 | Relacja z trenerem zmienia rolę i minuty: przy wyrównanej rywalizacji o miejsce w składzie trener stawia na tego, komu bardziej ufa; panel „Relacja z trenerem i rywalizacja” (obietnice, rozmowy, hierarchia pozycji) | `parytet-trybow (97)` [łańcuch] |
 | 9 | Po karierze: droga trenerska UEFA C → B → A → Pro na jednym widoku; kurs w toku i dyplomy przechodzą do kariery menedżera; kolejny kurs rok po dyplomie, były zawodnik od razu na UEFA B | `parytet-trybow (98)` [łańcuch] |
+| 10 | Licencja trenera: bez wymaganej licencji nie obejmiesz klubu wyżej; w I lidze po awansie bez UEFA Pro klub ma 10 dni na zastępstwo, potem kary; trener tymczasowy pierwszego zespołu najwyżej 30 dni | `parytet-trybow (99)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

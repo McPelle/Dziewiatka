@@ -5,7 +5,8 @@ import { typLigi, type TypLigi } from "./regulyZpn";
 import { zpnZnany } from "./zpn";
 import { dataGry } from "./extranet";
 
-import { ODSTEP_KURSOW, STAZ_B } from "./koniecKariery/staleKursow"; // P111: te same zasady kursów co po karierze zawodnika
+import { ODSTEP_KURSOW, STAZ_B } from "./koniecKariery/staleKursow";
+import { SZCZEBEL_P21, TERMIN_ZASTEPSTWA_DNI, terminP21, wystarcza } from "./uprawnieniaTrenera"; // P112 // P111: te same zasady kursów co po karierze zawodnika
 export type Licencja = "C" | "B" | "A" | "PRO";
 const RANGA: Record<Licencja, number> = { C: 0, B: 1, A: 2, PRO: 3 };
 export const KURSY: Record<Exclude<Licencja, "C">, { koszt: number; tygodnie: number; pkt: number; opis: string }> = {
@@ -84,6 +85,27 @@ export function licencjaWygasla(s: StanGry): boolean {
 /** Tydzień: postęp kursu, egzamin; ostrzeżenia / kary za brak wymaganej licencji. */
 export function tydzienLicencji(s: StanGry): string | null {
   const klub = s.kluby[s.mojKlub]; if (!klub) return null;
+  // P112: I liga — Podręcznik licencyjny PZPN, P.08 (UEFA Pro) i P.21: trener bez wymaganej licencji (awans, wygaśnięcie)
+  // → klub ma 10 dni na powierzenie funkcji osobie z uprawnieniami; po terminie sankcja co kolejkę (wysokość — model), także
+  // w trakcie kursu (źródło nie przewiduje wyjątku „w trakcie kursu”). Asystent z licencją wpisany jako trener — bez sankcji.
+  {
+    const wym0 = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa, s.sciezka), ma0 = (s.trenerLicencja ?? "C") as Licencja;
+    const figurant = !!(s.personel?.figurant && s.personel.klubId === s.mojKlub);
+    if (klub.poziom === SZCZEBEL_P21 && (!wystarcza(ma0, wym0) || licencjaWygasla(s)) && !figurant) {
+      const dz = s.licznikDni ?? 0;
+      if (!s.brakLicencji || s.brakLicencji.wym !== wym0) s.brakLicencji = { od: dz, wym: wym0 };
+      const t = terminP21(s.brakLicencji.od, dz);
+      const kurs = s.kursLicencji ? tydzienKursu(s) : null;
+      if (!t.poTerminie) {
+        if (s.brakLicencji.info) return kurs;
+        s.brakLicencji.info = true;
+        return `⏳ ${s.ligi[klub.poziom - 1]?.nazwa ?? "Liga"} wymaga od pierwszego trenera licencji UEFA ${wym0 === "PRO" ? "Pro" : wym0}. Klub ma ${TERMIN_ZASTEPSTWA_DNI} dni, by powierzyć tę funkcję osobie z uprawnieniami (np. asystentowi z licencją jako trenerowi w protokole) — potem Komisja ds. Licencji Klubowych nakłada sankcje.${kurs ? " " + kurs : ""}`;
+      }
+      const kara = [20000, 12000, 6000, 3000, 1500, 800, 400, 300, 200][Math.min(8, klub.poziom - 1)];
+      klub.kasa -= kara;
+      return `⚖️ Komisja ds. Licencji Klubowych: minął termin ${TERMIN_ZASTEPSTWA_DNI} dni, a pierwszy trener nie ma licencji UEFA ${wym0 === "PRO" ? "Pro" : wym0} — kara ${kara.toLocaleString("pl")} zł za mecz.${kurs ? " " + kurs : ""}`;
+    } else if (s.brakLicencji) delete s.brakLicencji;
+  }
   if (s.kursLicencji) return tydzienKursu(s);
   const wym = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa, s.sciezka), ma = (s.trenerLicencja ?? "C") as Licencja;
   // Ważność licencji: 3 lata, przedłużenie po doszkalaniu (konferencja szkoleniowa) — po wygaśnięciu jak brak licencji
