@@ -101,7 +101,30 @@ podpinają do niego następne sceny i zasoby.
   stronach środka linii (załamanie `abs()` w SDF). Szerokość wygładzenia teraz także ze śladu piksela (`fwidth(pl)`), linia
   węższa niż piksel poszerzona do ~1,5 px z jasnością wg pokrycia. Poprawka dla wszystkich profili.
 
+## Opaski kapitana (2.1.18)
+
+### KROK 0 — wymogi rozgrywek (tylko źródła już cytowane w grze, `engine/generatorNaszywek/zrodla.ts`)
+
+| Rozgrywki | Wymóg | Źródło (klucz) | W grze |
+|---|---|---|---|
+| Każdy mecz | Ubiór bez haseł, oświadczeń i wizerunków politycznych, religijnych, osobistych; opaska — część ubioru kapitana | IFAB, Przepis 4 pkt 5 (`ifabPrawo4`) | znak wodny = neutralny monogram drużyny i wzór splotu; bez herbów, logo i haseł |
+| UEFA (kluby) | Opaska: tylko „C”, bez ozdób; jedno oznaczenie ≤ 50 cm², bez producenta | UEFA Equipment Regulations 2026, art. 42.01h (`uefaArt10_11`) | eliminacje/play-off — opaska drużyny bez znaku wodnego; faza ligowa — opaska kampanii UEFA (dostarcza UEFA) |
+| Ekstraklasa | Szczegóły stroju w Regulaminie Strojów Meczowych Ekstraklasy S.A. — załącznik NIEPUBLIKOWANY | Regulamin Ekstraklasy 2026/27 (`regEkstra2627`) | opaska ligowa (praktyka ligi, pewność NV) — bez zmian |
+| 1.–3. Liga | Elementy ligowe na stroju: naszywka ligi i sponsor rozgrywek (art. 3, 6) — opaski ligowej podręcznik nie wymienia | Podręcznik marketingowy PZPN 2025/26 (`pmBetclic2526`) | opaska klubowa |
+| ZPN (IV liga → klasa C), Puchar Polski, juniorzy, rezerwy | Brak osobnego wymogu — Przepis 4 IFAB | `ifabPrawo4`, Uchwała IX/140 (`ix140`) | opaska klubowa |
+| Reprezentacja Polski | Opaska biało-czerwona (praktyka PZPN, V2) | jak dotąd w `edycje.opaskaKapitana` | bez zmian; reprezentacje zagraniczne — opaska w barwach narodowych (gra) |
+
+Niczego nie dopisano bez źródła: brakujący regulamin strojów Ekstraklasy zostaje oznaczony jako niepublikowany.
+
+### Opaska klubowa — jeden generator dla wszystkich
+* `engine/generatorBrandinguLig/opaskaKlubowa.ts` — `projektOpaskiKlubowej(drużyna, barwy)`: jeden kolor (drugi kolor klubu, biały → pierwszy), „C”, obwódka = drugi kolor klubu (zamiana przy braku kontrastu zostaje w barwach), **znak wodny ton w ton** — monogram z nazwy właściwej (bez form prawnych, rezerw i kategorii) + wzór splotu (6 wzorów, stały dla drużyny). Kolor znaku: ±10% jasności koloru opaski — widoczny z bliska (360°, zdjęcie, karta), z kamery TV opaska jest jednolita.
+* `edycje.opaskaKapitana(r, { druzyna })` — kolejność: UEFA → reprezentacja → 11.11 → Ekstraklasa → klubowa. Jedno źródło dla meczu, zdjęcia drużyny, 360°, karty, ceremonii i trofeów (4 kariery identycznie).
+* Bryła 3D (`three/wyglad3d2110.ts`): `opaskaNaRamie3D(rig, opaska, ±1)` — pierścień z osi ramienia dociśnięty do rękawa, skórowany jak koszulka (porusza się z ramieniem 1:1); kapitańska na lewym, żałobna / własna z kreatora jako druga bryła (u kapitana na prawym) — portret i 360°.
+* Tekstura: `rozmiar4k(2048)` → ULTRA 4096×512, słaby 1024×128, rejestrowana w budżecie (`opaska-kapitana`, `opaska-wypuklosci`), pamięć podręczna 8 opasek.
+* Test: `parytet-trybow --tylko 79` — 100% drużyn w każdej grupie (seniorzy centralni i ZPN, rezerwy, juniorzy U-15/17/19, kluby UEFA, reprezentacje każdej kategorii), kontrast do rękawa ≥ 3:1, znak wodny, regulaminy.
+
 ## Dalej (kolejne kroki 4K)
+* Mecz 3D: opaska żałobna jako bryła 3D na wszystkich zawodnikach (dziś nadruk na rękawie z atlasu meczu).
 
 1. Mapy murawy 4096 jako KTX2: brak w środowisku narzędzi `toktx`/`basisu` — plan: `scripts/generatory/murawa.py` generuje
    4096² (albedo/normalne trawy i gleby), `basisu -uastc -uastc_rdo_l 1 -mipmap` (normalne: `-normal_map`) → ~4 pliki po
