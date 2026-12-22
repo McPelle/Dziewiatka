@@ -173,6 +173,8 @@
 //     reszta = to, czego silnik nie zapisuje; mecz symulowany i grany (decyzje z oczu), kariera zawodnika i menedżera.
 // 93. P115 (2.1.18) — porównanie zawodników („93Porownanie”): 2–3 zawodników obok siebie, wiedza jak w grze (raport skauta),
 //     statystyki na 90 min, kontrakt, wycena; ta sama tabela w karierze menedżera i zawodnika.
+// 94. P116 (2.1.18) — wyszukiwarka („94Wyszukiwarka”): zawodnik/klub/sędzia/liga z filtrami (bez ukrytych liczb), zapisane
+//     filtry skautingu w zapisie gry; ten sam ekran w obu karierach.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -3472,6 +3474,45 @@ async function sekcja93Porownanie() {
   ok(/PrzyciskPorownania/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /przelaczPorownanie/.test(czytaj("src/ui/SkautPanel.tsx")) && /<ProfilZawodnika/.test(czytaj("src/ui/Transfery.tsx")) && /<ProfilZawodnika/.test(czytaj("src/ui/Sklad.tsx")), "przycisk w profilu (kadra, transfery) i w skautingu — jeden arkusz porównania");
 }
 
+// ——— 94. P116 (2.1.18): globalne wyszukiwanie z filtrami i zapisane filtry skautingu — obie kariery ———
+async function sekcja94Wyszukiwarka() {
+  console.log("\n94. P116 — wyszukiwanie: zawodnik, klub, sędzia, liga; filtry bez ukrytych liczb; zapisane filtry skautingu w zapisie gry");
+  const W = await import("../../src/engine/wyszukiwarka");
+  const SK = await import("../../src/engine/skauting");
+  const M = swiatMenedzera();
+  ok(W.normalizuj("  Łódź  ŚLĄSK ") === "lodz slask", "bez polskich znaków i wielkości liter („lodz” = „Łódź”)");
+  const k0 = M.kluby[M.ligi[0].kluby[0]];
+  const wk = W.szukaj(M, W.normalizuj(k0.nazwa).split(" ")[0], { rodzaje: ["klub"] });
+  ok(wk.some((x) => x.id === k0.id) && wk.every((x) => x.rodzaj === "klub"), `klub po nazwie (${k0.nazwa}) — tylko wybrany rodzaj`);
+  const z0 = M.zawodnicy[k0.zawodnicy[0]];
+  const wz = W.szukaj(M, `${z0.nazwisko} ${z0.imie}`, { rodzaje: ["zawodnik"] });
+  ok(wz.some((x) => x.id === z0.id), `zawodnik po „nazwisko imię” (${z0.nazwisko})`);
+  const S = M.sedziowie!; const sd = (S.ekstraklasa[0] ?? S.region[0]);
+  ok(!!sd && W.szukaj(M, sd.nazwisko, { rodzaje: ["sedzia"] }).some((x) => x.tytul === `${sd.imie} ${sd.nazwisko}`), `sędzia z kadry sędziowskiej świata (${sd?.nazwisko})`);
+  ok(W.szukaj(M, "liga", { rodzaje: ["liga"] }).length >= 3, "ligi piramidy po nazwie");
+  const mlodzi = W.szukaj(M, "", { rodzaje: ["zawodnik"], pozycja: "BR", wiekDo: 21 }, 5000);
+  ok(mlodzi.length > 0 && mlodzi.every((x) => M.zawodnicy[x.id].poz === "BR" && M.zawodnicy[x.id].wiek <= 21), `filtry zawodnika bez tekstu: bramkarze do 21 lat (${mlodzi.length})`);
+  const wolni = W.szukaj(M, "", { rodzaje: ["zawodnik"], status: "wolny" }, 5000);
+  ok(wolni.every((x) => !M.zawodnicy[x.id].klubId || !M.kluby[M.zawodnicy[x.id].klubId!]), `filtr „bez klubu” (${wolni.length})`);
+  ok(W.szukaj(M, "").length === 0, "puste zapytanie bez filtrów nie zwraca całego świata");
+  const kod = czytaj("src/engine/wyszukiwarka.ts").replace(/\/\/.*$/gm, "");
+  ok(!/umiej|potencjal|ovr/i.test(kod.replace(/OVR i potencjału/g, "")), "filtry nie używają OVR ani potencjału (liczby ukryte przed graczem)");
+  // ten sam świat w karierze zawodnika → te same wyniki
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: z0.id } as never;
+  ok(r6(W.szukaj(Z, "kow", {})) === r6(W.szukaj(M, "kow", {})), "kariera zawodnika i menedżera: identyczne wyniki");
+  // zapisane filtry skautingu — w zapisie gry, stare zapisy bez pola
+  const X = JSON.parse(JSON.stringify(M)) as StanGry; delete X.filtrySkauta;
+  ok(W.zapisaneFiltry(X).length === 0, "stary zapis bez pola: pusta lista filtrów");
+  const f1 = { ...SK.FILTR_DOMYSLNY, pozycja: "LO" as const, wiekDo: 21 };
+  ok(W.zapiszFiltr(X, "Lewy obrońca U-21", f1) === null && W.zapiszFiltr(X, "", f1) !== null, "zapis filtra z nazwą (pusta nazwa — odmowa)");
+  f1.wiekDo = 30; ok(W.zapisaneFiltry(X)[0].filtr.wiekDo === 21, "zapisany filtr jest kopią (późniejsza zmiana formularza go nie psuje)");
+  const po = przygotujZTekstu(JSON.stringify(X)); ok(W.zapisaneFiltry(po)[0]?.nazwa === "Lewy obrońca U-21", "filtr przechodzi przez zapis i wczytanie gry");
+  for (let i = 0; i < 12; i++) W.zapiszFiltr(X, `f${i}`, SK.FILTR_DOMYSLNY);
+  ok(W.zapisaneFiltry(X).length === W.MAKS_FILTROW, `najwyżej ${W.MAKS_FILTROW} filtrów`);
+  W.usunFiltr(X, "f9"); ok(!W.zapisaneFiltry(X).some((x) => x.nazwa === "f9"), "usuwanie filtra");
+  ok(/"szukaj" && <Wyszukiwarka s=\{s\}/.test(czytaj("src/ui/Wiecej.tsx")) && /"szukaj" && <Wyszukiwarka s=\{o\}/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")) && /<ZapisaneFiltry/.test(czytaj("src/ui/SkautPanel.tsx")), "ten sam ekran „Szukaj” w „Więcej” menedżera i „Świecie” zawodnika (kopia stanu); zapisane filtry w skautingu");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3480,7 +3521,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

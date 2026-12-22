@@ -28,6 +28,8 @@ import { inicjalINazwisko, dopKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { komunikat } from "./okna";
 import { PasekPorownania } from "./PorownanieZawodnikow"; // P115: porównanie zawodników
+import { zapisaneFiltry, zapiszFiltr, usunFiltr } from "../engine/wyszukiwarka"; // P116: zapisane filtry
+import { TextInput } from "react-native";
 import { listaPorownania, przelaczPorownanie } from "../engine/porownanieZawodnikow";
 
 const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
@@ -159,6 +161,8 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
               {wolniSieci.map((x) => <Chip key={x.id} on={ktoJedzie === x.id} t={`${inicjalINazwisko(x)} · ${x.region === reg ? "zna region · " : ""}poz. ${poziomSkautaSieci(x, reg, f)}/5`} onPress={() => setKtoJedzie(x.id)} kolor={M.akcent} />)}
             </Rzad>
           )}
+          {/* P116: zapisane filtry skautingu (w zapisie gry) */}
+          <ZapisaneFiltry s={s} f={f} ustaw={(x) => setF({ ...FILTR_DOMYSLNY, ...x })} odswiez={odswiez} />
           <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f, ktoJedzie && wolniSieci.some((x) => x.id === ktoJedzie) ? ktoJedzie : undefined); if (b) info(b); else setKtoJedzie(undefined); odswiez(); }}
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
             <TekstZIkona tekst={`📤 Wyślij skauta · ${zl(kosztMisjiFiltr(s, reg, f))} · ok. ${odm(planMisji(s, reg, f).dni, "dzień", "dni", "dni")}`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
@@ -275,6 +279,25 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           })}
         </View>
       )}
+    </View>
+  );
+}
+
+/** P116: zapisane filtry misji skauta — zastosuj, zapisz bieżący, usuń. */
+function ZapisaneFiltry({ s, f, ustaw, odswiez }: { s: StanGry; f: FiltrSkauta; ustaw: (f: FiltrSkauta) => void; odswiez: () => void }) {
+  const [nazwa, setNazwa] = useState("");
+  const l = zapisaneFiltry(s);
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Text style={st.maly}>💾 Zapisane filtry</Text>
+      <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
+        {l.map((x) => <Chip key={x.nazwa} on={JSON.stringify(x.filtr) === JSON.stringify(f)} t={x.nazwa} onPress={() => ustaw(x.filtr)} />)}
+        {l.map((x) => <Chip key={`u${x.nazwa}`} on={false} t={`✕ ${x.nazwa}`} onPress={() => { usunFiltr(s, x.nazwa); odswiez(); }} kolor={K.czerwony} />)}
+      </View>
+      <View style={[st.wiersz, { gap: 6, marginTop: 6 }]}>
+        <TextInput value={nazwa} onChangeText={setNazwa} placeholder="Nazwa filtra (np. lewy obrońca do 21 lat)" placeholderTextColor={K.szary} style={[st.input, { flex: 1 }]} accessibilityLabel="Nazwa zapisywanego filtra" maxLength={40} />
+        <Chip on={false} t="Zapisz filtr" onPress={() => { const e = zapiszFiltr(s, nazwa, f); if (e) komunikat(e); else { setNazwa(""); odswiez(); } }} kolor={K.zielony} />
+      </View>
     </View>
   );
 }

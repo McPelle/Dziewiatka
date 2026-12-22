@@ -746,6 +746,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 2 | Zapis gry odporny na przerwanie (zamknięta karta, rozładowany telefon): zawsze zostaje ostatni dobry zapis; 3 wcześniejsze autozapisy do wyboru; eksport każdego slotu do pliku; stare zapisy bez zmian | `parytet-trybow (91)` [łańcuch] |
 | 3 | Nota meczu z rozbiciem: co dało plus, a co minus (gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki, straty i błąd prowadzący do gola) — w karierze zawodnika i w relacji meczu menedżera | `parytet-trybow (92)` [łańcuch] |
 | 4 | Porównanie 2–3 zawodników obok siebie (atrybuty, statystyki na 90 minut, kontrakt, wycena) — w skautingu, transferach i kadrze; obcych widać tyle, ile wie skaut | `parytet-trybow (93)` [łańcuch] |
+| 5 | Wyszukiwarka „🔎 Szukaj”: zawodnicy, kluby, sędziowie i ligi z filtrami (pozycja, wiek, szczebel, bez klubu, koniec umowy); zapisane filtry misji skauta | `parytet-trybow (94)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

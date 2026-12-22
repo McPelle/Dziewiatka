@@ -62,3 +62,13 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** brak przepisów — odczyt danych gry.
 * **Parytet:** sekcja 93 — trzy poziomy wiedzy, statystyki na 90 min, wycena = profil, ta sama tabela w obu karierach.
 * **Ryzyka:** lista porównania żyje w pamięci ekranu (nie w zapisie) — po odświeżeniu strony znika (celowo).
+
+## P116 — globalne wyszukiwanie z filtrami i zapisane filtry skautingu
+
+* **Co:** `src/engine/wyszukiwarka.ts` (zawodnik, klub, sędzia, liga; filtry pozycja/wiek/szczebel/bez klubu/koniec umowy;
+  zapisane filtry misji skauta w `StanGry.filtrySkauta`), `src/ui/Wyszukiwarka.tsx` (kafel „Szukaj” w „Więcej” i w „Świecie”
+  kariery zawodnika), sekcja „Zapisane filtry” w `SkautPanel.tsx`. Pole w `types.ts` (opcjonalne).
+* **Źródła (KROK 0):** brak przepisów — odczyt danych gry. Filtry nie używają OVR/potencjału (liczby ukryte).
+* **Parytet:** sekcja 94; dodatkowo przeszły sekcje 7, 21, 52 (hub „Więcej” / „Świat”).
+* **Ryzyka:** wyszukiwanie po całym świecie (kilkadziesiąt tysięcy zawodników) liczone przy każdej literze — na słabym
+  telefonie może chwilę trwać; wynik obcięty do 60 pozycji.

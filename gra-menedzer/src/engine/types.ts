@@ -659,6 +659,7 @@ export interface StanGry {
   skauting?: { region: string; kolejkiDo: number; dzienDo?: number }; // aktywna misja skautingowa (region + kolejka zakończenia)
   misjeSkautow?: MisjaSkauta[]; // aktywne misje skautingowe (sieć skautów: kilka naraz wg poziomu skauta)
   raportySkauta?: Record<string, RaportSkauta>; // raporty skautów o zawodnikach (id zawodnika → raport)
+  filtrySkauta?: { nazwa: string; filtr: FiltrSkauta }[]; // P116 (2.1.18): zapisane filtry skautingu (engine/wyszukiwarka)
   tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w telewizji regionalnej (nazwa wymyślona)
   programKlub?: { sezon: number; zlozony: boolean }; // wniosek do Programu „KLUB" MSiT
   raportRywala?: { klubId: string; sezon: number; kolejka: number; tekst: string[] }; // analiza najbliższego rywala (bonus taktyczny)
