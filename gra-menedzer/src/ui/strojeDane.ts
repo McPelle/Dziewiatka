@@ -19,7 +19,8 @@ export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
 export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** kołnierz: kod generatora kołnierzy („K1.…”, nadawany w kity) albo krój z danych ("okragly" | "v" | "polo" | "stojka") */ kolnierz?: string; /** krój z danych (podpowiedź dla generatora kołnierzy) */ kolnierzDane?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
-  /** rola kompletu z pola / bramkarski */ rola?: RolaKompletu | "br"; /** komplet z prawdziwych danych (nie z generatora) */ prawdziwy?: boolean }
+  /** rola kompletu z pola / bramkarski */ rola?: RolaKompletu | "br"; /** komplet z prawdziwych danych (nie z generatora) */ prawdziwy?: boolean;
+  /** komplet BEZ ŹRÓDŁA — nasz model w barwach klubu (generator), nie oryginał; dane, nie pokazujemy w UI (KROK 1 „stroje ULTRA”) */ bezZrodla?: true }
 
 export const PODPIS_ROLI: Record<RolaKompletu, string> = { dom: "Domowy", wyj: "Wyjazdowy", trzeci: "Trzeci" };
 /** Rola kompletu z podpisu w danych („Domowy 2026/27 wg …”, „Specjalny/trzeci”, „Wariant”…). */
@@ -47,7 +48,7 @@ function strojeBramkarza(nazwa: string, pole: Kit[]): Kit[] {
   const real = STROJE_BRAMKARZY[nazwa] ?? STROJE_BRAMKARZY[baza];
   const h = hashNazwy(baza);
   const wynik: Kit[] = (real ?? []).slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", rola: "br" as const, prawdziwy: true, ...kolorySpodenek(r as { spodenki?: string; getry?: string }) }));
-  const kit = ([b, d]: [string, string], i: number): Kit => ({ baza: b, dodatek: d, wzor: (h >>> (i + 3)) % 3 === 0 ? "rekaw" : "jednolity", nazwa: "", rola: "br" });
+  const kit = ([b, d]: [string, string], i: number): Kit => ({ baza: b, dodatek: d, wzor: (h >>> (i + 3)) % 3 === 0 ? "rekaw" : "jednolity", nazwa: "", rola: "br", bezZrodla: true });
   const zajeteRodziny = new Set(wynik.map((w) => RODZINY_BR.findIndex((r) => r.some(([c]) => roznicaKolorow(c, w.baza) < 120))));
   const kolejnosc = [0, 1, 2].map((i) => (h + i) % 3);
   for (const prog of [0.1, 0.2, 0.35]) {
@@ -183,7 +184,7 @@ export function kity(klub: Pick<Klub, "nazwa"> & { kolnierzSol?: SolKolnierza },
   const brUnikaj: Kit[] = (brReal ?? []).slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "" }));
   if (!sloty.wyj) sloty.wyj = wyjazdowyDo(klub.nazwa, sloty.dom, p, d, brUnikaj);
   if (!sloty.trzeci) sloty.trzeci = trzeciDo(klub.nazwa, sloty.dom, sloty.wyj, p, d, brUnikaj);
-  const pole = (["dom", "wyj", "trzeci"] as const).map((r) => ({ ...sloty[r]!, rola: r, nazwa: PODPIS_ROLI[r] }));
+  const pole = (["dom", "wyj", "trzeci"] as const).map((r) => ({ ...sloty[r]!, rola: r, nazwa: PODPIS_ROLI[r], ...(sloty[r]!.prawdziwy ? {} : { bezZrodla: true as const }) }));
   const br = strojeBramkarza(klub.nazwa, pole);
   const wynik = { pole: kolnierzeKitow(klub.nazwa, pole, undefined, undefined, sol), bramkarz: kolnierzeKitow(klub.nazwa, br, undefined, pole, sol) };
   pamiecKitow.set(klub.nazwa, { real, br: brReal, barwy: kl, sol: solKl, wynik });
@@ -316,7 +317,7 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
 export function zapasowyBr(baza: Kit, inne: Kit[], nazwa: string): Kit {
   const paleta: [string, string][] = [...RODZINY_BR.flat(), ["#e6f52a", "#141414"], ["#ff1744", "#ffffff"], ["#00e5ff", "#111111"], ["#ec407a", "#111111"], ["#76ff03", "#111111"], ["#9e9e9e", "#111111"]];
   const h = hashNazwy(nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, ""));
-  const kand: Kit[] = paleta.map((_, i) => paleta[(i + h) % paleta.length]).map(([b, d]) => ({ ...baza, baza: b, dodatek: d, wzor: "rekaw" as Wzor, wzorSvg: undefined, nazwa: "Bramkarski zapasowy", prawdziwy: false }));
+  const kand: Kit[] = paleta.map((_, i) => paleta[(i + h) % paleta.length]).map(([b, d]) => ({ ...baza, baza: b, dodatek: d, wzor: "rekaw" as Wzor, wzorSvg: undefined, nazwa: "Bramkarski zapasowy", prawdziwy: false, bezZrodla: true as const }));
   const dobre = kand.filter((k) => !inne.some((x) => zlewaSieBr(k, x)));
   return dobre.find((k) => SEDZIA.some((sd) => ![...inne, k].some((w) => zlewaSie(sd, w)))) ?? dobre[0]
     ?? kand.map((k) => [k, Math.min(...inne.map((x) => roznicaKolorow(k.baza, x.baza) - 300 * podobienstwo(k, x)))] as const).sort((a, b) => b[1] - a[1])[0][0];

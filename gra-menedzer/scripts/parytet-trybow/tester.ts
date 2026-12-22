@@ -2989,6 +2989,34 @@ async function sekcja2114UmowaButow() {
     "jedno źródło umowy na buty: markaUmowyButow → skarpety (mecz/360°), frotki (pierścień z logo — rysunek opasek z ochraniaczy), opaska na włosy (portret i model), karta, Profil → Sprzęt i EdytorWygladu");
 }
 
+async function sekcja71StrojeUltra() {
+  console.log("\n71. KROK 1 „stroje A–Z ULTRA” — każda drużyna gry (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA): 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od drużyn i sędziów (IFAB prawidło 4), komplety bez źródła oznaczone w danych");
+  const { audytStrojow, GRUPY } = await import("../stroje-ultra/audyt");
+  const l = console.log, w0 = console.warn; console.warn = () => {};
+  const A = await audytStrojow(); console.warn = w0; void l;
+  for (const g of GRUPY) { const x = A.wiersze.filter((r) => r.grupa === g); ok(x.length > 0 && x.every((r) => r.pole === 3 && r.br === 3 && !r.brJakPole && !r.bezBr.length), `${g}: ${x.length} drużyn — 3 z pola + 3 bramkarskie, do każdego kompletu z pola bramkarski kontrastujący`); }
+  ok(A.wiersze.length > 6500, `audyt obejmuje wszystkie drużyny gry (${A.wiersze.length})`);
+  for (const m of A.mecze) ok(m.par > 0 && !m.kolizjeBr.length && !m.kolizjeSedzia.length, `mecze ${m.grupa}: ${m.par} par — bramkarz nie zlewa się z żadną drużyną ani z sędzią${m.kolizjeBr.length + m.kolizjeSedzia.length ? ` — ZŁE: ${[...m.kolizjeBr, ...m.kolizjeSedzia].slice(0, 3).join("; ")}` : ""}`);
+  ok(!A.czerwone.length, `brak czerwonych pozycji audytu (${A.czerwone.length})${A.czerwone.length ? `: ${A.czerwone.slice(0, 3).join("; ")}` : ""}`);
+  // „bez źródła” w danych: każdy komplet generatora ma znacznik, żaden oryginał go nie ma; w UI źródeł nie pokazujemy
+  const SD = await import("../../src/ui/strojeDane");
+  let zle = 0, model = 0, oryg = 0;
+  for (const k of Object.values(swiatMenedzera().kluby)) for (const x of [...SD.kity(k).pole, ...SD.kity(k).bramkarz]) { if (x.prawdziwy) { oryg++; if (x.bezZrodla) zle++; } else { model++; if (!x.bezZrodla) zle++; } }
+  ok(zle === 0 && model > 0 && oryg > 0, `znacznik „bez źródła”: ${model} kompletów naszego modelu oznaczonych, ${oryg} oryginałów bez znacznika (błędnych: ${zle})`);
+  ok(!pliki(path.join(GRA, "src/ui")).some((f) => /\.tsx$/.test(f) && /bezZrodla/.test(fs.readFileSync(f, "utf8"))), "znacznik „bez źródła” tylko w danych — żaden ekran go nie wyświetla");
+  // 4 kariery 1:1: komplety są funkcją drużyny (nie trybu) — ten sam klub w świecie menedżera i zawodnika ma identyczne 3+3,
+  // a mecz grany (na żywo / 3D) i symulowany (powtórka skrótu) dobiera stroje i sędziów tą samą ścieżką
+  const m = swiatMenedzera(), z = swiatZawodnika(), wspolne = Object.values(m.kluby).filter((k) => Object.values(z.kluby).some((x) => x.nazwa === k.nazwa));
+  const kk = (k: { nazwa: string }) => JSON.stringify(SD.kity(k as never));
+  ok(wspolne.length > 50 && wspolne.every((k) => kk(k) === kk(Object.values(z.kluby).find((x) => x.nazwa === k.nazwa)!)), `menedżer i zawodnik: ${wspolne.length} klubów — identyczne komplety 3+3 w obu trybach kariery`);
+  const ligaM = m.ligi[0].kluby.slice(0, 4).map((id) => m.kluby[id]);
+  const st = (s: typeof m, a: string, b: string) => { const A1 = Object.values(s.kluby).find((x) => x.nazwa === a)!, B1 = Object.values(s.kluby).find((x) => x.nazwa === b)!; return JSON.stringify(SD.dobierzStroje(A1, B1, "dom")); };
+  ok(ligaM.every((a, i) => st(m, a.nazwa, ligaM[(i + 1) % 4].nazwa) === st(z, a.nazwa, ligaM[(i + 1) % 4].nazwa)), "dobór strojów meczu (gospodarz, gość, bramkarze, sędzia) — ten sam w obu trybach kariery");
+  ok(/zKompletemSedziow\(dobierzStroje\(/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /zKompletemSedziow\(dobierzStroje\(/.test(czytaj("src/ui/three/realizm3d/PowtorkaSkrotu3D.tsx")), "mecz grany (na żywo/3D) i symulowany (powtórka skrótu) — jedna ścieżka: dobierzStroje → zKompletemSedziow");
+  const KM = czytaj("src/ui/reprezentacje/strojeKadryMecz.ts");
+  ok(/bramkarzMeczuZ\(listaR/.test(KM) && !/kompletyBramkarzy\(m\.kat\)/.test(KM), "mecz kadry: bramkarz rywala w swoich kompletach bramkarskich (nie w zapasowym komplecie Polski), kontrast z obiema drużynami");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2997,7 +3025,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
