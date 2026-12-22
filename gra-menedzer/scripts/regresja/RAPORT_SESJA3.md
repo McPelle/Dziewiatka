@@ -113,3 +113,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** liczebność klas, oceny, zasady awansu/spadku (po 2), skład obsady w niższych ligach, sędziowie ZPN bez nazwisk.
 - **Ryzyka:** rzeczywista lista sędziów PZPN nie jest wpisana (generowani); kryteria awansów III/34 uproszczone do oceny.
 - **Commit:** commit z kodem punktu w tytule
+
+## H29 — licencje klubowe w futsalu
+- **Zrobione:** licencja.ts (kryteria, terminy, decyzje, sankcje), sekcja w zakładce Futsal; test w sekcji 100.
+- **Źródło:** PZPN V/85 z 25.05.2021; Regulamin FE art. 2 i 23.
+- **Model gry:** spełnienie kryteriów losowo, sankcje, odwołanie.
+- **Ryzyka:** przepisy 2021 mogą być zastąpione; kara punktowa nie odejmowana w tabeli (świadomie — bez zmiany tabel istniejących lig).
+- **Commit:** commit z kodem punktu w tytule

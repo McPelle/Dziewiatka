@@ -259,6 +259,12 @@ Moduł `sedziowie.ts` (nowe pole opcjonalne zapisu `sedziowie`, los `sedziowieFP
 - Gra: pula sędziów (unikalne osoby) w klasach, obsada każdego meczu ligi (Ekstraklasa — klasa Ekstraklasa / TopAmator A, I liga — TopAmator A/B, II liga — B/C, III liga — sędziowie ZPN), licznik meczów, awanse i spadki po sezonie, odejście po 48. roku życia; zakładka: sędziowie następnego meczu i liczebność klas.
 - MODEL GRY: liczebność klas (24 / 20 / 20 / 20, plaża 16), wiek i oceny, trzeci sędzia i mierzący czas w Ekstraklasie i I lidze (Przepisy dopuszczają, regulaminy nie przesądzają), awanse/spadki po 2 sędziów wg oceny, lista FIFA przy ocenie ≥ 85.
 
+## Licencje klubowe w futsalu (2.1.19 — H29)
+Moduł `licencja.ts`, los `licencjaFP`.
+- Źródła: Przepisy Licencyjne dla klubów futsalu na sezon 2021/2022 i następne (uchwała Zarządu PZPN nr V/85 z 25.05.2021): kryteria prawne, sportowe, infrastrukturalne, personalne, finansowe; Komisja ds. Licencji Klubowych PZPN, odwołanie do Komisji Odwoławczej w 5 dni; dokumenty do 10.06 (Futsal Ekstraklasa) / 15.06 (I liga), decyzje do 25.06 / 30.06; sankcje 100–5000 zł albo 1–5 pkt; S.01 (MMP w ≥ 2 kategoriach, w tym U-19 lub U-17), S.02 (≥ 2 młodzieżowców w protokole przy 14), I.03 (sektor gości ≥ 5% miejsc, min. 15), I.04 (boisko ≥ 38 × 18 m), P.04 (trener z ważną licencją), F.01–F.03 (brak przeterminowanych zobowiązań na 31.05). Regulamin Futsal Ekstraklasy art. 2.1–2.3, 23.1–23.4 — licencja i protokół weryfikacji hali. Aktualność przepisów z 2021 — niezweryfikowana.
+- Gra: postępowanie licencyjne drużyny osoby w Futsal Ekstraklasie i I lidze na sezon (kryteria spełnione / niespełnione, decyzja, sankcja) — zakładka Futsal.
+- MODEL GRY: spełnienie kryteriów (los zależny od ligi), wysokość sankcji, wynik odwołania; brak wycofań z powodu licencji; sankcja punktowa pokazywana, ale nie odejmowana w tabeli (tabela ligi bez zmian — zgodność zapisów).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

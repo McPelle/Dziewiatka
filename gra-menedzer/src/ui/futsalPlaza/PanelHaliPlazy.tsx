@@ -80,6 +80,12 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
         </Sekcja>
       ) : null}
+      {x.licencja ? (
+        <Sekcja tytul={`Licencja klubowa ${x.licencja.sezon}/${String(x.licencja.sezon + 1).slice(2)}`} ikona="📄" styl={styl}>
+          <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />
+          {w.katalog.kryteriaLicencji.map((k) => <Text key={k.kod} style={[st.maly, { marginTop: 2, color: x.licencja!.niespelnione.includes(k.kod) ? "#ff9f43" : undefined }]}>{x.licencja!.niespelnione.includes(k.kod) ? "✗" : "✓"} {k.kod} ({k.grupa}): {k.opis}</Text>)}
+        </Sekcja>
+      ) : null}
       {x.nastepny ? (
         <Sekcja tytul="Następny sezon" ikona={x.nastepny.ruch === "awans" ? "⬆️" : x.nastepny.ruch === "spadek" ? "⬇️" : "📅"} styl={styl}>
           <WierszDanych pierwszy etyk={x.nastepny.druzyna} wart={`${x.nastepny.liga}${x.nastepny.ruch === "awans" ? " · awans" : x.nastepny.ruch === "spadek" ? " · spadek" : ""}`} kolor={x.nastepny.ruch === "awans" ? "#3fd47f" : x.nastepny.ruch === "spadek" ? "#ff6470" : undefined} />

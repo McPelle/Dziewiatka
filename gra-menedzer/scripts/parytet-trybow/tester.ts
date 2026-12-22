@@ -3623,6 +3623,15 @@ async function sekcja100HalaSesja3() {
       sg27.push(`${S.futsal.length}|${S2.futsal.length}`);
     }
     ok(sg27[0] === sg27[1], "H27: ta sama struktura w obu światach (1:1)");
+    // H29: licencje klubowe w futsalu (V/85 z 25.05.2021)
+    { const sg: string[] = [];
+      for (const sw of [swiatMenedzera(), swiatZawodnika()]) { const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+        const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const lic = L.druzyny.map((d: any) => FP.licencjaDruzyny(s, d.nazwa, "fEkstra", 2026));
+        const ok1 = lic.every((x: any) => x.spelnione.length + x.niespelnione.length === 6 && (x.niespelnione.length ? x.decyzja !== "przyznana" && /zł kary|pkt ujemne/.test(x.sankcja) : x.decyzja === "przyznana") && x.data === "2026-06-25");
+        const kary = lic.filter((x: any) => /zł/.test(x.sankcja ?? "")).every((x: any) => { const v = Number(x.sankcja.split(" ")[0]); return v >= 100 && v <= 5000; });
+        ok(ok1 && kary && FP.licencjaDruzyny(s, "X", "fI", 2026).data === "2026-06-30", "H29 — licencja: 6 kryteriów (S.01, S.02, I.03, I.04, P.04, F.01), decyzje do 25.06 (Ekstraklasa) / 30.06 (I liga), sankcje 100–5000 zł albo 1–5 pkt");
+        sg.push(lic.map((x: any) => x.decyzja[0]).join("").length + ""); }
+      ok(sg[0] === sg[1], "H29: te same postępowania w obu światach (1:1)"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

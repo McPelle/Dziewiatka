@@ -758,6 +758,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 14 | Hala i plaża: turniej towarzyski reprezentacji futsalu w listopadzie (model; 4 drużyny, każdy z każdym); Igrzyska Europejskie 2027 bez piłki plażowej — brak turnieju, Tarnów 2023 w historii kadr (H23) | `parytet-trybow (100)` [łańcuch] |
 | 15 | Hala i plaża: ranking reprezentacji (Elo jak ranking FIFA; wygrana/porażka po karnych 0,75/0,5) zmienia się po meczach kadr; rozstawienie do koszyków i siła w losowaniach z rankingu; czołówka i Polska w zakładce Kadry (H24) | `parytet-trybow (100)` [łańcuch] |
 | 16 | Hala i plaża: sędziowie — klasy PZPN (Ekstraklasa, TopAmator A/B/C, plaża), limit wieku 48, lista FIFA po 15 meczach Ekstraklasy; obsada każdego meczu (2 sędziów, w Ekstraklasie trzeci i mierzący czas), awanse i spadki po sezonie (H27) | `parytet-trybow (100)` [łańcuch] |
+| 17 | Hala: licencja klubowa drużyny osoby (Futsal Ekstraklasa, I liga) — 6 kryteriów V/85 (S.01, S.02, I.03, I.04, P.04, F.01), decyzja do 25.06 / 30.06, sankcje 100–5000 zł albo 1–5 pkt (H29) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

@@ -28,3 +28,4 @@ export { UEFA_FUTSAL, KANDYDACI_EURO_2030, HISTORIA_REPREZENTACJI, gospodarzEuro
 export { progKadry } from "./kadry";
 export { tabelaRankingu, silaRank, punkty as punktyRankingu, aktualizujRanking, WAGI_RANKINGU } from "./ranking";
 export { sedziowieFP, obsadaFP, sedziowieDoUI, SEDZIOWIE_FP, type SedziaFP, type ObsadaFP } from "./sedziowie";
+export { licencjaDruzyny, licencjaLigi, KRYTERIA_LICENCJI, TERMINY_LICENCJI, type LicencjaFP } from "./licencja";
