@@ -5779,6 +5779,9 @@ async function sekcja199SedziowieSygnaly() {
       const wBr: [number, number] = [-k0 * (L2f - 1), 0], wPolu: [number, number] = [k0 * 4, 0];
       ok(ster(wBr, true) === ster(wBr, false) && ster(wPolu, true) !== ster(wPolu, false),
         "lotny bramkarz sterowany przez gracza: w bramce drużyna gra zwykłym systemem, po wyjściu na połowę rywala — 5 na 4 (G6-58)");
+      { const q = { ...b0, lotnyBramkarz: undefined, posiada: 0, pilka: { ...b0.pilka, wlasciciel: pa[0] }, druzyny: b0.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[0] ? { ...z, p: wBr, sterowany: true } : z) } : d) };
+        const H = SD.BOISKO_HALI.futsal, xs = k0 * (18 - H.dl / 2); ok(!AI.decyzjeTicku(st, q as never).some((o) => Math.abs(o.ruch.cel[0] - xs) < 1e-6 && Math.abs(Math.abs(o.ruch.cel[1]) - (H.sz / 2 - 2)) < 1e-6),
+          "bramkarz gracza z piłką w futsalu: bez ustawienia stoperów z 11-osobowej (18 m / ±20 m, G6-52) — system hali"); }
       ok(HZ.uzyjLotnegoBramkarza(36, 40, -1) && HZ.uzyjLotnegoBramkarza(33, 40, -3) && !HZ.uzyjLotnegoBramkarza(30, 40, -1) && !HZ.uzyjLotnegoBramkarza(38, 40, 0) && !HZ.uzyjLotnegoBramkarza(38, 40, 1),
         "decyzja trenera: 5 na 4 przy porażce 1–2 golami w ostatnich 5 min, 3+ golami w ostatnich 8 min (MODEL; FIFA TSG 2024: 4,2% / 6,5%)");
     }

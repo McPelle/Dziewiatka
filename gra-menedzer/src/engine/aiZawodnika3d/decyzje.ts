@@ -144,7 +144,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // G6-52 — bramkarz sterowany przez gracza (kariera zawodnika): z piłką u niego dwaj najbliżsi bramki obrońcy rozchodzą się na boki
     // pola karnego pod krótkie podanie (cel 18 m od bramki, 20 m od osi — MODEL: wyprowadzenie z rozstawionymi stoperami), a koledzy
     // nie wchodzą w pole bramkowe (5,5 m × 18,32 m, Przepis 1 IFAB), żeby nie zasłaniać bramkarza
-    const sterBR = ster?.z?.poz === "BR" && !m.przepis ? ster : undefined;
+    const sterBR = ster?.z?.poz === "BR" && !m.przepis && !m.dyscyplina ? ster : undefined; // tylko 11-osobowa (wymiary pola karnego i bramkowego z Przepisu 1)
     const krotkieBR = new Map<string, number>();
     const dlugoBR = !!sterBR && mamy && nosiciel?.id === sterBR.id && m.zamiarBramkarza === "dlugo";
     // G6-57: przy wybranym wykopie stoperzy zostają, napastnicy idą pod piłkę (62% długości, nie za linią spalonego, ±5 m od osi), najbliższy
