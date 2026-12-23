@@ -4020,6 +4020,8 @@ async function sekcja201PlanszeCzteryKariery() {
   // świeże światy z ziarnem 4242 (wspólne _m/_z mogły zostać zmienione przez wcześniejsze sekcje)
   RM.wyczyscPamiecModulow(); ustawZiarno(4242); const swM = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
   RM.wyczyscPamiecModulow(); ustawZiarno(4242); const swZ = swiatDlaKreatora(SCIEZKA);
+  // każda kariera ma własny świat (kronika świata z ziarnem trenera); porównanie 1:1 wymaga tego samego ziarna kariery w obu światach
+  (swM as { trenerSeed?: string }).trenerSeed = (swZ as { trenerSeed?: string }).trenerSeed = "Parytet 201";
   const a = wynik(swM), b = wynik(swZ);
   ok(a === b, "ten sam świat i mecz w karierze menedżera i zawodnika → identyczna oprawa, komplet plansz, kontuzje, ostrzeżenia i zawodnik meczu");
   const pl = [...pliki(path.join(GRA, "src/ui/transmisja/plansze")), path.join(GRA, "src/engine/realizmMeczu/planszeTV/index.ts"), path.join(GRA, "src/engine/reklamyStadionu/ledTresc.ts")];
