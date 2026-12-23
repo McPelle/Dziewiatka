@@ -1018,6 +1018,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 8 | Relacja z trenerem zmienia rolę i minuty: przy wyrównanej rywalizacji o miejsce w składzie trener stawia na tego, komu bardziej ufa; panel „Relacja z trenerem i rywalizacja” (obietnice, rozmowy, hierarchia pozycji) | `parytet-trybow (97)` [łańcuch] |
 | 9 | Po karierze: droga trenerska UEFA C → B → A → Pro na jednym widoku; kurs w toku i dyplomy przechodzą do kariery menedżera; kolejny kurs rok po dyplomie, były zawodnik od razu na UEFA B | `parytet-trybow (98)` [łańcuch] |
 | 10 | Licencja trenera: bez wymaganej licencji nie obejmiesz klubu wyżej; w I lidze po awansie bez UEFA Pro klub ma 10 dni na zastępstwo, potem kary; trener tymczasowy pierwszego zespołu najwyżej 30 dni | `parytet-trybow (99)` [łańcuch] |
+## 2.1.19 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Ulga sponsoringowa: sponsor klubu non-profit (albo meczu, który nie jest imprezą masową) odlicza 50% wydatku — wyższa granica oferty w negocjacjach | `parytet-trybow (87)` [łańcuch] |
+| 2 | Prawa medialne: jeden podział puli (Ekstraklasa — równo, miejsce, ranking; 1. Liga po równo) dla AI i gracza | `parytet-trybow (87)` [łańcuch] |
+| 3 | Bilety: elastyczność popytu wg meczu (derby, forma, pogoda, pora) i strefy cenowe | `parytet-trybow (87)` [łańcuch] |
+| 4 | Godzina meczu pod transmisję w Ekstraklasie, 1. i 2. Lidze wpływa na frekwencję i wpływy | `parytet-trybow (87)` [łańcuch] |
+| 5 | Kredyt, pożyczka właściciela, faktoring praw TV; kapitał własny netto do licencji i nadzór finansowy | `parytet-trybow (87)` [łańcuch] |
+| 6 | Dotacja celowa gminy tylko dla klubu non-profit: umowa, rozliczenie, zwrot (z odsetkami po terminie lub przy wydatku niezgodnym z przeznaczeniem) | `parytet-trybow (87)` [łańcuch] |
+
 ## 2.1.18 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
@@ -1028,6 +1039,15 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 4 | Każda osoba generowana jedyna: 0 powtórzeń imienia i nazwiska oraz DNA w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach; zapis: widoczni bez zmian… | `parytet-trybow (86)` [łańcuch] · `sedziowie/test` [łańcuch] |
 | 5 | Komentarz K7: kontekst z danych gry — miejsce w tabeli, lider, ostatni, forma, serie, wynik pierwszego meczu sezonu, nabytki, bilans piłkarza gracza, ustawienie i plan menedżera (liczby z silnika)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 | 6 | Komentarz K8: ekspert wyjaśnia przepisy po zdarzeniach (spalony, mur, rożny, aut, karny, druga żółta; VAR tylko w Ekstraklasie) — IFAB/PZPN ze źródłem, raz w meczu, bez hali i plaży… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
+| 1 | Spiker każdego klubu: wymyślona osoba stała dla stadionu (DNA, charakter, styl, własne zwroty, pamięć), filtr prawdziwych nazwisk; nagłośnienie wg szczebla (telebim w Ekstraklasie, megafon w klasie C) | `parytet-trybow (78)` [łańcuch] |
+| 2 | Spiker prowadzi mecz: powitanie, składy z odzewem trybun, sędziowie, wyjście drużyn, gol (imię → trybuny nazwisko), zmiany, doliczony czas, frekwencja, zawodnik meczu, pożegnanie; głos z pogłosem stadionu i napisy z osobnym przełącznikiem | `parytet-trybow (78)` [łańcuch] |
+| 3 | Spiker i bezpieczeństwo: apele przy racach, przedmiotach, wtargnięciu, zadymie (skutki tylko z przepisów), procedura UEFA/PZPN przeciw rasizmowi w obu silnikach; 100% unikalni spikerzy w świecie | `parytet-trybow (78)` [łańcuch] |
+| 4 | Krok 3 procedury UEFA przeciw rasizmowi: mecz zakończony, walkower 0:3 dla klubu odpowiedzialnego (chyba że wynik z boiska gorszy) — mecz na żywo i rozliczenie meczu UEFA tą samą funkcją; 1.–3. Liga najwyżej krok 2; katalog przepisów bez zmian po 1.01.2027 | `parytet-trybow (78)` [łańcuch] |
+| 5 | Spiker i życie klubu (S5): minuta ciszy, minuta aplauzu przy pożegnaniu legendy, jubileusz, awans, zbiórka, partnerzy, konkurs w przerwie, sklep kibica | `parytet-trybow (78)` [łańcuch] |
+| 6 | Spiker i trybuny (S6): zapowiedź oprawy gospodarzy, doping „spiker kontra trybuna”, derby — spokojny ton i apel; unikalny repertuar każdego spikera | `parytet-trybow (78)` [łańcuch] |
+| 7 | Spiker za granicą (S7): miejscowy spiker gospodarza mówi w języku kraju (23 języki, reszta po angielsku), polskie napisy z osobnym przełącznikiem; komunikat dla sektora gości w ich języku; w Polsce zawsze Polak | `parytet-trybow (78)` [łańcuch] |
+| 8 | Spiker w kadrach, młodzieży, hali i na plaży (S8): hymny obu drużyn, spokojny ton juniorów, streszczenie w hali i na plaży (faule akumulowane, osłabienie, dogrywka i karne) | `parytet-trybow (78)` [łańcuch] |
+| 9 | Głos spikera wg szczebla: megafon w klasie C (filtr pasmowy, bez pogłosu) ≠ pełne nagłośnienie stadionu | `parytet-trybow (78)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

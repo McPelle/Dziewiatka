@@ -37,7 +37,8 @@ export interface OsobaFP {
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; z10m?: [number, number];
   /** plaża (P136): rozstrzygnięcie remisu — „dogr” (dogrywka 3 min) albo „karne” (wynik ga:gb to remis po dogrywce, `karne` — seria) */
-  roz?: "dogr" | "karne"; karne?: [number, number] }
+  roz?: "dogr" | "karne"; karne?: [number, number];
+  /** plaża: remis rozstrzygnięty w dogrywce/karnych (spiker 2.1.18; przy łączeniu — wynika z `roz`) */ dk?: true }
 export interface LigaFP {
   key: string; kod: string; dysc: Dyscyplina; nazwa: string; poziom: number; sezon: number;
   druzyny: { nazwa: string; miasto: string; sila: number }[];

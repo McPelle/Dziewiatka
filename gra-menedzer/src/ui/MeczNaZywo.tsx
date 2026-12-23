@@ -68,6 +68,8 @@ import { BelkaTV, KartaOprawy, PlanszaSkladow } from "./realizm/GrafikaTV";
 import { oprawaRozgrywek } from "../engine/realizmMeczu/oprawaRozgrywek"; // oprawa transmisji wg rozgrywek (liga / runda PP / faza UEFA)
 import { PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV, PrzerywnikPowtorki, TabelaNaZywoTV } from "./realizm/OprawaTV";
 import { sedziaNaZywo } from "../engine/generatorSedziow/obsada";
+import { kwestieGola, spikerMeczu } from "../engine/spiker";
+import { opcjeGlosuSpikera, powiedzSpiker } from "./spiker";
 import { oprawaTVAktywna, WarstwaOprawyTV } from "./realizm/oprawaTV/WarstwaOprawyTV"; // grafiki TV meczu: belki zdarzeń, VAR, tablica sędziego, stinger
 import { WarstwaPlanszTV } from "./transmisja/plansze/WarstwaPlanszTV"; // sesja 7: plansze transmisji + API pokazPlansze dla sceny 3D
 import { SekwencjaPrzedmeczowaTV } from "./realizm/oprawaTV/SekwencjaPrzedmeczowaTV"; // plansze składów przed pierwszym gwizdkiem
@@ -246,13 +248,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   // głosy neuronowe: przed meczem przygotowujemy w tle zapowiedzi spikera (strzelcy gospodarzy — te same teksty i parametry co w mow()),
   // żeby pierwsze kwestie grały bez czekania na syntezę (glosy/silnik.przygotuj → pamięć wypowiedzi)
-  const tekstSpikeraGol = (z: { numer?: number; imie: string; nazwisko: string }) => `Bramkę dla ${dopKlubu(kd.nazwa)} zdobył zawodnik z numerem ${z.numer}… ${z.imie}… ${z.nazwisko}!`;
-  useEffect(() => {
+  useEffect(() => { // 2.1.18: spiker stadionu gospodarza (engine/spiker) — te same osoba i parametry co w ui/spiker/powiedzSpiker
     if (!glosyAktywne() || !glosWlaczony()) return;
-    const kto = `spiker-${kd.nazwa}`, rola: RolaGlosu = "spiker", os = osobaGlosu(kto);
-    const profil = rozsunGlos(profilGlosu(rola, { kto, dna: os?.dna, plec: "M", wiek: os?.wiek, region: os?.region, wlasny: wlasnyGlos(kto) }));
+    let sp: ReturnType<typeof spikerMeczu>; try { sp = spikerMeczu(s, m); } catch { return; }
+    const rola: RolaGlosu = "spiker", og = opcjeGlosuSpikera(sp, 0.9);
+    const profil = rozsunGlos(profilGlosu(rola, { kto: sp.kto, dna: sp.dna, plec: sp.plec, wiek: sp.wiek, region: sp.region, wlasny: wlasnyGlos(sp.kto) }));
     const teksty = [...m.dom.naBoisku, ...m.dom.lawka].map((id) => s.zawodnicy[id]).filter((z) => !!z && z.poz !== "BR")
-      .map((z) => ({ tekst: tekstSpikeraGol(z).replace(/\s+/g, " ").trim(), rola, profil, e: { emocje: 0.9 } }));
+      .flatMap((z) => [`Bramkę dla ${dopKlubu(kd.nazwa)} zdobył zawodnik z numerem ${z.numer ?? ""}…`, `${z.imie}…`]).map((tekst) => ({ tekst: tekst.replace(/\s+/g, " ").trim(), rola, profil, e: { emocje: og.emocje, intonacja: og.intonacja } }));
     void silnikGlosow().then((g) => g.przygotuj(teksty)).catch(() => undefined);
   }, []);
   // transmisja i komentarz (dwa głosy, studio przed/po) — engine/generatorTransmisji
@@ -303,10 +305,10 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     }
     if (m.wazne?.typ === "gol" && m.wazne.strona === "dom" && m.wazne.id) {
       const z = s.zawodnicy[m.wazne.id];
-      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") {
-        mowNa(() => pozniej(() => mow(tekstSpikeraGol(z), "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M", emocje: 0.9 }), 3500));
-        // polski zwyczaj: spiker podaje imię, trybuny odkrzykują nazwisko strzelca (chór kibiców gospodarzy)
-        if (!ust.pusto && ust.widzowie > 0) mowNa(() => pozniej(() => mow(`${z.nazwisko}! ${z.nazwisko}!`, "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 1 }), 8200));
+      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj" && !ust.pusto && ust.widzowie > 0) {
+        // 2.1.18 (S2): spiker stadionu gospodarza (engine/spiker) — numer i imię, trybuny odkrzykują nazwisko; stan meczu (głos + napisy: ui/spiker)
+        const g = m.gole[m.gole.length - 1];
+        mowNa(() => pozniej(() => { try { powiedzSpiker(spikerMeczu(s, m), kwestieGola(s, m, g), { timery: timery.current }); } catch { /* bez spikera */ } }, 3500));
       }
     }
     const w = m.wazne;

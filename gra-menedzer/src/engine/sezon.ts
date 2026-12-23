@@ -56,7 +56,7 @@ import { kwartalZarzadu } from "./budzetZarzadu";
 import { poMeczuWydzial, tydzienWydzialu } from "./wydzialGier";
 import { migawkaDyscypliny, tydzienDyscypliny } from "./generatorDyscypliny";
 import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
-import { dotacjaGminy, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
+import { dotacjaGminy, godzinaMeczu, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
 import { zycieAmatorowKolejki } from "./generatorZywegoSwiata/amatorzy";
 import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
@@ -134,7 +134,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna } from "./kalendarz";
+import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -145,6 +145,7 @@ export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
   return Math.round((pensjaKol * 30 * dlugosc * 0.08) / 10) * 10; // ~8% wartości kontraktu
 }
 import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
+import { mnoznikGodzinyTV, obslugaFinansowania, podzialPuliTV, sprzedazBiletow, umowaDotacji } from "./finanseRealia";
 import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from "./europa";
 import { uefaZaladowany, zalozSezonUefa } from "./generatorPucharowEuropejskich/most";
 import { zapisKraju } from "./generatorPucharow/kraj"; // łatka 1.6.5: zdobywca/finalista STS PP do Superpucharu
@@ -1288,7 +1289,11 @@ export function zagrajKolejke(s: StanGry) {
       if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && (derbyNazwa ? szansa(0.6) : szansa(0.22))) terminWieczorny = true;
       if (moj && kd.id === s.mojKlub && !maOswietlenie(kd) && kd.poziom <= 3 && szansa(0.3)) wiadomosc(s, `🕒 Brak masztów oświetleniowych — mecz w terminie popołudniowym (transmisje wolą prime time). Rozważ inwestycję w oświetlenie.`);
       if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę ${wMiejscowosci(kd.miasto)} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
-      let widzowie = frekwencja(s, dom, gosc, bonusFrek);
+      // łatka 2.1.19 (P86, P87): popyt zależny od ceny i kontekstu meczu; w ligach centralnych godzina ustalona przez nadawcę
+      const godzTV = kd.poziom <= 3 ? (() => { try { const d = dataMeczuKolejki(s, liga.terminarz.length, r, kalendarzSzczebla(liga.nazwa, kd.poziom)); return { ...godzinaMeczu(s, kd.id, r, d), mies: d.getMonth() + 1 }; } catch { return undefined; } })() : undefined;
+      const kontPopytu = { derby: !!derbyNazwa, pogoda: pog.frek, godz: godzTV?.godz };
+      let widzowie = frekwencja(s, dom, gosc, bonusFrek, kontPopytu);
+      if (godzTV) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * mnoznikGodzinyTV(kd.poziom, godzTV.godz, godzTV.mies)));
       if (profK.frekwencja !== 1) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * profK.frekwencja)); // łatka 1.9: mobilizacja kibiców (zgoda, sojusz, kosa)
       // Dobra passa gospodarza przyciąga kibiców (do +12% przy serii 4+), zła lekko zniechęca.
       { const se = kd.seria ?? 0; if (se > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.12, se * 0.03))); else if (se <= -3) widzowie = Math.round(widzowie * 0.93); }
@@ -1493,7 +1498,7 @@ export function zagrajKolejke(s: StanGry) {
         const cena = mojG ? (s.cenaBiletu ?? 1) : 1;
         const karnH = mojG ? Math.round((s.karnety ?? 0) * kd.pojemnosc) : 0;
         const bramka = Math.max(0, widzowie - karnH);
-        wplac(s, kd.id, bramka * BILET[kd.poziom - 1] * cena, "bilety");
+        wplac(s, kd.id, bramka * BILET[kd.poziom - 1] * cena * sprzedazBiletow(1000, cena, kontPopytu).mnoznikPrzychodu, "bilety"); // 2.1.19 P86: strefy cenowe
         if (mojG) { const f = s.frekwencjaSezonu?.sezon === s.sezon && s.frekwencjaSezonu.klubId === kd.id ? s.frekwencjaSezonu : (s.frekwencjaSezonu = { sezon: s.sezon, klubId: kd.id, suma: 0, mecze: 0 }); f.suma += widzowie; f.mecze++; } }
       // Dzień meczowy: loże VIP/hospitality + catering (gospodarz).
       const dm = przychodDniaMeczowego(kd, widzowie, !!derbyNazwa || !!przyjaznNazwa);
@@ -1759,18 +1764,9 @@ function treningMn(freq: number): number {
 // Przychody z praw TV/transmisji na sezon wg szczebla (tylko ligi profesjonalne; niżej amatorzy bez TV).
 // (PRAWA_TV — generatorFinansow/stawki.ts)
 
-// Prawa TV Ekstraklasy wg zasad podziału ESA (rozliczenie 2025/26: pula ok. 301 mln zł — 50% po równo, 33,5% za miejsce w tabeli, 14% ranking historyczny).
-const PULA_TV_ESA = 301_000_000;
+// Prawa TV: podział puli wg szczebla — jedna funkcja dla AI i gracza (finanseRealia/prawaMedialne.ts, łatka 2.1.19 P84).
 function tvEkstraklasy(s: StanGry): Map<string, number> {
-  const liga = s.ligi[0]; const out = new Map<string, number>(); if (!liga) return out;
-  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
-  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
-  const sumM = (n * (n + 1)) / 2;
-  for (const id of liga.kluby) {
-    const msc = Math.max(1, tab.findIndex((w) => w.klubId === id) + 1 || n);
-    out.set(id, PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / sumM + PULA_TV_ESA * 0.14 * Math.max(0.05, s.kluby[id]?.renoma ?? 0.5) / sumR);
-  }
-  return out;
+  const out = new Map<string, number>(); for (const x of podzialPuliTV(s, 1)) out.set(x.klubId, x.razem); return out;
 }
 
 /** SIL-003: wpływy (sponsor, TV) i pensje klubu AI za jedną kolejkę jego ligi — wołane z tydzien() i przy dograwaniu
@@ -1791,6 +1787,8 @@ function tydzien(s: StanGry) {
     if (k.id !== s.mojKlub || s.karieraZawodnika) kadraTygodniaAI(s, k, uzupelnijKadreAI); // 2.1.12: kariera zawodnika — klub zawodnika jak klub AI // Audyt 2026: minimum kadry AI w sezonie; #78: 2 bramkarzy i młodzieżowcy z akademii (także gdy liga klubu ma mniej kolejek)
     if (k.id !== s.mojKlub && s.kolejka >= kolejek) continue; // SIL-003: liga klubu skończyła już sezon — roczne kwoty dzielone na JEGO liczbę kolejek
     finanseKolejkiAI(s, k, kolejek, tvE);
+    // łatka 2.1.19 (P88, P91): raty kredytu i pożyczki, potrącenia faktora; umowa dotacji gminy na sezon — każdy klub
+    { const tvK = k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0); obslugaFinansowania(s, k, kolejek, tvK); umowaDotacji(s, k); }
     if (k.id !== s.mojKlub) continue;
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu

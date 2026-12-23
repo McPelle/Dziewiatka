@@ -45,6 +45,7 @@ import { odmSlowo } from "../losuj";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { przytnijSkrzynke } from "../skrzynka";
 import { DEBIUT_LM_OD, wystapili, zapiszWystepyLM } from "../debiutLM";
+import { zakonczenieKrokiem3 } from "../spiker/bezpieczenstwo";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -380,6 +381,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const live = s.meczLiveUefa; s.meczLiveUefa = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === domId && live.gosc.klubId === goscId;
   let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
+  { const k3 = liveOk ? zakonczenieKrokiem3(s, live!) : undefined; if (k3) { w = { ...w, gd: k3.gd, gg: k3.gg }; wiad(s, k3.tekst); } } // 2.1.18: krok 3 procedury przeciw rasizmowi — UEFA DR art. 27 (spiker/bezpieczenstwo)
   s.niedostepni = nied;
   for (const [id, [k0, zw0]] of snap) { const z = s.zawodnicy[id]; if (z) { z.kartki = k0; z.zawieszenie = zw0; } }
   // dogrywka i karne (dwumecz: suma bramek; finał: jeden mecz) — bez goli na wyjeździe

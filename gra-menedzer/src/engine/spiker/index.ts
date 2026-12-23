@@ -1,8 +1,8 @@
 // Spiker zawodów — generator zapowiedzi stadionowych (polskie realia, od klasy okręgowej po Ekstraklasę).
 // Deterministyczny: ten sam mecz i to samo zdarzenie → ta sama kwestia (ziarno: id meczu + rodzaj + licznik), kompozycyjny
 // (zdania składane z kilku niezależnych części — nie skończona lista gotowców). Bez nazw prawdziwych firm i mediów.
-// Realia (źródła w komentarzu, nie w grze): Ustawa o bezpieczeństwie imprez masowych (art. 54 — zakaz wnoszenia i odpalania
-// pirotechniki; komunikaty spikera to element regulaminu imprezy), regulaminy obiektów PZPN/Ekstraklasy (komunikaty
+// Realia (źródła w komentarzu, nie w grze): Ustawa o bezpieczeństwie imprez masowych (art. 59 ust. 1 — wnoszenie i posiadanie
+// wyrobów pirotechnicznych; komunikaty spikera to element regulaminu imprezy; 2.1.18: katalog przepisów — spiker/bezpieczenstwo.ts), regulaminy obiektów PZPN/Ekstraklasy (komunikaty
 // porządkowe, zatrzymanie kibiców gości w sektorze po meczu, „dzisiejsze spotkanie obejrzało…” w drugiej połowie),
 // zwyczaj polskich stadionów: spiker podaje numer i imię strzelca, kibice wykrzykują nazwisko.
 // Hak UI: Mecz3D woła te funkcje przy zdarzeniach sceny i mówi je głosem roli „spiker” (ui/three/glos.ts → mow).
@@ -68,7 +68,7 @@ export function spikerFrekwencja(s: StanGry, m: MeczLive, widzowie: number): str
 export function spikerPirotechnika(s: StanGry, m: MeczLive, licznik: number): string {
   const r = ziarno(`${idMeczu(s, m)}|piro|${licznik}`);
   const prosba = wyb(r, ["Uprzejmie prosimy o nieodpalanie środków pirotechnicznych.", "Przypominamy, że używanie pirotechniki na stadionie jest zabronione.", "Apelujemy o niestosowanie rac i świec dymnych."]);
-  const skutek = wyb(r, ["Za każdą racę klub płaci wysokie kary.", "Grozi to karą dla klubu i zakazem stadionowym dla sprawców.", "Gdy dym ograniczy widoczność, sędzia przerwie zawody."]);
+  const skutek = wyb(r, ["Wnoszenie i posiadanie wyrobów pirotechnicznych na imprezie masowej jest przestępstwem.", "Gdy dym ograniczy widoczność, sędzia przerwie zawody."]); // UBIM art. 59 ust. 1; IFAB Przepis 5.3
   return `${prosba} ${skutek}`;
 }
 
@@ -97,3 +97,13 @@ export function spikerKarny(s: StanGry, m: MeczLive, id: string, nrSerii: number
   const wst = nrSerii === 0 ? "Rzuty karne. " : "";
   return `${wst}${wyb(r, ["Do piłki podchodzi", "Strzela", "Rzut karny wykona"])} ${osoba(z)}${kl ? `, ${kl.nazwa}` : ""}.`;
 }
+
+// 2.1.18: S1 — spiker każdego klubu (osoba, charakter, styl, nagłośnienie), S2 — przebieg meczu (kwestie spikera i odzew trybun)
+export { spikerKlubu, odlegloscCech, ODLEGLOSC_CHARAKTERU, CECHY_SPIKERA, warunkiNaglosnienia, prawdziweOsoby, nazwiskoPrawdziwe, NAZWA_STYLU, type SpikerKlubu, type StylSpikera, type Naglosnienie, type WarunkiNaglosnienia } from "./osoba";
+export { spikerMeczu, kwestiePowitania, kwestieSkladow, kwestieSedziow, kwestieWyjscia, kwestieGola, kwestieZmiany, kwestieDoliczonego, kwestieFrekwencji, kwestieZawodnikaMeczu, kwestiePozegnania, kwestiePrzedmeczowe, zawodnikMeczu, type KwestiaSpikera } from "./przebieg";
+export { PRZEPISY_SPIKERA, podstawaProcedury, proceduraDyskryminacji, opisProcedury, komunikatyBezpieczenstwa, poKroku2, przebiegProcedury, walkowerUefa, zakonczenieKrokiem3, type ZdarzenieProcedury, type PrzepisSpikera, type KodPrzepisuSpikera, type PodstawaProcedury, type ProceduraDyskryminacji } from "./bezpieczenstwo";
+export { repertuarSpikera, okrzykKlubu, kwestieZyciaKlubu, kwestiePrzedmeczoweZycie, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieDerby, type RepertuarSpikera } from "./zycie";
+export { gospodarzZaGranica, jezykGosci, mlodziezowy, meczKadr, kwestieHymnow, obceBezpieczenstwo, type GospodarzZaGranica, type KwestiaObca } from "./zagranica";
+export { JEZYKI, JEZYK_KRAJU, jezykKraju, type ZestawJezyka } from "./jezyki";
+export { spikerObcy } from "./osoba";
+export { spikerHaliPlazy } from "./hala";

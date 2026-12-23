@@ -21,6 +21,7 @@ import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } f
 import { ochronaAI, sponsorzyRynkowi } from "./rownowaga";
 import { imieINazwisko } from "../odmiana";
 import { budzetMurawyPlanu } from "../murawa/dane";
+import { prawaMedialneKlubu } from "../finanseRealia/prawaMedialne";
 
 const u01 = (klucz: string) => (haszDna(klucz) % 100000) / 100000;
 const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -59,16 +60,8 @@ const CATERING_WIDZ = [9, 7, 6, 5, 4.5, 4, 3.5, 3, 3];
 // zysk netto sklepu na widza (po VAT, towarze i obsłudze) — jak sklep kibica gracza przy „Dalej” (scripts/ekonomia-rownowaga)
 const SKLEPIK_WIDZ = [7, 4, 1.5, 0.3, 0.15, 0.1, 0.05, 0.02, 0.02];
 
-const PULA_TV_ESA = 301_000_000;
-/** Prawa TV na sezon: Ekstraklasa wg zasad podziału ESA (jak sezon.ts), wyżej ryczałt PZPN, niżej brak. */
-export function prawaTV(s: StanGry, k: Klub): number {
-  if (k.poziom !== 1) return zPoziomu(PRAWA_TV, k.poziom);
-  const liga = s.ligi[0]; if (!liga?.kluby.includes(k.id)) return PRAWA_TV[0];
-  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
-  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
-  const msc = Math.max(1, tab.findIndex((w) => w.klubId === k.id) + 1 || n);
-  return PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / ((n * (n + 1)) / 2) + PULA_TV_ESA * 0.14 * Math.max(0.05, k.renoma) / sumR;
-}
+/** Prawa TV na sezon — podział puli szczebla (finanseRealia/prawaMedialne.ts, ta sama funkcja co w sezon.ts). */
+export function prawaTV(s: StanGry, k: Klub): number { return prawaMedialneKlubu(s, k.id); }
 
 /** Fundusz płac (zł/sezon) z bieżącej kadry. */
 export const placeKlubu = (s: StanGry, k: Klub) => k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0);
