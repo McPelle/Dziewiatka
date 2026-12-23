@@ -794,7 +794,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     // sesja 6 (E): drużyna gracza z AUTO zmienia zawodników jak trener AI (asystent: najpierw plan zmian — zmianyAsystentaLive,
     // potem zmęczenie i forma); taktyka i nastawienie zostają decyzją gracza (plany na wynik)
     const autoGracza = decydujeGracz(s, ai.klubId) && !!s.taktyka?.auto;
-    const planG = ai.klubId === s.mojKlub && s.taktyka?.auto ? s.taktyka.asystent?.planZmian ?? [] : [];
+    const planG = autoGracza ? s.taktyka.asystent?.planZmian ?? [] : []; // plan asystenta tylko w karierze menedżera (w karierze zawodnika klub prowadzi trener AI)
     const poPlanie = !planG.length || m.min > Math.max(...planG.map((z) => z.minuta)); // plan asystenta ma pierwszeństwo
     if (decydujeGracz(s, ai.klubId) && !autoGracza) continue;
     const roznicaAI = ai === m.dom ? m.gd - m.gg : m.gg - m.gd;
