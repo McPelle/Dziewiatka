@@ -55,6 +55,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { nieboDlaMeczu, otoczenieHdri, SILA_HDRI } from "../three/zasoby/niebaHdri";
 import { kluczMinuty, nastepnaMinuta, odgrywaczMeczu, przedMinuta, wejscieMinuty, znani } from "./most";
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
@@ -126,7 +127,7 @@ export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { r
 /** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
  *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
  *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.6, noc: 1.05 }, NASYCENIE = { dzien: 0.88, noc: 0.9 };
+const EKSPOZYCJA = { dzien: 1.6, noc: 1.75 }, NASYCENIE = { dzien: 0.88, noc: 0.9 };
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
@@ -135,7 +136,7 @@ const KIBICE_3D: Record<string, { budzet: number; zasieg: number }> = { "średni
 const BLISKO_NAS = 1.08;
 /** id3d cieszynki (engine/tozsamosc/katalog: 0 w miejscu, 1 narożnik, 2 ławka, 3 ślizg, 4 herb, 5 trybuny) → klip studia ruchu */
 const KLIP_CIESZYNKI: Record<number, string> = { 0: "radoscNiebo", 1: "radoscTaniec", 2: "radoscGwiazda", 3: "radoscSlizgKolana", 4: "radoscHerb", 5: "radoscSalut" };
-const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45, gora: 0.95 }, WINIETA_DZIEN = 0.12;
+const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45, promien: 0.22, prog: 2.2, gora: 0.95 }, WINIETA_DZIEN = 0.12;
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -214,10 +215,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // kluczowe światło to jupitery (4 maszty / rzędy pod dachem): plamy światła na murawie i spadek ku liniom bocznym,
         // kilka miękkich cieni zawodników (po jednym od masztu); słaba poświata kierunkowa tylko jako cień główny
         sw.hemi.intensity *= 0.1;
-        sw.slonce.intensity = 0.55; sw.slonce.color.set(0xeef2ff);
+        sw.slonce.intensity = 0.55; sw.slonce.color.set(0xfff3e2); // ciepła biel jak jupitery (N4: murawa żółtawa, nie niebieska)
         const cieniSpotow = reg.jakosc.nazwa === "4K" ? 4 : reg.jakosc.cienie > 1 ? 2 : 0;
         sw.spoty.forEach((sp, i) => {
-          sp.intensity *= 5.0; sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
+          sp.intensity *= 5.0; sp.color.set(0xffe8cf); /* ok. 4900 K — w zakresie UEFA 4200–6200 K; N4:9 B−Y */ sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
           sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
           if (i < cieniSpotow) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230; }
         });
@@ -253,7 +254,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
       // odbicia (stroje, piłka, bandy): mapa otoczenia z PMREM — tylko WebGL i szczeble ≥ średnia
-      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ } }
+      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ }
+        // niebo HDRI zamiast pokoju studyjnego (sesja 7, cb93b19e9: Poly Haven CC0, ładowane leniwie) — przy błędzie zostaje RoomEnvironment
+        otoczenieHdri(u.renderer, nieboDlaMeczu(noc, wieczor, o.pogoda)).then((tx) => { if (anul) return; scena.environment = tx; scena.environmentIntensity = (noc ? 0.25 : 0.4) * SILA_HDRI; }).catch(() => {}); }
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
       // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;
@@ -325,7 +328,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let composer: EffectComposer | null = null, korekta: ShaderPass | null = null, nasBaza = noc ? NASYCENIE.noc : NASYCENIE.dzien;
       if (u.tryb === "webgl" && reg.jakosc.bloom) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? NOC_TV.bloom : wieczor ? 0.18 : 0.14, 0.5, noc ? 0.9 : 0.9));
+        // próg bloomu nocą ponad bielą strojów w świetle jupiterów (tylko lampy i odblaski świecą — N4 1:52 bez halo na postaciach), mały promień
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? NOC_TV.bloom : wieczor ? 0.18 : 0.14, noc ? NOC_TV.promien : 0.5, noc ? NOC_TV.prog : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
         composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? NASYCENIE.noc : NASYCENIE.dzien }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN }, gora: { value: noc ? NOC_TV.gora : 0 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
           fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; uniform float gora; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); c.rgb *= 1.0 - gora * smoothstep(0.6, 1.0, vUv.y); gl_FragColor = c; }" }));

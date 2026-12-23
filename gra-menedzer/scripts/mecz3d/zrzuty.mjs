@@ -111,6 +111,17 @@ if (process.argv.includes("--powtorka")) {
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+// --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
+if (process.argv.includes("--noc-blisko")) {
+  const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
+  const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${DZ ? 0 : 1}&widzowie=0`, UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400); await zapisz(p, pre + "_W1");
+  await p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
+    r.narz.kamera = { poz: [c.p[0] * f + 3.2, 1.7, c.p[1] * f + 3.2], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 34 }; });
+  await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await zapisz(p, pre + "_zblizenie");
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --sfg: stałe fragmenty (etap C) — po zdarzeniu wolny / rożny / karny zwolnienie czasu i zrzut ujęcia reżysera (kamera, mur, napis)
 if (process.argv.includes("--sfg")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
