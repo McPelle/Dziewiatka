@@ -74,8 +74,8 @@ const GOLE_TOL = [0.2, 0.25, 0.3, 0.3, 0.35, 0.4, 0.5, 0.6, 0.8];
 const DOM = [44, 44, 44, 45, 46, 47, 47, 47, 47];
 const REMIS = [27, 28, 27, 25, 23, 21, 19, 17, 16];
 const ZERO = [7.5, 8, 7, 5.5, 4.5, 3.5, 2.5, 1.8, 1.2];
-const ZOLTE = [3.97, 4.6, 4.4, 4.2, 4.0, 3.8, 3.6, 3.4, 3.2]; // Ekstraklasa: [EK] 2025/26 (sesja 6, decyzja koordynatora: jeden wzorzec = najnowszy pełny sezon)
-const CZERW = [0.14, 0.22, 0.24, 0.26, 0.28, 0.3, 0.3, 0.3, 0.3]; // Ekstraklasa: [EK] 2025/26
+const ZOLTE = [3.97, 3.97, 3.97, 3.97, 3.97, 3.97, 3.97, 3.97, 3.97]; // [EK] 2025/26; niższe szczeble — MODEL: jak Ekstraklasa (brak oficjalnego źródła ZPN/PZPN; decyzja koordynatora 23.12)
+const CZERW = [0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]; // [EK] 2025/26; niższe szczeble — MODEL: jak Ekstraklasa
 const KARNE = [0.3, 0.28, 0.27, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26];
 const MISTRZ = [2.1, 2.05, 2.05, 2.2, 2.35, 2.4, 2.5, 2.5, 2.5];
 const SPADEK = [1.05, 1.05, 1.0, 0.95, 0.85, 0.8, 0.7, 0.6, 0.5];
@@ -107,8 +107,8 @@ export function wzorce(poziom: number): Partial<Record<KluczMetryki, Wzorzec>> {
     wygraneGosciPct: { wartosc: 100 - DOM[i] - REMIS[i], tol: 5, zrodlo: src("[E]") },
     zeroZeroPct: { wartosc: ZERO[i], tol: i <= 3 ? 2.5 : 1.8, zrodlo: src("[E]") },
     mecze5PlusPct: { wartosc: Math.round(poisson5Plus(GOLE[i]) * 10) / 10, tol: i <= 3 ? 4 : 7, zrodlo: "[P]" },
-    zolteNaMecz: { wartosc: ZOLTE[i], tol: i === 0 ? 0.4 : 0.9, zrodlo: i === 0 ? "[EK]" : "[SZ]" },
-    czerwoneNaMecz: { wartosc: CZERW[i], tol: i === 0 ? 0.08 : 0.12, zrodlo: i === 0 ? "[EK]" : "[SZ]" },
+    zolteNaMecz: { wartosc: ZOLTE[i], tol: i === 0 ? 0.4 : 0.9, zrodlo: i === 0 ? "[EK]" : "[EK]+MODEL" },
+    czerwoneNaMecz: { wartosc: CZERW[i], tol: i === 0 ? 0.08 : 0.12, zrodlo: i === 0 ? "[EK]" : "[EK]+MODEL" },
     karneNaMecz: { wartosc: KARNE[i], tol: i === 0 ? 0.08 : 0.12, zrodlo: src("[E]") },
     goleZKarnychNaMecz: { wartosc: Math.round(KARNE[i] * (i === 0 ? 0.78 : 0.72) * 100) / 100, tol: i === 0 ? 0.07 : 0.1, zrodlo: src("[E]") },
     urazyNaKlubSezon: { wartosc: URAZY[i], tol: URAZY[i] * 0.45, zrodlo: i === 0 ? "[U]+[SZ]" : "[SZ]" },

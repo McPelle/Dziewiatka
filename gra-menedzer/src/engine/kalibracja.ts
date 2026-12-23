@@ -106,7 +106,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
     zolteSzczebla: [1.13, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // Ekstraklasa: 3,97 żółtej/mecz — oficjalnie 2025/26 (ekstraklasa.org, 1215 ÷ 306), sesja 6
     czerwonaBezposrednia: 0.0045,
     drugaZolta: 0.03,
-    czerwoneSzczebla: [1, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
+    czerwoneSzczebla: [1, 1, 1, 1, 1, 1, 1, 1, 1], // sesja 6 (23.12): brak oficjalnych danych ZPN/PZPN o czerwonych kartkach niższych lig → MODEL: jak Ekstraklasa (0,14/mecz, ekstraklasa.org 2025/26); wcześniej szacunek 1,1–1,5
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {

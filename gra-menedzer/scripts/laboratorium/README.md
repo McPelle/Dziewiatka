@@ -116,4 +116,17 @@ Mecz 3D odgrywa sekwencje meczu na żywo, więc ma te same kartki.
 
 **Strażnik:** parytet 197 — symulacja i na żywo w paśmie 3,97 ± 0,4 i zgodne ze sobą (±15%).
 
-**Luka:** wzorce niższych szczebli ([SZ], np. I liga 4,6) są szacunkiem i wypadają wyżej niż oficjalna Ekstraklasa. Do weryfikacji z 1liga.org i 2liga.pl.
+**Niższe szczeble:** brak oficjalnego źródła ZPN/PZPN o kartkach. Decyzja koordynatora 23.12: wzorzec jak Ekstraklasa, oznaczony `[EK]+MODEL`
+(żółte 3,97 ± 0,9, czerwone 0,14 ± 0,12).
+
+**Kalibracja:** `kartki.czerwoneSzczebla` 1,1–1,5 → 1 na wszystkich szczeblach. Wcześniej był to szacunek bez źródła, a symulacja dawała na niższych
+szczeblach 0,26–0,34 czerwonej, przy 0,14–0,22 w meczu na żywo.
+
+**Wynik** (1500 + 300 meczów na szczebel, ziarno 7):
+- żółte 3,39–4,75;
+- czerwone 0,20–0,23 w symulacji i 0,13–0,21 na żywo;
+- gole bez zmian.
+
+Wszystko w normie.
+
+**Do sesji 1:** na niższych szczeblach symulacja daje więcej goli niż mecz na żywo (np. klasa C 4,46 wobec 3,71). Ten rozjazd istniał wcześniej i nie jest częścią tej zmiany.
