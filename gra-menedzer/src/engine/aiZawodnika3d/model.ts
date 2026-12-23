@@ -18,24 +18,27 @@ export const doDruzyny = (p: V2, kier: 1 | -1, dl: number, sz: number): V2 => [k
 export const zDruzyny = (p: V2, kier: 1 | -1, dl: number, sz: number): V2 => [kier * (p[0] - dl / 2), kier * (p[1] - sz / 2)];
 
 /** Kąt (rad), pod którym widać światło bramki z punktu (X od własnej bramki — bramka rywala na X = dl). */
-export function katBramki(p: V2, dl: number, sz: number): number {
-  const dx = dl - p[0], y = p[1] - sz / 2, pol = PRZEPIS_1.bramka.szer / 2;
+/** Geometria bramki i pola karnego dyscypliny (11-os. — Przepis 1 IFAB; futsal i plaża — aiSedziow3d/hala BOISKO_HALI). */
+export interface GeoBramki { bramka: number; poleGl: number; poleSz: number; bramkoweGl: number; bramkoweSz: number; spalony: boolean }
+export const GEO_11: GeoBramki = { bramka: PRZEPIS_1.bramka.szer, poleGl: PRZEPIS_1.poleKarne.glebokosc, poleSz: PRZEPIS_1.szerPolaKarnego, bramkoweGl: PRZEPIS_1.poleBramkowe.glebokosc, bramkoweSz: PRZEPIS_1.szerPolaBramkowego, spalony: true };
+export function katBramki(p: V2, dl: number, sz: number, G: GeoBramki = GEO_11): number {
+  const dx = dl - p[0], y = p[1] - sz / 2, pol = G.bramka / 2;
   const a1 = Math.atan2(y - pol, dx), a2 = Math.atan2(y + pol, dx);
   return Math.abs(a2 - a1);
 }
 /** xG strzału z gry (nogą) z punktu, bez obrońców — MODEL logistyczny kąt + odległość, dobrany tak, by średnio dawał wartości
  *  szybkiego silnika (meczNaZywo SYTUACJE: z pola karnego ~0,11, z dystansu ~0,035) i wskaźniki Premier League 2024/25
  *  (skuteczność z pola karnego 14,7% z karnymi, spoza 4,2%). */
-export function xgPunktu(p: V2, dl: number, sz: number): number {
-  const d = Math.hypot(dl - p[0], p[1] - sz / 2), th = katBramki(p, dl, sz);
+export function xgPunktu(p: V2, dl: number, sz: number, G: GeoBramki = GEO_11): number {
+  const d = Math.hypot(dl - p[0], p[1] - sz / 2), th = katBramki(p, dl, sz, G);
   return sig(-1.5 + 1.8 * th - 0.11 * d);
 }
 /** xG z uwzględnieniem zawodnika (wykończenie, opanowanie), główki i zasłaniających (rywale w stożku do bramki). */
-export function xgStrzalu(z: Zawodnik | undefined, p: V2, dl: number, sz: number, rywale: V2[], glowa = false): number {
-  let x = xgPunktu(p, dl, sz) * (glowa ? 0.6 : 1);
+export function xgStrzalu(z: Zawodnik | undefined, p: V2, dl: number, sz: number, rywale: V2[], glowa = false, G: GeoBramki = GEO_11): number {
+  let x = xgPunktu(p, dl, sz, G) * (glowa ? 0.6 : 1);
   const um = glowa ? (A(z, "glow") + A(z, "skocz")) / 2 : A(z, "wyk") * 0.7 + A(z, "opan") * 0.3;
   x *= zakres(0.7 + um / 167, 0.75, 1.3); // ±30% wg umiejętności (MODEL)
-  const pol = PRZEPIS_1.bramka.szer / 2;
+  const pol = G.bramka / 2;
   let zasl = 0;
   for (const r of rywale) { // w trójkącie piłka–słupki, przed strzelcem
     if (r[0] <= p[0] || r[0] > dl) continue;
@@ -46,8 +49,8 @@ export function xgStrzalu(z: Zawodnik | undefined, p: V2, dl: number, sz: number
 }
 /** Wartość posiadania piłki w punkcie (szansa, że akcja skończy się golem) — MODEL o kształcie „expected threat”: rośnie
  *  ku bramce rywala i ku środkowi; w polu karnym ≈ xG strzału z tego miejsca. Luka: brak publicznej siatki xT dla naszych lig. */
-export function wartosc(p: V2, dl: number, sz: number): number {
-  return Math.max(0.004, 0.8 * xgPunktu(p, dl, sz)) + 0.014 * zakres(p[0] / dl, 0, 1) ** 2;
+export function wartosc(p: V2, dl: number, sz: number, G: GeoBramki = GEO_11): number {
+  return Math.max(0.004, 0.8 * xgPunktu(p, dl, sz, G)) + 0.014 * zakres(p[0] / dl, 0, 1) ** 2;
 }
 
 /** Prędkość podania po ziemi [m/s] dla długości — MODEL (rdzeń 3D liczy właściwy lot; tu tylko do oceny przechwytu). */

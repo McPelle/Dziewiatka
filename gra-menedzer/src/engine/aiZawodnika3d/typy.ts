@@ -34,6 +34,9 @@ export interface MigawkaSwiata {
   wymog?: WymogSilnika;
   /** strona sterowana przez gracza (mecz grany) — trudność działa na drużynę przeciwną; brak = mecz oglądany/tła (wszyscy „średnio”) */ graczSd?: 0 | 1;
   /** od kiedy obecna strona ma piłkę [s] (przejścia: kontratak / kontrpressing) */ posiadanieOd?: number;
+  /** futsal / piłka plażowa (5 na 5, bez spalonego, wymiary i bramka z przepisów FIFA — aiZawodnika3d/hala.ts); brak = 11-osobowa */
+  dyscyplina?: "futsal" | "plaza";
+  /** drużyna grająca z lotnym bramkarzem (bramkarz w polu jako piąty zawodnik przy posiadaniu) */ lotnyBramkarz?: 0 | 1;
   /** wynik [drużyna 0, drużyna 1] — kontekst decyzji (ryzyko przy wyniku i czasie) */ wynik?: [number, number];
   /** tryb laboratorium bez sekwencji silnika: AI może samo oddać strzał (inaczej strzały, faule i gole tylko z `wymog`) */ swobodnie?: boolean;
 }

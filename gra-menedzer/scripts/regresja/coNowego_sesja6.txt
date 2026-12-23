@@ -9,3 +9,5 @@ Asystent AUTO ustawia teraz wszystko od A do Z — także nowe zadania, krycie r
 Mecz 3D gra Twoją taktyką: linia obrony, pressing, krycie i ustawienie przy rożnych, wolnych, karnych i autach — to samo, co liczy silnik meczu.
 Zawodnicy w meczu 3D myślą sami: szukają wolnego kolegi, wybiegają za obrońców pilnując spalonego, pressują, kryją i asekurują — każdy wg swoich umiejętności i Twojej taktyki. Na wyższym poziomie trudności rywale reagują szybciej.
 Sędziowie w meczu 3D pracują jak na boisku: sędzia biega po przekątnej, asystenci trzymają linię spalonego, pokazują chorągiewką spalonego, aut i rożny, a w Ekstraklasie i I lidze VAR sprawdza gole i sędzia pokazuje „telewizor”. W klasach A–C przy liniach stoją asystenci z klubów.
+Asystent AUTO trzyma się planu zmian także w meczu symulowanym — drużyna zmienia tak samo, czy mecz oglądasz, czy go przeskakujesz.
+Futsal i piłka plażowa dostają ten sam poziom AI i sędziów co mecz 11-osobowy: sędziowie wg przepisów FIFA (odliczanie 4 sekund, faule akumulowane), zawodnicy w systemach 5 na 5, lotny bramkarz.

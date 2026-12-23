@@ -49,14 +49,15 @@ Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynik
 ## Ruch bez piłki — kalibracja na odgrywaczu sesji 4 (`scripts/mecz3d/laboratorium.ts --ai-sesja6`)
 
 Tempo bez piłki to MODEL. Dobrano je do norm laboratorium sesji 4, które pochodzą z danych trackingowych FIFA i UEFA (tabela norm w tym laboratorium).
-Wyniki dla zawodnika z pola na 20 meczów:
+Wyniki dla zawodnika z pola na 40 meczów:
 
 | Miara | Przed (23.12) | Po | Norma |
 |---|---|---|---|
-| dystans w pełnym meczu | 7,59 km | 10,38 km | 10,43 ± 1 km |
-| > 20 km/h | 2184 m | 897 m | 900 ± 300 m |
-| sprinty > 25 km/h | 92,7 | 33,5 | 48 ± 16 |
+| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,43 ± 1 km |
+| > 20 km/h | 2184 m | 1111 m | 900 ± 300 m |
+| sprinty > 25 km/h | 92,7 | 46,9 | 48 ± 16 |
 | średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
+| najwyższa prędkość | — | 36,9 km/h | ≤ 37,6 km/h |
 
 Zasada tempa:
 - korekta pozycji odbywa się marszem i truchtem;
@@ -65,7 +66,33 @@ Zasada tempa:
 - sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
 - przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
 
-**Luka:** liczba sprintów jest w dolnej części normy. Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+**Luka:** sprinty w przejściach (po odbiorze i po stracie) czekają na `posiadanieOd` w migawce rdzenia sesji 4. Bez tego pola sprint przy długim powrocie daje dystans powyżej 33 m (górna granica 0,95 vMax). Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+
+## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
+
+| Miara | Gra (AI sesji 6) | Zamiar API taktyki | Dane |
+|---|---|---|---|
+| długość × szerokość w posiadaniu | 38,1 × 50,8 m | 38 × 52 m (szerokość „normalna”) | PLOS ONE: ~38 × 43 m (mecze z czołowymi rywalami); szerokość zależna od instrukcji — luka |
+| długość × szerokość w obronie | 34,0 × 40,9 m | 32 × 40 m | MODEL (luka w danych) |
+| linia obrony w obronie, piłka w środkowej tercji | 35,0 m od własnej bramki | 38 m, ≤ 12 m za piłką | średni blok ~35–45 m (the-footballanalyst.com, „Defensive Line Height”, nierecenzowane) |
+| piłka przed linią obrony (cała faza obrony) | 12,6 m | 12 m | MODEL |
+| podania bramkarza ≥ 32 m | 34% | — (decyduje rdzeń sesji 4) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24) |
+
+Kształt mieści się w danych i w zamiarze API. Rozegranie bramkarza nie należy do AI sesji 6: rdzeń pomija intencje zawodnika
+z piłką (`aiZewnetrzne` w odgrywaczu: `i.id === this.przy`), więc kto i jak daleko podaje, wybiera reżyser rdzenia — zgłoszone sesji 4.
+
+## Futsal i piłka plażowa (`hala.ts`)
+
+Mechanizm decyzji jest ten sam (`decyzjeTicku`). Zmieniają się trzy rzeczy, wszystkie z przepisów albo z modelu:
+- **Kształt drużyny 5 na 5:** `SYSTEMY_HALI` — futsal 3-1 / 4-0 / 2-2, plaża 1-2-1 / 2-2; ustawienie z `formacja` drużyny.
+  Blok przesuwa się do piłki o 35% w poprzek i 25% wzdłuż; najbliższy zawodnik pressuje.
+- **Geometria z przepisów FIFA:** bramka futsalu 3 m, plaży 5,5 m; pole karne 6 / 9 m; brak spalonego (linia spalonego wyłączona).
+  Wymiary z jednego źródła: `aiSedziow3d/hala.ts` (`BOISKO_HALI`).
+- **Lotny bramkarz** (`migawka.lotnyBramkarz`): przy posiadaniu bramkarz gra w polu jako piąty zawodnik.
+
+Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zielony.
+
+**Luki:** pozycje systemów halowych to MODEL (brak publicznych pomiarów pozycji). Model xG strzału jest ten sam co w 11-os., a liczy go mniejsza bramka (brak danych xG futsalu i plaży).
 
 ## Poziom trudności
 Tylko czas reakcji i szum decyzji (`TRUDNOSC_AI`), tylko dla drużyny przeciwnej graczowi (`graczSd`); reguły te same. Szum stały

@@ -9,7 +9,7 @@ export type Strona = 0 | 1;
 /** Role w zespole sędziowskim. A1 — asystent przy linii z = +sz/2 (prawa połowa, x > 0), A2 — przy linii z = −sz/2 (x < 0)
  *  — układ „lewej przekątnej” z grafiki IFAB (Wskazówki praktyczne, „Positioning, movement and teamwork”). T — sędzia techniczny
  *  (czwarty sędzia). VAR i AVAR nie stoją na boisku — ich praca to `StanVar`. */
-export type RolaSedziego = "S" | "A1" | "A2" | "T";
+export type RolaSedziego = "S" | "A1" | "A2" | "T" | /** futsal i plaża: drugi sędzia, trzeci sędzia, mierzący czas */ "S2" | "T3" | "CZ";
 
 export interface ZespolSedziow3D {
   /** asystenci związkowi (pełne uprawnienia: spalony, faule) albo klubowi (Postanowienia PZPN art. 6 pkt 10: tylko wyjście piłki) */
@@ -70,6 +70,11 @@ export interface MigawkaSedziow {
   /** doliczony czas do pokazania (sędzia techniczny, Przepis 6.2) — gdy kończy się podstawowy czas połowy */
   doliczony?: { t: number; min: number };
   sedziowie: SedziaMigawki[];
+  /** futsal i plaża: chwila, od której drużyna jest gotowa do wznowienia (start odliczania 4 s); bramkarz z piłką na własnej połowie;
+   *  drużyna grająca z lotnym bramkarzem; faule akumulowane po bieżącym faulu (z silnika) */
+  gotowyOd?: number; bramkarzZPilka?: { od: number; sd: Strona };
+  lotnyBramkarz?: Strona; faulAkumulowany?: { t: number; sd: Strona; ile: number };
+  czasDlaDruzyny?: { t: number; sd: Strona };
   /** „pelny” — czas rzeczywisty; „skrot” — skrócone przerwy (rdzeń sesji 4, TrybCzasu) */
   tryb?: "pelny" | "skrot";
 }
@@ -83,7 +88,10 @@ export type KlipSedziego =
   | "sedziaOdBramki" | "sedziaVarSluchawka" | "sedziaVarEkran" | "sedziaAut"
   | "asystentChoragiewka" | "asystentSpalony" | "asystentWrzut" | "asystentRozny" | "asystentOdBramki" | "asystentZmiana"
   | "asystentKarny" | "asystentFaul"
-  | "technicznyTablica";
+  | "technicznyTablica"
+  /** futsal i plaża (Przepisy Gry w Futsal FIFA 2025/26 i w Piłkę Plażową 2024/25 — sygnały): odliczanie 4 s, piąty faul
+   *  akumulowany, czas (time-out), faul akumulowany po korzyści, sygnał dźwiękowy mierzącego czas */
+  | "sedziaOdliczanie4s" | "sedziaPiatyFaul" | "sedziaCzas" | "sedziaFaulAkumulowany" | "czasowySygnal";
 
 export interface Gest {
   klip: KlipSedziego;
@@ -100,6 +108,8 @@ export interface Gest {
   tablica?: string;
   /** ręka trzymająca chorągiewkę (IFAB: spalony — prawa; inne — ręka, którą wykona się dalszą część sygnału) */
   reka?: "prawa" | "lewa";
+  /** odliczanie 4 s (futsal, plaża): ile palców (1–4) */
+  licznik?: number;
 }
 
 export interface IntencjaSedziego {

@@ -183,6 +183,78 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 * **Dla sesji 4:** brak klipów `sedziaAut`, `asystentFaul`, `technicznyTablica`, wariantów spalonego bliższa/dalsza i odliczania 5 s —
   intencja niesie klip zastępczy z istniejących; rdzeń musi przekazać `zdarzenia` (Zdarzenie3D) i ciała sędziów w migawce.
 
+## Obszar D — poprawki po przyjęciu (zlecenie głównej sesji, 23.12; sędziowie = obszar sesji 6)
+
+* **(b) jedna kadra sędziów:** ziarno kadry (`generatorSedziow/kadra.ts`) bez nazwiska trenera — ten sam świat i klub → te same osoby
+  w karierze menedżera i zawodnika. Strażnik: parytet 197 (zespół z nazwiskami równy w obu karierach). Zapisane kadry zachowują ziarno.
+* **(c) jedno źródło prawdy:** `varMeczu()` (skład obsady wg Konwencji Sędziowskiej PZPN zał. 6: E, I liga, Puchar Polski od 1/32, Superpuchar)
+  w symulacji (`mecz.ts`), meczu na żywo (start + przeliczenie po dopisaniu pucharu) i 3D; `bledySpalonegoMeczu()` — asystenci klubowi
+  z obsady TEGO meczu (ta sama, którą widać w relacji i 3D). Strażniki 197: brak rozbieżności obsada/silnik na wszystkich szczeblach,
+  PP 1/32 z VAR u klubu z niższej ligi, runda wstępna bez VAR.
+* **(d) korzyść deterministyczna:** `komentarzKorzysci` z hasza klucza obsady, minuty i drużyny (bez `Math.random`). Strażnik 197.
+* **(e) żółte kartki:** to nie logika sesji 6 — mecz na żywo w Ekstraklasie daje 4,77 żółtej przed sesją 6 (commit 317372f5) i 4,84 po
+  (300 meczów, ta sama komenda). Symulacja ≈ na żywo ≈ wzorzec głównego laboratorium kalibracji **4,6 ± 0,6** ([E] Ekstraklasa 2018/19–2024/25,
+  `scripts/laboratorium/wzorce.ts`). Laboratorium 3D sesji 4 ma inny wzorzec: **3,84** ([EK] 2024/25, sumy z ekstraklasa.org ÷ 306).
+  **Konflikt wzorców** (4,6 vs 3,84; wcześniej podawane 3,67) — zgłoszony sesji 1; stałych kalibracji NIE zmieniam (zasada: konflikt → zgłoś).
+  Oficjalnej liczby za 2025/26 nie udało się pobrać (ekstraklasa.org ładuje dane skryptem; fbref 403, footystats 403, worldfootball 402,
+  90minut 503) — luka. Strażnik 197: żółte w symulacji i na żywo zgodne (±15%) i w normie laboratorium kalibracji.
+* **Asystenci na odgrywaczu sesji 4** (`scripts/sedziowie3d/laboratorium3d.ts`, 4 mecze, Ekstraklasa, AI zawodników sesji 6): sędzia 10,78 km,
+  > 19,8 km/h 1,82 km (16,9%), 17,0 m od piłki; **asystenci 5,72–6,14 km** (badania ~5–7 km). Przyspieszenie sędziego dopiero powyżej 26 m
+  od piłki (> 80% czasu 5–30 m, Sensors 2021). Luka laboratorium uproszczonego zamknięta.
+* Poprawka w obszarze parytetu 56 (§6, osobny commit): próba lis/rozgrywający 200 → 600 meczów (szum po zmianie kolejki losowania).
+
+## Obszar E — asystent AUTO A–Z (zlecenie głównej sesji, 23.12)
+
+* **Kontrola A–Z każdego trybu** (parytet 187): 6 trybów × rywal silny/słaby. XI wg przepisów, ławka, role zgodne z miejscem, 3 karnych
+  i wykonawcy SFG w XI, kapitan z opaską, plan zmian w limicie i okienkach, plan pod tego rywala (inny w 6/6 trybach); ten sam świat → ta
+  sama drużyna w karierze menedżera i u trenera AI w karierze zawodnika.
+* **Znaleziony błąd ról:** tryb „oszczędzanie” dawał role uznane przez strażnika za sprzeczne (`regista` na DP, `boczny_of` na LO), choć
+  `ROLE_SLOTU` je dopuszcza i to ich naturalne miejsca. Poprawione (`ROLE_MIEJSCA`). Testery `asystent-auto` (0 błędów) i `rola.ts` (160/160) zielone.
+* **4 kariery 1:1, zmiany:** mecz symulowany ignorował plan zmian i ławkę asystenta; mecz grany menedżera z AUTO przy pustym planie nie robił
+  zmian; w karierze zawodnika plan + drugi mechanizm. Teraz wszędzie: najpierw plan asystenta, potem ten sam mechanizm co trener AI w danym
+  trybie (po ostatniej minucie planu), drużyna gracza przez `zmianaGracza` (przepisy). Zmęczony skład: plan 4, wykonane 3 w symulacji i 3 na żywo.
+* **Ławka:** jedna funkcja `lawkaMeczu` w symulacji i na żywo. A/B szczebel 5 (3000 meczów): gole 3,60 / kartki 4,04 / gospodarze 46,6% — bez zmian.
+* **Gra B:** nie pokazuje ustawiania składu; widoczne tylko zmiany w meczu (N6 0:50, N10 0:54) — po stronie oprawy 3D i sędziego technicznego.
+* **Wydajność AI na profilach (23.12)** — Chromium z `Emulation.setCPUThrottlingRate`, te same migawki (60 sytuacji, Ekstraklasa):
+  komputer — zawodnicy (22) 0,32 ms/tick, sędziowie 0,009 ms; **słaby iPhone (SE 2/XR, CPU ×4)** — 0,49 / 0,033 ms; **słaby Android
+  (Mali-G52, 3–4 GB, CPU ×6)** — 1,03 / 0,060 ms. Nawet przy wywołaniu w każdej klatce ≈ 6% budżetu 16,7 ms (60 kl./s) na najsłabszym profilu.
+  Pomiar spowolnieniem procesora — przybliżenie urządzenia (luka: pomiar na fizycznym telefonie).
+* **Zgłoszone sesji 1:** kluby AI dobierają skład osobną funkcją (`autoSkladAI`), nie klockami asystenta. Koszty: plan asystenta 28–31 ms,
+  przy jednej formacji 4,8 ms, `wybierzJedenastke` 1,4 ms, obecny dobór 0,07 ms na klub (144 kluby na kolejkę). Ujednolicenie = zmiana
+  kalibracji świata — do decyzji sesji 1.
+
+## Futsal i piłka plażowa — AI zawodnika i sędziów (zlecenie głównej sesji, 23.12)
+
+* **Sędziowie** (`aiSedziow3d/hala.ts`): sędzia, drugi sędzia, trzeci sędzia, mierzący czas. Ustawienie z tekstu FIFA (Futsal Laws 2025/26 s. 137–151,
+  Beach Soccer Laws 2024/25 s. 127–139): przekątna przy liniach bocznych, rożny, wolny, karny 6 m / 9 m, DFKSAF 10 m z trzecim sędzią, rozpoczęcie,
+  rzut od bramki, gol (numer strzelca przy stoliku), lotny bramkarz (trzeci sędzia na linii końcowej), seria karnych. Sygnały z grafik futsalu:
+  odliczanie 4 s (1–4 palce, wznowienia z listy przepisu, nie przy rozpoczęciu i karnym), piąty faul + sygnał dźwiękowy, czas.
+* **AI zawodnika** (`aiZawodnika3d/hala.ts`): ten sam `decyzjeTicku`; kształt systemów 3-1 / 4-0 / 2-2 / 1-2-1, bramka 3 m / 5,5 m, bez spalonego,
+  lotny bramkarz. 11-osobowa — bez zmian (parytet 190–196).
+* **Parytet 199** rozszerzony (10 kontroli futsalu i plaży) — zielony.
+* **Luki:** pozycje systemów halowych i prędkości sędziów hali = MODEL; brak pomiarów dystansu sędziów hali i xG futsalu/plaży; klipy studia
+  ruchu dla sygnałów hali (sesja 4); brak meczu 3D futsalu/plaży w grze — moduły gotowe do podpięcia (sesja 3 / 4).
+
+## Decyzje koordynatora 23.12: kartki i składy klubów AI
+
+* **Kartki — jeden wzorzec:** najnowszy pełny sezon z oficjalnym źródłem. ekstraklasa.org (statystyki drużynowe): 2025/26 — 1215 żółtych i 44 czerwone
+  w 306 meczach (3,97 i 0,14), 2024/25 — 1175 i 53 (3,84 i 0,17; liczba sesji 4 potwierdzona). Kalibracja Ekstraklasy (`kalibracja.ts`): symulacja
+  1,35 → 1,13, mecz na żywo 1,42 → 1,20. Laboratorium (3000 + 600): żółte 3,88 / 3,99, czerwone 0,20 / 0,19, gole 2,78 / 2,75. Wzorce laboratorium:
+  [EK], tolerancja ± 0,4. Strażnik 197 (pary z terminarza): symulacja 3,90, na żywo 3,60 — w paśmie. Mecz 3D gra sekwencje na żywo. Do sesji 4:
+  wzorzec laboratorium 3D 3,84 → 3,97 (ich plik).
+* **Składy klubów AI** — rdzeń oceny asystenta (`skladKlubuAI`): 0,88 ms na klub, 149/149 wg przepisów, siła jak dawniej (0,28%); strażnik 187.
+  Pełny plan asystenta dla rywala gracza — nie zrobiony (uzasadnienie w README generatorTaktyki).
+
+## Kształt drużyny, linia spalonego, rozegranie bramkarza (kolejka głównej sesji)
+
+Pomiar `scripts/mecz3d-ai/ksztalt.ts` na odgrywaczu sesji 4, 4 mecze, 43 s:
+- posiadanie 38,1 × 50,8 m (PLOS ONE: 38 m długości);
+- obrona 34,0 × 40,9 m;
+- linia obrony przy piłce w środkowej tercji 35,0 m (średni blok 35–45 m);
+- piłka 12,6 m przed linią.
+
+Wszystko mieści się w danych, więc bez zmian w kodzie gry. Bramkarz zagrywa 34% podań na ≥ 32 m, a Opta podaje 47,0% (PL 2024/25). Decyduje o tym rdzeń sesji 4, bo intencje nosiciela piłki są pomijane. Zgłoszone, bez własnego wariantu. Szczegóły: README aiZawodnika3d.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
@@ -191,8 +263,7 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 
 * **(23.12) wydanie, ekran startowy (iPhone 390 i 1600 px, bez błędów strony/konsoli):** budynki wokół stadionu w nagłówku 3D to ciemne
   prostopadłościany (D5 — kanciaste kształty). Właściciel otoczenia stadionu: sesja 7.
-* **(23.12, obszar D) generatorSedziow:** ten sam mecz i to samo ziarno → inne nazwiska sędziów w świecie kariery menedżera (`nowaGra`)
-  i zawodnika (`swiatDlaKreatora`) — różni się `kadraSedziow`. Reguły składu są te same (parytet 197 porównuje role, nie nazwiska).
+* **(23.12, obszar D) generatorSedziow:** różne nazwiska sędziów w karierze menedżera i zawodnika — NAPRAWIONE (patrz „Obszar D — poprawki”).
 * **(23.12) obsada vs silnik:** `obsadaNaMecz` może ustawić `spoleczni = true` przy braku wolnych asystentów (obsada.ts ok. l. 268), gdy silnik
   (`bledySpalonego`) ocenia spalone obsadą pełną; Puchar Polski od 1/32 ma VAR w `skladObsady`, a silnik daje VAR tylko wg poziomu (`m.var = poziom ≤ 2`).
   3D idzie za silnikiem; `rozbieznoscObsady()` to wykrywa.
