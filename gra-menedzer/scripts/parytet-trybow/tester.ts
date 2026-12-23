@@ -3771,6 +3771,17 @@ async function sekcja100HalaSesja3() {
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
+    { // 2.1.20: kadry hali i plaży z prawdziwych osób świata (skladyFP) — ta sama osoba co w 11 × 11
+      const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const LG3 = await import("../../src/engine/futsalPlaza/liga"); const SM = await import("../../src/ui/futsalPlaza/scenaMeczuFP");
+      const s4 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const wy: string[] = []; let okK = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = LG3.ligaFP(s4, kod, s4.sezon, undefined); const t0 = Date.now(); const K = SK.kadryLigiFP(s4, L); const ms = Date.now() - t0;
+        const wszy = K.flat(); const pelne = K.filter((k: string[]) => k.length >= 5).length;
+        okK &&= new Set(wszy).size === wszy.length && wszy.every((id: string) => !!s4.zawodnicy[id] && s4.zawodnicy[id].wiek >= 18) && K.every((k: string[]) => !k.length || s4.zawodnicy[k[0]].poz === "BR")
+          && K.every((k: string[]) => { const n = k.map((id) => s4.zawodnicy[id].numer).filter(Boolean); return new Set(n).size === n.length; }) && pelne === L.druzyny.length && ms < 4000;
+        const [i, j] = L.terminarz[0][0]; const m = LG3.symulujMecz(s4, L, 0, i, j); const sc = SM.scenaMeczuFP(s4, L, 0, m, { nazwa: "O", dysc: L.dysc, dl: 40, szer: 20, pojemnosc: 300 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
+        okK &&= sc.hala.zrodlo.sklady.every((x: string[]) => x.every((id) => !!s4.zawodnicy[id]));
+        wy.push(`${L.nazwa}: ${L.druzyny.length} kadr, ${wszy.length} osób, ${ms} ms`); }
+      ok(okK, `kadry hali i plaży z prawdziwych osób świata (DNA, nazwisko, numer — jak w 11 × 11; każdy w jednej drużynie, pełnoletni, bramkarz pierwszy, numery bez powtórzeń): ${wy.join("; ")}`); }
     { // 2.1.20: kontrakty strojowe hali i plaży ze wspólnego kodu 11 × 11 (umowyKlubu, umowaButowOsoby) — bez kopii
       const UM = await import("../../src/engine/futsalPlaza/umowy"); const SK = await import("../../src/engine/generatorReklamStroju/sponsorzyKlubu"); const KG = await import("../../src/engine/kompletMeczowy/getry");
       const LG2 = await import("../../src/engine/futsalPlaza/liga"); const s3 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = LG2.ligaFP(s3, "fEkstra", s3.sezon, undefined); const nz = L.druzyny[2].nazwa;

@@ -614,6 +614,15 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Herb plażowy: drużyna o nazwie klubu świata gry (sekcja klubu) nosi herb tego klubu (`Herb.kluczHerbu`, jak 11 × 11). Inne drużyny plażowe zostają bez herbu (luka, bez wymyślania).
 - Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_naszywka_rekaw.jpg`.
 
+### Kadry z prawdziwych osób (2.1.20)
+- `engine/futsalPlaza/skladyFP.ts` → `kadryLigiFP(s, L)` i `skladMeczowyFP(s, L, i)`. Kadra drużyny hali / plaży (12 osób) składa się kolejno z:
+  - osób świata grających w tej drużynie (udział w dyscyplinie);
+  - pełnoletnich zawodników klubów z miasta drużyny;
+  - zawodników z województwa i z kraju.
+- Ta sama osoba ma tę samą twarz, DNA, głos, imię i nazwisko co w 11 × 11. Każdy gra w lidze w jednej drużynie, numery w drużynie się nie powtarzają, bramkarz jest pierwszy. Dobór jest deterministyczny (hasz), bez losowania świata, ok. 7 ms na ligę.
+- MODEL: dobór z klubów regionu (futsal i plaża w Polsce to głównie zawodnicy klubów amatorskich i półzawodowych) i kadra 12 osób.
+- `scenaMeczuFP` gra tymi osobami (piątka i ławka). Przy niepełnej kadrze zostaje skład zastępczy.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

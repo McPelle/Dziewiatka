@@ -959,3 +959,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Futsal Ekstraklasa ma własne logo (Futsal Ekstraklasa sp. z o.o.); bez licencjonowanego pliku w zasobach zostaje znak PZPN.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kadry hali i plaży z prawdziwych osób świata: nazwiska na plecach, twarze z DNA (2.1.20, KONTROLA 126)
+- **Zrobione:** skladyFP.ts, podpięcie w scenaMeczuFP, test w sekcji 100 (unikalność, pełnoletni, bramkarz, numery, 7 ms), podgląd zbliżeń z nazwiskami.
+- **Źródło:** Futsal Ekstraklasa art. 32.2 (stałe numery).
+- **Model gry:** dobór z klubów miasta i województwa; kadra 12.
+- **Ryzyka:** Kadry służą scenie i nadrukom. Wyniki ligi hali dalej liczy siła drużyny (liga.ts), nie te osoby — wyrównanie przy kolejnym kroku (zarząd / transfery).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
