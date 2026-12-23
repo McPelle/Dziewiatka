@@ -531,6 +531,31 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 
 ### minutaFP — minuta meczu dla sceny 3D (2.1.19, dla sesji 4)\n- `minutaFP(s, L, kol, m, min, sklady?)` → sekwencja zagrań w formacie meczu na żywo (PunktAkcji), delty strzałów, fauli i goli, czerwona kartka, faule akumulowane w połowie, okres. Gole w minutach z relacji (`planRelacjiFP` — te same losowania co tekst), w minucie gola sekwencja kończy się golem; faule z wyniku ligi (`MeczFP.fa` — z tych samych losowań co rzuty z 10 m, Przepisy Gry w Futsal FIFA 2025/26, Przepis 13.4–13.5); deterministycznie z klucza meczu.\n- MODEL: strzały na mecz (STRZALY_FP: futsal 18, plaża 16 na drużynę — brak publicznej statystyki), czasy fauli w połowie (hasz), kształt sekwencji, faule na plaży.
 
+### Stroje wg dyscypliny (2.1.20, audyt — decyzja gracza 23.12)
+`ui/futsalPlaza/profilDyscypliny3d`: `szczegoly.stroj` (StrojDyscypliny) i `modelPostaci` — opcje dla `stworzModel` / `pilkarzModel` sesji 5: plaża `{ boso: true }` (af073b3c3), futsal `{ korki: "IC" }` (1771f5a3b). Scenę z postaciami składa sesja 4 (MeczGrany3D), która łączy te opcje z opcjami zawodnika.
+
+| Punkt | Futsal | Piłka plażowa |
+|---|---|---|
+| Obuwie | obowiązkowe; FIFA nie określa rodzaju → podeszwa halowa bez kołków (IC) = **MODEL** | „Footwear is not permitted.” — boso |
+| Skarpety/getry | obowiązkowe; taśma w kolorze getra | brak (nie ma ich w wyposażeniu obowiązkowym) |
+| Ochraniacze | obowiązkowe, zakryte getrami (FIFA; FE art. 32.1 d) | brak |
+| Opaski i bandaże stóp | — | „Elastic foot bindings are permitted provided that they do not fully cover the heels or toes”; PZPN: „boso lub w miękkich ściągaczach” |
+| Koszulka, spodenki | koszulka z rękawem, spodenki | koszulka z rękawem, spodenki „may not be rolled up” |
+| Warstwy termo | podkoszulek w kolorze rękawa (albo dokładnie jego wzór), spodenki/legginsy w kolorze spodenek, cała drużyna w jednym kolorze | to samo |
+| Bramkarz | barwy różne od zawodników i sędziów, dozwolone długie spodnie | to samo + czapka bramkarza |
+| Kapitan | opaska od organizatora albo jednokolorowa (może mieć „C”) | to samo |
+| Numery | 1–99, stałe na sezon (FE art. 32.2), zgodne z protokołem (art. 32.4.2); UEFA Futsal CL art. 37.01: 1–99, „1” tylko bramkarz | stałe numery w turnieju, zgodne z protokołem (PZPN 2026) |
+| Rezerwowi | znacznik (bib) innego koloru niż obie drużyny | to samo |
+| Biżuteria | zakazana, taśma na biżuterii też | to samo (PZPN: łańcuszki, opaski, obrączki, kolczyki) |
+| Ochraniacze miękkie | kolana i łokcie dozwolone, w kolorze rękawa/spodenek albo wszystkie czarne/białe | to samo |
+
+Źródła:
+- Futsal Laws of the Game 2025/26, Law 4 (FIFA; kopia federacji: https://jfa.jp/documents/pdf/futsal/law_futsal_202526.pdf; polski tekst: https://futsalekstraklasa.pl/uploads/przepisy_gry_futsal.pdf).
+- Beach Soccer Laws of the Game 2024/25, Law 4 (FIFA; kopia federacji: https://the-aiff.com/media/uploads/2024/11/Beach-Soccer-Laws-of-the-Game-2024-25.pdf). BSWW gra wg przepisów FIFA (https://beachsoccer.com/laws-of-the-game).
+- Regulamin Rozgrywek o Mistrzostwo Futsal Ekstraklasy 2024/25 i kolejne, art. 32 (https://futsalekstraklasa.pl/uploads/Regulamin%20Rozgrywek%20o%20Mistrzostwo%20Futsal%20Ekstraklasy%20na%20sezon%202024-25%20i%20kolejne%20TEKST%20JEDNOLITY_2024_08_28.pdf). Regulamin Strojów Meczowych Futsal Ekstraklasy (art. 32.3) nie jest opublikowany — luka.
+- Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026, pzpn.pl → Dokumenty), ustęp o strojach.
+- Regulations of the UEFA Futsal Champions League 2026/27, art. 37.01 (https://documents.uefa.com/r/Regulations-of-the-UEFA-Futsal-Champions-League-2026/27-Online).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

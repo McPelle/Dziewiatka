@@ -112,3 +112,4 @@ Mecz na żywo w niższych ligach pokazuje tyle żółtych kartek co mecz symulow
 Samobójczy gol nie dopisuje już strzału żadnemu zawodnikowi w statystykach meczu.
 Belka wyniku w relacji meczu halowego i plażowego pokazuje herby obu drużyn.
 Ten sam mecz Twojej drużyny kończy się tak samo w karierze menedżera i zawodnika.
+Mecz w hali i na plaży: stroje zgodne z przepisami — na plaży boso, w hali buty halowe, getry i ochraniacze.

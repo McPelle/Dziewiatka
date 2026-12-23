@@ -887,3 +887,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Mecze AI w tle nadal losują ziarno ze strumienia (różnice między trybami w dniach z innym strumieniem są dopuszczone przez krokWKrok.losZgodny).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Audyt strojów wg dyscypliny (Przepis 4 FIFA, PZPN, UEFA) i profil postaci dla sceny 3D (2.1.20, KONTROLA 117)
+- **Zrobione:** Audyt Przepisu 4 (FIFA futsal i plaża), regulaminów PZPN (Futsal Ekstraklasa art. 32, piłka plażowa 2026) i UEFA Futsal CL (art. 37). Wynik w profilDyscypliny3d (szczegoly.stroj, modelPostaci) i w tabeli w README. Kontrola w sekcji 100.
+- **Źródło:** jak w tabeli README (Przepis 4, cytaty).
+- **Model gry:** podeszwa halowa IC (FIFA wymaga tylko obuwia); czapka bramkarza na plaży jako opcja.
+- **Ryzyka:** Regulamin Strojów Meczowych Futsal Ekstraklasy nie jest opublikowany. Przekazanie opcji do postaci robi scena sesji 4 (zgłoszone).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
