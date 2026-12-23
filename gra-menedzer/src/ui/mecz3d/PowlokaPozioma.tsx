@@ -8,6 +8,7 @@
 //  • podpowiedź „Obróć telefon” tylko przy pierwszym meczu w pionie.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
+import { orientacjaMenu, orientacjaMeczu } from "../apk/orientacja"; // wspólny moduł orientacji (sesja 3: APK + PWA)
 
 export interface Strefy { l: number; r: number; t: number; b: number }
 export interface UkladPoziomy {
@@ -43,6 +44,8 @@ export function PowlokaPozioma({ children }: { children: ReactNode }) {
   // obrót 90° CW: punkt układu (lx, ly) → ekran (sw − ly, lx); odwrotnie: lx = py, ly = sw − px
   const mapuj = (px: number, py: number): [number, number] => (obrot ? [py, sw - px] : [px, py]);
 
+  // APK (Capacitor) i zainstalowana PWA: blokada poziomu od razu (natywna wtyczka nie wymaga gestu); po meczu — z powrotem pion
+  useEffect(() => { void orientacjaMeczu(); return () => { void orientacjaMenu(); }; }, []);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
     // Android/Chrome: pełny ekran i blokada poziomu (wymaga gestu — pierwszy dotyk); iPhone: brak API — zostaje obrót układu

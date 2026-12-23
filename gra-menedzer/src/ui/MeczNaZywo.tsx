@@ -30,7 +30,8 @@ import { StrojSvg } from "./StrojSvg";
 import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
 import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
-import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar"; // silnik 3D ładowany przy pierwszym meczu
+import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar";
+import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
@@ -370,6 +371,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
 
   return (
     <Modal visible animationType="slide" onRequestClose={() => {}}>
+      {/* D10 (WSPOLNE_ZASADY §7): mecz zawsze poziomo — na pionowym telefonie cały ekran meczu obrócony o 90° (sesja 4: PowlokaPozioma) */}
+      <PowlokaPozioma>
       <View style={[{ flex: 1, backgroundColor: K.tlo }, web({ backgroundImage: G.tlo })]}>
         {/* grafika wyniku jak w TV — szklana belka 3D w barwach drużyn */}
         <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
@@ -618,6 +621,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           </>)}
         </ScrollView>
       </View>
+      </PowlokaPozioma>
     </Modal>
   );
 }
