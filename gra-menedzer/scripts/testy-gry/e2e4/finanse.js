@@ -17,5 +17,6 @@ const W = require('./wspolne'); const ms = require('./men_start');
   const fz = p.getByText('Finansowanie', { exact: true }).first(); await fz.scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(500);
   const kr = p.getByText(/^Kredyt [0-9]/).first(); await kr.click().catch(() => {}); await p.waitForTimeout(800);
   await p.screenshot({ path: path.join(kat, 'finansowanie.png') });
+  const dg = p.getByText('Dotacja gminy i ulga sponsoringowa').first(); await dg.scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(500); await p.screenshot({ path: path.join(kat, 'dotacja.png') }); console.log('dotacja:', await dg.isVisible().catch(() => false));
   console.log('prawa:', await pm.isVisible().catch(() => false), 'finansowanie:', await fz.isVisible().catch(() => false), 'BŁĘDY JS:', bledy.slice(0, 5)); await b.close();
 })();

@@ -27,6 +27,7 @@ import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./e
 import { mnoznikTerminuNaFrekwencje, terminNadawcy } from "./terminyTV"; // P87
 import { podzialEsa, zapiszRankingEsa } from "./prawaMedialne"; // P84
 import { rozliczFinansowanieKolejki } from "./finansowanie"; // P88
+import { rozliczDotacjeSezonu } from "./dotacjeIUlgi"; // P91
 import { oknoWDniu } from "./generatorRynku/okna";
 import { sezonKontraktow } from "./kontrakty";
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
@@ -2483,6 +2484,7 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 
 export function nowySezon(s: StanGry) {
   try { zapiszRankingEsa(s); } catch { /* P84: kolejność końcowa Ekstraklasy do rankingu historycznego praw TV */ }
+  try { if (!s.karieraZawodnika) for (const w of rozliczDotacjeSezonu(s)) wiadomosc(s, w); } catch { /* P91: rozliczenie dotacji gminy (ustawa o sporcie art. 28, finanse publiczne art. 252) */ }
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
