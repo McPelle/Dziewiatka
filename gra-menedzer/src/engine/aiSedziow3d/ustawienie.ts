@@ -31,7 +31,10 @@ export const RUCH = {
   tau: 0.9,
   /** MODEL: tempo korekty przy dobrym ustawieniu (m/s) i przyrost tempa na metr błędu ustawienia — dobrane w laboratorium tak,
    *  by dystans i udział biegu > 19,8 km/h mieściły się w przedziałach przeglądu PLoS One 2025 (9–12 km; 2–18,7% dystansu) */
-  vLuz: 2.5, wzmLuz: 0.55,
+  vLuz: 2.5, wzmLuz: 0.4,
+  /** przyspieszenie dopiero powyżej 26 m od piłki: ponad 80% czasu sędzia jest 5–30 m od piłki (Sensors 2021, PMC8038568);
+   *  cel ustawienia zostaje w paśmie 11–20 m. Dobrane na odgrywaczu sesji 4 (laboratorium3d). */
+  odlPrzysp: 26,
 } as const;
 
 /** Pozycje z grafik IFAB (głębokość d od atakowanej linii bramkowej; l w poprzek, dodatnie ku stronie asystenta tej połowy). */
@@ -107,7 +110,7 @@ export function pozycjaSedziegoWGrze(m: MigawkaSedziow, g: Geom, pref = 0): V2 {
 export function bladUstawienia(m: MigawkaSedziow, p: V2): number {
   const bx = m.pilka.p[0], bz = m.pilka.p[2], d = Math.hypot(p[0] - bx, p[1] - bz);
   const h = Math.tanh(bx / 6); // strona asystenta prowadzącego: z+ dla x > 0, z− dla x < 0 (płynnie przy linii środkowej)
-  return Math.max(0, d - RUCH.odlMax) + Math.max(0, RUCH.odlMin - d) * 0.5 + Math.max(0, h * (p[1] - bz)) * 0.5;
+  return Math.max(0, d - RUCH.odlPrzysp) + Math.max(0, RUCH.odlMin - d) * 0.5 + Math.max(0, h * (p[1] - bz) - 4) * 0.5;
 }
 
 /** Tempo i rodzaj ruchu ku celowi (bez przeskoków; zmęczenie obniża prędkość maks.). */

@@ -16,7 +16,7 @@ type Ciało = { id: string; sd: 0 | 1; p: [number, number]; bramkarz: boolean };
   const most = await import(sciezka).catch(() => null);
   if (!most) { console.log("Brak rdzenia sesji 4 (src/ui/mecz3d/most) — uruchom na gałęzi scalonej z claude/sesja4-mecz."); return; }
   const s = nowaGra("Laboratorium Sędziów 3D"); const liga = s.ligi[POZIOM - 1]; s.mojKlub = liga.kluby[0];
-  const km: Record<string, number[]> = {}, hir: Record<string, number[]> = {}; const odl: number[] = [];
+  const HZ: Record<string, number> = {}; const km: Record<string, number[]> = {}, hir: Record<string, number[]> = {}; const odl: number[] = [];
   let kol = 0, n = 0;
   while (n < MECZE) {
     const pary = liga.terminarz[kol++ % liga.terminarz.length].filter(([d, g]) => d !== PAUZA && g !== PAUZA && d !== s.mojKlub && g !== s.mojKlub);
@@ -47,7 +47,7 @@ type Ciało = { id: string; sd: 0 | 1; p: [number, number]; bramkarz: boolean };
             const sd = sed.find((x) => x.id === q.id); if (!sd) continue;
             const dx = q.ruch.cel[0] - sd.p[0], dz = q.ruch.cel[1] - sd.p[1], L = Math.hypot(dx, dz), st = Math.min(L, q.ruch.v * DT);
             if (L > 1e-6) sd.p = [sd.p[0] + dx / L * st, sd.p[1] + dz / L * st];
-            dist[q.id] = (dist[q.id] ?? 0) + st; if (q.ruch.v > 5.5) szyb[q.id] = (szyb[q.id] ?? 0) + st;
+            dist[q.id] = (dist[q.id] ?? 0) + st; if (q.ruch.v > 5.5) { szyb[q.id] = (szyb[q.id] ?? 0) + st; if (q.id === "S") { const k = q.zadanie.split(":")[0].slice(0, 30); HZ[k] = (HZ[k] ?? 0) + st; } }
           }
         }
       }
@@ -57,6 +57,7 @@ type Ciało = { id: string; sd: 0 | 1; p: [number, number]; bramkarz: boolean };
       console.log(`mecz ${n}: ` + Object.keys(dist).map((id) => `${id} ${(dist[id] * skala / 1000).toFixed(2)} km`).join(" · ") + ` · czas odgrywania ${(o.t / 60).toFixed(0)} min`);
     }
   }
+  if (process.argv.includes("--zadania")) console.log("sędzia > 19,8 km/h wg zadania [km]:", Object.entries(HZ).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${(v / 1000).toFixed(2)}`).join(" · "));
   const sr = (x: number[]) => (x.reduce((p, q) => p + q, 0) / x.length).toFixed(2);
   console.log(`ŚREDNIO (${n} meczów, poziom ${POZIOM}): ` + Object.keys(km).map((id) => `${id} ${sr(km[id])} km (> 19,8 km/h ${sr(hir[id])} km)`).join(" · ") + ` · sędzia od piłki ${sr(odl)} m`);
 })();

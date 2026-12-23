@@ -198,6 +198,9 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
   **Konflikt wzorców** (4,6 vs 3,84; wcześniej podawane 3,67) — zgłoszony sesji 1; stałych kalibracji NIE zmieniam (zasada: konflikt → zgłoś).
   Oficjalnej liczby za 2025/26 nie udało się pobrać (ekstraklasa.org ładuje dane skryptem; fbref 403, footystats 403, worldfootball 402,
   90minut 503) — luka. Strażnik 197: żółte w symulacji i na żywo zgodne (±15%) i w normie laboratorium kalibracji.
+* **Asystenci na odgrywaczu sesji 4** (`scripts/sedziowie3d/laboratorium3d.ts`, 4 mecze, Ekstraklasa, AI zawodników sesji 6): sędzia 10,78 km,
+  > 19,8 km/h 1,82 km (16,9%), 17,0 m od piłki; **asystenci 5,72–6,14 km** (badania ~5–7 km). Przyspieszenie sędziego dopiero powyżej 26 m
+  od piłki (> 80% czasu 5–30 m, Sensors 2021). Luka laboratorium uproszczonego zamknięta.
 * Poprawka w obszarze parytetu 56 (§6, osobny commit): próba lis/rozgrywający 200 → 600 meczów (szum po zmianie kolejki losowania).
 
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)

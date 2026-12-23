@@ -121,14 +121,21 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 | proporcje faz 30/60/10 | — | MODEL |
 | tryb „skrot” | ×0,08 | MODEL |
 
-## Kalibracja (laboratorium: `npx tsx scripts/sedziowie3d/laboratorium.ts --mecze 8 --poziom 1,4,9`)
+## Kalibracja
 
-| Miara | Gra (8 meczów × poziom) | Badania |
+**Na odgrywaczu sesji 4** (prawdziwy ruch piłki i zawodników z rdzenia 3D, AI zawodników sesji 6):
+`npx tsx scripts/sedziowie3d/laboratorium3d.ts --mecze 4 --poziom 1 --ai-sesja6` (gałąź scalona z claude/sesja4-mecz).
+
+| Miara | Gra (4 mecze, Ekstraklasa) | Badania |
 |---|---|---|
-| dystans sędziego | 9,2–9,7 km | 9–12 km (przegląd systematyczny *PLoS One* 2025, PMC11759383) |
-| bieg > 19,8 km/h | 1,3–1,4 km (13–15%) | 2,0–18,7% dystansu (tamże; progi 19,8 / 25,2 km/h — tab. 4) |
-| średnia odległość od piłki | 15,1–15,2 m | 11–15 m optimum, ≤ 20 m (Mallo; FA) |
-| dystans asystenta | 4,3–4,5 km | ok. 5 km (elita kobiet, PMC12244414); mężczyźni ~6,5–6,8 km — źródło wtórne, niepotwierdzone |
+| dystans sędziego | 10,78 km | 9–12 km (przegląd systematyczny *PLoS One* 2025, PMC11759383) |
+| bieg sędziego > 19,8 km/h | 1,82 km (16,9%) | 2,0–18,7% dystansu (tamże; progi 19,8 / 25,2 km/h — tab. 4) |
+| średnia odległość od piłki | 17,0 m | 11–15 m optimum, ≤ 20 m (Mallo; FA); > 80% czasu 5–30 m (*Sensors* 2021, PMC8038568) |
+| dystans asystenta | 5,72–6,14 km | ok. 5 km (elita kobiet, PMC12244414); mężczyźni ~6,5–6,8 km — źródło wtórne, niepotwierdzone |
+
+**Laboratorium uproszczone** (bez rdzenia, w parytecie 198): `npx tsx scripts/sedziowie3d/laboratorium.ts --mecze 8 --poziom 1,4,9`.
+Piłka idzie tam po prostych między punktami sekwencji silnika, a linia obrony to piłka − 12 m.
+Wynik: sędzia ok. 9,3 km, asystenci 4,3–4,5 km.
 
 ## Luki (MODEL GRY, do weryfikacji)
 
@@ -144,5 +151,5 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 - które przekątne (lewa/prawa) wybiera sędzia — przyjęta lewa (grafika IFAB); GLT na polskich stadionach — brak danych (false).
 
 **Laboratorium:**
-- dystans asystentów 4,3–4,5 km, poniżej źródeł; uproszczona linia obrony (piłka − 12 m);
-- do sprawdzenia w rdzeniu sesji 4 na prawdziwym ruchu zawodników.
+- próba na odgrywaczu to 4 mecze (34 s na mecz) — do powtórzenia na 200 meczach razem z laboratorium sesji 4;
+- przyspieszenie sędziego powyżej 26 m i przyrost 0,4 m/s na metr dobrano na odgrywaczu (MODEL).
