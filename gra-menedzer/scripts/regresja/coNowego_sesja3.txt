@@ -71,3 +71,4 @@ Hala: banery kibiców, wstęga LED i światło skierowane na boisko; plaża: cie
 Hala i plaża: ten sam obraz co mecz na stadionie (poświata świateł i band LED), tablica wyników z zegarem dyscypliny.
 Hala: na trybunach siedzi tylu kibiców, ilu średnio przychodzi na mecze drużyny.
 Hala i plaża: trybuny, bandy LED z rotacją reklam, maszty i ławki takie jak na stadionie; kamera TV taka jak w meczu.
+Plaża: drzewa wokół areny takie jak wokół stadionów.

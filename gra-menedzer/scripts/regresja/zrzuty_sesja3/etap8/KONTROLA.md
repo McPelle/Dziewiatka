@@ -28,9 +28,9 @@ Sedno recenzji: własne, uproszczone trybuny, bandy, maszty, ławki, światło i
 4. **Ludzie: gorzej niż Gra B.** To moduł `kibic3d` sesji 5; sesja 3 go nie zmienia, tylko używa.
 5. **Ruch:** tak samo. Bandy LED mają teraz rotację reklam.
 6. **Kamera: tak samo jak mecz 11-os.** (ten sam operator TV).
-7. **Otoczenie: gorzej niż Gra B.** Drzewa areny to karty liści; następny w kolejce jest impostor drzew z atlasu sesji 7.
+7. **Otoczenie: lepiej niż było** (etap 8b: drzewa to impostory z atlasu sesji 7, zrzut `bylo_jest_drzewa.jpg`). Względem Gry B jest nadal **gorzej**: kępy trawy w strefie przejścia piasek → trawa to własne karty.
 
-W kryteriach 4 i 7 jest „gorzej”. Zgłaszam to, zamiast zaznaczać ✓.
+W kryteriach 4 i 7 jest „gorzej” względem Gry B. Zgłaszam to, zamiast zaznaczać ✓.
 
 ## 4. Kanciatość, prześwity, przenikanie, migotanie
 0 w sprawdzonych ujęciach: `obchod360_hala.jpg` (8 kierunków z wnętrza) i `obchod360_arena.jpg` (8 kierunków z zewnątrz). Jasne kliny w dwóch dolnych rogach areny to dno jeziora pod kamerą orbitalną, która wisi nad wodą.

@@ -567,3 +567,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Ludzie (kibic3d, sesja 5) i drzewa areny są nadal gorsze od Gry B. Pomiar słabych urządzeń to profil zastępczy, a nie prawdziwy telefon. Hala na CPU×6 ma 6,7 ms wobec 5,1 ms wcześniej (w granicach rozrzutu ±3 ms).
 - **Zgodność z WSPOLNE_ZASADY:** Moduły wspólne zamiast własnych (zasada sesji głównej). Własne zostały tylko: generator, układy z przepisów, nawierzchnie i bryła hali.
 - **Commit:** commit z kodem punktu w tytule
+
+## Drzewa wokół areny: wspólne impostory otoczenia stadionu (sesja 7)
+- **Zrobione:** Podmiana drzew areny na zbudujDrzewa (sesja 7), usunięte własne kartaListowia/modelDrzewa; lekka arena 50 wywołań (było 61).
+- **Źródło:** moduł otoczenia sesji 7 (atlas drzew z Blendera).
+- **Model gry:** gatunki i rozstawienie drzew wokół areny, sezon lipiec.
+- **Ryzyka:** kępy trawy w strefie przejścia piasek → trawa są nadal własne (następne w kolejce).
+- **Zgodność z WSPOLNE_ZASADY:** moduł wspólny zamiast własnego.
+- **Commit:** commit z kodem punktu w tytule

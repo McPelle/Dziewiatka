@@ -474,6 +474,9 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Kamera podglądu: operator TV z Mecz3D (`operatorTV`, wariant małego boiska z `fovBazowy`). W hali kamera stoi na galerii wewnątrz budynku.
 - MODEL: 10 miejsc na ławce plażowej, rząd foteli 2,6 m od linii, maszt 20 m z 3 × 4 naświetlaczami.
 
+### Drzewa areny (2.1.19, etap 8b)
+- `drzewa()` w `arenaOtoczenie.ts` korzysta z `zbudujDrzewa` sesji 7 (otoczenie/roslinnosc): impostory z atlasu Blendera w jednej siatce instancji, pora roku w shaderze. Własne karty liści i model drzewa zostały usunięte. Sezon to lato (lipiec). Gatunki: na wybrzeżu sosna (bory nadmorskie), w parku klon, lipa, brzoza, dąb i sosna. Rozstawienie i liczba pochodzą z generatora (MODEL).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

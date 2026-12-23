@@ -1,10 +1,13 @@
 // 2.1.19 (sesja 3) — otoczenie areny plażowej na poziomie hal: morze (shader: fale Gerstnera, Fresnel, odbicie nieba, odblask słońca, piana
-// przy brzegu, mgiełka), mokry pas piasku, molo, drzewa (sosny nadmorskie i liściaste: pień, gałęzie, karty igieł / liści z kanałem alfa),
+// przy brzegu, mgiełka), mokry pas piasku, molo, drzewa (impostory z atlasu otoczenia stadionu — sesja 7),
 // maszty oświetleniowe (rura stożkowa, drabina, pomost, rama z naświetlaczami), namioty pagody z konstrukcją. Wzory: zdjęcia publiczne jako
 // referencja (Gdańsk-Brzeźno — molo i plaża, Nazaré, Poddębice — arena w parku termalnym); wymiary i kształty — MODEL (README).
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { zbudujDrzewa } from "../three/otoczenie/roslinnosc";
+import { warunki } from "../three/otoczenie/pora";
+import { noweUniformy } from "../three/otoczenie/materialy";
+import type { Drzewo, Gatunek } from "../three/otoczenie/plan";
 
 export const MGLA = { kolor: 0xcfe1ee, blisko: 120, daleko: 700 }; // perspektywa powietrzna (scene.fog — Obiekt3DFP)
 const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
@@ -62,39 +65,14 @@ export function molo(g: THREE.Group, x0: number, zBrzeg: number, dl = 130) {
     const k = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mK); k.position.set(x0 + dx, 7.5, zBrzeg + 4 - z); g.add(k); }
 }
 
-/** Karta liści / igieł (kanał alfa) — tekstura z płótna. */
-function kartaListowia(igly: boolean, r: () => number): THREE.Texture | null {
-  if (!plotno()) return null; const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!;
-  if (igly) { for (let i = 0; i < 1100; i++) { const a = r() * Math.PI * 2, d = r() * 110; const px = 128 + Math.cos(a) * d * 0.6, py = 128 + Math.sin(a) * d * 0.45; const l = 14 + r() * 16, an = a + (r() - 0.5) * 0.8;
-      x.strokeStyle = `hsl(${105 + r() * 25},${35 + r() * 20}%,${18 + r() * 14}%)`; x.lineWidth = 2.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * l, py + Math.sin(an) * l); x.stroke(); } }
-  else { for (let i = 0; i < 700; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 112; const px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d * 0.85; const s = 5 + r() * 5, an = r() * Math.PI;
-      x.fillStyle = `hsl(${85 + r() * 30},${40 + r() * 25}%,${22 + r() * 18}%)`; x.beginPath(); x.ellipse(px, py, s, s * 0.5, an, 0, Math.PI * 2); x.fill(); } }
-  x.globalCompositeOperation = "source-atop"; const gr = x.createRadialGradient(100, 90, 10, 128, 140, 150); gr.addColorStop(0, "rgba(255,255,220,0.22)"); gr.addColorStop(0.55, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,10,0,0.45)"); // cieniowanie kępy: jaśniej od słońca, ciemniej w głębi
-  x.fillStyle = gr; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = "source-over";
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-/** Model drzewa (pień + gałęzie + karty listowia) — scalona geometria do instancjonowania. */
-function modelDrzewa(sosna: boolean, r: () => number): { pien: THREE.BufferGeometry; liscie: THREE.BufferGeometry } {
-  const czesci: THREE.BufferGeometry[] = []; const karty: THREE.BufferGeometry[] = []; const H = sosna ? 13 + r() * 5 : 8 + r() * 4;
-  const pn = new THREE.CylinderGeometry(sosna ? 0.16 : 0.2, sosna ? 0.3 : 0.38, H, 10, 6); { const ps = pn.attributes.position; for (let i = 0; i < ps.count; i++) { const y = ps.getY(i) / H + 0.5; ps.setX(i, ps.getX(i) + Math.sin(y * 3 + 1) * 0.25 * y); } } pn.translate(0, H / 2, 0); czesci.push(pn);
-  const nG = sosna ? 14 : 12; const up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < nG; i++) { const y0 = sosna ? H * (0.55 + (i / nG) * 0.4) : H * (0.35 + (i / nG) * 0.45); const a = r() * Math.PI * 2; const len = sosna ? 1.8 + r() * 1.6 : 2.2 + r() * 2.2; const nach = sosna ? 0.15 + r() * 0.3 : 0.5 + r() * 0.5;
-    const kier = new THREE.Vector3(Math.cos(a), nach, Math.sin(a)).normalize(); const kon = new THREE.Vector3(0, y0, 0).addScaledVector(kier, len);
-    const gal = new THREE.CylinderGeometry(0.035, 0.09, len, 6); gal.translate(0, len / 2, 0); gal.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, kier)); gal.translate(0, y0, 0); czesci.push(gal);
-    const nk = sosna ? 8 : 6; for (let k = 0; k < nk; k++) { const s = sosna ? 2.4 + r() * 1.2 : 1.8 + r() * 1.2; const p = new THREE.Vector3(0, y0, 0).addScaledVector(kier, len * (0.45 + r() * 0.6)).add(new THREE.Vector3((r() - 0.5) * 0.8, (r() - 0.3) * 0.7, (r() - 0.5) * 0.8));
-      for (const rot of [0, Math.PI / 2]) { const kq = new THREE.PlaneGeometry(s, s * (sosna ? 0.7 : 0.9)); if (sosna) kq.rotateX(-Math.PI / 2 + 0.25); kq.rotateY(rot + r()); kq.translate(p.x, p.y, p.z); karty.push(kq); } } }
-  if (sosna) for (let k = 0; k < 16; k++) { const s = 2.6 + r() * 1.2; const kq = new THREE.PlaneGeometry(s, s * 0.7); kq.rotateX(-Math.PI / 2 + 0.2); kq.rotateY(r() * 6.28); kq.translate((r() - 0.5) * 1.5, H * (0.92 + r() * 0.1), (r() - 0.5) * 1.5); karty.push(kq); } // korona szczytowa
-  return { pien: mergeGeometries(czesci.map((x) => x.toNonIndexed()))!, liscie: mergeGeometries(karty)! };
-}
-/** Pas drzew (sosny / liściaste) w pierścieniu wokół areny; instancje 3 wariantów modelu. */
+/** Drzewa wokół areny — wspólne impostory otoczenia stadionu (sesja 7: otoczenie/roslinnosc.zbudujDrzewa, atlas z Blendera, jedna siatka
+ *  instancji, pora roku w shaderze). Tu tylko rozstawienie i gatunki: wybrzeże — sosna zwyczajna (bory nadmorskie), park — klon, lipa,
+ *  brzoza, dąb, sosna. Sezon beach soccera — lato (warunki: lipiec). */
 export function drzewa(g: THREE.Group, o: { sosny: number; liczba: number; rMin: number; rMax: number; zMax?: number; ziarno: number; lekka: boolean }) {
-  const r = los(o.ziarno); const mP = new THREE.MeshStandardMaterial({ color: 0x6b4f37, roughness: 0.9 });
-  for (const sosna of [true, false]) { const n = Math.round(o.liczba * (sosna ? o.sosny : 1 - o.sosny)); if (!n) continue; const tex = kartaListowia(sosna, r);
-    const mL = new THREE.MeshStandardMaterial({ map: tex ?? undefined, color: tex ? 0xffffff : 0x3f6b2a, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 });
-    for (let w = 0; w < 3; w++) { const md = modelDrzewa(sosna, r); const k = Math.ceil(n / 3); const imP = new THREE.InstancedMesh(md.pien, mP, k), imL = new THREE.InstancedMesh(md.liscie, mL, k); const m = new THREE.Matrix4(); let c = 0;
-      for (let i = 0; i < k; i++) { const a = r() * Math.PI * 2, d = o.rMin + r() * (o.rMax - o.rMin); const x = Math.cos(a) * d * 1.25, z = Math.sin(a) * d; if (o.zMax !== undefined && z < o.zMax) continue; const s = 0.8 + r() * 0.5;
-        m.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s, s)); imP.setMatrixAt(c, m); imL.setMatrixAt(c, m); imL.setColorAt(c, new THREE.Color().setHSL(0.27 + r() * 0.06, 0.3, 0.75 + r() * 0.25)); c++; }
-      imP.count = imL.count = c; g.add(imP, imL); } }
+  const r = los(o.ziarno); const lisc: Gatunek[] = ["klon", "lipa", "brzoza", "dab", "klon", "lipa"]; const lista: Drzewo[] = [];
+  for (let i = 0; i < o.liczba; i++) { const a = r() * Math.PI * 2, d = o.rMin + r() * (o.rMax - o.rMin); const x = Math.cos(a) * d * 1.25, z = Math.sin(a) * d; const sos = r() < o.sosny; const gat = sos ? "sosna" : lisc[Math.floor(r() * lisc.length)]; const s = 0.75 + r() * 0.45;
+    if (o.zMax !== undefined && z < o.zMax) continue; lista.push({ x, z, g: gat, s }); }
+  for (const ob of zbudujDrzewa(lista, warunki({ miesiac: 7 }, "plaza"), noweUniformy())) { ob.name = "drzewa"; g.add(ob); }
 }
 
 /** Maszt oświetleniowy: rura stożkowa, stopa, drabina, pomost z barierką, rama z naświetlaczami (z daszkami) skierowana na boisko. */
