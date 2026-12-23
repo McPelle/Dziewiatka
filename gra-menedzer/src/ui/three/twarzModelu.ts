@@ -429,6 +429,12 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // 2.1.20: postać 4K — wszystkie morfy tożsamości portretu (nos, oczy, brwi, czoło, uszy, usta, szyja, wiek, płeć…), jedna twarz z DNA
   const slownik = glowy[0].morphTargetDictionary ?? {};
   if (slownik.oczy_wiel != null) for (const n of Object.keys(slownik)) if (!/^(e_|c_)/.test(n) && n !== "lysy" && n !== "grzywka") baza[n] = p.morfy[n] ?? 0;
+  // 2.1.20 (E2, twarz wg N10 — bryła): morf „rzezba” modelu 4K (generuj.py: łuk brwiowy, kości policzkowe, zapadnięcie policzka,
+  // kąt żuchwy). Waga z DNA (kości policzkowe osoby), dorośli mężczyźni ~1, kobiety ~0,35, dzieci słabiej — deterministycznie
+  if (slownik.rzezba != null) {
+    const dor = Math.max(0, Math.min(1, (p.wiek - 13) / 9)), kp = Math.max(0, Math.min(1, ((p.morfy.kosci_pol ?? 0) + 0.5) / 1.4));
+    baza.rzezba = (p.plec === "M" ? 1 : 0.35) * (0.75 + 0.5 * kp) * (0.25 + 0.75 * dor);
+  }
   oczyPostaci4k(root, p, nowe);
   const ustaw = (w: Record<string, number>) => {
     for (const m of glowy) { const d = m.morphTargetDictionary!, inf = m.morphTargetInfluences!; for (const [k, v] of Object.entries(w)) { const i = d[k]; if (i != null) inf[i] = v; } }

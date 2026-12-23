@@ -737,6 +737,22 @@ def main():
     u = mim.pop("_usm") * 0.1 * s; x = Vg[:, 0]; wl = np.clip(0.5 + x / 0.02, 0, 1)
     morfy["e_usmL"] = u * wl[:, None]; morfy["e_usmP"] = u * (1 - wl)[:, None]
     for k, D in mim.items(): morfy[k] = D * 0.1 * s
+    # 2.1.20 (E2, twarz wg N10 przez bryłę): „rzezba” — cele MakeHuman twarzy przesuwają ≤ 5–9 mm przy pełnej wadze, a DNA daje
+    # z nich miękką, chłopięcą bryłę. Własny morf (pola gaussowskie przy punktach twarzy zmierzonych na tej siatce: oko 1,770 m,
+    # czubek nosa 1,725 m): łuk brwiowy do przodu, kości policzkowe na zewnątrz, zapadnięcie pod nimi, szerszy kąt żuchwy (~2–2,5 mm
+    # przy wadze 1 — po ×2: 4–5 mm). Waga z DNA (twarzModelu: dorośli mężczyźni mocniej) — bryła jak twarze zawodników Gry B (N10), bez skanów
+    def _pole(c, r, d):
+        out = np.zeros((n, 3))
+        for zn in (1, -1):
+            cc = np.array([c[0] * zn, c[1], c[2]]); q = (Vg[:n] - cc) / np.array(r); w = np.exp(-(q ** 2).sum(1))
+            out += w[:, None] * np.array([d[0] * zn, d[1], d[2]])[None]
+        return out
+    rz = (_pole((0.03, 1.792, 0.165), (0.024, 0.009, 0.03), (0.0, 0.0006, 0.0022))
+          + _pole((0.056, 1.748, 0.128), (0.02, 0.013, 0.03), (0.0018, 0.0, 0.0012))
+          + _pole((0.05, 1.703, 0.118), (0.016, 0.014, 0.03), (-0.0016, 0.0, -0.0012))
+          + _pole((0.058, 1.655, 0.06), (0.02, 0.018, 0.035), (0.0025, 0.0, 0.0005)))
+    rz *= 2.0 * ((Vg[:n, 1] > 1.6) & (Vg[:n, 2] > -0.02))[:, None]  # ×2: ~4–5 mm przy wadze 1
+    morfy["rzezba"] = rz
     morfy["grzywka"] = np.zeros((n, 3)); morfy["lysy"] = np.zeros((n, 3))  # czapka włosów (niżej)
     stare = [k for k in J["meshes"][0]["extras"]["targetNames"] if k in morfy]
     nazwy = [k for k in stare] + [k for k in morfy if k not in stare]
