@@ -4158,13 +4158,13 @@ export function oknoOtwarte(s: StanGry): boolean {
 
 // Wymogi licencyjne na szczebel (minimalna pojemność stadionu, minimalny poziom akademii).
 const LIC_AKADEMIA = [4, 3, 2, 2, 1, 1, 1, 1, 1];
-const LIC_POJEMNOSC = LIC_POJEMNOSC_PZPN;
+// łączenie 2.1.18: bez kopii stałej przy ładowaniu modułu — cykl importów sezon ↔ licencjaKlubu (od dc34c21d0) dawał „before initialization”
 /** Licencja na grę w lidze (PZPN): przy awansie klub musi spełnić wymogi infrastrukturalne. */
 export function sprawdzLicencje(s: StanGry) {
   const k = s.kluby[s.mojKlub];
   const p = k.poziom;
   const nazwa = s.ligi[p - 1]?.nazwa ?? `poziom ${p}`;
-  const minPoj = LIC_POJEMNOSC[Math.min(p - 1, 8)];
+  const minPoj = LIC_POJEMNOSC_PZPN[Math.min(p - 1, 8)];
   // R102: licencja przyznana ze stadionem zastępczym — klub gra u siebie na cudzym obiekcie (bez „magicznej” rozbudowy)
   if ((k.pojemnosc ?? 0) < minPoj && s.licencjaAwans?.zastepczyId && s.kluby[s.licencjaAwans.zastepczyId]) {
     const z = s.kluby[s.licencjaAwans.zastepczyId];
