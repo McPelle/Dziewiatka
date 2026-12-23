@@ -312,6 +312,10 @@ export interface Wynik {
   sedzia?: { glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
+  /** P47 (2.1.22): składy meczu gracza obu drużyn do protokołu (XI z protokołu meczu; ławka — w meczu na żywo cała, w symulacji z rezerwowych, którzy weszli) */
+  sklady?: { dom: { xi: string[]; lawka?: string[] }; gosc: { xi: string[]; lawka?: string[] } };
+  /** P47: liczba widzów meczu gracza (ten sam licznik co frekwencja ligi) */
+  widzowie?: number;
   zt?: string; // mecz tła (każda liga piramidy): krótki zapis strzelców/kartek/urazów (engine/zdarzeniaKompakt.ts) — relacja w karcie meczu
 }
 

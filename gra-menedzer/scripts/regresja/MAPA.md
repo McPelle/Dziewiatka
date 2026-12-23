@@ -754,6 +754,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 10 | Ekran wczytywania (maks. 1 s) przed karierą (obie) i meczem; w menu pauzy scena 3D nie rysuje się co klatkę | `parytet-trybow (237)` + `e2e4/pauza.js` [łańcuch] |
 | 11 | Mecz na żywo zapisuje stan sceny w środku minuty (także przy schowaniu karty) i po wznowieniu gra dalej bez różnic | `parytet-trybow (238)` [łańcuch] |
 | 12 | P44: pełne statystyki meczu obu drużyn (sim = na żywo) w menu pauzy, relacji i raporcie zawodnika; P49: wskaźniki na 90 minut w profilu, skautingu i porównaniu | `parytet-trybow (239)` [łańcuch] |
+| 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

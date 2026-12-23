@@ -23,6 +23,7 @@ import { Pressable } from "react-native";
 import { useState } from "react";
 import { RozbicieNoty } from "./RozbicieNoty"; // P46: plusy i minusy noty
 import { StatystykiMeczu } from "./StatystykiMeczu"; // P44
+import { ProtokolMeczu } from "./ProtokolMeczu"; // P47
 import { statystykiWyniku } from "../../engine/statystykiMeczu";
 import { rozbicieZWyniku } from "../../engine/rozbicieNoty";
 import { kaskada } from "../ds/ruch";
@@ -120,6 +121,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
         </View>
       )}
       {(() => { const sm = statystykiWyniku(w); return sm ? <View style={{ marginTop: 6 }}><TytulSekcji wKarcie tytul="Statystyki meczu" /><StatystykiMeczu st={sm} /></View> : null; })() /* P44: wspólne pełne statystyki (engine/statystykiMeczu) */}
+      <ProtokolMeczu s={s} w={w} /* P47: protokół jak w Extranecie */ />
       <OcenyMeczu s={s} w={w} />
       <AnalizaPoMeczu s={s} a={analizaDlaWyniku(s, w)} /* realizm meczu: heatmapy, xG, skróty (mecze obejrzane na żywo) */ />
     </View>
