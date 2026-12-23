@@ -106,10 +106,11 @@ float tkBl = 0.0;
   // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
 }`)
-      // szorstkość: nadruk (folia) gładszy, ze spękaniami z kanału B mapy ORM
+      // szorstkość: nadruk sponsora MATOWY (FILMY_ANALIZA_zblizenia: „płaski, matowy, ostre krawędzie”, 2.1.18) — bez połysku folii,
+      // lekka zmienność z kanału B mapy ORM (spękania druku widoczne tylko z bliska)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 #ifdef USE_ROUGHNESSMAP
-roughnessFactor = mix(roughnessFactor, 0.38 + 0.4 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
+roughnessFactor = mix(roughnessFactor, 0.8 + 0.12 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
 #endif
 roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
 if (${spod}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.72); // 2.1.11: matowy poliester meczowy spodenek (bez satynowego połysku)
@@ -121,7 +122,14 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
 {
   float ax = smoothstep(0.35, 0.85, abs(normalize(vTkNrm).x));
   vec2 fUv = vec2(mix(vTkPoz.x, vTkPoz.z, ax) * 2.6, vTkPoz.y * 2.1);
-  float w = uTkSila * (${kosz}.0 > 0.5 ? 0.55 + 0.75 * smoothstep(1.22, 1.04, vTkPoz.y) : 0.8);
+  // 2.1.18 (sesja 5: „bąble” na całym torsie ciała 4K): na koszulce fałdy TYLKO tam, gdzie robi je ciało (N1/N5/N9) —
+  // pacha i boki (|x| 0,12–0,2, y 1,2–1,44), pas/dół wyłożony na spodenki (y < 1,16), wszycie rękawa i rękaw; płaski tors = gładki
+  float ftAx = abs(vTkPoz.x);
+  float ftPacha = smoothstep(0.12, 0.17, ftAx) * smoothstep(1.18, 1.26, vTkPoz.y) * (1.0 - smoothstep(1.40, 1.46, vTkPoz.y));
+  float ftPas = smoothstep(1.16, 1.04, vTkPoz.y);
+  float ftRek = smoothstep(0.2, 0.235, ftAx) * smoothstep(1.2, 1.3, vTkPoz.y) * 0.6;
+  float ftMaska = max(max(ftPacha * 0.75, ftPas), ftRek);
+  float w = uTkSila * (${kosz}.0 > 0.5 ? ftMaska : 0.8);
   mat3 tbnF = getTangentFrame(-vViewPosition, normal, fUv);
   vec3 fN = texture2D(uTkFaldy, fUv).xyz * 2.0 - 1.0; fN.xy *= w;
   normal = normalize(tbnF * fN);
