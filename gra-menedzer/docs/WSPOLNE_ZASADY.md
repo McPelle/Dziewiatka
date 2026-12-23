@@ -14,6 +14,7 @@ Gracz: „nie trzymaj się hali, a tych filmików, które wysłałem ostatnio �
 Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1–N14” (slug a54bd1f8-b917-4b7f-9e97-c84e1e205251; read_artifact / list_files; czytaj narzędziem read_artifact / otwórz). Klatki tylko jako wzorzec: NIE do repo (repo publiczne), nie kopiujemy zasobów, tylko poziom i zachowanie.
 
 ## ⛔⛔ AKCEPTACJA ZA 1., NAJPÓŹNIEJ 2. RAZEM (gracz 23.12 — zaostrza „2–3 podejścia”)
+OBOWIĄZUJE ZAWSZE i wszędzie — bezterminowo, co najmniej do 4.02.2027 i dalej, dopóki gracz nie odwoła. Koordynator egzekwuje to automatycznie przy KAŻDYM zgłoszeniu i KAŻDYM nowym zleceniu (sesje, agenci obecni i przyszli), bez przypominania przez gracza.
 Grafika, silnik i mechanika mają przejść ocenę za pierwszym razem, najpóźniej za drugim. Poprawiasz do skutku — ale U SIEBIE, przed wysłaniem: własne iteracje (zrzut z prawdziwej gry obok klatki Gry B → poprawka → znowu zrzut) tyle razy, ile trzeba, aż każde z 7 kryteriów jest „tak samo” albo „lepiej”. Dopiero wtedy jedno zgłoszenie. Używaj gotowych wspólnych modułów zamiast własnych uproszczonych (to najszybsza droga do wzorca). Druga odmowa w tym samym obszarze = ścisły nadzór (klatka do koordynatora przed każdym pushem). Trzecia nie może się zdarzyć.
 
 ## ⛔⛔ PĘTLA PRACY — NIKT NIE STOI (gracz 23.12)
