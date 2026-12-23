@@ -5,12 +5,11 @@
 // (domyślnie <scratch>/twarze_mecz/przed_src); „po”: bieżący kod. Wynik: <scratch>/twarze_mecz/<wariant>/*.png + wyniki.json.
 // Arkusz porównawczy: python3 scripts/twarze-mecz/arkusz.py
 import { createRequire } from "node:module";
-import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
-const TMP = process.env.TWARZE_MECZ_TMP || (fs.existsSync(SCR) ? path.join(SCR, "twarze_mecz") : path.join(os.tmpdir(), "twarze_mecz"));
+const TMP = path.resolve(process.env.TWARZE_MECZ_TMP || "zrzuty_twarze_mecz"); // katalog roboczy: zmienna środowiskowa, domyślnie względny
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const WARIANTY = arg("--warianty", "przed,po").split(",");
 const PRZED_SRC = path.resolve(arg("--przed-src", path.join(TMP, "przed_src")));
