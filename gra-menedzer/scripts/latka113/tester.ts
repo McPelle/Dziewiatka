@@ -202,8 +202,10 @@ console.log(`B. Asystent AUTO A–Z: drużyna meczowa w każdym trybie i na każ
     const s = sA; const zleK: string[] = []; let n = 0;
     const polacy = Object.values(s.zawodnicy).filter((z) => (!z.kraj || z.kraj === "Polska") && z.klubId && (s.kluby[z.klubId]?.poziom ?? 9) <= 3).sort((a, b) => b.umiej - a.umiej || a.id.localeCompare(b.id));
     for (let i = 0; i < 6; i++) {
-      const pula = polacy.slice(i * 30, i * 30 + 60).filter((_, j) => (j + i) % 2 === 0);
-      const br = pula.filter((z) => z.poz === "BR").slice(0, 3); const pole = pula.filter((z) => z.poz !== "BR").slice(0, 20 + i);
+      const okno = polacy.slice(i * 30, i * 30 + 60); const pula = okno.filter((_, j) => (j + i) % 2 === 0);
+      // 3 BR zawsze: co drugi z okna może nie trafić żadnego bramkarza (świat 2.1.17: 6 BR w oknie zestawu 0, wszyscy na
+      // nieparzystych miejscach) — dopełnienie bramkarzami z całego okna
+      const br = [...pula, ...okno.filter((z) => !pula.includes(z))].filter((z) => z.poz === "BR").slice(0, 3); const pole = pula.filter((z) => z.poz !== "BR").slice(0, 20 + i);
       const ludzie = [...br, ...pole].map((z) => ({ id: z.id, poz: z.poz, umiej: z.umiej, forma: z.forma, kondycja: z.kondycja, nazwisko: z.nazwisko }));
       const d = ustawKadreAZ(s, ludzie, i % 2 === 0);
       if (!d) { zleK.push(`zestaw ${i}: brak składu`); continue; }

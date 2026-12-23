@@ -131,7 +131,8 @@ export function zerwijUmoweSponsora(s: StanGry, zid: string): string | null {
   const p = portfelZawodnika(s, zid);
   if (p.saldo < u.kara) return `Kara za zerwanie to ${zl(u.kara)}, a w portfelu masz ${zl(Math.max(0, Math.floor(p.saldo)))}.`;
   const k = potracenie(s, zid, u.kara); u.kary += k;
-  logR(s, o, "✂️", `Zerwana umowa z ${u.marka} — kara ${zl(k)}.`, 3);
+  const ponownie = (o.histSponsor ?? []).some((h) => h.marka === u.marka && h.koniec === "zerwana przez zawodnika"); // druga umowa z tą samą marką — inny tekst
+  logR(s, o, "✂️", `${ponownie ? "Ponownie zerwana umowa" : "Zerwana umowa"} z ${u.marka} — kara ${zl(k)}.`, 3);
   o.pop = cl(o.pop - 1, 0, 100);
   koniecUmowy(s, z, o, "zerwana przez zawodnika");
   return null;
