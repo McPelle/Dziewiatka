@@ -975,6 +975,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 | 19 | Przeglądanie klubu i zawodników bez wyrzucania do menu startowego: „wstecz” pyta, restart wraca do tego samego okna, czarna skrzynka z błędami | `parytet-trybow (246)` + `e2e4/stabilnosc.js` (200 kroków × SE2/XR/Pro) [łańcuch] |
+| 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

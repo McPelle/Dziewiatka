@@ -7051,6 +7051,58 @@ async function sekcja246Stabilnosc() {
   ok(/addEventListener\("error"/.test(cs) && /unhandledrejection/.test(cs) && /webglcontextlost/.test(cs) && /zapiszBlad\(`ekran:/.test(gb), "czarna skrzynka: ostatni błąd JS, odrzucone obietnice, utracone konteksty WebGL, błędy ekranów (tylko na urządzeniu)");
 }
 
+async function sekcja247RezerwyKibice() {
+  console.log("\n247. 2.1.22 — rezerwy II/III mają kibiców pierwszej drużyny 1:1: zgody, układy, kosy, młyn, grupy, flagi i herb (regresja łatki 1.9 przywrócona) — obie kariery, sim = live");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { relacjeKlubuOpis } = await import("../../src/engine/generatorKibicow/relacje");
+  const { kulturaTrybun } = await import("../../src/engine/flagi");
+  const { relacjeKlubuWSwiecie, relacjaKlubow, profilKibicowMeczu } = await import("../../src/engine/kibiceRelacje");
+  const { jestDerby, jestPrzyjazn } = await import("../../src/engine/derby");
+  const { wsparcieKibicow, zgodaKibicow } = await import("../../src/engine/kibice");
+  const { druzynaKibicow } = await import("../../src/engine/kibiceRelacje/druzyna");
+  await import("../herby-brakujace/png");
+  const { kluczHerbu } = await import("../../src/ui/herbKlucz");
+  const ID = ["domyslna", "krakow-i", "podlaskie-a1", "warminsko-mazurskie-b1", "swietokrzyskie-kielce-i", "wielkopolskie-poznan-klasa-b-gr-vi"];
+  let rez = 0, wyj: string[] = [], herbWyj: string[] = [], parWyj: string[] = [], wlasneWyj: string[] = [], zRelacja = 0, lks: string | undefined;
+  for (const id of ID) {
+    const sc = SCIEZKI.find((x) => x.id === id); if (!sc) { wyj.push(`brak ścieżki ${id}`); continue; }
+    ustawZiarno(4242); const s = cisza(() => nowaGra("Trener Parytetu", sc));
+    const kl = Object.values(s.kluby).filter(Boolean);
+    for (const r of kl) {
+      const p0 = r.rezerwaDla ? s.kluby[r.rezerwaDla] : kl.find((x) => !x.rezerwaDla && x.nazwa === r.nazwa.replace(/\s+(II|III)(?=\s|$)/, "") && x.id !== r.id);
+      if (!p0 || (!r.rezerwaDla && !/\s(II|III)(\s|$)/.test(r.nazwa))) continue;
+      rez++;
+      const a = relacjeKlubuOpis(s, r), b = relacjeKlubuOpis(s, p0), ka = kulturaTrybun(s, r), kb = kulturaTrybun(s, p0), wa = relacjeKlubuWSwiecie(s, r), wb = relacjeKlubuWSwiecie(s, p0);
+      const tozs = (k: typeof ka) => JSON.stringify([k.mlyn, k.grupy, k.flagi, k.realne ?? false]);
+      if (JSON.stringify(a) !== JSON.stringify(b) || tozs(ka) !== tozs(kb) || JSON.stringify([wa.zgody.map((x) => x.id), wa.kosy.map((x) => x.id)]) !== JSON.stringify([wb.zgody.map((x) => x.id), wb.kosy.map((x) => x.id)])) wyj.push(`${id}: ${r.nazwa}`);
+      if (kluczHerbu(r) !== kluczHerbu(p0)) herbWyj.push(`${r.nazwa} (${kluczHerbu(r)} ≠ ${kluczHerbu(p0)})`);
+      if (relacjaKlubow(s, r.id, p0.id) || jestDerby(s, r.id, p0.id) || jestPrzyjazn(s, r.id, p0.id) || zgodaKibicow(s, r, p0) || profilKibicowMeczu(s, r.id, p0.id).kategoria !== 2) wlasneWyj.push(r.nazwa);
+      // mecz rezerw z każdym rywalem = mecz pierwszej drużyny z tym rywalem (kategoria, nazwa derbów/przyjaźni, wsparcie zgód)
+      for (const o of kl) {
+        if (o.id === r.id || o.id === p0.id || druzynaKibicow(s, o).id === p0.id) continue;
+        const rr = relacjaKlubow(s, r.id, o.id), rp = relacjaKlubow(s, p0.id, o.id); if (rr) zRelacja++;
+        if (rr?.typ !== rp?.typ || jestDerby(s, r.id, o.id) !== jestDerby(s, p0.id, o.id) && !(o.miasto === r.miasto || o.miasto === p0.miasto) || jestPrzyjazn(s, r.id, o.id) !== jestPrzyjazn(s, p0.id, o.id)
+          || profilKibicowMeczu(s, r.id, o.id).kategoria !== profilKibicowMeczu(s, p0.id, o.id).kategoria) { parWyj.push(`${r.nazwa}–${o.nazwa}`); }
+      }
+      if (/^ŁKS II Łódź$/.test(r.nazwa) && !lks) lks = `${r.nazwa}: zgody ${a.zgody.length}, kosy ${a.kosy.length}, ${ka.mlyn} — jak ${p0.nazwa}`;
+      void wsparcieKibicow;
+    }
+  }
+  ok(rez >= 40 && !wyj.length, `wszystkie drużyny II/III (${rez} w ${ID.length} światach) — relacje, młyn, grupy, flagi i lista relacji w świecie = pierwsza drużyna (wyjątki: ${wyj.length}${wyj.length ? " — " + wyj.slice(0, 5).join(", ") : ""})`);
+  ok(!herbWyj.length, `herb II/III = herb pierwszej drużyny (wyjątki: ${herbWyj.length}${herbWyj.length ? " — " + herbWyj.slice(0, 5).join(", ") : ""})`);
+  ok(zRelacja > 0 && !parWyj.length, `mecz rezerw z rywalem = mecz pierwszej drużyny z nim: relacja, derby, przyjaźń, kategoria (${zRelacja} par z relacją; wyjątki: ${parWyj.length}${parWyj.length ? " — " + parWyj.slice(0, 5).join(", ") : ""})`);
+  ok(!wlasneWyj.length, `rezerwy z własną pierwszą drużyną — bez relacji, nie derby, zwykły mecz (wyjątki: ${wlasneWyj.length})`);
+  ok(!!lks, `ŁKS II Łódź (podlaskie-a1) — ${lks ?? "brak w świecie"}`);
+  // jeden organizm: sim (sezon.ts) i na żywo (MeczNaZywo.tsx) wołają te same funkcje; żadna z nich nie wyklucza rezerw osobno
+  const sz = czytaj("src/engine/sezon.ts"), mz = czytaj("src/ui/MeczNaZywo.tsx");
+  const moduly = ["src/engine/kibiceRelacje/siec.ts", "src/engine/trybunyKibicow/zgody.ts", "src/engine/generatorKibicow/relacje.ts", "src/engine/derby.ts", "src/engine/kibice.ts", "src/engine/flagi.ts"].map(czytaj).join("\n");
+  ok(/profilKibicowMeczu|meczRelacji/.test(sz) && /jestDerby\(s, para\[0\], para\[1\]\)/.test(mz) && /zgodaKibicow\(s, kd0, kg0\)/.test(mz) && /kulturaTrybun\(s, kd0\)/.test(mz) && /wsparcieKibicow\(s, kd0/.test(mz)
+    && !/rezerwaDla \|\| (kg|kb)\.rezerwaDla/.test(moduly) && !/łatka 1\.9: rezerwy nie mają relacji/.test(moduly),
+    "sim = live: oba tory czytają te same funkcje kibiców; blokady rezerw z łatki 1.9 usunięte (jedno miejsce: kibiceRelacje/druzyna.ts)");
+  ok(/WidokKlubu/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")) && /relacjeKlubuOpis\(s, klub\)/.test(czytaj("src/ui/WidokKlubu.tsx")) && /kulturaTrybun\(s, klub\)/.test(czytaj("src/ui/WidokKlubu.tsx")),
+    "profil klubu (sekcja „Kibice”) — ten sam widok w karierze menedżera i zawodnika");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -7059,7 +7111,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
