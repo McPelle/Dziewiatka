@@ -16,3 +16,6 @@ Zawodnicy w meczu 3D doskakują do rywala, gdy ten poda do tyłu, źle przyjmie 
 W karierze zawodnika koledzy wołają o piłkę i robią ci miejsce, a w futsalu i piłce plażowej stałe fragmenty wyglądają jak w przepisach FIFA (5 m od piłki, mur tylko w futsalu).
 Bramkarz w meczu 3D wybija piłkę daleko tak często jak w lidze, skraca kąt w sytuacji sam na sam i wychodzi do piłki, a przy rzucie od bramki drużyna rozgrywa krótko albo długo według taktyki. W futsalu przegrywająca drużyna gra z lotnym bramkarzem, a na plaży padają przewrotki.
 Zawodnicy w meczu 3D biegają jak na swoich pozycjach: boczni pomocnicy i skrzydłowi najwięcej, środkowi obrońcy najmniej, a sędzia odlicza na palcach 5 sekund, gdy bramkarz za długo trzyma piłkę.
+Pod koniec meczu zawodnicy w 3D zwalniają jak w prawdziwej lidze, a zmęczony zawodnik biega wolniej, aż trener go zmieni.
+Gdy w karierze zawodnika grasz bramkarzem i masz piłkę, obrońcy rozchodzą się na boki pola karnego pod krótkie podanie i nikt nie wchodzi w pole bramkowe.
+W futsalu i piłce plażowej bramkarz wprowadza piłkę ręką jak w przepisach FIFA, a na plaży nie wybija jej z rąk.

@@ -5,7 +5,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { efektPlanu, planZespolu } from "./plan";
 import { atakPoStracie, kartkiKapitana, kartkiPoStracie, odpornosc, OKNO_PO_STRACIE } from "./kapitan";
 import { kontraNaUstawienie, kontraWSymulacji, opoznienieReakcji, przewagaKsztaltu } from "./kontrTaktyka";
-import { kolejkaKarnychNaBoisku, sfgDlaSilnika } from "./sfg";
+import { kolejkaKarnychNaBoisku, rozegranieRoznego, sfgDlaSilnika } from "./sfg";
 import { zgranieInstrukcjiPoMeczu } from "./znajomosc";
 import type { EfektZespolu, PlanZespolu, StanLiveZespolu } from "./typy";
 
@@ -74,6 +74,13 @@ export function taktykaLive(s: StanGry, m: MeczL): TaktykaMeczu {
   const t = taktykaMeczu(s, m.dom.klubId, m.gosc.klubId, m.dom.naBoisku, m.gosc.naBoisku);
   CACHE_L.set(m, { k, t }); return t;
 }
+/** P32 / G6-41 — czy ten rożny drużyny idzie krótko (taktykaZespolu/sfg: rozegranieRoznego, ~18% jak w Premier League; plan
+ *  „krótko” 35%) — deterministycznie z klucza rożnego. Tylko sposób rozegrania w sekwencji (krótkie podanie przy narożniku przed
+ *  dośrodkowaniem); szansę gola z rożnego liczy dalej silnik (bez zmiany — symulacja = na żywo). */
+export const krotkiRoznyLive = (s: StanGry, m: MeczL, klubId: string, klucz: string) => { const t = taktykaLive(s, m); return rozegranieRoznego((klubId === m.dom.klubId ? t.pD : t.pG).sfg, klucz) === "krotko"; };
+/** P32 — stałe fragmenty drużyny w meczu na żywo w postaci dla silnika (wariant rożnych, krycie przy rożnych): ten sam plan co
+ *  w meczu symulowanym (sfgSilnika) — dla klubu gracza i dla klubów AI (wcześniej mecz na żywo brał krycie tylko od gracza). */
+export const sfgLive = (s: StanGry, m: MeczL, klubId: string) => { const t = taktykaLive(s, m); return sfgSilnika(klubId === m.dom.klubId ? t.pD : t.pG); };
 const stan = (m: MeczL): StanLiveZespolu => (m.tz ??= { formacje: { dom: m.dom.formacja, gosc: m.gosc.formacja }, reakcje: [], poStracie: {} });
 
 /** Mnożniki tempa goli [dom, gość] w minucie (instrukcje, SFG — w średniej, reakcja po stracie). */

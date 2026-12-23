@@ -22,7 +22,11 @@ export const geoMigawki = (m: Pick<MigawkaSwiata, "dyscyplina">): GeoBramki => (
 export const SYSTEMY_HALI: Record<string, [number, number, number][]> = {
   "3-1": [[0.3, 0.16, 0.5], [0.5, 0.3, 0.15], [0.5, 0.3, 0.85], [0.78, 0.45, 0.5]],
   "1-2-1": [[0.3, 0.16, 0.5], [0.5, 0.3, 0.15], [0.5, 0.3, 0.85], [0.78, 0.45, 0.5]],
-  "4-0": [[0.35, 0.2, 0.2], [0.35, 0.2, 0.8], [0.62, 0.36, 0.3], [0.62, 0.36, 0.7]],
+  // 4-0 bez pivota: czterech w jednej linii, rotacje i wolne miejsce za obroną (FIFA Futsal Coaching Manual, rozdz. 11.3.1,
+  // „4-0 system: Creating space in behind”) — linia na wysokości ok. połowy, w obronie płasko przed polem karnym (MODEL miejsc)
+  "4-0": [[0.5, 0.3, 0.12], [0.5, 0.3, 0.38], [0.5, 0.3, 0.62], [0.5, 0.3, 0.88]],
+  // 1-3 (FIFA Futsal Coaching Manual 11.3.1, „1-3 system: Space and verticality”): jeden z tyłu, trzech wysoko — MODEL miejsc
+  "1-3": [[0.3, 0.16, 0.5], [0.72, 0.42, 0.15], [0.72, 0.42, 0.5], [0.72, 0.42, 0.85]],
   "2-2": [[0.3, 0.18, 0.3], [0.3, 0.18, 0.7], [0.68, 0.42, 0.3], [0.68, 0.42, 0.7]],
 };
 export const SYSTEM_DOMYSLNY = { futsal: "3-1", plaza: "1-2-1" } as const;
@@ -134,4 +138,16 @@ function ustawSfgHali(dysc: "futsal" | "plaza", sf: StalyFragment, zaw: Zawodnik
     const dx = z.cel.x - M[0], dy = z.cel.y - M[1], d = Math.hypot(dx, dy);
     if (d < R5) { const k = R5 / Math.max(0.1, d); ustaw(z, d < 0.1 ? [M[0] + (M[0] < dl / 2 ? R5 : -R5), M[1]] : [M[0] + dx * k, M[1] + dy * k], z.zadanie); }
   }
+}
+
+/** System hali wybrany przez asystenta AUTO (5×5). FIFA Futsal Coaching Manual (FIFA GFD, rozdz. 11.3.1 „Playing systems –
+ *  formations”, s. 154–155): „Several different formations are used in futsal nowadays, depending on the players on the pitch,
+ *  the opponents and the circumstances of the match”; 3-1 opiera się na pivocie („3-1 system: Role of the pivot”), 4-0 gra bez
+ *  pivota, z rotacjami i miejscem za obroną. Reguła: jest wyraźny pivot (siła + wzrost zawodnika z pola o ≥ 8 pkt nad średnią
+ *  pozostałych — MODEL progu) → 3-1, inaczej 4-0; bez profili — system domyślny dyscypliny. Lotny bramkarz osobno
+ *  (uzyjLotnegoBramkarza). */
+export function systemHaliAuto(dysc: "futsal" | "plaza", pole: { sila: number; wzrost: number }[]): string {
+  if (pole.length < 4) return SYSTEM_DOMYSLNY[dysc];
+  const w = pole.map((z) => z.sila + (z.wzrost - 170) / 2), max = Math.max(...w), i = w.indexOf(max), resz = w.filter((_, k) => k !== i);
+  return max - resz.reduce((a, b) => a + b, 0) / resz.length >= 8 ? (dysc === "plaza" ? "1-2-1" : "3-1") : "4-0";
 }

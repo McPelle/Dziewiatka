@@ -367,6 +367,30 @@ Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9
 
 **Regresja świeżości w karierze zawodnika** (e4322c6fe): plan asystenta działa tylko w karierze menedżera. latka203 G: 57,4% wobec 67,6% (limit 15 pp).
 
+## G6-52…G6-55: bramkarz gracza, zmęczenie w 3D, zmiany w autogrze (23.12)
+
+| Punkt | Commit | Było → jest | Źródło |
+|---|---|---|---|
+| G6-53 zmęczenie w tempie AI 3D | ff31bddc3 | bieg > 14,4 km/h, ostatnie 15 vs pierwsze 15 min: −6% → −22% | Bradley i in. 2009 (−20…−26%) |
+| G6-52 bramkarz gracza z piłką | b4d0600b1 | stoperzy na boki pola karnego 0 → 30/30, pole bramkowe wolne | IFAB Przepis 1; MODEL |
+| G6-54 sprinty 75–90′ | 324975b1f | pomiar −5% (dane −15…−30%); poprawki AI w szumie → nie wprowadzone, przekazane sesji 4 (vMax rdzenia) | Bradley 2009 |
+| G6-55 kondycja z silnika w 3D | bff60ee8e | zmęczony w silniku (40) wolniej w 3D 0/111 → 111/111 | kondycja silnika |
+
+| G6-57 wybór wznowienia bramkarza gracza | e860bd49b | wykop → koledzy pod wykop 0/30 → 30/30 (pole `zamiarBramkarza`, wypełnia rdzeń sesji 4) | IFAB Przepis 11; MODEL |
+| G6-58 lotny bramkarz gracza (futsal) | b93929a7c | w bramce: system 5 na 4 → zwykły | MODEL |
+| G6-60 poprawka G6-52/57 w hali | 95252eab6 | cele 11-osobowe na boisku 40 × 20 → system hali | IFAB Przepis 1 |
+| G6-62 wprowadzenie ręką, plaża bez wykopu z rąk | 86d80ee3d, 225f59268 | rzut od bramki w hali: kopnięcie → wyrzut; plaża ≥ 30 m: wykop → wyrzut | Piłka Plażowa FIFA 2024/25 P16 s. 104, P12 s. 75; Futsal FIFA 2025/26 P16 s. 111 |
+| G6-63 wydajność A/B | — | ten sam stan.json, 3 przebiegi: mediana iPhone ×4 1,20 → 0,79, Android ×6 0,93 → 0,98 ms/tick (rozrzut) | pomiar |
+| G6-64 bramkarz hali 4 s | b5f4664df | test 6/6 (AI już zgodne, bez zmiany kodu) | P12 plaży s. 75, futsalu s. 76 |
+| G6-66 pomiar wydajności w repo | ef88a7580 | rozgrzewka 500 ticków + mediana z 5: rozrzut Android ×6 ±100% → ±6% (0,53–0,59 ms/tick) | `scripts/mecz3d-ai/wydajnosc` |
+| G6-67 sankcja za wykop z rąk (plaża) | — | 3D: przewinienie nie występuje (od G6-62). W silniku sesji 3 go nie ma; brak danych o częstości, bez modelu na oko | P12 plaży s. 75 |
+
+* **Uzgodnienie BR ≥ 32 m z sesją 4:** czysty aac74d69d 29,9%, po scaleniu z tą gałęzią 45,5% (norma 47 ± 5). Różnica tylko w
+  `BAZA_DLUGIE_BR` (−0,01 na stanie sesji 4, +0,03 tutaj).
+* **Zmiany w autogrze (zgłoszenie sesji 3):** `dograjDoKonca` ustawia `m.asystent` na czas autogry. Pomiar (EK, 300 par, gracz − ta sama
+  drużyna AI): −0,05:−0,20 → −0,14:−0,05, zmiany 0,03 → 3,91 na mecz (AI 3,92). Kod przekazany sesji 3, bo hak `zmieniaGracz` jest na
+  jej gałęzi. Zostaje −0,14 w strzelonych (nie zmiany ani taktyka trenera) — do sprawdzenia przez sesję 3.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
