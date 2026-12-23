@@ -99,6 +99,91 @@ i przy rzucie od bramki 0,14, 8 s 0,11 (przed warunkami). Wagi powodów kartek �
 kar meczu symulowanego (1 mecz 24,5%, 2 mecze 45,5%, rażące 30%). Koszulka przy celebracji — 2% goli (bez samobójów).
 Szybki model tła bez zdarzeń (`zZdarzeniami: false`) nie zapisuje powodów ani zdarzeń (skrócony zapis zna tylko gole, kartki i urazy).
 
+# P19 + P20 — protokół VAR i gdzie VAR jest (`var.ts`)
+
+Organ: IFAB, Przepisy Gry — „Video Assistant Referee (VAR) protocol” i Przepis 7.3 (czas sprawdzeń i przeglądów doliczany).
+VAR pomaga **tylko przy oczywistym i ewidentnym błędzie** (albo poważnym niezauważonym zdarzeniu), w **4 kategoriach**: gol / brak
+gola, rzut karny / brak karnego, bezpośrednia czerwona kartka (także ewidentnie błędna druga żółta — 2026/27), pomyłka co do
+tożsamości. VAR sprawdza każdą taką sytuację (ciche sprawdzenie); przegląd zarządza sędzia: **przy monitorze (OFR)** przy
+decyzjach subiektywnych (ręka, ingerencja przy spalonym, faul, DOGSO, brutalność, druga żółta), **na podstawie informacji z wozu**
+przy faktach (pozycja spalonego, piłka poza grą, miejsce przewinienia, tożsamość). Bez błędu — decyzja boiskowa zostaje.
+
+| Sytuacja (oba silniki) | Częstość | Przegląd | Doliczone |
+|---|---|---|---|
+| gol z akcji anulowany | 0,07 goli z VAR (symulowany: 0,07/0,93 na uznany) | spalony — z wozu; ręka, faul, ingerencja — OFR | 1 / 2 min |
+| sprawdzenie uznanego gola z akcji | 0,25 goli | — | 0,5 min |
+| karny po interwencji VAR | 0,28 karnych | OFR | 2 min |
+| druga żółta anulowana | 0,06 drugich żółtych | OFR | 2 min |
+| bezpośrednia czerwona po przeglądzie | 0,25 bezpośrednich czerwonych | OFR | 2 min |
+| pomyłka tożsamości | 0,02 żółtych | z wozu | 0,5 min |
+
+Częstości i czasy — model gry (IFAB nie podaje czasu: „dokładność ważniejsza niż szybkość”). Losowanie haszem z klucza meczu.
+
+**Gdzie VAR jest** (`varWMeczu`, jedna tabela dla 4 karier, z tabel obsady `generatorSedziow`):
+- liga: Ekstraklasa i I liga — tak, od II ligi w dół — nie (Konwencja Sędziowska PZPN, zał. 6; Regulamin 1., 2. i 3. Ligi
+  2025/26: VAR lub VAR Light „może być wykorzystywany”, mecze wyznacza DRK PZPN; Podręcznik Licencyjny ESA 2026/27 I.66 bis);
+- STS Puchar Polski: od 1/32 finału i w Superpucharze, runda wstępna — nie (Konwencja zał. 6; Regulamin PP 2025/26 pkt 15.4);
+  puchary ZPN — nie;
+- UEFA (uefa.com, cykl 2024–27): Liga Mistrzów — wszystkie rundy, Liga Europy — od I rundy eliminacji, Liga Konferencji — od
+  rundy play-off;
+- reprezentacje: mecze o punkty kadry A i turnieje finałowe U-21/U-20; towarzyskie i sparingi — nie.
+
+Mecz na żywo dostaje rozgrywki (`m.puchar`) po starcie — pierwsza minuta przelicza VAR. Mecz symulowany: `opcje.rozgrywki`.
+
+# P108 — przepisy w relacjach i raportach wszystkich 4 karier (`raport.ts`)
+
+Relacja meczu (wspólna dla menedżera i zawodnika: `ui/mecz/Relacja.tsx`) pokazuje wpisy przepisów (`przepis`), protokół VAR
+(`var`) i powody kartek (Przepis 12). Raport dnia po „Dalej” — menedżer (liga, puchar, UEFA: `engine/dzien.ts`) i zawodnik
+(`karieraZawodnika/dzien.ts`, z protokołu meczu) — dostaje te same wpisy z `wpisyPrzepisowMeczu`: 📐 przepisy gry, ⚖ powody
+kartek, 📺 VAR (sprawdzenia, przeglądy przy monitorze i z wozu, zmienione decyzje). Mecz rozegrany na żywo trafia do raportu
+przez `meczZeScenariusza` (te same typy zdarzeń co mecz symulowany).
+
+# Doliczony czas (Przepis 7.3) — `doliczony.ts`
+
+Jedna tabela minut za zdarzenie (model gry) dla obu silników: gol 0,6, zmiana 0,4 (w przerwie 0), uraz 1, żółta 0,15 (gra na
+czas 0,5), czerwona 0,5, opieka / krew 0,5, powtórka karnego 0,5, VAR wg protokołu (sprawdzenie 0,5, z wozu 1, OFR 2).
+Ogłoszenie: suma + zaokrąglenie 0,3–1,2 min, 1–10 min. Na żywo — `dolicz()` w chwili zdarzenia (plus incydenty kibiców i
+schłodzenie); symulowany — z protokołu zdarzeń (`minutyZZdarzen`), wstępnie przed przepisami 2026/27, ostatecznie po nich.
+Plan zmian trenera AI (`silnikSymulacja/planZmian.ts`) — ta sama liczba zmian w obu silnikach; mecz tła na żywo stosuje
+przepisy zmian ligi TEGO meczu (nie ligi gracza). Pomiar (sekcja 74, 60 meczów): Ekstraklasa II poł. 6,2 / 6,2 min,
+IV liga 6,3 / 6,5; zmiany 8,2 / 7,7.
+
+## 2.1.20 — pozostałe przepisy z listy 150 (P5–P18) i sędziowie (P21, P22)
+
+Jeden silnik dla meczu symulowanego (`mecz.ts`) i na żywo (`meczNaZywo.ts`), więc 4 kariery (MS, MG, ZS, ZG) dostają te same wpisy.
+Zdarzenia liczone z hasza meczu / ziarna meczu; strumień losowania wyniku się nie zmienia (kody minut dopisane na KOŃCU `NA_MECZ`).
+
+* **P5 (Przepis 10.3)** — `przebieg.wyrownajWykonawcow`: drużyna z większą liczbą zawodników zmniejsza liczbę wykonawców; bramkarz
+  zostaje (odpadają najsłabsi z pola). `rozstrzygniecie.seriaKarnych` losuje przez `rnd`, w pucharze z ziarna meczu (`zZiarnem`).
+* **P6 (Przepis 5.3)** — kod `korzyscPowrot` (korzyść nie nastąpiła → powrót do przewinienia); `sytuacje.kartkaPoKorzysci`: część
+  żółtych za faul pokazana przy najbliższej przerwie (skala: profil sędziego `korzysc`).
+* **P7 (Przepisy 5 i 12)** — `sztab.ts`: kartki trenera / asystenta z tego samego generatora strefy technicznej
+  (`generatorUbioru.zdarzenieStrefy`) w obu silnikach; wpis do protokołu (relacja).
+* **P9 (Przepis 12)** — kody `rekaObrys` / `rekaNaturalna`; `sytuacje.kartkaPrzyKarnym`: ręka SPA → żółta, DOGSO ręką → czerwona,
+  DOGSO przy próbie gry piłką → żółta, bez próby (trzymanie, pchnięcie) → czerwona. Średnia czerwonych przy karnych bez zmian (model).
+* **P10 (Przepis 11)** — kody `spalonyBramkarz` (przeszkadzanie bramkarzowi), `spalonyCelowe` (celowe zagranie obrońcy),
+  `spalonyStaly` (brak spalonego z wrzutu, rożnego, rzutu od bramki).
+* **P11 (Przepis 7.3)** — `przebieg.tekstDoliczonego`: tablica sędziego technicznego tam, gdzie jest w obsadzie
+  (`generatorSedziow/zasady.skladObsady`), niżej sygnalizuje sędzia główny; wpis w protokole obu silników.
+* **P12** — `przebieg.chlodzenieMeczu`: ten sam warunek (upał ≥ 32°C) i ta sama długość (`generatorUbioru.przerwaNaSchlodzenie`)
+  w obu silnikach; czas doliczany (`doliczony.minutyZZdarzen`).
+* **P15** — `przebieg.ocenaGlowySym`: zderzenie głowami z oceną przy linii w meczu symulowanym (częstość i powroty jak na żywo,
+  2,5 min doliczone); zmiany poza limitem nadal tylko tam, gdzie organizator przyjął protokół (`lista2Reszta.PROTOKOL_WSTRZASNIEN`).
+* **P16 (Przepis 1)** — `przebieg.kontrolaBoiska`: wpis kontroli boiska przed meczem wg warunków dnia (bez przekładania meczu).
+* **P17 (Przepis 3.9 / 12)** — kody `osobaZZewnatrz` (rzut sędziowski) i `wejscieBezZgody` (żółta + rzut wolny pośredni).
+* **P18** — `raport.numerPrzepisu`: numer przepisu przy każdym wpisie (relacja `ui/mecz/Relacja.tsx`, raport dnia).
+* **P21** — `sedziaDoSymulacji` zwraca też `faule` i `korzysc` (jak `sedziaNaZywo`); mecz symulowany liczy z nich faule i korzyść.
+* **P22** — `Wynik.sedzia.klubowi`: w klasach A–C, gdy kolegium deleguje samego sędziego, relacja pokazuje asystentów klubowych.
+
+## 2.1.22 — domknięcie luk 2.1.20
+
+* **P17 / Przepis 12.3** — `mecz.ts: kartkaProcedury` (napomnienia proceduralne meczu symulowanego): zawodnik już wykluczony nie
+  dostaje kartki; druga żółta w meczu → czerwona („druga żółta — pauza 1 kol.”, pauza +1, kara jak za czerwoną), jak `dajKartke` na żywo.
+* **P15** — podejrzenie wstrząśnienia w meczu symulowanym (`przebieg.ocenaGlowySym`, `wraca = false`) nadaje prawdziwy uraz
+  „wstrząśnienie mózgu” przez `urazy.nadajUraz` (7–15 dni z hasza meczu — ten sam zakres co `lista2Reszta/naZywo`; fazy powrotu
+  do gry z modelu urazów, bez zmian w module zdrowia). `doliczony.minutyZZdarzen` nie liczy tej kontuzji drugi raz (2,5 min za ocenę).
+* (Kalibracja II ligi z tej łatki ifab nie przeniesiona — kalibracja szczebli na silniku sesji 3: punkt G3.26.)
+
 ## Wymiary (Przepis 1 i 2) — `wymiary.ts`
 
 Jedno źródło liczb przepisowych dla wszystkich działów (WSPOLNE_ZASADY §3, D12): pole gry, pola karne i bramkowe, punkt karny,

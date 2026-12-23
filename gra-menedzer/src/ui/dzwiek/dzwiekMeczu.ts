@@ -8,8 +8,9 @@
 import { Los, Praca, zakres } from "./dsp";
 import type { ParametryZdarzenia, TypZdarzenia } from "./generator";
 import { POZIOMY } from "./mikser";
-import { profilStadionu, type KodPogody, type ProfilStadionu, type WejscieStadionu } from "./profil";
+import { profilStadionu, rt60Przy, type KodPogody, type ProfilStadionu, type WejscieStadionu } from "./profil";
 import { skalaTlumu } from "./tlum";
+import { ustawPoglosObiektu } from "../glosy/stan";
 import { wykonajZlecenie, type DoWorkera, type Wynik, type ZWorkera, type Zlecenie } from "./zlecenia";
 import { KOD_WORKERA } from "./workerKod";
 import { PRZYSPIEWKI } from "../../data/przyspiewki";
@@ -106,6 +107,7 @@ class DzwiekMeczu {
   }
 
   stop() {
+    ustawPoglosObiektu(null);
     this.dziala = false;
     if (this.auto) clearInterval(this.auto); this.auto = null;
     if (this.pompaT) { clearTimeout(this.pompaT); try { (window as any).cancelIdleCallback?.(this.pompaT); } catch { /* */ } } this.pompaT = null;
@@ -191,7 +193,7 @@ class DzwiekMeczu {
     if (!this.p) return;
     const zap = this.widzow / this.p.pojemnosc;
     let p = this.p; try { p = this.hak?.profilIR?.(this.p, zap) ?? this.p; } catch { /* */ }
-    this.zlec({ r: "ir", p, zap, sr: SR_TLUM }, (w) => { if (this.poglos) this.poglos.buffer = this.bufor(w); }, 0, true);
+    this.zlec({ r: "ir", p, zap, sr: SR_TLUM }, (w) => { if (this.poglos) this.poglos.buffer = this.bufor(w); try { ustawPoglosObiektu({ l: w.l.slice(), r: w.r.slice(), sr: w.sr, rt60: rt60Przy(p, zap) }); } catch { /* */ } }, 0, true);
   }
   /** Synteza w workerze dla modułów zewnętrznych (doping rytmiczny, otoczenie). */
   zlecSynteze(z: Zlecenie, gotowe: (w: Wynik) => void, prio = 6) { if (this.dziala) this.zlec(z, gotowe, prio); }

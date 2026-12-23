@@ -384,3 +384,19 @@ Nowa scena (sesja 4) po każdym golu, także gości, dawała na bandach „GOL! 
 Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, bo stara wersja była dostrojona z en_US-lessac (Blizzard 2013, tylko do badań). W rewizji 97f2183 (21.12.2026) model wytrenowano od nowa z bazy rdh (CC0, karta modelu), a nagrania MC Speech są w domenie publicznej (README autora). Licencje sprawdzone u źródła. Pobrany z oficjalnego repozytorium (SHA-256 zgodna), skwantyzowany skryptem przygotowania (63 → 14,2 MB). Skrypt przy dopisywaniu głosu nie pobiera ponownie modeli już przygotowanych (HF odpowiedział 429, limitu nie obchodzę). Mapa fonemów identyczna (0 różnic na 166). Średnia wysokość 110 Hz (zmierzona).
 - Gra: `ModelGlosu` = darkman | gosia | mc. Mężczyźni ~45% „mc” według DNA (stały głos osoby), tylko gdy „mc” jest pobrany (stare pobrania zostają przy darkmanie). Rozgrzewanie modeli z manifestu, worker przebudowany. Pobranie głosów 32 → 45 MB, ekran licencji uzupełniony.
 - A/B: float ↔ int8 bez szumu: korelacja widm 0,917 (długości 4,795 / 4,772 s). Odsłuchu i WER (whisper) tu nie ma. Tester głosów: „Wszystko OK”.
+
+## Zasada gracza 23.12: unikalny głos każdej postaci, muzyka bez powtórek
+- Głos z DNA (barwa: f0, formanty, ciało, jasność; tempo, rytm, intonacja, ekspresja; chrypka, oddech, nosowość; akcent regionalny; dwa modele męskie). Każda wypowiedź w grze idzie przez `rozsunGlos` (`three/glos.ts`, `MeczNaZywo`). Tester głosów, nowa sekcja: 1000 osób po rozsunięciu, z modelem mc i bez niego, daje 0 powtórzonych zestawów parametrów i 0 par < 1 JND (bez rozsunięcia 2,6–4,9% osób ma „bliźniaka”). Losowe pary w 5000: 0,0058% < 1 JND. „Wszystko OK.”
+- Muzyka: losowanie pomija ostatnie ~40% playlisty, więc utwór nie wraca, zanim zagra większość pozostałych. Docelowe ~50 utworów: według werdyktu pilota FluidSynth (odsłuch u gracza).
+
+## Pkt 42 — akustyka hali (pogłos, echo, spiker w hali)
+- `dzwiek/profil.ts`: `WejscieStadionu.hala` (dł./szer./wys., sufit akustyczny), `akustykaHali()` — T60 wzorem Sabine'a 0,161·V/A
+  (500 Hz; parkiet 0,10, ściany 0,10 z drzwiami/oknami, sufit blacha 0,10 / akustyczny 0,60, krzesło puste 0,15, widz +0,30 m² Sabine).
+  `rt60Przy` w hali liczy pochłanianie widzów fizycznie. Echo trzepoczące 2·szer./343 s (5 powtórzeń; 3 przy suficie akustycznym),
+  wczesne odbicia od podłogi, sufitu, ścian; jaśniejsza barwa; bez odgłosów okolicy.
+- Liczby (hala 44×24×10 m, 1500 miejsc): pusta 2,97 s, połowa 2,13 s, komplet 1,66 s; z sufitem akustycznym 1,55/1,28/1,10 s;
+  mała hala 30×18×7: 1,52/0,97/0,72 s; echo trzepoczące 140 ms (105 ms). Dla porównania stadion z pełnym dachem 3,06 s.
+- `dzwiek/relacja.ts`: `startZHali(s, dom, gosc, widzow, { hala, pojemnosc, nazwaHali })` — dla sceny futsalu (sesja 3).
+- Spiker: głosy mają własny AudioContext, więc dźwięk meczu oddaje IR obiektu (`glosy/stan.ts` `ustawPoglosObiektu`),
+  a `glosy/silnik.ts` składa z niej ConvolverNode dla roli „spiker” (wysyłka 0,12 + 0,14·RT60, maks. 0,55; HP 160 Hz). Na stadionie też.
+- Zwiad: tabele pochłaniania (Everest, „Master Handbook of Acoustics”), wzór Sabine'a — bez nowych zależności.

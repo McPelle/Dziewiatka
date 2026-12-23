@@ -13,7 +13,7 @@ export const NAZWA_TRYBU_TLA: Record<TrybTla, { nazwa: string; opis: string }> =
   wszystko: { nazwa: "Wszystkie ligi minuta po minucie", opis: "Każdy mecz ligowy liczony silnikiem meczu na żywo — najbardziej spójnie, ale wolniej." },
 };
 export interface DruzynaTla { klubId: string; sklad: string[]; formacja: string; nastawienie: Nastawienie }
-export interface OpcjeTla { domAtut?: number; pogoda?: number; derby?: boolean }
+export interface OpcjeTla { domAtut?: number; pogoda?: number; derby?: boolean; /** mecz drużyny gracza: zmiany robi asystent (plany na wynik gracza zostają) */ asystent?: boolean }
 type Fn = (s: StanGry, dom: DruzynaTla, gosc: DruzynaTla, o: OpcjeTla) => Wynik;
 
 let HAK: Fn | null = null;
@@ -31,4 +31,13 @@ export function meczTlaModelemNaZywo(s: StanGry, ligaGracza: boolean, dom: Druzy
   if (dom.klubId === s.mojKlub || gosc.klubId === s.mojKlub) return null; // mecz gracza: na żywo albo jego własna symulacja
   if (dom.sklad.length < 7 || gosc.sklad.length < 7) return null; // braki kadrowe — reguły walkowera zostają w modelu kolejki
   try { return HAK(s, dom, gosc, o); } catch { return null; }
+}
+
+/** Mecz symulowany drużyny gracza modelem meczu na żywo w tle (2.1.19, zgłoszenie sesji 2 P45/P47): te same skutki treningu,
+ *  przygotowania, motywacji i taktyki co w meczu symulowanym, a do tego tor piłki — statystyki zawodników, strzały, oceny.
+ *  null — brak silnika albo braki kadrowe (wtedy sezon liczy mecz modelem kolejki). */
+export function meczGraczaModelemNaZywo(s: StanGry, dom: DruzynaTla, gosc: DruzynaTla, o: OpcjeTla): Wynik | null {
+  if (!HAK || trybTla(s) === "szybki") return null;
+  if (dom.sklad.length < 7 || gosc.sklad.length < 7) return null;
+  try { return HAK(s, dom, gosc, { ...o, asystent: true }); } catch { return null; }
 }

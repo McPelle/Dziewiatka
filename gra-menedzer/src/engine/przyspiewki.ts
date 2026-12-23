@@ -6,6 +6,7 @@ import { dopMiasta, maskuj, trescDozwolona } from "./generatorKibicow/tekst";
 import { realnaPrzyspiewka } from "./generatorKibicow/doping";
 import { Los } from "./generatorKibicow/los";
 import { przyNowejGrze } from "./resetModulow";
+import { rnd } from "./losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 
 const WULGARNE = /\b(s?kurw\w*|chuj\w*|huj\w*|wy?pierd\w*|spierd\w*|pierd\w*|jeb\w*|zajeb\w*|wyjeb\w*|pojeb\w*|pizd\w*|cip\w*|dziwk\w*|cwel\w*|pedał\w*|pedal\w*|ciot\w*|kutas\w*|fiut\w*|dup[aąey]\w*|szmat\w*|gówn\w*|gown\w*|sraj\w*|srać\w*)/giu;
 /** Wulgaryzmy wykropkowane: „k…a" (pierwsza i ostatnia litera). */
@@ -24,7 +25,7 @@ export function przyspiewka(k: Klub, rywal: Klub, o: { derby: boolean; zgoda: bo
   // tylko przyśpiewki dopuszczone przez filtr treści generatora kibiców (zasada 40: bez wulgaryzmów, przemocy, policji,
   // narkotyków, polityki, religii i obelg, bez urwanych fragmentów); „na rywala” — wyłącznie te o DZISIEJSZYM rywalu
   const ost = (_ostatnie.get(k.nazwa) ?? new Set<string>()); _ostatnie.set(k.nazwa, ost);
-  const t = realnaPrzyspiewka(new Los(Math.floor(Math.random() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda }, ost);
+  const t = realnaPrzyspiewka(new Los(Math.floor(rnd() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda }, ost);
   if (ost.size > 10) ost.delete(ost.values().next().value as string); // bez powtórek tej samej pieśni w krótkim odstępie
   return t;
 }
@@ -46,5 +47,5 @@ export function improwizacja(k: Klub, r: Klub, c: { wynik: number; min: number; 
   if (c.derby) pula.push(`${R} to wieś, ${M} to stolica!`, ...(dopMiasta(MR) ? [`Kto nie skacze, ten z ${dopMiasta(MR)}!`] : []), `${R}, ${R}, nic was nie słychać!`);
   if (c.min >= 85 && c.wynik >= 0) pula.push(`Ostatnie minuty — wszyscy razem, głośniej!`, `Jeszcze chwila — ${K} do końca!`);
   const czyste = pula.filter(trescDozwolona); // zasada 40: improwizacja też przez filtr treści (np. przydomek klubu)
-  return cenzura((czyste.length ? czyste : pula)[Math.floor(Math.random() * (czyste.length || pula.length))]);
+  return cenzura((czyste.length ? czyste : pula)[Math.floor(rnd() * (czyste.length || pula.length))]);
 }

@@ -45,6 +45,9 @@ export interface KalibracjaSilnika {
     /** Waga wyboru zawodnika JUŻ z żółtą kartką do kolejnego faulu z kartką (gra ostrożniej) — wcześniej 1. */
     ostroznoscPoZoltej: number;
   };
+  /** Mecz symulowany drużyny gracza liczony modelem na żywo w tle (asystent): mnożnik goli drużyny gracza i rywala —
+   *  wyrównanie do rozkładu meczu symulowanego (pomiar 2.1.19: 3 × ~940 meczów, szczeble 1, 4, 7). */
+  asystentNaZywo: { swoje: number; rywal: number };
   urazy: {
     /** Szansa urazu meczowego na drużynę na mecz (przed mnożnikami boiska/pogody/sztabu) — wcześniej 0.09. UEFA ECIS:
      *  ~0,4–0,5 urazu (time-loss) na drużynę na mecz, z czego ~60% trwa > 3 dni; gra modeluje tylko te poważniejsze. */
@@ -103,17 +106,21 @@ export const KALIBRACJA: KalibracjaSilnika = {
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
   kartki: {
     zolteBaza: 0.16,
-    zolteSzczebla: [1.13, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // Ekstraklasa: 3,97 żółtej/mecz — oficjalnie 2025/26 (ekstraklasa.org, 1215 ÷ 306), sesja 6
-    czerwonaBezposrednia: 0.0045,
-    drugaZolta: 0.03,
+    zolteSzczebla: [1.145, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,35 → ~4,7) — ta sama norma co mecz na żywo
+    czerwonaBezposrednia: 0.0027, // 2.1.19 (P52 — parytet z meczem na żywo): było 0,0045 → bezpośrednie 0,115 / 0,172 na mecz (EK / IV liga) wobec 0,07 / 0,08 na żywo
+    drugaZolta: 0.016, // 2.1.19 (P52): było 0,03 → druga żółta 0,13 / 0,16 wobec 0,07 / 0,06 na żywo; czerwone razem EK 0,14 (norma 0,14 ± 0,08 [EK])
     czerwoneSzczebla: [1, 1, 1, 1, 1, 1, 1, 1, 1], // sesja 6 (23.12): brak oficjalnych danych ZPN/PZPN o czerwonych kartkach niższych lig → MODEL: jak Ekstraklasa (0,14/mecz, ekstraklasa.org 2025/26); wcześniej szacunek 1,1–1,5
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {
-    zolteSzczebla: [1.2, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98], // Ekstraklasa: jak symulacja — 3,97 (2025/26), sesja 6
+    zolteSzczebla: [1.17, 1.3, 1.32, 1.25, 1.18, 1.18, 1.02, 1.0, 0.98], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,42 → ~4,8). P52 (2.1.19): szczeble 2/5/7/8 (IV liga 1,07 → 1,18 po scaleniu z taktyką sesji 6) dopasowane do meczu symulowanego (laboratorium 1000/500 meczów; parytet, bez normy zewnętrznej dla niższych lig — MODEL)
     czerwonaNaMinute: 0.0003,
-    ostroznoscPoZoltej: 0.25,
+    ostroznoscPoZoltej: 0.15, // 2.1.19: mniej drugich żółtych (było 0,25 → ~0,28 drugich żółtych na mecz Ekstraklasy)
   },
+  // 2.1.19 (pomiar 2 × 2274 meczów Ekstraklasy, te same pary): po poprawce zgrania w meczu symulowanym (bieżący mecz nie liczy się
+  // do znajomości formacji przed meczem) drużyna gracza w tle względem tej samej drużyny AI: −0,03 strzelonych, −0,06 straconych
+  // (w granicach szumu, cel ≤ 0,07); laboratorium sezonu: symulowany 2,73 / na żywo 2,76 gola — bez korekty.
+  asystentNaZywo: { swoje: 1, rywal: 1 },
   urazy: {
     meczBaza: 0.18,
     naZywoNaMinute: 0.0016,

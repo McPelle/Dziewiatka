@@ -221,6 +221,21 @@ export function losowanieKapitanow(s: StanGry, domId: string, goscId: string, xi
   return { wywoluje, moneta, wygral, wybor, rozpoczyna, domAtakuje, kapitanDom: kd, kapitanGosc: kg, proporczyki, teksty };
 }
 
+/** Warunki dnia do losowania stron (wiatr / słońce z prognozy meczu gospodarza) — ten sam odczyt w obu silnikach. */
+export function warunkiLosowania(s: StanGry, domId: string): { wiatr: boolean; slonce: boolean } {
+  const pr = s.prognoza, kd = s.kluby[domId];
+  const pog = pr && kd && pr.sezon === s.sezon && pr.kolejka === s.kolejka && pr.miasto === kd.miasto ? (pr.final ?? pr.p).kod : "";
+  return { wiatr: pog === "wiatr" || pog === "sztorm", slonce: pog === "slonce" || pog === "upal" };
+}
+/** Wpis losowania do raportu meczu (Wynik.zdarzenia, typ „przepis”, min. 0) — mecz symulowany i na żywo, Przepis 8.1:
+ *  zwycięzca losowania wybiera bramkę albo rozpoczęcie; 2. połowę rozpoczyna drużyna, która nie rozpoczynała 1. */
+export function wpisLosowania(s: StanGry, domId: string, goscId: string, l: Losowanie): { klubId: string; zawodnikId: string; opis: string } {
+  const nazwa = (sd: "dom" | "gosc") => s.kluby[sd === "dom" ? domId : goscId]?.nazwa ?? "";
+  const druga: "dom" | "gosc" = l.rozpoczyna === "dom" ? "gosc" : "dom";
+  return { klubId: l.wygral === "dom" ? domId : goscId, zawodnikId: (l.wygral === "dom" ? l.kapitanDom : l.kapitanGosc) ?? "",
+    opis: `Losowanie monetą (Przepis 8.1) wygrywa ${nazwa(l.wygral)} — ${l.wybor === "bramka" ? "wybiera bramkę" : "bierze rozpoczęcie"}; 1. połowę rozpoczyna ${nazwa(l.rozpoczyna)}, 2. — ${nazwa(druga)}` };
+}
+
 /** Losowanie przed serią rzutów karnych (Przepis 10.2): moneta decyduje o bramce, druga — kto wybiera kolejność. */
 export function losowanieKarnych(s: StanGry, domId: string, goscId: string, klucz = ""): { pierwszy: "dom" | "gosc"; tekst: string } {
   const h = hash(`karne|${s.sezon}|${s.kolejka}|${domId}|${goscId}|${klucz}`);

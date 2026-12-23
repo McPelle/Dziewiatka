@@ -16,6 +16,9 @@
 import { zakresUmiej } from "../zakresUmiej";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import type { StanGry, Zawodnik } from "../types";
+// >>> HAK sesji 3 (P149, hala i plaża) — premia z futsalu / beach soccera do wyceny; bez osiągnięć w hali = ×1 (bez zmian)
+import { premiaWycenyFP } from "../futsalPlaza/premiaWyceny";
+// <<< HAK sesji 3
 
 /** Typowa kwota (zł) za średniaka szczebla w sile wieku i za czołowego zawodnika szczebla (górna granica pasma). */
 export const CENNIK: Record<Szczebel, { sred: number; top: number }> = {
@@ -76,7 +79,8 @@ export function wycenaTransferowa(s: StanGry, z: Zawodnik, poziom?: number): num
     w = Math.max(w, wPasmie(z, szW, p - d) * Math.pow(0.4, d));
   }
   const pot = 1 + Math.max(0, (z.potencjal ?? z.umiej) - z.umiej) / 50;
-  const kw = Math.min(w * mnoznikWieku(z) * pot, CENNIK[sz].top * 2);
+  const kw = Math.min(w * mnoznikWieku(z) * pot, CENNIK[sz].top * 2)
+    * (1 + premiaWycenyFP(s, z.id)); // HAK sesji 3 (P149) — premia hali i plaży, maks. +10%
   return kw < 1000 ? Math.round(kw / 50) * 50 : kw < 100_000 ? Math.round(kw / 500) * 500 : Math.round(kw / 10_000) * 10_000;
 }
 

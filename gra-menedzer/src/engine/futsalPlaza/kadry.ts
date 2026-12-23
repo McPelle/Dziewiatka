@@ -20,6 +20,12 @@ const PROGI: Record<string, { min: number; poziomMax: number; wiekMax?: number; 
   fU19: { min: 58, poziomMax: 4, wiekMax: 19, dysc: "futsal" },
   pA: { min: 70, poziomMax: 2, wiekMin: 18, dysc: "plaza" },
 };
+/** 2.1.19 (H18/H39): czy osoba spełnia próg powołania do kadry `kod` (ten sam próg co powołania na zgrupowania — model). */
+export function progKadry(s: StanGry, z: Zawodnik, o: OsobaFP, kod: string): boolean {
+  const pr = PROGI[kod]; if (!pr) return false; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc); if (!u || z.uraz) return false;
+  const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
+  return poziom <= pr.poziomMax && !(pr.wiekMax && z.wiek > pr.wiekMax) && !(pr.wiekMin && z.wiek < pr.wiekMin) && o.rating[pr.dysc] >= pr.min;
+}
 export const nazwaKadry = (kod: string) => [...KADRY_FP.futsal, ...KADRY_FP.plaza].find((k) => k.kod === kod)?.nazwa ?? kod;
 
 export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
@@ -43,4 +49,18 @@ export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
     if (zagral) logB(s, osobaB(s, z.id), 31, "🏟", tekstFP(s, "kadra_mecz", `km|${z.id}|${kod}|${dzienB(s)}`, { kadra, rywal, wynik, imie: pelne(z), gole_t: gole ? odm(gole, "gol", "gole", "goli") : "bez gola", minuty: r.int(12, 34) }), 2);
     z.morale = Math.min(100, z.morale + 4);
   }
+}
+
+/** 2.1.19 (H39): statystyki reprezentacyjne osoby w każdej kategorii (A, U-19 futsalu, A plaży): powołania, mecze, gole, debiut, turnieje.
+ *  Źródło danych: historia powołań (zgrupowania i mecze towarzyskie z 2.0.6 + mecze turniejów reprezentacji z 2.1.19 — swiat.ts). Kadry
+ *  kobiet — tylko w katalogu (postacie gry to mężczyźni); młodzieżowych kadr plażowych PZPN nie prowadzi w źródłach — nie wymyślamy. */
+export function statystykiKadry(o: OsobaFP | undefined) {
+  const out = new Map<string, { kadra: string; dysc: Dyscyplina; powolania: number; mecze: number; gole: number; debiut?: string; turnieje: string[] }>();
+  for (const k of [...(o?.kadry ?? [])].reverse()) {
+    const x = out.get(k.kadra) ?? { kadra: k.kadra, dysc: k.dysc, powolania: 0, mecze: 0, gole: 0, turnieje: [] as string[] };
+    x.powolania++; if (k.zagral) { x.mecze++; x.gole += k.gole || 0; x.debiut ??= `${k.data} vs ${k.rywal}`; }
+    const t = (k as { turniej?: string }).turniej; if (t && !x.turnieje.includes(t)) x.turnieje.push(t);
+    out.set(k.kadra, x);
+  }
+  return [...out.values()];
 }

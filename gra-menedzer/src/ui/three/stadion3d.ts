@@ -186,8 +186,8 @@ export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, a
 
 /** Bandy reklamowe wokół pola gry (LED z rotacją z umów / drukowane). Eksport dla hali i plaży (sesja 3): `pole` — wymiary pola
  *  (domyślnie boisko sceny DL × SZ), bandy w odległości `odl` od linii. */
-export function zbudujBandy(sponsorzy: string[], led: boolean, odl = 4, paleta?: string[], czasy?: number[], pole?: { dl: number; sz: number }): { g: THREE.Group; ledy?: Ledy } {
-  return bandy(sponsorzy, led, odl, paleta, [], czasy, pole);
+export function zbudujBandy(sponsorzy: string[], led: boolean, odl = 4, paleta?: string[], czasy?: number[], pole?: { dl: number; sz: number }, strefa: StrefaLawek[] = []): { g: THREE.Group; ledy?: Ledy } {
+  return bandy(sponsorzy, led, odl, paleta, strefa, czasy, pole); /* sesja 3: `strefa` — ławki hali/plaży (bandy za wiatami, wolna strefa zmian) */
 }
 function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = [], czasy?: number[], pole?: { dl: number; sz: number }): { g: THREE.Group; ledy?: Ledy } {
   const DL = pole?.dl ?? DL_SC, SZ = pole?.sz ?? SZ_SC; // lokalnie: wymiary pola (hala/plaża) albo boiska sceny

@@ -1,4 +1,5 @@
 import { zapewnijDna } from "./dna";
+import { wpisyPrzepisowMeczu, wynikMojejKolejki } from "./przepisyIfab/raport"; // P108: przepisy gry i VAR w raporcie dnia
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
 import { czasNaPrzelom, przelomSezonuWspolny, type WynikPrzelomu } from "./przelomSezonu";
 import { kronikaDnia } from "./kronikaSwiata";
@@ -295,7 +296,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
     zagrajKolejke(s);
     // Mecz oglądany na żywo nie odbył się (walkower / przełożenie) — scenariusz przepada.
     if (s.meczLive) { s.meczLive = undefined; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: "⚠ Mecz obejrzany na żywo nie został zaliczony — decyzja wydziału gier (walkower / przełożenie). Sprawdź wiadomości." }); }
-    zapiszRaport(s, d, ["Mecz rozegrany — szczegóły w relacji i wiadomościach."]);
+    { const wM = wynikMojejKolejki(s); zapiszRaport(s, d, ["Mecz rozegrany — szczegóły w relacji i wiadomościach.", ...(wM ? wpisyPrzepisowMeczu(wM) : [])]); }
     poMeczuLigowym(s, d);
     return true;
   }
@@ -314,7 +315,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
       s.ostatnieOceny = [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)].map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: także rezerwowi, którzy weszli (nota z protokołu) */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
       s.relacjaPuchar = { w, nazwa: r.nazwa ?? "Puchar Polski", licznik: (s.licznikDni ?? 0), sezon: s.sezon };
       generujKonferencje(s, moje, ich, false, w);
-      zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem."}`, "Relacja, oceny i konferencja — zakładka Mecze."]);
+      zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem."}`, "Relacja, oceny i konferencja — zakładka Mecze.", ...wpisyPrzepisowMeczu(w)]);
       s.dzien = (s.dzien ?? 0) + 1;
       return true;
     }
@@ -322,7 +323,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   }
   else if (d.typ === "puchar" && rundaPucharuAI(s)) wpisy = ["🏆 Kolejna runda pucharu (bez naszego udziału) — wyniki w zakładce Puchary."];
   else if (d.typ === "puchar") wpisy = s.meczLivePuchar ? [`🏆 Mecz pucharowy obejrzany na żywo: ${s.kluby[s.meczLivePuchar.dom.klubId]?.nazwa} ${s.meczLivePuchar.gd}:${s.meczLivePuchar.gg} ${s.kluby[s.meczLivePuchar.gosc.klubId]?.nazwa}${s.meczLivePuchar.karne ? ` (karne ${s.meczLivePuchar.karne.d.filter(Boolean).length}:${s.meczLivePuchar.karne.g.filter(Boolean).length})` : ""} — wynik trafi do drabinki razem z kolejką.`] : ["Mecz pucharowy zostanie rozegrany w ramach tej kolejki — wynik w wiadomościach po weekendzie."];
-  else if (d.typ === "europa") wpisy = s.relacjaPuchar?.licznik === s.licznikDni ? [`⭐ ${s.relacjaPuchar.nazwa}: ${s.kluby[s.relacjaPuchar.w.dom]?.nazwa} ${s.relacjaPuchar.w.gd}:${s.relacjaPuchar.w.gg} ${s.kluby[s.relacjaPuchar.w.gosc]?.nazwa}.`, "Relacja, oceny i konferencja — zakładka Mecze; tabele i drabinki — Puchary › Europejskie puchary."] : ["⭐ Dzień meczu europejskiego — wynik w wiadomościach."];
+  else if (d.typ === "europa") wpisy = s.relacjaPuchar?.licznik === s.licznikDni ? [`⭐ ${s.relacjaPuchar.nazwa}: ${s.kluby[s.relacjaPuchar.w.dom]?.nazwa} ${s.relacjaPuchar.w.gd}:${s.relacjaPuchar.w.gg} ${s.kluby[s.relacjaPuchar.w.gosc]?.nazwa}.`, "Relacja, oceny i konferencja — zakładka Mecze; tabele i drabinki — Puchary › Europejskie puchary.", ...wpisyPrzepisowMeczu(s.relacjaPuchar.w)] : ["⭐ Dzień meczu europejskiego — wynik w wiadomościach."];
   else if (d.typ === "odprawa") wpisy = [...(generatorTreninguAktywny() ? opisDniaBezTreningu(s, d, planTygodnia(s)) : []), `Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
