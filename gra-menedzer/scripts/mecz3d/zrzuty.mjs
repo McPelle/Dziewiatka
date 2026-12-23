@@ -111,6 +111,15 @@ if (process.argv.includes("--powtorka")) {
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+// --wywolania: widoczne siatki (≈ wywołania rysowania) wg grup sceny na szczeblu słabego telefonu — szukanie przyrostu wywołań
+if (process.argv.includes("--wywolania")) {
+  const { p, c } = await strona("tempo=1&staly=1&profil=iphoneSlaby", UA17, { width: 667, height: 375 });
+  await p.waitForTimeout(6000);
+  const w = await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const licz = {};
+    sc.traverseVisible((x) => { if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite)) return; const sciezka = []; let q = x; while (q && q !== sc) { sciezka.unshift(q.name || q.type); q = q.parent; }
+      const k = sciezka.slice(0, 2).join("/"); licz[k] = (licz[k] ?? 0) + 1; }); return Object.entries(licz).sort((a, b) => b[1] - a[1]); });
+  console.log(JSON.stringify(w)); await c.close(); await b.close(); srv.close(); process.exit(0);
+}
 // --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
 if (process.argv.includes("--noc-blisko")) {
   const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)

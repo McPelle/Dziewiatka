@@ -377,3 +377,6 @@ tylko w parze stary ↔ nowy.
 - obniżenie skali bufora (0,85 → 0,72) nie dało zysku — koszt nie jest w rasteryzacji pikseli, tylko w wywołaniach;
 - wzrost wobec starego commitu ok. +2,5 ms (wywołania 105 → 114 na SE2) — do odzyskania w pkt 23 (Web Worker) i
   scalaniu wywołań trybun/band; próg ≥ 34 kl./s mierzony na tej maszynie: stary 31–35, nowy 28–32 kl./s.
+- sprawdzenie przyrostu wywołań (`zrzuty.mjs --wywolania`, widoczne siatki wg grup sceny na profilu SE/XR): stary 219 =
+  nowy 219 — 105 → 114 wywołań to różnica kadru w chwili pomiaru (odrzucanie poza widokiem), nie nowe obiekty; różnica
+  czasu klatki stary ↔ nowy mieści się w szumie pomiaru (rozkład SE2: stary 32,3, nowy 30,6 ms).
