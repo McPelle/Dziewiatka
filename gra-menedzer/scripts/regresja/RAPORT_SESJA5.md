@@ -90,3 +90,13 @@ generatorKorkow zostają), płyta podeszwy ~6,5 mm (było ~1 cm), kołki 12–14
 zagięcie przy języku. „Półprzezroczyste spodenki” i „kredowa skóra” na zrzutach — błąd PODGLĄDU (części skóry bez tekstury);
 w grze skóra jednolita (zrzut studia 360°). Podgląd poprawiony, zrzuty odświeżone. Getry „do kolana”: decyzja gracza 2.1.11 zostaje
 (odstępstwo od K11 z decyzji gracza). Przepis 4: model meczowy bez biżuterii — test 163.
+
+## Strażnik dopasowania stroju (parytet 164) — 23.12
+`scripts/parytet-trybow/straznikStroju.ts`: GLB postaci bez renderera, morfy ciała + skórowanie liniowe jak three.js, 13 póz z klipów
+gry (spoczynek, stoi, trucht, sprint×2, strzał, wślizg, radość-skok, radość-pięść, parada wysoka, główka, hamowanie, leży) × 5 typów
+ciała (przeciętny, masywny, szczupły, umięśniony, starszy) = 65 pomiarów, z korektą postawy gry (odwiedzenie ramion).
+**Wyniki:** skóra pod warstwą przez tkaninę — **0** (było 2 wierzch./3,1 mm u masywnego w paradzie → zakładka wciśnięta 2,5 mm);
+szpary przy brzegach (rękaw, dół koszulki, nogawka, getr, skarpeta) — **0**; ręce w stroju (przedramię/dłoń w bryle koszulki
+lub spodenek) — bez korekty do 39,5 mm (dłonie w spodenkach w pozie „stoi”), po wprowadzeniu `ODWIEDZENIE_4K = 0,1 rad`:
+2082 wierzch. / 65 pomiarów, najgłębiej 29,1 mm (sprint, zamach ręki przy biodrze) — próg regresji ≤ 30 mm, **docelowo 0**:
+potrzebna korekta IK dłoni/przedramion względem bioder w Mecz3D (sesja 4) — zgłoszone. LOD: jedyny poziom siatki LOD0 (LOD1–3 = E6).

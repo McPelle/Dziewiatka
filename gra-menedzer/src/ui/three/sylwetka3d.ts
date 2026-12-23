@@ -166,10 +166,14 @@ function morfyCiala(korzen: THREE.Object3D, b: BudowaCiala, tluszcz: number, s: 
 const _qw = new THREE.Quaternion(), _os = new THREE.Vector3();
 /** Korekta postawy z sylwetki (dokładana co klatkę po mikserze, jak maniera osoby): u masywnych i z brzuszkiem ramiona
  *  lekko odwiedzione — ręce opierają się o bok zamiast przenikać przez tułów. Wołać zaraz po nalozSylwetke (poza spoczynkowa). */
+/** Postać 4K: minimalne odwiedzenie ramion (rad) — dłonie i przedramiona nie wchodzą w spodenki i koszulkę w pozach klipów
+ *  (strażnik dopasowania stroju, parytet 164). */
+export const ODWIEDZENIE_4K = 0.1;
+
 export function postawaSylwetki(korzen: THREE.Object3D, s: Sylwetka): [THREE.Object3D, THREE.Quaternion][] {
   const tl = Math.max(0, (s.budowa.bmi - 24.5) / 7);
   const m4 = korzen.userData.morfyCiala as Record<string, number> | undefined; // 2.1.20: postać 4K — tułów poszerzony morfami
-  const kat = Math.max(0, Math.min(0.3, (s.szer - 1) * 0.45 + tl * 0.08 + (m4 ? m4.c_waga * 0.16 + m4.c_brzuch * 0.1 + m4.c_miesnie * 0.05 : 0)));
+  const kat = Math.max(m4 ? ODWIEDZENIE_4K : 0, Math.min(0.3, (s.szer - 1) * 0.45 + tl * 0.08 + (m4 ? m4.c_waga * 0.16 + m4.c_brzuch * 0.1 + m4.c_miesnie * 0.05 : 0)));
   if (kat < 0.01) return [];
   const wynik: [THREE.Object3D, THREE.Quaternion][] = [];
   for (const [n, zn] of [["upperarm_l", 1], ["upperarm_r", -1]] as const) {

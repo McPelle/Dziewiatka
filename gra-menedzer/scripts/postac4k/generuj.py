@@ -852,6 +852,11 @@ def main():
     plan.append(("Przedramie", np.nonzero(pod_ & (Z == "reka"))[0], Vg))
     plan.append(("Lajkry", np.nonzero(pod_ & (Z == "noga") & (Vg[tri_all].mean(1)[:, 1] < 0.9))[0], Vg))
     plan.append(("Skora", np.nonzero(pod_ & ~(Z == "reka") & ~((Z == "noga") & (Vg[tri_all].mean(1)[:, 1] < 0.9)))[0], Vg))
+    # zakładka (skóra pod brzegiem stroju, niewidoczna) wciśnięta 2,5 mm pod powierzchnię — w skrajnych pozach (parada, ręce w górze)
+    # nie przebija tkaniny (strażnik parytetu 164); wierzchołki wspólne z widoczną skórą zostają na miejscu (bez stopnia)
+    widoczna = np.isin(reg, skora_reg) & ~pod_
+    v_pod = np.setdiff1d(np.unique(tri_all[pod_]), np.unique(tri_all[widoczna]))
+    Vg[v_pod] -= Nall[v_pod] * 0.0025
     # skóra pod getrem (cała łydka): getr to osobna warstwa tkaniny — opuszczony odsłania TĘ SAMĄ skórę co kolano, ręce i twarz
     # (jeden materiał skóry; bez malowania „skóry” kolorem w shaderze getra — wymóg gracza: jednolita skóra)
     plan.append(("Skora", np.nonzero(reg == "Getry")[0], Vg))
