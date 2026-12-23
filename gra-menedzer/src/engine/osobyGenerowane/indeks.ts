@@ -49,12 +49,11 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
   }
   const st = s as { juniorzy?: unknown; ludzieSwiata?: { osoby?: unknown }; personel?: unknown; zycieKlubu?: { osoby?: unknown }; akademiaKlubu?: unknown; kadraSedziow?: unknown; komentatorzy?: { osoby?: unknown } };
   // ludzie świata (stewardzi, kibice, policja, prezesi…): imię i nazwisko zapisane w osobie; po starcie zmieniamy tylko osoby
-  // spoza klubu i miasta gracza; nigdy spikerów (moduł spikera — własna kontrola)
-  const miasta = new Set([...kluby].map((id) => ((s.kluby as Record<string, { miasto?: string }> | undefined)?.[id as string]?.miasto)).filter(Boolean));
+  // tylko na starcie (nowa gra); potem NIGDY — ludzie świata są unikalni w swojej kategorii już przy tworzeniu (ludzieSwiata:
+  // rejestr, ten sam w obu trybach — parytet 17), a ich tożsamość jest trwała (latka167). Przy kolizji ustępuje druga strona.
   for (const o of Object.values(((st_ls(s))?.osoby ?? {}) as Record<string, OsobaDoKontroli & { id: string; funkcja?: string; zakres?: string; plec?: "M" | "K" }>)) {
     if (!o?.imie) continue;
-    const mojZakres = (o.zakres?.startsWith("k:") && kluby.has(o.zakres.slice(2))) || (o.zakres?.startsWith("m:") && miasta.has(o.zakres.slice(2)));
-    out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && (granica === null || (granica !== Infinity && !mojZakres)), nr: -1, gdzie: "ludzie", plec: o.plec });
+    out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && granica === null, nr: -1, gdzie: "ludzie", plec: o.plec });
   }
   odwiedz((s as { trenerzyWolni?: unknown }).trenerzyWolni, "trenerWolny");
   odwiedz(st.juniorzy, "junior"); odwiedz(st.personel, "personel"); odwiedz(st.zycieKlubu?.osoby, "zycie");

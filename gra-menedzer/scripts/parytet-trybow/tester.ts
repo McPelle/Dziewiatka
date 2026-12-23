@@ -6997,7 +6997,7 @@ async function sekcja241Przerwa() {
 }
 
 async function sekcja86UnikalneOsoby() {
-  console.log("\n86. 2.1.18 — każda osoba generowana jedyna: imię i nazwisko oraz DNA bez powtórzeń w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach");
+  console.log("\n86. 2.1.18 — każda osoba generowana jedyna: DNA bez powtórzeń w całym świecie, imię i nazwisko bez powtórzeń w kategorii (zawodnicy | ludzie świata | sztaby, trenerzy, sędziowie, komentatorzy, spikerzy; imiennik z innej kategorii dozwolony — decyzja 23.12) — na starcie i po 12 sezonach");
   const U = await import("../../src/engine/osobyGenerowane/unikalnosc");
   const { nowySezon } = await import("../../src/engine/sezon");
   const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
