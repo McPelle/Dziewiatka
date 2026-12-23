@@ -26,7 +26,7 @@ const SHADER = {
       c /= w;
       vec3 V = normalize(cameraPosition - vSwiat); float f = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
       float zu = maZuzycie > 0.5 ? texture2D(tZuzycie, vPl).r : 0.0; // starty lakier — matowo, słabsze odbicie
-      gl_FragColor = vec4(c * color, clamp(sila * (0.25 + f) * (1.0 - 0.8 * zu), 0.0, 0.85));
+      gl_FragColor = vec4(c * color, clamp(sila * (0.25 + f * 0.4) * (1.0 - 0.8 * zu), 0.0, 0.3)); // lakier: odbicie wyraźne, ale drewno zawsze widoczne
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -45,7 +45,8 @@ export function mapaZuzycia(dl: number, sz: number, L: number, S: number, cx: nu
   const t = new THREE.CanvasTexture(c); return t;
 }
 export function odbicieParkietu(dl: number, sz: number, rozdz = 1024, sila = 0.5, zuzycie: THREE.Texture | null = null): THREE.Mesh {
-  const r = new Reflector(new THREE.PlaneGeometry(dl, sz), { textureWidth: rozdz, textureHeight: Math.round(rozdz * sz / dl), clipBias: 0.003, color: 0xd8c8b0, shader: SHADER });
+  const r = new Reflector(new THREE.PlaneGeometry(dl, sz, 24, 24), { // gęsta siatka — poprawna interpolacja rzutu przy kamerze nad płaszczyzną
+    textureWidth: rozdz, textureHeight: Math.round(rozdz * sz / dl), clipBias: 0.003, color: 0xd8c8b0, shader: SHADER });
   const m = r.material as THREE.ShaderMaterial; m.transparent = true; m.depthWrite = false; m.uniforms.sila.value = sila; if (zuzycie) { m.uniforms.tZuzycie.value = zuzycie; m.uniforms.maZuzycie.value = 1; }
   r.rotation.x = -Math.PI / 2; r.position.y = 0.002; r.renderOrder = 1; r.name = "odbicieParkietu"; return r;
 }

@@ -811,6 +811,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 67 | Plaża 3D: arena tymczasowa (trybuna na rusztowaniu, bandy ≥ 1 m, siatki za bramkami, ławki, tablica, niebo, morze), piasek zryty grą w geometrii [łańcuch: obiekt → terenPiasku → zbudujArene → zrzut] | `parytet-trybow (100)` [łańcuch] |
 | 68 | Hale i areny 3D: generator setek unikalnych obiektów — każdy element własny (podłoga drewno/PU, bramka, trybuny, budynek: dach, okna, wentylacja, oprawy, tablica, wejścia; piasek, trybuny, tło, maszty, namioty), w granicach przepisów [łańcuch: ObiektFP.ziarno → projektHali/projektAreny → hala3d/arena3d → strażnik: unikalność per element + przepisy] | `parytet-trybow (100)` [łańcuch] |
 | 69 | Areny 3D: morze z falami, pianą i odbiciem nieba, molo, sosny i drzewa liściaste z listowiem, maszty z naświetlaczami, namioty z ramą, bandy z fikcyjnymi markami, mgiełka; hale: flagi na ścianach, słupy i rygle, blacha trapezowa, dach i oprawy w ujęciu TV [łańcuch: projektAreny → arenaOtoczenie → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 70 | Hale i areny 3D: trybuny pełne kibiców (wspólny tłum 3D gry), bandy LED z fikcyjnymi markami, jasne chłodne światło — porównanie z wzorcem Gra B [łańcuch: miejsca krzesełek → tlumFP (kibic3d, dna, budowaGra, ubiorKibicow) → zrzut] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

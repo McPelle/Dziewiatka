@@ -149,7 +149,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
     pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.5 : 0.3); pod.position.y = -0.012; // pas plaży (rzadziej), minimalnie niżej
     const bw = L + 12, bh = S + 12; const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.2 : 0.08), materialNawierzchni("plaza", bw, bh, lekka, { piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: 0 } })); boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
   pod.rotation.x = -Math.PI / 2; g.add(pod); let linie = 0; const dodaj = (m: THREE.Mesh) => { g.add(m); linie++; };
-  if (fut && !lekka) { const od = odbicieParkietu(mL, mS, 2048, ph!.podloga.typ === "pu" ? 0.22 : 0.3 + 0.35 * ph!.podloga.polysk, mapaZuzycia(mL, mS, L, S, 0, -zOff, ph!.podloga.zuzycie, strumien(proj.ziarno, "zuzycie").z())); od.position.z = zOff; g.add(od); } // połysk lakieru: odbicie świateł i trybun (tylko WebGL)
+  if (fut && !lekka) { const od = odbicieParkietu(mL, mS, 2048, ph!.podloga.typ === "pu" ? 0.1 : 0.3 + 0.35 * ph!.podloga.polysk, mapaZuzycia(mL, mS, L, S, 0, -zOff, ph!.podloga.zuzycie, strumien(proj.ziarno, "zuzycie").z())); od.position.z = zOff; g.add(od); } // połysk lakieru: odbicie świateł i trybun (tylko WebGL)
   dodaj(lin(-L / 2, -S / 2, L / 2, -S / 2, gr, bialy)); dodaj(lin(-L / 2, S / 2, L / 2, S / 2, gr, bialy));
   dodaj(lin(-L / 2, -S / 2, -L / 2, S / 2, gr, bialy)); dodaj(lin(L / 2, -S / 2, L / 2, S / 2, gr, bialy));
   if (fut) {

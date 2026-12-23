@@ -527,3 +527,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** koszt sceny areny (shader morza, drzewa instancjonowane) — lekka grafika: rzadsza siatka morza, mniej drzew; areny czekają na akceptację sesji głównej.
 - **Zgodność z WSPOLNE_ZASADY:** D5 — usunięte pudełkowe miasto, drzewa z listowiem zamiast kul, namioty z ramą; D15/D16 — zrzuty etapu 4 przed kodem.
 - **Commit:** commit z kodem punktu w tytule
+
+## Hale i areny wobec wzorca Gra B: kibice (wspólny tłum 3D), bandy LED, jaśniejsze światło (etap 5 — przegląd D16)
+- **Zrobione:** tlumFP.ts (wspólny tłum 3D na krzesełkach hali i areny), bandy LED (hala poziom ≤ 2, arena), światło i ekspozycja, ograniczenie odbicia, usunięta podwójna posadzka; zrzuty etapu 5 (b2bb77c7) przed kodem; parytet zielony.
+- **Źródło:** Wzorzec Gra B N1–N14 (tylko jako wzorzec poziomu); Futsal / Beach Soccer LotG Przepis 1 (reklamy ≥ 1 m).
+- **Model gry:** zapełnienie trybun, barwy kibiców (ziarno), natężenia świateł, ekspozycja.
+- **Ryzyka:** szczegółowość postaci kibiców zależy od wspólnego modułu sesji 5 (bryły z prostopadłościanów); koszt tłumu na słabych telefonach — limit 700 w lekkiej grafice, LOD/impostory z atlasu do podpięcia po scaleniu.
+- **Zgodność z WSPOLNE_ZASADY:** D15/D16 — porównanie z wzorcem Gra B przed wysłaniem; D5 — bryły kibiców to wspólny moduł (zgłoszone).
+- **Commit:** commit z kodem punktu w tytule

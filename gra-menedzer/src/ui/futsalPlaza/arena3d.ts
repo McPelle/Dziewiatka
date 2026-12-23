@@ -15,6 +15,7 @@ import { geometriaKrzeselka, rama, obrotBoku, HALA, type Strona } from "./hala3d
 import { materialNawierzchni } from "./nawierzchnia3d";
 import type { ProjektAreny } from "./generatorObiektow";
 import { MGLA, morze, molo, drzewa, maszt, namiot } from "./arenaOtoczenie";
+import { tlumFP, type MiejsceKibica } from "./tlumFP";
 const materialPlazy = (dl: number, sz: number) => materialNawierzchni("plaza", dl, sz, true);
 
 export const ARENA = { podest: 0.8, wznios: 0.4, odLinii: { bok: 4, koniec: 5 }, banda: { od: 1, wys: 1, dl: 4 }, siatkaZaBramka: 6, rura: 0.024, rzedyMaks: 14 };
@@ -58,7 +59,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   const mRura = new THREE.MeshStandardMaterial({ color: 0xb8bec4, roughness: 0.35, metalness: 0.85 });
   const banerKol = PA?.trybuny.baner ?? [0x0b3d91, 0xd62828, 0x1b998b, 0x222831, 0xf77f00][Math.floor(r() * 5)];
   const mBaner = new THREE.MeshStandardMaterial({ color: banerKol, roughness: 0.85, side: THREE.DoubleSide, transparent: true, opacity: 0.6, depthWrite: false, alphaMap: (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!; x.fillStyle = "#e0e0e0"; x.fillRect(0, 0, 32, 32); x.fillStyle = "#606060"; for (let i = 0; i < 32; i += 4) for (let j = 0; j < 32; j += 4) x.fillRect(i, j, 2, 2); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.repeat.set(60, 12); return t2; })() ?? undefined }); // siatka mesh (perforowana) na tyle trybuny — prześwituje rusztowanie
-  const geoK = geometriaKrzeselka(lekka); const mac: THREE.Matrix4[] = []; const kolI: THREE.Color[] = [];
+  const geoK = geometriaKrzeselka(lekka); const mac: THREE.Matrix4[] = []; const kolI: THREE.Color[] = []; const miejscaK: MiejsceKibica[] = [];
   const rury: [THREE.Vector3, THREE.Vector3][] = [];
   for (const b of boki) {
     const f = rama(b.st, front[b.st]); const dl = dlBoku[b.st]; const ry = obrotBoku(b.st); const y0 = 0.6; // pierwszy rząd ponad piaskiem (widoczność nad bandą)
@@ -66,7 +67,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
       const p = new THREE.Mesh(new RoundedBoxGeometry(dl, 0.05, ARENA.podest, 2, 0.01), mDeck); p.position.copy(f(0, u0 + ARENA.podest / 2, y)); p.rotation.y = ry; g.add(p);
       const n = Math.floor((dl - 2 * HALA.przejscie) / MIEJSCE); const prz = [Math.floor(n / 3), Math.floor((2 * n) / 3)];
       for (let k = 0, t = -dl / 2 + 0.3; k < n; k++, t += MIEJSCE) { const tt = t + (k >= prz[0] ? HALA.przejscie : 0) + (k >= prz[1] ? HALA.przejscie : 0); if (tt > dl / 2 - 0.3) break;
-        mac.push(new THREE.Matrix4().makeRotationY(ry + Math.PI).setPosition(f(tt, u0 + 0.25, y + 0.025 + 0.25))); kolI.push(kolM[(k >= prz[0] ? 1 : 0) + (k >= prz[1] ? 1 : 0)] ?? kolM[(i + k) % kolM.length] ?? kM); } }
+        mac.push(new THREE.Matrix4().makeRotationY(ry + Math.PI).setPosition(f(tt, u0 + 0.25, y + 0.025 + 0.25))); kolI.push(kolM[(k >= prz[0] ? 1 : 0) + (k >= prz[1] ? 1 : 0)] ?? kolM[(i + k) % kolM.length] ?? kM); const pk = f(tt, u0 + 0.3, y + 0.025 + 0.56); miejscaK.push({ p: pk, yaw: Math.atan2(-pk.x, -pk.z) }); } }
     if (PA?.trybuny.dach) { // zadaszenie trybuny: membrana na kratownicy (NUSSLI — dachy nad trybunami tymczasowymi; kształt MODEL)
       const yD = y0 + b.rz * ARENA.wznios + 2.6; const gm = new THREE.PlaneGeometry(dl, b.rz * ARENA.podest + 1.5, Math.ceil(dl / 0.5), 8); { const ps = gm.attributes.position; const gd = b.rz * ARENA.podest + 1.5;
         for (let q = 0; q < ps.count; q++) { const xq = ps.getX(q) + dl / 2, yq = ps.getY(q) / gd; const zw = Math.abs(Math.sin((xq / 6) * Math.PI)) * 0.35 * (1 - 4 * yq * yq) + 0.15 * (1 - 4 * yq * yq); ps.setZ(q, -zw); } gm.computeVertexNormals(); } // membrana napięta między kratownicami co 6 m — zwis (MODEL)
@@ -83,6 +84,8 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
     rury.push([f(-dl / 2, dT, yT + 1.1), f(dl / 2, dT, yT + 1.1)]); rury.push([f(-dl / 2, -0.05, y0 + 1.0), f(dl / 2, -0.05, y0 + 1.0)]);
     for (let t = -dl / 2; t <= dl / 2 + 1e-6; t += 2) rury.push([f(t, -0.05, y0), f(t, -0.05, y0 + 1.0)]);
   }
+  { const RK = los(hash(o.nazwa) ^ 0x7c1c); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3); // kibice — wspólny tłum 3D
+    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); }
   const im = new THREE.InstancedMesh(geoK, new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.4 }), mac.length); mac.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, kolI[i]); }); if (im.instanceColor) im.instanceColor.needsUpdate = true; im.name = "krzeselkaAreny"; g.add(im);
   { const geo = new THREE.CylinderGeometry(ARENA.rura, ARENA.rura, 1, lekka ? 6 : 10); const imR = new THREE.InstancedMesh(geo, mRura, rury.length); const up = new THREE.Vector3(0, 1, 0);
     rury.forEach(([a, c], i) => { const d = c.clone().sub(a); const m = new THREE.Matrix4().compose(a.clone().add(c).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()), new THREE.Vector3(1, d.length(), 1)); imR.setMatrixAt(i, m); });
@@ -96,7 +99,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
       const kolB = barwy[(i + (zs > 0 ? 1 : 0)) % barwy.length]; const napis = marka(r); const tB = typeof document !== "undefined" ? (() => { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const x = c.getContext("2d")!;
         x.fillStyle = `#${new THREE.Color(kolB).getHexString()}`; x.fillRect(0, 0, 1024, 256); const jas = new THREE.Color(kolB).getHSL({ h: 0, s: 0, l: 0 }).l; x.fillStyle = jas > 0.6 ? "#14213d" : "#ffffff";
         x.font = "bold 150px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(napis, 512, 136, 960); const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; t2.anisotropy = 8; return t2; })() : null; // marki fikcyjne (bez logo)
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(B.dl - 0.16, B.wys - 0.12), new THREE.MeshStandardMaterial({ color: tB ? 0xffffff : kolB, map: tB ?? undefined, roughness: 0.6 }));
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(B.dl - 0.16, B.wys - 0.12), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tB ?? undefined, emissiveIntensity: tB ? 1.1 : 0, roughness: 0.4 })); // banda LED (świecąca grafika)
       pl.position.set(x, ram.position.y, z - zs * 0.045); pl.rotation.y = zs > 0 ? Math.PI : 0; g.add(pl); } }
   // siatki ochronne za bramkami (słupy + siatka) — wymóg FIFA; wysokość — MODEL
   const mSiatka = (() => { if (typeof document === "undefined") return new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.25 });

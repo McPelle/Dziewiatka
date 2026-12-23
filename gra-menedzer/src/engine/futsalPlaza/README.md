@@ -450,6 +450,12 @@ Decyzja gracza: każda hala i arena inna w KAŻDYM elemencie, stała przy każdy
 - Arena (`arenaOtoczenie.ts`): morze — shader (fale Gerstnera, Fresnel, odbicie nieba, odblask słońca, piana na grzbietach i przy brzegu, mgiełka do horyzontu), mokry pas piasku przy wodzie; molo na palach z balustradą i latarniami (referencja kształtu: molo w Gdańsku-Brzeźnie); jezioro (płytsza fala, inna barwa); drzewa — sosny nadmorskie i liściaste (pień, gałęzie, karty igieł / liści z kanałem alfa, 3 warianty na gatunek, instancje); maszty oświetleniowe (rura stożkowa, drabina, pomost, rama z 8 naświetlaczami z daszkami); namioty pagody z ramą (nogi, płatwie okapu, krokwie narożne), lambrekin z falbanami, stół; bandy 1 m z fikcyjnymi markami (sylaby — bez istniejących nazw i logo); tył trybun — siatka mesh (prześwituje rusztowanie); perspektywa powietrzna (`scene.fog`, `MGLA`). Pudełkowe miasto usunięte (D5) — promenada = morze z molo.
 - MODEL: wszystkie wymiary i kształty otoczenia (molo, maszty 20 m, drzewa, namioty 5 × 5 m), barwy wody, gęstość mgiełki, nazwy marek.
 
+### Wzorzec Gra B (N1–N14) — kibice, bandy LED, światło (2.1.19, etap 5)
+Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”, tylko jako wzorzec): pełne trybuny, świecące bandy, jasny i czysty obraz.
+- Kibice: `tlumFP.ts` — wspólny tłum 3D gry (zasoby/kibic3d.ts: bryła, ruch w shaderze; engine/dna, engine/budowaGra — wzrost i tusza; zasoby/ubiorKibicow — ubiór w barwach) rozstawiony na krzesełkach hali i areny; zapełnienie i barwy z ziarna obiektu (MODEL — do podpięcia frekwencji H35 i barw klubu w widoku meczu); lekka grafika: najwyżej 700 kibiców.
+- Bandy LED: hale ligi centralnej (poziom ≤ 2) — pas band przed trybuną naprzeciw ławek (≥ 1 m od linii bocznej — Przepis 1), areny — bandy świecące; marki fikcyjne, bez logo.
+- Światło: hala — LED ~5000 K (półkula 1,45, reflektory ×1,27), arena — słońce 2,6, ekspozycja ACES 1,15; odbicie w lakierze ograniczone (alfa ≤ 0,3, PU 0,1), siatka płaszczyzny odbicia 24 × 24; usunięta zdublowana posadzka (migotanie głębi).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
