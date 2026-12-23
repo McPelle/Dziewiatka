@@ -14,6 +14,7 @@ import { Obiekt3DFP } from "./Obiekt3DFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
+import { SYSTEM_DOMYSLNY } from "../../engine/aiZawodnika3d/hala";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
 type Zak = "futsal" | "plaza" | "swiat" | "kadry" | "historia" | "zasady";
@@ -75,6 +76,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
           <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""} · Fair Play ${punktyFairPlay(u.zolte, u.czerwone)} pkt karnych`} />
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
+          <WierszDanych etyk="System gry" wart={`${SYSTEM_DOMYSLNY[d]} — ustala trener drużyny${d === "futsal" ? " (3 w polu + pivot)" : " (obrońca, dwóch skrzydłowych, napastnik)"}`} />
           {x.obiekt ? <WierszDanych etyk="Bezpieczeństwo" wart={x.obiekt.impreza.masowa ? "masowa impreza sportowa — wymogi ustawy (służby, zezwolenie)" : "poniżej progu imprezy masowej"} /> : null}
           {x.frekwencja?.mecze ? <WierszDanych etyk="Frekwencja u siebie" wart={`śr. ${x.frekwencja.srednia} · rekord ${x.frekwencja.rekord} · ${x.frekwencja.mecze} meczów · transmisje ${x.frekwencja.transmisje}`} /> : null}
           {u.uprawnionyOd ? <WierszDanych etyk="Uprawnienie w Extranecie" wart={`od ${u.uprawnionyOd} (okno rejestracyjne)`} kolor="#ffd166" /> : null}

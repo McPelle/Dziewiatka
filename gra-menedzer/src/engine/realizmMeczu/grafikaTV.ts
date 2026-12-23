@@ -36,7 +36,7 @@ export function planszaSkladu(s: StanGry, m: MeczLive, strona: "dom" | "gosc"): 
   const z = strona === "dom" ? m.dom : m.gosc; const k = s.kluby[z.klubId];
   const poz = (id: string): PozycjaSkladu => { const p = s.zawodnicy[id]; return { id, nr: p?.numer ?? 0, nazwisko: p?.nazwisko ?? "?", poz: p?.poz ?? "", kapitan: z.opaska === id }; };
   const xi = z.start.map(poz).sort((a, b) => (KOLEJNOSC[a.poz] ?? 9) - (KOLEJNOSC[b.poz] ?? 9) || a.nr - b.nr);
-  const trener = z.klubId === s.mojKlub ? (s.trener ?? "") : [k?.trenerImie, k?.trenerNazwisko].filter(Boolean).join(" ");
+  const trener = z.klubId === s.mojKlub && s.trener && s.trener !== "Trener" ? s.trener : [k?.trenerImie, k?.trenerNazwisko].filter(Boolean).join(" "); // „Trener” = imię zastępcze szybkiego meczu
   return { klub: k?.nazwa ?? "", skrot: (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase(), formacja: z.formacja, xi, lawka: z.lawka.map(poz), trener };
 }
 

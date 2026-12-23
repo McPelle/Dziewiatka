@@ -587,13 +587,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Text style={st.naglowek}>Asystent podpowiada</Text>
               {podpowiedzi(s, m).map((p, i) => <Text key={i} style={[st.maly, { marginVertical: 2 }]}>{p}</Text>)}
               <Text style={[st.naglowek, { marginTop: 10 }]}>Nastawienie</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(Object.keys(NAZWA_NAST) as Nastawienie[]).map((n) => <Btn key={n} t={NAZWA_NAST[n]} akt={moj.nastawienie === n} on={() => { zmienTaktyke(s, m, { nastawienie: n }); odswiez(); }} />)}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(Object.keys(NAZWA_NAST) as Nastawienie[]).map((n) => <Btn key={n} t={NAZWA_NAST[n].charAt(0).toUpperCase() + NAZWA_NAST[n].slice(1)} akt={moj.nastawienie === n} on={() => { zmienTaktyke(s, m, { nastawienie: n }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Ustawienie</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{formacjeGry(Object.keys(FORMACJE)).map((f) => <Btn key={f} t={f} akt={moj.formacja === f} on={() => { zmienTaktyke(s, m, { formacja: f }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Tempo i pressing</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-                {(["wolne", "normalne", "szybkie"] as const).map((t) => <Btn key={t} t={`tempo ${t}`} akt={(s.taktyka.tempo ?? "normalne") === t} on={() => { s.taktyka.tempo = t; odswiez(); }} />)}
-                {(["niski", "sredni", "wysoki"] as const).map((t) => <Btn key={t} t={`pressing ${t === "sredni" ? "średni" : t}`} akt={(s.taktyka.pressing ?? "sredni") === t} on={() => { s.taktyka.pressing = t; odswiez(); }} />)}
+                {(["wolne", "normalne", "szybkie"] as const).map((t) => <Btn key={t} t={`Tempo ${t}`} akt={(s.taktyka.tempo ?? "normalne") === t} on={() => { s.taktyka.tempo = t; odswiez(); }} />)}
+                {(["niski", "sredni", "wysoki"] as const).map((t) => <Btn key={t} t={`Pressing ${t === "sredni" ? "średni" : t}`} akt={(s.taktyka.pressing ?? "sredni") === t} on={() => { s.taktyka.pressing = t; odswiez(); }} />)}
               </View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Okrzyk z ławki (~10 min)</Text>
               {(Object.keys(OKRZYKI) as Okrzyk[]).map((o) => (
@@ -604,7 +604,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {zakl === "zmiany" && !kz && (<>
               <Text style={st.maly}>{m.zasady.opis}. {m.zasady.okna !== null ? `Przerwy na zmiany: ${moj.oknaZmian.length}/${m.zasady.okna}.` : ""}</Text>
               <Text style={[st.naglowek, { marginTop: 8 }]}>1. Kto schodzi?</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.naBoisku.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.numer ?? ""} ${nz(id)} ${Math.round(p?.kondycja ?? 0)}%${m.urazy.some((u) => u.id === id) ? " 🚑" : ""}${urazGlowyNaBoisku(m).includes(id) ? " 🤕" : ""}`} akt={schodzi === id} on={() => setSchodzi(id)} />; })}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.naBoisku.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.poz ?? ""} ${nz(id)} · ${Math.round(p?.kondycja ?? 0)}%${m.urazy.some((u) => u.id === id) ? " 🚑" : ""}${urazGlowyNaBoisku(m).includes(id) ? " 🤕" : ""}`} akt={schodzi === id} on={() => setSchodzi(id)} />; })}</View>
               <Text style={[st.naglowek, { marginTop: 8 }]}>2. Kto wchodzi?</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.lawka.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.poz} ${nz(id)} (${Math.floor(p?.umiej ?? 0)})`} on={() => { if (!schodzi) { setKom("Najpierw wybierz, kto schodzi."); return; } const wst = !!m.zasady.wstrzasnienie && urazGlowyNaBoisku(m).includes(schodzi); const b = wst ? zmianaWstrzasnieniaGracza(s, m, schodzi, id) : zmianaGracza(s, m, schodzi, id); setKom(b ?? `🔄 ${nz(id)} za ${nz(schodzi)}${wst ? " (dodatkowa zmiana — wstrząśnienie mózgu)" : ""}`); setSchodzi(null); odswiez(); }} />; })}</View>
               {!moj.lawka.length && <Text style={st.maly}>Ławka pusta.</Text>}

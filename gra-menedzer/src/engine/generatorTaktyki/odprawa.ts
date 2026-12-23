@@ -9,6 +9,7 @@ import { TRYBY, type TrybAsystenta } from "./tryby";
 import type { StanGry } from "../types";
 import type { PlanAsystenta } from "./typy";
 import type { KontekstMeczu } from "./kontekst";
+import { ostatnieMecze } from "../taktykaZespolu/odprawa";
 
 /** Ustawienie sprzed planu (do porównania „co zmieniłem”). */
 export interface MigawkaTaktyki {
@@ -83,6 +84,7 @@ export function odprawaAsystenta(s: StanGry, p: PlanAsystenta, o: { tryb: TrybAs
   if (pr.liniaObrony && pr.liniaObrony !== p.instrukcje.liniaObrony) zmiany.push(`Linia obrony: ${pr.liniaObrony} → ${p.instrukcje.liniaObrony}.`);
   if (pr.karne && p.sfg.karne[0] && pr.karne !== p.sfg.karne[0]) zmiany.push(`Karne: ${nz(pr.karne)} → ${nz(p.sfg.karne[0])}.`);
   if (pr.rozne && (p.sfg.rozneLewa ?? p.sfg.rozneP) && pr.rozne !== (p.sfg.rozneLewa ?? p.sfg.rozneP)) zmiany.push(`Rożne: ${nz(pr.rozne)} → ${nz(p.sfg.rozneLewa ?? p.sfg.rozneP)}.`);
+  if (!zmiany.length && !ostatnieMecze(s, s.mojKlub, 1).length) zmiany.push("Pierwszy mecz sezonu — to nasze ustawienie wyjściowe.");
   if (!zmiany.length) zmiany.push(wez(h, ["Bez zmian względem poprzedniego ustawienia — zespół, który wygrywa się nie rusza.", "Zostajemy przy tym samym ustawieniu i składzie.", "Nic nie zmieniam: ten sam skład, te same zadania."], 2));
   sekcje.push({ naglowek: "Co zmieniłem", zdania: zmiany });
   // ——— kto co robi (role kluczowe) ———

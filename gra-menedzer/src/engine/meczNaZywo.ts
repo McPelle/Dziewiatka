@@ -30,7 +30,7 @@ import { czyKrwawiacaRana, zmianaKoszulki, tekstZejsciaKrew, tekstPowrotuKrew } 
 import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory"; // podeszwa niedopasowana do nawierzchni (#1156)
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
-import { los, losInt, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
+import { los, losInt, odm, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
 import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
@@ -1249,7 +1249,7 @@ function zmianaGraczaWew(s: StanGry, m: MeczLive, schodzi: string, wchodzi: stri
   if (!z.naBoisku.includes(schodzi)) return "Tego zawodnika nie ma na boisku.";
   if (!z.lawka.includes(wchodzi)) return "Tego zawodnika nie ma na ławce.";
   if (z.zmiany >= m.zasady.limit + dodatkoweZmianyL2R(m)) return `Wykorzystano limit zmian (${m.zasady.limit}).`;
-  if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${m.zasady.okna} przerwy w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
+  if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${odm(m.zasady.okna, "przerwę", "przerwy", "przerw")} w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
   if (!m.zasady.powrotne && m.zmianyLog.some((x) => x.schodzi === wchodzi && x.klubId === z.klubId)) return "Zawodnik zmieniony nie może wrócić na boisko (w tej klasie nie ma zmian powrotnych).";
   { // przepis o młodzieżowcu: musi grać cały mecz — zejść może tylko za innego młodzieżowca
     const k = s.kluby[z.klubId]; const pz = k.poziom; const wym = m.puchar ? 0 : wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);

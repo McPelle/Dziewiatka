@@ -369,7 +369,7 @@ async function sekcjaMecz3D(c, sc) {
     await c.klik(kl.nth(0), { dokladnie: false, ostatni: false }); await c.klik(kl.nth(1), { ostatni: false });
   }
   await c.zrzut("wybor", `Szybki mecz — ${sc.id}`);
-  await c.klik("▶ Graj mecz", { dokladnie: true, ostatni: false }); await c.czekaj(8000);
+  await c.klik(c.p.getByText("Graj mecz", { exact: true }), { ostatni: false }); await c.czekaj(8000);
   await c.przewin("przedmecz", "Przedmecz — " + sc.id, 2);
   if (await c.klik("Zasymuluj przedmecz", { cicho: true, limit: 20000 })) await c.czekaj(5000);
   await c.zrzut("przedmecz_po", "Po przedmeczu");
@@ -388,6 +388,8 @@ async function sekcjaMecz3D(c, sc) {
   await c.klik("TV", { cicho: true, limit: 10000 });
   await c.klik("⚙", { dokladnie: true, cicho: true, limit: 10000 });
   if (await c.klik("🗺 Widok 2D", { cicho: true, limit: 15000 })) { await c.czekaj(3000); await c.zrzut("widok_2d", sc.id + " — widok 2D"); }
+  // sesja 6: taktyka i zmiany w trakcie meczu (zakładki panelu pod boiskiem)
+  for (const [t, n] of [["📋 Taktyka", "taktyka_live"], [/🔄 Zmiany/, "zmiany_live"]]) if (await c.klik(typeof t === "string" ? t : c.p.getByText(t), { cicho: true, limit: 5000 })) await c.przewin(n, `${sc.id} — ${n}`, 3);
 }
 
 // ———————————————————————————————————————— przebieg
