@@ -120,6 +120,14 @@ if (process.argv.includes("--skoki")) {
   const w = await p.evaluate(() => { const m = window.__silnik.miksery(); const wg = {}; for (const s of m.skoki) wg[s.klip] = (wg[s.klip] ?? 0) + 1; return { skokow: m.skokow, maksDw: m.maksDw, aktualizacji: m.aktualizacji, klipy: Object.entries(wg).sort((a, b) => b[1] - a[1]).slice(0, 12) }; });
   console.log("SKOKI:", JSON.stringify(w)); await c.close(); await b.close(); srv.close(); process.exit(0);
 }
+// --pogoda: podgląd pogody (słońce / deszcz / śnieg) w kamerze TV, telefon poziomo 667×375 @2, domyślni kibice — pliki do arkusza
+if (process.argv.includes("--pogoda")) {
+  for (const pg of ["slonce", "deszcz", "snieg"]) {
+    const { p, c } = await strona(`tempo=1&profil=android&pogoda=${pg}`, UA17, { width: 667, height: 375 });
+    await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, "pogoda_" + pg); await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --wywolania: widoczne siatki (≈ wywołania rysowania) wg grup sceny na szczeblu słabego telefonu — szukanie przyrostu wywołań
 if (process.argv.includes("--wywolania")) {
   const { p, c } = await strona("tempo=1&staly=1&profil=iphoneSlaby", UA17, { width: 667, height: 375 });
