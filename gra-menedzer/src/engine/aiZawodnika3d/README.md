@@ -49,14 +49,15 @@ Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynik
 ## Ruch bez piłki — kalibracja na odgrywaczu sesji 4 (`scripts/mecz3d/laboratorium.ts --ai-sesja6`)
 
 Tempo bez piłki to MODEL. Dobrano je do norm laboratorium sesji 4, które pochodzą z danych trackingowych FIFA i UEFA (tabela norm w tym laboratorium).
-Wyniki dla zawodnika z pola na 20 meczów:
+Wyniki dla zawodnika z pola na 40 meczów:
 
 | Miara | Przed (23.12) | Po | Norma |
 |---|---|---|---|
-| dystans w pełnym meczu | 7,59 km | 10,38 km | 10,43 ± 1 km |
-| > 20 km/h | 2184 m | 897 m | 900 ± 300 m |
-| sprinty > 25 km/h | 92,7 | 33,5 | 48 ± 16 |
+| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,43 ± 1 km |
+| > 20 km/h | 2184 m | 1111 m | 900 ± 300 m |
+| sprinty > 25 km/h | 92,7 | 46,9 | 48 ± 16 |
 | średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
+| najwyższa prędkość | — | 36,9 km/h | ≤ 37,6 km/h |
 
 Zasada tempa:
 - korekta pozycji odbywa się marszem i truchtem;
@@ -65,7 +66,7 @@ Zasada tempa:
 - sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
 - przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
 
-**Luka:** liczba sprintów jest w dolnej części normy. Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+**Luka:** sprinty w przejściach (po odbiorze i po stracie) czekają na `posiadanieOd` w migawce rdzenia sesji 4. Bez tego pola sprint przy długim powrocie daje dystans powyżej 33 m (górna granica 0,95 vMax). Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
 
 ## Futsal i piłka plażowa (`hala.ts`)
 

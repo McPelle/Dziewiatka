@@ -62,7 +62,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     const tempo = (x: Gracz, c: V2, pilne = false) => {
       const dd = odl(x.p, c), vm = vMax(x.z, x.kond);
       if (pilne) return dd < 3 ? Math.min(vm, 3 + dd) : vm;
-      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.8, 4.8 + (dd - 15) * 0.09);
+      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.95, 4.8 + (dd - 15) * 0.14);
     };
     const mikro = (x: Gracz, c: V2): V2 => { const o = Math.floor(m.t / 2.5); return [c[0] + (h01(`${m.ziarno}|${x.id}|mx|${o}`) - 0.5) * 4, c[1] + (h01(`${m.ziarno}|${x.id}|mz|${o}`) - 0.5) * 4]; };
     const naciskNa = (p: V2) => Math.max(0, ...R.map((r) => 1 - zakres((odl(r, p) - 1) / 4, 0, 1))); // 0–1: rywal w promieniu ~5 m
@@ -114,6 +114,9 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       }
       // wymóg silnika: faul (dobiera najbliższy obrońca)
       if (wymog?.typ === "faul" && wymog.kto === x.id) { const nos = rywalG.find((r) => r.id === wl); akcja = { typ: "faulTaktyczny", ...(nos ? { naKogo: nos.id } : {}) }; pilne = true; if (nos) c = nos.p; }
+      // przejścia: po odbiorze wybieg do przodu (cel > 10 m przed zawodnikiem), po stracie powrót za linię piłki — sprint (MODEL:
+      // momenty przejścia to większość sprintów w meczu; kalibracja liczby sprintów na odgrywaczu sesji 4)
+      if (!pilne && zad !== "bramka" && ((faza === "przejscieDoAtaku" && c[0] - x.p[0] > 10) || (faza === "przejscieDoObrony" && x.p[0] - c[0] > 10 && x.p[0] > pil[0]))) pilne = true;
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
       dodaj(x, c, tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }
