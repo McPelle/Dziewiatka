@@ -103,6 +103,8 @@ export interface Wazne { typ: "gol" | "czerwona" | "uraz" | "karny" | "var" | "p
 export interface MeczLive {
   /** P43: stan generatora losowości meczu (pole opcjonalne zapisu; brak — stary zapis, Math.random) */
   los?: { ziarno: number };
+  /** 2.1.19: styl meczu w posiadaniu (rozrzut z ziarna; pole opcjonalne zapisu) */
+  posStyl?: number;
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
   min: number; polowa: 1 | 2 | 3 | 4; dolicz: [number, number]; gd: number; gg: number; koniec: boolean;
   gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string }[];
@@ -320,6 +322,8 @@ function efektLive(s: StanGry, m: MeczLive, z: ZespolLive) {
 }
 const okrz = (m: MeczLive) => (m.okrzyk && m.okrzyk.do >= m.min ? m.okrzyk.typ : undefined);
 const KALIBRACJA = 1.15; // dopasowanie średniej goli do zwykłej symulacji (~3,9 na mecz)
+/** Posiadanie (2.1.19, MODEL): waga przewagi w meczu, rozrzut stylu meczu (suma 3 jednostajnych), skutek wyniku na każdy gol różnicy. */
+const POS_KAL = { przewaga: 0.75, styl: 0.24, wynik: 0.025 };
 
 /** Oczekiwane gole na minutę dla obu stron przy obecnych składach, taktyce, okrzykach i mowie z przerwy. */
 export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
@@ -639,7 +643,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
         gol = true;
       }
     } else if (st) {
-      const celny = rnd() < 0.3 + xgB * 0.8;
+      const celny = rnd() < 0.225 + xgB * 0.8; // 2.1.19 (kalibracja): strzały celne Ekstraklasy 8,78 ± 2,2 na mecz (ekstraklasa.org 2024/25; było ~10,7)
       const slupek = !celny && szansa(0.07);
       if (celny) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.18 + xgB); ocena(m, st.id, 0.05); sek.push({ x: X(99), y: wBramce(szansa(0.3)), h: los(0, 0.8), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.45)) m.staty.rozne[i]++; }
       else if (slupek) { m.staty.slupki[i]++; { const go = szansa(0.3); sek.push({ x: X(100), y: go ? los(46, 54) : szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.5, hk: go ? 2.44 : los(0.3, 2.2), zdarzenie: "slupek" }); } }
@@ -729,8 +733,14 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   }
   } // akcjaMinuty
   // posiadanie z liczby podań obu drużyn w minucie (rywal też rozgrywa, zanim straci piłkę)
-  { const pA = sek.filter((p) => p.nosnik).length, pO = Math.round(los(0.5, 3) * (strona === "dom" ? 1 - pD : pD) * 2);
-    if (strona === "dom") { m.staty.posD += pA; m.staty.posN += pA + pO; } else { m.staty.posD += pO; m.staty.posN += pA + pO; } }
+  // 2.1.19 (kalibracja, sesja 3): posiadanie ze skłonności drużyn — przewaga w meczu (pD), nastawienie, wynik (goniący trzyma piłkę) i styl meczu
+  // (rozrzut z ziarna meczu); dawny model z podań jednej akcji dawał prawie zawsze 45–55%. Wzorzec: mecze z posiadaniem > 60% jednej drużyny
+  // 56 ± 25% (FIFA, MŚ 2022 — wzorce3d sesji 4). Tylko statystyka (gole i akcje bez zmian). MODEL: współczynniki.
+  { const NAST: Record<string, number> = { autobus: -0.09, obronne: -0.045, zrownowazone: 0, ofensywne: 0.045 };
+    m.posStyl ??= (rnd() + rnd() + rnd() - 1.5) * POS_KAL.styl;
+    const roz = Math.max(-2, Math.min(2, m.gd - m.gg));
+    const t = Math.max(0.22, Math.min(0.78, 0.5 + POS_KAL.przewaga * (pD - 0.5) + m.posStyl + (NAST[m.dom.nastawienie] ?? 0) - (NAST[m.gosc.nastawienie] ?? 0) - POS_KAL.wynik * roz));
+    m.staty.posD += 10 * t; m.staty.posN += 10; }
   for (const p of sek) dotknij(m, p.nosnik);
   { const c = (m.cieplo ??= { dom: Array(96).fill(0), gosc: Array(96).fill(0) }); const arr = strona === "dom" ? c.dom : c.gosc;
     for (const p of sek) { const gx = Math.max(0, Math.min(11, Math.floor(p.x / 8.34))), gy = Math.max(0, Math.min(7, Math.floor(p.y / 12.5))); arr[gy * 12 + gx]++; } }

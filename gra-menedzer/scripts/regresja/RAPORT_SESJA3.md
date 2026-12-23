@@ -655,3 +655,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Sekcja 201 (sesja 7) jest czerwona: obsada sędziowska zależy od imienia trenera, bo ziarno kroniki świata (generatorSwiata/stan.ts) bierze s.trenerSeed ?? s.trener. Światy menedżera i zawodnika z różnym imieniem trenera mają więc innych sędziów. Tak było już przed zmianą (sprawdzone na HEAD: Przybył i Jenda), a test przechodził przypadkiem. Zgłoszone sesji głównej.
 - **Zgodność z WSPOLNE_ZASADY:** poza meczem Math.random bez zmian (także podmiana w testach); stare zapisy meczów bez pola los grają jak dotąd; szybka symulacja (zagrajMecz) bez zmian.
 - **Commit:** commit z kodem punktu w tytule
+
+## Kalibracja silnika meczu: strzały celne, posiadanie, żółte i czerwone kartki (Ekstraklasa, mecz na żywo i symulowany)
+- **Zrobione:** strzały celne: baza strzału obronionego 0,3 → 0,225 (gole bez zmian); posiadanie: skłonność drużyn z przewagi w meczu, nastawienia, wyniku i stylu meczu (pole opcjonalne posStyl) zamiast podań jednej akcji; żółte w Ekstraklasie: na żywo 1,42 → 1,17, w symulacji 1,35 → 1,145; ostrożność po żółtej 0,25 → 0,15 (mniej drugich żółtych); test kalibracji w parytecie 100.
+- **Źródło:** wzorce sesji 4 (scripts/mecz3d/wzorce3d.ts): ekstraklasa.org 2024/25 (strzały celne 8,78 ± 2,2), ekstraklasa.org 2025/26 (żółte 3,97), FIFA MŚ 2022 (posiadanie > 60%: 56 ± 25%).
+- **Model gry:** współczynniki posiadania (waga przewagi 0,75, rozrzut stylu 0,24, wynik 0,025 na gol, nastawienie ±0,045–0,09).
+- **Ryzyka:** posiadanie to tylko statystyka (nie wpływa na akcje); 3D sesji 4 porównuje pos3D z posSilnik — może wymagać ponownego dostrojenia po ich stronie.
+- **Zgodność z WSPOLNE_ZASADY:** sim = live: te same normy kartek w obu silnikach; los meczu z ziarna (P43).
+- **Commit:** commit z kodem punktu w tytule
