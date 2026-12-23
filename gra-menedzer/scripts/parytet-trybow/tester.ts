@@ -188,7 +188,7 @@ import { mojZawodnik, zakonczKariereZawodnika, ocenaKoncaZawodnika } from "../..
 import { ocenaKonca, ceremoniaPozegnania, przejdzDoKarieryMenedzera, ofertyTrenera, mozeObjac, rynekKonca } from "../../src/engine/koniecKariery";
 import { pogodaMeczuKlubu } from "../../src/engine/generatorPogody";
 import { decyzjaPilkiZimowej } from "../../src/engine/pilkaRozgrywek";
-import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika, decyzjaAuto } from "../../src/engine/meczNaZywo"; // 10. mecz z oczu zawodnika (2.0.3)
+import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika, decyzjaAuto, dograjZOczami } from "../../src/engine/meczNaZywo"; // 10. mecz z oczu zawodnika (2.0.3)
 import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { przygotujZTekstu, wczytajDaneGry } from "../../src/ui/zapis";
@@ -3294,6 +3294,70 @@ async function sekcja74PrzepisyIfab() {
     const zgodne = ["T1", "T2"].every((a) => [0, 1].every((j) => { const ds = dl(a, j), dz = dl(a, j + 2); return Math.abs(ds - dz) <= 0.7 && (Math.abs(ds) < 0.3 || Math.sign(ds) === Math.sign(dz)); }));
     ok(zgodne, `P114: efekt taktyki klubu gracza (gole strzelone:stracone, ${NT} meczów) — ofensywa+pressing wysoki: symulowany ${dl("T1", 0).toFixed(2)}:${dl("T1", 1).toFixed(2)}, na żywo ${dl("T1", 2).toFixed(2)}:${dl("T1", 3).toFixed(2)}; obrona+pressing niski: ${dl("T2", 0).toFixed(2)}:${dl("T2", 1).toFixed(2)} / ${dl("T2", 2).toFixed(2)}:${dl("T2", 3).toFixed(2)} (względem 4-4-2)`);
     ok(/efektTaktyki\(/.test(bk("src/engine/mecz.ts")) && /efektTaktyki\(/.test(bk("src/engine/meczNaZywo.ts")), "P114: formacja, pressing, nastawienie i tempo — jedna funkcja efektu (taktyka.ts: efektTaktyki) w obu silnikach");
+  }
+  // K) 2.1.19: szczeble (gole i druga żółta), P29 fazy gry, P33 plan trenera AI, P109 decyzje wobec sędziego (kariera zawodnika)
+  {
+    const { zagrajMeczTla } = await import("../../src/engine/silnikSymulacja/meczTla");
+    const { wynikDoRelacji } = await import("../../src/engine/zdarzeniaKompakt");
+    const { efektTaktyki } = await import("../../src/engine/taktyka");
+    const { planPodRywala } = await import("../../src/engine/karuzelaTrenerska/planMeczu");
+    const { nastawienieKlubuAI } = await import("../../src/engine/karuzelaTrenerska/formacja");
+    const D = await import("../../src/engine/silnikSymulacja/decyzje");
+    const bkK = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const kol0 = s.kolejka, moj0K = s.mojKlub; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+    // stan zawodników jak w sezonie (bez sztucznego zerowania kondycji / kartek): kopia przed każdym meczem, przywracana po nim
+    const KOP = JSON.stringify(s.zawodnicy); const przywroc = () => { s.zawodnicy = JSON.parse(KOP); };
+    const GR: [string, number[]][] = [["Ekstraklasa", [1]], ["I–III liga", [2, 3, 4]], ["IV liga", [5]], ["V liga / okręgówka", [6, 7]], ["klasy A–C", [8, 9]]];
+    const wyn: string[] = []; let okSz = true; const NG = 60;
+    for (const [nm, poz] of GR) { const a = [0, 0, 0, 0]; let n = 0;
+      for (let i = 0; i < NG; i++) { const lg = s.ligi[poz[i % poz.length] - 1]; if (!lg?.terminarz?.length) continue;
+        const kk = Math.floor(i / poz.length) % lg.terminarz.length; s.kolejka = kk; const para = lg.terminarz[kk][i % lg.terminarz[kk].length]; if (!para) continue; const [d, g] = para;
+        const Dd = { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, Gg = { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+        const w1 = wynikDoRelacji(cisza(() => zagrajMecz(s, Dd, Gg, true, { domAtut: 1.1 }))); przywroc();
+        const w2 = cisza(() => zagrajMeczTla(s, Dd, Gg, { domAtut: 1.1 })); przywroc();
+        const dz = (x: any) => (x.zdarzenia ?? []).filter((e: any) => e.typ === "czerwona" && /druga/.test(e.opis ?? "")).length;
+        a[0] += w1.gd + w1.gg; a[1] += w2.gd + w2.gg; a[2] += dz(w1); a[3] += dz(wynikDoRelacji(w2)); n++; }
+      const g1 = a[0] / n, g2 = a[1] / n, z1 = a[2] / n, z2 = a[3] / n;
+      // tolerancje ≈ 2 błędy standardowe różnicy przy 60 meczach (dokładny pomiar: symulator sezonów, wszystkie szczeble)
+      if (Math.abs(g1 - g2) > 0.75 || Math.abs(z1 - z2) > 0.13) okSz = false;
+      wyn.push(`${nm} ${g1.toFixed(2)}/${g2.toFixed(2)} (2ż ${z1.toFixed(2)}/${z2.toFixed(2)})`);
+    }
+    s.kolejka = kol0; s.mojKlub = moj0K;
+    ok(okSz, `gole i druga żółta wg szczebla — mecz symulowany / na żywo (te same pary z terminarza): ${wyn.join("; ")}`);
+    // ifab 053093b35 (kalibracja.kartkiNaZywo.ostroznoscSzczebla) nieprzeniesione: w silniku sesji 3 druga żółta jest wspólna (kalibracja.kartki, KONTROLA 107) — o zgodności per szczebel rozstrzyga pomiar powyżej
+    // P29: fazy gry — efekt w efektTaktyki (jedno źródło dla obu silników)
+    { const lic0 = s.trenerLicencja, mk0 = s.mojKlub; s.mojKlub = s.ligi[0].kluby[5]; s.trenerLicencja = "PRO"; const t0 = JSON.parse(JSON.stringify(s.taktyka));
+      const xi = autoSklad(s, s.mojKlub, s.taktyka.formacja || "4-4-2").map((id) => s.zawodnicy[id]).filter(Boolean);
+      const ef = (zm: Record<string, unknown>) => efektTaktyki(s, s.mojKlub, xi, { t: { ...t0, ...zm } });
+      const b = ef({}), kmp = ef({ ksztaltBezPilki: "kompaktowy", poStracie: "powrot" }), ofs = ef({ ksztaltZPilka: "boczni_wysoko", poStracie: "kontrpressing", ksztaltBezPilki: "wysoki" });
+      s.trenerLicencja = lic0; s.taktyka = t0; s.mojKlub = mk0;
+      ok(xi.length >= 10 && kmp.przeciek < b.przeciek && kmp.atak < b.atak && ofs.atak > b.atak && ofs.przeciek > b.przeciek && ofs.zmeczenie > b.zmeczenie,
+        `P29: kształt z piłką / bez piłki i przejście po stracie zmieniają efekt taktyki (blok + powrót: atak ${kmp.atak.toFixed(3)}, przeciek ${kmp.przeciek.toFixed(3)}; 2-3-5 + kontrpressing: ${ofs.atak.toFixed(3)} / ${ofs.przeciek.toFixed(3)}; baza ${b.atak.toFixed(3)} / ${b.przeciek.toFixed(3)})`);
+      ok(/ksztaltBezPilki/.test(czytaj("src/ui/TaktykaPanel.tsx")) && /poStracie/.test(czytaj("src/ui/TaktykaPanel.tsx")) && /ksztaltZPilka/.test(czytaj("src/ui/TaktykaPanel.tsx")), "P29: ustawienia faz gry w panelu taktyki (z piłką, bez piłki, po stracie, po odbiorze)"); }
+    // P33: plan trenera AI na rywala — dom/wyjazd, forma, styl; jedno nastawienie dla ligi, meczu na żywo, tła i pucharu
+    { const lg = s.ligi[0]; const [d, g] = lg.terminarz[s.kolejka]?.[0] ?? lg.terminarz[0][0]; const kd = s.kluby[d], kg = s.kluby[g]; const r0 = [kd.renoma, kg.renoma];
+      kd.renoma = 0.6; kg.renoma = 0.45; const kol1 = s.kolejka; s.kolejka = lg.terminarz.findIndex((k) => k.some(([a, b]) => a === d && b === g));
+      const pd = planPodRywala(s, d, g), pg = planPodRywala(s, g, d);
+      const zgodnosc = ["src/engine/sezon.ts", "src/engine/meczNaZywo.ts", "src/engine/puchar.ts"].every((f) => /nastawienieKlubuAI\(/.test(bkK(f)));
+      const m = cisza(() => rozpocznijMeczNaZywo(s, d, g)); const nL = [m.dom.nastawienie, m.gosc.nastawienie], nS = [nastawienieKlubuAI(s, d, g), nastawienieKlubuAI(s, g, d)];
+      kd.renoma = r0[0]; kg.renoma = r0[1]; s.kolejka = kol1;
+      ok(pd.miejsce === "dom" && pg.miejsce === "wyjazd" && pd.nastawienie === "ofensywne" && pg.nastawienie === "obronne" && zgodnosc && (d === s.mojKlub || nL[0] === nS[0]) && (g === s.mojKlub || nL[1] === nS[1]),
+        `P33: plan na rywala — gospodarz-faworyt „${pd.nastawienie}” (${pd.powod}), gość „${pg.nastawienie}” (${pg.powod}); ten sam plan w meczu symulowanym, na żywo, w tle i w pucharze`); }
+    // P109: decyzje wobec sędziego (Przepis 12) — symulacja, protest, „tylko kapitan rozmawia z sędzią”, styl sędziego; ziarno meczu
+    { const z = s.zawodnicy[autoSklad(s, s.ligi[0].kluby[5], "4-4-2")[8]]; const k0 = { v: 88, y: 50, kondycja: 90, forma: 0, pewnosc: 0, presja: 0.2 };
+      const opA = D.opcjeMomentu("atak", 88, 50), opS = D.opcjeMomentu("sedzia", 40, 50);
+      const kap = D.kartkaReakcji(z, "rozmowa", { sedzia: 1, mowiZSedzia: true }), nk = D.kartkaReakcji(z, "rozmowa", { sedzia: 1, mowiZSedzia: false }), pr = D.kartkaReakcji(z, "protest", { sedzia: 1 }), prS = D.kartkaReakcji(z, "protest", { sedzia: 1.4 });
+      const symV = D.szansaDecyzji(z, "symulacja", { ...k0, varMecz: true }), sym = D.szansaDecyzji(z, "symulacja", { ...k0 });
+      const mo = D.zbudujMoment(z, "sedzia", { ...k0, sedzia: 1, mowiZSedzia: false }, { min: 30, minTxt: "30'", x: 40 });
+      ok(opA.includes("symulacja") && opS.join() === "spokoj,rozmowa,protest" && kap < nk && nk < pr && pr < prS && symV < sym && !["symulacja", "protest"].includes(D.wyborAI(mo)),
+        `P109: symulacja w polu karnym (karny ${Math.round(sym * 100)}%, z VAR ${Math.round(symV * 100)}%), kartka za reakcję: kapitan ${Math.round(kap * 100)}%, inny zawodnik ${Math.round(nk * 100)}%, protest ${Math.round(pr * 100)}% (surowy sędzia ${Math.round(prS * 100)}%); AI nie protestuje i nie symuluje`);
+      const ciało = czytaj("src/engine/meczNaZywo.ts"); const i0 = ciało.indexOf("function akcjaOczu("), i1 = ciało.indexOf("\n}\n", i0);
+      const kopia = JSON.stringify(s); const graj = () => { ustawZiarno(10901); const s2 = JSON.parse(kopia); const lg = s2.ligi[0]; const [d, g] = lg.terminarz[0][0]; const kid = s2.kluby[d].zawodnicy.find((x: string) => s2.zawodnicy[x]?.poz === "POM");
+        const m = cisza(() => rozpocznijMeczNaZywo(s2, d, g)); const zid = m.dom.naBoisku.find((x: string) => s2.zawodnicy[x]?.poz === "POM") ?? kid; cisza(() => sledzZawodnika(m, zid, "zawodnik", true)); cisza(() => dograjZOczami(s2, m));
+        return JSON.stringify([m.gd, m.gg, m.oczy?.historia.map((h) => [h.min, h.rodzaj, h.sukces, h.efekt])]); };
+      const g1 = graj(), g2 = graj(); // ziarno meczu losowane z rnd() przy starcie (P43 sesji 3) — ustalone ustawZiarno jak przy wczytaniu zapisu
+      ok(i0 > 0 && !/Math\.random/.test(ciało.slice(i0, i1)) && g1 === g2 && !/Math\.random\(\) \* 50/.test(czytaj("src/ui/MeczNaZywo.tsx")),
+        `P109: decyzje zawodnika z ziarna meczu (bez Math.random) — ten sam mecz z tymi samymi decyzjami daje ten sam przebieg (${JSON.parse(g1)[2]?.length ?? 0} decyzji)`); }
   }
   // L) 2.1.20: P5 seria karnych, P6 korzyść, P7 kartki sztabu, P9 ręka, P10 spalony, P11 doliczony (tablica), P12 schłodzenie,
   //    P15 urazy głowy, P16 kontrola boiska, P17 Przepis 3.9, P18 numer przepisu, P21 profil sędziego, P22 skład obsady
