@@ -3,6 +3,7 @@
 // (bez sortowania przezroczystości — tanio na iPhonie). Krótkie fryzury zostają malowane na „czapce” modelu.
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
+import { atlasWlosow } from "./tekstura";
 import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
@@ -37,6 +38,14 @@ export function teksturaWlosowModelu(): THREE.Texture | null {
   const z = teksturaWlosow(); if (!z) return null;
   const t = new THREE.CanvasTexture(z.image as HTMLCanvasElement); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   texModelu = t; return t;
+}
+let texModelu4k: THREE.Texture | null = null;
+/** 2.1.20 (E2): atlas pasm postaci 4K (tekstura.atlasWlosow(3): 1152×768, podkład kosmyka, węższy zakres jasności nitek). */
+export function teksturaWlosowModelu4k(): THREE.Texture | null {
+  if (texModelu4k) return texModelu4k;
+  const c = atlasWlosow(3); if (!c) return teksturaWlosowModelu();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  texModelu4k = t; return t;
 }
 const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
 /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy
@@ -78,7 +87,7 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
  *  `g4k` — głowa postaci 4K (glowaKart4k): karty na jej czaszce. */
 export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?: GlowaKart | null): THREE.Mesh | null {
   if (!maKartyWScenie(p)) return null;
-  const tex = teksturaWlosowModelu(); if (!tex) return null;
+  const tex = g4k ? teksturaWlosowModelu4k() : teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
   // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
