@@ -445,7 +445,10 @@ const CIEN_DALEKO = new Set(["Koszulka", "Spodenki"]);
 function lodPostaci(r: Rig, d2: number) {
   // 2.1.18: koszulka HD tylko blisko kamery (zbliżenia, powtórki, sceny) — histereza 14/18 m; dalej siatka bazowa (ta sama sylwetka)
   const hd = r.lodHD ? d2 < 18 * 18 : d2 < 14 * 14;
-  if (hd !== r.lodHD) { r.lodHD = hd; for (const m of r.czesci ?? []) if (m.userData.geoHD) m.geometry = hd ? m.userData.geoHD : m.userData.geoBaza; }
+  if (hd !== r.lodHD) { r.lodHD = hd; for (const m of r.czesci ?? []) if (m.userData.geoHD) { m.geometry = hd ? m.userData.geoHD : m.userData.geoBaza;
+    // 2.1.20 (sesja 5): twarzModelu usuwa zerowe morfy i wpływy tylko z geometrii, która była wtedy na siatce (HD albo baza) —
+    // druga geometria zostawała z morfami przy morphTargetInfluences = undefined (stare ciało: błąd three WebGLMorphtargets.update)
+    if (m.geometry.morphAttributes.position?.length && !m.morphTargetInfluences) m.updateMorphTargets(); } }
   const dal = r.lodDal ? d2 > 50 * 50 : d2 > 58 * 58; if (dal === !!r.lodDal) return; r.lodDal = dal;
   for (const m of r.czesci ?? []) {
     const cz = m.userData.czesc as string;
