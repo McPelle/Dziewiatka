@@ -162,7 +162,10 @@ export function synchronizujUrazy(s: StanGry): string[] {
 /** Mnożnik ryzyka urazu (nawrót): przez 21 dni po powrocie ryzyko wyższe — fizjoterapeuta je zmniejsza. */
 export function ryzykoNawrotu(s: StanGry, z: Zawodnik): number {
   if (!z.powrotPoUrazie) return 1;
-  const ile = dzisiaj(s) - z.powrotPoUrazie;
+  return ryzykoNawrotuWDniu(s, z, dzisiaj(s) - z.powrotPoUrazie);
+}
+/** Ten sam mnożnik w dniu `ile` okna po powrocie (0 = dzień powrotu; G2-D: wykres ryzyka nawrotu w szatni). */
+export function ryzykoNawrotuWDniu(s: StanGry, z: Zawodnik, ile: number): number {
   if (ile > 21 || ile < 0) return 1;
   const fizjo = z.klubId === s.mojKlub ? poziomSztabu(s, "fizjo") : 2;
   return 1 + (1.2 - fizjo * 0.15) * (1 - ile / 21) * (1 + (z.skrotRehab ?? 0) / 21); // P56: skrócona rehabilitacja — wyższe ryzyko w tym samym oknie
