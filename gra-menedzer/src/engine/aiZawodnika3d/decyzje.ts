@@ -104,6 +104,24 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // kariera zawodnika / mecz grany: koledzy reagują na zawodnika gracza — trzymają ≥ 6 m od niego (nie zabierają mu miejsca), a gdy
     // ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji (wybiegający „woła” biegiem) — MODEL (po pętli zawodników).
     const ster = g.find((x) => x.ster);
+    // obrona przy dośrodkowaniu (G6-37/38): rywal z piłką w bocznej strefie przy naszym polu karnym — stoperzy schodzą w strefę
+    // bliższy słupek / środek / dalszy słupek (5,5–8,5 m od bramki), boczny obrońca z dalszej strony na dalszy słupek, defensywny
+    // pomocnik w strefę wycofania (12,5 m); na dośrodkowującego naciska boczny zawodnik, nie stoper wyciągnięty z pola karnego.
+    // Strefa najgroźniejszych główek i strzałów po dośrodkowaniu: między polem bramkowym a punktem karnym — miejsca = MODEL.
+    const slotZ = new Map((przydz ?? []).filter((r) => r.id).map((r) => [r.id!, r.slot as string]));
+    const strefaDosr = oni && !sfg && !m.dyscyplina && !!m.pilka.wlasciciel && pil[0] < 32 && Math.abs(pil[1] - sz / 2) > GE.poleSz / 2 - 4;
+    const rolaDosr = new Map<string, V2>(); let presDosr: string | undefined;
+    if (strefaDosr) {
+      const bok = pil[1] < sz / 2 ? -1 : 1, wolni = g.filter((y) => !y.ster && y.z?.poz !== "BR" && y.id !== wl);
+      const SO = wolni.filter((y) => slotZ.get(y.id) === "SO").sort((a, b) => (a.id < b.id ? -1 : 1));
+      const miejscaSO: V2[] = [[5.5, sz / 2 + bok * 2.5], [8.5, sz / 2], [7, sz / 2 - bok * 3]];
+      SO.slice(0, 3).forEach((y, i) => rolaDosr.set(y.id, miejscaSO[i]));
+      const bocz = wolni.filter((y) => ["LO", "PO", "LWA", "PWA"].includes(slotZ.get(y.id) ?? "") && Math.sign(y.p[1] - sz / 2) === -bok)[0];
+      if (bocz) rolaDosr.set(bocz.id, [7, sz / 2 - bok * 6]);
+      const dp = wolni.filter((y) => ["DP", "SP"].includes(slotZ.get(y.id) ?? "") && !rolaDosr.has(y.id)).sort((a, b) => odl(a.p, [12.5, sz / 2]) - odl(b.p, [12.5, sz / 2]) || (a.id < b.id ? -1 : 1))[0];
+      if (dp) rolaDosr.set(dp.id, [12.5, sz / 2 + bok * 3]);
+      presDosr = wolni.filter((y) => !rolaDosr.has(y.id)).sort((a, b) => odl(a.p, pil) - odl(b.p, pil) || (a.id < b.id ? -1 : 1))[0]?.id;
+    }
     // trzeci zawodnik: podanie do przodu w locie (do kolegi przed podającym) — z drugiej linii najbliższy połowie drogi podający–odbiorca
     // (za odbiorcą w osi boiska, nie bramkarz) wybiega za odbiorcę pod zgranie i podanie prostopadłe — MODEL
     const lot3 = mamy ? m.pilka.wLocie : undefined;
@@ -144,7 +162,10 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         if (ci.instrukcje.includes("trzymajSzerokosc")) { c = [c[0], x.p[1] < sz / 2 ? 3 : sz - 3]; zad = "szerokosc"; }
       } else {
         if (przesLinii && x.z?.poz === "OBR" && ci.zadanie === "pozycja") c = [Math.max(6, Math.min(c[0] + przesLinii, pil[0] - 2)), c[1]];
-        if (ci.zadanie === "pressing") {
+        const rD = rolaDosr.get(x.id);
+        if (rD) { c = rD; zad = "pozycja"; }
+        if (x.id === presDosr) c = pil;
+        if ((ci.zadanie === "pressing" && !rD) || x.id === presDosr) {
           pilne = true; zad = "pressing";
           const nos = rywalG.find((r) => r.id === wl);
           if (nos && odl(x.p, nos.p) < 1.9 && wymog?.typ !== "faul") { const pt = szansaOdbioru(x.z, nos.z); if (pt + szum(x.id, "odb") > 0.42 || nos.p[0] < GE.poleGl && pt > 0.6) akcja = { typ: odl(x.p, nos.p) > 1.4 && A(x.z, "zwin") > 55 ? "wslizg" : "odbior", naKogo: nos.id, p: pt }; }

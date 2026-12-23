@@ -5905,6 +5905,19 @@ async function sekcja193AiObrona() {
     const g3 = AIb.decyzjeTicku(m, ust([47, 0], undefined) as never).find((o) => o.id === brR)!;
     ok(52.5 - g1.ruch.cel[0] >= 2 && 52.5 - g1.ruch.cel[0] <= 7 && g2.ruch.v <= 0.5 && (g3.akcja as { typ?: string } | undefined)?.typ === "wyjscieBramkarza",
       `sam na sam: bramkarz skraca kąt (${(52.5 - g1.ruch.cel[0]).toFixed(1)} m od linii), przed strzałem w gotowości, przy wypuszczonej piłce wychodzi`); }
+  // obrona przy dośrodkowaniu (G6-37/38): rywal z piłką w bocznej strefie przy polu karnym — stoperzy w strefie 5,5–8,5 m przed bramką
+  // w osi, naciska boczny zawodnik (nie stoper)
+  { const AId = await import("../../src/engine/aiZawodnika3d/decyzje"); const ME = await import("../../src/engine/mecz");
+    let ok1 = 0, n1 = 0, presSO = 0;
+    for (const q of ms.slice(0, 30)) {
+      const nosD = q.m.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz !== "BR")!.id;
+      const mm = { ...q.m, posiada: 0 as const, pilka: { p: [32.5, 25, 0] as [number, number, number], v: [0, 0, 0] as [number, number, number], wlasciciel: nosD },
+        druzyny: q.m.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === nosD ? { ...z, p: [32.5, 25] as [number, number] } : z) } : d) };
+      const out = AId.decyzjeTicku(m, mm as never), d1 = q.m.druzyny[1];
+      const sl = new Map(ME.przydzielSloty(m, d1.zawodnicy.map((z) => z.id), d1.formacja, false).filter((r) => r.id).map((r) => [r.id!, r.slot]));
+      for (const o of out.filter((o) => sl.get(o.id) === "SO")) { n1++; const dx = 52.5 - o.ruch.cel[0]; if ((o.zadanie === "pozycja" && dx >= 4.5 && dx <= 9.5 && Math.abs(o.ruch.cel[1]) <= 9) || o.zadanie === "kryje") ok1++; if (o.zadanie === "pressing") presSO++; }
+    }
+    ok(n1 > 0 && ok1 >= n1 * 0.9 && presSO === 0, `dośrodkowanie rywala: stoperzy w strefie 5,5–8,5 m przed bramką albo kryją (${ok1}/${n1}), na dośrodkowującego nie wychodzi stoper (${presSO})`); }
   // wyzwalacze pressingu z migawki (ramka drużyny broniącej; rywal = drużyna z piłką)
   const AI = await import("../../src/engine/aiZawodnika3d/decyzje");
   const x0 = ms[0].m, rG = x0.druzyny[0].zawodnicy.map((z) => ({ id: z.id, z: m.zawodnicy[z.id], p: MD.doDruzyny(z.p, -1, 105, 68), v: [0, 0] as [number, number] }));
