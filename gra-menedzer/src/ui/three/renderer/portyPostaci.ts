@@ -311,6 +311,10 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const nW = float( szumT( p.mul( 150.0 ) ).mul( 0.6 ).add( szumT( p.mul( 420.0 ) ).mul( 0.4 ) ) ).toVar();
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( 0.035 ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
+  		If( uOczy3d.greaterThan( 0.5 ), () => { // 2.1.20 (E2): miękka linia włosów postaci 4K — lustro GLSL
+  			const wlM = smoothstep( - 0.034, 0.014, pole ), wlos = smoothstep( 0.42, 0.62, szumT( p.mul( vec3( 900.0, 260.0, 900.0 ) ) ) );
+  			wl.assign( max( wl.mul( smoothstep( - 0.004, 0.012, pole ) ), wlM.mul( mix( wlos.mul( 0.85 ), 1.0, smoothstep( - 0.006, 0.012, pole ) ) ) ) );
+  		} );
   		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
   		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) );
 

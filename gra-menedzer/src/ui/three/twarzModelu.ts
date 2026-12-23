@@ -147,6 +147,10 @@ vec3 twarzKolor(vec3 alb){
     float nW = szumT(p * 150.0) * 0.6 + szumT(p * 420.0) * 0.4;
     float pole = el - liniaT(az) + (nW - 0.5) * 0.035 + (uLinT.w > 1.5 ? 0.08 : 0.0); // dłuższa fryzura: włosy opadają nieco na czoło
     float wl = smoothstep(-0.012, 0.012, pole);
+    if (uOczy3d > 0.5) { // 2.1.20 (E2): postać 4K — miękka linia włosów: szersze przejście ku czołu z pojedynczymi włoskami (jak Gra B N10), bez twardej krawędzi farby
+      float wlM = smoothstep(-0.034, 0.014, pole), wlos = smoothstep(0.42, 0.62, szumT(p * vec3(900.0, 260.0, 900.0)));
+      wl = max(wl * smoothstep(-0.004, 0.012, pole), wlM * mix(wlos * 0.85, 1.0, smoothstep(-0.006, 0.012, pole)));
+    }
     // uszy (bez włosów na małżowinie); 2.1.20: ucho głowy 4K wyżej i większe (pomiar siatki: x 0,074–0,095, y 1,72–1,80, z 0,018–0,080 m)
     vec3 uC = mix(vec3(0.0753, -0.0192, -0.0801), vec3(0.077, -0.011, -0.080), uOczy3d), uR = mix(vec3(0.017, 0.032, 0.024), vec3(0.021, 0.042, 0.031), uOczy3d);
     wl *= smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)); // uszy
@@ -283,7 +287,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2; }")); // pot: połysk (twarzZywa)
   };
-  mat.customProgramCacheKey = () => "twarzModelu12";
+  mat.customProgramCacheKey = () => "twarzModelu13";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;

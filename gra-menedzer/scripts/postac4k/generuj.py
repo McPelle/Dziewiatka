@@ -656,6 +656,9 @@ def kolnierz_dzianinowy(Sk, y0=0.052, y1=0.118, NH=14, NK=48, luz=0.0025):
 
 
 # ———————————————————————————— główna procedura ————————————————————————————
+BRZEG_CZAPKI = []  # wierzchołki brzegu czapki włosów (normalne skóry na styku)
+
+
 def main():
     arg = sys.argv[1:]
     wyj = arg[0]
@@ -1005,8 +1008,6 @@ def main():
     # czapka włosów: skóra głowy nad linią włosów (pole f_wlosy > 0), odsunięta; morf „lysy” dociąga ją do czaszki
     czapka_t = np.nonzero((reg == "Skora") & (kb == "head") & (f_wlosy(np.arange(n))[T].mean(1) > 0))[0]
     mC = np.zeros(n, bool); mC[np.unique(tri_all[czapka_t])] = True
-    Pc0 = wygladz(Vg, kr, mC, 3)
-    Nc = normalne(Pc0, tri_all)
     from collections import Counter
     ek = Counter()
     for t in czapka_t:
@@ -1015,6 +1016,10 @@ def main():
     mb = np.zeros(n, bool)
     for (a, b), k in ek.items():
         if k == 1: mb[a] = mb[b] = True
+    # 2.1.20 (E2): brzeg czapki bez wygładzania (dokładnie na krawędzi skóry czoła) — szew na czole i skroniach
+    Pc0 = wygladz(Vg, kr, mC & ~mb, 3)
+    Nc = normalne(Pc0, tri_all)
+    BRZEG_CZAPKI[:] = []; BRZEG_CZAPKI.extend(np.nonzero(mb)[0].tolist())
     dcz = np.full(n, 1e9); dcz[mb] = 0
     for _ in range(30):
         nd_ = np.full(n, 1e9); np.minimum.at(nd_, a_, dcz[b_] + dl); dcz = np.minimum(dcz, nd_)
@@ -1230,6 +1235,7 @@ def main():
         kl = {}; pos = []; nor = []; uv = []; jo = []; we = []; src = []; idx = []
         for ti, P in listy:
             Np = Nall if P is Vg else normalne(P, tri_all[ti])
+            if nm == "Wlosy" and BRZEG_CZAPKI: Np = Np.copy(); Np[BRZEG_CZAPKI] = Nall[BRZEG_CZAPKI]  # brzeg czapki: normalne skóry (bez jasnej linii styku)
             for t in ti:
                 for k in range(3):
                     v = int(tri_all[t, k]); vt = int(tri_uv[t, k]); key = (v, vt, id(P))
