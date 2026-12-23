@@ -26,6 +26,7 @@ import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { scalStatyczne } from "./scalanieSiatek";
 import { InercjaPozy, statInercji } from "./ruch/inercja";
+import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
 import { meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
@@ -304,7 +305,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const kos = kit?.baza ?? (br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1]);
         const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
         const zh = HALA?.h.zawodnik?.(id); // hala: numer i nazwisko z protokołu sesji 3
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, ...(dys?.modelPostaci?.korki === "IC" ? { korki: null } : {}) /* futsal: podeszwa halowa bez kołków (Przepis 4); plaża boso — czeka na sesję 5 */, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, ...(dys?.modelPostaci?.korki === "IC" ? { korki: ((RODZAJE_KORKOW as string[]).includes("IC") ? "IC" : "TF") as RodzajKorkow } : {}) /* futsal: gumowa podeszwa halowa IC (Przepis 4; sesja 5 — null zostawia but nad parkietem); do czasu IC w korki3d — TF */, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) { inr.krok(r.kosci, od.t); korygujRece(r.kosci, r.korzen); } }; } // G4.25: wygładzanie inercyjne przejść; LOD 1/2 (daleko) — bez kosztu
