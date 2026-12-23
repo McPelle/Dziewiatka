@@ -2,6 +2,7 @@
 // realizacja jak w TV (kamera z boku / zza bramki / z góry / zbliżenie, automatyczny reżyser), powtórka gola w zwolnionym
 // tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg — piłka zimowa wg decyzji sędziego, mgła),
 // kibice reagujący na akcje i dźwięk przestrzenny.
+import { trescLedGola } from "../../engine/reklamyStadionu/ledTresc"; // sesja 7: treść band LED przy golu
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
 import { opaskaNaBoisku, przekazanieOpaski } from "../../engine/kapitanowie";
@@ -1711,7 +1712,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 { const gl = m.gole[m.gole.length - 1], wlasny = gl?.typ === "samoboj"; // łatka 1.8: gol → komentarz (strzelec, asysta, wynik) i dźwięk
                   const asy = gl?.asysta ?? (() => { const a = segs[si - 2]?.p.nosnik; return a && a !== strzelec && strona.get(a) === golSd ? a : undefined; })();
                   nadajZdarzenie3D({ typ: "gol", strona: golSd, kto: wlasny ? undefined : (gl?.strzelec ?? strzelec), asysta: wlasny ? undefined : asy, karny: golKarny || !!m.karne, glowka: golGlowka, dystans: golDystans, gd: m.gd, gg: m.gg, min: m.min }); }
-                { const kStrz = s.kluby[domGol ? m.dom.klubId : m.gosc.klubId]; const [b1, b2] = barwyKlubu(kStrz?.nazwa ?? ""); if (domGol) stad.ledy?.gol(b1, b2, "GOOOL!"); golTab[domGol ? 0 : 1]++; }
+                { const gl = m.gole[m.gole.length - 1]; const led = trescLedGola(s, { klubStrzelcaId: domGol ? m.dom.klubId : m.gosc.klubId, gospodarzId: m.dom.klubId, strzelecId: gl?.strzelec, samoboj: gl?.typ === "samoboj", czysty: stad.ledy?.czysty, paletaRozgrywek: oprR?.paleta }); if (led) stad.ledy?.gol(led.tlo, led.akcent, led.napis); golTab[domGol ? 0 : 1]++; } // sesja 7 (hak): treść LED gola — engine/reklamyStadionu/ledTresc
                 koniecSeg = true;
               }
             }

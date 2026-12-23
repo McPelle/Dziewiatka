@@ -12,21 +12,24 @@ import numpy as np
 from PIL import Image, ImageDraw
 from wspolne import (rng, szum, gladz, normalne, normalne_u8, do_u8, webp, data_url, zapisz_ts, podglad, kafelki, oswietl, ZASOBY_3D)
 
-N = 512
+N = 2048  # sesja 7 (4K): darń 2048² (≈0,56 mm/px na kaflu 1,15 m); wygląd jak przy 512 — rozmiary źdźbeł skalowane K = N/512
+NG = 1024  # gleba 1024² (było 256)
 DL, SZ, ZAP_X, ZAP_Y = 105.0, 68.0, 4.0, 3.0  # boisko + otoczenie (mapa zużycia obejmuje oba)
 
 
-def zdzbla(r, n=N, ile=52000):
+def zdzbla(r, n=N, ile=None):
     """Darń widziana z góry: krótkie, wąskie źdźbła o losowym kierunku (lekko pochylone po koszeniu),
     rysowane od nasady (nisko) do czubka (wysoko), z zawijaniem na krawędziach kafla."""
+    K = n / 512  # skala względem projektu 512 px (sesja 7)
+    ile = ile or int(52000 * K * K)
     S = 2  # nadpróbkowanie
     W = n * S
     h = Image.new('L', (W, W), 0); jas = Image.new('L', (W, W), 128); zes = Image.new('L', (W, W), 0)
     dh, dj, dz = ImageDraw.Draw(h), ImageDraw.Draw(jas), ImageDraw.Draw(zes)
     x0 = r.uniform(0, W, ile); y0 = r.uniform(0, W, ile)
     kat = r.normal(-np.pi / 2, 0.75, ile)  # przeważnie „w górę” kafla — po koszeniu źdźbła są pochylone
-    dl = r.uniform(5, 14, ile) * S
-    gr = r.uniform(1.6, 2.6, ile) * S
+    dl = r.uniform(5, 14, ile) * S * K
+    gr = r.uniform(1.6, 2.6, ile) * S * K
     j = np.clip(r.normal(0.5, 0.14, ile), 0, 1)
     z = np.clip(r.gamma(1.2, 0.12, ile), 0, 1)
     wys = r.uniform(0.55, 1.0, ile)
@@ -40,8 +43,8 @@ def zdzbla(r, n=N, ile=52000):
             bx = x0[i] + np.cos(kat[i] + zg) * dl[i] * t1; by = y0[i] + np.sin(kat[i] + zg) * dl[i] * t1
             szer = max(1, int(round(gr[i] * (1 - 0.6 * t1))))
             hv = int(255 * wys[i] * (0.25 + 0.75 * t1))
-            for ox in (0, -W, W) if (ax < 40 or ax > W - 40) else (0,):
-                for oy in (0, -W, W) if (ay < 40 or ay > W - 40) else (0,):
+            for ox in (0, -W, W) if (ax < 40 * K or ax > W - 40 * K) else (0,):
+                for oy in (0, -W, W) if (ay < 40 * K or ay > W - 40 * K) else (0,):
                     seg = [(ax + ox, ay + oy), (bx + ox, by + oy)]
                     dh.line(seg, fill=hv, width=szer)
                     dj.line(seg, fill=int(255 * j[i]), width=szer)
@@ -50,15 +53,16 @@ def zdzbla(r, n=N, ile=52000):
     return f(h), f(jas), f(zes)
 
 
-def gleba(r, n=256):
+def gleba(r, n=NG):
     """Gleba: mapa wysokości z grudek, kamyków i rys; albedo brąz z odcieniami (mokre/suche wybiera shader)."""
     baza = szum(r, n, 2, 40, 1.2)
     grudki = szum(r, n, 16, 70, 0.6)
     h = baza * 0.5 + grudki * 0.5
     y, x = np.mgrid[0:n, 0:n]
     kam = np.zeros((n, n), np.float32); kol = np.zeros((n, n), np.float32)
-    for _ in range(170):  # kamyki (z zawijaniem)
-        cx, cy, rr = r.uniform(0, n), r.uniform(0, n), r.uniform(0.8, 3.2)
+    KG = n / 256  # skala względem projektu 256 px (sesja 7)
+    for _ in range(int(170 * KG * KG)):  # kamyki (z zawijaniem)
+        cx, cy, rr = r.uniform(0, n), r.uniform(0, n), r.uniform(0.8, 3.2) * KG
         dx = (x - cx + n / 2) % n - n / 2; dy = (y - cy + n / 2) % n - n / 2
         d = np.sqrt(dx * dx + dy * dy) / rr
         m = np.clip(1 - d * d, 0, 1)
@@ -109,11 +113,12 @@ def mapa_zuzycia(r):
 def generuj():
     r = rng('murawa')
     hz, jz, zz = zdzbla(r)
-    hz = gladz(hz, 0.5)
-    nz = normalne(hz, 5.0)
+    K, KG = N / 512, NG / 256
+    hz = gladz(hz, 0.5 * K)
+    nz = normalne(hz, 5.0 * K)
     trawa_a = np.stack([jz, zz, hz], -1)
     ga, gh = gleba(r)
-    gn = normalne(gladz(gh, 0.6), 4.0)
+    gn = normalne(gladz(gh, 0.6 * KG), 4.0 * KG)
     mapa = mapa_zuzycia(r)
 
     bt = webp(Image.fromarray(do_u8(trawa_a)), 78)
@@ -126,8 +131,8 @@ def generuj():
              ('MUR_MAPA', f'"{data_url(bm)}"'),
              ('MUR_MAPA_ZASIEG', f'[{DL / 2 + ZAP_X}, {SZ / 2 + ZAP_Y}] as const')]
     rozm = zapisz_ts(os.path.join(ZASOBY_3D, 'murawaDane.ts'),
-                     'Murawa PBR (generator scripts/generatory/murawa.py): darń na poziomie źdźbeł 512 px (R jasność, G zeschnięcie, B wysokość) + normalne,\n'
-                     'gleba 256 px (albedo + normalne), mapa zużycia boiska z otoczeniem (R gra, G liniowi/ławki, B woda, A plamistość).', wpisy)
+                     'Murawa PBR (generator scripts/generatory/murawa.py): darń na poziomie źdźbeł 2048 px — 4K (R jasność, G zeschnięcie, B wysokość) + normalne,\n'
+                     'gleba 1024 px (albedo + normalne), mapa zużycia boiska z otoczeniem (R gra, G liniowi/ławki, B woda, A plamistość).', wpisy)
 
     # podglądy: darń oświetlona (2×2), gleba, mapa zużycia
     alb = np.stack([0.16 + 0.12 * jz, 0.34 + 0.16 * jz, 0.09 + 0.05 * jz], -1)

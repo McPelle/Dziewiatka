@@ -5,6 +5,7 @@
 // seria rzutów karnych. Wspólne klocki (koszulka, murawa, kaskada, krój) — src/ui/realizm/oprawaTV/wspolne.tsx (oprawa TV
 // krajowa i klubowa); dane meczu — engine/realizmMeczu/oprawaTV. Animacje tylko transform/opacity (wjazd/wipe — konwencja TV).
 // Logo turniejów — z generatora logo edycji (engine/naszywkiReprezentacji); znak nadawcy — WYGENEROWANY (nigdy logo prawdziwej stacji).
+import { POZ_BELKI_TV, podBelka } from "../ukladTV"; // mecz poziomy: belka na górze pośrodku (§9)
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Image, Platform, Pressable, Text, View, useWindowDimensions, type TextStyle, type ViewStyle } from "react-native";
 import Svg, { Circle, G, Path, Polygon, Rect } from "react-native-svg";
@@ -168,7 +169,7 @@ export function BelkaKadr({ s, m, o, wynik, sk: sk0, sekundy }: { s: StanGry; m:
       {dolTxt ? <View style={{ height: h, justifyContent: "center", paddingHorizontal: 6, backgroundColor: P.akcent }}><Text style={tk(sk, { color: napisNa(P.akcent), fontSize: 11.5 })}>{dolTxt}</Text></View> : null}
     </View>);
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 8, left: 8, alignItems: "flex-start" }}>
+    <View pointerEvents="none" style={POZ_BELKI_TV}>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View>
           {B.cien && <View style={[tloBelki, { position: "absolute", left: 3, top: 3, right: -3, bottom: -3, backgroundColor: B.cien }]} />}
@@ -531,12 +532,12 @@ export function StingerKadr({ o, sk, zamroz }: { o: OprawaRozgrywek; sk: SkorkaK
 export function VarKadr({ sk, incydent, decyzja, etap }: { sk: SkorkaKadr; incydent: string; decyzja?: string; etap: "sprawdzanie" | "analiza" | "decyzja" }) {
   const a = useOs(400); const P = sk.paleta;
   if (sk.var.styl === "zlotyEkran") return (
-    <Animated.View pointerEvents="none" style={{ position: "absolute", top: 66, left: 8, opacity: a, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#0c0c0c", borderRadius: 6, borderWidth: 2, borderColor: "#c8a24a", paddingHorizontal: 10, paddingVertical: 5 }}>
+    <Animated.View pointerEvents="none" style={{ ...podBelka(66), alignSelf: "center", opacity: a, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#0c0c0c", borderRadius: 6, borderWidth: 2, borderColor: "#c8a24a", paddingHorizontal: 10, paddingVertical: 5 }}>
       <View style={{ width: 34, height: 24, borderRadius: 3, borderWidth: 2, borderColor: "#c8a24a", alignItems: "center", justifyContent: "center" }}><Text style={tk(sk, { color: "#c8a24a", fontSize: 10 })}>VAR</Text></View>
       <View><Text style={tk(sk, { color: "#c8a24a", fontSize: 10 })}>{ETAP_VAR[etap]}</Text><Text style={tk(sk, { color: "#fff", fontSize: 12.5 })}>{etap === "decyzja" && decyzja ? decyzja : incydent}</Text></View>
     </Animated.View>);
   return (
-    <Animated.View pointerEvents="none" style={{ position: "absolute", top: 40, left: 8, opacity: a, flexDirection: "row", alignItems: "stretch", borderRadius: 3, overflow: "hidden" }}>
+    <Animated.View pointerEvents="none" style={{ ...podBelka(40), alignSelf: "center", opacity: a, flexDirection: "row", alignItems: "stretch", borderRadius: 3, overflow: "hidden" }}>
       <View style={{ backgroundColor: P.akcent, paddingHorizontal: 7, justifyContent: "center" }}><Text style={tk(sk, { color: napisNa(P.akcent), fontSize: 11.5 })}>VAR</Text></View>
       <View style={{ backgroundColor: rgba(P.tlo, 0.95), paddingHorizontal: 8, paddingVertical: 3 }}>
         <Text style={tk(sk, { color: rgba(P.tekst, 0.75), fontSize: 9 })}>{ETAP_VAR[etap]}</Text>
