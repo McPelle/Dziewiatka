@@ -503,7 +503,13 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
         .replace("#include <color_fragment>", `#include <color_fragment>
 float ny = abs(vNorW.y); float odbicieDach = 0.0;
-if (vRodzaj > 1.5) { // stopnie trybun: beton (krzesełka są osobnymi modelami)
+if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
+  float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
+  vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
+  float odc = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
+  float fuga = max(step(0.965, fr.x), step(0.95, fr.y));
+  diffuseColor.rgb *= (0.9 + 0.12 * odc) * (1.0 - 0.26 * fuga) * (0.86 + texture2D(uBet, vec2(u3 / 9.0, vPosW.y / 9.0)).r * 0.22);
+} else if (vRodzaj > 1.5) { // stopnie trybun: beton (krzesełka są osobnymi modelami)
   diffuseColor.rgb *= 0.78 + texture2D(uBet, vPosW.xz / 4.0).r * 0.36;
 } else if (vRodzaj > 0.5) { // dach: blacha na poszyciu, płatwie gładkie; spód — światło odbite od murawy i trybun
   if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;

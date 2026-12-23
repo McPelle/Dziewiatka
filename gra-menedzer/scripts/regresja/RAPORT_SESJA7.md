@@ -135,6 +135,18 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
 - Harness `banery-tv` wczytuje teraz modele z Blendera jak gra (maszty, domy, detale). Stąd wyższe liczby trójkątów na zrzutach niższych lig (otoczenie), np. 3. Liga 628 tys.
 - Nie zrobione w tym etapie: maszty (zostają z Blendera), otoczenie bez brył, trawa z głębią, ekran startowy.
 
+### Trybuny, część 2 (stan roboczy, nie zgłoszony do oceny)
+- Zacienienie wypalone w kolorach wierzchołków: tył stopnia przy podstopnicy i dół podstopnicy (cień kontaktowy rzędu), głębsze rzędy pod dachem (do ~50% jasności), dolny poziom pod nawisem górnego. Krzesełka dostają ten sam mnożnik.
+- Pasy na noskach stopni w przejściach (żółte, kontrastowe — Green Guide). Vomitoria: obramowanie, wnęka ciemniejąca w głąb, oprawa świetlna w stropie, skrzydła bramy; płyta na górze w kolorze betonu (nie jasna plama z kamery TV).
+- Okładzina z paneli (shader, rodzaj 3) na ścianach tylnych, balustradach poziomów i domknięciu pod dachem.
+- Krzesełka także w trybie lekkim (iPhone ma go domyślnie): jeden poziom, samo oparcie (2 trójkąty na miejsce). Bufory instancji wspólne dla poziomów LOD.
+- Pomiar `scripts/studio-meczu/plynnosc.mjs` (profil iPhone: procesor 4× wolniej, SwiftShader, tryb lekki, jakość 0):
+  - wersja bazowa 39c770f60: wątek JS 94 ms na klatkę, 651 tys. trójkątów (stadion 299 tys.);
+  - po zmianach: wątek JS 96–101 ms, 845 tys. trójkątów (stadion 427 tys.);
+  - procesor praktycznie bez zmian, trójkątów ok. +30%.
+  - Profil Android (procesor 6× wolniej) nie wczytał meczu w 180 s, ani przed, ani po. fps prawdziwych telefonów (GPU) nie da się zmierzyć w kontenerze.
+- Porównanie z wzorcem Gra B (N2, N4, N7): wzorzec nadal wyraźnie lepszy. Brakuje nocnej kolorystyki (ACES), głębi i kontrastu, listew LED na balustradach i świateł pod krawędzią dachu. Ujęcia z harnessu `banery-tv` nie mają oświetlenia TV z gry, więc porównanie trzeba robić w prawdziwym potoku Mecz3D. Do tego czasu nie zgłaszam trybun do oceny.
+
 ## Testy
 - Parytet `scripts/parytet-trybow/tester.ts`, sekcje 200, 201, 202, 203, 210, 211, 215. Wszystkie zielone.
 - Pełny przebieg testera parytetu (sekcje 1–77 i 200–215): 1267 sprawdzeń, 0 błędów, EXIT 0. Tester oprawy `scripts/oprawa-tv`: 790 sprawdzeń, 0 błędów. Tester band `scripts/banery-tv`: 1915 sprawdzeń, 0 błędów.
