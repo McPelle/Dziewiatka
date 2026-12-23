@@ -560,6 +560,13 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - `hala3d` zapisuje `grupa.userData.akustyka` = `{ hala: { dl, sz, wys, sufitAkustyczny }, pojemnosc, nazwaHali }`: wnętrze między ścianami, wysokość pod poszycie, liczba krzesełek. Kształt jest zgodny z opcjami `startZHali(s, dom, gosc, widzow, o)` sesji 7 (11551b8b2: pogłos Sabine, echo trzepoczące). `stadionFP(...).akustyka` udostępnia to scenie meczu (futsal). Plaża nie ma akustyki hali: plener, `startZMeczu` z pogodą.
 - `sufitAkustyczny: false`, bo model budynku ma poszycie z blachy trapezowej albo dźwigary bez płyt akustycznych.
 
+### Mecz w nowej scenie 3D (2.1.20)
+- `ui/futsalPlaza/scenaMeczuFP.ts` → `scenaMeczuFP(s, L, kol, m, obiekt, nazwy)` = `{ hala, dyscyplina }` dla `MeczGrany3D` (sesja 4, `mecz3d/mostFP`). `hala` to źródło minut z `minutaFP`: gole w minutach relacji, faule akumulowane, czerwona kartka; składy `skladZastepczyFP`, numery 1–5 (bramkarz „1”). `dyscyplina` to `profilDyscypliny3d` z obiektem gospodarza (`obiektDruzyny` → `stadionFP`).
+- Wynik sceny = wynik ligi (kontrola w sekcji 100).
+- `ui/futsalPlaza/Mecz3DFP.tsx`: przycisk „Obejrzyj mecz w 3D” w panelu hali i plaży (ostatni mecz drużyny osoby, `engine/futsalPlaza.ostatniMeczFP`). Scena na pełnym ekranie zamyka się po meczu albo przyciskiem.
+- `StadionFP.tablica` ma podpis jak Stadion3D: 6. argument to wynik serii karnych, a okres przeszedł na 8. miejsce.
+- Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs` (harness `harnessHali.tsx`), pliki w `scripts/regresja/zrzuty_sesja3/mecz3d/`.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

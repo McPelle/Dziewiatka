@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// Zrzuty meczu hali i plaży w nowej scenie 3D (sesja 3, na wzór scripts/mecz3d/zrzuty.mjs sesji 4): harnessHali.tsx + Chromium.
+//   node scripts/futsalPlaza3d/zrzutHali.mjs [--wyj scripts/regresja/zrzuty_sesja3/mecz3d]
+// Każdy zrzut: 1600×1600 JPG (okno 800×800 przy DPR 2), plus sekwencja klatek jako jeden arkusz JPG (< 1 MB).
+import fs from "node:fs"; import path from "node:path"; import http from "node:http";
+import * as esbuild from "esbuild";
+import { playwright, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
+const TU = path.dirname(new URL(import.meta.url).pathname), GRA = path.resolve(TU, "../..");
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const WYJ = path.resolve(GRA, arg("--wyj", "scripts/regresja/zrzuty_sesja3/mecz3d"));
+fs.mkdirSync(WYJ, { recursive: true });
+const H = path.join(process.env.TMPDIR || "/tmp", "hala3d-harness"); fs.mkdirSync(H, { recursive: true });
+const stub = { name: "stub", setup(b) {
+  b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));
+  b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
+  b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" }));
+} };
+await esbuild.build({ entryPoints: [path.join(TU, "harnessHali.tsx")], bundle: true, outfile: H + "/harness.js", format: "iife", plugins: [stub], nodePaths: [GRA + "/node_modules"],
+  loader: { ".png": "file", ".webp": "file", ".jpg": "file", ".ttf": "file", ".glb": "file", ".mp3": "file", ".ogg": "file" }, assetNames: "a/[name]-[hash]",
+  define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: !process.env.PROFIL, jsx: "automatic", charset: "utf8", logLevel: "error",
+  resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
+fs.writeFileSync(H + "/index.html", '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#0b1622;overflow:hidden"><div id="root" style="position:absolute;inset:0"></div><script src="harness.js"></script></body></html>');
+if (fs.existsSync(GRA + "/public3d")) fs.cpSync(GRA + "/public3d", H + "/3d", { recursive: true });
+const typy = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".ttf": "font/ttf" };
+const srv = http.createServer((q, r) => { const p = path.join(H, decodeURIComponent(q.url.split("?")[0].split("#")[0])); const f = fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(H, "index.html"); r.writeHead(200, { "content-type": typy[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/index.html`;
+const pw = playwright();
+const b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
+const bledy = [];
+async function strona(hash, ua, vp = { width: 956, height: 440 }) {
+  const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, userAgent: ua, hasTouch: true });
+  const p = await c.newPage(); p.on("pageerror", (e) => { bledy.push(String(e).slice(0, 200)); if (process.env.GLOSNO) console.log("  [stos]", (e.stack ?? "").slice(0, 900)); }); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
+  await p.addInitScript((fps) => { localStorage.setItem("dz_fps", fps ? "1" : "0"); localStorage.setItem("dz_renderer", "webgl"); }, hash.includes("fps=1"));
+  p.on("console", (m) => { if (process.env.GLOSNO) console.log("  [konsola]", m.type(), m.text().slice(0, 300)); });
+  await p.goto(URL0 + "#" + hash);
+  try { await p.waitForFunction(() => !!window.__rdzen, null, { timeout: Number(process.env.START_MS || 150000) }); }
+  catch (e) { await p.screenshot({ path: path.join(H, "blad.png") }); console.log("BŁĘDY:", bledy); throw e; }
+  return { p, c };
+}
+const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+for (const d of ["futsal", "plaza"]) {
+  const { p, c } = await strona(`hala=${d}&tempo=1`, ua);
+  await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(Number(process.env.CZEKAJ_MS || 20000));
+  const f = path.join(WYJ, `mecz3d_${d}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 78 }); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB");
+  await c.close();
+}
+console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony");
+await b.close(); srv.close();

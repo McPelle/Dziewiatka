@@ -11,6 +11,8 @@ import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
 import { Obiekt3DFP } from "./Obiekt3DFP";
+import { Mecz3DFP } from "./Mecz3DFP";
+import { ostatniMeczFP } from "../../engine/futsalPlaza";
 import { HerbFP } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
@@ -102,6 +104,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         </Sekcja>
       ) : null}
       {x.obiekt ? <Obiekt3D obiekt={x.obiekt} styl={styl} /> : null}
+      {x.relacja ? <Mecz3DFP s={s} mecz={ostatniMeczFP(s, zid, d)} /> : null /* 2.1.20: mecz w nowej scenie 3D w prawdziwej hali / na arenie */}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} prof={x.liga ? profilOprawyFP({ dysc: d, poziom: x.liga.poziom ?? 1, nazwa: x.liga.nazwa, faza: "liga" }) : undefined} /> : null}
       {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
       <Sekcja tytul={x.dlaczego.gra ? "Asystent przepisów: może grać" : "Asystent przepisów: dlaczego nie gra?"} ikona="❓" styl={styl}>

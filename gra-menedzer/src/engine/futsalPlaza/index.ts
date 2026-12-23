@@ -1,7 +1,7 @@
 // Futsal i piłka plażowa (2.0.6 B) — czynny piłkarz w drugiej dyscyplinie. Jeden silnik dla obu trybów.
 export { futsalPlazaDnia, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, ocenaDyscypliny, type FlagiDniaFP } from "./dzien";
 export { poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, uprawnienie, klauzula, sekcjaFutsalu, decyzjaKlubuAI, NAZWA_DYSC } from "./zgoda";
-export { widokFP, zasadyFPDoUI, historiaFP, type WidokFP } from "./widok";
+export { widokFP, zasadyFPDoUI, historiaFP, ostatniMeczFP, type WidokFP } from "./widok";
 export { minutaFP, skladZastepczyFP, STRZALY_FP, type MinutaFP } from "./minutaFP"; // 2.1.19: minuta meczu hali i plaży dla sceny 3D (sesja 4)
 export { planRelacjiFP, type PlanRelacjiFP } from "./relacja";
 export { ligaFP, symulujMecz, tabelaFP, CZERWONA_FP, FAULE_FP } from "./liga";

@@ -903,3 +903,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Wywołanie startZHali przy montażu MeczGrany3D (sesja 4) — kod obu sesji nie jest jeszcze na mojej gałęzi.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Mecz hali i plaży w nowej scenie 3D (MeczGrany3D sesji 4) w prawdziwym obiekcie gospodarza (2.1.20, KONTROLA 119)
+- **Zrobione:** scenaMeczuFP, Mecz3DFP (przycisk w PanelHaliPlazy), ostatniMeczFP, podpis tablicy StadionFP zgodny ze Stadion3D, harness i skrypt zrzutów. Zrzuty: futsal — hala z trybunami, bandami LED i bramkami, wynik zgodny; plaża — arena z trybunami i morzem, kadr powtórki gola.
+- **Źródło:** przepisy jak w profilu dyscypliny (Przepisy 1–7, 4 — stroje).
+- **Model gry:** numery 1–5 w składzie zastępczym; ustawienie 1-2-1 (sesja 4).
+- **Ryzyka:** Obraz hali jest prześwietlony (ekspozycja sceny 11 × 11 w hali — do uzgodnienia z sesją 4). Na plaży kadr powtórki jest nisko i daleko. Opcje stroju (modelPostaci: boso / IC) musi odczytać scena sesji 4 przy stworzModel.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
