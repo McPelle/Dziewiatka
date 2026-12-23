@@ -6,6 +6,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { startujScene } from "../three/renderer/scenaZywa";
 import { lekkaGrafika } from "../three/Stadion3DWidok";
 import { uproscMaterialy } from "../three/stadion3d";
@@ -22,14 +26,20 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
       r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); r.setSize(W(), H()); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; // jasny, czysty obraz (wzorzec Gra B)
       const scena = new THREE.Scene(); scena.background = new THREE.Color(obiekt.dysc === "futsal" ? 0x1b263b : 0x87ceeb);
       if (obiekt.dysc !== "futsal") { scena.add(new THREE.HemisphereLight(0xdfefff, 0x8a7656, 1.0)); const sl = new THREE.DirectionalLight(0xfff4e0, 2.6); sl.position.set(30, 28, 22); if (!lekka) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; sl.castShadow = true; sl.shadow.mapSize.set(2048, 2048); const sc = sl.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 40; sc.bottom = -40; sc.far = 150; sl.shadow.bias = -0.0005; sl.shadow.normalBias = 0.03; } scena.add(sl); } // słońce z cieniami (areny) // hala ma własne oprawy (hala3d.ts)
-      const zb = zbudujObiektFP(obiekt, lekka).scena; scena.add(zb); const mg = zb.userData.mgla as { kolor: number; blisko: number; daleko: number } | undefined; if (mg) scena.fog = new THREE.Fog(mg.kolor, mg.blisko, mg.daleko); // perspektywa powietrzna (areny) if (lekka) uproscMaterialy(scena);
+      const zb = zbudujObiektFP(obiekt, lekka).scena; scena.add(zb); const mg = zb.userData.mgla as { kolor: number; blisko: number; daleko: number } | undefined; if (mg) scena.fog = new THREE.Fog(mg.kolor, mg.blisko, mg.daleko); /* perspektywa powietrzna (areny) */ if (lekka) uproscMaterialy(scena);
       const cam = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 1200);
-      let raf = 0, t = 0, ost = performance.now();
+      // wspólny łańcuch obrazu meczu (Mecz3D): bloom świateł i band LED (hala — parametry nocne, arena — dzienne), OutputPass; lekka — bez
+      const hala = obiekt.dysc === "futsal"; const gl = r as THREE.WebGLRenderer;
+      const composer = !lekka && gl.capabilities?.isWebGL2 ? new EffectComposer(gl, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 })) : null;
+      if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), hala ? 0.35 : 0.2, 0.6, hala ? 0.93 : 0.97) /* parametry obrazu TV z Mecz3D (tvObraz): kwitną światła i LED, nie podłoga */); composer.addPass(new OutputPass()); }
+      let raf = 0, t = 0, ost = performance.now(), nk = 0;
       const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); if (!sz.czyRysowac(n)) { ost = n; return; } t += Math.min(0.05, (n - ost) / 1000); ost = n;
-        const R = Math.max(obiekt.dl, obiekt.szer) * 0.9; cam.position.set(Math.cos(t * 0.15) * R, 14, Math.sin(t * 0.15) * R); cam.lookAt(0, 0, 0); sz.klatka(scena, cam); };
+        if (hala) { cam.position.set(Math.sin(t * 0.12) * obiekt.dl * 0.3, 5.6, obiekt.szer / 2 + 5); cam.lookAt(0, 1.8, -4); } // kamera TV znad ławek (wewnątrz hali)
+        else { const R = Math.max(obiekt.dl, obiekt.szer) * 1.1; cam.position.set(Math.cos(t * 0.15) * R, 16, Math.sin(t * 0.15) * R); cam.lookAt(0, 0, 0); }
+        if (composer && ++nk > 30) { composer.render(); sz.poKlatce(); } else sz.klatka(scena, cam); }; // pierwsze klatki: kompilacja shaderów w tle (scenaZywa)
       raf = requestAnimationFrame(petla);
-      const resize = () => { r.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }; window.addEventListener("resize", resize);
-      return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+      const resize = () => { r.setSize(W(), H()); composer?.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }; window.addEventListener("resize", resize);
+      return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena, composer ?? undefined); };
     }, () => setBrak(true));
   }, [obiekt.nazwa, obiekt.dl, obiekt.szer, obiekt.dysc, obiekt.pojemnosc]);
   return (

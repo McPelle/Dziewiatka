@@ -1,0 +1,23 @@
+// 2.1.19 (sesja 3) — hala / arena jako „stadion” wspólnego potoku meczu 3D: ten sam kształt co Stadion3D (ui/three/stadion3d.ts), żeby mecz
+// futsalu i beach soccera szedł przez Mecz3D (gracze, kamera TV, oprawa, fizyka piłki i siatek — sesja 4) z różnicami wyłącznie z Przepisów
+// i obiektu. Właściciel Mecz3D podpina: zamiast zbudujStadion(...) → stadionFP(obiekt, lekka) dla meczów hali / plaży.
+import * as THREE from "three";
+import { zbudujObiektFP, type Obiekt } from "./obiekt3dBudowa";
+
+export interface StadionFP {
+  grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[];
+  /** czas [s], emocje 0..1 (gol, akcja) — ruch tłumu we wspólnym shaderze */ aktualizuj: (t: number, emocje: number) => void;
+  /** tablica wyników: skróty, wynik, minuta (futsal — zegar 20:00 w dół; plaża — 12:00 tercji) */ tablica: (dom: string, gosc: string, gd: number, gg: number, min: number, okres?: number) => void;
+  /** mgiełka areny (scene.fog) i cienie słońca — do ustawienia przez scenę meczu */ mgla?: { kolor: number; blisko: number; daleko: number }; cienie: boolean;
+  /** wymiary pola gry (Przepis 1) */ boisko: { dl: number; szer: number; dysc: "futsal" | "plaza" };
+}
+export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
+  const { scena } = zbudujObiektFP(o, lekka); const sub = scena.getObjectByName(o.dysc === "futsal" ? "halaFP" : "arenaFP");
+  const kibice = scena.getObjectByName("kibiceFP") as THREE.InstancedMesh | undefined; const siatki: THREE.Mesh[] = []; const reflektory: THREE.Object3D[] = [];
+  scena.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.name === "siatka") siatki.push(x as THREE.Mesh); if ((x as THREE.Light).isLight && !(x as THREE.HemisphereLight).isHemisphereLight) reflektory.push(x); });
+  const emocje = (sub?.userData.emocje as ((e: number) => void) | undefined) ?? (() => undefined); const rysuj = sub?.userData.tablica as ((d: string, g: string, a: number, b: number, c: string, k?: number) => void) | undefined;
+  const lim = o.dysc === "futsal" ? 20 : 12; // minuty okresu: futsal 2 × 20 (Przepis 7), plaża 3 × 12 (Przepis 7)
+  return { grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, aktualizuj: (_t, e) => emocje(e),
+    tablica: (d, g, a, b, min, k) => { const pozost = Math.max(0, lim - (min % lim)); rysuj?.(d, g, a, b, `${String(Math.floor(pozost)).padStart(2, "0")}:00`, k ?? 1 + Math.floor(min / lim)); },
+    mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc } };
+}

@@ -461,6 +461,12 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Hala: banery 1,6 × 3,5–5 m z fałdami (barwy + nazwa miasta, bez herbów), wstęga LED nad trybuną naprzeciw ławek (marki fikcyjne), podświetlone znaki „WYJŚCIE” nad drzwiami (oznakowanie dróg ewakuacyjnych — przepisy ppoż.; rysunek wg PN-EN ISO 7010 E001 — MODEL), mapa światła podłogi (plamy pod oprawami, zacienienie pod trybunami i przy ścianach — MODEL), światło skierowane na boisko (rozproszone 0,8, reflektory mocniejsze, górne ściany ciemniejsze).
 - Porównanie z klatkami Gra B — pary w scripts/regresja/zrzuty_sesja3/etap6/README.md (klatki nie trafiają do repozytorium).
 
+### Wspólny potok meczu 3D (2.1.19, etap 7)
+- `stadionFP.ts` — hala / arena w kształcie `Stadion3D` (grupa, kibice, siatki, reflektory, `aktualizuj(t, emocje)` — ruch tłumu, `tablica(dom, gosc, gd, gg, min)` — zegar 20:00 futsalu / 12:00 tercji plaży, Przepis 7 obu dyscyplin), mgła i cienie dla sceny meczu: mecz futsalu i beach soccera może iść przez Mecz3D (gracze, kamera TV, oprawa, fizyka piłki i siatek — sesja 4) bez osobnej uproszczonej wersji.
+- Podgląd obiektu (`Obiekt3DFP`): ten sam łańcuch obrazu co Mecz3D (EffectComposer, MSAA, UnrealBloom z parametrami obrazu TV — hala jak noc, arena jak dzień, OutputPass), kamera TV wewnątrz hali (wcześniej krążyła poza budynkiem), przywrócone upraszczanie materiałów w lekkiej grafice.
+- `tablicaFP.ts` — tablica wyników przerysowywana przy zmianie.
+- Niebo areny: mapowanie tonów i sRGB w shaderze (zgodnie z łańcuchem), barwy przy horyzoncie; tłum lekkiej grafiki rozłożony po wszystkich trybunach.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -543,3 +543,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** cienie i gęsty piasek — koszt na słabych telefonach (lekka grafika: bez cieni); szczegółowość kibiców — moduł sesji 5.
 - **Zgodność z WSPOLNE_ZASADY:** D15/D16 — porównanie z Gra B obok siebie przed wysłaniem (pary w README).
 - **Commit:** commit z kodem punktu w tytule
+
+## Hala i arena we wspólnym potoku meczu: łańcuch obrazu (bloom TV, OutputPass), adapter stadionFP (kształt Stadion3D), tablica wyników, poprawki barw nieba
+- **Zrobione:** stadionFP.ts, tablicaFP.ts, łańcuch obrazu w Obiekt3DFP, kamera TV w hali, naprawione upraszczanie materiałów (lekka), niebo (tonemapping + sRGB), rozkład tłumu w lekkiej, gęstsze morze w lekkiej; parytet zielony.
+- **Źródło:** Mecz3D (parametry bloom obrazu TV), Futsal i Beach Soccer LotG Przepis 7 (czas gry).
+- **Model gry:** —
+- **Ryzyka:** podpięcie stadionFP w Mecz3D należy do sesji 4 (zgłoszone); siatkaTkanina / podepnijTkaniny i lawkaRezerwowych3d nie są jeszcze w tej gałęzi — podepnę po scaleniu.
+- **Zgodność z WSPOLNE_ZASADY:** jeden potok obrazu dla trzech dyscyplin (zasada sesji głównej).
+- **Commit:** commit z kodem punktu w tytule

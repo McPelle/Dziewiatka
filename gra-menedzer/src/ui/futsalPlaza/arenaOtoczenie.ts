@@ -12,7 +12,7 @@ const plotno = () => typeof document !== "undefined";
 
 /** Morze od linii brzegu `zBrzeg` w stronę −z. Animacja fal przez uniform czasu (onBeforeRender). */
 export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lekka: boolean, jezioro = false) {
-  const dl = 1400, gl = 650; const geo = new THREE.PlaneGeometry(dl, gl, lekka ? 40 : 220, lekka ? 20 : 110); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, zBrzeg - gl / 2);
+  const dl = 1400, gl = 650; const geo = new THREE.PlaneGeometry(dl, gl, lekka ? 90 : 220, lekka ? 45 : 110); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, zBrzeg - gl / 2);
   const mat = new THREE.ShaderMaterial({ transparent: false, fog: false,
     uniforms: { czas: { value: 0 }, slonce: { value: slonce }, brzeg: { value: zBrzeg }, gleboka: { value: new THREE.Color(jezioro ? 0x1f4a52 : 0x0f3d5c) }, plytka: { value: new THREE.Color(jezioro ? 0x3d6b5f : 0x2a8a8c) },
       niebo: { value: new THREE.Color(0x8fbbe0) }, horyzont: { value: new THREE.Color(MGLA.kolor) }, sila: { value: jezioro ? 0.35 : 1 } },

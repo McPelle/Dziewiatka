@@ -17,6 +17,7 @@ import { materialNawierzchni } from "./nawierzchnia3d";
 import type { ProjektAreny } from "./generatorObiektow";
 import { MGLA, morze, molo, drzewa, maszt, namiot } from "./arenaOtoczenie";
 import { tlumFP, type MiejsceKibica } from "./tlumFP";
+import { teksturaTablicy } from "./tablicaFP";
 const materialPlazy = (dl: number, sz: number) => materialNawierzchni("plaza", dl, sz, true);
 
 export const ARENA = { podest: 0.8, wznios: 0.4, odLinii: { bok: 4, koniec: 5 }, banda: { od: 1, wys: 1, dl: 4 }, siatkaZaBramka: 6, rura: 0.024, rzedyMaks: 14 };
@@ -31,16 +32,19 @@ const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 
 function nieboIMorze(g: THREE.Group, P?: ProjektAreny) {
   const sl = P?.otoczenie.niebo.slonce ?? 0.6, ch = P?.otoczenie.niebo.chmury ?? 0.3; const kier = new THREE.Vector3(0.45, 0.25 + sl * 0.5, -0.6).normalize();
   const niebo = new THREE.Mesh(new THREE.SphereGeometry(520, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
-    uniforms: { gora: { value: new THREE.Color(0x2f76cf) }, dol: { value: new THREE.Color(MGLA.kolor) }, slonce: { value: kier }, chmury: { value: ch } },
+    uniforms: { gora: { value: new THREE.Color(0x1f5fc4) }, dol: { value: new THREE.Color(0x8fbbe6) }, slonce: { value: kier }, chmury: { value: ch } },
     vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: `uniform vec3 gora; uniform vec3 dol; uniform vec3 slonce; uniform float chmury; varying vec3 p;
       float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
       float fbm(vec2 q){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n(q); q *= 2.03; a *= 0.5; } return s; }
-      void main(){ float t = pow(clamp(p.y, 0.0, 1.0), 0.45); vec3 c = mix(dol, gora, t);
+      void main(){ float t = pow(clamp(p.y, 0.0, 1.0), 0.32); vec3 c = mix(dol, gora, t);
         float d = max(dot(p, slonce), 0.0); c += vec3(1.0, 0.92, 0.75) * (pow(d, 900.0) * 6.0 + pow(d, 12.0) * 0.25); // tarcza i poświata słońca
         if (p.y > 0.0) { vec2 q = p.xz / (p.y + 0.15) * 1.6; float cl = smoothstep(1.0 - chmury, 1.25 - chmury * 0.6, fbm(q)); c = mix(c, vec3(0.97) - 0.18 * fbm(q * 2.1 + 3.0), cl * smoothstep(0.0, 0.15, p.y)); } // chmury
-        gl_FragColor = vec4(c, 1.0); }` }));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` })); // barwy liniowe → mapowanie tonów i sRGB jak wszystkie materiały (zgodnie z łańcuchem OutputPass)
   niebo.name = "niebo"; g.add(niebo);
 }
 
@@ -86,7 +90,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
     for (let t = -dl / 2; t <= dl / 2 + 1e-6; t += 2) rury.push([f(t, -0.05, y0), f(t, -0.05, y0 + 1.0)]);
   }
   { const RK = los(hash(o.nazwa) ^ 0x7c1c); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3); // kibice — wspólny tłum 3D
-    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
   const im = new THREE.InstancedMesh(geoK, new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.4 }), mac.length); mac.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, kolI[i]); }); if (im.instanceColor) im.instanceColor.needsUpdate = true; im.name = "krzeselkaAreny"; g.add(im);
   { const geo = new THREE.CylinderGeometry(ARENA.rura, ARENA.rura, 1, lekka ? 6 : 10); const imR = new THREE.InstancedMesh(geo, mRura, rury.length); const up = new THREE.Vector3(0, 1, 0);
     rury.forEach(([a, c], i) => { const d = c.clone().sub(a); const m = new THREE.Matrix4().compose(a.clone().add(c).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()), new THREE.Vector3(1, d.length(), 1)); imR.setMatrixAt(i, m); });
@@ -120,10 +124,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
     for (const dx of [-3, 3]) for (const dz of [-0.5, 1]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.1, 10), mRura); s.position.set(k * 6.6 + dx, 1.05, zL + 0.3 + dz); g.add(s); } }
   const blat = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.04, 0.8, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 })); blat.position.set(0, 0.85, S / 2 + 2.4); g.add(blat);
   for (const [dx, dz] of [[-1.1, -0.35], [1.1, -0.35], [-1.1, 0.35], [1.1, 0.35]]) { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.95, 10), mRura); n2.position.set(dx, 0.4, S / 2 + 2.4 + dz); g.add(n2); }
-  const tw = (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = 1024; c.height = 384; const x = c.getContext("2d")!;
-    x.fillStyle = "#07090c"; x.fillRect(0, 0, 1024, 384); x.fillStyle = "#ffb000"; x.font = "bold 150px monospace"; x.textAlign = "center"; x.fillText("12:00", 512, 170);
-    x.fillStyle = "#ff3b30"; x.font = "bold 170px monospace"; x.fillText("0", 170, 340); x.fillText("0", 854, 340); x.fillStyle = "#9fe870"; x.font = "bold 60px monospace"; x.fillText("1", 512, 330);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const TB = teksturaTablicy("12:00"); const tw = TB.tex; g.userData.tablica = TB.rysuj;
   const xT = L / 2 + 6, zT = -(S / 2 + 3);
   const tab = new THREE.Mesh(new RoundedBoxGeometry(4.2, 1.7, 0.25, 2, 0.04), new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.5 })); tab.position.set(xT, 4.2, zT); tab.rotation.y = -Math.PI / 4; g.add(tab);
   const ekr = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.5), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tw ?? undefined, emissiveIntensity: 1.4 })); ekr.position.copy(tab.position).add(new THREE.Vector3(-Math.SQRT1_2, 0, Math.SQRT1_2).multiplyScalar(0.13)); ekr.rotation.y = -Math.PI / 4; g.add(ekr);

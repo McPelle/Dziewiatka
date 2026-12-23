@@ -16,6 +16,7 @@ import { MIEJSCE } from "../three/trybuny3d";
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import type { ProjektHali } from "./generatorObiektow";
 import { tlumFP, type MiejsceKibica } from "./tlumFP";
+import { teksturaTablicy } from "./tablicaFP";
 
 export const HALA = {
   strefa: { min: 1.5, konce: 3, lawki: 4.5, bok: 3 }, // m od linii; min — PZPN; reszta — MODEL (≥ min)
@@ -118,7 +119,7 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   }
   { // kibice (wspólny tłum 3D gry) — zapełnienie i barwy z ziarna hali (MODEL; frekwencja meczu — silnik H35, do podpięcia w widoku meczu)
     const RK = los(W.ziarno ^ 0x7c1b); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3);
-    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, 0.5 + RK() * 0.4, lekka); if (tl.siatka) g.add(tl.siatka); }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, 0.5 + RK() * 0.4, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
   if (poz.length) { const im = new THREE.InstancedMesh(geoK, mKrz, poz.length); im.name = "krzeselkaHali"; poz.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, kol[i]); }); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; g.add(im); }
   // ——— ściany: cokół (maty ochronne z listwą albo deska odbojowa), okładzina górna (pionowa / pozioma / kaseton), okna (pas górny)
   const tekst = (w: number, h: number, rys: (x: CanvasRenderingContext2D) => void) => { if (!plotno) return null; const c = document.createElement("canvas"); c.width = w; c.height = h; rys(c.getContext("2d")!); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.anisotropy = 8; return t2; };
@@ -188,9 +189,7 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   g.add(new THREE.HemisphereLight(0xf2f6ff, 0x6f675c, 0.8)); /* światło rozproszone słabsze — boisko jaśniejsze od otoczenia (wzorzec obrazu) */ const lx = (B?.luxy ?? 1200) / 1200; // LED ~5000 K — chłodne, jasne światło hali (wzorzec obrazu: Gra B)
   for (const [x, z] of [[-L / 4, -S / 4], [L / 4, -S / 4], [-L / 4, S / 4], [L / 4, S / 4]]) { const s = new THREE.SpotLight(0xf6f8ff, 560 * Math.max(0.6, Math.min(1.5, lx)), H * 3, Math.PI / 3.4, 0.7, 2); s.position.set(x, H - 0.5, z); s.target.position.set(x, 0, z); g.add(s, s.target); }
   // ——— tablica: ścienna albo kostka wideo nad środkiem (większe areny)
-  const tw = tekst(1024, 384, (x) => { x.fillStyle = "#07090c"; x.fillRect(0, 0, 1024, 384); x.fillStyle = "#ffb000"; x.font = "bold 150px monospace"; x.textAlign = "center"; x.fillText("20:00", 512, 170);
-    x.fillStyle = "#ff3b30"; x.font = "bold 170px monospace"; x.fillText("0", 170, 340); x.fillText("0", 854, 340); x.fillStyle = "#9fe870"; x.font = "bold 60px monospace"; x.fillText("1", 512, 330); });
-  if (tw) { tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping; tw.colorSpace = THREE.SRGBColorSpace; }
+  const TB = teksturaTablicy("20:00"); const tw = TB.tex; g.userData.tablica = TB.rysuj; // przerysowanie przy zmianie wyniku / czasu
   const mEkr = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tw ?? undefined, emissiveIntensity: 1.4 }); const mObTab = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.5 });
   if ((B?.tablica ?? "scienna") === "kostka" && H >= 11) { const yk = H - 1.6; // kostka wideo pod dachem — tylko w wysokich halach const k = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.4, 4.4, 2, 0.06), mObTab); k.position.set(0, yk, 0); g.add(k);
     for (let i = 0; i < 4; i++) { const e = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.1), mEkr); const a = (i * Math.PI) / 2; e.position.set(Math.sin(a) * 2.21, yk, Math.cos(a) * 2.21); e.rotation.y = a; g.add(e); }
