@@ -605,3 +605,11 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   RESPECT, Polska, Holandia); towarzyski po (bez flag organizatora); EURO po (… Polska, Hiszpania). Oprawa TV 1029/1029, P3 76/76, tsc.
 - Uwaga (nie mój obszar): EURO 2028 w scenariuszu gra się na stadionie klubu z Polski, a gospodarzami są Wielka Brytania i Irlandia
   (obiekt meczu kadr wybiera scena).
+
+## #74 hala i plaża w 3D (poziom podstawowy): `MostOprawyFP` w ui/transmisja/most3d.tsx
+- Ten sam most co 11 × 11: belka ligi halowej / plażowej (`BelkaHalowaTV` — wynik, okres, czas czystej gry, faule akumulowane,
+  time-out wg `profilOprawyFP` sesji 3) w barwach `oprawaRozgrywekFP`, zamiast tabelki HUD (`mostOprawyAktywny()`); napisy pod belką:
+  RZUT KARNY (zdarzenie 3D, co najmniej co 20 s) i TIME-OUT · DRUŻYNA (zmiana znacznika w tablicy). Spalonego w futsalu i piłce
+  plażowej nie ma — brak napisu. Realizacja bez plansz (planszaSkladu „brak”) — bez napisów.
+- KONTROLA `zrzuty_sesja7/most3d_hala_plaza.jpg` (MeczGrany3D, źródło próbne hali sesji 4): futsal — belka z faulami 3/5, karny,
+  time-out (znacznik T); plaża — belka tercji bez fauli, karny. Podpięcie w Mecz3DFP — sesja 3 (wiadomość z sygnaturą). tsc czysto.
