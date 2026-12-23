@@ -119,7 +119,7 @@ import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTlaZDna, postacMeczu, postacSwiata } from "../../engine/budowaGra";
 import { dnaKibicaMiejsca, dnaSedziegoZapasowego, ludzieStadionu, osobyGrupy, osobaMeczu, postawaPolicji, type OsobaMeczu } from "../../engine/ludzieMeczu"; // 2.1.18: ludzie meczu z rejestru stadionu i miasta (stałe DNA, charakter, zachowanie)
 import { zbudujMaskotke, type Maskotka3D } from "./maskotka3d"; // 2.1.18: maskotka klubu (własny projekt)
-import { zbudujKonia, type Kon3D } from "./kon3d";
+import { ustawRendererKoni, zbudujKonia, type Kon3D } from "./kon3d";
 import { posadzOsobe, SIAD_KRZESLO } from "./posadzOsobe"; // 2.1.19: loża VIP — siad niezależny od klipu // 2.1.18: policja konna
 import { zapewnijLudziKlubu } from "../../engine/ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata (stewardzi, policja, gniazdowi, ultrasi, fotoreporter) — starzeją się co sezon // budowa ciała osób w 3D (sylwetka3d)
 import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
@@ -199,7 +199,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const el = host.current as unknown as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { onBlad(); return; }
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { onBlad(); return; } ustawRendererKoni(renderer); // 2.1.20: KTX2 modelu konia
     podepnijDiagnostyke(renderer, "mecz");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2));
@@ -776,7 +776,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const konni: { kon: Kon3D; jezdziec: Postac; baza: THREE.Vector3 }[] = [];
     for (let i = 0; i < otoP.konni; i++) {
       const om = osobaMeczu(s, m.dom.klubId, "konny", i), os = postacMeczu(om);
-      const kon = zbudujKonia(om.dna, { ultra: !ust.lekka });
+      const kon = zbudujKonia(om.dna, { rozdzielczosc: ust.lekka ? 2048 : 4096 }); // 4K: profil najwyższy; lekki — 2048
       const j = postacOsoby("policjant", os.osoba, { ...wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i, lekka: ust.lekka }, false); j.g.userData.lm = om;
       j.poza = "siedzi"; j.pozaT = 999; kon.siodlo.add(j.g); // 2.1.19: jeździec w siodle konia (punkt siedziska z modelu konia; dosiad nakładany po animacji)
       const x = DL / 2 - 13 - i * 2.6, z = -SZ / 2 - 6.2;

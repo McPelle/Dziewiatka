@@ -3353,29 +3353,35 @@ async function sekcja81LudzieMeczu() {
   const pr = MASKOTKI.map((n) => projektMaskotki(n, ["#c8102e", "#ffffff"]));
   ok(pr.length === MASKOTKI.length && pr.every((x) => /^#[0-9a-f]{6}$/i.test(x.futro)) && /zbudujMaskotke\(/.test(M3) && /zbudujKonia\(/.test(M3) && /postacOsoby\("strazak"/.test(M3), `maskotka 3D (${pr.length} zwierząt z kreatora: ${[...new Set(pr.map((x) => x.glowa))].join(", ")}), koń policji konnej i strażacy w scenie meczu`);
   // ——— 2.1.19 ———
-  console.log("   — 2.1.19: koń policji konnej (anatomia, rząd, ruch, LOD, źródło 4K), wyjazdowicze gości, ludzie przy stadionie, eskorta, loża VIP, sędziowie zapasowi, rotacja L4");
+  console.log("   — 2.1.19/2.1.20: koń policji konnej (model z Blendera: anatomia, szkielet, klipy, KTX2), wyjazdowicze gości, ludzie przy stadionie, eskorta, loża VIP, sędziowie zapasowi, rotacja L4");
   const K3 = await import("../../src/ui/three/kon3d");
+  // 2.1.20: koń z Blendera (scripts/kon3d) — sprawdzamy plik glb (JSON chunk) i kod wczytywania
+  const KM = await import("../../src/ui/three/zasoby/konModel");
+  const glbJson = (plik: string) => { const b = fs.readFileSync(path.join("public3d", plik.replace(/^3d\//, ""))); const n = b.readUInt32LE(12); return { j: JSON.parse(b.subarray(20, 20 + n).toString("utf8")), bajty: b.length }; };
+  const G4 = glbJson(KM.KON_4K), G2 = glbJson(KM.KON_2K), J = G4.j as { nodes: { name?: string; mesh?: number }[]; skins?: { joints: number[] }[]; animations?: { name: string; channels: unknown[] }[]; materials?: { name: string }[]; meshes?: { name: string; primitives: { attributes: Record<string, number>; indices?: number; material?: number }[] }[]; accessors: { count: number }[]; images?: { mimeType?: string }[]; extensionsUsed?: string[] };
+  const kosci = new Set((J.skins?.[0]?.joints ?? []).map((i) => J.nodes[i].name)), klipy = new Set((J.animations ?? []).map((a) => a.name)), matK = new Set((J.materials ?? []).map((m) => m.name));
+  const wymKosci = ["miednica", "grzbiet", "klatka", "szyja1", "szyja3", "glowa", "ucho_L", "ogon1", "ogon6", ...["L", "P"].flatMap((L) => ["lopatka", "ramie", "przedramie", "nadpecie", "pecina", "kopyto", "udo", "podudzie", "nadpecieT", "pecinaT", "kopytoT"].map((k) => `${k}_${L}`))];
+  ok(wymKosci.every((k) => kosci.has(k)) && ["stoi", "stoiOdciazona", "step", "glowa", "ogon", "uszy"].every((k) => klipy.has(k)), `koń: szkielet ${kosci.size} kości (kręgosłup, szyja, łeb, uszy, ogon, wszystkie stawy 4 nóg) i klipy: ${[...klipy].join(", ")}`);
+  const iS = (J.materials ?? []).findIndex((m) => m.name === "siersc"), cialoM = (J.meshes ?? []).find((m) => m.primitives.some((p) => p.material === iS)); let troj4 = 0; for (const m of J.meshes ?? []) for (const pr of m.primitives) troj4 += (pr.indices !== undefined ? J.accessors[pr.indices].count : 0) / 3;
+  ok(!!cialoM && cialoM.primitives.length === 1 && "COLOR_0" in cialoM.primitives[0].attributes && "JOINTS_0" in cialoM.primitives[0].attributes && ["siersc", "wlos", "czaprak", "skora", "metal", "owijka", "odblask", "oko"].every((m) => matK.has(m)) && troj4 < 90000,
+    `koń: JEDNA gładka siatka ciała (skóra na szkielecie, maski sierści w kolorach wierzchołków), grzywa/ogon z pasm, rząd; ${Math.round(troj4)} trójkątów`);
+  ok((J.extensionsUsed ?? []).includes("KHR_texture_basisu") && (J.extensionsUsed ?? []).includes("EXT_meshopt_compression") && (J.images ?? []).every((i) => i.mimeType === "image/ktx2") && G4.bajty > G2.bajty && G4.bajty < 16e6,
+    `koń: tekstury KTX2 (BasisU) + siatki meshopt; 4K ${(G4.bajty / 1e6).toFixed(1)} MB, 2K ${(G2.bajty / 1e6).toFixed(1)} MB`);
+  const rz = czytaj("scripts/kon3d/rzezba.py") + czytaj("scripts/kon3d/kon.py") + czytaj("scripts/kon3d/buduj.sh");
+  ok(/marching_cubes/.test(rz) && /bake\(type='NORMAL'/.test(rz) && /bake\(type='AO'/.test(rz) && /KON_TEKSTURY', '4096'|KON_TEKSTURY:-4096/.test(rz) && /gltfpack/.test(rz) && !/Mixamo|\.fbx|import_scene\.(gltf|fbx)|wm\.(append|link)/.test(rz),
+    "koń: skrypt w repo (rzeźba SDF → Blender headless: wypalenie normalnych i AO 4096, szkielet, klipy → gltfpack); własna geometria — bez importu cudzych modeli");
+  ok(/wagi_ze_skory/.test(rz) && /kontrola_przylegania/.test(rz) && /DATA_TRANSFER/.test(rz), "rząd przylega do ciała w każdym ruchu: wagi przeniesione ze skóry, kontrola przylegania w pozach wszystkich klipów przy budowie");
   const kon = K3.zbudujKonia(LM.osobaMeczu(zs, dom, "konny", 0).dna, { ultra: true }), kon2 = K3.zbudujKonia(LM.osobaMeczu(zs, dom, "konny", 0).dna, { ultra: true });
-  const czesci = ["cialo", "szyja", "leb", "ogon", "siodlo"].filter((n) => !!kon.g.getObjectByName(n));
-  let siatki = 0, troj = 0; kon.g.traverse((o) => { const m = o as import("three").Mesh; if (m.isMesh) { siatki++; const g = m.geometry; troj += (g.index ? g.index.count : g.getAttribute("position").count) / 3; } });
-  ok(czesci.length === 5 && JSON.stringify(kon.opis) === JSON.stringify(kon2.opis) && kon.opis.wysKlebu >= 1.58 && kon.opis.wysKlebu <= 1.75, `koń z DNA jeźdźca (ta sama para na każdym meczu): ${kon.opis.masc}, ${kon.opis.odmiana}, ${kon.opis.wysKlebu} m w kłębie; kłoda, szyja, łeb, ogon, siodło`);
+  ok(JSON.stringify(kon.opis) === JSON.stringify(kon2.opis) && kon.opis.wysKlebu >= 1.58 && kon.opis.wysKlebu <= 1.75 && kon.g.visible === false && !kon.gotowy(), `koń z DNA jeźdźca (ta sama para na każdym meczu): ${kon.opis.masc}, ${kon.opis.odmiana}, ${kon.opis.wysKlebu} m w kłębie; do wczytania modelu niewidoczny (bez modelu zastępczego)`);
   const masci = new Set(Array.from({ length: 400 }, (_, i) => K3.cechyKonia(i * 7919 + 13).masc.nazwa));
-  ok(masci.size === 6, `maści z DNA: ${[...masci].join(", ")}`);
   // 2.1.20: hak rejestr ludzi → model osoby (dostawca: sesja 5); bez dostawcy — null (osoba niewidoczna, nigdy bryła)
   { const st = LM.osobaMeczu(zs, dom, "steward", 0), sp = LM.specOsobyMeczu(st, 1, dom), bez = LM.modelOsoby(sp);
     const zw = LM.zarejestrujDostawceModeluOsoby((o) => `${o.rola}:${o.dna}:L${o.lod}`), z = LM.modelOsoby<string>(sp), zk = LM.modelOsoby<string>(LM.specKibica(LM.dnaKibicaMiejsca(dom, "N", 0, 5), 3, dom, "N")); zw();
     ok(bez === null && z === `steward:${st.dna}:L1` && /^kibic:\d+:L3$/.test(zk ?? "") && !LM.jestDostawcaModeluOsoby() && LM.MIEJSCA_DO_PODMIANY.length >= 3, `hak rejestr → model osoby (DNA + rola + LOD) dla sesji 5: ${z}, ${zk}; bez dostawcy — brak modelu (nie bryła)`); }
-  // ruch w miejscu: przestępowanie (odciążona tylna noga), głowa, ogon — po kilku sekundach obiekty się poruszyły
-  const leb = kon.g.getObjectByName("leb")!, ogon = kon.g.getObjectByName("ogon")!, cialo = kon.g.getObjectByName("cialo")!;
-  const stan0 = JSON.stringify([leb.rotation.toArray(), ogon.rotation.toArray(), cialo.rotation.z]); for (let i = 0; i < 600; i++) kon.aktualizuj(1 / 60, 0, 10);
-  const nogiRuch: number[] = []; cialo.children.forEach((c) => { if (c.type === "Group" && c.children.some((d) => d.type === "Group")) nogiRuch.push(Math.abs(c.rotation.x)); });
-  ok(stan0 !== JSON.stringify([leb.rotation.toArray(), ogon.rotation.toArray(), cialo.rotation.z]) && nogiRuch.length >= 4 && nogiRuch.some((x) => x > 0.05), `ruch w miejscu: głowa, ogon, odciążenie nogi (biodro ${cialo.rotation.z.toFixed(3)} rad; ${nogiRuch.length} nóg ze stawami)`);
-  const wodze = kon.g.getObjectByName("wodze");
-  kon.aktualizuj(1 / 60, 0, 200); for (let i = 0; i < 8; i++) kon.aktualizuj(1 / 60, 0, 200);
-  ok(!!wodze && wodze.visible === false, "LOD konia (L3): bardzo daleko — bez wodzy i drobnego włosia, ruch co 4. klatkę; blisko — pełny");
-  ok(troj < 65000 && siatki <= 60, `budżet konia: ${Math.round(troj)} trójkątów, ${siatki} siatek (ultra; zwykły — ok. 40% trójkątów)`);
+  ok(masci.size === 6, `maści z DNA: ${[...masci].join(", ")}`);
   const kodK = czytaj("src/ui/three/kon3d.ts");
-  ok(K3.ZRODLO_4K === 4096 && /rozdzielczosc\?: RozdzielczoscKonia/.test(kodK) && /POLICJA/.test(kodK) && /naczółek|odblask/i.test(kodK) && !/Mixamo|\.glb|\.fbx|GLTFLoader/.test(kodK), "koń: własna geometria i tekstury (bez modeli zewnętrznych), źródło tekstur 4096 (ZRODLO_4K), czaprak POLICJA i elementy odblaskowe");
+  ok(K3.ZRODLO_4K === 4096 && /rozdzielczosc\?: RozdzielczoscKonia/.test(kodK) && /POLICJA/.test(kodK) && /KTX2Loader/.test(kodK) && /MeshoptDecoder/.test(kodK) && /caches\.open/.test(kodK) && !/Mixamo|\.fbx|BoxGeometry|CylinderGeometry/.test(kodK) && /ustawRendererKoni\(renderer\)/.test(M3),
+    "koń: model z public3d (KTX2 + meshopt, pamięć podręczna — gra bez internetu), czaprak POLICJA; w kodzie żadnych brył zastępczych");
   ok(/kon\.siodlo\.add\(j\.g\)/.test(M3) && /k\.kon\.dosiad\(/.test(M3) && /posadzOsobe/.test(czytaj("src/ui/three/posadzOsobe.ts")), "jeździec siedzi w siodle konia (dosiad: uda na kłodzie, miednica na siodle — niezależnie od klipu)");
   // wyjazdowicze: ci sami ludzie klubu gości na każdym wyjeździe, inni niż karnetowicze gospodarzy
   const gosc = rywale[0], wy1 = Array.from({ length: 300 }, (_, i) => LM.dnaWyjazdowiczaBez(gosc, i).dna), wy2 = Array.from({ length: 300 }, (_, i) => LM.dnaWyjazdowiczaBez(gosc, i).dna);

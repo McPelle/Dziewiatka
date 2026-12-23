@@ -738,6 +738,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.20 (23.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Koń policji konnej zbudowany od nowa w Blenderze: jedna gładka, anatomiczna siatka (mięśnie szyi, piersi, zadu i ud, stawy, kopyta, łeb z ganaszami, chrapami, powiekami i wargami), mapy 4K (normalne, AO, przebieg włosa), szkielet i ruch (stanie, odciążanie nogi, stęp, głowa, uszy, ogon); rząd przylega do ciała w każdym ruchu… | `parytet-trybow (81)` [łańcuch] + **wizualne — bramka zrzutów** |
+| 2 | Maść z DNA jeźdźca: gniady z czarnymi nogami, kasztan, kary, siwy w jabłka…; odmiany na łbie; czaprak granatowy z taśmą odblaskową i napisem POLICJA… | `parytet-trybow (81)` [łańcuch] + **wizualne — bramka zrzutów** |
+| 3 | Ludzie meczu gotowi na nową postać 4K: każda osoba przy meczu (z rejestru, z DNA) jest przekazywana do nowego modelu postaci… | `parytet-trybow (81)` [łańcuch] |
+
 ## 2.1.19 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

@@ -29,6 +29,21 @@ nie używa danych realnej osoby, gdy wiek < 18.
 Jakość grafiki: w tym drzewie nie ma systemu 4K (`src/ui/jakosc4k/`). Maskotka i koń mają zwykłe parametry: gęstsze siatki
 poza trybem lekkim (`ultra: !ust.lekka`).
 
+## 2.1.20: koń z Blendera i hak modelu osoby
+
+Koń: `scripts/kon3d/` (rzeźba SDF w Pythonie: numpy + scikit-image → Blender 4 headless: siatka gry, mapy 4096 normalnych, AO
+i przebiegu włosa, szkielet, klipy, rząd z wagami przeniesionymi ze skóry i kontrolą przylegania w pozach → gltfpack 0.24 natywny:
+KTX2/BasisU + meshopt → `public3d/kon4k-*.glb`, `kon2k-*.glb`). Uruchomienie: `KON_NUMPY=<site-packages numpy cp312> bash scripts/kon3d/buduj.sh`.
+Geometria w całości własna — bez modeli zewnętrznych; zdjęcia wyłącznie jako wzór (lokalnie, nie w repo).
+
+Wzór/źródło (tylko referencja wyglądu, nic nie kopiowane): zdjęcia koni służbowych na stronach Policji (np. tomaszow-mazowiecki.policja.gov.pl,
+tag „koń służbowy”); rasa koni ogniw konnych — głównie koń śląski (wywiad PAP z policjantem ogniwa konnego KSP, pap.pl); odblaskowe
+napisy „POLICJA” w kolorze srebrnym — przepisy o umundurowaniu Policji (csp.edu.pl, zestawy umundurowania). Kształt czapraka
+(granat + taśma odblaskowa) — wygląd własny, bez godła i logo.
+
+Hak modelu osoby (`modelOsoby.ts`): rejestr podaje DNA, rolę, płeć, wiek, juniora, zachowanie i LOD; dostawca (sesja 5) buduje
+model; bez dostawcy osoba jest niewidoczna — nigdy bryła.
+
 ## KROK 0: źródła ról i wpływu charakteru (w grze źródeł nie pokazujemy)
 
 Ustawa z dnia 20 marca 2009 r. o bezpieczeństwie imprez masowych (Dz.U. 2009 nr 62 poz. 504, tekst: api.sejm.gov.pl/eli/acts/DU/2009/504):
