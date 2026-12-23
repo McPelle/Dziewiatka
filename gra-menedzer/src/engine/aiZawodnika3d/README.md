@@ -184,7 +184,9 @@ Lab sesji 4 (40 meczów): 9,98 km, > 20 km/h 925 m, sprinty 51,8, najwyższa pr�
 
 ## Kariera zawodnika — koledzy reagują na zawodnika gracza
 
-Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
+Pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/gracz.ts`, 3 mecze, sterowany środkowy pomocnik): wołanie 100% → 37% czasu z piłką u gracza. Cele kolegów bliżej niż 6 m od gracza stanowią 0,5% (ruch gracza między tickami).
+
+Gdy zawodnik gracza (`sterowany`) ma piłkę, w oknach 1,5 s (około 40% czasu) woła o nią najlepiej ustawiony wolny kolega (co najmniej 4 m od rywala) bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
 
 ## Bramkarz: technika wprowadzenia
 

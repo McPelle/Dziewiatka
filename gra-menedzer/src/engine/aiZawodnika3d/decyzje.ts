@@ -197,9 +197,10 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
       dodaj(x, c, vStala ?? tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }
-    if (mamy && nosiciel?.ster) {
+    if (mamy && nosiciel?.ster && h01(`${m.ziarno}|${nosiciel.id}|wola|${Math.floor(m.t / 1.5)}`) < 0.4) { // okna 1,5 s, ~40% czasu z piłką u gracza — nie bez przerwy (MODEL)
       const nn = naciskNa(nosiciel.p); let best: IntencjaZawodnika | undefined, bv = 0;
       for (const w of wynik) { const o = g.find((y) => y.id === w.id); if (!o || o.ster || o.z?.poz === "BR" || w.akcja) continue;
+        if (Math.min(...R.map((r) => odl(r, o.p))) < 4) continue; // woła tylko wolny (≥ 4 m od rywala) — MODEL
         const dd = odl(o.p, nosiciel.p); if (dd < 8 || dd > 35) continue;
         const v = szansaPodania(nosiciel.z, o.z, nosiciel.p, o.p, R, nn) * wartosc(o.p, dl, sz, GE); if (v > bv) { bv = v; best = w; } }
       if (best) best.akcja = { typ: "wolaPilke", naKogo: nosiciel.id };

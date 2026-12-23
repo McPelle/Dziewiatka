@@ -5853,10 +5853,10 @@ async function sekcja192AiBezPilki() {
     const mm = { ...x.m, druzyny: x.m.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === x.nos ? { ...z, sterowany: true } : z) } : d) } as typeof x.m;
     const out = AI.decyzjeTicku(m, mm), nos = mm.druzyny[0].zawodnicy.find((z) => z.id === x.nos)!; prob++;
     const w = out.filter((o) => (o.akcja as { typ?: string } | undefined)?.typ === "wolaPilke"); wol += w.length;
-    if (w.length === 1 && (w[0].akcja as { naKogo?: string }).naKogo === x.nos && !w.some((o) => o.id === x.nos)) wolOk++;
+    if (w.length === 1 && (w[0].akcja as { naKogo?: string }).naKogo === x.nos && !w.some((o) => o.id === x.nos)) { const wz = mm.druzyny[0].zawodnicy.find((z) => z.id === w[0].id)!; const ryw = mm.druzyny[1].zawodnicy.map((z) => Math.hypot(z.p[0] - wz.p[0], z.p[1] - wz.p[1])); if (Math.min(...ryw) >= 3.99) wolOk++; }
     for (const o of out) if (mm.druzyny[0].zawodnicy.some((z) => z.id === o.id) && (o.zadanie === "pozycja" || o.zadanie === "wsparcie") && Math.hypot(o.ruch.cel[0] - nos.p[0], o.ruch.cel[1] - nos.p[1]) < 5.9) blisko++;
   }
-  ok(wolOk >= prob * 0.9 && wol <= prob, `kariera zawodnika: przy piłce u gracza jeden kolega woła o piłkę (${wolOk}/${prob})`);
+  ok(wol <= prob && wolOk === wol && wol >= prob * 0.15 && wol <= prob * 0.65, `kariera zawodnika: przy piłce u gracza woła najwyżej jeden wolny kolega, z przerwami (${wol}/${prob} migawek; lab 3D: 37% czasu z piłką)`);
   ok(blisko === 0, "koledzy nie wchodzą bliżej niż 6 m w miejsce zawodnika gracza");
   // podaj i biegnij (1-2): podający wybiega za odbiorcę pod podanie zwrotne (wymaga wLocie.od z rdzenia)
   let p12 = 0, p12ok = 0;
