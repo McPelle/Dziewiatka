@@ -201,3 +201,11 @@ rotacji na rig modelu (retarget z pozy T z klatki 0), kontakt stopy z prędkośc
   zawsze zdąży pod pole karne (bieg powrotny to poprawia). Następny krok: ciągłość akcji między minutami.
 - **Hak dla komentarza** (dyscyplina futsal/plażowa do NapisyKomentarza): nowa scena jeszcze nie ma warstwy komentarza.
   Przy jej podpięciu przekażę `dyscyplina` i pole `strona` w „faul” (zgłoszenie agenta komentarza).
+
+## Wzorzec jakości: hala sesji 3 (decyzja gracza) i AI sesji 6
+- Tonemapping meczu jak w hali sesji 3 (ACES). Ekspozycja dobrana pomiarem: jasność murawy w kadrze głównym 0,51 (wzorzec
+  Gry B 0,46–0,53), kontrast pasów 8,5–10% (wzorzec 6–9%). Parametr wysokości koszenia w module murawy zmniejszony o jeden
+  stopień, pomiar przy następnych zrzutach.
+- Hak AI zawodnika dla sesji 6 (`rdzen/hakAI.ts`, opcja `ai` odgrywacza): migawka świata (piłka, drużyny, kierunki ciał,
+  kondycja, wymogi z sekwencji silnika) → intencje ruchu. Wykonanie i fizyka zostają w rdzeniu; błąd modułu nie zatrzymuje meczu.
+  API taktyki sesji 6 (intencjaZMeczuNaZywo) podepnę po scaleniu ich gałęzi.

@@ -30,6 +30,8 @@ export interface OpcjeOdgrywacza {
   sklady: SkladOdgrywacza[]; ziarno: string; tryb: TrybCzasu;
   pogoda?: { sztuczna?: boolean; mokro?: boolean; snieg?: boolean; mroz?: boolean; zuzycie?: number; wiatr?: [number, number] };
   /** MODEL: udział czasu gry z piłką w grze (reszta to przerwy) — dla trybu „pelny” */ efektywny?: number;
+  /** AI zawodnika z zewnątrz (sesja 6, engine/aiZawodnika3d) — gdy podane, zastępuje cele ruchu z rdzen/ai.ts (poza nosicielem,
+   *  odbiorcą podania w locie i sterowanym); wykonanie (fizyka, zagrania z silnika) zostaje w rdzeniu */ ai?: import("./hakAI").AiZewnetrzne;
 }
 export interface WejscieMinuty {
   sek: readonly PunktAkcji[]; klucz: string;
@@ -243,6 +245,7 @@ export class Odgrywacz {
     }
     syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
+    if (this.o.ai) this.aiZewnetrzne(syt);
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
   }
 
@@ -417,6 +420,30 @@ export class Odgrywacz {
     let naj = "", nd = 1e9;
     for (const c of this.ciala.values()) { if (sd !== null && c.sd !== sd) continue; const d = Math.hypot(c.p[0] - x, c.p[1] - zz); if (d < nd) { nd = d; naj = c.id; } }
     return naj;
+  }
+
+  /** Migawka świata dla AI z zewnątrz (hakAI) i zastosowanie intencji — po krokAI, więc brak intencji = zachowanie rdzenia. */
+  private aiZewnetrzne(syt: SytuacjaAI) {
+    const wymogi: import("./hakAI").WymogSilnika[] = []; let za = 0.4;
+    for (const z of this.zadania.slice(0, 5)) {
+      if (z.r === "przerwa") { wymogi.push({ typ: "przerwa", cel: z.gdzie ?? [this.pilka.p[0], this.pilka.p[2]], za }); break; }
+      if (z.r === "kopnij") { wymogi.push({ typ: z.strzal ? "strzal" : "podanie", kto: z.kto === "?" ? undefined : z.kto, doKogo: z.odbiorca, cel: [z.cel[0], z.cel[2]], za }); za += (z.jT ?? 1) * 1.2 + 0.3; }
+      else if (z.r === "prowadz") { wymogi.push({ typ: "prowadzenie", kto: z.kto, cel: z.cel, za }); za += 1.2; }
+      if (wymogi.length >= 3) break;
+    }
+    const mig: import("./hakAI").MigawkaSwiata = {
+      t: this.t, ziarno: this.o.ziarno, posiada: this.ostSd,
+      pilka: { p: [...this.pilka.p], v: [...this.pilka.v], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)) } : undefined },
+      druzyny: this.druzyny.map((d, sd) => ({ sd: sd as Strona, kier: d.kier, zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], h: [...z.c.h] as [number, number], kondycja: 1 - z.c.zmecz, bramkarz: z.c.bramkarz, ...(z.c.id === this.sterowany ? { sterowany: true as const } : {}) })) })) as [import("./hakAI").DruzynaMigawki, import("./hakAI").DruzynaMigawki],
+      wymogi,
+    };
+    let int: import("./hakAI").IntencjaZawodnika[] = [];
+    try { int = this.o.ai!(mig); } catch { return; } // błąd modułu AI nie zatrzymuje meczu — zostaje AI rdzenia
+    for (const i of int) {
+      if (i.id === this.sterowany || i.id === this.przy || i.id === syt.odbiorca) continue;
+      const c = this.ciala.get(i.id); if (!c || !Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
+      c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v, 0, c.vMax);
+    }
   }
 
   /** Akcje gracza w 3D (przyciski) — ruch ciała w fizyce; wynik akcji rozstrzyga silnik (decyzja przekazana osobno).
