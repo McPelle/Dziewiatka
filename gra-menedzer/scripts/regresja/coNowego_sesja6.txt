@@ -12,3 +12,5 @@ Sędziowie w meczu 3D pracują jak na boisku: sędzia biega po przekątnej, asys
 Asystent AUTO trzyma się planu zmian także w meczu symulowanym — drużyna zmienia tak samo, czy mecz oglądasz, czy go przeskakujesz.
 Futsal i piłka plażowa dostają ten sam poziom AI i sędziów co mecz 11-osobowy: sędziowie wg przepisów FIFA (odliczanie 4 sekund, faule akumulowane), zawodnicy w systemach 5 na 5, lotny bramkarz.
 Po odbiorze i po stracie piłki zawodnicy w meczu 3D reagują jak na boisku: przez pięć sekund naciskają albo ruszają do kontry, a liczba sprintów zgadza się z danymi z meczów.
+Zawodnicy w meczu 3D doskakują do rywala, gdy ten poda do tyłu, źle przyjmie piłkę albo gdy piłkę ma bramkarz, a linia obrony wychodzi i cofa się jak w prawdziwym meczu.
+W karierze zawodnika koledzy wołają o piłkę i robią ci miejsce, a w futsalu i piłce plażowej stałe fragmenty wyglądają jak w przepisach FIFA (5 m od piłki, mur tylko w futsalu).

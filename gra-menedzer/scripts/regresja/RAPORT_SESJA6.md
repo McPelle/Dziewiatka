@@ -262,12 +262,50 @@ Po podpięciu pola sprinty skoczyły do 99, a bieg > 20 km/h do 1912 m. Przyczyn
 Zmiany:
 - okno 5 s (Bauer & Anzer 2021);
 - sprint w przejściu, gdy cel jest dalej niż 35 m;
-- nachylenie długiego dojścia 0,14 → 0,06.
+- nachylenie długiego dojścia 0,14 → 0,04 (po pomiarze SFG).
 
 Przegląd 8 wariantów po 20 meczów, potem 40 meczów:
-- dystans 10,49 km, > 20 km/h 983 m, sprinty 50,7, wszystko w normie;
+- dystans 10,47 km, > 20 km/h 834 m, sprinty 50,5, wszystko w normie (przy 0,06: 10,49 / 983 / 50,7);
 - gole 3,02 bez zmian;
 - parytet 1399 ✓ 0 ✗.
+
+## Stałe fragmenty w 3D — rdzeń nie przekazuje `przepis`
+
+`aiZewnetrzne` w odgrywaczu sesji 4 nie wypełnia `MigawkaSwiata.przepis`, więc plan SFG (mur, krycie przy rożnych, krótki rożny, zasłona) nie działa w 3D. Dziś przy wolnym w strefie strzału w 17 z 20 przypadków rywal stoi bliżej niż 9,15 m (Przepis 13).
+
+Sprawdziłem propozycję w worktree, w pliku sesji 4 tylko lokalnie. Zawiera 3 linie:
+- pole `sfgAkt` ustawiane przy zadaniu `przerwa` typu rożny / wolny / karny / aut;
+- w migawce `przepis: sfgAkt`, gdy `stoi > 0`.
+
+Wyniki z polem (8 meczów):
+- rożne: 4,1 atakujących i 7,1 broniących w polu karnym;
+- mur 3,9 zawodnika, najbliższy rywal 9,6 m;
+- 1 z 20 wolnych bliżej niż 8,65 m.
+
+Lab 40 meczów z polem: dystans 10,81 km, > 20 km/h 989 m, sprinty 50,1, gole 3,02, parytet 3D = silnik. Po mojej stronie dodałem tempo dojścia przy SFG ≤ 5 m/s; bez niego > 20 km/h wynosiło 1552 m. Narzędzie: `scripts/mecz3d-ai/sfg.ts`.
+
+## Kolejka 23.12: wyzwalacze pressingu, linia obrony, trener AI w meczu
+
+- **Wyzwalacze pressingu:** `wyzwalaczPressingu` (4 sygnały z migawki) trafia do API taktyki. Wcześniej pole `wyzwalacz` nie było wypełniane, więc instrukcje „pressing na sygnał” i „pressuj bramkarza” nie działały w 3D. Parytet 193 ma +5 kontroli.
+- **Linia obrony:** wychodzi przy podaniu do tyłu i krytej piłce (o 3 m, przy pułapce 6 m), cofa się o 4 m przy piłce bez nacisku. Pole `pulapkaOfsajdowa` jest teraz używane. Lab 40 meczów: ruch w normie, kształt bez zmian.
+- **Trener AI w meczu** (kod sesji 1, tylko pomiar). Mecze na żywo, 6 kolejek:
+  - zmiany na drużynę: Ekstraklasa 4,27, poziom 3 4,62, poziom 6 5,07 (zmiany powrotne);
+  - Opta Analyst: 8,3 zmiany na mecz w Premier League 2024/25, czyli 4,15 na drużynę;
+  - 5 zmian w 67% meczów (Substack, nie Opta: 42,5% w PL 2023/24 — źródło słabe, bez kalibracji);
+  - pierwsza zmiana średnio w 52. minucie (brak danych porównawczych).
+  
+  Bez zmian w kodzie.
+
+## Kariera zawodnika i SFG w hali
+
+- **Koledzy gracza:** akcja `wolaPilke` (jeden kolega woła, 40/40 migawek), odstęp ≥ 6 m od zawodnika gracza. Parytet 192 ma +2 kontrole. Do sesji 4: gest albo okrzyk dla `wolaPilke`.
+- **SFG futsal / plaża** wg tekstu FIFA:
+  - 5 m od piłki;
+  - mur w futsalu, bez muru na plaży;
+  - za linią piłki na plaży;
+  - karny poza polem i za punktem.
+  
+  Parytet 199 ma +3 kontrole (10/10 sytuacji). Luka: DFKSAF — brak rodzaju w migawce.
 
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 

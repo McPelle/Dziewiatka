@@ -42,7 +42,8 @@ export interface MigawkaSwiata {
 }
 
 export type RodzajAkcjiZPilka = "podanie" | "prostopadle" | "dosrodkowanie" | "strzal" | "drybling" | "oslona" | "wybicie" | "prowadzenie";
-export type RodzajAkcjiBezPilki = "odbior" | "wslizg" | "blokStrzalu" | "faulTaktyczny" | "wyjscieBramkarza" | "piastkowanie" | "chwyt" | "wybieg";
+export type RodzajAkcjiBezPilki = "odbior" | "wslizg" | "blokStrzalu" | "faulTaktyczny" | "wyjscieBramkarza" | "piastkowanie" | "chwyt" | "wybieg"
+  /** kolega gracza woła o piłkę (ręka w górę / okrzyk — wykonanie w rdzeniu sesji 4); naKogo = zawodnik gracza z piłką */ | "wolaPilke";
 export interface AkcjaZPilka {
   typ: RodzajAkcjiZPilka; cel: V2; doKogo?: string;
   /** 0–1 (siła kopnięcia względem maksimum zawodnika) */ sila: number;

@@ -51,15 +51,15 @@ Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynik
 Tempo bez piłki to MODEL. Dobrano je do norm laboratorium sesji 4, które pochodzą z danych trackingowych FIFA i UEFA (tabela norm w tym laboratorium).
 Wyniki dla zawodnika z pola na 40 meczów:
 
-| Miara | Przed (23.12) | Bez przejść | Z przejściami (`posiadanieOd`) | Norma |
-|---|---|---|---|---|
-| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,49 km | 10,43 ± 1 km |
-| > 20 km/h | 2184 m | 1111 m | 983 m | 900 ± 300 m |
-| sprinty > 25 km/h | 92,7 | 46,9 | 50,7 | 48 ± 16 |
-| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
-| najwyższa prędkość | — | 36,9 km/h | 37,1 km/h | ≤ 37,6 km/h |
+| Miara | Przed (23.12) | Bez przejść | Z przejściami (`posiadanieOd`) | + pole `przepis` (propozycja dla sesji 4) | Norma |
+|---|---|---|---|---|---|
+| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,47 km | 10,81 km | 10,43 ± 1 km |
+| > 20 km/h | 2184 m | 1111 m | 834 m | 989 m | 900 ± 300 m |
+| sprinty > 25 km/h | 92,7 | 46,9 | 50,5 | 50,1 | 48 ± 16 |
+| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
+| najwyższa prędkość | — | 36,9 km/h | 35,8 km/h | 36,2 km/h | ≤ 37,6 km/h |
 
-Przejścia: przez 5 s od zmiany posiadania (`posiadanieOd` z rdzenia sesji 4) drużyna jest w fazie przejścia. To okno kontrpressingu wg Bauer & Anzer 2021 (Data Mining and Knowledge Discovery 35), a dla kontrataku to samo okno jako MODEL. Po stracie dwóch najbliższych naciska, blok cofa się za piłkę. Po odbiorze drużyna się wydłuża (48 m), a przy instrukcji kontry napastnicy idą +8 m. Sprint w przejściu włącza się, gdy cel jest dalej niż 35 m (MODEL). Długie dojście poza przejściem: nachylenie 0,06 m/s na metr (MODEL). Oba parametry dobrane w przeglądzie 8 wariantów po 20 meczów.
+Przejścia: przez 5 s od zmiany posiadania (`posiadanieOd` z rdzenia sesji 4) drużyna jest w fazie przejścia. To okno kontrpressingu wg Bauer & Anzer 2021 (Data Mining and Knowledge Discovery 35), a dla kontrataku to samo okno jako MODEL. Po stracie dwóch najbliższych naciska, blok cofa się za piłkę. Po odbiorze drużyna się wydłuża (48 m), a przy instrukcji kontry napastnicy idą +8 m. Sprint w przejściu włącza się, gdy cel jest dalej niż 35 m (MODEL). Długie dojście poza przejściem: nachylenie 0,04 m/s na metr (MODEL). Dojście na pozycję przy stałym fragmencie: najwyżej 5 m/s (MODEL), bo przerwa trwa około 30 s. Parametry dobrane w przeglądzie 11 wariantów po 20 meczów.
 
 Zasada tempa:
 - korekta pozycji odbywa się marszem i truchtem;
@@ -83,6 +83,41 @@ Zasada tempa:
 Kształt mieści się w danych i w zamiarze API. Rozegranie bramkarza nie należy do AI sesji 6: rdzeń pomija intencje zawodnika
 z piłką (`aiZewnetrzne` w odgrywaczu: `i.id === this.przy`), więc kto i jak daleko podaje, wybiera reżyser rdzenia — zgłoszone sesji 4.
 
+## Stałe fragmenty w meczu 3D (`scripts/mecz3d-ai/sfg.ts`)
+
+Ustawienie przy SFG (plan P32, `taktykaZespolu/mecz3d.ts` → `ustawSfg`) działa tylko wtedy, gdy migawka rdzenia ma pole `przepis`. Rdzeń sesji 4 go nie wypełnia. Pomiar: 8 meczów, 53 rożne, 20 rzutów wolnych w strefie strzału (< 35 m od bramki).
+
+| Miara | Dziś (bez pola) | Z polem `przepis` | Przepis / dane |
+|---|---|---|---|
+| atakujący w polu karnym przy rożnym | 1,3 | 4,1 | MODEL (plan: do 5 „na główki” + zasłona) |
+| broniący w polu karnym przy rożnym | 4,1 | 7,1 | MODEL |
+| zawodnicy w murze (8–11 m od piłki) | 0,6 | 3,9 | MODEL (mur 0–4 wg planu) |
+| najbliższy rywal od piłki przy wolnym | 5,1 m | 9,6 m | Przepis 13: ≥ 9,15 m |
+| rzuty wolne z rywalem bliżej niż 8,65 m | 17 z 20 | 1 z 20 | Przepis 13 |
+
+Krycie przy rożnych: indywidualne, strefowe albo mieszane, z planu trenera. W Premier League (Pulling i in. 2013, 436 rożnych) krycie indywidualne stosowano przy 90,1% rożnych, strefowe przy 9,9%. Udział krótkich rożnych: luka (praca Casal i in. 2015 niedostępna do odczytu).
+
+## Wyzwalacze pressingu i ruch linii obrony
+
+`wyzwalaczPressingu` czyta migawkę w ramce drużyny broniącej i przekazuje jeden sygnał do API taktyki (`wyzwalacz`). Kolejność:
+1. bramkarz rywala z piłką;
+2. podanie rywala do tyłu (piłka leci w stronę jego bramki szybciej niż 4 m/s);
+3. słabe przyjęcie (piłka odskoczyła od nogi o więcej niż 2,5 m/s albo jest wyżej niż 0,6 m);
+4. podanie do boku (lot kończy się bliżej niż 8 m od linii bocznej).
+
+Progi to MODEL. Na sygnał doskakują zawodnicy z instrukcją „pressing na sygnał” albo „pressuj obrońców i bramkarza” (plan P31 / role).
+
+Linia obrony stosuje zasadę „piłka kryta — wychodzimy, piłka wolna — cofamy się”:
+- przy podaniu do tyłu i krytej piłce (ktoś z nas bliżej niż 4 m) linia wychodzi o 3 m, a przy pułapce ofsajdowej z planu (wysoka linia) o 6 m;
+- przy piłce bez nacisku i w zasięgu prostopadłego podania (< 35 m przed linią) linia cofa się o 4 m;
+- linia nigdy nie stoi przed piłką.
+
+Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 10,53 km, > 20 km/h 850 m, sprinty 51,6. Kształt bez zmian: linia 34,9 m przy piłce w środkowej tercji. Liczbę spalonych (3,3 na mecz) ustala szybki silnik, a nie ustawienie w 3D.
+
+## Kariera zawodnika — koledzy reagują na zawodnika gracza
+
+Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
+
 ## Futsal i piłka plażowa (`hala.ts`)
 
 Mechanizm decyzji jest ten sam (`decyzjeTicku`). Zmieniają się trzy rzeczy, wszystkie z przepisów albo z modelu:
@@ -96,6 +131,15 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
 
 **Luki:** pozycje systemów halowych to MODEL (brak publicznych pomiarów pozycji). Model xG strzału jest ten sam co w 11-os., a liczy go mniejsza bramka (brak danych xG futsalu i plaży).
 
+
+**Stałe fragmenty 5 na 5** (`ustawSfgHali`, Futsal Laws 2025/26 i Beach Soccer Laws 2024/25):
+- rywale co najmniej 5 m od piłki przy rzucie wolnym, wprowadzeniu i rożnym (Przepisy 13, 15, 17);
+- futsal: mur 2 zawodników przy wolnym bliżej niż 15 m od własnej bramki (dozwolony, Przepis 13 s. 94; liczba = MODEL);
+- plaża: bez muru („The players may not form a wall”, Przepis 13 s. 89), na połowie faulujących wszyscy za linią piłki;
+- karny: pozostali poza polem karnym, za punktem, co najmniej 5 m od niego (Przepis 14);
+- rożny: dwóch przed bramką, jeden na skraju pola, jeden krótko; broniący w strefie przy słupkach (rozmieszczenie = MODEL).
+
+Luka: DFKSAF (rzut z 10 m za 6. faul akumulowany, bez muru) czeka na rodzaj `dfksaf` w migawce. Rdzeń 3D hali nie istnieje, więc kontrola jest funkcyjna (parytet 199).
 ## Poziom trudności
 Tylko czas reakcji i szum decyzji (`TRUDNOSC_AI`), tylko dla drużyny przeciwnej graczowi (`graczSd`); reguły te same. Szum stały
 w oknie reakcji (decyzja nie „drga” co tick), z hasza (ziarno, zawodnik, okno).

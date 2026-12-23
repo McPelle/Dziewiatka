@@ -3969,6 +3969,25 @@ async function sekcja199SedziowieSygnaly() {
       "AI zawodnika 5 na 5 (futsal 40 × 20, plaża 36 × 27): 10 intencji w boisku; lotny bramkarz przy posiadaniu wychodzi w pole");
     ok(!HZ.geoMigawki({ dyscyplina: "futsal" }).spalony && HZ.geoMigawki({ dyscyplina: "futsal" }).bramka === 3 && HZ.geoMigawki({ dyscyplina: "plaza" }).bramka === 5.5 && HZ.geoMigawki({}).bramka === 7.32 && MD.xgPunktu([30, 10], 40, 20, HZ.geoMigawki({ dyscyplina: "futsal" })) < MD.xgPunktu([30, 10], 40, 20),
       "geometria z przepisów: bramka futsalu 3 m, plaży 5,5 m, 11-os. 7,32 m; bez spalonego w hali i na plaży; mniejsza bramka → mniejsze xG z tego samego miejsca");
+    // stałe fragmenty 5 na 5 (Futsal Laws 2025/26 / Beach Soccer Laws 2024/25, Przepisy 13–17)
+    let odl5 = 0, karnyOk = 0, zaLinia = 0, murF = 0, n5 = 0;
+    for (const dysc of ["futsal", "plaza"] as const) {
+      const H = SD.BOISKO_HALI[dysc], L2 = H.dl / 2, W2 = H.sz / 2, baza = mf(dysc) as unknown as { druzyny: { kier: number; zawodnicy: { id: string }[] }[] }, k0 = baza.druzyny[0].kier;
+      const ids1 = new Set(baza.druzyny[1].zawodnicy.map((z) => z.id).filter((id) => id !== pb[0])), ids0 = baza.druzyny[0].zawodnicy.map((z) => z.id);
+      const przyp: [string, [number, number]][] = [["wolny", [k0 * (L2 - 10), 3]], ["rozny", [k0 * L2, W2]], ["aut", [k0 * 4, W2]], ["karny", [k0 * (L2 - H.karny), 0]], ["wolny", [-k0 * 6, -2]]];
+      for (const [rodzaj, M] of przyp) {
+        const b0 = mf(dysc) as unknown as { pilka: object }; const o = AI.decyzjeTicku(st, { ...b0, pilka: { ...b0.pilka, p: [M[0], M[1], 0] }, przepis: { rodzaj, sd: 0, miejsce: M } } as never); n5++;
+        const przeciw = o.filter((q) => ids1.has(q.id));
+        if (przeciw.every((q) => Math.hypot(q.ruch.cel[0] - M[0], q.ruch.cel[1] - M[1]) >= 4.99)) odl5++;
+        if (rodzaj === "karny" && o.filter((q) => q.id !== pa[3] && q.id !== pa[0] && q.id !== pb[0]).every((q) => k0 * q.ruch.cel[0] <= L2 - H.poleKarne + 1e-6 && k0 * q.ruch.cel[0] <= k0 * M[0] - 4.99)) karnyOk++;
+        if (dysc === "plaza" && rodzaj === "wolny" && M[0] * k0 > 0 && o.filter((q) => q.id !== pa[3] && q.id !== pa[0] && q.id !== pb[0]).every((q) => k0 * q.ruch.cel[0] <= k0 * M[0] + 1e-6)) zaLinia++;
+        if (dysc === "futsal" && rodzaj === "wolny" && M[0] * k0 > 0 && przeciw.filter((q) => Math.hypot(q.ruch.cel[0] - M[0], q.ruch.cel[1] - M[1]) < 6.2).length >= 2) murF++;
+        void ids0;
+      }
+    }
+    ok(odl5 === n5, `SFG 5 na 5: rywale wykonującego ≥ 5 m od piłki — wolny, rożny, wprowadzenie, karny (Przepisy 13, 15, 17; ${odl5}/${n5})`);
+    ok(karnyOk === 2, "karny 5 na 5: pozostali poza polem karnym i za punktem karnym, ≥ 5 m od niego (Przepis 14 futsalu i plaży)");
+    ok(zaLinia === 1 && murF === 1, "rzut wolny: plaża — bez muru, wszyscy za linią piłki na połowie faulujących (Przepis 13 s. 89); futsal — mur 2 zawodników 5 m od piłki (Przepis 13 s. 94)");
   }
 }
 
@@ -4007,6 +4026,18 @@ async function sekcja192AiBezPilki() {
   ok(wsp >= ms.length && wspOk / wsp > 0.85, `wsparcie: dwóch najbliższych daje opcję 8–15 m od piłki (${wspOk}/${wsp})`);
   ok(wyb > 0 && wybOk === wyb, `wybieg za plecy obrońców: przed podaniem w linii spalonego (${wybOk}/${wyb})`);
   ok(/zad = "naklad"/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")) && /trzymajSzerokosc/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")), "zakładka bocznego (instrukcja „podłączaj”) i trzymanie szerokości (instrukcja „trzymaj szerokość”)");
+  // zawodnik gracza z piłką (kariera zawodnika / mecz grany): jeden kolega woła o piłkę, nikt nie wchodzi bliżej niż 6 m
+  const AI = await import("../../src/engine/aiZawodnika3d/decyzje");
+  let wol = 0, wolOk = 0, blisko = 0, prob = 0;
+  for (const x of ms.slice(0, 40)) {
+    const mm = { ...x.m, druzyny: x.m.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === x.nos ? { ...z, sterowany: true } : z) } : d) } as typeof x.m;
+    const out = AI.decyzjeTicku(m, mm), nos = mm.druzyny[0].zawodnicy.find((z) => z.id === x.nos)!; prob++;
+    const w = out.filter((o) => (o.akcja as { typ?: string } | undefined)?.typ === "wolaPilke"); wol += w.length;
+    if (w.length === 1 && (w[0].akcja as { naKogo?: string }).naKogo === x.nos && !w.some((o) => o.id === x.nos)) wolOk++;
+    for (const o of out) if (mm.druzyny[0].zawodnicy.some((z) => z.id === o.id) && (o.zadanie === "pozycja" || o.zadanie === "wsparcie") && Math.hypot(o.ruch.cel[0] - nos.p[0], o.ruch.cel[1] - nos.p[1]) < 5.9) blisko++;
+  }
+  ok(wolOk >= prob * 0.9 && wol <= prob, `kariera zawodnika: przy piłce u gracza jeden kolega woła o piłkę (${wolOk}/${prob})`);
+  ok(blisko === 0, "koledzy nie wchodzą bliżej niż 6 m w miejsce zawodnika gracza");
 }
 
 async function sekcja193AiObrona() {
@@ -4028,6 +4059,19 @@ async function sekcja193AiObrona() {
   ok(odbZDaleka === 0, "odbiór / wślizg tylko z odległości ≤ ~1,9 m");
   ok(br === ms.length && brOk / br > 0.9, `bramkarz na dwusiecznej piłka–środek bramki, w polu karnym (${brOk}/${br})`);
   ok(/ci\.kryje/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")) && /wyjscieBramkarza/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")), "krycie indywidualne z planu (P31) od strony własnej bramki; wyjście bramkarza za linię obrony");
+  // wyzwalacze pressingu z migawki (ramka drużyny broniącej; rywal = drużyna z piłką)
+  const AI = await import("../../src/engine/aiZawodnika3d/decyzje");
+  const x0 = ms[0].m, rG = x0.druzyny[0].zawodnicy.map((z) => ({ id: z.id, z: m.zawodnicy[z.id], p: MD.doDruzyny(z.p, -1, 105, 68), v: [0, 0] as [number, number] }));
+  const br0 = rG.find((q) => q.z?.poz === "BR")!, pole0 = rG.find((q) => q.z?.poz !== "BR")!, B0 = { dl: 105, sz: 68 };
+  const mg = (pil: Partial<typeof x0.pilka>) => ({ ...x0, pilka: { ...x0.pilka, ...pil } });
+  const W = (mm: typeof x0) => AI.wyzwalaczPressingu(mm, -1, rG as never, [50, 34], B0);
+  ok(W(mg({ wlasciciel: br0.id, v: [0, 0, 0], p: [0, 0, 0] })) === "bramkarzZPilka", "wyzwalacz: bramkarz rywala z piłką");
+  ok(W(mg({ wlasciciel: undefined, wLocie: { czas: 1 }, v: [-8, 0, 0] })) === "podanieDoTylu", "wyzwalacz: podanie rywala do tyłu (w stronę jego bramki)");
+  ok(W(mg({ wlasciciel: pole0.id, v: [5, 0, 0], p: [0, 0, 0] })) === "slabePrzyjecie" && W(mg({ wlasciciel: pole0.id, v: [0, 0, 0], p: [0, 0, 0] })) === undefined, "wyzwalacz: słabe przyjęcie (piłka odskoczyła), czyste przyjęcie — brak");
+  ok(W(mg({ wlasciciel: undefined, wLocie: { czas: 1.5 }, v: [0, 22, 0] })) === "podanieDoBoku", "wyzwalacz: podanie do boku (koniec lotu przy linii)");
+  ok(/wyzwalacz: wz \}/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")) && /const wz = oni && !sfg/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")) && /TEMPO_SFG/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")), "wyzwalacz trafia do API taktyki (pressWyzwalacz / pressBR z planu); dojście przy SFG ≤ 5 m/s");
+  const kodD = czytaj("src/engine/aiZawodnika3d/decyzje.ts");
+  ok(/it\.pulapkaOfsajdowa \? 6 : 3/.test(kodD) && /!kryta && m\.pilka\.wlasciciel && pil\[0\] < naszaLinia \+ 35 \? -4/.test(kodD) && /pil\[0\] - 2/.test(kodD), "linia obrony: wyjście przy podaniu do tyłu i krytej piłce (pułapka z planu +6 m), cofnięcie przy piłce bez nacisku, nigdy przed piłkę");
 }
 
 async function sekcja194AiSfg() {
