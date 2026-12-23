@@ -743,3 +743,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.22b — podania zawodników wg normy Ekstraklasy (rozegranie z posiadania)
+- **Zrobione:** statystykiMeczu.zbieranie: rozegranie(m, s) — co minutę ROZEGRANIE.naMinute (5,65) podań obu drużyn w proporcji do posiadania tej minuty, podający wg pozycji i podań krótkich, celność 0,765 + (podK − 73)/250 (0,45–0,95); hasz z ziarna meczu; parytet 100 z normą 814 ± 160 i 80,3 ± 5%
+- **Źródło:** wzorce sesji 4 (scripts/mecz3d/wzorce3d.ts, EK: podania 814 ± 160, celność 80,3 ± 5%)
+- **Model gry:** MODEL: liczba podań w budowaniu na minutę i wzór celności (średnie podK Ekstraklasy 73, II liga ok. 59, IV liga ok. 50, klasa A ok. 25 — niżej mniej celnie)
+- **Ryzyka:** liczba podań w niższych ligach taka sama jak w Ekstraklasie (brak źródła dla niższych lig) — różni się tylko celność
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

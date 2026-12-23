@@ -12,6 +12,8 @@ export interface StanStatyZawodnikow {
   zaw: Record<string, number[]>;
   /** ile strzałów z m.staty.strzaly już przypisano */
   nStrz: number;
+  /** rozegranie (2.1.19, MODEL): stan posiadania przy ostatnim liczeniu i ułamki podań drużyn */
+  pos0?: [number, number]; acc?: [number, number];
 }
 
 /** Statystyki zawodnika w jednym meczu — czytelna postać (MeczZawodnika.staty, raporty). */

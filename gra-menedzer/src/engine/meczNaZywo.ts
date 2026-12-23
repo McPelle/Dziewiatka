@@ -428,7 +428,7 @@ function pGolSerii(wyk: Zawodnik | undefined, gk: Zawodnik | undefined, nr: numb
 /** Minuta meczu; z ziarnem meczu (P43), gdy mecz je ma (stare zapisy — Math.random jak dotąd). */
 export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   const r = m.los ? zLosem(m.los, () => krokMinutyWew(s, m)) : krokMinutyWew(s, m);
-  try { zbierzMinute(m); } catch { /* statystyki zawodników (engine/statystykiMeczu) nie zatrzymują meczu */ }
+  try { zbierzMinute(m, s); } catch { /* statystyki zawodników (engine/statystykiMeczu) nie zatrzymują meczu */ }
   return r;
 }
 function krokMinutyWew(s: StanGry, m: MeczLive): boolean {

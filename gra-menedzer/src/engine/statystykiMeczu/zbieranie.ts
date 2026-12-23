@@ -10,6 +10,8 @@
 //  • kluczowe podanie: ostatnie podanie partnera do strzelca w tej samej akcji.
 // Czyste liczenie — bez losowania (strumień RNG meczu bez zmian).
 import type { MeczLive, PunktAkcji } from "../meczNaZywo";
+import type { StanGry } from "../types";
+import { detale, IDX } from "../umiejetnosci";
 import { DL_PZ, PZ, type StanStatyZawodnikow, type StatyZawodnikaMeczu } from "./typy";
 
 /** Pole karne: 16,5 m z 105 m długości (oś x 0–100), 40,32 m z 68 m szerokości (oś y 0–100). */
@@ -25,7 +27,7 @@ export function stanStatyZawodnikow(m: MeczLive): StanStatyZawodnikow {
 const PRZETWORZONE = new WeakSet<PunktAkcji[]>();
 
 /** Koniec kroku minuty: dolicza tor tej minuty (albo tor ostatniej minuty połowy). */
-export function zbierzMinute(m: MeczLive) {
+export function zbierzMinute(m: MeczLive, s?: StanGry) {
   const sek = m.sekwencjaKonca?.sek ?? m.sekwencja ?? [];
   const S = stanStatyZawodnikow(m);
   const nowyTor = !PRZETWORZONE.has(sek); PRZETWORZONE.add(sek); // tor tej minuty liczony raz; strzały — zawsze wszystkie nowe
@@ -66,6 +68,35 @@ export function zbierzMinute(m: MeczLive) {
     if (j >= 0) for (let q = j - 1; q >= 0; q--) { const id = sek[q].nosnik; if (!id) break; if (id === kto) continue; if (strona(id) === sd) zaw(id)[PZ.kluczowe]++; break; }
   }
   S.nStrz = n;
+  if (s) rozegranie(m, s, S);
+}
+
+/** Rozegranie piłki poza torem akcji (2.1.19, MODEL): tor minuty pokazuje tylko akcję kończącą się strzałem, stratą albo
+ *  stałym fragmentem — podania w budowaniu (wymiana w obronie i środku pola) liczy model z posiadania tej minuty:
+ *  ROZEGRANIE.naMinute podań na minutę gry obu drużyn w proporcji do posiadania, podający wg pozycji i podań krótkich,
+ *  celność z podań krótkich podającego (Ekstraklasa ≈ 76%, niżej mniej). Normy łącznie z torem: 814 ± 160 podań na mecz,
+ *  celność 80,3 ± 5% (wzorce sesji 4, EK). Hasz z ziarna meczu — strumień losowania meczu bez zmian. */
+export const ROZEGRANIE = { naMinute: 5.65, celnosc: 0.765, podKEk: 73, skala: 250, waga: { BR: 0.5, OBR: 1.1, POM: 1.4, NAP: 0.6 } as Record<string, number> };
+const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+function rozegranie(m: MeczLive, s: StanGry, S: StanStatyZawodnikow) {
+  const p0 = S.pos0 ?? [m.staty.posD, m.staty.posN]; S.pos0 = [m.staty.posD, m.staty.posN];
+  const dn = m.staty.posN - p0[1]; if (dn <= 0) return;
+  const udzD = (m.staty.posD - p0[0]) / dn, minuty = dn / 10; // posiadanie liczone po 10 na minutę (meczNaZywo)
+  const acc = (S.acc ??= [0, 0]);
+  const zaw = (id: string) => (S.zaw[id] ??= new Array(DL_PZ).fill(0));
+  const ziarno = m.los?.ziarno ?? 0;
+  for (const [j, z, udz] of [[0, m.dom, udzD], [1, m.gosc, 1 - udzD]] as const) {
+    acc[j] += ROZEGRANIE.naMinute * udz * minuty; const ile = Math.floor(acc[j]); acc[j] -= ile; if (ile <= 0) continue;
+    const gracze = z.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean); if (gracze.length < 2) continue;
+    const wagi = gracze.map((p) => (ROZEGRANIE.waga[p.poz] ?? 1) * (0.5 + detale(p)[IDX.podK] / 100)), suma = wagi.reduce((a, b) => a + b, 0);
+    for (let k = 0; k < ile; k++) {
+      const kl = `${ziarno}|roz|${m.polowa}|${m.min}|${j}|${k}`;
+      let x = (h32(kl) / 4294967296) * suma, i = 0; while (i < wagi.length - 1 && x >= wagi[i]) { x -= wagi[i]; i++; }
+      const p = gracze[i], l = zaw(p.id);
+      const cel = Math.max(0.45, Math.min(0.95, ROZEGRANIE.celnosc + (detale(p)[IDX.podK] - ROZEGRANIE.podKEk) / ROZEGRANIE.skala));
+      l[PZ.pod]++; if (h32(`${kl}|c`) / 4294967296 < cel) l[PZ.podC]++;
+    }
+  }
 }
 
 /** Czytelne statystyki zawodnika z licznika meczu (brak licznika — zera). */

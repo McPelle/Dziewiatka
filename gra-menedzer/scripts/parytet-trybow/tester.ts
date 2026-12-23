@@ -3692,8 +3692,8 @@ async function sekcja100HalaSesja3() {
         if (l && l[LT.LZ.podania] === m.stP!.zaw[id][SM.PZ.pod] && l[LT.LZ.minP] > 0) sezon++; } }
     const nL = 8; const cel = pod ? Math.round(podC / pod * 100) : 0;
     console.log(`   (pomiar) na mecz: podania ${Math.round(pod / nL)}, celność ${cel}%, kluczowe ${(klu / nL).toFixed(1)}, przechwyty ${(prz / nL).toFixed(1)}, strzały zawodników ${(strzZ / nL).toFixed(1)}; mecz tła: podania ${Math.round(tloPod / 4)}`);
-    ok(zgStrz === N && zgCel === N && pod > 0 && cel > 50 && cel < 98 && klu > 0 && prz > 0 && tloPod > 0,
-      `statystyki zawodników — strzały zawodników = strzały drużyn ${zgStrz}/${N}, celne ${zgCel}/${N}; podania ${Math.round(pod / nL)}/mecz (celność ${cel}%), kluczowe, przechwyty, mecz tła z tym samym zbieraniem`);
+    ok(zgStrz === N && zgCel === N && Math.abs(pod / nL - 814) <= 160 && Math.abs(pod ? podC / pod * 100 - 80.3 : 99) <= 5 && klu > 0 && prz > 0 && tloPod > 0, // wzorce sesji 4 (EK): 814 ± 160 podań, celność 80,3 ± 5%
+      `statystyki zawodników — strzały zawodników = strzały drużyn ${zgStrz}/${N}, celne ${zgCel}/${N}; podania ${Math.round(pod / nL)}/mecz (814 ± 160), celność ${cel}% (80,3 ± 5; tor akcji + rozegranie z posiadania), kluczowe, przechwyty, mecz tła z tym samym zbieraniem`);
     ok(sezon === nL, `statystyki zawodników w statystykach sezonu (LZ: podania, minuty modelu na żywo) ${sezon}/${nL}`); }
   { // 2.1.19 (zgłoszenie sesji 2 P45/P47): mecz symulowany drużyny gracza modelem na żywo w tle — asystent robi zmiany, rozkład wyników
     // jak w meczu symulowanym (kalibracja.asystentNaZywo; pomiar 3 × ~940 meczów), statystyki zawodników powstają także bez oglądania
