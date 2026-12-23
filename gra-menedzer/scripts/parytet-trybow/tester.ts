@@ -3167,6 +3167,8 @@ async function sekcja2120StraznikStroju() {
   let rK = 0, skK = 0, rozK = 0, gdzie = "—";
   for (const [nc, mo] of S.CIALA) for (const [k, t] of S.POZY) { const w = S.szewKolnierza(m, k, t, mo, katGry(mo)); rK = Math.max(rK, w.rMaksMm); skK = Math.max(skK, w.skokMm); if (w.rozejscieMm > rozK) { rozK = w.rozejscieMm; gdzie = `${nc} ${k ?? "spoczynek"}@${t}`; } }
   ok(rK <= 93 && skK <= 8 && rozK <= 25, `szew kołnierz–szyja: brzeg dekoltu ≤ ${rK} mm od osi szyi (próg 93; przed 2.1.20 E2 — 97 mm i kołnierz na barkach), skok brzegu między kierunkami ${skK} mm (próg 8 — bez „piły”), rozejście brzeg–szyja w ruchu maks. ${rozK} mm (${gdzie}; próg 25)`);
+  const sp = czytaj("src/ui/three/sprzet3d.ts");
+  ok(/zr\.userData\.postac4k/.test(sp) && /PAS_SPODENEK_4K = 1\.046/.test(sp) && /koszulkaWpuszczona4k/.test(sp), "koszulka na wierzchu / wpuszczona na ciele 4K: bez przekształceń starego modelu (pas 1,009 m — spodenki przebijały koszulkę), wpuszczona schowana pod pasem 1,046 m");
   ok(receMm <= 25 && rece <= 1300, `ręce w stroju (przedramię/dłoń w bryle koszulki lub spodenek; odwiedzenie ramion ≥ ${ODWIEDZENIE_4K} rad): ${rece} wierzch. w ${pomiarow} pomiarach, najgłębiej ${najg[0] ?? "—"} — próg regresji ≤ 25 mm (2.1.20: odwiedzenie 0,13 rad), docelowo 0 (korekta rąk Mecz3D, sesja 4)`);
 }
 async function sekcja2120Skora4k() {
