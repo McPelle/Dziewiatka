@@ -368,3 +368,8 @@ Spis (23.12): głosy to Piper VITS pl_PL darkman i gosia (MIT, nagrania CC0 i CC
 ## Punkt 48: skład komentarza według realizacji szczebla
 Reguła z realizmMeczu, zatwierdzona przez koordynatora 23.12: Ekstraklasa–II liga, puchary UEFA i kadry to duet TV (sprawozdawca i ekspert); III–IV liga to jeden głos (region / stream); V liga i niżej to jeden amatorski głos ze streamu klubowego. Nigdy bez komentarza. `duet/przydzial.skladKomentarza` → `DuetKomentatorow.sklad`; w `komentator` przy „jeden” i „amator” ekspert milczy, a sprawozdawca nie zadaje mu pytań w ciszy. Tester duetu: 21453/21453 OK (nowa sekcja reguły), tester komentarza: 2707/2707 OK.
 - Licencje głosów Piper sprawdzone u źródła 23.12 (karty modeli huggingface.co/rhasspy/piper-voices, pl_PL darkman i gosia medium): dataset OHF-Voice/voice-datasets CC0; bazy: rdh (nl_BE, CC0) i hifi_tts_92 (Cori Samuel, Hi-Fi TTS, CC BY 4.0). Zgodne z glosy-modele/LICENCJE.txt.
+
+## Punkt 49 (cz. 1): muzyka przy wydarzeniach kariery
+`muzyka.ts → motywWydarzenia("trofeum" | "awans" | "spadek")`: własne krótkie motywy syntezowane w Web Audio (0 MB, deterministyczne). Trofeum to fanfara C-dur ~6 s (akordy dęte, kotły, talerz), awans / podium krótsza fanfara ~3,5 s, spadek wolny motyw d-moll ~5 s. Na czas motywu playlista przycisza się do 0,2 i wraca. Działa tylko przy włączonej muzyce, głośność według suwaka „Muzyka”.
+- Podpięte: ceremonia pucharu (fanfara, gdy wygrał klub gracza) i podsumowanie sezonu (plansza tabeli: mistrzostwo / podium / strefa spadkowa).
+- Odsłuch wymaga przeglądarki z dźwiękiem, tutaj niesprawdzony. Typy zielone.
