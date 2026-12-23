@@ -224,3 +224,9 @@ Pomiar: harness sesji 4 `scripts/mecz3d/zrzuty.mjs` (ujęcie W1, iPhone 17 Pro M
   - region: jedna strefa za każdą bramką; stream: kamera na rusztowaniu przy linii środkowej; kibic: nic na stałe.
 - Źródła potwierdzone z indeksu wyszukiwarki documents.uefa.com (strony zwracają 404 przy pobraniu — nie obchodzone).
 - Ludzie (operatorzy, fotoreporterzy) — API sesji 5. Zrzuty: `zrzuty_sesja7/sprzet_realizacji_*.jpg`.
+
+## Trybuny: mozaika krzesełek per krzesełko (kanciastość)
+
+- Było: wzór „mozaika” losował kolor blokami 1 sektor × 3 rzędy — na ekranie prostokątne łaty bieli i granatu (kanciastość; `zrzuty_sesja7/mozaika_krzeselek_bylo.jpg`).
+- Jest: każde krzesełko losuje kolor osobno z palety obiektu (proporcje bez zmian), jak w prawdziwych mozaikach krzesełek; stopnie bez numeru krzesełka — jak dotąd. `mozaika_krzeselek_jest.jpg`. Audyt 3D (skrót) OK.
+- Luka: paleta krzesełek części stadionów oznaczona „(?)” w `src/data/ksztaltyStadionow.ts` (np. Enea Stadion) — niepotwierdzona w źródłach.
