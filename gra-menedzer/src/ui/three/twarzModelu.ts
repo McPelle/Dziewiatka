@@ -135,8 +135,10 @@ vec3 twarzKolor(vec3 alb){
     alb = mix(alb, mix(vec3(lUs), alb, 0.72) * vec3(0.96, 0.88, 0.83), wUst * 0.8);
     // bryła ust: delikatna linia między wargami i cień pod dolną wargą (bruzda wargowo-bródkowa); połysk dolnej wargi — strefaT
     float wLin = exp(-pow(ax / 0.022, 2.0) - pow((p.y + 0.0712) / 0.0012, 2.0)) * smoothstep(0.0, 0.02, p.z);
-    float wPdW = exp(-pow(ax / 0.019, 2.0) - pow((p.y + 0.0885) / 0.0035, 2.0)) * smoothstep(-0.01, 0.015, p.z);
-    alb *= (1.0 - 0.32 * wLin) * (1.0 - 0.2 * wPdW);
+    float wPdW = exp(-pow(ax / 0.019, 2.0) - pow((p.y + 0.0885) / 0.0042, 2.0)) * smoothstep(-0.01, 0.015, p.z);
+    alb *= (1.0 - 0.32 * wLin) * (1.0 - 0.4 * wPdW);
+    float wRef = exp(-pow(ax / 0.009, 2.0) - pow((p.y + 0.0768) / 0.0028, 2.0)) * smoothstep(0.0, 0.02, p.z); // refleks wilgotnej dolnej wargi (N10)
+    alb = mix(alb, alb * 1.45 + vec3(0.06), wRef);
     // 2.1.20 (E2): okluzja wnęk twarzy (modelowanie formy jak w Gra B N10 — twarz nie „płaska”, oczy nie „namalowane”):
     // oczodół pod łukiem brwiowym, skrzydełka nosa, fałda nosowo-wargowa, cień pod kością policzkową
     float wOcz = exp(-pow((ax - 0.03) / 0.017, 2.0) - pow((p.y - 0.0055) / 0.005, 2.0)) * smoothstep(-0.015, 0.01, p.z)
@@ -325,9 +327,9 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2; }")) // pot: połysk (twarzZywa)
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);")
-      .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 0.9 * exp(-pow(ax / 0.012, 2.0) - pow((p.y + 0.078) / 0.003, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
+      .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu27";
+  mat.customProgramCacheKey = () => "twarzModelu30";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;

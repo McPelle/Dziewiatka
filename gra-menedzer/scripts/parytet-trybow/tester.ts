@@ -3548,8 +3548,9 @@ async function sekcja2120Osoby4k() {
       "oczy 4K żywe: wilgotny refleks oka w układzie kamery, wygaszony pod powieką — WebGL i WebGPU");
     ok(/float wUst = exp\(-pow\(ax \/ 0\.029, 2\.0\) - pow\(\(p\.y \+ 0\.072\) \/ 0\.012, 2\.0\)\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wUst = ex\( ax, 0\.029 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "usta 4K: mniej różu, miękki brzeg warg (maska gaussowska) — WebGL i WebGPU");
-    ok(/float wLin = exp/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wPdW = ex/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /pow\(\(p\.y \+ 0\.078\) \/ 0\.003, 2\.0\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
-      "bryła ust 4K: linia między wargami, cień pod dolną wargą, połysk dolnej wargi — WebGL i WebGPU");
+    ok(/float wLin = exp/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wPdW = ex/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /pow\(\(p\.y \+ 0\.0775\) \/ 0\.0045, 2\.0\)/.test(czytaj("src/ui/three/twarzModelu.ts"))
+      && /\(1\.0 - 0\.4 \* wPdW\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /float wRef = exp/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wRef = ex/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "bryła ust 4K wg N10: linia między wargami, wyraźny cień pod dolną wargą (×2), połysk i refleks wilgotnej dolnej wargi — WebGL i WebGPU");
     ok(/if \(\$\{kosz\}\.0 > 0\.5\) roughnessFactor = max\(roughnessFactor, 0\.68\)/.test(czytaj("src/ui/three/zasoby/tkaniny.ts")) && /rodzajTkaniny === "koszulka" \? 0\.68/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "dżersej matowy (szorstkość ≥ 0,68, spodenki ≥ 0,72) — WebGL i WebGPU");
   }
