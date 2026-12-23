@@ -831,3 +831,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** UI meczu (MeczNaZywo.tsx, PanelOczu.tsx) — kilka linii z portu
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24h — port P29 z agent-ifab-2117 (69eaa53d2): fazy gry
+- **Zrobione:** cherry-pick -n 69eaa53d2: taktyka.ts (efektTaktyki), types.ts (pola opcjonalne), ui/TaktykaPanel.tsx
+- **Źródło:** autor portowanego kodu: sesja agent-ifab-2117 (opis w przepisyIfab/README)
+- **Model gry:** wielkości efektów — MODEL
+- **Ryzyka:** UI taktyki — kilka linii z portu
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

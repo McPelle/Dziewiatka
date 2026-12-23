@@ -105,3 +105,4 @@ Mecze hali i plaży są gotowe do pokazania w 3D minuta po minucie — z tymi sa
 Ten sam mecz ma tę samą frekwencję niezależnie od trybu gry.
 Liczba czerwonych kartek w meczach symulowanych odpowiada meczom oglądanym na żywo i średniej Ekstraklasy.
 Grając zawodnikiem możesz porozmawiać z sędzią, protestować albo spróbować wymusić karnego — sędzia reaguje według przepisów.
+W taktyce ustawisz osobno kształt drużyny z piłką i bez piłki oraz reakcję po stracie.
