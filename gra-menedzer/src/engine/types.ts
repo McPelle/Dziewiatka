@@ -599,6 +599,8 @@ export interface StanGry {
   kartyKolekcja?: import("./karty").StanKart; // karty kolekcjonerskie: zdobyte karty specjalne
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   frekwencjaSezonu?: { sezon: number; klubId: string; suma: number; mecze: number }; // średnia frekwencja ligowa u siebie (klub gracza, bieżący sezon) — popyt sklepu kibica
+  finansowanie?: import("./finansowanie").StanFinansowania; // P88 (2.1.22): kredyty, pożyczka właściciela, faktoring praw TV klubu gracza
+  rankingEsa?: { sezon: number; kolejnosc: string[] }[]; // P84 (2.1.22): kolejność końcowa Ekstraklasy z 5 ostatnich sezonów (ranking historyczny praw TV)
   ksiega?: import("./ksiegaFinansow/typy").StanKsiegi; // księga operacji finansowych: sumy kategorii sezonu (gracz + kluby jego ligi), kasa co tydzień, historia sezonów (engine/ksiegaFinansow)
   uefaKoszty?: import("./ksiegaFinansow/uefaKosztyKadry").WpisUefaKoszty[]; // wskaźnik kosztów kadry UEFA (70%): ostrzeżenia, kary, ograniczenie listy A
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów

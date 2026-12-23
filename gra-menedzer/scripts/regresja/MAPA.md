@@ -758,6 +758,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` + `e2e4/pauza.js DZ_PRZERWA=1` [łańcuch] |
 | 15 | P50: powtórka meczu z zapisu toru piłki (mecze oglądane, obie kariery); P52: zmierzone różnice modelu szybkiego w ustawieniu meczów tła | `parytet-trybow (242)` + `scripts/statystyki-meczu/pomiar-modeli.ts` [łańcuch] |
 | 16 | P87: termin meczu z nadawcą TV (art. 16 ust. 3 Regulaminu 1.–3. Ligi; Ekstraklasa SA) w kalendarzu, godzinie i frekwencji; P86: popyt na bilety wg meczu i prognoza na ekranie biletów | `parytet-trybow (243)` + `e2e4/bilety.js` [łańcuch] |
+| 17 | P84: prawa medialne wg ESA 2026/27 (jedno źródło: rozliczenie, budżet, przepisy, Finanse); P88: kredyt, pożyczka podporządkowana właściciela, faktoring TV, kapitał własny netto w licencji (pkt 12.3) | `parytet-trybow (244)` + `e2e4/finanse.js` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

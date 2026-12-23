@@ -16,3 +16,4 @@ Relacja meczu ma rozwijany protokół jak w Extranecie: składy obu drużyn z nu
 Na przerwie meczu analiza 1. połowy: statystyki (gdy nie ma planszy TV), najlepsi i najsłabsi zawodnicy, a asystent podpowiada mowę w szatni i ryzyka (kartki, kondycja, urazy).
 Po obejrzanym meczu w relacji jest powtórka: oś czasu z wyróżnionymi akcjami i tor piłki na boisku 2D w wybranej minucie; ustawienie meczów tła pokazuje zmierzone różnice modelu szybkiego.
 Ligi centralne: część meczów ma termin wyznaczony z nadawcą TV (też piątkowy), ta sama godzina w kalendarzu i relacji; ekran biletów pokazuje prognozę widzów i wpływu na najbliższy mecz u siebie przy każdej cenie (derby i słaba forma zmieniają wrażliwość na cenę).
+Finanse: prawa medialne Ekstraklasy wg budżetu Ekstraklasy SA 2026/27 (część równa, wyniki sezonu, ranking historyczny z 5 sezonów); nowa sekcja Finansowanie — kredyt, pożyczka właściciela, faktoring wpływów TV i kapitał własny netto liczony do licencji.
