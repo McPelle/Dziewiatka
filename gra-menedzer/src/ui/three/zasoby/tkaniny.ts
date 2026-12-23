@@ -75,6 +75,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   const ud = m.userData as { tkanina?: StanTkaniny };
   if (ud.tkanina) { ustawSponsora(m, o.sponsor); return; }
   const [srcN, srcO] = ZRODLA[rodzaj], powt = POWTORZENIA[rodzaj];
+  m.userData.rodzajTkaniny = rodzaj; // 2.1.20: port WebGPU (portyPostaci.tkaninaZOdlegloscia) — próg szorstkości koszulki i spodenek jak w GLSL
   m.normalMap = tekstura(rodzaj + ":n", srcN, powt, m);
   m.normalScale = new THREE.Vector2(SILA[rodzaj], SILA[rodzaj]);
   const orm = tekstura(rodzaj + ":orm", srcO, powt, m);
@@ -143,6 +144,7 @@ roughnessFactor = mix(roughnessFactor, 0.8 + 0.12 * (1.0 - texture2D(roughnessMa
 #endif
 roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
 if (${spod}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.72); // 2.1.11: matowy poliester meczowy spodenek (bez satynowego połysku)
+if (${kosz}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.68); // 2.1.20 (sesja 5, wg N10): dżersej matowy — ciemny komplet nie świeci jak plastik (połysk miękki, szeroki)
 roughnessFactor *= mix(1.0, 0.58, uTkMokro); // mokry poliester lśni
 roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błoto: matowe suche, lśniące mokre`)
       // normalne: nadruk przykrywa splot; fałdy rzutowane z przodu/boku modelu (ciągłe UV — bez szwu rzutu)
@@ -168,7 +170,7 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)"));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk3-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk4-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

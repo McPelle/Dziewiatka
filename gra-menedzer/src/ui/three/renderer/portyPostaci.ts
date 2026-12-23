@@ -49,7 +49,8 @@ function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
   if (orm) {
     const ao = n.aoMapIntensity as number;
     n.aoNode = FnL(() => mix(float(1.0), texture(orm).r.sub(1.0).mul(ao).add(1.0), blisko()))();
-    n.roughnessNode = FnL(() => mix(texture(orm).level(9.0).g, texture(orm).g, blisko()))();
+    const prog = n.userData?.rodzajTkaniny === "koszulka" ? 0.68 : n.userData?.rodzajTkaniny === "spodenki" ? 0.72 : 0.0; // 2.1.20: matowy dżersej / poliester (lustro GLSL tkaniny.ts)
+    n.roughnessNode = FnL(() => max(mix(texture(orm).level(9.0).g, texture(orm).g, blisko()), prog))();
   }
 }
 const maSzorstkosc = (n: THREE.Material): boolean => "roughness" in n;
@@ -315,6 +316,10 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		alb.mulAssign( mix( vec3( 1.0 ), vec3( 1.05, 0.94, 0.97 ), clamp( wNos.mul( 0.7 ).add( wPol.mul( 0.45 ) ).add( wUch.mul( 0.6 ) ), 0.0, 1.0 ) ) );
   		alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.88, 0.93 ), wPod.mul( 0.55 ) ) );
   		alb.mulAssign( add( 1.0, wCzo.mul( 0.045 ) ) );
+  		// usta wg N10 (lustro GLSL): mniej różu i nasycenia, miękka maska poza brzeg warg
+  		const wUst = ex( ax, 0.029 ).mul( ex( p.y.add( 0.072 ), 0.012 ) ).mul( smoothstep( 0.0, 0.02, p.z ) );
+  		const lUs = dot( alb, vec3( 0.3, 0.55, 0.15 ) );
+  		alb.assign( mix( alb, mix( vec3( lUs ), alb, 0.72 ).mul( vec3( 0.96, 0.88, 0.83 ) ), wUst.mul( 0.8 ) ) );
   		// okluzja wnęk twarzy 4K — lustro GLSL
   		const wOcz = ex( ax.sub( 0.03 ), 0.017 ).mul( ex( p.y.sub( 0.0055 ), 0.005 ) ).mul( smoothstep( - 0.015, 0.01, p.z ) )
 			.add( ex( ax.sub( 0.016 ), 0.007 ).mul( ex( p.y.sub( 0.001 ), 0.008 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) ).mul( 0.8 ) );
