@@ -5790,6 +5790,14 @@ async function sekcja199SedziowieSygnaly() {
             const ak = AI.decyzjeTicku(st, q as never).find((o) => o.id === pa[0])?.akcja as { typ?: string; technika?: string } | undefined; if (ak?.typ !== "podanie" && ak?.typ !== "prostopadle") continue; n++;
             if (ak.technika && ak.technika !== "wykop") nOk++; } }
         ok(n > 0 && nOk === n, `hala: bramkarz wprowadza piłkę ręką (Przepis 16 futsalu i plaży), na plaży bez wykopu z rąk (Przepis 12 Piłki Plażowej FIFA 2024/25) (${nOk}/${n})`); }
+      // G6-64: bramkarz w hali na własnej połowie pod naciskiem — zagrywa, nie osłania i nie prowadzi (4 s, Przepis 12 futsalu i plaży)
+      { let n = 0, nOk = 0;
+        for (const dysc of ["futsal", "plaza"] as const) { const H = SD.BOISKO_HALI[dysc], b1 = mf(dysc) as unknown as { pilka: object; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[] }, k1 = b1.druzyny[0].kier;
+          for (const dz of [-3, 0, 3]) { const gp: [number, number] = [-k1 * (H.dl / 2 - 3), dz], rp: [number, number] = [gp[0] + k1 * 1.2, dz + 0.5];
+            const q = { ...b1, posiada: 0, pilka: { ...b1.pilka, p: [gp[0], gp[1], 0], wlasciciel: pa[0] }, druzyny: b1.druzyny.map((d, i) => ({ ...d, zawodnicy: d.zawodnicy.map((z) => i === 0 && z.id === pa[0] ? { ...z, p: gp } : i === 1 && z.id === pb[1] ? { ...z, p: rp } : z) })) };
+            const ak = AI.decyzjeTicku(st, q as never).find((o) => o.id === pa[0])?.akcja as { typ?: string } | undefined; if (!ak?.typ) continue; n++;
+            if (ak.typ !== "oslona" && ak.typ !== "prowadzenie") nOk++; } }
+        ok(n > 0 && nOk === n, `hala: bramkarz na własnej połowie pod naciskiem zagrywa — bez osłony i prowadzenia (4 s: Przepis 12 plaży s. 75, futsalu s. 76) (${nOk}/${n})`); }
       ok(HZ.uzyjLotnegoBramkarza(36, 40, -1) && HZ.uzyjLotnegoBramkarza(33, 40, -3) && !HZ.uzyjLotnegoBramkarza(30, 40, -1) && !HZ.uzyjLotnegoBramkarza(38, 40, 0) && !HZ.uzyjLotnegoBramkarza(38, 40, 1),
         "decyzja trenera: 5 na 4 przy porażce 1–2 golami w ostatnich 5 min, 3+ golami w ostatnich 8 min (MODEL; FIFA TSG 2024: 4,2% / 6,5%)");
     }
