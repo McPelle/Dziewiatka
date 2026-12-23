@@ -39,6 +39,8 @@ export interface MigawkaSwiata {
   dyscyplina?: "futsal" | "plaza";
   /** drużyna grająca z lotnym bramkarzem (bramkarz w polu jako piąty zawodnik przy posiadaniu) */ lotnyBramkarz?: 0 | 1;
   /** wynik [drużyna 0, drużyna 1] — kontekst decyzji (ryzyko przy wyniku i czasie) */ wynik?: [number, number];
+  /** G6-57: bramkarz gracza z piłką — wybrane wznowienie (rdzeń sesji 4 z wejścia gracza): krótko (ręką / po ziemi do stopera) albo
+   *  długo (wykop / wyrzut daleko); brak = krótko. Koledzy ustawiają się pod wybrany typ. */ zamiarBramkarza?: "krotko" | "dlugo";
   /** tryb laboratorium bez sekwencji silnika: AI może samo oddać strzał (inaczej strzały, faule i gole tylko z `wymog`) */ swobodnie?: boolean;
 }
 

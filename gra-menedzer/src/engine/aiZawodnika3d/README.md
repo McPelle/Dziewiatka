@@ -290,3 +290,6 @@ poprzednim meczu albo przed zmianą) biega w 3D wolniej. Wchodzący z ławki ma 
   przesuwany na 6 m od linii, żeby nie zasłaniać bramkarza.
 - Wołanie o piłkę (`wolaPilke`) działa także przy bramkarzu gracza (okna 1,5 s, wolny kolega 8–35 m).
 - Test: sekcja 192 testera parytetu (30/30 migawek).
+- **Wybór wznowienia (G6-57):** pole migawki `zamiarBramkarza` ("krotko" | "dlugo", rdzeń sesji 4 z wejścia gracza; brak = krótko).
+  Przy „dlugo” stoperzy nie rozchodzą się. Dwaj napastnicy idą pod piłkę (62% długości boiska, nie za linią spalonego, ±5 m od osi),
+  a środkowy pomocnik najbliżej osi — pod drugą piłkę 8 m za nimi (**MODEL**). Test: sekcja 192 (30/30).

@@ -5870,6 +5870,17 @@ async function sekcja192AiBezPilki() {
     for (const o of nasze) { if (m.zawodnicy[o.id].poz === "BR") continue; const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); if (c[0] < 5.5 && Math.abs(c[1] - 34) < 9.16) wPolu++; }
   }
   ok(br > 0 && brOk === br && wPolu === 0, `kariera bramkarza: przy piłce u gracza dwaj stoperzy rozchodzą się na boki pola karnego (${brOk}/${br}), nikt z pola w polu bramkowym (${wPolu})`);
+  // G6-57 — wybrany wykop bramkarza gracza: stoperzy nie rozchodzą się, napastnicy pod piłkę (62% długości, przed linią spalonego)
+  let wk = 0, wkOk = 0;
+  for (const x of ms.slice(0, 30)) {
+    const d0 = x.m.druzyny[0], gk = d0.zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR"); if (!gk) continue; const gp = MD.zDruzyny([6, 34], d0.kier, 105, 68);
+    const mm = { ...x.m, przepis: undefined, zamiarBramkarza: "dlugo", pilka: { ...x.m.pilka, p: [gp[0], gp[1], 0], wlasciciel: gk.id, wLocie: undefined }, druzyny: x.m.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === gk.id ? { ...z, p: gp, sterowany: true } : z) } : d) } as typeof x.m;
+    const out = AI.decyzjeTicku(m, mm).filter((o) => d0.zawodnicy.some((z) => z.id === o.id)); const lSp = x.m.druzyny[1].zawodnicy.map((z) => 105 - MD.doDruzyny(z.p, -1, 105, 68)[0]).sort((a, b) => b - a)[1];
+    const nap = out.filter((o) => m.zawodnicy[o.id].poz === "NAP").map((o) => MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68)); wk++;
+    const split = out.filter((o) => m.zawodnicy[o.id].poz === "OBR").some((o) => { const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); return Math.abs(c[0] - 18) < 0.5 && Math.abs(Math.abs(c[1] - 34) - 20) < 0.5; });
+    if (!split && nap.length > 0 && nap.every((c) => c[0] > 40 && c[0] <= lSp - 0.5)) wkOk++;
+  }
+  ok(wk > 0 && wkOk === wk, `kariera bramkarza: wybrany wykop — stoperzy zostają, napastnicy pod piłkę przed linią spalonego (${wkOk}/${wk})`);
   // G6-55 — kondycja z silnika (zmęczony, do zmiany) spowalnia też w 3D: tempo dojścia bez zadania pilnego maleje
   let zm = 0, zmOk = 0;
   for (const x of ms.slice(0, 20)) { const przed = AI.decyzjeTicku(m, x.m); const sw = new Map(przed.map((o) => [o.id, o.ruch.v]));

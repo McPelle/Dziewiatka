@@ -143,7 +143,15 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // nie wchodzą w pole bramkowe (5,5 m × 18,32 m, Przepis 1 IFAB), żeby nie zasłaniać bramkarza
     const sterBR = ster?.z?.poz === "BR" && !m.przepis ? ster : undefined;
     const krotkieBR = new Map<string, number>();
-    if (sterBR && mamy && nosiciel?.id === sterBR.id) { const so = g.filter((y) => !y.ster && y.z?.poz === "OBR").sort((a, b) => a.p[0] - b.p[0] || (a.id < b.id ? -1 : 1)).slice(0, 2).sort((a, b) => a.p[1] - b.p[1] || (a.id < b.id ? -1 : 1));
+    const dlugoBR = !!sterBR && mamy && nosiciel?.id === sterBR.id && m.zamiarBramkarza === "dlugo";
+    // G6-57: przy wybranym wykopie stoperzy zostają, napastnicy idą pod piłkę (62% długości, nie za linią spalonego, ±5 m od osi), najbliższy
+    // środkowy pomocnik — pod drugą piłkę 8 m bliżej własnej bramki (MODEL)
+    const podWykop = new Map<string, V2>();
+    if (dlugoBR) { const nap = g.filter((y) => !y.ster && y.z?.poz === "NAP").sort((a, b) => b.p[0] - a.p[0] || (a.id < b.id ? -1 : 1)).slice(0, 2);
+      nap.forEach((y, i) => podWykop.set(y.id, [Math.min(dl * 0.62, liniaSp - 0.6), sz / 2 + (nap.length === 1 ? 0 : i === 0 ? -5 : 5)]));
+      const pom = g.filter((y) => !y.ster && y.z?.poz === "POM" && !podWykop.has(y.id)).sort((a, b) => Math.abs(a.p[1] - sz / 2) - Math.abs(b.p[1] - sz / 2) || (a.id < b.id ? -1 : 1))[0];
+      if (pom) podWykop.set(pom.id, [Math.min(dl * 0.62, liniaSp - 0.6) - 8, sz / 2]); }
+    if (sterBR && mamy && nosiciel?.id === sterBR.id && !dlugoBR) { const so = g.filter((y) => !y.ster && y.z?.poz === "OBR").sort((a, b) => a.p[0] - b.p[0] || (a.id < b.id ? -1 : 1)).slice(0, 2).sort((a, b) => a.p[1] - b.p[1] || (a.id < b.id ? -1 : 1));
       so.forEach((y, i) => krotkieBR.set(y.id, so.length === 1 ? (y.p[1] < sz / 2 ? -1 : 1) : i === 0 ? -1 : 1)); }
     for (const x of g) {
       if (x.ster || x.id === zPilka) continue;
@@ -206,6 +214,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         if (Math.hypot(c[0] - dl / 2, c[1] - sz / 2) < RZUT_WOLNY_ODLEGLOSC_M + 0.3 && m.przepis.sd !== sd) c = [dl / 2 - RZUT_WOLNY_ODLEGLOSC_M - 0.3, c[1]];
         pilne = false; vStala = Math.min(vStala ?? 9, tempo(x, c));
       }
+      const wyk = podWykop.get(x.id); if (wyk && !pilne) { c = wyk; zad = "wsparcie"; }
       const bokBR = krotkieBR.get(x.id); if (bokBR !== undefined && !pilne) { c = [18, zakres(sz / 2 + bokBR * 20, 2, sz - 2)]; zad = "wsparcie"; }
       if (sterBR && x.z?.poz !== "BR" && c[0] < 5.5 + 0.5 && Math.abs(c[1] - sz / 2) < 9.16 + 0.5) c = [6, c[1]];
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
