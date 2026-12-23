@@ -13,7 +13,7 @@ import { komunikat, potwierdz } from "../okna";
 import { Obiekt3DFP } from "./Obiekt3DFP";
 import { Mecz3DFP } from "./Mecz3DFP";
 import { ostatniMeczFP } from "../../engine/futsalPlaza";
-import { HerbFP } from "./HerbFP";
+import { HerbFP, herbBelki } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
@@ -226,12 +226,6 @@ function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot
         <HerbFP nazwa={w.nazwa} rozmiar={16} /><Text style={{ color: "#fff", flex: 1, marginLeft: 4 }} numberOfLines={1}>{w.nazwa}</Text><Text style={{ color: w.strefa ? "#3fd47f" : "#fff", fontWeight: "800" }}>{w.pkt}</Text></View>)}
     </Sekcja>
   );
-}
-/** Herb na belce TV (BelkaHalowaTV, parametr sesji 7): belka podaje skrót z tablicy, herb szukamy po pełnej nazwie z tabeli ligi
- *  (prawdziwy herb klubu futsalowego albo zastępczy w barwach — decyzja gracza 23.12). Drużyna A jest rysowana pierwsza. */
-function herbBelki(t: { a: string; b: string; nazwaA?: string; nazwaB?: string }) {
-  let i = 0;
-  return (skr: string, r: number) => { const nz = t.a === t.b ? (i++ === 0 ? t.nazwaA : t.nazwaB) : skr === t.a ? t.nazwaA : t.nazwaB; return <HerbFP nazwa={nz ?? skr} rozmiar={r} />; };
 }
 function Relacja({ wpisy, styl, tablica, prof }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object; tablica?: (n: number, w: { min: string; tekst: string; gol?: boolean }[]) => TablicaUI; prof?: { faule?: boolean; timeout?: boolean } }) {
   const [n, setN] = useState(0); const [gra, setGra] = useState(false);

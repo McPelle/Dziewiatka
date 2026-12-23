@@ -991,3 +991,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Odmiana dotyczy wszystkich tekstów z dopKlubu/narzKlubu (nie tylko komentarza) — rdzeń nieznany słownikowi zostaje bez zmian. Sekcja 18 (zgoda) — znany błąd z obszaru sesji 7.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Oprawa TV meczu 3D hali i plaży (MostOprawyFP sesji 7) jako nakładka 2D (2.1.20, KONTROLA 130)
+- **Zrobione:** MostOprawyFP (59bfdea31 sesji 7, przeniesione 1:1) podpięty w Mecz3DFP nad MeczGrany3D; tablica z relacji meczu do minuty sceny; herbBelki przeniesione do HerbFP (wspólne z panelem); HUD sceny nie rysuje drugiej tabelki dla hali/plaży (osobny commit w obszarze sesji 4). PODGLĄD: scripts/regresja/zrzuty_sesja3/oprawa/. Test w sekcji 100 (wynik końcowy tablicy = wynik ligi).
+- **Źródło:** Przepisy gry w futsal (time-out, faule akumulowane) — w oprawaTV sesji 7.
+- **Model gry:** —
+- **Ryzyka:** Nagłośnienie spikera (`naglosnienie`) czeka na wydanie 2.1.19 — mow() w mojej gałęzi jeszcze go nie ma; pełne scalenie sesji 7 dopiero po zrodla-gry 2.1.19.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

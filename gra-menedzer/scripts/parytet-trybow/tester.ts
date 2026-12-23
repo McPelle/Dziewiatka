@@ -3784,6 +3784,14 @@ async function sekcja100HalaSesja3() {
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
+    { // 2.1.20 (sesja 3): oprawa TV meczu 3D hali i plaży — MostOprawyFP sesji 7 jako nakładka 2D; tablica z relacji do bieżącej minuty
+      const m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      const LG = await import("../../src/engine/futsalPlaza/liga"), GT = await import("../../src/engine/futsalPlaza/grafikaTV"), RL = await import("../../src/engine/futsalPlaza/relacja"); ustawZiarno(77); const s7 = nowaGra("Oprawa FP") as any; const wy: string[] = []; let okT = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = LG.ligaFP(s7, kod, s7.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s7, L, 0, i, j); const w = RL.relacjaMeczu(s7, L, 0, m);
+        const k = GT.tablicaTV(L, m.a, m.b, w, w.length), p = GT.tablicaTV(L, m.a, m.b, w, 1); const rem = L.dysc === "plaza" && m.dk;
+        okT &&= (rem || (k.ga === m.ga && k.gb === m.gb)) && p.ga + p.gb <= k.ga + k.gb; wy.push(`${kod}: ${k.ga}:${k.gb} (liga ${m.ga}:${m.gb})`); }
+      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && /!\(o\.hala && mostOprawyAktywny\(\)\) && <Tabelka/.test(g3),
+        `mecz 3D hali i plaży: belka oprawy TV (MostOprawyFP) jako nakładka 2D, wynik narasta z relacją do bieżącej minuty, bez drugiej tabelki HUD (${wy.join("; ")})`); }
     { // 2.1.20 (audyt komentarza 11 × 11): bez powtórzeń tej samej frazy w meczu (EK i klasa C), pamięć fraz w meczu (zapis 1:1)
       const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
       const MZ2 = await import("../../src/engine/meczNaZywo"); ustawZiarno(42); const s5 = nowaGra("Komentarz") as any; s5.mojKlub = s5.ligi[s5.ligi.length - 2].kluby[0]; const wy: string[] = []; let okP = true;

@@ -123,3 +123,4 @@ W meczu hali i plaży grają prawdziwi zawodnicy z Twojego świata — z nazwisk
 Budżet drużyny w hali i na plaży pokazuje konkretnych sponsorów i producenta strojów z ich kwotami.
 Komentarz meczu nie powtarza już tych samych zdań — każda akcja, słupek i zmiana brzmi inaczej.
 Komentator w widoku 2D mówi tym samym, własnym głosem co w 3D; nazwy klubów ze skrótem odmieniają się poprawnie („dla MKS Gromu Michałowice”).
+Mecz 3D w hali i na plaży ma belkę telewizyjną ligi: wynik, czas, faule i time-out jak w transmisji.

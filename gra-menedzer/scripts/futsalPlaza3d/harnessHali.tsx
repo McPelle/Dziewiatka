@@ -11,6 +11,11 @@ import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
 import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
 import { naszywkiProjektu } from "../../src/ui/naszywkiObraz";
 import { naszywkiFP } from "../../src/engine/futsalPlaza/umowy";
+import { MostOprawyFP } from "../../src/ui/transmisja/most3d";
+import { oprawaRozgrywekFP, profilOprawyFP } from "../../src/engine/futsalPlaza/oprawaTV";
+import { tablicaTV } from "../../src/engine/futsalPlaza/grafikaTV";
+import { relacjaMeczu } from "../../src/engine/futsalPlaza/relacja";
+import { herbBelki } from "../../src/ui/futsalPlaza/HerbFP";
 
 const q = new URLSearchParams(location.hash.slice(1));
 let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -26,6 +31,9 @@ async function start() {
   (window as any).__mecz = { s, L, m, ob };
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
     <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={false} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
-      czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} /></div>);
+      czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
+    {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
+    {(() => { const mo = { dysc: d, poziom: L.poziom ?? 1, nazwa: L.nazwa, faza: "liga" as const, etap: "1. KOLEJKA", sezon: s.sezon }; const w = relacjaMeczu(s, L, 0, m);
+      const tb = tablicaTV(L, m.a, m.b, w, w.length) as any; return <MostOprawyFP o={oprawaRozgrywekFP(mo)} prof={profilOprawyFP(mo)} tablica={tb} herb={herbBelki(tb)} />; })()}</div>);
 }
 void wczytajDaneGry().then(start);

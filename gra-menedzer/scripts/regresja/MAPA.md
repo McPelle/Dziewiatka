@@ -937,6 +937,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 127 | Budżet drużyny hali i plaży: przychody z umów sponsorskich i producenta strojów (wspólny kod 11 × 11, kwoty wg szczebla) [łańcuch: umowyDruzynyFP → widelki → budzetDruzyny] | `parytet-trybow (100)` [łańcuch] |
 | 128 | Komentarz meczu na żywo: zero powtórzeń tej samej frazy w meczu — wybór wariantu pomija użyte (losowania bez zmian), zapora na linie opisowe, pamięć fraz w meczu (zapis 1:1) [łańcuch: generatorAkcji.Los.wez → meczNaZywo.bezPowtorzen → m.frazy] | `parytet-trybow (100)` [łańcuch] |
 | 129 | Lektor widoku 2D mówi głosem sprawozdawcy z duetu meczu (id, DNA, wiek, płeć, tempo mowy) — ten sam człowiek co w 3D; odmiana klubów ze skrótem („dla MKS Gromu Michałowice”); interpunkcja komentarza („Jr..”, wielka litera po „!”) [łańcuch: komentarz3d/duetZMeczu → MeczNaZywo.glosSprawozdawcy → glos.mow; odmiana.odmien; meczNaZywo.interpunkcja] | `parytet-trybow (73)` [łańcuch] |
+| 130 | Mecz 3D hali i plaży: belka ligi halowej/plażowej (wynik, połowa/tercja, czas, faule akumulowane, time-out) i napisy (rzut karny, time-out) nad sceną; wynik narasta z relacją do bieżącej minuty; bez drugiej tabelki HUD [łańcuch: Mecz3DFP → tablicaTV(relacjaMeczu, n) → MostOprawyFP; MeczGrany3D: mostOprawyAktywny] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
