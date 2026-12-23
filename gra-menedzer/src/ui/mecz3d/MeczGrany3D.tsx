@@ -212,6 +212,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       ustawWymiaryBoiska(dys ? dys.boisko.dl : 105, dys ? dys.boisko.sz : 68);
       const lekka = reg.jakosc.tlum < 9000;
       const sw = swiatla(scena, noc, o.pogoda === "mgla", lekka, wieczor, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
+      // deszcz: delikatna mgiełka w oddali (trybuny po drugiej stronie lekko przymglone, MODEL) — gra czytelna, bez zasłaniania
+      if (o.pogoda === "deszcz" && !noc && !(scena.fog instanceof THREE.Fog)) scena.fog = new THREE.Fog(0x9aa3ad, 140, 420);
       // hala: pod dachem nie ma słońca ani nieba — zostaje słabe światło kierunkowe (cień pod zawodnikami z opraw nad boiskiem, MODEL)
       if (dys?.dyscyplina === "futsal") { sw.hemi.intensity *= 0.3; if (sw.slonce) sw.slonce.intensity *= 0.35; }
       // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
@@ -274,7 +276,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) mats.push(mm); });
         let wm: ReturnType<typeof widokMurawy> | null = null; try { wm = widokMurawy(s, kD.id, { mokro: o.pogoda === "deszcz", wielki: false }); } catch { wm = null; }
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
-        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3 } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
+        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: o.pogoda === "deszcz" ? 0.8 : 0 } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false, mokro: o.pogoda === "deszcz" ? 0.8 : 0 }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
         // słaby szczebel (niska / minimalna): tani wariant materiału murawy sesji 7 (47b8e6a5e) o wspólnych uniformach — pomiar SE2/Mali CPU ×4
         if (nisko) stad.grupa.traverse((x) => { const ms = x as THREE.Mesh; if (ms.isMesh && !Array.isArray(ms.material) && (ms.material as THREE.Material)?.userData?.murawa) ms.material = tanaMurawa(ms.material as THREE.Material) ?? ms.material; });
       // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
