@@ -83,7 +83,7 @@ export function poziomMorale(s: StanGry, z: Zawodnik, wXI: boolean, md: number):
   { const ch = charakterZawodnika(z); if (ch === "lider") cel += 1.5; else if (ch === "showman" && wXI) cel += 1.5; else if (ch === "porywczy" && !wXI && md >= 3) cel -= 1.5; } // 2.1.10: charakter
   return ogranicz(cel, 25, 90);
 }
-export const MORALE_SRODEK = 64;
+export const MORALE_SRODEK = 60;
 
 /** Powrót morale kadry klubu ku poziomMorale — szybciej z góry (euforia gaśnie: 7% różnicy dziennie), wolniej z dołu
  *  (zawód trzyma dłużej: 3% dziennie). „tydzien” = te same tempa złożone z 7 dni (kluby AI liczą tydzień po meczu). */
