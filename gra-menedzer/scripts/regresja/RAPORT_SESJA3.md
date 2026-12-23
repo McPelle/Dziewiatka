@@ -679,3 +679,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** mecz tła na żywo (tlo) nadal bez ceremonii — rozpoczęcie z rnd jak dotąd (strumień RNG bez zmian)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## ocenyLog — ślad zmian ocen w meczu na żywo (zgłoszenie sesji 2)
+- **Zrobione:** ocena(m, id, d, powod) — wszystkie 34 wywołania z powodem; wpis tylko gdy ocena faktycznie się zmieniła; parytet 100: suma śladu = ocena końcowa − startowa u 360/360
+- **Źródło:** zgłoszenie sesji 2
+- **Model gry:** powody to opis istniejących zmian — wielkości zmian bez zmian
+- **Ryzyka:** zapis meczu w trakcie rośnie o ~70 wpisów
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

@@ -116,7 +116,7 @@ export interface MeczLive {
   kondStart: Record<string, number>;
   /** engine/modelWyniku: kontekst meczu losowany raz (dzień konia, motywacja z tabeli, derby, autobus) — mnożniki goli [gosp., gość] */
   modelWyniku?: import("./modelWyniku").KontekstMeczu; derby?: boolean;
-  oceny: Record<string, number>; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
+  oceny: Record<string, number>; /** ślad zmian ocen: kto, minuta, o ile (po obcięciu do 1–10), powód (zapis opcjonalny) */ ocenyLog?: { id: string; min: number; d: number; powod: string }[]; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
   okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; /** łatka 2.0.1: słowa trenera w przerwie (generator rozmów) */ mowaTekst?: string; motMoj: number; var: boolean; poziom: number;
   dotkniecia: Record<string, number>; // ile razy był przy piłce (heatmapa / aktywność)
   cieplo?: { dom: number[]; gosc: number[] }; // heatmapa: siatka 12×8 (gdzie toczyła się gra każdej drużyny)
@@ -369,7 +369,12 @@ function wybierzZ(s: StanGry, ids: string[], waga: (z: Zawodnik) => number): Zaw
   return zs.length ? wybierzWazone(zs, (z) => Math.max(0.01, waga(z))) : undefined;
 }
 const bramkarz = (s: StanGry, z: ZespolLive) => z.naBoisku.map((id) => s.zawodnicy[id]).find((p) => p?.poz === "BR");
-const ocena = (m: MeczLive, id: string | undefined, d: number) => { if (id && m.oceny[id] !== undefined) m.oceny[id] = Math.max(1, Math.min(10, m.oceny[id] + d)); };
+/** Zmiana oceny zawodnika w meczu — każda z powodem w m.ocenyLog (2.1.19, zgłoszenie sesji 2: ślad zmian oceny do analizy meczu). */
+const ocena = (m: MeczLive, id: string | undefined, d: number, powod: string) => {
+  if (!id || m.oceny[id] === undefined) return;
+  const przed = m.oceny[id]; m.oceny[id] = Math.max(1, Math.min(10, przed + d));
+  const dd = Math.round((m.oceny[id] - przed) * 100) / 100; if (dd) (m.ocenyLog ??= []).push({ id, min: m.min, d: dd, powod });
+};
 const dotknij = (m: MeczLive, id?: string) => { if (id) m.dotkniecia[id] = (m.dotkniecia[id] ?? 0) + 1; };
 const wykonawca = (s: StanGry, z: ZespolLive, r: "karne" | "wolne" | "rozne") => {
   const w = z.klubId === s.mojKlub ? s.wykonawcy?.[r] : undefined;
@@ -543,9 +548,9 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
       const wk = wariantKarnego(G, wyk), fW = formy(wyk), fB = gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" };
       const pk = karnyLive(s, m, atak, obr, wyk.id, gk?.id, r < pGol ? "gol" : r < pGol + 0.16 ? "obrona" : "pudlo", pGol, 0.16, minZap, minTxt); // P2: procedura (Przepis 14)
       if (pk === "gol") { m.staty.celne[i]++; zapiszGol(s, m, atak, strona, wyk.id, undefined, "karny", minZap, minTxt, stripP(tekstKarnegoGol(G, wk, fW, fB)), kodAkcjiNaZywo({ rodzaj: "karny", wariant: wk })); { const sr = wk === "srodek" || wk === "panenka", rog = !sr && szansa(0.6); sek.push({ x: X(100), y: sr ? los(48.5, 51.5) : wBramce(rog), h: 0.3, hk: wk === "poprzeczka" ? los(1.8, 2.2) : wk === "panenka" ? los(1.2, 1.9) : rog ? los(0.2, 2.1) : los(0.2, 1.2), nosnik: wyk.id, zdarzenie: "gol" }); } gol = true; }
-      else if (pk === "obrona") { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 1); ocena(m, wyk.id, -0.6); sek.push({ x: X(99), y: wBramce(szansa(0.5)), hk: los(0.2, 1.4), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: tekstKarnegoObrona(G, fW, fB) }); m.wazne = { typ: "karny", strona, tekst: "Karny obroniony!" }; }
-      else if (pk === "pudlo") { ocena(m, wyk.id, -0.7); sek.push({ x: X(100), y: szansa(0.5) ? los(38, 44) : los(56, 62), h: 0.6, hk: los(1.5, 3.5), zdarzenie: "strzal" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: tekstKarnegoPudlo(G, fW) }); m.wazne = { typ: "karny", strona, tekst: "Karny zmarnowany!" }; }
-      else { ocena(m, wyk.id, -0.5); m.wazne = { typ: "karny", strona, tekst: "Karny bez gola — rzut wolny pośredni!" }; } // naruszenie strzelca / partnera: wolny pośredni dla obrońców
+      else if (pk === "obrona") { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 1, "obrona karnego"); ocena(m, wyk.id, -0.6, "karny obroniony"); sek.push({ x: X(99), y: wBramce(szansa(0.5)), hk: los(0.2, 1.4), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: tekstKarnegoObrona(G, fW, fB) }); m.wazne = { typ: "karny", strona, tekst: "Karny obroniony!" }; }
+      else if (pk === "pudlo") { ocena(m, wyk.id, -0.7, "karny chybiony"); sek.push({ x: X(100), y: szansa(0.5) ? los(38, 44) : los(56, 62), h: 0.6, hk: los(1.5, 3.5), zdarzenie: "strzal" }); m.komentarz.unshift({ min: minTxt, typ: "karny", strona, tekst: tekstKarnegoPudlo(G, fW) }); m.wazne = { typ: "karny", strona, tekst: "Karny zmarnowany!" }; }
+      else { ocena(m, wyk.id, -0.5, "karny — naruszenie przy wykonaniu"); m.wazne = { typ: "karny", strona, tekst: "Karny bez gola — rzut wolny pośredni!" }; } // naruszenie strzelca / partnera: wolny pośredni dla obrońców
       m.momentum += kier * 0.2;
     }
   } else if (rnd() < lamP * 0.05 / 0.07) {
@@ -558,8 +563,8 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
       const mur = obr.klubId === s.mojKlub ? ({ maly: 1.15, normalny: 1, duzy: 0.85 }[s.taktyka.sfg?.mur ?? "normalny"]) : 1;
       const pGol = Math.max(0.02, Math.min(0.16, 0.07 * mur * (1 + (uMix(wyk, [["wolne", 0.8], ["dyst", 0.2]]) - uMix(gk, [["ref", 0.6], ["przed", 0.4]])) / 90)));
       const ww = wariantWolnego(G, wyk);
-      if (rnd() < pGol) { m.staty.celne[i]++; const bl = G.szansa(szansaBleduBramkarza(m.poziom, gk, "wolny")); zapiszGol(s, m, atak, strona, wyk.id, undefined, "gol", minZap, minTxt, stripP(tekstGolaZWolnego(G, ww, formy(wyk))) + (bl && gk ? ` — ale ${opisBleduBramkarza(G, formy(gk), "wolny", m.poziom)}` : ""), kodAkcjiNaZywo({ rodzaj: "wolny", wariant: ww, blad: bl && !!gk })); if (bl && gk) { ocena(m, gk.id, -0.6); pamiec(m, gk.id, -0.4, s, minTxt); } sek.push({ x: X(100), y: wBramce(true), h: 1.6, hk: los(1.9, 2.2), nosnik: wyk.id, zdarzenie: "gol" }); gol = true; }
-      else if (szansa(0.4)) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.3); sek.push({ x: X(99), y: wBramce(true), h: 1.5, hk: los(1.4, 2.1), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstWolnegoObrona(G, formy(wyk), gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }) }); m.staty.rozne[i]++; }
+      if (rnd() < pGol) { m.staty.celne[i]++; const bl = G.szansa(szansaBleduBramkarza(m.poziom, gk, "wolny")); zapiszGol(s, m, atak, strona, wyk.id, undefined, "gol", minZap, minTxt, stripP(tekstGolaZWolnego(G, ww, formy(wyk))) + (bl && gk ? ` — ale ${opisBleduBramkarza(G, formy(gk), "wolny", m.poziom)}` : ""), kodAkcjiNaZywo({ rodzaj: "wolny", wariant: ww, blad: bl && !!gk })); if (bl && gk) { ocena(m, gk.id, -0.6, "błąd bramkarza przy golu"); pamiec(m, gk.id, -0.4, s, minTxt); } sek.push({ x: X(100), y: wBramce(true), h: 1.6, hk: los(1.9, 2.2), nosnik: wyk.id, zdarzenie: "gol" }); gol = true; }
+      else if (szansa(0.4)) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.3, "obrona rzutu wolnego"); sek.push({ x: X(99), y: wBramce(true), h: 1.5, hk: los(1.4, 2.1), nosnik: gk?.id, zdarzenie: "obrona" }); m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstWolnegoObrona(G, formy(wyk), gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }) }); m.staty.rozne[i]++; }
       else { const fk = sek[sek.length - 1], wx = 75 + 8.7, wy = fk.y + (50 - fk.y) * 0.3; // strzał w mur 9,15 m przed piłką → rykoszet
         sek.push({ x: X(wx), y: wy, h: 0.8, hk: 1.6 }); sek.push({ x: X(los(58, 70)), y: Math.max(3, Math.min(97, wy + los(-18, 18))), h: 2 }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstWolnegoMur(G, formy(wyk)) }); }
     }
@@ -637,7 +642,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
         zapiszGol(s, m, atak, strona, sid, asG, samo ? "samoboj" : "gol", minZap, minTxt,
           samo ? `⚽ GOL SAMOBÓJCZY! ${nz(s, sid)} niefortunnie pakuje piłkę do własnej siatki` : `⚽ GOOOL! ${nz(s, st.id)} — ${nazwaSyt}${asG ? ` (asysta: ${nz(s, asG)})` : ""}${blad && gk ? `, ale to prezent: ${opisBleduBramkarza(G, formy(gk), finisz, m.poziom)}` : ""}`,
           samo ? undefined : kodAkcjiNaZywo({ rodzaj: "zGry", budowa: opisA.budowa, finisz, asystent: asG, blad: blad && !!gk }));
-        if (blad && gk) { ocena(m, gk.id, -0.7); pamiec(m, gk.id, -0.5, s, minTxt); if (G.szansa(0.6)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona: strona === "dom" ? "gosc" : "dom", tekst: `🧤 ${komentarzBledu(G, formy(gk), m.poziom)}` }); }
+        if (blad && gk) { ocena(m, gk.id, -0.7, "błąd bramkarza przy golu"); pamiec(m, gk.id, -0.5, s, minTxt); if (G.szansa(0.6)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona: strona === "dom" ? "gosc" : "dom", tekst: `🧤 ${komentarzBledu(G, formy(gk), m.poziom)}` }); }
         if (m.var && szansa(0.25)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "📺 Krótka weryfikacja VAR — bramka uznana." });
         else if (bs && szansa(bs.spalonyUznany)) m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "🚩 Protesty!" });
         else if (!m.var && !bs && G.szansa(0.04)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: golUznanySporny(kSedz(s, m, G), formy(st)) ?? "" });
@@ -647,14 +652,14 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     } else if (st) {
       const celny = rnd() < 0.225 + xgB * 0.8; // 2.1.19 (kalibracja): strzały celne Ekstraklasy 8,78 ± 2,2 na mecz (ekstraklasa.org 2024/25; było ~10,7)
       const slupek = !celny && szansa(0.07);
-      if (celny) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.18 + xgB); ocena(m, st.id, 0.05); sek.push({ x: X(99), y: wBramce(szansa(0.3)), h: los(0, 0.8), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.45)) m.staty.rozne[i]++; }
+      if (celny) { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.18 + xgB, "obrona strzału"); ocena(m, st.id, 0.05, "strzał celny"); sek.push({ x: X(99), y: wBramce(szansa(0.3)), h: los(0, 0.8), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.45)) m.staty.rozne[i]++; }
       else if (slupek) { m.staty.slupki[i]++; { const go = szansa(0.3); sek.push({ x: X(100), y: go ? los(46, 54) : szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.5, hk: go ? 2.44 : los(0.3, 2.2), zdarzenie: "slupek" }); } }
       else { const nad = szansa(0.4); sek.push({ x: X(100), y: nad ? los(42, 58) : szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.5), hk: nad ? los(2.7, 4.5) : los(0.2, 2), zdarzenie: "strzal" }); }
       m.staty.strzaly.push({ x: X(sx), y: sy, strona, gol: false, xg: xgB });
       if (xgB >= 0.3 || slupek || szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: slupek ? `🥅 SŁUPEK! ${nz(s, st.id)} obija obramowanie bramki!` : celny
         ? wybierz([`${nz(s, st.id)} — ${nazwaSyt}… ${gk ? nz(s, gk.id) : "bramkarz"} broni!`, `Groźnie! ${nz(s, st.id)} — ${nazwaSyt}, piłkę paruje ${gk ? nz(s, gk.id) : "bramkarz"}.`, `${gk ? nz(s, gk.id) : "Bramkarz"} na posterunku po strzale ${nzD(s, st.id)}.`])
         : wybierz([`${nz(s, st.id)} — ${nazwaSyt}, ale niecelnie.`, `Uderzenie ${nzD(s, st.id)} nad poprzeczką.`, `${nz(s, st.id)} strzela obok bramki — było blisko!`]) });
-      if (xgB >= 0.3 && !celny) ocena(m, st.id, -0.2);
+      if (xgB >= 0.3 && !celny) ocena(m, st.id, -0.2, "zmarnowana sytuacja");
       m.momentum += kier * 0.12;
     }
     // opis budowy akcji — zawsze przy golu / anulowanym golu, czasem przy groźnej sytuacji (wstawiony przed wynikiem akcji)
@@ -685,7 +690,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
           sek.push({ x: X(100), y: wBramce(), h: 2.2, hk: los(0.4, 2), nosnik: glowkarz.id, zdarzenie: "gol" }); gol = true;
           if ((glowkarz.wzrost ?? 0) >= 189 && rnd() < 0.45) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: `📏 ${nz(s, glowkarz.id)} wygrał pojedynek w powietrzu — ${glowkarz.wzrost} cm wzrostu robią swoje.` });
           else if ((glowkarz.wzrost ?? 200) <= 175 && rnd() < 0.45) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: `📏 Ma tylko ${glowkarz.wzrost} cm, a ${nz(s, glowkarz.id)} wyskoczył najwyżej ze wszystkich!` });
-        } else { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.2); sek.push({ x: X(99), y: wBramce(), h: 2, hk: los(0.5, 2), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstObronyRoznego(G, wRoz, formy(glowkarz), gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }) }); }
+        } else { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.2, "obrona po stałym fragmencie"); sek.push({ x: X(99), y: wBramce(), h: 2, hk: los(0.5, 2), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstObronyRoznego(G, wRoz, formy(glowkarz), gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }) }); }
       } else { sek.push({ x: X(92), y: los(40, 60), h: 2.5 }); sek.push({ x: X(78), y: los(30, 70) }); }
     }
     else if (r < 0.235) {
@@ -912,7 +917,7 @@ function ocenyKoncowe(s: StanGry, m: MeczLive) {
       const str = z === m.dom ? m.gd : m.gg, stra = z === m.dom ? m.gg : m.gd;
       for (const id of z.zagrali) {
         const p = s.zawodnicy[id]; if (!p) continue;
-        ocena(m, id, (str > stra ? 0.5 : str < stra ? -0.4 : 0) + ((p.poz === "BR" || p.poz === "OBR") ? (stra === 0 ? (p.poz === "BR" ? 1.2 : 0.7) : -Math.min(1.5, stra * (p.poz === "BR" ? 0.35 : 0.25))) : 0) + Math.min(0.6, (m.dotkniecia[id] ?? 0) * 0.02) + los(-0.3, 0.3));
+        ocena(m, id, (str > stra ? 0.5 : str < stra ? -0.4 : 0) + ((p.poz === "BR" || p.poz === "OBR") ? (stra === 0 ? (p.poz === "BR" ? 1.2 : 0.7) : -Math.min(1.5, stra * (p.poz === "BR" ? 0.35 : 0.25))) : 0) + Math.min(0.6, (m.dotkniecia[id] ?? 0) * 0.02) + los(-0.3, 0.3), "wynik meczu");
       }
     }
 }
@@ -987,7 +992,7 @@ function krokKarnych(s: StanGry, m: MeczLive) {
   const xB = 100; // karne na jedną bramkę
   m.sekwencja = [{ x: 89, y: 50, nosnik: wid }, gol ? { x: xB + 1.8, y: wBramce(szansa(0.6)), h: 0.3, hk: los(0.2, 2.1), nosnik: wid, zdarzenie: "gol" } : obrona ? { x: 99, y: wBramce(szansa(0.5)), h: 0.3, hk: los(0.2, 1.4), nosnik: gk?.id, zdarzenie: "obrona" } : szansa(0.3) ? { x: 100, y: szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.4, hk: los(0.4, 2), zdarzenie: "slupek" } : { x: 100, y: szansa(0.5) ? los(38, 44) : los(56, 62), h: 0.6, hk: los(1.5, 3.5), zdarzenie: "strzal" }];
   m.pilka = { x: 89, y: 50, strona };
-  ocena(m, wid, gol ? 0.2 : -0.6); if (obrona) ocena(m, gk?.id, 0.5);
+  ocena(m, wid, gol ? 0.2 : -0.6, gol ? "seria karnych — gol" : "seria karnych — bez gola"); if (obrona) ocena(m, gk?.id, 0.5, "seria karnych — obrona");
   m.komentarz.unshift({ min: `K${nr + 1}`, typ: "karny", strona, tekst: `${gol ? "✅" : "❌"} ${nazwa}: ${nz(s, wid)} — ${gol ? "GOL!" : obrona ? `obronił ${gk ? nz(s, gk.id) : "bramkarz"}!` : "pudło!"}  (karne ${a}:${b})` });
   // rozstrzygnięcie: po 5 seriach lub wcześniej, gdy jedna strona już nie dogoni; potem seria do skutku
   const nd = k.d.length, ng = k.g.length;
@@ -1001,7 +1006,7 @@ function krokKarnych(s: StanGry, m: MeczLive) {
     const kz = s.kluby[(zw === "dom" ? m.dom : m.gosc).klubId].nazwa;
     m.komentarz.unshift({ min: "FT", typ: "info", tekst: `🏁 Koniec! ${s.kluby[m.dom.klubId].nazwa} ${m.gd}:${m.gg} ${s.kluby[m.gosc.klubId].nazwa}, karne ${a}:${b}. Awansuje ${kz}!` });
     ocenyKoncowe(s, m);
-    for (const z of [m.dom, m.gosc]) { const my = (z === m.dom ? "dom" : "gosc") === zw; for (const id of z.naBoisku) ocena(m, id, my ? 0.2 : -0.2); }
+    for (const z of [m.dom, m.gosc]) { const my = (z === m.dom ? "dom" : "gosc") === zw; for (const id of z.naBoisku) ocena(m, id, my ? 0.2 : -0.2, "wynik serii karnych"); }
     m.wazne = { typ: "koniec", strona: zw, tekst: `Karne ${a}:${b} — awans ${kz}` };
   }
 }
@@ -1017,12 +1022,12 @@ function dolicz(m: MeczLive, ile: number, minTxt?: string) {
 function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc", sid: string, asysta: string | undefined, typ: ScenGol["typ"], min: number, minTxt: string, tekst: string, akcja?: string) {
   m.gole.push({ min, klubId: z.klubId, strzelec: sid, asysta, typ, ...(akcja ? { akcja } : {}) }); dolicz(m, 0.6);
   if (strona === "dom") m.gd++; else m.gg++;
-  if (typ !== "samoboj") { ocena(m, sid, 1.1); ocena(m, asysta, 0.7); } else ocena(m, sid, -1);
+  if (typ !== "samoboj") { ocena(m, sid, 1.1, "gol"); ocena(m, asysta, 0.7, "asysta"); } else ocena(m, sid, -1, "gol samobójczy");
   const obr = strona === "dom" ? m.gosc : m.dom;
   if (typ === "samoboj") pamiec(m, sid, -0.8, s, minTxt); else { pamiec(m, sid, 0.6, s, minTxt); pamiec(m, asysta, 0.3); }
   pamiec(m, bramkarz(s, obr)?.id, -0.25, s, minTxt);
-  ocena(m, bramkarz(s, obr)?.id, -0.35);
-  for (const id of obr.naBoisku) if (s.zawodnicy[id]?.poz === "OBR") ocena(m, id, -0.12);
+  ocena(m, bramkarz(s, obr)?.id, -0.35, "stracony gol");
+  for (const id of obr.naBoisku) if (s.zawodnicy[id]?.poz === "OBR") ocena(m, id, -0.12, "stracony gol");
   m.staty.strzaly.push({ x: m.pilka.x, y: m.pilka.y, strona, gol: true, xg: typ === "karny" ? 0.76 : 0.2 });
   m.momentum += (strona === "dom" ? 1 : -1) * 0.4;
   const mojGol = (strona === "dom") === (m.moja === "dom");
@@ -1151,7 +1156,7 @@ function karnyLive(s: StanGry, m: MeczLive, atak: ZespolLive, obr: ZespolLive, w
 function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: number, minTxt: string, typ: "zolta" | "czerwona", powod: string) {
   const strona = z === m.dom ? "dom" : "gosc";
   if (typ === "zolta" && !z.zolte.includes(id)) {
-    z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3); dolicz(m, powod === "gra na czas" ? 0.5 : 0.15);
+    z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3, "żółta kartka"); dolicz(m, powod === "gra na czas" ? 0.5 : 0.15);
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: `🟨 Żółta kartka: ${nz(s, id)} — ${powod}.` });
     if (m.var && varMozePrzejrzec("pomylka_osoby") && z.naBoisku.length > 1 && u01Sprzetu(`varOs|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < 0.02)
       m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 VAR: sędzia najpierw pokazał kartkę innemu zawodnikowi, po sygnale z wozu VAR poprawia — napomniany zostaje ${nz(s, id)}.` });
@@ -1165,7 +1170,7 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
     return;
   }
   z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.naBoisku = z.naBoisku.filter((x) => x !== id);
-  m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4); dolicz(m, 0.5);
+  m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4, "czerwona kartka"); dolicz(m, 0.5);
   // czerwona dla bramkarza drużyny AI: trener zdejmuje zawodnika z pola i wpuszcza rezerwowego bramkarza (gdy limit pozwala)
   if (s.zawodnicy[id]?.poz === "BR" && !decydujeGracz(s, z.klubId) && !z.naBoisku.some((x) => s.zawodnicy[x]?.poz === "BR")) {
     const rez = z.lawka.find((x) => s.zawodnicy[x]?.poz === "BR"), zdejm = z.naBoisku.map((x) => s.zawodnicy[x]).filter((p) => p && p.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
@@ -1465,7 +1470,7 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
       sek.push({ x: XM(100), y: wBramce(szansa(0.4)), h: finisz === "glowka" ? 0.4 : los(0, 0.8), hk: los(0.2, 2), nosnik: k.id, zdarzenie: "gol" });
       return true;
     }
-    if (rnd() < 0.3 + xg * 0.8) { m.staty.celne[iM]++; m.staty.obrony[iR]++; ocena(m, gk?.id, 0.15 + xg); sek.push({ x: XM(99), y: wBramce(), hk: los(0.2, 1.8), nosnik: gk?.id, zdarzenie: "obrona" }); }
+    if (rnd() < 0.3 + xg * 0.8) { m.staty.celne[iM]++; m.staty.obrony[iR]++; ocena(m, gk?.id, 0.15 + xg, "obrona strzału"); sek.push({ x: XM(99), y: wBramce(), hk: los(0.2, 1.8), nosnik: gk?.id, zdarzenie: "obrona" }); }
     else sek.push({ x: XM(100), y: szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.2), hk: los(0.3, 2.6), zdarzenie: "strzal" });
     m.staty.strzaly.push({ x: XM(vS), y: yS, strona: sdM, gol: false, xg });
     return false;
@@ -1482,7 +1487,7 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
       sek.push({ x: XR(100), y: wBramce(), hk: los(0.2, 1.8), nosnik: st.id, zdarzenie: "gol" });
       return true;
     }
-    if (rnd() < 0.45) { m.staty.celne[iR]++; m.staty.obrony[iM]++; ocena(m, gkM?.id, 0.2); sek.push({ x: XR(99), y: wBramce(), hk: los(0.2, 1.6), nosnik: gkM?.id, zdarzenie: "obrona" }); }
+    if (rnd() < 0.45) { m.staty.celne[iR]++; m.staty.obrony[iM]++; ocena(m, gkM?.id, 0.2, "obrona strzału"); sek.push({ x: XR(99), y: wBramce(), hk: los(0.2, 1.6), nosnik: gkM?.id, zdarzenie: "obrona" }); }
     else sek.push({ x: XR(100), y: szansa(0.5) ? los(32, 43.5) : los(56.5, 68), hk: los(0.3, 2.5), zdarzenie: "strzal" });
     m.staty.strzaly.push({ x: XR(vS), y: yS, strona: sdR, gol: false, xg });
     return false;
@@ -1502,13 +1507,13 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
       zapiszGol(s, m, moj, sdM, id, undefined, "karny", minZap, minTxt, `⚽ GOOOL! ${fZ.M} — ${r === "panenka" ? "panenką, z zimną krwią" : r === "mocno" ? "huknął pod poprzeczkę" : r === "srodek" ? "w środek, bramkarz już leżał" : "pewnie w róg"}`, kodAkcjiNaZywo({ rodzaj: "karny", wariant: r === "panenka" ? "panenka" : r === "srodek" ? "srodek" : r === "mocno" ? "poprzeczka" : "rog" }));
       sek.push({ x: XM(100), y: gy, h: 0.3, hk: r === "mocno" ? los(1.9, 2.25) : r === "panenka" ? los(1.2, 1.9) : los(0.2, 1.4), nosnik: id, zdarzenie: "gol" });
     } else if (pk === "obrona") {
-      m.staty.celne[iM]++; m.staty.obrony[iR]++; ocena(m, gkK?.id, 1); ocena(m, id, -0.6); efekt = "karny obroniony";
+      m.staty.celne[iM]++; m.staty.obrony[iR]++; ocena(m, gkK?.id, 1, "obrona karnego"); ocena(m, id, -0.6, "karny obroniony"); efekt = "karny obroniony";
       sek.push({ x: XM(99), y: gy, hk: los(0.2, 1.4), nosnik: gkK?.id, zdarzenie: "obrona" });
       kom(`🧤 ${fBK.M} wyczuł ${fZ.D} — karny obroniony!`, "karny"); m.wazne = { typ: "karny", strona: sdM, tekst: "Karny obroniony!" };
     } else if (pk === "posredni") {
-      ocena(m, id, -0.5); efekt = "karny bez gola — rzut wolny pośredni"; m.wazne = { typ: "karny", strona: sdM, tekst: "Karny bez gola — rzut wolny pośredni!" };
+      ocena(m, id, -0.5, "karny — naruszenie przy wykonaniu"); efekt = "karny bez gola — rzut wolny pośredni"; m.wazne = { typ: "karny", strona: sdM, tekst: "Karny bez gola — rzut wolny pośredni!" };
     } else {
-      ocena(m, id, -0.7); efekt = "karny zmarnowany";
+      ocena(m, id, -0.7, "karny zmarnowany"); efekt = "karny zmarnowany";
       sek.push({ x: XM(100), y: szansa(0.5) ? los(38, 44) : los(56, 62), h: 0.6, hk: los(2.5, 4), zdarzenie: "strzal" });
       kom(`❌ ${fZ.M} ${r === "panenka" ? "próbuje panenki — piłka ląduje w rękach… nie, nad poprzeczką!" : "pudłuje z jedenastu metrów!"}`, "karny"); m.wazne = { typ: "karny", strona: sdM, tekst: "Karny zmarnowany!" };
     }
@@ -1531,23 +1536,23 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
         sek.push({ x: XM(100), y: wBramce(szansa(0.4)), h: los(0, 0.8), hk: los(0.15, 2.1), nosnik: id, zdarzenie: "gol" });
       } else {
         const celny = rnd() < 0.28 + xg * 0.8 + (uMix(z, [["wyk", 0.5], ["dyst", 0.3], ["tech", 0.2]]) - 55) / 400;
-        if (celny) { m.staty.celne[iM]++; m.staty.obrony[iR]++; ocena(m, gk?.id, 0.15 + xg); ocena(m, id, 0.03); efekt = "strzał obroniony"; sek.push({ x: XM(99), y: wBramce(szansa(0.3)), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); kom(`${fZ.M} uderza — ${fB.M} broni!`); if (szansa(0.4)) m.staty.rozne[iM]++; }
-        else { ocena(m, id, xg >= 0.2 ? -0.25 : -0.08); efekt = "strzał niecelny"; sek.push({ x: XM(100), y: szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.5), hk: los(0.2, 3.5), zdarzenie: "strzal" }); kom(`${fZ.M} strzela, ale niecelnie.`); }
+        if (celny) { m.staty.celne[iM]++; m.staty.obrony[iR]++; ocena(m, gk?.id, 0.15 + xg, "obrona strzału"); ocena(m, id, 0.03, "strzał celny"); efekt = "strzał obroniony"; sek.push({ x: XM(99), y: wBramce(szansa(0.3)), hk: los(0.2, 1.9), nosnik: gk?.id, zdarzenie: "obrona" }); kom(`${fZ.M} uderza — ${fB.M} broni!`); if (szansa(0.4)) m.staty.rozne[iM]++; }
+        else { ocena(m, id, xg >= 0.2 ? -0.25 : -0.08, "strzał niecelny"); efekt = "strzał niecelny"; sek.push({ x: XM(100), y: szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.5), hk: los(0.2, 3.5), zdarzenie: "strzal" }); kom(`${fZ.M} strzela, ale niecelnie.`); }
         m.staty.strzaly.push({ x: XM(v), y, strona: sdM, gol: false, xg });
       }
     } else if (r === "podanie") {
       if (rnd() < p) {
-        sukces = true; ocena(m, id, 0.1); pamiec(m, id, 0.08);
+        sukces = true; ocena(m, id, 0.1, "udane podanie"); pamiec(m, id, 0.08);
         const k = kolegaDo({ NAP: 3.5, POM: 2, OBR: 0.5, BR: 0 }, (q) => uMix(q, [["ust", 0.5], ["wyk", 0.5]]));
         const v2 = Math.min(93, v + 12 + los(0, 12)), y2 = los(28, 72);
         if (k) {
           sek.push({ x: XM(v2), y: y2, nosnik: k.id }); dotknij(m, k.id);
           kom(`🎯 ${fZ.M} ${v >= 60 ? "zagrywa prostopadle" : "rozgrywa"} do ${formy(k).D}${v2 >= 72 ? " — jest szansa!" : "."}`);
-          if (v2 >= 70 && rnd() < 0.62) { gol = strzalKolegi(k, v2, y2, 1.25, v2 >= 86 ? "samnasam" : "pole", "prostopadla", id); efekt = gol ? "asysta" : "kluczowe podanie"; if (!gol) ocena(m, id, 0.06); }
+          if (v2 >= 70 && rnd() < 0.62) { gol = strzalKolegi(k, v2, y2, 1.25, v2 >= 86 ? "samnasam" : "pole", "prostopadla", id); efekt = gol ? "asysta" : "kluczowe podanie"; if (!gol) ocena(m, id, 0.06, "kluczowe podanie"); }
           else efekt = "celne podanie";
         } else efekt = "celne podanie";
       } else {
-        ocena(m, id, -0.15); pamiec(m, id, -0.1); efekt = "strata";
+        ocena(m, id, -0.15, "strata"); pamiec(m, id, -0.1); efekt = "strata";
         const przech = rywalPrzy(s, m, rz, 100 - v, losAkcji(s, m, `oczyStrata|${id}`));
         sek.push({ x: XM(v + 6), y: kl01(y + los(-10, 10), 4, 96), nosnik: przech });
         kom(`${fZ.M} podaje niedokładnie — przechwyt ${przech ? formy(s.zawodnicy[przech]).D : "rywala"}.`);
@@ -1555,13 +1560,13 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
       }
     } else if (r === "drybling") {
       if (rnd() < p) {
-        sukces = true; ocena(m, id, 0.2); pamiec(m, id, 0.15); efekt = "minął rywala";
+        sukces = true; ocena(m, id, 0.2, "udany drybling"); pamiec(m, id, 0.15); efekt = "minął rywala";
         const v2 = Math.min(93, v + 10 + los(0, 6)), y2 = kl01(y + (50 - y) * 0.35, 4, 96);
         sek.push({ x: XM(v2), y: y2, nosnik: id });
         kom(`🕺 ${fZ.M} zwodem mija ${fR.D}!`);
         o.kontynuacja = { v: v2, y: y2 }; // co dalej? — następny moment od razu
       } else {
-        ocena(m, id, -0.15); pamiec(m, id, -0.1); efekt = "strata w dryblingu";
+        ocena(m, id, -0.15, "strata w dryblingu"); pamiec(m, id, -0.1); efekt = "strata w dryblingu";
         sek.push({ x: XM(v + 3), y, nosnik: rywal?.id });
         if (rywal && rnd() < 0.24 * (z ? wplywStylu(z).faulowany : 1)) { // faul na dryblującym (2.1.11: styl „drybler” częściej faulowany)
           m.staty.faule[iR]++; sek.push({ x: XM(v + 3), y, nosnik: id, zdarzenie: "faul" }); efekt = "sfaulowany";
@@ -1573,12 +1578,12 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
       const yW = y < 50 ? los(4, 14) : los(86, 96);
       sek.push({ x: XM(Math.max(v, 74)), y: yW, nosnik: id });
       if (rnd() < p) {
-        sukces = true; ocena(m, id, 0.08);
+        sukces = true; ocena(m, id, 0.08, "udane dośrodkowanie");
         const g = kolegaDo({ NAP: 4, OBR: 1.2, POM: 1, BR: 0 }, (q) => uMix(q, [["glow", 0.6], ["skocz", 0.4]]));
         if (g) { gol = strzalKolegi(g, los(87, 94), los(40, 60), 0.95 + (uMix(g, [["glow", 0.6], ["skocz", 0.4]]) - 55) / 120, "glowka", "skrzydlo", id); efekt = gol ? "asysta" : "dośrodkowanie na głowę"; }
         kom(`↗️ ${fZ.M} dośrodkowuje w pole karne${g ? ` — ${formy(g).M} do główki!` : "."}`);
       } else {
-        ocena(m, id, -0.06); efekt = "dośrodkowanie wybite";
+        ocena(m, id, -0.06, "dośrodkowanie wybite"); efekt = "dośrodkowanie wybite";
         sek.push({ x: XM(90), y: los(40, 60), h: 2.5, nosnik: rywal?.id });
         if (szansa(0.35)) { m.staty.rozne[iM]++; efekt = "wybite na rożny"; }
         kom(`${fZ.M} dośrodkowuje, ${fR.M} wybija piłkę.`);
@@ -1592,13 +1597,13 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
     sek.push({ x: XR(vR), y, nosnik: rywal?.id });
     if (r === "pressing") { const zz = s.zawodnicy[id]; if (zz) zz.kondycja = Math.max(25, zz.kondycja - 1.6); }
     if (rnd() < p) {
-      sukces = true; ocena(m, id, r === "odbior" ? 0.22 : 0.18); pamiec(m, id, 0.1); efekt = r === "odbior" ? "odbiór" : "odbiór pressingiem";
+      sukces = true; ocena(m, id, r === "odbior" ? 0.22 : 0.18, r === "odbior" ? "odbiór" : "odbiór pressingiem"); pamiec(m, id, 0.1); efekt = r === "odbior" ? "odbiór" : "odbiór pressingiem";
       sek.push({ x: XR(vR + 1), y, nosnik: id }); dotknij(m, id);
       m.momentum += (sdM === "dom" ? 1 : -1) * 0.12;
       kom(r === "odbior" ? `🦵 ${fZ.M} czysto odbiera piłkę ${fR.D}!` : `🔥 ${fZ.M} doskakuje i odbiera piłkę wysoko!`);
       if (r === "pressing" && v >= 55 && rnd() < 0.35) { const k = kolegaDo({ NAP: 4, POM: 2, OBR: 0.3, BR: 0 }, (q) => u(q, "wyk")); if (k) { gol = strzalKolegi(k, Math.min(92, v + 14), los(32, 68), 1.2, "pole", "odbiorPressing", id); if (gol) efekt = "odbiór i asysta"; } }
     } else {
-      ocena(m, id, r === "odbior" ? -0.08 : -0.03); pamiec(m, id, -0.05); efekt = r === "odbior" ? "nieudany odbiór" : "pressing ominięty";
+      ocena(m, id, r === "odbior" ? -0.08 : -0.03, r === "odbior" ? "nieudany odbiór" : "pressing ominięty"); pamiec(m, id, -0.05); efekt = r === "odbior" ? "nieudany odbiór" : "pressing ominięty";
       if (rnd() < ryzykoFaulu(z, r === "odbior" ? "odbior" : "pressing")) {
         m.staty.faule[iM]++; sek.push({ x: XR(vR + 1), y, nosnik: rywal?.id, zdarzenie: "faul" }); efekt = "faul";
         kom(`${fZ.M} spóźnia się i fauluje ${fR.D}.`);

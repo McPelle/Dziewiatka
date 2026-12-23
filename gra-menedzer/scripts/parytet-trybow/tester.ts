@@ -3504,6 +3504,17 @@ async function sekcja100HalaSesja3() {
       const a = wp(wA), b = wp(wB); if (a && b) wpisy++; if (a && b && a.opis === b.opis && a.klubId === b.klubId) zgodne++;
       if (m.losowanie && b?.opis.includes(`2. — ${sB.kluby[m.losowanie.rozpoczyna === "dom" ? g : d].nazwa}`)) druga++; }
     ok(wpisy === N && zgodne === N && druga === N, `Przepis 8.1 — losowanie stron: wpis w raporcie ${wpisy}/${N}, mecz symulowany = na żywo ${zgodne}/${N}, 2. połowę rozpoczyna druga drużyna ${druga}/${N}`); }
+  { // ocenyLog (2.1.19, zgłoszenie sesji 2): każda zmiana oceny w meczu na żywo ma ślad {id, min, d, powod}; suma śladu = ocena końcowa − startowa
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const MZ = await import("../../src/engine/meczNaZywo"); ustawZiarno(1919); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s0.mojKlub = s0.ligi[s0.ligi.length - 1].kluby[0];
+    let zgodne = 0, wszyscy = 0, bezPowodu = 0, wpisy = 0; const powody = new Set<string>(); const N = 10;
+    for (let i = 0; i < N; i++) { const s = JSON.parse(JSON.stringify(s0)); const L = s.ligi[i % 6]; const d = L.kluby[i % L.kluby.length], g = L.kluby[(i + 3) % L.kluby.length];
+      const m = cisza(() => MZ.rozpocznijMeczNaZywo(s, d, g, { ziarno: 300 + i })); const start = { ...m.oceny }; const log0 = (m.ocenyLog ?? []).length; cisza(() => MZ.dograjDoKonca(s, m));
+      const log = (m.ocenyLog ?? []).slice(log0); wpisy += log.length; const suma: Record<string, number> = {};
+      for (const e of log) { suma[e.id] = (suma[e.id] ?? 0) + e.d; if (!e.powod) bezPowodu++; powody.add(e.powod); }
+      for (const id of Object.keys(start)) { wszyscy++; const n = log.filter((e) => e.id === id).length; if (Math.abs(start[id] + (suma[id] ?? 0) - m.oceny[id]) <= 0.005 * n + 1e-9) zgodne++; } }
+    ok(zgodne === wszyscy && bezPowodu === 0 && wpisy > 50 * N && powody.has("gol") && powody.has("wynik meczu"),
+      `ocenyLog — ${wpisy} wpisów w ${N} meczach, ${powody.size} rodzajów powodów; suma śladu = ocena końcowa − startowa u ${zgodne}/${wszyscy} zawodników; bez powodu: ${bezPowodu}`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
