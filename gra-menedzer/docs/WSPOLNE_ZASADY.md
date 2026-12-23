@@ -1,5 +1,8 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔⛔ OTOCZENIE BOISKA A–Z NA 100% — TE SAME ZASADY NA STADIONIE, W HALI I NA PLAŻY (gracz 23.12)
+Wszystko wokół boiska ma być odwzorowane tak samo dobrze jak piłkarz i murawa: bandy i LED, ławki, tunel, chorągiewki, siatki, bramki, maszty i oświetlenie, trybuny, dach, kamery i ekipa TV, ekran/tablica wyników, strefa VIP, ogrodzenia, zabezpieczenia, otoczenie stadionu, niebo i pogoda, a także wszyscy ludzie (zasada niżej). Gra B nie wszystko pokazuje — wtedy wzorcem jest nasz najlepszy element (piłkarz, murawa), nie brak w filmie. Futsal i beach soccer dostają TO SAMO 1:1: ten sam model piłkarza i ludzi, ta sama jakość materiałów, światła, kamery, oprawy TV, fizyki (piłka, siatka) i silnika co w meczu 11-osobowym — różnią się tylko tym, co wynika z przepisów (FIFA Futsal Laws / Beach Soccer Laws, UEFA, PZPN) i z samego obiektu. Jeden wspólny potok renderu i ruchu dla trzech dyscyplin, nie osobne uproszczone wersje.
+
 ## ⛔⛔ WSZYSCY LUDZIE NA 100% — TEN SAM MODEL CO PIŁKARZ (gracz 23.12)
 Każda osoba w meczu i wokół boiska — kibice, stewardzi, policja (też konna), ochrona, sędziowie, sztab i ławka, podający piłki, fotografowie, operatorzy kamer, medycy z noszami, obsługa, VIP, dzieci z eskorty — powstaje z TEGO SAMEGO modelu i jakości co piłkarz (sesja 5: ciało, twarz, skóra, włosy, ubiór 4K, unikalne DNA). Gra B tych ludzi często nie pokazuje — wtedy wzorcem jest nasz model piłkarza; nikt nie może być gorszy. Żadnych brył, wycinanek ani uproszczonych „tłumowych” ludzików na bliskich i średnich planach; LOD tylko w oddali i niewidoczny dla oka w ujęciu TV. Nic nie może być zaniedbane — cała gra równo na 100%.
 
