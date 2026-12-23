@@ -407,7 +407,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   ustaw(baza);
   // twarz żywa: LOD, oczy (mruganie, wzrok), emocje meczowe na skórze — twarzMeczu/twarzZywa.ts
   // zbliżenie (LOD 2): karty włosów w gęstości portretu (rzadkie karty sceny z bliska wyglądają jak kolce); plan średni/ogólny — rzadkie
-  const naLod = kartyW ? (l: number, poprz: number) => { if ((l === 2) === (poprz === 2)) return; const g = geometriaWlosow(p, l === 2 ? 1 : LOD_SCENY, g4k); if (g) kartyW.geometry = g; } : undefined;
+  // 2.1.20 (sesja 5): postać 4K — plan średni (radość, zmiana, ławka) w gęstości 0,6 zamiast rzadkich kart planu ogólnego („makaron”)
+  const gestosc = (l: number) => (l === 2 ? 1 : g4k && l === 1 ? LOD_SREDNI_4K : LOD_SCENY);
+  const naLod = kartyW ? (l: number, poprz: number) => { if (gestosc(l) === gestosc(poprz)) return; const g = geometriaWlosow(p, gestosc(l), g4k); if (g) kartyW.geometry = g; } : undefined;
   const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod }) : null;
   if (zywa && emocja) zywa.emocja = emocja;
   // mimika w czasie
@@ -539,6 +541,8 @@ export function kolorSkory3D(p: ParametryTwarzy): THREE.Color {
   return new THREE.Color().setRGB(p.skora[0] * (1 - o * 0.12), p.skora[1] * (1 - o * 0.18), p.skora[2] * (1 - o * 0.25), THREE.SRGBColorSpace);
 }
 /** Mnożnik dla materiału z teksturą skóry: tekstura × mnożnik ≈ karnacja osoby. */
+/** Gęstość kart włosów postaci 4K w planie średnim (twarzZywa: poziom 1). */
+const LOD_SREDNI_4K = 0.6;
 export function mnoznikSkory(p: ParametryTwarzy): THREE.Color {
   const c = kolorSkory3D(p);
   return new THREE.Color(Math.min(1.35, c.r / BAZA_TWARZY.r), Math.min(1.35, c.g / BAZA_TWARZY.g), Math.min(1.35, c.b / BAZA_TWARZY.b));
