@@ -467,7 +467,7 @@ export class Odgrywacz {
       t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd, posiadanieOd: this.posiadanieOd,
       ...(this.sfgAkt && this.sfgAkt.sd !== undefined && this.stoi > 0 ? { przepis: this.sfgAkt as import("./hakAI").MigawkaSwiata["przepis"] } : {}),
       ...(this.o.dyscyplina ? { dyscyplina: this.o.dyscyplina } : {}),
-      pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)) } : undefined },
+      pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)), od: this.lot.kopnal } : undefined },
       druzyny: this.druzyny.map((d) => ({ klubId: "", kier: d.kier, formacja: "", nastawienie: "zrownowazone" as const,
         zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], kondycja: Math.round(100 * (1 - z.c.zmecz)), ...(z.c.id === this.sterowany ? { sterowany: true } : {}) })) })) as unknown as import("./hakAI").MigawkaSwiata["druzyny"],
       wymog,

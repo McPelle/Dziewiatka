@@ -10,6 +10,8 @@ import { profilZAtrybutow } from "./rdzen/ciala";
 import { Odgrywacz, type OpcjeOdgrywacza, type SkladOdgrywacza, type WejscieMinuty } from "./rdzen/odgrywacz";
 import { decyzjeTicku, type MigawkaSwiata } from "../../engine/aiZawodnika3d";
 import { aiSedziowDlaRdzenia, kontekstMinuty, type MigawkaSedziow } from "../../engine/aiSedziow3d";
+import { planZespolu } from "../../engine/taktykaZespolu/plan";
+import { rozegranieRoznego } from "../../engine/taktykaZespolu/sfg";
 
 export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
   const out: SkladOdgrywacza[] = [];
@@ -55,12 +57,21 @@ export const znani = (o: Odgrywacz) => new Set([...o.ciala.keys(), ...o.zeszli.m
 
 /** AI zawodnika sesji 6 (engine/aiZawodnika3d) podpięte do rdzenia: migawka rdzenia uzupełniona o dane drużyn i minuty z MeczLive. */
 export function aiSesji6(s: StanGry, m: MeczLive, graczSd?: 0 | 1) {
+  let rozKlucz = "", rozKrotko: boolean | undefined;
   return (mig: MigawkaSwiata) => {
     const dr = [m.dom, m.gosc] as const;
     mig.min = m.min; mig.polowa = m.polowa; mig.ziarno = `${kluczMinuty(m)}`;
     mig.druzyny.forEach((d, i) => { d.klubId = dr[i].klubId; d.formacja = dr[i].formacja; d.nastawienie = dr[i].nastawienie;
       for (const z of d.zawodnicy) { const k = s.zawodnicy[z.id]?.kondycja; if (typeof k === "number") z.kondycja = Math.min(z.kondycja, k); } });
     if (graczSd !== undefined) mig.graczSd = graczSd;
+    // rożny: krótko / dośrodkowanie wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego, G6-30) — raz na rożny
+    const pr = mig.przepis as (MigawkaSwiata["przepis"] & { krotko?: boolean }) | undefined;
+    if (pr && pr.rodzaj === "rozny") {
+      const kl = `${kluczMinuty(m)}|${pr.sd}|${pr.miejsce[0].toFixed(1)},${pr.miejsce[1].toFixed(1)}`;
+      if (kl !== rozKlucz) { rozKlucz = kl; try { const my = dr[pr.sd], on = dr[1 - pr.sd]; const zz = (ids: string[]) => ids.map((id) => s.zawodnicy[id]).filter(Boolean);
+        rozKrotko = rozegranieRoznego(planZespolu(s, my.klubId, zz(my.naBoisku), zz(on.naBoisku)).sfg, kl) === "krotko"; } catch { rozKrotko = undefined; } }
+      if (rozKrotko !== undefined) pr.krotko = rozKrotko;
+    }
     return decyzjeTicku(s, mig);
   };
 }
@@ -69,9 +80,16 @@ export function aiSesji6(s: StanGry, m: MeczLive, graczSd?: 0 | 1) {
  *  z MeczLive; ławki w scenie po stronie z = +34 m (stadion3d) — w układzie rdzenia +1 w 1. połowie, −1 po zmianie stron. */
 export function aiSedziow(s: StanGry, m: MeczLive) {
   const ai = { 1: aiSedziowDlaRdzenia(s, m, { stronaLawek: 1 }), [-1]: aiSedziowDlaRdzenia(s, m, { stronaLawek: -1 }) } as Record<number, ReturnType<typeof aiSedziowDlaRdzenia>>;
-  let klucz = "", kont: ReturnType<typeof kontekstMinuty> = {};
+  let klucz = "", kont: ReturnType<typeof kontekstMinuty> & Pick<MigawkaSedziow, "bramkarzZPilka" | "opoznienie"> = {}, przepNa = (m.przepisy ?? []).length;
   return (mr: MigawkaSedziow & { t0?: number }) => {
-    const k = `${m.min}:${m.polowa}`; if (k !== klucz) { klucz = k; try { kont = kontekstMinuty(s, m, mr.t0 ?? mr.t); } catch { kont = {}; } }
+    const k = `${m.min}:${m.polowa}`; if (k !== klucz) { klucz = k; try { kont = kontekstMinuty(s, m, mr.t0 ?? mr.t); } catch { kont = {}; }
+      // odliczanie sędziego z silnika w tej minucie (Przepis 15.2 / 16.2: 5 s przy wrzucie / rzucie od bramki; Przepis 12: 8 s
+      // bramkarza) → migawka sędziów (G6-18, klip sedziaOdliczanie); m.przepisy dopisuje meczNaZywo przy odliczaniu
+      const nowe = (m.przepisy ?? []).slice(przepNa); przepNa = (m.przepisy ?? []).length; const t0 = (mr.t0 ?? mr.t) + 1;
+      for (const p of nowe) {
+        if (p.zawodnikId) kont = { ...kont, bramkarzZPilka: { od: t0, sd: m.dom.naBoisku.includes(p.zawodnikId) ? 0 : 1 } };
+        else if (/odlicz/i.test(p.opis ?? "")) kont = { ...kont, opoznienie: { od: t0, rodzaj: /wrzut/i.test(p.opis ?? "") ? "wrzut" : "odBramki" } };
+      } }
     return ai[m.polowa === 2 || m.polowa === 4 ? -1 : 1]({ ...mr, ...kont });
   };
 }
