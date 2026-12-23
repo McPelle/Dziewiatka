@@ -3357,6 +3357,9 @@ async function sekcja201PlanszeCzteryKariery() {
   ok(pl.every((f) => !/karieraZawodnika|s\.tryb\b|trybKariery|mojaRola/.test(fs.readFileSync(f, "utf8"))), "kod plansz i treści LED nie rozróżnia trybu kariery");
   const MN = czytaj("src/ui/MeczNaZywo.tsx");
   ok(/<WarstwaPlanszTV s=\{s\} m=\{m\} o=\{opr\}/.test(MN) && !/tryb[^\n]*<WarstwaPlanszTV/.test(MN), "MeczNaZywo (mecz grany obu karier i podgląd meczu symulowanego) montuje warstwę plansz bez warunku trybu");
+  { const WP = czytaj("src/ui/transmisja/plansze/WarstwaPlanszTV.tsx");
+    ok(/<WarstwaPlanszTV [^>]*gol=\{golNapis\}/.test(MN) && /typ: "planszaZdarzenia", dane: \{ zdarzenie: "gol"/.test(WP) && /mimoPowtorki/.test(WP),
+      "plansza „GOL!” ze strzelcem w meczu na żywo: na zboczu odsłonięcia gola w obrazie (golNapis), także w czasie powtórki (jak Gra B N8)"); }
   ok(/WarstwaOprawyTV/.test(MN) && /from "\.\/transmisja\/plansze\/WarstwaPlanszTV"/.test(MN), "jedna droga grafiki: WarstwaOprawyTV (zdarzenia) + WarstwaPlanszTV (sesja 7) — bez drugiej wersji tych samych plansz");
 }
 

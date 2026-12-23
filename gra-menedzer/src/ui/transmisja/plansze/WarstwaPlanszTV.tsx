@@ -36,7 +36,7 @@ export function stylPlansz(s: StanGry, m: Pick<MeczLive, "dom">, o: OprawaRozgry
 }
 
 type Miejsce = "gora" | "dol" | "srodek" | "ekran";
-type Wpis = { klucz: string; miejsce: Miejsce; czas: number; tresc: (st: StylPlansz, szer: number, wys: number, koniec: () => void) => ReactNode };
+type Wpis = { klucz: string; miejsce: Miejsce; czas: number; /** pokazywany także w czasie powtórki (plansza gola) */ mimoPowtorki?: boolean; tresc: (st: StylPlansz, szer: number, wys: number, koniec: () => void) => ReactNode };
 
 /** Cykl „wejdź → trzymaj → wyjdź” (opacity + przesunięcie). */
 function Cykl({ czas, od = "lewo", onKoniec, zamroz, children }: { czas: number; od?: "lewo" | "dol" | "skala"; onKoniec: () => void; zamroz?: boolean; children: ReactNode }) {
@@ -265,7 +265,9 @@ const POZ: Record<Miejsce, object> = {
   ekran: { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 },
 };
 
-export function WarstwaPlanszTV({ s, m, o, powt, wersja }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; powt: boolean; wersja?: number }) {
+/** `gol` — gol odsłonięty w obrazie (MeczNaZywo: po wpadnięciu piłki w 3D, `golNapis`): zbocze → plansza „GOL!” ze strzelcem
+ *  (jak Gra B N8 — karta w trakcie radości, przed powtórką; pokazywana także w czasie powtórki). */
+export function WarstwaPlanszTV({ s, m, o, powt, wersja, gol }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; powt: boolean; wersja?: number; gol?: boolean }) {
   const st = useMemo(() => stylPlansz(s, m, o), [o]);
   const kp: KompletPlansz = useMemo(() => kompletPlanszProfilu(st.p), [st]);
   const [rozm, setRozm] = useState({ w: 390, h: 244 });
@@ -296,6 +298,17 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja }: { s: StanGry; m: Mecz
     bylOkres.current = okres;
   }, [okres]);
 
+  // gol odsłonięty w obrazie — plansza zdarzenia „GOL!” z kartą strzelca (raz na gola; samobój — bez karty strzelca)
+  const bylGol = useRef(!!gol), golePokazane = useRef(m.gole.length);
+  useEffect(() => {
+    if (gol && !bylGol.current && m.gole.length > golePokazane.current && kp.planszaZdarzenia !== "brak") {
+      golePokazane.current = m.gole.length; const g = m.gole[m.gole.length - 1];
+      const x = wpisZApi(s, m, o, st, kp, { id: -m.gole.length, typ: "planszaZdarzenia", dane: { zdarzenie: "gol", zawodnikId: g?.typ === "samoboj" ? undefined : g?.strzelec } } as never);
+      if (x) dodaj({ ...x, mimoPowtorki: true });
+    }
+    bylGol.current = !!gol;
+  }, [gol]);
+
   // API reżysera
   useEffect(() => subskrybujPlansze((w) => {
     if ("schowaj" in w) { if (!w.id) { for (const k of Object.keys(kolejki.current) as Miejsce[]) kolejki.current[k] = []; setBiezace({}); } return; }
@@ -304,9 +317,9 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja }: { s: StanGry; m: Mecz
 
   const zajete = (mj: Miejsce) => !!biezace[mj];
   useEffect(() => {
-    if (powt) return; // podczas powtórki — tylko stinger (osobno), reszta czeka
+    // podczas powtórki — tylko stinger (osobno) i plansza gola (wpis `mimoPowtorki`), reszta czeka
     const nowe: Partial<Record<Miejsce, Wpis>> = { ...biezace }; let zm = false;
-    for (const mj of Object.keys(kolejki.current) as Miejsce[]) if (!zajete(mj) && kolejki.current[mj].length) { nowe[mj] = kolejki.current[mj].shift()!; zm = true; }
+    for (const mj of Object.keys(kolejki.current) as Miejsce[]) if (!zajete(mj) && kolejki.current[mj].length && (!powt || kolejki.current[mj][0].mimoPowtorki)) { nowe[mj] = kolejki.current[mj].shift()!; zm = true; }
     if (zm) setBiezace(nowe);
   });
   const koniec = (mj: Miejsce) => () => setBiezace((b) => { const n = { ...b }; delete n[mj]; return n; });
