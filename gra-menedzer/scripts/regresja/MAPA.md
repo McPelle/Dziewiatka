@@ -853,7 +853,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
-## 2.1.19
+## 2.1.19 (sesja 3 — hala i plaża, numeracja sesji)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
@@ -944,7 +944,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 85 | P43: mecz na żywo losuje z ziarna zapisanego w meczu (losuj.zLosem); to samo ziarno — ten sam mecz, zapis w trakcie odtwarza przebieg 1:1 [łańcuch: losuj.rnd/zLosem → meczNaZywo (start, minuta, decyzje gracza) → zapis gry / powtórka / Mecz3D] | `parytet-trybow (100)` [łańcuch] |
 | 86 | Kalibracja silnika: strzały celne, rozkład posiadania, żółte i czerwone kartki Ekstraklasy w normie wzorców (mecz na żywo i symulowany) [łańcuch: kalibracja.ts / meczNaZywo → staty meczu → laboratorium sesji 4, parytet 100] | `parytet-trybow (100)` [łańcuch] |
 
-## 2.1.18
+## 2.1.18 (sesja 3 — hala i plaża, numeracja sesji)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
@@ -963,17 +963,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 1 | Urazy: mecz oglądany na żywo i mecz symulowany dają tyle samo urazów (jedna ścieżka: boisko, aura, sztab medyczny, wybór poszkodowanego) | `parytet-trybow (139)` [łańcuch] |
 | 2 | Kluby AI: pierwszy trener bez wymaganej licencji (dane startowe, awans) — po 30 dniach w Ekstraklasie i 1. Lidze, niżej po zgodzie warunkowej, klub zatrudnia trenera z licencją | `parytet-trybow (230)` [łańcuch] |
 | 3 | Poprawki z testu 4 karier w przeglądarce: noty w sparingu jak w meczu, „opatrywany” z nazwiskiem, rozegrane kolejki, waga w kg | `parytet-trybow (231)` [łańcuch] |
-| 4 | Muzyka w menu gra bez przerwy na wszystkich ekranach (start przy pierwszym dotknięciu, wznowienie po powrocie z tła), aż do wyłączenia w ustawieniach | `parytet-trybow (232)` + `e2e4/muzyka.js` [łańcuch] |
+| 4 | Muzyka w menu gra bez przerwy na wszystkich ekranach (start przy pierwszym dotknięciu, wznowienie po powrocie z tła), aż do wyłączenia w ustawieniach | `parytet-trybow (232)` [łańcuch]; przeglądarka: `testy-gry/e2e4/muzyka.js` |
 | 5 | Zmęczenie: mecz oglądany na żywo i symulowany męczą zawodników tak samo (murawa, sztab, przerwa) | `parytet-trybow (233)` [łańcuch] |
 | 6 | Kadry klubów AI wypełniają protokół meczowy swojego szczebla (pełna ławka), a mecze innych lig w tle grają według swoich przepisów zmian | `parytet-trybow (234)` [łańcuch] |
-| 7 | Gra zachowuje pliki i zapisy: prośba o trwały magazyn, po wyczyszczeniu pamięci przez przeglądarkę ciche ponowne pobranie (zapis nienaruszony), podpowiedź instalacji na iPhonie | `parytet-trybow (235)` + `e2e4/magazyn.js` [łańcuch] |
-| 8 | Mecz na żywo: menu pauzy — statystyki, skład z notami, formacja (zastosuj), dźwięk, „Wznów” | `parytet-trybow (235)` + `e2e4/pauza.js` [łańcuch] |
+| 7 | Gra zachowuje pliki i zapisy: prośba o trwały magazyn, po wyczyszczeniu pamięci przez przeglądarkę ciche ponowne pobranie (zapis nienaruszony), podpowiedź instalacji na iPhonie | `parytet-trybow (235)` [łańcuch]; przeglądarka: `testy-gry/e2e4/magazyn.js` |
+| 8 | Mecz na żywo: menu pauzy — statystyki, skład z notami, formacja (zastosuj), dźwięk, „Wznów” | `parytet-trybow (235)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js` |
 | 9 | Ciężkie rendery (stroje, obrazy 3D) idą przez wspólny planer: po jednym na chwilę bezczynności, pilne najpierw, na słabym telefonie tylko widoczne | `parytet-trybow (236)` [łańcuch] |
-| 10 | Ekran wczytywania (maks. 1 s) przed karierą (obie) i meczem; w menu pauzy scena 3D nie rysuje się co klatkę | `parytet-trybow (237)` + `e2e4/pauza.js` [łańcuch] |
+| 10 | Ekran wczytywania (maks. 1 s) przed karierą (obie) i meczem; w menu pauzy scena 3D nie rysuje się co klatkę | `parytet-trybow (237)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js` |
 | 11 | Mecz na żywo zapisuje stan sceny w środku minuty (także przy schowaniu karty) i po wznowieniu gra dalej bez różnic | `parytet-trybow (238)` [łańcuch] |
 | 12 | P44: pełne statystyki meczu obu drużyn (sim = na żywo) w menu pauzy, relacji i raporcie zawodnika; P49: wskaźniki na 90 minut w profilu, skautingu i porównaniu | `parytet-trybow (239)` [łańcuch] |
 | 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
-| 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` + `e2e4/pauza.js DZ_PRZERWA=1` [łańcuch] |
+| 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 
@@ -1053,30 +1053,21 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
-| 1 | Nowe przepisy 2026/27 wynikają z sytuacji meczu: minuta poza boiskiem po opiece po faulu, odliczanie 5 s po aucie i rzucie od bramki, 8 s bramkarza po obronie — także w meczu symulowanym… | `parytet-trybow (74)` [łańcuch] |
-| 2 | Pełna lista powodów kartek: symulowanie, opóźnianie gry, niezachowanie odległości, zdjęcie koszulki po golu, wejście bez zgody sędziego, DOGSO, plucie, obraźliwe słowa… | `parytet-trybow (74)` [łańcuch] |
-| 3 | Przepisy gry w meczu: rzut sędziowski (dla bramkarza w polu karnym albo dla drużyny ostatnio przy piłce, rywale 4 m; po urazie bez przewinienia, po trafieniu sędziego)… | `parytet-trybow (74)` [łańcuch] |
-| 4 | Rzut karny według przepisów: powtórka po wbiegnięciu w pole karne, po zejściu bramkarza z linii i po przypadkowym podwójnym dotknięciu; rzut wolny pośredni i kartka za zwód… | `parytet-trybow (74)` [łańcuch] |
-| 5 | Rzuty wolne pośrednie: gra niebezpieczna, przeszkadzanie bez kontaktu, bramkarz łapiący podanie nogą lub wrzut partnera; strzał wprost do bramki się nie liczy… | `parytet-trybow (74)` [łańcuch] |
-| 6 | Gol bezpośrednio z wrzutu nie liczy się (rzut od bramki), wrzut i rzut od bramki do własnej siatki — rzut rożny; tak samo w meczu symulowanym i granym… | `parytet-trybow (74)` [łańcuch] |
-| 7 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
-| 8 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
-| 9 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
-| 10 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
-| 11 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
-| 12 | Hala: Puchar Polski w futsalu — puchary ZPN, I runda, 1/32 … finał (losowania wg regulaminu, dwumecze 1/2 i finału 1 i 3 maja), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
-| 13 | Plaża: Puchar Polski w piłce nożnej plażowej — turniej (grupy 3/2/1 pkt, ćwierćfinały, finał, mecz o 3. miejsce), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
-| 14 | Wróciły prawdziwe flagi kibiców (np. Arka „HFA”) zdjęte przez filtr napisów — oryginalne nazwy grup, nasz rysunek; oba tryby… | `parytet-trybow (72)` [łańcuch]; `paczka-p2 (40)` [łańcuch]; `inwentarz` [wszystkie.sh] |
-| 15 | Herb każdej drużyny w każdym widoku (rezerwy = herb 1. drużyny, kluby UEFA, reprezentacje); odznaka 3D bez pustych klatek… | `parytet-trybow (72)` [łańcuch]; `herby-audyt` [wszystkie.sh] |
-| 16 | Komentarz: na każdym meczu duet — sprawozdawca i ekspert (wymyśleni Polacy, stałe DNA i charakter), rozmowa, napisy z oznaczeniem mówiącego, dwa profile głosu… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
-| 17 | Komentarz: profile transmisji (lokalna, regionalna, rezerwy, liga zawodowa, puchar wojewódzki i krajowy, UEFA, kadra, młodzież, hala, plaża); komentatorzy wg szczebla z nazwy ligi i struktury województwa… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
-| 18 | Rezerwy: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu i schodzi do rezerw jak inni z góry (zasada klubu); oba tryby… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
-| 1 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
-| 2 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
-| 3 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
-| 4 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
-| 5 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
-| 6 | 2.1.18: współczynniki UEFA z wyników gry wg Annex D (D.7 obcięcie, D.8 równe współczynniki — rozstawienia, ranking federacji → miejsca), faza ligowa zawsze 36; futsal — kryteria tabeli Futsal Ekstraklasy art. 5; plaża — punkty 3/2/1/0 (dogrywka, karne) i kryteria PZPN 2026 art. 8… | `parytet-trybow (80)`, `puchary-europejskie` [łańcuch] |
+| 1 | Hala: przepisy futsalu wpływają na wynik — faule akumulowane (od 6. faulu drużyny w połowie rywal strzela z… | `parytet-trybow (69)` [łańcuch] |
+| 2 | Stroje od A do Z: każda drużyna — reprezentacje (także młodzieżowe), kluby od Ekstraklasy do klasy C, rezerw… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
+| 3 | Tabele zgodne z regulaminami: gdy drużyny są równe we wszystkich kryteriach, o miejscu decyduje losowanie zw… | `parytet-trybow (75)` [łańcuch] |
+| 4 | Śląskie: w celach zarządu, kronice i historii klubu ligi Śląskiego ZPN mają właściwy szczebel — „I Liga Śląs… | `parytet-trybow (75)` [łańcuch] |
+| 5 | Pomorskie: w celach zarządu, kronice i historii klubu okręgówka Pomorskiego ZPN nazywa się „klasa okręgowa”… | `parytet-trybow (75: zwykła nazwa ligi = oficjalna)` [łańcuch] |
+| 6 | Hala i plaża: Puchar Polski w futsalu (od pucharów wojewódzkich do finału 1 i 3 maja) i w piłce plażowej toc… | `parytet-trybow (77)` [łańcuch] |
+| 7 | Wróciły flagi kibiców, które zniknęły z płotów w części klubów (np. Arka Gdynia — „HFA”): na flagach znów pr… | `parytet-trybow (72)` [łańcuch]; `paczka-p2 (40)` [łańcuch]; `inwentarz` [wszystkie.sh] |
+| 8 | Komentarz meczu w duecie: każdy mecz komentują dwie osoby — sprawozdawca prowadzi akcję, ekspert ocenia gole… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
+| 9 | Komentarz dopasowany do meczu: inna transmisja w klasie A (swojsko, lokalnie), w lidze okręgowej i IV lidze… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
+| 10 | Nowe przepisy gry działają po prawdziwych sytuacjach meczu (także w meczach symulowanych): opatrywany po fau… | `parytet-trybow (74)` [łańcuch] |
+| 11 | Przepisy gry w meczu: rzut sędziowski (bramkarz w polu karnym albo drużyna ostatnio przy piłce, rywale 4 m),… | `parytet-trybow (74)` [łańcuch] |
+| 12 | Rezerwy bliżej realiów: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zesp… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
+| 13 | Mecz 3D: gol główką z ostrego kąta nie odbija się już od bliższego słupka — piłka wpada do bramki tak, jak w… | `latka1111 (boisko: celGolaZ jak Mecz3D)` [wszystkie.sh] |
+| 14 | Rezerwy: drużyny rezerw nie podpisują wolnych zawodników znacznie mocniejszych od swojej ligi — koniec sezon… | `rezerwy` [wszystkie.sh] |
+| 15 | Sponsorzy: ponowne zerwanie umowy z tą samą marką ma własny komunikat zamiast powtórzonego. | `latka204 (zerwania umów sponsora)` [wszystkie.sh] |
 
 ## 2.1.16 (20.12.2026)
 
