@@ -107,13 +107,13 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
     const rd = losFP(s, "plazaDogr", L.key, kol, a, b);
     const da = poissonR(rd.f, sr * DOGRYWKA_PLAZA.minuty / CZERWONA_FP.dlugosc.plaza * Math.exp((sa - sb) / 45));
     const db = poissonR(rd.f, sr * DOGRYWKA_PLAZA.minuty / CZERWONA_FP.dlugosc.plaza * Math.exp((sb - sa) / 45));
-    if (da !== db) return { a, b, ga: ga + da, gb: gb + db, data: L.terminy[kol], roz: "dogr", ...cz };
+    if (da !== db) return { a, b, ga: ga + da, gb: gb + db, data: L.terminy[kol], roz: "dogr", dk: true, ...cz };
     const wygrA = rd.szansa(1 / (1 + Math.exp((sb - sa) / 60))); // karne: lekka przewaga lepszej drużyny (model)
     // seria po 3 strzały; przy remisie w serii — dalsze kolejki do pierwszej różnicy (nagła śmierć)
     let wyg: number, prz: number;
     if (rd.szansa(DOGRYWKA_PLAZA.naglaSmierc)) { const n = rd.int(1, 3); wyg = n + rd.int(1, 3); prz = wyg - 1; }
     else { wyg = rd.int(2, 3); prz = rd.int(0, wyg - 1); }
-    return { a, b, ga: ga + da, gb: gb + db, data: L.terminy[kol], roz: "karne", karne: wygrA ? [wyg, prz] : [prz, wyg], ...cz };
+    return { a, b, ga: ga + da, gb: gb + db, data: L.terminy[kol], roz: "karne", dk: true, karne: wygrA ? [wyg, prz] : [prz, wyg], ...cz };
   }
   return { a, b, ga, gb, data: L.terminy[kol], ...cz };
 }
