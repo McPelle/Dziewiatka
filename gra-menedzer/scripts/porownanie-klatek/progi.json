@@ -1,0 +1,24 @@
+{
+  "_opis": "Progi porownaj.py (kalibracja: README.md). tolerancja_wzorzec = dopuszczalna |nasz−wzorzec| (≈3–5× rozrzutu między podobnymi kaflami wzorca); tolerancja_zmiana = zmiana przed→po uznawana za szum (≈3× rozrzutu kolejnych klatek tej samej sceny). wzgledna=true → tolerancja w % wartości odniesienia. kierunek: blizej | mniej | wiecej.",
+  "arkusz": {"kolumny": 3, "wiersze": 4, "obetnij_gore_kafla_px": 24},
+  "wspolna_szerokosc": 480,
+  "nie_powiekszaj": true,
+  "schodkowatosc_udzial_krawedzi": 0.04,
+  "ssim_wzorzec": {"lepiej_od": 0.6, "gorzej_ponizej": 0.15, "tolerancja_zmiana": 0.02},
+  "ssim_przed_po": {"tak_samo_od": 0.97},
+  "metryki": {
+    "jasnosc_srednia":    {"kierunek": "blizej", "tolerancja_wzorzec": 10, "tolerancja_zmiana": 1.5},
+    "jasnosc_odchylenie": {"kierunek": "blizej", "tolerancja_wzorzec": 8,  "tolerancja_zmiana": 1.5},
+    "jasnosc_p5":         {"kierunek": "blizej", "tolerancja_wzorzec": 25, "tolerancja_zmiana": 3},
+    "jasnosc_p50":        {"kierunek": "blizej", "tolerancja_wzorzec": 10, "tolerancja_zmiana": 2},
+    "jasnosc_p95":        {"kierunek": "blizej", "tolerancja_wzorzec": 12, "tolerancja_zmiana": 3},
+    "nasycenie":          {"kierunek": "blizej", "tolerancja_wzorzec": 6,  "tolerancja_zmiana": 1.5},
+    "wartosc_hsv":        {"kierunek": "blizej", "tolerancja_wzorzec": 6,  "tolerancja_zmiana": 1.5},
+    "odcien":             {"kierunek": "blizej", "tolerancja_wzorzec": 8,  "tolerancja_zmiana": 2},
+    "balans_czerwony":    {"kierunek": "blizej", "tolerancja_wzorzec": 8,  "tolerancja_zmiana": 1},
+    "balans_niebieski":   {"kierunek": "blizej", "tolerancja_wzorzec": 10, "tolerancja_zmiana": 1},
+    "ostrosc":            {"kierunek": "blizej", "wzgledna": true, "tolerancja_wzorzec": 60, "tolerancja_zmiana": 15},
+    "schodkowatosc":      {"kierunek": "mniej", "tolerancja_wzorzec": 4, "tolerancja_zmiana": 2},
+    "kontrast_lokalny":   {"kierunek": "blizej", "wzgledna": true, "tolerancja_wzorzec": 35, "tolerancja_zmiana": 5}
+  }
+}
