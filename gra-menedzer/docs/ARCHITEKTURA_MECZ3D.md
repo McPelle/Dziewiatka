@@ -242,3 +242,19 @@ Potok ruchu (etap 4):
 
 Wartości oznaczone w kodzie **MODEL** to parametry modelu gry. Laboratorium kalibruje je do powyższych wzorców, a opisy są
 w `scripts/mecz3d/README.md`.
+
+## Siatka bramki — fizyka (sesja 4)
+
+- **Rdzeń** (`rdzen/pilka.ts::siatka`): sprężyna z tłumieniem prostopadle do 4 ścian (tył, boki, dach), od środka i od zewnątrz
+  (boczna siatka, dach, piłka zza bramki); przy ramie sztywniej. ω = 16 rad/s, ζ = 0,9 (MODEL, zmierzone): worek ok. 0,75 m przy
+  30 m/s, 0,47 m przy 20 m/s, odbicie ok. 15%. Gol liczy się na linii bramkowej — parytet bez zmian (kontrole 140–143).
+- **Tkanina** (`ui/three/siatkaTkanina.ts`, wspólna dla każdej bramki z `siatkaNaBramke`): węzły (Verlet) i linki (więzy tylko na
+  rozciąganie, bez ścinania), przypięcia jak w prawdziwym zawieszeniu (słupki, poprzeczka, ziemia, tylna rura i wysięgniki przy
+  „box”; „chmurka” luźna), zderzenie jednostronne z piłką wzdłuż normalnej ściany (bez przelatywania), kapsuły zawodników,
+  wiatr z porywem (fala trójkątna). Stały krok 1/120 s → ten sam tor piłki = ten sam ruch siatki (powtórki). LOD: 4K 0,16 m /
+  4 iteracje … słaby telefon 0,42 m / 2 iteracje — nigdy wyłączona. Koszt (Node, 4K): ok. 0,3 ms na krok, śpi z dala od piłki.
+- **Liczby i źródła**: oczko 120 mm — karty produktów siatek 7,32 × 2,44 m (allzweck.de: „120 mm square”; skor.nl: „12cm mesh”);
+  linka 3/4/5 mm, najczęściej 4 mm (te same karty); głębokość 2,0 m góra / 2,0 m dół (skor.nl: „7.32x2.44x2-2m”), = BRAMKA.glebokosc.
+  Przepis 1 (IFAB): siatki przymocowane do bramki i ziemi za bramką, odpowiednio podparte. **Luka**: EN 748 (bramki) — wartości
+  dla siatki za płatnym tekstem normy; FIFA Quality Programme — brak liczb dla siatki. Oczko i linkę rysuje tekstura
+  (`siatkaBramki.teksturaSiatki`), siatka cząstek jest rzadsza (MODEL).

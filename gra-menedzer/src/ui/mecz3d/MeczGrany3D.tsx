@@ -21,6 +21,7 @@ import { uriObrazka } from "../three/Konferencja3D";
 import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
+import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { ladujModele } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
@@ -35,7 +36,8 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { nastepnaMinuta, odgrywaczMeczu, znani } from "./most";
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
-import { R as R_PILKI } from "./rdzen/pilka";
+import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
+import { nawierzchnia } from "./rdzen/stale";
 import type { Odgrywacz } from "./rdzen/odgrywacz";
 import { PROFILE, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
@@ -45,6 +47,8 @@ import { klinKameryTV } from "../three/klinKameryTV";
 import { ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
 import { widokMurawy } from "../../engine/murawa";
 
+/** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
+export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; samaPilka: boolean; /** czas narzędzia [s] */ t: number; kamera: { poz: [number, number, number]; cel: [number, number, number]; fov: number } | null }
 export interface OpcjeMeczuGranego {
   s: StanGry; m: MeczLive;
   /** sterowany zawodnik (kariera zawodnika: postać gracza; menedżer: zawodnik najbliżej piłki — zmiana przyciskiem) */ sterowany?: string;
@@ -55,7 +59,7 @@ export interface OpcjeMeczuGranego {
   /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
   onKoniec?: () => void;
   /** narzędzia (zrzuty na wolnym renderowaniu programowym): stały czas gry na wyrenderowaną klatkę [s] zamiast zegara ściennego */ czasNaKlatke?: number | (() => number);
-  /** narzędzia: dostęp do rdzenia (zrzuty, testy w przeglądarce) */ onGotowe?: (u: { o: Odgrywacz; rezyser: Rezyser; kamera: THREE.PerspectiveCamera }) => void;
+  /** narzędzia: dostęp do rdzenia (zrzuty, testy w przeglądarce) */ onGotowe?: (u: { o: Odgrywacz; rezyser: Rezyser; kamera: THREE.PerspectiveCamera; narz: NarzedziaSceny }) => void;
 }
 
 /** Przycisk → decyzja silnika (rozstrzygnięcie w silniku: „mecz z oczu zawodnika”). ZMIANA i WYJŚCIE BR. — tylko sterowanie w 3D. */
@@ -115,6 +119,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
       const stad = zbudujStadion(s, kD, { noc: !!o.noc, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
+      // siatki bramek jako tkanina (węzły + linki): worek po strzale, fala, powrót, wiatr, kontakt zawodników — ten sam przebieg
+      // piłki z rdzenia → ten sam ruch siatki (powtórki); gęstość wg szczebla jakości, nigdy wyłączona
+      stad.grupa.updateMatrixWorld(true);
+      const siatki = podepnijTkaniny(stad.grupa, reg.jakosc.nazwa);
+      // wiatr dla siatek (tylko wygląd; lot piłki liczy rdzeń): lekka bryza, przy deszczu i śniegu porywistszy (MODEL)
+      const wiatrSiatki: [number, number] = o.pogoda === "deszcz" || o.pogoda === "snieg" ? [4.5, 2.5] : [2.4, 1.3];
+      const _pil = new THREE.Vector3(), _zaw: THREE.Vector3[] = [];
+      const narz: NarzedziaSceny = { siatki: siatki.length, samaPilka: false, t: 0, kamera: null }; const warNarz = { naw: nawierzchnia({}) };
       // ostrość murawy i band w głębi kadru: filtrowanie anizotropowe (kamera TV patrzy pod małym kątem — bez tego murawa się rozmywa)
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
@@ -195,7 +207,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // sterowanie
         const st = sterRef.current;
         od.sterowany = st.id ?? null; od.joy = [st.joy[0] * flip(), st.joy[1] * flip()]; od.sprint = st.sprint;
-        acc += dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) { od.krok(1 / 60); acc -= 1 / 60; n++; } if (n === nMax) acc = 0;
+        acc += dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) {
+          if (narz.samaPilka) { krokPilki(od.pilka, 1 / 60, warNarz); narz.t += 1 / 60; } else od.krok(1 / 60);
+          acc -= 1 / 60; n++;
+          const fs = flip(), bpp = od.pilka.p; _pil.set(bpp[0] * fs, bpp[1], bpp[2] * fs);
+          let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
+          _zaw.length = iz;
+          krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
+        } if (n === nMax) acc = 0;
         // zdarzenia → wynik, napisy, ujęcia, pozy
         for (; ostZd < od.zdarzenia.length; ostZd++) {
           const z = od.zdarzenia[ostZd];
@@ -222,7 +241,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
         const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
-        kamera.position.set(...uj.poz); kamera.lookAt(...uj.cel); if (Math.abs(kamera.fov - uj.fov) > 0.01) { kamera.fov = uj.fov; kamera.updateProjectionMatrix(); }
+        const ujK = narz.kamera ?? uj;
+        kamera.position.set(...ujK.poz); kamera.lookAt(...ujK.cel); if (Math.abs(kamera.fov - ujK.fov) > 0.01) { kamera.fov = ujK.fov; kamera.updateProjectionMatrix(); }
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
         stad.aktualizuj(teraz / 1000, 0.3);
         stad.ledy?.aktualizuj(dt);
@@ -249,7 +269,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         }
       };
       raf = requestAnimationFrame(petla);
-      o.onGotowe?.({ o: od, rezyser: rez, kamera });
+      o.onGotowe?.({ o: od, rezyser: rez, kamera, narz });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); });
     return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };

@@ -51,6 +51,33 @@ const zapisz = async (p, nazwa) => { const f = path.join(WYJ, `${ETAP}_${nazwa}.
 const czekaj = (p, war, ms = 240000) => p.waitForFunction(new Function("return (function(r){ return " + war + "; })(window.__rdzen)"), null, { timeout: ms, polling: 100 }).catch(() => console.log("  (nie doczekano:", war, ")"));
 const ua17 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
 const UA17 = ua17;
+// --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
+if (process.argv.includes("--siatka")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(5000);
+  console.log("  siatek-tkanin:", await p.evaluate(() => window.__rdzen.narz.siatki));
+  const XB = 52.5, czasy = [0.18, 0.3, 0.55, 1.4];
+  const rzedy = [];
+  for (const [v, nazwa] of [[30, "mocny 30 m/s"], [9, "lekki 9 m/s"]]) {
+    await p.evaluate(({ XB, v }) => { window.__klatka = 0; const r = window.__rdzen; r.narz.samaPilka = true; r.narz.kamera = { poz: [XB + 2.3, 1.7, 7.8], cel: [XB + 2.3, 1.0, 0], fov: 44 };
+      for (const ci of r.o.ciala.values()) if (Math.abs(ci.p[0]) > 40) { ci.p[0] = Math.sign(ci.p[0]) * 30; ci.cel = [ci.p[0], ci.p[1]]; } // pusta bramka (tylko ujęcie)
+      const b = r.o.pilka; b.p = [XB - 4.5, 1.05, 0.7]; b.v = [v, v > 20 ? 0.9 : 2.2, -0.15]; b.w = [0, 0, 0]; b.ziemia = false; b.wBramce = 0; r.narz.t = 0; }, { XB, v });
+    // rozbieg: czas do linii bramkowej, potem klatki w stałych odstępach od wejścia piłki w siatkę
+    const kl = [];
+    for (const tc of czasy) {
+      const tdo = 4.5 / v + tc;
+      await p.evaluate(() => { window.__klatka = 1 / 60; });
+      await p.waitForFunction((tdo) => window.__rdzen.narz.t >= tdo, tdo, { timeout: 120000, polling: 50 });
+      await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+      kl.push([(await p.screenshot({ type: "jpeg", quality: 70 })).toString("base64"), `${nazwa} · ${tc.toFixed(2)} s po wejściu`]);
+    }
+    rzedy.push(kl);
+  }
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1600, height: 400 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(4,1fr);gap:2px">${rzedy.flat().map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:13px sans-serif;background:#0009;padding:1px 5px">${o}</span></div>`).join("")}</body>`);
+  { const f = path.join(WYJ, `${ETAP}_siatka_mocny_i_lekki.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 72, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
 if (process.argv.includes("--w")) {
   // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
