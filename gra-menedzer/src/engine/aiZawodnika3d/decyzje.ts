@@ -53,7 +53,16 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     const nosiciel = g.find((x) => x.id === wl);
     const dodaj = (x: Gracz, c: V2, v: number, zad: ZadanieAI, akcja?: IntencjaZawodnika["akcja"], patrz?: V2) =>
       wynik.push({ id: x.id, ruch: { cel: doRdzenia([zakres(c[0], 0, dl), zakres(c[1], 0, sz)]), v: zakres(v, 0, vMax(x.z, x.kond)), ...(patrz ? { patrz: doRdzenia(patrz) } : {}) }, zadanie: zad, ...(akcja ? { akcja } : {}), reakcja: tr.reakcja });
-    const tempo = (x: Gracz, c: V2, pilne = false) => { const dd = odl(x.p, c); return pilne ? vMax(x.z, x.kond) : dd < 1 ? 0 : dd < 6 ? 2.2 + dd * 0.4 : Math.min(vMax(x.z, x.kond) * 0.85, 3.5 + dd * 0.18); };
+    // Tempo bez piłki — MODEL kalibrowany na odgrywaczu sesji 4 (laboratorium 3D) do danych trackingowych FIFA/UEFA z tabeli norm
+    // laboratorium: dystans zawodnika z pola ~10,4 km, > 20 km/h ~900 m, ~48 sprintów > 25 km/h. Zasada: marsz i trucht przy korekcie
+    // pozycji, bieg przy dłuższym dojściu (poniżej 20 km/h), szybki bieg dopiero przy dużej stracie, sprint tylko przy zadaniu pilnym
+    // (pressing, podłączenie, faul, odbiór podania w locie). Przy celu < 1,5 m — mikroruch (cel drga ±2 m co 2,5 s), nie stanie w miejscu.
+    const tempo = (x: Gracz, c: V2, pilne = false) => {
+      const dd = odl(x.p, c), vm = vMax(x.z, x.kond);
+      if (pilne) return dd < 3 ? Math.min(vm, 3 + dd) : vm;
+      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.8, 4.8 + (dd - 15) * 0.09);
+    };
+    const mikro = (x: Gracz, c: V2): V2 => { const o = Math.floor(m.t / 2.5); return [c[0] + (h01(`${m.ziarno}|${x.id}|mx|${o}`) - 0.5) * 4, c[1] + (h01(`${m.ziarno}|${x.id}|mz|${o}`) - 0.5) * 4]; };
     const naciskNa = (p: V2) => Math.max(0, ...R.map((r) => 1 - zakres((odl(r, p) - 1) / 4, 0, 1))); // 0–1: rywal w promieniu ~5 m
     const wymog = m.wymog;
     // ——— 1) zawodnik z piłką ———
@@ -102,6 +111,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       }
       // wymóg silnika: faul (dobiera najbliższy obrońca)
       if (wymog?.typ === "faul" && wymog.kto === x.id) { const nos = rywalG.find((r) => r.id === wl); akcja = { typ: "faulTaktyczny", ...(nos ? { naKogo: nos.id } : {}) }; pilne = true; if (nos) c = nos.p; }
+      if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
       dodaj(x, c, tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }
   }
