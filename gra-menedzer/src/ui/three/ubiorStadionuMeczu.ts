@@ -37,6 +37,7 @@ import { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 import { malujSladMurawy } from "./zasoby/murawa";
 import { sluchajZdarzen3D } from "./zdarzenia3d";
 import { reakcjeTrybun } from "./reakcjeTrybun3d";
+import { trescLedGola } from "../../engine/reklamyStadionu/ledTresc";
 import { zbudujZdzbla } from "./zdzbla3d";
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
@@ -47,6 +48,9 @@ export interface UbiorStadionu {
   klatka: (czas: number, wyjscie: number, dt: number, m: MeczLive, golTab?: [number, number]) => void;
   /** plansza rozgrywek na bandach LED przez `czas` s (wyjście drużyn 12, początek 2. połowy 7) */ plansza: (czas: number) => void;
   ustawJakosc: (j: number, lekka: boolean) => void;
+  /** #75: bandy LED po golu wg zasad oprawy (engine/reklamyStadionu/ledTresc): na stadionie klubu tylko gol gospodarzy
+   *  („GOL! NAZWISKO” w barwach), czysty stadion UEFA — paleta rozgrywek, samobój bez nazwiska. Zamiast własnego ledy.gol sceny. */
+  ledGola: (m: MeczLive, strona: "dom" | "gosc", strzelecId?: string, samoboj?: boolean) => void;
   /** para z ust przy chłodzie (temperatura dnia z planu pogody ≤ ~7 °C; inaczej brak): scena podaje co klatkę usta postaci */
   paraZUst?: (czas: number, glowy: GlowaOddechu[]) => void;
 }
@@ -149,7 +153,10 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       let minBelki = -1, zegar: string | undefined, ledDolPol = 0;
       const skrot = (id: string, z: string) => s.kluby[id]?.skrot ?? z;
       return {
-        oprawa: oprR, oprawaStadionu: opSt, plansza, ...(para ? { paraZUst: para.klatka } : {}),
+        oprawa: oprR, oprawaStadionu: opSt, plansza,
+        ledGola: (mm, strona, strzelecId, samoboj) => { try {
+          const led = trescLedGola(s, { klubStrzelcaId: strona === "dom" ? mm.dom.klubId : mm.gosc.klubId, gospodarzId: mm.dom.klubId, strzelecId, samoboj, czysty: stad.ledy?.czysty, paletaRozgrywek: oprR?.paleta });
+          if (led) stad.ledy?.gol(led.tlo, led.akcent, led.napis); } catch { /* bez LED */ } }, ...(para ? { paraZUst: para.klatka } : {}),
         ustawJakosc: (j, l) => { opSt?.ustawJakosc(j, l); opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4); const rb = opady?.grupa.getObjectByName("rozbryzgiStudia"); if (rb) rb.visible = j >= 2; sezon?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.6 : 0.35); para?.ustawGestosc(j >= 1 ? 1 : 0.5); },
         klatka: (czas, wyjscie, dt, mm, golTab) => {
           opSt?.aktualizuj(czas, wyjscie, dt); krokOpadow(czas);
