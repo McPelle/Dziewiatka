@@ -235,7 +235,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     for (let k = 0; k < ile; k++) {
       let w1 = r(), w2 = r(); if (w1 + w2 > 1) { w1 = 1 - w1; w2 = 1 - w2; } const w0 = 1 - w1 - w2;
       const p = add(add(mul(A, w0), Bv, w1), Cv, w2);
-      const m = o.maska(p[0], p[1], p[2]); if (m < Math.max(0.12, o.czaszka4k ? Math.min(0.3, P.minMaska ?? 0) : P.minMaska ?? 0) || r() > 0.35 + m) continue; // 2.1.20: 4K — krótkie, przejrzyste karty także na brzegu linii włosów
+      const m = o.maska(p[0], p[1], p[2]); if (m < Math.max(0.12, P.minMaska ?? 0) || r() > 0.35 + m) continue;
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
       const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;

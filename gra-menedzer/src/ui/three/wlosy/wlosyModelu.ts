@@ -39,8 +39,6 @@ export function teksturaWlosowModelu(): THREE.Texture | null {
   const t = new THREE.CanvasTexture(z.image as HTMLCanvasElement); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   texModelu = t; return t;
 }
-/** 2.1.20: jasność kart krótkiej fryzury 4K (kolor wierzchołków) — dobrana pomiarem do farby włosów na skórze głowy */
-const KOLOR_KROTKICH = 3.4;
 let texModelu4k: THREE.Texture | null = null;
 /** 2.1.20 (E2): atlas pasm postaci 4K (tekstura.atlasWlosow(3): 1152×768, podkład kosmyka, węższy zakres jasności nitek). */
 export function teksturaWlosowModelu4k(): THREE.Texture | null {
@@ -99,8 +97,8 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   // korzenie nie na małżowinie 4K (maska portretu zna ucho głowy portretu — niżej i mniejsze): ta sama elipsoida co farba włosów
   const ucho = (x: number, y: number, z2: number) => ss(1.25, 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
   // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
-  const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1, gestK = p.fryzura3d === "krotkie" ? 2.2 : 1; // 2.1.20: krótkie na 4K gęściej (bez prześwitów skóry)
-  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * gestK, dlugosc: dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true });
+  const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1;
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF, dlugosc: dlug, lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
@@ -108,10 +106,7 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
 /** Siatka kart włosów dla modelu (null — fryzura malowana). Geometria współdzielona (pamięć), materiał własny — do zwolnienia.
  *  `g4k` — głowa postaci 4K (glowaKart4k): karty na jej czaszce. */
 export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?: GlowaKart | null): THREE.Mesh | null {
-  // 2.1.20 (E2, włosy wg N10 — bez „kasku”): krótka fryzura na czaszce 4K też z kart (krótkie pasma nad farbą w jej kolorze,
-  // miękki brzeg przy czole i skroniach); dawny model — tylko farba
-  const krotkie4k = !!g4k && p.fryzura3d === "krotkie";
-  if (!maKartyWScenie(p) && !krotkie4k) return null;
+  if (!maKartyWScenie(p)) return null;
   const tex = g4k ? teksturaWlosowModelu4k() : teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
@@ -154,9 +149,8 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
     if (g4k && w.tan) { const T = new Float32Array(w.nV * 4); for (let i = 0; i < w.nV; i++) { T[i * 4] = w.tan[i * 3]; T[i * 4 + 1] = w.tan[i * 3 + 1]; T[i * 4 + 2] = w.tan[i * 3 + 2]; T[i * 4 + 3] = 1; } geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4)); } // 2.1.20: połysk anizotropowy wzdłuż pasma
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
-      const krotkie = p.fryzura3d === "krotkie"; // 2.1.20: krótkie pasma przy samej skórze — kolor jak farba pod spodem (bez przyciemnienia „głębi” i nasad)
-      for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = krotkie ? 1 : 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)
-        const f = krotkie ? KOLOR_KROTKICH : (0.38 + 0.62 * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * glab; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+      for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)
+        const f = (0.38 + 0.62 * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * glab; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
       geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
     }
     geometrie.set(k, geo);
