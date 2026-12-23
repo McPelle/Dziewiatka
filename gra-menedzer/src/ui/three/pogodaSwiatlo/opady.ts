@@ -106,7 +106,7 @@ export function zbudujOpady(scena: THREE.Scene, p: PlanPogodySwiatla, o: { jasno
   const spad = sniezy ? 1.1 : p.opad.mzawka ? 4.5 : 7.5 + nat * 2;
   const predk = new THREE.Vector3(w.kier[0] * wMs, -spad, w.kier[1] * wMs);
   const rozm = sniezy ? new THREE.Vector3(46, 28, 46) : new THREE.Vector3(46, 26, 46);
-  const kol = sniezy ? new THREE.Color(0.92, 0.94, 0.98).multiplyScalar(Math.max(0.55, Math.min(1.1, o.jasnosc))) : new THREE.Color(0.6, 0.64, 0.7).multiplyScalar(0.21 * /* poprawka S4 w obszarze S7: delikatniej — widać, że pada, bez zasłaniania gry */ Math.max(0.5, Math.min(1.6, o.jasnosc)) * (0.6 + nat * 0.6));
+  const kol = sniezy ? new THREE.Color(0.94, 0.96, 1.0).multiplyScalar(Math.max(0.9, Math.min(1.15, o.jasnosc))) /* poprawka S4: płatki białe, nie szare */ : new THREE.Color(0.6, 0.64, 0.7).multiplyScalar(0.21 * /* poprawka S4 w obszarze S7: delikatniej — widać, że pada, bez zasłaniania gry */ Math.max(0.5, Math.min(1.6, o.jasnosc)) * (0.6 + nat * 0.6));
   const U: Record<string, THREE.IUniform> = {
     uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: rozm }, uPredk: { value: predk }, uCzas: { value: 0 }, uKolor: { value: kol },
     uDl: { value: Math.min(1.1, spad * 0.07 + 0.2) }, uGest: { value: 1 }, uSkala: { value: 600 }, uCel: { value: new THREE.Vector3() },
@@ -114,6 +114,10 @@ export function zbudujOpady(scena: THREE.Scene, p: PlanPogodySwiatla, o: { jasno
   // poprawka S4 w obszarze S7: śnieżyca wyraźna — płatki ×2 na profilu komputer/4K (telefon bez zmian kosztu), gęstość wg natężenia
   const n = Math.round((sniezy ? p.profil.platki * (p.profil.nazwa === "komputer" ? 2 : 1) : p.profil.krople) * (sniezy ? 0.55 + 0.45 * nat : 0.3 + 0.7 * nat));
   grupa.add(sniezy ? snieg(p, n, U) : deszcz(p, n, U));
+  // poprawka S4 w obszarze S7: druga warstwa śniegu nad boiskiem (wokół punktu, na który patrzy kamera) — z kamery TV (~60 m)
+  // śnieżyca widoczna w całym kadrze, nie tylko przy obiektywie; telefon 35% cząstek warstwy bliskiej, komputer 60%
+  const U2: Record<string, THREE.IUniform> | null = sniezy ? { ...U, uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: new THREE.Vector3(80, 24, 60) } } : null;
+  if (U2) grupa.add(snieg({ ...p, dna: p.dna ^ 0x1d2 }, Math.round(n * (p.profil.nazwa === "komputer" ? 0.6 : 0.35)), U2));
   let rb: THREE.Mesh | undefined;
   if (!sniezy && p.profil.rozbryzgi > 0) { rb = rozbryzgi(p, Math.round(p.profil.rozbryzgi * (0.4 + 0.6 * nat)), { ...U, uKolor: { value: kol.clone().multiplyScalar(1.2) } }); grupa.add(rb); }
   scena.add(grupa);
@@ -125,6 +129,7 @@ export function zbudujOpady(scena: THREE.Scene, p: PlanPogodySwiatla, o: { jasno
       kam.getWorldDirection(_f);
       (U.uSrodek.value as THREE.Vector3).copy(kam.position).addScaledVector(_f, sniezy ? 18 : 14);
       if (cel) (U.uCel.value as THREE.Vector3).set(cel.x, 0, cel.z);
+      if (U2) (U2.uSrodek.value as THREE.Vector3).set(cel?.x ?? 0, 11, cel?.z ?? 0);
       if (o.renderer && (kam as THREE.PerspectiveCamera).isPerspectiveCamera) { // skala punktów: wysokość widoku w pikselach / tan(fov/2)
         o.renderer.getDrawingBufferSize(_v); U.uSkala.value = _v.y / (2 * Math.tan(((kam as THREE.PerspectiveCamera).fov * Math.PI) / 360));
       }
