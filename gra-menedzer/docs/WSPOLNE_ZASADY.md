@@ -6,6 +6,7 @@ TEN SAM POZIOM dla SILNIKA i MECHANIKI (gracz 23.12): mecz ma być równie „ż
 
 ## ⛔ ROZMIAR GRY NIE OGRANICZA JAKOŚCI (gracz 23.12, przez sesję 7)
 „Waga gry może być nawet 10 GB — ważne, żeby wychodziło elegancko.” Granice to tylko pamięć GPU i 60 kl./s na wzorcowym iPhonie; słabsze urządzenia obniżają jakość automatycznie (auto-jakość). Zasoby ładowane strumieniowo per obiekt/mecz (nie wszystko na start), cache offline po pierwszym pobraniu.
+PLATFORMY (gracz 23.12): GŁÓWNA = przeglądarka na iPhonie (Safari, PWA ze strony — gracz gra tak, bo iOS-owa aplikacja nie jest darmowa) — musi działać IDEALNIE i płynnie; Android = APK (tablet gracza) + przeglądarka. Płynnie ma chodzić i na iPhonie 17 Pro Max, i na NAJSŁABSZYM wspieranym Androidzie (auto-jakość: rozdzielczość, LOD, cienie, liczba kibiców — nie mechanika). W Safari: zasoby strumieniowo per mecz/obiekt, prośba o trwały zapis (navigator.storage.persist), odporność na wyczyszczenie cache (dociągnięcie brakującego), WebGL2 jako ścieżka główna na iOS. Testy wydajności na profilach: iPhone (Safari), słaby Android (Chrome, 3–4 GB RAM, GPU klasy Mali-G52).
 
 ## ⛔ PRIORYTET GŁÓWNY: MECHANIKA I SILNIK GRY JAK NAJMOCNIEJSZE (gracz 22.12, sesje 1–7 i agenci)
 Silnik meczu (szybki i na żywo), silnik 3D (fizyka, ragdoll, ruch, AI, kamera, reżyser), mechanika kariery (świat, transfery, trening, zdrowie, finanse, taktyka) — najwyższy realnie osiągalny poziom, ten sam rygor co stroje:
