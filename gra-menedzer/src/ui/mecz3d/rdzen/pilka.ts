@@ -7,7 +7,8 @@
 import { AERO, BOISKO, BRAMKA, G, PILKA, POWIETRZE, type Nawierzchnia } from "./stale";
 
 export type V3 = [number, number, number];
-export interface StanPilki { p: V3; v: V3; w: V3; /** czy toczy się po murawie */ ziemia: boolean }
+export interface StanPilki { p: V3; v: V3; w: V3; /** czy toczy się po murawie */ ziemia: boolean;
+  /** piłka weszła światłem bramki do środka (znak bramki ±1); 0/brak — poza bramką (siatka działa od zewnątrz) */ wBramce?: number }
 export interface WarunkiLotu { naw: Nawierzchnia; /** wiatr [m/s] w płaszczyźnie boiska */ wiatr?: [number, number]; /** czy liczyć bramki (słupki, siatka) */ bramki?: boolean }
 export type Kontakt = "slupek" | "poprzeczka" | "siatka" | "murawa";
 
@@ -73,7 +74,7 @@ export function krokPilki(s: StanPilki, dt: number, w: WarunkiLotu): Kontakt | n
     if (s.v[1] < -0.6) { koziol(s, w.naw); kontakt = "murawa"; }
     else { s.v[1] = 0; toczenie(s); }
   } else if (s.ziemia) toczenie(s);
-  if (w.bramki !== false) kontakt = bramki(s) ?? kontakt;
+  if (w.bramki !== false) kontakt = bramki(s, dt) ?? kontakt;
   return kontakt;
 }
 
@@ -99,9 +100,9 @@ function koziol(s: StanPilki, n: Nawierzchnia) {
 
 const XB = BOISKO.dl / 2, ZB = BRAMKA.szer / 2, RS = BRAMKA.slupek / 2;
 /** Zderzenia z obramowaniem bramek i siatką (obie bramki). */
-function bramki(s: StanPilki): Kontakt | null {
+function bramki(s: StanPilki, dt: number): Kontakt | null {
   const ax = Math.abs(s.p[0]);
-  if (ax < XB - 1.0 || ax > XB + BRAMKA.glebokosc + 0.6) return null;
+  if (ax < XB - 1.0 || ax > XB + BRAMKA.glebokosc + 1.4) return null;
   const sx = Math.sign(s.p[0]) || 1, cxS = sx * (XB + RS);
   let k: Kontakt | null = null;
   // słupki: walce pionowe w (±(XB+RS), ±(ZB+RS)), do wysokości poprzeczki
@@ -115,13 +116,48 @@ function bramki(s: StanPilki): Kontakt | null {
     const dx = s.p[0] - cxS, dy = s.p[1] - (BRAMKA.wys + RS), d = Math.hypot(dx, dy);
     if (d < RS + R && d > 1e-6) { odbij(s, dx / d, dy / d, 0, RS + R - d); k = "poprzeczka"; }
   }
-  // siatka: piłka za linią bramkową w świetle bramki — tył, boki i dach pochłaniają energię (MODEL)
-  const glab = ax - XB;
-  if (glab > R && Math.abs(s.p[2]) < ZB + 0.3 && s.p[1] < BRAMKA.wys + 0.3) {
-    const tyl = BRAMKA.glebokosc - R;
-    if (glab > tyl) { s.p[0] = sx * (XB + tyl); if (s.v[0] * sx > 0) { s.v[0] *= -0.12; s.v[1] *= 0.5; s.v[2] *= 0.5; } k = "siatka"; }
-    if (Math.abs(s.p[2]) > ZB - R) { s.p[2] = Math.sign(s.p[2]) * (ZB - R); s.v[2] *= -0.15; s.v[0] *= 0.6; k = "siatka"; }
-    if (s.p[1] > BRAMKA.wys - R) { s.p[1] = BRAMKA.wys - R; if (s.v[1] > 0) s.v[1] *= -0.1; s.v[0] *= 0.6; k = "siatka"; }
+  return siatka(s, sx, ax - XB, dt) ?? k;
+}
+
+/** SIATKA (MODEL): sprężyna z tłumieniem prostopadle do każdej ściany (tył, boki, dach) — od środka bramki i od zewnątrz
+ *  (boczna siatka, piłka na dachu, piłka zza bramki). Liniowa sprężyna → wybrzuszenie ∝ prędkość piłki (½mv² = ½kd²):
+ *  ω = 16 rad/s, ζ = 0,9 (krok niejawny, zmierzone): worek ok. 0,75 m przy 30 m/s, 0,47 m przy 20 m/s; odbicie ok. 15% (siatka
+ *  „łapie” piłkę). Przy ramie (słupki, poprzeczka, stelaż, ziemia) siatka jest sztywniejsza: piłka odbija się mocniej, worek
+ *  płytszy. Krok niejawny (Euler wsteczny) — stabilny przy każdym dt; tylko √ i działania arytmetyczne (determinizm). */
+const SIATKA = { om: 16, zeta: 0.9, maks: 1.15, tarcie: 3.0, brzeg: 0.9 } as const;
+function siatka(s: StanPilki, sx: number, glab: number, dt: number): Kontakt | null {
+  const D = BRAMKA.glebokosc, H = BRAMKA.wys, az = Math.abs(s.p[2]), y = s.p[1];
+  // wejście światłem bramki (z boiska za linię, w świetle słupków i pod poprzeczką) / wyjście z powrotem na boisko
+  if (s.wBramce !== sx && glab > 0 && glab - sx * s.v[0] * dt <= 0 && az < ZB && y < H) s.wBramce = sx;
+  if (s.wBramce === sx && glab < -R) s.wBramce = 0;
+  if (glab < -R || glab > D + R + SIATKA.maks || az > ZB + R + SIATKA.maks || y > H + R + SIATKA.maks) return null;
+  const sz = Math.sign(s.p[2]) || 1;
+  let k: Kontakt | null = null;
+  // ściana: oś (0 x, 1 y, 2 z), zwrot wnikania n, głębokość wnikania, odległość punktu od najbliższej krawędzi ściany
+  const sciana = (os: 0 | 1 | 2, n: number, pen: number, brzeg: number) => {
+    if (pen <= 0) return;
+    const e = Math.max(0, 1 - Math.max(0, brzeg) / SIATKA.brzeg), sztyw = 1 + 8 * e * e;
+    const kk = SIATKA.om * SIATKA.om * sztyw, c = 2 * SIATKA.zeta * SIATKA.om * Math.sqrt(sztyw);
+    const vn = s.v[os] * n, vn2 = (vn - dt * kk * pen) / (1 + dt * c + dt * dt * kk);
+    s.v[os] += (vn2 - vn) * n;
+    const t = 1 / (1 + SIATKA.tarcie * dt); // tarcie o linki: hamuje ruch wzdłuż ściany
+    for (let i = 0; i < 3; i++) if (i !== os) s.v[i] *= t;
+    if (pen > SIATKA.maks) { s.p[os] -= n * (pen - SIATKA.maks); if (s.v[os] * n > 0) s.v[os] = 0; }
+    k = "siatka";
+  };
+  const wZasiegu = (a: number, lo: number, hi: number) => a > lo && a < hi;
+  if (s.wBramce === sx) { // od środka: tył, boki, dach
+    sciana(0, sx, glab - (D - R), Math.min(ZB - az, H - y, y));
+    sciana(2, sz, az - (ZB - R), Math.min(glab, D - glab, H - y, y));
+    sciana(1, 1, y - (H - R), Math.min(glab, D - glab, ZB - az));
+  } else { // od zewnątrz: ściana, przez którą piłka wnika najpłycej
+    const kand: [0 | 1 | 2, number, number, number][] = [];
+    if (wZasiegu(glab, 0, D) && y < H + R) kand.push([2, -sz, ZB + R - az, Math.min(glab, D - glab, H - y, y)]);
+    if (wZasiegu(glab, 0, D) && az < ZB + R) kand.push([1, -1, H + R - y, Math.min(glab, D - glab, ZB - az)]);
+    if (az < ZB + R && y < H + R && glab > D - SIATKA.maks) kand.push([0, -sx, D + R - glab, Math.min(ZB - az, H - y, y)]);
+    let naj: (typeof kand)[number] | null = null;
+    for (const c of kand) if (c[2] > 0 && (!naj || c[2] < naj[2])) naj = c;
+    if (naj) sciana(naj[0], naj[1], naj[2], naj[3]);
   }
   return k;
 }
