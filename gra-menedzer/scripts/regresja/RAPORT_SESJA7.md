@@ -89,6 +89,10 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
 **Następny krok audytu:** zrzuty prawdziwych transmisji nie są w repo i nie da się ich legalnie użyć jako źródła grafiki. Układ elementów (co, gdzie, kiedy) trzeba potwierdzać w opisach i regulaminach. Lista pozycji do sprawdzenia jest powyżej.
 
 ## Luki: nie zrobione z braku źródła albo do decyzji
+- **Listwy LED na balustradach trybun (ribbon):** nie znalazłem źródła, że ma je jakikolwiek polski stadion, więc gra ich nie rysuje. Znalezione źródła opisują inne instalacje:
+  - PGE Narodowy: 4 ekrany centralne pod dachem, umowa z OPTARGET (pgenarodowy.pl);
+  - Gdańsk: logotypy LED na fasadzie, 8 × 35 m (en.wikipedia.org/wiki/Gdańsk_Stadium);
+  - Legia: oświetlenie trybun i podświetlenie obiektu (legia.net/stadion).
 1. **Transfery zimowe 2026/27:** okno lig zawodowych otwiera się 1.02.2027, więc nie ma jeszcze oficjalnych potwierdzeń.
 2. **Sezon 2027/28:**
    - skład lig (awanse i spadki) rozstrzygnie się w maju i czerwcu 2027;
