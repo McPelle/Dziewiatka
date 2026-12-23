@@ -12,10 +12,11 @@
 // liczba opraw, rozkład trybun na bokach wg pojemności, tablica wyników.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { MIEJSCE } from "../three/trybuny3d";
+import { MIEJSCE, zbudujTrybuneModulowa } from "../three/trybuny3d";
+import { zbudujBandy } from "../three/stadion3d";
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import type { ProjektHali } from "./generatorObiektow";
-import { tlumFP, type MiejsceKibica } from "./tlumFP";
+import { tlumFP, miejscaZModulu, type MiejsceKibica } from "./tlumFP";
 import { teksturaTablicy } from "./tablicaFP";
 
 export const HALA = {
@@ -30,6 +31,7 @@ export const HALA = {
   krzeselka: [0x1f4e9c, 0xc8102e, 0x2e7d32, 0xf2a900, 0x5c6670, 0x0b6e8e, 0x7a1f3d, 0xe35205, 0x101820, 0x4a2c82],
 };
 
+const hashS = (s: string) => hash(s);
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
 const lerpTab = (t: [number, number][], x: number) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, va] = t[i - 1], [b, vb] = t[i]; return va + (vb - va) * (x - a) / (b - a); } return t[t.length - 1][1]; };
@@ -83,44 +85,22 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   const gl: Record<Strona, number> = { N: 0, S: 0, E: 0, W: 0 }; for (const b of W.boki) gl[b.strona] = glebia(b);
   const X = L / 2 + st.konce + Math.max(gl.E, gl.W, 1.5), Zn = S / 2 + st.bok + Math.max(gl.N, 1.5), Zs = S / 2 + st.lawki + Math.max(gl.S, 1.5); const zC = (Zs - Zn) / 2, GL = Zn + Zs;
   // ——— materiały
-  const mDeck = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6, metalness: 0.3 });
-  const mFascia = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.5, metalness: 0.2 });
   const mStal = new THREE.MeshStandardMaterial({ color: 0xc9cdd2, roughness: 0.35, metalness: 0.8 });
-  const mKrz = new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.3 });
   const rura = (a: THREE.Vector3, c: THREE.Vector3, rr: number, m: THREE.Material = mStal, seg = 10) => { const Lr = a.distanceTo(c); const ms = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, Lr, seg), m); ms.position.copy(a).add(c).multiplyScalar(0.5); ms.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize()); g.add(ms); };
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  // ——— trybuny (krzesełka kubełkowe albo ławki; układ kolorów — projekt)
-  const geoK = geometriaKrzeselka(lekka); let nK = 0; const poz: THREE.Matrix4[] = []; const kol: THREE.Color[] = []; const miejscaK: MiejsceKibica[] = [];
-  const kolory = (TR?.kolory ?? [W.kolMiejsc, W.kolMiejsc2]).map((c) => new THREE.Color(c).lerp(new THREE.Color(0xd8d8d0), TR?.wyblakniecie ?? 0)); /* wyblaknięcie od światła */ const uklad = TR?.uklad ?? "sektory"; const lawka = TR?.siedzisko === "lawka";
-  const kolorMiejsca = (s: number, i: number, rz: number) => kolory.length === 1 ? kolory[0] : uklad === "sektory" ? kolory[s % kolory.length] : uklad === "gora-dol" ? kolory[i >= Math.ceil(rz / 2) ? 1 : 0] : kolory[Math.floor(r() * kolory.length)];
-  const mLawka = new THREE.MeshPhysicalMaterial({ color: kolory[0], roughness: 0.4, clearcoat: 0.3 });
+  // ——— trybuny: wspólny moduł stadionu (sesja 7: zbudujTrybuneModulowa — rzędy, przejścia, krzesełka 3D z LOD, balustrada przed
+  // pierwszym rzędem jak w hali); tu tylko układ hali (generator: boki, rzędy, barwy, wyblaknięcie)
+  const geoK = geometriaKrzeselka(lekka); let nK = 0; const miejscaK: MiejsceKibica[] = [];
+  const kolory = (TR?.kolory ?? [W.kolMiejsc, W.kolMiejsc2]).map((c) => new THREE.Color(c).lerp(new THREE.Color(0xd8d8d0), TR?.wyblakniecie ?? 0)); /* wyblaknięcie od światła */ const uklad = TR?.uklad ?? "sektory";
+  const wzor = kolory.length === 1 ? "jednolity" : uklad === "sektory" ? "sektory" : uklad === "gora-dol" ? "pasy" : "mozaika";
   for (const b of W.boki) {
-    const T = b.typ === "teleskop" ? HALA.teleskop : HALA.stala; const dl = dlBoku[b.strona] - (b.typ === "stala" ? 0.4 : 1.0); const f = rama(b.strona, front[b.strona]);
-    const nPrz = Math.floor(dl / (HALA.stala.miedzyPrzejsciami * MIEJSCE)); const sekcje = nPrz + 1; const dlS = (dl - nPrz * HALA.przejscie) / sekcje;
-    for (let i = 0; i < b.rzedy; i++) {
-      const y = (i + 1) * T.wznios, u0 = i * T.podest;
-      const p = new THREE.Mesh(new RoundedBoxGeometry(dl, 0.06, T.podest, 2, 0.01), mDeck); p.position.copy(f(0, u0 + T.podest / 2, y - 0.03)); p.rotation.y = obrotBoku(b.strona); g.add(p);
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(dl, T.wznios), mFascia); c.position.copy(f(0, u0, y - T.wznios / 2)); c.rotation.y = obrotBoku(b.strona); g.add(c);
-      for (let s = 0; s < sekcje; s++) { const t0 = -dl / 2 + s * (dlS + HALA.przejscie); const n = Math.floor(dlS / MIEJSCE);
-        if (lawka) { const lw = new THREE.Mesh(new RoundedBoxGeometry(dlS - 0.1, 0.05, 0.3, 2, 0.015), mLawka); lw.position.copy(f(t0 + dlS / 2, u0 + 0.3, y + 0.38)); lw.rotation.y = obrotBoku(b.strona); g.add(lw); // ławka (Hussey: moduły ławki)
-          for (let k = 0; k <= Math.floor(dlS / 1.5); k++) rura(f(t0 + 0.1 + k * 1.5, u0 + 0.3, y), f(t0 + 0.1 + k * 1.5, u0 + 0.3, y + 0.36), 0.02); nK += n; continue; }
-        for (let k = 0; k < n; k++) { const t = t0 + (k + 0.5) * (dlS / n); const m = new THREE.Matrix4().makeRotationY(obrotBoku(b.strona) + Math.PI).setPosition(f(t, u0 + 0.22, y + (b.typ === "teleskop" ? HALA.teleskop.siedzisko : 0.42) - 0.21));
-          poz.push(m); kol.push(kolorMiejsca(s, i, b.rzedy)); nK++; const pk = f(t, u0 + 0.3, y + 0.56); miejscaK.push({ p: pk, yaw: Math.atan2(-pk.x, -pk.z) }); } }
-      if (i > 0) for (let s = 1; s < sekcje; s++) { const t = -dl / 2 + s * (dlS + HALA.przejscie) - HALA.przejscie / 2; const sch = new THREE.Mesh(new RoundedBoxGeometry(HALA.przejscie - 0.1, 0.05, T.podest / 2, 2, 0.01), mDeck);
-        sch.position.copy(f(t, u0 + T.podest * 0.25, y - T.wznios / 2 - 0.025)); sch.rotation.y = obrotBoku(b.strona); g.add(sch); }
-    }
-    const yb = HALA.bariera; const n = Math.ceil(dl / 2);
-    rura(f(-dl / 2, -0.1, yb), f(dl / 2, -0.1, yb), 0.024); rura(f(-dl / 2, -0.1, yb * 0.5), f(dl / 2, -0.1, yb * 0.5), 0.014);
-    for (let i = 0; i <= n; i++) { const t = -dl / 2 + (dl * i) / n; rura(f(t, -0.1, 0), f(t, -0.1, yb), 0.02); }
-    for (let s = 1; s < sekcje; s++) { const t = -dl / 2 + s * (dlS + HALA.przejscie) - HALA.przejscie / 2; for (const d of [-1, 1]) { const tt = t + d * (HALA.przejscie / 2 - 0.05);
-      rura(f(tt, T.podest * 0.5, T.wznios + 0.9), f(tt, (b.rzedy - 0.5) * T.podest, b.rzedy * T.wznios + 0.9), 0.02); } }
-    const yT = b.rzedy * T.wznios; const tyl = new THREE.Mesh(new THREE.PlaneGeometry(dl, yT + 1.1), mFascia); tyl.position.copy(f(0, b.rzedy * T.podest + 0.05, (yT + 1.1) / 2)); tyl.rotation.y = obrotBoku(b.strona) + Math.PI; g.add(tyl);
-    rura(f(-dl / 2, b.rzedy * T.podest, yT + 1.1), f(dl / 2, b.rzedy * T.podest, yT + 1.1), 0.024);
+    const t = zbudujTrybuneModulowa({ st: b.strona, front: front[b.strona], dl: dlBoku[b.strona] - (b.typ === "stala" ? 0.4 : 1.0), rzedy: b.rzedy, y0: b.typ === "teleskop" ? HALA.teleskop.wznios : HALA.stala.wznios,
+      krzeselka: kolory.map((c) => `#${c.getHexString()}`), wzor, barierka: true, lekka, ziarno: W.ziarno ^ hashS(b.strona) });
+    g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nK += mk.length; for (const m of mk) miejscaK.push(m);
   }
-  { // kibice (wspólny tłum 3D gry) — zapełnienie i barwy z ziarna hali (MODEL; frekwencja meczu — silnik H35, do podpięcia w widoku meczu)
+  { // kibice (wspólny tłum 3D gry) — zapełnienie z frekwencji (widok), barwy z ziarna hali
     const RK = los(W.ziarno ^ 0x7c1b); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3);
     const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
-  if (poz.length) { const im = new THREE.InstancedMesh(geoK, mKrz, poz.length); im.name = "krzeselkaHali"; poz.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, kol[i]); }); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; g.add(im); }
   // ——— ściany: cokół (maty ochronne z listwą albo deska odbojowa), okładzina górna (pionowa / pozioma / kaseton), okna (pas górny)
   const tekst = (w: number, h: number, rys: (x: CanvasRenderingContext2D) => void) => { if (!plotno) return null; const c = document.createElement("canvas"); c.width = w; c.height = h; rys(c.getContext("2d")!); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.anisotropy = 8; return t2; };
   const cokol = B?.cokol ?? "mata"; const hC = cokol === "mata" ? 2 : 1.2; // wysokość cokołu — MODEL
@@ -222,13 +202,11 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
     const rk = new THREE.Mesh(new RoundedBoxGeometry(4, 1, 0.06, 2, 0.01), new THREE.MeshStandardMaterial({ color: hsv(), roughness: 0.6 })); rk.position.set(x, yy, zz); rk.rotation.y = naN ? 0 : Math.PI; g.add(rk);
     const pas = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.22), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 })); pas.position.set(x, yy - 0.2, zz + (naN ? 0.035 : -0.035)); pas.rotation.y = naN ? 0 : Math.PI; g.add(pas); }
   // ——— bandy LED przed trybuną naprzeciw ławek (liga centralna i rozgrywki UEFA) — reklamy pionowe ≥ 1 m od linii bocznej (Przepis 1); marki fikcyjne
-  if ((P?.poziom ?? 3) <= 2 && plotno) { const zB = -(S / 2 + 1.6); const n = Math.floor((L + 2) / 6); const SY = ["KOR", "LU", "MA", "VEN", "TA", "RI", "SOL", "NO", "BRA", "ZE", "LIN", "MO", "DRA", "KAN"];
-    for (let i = 0; i < n; i++) { const x = -(n * 6) / 2 + (i + 0.5) * 6; const RB2 = los(W.ziarno ^ (0x1ed + i)); const nm = SY[Math.floor(RB2() * SY.length)] + SY[Math.floor(RB2() * SY.length)] + (RB2() < 0.5 ? SY[Math.floor(RB2() * SY.length)] : "");
-      const kb = new THREE.Color().setHSL(RB2(), 0.75, 0.42); const tx = tekst(1024, 160, (xx) => { const gr = xx.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, `#${kb.getHexString()}`); gr.addColorStop(1, `#${kb.clone().offsetHSL(0.06, 0, -0.12).getHexString()}`); xx.fillStyle = gr; xx.fillRect(0, 0, 1024, 160);
-        xx.fillStyle = "#ffffff"; xx.font = "bold 110px sans-serif"; xx.textAlign = "center"; xx.textBaseline = "middle"; xx.fillText(nm, 512, 84, 980); });
-      if (tx) { tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; tx.colorSpace = THREE.SRGBColorSpace; }
-      const ob = new THREE.Mesh(new RoundedBoxGeometry(5.96, 0.9, 0.18, 2, 0.02), mObTab); ob.position.set(x, 0.45, zB); g.add(ob);
-      const ek = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 0.76), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tx ?? undefined, emissiveIntensity: 1.25 })); ek.position.set(x, 0.47, zB + 0.095); g.add(ek); } }
+  if ((P?.poziom ?? 3) <= 2) { const SY = ["KOR", "LU", "MA", "VEN", "TA", "RI", "SOL", "NO", "BRA", "ZE", "LIN", "MO", "DRA", "KAN"]; const RB2 = los(W.ziarno ^ 0x1ed);
+    const marki = Array.from({ length: 8 }, () => SY[Math.floor(RB2() * SY.length)] + SY[Math.floor(RB2() * SY.length)] + (RB2() < 0.5 ? SY[Math.floor(RB2() * SY.length)] : ""));
+    const paleta = Array.from({ length: 4 }, () => `#${new THREE.Color().setHSL(RB2(), 0.75, 0.42).getHexString()}`);
+    const Zl = PRZEPIS_1.futsal.znaki; const xs = Zl.zmianaOd + Zl.zmianaDl / 2; const strefa = [-1, 1].map((k) => ({ x0: k * xs - 2.7, x1: k * xs + 2.7, zTyl: S / 2 + 2.3 })); // ławki (niżej) — bandy za nimi, strefa zmian wolna
+    const { g: gB, ledy } = zbudujBandy(marki, true, 1.6, paleta, undefined, { dl: L, sz: S }, strefa); g.add(gB); g.userData.ledy = ledy; } // wspólne bandy LED stadionu (sesja 7)
   // ——— wstęga LED nad trybuną naprzeciw ławek (pas reklamowy na całej długości) — hale ligi centralnej i I–II ligi; marki fikcyjne
   if ((P?.poziom ?? 3) <= 3 && plotno) { const bN = W.boki.find((b) => b.strona === "N"); const T = HALA.teleskop; const yW = (bN ? bN.rzedy * T.wznios + 1.6 : 2.6) + 0.6; const dlW = dlBoku.N - 1; const nn = ["SOLVEN", "KORDA", "LUMARI", "VENTA", "NOKOR", "BRAZE", "LINMO", "TAKAN"];
     const tw2 = tekst(4096, 128, (xx) => { const RL = los(W.ziarno ^ 0x1ed1); let x0 = 0; while (x0 < 4096) { const kb = new THREE.Color().setHSL(RL(), 0.8, 0.45); const w = 520 + RL() * 300; xx.fillStyle = `#${kb.getHexString()}`; xx.fillRect(x0, 0, w, 128);

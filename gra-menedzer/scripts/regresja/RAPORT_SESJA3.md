@@ -559,3 +559,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** KONTROLA PRZED WYSŁANIEM — etap7/KONTROLA.md.
 - **Commit:** commit z kodem punktu w tytule
+
+## Hala i arena na modułach stadionu sesji 7 (trybuny, bandy LED, maszty, ławki) i kamera TV z Mecz3D
+- **Zrobione:** Scalenie claude/sesja7-oprawa. Podmiana własnych trybun, band, masztów i ławek na moduły sesji 7. Miejsca kibiców z modułu (miejscaZModulu). Rotacja LED w podglądzie i w stadionFP. Kamera operatorTV. Bandy areny odsunięte na 2 m (Przepis 1). Opcjonalna strefa ławek w zbudujBandy (osobny commit „Poprawka w obszarze”). KONTROLA etap 8.
+- **Źródło:** FIFA Futsal LotG i FIFA Beach Soccer LotG, Przepis 1 (reklamy ≥ 1 m od linii i siatek); UEFA SIR 2025 art. 8.01/8.04; Green Guide (SGSA, wyd. 6) przez moduł sesji 7.
+- **Model gry:** 10 miejsc na ławce plażowej, 2,6 m od linii; maszt 20 m, 3 × 4 naświetlacze; odległość band 1,6 m (hala) i 2 m (plaża).
+- **Ryzyka:** Ludzie (kibic3d, sesja 5) i drzewa areny są nadal gorsze od Gry B. Pomiar słabych urządzeń to profil zastępczy, a nie prawdziwy telefon. Hala na CPU×6 ma 6,7 ms wobec 5,1 ms wcześniej (w granicach rozrzutu ±3 ms).
+- **Zgodność z WSPOLNE_ZASADY:** Moduły wspólne zamiast własnych (zasada sesji głównej). Własne zostały tylko: generator, układy z przepisów, nawierzchnie i bryła hali.
+- **Commit:** commit z kodem punktu w tytule

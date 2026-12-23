@@ -467,6 +467,13 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - `tablicaFP.ts` — tablica wyników przerysowywana przy zmianie.
 - Niebo areny: mapowanie tonów i sRGB w shaderze (zgodnie z łańcuchem), barwy przy horyzoncie; tłum lekkiej grafiki rozłożony po wszystkich trybunach.
 
+### Moduły stadionu sesji 7 i kamera TV (2.1.19, etap 8)
+- Trybuny hali i areny: `zbudujTrybuneModulowa` (sesja 7). W hali są rzędy z balustradą przed pierwszym rzędem, na plaży rusztowanie z otwartym tyłem. Rzędy, przejścia i miejsca liczy moduł według Green Guide (SGSA, wyd. 6). Układ boków, liczbę rzędów i barwy daje generator obiektów.
+- Bandy: `zbudujBandy(…, pole, strefa)` (sesja 7), czyli ekran LED z rotacją reklam i marki fikcyjne. Odległość od linii: hala 1,6 m, plaża 2 m. Do siatki bramki (głębokość 1 m) zostaje wtedy 1,17 m i 1,15 m, a przepis 1 obu dyscyplin wymaga co najmniej 1 m. Bandy stoją za ławkami (`strefa`), więc strefa zmian jest wolna.
+- Arena: maszty `zbudujMaszt` oraz ławki z wiatą i stolik sędziów `zbudujLawkeRezerwowych` / `zbudujStanowiskoCzwartego` (sesja 7). Przód wiaty stoi 1,35 m od linii. W hali ławki zostają bez wiaty: wiata to wymóg stadionowy (UEFA SIR art. 8.01), a hale futsalowe jej nie mają.
+- Kamera podglądu: operator TV z Mecz3D (`operatorTV`, wariant małego boiska z `fovBazowy`). W hali kamera stoi na galerii wewnątrz budynku.
+- MODEL: 10 miejsc na ławce plażowej, rząd foteli 2,6 m od linii, maszt 20 m z 3 × 4 naświetlaczami.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

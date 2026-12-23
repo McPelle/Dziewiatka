@@ -17,7 +17,8 @@ export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
   scena.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.name === "siatka") siatki.push(x as THREE.Mesh); if ((x as THREE.Light).isLight && !(x as THREE.HemisphereLight).isHemisphereLight) reflektory.push(x); });
   const emocje = (sub?.userData.emocje as ((e: number) => void) | undefined) ?? (() => undefined); const rysuj = sub?.userData.tablica as ((d: string, g: string, a: number, b: number, c: string, k?: number) => void) | undefined;
   const lim = o.dysc === "futsal" ? 20 : 12; // minuty okresu: futsal 2 × 20 (Przepis 7), plaża 3 × 12 (Przepis 7)
-  return { grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, aktualizuj: (_t, e) => emocje(e),
+  const ledy = sub?.userData.ledy as { aktualizuj: (dt: number) => void } | undefined; let tPop = -1; // bandy LED (sesja 7) — rotacja reklam
+  return { grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, aktualizuj: (t, e) => { emocje(e); if (tPop >= 0) ledy?.aktualizuj(Math.min(0.1, Math.max(0, t - tPop))); tPop = t; },
     tablica: (d, g, a, b, min, k) => { const pozost = Math.max(0, lim - (min % lim)); rysuj?.(d, g, a, b, `${String(Math.floor(pozost)).padStart(2, "0")}:00`, k ?? 1 + Math.floor(min / lim)); },
     mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc } };
 }

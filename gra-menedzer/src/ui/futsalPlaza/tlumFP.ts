@@ -33,3 +33,10 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
   const t0 = typeof performance !== "undefined" ? performance.now() : 0; im.onBeforeRender = () => { U.uCzas.value = ((typeof performance !== "undefined" ? performance.now() : 0) - t0) / 1000; };
   return { siatka: im, emocje: (e: number) => { U.uEmocje.value = e; } };
 }
+
+/** Miejsca kibiców z trybuny wspólnego modułu (sesja 7: MiejscaKibicow — płaskie xyz, dolny i górny poziom) → miejsca tłumu. */
+export function miejscaZModulu(m: { dolne: number[]; gorne: number[] }): MiejsceKibica[] {
+  const w: MiejsceKibica[] = [];
+  for (const a of [m.dolne, m.gorne]) for (let i = 0; i + 2 < a.length; i += 3) { const p = new THREE.Vector3(a[i], a[i + 1], a[i + 2]); w.push({ p, yaw: Math.atan2(-p.x, -p.z) }); }
+  return w;
+}

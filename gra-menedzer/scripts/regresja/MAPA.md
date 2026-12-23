@@ -829,6 +829,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 71 | Hale i areny 3D: cienie słońca, grunt piasek–trawa z kępami, maszty poza kadrem TV, banery z fałdami, wstęga LED, znaki WYJŚCIE, mapa światła podłogi — porównane z wzorcem Gra B [łańcuch: projekt → hala3d/arena3d → zrzut + pary klatek] | `parytet-trybow (100)` [łańcuch] |
 | 72 | Hala i plaża 3D we wspólnym potoku meczu: adapter stadionFP (kształt Stadion3D, tablica, tłum), łańcuch obrazu jak Mecz3D (bloom TV, OutputPass) [łańcuch: obiekt → stadionFP → Mecz3D (podpięcie sesji 4)] | `parytet-trybow (100)` [łańcuch] |
 | 73 | Hala 3D: zapełnienie trybun z frekwencji ligi (H35), obchód 360° bez prześwitów [łańcuch: frekwencjaDruzyny → widok.obiekt.zapelnienie → tlumFP] | `parytet-trybow (100)` [łańcuch] |
+| 74 | Hala i plaża 3D na wspólnych modułach stadionu (trybuny, bandy LED z rotacją, maszty, ławki) i kamera TV z Mecz3D; bandy ≥ 1 m od siatek (Przepis 1) [łańcuch: generator → hala3d / arena3d → moduły sesji 7 → podgląd / stadionFP] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

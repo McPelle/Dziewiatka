@@ -13,6 +13,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { startujScene } from "../three/renderer/scenaZywa";
 import { lekkaGrafika } from "../three/Stadion3DWidok";
 import { uproscMaterialy } from "../three/stadion3d";
+import { fovBazowy } from "../three/realizm3d/operatorTV";
 import { st } from "../styl";
 import { zbudujObiektFP, type Obiekt } from "./obiekt3dBudowa";
 
@@ -32,10 +33,12 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
       const hala = obiekt.dysc === "futsal"; const gl = r as THREE.WebGLRenderer;
       const composer = !lekka && gl.capabilities?.isWebGL2 ? new EffectComposer(gl, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 })) : null;
       if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), hala ? 0.35 : 0.2, 0.6, hala ? 0.93 : 0.97) /* parametry obrazu TV z Mecz3D (tvObraz): kwitną światła i LED, nie podłoga */); composer.addPass(new OutputPass()); }
-      let raf = 0, t = 0, ost = performance.now(), nk = 0;
-      const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); if (!sz.czyRysowac(n)) { ost = n; return; } t += Math.min(0.05, (n - ost) / 1000); ost = n;
-        if (hala) { cam.position.set(Math.sin(t * 0.12) * obiekt.dl * 0.3, 5.6, obiekt.szer / 2 + 5); cam.lookAt(0, 1.8, -4); } // kamera TV znad ławek (wewnątrz hali)
-        else { const R = Math.max(obiekt.dl, obiekt.szer) * 1.1; cam.position.set(Math.cos(t * 0.15) * R, 16, Math.sin(t * 0.15) * R); cam.lookAt(0, 0, 0); }
+      let raf = 0, t = 0, ost = performance.now(), nk = 0; const ledy = scena.getObjectByName(hala ? "halaFP" : "arenaFP")?.userData.ledy as { aktualizuj: (dt: number) => void } | undefined; // bandy LED (sesja 7) — rotacja reklam
+      const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); if (!sz.czyRysowac(n)) { ost = n; return; } const dt = Math.min(0.05, (n - ost) / 1000); t += dt; ost = n;
+        { // kamera TV jak Mecz3D (sesja 4: operatorTV, małe boisko — rusztowanie 13 m za linią; hala — na galerii przy ścianie), panorama wzdłuż boiska
+          const bx = Math.sin(t * 0.12) * obiekt.dl * 0.3; cam.position.set(0, hala ? 7 : 9, obiekt.szer / 2 + (hala ? 6.5 : 13)); const fv = fovBazowy(bx, 0, { rusztowanie: true });
+          if (Math.abs(cam.fov - fv) > 0.01) { cam.fov = fv; cam.updateProjectionMatrix(); } cam.lookAt(bx * 0.92, 0, 0); }
+        ledy?.aktualizuj(dt);
         if (composer && ++nk > 30) { composer.render(); sz.poKlatce(); } else sz.klatka(scena, cam); }; // pierwsze klatki: kompilacja shaderów w tle (scenaZywa)
       raf = requestAnimationFrame(petla);
       const resize = () => { r.setSize(W(), H()); composer?.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }; window.addEventListener("resize", resize);
