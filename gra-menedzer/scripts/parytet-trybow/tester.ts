@@ -3465,6 +3465,19 @@ async function sekcja100HalaSesja3() {
     const g4 = el.grupy![3].map((i: number) => K.druzyny[i].kraj).join(", ");
     ok(U.koniec && g6.slice(0, 3).join(", ") === "Portugalia, Polska, Anglia" && g6[3] === U.druzyny[wst.awans[2]].kraj && gl.grupy![0][3] === wst.awans[1] && K.koniec && g4 === "Polska, Norwegia, Ukraina, Belgia",
       `U-19 EURO 2027: grupa 6 rundy głównej — ${g6.join(", ")} (zwycięzca grupy C wstępnej); EURO kobiet 2027: grupa 4 rundy elitarnej — ${g4} (uefa.com)`); }
+  { // P43 (2.1.19): mecz na żywo z ziarnem (losuj.zLosem) — powtórka i zapis w trakcie odtwarzają mecz 1:1; w meczu nie ma Math.random
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const MZ = await import("../../src/engine/meczNaZywo"); ustawZiarno(4343); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s0.mojKlub = s0.ligi[s0.ligi.length - 1].kluby[0];
+    const kop = <T,>(x: T): T => JSON.parse(JSON.stringify(x)); const odc = (m: any) => JSON.stringify([m.gd, m.gg, m.komentarz.map((x: any) => x.tekst), m.kartki, m.zmianyLog, m.staty]);
+    let to = 0, zap = 0, inne = 0, mr = 0; const N = 12; const mr0 = Math.random;
+    for (let i = 0; i < N; i++) { const L = s0.ligi[i % 6]; const d = L.kluby[i % L.kluby.length], g = L.kluby[(i + 1) % L.kluby.length];
+      const sA = kop(s0), sB = kop(s0), sD = kop(s0);
+      Math.random = () => { mr++; return mr0(); }; const A = cisza(() => MZ.rozpocznijMeczNaZywo(sA, d, g, { ziarno: 900 + i })); cisza(() => MZ.dograjDoKonca(sA, A)); Math.random = mr0;
+      const B = cisza(() => MZ.rozpocznijMeczNaZywo(sB, d, g, { ziarno: 900 + i })); for (let k = 0; k < 20 + 3 * i; k++) cisza(() => MZ.krokMinuty(sB, B));
+      const sC = kop(sB), C = kop(B); cisza(() => MZ.dograjDoKonca(sC, C)); cisza(() => MZ.dograjDoKonca(sB, B));
+      const D = cisza(() => MZ.rozpocznijMeczNaZywo(sD, d, g, { ziarno: 7000 + i })); cisza(() => MZ.dograjDoKonca(sD, D));
+      if (odc(A) === odc(B)) to++; if (odc(A) === odc(C)) zap++; if (odc(A) !== odc(D)) inne++; }
+    ok(to === N && zap === N && inne === N && mr === 0, `P43 — mecz z ziarnem: to samo ziarno ${to}/${N}, zapis w trakcie i wczytanie ${zap}/${N}, inne ziarno — inny mecz ${inne}/${N}, Math.random w meczu: ${mr}`); }
   { // oprawa TV hali i plaży na typach wspólnej oprawy (sesja 7) + gesty sędziego futsalu (klipy sesji 4)
     const OT = await import("../../src/engine/futsalPlaza/oprawaTV");
     const fl = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "liga", etap: "15. KOLEJKA" }), ff = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "final" });

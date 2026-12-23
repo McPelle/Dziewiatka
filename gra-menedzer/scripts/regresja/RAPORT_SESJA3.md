@@ -647,3 +647,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** edycje już zapisane zachowują dawne losowanie i format (sprawdzane po liście drużyn).
 - **Zgodność z WSPOLNE_ZASADY:** los reprFP bez nowych tagów; nowe pola zapisu brak; stare zapisy bez zmian.
 - **Commit:** commit z kodem punktu w tytule
+
+## P43: mecz na żywo z ziarnem — powtarzalny krok po kroku (zapis w trakcie, powtórka, scena 3D)
+- **Zrobione:** losuj.ts: rnd() i zLosem() (mulberry32, stan w meczu, zagnieżdżenia w tym samym strumieniu); meczNaZywo: pole opcjonalne m.los, ziarno losowane raz przy starcie albo z OpcjeStartu.ziarno; start, minuta i 11 poleceń gracza w strumieniu meczu; Math.random → rnd w modułach wołanych z minuty (sędziowie, spalony, model wyniku, lista 2, zadyma, przyśpiewki, flagi, języki); test P43 w parytecie 100 (12 meczów: to samo ziarno, zapis w trakcie, inne ziarno, 0 wywołań Math.random w meczu).
+- **Źródło:** wymóg zapisu krok po kroku (sesje 2 i 4).
+- **Model gry:** —
+- **Ryzyka:** Sekcja 201 (sesja 7) jest czerwona: obsada sędziowska zależy od imienia trenera, bo ziarno kroniki świata (generatorSwiata/stan.ts) bierze s.trenerSeed ?? s.trener. Światy menedżera i zawodnika z różnym imieniem trenera mają więc innych sędziów. Tak było już przed zmianą (sprawdzone na HEAD: Przybył i Jenda), a test przechodził przypadkiem. Zgłoszone sesji głównej.
+- **Zgodność z WSPOLNE_ZASADY:** poza meczem Math.random bez zmian (także podmiana w testach); stare zapisy meczów bez pola los grają jak dotąd; szybka symulacja (zagrajMecz) bez zmian.
+- **Commit:** commit z kodem punktu w tytule

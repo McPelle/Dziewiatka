@@ -81,3 +81,4 @@ Hala i plaża: przygotowane dane do meczu 3D 5 × 5 (wymiary, strefy zmian, sęd
 Plaża: w Ekstraklasie 2026 grają prawdziwe kluby (m.in. KP Łódź, BSC Termy Poddębice, Zgoda Chodecz).
 Plaża: Euro Beach Soccer League jak w rzeczywistości (Superfinał w Viareggio, 16 reprezentacji w Dywizji A); mundial plażowy w Salwadorze w drugiej połowie 2027.
 Hala: eliminacje mistrzostw świata, Europy U-19 i Europy kobiet w futsalu z prawdziwymi grupami z losowań UEFA (Polska m.in. z Bośnią i Hercegowiną oraz Irlandią Północną).
+Mecz na żywo da się zapisać w trakcie i wczytać bez zmiany przebiegu; ten sam mecz można odtworzyć.
