@@ -1,4 +1,5 @@
 import { przelaczWypozyczenie } from "../engine/rynekGracza";
+import { mow } from "./three/glos"; // pkt 46: odsłuch raportu sztabu z testów
 import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
 import { WypozyczeniaPanel } from "./przepisyKadrowe/PanelePrzepisow"; // punkt 43 (ocalone)
 import { zlMies, naMiesiac, zMiesiecznej, krokMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
@@ -226,6 +227,11 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 <Text style={st.maly}>{raportTestu(z)}{z.test?.zKlubu ? ` · z ${s.kluby[z.test.zKlubu]?.nazwa ?? "klubu"} (za zgodą)` : ""} · do {z.test?.do}. kolejki</Text>
                 {(() => { const sp = statusPrawny(s, z); return <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{sp.etykieta} — {sp.punkty.join(" ")}</Text>; })()}
                 {raportSztabuTestu(s, z).map((r) => <Text key={r.rola} style={[st.maly, { fontSize: 11.5, color: r.rola.includes("Werdykt") ? M.akcent : K.szary }]}>{r.rola}: {r.ocena}</Text>)}
+                {raportSztabuTestu(s, z).length ? ( // pkt 46: raport z testów nie jest już niemy — każda rola sztabu mówi swoim głosem
+                  <Pressable accessibilityRole="button" accessibilityLabel="Odsłuchaj raport sztabu z testów" style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingRight: 12 }}
+                    onPress={() => raportSztabuTestu(s, z).forEach((r, i) => mow(`${r.rola}: ${r.ocena}`, "sztab", { przerwij: i === 0, kto: `${s.mojKlub}|sztab|${r.rola}` }))}>
+                    <Text style={[st.maly, { color: K.niebieski, fontWeight: "800" }]}>🔊 Odsłuchaj raport</Text>
+                  </Pressable>) : null}
                 <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
                   {!z.test?.przedluzony && <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = przedluzTesty(s, z.id); odswiez(); if (b) komunikat(b); }}><TekstZIkona tekst="⏱ Przedłuż testy" styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} /></Pressable>}
                   <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = podpiszTestowanego(s, z.id); dzwiekUI("kartka"); odswiez(); komunikat(b ?? (z.test?.zKlubu ? "Oferta wysłana do klubu — Negocjacje w toku." : "Rozmowy rozpoczęte — Negocjacje w toku.")); }}>

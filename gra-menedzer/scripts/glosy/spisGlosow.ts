@@ -29,12 +29,10 @@ export const SPRAWDZONE: Record<string, string> = {
   "ui/szatnia/PanelSzatni.tsx": "dane szatni; kwestie prośby mówi ProsbaDoMenedzera (RozmowaWidok → Odsłuchaj)",
   "ui/BudzetZarzadu.tsx": "liczby budżetu sezonu (bez kwestii prezesa)",
   "ui/three/Prezentacja3D.tsx": "animacja ust i wzroku — głos mówi rodzic ui/Prezentacja.tsx",
+  "ui/SkautPanel.tsx": "tylko akcje „zaproś na testy” (bez kwestii); raport z testów mówi ui/Transfery.tsx",
 };
 /** Nieme miejsca z kwestiami — znane, do zrobienia w kolejnej części pkt 46 (test pilnuje, by nie przybywało nowych). */
-export const DO_ZROBIENIA: Record<string, string> = {
-  "ui/SkautPanel.tsx": "raport z testów zawodnika (kwestie skauta i trenera testów) — tekst",
-  "ui/Transfery.tsx": "raport z testów zawodnika na liście transferów — tekst",
-};
+export const DO_ZROBIENIA: Record<string, string> = {};
 
 export interface WierszSpisu { system: string; nazwa: string; menedzer: string; zawodnik: string; ekrany: string[]; mowiace: string[]; nieme: string[] }
 export function spisSystemow(): WierszSpisu[] {

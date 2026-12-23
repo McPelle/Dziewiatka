@@ -18,7 +18,7 @@
 | media | Media i wywiady | ui/Konferencja.tsx<br>ui/rozglos/Wywiad3D.tsx | — |
 | kibice | Kibice | — | — |
 | agent | Agent zawodnika | — | — |
-| testy | Testy zawodników | — | ui/SkautPanel.tsx<br>ui/Transfery.tsx |
+| testy | Testy zawodników | ui/Transfery.tsx | — |
 | prezentacja | Prezentacja nowego zawodnika | ui/Prezentacja.tsx | — |
 | gieldaPlotek | Giełda plotek transferowych | — | — |
 | izbaPzpn | Spory w Izbie PZPN | — | — |
@@ -46,6 +46,7 @@
 | ui/PrzedMeczem.tsx | `"trener"` |
 | ui/Rozmowa.tsx | `"trener"` |
 | ui/Rozmowa.tsx | `ROLA_GLOSU_ROZMOWCY[r.rola] ?? "zawodnik"` |
+| ui/Transfery.tsx | `"sztab"` |
 | ui/TreningNaZywo.tsx | `"trener"` |
 | ui/komentarz3d/glosKomentatora.ts | `"komentator"` |
 | ui/rozglos/Wywiad3D.tsx | `"dziennikarz"` |
@@ -82,11 +83,10 @@
 - ui/szatnia/PanelSzatni.tsx — dane szatni; kwestie prośby mówi ProsbaDoMenedzera (RozmowaWidok → Odsłuchaj)
 - ui/BudzetZarzadu.tsx — liczby budżetu sezonu (bez kwestii prezesa)
 - ui/three/Prezentacja3D.tsx — animacja ust i wzroku — głos mówi rodzic ui/Prezentacja.tsx
+- ui/SkautPanel.tsx — tylko akcje „zaproś na testy” (bez kwestii); raport z testów mówi ui/Transfery.tsx
 
 ## Do zrobienia (nieme miejsca z kwestiami)
 
-- ui/SkautPanel.tsx — raport z testów zawodnika (kwestie skauta i trenera testów) — tekst
-- ui/Transfery.tsx — raport z testów zawodnika na liście transferów — tekst
 
 ## Systemy bez własnego ekranu (kwestie trafiają do skrzynki/dziennika — czytane jako wiadomości)
 
