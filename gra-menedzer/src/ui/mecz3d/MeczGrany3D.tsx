@@ -41,6 +41,8 @@ import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud
 import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
 import { PowlokaPozioma } from "./PowlokaPozioma";
 import { klinKameryTV } from "../three/klinKameryTV";
+import { ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
+import { widokMurawy } from "../../engine/murawa";
 
 export interface OpcjeMeczuGranego {
   s: StanGry; m: MeczLive;
@@ -69,6 +71,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const [tab, setTab] = useState<StanTabelki>({ skroty: [skrotKlubu(kD.nazwa), skrotKlubu(kG.nazwa)], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, wynik: [0, 0], zegar: "0'" });
   const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number] }>({ kropki: [], pilka: [0, 0] });
   const [tryb, setTryb] = useState<"atak" | "obrona">("atak");
+  const [zaslona, setZaslona] = useState<[number, number][]>([]);
   const [ster, setSter] = useState<string | undefined>(o.sterowany);
   const znacznik = useRef<unknown>(null);
   const odRef = useRef<Odgrywacz | null>(null);
@@ -92,7 +95,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // —— obraz: tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie ——
       u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0;
       u.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      u.renderer.toneMapping = THREE.NeutralToneMapping; u.renderer.toneMappingExposure = o.noc ? 1.12 : 1.0;
+      u.renderer.toneMapping = THREE.NeutralToneMapping; u.renderer.toneMappingExposure = o.noc ? 1.75 : 1.7; // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
       u.renderer.outputColorSpace = THREE.SRGBColorSpace;
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
       // —— stadion, światło ——
@@ -110,6 +113,12 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = o.noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ } }
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
+      // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;
+      // dłuższe koszenie (34 mm) — pasy o kontraście ok. 6–9% w kadrze głównym, jak w nowszych filmach (FILMY_ANALIZA §5)
+      { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) mats.push(mm); });
+        let wm: ReturnType<typeof widokMurawy> | null = null; try { wm = widokMurawy(s, kD.id, { mokro: o.pogoda === "deszcz", wielki: false }); } catch { wm = null; }
+        const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
+        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 12 }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
       // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
       const klinTV = stad.otoczenie ? klinKameryTV(stad.otoczenie, stad.grupa, 34) : null; if (klinTV) u.renderer.localClippingEnabled = true;
       const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
@@ -136,6 +145,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: o.pogoda === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
       const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 32, 22), matP);
       pilka.castShadow = reg.jakosc.cienie > 0; scena.add(pilka);
+      // znacznik sterowanego pod stopami: gładki pierścień (64 segmenty, bez kanciastości) z kreską kierunku, w barwie drużyny
+      const pierscien = new THREE.Group();
+      { const kol = new THREE.Color(m.moja === "dom" ? barwy[0] : barwy[1]).lerp(new THREE.Color("#ffffff"), 0.25);
+        const mat = new THREE.MeshBasicMaterial({ color: kol, transparent: true, opacity: 0.85, depthWrite: false });
+        const r = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.9, 64), mat); r.rotation.x = -Math.PI / 2; pierscien.add(r);
+        const kier = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.18, 0.95), new THREE.Vector2(0.18, 0.95), new THREE.Vector2(0, 1.32)])), mat); kier.rotation.x = -Math.PI / 2; pierscien.add(kier);
+        pierscien.position.y = 0.025; pierscien.renderOrder = 2; pierscien.visible = false; scena.add(pierscien); }
       // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
       try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
       // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
@@ -200,6 +216,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         stad.ledy?.aktualizuj(dt);
         // znacznik sterowanego
         const sc = st.id ? od.ciala.get(st.id) : undefined;
+        if (sc) { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;
         const zn = znacznik.current as unknown as HTMLElement | null;
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - 40}px, ${((1 - v.y) / 2) * H() - 30}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
         if (slonce && offSlonca) { slonce.target.position.set(uj.cel[0], 0, uj.cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); }
@@ -213,6 +230,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           setMapa({ kropki: [...od.ciala.values()].map((c) => ({ x: c.p[0] * f, z: c.p[1] * f, sd: c.sd, ja: c.id === st.id })), pilka: [bp[0] * f, bp[2] * f] });
           const mojSd = st.id ? od.sd(st.id) : m.moja === "dom" ? 0 : 1;
           setTryb(od.ostSd === mojSd ? "atak" : "obrona");
+          // piłka i zawodnik z piłką na ekranie (układ poziomy) — przycisk nad nimi przygasa
+          const ek = (x: number, y: number, z: number): [number, number] => { const v = new THREE.Vector3(x, y, z).project(kamera); return [((v.x + 1) / 2) * W(), ((1 - v.y) / 2) * H()]; };
+          const pz: [number, number][] = [ek(bp[0] * f, bp[1], bp[2] * f)]; const cp = od.przy ? od.ciala.get(od.przy) : undefined; if (cp) pz.push(ek(cp.p[0] * f, 1, cp.p[1] * f));
+          setZaslona(pz);
         }
       };
       raf = requestAnimationFrame(petla);
@@ -243,7 +264,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {sterZ ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
       <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />
-      <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} />
+      <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />
     </View>
   );
 }

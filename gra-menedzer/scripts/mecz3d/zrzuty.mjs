@@ -53,14 +53,17 @@ const ua17 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit
 const UA17 = ua17;
 // --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
 if (process.argv.includes("--w")) {
-  const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17, { width: 800, height: 367 });
+  // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska");
-  await p.evaluate(() => { window.__klatka = 0.3; });
-  await czekaj(p, "Math.abs(r.o.pilka.p[0]) > 36 && r.rezyser.teraz.rodzaj === 'tv'"); await p.evaluate(() => { window.__klatka = 0.05; }); await p.waitForTimeout(2000); await zapisz(p, "W2_akcja_pod_polem_karnym");
+  await p.evaluate(() => { window.__klatka = 0.25; });
+  // W2: chwila strzału w prawdziwym ataku, kamera główna
+  await czekaj(p, "!!(r.o.lot && r.o.lot.strzal) && Math.abs(r.o.pilka.p[0]) > 34 && r.rezyser.teraz.rodzaj === 'tv'", 600000); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(1200); await zapisz(p, "W2_akcja_pod_polem_karnym");
+  console.log("  W2: zawodników w kadrze:", await p.evaluate(() => { const r = window.__rdzen; let n = 0; for (const c of r.o.ciala.values()) { const v = { x: c.p[0], z: c.p[1] }; const cam = r.kamera; const V = new cam.position.constructor(v.x * (r.o.__f ?? 1), 1, v.z); V.project(cam); if (Math.abs(V.x) < 1 && Math.abs(V.y) < 1) n++; } return n; }));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // 1) iPhone 17 Pro Max POZIOMO (956×440 pt): kamera główna Gry B + HUD, pod polem karnym, napis, sekwencja, gałka, przycisk
-{ const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17); await p.waitForTimeout(8000); await zapisz(p, "01_poziomo_kamera_glowna"); await wKadrze(p, "poziomo");
+{ const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17); await p.waitForTimeout(8000); await zapisz(p, "01_poziomo_kamera_glowna"); await wKadrze(p, "poziomo");
   await p.evaluate(() => { window.__klatka = 0.3; });
   await czekaj(p, "Math.abs(r.o.pilka.p[0]) > 34 && r.rezyser.teraz.rodzaj === 'tv'"); await p.evaluate(() => { window.__klatka = 0.05; }); await p.waitForTimeout(3000); await zapisz(p, "02_poziomo_pod_polem_karnym");
   await p.evaluate(() => { window.__klatka = 0.3; });
@@ -70,20 +73,28 @@ if (process.argv.includes("--w")) {
   const ark = await c.newPage(); await ark.setViewportSize({ width: 956, height: 700 });
   await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr;gap:2px">${kl.map(([k, tg]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:11px sans-serif;background:#0008;padding:1px 4px">czas gry ${tg.toFixed(2)} s</span></div>`).join("")}</body>`);
   { const f = path.join(WYJ, `${ETAP}_04_sekwencja_klatek.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 60, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
+  // zestawy przycisków: atak i obrona (poziomo)
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  await czekaj(p, "!!document.querySelector('[data-testid=przyciski-atak]')"); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(600); await zapisz(p, "10_poziomo_przyciski_atak");
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  await czekaj(p, "!!document.querySelector('[data-testid=przyciski-obrona]')"); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(600); await zapisz(p, "11_poziomo_przyciski_obrona");
   await p.evaluate(() => { window.__klatka = 0.02; });
   await p.mouse.move(150, 330); await p.mouse.down(); await p.mouse.move(185, 315, { steps: 3 }); await p.mouse.move(214, 300, { steps: 3 });
   await p.waitForTimeout(1500); await zapisz(p, "05_poziomo_galka_sprint"); await p.mouse.up();
   await p.mouse.move(956 - 33 - 26 - 45, 440 - 12 - 34 - 45); await p.mouse.down(); await p.waitForTimeout(2500); await zapisz(p, "06_poziomo_przycisk_sila"); await p.mouse.up();
   await c.close(); }
 // 2) iPhone 17 Pro Max PIONOWO → układ poziomy obrócony o 90° (podpowiedź „Obróć telefon” przy pierwszym meczu)
-{ const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17, { width: 440, height: 956 }); await p.waitForTimeout(2500); await zapisz(p, "07_pion_obrocony_podpowiedz"); await wKadrze(p, "pion obrócony");
+{ const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 440, height: 956 }); await p.waitForTimeout(2500); await zapisz(p, "07_pion_obrocony_podpowiedz"); await wKadrze(p, "pion obrócony");
   await p.waitForTimeout(6000);
   // gałka w obróconym układzie: lewy dół układu = lewa-górna część ekranu w pionie → przeciągnięcie w „prawo” układu = w dół ekranu
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  await czekaj(p, "!!document.querySelector('[data-testid=przyciski-obrona]')"); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(600); await zapisz(p, "12_pion_obrocony_przyciski_obrona");
+  await p.evaluate(() => { window.__klatka = 0.02; });
   await p.mouse.move(440 - 330, 150); await p.mouse.down(); await p.mouse.move(440 - 315, 185, { steps: 3 }); await p.mouse.move(440 - 300, 214, { steps: 3 });
   await p.waitForTimeout(1500); await zapisz(p, "08_pion_obrocony_galka"); await p.mouse.up();
   await c.close(); }
 // 3) noc, słaby telefon (regulator jakości, licznik klatek)
-{ const { p, c } = await strona("tempo=1&fps=1&profil=slaby&noc=1&minuta=30", "Mozilla/5.0 (Linux; Android 11; SM-A105F) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36", { width: 800, height: 360 }); await p.waitForTimeout(9000); await zapisz(p, "09_noc_slaby_telefon"); await wKadrze(p, "słaby telefon poziomo");
+{ const { p, c } = await strona("tempo=1&fps=1&profil=slaby&noc=1&minuta=30&widzowie=0", "Mozilla/5.0 (Linux; Android 11; SM-A105F) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36", { width: 800, height: 360 }); await p.waitForTimeout(9000); await zapisz(p, "09_noc_slaby_telefon"); await wKadrze(p, "słaby telefon poziomo");
   console.log("licznik:", await p.evaluate(() => document.querySelector("[data-dz-fps]")?.textContent ?? "")); await c.close(); }
 await b.close(); srv.close();
 if (bledy.length) { console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); }

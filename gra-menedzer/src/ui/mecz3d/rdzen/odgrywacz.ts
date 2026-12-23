@@ -98,8 +98,10 @@ export class Odgrywacz {
   ustawDoWznowienia(rozpoczyna: Strona) {
     for (const d of this.druzyny) for (const z of d.zaw) {
       const c = z.c;
-      const x = c.bramkarz ? -d.kier * (HX - 1) : -d.kier * Math.max(1.5, HX - (this.slotGl(z.slot) / 100) * HX);
-      const zz = ((this.slotBok(z.slot) - 50) / 50) * 28;
+      // ustawienie do rozpoczęcia jak w transmisji: zwarty blok (obrońcy ok. 22 m, pomocnicy ok. 10–14 m, napastnicy przy linii
+      // środkowej) — w kadrze głównym (≈ 40 m szerokości) widać 10–12 zawodników (FILMY_ANALIZA W1)
+      const gl = this.slotGl(z.slot), x = c.bramkarz ? -d.kier * (HX - 1) : -d.kier * Math.max(1.2, 1.2 + (1 - (gl - 19) / 57) * 21);
+      const zz = ((this.slotBok(z.slot) - 50) / 50) * 24;
       c.p = [x, zz]; c.v = [0, 0]; c.cel = [x, zz]; c.celV = 0;
     }
     this.pilka = nowaPilka(0, 0);
@@ -259,7 +261,8 @@ export class Odgrywacz {
     // piłka poza boiskiem (nie w bramce): gra stoi, piłka wraca na miejsce następnego zagrania z silnika (cięcie kamery)
     const wBramce = Math.abs(p.p[2]) < BRAMKA.szer / 2 + 0.5 && p.p[1] < BRAMKA.wys + 0.5;
     if ((Math.abs(p.p[0]) > HX + 0.6 && !(wBramce && Math.abs(p.p[0]) < HX + BRAMKA.glebokosc + 0.5)) || Math.abs(p.p[2]) > BOISKO.sz / 2 + 0.6) {
-      if (this.lot?.strzal?.wynik === "gol") { if (!wBramce) { this.wymusGol(); return; } } else { this.pilkaPozaGra(); return; }
+      if (this.lot?.strzal?.wynik === "gol") { if (!wBramce) { this.wymusGol(); return; } }
+      else { if (this.lot?.strzal && (this.lot.strzal.wynik === "obok" || this.lot.strzal.wynik === "slupek")) this.zd({ typ: "obok", kto: this.lot.kopnal, sd: this.sd(this.lot.kopnal) }); this.pilkaPozaGra(); return; }
     }
     if (k === "slupek" || k === "poprzeczka") this.zd({ typ: "slupek" });
     // gol: środek piłki za linią w świetle bramki
@@ -289,7 +292,7 @@ export class Odgrywacz {
         p.v = [-p.v[0] * 0.25, Math.abs(p.v[1]) * 0.3 + 1.5, p.v[2] * 0.3 + (p.p[2] >= 0 ? 4 : -4)]; this.lot = null; // piąstkowanie
         return;
       }
-      if (dtl > this.lot.T + (this.o.tryb === "skrot" ? 0.5 : 1.2)) { this.lot = null; return; }
+      if (dtl > this.lot.T + (this.o.tryb === "skrot" ? 0.5 : 1.2)) { if (w === "obok") this.zd({ typ: "obok", kto: this.lot.kopnal, sd: this.sd(this.lot.kopnal) }); this.lot = null; return; }
     } else if (!odb && dtl > this.lot.T + 0.3) { this.lot = null; // zagranie bez odbiorcy (wybicie, piłka do linii): dalej toczy się wolna
     } else if (dtl > this.lot.T + 1.6) {
       // nikt nie przyjął w czasie (przeszkoda): najbliższy z drużyny odbiorcy dobiega — przyjęcie z opóźnieniem
@@ -405,7 +408,7 @@ export class Odgrywacz {
     this.lot = { odbiorca: z.odbiorca, cel, T: wyn.T, t0: this.t, strzal: z.strzal, nast: z.nast, kopnal: kto, obieg: z.obieg };
     if (z.strzal) {
       this.zd({ typ: "strzal", kto, sd, kmh });
-      const w = z.strzal.wynik; if (w === "obok" || w === "mur" || w === "slupek") this.zd({ typ: w === "slupek" ? "slupek" : w, kto, sd });
+      if (z.strzal.wynik === "mur") this.zd({ typ: "mur", kto, sd }); // „obok” — gdy piłka minie linię końcową (napis RZUT OD BRAMKI), słupek — z kolizji
     } else { this.zd({ typ: "podanie", kto, sd, kmh, obieg: z.obieg, dl: d }); if (sd !== undefined) this.podania[sd][0]++; }
     this.ostSd = sd ?? this.ostSd;
   }

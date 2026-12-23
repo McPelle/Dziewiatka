@@ -111,7 +111,9 @@ export function krokAI(druz: [StanDruzynyAI, StanDruzynyAI], syt: SytuacjaAI) {
       c.cel = [cx, cz];
       // tempo dojścia na pozycję (MODEL kalibrowany laboratorium do dystansu ~10,4 km/mecz i ~48 sprintów — FIFA MŚ 2022)
       const wbieg = wAtaku && NAPASTNICY.has(z.slot) && gl > glPilki + 8; // wbieganie za linię — sprint
-      c.celV = z === presser || z === asekuracja ? v : wbieg && dd > 6 ? c.vMax * 0.92 : dd > 15 ? c.vMax * 0.58 : dd > 6 ? RUCH.bieg : dd > 2.2 ? RUCH.trucht + 0.6 : dd > 0.25 ? 1.6 : 0;
+      // bieg powrotny: bez piłki, piłka ≤ 35 m od naszej bramki, obrońca/pomocnik > 5 m przed linią piłki i > 8 m od pozycji
+      const glZaw = glZX(c.p[0], d.kier), powrot = !wAtaku && glPilki < 35 && !NAPASTNICY.has(z.slot) && glZaw > glPilki + 5 && dd > 8;
+      c.celV = z === presser || z === asekuracja ? v : wbieg && dd > 6 ? c.vMax * 0.92 : powrot ? c.vMax * 0.85 : dd > 15 ? c.vMax * 0.58 : dd > 6 ? RUCH.bieg : dd > 2.2 ? RUCH.trucht + 0.6 : dd > 0.25 ? 1.6 : 0;
     }
   }
 }

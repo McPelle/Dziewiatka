@@ -54,7 +54,9 @@ export class Rezyser {
     const xMax = HX - 0.5 * polSzer; // bramka przy 75% szerokości kadru (aim + 0,25·szerokość = linia bramkowa)
     const cx = kl(tx, -xMax, xMax);
     this.fx = cx;
-    return { rodzaj: "tv", poz: [cx * 0.85, H, this.bok * D], cel: [cx, 0, kl(bz * 0.3, -10, 10)], fov: this.fovPion(FOV_H) };
+    // czysta panorama wzdłuż linii bocznej (kamera równoległa do linii, bez obrotu w poziomie — FILMY_ANALIZA §1.1 / W2);
+    // cel przesunięty ku dalszej linii: u góry kadru widać daleką linię boczną z bandami, bliska linia tuż poza kadrem
+    return { rodzaj: "tv", poz: [cx, H, this.bok * D], cel: [cx, 0, -this.bok * 6 + kl(bz * 0.25, -8, 8)], fov: this.fovPion(FOV_H) };
   }
 
   private wymuszone(r: RodzajUjecia, s: StanSceny): Ujecie {
@@ -80,7 +82,9 @@ export class Rezyser {
   krok(s: StanSceny, dt: number): Ujecie {
     if (this.wymusT > 0) { this.wymusT -= dt; if (this.wymusT <= 0) this.wymusR = null; }
     const d = this.docelowe(s);
-    const ciecie = d.rodzaj !== this.ostR && (d.rodzaj === "zblizenie" || this.ostR === "zblizenie" || d.rodzaj === "wolny" || d.rodzaj === "rozny" || d.rodzaj === "karny" || dyst(d.poz, this.teraz.poz) > 45);
+    // każda zmiana ujęcia poza kamerą główną to cięcie (powrót z rogu/wolnego do kamery głównej ≈ 0,5 s — FILMY_ANALIZA §7.8),
+    // bez przelotu kamery przez boisko
+    const ciecie = d.rodzaj !== this.ostR || dyst(d.poz, this.teraz.poz) > 45;
     this.ostR = d.rodzaj;
     if (ciecie) { this.teraz = { ...d, poz: [...d.poz], cel: [...d.cel] }; this.v = { poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 }; return this.teraz; }
     const om = d.rodzaj === "tv" ? 1 / 0.35 : 2.0; // τ = 0,35 s dla panoramy kamery głównej (FILMY_ANALIZA §1.1)

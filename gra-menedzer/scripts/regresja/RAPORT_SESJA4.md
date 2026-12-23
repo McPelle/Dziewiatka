@@ -175,3 +175,29 @@ rotacji na rig modelu (retarget z pozy T z klatki 0), kontakt stopy z prędkośc
   minutę w innym miejscu boiska niż poprzednia; średnie podanie ma dziś 31 m).
 - Tryb pełny (laboratorium) po zmianie: podania 958, celność 82%, dystans 9,8 km, bieg > 20 km/h 717 m, sprinty 35 (w normie,
   bliżej dolnych granic). Parytet 0 błędów.
+
+## Poprawki po porównaniu obok siebie W1/W2 (sesja główna, 22.12)
+- **Sterowanie 1:1 w języku projektowym Gry B, z naszymi rysunkami** (decyzja gracza):
+  - 4 przyciski w romb: atak STRZAŁ, PODANIE, PROSTOPADŁE, ZWÓD; obrona PRESSING, WŚLIZG, PODWOJENIE, ZMIANA;
+  - 2 dyskretne akcje dodatkowe: GÓRĄ, OSŁONA / ODBIÓR, WYJŚCIE;
+  - ciemne półprzezroczyste krążki (0,56–0,62) z cienką obwódką, wektorowe piktogramy zawodnika (nasze), małe podpisy;
+  - łuk akcentu na głównym przycisku, nacisk 0,94 z poświatą, pierścień siły;
+  - przycisk przygasa do 0,25, gdy pod nim jest piłka albo zawodnik z piłką;
+  - gałka: przezroczysty pierścień z małą gałką, sprint w strefie zewnętrznej;
+  - rozmiary względem wysokości kadru, ok. 30% mniejsze niż wcześniej.
+- **Tabelka** mniejsza o 25% (do czasu belki sesji 7). Mini-mapa ma 11% szerokości i jest półprzezroczysta.
+- **Pierścień pod stopami** sterowanego zawodnika: gładki, 64 segmenty, z kreską kierunku.
+- **Kamera:** czysta panorama wzdłuż linii bocznej, bez obrotu. Cel przesunięty ku dalszej linii, więc u góry kadru są bandy.
+  Każda zmiana ujęcia poza kamerą główną to cięcie (powrót z rogu ok. 0,5 s).
+- **Murawa** ustawiana wspólnym modułem (`zasoby/murawa`, wzór klubu albo pasy). Pomiar `scripts/mecz3d/kontrast_murawy.py`:
+  kontrast pasów 8,5% (wzorzec 6–9%). Jasność murawy po podniesieniu ekspozycji — pomiar przy zrzutach.
+- **Ustawienie do rozpoczęcia** zwarte (obrońcy ok. 22 m od linii środkowej). W kadrze głównym 16–17 zawodników (wzorzec 10–12
+  przy rozegraniu, 14–16 w ataku).
+- **AI:** bieg powrotny obrońców i pomocników, gdy piłka jest ≤ 35 m od własnej bramki. Laboratorium: sprinty 54 (wzorzec 48),
+  > 20 km/h 1034 m (wzorzec 900), parytet 0 błędów.
+- **Napis „RZUT OD BRAMKI”** pojawia się, gdy piłka minie linię końcową, a nie w chwili strzału.
+- **Zrzuty porównawcze bez kibiców** (tłum: sesja 5, trybuny: sesja 7).
+- **Znane:** w trybie skrótu silnik zaczyna minutę w innym miejscu niż kończy poprzednią, więc przy szybkim strzale obrona nie
+  zawsze zdąży pod pole karne (bieg powrotny to poprawia). Następny krok: ciągłość akcji między minutami.
+- **Hak dla komentarza** (dyscyplina futsal/plażowa do NapisyKomentarza): nowa scena jeszcze nie ma warstwy komentarza.
+  Przy jej podpięciu przekażę `dyscyplina` i pole `strona` w „faul” (zgłoszenie agenta komentarza).
