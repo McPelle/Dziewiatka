@@ -3784,6 +3784,10 @@ async function sekcja100HalaSesja3() {
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
+    { // 2.1.20 (sesja 3): strój bramkarza wg Przepisu 4 (FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, s. 38–39)
+      const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const bf = PD.szczegolyDyscypliny3d("futsal", 40, 20).stroj.bramkarz, bp = PD.szczegolyDyscypliny3d("plaza", 36, 27).stroj.bramkarz;
+      ok([bf, bp].every((b) => b.dlugieSpodnie && b.rekawice === "dozwolone" && b.ochraniaczeKolan === "dozwolone") && bp.czapka && !bf.czapka,
+        "bramkarz hali i plaży: długie spodnie, rękawice i miękkie ochraniacze kolan dozwolone (Przepis 4 pkt 4 obu dyscyplin); czapka bramkarza tylko na plaży"); }
     { // 2.1.20 (sesja 3): oprawa TV meczu 3D hali i plaży — MostOprawyFP sesji 7 jako nakładka 2D; tablica z relacji do bieżącej minuty
       const m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
       const LG = await import("../../src/engine/futsalPlaza/liga"), GT = await import("../../src/engine/futsalPlaza/grafikaTV"), RL = await import("../../src/engine/futsalPlaza/relacja"); ustawZiarno(77); const s7 = nowaGra("Oprawa FP") as any; const wy: string[] = []; let okT = true;

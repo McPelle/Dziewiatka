@@ -542,7 +542,7 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 | Opaski i bandaże stóp | — | „Elastic foot bindings are permitted provided that they do not fully cover the heels or toes”; PZPN: „boso lub w miękkich ściągaczach” |
 | Koszulka, spodenki | koszulka z rękawem, spodenki | koszulka z rękawem, spodenki „may not be rolled up” |
 | Warstwy termo | podkoszulek w kolorze rękawa (albo dokładnie jego wzór), spodenki/legginsy w kolorze spodenek, cała drużyna w jednym kolorze | to samo |
-| Bramkarz | barwy różne od zawodników i sędziów, dozwolone długie spodnie | to samo + czapka bramkarza |
+| Bramkarz | barwy różne od zawodników i sędziów; długie spodnie dozwolone („Goalkeepers may wear trousers”); rękawice i miękkie ochraniacze kolan dozwolone, nie obowiązkowe (ochraniacze w kolorze spodenek/spodni albo czarne/białe) — FIFA Futsal Laws 2025/26, Przepis 4, s. 38–39 | to samo + czapka bramkarza („goalkeepers’ caps”); boso, elastyczne opaski stóp bez zakrycia pięt i palców — FIFA Beach Soccer Laws 2024/25, Przepis 4, s. 38–39 |
 | Kapitan | opaska od organizatora albo jednokolorowa (może mieć „C”) | to samo |
 | Numery | 1–99, stałe na sezon (FE art. 32.2), zgodne z protokołem (art. 32.4.2); UEFA Futsal CL art. 37.01: 1–99, „1” tylko bramkarz | stałe numery w turnieju, zgodne z protokołem (PZPN 2026) |
 | Rezerwowi | znacznik (bib) innego koloru niż obie drużyny | to samo |

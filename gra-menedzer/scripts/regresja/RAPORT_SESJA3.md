@@ -999,3 +999,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Nagłośnienie spikera (`naglosnienie`) czeka na wydanie 2.1.19 — mow() w mojej gałęzi jeszcze go nie ma; pełne scalenie sesji 7 dopiero po zrodla-gry 2.1.19.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Strój bramkarza hali i plaży wg Przepisu 4 (2.1.20, KONTROLA 131)
+- **Zrobione:** StrojDyscypliny.bramkarz: rekawice, ochraniaczeKolan („dozwolone”), kolorOchraniaczy; dlugieSpodnie potwierdzone; README tabela strojów; test w sekcji 100. Same dane, bez zmian w 3D.
+- **Źródło:** FIFA Futsal Laws of the Game 2025/26, Przepis 4 pkt 3–4, s. 38–39; FIFA Beach Soccer Laws of the Game 2024/25, Przepis 4 pkt 3–4, s. 38–39 (cytaty w komentarzu profilDyscypliny3d.ts).
+- **Model gry:** —
+- **Ryzyka:** Przepisy pozwalają, nie nakazują — czy bramkarz rzeczywiście ubiera rękawice/spodnie, wybiera model postaci (sesja 5).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
