@@ -302,3 +302,10 @@ Dotychczasowe tekstury z Blendera były prawie płaskie (beton: odchylenie jasno
 - Zapadka (porownanie-klatek przed ↔ po): zbliżenie trybuny `jasn-0.0= odch+0.1= ostr+24.6= schodki+2.0= kontr+0.1= | OK`, kamera TV `SSIM=1.000 | OK`. Pierwsza wersja (bez wygładzenia najdrobniejszych rys) miała `schodki+2.0!`, więc rysy betonu zostały lekko rozmyte.
 - Efekt widać tylko z bliska (powtórki, kamery przy linii, zwiedzanie). Z kamery TV obraz jest bez zmian. Koszt: 51 KB, te same 2 próbki tekstury.
 - Zrzut: `zrzuty_sesja7/beton_blacha_polyhaven_bylo_jest.jpg`.
+
+## Punkt 14: wypiekane światło nieba trybun (wzorzec Blender Cycles)
+Trybuny powstają w grze dla każdego z 666 stadionów, a przekrój trybuny jest stały wzdłuż ścieżki. Dlatego zamiast lightmap (UV2, tekstury, pamięć GPU) gra przy budowie liczy dla przekroju współczynnik widzenia nieba z każdego rzędu (`widocznoscNieba`, trybuny3d.ts): dach (pas przezroczysty liczony w połowie), poziom górny nad dolnym, rzędy z tyłu i horyzont trybuny naprzeciw. Wynik trafia do kolorów wierzchołków (jasność 0,4 + 0,6·V/V₀). Zastępuje ręczną krzywą `zacienienie`, która zostaje do porównań.
+- Wzorzec: Blender 4.5.17 Cycles, wypiek AO na przekrojach z gry (`scripts/generatory/lightmapyTrybun`). Błąd jasności rzędu gra ↔ Cycles: średnio 0,010–0,011, najwyżej 0,026–0,068 (Lech, Legia, Górnik, Jagiellonia). Dawna krzywa: średnio 0,097–0,142, najwyżej 0,20–0,21.
+- Porównanie z wzorcem (pas trybun w dzień ↔ N2:10/N2:11): jasność +65,3 → +57,9 oraz +55,1 → +47,6. Trybuny w kierunku wzorca, pod dachem ciemniej. Odcienia nie porównuję: w N2 trybuny są czerwone, u nas w barwach klubu. Zapadka przed ↔ po (zbliżenie): `jasn-4.4~ ostr+87.0= schodki+1.2= | OK`.
+- Koszt: brak tekstur i dodatkowej pamięci. Budowa 666 stadionów 25,2 s → 26,5 s (ok. 2 ms na stadion). W trakcie gry bez kosztu.
+- Zrzut: `zrzuty_sesja7/swiatlo_nieba_trybun_bylo_jest.jpg`. Pojemność 3D: 666/666.

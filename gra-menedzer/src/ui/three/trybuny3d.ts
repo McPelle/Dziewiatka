@@ -257,7 +257,51 @@ function dachSegi(uF: number, uB: number, yF: number, c: Kolory, pr: number, lek
 
 /** Zacienienie przekroju (wypalone, działa też w nocy i przy zachmurzeniu): pod dachem głębsze rzędy ciemniejsze,
  *  końcówka dolnego poziomu pod nawisem górnego (3 m) wyraźnie ciemniejsza. Mnożnik jasności dla u i poziomu. */
-function zacienienie(prz: Przekroj, dach: boolean): (u: number, p: 0 | 1) => number {
+/** Sesja 7 (pkt 14): „wypiekane” światło nieba przekroju trybuny. Dla trybuny o stałym przekroju (wyciągniętej wzdłuż ścieżki)
+ *  współczynnik widzenia nieba z poziomej powierzchni rzędu to suma (sin φ₂ − sin φ₁)/2 po nieprzesłoniętych kątach φ
+ *  przekroju (od pionu). Przesłaniają: dach (przezroczysty pas w połowie), poziom górny nad dolnym, rzędy z tyłu,
+ *  od strony boiska horyzont ~10° (trybuna naprzeciw). Jasność: 0,4 + 0,6·V/V₀, gdzie V₀ to pierwszy rząd bez dachu.
+ *  Wzorzec obliczenia: wypiek Blender Cycles (scripts/generatory/lightmapyTrybun — porównanie w RAPORT_SESJA7). */
+export interface DachPrzekroju { uF: number; uB: number; yF: number; przezr: number }
+export function widocznoscNieba(prz: Przekroj, dach: DachPrzekroju | null): (u: number, p: 0 | 1) => number {
+  type O = [number, number, number, number, number]; // u1, y1, u2, y2, krycie
+  const oc: O[] = [...prz.dolne, ...prz.gorne].map((z) => [z.a[0], z.a[1], z.b[0], z.b[1], 1] as O);
+  if (dach) { const uM = dach.uF + (dach.uB - dach.uF) * dach.przezr;
+    oc.push([uM, dach.yF - dach.przezr, dach.uB, dach.yF - 1, 1]); if (dach.przezr > 0) oc.push([dach.uF, dach.yF, uM, dach.yF - dach.przezr, 0.5]); }
+  const N = 48, HOR = (80 * Math.PI) / 180;
+  const V = (u: number, y: number, zDachem: boolean) => {
+    let v = 0;
+    for (let i = 0; i < N; i++) {
+      const f0 = -Math.PI / 2 + (Math.PI * i) / N, f1 = f0 + Math.PI / N, f = (f0 + f1) / 2;
+      if (f < -HOR) continue; // horyzont od strony boiska
+      const du = Math.sin(f), dy = Math.cos(f); let prz = 1;
+      for (const o of zDachem ? oc : oc.slice(0, oc.length - (dach ? (dach.przezr > 0 ? 2 : 1) : 0))) {
+        const ex = o[2] - o[0], ey = o[3] - o[1], den = du * ey - dy * ex; if (Math.abs(den) < 1e-9) continue;
+        const wx = o[0] - u, wy = o[1] - y, t = (wx * ey - wy * ex) / den, sP = (wx * dy - wy * du) / den;
+        if (t > 0.05 && sP >= 0 && sP <= 1) prz *= 1 - o[4];
+        if (prz <= 0) break;
+      }
+      v += prz * (Math.sin(f1) - Math.sin(f0)) / 2;
+    }
+    return v;
+  };
+  const rz = prz.rzedy, wys = (u: number, p: 0 | 1) => { let b: Rzad | null = null, d = 1e9;
+    for (const x of rz) { if (x.p !== p) continue; const dd = u < x.u0 ? x.u0 - u : u > x.u1 ? u - x.u1 : 0; if (dd < d) { d = dd; b = x; } } return b ? b.y : 0; };
+  const r0 = rz[0]; const V0 = Math.max(1e-3, r0 ? V(r0.u0 + GL / 2, r0.y + 0.45, false) : 1);
+  const pam = new Map<string, number>();
+  const zac = (u: number, p: 0 | 1) => {
+    const k = `${p}|${Math.round(u * 2.5)}`; let f = pam.get(k);
+    if (f === undefined) { const uu = Math.round(u * 2.5) / 2.5; f = 0.4 + 0.6 * Math.min(1, V(uu, wys(uu, p) + 0.45, true) / V0); pam.set(k, f); }
+    return f;
+  };
+  // narzędzia (scripts/generatory/lightmapyTrybun): przekrój, rzędy i wynik do porównania z wypiekiem Blendera
+  const hak = (globalThis as { __przekrojeTrybun?: unknown[] }).__przekrojeTrybun;
+  if (hak) hak.push({ okluzja: oc, nDach: dach ? (dach.przezr > 0 ? 2 : 1) : 0, rzedy: rz.map((x) => ({ u: x.u0 + GL / 2, y: x.y, p: x.p, V: V(x.u0 + GL / 2, x.y + 0.45, true) / V0, f: zac(x.u0 + GL / 2, x.p), stara: zacienienie(prz, !!dach)(x.u0 + GL / 2, x.p) })) });
+  return zac;
+}
+
+/** Dawna krzywa ręczna (przed pkt 14) — zostaje do porównań A/B (RAPORT_SESJA7). */
+export function zacienienie(prz: Przekroj, dach: boolean): (u: number, p: 0 | 1) => number {
   const uL = prz.n1 * GL, gorny = prz.rzedy.some((x) => x.p === 1), uT = Math.max(1, prz.uTyl);
   return (u, p) => {
     // wzorzec (Gra B N2/N4/N7): misa pod dachem wyraźnie w cieniu — tylne rzędy ~połowa jasności pierwszych
@@ -722,7 +766,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   // ——— budowa siatek ———
   for (const b of lista) {
     const gD = new Geo(), gG = new Geo(), gP = new Geo();
-    const zacB = zacienienie(b.prz, !!b.t.dach);
+    const zacB = widocznoscNieba(b.prz, b.t.dach ? { uF: b.t.stara ? 0 : b.prz.uTyl > 20 ? 2 : 0.2, uB: b.prz.uTyl + 0.6, yF: b.yDach, przezr: b.t.stara ? 0 : prDach } : null);
     ciagnij(gD, b.s, b.prz.dolne, undefined, (u) => zacB(u, 0)); ciagnij(gG, b.s, b.prz.gorne, undefined, (u) => zacB(u, 1));
     const otwarteKonce = !b.s.luk && !(narozniki && rogi.some((r) => (b.st === "S" && r.sz > 0) || (b.st === "N" && r.sz < 0) || (b.st === "E" && r.sx > 0) || (b.st === "W" && r.sx < 0)));
     if (otwarteKonce || b.s.luk) { zaslepka(gD, b.s, b.s.t0, b.prz.zarys, c.beton); zaslepka(gD, b.s, b.s.t1, b.prz.zarys, c.beton); }
@@ -778,7 +822,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   if (rogi.length) {
     const g = new Geo(), gPR = new Geo(), dolne: number[] = [], gorne: number[] = [], krzR: number[] = [];
     for (const r of rogi) {
-      const zacR = zacienienie(r.prz, r.dach);
+      const zacR = widocznoscNieba(r.prz, r.dach ? { uF: 0.2, uB: r.prz.uTyl + 0.6, yF: misa ? yMisa : r.prz.gora + 4.5, przezr: prDach } : null);
       ciagnij(g, r.s, r.prz.dolne, undefined, (u) => zacR(u, 0)); ciagnij(g, r.s, r.prz.gorne, undefined, (u) => zacR(u, 1));
       if (r.dach) {
         const yF = misa ? yMisa : r.prz.gora + 4.5;
