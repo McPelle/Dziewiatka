@@ -300,3 +300,7 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
   rzadką farbę — teraz skóra głowy = ciemniejsza skóra + kolor nasad; ciągłe gęstnienie włosów zamiast binarnych włosków, mniejsze
   ząbki linii (4K). Zrzut `e2_linia_wlosow_obwodka_przed_po.jpg`. Werdykt: LEPIEJ (umiarkowanie).
 * Przedziałek długich fryzur: jasny pas to czoło odsłonięte między grzywkami (poniżej malowanej linii włosów) — otwarte.
+* **Obrys długich fryzur:** kosmyki (szerokie karty kępek) częściej na bokach i z tyłu (35 → do 75 % korzeni) — prześwity tła
+  w obrysie 1,63 → 0,75 %, 1,38 → 1,06 % (wobec stanu przed rdzeniem: 2,83 i 2,30 %). Zrzut `e2_wlosy_obrys_przed_po.jpg`.
+  Zwiad: three.js `alphaHash` (Wyman 2017, stochastyczna alfa) — stabilniejszy niż alpha-to-coverage przy nakładających się kartach,
+  ale bez TAA szumi; zostaje alpha-to-coverage + rdzeń.

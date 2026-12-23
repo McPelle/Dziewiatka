@@ -234,7 +234,8 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
       pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz);
-      if (o.kosmyki && brzeg > 0.6 && r() < 0.35) { // kosmyk: ta sama droga na większym odstępie, 2,4× szerszy — miękka masa nad nitkami
+      // POWRÓT 1: obrys fryzury (boki i tył) gęściej kosmykami — mniej przerw między kartami na sylwetce (Gra B N10)
+      if (o.kosmyki && brzeg > 0.6 && r() < 0.35 + 0.4 * ss(0.3, 0.8, Math.abs(u[0]) + Math.max(0, -u[2]) * 0.6)) { // kosmyk: ta sama droga na większym odstępie, 2,4× szerszy — miękka masa nad nitkami
         const P0 = P.odstep; P.odstep = (P0 ?? 0.002) * 2.2;
         const pk = sciezka(add(p, nn, 0.0012), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * 0.8)) }, (0.45 + 0.55 * brzeg) * (0.9 + r() * 0.12), P.wiaz);
         P.odstep = P0; pasmoKarty(pk, ps.szer * szerL * 2.4, ps.kol, skv, 0.2, null);
