@@ -9,6 +9,7 @@ import { Herb } from "./src/ui/Herb";
 import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
 import { zainstalujMuzyke } from "./src/ui/muzyka";
+import { poprosOTrwalosc, strazMagazynu } from "./src/ui/magazyn/magazyn"; // 2.1.22
 import type { SzybkiMecz as SzybkiMeczT } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
@@ -108,6 +109,10 @@ function AppGry() {
   useEffect(() => { // 2.1.22: jeden globalny menedżer muzyki (muzyka.ts) — start przy pierwszym geście, wznawianie po tle, bez start/stop w ekranach
     if (Platform.OS !== "web" || typeof window === "undefined") return;
     zainstalujMuzyke();
+    // 2.1.22: magazyn — wykrycie wyczyszczonej pamięci offline (ciche ponowne pobranie) i prośba o trwały magazyn przy pierwszym geście
+    void strazMagazynu();
+    const trwalosc = () => { void poprosOTrwalosc(); window.removeEventListener("pointerup", trwalosc); };
+    window.addEventListener("pointerup", trwalosc);
   }, []);
   const [stan, setStan] = useState<StanGry | null>(null);
   const [laduje, setLaduje] = useState(true);

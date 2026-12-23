@@ -748,6 +748,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 4 | Muzyka w menu gra bez przerwy na wszystkich ekranach (start przy pierwszym dotknięciu, wznowienie po powrocie z tła), aż do wyłączenia w ustawieniach | `parytet-trybow (232)` + `e2e4/muzyka.js` [łańcuch] |
 | 5 | Zmęczenie: mecz oglądany na żywo i symulowany męczą zawodników tak samo (murawa, sztab, przerwa) | `parytet-trybow (233)` [łańcuch] |
 | 6 | Kadry klubów AI wypełniają protokół meczowy swojego szczebla (pełna ławka), a mecze innych lig w tle grają według swoich przepisów zmian | `parytet-trybow (234)` [łańcuch] |
+| 7 | Gra zachowuje pliki i zapisy: prośba o trwały magazyn, po wyczyszczeniu pamięci przez przeglądarkę ciche ponowne pobranie (zapis nienaruszony), podpowiedź instalacji na iPhonie | `parytet-trybow (235)` + `e2e4/magazyn.js` [łańcuch] |
+| 8 | Mecz na żywo: menu pauzy — statystyki, skład z notami, formacja (zastosuj), dźwięk, „Wznów” | `parytet-trybow (235)` + `e2e4/pauza.js` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

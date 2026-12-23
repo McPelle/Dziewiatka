@@ -6,3 +6,5 @@ Pulpit: karta ligi pokazuje „Rozegrane kolejki: X z Y”, a waga zawodnika jes
 Muzyka w menu gra bez przerwy na wszystkich ekranach — rusza przy pierwszym dotknięciu, wraca po powrocie do gry z tła i milknie tylko po wyłączeniu w ustawieniach (na czas meczu i treningu na żywo cichnie).
 Zmęczenie: mecz oglądany na żywo męczy zawodników tak samo jak symulowany — liczy się murawa, sztab i regeneracja w przerwie.
 Kluby rywali mają kadry na pełny protokół meczowy swojej ligi (np. w 3. Lidze 11 + 9 rezerwowych), a mecze innych lig rozgrywają się według ich własnych przepisów o zmianach.
+iPhone: w menu podpowiedź, jak dodać grę do ekranu początkowego; gra prosi przeglądarkę o trwałe miejsce, a gdy ta wyczyści pamięć — sama pobiera pliki ponownie, zapis kariery zostaje.
+Mecz na żywo: przycisk ☰ otwiera menu pauzy — statystyki meczu, skład z notami na boisku, zmiana formacji i ustawienia dźwięku; „Wznów” gra dalej.

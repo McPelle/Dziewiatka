@@ -44,6 +44,7 @@ import { reakcjaKlubu } from "../engine/zadyma";
 import { planOpraw } from "../engine/oprawy";
 import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
+import { MenuPauzy } from "./mecz/MenuPauzy"; // 2.1.22
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
@@ -207,6 +208,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
+  const [menuPauzy, setMenuPauzy] = useState(false); // 2.1.22: menu pauzy (statystyki, skład, formacja, dźwięk) — mecz/MenuPauzy
   const [kamera, setKamera] = useState<Kamera>(wKadrze ? "zawodnik" : "auto");
   const [zakl, setZakl] = useState<Zakl>(wKadrze ? "oczy" : "relacja");
   const [tylkoAkcje, setTylkoAkcje] = useState(false);
@@ -469,6 +471,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             </Pressable>)}
           {/* sterowanie — pasek jak w grach TV: odtwarzanie + prędkość w jednym segmencie, kamery przewijane, opcje pod ⚙ */}
           <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
+            {!m.koniec && !startTxt ? <Pressable onPress={() => { setPredkosc(0); setMenuPauzy(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>☰</Text></Pressable> : null}
             <View style={{ flexDirection: "row", flex: 1, minHeight: 44, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
               <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, minWidth: 44, alignItems: "center", justifyContent: "center", backgroundColor: predkosc === 0 ? M.akcent : "transparent" }}>
                 <Text style={{ color: predkosc === 0 ? K.naZlocie : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>
@@ -618,6 +621,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           ) : null}
           </>)}
         </ScrollView>
+        {menuPauzy && !m.koniec ? <MenuPauzy s={s} m={m} decyduje={!trenerAI} odswiez={odswiez} onWznow={() => { setMenuPauzy(false); graj(ostatniaPr || 1); }} /> : null}
       </View>
     </Modal>
   );

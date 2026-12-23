@@ -436,3 +436,30 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   139, 233 zielone.
 * **Znalezione u innych:** drużyny rezerw („II”) poniżej protokołu (14–18/18–20) — uzupełnia je `rezerwyKlubu` (poza moim
   obszarem).
+
+# Partia 6 (2.1.22) — sekcje 235–239
+
+## (1) Magazyn i offline
+* **Było:** service worker (rdzeń wersji, trwała pamięć `dz-pliki`, paczki, DOCIAGNIJ, postęp aktualizacji), fetch dociąga brakujące.
+* **Nowe (`ui/magazyn/`):** `strazMagazynu` (start; wyczyszczenie wykrywane znacznikiem w pamięci plików — service worker odtwarza
+  `dz-pliki` przy pierwszym zapytaniu, więc samo `caches.has` nie wystarcza), `poprosOTrwalosc` (pierwszy gest), `stanMagazynu`
+  (estimate), `pobierzZasoby` + `PasekPobierania` (API dla scen 3D — sesja 4 decyduje CO pobrać wg profilu, moduł JAK i GDZIE),
+  `PodpowiedzInstalacji` (iOS Safari). Źródła w README modułu (Storage Standard, WebKit 2023, Apple, MDN).
+* **Test `e2e4/magazyn.js` (service worker włączony):** kariera → skasowanie CAŁEJ Cache Storage → przeładowanie: wykryte,
+  gra sama wraca do kariery (ten sam dzień), pamięć odbudowana, 0 błędów JS — **OK**.
+## (2) Zapis meczu 3D
+* Już jest: zapis odporny (P117: suma kontrolna, roboczy klucz, pierścień 3 kopii), autozapis na visibilitychange/pagehide
+  (`stabilnosc/wznowienie.ts`), zapis meczu na żywo w trakcie (`dz_mecz_live`, „▶ Wznów (min')”). Brak: stan RNG i fizyki
+  piłki/siatki — mecz na żywo losuje z Math.random (wznowienie gra dalej, ale nie „krok w krok”); migawka fizyki wymaga API
+  sesji 4 → do uzgodnienia.
+## (3) Menu pauzy (wzorzec N5, N9)
+* `ui/mecz/MenuPauzy.tsx` (przycisk ☰ w meczu na żywo): Statystyki (paski xG, strzały, posiadanie, rożne, faule, spalone
+  z protokołu), Skład (boisko, numery, noty), Formacja (podgląd ustawień, „Zastosuj” — `zmienTaktyke`, tylko menedżer),
+  Dźwięk (−/+: mecz, efekty boiska, trybuny, muzyka), „Wznów”. Pion i poziom; zrzuty porównane ze wzorcem przed pushem.
+  Bez atrap: brak suwaka komentatorów (nie ma ustawienia głośności komentarza), brak HUD/Sterowania (minimapa, tor podania,
+  układ przycisków — mecz grany sesji 4). Skład ułożony liniami pozycji (BR/OBR/POM/NAP), nie slotami formacji.
+## (4) Słabe profile (e2e4, `DZ_PROFIL=se2|xr|android`, dławienie CPU ×4/×3/×6)
+* 6 przebiegów (SE2: MS, ZG; Android: MG, ZS; XR: ZS, MG) × 30 dni: **0 błędów JS**, kariery idą, zapis/wczytanie OK.
+* Płynność menu: osobno (bez obciążenia) iPhone 17 Pro Max 53–60 kl./s, SE2 (CPU ×4) 32–47; w przebiegach równoległych
+  z budowaniem strony liczby zaniżone (9–46) — do ponownego pomiaru na spokojnej maszynie. Długie zadania do ~450 ms tuż po
+  wejściu na pulpit (SE2) — do analizy.

@@ -9,6 +9,9 @@ const uwagi = [];
   try {
     if (zaw) await zs(T, log); else await ms(T, log);
     await W.nakladki(T); await zrzut(`${tryb} pulpit start`);
+    // płynność menu: klatki animacji w 3 s na pulpicie (requestAnimationFrame)
+    const fps = await p.evaluate(() => new Promise((ok) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else ok(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));
+    log(`fps menu (pulpit): ${fps}`); if (fps < 30) uwagi.push(`płynność menu: ${fps} kl./s (< 30)`);
     // pasek zakładek: klikalne elementy w dolnych 90 px
     const pasek = async () => p.evaluate(() => { const h = innerHeight; const out = []; for (const el of document.querySelectorAll('[role="button"],[tabindex="0"],a,button')) { const r = el.getBoundingClientRect(); const t = (el.innerText || '').trim().split('\n').pop(); if (r.top > h - 95 && r.height > 20 && t && t.length < 20 && !out.includes(t)) out.push(t); } return out; });
     const zakladki = zaw ? ['Kalendarz', 'Profil', 'Tabela', 'Mecze', 'Kontrakt', 'Więcej'] : ['Klub', 'Skład', 'Tabela', 'Mecze', 'Transfery', 'Więcej']; log(`zakładki: ${zakladki.join(', ')}`);
