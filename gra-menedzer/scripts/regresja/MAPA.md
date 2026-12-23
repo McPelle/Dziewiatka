@@ -772,6 +772,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 28 | Przegląd ekranów (SE2/Pro): tekst nie mniejszy niż 10 px (wyjątki: grafika TV, mapa, karta, boisko — oznaczone), kontrast AA w Muzeum i na wybranym chipie grafiki, długie nazwiska/role/opisy zawijają się zamiast ucinać (transfery, sztab, album, szatnia, filtr skautów) | `parytet-trybow (256)` + `e2e4/przeglad.js` [ręcznie] |
 | 29 | Głosy A–Z (cz. 1): spis mówiących miejsc generowany z kodu (scripts/glosy/GLOSY_A_Z.md); prezes, sztab, sędzia, kibic, dziennikarz i trener rywala mówią własną barwą z DNA i wiekiem; rozmowa tekstowa (bez 3D) ma „🔊 Odsłuchaj” | `parytet-trybow (257)` [łańcuch] |
 | 30 | Dialogi (cz. 1): odmiana sprawdzona słownikiem Morfeusz 2 (6193 formy świata, 97,1 → 98,4% zgodnych: Cezarego, Wróbla, Olka, Bińka, Soi, Spójni, w Bochni, w Chełmku…); po przyimkach właściwy przypadek (LanguageTool: 129 → 70 uwag w 120 dniach, „z Górnika Łęczna do Sokoła Kleczew”) | `parytet-trybow (258)` + `scripts/jezyk` [ręcznie] |
+| 31 | Dialogi (cz. 2): ta sama osoba nie powtarza kwestii w sezonie — trener akademii, ojciec-sponsor, trener rywala w kryzysie, reakcje trenera na spotkaniach z zarządem (sezon gry: powtórzonych par osoba–kwestia 1 → 0) | `parytet-trybow (259)` + `scripts/jezyk/powtorkiKwestii.ts` [ręcznie] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

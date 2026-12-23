@@ -11,6 +11,7 @@ import { imieP } from "./odmiana";
 import { biernikPani, naKobiete, naPania } from "./styl";
 import { imieINazwisko } from "../odmiana";
 import { tekstRozmowy, type SystemRozmowy } from "./rejestr";
+import { unikalnie } from "./unikat";
 import { plecTrenera, osobaTrenera, type LiniaRozmowy } from "./szatnia";
 import { rozmowcaPrezes, rozmowcaWirtualny } from "./osobowosc";
 
@@ -49,9 +50,9 @@ const G: Gramatyka = {
   z_ocena_zadowolony: ["[Jestem <m:zadowolony|zadowolona>.|Tak trzymać.|Rada jest pod wrażeniem.] [Zaufanie rośnie: {zmianaTxt}.|W notesie zarządu: {zmianaTxt}.]"],
   z_ocena_neutralny: ["[Bez fajerwerków, ale bez dramatu.|Jest poprawnie.|Na razie remis z oczekiwaniami.] [Zaufanie: {zmianaTxt}.|Zarząd czeka na więcej.]"],
   z_ocena_niezadowolony: ["[Nie tak się umawialiśmy.|Rada nie będzie zachwycona.|Muszę to powiedzieć wprost: jest źle.] [Zaufanie spada: {zmianaTxt}.|{zmianaTxt} zaufania — i to łagodnie.]"],
-  z_reak_zadowolony: ["[Dziękuję. Drużyna na to zapracowała.|Miło słyszeć. Nie zwalniamy.|To zasługa całego sztabu.]"],
-  z_reak_neutralny: ["[Rozumiem. Druga część kwartału będzie lepsza.|Wiem, że stać nas na więcej.|Pracujemy. Wyniki przyjdą.]"],
-  z_reak_niezadowolony: ["[Biorę to na siebie.|Rozumiem. Mam plan, jak to odwrócić.|Wiem. Nie będę szukać wymówek.] [Dajcie mi czas do następnego kwartału.|Zmiany w składzie już w tym tygodniu.|Porozmawiam z drużyną.]"],
+  z_reak_zadowolony: ["[Dziękuję. Drużyna na to zapracowała.|Miło słyszeć. Nie zwalniamy.|To zasługa całego sztabu.|Przekażę to chłopakom — zasłużyli.|Cieszę się, ale sezon jeszcze trwa.|Dziękuję za zaufanie, to dopiero początek.|Dobrze, że widać efekty treningów.|Nie spoczniemy na laurach.|Szatnia ciężko na to pracowała.]"], // pkt 47 cz. 2: kwartalne spotkania — bez powtórek reakcji w sezonie
+  z_reak_neutralny: ["[Rozumiem. Druga część kwartału będzie lepsza.|Wiem, że stać nas na więcej.|Pracujemy. Wyniki przyjdą.|Mamy rezerwy, widzę je na treningach.|Zgadzam się — trzeba dołożyć punkty.|Nie jestem <m:zadowolony|zadowolona> z remisów.|Potrzebujemy jeszcze kilku tygodni.|Drużyna jest blisko przełamania.]"],
+  z_reak_niezadowolony: ["[Biorę to na siebie.|Rozumiem. Mam plan, jak to odwrócić.|Wiem. Nie będę szukać wymówek.|Rozumiem, tak dalej być nie może.|Odpowiadam za wyniki i to się zmieni.|Słyszę to. Wiem, co trzeba poprawić.] [Dajcie mi czas do następnego kwartału.|Zmiany w składzie już w tym tygodniu.|Porozmawiam z drużyną.]"],
   z_zam_kwartal: ["[{prezesNazw} zamyka teczkę.|Spotkanie kończy się krótkim „do zobaczenia”.|Księgowa wychodzi pierwsza.|{prezes} odprowadza <a:trenera|trenerkę> do drzwi.] [Następne rozliczenie za kwartał.|Do zobaczenia za trzy miesiące.|]"],
   // ——— sponsor ———
   s_scena: ["[Wideorozmowa|Spotkanie w siedzibie firmy|Kawa w hotelowym lobby|Telefon tuż po treningu|Spotkanie w loży VIP|Rozmowa w klubowym biurze], {dzienTyg} #pora#."],
@@ -121,16 +122,18 @@ export function rozmowaZarzadu(s: StanGry, d: DaneZarzadu, o: { zapisz?: boolean
     if (d.rodzaj === "budzet") Object.assign(sl, { wariant: d.nazwa, limit: d.limit, transfery: d.transfery });
     else Object.assign(sl, { nr: d.nr, place: d.place, limit: d.limit, miejsce: d.miejsce || null, transfery: d.obciete ?? null, zmianaTxt: d.zmiana >= 0 ? `plus ${d.zmiana}` : `minus ${-d.zmiana}` });
     const g = gen(ziarno, p, sl, prezes.plec, pt), gT = g.dla({ pm: pt, pa: prezes.plec });
+    // pkt 47 cz. 2: trener nie odpowiada zarządowi tymi samymi słowami w kolejnych kwartałach (pamięć pary osoba–kwestia)
+    const reakcja = (sym: string) => unikalnie(s, () => zd(gT, sym), (w) => `«zarzad|${s.trener}» ${w}`, { zapisz: o.zapisz, max: 9 }).wynik;
     const L: LiniaRozmowy[] = [{ kto: "narracja", tekst: zd(g, "z_scena") }];
     if (d.rodzaj === "budzet") {
       L.push({ ...kto, tekst: popraw(`${zd(g, "z_otw_budzet")} ${zd(g, `z_budzet_${d.wariant}`)}`) });
-      L.push({ ...trener, tekst: zd(gT, `z_reak_budzet_${d.wariant}`) });
+      L.push({ ...trener, tekst: reakcja(`z_reak_budzet_${d.wariant}`) });
       L.push({ kto: "narracja", tekst: zd(g, "z_zam_budzet") });
     } else {
       const fakty = [d.placeZle ? zd(g, "z_placeZle") : d.placeOk ? zd(g, "z_placeOk") : "", d.kasaMinus ? zd(g, "z_kasa") : "", d.miejsce ? zd(g, d.celOk ? "z_celOk" : "z_celZle") : "", d.obciete ? zd(g, "z_obciete") : ""].filter(Boolean);
       if (g.r() < 0.4 && fakty.length > 1) fakty.reverse();
       L.push({ ...kto, tekst: popraw(`${zd(g, "z_otw_kwartal")} ${fakty.join(" ")} ${zd(g, `z_ocena_${d.ocena}`)}`) });
-      L.push({ ...trener, tekst: zd(gT, `z_reak_${d.ocena}`) });
+      L.push({ ...trener, tekst: reakcja(`z_reak_${d.ocena}`) });
       L.push({ kto: "narracja", tekst: zd(g, "z_zam_kwartal") });
     }
     return L;

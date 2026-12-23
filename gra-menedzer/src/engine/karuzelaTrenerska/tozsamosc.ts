@@ -4,6 +4,7 @@
 // trener w klubie = nowy styl. Zapis 0 (liczone z DNA); w stanie tylko pamięć zgłoszonych zmian (do wiadomości).
 // Wpływ na grę: formacja klubu AI (sezon.ts formacjaAI → silnik, mecz na żywo, puchar, karta meczu, analiza asystenta),
 // lekkie przesunięcie nastawienia (hazardzista atakuje, asekurant się cofa), raport skauta i styl rywala na pulpicie.
+import { kwestiaOsoby } from "../generatorRozmow/kwestiaOsoby";
 import { losDna } from "../dna";
 import { charakterTrenera, type CharakterTrenera, type StylTrenera } from "../generatorAkcji/trenerAI";
 import type { Klub, Nastawienie, StanGry } from "../types";
@@ -146,8 +147,11 @@ export function raportSkautaTrenera(s: StanGry, klubId: string): { etyk: string;
   return out;
 }
 
+/** Słowa trenera rywala przy zmianie ustawienia po serii porażek (pkt 47 cz. 2: ten sam trener nie powtarza cytatu). */
+const CYTATY_KRYZYS = ["najpierw nie tracić bramek", "zero z tyłu, potem zobaczymy", "musimy przestać tracić gole", "spokój zaczyna się od obrony",
+  "na razie liczy się każdy punkt", "wracamy do podstaw", "lepiej brzydko wygrać niż ładnie przegrać", "trzeba zamknąć środek"] as const;
 const KRYZYS_TXT = [
-  "po {n} porażkach z rzędu {kto} zmienia ustawienie na {f} — „najpierw nie tracić bramek”",
+  "po {n} porażkach z rzędu {kto} zmienia ustawienie na {f} — „{cytat}”",
   "{kto} reaguje na serię {n} porażek: {f}, więcej ludzi za linią piłki",
   "w zespole {klubD} koniec eksperymentów — po {n} porażkach {kto} przestawia zespół na {f}",
   "{kto} po {n} przegranych sięga po plan awaryjny: {f}",
@@ -181,7 +185,7 @@ export function tydzienTozsamosci(s: StanGry) {
     const d = { kto: t.trener, klub: kl.nazwa, klubD: dopKlubu(kl.nazwa), /* łowca N11: „w zespole Zagłębia Lubin” */ f, p: t.pressing, styl: t.opisStylu, mlodziez: t.opisMlodziezy, n: String(Math.abs(kl.seria ?? 0)) };
     let tekst: string | null = null;
     if (st.t !== tid) tekst = wstaw(wariant(s, "toz.nowy", NOWY_TXT), d);
-    else if (kryz && !st.kryzys) tekst = wstaw(wariant(s, "toz.kryzys", KRYZYS_TXT), d);
+    else if (kryz && !st.kryzys) { const w = wariant(s, "toz.kryzys", KRYZYS_TXT); tekst = wstaw(w, w.includes("{cytat}") ? { ...d, cytat: kwestiaOsoby(s, `trenerKryzys|${t.trener}`, CYTATY_KRYZYS) } : d); } // pkt 47: ten sam trener — inne słowa
     else if (!kryz && st.kryzys && (kl.seria ?? 0) > 0) tekst = wstaw(wariant(s, "toz.powrot", POWROT_TXT), d);
     if (tekst) { ile++; wiad(s, `📋 Taktyka rywali: ${tekst[0].toUpperCase()}${tekst.slice(1)}.`); }
   }

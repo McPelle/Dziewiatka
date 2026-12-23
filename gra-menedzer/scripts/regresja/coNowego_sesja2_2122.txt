@@ -30,3 +30,4 @@ Wykresy przebiegu sezonu i ryzyka nawrotu urazu reagują na dotyk: przeciągnij 
 Czytelniej na małym telefonie: żaden napis nie jest mniejszy niż 10 px, nagłówek Muzeum ma czytelny kolor na barwach każdego klubu, a długie nazwiska, role w sztabie i opisy przycisków zawijają się zamiast znikać za wielokropkiem.
 Głosy: prezes, lekarz, kierownik, skaut, sędzia czy dziennikarz mówią w rozmowach własnym głosem, dopasowanym do wieku i wyglądu, a rozmowę bez grafiki 3D można odsłuchać przyciskiem „🔊 Odsłuchaj”.
 Polszczyzna w rozmowach i wiadomościach: poprawna odmiana imion, nazwisk, klubów i miejscowości („Cezarego”, „Wróbla”, „w Bochni”), a w kronice świata „ze Śląska Wrocław do Lecha Poznań” zamiast nazw w mianowniku.
+Rozmowy mniej się powtarzają: trener akademii, rodzic sponsora, trenerzy rywali i Ty na spotkaniach z zarządem mówicie za każdym razem innymi słowami.
