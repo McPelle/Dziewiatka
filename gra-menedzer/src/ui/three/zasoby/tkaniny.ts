@@ -22,7 +22,7 @@ const _tex = new Map<string, THREE.Texture>();
 function tekstura(klucz: string, url: string, powt: number): THREE.Texture {
   let t = _tex.get(klucz);
   if (!t) {
-    t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.anisotropy = 4;
+    t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.anisotropy = 8;
     t.colorSpace = THREE.NoColorSpace; _tex.set(klucz, t);
   }
   return t;
@@ -78,6 +78,12 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
       .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
+// 2.1.20 (E2, mora): dzianina (oczko ~2 mm) wygaszana z odległością — gdy na piksel przypada ≥ ~1 teksel mapy (256 px na kafel),
+// splot aliasował w „mapę poziomicową” na całej koszulce i spodenkach; z daleka materiał gładki (średnia ORM), z bliska oczka
+float tkBlisko = 1.0;
+#ifdef USE_NORMALMAP
+{ vec2 tkG = max(abs(dFdx(vNormalMapUv)), abs(dFdy(vNormalMapUv))) * 256.0; tkBlisko = 1.0 - smoothstep(1.5, 3.0, max(tkG.x, tkG.y)); }
+#endif
 float tkSzew = 0.0, tkNadr = 0.0, tkTors = step(abs(vTkPoz.x), 0.24) * step(vTkPoz.y, 1.47);
 if (${kosz + spod}.0 > 0.5) {
   vec3 nm = normalize(vTkNrm);
@@ -110,6 +116,7 @@ float tkBl = 0.0;
       // lekka zmienność z kanału B mapy ORM (spękania druku widoczne tylko z bliska)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 #ifdef USE_ROUGHNESSMAP
+roughnessFactor = mix(textureLod(roughnessMap, vRoughnessMapUv, 9.0).g, roughnessFactor, tkBlisko); // z daleka średnia szorstkość splotu
 roughnessFactor = mix(roughnessFactor, 0.8 + 0.12 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
 #endif
 roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
@@ -118,6 +125,7 @@ roughnessFactor *= mix(1.0, 0.58, uTkMokro); // mokry poliester lśni
 roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błoto: matowe suche, lśniące mokre`)
       // normalne: nadruk przykrywa splot; fałdy rzutowane z przodu/boku modelu (ciągłe UV — bez szwu rzutu)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+normal = normalize(mix(nonPerturbedNormal, normal, tkBlisko)); // mora: splot tylko z bliska
 normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7)));
 {
   float ax = smoothstep(0.35, 0.85, abs(normalize(vTkNrm).x));
@@ -134,8 +142,10 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
   vec3 fN = texture2D(uTkFaldy, fUv).xyz * 2.0 - 1.0; fN.xy *= w;
   normal = normalize(tbnF * fN);
 }`);
+    // mora: okluzja splotu (ORM.r) też wygaszana z odległością
+    sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)"));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk2-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

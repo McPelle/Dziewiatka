@@ -473,6 +473,9 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   // wzór jako uniform (0 jednolity, 1 pasy, 2 inne rękawy) — zmiana stroju w trakcie meczu bez przebudowy sceny (B16)
   const uWzor = { value: wzor === "pasy" ? 1 : wzor === "rekaw" ? 2 : 0 };
   m.userData.kolorSkoryDekoltu = uSk; m.userData.uDod = kd; m.userData.uWzor = uWzor;
+  // 2.1.20 (E2 1a): 1 — kołnierz 3D przy szyi na ciele 4K: bez malowanego na koszulce dawnego dekoltu (elipsa „skóry” z obwódką na karku,
+  // ciemny pas pod ściągaczem z przodu); siatka koszulki 4K kończy się na gładkiej linii dekoltu, ściągacz to pierścień 3D
+  const uKol3D = { value: 0 }; m.userData.uKol3D = uKol3D;
   let uKolC3d: { value: THREE.Color } | undefined; // 2.1.18: kolor kołnierza dla kołnierza 3D przy szyi (kolnierzSzyja3d)
   // krój i kolor kołnierza z projektu (malujProjekt zapisuje je w dataset płótna) — odczyt przy każdym rysowaniu, bez haków w scenach
   // pełny kołnierz z generatora (#1155: kod „K1.…” w dataset.kolnierzKod — krój, wymiary, pasy, lamówka, guziki, taśma na karku)
@@ -484,7 +487,7 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   const uKolP = { get value() { return vP.fromArray(parK().P); } }, uKolQ = { get value() { return vQ.fromArray(parK().Q); } };
   const uKolC2 = { get value() { return kK2.set(parK().c2); } }, uKolC3 = { get value() { return kK3.set(parK().c3); } }, uKolC4 = { get value() { return kK4.set(parK().c4); } };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor; sh.uniforms.uKol = uKol; sh.uniforms.uKolC = uKolC; Object.assign(sh.uniforms, { uKolP, uKolQ, uKolC2, uKolC3, uKolC4 });
+    sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor; sh.uniforms.uKol3D = uKol3D; sh.uniforms.uKol = uKol; sh.uniforms.uKolC = uKolC; Object.assign(sh.uniforms, { uKolP, uKolQ, uKolC2, uKolC3, uKolC4 });
     if (projekt) { sh.uniforms.uWzorTex = { value: projekt.tex }; sh.uniforms.uProj = projekt.gotowe; sh.uniforms.uRzut = { value: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; }
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;" + (projekt ? " vNorM = objectNormal;" : ""));
     const proj = projekt ? `
@@ -495,10 +498,10 @@ if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj
   vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb;
   diffuseColor.rgb = mix(cT, cP, przod);
 } else` : "";
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3D;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>${proj}
 if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21)) diffuseColor.rgb = uDod;
-if (vPozM.y > 1.47 && abs(vPozM.x) < 0.2) {
+if (uKol3D < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) {
   // kołnierz przy szyi (kolnierz3d.ts): krawędź = elipsa wokół szyi, ściągacz o realnej szerokości (okrągły / V / polo / guzik / stójka);
   // w otworze (V, resztki siatki nad krawędzią) — skóra postaci (uSk)
   vec4 kk = kolnierz3dP(vPozM, uKol, uKolP);
@@ -511,7 +514,7 @@ if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.r
   m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) m.userData.uProj = projekt.gotowe;
   m.customProgramCacheKey = () => projekt ? "stroj|proj|kol4" : "stroj|kol4";
-  oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
+  oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol3D, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
   return m;
 }
 
@@ -948,7 +951,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
   if (c4k) { // G5.19: kołnierz 3D zapięty pod szyję także dla kurtki/bluzy osoby 4K (bez lamówek spodenek i bielizny zawodnika)
     let ko: THREE.SkinnedMesh | undefined, sk: THREE.SkinnedMesh | undefined; g.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) return; if (sm.material === matKosz) ko ??= sm; else if (sm.userData.czesc === "Skora") sk ??= sm; });
-    if (ko && sk) dodajKolnierzSzyi(g, ko, sk, (matKosz.userData as { uKolC?: { value: THREE.Color } }).uKolC ?? { value: new THREE.Color(dod) }, lekka);
+    if (ko && sk && dodajKolnierzSzyi(g, ko, sk, (matKosz.userData as { uKolC?: { value: THREE.Color } }).uKolC ?? { value: new THREE.Color(dod) }, lekka) && ko.geometry.userData.postac4k && matKosz.userData.uKol3D) (matKosz.userData.uKol3D as { value: number }).value = 1;
   }
   if (!o.cywil) {
     const termoTyp = o.termo ? (o.termoGolf ?? ((h0 >>> 7) % 100) < 22 ? 2 : 1) : 0;
@@ -958,7 +961,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     // 2.1.18: kołnierz 3D zapięty pod szyję (każdy krój, każdy profil — zawodnicy, bramkarze, sędziowie)
     { let ko: THREE.SkinnedMesh | undefined, sk: THREE.SkinnedMesh | undefined; g.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) return; if (sm.material === matKosz) ko ??= sm; else if (sm.userData.czesc === "Skora") sk ??= sm; });
       const kc = (matKosz.userData as { uKolC?: { value: THREE.Color } }).uKolC ?? { value: new THREE.Color(dod) };
-      if (ko && sk) dodajKolnierzSzyi(g, ko, sk, kc, lekka); }
+      if (ko && sk && dodajKolnierzSzyi(g, ko, sk, kc, lekka) && ko.geometry.userData.postac4k && matKosz.userData.uKol3D) (matKosz.userData.uKol3D as { value: number }).value = 1; }
     if (matSpod) hakSpodenek(matSpod, kolorLamowki(o.spodenki, o.dodatek, o.koszulka));
     g.userData.bielizna = { lajkry: o.lajkry, lajkryMarka: o.lajkry ? o.lajkryMarka : undefined, ciecie: ciecieLajkr(o.lajkryDlugie ? "spodnie" : "krotkie", h0), termo: o.termo, termoTyp, rekawice: !!o.rekawiczki } satisfies BieliznaPostaci;
     // P6: akcesoria 3D — nacięte getry od razu (materiał getrów), opaska i taśma na skórze po twarzy (nalozAkcesoriaPostaci)

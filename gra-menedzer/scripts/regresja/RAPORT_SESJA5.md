@@ -236,3 +236,19 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 * Zrzut: `zrzuty_sesja5/e2_linia_wlosow_v2_przed_po.jpg` (988ae580 → c2d923fb → teraz). Testy: tsc, parytet 20+160–169, jakosc4k 46 OK.
 * **Werdykt własny:** szew LEPIEJ (zniknął), brzeg LEPIEJ (przerzedzony, z cieniem). Zostaje drobny jasny ślad na jednej skroni —
   cieniowanie samej skóry (UV ciągłe, nie tekstura) — do zbadania.
+
+### E2 POWRÓT 1 — (1) mora tkanin, (1a) kołnierz idealnie prosty
+* **Mora (przyczyna):** dzianina koszulki/spodenek (kafel 256 px, oczko ~2 mm, powt. 32) aliasowała z mapami normalnych, okluzji
+  i szorstkości w „mapę poziomicową” na całym stroju (mipmapy zachowują oczka do poziomu, gdzie mają 2–3 px). Teraz splot wygaszany
+  z gęstości tekseli na piksel (pochodne UV, próg 1,5–3): z daleka gładki materiał ze średnią szorstkością ORM, z bliska oczka;
+  anizotropia 8. GLSL (`zasoby/tkaniny.ts`) i WebGPU (`portyPostaci.tkaninaZOdlegloscia`: normalNode, aoNode, roughnessNode).
+* **Kołnierz:** (a) brzegi pierścienia z danych siatek (dekolt, szyja, bark) jako symetryczne łuki — niski szereg Fouriera zamiast
+  lokalnego wygładzania; (b) gładkie max/min w profilu (bez narożników); (c) delty morfów ciała wygładzone wzdłuż pierścienia
+  (najbliższe wierzchołki dawały „trapez” z przodu u góry i schodki na dole — to była główna przyczyna); (d) koszulka 4K z kołnierzem
+  3D bez malowanego dawnego dekoltu (`uKol3D`: elipsa „skóry” z obwódką na karku, ciemny pas pod ściągaczem); (e) cień szwu
+  (kolor wierzchołków, 2–3 mm), warga na koszulce 7 mm.
+* Przy okazji: farba oczodołu tylko z przodu głowy — wcześniej dwa owale skóry na potylicy we włosach.
+* Zrzuty: `e2_mora_przed_po.jpg`, `e2_kolnierz_przed_po.jpg` (przód 4×, tył — 2 komplety), `e2_kolnierz_przod_bok.jpg`.
+  Testy: tsc, parytet pełny OK (w tym nowe kontrole w 169), jakosc4k 46.
+* **Werdykt własny:** mora LEPIEJ (zniknęła), kołnierz LEPIEJ (0 wcięć z przodu/tyłu/boku; zostają pojedyncze piksele na styku
+  z barkiem w 3/4). Port WebGPU: kod dopisany, sprawdzony tylko kompilacją i sceną bez błędów (SwiftShader).

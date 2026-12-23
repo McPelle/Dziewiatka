@@ -3488,6 +3488,16 @@ async function sekcja2120Osoby4k() {
   const lod = czytaj("scripts/postac4k/lod.mjs");
   ok(/Spodnie: \[420, 220\]/.test(lod) && /"Oczy", "Spodnie"\]/.test(lod) && /function indeksLod\(src: THREE\.BufferGeometry, cywil: boolean\)/.test(pm) && /setIndex\(indeksLod\(src, c4k\)\)/.test(pm),
     "z daleka (LOD 1/2) ten sam strój: spodnie w scalonej siatce, trójkąty wg osoby (zawodnik bez spodni, cywil bez spodenek, getrów i kolan) — bez przeskoku");
+  // E2 POWRÓT 1: mora tkanin, kołnierz idealnie gładki, dekolt bez malowanej „skóry”, owale na potylicy
+  const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), ks = czytaj("src/ui/three/kolnierzSzyja3d.ts"), tw = czytaj("src/ui/three/twarzModelu.ts");
+  ok(/tkBlisko = 1\.0 - smoothstep\(1\.5, 3\.0/.test(tk) && /mix\(nonPerturbedNormal, normal, tkBlisko\)/.test(tk) && /aoMapIntensity \* tkBlisko/.test(tk) && /function tkaninaZOdlegloscia/.test(pp) && /if \(m\.userData\.tkanina\) tkaninaZOdlegloscia\(n\)/.test(pp),
+    "mora: splot dzianiny (normalna, okluzja, szorstkość) wygaszany z odległością — WebGL i WebGPU");
+  ok(/fourierSym\(yB, 5\); fourierSym\(rB, 5\)/.test(ks) && /fourierSym\(rS, 5\)/.test(ks) && /fourier\(a, 6\)/.test(ks) && /const sMax = /.test(ks) && /setAttribute\("color"/.test(ks) && !/const wygladz = /.test(ks),
+    "kołnierz 3D: oba brzegi jako gładkie, symetryczne łuki (Fourier), gładkie morfy wzdłuż pierścienia, bez narożników profilu, cień szwu");
+  ok(/uKol3D < 0\.5 && vPozM\.y > 1\.47/.test(pm) && /uKol3D\.lessThan\(0\.5\)/.test(pp) && /\.value = 1;/.test(pm.split("dodajKolnierzSzyi(g, ko, sk, kc, lekka)")[1] ?? ""),
+    "koszulka 4K z kołnierzem 3D bez malowanego dawnego dekoltu (elipsa skóry z obwódką na karku) — GLSL i TSL");
+  ok(/uSkoraP\.r > 0\.0 && p\.z > -0\.03\) \{/.test(tw) && /uSkoraP\.r\.greaterThan\( 0\.0 \)\.and\( p\.z\.greaterThan\( - 0\.03 \) \)/.test(pp),
+    "farba oczodołu tylko z przodu głowy (bez dwóch owali skóry na potylicy)");
 }
 async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");

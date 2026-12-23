@@ -12,7 +12,7 @@ import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
   Fn, If, select, uniform, uniformArray, varying, float, int, vec2, vec3, vec4, mix, add, sub, mul, div, smoothstep, abs, length, clamp, pow,
   max, min, exp, step, sin, cos, dot, fract, degrees, radians, atan2, sign, floor, asin, acos, normalize, texture, attribute, frontFacing,
-  positionGeometry, normalGeometry, positionLocal, normalLocal, materialColor, materialRoughness, mod, fwidth, normalView, positionViewDirection,
+  positionGeometry, normalGeometry, positionLocal, normalLocal, materialColor, materialRoughness, mod, fwidth, normalView, positionViewDirection, uv, normalMap,
 } from "three/webgpu";
 import { daneTSL } from "./zgodnosc";
 
@@ -35,7 +35,21 @@ export function wezlowy(m: THREE.Material): THREE.Material & Record<string, W> {
   const n = new K() as THREE.Material & Record<string, W>;
   for (const k in m) { if (POMIN.has(k) || typeof (m as never as Record<string, unknown>)[k] === "function") continue; try { n[k] = (m as never as Record<string, unknown>)[k]; } catch { /* pole tylko do odczytu */ } }
   n.name = m.name; n.userData = m.userData; n.needsUpdate = true;
+  if (m.userData.tkanina) tkaninaZOdlegloscia(n);
   return n;
+}
+/** 2.1.20 (E2, mora) — lustro GLSL z zasoby/tkaniny.ts: splot dzianiny (normalna, okluzja, szorstkość z mapy ORM) wygaszany,
+ *  gdy na piksel przypada ≥ 1,5–3 teksela kafla 256 px — z daleka gładki materiał (średnia ORM), z bliska oczka. */
+function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
+  const nm = n.normalMap as THREE.Texture | null, orm = n.roughnessMap as THREE.Texture | null; if (!nm) return;
+  const blisko: W = FnL(() => { const g: W = fwidth(uv().mul(vec2(nm.repeat.x, nm.repeat.y))).mul(256.0); return sub(1.0, smoothstep(1.5, 3.0, max(g.x, g.y))); });
+  const ns = n.normalScale as THREE.Vector2;
+  n.normalNode = FnL(() => normalize(mix(normalView, normalMap(texture(nm), vec2(ns.x, ns.y)), blisko())))();
+  if (orm) {
+    const ao = n.aoMapIntensity as number;
+    n.aoNode = FnL(() => mix(float(1.0), texture(orm).r.sub(1.0).mul(ao).add(1.0), blisko()))();
+    n.roughnessNode = FnL(() => mix(texture(orm).level(9.0).g, texture(orm).g, blisko()))();
+  }
 }
 const maSzorstkosc = (n: THREE.Material): boolean => "roughness" in n;
 
@@ -371,7 +385,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	alb.assign( mix( alb, mix( min( uWlosyT.mul( uWlosyT ).mul( 0.7 ), alb.mul( 0.42 ) ), vec3( 0.3 ), uSiwT.mul( 0.45 ) ), br.mul( 0.8 ) ) );
   	const qo = vec2( ax.sub( 0.0293 ), p.y.add( 0.0032 ) ).toVar();
 
-  	If( uSkoraP.r.greaterThan( 0.0 ), () => {
+  	If( uSkoraP.r.greaterThan( 0.0 ).and( p.z.greaterThan( - 0.03 ) ), () => { // tylko przód głowy (lustro GLSL)
 
   		const oczodol = float( smoothstep( 1.0, 0.7, length( vec2( qo.x.div( 0.0205 ), qo.y.add( 0.0016 ).div( 0.0098 ) ) ) ) ).toVar();
   		const nasada = float( smoothstep( 0.019, 0.012, ax ).mul( smoothstep( 0.006, 0.002, abs( p.y.add( 0.0045 ) ) ) ).mul( step( 0.0, p.z.add( 0.01 ) ) ) ).toVar();
@@ -465,7 +479,7 @@ function mankiet(dane: unknown, m: THREE.Material): THREE.Material {
 function stroj(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; rzut?: [number, number, number] }) | undefined;
   if (!d?.uWzor) return n;
-  const uDod = zU(d.uDod), uSk = zU(d.uSk), uWzor = zU(d.uWzor), uKol = zU(d.uKol), uKolC = zU(d.uKolC), uKolP = zU(d.uKolP), uKolQ = zU(d.uKolQ), uKolC3 = zU(d.uKolC3);
+  const uKol3D = zU(d.uKol3D), uDod = zU(d.uDod), uSk = zU(d.uSk), uWzor = zU(d.uWzor), uKol = zU(d.uKol), uKolC = zU(d.uKolC), uKolP = zU(d.uKolP), uKolQ = zU(d.uKolQ), uKolC3 = zU(d.uKolC3);
   const p: W = varying(positionGeometry), nG: W = varying(normalGeometry);
   const proj = d.projekt ? { tex: d.projekt.tex, uProj: zU(d.projekt.gotowe), r: d.rzut ?? [0, 0, 1] } : null;
   n.colorNode = FnL(() => {
@@ -485,7 +499,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
       }).Else(wzorZUniform);
     } else wzorZUniform();
     // kołnierz przy szyi (uproszczony kolnierz3d.ts: krój okrągły i rodzina serków; ściągacz w prążek, szew pod ściągaczem, lamówka)
-    If(p.y.greaterThan(1.47).and(ax.lessThan(0.2)), () => {
+    If(uKol3D.lessThan(0.5).and(p.y.greaterThan(1.47)).and(ax.lessThan(0.2)), () => { // 2.1.20 (1a): przy kołnierzu 3D ciała 4K bez malowanego dekoltu
       const kat: W = atan2(p.x, p.z.sub(0.02)), ak: W = abs(kat);
       const az: W = select(p.z.greaterThan(0.02), 0.071, 0.068);
       const e: W = length(vec2(p.x.div(0.074), p.z.sub(0.02).div(az)));

@@ -194,7 +194,7 @@ vec3 twarzKolor(vec3 alb){
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
   // zamknięty oczodół ma trójkąty z ciemnym fragmentem tekstury MakeHuman (rzęsy, wnętrze oka) — poszarpane plamy pod okiem i pas
   // przez nasadę nosa; w obrębie oczodołu tekstura wygładzana do koloru skóry (tylko ciemne plamy — reszta skóry bez zmian)
-  if (uSkoraP.r > 0.0) {
+  if (uSkoraP.r > 0.0 && p.z > -0.03) { // 2.1.20: tylko przód głowy — bez p.z oczodół malował dwa owale skóry na potylicy (we włosach)
     float oczodol = smoothstep(1.0, 0.7, length(vec2(qo.x / 0.0205, (qo.y + 0.0016) / 0.0098)));
     float nasada = smoothstep(0.019, 0.012, ax) * smoothstep(0.006, 0.002, abs(p.y + 0.0045)) * step(0.0, p.z + 0.01);
     vec3 gladka = mix(max(alb, uSkoraP * 1.2), uSkoraP * 1.3, 0.55); // jasność jak skóra wokół (bez jaśniejszego pasa nad okiem)
@@ -302,7 +302,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.32 * strefaT(vTw);")
       .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu19";
+  mat.customProgramCacheKey = () => "twarzModelu20";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
