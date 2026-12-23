@@ -91,6 +91,27 @@ export function kontrolaMigawki(s0: StanGry, ustawZiarno: (n: number) => void): 
 }
 
 /** 142: fizyka piłki — normy FIFA nawierzchni, celowanie trafia w cel, strzał nie przekracza granic testów. */
+/** Hala (jeden pipeline z 11 × 11): wymiary futsalu 40 × 20 m, 5 na 5, parkiet z profilu (e = 0,535 z Przepisu 2), AI sesji 6 w trybie
+ *  „futsal” — rdzeń gra bez NaN, piłka zostaje w hali, ten sam przebieg z tego samego ziarna. Sekwencje: zastępczo z silnika 11 × 11
+ *  (współrzędne 0–100 skalują się do boiska); właściwe minuty futsalu — silnik sesji 3. */
+export function kontrolaHali(s0: StanGry, ustawZiarno: (n: number) => void): Kontrola[] {
+  const raz = () => {
+    ustawZiarno(9150); const s = JSON.parse(JSON.stringify(s0)) as StanGry; const liga = s.ligi[0]; if (!s.kluby[s.mojKlub]) s.mojKlub = liga.kluby[0];
+    const [d, g] = liga.terminarz[0].find(([a, b]) => a !== PAUZA && b !== PAUZA && a !== s.mojKlub && b !== s.mojKlub)!;
+    const m = rozpocznijMeczNaZywo(s, d, g); m.dom.naBoisku = m.dom.naBoisku.slice(0, 5); m.gosc.naBoisku = m.gosc.naBoisku.slice(0, 5);
+    ustawDyscypline({ boisko: { dl: 40, sz: 20 }, bramka: { szer: 3, wys: 2, slupek: 0.08, glebokosc: 1 }, pilka: { obwod: 0.63, masa: 0.42 } });
+    const o = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: true, dyscyplina: "futsal", podloze: { e: 0.535, mu: 0.5, crr: 0.02 } });
+    let nan = 0, poza = 0, min = 0;
+    while (!m.koniec && min++ < 20) { const { wejscie } = nastepnaMinuta(s, m, znani(o)); o.minuta(wejscie); let n = 0; while (!o.gotowa && n < 60 * 240) { o.krok(1 / 60); n++;
+        if (n % 30 === 0 && (Math.abs(o.pilka.p[0]) > 20 + 4 || Math.abs(o.pilka.p[2]) > 10 + 4)) poza++; }
+      if (![...o.pilka.p, ...o.pilka.v].every(Number.isFinite) || [...o.ciala.values()].some((c) => ![...c.p, ...c.v].every(Number.isFinite))) nan++; }
+    const odc = skrot(o.zdarzenia.map((z) => `${z.typ}${z.x.toFixed(2)}${z.z.toFixed(2)}`).join("|")); const nCial = o.ciala.size;
+    ustawDyscypline(null); return { nan, poza, odc, nCial };
+  };
+  const a = raz(), b = raz();
+  return [[a.nan === 0 && a.poza === 0 && a.nCial === 10 && a.odc === b.odc, `hala (futsal 40 × 20 m, 5 na 5, parkiet e 0,535): 20 minut bez NaN (${a.nan}), piłka w hali (poza: ${a.poza}), ${a.nCial} zawodników, ten sam przebieg z ziarna (${a.odc.toString(16)} = ${b.odc.toString(16)})`]];
+}
+
 export function kontrolaFizyki(): Kontrola[] {
   const out: Kontrola[] = [];
   for (const t of testyNawierzchni()) {
@@ -133,7 +154,7 @@ if (process.argv[1]?.includes("kontrole")) {
     const { ustawZiarno } = await import("../testy-gry/srodowisko");
     const { nowaGra } = await import("../../src/engine/swiat");
     ustawZiarno(4242); const s = nowaGra("Kontrole 3D"); s.mojKlub = s.ligi[0].kluby[0];
-    const wszystkie = [...kontrolaParytetu([["menedżer", s]]), ...kontrolaDeterminizmu(s, ustawZiarno), ...kontrolaMigawki(s, ustawZiarno), ...kontrolaFizyki(), ...kontrolaWydajnosci()];
+    const wszystkie = [...kontrolaParytetu([["menedżer", s]]), ...kontrolaDeterminizmu(s, ustawZiarno), ...kontrolaMigawki(s, ustawZiarno), ...kontrolaHali(s, ustawZiarno), ...kontrolaFizyki(), ...kontrolaWydajnosci()];
     for (const [w, o] of wszystkie) console.log(`${w ? "✓" : "✗"} ${o}`);
     process.exit(wszystkie.every(([w]) => w) ? 0 : 1);
   })();

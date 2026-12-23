@@ -39,6 +39,7 @@ export interface OpcjeOdgrywacza {
   /** dyscyplina (futsal / plaża — wymiary przez ustawDyscypline); brak = 11 na 11 */ dyscyplina?: "futsal" | "plaza";
   /** rożny: rozegranie krótko wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego) — klucz deterministyczny; brak = zawsze dośrodkowanie */
   rozegranieRoznego?: (sd: Strona, klucz: string) => boolean;
+  /** nawierzchnia z profilu dyscypliny (futsal: parkiet e z Przepisu 2; plaża: piasek MODEL) — brak = murawa wg pogody */ podloze?: import("./stale").Nawierzchnia;
 }
 export interface WejscieMinuty {
   sek: readonly PunktAkcji[]; klucz: string;
@@ -106,7 +107,7 @@ export class Odgrywacz {
   private stronaId = new Map<string, Strona>();
   constructor(readonly o: OpcjeOdgrywacza) {
     this.los = new Los(o.ziarno);
-    this.warunki = { naw: nawierzchnia(o.pogoda ?? {}), wiatr: o.pogoda?.wiatr };
+    this.warunki = { naw: o.podloze ?? nawierzchnia(o.pogoda ?? {}), wiatr: o.pogoda?.wiatr }; // parkiet / piasek z profilu dyscypliny
     const dr: [StanDruzynyAI, StanDruzynyAI] = [{ zaw: [], kier: 1, linia: -20 }, { zaw: [], kier: -1, linia: 20 }];
     for (const z of o.sklady) {
       const c = noweCialo(z.id, z.sd, z.bramkarz, z.profil, [0, 0]);

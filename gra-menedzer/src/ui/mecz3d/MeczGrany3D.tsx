@@ -23,6 +23,8 @@ import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
+import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
+import { ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
 import { krokTkaninSceny, podepnijTkaniny, przywrocTkaniny, stanTkanin, type SiatkaSceny } from "../three/siatkaTkanina";
 import type { MigawkaGrafu } from "./rdzen/migawkaStanu";
@@ -86,6 +88,8 @@ export interface OpcjeMeczuGranego {
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
   /** narzędzia (pomiar obciążenia szczebla): regulator jakości nie zmienia szczebla */ regulatorStaly?: boolean;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
+  /** futsal / plaża: profil dyscypliny sesji 3 (profilDyscypliny3d) — ten sam pipeline, wymiary, obiekt, kamera i podłoże z profilu */
+  dyscyplina?: import("./dyscyplinaSceny").ProfilSceny;
   /** powtórka skrótu z zapisanego meczu (Terminarz → Analiza meczu → 3D): jedna akcja z MomentSkrotu.sek, bez minut silnika i HUD-u
    *  gry; nowa wartość `id` = nowa scena (klucz komponentu po stronie wywołującego) */ powtorkaAkcji?: { sek: readonly import("../../engine/meczNaZywo").PunktAkcji[]; id: number };
   /** budowa za kurtyną (MeczNaZywo: scena montowana już pod ekranem przedmeczowym): bez dźwięku, rysowanie wstrzymane po
@@ -187,7 +191,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
       faza("renderer"); await porcja(); if (anul) return;
       // —— stadion, światło ——
-      ustawWymiaryBoiska(105, 68);
+      // dyscyplina (futsal / plaża — profil sesji 3): wymiary rdzenia przed odgrywaczem; 11 × 11 — domyślne (sprzątanie przy zwolnieniu)
+      const dys = o.dyscyplina; ustawDyscypline(dys ? wymiaryZProfilu(dys) : null);
+      ustawWymiaryBoiska(dys ? dys.boisko.dl : 105, dys ? dys.boisko.sz : 68);
       const lekka = reg.jakosc.tlum < 9000;
       const sw = swiatla(scena, noc, o.pogoda === "mgla", lekka, wieczor, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
       // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
@@ -208,12 +214,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       }
       if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
-      const ubP = przygotujUbiorStadionu(s, m);
-      const stad = zbudujStadion(s, ubP.obiekt(kD), { tablica: ubP.tablica, noc, wieczor, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
+      const ubP = dys ? null : przygotujUbiorStadionu(s, m);
+      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
         // kibice 3D z postaci 4K w bliskich rzędach (sesja 5, d1f4aff5) także na słabszych szczeblach; dalej sylwetki + ton sektora (tlumTV)
         ...(KIBICE_3D[reg.jakosc.nazwa] ? { kibice3d: KIBICE_3D[reg.jakosc.nazwa] } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
-      const ubior = ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda }); ubior.plansza(12);
+      // ubiór stadionu wg rozgrywek (reklamy, tablica, oprawa) — tylko stadion 11 × 11; hala / arena ma własną oprawę (sesja 3)
+      const ubior = ubP ? ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda }) : { plansza: (_c: number) => undefined, klatka: (..._a: unknown[]) => undefined, ustawJakosc: (..._a: unknown[]) => undefined };
+      ubior.plansza(12);
       // daleki tłum jak w transmisji (bez mozaiki prostokątów), nocą ciemna misa (N4) — mecz3d/tlumTV
       const misa = noc ? misaNocaTV(stad.grupa, NOC_TV.misa) : null; void misa;
       const tlum = tlumTV(stad.grupa, { dal: 1, jasnosc: noc ? NOC_TV.tlum : 1, ton: new THREE.Color(barwy[0]).lerp(new THREE.Color("#2b2e35"), 0.6) });
@@ -249,9 +257,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
-      const od = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
+      const od = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
+        ...(dys ? { dyscyplina: dys.dyscyplina, podloze: podlozeZProfilu(dys) } : {}) });
       if (ster) od.sterowany = ster;
-      const rez = new Rezyser(1); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
+      const rez = new Rezyser(1, dys?.kamera); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
       odRef.current = od;
       const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
       // —— postacie ——
@@ -532,7 +541,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
-    return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
+    return () => { anul = true; ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
 
   const akcja = (a: Akcja, sila: number) => {

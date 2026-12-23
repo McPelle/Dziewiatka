@@ -34,7 +34,9 @@ export class Rezyser {
   private v = { poz: [0, 0, 0] as V3, cel: [0, 0, 0] as V3, fov: 0 };
   private fx = 0; private wymusT = 0; private wymusR: RodzajUjecia | null = null; private ostR: RodzajUjecia = "tv";
   /** kamera główna stoi po stronie trybuny głównej (−z); `bok` = +1 odwraca (np. stadion z kamerą po drugiej stronie) */
-  constructor(readonly bok: 1 | -1 = -1) { this.teraz = { rodzaj: "tv", poz: [0, 40, bok * (HZ + 95)], cel: [0, 0, 0], fov: 7.5 }; }
+  /** `mala` — kamera TV małego boiska z profilu dyscypliny (futsal / plaża, sesja 3: profilDyscypliny3d.kamera): wysokość i odległość od
+   *  osi boiska [m], pionowy FOV [°] w środku i przy bramce — ten sam reżyser, inne liczby; brak = kamera 11 × 11 (FILMY_ANALIZA §1.1) */
+  constructor(readonly bok: 1 | -1 = -1, readonly mala?: { wys: number; odl: number; fovPoz: number; wysPrzyBramce: number; odlPrzyBramce: number; fovPrzyBramce: number }) { this.teraz = { rodzaj: "tv", poz: [0, 40, bok * (HZ + 95)], cel: [0, 0, 0], fov: 7.5 }; }
 
   /** proporcje kadru (szer./wys.) — scena ustawia przy każdej zmianie rozmiaru; poziomy kadr telefonu ≈ 2,18 */
   aspekt = 2.18;
@@ -51,7 +53,13 @@ export class Rezyser {
     // Przy polu karnym (Gra B, N1 @0:48, N2 @0:18–0:36): kamera BLIŻEJ i nieco wyżej, nachylenie ok. 26° (nie z góry), ten sam
     // długi obiektyw — perspektywa z głębią, zawodnicy większi (ok. 7–9% wysokości kadru); bramka po stronie przycisków przed
     // strefą HUD (po stronie gałki — przed gałką). b: 0 w środku pola → 1 od ok. 18 m od linii.
-    const b = gladko((Math.abs(bx) - (HX - 32)) / 14);
+    const b = this.mala ? gladko((Math.abs(bx) - HX * 0.4) / (HX * 0.35)) : gladko((Math.abs(bx) - (HX - 32)) / 14);
+    if (this.mala) { // małe boisko: kamera z galerii / podestu po stronie ławek, panorama wzdłuż linii, kadr dociągnięty przy bramce
+      const k = this.mala, H = k.wys + (k.wysPrzyBramce - k.wys) * b, D = k.odl + (k.odlPrzyBramce - k.odl) * b, fov = k.fovPoz + (k.fovPrzyBramce - k.fovPoz) * b;
+      const polSzer = Math.tan((fov * Math.PI) / 360) * this.aspekt * Math.hypot(D, H);
+      const cx = kl(bx + kl(s.vPilki[0] * 0.2, -2, 2), -Math.max(0, HX - polSzer * 0.6), Math.max(0, HX - polSzer * 0.6)); this.fx = cx;
+      return { rodzaj: "tv", poz: [cx, H, this.bok * D], cel: [cx, 0, -this.bok * 1.5 + kl(bz * 0.25, -3, 3)], fov };
+    }
     // N2 @0:24: kamera bliżej i niżej, szerszy obiektyw (perspektywa pola karnego, daleka linia i trybuna w kadrze), nachylenie ok. 25°
     const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H = 15.5 + 18.5 * b;
     const polSzer = Math.tan((FOV_H * Math.PI) / 360) * Math.hypot(D, H); // połowa szerokości kadru na wysokości celu

@@ -3315,6 +3315,7 @@ async function sekcja141Mecz3DDeterminizm() {
   const K = await import("../mecz3d/kontrole");
   for (const [w, o] of K.kontrolaDeterminizmu(swiatMenedzera(), ustawZiarno)) ok(w, o);
   for (const [w, o] of K.kontrolaMigawki(swiatMenedzera(), ustawZiarno)) ok(w, o);
+  for (const [w, o] of K.kontrolaHali(swiatMenedzera(), ustawZiarno)) ok(w, o); // jeden pipeline: hala 5 na 5 tym samym rdzeniem
   const rdzen = fs.readdirSync(path.join(GRA, "src/ui/mecz3d/rdzen")).map((f) => czytaj("src/ui/mecz3d/rdzen/" + f)).join("\n");
   ok(!/Math\.random\(/.test(rdzen), "rdzeń meczu 3D nie woła Math.random (losowość z ziarna: rdzen/los.ts)");
 }

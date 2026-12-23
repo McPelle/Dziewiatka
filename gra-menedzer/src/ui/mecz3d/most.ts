@@ -88,7 +88,8 @@ export function aiSedziow(s: StanGry, m: MeczLive) {
 
 export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean } = {}) {
   return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny, ai: o.ai ?? ((o.aiSesji6 ?? true) ? aiSesji6(s, m, o.graczSd) : undefined), // AI zawodnika sesji 6 domyślnie (laboratorium 200 meczów w normie); AI rdzenia — podkład i zapas
-    aiSedziow: o.aiSedziow ?? (o.sedziowie ? aiSedziow(s, m) : undefined), rozegranieRoznego: o.rozegranieRoznego ?? rozegranieRoznegoMeczu(s, m) });
+    aiSedziow: o.aiSedziow ?? (o.sedziowie ? aiSedziow(s, m) : undefined), rozegranieRoznego: o.rozegranieRoznego ?? rozegranieRoznegoMeczu(s, m),
+    ...(o.dyscyplina ? { dyscyplina: o.dyscyplina } : {}), ...(o.podloze ? { podloze: o.podloze } : {}) });
 }
 
 /** Rożny krótko wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego, G6-30) — deterministycznie z klucza zagrania. */
