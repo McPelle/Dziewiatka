@@ -839,3 +839,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** UI taktyki — kilka linii z portu
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24i — port P33 z agent-ifab-2117 (83bc17848): plan trenera AI na rywala
+- **Zrobione:** cherry-pick -n 83bc17848: karuzelaTrenerska/planMeczu.ts (nowy), formacja.ts, sezon.ts
+- **Źródło:** autor portowanego kodu: sesja agent-ifab-2117
+- **Model gry:** MODEL: korekta nastawienia (ifab: A/B 3300 meczów — gole 2,878 / 2,880)
+- **Ryzyka:** zmiana nastawienia AI we wszystkich meczach — rozkład goli wg pomiaru ifab bez zmian
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
