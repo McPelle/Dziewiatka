@@ -18,6 +18,7 @@ import { wymaganaLicencja, type Licencja } from "../licencje";
 import { TYMCZASOWY_TRENER_DNI, kolejkiZDni } from "../uprawnieniaTrenera"; // P112
 import { losInt, szansa, wybierz } from "../losuj";
 import type { Klub, StanGry } from "../types";
+import { wLidze } from "../audyt2026/ligi"; // odmiana nazwy ligi (miejscownik)
 import { RANGA_LIC, stanKaruzeli, wiad, wariant } from "./stan";
 import { dopLigi } from "../generatorAwansowSpadkow/tekst"; // dopełniacz nazwy ligi („dla Betclic 1. Ligi”)
 import { notujZmianeTrenera } from "../kronikaSwiata/stan"; // punkt 43: kronika żywego świata (1.13) widzi też trenerów tymczasowych

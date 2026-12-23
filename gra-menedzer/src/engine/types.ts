@@ -408,6 +408,8 @@ export interface Historia {
   wynik: "awans" | "spadek" | "utrzymanie" | "mistrz";
   puchar?: "region" | "glowny"; // zdobyty puchar w tym sezonie
   wyroznienia?: string[]; // indywidualne nagrody Twoich zawodników (król strzelców, jedenastka itd.)
+  pozycje?: number[]; // punkt 194: miejsce w tabeli po każdej kolejce (engine/pozycjeSezonu)
+  druzyn?: number; // liczba drużyn w lidze (skala wykresu przebiegu)
 }
 
 /** Trofeum zespołowe w historii klubu / gablocie trenera (engine/nagrody.ts; katalog i źródła: data/nagrodyCentralne.ts, data/nagrodyZpn.ts). */
@@ -603,6 +605,8 @@ export interface StanGry {
   kartyKolekcja?: import("./karty").StanKart; // karty kolekcjonerskie: zdobyte karty specjalne
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   frekwencjaSezonu?: { sezon: number; klubId: string; suma: number; mecze: number }; // średnia frekwencja ligowa u siebie (klub gracza, bieżący sezon) — popyt sklepu kibica
+  finansowanie?: import("./finansowanie").StanFinansowania; // P88 (2.1.22): kredyty, pożyczka właściciela, faktoring praw TV klubu gracza
+  rankingEsa?: { sezon: number; kolejnosc: string[] }[]; // P84 (2.1.22): kolejność końcowa Ekstraklasy z 5 ostatnich sezonów (ranking historyczny praw TV)
   ksiega?: import("./ksiegaFinansow/typy").StanKsiegi; // księga operacji finansowych: sumy kategorii sezonu (gracz + kluby jego ligi), kasa co tydzień, historia sezonów (engine/ksiegaFinansow)
   kmsOgloszono?: number; // 2.1.20 P98: rok ostatniego ogłoszenia uczestników KMŚ
   zmianyWlascicieli?: import("./zmianaWlasciciela").ZmianaWlasciciela[]; // 2.1.20 P85: sprzedaże klubów (gracz i AI)
@@ -711,6 +715,8 @@ export interface StanGry {
   wiadomosciWazne?: Wiadomosc[]; // archiwum ważnych wiadomości (engine/skrzynka.ts) — przypinane na Pulpicie
   oferty: Oferta[];
   historia: Historia[];
+  migracjaAgentow?: number; // G2-B: jednorazowe uzupełnienie agentów starego zapisu (ui/zapis) — wykonane
+  pozycjeSezonu?: import("./pozycjeSezonu").PozycjeSezonu; // punkt 194: przebieg bieżącego sezonu (miejsce po kolejkach)
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)
   karieryWersja?: number; // wersja bazy prawdziwych karier, z którą zsynchronizowano zapis
   xiKolejki?: XIKolejki; // najlepsza jedenastka ostatniej kolejki (Twoja liga)

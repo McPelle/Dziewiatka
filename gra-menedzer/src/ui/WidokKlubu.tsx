@@ -1,3 +1,4 @@
+import { POZIOMY_CEN, prognozaBiletow } from "../engine/prognozaBiletow"; // P86
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { grafika3D } from "./leniwe/grafika";
@@ -142,7 +143,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     ] as const).map(([e, v], i) => (
                       <View key={e} style={[{ flex: 1, alignItems: "center", paddingVertical: 9, borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.08)" }, kaskada(i + 1, 50)]}>
                         <Text style={{ color: i === 0 ? M.akcent : K.tekst, fontSize: 16, fontWeight: "900" }} numberOfLines={1}>{v}</Text>
-                        <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }} numberOfLines={1}>{e}</Text>
+                        <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }} numberOfLines={1}>{e}</Text>
                       </View>
                     ))}
                   </View>
@@ -352,7 +353,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <Text style={st.naglowek}>🎟 Bilety i karnety</Text>
                   <Text style={[st.maly, { marginBottom: 4 }]}>Cena biletu — drożej = większy wpływ z głowy, ale mniej kibiców na trybunach.</Text>
                   <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>
-                    {([["Tani", 0.7], ["Normalny", 1], ["Drożej", 1.3], ["Premium", 1.6]] as [string, number][]).map(([et, v]) => {
+                    {POZIOMY_CEN.map(([et, v]) => { // P86: te same poziomy co prognoza
                       const akt = Math.abs((s.cenaBiletu ?? 1) - v) < 0.01;
                       return (
                         <Pressable key={et} style={[st.przyciskMaly, { backgroundColor: akt ? M.akcent : K.karta }]} onPress={() => akcja(() => { s.cenaBiletu = v; return null; })}>
@@ -361,6 +362,18 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                       );
                     })}
                   </View>
+                  {(() => { const pb = prognozaBiletow(s); if (!pb) return null; const naj = pb.wiersze.reduce((a, b) => (b.wplyw > a.wplyw ? b : a)); // P86: prognoza na najbliższy mecz u siebie (ten sam model co rozliczenie)
+                    return (
+                      <View style={{ marginTop: 8 }} accessibilityLabel="Prognoza biletów">
+                        <Text style={st.maly}>Prognoza na mecz z {s.kluby[pb.rywal]?.nazwa ?? "rywalem"} ({pb.kolejka + 1}. kolejka){pb.derby ? " · derby — kibice mniej patrzą na cenę" : pb.elastycznosc > 1 ? " · słaba forma — kibice bardziej patrzą na cenę" : ""}:</Text>
+                        {pb.wiersze.map((w) => (
+                          <View key={w.et} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 2 }]}>
+                            <Text style={[st.maly, { width: 124, color: Math.abs((s.cenaBiletu ?? 1) - POZIOMY_CEN.find((x) => x[0] === w.et)![1]) < 0.01 ? M.akcent : K.tekst }]}>{w.et} · {w.cena} zł</Text>
+                            <Text style={[st.maly, { flex: 1, textAlign: "right" }]}>{w.widzowie.toLocaleString("pl-PL")} widzów</Text>
+                            <Text style={[st.maly, { width: 96, textAlign: "right", color: w === naj ? K.zielony : K.tekst }]}>{w.wplyw.toLocaleString("pl-PL")} zł</Text>
+                          </View>))}
+                        <Text style={[st.maly, { fontSize: 10.5, color: K.szary }]}>Wpływ z bramki bez pogody, nastroju kibiców i terminu meczu — te liczą się w dniu meczu. Wyższa cena obniża też zaufanie kibiców. Elastyczność ceny: model gry.</Text>
+                      </View>); })()}
                   <Text style={[st.maly, { marginTop: 8, marginBottom: 4 }]}>Karnety (% pojemności) — wpłata z góry na start sezonu + pewna frekwencja.</Text>
                   <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>
                     {([["Brak", 0], ["15%", 0.15], ["30%", 0.30], ["45%", 0.45]] as [string, number][]).map(([et, v]) => {

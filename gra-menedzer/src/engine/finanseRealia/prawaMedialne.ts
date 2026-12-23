@@ -7,6 +7,7 @@
 import type { StanGry } from "../types";
 import { tabelaLigi } from "../swiat";
 import { PRAWA_TV } from "../generatorFinansow/stawki";
+import { podzialEsa } from "../prawaMedialne";
 
 export const PULA_TV_ESA = 301_000_000;
 export const PODZIAL_ESA = { rowno: 0.5, miejsce: 0.335, ranking: 0.14 } as const;
@@ -16,6 +17,11 @@ export interface UdzialTV { klubId: string; rowno: number; miejsce: number; rank
 export function podzialPuliTV(s: StanGry, poziom: number): UdzialTV[] {
   const liga = s.ligi[poziom - 1]; if (!liga) return [];
   const ids = liga.kluby, n = ids.length || 1;
+  if (poziom === 1 && n > 0) {
+    // 2.1.19: Ekstraklasa — jedno źródło z sesji 2 (engine/prawaMedialne: budżet ESA 2026/27, ranking historyczny z archiwum)
+    const esa = podzialEsa(s);
+    if (esa.size) return ids.map((id) => { const c = esa.get(id); return c ? { klubId: id, rowno: c.rowna, miejsce: c.wyniki, ranking: c.historia, razem: c.razem, msc: c.miejsce } : { klubId: id, rowno: 0, miejsce: 0, ranking: 0, razem: PRAWA_TV[0] ?? 0, msc: n }; });
+  }
   if (poziom === 1) {
     const tab = tabelaLigi(s, liga);
     const sumR = ids.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;

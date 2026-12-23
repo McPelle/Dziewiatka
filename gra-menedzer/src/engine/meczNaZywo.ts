@@ -47,6 +47,7 @@ import { kartkiLive, kolejkaSerii, kontrTaktykaLive, mnoznikiLive, poStracieLive
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
+import { zapiszMinutePowtorki } from "./powtorkaMeczu"; // 2.1.22 (sesja 2, P50): hak powtórki
 import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
@@ -921,6 +922,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   // trybuny: reakcje na gole, przerwa, końcówka, protest, doping (dane/szablony), po ostatnim gwizdku — engine/generatorKibicow
   if (m.oczy) sledzOczu(s, m, minTxt); // 2.0.3: nota na żywo i kluczowe momenty śledzonego zawodnika
   if (m.tlo) return gol; // mecz tła: bez relacji pogody, ławki i trybun
+  try { zapiszMinutePowtorki(m, m.sekwencja); } catch { /* 2.1.22 (sesja 2, P50): tor piłki do powtórki — nie zatrzymuje meczu */ }
   for (const k of realizmMinuty(s, m, m.koniec ? "FT" : tekstMinuty(m))) m.komentarz.unshift(k); // pogoda, sędziowie, ławka (engine/realizmMeczu)
   for (const w of kibiceNaMinute(s, m)) m.komentarz.unshift({ min: m.koniec ? "FT" : tekstMinuty(m), typ: "kibice", tekst: w.tekst });
   return gol;

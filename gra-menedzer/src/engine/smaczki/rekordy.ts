@@ -11,6 +11,7 @@ import { zarejestrujSmaczek, type KontekstDnia, type KontekstOsoby } from "./rej
 import type { KlubS, OsobaS, RekordKlubu } from "./typy";
 import { dorobekWKlubie } from "../koniecKariery/ceremonia";
 import { odm } from "../losuj";
+import { klubP } from "../generatorRozmow/odmiana";
 
 const PROGI_MECZE = [50, 100, 150, 200, 250, 300, 400, 500];
 const PROGI_GOLE = [10, 25, 50, 100, 150, 200];
@@ -79,7 +80,7 @@ export function rekordyKlubu(s: StanGry, klubId: string, ks: KlubS, c: KontekstD
     const o = n.zid ? st.osoby[n.zid] : undefined; const z = n.zid ? s.zawodnicy[n.zid] : undefined;
     if (o && z) {
       const wart = mniej || n.kod === "najstarszyStrzelec" ? `${n.wartosc} lat` : String(n.wartosc);
-      logS(s, o, "rekordy", "🏛", tekstS(s, "rekord_klubu", `${n.zid}|${n.kod}|${n.wartosc}`, slotyOsoby(z, { opis: `${n.opis.toLowerCase()} — ${wart}`, poprzedni: `${stary.kto} (${stary.wartosc})`, klubP: k.nazwa })), 3);
+      logS(s, o, "rekordy", "🏛", tekstS(s, "rekord_klubu", `${n.zid}|${n.kod}|${n.wartosc}`, slotyOsoby(z, { opis: `${n.opis.toLowerCase()} — ${wart}`, poprzedni: `${stary.kto} (${stary.wartosc})`, klubP: klubP(k.nazwa, k.miasto, "Ms", false) ?? k.nazwa /* pkt 47: „w Hutniku Kraków” (bramka LanguageTool) */ })), 3);
       zastosujSkutki(s, z, o, { morale: 5, pop: 4 }, c.iso, "rekordy");
     }
   }

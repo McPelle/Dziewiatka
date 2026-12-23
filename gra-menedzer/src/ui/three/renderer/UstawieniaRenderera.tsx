@@ -37,7 +37,7 @@ export function UstawieniaRenderera() {
         {OPCJE.map((o) => (
           <Pressable key={o.v} accessibilityRole="button" accessibilityState={{ selected: ust === o.v }} onPress={() => { ustawUstawienieRenderera(o.v); setUst(o.v); }}
             style={{ flex: 1, minHeight: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: ust === o.v ? K.zielony : K.karta2 }}>
-            <Text style={[st.tekst, { fontSize: 13, color: ust === o.v ? "#fff" : undefined }]}>{o.t}</Text>
+            <Text style={[st.tekst, { fontSize: 13, color: ust === o.v ? "#0b1a10" : undefined }]}>{o.t}</Text>
           </Pressable>
         ))}
       </View>

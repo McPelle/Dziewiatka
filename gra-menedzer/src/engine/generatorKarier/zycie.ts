@@ -65,7 +65,7 @@ export const OPIS_ZYCIA: Record<string, (z: Zawodnik, arg?: string) => string> =
   prawoJazdy: () => "zdał egzamin na prawo jazdy (za drugim podejściem)",
   matura: () => "zdał maturę",
   uefaC: () => "zrobił kurs trenerski UEFA C",
-  dziadek: () => "na mecz pierwszy raz przyjechał dziadek — występ zadedykował jemu",
+  dziadek: () => "na mecz pierwszy raz przyjechał dziadek — występ zadedykował właśnie jemu",
   wyroznienie: () => "dostał wyróżnienie dla sportowca roku w rodzinnej gminie",
   weseleBrata: () => "wesele brata w weekend — w poniedziałek trening był ciężki",
 };

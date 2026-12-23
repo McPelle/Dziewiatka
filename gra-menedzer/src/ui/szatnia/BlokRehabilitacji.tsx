@@ -21,8 +21,8 @@ export function BlokRehabilitacji({ s, zid, styl }: { s: StanGry; zid: string; s
       {o.decyduje && pierwsza ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
           {(o.ciezki ? ["operacja", "zachowawcza"] : ["pelna", "szybka"]).map((d) => (
-            <Pressable key={d} accessibilityRole="button" onPress={() => akcja(() => wybierzRehabilitacje(s, zid, d as never))} style={[st.przyciskMaly, { marginBottom: 0 }]}>
-              <Text style={st.przyciskMalyTekst}>{NAZWA[d]}{(d === "szybka" || d === "zachowawcza") && o.skrotDni ? ` (−${o.skrotDni} dni, większe ryzyko nawrotu)` : ""}</Text>
+            <Pressable key={d} accessibilityRole="button" onPress={() => akcja(() => wybierzRehabilitacje(s, zid, d as never))} style={[st.przyciskMaly, { marginBottom: 0, maxWidth: "100%" }]}>{/* SE2: długi opis zawija się w przycisku zamiast wyjść poza kartę */}
+              <Text style={[st.przyciskMalyTekst, { flexShrink: 1 }]}>{NAZWA[d]}{(d === "szybka" || d === "zachowawcza") && o.skrotDni ? ` (−${o.skrotDni} dni, większe ryzyko nawrotu)` : ""}</Text>
             </Pressable>))}
         </View>) : null}
       {o.decyduje && !o.spec ? (

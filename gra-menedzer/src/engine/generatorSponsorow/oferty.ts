@@ -15,6 +15,7 @@ import type { Barter, KodBranzy, OfertaSponsora, RodzajBarteru, SzczebelSponsors
 import { imieINazwisko } from "../odmiana";
 import { wlascicielKlubu } from "../generatorFinansow/budzet";
 import { mnoznikGranicyUlgi, opisUlgi, podatekSponsora, podstawaUlgi, ulgaSponsora } from "../finanseRealia/ulga";
+import { niedzialaDlaZysku } from "../dotacjeIUlgi"; // P91
 
 const MAPA_LOKALNYCH: Record<string, KodBranzy> = {
   piekarnia: "piekarnia", transport: "logistyka", stolarstwo: "meble", budowlanka: "budownictwo", motoryzacja: "motoryzacja", rolnictwo: "rolnictwo",
@@ -127,7 +128,8 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   let opis = "";
   if (zrodlo === "gmina") {
     nazwa = `Gmina ${k.miasto}`; firma = `Urząd Gminy ${k.miasto}`; branza = "samorzad";
-    opis = "dotacja celowa z otwartego konkursu ofert na rozwój sportu (logo gminy na koszulce, rozliczenie dotacji po sezonie)";
+    opis = niedzialaDlaZysku(k) ? "dotacja celowa z otwartego konkursu ofert na rozwój sportu (logo gminy na koszulce, rozliczenie dotacji po sezonie)"
+      : "umowa promocyjna miasta (zakup usług reklamowych) — dotację celową gmina daje tylko klubowi niedziałającemu dla zysku (art. 28 ust. 1 ustawy o sporcie)"; // P91
   } else if (lokalny && typ !== "producent" && typ !== "techniczny" && !["bukmacher", "medialny", "napoje", "medyczny", "finansowy", "akademia"].includes(typ)) {
     const f = firmaLokalna(s.mojKlub, typ, klucz);
     if (zrodlo === "bylyZawodnik") {

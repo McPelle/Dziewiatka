@@ -64,7 +64,7 @@ export const PROFIL_KLUCZE = [
   "akademiaKlubu", "meczeJun", "rezerwyKlubu", "niedostepni", "extranet", "okresyArchiwum", "archiwumMeczow", "relacjaPuchar",
   // skrzynka, prasa, zarząd, kibice
   "wiadomosci", "wiadomosciWazne", "raportyDni", "prasa", "social", "zarzad", "cel", "celDlugo", "celPodniesiony", "budzetSezonu",
-  "zaufanieKibicow", "fetaSezon", "fetaPoPrzelomie", "magazynSezon", "historia",
+  "zaufanieKibicow", "fetaSezon", "fetaPoPrzelomie", "magazynSezon", "historia", "pozycjeSezonu", // punkt 194: przebieg sezonu klubu menedżera
   // transfery i skauting
   "oferty", "negocjacje", "obserwowani", "odkryci", "raportySkauta", "skauting", "misjeSkautow", "rynekTr",
   // klub: finanse, obiekty, sprawy
@@ -72,7 +72,7 @@ export const PROFIL_KLUCZE = [
   "widzowieOstatniDom", "ostatnieZabezpieczenie", "sektorGosciProcent", "opiniaPolicji", "zgloszenie", "ekonomia",
   "frekwencjaSezonu", "sklepKlubowy", "sklepKibica", "murawa", "osrodek", "wydzial", "przetarg", "budowy", "europa",
   "kwalifikacjaPP", "barazeGracza", "statyLigowe", "xiKolejki", "xiHistoria", "kartyKolekcja", "poprawki", "lista2Reszta",
-  "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy",
+  "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy", "finansowanie", // P88: kredyty i pożyczki klubu menedżera
   // łatka 1.14 (audyt 45, pkt 40): księga finansów i wskaźnik kosztów kadry UEFA dotyczą klubu menedżera — każdy ma własne
   "ksiega", "uefaKoszty", "uefaKal", "zmianyWlascicieli", "kmsOgloszono",
 ] as const;

@@ -10,6 +10,7 @@
 //   niespełnione kryterium bezpieczeństwa (np. za każdy mecz u siebie) — tu tylko jako opis w nadzorze.
 // • Lechia Gdańsk 2025/26 — licencja z nadzorem finansowym i 5 pkt ujemnymi za zaległości (przykład środka kontroli).
 // Procedura licencji na WYŻSZY szczebel (awans, pojemność stadionu, stadion zastępczy) jest w engine/licencjaKlubu.ts.
+import { brakKapitalu } from "../finansowanie"; // P88
 import { minPojemnoscLicencji, pojemnoscMeczowa } from "../licencjaKlubu";
 import { wymaganaLicencja } from "../licencje";
 import { KASA_START } from "../generatorFinansow/stawki";
@@ -77,6 +78,7 @@ export function brakiLicencyjne(s: StanGry): { infra: string[]; fin: string[]; p
   if (s.murawa?.klubId === k.id) for (const b of brakiMurawy(s.murawa, k.poziom, s.murawa.pamiec.ostatniNr)) if (!(b.startsWith("podgrzewana murawa") && infra.some((x) => x.includes("podgrzewana")))) infra.push(b); // engine/murawa: wymiary, nawierzchnia, podgrzewanie z protokołem i okresem obowiązkowym
   if (k.kasa < 0) fin.push(`ujemne saldo klubu (${Math.round(k.kasa).toLocaleString("pl-PL")} zł) — brak zaświadczeń o niezaleganiu`);
   if ((wydzial(s).zaleglosci ?? 0) > 0) fin.push("zaległości wobec zawodników");
+  { const kw = brakKapitalu(s); if (kw) fin.push(kw); } // P88: zasada kapitału własnego netto (kredyty i faktoring obniżają, pożyczka podporządkowana właściciela nie)
   const wym = wymaganaLicencja(k.poziom, s.ligi[k.poziom - 1]?.nazwa, s.sciezka);
   if ((RANGA_LIC[s.trenerLicencja ?? "C"] ?? 0) < (RANGA_LIC[wym] ?? 0)) personel.push(`pierwszy trener bez licencji UEFA ${wym === "PRO" ? "Pro" : wym}`);
   if (s.personel?.klubId === s.mojKlub) for (const b of s.personel.brakiLicencji ?? []) if (!personel.includes(b)) personel.push(b); // kryteria personalne sztabu i personelu (generatorSztabu: lekarz, SLO, bezpieczeństwo, rzecznik, koordynator, licencje asystentów)

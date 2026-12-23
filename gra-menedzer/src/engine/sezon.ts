@@ -3,6 +3,7 @@ import { znacznikMeczu } from "./znacznikLosu"; // 2.1.18: testy parytetu krok w
 import { zapewnijDna } from "./dna";
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { wplywStylu } from "./kreatorMenedzera";
+import { przebiegDoHistorii, zapiszPozycjeKolejki } from "./pozycjeSezonu"; // punkt 194
 import { kadraProtokolu } from "./zmiany"; // 2.1.22: minimum kadry AI = pełny protokół
 import { zapiszPrzelozenie } from "./przelozeniaMeczow"; // P95
 import { opisRaportu, raportTransferowy } from "./raportTransferowy";
@@ -33,6 +34,11 @@ import { nowaNazwaSponsora, rozliczRatySponsorow, wzbogacOferty, zaliczkaPrzyPod
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
+import { mnoznikTerminuNaFrekwencje, terminNadawcy } from "./terminyTV"; // P87
+import { zapiszRankingEsa } from "./prawaMedialne"; // P84
+import { rozliczFinansowanieKolejki } from "./finansowanie"; // P88
+import { rozliczPodatekNieruchomosci } from "./podatekNieruchomosci"; // punkt 108
+import { rozliczDotacjeSezonu } from "./dotacjeIUlgi"; // P91
 import { oknoWDniu } from "./generatorRynku/okna";
 import { wolnoRejestrowac, zakazRejestracji } from "./nadzorFinansowy";
 import { sezonKontraktow } from "./kontrakty";
@@ -1290,14 +1296,17 @@ export function zagrajKolejke(s: StanGry) {
       // Termin/pora meczu: przy reflektorach (oświetlenie + szczebel transmisyjny) mecz u siebie bywa wieczorną
       // transmisją — prime time podkręca atmosferę i daje premię TV; zimą najniższe klasy grają na orliku/w hali.
       let terminWieczorny = false;
-      if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && (derbyNazwa ? szansa(0.6) : szansa(0.22))) terminWieczorny = true;
+      const tvT = terminNadawcy(s, dom); // P87: termin z nadawcą TV zamiast losowego „prime time” — ta sama godzina co w kalendarzu i oprawie
+      if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && tvT && Number(tvT.godz.slice(0, 2)) >= 18) terminWieczorny = true;
       if (moj && kd.id === s.mojKlub && !maOswietlenie(kd) && kd.poziom <= 3 && szansa(0.3)) wiadomosc(s, `🕒 Brak masztów oświetleniowych — mecz w terminie popołudniowym (transmisje wolą prime time). Rozważ inwestycję w oświetlenie.`);
       if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę ${wMiejscowosci(kd.miasto)} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
-      // łatka 2.1.19 (P86, P87): popyt zależny od ceny i kontekstu meczu; w ligach centralnych godzina ustalona przez nadawcę
-      const godzTV = kd.poziom <= 3 ? (() => { try { const d = dataMeczuKolejki(s, liga.terminarz.length, r, kalendarzSzczebla(liga.nazwa, kd.poziom)); return { ...godzinaMeczu(s, kd.id, r, d), mies: d.getMonth() + 1 }; } catch { return undefined; } })() : undefined;
-      const kontPopytu = { derby: !!derbyNazwa, pogoda: pog.frek, godz: godzTV?.godz };
+      // łatka 2.1.19 (P86, P87): popyt zależny od ceny i kontekstu meczu; w ligach centralnych godzina ustalona przez nadawcę.
+      // Jeden mnożnik pory: termin nadawcy (sesja 2: także piątek), a bez niego — godzina z terminarza szczebla.
+      const godzTV = kd.poziom <= 3 && !tvT ? (() => { try { const d = dataMeczuKolejki(s, liga.terminarz.length, r, kalendarzSzczebla(liga.nazwa, kd.poziom)); return { ...godzinaMeczu(s, kd.id, r, d), mies: d.getMonth() + 1 }; } catch { return undefined; } })() : undefined;
+      const kontPopytu = { derby: !!derbyNazwa, pogoda: pog.frek, godz: tvT?.godz ?? godzTV?.godz };
       let widzowie = frekwencja(s, dom, gosc, bonusFrek, kontPopytu);
-      if (godzTV) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * mnoznikGodzinyTV(kd.poziom, godzTV.godz, godzTV.mies)));
+      if (tvT) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * mnoznikTerminuNaFrekwencje(tvT, dataGry(s).getMonth() + 1))); // P87 (MODEL): piątek wieczorem, późny mecz zimą
+      else if (godzTV) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * mnoznikGodzinyTV(kd.poziom, godzTV.godz, godzTV.mies)));
       if (profK.frekwencja !== 1) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * profK.frekwencja)); // łatka 1.9: mobilizacja kibiców (zgoda, sojusz, kosa)
       // Dobra passa gospodarza przyciąga kibiców (do +12% przy serii 4+), zła lekko zniechęca.
       { const se = kd.seria ?? 0; if (se > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.12, se * 0.03))); else if (se <= -3) widzowie = Math.round(widzowie * 0.93); }
@@ -1614,6 +1623,7 @@ export function zagrajKolejke(s: StanGry) {
   tydzien(s);
   uzgodnij(s, "inne", "tydzien-koniec");
   s.kolejka++;
+  zapiszPozycjeKolejki(s); // punkt 194: miejsce klubu gracza po kolejce (wykres przebiegu sezonu w historii kariery)
   trenerzyWTrakcie(s); // karuzela trenerska: zwolnienia rywali za słabe wyniki w trakcie sezonu
   { const h = Math.ceil(ileKolejek(s) / 2); serwisKolejki(s, s.kolejka - 1, s.kolejka - 1 === 1 || s.kolejka - 1 === h); } // wiadomości z kraju
   zakonczMisjeJesliCzas(s); // skaut mógł właśnie wrócić z misji
@@ -1768,7 +1778,9 @@ function treningMn(freq: number): number {
 // Przychody z praw TV/transmisji na sezon wg szczebla (tylko ligi profesjonalne; niżej amatorzy bez TV).
 // (PRAWA_TV — generatorFinansow/stawki.ts)
 
-// Prawa TV: podział puli wg szczebla — jedna funkcja dla AI i gracza (finanseRealia/prawaMedialne.ts, łatka 2.1.19 P84).
+// P84: prawa TV Ekstraklasy — wspólny moduł engine/prawaMedialne (komunikat ESA 2026/27: pula 290 mln zł, 50% po równo,
+// 33,5% wyniki sezonu, 14% ranking historyczny z archiwum 5 sezonów; 2,5% Młodzieżowiec 2.0 — engine/mlodziezowiec20);
+// finanseRealia/podzialPuliTV korzysta z tego samego podziału (jedna funkcja dla AI i gracza).
 function tvEkstraklasy(s: StanGry): Map<string, number> {
   const out = new Map<string, number>(); for (const x of podzialPuliTV(s, 1)) out.set(x.klubId, x.razem); return out;
 }
@@ -1795,6 +1807,8 @@ function tydzien(s: StanGry) {
     { const tvK = k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0); obslugaFinansowania(s, k, kolejek, tvK); umowaDotacji(s, k); }
     if (k.id !== s.mojKlub) continue;
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
+    try { for (const w of rozliczFinansowanieKolejki(s, (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek)) wiadomosc(s, w); } catch { /* P88: raty kredytu i faktoring praw TV */ }
+    try { for (const w of rozliczPodatekNieruchomosci(s)) wiadomosc(s, w); } catch { /* punkt 108: podatek od nieruchomości za własny obiekt */ }
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     k.kasa -= kosztZapisowKolejki(s, k); // 2.1.9: świadczenia z umów (mieszkanie, samochód, praca u sponsora) i umowy szkoleniowe — razem z pensjami
@@ -2512,6 +2526,8 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 }
 
 export function nowySezon(s: StanGry) {
+  try { zapiszRankingEsa(s); } catch { /* P84: kolejność końcowa Ekstraklasy do rankingu historycznego praw TV */ }
+  try { /* 2.1.19: bez podwójnego zwrotu — umowę dotacji rozlicza finanseRealia (przelomRealiow) */ if (!s.karieraZawodnika && !(s.kluby[s.mojKlub] as { finR?: { dotacja?: { sezon?: number } } } | undefined)?.finR?.dotacja) for (const w of rozliczDotacjeSezonu(s)) wiadomosc(s, w); } catch { /* P91: rozliczenie dotacji gminy (ustawa o sporcie art. 28, finanse publiczne art. 252) */ }
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
@@ -3016,7 +3032,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const pucharWynik = s.puchar?.zdobywcaGlowny === s.mojKlub || s.puchar?.zdobywcaGlowny === mojaNazwa ? "glowny" : s.puchar?.zdobywcaRegion === s.mojKlub || s.puchar?.zdobywcaRegion === mojaNazwa ? "region" : undefined;
   const moiLaury: string[] = [];
   { const mojeTrofea = trofeaKoncaSezonu(s, tabele); for (const t of mojeTrofea) if (!s.zwolniony) wiadomosc(s, `🏆 Do gabloty: ${t.nazwa} (${t.rozgrywki}, ${sezonNagrody(s.sezon)})${t.medal ? ` — ${t.medal === "zloty" ? "złote" : t.medal === "srebrny" ? "srebrne" : "brązowe"} medale dla zawodników` : ""}.`); }
-  const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury };
+  const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury, ...przebiegDoHistorii(s, stara) };
   if (!s.zwolniony) s.historia.push(wpisHist); // SIL-043: zwolniony trener nie dopisuje sezonu klubu do swojej historii
   { const tw = trenerOtwarty(s); if (tw) { if (mojeMiejsce === 1) tw.tytuly++; if (nowyPoziom < mojPoziom) tw.awanse++; if (nowyPoziom > mojPoziom) tw.spadki++; } }
   // Dotacja samorządu po awansie: miasto/gmina świętuje sukces jednorazowym zastrzykiem do budżetu (realne w PL).

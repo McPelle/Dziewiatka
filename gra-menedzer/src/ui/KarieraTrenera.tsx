@@ -26,6 +26,7 @@ import { gablotaTrenera } from "../engine/nagrody";
 import { zMiejscowosci } from "../engine/audyt2026/miejsce";
 import { zKlubem } from "../engine/odmiana";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { PrzebiegSezonu } from "./historia/PrzebiegSezonu"; // punkt 194
 import { komunikat } from "./okna";
 
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
@@ -182,6 +183,14 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
               <Pressable style={[st.przyciskMaly, { marginTop: 8, justifyContent: "center" }]} onPress={() => setOkno("galeria")} accessibilityRole="button"><TekstZIkona tekst="🌟 Galeria Sław i katalog nagród" styl={st.przyciskMalyTekst} /></Pressable>
             </View>
 
+            {s.pozycjeSezonu?.miejsca.length && s.pozycjeSezonu.sezon === s.sezon ? (
+              <View style={{ marginTop: 18 }}>
+                <Text style={st.naglowek}>Przebieg sezonu {sezonTxt(s.sezon)} — miejsce po kolejkach</Text>
+                <Text style={st.maly}>{s.pozycjeSezonu.liga}</Text>
+                <PrzebiegSezonu pozycje={s.pozycjeSezonu.miejsca} druzyn={s.pozycjeSezonu.druzyn} />
+              </View>
+            ) : null}
+
             {historia.length > 0 && (
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>Pozycja w tabeli — sezon po sezonie</Text>
@@ -193,9 +202,9 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                     const kol = h.wynik === "awans" || h.wynik === "mistrz" ? K.zielony : h.wynik === "spadek" ? K.czerwony : K.akcent;
                     return (
                       <View key={i} style={{ flex: 1, alignItems: "center" }}>
-                        <Text style={{ color: K.tekst, fontSize: 9 }}>{h.miejsce}.</Text>
+                        <Text style={{ color: K.tekst, fontSize: 10 }}>{h.miejsce}.</Text>
                         <View style={{ width: "80%", height: 80 * ocena, backgroundColor: kol, borderRadius: 3 }} />
-                        <Text style={{ color: K.szary, fontSize: 9 }}>{String(h.sezon).slice(2)}</Text>
+                        <Text style={{ color: K.szary, fontSize: 10 }}>{String(h.sezon).slice(2)}</Text>
                       </View>
                     );
                   })}
@@ -212,6 +221,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                         </Text>
                         <Text style={{ color: w.k, fontWeight: "800", fontSize: 13 }}>{w.t}</Text>
                       </View>
+                      {h.pozycje?.length ? <PrzebiegSezonu pozycje={h.pozycje} druzyn={h.druzyn ?? Math.max(...h.pozycje)} maly kolor={w.k} /> : null}
                       {h.puchar ? <Text style={[st.maly, { color: M.akcent }]}>🥇 Puchar {h.puchar === "glowny" ? "główny" : "regionalny"} zdobyty!</Text> : null}
                       {(h.wyroznienia ?? []).map((x, j) => <Text key={j} style={st.maly}>{x}</Text>)}
                     </View>

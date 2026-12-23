@@ -110,9 +110,9 @@ function Ludzie({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: () => void; on
                 <Pressable onPress={() => setOtw(otw === c.id ? null : c.id)} style={[st.wiersz, { gap: 10 }]}>
                   <Twarzyczka s={s} c={c} />
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <View style={[st.wiersz, { gap: 5 }]}><Ikona nazwa={IKONA_ROLI[c.rola]} rozmiar={15} /><Text style={[st.tekst, { fontWeight: "800", fontSize: 14.5, flexShrink: 1 }]} numberOfLines={1}>{c.imie} {c.nazwisko}</Text>{c.zTrenerem && <Ikona nazwa="osoby" rozmiar={14} kolor={K.zielony} />}</View>
-                    <View style={[st.wiersz, { gap: 6 }]}><Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={1}>{tytulOsoby(c, nr, wRoli.length)}{c.funkcje?.length ? ` + ${c.funkcje.length}` : ""}</Text><Gwiazdki wartosc={jakosc(c)} rozmiar={11} /></View>
-                    <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{nazwaKw(c.rola, c.kw)}{c.zadanie ? ` · ${DEF[c.rola].zadania.find((z) => z.kod === c.zadanie)?.nazwa ?? c.zadanie}` : ""}{c.staz ? ` · na stażu (${c.staz.gdzie}, ${odm(c.staz.dniZostalo, "dzień", "dni", "dni")})` : ""}{wRoli.length > 1 && nr === 0 ? ` · ${wRoli.length}/${limitRoli(k.poziom, c.rola)} etatów` : ""}</Text>
+                    <View style={[st.wiersz, { gap: 5 }]}><Ikona nazwa={IKONA_ROLI[c.rola]} rozmiar={15} /><Text style={[st.tekst, { fontWeight: "800", fontSize: 14.5, flexShrink: 1 }]} numberOfLines={2}>{c.imie} {c.nazwisko}</Text>{c.zTrenerem && <Ikona nazwa="osoby" rozmiar={14} kolor={K.zielony} />}</View>
+                    <View style={[st.wiersz, { gap: 6 }]}><Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={2}>{tytulOsoby(c, nr, wRoli.length)}{c.funkcje?.length ? ` + ${c.funkcje.length}` : ""}</Text><Gwiazdki wartosc={jakosc(c)} rozmiar={11} /></View>
+                    <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={2}>{nazwaKw(c.rola, c.kw)}{c.zadanie ? ` · ${DEF[c.rola].zadania.find((z) => z.kod === c.zadanie)?.nazwa ?? c.zadanie}` : ""}{c.staz ? ` · na stażu (${c.staz.gdzie}, ${odm(c.staz.dniZostalo, "dzień", "dni", "dni")})` : ""}{wRoli.length > 1 && nr === 0 ? ` · ${wRoli.length}/${limitRoli(k.poziom, c.rola)} etatów` : ""}</Text>
                   </View>
                   <View accessibilityLabel={`zadowolenie ${c.zadowolenie}`} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.zadowolenie >= 60 ? K.zielony : c.zadowolenie >= 30 ? M.akcent : K.czerwony }} />
                 </Pressable>
@@ -264,7 +264,7 @@ function Licencje({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           return (
             <View key={c.id} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]} numberOfLines={1}>{c.imie} {c.nazwisko} · {nazwaKw(c.rola, c.kw)}</Text>
+                <Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]} numberOfLines={2}>{c.imie} {c.nazwisko} · {nazwaKw(c.rola, c.kw)}</Text>
                 <Text style={[st.maly, { fontSize: 11.5 }]}>{c.kurs ? `📚 ${c.kurs.nazwa} — ${Math.ceil(c.kurs.dniZostalo / 7)} tyg.` : kr ? `następny: ${kr.nazwa}, ${kr.tygodnie} tyg., ${zl(kr.koszt)}` : "najwyższy stopień"}{DEF[c.rola].trener && c.licencjaOd != null ? ` · licencja ${licencjaWazna(c, s.sezon) ? `do ${c.licencjaOd + 3}` : "wygasła"} · doszkalanie ${c.doszkalanie ?? 0}/15 h` : ""}</Text>
               </View>
               {kr && !c.kurs && <Przycisk t="Wyślij" on={() => { info(wyslijNaKurs(s, c.id)); odswiez(); }} />}

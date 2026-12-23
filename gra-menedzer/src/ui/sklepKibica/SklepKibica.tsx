@@ -54,7 +54,7 @@ function Wykres({ dane }: { dane: { m: string; przychod: number; koszt: number }
         ))}
       </View>
       <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }}>
-        {dane.map((d) => <Text key={d.m} style={{ flex: 1, textAlign: "center", color: K.szary, fontSize: 9.5 }}>{MIES[Number(d.m.slice(5)) - 1]}</Text>)}
+        {dane.map((d) => <Text key={d.m} style={{ flex: 1, textAlign: "center", color: K.szary, fontSize: 10 }}>{MIES[Number(d.m.slice(5)) - 1]}</Text>)}
       </View>
       <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Niebieski — sprzedaż (najwyżej {zl(max)}), zielony — marża na towarze.</Text>
     </View>

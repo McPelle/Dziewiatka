@@ -48,6 +48,7 @@ import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
 import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
 import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka";
 import { AnalizaPrzerwy } from "./mecz/AnalizaPrzerwy"; // P48
+import { zapiszPowtorke } from "../engine/powtorkaMeczu"; // P50
 import { kluczSceny, przygotujWznowienie, przySchowaniuKarty, usunZapisSceny, zapiszScene } from "./magazyn/zapisMeczuKrok"; // 2.1.22 (sesja 2) // 2.1.22 (sesja 2)
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
@@ -447,9 +448,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
                 <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end" }}>
                   <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: g.tlo, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: g.akcent, opacity: 0.92 }}>
                     <Text style={{ color: g.akcent, fontWeight: "900", fontSize: 11, letterSpacing: 0.5 }}>{g.skrot}</Text>
-                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9, marginLeft: 5 }}>● NA ŻYWO</Text>
+                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, marginLeft: 5 }}>● NA ŻYWO</Text>
                   </View>
-                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5, fontWeight: "800" }}>{g.belka}</Text></View>}
+                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800" }}>{g.belka}</Text></View>}
                 </View>
               );
             })()}
@@ -458,7 +459,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!bez3D && !powt && !startTxt && prof.poziom !== "brak" && prof.poziom !== "amatorska" && m.realizm?.pogoda?.temp != null && ((m.polowa === 1 && m.min <= 4) || (m.polowa === 2 && m.min >= 46 && m.min <= 49)) && (
               <View pointerEvents="none" style={{ position: "absolute", top: 34, alignSelf: "center", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(8,14,24,0.78)", borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: m.realizm.pogoda.temp <= 0 ? "#8fc1ff" : m.realizm.pogoda.temp >= 28 ? "#ffa25a" : "#e8eef5" }}>
                 <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{m.realizm.pogoda.temp}°C</Text>
-                <Text style={{ color: "#c9d4e2", fontSize: 9.5, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
+                <Text style={{ color: "#c9d4e2", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
               </View>
             )}
             {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} s={s} />}
@@ -624,7 +625,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {ceremonia && m.puchar && (() => { const wD = m.karne?.zwyciezca ? m.karne.zwyciezca === "dom" : m.gd > m.gg; const zw = wD ? m.dom.klubId : m.gosc.klubId, fi = wD ? m.gosc.klubId : m.dom.klubId;
             return <Modal visible animationType="fade" onRequestClose={() => setCeremonia(false)}><CeremoniaPucharu3D s={s} zwyciezca={zw} finalista={fi} rodzaj={/Superpuchar UEFA/i.test(m.puchar.nazwa) ? "superpucharUefa" : /superpuchar/i.test(m.puchar.nazwa) ? "superpuchar" : "pp"} obiektNazwa={m.puchar.obiekt} wynik={`${m.gd}:${m.gg}${m.karne ? ` k. ${(m.karne.d.filter(Boolean).length)}:${m.karne.g.filter(Boolean).length}` : ""}`} onZamknij={() => setCeremonia(false)} /></Modal>; })()}
           {m.koniec ? (
-            <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><TekstZIkona tekst={`✅ Zakończ i zapisz wynik (${m.gd}:${m.gg})`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
+            <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) { try { zapiszPowtorke(s, m); } catch { /* P50: powtórka nie blokuje końca meczu */ } } if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><TekstZIkona tekst={`✅ Zakończ i zapisz wynik (${m.gd}:${m.gg})`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
           ) : m.min > 0 ? (
             <Pressable onPress={() => { zapiszMecz(s, para, m); for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); onAnuluj(); }} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.niebieski }]}>
               <Text style={[st.przyciskMalyTekst, { color: K.niebieski, fontSize: 13 }]}>⏏ Wyjdź — mecz zapisany, dokończysz później („▶ Wznów”)</Text>
@@ -653,6 +654,9 @@ function webglDostepny(): boolean {
 /** Awaryjny widok 2D (tylko bez WebGL / po awarii 3D): boisko z kropkami w miejscu akcji. */
 function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
   const b = m.pilka;
+  // G2-C: kropki w barwach koszulek meczu (dobór strojów wg uchwały PZPN — kolizja rozstrzygnięta), w trybie dla daltonistów
+  // skorygowane (koloryDruzyn → paleta Okabe–Ito, gdy pary nie da się rozróżnić); bez danych — dotychczasowa para
+  const [kD, kG] = (() => { try { const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) throw 0; const st = dobierzStroje(kd, kg, m.dom.klubId === s.mojKlub ? "dom" : "gosc"); return koloryDruzyn(st.dom.pole.baza, st.gosc.pole.baza); } catch { return koloryDruzyn("#ffce47", "#5aa9ff"); } })();
   return (
     <Svg width="100%" viewBox="0 0 105 68" style={{ aspectRatio: 105 / 68, backgroundColor: "#2f9a4c", borderRadius: 8 }}>
       <Rect x={0.5} y={0.5} width={104} height={67} fill="none" stroke="#e9f5ea" strokeWidth={0.4} />
@@ -664,7 +668,7 @@ function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
       {[m.dom, m.gosc].map((z, j) => z.naBoisku.map((id, i) => {
         const x = j === 0 ? 8 + (i / 11) * 40 + (b.x - 50) * 0.3 : 97 - (i / 11) * 40 + (b.x - 50) * 0.3;
         const y = 8 + ((i * 37) % 52);
-        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={koloryDruzyn("#ffce47", "#5aa9ff")[j === 0 ? 0 : 1]} stroke="#000" strokeWidth={0.2} />;
+        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={j === 0 ? kD : kG} stroke="#000" strokeWidth={0.2} />;
       }))}
       <Circle cx={b.x * 1.05} cy={b.y * 0.68} r={1} fill="#fff" stroke="#000" strokeWidth={0.2} />
     </Svg>
@@ -703,7 +707,7 @@ const Probka = ({ k, wybrany, blokada, on, bramkarz, o360 }: { k: Kit; wybrany: 
       <StrojSvg kit={k} szer={42} bramkarz={bramkarz} />
       {/* stuknięcie w kartę wybiera komplet; plakietka 360° otwiera obrót całego stroju */}
       <Dotknij360 opcje={{ ...o360, komplety: [{ etykieta: k.nazwa, kit: k, bramkarz }], tytul: `Komplet: ${k.nazwa}` }} style={{ position: "absolute", top: 2, right: 2, paddingHorizontal: 3, borderRadius: 6, backgroundColor: "rgba(5,8,13,0.7)" }}>
-        <Text style={{ color: K.tekst, fontSize: 8.5, fontWeight: "800" }}>360°</Text>
+        <Text style={{ color: K.tekst, fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800" }}>360°</Text>
       </Dotknij360>
     </View>
     <Text style={{ color: wybrany ? M.akcent : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>{k.nazwa}{blokada ? " 🚫" : ""}</Text>

@@ -17,7 +17,7 @@ import { migrujMurawe } from "../engine/murawa/gra";
 import { migrujPensjeMiesieczne } from "../engine/przepisyKadrowe/pensje"; // punkt 43
 import { wlaczWiekWgUrodzin } from "../engine/urodziny";
 import { naprawHotseat } from "../engine/hotseat";
-import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
+import { ZMIANY_NAZW_SPONSOROW, wiadomosc } from "../engine/sezon";
 import { migrujRynek } from "../engine/generatorRynku";
 import { pamiecTransmisji } from "../engine/generatorTransmisji";
 import { stanRezysera } from "../engine/generatorWydarzen";
@@ -176,9 +176,19 @@ export async function wczytaj(): Promise<StanGry | null> {
   await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
   // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
   // P117: główny (z kontrolą znacznika) → roboczy (przerwany zapis) → pierścień autozapisów → dawna kopia
-  try { const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); if (o) return przygotuj(JSON.parse(o.tekst) as StanGry); } catch { /* uszkodzony */ }
+  try { const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); if (o) return poOdzysku(przygotuj(JSON.parse(o.tekst) as StanGry), o.zrodlo); } catch { /* uszkodzony */ }
   return null;
 }
+
+/** G2-B: wczytano nie główny zapis (uszkodzony albo ucięty) — gracz dostaje wpis w skrzynce, skąd przyszedł stan gry. */
+export function opisOdzysku(zrodlo: string): string | null {
+  if (zrodlo === "glowny") return null;
+  if (zrodlo === "roboczy") return "💾 Ostatni zapis został przerwany (np. zamknięta aplikacja) — wczytano jego kompletną wersję roboczą. Nic nie przepadło.";
+  const a = /^auto-(\d+)$/.exec(zrodlo);
+  if (a) return `💾 Główny zapis był uszkodzony — wczytano autozapis nr ${a[1]}. Ostatnie dni przed awarią mogą wymagać powtórzenia.`;
+  return "💾 Główny zapis był uszkodzony — wczytano kopię zapasową. Ostatnie dni przed awarią mogą wymagać powtórzenia.";
+}
+export const poOdzysku = (s: StanGry, zrodlo: string): StanGry => { const t = opisOdzysku(zrodlo); if (t) wiadomosc(s, t); return s; };
 
 /** Stare zapisy miały karierę jako listę nazw klubów — zamień na wpisy z sezonami. */
 function migrujKariere(s: StanGry) {
@@ -207,9 +217,13 @@ function migrujTrenera(s: StanGry) {
     s.trenerPensja = wartoscKontraktuTrenera(klub.poziom, klub.renoma);
   }
   if (!s.trenerAgent) s.trenerAgent = losujAgenta();
-  // Dołóż agentów istniejącym profesjonalistom bez agenta.
-  for (const z of Object.values(s.zawodnicy ?? {})) {
-    if (!z.agent && z.klubId && s.kluby?.[z.klubId] && maAgenta(s.kluby[z.klubId].poziom)) z.agent = losujAgenta();
+  // Dołóż agentów istniejącym profesjonalistom bez agenta — RAZ na zapis (G2-B: maAgenta losuje dla lig 4+, więc przy każdym
+  // wczytaniu przybywało agentów i dwa wczytania tego samego zapisu dawały różne stany)
+  if (!s.migracjaAgentow) {
+    for (const z of Object.values(s.zawodnicy ?? {})) {
+      if (!z.agent && z.klubId && s.kluby?.[z.klubId] && maAgenta(s.kluby[z.klubId].poziom)) z.agent = losujAgenta();
+    }
+    s.migracjaAgentow = 1;
   }
 }
 
@@ -408,7 +422,7 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
   try {
     const o = await odczytajBezpiecznie(MAG, SLOT(id)); // P117: ucięty slot → kompletny klucz roboczy
     if (!o) return null;
-    const s = przygotuj(JSON.parse(o.tekst) as StanGry);
+    const s = poOdzysku(przygotuj(JSON.parse(o.tekst) as StanGry), o.zrodlo);
     odmowaWczytania = odmowaJednegoZapisu(s); if (odmowaWczytania) return null; // trudnosc: Legendarny „jeden zapis”
     s.slotId = id;
     return s;
@@ -421,12 +435,12 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
 /** Autozapis kariery zawodnika (null = brak). Zapisuje go `zapisz(s)` (rozpoznaje tryb po s.karieraZawodnika). */
 export async function wczytajKarieraZawodnika(): Promise<StanGry | null> {
   await wczytajDaneGry();
-  try { const o = await odczytajBezpiecznie(MAG, KLUCZ_KZ, PIERSCIEN(true), [KLUCZ_KZ_KOPII]); if (o) { const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (jestKZ(s)) return s; } } catch { /* uszkodzony */ } // P117
+  try { const o = await odczytajBezpiecznie(MAG, KLUCZ_KZ, PIERSCIEN(true), [KLUCZ_KZ_KOPII]); if (o) { const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (jestKZ(s)) return poOdzysku(s, o.zrodlo); } } catch { /* uszkodzony */ } // P117
   return null;
 }
 export async function wczytajSlotZawodnika(id: string): Promise<StanGry | null> {
   await wczytajDaneGry();
-  try { const o = await odczytajBezpiecznie(MAG, SLOT_KZ(id)); if (!o) return null; const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; } // P117
+  try { const o = await odczytajBezpiecznie(MAG, SLOT_KZ(id)); if (!o) return null; const s = poOdzysku(przygotuj(JSON.parse(o.tekst) as StanGry), o.zrodlo); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; } // P117
 }
 export async function usunSlotZawodnika(id: string) {
   try { await usunBezpiecznie(MAG, SLOT_KZ(id)); await wstaw(INDEKS_KZ, JSON.stringify((await listaZapisowZawodnika()).filter((x) => x.id !== id))); } catch { /* nic */ }

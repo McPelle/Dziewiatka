@@ -79,7 +79,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
             <Pressable key={p.idx} onPress={() => setKarta(p.idx)} style={{ flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: teraz ? akcentA(0.18) : K.karta2, borderWidth: teraz ? 1 : (p.akt || zawodnik?.wlasnyPlan(p.data)) ? 1 : 0, borderColor: p.akt || zawodnik?.wlasnyPlan(p.data) ? K.niebieski : M.akcent, opacity: minal ? 0.45 : 1 }}>
               <Text style={{ fontSize: 10, color: K.szary, fontWeight: "800", fontFamily: CZCIONKA }}>{p.nazwa.slice(0, 3)}</Text>
               <Text style={{ fontSize: 15 }}>{p.ikona}</Text>
-              <Text style={{ fontSize: 9.5, color: K.szary, fontFamily: CZCIONKA }}>{p.data.getDate()}</Text>
+              <Text style={{ fontSize: 10, color: K.szary, fontFamily: CZCIONKA }}>{p.data.getDate()}</Text>
             </Pressable>
           );
         })}
