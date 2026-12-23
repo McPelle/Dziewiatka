@@ -234,7 +234,12 @@ export function ustawLosowo(v: boolean) { zapisz("muzykaLosowo", v ? "1" : "0");
 export function nastepny(auto = false) {
   if (!ctx || !timer) { idx = (idx + 1) % UTWORY.length; zapisz("muzykaUtwor", String(idx)); powiadom(); return; }
   let n = idx + 1;
-  if (losowo()) { do { n = Math.floor(Math.random() * UTWORY.length); } while (n === idx && UTWORY.length > 1); }
+  if (losowo()) {
+    // pkt 49: przy losowym odtwarzaniu wybór ważony nastrojem kariery (seria wyników) — dobra seria: energiczniej,
+    // zła: spokojniej; neutralnie — jak dotąd równo. Gracz wybierający utwór ręcznie (grajUtwor) dostaje zawsze swój.
+    const wagi = UTWORY.map((u, i) => (i === idx && UTWORY.length > 1 ? 0 : Math.max(0.05, 1 + nastroj * energiaGatunku(u)))), suma = wagi.reduce((a, b) => a + b, 0);
+    let r = Math.random() * suma; n = 0; for (let i = 0; i < wagi.length; i++) { r -= wagi[i]; if (r <= 0) { n = i; break; } }
+  }
   void auto; uruchomUtwor(n);
 }
 export function poprzedni() { if (!ctx || !timer) { idx = (idx - 1 + UTWORY.length) % UTWORY.length; powiadom(); return; } uruchomUtwor(idx - 1); }
@@ -303,4 +308,14 @@ export function motywWydarzenia(rodzaj: MotywWydarzenia): void {
     : [[[55, 67], 0, 0.22], [[60, 72], 0.24, 0.22], [[64, 76], 0.48, 0.22], [[60, 64, 67, 72], 0.75, 2.4]];
   for (const [ak, dt, d] of kroki) for (const m of ak) ton(m, t0 + dt, d, 0.11);
   kociol(t0 + 0.9); if (rodzaj === "trofeum") { kociol(t0 + 3.8, 36, 0.7); talerz(t0 + 3.8); kociol(t0 + 2.1, 41, 0.4); } else talerz(t0 + 0.75, 0.12);
+}
+
+// ——— pkt 49: nastrój kariery → dobór utworów (tylko przy odtwarzaniu losowym) ———
+let nastroj = 0;
+/** −1 (seria porażek) … 0 … 1 (seria zwycięstw); wartość spoza zakresu przycinana. */
+export function ustawNastroj(n: number): void { nastroj = Math.max(-1, Math.min(1, Number.isFinite(n) ? n : 0)); }
+/** Energia gatunku −1 (spokojny) … 1 (energiczny): dodatni nastrój wzmacnia energiczne, ujemny — spokojne. */
+function energiaGatunku(u: Utwor): number {
+  const e: Record<Gatunek, number> = { house: 0.6, synthwave: 0.3, indie: 0.1, dnb: 0.8, funk: 0.5, lofi: -0.8, trance: 0.7, chill: -0.7, rock: 0.6, electro: 0.6, hymn: 0.4, ambient: -0.9 };
+  return (e[u.gatunek] ?? 0) * 0.75 + (u.moll ? -0.25 : 0.25) * 0.25 + Math.max(-0.25, Math.min(0.25, (u.bpm - 115) / 100));
 }
