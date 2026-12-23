@@ -248,3 +248,9 @@ Arkusz: `zrzuty_sesja7/kontrola_G7_wzorzec_vs_gra.jpg` (lewa — klatki Gra B N,
 
 - Było: białe plastikowe siedziska pustych miejsc górnego pierścienia świeciły w zbliżeniu po golu i powtórce zza bramki.
 - Jest: luminancja liniowa krzesełka najwyżej 0,32 (jasna szarość plastiku w cieniu konstrukcji), górny poziom pod dachem ×0,8; ciemne i nasycone kolory bez zmian. `zrzuty_sesja7/krzeselka_biale_bylo_jest.jpg` (góra — było, dół — jest). Audyt 3D OK.
+
+## Baner „GOL!” i plansze zdarzeń jak N8 (zwrot 1. podejścia)
+
+- Było (7b2ce4b0f, zwrot): pas na środku kadru nad grą, ucięty z lewej („L!”), nieproporcjonalny.
+- Jest: pas na pełną szerokość przy DOLNEJ krawędzi z bezpiecznymi marginesami (poziomo wcięcie ≥ 44 pt / 3%, pasek domowy), powtarzany i przewijany napis; przy golu karta strzelca (plecy jego koszulki z meczu, nazwisko, minuta) nachodząca na pas i plakietka klubu (herb bez tła, nazwa, wynik) nad pasem; wjazd od prawej 0,3 s → przytrzymanie → wyjazd w lewo 0,3 s. Wymiary z W×H z ograniczeniami — nic poza ekranem. Te same zasady dla SPALONY / RZUT ROŻNY / FAUL / RZUT KARNY.
+- Zrzuty na 3 szerokościach (SE2 667×375, XR 896×414, Pro Max 956×440): `zrzuty_sesja7/baner_gol_N8_vs_SE2_XR_ProMax.jpg` (lewy górny — N8), klatki `klatki/poziom_{gol,faul}_ekstraklasa_t*_WxH.jpg`. Oprawa TV 791/0, parytet 200–204 OK.

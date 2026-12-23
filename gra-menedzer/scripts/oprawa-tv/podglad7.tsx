@@ -73,8 +73,8 @@ function Arkusz({ d }: { d: Dane }) {
 
 /** Tryb poziomy (#id:poziom:<plansza>): jeden kadr meczu 800×367 pt (DPR 2 → 1600×734, proporcje iPhone 17 Pro Max w poziomie,
  *  §7 WSPOLNE_ZASADY), belka wyniku + plansza; strefy HUD sesji 4 (gałka, przyciski, mini-mapa) zaznaczone obrysem. */
-function Poziom({ d, plansza, klatka }: { d: Dane; plansza: string; klatka?: number }) {
-  const { s, m, o, st, mLive } = d; const W = 800, H = 367;
+function Poziom({ d, plansza, klatka, rozm }: { d: Dane; plansza: string; klatka?: number; rozm?: [number, number] }) {
+  const { s, m, o, st, mLive } = d; const [W, H] = rozm ?? [800, 367]; // rozm — ekran telefonu w poziomie (SE2 667×375, XR 896×414, Pro Max 956×440)
   const zm = zawodnikMeczuTV(s, m)!; const strz = m.gole.find((g) => g.typ !== "samoboj")?.strzelec;
   const os = strz ? osobaPlanszy(s, m, strz)! : osobaPlanszy(s, m, m.dom.start[9])!;
   const strefa = (st0: object) => <View style={[{ position: "absolute", borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.35)" }, st0]} />;
@@ -95,7 +95,7 @@ function Poziom({ d, plansza, klatka }: { d: Dane; plansza: string; klatka?: num
 }
 
 function Podglad() {
-  const [id0, tryb, plansza, kl] = (location.hash.slice(1) || "ekstraklasa").split(":"); const id = id0;
+  const [id0, tryb, plansza, kl, rz] = (location.hash.slice(1) || "ekstraklasa").split(":"); const id = id0;
   const sc = SCENARIUSZE.find((x) => x.id === id) ?? SCENARIUSZE[0];
   const [d, setD] = useState<Dane | null>(null); const [blad, setBlad] = useState("");
   useEffect(() => {
@@ -114,7 +114,7 @@ function Podglad() {
   }, []);
   if (blad) return <Text style={{ color: "#f88", padding: 10 }}>{blad}</Text>;
   if (!d) return <Text style={{ color: "#9fb4c8", padding: 10 }}>…</Text>;
-  if (tryb === "poziom") return <Poziom d={d} plansza={plansza ?? "spalony"} klatka={kl != null ? Number(kl) : undefined} />;
+  if (tryb === "poziom") return <Poziom d={d} plansza={plansza ?? "spalony"} klatka={kl != null && kl !== "" ? Number(kl) : undefined} rozm={rz ? (rz.split("x").map(Number) as [number, number]) : undefined} />;
   return <Arkusz d={d} />;
 }
 (window as unknown as { __SCEN: string[] }).__SCEN = SCENARIUSZE.map((x) => x.id);
