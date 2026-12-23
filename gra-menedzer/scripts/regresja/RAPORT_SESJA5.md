@@ -135,3 +135,17 @@ spełnione; D7 darmowe narzędzia (numpy/Pillow, MakeHuman CC0 high-poly eyes); 
   cieniowania białka; mięsko łzowe (kącik) i grubość powieki — przy albedo 4K (blokada 5).
 **Zrzuty:** `e2_oczy_przed_po.jpg`, `e2_oczy_twarz_po.jpg`, `e2_oczy_twarz34_po.jpg`. **Testy:** parytet 166 (nowy), 160 (część
 Rzesy), 56, 160–165 zielone; jakosc4k 46/46; tsc czysty.
+
+## Etap E2 — blokada 4: kołnierz i szew z szyją (23.12)
+**Zgodność z WSPOLNE_ZASADY:** D4 bez klocków/poszarpań — spełnione na zbliżeniu twarzy (przód, ¾); D12 — mój generator +
+minimalny hak w `kolnierzSzyja3d.ts` (2.1.18, dopasowanie stroju do nowego ciała = obszar sesji 5): zakładka ściągacza na koszulkę
+≤ 4,5 mm, 4 mm pod brzegiem (było: do najdalszego punktu koszulki 2 cm pod brzegiem — na ciele 4K to bark, stąd biały „karczek”
+na barkach i piła w miejscu, gdzie płaski dół ściągacza przecinał koszulkę); D16 — porównanie przed/po w scenie gry.
+* Przyczyna: linia dekoltu przepisana z dawnej koszulki (wysokości co 15°); na ciele 4K mięsień czworoboczny jest wyżej, więc po
+  bokach brzeg wypadał 9,7 cm od osi szyi. Boki (±60…±105°) podniesione — brzeg ≤ 9,2 cm.
+* **Strażnik 164 rozszerzony o szew kołnierz–szyja** (`szewKolnierza`, 13 póz × 5 ciał): promień brzegu dekoltu (≤ 93 mm),
+  skok wysokości brzegu między kierunkami co 7,5° (≤ 8 mm — bez piły), rozejście brzeg–szyja w ruchu (≤ 25 mm; dziś maks. 0,6 mm).
+* Przy okazji: poprawka `teczowka4k` (ujemny hasz z ujemnych morfów dawał granatową, płaską tęczówkę) + test zakresu w 166.
+* Zostało: wąski pas koloru ściągacza malowany shaderem pod pierścieniem po bokach (bez prążka) — do zgrania z agentem 4K
+  (kołnierz/dzianina to jego obszar); wzór dzianiny koszulki rozciągnięty na brzuchu (UV z atlasu ciała) — następny krok.
+**Zrzut:** `e2_kolnierz_przed_po.jpg`. **Testy:** 164 (nowy pomiar), 56, 57, 76, 83, 160–166 zielone; jakosc4k 46/46; tsc czysty.

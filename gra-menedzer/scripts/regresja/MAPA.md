@@ -88,7 +88,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 7 | Korki niskie albo z dzianinowym kołnierzem na kostce (z DNA zawodnika), skarpeta antypoślizgowa wchodzi do buta. | `parytet-trybow (161)` [łańcuch]; wizualne — bramka zrzutów |
 | 11 | Oczy żywe: tęczówka z DNA (włókna, kołnierz, rąbek), rzęsy 3D zamykające się z powieką, film łzowy, cień oczodołu, wilgotna rogówka. | `parytet-trybow (166)` [łańcuch]; wizualne — bramka zrzutów |
 | 10 | Skóra jak prawdziwa: pory i drobny relief naskórka widoczne z bliska (twarz, ręce, nogi). | `parytet-trybow (165)` [łańcuch]; wizualne — bramka zrzutów |
-| 9 | Strój nie przenika ciała w ruchu: strażnik 13 póz × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju). | `parytet-trybow (164)` [łańcuch] |
+| 9 | Strój nie przenika ciała w ruchu: strażnik 13 póz × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja). | `parytet-trybow (164)` [łańcuch] |
 | 8 | Korki jak prawdziwe: cholewka zakrywa podbicie aż do języka, sznurówki z kokardką, język, cienka podeszwa z lankami… | `parytet-trybow (163)` [łańcuch]; wizualne — bramka zrzutów |
 
 ## 1.0 (09.12.2026)

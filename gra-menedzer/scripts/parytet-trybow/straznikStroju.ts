@@ -158,6 +158,26 @@ export function zmierz(m: Model, klip: string | null, t: number, morfy: Record<s
   }
   return { poza: klip ? `${klip}@${t}` : "spoczynek", cialo: etykieta, przenik, receWStroju: { n: rn, maksMm: +(rm * 1000).toFixed(1) }, szpary };
 }
+/** 2.1.20 (E2): szew kołnierz–szyja. Kołnierz 3D (kolnierzSzyja3d) łączy brzeg dekoltu koszulki ze skórą szyi — jest
+ *  skórowany do obu, więc gdy brzeg i szyja rozchodzą się w ruchu, ściągacz się rozciąga (szpara / „piła”). Mierzy:
+ *  promień brzegu dekoltu od osi szyi (spoczynek; > 8,5 cm = kołnierz wchodzi na barki), skok wysokości brzegu między sąsiednimi
+ *  kierunkami (co 7,5°; schodki = poszarpany dół ściągacza) i przyrost odległości brzeg → najbliższa skóra szyi w pozie. */
+export function szewKolnierza(m: Model, klip: string | null, t: number, morfy: Record<string, number>, abdukcja = 0): { rMaksMm: number; skokMm: number; rozejscieMm: number } {
+  const ko = m.czesci.get("Koszulka")!, sk = m.czesci.get("Skora")!, M = macierzeKosci(m, klip, t, abdukcja);
+  const brz = brzegi(ko.T, ko.P.length / 3, ko.P), cx = 0, cz = 0.02;
+  const kn = m.J.skins[0].joints.map((j) => m.J.nodes[j].name ?? "");
+  const dom = (c: Czesc, i: number) => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (c.W[i * 4 + k] > w) { w = c.W[i * 4 + k]; b = c.J[i * 4 + k]; } return kn[b]; };
+  const ib: number[] = []; for (let i = 0; i < brz.length; i++) { const y = ko.P[i * 3 + 1], r = Math.hypot(ko.P[i * 3] - cx, ko.P[i * 3 + 2] - cz); if (brz[i] && y > 1.5 && r < 0.15) ib.push(i); }
+  const NA = 48, yK = new Array<number>(NA).fill(NaN); let rMaks = 0;
+  for (const i of ib) { const x = ko.P[i * 3], y = ko.P[i * 3 + 1], z = ko.P[i * 3 + 2], r = Math.hypot(x - cx, z - cz); rMaks = Math.max(rMaks, r);
+    const k = Math.floor(((Math.atan2(x - cx, z - cz) + Math.PI) / (2 * Math.PI)) * NA) % NA; yK[k] = Number.isNaN(yK[k]) ? y : Math.max(yK[k], y); }
+  let skok = 0; for (let k = 0; k < NA; k++) { const a = yK[k], b = yK[(k + 1) % NA]; if (!Number.isNaN(a) && !Number.isNaN(b)) skok = Math.max(skok, Math.abs(a - b)); }
+  const szyja: number[] = []; for (let j = 0; j < sk.P.length / 3; j++) { const y = sk.P[j * 3 + 1]; if (y > 1.58 && y < 1.68 && Math.hypot(sk.P[j * 3] - cx, sk.P[j * 3 + 2] - cz) < 0.09 && /^(neck|head|spine_03)/.test(dom(sk, j))) szyja.push(j); }
+  const Ko = pozujCzesc(ko, M, morfy).P, Sk = pozujCzesc(sk, M, morfy).P, Ko0 = pozujCzesc(ko, macierzeKosci(m, null, 0, abdukcja), morfy).P, Sk0 = pozujCzesc(sk, macierzeKosci(m, null, 0, abdukcja), morfy).P;
+  const najS = (P: Float32Array, S: Float32Array, i: number) => { let d = 1e9; for (const j of szyja) d = Math.min(d, (P[i * 3] - S[j * 3]) ** 2 + (P[i * 3 + 1] - S[j * 3 + 1]) ** 2 + (P[i * 3 + 2] - S[j * 3 + 2]) ** 2); return Math.sqrt(d); };
+  let roz = 0; for (const i of ib) roz = Math.max(roz, najS(Ko, Sk, i) - najS(Ko0, Sk0, i));
+  return { rMaksMm: +(rMaks * 1000).toFixed(1), skokMm: +(skok * 1000).toFixed(1), rozejscieMm: +(roz * 1000).toFixed(1) };
+}
 function lacz3(a: Float32Array[]) { const n = a.reduce((s, x) => s + x.length, 0), o = new Float32Array(n); let k = 0; for (const x of a) { o.set(x, k); k += x.length; } return o; }
 function brzegi(T: Uint32Array, n: number, P: Float32Array): Uint8Array {
   // brzeg = krawędź z jednym trójkątem (po spawaniu pozycji)

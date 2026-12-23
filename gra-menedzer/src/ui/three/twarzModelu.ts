@@ -422,7 +422,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
  *  pierścienia przy źrenicy (heterochromia centralna) — deterministycznie z morfów tożsamości: dwie osoby o tym samym
  *  „kolorze oczu” nie mają identycznych tęczówek. */
 export function teczowka4k(p: ParametryTwarzy): { kolor: [number, number, number]; srodek: number } {
-  let h = 0; for (const [k, v] of Object.entries(p.morfy)) { if (/^(e_|m_)/.test(k)) continue; h = (h * 31 + Math.round(v * 997) + k.length) % 1000003; }
+  let h = 0; for (const [k, v] of Object.entries(p.morfy)) { if (/^(e_|m_)/.test(k)) continue; h = (((h * 31 + Math.round(v * 997) + k.length) % 1000003) + 1000003) % 1000003; } // zawsze ≥ 0 (ujemne morfy)
   const r1 = (h % 1000) / 1000, r2 = ((h / 1000) % 1000) / 1000, r3 = ((h * 7) % 997) / 997;
   const j = 0.88 + 0.24 * r1, c = p.oczy;
   const kolor = [c[0] * j * (0.95 + 0.1 * r3), c[1] * j, c[2] * j * (1.05 - 0.1 * r3)].map((x) => Math.min(1, x)) as [number, number, number];

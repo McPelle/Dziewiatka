@@ -58,10 +58,10 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   pelne(rKosz, (v) => v <= 0); pelne(ySk, (v) => v < 0); wygladz(rKosz, 2, 2); wygladz(ySk, 2, 2);
   // przekrój (r, y) ściągacza: brzeg na koszulce → zewnętrzna ściana → zawinięty brzeg → wewnętrzna ściana (przy skórze)
   const przekroj = (k: number): [number, number, number][] => {
-    const rb = Math.max(rB[k], rS[k] + luz), yb = yB[k], rn = rS[k] + luz, yt = yT[k], rk = Math.max(rb, rKosz[k]);
+    const rb = Math.max(rB[k], rS[k] + luz), yb = yB[k], rn = rS[k] + luz, yt = yT[k], rk = Math.min(Math.max(rb, rKosz[k]), rb + 0.008); // 2.1.20: zakładka na koszulkę ≤ 4,5 mm, 4 mm pod brzegiem (ciało 4K: bark tuż pod brzegiem — bez „karczka” na barkach)
     const rm = (rb + rn) / 2, ym = Math.min(Math.max((yb + yt) / 2, ySk[k] + 0.003), yt - 0.004); // środek nad wypukłością barku/karku
     const yg = Math.max(yt, ym + 0.004);
-    return [[rk + 0.003, yb - 0.012, 0], [rb + 0.0028, yb + 0.0015, 0.1], [rm + 0.0024, ym, 0.45], [rn + grubosc, yg - 0.003, 0.82], [rn + grubosc * 0.55, yg + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
+    return [[Math.min(rk + 0.003, rb + 0.0045), yb - 0.004, 0], [rb + 0.0028, yb + 0.0015, 0.1], [rm + 0.0024, ym, 0.45], [rn + grubosc, yg - 0.003, 0.82], [rn + grubosc * 0.55, yg + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
   };
   const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;

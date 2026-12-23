@@ -3150,7 +3150,7 @@ async function sekcja2120Korki4k() {
     "podeszwa do warunków: sucha trawa — lanki FG, deszcz — wkręty SG, sztuczna — AG (wkręty zakazane), zmrożona — turfy, hala — IC");
 }
 async function sekcja2120StraznikStroju() {
-  console.log("\n164. Łatka 2.1.20 (postać 4K) — strażnik dopasowania stroju: 13 póz ruchu × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju)");
+  console.log("\n164. Łatka 2.1.20 (postać 4K) — strażnik dopasowania stroju: 13 póz ruchu × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja)");
   const S = await import("./straznikStroju"); const { PILKARZ_GLB } = await import("../../src/ui/three/modelPilkarza"); const { ODWIEDZENIE_4K } = await import("../../src/ui/three/sylwetka3d");
   const m = S.wczytajModel(PILKARZ_GLB);
   const katGry = (mo: Record<string, number>) => Math.max(ODWIEDZENIE_4K, Math.min(0.3, (mo.c_waga ?? 0) * 0.16 + (mo.c_brzuch ?? 0) * 0.1 + (mo.c_miesnie ?? 0) * 0.05)); // = sylwetka3d.postawaSylwetki (bez szer/BMI)
@@ -3164,6 +3164,9 @@ async function sekcja2120StraznikStroju() {
   ok(pomiarow >= 60 && warstwy === 0, `skóra pod warstwą (zakładki przy brzegach, łydka pod getrem) nigdzie nie przebija koszulki, spodenek, getra ani skarpety — ${pomiarow} pomiarów (13 póz × 5 typów ciała; LOD0 — jedyny poziom siatki)${warstwy ? `: ${warstwy} wierzch., maks. ${warstwyMm} mm` : ""}`);
   ok(brzegi === 0, `brzegi rękawa, dołu koszulki, nogawki, getra i skarpety nie odstają w ruchu (> 2,5 cm ponad spoczynek)${brzegi ? `: ${brzegi} wierzch., maks. ${brzegiMm} mm` : ""}`);
   // ręce w stroju: dziś z korektą postawy (odwiedzenie ramion); próg = stan 2.1.20 (strażnik regresji) — docelowo 0 (korekta IK dłoni w Mecz3D, zgłoszone sesji 4)
+  let rK = 0, skK = 0, rozK = 0, gdzie = "—";
+  for (const [nc, mo] of S.CIALA) for (const [k, t] of S.POZY) { const w = S.szewKolnierza(m, k, t, mo, katGry(mo)); rK = Math.max(rK, w.rMaksMm); skK = Math.max(skK, w.skokMm); if (w.rozejscieMm > rozK) { rozK = w.rozejscieMm; gdzie = `${nc} ${k ?? "spoczynek"}@${t}`; } }
+  ok(rK <= 93 && skK <= 8 && rozK <= 25, `szew kołnierz–szyja: brzeg dekoltu ≤ ${rK} mm od osi szyi (próg 93; przed 2.1.20 E2 — 97 mm i kołnierz na barkach), skok brzegu między kierunkami ${skK} mm (próg 8 — bez „piły”), rozejście brzeg–szyja w ruchu maks. ${rozK} mm (${gdzie}; próg 25)`);
   ok(receMm <= 30 && rece <= 2600, `ręce w stroju (przedramię/dłoń w bryle koszulki lub spodenek; odwiedzenie ramion ≥ ${ODWIEDZENIE_4K} rad): ${rece} wierzch. w ${pomiarow} pomiarach, najgłębiej ${najg[0] ?? "—"} — próg regresji ≤ 30 mm, docelowo 0`);
 }
 async function sekcja2120Skora4k() {
@@ -3189,7 +3192,8 @@ async function sekcja2120Oczy4k() {
   const { teczowka4k } = await import("../../src/ui/three/twarzModelu");
   const tk = (i: number) => teczowka4k(parametryTwarzy({ dna: 977 * i + 13, seed: "o" + i, wiek: 25, kraj: i % 2 ? "Polska" : "Nigeria", rola: "zawodnik" }));
   const kol = new Set(Array.from({ length: 200 }, (_, i) => { const t = tk(i); return [...t.kolor, t.srodek].map((v) => v.toFixed(2)).join(","); }));
-  ok(kol.size >= 150 && JSON.stringify(tk(5)) === JSON.stringify(tk(5)), `tęczówka 3D z DNA (kolor portretu + odcień, jasność, pierścień przy źrenicy): ${kol.size} różnych u 200 osób, deterministycznie`);
+  const zakres = Array.from({ length: 200 }, (_, i) => tk(i)).every((t) => t.srodek >= 0.2 && t.srodek <= 0.65 && t.kolor.every((v) => v >= 0 && v <= 1));
+  ok(zakres && kol.size >= 150 && JSON.stringify(tk(5)) === JSON.stringify(tk(5)), `tęczówka 3D z DNA (kolor portretu + odcień, jasność, pierścień przy źrenicy): ${kol.size} różnych u 200 osób, deterministycznie`);
 }
 async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");

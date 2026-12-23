@@ -804,8 +804,9 @@ def main():
     # szyja: płaszczyzna pochylona (z przodu niżej — wcięcie szyjne, z tyłu wyżej — kark)
     P0 = jp["neck_01"] + np.array([0, -0.006, 0]); nsz = np.array([0, 1, 0.22])  # dekolt okrągły pod szyją (kołnierz 3D: kolnierzSzyja3d); nsz /= np.linalg.norm(nsz)
     # linia dekoltu = dawna koszulka gry (shader kołnierza kolnierz3d i kolnierzSzyja3d liczą ściągacz od tej wysokości):
-    # wysokość brzegu co 15° wokół osi szyi (−180° = tył … 0° = przód), zmierzona na dawnym GLB
-    DEK = [1.6291, 1.629, 1.6282, 1.6261, 1.6245, 1.618, 1.6066, 1.6018, 1.5967, 1.5913, 1.5878, 1.5862, 1.5849, 1.5861, 1.5878, 1.5914, 1.5972, 1.6011, 1.6071, 1.618, 1.6245, 1.6261, 1.6282, 1.6291, 1.6291]
+    # wysokość brzegu co 15° wokół osi szyi (−180° = tył … 0° = przód), zmierzona na dawnym GLB; boki (±60…±105°) podniesione
+    # na ciało 4K (mięsień czworoboczny wyżej): brzeg ~7,8 cm od osi szyi, nie 9,7 cm (kołnierz nie wchodzi na barki)
+    DEK = [1.6291, 1.629, 1.6282, 1.6261, 1.6245, 1.622, 1.616, 1.610, 1.600, 1.5913, 1.5878, 1.5862, 1.5849, 1.5861, 1.5878, 1.5914, 1.600, 1.610, 1.616, 1.622, 1.6245, 1.6261, 1.6282, 1.6291, 1.6291]
     def f_szyja(idx):
         X = sw[1][idx]; a = np.degrees(np.arctan2(X[:, 0], X[:, 2] - 0.02))
         return X[:, 1] - np.interp(a, np.arange(-180, 181, 15), DEK)
