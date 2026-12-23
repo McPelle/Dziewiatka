@@ -57,7 +57,7 @@ export class Rezyser {
     const tx = bx + kl(s.vPilki[0] * 0.25, -4, 4); // lekkie wyprzedzenie; opóźnienie daje sprężyna (τ ≈ 0,35 s)
     // położenie linii bramkowej w kadrze (ułamek połowy szerokości od środka): w otwartej grze 0,5 (75% kadru); przy polu karnym
     // bramka po stronie przycisków → 0,24 (ok. 62% kadru), po stronie gałki → 0,4 (ok. 30% kadru). Prawa strona ekranu = +x·bok.
-    const fP = 0.5 - 0.2 * b, fL = 0.5 - 0.08 * b;
+    const fP = 0.5 - 0.4 * b, fL = 0.5 - 0.08 * b; // zmierzone na zrzutach: strona przycisków — linia bramkowa ok. 62–68% kadru
     const xMaxP = HX - (this.bok > 0 ? fP : fL) * polSzer, xMaxM = HX - (this.bok > 0 ? fL : fP) * polSzer;
     const cx = kl(tx, -xMaxM, xMaxP);
     this.fx = cx;
