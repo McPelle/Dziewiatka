@@ -334,6 +334,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (!c) { p.g.visible = false; continue; }
           p.g.visible = true; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
+          // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
+          { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
 
         }
@@ -343,7 +345,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // gest IFAB (klip studia; brakujący — zastępczy z intencji), bieg bokiem asystenta wzdłuż linii
           const g = it?.gest;
           // spalony: chorągiewka wg części boiska (IFAB): dalsza 45° w górę, środek poziomo, bliższa 45° w dół — klip wariantu, gdy jest
-          const kg = g?.klip === "asystentSpalony" && g.spalony && g.spalony !== "srodek" ? (g.spalony === "blizsza" ? "asystentSpalonyBlizsza" : "asystentSpalonyDalsza") : g?.klip;
+          // warianty lustrzane L/P (wrzut asystenta, sygnały fauli futsalu): strona punktu `kierunek` względem twarzy postaci
+          const lp = (): "L" | "P" => { const k = g?.kierunek; if (!k) return "P"; const dx = k[0] - c.p[0], dz = k[1] - c.p[1]; return c.h[1] * dx - c.h[0] * dz > 0 ? "L" : "P"; };
+          const kg = g?.klip === "asystentSpalony" && g.spalony && g.spalony !== "srodek" ? (g.spalony === "blizsza" ? "asystentSpalonyBlizsza" : "asystentSpalonyDalsza")
+            : g?.klip === "asystentWrzut" ? "asystentWrzut" + lp() : g?.klip === "sedziaPiatyFaul" ? "futsalPiatyFaul" + lp()
+            : g?.klip === "sedziaFaulAkumulowany" ? "futsalFaulPoKorzysci" + lp() : g?.klip;
           const kl = g && od.t >= g.od && od.t <= g.do ? (kg && maKlipStudia(kg) ? kg : maKlipStudia(g.klip) ? g.klip : g.zastepczy) : undefined;
           if (kl) gestStudia(p, kl, 0.25);
           { const rk = rekwizyty.get(id), aktywny = !!kl && !!g;

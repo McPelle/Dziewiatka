@@ -225,6 +225,24 @@ def futsal_czas():
             (0.85, dict(**ramie('l', -22, -70, 96, 0), **ramie('r', -56, -72, 100, 70))), (1.0, koniec())]
 
 
+def futsal_piaty_faul():
+    """Futsal, 5. faul akumulowany (Przepisy Futsalu 2025/26 s. 127): ręka wysoko w górę z otwartą dłonią (5 palców),
+    druga wskazuje ławkę drużyny, która faulowała (wariant L/P — strona ławki)."""
+    return [(0.0, dict()), (0.22, dict(**ramie('r', -158, -10, 3), **ramie('l', 10, 40, 4), s_yaw=6, h_yaw=18)),
+            (0.85, dict(**ramie('r', -160, -9, 3), **ramie('l', 8, 42, 4), s_yaw=6, h_yaw=18)), (1.0, koniec())]
+
+
+def futsal_faul_po_korzysci():
+    """Futsal, faul akumulowany po korzyści (s. 129): kroki I–II — przedramiona poziomo jedno nad drugim, ruch góra–dół;
+    krok III — uniesiony palec wskazujący (wariant L/P)."""
+    gora = dict(**ramie('r', -62, -72, 100, 0), **ramie('l', -34, -72, 100, 0), h_pitch=4)
+    dol = dict(**ramie('r', -50, -72, 100, 0), **ramie('l', -46, -72, 100, 0), h_pitch=4)
+    return [(0.0, dict()), (0.14, gora), (0.24, dol), (0.34, gora), (0.44, dol), (0.54, gora),
+            (0.62, dict(**ramie('r', -90, -45, 45, 30), **ramie('l', 30, -30, 40, 20), h_pitch=0)),
+            (0.72, dict(**ramie('r', -158, -10, 3), R_wskaz=1, **ramie('l', 52, 0, 14), h_pitch=-4)),
+            (0.90, dict(**ramie('r', -160, -9, 3), R_wskaz=1)), (1.0, koniec())]
+
+
 def katalog_sedzia_lawka(styl, sfx):
     k = Kat(styl, sfx)
     for kier, s_ in ((1, 'L'), (-1, 'P')):
@@ -258,6 +276,8 @@ def katalog_sedzia_lawka(styl, sfx):
     k.a('sedziaOdliczanie', 165, odliczanie(5), 'sedzia', 'sędzia: widoczne odliczanie 5 s (bramkarz trzyma piłkę)')
     k.a('futsalOdliczanie', 135, odliczanie(4), 'sedzia', 'futsal: odliczanie 4 s (wznowienie, bramkarz)')
     k.a('futsalCzas', 60, futsal_czas(), 'sedzia', 'futsal: przerwa na żądanie — dłonie w „T”')
+    k.a('futsalPiatyFaul', 70, futsal_piaty_faul(), 'sedzia', 'futsal: 5. faul akumulowany — ręka w górę z otwartą dłonią, druga ku ławce', lustrzane=True)
+    k.a('futsalFaulPoKorzysci', 110, futsal_faul_po_korzysci(), 'sedzia', 'futsal: faul akumulowany po korzyści — przedramiona góra–dół, potem palec wskazujący', lustrzane=True)
     p, f = lawka_radosc(1.5); k.a('lawkaRadosc', 45, p, 'lawka', 'ławka: zerwanie się z ławki, wyskok, ręce w górę', nadpisz=f)
     k.a('lawkaZaGlowe', 50, za_glowe(), 'lawka', 'ławka/trener: złapanie się za głowę (niewykorzystana sytuacja)')
     k.a('lawkaNerwy', 48, siedzi_nerwy(), 'lawka', 'ławka: nerwowe siedzenie (pętla) — łokcie na kolanach, podryg nogi', petla=True)

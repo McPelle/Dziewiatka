@@ -36,6 +36,7 @@ export interface OpcjeOdgrywacza {
    *  odbiorcą podania w locie i sterowanym); wykonanie (fizyka, zagrania z silnika) zostaje w rdzeniu */ ai?: import("./hakAI").AiZewnetrzne;
   /** AI zespołu sędziowskiego (sesja 6, engine/aiSedziow3d): ruch, gesty IFAB, gwizdek, VAR — sędziowie tylko patrzą i sygnalizują,
    *  decyzje (faul, kartka, spalony) przychodzą z silnika jako zdarzenia odgrywacza */ aiSedziow?: (m: MigawkaSedziow) => DecyzjeSedziow;
+  /** dyscyplina (futsal / plaża — wymiary przez ustawDyscypline); brak = 11 na 11 */ dyscyplina?: "futsal" | "plaza";
 }
 export interface WejscieMinuty {
   sek: readonly PunktAkcji[]; klucz: string;
@@ -45,10 +46,9 @@ export interface WejscieMinuty {
   /** zawodnicy na boisku w tej minucie (zmiany, czerwone) — pozostali schodzą */ naBoisku?: Set<string>;
   /** wchodzący z ławki (profil ciała) — odgrywacz dopasuje ich do slotów schodzących */ nowi?: SkladOdgrywacza[];
   /** udział gospodarzy w posiadaniu w tej minucie wg silnika (m.staty.posD/posN) — podział podań obiegowych */ pos?: number;
+  /** futsal: faule akumulowane w połowie [dom, gość] wg silnika — od 6. faulu rzut wolny bez muru (DFKSAF, Przepis 13) */ fauleAkum?: [number, number];
 }
 
-/** MODEL (kalibracja laboratorium): szansa długiego rozegrania bramkarza w podaniu obiegowym */
-const DLUGIE_BRAMKARZA = 0.85;
 /** MODEL: sędzia/asystent — profil ruchu (FIFA: test sprawności sędziów elity; prędkość maks. ok. 30 km/h) */
 const PROFIL_SEDZIEGO: ProfilCiala = { masa: 76, wzrost: 182, szyb: 62, przysp: 60, zwin: 55, sila: 50, rown: 60, wytrz: 80, skocz: 40 };
 type Zadanie =
@@ -95,8 +95,10 @@ export class Odgrywacz {
   private zadania: Zadanie[] = [];
   private lot: { odbiorca?: string; cel: V3; T: number; t0: number; strzal?: PlanOdcinka["strzal"]; nast?: string; kopnal: string; obieg?: boolean } | null = null;
   /** sędziowie (S, A1, A2, T) — ciała ruchu, intencje z AI sędziów (gest, gwizdek), stan VAR; puste bez `aiSedziow` */
+  /** AI sesji 6: kto woła o piłkę (akcja „wolaPilke”) → czas ostatniego wołania — gest ręki w scenie */ readonly wolaPilke = new Map<string, number>();
   readonly sedziowie = new Map<string, Cialo>(); intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined;
   /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
+  /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number] } | null = null;
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
   private plan: PlanMinuty | null = null; private wejscie: WejscieMinuty | null = null;
   private stronaId = new Map<string, Strona>();
@@ -358,6 +360,8 @@ export class Odgrywacz {
     const z = this.zadania[0]; if (!z) return;
     if (z.r === "przerwa") {
       this.zadania.shift(); this.stoi = z.s; this.przygot = 0;
+      // stały fragment dla AI (Przepis 13: rywale ≥ 9,15 m; futsal ≥ 5 m, od 6. faulu akumulowanego bez muru) — do wznowienia
+      this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [kl(z.gdzie[0], -HX, HX), z.gdzie[1]] } : null;
       if (z.typ && z.typ !== "gol") this.zd({ typ: z.typ, kto: z.kto, sd: this.sd(z.kto) });
       if (z.gdzie) { this.pilka = nowaPilka(z.gdzie[0], z.gdzie[1]); this.pilka.p[0] = kl(this.pilka.p[0], -HX, HX); }
       if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!; c.p = [this.pilka.p[0] - Math.sign(this.pilka.p[0] || 1) * 0.6, this.pilka.p[2]]; this.przy = z.kto; this.ostSd = this.sd(z.kto)!; }
@@ -372,11 +376,9 @@ export class Odgrywacz {
       // decyzja AI zewnętrznego dla nosiciela (świeża ≤ 0,6 s, ten sam zawodnik, kolega na boisku) — inaczej wybór rdzenia
       const kolega = dn && dn.kto === kto && this.t - dn.t <= 0.6 && dn.doKogo ? this.ciala.get(dn.doKogo) : undefined;
       const zAI: [number, number, string] | null = kolega && kolega.sd === this.sd(kto) && this.aktywni.has(kolega.id) ? [kolega.p[0] + kolega.v[0] * 0.6, kolega.p[1] + kolega.v[1] * 0.6, kolega.id] : null;
-      // bramkarz: długie rozegranie (kalibracja do 47% podań ≥ 32 m) ma pierwszeństwo przed krótką decyzją AI zewnętrznego
-      const dlugieBr = !!this.ciala.get(kto)?.bramkarz && this.los.n() < DLUGIE_BRAMKARZA;
-      const odbDl = dlugieBr ? this.wybierzObieg(kto, true) : null;
-      const odb = odbDl ?? zAI ?? this.wybierzObieg(kto);
-      const gora = odbDl ? true : (!!zAI && dn!.tor !== "ziemia") || (!zAI && this.obiegDlugi);
+      // długie rozegranie bramkarza jest w AI sesji 6 (44–45% podań ≥ 32 m, norma 47 ± 5) — rdzeń go już nie dokłada
+      const odb = zAI ?? this.wybierzObieg(kto);
+      const gora = (!!zAI && dn!.tor !== "ziemia") || (!zAI && this.obiegDlugi);
       if (!odb) { this.zadania.shift(); return; }
       if (this.sd(kto) !== z.sd) { // przechwyt: rywal najbliżej linii podania przejmuje piłkę
         const cel = this.przechwyt(kto, odb, z.sd);
@@ -462,6 +464,8 @@ export class Odgrywacz {
     }
     const mig = {
       t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd, posiadanieOd: this.posiadanieOd,
+      ...(this.sfgAkt && this.sfgAkt.sd !== undefined && this.stoi > 0 ? { przepis: this.sfgAkt as import("./hakAI").MigawkaSwiata["przepis"] } : {}),
+      ...(this.o.dyscyplina ? { dyscyplina: this.o.dyscyplina } : {}),
       pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)) } : undefined },
       druzyny: this.druzyny.map((d) => ({ klubId: "", kier: d.kier, formacja: "", nastawienie: "zrownowazone" as const,
         zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], kondycja: Math.round(100 * (1 - z.c.zmecz)), ...(z.c.id === this.sterowany ? { sterowany: true } : {}) })) })) as unknown as import("./hakAI").MigawkaSwiata["druzyny"],
@@ -474,10 +478,17 @@ export class Odgrywacz {
         const a = i.akcja as { typ?: string; cel?: [number, number]; doKogo?: string; tor?: string } | undefined;
         if (a?.cel && (a.typ === "podanie" || a.typ === "prostopadle" || a.typ === "wybicie" || a.typ === "dosrodkowanie")) this.decyzjaNosiciela = { kto: i.id, doKogo: a.doKogo, cel: a.cel, tor: a.tor ?? "ziemia", t: this.t };
       }
+      if ((i.akcja as { typ?: string } | undefined)?.typ === "wolaPilke") this.wolaPilke.set(i.id, this.t);
       if (i.id === this.sterowany || i.id === this.przy || i.id === syt.odbiorca) continue;
       const c = this.ciala.get(i.id); if (!c || !Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
       c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v, 0, c.vMax);
     }
+  }
+
+  /** Rodzaj stałego fragmentu do migawki: futsal od 6. faulu akumulowanego drużyny faulującej → „dfksaf” (bez muru). */
+  private rodzajSfg(typ: string, wyk: Strona | undefined): string {
+    const fa = this.wejscie?.fauleAkum;
+    return typ === "wolny" && this.o.dyscyplina === "futsal" && fa && wyk !== undefined && fa[1 - wyk] >= 6 ? "dfksaf" : typ;
   }
 
   /** Migawka całego stanu (zapis w trakcie meczu): JSON-owalny graf — bez opcji `o` (AI, pogoda: odtwarza je odgrywaczMeczu). */
