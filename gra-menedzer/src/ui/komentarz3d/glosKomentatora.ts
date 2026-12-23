@@ -3,7 +3,7 @@
 // z kolejki (po golu nikt nie chce słyszeć o podaniu sprzed 4 s). Trybuny przyciszają się pod głos (dźwięk przestrzenny).
 // Pobrane „Głosy gry” (neuronowe, src/ui/glosy) mają pierwszeństwo przed głosem systemowym.
 import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
-import { glosyAktywne } from "../glosy/stan";
+import { glosyAktywne, glosnoscGlosow } from "../glosy/stan";
 import { mow } from "../three/glos";
 import { czyWyciszony } from "../three/dzwiek";
 import { wyciszonyMecz } from "../dzwiek/dzwiekMeczu";
@@ -72,7 +72,7 @@ class KolejkaGlosu {
     if (!sy || !g) { koniec(); return; }
     try {
       const u = new SpeechSynthesisUtterance(w.tekst);
-      u.voice = g.glos; u.lang = g.glos.lang || "pl-PL"; u.rate = p.rate; u.pitch = p.pitch; u.volume = 1;
+      u.voice = g.glos; u.lang = g.glos.lang || "pl-PL"; u.rate = p.rate; u.pitch = p.pitch; u.volume = glosnoscGlosow();
       u.onend = koniec; u.onerror = koniec;
       sy.speak(u);
     } catch { koniec(); }

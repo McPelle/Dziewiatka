@@ -359,3 +359,8 @@ Nowa scena wołała `stad.aktualizuj(czas, 0,3)`, czyli stałą emocję, bez „
 - Zapadka (wycinek pierwszego planu, przed ↔ po): `jasn-3.4~ nas+1.4= H+0.3= R-Y-0.0= ostr+110.6~ kontr+3.4~ | OK`. Barwa bez zmian, detal z bliska.
 - Koszt: 0 wywołań rysowania, gdy kamera jest wysoko lub daleko (kamera TV). W zbliżeniu 1 wywołanie i ~144 tys. trójkątów. Tryb lekki i sztuczna murawa: wyłączone.
 - Zrzut: `zrzuty_sesja7/zdzbla_3d_zblizenie.jpg`.
+
+## Punkt 50 (cz. 1): miks w jednym miejscu — suwaki „Głosy” i „Muzyka” w ustawieniach dźwięku meczu
+Spis (23.12): głosy to Piper VITS pl_PL darkman i gosia (MIT, nagrania CC0 i CC BY 4.0), 32 MB do pobrania raz, offline, generator głosu z DNA osoby. Komentarz to duet ze szyny `zdarzenia3d`, z trybem napisy / głos / oba / wyłączony. Muzyka to 21 własnych utworów syntezowanych na żywo (0 MB). Brakowało głośności głosów: komentarz, spiker i rozmowy grały zawsze na 1, a muzyka miała suwak w innym ekranie.
+- `glosy/stan.ts`: `glosnoscGlosow` / `ustawGlosnoscGlosow` (zapis w localStorage). Ustawienie trafia na wyjście silnika Piper (`glosy/silnik.ts`, płynna zmiana) i na głos systemowy (`three/glos.ts`, `komentarz3d/glosKomentatora.ts`).
+- `UstawieniaDzwieku`: suwaki Ogólna, Trybuny, **Głosy**, **Muzyka** i warstwy przestrzenne w jednym ekranie. Napisy komentarza już były (tryb komentarza).
