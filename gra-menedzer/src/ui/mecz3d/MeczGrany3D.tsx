@@ -24,6 +24,7 @@ import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
 import { korygujRece } from "./ruch/korektaRak";
 import { poraMeczu } from "./poraMeczu";
+import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
 import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
 import { dobierzStroje } from "../strojeDane";
@@ -190,7 +191,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // —— zespół sędziowski (AI sesji 6: engine/aiSedziow3d) — strój kolegium rozgrywek, gesty IFAB z klipów studia ruchu ——
       void ladujRuchStudio().catch(() => false);
       const strojS = (() => { try { const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, o.pogoda === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
-      const sedziowie3d = new Map<string, Postac>();
+      const sedziowie3d = new Map<string, Postac>(), rekwizyty = new Map<string, Rekwizyty>();
       // dźwięk meczu (silnik dzwiek/): start przy pierwszym dotknięciu (wymóg przeglądarek), gwizdek sędziego z intencji AI — raz na (t, rodzaj)
       const gwizdniete = new Set<string>(); let dzwiekStart = false;
       const startDz = () => { if (dzwiekStart) return; dzwiekStart = true; try { startDzwieku(Math.min(1, (o.widzowie ?? reg.jakosc.tlum) / 26000)); } catch { /* bez dźwięku */ } };
@@ -199,6 +200,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
+        rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         scena.add(p.g); sedziowie3d.set(id, p); return p;
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
@@ -285,6 +287,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // gest IFAB (klip studia; brakujący — zastępczy z intencji), bieg bokiem asystenta wzdłuż linii
           const g = it?.gest, kl = g && od.t >= g.od && od.t <= g.do ? (maKlipStudia(g.klip) ? g.klip : g.zastepczy) : undefined;
           if (kl) gestStudia(p, kl, 0.25);
+          { const rk = rekwizyty.get(id), aktywny = !!kl && !!g;
+            if (rk?.kartka) { rk.kartka.visible = aktywny && !!g!.kartka; if (g?.kartka) (rk.kartka.material as THREE.MeshStandardMaterial).color.set(g.kartka === "czerwona" ? 0xd0101c : 0xf5d000); }
+            if (rk?.tablica) { rk.tablica.g.visible = aktywny && !!g!.tablica; if (g?.tablica) rk.tablica.ustaw(g.tablica); } }
           const gw = it?.gwizdek; if (gw && od.t >= gw.t && od.t - gw.t < 0.5) { const k = `${gw.t.toFixed(2)}:${gw.rodzaj}`; if (!gwizdniete.has(k)) { gwizdniete.add(k); try { gwizdekDz(gw.rodzaj === "dlugi", gw.rodzaj === "potrojny" ? 3 : gw.rodzaj === "podwojny" ? 2 : 1); } catch { /* */ } } }
           else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
           animuj(p, vs, dt);

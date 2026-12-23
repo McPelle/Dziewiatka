@@ -69,6 +69,19 @@ if (process.argv.includes("--wydajnosc")) {
   console.table(wyniki); fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
   await b.close(); srv.close(); process.exit(0);
 }
+// --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+if (process.argv.includes("--sedziowie")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+  for (const rola of ["A1", "S"]) {
+    const ok = await p.evaluate((rola) => { const r = window.__rdzen, c = r.o.sedziowie.get(rola); if (!c) return false; const f = r.o.__f ?? 1;
+      r.narz.kamera = { poz: [c.p[0] * f + 2.6, 1.6, c.p[1] * f + (c.p[1] > 0 ? -2.6 : 2.6)], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 38 }; return true; }, rola);
+    if (!ok) { console.log("  brak sędziego", rola); continue; }
+    await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+    await zapisz(p, "sedzia_" + rola);
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
 if (process.argv.includes("--siatka")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
