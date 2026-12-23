@@ -498,6 +498,7 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Relacja meczu w zakładce Hala i plaża pokazuje `BelkaHalowaTV` sesji 7 (ui/transmisja/hala) zamiast własnej tablicy. Dane podaje `tablicaTV` (wynik, okres, czas, faule akumulowane, time-out), a profil `profilOprawyFP` mówi, czy pokazać faule i T-O (futsal: tak, plaża: nie). Widok ligi podaje szczebel (`poziom`, pole opcjonalne).
 
 ### Profil dyscypliny 3D (2.1.19, etap 10)
+- Kształt uzgodniony z sesją 4: `profilDyscypliny3d("futsal" | "plaza", { obiekt })` → { dyscyplina, boisko {dl, sz}, bramka {szer, wys, glebokosc, slupek}, naStrone, pilka {r, masa, e, mu, crr}, sedziowie [{id, rola}], obiekt(lekka) (stadionFP), gestSedziego, kamera, zrodla, szczegoly }. Wariant „11x11” wypełnia rdzeń sesji 4 swoimi stałymi. Tarcie `mu` i opór toczenia `crr` to MODEL.
 - `ui/futsalPlaza/profilDyscypliny3d.ts` → `profilDyscypliny3d(dysc, dl, szer)`: dane dla wspólnej sceny meczu (MeczGrany3D, sesja 4), która gra 5 × 5 tym samym potokiem co 11 × 11. Profil zawiera:
   - boisko i linie (plaża: linie wyobrażone), bramkę (wymiary, słupek, głębokość siatki), pole karne i punkty;
   - strefy zmian (futsal: przed ławką, 5 m od linii środkowej, 5 m długości; plaża: 2,5 m po obu stronach środka, strona ławek);

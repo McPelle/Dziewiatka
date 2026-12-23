@@ -3435,7 +3435,9 @@ async function sekcja100HalaSesja3() {
   console.log("\n100. Sesja 3 (2.1.19) — hala i plaża: kontrola formatów play-off i finałów, nowe rozgrywki w tle, przepisy futsalu i piłki plażowej — 4 kariery 1:1");
   { // profil dyscypliny dla wspólnej sceny meczu 3D (sesja 4: MeczGrany3D) — przepisy i zgodność z obiektem
     const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const A3 = await import("../../src/ui/futsalPlaza/arena3d"); const THREE = await import("three");
-    const f = PD.profilDyscypliny3d("futsal", 40, 20), p = PD.profilDyscypliny3d("plaza", 36, 27);
+    const f = PD.szczegolyDyscypliny3d("futsal", 40, 20), p = PD.szczegolyDyscypliny3d("plaza", 36, 27);
+    const pf = PD.profilDyscypliny3d("futsal", { obiekt: { nazwa: "Hala", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 500 } as any });
+    ok(pf.dyscyplina === "futsal" && pf.naStrone === 5 && pf.boisko.dl === 40 && Math.abs(pf.pilka.r - 0.1003) < 0.001 && pf.pilka.masa === 0.42 && pf.sedziowie.length === 4 && pf.gestSedziego?.("Time-out: A (1 minuta).") === "futsalCzas" && /P2/.test(pf.zrodla), `profil w kształcie sesji 4: boisko ${pf.boisko.dl} × ${pf.boisko.sz}, piłka r ${pf.pilka.r} m, e ${pf.pilka.e}, 4 sędziów, gest time-outu, źródła liczb`);
     ok(f.sklad.naBoisku === 5 && p.sklad.naBoisku === 5 && f.sklad.rezerwowiMax === 9 && p.sklad.rezerwowiMax === 7 && f.czas.okresy === 2 && f.czas.minut === 20 && p.czas.okresy === 3 && p.czas.minut === 12 && f.czas.fauleAkumulowane === 5 && p.czas.fauleAkumulowane === null
       && f.bramka.szer === 3 && f.bramka.wys === 2 && p.bramka.szer === 5.5 && p.bramka.wys === 2.2 && f.poleKarne.r === 6 && p.poleKarne.r === 9 && p.boisko.wyobrazone && !f.boisko.wyobrazone
       && f.strefyZmian.gosc.x0 === 5 && f.strefyZmian.gosc.x1 === 10 && p.strefyZmian.dom.x0 === -2.5 && Math.abs(f.podloze.odbicie - 0.53) < 0.02,

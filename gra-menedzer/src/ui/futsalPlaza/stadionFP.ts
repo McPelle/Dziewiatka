@@ -25,3 +25,6 @@ export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
     mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc },
     gestSedziego: (wpis) => { if (o.dysc !== "futsal") return undefined; const z = zdarzenieSedziegoFP(wpis); return z ? GESTY_SEDZIEGO_FP[z] : undefined; } };
 }
+
+/** Gest sędziego bez budowania sceny (profil dyscypliny 3D): futsal — klip dla wpisu relacji; plaża — brak klipów. */
+stadionFP.gest = (dysc: "futsal" | "plaza", wpis: string): "futsalOdliczanie" | "futsalCzas" | undefined => { if (dysc !== "futsal") return undefined; const z = zdarzenieSedziegoFP(wpis); return z ? GESTY_SEDZIEGO_FP[z] : undefined; };

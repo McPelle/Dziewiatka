@@ -11,13 +11,16 @@
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import { PROTOKOL, ROZSTRZYGNIECIE } from "../../engine/futsalPlaza/przepisyMeczu";
 import type { Dyscyplina } from "../../engine/futsalPlaza/typy";
+import { stadionFP, type StadionFP } from "./stadionFP";
+import type { Obiekt } from "./obiekt3dBudowa";
 
 type V3 = [number, number, number];
 /** Prostokąt na ziemi (x0..x1 wzdłuż boiska, z0..z1 w poprzek; +z — strona ławek i kamery TV). */
 export interface Strefa { x0: number; x1: number; z0: number; z1: number }
 export interface UstawienieKamery { poz: V3; cel: V3; fov: number; opis: string }
 
-export interface ProfilDyscypliny3D {
+/** Szczegóły hali i plaży (sesja 3): strefy zmian, ławki, stolik, skład, czas, kamery — dodatek do profilu sesji 4. */
+export interface SzczegolyDyscypliny3D {
   dysc: Dyscyplina;
   /** pole gry (m) — z obiektu, w przedziałach Przepisu 1 */ boisko: { dl: number; szer: number; linie: number; wyobrazone: boolean };
   /** bramka: szerokość × wysokość wewnątrz, słupek, głębokość siatki (u góry, przy ziemi) */ bramka: { szer: number; wys: number; slupek: number; glebGora: number; glebDol: number };
@@ -33,7 +36,7 @@ export interface ProfilDyscypliny3D {
 }
 
 /** Profil dyscypliny dla obiektu meczu (wymiary pola z obiektu: obiektDruzyny / Obiekt 3D). */
-export function profilDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number): ProfilDyscypliny3D {
+export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number): SzczegolyDyscypliny3D {
   const fut = dysc === "futsal"; const L = dl, S = szer;
   if (fut) {
     const P = PRZEPIS_1.futsal, Z = P.znaki;
@@ -70,5 +73,42 @@ export function profilDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number): 
     pilka: { obwod: [0.68, 0.7], masa: [0.4, 0.44], cisnienieAtm: [0.375, 0.6] },
     podloze: { rodzaj: "piasek", odbicie: 0.2, toczenie: 0.35 }, // MODEL: piasek ≥ 40 cm wytraca odbicie i toczenie (brak liczb w przepisach)
     kamery: { tv: { poz: [0, 9, S / 2 + 13], cel: [0, 0, 0], fov: 30, opis: "TV — podest nad trybuną po stronie ławek (operatorTV, małe boisko)" }, niska: { poz: [0, 3.2, S / 2 + 3.6], cel: [0, 2.2, -S / 2], fov: 42, opis: "niska przy linii środkowej (N4 01:38)" } },
+  };
+}
+
+// ——— kształt uzgodniony z sesją 4 (MeczGrany3D i rdzeń meczu: jedna ścieżka 11 × 11 / futsal / plaża) ———
+export type DyscyplinaMeczu3D = "11x11" | "futsal" | "plaza";
+export interface ProfilDyscypliny3D {
+  dyscyplina: DyscyplinaMeczu3D;
+  /** m, z przepisów (FIFA Futsal / Beach Soccer Laws, Przepis 1) — z obiektu */ boisko: { dl: number; sz: number };
+  bramka: { szer: number; wys: number; glebokosc: number; slupek: number };
+  /** zawodników na boisku na drużynę (z bramkarzem) */ naStrone: number;
+  /** r, masa (Przepis 2); e — odbicie od nawierzchni, mu — tarcie, crr — opór toczenia */ pilka: { r: number; masa: number; e: number; mu: number; crr: number };
+  sedziowie: { id: string; rola: "glowny" | "drugi" | "trzeci" | "asystent" | "czasowy" | "techniczny" }[];
+  obiekt: (lekka: boolean) => StadionFP;
+  gestSedziego?: (wpis: unknown) => string | undefined;
+  /** kamera TV: wysokość, odległość od osi boiska, fov przy środku i przy bramce (operatorTV — wariant małego boiska) */
+  kamera: { wys: number; odl: number; fovPoz: number; wysPrzyBramce: number; odlPrzyBramce: number; fovPrzyBramce: number };
+  /** przepis i artykuł dla każdej liczby */ zrodla: string;
+  /** sesja 3: strefy zmian, ławki, stolik, skład, czas, piłka i podłoże ze źródłami */ szczegoly?: SzczegolyDyscypliny3D;
+}
+/** Profil meczu hali / plaży dla rdzenia meczu sesji 4. „11x11” wypełnia rdzeń sesji 4 swoimi stałymi (PRZEPIS_1, BRAMKA, kamera) — tu go nie ma. */
+export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt }): ProfilDyscypliny3D {
+  const ob = o.obiekt; const d = szczegolyDyscypliny3d(dysc, ob.dl, ob.szer); const fut = dysc === "futsal";
+  const r = (d.pilka.obwod[0] + d.pilka.obwod[1]) / 2 / (2 * Math.PI), masa = Math.round((d.pilka.masa[0] + d.pilka.masa[1]) / 2 * 1000) / 1000;
+  const tv = d.kamery.tv; const fovB = 30 + Math.min(12, (ob.dl / 2) * 0.12); // fovBazowy (operatorTV, rusztowanie) przy bramce
+  return {
+    dyscyplina: dysc, boisko: { dl: ob.dl, sz: ob.szer },
+    bramka: { szer: d.bramka.szer, wys: d.bramka.wys, glebokosc: d.bramka.glebDol, slupek: d.bramka.slupek },
+    naStrone: d.sklad.naBoisku,
+    pilka: { r: Math.round(r * 10000) / 10000, masa, e: d.podloze.odbicie, mu: fut ? 0.5 : 0.8, crr: d.podloze.toczenie },
+    sedziowie: [{ id: "s1", rola: "glowny" }, { id: "s2", rola: "drugi" }, { id: "s3", rola: "trzeci" }, { id: "s4", rola: "czasowy" }],
+    obiekt: (lekka) => stadionFP(ob, lekka),
+    gestSedziego: (wpis) => (typeof wpis === "string" ? stadionFP.gest(dysc, wpis) : undefined),
+    kamera: { wys: tv.poz[1], odl: tv.poz[2], fovPoz: tv.fov, wysPrzyBramce: tv.poz[1], odlPrzyBramce: tv.poz[2], fovPrzyBramce: Math.round(fovB * 10) / 10 },
+    zrodla: fut
+      ? "boisko, bramka, słupek: Futsal LotG 2025/26 P1; głębokość siatki: P1 (≥ 1 m przy ziemi); naStrone: P3; piłka r, masa: P2 (obwód 62–64 cm, 400–440 g); e: P2 (odbicie z 2 m 50–65 cm → √(h₂/h₁)); mu, crr: MODEL; sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia"
+      : "boisko, bramka, słupek: Beach Soccer LotG 2024/25 P1; głębokość siatki: producent (MODEL); naStrone: P3; piłka r, masa: P2 (obwód 68–70 cm, 400–440 g); e, mu, crr: MODEL (piasek); sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia",
+    szczegoly: d,
   };
 }
