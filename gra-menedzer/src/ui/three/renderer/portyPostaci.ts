@@ -49,7 +49,8 @@ function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
   if (orm) {
     const ao = n.aoMapIntensity as number;
     n.aoNode = FnL(() => mix(float(1.0), texture(orm).r.sub(1.0).mul(ao).add(1.0), blisko()))();
-    n.roughnessNode = FnL(() => mix(texture(orm).level(9.0).g, texture(orm).g, blisko()))();
+    const prog = n.userData?.rodzajTkaniny === "koszulka" ? 0.68 : n.userData?.rodzajTkaniny === "spodenki" ? 0.72 : 0.0; // 2.1.20: matowy dżersej / poliester (lustro GLSL tkaniny.ts)
+    n.roughnessNode = FnL(() => max(mix(texture(orm).level(9.0).g, texture(orm).g, blisko()), prog))();
   }
 }
 const maSzorstkosc = (n: THREE.Material): boolean => "roughness" in n;
