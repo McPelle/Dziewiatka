@@ -935,6 +935,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 125 | Stroje hali i plaży w 3D: naszywka rozgrywek na rękawie (znak PZPN / ZPN wspólnym kodem 11 × 11), herb klubu dla sekcji plażowej [łańcuch: naszywkiFP → naszywkiProjektu → MeczGrany3D] | `parytet-trybow (100)` [łańcuch] |
 | 126 | Hala i plaża: drużyny grają prawdziwymi osobami świata — twarze z DNA, nazwiska i numery na plecach, te same osoby co w 11 × 11 [łańcuch: kadryLigiFP → scenaMeczuFP → MeczGrany3D] | `parytet-trybow (100)` [łańcuch] |
 | 127 | Budżet drużyny hali i plaży: przychody z umów sponsorskich i producenta strojów (wspólny kod 11 × 11, kwoty wg szczebla) [łańcuch: umowyDruzynyFP → widelki → budzetDruzyny] | `parytet-trybow (100)` [łańcuch] |
+| 128 | Komentarz meczu na żywo: zero powtórzeń tej samej frazy w meczu — wybór wariantu pomija użyte (losowania bez zmian), zapora na linie opisowe, pamięć fraz w meczu (zapis 1:1) [łańcuch: generatorAkcji.Los.wez → meczNaZywo.bezPowtorzen → m.frazy] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

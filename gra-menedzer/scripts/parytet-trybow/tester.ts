@@ -3771,6 +3771,15 @@ async function sekcja100HalaSesja3() {
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
+    { // 2.1.20 (audyt komentarza 11 × 11): bez powtórzeń tej samej frazy w meczu (EK i klasa C), pamięć fraz w meczu (zapis 1:1)
+      const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+      const MZ2 = await import("../../src/engine/meczNaZywo"); ustawZiarno(42); const s5 = nowaGra("Komentarz") as any; s5.mojKlub = s5.ligi[s5.ligi.length - 2].kluby[0]; const wy: string[] = []; let okP = true;
+      for (const li of [0, 8]) { const L = s5.ligi[li]; let dup = 0;
+        for (let i = 0; i < 6; i++) { const [d, g] = L.terminarz[i % L.terminarz.length][0]; const sx = JSON.parse(JSON.stringify(s5)); const m: any = cisza(() => MZ2.rozpocznijMeczNaZywo(sx, d, g, { ziarno: 900 + i })); cisza(() => MZ2.dograjDoKonca(sx, m));
+          const c = new Map<string, number>(); for (const x of m.komentarz) if (["akcja", "kibice", "info", "taktyka"].includes(x.typ)) { const n = String(x.tekst).replace(/\d+/g, "#"); c.set(n, (c.get(n) ?? 0) + 1); }
+          for (const v of c.values()) if (v > 1) dup += v - 1; okP &&= Array.isArray(m.frazy) && m.frazy.length > 0; }
+        okP &&= dup === 0; wy.push(`${L.nazwa}: powtórzeń ${dup} w 6 meczach`); }
+      ok(okP, `komentarz bez powtórzeń tej samej frazy w meczu (linie opisowe; gole, kartki, VAR, doliczony — zawsze): ${wy.join("; ")}`); }
     { // 2.1.20: kadry hali i plaży z prawdziwych osób świata (skladyFP) — ta sama osoba co w 11 × 11
       const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const LG3 = await import("../../src/engine/futsalPlaza/liga"); const SM = await import("../../src/ui/futsalPlaza/scenaMeczuFP");
       const s4 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const wy: string[] = []; let okK = true;

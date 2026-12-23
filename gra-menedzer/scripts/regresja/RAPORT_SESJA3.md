@@ -975,3 +975,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Brak negocjacji umów sponsorskich dla drużyn hali (klub gracza w 11 × 11 negocjuje; drużyna hali — umowy jak klub AI).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Komentarz meczu 11 × 11 bez powtórzeń tej samej frazy (audyt komentarza, 2.1.20, KONTROLA 128)
+- **Zrobione:** Pomiar 12 + 12 meczów: EK 5,4 → 0,1 powtórzenia na mecz (zostaje chroniona linia gola tego samego strzelca), klasa C 9,4 → 0,3. Los.wez z pamięcią fraz (jedno losowanie jak dotąd, tylko zdania ≥ 30 znaków), wybierzFraze dla kibiców, zapora bezPowtorzen (akcja/kibice/info/taktyka; gole, kartki, VAR, urazy, przerwy i doliczony — zawsze), warianty słupka, tablicy zmian i VAR po golu (sedziowieLive, kolejno wg numeru), m.frazy w zapisie (P43: zapis w trakcie 12/12). Test w sekcji 100. Pokrycie zdarzeń: spalony, VAR, rożne, zmiany, kartki, karne, doliczony 12/12; kontuzje 3/12.
+- **Źródło:** —
+- **Model gry:** warianty fraz (teksty gry).
+- **Ryzyka:** Sekcja 18 (zgoda) pada od scalenia sesji 7 (strażnik imion c34ae7652/85a02fba1/b2b5c32dc) — zgłoszone sesji 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
