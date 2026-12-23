@@ -5782,6 +5782,14 @@ async function sekcja199SedziowieSygnaly() {
       { const q = { ...b0, lotnyBramkarz: undefined, posiada: 0, pilka: { ...b0.pilka, wlasciciel: pa[0] }, druzyny: b0.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[0] ? { ...z, p: wBr, sterowany: true } : z) } : d) };
         const H = SD.BOISKO_HALI.futsal, xs = k0 * (18 - H.dl / 2); ok(!AI.decyzjeTicku(st, q as never).some((o) => Math.abs(o.ruch.cel[0] - xs) < 1e-6 && Math.abs(Math.abs(o.ruch.cel[1]) - (H.sz / 2 - 2)) < 1e-6),
           "bramkarz gracza z piłką w futsalu: bez ustawienia stoperów z 11-osobowej (18 m / ±20 m, G6-52) — system hali"); }
+      // G6-62: wprowadzenie ręką (Przepis 16 futsalu i plaży), na plaży bez wykopu z rąk w grze (Przepis 12 plaży)
+      { let n = 0, nOk = 0;
+        for (const dysc of ["futsal", "plaza"] as const) { const H = SD.BOISKO_HALI[dysc], b1 = mf(dysc) as unknown as { pilka: object; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[] }, k1 = b1.druzyny[0].kier, gp: [number, number] = [-k1 * (H.dl / 2 - 2), 0];
+          for (const prz of [false, true]) { if (!prz && dysc === "futsal") continue;
+            const q = { ...b1, posiada: 0, pilka: { ...b1.pilka, p: [gp[0], gp[1], 0], wlasciciel: pa[0] }, druzyny: b1.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[0] ? { ...z, p: gp } : z) } : d), ...(prz ? { przepis: { rodzaj: "rzutOdBramki", sd: 0, miejsce: gp } } : {}) };
+            const ak = AI.decyzjeTicku(st, q as never).find((o) => o.id === pa[0])?.akcja as { typ?: string; technika?: string } | undefined; if (ak?.typ !== "podanie" && ak?.typ !== "prostopadle") continue; n++;
+            if (ak.technika && ak.technika !== "wykop") nOk++; } }
+        ok(n > 0 && nOk === n, `hala: bramkarz wprowadza piłkę ręką (Przepis 16 futsalu i plaży), na plaży bez wykopu z rąk (Przepis 12 Piłki Plażowej FIFA 2024/25) (${nOk}/${n})`); }
       ok(HZ.uzyjLotnegoBramkarza(36, 40, -1) && HZ.uzyjLotnegoBramkarza(33, 40, -3) && !HZ.uzyjLotnegoBramkarza(30, 40, -1) && !HZ.uzyjLotnegoBramkarza(38, 40, 0) && !HZ.uzyjLotnegoBramkarza(38, 40, 1),
         "decyzja trenera: 5 na 4 przy porażce 1–2 golami w ostatnich 5 min, 3+ golami w ostatnich 8 min (MODEL; FIFA TSG 2024: 4,2% / 6,5%)");
     }

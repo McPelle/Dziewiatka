@@ -259,6 +259,11 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
 - po stracie sprint do bramki;
 - `uzyjLotnegoBramkarza(min, dlMeczu, roznica)` — kiedy trener wycofuje bramkarza: przegrywając 1–2 golami w ostatnich 5 min albo 3+ golami w ostatnich 8 min (MODEL progów).
 
+- **Wprowadzenie piłki przez bramkarza (G6-62):** rzut od bramki w hali zawsze ręką (`wyrzutDolny` / `wyrzut`). Przepis 16 Piłki
+  Plażowej FIFA 2024/25, s. 104: „The ball is thrown or released from any point within the penalty area by the goalkeeper”, 4 s,
+  rywale poza polem karnym. Na plaży bramkarz w grze nie wykopuje piłki z rąk. Przepis 12, s. 75 (rzut wolny ze środka, gdy
+  bramkarz „releases the ball from the hands and kicks it into the air before it touches the ground”), więc daleko — tylko wyrzut.
+  Źródło: oficjalny tekst FIFA (kopia federacji indyjskiej AIFF: the-aiff.com/media/uploads/2024/11/Beach-Soccer-Laws-of-the-Game-2024-25.pdf).
 - **Bramkarz sterowany przez gracza (G6-58):** gra 5 na 4 tylko wtedy, gdy gracz sam wyjdzie bramkarzem na połowę rywala. Dopóki stoi
   w bramce, drużyna gra zwykłym systemem (**MODEL**). Test: sekcja 199.
 

@@ -272,8 +272,13 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   // bramkarz w polu karnym (poza rzutem od bramki — ten zawsze kopnięciem z ziemi, Przepis 16): wprowadzenie ręką na bliżej, wykop dalej
   // (progi 15 / 30 m — MODEL; brak publicznych danych o udziale wyrzutów)
   const techBR = (a: AkcjaZPilka): AkcjaZPilka => {
-    if (!jestBR || (a.typ !== "podanie" && a.typ !== "prostopadle") || x.p[0] >= GE.poleGl || m.przepis) return a;
-    const d = odl(a.cel, x.p); return { ...a, technika: d < 15 ? "wyrzutDolny" : d < 30 ? "wyrzut" : "wykop", ...(d < 15 ? { tor: "ziemia" as const } : {}) };
+    // hala (G6-62): wprowadzenie piłki (rzut od bramki) ręką — futsal i plaża, Przepis 16; plaża: bez wykopu z rąk w grze (Przepis 12
+    // Piłki Plażowej FIFA 2024/25: bramkarz „releases the ball from the hands and kicks it into the air before it touches the ground”
+    // → rzut wolny ze środka) — daleko tylko wyrzut ręką
+    const rzutHali = !!m.dyscyplina && m.przepis?.rodzaj === "rzutOdBramki" && m.przepis.sd === sdX;
+    if (!jestBR || (a.typ !== "podanie" && a.typ !== "prostopadle") || x.p[0] >= GE.poleGl || (m.przepis && !rzutHali)) return a;
+    const d = odl(a.cel, x.p), bezWykopu = !!m.dyscyplina && (m.dyscyplina === "plaza" || rzutHali);
+    return { ...a, technika: d < 15 ? "wyrzutDolny" : d < 30 || bezWykopu ? "wyrzut" : "wykop", ...(d < 15 ? { tor: "ziemia" as const } : {}) };
   };
   const wm = k.wymog && (k.wymog.kto === x.id || (!k.wymog.kto && !(jestBR && k.wymog.typ === "podanie"))) ? k.wymog : undefined;
   if (wm?.typ === "strzal" || wm?.typ === "gol") {
