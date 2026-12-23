@@ -407,7 +407,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   };
   baza.grzywka = 0; // morf „grzywka” (podniesienie włosów) — po naprawie modelu niepotrzebny
   // skorupa włosów przy czaszce: łysi, ogoleni i krótko ostrzyżeni; objętość tylko dla dłuższych fryzur (jak grubość włosów portretu)
-  baza.lysy = kartyW ? 0.7 /* czapka przy czaszce — objętość dają karty */ : lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.7 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0.3, 0.6 - p.dlugosc * 0.12) : 0.25;
+  baza.lysy = g4k ? (kartyW ? 0.92 : 1) /* 2.1.20 (E2): postać 4K — czapka przy czaszce (objętość dają karty, krótkie są malowane): bez stopnia „kasku” na czole i skroniach */ : kartyW ? 0.7 /* czapka przy czaszce — objętość dają karty */ : lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.7 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0.3, 0.6 - p.dlugosc * 0.12) : 0.25;
   ustaw(baza);
   // twarz żywa: LOD, oczy (mruganie, wzrok), emocje meczowe na skórze — twarzMeczu/twarzZywa.ts
   // zbliżenie (LOD 2): karty włosów w gęstości portretu (rzadkie karty sceny z bliska wyglądają jak kolce); plan średni/ogólny — rzadkie
