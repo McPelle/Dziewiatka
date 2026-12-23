@@ -21,7 +21,7 @@ import { IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE } from "../../../engin
 import { czyPrawdziwaOsobaMediow } from "./prawdziwi";
 import { nowyZapis, osobaZZapisu, pusteZajete, zajmij, type ZajeteWPuli, type ZapisKomentatora } from "./osoby";
 import { grupaSzczebla, profilMeczu } from "./profile";
-import { kluczDuetu } from "./przydzial";
+import { kluczDuetu, skladKomentarza } from "./przydzial";
 import { szczebelLigi } from "./szczebel";
 import type { DuetKomentatorow, GrupaKomentatorow, MeczDoPrzydzialu, RolaKomentatora, WagaMeczu } from "./typy";
 
@@ -230,7 +230,7 @@ export function duetMeczuSwiata(s: SwiatPuli & object, m: MeczDoPrzydzialu): Due
   const waga = wagaMeczu(m, grupa);
   const [a, b] = slotyDuetu(st, grupa, klucz, m.woj, waga, s.sezon);
   const spr = st.osoby[st.sloty[a]], eks = st.osoby[st.sloty[b]];
-  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca: osobaZZapisu(spr, s.sezon), ekspert: osobaZZapisu(eks, s.sezon), chemia: chemiaDuetu(st, spr, eks, s.sezon), ...(waga ? { waga } : {}) };
+  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca: osobaZZapisu(spr, s.sezon), ekspert: osobaZZapisu(eks, s.sezon), chemia: chemiaDuetu(st, spr, eks, s.sezon), sklad: skladKomentarza(m.poziom, rozgrywki), ...(waga ? { waga } : {}) };
 }
 
 /** Pamięć duetu do komentarza: poprzedni mecz tych samych drużyn, licznik meczów gospodarza, typy eksperta w sezonie. */

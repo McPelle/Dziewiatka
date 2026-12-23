@@ -533,6 +533,59 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
   meczem bezpośrednim (tabela w trakcie) — bilans i bramki całego cyklu; dogrywka 3 min, seria karnych po 3 strzały i dalej do
   skutku (`DOGRYWKA_PLAZA`). Losowanie: deterministyczne (`tabelaLosowanie.losTabeli`, sezon + liga + drużyna).
 
+### Przepis 8.1 — losowanie stron (2.1.19)
+- Źródło: IFAB, Laws of the Game 2025/26, Law 8.1 (theifab.com): drużyna, która wygra losowanie monetą, wybiera bramkę w 1. połowie albo rozpoczęcie; druga drużyna rozpoczyna 2. połowę, drużyny zmieniają strony.
+- Gra: engine/kapitanowie.losowanieKapitanow (hasz meczu — strumień RNG bez zmian), wpisLosowania → Wynik.zdarzenia (typ „przepis”, min. 0) w meczu symulowanym i na żywo. MODEL: jak często zwycięzca wybiera bramkę (0,72 + wiatr/słońce).
+
+### Herby klubów hali i plaży (decyzja gracza 23.12, WSPOLNE_ZASADY)\n- Nazwy klubów Futsal Ekstraklasy 2026/27 (ze sponsorem) — dokładnie jak w tabeli ligi futsalekstraklasa.pl (spółka Futsal Ekstraklasa, PZPN); sprawdzone 23.12.2026: 16/16 zgodne z kluby2026.ts.\n- Herby: prawdziwe herby klubów z oficjalnej strony ligi (futsalekstraklasa.pl/uploads/…, pasek klubów strony głównej), przycięte do herbu, najwyżej 512 px — assets/herby/futsal, data/herbyFutsal.ts, ui/futsalPlaza/HerbFP.tsx.\n- Luki (brak oficjalnego źródła herbu): Ekstraklasa piłki plażowej 2026 — KP Łódź, BSC Termy Poddębice, Zgoda Chodecz BST, Hemako Sztutowo, BSC Laktoza Łyszkowice, MUKS Włókniarz Pabianice (PZPN i laczynaspilka.pl bez stron klubów; FB/IG niedozwolone) — emblemat gry w barwach z nazwy; I liga futsalu — kluby modelowe (brak oficjalnej listy 2026/27).
+
+### P129 — czerwona kartka w futsalu (2.1.19)\n- Źródło: Przepisy Gry w Futsal FIFA, Law 3 „Players and substitutes sent off” (tekst: thefa.com, FIFA Futsal Laws of the Game): rezerwowy zastępuje wykluczonego po dwóch pełnych minutach; wcześniej po golu: 5 na 4 i gol drużyny w przewadze — uzupełnienie do pięciu; 3–4 na 3–4 — bez zmian; 5 na 3 / 4 na 3 — tylko o jednego; gol drużyny w mniejszej liczbie — bez zmian; wykluczony nie wraca.\n- Gra: przepisyMeczu.poGoluWOslabieniu (wszystkie przypadki), wpis P129 w Zasadach; liga.ts: czerwone obu drużyn w tym samym czasie — część wspólna 4 na 4 bez przewagi (minuty kartek z osobnego losu „czerwonaMin”, tylko przy dwóch czerwonych — pozostałe mecze bez zmian). MODEL: szansa czerwonej i tempo goli w przewadze (jak w 2.1.16).
+
+### minutaFP — minuta meczu dla sceny 3D (2.1.19, dla sesji 4)\n- `minutaFP(s, L, kol, m, min, sklady?)` → sekwencja zagrań w formacie meczu na żywo (PunktAkcji), delty strzałów, fauli i goli, czerwona kartka, faule akumulowane w połowie, okres. Gole w minutach z relacji (`planRelacjiFP` — te same losowania co tekst), w minucie gola sekwencja kończy się golem; faule z wyniku ligi (`MeczFP.fa` — z tych samych losowań co rzuty z 10 m, Przepisy Gry w Futsal FIFA 2025/26, Przepis 13.4–13.5); deterministycznie z klucza meczu.\n- MODEL: strzały na mecz (STRZALY_FP: futsal 18, plaża 16 na drużynę — brak publicznej statystyki), czasy fauli w połowie (hasz), kształt sekwencji, faule na plaży.
+
+### Stroje wg dyscypliny (2.1.20, audyt — decyzja gracza 23.12)
+`ui/futsalPlaza/profilDyscypliny3d`: `szczegoly.stroj` (StrojDyscypliny) i `modelPostaci` — opcje dla `stworzModel` / `pilkarzModel` sesji 5: plaża `{ boso: true }` (af073b3c3), futsal `{ korki: "IC" }` (1771f5a3b). Scenę z postaciami składa sesja 4 (MeczGrany3D), która łączy te opcje z opcjami zawodnika.
+
+| Punkt | Futsal | Piłka plażowa |
+|---|---|---|
+| Obuwie | obowiązkowe; FIFA nie określa rodzaju → podeszwa halowa bez kołków (IC) = **MODEL** | „Footwear is not permitted.” — boso |
+| Skarpety/getry | obowiązkowe; taśma w kolorze getra | brak (nie ma ich w wyposażeniu obowiązkowym) |
+| Ochraniacze | obowiązkowe, zakryte getrami (FIFA; FE art. 32.1 d) | brak |
+| Opaski i bandaże stóp | — | „Elastic foot bindings are permitted provided that they do not fully cover the heels or toes”; PZPN: „boso lub w miękkich ściągaczach” |
+| Koszulka, spodenki | koszulka z rękawem, spodenki | koszulka z rękawem, spodenki „may not be rolled up” |
+| Warstwy termo | podkoszulek w kolorze rękawa (albo dokładnie jego wzór), spodenki/legginsy w kolorze spodenek, cała drużyna w jednym kolorze | to samo |
+| Bramkarz | barwy różne od zawodników i sędziów, dozwolone długie spodnie | to samo + czapka bramkarza |
+| Kapitan | opaska od organizatora albo jednokolorowa (może mieć „C”) | to samo |
+| Numery | 1–99, stałe na sezon (FE art. 32.2), zgodne z protokołem (art. 32.4.2); UEFA Futsal CL art. 37.01: 1–99, „1” tylko bramkarz | stałe numery w turnieju, zgodne z protokołem (PZPN 2026) |
+| Rezerwowi | znacznik (bib) innego koloru niż obie drużyny | to samo |
+| Biżuteria | zakazana, taśma na biżuterii też | to samo (PZPN: łańcuszki, opaski, obrączki, kolczyki) |
+| Ochraniacze miękkie | kolana i łokcie dozwolone, w kolorze rękawa/spodenek albo wszystkie czarne/białe | to samo |
+
+Źródła:
+- Futsal Laws of the Game 2025/26, Law 4 (FIFA; kopia federacji: https://jfa.jp/documents/pdf/futsal/law_futsal_202526.pdf; polski tekst: https://futsalekstraklasa.pl/uploads/przepisy_gry_futsal.pdf).
+- Beach Soccer Laws of the Game 2024/25, Law 4 (FIFA; kopia federacji: https://the-aiff.com/media/uploads/2024/11/Beach-Soccer-Laws-of-the-Game-2024-25.pdf). BSWW gra wg przepisów FIFA (https://beachsoccer.com/laws-of-the-game).
+- Regulamin Rozgrywek o Mistrzostwo Futsal Ekstraklasy 2024/25 i kolejne, art. 32 (https://futsalekstraklasa.pl/uploads/Regulamin%20Rozgrywek%20o%20Mistrzostwo%20Futsal%20Ekstraklasy%20na%20sezon%202024-25%20i%20kolejne%20TEKST%20JEDNOLITY_2024_08_28.pdf). Regulamin Strojów Meczowych Futsal Ekstraklasy (art. 32.3) nie jest opublikowany — luka.
+- Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026, pzpn.pl → Dokumenty), ustęp o strojach.
+- Regulations of the UEFA Futsal Champions League 2026/27, art. 37.01 (https://documents.uefa.com/r/Regulations-of-the-UEFA-Futsal-Champions-League-2026/27-Online).
+
+### Akustyka hali dla dźwięku meczu (2.1.20)
+- `hala3d` zapisuje `grupa.userData.akustyka` = `{ hala: { dl, sz, wys, sufitAkustyczny }, pojemnosc, nazwaHali }`: wnętrze między ścianami, wysokość pod poszycie, liczba krzesełek. Kształt jest zgodny z opcjami `startZHali(s, dom, gosc, widzow, o)` sesji 7 (11551b8b2: pogłos Sabine, echo trzepoczące). `stadionFP(...).akustyka` udostępnia to scenie meczu (futsal). Plaża nie ma akustyki hali: plener, `startZMeczu` z pogodą.
+- `sufitAkustyczny: false`, bo model budynku ma poszycie z blachy trapezowej albo dźwigary bez płyt akustycznych.
+
+### Mecz w nowej scenie 3D (2.1.20)
+- `ui/futsalPlaza/scenaMeczuFP.ts` → `scenaMeczuFP(s, L, kol, m, obiekt, nazwy)` = `{ hala, dyscyplina }` dla `MeczGrany3D` (sesja 4, `mecz3d/mostFP`). `hala` to źródło minut z `minutaFP`: gole w minutach relacji, faule akumulowane, czerwona kartka; składy `skladZastepczyFP`, numery 1–5 (bramkarz „1”). `dyscyplina` to `profilDyscypliny3d` z obiektem gospodarza (`obiektDruzyny` → `stadionFP`).
+- Wynik sceny = wynik ligi (kontrola w sekcji 100).
+- `ui/futsalPlaza/Mecz3DFP.tsx`: przycisk „Obejrzyj mecz w 3D” w panelu hali i plaży (ostatni mecz drużyny osoby, `engine/futsalPlaza.ostatniMeczFP`). Scena na pełnym ekranie zamyka się po meczu albo przyciskiem.
+- `StadionFP.tablica` ma podpis jak Stadion3D: 6. argument to wynik serii karnych, a okres przeszedł na 8. miejsce.
+- Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs` (harness `harnessHali.tsx`), pliki w `scripts/regresja/zrzuty_sesja3/mecz3d/`.
+
+### Dźwięk meczu 3D hali i plaży (2.1.20)
+- `ui/futsalPlaza/dzwiekFP.ts`:
+  - `startDzwiekuFP(L, nazwy, widzow, pojemnosc, akustyka)` składa start dźwięku: atmosfera wg szczebla (`atmosferaMeczu`), w hali pogłos z prawdziwej hali (`stadionFP.akustyka` → dźwięk sesji 7), na plaży plener z pogodą (MODEL: słońce). Drużyny hali nie są klubami świata, więc `startZMeczu` / `startZHali` (czytają `s.kluby`) nie da się tu użyć wprost.
+  - `wypowiedziMinutyFP` podaje komentatorowi gole, czerwone kartki, time-outy, 5. faul akumulowany i karne z relacji meczu, w minucie, którą gra scena. Spiker ogłasza gole gospodarzy, jak spiker stadionu 11 × 11.
+- `Mecz3DFP` startuje dźwięk po zbudowaniu obiektu, wycisza muzykę menu i podpina wypowiedzi pod pobieranie minuty przez scenę. Reakcje trybun na strzały, gole i kartki daje scena (`dzwiek/most3d`).
+- MODEL: zapełnienie trybun 60%. Muzyka plażowa w przerwach tercji czeka na utwory sesji 7.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

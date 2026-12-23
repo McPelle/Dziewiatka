@@ -3,6 +3,7 @@
 // strumieniowe przez Web Audio (fraza gra, gdy kolejna się liczy), pamięć podręczna gotowych kwestii (powtarzalne
 // zapowiedzi spikera, okrzyki, nazwiska), przyciszanie trybun na czas mówienia, odrzucanie przeterminowanych
 // kwestii komentatora (mecz nie czeka na głos).
+import { glosnoscGlosow, sluchajGlosnosciGlosow, sluchajPoglosuObiektu } from "./stan";
 import { KOD_WORKERA_GLOSOW } from "./workerKod";
 import type { DoWorkeraGlosu, ZWorkeraGlosu } from "./worker";
 import { CACHE_GLOSOW, bazaGlosow, glosyAktywne, kontekstAudio, manifestPobranych, powiadom, zapiszManifest, zglosAwarie, type ZapisanyManifest } from "./stan";
@@ -120,15 +121,34 @@ const zrodla = new Set<AudioBufferSourceNode>();
 let wyjscie: GainNode | null = null, koniecMowienia: ReturnType<typeof setTimeout> | null = null, mowi = false;
 function zagraj(z: Zadanie, f: Fraza) {
   const ctx = kontekstAudio(); if (!ctx) return;
-  wyjscie ??= (() => { const g = ctx.createGain(); g.gain.value = 1; g.connect(ctx.destination); return g; })();
+  wyjscie ??= (() => { const g = ctx.createGain(); g.gain.value = glosnoscGlosow(); g.connect(ctx.destination); sluchajGlosnosciGlosow((v) => { g.gain.setTargetAtTime(v, ctx.currentTime, 0.05); }); return g; })(); // pkt 50: suwak „Głosy”
   const t = Math.max(ctx.currentTime + 0.03, kursor);
   z.start ??= t;
   const s = ctx.createBufferSource(); s.buffer = f.buf; s.connect(wyjscie); s.start(t);
+  if (z.rola === "spiker") { const w = wysylkaSpikera(ctx, wyjscie); if (w) s.connect(w); }
   zrodla.add(s); s.onended = () => { zrodla.delete(s); };
   kursor = t + f.sucha + f.pauza;
   if (!mowi) { mowi = true; try { mowienieKomentatora(true); } catch { /* */ } }
   if (koniecMowienia) clearTimeout(koniecMowienia);
   koniecMowienia = setTimeout(() => { mowi = false; try { mowienieKomentatora(false); } catch { /* */ } }, Math.max(0, (kursor - ctx.currentTime) * 1000 + 250));
+}
+// pkt 42: spiker mówi przez nagłośnienie obiektu — jego głos wraca pogłosem stadionu albo hali (IR z dźwięku meczu).
+// Poziom wysyłki rośnie z RT60 (w hali z gołym sufitem ~3 s spiker „pływa”, na otwartym boisku prawie sucho).
+let splotSpikera: { ctx: BaseAudioContext; wej: GainNode; spl: ConvolverNode } | null = null, irSpikera: Parameters<Parameters<typeof sluchajPoglosuObiektu>[0]>[0] = null, sluchaPoglosu = false;
+function wysylkaSpikera(ctx: AudioContext, wyj: AudioNode): GainNode | null {
+  if (!sluchaPoglosu) { sluchaPoglosu = true; sluchajPoglosuObiektu((p) => { irSpikera = p; if (splotSpikera) ustawIrSpikera(); }); }
+  if (!splotSpikera || splotSpikera.ctx !== ctx) {
+    const wej = ctx.createGain(), hp = ctx.createBiquadFilter(), spl = ctx.createConvolver(); spl.normalize = false;
+    hp.type = "highpass"; hp.frequency.value = 160; wej.connect(hp); hp.connect(spl); spl.connect(wyj);
+    splotSpikera = { ctx, wej, spl }; ustawIrSpikera();
+  }
+  return irSpikera ? splotSpikera.wej : null;
+}
+function ustawIrSpikera() {
+  if (!splotSpikera) return; const { ctx, spl, wej } = splotSpikera;
+  if (!irSpikera) { wej.gain.value = 0; return; }
+  try { const b = ctx.createBuffer(2, irSpikera.l.length, irSpikera.sr); b.copyToChannel(irSpikera.l as Float32Array<ArrayBuffer>, 0); b.copyToChannel(irSpikera.r as Float32Array<ArrayBuffer>, 1); spl.buffer = b; } catch { wej.gain.value = 0; return; }
+  wej.gain.value = Math.min(0.55, 0.12 + irSpikera.rt60 * 0.14);
 }
 /** Przerwanie: cisza od razu, kolejka wyczyszczona (także w workerze). */
 export function zatrzymaj() {
@@ -153,7 +173,7 @@ function zapamietaj(k: string, f: Fraza[]) {
 const kluczWypowiedzi = (tekst: string, w: Wypowiedz) => `${w.model}|${w.skale.map((x) => x.toFixed(3)).join(",")}|${JSON.stringify(w.dsp)}|${JSON.stringify(w.wymowa)}|${tekst}`;
 
 /** Rozgrzanie: worker, runtime i oba modele w tle (kilka sekund), żeby pierwsza kwestia nie czekała. */
-export function rozgrzej(modele: ModelGlosu[] = ["darkman", "gosia"]) {
+export function rozgrzej(modele: ModelGlosu[] = ["darkman", "gosia", ...(manifestPobranych()?.pliki?.mc ? ["mc" as ModelGlosu] : [])]) {
   const m = manifestPobranych(); if (!m || !glosyAktywne()) return;
   zapewnijWorker(m); wyslij({ typ: "rozgrzej", modele });
 }

@@ -68,7 +68,29 @@ Zasada tempa:
 - sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
 - przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
 
-**Luka:** rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+**Bieg wg pozycji** (`scripts/mecz3d-ai/pozycje.ts`, 6 meczów). Porównanie: bieg > 14,4 km/h na 90 min wobec Bradley i in. 2009 (*J Sports Sci* 27: 159–168, Premier League, 28 meczów, 370 zawodników).
+
+| Pozycja | Przed | Po | Bradley 2009 |
+|---|---|---|---|
+| boczni pomocnicy / skrzydłowi | 4156 m (×1,12) | 3136 m (×1,19) | 3138 m (×1,23) |
+| środkowi pomocnicy | 4224 m (×1,14) | 3125 m (×1,19) | 2825 m (×1,11) |
+| boczni obrońcy / wahadłowi | 3478 m (×0,94) | 2538 m (×0,97) | 2605 m (×1,02) |
+| napastnicy | 3538 m (×0,96) | 2386 m (×0,91) | 2341 m (×0,92) |
+| środkowi obrońcy | 3076 m (×0,83) | 1939 m (×0,74) | 1834 m (×0,72) |
+
+Co zmieniłem:
+- tempo dojścia 1,5–6 m i 6–15 m: nachylenia 0,35 / 0,1 → 0,3 / 0,07;
+- mnożnik tempa pozycji: środkowi obrońcy 0,979, boczni obrońcy 1,02, boczni pomocnicy i skrzydłowi 1,018, środkowi pomocnicy 0,985, napastnicy 0,997.
+
+Obie wartości to MODEL, z przeglądu 8 wariantów.
+
+Laboratorium sesji 4, 40 meczów:
+- dystans 9,82 km (norma 10,43 ± 1);
+- > 20 km/h 713 m (norma 900 ± 300);
+- sprinty 43,5 (norma 48 ± 16);
+- celność 82,3%, gole 3,02.
+
+Wolniejsze dojście kolegów podniosło bazowy udział długich podań bramkarza do 51%. Premia rozegrania zależy więc teraz od stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01. Wynik: 50,6% (norma 47 ± 5).
 
 ## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
 
@@ -78,10 +100,17 @@ Zasada tempa:
 | długość × szerokość w obronie | 34,0 × 40,9 m | 32 × 40 m | MODEL (luka w danych) |
 | linia obrony w obronie, piłka w środkowej tercji | 35,0 m od własnej bramki | 38 m, ≤ 12 m za piłką | średni blok ~35–45 m (the-footballanalyst.com, „Defensive Line Height”, nierecenzowane) |
 | piłka przed linią obrony (cała faza obrony) | 12,6 m | 12 m | MODEL |
-| podania bramkarza ≥ 32 m | 34% | — (decyduje rdzeń sesji 4) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24) |
+| podania bramkarza ≥ 32 m | 34% → 45,1% → 50,6% po kalibracji biegu wg pozycji (lab 40 meczów, bez stałej rdzenia `DLUGIE_BRAMKARZA`) | premia wg stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01 (MODEL) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24); norma laboratorium sesji 4: 47 ± 5 |
 
-Kształt mieści się w danych i w zamiarze API. Rozegranie bramkarza nie należy do AI sesji 6: rdzeń pomija intencje zawodnika
-z piłką (`aiZewnetrzne` w odgrywaczu: `i.id === this.przy`), więc kto i jak daleko podaje, wybiera reżyser rdzenia — zgłoszone sesji 4.
+Kształt mieści się w danych i w zamiarze API. Od e4b8bb7b8 rdzeń sesji 4 wykonuje decyzję nosiciela piłki w podaniach przejściowych.
+
+Rozegranie bramkarza ustala AI sesji 6:
+- bramkarz nie prowadzi piłki i nie drybluje;
+- przy podaniu przejściowym bez wskazanego wykonawcy (kto = „?”) sam wybiera sposób;
+- wskazany przez silnik odbiorca zawsze dostaje piłkę;
+- długie podanie do przodu (≥ 32 m) dostaje premię zależną od stylu rozegrania.
+
+Kalibracja na odgrywaczu z wyłączoną stałą rdzenia: przegląd 0–0,04 dał 39–57%, a 0,026 daje 45,1% w laboratorium 40 meczów. Sesja 4 może usunąć `DLUGIE_BRAMKARZA`.
 
 ## Stałe fragmenty w meczu 3D (`scripts/mecz3d-ai/sfg.ts`)
 
@@ -114,9 +143,50 @@ Linia obrony stosuje zasadę „piłka kryta — wychodzimy, piłka wolna — co
 
 Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 10,53 km, > 20 km/h 850 m, sprinty 51,6. Kształt bez zmian: linia 34,9 m przy piłce w środkowej tercji. Liczbę spalonych (3,3 na mecz) ustala szybki silnik, a nie ustawienie w 3D.
 
+## Podaj i biegnij (1-2)
+
+Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce: 8 m przed odbiorcę i 6 m w bok od jego linii, najdalej do linii spalonego. Ustawia się pod podanie zwrotne (szybki bieg 0,8 vMax, akcja `wybieg`). Wielkości to MODEL. Lab sesji 4 z polem `od` (40 meczów): 9,93 km, > 20 km/h 856 m, sprinty 48,7, najwyższa prędkość 34,9 km/h — w normie (przy pełnym sprincie: 38,5 km/h, ponad 37,6).
+
+Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
+
+## Trzeci zawodnik
+
+Przy podaniu do przodu w locie (odbiorca co najmniej 8 m przed podającym) jeden zawodnik z drugiej linii wybiega za odbiorcę pod zgranie i podanie prostopadłe. To ten, który jest najbliżej połowy drogi podający–odbiorca. Wybiega 10 m przed odbiorcę i 9 m w bok, najdalej do linii spalonego, z prędkością 0,8 vMax. Wymaga `wLocie.od`. Wielkości to MODEL.
+
+Lab sesji 4 (40 meczów): 9,98 km, > 20 km/h 925 m, sprinty 51,8, najwyższa prędkość 37,2 km/h, spalone 3,3 — w normie. Parytet 192 44/44.
+
 ## Kariera zawodnika — koledzy reagują na zawodnika gracza
 
 Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
+
+## Bramkarz: technika wprowadzenia
+
+Bramkarz z piłką w polu karnym dostaje pole `technika` przy podaniu:
+- `wyrzutDolny` poniżej 15 m (po ziemi);
+- `wyrzut` na 15–30 m;
+- `wykop` od 30 m.
+
+Rzut od bramki to zawsze kopnięcie z ziemi (Przepis 16), bez techniki. Klipy studia sesji 4: `bramkarzWyrzutDolny`, `bramkarzWyrzut`, `bramkarzWykop`. Progi to MODEL (brak publicznych danych o udziale wyrzutów). Parytet 191.
+
+## Bramkarz: sam na sam i wyjścia
+
+Gdy rywal z piłką nie ma obrońcy na linii do bramki i jest bliżej niż 20 m od niej:
+- bramkarz skraca kąt na dwusiecznej: wychodzi na 35% odległości piłki, 2–7 m od linii;
+- przy wymogu strzału za mniej niż 0,5 s stoi w gotowości (0,5 m/s);
+- gdy napastnik wypuści piłkę dalej niż 1,5 m od nogi, a bramkarz jest bliżej niej, wychodzi do piłki (`wyjscieBramkarza`).
+
+Wyjście za linię obrony (sweeper) działa jak dotąd. W futsalu i na plaży bramkarz daleko od bramki wraca sprintem. Wielkości to MODEL. Parytet 193.
+
+## Rzut od bramki i wrzut (Przepisy 15 i 16 IFAB)
+
+- **Wrzut:** przeciwnicy co najmniej 2 m od miejsca wrzutu (Przepis 15.2, już wcześniej).
+- **Rzut od bramki:** przeciwnicy poza polem karnym, dopóki piłka nie jest w grze (Przepis 16). Koledzy wykonującego mogą stać w polu karnym.
+- **Wariant z instrukcji „wznowienie”:**
+  - krótko: stoperzy w narożnikach pola karnego, defensywny pomocnik schodzi;
+  - długo: drużyna wychodzi z pola karnego, a cała linia przesuwa się o 12 m;
+  - mieszane: długo, gdy rywal pressuje wysoko;
+  - kluby AI: wariant ze stylu rozegrania.
+- **Rywal przy naszym rzucie od bramki:** przy wysokim pressingu stoi na granicy pola karnego, w innym razie czeka w średnim bloku (≤ 70 m od własnej bramki). Ustawienia to MODEL. Parytet 194.
 
 ## Futsal i piłka plażowa (`hala.ts`)
 
@@ -139,7 +209,24 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
 - karny: pozostali poza polem karnym, za punktem, co najmniej 5 m od niego (Przepis 14);
 - rożny: dwóch przed bramką, jeden na skraju pola, jeden krótko; broniący w strefie przy słupkach (rozmieszczenie = MODEL).
 
-Luka: DFKSAF (rzut z 10 m za 6. faul akumulowany, bez muru) czeka na rodzaj `dfksaf` w migawce. Rdzeń 3D hali nie istnieje, więc kontrola jest funkcyjna (parytet 199).
+- DFKSAF (`przepis.rodzaj = "dfksaf"`, futsal, Przepis 13 s. 96): bez muru; wszyscy poza wykonawcą i bramkarzem broniących ≥ 5 m od piłki, za piłką i poza polem karnym. Rdzeń musi podawać ten rodzaj (sędziowie hali już go czytają);
+- rzut od bramki w hali (Przepis 16): przeciwnicy poza polem karnym.
+
+**Lotny bramkarz (futsal, gra 5 na 4):**
+- przy posiadaniu ustawienie „U”: bramkarz na szczycie U zawsze na połowie rywala (Przepis 12: bramkarz z piłką na własnej połowie najwyżej 4 s i bez ponownego dotknięcia po podaniu od kolegi), dwóch szeroko, dwóch wysoko przy słupkach;
+- po stracie sprint do bramki;
+- `uzyjLotnegoBramkarza(min, dlMeczu, roznica)` — kiedy trener wycofuje bramkarza: przegrywając 1–2 golami w ostatnich 5 min albo 3+ golami w ostatnich 8 min (MODEL progów).
+
+Dane: FIFA TSG, Futsal World Cup 2024 — akcji 5 na 4 było o 38,1% więcej niż w 2021, golem kończy się 4,2%, golem straconym 6,5%. Méndez-Domínguez i in. 2021 (*Apunts*): 582 gole z 11 446 sytuacji z lotnym bramkarzem.
+
+**Piłka plażowa — technika:**
+- przewrotka z piłki w powietrzu (0,9–2,2 m), gdy zawodnik stoi tyłem do bramki; wolej z piłki do 1,4 m (pole `technika`, klipy `strzalPrzewrotka` i `strzalWolej` w studiu sesji 4);
+- podania dłuższe niż 8 m górą (piasek);
+- FIFA TSG, Beach Soccer World Cup 2024: 245 prób przewrotką, 31 celnych i 15 goli w pierwszych 16 meczach.
+
+Częstość strzałów ustala silnik. Nagrania N1–N14 Gry B pokazują tylko piłkę 11-osobową, więc dla plaży nie ma odniesienia w Grze B.
+
+Rdzeń 3D hali nie istnieje, więc kontrola jest funkcyjna (parytet 199).
 ## Poziom trudności
 Tylko czas reakcji i szum decyzji (`TRUDNOSC_AI`), tylko dla drużyny przeciwnej graczowi (`graczSd`); reguły te same. Szum stały
 w oknie reakcji (decyzja nie „drga” co tick), z hasza (ziarno, zawodnik, okno).

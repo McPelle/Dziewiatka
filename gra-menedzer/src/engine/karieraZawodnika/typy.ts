@@ -69,6 +69,8 @@ export interface MeczZawodnika {
   /** 2.0.3: mecz rozegrany „z oczu zawodnika” — podsumowanie decyzji (rozliczonych przez silnik meczu na żywo) */
   /** P44 (2.1.22): pełne statystyki meczu obu drużyn [gospodarz, gość] — z silnika (symulacja i mecz na żywo) */
   staty?: import("../statystykiMeczu").StatyMeczu;
+  /** 2.1.19: statystyki zawodnika w meczu (strzały, celne, xG, podania, kluczowe, przechwyty, pojedynki) — z meczu modelem na żywo (engine/statystykiMeczu) */
+  statyZaw?: import("../statystykiMeczu/typy").StatyZawodnikaMeczu;
   zOczu?: { decyzje: number; udane: number; auto: number; lista: { min: string; rodzaj: string; szansa: number; sukces: boolean; efekt: string }[] };
 }
 

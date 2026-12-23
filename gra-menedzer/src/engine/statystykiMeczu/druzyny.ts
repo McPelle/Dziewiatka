@@ -3,8 +3,8 @@
 // Liczby wyłącznie z silnika: posiadanie, xG, strzały (celne / niecelne), obrony bramkarza, słupki, rożne, spalone, faule
 // (Wynik.staty / MeczLive.staty) i kartki (Wynik.zdarzenia / MeczLive.kartki). Nic dopisanego: pole, którego silnik nie podał,
 // nie trafia do listy. Kolejność wierszy: [gospodarz, gość].
-import type { Wynik } from "./types";
-import type { MeczLive } from "./meczNaZywo";
+import type { Wynik } from "../types";
+import type { MeczLive } from "../meczNaZywo";
 
 type Para = [number, number];
 export interface StatyMeczu {

@@ -12,6 +12,7 @@
 // Kolejka ligowa jest obsadzana CAŁA naraz (przydzialKolejki): żaden sędzia nie prowadzi dwóch meczów tego samego dnia,
 // sędzia główny szczebla centralnego nie pochodzi z ZPN żadnej z drużyn (gdy jest wybór), w ZPN — nie z miejscowości klubów.
 // Rotacja: ten sam arbiter nie prowadzi Twojej drużyny częściej niż co 4 kolejki.
+import { varWMeczu } from "../przepisyIfab/var";
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { dnaOsoby, plecZImienia } from "../dna";
 import { idTwarzySedziego } from "../../data/twarzeRealne";
@@ -280,7 +281,7 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
   const wynik: WynikSedzia = {
     glowny: pelne(glowny), styl: profil.styl, asystenci: asystenci.map(pelne), techniczny: techniczny ? pelne(techniczny) : undefined,
     var: !!varS, avar: !!avarS, varSedzia: varS ? pelne(varS) : undefined, avarSedzia: avarS ? pelne(avarS) : undefined,
-    klasa, fifa: fifa || undefined, real: glowny.real, region,
+    klasa, fifa: fifa || undefined, real: glowny.real, region, ...(spoleczni ? { klubowi: true as const } : {}), // P22: klubowi asystenci (klasy A–C, PZPN art. 6 pkt 10)
   };
   return { wynik, glowny, asystenci, techniczny, varSedzia: varS, avarSedzia: avarS, profil, zgodnosc, spoleczni, klubowi, poziom, klucz, szczebel: sz, sklad, dzien, norma };
 }
@@ -289,13 +290,13 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
 
 /** Szybka symulacja (mecz.ts, mecz gracza): obsada + tendencja sędziego. Przy wyłączonym generatorze — zachowanie
  *  sprzed generatora (tendencja z hasza nazwiska + szum szczebla). */
-export function sedziaDoSymulacji(s: StanGry, domId: string, goscId: string, opts: OpcjeObsady, jitter: number, losuj: (a: number, b: number) => number): { sedzia: WynikSedzia; sur: number; dom: number; gosc: number; karne: number } {
+export function sedziaDoSymulacji(s: StanGry, domId: string, goscId: string, opts: OpcjeObsady, jitter: number, losuj: (a: number, b: number) => number): { sedzia: WynikSedzia; sur: number; dom: number; gosc: number; karne: number; faule: number; korzysc: number; techniczny: boolean } {
   const o = obsadaNaMecz(s, domId, goscId, opts);
   if (!WLACZONY) {
     const sur = Math.max(0.55, Math.min(1.5, 0.72 + (hashTekst(o.wynik.glowny) % 1000) / 1000 * 0.56 + losuj(-jitter, jitter)));
-    return { sedzia: { ...o.wynik, styl: sur >= 1.15 ? "surowy" : sur <= 0.85 ? "łagodny" : "normalny" }, sur, dom: 1, gosc: 1, karne: 1 };
+    return { sedzia: { ...o.wynik, styl: sur >= 1.15 ? "surowy" : sur <= 0.85 ? "łagodny" : "normalny" }, sur, dom: 1, gosc: 1, karne: 1, faule: 1, korzysc: 1, techniczny: !!o.techniczny };
   }
-  return { sedzia: o.wynik, sur: Math.max(0.55, Math.min(1.5, o.profil.kartki * o.zgodnosc)), dom: o.profil.dom, gosc: o.profil.gosc, karne: o.profil.karne };
+  return { sedzia: o.wynik, sur: Math.max(0.55, Math.min(1.5, o.profil.kartki * o.zgodnosc)), dom: o.profil.dom, gosc: o.profil.gosc, karne: o.profil.karne, faule: o.profil.faule, korzysc: o.profil.korzysc, techniczny: !!o.techniczny }; // P21: próg fauli i korzyść jak w meczu na żywo
 }
 
 /** Mecz na żywo: profil sędziego (mnożniki minutowe). Neutralny (1) przy wyłączonym generatorze. */
@@ -333,9 +334,8 @@ export function komentarzKorzysci(s: StanGry, sl: SedziaLive, druzynaFaulowana: 
  *  i Superpuchar) — to samo dla symulacji, meczu na żywo, 3D i relacji. */
 export function varMeczu(s: StanGry, domId: string, goscId: string, puchar?: string): boolean {
   if (puchar && /sparing|towarzysk/i.test(puchar)) return false;
-  const poziom = Math.min(s.kluby[domId]?.poziom ?? 9, s.kluby[goscId]?.poziom ?? 9);
-  const pp = puchar ? (/Puchar Polski|Superpuchar/i.test(puchar) ? "polski" as const : "woj" as const) : undefined;
-  return skladObsady(szczebelPoziomu(s, poziom), pp, pp === "polski" ? rundaPP(puchar) : undefined).var;
+  void goscId; // 2.1.19 (sesja 3, scalenie): jedna tabela VAR w obu silnikach — przepisyIfab/var.varWMeczu (P20: liga, PP z rundą, Superpuchar, UEFA, kadry)
+  return varWMeczu(s, domId, puchar);
 }
 /** Błędy oceny spalonego w KONKRETNYM meczu: z obsady tego meczu (ZPN delegował tylko sędziego → asystenci klubowi). null = pełna
  *  obsada albo VAR. Ta sama obsada, którą widać w relacji i w 3D. */

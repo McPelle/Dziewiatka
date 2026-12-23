@@ -8,7 +8,7 @@
 import { haszDna } from "../../../engine/dna";
 import { osobaKomentatora } from "./osoby";
 import { profilMeczu, type MeczDoProfilu } from "./profile";
-import type { DuetKomentatorow, GrupaKomentatorow, MeczDoPrzydzialu, RodzajRozgrywek } from "./typy";
+import type { DuetKomentatorow, GrupaKomentatorow, MeczDoPrzydzialu, RodzajRozgrywek, SkladKomentarza } from "./typy";
 
 /** Grupa komentatorów meczu (K2): z profilu transmisji — dyscyplina, młodzież, kadra, UEFA, puchar centralny lub wojewódzki
  *  i SZCZEBEL z nazwy ligi gospodarza (struktura województwa), numer poziomu tylko rezerwowo. */
@@ -28,6 +28,12 @@ export function kluczDuetu(m: MeczDoPrzydzialu): { klucz: string; grupa: GrupaKo
 }
 
 /** Duet komentatorów meczu: zawsze 2 różne osoby, stałe dla gospodarza i rozgrywek. */
+/** Skład komentarza wg realizacji szczebla (zob. DuetKomentatorow.sklad). */
+export function skladKomentarza(poziom: number, rozgrywki: RodzajRozgrywek = "liga"): SkladKomentarza {
+  if (rozgrywki === "uefa" || rozgrywki === "kadra" || poziom <= 3) return "duet";
+  return poziom <= 5 ? "jeden" : "amator";
+}
+
 export function duetMeczu(m: MeczDoPrzydzialu): DuetKomentatorow {
   const { klucz, grupa, rozgrywki } = kluczDuetu(m);
   const sprawozdawca = osobaKomentatora(klucz, "sprawozdawca", grupa, { woj: m.woj });
@@ -35,5 +41,5 @@ export function duetMeczu(m: MeczDoPrzydzialu): DuetKomentatorow {
     woj: m.woj, zajete: new Set([sprawozdawca.imie, sprawozdawca.nazwisko]), bezPowiedzonek: new Set(sprawozdawca.powiedzonka),
   });
   const chemia = (haszDna(`chemia:${klucz}`) % 1000) / 1000;
-  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca, ekspert, chemia };
+  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca, ekspert, chemia, sklad: skladKomentarza(m.poziom, rozgrywki) };
 }

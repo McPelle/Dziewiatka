@@ -16,7 +16,16 @@ import type { LigaFP, MeczFP } from "./typy";
 export interface WpisRelacji { min: string; tekst: string; gol?: boolean }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+/** Plan relacji (2.1.19): te same losowania co tekst relacji — czasy goli (z drużyną), czerwonej kartki i fauli; czyta go też
+ *  minutaFP (scena 3D sesji 4), więc gole w 3D padają w tych samych minutach co w relacji i w wyniku ligi. */
+export interface PlanRelacjiFP { wpisy: { t: number; tekst: string; gol?: boolean }[]; gole: { t: number; kto: number }[]; czerwona?: { t: number; kto: number }; czas: number; okres: number }
 export function relacjaMeczu(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasza?: number, strzelec?: string): WpisRelacji[] {
+  const P = planRelacjiFP(s, L, kol, m, nasza, strzelec);
+  const res: WpisRelacji[] = [...P.wpisy].sort((x, y) => x.t - y.t).map((x) => ({ min: mmss(x.t), tekst: x.tekst, gol: x.gol }));
+  res.push({ min: mmss(P.czas), tekst: `Koniec meczu: ${L.druzyny[m.a].nazwa} — ${L.druzyny[m.b].nazwa} ${m.ga}:${m.gb}.` });
+  return res;
+}
+export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasza?: number, strzelec?: string): PlanRelacjiFP {
   const r = losFP(s, "relacjaFP", L.key, kol, m.a, m.b); const A = L.druzyny[m.a].nazwa, B = L.druzyny[m.b].nazwa;
   const fut = L.dysc === "futsal"; const czas = fut ? 40 * 60 : 36 * 60; const okres = fut ? 20 * 60 : 12 * 60;
   const ob = obsadaFP(s, L, kol, m.a, m.b);
@@ -33,8 +42,9 @@ export function relacjaMeczu(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasz
   }
   if (fut) {
     for (const p of [0, 1]) {
-      for (const n of [A, B]) {
-        const faule = Math.max(0, Math.round(FAULE_FP.srednioNaPolowe + (r.f() - 0.5) * 4));
+      for (const [j, n] of [A, B].entries()) {
+        const fr = Math.max(0, Math.round(FAULE_FP.srednioNaPolowe + (r.f() - 0.5) * 4)); // losowanie zostaje (kolejność losów relacji)
+        const faule = m.fa ? m.fa[j][p] : fr; // 2.1.19: faule z wyniku ligi (te same co w 3D — minutaFP)
         if (faule >= FAULE_FP.limitBezKary) out.push({ t: p * okres + r.int(okres - 300, okres - 30), tekst: `${n}: ${FAULE_FP.limitBezKary}. faul akumulowany w tej połowie — kolejny oznacza rzut z 10 metrów bez muru.` });
         if (r.szansa(0.6)) out.push({ t: p * okres + r.int(300, okres - 60), tekst: `Time-out: ${n} (1 minuta).` });
       }
@@ -52,9 +62,6 @@ export function relacjaMeczu(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasz
     if (ob.trzeci) out.push({ t: r.int(2 * okres + 30, 3 * okres - 60), tekst: `Trzeci sędzia ${ob.trzeci} pilnuje strefy zmian${ob.czas ? `, czas zatrzymuje ${ob.czas}` : ""}.` });
     if (pg.burza) out.push({ t: r.int(okres, 2 * okres), tekst: `Burza nad plażą — sędziowie przerywają mecz na ${pg.przerwaMin} minut; po przejściu chmur gra zostaje wznowiona.` });
   }
-  if (m.czerw && (m.czerw[0] || m.czerw[1])) { const kto = m.czerw[0] ? A : B; out.push({ t: r.int(300, czas - 300), tekst: `Czerwona kartka — ${kto} gra w osłabieniu przez 2 minuty${fut ? " albo do straconego gola" : ", potem może uzupełnić skład"}.` }); }
-  out.sort((x, y) => x.t - y.t);
-  const res: WpisRelacji[] = out.map((x) => ({ min: mmss(x.t), tekst: x.tekst, gol: x.gol }));
-  res.push({ min: mmss(czas), tekst: `Koniec meczu: ${A} — ${B} ${m.ga}:${m.gb}.` });
-  return res;
+  let czerwona: PlanRelacjiFP["czerwona"]; if (m.czerw && (m.czerw[0] || m.czerw[1])) { const kto = m.czerw[0] ? A : B; const tc = r.int(300, czas - 300); czerwona = { t: tc, kto: m.czerw[0] ? m.a : m.b }; out.push({ t: tc, tekst: `Czerwona kartka — ${kto} gra w osłabieniu przez 2 minuty${fut ? " albo do straconego gola" : ", potem może uzupełnić skład"}.` }); }
+  return { wpisy: out, gole, czerwona, czas, okres };
 }

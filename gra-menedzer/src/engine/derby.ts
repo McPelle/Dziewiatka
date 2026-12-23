@@ -41,7 +41,7 @@ function relacjaDyn(s: StanGry, a: string, b: string) {
   for (let i = t.length - 1; i >= 0; i--) { const r = t[i]; if ((r.a === a && r.b === b) || (r.a === b && r.b === a)) return r; }
   return undefined;
 }
-import { los } from "./losuj";
+import { los, rnd, zLosem, ziarnoZ } from "./losuj";
 import { tabelaLigi, WIDZOWIE } from "./swiat";
 
 /** Czy dwaj patroni (np. Arka vs Lechia) to wrogie obozy kibicowskie. */
@@ -110,7 +110,12 @@ function tabelaZPamieci(s: StanGry, liga: StanGry["ligi"][number] | undefined): 
 /** Frekwencja na meczu domowym: im lepiej drużyna gra i wyżej jest, tym więcej kibiców; derby/przyjaźń = komplet.
  * `bonus` dolicza się do mnożnika (derby ~0.45, mecz przyjaźni ~0.4). */
 export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0, kont: KontekstPopytu = {}): number {
-  return frekwencjaZLosem(s, domId, goscId, bonus, los(0.9, 1.12), undefined, kont);
+  // 2.1.19 (zgłoszenie sesji 2): rozrzut frekwencji z ziarna meczu (sezon, kolejka, gospodarz, gość), nie z globalnego strumienia —
+  // kariera zawodnika i menedżera zużywają losowania w innej kolejności, a ten sam mecz ma mieć tę samą frekwencję (jak kara w bezpieczenstwo).
+  // Jedno losowanie ze strumienia zużyte jak dotąd (dawny los(0.9, 1.12)) — reszta gry losuje dalej bez przesunięcia.
+  rnd();
+  const rozrzut = zLosem({ ziarno: ziarnoZ(`frekwencja|${s.sezon}|${s.kolejka}|${domId}|${goscId}`) }, () => los(0.9, 1.12));
+  return frekwencjaZLosem(s, domId, goscId, bonus, rozrzut, undefined, kont);
 }
 /** P86: prognoza frekwencji bez losowania (środek przedziału ×1,01) — ekran cen biletów; `cena` — rozważana cena (×bazowa). */
 export function frekwencjaOczekiwana(s: StanGry, domId: string, goscId: string, bonus = 0, cena?: number, kont: KontekstPopytu = {}): number {

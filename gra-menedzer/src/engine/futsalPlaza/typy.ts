@@ -36,6 +36,7 @@ export interface OsobaFP {
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; z10m?: [number, number];
+  /** 2.1.19: faule drużyn w połowach [a: [I, II], b: [I, II]] (futsal; z tych samych losowań co wynik) */ fa?: [[number, number], [number, number]];
   /** plaża (P136): rozstrzygnięcie remisu — „dogr” (dogrywka 3 min) albo „karne” (wynik ga:gb to remis po dogrywce, `karne` — seria) */
   roz?: "dogr" | "karne"; karne?: [number, number];
   /** plaża: remis rozstrzygnięty w dogrywce/karnych (spiker 2.1.18; przy łączeniu — wynika z `roz`) */ dk?: true }

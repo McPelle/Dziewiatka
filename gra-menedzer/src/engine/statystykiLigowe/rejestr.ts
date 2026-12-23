@@ -3,6 +3,7 @@
 // (zmiana w przerwie = 45'), czerwona kartka = zejście, uraz bez zmiany = zejście w minucie urazu (gdy zawodnik nie dograł).
 // Koszt: kilka pętli po ~30 zawodnikach; nic dla meczów spoza ligi gracza.
 import type { StanGry, Zawodnik, Zdarzenie } from "../types";
+import { PZ, type StanStatyZawodnikow } from "../statystykiMeczu/typy";
 import { liczySieJakoMlodziezowiec } from "../swiat";
 import {
   DL_LK, DL_LZ, LK, LZ, type DruzynaMeczu, type KodRozgrywek, type Licznik, type MeczDoStatystyk, type StanStatystykLigowych, type StatySezonuZaw,
@@ -159,6 +160,7 @@ function rejestruj(s: StanGry, m: MeczDoStatystyk) {
         l[LZ.karne] += karne.get(id) ?? 0;
         l[LZ.asysty] += asy(id);
         if (ck === id) l[LZ.czysteKonta]++;
+        if (m.pelne) { const q = m.pelne[id]; l[LZ.minP] += v.min; if (q) { l[LZ.strzaly] += q[PZ.strzaly]; l[LZ.xg100] += q[PZ.xg100]; l[LZ.kluczowe] += q[PZ.kluczowe]; l[LZ.podania] += q[PZ.pod]; l[LZ.podCelne] += q[PZ.podC]; l[LZ.przechwyty] += q[PZ.prz]; l[LZ.celne] += q[PZ.celne] ?? 0; l[LZ.pojedynkiW] += q[PZ.pojW]; } }
         const oc = z.ocenaMeczu;
         if (typeof oc === "number" && oc > 0) { const o10 = Math.round(oc * 10); l[LZ.sumaOcen] += o10; l[LZ.ileOcen]++; seg.f = [...(seg.f ?? []), o10].slice(-5); }
       }
@@ -222,7 +224,7 @@ export function statystykiSzybkiegoMeczu(s: StanGry, a: { dom: { klubId: string;
   });
 }
 /** Mecz rozliczony ze scenariusza (na żywo, tło modelem na żywo, puchary na żywo). */
-export function statystykiMeczuNaZywo(s: StanGry, m: { dom: { klubId: string; start: string[]; naBoisku: string[]; zagrali: string[] }; gosc: { klubId: string; start: string[]; naBoisku: string[]; zagrali: string[] }; gd: number; gg: number; polowa: number; zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string }[]; puchar?: unknown; staty?: { xg?: [number, number] } }, zdarzenia: Zdarzenie[], asysty: Map<string, number>) {
+export function statystykiMeczuNaZywo(s: StanGry, m: { dom: { klubId: string; start: string[]; naBoisku: string[]; zagrali: string[] }; gosc: { klubId: string; start: string[]; naBoisku: string[]; zagrali: string[] }; gd: number; gg: number; polowa: number; zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string }[]; puchar?: unknown; staty?: { xg?: [number, number] }; stP?: StanStatyZawodnikow }, zdarzenia: Zdarzenie[], asysty: Map<string, number>) {
   const p = m.puchar ? ((s.puchar as unknown as { faza?: string } | undefined)?.faza === "glowny" ? "polski" : "woj") as "polski" | "woj" : undefined;
   zarejestrujMecz(s, {
     dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia,
@@ -231,5 +233,6 @@ export function statystykiMeczuNaZywo(s: StanGry, m: { dom: { klubId: string; st
       { klubId: m.gosc.klubId, start: [...(m.gosc.start ?? [])], koniec: [...(m.gosc.naBoisku ?? [])], zagrali: [...(m.gosc.zagrali ?? [])] },
     ],
     zmiany: m.zmianyLog, asysty, dlugosc: m.polowa >= 3 ? 120 : 90, puchar: p, xg: m.staty?.xg,
+    ...(m.stP ? { pelne: m.stP.zaw } : {}), // 2.1.19: statystyki zawodników z modelu na żywo (engine/statystykiMeczu)
   });
 }

@@ -663,3 +663,259 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** posiadanie to tylko statystyka (nie wpływa na akcje); 3D sesji 4 porównuje pos3D z posSilnik — może wymagać ponownego dostrojenia po ich stronie.
 - **Zgodność z WSPOLNE_ZASADY:** sim = live: te same normy kartek w obu silnikach; los meczu z ziarna (P43).
 - **Commit:** commit z kodem punktu w tytule
+
+## Znajomość formacji (zgłoszenie sesji 2: chemiaMod + kluczZnajomosci)
+- **Zrobione:** chemiaMod → eksportowane chemiaSkladu(s, klubId, …) ze znajomością formacji danego klubu (wcześniej zawsze klub gracza); mecz na żywo stosuje to samo zgranie co symulowany (tylko klub gracza, AI neutralnie); meczZeScenariusza zapisuje znajomość pod kluczZnajomosci (wcześniej surowa nazwa formacji — własne ustawienia nie rosły); generatorTaktyki/modelMeczu używa tego samego wzoru
+- **Źródło:** zgłoszenie sesji 2 (P45/P47, błędy a i b)
+- **Model gry:** MODEL: wzór zgrania bez zmian (0,93–1,015, < 8 meczów = minus)
+- **Ryzyka:** mecz na żywo klubu gracza z nową formacją/świeżymi transferami lekko słabszy (jak symulowany) — pełny tester z kalibracją zielony
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Przepis 8.1 — losowanie stron w raporcie obu silników (zgłoszenie sesji 2)
+- **Zrobione:** losowanie stron (już było na żywo, engine/kapitanowie) dodane do meczu symulowanego; wspólny odczyt warunków (warunkiLosowania) i wspólny wpis raportu (wpisLosowania) w obu silnikach; parytet 100 (12 meczów: wpis, sym = live, 2. połowa) i 74 (kategoria wpisu)
+- **Źródło:** IFAB Laws of the Game 2025/26, Law 8.1
+- **Model gry:** MODEL: częstość wyboru bramki zamiast rozpoczęcia (bez zmian)
+- **Ryzyka:** mecz tła na żywo (tlo) nadal bez ceremonii — rozpoczęcie z rnd jak dotąd (strumień RNG bez zmian)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## ocenyLog — ślad zmian ocen w meczu na żywo (zgłoszenie sesji 2)
+- **Zrobione:** ocena(m, id, d, powod) — wszystkie 34 wywołania z powodem; wpis tylko gdy ocena faktycznie się zmieniła; parytet 100: suma śladu = ocena końcowa − startowa u 360/360
+- **Źródło:** zgłoszenie sesji 2
+- **Model gry:** powody to opis istniejących zmian — wielkości zmian bez zmian
+- **Ryzyka:** zapis meczu w trakcie rośnie o ~70 wpisów
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Statystyki zawodników w meczu (zgłoszenie sesji 2; wzorzec agent-herby-2117 cf8cf29f6)
+- **Zrobione:** engine/statystykiMeczu (typy, zbieranie, index): liczniki z toru piłki na końcu każdej minuty (hak krokMinuty, bez losowania); strzały z polem kto/celny zapisanym przez silnik (losowanie w tej samej kolejności); LZ rozszerzone o 9 liczników (stare zapisy dopełniane zerami); MeczZawodnika.staty w meczu kariery zawodnika; poprawka ocenyLog: zapis każdej faktycznej zmiany (wcześniej zmiany < 0,005 ginęły w zaokrągleniu)
+- **Źródło:** zgłoszenie sesji 2; definicje liczników wg wzorca agent-herby-2117 (P44)
+- **Model gry:** MODEL: tor piłki silnika to skrót akcji — ok. 270 podań na mecz przy celności 89% (Ekstraklasa realnie ok. 800 przy ok. 80%); liczby nie są skalowane
+- **Ryzyka:** liczby podań niższe niż w realnych statystykach — w UI pokazywać jako podania w akcjach; mecz symulowany (model szybki) nadal bez liczników — punkt G3.23 (mecz gracza modelem na żywo)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.23 — mecz symulowany drużyny gracza modelem na żywo w tle (zgłoszenie sesji 2 P45/P47)
+- **Zrobione:** sezon.ts: mecz gracza bez transmisji → silnikSymulacja.meczGraczaModelemNaZywo (tryb tła + m.asystent: zmiany jak trener AI, taktyka z planów gracza); mecz.ts: skladnikiSily, czynnikiModelu, treningMeczu, wykonawcySFG, anBoostKlubu, seriaKlubu — mecz symulowany bit w bit bez zmian (hash 300 meczów z ziarnem), mecz na żywo korzysta z tych samych funkcji; kalibracja.asystentNaZywo; statystykiMeczu: strzały liczone zawsze (także po ostatniej minucie)
+- **Źródło:** zgłoszenie sesji 2 (P45/P47); pomiar własny 3 × ~940 meczów (szczeble 1, 4, 7)
+- **Model gry:** MODEL: kalibracja.asystentNaZywo {swoje 0,845, rywal 1,06} — bez niej mecz gracza w tle strzelał +0,19…+0,33 gola i tracił −0,02…−0,15; po niej różnica ≤ 0,07 gola, W/R/P ≤ 3 pp
+- **Ryzyka:** oglądany mecz na żywo gracza nadal korzystniejszy od symulowanego o ok. +0,25 gola (taktyka gracza działa w akcjach i w mnożnikach) — decyzja sesji głównej; sekcja 56: próba testu stylu zwiększona do 200 meczów (różnica 80 meczów na poziomie szumu)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24a — port P19 + P20 (protokół VAR, VAR wg rozgrywek) z agent-ifab-2117 b8ae4599b
+- **Zrobione:** cherry-pick -n b8ae4599b: var.ts, mecz.ts, meczNaZywo.ts, puchar.ts, generatorPucharowEuropejskich/gra.ts, README, sekcja 74 H; pominięte: ziarno P43 ifab (StanLosowania/zZiarnem, rng, część G testu), wersja.json, MAPA ifab
+- **Źródło:** IFAB Laws of the Game — VAR protocol, Przepis 7.3 (opis w przepisyIfab/README.md, autor: sesja agent-ifab-2117)
+- **Model gry:** częstości VAR — MODEL (README)
+- **Ryzyka:** VAR z hasza zamiast losowań (szansa 0,35 w meczu symulowanym, 0,25 przy golu na żywo) — strumień losowania meczów przesunięty (rozkłady bez zmian, sekcje 74 i 100 zielone)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24b — port P108 (przepisy, VAR i powody kartek w relacjach i raportach) z agent-ifab-2117 cfdf4f776
+- **Zrobione:** cherry-pick -n cfdf4f776: przepisyIfab/raport.ts, dzien.ts, karieraZawodnika/dzien.ts, Relacja.tsx, README, test 74; pominięte wersja.json i MAPA ifab
+- **Źródło:** IFAB Laws of the Game (autor: sesja agent-ifab-2117)
+- **Model gry:** —
+- **Ryzyka:** Relacja.tsx (UI meczu) zmieniona przez port — 3 linie
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24c — port Przepisu 7.3 (doliczony czas z przerw) i wspólnego planu zmian AI z agent-ifab-2117 b445ca120
+- **Zrobione:** cherry-pick -n b445ca120: przepisyIfab/doliczony.ts, silnikSymulacja/planZmian.ts, mecz.ts, meczNaZywo.ts (konflikty z moim P43, ocenyLog i asystentem rozwiązane), var.ts; sekcja 74 D na 240 meczach
+- **Źródło:** IFAB Laws of the Game, Przepis 7.3 (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** minuty za zdarzenie — MODEL (IFAB nie podaje wartości)
+- **Ryzyka:** plan zmian AI: mniej zmian w meczu tła (ok. 7,6 zamiast 10,8 na mecz Ekstraklasy, jak w meczu symulowanym); Mecz3D (monitor VAR) — osobny commit w obszarze sesji 4
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24d — port przepisów P5–P18 i sędziów P21–P22 z agent-ifab-2117 (b8efb4e9f + testy 68e3b8554)
+- **Zrobione:** cherry-pick -n b8efb4e9f i 68e3b8554 (tylko część L testu 74; J i K — pominięte punkty P114/P52, P29, P33, P109): przebieg.ts, sztab.ts, index.ts, sytuacje.ts, raport.ts, doliczony.ts, mecz.ts, meczNaZywo.ts, puchar.ts (seria karnych: zLosem + ziarnoZ zamiast zZiarnem), obsada.ts, naZywo.ts, lawkaLive.ts, rozstrzygniecie.ts, types.ts, Relacja.tsx; test P16: mecz symulowany z tym samym ziarnem globalnym
+- **Źródło:** IFAB Laws of the Game 2025/26 (Przepisy 1, 3, 5, 7, 10, 11, 12) — opis i źródła w przepisyIfab/README.md (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** częstości zdarzeń na mecz — MODEL (README, NA_MECZ)
+- **Ryzyka:** kody minut dopisane na końcu NA_MECZ (wcześniejsze zdarzenia bez zmian); Relacja.tsx (UI) — kilka linii z portu
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24e — port P17 (druga żółta → czerwona w meczu symulowanym) i P15 (wstrząśnienie = uraz) z agent-ifab-2117 4b7ae724e
+- **Zrobione:** cherry-pick -n 4b7ae724e: mecz.ts (kartkaProcedury, P15 nadajUraz), doliczony.ts, przebieg.ts, README, test 74 M; pominięta korekta II ligi (modelWyniku NA_ZYWO.korekta[2] — kalibracja szczebli na moim silniku: G3.26); test P15 liczy doliczony tylko z wpisu urazu
+- **Źródło:** IFAB Laws of the Game, Przepis 12.3; protokół urazów głowy (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** 7–15 dni urazu — MODEL (ten sam zakres co na żywo)
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.22b — podania zawodników wg normy Ekstraklasy (rozegranie z posiadania)
+- **Zrobione:** statystykiMeczu.zbieranie: rozegranie(m, s) — co minutę ROZEGRANIE.naMinute (5,65) podań obu drużyn w proporcji do posiadania tej minuty, podający wg pozycji i podań krótkich, celność 0,765 + (podK − 73)/250 (0,45–0,95); hasz z ziarna meczu; parytet 100 z normą 814 ± 160 i 80,3 ± 5%
+- **Źródło:** wzorce sesji 4 (scripts/mecz3d/wzorce3d.ts, EK: podania 814 ± 160, celność 80,3 ± 5%)
+- **Model gry:** MODEL: liczba podań w budowaniu na minutę i wzór celności (średnie podK Ekstraklasy 73, II liga ok. 59, IV liga ok. 50, klasa A ok. 25 — niżej mniej celnie)
+- **Ryzyka:** liczba podań w niższych ligach taka sama jak w Ekstraklasie (brak źródła dla niższych lig) — różni się tylko celność
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## (B) — przewaga gracza: przyczyna w meczu symulowanym (zgranie liczone z bieżącym meczem)
+- **Zrobione:** przyczyna różnicy gracz vs AI: zagrajMecz zwiększał znajomoscFormacji klubu gracza w przygotuj() przed sila() — przy pustej mapie znajomość spadała z domyślnych 12 do 1 → chemia 0,971 (−2,8% ataku i obrony tylko drużyny gracza; na żywo znajomość rośnie dopiero w meczZeScenariusza); poprawka: znajomoscPo po sd/sg; pomiar 2 × 2274 meczów Ekstraklasy (te same pary): symulowany gracz − AI 0,01:0,00, tło na żywo −0,03:−0,06; laboratorium sezonu: symulowany 2,73 / na żywo 2,76 gola; asystentNaZywo {1; 1}; parytet 100: kryterium względne (gracz − ta sama drużyna AI w każdym silniku)
+- **Źródło:** pomiar własny; normy laboratorium (Ekstraklasa 2018–2025)
+- **Model gry:** —
+- **Ryzyka:** mecz oglądany przy auto-dograniu bez zmian gracza: −0,17 straconych (drużyna bez zmian gra całym składem do końca) — to skutek braku decyzji, nie podwójnej taktyki; hipotezy wykluczone pomiarem: efektTaktyki gracza, czynnikiModelu, blok/pressing/styl wg charakteru AI, reakcje trenera AI, przeciwGraczowi
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Herby i nazwy klubów ze sponsorem (decyzja gracza 23.12) — Futsal Ekstraklasa
+- **Zrobione:** audyt nazw 16/16 zgodny z tabelą ligi; 16 herbów z futsalekstraklasa.pl (pliki pełnej rozdzielczości z katalogu uploads, przycięte, ≤ 512 px, 1,5 MB); HerbFP w tabeli ligi i planszy TV PanelHaliPlazy; parytet 100: komplet herbów i nazw
+- **Źródło:** futsalekstraklasa.pl (strona główna — pasek klubów i tabela, 23.12.2026)
+- **Model gry:** —
+- **Ryzyka:** belka TV (BelkaHalowaTV, sesja 7) i historia kariery bez herbu — do podpięcia przez właściciela belki; plaża i I liga — luki
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.25 — P129: czerwona kartka w futsalu (FIFA Futsal Law 3)
+- **Zrobione:** przepisyMeczu.poGoluWOslabieniu + P129 w Zasadach; liga.ts symulujMecz: wspólne osłabienie (wspolne minuty) zmniejsza przewagę; kolejność losowań bez zmian (mecze z jedną czerwoną identyczne); sekcje 66–69, 77, 82 zielone
+- **Źródło:** FIFA Futsal Laws of the Game, Law 3 (thefa.com, „Players and substitutes sent off”)
+- **Model gry:** MODEL: minuty kartek przy dwóch czerwonych (los czerwonaMin)
+- **Ryzyka:** plaża (P137) bez zmian
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.27 — połowa i minuta doliczona przy zdarzeniu (45+1 ≠ 46; zgłoszenie sesji 2)
+- **Zrobione:** engine/czasZdarzen: czasMinuty, polowaZdarzenia, tekstMinutyZdarzenia, wynikDoPrzerwy; mecz na żywo zapisuje pol/dol przy golach, kartkach, urazach, zmianach (także rezerwowi i wstrząśnienie); meczZeScenariusza przenosi je do protokołu; mecz symulowany — połowa z minuty (90+N → dol); parytet 100: wynik do przerwy = przebieg 50/50; sekcja 74 zielona
+- **Źródło:** zgłoszenie sesji 2
+- **Model gry:** —
+- **Ryzyka:** UI (Relacja) może użyć tekstMinutyZdarzenia — obecnie pokazuje min (I połowa doliczona jako 45')
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.26 — kalibracja szczebli: gole I ligi wg danych ligi
+- **Zrobione:** lab sezonu (symuluj.ts) szczeble 2, 3, 4 na bieżącym silniku: 1. Liga 2,87 / 2,97 → po zmianie 2,71 / 2,68; 2. Liga 2,92 / 2,85 (norma ~2,9, bez zmian); szczeble bez źródła (III liga gole 3,36, czerwone 0,29; żółte niższych lig — norma [SZ]/[EK]+MODEL) nie ruszane
+- **Źródło:** 1. Liga — 1liga.org 2,71 gola/mecz; 2. Liga — PZPN (jesień 2,97) — za opisem ifab 2.1.24 (99e5e4971)
+- **Model gry:** modelWyniku.SZCZEBLE[1].baza i NA_ZYWO.korekta[1] (wartości dopasowane pomiarem)
+- **Ryzyka:** pomiar sesji 2 (szczebel 2 urazy, szczebel 4 czerwone) bez źródłowej normy — zostawione do decyzji
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.28 — delegat meczowy w protokole meczu (zgłoszenie sesji 2)
+- **Zrobione:** istniejący moduł przepisyPzpn/delegat (obsada, koszty, raport po meczu, zapowiedź) podpięty do protokołu: delegatDoProtokolu w zagrajMecz i meczZeScenariusza (kopia obsady, bez losowania meczu), linia w relacji na żywo; parytet 100: sym = na żywo 16/16
+- **Źródło:** Regulamin rozgrywek 1. Ligi, 2. Ligi i 3. Ligi PZPN 2025/26 (pzpn.pl): art. 3 ust. 4 (obsady Delegatów Meczowych PZPN — Departament Organizacji Imprez, Bezpieczeństwa i Infrastruktury), ust. 5 (koszty — PZPN), art. 8 (dokończenie meczu przerwanego przez pogodę); Ekstraklasa i ZPN — jak w module (Ekstraklasa 2020/21, ZPN — MODEL)
+- **Model gry:** MODEL: ZPN — delegat tylko na meczu podwyższonego ryzyka (kosa kibiców); profile i pula delegatów
+- **Ryzyka:** regulamin Ekstraklasy 2026/27 nieodczytany (wariant ostrożny: delegat na każdym meczu)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## minutaFP — minuta meczu hali i plaży dla sceny 3D (prośba sesji 4)
+- **Zrobione:** futsalPlaza/minutaFP.ts; relacja rozdzielona na planRelacjiFP (te same losowania — tekst bez zmian) i tekst; liga zapisuje faule drużyn w połowach (MeczFP.fa, pole opcjonalne, te same losowania); relacja: linia o 5. faulu z MeczFP.fa; sekcja 68: gole = wynik 40/40, minuty = relacja 40/40, faule akumulowane = wynik, rzuty z 10 m od 6. faulu, deterministycznie (futsal i plaża); sekcje 66–69, 77, 82, 100 zielone
+- **Źródło:** Przepisy Gry w Futsal FIFA 2025/26 (7.1, 13.4–13.5), Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 (7.1)
+- **Model gry:** STRZALY_FP, czasy fauli, kształt sekwencji, faule na plaży
+- **Ryzyka:** składy: drużyny hali nie mają kadr — bez parametru sklady stałe identyfikatory fp:<liga>:<drużyna>:<0–4> (0 = bramkarz)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Frekwencja z ziarna meczu (zgłoszenie sesji 2) — parytet trybów
+- **Zrobione:** derby.frekwencja: rozrzut los(0,9–1,12) z ziarna meczu (zLosem + ziarnoZ), jedno losowanie ze strumienia zużyte jak dotąd (reszta gry bez przesunięcia); średnia rozrzutu 1,0102 na 5000 meczach (jak jednostajny 0,9–1,12); parytet 100: ten sam mecz przy innym stanie losowania 120/120; kary za trybuny — bez zmian tutaj (sesja 2, 7e6025c57 — kwota z ziarna zdarzenia)
+- **Źródło:** zgłoszenie sesji 2
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24f — port testu J z agent-ifab-2117 (adb85c065): doliczony i P114 w obu silnikach; czerwone kartki meczu symulowanego jak na żywo
+- **Zrobione:** test J z adb85c065 (doliczony, P114) w sekcji 74; kalibracja ifab z tego commita pominięta (mierzona na moim silniku); kartki.czerwonaBezposrednia 0,0045 → 0,0027, drugaZolta 0,03 → 0,016: symulowany EK 0,153 (było 0,245) / na żywo 0,14, IV liga 0,20 (było 0,335) / 0,14 (400 meczów); P52 (trzy ścieżki) — informacyjnie: IV liga żółte 3,53 / 4,97, wygrane gospodarzy 0,63 / 0,42 / 0,53 — punkt otwarty (brak źródłowej normy niższych lig)
+- **Źródło:** norma czerwonych Ekstraklasy [EK] (ekstraklasa.org 2025/26) i parytet z meczem na żywo
+- **Model gry:** MODEL: wartości czerwonaBezposrednia i drugaZolta dopasowane pomiarem
+- **Ryzyka:** P52 niższych lig — do decyzji (normy bez źródła)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24g — port P109 z agent-ifab-2117 (92c75a1ef): decyzje zawodnika wobec sędziego
+- **Zrobione:** cherry-pick -n 92c75a1ef: silnikSymulacja/decyzje.ts, meczNaZywo.ts (ocena z powodem — ocenyLog), ui/MeczNaZywo.tsx (ziarnoZ zamiast ziarnoZTekstu ifab), ui/mecz/PanelOczu.tsx
+- **Źródło:** IFAB Laws of the Game, Przepis 12 (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** częstości decyzji AI — MODEL
+- **Ryzyka:** UI meczu (MeczNaZywo.tsx, PanelOczu.tsx) — kilka linii z portu
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24h — port P29 z agent-ifab-2117 (69eaa53d2): fazy gry
+- **Zrobione:** cherry-pick -n 69eaa53d2: taktyka.ts (efektTaktyki), types.ts (pola opcjonalne), ui/TaktykaPanel.tsx
+- **Źródło:** autor portowanego kodu: sesja agent-ifab-2117 (opis w przepisyIfab/README)
+- **Model gry:** wielkości efektów — MODEL
+- **Ryzyka:** UI taktyki — kilka linii z portu
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## G3.24i — port P33 z agent-ifab-2117 (83bc17848): plan trenera AI na rywala
+- **Zrobione:** cherry-pick -n 83bc17848: karuzelaTrenerska/planMeczu.ts (nowy), formacja.ts, sezon.ts
+- **Źródło:** autor portowanego kodu: sesja agent-ifab-2117
+- **Model gry:** MODEL: korekta nastawienia (ifab: A/B 3300 meczów — gole 2,878 / 2,880)
+- **Ryzyka:** zmiana nastawienia AI we wszystkich meczach — rozkład goli wg pomiaru ifab bez zmian
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## P52 (2.1.19, KONTROLA 111): parytet żółtych kartek i zwycięstw gospodarzy — mecz symulowany = mecz na żywo na wszystkich szczeblach
+- **Zrobione:** Laboratorium, szczeble 1–9, 1000 meczów symulowanych i 500 na żywo. Ekstraklasa była zgodna: 4,04 / 4,07. Odbiegał mecz na żywo: I liga 4,74 / 5,11, IV liga 4,03 / 4,70, klasa A 3,75 / 3,96, klasa B 3,64 / 3,95. kartkiNaZywo.zolteSzczebla [1] 1,4→1,3, [4] 1,25→1,07, [6] 1,08→1,02, [7] 1,08→1,0. Po zmianie (dodatkowe 800 meczów na żywo, ziarno 43): I liga 4,68 / 4,65, IV liga 3,97 / 3,93, klasa A 3,76 / 3,90, klasa B 3,68 / 3,78, wszystko w ±4%. Zwycięstwa gospodarzy w laboratorium różnią się o ≤0,045 na wszystkich szczeblach (np. IV liga 0,487 / 0,508). Wcześniejsze 0,63/0,42/0,53 to szum testu J (60 meczów, σ ≈ 0,065). P52 w sekcji 74 jest teraz zwykłym sprawdzeniem (tolerancja ≈ 2σ).
+- **Źródło:** Ekstraklasa 2025/26 — kartki (ekstraklasa.org) jako wzorzec dla szczebla 1; niższe szczeble bez normy zewnętrznej.
+- **Model gry:** kształt żółtych per szczebel (MODEL, wspólny dla obu silników przez parytet).
+- **Ryzyka:** Brak źródłowej normy żółtych dla niższych lig; jeśli się pojawi, oba silniki trzeba przesunąć razem.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Autogra meczu gracza: zmiany robi asystent jak trener AI (kod sesji 6); samobój nie jest strzałem zawodnika (KONTROLA 112)
+- **Zrobione:** dograjDoKonca (kod od sesji 6, wklejony w moim silniku): na czas autogry m.asystent = strona gracza, potem przywracane. Pomiar: 3 × 946 meczów EK, gracz − ten sam klub jako AI, ze wspólnym ziarnem pogody: −0,031:−0,035 (σ ≈ 0,032; cel ≤ 0,07). Wcześniejsze −0,14 to artefakt pomiaru: generatorPogody.ziarnoPogody bierze s.mojKlub, gdy s.ziarnoPogody brak, więc przebieg „gracz” i przebieg „AI” miały inną pogodę (mnożnik w 1. minucie ×0,991 / ×1,017; reszta czynników λ identyczna). Wyłączenie gałęzi gracza (styl, pressing, blok, stanGry, efekt taktyki, czynniki, plany, ławka) nie zmieniało wyniku. Samobój: zbierzMinute przypisywał strzał bez strzelca nosnikowi z toru — 5 niezgodności na 150 meczów, po poprawce 0.
+- **Źródło:** —
+- **Model gry:** zachowanie asystenta w autogrze = trener AI (MODEL, jak mecz w tle).
+- **Ryzyka:** W grze ziarno pogody jest stałe po pierwszym wywołaniu, więc artefakt dotyczy tylko pomiarów z przestawianym s.mojKlub.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Herb klubu na belce TV hali i plaży (BelkaHalowaTV sesji 7 + HerbFP, KONTROLA 114)
+- **Zrobione:** Cherry-pick 3a99503a4 (sesja 7, parametr herb w BelkaHalowaTV). tablicaTV podaje pełne nazwy (nazwaA/nazwaB, pola opcjonalne), PanelHaliPlazy przekazuje herb = HerbFP po pełnej nazwie.
+- **Źródło:** herby: futsalekstraklasa.pl (KONTROLA 100).
+- **Model gry:** zastępczy znak w barwach, gdy herbu brak (plaża, I liga futsalu).
+- **Ryzyka:** Commit sesji 7 jest u mnie jako cherry-pick; przy scaleniu z sesja7-oprawa ta sama zmiana nie powinna dać konfliktu.
+- **Zgodność z WSPOLNE_ZASADY:** OK (wyjątek herbu z decyzji gracza 23.12 tylko dla herbu).
+- **Commit:** commit z kodem punktu w tytule
+
+## Sekcja 56 D: styl gry w meczu symulowanym mierzony na 3 ziarnach (KONTROLA 115)
+- **Zrobione:** Bisekcja: test padał od cc1619bf9 (kalibracja czerwonych kartek P52). Zmiana przesunęła tylko strumień losowań, a jedno ziarno dawało ok. 100 goli (wcześniej 107/70, 90/74, po zmianie 80/84). Na 3 × 200 meczach: lis 263 gole / 30 asyst, rozgrywający 222 / 51.
+- **Źródło:** —
+- **Model gry:** wagi stylu (tozsamosc/rdzen.WPLYW_STYLU) bez zmian.
+- **Ryzyka:** Sekcja 56 trwa ok. 1 minutę dłużej.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Mecz gracza w tle z ziarna samego meczu — ten sam wynik w karierze menedżera i zawodnika (parytet 18, KONTROLA 116)
+- **Zrobione:** Parytet 18 (kosa) padał po scaleniu 2.1.17: w dniu meczu tryby zużyły różną liczbę losowań, więc mecz gracza w tle (ziarno m.los z bieżącego strumienia) skończył się w karierze menedżera porażką, a w karierze zawodnika wygraną. zagrajMeczTla z asystentem bierze teraz ziarno z ziarnoZ(meczGracza|trenerSeed/slotId|sezon|kolejka|dom|gość). Jedno losowanie strumienia jest zużywane jak dotąd, więc reszta dnia się nie przesuwa. Po zmianie sekcja 18 ✓, latka19 61/61, latka110 68/68. Sekcja 74 (gole wg szczebla) dostała 240 meczów na grupę (przy 60: szum 0,72–0,78 w klasach A–C, przy 240: 0,18).
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Mecze AI w tle nadal losują ziarno ze strumienia (różnice między trybami w dniach z innym strumieniem są dopuszczone przez krokWKrok.losZgodny).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Audyt strojów wg dyscypliny (Przepis 4 FIFA, PZPN, UEFA) i profil postaci dla sceny 3D (2.1.20, KONTROLA 117)
+- **Zrobione:** Audyt Przepisu 4 (FIFA futsal i plaża), regulaminów PZPN (Futsal Ekstraklasa art. 32, piłka plażowa 2026) i UEFA Futsal CL (art. 37). Wynik w profilDyscypliny3d (szczegoly.stroj, modelPostaci) i w tabeli w README. Kontrola w sekcji 100.
+- **Źródło:** jak w tabeli README (Przepis 4, cytaty).
+- **Model gry:** podeszwa halowa IC (FIFA wymaga tylko obuwia); czapka bramkarza na plaży jako opcja.
+- **Ryzyka:** Regulamin Strojów Meczowych Futsal Ekstraklasy nie jest opublikowany. Przekazanie opcji do postaci robi scena sesji 4 (zgłoszone).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Akustyka prawdziwej hali dla dźwięku meczu futsalu (startZHali sesji 7, KONTROLA 118)
+- **Zrobione:** hala3d.userData.akustyka i StadionFP.akustyka w kształcie opcji startZHali; kontrola w sekcji 100 (hala 40 × 20: wnętrze 49 × 46,1 × 13,5 m, 1389 miejsc).
+- **Źródło:** akustyka: sesja 7 (Sabine, Everest).
+- **Model gry:** brak sufitu akustycznego (zgodnie z modelem budynku).
+- **Ryzyka:** Wywołanie startZHali przy montażu MeczGrany3D (sesja 4) — kod obu sesji nie jest jeszcze na mojej gałęzi.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Mecz hali i plaży w nowej scenie 3D (MeczGrany3D sesji 4) w prawdziwym obiekcie gospodarza (2.1.20, KONTROLA 119)
+- **Zrobione:** scenaMeczuFP, Mecz3DFP (przycisk w PanelHaliPlazy), ostatniMeczFP, podpis tablicy StadionFP zgodny ze Stadion3D, harness i skrypt zrzutów. Zrzuty: futsal — hala z trybunami, bandami LED i bramkami, wynik zgodny; plaża — arena z trybunami i morzem, kadr powtórki gola.
+- **Źródło:** przepisy jak w profilu dyscypliny (Przepisy 1–7, 4 — stroje).
+- **Model gry:** numery 1–5 w składzie zastępczym; ustawienie 1-2-1 (sesja 4).
+- **Ryzyka:** Obraz hali jest prześwietlony (ekspozycja sceny 11 × 11 w hali — do uzgodnienia z sesją 4). Na plaży kadr powtórki jest nisko i daleko. Opcje stroju (modelPostaci: boso / IC) musi odczytać scena sesji 4 przy stworzModel.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Dźwięk meczu 3D w hali i na plaży: trybuny, pogłos prawdziwej hali, komentator i spiker z relacji (2.1.20, KONTROLA 120)
+- **Zrobione:** dzwiekFP.ts (start dźwięku, wypowiedzi z relacji), podpięcie w Mecz3DFP, kontrola w sekcji 100.
+- **Źródło:** akustyka hali: sesja 7 (Sabine); relacja: engine/futsalPlaza/relacja.
+- **Model gry:** zapełnienie trybun 60%, pogoda plaży słońce, opóźnienia wypowiedzi.
+- **Ryzyka:** Głosy neuronowe (glosy/) przygotowują kwestie w tle tylko dla 11 × 11. W hali pierwsza kwestia może zabrzmieć z opóźnieniem syntezy. Muzyka plażowa czeka na sesję 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

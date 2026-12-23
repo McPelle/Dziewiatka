@@ -8,7 +8,7 @@ import { silaKlubu } from "./swiat";
 // jego zdobywca awansuje do głównego (centralnego) Pucharu Polski, gdzie grają zawodowcy
 // (Ekstraklasa, I–II liga). Kluby zawodowe startują od razu w fazie głównej.
 import { frekwencja } from "./derby";
-import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm } from "./losuj";
+import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm, zLosem, ziarnoZ } from "./losuj";
 import { autoSklad, meczZeScenariusza, zagrajMecz } from "./mecz";
 import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { planOpraw } from "./oprawy";
@@ -495,7 +495,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   // Regulamin PZPN: żółte kartki w Pucharze Polski nie sumują się z ligowymi (osobna ewidencja rozgrywek pucharowych).
   const kartkiPrzed = new Map<string, [number, number]>();
   for (const id of [...(s.kluby[moj.klubId]?.zawodnicy ?? []), ...(s.kluby[ryw.klubId]?.zawodnicy ?? [])]) { const z0 = s.zawodnicy[id]; if (z0) kartkiPrzed.set(id, [z0.kartki, z0.zawieszenie]); }
-  let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: p.faza === "glowny" ? "polski" : "woj" }); // SIL-049: etap ZPN — obsada wojewódzka
+  let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: p.faza === "glowny" ? "polski" : "woj", rozgrywki: p.faza === "glowny" ? `STS Puchar Polski — ${nazwa}` : `Puchar Polski (ZPN) — ${nazwa}` }); // SIL-049: etap ZPN — obsada wojewódzka
   // Kartki w pucharze: osobna ewidencja; kara za czerwoną odbywana w rozgrywkach, w których ją nałożono (Regulamin Dyscyplinarny PZPN)
   { for (const [id, [k0, zw0]] of kartkiPrzed) { const z0 = s.zawodnicy[id]; if (!z0) continue; z0.kartki = k0; z0.zawieszenie = zw0; }
     for (const id of pauzuja) pk.pauza[id] = Math.max(0, (pk.pauza[id] ?? 0) - 1); if (pk.pauzaCz) for (const id of pauzuja) if (pk.pauzaCz[id] != null) pk.pauzaCz[id] = Math.min(pk.pauzaCz[id], pk.pauza[id]); // najpierw odbywa się pauza za kartki
@@ -537,7 +537,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     }
     if (w.gd === w.gg) { // seria rzutów karnych: 5 + nagła śmierć
       const lk = losowanieKarnych(s, w.dom, w.gosc, "sym"); if (s.kluby[s.mojKlub]) wiadomosc(s, lk.teksty.join(" ")); // 2.1.21 (P23): procedura Przepisu 10.2 także w meczu symulowanym
-      const ser = seriaKarnych(sD, sG, lk.pierwszy); karne = true;
+      const ser = zLosem({ ziarno: ziarnoZ(`karne|${w.dom}|${w.gosc}|${s.sezon}|${s.kolejka}`) }, () => seriaKarnych(sD, sG, lk.pierwszy)); karne = true; // P5: deterministycznie z meczu
       const a = ser.d.filter(Boolean).length, b = ser.g.filter(Boolean).length; karneTxt = ` (k. ${uSiebie ? a : b}:${uSiebie ? b : a})`;
       if (ser.zwyciezca === "dom") w = { ...w, gd: w.gd + 1 }; else w = { ...w, gg: w.gg + 1 };
       w = { ...w, karne: [a, b] };

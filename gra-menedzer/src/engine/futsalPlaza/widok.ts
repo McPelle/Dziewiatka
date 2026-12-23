@@ -44,6 +44,15 @@ import { rozgrywki, isoFP } from "./rozgrywki";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
+/** 2.1.20 (sesja 3): ostatni mecz drużyny osoby w dyscyplinie — dla sceny 3D (MeczGrany3D przez mostFP: minuty z minutaFP, obiekt gospodarza). */
+export function ostatniMeczFP(s: StanGry, zid: string, d: Dyscyplina) {
+  const o = osobaFPOdczyt(s, zid); const st = odczytFP(s); const u = o?.udzial[d]; const L = u?.ostatni ? st?.ligi[u.ligaKey] : undefined;
+  if (!L || !u?.ostatni) return null; const kol = u.ostatni.kol;
+  const m = L.wyniki[kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); if (!m) return null;
+  const dom = L.druzyny[m.a]; const obiekt = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom);
+  return { L, kol, m, obiekt, nazwy: [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa] as [string, string] };
+}
+
 export function widokFP(s: StanGry, zid: string) {
   const z = s.zawodnicy[zid]; if (!z) return null;
   const o = osobaFPOdczyt(s, zid); const st = odczytFP(s);

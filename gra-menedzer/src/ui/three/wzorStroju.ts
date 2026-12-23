@@ -4,6 +4,7 @@
 // tył — lustrzanie (widz patrzy na plecy). Wzór (pasy, obręcze, szarfa, połówki, szachownica, rękawy), herb, logo producenta,
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
+import type { ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa";
 import { tekstKrojem } from "./krojNapisu"; // 2.1.10
 import type { KrojNapisu } from "../../engine/wygladDodatki";
 import { kolorRekawa } from "../../engine/generatorUbioru";
@@ -31,8 +32,13 @@ export interface EdycjaProjektu {
   herbJubileuszowy?: { od: number; do: number; kolor: string }; piersCharytatywna?: string; kolorNapisow?: string;
 }
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
-export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string }; zaloba?: boolean;
+export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string; /** 2.1.18: znak wodny opaski klubowej */ znak?: ZnakWodnyOpaski }; zaloba?: boolean;
   /** P21: własna opaska zawodnika z kreatora (czarna albo w barwach klubu) — na ramieniu bez opaski kapitana */ wlasna?: "czarna" | "barwy" }
+/** 2.1.18: druga opaska na ramię jako bryła 3D — żałobna drużyny (czarna) ma pierwszeństwo przed własną z kreatora. */
+export function drugaOpaska3D(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): { kolor: string } | null {
+  if (p.opaski?.zaloba) return { kolor: "#111111" };
+  const w = kolorOpaskiWlasnej(p); return w ? { kolor: w } : null;
+}
 /** P21: kolor własnej opaski na ramię: czarna albo barwa klubu odróżniająca się od rękawa. */
 export function kolorOpaskiWlasnej(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): string | undefined {
   const w = p.opaski?.wlasna; if (!w) return undefined; if (w === "czarna") return "#111111";
@@ -184,7 +190,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
     }
     case "tonalny": g.fillStyle = "rgba(0,0,0,0.09)"; for (let i = -2; i <= 2; i++) if (i % 2 === 0) prost(i * 0.09 - 0.035, 0.9, i * 0.09 + 0.035, 1.7); g.fillStyle = d; break; // pasy ton w ton
-    case "jednolity": prost(-0.215, 1.0, -0.19, 1.47); prost(0.19, 1.0, 0.215, 1.47); break; // wstawki boczne
+    case "jednolity": prost(-0.215, 1.0, -0.19, 1.36); prost(0.19, 1.0, 0.215, 1.36); break; // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
     default: break;
   }
   // rękawy w drugim kolorze; mankiety
@@ -359,7 +365,7 @@ export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
 /** Plan rękawów projektu (do testów i podpowiedzi). */
 export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return planRekawow(wejscieRekawow(p)); }
 
-export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean; /** 2.1.15: opaska kapitana jako bryła 3D (wyglad3d2110.opaskaKapitana3D) — bez nadruku */ opaska3d?: boolean } = {}): Promise<HTMLCanvasElement> {
+export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean; /** 2.1.15: opaska kapitana jako bryła 3D (wyglad3d2110.opaskaKapitana3D) — bez nadruku */ opaska3d?: boolean; /** 2.1.18: opaska żałobna / własna też jako bryła 3D (opaskaKapitana3D, argument `druga`) — bez nadruku */ opaskiDrugie3d?: boolean } = {}): Promise<HTMLCanvasElement> {
   R = bokPaneluStroju(R, "rekawy", o.staly);
   const c = plotno ?? document.createElement("canvas"); c.width = 2 * R; c.height = R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
@@ -373,7 +379,7 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
     const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
     g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
     tloRekawa(g, p, ox, R, ky, strona);
-    for (const e of L) if (!(o.opaska3d && e.typ === "opaska")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
+    for (const e of L) if (!(o.opaska3d && e.typ === "opaska") && !(o.opaskiDrugie3d && e.typ === "zaloba")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
     g.restore();
   }
   return c;
@@ -449,7 +455,10 @@ vec4 rekawKolor(vec3 p) {
   vec3 d = p - B; float t = dot(d, ax); float tt = t; vec3 baza = B;
   if (t > Lu) { ax = normalize(D - L); baza = L; d = p - L; t = dot(d, ax); tt = Lu + t; }
   vec3 r = d - ax * t;
-  float w = (1.0 - smoothstep(0.1, 0.112, length(r))) * smoothstep(0.004, 0.014, tt) * step(0.16, p.x * s);
+  // 2.1.18 (biały „płat” przy pasze): niżej na ramieniu tułów leży < 0,1 m od osi — tam rzut rękawa (z mankietem) malował
+  // klin na tułowiu. Promień zasięgu zwęża się z 0,1 m przy barku do 0,082 m od 6 cm wzdłuż osi (sam rękaw ma ~0,07 m).
+  float rMax = mix(0.1, 0.082, smoothstep(0.03, 0.06, tt));
+  float w = (1.0 - smoothstep(rMax, rMax + 0.012, length(r))) * smoothstep(0.004, 0.014, tt) * step(0.16, p.x * s);
   if (w <= 0.0) return vec4(0.0);
   vec3 o = normalize(cross(vec3(0.0, 0.0, 1.0), ax)); if (o.x * s < 0.0) o = -o; // zewnętrzna strona ramienia (prostopadle do osi, w płaszczyźnie ciała)
   vec3 fr = normalize(cross(ax, o)); if (fr.z < 0.0) fr = -fr; // przód rękawa (+z)

@@ -5,6 +5,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { poSpokoju } from "./spokoj";
 import { wczytajDaneGry } from "../zapis"; // punkt 35: tło 3D menu po danych gry (te same obietnice co App)
 import type * as Mecz from "../three/Mecz3D";
+import type * as MeczG from "../mecz3d/MeczGrany3D";
 import type * as Szatnia from "../three/Szatnia3D";
 import type * as Cwiczenia from "../three/Cwiczenia3D";
 import type * as Menu from "../three/Stadion3DMenu";
@@ -52,6 +53,11 @@ const zagraniczne = () => import("../reprezentacje/otoczenieRywali").catch(() =>
 export const Mecz3D = leniwy<Props<typeof Mecz.Mecz3D>>(() => Promise.all([import("../three/Mecz3D"), zagraniczne()]).then(([m]) => m.Mecz3D), {
   zastepczy: () => <Wczytywanie wysokosc={260} napis="Wczytywanie stadionu 3D…" />,
   naBlad: (p) => p.onBlad?.(), // brak kawałka (offline bez pamięci) → mecz w 2D, jak przy awarii WebGL
+});
+// Nowa scena meczu (sesja 4, mecz3d/MeczGrany3D): pełny ekran poziomo; błąd ładowania → stara scena (zapas)
+export const MeczGrany3D = leniwy<Props<typeof MeczG.MeczGrany3D>>(() => import("../mecz3d/MeczGrany3D").then((m) => m.MeczGrany3D), {
+  zastepczy: () => <Wczytywanie wysokosc={260} napis="Wczytywanie stadionu 3D…" />,
+  naBlad: (p) => p.onBlad?.(),
 });
 // P9: prerender — do czasu wczytania three.js i modeli widać ostatni kadr tej sceny (KadrSceny), pierwszy raz ramka wczytywania
 export const Szatnia3D = leniwy<Props<typeof Szatnia.Szatnia3D>>(() => import("../three/Szatnia3D").then((m) => m.Szatnia3D), { zastepczy: (p) => <KadrSceny klucz={kluczKadruSceny(p.przerwa ? "szatnia-przerwa" : "szatnia", p.klub.id)} proporcja={16 / 10} napis="Wczytywanie szatni 3D…" /> });

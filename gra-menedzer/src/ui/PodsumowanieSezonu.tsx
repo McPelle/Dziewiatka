@@ -1,4 +1,5 @@
 // Podsumowanie sezonu w stylu magazynu telewizyjnego: plansze z belką „na żywo”, paskiem postępu i głosem prowadzącego.
+import { motywWydarzenia } from "./muzyka";
 import { useEffect, useMemo, useState } from "react";
 import { Animated, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { podsumowanieSezonu } from "../engine/podsumowanie";
@@ -17,6 +18,8 @@ export function PodsumowanieSezonu({ s, onZamknij }: { s: StanGry; onZamknij: ()
   useEffect(() => {
     anim.setValue(0); Animated.timing(anim, { toValue: 1, duration: 450, useNativeDriver: false }).start();
     mow(p.mowa, "komentator", { przerwij: true, kto: "prowadzący magazynu" });
+    // pkt 49: motyw muzyczny przy planszy tabeli — mistrzostwo (fanfara), podium (krótka fanfara), strefa spadkowa (moll)
+    if (p.ikona === "📊") { const o = p.linie[0] ?? ""; if (/MISTRZOSTWO/.test(o)) motywWydarzenia("trofeum"); else if (/^Podium/.test(o)) motywWydarzenia("awans"); else if (/^Strefa spadkowa/.test(o)) motywWydarzenia("spadek"); }
     if (!auto) return;
     const t = setTimeout(() => setI((x) => Math.min(plansze.length - 1, x + 1)), Math.max(6500, p.mowa.length * 75));
     return () => clearTimeout(t);

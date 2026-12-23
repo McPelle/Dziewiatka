@@ -9,7 +9,7 @@ import { tabelaFP } from "./liga";
 import { strefa, NAZWA_STREFY } from "./piramida";
 
 export const skrotTV = (nazwa: string) => nazwa.replace(/[^A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż ]/g, "").split(/\s+/).filter((w) => w.length > 2 && !/^(Futsal|Club|FC|KS|AZS|UKS|BSF|GKS)$/i.test(w))[0]?.slice(0, 3).toUpperCase() ?? nazwa.slice(0, 3).toUpperCase();
-export interface TablicaTV { dysc: "futsal" | "plaza"; a: string; b: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] }
+export interface TablicaTV { dysc: "futsal" | "plaza"; a: string; b: string; /** pełne nazwy z tabeli ligi (oprawa UI szuka po nich znaku klubu) */ nazwaA?: string; nazwaB?: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] }
 /** Tablica wyniku w chwili wpisu `n` relacji (H46): wynik, okres, czas, faule akumulowane i time-outy w bieżącej połowie. */
 export function tablicaTV(L: LigaFP, a: number, b: number, wpisy: WpisRelacji[], n: number): TablicaTV {
   const A = L.druzyny[a].nazwa, B = L.druzyny[b].nazwa; const fut = L.dysc === "futsal"; const W = wpisy.slice(0, Math.max(1, n));
@@ -17,7 +17,7 @@ export function tablicaTV(L: LigaFP, a: number, b: number, wpisy: WpisRelacji[],
   const ost = W[W.length - 1]; const [mm] = ost.min.split(":").map(Number); const dl = fut ? 20 : 12; const okresNr = Math.min(fut ? 2 : 3, Math.floor(mm / dl) + 1);
   const wOkresie = W.filter((w) => Math.min(fut ? 2 : 3, Math.floor(Number(w.min.split(":")[0]) / dl) + 1) === okresNr);
   const faule: [number, number] = [wOkresie.filter((w) => w.tekst.startsWith(`${A}:`) && /faul akumulowany/.test(w.tekst)).length ? 5 : 0, wOkresie.filter((w) => w.tekst.startsWith(`${B}:`) && /faul akumulowany/.test(w.tekst)).length ? 5 : 0];
-  return { dysc: L.dysc, a: skrotTV(A), b: skrotTV(B), ga, gb, okres: fut ? `${okresNr}. połowa` : `${okresNr}. tercja`, czas: ost.min,
+  return { dysc: L.dysc, a: skrotTV(A), b: skrotTV(B), nazwaA: A, nazwaB: B, ga, gb, okres: fut ? `${okresNr}. połowa` : `${okresNr}. tercja`, czas: ost.min,
     ...(fut ? { faule, timeout: [wOkresie.some((w) => w.tekst === `Time-out: ${A} (1 minuta).`), wOkresie.some((w) => w.tekst === `Time-out: ${B} (1 minuta).`)] as [boolean, boolean] } : {}) };
 }
 /** Plansza tabeli ligi (TV): pozycja, skrót, punkty, strefa. */

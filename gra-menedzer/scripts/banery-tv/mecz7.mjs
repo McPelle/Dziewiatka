@@ -35,4 +35,4 @@ const zapisz = async (n) => { const png = path.join(WY, `${n}.png`); await zrzut
 await zapisz("tv");
 for (const [n, poz, cel] of UJ.filter(([n]) => !TYLKO || TYLKO.includes(n))) { await p.evaluate(([a, c]) => window.__studio.ujecie(a, c, 30), [poz, cel]); await p.waitForTimeout(2500); await zapisz(n); }
 console.log("rysowanie:", JSON.stringify(await p.evaluate(() => window.__licz ?? null)), bledy.length ? "BŁĘDY: " + bledy.join(" | ") : "");
-await b.close(); srv.close?.();
+await b.close(); srv.close?.(); process.exit(0); // serwer statyczny trzymał proces do limitu czasu (kod 124)

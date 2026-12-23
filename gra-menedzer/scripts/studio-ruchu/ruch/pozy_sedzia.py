@@ -184,6 +184,65 @@ def bieg_bokiem(nazwa, styl, kier, chor=False):
     return c
 
 
+# ——— sesja 4 (23.12): sygnały brakujące w meczu 3D (lista AI sędziów sesji 6, engine/aiSedziow3d/sygnaly.ts) i futsal ———
+def aut():
+    """Sędzia: rzut z autu — ręka poziomo w bok, w kierunku wrzutu (drużyny wykonującej)."""
+    return [(0.0, dict()), (0.20, dict(**ramie('r', -36, -38, 3), s_yaw=-6, h_yaw=-14)), (0.80, dict(**ramie('r', -38, -40, 3))), (1.0, koniec())]
+
+
+def asystent_faul():
+    """Asystent: faul — chorągiewka w górę, machnięcie (kilka ruchów nadgarstka/przedramienia), potem kierunek rzutu wolnego."""
+    return [(0.0, dict()), (0.12, dict(**ramie('r', -160, -8, 2))),
+            (0.22, dict(**ramie('r', -158, -2, 14))), (0.30, dict(**ramie('r', -158, -14, 4))),
+            (0.38, dict(**ramie('r', -158, -2, 14))), (0.46, dict(**ramie('r', -158, -14, 4))),
+            (0.62, dict(**ramie('r', -36, -40, 2), s_yaw=-8, h_yaw=-20)), (0.88, dict(**ramie('r', -38, -42, 2))), (1.0, koniec())]
+
+
+def spalony_strona(abd):
+    """Asystent: spalony — chorągiewka w górę, potem w kierunku miejsca: dalsza część boiska 45° w górę, bliższa 45° w dół (IFAB)."""
+    return [(0.0, dict()), (0.15, dict(**ramie('r', -160, -8, 2))), (0.45, dict(**ramie('r', -162, -6, 2))),
+            (0.60, dict(**ramie('r', abd, -50, 2), s_yaw=-10, h_yaw=-25)), (0.88, dict(**ramie('r', abd - 2, -52, 2))), (1.0, koniec())]
+
+
+def tablica_w_gore():
+    """Sędzia techniczny: tablica zmian / doliczonego czasu trzymana oburącz nad głową, zwrócona ku boisku."""
+    return [(0.0, dict()), (0.25, dict(**ramie('l', -140, -20, 40), **ramie('r', -140, -20, 40), h_pitch=-6)),
+            (0.85, dict(**ramie('l', -142, -20, 38), **ramie('r', -142, -20, 38))), (1.0, koniec())]
+
+
+def odliczanie(n):
+    """Widoczne odliczanie (bramkarz trzyma piłkę — 11 × 11: ostatnie 5 s; futsal: 4 s): ręka uniesiona, rytmiczne „odliczenia”."""
+    kl = [(0.0, dict()), (0.08, dict(**ramie('r', -150, -18, 6), h_pitch=-4))]
+    for i in range(n):
+        a = 0.08 + (i + 0.5) * 0.84 / n; b = 0.08 + (i + 1) * 0.84 / n
+        kl += [(a, dict(**ramie('r', -146, -22, 12))), (b, dict(**ramie('r', -150, -18, 6)))]
+    return kl + [(1.0, koniec())]
+
+
+def futsal_czas():
+    """Futsal: przerwa na żądanie — dłonie w kształt litery „T” przed klatką piersiową (lewa pionowo, prawa poziomo na górze)."""
+    return [(0.0, dict()), (0.22, dict(**ramie('l', -20, -70, 95, 0), **ramie('r', -55, -72, 100, 70), h_pitch=4)),
+            (0.85, dict(**ramie('l', -22, -70, 96, 0), **ramie('r', -56, -72, 100, 70))), (1.0, koniec())]
+
+
+def futsal_piaty_faul():
+    """Futsal, 5. faul akumulowany (Przepisy Futsalu 2025/26 s. 127): ręka wysoko w górę z otwartą dłonią (5 palców),
+    druga wskazuje ławkę drużyny, która faulowała (wariant L/P — strona ławki)."""
+    return [(0.0, dict()), (0.22, dict(**ramie('r', -158, -10, 3), **ramie('l', 10, 40, 4), s_yaw=6, h_yaw=18)),
+            (0.85, dict(**ramie('r', -160, -9, 3), **ramie('l', 8, 42, 4), s_yaw=6, h_yaw=18)), (1.0, koniec())]
+
+
+def futsal_faul_po_korzysci():
+    """Futsal, faul akumulowany po korzyści (s. 129): kroki I–II — przedramiona poziomo jedno nad drugim, ruch góra–dół;
+    krok III — uniesiony palec wskazujący (wariant L/P)."""
+    gora = dict(**ramie('r', -62, -72, 100, 0), **ramie('l', -34, -72, 100, 0), h_pitch=4)
+    dol = dict(**ramie('r', -50, -72, 100, 0), **ramie('l', -46, -72, 100, 0), h_pitch=4)
+    return [(0.0, dict()), (0.14, gora), (0.24, dol), (0.34, gora), (0.44, dol), (0.54, gora),
+            (0.62, dict(**ramie('r', -90, -45, 45, 30), **ramie('l', 30, -30, 40, 20), h_pitch=0)),
+            (0.72, dict(**ramie('r', -158, -10, 3), R_wskaz=1, **ramie('l', 52, 0, 14), h_pitch=-4)),
+            (0.90, dict(**ramie('r', -160, -9, 3), R_wskaz=1)), (1.0, koniec())]
+
+
 def katalog_sedzia_lawka(styl, sfx):
     k = Kat(styl, sfx)
     for kier, s_ in ((1, 'L'), (-1, 'P')):
@@ -209,6 +268,16 @@ def katalog_sedzia_lawka(styl, sfx):
     k.a('sedziaRozgrzewkaKrazenia', 40, rozgrzewka_krazenia(), 'sedzia', 'rozgrzewka sędziów (pętla): krążenia ramion', petla=True)
     k.a('sedziaRozgrzewkaSkrety', 48, rozgrzewka_skretoskl(), 'sedzia', 'rozgrzewka sędziów (pętla): skręty tułowia', petla=True)
     k.a('sedziaRozgrzewkaWymachy', 40, rozgrzewka_wymachy(), 'sedzia', 'rozgrzewka sędziów (pętla): wymachy nóg przód–tył', petla=True)
+    k.a('sedziaAut', 40, aut(), 'sedzia', 'sędzia: rzut z autu — ręka poziomo w kierunku wrzutu')
+    k.a('asystentFaul', 70, asystent_faul(), 'sedzia', 'asystent: faul — chorągiewka w górę, machnięcie, kierunek rzutu wolnego')
+    k.a('asystentSpalonyDalsza', 60, spalony_strona(-80), 'sedzia', 'asystent: spalony na dalszej części boiska — chorągiewka 45° w górę')
+    k.a('asystentSpalonyBlizsza', 60, spalony_strona(5), 'sedzia', 'asystent: spalony na bliższej części boiska — chorągiewka 45° w dół')
+    k.a('technicznyTablica', 80, tablica_w_gore(), 'sedzia', 'sędzia techniczny: tablica oburącz nad głową')
+    k.a('sedziaOdliczanie', 165, odliczanie(5), 'sedzia', 'sędzia: widoczne odliczanie 5 s (bramkarz trzyma piłkę)')
+    k.a('futsalOdliczanie', 135, odliczanie(4), 'sedzia', 'futsal: odliczanie 4 s (wznowienie, bramkarz)')
+    k.a('futsalCzas', 60, futsal_czas(), 'sedzia', 'futsal: przerwa na żądanie — dłonie w „T”')
+    k.a('futsalPiatyFaul', 70, futsal_piaty_faul(), 'sedzia', 'futsal: 5. faul akumulowany — ręka w górę z otwartą dłonią, druga ku ławce', lustrzane=True)
+    k.a('futsalFaulPoKorzysci', 110, futsal_faul_po_korzysci(), 'sedzia', 'futsal: faul akumulowany po korzyści — przedramiona góra–dół, potem palec wskazujący', lustrzane=True)
     p, f = lawka_radosc(1.5); k.a('lawkaRadosc', 45, p, 'lawka', 'ławka: zerwanie się z ławki, wyskok, ręce w górę', nadpisz=f)
     k.a('lawkaZaGlowe', 50, za_glowe(), 'lawka', 'ławka/trener: złapanie się za głowę (niewykorzystana sytuacja)')
     k.a('lawkaNerwy', 48, siedzi_nerwy(), 'lawka', 'ławka: nerwowe siedzenie (pętla) — łokcie na kolanach, podryg nogi', petla=True)

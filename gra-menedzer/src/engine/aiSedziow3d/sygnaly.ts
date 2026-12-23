@@ -11,20 +11,18 @@
 // urazie, zmianie; NIEpotrzebny przy oczywistym rzucie od bramki, rożnym, wrzucie, golu ani przy wznowieniu większości wolnych.
 import type { KlipSedziego, V2 } from "./typy";
 
-/** Klipy studia ruchu sesji 4, które istnieją (scripts/studio-ruchu/ruch/pozy_sedzia.py, 3.12). */
+/** Klipy studia ruchu sesji 4, które istnieją (public3d/ruch-studio-76fd69b674.glb, grupa „sedzia” w ruchStudioKlipy.ts, 23.12).
+ *  `asystentWrzut` ma w studiu tylko warianty lustrzane L/P (renderer ich nie dobiera) — do tego czasu zastępczy. */
 export const KLIPY_STUDIA = new Set<KlipSedziego>([
   "sedziaWskazanie", "sedziaKarny", "sedziaKartka", "sedziaGwizdek", "sedziaKorzysc", "sedziaPosredni", "sedziaRozny", "sedziaOdBramki",
-  "sedziaVarSluchawka", "sedziaVarEkran", "asystentChoragiewka", "asystentSpalony", "asystentWrzut", "asystentRozny", "asystentOdBramki",
-  "asystentZmiana", "asystentKarny",
+  "sedziaVarSluchawka", "sedziaVarEkran", "sedziaAut", "asystentChoragiewka", "asystentSpalony", "asystentRozny", "asystentOdBramki",
+  "asystentZmiana", "asystentKarny", "asystentFaul", "technicznyTablica", "futsalOdliczanie", "futsalCzas", "sedziaOdliczanie",
 ]);
-/** Sygnały IFAB bez klipu w studiu (luki zgłoszone sesji 4) → klip zastępczy z najbliższą pozą. */
+/** Sygnały bez klipu w studiu (luki zgłoszone sesji 4) → klip zastępczy z najbliższą pozą. */
 export const ZASTEPCZE: Partial<Record<KlipSedziego, KlipSedziego>> = {
-  sedziaAut: "sedziaWskazanie",          // IFAB „Throw-in”: ręka poziomo w kierunku wrzutu, druga wskazuje w dół
-  asystentFaul: "asystentChoragiewka",   // IFAB „Free kick for …”: chorągiewka w górę z machnięciem, potem kierunek
-  technicznyTablica: "asystentZmiana",   // tablica zmian / doliczonego czasu (Przepis 6.2)
-  sedziaOdliczanie4s: "sedziaWskazanie", // futsal/plaża: ręka wyciągnięta, palce 1–4 (Signalling: „Four-second count”, kroki I–V)
-  sedziaPiatyFaul: "sedziaPosredni",     // futsal: ręka w górze, otwarta dłoń („Fifth accumulated foul”)
-  sedziaFaulAkumulowany: "sedziaPosredni", // futsal: po korzyści — ręce skrzyżowane przy pasie, potem wskazanie (kroki I–III)
+  asystentWrzut: "asystentChoragiewka",  // IFAB Law 6 „Throw-in”: chorągiewka skośnie w górę w kierunku ataku (studio: tylko L/P)
+  sedziaPiatyFaul: "sedziaPosredni",     // futsal s. 127: ręka wysoko nad głową, otwarta dłoń, 5 palców („Fifth accumulated foul”)
+  sedziaFaulAkumulowany: "sedziaPosredni", // futsal s. 129: przedramiona poziomo jedno nad drugim, ruch góra–dół; potem palec w górę i ręka w bok (kroki I–III)
 };
 export const zastepczy = (k: KlipSedziego): KlipSedziego | undefined => (KLIPY_STUDIA.has(k) ? undefined : ZASTEPCZE[k]);
 
