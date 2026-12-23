@@ -3731,6 +3731,20 @@ async function sekcja100HalaSesja3() {
     const ui = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
     ok(nazwy.every((n: string) => wpisy.some(([k]) => k === n)) && wpisy.length === nazwy.length && plikiOk && (ui.match(/<HerbFP /g) ?? []).length >= 2 && nazwy.includes("ENEA Red Dragons Pniewy") && nazwy.includes("TEXOM EUROBUS PRZEMYŚL"),
       `herby Futsal Ekstraklasy: ${wpisy.length}/${nazwy.length} klubów z prawdziwym herbem (futsalekstraklasa.pl), nazwy ze sponsorem jak w tabeli ligi; herb w tabeli i na planszy TV`); }
+  { // 2.1.19 (zgłoszenie sesji 2): połowa i minuta doliczona przy zdarzeniu — „45+1” to I połowa (wynik do przerwy), „46” — II
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const MZ = await import("../../src/engine/meczNaZywo"), ME = await import("../../src/engine/mecz"), CZ = await import("../../src/engine/czasZdarzen");
+    ustawZiarno(4546); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s0.mojKlub = s0.ligi[s0.ligi.length - 1].kluby[0];
+    let dol1 = 0, zgodnePrzerwa = 0, n = 0, simPol = 0, simN = 0;
+    for (let i = 0; i < 60 && dol1 < 3; i++) { const s = JSON.parse(JSON.stringify(s0)); const L = s.ligi[i % 6]; const d = L.kluby[i % L.kluby.length], g = L.kluby[(i + 1) % L.kluby.length];
+      const m = cisza(() => MZ.rozpocznijMeczNaZywo(s, d, g, { ziarno: 4500 + i, tlo: true })); cisza(() => MZ.dograjDoKonca(s, m)); const w = cisza(() => ME.meczZeScenariusza(s, m));
+      const zd = w.zdarzenia ?? []; if (zd.some((e: any) => (e.typ === "gol" || e.typ === "samoboj") && e.pol === 1 && e.dol)) dol1++;
+      const ref = [m.gole.filter((x: any) => x.pol === 1 && x.klubId === d).length, m.gole.filter((x: any) => x.pol === 1 && x.klubId === g).length];
+      n++; if (JSON.stringify(CZ.wynikDoPrzerwy(zd, d)) === JSON.stringify(ref)) zgodnePrzerwa++;
+      const ws = cisza(() => ME.zagrajMecz(s, { klubId: d, sklad: ME.autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: ME.autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      for (const e of ws.zdarzenia ?? []) { simN++; if (e.pol === (e.min <= 45 ? 1 : 2)) simPol++; } }
+    ok(dol1 > 0 && zgodnePrzerwa === n && simPol === simN && CZ.tekstMinutyZdarzenia({ min: 45, pol: 1, dol: 2 }) === "45+2'" && CZ.tekstMinutyZdarzenia({ min: 46, pol: 2 }) === "46'" && CZ.tekstMinutyZdarzenia({ min: 93, pol: 2, dol: 3 }) === "90+3'",
+      `połowa zdarzeń: gol w doliczonym czasie I połowy w ${dol1} meczach liczony do przerwy; wynik do przerwy z protokołu = przebieg na żywo ${zgodnePrzerwa}/${n}; mecz symulowany — połowa przy ${simPol}/${simN} zdarzeniach; „45+2'” ≠ „46'”`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

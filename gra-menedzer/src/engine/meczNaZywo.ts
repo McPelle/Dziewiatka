@@ -49,6 +49,7 @@ import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
 import { marginesGoluZeSpalonego, ocenSpalonego, opisSpalonego } from "./silnikSymulacja/spalony";
+import { czasMinuty } from "./czasZdarzen"; // 2.1.19: połowa i minuta doliczona zdarzeń
 import { zbierzMinute } from "./statystykiMeczu/zbieranie"; // 2.1.19: statystyki zawodników z toru piłki
 import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
 import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu";
@@ -94,7 +95,7 @@ export function zasadyZmian(s: StanGry, klubId: string = s.mojKlub): ZasadyZmian
 export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
 export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "taktyka" | "var" | "karny" | "stały" | "kibice";
 export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc"; /** linia „🔁”: rodzaj budowy akcji (generatorAkcji, Budowa) — czyta transmisja */ akcja?: string }
-export interface ScenGol { min: number; klubId: string; strzelec: string; asysta?: string; typ: "gol" | "karny" | "samoboj"; /** kod akcji (generatorAkcji/tla.ts) */ akcja?: string }
+export interface ScenGol { pol?: 1 | 2 | 3 | 4; dol?: number; min: number; klubId: string; strzelec: string; asysta?: string; typ: "gol" | "karny" | "samoboj"; /** kod akcji (generatorAkcji/tla.ts) */ akcja?: string }
 /** Punkt toru piłki w danej minucie (boisko 0–100: x od bramki gospodarzy do bramki gości, y od lewej linii bocznej). */
 /** Słupki bramki we współrzędnych boiska (y 0–100 przy szerokości 68 m, bramka 7,32 m) — wspólne dla silnika i widoku 3D. */
 export const SLUPKI_Y: [number, number] = [50 - 366 / 68, 50 + 366 / 68];
@@ -113,9 +114,9 @@ export interface MeczLive {
   posStyl?: number;
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
   min: number; polowa: 1 | 2 | 3 | 4; dolicz: [number, number]; gd: number; gg: number; koniec: boolean;
-  gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string }[];
-  urazy: { min: number; klubId: string; id: string; tyg: number; dni?: number; opis: string }[];
-  zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string; powod: string }[];
+  gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
+  urazy: { min: number; klubId: string; id: string; tyg: number; dni?: number; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
+  zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string; powod: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   komentarz: Komentarz[];
   staty: { strz: [number, number]; celne: [number, number]; rozne: [number, number]; faule: [number, number]; spalone: [number, number]; posD: number; posN: number; xg: [number, number]; slupki: [number, number]; obrony: [number, number]; strzaly: { x: number; y: number; strona: "dom" | "gosc"; gol: boolean; xg: number; /** strzelec i celność (2.1.19, statystyki zawodników; opcjonalne) */ kto?: string; celny?: boolean }[] };
   pilka: { x: number; y: number; strona: "dom" | "gosc" }; zasady: ZasadyZmian; atut: number;
@@ -841,7 +842,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
       const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, m.dom.klubId))!.id, ciezka = szansa(0.15);
       const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
-      m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });
+      m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis, ...czasMinuty(m.polowa, m.min) });
       m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });
       rzutPoUrazieLive(s, m, z, id, minZap, minTxt); // P1 (Przepis 8.2): uraz bez przewinienia → rzut sędziowski
       dolicz(m, DOLICZ.uraz);
@@ -1086,7 +1087,7 @@ function dolicz(m: MeczLive, ile: number, minTxt?: string) {
   if (i < 2) m.dolicz[i] = Math.min(10, m.dolicz[i] + ile); else d[i - 2] = Math.min(4, d[i - 2] + ile * 0.5);
 }
 function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc", sid: string, asysta: string | undefined, typ: ScenGol["typ"], min: number, minTxt: string, tekst: string, akcja?: string) {
-  m.gole.push({ min, klubId: z.klubId, strzelec: sid, asysta, typ, ...(akcja ? { akcja } : {}) }); dolicz(m, DOLICZ.gol);
+  m.gole.push({ min, klubId: z.klubId, strzelec: sid, asysta, typ, ...(akcja ? { akcja } : {}), ...czasMinuty(m.polowa, m.min) }); dolicz(m, DOLICZ.gol);
   if (strona === "dom") m.gd++; else m.gg++;
   if (typ !== "samoboj") { ocena(m, sid, 1.1, "gol"); ocena(m, asysta, 0.7, "asysta"); } else ocena(m, sid, -1, "gol samobójczy");
   const obr = strona === "dom" ? m.gosc : m.dom;
@@ -1223,7 +1224,7 @@ function karnyLive(s: StanGry, m: MeczLive, atak: ZespolLive, obr: ZespolLive, w
 function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: number, minTxt: string, typ: "zolta" | "czerwona", powod: string) {
   const strona = z === m.dom ? "dom" : "gosc";
   if (typ === "zolta" && !z.zolte.includes(id)) {
-    z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3, "żółta kartka"); dolicz(m, powod === "gra na czas" ? DOLICZ.naCzas : DOLICZ.zolta);
+    z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod, ...czasMinuty(m.polowa, m.min) }); ocena(m, id, -0.3, "żółta kartka"); dolicz(m, powod === "gra na czas" ? DOLICZ.naCzas : DOLICZ.zolta);
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: `🟨 Żółta kartka: ${nz(s, id)} — ${powod}.` });
     if (m.var && varMozePrzejrzec("pomylka_osoby") && z.naBoisku.length > 1 && u01Sprzetu(`varOs|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < CZESTOSC_VAR.tozsamosc) {
       const dv = decyzjaVar({ kategoria: "tozsamosc", powod: "tozsamosc", zmiana: true }); zapiszVar(m, dv, min, z.klubId, id); // P19: tożsamość — fakt, tylko z wozu
@@ -1244,7 +1245,7 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
     m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 Sygnał z wozu VAR przy starciu z udziałem ${nzD(s, id)} — sędzia biegnie do monitora.${dopisekVar(dv)}` });
   }
   z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.naBoisku = z.naBoisku.filter((x) => x !== id);
-  m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4, "czerwona kartka"); dolicz(m, DOLICZ.czerwona);
+  m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod, ...czasMinuty(m.polowa, m.min) }); ocena(m, id, -2.4, "czerwona kartka"); dolicz(m, DOLICZ.czerwona);
   // czerwona dla bramkarza drużyny AI: trener zdejmuje zawodnika z pola i wpuszcza rezerwowego bramkarza (gdy limit pozwala)
   if (s.zawodnicy[id]?.poz === "BR" && !zmieniaGracz(s, m, z.klubId) && !z.naBoisku.some((x) => s.zawodnicy[x]?.poz === "BR")) {
     const rez = z.lawka.find((x) => s.zawodnicy[x]?.poz === "BR"), zdejm = z.naBoisku.map((x) => s.zawodnicy[x]).filter((p) => p && p.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
@@ -1285,7 +1286,7 @@ function wykonajZmiane(s: StanGry, m: MeczLive, z: ZespolLive, schodzi: string, 
   z.zmiany++;
   if (!przerwa(m) && !z.oknaZmian.includes(m.min)) z.oknaZmian.push(m.min);
   if (!przerwa(m)) dolicz(m, DOLICZ.zmiana);
-  m.zmianyLog.push({ min: m.polowa === 1 ? Math.min(45, m.min) : m.min, klubId: z.klubId, wchodzi, schodzi, powod });
+  m.zmianyLog.push({ min: m.polowa === 1 ? Math.min(45, m.min) : m.min, klubId: z.klubId, wchodzi, schodzi, powod, ...czasMinuty(m.polowa, m.min) });
   m.komentarz.unshift({ min: `${m.min}'`, typ: "zmiana", strona: z === m.dom ? "dom" : "gosc", tekst: `🔄 Zmiana w zespole ${dopKlubu(s.kluby[z.klubId].nazwa)}: wchodzi ${nz(s, wchodzi)} (nr ${s.zawodnicy[wchodzi]?.numer ?? "?"}), schodzi ${nz(s, schodzi)}${powod === "kontuzja" ? " (uraz)" : ""}.` });
   { const t = przekazanieOpaski(s, z, schodzi, powod === "kontuzja" ? "uraz" : "zmiana", `${m.min}`); if (t) m.komentarz.unshift({ min: `${m.min}'`, typ: "info", strona: z === m.dom ? "dom" : "gosc", tekst: t }); }
 }

@@ -1114,6 +1114,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     for (const pol of [1, 2] as const) zdarzenia.push({ min: pol === 1 ? 45 : 90, klubId: dom.klubId, typ: "przepis", zawodnikId: "", opis: tekstDoliczonego(doliczony[pol - 1], pol, tech).krotki });
     zdarzenia.sort((a, b) => a.min - b.min);
   }
+  if (zZdarzeniami) for (const e of zdarzenia) if (!e.pol) { e.pol = e.min <= 45 ? 1 : 2; if (e.min > 90) e.dol = e.min - 90; } // 2.1.19: połowa zdarzeń (czasZdarzen)
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
@@ -1137,6 +1138,8 @@ function karaZaKartkiDruzyny(s: StanGry, zdarzenia: Zdarzenie[], klubId: string)
 }
 
 /** Rozliczenie meczu rozegranego na żywo (scenariusz z meczNaZywo) — te same skutki, co zwykła symulacja. */
+/** Połowa i minuta doliczona z zapisu meczu na żywo do zdarzenia protokołu (engine/czasZdarzen). */
+const czasZ = (x: { pol?: 1 | 2 | 3 | 4; dol?: number }) => (x.pol ? { pol: x.pol, ...(x.dol ? { dol: x.dol } : {}) } : {});
 export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive): Wynik {
   const zdarzenia: Zdarzenie[] = [];
   const KARA_CZERWONA = [4000, 2500, 1500, 800, 400, 250, 150, 100, 80];
@@ -1155,7 +1158,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
       const z = s.zawodnicy[k.id]; if (!z) continue;
       if (k.typ === "zolta") {
         z.kartki++; kartaM.set(z.id, "zolta"); { const kz = karaZolta(pz, z.kartki); s.kluby[zesp.klubId].kasa -= kz; if (zesp.klubId === s.mojKlub) karaMoja += kz; }
-        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta${k.opis ? ` — ${k.opis}` : ""}` }); // P8: powód (Przepis 12), jak w meczu symulowanym
+        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta${k.opis ? ` — ${k.opis}` : ""}`, ...czasZ(k) }); // P8: powód (Przepis 12), jak w meczu symulowanym
         if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: zesp.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
       } else {
         const druga = k.opis === "druga żółta";
@@ -1171,28 +1174,28 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
         kartaM.set(z.id, "czerwona");
         const kara = KARA_CZERWONA[Math.min(8, pz - 1)] * (z.zawieszenie >= 3 ? 2 : 1);
         s.kluby[zesp.klubId].kasa -= kara; if (zesp.klubId === s.mojKlub) karaMoja += kara;
-        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "czerwona", zawodnikId: z.id, opis: druga ? "druga żółta — pauza 1 kol." : `pauza ${z.zawieszenie}${k.opis ? ` — ${k.opis}` : ""}` });
+        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "czerwona", zawodnikId: z.id, opis: druga ? "druga żółta — pauza 1 kol." : `pauza ${z.zawieszenie}${k.opis ? ` — ${k.opis}` : ""}`, ...czasZ(k) });
       }
     }
     for (const u of m.urazy.filter((x) => x.klubId === zesp.klubId)) {
       const z = s.zawodnicy[u.id]; if (!z) continue;
       const dni = u.dni ?? u.tyg * 7;
       nadajUraz(s, z, u.opis, dni); z.urazy = (z.urazy ?? 0) + 1;
-      zdarzenia.push({ min: u.min, klubId: zesp.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${u.opis} — ok. ${dni} dni` });
+      zdarzenia.push({ min: u.min, klubId: zesp.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${u.opis} — ok. ${dni} dni`, ...czasZ(u) });
     }
     for (const x of m.zmianyLog.filter((x) => x.klubId === zesp.klubId))
-      zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
+      zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana", ...czasZ(x) });
     if (zesp.klubId === s.mojKlub) { const kl = s.kluby[zesp.klubId]; kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; const kz = kluczZnajomosci(s, zesp.formacja); kl.znajomoscFormacji[kz] = (kl.znajomoscFormacji[kz] ?? 0) + 1; } // 2.1.19: ten sam klucz co mecz symulowany (własne formacje)
   }
   karaMoja += karaZaKartkiDruzyny(s, zdarzenia, m.dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, m.gosc.klubId);
   for (const g of m.gole) {
-    if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy" }); continue; }
+    if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy", ...czasZ(g) }); continue; }
     const z = s.zawodnicy[g.strzelec]; if (!z) continue;
     if (wInnymZespole(z, g.klubId)) z.goleRezerwy = (z.goleRezerwy ?? 0) + 1; else z.gole++; z.goleKariera = (z.goleKariera ?? 0) + 1; z.forma = Math.min(5, z.forma + 0.6);
     const pr = PREMIA_ZA_GOLA[s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; z.morale = Math.min(100, z.morale + 1); }
     goleM.set(z.id, (goleM.get(z.id) ?? 0) + 1);
-    zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : opisSposobuZKodu(g.akcja), ...(g.akcja ? { akcja: g.akcja } : {}) }); // kod akcji z relacji na żywo (generatorAkcji/tla.ts)
-    if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany" });
+    zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : opisSposobuZKodu(g.akcja), ...(g.akcja ? { akcja: g.akcja } : {}), ...czasZ(g) }); // kod akcji z relacji na żywo (generatorAkcji/tla.ts)
+    if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany", ...czasZ(g) });
     if (g.asysta && s.zawodnicy[g.asysta]) { if (!wInnymZespole(s.zawodnicy[g.asysta], g.klubId)) s.zawodnicy[g.asysta].asysty++; asyM.set(g.asysta, (asyM.get(g.asysta) ?? 0) + 1); }
   }
   for (const p of m.przepisy ?? []) zdarzenia.push({ min: p.min, klubId: p.klubId, typ: "przepis", zawodnikId: p.zawodnikId, opis: p.opis }); // P1–P4: te same wpisy co mecz symulowany

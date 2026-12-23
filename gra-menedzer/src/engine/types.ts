@@ -318,6 +318,8 @@ export interface Zdarzenie {
   zawodnikId: string;
   za?: string; // przy zmianie: zawodnik schodzący z boiska
   opis: string;
+  /** 2.1.19: połowa (1–4) i minuta doliczona — „45+1” ≠ „46” (engine/czasZdarzen; brak — stary zapis, połowa z minuty) */
+  pol?: 1 | 2 | 3 | 4; dol?: number;
   /** Gol meczu tła: krótki kod akcji (engine/generatorAkcji/tla.ts) — pełny opis składany leniwie. */
   akcja?: string;
 }

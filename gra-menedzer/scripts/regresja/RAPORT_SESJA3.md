@@ -775,3 +775,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** plaża (P137) bez zmian
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.27 — połowa i minuta doliczona przy zdarzeniu (45+1 ≠ 46; zgłoszenie sesji 2)
+- **Zrobione:** engine/czasZdarzen: czasMinuty, polowaZdarzenia, tekstMinutyZdarzenia, wynikDoPrzerwy; mecz na żywo zapisuje pol/dol przy golach, kartkach, urazach, zmianach (także rezerwowi i wstrząśnienie); meczZeScenariusza przenosi je do protokołu; mecz symulowany — połowa z minuty (90+N → dol); parytet 100: wynik do przerwy = przebieg 50/50; sekcja 74 zielona
+- **Źródło:** zgłoszenie sesji 2
+- **Model gry:** —
+- **Ryzyka:** UI (Relacja) może użyć tekstMinutyZdarzenia — obecnie pokazuje min (I połowa doliczona jako 45')
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

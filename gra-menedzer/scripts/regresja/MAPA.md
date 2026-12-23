@@ -857,6 +857,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 99 | Mecz symulowany: znajomość formacji klubu gracza zaliczana PO policzeniu siły (jak na żywo) — bieżący mecz nie obniża już własnego zgrania (−2,8% siły); kalibracja.asystentNaZywo {1; 1} (bez korekty) | `parytet-trybow (100)` [łańcuch] |
 | 100 | Herby Futsal Ekstraklasy: 16 prawdziwych herbów klubów (futsalekstraklasa.pl) przy pełnych nazwach ze sponsorem — tabela ligi i plansza TV; luki: plaża (brak oficjalnego źródła) | `parytet-trybow (100)` [łańcuch] |
 | 101 | P129: czerwona kartka w futsalu wg FIFA Futsal Law 3 — uzupełnienie po golu w osłabieniu (5 na 4, 4 na 4, 5 na 3, 4 na 3, gol drużyny w mniejszej liczbie), wspólne osłabienie obu drużyn bez przewagi | `parytet-trybow (68)` [łańcuch] |
+| 102 | Zdarzenia meczu z połową i minutą doliczoną (Zdarzenie.pol/dol, engine/czasZdarzen): „45+1” liczy się do I połowy i wyniku do przerwy, „46” — II połowa; oba silniki; stare zapisy — połowa z minuty | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

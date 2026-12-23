@@ -25,6 +25,7 @@
 //    K-PZPN, WZPN, MałZPN) — bez tego protokołu; UEFA (LM/LE/LK) — bez (okólnik medyczny UEFA 42/2026: przepisy medyczne bez
 //    zmian). Dlatego PROTOKOL_WSTRZASNIEN jest pusty dla rozgrywek, które gra rozgrywa na żywo — mechanizm działa, gdy
 //    organizator go przyjmie (dopisanie kodu rozgrywek).
+import { czasMinuty } from "../czasZdarzen";
 import { los, szansa, wybierz, rnd } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
@@ -77,7 +78,7 @@ function urazyGlowy(s: StanGry, m: MeczLive, p: PamL2R, minZap: number, minTxt: 
       } else {
         const dni = Math.round(los(7, 15));
         (p.glowa ??= {})[id] = 2;
-        m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg: Math.max(1, Math.ceil(dni / 7)), dni, opis: "wstrząśnienie mózgu" });
+        m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg: Math.max(1, Math.ceil(dni / 7)), dni, opis: "wstrząśnienie mózgu", ...czasMinuty(m.polowa, m.min) });
         p.ur = m.urazy.length; // już obsłużony tutaj
         m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🚑 Zderzenie głowami — ${nz(s, id)} długo leży. ${lekarz[0].toUpperCase()}${lekarz.slice(1)} nie ma wątpliwości: podejrzenie wstrząśnienia mózgu, zawodnik nie może wrócić do gry.${m.zasady.wstrzasnienie ? " Przysługuje dodatkowa zmiana z powodu wstrząśnienia mózgu." : ""}` });
         zejscieZGlowa(s, m, p, z, id, wykonaj);
@@ -198,12 +199,12 @@ function rezerwowi(s: StanGry, m: MeczLive, p: PamL2R, z: ZespolLive, minZap: nu
   p.ileKartek = (p.ileKartek ?? 0) + 1;
   if (z.zolte.includes(id)) { // druga żółta dla rezerwowego — czerwona, ale drużyna gra dalej w jedenastu
     z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.lawka = z.lawka.filter((x) => x !== id);
-    m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "czerwona", opis: `rezerwowy — druga żółta (${powod})` });
+    m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "czerwona", opis: `rezerwowy — druga żółta (${powod})`, ...czasMinuty(m.polowa, m.min) });
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona: sd, tekst: `🟨🟥 Druga żółta dla rezerwowego ${nz(s, id)} — ${powod}. Musi opuścić strefę techniczną; ${kl} gra dalej w jedenastu, ale nie może go już wprowadzić.` });
     return;
   }
   z.zolte.push(id);
-  m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "zolta", opis: `rezerwowy — ${powod}` });
+  m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "zolta", opis: `rezerwowy — ${powod}`, ...czasMinuty(m.polowa, m.min) });
   dolicz(m, 0.3);
   m.komentarz.unshift({ min: minTxt, typ: "kartka", strona: sd, tekst: `🟨 Żółta kartka dla rezerwowego: ${nz(s, id)} (${kl}) — ${powod}. Kartka liczy się w klasyfikacji kar jak każda inna.` });
 }
