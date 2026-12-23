@@ -551,5 +551,6 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Tablica wyników na stadionie 3D (`three/detaleStadionu.ts`): treść już szła z profilu rozgrywek (barwy, napis rozgrywek i fazy,
   zegar ze stanBelki — ubiorStadionuMeczu); teraz płótno 1024×512 zamiast 256×128 (4K: ostre cyfry z bliska, anizotropia 4)
   i poprawka tablicy ręcznej: napisy GOSPODARZE / GOŚCIE nachodziły na siebie (za szerokie) — teraz mieszczą się w połowach.
-  KONTROLA: `zrzuty_sesja7/tablica_reczna_4liga_4k.jpg` (IV liga, wynik 2:1 = belka). Tablicy LED stadionu Ekstraklasy nie
-  złapałem kamerą w dwóch ujęciach (położenie pod dachem trybuny) — wygląd LED po zmianie rozdzielczości NIE obejrzany.
+  KONTROLA: `zrzuty_sesja7/tablica_reczna_4liga_4k.jpg` (IV liga, wynik 2:1 = belka) i `tablica_led_ekstraklasa_4k.jpg`
+  (tablica zawieszona pod dachem trybuny W: pasek „PKO BP EKSTRAKLASA · 2. KOLEJKA”, GÓR 3:1 JAG = belka, 64′ — ostra).
+  Belka TV: tylko logo rozgrywek (LogoOprawy/LogoLigi), bez znaczka nadawcy (granica koordynatora 23.12).
