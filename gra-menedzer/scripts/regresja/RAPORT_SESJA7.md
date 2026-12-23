@@ -230,3 +230,16 @@ Pomiar: harness sesji 4 `scripts/mecz3d/zrzuty.mjs` (ujęcie W1, iPhone 17 Pro M
 - Było: wzór „mozaika” losował kolor blokami 1 sektor × 3 rzędy — na ekranie prostokątne łaty bieli i granatu (kanciastość; `zrzuty_sesja7/mozaika_krzeselek_bylo.jpg`).
 - Jest: każde krzesełko losuje kolor osobno z palety obiektu (proporcje bez zmian), jak w prawdziwych mozaikach krzesełek; stopnie bez numeru krzesełka — jak dotąd. `mozaika_krzeselek_jest.jpg`. Audyt 3D (skrót) OK.
 - Luka: paleta krzesełek części stadionów oznaczona „(?)” w `src/data/ksztaltyStadionow.ts` (np. Enea Stadion) — niepotwierdzona w źródłach.
+
+## KONTROLA G7.1–G7.18 na prawdziwym potoku (mecz na żywo z MeczGrany3D, próbne scalenie z 738cc937b)
+
+Arkusz: `zrzuty_sesja7/kontrola_G7_wzorzec_vs_gra.jpg` (lewa — klatki Gra B N, prawa — gra w tej samej sytuacji).
+- Działa: plansze przedmeczowe, bandy LED rozgrywek, tablica, czysty stadion UEFA (ubiór stadionu), sprzęt TV za bramkami, murawa dzień 0,52/0,65 (N5 0,50/0,69), mozaika krzesełek bez łat, słaby Android: gra w ≤ 15 s od startu, 0 błędów konsoli.
+- Wykryte i naprawione: plansza „GOL!” nie była nigdy wywoływana (7b2ce4b0f); plansze w trakcie meczu montowane w starym kontenerze — poza kadrem nowej sceny (top −406 px) — hak przekazany sesji 4, na próbie widoczne GOL!/SPALONY/RZUT ROŻNY.
+- Gorzej niż N (nie zgłaszam do akceptacji): noc — nasycenie murawy 0,84 wobec 0,65 (światło, sesja 4); trybuny jaśniejsze i rzadsze niż tłum N (tłum — sesja 5); pas za bramką bez ludzi (sesja 5); zrzuty SwiftShadera schodzą do „jakości minimalnej” (postacie mniej szczegółowe — regulator sesji 4, nie miara telefonu).
+
+## Pasy koszenia na nowej scenie (po kalibracji światła sesji 4, 54d3757b0)
+
+- Było: dzień pasy 7,0% (N1/N5 8,7–11%), noc 9,1%; L dzień 0,51 / nasycenie 0,73, noc 0,48 / 0,65 (N4 0,65 — trafione).
+- Jest: połysk pasów ×1,36 (poziom 1: 0,19), nocny mnożnik połysku zdjęty (światło nocne sesji 4 daje kontrast sam): dzień 9,5%, noc 9,4%; L dzień 0,52, noc 0,48. Połysk zależy od kąta kamery (shader połysku murawy).
+- Zrzut: `zrzuty_sesja7/pasy_koszenia_N5_N4_vs_gra.jpg` (lewo N5/N4, prawo gra W1 dzień/noc). Audyt 3D OK.

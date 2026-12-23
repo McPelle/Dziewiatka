@@ -333,9 +333,11 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
       bryla(w.swiatla, s, tv, 1.4, uA + 0.15, uK - 0.12, yO - 0.05, yO - 0.01, kolor(0xfff2d8));
       for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) { const u = uA + 0.08 + i * 0.13; belka(g, P(tv, sx * (hw - 0.06), u, yA), P(tv, sx * (hw - 0.06), u, yO - 0.15), 0.03, c.stal); }
       const d = (VOM_SZ / 2 + 0.2) / m(a.u0), yB = gor.y + 1.0;
-      for (const sx of [-1, 1]) belka(gD, s.map(tv + sx * d, a.u0 + 0.1, yB), s.map(tv + sx * d, b.u1, yB), 0.06, c.stal);
-      belka(gD, s.map(tv - d, a.u0 + 0.1, yB), s.map(tv + d, a.u0 + 0.1, yB), 0.06, c.stal);
-      for (const sx of [-1, 0, 1]) belka(gD, s.map(tv + sx * d, a.u0 + 0.1, gor.y), s.map(tv + sx * d, a.u0 + 0.1, yB), 0.05, c.stal);
+      // balustrada nad wylotem (1 m nad rzędem) wystaje ponad profil dolnego poziomu — w siatce górnej części (gG), która chowa się
+      // przed kamerą TV za trybuną (ukryjGorne/zaslania, jak dach) — latka116: inaczej zahaczała promień kamery do bliższej linii
+      for (const sx of [-1, 1]) belka(gG, s.map(tv + sx * d, a.u0 + 0.1, yB), s.map(tv + sx * d, b.u1, yB), 0.06, c.stal);
+      belka(gG, s.map(tv - d, a.u0 + 0.1, yB), s.map(tv + d, a.u0 + 0.1, yB), 0.06, c.stal);
+      for (const sx of [-1, 0, 1]) belka(gG, s.map(tv + sx * d, a.u0 + 0.1, gor.y), s.map(tv + sx * d, a.u0 + 0.1, yB), 0.05, c.stal);
     }
   }
   // szprosy przeszkleń lóż (co 2,5 m) i poręcz na balustradzie poziomu górnego
@@ -467,7 +469,7 @@ export interface PlanBoku { st: Strona; d: number; miejsca: number; rzedy: numbe
  *  do 34 + 44 (dawniej 26 + 24: duże dwupierścieniowe stadiony — Narodowy, Signal Iduna Park — dostawały sztucznie trzeci
  *  pierścień albo były za małe), 3 poziomy (wielkie stadiony) 32 + 28 + 42. `typ` — kształt z ustalonym typem obiektu
  *  (data/ksztaltyDuzychStadionow): trzy pierścienie także przy mniejszej liczbie rzędów. */
-const MAKS_P1 = 40, MAKS_P1_TYP = 80, MAKS_P2: [number, number] = [34, 44], MAKS_P2_TYP: [number, number] = [36, 52], MAKS_P3: [number, number, number] = [32, 28, 42];
+const MAKS_P1 = 40, MAKS_P1_TYP = 88 /* latka116: przejścia co 28 miejsc (sesja 7) — jednopoziomowe trybuny za bramką dużych aren (Südtribüne, Virages) do ±5% pojemności */, MAKS_P2: [number, number] = [34, 44], MAKS_P2_TYP: [number, number] = [38, 54], MAKS_P3: [number, number, number] = [32, 28, 42];
 function poziomy(p: number, rzedy: number, typ = false): { n1: number; n2: number; n3: number } {
   if (p === 3 && rzedy >= (typ ? 24 : 40)) { const n1 = Math.min(32, Math.round(rzedy * 0.36)), n2 = Math.min(28, Math.round(rzedy * 0.3)), n3 = Math.min(42, Math.max(8, rzedy - n1 - n2)); return { n1, n2: n2 + n3, n3 }; } // 3. pierścień do 42 rzędów (Camp Nou ~99 tys.)
   const m2 = typ ? MAKS_P2_TYP : MAKS_P2;
