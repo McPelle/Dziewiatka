@@ -181,7 +181,7 @@ export function teksturaLinek(): THREE.CanvasTexture {
   const N = 512, o = N / 4, c = document.createElement("canvas"); c.width = c.height = N;
   const g = c.getContext("2d")!; g.clearRect(0, 0, N, N);
   // lekka „mgiełka” między linkami: z daleka (mipmapy) siatka czyta się jak jasny welon — widać kształt worka z kamery TV
-  g.fillStyle = "rgba(255,255,255,0.10)"; g.fillRect(0, 0, N, N);
+  g.fillStyle = "rgba(255,255,255,0.035)"; g.fillRect(0, 0, N, N);
   g.strokeStyle = "rgba(248,248,246,0.92)"; g.lineWidth = 4; g.lineCap = "round";
   for (let i = 0; i <= 4; i++) { const x = i * o; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, N); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(N, x); g.stroke(); }
   g.fillStyle = "rgba(255,255,255,1)"; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { g.beginPath(); g.arc(i * o, j * o, 4.2, 0, Math.PI * 2); g.fill(); }
@@ -200,6 +200,20 @@ function stelaz(g: THREE.Object3D, k: KsztaltSiatki, strona: number) {
   for (const z of [-W / 2, W / 2]) { rura(new THREE.Vector3(x(Dd), 0, z), new THREE.Vector3(x(Dg), H, z), 0.025); rura(new THREE.Vector3(0, H - 0.02, z), new THREE.Vector3(x(Dg), H - 0.02, z), 0.02); rura(new THREE.Vector3(0, 0.02, z), new THREE.Vector3(x(Dd), 0.02, z), 0.018); }
   rura(new THREE.Vector3(x(Dg), H, -W / 2), new THREE.Vector3(x(Dg), H, W / 2), 0.025);
   rura(new THREE.Vector3(x(Dd), 0.02, -W / 2), new THREE.Vector3(x(Dd), 0.02, W / 2), 0.018);
+}
+
+/** Materiał linek: krycie rośnie, gdy patrzymy na siatkę pod ostrym kątem (linki nakładają się w rzucie — jak w prawdziwej
+ *  siatce: fałdy worka i boki czytają się jaśniej, płaska siatka na wprost — delikatnie). Normalne z tkaniny co klatkę. */
+export function materialLinek(): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial({ map: teksturaLinek(), transparent: true, side: THREE.DoubleSide, depthWrite: false, color: 0xf4f4f2 });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vNs; varying vec3 vVs;\nvoid main() {")
+      .replace("#include <project_vertex>", "#include <project_vertex>\n  vNs = normalize(normalMatrix * normal); vVs = -mvPosition.xyz;");
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vNs; varying vec3 vVs;\nvoid main() {")
+      .replace("#include <opaque_fragment>", "float kat = 1.0 - abs(dot(normalize(vNs), normalize(vVs)));\n  diffuseColor.a = min(1.0, diffuseColor.a * (0.8 + 2.6 * kat * kat));\n  #include <opaque_fragment>");
+  };
+  m.customProgramCacheKey = () => "linkiSiatki1";
+  return m;
 }
 
 export function podepnijTkaniny(scena: THREE.Object3D, szczebel: string): SiatkaSceny[] {
@@ -221,7 +235,7 @@ export function podepnijTkaniny(scena: THREE.Object3D, szczebel: string): Siatka
     const pos = new Float32Array(t.mapa.length * 3); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
     void kafel; const uv = new Float32Array(t.uv.length); for (let i = 0; i < uv.length; i++) uv[i] = t.uv[i] / KAFEL_SIATKI;
     geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(t.idx, 1));
-    const mat = new THREE.MeshBasicMaterial({ map: teksturaLinek(), transparent: true, side: THREE.DoubleSide, depthWrite: false, color: 0xf4f4f2 });
+    const mat = materialLinek();
     const mesh = new THREE.Mesh(geo, mat); mesh.name = "siatkaTkanina"; mesh.frustumCulled = false; mesh.renderOrder = boki.renderOrder;
     g.add(mesh); boki.visible = false;
     // stelaż: jeśli bramka nie ma rur za linią bramkową (wysięgniki stadionu), siatka „box” wisi na własnym stelażu
@@ -237,7 +251,7 @@ export function podepnijTkaniny(scena: THREE.Object3D, szczebel: string): Siatka
 function przepiszPozycje(s: SiatkaSceny) {
   const A = s.geo.getAttribute("position") as THREE.BufferAttribute, a = A.array as Float32Array, { p, mapa } = s.t;
   for (let i = 0; i < mapa.length; i++) { const j = 3 * mapa[i]; a[3 * i] = p[j] * s.strona; a[3 * i + 1] = p[j + 1]; a[3 * i + 2] = p[j + 2]; }
-  A.needsUpdate = true;
+  A.needsUpdate = true; s.geo.computeVertexNormals(); // krycie zależne od kąta patrzenia (fałdy worka)
 }
 
 const _v = new THREE.Vector3();
