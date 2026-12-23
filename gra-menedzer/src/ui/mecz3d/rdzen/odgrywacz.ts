@@ -127,8 +127,10 @@ export class Odgrywacz {
       const c = z.c;
       // ustawienie do rozpoczęcia jak w transmisji: zwarty blok (obrońcy ok. 22 m, pomocnicy ok. 10–14 m, napastnicy przy linii
       // środkowej) — w kadrze głównym (≈ 40 m szerokości) widać 10–12 zawodników (FILMY_ANALIZA W1)
-      const gl = this.slotGl(z.slot), x = c.bramkarz ? -d.kier * (HX - 1) : -d.kier * Math.max(1.2, 1.2 + (1 - (gl - 19) / 57) * 21);
-      const zz = d.kier * ((this.slotBok(z.slot) - 50) / 50) * 24; // goście: obrót o 180° (lewy obrońca po swojej lewej)
+      // małe boisko (futsal 40 × 20, plaża 37 × 28 — profil dyscypliny): to samo ustawienie w skali boiska (11 × 11: skala 1, bez zmian)
+      const skX = HX / 52.5, skZ = BOISKO.sz / 68;
+      const gl = this.slotGl(z.slot), x = c.bramkarz ? -d.kier * (HX - 1) : -d.kier * Math.max(1.2, 1.2 + (1 - (gl - 19) / 57) * 21 * skX);
+      const zz = d.kier * ((this.slotBok(z.slot) - 50) / 50) * 24 * skZ; // goście: obrót o 180° (lewy obrońca po swojej lewej)
       c.p = [x, zz]; c.v = [0, 0]; c.cel = [x, zz]; c.celV = 0;
     }
     this.pilka = nowaPilka(0, 0);
@@ -155,6 +157,11 @@ export class Odgrywacz {
         const c = noweCialo(nowy.id, nowy.sd, nowy.bramkarz, nowy.profil, [0, BOISKO.sz / 2 - 0.5]);
         this.ciala.set(c.id, c); this.stronaId.set(c.id, c.sd); this.aktywni.add(c.id); d.zaw.push({ c, slot: z.slot });
       }
+    }
+    // wejście bez schodzącego (hala / plaża: rezerwowy po osłabieniu — Przepis 3 futsalu); w 11 × 11 nowi zawsze zastępują schodzących
+    if (w.naBoisku && w.nowi) for (const n of w.nowi) if (!this.ciala.has(n.id) && w.naBoisku.has(n.id)) {
+      const c = noweCialo(n.id, n.sd, n.bramkarz, n.profil, [0, BOISKO.sz / 2 - 0.5]);
+      this.ciala.set(c.id, c); this.stronaId.set(c.id, c.sd); this.aktywni.add(c.id); this.druzyny[n.sd].zaw.push({ c, slot: n.slot });
     }
     if (w.blok) { this.druzyny[0].blok = w.blok.dom; this.druzyny[1].blok = w.blok.gosc; }
     const SD = (id?: string) => { const s = this.sd(id); return s === undefined ? undefined : s === 0 ? "dom" as const : "gosc" as const; };

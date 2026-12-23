@@ -6,6 +6,7 @@ import { rozpocznijMeczNaZywo } from "../../src/engine/meczNaZywo";
 import type { StanGry } from "../../src/engine/types";
 import { nastepnaMinuta, odgrywaczMeczu, znani } from "../../src/ui/mecz3d/most";
 import { skrot } from "../../src/ui/mecz3d/rdzen/los";
+import { MeczFP3D, odgrywaczFP, type MinutaFPWejscie, type ZrodloFP } from "../../src/ui/mecz3d/mostFP";
 import { celuj, symuluj, R } from "../../src/ui/mecz3d/rdzen/pilka";
 import { BOISKO, nawierzchnia, ustawDyscypline } from "../../src/ui/mecz3d/rdzen/stale";
 import { PROFILE, RegulatorJakosci, wykryjProfil } from "../../src/ui/mecz3d/wydajnosc";
@@ -112,6 +113,47 @@ export function kontrolaHali(s0: StanGry, ustawZiarno: (n: number) => void): Kon
   return [[a.nan === 0 && a.poza === 0 && a.nCial === 10 && a.odc === b.odc, `hala (futsal 40 × 20 m, 5 na 5, parkiet e 0,535): 20 minut bez NaN (${a.nan}), piłka w hali (poza: ${a.poza}), ${a.nCial} zawodników, ten sam przebieg z ziarna (${a.odc.toString(16)} = ${b.odc.toString(16)})`]];
 }
 
+/** Źródło minut w kształcie minutaFP sesji 3 (engine/futsalPlaza/minutaFP) — sekwencja 3–6 zagrań z hasza, gole w stałych
+ *  minutach, czerwona kartka w 14′ (kontrola mostu bez modułów sesji 3; prawdziwe źródło podaje scena hali). */
+export function zrodloProbneFP(dysc: "futsal" | "plaza" = "futsal"): ZrodloFP {
+  const h = (t: string) => { let x = 2166136261; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+  const sk: [string[], string[]] = [[0, 1, 2, 3, 4].map((n) => `fp:t:0:${n}`), [0, 1, 2, 3, 4].map((n) => `fp:t:1:${n}`)];
+  const GOLE: Record<number, 0 | 1> = { 3: 0, 11: 1, 15: 0, 22: 0, 31: 1, 37: 0 }, dl = dysc === "futsal" ? 40 : 36;
+  return { klucz: `kontrola|${dysc}`, dyscyplina: dysc, dlugosc: dl, sklady: sk, minuta: (min): MinutaFPWejscie => {
+    const g = GOLE[min], kto: 0 | 1 = g ?? (h(`p${min}`) % 2 as 0 | 1), X = (v: number) => (kto === 0 ? v : 100 - v), pole = sk[kto].slice(1), n = 3 + (h(`n${min}`) % 3);
+    const sek: MinutaFPWejscie["sek"][number][] = [{ x: X(8), y: 50, nosnik: sk[kto][0] }];
+    for (let k = 1; k <= n; k++) sek.push({ x: X(15 + (k / n) * (g !== undefined ? 70 : 50)), y: 15 + (h(`y${min}${k}`) % 70), nosnik: pole[h(`z${min}${k}`) % 4] });
+    const dG: [number, number] = [g === 0 ? 1 : 0, g === 1 ? 1 : 0];
+    if (g !== undefined) sek.push({ x: X(100), y: 48, h: 0.4, nosnik: sek[sek.length - 1].nosnik, zdarzenie: "gol" });
+    const okres = dysc === "futsal" ? (min < 20 ? 1 : 2) : Math.min(3, Math.floor(min / 12) + 1);
+    return { sek, delta: { strz: dG, faule: [0, 0], gole: dG }, kartki: min === 14 ? [{ kto: 1, typ: "czerwona", id: "fp:t:1:2" }] : [], fauleAkum: [0, 0], okres };
+  } };
+}
+
+/** 141: mecz hali z minut silnika hali (most mostFP): gole 3D = gole silnika, osłabienie po czerwonej (Przepis 3: 2 min), bez NaN. */
+export function kontrolaMeczuFP(): Kontrola[] {
+  const out: Kontrola[] = [];
+  for (const [dysc, wym] of [["futsal", { boisko: { dl: 40, sz: 20 }, bramka: { szer: 3, wys: 2, slupek: 0.08, glebokosc: 1 }, pilka: { obwod: 0.63, masa: 0.42 } }],
+    ["plaza", { boisko: { dl: 37, sz: 28 }, bramka: { szer: 5.5, wys: 2.2, slupek: 0.1, glebokosc: 1.5 }, pilka: { obwod: 0.69, masa: 0.42 } }]] as const) {
+    const raz = () => {
+      ustawDyscypline(wym); const z = zrodloProbneFP(dysc), M = new MeczFP3D(z);
+      const o = odgrywaczFP(z, { podloze: dysc === "futsal" ? { e: 0.535, mu: 0.5, crr: 0.02 } : { e: 0.3, mu: 0.8, crr: 0.15 } });
+      let nan = 0, poza = 0; const liczba: number[] = [];
+      while (!M.koniec) { o.minuta(M.nastepna()); let n = 0; while (!o.gotowa && n < 60 * 240) { o.krok(1 / 60); n++;
+          if (n % 30 === 0 && (Math.abs(o.pilka.p[0]) > BOISKO.dl / 2 + 4 || Math.abs(o.pilka.p[2]) > BOISKO.sz / 2 + 4)) poza++; }
+        if (![...o.pilka.p, ...o.pilka.v].every(Number.isFinite)) nan++; liczba.push([...o.ciala.values()].filter((c) => c.sd === 1 && !o.sedziowie.has(c.id)).length); }
+      const gole = o.zdarzenia.filter((e) => e.typ === "gol").length, odc = skrot(o.zdarzenia.map((e) => `${e.typ}${e.x.toFixed(2)}${e.z.toFixed(2)}`).join("|"));
+      ustawDyscypline(null); return { nan, poza, gole, odc, liczba, wynik: M.gole };
+    };
+    const a = raz(), b = raz();
+    out.push([a.nan === 0 && a.poza === 0 && a.gole === a.wynik[0] + a.wynik[1] && a.odc === b.odc,
+      `${dysc === "futsal" ? "futsal" : "plaża"} z minut silnika hali (mostFP): ${a.wynik[0]}:${a.wynik[1]} silnika = ${a.gole} goli 3D, bez NaN (${a.nan}), piłka na boisku (poza: ${a.poza}), ten sam przebieg (${a.odc.toString(16)} = ${b.odc.toString(16)})`]);
+    out.push([a.liczba[14] === 4 && a.liczba[15] === 4 && a.liczba[16] === 5 && a.liczba[13] === 5,
+      `${dysc === "futsal" ? "futsal" : "plaża"}: czerwona w 15′ → goście w 4 do gola drużyny w przewadze (16′) — wtedy rezerwowy (Przepis 3: 2 min albo gol przewagi) — na boisku 14′–17′: ${a.liczba.slice(13, 17).join(", ")}`]);
+  }
+  return out;
+}
+
 export function kontrolaFizyki(): Kontrola[] {
   const out: Kontrola[] = [];
   for (const t of testyNawierzchni()) {
@@ -154,7 +196,7 @@ if (process.argv[1]?.includes("kontrole")) {
     const { ustawZiarno } = await import("../testy-gry/srodowisko");
     const { nowaGra } = await import("../../src/engine/swiat");
     ustawZiarno(4242); const s = nowaGra("Kontrole 3D"); s.mojKlub = s.ligi[0].kluby[0];
-    const wszystkie = [...kontrolaParytetu([["menedżer", s]]), ...kontrolaDeterminizmu(s, ustawZiarno), ...kontrolaMigawki(s, ustawZiarno), ...kontrolaHali(s, ustawZiarno), ...kontrolaFizyki(), ...kontrolaWydajnosci()];
+    const wszystkie = [...kontrolaParytetu([["menedżer", s]]), ...kontrolaDeterminizmu(s, ustawZiarno), ...kontrolaMigawki(s, ustawZiarno), ...kontrolaHali(s, ustawZiarno), ...kontrolaMeczuFP(), ...kontrolaFizyki(), ...kontrolaWydajnosci()];
     for (const [w, o] of wszystkie) console.log(`${w ? "✓" : "✗"} ${o}`);
     process.exit(wszystkie.every(([w]) => w) ? 0 : 1);
   })();
