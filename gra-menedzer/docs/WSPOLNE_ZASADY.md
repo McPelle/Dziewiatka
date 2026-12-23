@@ -13,6 +13,14 @@ Punkt wyjścia = nowsze filmy Gry B. Jeśli jakikolwiek element (grafika, silnik
 Gracz: „nie trzymaj się hali, a tych filmików, które wysłałem ostatnio — tak to ma idealnie wyglądać, albo lepiej”. Wzorcem dla CAŁEJ grafiki (murawa, stadion, trybuny, ludzie, stroje, światło, hala, plaża, menu 3D) ORAZ silnika i mechaniki (ruch, fizyka, AI, kamera, tempo, sterowanie, oprawa TV) są nagrania Gry B z 20.12 — N1–N14 (FILMY_ANALIZA §0.2, liczby §1–§7). Każda sesja i agent pracuje Z TYMI KLATKAMI PRZED OCZAMI od początku (szablon), nie dopiero przy ocenie. Ocena koordynatora: obok siebie z odpowiednią klatką/odcinkiem N1–N14; nie tak samo / nie lepiej → poprawka aż dorówna. Hala sesji 3 nie jest już wzorcem — sama też musi dorównać Grze B. Zapadka jakości dalej działa: co przebije Grę B, staje się wzorcem dla reszty.
 Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1–N14” (slug a54bd1f8-b917-4b7f-9e97-c84e1e205251; read_artifact / list_files; czytaj narzędziem read_artifact / otwórz). Klatki tylko jako wzorzec: NIE do repo (repo publiczne), nie kopiujemy zasobów, tylko poziom i zachowanie.
 
+## ⛔⛔ OSZCZĘDNOŚĆ LIMITU I MAKSYMALNE TEMPO (gracz 23.12)
+Liczy się efekt na jednostkę limitu i szybkie łatki. Zasady:
+1. Sesje 2–7 zostają (każda ma swój priorytet, działają na osobnych maszynach).
+2. Agentów lokalnych tylko tylu, ilu faktycznie trzeba — domyślnie 0–2 naraz; nigdy w czasie testów i bramki wydania (wtedy CPU należy do testów). Nowy agent tylko na konkretne, ograniczone zadanie z jasnym końcem.
+3. Nikt nikomu nie przeszkadza: zero dublowania zakresów, zero ciężkich zadań (Blender, symulatory 6-sezonowe, pełne testery) równolegle z łańcuchem wydania; ciężkie zadania z `nice -n 19` i po jednym.
+4. Bez pustych przebiegów: nie powtarzać testów bez zmiany kodu, nie pisać długich raportów pośrednich, jedno zgłoszenie na skończony etap (z KONTROLĄ PRZED WYSŁANIEM).
+5. Koordynator planuje okna: najpierw łańcuch testów łatki na wolnym CPU, potem dopiero agenci.
+
 ## ⛔⛔ BRAMKA PRZED WYSŁANIEM — OBOWIĄZKOWA, BEZ WYJĄTKÓW (gracz 23.12)
 Cel: nie tracić czasu i limitu na zwroty. Każde zgłoszenie do oceny (grafika, mechanika, silnik) MUSI zaczynać się blokiem „KONTROLA PRZED WYSŁANIEM”:
 1. Wzorzec: które klatki Gry B (N#/klatka) porównano, obok których zrzutów (ścieżki plików obok siebie, ta sama sytuacja i odległość kamery, prawdziwy potok gry — nie podgląd).
