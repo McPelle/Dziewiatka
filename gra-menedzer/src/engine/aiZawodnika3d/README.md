@@ -263,7 +263,12 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
   Plażowej FIFA 2024/25, s. 104: „The ball is thrown or released from any point within the penalty area by the goalkeeper”, 4 s,
   rywale poza polem karnym. Na plaży bramkarz w grze nie wykopuje piłki z rąk. Przepis 12, s. 75 (rzut wolny ze środka, gdy
   bramkarz „releases the ball from the hands and kicks it into the air before it touches the ground”), więc daleko — tylko wyrzut.
-  Źródło: oficjalny tekst FIFA (kopia federacji indyjskiej AIFF: the-aiff.com/media/uploads/2024/11/Beach-Soccer-Laws-of-the-Game-2024-25.pdf).
+  Futsal: Przepisy Gry w Futsal FIFA 2025/26 (obowiązują od 5.09.2025), Przepis 16, s. 111 — ten sam zapis („The ball is thrown or
+  released from any point within the penalty area by the goalkeeper of the defending team”, 4 s, rywale poza polem karnym).
+  Źródła: broszury FIFA zatwierdzone przez Radę FIFA. Na domenie FIFA (digitalhub.fifa.com / inside.fifa.com) nie znalazłem PDF tych
+  wydań (23.12; jedyny trafiony plik digitalhub to regulamin turnieju Beach Soccer World Cup 2021). Kopie federacji AIFF:
+  the-aiff.com/media/uploads/2024/11/Beach-Soccer-Laws-of-the-Game-2024-25.pdf,
+  the-aiff.com/media/uploads/2025/09/Futsal-Laws-of-the-Game-2025-2026_EN.pdf (tekst sprawdzony pdftotext).
 - **Bramkarz sterowany przez gracza (G6-58):** gra 5 na 4 tylko wtedy, gdy gracz sam wyjdzie bramkarzem na połowę rywala. Dopóki stoi
   w bramce, drużyna gra zwykłym systemem (**MODEL**). Test: sekcja 199.
 
