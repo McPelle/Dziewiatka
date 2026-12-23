@@ -112,3 +112,26 @@ wysiłku i pogody, maska bez porów na ustach i powiekach, albedo 4K (piegi, nac
 **Zrzuty:** `e2_skora_{twarz,blisko}_{przed,po}.jpg`, `e2_skora_ciemna_po.jpg`, `e2_skora_ramie_po.jpg` (podgląd bez shadera twarzy
 gry — oczy/włosy w podglądzie uproszczone). **Znalezione u siebie:** wzór dzianiny koszulki na przodzie rozciągnięty/poszarpany
 (UV powłoki koszulki z atlasu ciała) — do poprawy (dopasowanie stroju, sesja 5).
+
+## Etap E2 — blokada 1: oczy (23.12)
+**Zgodność z WSPOLNE_ZASADY:** D1 4K — tekstura oka 2048² (tęczówka w układzie biegunowym 2048×384), rzęsy geometrią; D2 iPhone
+17 Pro Max 60 kl./s — rzęsy 1800 trójkątów na postać (dwoje oczu), bez nowych tekstur i przejść renderu; D4 bez klocków —
+spełnione; D7 darmowe narzędzia (numpy/Pillow, MakeHuman CC0 high-poly eyes); D9 bez skanów/zdjęć osób — wzór tęczówki proceduralny
+(anatomia: włókna zrębu, krypty Fuchsa, krezka, obwódka barwnikowa, rąbek); D12 tylko moje pliki + hak w `twarzModelu.ts`
+(oczy 4K — mój obszar E3); D16 porównanie przed/po w scenie gry (harness `zrzuty360 twarz4k`), oko z bliska i twarz z 3 stron.
+
+* **Tęczówka**: kolor z portretu (DNA) + odcień, jasność i siła cieplejszego pierścienia przy źrenicy z morfów tożsamości
+  (`teczowka4k`, 198 różnych tęczówek u 200 osób); włókna faliste, krypty, krezka zygzakiem, ciemny rąbek. Kodowanie tekstury:
+  R = jasność zrębu, B = 1 − promień, A = maska ze źrenicą — brzeg maski ciemny jak rąbek (wcześniej niebieska obwódka po
+  kompresji WebP i filtrowaniu), dekodowanie sRGB w shaderze.
+* **Rogówka**: MeshPhysical z lakierem (clearcoat 1, IOR 1,376) — ostry blik wilgoci; brzeg rogówki zespawany z otworem gałki.
+* **Rzęsy 3D** (`rzesy_i_lzy` w generatorze): brzeg powiek wyznaczony rzutem z przodu (gdzie gałka wychodzi spod skóry);
+  górne ~110 na oko (4,2–8 mm, podkręcone ku górze, najdłuższe w części skroniowej), dolne ~40 (1,1–2,1 mm); kolor = włosy ×0,3.
+  Każdy włos przypięty barycentrycznie do trójkąta powieki — wagi kości i morfy mrugania idą za powieką (zamykają się z okiem).
+* **Film łzowy**: lśniący pasek wzdłuż dolnej powieki (materiał rogówki) — wilgotna krawędź.
+* **Cień oczodołu**: górna powieka i rzęsy cieniują gałkę, kąciki ciemniejsze; białko cieplejsze (nie „biały plastik”).
+* Model: 6,45 MB w `modelPilkarza.ts` (+0,5 MB — morfy twarzy na wierzchołkach rzęs). glTF Validator: 0 błędów.
+* **Do dalszej pracy (uczciwie):** gałka MakeHuman ma ~260 ścian — w ekstremalnym zbliżeniu (zoom 14) widać łagodne pasy
+  cieniowania białka; mięsko łzowe (kącik) i grubość powieki — przy albedo 4K (blokada 5).
+**Zrzuty:** `e2_oczy_przed_po.jpg`, `e2_oczy_twarz_po.jpg`, `e2_oczy_twarz34_po.jpg`. **Testy:** parytet 166 (nowy), 160 (część
+Rzesy), 56, 160–165 zielone; jakosc4k 46/46; tsc czysty.

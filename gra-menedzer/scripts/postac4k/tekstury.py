@@ -37,21 +37,56 @@ def oko(N=2048, ziarno=7):
         bial = bial * (1 - zyl[..., None] * np.array([0.1, 0.55, 0.6]))
         rgb[galka] = bial[galka]
         t = r / OKO_R_TECZ
-        # tęczówka: włókna promieniste (szum po kącie), krypty, kołnierz (jaśniejszy pierścień w 0,55 promienia), ciemny rąbek
-        wl = szum(N, N, 3, ziarno + 20 + k, 2)
-        w2 = szum(N, N, 12, ziarno + 40 + k, 3)
-        fib = 0.5 + 0.35 * np.sin(kat * 140 + wl * 18 + t * 6 * w2) * np.sin(kat * 57 + wl * 9) + 0.25 * (w2 - 0.5)
-        jas = 0.55 + 0.25 * fib + 0.12 * np.exp(-((t - 0.55) / 0.08) ** 2) - 0.25 * np.clip((t - 0.82) / 0.18, 0, 1)
-        jas *= 0.85 + 0.3 * szum(N, N, 25, ziarno + 30 + k, 3)
+        # tęczówka (anatomia: włókna zrębu biegną promieniście i lekko falują, krypty Fuchsa — ciemne zatoki, kołnierz
+        # (krezka) — zygzakowaty pierścień ~0,4–0,55 promienia, brzeg źrenicy — ciemna obwódka barwnikowa, rąbek — miękki ciemny
+        # pierścień przy białku). Pole w układzie biegunowym (kąt × promień), bez symetrii i bez regularnych pasów.
+        A_K, A_R = 2048, 384
+        rngp = np.random.default_rng(ziarno + 100 + k)
+        def polar(nk, nr, okt, amp0=1.0):
+            out = np.zeros((A_R, A_K), np.float32); amp = amp0; s_ = 0
+            for o in range(okt):
+                g = rngp.random((nr * 2 ** o + 1, nk * 2 ** o)).astype(np.float32); g = np.concatenate([g, g[:, :1]], 1)
+                im = np.asarray(Image.fromarray(g).resize((A_K + A_K // (nk * 2 ** o), A_R), Image.BICUBIC))[:, :A_K]
+                out += im * amp; s_ += amp; amp *= 0.55
+            return out / s_
+        wl = polar(220, 2, 3)                       # włókna: drobne po kącie, długie po promieniu
+        fal = polar(12, 3, 2)                       # falowanie włókien
+        pl = polar(30, 6, 3)                        # plamy barwnika
+        tt = np.linspace(0, 1, A_R)[:, None]
+        przes = ((fal - 0.5) * 0.018 * A_K).astype(np.int32)
+        idx = (np.arange(A_K)[None, :] + przes) % A_K
+        wl = np.take_along_axis(wl, idx, 1)
+        jasP = 0.42 + 0.55 * (wl - 0.5) * 1.6 + 0.18 * (pl - 0.5)
+        # kołnierz: zygzak promienia 0,46 ± 0,05
+        rk = 0.46 + 0.05 * (polar(40, 1, 2)[0:1, :] - 0.5) * 2
+        jasP += 0.16 * np.exp(-((tt - rk) / 0.025) ** 2)
+        jasP -= 0.08 * (tt < rk)                    # strefa źreniczna nieco ciemniejsza (barwnik)
+        # krypty: ciemne zatoki (elipsy w biegunowych)
+        for _ in range(26):
+            ck, cr = rngp.random() * A_K, 0.5 + rngp.random() * 0.35; sk, sr = 18 + rngp.random() * 40, 0.025 + rngp.random() * 0.04
+            dk = np.minimum(np.abs(np.arange(A_K)[None, :] - ck), A_K - np.abs(np.arange(A_K)[None, :] - ck))
+            jasP -= 0.32 * np.exp(-(dk / sk) ** 2 - ((tt - cr) / sr) ** 2)
+        jasP -= 0.55 * np.clip((tt - 0.84) / 0.16, 0, 1) ** 1.5   # rąbek tęczówki
+        t = r / OKO_R_TECZ
         tecz = t < 1.0
-        rgb[tecz] = np.repeat(np.clip(jas[tecz], 0, 1)[:, None], 3, 1)
-        A[tecz] = np.clip((1.0 - t[tecz]) / 0.03, 0, 1)
-        # rąbek: ciemny pierścień z miękkim przejściem w białko
-        limb = np.exp(-((t - 1.0) / 0.07) ** 2)
-        rgb[galka] *= (1 - 0.55 * limb[galka])[:, None]
+        ki = (((kat + np.pi) / (2 * np.pi)) * A_K).astype(np.int32) % A_K
+        ri = np.clip((t - OKO_R_ZRENICA) / (1 - OKO_R_ZRENICA), 0, 1)
+        jas = jasP[np.clip((ri * (A_R - 1)).astype(np.int32), 0, A_R - 1), ki]
+        jas -= 0.45 * np.exp(-((t - OKO_R_ZRENICA) / 0.035) ** 2)  # obwódka barwnikowa przy źrenicy
+        g_ = np.clip(jas, 0.02, 1)
+        # B = 1 − promień w tęczówce (1 przy źrenicy, 0 przy rąbku): przy brzegu maski kodowany teksel jest prawie czarny (jak rąbek),
+        # więc filtrowanie i kompresja nie dają barwnej obwódki; źrenica należy do maski (B = 1, jasność 0)
+        rgb[tecz, 0] = g_[tecz]; rgb[tecz, 1] = g_[tecz]; rgb[tecz, 2] = 1 - ri[tecz]
+        A[tecz] = np.clip((1.0 - t[tecz]) / 0.025, 0, 1)
+        # rąbek: ciemny pierścień z miękkim przejściem w białko; białko ciemnieje ku powiekom (okluzja oczodołu)
+        limb = np.exp(-((t - 1.0) / 0.08) ** 2)
+        poza = galka & ~tecz
+        rgb[poza] *= (1 - 0.5 * limb[poza])[:, None]
+        okl = np.clip((r / OKO_R_GALKI - 0.55) / 0.45, 0, 1) ** 1.5
+        rgb[poza] *= (1 - 0.32 * okl[poza])[:, None]
+        rgb[poza] *= 0.92  # białko nie jaśniejsze niż L ≈ 225 (K8)
         zr = t < OKO_R_ZRENICA
-        rgb[zr] = 0.015; A[zr] = 0.0
-        brz = np.exp(-((t - OKO_R_ZRENICA) / 0.03) ** 2); rgb *= (1 - 0.5 * brz)[..., None]
+        rgb[zr] = (0.0, 0.0, 1.0)  # źrenica: w masce tęczówki, shader ją wygasza (B = 1)
     img = Image.fromarray(np.dstack([np.clip(rgb, 0, 1) * 255, A * 255]).astype(np.uint8), "RGBA")
     return img
 

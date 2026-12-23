@@ -242,6 +242,126 @@ def oczy_mhclo(Vmh, sciezka=None):
     return P, VT, np.array(T), np.array(TU), I, Wr
 
 
+def _rzut_z(V, T, x0, y0, nx, ny, h):
+    """Rzut prostopadły (kamera z przodu, +z): na siatce xy (krok h) najbliższy trójkąt, jego współrzędne barycentryczne i z."""
+    Z = np.full((ny, nx), -1e9); I = np.full((ny, nx), -1, np.int64); B = np.zeros((ny, nx, 3))
+    for k, t in enumerate(T):
+        p = V[t]; xs, ys = p[:, 0], p[:, 1]
+        i0, i1 = max(0, int((xs.min() - x0) / h)), min(nx - 1, int((xs.max() - x0) / h) + 1)
+        j0, j1 = max(0, int((ys.min() - y0) / h)), min(ny - 1, int((ys.max() - y0) / h) + 1)
+        if i0 > i1 or j0 > j1: continue
+        gx, gy = np.meshgrid(x0 + h * np.arange(i0, i1 + 1), y0 + h * np.arange(j0, j1 + 1))
+        d = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2])
+        if abs(d) < 1e-14: continue
+        a = ((ys[1] - ys[2]) * (gx - xs[2]) + (xs[2] - xs[1]) * (gy - ys[2])) / d
+        b = ((ys[2] - ys[0]) * (gx - xs[2]) + (xs[0] - xs[2]) * (gy - ys[2])) / d
+        c = 1 - a - b; ok = (a >= -1e-6) & (b >= -1e-6) & (c >= -1e-6)
+        z = a * p[0, 2] + b * p[1, 2] + c * p[2, 2]
+        sub = Z[j0:j1 + 1, i0:i1 + 1]; lep = ok & (z > sub)
+        sub[lep] = z[lep]; I[j0:j1 + 1, i0:i1 + 1][lep] = k
+        Bs = B[j0:j1 + 1, i0:i1 + 1]; Bs[lep] = np.stack([a[lep], b[lep], c[lep]], -1)
+    return Z, I, B
+
+
+def rzesy_i_lzy(V, Tsk, Toko, srodek, ziarno=11):
+    """Rzęsy (wstążki: każdy włos 3 odcinki, wstążka skośna do powieki, zwężenie ku końcowi, podkręcenie w górę) i film
+    łzowy (lśniący pasek wzdłuż dolnej krawędzi powieki, przy gałce). Brzeg powiek z rzutu z przodu: granica, gdzie gałka
+    przestaje być widoczna spod skóry. Każdy punkt dostaje trójkąt skóry + wagi barycentryczne (morfy mrugania i wagi kości
+    idą za powieką). Zwraca listę (P, UV, T, tri_skory (m×3), bary (m×3)) dla rzęs i dla łez."""
+    rng = np.random.default_rng(ziarno)
+    h = 0.00012; x0, y0 = srodek[0] - 0.026, srodek[1] - 0.02; nx, ny = int(0.052 / h), int(0.04 / h)
+    Zs, Is, Bs = _rzut_z(V, Tsk, x0, y0, nx, ny, h)
+    Zo, Io, _ = _rzut_z(V, Toko, x0, y0, nx, ny, h)
+    oko = (Io >= 0) & (Zo > Zs)
+    jj, ii = np.nonzero(oko)
+    # tylko spójny obszar przy środku gałki
+    ci, cj = int((srodek[0] - x0) / h), int((srodek[1] - y0) / h)
+    xmin, xmax = ii.min(), ii.max()
+    def brzeg(i, gora):
+        j = cj
+        col = oko[:, i]
+        if not col[j]:
+            js = np.nonzero(col)[0]
+            if not len(js): return None
+            j = js[np.argmin(np.abs(js - cj))]
+        while 0 < j < ny - 1 and col[j]: j += 1 if gora else -1
+        j += 1 if gora else -1  # o krok w skórę
+        return j
+    wyn = {}
+    for gora in (True, False):
+        pts = []
+        for i in range(xmin + 2, xmax - 1):
+            j = brzeg(i, gora)
+            if j is None or Is[j, i] < 0: continue
+            pts.append((i, j))
+        pts = np.array(pts)
+        # wygładzenie krzywej brzegu (schodki siatki rzutu)
+        jy = np.convolve(np.pad(pts[:, 1].astype(float), 6, mode="edge"), np.ones(13) / 13, "valid")
+        wyn[gora] = (pts[:, 0], np.round(jy).astype(int))
+    def punkt(i, j):
+        k = Is[j, i]; b = Bs[j, i]; t = Tsk[k]
+        return (V[t] * b[:, None]).sum(0), t, b
+    lewe = srodek[0] > 0  # oko lewe (+x): strona skroniowa to +x
+    out = []
+    # ——— rzęsy ———
+    P_, UV_, T_, TR_, B_ = [], [], [], [], []
+    for gora, ile, dl0, dl1, fi0, fi1, u0, u1, sz_ in ((True, 110, 0.0080, 0.0042, 0.25, 1.15, 0.07, 0.95, 0.00016), (False, 40, 0.0021, 0.0011, 0.45, 0.7, 0.2, 0.93, 0.00008)):
+        I_, J_ = wyn[gora]; nI = len(I_)
+        xs = (I_ - I_.min()) / max(1, I_.max() - I_.min())
+        u_sk = xs if lewe else 1 - xs  # 0 przyśrodkowo (nos) → 1 skroniowo
+        for _ in range(ile):
+            u = u0 + (u1 - u0) * rng.random() ** 0.9
+            k = int(np.argmin(np.abs(u_sk - u)))
+            k2 = min(nI - 1, k + 1); kp = max(0, k - 1)
+            p, tr, b = punkt(I_[k], J_[k])
+            pa, _, _ = punkt(I_[k2], J_[k2]); pb, _, _ = punkt(I_[kp], J_[kp])
+            tg = pa - pb; tg /= max(1e-9, np.linalg.norm(tg))
+            wy = np.array([0, 1.0 if gora else -1.0, 0]); wy -= tg * (wy @ tg); wy /= np.linalg.norm(wy)
+            fw = np.cross(tg, wy); fw *= np.sign(fw[2]) or 1
+            # profil długości: najdłuższe w środkowo-skroniowej części, krótkie przy kącikach
+            prof = np.sin(np.pi * np.clip((u - u0 + 0.03) / (u1 - u0 + 0.06), 0, 1)) ** 0.6 * (0.85 + 0.25 * u)
+            L = (dl1 + (dl0 - dl1) * prof) * (0.82 + 0.3 * rng.random())
+            fi_a = fi0 + rng.normal(0, 0.08); fi_b = fi1 + rng.normal(0, 0.15)
+            boczny = (0.2 * (u - 0.5) * (1 if lewe else -1) + rng.normal(0, 0.08))
+            korz = p + fw * rng.normal(0.0002, 0.0001) - wy * 0.00035
+            szer0 = sz_ * (0.8 + 0.4 * rng.random())
+            N_SEG = 3
+            pt = korz.copy(); osie = []
+            for s_ in range(N_SEG + 1):
+                f = s_ / N_SEG
+                fi = fi_a + (fi_b - fi_a) * f ** 1.6
+                d = fw * np.cos(fi) + wy * np.sin(fi) + np.array([boczny, 0, 0]) * f
+                d /= np.linalg.norm(d)
+                osie.append((pt.copy(), d, f))
+                pt = pt + d * L / N_SEG
+            for wst in range(1):  # jedna wstążka skośna (widoczna z przodu i z profilu) — mniej wierzchołków z morfami
+                base = len(P_)
+                for (q, d, f) in osie:
+                    w = szer0 * (1 - 0.75 * f)
+                    bok = tg * 0.8 + np.cross(d, tg) * 0.6
+                    bok = bok - d * (bok @ d); bok /= max(1e-9, np.linalg.norm(bok))
+                    for sg in (-1, 1):
+                        P_.append(q + bok * w * sg); UV_.append((0.5 + 0.5 * sg, f)); TR_.append(tr); B_.append(b)
+                for s_ in range(N_SEG):
+                    a0 = base + 2 * s_
+                    T_.append([a0, a0 + 1, a0 + 3]); T_.append([a0, a0 + 3, a0 + 2])
+    out.append((np.array(P_), np.array(UV_), np.array(T_), np.array(TR_), np.array(B_)))
+    # ——— film łzowy: pasek wzdłuż dolnego brzegu, od skóry do gałki (meniskus), od kącika do kącika ———
+    I_, J_ = wyn[False]
+    P_, UV_, T_, TR_, B_ = [], [], [], [], []
+    kroki = np.linspace(0, len(I_) - 1, 40).astype(int)
+    for n_, k in enumerate(kroki):
+        p, tr, b = punkt(I_[k], J_[k])
+        jo = J_[k] + 4  # ~0,5 mm w stronę gałki
+        zo = Zo[min(ny - 1, jo), I_[k]]
+        q = np.array([p[0], y0 + h * jo, max(zo, p[2] - 0.0012) + 0.00015])
+        r_ = p + np.array([0, 0.00005, 0.0002])
+        P_ += [r_, q]; UV_ += [(n_ / 39, 0), (n_ / 39, 1)]; TR_ += [tr, tr]; B_ += [b, b]
+        if n_: a0 = 2 * (n_ - 1); T_.append([a0, a0 + 2, a0 + 3]); T_.append([a0, a0 + 3, a0 + 1])
+    out.append((np.array(P_), np.array(UV_), np.array(T_), np.array(TR_), np.array(B_)))
+    return out
+
+
 def _w_wielokacie(q, pr, marg=0.0):
     """Czy punkty q (n×2) leżą wewnątrz zamkniętego wielokąta pr (promień parzystości), z marginesem marg (próbki przesunięte)."""
     def wew(p):
@@ -888,6 +1008,7 @@ def main():
     # ——— gałki oczne (część „Oczy”): wierzchołki dopisane do tablic globalnych (wagi i morfy z 3 wierzchołków bazy) ———
     Pe, VTe, Te, TUe, Ie, We = oczy_mhclo(Vm)
     Pe = do_gry(Pe * 0.1)
+    if os.environ.get("POSTAC4K_OKO"): np.savez(os.environ["POSTAC4K_OKO"], V=Vg, T=tri_all[:len(reg)], reg=reg, Pe=Pe, N=Nall, **{"m_" + k: morfy[k] for k in nazwy if k.startswith("e_mrug")})
     n_o = len(Vg); vt_o = len(VT); plan_vg = Vg
     Vg = np.concatenate([Vg, Pe]); W = np.concatenate([W, (W[Ie] * We[:, :, None]).sum(1)])
     for k in nazwy: morfy[k] = np.concatenate([morfy[k], (morfy[k][Ie] * We[:, :, None]).sum(1)])
@@ -898,7 +1019,35 @@ def main():
     plan = [(nm_, ti_, (Vg if P_ is Vg_st else P_)) for nm_, ti_, P_ in plan]
     # rogówka: kopułka nad tęczówką (w UV MakeHuman — krążek w rogu obrazu) → osobna, przezroczysta i lśniąca część „Rogowka”
     uvc = VT[tri_uv[oczy_t]].mean(1); rog = (uvc[:, 0] > 0.86) & (uvc[:, 1] < 0.14)
+    # brzeg rogówki (MakeHuman: osobna pętla 20 krawędzi, przesunięta względem otworu gałki) → zespawany z otworem gałki:
+    # bez szczeliny (prześwitu tła) na granicy tęczówki i białka
+    def _brzeg_v(tt):
+        from collections import Counter
+        ek = Counter()
+        for t in tt:
+            for e in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): ek[(min(e), max(e))] += 1
+        return np.unique(np.array([e for e, k in ek.items() if k == 1]))
+    bo, br = _brzeg_v(tri_all[oczy_t[~rog]]), _brzeg_v(tri_all[oczy_t[rog]])
+    for v in br:
+        u = bo[np.argmin(np.linalg.norm(Vg[bo] - Vg[v], axis=1))]
+        Vg[v] = Vg[u]; W[v] = W[u]; Nall[v] = Nall[u]
+        for k in nazwy: morfy[k][v] = morfy[k][u]
     plan.append(("Oczy", oczy_t[~rog], Vg)); plan.append(("Rogowka", oczy_t[rog], Vg))
+    # ——— rzęsy i film łzowy (E2): wierzchołki z wagami i morfami z trójkąta skóry powieki (barycentrycznie) ———
+    Tsk_oko = tri_all[:len(reg)][reg == "Skora"]
+    for zn in (1, -1):
+        Toko_ = tri_all[oczy_t]; Toko_ = Toko_[np.sign(Vg[Toko_].mean(1)[:, 0]) == zn]
+        Tsk_ = Tsk_oko[np.sign(Vg[Tsk_oko].mean(1)[:, 0]) == zn]
+        cO = Vg[np.unique(Toko_)].mean(0)
+        for nm_cz, (Pr, UVr, Tr, TRr, Br) in zip(("Rzesy", "Rogowka"), rzesy_i_lzy(Vg, Tsk_, Toko_, cO, ziarno=11 if zn > 0 else 12)):
+            n_r = len(Vg); vt_r = len(VT)
+            Vg = np.concatenate([Vg, Pr]); W = np.concatenate([W, (W[TRr] * Br[:, :, None]).sum(1)])
+            for k in nazwy: morfy[k] = np.concatenate([morfy[k], (morfy[k][TRr] * Br[:, :, None]).sum(1)])
+            VT = np.concatenate([VT, UVr]); r_t = np.arange(len(tri_all), len(tri_all) + len(Tr))
+            tri_all = np.concatenate([tri_all, Tr + n_r]); tri_uv = np.concatenate([tri_uv, Tr + vt_r])
+            n = len(Vg); Nall = np.concatenate([Nall, normalne(Vg, tri_all)[n_r:]])
+            plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
+            plan.append((nm_cz, r_t, Vg))
     # ——— buty (loft): wierzchołki dopisane do tablic, wagi i morfy z najbliższej skóry stopy ———
     kosci_stopy = [i for i, nm_ in enumerate(kn) if nm_.startswith(("foot", "ball"))]
     stopa_v = np.isin(np.argmax(W, 1), kosci_stopy)
@@ -943,7 +1092,7 @@ def main():
         plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
         plan.append(("KolnierzButa", kol_t, Vg))
     # ——— budowa prymitywów ———
-    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki"]
+    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy"]
     prym = {}
     for nm, ti, P in plan:
         prym.setdefault(nm, []).append((ti, P))
@@ -963,6 +1112,7 @@ def main():
     nj_mat.append({"name": "Oczy", "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}, "metallicFactor": 0, "roughnessFactor": 0.08}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "KolnierzButa", "pbrMetallicRoughness": {"baseColorFactor": [0.08, 0.08, 0.08, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Sznurowki", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.92, 0.92, 1], "metallicFactor": 0, "roughnessFactor": 0.7}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Rzesy", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.03, 0.025, 0.02, 1], "metallicFactor": 0, "roughnessFactor": 0.55}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image

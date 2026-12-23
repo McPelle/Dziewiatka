@@ -418,6 +418,17 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   };
 }
 
+/** 2.1.20 (E2): barwa tęczówki 3D — kolor oczu z portretu (paleta) z odcieniem i jasnością osoby (±) i siłą cieplejszego
+ *  pierścienia przy źrenicy (heterochromia centralna) — deterministycznie z morfów tożsamości: dwie osoby o tym samym
+ *  „kolorze oczu” nie mają identycznych tęczówek. */
+export function teczowka4k(p: ParametryTwarzy): { kolor: [number, number, number]; srodek: number } {
+  let h = 0; for (const [k, v] of Object.entries(p.morfy)) { if (/^(e_|m_)/.test(k)) continue; h = (h * 31 + Math.round(v * 997) + k.length) % 1000003; }
+  const r1 = (h % 1000) / 1000, r2 = ((h / 1000) % 1000) / 1000, r3 = ((h * 7) % 997) / 997;
+  const j = 0.88 + 0.24 * r1, c = p.oczy;
+  const kolor = [c[0] * j * (0.95 + 0.1 * r3), c[1] * j, c[2] * j * (1.05 - 0.1 * r3)].map((x) => Math.min(1, x)) as [number, number, number];
+  return { kolor, srodek: 0.2 + 0.45 * r2 };
+}
+
 /** 2.1.20: oczy postaci 4K — gałka (tekstura: białko, rąbek, tęczówka w skali szarości w kanale A) barwiona kolorem oczu z DNA,
  *  rogówka przezroczysta i lśniąca (odblask światła, wilgoć). */
 function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Material[]) {
@@ -426,15 +437,36 @@ function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Mat
     const c = (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
     if (c === "Oczy") {
       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
-      const mat = new THREE.MeshStandardMaterial({ map: zr.map, roughness: 0.35, metalness: 0 });
-      const uT = { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) };
-      mat.onBeforeCompile = (sh) => { sh.uniforms.uTecz = uT;
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uTecz;")
-          .replace("#include <map_fragment>", "#ifdef USE_MAP\nvec4 tO = texture2D(map, vMapUv);\ndiffuseColor.rgb *= mix(tO.rgb, tO.rgb * uTecz * 1.9, tO.a);\n#endif"); };
-      mat.customProgramCacheKey = () => "oczy4k"; mat.userData.oczy4k = true; nowe.push(mat); m.material = mat;
+      const mat = new THREE.MeshStandardMaterial({ map: zr.map, roughness: 0.3, metalness: 0 });
+      // tekstura oka (scripts/postac4k/tekstury.py): białko RGB; w tęczówce R = jasność zrębu (włókna, krypty, kołnierz),
+      // B = 1 − promień w tęczówce (1 źrenica … 0 rąbek), A = maska tęczówki ze źrenicą. Kolor z DNA (sRGB), środek cieplejszy (barwnik przy źrenicy).
+      const tk = teczowka4k(p);
+      const uT = { value: new THREE.Color().setRGB(tk.kolor[0], tk.kolor[1], tk.kolor[2], THREE.SRGBColorSpace) }, uS = { value: tk.srodek };
+      mat.onBeforeCompile = (sh) => { sh.uniforms.uTecz = uT; sh.uniforms.uSrodek = uS;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPO;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPO = position;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uTecz;\nuniform float uSrodek;\nvarying vec3 vPO;")
+          .replace("#include <map_fragment>", `#ifdef USE_MAP
+vec4 tO = texture2D(map, vMapUv);
+float rT = 1.0 - pow(tO.b, 0.4545), gT = tO.r; // tekstura sRGB → B z powrotem w skali liniowej promienia
+vec3 srodek = mix(uTecz, vec3(0.42, 0.27, 0.1), uSrodek);
+vec3 tecz = mix(srodek, uTecz, smoothstep(0.3, 0.62, rT)) * (0.25 + 1.45 * gT);
+tecz *= (1.0 - 0.4 * smoothstep(0.88, 1.0, rT)) * smoothstep(0.0, 0.025, rT); // rąbek; źrenica (rT = 0) czarna
+vec3 bial = mix(tO.rgb * vec3(0.93, 0.88, 0.84), vec3(0.3, 0.27, 0.25), clamp(tO.a * 300.0, 0.0, 1.0)); // brzeg maski: rąbek, nie kodowane kanały
+diffuseColor.rgb *= mix(bial, tecz, tO.a);
+#endif
+// okluzja oczodołu (gałka w pozycji spoczynkowej modelu: środek ±0,0329 / 1,7691): cień powieki górnej i rzęs, ciemniejsze kąciki
+float dyO = vPO.y - 1.7691, dxO = abs(abs(vPO.x) - 0.0329);
+diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.15 * smoothstep(-0.003, -0.0058, dyO)) * (1.0 - 0.32 * smoothstep(0.006, 0.0135, dxO));`); };
+      mat.customProgramCacheKey = () => "oczy4k-8"; mat.userData.oczy4k = true; nowe.push(mat); m.material = mat;
+    } else if (c === "Rzesy") {
+      const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
+      // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny
+      const w = new THREE.Color().setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2], THREE.SRGBColorSpace).multiplyScalar(0.3);
+      const mat = new THREE.MeshStandardMaterial({ color: w, roughness: 0.7, envMapIntensity: 0.4, metalness: 0, side: THREE.DoubleSide });
+      mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.castShadow = false;
     } else if (c === "Rogowka") {
       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.03, metalness: 0, depthWrite: false, envMapIntensity: 1.6 });
+      const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.02, metalness: 0, depthWrite: false, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.376 }); // wilgotna rogówka: ostry blik (K8)
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.renderOrder = 2; m.castShadow = false;
     }
   });
