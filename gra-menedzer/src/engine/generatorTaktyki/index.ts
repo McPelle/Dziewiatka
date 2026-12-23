@@ -287,7 +287,10 @@ function zaplanujZmiany(s: StanGry, xi: MiejsceXI[], lawka: string[], oceny: Map
     const musiMlody = wym > 0 && mlody(k.m.id) && aktM <= wym;
     const best = wolni.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR" && (!musiMlody || mlody(id)))
       .map((id) => ({ id, w: (oceny.get(id) ?? 0) * dopas(s.zawodnicy[id], k.m.slot) })).sort((a, b) => b.w - a.w || (a.id < b.id ? -1 : 1))[0];
-    if (!best || best.w < (oceny.get(k.m.id) ?? 0) * 0.55) continue;
+    // rotacja (zgoda koordynatora 23.12): przy mocno zmęczonym zawodniku (kondycja < 65) asystent zgadza się na słabszego
+    // zmiennika (≥ 40% zamiast 55% oceny) — oszczędza siły nawet przy równo zmęczonej kadrze (MODEL)
+    const progJakosci = c.tryb === "rotacja" && (s.zawodnicy[k.m.id]?.kondycja ?? 100) < 65 ? 0.4 : 0.55;
+    if (!best || best.w < (oceny.get(k.m.id) ?? 0) * progJakosci) continue;
     wolni.splice(wolni.indexOf(best.id), 1);
     wybrane.push({ schodzi: k.m.id, wchodzi: best.id, powod: k.powod });
     aktM += (mlody(best.id) ? 1 : 0) - (mlody(k.m.id) ? 1 : 0);
