@@ -1002,7 +1002,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   scena.add(slonce);
   let kontra: THREE.DirectionalLight | undefined; const spoty: THREE.SpotLight[] = []; let gwiazdy: THREE.Points | undefined;
   if (wieczor) { kontra = new THREE.DirectionalLight(0x7f8cff, 0.35); kontra.position.set(-60, 40, -50); scena.add(kontra); }
-  if (noc || wieczor) for (const x of [-1, 1]) for (const z of [-1, 1]) { const sp = new THREE.SpotLight(0xfff3d6, noc ? 900 : 380, 220, 0.75, 0.6, 1.3); sp.position.set(x * (DL / 2 + 16), 34, z * (SZ / 2 + 16)); sp.target.position.set(-x * 8, 0, -z * 6); scena.add(sp, sp.target); spoty.push(sp); }
+  if (noc || wieczor) for (const x of [-1, 1]) for (const z of [-1, 1]) { const sp = new THREE.SpotLight(0xfff1e7, /* ok. 5800 K — UEFA Stadium Lighting Guide 2023 (temperatura barwowa 4200–6200 K) */ noc ? 900 : 380, 220, 0.75, 0.6, 1.3); sp.position.set(x * (DL / 2 + 16), 34, z * (SZ / 2 + 16)); sp.target.position.set(-x * 8, 0, -z * 6); scena.add(sp, sp.target); spoty.push(sp); }
   if (noc && !lekka && !mgla) {
     // gwiazdy na niebie
     const n = 400, poz = new Float32Array(n * 3);
