@@ -709,6 +709,7 @@ export interface StanGry {
   oferty: Oferta[];
   historia: Historia[];
   migracjaAgentow?: number; // G2-B: jednorazowe uzupełnienie agentów starego zapisu (ui/zapis) — wykonane
+  migracjaMarek?: number; // czas wczytania: migracja dawnych nazw marek (1.6.3) przejście całego stanu — raz na zapis (ui/zapis)
   pozycjeSezonu?: import("./pozycjeSezonu").PozycjeSezonu; // punkt 194: przebieg bieżącego sezonu (miejsce po kolejkach)
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)
   karieryWersja?: number; // wersja bazy prawdziwych karier, z którą zsynchronizowano zapis

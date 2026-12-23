@@ -4830,6 +4830,8 @@ async function sekcja260ZapisGzip() {
   const zg = czytaj("src/ui/zapisGzip.ts");
   ok(/new Worker\(URL\.createObjectURL/.test(zg) && /self\.postMessage\(\{ id, b \}, \[b\]\)/.test(zg) && /\?\? \(await gzipWWatku\(tekst\)\)/.test(zg),
     "kompresja w Web Workerze (A/B e2e4/gzipAB.js, 4,3 MB, CPU ×4: najdłuższa klatka 342 → 23 ms, zapis 452 → 166 ms); bez workera — w wątku");
+  ok(/w\.postMessage\(\{ id, u: b \}\)/.test(zg) && /if \(!s\.migracjaMarek\) \{ migrujNazwyMarek\(s\); s\.migracjaMarek = 1; \}/.test(czytaj("src/ui/zapis.ts")),
+    "czas wczytania: rozpakowanie gzip w workerze; migracja nazw marek (przejście całego stanu, 0,3–0,6 s na SE2) raz na zapis");
   const z = czytaj("src/ui/zapis.ts");
   ok(/return rozpakuj\(v\);/.test(z) && /const w = await spakuj\(v\);/.test(z) && /st\.put\(w, k\)/.test(z), "magazyn IndexedDB (ui/zapis.ts pobierz/wstaw): wszystkie zapisy (główny, roboczy, autozapisy, sloty, kopia) przez gzip — odczyt odporny bez zmian");
 }

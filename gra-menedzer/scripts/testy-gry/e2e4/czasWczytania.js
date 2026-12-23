@@ -5,11 +5,12 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const zlib = require('zlib'); const { PROFILE } = require('./lib');
 (async () => {
   const URL = process.env.DZ_URL || 'http://localhost:8776/'; const PR = PROFILE[process.env.DZ_PROFIL || 'se2']; const N = Number(process.argv[3] || 3);
-  const tekst = zlib.gunzipSync(fs.readFileSync(process.argv[2])).toString('utf8'); const s = JSON.parse(tekst), k = s.kluby[s.mojKlub];
+  let tekst = zlib.gunzipSync(fs.readFileSync(process.argv[2])).toString('utf8'); const s = JSON.parse(tekst), k = s.kluby[s.mojKlub];
+  if (process.env.DZ_PO_MIGRACJI) { s.migracjaMarek = 1; tekst = JSON.stringify(s); } // kolejne wczytania (migracje jednorazowe już wykonane)
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] }); const wyn = { menu: [], ekran: [] }; const bledy = [];
   for (let i = 0; i < N; i++) {
     const ctx = await b.newContext({ viewport: { width: PR.w, height: PR.h }, isMobile: true, hasTouch: true, locale: 'pl-PL', serviceWorkers: 'block' });
-    await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); localStorage.setItem('dz_jakosc3d_ustalona', '0'); } catch {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); localStorage.setItem('dz_jakosc3d_ustalona', '0'); } catch {} globalThis.__dzCzasyWczytania = {}; globalThis.__dzCzasyMigracji = {}; });
     const p = await ctx.newPage(); p.on('pageerror', (e) => bledy.push(e.message.slice(0, 160)));
     await p.goto(URL); await p.waitForTimeout(4000); // baza gry istnieje
     await p.evaluate(async ({ tekst, meta }) => {
@@ -23,9 +24,12 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
     const ktore = await Promise.race([kont.waitFor({ timeout: 120000 }).then(() => 'menu'), nagl.waitFor({ timeout: 120000 }).then(() => 'gra')]);
     const t1 = Date.now(); wyn.menu.push(t1 - t0);
     if (ktore === 'menu') { await kont.click(); await nagl.waitFor({ timeout: 120000 }); wyn.ekran.push(Date.now() - t1); } else wyn.ekran.push(0);
+    const fz = await p.evaluate(() => ({ f: globalThis.__dzCzasyWczytania, m: Object.entries(globalThis.__dzCzasyMigracji || {}).sort((a, b) => b[1] - a[1]).slice(0, 6) }));
+    (wyn.fazy ??= []).push(`fazy ${JSON.stringify(fz.f)} · migracje ${fz.m.map(([k, v]) => `${k} ${v}`).join(', ')}`);
     await ctx.close();
   }
   const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   console.log(`${process.argv[2].split('/').pop()} · ${(tekst.length / 1048576).toFixed(2)} MB · profil ${process.env.DZ_PROFIL || 'se2'} (CPU ×${PR.cpu}), jakość 0: menu ${med(wyn.menu)} ms, wczytanie do pierwszego ekranu ${med(wyn.ekran)} ms, razem ${med(wyn.menu) + med(wyn.ekran)} ms (próby: ${wyn.menu.map((x, i) => x + '+' + wyn.ekran[i]).join(', ')})`);
+  for (const f of wyn.fazy ?? []) console.log('  ' + f);
   console.log('błędy strony:', bledy.length ? [...new Set(bledy)] : 'brak'); await b.close();
 })().catch((e) => { console.error('BŁĄD', e.message); process.exit(1); });

@@ -174,10 +174,17 @@ export async function wczytajDaneGry(): Promise<void> {
 }
 
 export async function wczytaj(): Promise<StanGry | null> {
+  // fazy wczytania (ms) tylko pod pomiarem: e2e4/czasWczytania.js ustawia globalThis.__dzCzasyWczytania = {}
+  const fz = (globalThis as { __dzCzasyWczytania?: Record<string, number> }).__dzCzasyWczytania;
+  let t0 = fz ? performance.now() : 0; const faza = (n: string) => { if (fz) { const t = performance.now(); fz[n] = Math.round(t - t0); t0 = t; } };
   await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
+  faza("dane gry");
   // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
   // P117: główny (z kontrolą znacznika) → roboczy (przerwany zapis) → pierścień autozapisów → dawna kopia
-  try { const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); if (o) return poOdzysku(przygotuj(JSON.parse(o.tekst) as StanGry), o.zrodlo); } catch { /* uszkodzony */ }
+  try {
+    const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); faza("odczyt i rozpakowanie");
+    if (o) { const st = JSON.parse(o.tekst) as StanGry; faza("parse"); const w = poOdzysku(przygotuj(st), o.zrodlo); faza("przygotuj"); return w; }
+  } catch { /* uszkodzony */ }
   return null;
 }
 
@@ -391,7 +398,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("poprawki gracza", () => { migrujPoprawkiGracza(s); }); // poprawkiGracza: stan (sieć skautów, zaproszenia na sparingi, księga sponsorów), nazwy sponsorów bez podobieństwa do prawdziwych firm
   krok("glosy", () => { zarejestrujGlosyZeStanu(s); }); // generator głosów (ui/glosy): głos trenera gracza (własny/z DNA) i DNA własnej kadry dla mow() // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
   krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
-  krok("nazwy marek", () => { migrujNazwyMarek(s); }); // 1.6.3: dawne nazwy fikcyjnych marek (Pumax → Wichura) — PRZED sponsoringiem
+  krok("nazwy marek", () => { if (!s.migracjaMarek) { migrujNazwyMarek(s); s.migracjaMarek = 1; } }); // raz na zapis: przejście całego stanu kosztowało 0,3–0,6 s każdego wczytania na SE2 // 1.6.3: dawne nazwy fikcyjnych marek (Pumax → Wichura) — PRZED sponsoringiem
   krok("sponsoring", () => { migrujSponsoring(s); }); // generatorSponsorow: stan (oferty, sprawy, raporty), warunki umów, sponsor techniczny = marka sprzętu
   krok("sklep kibica", () => { migrujSklepKibica(s); }); // sklep kibica: stary sklep klubowy (szalik autorski, statystyki) → pełny fanshop (asortyment, magazyn, kanały)
   krok("trening klubowy", () => { migrujTrening(s); }); // generatorTreningu/stan.ts: plan tygodnia, monitoring obciążeń, plany indywidualne (stare zapisy — tworzony przy pierwszym dniu)
