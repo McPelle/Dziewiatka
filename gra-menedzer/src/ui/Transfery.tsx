@@ -378,11 +378,11 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
       <Pressable onPress={onProfil} disabled={!onProfil} style={st.wiersz}>
         <View style={{ marginRight: 10 }}><TwarzZawodnika s={s} z={z} rozmiar={44} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{imieINazwisko(z)}{onProfil ? <Text style={[st.maly, { color: K.niebieski }]}>  ⓘ</Text> : null}</Text>
+          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={2}>{imieINazwisko(z)}{onProfil ? <Text style={[st.maly, { color: K.niebieski }]}>  ⓘ</Text> : null}</Text>
           <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
             <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
             {parent ? <Herb klub={parent} rozmiar={14} /> : null}
-            <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l.{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? `/${Math.round(z.waga)} kg` : ""} · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
+            <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={2}>{z.wiek} l.{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? `/${Math.round(z.waga)} kg` : ""} · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
           </View>
           <Text style={[st.maly, { marginTop: 3 }]} numberOfLines={1}>
             <Text style={{ color: cena ? M.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zlMies(s, z.pensja, z.klubId ? s.kluby[z.klubId]?.poziom : undefined)}

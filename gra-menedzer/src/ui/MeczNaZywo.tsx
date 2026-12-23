@@ -444,9 +444,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
                 <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end" }}>
                   <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: g.tlo, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: g.akcent, opacity: 0.92 }}>
                     <Text style={{ color: g.akcent, fontWeight: "900", fontSize: 11, letterSpacing: 0.5 }}>{g.skrot}</Text>
-                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9, marginLeft: 5 }}>● NA ŻYWO</Text>
+                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, marginLeft: 5 }}>● NA ŻYWO</Text>
                   </View>
-                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5, fontWeight: "800" }}>{g.belka}</Text></View>}
+                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800" }}>{g.belka}</Text></View>}
                 </View>
               );
             })()}
@@ -455,7 +455,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!bez3D && !powt && !startTxt && prof.poziom !== "brak" && prof.poziom !== "amatorska" && m.realizm?.pogoda?.temp != null && ((m.polowa === 1 && m.min <= 4) || (m.polowa === 2 && m.min >= 46 && m.min <= 49)) && (
               <View pointerEvents="none" style={{ position: "absolute", top: 34, left: 8, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(8,14,24,0.78)", borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: m.realizm.pogoda.temp <= 0 ? "#8fc1ff" : m.realizm.pogoda.temp >= 28 ? "#ffa25a" : "#e8eef5" }}>
                 <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{m.realizm.pogoda.temp}°C</Text>
-                <Text style={{ color: "#c9d4e2", fontSize: 9.5, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
+                <Text style={{ color: "#c9d4e2", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
               </View>
             )}
             {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} s={s} />}
@@ -702,7 +702,7 @@ const Probka = ({ k, wybrany, blokada, on, bramkarz, o360 }: { k: Kit; wybrany: 
       <StrojSvg kit={k} szer={42} bramkarz={bramkarz} />
       {/* stuknięcie w kartę wybiera komplet; plakietka 360° otwiera obrót całego stroju */}
       <Dotknij360 opcje={{ ...o360, komplety: [{ etykieta: k.nazwa, kit: k, bramkarz }], tytul: `Komplet: ${k.nazwa}` }} style={{ position: "absolute", top: 2, right: 2, paddingHorizontal: 3, borderRadius: 6, backgroundColor: "rgba(5,8,13,0.7)" }}>
-        <Text style={{ color: K.tekst, fontSize: 8.5, fontWeight: "800" }}>360°</Text>
+        <Text style={{ color: K.tekst, fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800" }}>360°</Text>
       </Dotknij360>
     </View>
     <Text style={{ color: wybrany ? M.akcent : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>{k.nazwa}{blokada ? " 🚫" : ""}</Text>

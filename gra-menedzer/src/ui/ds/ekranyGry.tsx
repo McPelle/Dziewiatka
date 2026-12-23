@@ -147,7 +147,7 @@ export const TablicaMeczu = memo(function TablicaMeczu({ dom, gosc, wynik, wynik
           <View style={{ alignItems: "center", paddingHorizontal: duzy ? 18 : 14, paddingVertical: 6, borderRadius: PROM.m, backgroundColor: "rgba(0,0,0,0.45)", borderWidth: 1, borderColor: KOL.liniaMocna,
             ...web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "inset 0 2px 6px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.08)" }), ...anim("skala", { czas: RUCH.wolny, opoznienie: 120 }) }}>
             <Text style={[TYP.wyswietlacz, { color: "#fff", fontSize: duzy ? 38 : 32, lineHeight: duzy ? 42 : 36, letterSpacing: 1 }]}>{wynik[0]}<Text style={{ color: KOL.tekst3 }}>:</Text>{wynik[1]}</Text>
-            {wynikPodpis ? <Text style={[TYP.etykieta, { color: KOL.tekst3, fontSize: 9.5, letterSpacing: 1.6 }]}>{wynikPodpis}</Text> : null}
+            {wynikPodpis ? <Text style={[TYP.etykieta, { color: KOL.tekst3, fontSize: 10, letterSpacing: 1.6 }]}>{wynikPodpis}</Text> : null}
           </View>
         ) : (
           <View style={{ alignItems: "center", justifyContent: "center", width: duzy ? 64 : 54, ...anim("skala", { czas: RUCH.wolny, opoznienie: 120 }) }}>

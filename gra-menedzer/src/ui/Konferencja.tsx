@@ -74,7 +74,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 prawy={k.ile ? (
                   <View accessibilityLabel={`pytanie ${k.nr} z ${k.ile}`} style={{ alignItems: "center", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: akcentA(0.5), backgroundColor: akcentA(0.12) }}>
                     <Text style={{ color: M.akcent, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>{k.nr}/{k.ile}</Text>
-                    <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "800", letterSpacing: 1 }}>PYTANIE</Text>
+                    <Text style={{ color: K.szary, fontSize: 10, fontWeight: "800", letterSpacing: 1 }}>PYTANIE</Text>
                   </View>
                 ) : undefined} />
               {k.scena ? <Text style={[st.maly, { marginTop: 4, fontStyle: "italic", color: K.szary }]}>🎬 {k.scena}</Text> : null}

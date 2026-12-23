@@ -178,8 +178,8 @@ export function BelkaKadr({ s, m, o, wynik, sk: sk0, sekundy }: { s: StanGry; m:
       </View>
       {(dogr || o.znak) && !m.karne && (
         <View style={{ marginTop: 3, flexDirection: "row", gap: 4 }}>
-          {dogr && <View style={{ backgroundColor: P.akcent, paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 2 }}><Text style={tk(sk, { color: napisNa(P.akcent), fontSize: 9.5 })}>DOGRYWKA</Text></View>}
-          {m.min <= 3 && o.znak && <View style={{ backgroundColor: rgba(P.tlo, 0.85), paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 2 }}><Text style={tk(sk, { color: P.tekst, fontSize: 9.5 })}>{o.znak}</Text></View>}
+          {dogr && <View style={{ backgroundColor: P.akcent, paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 2 }}><Text style={tk(sk, { color: napisNa(P.akcent), fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>DOGRYWKA</Text></View>}
+          {m.min <= 3 && o.znak && <View style={{ backgroundColor: rgba(P.tlo, 0.85), paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 2 }}><Text style={tk(sk, { color: P.tekst, fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{o.znak}</Text></View>}
         </View>)}
       {m.karne && <KarneKadr s={s} m={m} sk={sk} kraje={[kd, kg]} />}
     </View>
@@ -193,7 +193,7 @@ export function KarneKadr({ s, m, sk, kraje }: { s: StanGry; m: MeczLive; sk: Sk
     const kol = v === "gol" ? "#27c26c" : v === "pudlo" ? "#e3343c" : "transparent";
     const r = 13;
     return <View style={{ width: r, height: r, borderRadius: r / 2, backgroundColor: kol, borderWidth: 1.2, borderColor: v === "czeka" ? rgba("#ffffff", 0.6) : kol, alignItems: "center", justifyContent: "center", marginHorizontal: 1.5 }}>
-      {sk.karne === "kolkoKrzyzyk" && v !== "czeka" && <Text style={{ color: "#fff", fontSize: 9, fontWeight: "900", lineHeight: 11, fontFamily: CZCIONKA }}>{v === "gol" ? "○" : "✕"}</Text>}
+      {sk.karne === "kolkoKrzyzyk" && v !== "czeka" && <Text style={{ color: "#fff", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", lineHeight: 11, fontFamily: CZCIONKA }}>{v === "gol" ? "○" : "✕"}</Text>}
     </View>;
   };
   const Rzad = ({ k, l, w }: { k: KrajTV; l: StrzalKarny[]; w: number }) => (
@@ -205,10 +205,10 @@ export function KarneKadr({ s, m, sk, kraje }: { s: StanGry; m: MeczLive; sk: Sk
     </View>);
   return (
     <View style={{ marginTop: 3, backgroundColor: rgba(P.tlo, 0.92), borderRadius: 4, paddingHorizontal: 6, paddingVertical: 3 }}>
-      <Text style={tk(sk, { color: P.akcent, fontSize: 9, marginBottom: 1 })}>RZUTY KARNE</Text>
+      <Text style={tk(sk, { color: P.akcent, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, marginBottom: 1 })}>RZUTY KARNE</Text>
       <Rzad k={kraje[0]} l={sr.dom} w={sr.wynik[0]} />
       <Rzad k={kraje[1]} l={sr.gosc} w={sr.wynik[1]} />
-      {sr.nastepny && <Text style={tk(sk, { color: rgba(P.tekst, 0.8), fontSize: 9.5, marginTop: 1 })}>STRZELA: {sr.nastepny.nazwisko}</Text>}
+      {sr.nastepny && <Text style={tk(sk, { color: rgba(P.tekst, 0.8), fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, marginTop: 1 })}>STRZELA: {sr.nastepny.nazwisko}</Text>}
     </View>);
 }
 
@@ -539,7 +539,7 @@ export function VarKadr({ sk, incydent, decyzja, etap }: { sk: SkorkaKadr; incyd
     <Animated.View pointerEvents="none" style={{ position: "absolute", top: 40, left: 8, opacity: a, flexDirection: "row", alignItems: "stretch", borderRadius: 3, overflow: "hidden" }}>
       <View style={{ backgroundColor: P.akcent, paddingHorizontal: 7, justifyContent: "center" }}><Text style={tk(sk, { color: napisNa(P.akcent), fontSize: 11.5 })}>VAR</Text></View>
       <View style={{ backgroundColor: rgba(P.tlo, 0.95), paddingHorizontal: 8, paddingVertical: 3 }}>
-        <Text style={tk(sk, { color: rgba(P.tekst, 0.75), fontSize: 9 })}>{ETAP_VAR[etap]}</Text>
+        <Text style={tk(sk, { color: rgba(P.tekst, 0.75), fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{ETAP_VAR[etap]}</Text>
         <Text style={tk(sk, { color: P.tekst, fontSize: 12 })}>{etap === "decyzja" && decyzja ? decyzja : incydent}</Text>
       </View>
     </Animated.View>);
@@ -567,13 +567,13 @@ export function PasZdarzeniaKadr({ s, m, sk, z, szer }: { s: StanGry; m: Pick<Me
         </View>
       ) : (
         <View style={{ flex: 1, paddingVertical: 5, justifyContent: "center" }}>
-          <Text style={tk(sk, { color: P.akcent, fontSize: 9.5 })}>{gora}</Text>
+          <Text style={tk(sk, { color: P.akcent, fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{gora}</Text>
           <Text style={tk(sk, { color: P.tekst, fontSize: 13.5, textTransform: "none" })} numberOfLines={1}>{dol}</Text>
         </View>)}
       {ikona && <View style={{ justifyContent: "center", paddingHorizontal: 6 }}>{ikona}</View>}
       {z.typ === "zmiana" && <View style={{ justifyContent: "center", paddingHorizontal: 8, backgroundColor: P.tlo2 }}>
         <Text style={tk(sk, { color: P.tekst, fontSize: 12 })}>{z.min}</Text>
-        {sk.zmianaPozostale && z.limit ? <Text style={tk(sk, { color: P.akcent, fontSize: 8.5 })}>ZOSTAŁO: {Math.max(0, z.limit - z.ktora)}</Text> : null}
+        {sk.zmianaPozostale && z.limit ? <Text style={tk(sk, { color: P.akcent, fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>ZOSTAŁO: {Math.max(0, z.limit - z.ktora)}</Text> : null}
       </View>}
       {prawa ? <View style={{ justifyContent: "center", paddingHorizontal: 9, backgroundColor: P.tlo2 }}><Text style={tk(sk, { color: P.tekst, fontSize: 13 })}>{prawa}</Text></View> : null}
     </Animated.View>);

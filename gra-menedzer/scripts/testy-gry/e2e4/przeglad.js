@@ -22,7 +22,9 @@ function analiza() {
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue; licz++;
     const wPoziomie = (() => { for (let x = el.parentElement; x; x = x.parentElement) { const o = getComputedStyle(x).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; })();
     if ((r.right > W + 2 || r.left < -2) && !wPoziomie) dodaj(out.poza, t.slice(0, 40)); // paski przewijane w poziomie — celowo
-    if (el.scrollWidth > el.clientWidth + 2 && (cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' && cs.webkitLineClamp)) dodaj(out.uciete, t.slice(0, 40));
+    if (el.scrollWidth > el.clientWidth + 2 && (cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' && cs.webkitLineClamp)) { const r = el.getBoundingClientRect(), hit = r.width && r.bottom > 0 && r.top < H ? document.elementFromPoint(Math.min(W - 1, r.left + 4), Math.min(H - 1, Math.max(0, r.top + r.height / 2))) : null;
+        let a = el, ctx = ''; for (let i = 0; i < 8 && a && !ctx; i++, a = a.parentElement) ctx = a.getAttribute && (a.getAttribute('aria-label') || '') || '';
+        dodaj(out.uciete, t.slice(0, 40) + ` ⟨${ctx.slice(0, 40)}${hit && (el === hit || el.contains(hit)) ? '' : ' · niewidoczny/pod spodem'}⟩`); }
     for (const m of pelny.matchAll(/[\p{L}\d]{5,}/gu)) { const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); const rs = [...rg.getClientRects()].filter((q) => q.width > 0); if (rs.length > 1 && Math.abs(rs[0].top - rs[rs.length - 1].top) > 2) dodaj(out.lamane, m[0]); }
     const k = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(); out.kroje[k] = (out.kroje[k] || 0) + 1;
     const fsz = parseFloat(cs.fontSize); if (fsz < 11) dodaj(out.male, `${t.slice(0, 30)} @${fsz}px`);

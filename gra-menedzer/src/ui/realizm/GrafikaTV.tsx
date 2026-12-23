@@ -45,7 +45,7 @@ export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; p
       {prof.zegar && <View style={{ backgroundColor: pelna ? prof.akcent : "#333", paddingHorizontal: 6, justifyContent: "center" }}>
         <Text style={{ color: pelna ? "#0d1624" : "#fff", fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{zegarBelki(m)}</Text>
       </View>}
-      {prof.poziom === "stream" && <View style={{ backgroundColor: "#e8483b", paddingHorizontal: 4, justifyContent: "center" }}><Text style={{ color: "#fff", fontSize: 8.5, fontWeight: "900" }}>LIVE</Text></View>}
+      {prof.poziom === "stream" && <View style={{ backgroundColor: "#e8483b", paddingHorizontal: 4, justifyContent: "center" }}><Text style={{ color: "#fff", fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>LIVE</Text></View>}
     </View>
   );
 }

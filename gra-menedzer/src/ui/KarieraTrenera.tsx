@@ -202,9 +202,9 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                     const kol = h.wynik === "awans" || h.wynik === "mistrz" ? K.zielony : h.wynik === "spadek" ? K.czerwony : K.akcent;
                     return (
                       <View key={i} style={{ flex: 1, alignItems: "center" }}>
-                        <Text style={{ color: K.tekst, fontSize: 9 }}>{h.miejsce}.</Text>
+                        <Text style={{ color: K.tekst, fontSize: 10 }}>{h.miejsce}.</Text>
                         <View style={{ width: "80%", height: 80 * ocena, backgroundColor: kol, borderRadius: 3 }} />
-                        <Text style={{ color: K.szary, fontSize: 9 }}>{String(h.sezon).slice(2)}</Text>
+                        <Text style={{ color: K.szary, fontSize: 10 }}>{String(h.sezon).slice(2)}</Text>
                       </View>
                     );
                   })}

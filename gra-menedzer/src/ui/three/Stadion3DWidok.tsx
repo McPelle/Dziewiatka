@@ -183,13 +183,13 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     };
     }, () => setAwaria("brak WebGL"));
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
-  if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", borderRadius: 10, overflow: "hidden" }}><WidokStadionu klub={klub} oswietlenie={klub.oswietlenie ?? klub.poziom <= 3} budowy={s?.budowy} /></View>; // zapas: plan 2D TEGO stadionu (nigdy obraz tła menu)
+  if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", borderRadius: 10, overflow: "hidden" }}><WidokStadionu klub={klub} oswietlenie={klub.oswietlenie ?? klub.poziom <= 3} budowy={s?.budowy} /></View>; // zapas: plan 2D TEGO stadionu (nigdy obraz tła menu)
   if (tlo) return (
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}>
       {/* grafika 3D zawsze w pełni widoczna (Safari na iPhonie nie pokazuje 3D pod przezroczystością) — to rysunek 2D na wierzchu znika */}
       <View ref={host} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />
       {!widoczny && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /></View>}
-      {diag && <Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.75)", fontSize: 9, backgroundColor: "rgba(0,0,0,0.45)" }}>3D: {etap.current}{start ? "" : " (start=nie)"} · widać={widoczny ? "tak" : "nie"} · kl={info.current.klatki} · {info.current.w}×{info.current.h} · {info.current.gpu}{info.current.blad ? ` · BŁĄD: ${info.current.blad}` : ""}</Text>}
+      {diag && <Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.75)", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, backgroundColor: "rgba(0,0,0,0.45)" }}>3D: {etap.current}{start ? "" : " (start=nie)"} · widać={widoczny ? "tak" : "nie"} · kl={info.current.klatki} · {info.current.w}×{info.current.h} · {info.current.gpu}{info.current.blad ? ` · BŁĄD: ${info.current.blad}` : ""}</Text>}
     </View>
   );
   // podgląd do zwiedzania: płótno + nakładka z przyciskami + pasek gotowych ujęć; pełny ekran = ten sam kontekst WebGL

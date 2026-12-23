@@ -27,3 +27,4 @@ Gdy zapis kariery był uszkodzony albo przerwany, gra mówi w skrzynce, skąd go
 Dostępność: rozmiar tekstu domyślnie jak w ustawieniach telefonu („Systemowy”), do tego suwak od 85 do 160%; awaryjna mapa meczu pokazuje drużyny w barwach ich koszulek, a w trybie dla daltonistów zawsze w rozróżnialnych kolorach.
 Szatnia: przy urazie widać cały przebieg powrotu — leczenie, trening indywidualny, pełny trening z drużyną z datami i liczbą dni do gry; po powrocie wykres, jak przez 3 tygodnie maleje ryzyko nawrotu.
 Wykresy przebiegu sezonu i ryzyka nawrotu urazu reagują na dotyk: przeciągnij palcem, a zobaczysz miejsce w danej kolejce albo ryzyko w danym dniu.
+Czytelniej na małym telefonie: żaden napis nie jest mniejszy niż 10 px, nagłówek Muzeum ma czytelny kolor na barwach każdego klubu, a długie nazwiska, role w sztabie i opisy przycisków zawijają się zamiast znikać za wielokropkiem.
