@@ -5858,6 +5858,18 @@ async function sekcja192AiBezPilki() {
   }
   ok(wol <= prob && wolOk === wol && wol >= prob * 0.15 && wol <= prob * 0.65, `kariera zawodnika: przy piłce u gracza woła najwyżej jeden wolny kolega, z przerwami (${wol}/${prob} migawek; lab 3D: 37% czasu z piłką)`);
   ok(blisko === 0, "koledzy nie wchodzą bliżej niż 6 m w miejsce zawodnika gracza");
+  // G6-52 — bramkarz gracza z piłką: dwaj stoperzy na boki pola karnego pod krótkie podanie, nikt z pola w polu bramkowym
+  let br = 0, brOk = 0, wPolu = 0;
+  for (const x of ms.slice(0, 30)) {
+    const d0 = x.m.druzyny[0], gk = d0.zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR"); if (!gk) continue;
+    const gp = MD.zDruzyny([6, 34], d0.kier, 105, 68);
+    const mm = { ...x.m, przepis: undefined, pilka: { ...x.m.pilka, p: [gp[0], gp[1], 0], wlasciciel: gk.id, wLocie: undefined }, druzyny: x.m.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === gk.id ? { ...z, p: gp, sterowany: true } : z) } : d) } as typeof x.m;
+    const out = AI.decyzjeTicku(m, mm), nasze = out.filter((o) => d0.zawodnicy.some((z) => z.id === o.id)); br++;
+    const so = nasze.filter((o) => m.zawodnicy[o.id].poz === "OBR").map((o) => MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68)).filter((c) => Math.abs(c[0] - 18) < 0.5 && Math.abs(Math.abs(c[1] - 34) - 20) < 0.5);
+    if (so.length === 2 && Math.sign(so[0][1] - 34) !== Math.sign(so[1][1] - 34)) brOk++;
+    for (const o of nasze) { if (m.zawodnicy[o.id].poz === "BR") continue; const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); if (c[0] < 5.5 && Math.abs(c[1] - 34) < 9.16) wPolu++; }
+  }
+  ok(br > 0 && brOk === br && wPolu === 0, `kariera bramkarza: przy piłce u gracza dwaj stoperzy rozchodzą się na boki pola karnego (${brOk}/${br}), nikt z pola w polu bramkowym (${wPolu})`);
   // podaj i biegnij (1-2): podający wybiega za odbiorcę pod podanie zwrotne (wymaga wLocie.od z rdzenia)
   let p12 = 0, p12ok = 0;
   for (const x of ms.slice(0, 60)) {

@@ -138,6 +138,13 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       if (!od || !odb || odb.p[0] < od.p[0] + 8 || odb.p[0] > dl - 14) return undefined; const sr: V2 = [(od.p[0] + odb.p[0]) / 2, (od.p[1] + odb.p[1]) / 2];
       return g.filter((y) => y.id !== od.id && y.id !== odb.id && y.z?.poz !== "BR" && !y.ster && y.p[0] < odb.p[0] - 2 && y.p[0] > od.p[0] - 10).sort((a, b) => odl(a.p, sr) - odl(b.p, sr) || (a.id < b.id ? -1 : 1))[0]?.id; })();
     const wsparcie = mamy && nosiciel ? g.filter((x) => x.id !== nosiciel.id && x.z?.poz !== "BR").sort((a, b) => odl(a.p, nosiciel.p) - odl(b.p, nosiciel.p) || (a.id < b.id ? -1 : 1)).slice(0, 2).map((x) => x.id) : [];
+    // G6-52 — bramkarz sterowany przez gracza (kariera zawodnika): z piłką u niego dwaj najbliżsi bramki obrońcy rozchodzą się na boki
+    // pola karnego pod krótkie podanie (cel 18 m od bramki, 20 m od osi — MODEL: wyprowadzenie z rozstawionymi stoperami), a koledzy
+    // nie wchodzą w pole bramkowe (5,5 m × 18,32 m, Przepis 1 IFAB), żeby nie zasłaniać bramkarza
+    const sterBR = ster?.z?.poz === "BR" && !m.przepis ? ster : undefined;
+    const krotkieBR = new Map<string, number>();
+    if (sterBR && mamy && nosiciel?.id === sterBR.id) { const so = g.filter((y) => !y.ster && y.z?.poz === "OBR").sort((a, b) => a.p[0] - b.p[0] || (a.id < b.id ? -1 : 1)).slice(0, 2).sort((a, b) => a.p[1] - b.p[1] || (a.id < b.id ? -1 : 1));
+      so.forEach((y, i) => krotkieBR.set(y.id, so.length === 1 ? (y.p[1] < sz / 2 ? -1 : 1) : i === 0 ? -1 : 1)); }
     for (const x of g) {
       if (x.ster || x.id === zPilka) continue;
       const ci = cel.get(x.id); if (!ci) continue;
@@ -199,6 +206,8 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         if (Math.hypot(c[0] - dl / 2, c[1] - sz / 2) < RZUT_WOLNY_ODLEGLOSC_M + 0.3 && m.przepis.sd !== sd) c = [dl / 2 - RZUT_WOLNY_ODLEGLOSC_M - 0.3, c[1]];
         pilne = false; vStala = Math.min(vStala ?? 9, tempo(x, c));
       }
+      const bokBR = krotkieBR.get(x.id); if (bokBR !== undefined && !pilne) { c = [18, zakres(sz / 2 + bokBR * 20, 2, sz - 2)]; zad = "wsparcie"; }
+      if (sterBR && x.z?.poz !== "BR" && c[0] < 5.5 + 0.5 && Math.abs(c[1] - sz / 2) < 9.16 + 0.5) c = [6, c[1]];
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
       dodaj(x, c, vStala ?? tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }

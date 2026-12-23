@@ -275,3 +275,13 @@ Tempo dojścia bez zadania pilnego mnożone przez `ZM_A + ZM_B × kondycja / 100
 | 3D po (ZM_A 0,6; 6 meczów, `scripts/mecz3d-ai/pozycje.ts`) | 591 | 684 | 498 | 580 | 601 | 459 | −22% |
 
 Przegląd: ZM_A 0,8 → −13%, 0,4 → −33%, 0,1 → −44%.
+
+## Bramkarz sterowany przez gracza (G6-52, kariera zawodnika)
+
+- Piłka u bramkarza gracza (bez stałego fragmentu): dwaj obrońcy najbliżsi własnej bramki rozchodzą się na boki pola karnego —
+  cel 18 m od linii bramkowej, 20 m od osi boiska (lewy na lewo, prawy na prawo) — krótka opcja do wyprowadzenia (**MODEL**:
+  wyprowadzenie z rozstawionymi stoperami; szerokość pola karnego 40,32 m — Przepis 1 IFAB 2025/26).
+- Zawsze przy bramkarzu gracza: żaden zawodnik z pola nie ma celu w polu bramkowym (5,5 m × 18,32 m, Przepis 1) — cel
+  przesuwany na 6 m od linii, żeby nie zasłaniać bramkarza.
+- Wołanie o piłkę (`wolaPilke`) działa także przy bramkarzu gracza (okna 1,5 s, wolny kolega 8–35 m).
+- Test: sekcja 192 testera parytetu (30/30 migawek).
