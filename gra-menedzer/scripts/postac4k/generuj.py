@@ -23,10 +23,10 @@ MIEDNICA_Y = 1.0290  # wysokość stawu biodrowego starego modelu (klipy przesuw
 
 # grubość warstw [m] — strój leży NA ciele, skóra pod nim jest usuwana (bez przenikania), z zakładką przy brzegach
 # głębokość podwinięcia obrąbka [m] (od brzegu powłoki w stronę skóry)
-OBRABEK = {"Koszulka": 0.006, "Spodenki": 0.0058, "Getry": 0.0015}
+OBRABEK = {"Koszulka": 0.006, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
 BRZEG_SPODENEK = 0.67  # = krojStroju.KROJ_SPODENEK.brzeg — ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11)
 CIECIE_SPODENEK = BRZEG_SPODENEK + 0.006  # cięcie tkaniny: podwinięty obrąbek kończy się dokładnie na BRZEG_SPODENEK
-OFF = {"Koszulka": 0.0105, "Spodenki": 0.0085, "Buty": 0.0045, "Getry": 0.006, "Skarpety": 0.0045, "Wlosy": 0.016}
+OFF = {"Spodnie": 0.016, "Koszulka": 0.0105, "Spodenki": 0.0085, "Buty": 0.0045, "Getry": 0.006, "Skarpety": 0.0045, "Wlosy": 0.016}
 
 
 def log(*a):
@@ -988,6 +988,20 @@ def main():
     plan.append(("Spodenki", np.nonzero(np.isin(reg, ["Spodenki", "KS"]))[0], Ps))
     plan.append(("Getry", np.nonzero(reg == "Getry")[0], Pg))
     plan.append(("Skarpety", np.nonzero(reg == "Skarpety")[0], Pg))
+    # G5.19 (2.1.20): długie spodnie osób spoza drużyn (sztab, ochrona, policja, dziennikarze…) — ta sama postać 4K co zawodnik.
+    # Trójkąty nóg od pasa do kostki (spodenki, zakładka pod koszulką, lajkry, kolano, getr, skarpeta) jako WŁASNE kopie
+    # (osobne UV), powłoka 12 mm nad skórą wygładzona (tkanina nad kolanem i łydką), dół schowany przy cholewce buta.
+    # Zawodnik ma tę część ukrytą (pilkarzModel: widoczna tylko u osoby w ubraniu cywilnym).
+    ym_ = Vg[tri_all].mean(1)[:, 1]
+    sp_t = np.nonzero((np.isin(reg, ["Spodenki", "KS", "Lajkry", "Getry", "Skarpety"]) | ((reg == "Skora") & (Z == "noga"))) & (ym_ < 1.045) & (ym_ > 0.085))[0]
+    mSn = np.zeros(n, bool); mSn[np.unique(tri_all[sp_t])] = True
+    Pn_ = wygladz_taubin(Vg + Nall * OFF["Spodnie"], kr, mSn, 60)
+    dN = np.einsum("ij,ij->i", Pn_ - Vg, Nall); zN = mSn & (dN < 0.008); Pn_[zN] += Nall[zN] * (0.008 - dN[zN])[:, None]
+    dol = mSn & (Vg[:, 1] < 0.14); kD = np.clip((0.14 - Vg[:, 1]) / 0.05, 0, 1)[:, None]
+    Pn_[dol] = (Pn_ * (1 - kD) + (Vg + Nall * 0.006) * kD)[dol]
+    t_spodni = np.arange(len(tri_all), len(tri_all) + len(sp_t))
+    tri_all = np.concatenate([tri_all, tri_all[sp_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[sp_t]])
+    plan.append(("Spodnie", t_spodni, Pn_))
     # czapka włosów: skóra głowy nad linią włosów (pole f_wlosy > 0), odsunięta; morf „lysy” dociąga ją do czaszki
     czapka_t = np.nonzero((reg == "Skora") & (kb == "head") & (f_wlosy(np.arange(n))[T].mean(1) > 0))[0]
     mC = np.zeros(n, bool); mC[np.unique(tri_all[czapka_t])] = True
@@ -1140,7 +1154,7 @@ def main():
         a_ = os1 - os0; a_ = a_ / np.linalg.norm(a_); e1 = np.cross(a_, [0, 0, 1.0]); e1 = e1 / (np.linalg.norm(e1) or 1); e2 = np.cross(a_, e1)
         d_ = Pk_ - os0; v = d_ @ a_; ang = np.arctan2(d_ @ e2, d_ @ e1)
         return np.stack([(ang / (2 * np.pi)) * kafle / powt, v / 1.0], -1)
-    POWT = {"Koszulka": 32, "Spodenki": 30, "Getry": 34}
+    POWT = {"Koszulka": 32, "Spodenki": 30, "Getry": 34, "Spodnie": 30}
     nowe_plan = []
     for nm_, ti_, P_ in plan:
         if nm_ not in POWT or not len(ti_): nowe_plan.append((nm_, ti_, P_)); continue
@@ -1150,12 +1164,12 @@ def main():
                 ramie = (Cm[:, 0] * zn > 0.17) & (Cm[:, 1] > 1.1)
                 for k in range(3): UVc[ramie, k] = _walec(C3[ramie, k], jp["upperarm_" + st_], jp["lowerarm_" + st_], 12, pw)
             else:
-                kos = ("thigh_", "calf_") if nm_ == "Spodenki" else ("calf_", "foot_")
-                noga = (Cm[:, 0] * zn > 0) & (Cm[:, 1] < (0.86 if nm_ == "Spodenki" else 9))
-                for k in range(3): UVc[noga, k] = _walec(C3[noga, k], jp[kos[0] + st_], jp[kos[1] + st_], 18 if nm_ == "Spodenki" else 12, pw)
+                kos = ("thigh_", "calf_") if nm_ == "Spodenki" else ("thigh_", "foot_") if nm_ == "Spodnie" else ("calf_", "foot_")
+                noga = (Cm[:, 0] * zn > 0) & (Cm[:, 1] < (0.86 if nm_ in ("Spodenki", "Spodnie") else 9))
+                for k in range(3): UVc[noga, k] = _walec(C3[noga, k], jp[kos[0] + st_], jp[kos[1] + st_], 18 if nm_ in ("Spodenki", "Spodnie") else 12, pw)
         tul = np.ones(len(ti_), bool)
         if nm_ == "Koszulka": tul = ~(np.abs(Cm[:, 0]) > 0.17) | ~(Cm[:, 1] > 1.1)
-        else: tul = Cm[:, 1] >= (0.86 if nm_ == "Spodenki" else 9)
+        else: tul = Cm[:, 1] >= (0.86 if nm_ in ("Spodenki", "Spodnie") else 9)
         osT0, osT1 = np.array([0, 0.8, 0.02]), np.array([0, 1.8, 0.02])
         for k in range(3): UVc[tul, k] = _walec(C3[tul, k], osT0, osT1, 30 if nm_ == "Koszulka" else 28, pw)
         # szew walca (kąt ±π): w trójkącie przez szew — przeniesienie u o okres, bez „rozmazanego” trójkąta
@@ -1165,7 +1179,7 @@ def main():
             U[zle] = np.where(U[zle] < 0, U[zle] + okres, U[zle]); UVc[grupa_, :, 0] = U
         for zn in (1, -1):
             gr = ~tul & (Cm[:, 0] * zn > 0)
-            okres = (12 if nm_ == "Koszulka" else 18 if nm_ == "Spodenki" else 12) / pw
+            okres = (12 if nm_ == "Koszulka" else 18 if nm_ in ("Spodenki", "Spodnie") else 12) / pw
             U = UVc[gr, :, 0]; zle = (U.max(1) - U.min(1)) > okres / 2
             U[zle] = np.where(U[zle] < 0, U[zle] + okres, U[zle]); UVc[gr, :, 0] = U
         # wspólne UV wierzchołka w obrębie grupy (tułów / rękaw / nogawka) i przesunięcia szwu — duplikaty tylko na szwach
@@ -1182,7 +1196,7 @@ def main():
         nowe_plan.append((nm_, ti_, P_))
     plan = nowe_plan
     # ——— budowa prymitywów ———
-    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy"]
+    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie"]
     prym = {}
     for nm, ti, P in plan:
         prym.setdefault(nm, []).append((ti, P))
@@ -1203,6 +1217,7 @@ def main():
     nj_mat.append({"name": "KolnierzButa", "pbrMetallicRoughness": {"baseColorFactor": [0.08, 0.08, 0.08, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Sznurowki", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.92, 0.92, 1], "metallicFactor": 0, "roughnessFactor": 0.7}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rzesy", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.03, 0.025, 0.02, 1], "metallicFactor": 0, "roughnessFactor": 0.55}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Spodnie", "pbrMetallicRoughness": {"baseColorFactor": [0.1, 0.12, 0.18, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image

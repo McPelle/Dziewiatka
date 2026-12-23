@@ -15,7 +15,7 @@ const [wej, wyj] = process.argv.slice(2);
 /** Docelowa liczba trójkątów części na poziomach 1 i 2 (null — część pominięta na tym poziomie). */
 export const CELE = {
   Skora: [1700, 800], Koszulka: [900, 420], Spodenki: [400, 260], Getry: [420, 260], Buty: [560, 240], Wlosy: [300, 140],
-  Lajkry: [150, 80], Skarpety: [250, 150], Przedramie: [300, 140], Dlonie: [450, 180], Oczy: [200, 60],
+  Lajkry: [150, 80], Skarpety: [250, 150], Przedramie: [300, 140], Dlonie: [450, 180], Oczy: [200, 60], Spodnie: [420, 220],
   Rogowka: [null, null], KolnierzButa: [null, null], Sznurowki: [null, null], Rzesy: [null, null],
 };
 
@@ -29,8 +29,8 @@ const czytaj = (i, Typ) => { const a = J.accessors[i], bv = J.bufferViews[a.buff
 
 
 /** Grupy scalania i numer części (atrybut _CZESC — gra liczy z niego kolory osoby: strój, włosy, łysina, rękaw, rękawice). */
-export const GRUPY = { SkoraLod: ["Skora", "Przedramie", "Dlonie", "Lajkry"], StrojLod: ["Koszulka", "Spodenki", "Getry", "Skarpety", "Buty", "Wlosy", "Oczy"] };
-export const NR_CZESCI = ["Skora", "Przedramie", "Dlonie", "Lajkry", "Koszulka", "Spodenki", "Getry", "Skarpety", "Buty", "Wlosy", "Oczy"];
+export const GRUPY = { SkoraLod: ["Skora", "Przedramie", "Dlonie", "Lajkry"], StrojLod: ["Koszulka", "Spodenki", "Getry", "Skarpety", "Buty", "Wlosy", "Oczy", "Spodnie"] }; // Spodnie (G5.19): gra wybiera trójkąty wg osoby
+export const NR_CZESCI = ["Skora", "Przedramie", "Dlonie", "Lajkry", "Koszulka", "Spodenki", "Getry", "Skarpety", "Buty", "Wlosy", "Oczy", "Spodnie"];
 const ROZM = { 5126: 4, 5125: 4, 5123: 2, 5122: 2, 5121: 1, 5120: 1 }, NK = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 let dopiszOff = () => bin.length + dopisane.reduce((s, x) => s + x.length, 0);
 function dopisz(dane, cel, stride) {

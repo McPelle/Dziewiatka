@@ -678,7 +678,18 @@ function mankietCywila(korzen: THREE.Object3D, kolor: string, skora: THREE.MeshS
 /** 2.1.20 (G5.19): długi rękaw na postaci 4K — przedramię pogrubione o grubość tkaniny (po normalnej), żeby przejście
  *  z rękawa koszulki do części „Przedramie” w kolorze rękawa nie robiło schodka przy łokciu. Kopia na rozmiar (pamięć podręczna). */
 /** G5.19: osoby spoza drużyn z postaci 4K — wyłączone, dopóki generator nie da długich spodni. */
-const CYWIL_4K = false;
+const CYWIL_4K = true;
+/** G5.19: indeks trójkątów scalonego LOD wg osoby — zawodnik bez spodni (11), osoba w ubraniu cywilnym bez spodenek (5), getrów (6),
+ *  skarpet (7), lajkr (3) i skóry nóg pod spodniami. Pamięć podręczna na geometrię źródłową i wariant. */
+const LOD_IX = new WeakMap<THREE.BufferGeometry, Partial<Record<"z" | "c", THREE.BufferAttribute | null>>>();
+function indeksLod(src: THREE.BufferGeometry, cywil: boolean): THREE.BufferAttribute | null {
+  const ix = src.getIndex(), nr = src.getAttribute("_czesc"), P = src.getAttribute("position"); if (!ix || !nr) return ix;
+  const zap = LOD_IX.get(src) ?? {}; const kl = cywil ? "c" : "z"; if (zap[kl] !== undefined) return zap[kl]!;
+  const ukryj = (v: number) => { const n = Math.round(nr.getX(v)); return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
+  const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
+  const at = wy.length === ix.count ? ix : new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1);
+  zap[kl] = at; LOD_IX.set(src, zap); return at;
+}
 const REKAW_GEO = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 function rekawNaPrzedramieniu(g: THREE.BufferGeometry, gr = 0.012): THREE.BufferGeometry {
   let w = REKAW_GEO.get(g); if (w) return w;
@@ -690,8 +701,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // 2.1.20 (sesja 5, G5.19): osoby spoza drużyn (sztab, trener, ochrona, policja, sędziowie w dresie, dziennikarze) — ta sama
   // postać 4K co zawodnik: długi rękaw (kurtka/bluza z ubioru roli) i długie spodnie z warstw nóg w kolorze spodni.
   // Dawny model cywila (kurtka MakeHuman) zostaje tylko awaryjnie, gdy postać 4K nie jest wczytana.
-  // WŁĄCZENIE czeka na część „Spodnie” w generatorze 4K (od pasa do kostki): bez niej nogi cywila składają się ze spodenek
-  // i getrów z odsłoniętym kolanem — wygląd piłkarza, gorszy od dawnej kurtki (zasada: równo albo lepiej).
+  // długie spodnie: część „Spodnie” z generatora 4K (od pasa do kostki, 12 mm nad skórą) — spodenki, lajkry, getry i skarpety pod nią ukryte
   const c4k = CYWIL_4K && !!o.cywil && !!gltf, dlugi = !!o.dlugiRekaw || (c4k && o.dlugiRekaw !== false);
   const zrodlo = o.cywil && !c4k ? gltfCywil : gltf;
   if (!zrodlo) return null;
@@ -735,7 +745,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const nazwa = (sm.material as THREE.Material).name; sm.userData.czesc = nazwa; // część ciała/stroju — materiały są podmieniane (twarzModelu.ts rozpoznaje skórę i włosy)
     if (nazwa === "Koszulka") sm.material = matKosz;
     else if (nazwa === "Spodenki") sm.material = matSpod ??= new M({ color: o.spodenki });
-    else if (nazwa === "Getry" && c4k) sm.material = matSpod ??= new M({ color: o.spodenki }); // nogawka spodni (G5.19)
+    else if (nazwa === "Spodnie") { sm.material = matSpod ??= new M({ color: o.spodenki }); sm.visible = c4k; } // G5.19: długie spodnie osoby 4K (zawodnik — ukryte)
+    else if (c4k && (nazwa === "Spodenki" || nazwa === "Getry" || nazwa === "Lajkry" || nazwa === "Skarpety")) { sm.material = matSpod ??= new M({ color: o.spodenki }); sm.visible = false; } // pod spodniami
     else if (nazwa === "Getry") { sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaTeksturySkory(zrodlo.scene, PAS_NOGI)); if (sm.geometry.userData.skoraPod) (matGetry.userData.uPod as { value: number }).value = 1; } // część zawodników z getrami opuszczonymi; 2.1.20: postać 4K — skóra pod getrem
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") ? materialButa(kolB, lekka, !!sm.geometry.userData.postac4k) : new M({ color: kolB.gorna });
     else if (nazwa === "Sznurowki") { sm.material = materialSznurowek(kolorSznurowek(kolB.wzor?.sznurowki, kolB.gorna), lekka); sm.visible = !o.cywil && sznurowkiWidoczne(kolB.wzor?.kroj); sm.castShadow = false; } // 2.1.20: sznurówki 3D (buty4k)
@@ -758,7 +769,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const grupa = sm.geometry.userData.scalone as string, src = sm.geometry, nr = src.getAttribute("_czesc"), P = src.getAttribute("position");
     const geo = new THREE.BufferGeometry(); for (const k of Object.keys(src.attributes)) geo.setAttribute(k, src.attributes[k]);
     for (const k of Object.keys(src.morphAttributes)) geo.morphAttributes[k] = src.morphAttributes[k];
-    geo.morphTargetsRelative = src.morphTargetsRelative; geo.setIndex(src.getIndex()); geo.userData = src.userData; geo.boundingSphere = src.boundingSphere;
+    geo.morphTargetsRelative = src.morphTargetsRelative; geo.setIndex(indeksLod(src, c4k)); geo.userData = src.userData; geo.boundingSphere = src.boundingSphere;
     const kol = new Float32Array(P.count * 3), c = new THREE.Color(), kom = (hex: string) => c.set(hex).multiplyScalar(1.45); // ×1,45: tekstura skóry ≈ 0,7
     const kKosz = new THREE.Color(o.koszulka), kDod = new THREE.Color(dod ?? o.koszulka), kSkora = new THREE.Color(odcienSkory(o.skora));
     // kołnierz (kolor ściągacza jak shader koszulki) i lamówka krótkiego rękawa — widoczne z daleka, bez „przeskoku” przy zmianie poziomu
@@ -767,14 +778,15 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     for (let i = 0; i < P.count; i++) {
       const n = Math.round(nr ? nr.getX(i) : 0), x = P.getX(i);
       if (grupa === "SkoraLod") {
-        if (n === 1 && dlugi) kom(o.koszulka); else if (n === 2 && (o.rekawiceBr || o.rekawiczki)) kom(o.rekawiceBr?.dlon ?? o.rekawiczki ?? "#222222"); else if (n === 3 && (o.lajkry || c4k)) kom(c4k ? o.spodenki : o.lajkry!); else c.setRGB(1, 1, 1);
+        if (c4k && n === 0 && P.getY(i) < 1.0) kom(o.spodenki); // G5.19: z daleka nogi w spodniach (bez gołego kolana)
+        else if (n === 1 && dlugi) kom(o.koszulka); else if (n === 2 && (o.rekawiceBr || o.rekawiczki)) kom(o.rekawiceBr?.dlon ?? o.rekawiczki ?? "#222222"); else if (n === 3 && (o.lajkry || c4k)) kom(c4k ? o.spodenki : o.lajkry!); else c.setRGB(1, 1, 1);
       } else if (n === 4) {
         const y = P.getY(i), z = P.getZ(i);
         c.copy((o.wzor === "pasy" && ((x + 0.5) * 7.5) % 1 > 0.5 && Math.abs(x) < 0.2) || (o.wzor === "rekaw" && Math.abs(x) > 0.21) ? kDod : kKosz);
         if (y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol); // ściągacz kołnierza
         else if (!dlugi && Math.abs(x) > xRek - 0.022 && y > 1.2) c.copy(kLam); // lamówka rękawa
       }
-      else if (n === 5 || (c4k && (n === 6 || n === 7))) c.set(o.spodenki); else if (n === 6) c.set(o.getry); else if (n === 7) c.set(o.skarpety ?? o.getry); else if (n === 8) c.set(kolB.gorna);
+      else if (n === 5 || n === 11 || (c4k && (n === 6 || n === 7))) c.set(o.spodenki); else if (n === 6) c.set(o.getry); else if (n === 7) c.set(o.skarpety ?? o.getry); else if (n === 8) c.set(kolB.gorna);
       else if (n === 9) { if (o.lysy) c.copy(kSkora).multiplyScalar(0.85); else c.set(o.wlosy ?? "#2b1d12"); } else c.set("#d8d2c8");
       kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b;
     }
@@ -902,6 +914,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   // P9 r2: ubrania cywilne — wełna garnituru, dzianina swetra, dres sztabu (proceduralne mapy, bez zmian shadera; tylko pełna grafika)
   // P16: także w trybie lekkim (Lambert: sama mapa normalnych — jedna tekstura, bez zmiany shadera)
+  else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
   else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
