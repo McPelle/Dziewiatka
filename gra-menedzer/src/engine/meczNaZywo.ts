@@ -13,7 +13,7 @@ import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatek
 import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
 import { przerwaNaSchlodzenie } from "./generatorUbioru";
 import { tylkoKapitanObowiazuje, minutaPozaBoiskiem, MINUTA_POZA_BOISKIEM, SEKUNDY_ODLICZANIA, skutekOdliczania, varMozePrzejrzec, type Wznowienie } from "./przepisyGry2026";
-import { dogrywkaZmian, lawkaZDodatkowymi, rezerwowiPzpn, rocznikDodatkowejLawki } from "./zmiany";
+import { dogrywkaZmian, lawkaZDodatkowymi, rezerwowiPzpn, rocznikDodatkowejLawki, zmianySzczebla } from "./zmiany";
 import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
@@ -44,6 +44,8 @@ import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { kartkiLive, kolejkaSerii, kontrTaktykaLive, mnoznikiLive, poStracieLive, zmeczenieLive } from "./taktykaZespolu/hakiMeczu"; // sesja 6: P31/P32/P37/P42
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
+import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
+import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
@@ -73,18 +75,14 @@ export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boo
 export function decydujeGracz(s: StanGry, klubId: string): boolean {
   return klubId === s.mojKlub && !s.karieraZawodnika;
 }
-export function zasadyZmian(s: StanGry): ZasadyZmian {
+export function zasadyZmian(s: StanGry, poziom?: number): ZasadyZmian {
   const uefa = zasadyZmianUefa(s); if (uefa) return uefa; // mecz LM/LE/LK na żywo: 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin UEFA)
-  const k = s.kluby[s.mojKlub]; const p = k.poziom;
-  const nazwa = s.ligi[p - 1]?.nazwa ?? "";
+  const p = poziom ?? s.kluby[s.mojKlub].poziom; // 2.1.22: mecz bez udziału gracza (tło) — przepisy szczebla gospodarza
+  const zs = zmianySzczebla(s, p); // 2.1.22: jedna reguła szczebla (zmiany.ts) — także minimum kadr AI
   if (p <= 4) return { limit: 5, okna: 3, powrotne: false, lawka: rezerwowiPzpn(p), opis: `5 zmian w maks. 3 przerwach w grze (przerwa między połowami się nie liczy) — przepisy PZPN${p <= 1 ? `; ławka 9 + do 3 młodzieżowców (rocznik ${rocznikDodatkowejLawki(s.sezon)} i młodsi)` : ""}` };
-  const sc = s.sciezka ?? "";
-  const zpn = zpnSciezki(sc);
-  const kl = szczebelRegionalny(nazwa, p);
-  const limit = zpn.zmiany[kl];
-  const nz = zpn.mian;
-  if (limit >= 99) return { limit: 99, okna: null, powrotne: true, lawka: 7, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
-  return { limit, okna: null, powrotne: false, lawka: Math.min(Math.max(7, limit), 9), opis: `${nz}: ${limit} zmian w meczu` };
+  const nz = zs.zpn ?? "";
+  if (zs.powrotne) return { limit: 99, okna: null, powrotne: true, lawka: zs.lawka, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
+  return { limit: zs.limit, okna: null, powrotne: false, lawka: zs.lawka, opis: `${nz}: ${zs.limit} zmian w meczu` };
 }
 
 export interface ZespolLive { klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
@@ -242,7 +240,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
   const m = zLosem(los, () => rozpocznijMeczNaZywoWew(s, domId, goscId, opc)); m.los = los; return m;
 }
 function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
-  const zas = opc?.zasady ?? zasadyZmian(s);
+  const zas = opc?.zasady ?? (domId === s.mojKlub || goscId === s.mojKlub ? zasadyZmian(s) : zasadyZmian(s, s.kluby[domId]?.poziom)); // 2.1.22: mecz tła innej ligi — jej przepisy, nie szczebla gracza
   const zesp = (id: string, rywal: string): ZespolLive => {
     const moj = id === s.mojKlub;
     const zad = id === domId ? opc?.dom : opc?.gosc;
@@ -790,9 +788,11 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     // zgubiony but (IFAB 4: gra do najbliższej przerwy w grze) — hasz zamiast losowania, by nie przesuwać strumienia RNG meczu
     if (z.naBoisku.length && u01Sprzetu(`but|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minTxt}|${z.klubId}`) < 0.0007) { const zz = s.zawodnicy[z.naBoisku[h32Sprzetu(`${minTxt}|${z.klubId}`) % z.naBoisku.length]]; if (zz) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: zgubionyBut(zz.nazwisko, `${m.dom.klubId}|${minTxt}|${zz.id}`) }); }
     // urazy
-    if (szansa(KAL.urazy.naZywoNaMinute) && z.naBoisku.length) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, m.dom.klubId))!.id, ciezka = szansa(0.15);
-      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
+    // 2.1.22 (sesja 2): jedna ścieżka urazów z zagrajMecz (urazyMeczu.ts) — ta sama szansa na mecz (meczBaza × aura × boisko ×
+    // szczebel × sztab medyczny) rozłożona na 90 minut, ten sam wybór poszkodowanego i ta sama szansa ciężkiego urazu
+    if (z.naBoisku.length && minutaRegulaminowa(m.polowa, m.min) && szansa(szansaUrazuNaMinute(szansaUrazuDruzyny(s, z.klubId, mnoznikUrazowMeczu(s, m.dom.klubId, m.gosc.klubId, m.realizm?.pogoda?.gole ?? 1, m.realizm?.pogoda?.kontuzje ?? 1))))) {
+      const id = wybierzZ(s, z.naBoisku, (p) => wagaPoszkodowanego(s, p, m.dom.klubId))!.id, ciezka = szansa(szansaCiezkiegoUrazu(s.zawodnicy[id]));
+      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka, murawa: s.kluby[m.dom.klubId]?.murawa }); // 2.1.21: murawa gospodarza jak w zagrajMecz
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });
       m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });
@@ -806,7 +806,8 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   for (const z of [m.dom, m.gosc]) {
     const moje = z.klubId === s.mojKlub;
     const intens = (moje ? efektLive(s, m, z).zmeczenie + (okr === "pressing" ? 0.25 : okr === "naprzod" ? 0.1 : 0) : 1) * zmeczenieLive(s, m, z === m.dom ? "dom" : "gosc"); // sesja 6: instrukcje (pressing na sygnał, powrót)
-    for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.max(25, p.kondycja - los(12, 22) / 90 * intens * wplywStylu(p).zmeczenie * (1.1 - u(p, "wytrz") / 500)); } // 2.1.11: styl (box-to-box szybciej, lis wolniej)
+    // 2.1.22: wspólne zmęczenie z zagrajMecz (zmeczenieMeczu.ts) — 90 minut regulaminowych, z murawą i sztabem; przerwa wliczona
+    if (minutaRegulaminowa(m.polowa, m.min)) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.max(25, p.kondycja - spadekNaMinute(los(12, 22), mnoznikZmeczenia(s, p, z.klubId, s.kluby[m.dom.klubId]?.murawa, intens))); } // 2.1.11: styl (box-to-box szybciej, lis wolniej)
   }
   // sesja 6 P37: kontrtaktyka — trener AI odpowiada na zmianę ustawienia rywala po kilku minutach (bystrość, kształt)
   kontrTaktykaLive(s, m, (k) => !decydujeGracz(s, k), (k) => k !== s.mojKlub && (m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub), `${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`, minTxt);

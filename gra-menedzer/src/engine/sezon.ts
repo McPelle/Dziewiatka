@@ -1,4 +1,6 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { kadraProtokolu } from "./zmiany"; // 2.1.22: minimum kadry AI = pełny protokół
+import { zapiszPrzelozenie } from "./przelozeniaMeczow"; // P95
 import { kosztZapisowKolejki, migawkaZapisow, rozliczZapisySezonu } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { kronikaSezonu } from "./kronikaSwiata";
@@ -1253,11 +1255,13 @@ export function zagrajKolejke(s: StanGry) {
         wiadomosc(s, `${/mgła/.test(pog.decyzja ?? "") ? "🌫" : /wiatr|Burza/i.test(pog.decyzja ?? "") ? "🌪" : /śnieg|zmroż|lód|oblodz/i.test(pog.decyzja ?? "") ? "❄️" : "🌧"} Mecz ${wMiejscowosci(kd.miasto)} nie odbył się w terminie. ${pog.decyzja ?? ""}`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
         s.zaleglosc = (s.zaleglosc ?? 0) + 1;
+        zapiszPrzelozenie(s, { powod: "aura", organ: "sędzia i organ prowadzący rozgrywki", opis: "boisko nie nadaje się do gry — termin rezerwowy w środku tygodnia", zgoda: true }); // P95
       } else if (moj && pog.odbywa === true && (pog.naSztucznej || pog.opoznienie || pog.przerwy || (pog.kodBoiska && !/^(dobra|idealna|mokra)$/.test(pog.kodBoiska)))) {
         wiadomosc(s, `🌦 Warunki ${wMiejscowosci(kd.miasto)}: ${((t: string) => t.charAt(0).toLowerCase() + t.slice(1))(pog.opis ?? pog.nazwa)}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}${czyPilkaZimowa(pog) ? " Płyta pod śniegiem — sędzia zarządził grę piłką zimową." : ""}`);
       } else if (moj && pog.odbywa == null && pog.frek <= 0.72 && murawa === "naturalna" && szansa(0.32)) { // stare zapisy (pogoda bez generatora)
         wiadomosc(s, `❄️ Mecz przełożony z powodu aury (${pog.nazwa}) — naturalna murawa nie nadaje się do gry, termin rezerwowy w środku tygodnia.`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
+        zapiszPrzelozenie(s, { powod: "aura", organ: "sędzia i organ prowadzący rozgrywki", opis: `aura (${pog.nazwa})`, zgoda: true }); // P95
         s.zaleglosc = (s.zaleglosc ?? 0) + 1; // zaległy mecz spycha terminarz → kumulacja zmęczenia w kolejnej kolejce
       } else if (moj && mrozSnieg) {
         wiadomosc(s, murawa === "podgrzewana"
@@ -1425,6 +1429,9 @@ export function zagrajKolejke(s: StanGry) {
           for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 2); }
         }
         s.ostatnieOceny = (live ? (live.dom.klubId === s.mojKlub ? live.dom.zagrali : live.gosc.zagrali) : [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)]).map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: mecz na żywo — wszyscy, którzy zagrali (protokół); inaczej XI + rezerwowi, którzy weszli */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+        // P47 (2.1.22, sesja 2): składy obu drużyn i widzowie do protokołu meczu (engine/protokolMeczu) — sim i na żywo
+        w.sklady = live ? { dom: { xi: [...live.dom.start], lawka: [...new Set([...live.dom.lawka, ...live.dom.zagrali.filter((id) => !live.dom.start.includes(id))])] }, gosc: { xi: [...live.gosc.start], lawka: [...new Set([...live.gosc.lawka, ...live.gosc.zagrali.filter((id) => !live.gosc.start.includes(id))])] } }
+          : { dom: { xi: [...dD.sklad] }, gosc: { xi: [...dG.sklad] } }; w.widzowie = widzowie;
         uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
         po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
         uzgodnij(s, "premie", "po-meczu");
@@ -3485,7 +3492,8 @@ function uzupelnijKadreAI(s: StanGry, k: Klub) {
   // drużyna rezerw nie dobiera wolnego „klasy ponad ligę” (zasada klubu: OVR > mediana samodzielnych klubów ligi + progPonadLige) —
   // grałby w rezerwach każdy mecz poza limitem zejść (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze, 34-0-0)
   const medRez = k.rezerwaDla ? medianaLigi(s, k.poziom) : null, sufitRez = medRez != null ? medRez + POLITYKA_KLUBU.progPonadLige : Infinity;
-  for (let i = 0; i < 6 && (k.zawodnicy.length < MIN_KADRA_AI || brakBR()); i++) {
+  const min = Math.max(MIN_KADRA_AI, kadraProtokolu(s, k.poziom)); // 2.1.22: pełny protokół szczebla (11 + rezerwowi z przepisu)
+  for (let i = 0; i < 6 && (k.zawodnicy.length < min || brakBR()); i++) {
     const poz: import("./types").Pozycja = brakBR() ? "BR" : wybierz(KADRA);
     const idx = indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && z.umiej <= sufitRez && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
     if (idx >= 0) {
@@ -3509,7 +3517,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     const kupcy = kluby.filter((k) => oknoKlubu(s, k) && k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
-    const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > 16);
+    const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > Math.max(16, kadraProtokolu(s, k.poziom))); // 2.1.22: sprzedający zostaje z pełnym protokołem
     if (!sprz.length) continue;
     // Regionalny rynek + „chodzony transfer": kupiec sięga po zawodnika z pobliskiego klubu, a jeszcze chętniej
     // z klubu zaprzyjaźnionego / z tego samego obozu patrona (sieć kontaktów działaczy i trenerów).
@@ -4382,7 +4390,7 @@ export function oplataWypozyczenia(s: StanGry, z: Zawodnik): number {
 export function rynekWypozyczen(s: StanGry): Zawodnik[] {
   const moj = s.kluby[s.mojKlub];
   return Object.values(s.kluby)
-    .filter((k) => k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.zawodnicy.length > 16)
+    .filter((k) => k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.zawodnicy.length > Math.max(16, kadraProtokolu(s, k.poziom)))
     .flatMap((k) => k.zawodnicy.map((id) => s.zawodnicy[id]))
     .filter((z) => !z.macierzysty && (z.wiek <= 23 || z.umiej < silaKlubu(s, z.klubId!) - 3))
     .sort((a, b) => b.potencjal - a.potencjal)

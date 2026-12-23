@@ -4,7 +4,7 @@
 import type { Licencja } from "../licencje";
 
 export type RolaTymczasowego = "asystent" | "rezerwy" | "u19" | "dyrektor" | "juniorzy" | "kierownik" | "bramkarzy";
-/** Status licencyjny tymczasowego: ma wymaganą / okres przejściowy 60 dni (licencja klubowa) / zgoda warunkowa związku / brak zgody (kary). */
+/** Status licencyjny tymczasowego: ma wymaganą / okres przejściowy (P112: 30 dni — podręcznik licencyjny I ligi, P.21; klucz „60dni” dla starych zapisów) / zgoda warunkowa związku / brak zgody (kary). */
 export type ZgodaLicencyjna = "ok" | "60dni" | "warunkowa" | "brak";
 
 export interface TrenerTymczasowy {
@@ -40,7 +40,7 @@ export interface OfertaBezPracy {
   cel: string;
   premia?: number;
   wazneTygodni: number;
-  /** licencja poniżej wymogu — umowa możliwa warunkowo (zapis na kurs / 60 dni) */
+  /** licencja poniżej wymogu — umowa możliwa warunkowo (zapis na kurs / 30 dni — P.21) */
   warunkowo?: string;
   /** klub zwolni obecnego trenera, jeśli przyjmiesz ofertę (rozmowy za plecami szkoleniowca) */
   zaPlecami?: boolean;
@@ -88,6 +88,8 @@ export interface StanKaruzeli {
   zapowiedz?: { sezon: number; klub: string };
   /** pamięć ostatnio użytych wariantów tekstów (bez powtórek) */
   pamiec: string[];
+  /** 2.1.22: pierwszy trener klubu AI bez wymaganej licencji (dane startowe, awans) — od kiedy, wymóg, zgoda, kary */
+  brakLicAI?: Record<string, { sezon: number; odKolejki: number; wym: "C" | "B" | "A" | "PRO"; zgoda: ZgodaLicencyjna; kary?: number }>;
   /** świeżość po przerwie — bonus na start nowej pracy (jednorazowy) */
   bonusStartu?: number;
 }

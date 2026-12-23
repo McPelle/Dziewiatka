@@ -14,6 +14,7 @@
 import { dalejDzien } from "../dzien";
 import { barazDoRozegrania, nowySezon, przejmijKlub, symulujBarazGracza, wartoscKontraktuTrenera } from "../sezon";
 import { GODZINY_DOSZKALANIA, godzinyDoszkalania, oplataKonferencji, stanLicencji, zaliczDoszkalanie } from "../trenerProfil";
+import { TYMCZASOWY_TRENER_DNI } from "../uprawnieniaTrenera"; // P112
 import { KURSY, nastepnaLicencja, punktyDorobku, tydzienKursu, wymaganaLicencja, type Licencja } from "../licencje";
 import { tabelaLigi } from "../swiat";
 import { STACJE_TV } from "../generatorTransmisji/media";
@@ -134,7 +135,8 @@ function warunekLicencji(s: StanGry, poziom: number, nazwaLigi: string | undefin
   const roz = RANGA_LIC[wym] - RANGA_LIC[ma];
   if (roz <= 0) return { ok: true };
   if (roz > 1) return { ok: false };
-  if (poziom <= 2) return tymczasowy ? { ok: true, warunkowo: `bez UEFA ${wym} najwyżej 60 dni — klub do tego czasu musi zatrudnić trenera z pełnymi uprawnieniami albo zgłosić Cię na kurs UEFA ${wym}` } : { ok: false };
+  // P112: P.21 podręcznika licencyjnego I ligi — przejściowo trener pierwszego zespołu najwyżej 30 dni (wcześniej w grze: 60)
+  if (poziom <= 2) return tymczasowy ? { ok: true, warunkowo: `bez UEFA ${wym} najwyżej ${TYMCZASOWY_TRENER_DNI} dni — klub do tego czasu musi zatrudnić trenera z pełnymi uprawnieniami` } : { ok: false };
   return { ok: true, warunkowo: `zgoda warunkowa związku — licencja UEFA ${ma} zamiast ${wym}, pod warunkiem zapisu na kurs UEFA ${wym}` };
 }
 

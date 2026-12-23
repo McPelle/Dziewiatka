@@ -4,7 +4,7 @@
 // tymczasowe zawieszenie, postępowanie, kara skrócona przy skażonym suplemencie (model), utrata popularności i morale.
 import type { StanGry, Zawodnik } from "../types";
 import { cl, dzienS, dataTxtS, dzisData, logS, losS, niedawno, poziomOsoby } from "./stan";
-import { SZANSA_KONTROLI } from "./zasady";
+import { sankcja, szansaKontroli, wynikProby, type RodzajKontroli } from "../antydoping"; // P61: wspólny moduł antydopingu
 import { hakDecyzji, nowaDecyzja } from "./decyzje";
 import { zastosujSkutki } from "./wplyw";
 import { slotyOsoby, tekstS } from "./rozmowy";
@@ -43,21 +43,26 @@ function dzienBadan(s: StanGry, z: Zawodnik, o: OsobaS, c: KontekstDnia, k: Kont
   // orzeczenie: przypomnienie 14 dni przed końcem
   const dni = dniOrzeczenia(s, z);
   if (dni != null && dni <= 14 && dni > 0 && !niedawno(s, o, "orzeczenie", 30)) logS(s, o, "badania", "🩺", `Orzeczenie lekarskie traci ważność za ${dni} dni — trzeba umówić badania w poradni medycyny sportowej.`, 2);
-  // kontrola po meczu
-  if (k.mecz) {
-    const p = (SZANSA_KONTROLI[Math.min(9, poziomOsoby(s, z))] ?? 0) * (z.reprezentant ? 2 : 1);
+  // kontrola po meczu i (P61) poza zawodami — wspólny moduł engine/antydoping (Kodeks, Lista zabroniona, TUE, kary)
+  const rodzaj: RodzajKontroli | null = k.mecz ? "poMeczu" : c.dzienMies === 1 ? "pozaZawodami" : null;
+  if (rodzaj) {
+    const p = szansaKontroli(poziomOsoby(s, z), rodzaj, { reprezentant: !!z.reprezentant });
     if (r.f() < p) {
-      const lek = ((o.ext?.ryzykoLeku as number | undefined) ?? 0) > dzienS(s) ? 0.5 : 0; // lek bez wniosku o wyłączenie
-      const ryz = o.dieta.suple === "niepewne" ? 0.14 : 0; // skażona odżywka (model)
-      const pozytywny = r.f() < Math.max(ryz, lek);
-      b.kontrole.unshift({ d: dzienS(s), data: dataTxtS(s), wynik: pozytywny ? "pozytywny" : "negatywny", po: `${k.mecz.rywal} ${k.mecz.wynik}` });
+      // co jest w organizmie: lek na przeziębienie bez wniosku o TUE (stymulant S6 — zabroniony w zawodach), odżywka z niepewnego
+      // sklepu (ryzyko skażenia środkiem anabolicznym S1) — prawdopodobieństwa jak dotąd (model)
+      const lekBezTue = ((o.ext?.ryzykoLeku as number | undefined) ?? 0) > dzienS(s) && r.f() < 0.5;
+      const skazona = o.dieta.suple === "niepewne" && r.f() < 0.14;
+      const wynik = wynikProby({ kategorie: [...(skazona ? ["S1"] : []), ...(lekBezTue ? ["S6"] : [])], tue: b.tue && b.tue.do > dzienS(s) ? ["S6"] : [], rodzaj });
+      const pozytywny = wynik.pozytywny;
+      b.kontrole.unshift({ d: dzienS(s), data: dataTxtS(s), wynik: pozytywny ? "pozytywny" : "negatywny", po: k.mecz ? `${k.mecz.rywal} ${k.mecz.wynik}` : "kontrola poza zawodami" });
       if (b.kontrole.length > 20) b.kontrole.length = 20;
-      logS(s, o, "badania", "🧪", tekstS(s, "badania_kontrola", `${z.id}|${c.d}`, slotyOsoby(z, { wynik: pozytywny ? "wynik przyjdzie za kilka dni" : "wynik negatywny, wszystko w porządku" })), 2);
+      logS(s, o, "badania", "🧪", rodzaj === "pozaZawodami" ? `Kontrola antydopingowa poza zawodami — ${pozytywny ? "wynik przyjdzie za kilka dni" : "wynik negatywny, wszystko w porządku"}.` : tekstS(s, "badania_kontrola", `${z.id}|${c.d}`, slotyOsoby(z, { wynik: pozytywny ? "wynik przyjdzie za kilka dni" : "wynik negatywny, wszystko w porządku" })), 2);
       if (pozytywny) {
-        const dniZaw = r.int(90, 240); // model: tymczasowe zawieszenie i kara skrócona przy skażonym produkcie
+        const sk = sankcja(wynik.kategoria === "S1" && skazona ? "skazonyProdukt" : "okreslona");
+        const dniZaw = Math.max(sk.min, Math.min(sk.max, r.int(90, 240))); // model w widełkach Kodeksu (stopień winy)
         b.zawieszenieDo = dzienS(s) + dniZaw; b.ostrzezenia++;
         z.zawieszenie = Math.max(z.zawieszenie, Math.ceil(dniZaw / 7));
-        logS(s, o, "badania", "⛔", `${tekstS(s, "badania_pozytywny", `${z.id}|${c.d}`, slotyOsoby(z))} Przerwa w grze: ok. ${Math.round(dniZaw / 30)} mies.`, 3);
+        logS(s, o, "badania", "⛔", `${tekstS(s, "badania_pozytywny", `${z.id}|${c.d}`, slotyOsoby(z))} Przerwa w grze: ok. ${Math.round(dniZaw / 30)} mies. (${sk.opis}).`, 3);
         zastosujSkutki(s, z, o, { morale: -25, pop: -15, stres: 30, relTrener: -10 }, c.iso, "badania");
       }
     }

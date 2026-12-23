@@ -5,6 +5,7 @@ import { jestDerby } from "../derby";
 import { kadraWDniu } from "../rozglos/kadra";
 import { ETYKIETA_POZ } from "../../data/pozycje";
 import { ETYKIETA_ATRYB, SKILL } from "../atrybuty";
+import { opinieOPotencjale } from "../potencjalWidoczny"; // P62
 import { wartosc, zmienNumer } from "../swiat";
 import { mojaLiga } from "../sezon";
 import { planTygodnia } from "../dzien";
@@ -36,9 +37,8 @@ export interface ProfilZawodnika {
 /** Profil „Mojego zawodnika” (ekran główny). */
 export function profilZawodnika(s: StanGry): ProfilZawodnika {
   const kz = kzStan(s); const z = mojZawodnik(s); const k = s.kluby[s.mojKlub];
-  const zapas = z.potencjal - z.umiej;
-  const szer = z.wiek <= 17 ? 10 : z.wiek <= 20 ? 7 : 4; // im młodszy, tym mniej pewna prognoza
-  const od = Math.round(Math.max(z.umiej, z.potencjal - szer / 2)), doP = Math.round(z.potencjal + szer / 2);
+  // P62: prognoza = opinia trenera (ta sama formuła niepewności co raport skauta; środek nie zdradza prawdziwej liczby)
+  const opT = opinieOPotencjale(s, z).trener; const od = opT.od, doP = opT.do;
   return {
     id: z.id, imie: z.imie, nazwisko: z.nazwisko, wiek: z.wiek, dataUr: z.dataUr ?? "",
     pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], pozS: z.pozS ?? "", kategoria: z.poz, noga: z.noga, wzrost: z.wzrost ?? null, waga: z.waga ?? null,
@@ -46,7 +46,7 @@ export function profilZawodnika(s: StanGry): ProfilZawodnika {
     klubId: k.id, klub: k.nazwa, liga: kz.druzyna === "seniorzy" ? (mojaLiga(s)?.nazwa ?? "") : `Akademia — ${kz.druzyna === "U17" ? "U-17" : "U-19"}`,
     druzyna: kz.druzyna === "seniorzy" ? "Seniorzy" : kz.druzyna === "U17" ? "Juniorzy młodsi U-17" : "Juniorzy starsi U-19",
     ovr: Math.round(z.umiej * 10) / 10,
-    potencjal: { od, do: doP, opis: zapas >= 20 ? "ogromny talent" : zapas >= 12 ? "duży potencjał" : zapas >= 6 ? "spory zapas" : zapas >= 2 ? "blisko sufitu" : "osiągnięty sufit" },
+    potencjal: { od, do: doP, opis: opT.opis },
     atrybuty: [...SKILL, "prz" as const].map((kk) => ({ klucz: kk, nazwa: ETYKIETA_ATRYB[kk], wartosc: Math.round((z.atrybuty?.[kk] ?? 0) * 10) / 10 })),
     forma: z.forma, formaOpis: opisFormy(z).tekst, kondycja: Math.round(z.kondycja), morale: Math.round(z.morale),
     umowa: kz.umowa.opis,

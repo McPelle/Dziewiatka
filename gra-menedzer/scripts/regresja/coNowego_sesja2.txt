@@ -1,0 +1,25 @@
+Kariera zawodnika: w każdy poniedziałek „Mój tydzień” — co trenowałeś, ile grałeś, jakie miałeś noty i jak się rozwinąłeś (Profil › Mój tydzień).
+Zapis gry: przerwany zapis (np. rozładowany telefon) nie psuje kariery, w „Wczytaj grę” są 3 wcześniejsze autozapisy, a każdy zapis można wyeksportować do pliku.
+Nota meczu z rozbiciem: zobaczysz, co dało plus, a co minus — gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki i błędy (raport meczu i oceny w relacji).
+Porównanie zawodników: dodaj 2–3 piłkarzy przyciskiem „⚖ Porównaj” (profil, skauting) i zobacz obok siebie atrybuty, statystyki na 90 minut, kontrakt i wycenę.
+Wyszukiwarka „🔎 Szukaj” (Więcej / Świat): znajdziesz zawodnika, klub, sędziego albo ligę, z filtrami; w skautingu możesz zapisać ulubione filtry misji.
+Dostępność (Więcej): większy tekst, tryb dla daltonistów (tabela ze znakami ▲ ▼, rozróżnialne barwy drużyn) i czytanie komentarza meczu przez czytnik ekranu.
+„Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 — co się zmieniło (IFAB, PZPN, ZPN) i jak to działa w grze.
+Kariera zawodnika: relacja z trenerem ma znaczenie — przy wyrównanej rywalizacji gra ten, komu trener bardziej ufa; w Szatni widać rywali na pozycji i czego brakuje do składu.
+Po karierze zawodnika: droga trenerska UEFA C → Pro na jednym widoku, a rozpoczęty kurs i dyplomy przechodzą z Tobą do kariery menedżera.
+Licencja trenera: bez wymaganej licencji nie obejmiesz klubu w wyższej lidze, a w I lidze bez UEFA Pro klub ma 10 dni na zastępstwo — potem kary; trener tymczasowy może prowadzić drużynę najwyżej 30 dni.
+Obciążenia a urazy: gdy obciążenie treningowe gwałtownie rośnie, częściej zdarzają się urazy mięśni i ścięgien; w szatni widać ryzyko i zalecenie sztabu.
+Trening przed meczem: wykonawcy karnych, wolnych i rożnych oraz bramkarz mogą ćwiczyć indywidualnie; ze skautem lub analitykiem poznasz bramkarza i wykonawców rywala.
+Testy przygotowań: wyniki beep testu, sprintu 30 m, skoku i tkanki tłuszczowej są zapisywane w profilu zawodnika i porównywane z poprzednim sezonem.
+Nauka pozycji i słabszej nogi: w profilu zawodnika pasek postępu, tempo nauki, ile tygodni zostało i jak szło w ostatnich tygodniach.
+Rozwój a minuty: w profilu młodego zawodnika widać, jak minuty przyspieszają albo hamują jego rozwój — regularna gra, także na wypożyczeniu niżej, daje więcej niż ławka.
+Mentoring: starszy zawodnik uczy młodego profesjonalizmu i opanowania — porywczy młody z czasem się uspokaja; w karierze zawodnika możesz poprosić o opiekuna albo sam nim zostać.
+Potencjał zawodnika to teraz przedział, a nie dokładna liczba — im więcej obserwacji i lepszy sztab, tym pewniejsza ocena; w karierze zawodnika poznajesz zdanie trenera i agenta.
+Dieta i sen mają znaczenie między meczami: sen zawodnika wpływa na samopoczucie i ryzyko urazu, a w szatni widać, ile kondycji odzyskuje dziennie.
+Kryzys pewności siebie: po nieudanym meczu i krytyce zawodnik traci pewność i formę — pomoże rozmowa z psychologiem sportu albo dobry występ.
+Urazy zależą od tego, jak grasz: główkujący częściej łapią wstrząśnienia, wślizgi grożą skręceniem stawu, sprinterzy — mięśniom; zmęczenie też ma znaczenie. Przyczynę widać w opisie urazu.
+Leczenie urazu z decyzjami: operacja albo leczenie zachowawcze, szybszy powrót kosztem ryzyka nawrotu, wyjazd do specjalisty — w karierze zawodnika decydujesz razem z lekarzem.
+Antydoping: kontrole także poza meczami, lek na przeziębienie bez zgłoszenia może dać pozytywny wynik po meczu, kary zależą od winy — a wyniki widzą tylko zawodnik i jego klub.
+Choroby: jesienią i zimą zdarzają się przeziębienia, a czasem grypa — zawodnik traci kondycję, a przy grypie także formę.
+Przełożenia meczów: w terminarzu widać, który mecz przełożono (aura, powołania do kadry, puchary europejskie), kto zdecydował i ile zaległych meczów zostało — wniosek składa klub, zawodnik sam go nie złoży.
+Przerwa zimowa: drużyny z niższych lig grają w styczniu w lokalnym turnieju halowym z sąsiadami (menedżer może wycofać zgłoszenie, zawodnik widzi, czy jest w składzie); obozy w Turcji i na Cyprze z kosztami — jak dotąd.

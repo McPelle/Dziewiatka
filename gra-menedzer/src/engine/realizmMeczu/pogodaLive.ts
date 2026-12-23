@@ -26,7 +26,7 @@ export function pogodaLive(s: StanGry, m: MeczLive, R: StanRealizmu): PogodaLive
   if (!p) return undefined;
   const kod = p.kod ?? "pochmurno";
   const L = new Los("pogodaLive", m.dom.klubId, m.gosc.klubId, s.sezon, s.kolejka);
-  const pw: PogodaLive = { kod, nazwa: p.nazwa, temp: p.temp, gole: p.gole ?? 1, atut: p.atut ?? 1 };
+  const pw: PogodaLive = { kod, nazwa: p.nazwa, temp: p.temp, gole: p.gole ?? 1, atut: p.atut ?? 1, kontuzje: p.kontuzje ?? 1 };
   if (kod === "wiatr" || kod === "sztorm") {
     const los = m.losowanie;
     const zWiatrem1 = los && los.wybor === "bramka" ? los.wygral : L.szansa(0.5) ? "dom" : "gosc";

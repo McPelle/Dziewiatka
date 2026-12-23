@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from "react-native";
+import { PanelPrzedmeczowy } from "./trening/PanelPrzedmeczowy"; // P60
 import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu
 import { Przelacznik } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
@@ -58,7 +59,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             {zakl === "plan" && <PanelPlanu s={s} odswiez={odswiez} />}
             {zakl === "obc" && <PanelObciazen s={s} otworz={setPodglad} />}
             {zakl === "rap" && <PanelRaportow s={s} />}
-            {zakl === "kadra" && <><PanelIndywidualny s={s} otworz={setPodglad} odswiez={odswiez} /><MapaUmiejetnosci /><PanelMetodyki s={s} /></>}
+            {zakl === "kadra" && <><PanelPrzedmeczowy s={s} odswiez={odswiez} /><PanelIndywidualny s={s} otworz={setPodglad} odswiez={odswiez} /><MapaUmiejetnosci /><PanelMetodyki s={s} /></>}
             {zakl === "fokus" && <>
             <FokusUmiejetnosci s={s} odswiez={odswiez} />
 

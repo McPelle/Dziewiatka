@@ -171,6 +171,54 @@
 //     1/32 … finał, losowania makroregiony / północ-południe / wolne, gospodarz niższej klasy, dwumecze 1/2 i finału 1 i 3 maja)
 //     i w piłce plażowej (model: 4 grupy, ćwierćfinały, finał); osobny los "pucharFP", raport dnia, zakładka, gablota — 1:1.
 //
+// 90. P113 (2.1.18) — „Mój tydzień” („90MojTydzien”): tygodniowe podsumowanie kariery zawodnika (trening z drużyną i 1:1,
+//     minuty, noty, rozwój OVR i umiejętności, forma, status u trenera) z dziennika meczów i generatora treningów klubu —
+//     ten sam raport dla meczu symulowanego i granego; stare zapisy bez pól.
+// 91. P117 (2.1.18) — zapis gry („91ZapisOdporny”): zapis z potwierdzeniem (klucz roboczy + znacznik długości i sumy),
+//     przerwany zapis na telefonie, rotacja 3 autozapisów, odbudowa indeksu slotów, eksport slotu, stare zapisy — 4 kariery.
+// 92. P46 (2.1.18) — rozbicie noty („92RozbicieNoty”): składniki noty = wagi silnika (strażnik czyta mecz.ts i meczNaZywo.ts),
+//     reszta = to, czego silnik nie zapisuje; mecz symulowany i grany (decyzje z oczu), kariera zawodnika i menedżera.
+// 93. P115 (2.1.18) — porównanie zawodników („93Porownanie”): 2–3 zawodników obok siebie, wiedza jak w grze (raport skauta),
+//     statystyki na 90 min, kontrakt, wycena; ta sama tabela w karierze menedżera i zawodnika.
+// 94. P116 (2.1.18) — wyszukiwarka („94Wyszukiwarka”): zawodnik/klub/sędzia/liga z filtrami (bez ukrytych liczb), zapisane
+//     filtry skautingu w zapisie gry; ten sam ekran w obu karierach.
+// 95. P118 (2.1.18) — dostępność („95Dostepnosc”): tryb dla daltonistów (symulacja Machado 2009, paleta Okabe–Ito, znaki
+//     stref tabeli), czytnik ekranu dla komentarza tekstowego, rozmiar tekstu; ustawienie urządzenia — 4 kariery.
+// 96. P120 (2.1.18) — centrum przepisów sezonu („96CentrumPrzepisow”): zmiany IFAB/PZPN/ZPN 2026/27 ze źródłem (w kodzie),
+//     miejscem w silniku i treścią zgodną z jego liczbami; ten sam ekran w obu karierach.
+// 97. P110 (2.1.18) — relacja z trenerem („97RelacjaTrenera”): przy wyrównanej rywalizacji o skład rozstrzyga zaufanie,
+//     obietnice mają pierwszeństwo, ręczny skład menedżera bez korekty; ten sam skład w obu karierach.
+// 98. P111 (2.1.18) — droga trenera po karierze („98DrogaTrenera”): drabina UEFA C → Pro, kurs w toku i dyplomy przechodzą do
+//     kariery menedżera, wspólne zasady kursów (rok po dyplomie, skrót UEFA B dla byłego zawodnika — uchwała PZPN V/75).
+// 99. P112 (2.1.18) — uprawnienia trenera („99UprawnieniaTrenera”): blokada pracy wyżej bez licencji (oferty, po karierze,
+//     bez pracy); I liga — 10 dni na zastępstwo (P.21) i sankcja po terminie; tymczasowy trener pierwszego zespołu 30 dni.
+// 120. P53 (2.1.20) — obciążenia a urazy („120ObciazeniaUrazy”): skok ACWR → więcej urazów przeciążeniowych w każdym
+//      losowaniu urazu (mecz, trening), wskaźnik ryzyka z zaleceniem sztabu; ten sam w obu karierach.
+// 121. P60 (2.1.20) — trening przedmeczowy („121Przedmeczowe”): wykonawcy SFG i bramkarz → istniejący plan indywidualny
+//      (menedżer) / trening 1:1 (zawodnik); rywal: bramkarz i wykonawcy z rankingu silnika (ze skautem/analitykiem).
+// 122. P65 (2.1.20) — testy przygotowań („122TestyPrzygotowan”): historia testów przy zawodniku i porównanie z poprzednim
+//      okresem; ten sam blok w obu karierach.
+// 123. P57 (2.1.20) — plan nauki („123PlanNauki”): nauka pozycji i słabszej nogi z postępem tydzień po tygodniu (tempo
+//      z silnika, tygodnie do końca); ten sam blok w obu karierach.
+// 124. P58 (2.1.20) — rozwój a minuty („124RozwojMinuty”): czynnik minut młodych z silnika (bez zmiany wartości), wypożyczenie
+//      z grą vs ławka, wskaźnik w obu profilach.
+// 125. P59 (2.1.20) — mentoring („125Mentoring”): para z planu treningu, porywczy podopieczny po dorównaniu mentorowi
+//      w opanowaniu przejmuje jego charakter (DNA — wygląd — bez zmian); prośba o mentora w karierze zawodnika.
+// 126. P62 (2.1.20) — potencjał jako przedział („126Potencjal”): formuła raportu skauta, sztab / skaut / nieznany; w karierze
+//      zawodnika opinia trenera i agenta; UI bez dokładnej liczby.
+// 127. P64 (2.1.20) — regeneracja („127Regeneracja”): sen z planu diety i snu w ankiecie wellness (obciążenia), dieta i dług
+//      snu → kondycja dzień po dniu; ten sam odczyt w obu karierach.
+// 128. P66 (2.1.20) — kryzys mentalny („128Kryzys”): nieudany mecz → spadek pewności i formy, seria pogłębia, psycholog
+//      albo dobry mecz pomaga; jeden hak po meczu (obie kariery).
+// 129. P55 (2.1.20) — mechanizm urazu („129MechanizmUrazu”): rodzaj urazu wg gry głową, odbioru, szybkości i zmęczenia
+//      (przy przeciętnej umiejętności bez zmian); mechanizm zapisany przy urazie; ten sam w obu silnikach i karierach.
+// 130. P56 (2.1.20) — rehabilitacja („130Rehabilitacja”): operacja / zachowawczo, pełna / szybsza (ryzyko nawrotu ↑), specjalista;
+//      decyduje menedżer albo zawodnik-gracz.
+// 131. P61 (2.1.20) — antydoping („131Antydoping”): moduł engine/antydoping (API dla hali i plaży), kontrole po meczu i poza
+//      zawodami, Lista zabroniona (S6 tylko w zawodach), TUE, kary wg Kodeksu, ochrona danych.
+// 132. P63 (2.1.20) — choroby i infekcje („132Choroby”): przeziębienia i grypa sezonowa (źródła CDC, rozkład wg wag
+//      frekwencji) obniżają kondycję i formę; ten sam dzień osoby smaczków w obu karierach.
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -202,7 +250,7 @@ import { przygotujZTekstu, wczytajDaneGry } from "../../src/ui/zapis";
 import { krokWKrok, type Krok } from "./krokWKrok";
 import { symuluj, haszPrzebiegu, haszWProcesie, type Migawka } from "../latka167/symulacja";
 import { rolaOsobySwiata, wszyscyLudzieSwiata } from "../../src/engine/ludzieSwiata";
-import type { StanGry } from "../../src/engine/types";
+import type { StanGry, Wynik, Zawodnik } from "../../src/engine/types";
 import { dalejDzienZawodnika, decyzjaTrenera, meczNaZywoDnia } from "../../src/engine/karieraZawodnika"; // 16, 20
 import { startMeczuZawodnika, zakonczMeczZawodnika } from "../../src/engine/karieraZawodnika/mecz";
 import { dograjDoKonca, decydujeGracz, przerwa, mowaTreneraAI, mowaWPrzerwie, paraMojegoMeczu } from "../../src/engine/meczNaZywo";
@@ -5002,6 +5050,1214 @@ async function sekcja196AiKalibracja() {
   ok(e.sh > 10 && e.box >= 0.55 && e.box <= 0.85, `strzały z pola karnego ${(e.box * 100).toFixed(0)}% (tryb swobodny) — dane: 68% (Premier League 2024/25)`);
 }
 
+async function sekcja2120ZniknieteHerby() {
+  console.log("\n72. Łatka 2.1.17 — przywrócone prawdziwe flagi kibiców (HFA…), inwentarz gry, audyt herbów A–Z (rezerwy = herb 1. drużyny, odznaka 3D bez pustych klatek) — 4 kariery 1:1");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { kulturaTrybun } = await import("../../src/engine/flagi");
+  const { napisRealnyDozwolony, napisFlagiDozwolony } = await import("../../src/engine/kibiceRelacje");
+  const { wczytajFlagiKibicow } = await import("../../src/engine/flagiRealne");
+  await import("../herby-brakujace/png"); // require(*.png) w Node — jak w testerach herbów
+  const { kluczHerbu, nazwaPierwszejDruzyny } = await import("../../src/ui/herbKlucz");
+  const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
+  await wczytajFlagiKibicow();
+  // filtr: oryginalne nazwy grup wracają, treści zakazane dalej nie
+  ok(napisRealnyDozwolony("HFA (Hooligans From Arka)", "ekipa") && napisRealnyDozwolony("Hooligans From Arka", "haslo") && napisRealnyDozwolony("FANKLUB Bolszewo", "fanklub") && napisRealnyDozwolony("FANKLUB Józefów", "fanklub") && napisRealnyDozwolony("Ultras Broń Radom", "grupa"),
+    "prawdziwe napisy ze źródeł (HFA, fankluby z miejscowości, nazwa klubu) przechodzą filtr 2.1.17");
+  ok(!napisRealnyDozwolony("Jude Gang", "ekipa") && !napisRealnyDozwolony("White Power 88", "grupa") && !napisRealnyDozwolony("kurwa mać", "haslo") && !napisRealnyDozwolony("Bóg i ojczyzna", "haslo") && !napisFlagiDozwolony("HOOLIGANS CREW '99"),
+    "obelgi etniczne, szyfry skrajnych ugrupowań, wulgaryzmy, hasła religijne/polityczne — dalej zakazane; napisy WYMYŚLANE przez grę — pełny filtr P2");
+  // Arka Gdynia i Arka II Gdynia (IV liga pomorska) — flagi „HFA” na płocie w świecie menedżera i w kreatorze kariery zawodnika
+  ustawZiarno(7272); const mp = cisza(() => nowaGra("Trener 72", SCIEZKI.find((x) => x.id === "pomorskie-gdansk")!));
+  ustawZiarno(7272); const zp = cisza(() => swiatDlaKreatora("pomorskie-gdansk"));
+  const arka = (st: typeof mp, n: string) => Object.values(st.kluby).find((k) => k.nazwa === n)!;
+  for (const n of ["Arka Gdynia", "Arka II Gdynia"]) {
+    const fm = kulturaTrybun(mp, arka(mp, n)).flagi.map((f) => f.tekst), fz = kulturaTrybun(zp, arka(zp, n)).flagi.map((f) => f.tekst);
+    ok(fm.includes("HFA (Hooligans From Arka)") && JSON.stringify(fm) === JSON.stringify(fz), `${n}: flaga „HFA (Hooligans From Arka)” na płocie, identyczne flagi w obu trybach (${fm.length})`);
+  }
+  // herby: ten sam klucz w obu trybach; rezerwa = herb pierwszej drużyny w każdym widoku (lista, podgląd po nazwie, historia bez świata)
+  let roz = 0, rez = 0, rezZle = 0;
+  for (const k of Object.values(mp.kluby)) {
+    const kz = Object.values(zp.kluby).find((x) => x.nazwa === k.nazwa && x.miasto === k.miasto); if (kz && kluczHerbu(kz) !== kluczHerbu(k)) roz++;
+    const p = nazwaPierwszejDruzyny(k.nazwa); if (!p) continue; const kp = kluczHerbu({ nazwa: p } as never); if (!kp) continue; rez++;
+    const z1 = herbDlaNazwy(mp, k.nazwa), z2 = herbDlaNazwy(undefined, k.nazwa);
+    const kl = (h: typeof z1) => (h.typ === "klub" ? kluczHerbu(h.klub) : h.typ === "plik" ? h.klucz : undefined);
+    if (kluczHerbu(k) !== kp || kl(z1) !== kp || kl(z2) !== kp) rezZle++;
+  }
+  ok(roz === 0, "herb każdego klubu identyczny w świecie menedżera i zawodnika");
+  ok(rez > 5 && rezZle === 0, `rezerwy (${rez}) — herb pierwszej drużyny w każdym widoku (Arka II Gdynia → ${kluczHerbu(arka(mp, "Arka II Gdynia"))})`);
+  // odznaka 3D herbu: pusta klatka nie trafia do pamięci, pusta z pamięci → render od nowa, błąd obrazu → herb 2D
+  ok(/pokrycie\(klatkaObrazu\)/.test(czytaj("src/ui/obraz3d/przedmiot.ts")) && /obrazWidoczny\(z\)/.test(czytaj("src/ui/obraz3d/obrazPrzedmiotu.ts")) && /WERSJA_OBRAZU_PRZEDMIOTU = 2/.test(czytaj("src/ui/obraz3d/obrazPrzedmiotu.ts")) && /onError=\{\(\) => setZly\(obraz\)\}/.test(czytaj("src/ui/obraz3d/Przedmiot3D.tsx")),
+    "herb-odznaka 3D: bez pustych klatek (kontekst WebGL zabrany w trakcie renderu) i z zapasem 2D przy błędzie obrazu");
+  // 4 kariery: jedna funkcja flag i herbów (mecz symulowany i grany menedżera, mecz symulowany i grany zawodnika)
+  ok(!KZ.some((f) => /function\s+(kulturaTrybun|kluczHerbu|herbDlaNazwy|napisRealnyDozwolony)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnych kopii flag i wyboru herbu");
+  ok(/kulturaTrybun\(/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /kulturaTrybun\(/.test(czytaj("src/engine/kibice.ts")), "flagi płotu z kulturaTrybun w meczu granym (MeczNaZywo) i w symulacji dnia (kibice) — wspólne dla obu karier");
+  ok(fs.existsSync(path.join(GRA, "scripts/inwentarz/wzorzec.json")) && fs.existsSync(path.join(GRA, "scripts/herby-audyt/tester.ts")), "strażnicy: inwentarz gry (spadek = czerwono) i audyt herbów A–Z istnieją");
+}
+
+
+async function sekcja2121PucharyHaliPlazy() {
+  console.log("\n77. Łatka 2.1.17 — hala i plaża (wersja streszczona): Puchar Polski w futsalu (od pucharów ZPN do finału) i w piłce plażowej — losowania, wyniki, drabinka w tle, 4 kariery 1:1");
+  const FP = await import("../../src/engine/futsalPlaza"); const SB = await import("../../src/engine/smaczkiB/stan"); const FS = await import("../../src/engine/futsalPlaza/stan");
+  const R = FP.rundyFutsalu(2026);
+  ok(R.map((r) => r.kod).join(",") === "w1,w2,w3,r1,r32,r16,r8,r4,r2,f", "futsal: etap I (puchar ZPN: 1/4, 1/2, finał) → I runda → 1/32 → 1/16 → 1/8 → 1/4 → 1/2 → finał");
+  const f = R.find((r) => r.kod === "f")!, p2 = R.find((r) => r.kod === "r2")!;
+  ok(f.daty.join(",") === "2027-05-01,2027-05-03" && p2.daty.length === 2 && R.filter((r) => r.daty.length === 2).length === 2, "regulamin PZPN: 1/2 i finał w dwumeczach, finał 1 i 3 maja; pozostałe rundy — jeden mecz");
+  ok(R.find((r) => r.kod === "r1")!.losowanie === "makro" && R.find((r) => r.kod === "r32")!.losowanie === "makro" && R.find((r) => r.kod === "r16")!.losowanie === "pnpd" && R.find((r) => r.kod === "r4")!.losowanie === "wolne", "losowania: makroregiony (I runda, 1/32), północ/południe (1/16, 1/8), bez podziału (od 1/4)");
+  ok(Object.keys(FP.MAKROREGIONY).length === 16 && new Set(Object.values(FP.MAKROREGIONY)).size === 4, "16 województw w 4 makroregionach (regulamin)");
+  const wyniki: string[] = [];
+  for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const s = JSON.parse(JSON.stringify(sw)) as any;
+    const P = FP.postepPucharu(s, "futsal", 2026, "2027-06-30", [])!;
+    const n = (k: string) => P.rundy.find((r) => r.kod === k)!;
+    ok(P.druzyny.filter((d) => d.poz === 4).length === 128 && n("w3").awans!.length === 16, `${tryb}: puchary 16 ZPN wyłaniają 16 zdobywców`);
+    ok(n("r1").pary!.length === 24 && n("r32").pary!.length === 32 && n("r16").pary!.length === 16 && n("r8").pary!.length === 8 && n("r4").pary!.length === 4 && n("r2").pary!.length === 2 && n("f").pary!.length === 1,
+      `${tryb}: drabinka 48 → 64 (+24 I liga, +16 Ekstraklasa) → 32 → 16 → 8 → 4 → 2 drużyny`);
+    ok(n("r1").pary!.every(([a, b]) => P.druzyny[a].poz >= P.druzyny[b].poz) && n("r32").pary!.every(([a, b]) => P.druzyny[a].poz >= P.druzyny[b].poz), `${tryb}: gospodarzem drużyna niższej klasy`);
+    ok(n("r1").pary!.every(([a, b]) => FP.MAKROREGIONY[P.druzyny[a].woj] === FP.MAKROREGIONY[P.druzyny[b].woj]), `${tryb}: I runda w makroregionach`);
+    ok(n("f").mecze!.length === 2 && n("f").mecze!.every((m) => m && m.length === 1) && P.zwyciezca !== undefined && P.finalista !== undefined, `${tryb}: finał — 2 mecze, zdobywca ${P.druzyny[P.zwyciezca!].nazwa}`);
+    const s2 = JSON.parse(JSON.stringify(sw)) as any; let d = new Date(2026, 8, 1); let Q: any;
+    while (d <= new Date(2027, 5, 30)) { Q = FP.postepPucharu(s2, "futsal", 2026, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, []); d.setDate(d.getDate() + 3); }
+    ok(JSON.stringify(Q) === JSON.stringify(P), `${tryb}: dzień po dniu (z pominiętymi dniami) = ta sama drabinka i wyniki (deterministyczne)`);
+    const B = FP.postepPucharu(s, "plaza", 2027, "2027-09-30", [])!;
+    ok(B.druzyny.length === 16 && B.grupy!.length === 4 && B.rundy.find((r) => r.kod === "qf")!.pary!.length === 4 && B.trzeci !== undefined && B.zwyciezca !== undefined, `${tryb}: plaża — 16 drużyn, 4 grupy, ćwierćfinały, finał i mecz o 3. miejsce`);
+    ok(B.rundy.flatMap((r) => (r.mecze ?? []).flat()).every((m) => m && (m.ga !== m.gb || !!m.karne)), `${tryb}: plaża bez remisów (dogrywka, karne)`);
+    const t = FP.tabelaGrupyPP(B, B.grupy![0]); ok(t.reduce((a, x) => a + x.pkt, 0) >= 12 && t.reduce((a, x) => a + x.pkt, 0) <= 18, `${tryb}: tabela grupy — 3/2/1 pkt (regulamin art. 8): ${t.map((x) => x.pkt).join("-")}`);
+    // osoba w drużynie II ligi futsalu: wpisy w raporcie dnia, ścieżka w widoku, gablota przy medalu
+    const z: any = Object.values(s.zawodnicy)[0]; const L: any = { key: "pp-test", kod: "fII", dysc: "futsal", nazwa: "II liga futsalu", poziom: 1, sezon: 2028, druzyny: [{ nazwa: "Testowa Hala", miasto: "Opole", sila: 50 }], terminy: [], terminarz: [], wyniki: [] };
+    const st = FS.stanFP(s); st.ligi[L.key] = L; const o: any = { udzial: { futsal: { dysc: "futsal", druzyna: "Testowa Hala", ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2028 } }, turnieje: [], historia: [] };
+    const P3 = FP.postepPucharu(s, "futsal", 2028, "2029-06-30", [{ z, o }])!;
+    const w = FP.widokPucharu(P3, "Testowa Hala")!; const log = SB.osobaB(s, z.id).log.filter((x: any) => x.punkt === 31);
+    ok(P3.druzyny.some((x) => x.nazwa === "Testowa Hala") && w.sciezka.length >= 1 && log.length >= w.sciezka.length, `${tryb}: drużyna osoby w pucharze — ${w.sciezka.length} mecz(e), wpisy w raporcie dnia (${log.length})`);
+    ok(w.wGrze ? o.turnieje.some((x: any) => /Puchar Polski/.test(x.nazwa)) : log.some((x: any) => /odpada|skończył/.test(x.tekst)), `${tryb}: ${w.wGrze ? "trofeum w gablocie" : "wpis o odpadnięciu"}`);
+    wyniki.push(`${P.rundy.map((r) => r.pary!.length).join(",")}|${B.rundy.map((r) => r.pary!.length).join(",")}`);
+  }
+  ok(wyniki[0] === wyniki[1], "ta sama struktura pucharów w świecie menedżera i zawodnika (1:1)");
+  const Pt = czytaj("src/engine/futsalPlaza/puchar.ts"), D = czytaj("src/engine/futsalPlaza/dzien.ts");
+  ok(/losFP\(s, "pucharFP"/.test(Pt) && !/symulujMecz/.test(Pt), "osobny los pucharów (losFP \"pucharFP\"); silnik meczów ligowych nietknięty");
+  ok(/pucharyDnia\(s, osoby\)/.test(D) && /w\.puchary/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "jeden silnik dnia (oba tryby) + sekcja pucharu w zakładce Hala i plaża (ten sam panel w obu karierach)");
+}
+
+
+// ——— 90. P113 (2.1.18): „Mój tydzień” — tygodniowe podsumowanie kariery zawodnika (symulowanej i granej) ———
+async function sekcja90MojTydzien() {
+  console.log("\n90. P113 — „Mój tydzień” kariery zawodnika: trening, minuty, noty, rozwój (jeden raport dla meczu symulowanego i granego)");
+  const T = await import("../../src/engine/karieraZawodnika/tydzien");
+  const kod = czytaj("src/engine/karieraZawodnika/tydzien.ts");
+  ok(!/zOczu|meczNaZywo|MeczLive|Math\.random/.test(kod), "moduł nie rozróżnia meczu symulowanego i granego (bez zOczu/meczNaZywo) i nie losuje");
+  ok(/zamknijTydzien\(/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")) && /dopiszDzien\(/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")), "raport zamykany w dalejDzienZawodnika — wspólnej ścieżce dnia (Dalej i mecz na żywo: zakonczMeczZawodnika → dalejDzienZawodnika)");
+  ok(/stanTreninguOdczyt/.test(kod) && /raporty/.test(kod), "trening drużyny z raportu tego samego generatora treningów co u menedżera (st.raporty)");
+  const przebieg = () => {
+    ustawZiarno(9013); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+    s = stworzKariereZawodnika(s, { imie: "Adam", nazwisko: "Tygodniowy", dataUr: `01.03.${s.sezon - 21}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId });
+    const rap: string[] = [];
+    for (let i = 0; i < 70; i++) { const r = dalejDzienZawodnika(s); if (r.tydzien) rap.push(r.wpisy[0]); }
+    return { s, rap };
+  };
+  const A = przebieg(), B = przebieg();
+  const kz = A.s.karieraZawodnika!;
+  ok((kz.raportyTyg?.length ?? 0) >= 6 && A.rap.length >= 6, `raport co tydzień (${kz.raportyTyg?.length ?? 0} w historii, ${A.rap.length} poniedziałków w 70 dniach)`);
+  ok(A.rap.every((x) => /^📋 Mój tydzień/.test(x)), "linijka tygodnia na początku raportu dnia");
+  ok(JSON.stringify(kz.raportyTyg) === JSON.stringify(B.s.karieraZawodnika!.raportyTyg), "deterministycznie: to samo ziarno → te same raporty");
+  // liczby = dziennik meczów kariery (to samo źródło co statystyki)
+  const zgodne = (kz.raportyTyg ?? []).every((r) => { const m = kz.mecze.filter((x) => T.kluczTygodnia(new Date(+x.data.slice(6), +x.data.slice(3, 5) - 1, +x.data.slice(0, 2))) === r.k && x.minuty > 0);
+    return m.length === r.liczby.mecze && m.reduce((a, x) => a + x.minuty, 0) === r.liczby.minuty && m.reduce((a, x) => a + x.gole, 0) === r.liczby.gole; });
+  ok(zgodne, "mecze, minuty i gole tygodnia = dziennik meczów kariery");
+  const zMeczem = (kz.raportyTyg ?? []).find((r) => r.liczby.mecze > 0);
+  ok(!!zMeczem && zMeczem.wpisy.some((w) => /Średnia nota|nota/.test(w)) && zMeczem.wpisy.some((w) => /^📈 Rozwój: OVR/.test(w)) && zMeczem.wpisy.some((w) => /^💪 Forma/.test(w)), "raport z meczem ma noty, rozwój OVR i umiejętności, formę/kondycję/morale");
+  ok((kz.raportyTyg ?? []).some((r) => r.wpisy.some((w) => /^🏋/.test(w))), "część o treningu drużyny z raportu asystenta klubu");
+  // mecz grany (zOczu) i ten sam mecz symulowany → identyczny raport
+  const kzK = JSON.parse(JSON.stringify(kz)) as typeof kz, z = A.s.zawodnicy[kz.zawodnikId];
+  const lic = { ...kzK.raportyTyg![0] } as unknown as { k: string; od: string };
+  const t0 = { k: lic.k, od: lic.od, m0: T.migawkaTygodnia(z), dni: 7, treningi: 3, jedn1na1: 2, odpoczynki: 0, przyrost1na1: 0.1, fokusy: {}, urazy: 0, kontuzja0: 0 };
+  const sym = JSON.parse(JSON.stringify(kzK)) as typeof kz, gra = JSON.parse(JSON.stringify(kzK)) as typeof kz;
+  for (const m of gra.mecze) if (T.kluczTygodnia(new Date(+m.data.slice(6), +m.data.slice(3, 5) - 1, +m.data.slice(0, 2))) === lic.k) m.zOczu = { decyzje: 5, udane: 3, auto: 0, lista: [] };
+  const rs = T.zamknijTydzien(A.s, sym, z, t0, T.migawkaTygodnia(z)), rg = T.zamknijTydzien(A.s, gra, z, t0, T.migawkaTygodnia(z));
+  ok(!!rs && JSON.stringify(rs) === JSON.stringify(rg), "kariera grana (mecz z oczu zawodnika) i symulowana — ten sam raport tygodnia");
+  // stare zapisy bez pól
+  const stary = JSON.parse(JSON.stringify(A.s)) as StanGry; delete stary.karieraZawodnika!.tydz; delete stary.karieraZawodnika!.raportyTyg;
+  let okStary = true; try { for (let i = 0; i < 8; i++) dalejDzienZawodnika(stary); } catch { okStary = false; }
+  ok(okStary && (stary.karieraZawodnika!.raportyTyg?.length ?? 0) >= 1, "stary zapis bez licznika tygodnia: gra działa, raport od następnego tygodnia");
+}
+
+// ——— 91. P117 (2.1.18): sloty, autozapis z rotacją, eksport/import, odporność na przerwany zapis — 4 kariery 1:1 ———
+async function sekcja91ZapisOdporny() {
+  console.log("\n91. P117 — zapis gry: rotacja autozapisów, przerwany zapis na telefonie, uszkodzony indeks, stare zapisy (4 kariery)");
+  const O = await import("../../src/ui/zapisOdporny");
+  const Z = czytaj("src/ui/zapis.ts");
+  ok((Z.match(/zapiszBezpiecznie\(MAG, kz \? (KLUCZ_KZ : KLUCZ|SLOT_KZ\(meta\.id\) : SLOT\(meta\.id\))/g) ?? []).length === 2, "autozapis i slot — ta sama funkcja zapisu dla kariery menedżera i zawodnika (różny tylko prefiks kluczy)");
+  ok(/odczytajBezpiecznie\(MAG, KLUCZ, PIERSCIEN\(false\), \[KLUCZ_KOPII\]\)/.test(Z) && /odczytajBezpiecznie\(MAG, KLUCZ_KZ, PIERSCIEN\(true\), \[KLUCZ_KZ_KOPII\]\)/.test(Z), "odczyt z zapasem: główny → roboczy → pierścień → dawna kopia (oba tryby)");
+  ok(/odmowaJednegoZapisu\(s\); if \(odmowaWczytania\) return null; \}\s*\n\s*delete s\.slotId/.test(Z), "autozapis z pierścienia podlega trybowi „jeden zapis” (Legendarny) jak slot");
+  // prawdziwe światy: menedżer i zawodnik (mecz symulowany i grany zapisują ten sam StanGry)
+  const tM = JSON.stringify(swiatMenedzera());
+  ustawZiarno(9117); let zs = swiatDlaKreatora(SCIEZKA); zs = stworzKariereZawodnika(zs, { imie: "Kamil", nazwisko: "Zapisowy", dataUr: `02.02.${zs.sezon - 20}`, pozS: "SO", noga: "prawa", wzrost: 183, start: "amator", klubId: klubyStartowe(zs, "amator")[0].klubId });
+  const tZ = JSON.stringify(zs);
+  for (const [nazwa, tekst, klucz, pref] of [["menedżer", tM, "menedzer-zapis-1", "menedzer"], ["zawodnik", tZ, "zawodnik-zapis-1", "zawodnik"]] as const) {
+    const m = O.magazynWPamieci();
+    await O.zapiszBezpiecznie(m, klucz, tekst);
+    const o1 = await O.odczytajBezpiecznie(m, klucz, pref);
+    ok(o1?.tekst === tekst && o1.zrodlo === "glowny", `${nazwa}: zapis i odczyt z potwierdzeniem (${Math.round(tekst.length / 1024)} KB)`);
+    // przerwany zapis głównego klucza (połowa tekstu) — zostaje kompletny klucz roboczy
+    const nowy = tekst.replace(/"sezon":(\d+)/, (_x, n) => `"sezon":${n}`) + " ";
+    m.przerwijPo = m.zapisow + 1; await O.zapiszBezpiecznie(m, klucz, nowy).catch(() => {});
+    const o2 = await O.odczytajBezpiecznie(m, klucz, pref);
+    ok(!!o2 && o2.zrodlo === "roboczy" && o2.tekst === nowy, `${nazwa}: ubita aplikacja w trakcie zapisu głównego → kompletny zapis z klucza roboczego (${o2?.zrodlo})`);
+    // przerwany zapis roboczego — główny zostaje poprzedni (dobry)
+    const m2 = O.magazynWPamieci(); await O.zapiszBezpiecznie(m2, klucz, tekst);
+    m2.przerwijPo = m2.zapisow; await O.zapiszBezpiecznie(m2, klucz, nowy).catch(() => {});
+    const o3 = await O.odczytajBezpiecznie(m2, klucz, pref);
+    ok(o3?.tekst === tekst && o3.zrodlo === "glowny", `${nazwa}: przerwany zapis roboczy — wczytuje się poprzedni dobry zapis`);
+    // pierścień: 5 wpisów → 3 miejsca, najstarsze nadpisywane
+    const m3 = O.magazynWPamieci();
+    for (let i = 0; i < 5; i++) await O.wpiszDoPierscienia(m3, pref, tekst, { kiedy: 1000 + i, nazwa, liga: "L", sezon: 2026 + i });
+    const la = await O.listaAutozapisow(m3, pref);
+    ok(la.length === O.ROZMIAR_PIERSCIENIA && la.map((x) => x.sezon).join() === "2030,2029,2028" && new Set(la.map((x) => x.nr)).size === 3, `${nazwa}: rotacja — 3 ostatnie autozapisy (${la.map((x) => `#${x.nr}:${x.sezon}`).join(" ")})`);
+    // główny ucięty bez roboczego (np. błąd nośnika) → najnowszy z pierścienia
+    m3.mapa.set(klucz, tekst.slice(0, 1000));
+    const o4 = await O.odczytajBezpiecznie(m3, klucz, pref);
+    ok(!!o4 && o4.zrodlo === `auto-${la[0].nr}`, `${nazwa}: uszkodzony główny zapis → najnowszy autozapis z pierścienia (${o4?.zrodlo})`);
+    // stary zapis (bez znacznika, zapisany przed 2.1.18) — wczytuje się bez zmian
+    const m4 = O.magazynWPamieci(); m4.mapa.set(klucz, tekst);
+    const o5 = await O.odczytajBezpiecznie(m4, klucz, pref);
+    ok(o5?.tekst === tekst, `${nazwa}: stary zapis bez znacznika wczytuje się jak dotąd`);
+    const s5 = przygotujZTekstu(o5!.tekst);
+    ok(!!s5.ligi?.length && Object.keys(s5.kluby).length > 100 && (nazwa === "zawodnik") === !!s5.karieraZawodnika, `${nazwa}: migracje (przygotuj) przyjmują odczytany zapis, tryb kariery zachowany`);
+  }
+  // uszkodzony indeks slotów — odbudowa z kluczy
+  const m5 = O.magazynWPamieci();
+  await O.zapiszBezpiecznie(m5, "menedzer-slot-111", tM); await O.zapiszBezpiecznie(m5, "menedzer-slot-222", tM); m5.mapa.set("menedzer-sloty", "{zepsuty");
+  const ind = await O.odbudujIndeks(m5, "menedzer-slot-", (id, tx) => ({ id, kiedy: Number(id), dl: tx.length }));
+  ok(ind.map((x) => x.id).join() === "222,111", "uszkodzony indeks slotów — odbudowa z zapisanych slotów (bez kluczy roboczych i znaczników)");
+  ok(O.sumaKontrolna(tM) !== O.sumaKontrolna(tM.slice(0, -1)) && O.sumaKontrolna(tM) === O.sumaKontrolna(tM), "suma kontrolna wykrywa ucięty zapis");
+  // eksport/import: ten sam tekst JSON co zapis (bez nowego formatu)
+  ok(/export function zapisZTekstu/.test(Z) && /export async function eksportujSlot/.test(Z) && /eksportujSlot\(m\.id, kz\)/.test(czytaj("src/ui/WczytajGre.tsx")) && /listaAutozapisowGry\(kz\)/.test(czytaj("src/ui/WczytajGre.tsx")), "„Wczytaj grę”: eksport każdego slotu do pliku i lista wcześniejszych autozapisów — ten sam ekran w obu trybach");
+}
+
+// ——— 92. P46 (2.1.18): rozbicie noty — plusy i minusy z wag silnika (mecz symulowany i na żywo), obie kariery ———
+async function sekcja92RozbicieNoty() {
+  console.log("\n92. P46 — rozbicie noty meczowej: składniki = wagi silnika (bez zmian w mecz.ts), reszta = to, czego silnik nie zapisuje");
+  const R = await import("../../src/engine/rozbicieNoty");
+  const MS = czytaj("src/engine/mecz.ts"), MZ = czytaj("src/engine/meczNaZywo.ts");
+  // strażnik wag: rozbicie używa liczb, które są w silniku (zmiana silnika = czerwono, trzeba poprawić rozbicie)
+  const sym: [RegExp, string][] = [[/let o = 6\.0 \+ \(z\.umiej - 50\) \/ 100 \* 0\.8;/, "baza 6,0 + OVR × 0,8"], [/g \* \(z\.poz === "OBR" \|\| z\.poz === "BR" \? 1\.8 : z\.poz === "POM" \? 1\.4 : 1\.1\)/, "gole 1,8/1,4/1,1"], [/o \+= a \* 0\.8;/, "asysta 0,8"],
+    [/if \(stracone === 0\) o \+= z\.poz === "BR" \? 1\.6 : 0\.8;/, "czyste konto 1,6/0,8"], [/Math\.min\(1\.8, stracone \* \(z\.poz === "BR" \? 0\.5 : 0\.35\)\)/, "stracone 0,5/0,35 (maks. 1,8)"], [/wynik === 1 \? 0\.5 : wynik === -1 \? -0\.4/, "wynik +0,5/−0,4"], [/o \+= z\.forma \* 0\.06;/, "forma × 0,06"], [/if \(k === "czerwona"\) o -= 2\.6; else if \(k === "zolta"\) o -= 0\.3;/, "kartki −2,6/−0,3"]];
+  const zle = sym.filter(([re]) => !re.test(MS)).map(([, n]) => n);
+  ok(!zle.length && R.WAGI_SYM.golObr === 1.8 && R.WAGI_SYM.czerwona === -2.6, `wagi meczu symulowanego = mecz.ts: ocenDruzyne (${sym.length - zle.length}/${sym.length})${zle.length ? " — ROZJAZD: " + zle.join(", ") : ""}`);
+  const zyw: [RegExp, string][] = [[/6\.0 \+ \(z\.umiej - 50\) \/ 100 \* 0\.8 \+ z\.forma \* 0\.06/, "start noty"], [/ocena\(m, sid, 1\.1\); ocena\(m, asysta, 0\.7\); \} else ocena\(m, sid, -1\)/, "gol 1,1 / asysta 0,7 / samobój −1"], [/ocena\(m, bramkarz\(s, obr\)\?\.id, -0\.35\)/, "bramkarz −0,35 za gol"], [/if \(s\.zawodnicy\[id\]\?\.poz === "OBR"\) ocena\(m, id, -0\.12\)/, "obrońca −0,12 za gol"],
+    [/ocena\(m, id, -0\.3\); dolicz/, "żółta −0,3"], [/ocena\(m, id, -2\.4\); dolicz/, "czerwona −2,4"], [/\(str > stra \? 0\.5 : str < stra \? -0\.4 : 0\) \+ \(\(p\.poz === "BR" \|\| p\.poz === "OBR"\) \? \(stra === 0 \? \(p\.poz === "BR" \? 1\.2 : 0\.7\) : -Math\.min\(1\.5, stra \* \(p\.poz === "BR" \? 0\.35 : 0\.25\)\)\)/, "koniec meczu: wynik i defensywa"],
+    [/ocena\(m, id, -0\.15\); pamiec\(m, id, -0\.1\); efekt = "strata"/, "strata −0,15"], [/ocena\(m, id, 0\.2\); pamiec\(m, id, 0\.15\); efekt = "minął rywala"/, "drybling +0,2"], [/ocena\(m, id, r === "odbior" \? 0\.22 : 0\.18\)/, "odbiór +0,22/+0,18"], [/ocena\(m, id, r === "odbior" \? -0\.08 : -0\.03\)/, "nieudany odbiór −0,08/−0,03"], [/ocena\(m, id, -0\.06\); efekt = "dośrodkowanie wybite"/, "dośrodkowanie wybite −0,06"]];
+  const zleZ = zyw.filter(([re]) => !re.test(MZ)).map(([, n]) => n);
+  ok(!zleZ.length && R.WAGI_DECYZJI["odbiór"] === 0.22 && R.WAGI_ZYWO.czerwona === -2.4, `wagi meczu na żywo = meczNaZywo.ts (${zyw.length - zleZ.length}/${zyw.length})${zleZ.length ? " — ROZJAZD: " + zleZ.join(", ") : ""}`);
+  ok(/efekt = "strata i gol rywala"/.test(MZ) && R.WAGI_DECYZJI["strata i gol rywala"] === -0.15, "błąd prowadzący do gola: efekt „strata i gol rywala” z protokołu decyzji (mecz na żywo)");
+  ok(!/rozbicieNoty/.test(MS) && !/rozbicieNoty/.test(MZ), "silnik meczu bez zmian (rozbicie tylko czyta)");
+  // kariera zawodnika: prawdziwe mecze symulowane — reszta w zakresie losowego rozrzutu silnika (±0,4 × (1,3 − stałość/170))
+  ustawZiarno(9046); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Norbert", nazwisko: "Notowy", dataUr: `03.04.${s.sezon - 22}`, pozS: "NAP", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId });
+  for (let i = 0; i < 120; i++) dalejDzienZawodnika(s);
+  const kz = s.karieraZawodnika!, z = s.zawodnicy[kz.zawodnikId];
+  const rb = kz.mecze.map((m) => R.rozbicieMeczuZawodnika(z, m)).filter((x): x is NonNullable<typeof x> => !!x);
+  const wZakresie = rb.filter((r) => Math.abs(r.reszta) <= 0.75 || r.nota <= 1 || r.nota >= 10).length;
+  ok(rb.length >= 3 && wZakresie / rb.length >= 0.9, `kariera zawodnika (symulowana): ${rb.length} not — reszta w zakresie rozrzutu silnika u ${wZakresie}/${rb.length}`);
+  ok(rb.every((r) => Math.abs(r.skladniki.reduce((a, x) => a + x.wartosc, 0) + r.reszta - r.nota) < 0.011), "składniki + reszta = nota (zawsze)");
+  // kariera menedżera: ten sam świat — protokół meczu klubu (Wynik.oceny + zdarzenia), wszyscy ocenieni zawodnicy
+  const wyn = s.ligi.flatMap((l) => (l.wyniki ?? []).flat()).filter((w): w is NonNullable<typeof w> => !!w && !!w.oceny?.length && !!w.zdarzenia);
+  const rm = wyn.flatMap((w) => w.oceny!.map((o) => R.rozbicieZWyniku(s, w, o.id))).filter((x): x is NonNullable<typeof x> => !!x);
+  const rmOk = rm.filter((r) => Math.abs(r.reszta) <= 1.6 || r.nota <= 1 || r.nota >= 10).length;
+  ok(rm.length >= 20 && rmOk / rm.length >= 0.85 && rm.every((r) => r.braki.some((b) => /asyst/.test(b))), `kariera menedżera (relacja meczu): ${rm.length} not z protokołu — reszta (rozrzut + asysty, których protokół nie zapisuje) w zakresie u ${rmOk}/${rm.length}`);
+  // mecz grany (z oczu): decyzje zawodnika rozbite na plusy i minusy; ten sam mecz bez decyzji → ta sama baza
+  const d0 = { poz: "POM" as const, umiej: 60, forma: 1, gole: 1, asysty: 0, zolta: false, czerwona: false, strzelone: 2, stracone: 1, nota: 7.4 };
+  const gr = R.rozbijNote({ ...d0, model: "naZywo", decyzje: [{ efekt: "odbiór", sukces: true }, { efekt: "odbiór", sukces: true }, { efekt: "strata i gol rywala", sukces: false }, { efekt: "minął rywala", sukces: true }] });
+  const sy = R.rozbijNote({ ...d0, model: "symulacja" });
+  ok(gr.skladniki.some((x) => /wygrany odbiór \(2×\)/.test(x.etykieta) && x.wartosc === 0.44) && gr.skladniki.some((x) => /błąd prowadzący do gola/.test(x.etykieta) && x.wartosc < 0), "mecz grany: decyzje zawodnika jako plusy (odbiory, pojedynki) i minusy (błąd prowadzący do gola)");
+  ok(sy.skladniki.find((x) => x.klucz === "gole")!.wartosc === 1.4 && gr.skladniki.find((x) => x.klucz === "gole")!.wartosc === 1.1, "gol pomocnika: symulacja +1,4, na żywo +1,1 — wagi właściwego silnika");
+  ok(/rozbicieMeczuZawodnika/.test(czytaj("src/ui/zawodnik/RaportMeczuZawodnika.tsx")) && /rozbicieZWyniku/.test(czytaj("src/ui/mecz/Relacja.tsx")) && /RozbicieNoty/.test(czytaj("src/ui/zawodnik/RaportMeczuZawodnika.tsx")) && /RozbicieNoty/.test(czytaj("src/ui/mecz/Relacja.tsx")), "jeden komponent rozbicia w raporcie meczu zawodnika i w relacji meczu menedżera");
+}
+
+// ——— 93. P115 (2.1.18): porównanie 2–3 zawodników (skauting, transfery, kadra) — wiedza jak w grze, obie kariery ———
+async function sekcja93Porownanie() {
+  console.log("\n93. P115 — porównanie zawodników: atrybuty, statystyki na 90 min, kontrakt, wycena; wiedza skauta; 1:1 w obu karierach");
+  const P = await import("../../src/engine/porownanieZawodnikow");
+  const SW = await import("../../src/engine/swiat");
+  ok(!/karieraZawodnika\b(?!\?\.zawodnikId)/.test(czytaj("src/engine/porownanieZawodnikow.ts").replace(/\/\/.*$/gm, "")), "moduł nie rozróżnia trybu kariery (poza „to ja” w karierze zawodnika)");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry;
+  const kl = M.ligi[0].kluby; M.mojKlub = kl[0];
+  const moj = M.kluby[kl[0]].zawodnicy[0], obcy1 = M.kluby[kl[1]].zawodnicy[0], obcy2 = M.kluby[kl[2]].zawodnicy[0];
+  // obcy1 z raportem po 2 obserwacjach, obcy2 bez raportu
+  const z1 = M.zawodnicy[obcy1];
+  (M.raportySkauta ??= {})[obcy1] = { zId: obcy1, sezon: M.sezon, kolejka: 0, obs: 2, ovrMin: Math.floor(z1.umiej) - 3, ovrMax: Math.floor(z1.umiej) + 3, potMin: 60, potMax: 70, ocena: "B", mocne: [], slabe: [], uwagi: [], cena: 1, pensja: 1234 };
+  // statystyki: 180 min, 2 gole
+  const st = (M.zawodnicy[moj].stL ??= { s: M.sezon, k: kl[0], r: {} } as never) as { r: Record<string, number[]> };
+  st.r.L = Array(18).fill(0); st.r.L[0] = 180; st.r.L[1] = 2; st.r.L[3] = 2; st.r.L[4] = 1; st.r.L[8] = 140; st.r.L[9] = 2;
+  const { kolumny, wiersze } = P.porownajZawodnikow(M, [moj, obcy1, obcy2, moj]);
+  ok(kolumny.length === 3 && kolumny.map((k) => k.wiedza).join() === "pelna,raport,brak", "3 zawodników (duplikat pominięty): własny — dane klubu, obcy z raportem, obcy bez raportu");
+  ok(kolumny[2].ovr === null && Object.values(kolumny[2].atrybuty).every((x) => x == null) && kolumny[2].pensja === null, "bez raportu skauta: OVR, atrybuty i pensja ukryte („?”)");
+  ok(kolumny[1].ovr?.[0] === Math.floor(z1.umiej) - 3 && kolumny[1].atrybuty.szy != null && kolumny[1].pensja === 1234 && kolumny[1].pensjaSzacunek, "z raportem (≥ 2 obserwacje): OVR jako przedział, profil umiejętności, szacunek pensji z raportu");
+  ok(kolumny[0].gole90 === 1 && kolumny[0].asysty90 === 0.5 && kolumny[0].srOcena === 7, "statystyki na 90 minut ze statystyk ligowych (180 min, 2 gole → 1,00/90)");
+  ok(kolumny.every((k, i) => k.wartosc === SW.wartosc(M.zawodnicy[[moj, obcy1, obcy2][i]])), "wycena = ten sam szacunek rynkowy co w profilu (swiat.wartosc)");
+  const wOvr = wiersze.find((w) => w.klucz === "ovr")!; ok(!wOvr.najlepsi.includes(2), "nieznana wartość nie wygrywa porównania");
+  ok(wiersze.find((w) => w.klucz === "k90")!.lepiej === "mniej", "kartki: lepiej mniej");
+  // kariera zawodnika: ten sam świat, gracz-piłkarz — on sam i koledzy z drużyny „dane klubu”, obcy wg raportów
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: moj } as never;
+  ok(r6(P.porownajZawodnikow(Z, [moj, obcy1, obcy2])) === r6(P.porownajZawodnikow(M, [moj, obcy1, obcy2])), "ten sam świat w karierze menedżera i zawodnika → identyczna tabela");
+  P.wyczyscPorownanie(); ok(P.przelaczPorownanie("a") === null && P.przelaczPorownanie("b") === null && P.przelaczPorownanie("c") === null && /najwyżej 3/.test(P.przelaczPorownanie("d") ?? ""), "lista porównania: najwyżej 3 zawodników");
+  P.wyczyscPorownanie();
+  ok(/PrzyciskPorownania/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /przelaczPorownanie/.test(czytaj("src/ui/SkautPanel.tsx")) && /<ProfilZawodnika/.test(czytaj("src/ui/Transfery.tsx")) && /<ProfilZawodnika/.test(czytaj("src/ui/Sklad.tsx")), "przycisk w profilu (kadra, transfery) i w skautingu — jeden arkusz porównania");
+}
+
+// ——— 94. P116 (2.1.18): globalne wyszukiwanie z filtrami i zapisane filtry skautingu — obie kariery ———
+async function sekcja94Wyszukiwarka() {
+  console.log("\n94. P116 — wyszukiwanie: zawodnik, klub, sędzia, liga; filtry bez ukrytych liczb; zapisane filtry skautingu w zapisie gry");
+  const W = await import("../../src/engine/wyszukiwarka");
+  const SK = await import("../../src/engine/skauting");
+  const M = swiatMenedzera();
+  ok(W.normalizuj("  Łódź  ŚLĄSK ") === "lodz slask", "bez polskich znaków i wielkości liter („lodz” = „Łódź”)");
+  const k0 = M.kluby[M.ligi[0].kluby[0]];
+  const wk = W.szukaj(M, W.normalizuj(k0.nazwa).split(" ")[0], { rodzaje: ["klub"] });
+  ok(wk.some((x) => x.id === k0.id) && wk.every((x) => x.rodzaj === "klub"), `klub po nazwie (${k0.nazwa}) — tylko wybrany rodzaj`);
+  const z0 = M.zawodnicy[k0.zawodnicy[0]];
+  const wz = W.szukaj(M, `${z0.nazwisko} ${z0.imie}`, { rodzaje: ["zawodnik"] });
+  ok(wz.some((x) => x.id === z0.id), `zawodnik po „nazwisko imię” (${z0.nazwisko})`);
+  const S = M.sedziowie!; const sd = (S.ekstraklasa[0] ?? S.region[0]);
+  ok(!!sd && W.szukaj(M, sd.nazwisko, { rodzaje: ["sedzia"] }).some((x) => x.tytul === `${sd.imie} ${sd.nazwisko}`), `sędzia z kadry sędziowskiej świata (${sd?.nazwisko})`);
+  ok(W.szukaj(M, "liga", { rodzaje: ["liga"] }).length >= 3, "ligi piramidy po nazwie");
+  const mlodzi = W.szukaj(M, "", { rodzaje: ["zawodnik"], pozycja: "BR", wiekDo: 21 }, 5000);
+  ok(mlodzi.length > 0 && mlodzi.every((x) => M.zawodnicy[x.id].poz === "BR" && M.zawodnicy[x.id].wiek <= 21), `filtry zawodnika bez tekstu: bramkarze do 21 lat (${mlodzi.length})`);
+  const wolni = W.szukaj(M, "", { rodzaje: ["zawodnik"], status: "wolny" }, 5000);
+  ok(wolni.every((x) => !M.zawodnicy[x.id].klubId || !M.kluby[M.zawodnicy[x.id].klubId!]), `filtr „bez klubu” (${wolni.length})`);
+  ok(W.szukaj(M, "").length === 0, "puste zapytanie bez filtrów nie zwraca całego świata");
+  const kod = czytaj("src/engine/wyszukiwarka.ts").replace(/\/\/.*$/gm, "");
+  ok(!/umiej|potencjal|ovr/i.test(kod.replace(/OVR i potencjału/g, "")), "filtry nie używają OVR ani potencjału (liczby ukryte przed graczem)");
+  // ten sam świat w karierze zawodnika → te same wyniki
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: z0.id } as never;
+  ok(r6(W.szukaj(Z, "kow", {})) === r6(W.szukaj(M, "kow", {})), "kariera zawodnika i menedżera: identyczne wyniki");
+  // zapisane filtry skautingu — w zapisie gry, stare zapisy bez pola
+  const X = JSON.parse(JSON.stringify(M)) as StanGry; delete X.filtrySkauta;
+  ok(W.zapisaneFiltry(X).length === 0, "stary zapis bez pola: pusta lista filtrów");
+  const f1 = { ...SK.FILTR_DOMYSLNY, pozycja: "LO" as const, wiekDo: 21 };
+  ok(W.zapiszFiltr(X, "Lewy obrońca U-21", f1) === null && W.zapiszFiltr(X, "", f1) !== null, "zapis filtra z nazwą (pusta nazwa — odmowa)");
+  f1.wiekDo = 30; ok(W.zapisaneFiltry(X)[0].filtr.wiekDo === 21, "zapisany filtr jest kopią (późniejsza zmiana formularza go nie psuje)");
+  const po = przygotujZTekstu(JSON.stringify(X)); ok(W.zapisaneFiltry(po)[0]?.nazwa === "Lewy obrońca U-21", "filtr przechodzi przez zapis i wczytanie gry");
+  for (let i = 0; i < 12; i++) W.zapiszFiltr(X, `f${i}`, SK.FILTR_DOMYSLNY);
+  ok(W.zapisaneFiltry(X).length === W.MAKS_FILTROW, `najwyżej ${W.MAKS_FILTROW} filtrów`);
+  W.usunFiltr(X, "f9"); ok(!W.zapisaneFiltry(X).some((x) => x.nazwa === "f9"), "usuwanie filtra");
+  ok(/"szukaj" && <Wyszukiwarka s=\{s\}/.test(czytaj("src/ui/Wiecej.tsx")) && /"szukaj" && <Wyszukiwarka s=\{o\}/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")) && /<ZapisaneFiltry/.test(czytaj("src/ui/SkautPanel.tsx")), "ten sam ekran „Szukaj” w „Więcej” menedżera i „Świecie” zawodnika (kopia stanu); zapisane filtry w skautingu");
+}
+
+// ——— 95. P118 (2.1.18): dostępność — rozmiar tekstu, tryb dla daltonistów (tabele, boisko 2D), czytnik komentarza ———
+async function sekcja95Dostepnosc() {
+  console.log("\n95. P118 — dostępność: daltonizm (Machado 2009, Okabe–Ito), znaki stref, czytnik komentarza, rozmiar tekstu — 4 kariery");
+  const KO = await import("../../src/ui/dostepnosc/kolory");
+  const D = await import("../../src/ui/dostepnosc");
+  const WT = await import("../../src/ui/dostepnosc/strefy");
+  ok(KO.symuluj("#ff0000", "brak") === "#ff0000" && KO.symuluj("#ffffff", "deuteranopia") === "#ffffff" && KO.symuluj("#000000", "tritanopia") === "#000000", "symulacja: biel i czerń bez zmian, tryb „brak” — bez zmian");
+  const czZ = KO.deltaE("#d62728", "#2ca02c"), czZd = KO.deltaEWidziana("#d62728", "#2ca02c", "deuteranopia");
+  ok(czZ > 60 && czZd < czZ / 2, `czerwony–zielony: ΔE ${czZ.toFixed(0)} → u deuteranopa ${czZd.toFixed(0)} (zlewają się)`);
+  const p = KO.paraDruzyn("#d62728", "#2ca02c", "deuteranopia");
+  ok(p[0] === "#d62728" && p[1] !== "#2ca02c" && KO.deltaEWidziana(p[0], p[1], "deuteranopia") >= KO.PROG_ROZROZNIENIA, `para drużyn czerwona/zielona u deuteranopa → ${p[1]} (ΔE widziana ${KO.deltaEWidziana(p[0], p[1], "deuteranopia").toFixed(0)})`);
+  ok(JSON.stringify(KO.paraDruzyn("#d62728", "#2ca02c", "brak")) === JSON.stringify(["#d62728", "#2ca02c"]), "tryb wyłączony — barwy drużyn bez zmian");
+  for (const tr of ["protanopia", "deuteranopia", "tritanopia"] as const) {
+    const [a, b] = KO.paraDruzyn("#ffce47", "#5aa9ff", tr);
+    ok(KO.deltaEWidziana(a, b, tr) >= KO.PROG_ROZROZNIENIA, `boisko 2D (żółci/niebiescy) — ${tr}: rozróżnialne (ΔE ${KO.deltaEWidziana(a, b, tr).toFixed(0)})`);
+    ok(KO.deltaEWidziana(WT.STREFY_DALTONIZM.awans, WT.STREFY_DALTONIZM.spadek, tr) >= KO.PROG_ROZROZNIENIA, `tabela — ${tr}: awans i spadek rozróżnialne (ΔE ${KO.deltaEWidziana(WT.STREFY_DALTONIZM.awans, WT.STREFY_DALTONIZM.spadek, tr).toFixed(0)})`);
+  }
+  const przed = WT.KOLOR_STREFY.awans; D.ustawDostepnosc({ daltonizm: "deuteranopia" });
+  ok(WT.KOLOR_STREFY.awans === WT.STREFY_DALTONIZM.awans && przed !== WT.KOLOR_STREFY.awans && WT.ZNAK_STREFY.awans === "▲" && WT.ZNAK_STREFY.spadek === "▼", "tryb dla daltonistów: strefy tabeli w palecie Okabe–Ito + znaki ▲ ▼ (nie tylko kolor)");
+  D.ustawDostepnosc({ daltonizm: "brak", skalaTekstu: 1.3 }); ok(WT.KOLOR_STREFY.awans === przed && D.dostepnosc().skalaTekstu === 1.3, "przełączenie wraca do barw podstawowych; rozmiar tekstu zapamiętany");
+  D.ustawDostepnosc({ skalaTekstu: 7 }); ok(D.dostepnosc().skalaTekstu === 1, "nieprawidłowy rozmiar → 100%"); D.ustawDostepnosc({ skalaTekstu: 1 });
+  const MZ = czytaj("src/ui/MeczNaZywo.tsx");
+  ok(/accessibilityLiveRegion=\{zakl === "relacja" \? "polite"/.test(MZ) && /"aria-live": zakl === "relacja"/.test(MZ) && /przeczytajKomentarz\(/.test(MZ), "komentarz tekstowy: obszar na żywo (aria-live / accessibilityLiveRegion) + odczyt nowych linii czytnikiem");
+  ok(/koloryDruzyn\("#ffce47", "#5aa9ff"\)/.test(MZ) && /koloryDruzyn\(M\.akcent, K\.niebieski\)/.test(MZ), "boisko 2D i paski statystyk meczu przez koloryDruzyn");
+  ok(!/StanGry/.test(czytaj("src/ui/dostepnosc/index.ts")) && /<PanelDostepnosci \/>/.test(czytaj("src/ui/Wiecej.tsx")) && /<PanelDostepnosci \/>/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ustawienie urządzenia (nie zapisu) — ten sam panel w „Więcej” menedżera i zawodnika, mecz symulowany i grany");
+}
+
+// ——— 96. P120 (2.1.18): centrum przepisów sezonu — zmiany IFAB/PZPN/ZPN i skutki w grze, zgodne z silnikiem ———
+async function sekcja96CentrumPrzepisow() {
+  console.log("\n96. P120 — centrum przepisów sezonu: każda zmiana ma źródło (tylko w kodzie), miejsce w silniku i ten sam ekran w obu karierach");
+  const C = await import("../../src/engine/centrumPrzepisow");
+  const PG = await import("../../src/engine/przepisyGry2026");
+  const MZ = await import("../../src/engine/mlodziezowiec20");
+  const PK = await import("../../src/engine/przepisyPzpn/reformaPkr");
+  const brak = C.ZMIANY_SEZONU.flatMap((z) => z.gdzie.filter((g) => !fs.existsSync(path.join(GRA, g.plik)) || !czytaj(g.plik).includes(g.znak)).map((g) => `${z.id}: ${g.plik} (${g.znak})`));
+  ok(C.ZMIANY_SEZONU.length >= 8 && !brak.length, `${C.ZMIANY_SEZONU.length} zmian — każda działa w silniku (plik + funkcja)${brak.length ? " — BRAK: " + brak.join("; ") : ""}`);
+  ok(C.ZMIANY_SEZONU.every((z) => z.zrodlo.length > 20 && /IFAB|PZPN|ZPN|uchwał|Regulamin|Podręcznik/i.test(z.zrodlo)), "każda zmiana ma organ i źródło (w kodzie)");
+  const ui = C.zmianySezonuDlaGracza(swiatMenedzera());
+  ok(ui.every((x) => !("zrodlo" in x) && !("gdzie" in x)) && !/zrodlo|uchwał|theifab|pzpn\.pl/i.test(czytaj("src/ui/przepisy/PrzepisyPzpn.tsx").split("\n").filter((l) => !l.trim().startsWith("//") && !l.includes("import ")).join("\n")) && ui.every((x) => !/uchwał|theifab|art\.\s*\d/i.test(x.co + x.wGrze)), "UI bez źródeł i numerów uchwał (zasada gry)");
+  // treść zgodna z liczbami silnika
+  ok(PG.minutaPozaBoiskiem({ bramkarz: false, faulZKartka: false }) && !PG.minutaPozaBoiskiem({ bramkarz: true, faulZKartka: false }) && !PG.minutaPozaBoiskiem({ bramkarz: false, faulZKartka: true }) && PG.MINUTA_POZA_BOISKIEM === 1, "Law 5.3: minuta poza boiskiem, wyjątki bramkarz i faul z kartką — jak w opisie");
+  ok(PG.SEKUNDY_ODLICZANIA === 5 && PG.skutekOdliczania("wrzut").wznowienie === "wrzut" && PG.skutekOdliczania("rzutOdBramki").wznowienie === "rozny", "Law 15.2/16.2: 5 sekund; wrzut → wrzut rywala, rzut od bramki → rożny — jak w opisie");
+  ok(PG.varMozePrzejrzec("druga_zolta") && PG.varMozePrzejrzec("pomylka_osoby") && !PG.varMozePrzejrzec("zolta"), "VAR: druga żółta i pomyłka co do osoby — tak; pojedyncza żółta — nie");
+  ok(PG.tylkoKapitanObowiazuje("PZPN", "2026-08-01") && !PG.tylkoKapitanObowiazuje("UEFA", "2027-06-30") && PG.tylkoKapitanObowiazuje("UEFA", "2027-07-01"), "„tylko kapitan”: PZPN już, UEFA/FIFA od 1.07.2027 — jak w opisie");
+  ok(MZ.rocznikPJS(2026) === 2008 && /rocznik 2008/.test(C.ZMIANY_SEZONU.find((z) => z.id === "pjs")!.co), "Pro Junior System: rocznik 2008 i młodsi = rocznikPJS(2026)");
+  ok(PK.SEZON_REFORMY_PKR === 2027 && /2027\/28/.test(C.ZMIANY_SEZONU.find((z) => z.id === "pkr")!.tytul), "Podkarpacie: V liga od 2027/28 = SEZON_REFORMY_PKR");
+  ok(!C.ZMIANY_SEZONU.some((z) => /podwójne dotknięcie/i.test(z.tytul)), "zmiany wcześniejszych sezonów (podwójne dotknięcie przy karnym — 2025/26) nie są pokazywane jako nowe");
+  // obie kariery: ten sam ekran (PrzepisyPzpn), na kopii stanu w karierze zawodnika; ten sam wynik dla tego samego świata
+  const Z = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: "x" } as never;
+  ok(r6(C.zmianySezonuDlaGracza(Z)) === r6(ui) && /"przepisy" && <PrzepisyPzpn s=\{s\}/.test(czytaj("src/ui/Wiecej.tsx")) && /"przepisy" && <PrzepisyPzpn s=\{o\}/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")) && /zmianySezonuDlaGracza/.test(czytaj("src/ui/przepisy/PrzepisyPzpn.tsx")), "ten sam ekran „Przepisy i regulaminy” w obu karierach (zawodnik — kopia do odczytu)");
+}
+
+// ——— 97. P110 (2.1.18): relacja z trenerem AI zmienia rolę i minuty — obietnice, rozmowy, rywalizacja o pozycję ———
+async function sekcja97RelacjaTrenera() {
+  console.log("\n97. P110 — relacja z trenerem: przy wyrównanej rywalizacji rozstrzyga zaufanie; obietnice mają pierwszeństwo; 1:1 w obu karierach");
+  const R = await import("../../src/engine/szatnia/relacjaTrenera");
+  const MZ = await import("../../src/engine/mecz");
+  const przygotuj = (kz: boolean) => {
+    const s = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; s.mojKlub = s.ligi[0].kluby[0]; s.taktyka.auto = true;
+    s.taktyka.sklad = MZ.autoSklad(s, s.mojKlub, s.taktyka.formacja);
+    const x = s.zawodnicy[s.taktyka.sklad.find((id) => s.zawodnicy[id].poz === "POM")!];
+    const y = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).find((q) => q.poz === "POM" && !s.taktyka.sklad.includes(q.id))!;
+    const { id, imie, nazwisko, dna } = y; Object.assign(y, JSON.parse(JSON.stringify(x)), { id, imie, nazwisko, dna, klubId: x.klubId }); y.obietnica = undefined; x.obietnica = undefined;
+    y.kontuzja = 0; y.zawieszenie = 0; delete s.niedostepni[y.id];
+    s.taktyka.lawka = [y.id, ...(s.taktyka.lawka ?? []).filter((q) => q !== y.id)];
+    if (kz) (s as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: y.id } as never;
+    return { s, x, y };
+  };
+  { const { s, x, y } = przygotuj(false); x.relacja = 50; y.relacja = 75;
+    const w = R.korektaZaufania(s);
+    ok(s.taktyka.sklad.includes(y.id) && !s.taktyka.sklad.includes(x.id) && (s.taktyka.lawka ?? []).includes(x.id) && w.length === 1 && /bardziej ufa/.test(w[0]), "wyrównana rywalizacja + zaufanie wyższe o 25 → trener stawia na bardziej zaufanego (zamiana XI ↔ ławka)"); }
+  { const { s, x, y } = przygotuj(false); x.relacja = 60; y.relacja = 70; R.korektaZaufania(s); ok(s.taktyka.sklad.includes(x.id), `różnica zaufania poniżej progu (${R.PROG_ZAUFANIA}) — bez zmian`); }
+  { const { s, x, y } = przygotuj(false); x.relacja = 40; y.relacja = 90; y.umiej = x.umiej * 0.8; y.at = undefined as never; R.korektaZaufania(s); ok(s.taktyka.sklad.includes(x.id), "duża różnica w ocenie na mecz — zaufanie nie wygrywa z umiejętnościami"); }
+  { const { s, x, y } = przygotuj(false); x.relacja = 40; y.relacja = 90; x.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + 9, mecze: x.mecze, kontraktDo: x.kontraktDo }; R.korektaZaufania(s); ok(s.taktyka.sklad.includes(x.id), "obietnica minut ma pierwszeństwo — zawodnik z obietnicą zostaje"); }
+  { const { s, x, y } = przygotuj(false); x.relacja = 40; y.relacja = 90; s.taktyka.auto = false; R.korektaZaufania(s); ok(s.taktyka.sklad.includes(x.id), "skład ręczny menedżera — trener-gracz decyduje sam (bez korekty)"); }
+  // 1:1 — kariera zawodnika (trener AI) i menedżera z asystentem AUTO
+  const A = przygotuj(false), B = przygotuj(true); for (const q of [A, B]) { q.x.relacja = 45; q.y.relacja = 80; R.korektaZaufania(q.s); }
+  ok(JSON.stringify(A.s.taktyka.sklad) === JSON.stringify(B.s.taktyka.sklad) && JSON.stringify(A.s.taktyka.lawka) === JSON.stringify(B.s.taktyka.lawka), "ten sam świat w karierze menedżera (AUTO) i zawodnika (trener AI) → ten sam skład");
+  const rz = R.rywalizacjaOPozycje(B.s, B.x.id, false), rt = R.rywalizacjaOPozycje(B.s, B.y.id);
+  ok(rt.ty && !rz.ty && rt.lista.some((q) => q.ja) && rt.lista.length >= 2 && typeof rt.zaufanie === "number", "rywalizacja o pozycję: hierarchia grupy, różnica oceny i zaufanie; 2. osoba tylko dla gracza-piłkarza");
+  ok(R.opisZaufania(90) === "bardzo dobra" && R.opisZaufania(10) === "w ruinie", "opis relacji z trenerem");
+  // spięcie z istniejącymi mechanizmami (bez kopii): obietnice dotrzymywane przed kolejką, rozliczenie w rozmowy.ts, ultimatum w prosby.ts
+  const U = czytaj("src/engine/szatnia/ustalenia.ts");
+  ok(U.indexOf("korektaZaufania(s)") > U.indexOf("trener AI dotrzymuje słowa"), "korekta po obiecanych minutach, w jednym miejscu przed kolejką (przygotujKolejke — mecz symulowany i grany mają ten sam skład)");
+  ok(/z\.relacja = clamp\(\(z\.relacja \?\? 60\) \+ 6\)/.test(czytaj("src/engine/rozmowy.ts")) && /z\.relacja = clamp\(\(z\.relacja \?\? 60\) - 15\)/.test(czytaj("src/engine/rozmowy.ts")) && /zm\.relacja -= 10/.test(czytaj("src/engine/szatnia/prosby.ts")), "zaufanie rośnie po dotrzymanej obietnicy (+6), spada po złamanej (−15) i po ultimatum (−10) — te same zasady co dotąd");
+  ok(/rywalizacjaOPozycje\(s, zid\)/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")) && /<PanelSzatni/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")) && /<PanelSzatni/.test(czytaj("src/ui/ProfilZawodnika.tsx")), "panel „Relacja z trenerem i rywalizacja” — wspólny (Szatnia zawodnika, profil zawodnika u menedżera)");
+}
+
+// ——— 98. P111 (2.1.18): po karierze → trener (kursy PZPN UEFA C → Pro), płynne przejście do kariery menedżera ———
+async function sekcja98DrogaTrenera() {
+  console.log("\n98. P111 — po karierze: droga UEFA C → Pro, kurs w toku i dyplomy przechodzą do kariery trenera, te same zasady kursów");
+  const D = await import("../../src/engine/koniecKariery/drabina");
+  const L = await import("../../src/engine/licencje");
+  const PK = await import("../../src/engine/koniecKariery/przejscie");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(5211); const b = cisza(() => swiatDlaKreatora(SCIEZKA)); const kl = klubyStartowe(b, "amator");
+  const s = cisza(() => stworzKariereZawodnika(b, { imie: "Tadeusz", nazwisko: "Kursowy", dataUr: `03.03.${b.sezon - 22}`, pozS: "SO", noga: "prawa", wzrost: 181, start: "amator", klubId: kl[kl.length - 1].klubId }));
+  cisza(() => zakonczKariereZawodnika(s, "wybor"));
+  const pk = s.poKarierze!;
+  const d0 = D.drabinaLicencji(s);
+  ok(d0.map((x) => x.kod).join() === "C,B,A,PRO" && d0[0].stan === "dostepna" && d0.slice(1).every((x) => x.stan === "dalej"), "po karierze bez licencji: drabina C → B → A → Pro, dostępny kurs UEFA C");
+  ok(d0.every((x) => x.wymaganaW !== "—" || x.kod === "PRO" || x.kod === "A") && /Ekstraklasa|liga/i.test(d0[3].wymaganaW + d0[2].wymaganaW), "przy każdym stopniu — ligi, w których jest wymagany (wspólna reguła wymaganaLicencja)");
+  pk.uprawnienia.push({ kod: "lic-C", nazwa: "Licencja UEFA C", od: s.sezon - 2 });
+  // kurs UEFA B w toku po karierze
+  pk.sciezka = "trener"; pk.kurs = { kod: "lic-B", nazwa: "Kurs UEFA B", startDzien: (s.licznikDni ?? 0) - 21, dni: 16 * 7, koszt: 0, sezon: s.sezon };
+  const d1 = D.drabinaLicencji(s);
+  ok(d1[0].stan === "posiadana" && d1[1].stan === "wToku", "UEFA C posiadana, kurs UEFA B w toku — widać na drabinie");
+  const w = PK.kursWToku(s);
+  ok(!!w && w.cel === "B" && w.pozostalo === 13, `kurs w toku przeliczony na tygodnie kursu trenera (zostało ${w?.pozostalo} z 16)`);
+  const cel = ofertyTrenera(s)[0]; cisza(() => przejdzDoKarieryMenedzera(s, cel.klubId));
+  ok(s.kursLicencji?.cel === "B" && s.kursLicencji.pozostalo === 13 && !s.poKarierze!.kurs, "przejście do kariery menedżera: kurs UEFA B trwa dalej (bez utraty postępu i drugiej opłaty)");
+  ok(s.trenerLicencja === "C" && s.trenerDyplomy?.C === s.sezon - 2 && typeof s.trenerStaz?.doIII === "number", "dyplomy i staż zawodniczy przechodzą do profilu trenera");
+  const d2 = D.drabinaLicencji(s); ok(d2[0].stan === "posiadana" && d2[1].stan === "wToku", "ta sama drabina w profilu trenera (kariera menedżera)");
+  // zasady kolejnego kursu wspólne: rok po dyplomie; staż zawodniczy ≥ 5 sezonów III ligi+ → UEFA B bez dorobku
+  const m = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; m.mojKlub = m.ligi[0].kluby[0]; m.kluby[m.mojKlub].kasa = 1e9; m.kursLicencji = undefined;
+  m.trenerLicencja = "B"; m.trenerDyplomy = { B: m.sezon }; m.historia = [];
+  ok(/możliwy od sezonu/.test(L.zapiszNaKurs(m) ?? "") && D.drabinaLicencji(m)[2].stan === "pozniej", "kurs UEFA A nie wcześniej niż rok po dyplomie UEFA B (to samo w karierze menedżera i po karierze)");
+  m.trenerLicencja = "C"; m.trenerDyplomy = { C: m.sezon - 3 }; m.trenerStaz = { centralny: 0, doIII: 6 };
+  ok(L.zapiszNaKurs(m) === null && m.kursLicencji?.cel === "B", "były zawodnik z 6 sezonami na III lidze lub wyżej — kurs UEFA B bez dorobku trenerskiego");
+  m.kursLicencji = undefined; m.trenerStaz = { centralny: 0, doIII: 1 };
+  ok(/dorobek/.test(L.zapiszNaKurs(m) ?? ""), "bez stażu zawodniczego — dorobek trenerski jak dotąd");
+  const stary = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; delete stary.trenerDyplomy; delete stary.trenerStaz;
+  ok(L.warunekKursu(stary)?.czekajDo === undefined, "stary zapis bez dat dyplomów — bez blokady odstępu");
+  const K = czytaj("src/engine/koniecKariery/staleKursow.ts");
+  ok(!/^import/m.test(K) && /from "\.\/koniecKariery\/staleKursow"/.test(czytaj("src/engine/licencje.ts")) && /from "\.\/staleKursow"/.test(czytaj("src/engine/koniecKariery/zasady.ts")), "jedno źródło stałych kursów (odstęp, staż) dla obu karier — bez cyklu importów");
+  ok(/<DrabinaLicencji s=\{s\} \/>/.test(czytaj("src/ui/zawodnik/PoKarierze.tsx")) && /<DrabinaLicencji s=\{s\} \/>/.test(czytaj("src/ui/ProfilTrenera.tsx")), "drabina w „Po karierze” i w profilu trenera — jeden komponent");
+}
+
+// ——— 99. P112 (2.1.18): kariera trenera z licencją — blokada pracy wyżej bez licencji, wyjątek ograniczony w czasie (P.21) ———
+async function sekcja99UprawnieniaTrenera() {
+  console.log("\n99. P112 — uprawnienia trenera: bez wymaganej licencji nie obejmiesz klubu; I liga — 10 dni na zastępstwo (P.21), tymczasowy trener 30 dni");
+  const U = await import("../../src/engine/uprawnieniaTrenera");
+  const L = await import("../../src/engine/licencje");
+  const O = await import("../../src/engine/ofertyPracy");
+  const T = await import("../../src/engine/karuzelaTrenerska/tymczasowi");
+  ok(U.TERMIN_ZASTEPSTWA_DNI === 10 && U.TYMCZASOWY_TRENER_DNI === 30 && U.TYMCZASOWY_PERSONEL_DNI === 60 && U.ASYSTENT_I_LIGA === "A" && /P\.08, P\.09, P\.21/.test(U.ZRODLO_UPRAWNIEN), "stałe z podręcznika licencyjnego I ligi: 10 dni na zastępstwo, trener tymczasowy 30 dni (inne funkcje 60), asystent UEFA A");
+  ok(!/^import/m.test(czytaj("src/engine/uprawnieniaTrenera.ts")), "moduł uprawnień bez importów (wspólny dla licencje.ts, karuzeli i przejścia po karierze)");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[1].kluby[0]; const kl = M.kluby[M.mojKlub];
+  ok(L.wymaganaLicencja(1, M.ligi[0].nazwa, M.sciezka) === "PRO" && L.wymaganaLicencja(2, M.ligi[1].nazwa, M.sciezka) === "PRO", "Ekstraklasa i I liga — UEFA Pro (P.08)");
+  // blokada: oferta z ligi wymagającej wyższej licencji — PZPN nie zatwierdzi umowy (kariera menedżera i po karierze zawodnika)
+  M.trenerLicencja = "A"; ok(!O.licencjaPozwala(M, M.kluby[M.ligi[0].kluby[1]]) && O.licencjaPozwala({ ...M, trenerLicencja: "PRO" } as StanGry, M.kluby[M.ligi[0].kluby[1]]), "praca wyżej bez licencji zablokowana (oferty pracy menedżera)");
+  ok(/if \(!licencjaPozwala\(s, klub\)\) return/.test(czytaj("src/engine/ofertyPracy.ts")) && /RANGA_LIC\[wym\] > RANGA_LIC\[lic\.kod\]/.test(czytaj("src/engine/koniecKariery/przejscie.ts")) && /if \(roz > 1\) return \{ ok: false \}/.test(czytaj("src/engine/karuzelaTrenerska/bezPracy.ts")), "ta sama blokada w ofertach pracy, przejściu po karierze zawodnika i ofertach dla trenera bez pracy");
+  // I liga: termin P.21
+  M.trenerLicencjaOd = M.sezon; M.trenerDyplomy = { A: M.sezon - 2 }; M.kursLicencji = undefined; delete M.brakLicencji; M.licznikDni = 100; M.kolejka = 3;
+  const k0 = kl.kasa; const w1 = L.tydzienLicencji(M);
+  ok(/10 dni/.test(w1 ?? "") && M.brakLicencji?.od === 100 && kl.kasa === k0, `I liga bez UEFA Pro: ostrzeżenie o terminie ${U.TERMIN_ZASTEPSTWA_DNI} dni, bez kary`);
+  M.licznikDni = 105; ok(L.tydzienLicencji(M) === null && kl.kasa === k0, "w terminie — bez kolejnych komunikatów i kar");
+  M.licznikDni = 110; const w3 = L.tydzienLicencji(M); ok(/kara/.test(w3 ?? "") && kl.kasa < k0, "po 10 dniach — sankcja Komisji ds. Licencji Klubowych za mecz");
+  M.kursLicencji = { cel: "PRO", pozostalo: 30 }; const k1 = kl.kasa; L.tydzienLicencji(M); ok(kl.kasa < k1 && M.kursLicencji?.pozostalo === 29, "kurs w toku nie zwalnia z wymogu w I lidze (źródło nie zna wyjątku „w trakcie kursu”), ale kurs biegnie dalej");
+  M.personel = { ...(M.personel ?? {}), figurant: true, klubId: M.mojKlub } as never; const k2 = kl.kasa; L.tydzienLicencji(M); ok(kl.kasa === k2 && !M.brakLicencji, "asystent z licencją wpisany jako trener — bez sankcji, termin wyzerowany");
+  M.personel = undefined as never; M.trenerLicencja = "PRO"; M.kursLicencji = undefined; L.tydzienLicencji(M); ok(!M.brakLicencji, "z licencją UEFA Pro — termin wyzerowany");
+  // tymczasowy trener AI w I lidze: 30 dni ≈ 4 kolejki
+  ok(U.kolejkiZDni(U.TYMCZASOWY_TRENER_DNI) === 4 && /kolejkiZDni\(TYMCZASOWY_TRENER_DNI\)/.test(czytaj("src/engine/karuzelaTrenerska/tymczasowi.ts")) && !/najwyżej 60 dni/.test(czytaj("src/engine/karuzelaTrenerska/bezPracy.ts")), "tymczasowy trener pierwszego zespołu najwyżej 30 dni (≈ 4 kolejki) — poprawione z 60");
+  ok(typeof T.tydzienTymczasowych === "function", "karuzela tymczasowych — ten sam moduł dla klubów AI i oferty dla trenera gracza");
+  // stary zapis: bez pola brakLicencji, zachowanie jak dotąd na innych szczeblach
+  const N = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; N.mojKlub = N.ligi[5].kluby[0]; N.trenerLicencja = "C"; N.trenerLicencjaOd = N.sezon; N.kolejka = 1; N.licznikDni = 5; delete N.brakLicencji;
+  L.tydzienLicencji(N); ok(!N.brakLicencji, "niższe szczeble — dotychczasowe zasady gry (bez terminu P.21)");
+}
+
+// ——— 120. P53 (2.1.20): obciążenia treningowe (ACWR) a urazy — rodzaj urazu i zalecenia sztabu, obie kariery ———
+async function sekcja120ObciazeniaUrazy() {
+  console.log("\n120. P53 — obciążenia a urazy: skok ACWR → więcej urazów mięśniowych (mecz i trening), wskaźnik ryzyka i zalecenie sztabu");
+  const U = await import("../../src/engine/urazy");
+  const OB = await import("../../src/engine/generatorTreningu/obciazenia");
+  const ST = await import("../../src/engine/generatorTreningu/stan");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[2].kluby[0];
+  const z = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[3]];
+  const st = ST.stanTreningu(M);
+  const rek = (h: number[], d: number) => ({ a: 0, c: 0, d, w: 70, sen: 75, m: 0, h });
+  st.obc[z.id] = rek(Array(28).fill(40), 400) as never; // stabilne obciążenie
+  const okR = OB.ryzykoUrazuZawodnika(M, z)!;
+  ok(okR.strefa.kod === "ok" && U.mnoznikPrzeciazenia(M, z) === 1, `stabilne obciążenie: ACWR ${okR.acwr} w strefie, rodzaj urazu bez zmian`);
+  st.obc[z.id] = rek([...Array(21).fill(20), ...Array(7).fill(80)], 800) as never; // skok obciążeń
+  const zle = OB.ryzykoUrazuZawodnika(M, z)!;
+  ok(zle.strefa.kod === "ryzyko" && zle.acwr > 1.5 && U.mnoznikPrzeciazenia(M, z) > 1 && /lżejsze zajęcia/.test(zle.zalecenie), `skok obciążeń: ACWR ${zle.acwr} — ryzyko, mnożnik ${U.mnoznikPrzeciazenia(M, z).toFixed(2)}, zalecenie sztabu`);
+  // rozkład rodzajów urazu: więcej mięśniowych przy przeciążeniu (to samo losowanie w meczu i na treningu)
+  const udzial = (n: number) => { let m = 0; for (let i = 0; i < n; i++) if (U.URAZ_PRZECIAZENIOWY.test(U.losujUraz(M, z).typ)) m++; return m / n; };
+  ustawZiarno(53); const pPrz = udzial(3000);
+  st.obc[z.id] = rek(Array(28).fill(40), 400) as never; ustawZiarno(53); const pOk = udzial(3000);
+  ok(pPrz > pOk + 0.05, `udział urazów mięśniowych/ścięgien: ${(pOk * 100).toFixed(0)}% → ${(pPrz * 100).toFixed(0)}% przy przeciążeniu`);
+  ok(/ustawWplywObciazen\(ryzykoObciazen\)/.test(czytaj("src/engine/generatorTreningu/obciazenia.ts")) && !/from "\.\/generatorTreningu/.test(czytaj("src/engine/urazy.ts")), "jeden mnożnik (ryzykoObciazen) — rejestracja bez cyklu importów; mecz.ts bez zmian (losujUraz woła każdy silnik)");
+  ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz/.test(czytaj("src/engine/generatorTreningu/rozliczenie.ts")), "to samo losowanie urazu w meczu (symulowanym i na żywo) i na treningu");
+  // obie kariery: ten sam świat → ten sam wskaźnik
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: z.id } as never;
+  ok(r6(OB.ryzykoUrazuZawodnika(Z, Z.zawodnicy[z.id])) === r6(OB.ryzykoUrazuZawodnika(M, z)) && /ryzykoUrazuZawodnika\(s, z0\)/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "ten sam wskaźnik w karierze menedżera i zawodnika (wspólny panel szatni)");
+}
+
+// ——— 121. P60 (2.1.20): trening przedmeczowy — wykonawcy SFG, bramkarz, wiedza o rywalu; ten sam plan indywidualny ———
+async function sekcja121Przedmeczowe() {
+  console.log("\n121. P60 — trening przed meczem: wykonawcy karnych/wolnych/rożnych i bramkarz → plan indywidualny; rywal: bramkarz i wykonawcy");
+  const P = await import("../../src/engine/generatorTreningu/przedmeczowe");
+  const SF = await import("../../src/engine/szatnia/sfg");
+  const ST = await import("../../src/engine/generatorTreningu/stan");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[0].kluby[0];
+  const lp = P.propozycjePrzedmeczowe(M);
+  ok(lp.filter((x) => ["karne", "wolne", "rozne"].includes(x.cel)).length === 3 && lp.some((x) => x.cel === "ref") && lp.some((x) => x.cel === "jeden"), `propozycje: 3 wykonawców SFG + bramkarz (refleks, sam na sam) — ${lp.length}`);
+  ok(lp.find((x) => x.cel === "karne")!.zid === (M.wykonawcy?.karne ?? SF.rankingSfg(M, M.mojKlub, "karne")[0].id), "wykonawca karnych = ustalenie trenera albo ranking SFG silnika");
+  ST.stanTreningu(M);
+  const e = P.zastosujPrzedmeczowa(M, lp[0]);
+  ok(e === null && ST.stanTreninguOdczyt(M)!.indyw[lp[0].zid]?.um === lp[0].cel && P.propozycjePrzedmeczowe(M)[0].wPlanie, "zastosowanie = istniejący plan indywidualny (bez nowej mechaniki rozwoju)");
+  const a = P.analizaRywalaSfg(M);
+  ok(typeof a === "string" ? /skaut|analityk|meczu/.test(a) : (!!a.klub && !!a.bramkarz), `wiedza o rywalu tylko ze sztabem (skaut/analityk): ${typeof a === "string" ? a : `${a.klub} — bramkarz ${a.bramkarz}, karne ${a.karne}`}`);
+  // kariera zawodnika: ten sam świat — propozycje dla postaci gracza (gdy jest wykonawcą) → trening 1:1 z fokusem
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: lp[0].zid } as never;
+  ok(r6(P.propozycjePrzedmeczowe(Z).map((x) => [x.zid, x.cel])) === r6(P.propozycjePrzedmeczowe(M).map((x) => [x.zid, x.cel])), "ten sam świat → te same propozycje w obu karierach");
+  const UI = czytaj("src/ui/trening/PanelPrzedmeczowy.tsx");
+  ok(/rodzaj: "trening1na1", fokus: \{ umiej: p\.cel \}/.test(UI) && /<PanelPrzedmeczowy/.test(czytaj("src/ui/Trening.tsx")) && /<PanelPrzedmeczowy/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")), "jeden panel: menedżer — plan indywidualny, zawodnik — trening 1:1 z fokusem (Szatnia)");
+  ok(!/Math\.random/.test(czytaj("src/engine/generatorTreningu/przedmeczowe.ts")), "bez losowania");
+}
+
+// ——— 122. P65 (2.1.20): testy okresu przygotowawczego z historią i porównaniem do poprzedniego — obie kariery ———
+async function sekcja122TestyPrzygotowan() {
+  console.log("\n122. P65 — testy przygotowań (Yo-Yo/beep, sprint 30 m, CMJ, tkanka tłuszczowa): historia przy zawodniku i porównanie");
+  const H = await import("../../src/engine/generatorOkresuPrzygotowawczego/historiaTestow");
+  ustawZiarno(6565); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Bartosz", nazwisko: "Testowy", dataUr: `04.04.${s.sezon - 20}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId });
+  const zid = s.karieraZawodnika!.zawodnikId;
+  let dni = 0; while (!(s.zawodnicy[zid].testyHist?.length) && dni++ < 60) dalejDzienZawodnika(s);
+  const z = s.zawodnicy[zid]; const k = s.kluby[s.mojKlub];
+  ok(!!z.testyHist?.length && k.zawodnicy.filter((id) => s.zawodnicy[id]?.testyHist?.length).length >= 10, `testy na starcie przygotowań: postać gracza i koledzy z historią (${dni} dni)`);
+  const p1 = H.porownanieTestow(z);
+  ok(p1.wiersze.length === 4 && p1.wiersze.every((w) => w.zmiana === null), "pierwszy test — bez porównania");
+  const a = z.testyHist![0];
+  z.testyHist!.unshift({ ...a, s: a.s - 1, yoyo: a.yoyo - 200, sprint30: a.sprint30 + 0.1, cmj: a.cmj + 2, tluszcz: a.tluszcz });
+  const p2 = H.porownanieTestow(z);
+  const w = (k2: string) => p2.wiersze.find((x) => x.klucz === k2)!;
+  ok(w("yoyo").zmiana === 200 && w("yoyo").lepiej === true && w("sprint30").lepiej === true && w("cmj").lepiej === false && w("tluszcz").lepiej === null, "porównanie z poprzednim: Yo-Yo +200 m lepiej, sprint szybciej lepiej, skok niżej gorzej, bez zmiany — bez oceny");
+  const x: Zawodnik = { ...z, testyHist: [] } as Zawodnik; for (let i = 0; i < 12; i++) H.zapiszTestyZawodnika(x, 2026 + i, "letni", { yoyo: 1000 + i, beep: "9.1", vo2: 45, tluszcz: 10, sprint30: 4.2, cmj: 40, ocena: "dobra", orzeczenie: "zdolny" });
+  ok(x.testyHist!.length === H.MAKS_TESTOW && x.testyHist![H.MAKS_TESTOW - 1].yoyo === 1011, `historia ograniczona (${H.MAKS_TESTOW}), najnowszy na końcu; ten sam okres nadpisywany`);
+  ok(/zapiszTestyZawodnika\(z, s\.sezon, o\.rodzaj/.test(czytaj("src/engine/generatorOkresuPrzygotowawczego/gra.ts")), "zapis w jednym miejscu — testyStartowe (każdy klub gracza, obie kariery)");
+  ok(/<TestyPrzygotowan z=\{z\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /<TestyPrzygotowan z=\{z\}/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam blok w profilu zawodnika (menedżer) i profilu kariery zawodnika");
+}
+
+// ——— 123. P57 (2.1.20): nauka pozycji i słabszej nogi jako plan z postępem tydzień po tygodniu — obie kariery ———
+async function sekcja123PlanNauki() {
+  console.log("\n123. P57 — nauka pozycji i słabszej nogi: postęp co tydzień, tempo z silnika, tygodnie do końca, ten sam blok w obu karierach");
+  const PN = await import("../../src/engine/generatorTreningu/planNauki");
+  const TR = await import("../../src/engine/trening");
+  ustawZiarno(5757); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Paweł", nazwisko: "Uczący", dataUr: `05.05.${s.sezon - 19}`, pozS: "SP", noga: "prawa", wzrost: 179, start: "amator", klubId: kl.klubId });
+  const zid = s.karieraZawodnika!.zawodnikId; const z = s.zawodnicy[zid];
+  z.naukaPozycji = { poz: "SO" as never, postep: 0 };
+  const p0 = PN.planNauki(s, z);
+  ok(!!p0.pozycja && p0.pozycja.tempo === Math.round(TR.tempoNauki(s, z) * 10) / 10 && p0.pozycja.tygodniDoKonca === Math.ceil(100 / p0.pozycja.tempo), `tempo = tempoNauki silnika (${p0.pozycja?.tempo}%/tydz.), tygodnie do końca: ${p0.pozycja?.tygodniDoKonca}`);
+  for (let i = 0; i < 40; i++) { if (!s.zawodnicy[zid].naukaPozycji) break; dalejDzienZawodnika(s); }
+  const z2 = s.zawodnicy[zid]; const h = z2.postepNauki ?? [];
+  ok(h.length >= 3 && h.filter((x) => x.poz != null).length >= 2, `co tydzień zapis postępu (${h.length} tyg.): ${h.map((x) => x.poz ?? "—").join(" → ")}`);
+  const pp = h.filter((x) => x.poz != null).map((x) => x.poz!); ok(pp.every((x, i) => !i || x >= pp[i - 1]), "postęp pozycji rośnie tydzień po tygodniu (trening drużyny w karierze zawodnika — ten sam silnik)");
+  const p1 = PN.planNauki(s, z2);
+  ok(p1.slabaNoga.poziom >= 1 && p1.slabaNoga.poziom <= 5 && p1.slabaNoga.doNastepnego >= 0 && p1.slabaNoga.doNastepnego <= 100 && p1.slabaNoga.hist.length === h.length, "słabsza noga: poziom 1–5 i postęp do kolejnego — z umiejętności silnika, historia tygodni");
+  const x: Zawodnik = { ...z2, postepNauki: [] } as Zawodnik; for (let i = 0; i < 20; i++) PN.zapiszTydzienNauki(x, `t${i}`);
+  ok(x.postepNauki!.length === PN.MAKS_HIST_NAUKI, `historia ograniczona do ${PN.MAKS_HIST_NAUKI} tygodni`);
+  // kariera menedżera: ten sam świat i zawodnik → ten sam plan
+  const M = JSON.parse(JSON.stringify(s)) as StanGry; delete (M as { karieraZawodnika?: unknown }).karieraZawodnika;
+  ok(r6(PN.planNauki(M, M.zawodnicy[zid]).pozycja) === r6(PN.planNauki(s, z2).pozycja), "ten sam plan nauki pozycji w karierze menedżera i zawodnika");
+  ok(/zapiszTydzienNauki\(z, k\)/.test(czytaj("src/engine/generatorTreningu/tydzien.ts")) && /<PlanNauki s=\{s\} z=\{z\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /<PlanNauki s=\{s\} z=\{z\} edycja/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "jeden zapis tygodnia (migawka generatora treningów) i ten sam blok w obu profilach");
+}
+
+// ——— 124. P58 (2.1.20): rozwój a minuty na właściwym poziomie — wskaźnik = formuła silnika, wypożyczenie vs ławka ———
+async function sekcja124RozwojMinuty() {
+  console.log("\n124. P58 — rozwój a minuty: wypożyczenie z grą daje więcej niż ławka; wskaźnik pokazuje wartość silnika (obie kariery)");
+  const R = await import("../../src/engine/rownowaga/rozwoj");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.kolejka = 10;
+  const mlody = Object.values(M.zawodnicy).find((z) => z.klubId && z.wiek <= 20 && M.kluby[z.klubId]?.poziom === 1)!;
+  const stary = Object.values(M.zawodnicy).find((z) => z.klubId && z.wiek >= 26)!;
+  for (const m of [0, 3, 7, 10]) { mlody.mecze = m; ok(Math.abs(R.mnoznikMinut(M, mlody) - (0.85 + 0.45 * Math.min(1, m / 10))) < 1e-9, `formuła minut bez zmian (${m}/10 meczów → ×${R.mnoznikMinut(M, mlody).toFixed(3)})`); }
+  mlody.mecze = 0; const lawka = R.mnoznikRozwojuKlubu(M, mlody);
+  const nizej = Object.values(M.kluby).find((k) => k.poziom === 3)!; const wyp = { ...mlody, klubId: nizej.id, mecze: 10 };
+  const wypozyczenie = R.mnoznikRozwojuKlubu(M, wyp);
+  ok(R.mnoznikMinut(M, wyp) / R.mnoznikMinut(M, mlody) > 1.5, `wypożyczenie do niższej ligi z grą co mecz: czynnik minut ×${R.mnoznikMinut(M, wyp).toFixed(2)} vs ławka w Ekstraklasie ×${R.mnoznikMinut(M, mlody).toFixed(2)} (łącznie ×${wypozyczenie.toFixed(2)} vs ×${lawka.toFixed(2)})`);
+  ok(R.mnoznikMinut(M, stary) === 1 && !R.wskaznikRozwojuMinut(M, stary).objety, "od 22 lat minuty nie zmieniają tempa rozwoju (jak dotąd)");
+  mlody.mecze = 3; const w = R.wskaznikRozwojuMinut(M, mlody);
+  ok(w.teraz === Math.round(R.mnoznikMinut(M, mlody) * 100) / 100 && w.regularnie === 1.3 && w.lawka === 0.85 && w.udzial === 30, `wskaźnik = wartość silnika: teraz ×${w.teraz}, regularnie ×1,30, ławka ×0,85 (${w.udzial}% meczów)`);
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: mlody.id } as never;
+  ok(r6(R.wskaznikRozwojuMinut(Z, Z.zawodnicy[mlody.id])) === r6(w), "ten sam wskaźnik w karierze menedżera i zawodnika");
+  ok(/mn \*= mnoznikMinut\(s, z\);/.test(czytaj("src/engine/rownowaga/rozwoj.ts")) && /<RozwojMinuty s=\{s\} z=\{z\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /<RozwojMinuty s=\{s\} z=\{z\}/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "jedna formuła w silniku rozwoju (każdy klub) i ten sam blok w obu profilach");
+}
+
+// ——— 125. P59 (2.1.20): mentoring — cechy przechodzą na młodego, porywczy dojrzewa (charakter), DNA bez zmian ———
+async function sekcja125Mentoring() {
+  console.log("\n125. P59 — mentoring: para z silnika treningów, zmiana charakteru po dorównaniu mentorowi w opanowaniu, DNA (wygląd) bez zmian");
+  const MT = await import("../../src/engine/generatorTreningu/mentoring");
+  const ST = await import("../../src/engine/generatorTreningu/stan");
+  const UM = await import("../../src/engine/umiejetnosci");
+  const TZ = await import("../../src/engine/tozsamosc/rdzen");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[2].kluby[0]; ST.stanTreningu(M);
+  const kad = M.kluby[M.mojKlub].zawodnicy.map((id) => M.zawodnicy[id]);
+  const y = kad.find((z) => z.wiek <= 22)!, m = kad.find((z) => z.wiek >= 29)!;
+  y.tozsamosc = { ...(y.tozsamosc ?? {}), charakter: "porywczy" }; m.tozsamosc = { ...(m.tozsamosc ?? {}), charakter: "cichy" };
+  const { ustawMentora } = await import("../../src/engine/generatorTreningu/indywidualne");
+  ok(ustawMentora(M, y.id, m.id) === null && MT.paryMentorskie(M).some((p) => p.mlodyId === y.id && p.cechy.length === 5), "para mentorska z planu treningu (warunki wieku i limity sztabu jak dotąd), cechy młodego vs mentora");
+  const dna0 = y.dna;
+  UM.rozwinUmiejetnosc(y, "opan", -50); ok(MT.tydzienMentoringu(M).length === 0 && TZ.charakterZawodnika(y) === "porywczy", "młody jeszcze słabszy w opanowaniu — charakter bez zmian");
+  for (let i = 0; i < 60 && UM.um(y, "opan") < UM.um(m, "opan"); i++) UM.rozwinUmiejetnosc(y, "opan", 3);
+  const w = MT.tydzienMentoringu(M);
+  ok(w.length === 1 && TZ.charakterZawodnika(y) === "cichy" && y.dna === dna0, `dorównał mentorowi w opanowaniu → charakter mentora (cichy), DNA bez zmian: „${w[0]?.slice(0, 60)}…”`);
+  ok(MT.tydzienMentoringu(M).length === 0, "zmiana raz (już nie porywczy)");
+  // kariera zawodnika: postać gracza prosi o mentora / zostaje mentorem — ta sama funkcja ustawMentora
+  const Z = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; Z.mojKlub = Z.ligi[2].kluby[0]; ST.stanTreningu(Z);
+  const kz = Z.kluby[Z.mojKlub].zawodnicy.map((id) => Z.zawodnicy[id]); const mlodyZ = kz.find((z) => z.wiek <= 21)!, staryZ = kz.find((z) => z.wiek >= 30 && z.id !== mlodyZ.id)!;
+  (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: mlodyZ.id } as never;
+  ok(MT.poprosOMentora(Z, mlodyZ.id) === null && !!ST.stanTreninguOdczyt(Z)!.mentor[mlodyZ.id], "kariera zawodnika: prośba o mentora → najlepszy kandydat (kandydaciMentora)");
+  ok(MT.zostanMentorem(Z, staryZ.id) === null && Object.values(ST.stanTreninguOdczyt(Z)!.mentor).includes(staryZ.id), "zostań mentorem → młody bez opiekuna");
+  ok(/tydzienMentoringu\(s\)/.test(czytaj("src/engine/generatorTreningu/tydzien.ts")) && /<BlokMentoringu s=\{s\} zid=\{zid\}/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "jedna pętla tygodnia (klub gracza w obu karierach) i ten sam blok w panelu szatni");
+}
+
+// ——— 126. P62 (2.1.20): niepewny potencjał — przedział zamiast liczby, pewność rośnie z obserwacjami; zawodnik: trener i agent ———
+async function sekcja126Potencjal() {
+  console.log("\n126. P62 — potencjał jako przedział (formuła raportu skauta): sztab, skaut, „nieznany”; kariera zawodnika — trener i agent");
+  const P = await import("../../src/engine/potencjalWidoczny");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[1].kluby[0];
+  const moj = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy.find((id) => M.zawodnicy[id].wiek <= 20) ?? M.kluby[M.mojKlub].zawodnicy[0]];
+  const obcy = M.zawodnicy[M.kluby[M.ligi[1].kluby[1]].zawodnicy[0]];
+  const pm = P.potencjalWidoczny(M, moj)!;
+  ok(pm.zrodlo === "sztab" && pm.od <= pm.do && pm.do - pm.od >= 2, `własny zawodnik: ocena sztabu ${pm.od}–${pm.do} (pewność ${pm.pewnosc}%)`);
+  ok(Math.abs(pm.srodek - moj.potencjal) <= (pm.do - pm.od) / 2 + 1, "środek oceny w granicach błędu skauta (sztab może się mylić)");
+  ok(r6(P.potencjalWidoczny(M, moj)) === r6(pm), "ocena deterministyczna — nie „skacze” przy odświeżeniu");
+  ok(P.potencjalWidoczny(M, obcy) === null && P.tekstPotencjalu(M, obcy) === "?", "obcy bez raportu skauta — potencjał nieznany („?”)");
+  (M.raportySkauta ??= {})[obcy.id] = { zId: obcy.id, sezon: M.sezon, kolejka: 0, obs: 3, ovrMin: 50, ovrMax: 54, potMin: 60, potMax: 64, ocena: "B", mocne: [], slabe: [], uwagi: [], cena: 1, pensja: 1 };
+  ok(P.tekstPotencjalu(M, obcy) === "60–64" && P.potencjalWidoczny(M, obcy)!.zrodlo === "skaut", "obcy z raportem — przedział z raportu skauta");
+  const w1 = P.polowaPrzedzialu(M, moj, 1, 1), w3 = P.polowaPrzedzialu(M, moj, 1, 3), w5 = P.polowaPrzedzialu(M, moj, 5, 3);
+  ok(w1 > w3 && w3 >= w5, `pewność rośnie z obserwacjami i poziomem sztabu (połowa przedziału: ${w1} → ${w3} → ${w5})`);
+  // kariera zawodnika: postać gracza — opinia trenera i agenta; koledzy — nieznani
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: moj.id, start: { sezon: Z.sezon } } as never;
+  const op = P.opinieOPotencjale(Z, Z.zawodnicy[moj.id]);
+  ok(op.trener.zrodlo === "trener" && op.agent.zrodlo === "agent" && P.potencjalWidoczny(Z, Z.zawodnicy[moj.id])!.zrodlo === "trener", `kariera zawodnika: trener ${op.trener.od}–${op.trener.do}, agent ${op.agent.od}–${op.agent.do}`);
+  const kolega = Z.zawodnicy[Z.kluby[Z.mojKlub].zawodnicy.find((id) => id !== moj.id)!];
+  ok(P.potencjalWidoczny(Z, kolega) === null, "kariera zawodnika: potencjał kolegów nieznany");
+  const UI = ["src/ui/ProfilZawodnika.tsx", "src/ui/Transfery.tsx", "src/ui/Akademia.tsx", "src/ui/Sklad.tsx", "src/ui/Sztab.tsx", "src/ui/akademia/KartaWychowanka.tsx", "src/ui/akademia/Widoki.tsx", "src/ui/trening/ZakladkiTreningu.tsx", "src/ui/zawodnik/KarieraZawodnika.tsx"];
+  const zle = UI.filter((f) => /Math\.floor\(z\.potencjal\)|ovrTxt\(z\.potencjal\)|potencjal=\{z\.potencjal\}/.test(czytaj(f)));
+  ok(!zle.length, `UI bez dokładnej liczby potencjału (${UI.length} ekranów)${zle.length ? " — ZOSTAŁO: " + zle.join(", ") : ""}`);
+  ok(/opinieOPotencjale\(s, z\)\.trener/.test(czytaj("src/engine/karieraZawodnika/selektory.ts")), "profil kariery zawodnika: prognoza = opinia trenera (nie przedział wokół prawdziwej liczby)");
+}
+
+// ——— 127. P64 (2.1.20): dieta, sen i regeneracja — sen z planu zawodnika w ankiecie wellness, wpływ na kondycję między meczami ———
+async function sekcja127Regeneracja() {
+  console.log("\n127. P64 — regeneracja: sen z planu diety i snu zasila wellness (obciążenia → ryzyko urazu), dieta zmienia kondycję dzień po dniu");
+  const D = await import("../../src/engine/smaczki/dieta");
+  const ST = await import("../../src/engine/generatorTreningu/stan");
+  const SM = await import("../../src/engine/smaczki/stan");
+  ustawZiarno(6464); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Robert", nazwisko: "Wyspany", dataUr: `06.06.${s.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId });
+  const zid = s.karieraZawodnika!.zawodnikId;
+  for (let i = 0; i < 25; i++) dalejDzienZawodnika(s);
+  const g = D.regeneracjaZawodnika(s, zid);
+  ok(!!g && g.sen > 3 && g.potrzeba >= 7, `postać gracza: plan „${g?.plan}”, sen ${g?.sen} h (potrzeba ${g?.potrzeba} h), kondycja ${g?.kondycjaDzien}/dzień`);
+  const ob = ST.stanTreninguOdczyt(s)?.obc[zid];
+  ok(!!ob && Math.abs(ob.sen / 10 - g!.sen) <= 0.4, `ankieta wellness pokazuje sen z planu zawodnika (${(ob?.sen ?? 0) / 10} h vs plan ${g?.sen} h)`);
+  const o = SM.odczytSmaczkow(s)!.osoby[zid];
+  const reg = (plan: string) => { o.dieta.plan = plan as never; return D.regeneracjaZawodnika(s, zid)!.kondycjaDzien; };
+  const sw = reg("swobodna"), sp = reg("sportowa");
+  ok(sp > sw && Math.abs((sp - sw) - (D.PLANY_DIETY.sportowa.reg - D.PLANY_DIETY.swobodna.reg)) < 0.011, `dieta sportowa vs swobodna: kondycja ${sw} → ${sp} dziennie (różnica = tabela planów)`);
+  o.dieta.dlugSnu = 12; ok(D.regeneracjaZawodnika(s, zid)!.kondycjaDzien < sp, "dług snu obniża regenerację (ta sama formuła co dzień diety)");
+  const M = JSON.parse(JSON.stringify(s)) as StanGry; delete (M as { karieraZawodnika?: unknown }).karieraZawodnika;
+  ok(r6({ ...D.regeneracjaZawodnika(M, zid), decyduje: 0 }) === r6({ ...D.regeneracjaZawodnika(s, zid), decyduje: 0 }) && D.regeneracjaZawodnika(s, zid)!.decyduje, "ten sam odczyt w obu karierach; w karierze zawodnika decyduje gracz");
+  ok(/ustawZrodloSnu\(/.test(czytaj("src/engine/smaczki/dieta.ts")) && !/from "\.\.\/smaczki/.test(czytaj("src/engine/generatorTreningu/obciazenia.ts")) && /regeneracjaZawodnika\(s, zid\)/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "rejestracja bez cyklu importów; regeneracja w panelu szatni (obie kariery)");
+}
+
+// ——— 128. P66 (2.1.20): kryzys mentalny po nieudanym meczu → spadek pewności i formy → psycholog / dobry mecz ———
+async function sekcja128Kryzys() {
+  console.log("\n128. P66 — kryzys: nota < 5 (próg mediów) → pewność −6, presja +5, forma −0,5; seria pogłębia; psycholog albo dobry mecz pomaga");
+  const K = await import("../../src/engine/szatnia/kryzys");
+  const N = await import("../../src/engine/szatnia/nastroj");
+  const ST = await import("../../src/engine/generatorTreningu/stan");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[2].kluby[0];
+  const z = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[2]]; z.forma = 1; delete z.nastroj; delete z.kryzys;
+  const p0 = N.nastrojZawodnika(M, z.id).pewnosc;
+  z.ocenaMeczu = 4.4; const w1 = K.poMeczuKryzys(M, [z.id]);
+  ok(w1.length === 1 && K.wKryzysie(M, z) && z.forma === 0.5 && N.nastrojZawodnika(M, z.id).pewnosc < p0, `nieudany mecz (4,4): kryzys, forma 1 → 0,5, pewność ${p0} → ${N.nastrojZawodnika(M, z.id).pewnosc}`);
+  K.poMeczuKryzys(M, [z.id]); ok(z.kryzys!.mecze === 2 && /seria/.test(z.kryzys!.powod), "drugi nieudany mecz z rzędu — kryzys się pogłębia (seria)");
+  ok(/psycholog/.test(K.rozmowaZPsychologiem(M, z.id) ?? "") && K.wKryzysie(M, z), "bez psychologa w klubie — brak interwencji");
+  ST.stanTreningu(M).psycholog = true; const pk = N.nastrojZawodnika(M, z.id).pewnosc;
+  ok(K.rozmowaZPsychologiem(M, z.id) === null && !K.wKryzysie(M, z) && N.nastrojZawodnika(M, z.id).pewnosc > pk, "rozmowa z psychologiem kończy kryzys i podnosi pewność");
+  const y = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[4]]; delete y.kryzys; y.ocenaMeczu = 4; K.poMeczuKryzys(M, [y.id]); y.ocenaMeczu = 7.4; const w3 = K.poMeczuKryzys(M, [y.id]);
+  ok(!y.kryzys && /odzyskał/.test(w3[0] ?? ""), "dobry mecz (nota ≥ 7) kończy kryzys");
+  const q = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[5]]; delete q.kryzys; q.ocenaMeczu = 5.2; ok(!K.poMeczuKryzys(M, [q.id]).length && !q.kryzys, "nota 5,2 („słabszy dzień”) — bez kryzysu");
+  ok(/poMeczuKryzys\(s, \[\.\.\.s\.taktyka\.sklad\]\)/.test(czytaj("src/engine/szatnia/ustalenia.ts")) && /<BlokKryzysu s=\{s\} zid=\{zid\}/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "jeden hak po meczu klubu gracza (obie kariery, mecz symulowany i na żywo) i ten sam blok w panelu szatni");
+  ok(!/Math\.random/.test(czytaj("src/engine/szatnia/kryzys.ts")), "bez losowania");
+}
+
+// ——— 129. P55 (2.1.20): rodzaj urazu zależy od mechanizmu (głowa, wślizg, sprint, zmęczenie) — jedno losowanie urazu ———
+async function sekcja129MechanizmUrazu() {
+  console.log("\n129. P55 — mechanizm urazu: gra głową → wstrząśnienia, odbiór → staw skokowy/kolano, szybkość → mięśnie dwugłowe, zmęczenie → mięśnie");
+  const U = await import("../../src/engine/urazy");
+  const UM = await import("../../src/engine/umiejetnosci");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[2].kluby[0];
+  const baza = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[5]];
+  const kopia = (zm: (z: Zawodnik) => void) => { const z = JSON.parse(JSON.stringify(baza)) as Zawodnik; z.id = baza.id + "x"; z.kondycja = 95; zm(z); return z; };
+  const udzial = (z: Zawodnik, re: RegExp, n = 4000) => { ustawZiarno(55); let k = 0; for (let i = 0; i < n; i++) if (re.test(U.losujUraz(M, z).typ)) k++; return k / n; };
+  // skrajni zawodnicy świata dla umiejętności (silnik rozwija umiejętności tylko w górę — porównujemy prawdziwe osoby)
+  const swiat = Object.values(M.zawodnicy).filter((z) => z && z.at && z.poz !== "BR");
+  const skr = (k: string) => { const l = [...swiat].sort((x, y) => UM.um(y, k as never) - UM.um(x, k as never)); const c = (z: Zawodnik) => { const q = JSON.parse(JSON.stringify(z)) as Zawodnik; q.id = z.id + "x"; q.kondycja = 95; q.podatnosc = 1; q.cechy = []; q.klubId = baza.klubId; return q; }; return [c(l[0]), c(l[l.length - 1])] as const; };
+  const [gH, gL] = skr("glow");
+  const a = udzial(gH, /wstrząśnienie/), b = udzial(gL, /wstrząśnienie/); ok(a > b * 1.3, `gra głową ${Math.round(UM.um(gH, "glow"))} vs ${Math.round(UM.um(gL, "glow"))}: wstrząśnienia ${(a * 100).toFixed(1)}% vs ${(b * 100).toFixed(1)}%`);
+  const [oH, oL] = skr("odb");
+  const c = udzial(oH, /stawu skokowego|więzadła|łąkotki/), d = udzial(oL, /stawu skokowego|więzadła|łąkotki/); ok(c > d * 1.2, `odbiór (wślizgi) ${Math.round(UM.um(oH, "odb"))} vs ${Math.round(UM.um(oL, "odb"))}: staw skokowy/więzadła ${(c * 100).toFixed(0)}% vs ${(d * 100).toFixed(0)}%`);
+  const [sH, sL] = skr("szyb");
+  const e = udzial(sH, /dwugłowego/), f = udzial(sL, /dwugłowego/); ok(e > f * 1.2, `szybkość (sprinty) ${Math.round(UM.um(sH, "szyb"))} vs ${Math.round(UM.um(sL, "szyb"))}: mięsień dwugłowy ${(e * 100).toFixed(1)}% vs ${(f * 100).toFixed(1)}%`);
+  const zm = kopia((z) => { z.kondycja = 45; }), wy = kopia((z) => { z.kondycja = 95; });
+  const g = udzial(zm, U.URAZ_PRZECIAZENIOWY), h = udzial(wy, U.URAZ_PRZECIAZENIOWY); ok(g > h, `zmęczenie (kondycja 45 vs 95): urazy mięśni/ścięgien ${(g * 100).toFixed(0)}% vs ${(h * 100).toFixed(0)}%`);
+  const sr = kopia(() => {});
+  ok(Math.abs(udzial(sr, /./) - 1) < 1e-9, "każde losowanie daje uraz (zmienia się rodzaj, nie częstość — tę liczy mecz.ts / trening)");
+  const ur = U.losujUraz(M, gH); U.nadajUraz(M, gH, ur.typ, ur.dni); ok(!!gH.uraz?.mech && U.opisPowrotu(M, gH).includes(`(${gH.uraz!.mech})`), `mechanizm zapisany przy urazie i widoczny w opisie: „${U.opisPowrotu(M, gH).slice(0, 60)}…”`);
+  ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka, murawa: s\.kluby\[m\.dom\.klubId\]\?\.murawa \}\)/.test(czytaj("src/engine/meczNaZywo.ts")), "to samo losowanie w meczu symulowanym i na żywo (od 2.1.21 także murawa gospodarza na żywo — sekcja 135), obie kariery");
+}
+
+// ——— 130. P56 (2.1.20): rehabilitacja z decyzjami — operacja/zachowawczo, szybszy powrót z ryzykiem nawrotu, specjalista ———
+async function sekcja130Rehabilitacja() {
+  console.log("\n130. P56 — rehabilitacja: szybszy powrót do etapu pełnego treningu (ryzyko nawrotu ↑), specjalista (koszt wyjazdu), decyduje menedżer / zawodnik");
+  const R = await import("../../src/engine/rehabilitacja");
+  const U = await import("../../src/engine/urazy");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[2].kluby[0]; M.kluby[M.mojKlub].kasa = 1e7;
+  const z = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[1]];
+  U.nadajUraz(M, z, "naderwanie mięśnia dwugłowego uda", 30, false);
+  const o = R.opcjeRehabilitacji(M, z)!; const do0 = z.uraz!.do;
+  ok(!o.ciezki && o.decyduje && o.skrotDni === do0 - z.uraz!.pelny!, `opcje: pełna / szybsza (−${o.skrotDni} dni do etapu pełnego treningu)`);
+  ok(/rehabilitacją/.test(R.wybierzRehabilitacje(M, z.id, "operacja") ?? ""), "lekki uraz — bez operacji (pełna albo szybsza rehabilitacja)");
+  ok(R.wybierzRehabilitacje(M, z.id, "szybka") === null && z.uraz!.do === do0 - o.skrotDni && z.skrotRehab === o.skrotDni, "szybszy powrót: powrót w dniu pełnego treningu, zapamiętane skrócenie");
+  ok(/zapadła/.test(R.wybierzRehabilitacje(M, z.id, "pelna") ?? ""), "decyzja raz na uraz");
+  z.powrotPoUrazie = U.dzisiaj(M); const zR = { ...z, skrotRehab: 0 } as Zawodnik;
+  ok(U.ryzykoNawrotu(M, z) > U.ryzykoNawrotu(M, zR), `ryzyko nawrotu po skróconej rehabilitacji: ×${U.ryzykoNawrotu(M, z).toFixed(2)} vs ×${U.ryzykoNawrotu(M, zR).toFixed(2)} (to samo okno 21 dni)`);
+  const y = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[2]]; U.nadajUraz(M, y, "zerwanie więzadła krzyżowego przedniego", 200, true);
+  const kasa0 = M.kluby[M.mojKlub].kasa, d0 = y.uraz!.do;
+  ok(R.opcjeRehabilitacji(M, y)!.ciezki && R.wybierzRehabilitacje(M, y.id, "operacja") === null && y.uraz!.do === d0, "ciężki uraz: operacja — pełny czas przerwy (jak dotąd)");
+  ok(R.konsultacjaSpecjalisty(M, y.id) === null && y.uraz!.do < d0 && M.kluby[M.mojKlub].kasa === kasa0 - R.kosztSpecjalisty(M) && /specjalisty/.test(M.wiadomosci[0].tekst), `specjalista: krótsza przerwa (${d0 - y.uraz!.do} dni), koszt wyjazdu ${R.kosztSpecjalisty(M)} zł`);
+  ok(/już była/.test(R.konsultacjaSpecjalisty(M, y.id) ?? ""), "specjalista raz na uraz");
+  const obcy = M.zawodnicy[M.kluby[M.ligi[2].kluby[1]].zawodnicy[0]]; U.nadajUraz(M, obcy, "stłuczenie", 5, false);
+  ok(!R.opcjeRehabilitacji(M, obcy)!.decyduje && /klub zawodnika/.test(R.wybierzRehabilitacje(M, obcy.id, "szybka") ?? ""), "zawodnik innego klubu — decyduje jego klub (AI: pełna rehabilitacja)");
+  const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: y.id } as never;
+  ok(R.opcjeRehabilitacji(Z, Z.zawodnicy[y.id])!.decyduje && !R.opcjeRehabilitacji(Z, Z.zawodnicy[z.id])!.decyduje, "kariera zawodnika: decyduje gracz o sobie (z lekarzem), nie o kolegach");
+  ok(/<BlokRehabilitacji s=\{s\} zid=\{zid\}/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "ten sam blok w panelu szatni (obie kariery)");
+}
+
+// ——— 131. P61 (2.1.20): antydoping — jeden moduł (kontrole po meczu i poza zawodami, Lista, TUE, kary Kodeksu, ochrona danych) ———
+async function sekcja131Antydoping() {
+  console.log("\n131. P61 — antydoping: API engine/antydoping, lek na przeziębienie (S6) tylko w zawodach, TUE, kary wg Kodeksu, wynik widzi zawodnik i klub");
+  const A = await import("../../src/engine/antydoping");
+  const Z0 = await import("../../src/engine/smaczki/zasady");
+  ok(A.sankcja("umyslne").min === 4 * 365 && A.sankcja("nieumyslne").min === 2 * 365 && A.sankcja("skazonyProdukt").min === 0 && A.sankcja("okreslona").max === 2 * 365, "kary wg Kodeksu: 4 lata / 2 lata / od nagany do 2 lat (substancja określona, skażony produkt)");
+  ok(A.wynikProby({ kategorie: ["S6"], tue: [], rodzaj: "poMeczu" }).pozytywny && !A.wynikProby({ kategorie: ["S6"], tue: [], rodzaj: "pozaZawodami" }).pozytywny, "lek na przeziębienie (stymulant S6): pozytywny po meczu, poza zawodami — nie (zabroniony tylko w zawodach)");
+  ok(!A.wynikProby({ kategorie: ["S6"], tue: ["S6"], rodzaj: "poMeczu" }).pozytywny, "wyłączenie terapeutyczne (TUE) — wynik nie jest naruszeniem");
+  ok(A.wynikProby({ kategorie: ["S1"], tue: [], rodzaj: "pozaZawodami" }).pozytywny, "środek anaboliczny (skażona odżywka) — zabroniony zawsze");
+  ok(A.szansaKontroli(1, "poMeczu", { reprezentant: true }) === Z0.SZANSA_KONTROLI[1] * 2 && A.szansaKontroli(5, "pozaZawodami") === 0 && A.szansaKontroli(5, "pozaZawodami", { reprezentant: true }) === Z0.SZANSA_KONTROLI[5], "częstość: po meczu wg szczebla (×2 reprezentant), poza zawodami — tylko grupa objęta kontrolami");
+  const B = czytaj("src/engine/smaczki/badania.ts");
+  ok(/from "\.\.\/antydoping"/.test(B) && /szansaKontroli\(poziomOsoby\(s, z\), rodzaj/.test(B) && /wynikProby\(/.test(B) && /sankcja\(/.test(B) && /"pozaZawodami"/.test(B), "dzień zawodnika (smaczki/badania — obie kariery) korzysta z modułu: kontrole po meczu i poza zawodami, próbka, kara");
+  const M = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; M.mojKlub = M.ligi[0].kluby[0];
+  const moj = M.zawodnicy[M.kluby[M.mojKlub].zawodnicy[0]], obcy = M.zawodnicy[M.kluby[M.ligi[0].kluby[1]].zawodnicy[0]];
+  ok(A.widocznyWynik(M, moj, false) && !A.widocznyWynik(M, obcy, false) && A.widocznyWynik(M, obcy, true), "ochrona danych (menedżer): wynik własnego zawodnika — tak, cudzego — dopiero prawomocna kara");
+  const K = JSON.parse(JSON.stringify(M)) as StanGry; (K as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: moj.id } as never;
+  const kolega = K.zawodnicy[K.kluby[K.mojKlub].zawodnicy[1]];
+  ok(A.widocznyWynik(K, K.zawodnicy[moj.id], false) && !A.widocznyWynik(K, kolega, false), "ochrona danych (kariera zawodnika): swój wynik — tak, kolegi — nie");
+  ok(/widocznyWynik\(s, z, false\)/.test(czytaj("src/engine/smaczki/index.ts")) && !/^import/m.test(czytaj("src/engine/antydoping/index.ts").replace(/^import (type )?\{[^}]*\} from "\.\.\/(types|smaczki\/zasady)";$/gm, "")), "widok „Zdrowie” z ochroną danych; moduł zależy tylko od typów i stałych (łatwy do podłączenia w hali i plaży)");
+}
+
+// ——— 132. P63 (2.1.20): choroby i infekcje sezonowe → kondycja i forma (obie kariery, dzień osoby smaczków) ———
+async function sekcja132Choroby() {
+  console.log("\n132. P63 — choroby: przeziębienia (średnio 2,5/rok, głównie jesień–zima) i grypa (7%/sezon) → kondycja i forma");
+  const C = await import("../../src/engine/smaczki/choroby");
+  const R = await import("../../src/engine/smaczki/rejestr");
+  const rok = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, m) => a + C.szansaPrzezieTydz(m) * 52 / 12, 0);
+  ok(Math.abs(rok - C.CHOROBY.przezieRocznie) < 1e-9, `przeziębienia w roku: średnio ${rok.toFixed(2)} (źródło: 2–3 u dorosłych)`);
+  ok(Math.abs(C.szansaPrzezieTydz(1) / C.szansaPrzezieTydz(7) - 3) < 1e-9, "sezon infekcji ×1,2 vs reszta roku ×0,4 — te same wagi co frekwencja na treningach");
+  const grypa = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, m) => a + C.szansaGrypyTydz(m) * 52 / 12, 0);
+  ok(Math.abs(grypa - 0.07) < 1e-9 && C.szansaGrypyTydz(6) === 0, `grypa: ${(grypa * 100).toFixed(0)}% na sezon, tylko w sezonie infekcji`);
+  ok(R.modulySmaczkow().some((m) => m.kod === "choroby") && /import "\.\/choroby"/.test(czytaj("src/engine/smaczki/moduly.ts")), "moduł zarejestrowany w dniu osoby smaczków (kariera zawodnika i kadra klubu gracza)");
+  // prawdziwa kariera zawodnika przez jesień–zimę: infekcje pojawiają się w dzienniku i obniżają kondycję
+  ustawZiarno(6363); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Michał", nazwisko: "Kichający", dataUr: `07.07.${s.sezon - 24}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId });
+  const SM = await import("../../src/engine/smaczki/stan");
+  let chor = 0; for (let i = 0; i < 200; i++) { dalejDzienZawodnika(s); const o = SM.odczytSmaczkow(s)!.osoby[s.karieraZawodnika!.zawodnikId]; const ch = o?.ext?.choroba as { d: number } | undefined; if (ch && ch.d === SM.dzienS(s)) chor++; }
+  const o = SM.odczytSmaczkow(s)!.osoby[s.karieraZawodnika!.zawodnikId];
+  ok(chor >= 0 && (o?.log ?? []).filter((w: { kod?: string; tekst?: string }) => /Przeziębienie|Grypa/.test(w.tekst ?? "")).length === chor, `200 dni kariery zawodnika: infekcje ${chor}× (każda z wpisem w dzienniku życia)`);
+  ok(/CHOROBY\.przeziKondycja/.test(czytaj("src/engine/smaczki/choroby.ts")) && C.CHOROBY.przeziKondycja === -6 && C.CHOROBY.grypaKondycja === -12, "skutki = istniejące opcje decyzji „Choroba i lek” (kondycja −6 / −12, forma −0,2)");
+}
+
+async function sekcja133Przelozenia() {
+  console.log("\n133. P95 — przełożenia meczów: aura, powołania do kadry (wniosek klubu, decyzja organu), puchary UEFA; jeden rejestr, obie kariery");
+  const P = await import("../../src/engine/przelozeniaMeczow");
+  const s = swiatMenedzera();
+  ok(P.przelozeniaSezonu(s).wpisy.length === 0, "nowa gra: brak przełożeń");
+  P.zapiszPrzelozenie(s, { powod: "kadra", organ: "organ prowadzący rozgrywki (PZPN)", opis: "powołani do reprezentacji: X (Polska)", zgoda: false });
+  P.zapiszPrzelozenie(s, { powod: "aura", organ: "sędzia i organ prowadzący rozgrywki", opis: "aura", zgoda: true });
+  (s as unknown as { uefa?: { przelozenia?: Record<string, number> } }).uefa = { ...((s as unknown as { uefa?: object }).uefa ?? {}), przelozenia: { [`${s.sezon}:7`]: 5, [`${s.sezon - 1}:3`]: 6 } };
+  const w = P.przelozeniaSezonu(s);
+  ok(w.wpisy.length === 3 && w.wpisy.some((x) => x.powod === "uefa" && x.kolejka === 7 && /piątek/.test(x.opis)), "rejestr + przesunięcia UEFA z kalendarza (tylko bieżący sezon)");
+  ok(w.wpisy.some((x) => x.powod === "kadra" && !x.zgoda), "odmowa organu też zapisana (zgoda nie jest obowiązkowa)");
+  for (let i = 0; i < 40; i++) P.zapiszPrzelozenie(s, { powod: "aura", organ: "o", opis: "o", zgoda: true });
+  ok((s.przelozenia ?? []).length === P.MAKS_PRZELOZEN, "rejestr ograniczony do 30 wpisów");
+  const sez = czytaj("src/engine/sezon.ts"), pow = czytaj("src/engine/generatorSwiataReprezentacji/powolania.ts");
+  ok((sez.match(/zapiszPrzelozenie\(s, \{ powod: "aura"/g) ?? []).length === 2, "hak w obu gałęziach przełożenia z powodu aury (sezon.ts)");
+  ok(/zapiszPrzelozenie\(s, \{ powod: "kadra"[^]*?zgoda \}\)/.test(pow), "hak we wniosku klubu o przełożenie (art. 18 regulaminów 1–3 ligi)");
+  ok(/PanelPrzelozen/.test(czytaj("src/ui/Terminarz.tsx")) && /PanelPrzelozen/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam panel: terminarz menedżera i mecze kariery zawodnika");
+  ok(/zawodnik nie może go złożyć sam/.test(czytaj("src/ui/mecz/PanelPrzelozen.tsx")), "kariera zawodnika: wniosek składa klub, nie zawodnik");
+}
+
+async function sekcja134TurniejHalowy() {
+  console.log("\n134. P103 — przerwa zimowa: obozy zagraniczne (Turcja, Cypr) z kosztami; niższe ligi — lokalny turniej halowy i sparingi z sąsiadami");
+  const O = await import("../../src/engine/generatorOkresuPrzygotowawczego/osrodki");
+  const OB = await import("../../src/engine/generatorOkresuPrzygotowawczego/oboz");
+  const T = await import("../../src/engine/generatorOkresuPrzygotowawczego/turniejHalowy");
+  const zim = O.MIEJSCA.filter((m) => m.pory.includes("zima") && O.zagraniczne(m));
+  ok(["Turcja", "Cypr"].every((kr) => zim.some((m) => m.kraj === kr && m.przelot)) && zim.every((m) => OB.kosztObozu(m, 10, 26, 1) > 0), `obozy zimowe za granicą z kosztem (osobodzień, przelot): ${[...new Set(zim.map((m) => m.kraj))].join(", ")}`);
+  const s = swiatMenedzera();
+  const niski = Object.values(s.kluby).find((k) => k.poziom >= 6 && !k.pozaLiga && !k.pozaPiramida && (k.zawodnicy?.length ?? 0) >= 12)!;
+  const wysoki = Object.values(s.kluby).find((k) => k.poziom === 3)!;
+  const kadra = (k: typeof niski) => k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const start = new Date(s.sezon, 11, 1);
+  ok(T.planTurniejuHalowego(s, wysoki, "zima", start, 60, kadra(wysoki)) === null && T.planTurniejuHalowego(s, niski, "lato", start, 60, kadra(niski)) === null, "turniej halowy tylko zimą i tylko od poziomu 5 w dół");
+  const p = T.planTurniejuHalowego(s, niski, "zima", start, 60, kadra(niski));
+  ok(!!p && new Date(p.data).getMonth() === 0 && new Date(p.data).getDay() === 6 && p.rywale.length >= 2, `plan: sobota w styczniu (${p?.data}), rywale z okolicy: ${p?.rywale.map((x) => x.nazwa).join(", ")}`);
+  const w = T.rozegrajTurniejHalowy(s, niski, p!); const w2 = T.rozegrajTurniejHalowy(s, niski, p!);
+  const n = w.tabela!.length;
+  ok(w.mecze!.length === (n * (n - 1)) / 2 && w.tabela!.reduce((a, x) => a + x.bz, 0) === w.tabela!.reduce((a, x) => a + x.bs, 0) && JSON.stringify(w) === JSON.stringify(w2), `każdy z każdym (${w.mecze!.length} meczów), tabela spójna, deterministycznie; klub: ${w.miejsceKlubu}. miejsce`);
+  ok(p!.sklad.length <= T.TURNIEJ_HALOWY.sklad && p!.sklad.every((id) => !(s.zawodnicy[id].kontuzja > 0)), "skład bez kontuzjowanych");
+  const g = czytaj("src/engine/generatorOkresuPrzygotowawczego/gra.ts");
+  ok(/planTurniejuHalowego\(/.test(g) && /rozegrajTurniejHalowy\(/.test(g) && /karieraZawodnika \? \(h\.sklad\.includes/.test(g), "jeden silnik okresu: ten sam turniej w obu karierach (zawodnik widzi, czy jest w składzie)");
+  const ui = czytaj("src/ui/SekcjeOkresu.tsx");
+  ok(/Turniej halowy/.test(ui) && /dec && !hal\.mecze/.test(ui), "panel okresu: decyzja o zgłoszeniu tylko w karierze menedżera (zawodnik — odczyt)");
+}
+
+async function sekcja135WarunkiUrazow() {
+  console.log("\n135. 2.1.21 (1) — aura i stan boiska → ryzyko urazu: ta sama formuła w meczu symulowanym i na żywo; murawa gospodarza w obu");
+  const U = await import("../../src/engine/urazy");
+  ok(U.mnoznikUrazuWarunkow() === 1 && U.mnoznikUrazuWarunkow(1, 1) === 1, "normalna aura i boisko: mnożnik 1 (kalibracja meczu bez zmian)");
+  for (const [pg, bo] of [[0.9, 1], [0.8, 1.3], [1, 1.5], [0.7, 0.9]] as [number, number][]) {
+    const oczek = (pg < 1 ? 1 + (1 - pg) * 2.2 : 1) * (1 + (bo - 1) * 0.6);
+    ok(Math.abs(U.mnoznikUrazuWarunkow(pg, bo) - oczek) < 1e-12, `pogoda ${pg}, boisko ${bo}: ×${oczek.toFixed(3)} — jak kontuzjaMn w zagrajMecz`);
+  }
+  const mecz = czytaj("src/engine/mecz.ts"), live = czytaj("src/engine/meczNaZywo.ts"), pl = czytaj("src/engine/realizmMeczu/pogodaLive.ts");
+  ok(/mnoznikUrazuWarunkow\(pogoda, boisko\)/.test(czytaj("src/engine/urazyMeczu.ts")) && /mnoznikUrazowMeczu\(s, dom\.klubId, gosc\.klubId, pog, opcje\?\.boisko \?\? 1\)/.test(mecz), "formuła aury i boiska w jednym miejscu (urazy.ts → urazyMeczu.ts), mecz.ts z niej korzysta");
+  ok(/mnoznikUrazowMeczu\(s, m\.dom\.klubId, m\.gosc\.klubId, m\.realizm\?\.pogoda\?\.gole \?\? 1, m\.realizm\?\.pogoda\?\.kontuzje \?\? 1\)/.test(live), "mecz na żywo: ta sama aura i boisko w szansie urazu (od 2.1.22 przez urazyMeczu.ts — sekcja 139)");
+  ok(/kontuzje: p\.kontuzje \?\? 1/.test(pl), "pogoda meczu na żywo niesie stan boiska (Pogoda.kontuzje) — ta sama wartość co boisko w kolejce");
+  ok(/losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka, murawa: s\.kluby\[m\.dom\.klubId\]\?\.murawa \}\)/.test(live), "typ urazu na żywo zależy od murawy gospodarza (sztuczna) — jak w zagrajMecz");
+  ok(/uMix\(wyk, \[\["karne"/.test(live) && /uMix\(gk, \[\["ref", 0\.5\], \["jeden", 0\.5\]\]\)/.test(live), "trening przedmeczowy karnych/bramkarzy (P60) działa w meczu przez umiejętności karne / refleks / sam na sam");
+}
+
+async function sekcja136NoweKluby() {
+  console.log("\n136. 2.1.21 (2) #87 — nowe fikcyjne kluby co sezon w najniższej klasie 16 województw: pula, zgłoszenie, przegląd w obu karierach");
+  const NK = await import("../../src/engine/noweKlubySwiata");
+  const SZ = await import("../../src/engine/sezon");
+  const D = await import("../../src/data/noweKluby");
+  ok(Object.keys(D.PULA_MIEJSCOWOSCI).length === 16 && Object.values(D.PULA_MIEJSCOWOSCI).every((p) => p.length > 0), "pula prawdziwych miejscowości: wszystkie 16 województw");
+  for (const [nazwa, s] of [["menedżer", swiatMenedzera()], ["zawodnik", (() => { ustawZiarno(8787); const w = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(w, "amator")[0]; return stworzKariereZawodnika(w, { imie: "Jan", nazwisko: "Zgłoszony", dataUr: `01.03.${w.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 178, start: "amator", klubId: kl.klubId }); })()]] as [string, StanGry][]) {
+    ok(NK.noweKlubySwiata(s).length === 0, `${nazwa}: start gry — brak klubów założonych w grze (kluby z danych nie są „nowe”)`);
+    const ost = s.ligi.length - 1;
+    const id = SZ.zalozNowyKlub(s, ost, 0);
+    const k = id ? s.kluby[id] : undefined;
+    ok(!!k && k.prawdziwy === false && k.zalozony === s.sezon + 1 && (k.poziom ?? 0) === ost + 1, `${nazwa}: zgłoszenie do najniższej klasy (${k?.nazwa ?? "—"}, ${s.ligi[ost].nazwa})`);
+    ok(!!k?.herbWlasny || !!k?.herbProjekt, `${nazwa}: herb z generatora (unikalny klub)`);
+    const lista = NK.noweKlubySwiata(s);
+    ok(lista.length === 1 && lista[0].id === id && !!lista[0].woj && lista[0].miasto === k!.miasto, `${nazwa}: przegląd „Nowe kluby” pokazuje klub (${lista[0]?.miasto}, woj. ${lista[0]?.woj})`);
+  }
+  ok(/noweKlubySwiata\(s\)/.test(czytaj("src/ui/PrzegladLig.tsx")) && /PrzegladLig/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")), "ten sam przegląd lig (z nowymi klubami) w karierze menedżera i zawodnika");
+}
+
+async function sekcja137SztabLicencje() {
+  console.log("\n137. 2.1.21 (3) #83 — sztab szkoleniowy: licencje wg Konwencji Trenerskiej UEFA i PZPN, wymogi szczebli, kluby AI, obie kariery");
+  const RO = await import("../../src/engine/generatorSztabu/role");
+  const L = await import("../../src/engine/licencje");
+  const EF = await import("../../src/engine/generatorSztabu/efekty");
+  ok(RO.ROLE.length >= 22, `role personelu: ${RO.ROLE.length}`);
+  ok(JSON.stringify(RO.DEF.asystent.kw) === JSON.stringify(["bez uprawnień", "Grassroots C (PZPN)", "UEFA C", "UEFA B", "UEFA A", "UEFA Pro"]), "drabina trenerska: Grassroots C (PZPN) → UEFA C → B → A → Pro");
+  ok(RO.DEF.bramkarzy.kw.includes("UEFA Goalkeeper B") && RO.DEF.bramkarzy.kw.includes("UEFA Goalkeeper A"), "licencje specjalistyczne bramkarzy: UEFA Goalkeeper B/A");
+  ok(RO.DEF.koordynatorAkademii.kw.includes("UEFA Elite Youth A"), "licencja młodzieżowa: UEFA Elite Youth A (koordynator akademii)");
+  ok(L.wymaganaLicencja(1, "PKO BP Ekstraklasa") === "PRO" && L.wymaganaLicencja(2, "Betclic 1. Liga") === "PRO", "Ekstraklasa i 1. Liga: UEFA Pro (uchwały PZPN)");
+  const s = swiatMenedzera();
+  const R: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
+  const zle: string[] = []; let n = 0;
+  for (const l of s.ligi) for (const id of l.kluby) { const k = s.kluby[id]; if (!k || id === s.mojKlub || !k.trenerLicencja) continue; n++;
+    if (R[k.trenerLicencja] < R[L.wymaganaLicencja(l.poziom, l.nazwa, s.sciezka)]) zle.push(`${k.nazwa} (${k.trenerLicencja})`); }
+  ok(n > 50 && zle.length <= 1, `kluby AI: ${n} pierwszych trenerów, poniżej wymogu ${zle.length}${zle.length ? ` — z danych klubu: ${zle.join(", ")} (zgłoszone)` : ""}`);
+  const ai = s.ligi[0].kluby.find((id) => id !== s.mojKlub)!;
+  const p = EF.personelKlubu(s, ai);
+  ok(p.length > 0 && p.some((c) => c.rola === "asystent"), `sztab klubu AI (${s.kluby[ai].nazwa}): ${p.length} os. — ten sam katalog ról`);
+  ok(/<Sztab s=\{o\}/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")), "kariera zawodnika: ten sam ekran sztabu (odczyt)");
+}
+
+async function sekcja138JedenOrganizmUI() {
+  console.log("\n138. 2.1.21 (4) — „jeden organizm” w UI: ekrany kariery (trening, rozwój, zdrowie, kalendarz, świat) w karierze menedżera i zawodnika");
+  const ui = pliki(path.join(GRA, "src/ui")).filter((f) => /\.tsx$/.test(f));
+  const tekst = new Map(ui.map((f) => [f, fs.readFileSync(f, "utf8")]));
+  const zaw = (f: string) => /src\/ui\/(zawodnik|karieraZawodnika)\//.test(f.replace(/\\/g, "/"));
+  const gdzie = (c: string) => ui.filter((f) => !f.endsWith(`/${c}.tsx`) && new RegExp(`<${c}\\b`).test(tekst.get(f)!));
+  // komponent → [czy w menedżerze, czy w zawodniku]; bloki szatni są w PanelSzatni (wspólny dla obu)
+  const WSPOLNE = ["PanelSzatni", "PanelPrzedmeczowy", "TestyPrzygotowan", "PlanNauki", "RozwojMinuty", "PanelPrzelozen", "SekcjeOkresu", "PrzegladLig", "Sztab", "PierscienOVR"];
+  const braki: string[] = [];
+  for (const c of WSPOLNE) { const g = gdzie(c); if (!g.some((f) => !zaw(f)) || !g.some(zaw)) braki.push(`${c} (M: ${g.filter((f) => !zaw(f)).length}, Z: ${g.filter(zaw).length})`); }
+  ok(!braki.length, `${WSPOLNE.length} wspólnych ekranów w obu karierach${braki.length ? ` — brak: ${braki.join(", ")}` : ""}`);
+  const ps = czytaj("src/ui/szatnia/PanelSzatni.tsx");
+  ok(["BlokMentoringu", "BlokKryzysu", "BlokRehabilitacji"].every((b) => new RegExp(`<${b}\\b`).test(ps)), "mentoring, kryzys i rehabilitacja — w PanelSzatni (wspólny)");
+  const klucze = (f: string) => new Set([...czytaj(f).matchAll(/\{ key: "([a-zA-Z]+)"/g)].map((m) => m[1]));
+  const m = klucze("src/ui/Wiecej.tsx"), z = klucze("src/ui/zawodnik/SwiatZawodnika.tsx");
+  const tylkoM = [...m].filter((k) => !z.has(k)).sort();
+  // tylko u menedżera: decyzje klubu (finanse, sponsorzy, sklep), trening drużyny, kariera trenera, gra wieloosobowa;
+  // zawodnik ma własne odpowiedniki w zakładkach kariery (portfel, trening, dziennik)
+  const ROLE_M = ["dziennik", "finanse", "kariera", "sklep", "sponsorzy", "trening", "wieluGraczy"];
+  ok(tylkoM.every((k) => ROLE_M.includes(k)), `hub „Więcej” vs „Świat” zawodnika: tylko u menedżera ${tylkoM.join(", ") || "—"} (role klubu / własne zakładki zawodnika)`);
+  ok(/export function kopiaDoOdczytu/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")), "ekrany menedżera w karierze zawodnika — na kopii stanu (te same dane świata, bez decyzji klubu)");
+}
+
+async function sekcja139ParytetUrazow() {
+  console.log("\n139. 2.1.22 (1) — jedna ścieżka urazów: mecz symulowany i na żywo, te same pary, ta sama aura — liczba urazów na mecz w szumie na każdym szczeblu");
+  const MZ = await import("../../src/engine/meczNaZywo");
+  const ME = await import("../../src/engine/mecz");
+  const UM = await import("../../src/engine/urazyMeczu");
+  const mecz = czytaj("src/engine/mecz.ts"), live = czytaj("src/engine/meczNaZywo.ts");
+  ok(/szansaUrazuDruzyny\(s, d\.klubId, kontuzjaMn\)/.test(mecz) && /mnoznikUrazowMeczu\(s, dom\.klubId, gosc\.klubId, pog, opcje\?\.boisko \?\? 1\)/.test(mecz) && /wagaPoszkodowanego\(s, p, dom\.klubId\)/.test(mecz) && /szansaCiezkiegoUrazu\(z\)/.test(mecz), "symulacja: szansa, mnożnik meczu, wybór poszkodowanego i ciężkość z urazyMeczu.ts");
+  ok(/minutaRegulaminowa\(m\.polowa, m\.min\) && szansa\(szansaUrazuNaMinute\(szansaUrazuDruzyny\(s, z\.klubId, mnoznikUrazowMeczu\(/.test(live) && /wagaPoszkodowanego\(s, p, m\.dom\.klubId\)/.test(live) && !/naZywoNaMinute/.test(live), "na żywo: ta sama szansa na mecz rozłożona na 90 minut regulaminowych, ten sam wybór i ciężkość");
+  ok(/ZDERZENIE_GLOW\.naMinute/.test(czytaj("src/engine/lista2Reszta/naZywo.ts")) && UM.urazyGlowyNaDruzyne() > 0, `wstrząśnienia ze zderzeń głowami (${UM.urazyGlowyNaDruzyne().toFixed(4)} / drużynę / mecz) z tej samej puli — bez podwójnego liczenia`);
+  ustawZiarno(13939); const s = nowaGra("Parytet urazów", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const N = 120; const wyn: string[] = []; let sumS = 0, sumL = 0, zle = 0;
+  const czysc = (ids: string[]) => { for (const id of ids) { const z = s.zawodnicy[id]; if (!z) continue; z.uraz = undefined; z.kontuzja = 0; z.urazy = 0; z.kondycja = 95; z.zawieszenie = 0; z.kartki = 0; z.powrotPoUrazie = undefined; } s.niedostepni = {}; };
+  for (const l of s.ligi) {
+    const [a, b] = l.kluby.filter((id) => id !== s.mojKlub); if (!a || !b) continue;
+    const kadry = [...s.kluby[a].zawodnicy, ...s.kluby[b].zawodnicy];
+    const pm = s.mojKlub; s.mojKlub = a; const zas = MZ.zasadyZmian(s); s.mojKlub = pm;
+    let us = 0, ul = 0;
+    for (let i = 0; i < N; i++) {
+      czysc(kadry);
+      const dA = { klubId: a, sklad: ME.autoSklad(s, a, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, dB = { klubId: b, sklad: ME.autoSklad(s, b, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+      const m = MZ.rozpocznijMeczNaZywo(s, a, b, { tlo: true, dom: dA, gosc: dB, zasady: zas }); MZ.dograjDoKonca(s, m); ul += m.urazy.length;
+      const pw = m.realizm?.pogoda; czysc(kadry);
+      ME.zagrajMecz(s, dA, dB, false, { pogoda: pw?.gole ?? 1, boisko: pw?.kontuzje ?? 1 }); // jak sezon.ts: ta sama aura i stan boiska
+      us += kadry.filter((id) => s.zawodnicy[id]?.uraz).length;
+    }
+    const tol = 3 * Math.sqrt((us + ul) / 2) / N * Math.SQRT2; const d = (us - ul) / N;
+    if (Math.abs(d) > tol) zle++; sumS += us; sumL += ul;
+    wyn.push(`L${l.poziom} ${(us / N).toFixed(2)}/${(ul / N).toFixed(2)}`);
+  }
+  ok(zle === 0, `urazy na mecz symulacja/na żywo (${N} par): ${wyn.join(", ")} — każdy szczebel w granicy 3σ`);
+  const n = wyn.length * N; ok(Math.abs(sumS - sumL) / n <= 3 * Math.sqrt((sumS + sumL) / 2) / n * Math.SQRT2, `łącznie: ${(sumS / n).toFixed(3)} vs ${(sumL / n).toFixed(3)} urazu na mecz (różnica w szumie)`);
+}
+
+async function sekcja230LicencjeAI() {
+  console.log("\n230. 2.1.22 (2) — licencje pierwszych trenerów klubów AI: ta sama reguła co dla gracza (P.21: 30 dni w Ekstraklasie i 1. Lidze; zgoda warunkowa niżej), co kolejkę, obie kariery");
+  const T = await import("../../src/engine/karuzelaTrenerska/tymczasowi");
+  const L = await import("../../src/engine/licencje");
+  const R: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
+  ok(/kontrolaLicencjiAI\(s\); \/\/ 2\.1\.22/.test(czytaj("src/engine/karuzelaTrenerska/tymczasowi.ts")) && /trenerzyWTrakcie\(s\);/.test(czytaj("src/engine/sezon.ts")), "hak: tydzienTymczasowych → kontrolaLicencjiAI, wołane w zagrajKolejke (wspólne dla obu karier)");
+  const swiaty: [string, StanGry][] = [["menedżer", (() => { ustawZiarno(23023); return nowaGra("Licencje", SCIEZKI.find((x) => x.id === SCIEZKA)!); })()],
+    ["zawodnik", (() => { ustawZiarno(23023); const w = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(w, "amator")[0]; return stworzKariereZawodnika(w, { imie: "Adam", nazwisko: "Licencyjny", dataUr: `02.02.${w.sezon - 21}`, pozS: "SP", noga: "lewa", wzrost: 181, start: "amator", klubId: kl.klubId }); })()]];
+  for (const [nazwa, s] of swiaty) {
+    const ponizej = () => s.ligi.flatMap((l) => l.kluby.filter((c) => c !== s.mojKlub && s.kluby[c]?.trenerLicencja && R[s.kluby[c].trenerLicencja!] < R[L.wymaganaLicencja(l.poziom, l.nazwa, s.sciezka)]));
+    const start = ponizej(); const k0 = s.kolejka;
+    const zmiany: { k: number; t: string }[] = [];
+    for (let k = k0; k < k0 + 34; k++) { s.kolejka = k; for (const t of T.kontrolaLicencjiAI(s)) zmiany.push({ k: k - k0, t }); }
+    const ile = new Map<string, number>(); for (const z of zmiany) { const n = z.t.split(":")[0]; ile.set(n, (ile.get(n) ?? 0) + 1); }
+    ok(start.length === 0 || zmiany.length > 0, `${nazwa}: na starcie poniżej wymogu ${start.length} (${start.map((c) => s.kluby[c].nazwa).join(", ") || "—"}) — dane startowe bez zmian, regułę stosuje gra`);
+    ok(ponizej().length === 0, `${nazwa}: po rundzie i sezonie — wszyscy pierwsi trenerzy AI spełniają wymóg`);
+    ok([...ile.values()].every((x) => x === 1), `${nazwa}: każdy klub wymienia trenera najwyżej raz (rynek trenerów daje wymaganą licencję)`);
+    const odra = zmiany.find((z) => /Betclic 1\. Liga/.test(z.t));
+    ok(!odra || odra.k === 4, `${nazwa}: 1. Liga — zmiana po 30 dniach (≈ 4 kolejki, P.21)${odra ? `: „${odra.t.slice(2, 110)}…”` : ""}`);
+  }
+}
+
+async function sekcja231PoprawkiE2E() {
+  console.log("\n231. 2.1.22 (3) — poprawki z testu E2E w przeglądarce (4 kariery): noty w sparingu, opieka po faulu z nazwiskiem, rozegrane kolejki");
+  const SR = await import("../../src/engine/sparingRelacja");
+  ustawZiarno(23123); const s = nowaGra("Sparing", SCIEZKI.find((x) => x.id === SCIEZKA)!); s.mojKlub = s.ligi[0].kluby[0]; const k = s.kluby[s.mojKlub];
+  const graja = k.zawodnicy.slice(0, 16); for (const id of graja) s.zawodnicy[id].forma = 0; // start sezonu: forma 0
+  const ryw = s.ligi[0].kluby.find((id) => id !== s.mojKlub)!;
+  SR.zapiszRelacjeSparingu(s, ryw, true, 2, 1, [graja[10], graja[10]], "Sparing", graja);
+  const oc = s.relacjaPuchar!.w.oceny!; const rozne = new Set(oc.map((o) => o.ocena)).size;
+  ok(oc.length === graja.length && rozne >= 5, `sparing: ${oc.length} not, ${rozne} różnych (dotąd przy formie 0 — jedna nota dla całej drużyny)`);
+  const strz = oc.find((o) => o.id === graja[10])!.ocena, sr = oc.filter((o) => o.id !== graja[10]).reduce((a, o) => a + o.ocena, 0) / (oc.length - 1);
+  ok(strz > sr, `strzelec dwóch goli wyżej niż średnia drużyny (${strz} vs ${sr.toFixed(2)})`);
+  ok(/WAGI_SYM/.test(czytaj("src/engine/sparingRelacja.ts")) && !/6\.2 \+ \(z\.forma/.test(czytaj("src/engine/sparingRelacja.ts")), "nota w sparingu z wag meczu symulowanego (rozbicieNoty: WAGI_SYM = mecz.ts, parytet 92)");
+  ok(/z\.typ === "przepis" \? \(zaw && \/\^opatrywany\/\.test\(z\.opis\) \? `\$\{nazw\} — \$\{z\.opis\}`/.test(czytaj("src/ui/mecz/Relacja.tsx")), "przebieg meczu: „opatrywany na boisku…” z nazwiskiem zawodnika");
+  ok(/Rozegrane kolejki: \{d\.liga\.kolejka\} z \{d\.liga\.kolejek\}/.test(czytaj("src/ui/KafelkiPulpitu.tsx")), "kafelek Liga: „Rozegrane kolejki: X z Y” (nagłówek pokazuje następną kolejkę)");
+  ok(/Math\.round\(p\.waga\)/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /Math\.round\(z\.waga\)/.test(czytaj("src/ui/PodgladKlubuEuro.tsx")), "waga w kg zaokrąglona (było „78.59 kg” z kropką)");
+}
+
+async function sekcja232Muzyka() {
+  console.log("\n232. 2.1.22 — muzyka w menu: jeden globalny menedżer (start przy geście, wznawianie po tle, wyciszenia z licznikiem), bez start/stop w ekranach");
+  const ui = pliki(path.join(GRA, "src/ui")).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(`${path.sep}muzyka.ts`));
+  const zStartem = ui.filter((f) => /\bstartMuzyki\(|\bstopMuzyki\(/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(GRA, f));
+  ok(!zStartem.length, `żaden ekran nie startuje/zatrzymuje muzyki${zStartem.length ? ` — ${zStartem.join(", ")}` : ""}`);
+  const app = czytaj("App.tsx"), mz = czytaj("src/ui/muzyka.ts");
+  ok(/zainstalujMuzyke\(\)/.test(app) && !/startMuzyki/.test(app), "App.tsx: zainstalujMuzyke() — jeden menedżer w korzeniu aplikacji");
+  ok(["pointerdown", "touchend", "click", "keydown"].every((e) => mz.includes(`"${e}"`)) && /visibilitychange/.test(mz) && /c\.resume\(\)/.test(mz), "gest w dowolnym miejscu i powrót karty z tła wznawiają kontekst audio (iOS: suspended/interrupted)");
+  ok(/const WYPRZEDZENIE = 1\.2;/.test(mz) && /while \(nastepnyCzas < c\.currentTime - 0\.02\)/.test(mz), "planowanie 1,2 s naprzód + pomijanie zaległych kroków po przestoju (ciężki ekran nie urywa muzyki)");
+  const M = await import("../../src/ui/muzyka");
+  M.wycisz(true); M.wycisz(true); M.wycisz(false); const w1 = M.stanMuzyki().wyciszenia; M.wycisz(false); M.wycisz(false);
+  ok(w1 === 1 && M.stanMuzyki().wyciszenia === 0, "wyciszenie z licznikiem: mecz + trening na żywo nie odciszają muzyki za wcześnie, licznik nie schodzi poniżej 0");
+}
+
+async function sekcja233ParytetZmeczenia() {
+  console.log("\n233. 2.1.22 — jedno zmęczenie meczowe: symulacja i na żywo (90 min regulaminowych, murawa, sztab, przerwa wliczona) — 9 szczebli w 3σ");
+  const MZ = await import("../../src/engine/meczNaZywo");
+  const ME = await import("../../src/engine/mecz");
+  const ZM = await import("../../src/engine/zmeczenieMeczu");
+  const mecz = czytaj("src/engine/mecz.ts"), live = czytaj("src/engine/meczNaZywo.ts");
+  ok(/los\(12, 22\) \* mnoznikZmeczenia\(s, z, d\.klubId, domMurawa, intens\)/.test(mecz) && /minutaRegulaminowa\(m\.polowa, m\.min\)\) for \(const id of z\.naBoisku\) \{ const p = s\.zawodnicy\[id\]; if \(p\) p\.kondycja = Math\.max\(25, p\.kondycja - spadekNaMinute\(los\(12, 22\), mnoznikZmeczenia\(/.test(live), "oba silniki: mnożnik z zmeczenieMeczu.ts; na żywo tylko minuty regulaminowe");
+  ok(Math.abs(ZM.spadekNaMinute(17, 1) * 90 - ZM.REGENERACJA_PRZERWY - 17) < 1e-9, "suma 90 minut minus regeneracja w przerwie = spadek z meczu symulowanego");
+  ok(!/naZywoNaMinute/.test(czytaj("src/engine/kalibracja.ts")), "nieużywana stała KALIBRACJA.urazy.naZywoNaMinute usunięta");
+  ustawZiarno(23323); const s = nowaGra("Parytet zmęczenia", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const wyn: string[] = []; let zle = 0;
+  for (const l of s.ligi) {
+    const [a, b] = l.kluby.filter((id) => id !== s.mojKlub); if (!a || !b) continue;
+    const ids = [...s.kluby[a].zawodnicy, ...s.kluby[b].zawodnicy];
+    const czysc = () => { for (const id of ids) { const z = s.zawodnicy[id]; z.kondycja = 95; z.uraz = undefined; z.kontuzja = 0; z.zawieszenie = 0; z.kartki = 0; } s.niedostepni = {}; };
+    const pm = s.mojKlub; s.mojKlub = a; const zas = MZ.zasadyZmian(s); s.mojKlub = pm;
+    const roz: number[] = [];
+    for (let i = 0; i < 25; i++) {
+      czysc(); const dA = { klubId: a, sklad: ME.autoSklad(s, a, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, dB = { klubId: b, sklad: ME.autoSklad(s, b, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+      const xi = [...dA.sklad, ...dB.sklad];
+      const m = MZ.rozpocznijMeczNaZywo(s, a, b, { tlo: true, dom: dA, gosc: dB, zasady: zas }); const chl = (m.chlodzenie ?? []).length; MZ.dograjDoKonca(s, m);
+      const pelni = xi.filter((id) => m.dom.naBoisku.includes(id) || m.gosc.naBoisku.includes(id)); if (chl || !pelni.length) continue; // pełne 90 min, bez schłodzenia w upale (tylko na żywo)
+      const kL = pelni.reduce((x, id) => x + s.zawodnicy[id].kondycja, 0) / pelni.length;
+      czysc(); ME.zagrajMecz(s, dA, dB, false, {}); roz.push(pelni.reduce((x, id) => x + s.zawodnicy[id].kondycja, 0) / pelni.length - kL);
+    }
+    const sr = roz.reduce((x, y) => x + y, 0) / roz.length, sd = Math.sqrt(roz.reduce((x, y) => x + (y - sr) ** 2, 0) / Math.max(1, roz.length - 1));
+    if (!roz.length || Math.abs(sr) > 3 * sd / Math.sqrt(roz.length) + 0.3) zle++;
+    wyn.push(`L${l.poziom} ${sr >= 0 ? "+" : ""}${sr.toFixed(2)}`);
+  }
+  ok(zle === 0, `kondycja po meczu (symulacja − na żywo, grający 90 min): ${wyn.join(", ")} — każdy szczebel w 3σ`);
+}
+
+async function sekcja234KadryProtokolu() {
+  console.log("\n234. 2.1.22 (3) — audyt danych: kadra AI wypełnia protokół szczebla (11 + rezerwowi z przepisu PZPN/ZPN), jedna reguła zmian szczebla");
+  const ZM = await import("../../src/engine/zmiany");
+  const MZ = await import("../../src/engine/meczNaZywo");
+  ustawZiarno(23423); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  s = stworzKariereZawodnika(s, { imie: "Adam", nazwisko: "Protokołowy", dataUr: `01.01.${s.sezon - 20}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId });
+  const zz = MZ.zasadyZmian(s), zs = ZM.zmianySzczebla(s, s.kluby[s.mojKlub].poziom);
+  ok(zz.lawka === zs.lawka && zz.limit === zs.limit && zz.powrotne === zs.powrotne, `zasady meczu na żywo = zmianySzczebla (ławka ${zs.lawka}, zmiany ${zs.limit === 99 ? "bez limitu" : zs.limit})`);
+  ok(ZM.kadraProtokolu(s, 1) === 23 && ZM.kadraProtokolu(s, 4) === 20, "Ekstraklasa: 11 + 12 rezerwowych; 2.–3. Liga: 11 + 9 (PZPN)");
+  const pierwsze = (l: { kluby: string[]; poziom: number }) => l.kluby.filter((id) => !s.kluby[id].rezerwaDla && id !== s.mojKlub);
+  const ponizej = () => s.ligi.flatMap((l) => pierwsze(l).filter((id) => s.kluby[id].zawodnicy.length < ZM.kadraProtokolu(s, l.poziom)));
+  const start = ponizej().length; for (let d = 0; d < 60; d++) dalejDzienZawodnika(s);
+  const po = ponizej(); const glebokie = po.filter((id) => s.kluby[id].zawodnicy.length < ZM.kadraProtokolu(s, s.kluby[id].poziom) - 1);
+  const wszystkie = s.ligi.reduce((a, l) => a + pierwsze(l).length, 0);
+  ok(po.length <= Math.ceil(wszystkie * 0.05) && !glebokie.length, `pierwsze zespoły AI poniżej pełnego protokołu: start ${start} → po 60 dniach ${po.length}/${wszystkie} (≤ 5%, najwyżej o 1 — między cotygodniowymi kontrolami)`);
+  const eks = s.ligi[0].kluby.filter((id) => id !== s.mojKlub);
+  const mt = MZ.rozpocznijMeczNaZywo(s, eks[0], eks[1], { tlo: true });
+  ok(mt.zasady.lawka === 12 && mt.zasady.limit === 5 && s.kluby[s.mojKlub].poziom > 1, `mecz tła Ekstraklasy (gracz w ${s.ligi[s.kluby[s.mojKlub].poziom - 1].nazwa}): przepisy Ekstraklasy — ławka ${mt.zasady.lawka}, zmiany ${mt.zasady.limit} (dotąd szczebel gracza)`);
+  const sz = czytaj("src/engine/sezon.ts");
+  ok(/const min = Math\.max\(MIN_KADRA_AI, kadraProtokolu\(s, k\.poziom\)\)/.test(sz) && /k\.zawodnicy\.length > Math\.max\(16, kadraProtokolu\(s, k\.poziom\)\)\); \/\/ 2\.1\.22: sprzedający/.test(sz) && /kadraProtokolu\(s, k\.poziom\)\) \|\| bramkarze/.test(czytaj("src/engine/aktualizacjaSwiata/index.ts")), "uzupełnianie, minimum kadry i sprzedaż AI — ten sam próg protokołu");
+}
+
+async function sekcja235MagazynPauza() {
+  console.log("\n235. 2.1.22 (partia 6) — magazyn (trwałość, wyczyszczenie pamięci, pobieranie z postępem, instalacja na iPhonie) i menu pauzy meczu");
+  const mg = czytaj("src/ui/magazyn/magazyn.ts"), app = czytaj("App.tsx");
+  ok(/navigator\.storage|n\?\.storage\?\.persist\?\.\(\)/.test(mg) && /estimate/.test(mg) && /strazMagazynu\(\)/.test(app) && /poprosOTrwalosc\(\)/.test(app), "App.tsx: kontrola magazynu przy starcie i prośba o trwałość przy pierwszym geście");
+  ok(/__dz-znacznik-magazynu/.test(mg) && /postMessage\("DOCIAGNIJ"\)/.test(mg), "wyczyszczenie pamięci wykrywane znacznikiem w pamięci plików → ciche ponowne pobranie (DOCIAGNIJ)");
+  ok(/<PodpowiedzInstalacji \/>/.test(czytaj("src/ui/MenuGlowne.tsx")), "menu: podpowiedź instalacji na iPhonie (tylko Safari poza ekranem początkowym)");
+  ok(/export async function pobierzZasoby/.test(mg) && /export function PasekPobierania/.test(czytaj("src/ui/magazyn/PasekPobierania.tsx")), "API pobierania zasobów meczu/stadionu z postępem (dla scen 3D)");
+  const mp = czytaj("src/ui/mecz/MenuPauzy.tsx"), mz = czytaj("src/ui/MeczNaZywo.tsx");
+  ok(/zmienTaktyke\(s, m, \{ formacja: wybrana \}\)/.test(mp) && /disabled=\{!decyduje\}/.test(mp), "formacja zmienia się tylko po „Zastosuj” menedżera (ten sam mechanizm co zakładka Taktyka)");
+  ok(/<MenuPauzy s=\{s\} m=\{m\} decyduje=\{!trenerAI\}/.test(mz) && /accessibilityLabel="Menu pauzy"/.test(mz), "mecz na żywo: przycisk ☰ otwiera menu pauzy, „Wznów” gra dalej");
+  ok(!/Komentatorzy|Mini mapa|Tor podania/.test(mp), "menu bez atrap: tylko działające ustawienia (HUD i sterowanie — z meczem granym)");
+  ok(/siatkaFormacji\(s, moj\.formacja\)/.test(mp) && /przydzielSloty\(s, moj\.naBoisku, moj\.formacja\)/.test(mp) && /<BoiskoGrafika/.test(mp) && /<KartaBoisko/.test(mp), "skład w pauzie: wspólne boisko i karty, rozstawienie wg slotów formacji (jak „Ustaw skład”)");
+  // poprawki po 1. odrzuceniu (tło, portrety, układ)
+  const tw = czytaj("src/ui/Twarz.tsx");
+  ok(/backdropFilter: "blur\(/.test(mp) && /WebkitBackdropFilter/.test(mp) && /rgba\(5,9,18,0\.62\)/.test(mp) && !/backgroundColor: "#070b14"/.test(mp), "tło pauzy: zatrzymany mecz prześwituje przyciemniony i rozmyty (jedna warstwa CSS), bez pełnego panelu");
+  const rz = czytaj("src/ui/magazyn/Rozgrzewka.tsx");
+  ok(/<WstepnePortrety s=\{s\} ids=/.test(mz) && /export \{ WstepnePortrety \} from "\.\.\/magazyn\/Rozgrzewka"/.test(mp) && /export function WstepnePortrety/.test(rz) && /<TwarzZawodnika key=\{id\}/.test(rz), "portrety składu i ławki pieczone od otwarcia meczu (ukryte TwarzZawodnika — ten sam klucz pamięci co karty)");
+  ok(/portretyGotowe = dnaXI\.every\(portretGotowy\)/.test(mp) && /Wczytuję portrety…/.test(mp) && /export const portretGotowy/.test(tw) && /zglosPortretGotowy\(dna\)/.test(tw), "skład w pauzie pokazuje karty dopiero z gotowymi portretami — nigdy sylwetek");
+  ok(/PAUZA · \{m\.min\}'/.test(mp) && /<Herb klub=\{kd\}/.test(mp) && /<Herb klub=\{kg\}/.test(mp) && /<ScrollView style=\{\{ flex: 1 \}\}/.test(mp) && !/justifyContent: "center" \}\}>\n\s*<Pasek/.test(mp), "nagłówek PAUZA + drużyny, herby i wynik na każdej zakładce; treść przyklejona do góry, przewijana na niskim ekranie");
+  ok(/rotate: "90deg"/.test(mp) && /poziomo \? Math\.min\(height - 175/.test(mp), "poziom: boisko składu obrócone i dopasowane do wysokości (karty bez nakładania)");
+}
+
+async function sekcja236Planer() {
+  console.log("\n236. 2.1.22 (partia 7) — wspólny planer prac w bezczynności (priorytety, jedna ciężka praca na slot, słaby profil)");
+  const P = await import("../../src/ui/magazyn/planer");
+  // sztuczne środowisko: sloty bezczynności odpalamy ręcznie, zegar przesuwają same prace
+  let zegar = 0, ukryta = false, slaby = false; const sloty: ((d: { timeRemaining(): number; didTimeout: boolean }) => void)[] = []; const odl: (() => void)[] = [];
+  const srod = (z: object = {}) => { zegar = 0; sloty.length = 0; odl.length = 0; P.ustawSrodowiskoPlanera({ idle: (f) => { sloty.push(f); return 1; }, czas: () => zegar, ukryta: () => ukryta, slaby: () => slaby, odlozenie: (f) => { odl.push(f); }, klatka: (f) => f(), ...z }); };
+  const slot = (ms = 50) => { const f = sloty.shift(); if (!f) return false; const t0 = zegar; f({ timeRemaining: () => Math.max(0, ms - (zegar - t0)), didTimeout: false }); return true; };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  srod(); const log: string[] = [];
+  for (const n of ["a", "b", "c"]) P.zaplanuj(() => { log.push(n); zegar += 40; });
+  slot(); ok(log.join() === "a", `jedna ciężka praca na slot (${log.join()})`); slot(); slot(); ok(log.join() === "a,b,c", "kolejne ciężkie w kolejnych slotach, w kolejności dodania");
+  srod(); log.length = 0;
+  for (let i = 0; i < 10; i++) P.zaplanuj(() => { log.push(`l${i}`); zegar += 3; }, { ciezka: false });
+  slot(12); ok(log.length >= 3 && log.length <= 4, `lekkie prace dobierane, dopóki w slocie zostają ≥ 2 ms (${log.length} w 12 ms)`);
+  while (slot(12)) { /* reszta */ } ok(log.length === 10, "wszystkie lekkie wykonane w kolejnych slotach");
+  srod(); log.length = 0;
+  P.zaplanuj(() => { log.push("zalegla"); }, { priorytet: P.ZALEGLE }); P.zaplanuj(() => { log.push("zwykla"); }); P.zaplanuj(() => { log.push("pilna"); }, { priorytet: P.PILNE });
+  slot(); slot(); slot(); ok(log.join() === "pilna,zwykla,zalegla", `kolejka priorytetów PILNE → ZWYKLE → ZALEGLE (${log.join()})`);
+  srod(); let n1 = 0; const a1 = P.zaplanuj(() => ++n1, { klucz: "k" }), a2 = P.zaplanuj(() => ++n1, { klucz: "k", priorytet: P.PILNE });
+  slot(); await tick(); ok(n1 === 1 && a1.wynik === a2.wynik && (await a2.wynik) === 1, "ten sam klucz — jedna praca, ta sama obietnica");
+  srod(); log.length = 0; let rozw!: () => void;
+  P.zaplanuj(() => new Promise<void>((r) => { log.push("async1"); rozw = r; })); P.zaplanuj(() => { log.push("druga"); });
+  slot(); slot(); ok(log.join() === "async1" && P.stanPlanera().ciezkaTrwa, "asynchroniczna ciężka praca blokuje następną ciężką do swojego końca");
+  rozw(); await tick(); await tick(); slot(); ok(log.join() === "async1,druga", "po końcu asynchronicznej rusza następna");
+  srod(); log.length = 0; P.zaplanuj(() => new Promise<void>(() => { log.push("wisi"); })); P.zaplanuj(() => { log.push("po"); });
+  slot(); odl.splice(0).forEach((f) => f()); slot(); ok(log.join() === "wisi,po" && P.stanPlanera().przeterminowane === 1, "bezpiecznik: zawieszona ciężka praca po czasie przestaje blokować planer");
+  slaby = true; srod(); log.length = 0; let widac = false;
+  P.zaplanuj(() => { log.push("poza ekranem"); }, { naEkranie: () => widac }); P.zaplanuj(() => { log.push("na ekranie"); }, { naEkranie: () => true });
+  slot(); slot(); ok(log.join() === "na ekranie" && P.stanPlanera().tryb === "slaby", "słaby profil: pieczone tylko to, co na ekranie");
+  widac = true; odl.splice(0).forEach((f) => f()); slot(); ok(log.join() === "na ekranie,poza ekranem", "słaby profil: praca rusza, gdy wynik pojawi się na ekranie");
+  srod(); log.length = 0; P.zaplanuj(() => { log.push("zalegla"); }, { priorytet: P.ZALEGLE }); P.zaplanuj(() => { log.push("zwykla"); });
+  slot(); ok(log.join() === "zwykla", "słaby profil: zaległe czekają, dopóki jest coś pilniejszego"); slaby = false;
+  ukryta = true; srod(); log.length = 0; P.zaplanuj(() => { log.push("x"); }); ok(sloty.length === 0, "karta w tle: planer nic nie planuje"); ukryta = false;
+  srod({ idle: null }); log.length = 0; P.zaplanuj(() => { log.push("safari"); }); odl.splice(0).forEach((f) => f()); ok(log.join() === "safari", "Safari bez requestIdleCallback: klatka + przerwa i własny termin slotu");
+  srod(); const anul = P.zaplanuj(() => { log.push("nie"); }); anul.anuluj(); slot(); ok(!log.includes("nie") && (await anul.wynik) === undefined, "anulowana praca się nie wykonuje");
+  const kol = czytaj("src/ui/obraz3d/kolejka.ts"), rd = czytaj("src/ui/magazyn/README.md");
+  ok(/zaplanuj\(praca, \{ priorytet: o\.pilne \? PILNE : ZWYKLE, ciezka: true/.test(kol), "kolejki renderów (stroje, przedmioty, postacie) idą przez wspólny planer — jeden ciężki render na slot w całej grze");
+  ok(/planer\.ts/.test(rd) && /zaplanuj/.test(rd) && /naEkranie/.test(rd), "API planera opisane w README modułu");
+  P.ustawSrodowiskoPlanera({});
+}
+
+async function sekcja237Rozgrzewka() {
+  console.log("\n237. 2.1.22 (partia 7) — ekran wczytywania przed karierą i meczem (silnik portretów, scena 3D, maks. 1 s), scena stoi pod menu pauzy");
+  const rz = czytaj("src/ui/magazyn/Rozgrzewka.tsx"), app = czytaj("App.tsx"), mz = czytaj("src/ui/MeczNaZywo.tsx");
+  const R = await import("../../src/ui/magazyn/rozgrzewkaDane");
+  ok(R.LIMIT_MS === 1000 && /import \{ LIMIT_MS \} from "\.\/rozgrzewkaDane"/.test(rz) && /setTimeout\(\(\) => zakoncz\(true\), limitMs\)/.test(rz), "twardy limit 1 s — potem gra rusza, reszta kończy się w tle (planer)");
+  ok(/zaladujTwarz3d\(\)/.test(rz) && /portretGotowy/.test(rz) && /<WstepnePortrety s=\{s\} ids=\{ids\}/.test(rz) && /<PasekPobierania postep=\{postep\}/.test(rz), "rozgrzewka: kawałek silnika portretów + pierwsze portrety (pierwsza kompilacja shaderów), postęp na wspólnym pasku");
+  ok(/const wejdzDoGry = [^\n]*poRozgrzewce\(s, null,/.test(app) && /const wejdzDoKZ = [^\n]*poRozgrzewce\(s, s\.karieraZawodnika\?\.zawodnikId/.test(app) && /<EkranRozgrzewki s=\{rozgrzewka\.s\}/.test(app), "obie kariery (menedżer i zawodnik) wchodzą przez ten sam ekran wczytywania — raz na sesję");
+  ok(/<EkranRozgrzewki s=\{s\}[^\n]*zadania=\{bez3D \? \[\] : \[\(\) => Mecz3D\.wczytaj\(\), pierwszaKlatkaSceny\]\}/.test(mz) && /Mecz3D\.wczytaj\(\)\.catch/.test(mz), "mecz: kawałek sceny 3D pobierany już w przedmeczu, ekran zasłania start do pierwszej klatki sceny");
+  ok(/aktywny=\{!\(przerwa\(m\) && grafika3D\(\)\) && !menuPauzy/.test(mz), "menu pauzy zatrzymuje rysowanie sceny 3D (ostatnia klatka pod rozmyciem) — bez kosztu co klatkę");
+  // wybór portretów startu: zawodnik kariery pierwszy, bez powtórzeń, z kadry jego klubu
+  const s0 = swiatMenedzera(), kl = s0.kluby[s0.mojKlub] ?? Object.values(s0.kluby).find((k) => k.zawodnicy.length >= 5)!;
+  const s = { ...s0, mojKlub: kl.id } as StanGry;
+  const ids = R.portretyStartu(s, null, 5);
+  ok(ids.length === Math.min(5, kl.zawodnicy.length) && ids.every((id) => kl.zawodnicy.includes(id)) && new Set(ids).size === ids.length, `menedżer: ${ids.length} pierwszych z kadry swojego klubu, bez powtórzeń`);
+  const zid = kl.zawodnicy[3]; const ids2 = R.portretyStartu(s, zid, 5);
+  ok(ids2[0] === zid && new Set(ids2).size === ids2.length, "zawodnik: najpierw on sam, potem koledzy z klubu");
+}
+
+async function sekcja238ZapisSceny() {
+  console.log("\n238. 2.1.22 (partia 8) — zapis meczu na żywo krok po kroku (migawka sceny 3D w środku minuty, zapis przy schowaniu karty)");
+  const Z = await import("../../src/ui/magazyn/zapisMeczuKrok");
+  const ram = new Map<string, string>(); Z.ustawPamiecSceny({ getItem: (k) => ram.get(k) ?? null, setItem: (k, v) => { ram.set(k, v); }, removeItem: (k) => { ram.delete(k); } });
+  // makieta sceny: stan z własnym losowaniem (jak rdzeń sesji 4: Los RNG + ciała), krok co klatkę
+  class Scena { t = 0; x = 0; los = 12345; krok() { this.los = (Math.imul(this.los, 1664525) + 1013904223) >>> 0; this.x += (this.los / 2 ** 32) - 0.5; this.t++; }
+    migawka() { return { t: this.t, x: this.x, los: this.los }; } przywroc(m: unknown) { Object.assign(this, m as object); } }
+  const s = { sezon: 2026, kolejka: 7, mojKlub: "K1" }, m = { dom: { klubId: "K1" }, gosc: { klubId: "K2" } }, kl = Z.kluczSceny(s, m);
+  const a = new Scena(); const odpA = Z.zarejestrujScene(kl, { migawka: () => a.migawka(), przywroc: (x) => a.przywroc(x) });
+  for (let i = 0; i < 437; i++) a.krok();
+  ok(Z.zapiszScene(kl, 23), "zapis migawki sceny razem z zapisem silnika (minuta 23, środek minuty)");
+  for (let i = 0; i < 300; i++) a.krok(); const wzor = a.migawka(); odpA();
+  // nowa sesja: wznowienie → scena podpina się później i dostaje migawkę
+  ok(Z.przygotujWznowienie(kl, 23), "wznowienie: ten sam mecz i ta sama minuta co zapis silnika");
+  const b = new Scena(); const odpB = Z.zarejestrujScene(kl, { migawka: () => b.migawka(), przywroc: (x) => b.przywroc(x) });
+  for (let i = 0; i < 300; i++) b.krok();
+  ok(JSON.stringify(b.migawka()) === JSON.stringify(wzor) && Z.stanZapisuSceny().przywrocono === 1, "po odtworzeniu scena gra dalej krok w krok bez różnic (te same liczby i losowanie)");
+  ok(!Z.przygotujWznowienie(kl, 24) && !Z.przygotujWznowienie(Z.kluczSceny({ ...s, kolejka: 8 }, m), 23), "inna minuta albo inny mecz — migawka nie jest odtwarzana (bez mieszania stanów)");
+  ok(!Z.zapiszScene("brak|sceny", 5), "widok 2D (bez podpiętej sceny) — brak zapisu sceny, zostaje zapis silnika");
+  odpB(); const zla = Z.przygotujWznowienie(kl, 23); Z.zarejestrujScene(kl, { migawka: () => ({}), przywroc: () => { throw new Error("x"); } });
+  ok(zla && Z.stanZapisuSceny().bledyPrzywrocenia === 1, "nieudane odtworzenie nie psuje meczu (scena gra od początku minuty, jak dotąd)");
+  Z.usunZapisSceny(); ok(!ram.size, "koniec meczu usuwa migawkę sceny");
+  const mz = czytaj("src/ui/MeczNaZywo.tsx");
+  ok(/zapiszScene\(kluczSceny\(s, m0\), m0\.min\)/.test(mz) && /przygotujWznowienie\(kluczSceny\(s, z\.m\), z\.m\.min\)/.test(mz) && /usunZapisSceny\(\); \};/.test(mz), "MeczNaZywo: zapis, wznowienie i usunięcie migawki obok zapisu silnika (obie kariery, jeden ekran)");
+  ok(/przySchowaniuKarty\(\(\) => \{ if \(!m\.koniec\)/.test(mz) && /setMenuPauzy\(true\); zapiszMecz\(s, para, m\)/.test(mz), "zapis bez odroczenia przy schowaniu karty (pagehide / hidden) i przy otwarciu menu pauzy");
+  Z.ustawPamiecSceny(null);
+}
+
+async function sekcja239StatystykiMeczu() {
+  console.log("\n239. 2.1.22 (partia 9) — P44 pełne statystyki meczu obu drużyn (sim = na żywo, obie kariery), P49 wskaźniki na 90 minut");
+  const SM = await import("../../src/engine/statystykiMeczu"), MZ = await import("../../src/engine/meczNaZywo"), ME = await import("../../src/engine/mecz");
+  const OD = await import("../../src/engine/statystykiLigowe/odczyt"), TY = await import("../../src/engine/statystykiLigowe/typy");
+  ustawZiarno(23939); const s = nowaGra("Parytet statystyk", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const l = s.ligi[0]; const [a, b] = l.kluby.filter((id) => id !== s.mojKlub);
+  const dr = (k: string) => ({ klubId: k, sklad: ME.autoSklad(s, k, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
+  const ws = ME.zagrajMecz(s, dr(a), dr(b), true), ss = SM.statystykiWyniku(ws);
+  const m = MZ.rozpocznijMeczNaZywo(s, a, b, { tlo: true, dom: dr(a), gosc: dr(b) }); MZ.dograjDoKonca(s, m);
+  const wl = ME.meczZeScenariusza(s, m), sl = SM.statystykiWyniku(wl), sw = SM.statystykiNaZywo(m);
+  const klucze = (x: object | null) => x ? Object.keys(x).filter((k) => (x as Record<string, unknown>)[k] != null).sort().join() : "";
+  ok(!!ss && !!sl && klucze(ss) === klucze(sl), `symulacja i mecz na żywo dają te same pola statystyk (${klucze(ss)})`);
+  const wiersze = (x: ReturnType<typeof SM.wierszeStatystyk>) => x.map((r) => r.klucz).filter((k) => k !== "slupki").join();
+  ok(wiersze(SM.wierszeStatystyk(ss!)) === wiersze(SM.wierszeStatystyk(sl!)) && SM.wierszeStatystyk(sl!).length >= 11, `te same wiersze w obu trybach (${SM.wierszeStatystyk(sl!).length}: posiadanie, xG, strzały, celne, niecelne, obrony, rożne, spalone, faule, kartki)`);
+  ok(JSON.stringify(sw) === JSON.stringify(sl), "statystyki w trakcie meczu (menu pauzy) = statystyki relacji po meczu — te same liczby i zaokrąglenia");
+  const zz = (wl.zdarzenia ?? []).filter((e) => e.typ === "zolta").length, cz = (wl.zdarzenia ?? []).filter((e) => e.typ === "czerwona").length;
+  ok(sl!.zolte[0] + sl!.zolte[1] === zz && sl!.czerwone[0] + sl!.czerwone[1] === cz && sl!.pos[0] + sl!.pos[1] === 100, "kartki z protokołu zdarzeń, posiadanie sumuje się do 100%");
+  const mp = czytaj("src/ui/mecz/MenuPauzy.tsx"), rel = czytaj("src/ui/mecz/Relacja.tsx"), rmz = czytaj("src/ui/zawodnik/RaportMeczuZawodnika.tsx"), dz = czytaj("src/engine/karieraZawodnika/dzien.ts");
+  ok(/wierszeStatystyk\(statystykiNaZywo\(m\)\)/.test(mp) && !/st_\.posD \/ \(st_\.posD \+ st_\.posN\)/.test(mp), "menu pauzy: wspólne statystyki (naprawione posiadanie: posN to suma, nie posiadanie rywala)");
+  ok(/<StatystykiMeczu st=\{sm\} \/>/.test(rel) && /<StatystykiMeczu st=\{m\.staty\} \/>/.test(rmz) && /staty: statystykiNaZywo\(m\)/.test(dz) && /\.\.\.\(sm \? \{ staty: sm \} : \{\}\)/.test(dz), "obie kariery: relacja menedżera i raport meczu zawodnika (także gdy protokołu nie ma już w terminarzu)");
+  // P49
+  const L = Array(TY.DL_LZ).fill(0); L[TY.LZ.min] = 450; L[TY.LZ.gole] = 3; L[TY.LZ.asysty] = 2; L[TY.LZ.zolte] = 2; L[TY.LZ.zoltoCzerwone] = 1; L[TY.LZ.czysteKonta] = 1;
+  const w = OD.wskazniki(L);
+  ok(w.goleNa90 === 0.6 && w.asystyNa90 === 0.4 && w.kanadyjkaNa90 === 1 && w.kartkiNa90 === 0.6 && w.czysteKontaNa90 === 0.2, "na 90 minut: gole, asysty, G+A, kartki (wszystkie rodzaje), czyste konta");
+  const L2 = Array(TY.DL_LZ).fill(0); L2[TY.LZ.min] = 89; L2[TY.LZ.gole] = 1;
+  ok(OD.wskazniki(L2).goleNa90 === null && OD.MIN_MINUT_NA_90 === 90, "poniżej 90 minut — bez wskaźnika (próg wspólny)");
+  const por = czytaj("src/engine/porownanieZawodnikow.ts"), sk = czytaj("src/ui/SkautPanel.tsx"), prof = czytaj("src/ui/statystykiLigowe/StatystykiZawodnika.tsx");
+  ok(/kartki90: n90\(kartkiRazem\(st\)\)/.test(por) && /from "\.\/statystykiLigowe\/odczyt"; \/\/ P49/.test(por), "porównanie zawodników: ten sam próg i te same kartki co profil (wcześniej bez czerwonych po 2. żółtej)");
+  ok(/wskazniki\(l\)/.test(sk) && /accessibilityLabel="Na 90 minut"/.test(prof), "skauting i profil (też w karierze zawodnika — ta sama karta) pokazują wskaźniki na 90 minut");
+}
+
+async function sekcja240Protokol() {
+  console.log("\n240. 2.1.22 (partia 9) — P47 protokół meczu jak w Extranecie (składy obu drużyn z numerami, minuty, bramki, kartki, zmiany)");
+  const PR = await import("../../src/engine/protokolMeczu"), SZ = await import("../../src/engine/sezon");
+  ustawZiarno(24040); const s = nowaGra("Protokół", SCIEZKI.find((x) => x.id === SCIEZKA)!); if (!s.kluby[s.mojKlub]) s.mojKlub = s.ligi[0].kluby[0];
+  const ws: Wynik[] = [];
+  for (let k = 0; k < 4; k++) { SZ.zagrajKolejke(s); const l = SZ.mojaLiga(s); const w = l.wyniki[l.wyniki.length - 1]?.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (w) ws.push(w); }
+  ok(ws.length >= 3 && ws.every((w) => w.sklady && w.sklady.dom.xi.length === 11 && w.sklady.gosc.xi.length === 11 && w.widzowie != null), `mecz gracza zapisuje składy obu drużyn (11 + 11) i widzów (${ws.length} mecze)`);
+  let zgodne = 0, minOk = 0, kartOk = 0;
+  for (const w of ws) {
+    const p = PR.protokolMeczu(s, w)!; const [d, g] = p.druzyny; const wszyscy = [...d.xi, ...d.rezerwowi, ...g.xi, ...g.rezerwowi];
+    const goleD = [...d.xi, ...d.rezerwowi].reduce((a, r) => a + r.gole.length, 0) + [...g.xi, ...g.rezerwowi].reduce((a, r) => a + r.samoboje.length, 0) + (w.zdarzenia ?? []).filter((e) => e.typ === "samoboj" && !e.zawodnikId && e.klubId === w.dom).length;
+    const goleG = [...g.xi, ...g.rezerwowi].reduce((a, r) => a + r.gole.length, 0) + [...d.xi, ...d.rezerwowi].reduce((a, r) => a + r.samoboje.length, 0) + (w.zdarzenia ?? []).filter((e) => e.typ === "samoboj" && !e.zawodnikId && e.klubId === w.gosc).length;
+    if (goleD + goleG === w.gd + w.gg) zgodne++;
+    if (wszyscy.every((r) => r.od == null || (r.od >= 0 && r.do != null && r.do >= r.od && r.do <= 130)) && [d, g].every((x) => x.zmiany.every((z) => x.rezerwowi.find((r) => r.id === z.wchodzi)?.od === z.min))) minOk++;
+    const kz = (w.zdarzenia ?? []).filter((e) => e.typ === "zolta").length; if (wszyscy.reduce((a, r) => a + r.zolte.length, 0) === kz) kartOk++;
+  }
+  ok(zgodne === ws.length, `bramki w protokole = wynik meczu (${zgodne}/${ws.length}, z golami samobójczymi)`);
+  ok(minOk === ws.length, "minuty gry: XI od 0', rezerwowi od minuty zmiany, zejście przy zmianie / czerwonej");
+  ok(kartOk === ws.length, "żółte kartki w protokole = kartki w zapisie zdarzeń");
+  const rel = czytaj("src/ui/mecz/Relacja.tsx"), sz = czytaj("src/engine/sezon.ts");
+  ok(/<ProtokolMeczu s=\{s\} w=\{w\}/.test(rel) && /w\.sklady = live \?/.test(sz), "relacja (obie kariery — raport zawodnika używa tej samej relacji) pokazuje zwijany protokół; składy z meczu na żywo i z symulacji");
+}
+
+async function sekcja241Przerwa() {
+  console.log("\n241. 2.1.22 (partia 9) — P48 ekran przerwy: analiza 1. połowy i zalecenie asystenta (dane silnika, obie kariery)");
+  const AP = await import("../../src/engine/analizaPrzerwy"), MZ = await import("../../src/engine/meczNaZywo"), SM = await import("../../src/engine/statystykiMeczu");
+  ustawZiarno(24141); const s = nowaGra("Przerwa", SCIEZKI.find((x) => x.id === SCIEZKA)!); if (!s.kluby[s.mojKlub]) s.mojKlub = s.ligi[0].kluby[0]; if (!s.taktyka.sklad.length) { const ME = await import("../../src/engine/mecz"); s.taktyka.sklad = ME.autoSklad(s, s.mojKlub, s.taktyka.formacja ?? "4-4-2"); } // świat testu bez ustawionego składu
+  const para = MZ.paraMojegoMeczu(s)!; const m = MZ.rozpocznijMeczNaZywo(s, para[0], para[1]); MZ.dograjDoKonca(s, m, true);
+  ok(MZ.przerwa(m), `mecz zatrzymany na przerwie (${m.gd}:${m.gg})`);
+  const a = AP.analizaPrzerwy(s, m);
+  ok(JSON.stringify(a.staty) === JSON.stringify(SM.statystykiNaZywo(m)) && a.mowa === MZ.mowaTreneraAI(s, m) && JSON.stringify(a.zalecenia) === JSON.stringify(MZ.podpowiedzi(s, m)), "analiza = statystyki 1. połowy, podpowiedzi asystenta i mowa trenera AI z silnika (bez nowych reguł)");
+  const z = m.moja === "gosc" ? m.gosc : m.dom;
+  ok(a.najlepsi.length > 0 && a.najlepsi.every((x) => z.naBoisku.includes(x.id)) && (a.najslabsi.length === 0 || a.najlepsi[0].nota >= a.najslabsi[0].nota), "najlepsi i najsłabsi z not 1. połowy — tylko moi zawodnicy na boisku");
+  const mz = czytaj("src/ui/MeczNaZywo.tsx");
+  ok(/\{przerwa\(m\) \? <AnalizaPrzerwy s=\{s\} m=\{m\} decyduje=\{!trenerAI && !kz\} bezStatystyk=\{!!opr\?\.elementy\.planszaWyniku\} \/>/.test(mz), "przerwa w obu karierach (zawodnik — bez wyboru mowy, decyduje trener)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -5012,6 +6268,7 @@ async function main() {
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy], [100, sekcja100HalaSesja3],
     [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

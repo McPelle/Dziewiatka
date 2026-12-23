@@ -50,7 +50,6 @@ export interface KalibracjaSilnika {
      *  ~0,4–0,5 urazu (time-loss) na drużynę na mecz, z czego ~60% trwa > 3 dni; gra modeluje tylko te poważniejsze. */
     meczBaza: number;
     /** To samo w meczu na żywo — szansa na minutę na drużynę (wcześniej 0.001). */
-    naZywoNaMinute: number;
     /** Uraz treningowy zawodnika klubu AI — szansa na jedne zajęcia (× liczba treningów w tygodniu). Wcześniej: brak
      *  (AI nie miało urazów treningowych, % kadry niedostępnej ~1,5–2,7% wobec ~6–12% w realiach). */
     treningAINaSesje: number;
@@ -116,7 +115,6 @@ export const KALIBRACJA: KalibracjaSilnika = {
   },
   urazy: {
     meczBaza: 0.18,
-    naZywoNaMinute: 0.0016,
     treningAINaSesje: 0.006,
   },
   rozwojTreningowy: 0.55,

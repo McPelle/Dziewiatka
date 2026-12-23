@@ -25,6 +25,7 @@
 //    K-PZPN, WZPN, MałZPN) — bez tego protokołu; UEFA (LM/LE/LK) — bez (okólnik medyczny UEFA 42/2026: przepisy medyczne bez
 //    zmian). Dlatego PROTOKOL_WSTRZASNIEN jest pusty dla rozgrywek, które gra rozgrywa na żywo — mechanizm działa, gdy
 //    organizator go przyjmie (dopisanie kodu rozgrywek).
+import { ZDERZENIE_GLOW } from "../urazyMeczu"; // 2.1.22
 import { los, szansa, wybierz, rnd } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
@@ -63,13 +64,13 @@ export function zdarzeniaMinutyL2R(s: StanGry, m: MeczLive, minZap: number, minT
 // ——— #42: urazy głowy ———
 function urazyGlowy(s: StanGry, m: MeczLive, p: PamL2R, minZap: number, minTxt: string, wykonaj: Wykonaj) {
   // 1) zderzenie głowami (rzadko — ok. 1 na 12 meczów): ocena lekarska; przy podejrzeniu wstrząśnienia koniec gry
-  if (szansa(0.0009) && m.min > 2) {
+  if (szansa(ZDERZENIE_GLOW.naMinute) && m.min >= ZDERZENIE_GLOW.odMinuty) { // 2.1.22: stałe w urazyMeczu.ts (wspólna pula urazów)
     const z = szansa(0.5) ? m.dom : m.gosc;
     const kand = z.naBoisku.filter((id) => s.zawodnicy[id] && !p.glowa?.[id]);
     if (kand.length) {
       const id = wybierz(kand), sd = strona(m, z), lekarz = m.poziom <= 4 ? "lekarz drużyny" : m.poziom <= 6 ? "fizjoterapeuta" : "kierownik drużyny z apteczką";
       dolicz(m, 2.5);
-      if (szansa(0.68)) {
+      if (szansa(1 - ZDERZENIE_GLOW.wstrzasnienie)) {
         m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🤕 Zderzenie głowami! Sędzia od razu przerywa grę — ${lekarz} bada ${nz(s, id)} przy linii. Po ocenie ${m.poziom <= 4 ? "lekarz potwierdza sędziemu, że" : ""} zawodnik może grać dalej — wraca na boisko z opatrunkiem na głowie.`.replace("  ", " ") });
         (p.glowa ??= {})[id] = 1;
       } else {

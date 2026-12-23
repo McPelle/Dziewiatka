@@ -57,14 +57,20 @@ export function opisFormy(z: Zawodnik): { tekst: string; kolor: "dobra" | "sredn
 }
 
 /** Wskaźniki „per 90” i udziały (jak w serwisach statystycznych). */
+/** P49 (2.1.22): jedno źródło wskaźników „na 90 minut” (profil, kariera zawodnika, porównanie, skauting) — od 90 rozegranych minut. */
+export const MIN_MINUT_NA_90 = 90;
+export const na90 = (x: number, min: number): number | null => (min >= MIN_MINUT_NA_90 ? Math.round((x / min) * 90 * 100) / 100 : null);
+/** wszystkie kartki zawodnika (żółte, czerwone wprost, czerwone po drugiej żółtej) — jak dziennik kariery zawodnika */
+export const kartkiRazem = (l: Licznik) => l[LZ.zolte] + l[LZ.czerwone] + l[LZ.zoltoCzerwone];
 export function wskazniki(l: Licznik, meczeDruzyny?: number) {
   const min = l[LZ.min], m = l[LZ.mecze];
-  const per90 = (x: number) => (min >= 90 ? Math.round((x / min) * 90 * 100) / 100 : null);
+  const per90 = (x: number) => na90(x, min);
   return {
     minNaMecz: m ? Math.round(min / m) : 0,
     minNaGola: l[LZ.gole] ? Math.round(min / l[LZ.gole]) : null,
     goleNa90: per90(l[LZ.gole]),
     kanadyjkaNa90: per90(l[LZ.gole] + l[LZ.asysty]),
+    asystyNa90: per90(l[LZ.asysty]), kartkiNa90: per90(kartkiRazem(l)), czysteKontaNa90: per90(l[LZ.czysteKonta]), // P49
     procWyj: m ? Math.round((l[LZ.wyj] / m) * 100) : 0,
     procPelnych: m ? Math.round((l[LZ.pelne] / m) * 100) : 0,
     procMinutDruzyny: meczeDruzyny ? Math.round((min / (meczeDruzyny * 90)) * 100) : null,

@@ -1,0 +1,16 @@
+Urazy: mecz oglądany na żywo i mecz symulowany dają teraz tyle samo urazów — liczą się te same rzeczy: boisko, pogoda, sztab medyczny i podatność zawodnika.
+Kluby rywali też muszą mieć trenera z wymaganą licencją: w Ekstraklasie i 1. Lidze po 30 dniach bez UEFA Pro klub zatrudnia nowego szkoleniowca, w niższych ligach po zgodzie warunkowej do końca rundy.
+Sparingi: każdy zawodnik dostaje własną notę liczoną jak w meczu ligowym (dotąd cała drużyna miała tę samą).
+Przebieg meczu: przy wpisie o opatrywaniu zawodnika po faulu widać jego nazwisko.
+Pulpit: karta ligi pokazuje „Rozegrane kolejki: X z Y”, a waga zawodnika jest zaokrąglona do pełnych kilogramów.
+Muzyka w menu gra bez przerwy na wszystkich ekranach — rusza przy pierwszym dotknięciu, wraca po powrocie do gry z tła i milknie tylko po wyłączeniu w ustawieniach (na czas meczu i treningu na żywo cichnie).
+Zmęczenie: mecz oglądany na żywo męczy zawodników tak samo jak symulowany — liczy się murawa, sztab i regeneracja w przerwie.
+Kluby rywali mają kadry na pełny protokół meczowy swojej ligi (np. w 3. Lidze 11 + 9 rezerwowych), a mecze innych lig rozgrywają się według ich własnych przepisów o zmianach.
+iPhone: w menu podpowiedź, jak dodać grę do ekranu początkowego; gra prosi przeglądarkę o trwałe miejsce, a gdy ta wyczyści pamięć — sama pobiera pliki ponownie, zapis kariery zostaje.
+Mecz na żywo: przycisk ☰ otwiera menu pauzy — statystyki meczu, skład z notami na boisku, zmiana formacji i ustawienia dźwięku; „Wznów” gra dalej.
+Płynniejsza gra na słabszych telefonach: rysowanie strojów, portretów i obrazów 3D odbywa się w wolnych chwilach, po jednym naraz, a na słabych urządzeniach tylko dla tego, co widać na ekranie.
+Przed wejściem do kariery i przed meczem krótki ekran wczytywania (najwyżej 1 s) przygotowuje portrety i scenę 3D; w menu pauzy scena meczu stoi, więc telefon nie zwalnia.
+Mecz na żywo zapisuje się także w środku akcji i przy schowaniu karty — po powrocie gra toczy się dalej od tego samego momentu.
+Pełne statystyki meczu obu drużyn (strzały celne i niecelne, obrony, rożne, spalone, faule, kartki) — te same w menu pauzy, relacji i raporcie meczu zawodnika; w profilu i raporcie skauta wskaźniki na 90 minut (gole, asysty, kartki, czyste konta).
+Relacja meczu ma rozwijany protokół jak w Extranecie: składy obu drużyn z numerami, minuty gry, bramki, kartki i zmiany, stadion i widzowie.
+Na przerwie meczu analiza 1. połowy: statystyki (gdy nie ma planszy TV), najlepsi i najsłabsi zawodnicy, a asystent podpowiada mowę w szatni i ryzyka (kartki, kondycja, urazy).

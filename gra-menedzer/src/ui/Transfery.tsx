@@ -1,4 +1,5 @@
 import { przelaczWypozyczenie } from "../engine/rynekGracza";
+import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
 import { WypozyczeniaPanel } from "./przepisyKadrowe/PanelePrzepisow"; // punkt 43 (ocalone)
 import { zlMies, naMiesiac, zMiesiecznej, krokMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { ProfilZawodnika } from "./ProfilZawodnika";
@@ -108,8 +109,8 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   });
   // Sortowanie.
   const klucz: Record<string, (z: Zawodnik) => number> = {
-    ovr: (z) => -z.umiej, pot: (z) => -z.potencjal, mlodzi: (z) => z.wiek,
-    tanio: (z) => cenaZa(z), talent: (z) => -(z.potencjal - z.umiej), wysocy: (z) => -(z.wzrost ?? 0),
+    ovr: (z) => -z.umiej, pot: (z) => -(potencjalWidoczny(s, z)?.srodek ?? 0), mlodzi: (z) => z.wiek,
+    tanio: (z) => cenaZa(z), talent: (z) => -((potencjalWidoczny(s, z)?.srodek ?? z.umiej) - z.umiej), wysocy: (z) => -(z.wzrost ?? 0),
   };
   const LIMIT_LISTY = 120;
   const znalezionych = lista.length; // przed przycięciem — gracz widzi, że lista jest ucięta
@@ -394,7 +395,7 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
           {poBilans < 0 && <Text style={[st.maly, { color: K.czerwony }]}>Po {wyp ? "wypożyczeniu" : "transferze"} bilans kolejki: {zl(poBilans)}</Text>}
         </View>
         <View style={{ marginLeft: 8 }}>
-          <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
+          <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${tekstPotencjalu(s, z)}`} />
         </View>
       </Pressable>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
@@ -446,7 +447,7 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
           {(z.wystawiony ?? 0) > 0 && <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]}>🏷 Na sprzedaż: {zl(z.wystawiony!)}</Text>}
         </View>
         <View style={{ marginLeft: 8 }}>
-          <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
+          <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${tekstPotencjalu(s, z)}`} />
         </View>
       </View>
       {amator && <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Umowa amatorska — zamiast kwoty transferowej klub dostaje symboliczną opłatę / ekwiwalent za wyszkolenie (uchwała PZPN) za zgodę na zmianę barw.</Text>}
@@ -543,7 +544,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
                 <Text style={[st.maly, { flex: 1 }]} numberOfLines={2}>{z.wiek} l. · {wolny ? "wolny zawodnik" : `${s.kluby[z.klubId!].nazwa} (do ${dataKontraktu(z.kontraktDo)})`}</Text>
               </View>
             </View>
-            <OcenaOVR v={z.umiej} rozmiar={44} podpis={`pot. ${Math.floor(z.potencjal)}`} />
+            <OcenaOVR v={z.umiej} rozmiar={44} podpis={`pot. ${tekstPotencjalu(s, z)}`} />
           </View>
           <Text style={[st.maly, { color: K.tekst }]}>Budżet: <Text style={{ fontWeight: "700" }}>{zl(klub.kasa)}</Text>{!wolny ? ` · cena wywoławcza klubu: ${zl(asking)}` : ""}</Text>
 

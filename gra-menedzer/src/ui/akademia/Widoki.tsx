@@ -1,4 +1,5 @@
 // Zakładki rozbudowanego ekranu akademii (Akademia.tsx): przegląd i certyfikacja, roczniki, wychowankowie, nabór,
+import { potencjalWidoczny, tekstPotencjalu } from "../../engine/potencjalWidoczny"; // P62
 // szkoła i rodzice, finanse, kronika. Dane wyłącznie z silnika (engine/akademia, generatorTalentow, juniorzy).
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../../engine/types";
@@ -166,7 +167,7 @@ export function RocznikiAkademii({ s, sa, otworz }: P) {
                   <Pressable key={z.id} onPress={() => otworz(z.id)} style={{ alignItems: "center", width: 58 }}>
                     <TwarzZawodnika s={s} z={z} rozmiar={40} />
                     <Text style={[st.maly, { fontSize: 10.5, textAlign: "center" }]} numberOfLines={1}>{z.nazwisko}</Text>
-                    <Text style={{ fontSize: 10, color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.poz} · {Math.floor(z.potencjal)}</Text>
+                    <Text style={{ fontSize: 10, color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.poz} · {tekstPotencjalu(s, z)}</Text>
                   </Pressable>
                 ))}
               </View>

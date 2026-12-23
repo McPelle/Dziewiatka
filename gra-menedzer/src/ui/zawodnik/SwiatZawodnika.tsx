@@ -52,6 +52,7 @@ import { BazaTreningowa3D, KonferencjaEkran, LegendaBazy, Muzeum, Stadion3DWidok
 import { grafika3D } from "../leniwe/grafika";
 
 const EkranReprezentacji = leniwy(() => import("../reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
+const Wyszukiwarka = leniwy(() => import("../Wyszukiwarka").then((m) => m.Wyszukiwarka)); // P116
 const PrzepisyPzpn = leniwy(() => import("../przepisy/PrzepisyPzpn").then((m) => m.PrzepisyPzpn));
 const Murawa = leniwy(() => import("../murawa/Murawa").then((m) => m.Murawa));
 const GeneratorGlosow = leniwy(() => import("../glosy/GeneratorGlosow").then((m) => m.GeneratorGlosow));
@@ -60,6 +61,7 @@ type Tryb = "modal" | "inline" | "ustawienia";
 type Wpis = { key: string; ikona: string; nazwa: string; opis: string; grupa: string; tryb: Tryb };
 export const WPISY_SWIATA: Wpis[] = [
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Tabele, kluby i zawodnicy całej piramidy", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "szukaj", ikona: "🔎", nazwa: "Szukaj", opis: "Zawodnicy, kluby, sędziowie i ligi — z filtrami", grupa: "Rozgrywki", tryb: "inline" },
   { key: "kalendarz", ikona: "🗓", nazwa: "Kalendarz", opis: "Miesiąc drużyny: mecze, treningi, wolne", grupa: "Rozgrywki", tryb: "modal" },
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
   { key: "europa", ikona: "⭐", nazwa: "Puchary europejskie", opis: "Grupy, drabinki i polskie kluby", grupa: "Rozgrywki", tryb: "modal" },
@@ -151,6 +153,7 @@ export function SwiatZawodnika({ s, zawodnik }: { s: StanGry; zawodnik?: Perspek
               {o && otw === "puchar" && <PucharEkran s={o} odswiez={nic} />}
               {o && otw === "reprezentacje" && <EkranReprezentacji s={o} odswiez={nic} />}
               {o && otw === "przepisy" && <PrzepisyPzpn s={o} odswiez={nic} />}
+              {o && otw === "szukaj" && <Wyszukiwarka s={o} odswiez={nic} />}
               {o && otw === "zwiazek" && <SprawyZwiazkowe s={o} odswiez={nic} />}
               {o && otw === "wydzial" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><WydzialGier s={o} odswiez={nic} /><WydzialDyscypliny s={o} odswiez={nic} /></ScrollView>}
               {o && otw === "mapa" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><MapaWojewodztwa s={o} odswiez={nic} /></ScrollView>}

@@ -2,8 +2,10 @@
 // do czasu zatrudnienia następcy asystent, trener rezerw albo drużyny U-19 (w niższych ligach — trener juniorów, kierownik,
 // dyrektor sportowy). Realia licencyjne:
 //  • licencja klubowa (Ekstraklasa, I liga — Podręcznik Licencyjny PZPN, wzorowany na przepisach licencyjnych UEFA):
-//    gdy funkcja pierwszego trenera zwolni się w trakcie sezonu, klub ma maksymalnie 60 dni na zatrudnienie trenera
+//    gdy funkcja pierwszego trenera zwolni się w trakcie sezonu, klub ma maksymalnie 30 dni na zatrudnienie trenera
 //    z wymaganą licencją (UEFA Pro) — tymczasowy z niższą licencją prowadzi drużynę w tym okresie bez kary;
+//    P112 (2.1.18): poprawione z 60 na 30 dni — Podręcznik licencyjny I ligi 2025/26 i następne, P.21 ust. 2 (60 dni dotyczy
+//    pozostałych funkcji personelu; trener pierwszego zespołu — najwyżej 30 dni; zastępuje go jedynie pierwszy asystent);
 //  • II–IV liga i ligi ZPN: wydział gier/komisja dopuszcza warunkowo trenera z licencją o stopień niższą (zwykle do końca
 //    rundy, często pod warunkiem zapisu na kurs); bez uprawnień — kary finansowe za każdy mecz (taryfikator związku);
 //  • po okresie: zarząd zatrudnia następcę z rynku albo — gdy wyniki się poprawiły — „z tymczasowego na stałe”.
@@ -12,6 +14,7 @@ import { obsadzWakat, osobaTreneraZajeta, uwolnijTrenera } from "../../data/tren
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { bezImiennika } from "../osobyGenerowane/bariera";
 import { wymaganaLicencja, type Licencja } from "../licencje";
+import { TYMCZASOWY_TRENER_DNI, kolejkiZDni } from "../uprawnieniaTrenera"; // P112
 import { losInt, szansa, wybierz } from "../losuj";
 import type { Klub, StanGry } from "../types";
 import { RANGA_LIC, stanKaruzeli, wiad, wariant } from "./stan";
@@ -96,7 +99,7 @@ const ZDANIE_TYMCZ = [
 ];
 const ZDANIE_LIC: Record<ZgodaLicencyjna, string[]> = {
   ok: ["Ma wymaganą licencję UEFA {wym}.", "Licencja UEFA {lic} pozwala mu prowadzić drużynę bez ograniczeń."],
-  "60dni": ["Ma licencję UEFA {lic}, a liga wymaga UEFA {wym} — klub ma 60 dni na zatrudnienie trenera z pełnymi uprawnieniami.", "Bez UEFA {wym} może prowadzić drużynę najwyżej 60 dni (przepisy licencyjne)."],
+  "60dni": ["Ma licencję UEFA {lic}, a liga wymaga UEFA {wym} — klub ma 30 dni na zatrudnienie trenera z pełnymi uprawnieniami.", "Bez UEFA {wym} może prowadzić drużynę najwyżej 30 dni (przepisy licencyjne)."], // P112: P.21 — trener pierwszego zespołu 30 dni (klucz „60dni” zostaje dla starych zapisów)
   warunkowa: ["Związek wydał zgodę warunkową — licencja UEFA {lic} zamiast wymaganej {wym}, do końca rundy.", "Na ławce z licencją UEFA {lic} na mocy zgody warunkowej wydziału gier."],
   brak: ["Nie ma wymaganej licencji UEFA {wym} — klubowi grożą kary za każdy mecz.", "Licencja UEFA {lic} to za mało (wymóg: {wym}) — zarząd liczy się z karami związku."],
 };
@@ -144,7 +147,7 @@ function zakonczTymczasowego(s: StanGry, t: TrenerTymczasowy): string {
   return `🆕 ${k.nazwa} ma nowego trenera: ${nast} (UEFA ${k.trenerLicencja ?? "—"}). ${kto} wraca do roli: ${ROLA_TXT[t.rola]}${m > 0 ? ` (bilans tymczasowy: ${b.pkt - t.pktStart} pkt w ${m} ${m === 1 ? "meczu" : "meczach"})` : ""}.`;
 }
 
-/** Raz na kolejkę (hak sezon.ts trenerzyWTrakcie): kary licencyjne, 60 dni, koniec okresu tymczasowego. */
+/** Raz na kolejkę (hak sezon.ts trenerzyWTrakcie): kary licencyjne, 30 dni (P.21), koniec okresu tymczasowego. */
 export function tydzienTymczasowych(s: StanGry) {
   const K = stanKaruzeli(s);
   const moj = s.kluby[s.mojKlub];
@@ -153,10 +156,11 @@ export function tydzienTymczasowych(s: StanGry) {
     if (!k || k.id === s.mojKlub) { delete K.tymczasowi[t.klubId]; continue; }
     const widac = !!moj && (k.poziom === moj.poziom || k.poziom <= 2);
     const koniecSezonu = t.sezon !== s.sezon;
-    // przepisy licencyjne: 60 dni (≈ 8 kolejek) na trenera z wymaganą licencją; brak uprawnień — kara za mecz
-    if (!koniecSezonu && t.zgoda === "60dni" && s.kolejka - t.odKolejki >= 8) {
+    // P112: przepisy licencyjne (podręcznik I ligi, P.21): trener pierwszego zespołu przejściowo najwyżej 30 dni (≈ 4 kolejki);
+    // brak uprawnień po terminie — kara za mecz (wysokość: model)
+    if (!koniecSezonu && t.zgoda === "60dni" && s.kolejka - t.odKolejki >= kolejkiZDni(TYMCZASOWY_TRENER_DNI)) {
       t.zgoda = "brak";
-      if (widac) wiad(s, `⚖️ ${k.nazwa}: minęło 60 dni bez trenera z licencją UEFA ${t.wymagana} — Komisja ds. Licencji Klubowych wszczyna postępowanie, a ${t.imie} ${t.nazwisko} nie może już figurować w protokole jako pierwszy trener.`);
+      if (widac) wiad(s, `⚖️ ${k.nazwa}: minęło ${TYMCZASOWY_TRENER_DNI} dni bez trenera z licencją UEFA ${t.wymagana} — Komisja ds. Licencji Klubowych wszczyna postępowanie, a ${t.imie} ${t.nazwisko} nie może już figurować w protokole jako pierwszy trener.`);
     }
     if (!koniecSezonu && t.zgoda === "brak" && s.kolejka > t.odKolejki) {
       const kara = KARA_MECZ[Math.min(8, k.poziom - 1)]; k.kasa -= kara; t.kary = (t.kary ?? 0) + kara;
@@ -167,6 +171,46 @@ export function tydzienTymczasowych(s: StanGry) {
       if (tekst && widac && !koniecSezonu) wiad(s, tekst + (t.kary ? ` Kary związku za brak uprawnień: ${t.kary.toLocaleString("pl")} zł.` : ""));
     }
   }
+  kontrolaLicencjiAI(s); // 2.1.22: pierwsi trenerzy klubów AI bez wymaganej licencji (dane startowe, awans)
+}
+
+/** 2.1.22 (sesja 2): ta sama reguła licencyjna dla pierwszych trenerów WSZYSTKICH klubów AI, co dla gracza i trenera
+ *  tymczasowego — także dla trenerów z danych startowych (dane osób bez zmian: reguła działa w grze) i po awansie.
+ *  • Ekstraklasa i 1. Liga (Podręcznik licencyjny PZPN, P.21 ust. 2): najwyżej 30 dni z trenerem bez UEFA Pro — potem klub
+ *    zatrudnia trenera z licencją (obsadzWakat: rynek trenerów, licencja ≥ wymogu);
+ *  • niższe ligi: licencja o stopień niższa — zgoda warunkowa wydziału gier do końca rundy (jak `zgodaDla`), potem następca;
+ *    więcej niż o stopień — kara za mecz i następca przed kolejnym meczem. Ten sam taryfikator co dla tymczasowych (KARA_MECZ).
+ *  Wołane co kolejkę z tydzienTymczasowych (oba tryby kariery — jeden silnik). Zwraca teksty zmian. */
+export function kontrolaLicencjiAI(s: StanGry): string[] {
+  const K = stanKaruzeli(s); const B = (K.brakLicAI ??= {}); const out: string[] = [];
+  const moj = s.kluby[s.mojKlub];
+  for (const liga of s.ligi) for (const id of liga.kluby) {
+    const k = s.kluby[id];
+    if (!k || id === s.mojKlub || K.tymczasowi[id] || !k.trenerLicencja || k.wlasny) { delete B[id]; continue; }
+    const wym = wymaganaLicencja(k.poziom, liga.nazwa, s.sciezka);
+    if (RANGA_LIC[k.trenerLicencja] >= RANGA_LIC[wym]) { delete B[id]; continue; }
+    const z = zgodaDla(k.poziom, k.trenerLicencja, wym);
+    let r = B[id];
+    if (!r || r.wym !== wym) r = B[id] = { sezon: s.sezon, odKolejki: s.kolejka, wym, zgoda: z };
+    const n = ileKolejekLigi(s, k);
+    const poTerminie = z === "60dni" ? s.kolejka - r.odKolejki >= kolejkiZDni(TYMCZASOWY_TRENER_DNI)
+      : z === "warunkowa" ? r.sezon !== s.sezon || (r.odKolejki < n / 2 ? s.kolejka >= Math.ceil(n / 2) : s.kolejka >= n)
+      : s.kolejka > r.odKolejki || r.sezon !== s.sezon;
+    if (z === "brak" && s.kolejka > r.odKolejki) { const kara = KARA_MECZ[Math.min(8, k.poziom - 1)]; k.kasa -= kara; r.kary = (r.kary ?? 0) + kara; }
+    if (!poTerminie) continue;
+    const stary = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim() || "trener";
+    const ma = k.trenerLicencja;
+    uwolnijTrenera(s, k); obsadzWakat(s, k);
+    const nowy = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim();
+    notujZmianeTrenera(s, k, stary, nowy, "zarzad");
+    K.zmiany.push({ klubId: k.id, sezon: s.sezon, kolejka: s.kolejka, kto: nowy, powod: "nastepca" });
+    if (K.zmiany.length > 400) K.zmiany.splice(0, K.zmiany.length - 400);
+    delete B[id];
+    const t = `⚖️ ${k.nazwa}: ${stary} (UEFA ${ma}) nie spełnia wymogu UEFA ${wym === "PRO" ? "Pro" : wym} dla ${liga.nazwa} — ${z === "60dni" ? `po ${TYMCZASOWY_TRENER_DNI} dniach` : z === "warunkowa" ? "po zgodzie warunkowej do końca rundy" : "związek nie dopuszcza takiej różnicy"} nowym trenerem zostaje ${nowy} (UEFA ${k.trenerLicencja === "PRO" ? "Pro" : k.trenerLicencja ?? "—"}).${r.kary ? ` Kary: ${r.kary.toLocaleString("pl")} zł.` : ""}`;
+    out.push(t);
+    if (moj && (k.poziom === moj.poziom || k.poziom <= 2)) wiad(s, t);
+  }
+  return out;
 }
 
 /** Klub gracza zostaje bez trenera (gracz odchodzi): tymczasowy albo od razu następca. Zwraca tekst albo null. */

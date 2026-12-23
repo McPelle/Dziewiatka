@@ -875,6 +875,68 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 6 | Hala: prawdziwe kluby i terminarz Futsal Ekstraklasy 2026/27 (16 klubów, 30 kolejek, pary i daty z oficjalnego terminarza); te kluby w Pucharze Polski 2026/27; I/II liga i plaża 2026 — model (brak oficjalnych list) | `parytet-trybow (82)` [łańcuch] |
 | 7 | Hala: Młodzieżowe Mistrzostwa Polski w futsalu U-19, U-17, U-15, U-13 — eliminacje (ZPN → makroregiony → III faza U-19) i turniej finałowy 16 drużyn (4 grupy, ćwierćfinały A1–B2…, karne); drużyna juniora-osoby, raport dnia, gablota | `parytet-trybow (82)` [łańcuch] |
 | 8 | Hala: Centralna Liga Juniorów U-19 w futsalu — 4 grupy po 6 wg ZPN, mecz i rewanż, 1–2 → finał MMP U-19, 3–6 → III faza eliminacji, 6. spada; tabele w zakładce | `parytet-trybow (82)` [łańcuch] |
+## 2.1.22 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Urazy: mecz oglądany na żywo i mecz symulowany dają tyle samo urazów (jedna ścieżka: boisko, aura, sztab medyczny, wybór poszkodowanego) | `parytet-trybow (139)` [łańcuch] |
+| 2 | Kluby AI: pierwszy trener bez wymaganej licencji (dane startowe, awans) — po 30 dniach w Ekstraklasie i 1. Lidze, niżej po zgodzie warunkowej, klub zatrudnia trenera z licencją | `parytet-trybow (230)` [łańcuch] |
+| 3 | Poprawki z testu 4 karier w przeglądarce: noty w sparingu jak w meczu, „opatrywany” z nazwiskiem, rozegrane kolejki, waga w kg | `parytet-trybow (231)` [łańcuch] |
+| 4 | Muzyka w menu gra bez przerwy na wszystkich ekranach (start przy pierwszym dotknięciu, wznowienie po powrocie z tła), aż do wyłączenia w ustawieniach | `parytet-trybow (232)` + `e2e4/muzyka.js` [łańcuch] |
+| 5 | Zmęczenie: mecz oglądany na żywo i symulowany męczą zawodników tak samo (murawa, sztab, przerwa) | `parytet-trybow (233)` [łańcuch] |
+| 6 | Kadry klubów AI wypełniają protokół meczowy swojego szczebla (pełna ławka), a mecze innych lig w tle grają według swoich przepisów zmian | `parytet-trybow (234)` [łańcuch] |
+| 7 | Gra zachowuje pliki i zapisy: prośba o trwały magazyn, po wyczyszczeniu pamięci przez przeglądarkę ciche ponowne pobranie (zapis nienaruszony), podpowiedź instalacji na iPhonie | `parytet-trybow (235)` + `e2e4/magazyn.js` [łańcuch] |
+| 8 | Mecz na żywo: menu pauzy — statystyki, skład z notami, formacja (zastosuj), dźwięk, „Wznów” | `parytet-trybow (235)` + `e2e4/pauza.js` [łańcuch] |
+| 9 | Ciężkie rendery (stroje, obrazy 3D) idą przez wspólny planer: po jednym na chwilę bezczynności, pilne najpierw, na słabym telefonie tylko widoczne | `parytet-trybow (236)` [łańcuch] |
+| 10 | Ekran wczytywania (maks. 1 s) przed karierą (obie) i meczem; w menu pauzy scena 3D nie rysuje się co klatkę | `parytet-trybow (237)` + `e2e4/pauza.js` [łańcuch] |
+| 11 | Mecz na żywo zapisuje stan sceny w środku minuty (także przy schowaniu karty) i po wznowieniu gra dalej bez różnic | `parytet-trybow (238)` [łańcuch] |
+| 12 | P44: pełne statystyki meczu obu drużyn (sim = na żywo) w menu pauzy, relacji i raporcie zawodnika; P49: wskaźniki na 90 minut w profilu, skautingu i porównaniu | `parytet-trybow (239)` [łańcuch] |
+| 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
+| 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` + `e2e4/pauza.js DZ_PRZERWA=1` [łańcuch] |
+
+## 2.1.21 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Mecz na żywo: zła aura i stan boiska zwiększają ryzyko urazu tak samo jak w meczu symulowanym; sztuczna murawa wpływa na rodzaj urazu w obu | `parytet-trybow (135)` [łańcuch] |
+| 2 | Przegląd lig: lista nowych klubów założonych w świecie gry (miejscowość, województwo, klasa, status) — obie kariery | `parytet-trybow (136)` [łańcuch] |
+| 3 | Sztab szkoleniowy: kontrola licencji (Konwencja Trenerska UEFA, PZPN), wymogi szczebli i sztaby klubów AI — obie kariery | `parytet-trybow (137)` [łańcuch] |
+| 4 | Jeden organizm w UI: ekrany treningu, rozwoju, zdrowia, terminarza i świata wspólne dla kariery menedżera i zawodnika | `parytet-trybow (138)` [łańcuch] |
+
+## 2.1.20 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Obciążenia treningowe a urazy: przy skoku obciążeń (ACWR) częściej urazy mięśniowe i ścięgien — w meczu i na treningu; w szatni wskaźnik ryzyka z zaleceniem sztabu | `parytet-trybow (120)` [łańcuch] |
+| 2 | Trening przed meczem: zajęcia indywidualne dla wykonawców karnych, wolnych i rożnych oraz bramkarza; ze skautem lub analitykiem — bramkarz i wykonawcy rywala | `parytet-trybow (121)` [łańcuch] |
+| 3 | Testy okresu przygotowawczego (Yo-Yo/beep test, sprint 30 m, skok, tkanka tłuszczowa) zapisywane przy zawodniku i porównywane z poprzednim sezonem w jego profilu | `parytet-trybow (122)` [łańcuch] |
+| 4 | Nauka nowej pozycji i słabszej nogi z paskiem postępu, tempem, liczbą tygodni do końca i historią ostatnich tygodni (profil zawodnika w obu karierach) | `parytet-trybow (123)` [łańcuch] |
+| 5 | Rozwój a minuty: wskaźnik w profilu (teraz / przy regularnej grze / sama ławka) — młody gracz rozwija się szybciej, gdy gra, także na wypożyczeniu w niższej lidze | `parytet-trybow (124)` [łańcuch] |
+| 6 | Mentoring: w szatni widać parę mentor–podopieczny i ich cechy; porywczy młody, który dorówna mentorowi w opanowaniu, uspokaja się; w karierze zawodnika można poprosić o mentora albo nim zostać | `parytet-trybow (125)` [łańcuch] |
+| 7 | Potencjał jako przedział zamiast liczby: ocena sztabu albo raport skauta (pewność rośnie z obserwacjami), obcy bez raportu — „?”; w karierze zawodnika opinia trenera i agenta | `parytet-trybow (126)` [łańcuch] |
+| 8 | Dieta, sen i regeneracja: sen z planu zawodnika trafia do ankiety wellness (ryzyko urazu), w szatni widać regenerację między meczami (dieta, sen, dług snu, kondycja dziennie) | `parytet-trybow (127)` [łańcuch] |
+| 9 | Kryzys po nieudanym meczu: krytyka obniża pewność siebie i formę, seria pogłębia kryzys; pomaga rozmowa z psychologiem sportu albo dobry mecz | `parytet-trybow (128)` [łańcuch] |
+| 10 | Rodzaj urazu zależy od mechanizmu: gra głową (wstrząśnienia), wślizgi (staw skokowy, więzadła), sprinty (mięśnie dwugłowe), zmęczenie (mięśnie i ścięgna); mechanizm widać w opisie urazu | `parytet-trybow (129)` [łańcuch] |
+| 11 | Leczenie urazu z decyzjami: operacja albo leczenie zachowawcze, pełna albo szybsza rehabilitacja (większe ryzyko nawrotu), wyjazd do specjalisty; w karierze zawodnika decydujesz z lekarzem klubu | `parytet-trybow (130)` [łańcuch] |
+| 12 | Antydoping: kontrole po meczu i poza zawodami, lista zabroniona z wyjątkami terapeutycznymi (lek na przeziębienie groźny tylko w dniu meczu), kary według Kodeksu, wynik widzi tylko zawodnik i jego klub | `parytet-trybow (131)` [łańcuch] |
+| 13 | Choroby i infekcje: przeziębienia (najczęściej jesienią i zimą) i grypa obniżają kondycję i formę zawodników — w obu karierach, z wpisem w dzienniku życia | `parytet-trybow (132)` [łańcuch] |
+| 14 | Przełożenia meczów w terminarzu: aura, powołania do kadry (wniosek klubu i decyzja organu), puchary UEFA, zaległe mecze — obie kariery | `parytet-trybow (133)` [łańcuch] |
+| 15 | Przerwa zimowa: w niższych ligach lokalny turniej halowy w styczniu (rywale z okolicy, tabela), obozy w Turcji i na Cyprze z kosztami — obie kariery | `parytet-trybow (134)` [łańcuch] |
+
+## 2.1.18 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kariera zawodnika: „Mój tydzień” — w poniedziałek podsumowanie minionego tygodnia (treningi z drużyną i 1:1, minuty, noty, rozwój OVR i umiejętności, forma, status u trenera), to samo dla meczów symulowanych i granych | `parytet-trybow (90)` [łańcuch] |
+| 2 | Zapis gry odporny na przerwanie (zamknięta karta, rozładowany telefon): zawsze zostaje ostatni dobry zapis; 3 wcześniejsze autozapisy do wyboru; eksport każdego slotu do pliku; stare zapisy bez zmian | `parytet-trybow (91)` [łańcuch] |
+| 3 | Nota meczu z rozbiciem: co dało plus, a co minus (gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki, straty i błąd prowadzący do gola) — w karierze zawodnika i w relacji meczu menedżera | `parytet-trybow (92)` [łańcuch] |
+| 4 | Porównanie 2–3 zawodników obok siebie (atrybuty, statystyki na 90 minut, kontrakt, wycena) — w skautingu, transferach i kadrze; obcych widać tyle, ile wie skaut | `parytet-trybow (93)` [łańcuch] |
+| 5 | Wyszukiwarka „🔎 Szukaj”: zawodnicy, kluby, sędziowie i ligi z filtrami (pozycja, wiek, szczebel, bez klubu, koniec umowy); zapisane filtry misji skauta | `parytet-trybow (94)` [łańcuch] |
+| 6 | Dostępność: rozmiar tekstu 100–150%, tryb dla daltonistów (strefy tabeli ze znakami ▲ ▼, barwy drużyn na boisku 2D i w statystykach), czytnik ekranu dla komentarza tekstowego meczu | `parytet-trybow (95)` [łańcuch] |
+| 7 | „Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 (IFAB, PZPN, ZPN) — co się zmieniło i jak działa w grze | `parytet-trybow (96)` [łańcuch] |
+| 8 | Relacja z trenerem zmienia rolę i minuty: przy wyrównanej rywalizacji o miejsce w składzie trener stawia na tego, komu bardziej ufa; panel „Relacja z trenerem i rywalizacja” (obietnice, rozmowy, hierarchia pozycji) | `parytet-trybow (97)` [łańcuch] |
+| 9 | Po karierze: droga trenerska UEFA C → B → A → Pro na jednym widoku; kurs w toku i dyplomy przechodzą do kariery menedżera; kolejny kurs rok po dyplomie, były zawodnik od razu na UEFA B | `parytet-trybow (98)` [łańcuch] |
+| 10 | Licencja trenera: bez wymaganej licencji nie obejmiesz klubu wyżej; w I lidze po awansie bez UEFA Pro klub ma 10 dni na zastępstwo, potem kary; trener tymczasowy pierwszego zespołu najwyżej 30 dni | `parytet-trybow (99)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 
