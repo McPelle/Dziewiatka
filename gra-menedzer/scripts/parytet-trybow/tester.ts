@@ -2446,8 +2446,8 @@ async function sekcja2111Rytualy() {
     }
     return { gole, asy, kond: kond / n };
   };
-  const tL = tlo("lis", 200), tR = tlo("rozgrywajacy", 200), tB = tlo("boxToBox", 200);
-  ok(tL.gole > tR.gole && tR.asy > tL.asy && tB.kond > tL.kond, `mecz w tle / z raportem: lis ${tL.gole} goli / ${tL.asy} asyst, rozgrywający ${tR.gole} / ${tR.asy}; zmęczenie box-to-box ${tB.kond.toFixed(1)} > lis ${tL.kond.toFixed(1)} (200 meczów)`);
+  const tL = tlo("lis", 600), tR = tlo("rozgrywajacy", 600), tB = tlo("boxToBox", 600); // 600 meczów: asysty to kilkanaście zdarzeń na 200 — szum (sesja 6, §6)
+  ok(tL.gole > tR.gole && tR.asy > tL.asy && tB.kond > tL.kond, `mecz w tle / z raportem: lis ${tL.gole} goli / ${tL.asy} asyst, rozgrywający ${tR.gole} / ${tR.asy}; zmęczenie box-to-box ${tB.kond.toFixed(1)} > lis ${tL.kond.toFixed(1)} (600 meczów)`);
   const live = (styl: "lis" | "rozgrywajacy", n: number, druzyna?: "drybler" | "klasyczny") => {
     ustawZiarno(5612); let gole = 0, asy = 0, fauleRyw = 0; const moj0 = s.mojKlub, tak0 = s.taktyka;
     s.mojKlub = d; s.taktyka = { ...s.taktyka, formacja: "4-4-2", sklad: xi, nastawienie: "zrownowazone" };
