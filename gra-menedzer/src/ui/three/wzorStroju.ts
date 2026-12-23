@@ -190,7 +190,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
     }
     case "tonalny": g.fillStyle = "rgba(0,0,0,0.09)"; for (let i = -2; i <= 2; i++) if (i % 2 === 0) prost(i * 0.09 - 0.035, 0.9, i * 0.09 + 0.035, 1.7); g.fillStyle = d; break; // pasy ton w ton
-    case "jednolity": prost(-0.215, 1.0, -0.19, 1.36); prost(0.19, 1.0, 0.215, 1.36); break; // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
+    case "jednolity": prost(-0.215, 1.08, -0.19, 1.36); prost(0.19, 1.08, 0.215, 1.36); break; // 2.1.20 (sesja 5, ciało 4K): od 1,08 m — niżej pas rzutu wpadał na szersze biodra (białe łaty przy dole koszulki) // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
     default: break;
   }
   // rękawy w drugim kolorze; mankiety
