@@ -65,7 +65,7 @@ const portrety3d = Platform.OS === "web";
 function usePortret3d(o: OsobaTwarzy | null): { obraz: string | null; czeka: boolean } {
   const [obraz, setObraz] = useState<string | null>(() => (o ? portret3dZPamieci(o) : null));
   const [czeka, setCzeka] = useState(true);
-  const klucz = o ? `${kluczWygladu(o.dna)}${kluczHistorii(o.dna)}${o.przezroczyste ? "t" : ""}|${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}|${o.stroj ? JSON.stringify(o.stroj).length + o.stroj.baza + o.stroj.dodatek + (o.stroj.wzor ?? "") + (o.stroj.sponsor ?? "") + (o.stroj.kolnierz ?? "") : ""}` : "";
+  const klucz = o ? `${kluczWygladu(o.dna)}${kluczHistorii(o.dna)}${o.przezroczyste ? (o.popiersie ? "tp" : "t") : ""}|${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}|${o.stroj ? JSON.stringify(o.stroj).length + o.stroj.baza + o.stroj.dodatek + (o.stroj.wzor ?? "") + (o.stroj.sponsor ?? "") + (o.stroj.kolnierz ?? "") : ""}` : "";
   useEffect(() => {
     if (!o) { setObraz(null); return; }
     const z = portret3dZPamieci(o); setObraz(z);
@@ -120,7 +120,7 @@ function useWizerunekPortretu(zdjecie: string | undefined, dna: number | undefin
   return obrazPortretu(zdjecie, dna, R);
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, kolnierz, plec, wektor, realna, ubior }: {
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, kolnierz, plec, wektor, realna, ubior, popiersie, zastepczy }: {
   seed: string;
   /** prawdziwa osoba z danych gry (z.realny, trenerReal) — tylko wtedy cechy wyglądu z data/cechyRealnych (nie po samym imieniu) */ realna?: boolean; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
   /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
@@ -130,6 +130,8 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, 
   /** 2.1.13: rola ubioru na portrecie (ui/ubiorOsob — agent: garnitur, skaut, rodzina…), gdy rola twarzy jej nie wyznacza */ ubior?: RolaOsobyTla;
   /** płeć z danych osoby (np. sztab: c.plec) — brak = z imienia w seed (gdy seed to techniczne id, kobieta dostałaby męską twarz) */ plec?: "M" | "K";
   /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
+  /** sesja 7 (karta strzelca na grafice TV): popiersie 3D W STROJU na przezroczystym tle, bez medalionu; dopóki portret 3D nie jest
+   *  gotowy (albo brak WebGL) — `zastepczy` (np. plecy prawdziwej koszulki z meczu), nigdy sylwetka ani twarz wektorowa */ popiersie?: boolean; zastepczy?: React.ReactNode;
   /** wymuś twarz wektorową 2D (zapas bez WebGL) — studio grafiki i testy spójności 2D ↔ 3D */ wektor?: boolean;
 }) {
   // 2.1.12: osoba spoza drużyny bez podanego stroju (agent, dziennikarz, rodzina, prezes, kibic…) — ubiór roli z jednego źródła
@@ -140,7 +142,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, 
   zdjecie = foto?.uri;
   const uzyj3d = portrety3d && !zdjecie && !wektor && webglDostepny();
   const kolDod = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
-  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, plec, ...(realna ? { realna: true } : {}), cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined,
+  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, plec, ...(realna ? { realna: true } : {}), cechy: cechy ?? undefined, przezroczyste: bezRamki || popiersie || undefined, ...(popiersie && !bezRamki ? { popiersie: true } : {}),
     stroj: bezRamki ? undefined : { baza: jersey, dodatek: kolDod, wzor: wzor ?? "jednolity", ...(sponsor ? { sponsor } : {}), ...(herb ? { herb } : {}), ...(kolnierz ? { kolnierz } : {}) } };
   // rejestr: sceny 3D znające tylko DNA (trener na konferencji) biorą stąd imię, wiek i kraj — ta sama twarz co na portrecie
   if (foto?.cechy && dna != null) zapamietajOsobe({ ...osoba, dna: dna >>> 0, cechy: { ...(cechy ?? {}), ...foto.cechy }, nastroj: undefined, przezroczyste: undefined, stroj: undefined }); // model 3D: karnacja i włosy ze zdjęcia
@@ -211,6 +213,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, 
       </G>
     );
   };
+  if (popiersie) return obraz3d ? <View style={{ width: R, height: R }}><Image source={{ uri: obraz3d }} style={{ position: "absolute", left: 0, top: 0, width: R, height: R }} resizeMode="cover" /></View> : <>{zastepczy ?? null}</>;
   if (czeka3d) return <SylwetkaPortretu R={R} jersey={jersey} ramka={bezRamki ? null : ramka} />;
   if (obraz3d && !bezRamki) { // portret 3D z koszulką (kołnierz na szyi, barwy i wzór stroju) — bez nakładki SVG
     return (
@@ -332,10 +335,10 @@ export function propsStroju(s: Pick<StanGry, "sezon">, st: StrojOsoby): { jersey
 /** Portret zawodnika w stroju AKTUALNEGO klubu, liczonym przy każdym renderze (strojOsoby.ts): po transferze, wypożyczeniu
  *  (barwy klubu wypożyczającego), wolnym transferze i powrocie sam zmienia barwy. Rezerwy — strój pierwszej drużyny, junior
  *  akademii — strój akademii, wolny zawodnik — neutralny treningowy, weteran bez klubu — cywilny; `kontekst` kadra — strój reprezentacji. */
-export function TwarzZawodnika({ s, z, rozmiar, kontekst }: { s: StanGry; z: Zawodnik; rozmiar?: number; kontekst?: KontekstStroju }) {
+export function TwarzZawodnika({ s, z, rozmiar, kontekst, popiersie, zastepczy }: { s: StanGry; z: Zawodnik; rozmiar?: number; kontekst?: KontekstStroju; /** popiersie bez medalionu (Twarz) */ popiersie?: boolean; zastepczy?: React.ReactNode }) {
   const st = strojZawodnikaTeraz(s, z, kontekst);
   return <Twarz key={st.klucz} seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} {...propsStroju(s, st)}
-    dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} realna={!!z.realny} />;
+    dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} realna={!!z.realny} popiersie={popiersie} zastepczy={zastepczy} />;
 }
 /** Portret trenera / członka sztabu / prezesa w stroju sztabu klubu (po zmianie klubu — nowe barwy). */
 export function TwarzSztabu({ s, klubId, osobaId, rozmiar, rola = "sztab", ...reszta }: { s: StanGry; klubId: string | null | undefined; osobaId: string; rozmiar?: number; rola?: "trener" | "sztab" | "prezes" }
