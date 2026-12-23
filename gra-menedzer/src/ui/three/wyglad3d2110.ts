@@ -761,7 +761,7 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
         let M = sur.slice(); { const kp = M.slice(); M = M.map((_, k) => (kp[(k + NA - 1) % NA] + 2 * kp[k] + kp[(k + 1) % NA]) / 4); }
         RR[l] = M.map((v, k) => Math.max(v, sur[k])); RRpom[l] = sur; }
       for (let it = 0; it < 2; it++) { const kp = RR.map((x) => x.slice()); for (let l = 1; l < NL; l++) for (let k = 0; k < NA; k++) RR[l][k] = Math.max(RRpom[l]?.[k] ?? 0, (kp[l - 1][k] + 2 * kp[l][k] + kp[l + 1][k]) / 4); }
-      for (let l = 0; l <= NL; l++) for (let k = 0; k < NA; k++) { RR[l][k] += 0.0011 + DOCISK_OPASKI; if (RRpom[l]) { const h = RR[l][k] - 0.0011 - RRpom[l][k]; pomiarOp.odstaje = Math.max(pomiarOp.odstaje, h); pomiarOp.wchodzi = Math.max(pomiarOp.wchodzi, -h); pomiarOp.n++; if (h > 0.002) pomiarOp.ponad2mm++; } } } }
+      for (let l = 0; l <= NL; l++) for (let k = 0; k < NA; k++) { RR[l][k] += 0.0011 + DOCISK_OPASKI + (l === 0 || l === NL ? 0.0002 : 0); /* 2.1.20 (ciało 4K): brzegi taśmy 0,2 mm wyżej — rękaw 4K przy brzegu opaski wychodził nad brzeg taśmy (4,1 mm) */ if (RRpom[l]) { const h = RR[l][k] - 0.0011 - RRpom[l][k]; pomiarOp.odstaje = Math.max(pomiarOp.odstaje, h); pomiarOp.wchodzi = Math.max(pomiarOp.wchodzi, -h); pomiarOp.n++; if (h > 0.002) pomiarOp.ponad2mm++; } } } }
   for (let k = 0; k < NA; k++) if (wz[k] < 0) { let j = 1; while (wz[(k + j) % NA] < 0 && wz[(k - j + NA) % NA] < 0 && j < NA) j++; wz[k] = wz[(k + j) % NA] >= 0 ? wz[(k + j) % NA] : wz[(k - j + NA) % NA]; }
   const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], uv: number[] = [];
   // 2.1.18: od strony pachy (a ≈ +π/2 — ku tułowiowi) taśma dociśnięta mocniej (do 3 mm): przy opuszczonej ręce rękaw wchodzi tam
