@@ -3523,7 +3523,9 @@ async function sekcja186Kapitan() {
   ok(KP.odpornosc(z2, a, xi).r > KP.odpornosc(bez, a, xi).r, "kapitan-lider podnosi odporność drużyny");
   ok(KP.atakPoStracie(0.8) > 1 && KP.atakPoStracie(-0.8) < 1 && KP.kartkiPoStracie(-0.8) > 1 && KP.kartkiPoStracie(0.8) < 1, "po straconym golu: z liderem drużyna odpowiada i trzyma nerwy, bez lidera siada i fauluje");
   // mecz na żywo: po golu stan reakcji drużyny, która straciła
-  ustawZiarno(186); const ml = rozpocznijMeczNaZywo(s, a, b, { tlo: true }); let i = 0; while (!ml.gole.length && i++ < 95) krokMinuty(s, ml);
+  // deterministycznie: pierwsze ziarno od 186, przy którym w meczu pada gol (świat po łączeniu łatek zmienia przebieg meczu przy stałym ziarnie)
+  let ml = rozpocznijMeczNaZywo(klonS6(s), a, b, { tlo: true });
+  for (let zr = 186; zr < 226; zr++) { const sz = klonS6(s); ustawZiarno(zr); ml = rozpocznijMeczNaZywo(sz, a, b, { tlo: true }); let i = 0; while (!ml.gole.length && i++ < 95) krokMinuty(sz, ml); if (ml.gole.length) break; }
   const gol = ml.gole[0]; const strac = gol ? (gol.klubId === a ? "gosc" : "dom") : null;
   ok(!!gol && !!ml.tz?.poStracie[strac!], `mecz na żywo: po golu (${gol?.min}') drużyna, która straciła, ma okno reakcji do ${ml.tz?.poStracie[strac!]?.do}'`);
   const mz = czytaj("src/engine/mecz.ts");
@@ -3768,7 +3770,7 @@ const kodSD6 = () => kodModulu("src/engine/aiSedziow3d");
 
 async function sekcja197SedziowieSklad() {
   console.log("\n197. Sesja 6 / sędziowie 3D — skład zespołu sędziowskiego wg szczebla (VAR, techniczny, asystenci klubowi) = szybki silnik; 4 kariery; determinizm");
-  const SD = await import("../../src/engine/aiSedziow3d"); const ML = await import("../../src/engine/meczNaZywo"); const OS = await import("../../src/engine/obsadaSedziowska");
+  const SD = await import("../../src/engine/aiSedziow3d"); const ML = await import("../../src/engine/meczNaZywo"); const OS = await import("../../src/engine/obsadaSedziowska"); const GSO = await import("../../src/engine/generatorSedziow/obsada");
   const st = klonS6(swiatM6()); const zg = klonS6(swiatZ6());
   const wiersze: string[] = []; let zgodnyVar = true, zgodniKlub = true, zgodneKariery = true, techOk = true; const rozb: string[] = [];
   for (const l of [...st.ligi].sort((a, b) => a.poziom - b.poziom)) {
@@ -3776,7 +3778,7 @@ async function sekcja197SedziowieSklad() {
     const m = ML.rozpocznijMeczNaZywo(st, a, b); m.tlo = true;
     const z = SD.zespolSedziowski3D(st, m);
     if (z.var !== m.var || z.avar !== m.var) zgodnyVar = false;
-    if ((z.asystenci === "klubowi") !== (!m.var && !!OS.bledySpalonego(st, m.poziom))) zgodniKlub = false;
+    if ((z.asystenci === "klubowi") !== (!m.var && !!GSO.bledySpalonegoMeczu(st, m))) zgodniKlub = false; // to samo źródło co silnik (meczNaZywo: kSedz, komentarz 0')
     if (z.var && !z.techniczny) techOk = false; // VAR (E, I liga) zawsze z sędzią technicznym (Konwencja Sędziowska zał. 6)
     const mz = ML.rozpocznijMeczNaZywo(zg, a, b); mz.tlo = true;
     if (zg.kluby[a] && r6(SD.zespolSedziowski3D(zg, mz)) !== r6(z)) zgodneKariery = false;
