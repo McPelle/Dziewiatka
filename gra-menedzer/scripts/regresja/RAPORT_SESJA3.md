@@ -607,3 +607,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** przy niskiej kamerze zmiana morza jest subtelna; jeśli recenzja oczekuje fal aż po horyzont, potrzebny będzie LOD fal.
 - **Zgodność z WSPOLNE_ZASADY:** wspólne niebo Mecz3D.
 - **Commit:** commit z kodem punktu w tytule
+
+## Belka TV hali i plaży z oprawy sesji 7 w relacji meczu (okres, faule akumulowane, time-out wg profilu)
+- **Zrobione:** scalenie claude/sesja7-oprawa (BelkaHalowaTV), podmiana własnej tablicy w relacji, poziom ligi w widoku.
+- **Źródło:** oprawa sesji 7; przepisy jak w etapie 9.
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** wspólny komponent oprawy; ten sam panel w obu karierach.
+- **Commit:** commit z kodem punktu w tytule

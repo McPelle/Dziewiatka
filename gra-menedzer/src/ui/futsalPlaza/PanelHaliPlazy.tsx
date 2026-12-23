@@ -11,6 +11,8 @@ import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
 import { Obiekt3DFP } from "./Obiekt3DFP";
+import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
+import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
@@ -99,7 +101,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         </Sekcja>
       ) : null}
       {x.obiekt ? <Obiekt3D obiekt={x.obiekt} styl={styl} /> : null}
-      {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} /> : null}
+      {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} prof={x.liga ? profilOprawyFP({ dysc: d, poziom: x.liga.poziom ?? 1, nazwa: x.liga.nazwa, faza: "liga" }) : undefined} /> : null}
       {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
       <Sekcja tytul={x.dlaczego.gra ? "Asystent przepisów: może grać" : "Asystent przepisów: dlaczego nie gra?"} ikona="❓" styl={styl}>
         {x.dlaczego.powody.map((p) => <Text key={p.kod} style={[st.maly, { marginTop: 2, color: p.ok ? undefined : "#ff9f43" }]}>{p.ok ? "✓" : "✗"} {p.tekst}</Text>)}
@@ -211,17 +213,6 @@ function Obiekt3D({ obiekt, styl }: { obiekt: { nazwa: string; dysc: "futsal" | 
   );
 }
 type TablicaUI = { dysc: string; a: string; b: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] };
-/** 2.1.19 (H47): tablica wyniku TV (własna grafika, bez logo) — wynik, okres, czas, faule akumulowane i time-outy (futsal). */
-function TablicaTV({ t }: { t: TablicaUI }) {
-  const kafel = { backgroundColor: "#0d1b2a", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 };
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginVertical: 6, flexWrap: "wrap" }}>
-      <View style={kafel}><Text style={{ color: "#fff", fontWeight: "900" }}>{t.a} {t.ga} : {t.gb} {t.b}</Text></View>
-      <View style={[kafel, { backgroundColor: "#1b998b" }]}><Text style={{ color: "#fff", fontWeight: "800" }}>{t.okres} · {t.czas}</Text></View>
-      {t.faule ? <View style={[kafel, { backgroundColor: "#3d405b" }]}><Text style={{ color: "#fff" }}>faule {t.faule[0]}–{t.faule[1]}{t.timeout?.some(Boolean) ? ` · T-O ${t.timeout[0] ? "●" : "○"}${t.timeout[1] ? "●" : "○"}` : ""}</Text></View> : null}
-    </View>
-  );
-}
 function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot: string; nazwa: string; pkt: number; strefa?: string }[]; nazwa: string; styl?: object }) {
   return (
     <Sekcja tytul={`Plansza TV · ${nazwa}`} ikona="📺" styl={styl}>
@@ -231,12 +222,12 @@ function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot
     </Sekcja>
   );
 }
-function Relacja({ wpisy, styl, tablica }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object; tablica?: (n: number, w: { min: string; tekst: string; gol?: boolean }[]) => TablicaUI }) {
+function Relacja({ wpisy, styl, tablica, prof }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object; tablica?: (n: number, w: { min: string; tekst: string; gol?: boolean }[]) => TablicaUI; prof?: { faule?: boolean; timeout?: boolean } }) {
   const [n, setN] = useState(0); const [gra, setGra] = useState(false);
   useEffect(() => { if (!gra) return; if (n >= wpisy.length) { setGra(false); return; } const t = setTimeout(() => setN((x) => x + 1), 900); return () => clearTimeout(t); }, [gra, n, wpisy.length]);
   return (
     <Sekcja tytul="Relacja z ostatniego meczu" ikona="🎙" styl={styl}>
-      {tablica && n ? <TablicaTV t={tablica(n, wpisy)} /> : null}
+      {tablica && n ? <View style={{ marginVertical: 6 }}><BelkaHalowaTV t={tablica(n, wpisy) as TablicaHalowa} prof={prof} /></View> : null /* belka TV hali i plaży — wspólna oprawa transmisji (sesja 7), profil z oprawaTV */}
       {wpisy.slice(0, n).map((w, i) => <Text key={i} style={[st.maly, { marginTop: 2 }, w.gol ? { color: K.akcent, fontWeight: "800" } : null]}>{w.min} — {w.tekst}</Text>)}
       <View style={{ flexDirection: "row", gap: 8 }}>
         {n < wpisy.length ? <Przycisk t={gra ? "Pauza" : n ? "Dalej na żywo" : "Słuchaj na żywo"} na={() => setGra((g) => !g)} /> : null}

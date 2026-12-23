@@ -494,6 +494,9 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Shader morza bierze barwy odbicia i horyzontu z `koloryNieba` (pogodaSwiatlo, jak Mecz3D). Za falującą wodą (650 m) leży płaska woda do zasięgu kamery meczu (900 m). Perspektywa powietrzna kończy się przy 860 m w kolorze horyzontu nieba, więc woda i niebo łączą się bez pasa.
 - Trybuna S (strona kamery TV) nie dostaje dachu z generatora: nad nią stoi podest kamery głównej (MODEL), a membrana zasłaniała kadr operatora.
 
+### Belka TV w relacji meczu (2.1.19, etap 9b)
+- Relacja meczu w zakładce Hala i plaża pokazuje `BelkaHalowaTV` sesji 7 (ui/transmisja/hala) zamiast własnej tablicy. Dane podaje `tablicaTV` (wynik, okres, czas, faule akumulowane, time-out), a profil `profilOprawyFP` mówi, czy pokazać faule i T-O (futsal: tak, plaża: nie). Widok ligi podaje szczebel (`poziom`, pole opcjonalne).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
