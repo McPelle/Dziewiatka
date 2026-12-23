@@ -356,3 +356,12 @@ z Yuki nie potrzeba, bo odstępy kolegów ustawiają jawne reguły (6 m od zawod
   - Teraz drużyna goniąca wynik w 60–90′ zostawia jednego asekurującego, a reszta wchodzi w pole karne (pole `stan` zapytania taktyki).
   - Zgłoszone „5–7 z transmisji” nie ma potwierdzenia w danych dla remisu, więc przy remisie zostaje 4 (w przedziale 2–5).
   - Test: sekcja 192 (20/20, 20/20).
+
+## Licencje źródeł danych i narzędzi (G6-72)
+
+| Źródło | Licencja / warunki | Użycie w grze |
+|---|---|---|
+| Yuka 0.7.8 | MIT | tylko A/B poza repo (punkt 22); nie wchodzi |
+| StatsBomb Open Data (github.com/statsbomb/open-data) | „StatsBomb Public Data User Agreement”: pkt 1.2.1 zakaz udostępniania danych osobom trzecim; pkt 1.2.2 zakaz „commercially exploit the data or any analysis derived from the use of the Service”; przy publikacji wymagane oznaczenie źródła i logo StatsBomb (README repozytorium) | **NIE używane.** Liczby kalibracji w grze byłyby analizą pochodną; przy grze komercyjnej naruszałoby to pkt 1.2.2. Decyzja o ewentualnym niekomercyjnym użyciu należy do gracza (właściciela projektu) |
+| Badania naukowe (Bradley 2009, Casal 2017, Bauer & Anzer 2021…) | cytowanie liczb z publikacji | wartości opisane w sekcjach wyżej |
+| Przepisy IFAB / FIFA (futsal, plaża) | teksty publiczne, cytaty krótkie | zasady gry, cytaty ze stroną |
