@@ -189,11 +189,12 @@ vec3 twarzKolor(vec3 alb){
     float krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
     float pokrycie = wl * mix(1.0, (0.6 + 0.4 * szumT(p * 450.0)) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
     if (uLinT.w > 1.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach (styk ze skórą zamalowany włosami)
-    if (uLinT.w > 1.2 && uLinT.w < 1.5) pokrycie = max(pokrycie, wl); // 2.1.20 (E2): skóra głowy 4K pod kartami fryzury z objętością — pełna farba w linii włosów (bez skóry na przedziałku)
+    if (uLinT.w > 1.2 && uLinT.w < 1.5) pokrycie = max(max(pokrycie, wl), smoothstep(0.0, 0.012, pole)); // 2.1.20 (sesja 5): za brzegiem pełna farba (nasady kart zaczynają się dalej) // 2.1.20 (E2): skóra głowy 4K pod kartami fryzury z objętością — pełna farba w linii włosów (bez skóry na przedziałku)
     float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
     kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie));
     kG *= mix(0.75, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
+    if (uLinT.w > 1.2 && uLinT.w < 1.5) kG *= 0.62; // 2.1.20 (sesja 5): skóra głowy 4K pod kartami — farba jak głąb kart (jaśniejsza farba prześwitywała między pasmami grzywki)
     // 2.1.20 (E2): cień linii włosów — skóra tuż pod brzegiem nieco ciemniejsza (meszek, cień nasad), jak w Gra B N10
     // POWRÓT 1 (pkt 12): skóra głowy pod włosami = ciemniejsza skóra + kolor nasad (jasna skóra skalpu z tekstury MakeHuman
     // prześwitywała przez rzadszą farbę jako jasna obwódka na linii włosów)
@@ -329,7 +330,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu")
       .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu31";
+  mat.customProgramCacheKey = () => "twarzModelu33";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;

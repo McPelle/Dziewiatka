@@ -389,12 +389,13 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   			pokrycie.assign( 1.0 );
 
   		} );
-  		If( uLinT.w.greaterThan( 1.2 ).and( uLinT.w.lessThan( 1.5 ) ), () => { pokrycie.assign( max( pokrycie, wl ) ); } ); // lustro GLSL: skóra 4K pod kartami
+  		If( uLinT.w.greaterThan( 1.2 ).and( uLinT.w.lessThan( 1.5 ) ), () => { pokrycie.assign( max( max( pokrycie, wl ), smoothstep( 0.0, 0.012, pole ) ) ); } ); // lustro GLSL: skóra 4K pod kartami
 
   		const siw = float( clamp( uSiwT.mul( add( 1.0, bok.mul( 0.9 ) ) ), 0.0, 1.0 ) ).toVar();
   		const kG = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.42, 0.41, 0.4 ), siw.mul( 0.9 ) ) ).toVar();
   		kG.mulAssign( mul( 1.3, add( 0.75, mul( 0.45, szumT( p.mul( vec3( 380.0, 380.0, 120.0 ) ) ) ).mul( mix( 1.0, 0.6, krotkie ) ) ) ) );
   		kG.mulAssign( mix( 0.75, 1.0, smoothstep( 0.0, 0.08, pole ) ) );
+  		If( uLinT.w.greaterThan( 1.2 ).and( uLinT.w.lessThan( 1.5 ) ), () => { kG.mulAssign( 0.62 ); } ); // 2.1.20: farba pod kartami 4K jak głąb kart (lustro GLSL)
   		// 2.1.20 (E2): cień linii włosów — lustro GLSL; POWRÓT 1: skóra głowy = ciemniejsza skóra + kolor nasad
   		If( uOczy3d.greaterThan( 0.5 ), () => { alb.assign( mix( alb, alb.mul( 0.7 ).add( kG.mul( 0.2 ) ), smoothstep( - 0.022, 0.01, pole ) ) ); } );
   		alb.mulAssign( sub( 1.0, exp( pow( pole.add( 0.01 ).div( 0.014 ), 2.0 ).negate() ).mul( 0.22 ).mul( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( - 0.11, - 0.085, p.y ) ).mul( uOczy3d ) ) );
