@@ -169,6 +169,24 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
   łapały tułów przy pasze; teraz działają tylko przy wadze kości ramienia > 0,93 (`kosciRamion` z `pilkarzModel`).
 * Znak wodny (monogram) mniejszy (72/88 px), nie wchodzi pod krawędź taśmy.
 
+### Opaska kapitana — zero szpary (2.1.18, D8)
+* `geometriaOpaskiNaRamie` (jedna ścieżka: gra i strażnik): promień w każdym z 160 kierunków na obu brzegach z powierzchni
+  trójkątów rękawa (dominująca kość ramienia, siatka 6×6), mediana ±5 kierunków + średnia; wierzch `DOCISK_OPASKI` = 1 mm nad
+  materiałem, ścianki brzegów 4 mm w głąb (brak prześwitu). Wagi kości w każdym kierunku = wagi rękawu pod opaską.
+* Strażnik parytet 79: wierzch nad rękawem < 4 mm wszędzie (jest 2,1 / 3,0 mm), nigdy pod rękawem, > 2 mm w ≤ 3% kierunków.
+* Ściągacz kołnierza 1,4 cm (FILMY_ANALIZA §10.5: 1–1,5 cm).
+
+### Długości stroju — jedna definicja (2.1.18, WSPOLNE_ZASADY §2)
+* `ui/three/dlugosciStroju.ts` → `DLUGOSCI_STROJU`: dół spodenek (0,705 m, ~2/3 uda), lajkry (najniżej brzeg nogawki − 3,5 mm),
+  spodnie bramkarza (do kostki pod skarpetą), getry (`WYSOKOSC_GETRA`), brzeg krótkiego rękawa (`BRZEG_REKAWA`).
+* Źródło: IFAB Laws of the Game, Przepis 4 „The Players' Equipment” (theifab.com) — przepis NIE podaje długości spodenek,
+  getrów, rękawów ani bielizny; reguluje kolory (spodenki termoaktywne/rajtuzy w kolorze głównym spodenek lub ich dołu,
+  bielizna pod koszulką w kolorze rękawa, ochraniacze zakryte getrami; bramkarz może grać w spodniach dresowych).
+  Regulaminu sprzętowego UEFA pod kątem długości nie sprawdzaliśmy — długości są **modelem gry** (współczesne komplety).
+* Decyzja gracza 22.12: lajkry NIGDY nie wystają spod spodenek. `ciecieLajkr` — każda długość z DNA (krótkie, udo, kolano,
+  łydka) kończy się z nogawką; do kostki tylko spodnie dresowe bramkarza (odzież wierzchnia). Sędzia — też bez legginsów.
+  Cięcie liczone w shaderze z pozycji spoczynkowej → niezależne od pozy, budowy ciała i profilu. Strażnik: parytet 83.
+
 ### Kołnierz zapięty pod szyję (2.1.18, wymóg gracza)
 * Wszystkie kroje (12 z generatora kołnierzy) są w 3D zamknięte: głębokość dekoltu = 0 w shaderze `kolnierz3d` i w jego lustrze
   `kod.ts`. Bez serka, rozcięcia mandaryna, listwy i guzików z przodu. Kroje różnią się dalej kolorem, pasami, lamówką,
@@ -176,6 +194,12 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
 * Kołnierz 3D (`ui/three/kolnierzSzyja3d.ts`): ściągacz z grubością od brzegu dekoltu siatki koszulki (krawędzie brzegowe) do
   szyi (promień skóry + 2,5 mm luzu), prążek w mapie normalnych, wagi skóry z najbliższych wierzchołków, kolor = kolor kołnierza
   z projektu. Dokładany w `pilkarzModel` każdej postaci w stroju, w każdym profilu (na słabym telefonie Lambert).
+* Szczerba przy obojczykach (zgłoszenie gracza: biały ząbek i skóra przy kołnierzu po prawej): brzeg dekoltu siatki wystawał
+  ~3 mm nad kołnierz w 4 kierunkach (oba barki), a górny brzeg miał „piłę”. Teraz: przekrój ściągacza (12 rzędów) idzie po
+  mapie wysokości skóry próbkowanej PO TRÓJKĄTACH (nie tylko wierzchołkach), przykrywa brzeg dekoltu z ±2 kierunków, wysokości
+  wygładzone wokół szyi (maksimum w oknie, potem średnia), 144 kierunki; siatka koszulki nad brzegiem w kolorze ściągacza.
+  Strażnik (parytet 83, model gry z GLB): 0 wierzchołków/punktów trójkątów skóry i 0 wierzchołków brzegu dekoltu nad kołnierzem
+  w 360°, odchylenie górnego brzegu < 0,6 mm (jest 0,07 mm).
 * Strażnik w parytecie 83: każdy krój × 216 wariantów parametrów nie jest nigdzie bardziej otwarty niż okrągły (z elipsą szyi),
   zero listew i guzików. Kod kołnierza w katalogu to zawsze (krój, parametry), więc test obejmuje cały katalog klubów.
 
@@ -202,3 +226,12 @@ Zakazy (jak w PLAN_POSTAC_4K.md): bez Mixamo, bez skanów prawdziwych osób, bez
 katalogu roboczego (`scripts/postac4k/pobierz.sh`, kontrola licencji CC0 przed użyciem) — w repozytorium jest tylko wynik
 (GLB w `src/ui/three/modelPilkarza.ts`) i skrypty, z których powstaje (odtwarzalny bajt w bajt). Atrybucja (dobrowolna przy CC0):
 `docs/ATRYBUCJE_POSTAC4K.md`.
+
+## Koszulka: poliester sublimowany, opaska w ruchu, pasy do szwu (2.1.18)
+- Tkanina koszulki: gładki poliester z nadrukiem sublimacyjnym (FILMY_ANALIZA §10.5: splot niewidoczny w zbliżeniach) — normal mapa prawie płaska, mikrosplot widoczny ≤ 1 m, chropowatość 0,45–0,55 (satyna); generator `scripts/generatory/tkaniny.py`.
+- Opaska kapitana: gładka elastyczna taśma, „C” płaskim nadrukiem; promień z powierzchni rękawa osobno w każdym rzędzie, wagi kości z punktu na rękawie; pod opaską bez odsunięcia rękawa i fałd (`aOpaska`). Strażnik `opaskaWRuchu` w 8 pozach: odstaje ≤ 4 mm, nie wchodzi w rękaw.
+- Kołnierz 3D: pas między dekoltem a ściągaczem w nadruku koszulki (ten sam rzut), prążek tylko na 1,4 cm ściągacza.
+- Fałdy (`uTkFaldy`) tylko tam, gdzie robi je ciało (Gra B N1/N5/N9/N10): pacha i boki, pas wyłożony na spodenki, rękaw. Płaski tors jest gładki, bez „bąbli” na ciele 4K. Nadruk sponsora matowy (0,8–0,92).
+- Koszulka HD (`koszulkaHD.ts`): jeden poziom podziału Loopa (interpolujący, przesunięcie ≤ 0,25 krawędzi, tylko na zewnątrz), wagi skóry uśrednione, na szwach kości z najbliższej skóry. Wygładzanie Taubina tułowia (barki i rękawy tylko po normalnej), potem odsunięcie od skóry ≥ 2 mm. LOD: HD < 14 m (powrót > 18 m), na słabych profilach (`lekka`) tylko siatka bazowa — 4525 → ~18 100 trójkątów jednej koszulki, tylko blisko kamery.
+- Kołnierz 3D na ciele 4K: dolny rząd pod najniższym brzegiem dekoltu (przód bez pasa skóry). Rzędy zewnętrzne leżą na mapie wysokości koszulki (+1,8 mm), ściągacz wstaje przy szyi, prążek od górnego brzegu do miejsca styku z koszulką (≤ 2,4 cm). Nadruk wypełnienia liczony od punktu szwu (`aKzX`) — pasy idą prosto w górę. Wagi: rzędy na koszulce z koszulki, przejście do szyi, wewnętrzna ściana tylko z szyją.
+- **Barki: na starej siatce (dekolt do 13 cm od szyi) dalej niezgodne z Grą B. Na ciele 4K sesji 5 przód, 3/4 i lewy bok zgodne, tylny prawy bok z lekkim pierścieniem.** Opaska na ciele 4K: postrzępiony tylny brzeg — w toku.
