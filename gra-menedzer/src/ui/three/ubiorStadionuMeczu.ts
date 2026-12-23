@@ -31,6 +31,7 @@ import { planSprzetuRealizacji, zbudujSprzetRealizacji } from "./sprzetRealizacj
 import { dzisiaj } from "../../engine/dzien";
 import { planMeczu, type PlanPogodySwiatla } from "./pogodaSwiatlo/plan";
 import { zbudujSezon, type Sezon3D } from "./pogodaSwiatlo/sezon3d";
+import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
@@ -40,6 +41,8 @@ export interface UbiorStadionu {
   klatka: (czas: number, wyjscie: number, dt: number, m: MeczLive, golTab?: [number, number]) => void;
   /** plansza rozgrywek na bandach LED przez `czas` s (wyjście drużyn 12, początek 2. połowy 7) */ plansza: (czas: number) => void;
   ustawJakosc: (j: number, lekka: boolean) => void;
+  /** para z ust przy chłodzie (temperatura dnia z planu pogody ≤ ~7 °C; inaczej brak): scena podaje co klatkę usta postaci */
+  paraZUst?: (czas: number, glowy: GlowaOddechu[]) => void;
 }
 export interface PrzygotowanieUbioru {
   /** rodzaj tablicy wg szczebla meczu — do opcji zbudujStadion (`tablica`) */ tablica?: OprawaSzczebla["tablica"];
@@ -97,6 +100,8 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       // pkt 17 cz. 2: pora roku ze studia pogody (engine/pogoda → sezonSceny) — szron i śnieg na trybunach, liście jesienią, grad,
       // kurtki i czapki kibiców wg temperatury dnia; jak w starej scenie (studioPogodySwiatla → zbudujSezon)
       if (pl) try { sezon = zbudujSezon(scena, pl, stad.grupa); lapKamere(sezon?.grupa); } catch { sezon = null; }
+      const para = pl ? (() => { try { return zbudujPareZUst(scena, { temp: pl.temp, wilg: pl.opad.rodzaj !== "brak" || pl.mgla.gestosc > 0.2 ? 0.95 : 0.7,
+        wiatr: [pl.wiatr.kier[0] * pl.wiatr.kmh / 3.6 * 0.3, pl.wiatr.kier[1] * pl.wiatr.kmh / 3.6 * 0.3], lekka }); } catch { return null; } })() : null;
       const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
       const krokOpadow = (czas: number) => { if (!kamOp) return;
         if (opady) { kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
@@ -106,8 +111,8 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       let minBelki = -1, zegar: string | undefined, ledDolPol = 0;
       const skrot = (id: string, z: string) => s.kluby[id]?.skrot ?? z;
       return {
-        oprawa: oprR, oprawaStadionu: opSt, plansza,
-        ustawJakosc: (j, l) => { opSt?.ustawJakosc(j, l); opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4); const rb = opady?.grupa.getObjectByName("rozbryzgiStudia"); if (rb) rb.visible = j >= 2; sezon?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.6 : 0.35); },
+        oprawa: oprR, oprawaStadionu: opSt, plansza, ...(para ? { paraZUst: para.klatka } : {}),
+        ustawJakosc: (j, l) => { opSt?.ustawJakosc(j, l); opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4); const rb = opady?.grupa.getObjectByName("rozbryzgiStudia"); if (rb) rb.visible = j >= 2; sezon?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.6 : 0.35); para?.ustawGestosc(j >= 1 ? 1 : 0.5); },
         klatka: (czas, wyjscie, dt, mm, golTab) => {
           opSt?.aktualizuj(czas, wyjscie, dt); krokOpadow(czas);
           // LED ligi w doliczonym czasie — raz na połowę, gdy plan oprawy tak mówi (engine/oprawaStadionu)
