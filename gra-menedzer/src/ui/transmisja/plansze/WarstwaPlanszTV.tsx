@@ -5,6 +5,7 @@
 // Styl: oprawa rozgrywek meczu (paleta, krój z profilu) — w meczach kadr skórka turnieju (ui/transmisja/kadry). Wariant
 // (pełna / prosta / brak) z engine/realizmMeczu/planszeTV.kompletPlansz — ta sama reguła we wszystkich 4 karierach.
 // Animacje tylko transform/opacity (60 kl./s na telefonie). Tekst systemowymi krojami (ostry w każdej rozdzielczości).
+import { hudGryNadOprawa } from "../most3d";
 import { KoszulkaZawodnikaTV } from "../KoszulkaZawodnikaTV"; // plecy prawdziwej koszulki zawodnika (jeden mechanizm)
 import { podBelka } from "../ukladTV";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -265,6 +266,8 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
 // ——— warstwa ———
 /** Seria rzutów karnych: kółka serii leżą pod belką wyniku (KarneTV / BelkaKadr) — napisy i ostrzeżenia schodzą niżej. */
 export const TOP_PRZY_KARNYCH = 94;
+// sesja 7: scena grywalna 3D (most3d) — dolne rogi i dół środka zajmuje HUD gry; prawy dół → prawy górny róg pod linią belki
+const POZ_HUD = { position: "absolute", right: 8, top: 54, alignItems: "flex-end" };
 const POZ: Record<Miejsce, object> = {
   gora: podBelka(54), // pod belką wyniku (góra, środek — mecz poziomy §9)
   dol: { position: "absolute", right: 8, bottom: 26, alignItems: "flex-end" }, // prawy dół (lewy dół — belki zdarzeń WarstwaOprawyTV)
@@ -334,7 +337,7 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja, gol }: { s: StanGry; m:
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
       {(Object.keys(biezace) as Miejsce[]).map((mj) => { const w = biezace[mj]!; return (
-        <View key={w.klucz} style={mj === "gora" && m.karne ? podBelka(TOP_PRZY_KARNYCH) : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
+        <View key={w.klucz} style={mj === "gora" && m.karne ? podBelka(TOP_PRZY_KARNYCH) : mj === "dol" && hudGryNadOprawa() ? POZ_HUD : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
     </View>);
 }
 

@@ -28,6 +28,7 @@ import { scalStatyczne } from "./scalanieSiatek";
 import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
+import { mostOprawyAktywny } from "../transmisja/most3d";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, ustawDyscypline } from "./rdzen/stale";
@@ -629,7 +630,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   return (
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", overflow: "hidden" }}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
-      <Tabelka t={tab} />
+      {!mostOprawyAktywny() && <Tabelka t={tab} />}{/* belka rozgrywek z mostu oprawy sesji 7 — bez podwójnego wyniku */}
       {/* komentarz 3D (duet sprawozdawca + ekspert) — ten sam moduł co przy starej scenie, słucha szyny zdarzeń 3D */}
       {/* napisy komentarza nad mini-mapą (moduł stawia je 16% od dołu swojego pojemnika — pojemnik kończy się nad HUD-em) */}
       {o.silnik ? <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, bottom: "24%" }}><NapisyKomentarza s={o.s} m={m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[m.dom.klubId]?.pojemnosc ?? 10000 }} wlaczony={!wPowtorce} /></View> : null}
