@@ -28,6 +28,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
 | 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
 | 12 | Mecz 3D: sędzia i asystenci wg przepisów IFAB — ustawienie po przekątnej, linia spalonego, sygnały i chorągiewki, korzyść, kartki z silnika, VAR tylko tam, gdzie jest (Ekstraklasa, I liga), asystenci klubowi w klasach A–C. | `parytet-trybow (197–199)` [łańcuch] |
+| 13 | Asystent AUTO A–Z: każdy tryb ustawia całą drużynę pod konkretnego rywala; zmiany z planu asystenta tak samo w meczu symulowanym i granym. | `parytet-trybow (187)` [łańcuch] |
 
 ## Podsumowanie
 

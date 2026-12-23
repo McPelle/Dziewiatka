@@ -48,6 +48,51 @@ formacji, mentalność, instrukcje, plan zmian i plany na wynik:
   trybów na ekranie składu zamiast dawnych „Najmocniejszy / Rotacja / Szansa dla młodych”).
 * Tester: `npx tsx scripts/asystent-auto/tester.ts [--ziarna 2026,7]` (README: `scripts/asystent-auto/README.md`).
 
+## Obszar E (sesja 6, 23.12): A–Z w każdym trybie i 4 kariery 1:1
+
+**Kontrola A–Z** (parytet 187): każdy z 6 trybów × rywal (najsilniejszy i najsłabszy w lidze). Sprawdzane:
+- XI wg przepisów (`bledySkladu`);
+- ławka w limicie rezerwowych;
+- role z katalogu i zgodne z miejscem;
+- 3 karnych, wolne i rożne z XI;
+- kapitan z opaską w XI;
+- plan zmian w limicie i okienkach, schodzący z XI, wchodzący z ławki;
+- plan pod TEGO rywala (inny plan na silnego i słabego).
+
+**Role „z nazwy” na swoim miejscu:** „Ofensywny boczny obrońca” (`boczny_of`) na LO/PO i „Cofnięty rozgrywający” (`regista`) na DP.
+`ROLE_SLOTU` je dopuszczało, a `rolaSprzecznaZeSlotem` odrzucało, i w trybie „oszczędzanie” plan dostawał rolę „sprzeczną”.
+Teraz nie są sprzeczne (`przydzial.ts: ROLE_MIEJSCA`).
+
+**Zmiany AUTO w meczu symulowanym i granym** — jeden mechanizm:
+1. Najpierw plan asystenta (`planZmian`): w symulacji w `mecz.ts`, na żywo w `zmianyAsystentaLive`.
+2. Potem ten sam ogólny mechanizm co trener AI w danym trybie (symulacja: zmęczenie, forma, kartki; na żywo: przerwa i okna trenera).
+   Ogólne zmiany ruszają dopiero po ostatniej minucie planu.
+3. Drużyna gracza zmienia przez `zmianaGracza`, czyli z przepisami o młodzieżowcu i limicie spoza UE.
+4. Taktyka i nastawienie zostają decyzją gracza (plany na wynik).
+
+Wcześniej:
+- w meczu symulowanym plan asystenta był ignorowany (zmiany robił ogólny automat), a ławka nie była ławką asystenta;
+- w meczu granym drużyna menedżera z AUTO przy pustym planie nie robiła żadnej zmiany;
+- w karierze zawodnika działał plan i do tego drugi, ogólny mechanizm.
+
+**Ławka:** symulacja i mecz na żywo używają jednej funkcji (`lawkaMeczu`: rezerwowy bramkarz, ławka asystenta AUTO, młodzieżowcy na miejscach 10–12).
+A/B na szczeblu 5 (3000 meczów, ziarno 7): gole, kartki i wyniki bez zmian.
+
+**Gra B:** nagrania nie pokazują ustawiania składu. Widać tylko zmiany w meczu (N6 0:50, N10 0:54: tablica sędziego technicznego, 8–10 s).
+To robi oprawa 3D (sesja 4) i sędzia techniczny w `aiSedziow3d`.
+
+**Zgłoszone (nie zmienione):** kluby AI dobierają skład osobną funkcją (`autoSkladAI`: `formacjaAI` + `autoSklad`), a nie klockami asystenta.
+Pomiar kosztu:
+
+| Wariant | Czas na klub | Na kolejkę (144 kluby) |
+|---|---|---|
+| plan asystenta | 28–31 ms | — |
+| plan asystenta, jedna formacja | 4,8 ms | 0,7 s |
+| `wybierzJedenastke` + ocena tygodnia | 1,4 ms | 0,2 s |
+| obecny dobór AI | 0,07 ms | — |
+
+Ujednolicenie zmieni wyniki całego świata, czyli kalibrację silnika — decyzja sesji 1.
+
 ## Co decyduje asystent
 
 | obszar | jak | plik |

@@ -203,6 +203,26 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
   od piłki (> 80% czasu 5–30 m, Sensors 2021). Luka laboratorium uproszczonego zamknięta.
 * Poprawka w obszarze parytetu 56 (§6, osobny commit): próba lis/rozgrywający 200 → 600 meczów (szum po zmianie kolejki losowania).
 
+## Obszar E — asystent AUTO A–Z (zlecenie głównej sesji, 23.12)
+
+* **Kontrola A–Z każdego trybu** (parytet 187): 6 trybów × rywal silny/słaby. XI wg przepisów, ławka, role zgodne z miejscem, 3 karnych
+  i wykonawcy SFG w XI, kapitan z opaską, plan zmian w limicie i okienkach, plan pod tego rywala (inny w 6/6 trybach); ten sam świat → ta
+  sama drużyna w karierze menedżera i u trenera AI w karierze zawodnika.
+* **Znaleziony błąd ról:** tryb „oszczędzanie” dawał role uznane przez strażnika za sprzeczne (`regista` na DP, `boczny_of` na LO), choć
+  `ROLE_SLOTU` je dopuszcza i to ich naturalne miejsca. Poprawione (`ROLE_MIEJSCA`). Testery `asystent-auto` (0 błędów) i `rola.ts` (160/160) zielone.
+* **4 kariery 1:1, zmiany:** mecz symulowany ignorował plan zmian i ławkę asystenta; mecz grany menedżera z AUTO przy pustym planie nie robił
+  zmian; w karierze zawodnika plan + drugi mechanizm. Teraz wszędzie: najpierw plan asystenta, potem ten sam mechanizm co trener AI w danym
+  trybie (po ostatniej minucie planu), drużyna gracza przez `zmianaGracza` (przepisy). Zmęczony skład: plan 4, wykonane 3 w symulacji i 3 na żywo.
+* **Ławka:** jedna funkcja `lawkaMeczu` w symulacji i na żywo. A/B szczebel 5 (3000 meczów): gole 3,60 / kartki 4,04 / gospodarze 46,6% — bez zmian.
+* **Gra B:** nie pokazuje ustawiania składu; widoczne tylko zmiany w meczu (N6 0:50, N10 0:54) — po stronie oprawy 3D i sędziego technicznego.
+* **Wydajność AI na profilach (23.12)** — Chromium z `Emulation.setCPUThrottlingRate`, te same migawki (60 sytuacji, Ekstraklasa):
+  komputer — zawodnicy (22) 0,32 ms/tick, sędziowie 0,009 ms; **słaby iPhone (SE 2/XR, CPU ×4)** — 0,49 / 0,033 ms; **słaby Android
+  (Mali-G52, 3–4 GB, CPU ×6)** — 1,03 / 0,060 ms. Nawet przy wywołaniu w każdej klatce ≈ 6% budżetu 16,7 ms (60 kl./s) na najsłabszym profilu.
+  Pomiar spowolnieniem procesora — przybliżenie urządzenia (luka: pomiar na fizycznym telefonie).
+* **Zgłoszone sesji 1:** kluby AI dobierają skład osobną funkcją (`autoSkladAI`), nie klockami asystenta. Koszty: plan asystenta 28–31 ms,
+  przy jednej formacji 4,8 ms, `wybierzJedenastke` 1,4 ms, obecny dobór 0,07 ms na klub (144 kluby na kolejkę). Ujednolicenie = zmiana
+  kalibracji świata — do decyzji sesji 1.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

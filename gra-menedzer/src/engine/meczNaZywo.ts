@@ -790,9 +790,14 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   kontrTaktykaLive(s, m, (k) => !decydujeGracz(s, k), (k) => k !== s.mojKlub && (m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub), `${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`, minTxt);
   // AI: nastawienie, ustawienie i zmiany — trener KAŻDEJ drużyny AI (w meczu tła obu), z charakterem z DNA
   for (const ai of [m.dom, m.gosc]) {
-    if (decydujeGracz(s, ai.klubId)) continue;
+    // sesja 6 (E): drużyna gracza z AUTO zmienia zawodników jak trener AI (asystent: najpierw plan zmian — zmianyAsystentaLive,
+    // potem zmęczenie i forma); taktyka i nastawienie zostają decyzją gracza (plany na wynik)
+    const autoGracza = decydujeGracz(s, ai.klubId) && !!s.taktyka?.auto;
+    const planG = ai.klubId === s.mojKlub && s.taktyka?.auto ? s.taktyka.asystent?.planZmian ?? [] : [];
+    const poPlanie = !planG.length || m.min > Math.max(...planG.map((z) => z.minuta)); // plan asystenta ma pierwszeństwo
+    if (decydujeGracz(s, ai.klubId) && !autoGracza) continue;
     const roznicaAI = ai === m.dom ? m.gd - m.gg : m.gg - m.gd;
-    if (m.reakcjaAI != null && m.min >= m.reakcjaAI) { // reakcja trenera AI na Twoją zmianę taktyki
+    if (!autoGracza && m.reakcjaAI != null && m.min >= m.reakcjaAI) { // reakcja trenera AI na Twoją zmianę taktyki
       m.reakcjaAI = undefined;
       // odpowiedź zależy od charakteru trenera (DNA): analityk reaguje trafnie, uparty trzyma się planu, hazardzista odpowiada atakiem
       const ja = m.moja === "dom" ? m.dom : m.gosc;
@@ -806,13 +811,13 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (m.polowa === 2) {
       // trener AI z charakterem: kiedy goni wynik, kiedy się cofa, kiedy zmienia (generatorAkcji/trenerAI)
       const ch = charakterTrenera(s, ai.klubId);
-      if (czasGonic(ch, m.min) && roznicaAI < 0 && ai.nastawienie !== "ofensywne") { ai.nastawienie = "ofensywne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "goni", G) }); }
-      if (czasBronic(ch, m.min) && roznicaAI > 0 && ai.nastawienie !== "obronne") { ai.nastawienie = "obronne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "broni", G) }); }
-      if (m.min === 46 && szansa(Math.min(0.75, (roznicaAI < 0 ? 0.4 : 0.15) * ch.przerwaMn))) { // zmiana w przerwie (wchodzi na 2. połowę)
+      if (!autoGracza && czasGonic(ch, m.min) && roznicaAI < 0 && ai.nastawienie !== "ofensywne") { ai.nastawienie = "ofensywne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "goni", G) }); }
+      if (!autoGracza && czasBronic(ch, m.min) && roznicaAI > 0 && ai.nastawienie !== "obronne") { ai.nastawienie = "obronne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "broni", G) }); }
+      if (poPlanie && m.min === 46 && szansa(Math.min(0.75, (roznicaAI < 0 ? 0.4 : 0.15) * ch.przerwaMn))) { // zmiana w przerwie (wchodzi na 2. połowę)
         const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
-        if (zm) { if (G.szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "przerwa", G) }); zmienAI(s, m, ai, zm.id, "taktyczna"); }
+        if (zm) { if (!autoGracza && G.szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "przerwa", G) }); zmienAI(s, m, ai, zm.id, "taktyczna"); } // AUTO gracza: bez tekstu „trenera rywala”
       }
-      if (minutyZmian(ch).includes(m.min)) {
+      if (poPlanie && minutyZmian(ch).includes(m.min)) {
         const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (a.kondycja + (m.oceny[a.id] ?? 6) * 4) - (b.kondycja + (m.oceny[b.id] ?? 6) * 4))[0];
         if (zm && (zm.kondycja < 72 || (m.oceny[zm.id] ?? 6) < 5.8)) {
           zmienAI(s, m, ai, zm.id, "taktyczna");
@@ -823,7 +828,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       }
     }
     // zmiana USTAWIENIA wg wyniku, minuty i zmęczenia (engine/silnikSymulacja/trenerMeczu) — raz, najwyżej dwa razy w meczu
-    if (m.polowa >= 2 && m.min % 3 === 0 && ai.naBoisku.length >= 10) {
+    if (!autoGracza && m.polowa >= 2 && m.min % 3 === 0 && ai.naBoisku.length >= 10) {
       const pam = (m.trenerAIPam ??= {}), ch = charakterTrenera(s, ai.klubId);
       const kond = ai.naBoisku.reduce((a, id) => a + (s.zawodnicy[id]?.kondycja ?? 80), 0) / Math.max(1, ai.naBoisku.length);
       const przeciwGraczowi = m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub;
@@ -1179,6 +1184,8 @@ function zmienAI(s: StanGry, m: MeczLive, z: ZespolLive, schodzi: string, powod:
   if (z.zmiany >= m.zasady.limit || (m.zasady.okna !== null && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min))) return;
   const poz = s.zawodnicy[schodzi]?.poz;
   const kand = z.lawka.map((x) => s.zawodnicy[x]).filter((p) => p && (poz === "BR" ? p.poz === "BR" : p.poz !== "BR") && !m.zmianyLog.some((l) => l.schodzi === p.id && !m.zasady.powrotne));
+  // sesja 6 (E): drużyna gracza (AUTO) — zmiana przez zmianaGracza: te same przepisy co ręczna (młodzieżowiec, limit spoza UE)
+  if (decydujeGracz(s, z.klubId)) { for (const p of [...kand.filter((q) => q.poz === poz), ...kand.filter((q) => q.poz !== poz)]) if (zmianaGracza(s, m, schodzi, p.id) === null) return; return; }
   const wch = kand.find((p) => p.poz === poz) ?? kand[0];
   if (!wch) return;
   wykonajZmiane(s, m, z, schodzi, wch.id, powod);

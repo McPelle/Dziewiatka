@@ -1,3 +1,4 @@
+import { lawkaMeczu } from "./meczNaZywo"; // sesja 6 (E): ławka AUTO ta sama w symulacji i na żywo
 import { sedziaOdsuniety } from "./wydzialGier";
 import { bazaKlubuPrzyWystepie } from "./statyKlubowe";
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
@@ -36,7 +37,7 @@ import { modKontuzja, skrocenieKontuzji } from "./sztab";
 import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikUrazowSztabuAI, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
 import { karaZaNapomnieniePzpn, karaZespolowaZaKartki, PAUZA_ZA_NAPOMNIENIA, poDrugiejZoltej } from "./generatorDyscypliny/przepisy";
-import { lawkaZDodatkowymi, regulaZmian, rocznikDodatkowejLawki } from "./zmiany";
+import { regulaZmian } from "./zmiany";
 import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { charakterTrenera, formy, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
 import { kompaktZdarzen } from "./zdarzeniaKompakt";
@@ -570,8 +571,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // ochrona przed drugą żółtą, ofensywne gdy drużyna jest słabsza, „na czas” w końcówce; młodzieżowiec za młodzieżowca,
     // limit spoza UE. Brak wolnej zmiany przy urazie = gra w osłabieniu.
     const rz = regulaZmian(s, poziomD, !!opcje?.puchar);
-    const roczL = rocznikDodatkowejLawki(s.sezon); // Ekstraklasa: miejsca 10–12 tylko dla młodzieżowców (zmiany.ts)
-    const bench = lawkaZDodatkowymi(lawka(s, d.klubId, d.sklad), rz.rezerwowi, (z) => rocznikZawodnika(s, z) >= roczL);
+    // sesja 6 (obszar E): klub gracza z AUTO — ta sama ławka i ten sam plan zmian asystenta co w meczu na żywo (4 kariery 1:1)
+    // ławka: jedna funkcja z meczem na żywo (lawkaMeczu: rezerwowy bramkarz, ławka asystenta AUTO, młodzieżowcy na miejscach 10–12)
+    const planAuto = d.klubId === s.mojKlub && s.taktyka?.auto ? s.taktyka.asystent?.planZmian : undefined;
+    const bench = lawkaMeczu(s, d.klubId, d.sklad, d.klubId === s.mojKlub, rz.rezerwowi).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
     let sloty = rz.limit;
     for (const id of czerwoni) { const i = linia.indexOf(id); if (i >= 0) linia.splice(i, 1); } // gra w osłabieniu
     const okna: number[] = []; // minuty wykorzystanych przerw (bez przerwy między połowami)
@@ -591,13 +594,14 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const mlD = (z: Zawodnik) => liczySieJakoMlodziezowiec(z, poziomD, s.sciezka); // lista 2 #15: obywatelstwo / szkolony w PZPN wg szczebla
     const ileMl = () => linia.filter((id) => s.zawodnicy[id] && mlD(s.zawodnicy[id])).length;
     const ileSpoza = () => linia.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], poziomD)).length;
-    const wejdzie = (zaId: string, minChc: number, powod: "kontuzja" | "przerwa" | "zmeczenie" | "kartka" | "ofensywa" | "czas"): boolean => {
+    const wejdzie = (zaId: string, minChc: number, powod: "kontuzja" | "przerwa" | "zmeczenie" | "kartka" | "ofensywa" | "czas" | "plan", kogo?: string): boolean => {
       if (sloty <= 0) return false;
       const out = s.zawodnicy[zaId]; const i = linia.indexOf(zaId); if (!out || i < 0) return false;
       const musiMl = wymM > 0 && mlD(out) && ileMl() <= wymM && !(out.poz === "BR" && powod === "kontuzja"); // VI/78 art. 5 ust. 4 lit. d: kontuzjowanego bramkarza-młodzieżowca może zastąpić bramkarz-niemłodzieżowiec
       const ok = (b: Zawodnik) => (!musiMl || mlD(b)) && (!liczySieDoLimituUE(b, poziomD) || !czyUE(out) || ileSpoza() < limUE);
       let idx = -1;
-      if (out.poz === "BR") idx = bench.findIndex((b) => b.poz === "BR" && ok(b));
+      if (kogo) { idx = bench.findIndex((b) => b.id === kogo && ok(b)); if (idx < 0) return false; } // zmiana z planu asystenta: wskazany rezerwowy
+      else if (out.poz === "BR") idx = bench.findIndex((b) => b.poz === "BR" && ok(b));
       else {
         const chcePoz = powod === "ofensywa" ? ["NAP", "POM"] : powod === "czas" ? ["OBR", "POM"] : [out.poz];
         idx = bench.findIndex((b) => b.poz !== "BR" && chcePoz.includes(b.poz) && ok(b));
@@ -615,7 +619,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const debiut = (zm.meczeKariera ?? 0) === 0 && zm.wiek <= 20 && !(zm.kariera ?? []).some((w) => (w.mecze ?? 0) > 0);
       linia[i] = zm.id; naBoisku.add(zm.id); sloty--; if (min > 46) wIIpol++;
       zaliczWystep(zm, d.klubId); zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(3, 10) * (90 - min) / 45);
-      const opisy: Record<string, string> = { kontuzja: out.poz === "BR" ? "za kontuzjowanego bramkarza" : "za kontuzjowanego", przerwa: "zmiana w przerwie", zmeczenie: "zmiana — zmęczenie", kartka: "zmiana — ochrona przed drugą żółtą", ofensywa: "zmiana ofensywna", czas: "zmiana w końcówce (gra na czas)" };
+      const opisy: Record<string, string> = { plan: "zmiana z planu asystenta", kontuzja: out.poz === "BR" ? "za kontuzjowanego bramkarza" : "za kontuzjowanego", przerwa: "zmiana w przerwie", zmeczenie: "zmiana — zmęczenie", kartka: "zmiana — ochrona przed drugą żółtą", ofensywa: "zmiana ofensywna", czas: "zmiana w końcówce (gra na czas)" };
       zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, za: zaId, opis: (opisy[powod] ?? "zmiana") + (rz.powrotne ? " (zmiany powrotne)" : "") + (debiut ? " — DEBIUT" : "") });
       if (debiut && d.klubId === s.mojKlub && zZdarzeniami) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 Debiut! ${imieINazwisko(zm)} (${zm.wiek} l.) zagrał pierwszy mecz w seniorskiej piłce — wszedł w ${min}. minucie.` });
       return true;
@@ -628,7 +632,11 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         const i = linia.indexOf(id); if (i >= 0 && sloty <= 0) { linia.splice(i, 1); if (d.klubId === s.mojKlub && zZdarzeniami) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚠️ Limit zmian wyczerpany — po urazie drużyna kończyła mecz w dziesiątkę.` }); }
       }
     }
+    // 2a) AUTO klubu gracza: najpierw zmiany z planu asystenta (minuta, kto za kogo) — jak zmianyAsystentaLive w meczu na żywo;
+    //     potem ten sam ogólny mechanizm co trener AI
+    if (planAuto) for (const z of planAuto) if (linia.includes(z.schodzi)) wejdzie(z.schodzi, z.minuta, "plan", z.wchodzi);
     // 2) plan zmian: ile wykorzysta trener (centralne ligi ~3–5, niższe częściej komplet, zmiany powrotne — rotacja)
+    {
     const plan = rz.powrotne ? losInt(5, 9) : rz.limit >= 7 ? losInt(3, rz.limit) : losInt(Math.max(2, rz.limit - 2), rz.limit);
     const polowi = () => linia.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && !kontuzjowani.includes(z.id) && (rz.powrotne || d.sklad.includes(z.id))); // wprowadzonego rezerwowego się nie zdejmuje (poza zmianami powrotnymi)
     // w przerwie: niższe ligi częściej (rotacja amatorów), wyżej — za zawodnika z żółtą kartką lub słabego
@@ -649,6 +657,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     }
     // „zmiana na czas” w doliczonym czasie — silniejsza drużyna broni wyniku
     if (!slabsi && sloty > 0 && szansa(0.35)) { const z = polowi().filter((x) => x.poz === "NAP" || x.poz === "POM")[0]; if (z) wejdzie(z.id, losInt(88, 90), "czas"); }
+    }
     // Znajomość ustawienia (C3): klub gracza „oswaja" formację z każdym meczem w niej rozegranym.
     if (d.klubId === s.mojKlub) {
       const kl = s.kluby[d.klubId];
