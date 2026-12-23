@@ -3431,6 +3431,18 @@ async function sekcja211HakiOprawy() {
   ok(/fillText\(golNapis, 256, 34, 400\)/.test(S3), "napis gola na bandzie mieści się w planszy (nazwisko strzelca)");
 }
 
+async function sekcja216OprawaJuniorow() {
+  console.log("\n216. Sesja 7 — oprawa meczów juniorów (kariera zawodnika): CLJ — stream PZPN, makroregion — stream klubu, niżej — telefon, bez VAR");
+  const { oprawaRozgrywek } = await import("../../src/engine/realizmMeczu/oprawaRozgrywek");
+  const s = swiatZawodnika(), ids = Object.keys(s.kluby).slice(0, 2);
+  const m = { dom: { klubId: ids[0] }, gosc: { klubId: ids[1] }, poziom: 1 } as never as Parameters<typeof oprawaRozgrywek>[1];
+  const o = (j?: { liga: string; poziom: number; puchar?: string }) => oprawaRozgrywek(s, { ...m, juniorzy: j });
+  const clj = o({ liga: "Centralna Liga Juniorów U-17", poziom: 1 }), mk = o({ liga: "Makroregionalna Liga Juniorów U-19", poziom: 3 }), woj = o({ liga: "Małopolska Liga Juniorów Starszych A1", poziom: 5 });
+  ok(clj.realizacja === "stream_zpn" && clj.organizator === "PZPN" && /CLJ U-17/.test(clj.krotka), "CLJ: stream związku (PZPN ma prawa medialne — Regulamin CLJ U-17 art. 24), belka „CLJ U-17”");
+  ok(mk.realizacja === "stream_klub" && woj.realizacja === "telefon" && /U-19/.test(woj.krotka), "liga makroregionalna — stream klubu; liga wojewódzka A1 — nagranie telefonem, kategoria U-19 z nazwy A1");
+  ok([clj, mk, woj].every((x) => !x.zasady.var && !x.zasady.techniczny && x.zasady.mlodziezowcy === 0), "mecze juniorów: bez VAR, bez sędziego technicznego, bez wymogu młodzieżowca");
+  ok(o().realizacja !== clj.realizacja || o().krotka !== clj.krotka, "mecz seniorów bez znacznika juniorzy — oprawa ligi seniorów bez zmian");
+}
 async function sekcja215AktualizacjaSwiata() {
   console.log("\n215. Sesja 7 — roczna aktualizacja świata (P119/#78): paczki zmian ze źródłami, raport, migracja zapisu w obie strony, 4 kariery 1:1");
   const R = await import("../../src/engine/aktualizacjaSwiata/rocznik");
@@ -3509,7 +3521,7 @@ async function main() {
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy],
-    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata]];
+    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [216, sekcja216OprawaJuniorow]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

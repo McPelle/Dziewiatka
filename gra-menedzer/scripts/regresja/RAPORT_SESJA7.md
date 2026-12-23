@@ -173,3 +173,13 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
 - `npx tsc --noEmit -p .` bez błędów. `npx esbuild scripts/parytet-trybow/tester.ts` bez błędów.
 
 Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4, i w `zapis.ts`/`swiat.ts`, sesje 1–2: każdy jedna linia, opisany w commicie; prawdziwe emblematy lig — konflikt zgłoszony w punkcie 5, nie rozstrzygnięty samodzielnie).
+
+## Oprawa meczów juniorów (kariera zawodnika) — luka zamknięta
+
+- Było: mecz juniorów w karierze zawodnika dostawał oprawę seniorskiej ligi klubu (np. belka i VAR Ekstraklasy).
+- Jest: `MeczLive.juniorzy` (liga, poziom, puchar) ustawiane w `startMeczuZawodnika`; `oprawaJuniorow()` w `oprawaRozgrywek`:
+  - CLJ U-17/U-19 → stream związku, organizator PZPN, belka „CLJ U-xx” (Regulamin CLJ U-17 art. 24 ust. 1 i 7, U-19 art. 24 ust. 7 — prawa medialne przy PZPN);
+  - liga makroregionalna → stream klubu; ligi wojewódzkie/okręgowe → nagranie telefonem; kategoria z nazwy (A1 → U-19, B1 → U-17);
+  - bez VAR i sędziego technicznego, bez wymogu młodzieżowca; czas gry 2 × 45 (U-17 art. 1 ust. 3).
+- Luka: dostępne regulaminy CLJ pochodzą z lat 2017–2019; przy nowszej wersji sprawdzić art. 24.
+- Testy: parytet sekcja 216 (4/4), oprawa TV 788/0, tsc czysty.
