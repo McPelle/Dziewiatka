@@ -13,7 +13,8 @@ export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
 /** Powtórzenia kafla na UV modelu (UV MakeHuman: cały człowiek w kwadracie 0..1, tułów ≈ 0,5 UV ≈ 1 m obwodu). */
 const POWTORZENIA: Record<RodzajTkaniny, number> = { koszulka: 32, spodenki: 30, getry: 34 };
 /** Siła mapy normalnych (dzianina wyraźniejsza niż gładki poliester spodenek). */
-const SILA: Record<RodzajTkaniny, number> = { koszulka: 0.55, spodenki: 0.4, getry: 0.7 };
+/** 2.1.18: koszulka = gładki poliester sublimowany (FILMY_ANALIZA §10.5: faktura niewidoczna; gracz: „nie sweter”) — 0,3. */
+const SILA: Record<RodzajTkaniny, number> = { koszulka: 0.3, spodenki: 0.4, getry: 0.7 };
 const ZRODLA: Record<RodzajTkaniny, [string, string]> = {
   koszulka: [TK_KOSZULKA_N, TK_KOSZULKA_ORM], spodenki: [TK_SPODENKI_N, TK_SPODENKI_ORM], getry: [TK_GETRY_N, TK_GETRY_ORM],
 };
@@ -57,7 +58,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   m.normalScale = new THREE.Vector2(SILA[rodzaj], SILA[rodzaj]);
   const orm = tekstura(rodzaj + ":orm", srcO, powt);
   m.roughnessMap = orm; m.roughness = 1; m.metalness = 0;
-  m.aoMap = orm; m.aoMapIntensity = 0.8;
+  m.aoMap = orm; m.aoMapIntensity = rodzaj === "koszulka" ? 0.35 : 0.8;
   const faldy = tekstura("faldy", TK_FALDY_N, 1);
   const napis = { value: null as THREE.Texture | null }, napisOn = { value: 0 };
   const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 } };

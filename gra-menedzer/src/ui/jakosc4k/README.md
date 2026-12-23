@@ -211,3 +211,9 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
    `ladujTeksture({ ktx2, zapas })` tylko na profilu wysoki/4K; pamięć GPU ~4×21 MB (UASTC→ASTC) zamiast ~4×85 MB.
 2. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na 4K i szczyt pamięci (`__dz4k.stan()`).
 3. Pozostałe sceny 3D (szatnia, konferencje, ośrodek, biuro) — DPR i mapy cieni przez `dprSceny` / `mapaCieni`.
+
+## Koszulka: poliester sublimowany, opaska w ruchu, pasy do szwu (2.1.18)
+- Tkanina koszulki: gładki poliester z nadrukiem sublimacyjnym (FILMY_ANALIZA §10.5: splot niewidoczny w zbliżeniach) — normal mapa prawie płaska, mikrosplot widoczny ≤ 1 m, chropowatość 0,45–0,55 (satyna); generator `scripts/generatory/tkaniny.py`.
+- Opaska kapitana: gładka elastyczna taśma, „C” płaskim nadrukiem; promień z powierzchni rękawa osobno w każdym rzędzie, wagi kości z punktu na rękawie; pod opaską bez odsunięcia rękawa i fałd (`aOpaska`). Strażnik `opaskaWRuchu` w 8 pozach: odstaje ≤ 4 mm, nie wchodzi w rękaw.
+- Kołnierz 3D: pas między dekoltem a ściągaczem w nadruku koszulki (ten sam rzut), prążek tylko na 1,4 cm ściągacza.
+- **Barki: niezgodne z Grą B — wstrzymane do wydania.** Siatka koszulki ma 2235 trójkątów (załamania do 67° na barku), granice pasów idą po fasetach. W toku: koszulka wysokopoligonowa (podział + wagi skóry), LOD tylko blisko kamery.

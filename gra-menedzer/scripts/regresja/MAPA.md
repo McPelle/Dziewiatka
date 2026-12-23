@@ -742,6 +742,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 10 | Koszulka z gładkiego poliestru sublimowanego (splot niewidoczny z dystansu, satyna 0,45–0,55); opaska kapitana jako gładka taśma z płaskim „C”, przylega w 8 pozach ruchu (maska pod opaską bez fałd); pasy nadruku dochodzą do szwu ściągacza. **Barki: niezgodne z Grą B — wstrzymane do wydania** (siatka koszulki 2235 trójkątów; w toku: koszulka wysokopoligonowa) [łańcuch] | `parytet-trybow (79)` ruch opaski, `parytet-trybow (83)` [łańcuch] |
 | 9 | Opaska kapitana maksymalnie dociśnięta: promień z rzeczywistej powierzchni rękawa (wierzch 1 mm nad materiałem), wagi kości rękawu w każdym kierunku — idzie za ramieniem w biegu i cieszynce; ściągacz kołnierza 1,4 cm [łańcuch] | `parytet-trybow (79)` [łańcuch] |
 | 8 | Lajkry nigdy spod spodenek (każda długość z DNA, sędzia też; do kostki tylko spodnie bramkarza); jedna definicja długości stroju `DLUGOSCI_STROJU` (IFAB P4 — tylko kolory, długości = model gry) [łańcuch] | `parytet-trybow (83)` [łańcuch] |
 | 7 | Kołnierz bez szczerby przy obojczykach: ściągacz po powierzchni skóry (trójkąty), przykrywa brzeg dekoltu 360°, gładki górny brzeg (144 kierunki) [łańcuch] | `parytet-trybow (83)` [łańcuch] |

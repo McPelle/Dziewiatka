@@ -3014,11 +3014,12 @@ async function sekcja2118OpaskiKlubowe() {
     const { wczytajGlb } = await import("../silnik-ruchu/glbNode"), M = await import("../../src/ui/three/modelPilkarza"), KR = await import("../../src/ui/three/krojStroju"), W = await import("../../src/ui/three/wyglad3d2110");
     const gl = await wczytajGlb(M.PILKARZ_GLB); KR.dopasujKrojStroju(gl.scene); let ko: import("three").SkinnedMesh | undefined;
     gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (m.isSkinnedMesh && (m.material as import("three").Material).name === "Koszulka") ko ??= m; });
-    for (const zn of [1, -1] as const) { const g = ko ? W.geometriaOpaskiNaRamie(ko, zn) : null, p = g?.userData.opaska as { odstaje: number; wchodzi: number; n: number; ponad2mm: number } | undefined;
-      ok(!!p && p.n >= 300 && p.wchodzi <= 0.0002 && p.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && p.ponad2mm / p.n <= 0.03,
-        `opaska ${zn > 0 ? "lewa" : "prawa"}: wierzch nad rękawem 360° (${p?.n ?? 0} kierunków) max ${((p?.odstaje ?? 0) * 1000).toFixed(1)} mm < ścianka brzegu ${((W.GRUBOSC_OPASKI_KAPITANA + 0.0015) * 1000).toFixed(1)} mm (brak prześwitu), >2 mm w ${p?.ponad2mm ?? "?"} kierunkach, pod rękawem ${((p?.wchodzi ?? 0) * 1000).toFixed(1)} mm`); }
+    for (const zn of [1, -1] as const) { const m = ko ? W.opaskaWRuchu(ko, zn) : null, g = ko ? W.geometriaOpaskiNaRamie(ko, zn) : null, p = g?.userData.opaska as { wchodzi: number } | undefined;
+      ok(!!m && !!p && m.n > 3000 && m.wchodzi <= 0.0003 && m.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && m.bezRekawa < 0.2 && p.wchodzi <= 0.0002,
+        `opaska ${zn > 0 ? "lewa" : "prawa"} w ruchu (${W.POZY_STRAZNIKA_OPASKI.length} póz: bieg, sprint, strzał, ręce w górze, upadek, skręt; skórowane, ${m?.n ?? 0} wierzchołków wierzchu): `
+        + `odstaje max ${((m?.odstaje ?? 0) * 1000).toFixed(1)} mm (${m?.pozaO}) < ścianka brzegu ${((W.GRUBOSC_OPASKI_KAPITANA + 0.0015) * 1000).toFixed(1)} mm, rękaw przebija ${((m?.wchodzi ?? 0) * 1000).toFixed(1)} mm${m?.pozaW ? ` (${m.pozaW})` : ""}, bez rękawu pod spodem ${(((m?.bezRekawa ?? 0) * 100)).toFixed(0)}% (strona pachy)`); }
     const src = czytaj("src/ui/three/wyglad3d2110.ts");
-    ok(/const wk2 = wagiK\[/.test(src) && /DOCISK_OPASKI = 0\.001/.test(src), "opaska idzie za skórowaniem rękawu (wagi rękawu w każdym kierunku) — bieg, wymach, cieszynka; docisk 1 mm"); }
+    ok(/wagiPunktu\(kk2, v\)/.test(src) && /DOCISK_OPASKI = 0\.001/.test(src), "opaska skóruje się wagami PUNKTU rękawu pod każdym wierzchołkiem (barycentrycznie) — bieg, wymach, cieszynka; docisk 1 mm"); }
   console.log("\n79. Łatka 2.1.18 — opaski kapitana klubowe: każda drużyna (kluby, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach, znak wodny ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin; bryła 3D na obu ramionach (żałobna/własna)");
   const RK = await import("../../src/engine/generatorNaszywek/rekawy"); const GU = await import("../../src/engine/generatorUbioru"); const ED = await import("../../src/engine/generatorBrandinguLig/edycje");
   const OK = await import("../../src/engine/generatorBrandinguLig/opaskaKlubowa"); const RJ = await import("../../src/engine/generatorKolnierzy/rejestr");
