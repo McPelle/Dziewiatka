@@ -41,5 +41,6 @@ const kadr = async (n) => { await p.waitForTimeout(40000); await p.screenshot({ 
 
 await kadr(2); await kadr(3);
 console.log("minuta na tabelce:", await p.evaluate(() => [...document.querySelectorAll("div")].map((d) => d.textContent).find((x) => /^\d+'$/.test(x ?? "")) ?? "?"));
+console.log("komentarz3d:", await p.evaluate(() => JSON.stringify(window.__komentarz3d ?? null).slice(0, 300)));
 console.log("canvas:", await p.evaluate(() => document.querySelectorAll("canvas").length), "błędy:", [...new Set(bl)].slice(0, 6));
 await b.close(); srv.close(); process.exit(0);

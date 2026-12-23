@@ -24,6 +24,8 @@ import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
 import { korygujRece } from "./ruch/korektaRak";
 import { poraMeczu } from "./poraMeczu";
+import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
+import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
 import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
@@ -75,6 +77,8 @@ export interface OpcjeMeczuGranego {
   /** Silnik prowadzony z zewnątrz (MeczNaZywo — komentarz, zmiany, taktyka, zapis, przerwy): scena po odegraniu minuty woła
    *  `poKoncuMinuty` (tam krokMinuty), a nową sekwencję bierze, gdy zmieni się klucz minuty. Bez — scena sama woła silnik. */
   silnik?: { poKoncuMinuty: () => void };
+  /** stroje meczu (MeczNaZywo: dobór wg uchwały PZPN, wybór gracza, komplet sędziów) — bez: barwy klubów */
+  stroje?: import("../strojeDane").StrojeMeczu & { kompletSedziow?: import("../../engine/generatorSedziow/stroje").KompletSedziego };
   /** gol wpadł do siatki w 3D (odsłonięcie wyniku i komentarza w MeczNaZywo — jak sygnał starej sceny) */ onGol?: () => void;
   /** błąd grafiki (WebGL niedostępny, utrata kontekstu) — MeczNaZywo przełącza na zapasową scenę */ onBlad?: () => void;
   /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
@@ -199,8 +203,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (postacie.has(id)) return;
         const c = od.ciala.get(id); if (!c) return;
         const z = s.zawodnicy[id], br = c.bramkarz, kol = c.sd === 0 ? barwyKlubu(kD.nazwa) : barwyKlubu(kG.nazwa);
-        const kos = br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1];
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: br ? "#111111" : kol[1], spodenki: br ? "#111111" : kol[1], getry: kos, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        // stroje z doboru meczu (MeczNaZywo: PZPN IX/140 § 13 — bez kolizji barw, bramkarz kontrastuje), inaczej barwy klubu
+        const kit = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc)[br ? "br" : "pole"] : undefined;
+        const kos = kit?.baza ?? (br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1]);
+        const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
@@ -209,7 +216,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       for (const id of od.ciala.keys()) dodajPostac(id);
       // —— zespół sędziowski (AI sesji 6: engine/aiSedziow3d) — strój kolegium rozgrywek, gesty IFAB z klipów studia ruchu ——
       void ladujRuchStudio().catch(() => false);
-      const strojS = (() => { try { const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, o.pogoda === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
+      const strojS = (() => { try { if (o.stroje?.kompletSedziow) return parametrySedziego3d(o.stroje.kompletSedziow, o.pogoda === "snieg"); const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, o.pogoda === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
       const sedziowie3d = new Map<string, Postac>(), rekwizyty = new Map<string, Rekwizyty>();
       // dźwięk meczu (silnik dzwiek/): start przy pierwszym dotknięciu (wymóg przeglądarek), gwizdek sędziego z intencji AI — raz na (t, rodzaj)
       const gwizdniete = new Set<string>(); let dzwiekStart = false;
@@ -251,6 +258,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // —— pętla ——
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
+      let zmianNadanych = m.zmianyLog?.length ?? 0;
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
       // mechanika bez zmian — tylko częstotliwość miksera animacji)
@@ -268,11 +276,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           else if (o.silnik) {
             // silnik prowadzi MeczNaZywo: prośba o minutę raz, potem czekamy na zmianę klucza minuty (krokMinuty po tamtej stronie)
             if (!czekaNaMinute) { przedM = przedMinuta(m); czekaNaMinute = true; prosbaT = -1; }
-            if (kluczMinuty(m) !== przedM!.klucz) { czekaNaMinute = false; od.minuta(wejscieMinuty(s, m, przedM!, znani(od))); for (const id of od.ciala.keys()) dodajPostac(id); }
+            if (kluczMinuty(m) !== przedM!.klucz) { czekaNaMinute = false; od.minuta(wejscieMinuty(s, m, przedM!, znani(od))); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); for (const id of od.ciala.keys()) dodajPostac(id); }
             // prośba o minutę tylko przy grze (pauza: tempo 0); ponowienie co 4 s, gdyby tamta strona ją zgubiła
             else if ((oRef.current.tempo ?? 1) > 0 && (prosbaT < 0 || performance.now() - prosbaT > 4000)) { prosbaT = performance.now(); oRef.current.silnik?.poKoncuMinuty(); }
           }
-          else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); for (const id of od.ciala.keys()) dodajPostac(id); }
+          else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); for (const id of od.ciala.keys()) dodajPostac(id); }
         }
         minutaGotowa = true;
         // sterowanie
@@ -289,6 +297,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // zdarzenia → wynik, napisy, ujęcia, pozy
         for (; ostZd < od.zdarzenia.length; ostZd++) {
           const z = od.zdarzenia[ostZd];
+          nadajZRdzenia(z, m, flip()); // szyna zdarzeń 3D: komentarz 3D, dźwięk, trybuny (jak przy starej scenie)
           if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } }
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2); }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
@@ -397,6 +406,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", overflow: "hidden" }}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <Tabelka t={tab} />
+      {/* komentarz 3D (duet sprawozdawca + ekspert) — ten sam moduł co przy starej scenie, słucha szyny zdarzeń 3D */}
+      {o.silnik ? <NapisyKomentarza s={o.s} m={o.m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[o.m.dom.klubId]?.pojemnosc ?? 10000 }} /> : null}
       <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />
       {sterZ ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}

@@ -383,7 +383,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
         {/* nowa scena: pełny ekran poziomo (Gra B); strona meczu (komentarz, zmiany, taktyka, statystyki) jako panel nad sceną */}
         {!przed && !bez3D && !staraScena ? (
           <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: panelMeczu ? 0 : 5 }}>
-            <MeczGrany3D bezPowloki s={s} m={m} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
+            <MeczGrany3D bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
               onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined}
               pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} widzowie={ust.pusto ? 0 : ust.widzowie} />
             {startTxt ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
