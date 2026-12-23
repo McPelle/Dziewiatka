@@ -4097,6 +4097,16 @@ async function sekcja192AiBezPilki() {
     const lSp = x.m.druzyny[1].zawodnicy.map((z) => 105 - MD.doDruzyny(z.p, -1, 105, 68)[0]).sort((a, b) => b - a)[1] - 52.5;
     if (out?.zadanie === "wybieg" && out.ruch.cel[0] > Math.min(odb.p[0], lSp - 0.7)) p12ok++;
   }
+  // trzeci zawodnik: przy podaniu do przodu dodatkowy wybieg z drugiej linii za odbiorcę (porównanie z migawką bez wLocie.od)
+  let t3 = 0, t3ok = 0;
+  for (const x of ms.slice(0, 60)) {
+    const nos = x.m.druzyny[0].zawodnicy.find((z) => z.id === x.nos)!;
+    const odb = x.m.druzyny[0].zawodnicy.filter((z) => z.id !== x.nos && m.zawodnicy[z.id].poz !== "BR" && z.p[0] > nos.p[0] + 9 && z.p[0] < 52.5 - 15).sort((a, b) => a.p[0] - b.p[0])[0]; if (!odb) continue;
+    const wyb = (od?: string) => AI.decyzjeTicku(m, { ...x.m, pilka: { ...x.m.pilka, wlasciciel: undefined, wLocie: { odbiorca: odb.id, czas: 0.8, ...(od ? { od } : {}) } } } as never)
+      .filter((o) => o.zadanie === "wybieg" && o.id !== x.nos && o.id !== odb.id && x.m.druzyny[0].zawodnicy.some((z) => z.id === o.id)).length;
+    t3++; if (wyb(x.nos) > wyb()) t3ok++;
+  }
+  ok(t3 > 10 && t3ok >= t3 * 0.8, `trzeci zawodnik: przy podaniu do przodu wybieg z drugiej linii za odbiorcę (${t3ok}/${t3})`);
   ok(p12 > 10 && p12ok === p12, `podaj i biegnij: podający wybiega za odbiorcę pod podanie zwrotne, najdalej do linii spalonego (${p12ok}/${p12})`);
 }
 

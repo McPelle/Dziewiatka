@@ -104,6 +104,12 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // kariera zawodnika / mecz grany: koledzy reagują na zawodnika gracza — trzymają ≥ 6 m od niego (nie zabierają mu miejsca), a gdy
     // ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji (wybiegający „woła” biegiem) — MODEL (po pętli zawodników).
     const ster = g.find((x) => x.ster);
+    // trzeci zawodnik: podanie do przodu w locie (do kolegi przed podającym) — z drugiej linii najbliższy połowie drogi podający–odbiorca
+    // (za odbiorcą w osi boiska, nie bramkarz) wybiega za odbiorcę pod zgranie i podanie prostopadłe — MODEL
+    const lot3 = mamy ? m.pilka.wLocie : undefined;
+    const trzeci = (() => { if (!lot3?.odbiorca || !lot3.od) return undefined; const od = g.find((y) => y.id === lot3.od), odb = g.find((y) => y.id === lot3.odbiorca);
+      if (!od || !odb || odb.p[0] < od.p[0] + 8 || odb.p[0] > dl - 14) return undefined; const sr: V2 = [(od.p[0] + odb.p[0]) / 2, (od.p[1] + odb.p[1]) / 2];
+      return g.filter((y) => y.id !== od.id && y.id !== odb.id && y.z?.poz !== "BR" && !y.ster && y.p[0] < odb.p[0] - 2 && y.p[0] > od.p[0] - 10).sort((a, b) => odl(a.p, sr) - odl(b.p, sr) || (a.id < b.id ? -1 : 1))[0]?.id; })();
     const wsparcie = mamy && nosiciel ? g.filter((x) => x.id !== nosiciel.id && x.z?.poz !== "BR").sort((a, b) => odl(a.p, nosiciel.p) - odl(b.p, nosiciel.p) || (a.id < b.id ? -1 : 1)).slice(0, 2).map((x) => x.id) : [];
     for (const x of g) {
       if (x.ster || x.id === zPilka) continue;
@@ -130,6 +136,9 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         const lot = m.pilka.wLocie;
         if (lot?.od === x.id && lot.odbiorca && lot.odbiorca !== x.id) { const odb = g.find((y) => y.id === lot.odbiorca);
           if (odb && odb.p[0] > x.p[0] - 5 && odb.p[0] < dl - 12) { c = [Math.min(liniaSp - 0.6, odb.p[0] + 8), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -6 : 6), 3, sz - 3)]; zad = "wybieg"; vStala = vMax(x.z, x.kond) * 0.8; akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 12), c[1]]) }; } } // szybki bieg, nie sprint maksymalny (MODEL)
+        if (x.id === trzeci && lot3?.odbiorca) { const odb = g.find((y) => y.id === lot3.odbiorca)!;
+          c = [Math.min(liniaSp - 0.6, odb.p[0] + 10), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -9 : 9), 3, sz - 3)]; zad = "wybieg"; vStala = vMax(x.z, x.kond) * 0.8;
+          akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 14), c[1]]) }; }
         // zakładka bocznego obrońcy (instrukcja „podłączaj”) przy piłce u skrzydłowego na tej samej stronie
         if (ci.instrukcje.includes("podlaczaj") && nosiciel && Math.abs(nosiciel.p[1] - x.p[1]) < 15 && nosiciel.p[0] > x.p[0]) { c = [nosiciel.p[0] + 7, x.p[1] < sz / 2 ? 4 : sz - 4]; zad = "naklad"; pilne = true; }
         if (ci.instrukcje.includes("trzymajSzerokosc")) { c = [c[0], x.p[1] < sz / 2 ? 3 : sz - 3]; zad = "szerokosc"; }
