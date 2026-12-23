@@ -849,6 +849,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 91 | Mecz drużyny gracza nieoglądany na żywo liczony modelem meczu na żywo w tle (asystent robi zmiany, plany na wynik gracza zostają) — statystyki zawodników, strzały i oceny także bez oglądania; rozkład wyników jak w meczu symulowanym | `parytet-trybow (100)` [łańcuch] |
 | 92 | Jeden zestaw czynników siły i modelu w obu silnikach (mecz.skladnikiSily, mecz.czynnikiModelu): trening i przygotowanie, analityk i raport skauta, sztab, passa, murawa, stałe fragmenty, krycie, cechy, role i instrukcje, lider, wielkie mecze, motywacja z konferencji — wcześniej mecz na żywo ich nie liczył | `parytet-trybow (100)` [łańcuch] |
 | 93 | P19 + P20 (port z agent-ifab-2117 b8ae4599b): protokół VAR IFAB (4 kategorie, oczywisty i ewidentny błąd, sprawdzenie / OFR / z wozu, czas doliczany) i VAR wg rozgrywek (przepisyIfab/var.ts) w obu silnikach; losowanie meczu z moim ziarnem P43 (zLosem) | `parytet-trybow (74)` [łańcuch] |
+| 94 | P108 (port z agent-ifab-2117 cfdf4f776): przepisy gry, wpisy VAR i powody kartek w raporcie dnia i relacji — jeden generator (przepisyIfab/raport.ts) dla 4 karier | `parytet-trybow (74)` [łańcuch] |
 
 ## 2.1.18
 

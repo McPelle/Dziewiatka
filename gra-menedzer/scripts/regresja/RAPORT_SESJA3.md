@@ -711,3 +711,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** VAR z hasza zamiast losowań (szansa 0,35 w meczu symulowanym, 0,25 przy golu na żywo) — strumień losowania meczów przesunięty (rozkłady bez zmian, sekcje 74 i 100 zielone)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24b — port P108 (przepisy, VAR i powody kartek w relacjach i raportach) z agent-ifab-2117 cfdf4f776
+- **Zrobione:** cherry-pick -n cfdf4f776: przepisyIfab/raport.ts, dzien.ts, karieraZawodnika/dzien.ts, Relacja.tsx, README, test 74; pominięte wersja.json i MAPA ifab
+- **Źródło:** IFAB Laws of the Game (autor: sesja agent-ifab-2117)
+- **Model gry:** —
+- **Ryzyka:** Relacja.tsx (UI meczu) zmieniona przez port — 3 linie
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
