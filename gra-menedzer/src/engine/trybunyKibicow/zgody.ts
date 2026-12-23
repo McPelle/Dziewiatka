@@ -3,6 +3,7 @@
 // (sojusz — klika ≥3 klubów: trzecia ekipa na trybunach). Tylko pierwsze drużyny (kibiceRelacje). Deterministycznie, tanio
 // (indeks partnerów z danych + relacje zmienione w grze) — wołane dla każdego meczu świata w obu trybach (engine/sezon.ts).
 import { paryDanych, relacjaKlubow, toRezerwy } from "../kibiceRelacje/siec";
+import { druzynaKibicow } from "../kibiceRelacje/druzyna";
 import type { ProfilKibicowMeczu } from "../kibiceRelacje/typy";
 import { dopKlubu } from "../odmiana";
 import type { Klub, StanGry } from "../types";
@@ -34,9 +35,11 @@ function klubPoNazwie(s: StanGry, n: string): Klub | undefined {
 }
 
 /** Relacje na meczu gospodarz–gość: wsparcie zgód gości, sojusz, wspólny doping na wyjeździe. */
-export function meczRelacji(s: StanGry, kd: Klub, kg: Klub, profil: ProfilKibicowMeczu): MeczRelacji {
+export function meczRelacji(s: StanGry, kd0: Klub, kg0: Klub, profil: ProfilKibicowMeczu): MeczRelacji {
   const out: MeczRelacji = { wsparcie: [], mnoznikGosci: 1, wspolnyDopingWyjazd: false };
-  if (kd.rezerwaDla || kg.rezerwaDla || toRezerwy(kg.nazwa) || toRezerwy(kd.nazwa)) return out;
+  // rezerwy = kibice pierwszej drużyny (kibiceRelacje/druzyna.ts); rezerwy z własną pierwszą drużyną — bez relacji
+  const kd = druzynaKibicow(s, kd0), kg = druzynaKibicow(s, kg0);
+  if (kd.id === kg.id || toRezerwy(kg.nazwa) || toRezerwy(kd.nazwa)) return out;
   if (profil.relacja?.sojusz && profil.relacja.sojusz.length >= 3) out.sojusz = profil.relacja.sojusz.filter((n) => n !== kd.nazwa && n !== kg.nazwa);
   const p = indeks().get(kg.nazwa); if (!p) return out;
   const kand: { n: string; waga: number; zgoda: boolean }[] = [];

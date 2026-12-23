@@ -8,6 +8,7 @@
 //  • Ekwiwalent za wyszkolenie (uchwała PZPN V/88, E = L × W × M — sezon.ts: ekwiwalentPZPN), zgoda klubu amatora
 //    (generatorRynku/amatorzy.ts), rekompensata FIFA i 5% wkładu solidarnościowego (rynekTransferowy/przepisy.ts),
 //    art. 19 RSTP — transfer międzynarodowy małoletniego (przepisyPzpn/maloletni.ts), młodzieżowiec (swiat.ts).
+import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { ligaKlubuZawodnika } from "../sezon";
 import type { KontraktTyp, StanGry, Zawodnik } from "../types";
 import { kontraktTyp } from "../swiat";
@@ -54,6 +55,7 @@ export function walidujWarunki(wiek: number, typ: TypKontraktu, w: Pick<WarunkiO
 export const oknoKlubu = (s: StanGry, klubId: string) => !!s.kluby[klubId] && !!oknoSzczebla(s, s.kluby[klubId].poziom);
 /** Czy zawodnika można dziś zarejestrować w klubie: w oknie albo jako wolnego (bez klubu). */
 export function moznaZarejestrowac(s: StanGry, z: Zawodnik, klubId: string): boolean {
+  if (!wolnoRejestrowac(s, klubId, z)) return false; // 2.1.19: zakaz rejestracji klubu (nadzorFinansowy) — oferta czeka
   return !z.klubId || oknoKlubu(s, klubId);
 }
 

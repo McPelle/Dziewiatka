@@ -108,7 +108,8 @@ export interface StanTrybun {
   sezon: number;
   licz: { mecze: number; incydenty: number; kary: number; sumaZl: number; sumaEuro: number; oprawy: number; pirotechnika: number };
   /** sankcje UEFA klubów (klubId): mecze z zamkniętą trybuną, mecze wyjazdowe bez kibiców */
-  uefa: Record<string, { trybuna: number; wyjazdy: number }>;
+  uefa: Record<string, { trybuna: number; wyjazdy: number; /** 2.1.21 (P27): mecze u siebie bez publiczności (UEFA DR art. 14 ust. 3) */ bez?: number;
+    /** sankcje nałożone w trakcie rozliczania meczu — wchodzą po jego zakończeniu (kibiceUefa) */ oczek?: { trybuna: number; wyjazdy: number; bez: number } }>;
   oprawy: WpisOprawy[];
   ostatniMecz?: OstatniMeczTrybun;
 }

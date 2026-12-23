@@ -1,4 +1,5 @@
 import { wiekOsoby } from "./wiekOsoby";
+import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
 import { zlMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { TekstZIkona } from "./Ikona";
 import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu
@@ -245,7 +246,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                     <View key={id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
                       <Pressable style={{ flex: 1 }} onPress={() => setProfil(id)}>
                         <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{fl} {z.imie} {z.nazwisko}</Text>
-                        <Text style={st.maly}>{z.wiek} l. · {z.poz} · OVR {Math.floor(z.umiej)} · <Text style={{ color: M.akcent }}>pot. {Math.floor(z.potencjal)}</Text></Text>
+                        <Text style={st.maly}>{z.wiek} l. · {z.poz} · OVR {Math.floor(z.umiej)} · <Text style={{ color: M.akcent }}>pot. {tekstPotencjalu(s, z)}</Text></Text>
                       </Pressable>
                       <Pressable disabled={!moze} style={[st.przyciskMaly, { borderColor: moze ? K.zielony : K.szary, opacity: moze ? 1 : 0.5 }]} onPress={() => { const b = sciagnijTalent(s, id); if (b) info(b); else odswiez(); }}>
                         <Text style={[st.przyciskMalyTekst, { color: moze ? K.zielony : K.szary }]}>{moze ? "Ściągnij ›" : `od ${minW} l.`}</Text>

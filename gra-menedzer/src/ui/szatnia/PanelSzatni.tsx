@@ -8,6 +8,12 @@ import type { StanGry } from "../../engine/types";
 import { widokSzatni, KAMIZELKA_GPS, type WidokSzatni } from "../../engine/szatnia";
 import { Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { K, st } from "../styl";
+import { rywalizacjaOPozycje } from "../../engine/szatnia/relacjaTrenera";
+import { ryzykoUrazuZawodnika } from "../../engine/generatorTreningu/obciazenia"; // P53
+import { BlokMentoringu } from "./BlokMentoringu"; // P59
+import { BlokKryzysu } from "./BlokKryzysu"; // P66
+import { BlokRehabilitacji } from "./BlokRehabilitacji"; // P56
+import { regeneracjaZawodnika } from "../../engine/smaczki/dieta"; // P64 // P110: relacja z trenerem i rywalizacja (obie kariery)
 
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const kolor = (v: number, odwrotnie = false) => { const x = odwrotnie ? 100 - v : v; return x >= 65 ? "#3fd47f" : x >= 40 ? "#ffce47" : "#ff6470"; };
@@ -19,6 +25,32 @@ export function PanelSzatni({ s, zid, bez = [], styl, dodatki }: { s: StanGry; z
   const pomin = new Set(bez);
   return (
     <>
+      {/* P59: mentoring — para, cechy młodego vs mentora, charakter; w karierze zawodnika prośba o mentora / zostań mentorem */}
+      <BlokRehabilitacji s={s} zid={zid} styl={styl} />
+      <BlokKryzysu s={s} zid={zid} styl={styl} />
+      <BlokMentoringu s={s} zid={zid} styl={styl} />
+      {/* P53: obciążenie i ryzyko urazu (ACWR, wellness) z zaleceniem sztabu — dokładność wg monitoringu klubu */}
+      {(() => { const z0 = s.zawodnicy[zid]; const r = z0 ? ryzykoUrazuZawodnika(s, z0) : null; if (!r) return null; const kol = r.strefa.kod === "ryzyko" ? K.czerwony : r.strefa.kod === "uwaga" ? "#ffce47" : r.strefa.kod === "nisko" ? K.niebieski : K.zielony; return (
+        <Sekcja tytul="Obciążenie i ryzyko urazu" ikona="📈" styl={styl}>
+          <Text style={[st.tekst, { fontWeight: "800", color: kol }]}>{r.monitoring >= 1 ? `ACWR ${r.acwr.toFixed(2).replace(".", ",")} — ${r.strefa.opis} · wellness ${r.wellness}/100` : `Ocena trenera: ${r.strefa.opis}`}</Text>
+          <Text style={[st.maly, { marginTop: 3, color: K.tekst }]}>Zalecenie sztabu: {r.zalecenie}.</Text>
+          {(() => { const g = regeneracjaZawodnika(s, zid); return g ? <Text style={[st.maly, { marginTop: 3 }]}>Regeneracja między meczami: dieta {g.plan.toLowerCase()} (nawyki {g.jakosc}/100), sen ok. {g.sen.toFixed(1).replace(".", ",")} h (potrzeba {g.potrzeba.toFixed(1).replace(".", ",")} h){g.dlugSnu >= 3 ? `, dług snu ${g.dlugSnu.toFixed(1).replace(".", ",")} h` : ""} → kondycja {g.kondycjaDzien >= 0 ? "+" : "−"}{Math.abs(g.kondycjaDzien).toFixed(2).replace(".", ",")} dziennie.{g.decyduje ? " Plan zmienisz w zakładce Życie (dieta i sen)." : ""}</Text> : null; })()}
+        </Sekcja>); })()}
+      {/* P110: relacja z trenerem i rywalizacja o pozycję (wyrównana rywalizacja — rozstrzyga zaufanie) */}
+      {(() => { const r = rywalizacjaOPozycje(s, zid); return (
+        <Sekcja tytul="Relacja z trenerem i rywalizacja" ikona="🤝" styl={styl}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>Relacja z trenerem: {r.zaufanie}/100 — {r.opis}</Text>
+          {r.doPrzodu ? <Text style={[st.maly, { marginTop: 3, color: K.tekst }]}>{r.doPrzodu}</Text> : <Text style={[st.maly, { marginTop: 3, color: K.tekst }]}>{r.ty ? "Jesteś pierwszym wyborem na swojej pozycji." : "Pierwszy wybór na swojej pozycji."}</Text>}
+          {r.lista.slice(0, 6).map((x) => (
+            <View key={x.id} style={{ flexDirection: "row", gap: 8, paddingVertical: 3 }}>
+              <Text style={[st.maly, { width: 24, color: x.ja ? K.akcent : K.szary, fontWeight: "800" }]}>{x.miejsce}.</Text>
+              <Text style={[st.maly, { flex: 1, color: x.ja ? K.akcent : K.tekst, fontWeight: x.ja ? "800" : "400" }]} numberOfLines={1}>{x.ja && r.ty ? "Ty" : x.nazwa}</Text>
+              <Text style={[st.maly, { width: 70, textAlign: "right" }]}>{x.ja ? "—" : `${x.roznicaOceny > 0 ? "+" : ""}${x.roznicaOceny.toFixed(1).replace(".", ",")}%`}</Text>
+              <Text style={[st.maly, { width: 64, textAlign: "right" }]}>🤝 {x.zaufanie}</Text>
+            </View>
+          ))}
+          <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Ocena na mecz: umiejętności, forma, kondycja. Przy wyrównanej rywalizacji trener stawia na tego, komu bardziej ufa; dotrzymane obietnice zaufanie budują, złamane i ultimatum — niszczą.</Text>
+        </Sekcja>); })()}
       {w.decyzja && !pomin.has("decyzja") ? (
         <Sekcja tytul="Skład i minuty" ikona="📋" styl={styl}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>{STATUS[w.decyzja.status] ?? w.decyzja.status}{w.decyzja.pozycja && w.decyzja.status === "XI" ? ` · ${w.decyzja.pozycja.toLowerCase()}` : ""}</Text>

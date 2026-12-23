@@ -28,6 +28,17 @@ export interface OpcjeOprawy {
   sektor: "gospodarzy" | "gosci"; kibice: number; /* ilu kibiców w sektorze */ pogoda?: string; rywal: Klub; okazja: Okazja; tenSamOsrodek?: boolean; licznik?: number; budzet?: number /* 0–1 */;
 }
 
+/** Szansa pirotechniki w oprawie danego rodzaju (race, stroboskopy, dym) — jedna reguła dla projektu oprawy i dla kar. */
+export function szansaPirotechnikiRodzaju(rodzaj: RodzajOprawy, tz: TozsamoscKlubu, okazja: Okazja["typ"]): number {
+  return rodzaj === "pirotechniczna" ? 1 : tz.sila * (okazja === "derby" ? 0.55 : okazja === "jubileusz" || okazja === "awans" || okazja === "mistrzostwo" ? 0.45 : okazja === "pamiec" ? 0.05 : 0.2);
+}
+/** 2.1.25: szansa, że oprawa w tym slocie będzie z pirotechniką — wartość oczekiwana po losowaniu rodzaju z tych samych wag
+ *  co generujOprawe (bez projektowania i bez rejestru „oprawyUzyte”). Dla kar w meczach świata. */
+export function szansaPirotechnikiOprawy(s: StanGry, k: Klub, o: OpcjeOprawy): number {
+  const tz = tozsamosc(s, k); const w = wagiRodzajow(tz, o); const suma = w.reduce((a, [, x]) => a + Math.max(0, x), 0);
+  if (suma <= 0) return 0;
+  return w.reduce((a, [r, x]) => a + Math.max(0, x) / suma * szansaPirotechnikiRodzaju(r, tz, o.okazja.typ), 0);
+}
 /** Ile „stać” scenę na daną formę oprawy (wagi rodzajów). */
 function wagiRodzajow(tz: TozsamoscKlubu, o: OpcjeOprawy): [RodzajOprawy, number][] {
   const n = o.kibice, sila = tz.sila, gosc = o.sektor === "gosci";
@@ -181,7 +192,7 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     // neutralne nazwy — nazwaGrupyNaFlage odrzuca grupy chuligańskie i napisy niedozwolone); osobne ziarno — reszta projektu bez zmian
     const grupaFl = nazwaGrupyNaFlage(k.nazwa);
     if (grupaFl && !h.pas && ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach"].includes(rodzaj) && L.pod("grupa").szansa(0.4)) h.pas = grupaFl.toUpperCase();
-    const pirSzansa = rodzaj === "pirotechniczna" ? 1 : tz.sila * (derbyDoc ? 0.55 : o.okazja.typ === "jubileusz" || o.okazja.typ === "awans" || o.okazja.typ === "mistrzostwo" ? 0.45 : o.okazja.typ === "pamiec" ? 0.05 : 0.2);
+    const pirSzansa = szansaPirotechnikiRodzaju(rodzaj, tz, o.okazja.typ);
     const pir: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
     const { w, animacja } = warstwy(L, rodzaj, uklad, kol, motyw, h.glowne, tz, o.okazja, o.kibice);
     const podpis = `${rodzaj}|${motyw.opis}|${h.glowne}|${uklad}|${kol.join(",")}|${h.pas ?? ""}`;

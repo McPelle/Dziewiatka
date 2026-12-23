@@ -5,7 +5,7 @@ import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import { planszaSkladu, zegarBelki, type ProfilGrafikiTV } from "../../engine/realizmMeczu/grafikaTV";
 import type { OprawaSzczebla } from "../../engine/realizmMeczu/typy";
-import { Herb } from "../Herb";
+import { HerbTV } from "../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { barwyKlubu } from "../../data/barwy";
 import { K, st, CZCIONKA, web } from "../styl";
 import { BelkaRozgrywek } from "./OprawaTV";
@@ -20,18 +20,18 @@ export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; p
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   if (prof.poziom === "brak") return null;
   if (prof.poziom === "amatorska") return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+    <View pointerEvents="none" style={{ position: "absolute", top: 8, alignSelf: "center", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: prof.akcent, marginRight: 5 }} />
       <Text style={{ color: "#fff", fontSize: 10, fontWeight: "800", fontFamily: CZCIONKA }}>REC · nagranie z trybuny</Text>
     </View>);
   const [bd] = barwyKlubu(kd?.nazwa ?? ""), [bg] = barwyKlubu(kg?.nazwa ?? "");
   const pelna = prof.poziom === "pelna";
   return (
-    <View pointerEvents="none" style={[{ position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "stretch", borderRadius: pelna ? 3 : 2, overflow: "hidden", opacity: 0.95 }, web({ boxShadow: "0 2px 8px rgba(0,0,0,0.5)" })]}>
+    <View pointerEvents="none" style={[{ position: "absolute", top: 8, alignSelf: "center", flexDirection: "row", alignItems: "stretch", borderRadius: pelna ? 3 : 2, overflow: "hidden", opacity: 0.95 }, web({ boxShadow: "0 2px 8px rgba(0,0,0,0.5)" })]}>
       {pelna && <View style={{ width: 4, backgroundColor: prof.akcent }} />}
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: prof.tlo, paddingHorizontal: 5, gap: 4 }}>
         <View style={{ width: 3, height: 14, backgroundColor: bd }} />
-        {prof.herby && kd && <Herb klub={kd} rozmiar={14} bezPoswiaty />}
+        {prof.herby && kd && <HerbTV klub={kd} rozmiar={14} />}
         <Text style={{ color: prof.tekst, fontSize: 11, fontWeight: "900", letterSpacing: 0.5, fontFamily: CZCIONKA }}>{skr(kd?.skrot ?? kd?.nazwa)}</Text>
       </View>
       <View style={{ backgroundColor: pelna ? "#ffffff" : prof.akcent, paddingHorizontal: 6, justifyContent: "center" }}>
@@ -39,7 +39,7 @@ export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; p
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: prof.tlo, paddingHorizontal: 5, gap: 4 }}>
         <Text style={{ color: prof.tekst, fontSize: 11, fontWeight: "900", letterSpacing: 0.5, fontFamily: CZCIONKA }}>{skr(kg?.skrot ?? kg?.nazwa)}</Text>
-        {prof.herby && kg && <Herb klub={kg} rozmiar={14} bezPoswiaty />}
+        {prof.herby && kg && <HerbTV klub={kg} rozmiar={14} />}
         <View style={{ width: 3, height: 14, backgroundColor: bg }} />
       </View>
       {prof.zegar && <View style={{ backgroundColor: pelna ? prof.akcent : "#333", paddingHorizontal: 6, justifyContent: "center" }}>

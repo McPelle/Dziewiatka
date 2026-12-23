@@ -7,7 +7,7 @@ import type { Etap, MeczU, ParaU, Rozg, SezonUefa, StanRozg, Uczestnik, WierszLP
 import { dodajDni, hasz, poisson, rng } from "./los";
 import { dataKolejkiLP, datyEtapu, dzienDwumeczu, godzinaEliminacji, godzinaPucharowa } from "./terminy";
 import { koszyki, kolejkiMeczow, losujEliminacje, losujFazeLigowa, paryKPO, paryR16 } from "./losowania";
-import { MINIMUM_FAZY, bonusFazyLigowej, bonusRundy, czyElim, punktyMeczu, punktyOdpadnieciaLK } from "./wspolczynniki";
+import { MINIMUM_FAZY, bonusFazyLigowej, bonusRundy, czyElim, doTysiecznych, porownajWsp, punktyMeczu, punktyOdpadnieciaLK } from "./wspolczynniki";
 import { PREMIA_ETAPU, PREMIE, premiaFilaru, premiaMiejsca, rundaElim } from "./premie";
 import { NAZWA_R, nazwaEtapu } from "./dostep";
 
@@ -53,6 +53,7 @@ export function policzEtapy(b: Bezp): Record<Rozg, Partial<Record<Etap, number>>
  *  — dwie najwyżej notowane drużyny bezpośrednio z rundy play-off; nadmiar — dwie najniżej notowane do play-off). */
 export function zbalansuj(b: Bezp, wsp: (k: string) => number, chronione: Set<string>, nazwa: (k: string) => string = (k) => k): string[] {
   const log: string[] = [];
+  // przesunięcia listy dostępu: współczynnik klubowy (przy równym — klucz)
   const najlepszy = (l: string[]) => [...l].sort((x, y) => wsp(y) - wsp(x) || x.localeCompare(y))[0];
   const najgorszy = (l: string[]) => [...l].filter((x) => !chronione.has(x)).sort((x, y) => wsp(x) - wsp(y) || x.localeCompare(y))[0];
   const przenies = (k: string, z: [Rozg, Etap], na: [Rozg, Etap], powod: string) => {
@@ -93,6 +94,25 @@ export function zbalansuj(b: Bezp, wsp: (k: string) => number, chronione: Set<st
       if (f && lp.length >= 2) { for (let i = 0; i < 2; i++) przenies(najgorszy(b[r].LP!)!, [r, "LP"], [r, f], "nadmiar drużyn w fazie ligowej"); continue; }
       break;
     }
+  }
+  // Awaryjnie (układ samych przepływów, np. nieparzysty etap bez drużyn bezpośrednich → nadmiar w fazie ligowej LK): pojedyncze
+  // przesunięcie drużyny bezpośredniej o etap (najniżej notowane wstecz, najwyżej notowane naprzód), które zbliża fazy ligowe do 36.
+  const odchyl = () => { const c = policzEtapy(b); return ROZG.reduce((a2, x) => a2 + Math.abs((c[x].LP ?? 0) - ROZMIAR_LP), 0); };
+  for (let it = 0; it < 12 && odchyl() > 0; it++) {
+    const przed = odchyl(); let ruch: { ks: string[]; z: [Rozg, Etap]; na: [Rozg, Etap]; po: number } | null = null;
+    for (const [r, e] of KOLEJNOSC) {
+      if (e === "LP") continue;
+      const poprz = (Object.entries(ZW[r]) as [Etap, Etap][]).find(([, t]) => t === e)?.[0];
+      const kand = [...(b[r][e] ?? [])].filter((k) => !chronione.has(k)).sort((x, y) => wsp(x) - wsp(y) || x.localeCompare(y));
+      for (const ile of [1, 2, 3, 4]) for (const [ks, na] of [[kand.slice(0, ile), poprz], [kand.slice(-ile).reverse(), ZW[r][e]]] as [string[], Etap | undefined][]) {
+        if (ks.length < ile || !na) continue;
+        b[r][e] = b[r][e]!.filter((x) => !ks.includes(x)); (b[r][na] ??= []).push(...ks);
+        const po = odchyl(); if (po < przed && (!ruch || po < ruch.po || (po === ruch.po && ks.length < ruch.ks.length))) ruch = { ks, z: [r, e], na: [r, na], po };
+        b[r][na] = b[r][na]!.filter((x) => !ks.includes(x)); b[r][e]!.push(...ks);
+      }
+    }
+    if (!ruch) break;
+    for (const k of ruch.ks) przenies(k, ruch.z, ruch.na, "wyrównanie faz ligowych do 36 drużyn");
   }
   return log;
 }
@@ -215,11 +235,11 @@ function losujGotowe(sz: SezonUefa, r: Rozg, d: string): boolean {
     const n = st.liczby[e] ?? 0; if (!n || st.losowano[e]) continue;
     let w = st.wejscia[e] ?? []; if (w.length < n) continue;
     if (w.length % 2 === 1) { // wolny los dla najwyżej notowanej drużyny (etap złożony z przepływów, bez możliwości przesunięcia)
-      const naj = [...w].sort((a, b) => sz.uczestnicy[b].wsp - sz.uczestnicy[a].wsp || a.localeCompare(b))[0];
+      const naj = [...w].sort((a, b) => porownajWsp(sz.uczestnicy[a], sz.uczestnicy[b]) || a.localeCompare(b))[0];
       w = w.filter((x) => x !== naj); (st.wejscia[ZW[r][e]!] ??= []).push(naj);
       wpis(sz, d, `🎟 ${nz(sz, naj)} — wolny los w ${NAZWA_R_DOP_[r]} (${nazwaEtapu(r, e)}): nieparzysta liczba drużyn, awans najwyżej notowanej.`, r, polski(naj));
     }
-    const pary = losujEliminacje(w.map((k) => ({ k, kraj: sz.uczestnicy[k].kraj, wsp: sz.uczestnicy[k].wsp })), R(e));
+    const pary = losujEliminacje(w.map((k) => ({ k, kraj: sz.uczestnicy[k].kraj, wsp: sz.uczestnicy[k].wsp, tb: sz.uczestnicy[k].tb })), R(e));
     const daty = datyEtapu(r, e, sz.rok)!;
     st.pary[e] = pary.map(([a, b], i) => nowaPara(sz, r, e, i, a, b, daty, godzinaEliminacji(hasz(`${a}|${b}`))));
     st.losowano[e] = d; nowe = true;
@@ -234,7 +254,7 @@ function losujGotowe(sz: SezonUefa, r: Rozg, d: string): boolean {
     const lk = r === "LK";
     for (let proba = 0; proba < 30; proba++) {
       const rr = rng(sz.ziarno, sz.rok, "faza-ligowa", r, proba);
-      const kosz = koszyki(lp.map((k) => ({ k, kraj: kraje[k], wsp: sz.uczestnicy[k].wsp })), lk ? 6 : 4, pierwsi);
+      const kosz = koszyki(lp.map((k) => ({ k, kraj: kraje[k], wsp: sz.uczestnicy[k].wsp, tb: sz.uczestnicy[k].tb })), lk ? 6 : 4, pierwsi);
       const mecze = losujFazeLigowa(kosz, kraje, lk, rr); if (!mecze) continue;
       const kol = kolejkiMeczow(mecze, lk ? 6 : 8, rr); if (!kol) continue;
       st.koszyki = kosz; st.lpMecze = [];
@@ -250,7 +270,7 @@ function losujGotowe(sz: SezonUefa, r: Rozg, d: string): boolean {
     }
     st.losowano.LP = d; nowe = true;
     // premie: start w fazie ligowej + filar wartości (pozycja wg współczynnika wśród 36)
-    const wgWsp = [...lp].sort((a, b) => sz.uczestnicy[b].wsp - sz.uczestnicy[a].wsp);
+    const wgWsp = [...lp].sort((a, b) => porownajWsp(sz.uczestnicy[a], sz.uczestnicy[b]));
     for (const k of lp) { premia(sz, k, `${NAZWA_R[r]} — udział w fazie ligowej`, PREMIE.start[r], d); premia(sz, k, `${NAZWA_R[r]} — filar wartości (${wgWsp.indexOf(k) + 1}. wg współczynnika)`, premiaFilaru(r, wgWsp.indexOf(k) + 1), d); }
     for (const k of lp.filter(polski)) wpis(sz, d, `🎱 Faza ligowa ${NAZWA_R_DOP_[r]}: ${nz(sz, k)} w koszyku ${(st.koszyki?.findIndex((x) => x.includes(k)) ?? 0) + 1} — rywale: ${rywaleLP(sz, r, k).map((x) => nz(sz, x)).join(", ")}.`, r, true);
     if (r === "LK") for (const u of Object.values(sz.uczestnicy)) if (u.mistrz && !ROZG.some((x) => sz.rozg[x].wejscia.LP?.includes(u.k))) premia(sz, u.k, "Premia solidarnościowa dla mistrza kraju (bez fazy ligowej)", PREMIE.mistrzBezFazy, d);
@@ -410,7 +430,7 @@ export function tabelaLP(sz: SezonUefa, r: Rozg): WierszLP[] {
   return Object.values(t).sort((a, b) => b.pkt - a.pkt || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz || b.bw - a.bw || b.z - a.z || b.zw - a.zw
     || sum(b.k, (x) => x.pkt) - sum(a.k, (x) => x.pkt) || sum(b.k, (x) => x.bz - x.bs) - sum(a.k, (x) => x.bz - x.bs) || sum(b.k, (x) => x.bz) - sum(a.k, (x) => x.bz)
     || (a.dys ?? 0) - (b.dys ?? 0)
-    || (sz.uczestnicy[b.k]?.wsp ?? 0) - (sz.uczestnicy[a.k]?.wsp ?? 0) || (sz.uczestnicy[a.k]?.nazwa ?? a.k).localeCompare(sz.uczestnicy[b.k]?.nazwa ?? b.k, "pl") || a.k.localeCompare(b.k));
+    || porownajWsp(sz.uczestnicy[a.k], sz.uczestnicy[b.k]) || (sz.uczestnicy[a.k]?.nazwa ?? a.k).localeCompare(sz.uczestnicy[b.k]?.nazwa ?? b.k, "pl") || a.k.localeCompare(b.k));
 }
 /** P94 — punkty dyscyplinarne UEFA (art. 18.01 j regulaminów LM/LE/LK): żółta 1, czerwona 3 (strona 0 gospodarz, 1 gość). */
 export function punktyDyscyplinarneUefa(m: Pick<MeczU, "zolte" | "czerwone">, strona: 0 | 1): number { return (m.zolte?.[strona] ?? 0) + 3 * (m.czerwone?.[strona] ?? 0); }
@@ -435,7 +455,7 @@ function zakonczSezon(sz: SezonUefa, d: string) {
 
 /** Współczynnik sezonowy federacji (suma punktów / liczba klubów). */
 export function wspSezonuKraju(sz: SezonUefa, kraj: string): number {
-  const n = sz.klubyKraju[kraj] ?? 0; return n ? Math.round(((sz.pktKraj[kraj] ?? 0) / n) * 1000) / 1000 : 0;
+  const n = sz.klubyKraju[kraj] ?? 0; return n ? doTysiecznych((sz.pktKraj[kraj] ?? 0) / n) : 0; // Annex D.3 / D.7
 }
 /** Najdalszy etap drużyny w sezonie (do archiwum/UI). */
 export function doszedl(sz: SezonUefa, k: string): { r: Rozg; e: Etap; opis: string } {

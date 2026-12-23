@@ -3,7 +3,8 @@
 // w scripts/kibice/zrodla.json. Bez importów modułów gry (tylko dane) — brak cykli.
 // Kolejność ważności: aktualna relacja z sieci (stan 2026) > dane ręczne/generatora województw; relacja oznaczona jako
 // „była” (zerwana zgoda, wygasła kosa) usuwa z gry parę tego samego typu i trafia do RELACJE_BYLE (opis w UI i na meczu).
-// Łatka 1.9: tylko pierwsze drużyny — rezerwy (REZERWY_SIECI: rezerwa → pierwsza drużyna) nie mają relacji kibicowskich.
+// Łatka 1.9: pary w danych tylko dla pierwszych drużyn; rezerwy (REZERWY_SIECI: rezerwa → pierwsza drużyna) dziedziczą je w silniku
+// 1:1 (engine/kibiceRelacje/druzyna.ts — 2.1.22, przywrócone sprzed łatki 1.9).
 import { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, REZERWY_SIECI, ALIASY_SIECI, type RelacjaSieci } from "./relacjeKibicowSiec";
 
 export { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, type RelacjaSieci };

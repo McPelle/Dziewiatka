@@ -47,6 +47,23 @@ export function maWeteranaKlub(s: StanGry, klubId: string): boolean {
   return v;
 }
 
+/** P58 (2.1.20): czynnik minut w rozwoju młodych (do 21 lat) — ta sama formuła co dotąd: 0,85 (bez gry) … 1,30 (gra co mecz),
+ *  od 4. kolejki; starsi — bez wpływu. Wydzielone, żeby wskaźnik w profilu pokazywał dokładnie wartość silnika. */
+export const MINUTY_MIN = 0.85, MINUTY_ZAKRES = 0.45, WIEK_MINUT = 21;
+export function mnoznikMinut(s: StanGry, z: Zawodnik, udzial?: number): number {
+  if (z.wiek > WIEK_MINUT || s.kolejka < 4) return 1;
+  const u = udzial ?? Math.min(1, (z.mecze ?? 0) / Math.max(1, s.kolejka));
+  return MINUTY_MIN + MINUTY_ZAKRES * Math.min(1, Math.max(0, u));
+}
+/** Wskaźnik dla gracza: udział w meczach, czynnik teraz, przy regularnej grze (np. na wypożyczeniu) i przy ławce. */
+export function wskaznikRozwojuMinut(s: StanGry, z: Zawodnik): { objety: boolean; udzial: number; teraz: number; regularnie: number; lawka: number; opis: string } {
+  const objety = z.wiek <= WIEK_MINUT;
+  const udzial = Math.round(Math.min(1, (z.mecze ?? 0) / Math.max(1, s.kolejka)) * 100);
+  const teraz = mnoznikMinut(s, z), reg = objety ? MINUTY_MIN + MINUTY_ZAKRES : 1, law = objety ? MINUTY_MIN : 1;
+  const opis = !objety ? `od ${WIEK_MINUT + 1} lat minuty nie zmieniają tempa rozwoju treningowego` : s.kolejka < 4 ? "liczy się od 4. kolejki" : teraz >= 1.2 ? "regularna gra przyspiesza rozwój" : teraz <= 0.95 ? "mało minut hamuje rozwój — regularna gra (także na wypożyczeniu w niższej lidze) dałaby więcej" : "część meczów — rozwój w normie";
+  return { objety, udzial, teraz: Math.round(teraz * 100) / 100, regularnie: reg, lawka: law, opis };
+}
+
 /** Wspólny mnożnik rozwoju treningowego zawodnika (każdy klub): akademia, minuty i mentoring młodych, baza (U-23),
  *  asystent, trener bramkarzy, rezerwy — wszystko względem standardu szczebla klubu. */
 export function mnoznikRozwojuKlubu(s: StanGry, z: Zawodnik, c: { graWRezerwach?: boolean; maWeterana?: boolean } = {}): number {
@@ -58,7 +75,7 @@ export function mnoznikRozwojuKlubu(s: StanGry, z: Zawodnik, c: { graWRezerwach?
     // akademia: ±10% na poziom względem standardu ligi (dawniej gracz ×1,3–1,8 bezwzględnie, AI nic)
     mn *= Math.max(0.8, Math.min(1.3, 1 + 0.1 * (akademia(k) - std.akademia)));
     // minuty: grający młodzieżowiec rośnie szybciej, „ławkowicz” wolniej (dawniej AI wg minut, gracz ×1,25 za XI)
-    if (s.kolejka >= 4) mn *= 0.85 + 0.45 * Math.min(1, (z.mecze ?? 0) / Math.max(1, s.kolejka));
+    mn *= mnoznikMinut(s, z);
     // mentoring: weteran w kadrze (dawniej tylko klub gracza)
     if (c.maWeterana ?? maWeteranaKlub(s, k.id)) mn *= 1.08;
   }

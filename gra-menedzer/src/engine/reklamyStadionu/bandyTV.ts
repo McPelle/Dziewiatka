@@ -96,7 +96,9 @@ export function planBandTV(s: (Pick<StanGry, "ligi" | "kluby" | "sezon" | "mojKl
       kodujPlansze({ tekst: nazwa, pod: znak, ...p, rodzaj: "rozgrywki" }),
       kodujPlansze({ tekst: "PIŁKA DLA WSZYSTKICH", pod: nazwa, tlo: p.akcent, akcent: p.tlo, rodzaj: "apel" }),
     ];
-    const rodz = rodzajBandSzczebla(sz, klub), led = rodz === "LED" || sz === "4liga" && klub.pojemnosc >= 3000;
+    // UEFA: obwodowy system LED wymagany w każdym meczu z „czystym stadionem” (Regulamin LM 2026/27 art. 74.01; LE 2026/27
+    // art. 73.01 — README.md); brak własnego — dostarcza UEFA (LM art. 74.03), więc w grze zawsze LED
+    const rodz = rodzajBandSzczebla(sz, klub), led = rodz === "LED" || sz === "4liga" && klub.pojemnosc >= 3000 || toz?.rodzaj === "uefa";
     return { rodzaj: led ? "LED" : rodz === "banery" ? "banery" : "statyczne", led, lista, sponsorow: 0, maxBanerow: rodz === "banery" ? 4 : 0, czysty, szczebel: sz, opis: `stadion „czysty”: ${plan.czysty}` };
   }
   const rodz = rodzajBandSzczebla(sz, klub), led = rodz === "LED";

@@ -1,5 +1,6 @@
 // Smaczki (łatka 2.0.6) — publiczne API modułu (UI obu trybów, testy, kolejne części łatki).
 // Silnik: dzien.ts (hak dnia) + rejestr podmodułów (rejestr.ts, moduly.ts). Opis i zasady: README.md.
+import { widocznyWynik } from "../antydoping"; // P61
 import type { StanGry } from "../types";
 import { czyKZ, decydujeGracz, dzisData, klubS, odczytSmaczkow } from "./stan";
 import { mozeWybrac, rozstrzygnij } from "./decyzje";
@@ -75,8 +76,10 @@ export function sekcjeOsoby(s: StanGry, zid: string): SekcjaS[] {
     ...(zd.program ? [["Rehabilitacja", PROGRAMY[zd.program]?.nazwa ?? zd.program] as [string, string]] : []),
     ["Sesje fizjoterapii", String(zd.sesje)], ["Prewencja", `${Math.round(zd.prewencja)}/100`],
     ["Badania lekarskie", (() => { const d = dniOrzeczenia(s, z); return d == null ? "—" : d < 0 ? "nieważne" : `ważne jeszcze ${d} dni`; })()],
-    ["Kontrole antydopingowe", `${o.badania.kontrole.length}${o.badania.zawieszenieDo ? " · zawieszenie" : ""}`],
-    ...(o.badania.tue ? [["Wyłączenie terapeutyczne", o.badania.tue.lek] as [string, string]] : []),
+    // P61: ochrona danych (Międzynarodowy Standard Ochrony Prywatności — WADA): wyniki i TUE widzą zawodnik i jego klub;
+    // inni — tylko prawomocną karę (zawieszenie)
+    ...(widocznyWynik(s, z, false) ? [["Kontrole antydopingowe", `${o.badania.kontrole.length}${o.badania.zawieszenieDo ? " · zawieszenie" : ""}`] as [string, string]] : o.badania.zawieszenieDo ? [["Antydoping", "zawieszenie"] as [string, string]] : []),
+    ...(o.badania.tue && widocznyWynik(s, z, false) ? [["Wyłączenie terapeutyczne", o.badania.tue.lek] as [string, string]] : []),
     ["Historia urazów", zd.historia.length ? zd.historia.slice(-4).map((h) => `${h.typ} (${h.dni} dni)`).join(", ") : "—"],
   ] });
   const b = o.bliscy;

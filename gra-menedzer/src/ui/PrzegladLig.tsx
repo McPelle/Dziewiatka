@@ -20,6 +20,7 @@ import { KartaWyboru, PasekLiczb } from "./ds/ekranyGry";
 import { NaglowekZakladki, TytulSekcji } from "./ds/ekrany";
 import { rozdzielEmoji } from "./Ikona";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { noweKlubySwiata } from "../engine/noweKlubySwiata"; // 2.1.21 (#87)
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 // „Wszystkie ligi” — podgląd całej gry z dowolnej kariery: ligi centralne, III liga (grupy) i 10 województw (IV liga → klasa B/C).
@@ -92,6 +93,8 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
   const [hist, setHist] = useState<Widok[]>([{ t: "root" }]);
   const [klubId, setKlubId] = useState<string | null>(null);
   const [zawId, setZawId] = useState<string | null>(null);
+  const [pokazNowe, setPokazNowe] = useState(false);
+  const nowe = useMemo(() => (widoczny ? noweKlubySwiata(s) : []), [widoczny, s.sezon, Object.keys(s.kluby).length]); // eslint-disable-line react-hooks/exhaustive-deps
   const w = hist[hist.length - 1];
   const idz = (x: Widok) => setHist([...hist, x]);
   const wstecz = () => (hist.length > 1 ? setHist(hist.slice(0, -1)) : onClose());
@@ -114,6 +117,12 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
         {kat.centralne.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")} ★`} onPress={() => idz({ t: "liga", l })} zlote={l.poziom === 1} liga={l} />)}
         <TytulSekcji tytul="Betclic 3. Liga" licznik={kat.trzecia.length} wKarcie />
         {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} liga={l} />)}
+        {nowe.length ? (<>
+          {/* 2.1.21 (#87): kluby założone w grze — zgłoszone do najniższej klasy ZPN (ten sam widok w obu karierach) */}
+          <TytulSekcji tytul="Nowe kluby w świecie gry" licznik={nowe.length} wKarcie />
+          {nowe.slice(0, pokazNowe ? 200 : 6).map((n) => <Wiersz key={n.id} tytul={n.nazwa} pod={`zał. ${n.zalozony} · ${n.miasto} · woj. ${n.woj}${n.status === "wycofany" ? " · wycofany z rozgrywek" : n.liga ? ` · ${nazwaLigi(n.liga)}` : ""}`} herb={s.kluby[n.id]} onPress={() => setKlubId(n.id)} />)}
+          {nowe.length > 6 ? <Pressable onPress={() => setPokazNowe(!pokazNowe)} accessibilityRole="button" style={{ paddingVertical: 10 }}><Text style={[st.maly, { color: K.zielony }]}>{pokazNowe ? "Pokaż mniej" : `Pokaż wszystkie (${nowe.length})`}</Text></Pressable> : null}
+        </>) : null}
         <TytulSekcji tytul="Województwa — IV liga → klasa B" wKarcie />
         {WOJ.filter((x) => kat.woj[x]).map((x) => <Wiersz key={x} tytul={WOJ_ETYK[x]} pod={odm(Object.values(kat.woj[x]).flat().length, "liga", "ligi", "lig")} onPress={() => idz({ t: "woj", w: x })} />)}
       </View>

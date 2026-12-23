@@ -10,12 +10,14 @@
 //    klub musi mieć w kadrze zapas ponad wymóg (kontuzje, kartki), inaczej grozi walkower;
 //  • limity kadr: kadryLimity/przepisy (Ekstraklasa — lista A/B; niżej granica gry).
 // Moduł nie importuje sezon.ts (bez cykli) — funkcje z sezon.ts przychodzą parametrem.
+import { szlifStyluAkademii } from "../aiKlubu/stylKlubu";
 import { liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, kontraktTyp, koniecUmowy, dlugoscKontraktu, przejscieDoKlubu, wymogMlodziezowca } from "../swiat";
 import { oknoSzczebla } from "../generatorRynku/okna";
 import { liczySieDoLimituUE, limitSpozaUE } from "../mecz";
 import { porzadkujKadreAI } from "../kadryLimity/ai";
 import { przepisyKadry } from "../kadryLimity/przepisy";
 import { zapiszTransfer } from "../rejestrTransferow";
+import { kadraProtokolu } from "../zmiany"; // 2.1.22
 import { zespolyKlubu } from "../rezerwy";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
@@ -30,7 +32,9 @@ export const oknoKtoregokolwiek = (s: StanGry): boolean => !!oknoSzczebla(s, 99)
 
 const bramkarze = (s: StanGry, k: Klub) => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length;
 /** Klub bez dwóch bramkarzy albo poniżej minimum kadry. */
-export const brakiKadry = (s: StanGry, k: Klub): boolean => k.zawodnicy.length < MIN_KADRY || bramkarze(s, k) < 2;
+// 2.1.22: minimum = co najmniej pełny protokół szczebla (11 + rezerwowi z przepisu PZPN/ZPN — zmiany.ts: kadraProtokolu);
+// dotąd stałe 16 — kluby III ligi (ławka 9) miały 18 zawodników i ławkę 7 (audyt danych rzeczywistych, sesja 2)
+export const brakiKadry = (s: StanGry, k: Klub): boolean => k.zawodnicy.length < Math.max(MIN_KADRY, kadraProtokolu(s, k.poziom)) || bramkarze(s, k) < 2;
 
 /** Ilu młodzieżowców klub powinien mieć w kadrze: wymóg szczebla + 1 zapasowy (0, gdy wymogu nie ma). */
 export function potrzebaMlodziezowcow(s: StanGry, k: Klub): number {
@@ -46,7 +50,7 @@ function wychowanekDoKadry(s: StanGry, k: Klub, tylkoZPola = false): boolean {
   for (let proba = 0; proba < 4; proba++) {
     const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
     if (!liczySieJakoMlodziezowiec(m, k.poziom, s.sciezka) || (m.kraj && m.kraj !== "Polska")) { delete s.zawodnicy[m.id]; continue; } // wychowanek z polskim obywatelstwem: młodzieżowiec i lista B Ekstraklasy
-    m.klubId = k.id; m.wychowanek = k.nazwa; m.szkolonyPZPN = true; k.zawodnicy.push(m.id);
+    m.klubId = k.id; m.wychowanek = k.nazwa; m.szkolonyPZPN = true; k.zawodnicy.push(m.id); szlifStyluAkademii(s, k, m); // 2.1.22 P40
     m.pensja = pensjaDla(m.umiej, k.poziom); m.kontraktTyp = kontraktTyp(k.poziom);
     m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
     przejscieDoKlubu(s, m, k.nazwa); zapiszTransfer(s, m, undefined, k.nazwa, "akademia"); nadajNumerNowemu(s, k, m);

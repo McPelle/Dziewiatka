@@ -2,6 +2,8 @@
 // z historią kariery. Od III ligi do klasy B (we wszystkich województwach) silnik zawsze dobiera wiarygodnego,
 // wygenerowanego szkoleniowca z własną historią — w tym pliku NIE MA (i nie może być) prawdziwych trenerów klubów
 // III ligi i niżej (zasada „generowani ludzie od III ligi w dół”; test: scripts/osoby-generowane). Źródła realnych danych: Wikipedia, 90minut.pl, Transfermarkt, strony klubów.
+import { zajetaWSwiecie, zajmijWSwiecie } from "../engine/osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../engine/osobyGenerowane/unikalnosc";
 import { losInt, wybierz } from "../engine/losuj";
 import type { Klub, KontraktTyp, StanGry } from "../engine/types";
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA } from "./nazwy";
@@ -154,11 +156,14 @@ export function przypiszTrenera(s: StanGry, klub: Klub): void {
   const zajety = (im: string, na: string) => imiennikRealnej(im, na) || osobaTreneraZajeta(s, im, na, klub.id);
   let proba = 0;
   do { klub.trenerImie = wybierz(IMIONA); klub.trenerNazwisko = wybierz(NAZWISKA); } while (zajety(klub.trenerImie, klub.trenerNazwisko) && ++proba < 30);
+  if (zajety(klub.trenerImie, klub.trenerNazwisko)) { const w = wolneImieWSwiecie(s, `trener:${klub.id}:${sezon}`, { imie: klub.trenerImie, nazwisko: klub.trenerNazwisko }); if (w) { klub.trenerImie = w.imie; klub.trenerNazwisko = w.nazwisko; } } // pule wyczerpane — szersze pule gry
   delete klub.trenerKraj; delete klub.trenerPolski;
+  zajmijWSwiecie(s, klub.trenerImie, klub.trenerNazwisko);
   // wygenerowany cudzoziemiec — częściej na wyższych szczeblach (wygenerowany, nie realny)
   if (Math.random() < SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)]) {
     let t = generujObcegoTrenera(klub.poziom, sezon), pr = 0;
     while (osobaTreneraZajeta(s, t.imie, t.nazwisko, klub.id) && ++pr < 30) t = generujObcegoTrenera(klub.poziom, sezon);
+    zajmijWSwiecie(s, t.imie, t.nazwisko);
     klub.trenerImie = t.imie; klub.trenerNazwisko = t.nazwisko; klub.trenerKraj = t.kraj; klub.trenerPolski = t.polski; klub.trenerWiek = t.wiek;
     klub.trenerReal = false; // wygenerowany (wcześniej zostawała flaga poprzednika — np. po realnym trenerze)
     klub.trenerOd = sezon - losInt(0, 2); klub.trenerHistoria = t.historia; klub.trenerLicencja = licencjaDlaPoziomu(klub.poziom); klub.trenerKontraktDo = sezon + dlugoscKontraktuTrenera(klub.poziom);
@@ -196,7 +201,9 @@ export function zasilRynekTrenerow(s: StanGry): void {
   const obcych = s.trenerzyWolni.filter((t) => t.kraj).length;
   for (let i = obcych; i < 14; i++) {
     const poz = [1, 1, 2, 2, 3, 3, 4, 5, 6, 7][i % 10];
-    const t = generujObcegoTrenera(poz, s.sezon);
+    let t = generujObcegoTrenera(poz, s.sezon);
+    for (let p = 0; p < 30 && osobaTreneraZajeta(s, t.imie, t.nazwisko); p++) t = generujObcegoTrenera(poz, s.sezon); // 2.1.18: jedyny w świecie
+    zajmijWSwiecie(s, t.imie, t.nazwisko);
     s.trenerzyWolni.push({ imie: t.imie, nazwisko: t.nazwisko, licencja: licencjaDlaPoziomu(poz), wiek: t.wiek, historia: t.historia, kraj: t.kraj, polski: t.polski });
   }
   if (s.trenerzyWolni.length > 60) s.trenerzyWolni = s.trenerzyWolni.slice(-60);
@@ -261,10 +268,12 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
     // łatka 1.13: ta sama osoba = to samo imię i nazwisko = ta sama twarz — nowy trener nie może być imiennikiem trenera innego klubu
     for (let p = 0; p < 30 && osobaTreneraZajeta(s, imie, nazwisko, klub.id); p++)
       ({ imie, nazwisko } = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA)));
+    if (osobaTreneraZajeta(s, imie, nazwisko, klub.id)) { const w = wolneImieWSwiecie(s, `trener:${klub.id}:${s.sezon}`, { imie, nazwisko }); if (w) ({ imie, nazwisko } = w); }
     licencja = licencjaDlaPoziomu(klub.poziom); historia = generujHistorie(s.sezon, klub.poziom);
   }
   klub.trenerImie = imie;
   klub.trenerNazwisko = nazwisko;
+  zajmijWSwiecie(s, imie, nazwisko); // 2.1.18: od razu w indeksie świata (kolejne nowe osoby tego dnia nie dostaną tego imienia)
   klub.trenerLicencja = licencja;
   klub.trenerWiek = wiek;
   klub.trenerOd = s.sezon;
@@ -316,8 +325,10 @@ export function zwolnijTreneraAI(s: StanGry, klub: Klub, powod: ZmianaTreneraK["
  * później, prowadziłby drugi klub jako „ta sama osoba” (łatka 2.1.10: trener tymczasowy imiennikiem trenera z rynku).
  */
 export function osobaTreneraZajeta(s: StanGry, imie: string, nazwisko: string, pomijajKlub?: string): boolean {
+  if (Object.values(s.kluby).some((k) => k.id === pomijajKlub && k.trenerImie === imie && k.trenerNazwisko === nazwisko)) return false; // ten sam trener tego klubu
   return Object.values(s.kluby).some((k) => k.id !== pomijajKlub && k.trenerImie === imie && k.trenerNazwisko === nazwisko)
-    || (s.trenerzyWolni ?? []).some((t) => t.imie === imie && t.nazwisko === nazwisko);
+    || (s.trenerzyWolni ?? []).some((t) => t.imie === imie && t.nazwisko === nazwisko)
+    || zajetaWSwiecie(s, imie, nazwisko); // 2.1.18: ani nikt inny w świecie gry (zawodnik, sztab, sędzia, ludzie świata…) — osobyGenerowane/indeks
 }
 
 /** Trwały identyfikator osoby trenera (jak generatorAkcji/trenerAI: idTrenera i dna.ts: zapewnijDna) — imię, nazwisko, kraj. */

@@ -66,6 +66,15 @@ export const celGolaX = (b: { x: number; hk?: number }) => (b.x > 50 ? 100.3 : -
 /** Wysokość piłki (hk: środek = promień + hk) na końcu toru gola: na linii pod poprzeczką z zapasem — tor opadający jest na linii
  *  ~5 cm wyżej niż na końcu, a spód poprzeczki (2,44 − 0,06) nie może dotknąć piłki (promień 0,2): środek ≤ 2,1 m. */
 export const wysGola = (hk: number) => Math.min(hk, 1.85);
+/** Gol z ostrego kąta (np. główka przy bliższym słupku): koniec toru [m, układ sceny] odsunięty od słupka tak, by piłka
+ *  (promień 0,2 m) minęła go z zapasem — bez tego gol z silnika odbijał się w 3D od słupka (tester 1.11.1). */
+export function celGolaZ(a: { x: number; z: number }, b: { x: number; z: number }, linia: number): number {
+  const ZAPAS = 0.45, SL = 3.66, px = Math.sign(b.x || 1) * linia;
+  const odl = (z: number, ps: number) => { const dx = b.x - a.x, dz = z - a.z, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (ps - a.z) * dz) / L)); return Math.hypot(a.x + t * dx - px, a.z + t * dz - ps); };
+  let z = b.z;
+  for (let i = 0; i < 60 && Math.abs(z) < SL - 0.3; i++) { const sl = odl(z, -SL) < ZAPAS ? -SL : odl(z, SL) < ZAPAS ? SL : 0; if (!sl) break; z -= Math.sign(sl) * 0.05; }
+  return z;
+}
 /** Czas lotu zagrania [s] (wspólny dla sceny i testera): strzał z prędkości z silnika, górą — z wysokości łuku i dystansu
  *  (dalekie podanie wolniej: opór powietrza, piłka „wisi” — bez tego celowanie wymuszało ponad 40 m/s), po ziemi — z dystansu. */
 export const czasZagrania = (d: number, h: number, strzal: boolean, vStrz: number) =>

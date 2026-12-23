@@ -5,15 +5,16 @@
 // ŹRÓDŁA: REG_LM art. 13–19 (losowania, koszyki, drabinka: 9/10–23/24, 11/12–21/22, 13/14–19/20, 15/16–17/18; 1/8: 1/2 z
 // parami 15–18, 3/4 z 13–14/19–20, 5/6 z 11–12/21–22, 7/8 z 9–10/23–24), ZAKAZANE_PARY (decyzje Komitetu Wykonawczego UEFA).
 import { tasuj, type Rng } from "./los";
+import { porownajWsp } from "./wspolczynniki";
 
-export interface DoLosowania { k: string; kraj: string; wsp: number }
+export interface DoLosowania { k: string; kraj: string; wsp: number; tb?: number[] }
 /** Pary federacji, które UEFA rozdziela w losowaniach (ZAKAZANE_PARY). */
 export const ZAKAZANE: [string, string][] = [["UKR", "RUS"], ["UKR", "BLR"], ["ARM", "AZE"], ["KOS", "SRB"], ["KOS", "BIH"], ["KOS", "RUS"], ["GIB", "ESP"]];
 const zakazana = (a: string, b: string) => a === b || ZAKAZANE.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
 /** Losowanie par eliminacji: połowa z najwyższym współczynnikiem rozstawiona; [gospodarz 1. meczu, gość]. */
 export function losujEliminacje(t: DoLosowania[], r: Rng): [string, string][] {
-  const s = [...t].sort((a, b) => b.wsp - a.wsp || a.k.localeCompare(b.k));
+  const s = [...t].sort((a, b) => porownajWsp(a, b) || a.k.localeCompare(b.k));
   const n = Math.floor(s.length / 2);
   const roz = s.slice(0, n), nie = s.slice(n, 2 * n);
   for (let proba = 0; proba < 300; proba++) {
@@ -31,7 +32,7 @@ export function losujEliminacje(t: DoLosowania[], r: Rng): [string, string][] {
 
 /** Koszyki fazy ligowej: `pierwsi` (obrońca tytułu) na początku koszyka 1, reszta wg współczynnika. */
 export function koszyki(t: DoLosowania[], ile: number, pierwsi: string[] = []): string[][] {
-  const s = [...t].sort((a, b) => (pierwsi.includes(b.k) ? 1 : 0) - (pierwsi.includes(a.k) ? 1 : 0) || b.wsp - a.wsp || a.k.localeCompare(b.k));
+  const s = [...t].sort((a, b) => (pierwsi.includes(b.k) ? 1 : 0) - (pierwsi.includes(a.k) ? 1 : 0) || porownajWsp(a, b) || a.k.localeCompare(b.k));
   const w = Math.ceil(s.length / ile);
   return Array.from({ length: ile }, (_, i) => s.slice(i * w, (i + 1) * w).map((x) => x.k));
 }

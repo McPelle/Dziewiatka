@@ -9,6 +9,7 @@ import { dopKlubu } from "../odmiana";
 import type { StanGry } from "../types";
 import { zapewnijTrybuny, zarejestrujKare, zarejestrujZdarzenie } from "./stan";
 import type { TypZdarzenia } from "./typy";
+import { sankcjaDyskryminacjiUefa } from "../dyscyplinaRealia/dyskryminacja";
 
 export const ORGAN_UEFA = "Komisja Kontroli, Etyki i Dyscypliny UEFA";
 /** Przelicznik gry (jak premie UEFA w engine/europa.ts). */
@@ -26,6 +27,21 @@ export function rejestrujPirotechnikeUefa(s: StanGry, klubId: string, mecz: stri
 }
 
 export const sankcjeUefa = (s: StanGry, klubId: string) => zapewnijTrybuny(s).uefa[klubId] ?? { trybuna: 0, wyjazdy: 0 };
+/** 2.1.21 (P27): kary po meczu za dyskryminację kibiców polskiego klubu (UEFA DR art. 14 ust. 2–3, art. 25) — rejestr i sankcje. */
+export function karaDyskryminacjiUefa(s: StanGry, klubId: string, dom: boolean, mecz: string, min: number): string | undefined {
+  const k = s.kluby[klubId]; if (!k) return undefined;
+  const T = zapewnijTrybuny(s); const sk = (T.uefa[klubId] ??= { trybuna: 0, wyjazdy: 0 });
+  const x = sankcjaDyskryminacjiUefa(s, klubId, dom, k.renoma ?? 0.5);
+  const zl = Math.round(x.euro * KURS_EURO / 100) * 100;
+  const zid = zarejestrujZdarzenie(s, { rozgrywki: "uefa", mecz, klubId, typ: "zakazane_zachowanie", sektor: dom ? "gospodarzy" : "gosci", opanowany: false, min });
+  zarejestrujKare(s, { zdarzenie: zid, klubId, organ: ORGAN_UEFA, sankcja: "uefa_grzywna", kwota: zl, euro: x.euro });
+  k.kasa = Math.max(0, k.kasa - zl);
+  const oc = (sk.oczek ??= { trybuna: 0, wyjazdy: 0, bez: 0 }); // wchodzą po rozliczeniu tego meczu (kibiceUefa)
+  if (x.zamkniecie) { oc.trybuna += 1; zarejestrujKare(s, { zdarzenie: zid, klubId, organ: ORGAN_UEFA, sankcja: "uefa_zamknieta_trybuna", kwota: 0, ile: 1 }); }
+  if (x.zakazWyjazdu) { oc.wyjazdy += 1; zarejestrujKare(s, { zdarzenie: zid, klubId, organ: ORGAN_UEFA, sankcja: "uefa_zakaz_wyjazdow", kwota: 0, ile: 1 }); }
+  if (x.bezPublicznosci) oc.bez += 1;
+  return klubId === s.mojKlub ? `⚖️ ${ORGAN_UEFA}: zachowania rasistowskie kibiców ${dopKlubu(k.nazwa)} — ${x.tresc} (ok. ${zl.toLocaleString("pl-PL")} zł).` : undefined;
+}
 /** Czy kibice klubu mają zakaz wyjazdu na najbliższy mecz UEFA (UEFA: zakaz sprzedaży biletów kibicom gości). */
 export const zakazWyjazduUefa = (s: StanGry, klubId: string) => (zapewnijTrybuny(s).uefa[klubId]?.wyjazdy ?? 0) > 0;
 
@@ -35,12 +51,20 @@ export interface MeczUefaKibicow { id: string; dom?: string; gosc?: string; domN
 
 /** Po meczu UEFA: zużycie sankcji, incydenty i kary polskich klubów. Zwraca wpisy dla klubu gracza. */
 export function kibiceUefa(s: StanGry, m: MeczUefaKibicow): string[] {
-  const T = zapewnijTrybuny(s); const out: string[] = [];
+  const T = zapewnijTrybuny(s);
+  try { return kibiceUefaWew(s, m, T); } finally { // 2.1.21 (P27): sankcje z rozliczenia tego meczu — od następnego meczu
+    for (const id of [m.dom, m.gosc]) { const sk = id ? T.uefa[id] : undefined; const oc = sk?.oczek; if (!sk || !oc) continue;
+      sk.trybuna += oc.trybuna; sk.wyjazdy += oc.wyjazdy; sk.bez = (sk.bez ?? 0) + oc.bez; delete sk.oczek; }
+  }
+}
+function kibiceUefaWew(s: StanGry, m: MeczUefaKibicow, T: ReturnType<typeof zapewnijTrybuny>): string[] {
+  const out: string[] = [];
   for (const [klubId, dom] of [[m.dom, true], [m.gosc, false]] as const) {
     const k = klubId ? s.kluby[klubId] : undefined; if (!k || !klubId) continue;
     const moj = klubId === s.mojKlub;
     const sk = (T.uefa[klubId] ??= { trybuna: 0, wyjazdy: 0 });
     let kibice = true, trybunaZamk = false;
+    if (dom && (sk.bez ?? 0) > 0) { sk.bez = (sk.bez ?? 0) - 1; if (moj) out.push(`🔒 UEFA: mecz bez publiczności (kara ${ORGAN_UEFA} za zachowania dyskryminacyjne) — puste trybuny.`); continue; } // 2.1.21 (P27)
     if (dom && sk.trybuna > 0) { sk.trybuna--; trybunaZamk = true; if (moj) out.push(`🚷 UEFA: część trybuny zamknięta (kara ${ORGAN_UEFA}) — mniej kibiców${sk.trybuna ? `; pozostało takich meczów: ${sk.trybuna}` : ""}.`); }
     if (!dom && !m.final && sk.wyjazdy > 0) { sk.wyjazdy--; kibice = false; if (moj) out.push(`🚫 UEFA: zakaz wyjazdu kibiców — klub nie dostał biletów do sektora gości${sk.wyjazdy ? `; pozostało: ${sk.wyjazdy}` : ""}. Sektor gości bez naszych barw.`); }
     if (!kibice) continue;

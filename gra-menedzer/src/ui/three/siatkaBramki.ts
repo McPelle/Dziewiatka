@@ -86,11 +86,12 @@ export function siatkaNaBramke(g: THREE.Group, sb: SiatkaBramki, strona: -1 | 1,
   tylM.rotation.x = -kat; piv.add(tylM);
   // ——— boki (trapezy) i dach (prostokąt Dg × W): jedna geometria, UV w kaflach
   const pos: number[] = [], uvs: number[] = [];
-  const quad = (a: number[], b: number[], c: number[], d: number[]) => { // a-b-c-d w kolejności obwodu; UV z rzutu na płaszczyznę ściany
-    for (const p of [a, b, c, a, c, d]) { pos.push(...p); const t = Math.abs(p[2]) > W / 2 - 0.01 ? [Math.abs(p[0]) / K, p[1] / K] : [p[2] / K, Math.abs(p[0]) / K]; uvs.push(...t); }
+  const quad = (a: number[], b: number[], c: number[], d: number[], dach = false) => { // a-b-c-d w kolejności obwodu; UV z rzutu na płaszczyznę ściany
+    // dach: rzut na płaszczyznę XZ (wszystkie jego wierzchołki mają |z| = W/2 — test po z dawał stałe v i pełną „płytę” zamiast oczek)
+    for (const p of [a, b, c, a, c, d]) { pos.push(...p); const t = !dach ? [Math.abs(p[0]) / K, p[1] / K] : [p[2] / K, Math.abs(p[0]) / K]; uvs.push(...t); }
   };
   for (const z of [-W / 2, W / 2]) quad([0, 0, z], [Dd * strona, 0, z], [Dg * strona, H, z], [0, H, z]);
-  if (Dg > 0.05) quad([0, H, -W / 2], [Dg * strona, H, -W / 2], [Dg * strona, H, W / 2], [0, H, W / 2]);
+  if (Dg > 0.05) quad([0, H, -W / 2], [Dg * strona, H, -W / 2], [Dg * strona, H, W / 2], [0, H, W / 2], true);
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   const sciany = new THREE.Mesh(geo, matScian); sciany.name = "siatkaBoki"; g.add(sciany);
   // ——— stelaż / wysięgniki

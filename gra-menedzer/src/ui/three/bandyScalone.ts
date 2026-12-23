@@ -1,6 +1,6 @@
 // Bandy reklamowe jako JEDNA siatka (1 wywołanie rysowania zamiast ~28) — wydajność telefonów.
 //   • LED: wszystkie segmenty dzielą przewijany pas (UV 0..1 → okno pasa; offset animuje stadion3d.ts → Ledy),
-//   • drukowane: wspólny atlas canvas (komórka 512 × 64 na planszę/markę), UV segmentu → jego komórka.
+//   • drukowane: wspólny atlas canvas (komórka 1024 × 128 na planszę/markę — sesja 7, 4K), UV segmentu → jego komórka.
 import * as THREE from "three";
 import { rysujReklame, zaladujReklamy } from "./zasoby/reklamy";
 
@@ -33,7 +33,7 @@ export function geometriaBand(segs: SegmentBandy[], uvKomorki?: (i: number) => [
 /** Atlas drukowanych band: każda reklama listy w komórce 512 × 64 (rysujReklame: projekt z atlasu marek, tablica w locie
  *  albo plansza rozgrywek/klubu). Po wczytaniu atlasu marek — przerysowanie. */
 export function atlasBand(lista: string[]): { tex: THREE.CanvasTexture; uv: (i: number) => [number, number, number, number] } {
-  const n = Math.max(1, lista.length), CW = 512, CH = 64, kol = n > 8 ? 2 : 1, rz = Math.ceil(n / kol);
+  const n = Math.max(1, lista.length), CW = 1024, CH = 128, kol = n > 8 ? 2 : 1, rz = Math.ceil(n / kol); // sesja 7: komórka 1024×128 (4K), atlas ≤ 2048×1024
   const c = document.createElement("canvas"); c.width = CW * kol; c.height = CH * rz; const x = c.getContext("2d")!;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const rysuj = () => { let wszystkie = true; lista.forEach((nz, i) => { wszystkie = rysujReklame(x, nz, (i % kol) * CW, Math.floor(i / kol) * CH, CW, CH) && wszystkie; }); return wszystkie; };

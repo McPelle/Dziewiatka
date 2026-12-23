@@ -104,7 +104,7 @@ for (const t of katalog) {
     spr(!!plan.koloSrodkowe === (f !== "eliminacje"), `${t.klucz}: koło środkowe UEFA od play-off`);
     spr(!!plan.owijki === plan.czysty, `${t.klucz}: owijki trybun tylko na czystym stadionie UEFA`);
     spr((plan.postument?.co === "trofeum") === (f === "final"), `${t.klucz}: trofeum na postumencie tylko w finale`);
-    spr(prof.pakiet === (f === "eliminacje" || f === "playoff" ? "nadawca" : "organizator"), `${t.klucz}: pakiet grafiki ${prof.pakiet}`);
+    spr(prof.pakiet === (f === "eliminacje" || (f === "playoff" && !t.klucz.startsWith("LM:")) ? "nadawca" : "organizator"), `${t.klucz}: pakiet grafiki ${prof.pakiet}`); // play-off LM: host broadcaster UEFA (Regulamin LM 2026/27 art. 86.01 — audyt 3896b13dc)
   }
   if (t.rodzaj === "pucharPolski") {
     const r = t.klucz.slice(3);

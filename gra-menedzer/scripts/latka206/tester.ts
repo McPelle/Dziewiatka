@@ -1,5 +1,5 @@
 // Tester łatki 2.0.6 „Smaczki” — część A (punkty 1–15), jeden silnik w obu trybach (engine/smaczki).
-//  A. Budowa: rejestr podmodułów (14 modułów, punkty 1–15 bez 10), hak w dalejDzien, brak Math.random, brak zależności od trybu.
+//  A. Budowa: rejestr podmodułów (15 modułów, punkty 1–16 bez 10; choroby — punkt 16), hak w dalejDzien, brak Math.random, brak zależności od trybu.
 //  B. Reguły z przepisów: matura 2027 (CKE), płaca minimalna 2027, urlop 20/26 dni + 4 na żądanie (KP), kilometrówka,
 //     sankcje antydopingowe 4/2 lata (Kodeks WADA), orzeczenie 12/6 mies., netto — funkcje modułu.
 //  C. Kariera zawodnika (18-latek w klasie okręgowej, 430 dni): gracz podejmuje decyzje — każdy punkt zostawia ślad
@@ -59,7 +59,7 @@ console.log("A. Budowa modułu");
 {
   const m = modulySmaczkow();
   const kody = m.map((x) => x.kod).join(",");
-  ok(m.length === 14 && m.every((x, i) => i === 0 || x.punkt > m[i - 1].punkt) && !m.some((x) => x.punkt === 10), `rejestr: 14 podmodułów w kolejności punktów (${kody})`);
+  ok(m.length === 15 && m.every((x, i) => i === 0 || x.punkt > m[i - 1].punkt) && !m.some((x) => x.punkt === 10), `rejestr: 15 podmodułów w kolejności punktów, z chorobami (punkt 16) (${kody})`);
   ok(m.every((x) => x.init || x.dzien || x.klub), "każdy podmoduł ma krok osoby albo klubu");
   ok(/smaczkiDnia\(s\)/.test(czyt("src/engine/dzien.ts")) && /from "\.\/smaczki\/dzien"/.test(czyt("src/engine/dzien.ts")), "dalejDzien (oba tryby) woła smaczkiDnia");
   ok(/odbierzNoweSmaczkow/.test(czyt("src/engine/karieraZawodnika/dzien.ts")), "kariera zawodnika odbiera wpisy do raportu dnia");
@@ -113,7 +113,9 @@ function powtorki(o: OsobaS[]): string[] {
 // ——— C. kariera zawodnika ———
 console.log(`C. Kariera zawodnika — 18-latek w niższej lidze, ${DNI} dni`);
 const C = (() => {
-  const { s, id } = swiatKZ(2061);
+  // ziarno 2062: 18-latek w technikum przed maturą 2027 (przy 2061 świat losuje szkołę branżową I stopnia — ta nie kończy się
+  // maturą, więc scenariusz szkoły i matury nie miałby czego sprawdzać)
+  const { s, id } = swiatKZ(2062);
   const raport: string[] = []; let wybory = 0, bladWyboru = "", decyzji = 0; const rodzaje = new Set<string>();
   const z0 = mojZawodnik(s);
   ok(decydujeGracz(s, id) && decydujeGraczKlub(s, id), "kariera zawodnika: gracz decyduje w sprawach osobistych i klubowych swojej postaci");

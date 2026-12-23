@@ -13,6 +13,7 @@ import { ETYKIETA_POZ } from "../../data/pozycje";
 import { imieINazwisko } from "../../engine/odmiana";
 import { Sekcja } from "../komponenty";
 import { PanelSzatni } from "../szatnia/PanelSzatni";
+import { PanelPrzedmeczowy } from "../trening/PanelPrzedmeczowy"; // P60
 import { RozmowaWidok } from "../szatnia/RozmowaWidok";
 import { Rozmowa3DScena } from "../szatnia/Rozmowa3DScena"; // 1.15: rozmowa z trenerem w 3D (wspólna z menedżerem)
 import { KartaSztabu } from "../sztab/KartaSztabu"; // 1.15: sztab szkoleniowy klubu (wspólna karta)
@@ -52,6 +53,7 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const historia = s.szatnia?.rozmowy[z.id] ?? [];
   return (
     <KolumnyUkladu maks={2}>
+      <PanelPrzedmeczowy s={s} odswiez={odswiez} />
       <Sekcja tytul={`Rozmowa z trenerem${s.trener ? ` · ${s.trener}` : ""}`} ikona="💬">
         {!seniorzy ? <Text style={st.maly}>Rozmowy o minutach, pozycji i roli prowadzisz z trenerem pierwszego zespołu — po powołaniu do seniorów. W akademii o składzie decyduje ranking trenera akademii.</Text> : (<>
           <Text style={[st.naglowek, { marginBottom: 6 }]}>O czym chcesz porozmawiać?</Text>

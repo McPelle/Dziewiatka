@@ -25,6 +25,7 @@ import { bazaKarnych, bazaKartek, profilMeczowy, stylZDna } from "./styl";
 import { DOP_KLASY, type KlasaSedziego, type OsobaObsady, type ProfilMeczowy, type SedziaGen } from "./typy";
 import { przyNowejGrze } from "../resetModulow";
 import { rundaPP, skladObsady, type RundaPP, type SkladObsady } from "./zasady";
+import { rnd } from "../losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 
 export type WynikSedzia = NonNullable<Wynik["sedzia"]>;
 export interface OpcjeObsady { puchar?: "polski" | "woj"; derby?: boolean; /** nazwa rundy pucharu (np. „1/16 finału”, „Superpuchar Polski”) */ runda?: string }

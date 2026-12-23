@@ -6,6 +6,7 @@ import { KafelIkony } from "../Ikona";
 import { Component, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CZCIONKA, K } from "../styl";
+import { zapiszBlad } from "./czarnaSkrzynka";
 
 type P = { children: ReactNode; nazwa?: string; naBlad?: (e: unknown) => void; naWroc?: () => void; wrocTekst?: string; /** zamiast komunikatu (np. pasek nagłówka: pusty pasek) */ zapas?: ReactNode; /** zmiana klucza = czysta granica (np. nowa zakładka) */ klucz?: string };
 type S = { blad: string | null; klucz?: string; proby: number };
@@ -19,6 +20,7 @@ export class GranicaBledu extends Component<P, S> {
   componentDidCatch(e: unknown) {
     bledyEkranow.unshift({ czas: Date.now(), ekran: this.props.nazwa ?? "ekran", tekst: String((e as Error)?.stack ?? e).slice(0, 600) }); bledyEkranow.length = Math.min(bledyEkranow.length, 20);
     console.error(`Błąd ekranu „${this.props.nazwa ?? "?"}” (gra działa dalej):`, e);
+    try { zapiszBlad(`ekran:${this.props.nazwa ?? "?"}`, e); } catch { /* */ } // 2.1.22: czarna skrzynka
     try { this.props.naBlad?.(e); } catch { /* */ }
   }
   render() {

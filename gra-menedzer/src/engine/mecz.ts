@@ -49,8 +49,11 @@ import { bramkarz8s, czyFaulKartki, minutaSytuacji, POWOD_KOSZULKA, zdjecieKoszu
 import { h32 as h32Syt } from "./generatorKorkow/kolory";
 import { karnyNiewykorzystany, karnyZPrzepisem, kluczMinuty, przebiegKarnegoZWynikiem, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty } from "./przepisyIfab"; // P1–P4: ten sam model co mecz na żywo
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
+import { mnoznikZmeczenia } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie (symulacja = na żywo)
+import { mnoznikUrazowMeczu, szansaUrazuDruzyny, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów (symulacja = na żywo)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
 import { organyLigi } from "./generatorDyscypliny/organy";
+import { bezOdpoczywajacych, planMinut60, type RodzajMeczuAI } from "./aiKlubu/rotacja"; // 2.1.22 P34 (hak: lekki moduł, bez cyklu)
 
 /** Czy zawodnik jest Polakiem lub obywatelem UE/EOG (brak limitu). */
 export function czyUE(z: Zawodnik): boolean {
@@ -237,10 +240,10 @@ export function ocenaNaMecz(z: Zawodnik): number {
  *  (dopasowanie pozycji × forma × kondycja × morale), potem pilnuje przepisów: młodzieżowiec (PZPN) i limit spoza UE.
  *  Zwraca skład w kolejności slotów formacji.
  *  `dodatkowi` = zawodnicy spoza kadry klubu brani pod uwagę (np. powołani do rezerw z pierwszego zespołu). */
-export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkowi?: string[]): string[] {
+export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkowi?: string[], rodzaj?: RodzajMeczuAI): string[] {
   const sloty = FORMACJE_SLOTY[formacja] ?? FORMACJE_SLOTY["4-4-2"];
   const pula = dodatkowi?.length ? [...new Set([...s.kluby[klubId].zawodnicy, ...dodatkowi])] : s.kluby[klubId].zawodnicy;
-  const kadra = pula.map((id) => s.zawodnicy[id]).filter((z) => z && dostepny(s, z));
+  const kadra = bezOdpoczywajacych(s, klubId, pula.map((id) => s.zawodnicy[id]).filter((z) => z && dostepny(s, z)), sloty, rodzaj); // P34: rotacja / ochrona przed pauzą (aiKlubu/rotacja)
   // Wartości liczone raz (stan zawodników nie zmienia się w trakcie doboru): ocena na mecz per zawodnik, dopasowanie per rodzaj
   // slotu, wartość pary W[i·n + j]; młodzieżowiec / spoza UE per zawodnik. Wynik identyczny jak przy liczeniu w pętlach.
   const n = kadra.length;
@@ -480,8 +483,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   // Jakość boiska per szczebel: podgrzewana murawa (ekstraklasa) bezpieczna, „kartoflisko" niższych lig = więcej urazów.
   const domMurawa = s.kluby[dom.klubId].murawa;
   const murH = hakMurawyMeczu(s, dom.klubId, gosc.klubId); // murawa: równość i stan płyty (gole/tempo, urazy), sztuczna u siebie (atut)
-  const boiskoMn = murH.urazy * (domMurawa === "podgrzewana" ? 0.9 : domMurawa === "sztuczna" ? 1.12 : pObsady >= 7 ? 1.2 : pObsady >= 6 ? 1.1 : 1) * (1 + ((opcje?.boisko ?? 1) - 1) * 0.6); // + stan boiska w dniu meczu (zmrożone, błoto, oblodzenie)
-  const kontuzjaMn = (pog < 1 ? 1 + (1 - pog) * 2.2 : 1) * boiskoMn; // zła pogoda + kiepskie boisko = większe ryzyko kontuzji
+  const kontuzjaMn = mnoznikUrazowMeczu(s, dom.klubId, gosc.klubId, pog, opcje?.boisko ?? 1); // 2.1.22: aura × murawa × szczebel × stan boiska — jedna ścieżka urazów z meczem na żywo (urazyMeczu.ts)
 
   const zdarzenia: Zdarzenie[] = [];
   const goleM = new Map<string, number>();
@@ -515,7 +517,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         * kartkiOdKapitana(s, d.klubId, d.sklad, z.id) * efZ(d.klubId).kartki * (sedziaStr[d.klubId] ?? 1); // presja na sędziego (generatorSedziow); kapitan (rozmówca z sędzią) — sesja 6 P42: każdy klub wg opanowania kapitana; instrukcje (krycie indywidualne)
       if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${imieINazwisko(z)} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = (d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1) * efZ(d.klubId).zmeczenie; // pressing/tempo (taktyka), instrukcje sesji 6 — i wytrzymałość zawodnika
-        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * wplywStylu(z).zmeczenie * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * mnoznikZmeczeniaSztabu(s, d.klubId)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
+        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * mnoznikZmeczenia(s, z, d.klubId, domMurawa, intens)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie (2.1.22: zmeczenieMeczu.ts — wspólne z meczem na żywo)
       if (szansa(KK.czerwonaBezposrednia * czerwMn * emo * sedziaMn * kartkaMn)) {
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
         z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
@@ -549,13 +551,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         }
       }
     }
-    if (szansa(KALIBRACJA.urazy.meczBaza * kontuzjaMn * (d.klubId === s.mojKlub ? modKontuzja(s) : mnoznikUrazowSztabuAI(s, d.klubId)))) { // P5: sztab medyczny rywali AI
+    if (szansa(szansaUrazuDruzyny(s, d.klubId, kontuzjaMn))) { // P5: sztab medyczny rywali AI (2.1.22: urazyMeczu.ts — wspólne z meczem na żywo)
       // Wybór poszkodowanego ważony PODATNOŚCIĄ na urazy — „szklani" zawodnicy łapią kontuzje częściej.
       const kandydaci = d.sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
-      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, dom.klubId)) : undefined; // budowa: wysokie BMI/nadwaga
+      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => wagaPoszkodowanego(s, p, dom.klubId)) : undefined; // 2.1.22: urazyMeczu.ts (budowa, korki, nawrót, cechy)
       if (z) {
-        const pod = z.podatnosc ?? 1;
-        const ciezka = szansa(0.15 * Math.min(1.6, pod)); // podatni częściej łapią poważny uraz
+        const ciezka = szansa(szansaCiezkiegoUrazu(z)); // podatni częściej łapią poważny uraz (2.1.22: urazyMeczu.ts)
         // uraz w DNIACH (engine/urazy.ts): realny typ i czas przerwy; fizjo i baza skracają, naturalna sprawność pomaga
         const ur = losujUraz(s, z, { ciezki: ciezka, murawa: domMurawa });
         nadajUraz(s, z, ur.typ, ur.dni, ciezka);
@@ -650,10 +651,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // ofensywne, gdy drużyna słabsza (goni wynik) — napastnik/pomocnik za obrońcę lub pomocnika
     if (slabsi && sloty > 0 && szansa(0.6)) { const z = polowi().filter((x) => x.poz === "OBR" || x.poz === "POM").sort((a, b) => efektywna(a) - efektywna(b))[0]; if (z) { const pz = charakterTrenera(s, d.klubId).zmianyPrzesun; wejdzie(z.id, losInt(58 + pz, 75 + pz), "ofensywa"); } } // trener z charakterem: jedni reagują wcześnie, inni czekają
     // zmęczenie: najsłabsza kondycja / forma, 60.–85. minuta
-    let proby = 0;
+    let proby = 0; const p60 = planMinut60(s, d.klubId, d.sklad, opcje?.puchar ? "puchar" : "liga"); // P34: plan minut w tygodniu z dwoma meczami
     while (sloty > 0 && rz.limit - sloty < plan && proby++ < 12) {
-      const z = polowi().filter((x) => !naBoisku.has(x.id) || d.sklad.includes(x.id)).sort((a, b) => (a.kondycja + a.forma * 3) - (b.kondycja + b.forma * 3))[0];
-      if (!z) break; if (!wejdzie(z.id, losInt(60, 85), "zmeczenie")) continue;
+      const z = polowi().filter((x) => !naBoisku.has(x.id) || d.sklad.includes(x.id)).sort((a, b) => (a.kondycja + a.forma * 3 - (p60.has(a.id) ? 25 : 0)) - (b.kondycja + b.forma * 3 - (p60.has(b.id) ? 25 : 0)))[0];
+      if (!z) break; if (!wejdzie(z.id, p60.has(z.id) ? losInt(58, 68) : losInt(60, 85), "zmeczenie")) continue; // P34: plan ok. 60 minut
     }
     // „zmiana na czas” w doliczonym czasie — silniejsza drużyna broni wyniku
     if (!slabsi && sloty > 0 && szansa(0.35)) { const z = polowi().filter((x) => x.poz === "NAP" || x.poz === "POM")[0]; if (z) wejdzie(z.id, losInt(88, 90), "czas"); }

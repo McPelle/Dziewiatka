@@ -3,6 +3,8 @@
 // przeglądarka nie ma nic pilniejszego (requestIdleCallback). Safari na iOS nie ma requestIdleCallback — zapas: klatka
 // animacji + krótka przerwa (gest i przewijanie zdążą się narysować). W tle (karta ukryta) nic się nie renderuje.
 
+import { PILNE, ZWYKLE, zaplanuj } from "../magazyn/planer";
+
 type Idle = (f: (d: { timeRemaining(): number; didTimeout: boolean }) => void, o?: { timeout: number }) => number;
 
 /** Promise spełniony w najbliższej chwili bezczynności (najpóźniej po `limitMs`). */
@@ -23,25 +25,16 @@ export function bezczynnosc(limitMs = 1200): Promise<void> {
   });
 }
 
-/** Szeregowa kolejka prac: każda czeka na bezczynność, prace pilne (ktoś patrzy na placeholder) idą przed zaległymi. */
+/** Szeregowa kolejka prac: każda czeka na bezczynność, prace pilne (ktoś patrzy na placeholder) idą przed zaległymi.
+ *  2.1.22 (sesja 2): wszystkie kolejki (stroje, obrazy przedmiotów i postaci) idą przez wspólny planer (ui/magazyn/planer) —
+ *  najwyżej jeden ciężki render na slot bezczynności w całej grze, nie po jednym na kolejkę. */
 export class KolejkaBezczynnosci {
-  private pilne: (() => void)[] = [];
-  private zwykle: (() => void)[] = [];
-  private trwa = false;
+  private ile = 0;
   /** liczba prac w kolejce (diagnostyka) */
-  get dlugosc() { return this.pilne.length + this.zwykle.length + (this.trwa ? 1 : 0); }
+  get dlugosc() { return this.ile; }
   dodaj<T>(praca: () => Promise<T>, o: { pilne?: boolean; limitMs?: number } = {}): Promise<T> {
-    return new Promise<T>((ok, blad) => {
-      const krok = () => { bezczynnosc(o.limitMs ?? (o.pilne ? 300 : 1500)).then(praca).then(ok, blad).finally(() => { this.trwa = false; this.dalej(); }); };
-      (o.pilne ? this.pilne : this.zwykle).push(krok);
-      this.dalej();
-    });
-  }
-  private dalej() {
-    if (this.trwa) return;
-    const f = this.pilne.shift() ?? this.zwykle.shift();
-    if (!f) return;
-    this.trwa = true; f();
+    this.ile++;
+    return zaplanuj(praca, { priorytet: o.pilne ? PILNE : ZWYKLE, ciezka: true, limitMs: o.limitMs ?? (o.pilne ? 300 : 1500) }).wynik.finally(() => { this.ile--; });
   }
 }
 

@@ -95,12 +95,7 @@ export function cyklLicencyjny(s: StanGry): string[] {
   }
   if (!licencjaCyklAktywny(s) || !k) return out;
   const d = dataGry(s); const rok = s.sezon + 1; // procedura toczy się wiosną (rok kalendarzowy sezon+1)
-  // łatka 1.17 — kryterium F.09: stan zobowiązań na 30 września; zaległości → punkty ujemne w bieżącym sezonie
-  { const xs = st as typeof st & { f09?: number }; const zal = wydzial(s).zaleglosci ?? 0;
-    if (xs.f09 !== s.sezon && d.getTime() >= new Date(s.sezon, 8, 30).getTime() && d.getTime() < new Date(s.sezon + 1, 0, 1).getTime()) {
-      xs.f09 = s.sezon; const pkt = punktyF09(k.poziom, zal);
-      if (pkt) { k.karaPunktowa = (k.karaPunktowa ?? 0) + pkt; out.push(`⚖️ ${KOMISJA}: kontrola zobowiązań na 30 września — zaległości wobec zawodników. ${pkt === 1 ? "1 punkt ujemny" : `${pkt} punkty ujemne`} w tabeli tego sezonu.`); }
-    } }
+  // łatka 1.17 — kryterium F.09 (stan na 30 września): od 2.1.18 w nadzorFinansowy/ — te same reguły dla klubu gracza i klubów AI
   const dzis = d.getTime();
   const T = (m: number, dz: number) => new Date(rok, m - 1, dz).getTime();
   let L = st.licencja;

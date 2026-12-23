@@ -89,6 +89,7 @@ export interface Zawodnik {
   kontuzja: number; // niedostępność po urazie (≈ tygodnie; synchronizowane z `uraz.do` — engine/urazy.ts)
   uraz?: import("./urazy").Uraz; // bieżący uraz w DNIACH: typ, data urazu, etapy powrotu, data powrotu
   powrotPoUrazie?: number; // dzień powrotu po ostatnim urazie (okno ryzyka nawrotu)
+  skrotRehab?: number; // P56 (2.1.20): o ile dni skrócono rehabilitację ostatniego urazu (szybszy powrót / leczenie zachowawcze) — większe ryzyko nawrotu
   podatnosc?: number; // podatność na urazy (mnożnik ~0.8–1.6; wyższy = częstsze i dłuższe kontuzje)
   urazy?: number; // historia: liczba doznanych urazów w karierze
   gole: number;
@@ -142,8 +143,11 @@ export interface Zawodnik {
   ostatniaRozmowa?: number; // sezon*100+kolejka ostatniej rozmowy (druga rozmowa w tygodniu waży mniej)
   obietnica?: { typ: "minuty" | "kontrakt"; doKolejki: number; mecze: number; kontraktDo: number }; // obietnica trenera do rozliczenia
   cieszynka?: number; // łatka 2.0.1: wybrana cieszynka (0–5, engine/szatnia/cieszynki.ts); brak = firmowa z DNA
+  kryzys?: { od: number; powod: string; mecze: number; pomoc?: number }; // P66 (2.1.20): kryzys mentalny po nieudanym meczu (od = dzień gry; pomoc = dzień rozmowy z psychologiem)
   nastroj?: { p: number; pr: number; do: number }; // łatka 2.0.1: chwilowy impuls pewności siebie (p) i presji (pr) do dnia `do` (licznikDni) — engine/szatnia/nastroj.ts
   ocenaMeczu?: number; // ocena z ostatniego rozegranego meczu (1–10)
+  postepNauki?: { k: string; poz?: number; slabN: number }[]; // P57 (2.1.20): co tydzień — postęp nauki pozycji (%) i słabsza noga (1–5, ułamki), max 12
+  testyHist?: { s: number; r: string; yoyo: number; sprint30: number; cmj: number; tluszcz: number; beep: string }[]; // P65 (2.1.20): wyniki testów okresu przygotowawczego (max 8, najnowszy na końcu)
   rozwoj?: number[]; // historia umiejętności (próbka co sezon) — do wykresu rozwoju
   macierzysty?: string; // klub właściciel, gdy zawodnik jest na wypożyczeniu (klubId)
   wypozyczenieDo?: number; // sezon, po którym wraca do klubu macierzystego
@@ -263,6 +267,7 @@ export interface Klub {
   numeryZastrzezone?: number[]; // numery zastrzeżone po legendach klubu (nie nadawane nowym zawodnikom)
   trybuny?: import("./projektTrybuny").Trybuna[]; // zaprojektowane i zbudowane trybuny (lokalizacja, krzesełka, kolory, wzór)
   trybunaImienia?: string; // trybuna/stadion nazwany po zasłużonej legendzie (duma, atmosfera)
+  stylKlubu?: Partial<Record<import("./generatorAkcji/trenerAI").StylTrenera, number>>; // 2.1.22 P40: pamięć stylu trenerów (średnia krocząca po sezonach) — aiKlubu/stylKlubu
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu
   oswietlenieLx?: number; // łatka 1.17: zmierzone natężenie oświetlenia (lx) — kryterium licencyjne
@@ -309,6 +314,10 @@ export interface Wynik {
   sedzia?: { glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
+  /** P47 (2.1.22): składy meczu gracza obu drużyn do protokołu (XI z protokołu meczu; ławka — w meczu na żywo cała, w symulacji z rezerwowych, którzy weszli) */
+  sklady?: { dom: { xi: string[]; lawka?: string[] }; gosc: { xi: string[]; lawka?: string[] } };
+  /** P47: liczba widzów meczu gracza (ten sam licznik co frekwencja ligi) */
+  widzowie?: number;
   zt?: string; // mecz tła (każda liga piramidy): krótki zapis strzelców/kartek/urazów (engine/zdarzeniaKompakt.ts) — relacja w karcie meczu
 }
 
@@ -539,6 +548,7 @@ export interface Europa {
 }
 
 export interface StanGry {
+  aktualizacjaSwiata?: import("./aktualizacjaSwiata/rocznik/typy").StanAktualizacji; // sesja 7 (P119/#78): ostatnia zastosowana paczka zmian prawdziwego świata + krótkie raporty (engine/aktualizacjaSwiata/rocznik)
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
   emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
@@ -594,6 +604,9 @@ export interface StanGry {
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   frekwencjaSezonu?: { sezon: number; klubId: string; suma: number; mecze: number }; // średnia frekwencja ligowa u siebie (klub gracza, bieżący sezon) — popyt sklepu kibica
   ksiega?: import("./ksiegaFinansow/typy").StanKsiegi; // księga operacji finansowych: sumy kategorii sezonu (gracz + kluby jego ligi), kasa co tydzień, historia sezonów (engine/ksiegaFinansow)
+  kmsOgloszono?: number; // 2.1.20 P98: rok ostatniego ogłoszenia uczestników KMŚ
+  zmianyWlascicieli?: import("./zmianaWlasciciela").ZmianaWlasciciela[]; // 2.1.20 P85: sprzedaże klubów (gracz i AI)
+  uefaKal?: import("./ksiegaFinansow/uefaKosztyKadry").StanUefaKal; // 2.1.20 P90: stan „na 31 grudnia” do roku kalendarzowego wskaźnika
   uefaKoszty?: import("./ksiegaFinansow/uefaKosztyKadry").WpisUefaKoszty[]; // wskaźnik kosztów kadry UEFA (70%): ostrzeżenia, kary, ograniczenie listy A
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
@@ -644,6 +657,9 @@ export interface StanGry {
   trenerWyglad?: import("./wygladOsoby").WygladOsoby; // łatka 1.12: wygląd trenera gracza z kreatora menedżera (nadpisania na trenerDna)
   trenerProfil?: import("./kreatorMenedzera").ProfilMenedzera; // łatka 1.12: kreator menedżera — strój na ławkę, styl pracy, przeszłość
   trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
+  trenerDyplomy?: Partial<Record<"C" | "B" | "A" | "PRO", number>>; // P111 (2.1.18): sezon dyplomu każdej licencji (odstęp między kursami; stare zapisy bez pola)
+  trenerStaz?: { centralny: number; doIII: number };
+  brakLicencji?: { od: number; wym: string; info?: boolean }; // P112 (2.1.18): od kiedy (licznikDni) trener I ligi nie ma wymaganej licencji — termin P.21 // P111: staż zawodniczy byłego piłkarza (skróty kursów PZPN — uchwała V/75 § 17–20, § 30)
   trenerDoszkalanie?: { sezon: number; kolejka: number; h: number; forma?: string }[]; // szkolenia uzupełniające w cyklu licencji: h = punkty (15 pkt → przedłużenie; Konwencja Trenerska PZPN 2025, art. 42 i zał. 4); wpisy bez `forma` — dawne konferencje (5)
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
   trenerKariera?: WpisTrenera[]; // historia prowadzonych klubów ze statystykami
@@ -661,6 +677,8 @@ export interface StanGry {
   skauting?: { region: string; kolejkiDo: number; dzienDo?: number }; // aktywna misja skautingowa (region + kolejka zakończenia)
   misjeSkautow?: MisjaSkauta[]; // aktywne misje skautingowe (sieć skautów: kilka naraz wg poziomu skauta)
   raportySkauta?: Record<string, RaportSkauta>; // raporty skautów o zawodnikach (id zawodnika → raport)
+  przelozenia?: { sezon: number; kolejka: number; powod: "aura" | "kadra" | "uefa"; organ: string; opis: string; zgoda: boolean }[]; // P95 (2.1.20): rejestr przełożeń meczów klubu gracza (max 30)
+  filtrySkauta?: { nazwa: string; filtr: FiltrSkauta }[]; // P116 (2.1.18): zapisane filtry skautingu (engine/wyszukiwarka)
   tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w telewizji regionalnej (nazwa wymyślona)
   programKlub?: { sezon: number; zlozony: boolean }; // wniosek do Programu „KLUB" MSiT
   raportRywala?: { klubId: string; sezon: number; kolejka: number; tekst: string[] }; // analiza najbliższego rywala (bonus taktyczny)
@@ -737,6 +755,7 @@ export interface StanGry {
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean; dna?: number }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
+  komentatorzy?: import("../ui/komentarz3d/duet/pula").StanKomentatorow; // łatka 2.1.18 (K3–K6): pula ~400 komentatorów świata (osoby, kariery, pamięć meczów, typy) — tworzona leniwie, stare zapisy bez pola działają
   trybunyKibicow?: import("./trybunyKibicow/typy").StanTrybun; // łatka 1.10: hasze projektów opraw (unikalność w całej grze), rejestr zdarzeń i kar, sankcje UEFA, ostatnie oprawy
   kibiceRelacje?: import("./kibiceRelacje/typy").StanKibiceRelacji; // łatka 1.9: relacje kibiców pierwszych drużyn — recydywa kar w sezonie, transfery do klubów z kosą, liczniki meczów
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)

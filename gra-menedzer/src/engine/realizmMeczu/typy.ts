@@ -42,6 +42,8 @@ export interface PogodaLive {
   kod: string; nazwa: string; temp?: number;
   /** mnożnik goli (Pogoda.gole) i atutu gospodarza (Pogoda.atut) — jak w zwykłej symulacji kolejki */
   gole: number; atut: number;
+  /** 2.1.21: mnożnik ryzyka urazu od stanu boiska (Pogoda.kontuzje) — jak `boisko` w zagrajMecz */
+  kontuzje?: number;
   /** wiatr: kto gra Z WIATREM w 1. połowie (w 2. — odwrotnie), siła 0..1 */
   wiatr?: { zWiatrem1: "dom" | "gosc"; sila: number };
   /** piłka zimowa — nazwa do relacji (tylko gdy sędzia zarządził grę piłką zimową) */

@@ -3,7 +3,8 @@
 // Dług snu i nawyki → regeneracja (kondycja), forma, podatność na urazy, waga (wspólny model wagi budowaGra: z.waga /
 // z.wagaMeczowa), atrybuty wytrzymałości i sprawności, koszt jedzenia i suplementów (portfel). Dietetyk klubu pomaga.
 import type { StanGry, Zawodnik } from "../types";
-import { cechaOsoby, cl, decydujeGraczKlub, logS, losS, niedawno } from "./stan";
+import { cechaOsoby, cl, decydujeGraczKlub, logS, losS, niedawno, odczytSmaczkow } from "./stan";
+import { ustawZrodloSnu } from "../generatorTreningu/obciazenia"; // P64
 import { SEN } from "./zasady";
 import { nowaDecyzja } from "./decyzje";
 import { ksiegujS, naUtrzymaniu, zastosujSkutki } from "./wplyw";
@@ -109,4 +110,14 @@ export function ustawDiete(s: StanGry, o: OsobaS, zid: string, x: { plan?: PlanD
   return null;
 }
 
+// P64 (2.1.20): sen z planu diety i snu zasila ankietę wellness monitoringu obciążeń (generatorTreningu/obciazenia) —
+// wellness → ryzyko urazu (P53) i regeneracja; kondycja dzień po dniu — jak dotąd (dzienDiety).
+ustawZrodloSnu((s, z) => { const o = odczytSmaczkow(s)?.osoby[z.id]; return o?.dieta ? o.dieta.senOst : null; });
+/** P64: regeneracja między meczami — dieta, sen, dług snu i dzienny wpływ na kondycję (ta sama formuła co dzienDiety). */
+export function regeneracjaZawodnika(s: StanGry, zid: string): { plan: string; jakosc: number; sen: number; potrzeba: number; dlugSnu: number; kondycjaDzien: number; decyduje: boolean } | null {
+  const o = odczytSmaczkow(s)?.osoby[zid]; const z = s.zawodnicy[zid]; if (!o?.dieta || !z) return null;
+  const d = o.dieta; const plan = PLANY_DIETY[d.plan] ?? PLANY_DIETY.zbilansowana;
+  const reg = plan.reg + (d.jakosc - 50) / 160 - Math.min(2, d.dlugSnu / 6) * 0.5;
+  return { plan: plan.nazwa, jakosc: Math.round(d.jakosc), sen: d.senOst, potrzeba: potrzebaSnu(z.wiek), dlugSnu: Math.round(d.dlugSnu * 10) / 10, kondycjaDzien: Math.round(reg * 100) / 100, decyduje: decydujeGraczKlub(s, zid) };
+}
 zarejestrujSmaczek({ kod: "dieta", nazwa: "Dieta i sen", ikona: "🥗", punkt: 2, init: initDieta, dzien: dzienDiety });

@@ -117,10 +117,11 @@ function decyzjeAtrybuty() {
       for (const [war, delta] of [["słaby", 0], ["mocny", 30]] as const) {
         let ok = 0, pSum = 0;
         for (let i = 0; i < PROB; i++) {
-          ustawZiarno(ZIARNO * 7 + i * 13 + momenty.indexOf(mm) * 100003 + r.length * 7919);
+          const ziarnoProby = ZIARNO * 7 + i * 13 + momenty.indexOf(mm) * 100003 + r.length * 7919; ustawZiarno(ziarnoProby);
           for (const [id, kd] of Object.entries(mm.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = kd;
           s.zawodnicy[z.id] = klonZ(zOrg, delta, KLUCZE[r]);
           const m = JSON.parse(mm.m) as MeczLive; m.tlo = true; // próba: bez relacji i głosów — ten sam model akcji
+          if (m.los) m.los.ziarno = ziarnoProby >>> 0; // P43: mecz losuje z ziarna zapisanego w meczu — każda próba z własnym ziarnem
           const mo = przeliczMoment(s, m)!; pSum += mo.opcje.find((x) => x.rodzaj === r)!.szansa;
           if (wybierzDecyzje(m, r)) { R.dodaj(`wybór ${r} odrzucony`); break; }
           krokMinuty(s, m);
@@ -205,7 +206,8 @@ function spojnoscKZ() {
   const s = swiatKZ(ZIARNO + 1);
   const ILE = SZYBKO ? 4 : 8; let gr = 0, decyzji = 0, zLawki = 0;
   for (let d = 0; d < 400 && gr < ILE; d++) {
-    if (!doDniaMeczu(s, 30)) break;
+    // 60 dni: uraz z okresu przygotowawczego liczy się w kolejkach (sezon.ts — leczenie od 1. kolejki), więc 30 dni nie starcza
+    if (!doDniaMeczu(s, 60)) break;
     const z = mojZawodnik(s);
     const lawka = gr % 3 === 2; // co trzeci mecz: z ławki („ostatnie 15 min”)
     if (!lawka) doXI(s, z.id);
@@ -406,6 +408,8 @@ function przebiegKondycji(R: ReturnType<typeof nowyRaport>, s: StanGry, m: MeczL
   while (!m.koniec && n++ < 400) {
     const byl = naBoiskuZ(m, id);
     krokMinuty(s, m); if (m.oczy?.moment) decyzjaAuto(m);
+    // uraz śledzonego w meczu (np. protokół wstrząśnienia: kondycja ~30%) to nie zmęczenie — koniec pomiaru tego meczu (bez 90′)
+    if ((m.urazy ?? []).some((u) => u.id === id)) return { start, k90: undefined, seria };
     if (!byl || !naBoiskuZ(m, id)) { pop = s.zawodnicy[id].kondycja; popPol = m.polowa; continue; }
     const k = s.zawodnicy[id].kondycja;
     if (kondycjaNaZywo(s, id) !== Math.round(k)) R.dodaj(`${tag}: HUD ${kondycjaNaZywo(s, id)}% ≠ silnik ${Math.round(k)}%`);

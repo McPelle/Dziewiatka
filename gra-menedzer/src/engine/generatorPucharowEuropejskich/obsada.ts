@@ -6,7 +6,7 @@ import { przydzielFederacji, type KandydatFederacji } from "./dostep";
 import { normalny, rng } from "./los";
 import type { WejscieSezonu } from "./symulacja";
 import type { HistoriaUefa, Przydzial, SezonUefa, Uczestnik } from "./typy";
-import { KRAJE, federacjeEPS, punktyPolskiegoKlubu, rankingDlaSezonu, wspKlubu } from "./wspolczynniki";
+import { KRAJE, federacjeEPS, kryteriaRownegoWsp, punktyPolskiegoKlubu, rankingDlaSezonu, wspKlubu } from "./wspolczynniki";
 
 export interface PolskiKandydat extends KandydatFederacji { sila: number; idGry: string }
 export interface ObsadaPolski { tabela: PolskiKandydat[]; zdobywcaPP?: PolskiKandydat; bezLicencji?: string[] }
@@ -52,7 +52,7 @@ export function obsadaSezonu(rok: number, ziarno: number, h: HistoriaUefa | unde
   const polskaPoKluczu = new Map([...pl.tabela, ...(pl.zdobywcaPP ? [pl.zdobywcaPP] : [])].map((x) => [x.k, x]));
   const dodaj = (k: string, nazwa: string, kraj: string, sila: number, opis: string, start: Uczestnik["start"], mistrz: boolean, idGry?: string) => {
     const pkt = kraj === "POL" ? punktyPolskiegoKlubu(nazwa) : klubPoId(k)?.punkty;
-    uczestnicy.push({ k, nazwa, kraj, sila, wsp: wspKlubu(h, k, kraj, rok, pkt), opis, start, ...(mistrz ? { mistrz } : {}), ...(idGry ? { idGry } : {}) });
+    uczestnicy.push({ k, nazwa, kraj, sila, wsp: wspKlubu(h, k, kraj, rok, pkt), tb: kryteriaRownegoWsp(h, k, kraj, rok, pkt), opis, start, ...(mistrz ? { mistrz } : {}), ...(idGry ? { idGry } : {}) });
   };
   rank.kolejnosc.forEach((kod, i) => {
     const n = i + 1; const kraj = KRAJE[kod]; if (!kraj || kraj.zawieszony) return;

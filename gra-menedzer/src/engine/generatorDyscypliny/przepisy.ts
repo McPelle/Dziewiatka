@@ -150,10 +150,10 @@ export function karaNiestawienia(kod: string, typ: TypLigi | null, poziom: numbe
 // ——— Postępowanie odwoławcze ———
 /** Odwołanie: 7 dni od doręczenia orzeczenia z uzasadnieniem; nieopłacone — odrzucone. W grze: 7 dni ≈ do następnej kolejki. */
 export const TERMIN_ODWOLANIA: Zrodlo & { dni: number } = { dni: 7, zrodlo: "Regulamin Dyscyplinarny PZPN (styczeń 2026), art. 144 § 1–3 — odwołanie do organu II instancji w terminie 7 dni od doręczenia orzeczenia wraz z uzasadnieniem", pewne: true };
-/** Opłata od odwołania wg szczebla (komentarz prawniczy — kwoty do weryfikacji w aktualnym RD). */
+/** Kaucja od odwołania od orzeczeń dyscyplinarnych wg szczebla — 2.1.21: zweryfikowane w RD PZPN art. 145 § 1 (kluby). */
 export function oplataOdwolania(poziom: number): { kwota: number } & Zrodlo {
   const kwota = poziom <= 1 ? 2000 : poziom === 2 ? 1000 : poziom === 3 ? 750 : poziom === 4 ? 500 : 150;
-  return { kwota, zrodlo: "Komentarz do RD PZPN (prawopilkinoznej.pl): Ekstraklasa 2000, I liga 1000, II liga 750, III liga 500, IV liga i niżej 150 zł — do weryfikacji", pewne: false };
+  return { kwota, zrodlo: "RD PZPN art. 145 § 1 pkt 1–4 i 7: Ekstraklasa 2000, I liga 1000, II liga 750, III liga 500, pozostałe kluby 150 zł; zwrot tylko przy uwzględnieniu w całości (§ 3)", pewne: true };
 }
 /** Kara pieniężna za zachowanie kibiców / wykroczenia klubu — MODEL GRY, nie przepis: RD PZPN nie ma tabeli kar według
  *  szczebla (kary pieniężne bez widełek, poza wyjątkami, np. art. 67 — min. 5 000 zł). Skala zgodna z engine/bezpieczenstwo.ts. */

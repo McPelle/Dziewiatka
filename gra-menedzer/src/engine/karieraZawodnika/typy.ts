@@ -67,6 +67,8 @@ export interface MeczZawodnika {
   nota: number | null;         // 1–10 (null = nie zagrał)
   opisNoty?: string;
   /** 2.0.3: mecz rozegrany „z oczu zawodnika” — podsumowanie decyzji (rozliczonych przez silnik meczu na żywo) */
+  /** P44 (2.1.22): pełne statystyki meczu obu drużyn [gospodarz, gość] — z silnika (symulacja i mecz na żywo) */
+  staty?: import("../statystykiMeczu").StatyMeczu;
   zOczu?: { decyzje: number; udane: number; auto: number; lista: { min: string; rodzaj: string; szansa: number; sukces: boolean; efekt: string }[] };
 }
 
@@ -120,6 +122,8 @@ export interface RaportDnia {
   wywiad?: { kto: string; mowca: string; tekst: string }[];
   media?: { kto: string; mowca: string; tekst: string }[];
   fizjo?: { kto: string; mowca: string; tekst: string }[];
+  /** P113 (2.1.18): w pierwszym dniu tygodnia — podsumowanie minionego tygodnia („Mój tydzień”) */
+  tydzien?: import("./tydzien").RaportTygodniaZawodnika;
 }
 
 export interface UmowaZawodnika {
@@ -167,4 +171,7 @@ export interface StanKarieryZawodnika {
   poziomy?: Record<number, number>;
   /** 2.0.0: sezony bez oferty w obecnej lidze (weteran schodzi niżej) */
   zejscia?: { sezon: number; z: string; do: string }[];
+  /** P113 (2.1.18): licznik bieżącego tygodnia i raporty „Mój tydzień” (karieraZawodnika/tydzien.ts; stare zapisy bez pól) */
+  tydz?: import("./tydzien").LicznikTygodniaZawodnika;
+  raportyTyg?: import("./tydzien").RaportTygodniaZawodnika[];
 }

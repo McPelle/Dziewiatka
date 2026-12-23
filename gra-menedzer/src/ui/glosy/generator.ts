@@ -164,7 +164,7 @@ export interface Wypowiedz {
   dsp: ParametryDsp;
   wymowa: OpcjeWymowy;
 }
-export interface Emocje { emocje?: number; intonacja?: { ton?: number; tempo?: number } }
+export interface Emocje { emocje?: number; intonacja?: { ton?: number; tempo?: number }; /** 2.1.18: nagłośnienie spikera wg szczebla — pełne (głośniki stadionu), skromne (kilka głośników), megafon (klasa C) */ naglosnienie?: "pelne" | "skromne" | "megafon" }
 
 /** Profil osoby + rola + emocje → parametry syntezy i przetwarzania jednej wypowiedzi. */
 export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje = {}): Wypowiedz {
@@ -177,7 +177,11 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
       tempo *= 1.07 + pobudz * 0.12; intonacja *= 1.25 + pobudz * 0.55; ekspresja = Math.min(0.68, ekspresja + 0.06 + pobudz * 0.08);
       f0 *= 1 + pobudz * 0.32; krzyk = pobudz > 0.5 ? (pobudz - 0.4) * 1.1 : 0; przeciaganie = pobudz > 0.85 ? 0.6 : 0; akustyka = "studio"; poziomDb = -18 + pobudz * 3; break;
     case "spiker": // stadionowy: wolno, dobitnie, nagłośnienie i pogłos trybun
-      tempo *= 0.9; intonacja *= 1.1; f0 *= 1.06 + pobudz * 0.1; krzyk = 0.15 + pobudz * 0.2; przeciaganie = 0.2 + pobudz * 0.3; akustyka = "stadion"; poziomDb = -17; break;
+      tempo *= 0.9; intonacja *= 1.1; f0 *= 1.06 + pobudz * 0.1; krzyk = 0.15 + pobudz * 0.2; przeciaganie = 0.2 + pobudz * 0.3; akustyka = "stadion"; poziomDb = -17;
+      // 2.1.18: megafon (klasa C) — istniejący filtr pasmowy 320–3400 Hz („telefon”), mocniej i bez pogłosu trybun; skromne głośniki — ciszej
+      if (e.naglosnienie === "megafon") { akustyka = "telefon"; krzyk = Math.min(1, krzyk + 0.25); poziomDb = -15; }
+      else if (e.naglosnienie === "skromne") poziomDb = -20;
+      break;
     case "dziennikarz": case "narrator": case "tlumacz": // neutralnie, czysto
       intonacja *= 0.95; akustyka = "studio"; break;
     case "kibice": // chóralnie: monotonnie, głośno, wiele gardeł
@@ -214,5 +218,5 @@ export function parametryWebSpeech(p: ProfilGlosu, rola: RolaGlosu, e: Emocje = 
   // Web Speech: pitch 0–2 (1 = naturalna); ~1 oktawa na jednostkę
   const pitch = zakres(1 + Math.log2(f0 / bazowe) * 0.9 + (w.dsp.formant - 1) * 0.8, 0.3, 1.9);
   const rate = zakres(1 / w.skale[1], 0.6, 1.6);
-  return { pitch, rate, volume: 1 };
+  return { pitch, rate, volume: rola === "spiker" && e.naglosnienie === "megafon" ? 0.8 : rola === "spiker" && e.naglosnienie === "skromne" ? 0.9 : 1 };
 }

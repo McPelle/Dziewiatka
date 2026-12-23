@@ -4,6 +4,8 @@
 //
 // Liczebności (główni na kolegium) są modelem gry — realnie ZPN ma kilkaset sędziów; w grze trzymamy tylu,
 // ilu potrzeba do sensownej rotacji obsad i rankingu awansów/spadków (kilkaset osób na województwo, mało danych w zapisie).
+import { odswiezIndeks, zajetaWSwiecie, zajmijWSwiecie } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { haszDna, zajeteDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
@@ -52,8 +54,8 @@ type Z = { kadraSedziow?: KadraSedziow; trenerDna?: number; sciezka?: string };
 // Ziarno kadry: ścieżka świata i klub gracza — BEZ nazwiska trenera (sesja 6, 23.12): ta sama kariera menedżera i zawodnika
 // w tym samym świecie musi mieć tę samą kadrę sędziów (jeden organizm, 4 kariery 1:1). Zapisane kadry zachowują swoje ziarno.
 function ziarnoKariery(s: StanGry): number {
-  const z = s as unknown as Z;
-  return haszDna(`sedziowie:${z.sciezka ?? ""}:${s.mojKlub}`);
+  const z = s as unknown as Z & { trener?: string; trenerSeed?: string };
+  return haszDna(`sedziowie:${z.sciezka ?? ""}:${s.mojKlub}`); // kadra sędziów świata — bez nazwiska trenera (ten sam świat sędziów w karierze menedżera i zawodnika); ziarno zapisywane raz — zapisy bez zmian
 }
 
 /** Kadra sędziowska świata gry (tworzona przy pierwszym użyciu; po zmianie województwa — nowa). */
@@ -97,8 +99,10 @@ function nowySedzia(s: StanGry, k: KadraSedziow, klasa: KlasaSedziego, rola: "gl
   const plec: "M" | "K" = los.szansa(klasa === "B" || klasa === "A" ? 0.07 : 0.04) ? "K" : "M";
   const miasto = okreg;
   let o = nowaOsoba(los, `sedzia:${k.zpn}:${nr}`, { rokUr, plec, woj: zpn.woj, miasto });
-  for (let i = 0; i < 12 && zaj.has(`${o.imie} ${o.nazwisko}`); i++) o = nowaOsoba(los, `sedzia:${k.zpn}:${nr}:${i}`, { rokUr, plec, woj: zpn.woj, miasto });
-  zaj.add(`${o.imie} ${o.nazwisko}`);
+  // unikalne w kolegium i w całym świecie gry (osobyGenerowane/indeks — trenerzy, zawodnicy, ludzie świata…)
+  for (let i = 0; i < 40 && (zaj.has(`${o.imie} ${o.nazwisko}`) || zajetaWSwiecie(s, o.imie, o.nazwisko)); i++) o = nowaOsoba(los, `sedzia:${k.zpn}:${nr}:${i}`, { rokUr, plec, woj: zpn.woj, miasto });
+  if (zaj.has(`${o.imie} ${o.nazwisko}`) || zajetaWSwiecie(s, o.imie, o.nazwisko)) { const w = wolneImieWSwiecie(s, `sedzia:${k.zpn}:${nr}`, { imie: o.imie, nazwisko: o.nazwisko, plec }); if (w) o = { ...o, ...w }; } // pule wyczerpane
+  zaj.add(`${o.imie} ${o.nazwisko}`); zajmijWSwiecie(s, o.imie, o.nazwisko);
   let dna = haszDna(`sedzia:${k.ziarno}:${k.zpn}:${nr}`);
   while (dnaZaj.has(dna)) dna = (dna + 0x9e3779b9) >>> 0;
   dnaZaj.add(dna);
@@ -115,6 +119,7 @@ function nowySedzia(s: StanGry, k: KadraSedziow, klasa: KlasaSedziego, rola: "gl
 /** Uzupełnia braki w każdej klasie (start kariery: pełna kadra z dorobkiem; po sezonie: absolwenci kursu do klasy B
  *  i awanse wewnętrzne — braki w wyższych klasach łata kolegium, przesuwając najlepszych z klasy niżej). */
 export function uzupelnijKadre(s: StanGry, k: KadraSedziow, sezon: number, start: boolean): number {
+  odswiezIndeks(s); // unikalność w świecie: indeks z bieżącego stanu (determinizm — ta sama kariera, ta sama kadra)
   const zpn = daneZpnKadry(k);
   const okregi = zpn.okregi.length ? zpn.okregi : [zpn.mian];
   const zaj = zajete(k); const dnaZaj = zajeteDna(s); for (const o of Object.values(k.osoby)) dnaZaj.add(o.dna); // unikalne w całym świecie gry

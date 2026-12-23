@@ -81,6 +81,16 @@ function usePortret3d(o: OsobaTwarzy | null): { obraz: string | null; czeka: boo
   return { obraz, czeka };
 }
 const PONOWIENIA_3D = [15000, 45000, 120000, 300000];
+// 2.1.22 (sesja 2): rejestr DNA osób, których portret 3D jest już gotowy — ekran może poczekać (np. skład w menu pauzy),
+// zamiast pokazywać zastępczą sylwetkę. Słuchacze dostają znak przy każdym nowym gotowym portrecie.
+const gotowePortrety = new Set<number>();
+const sluchaczeGotowych = new Set<() => void>();
+function zglosPortretGotowy(dna: number) { const k = dna >>> 0; if (gotowePortrety.has(k)) return; gotowePortrety.add(k); setTimeout(() => sluchaczeGotowych.forEach((f) => f()), 0); } // po renderze, nie w trakcie
+/** czy portret 3D osoby o tym DNA już się wyrenderował (bez WebGL zawsze true — wtedy nie ma na co czekać) */
+export const portretGotowy = (dna: number) => !(portrety3d && webglDostepny()) || gotowePortrety.has(dna >>> 0);
+export function sluchajGotowychPortretow(f: () => void): () => void { sluchaczeGotowych.add(f); return () => { sluchaczeGotowych.delete(f); }; }
+/** DNA twarzy zawodnika — to samo, co dostaje TwarzZawodnika */
+export const dnaZawodnika = (z: Zawodnik) => z.dna ?? dnaOsoby("zawodnik", z.id);
 
 // Pula portretów: w wydaniu strony (scripts/build-strona.mjs) obrazy puli to osobne pliki assets/osadzone/*.webp pobierane
 // z sieci / pamięci service workera. Nieudane pobranie (GitHub Pages 429, brak sieci w PWA, pamięć wyczyszczona przez iOS)
@@ -146,6 +156,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, 
   if (foto?.cechy && dna != null) zapamietajOsobe({ ...osoba, dna: dna >>> 0, cechy: { ...(cechy ?? {}), ...foto.cechy }, nastroj: undefined, przezroczyste: undefined, stroj: undefined }); // model 3D: karnacja i włosy ze zdjęcia
   if (!zdjecie && !cechy?.wektor) zapamietajOsobe({ ...osoba, dna: dnaTwarzy(osoba), nastroj: undefined, przezroczyste: undefined });
   const p3d = usePortret3d(uzyj3d ? osoba : null), obraz3d = p3d.obraz;
+  if ((obraz3d || !uzyj3d || (!p3d.czeka && !obraz3d)) && dna != null) zglosPortretGotowy(dna); // 2.1.22 (sesja 2): menu pauzy czeka na portrety składu — bez sylwetek
   const czeka3d = uzyj3d && !obraz3d && p3d.czeka; // pierwszy portret 3D w drodze — sylwetka zamiast puli (nieudany render → pula jak dawniej)
   const h = hashNazwy(seed || "?");
   const lata = wiek ?? 18 + (h % 20);

@@ -61,6 +61,7 @@ export interface WarunkiUmowy {
   /** pierwszy sezon współpracy (dla jubileuszy i lojalności) */ odSezonu: number;
   /** sponsor nie przedłuży (np. po odmowie wpływu na skład) */ nieprzedluzy?: boolean;
   /** sponsor ograniczył świadczenia (niska satysfakcja) */ wstrzymanyBarter?: boolean;
+  /** 2.1.19 P81: ulga sponsoringowa sponsora (podstawa z ustawy, forma podatku, roczna oszczędność podatku) */ ulga?: { pkt: 1 | 3 | null; podatek: string; oszczednosc: number };
 }
 
 /** Oferta (z negocjacjami) — Sponsor gotowy do podpisu + stan rozmów. */
