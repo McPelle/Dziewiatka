@@ -4658,10 +4658,11 @@ async function sekcja100HalaSesja3() {
           wy.push(`${d}: komentator ${gk} goli, spiker ${sp} (gospodarze ${m.ga})`); }
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
+    const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
     { const H3 = await import("../../src/ui/futsalPlaza/hala3d"); const h = H3.zbudujHale({ nazwa: "Hala Sportowa", dl: 40, szer: 20, pojemnosc: 1500 }, false); const ak = h.grupa.userData.akustyka;
       const kodSt = czytaj("src/ui/futsalPlaza/stadionFP.ts");
-      ok(!!ak && ak.hala.dl > 40 && ak.hala.sz > 20 && ak.hala.wys >= 7 && ak.hala.wys <= 20 && ak.pojemnosc === h.miejsca && /akustyka: o\.dysc === "futsal" \? sub\?\.userData\.akustyka : undefined/.test(kodSt),
-        `akustyka z prawdziwej hali dla startZHali (sesja 7): wnętrze ${ak?.hala.dl} × ${ak?.hala.sz} × ${ak?.hala.wys} m, ${ak?.pojemnosc} miejsc; plaża — plener (bez akustyki hali)`); }
+      ok(!!ak && ak.hala.dl > 40 && ak.hala.sz > 20 && ak.hala.wys >= 7 && ak.hala.wys <= 20 && ak.pojemnosc === h.miejsca && /akustyka: sub\?\.userData\.akustyka/.test(kodSt) && (() => { const A3b = A3zb(); return typeof A3b?.plaza?.morze === "boolean" && !A3b.hala; })(),
+        `akustyka z prawdziwej hali dla startZHali (sesja 7): wnętrze ${ak?.hala.dl} × ${ak?.hala.sz} × ${ak?.hala.wys} m, ${ak?.pojemnosc} miejsc; plaża — plener (morze z tła areny, bez akustyki hali)`); }
   { // H6 (2.1.19): Ekstraklasa plażowa 2026 — prawdziwe kluby (kpzpn.pl, 18.08.2026), los ligi bez zmian
     const K = await import("../../src/engine/futsalPlaza/kluby2026"); const FL = await import("../../src/engine/futsalPlaza/liga"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = FL.ligaFP(s, "pEkstra", 2026, undefined);
     const nazwy = L.druzyny.map((d: any) => d.nazwa); const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L27 = FL.ligaFP(s2, "pEkstra", 2027, undefined);
@@ -4819,7 +4820,7 @@ async function sekcja100HalaSesja3() {
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
     const MZ = await import("../../src/engine/meczNaZywo"); ustawZiarno(42); const s0 = nowaGra("Laboratorium") as any; s0.mojKlub = s0.ligi[s0.ligi.length - 1].kluby[0]; const L = s0.ligi[0]; // świeży świat jak laboratorium sesji 4
-    let gole = 0, celne = 0, zolte = 0, czerw = 0, pos60 = 0; const N = 60;
+    let gole = 0, celne = 0, zolte = 0, czerw = 0, pos60 = 0; const N = 150; // 2.1.20: 150 meczów (przy 60 gole wahały się o ±0,4 — po korekcie EK 0,785: 60 → 2,18, 300 → 2,73)
     for (let i = 0; i < N; i++) { const k = L.terminarz[i % L.terminarz.length]; const [d, g] = k[Math.floor(i / L.terminarz.length) % k.length]; const sx = JSON.parse(JSON.stringify(s0));
       const m = cisza(() => MZ.rozpocznijMeczNaZywo(sx, d, g, { ziarno: 2100 + i })); cisza(() => MZ.dograjDoKonca(sx, m)); const st = m.staty;
       gole += m.gd + m.gg; celne += st.celne[0] + st.celne[1]; zolte += m.kartki.filter((x: any) => x.typ === "zolta").length; czerw += m.kartki.filter((x: any) => x.typ === "czerwona").length;

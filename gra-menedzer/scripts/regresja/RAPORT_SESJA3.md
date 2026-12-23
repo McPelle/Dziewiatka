@@ -919,3 +919,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Głosy neuronowe (glosy/) przygotowują kwestie w tle tylko dla 11 × 11. W hali pierwsza kwestia może zabrzmieć z opóźnieniem syntezy. Muzyka plażowa czeka na sesję 7.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Gole Ekstraklasy: mecz na żywo = symulowany (NA_ZYWO.korekta EK 0,86 → 0,785, KONTROLA 121)
+- **Zrobione:** Laboratorium EK po scaleniach: sim 2,82 / live 3,09 (przed scaleniem 2,83 / 3,14). korekta[0] 0,86 → 0,785 (proporcja 2,82 / 3,09). Po zmianie, 2 × 500 meczów na żywo (ziarna 42, 43): 2,75 i 2,76; symulacja 2,84 / 2,57 (średnio ok. 2,76 z wcześniejszymi 801 meczami: 2,82). Norma 2,75 ± 0,2 [E]. Żółte bez zmian (4,06 / 4,11 na żywo).
+- **Źródło:** Ekstraklasa 2018–2025 [E] (README laboratorium).
+- **Model gry:** korekta modelu minutowego (MODEL, mierzona symulatorem).
+- **Ryzyka:** Mecz gracza w tle (model na żywo) też strzela mniej — tak samo jak mecz symulowany.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

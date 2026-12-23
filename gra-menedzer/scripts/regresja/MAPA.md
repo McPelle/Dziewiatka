@@ -1012,6 +1012,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 118 | Dźwięk meczu w hali: wymiary i pojemność prawdziwej hali dla pogłosu (startZHali sesji 7) [łańcuch: hala3d.userData.akustyka → stadionFP.akustyka → startZHali] | `parytet-trybow (100)` [łańcuch] |
 | 119 | Mecz w hali i na plaży w nowej scenie 3D: prawdziwa hala / arena gospodarza, minuty z silnika hali, wynik = liga; przycisk „Obejrzyj mecz w 3D” [łańcuch: ostatniMeczFP → scenaMeczuFP → MeczGrany3D (mostFP) → stadionFP] | `parytet-trybow (100)` [łańcuch] |
 | 120 | Dźwięk meczu 3D w hali i na plaży: trybuny wg szczebla, pogłos prawdziwej hali, komentator i spiker z relacji meczu [łańcuch: stadionFP.akustyka → startDzwiekuFP → dzwiekMeczu; minutaFP → wypowiedziMinutyFP → mow] | `parytet-trybow (100)` [łańcuch] |
+| 121 | Ekstraklasa: mecz na żywo strzelał 3,09 gola wobec 2,82 w symulacji — korekta modelu minutowego wyrównana (2,75 / 2,76 na żywo, sim 2,76) [łańcuch: modelWyniku.NA_ZYWO.korekta → meczNaZywo.tempoGoli] | `parytet-trybow (74)` [łańcuch] |
 
 ## 2.1.22 (sesja 2 — w przygotowaniu)
 
