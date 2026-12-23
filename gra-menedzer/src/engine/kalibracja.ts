@@ -103,14 +103,14 @@ export const KALIBRACJA: KalibracjaSilnika = {
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
   kartki: {
     zolteBaza: 0.16,
-    zolteSzczebla: [1.35, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85],
+    zolteSzczebla: [1.13, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // Ekstraklasa: 3,97 żółtej/mecz — oficjalnie 2025/26 (ekstraklasa.org, 1215 ÷ 306), sesja 6
     czerwonaBezposrednia: 0.0045,
     drugaZolta: 0.03,
     czerwoneSzczebla: [1, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {
-    zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
+    zolteSzczebla: [1.2, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98], // Ekstraklasa: jak symulacja — 3,97 (2025/26), sesja 6
     czerwonaNaMinute: 0.0003,
     ostroznoscPoZoltej: 0.25,
   },

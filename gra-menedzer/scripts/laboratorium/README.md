@@ -85,3 +85,35 @@ Wiersz „OVR ligi po kolejnych sezonach” pokazuje średnią „szesnastki” 
   zmiany przychodów (`SPONSOR_SEZON`, `PRAWA_TV`, bilety) wpędziłoby kluby AI w długi i kary punktowe PZPN
   (`karyFinansowe`) — to zadanie na osobną kalibrację ekonomii.
 - Krótkie przebiegi (1–2 sezony) mają duży szum w metrykach tabel — porównuj średnie z kilku ziaren (`--ziarno`).
+
+## Kartki w Ekstraklasie — jeden wzorzec (sesja 6, 23.12)
+
+Decyzja koordynatora: jeden wzorzec dla laboratorium silnika i laboratorium 3D. Jest nim najnowszy pełny sezon ze sprawdzalnym źródłem.
+
+**Źródło:** PKO BP Ekstraklasa 2025/26, ekstraklasa.org, statystyki drużynowe (`?tab=team&season=2025-2026&ranking=druzynowe-zolte-kartki` i `...czerwone-kartki`).
+
+| Sezon | Żółte (18 klubów) | Na mecz (306) | Czerwone | Na mecz |
+|---|---|---|---|---|
+| 2025/26 | 1215 | 3,97 | 44 | 0,14 |
+| 2024/25 | 1175 | 3,84 | 53 | 0,17 |
+
+**Kalibracja** `engine/kalibracja.ts`, tylko indeks Ekstraklasy:
+- `kartki.zolteSzczebla[0]`: 1,35 → 1,13;
+- `kartkiNaZywo.zolteSzczebla[0]`: 1,42 → 1,20.
+
+**Wynik** (3000 meczów symulacji i 600 na żywo, ziarno 7):
+
+| Miara | Symulacja | Na żywo |
+|---|---|---|
+| żółte | 3,88 | 3,99 |
+| czerwone | 0,20 | 0,19 |
+| gole | 2,78 | 2,75 |
+| karne | — | 0,27 |
+
+Strażnik w parytecie (kolejki z terminarza na świeżym świecie, bez kumulacji sezonu): symulacja 3,90, na żywo 3,60 — oba w paśmie.
+
+Mecz 3D odgrywa sekwencje meczu na żywo, więc ma te same kartki.
+
+**Strażnik:** parytet 197 — symulacja i na żywo w paśmie 3,97 ± 0,4 i zgodne ze sobą (±15%).
+
+**Luka:** wzorce niższych szczebli ([SZ], np. I liga 4,6) są szacunkiem i wypadają wyżej niż oficjalna Ekstraklasa. Do weryfikacji z 1liga.org i 2liga.pl.

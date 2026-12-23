@@ -3784,15 +3784,20 @@ async function sekcja197SedziowieSklad() {
   // kartki: jeden mechanizm — symulacja i mecz na żywo dają tę samą średnią, w normie laboratorium kalibracji ([E] Ekstraklasa 2018–2025)
   {
     const ME = await import("../../src/engine/mecz"); const SZ = await import("../../src/engine/sezon"); const WZ = await import("../laboratorium/wzorce");
-    // każdy blok 9 meczów na świeżym świecie (bez kumulacji zmęczenia, kartek i pauz — jak odnowa w laboratorium)
-    const baza = swiatM6(); const l1 = baza.ligi.find((l) => l.poziom === 1)!; const kl = l1.kluby.filter((k) => k !== baza.mojKlub && k !== klonS6(baza).mojKlub);
-    let zs = 0, ns = 0, zl = 0, nl = 0, sk = klonS6(baza);
-    const dr = (id: string) => ({ klubId: id, sklad: ME.autoSklad(sk, id, SZ.formacjaAI(id)), formacja: SZ.formacjaAI(id), nastawienie: "zrownowazone" as const });
-    for (let i = 0; i < 360; i++) { if (i % 9 === 0) sk = klonS6(baza); const a = kl[i % kl.length], b = kl[(i * 7 + 3) % kl.length]; if (a === b) continue; const w = ME.zagrajMecz(sk, dr(a), dr(b), true); zs += (w.zdarzenia ?? []).filter((z) => z.typ === "zolta").length; ns++; }
-    for (let i = 0; i < 135; i++) { if (i % 9 === 0) sk = klonS6(baza); const a = kl[i % kl.length], b = kl[(i * 5 + 1) % kl.length]; if (a === b) continue; const m = ML.rozpocznijMeczNaZywo(sk, a, b); m.tlo = true; let k = 0; while (!m.koniec && k++ < 200) ML.krokMinuty(sk, m); zl += m.kartki.filter((x) => x.typ === "zolta").length; nl++; }
+    // pary z terminarza Ekstraklasy, każda kolejka na świeżym świecie (bez kumulacji zmęczenia, kartek i pauz — jak odnowa w laboratorium)
+    const baza = swiatM6(); const l1 = baza.ligi.find((l) => l.poziom === 1)!;
+    let zs = 0, ns = 0, zl = 0, nl = 0;
+    for (let kol = 0; kol < 34 && (ns < 600 || nl < 270); kol++) {
+      const sk = klonS6(baza); const pary = l1.terminarz[kol % l1.terminarz.length].filter(([a, b]) => a !== "PAUZA" && b !== "PAUZA");
+      const dr = (id: string) => ({ klubId: id, sklad: ME.autoSklad(sk, id, SZ.formacjaAI(id)), formacja: SZ.formacjaAI(id), nastawienie: "zrownowazone" as const });
+      for (const [a, b] of pary) {
+        if (ns < 600) { const w = ME.zagrajMecz(klonS6(sk), dr(a), dr(b), true); zs += (w.zdarzenia ?? []).filter((z) => z.typ === "zolta").length; ns++; }
+        if (nl < 270) { const m = ML.rozpocznijMeczNaZywo(sk, a, b); m.tlo = true; let k = 0; while (!m.koniec && k++ < 200) ML.krokMinuty(sk, m); zl += m.kartki.filter((x) => x.typ === "zolta").length; nl++; }
+      }
+    }
     const ref = WZ.wzorce(1).zolteNaMecz!; const sym = zs / ns, zyw = zl / nl;
-    console.log(`   żółte w Ekstraklasie: symulacja ${sym.toFixed(2)} (${ns}), na żywo ${zyw.toFixed(2)} (${nl}); wzorzec [E] ${ref.wartosc} ± ${ref.tol}`);
-    ok(Math.abs(sym - ref.wartosc) <= ref.tol && Math.abs(zyw - ref.wartosc) <= ref.tol && Math.abs(sym - zyw) / sym <= 0.15, "żółte kartki: symulacja i mecz na żywo zgodne (±15%) i w normie Ekstraklasy z laboratorium kalibracji");
+    console.log(`   żółte w Ekstraklasie: symulacja ${sym.toFixed(2)} (${ns}), na żywo ${zyw.toFixed(2)} (${nl}); wzorzec ${ref.zrodlo} ${ref.wartosc} ± ${ref.tol}`);
+    ok(Math.abs(sym - ref.wartosc) <= ref.tol && Math.abs(zyw - ref.wartosc) <= ref.tol && Math.abs(sym - zyw) / sym <= 0.15, "żółte kartki: symulacja i mecz na żywo (= 3D) zgodne (±15%) i w paśmie oficjalnej Ekstraklasy 2025/26: 3,97 ± 0,4 (ekstraklasa.org)");
   }
   ok(SD.roleNaBoisku({ techniczny: false } as never).join() === "S,A1,A2" && SD.roleNaBoisku({ techniczny: true } as never).join() === "S,A1,A2,T", "na boisku: sędzia i 2 asystentów (+ techniczny); VAR/AVAR poza boiskiem");
   ok(!/Math\.random|karieraZawodnika|kzStan|trybKariery/.test(kodSD6()), "moduł bez Math.random i bez wiedzy o trybie kariery");
