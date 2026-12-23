@@ -126,6 +126,70 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.25
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kibice: kluby AI płacą w meczach świata kary za pirotechnikę w oprawach i akcje kibiców, z tych samych reguł co w meczu gracza… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+| 2 | Umowy: kluby AI dają premie za gole i mecze według tej samej reguły co oczekiwania zawodnika wobec gracza… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1` |
+
+## 2.1.24
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Budżet: plan obiektu klubów AI nie schodzi poniżej budżetu murawy (ten sam co w module murawy gracza) — obiekt gminny i małe trybuny nie tanieją murawy… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+| 2 | Budżet: właściciel klubu gracza widzi rzeczywisty rachunek sztabu z gry (jak pensje), nie tylko plan… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 4` |
+
+## 2.1.23
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Budżet: dopłata właściciela klubu gracza liczona z tej samej luki co u klubów AI — sztab nie jest już liczony dwa razy… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+
+## 2.1.22
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Rotacja w tygodniu z dwoma meczami (liga + puchar / UEFA): odpoczywają zmęczeni z XI, plan ok. 60 minut — kluby AI i asystent gracza tak samo… | `parytet-trybow (92)` [łańcuch] |
+| 2 | Ochrona przed pauzą za kartki: zawodnik o krok od pauzy (RD PZPN art. 58 § 1) odpoczywa przed derbami / ważnym meczem… | `parytet-trybow (92)` [łańcuch] |
+| 3 | Okienka zmian: każda drużyna (gracz i AI) ≤ limit zmian w ≤ 3 przerwach, przerwa w połowie się nie liczy; protokół wstrząśnień wspólny… | `parytet-trybow (92)` [łańcuch] |
+| 4 | Trener AI gra na czas wg charakteru (Przepis 12.3 — żółta za opóźnianie, Przepis 7.3 — doliczony) z tym samym efektem co instrukcja gracza… | `parytet-trybow (92)` [łańcuch] |
+| 5 | Styl klubu budowany latami: zarząd i kibice oczekują stylu, akademia szlifuje umiejętności stylu, trener spoza stylu ma krótszą cierpliwość… | `parytet-trybow (92)` [łańcuch] |
+| 6 | Rynek AI wg potrzeb taktycznych: kupno i wolni na brakującą rolę w formacji; klub postaci w karierze zawodnika też kupuje… | `parytet-trybow (92)` [łańcuch] |
+
+## 2.1.20
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Wskaźnik kosztów kadry UEFA za rok kalendarzowy do 31 grudnia, amortyzacja kart przez kontrakt, wynik na zbyciu z 3 lat, siatka kar UEFA — każdy polski klub w pucharach… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Lista A/B w pucharach: szkolenie lokalne z historii kariery (bez względu na obywatelstwo), lista B po 2 latach w klubie, zimą maks. 3 nowe nazwiska, te same zgłoszenia dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Licencja na awans: oświetlenie, podgrzewana murawa i monitoring obok pojemności — ta sama ocena dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Zmiana właściciela: sprzedaż klubu nowemu inwestorowi (szybki awans albo oszczędności), zgłoszenie do komisji licencyjnej, reakcja kibiców… | `parytet-trybow (85)` [łańcuch] |
+| 5 | Klubowe Mistrzostwa Świata FIFA co 4 lata — ogłoszenie 12 klubów z Europy (mistrzowie Ligi Mistrzów i ranking)… | `parytet-trybow (85)` [łańcuch] |
+| 6 | Karta umowy: składka zdrowotna w rozbiciu wynagrodzenia (9%, przy działalności 4,9%)… | `parytet-trybow (85)` [łańcuch] |
+| 7 | Sponsorzy nie grożą klauzulą etyczną po szkoleniu z uczciwości ani po aferze na stadionie rywala — tylko po aferach własnego klubu… | `parytet-trybow (85)` [łańcuch] |
+
+## 2.1.19
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Zakaz rejestracji obejmuje każdą drogę pozyskania zawodnika przez kluby AI (wolni, wypożyczenia, zakupy, zagranica, powroty weteranów) i oferty w karierze zawodnika… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Ratunek zadłużonego klubu (samorząd, właściciel, inwestor) — jeden model dla każdego klubu, także klubu gracza… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Upadłość klubu w karierze menedżera: syndyk wypowiada umowę trenera (Kodeks pracy art. 41[1], 36), trener od razu wolny i z ofertami… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Premie w umowie: za punkt w meczu z udziałem zawodnika (nowe), za gola, występ, awans, utrzymanie — płaci każdy klub, z księgi… | `parytet-trybow (85)` [łańcuch] |
+| 5 | Forma umowy (o pracę, zlecenie, działalność) i licencja na wizerunek jako osobna część wynagrodzenia; karta umowy pokazuje brutto, ZUS, PIT i netto… | `parytet-trybow (85)` [łańcuch] |
+| 6 | Raport transferowy sezonu: wydatki, wpływy, saldo, porównanie z ligą, zwrot z inwestycji, odsprzedaż wychowanków (każdy klub, obie kariery)… | `parytet-trybow (85)` [łańcuch] |
+| 7 | Tester ekonomii (ekonomia-rownowaga/tester.ts): po zwolnieniu przejmuje klub poprawnie (lista id klubów)… | `parytet-trybow (85)` [łańcuch] |
+
+## 2.1.18
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Długi wobec zawodników (każdy klub — gracz i AI): wezwanie z 10-dniowym terminem po 30 dniach zwłoki, decyzja izby, 45 dni na zapłatę, potem zakaz rejestracji nowych zawodników do spłaty (najdłużej 3 pełne okresy); spłata zdejmuje zakaz od razu (RSTP FIFA 12bis/24)… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Nadzór finansowy licencji w sezonie (Ekstraklasa–3. Liga, gracz i AI): 30 września — punkty ujemne za przeterminowane zaległości i nadzór; raport kwartalny z ≥ 2 miesiącami zaległości → zakaz transferów do końca sezonu licencyjnego (PLE 12.19–12.20)… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Niewypłacalność krok po kroku: > 3 miesiące opóźnienia → 30 dni na wniosek → restrukturyzacja (zakaz rejestracji wstrzymany) → układ do spłaty w 12 miesięcy → wykonany albo upadłość likwidacyjna i wycofanie drużyny (prawo upadłościowe/restrukturyzacyjne, PLE 4.3.4–4.3.8)… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Ekonomia w długiej grze: 10 sezonów w karierze menedżera i zawodnika — inflacja płac, finanse klubów AI, bez masowych upadłości i bez nieograniczonych pieniędzy… | `ekonomia-rownowaga/dziesiecSezonow.ts --sezony 3 --kariery m` i `--kariery z` (wszystkie.sh; pełne 10 sezonów ręcznie — README) |
+
 ## 1.0 (09.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
@@ -987,6 +1051,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 16 | Komentarz: na każdym meczu duet — sprawozdawca i ekspert (wymyśleni Polacy, stałe DNA i charakter), rozmowa, napisy z oznaczeniem mówiącego, dwa profile głosu… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
 | 17 | Komentarz: profile transmisji (lokalna, regionalna, rezerwy, liga zawodowa, puchar wojewódzki i krajowy, UEFA, kadra, młodzież, hala, plaża); komentatorzy wg szczebla z nazwy ligi i struktury województwa… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
 | 18 | Rezerwy: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu i schodzi do rezerw jak inni z góry (zasada klubu); oba tryby… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
+| 1 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
+| 2 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
+| 3 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
+| 4 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
+| 5 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
+| 6 | 2.1.18: współczynniki UEFA z wyników gry wg Annex D (D.7 obcięcie, D.8 równe współczynniki — rozstawienia, ranking federacji → miejsca), faza ligowa zawsze 36; futsal — kryteria tabeli Futsal Ekstraklasy art. 5; plaża — punkty 3/2/1/0 (dogrywka, karne) i kryteria PZPN 2026 art. 8… | `parytet-trybow (80)`, `puchary-europejskie` [łańcuch] |
 
 ## 2.1.16 (20.12.2026)
 

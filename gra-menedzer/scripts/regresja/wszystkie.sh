@@ -64,6 +64,8 @@ oprawa-tv/tester.ts
 oprawa-kadr/tester.ts
 nowy-sezon/tester-sezony-nowe-kluby.ts --woj opolskie,małopolskie --sezony 2
 nowy-sezon/tester-odnowa-puli.ts
+ekonomia-rownowaga/dziesiecSezonow.ts --sezony 3 --kariery m
+ekonomia-rownowaga/dziesiecSezonow.ts --sezony 3 --kariery z
 silnik-ruchu/tester.ts
 mecz-aaa/tester.ts
 dodatkowy-realizm/tester.ts

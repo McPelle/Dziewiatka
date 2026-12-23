@@ -39,7 +39,7 @@ reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „H
 ## Czerwona kartka drużyny (2.1.16, model gry)
 - Przepisy FIFA: w futsalu drużyna gra w osłabieniu 2 minuty albo do straconego gola; w piłce plażowej zawodnik wykluczony może być zastąpiony po 2 minutach.
 - Model: szansa na czerwoną drużyny w meczu (CZERWONA_FP.szansa), tempo goli rywala w przewadze ×2,5 przez 2 minuty meczu (futsal 40 min, plaża 36 min); w futsalu najwyżej 1 gol w przewadze.
-- Osobny los (losFP "czerwona") — podstawowe wyniki bez zmian; na plaży dalej bez remisów.
+- Osobny los (losFP "czerwona") — podstawowe wyniki bez zmian; na plaży dalej bez remisów (dogrywka / karne — P136).
 
 ## Faule akumulowane i 4 sekundy — futsal (2.1.17, model gry)
 - Przepisy FIFA (futsal): 5 fauli drużyny na połowę bez kary; od 6. faulu rywal wykonuje rzut z drugiego punktu karnego (10 m) bez muru. Przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala.
@@ -520,6 +520,18 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
   - piłkę (Przepis 2), podłoże i kamery (TV i niska jak N4 01:38).
 - Odbicie piłki od parkietu e = √(h₂/h₁) = 0,535 wynika z badania z Przepisu 2 futsalu (z 2 m odbija się na 50–65 cm). Podłoże plaży (odbicie 0,2, toczenie 0,35) to MODEL, bo przepisy nie podają liczb.
 - Bez DOM (testy w Node) arena nie buduje drzew ani band LED, bo to płótna; obraz w przeglądarce się nie zmienia.
+
+## Tabele i punktacja (2.1.18 — P121, P136; KROK 0)
+- **Futsal** — Regulamin Rozgrywek o Mistrzostwo Futsal Ekstraklasy na sezon 2024/25 i lata następne (Futsal Ekstraklasa sp. z o.o.,
+  tekst jednolity 28.08.2024), art. 4 (3/1/0) i art. 5.2–5.4: przy równej liczbie punktów — punkty i bilans w meczach między
+  drużynami (przy więcej niż dwóch także bramki w tych meczach), potem bilans i bramki całego cyklu, zwycięstwa, zwycięstwa na
+  wyjeździe, losowanie Komisji Ligi; w trakcie sezonu mecze bezpośrednie liczą się tylko po rozegraniu wszystkich meczów między
+  drużynami (5.3–5.4). I i II liga futsalu, ligi ZPN — te same kryteria (model: regulaminów tych lig nie sprawdzono).
+- **Plaża** — Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026), art. 8: zwycięstwo 3 pkt,
+  po dogrywce 2, po rzutach karnych 1, porażka 0; przy równej liczbie punktów — dwie drużyny: wynik meczu bezpośredniego, więcej:
+  punkty i bilans w meczach między nimi, bilans i bramki całego cyklu; dalej losowanie Komisji Technicznej Turnieju. Model: przed
+  meczem bezpośrednim (tabela w trakcie) — bilans i bramki całego cyklu; dogrywka 3 min, seria karnych po 3 strzały i dalej do
+  skutku (`DOGRYWKA_PLAZA`). Losowanie: deterministyczne (`tabelaLosowanie.losTabeli`, sezon + liga + drużyna).
 
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).

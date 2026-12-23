@@ -7,6 +7,7 @@
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
 import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
+import { EFEKT_GRY_NA_CZAS, KARTKI_GRY_NA_CZAS, graNaCzasAI } from "./aiKlubu/graNaCzas"; // 2.1.22 P36 (lekki moduł)
 import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { przemowaTrenera } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa w przerwie z generatora rozmów (oba tryby)
 import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
@@ -319,7 +320,9 @@ function sila(s: StanGry, z: ZespolLive) {
 function efektLive(s: StanGry, m: MeczLive, z: ZespolLive) {
   const xi = z.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean);
   const roz = z === m.dom ? m.gd - m.gg : m.gg - m.gd;
-  return efektTaktyki(s, z.klubId, xi, { prowadzimy: roz > 0 && !!s.taktyka.graNaCzas, koncowka: m.min >= 75 });
+  const e = efektTaktyki(s, z.klubId, xi, { prowadzimy: roz > 0 && !!s.taktyka.graNaCzas, koncowka: m.min >= 75 });
+  if (decydujeGracz(s, z.klubId) || !graNaCzasAI(charakterTrenera(s, z.klubId), roz, m.min)) return e; // P36 (2.1.22): trener AI gra na czas wg charakteru
+  const g = EFEKT_GRY_NA_CZAS; return { ...e, tempo: e.tempo * g.tempo, kartki: e.kartki * g.kartki, atak: e.atak * g.atak, przeciek: e.przeciek * g.przeciek };
 }
 const okrz = (m: MeczLive) => (m.okrzyk && m.okrzyk.do >= m.min ? m.okrzyk.typ : undefined);
 const KALIBRACJA = 1.15; // dopasowanie średniej goli do zwykłej symulacji (~3,9 na mecz)
@@ -764,7 +767,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     const faulTeraz = szansa(0.13 * mn * sL.faule * fRyw); let kartkaZaFaul = false;
     if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId, `${m.polowa}|${m.min}`); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
     if (!z.naBoisku.length) continue;
-    const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
+    const czasMn = decydujeGracz(s, z.klubId) ? (okr === "czas" ? KARTKI_GRY_NA_CZAS : 1) : graNaCzasAI(charakterTrenera(s, z.klubId), z === m.dom ? m.gd - m.gg : m.gg - m.gd, m.min) ? KARTKI_GRY_NA_CZAS : 1; // P36: Przepis 12.3 — AI tak samo jak okrzyk gracza
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
     // 2.1.10: charakter — średni mnożnik zawodników na boisku (jak suma szans indywidualnych w meczu w tle) i waga wyboru ukaranego
     const chMn = z.naBoisku.reduce((a, id) => a + (s.zawodnicy[id] ? mnoznikKartekCharakteru(s.zawodnicy[id]) * wplywStylu(s.zawodnicy[id]).kartki : 1), 0) / z.naBoisku.length * fRyw; // 2.1.11: + styl gry i faule wymuszane przez rywala

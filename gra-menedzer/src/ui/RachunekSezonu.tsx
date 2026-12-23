@@ -11,7 +11,7 @@ import { Sekcja } from "./komponenty";
 import type { StanGry } from "../engine/types";
 import { KATEGORIE, NAZWA_KATEGORII, type KategoriaKsiegi, type Sumy } from "../engine/ksiegaFinansow/typy";
 import { razem } from "../engine/ksiegaFinansow/ksiega";
-import { graWEuropie, progUefa, wskaznikZSum } from "../engine/ksiegaFinansow/uefaKosztyKadry";
+import { graWEuropie, progUefa, wskaznikRoku } from "../engine/ksiegaFinansow/uefaKosztyKadry";
 
 const netto = (sumy: Sumy, kat: KategoriaKsiegi) => (sumy[kat]?.[0] ?? 0) - (sumy[kat]?.[1] ?? 0); // [wpływy, wydatki ≥ 0]
 const znak = (n: number) => `${n > 0 ? "+" : ""}${kwotaSkrot(Math.round(n))}`;
@@ -79,7 +79,7 @@ export const RachunekSezonu = memo(function RachunekSezonu({ s }: { s: StanGry }
   })();
   if (!ks || !kk || !dane) return null;
   const { poprz, r, rp, przych, koszt } = dane;
-  const uefa = graWEuropie(s) ? wskaznikZSum(kk.sumy) : null;
+  const uefa = graWEuropie(s) ? wskaznikRoku(s, s.mojKlub) : null; // 2.1.20 P90: rok kalendarzowy, amortyzacja kart
   const prog = progUefa(s.sezon);
 
   return (
@@ -106,7 +106,7 @@ export const RachunekSezonu = memo(function RachunekSezonu({ s }: { s: StanGry }
         <>
           <TytulSekcji wKarcie tytul="Wskaźnik kosztów kadry UEFA" />
           <Text style={[st.maly, { marginTop: 2 }]}>
-            Płace, premie i transfery to <Text style={{ color: uefa.wskaznik > prog ? K.czerwony : uefa.wskaznik > prog - 10 ? K.akcent : K.zielony, fontWeight: "900" }}>{Math.round(uefa.wskaznik)}%</Text> przychodów (limit {prog}%).
+            Płace, premie i amortyzacja transferów za rok kalendarzowy to <Text style={{ color: uefa.wskaznik > prog ? K.czerwony : uefa.wskaznik > prog - 10 ? K.akcent : K.zielony, fontWeight: "900" }}>{Math.round(uefa.wskaznik)}%</Text> przychodów (limit {prog}%).
             {uefa.wskaznik > prog ? " Po sezonie grozi kara finansowa, a przy dużym przekroczeniu — mniej miejsc na liście A." : ""}
           </Text>
         </>

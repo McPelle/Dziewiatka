@@ -12,7 +12,8 @@ import { pensjaDla } from "../swiat";
 import { klubMatki } from "../rezerwyKlubu/matka";
 import { haszDna } from "../dna";
 import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, placeWyplacane, zaokrPlan } from "./budzet";
-import { narzutGracza } from "./rownowaga";
+import { narzutGracza, pokrycieSystemu } from "./rownowaga";
+import { kosztSztabuNaKolejke } from "../sztab";
 import { KADRA_MECZOWA_PREMII, PREMIA_ZWYCIESTWA_AMATOROW, klasaAmatorska } from "./stawki";
 import type { KodKosztu, StanEkonomii } from "./typy";
 import { ksieguj, wplac } from "../ksiegaFinansow/ksiega";
@@ -21,6 +22,19 @@ import type { KategoriaKsiegi } from "../ksiegaFinansow/typy";
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst } as StanGry["wiadomosci"][number]); };
 export const stanEkonomii = (s: StanGry): StanEkonomii => (s.ekonomia ??= { wersja: 1 });
+
+/** Nadwyżka ponad bufor idzie w inwestycje (zł na kolejkę) — wspólne dla klubów AI i klubu postaci w karierze zawodnika
+ *  (P92, 2.1.18: klubem zawodnika zarządza „AI”, więc ten sam hamulec akumulacji co u innych klubów). */
+export function hamulecNadwyzki(k: Klub, budzet: number): number {
+  let koszty = 0;
+  if (k.kasa > budzet) koszty += (k.kasa - budzet) * 0.03; // nadwyżka: inwestycje w obiekt, spłata pożyczek właścicielskich
+  // Audyt 2026 — hamulec akumulacji: kluby w Polsce nie trzymają na kontach połowy rocznego budżetu (sprawozdania finansowe
+  // spółek Ekstraklasy w KRS: środki pieniężne na koniec roku zwykle kilka–kilkanaście % przychodów; w klubach amatorskich
+  // niewykorzystaną dotację gminy trzeba zwrócić — ustawa o finansach publicznych, art. 251). Ponad ćwierć budżetu kasa
+  // idzie w premie, obiekt i młodzież (~3% nadwyżki na kolejkę ≈ 2/3 nadwyżki w sezonie; równowaga ok. 30% budżetu).
+  if (k.kasa > budzet * 0.25) koszty += (k.kasa - budzet * 0.25) * 0.03;
+  return koszty;
+}
 
 /** Jedna kolejka klubu AI: wpływy, koszty, pensje i dopłaty właściciela. `tv` = roczne prawa TV klubu. `bezMeczu` — kolejka
  *  dogrywana w tle bez meczu ligi gracza (wpływy z biletów szacowane z planu, bo mecz nie liczy bramki). */
@@ -39,12 +53,7 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   if (k.kasa < 0) doplata += Math.min(-k.kasa * 0.05, budzet * 0.01) * b.gotowosc; // spłata zaległości (raty od właściciela)
   if (k.kasa > budzet * 0.6) doplata = 0; else if (k.kasa > budzet * 0.3) doplata *= 0.4; // gruba poduszka — właściciel nie dokłada
   doplata = Math.min(doplata, b.limitDoplat / n);
-  if (k.kasa > budzet) koszty += (k.kasa - budzet) * 0.03; // nadwyżka: inwestycje w obiekt, spłata pożyczek właścicielskich
-  // Audyt 2026 — hamulec akumulacji: kluby w Polsce nie trzymają na kontach połowy rocznego budżetu (sprawozdania finansowe
-  // spółek Ekstraklasy w KRS: środki pieniężne na koniec roku zwykle kilka–kilkanaście % przychodów; w klubach amatorskich
-  // niewykorzystaną dotację gminy trzeba zwrócić — ustawa o finansach publicznych, art. 251). Ponad ćwierć budżetu kasa
-  // idzie w premie, obiekt i młodzież (~3% nadwyżki na kolejkę ≈ 2/3 nadwyżki w sezonie; równowaga ok. 30% budżetu).
-  if (k.kasa > budzet * 0.25) koszty += (k.kasa - budzet * 0.25) * 0.03;
+  koszty += hamulecNadwyzki(k, budzet);
   k.kasa += wplywy + doplata - koszty - place;
   // księga finansów (kluby ligi gracza): te same kategorie, co u gracza — porównanie gracz–AI
   if (s.ksiega?.kluby[k.id]) {
@@ -92,15 +101,21 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   const k = s.kluby[s.mojKlub];
   const b = budzetKlubu(s, k);
   const kolejek = kolejekKlubu(s, k);
-  const sztab = Object.values(k.sztab ?? {}).reduce((a, x) => a + ((x as { pensja?: number } | undefined)?.pensja ?? 0), 0) * kolejek;
   const umowy = (s.sponsorzy ?? []).filter((x) => x.sezonDo >= s.sezon).reduce((a, x) => a + x.wartosc, 0);
   // równowaga gracz–AI (rownowaga.ts): z planu tylko partnerzy spoza systemu umów (umowy sponsorskie gracza są w skali puli AI)
   // łatka 1.6: lokalnych partnerów spoza umów gracz dostaje też jako wydarzenia realiów (region.ts: lokalny sponsor z branży
   //   regionu, 70%; realia.ts: sponsor tytularny drużyny w klasach A–C, 30%) — w planie AI to ta sama pula sponsorów, więc plan
   //   gracza pomniejszamy o ich wartość oczekiwaną (wcześniej klasa A: +2 tys. zł sponsorów ponad AI przy budżecie ~45 tys.)
   const partnerzy = Math.round(Math.max(0, (b.partnerzyPozaUmowami ?? 0) - lokalniPartnerzyRealiow(k.poziom, !!klasaAmatorska(s.ligi[k.poziom - 1]?.nazwa))));
-  // potrzeby: płace + sztab + koszty pozapłacowe (narzut planu + systemy gry); źródła: plan + umowy
-  const potrzeby = placeWyplacane(s, k) * kolejek + sztab + b.kosztyPozaplacowe;
+  // potrzeby: płace + koszty pozapłacowe planu — TA SAMA luka co u klubu AI (rozliczKolejkeAI). Plan „sztab” już obejmuje sztab
+  // z gry (POKRYCIE: system gry ≈ pokrycie × plan, reszta to narzut) — dawne „+ sztab” liczyło sztab dwa razy i właściciel
+  // gracza dopłacał ok. 1,5–2× planu sztabu więcej niż właściciel klubu AI (3. Liga: +274 tys. przy sztabie 239 tys., 2.1.23)
+  // 2.1.24 (jeden mechanizm): sztab jak pensje — właściciel widzi RZECZYWISTY rachunek etatów z gry (sztab.ts: rdzeń, personel,
+  // sieć skautów), nie tylko plan. Obsada szczebla losuje się niezależnie od planu, więc u gracza bywała o 20–35% droższa niż
+  // „pokrycie × plan” (3. Liga: Moravia 276 tys. przy planie 212) i ta nadwyżka szła wyłącznie z kasy gracza; u AI plan = rachunek.
+  const sztabPlan = b.koszty.find((x) => x.kod === "sztab")?.kwota ?? 0;
+  const sztabPonadPlan = Math.max(0, kosztSztabuNaKolejke(s) * kolejek - pokrycieSystemu("sztab", sztabPlan, k.poziom));
+  const potrzeby = placeWyplacane(s, k) * kolejek + b.kosztyPozaplacowe + sztabPonadPlan;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
   // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
   //   — najwyżej UDZIAL_SEKCJI budżetu klubu-matki (rezerwy klubu z klasy A nie kosztują tyle, co pierwszy zespół)
@@ -158,16 +173,30 @@ export function karaZaDlug(s: StanGry, k: Klub): number {
   return d > 0.7 ? 9 : d > 0.4 ? 6 : d > 0.2 ? 3 : 0;
 }
 
-/** Przełom sezonów (przed karami PZPN): klauzule spadkowe w kontraktach AI i ratowanie zadłużonych klubów AI —
- *  gmina oddłuża klub, właściciel umarza pożyczki, nowy sponsor, sprzedaż zawodników. Zwraca liczbę uratowanych. */
+/** Przełom sezonów (przed karami PZPN): klauzule spadkowe w kontraktach AI i ratowanie zadłużonych klubów —
+ *  gmina oddłuża klub, właściciel umarza pożyczki, nowy sponsor. 2.1.19: ratunek to JEDEN model dla każdego klubu
+ *  (także klubu gracza w obu karierach): dług ≥ 12% rocznych przychodów, szansa wg typu właściciela i jego gotowości,
+ *  pokrycie 50–100% długu, los z hasza (klub, sezon) — bez losowania silnika. Opis: generatorFinansow/README.md.
+ *  Obniżki pensji po spadku: kluby AI tutaj; klub gracza — zapisami umów (kontrakty/zapisy: obnizkaPoSpadku). Zwraca liczbę uratowanych. */
+const NAZWA_RATUNKU: Record<string, string> = { samorzad: "Samorząd (właściciel klubu)", inwestor: "Inwestor", spolka: "Akcjonariusze spółki", stowarzyszenie: "Zarząd stowarzyszenia ze sponsorami" };
+/** 2.1.19: model ratunku (jeden dla każdego klubu): kwota pokrycia długu albo 0. Dług ≥ 12% rocznych przychodów planu;
+ *  szansa wg typu właściciela × gotowość; pokrycie 50–100%; los z hasza (klub, sezon). */
+export function ratunekKlubu(s: StanGry, k: Klub, b: { przychodyRazem: number; wlasciciel: string; gotowosc: number }): number {
+  if (k.kasa >= 0) return 0;
+  const dlug = -k.kasa; if (dlug / Math.max(1000, b.przychodyRazem) < 0.12) return 0;
+  const szansa = ({ samorzad: 0.55, inwestor: 0.45, spolka: 0.4, stowarzyszenie: 0.3 } as Record<string, number>)[b.wlasciciel] * (0.7 + 0.5 * b.gotowosc);
+  if ((haszDna(`ratunek:${k.id}:${s.sezon}`) % 10000) / 10000 >= szansa) return 0;
+  return Math.round(dlug * (0.5 + 0.5 * ((haszDna(`ratunek2:${k.id}:${s.sezon}`) % 1000) / 1000)));
+}
 export function przelomSezonuFinanse(s: StanGry): number {
   let ile = 0;
   for (const k of Object.values(s.kluby)) {
-    if (k.id === s.mojKlub || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
+    if (k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
+    const gracz = k.id === s.mojKlub;
     const typ = placeTypowe(s, k);
     const place = placeKlubu(s, k) * kolejekKlubu(s, k);
     // klauzula spadkowa / renegocjacja: kadra opłacana ponad stan szczebla (np. po spadku) — pensje schodzą ku stawkom ligi
-    if (place > typ * 1.45) {
+    if (!gracz && place > typ * 1.45) {
       for (const id of k.zawodnicy) {
         const z = s.zawodnicy[id]; if (!z) continue;
         const docel = pensjaDla(z.umiej, k.poziom) * 1.15;
@@ -175,14 +204,10 @@ export function przelomSezonuFinanse(s: StanGry): number {
       }
     }
     if (k.kasa >= 0) continue;
-    const b = budzetKlubu(s, k);
-    const dlug = -k.kasa, wzgl = dlug / Math.max(1000, b.przychodyRazem);
-    if (wzgl < 0.12) continue;
-    const szansa = { samorzad: 0.55, inwestor: 0.45, spolka: 0.4, stowarzyszenie: 0.3 }[b.wlasciciel] * (0.7 + 0.5 * b.gotowosc);
-    const los = (haszDna(`ratunek:${k.id}:${s.sezon}`) % 10000) / 10000;
-    if (los < szansa) {
-      const czesc = 0.5 + 0.5 * ((haszDna(`ratunek2:${k.id}:${s.sezon}`) % 1000) / 1000);
-      k.kasa += Math.round(dlug * czesc);
+    const kw = ratunekKlubu(s, k, budzetKlubu(s, k));
+    if (kw > 0) {
+      k.kasa += kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, kw, "wlasciciel");
+      if (gracz) wiad(s, `🏛️ ${NAZWA_RATUNKU[budzetKlubu(s, k).wlasciciel]} pokrywa część zadłużenia klubu (${zl(kw)}) — ten sam ratunek przysługuje każdemu klubowi w podobnej sytuacji.`);
       ile++;
     }
   }

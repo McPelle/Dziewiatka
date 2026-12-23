@@ -267,6 +267,7 @@ export interface Klub {
   numeryZastrzezone?: number[]; // numery zastrzeżone po legendach klubu (nie nadawane nowym zawodnikom)
   trybuny?: import("./projektTrybuny").Trybuna[]; // zaprojektowane i zbudowane trybuny (lokalizacja, krzesełka, kolory, wzór)
   trybunaImienia?: string; // trybuna/stadion nazwany po zasłużonej legendzie (duma, atmosfera)
+  stylKlubu?: Partial<Record<import("./generatorAkcji/trenerAI").StylTrenera, number>>; // 2.1.22 P40: pamięć stylu trenerów (średnia krocząca po sezonach) — aiKlubu/stylKlubu
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu
   oswietlenieLx?: number; // łatka 1.17: zmierzone natężenie oświetlenia (lx) — kryterium licencyjne
@@ -603,6 +604,9 @@ export interface StanGry {
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   frekwencjaSezonu?: { sezon: number; klubId: string; suma: number; mecze: number }; // średnia frekwencja ligowa u siebie (klub gracza, bieżący sezon) — popyt sklepu kibica
   ksiega?: import("./ksiegaFinansow/typy").StanKsiegi; // księga operacji finansowych: sumy kategorii sezonu (gracz + kluby jego ligi), kasa co tydzień, historia sezonów (engine/ksiegaFinansow)
+  kmsOgloszono?: number; // 2.1.20 P98: rok ostatniego ogłoszenia uczestników KMŚ
+  zmianyWlascicieli?: import("./zmianaWlasciciela").ZmianaWlasciciela[]; // 2.1.20 P85: sprzedaże klubów (gracz i AI)
+  uefaKal?: import("./ksiegaFinansow/uefaKosztyKadry").StanUefaKal; // 2.1.20 P90: stan „na 31 grudnia” do roku kalendarzowego wskaźnika
   uefaKoszty?: import("./ksiegaFinansow/uefaKosztyKadry").WpisUefaKoszty[]; // wskaźnik kosztów kadry UEFA (70%): ostrzeżenia, kary, ograniczenie listy A
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)

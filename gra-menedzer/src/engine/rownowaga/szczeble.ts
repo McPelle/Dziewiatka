@@ -101,7 +101,7 @@ export function korektaProguExodusu(s: StanGry, poziom: number): number {
 /** Wolny zawodnik dla klubu AI: spośród spełniających warunki (`pasuje`) ten, który PASUJE do poziomu ligi — najbliżej
  *  przeciętnego zawodnika kadry (45% zakresu OVR szczebla; niżej, gdy liga odpłynęła w górę), z odrobiną losu; nie
  *  automatycznie najmocniejszy z puli (dawniej: pierwszy z listy posortowanej malejąco). Zwraca indeks w s.wolni albo −1. */
-export function indeksWolnegoAI(s: StanGry, k: Klub, pasuje: (z: Zawodnik) => boolean, los: () => number = Math.random): number {
+export function indeksWolnegoAI(s: StanGry, k: Klub, pasuje: (z: Zawodnik) => boolean, los: () => number = Math.random, premia?: (z: Zawodnik) => number): number {
   const [lo, hi] = zakresUmiej(k.poziom);
   const cel = lo + (hi - lo) * 0.45 - Math.max(0, Math.min(4, dryfSzczebla(s, k.poziom) * 1.5));
   let best = -1, bestV = Infinity;
@@ -110,7 +110,7 @@ export function indeksWolnegoAI(s: StanGry, k: Klub, pasuje: (z: Zawodnik) => bo
     // postać gracza w karierze zawodnika (wolny po wygaśnięciu umowy na przełomie sezonu) wybiera klub sama —
     // karieraZawodnika/rynek.ts; klub AI nie podpisuje jej z puli wolnych (dotąd cofał to dopiero strażnik)
     if (!z || z.id === s.karieraZawodnika?.zawodnikId || !pasuje(z)) continue;
-    const v = Math.abs(z.umiej - cel) + los() * 4;
+    const v = Math.abs(z.umiej - cel) + los() * 4 - (premia ? premia(z) : 0); // 2.1.22 P41: premia za brakującą rolę (aiKlubu/potrzeby)
     if (v < bestV) { bestV = v; best = i; }
   }
   return best;

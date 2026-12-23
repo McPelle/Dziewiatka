@@ -27,6 +27,7 @@ import { INSTRUKCJE_ZESPOLU } from "./taktykaZespolu/instrukcje"; // sesja 6: P3
 import { zarejestrujWarianty } from "./generatorTaktyki/formacje"; // warianty formacji asystenta (niewyliczalne — AI ich nie losuje)
 import { KAT_POZ, dopasowanieDoSlotu } from "../data/pozycje";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
+import { EFEKT_GRY_NA_CZAS } from "./aiKlubu/graNaCzas";
 import type { Nastawienie, PlanTaktyczny, Pozycja, PozycjaSzczegolowa, StanGry, Taktyka, Zawodnik } from "./types";
 
 // ═══════════════════════ Siatka slotów ═══════════════════════
@@ -461,7 +462,7 @@ export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje: 
   // krycie (ogólne)
   if (t.krycie === "za_czlowiekiem") { e.przeciek *= 1 - 0.025 * rel(obr, ["kryc", "konc"]) + 0.01; e.kartki *= 1.06; }
   // gra na czas (tylko gdy prowadzimy w końcówce)
-  if ((t.graNaCzas || opcje.prowadzimy) && opcje.prowadzimy && opcje.koncowka) { e.tempo *= 0.86; e.kartki *= 1.3; e.atak *= 0.9; e.przeciek *= 0.93; }
+  if ((t.graNaCzas || opcje.prowadzimy) && opcje.prowadzimy && opcje.koncowka) { const g = EFEKT_GRY_NA_CZAS; e.tempo *= g.tempo; e.kartki *= g.kartki; e.atak *= g.atak; e.przeciek *= g.przeciek; } // 2.1.22: ta sama definicja co trener AI (aiKlubu/graNaCzas)
   // wpływ ograniczony jakością wykonania (amatorzy wykonują „mniej więcej”)
   const ogr = (x: number) => 1 + (x - 1) * (0.55 + 0.45 * J);
   e.atak = Math.max(0.85, Math.min(1.15, ogr(e.atak)));

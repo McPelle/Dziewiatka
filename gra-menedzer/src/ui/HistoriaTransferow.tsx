@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { zl } from "./format";
+import { opisRaportu, raportTransferowy } from "../engine/raportTransferowy";
 import { IKONA_TYPU, ileTransferow, OPIS_TYPU, sezonyTransferow, transferyKlubu, type TypTransferu, type WpisTransferu } from "../engine/rejestrTransferow";
 import type { Klub, StanGry } from "../engine/types";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
@@ -78,6 +79,7 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
       <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
         <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Bilans {etykieta}: przyszło {przyszli.length} · odeszło {odeszli.length}</Text>
         <Text style={st.maly}>Wydatki na transfery: <Text style={{ color: K.czerwony, fontWeight: "800" }}>{zl(wydane)}</Text> · wpływy: <Text style={{ color: K.zielony, fontWeight: "800" }}>{zl(zarobione)}</Text> · saldo: <Text style={{ color: zarobione - wydane >= 0 ? K.zielony : K.czerwony, fontWeight: "800" }}>{zarobione - wydane >= 0 ? "+" : "−"}{zl(Math.abs(zarobione - wydane))}</Text></Text>
+        {(() => { const r = raportTransferowy(s, klub.id, sezon); return r && (r.liga || r.roi.length || r.wychowankowie.length) ? <Text style={[st.maly, { marginTop: 2 }]}>Raport sezonu: {opisRaportu(r, zl)}</Text> : null; })()}
         {[...przyszli, ...odeszli].some((x) => x.t === "transfer") && <Text style={st.maly}>➡️ Prawdziwe transfery z okna przed startem gry — kwoty nieujawnione (w bilansie liczone są tylko transfery z Twojej kariery).</Text>}
         <Text style={st.maly}>Wypożyczeni: do klubu {przyszli.filter((x) => x.t === "wypozyczenie").length} · z klubu {odeszli.filter((x) => x.t === "wypozyczenie").length} · wychowankowie z akademii: {przyszli.filter((x) => x.t === "akademia").length}</Text>
       </View>
