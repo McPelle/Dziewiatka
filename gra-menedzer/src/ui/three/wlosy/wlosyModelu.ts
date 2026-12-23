@@ -61,7 +61,11 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number): THREE.BufferGe
     const w = kartyOsoby(p, lod); if (!w || !w.nV) return null;
     geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
-    geo.setIndex(new THREE.BufferAttribute(w.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    // 2.1.20 (E2): głowa postaci 4K — ucho wyżej i większe niż na głowie portretu: karty z korzeniem przy uchu wisiały w powietrzu
+    // obok małżowiny; trójkąty kart w strefie ucha 4K (układ portretu: środek ±0,077 / −0,011 / −0,080) odrzucone
+    const ix = Array.from(w.idx), B = w.base, wUchu = (i: number) => Math.hypot((Math.abs(B[i * 3]) - 0.077) / 0.026, (B[i * 3 + 1] + 0.011) / 0.05, (B[i * 3 + 2] + 0.08) / 0.036) < 1;
+    const zost: number[] = []; for (let t = 0; t < ix.length; t += 3) if (!wUchu(ix[t]) && !wUchu(ix[t + 1]) && !wUchu(ix[t + 2])) zost.push(ix[t], ix[t + 1], ix[t + 2]);
+    geo.setIndex(new THREE.BufferAttribute(w.nV > 65535 ? Uint32Array.from(zost) : Uint16Array.from(zost), 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
       for (let i = 0; i < w.nV; i++) { const t = w.t[i], f = 0.5 + 0.5 * Math.min(1, t / 0.4) + 0.12 * Math.max(0, t - 0.6); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }

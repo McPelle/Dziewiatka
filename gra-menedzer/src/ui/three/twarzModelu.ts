@@ -120,7 +120,7 @@ vec3 twarzKolor(vec3 alb){
   alb = zywaPodklad(alb, p, ax); // twarz żywa: rumieniec, bladość, w zbliżeniu zmarszczki, piegi, pieprzyki, blizna
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
   // styk skóry z czapką (poszarpana krawędź siatki): pas skóry przy krawędzi w kolorze czapki — bez widocznego zygzaka
-  if (uLinT.w > 0.5 && uLinT.w < 1.5 && uSkoraP.r > 0.0) {
+  if (uLinT.w > 0.5 && uLinT.w < 1.5 && uSkoraP.r > 0.0 && uOczy3d < 0.5) { // 2.1.20: nie dla postaci 4K (czapka przycięta do linii włosów — płaski pas dawał łaty na skroniach)
     vec3 q0 = p - vec3(0.0, 0.012, -0.072); float r0 = length(q0);
     float el0 = asin(clamp(q0.y / r0, -1.0, 1.0)), a0 = degrees(abs(atan(q0.x, q0.z))) / 22.5;
     int i0 = int(clamp(floor(a0), 0.0, 7.0)); float f0 = clamp(a0 - float(i0), 0.0, 1.0);
@@ -136,7 +136,9 @@ vec3 twarzKolor(vec3 alb){
     float nW = szumT(p * 150.0) * 0.6 + szumT(p * 420.0) * 0.4;
     float pole = el - liniaT(az) + (nW - 0.5) * 0.035 + (uLinT.w > 1.5 ? 0.08 : 0.0); // dłuższa fryzura: włosy opadają nieco na czoło
     float wl = smoothstep(-0.012, 0.012, pole);
-    wl *= smoothstep(1.0, 1.35, length(vec3((ax - 0.0753) / 0.017, (p.y + 0.0192) / 0.032, (p.z + 0.0801) / 0.024))); // uszy
+    // uszy (bez włosów na małżowinie); 2.1.20: ucho głowy 4K wyżej i większe (pomiar siatki: x 0,074–0,095, y 1,72–1,80, z 0,018–0,080 m)
+    vec3 uC = mix(vec3(0.0753, -0.0192, -0.0801), vec3(0.077, -0.011, -0.080), uOczy3d), uR = mix(vec3(0.017, 0.032, 0.024), vec3(0.021, 0.042, 0.031), uOczy3d);
+    wl *= smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)); // uszy
     if (uLinT.z > 0.0) { float d = acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)); wl *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, d + (nW - 0.5) * 0.12); }
     wl *= smoothstep(-0.11, -0.085, p.y);
     float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el));
@@ -341,10 +343,14 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   for (const m of glowy) {
     if (m === skoraM || czesc(m) !== "Wlosy") continue;
     const src = (matSkory ?? m.material) as THREE.MeshStandardMaterial;
-    const baza = src.clone() as THREE.MeshStandardMaterial; baza.map = null; baza.onBeforeCompile = () => undefined; // bez tekstury skóry (UV czapki są inne)
-    const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1, undefined, undefined, zu) as THREE.MeshStandardMaterial; baza.dispose();
-    nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; nm.envMapIntensity = 0.3; } // 2.1.20: czapka włosów bez szarego połysku „kasku” (odbicia otoczenia)
+    // 2.1.20 (E2): w postaci 4K czapka to skóra głowy (te same UV atlasu MakeHuman, pod nią nie ma drugiej skóry) — ten sam materiał
+    // co skóra (tekstura, pory) i ta sama farba włosów: poza linią włosów zwykła skóra, bez płaskich łat; dawny model — bez tekstury
+    const g4k = !!m.geometry.userData.postac4k;
+    const baza = src.clone() as THREE.MeshStandardMaterial; if (!g4k) baza.map = null; baza.onBeforeCompile = () => undefined; // dawny model: UV czapki inne niż skóry
+    const nm = przygotujMaterial(baza, p, g4k ? (objetosc ? 1.25 : 1) : objetosc ? 2 : 1, g4k ? krajC : undefined, g4k ? skoraPlaska : undefined, zu, g4k) as THREE.MeshStandardMaterial; baza.dispose();
+    if (g4k) nm.color.copy(skoraKol); else { nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; } }
     nowe.push(nm); m.material = nm;
+    if (m.userData.czapkaOryg) m.geometry = m.userData.czapkaOryg as THREE.BufferGeometry;
   }
   // skóra całego ciała jak twarz (łatka 1.6): przedramiona, dłonie, łydka nad getrem, dekolt — ta sama funkcja i jasność karnacji
   if (skoraM) { stanSkory(root).jas.value = jasnoscKarnacji(skoraPlaska); ujednolicSkore(root); }

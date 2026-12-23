@@ -815,7 +815,10 @@ def main():
         q = sw[1][idx] - (gl + np.array([0, 0.035, -0.02])); r = np.linalg.norm(q, axis=1)
         el = np.arcsin(np.clip(q[:, 1] / np.maximum(r, 1e-6), -1, 1)); az = np.degrees(np.abs(np.arctan2(q[:, 0], q[:, 2])))
         lim = np.interp(az, [0, 30, 50, 65, 80, 110, 150, 180], np.radians([30, 27, 18, 5, -12, -22, -38, -45]))
-        return el - lim
+        lim = lim - np.radians(9) * np.clip((az - 45) / 30, 0, 1)  # 2.1.20: boki i tył niżej — szew czapki w skórze bez włosów (czapka 4K = skóra z tą samą farbą)
+        # 2.1.20 (E2): małżowina bez czapki włosów — linia włosów obchodzi ucho łukiem (pomiar siatki: środek ±0,083 / 1,762 / 0,05)
+        X_ = sw[1][idx]; du = np.sqrt(((np.abs(X_[:, 0]) - 0.083) / 0.024) ** 2 + ((X_[:, 1] - 1.765) / 0.052) ** 2 + ((X_[:, 2] - 0.05) / 0.038) ** 2)
+        return el - lim - 0.55 * np.clip(1.25 - du, 0, 1)
     f_y = lambda idx: sw[1][idx][:, 1]
     # strefa trójkąta (raz, przed cięciami): ręka, dłoń, tułów, noga, głowa — brzegi stroju wyznaczają WYŁĄCZNIE pola cięć
     def strefa(b):
@@ -1002,7 +1005,7 @@ def main():
     for _ in range(30):
         nd_ = np.full(n, 1e9); np.minimum.at(nd_, a_, dcz[b_] + dl); dcz = np.minimum(dcz, nd_)
     rampa = np.clip(dcz / 0.035, 0, 1)
-    offc = 0.0015 + (OFF["Wlosy"] - 0.0015) * rampa
+    offc = 0.0008 + (OFF["Wlosy"] - 0.0008) * rampa  # brzeg czapki przy skórze (bez schodka na linii włosów)
     Pc = Pc0 + Nc * offc[:, None]
     lysy_d = -Nc * (offc - 0.0012)[:, None]
     plan.append(("Wlosy", czapka_t, Pc))

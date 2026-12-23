@@ -279,7 +279,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	alb.assign( zywaPodklad( alb, p, ax ) );
   	const kW = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.3 ), uSiwT ) ).toVar();
 
-  	If( uLinT.w.greaterThan( 0.5 ).and( uLinT.w.lessThan( 1.5 ) ).and( uSkoraP.r.greaterThan( 0.0 ) ), () => {
+  	If( uLinT.w.greaterThan( 0.5 ).and( uLinT.w.lessThan( 1.5 ) ).and( uSkoraP.r.greaterThan( 0.0 ) ).and( uOczy3d.lessThan( 0.5 ) ), () => { // 2.1.20: nie dla 4K
 
   		const q0 = vec3( p.sub( vec3( 0.0, 0.012, - 0.072 ) ) ).toVar();
   		const r0 = float( length( q0 ) ).toVar();
@@ -300,7 +300,8 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const nW = float( szumT( p.mul( 150.0 ) ).mul( 0.6 ).add( szumT( p.mul( 420.0 ) ).mul( 0.4 ) ) ).toVar();
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( 0.035 ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
-  		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax.sub( 0.0753 ).div( 0.017 ), p.y.add( 0.0192 ).div( 0.032 ), p.z.add( 0.0801 ).div( 0.024 ) ) ) ) );
+  		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
+  		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) );
 
   		If( uLinT.z.greaterThan( 0.0 ), () => {
 
