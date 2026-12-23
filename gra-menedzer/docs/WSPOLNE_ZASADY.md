@@ -16,6 +16,7 @@ Punkty stałe:
 48. KOMENTARZ MECZU NA ŻYWO głosem: zgodny ze zdarzeniami silnika i 3D (szyna zdarzenia3d), emocja wg sytuacji, różne poziomy rozgrywek (Ekstraklasa ≠ klasa C), hala i plaża.
 49. MUZYKA: menu, ekrany kariery, przed meczem, wydarzenia (awans, puchar), przyśpiewki trybun własne; dynamiczna wg nastroju; tylko własna/CC0/CC-BY.
 50. SILNIK DŹWIĘKU: miks głos/muzyka/tłum/efekty, ustawienia głośności osobno, napisy do głosu, słabe telefony i rozmiar PWA offline (strumieniowanie/kompresja).
+NARZĘDZIA DO ŚCIĄGNIĘCIA 1:1 jak Blender/Poly Haven dla grafiki (gracz 23.12): sesje same pobierają z oficjalnych źródeł i używają darmowych programów do głosu, dialogów i muzyki. Kandydaci do sprawdzenia licencji u źródła: Piper (więcej polskich głosów), eSpeak NG, SoX, FFmpeg/Opus (kompresja), LMMS, SuperCollider, MuseScore (komponowanie własnej muzyki), soundfonty i sample CC0 (Freesound tylko CC0), LanguageTool (poprawność polskich dialogów), Morfeusz 2 (odmiana imion i nazw klubów w dialogach). Odrzucone z góry za licencje NC lub ograniczone: Coqui XTTS, MMS-TTS, MusicGen, Stable Audio Open.
 Właściciele: S7 — 48, 49, 50 (audio meczu i stadionu); S2 — 46, 47 (rozmowy, konferencje, UI); S3 — wersje hali i plaży; S6 — treść zależna od taktyki/odprawy. Każde zgłoszenie z tego obszaru ma linię „zwiad: …”.
 
 ## NADRZĘDNE NA ZAWSZE, DO KOŃCA PROJEKTU: SZYBSZE ŁATKI BEZ DOKŁADANIA (decyzja gracza 23.12, potwierdzona trzykrotnie; obejmuje testy sesji tylko na swój obszar oraz pełne testy wydania 1:1)
