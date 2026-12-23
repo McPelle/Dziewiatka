@@ -761,6 +761,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 17 | P84: prawa medialne wg ESA 2026/27 (jedno źródło: rozliczenie, budżet, przepisy, Finanse); P88: kredyt, pożyczka podporządkowana właściciela, faktoring TV, kapitał własny netto w licencji (pkt 12.3) | `parytet-trybow (244)` + `e2e4/finanse.js` [łańcuch] |
 | 18 | P91: dotacja celowa gminy (ustawa o sporcie art. 27–28) z rozliczeniem i zwrotem (finanse publiczne art. 252); P81: ulga sponsoringowa (CIT art. 18ee) w ofertach sponsorów | `parytet-trybow (245)` + `e2e4/finanse.js` [łańcuch] |
 | 19 | Przeglądanie klubu i zawodników bez wyrzucania do menu startowego: „wstecz” pyta, restart wraca do tego samego okna, czarna skrzynka z błędami | `parytet-trybow (246)` + `e2e4/stabilnosc.js` (200 kroków × SE2/XR/Pro) [łańcuch] |
+| 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` + `latka19` + `e2e4/rezerwyKibice.js` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

@@ -2,6 +2,7 @@ import { wplywProjektu } from "./projektTrybuny";
 import { AFILIACJE, DERBY, PRZYJAZNIE, RYWALE_PATRONOW } from "../data/derby";
 import type { StanGry } from "./types";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { druzynaKibicowId } from "./kibiceRelacje/druzyna";
 import { AFILIACJE_DODATKOWE, WROGIE_OBOZY, ZGODNE_OBOZY } from "../data/obozy";
 // Wydajność (scripts/wydajnosc): jestDerby/jestPrzyjazn są wołane tysiące razy na kolejkę (kronika świata, rywalizacje,
 // frekwencja) — zamiast przeglądać za każdym razem całe listy relacji (~1000 par) i Object.values(AFILIACJE), trzymamy
@@ -49,8 +50,10 @@ function wrogiePatrony(x: string, y: string): boolean {
 
 /** Zwraca nazwę derbów, jeśli mecz dwóch klubów to mecz podwyższonego ryzyka (albo null). */
 export function jestDerby(s: StanGry, domId: string, goscId: string): string | null {
-  const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
-  if (!a || !b) return null;
+  // rezerwy (II, III) = kibice pierwszej drużyny (kibiceRelacje/druzyna.ts, sprzed łatki 1.9); własne rezerwy — nie derby
+  const fa = druzynaKibicowId(s, domId), fb = druzynaKibicowId(s, goscId);
+  if (!fa || !fb || fa.id === fb.id) return null;
+  const a = fa.nazwa, b = fb.nazwa;
   const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? `Mecz podwyższonego ryzyka (zerwana zgoda ${a} – ${b})` : null;
   // zgoda / układ wg potwierdzonych relacji ma pierwszeństwo — taki mecz nie jest meczem podwyższonego ryzyka
@@ -76,8 +79,9 @@ export function jestDerby(s: StanGry, domId: string, goscId: string): string | n
 
 /** Zwraca nazwę meczu przyjaźni (zgoda kibicowska), jeśli to taki mecz — inaczej null. */
 export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string | null {
-  const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
-  if (!a || !b) return null;
+  const fa = druzynaKibicowId(s, domId), fb = druzynaKibicowId(s, goscId); // rezerwy = pierwsza drużyna (jak jestDerby)
+  if (!fa || !fb || fa.id === fb.id) return null;
+  const a = fa.nazwa, b = fb.nazwa;
   const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? null : dyn.typ === "zgoda" ? `Nowa zgoda kibicowska ${a} – ${b}` : `Nowy układ kibicowski ${a} – ${b}`;
   const ix = indeks(), para = parA(a, b);

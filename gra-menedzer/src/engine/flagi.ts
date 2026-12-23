@@ -11,6 +11,7 @@ import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
 import { napisFlagiDozwolony, napisRealnyDozwolony } from "./kibiceRelacje/siec";
+import { druzynaKibicow } from "./kibiceRelacje/druzyna";
 import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
 
@@ -93,8 +94,15 @@ function okolicaMiasta(miasto: string): string[] {
 /** Ile flag / jak „mocna" scena kibicowska wg szczebla i renomy. */
 function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 2 ? 0.75 : k.poziom <= 3 ? 0.55 : k.poziom <= 4 ? 0.4 : k.poziom <= 5 ? 0.25 : k.poziom <= 6 ? 0.15 : 0.07) * (0.6 + (k.renoma ?? 0.5) * 0.8)); }
 
-/** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. */
-export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = barwyKlubu(k.nazwa)): KulturaTrybun {
+/** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. Rezerwy (II, III): młyn, grupy,
+ *  flagi i zgody pierwszej drużyny 1:1 (kibiceRelacje/druzyna.ts); natężenie (pirotechnika, gniazdowy) — z samego klubu rezerw,
+ *  bo mecz rezerw ma swoją frekwencję i oprawy (silnik). */
+export function kulturaTrybun(s: StanGry, k: Klub, kolory?: [string, string]): KulturaTrybun {
+  const m = druzynaKibicow(s, k);
+  if (m !== k) { const w = kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), p = kulturaTrybunWlasna(s, m, kolory ?? barwyKlubu(m.nazwa)); return { ...p, pirotechnika: w.pirotechnika, gniazdowy: w.gniazdowy }; }
+  return kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa));
+}
+function kulturaTrybunWlasna(s: StanGry, k: Klub, kolory: [string, string]): KulturaTrybun {
   const kt = kulturaTrybunSurowa(s, k, kolory);
   // 2.1.17: napisy prawdziwe (dane ze źródeł) i nazwy miejsc/klubów — węższy filtr (oryginalna pisownia nazw grup, np. „HFA”);
   // napisy wymyślone przez grę (grupy, hasła z generatora) — pełny filtr P2

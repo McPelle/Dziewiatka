@@ -1,5 +1,5 @@
 // Łatka 1.9 — Kibice, część 1: relacje kibiców pierwszych drużyn (zgody, układy i sojusze, kosy). Sprawdza:
-//  1. dane: relacja symetryczna, brak sprzeczności zgoda+kosa, tylko pierwsze drużyny (żadnych rezerw), nazwy grup na flagach
+//  1. dane: relacja symetryczna, brak sprzeczności zgoda+kosa, pary tylko pierwszych drużyn (rezerwy dziedziczą je w silniku), nazwy grup na flagach
 //     prawdziwe (z danych) i neutralne (nigdy grupy chuligańskie, zero zakazanych słów);
 //  2. wpływ na mecz: kategoria, ryzyko, policja i stewardzi (ludzie świata), frekwencja i sektory — zgoda vs zwykły vs kosa;
 //  3. pełna kolejka silnika w OBU trybach: prawdziwa kariera zawodnika (kreator 2.0) i widok menedżera tego samego świata
@@ -87,9 +87,9 @@ function sekcjaWplyw() {
   s.relacjeDyn = [{ a: kd.nazwa, b: kg.nazwa, typ: "zgoda", od: s.sezon }]; const rZ = ryzykoIncydentow(s, kd, kg, W, false);
   s.relacjeDyn = [];
   ok(rK > rZ, `ryzyko incydentów tej samej pary: kosa ${rK.toFixed(3)} > po zgodzie ${rZ.toFixed(3)}`);
-  // rezerwy: brak relacji, nawet gdy pierwsza drużyna ją ma
+  // rezerwy (2.1.22, decyzja gracza — przywrócone sprzed łatki 1.9): relacje pierwszej drużyny 1:1, z własną 1. drużyną — brak
   const rez = Object.values(s.kluby).find((k) => k?.rezerwaDla && Object.values(s.kluby).some((o) => o && relacjaKlubow(s, k.rezerwaDla!, o.id)));
-  if (rez) { const o = Object.values(s.kluby).find((x) => x && relacjaKlubow(s, rez.rezerwaDla!, x.id))!; ok(!relacjaKlubow(s, rez.id, o.id) && profilKibicowMeczu(s, rez.id, o.id).kategoria === 2, `rezerwy (${rez.nazwa}) bez relacji pierwszej drużyny z ${o.nazwa}`); }
+  if (rez) { const o = Object.values(s.kluby).find((x) => x && x.id !== rez.id && relacjaKlubow(s, rez.rezerwaDla!, x.id))!; ok(relacjaKlubow(s, rez.id, o.id)?.typ === relacjaKlubow(s, rez.rezerwaDla!, o.id)?.typ && profilKibicowMeczu(s, rez.id, o.id).kategoria === profilKibicowMeczu(s, rez.rezerwaDla!, o.id).kategoria && !relacjaKlubow(s, rez.id, rez.rezerwaDla!), `rezerwy (${rez.nazwa}) mają relację pierwszej drużyny z ${o.nazwa}; z własną pierwszą drużyną — brak`); }
   else ok(true, "rezerwy: w tym świecie brak rezerw klubów z relacjami (sprawdzone na danych)");
   // kary: recydywa (Regulamin dyscyplinarny PZPN — powrót do przewinienia obciąża)
   const m0 = mnoznikRecydywy(s, kd.id); zapiszKareKibicow(s, kd.id, 10000); zapiszKareKibicow(s, kd.id, 10000);
