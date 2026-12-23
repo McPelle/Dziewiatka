@@ -57,21 +57,13 @@ export const znani = (o: Odgrywacz) => new Set([...o.ciala.keys(), ...o.zeszli.m
 
 /** AI zawodnika sesji 6 (engine/aiZawodnika3d) podpięte do rdzenia: migawka rdzenia uzupełniona o dane drużyn i minuty z MeczLive. */
 export function aiSesji6(s: StanGry, m: MeczLive, graczSd?: 0 | 1) {
-  let rozKlucz = "", rozKrotko: boolean | undefined;
   return (mig: MigawkaSwiata) => {
     const dr = [m.dom, m.gosc] as const;
     mig.min = m.min; mig.polowa = m.polowa; mig.ziarno = `${kluczMinuty(m)}`;
     mig.druzyny.forEach((d, i) => { d.klubId = dr[i].klubId; d.formacja = dr[i].formacja; d.nastawienie = dr[i].nastawienie;
       for (const z of d.zawodnicy) { const k = s.zawodnicy[z.id]?.kondycja; if (typeof k === "number") z.kondycja = Math.min(z.kondycja, k); } });
     if (graczSd !== undefined) mig.graczSd = graczSd;
-    // rożny: krótko / dośrodkowanie wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego, G6-30) — raz na rożny
-    const pr = mig.przepis as (MigawkaSwiata["przepis"] & { krotko?: boolean }) | undefined;
-    if (pr && pr.rodzaj === "rozny") {
-      const kl = `${kluczMinuty(m)}|${pr.sd}|${pr.miejsce[0].toFixed(1)},${pr.miejsce[1].toFixed(1)}`;
-      if (kl !== rozKlucz) { rozKlucz = kl; try { const my = dr[pr.sd], on = dr[1 - pr.sd]; const zz = (ids: string[]) => ids.map((id) => s.zawodnicy[id]).filter(Boolean);
-        rozKrotko = rozegranieRoznego(planZespolu(s, my.klubId, zz(my.naBoisku), zz(on.naBoisku)).sfg, kl) === "krotko"; } catch { rozKrotko = undefined; } }
-      if (rozKrotko !== undefined) pr.krotko = rozKrotko;
-    }
+    // rożny: decyzja krótko / dośrodkowanie zapada w rdzeniu przy planie minuty (opcja rozegranieRoznego) i jest już w mig.przepis.krotko
     return decyzjeTicku(s, mig);
   };
 }
@@ -96,5 +88,13 @@ export function aiSedziow(s: StanGry, m: MeczLive) {
 
 export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean } = {}) {
   return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny, ai: o.ai ?? ((o.aiSesji6 ?? true) ? aiSesji6(s, m, o.graczSd) : undefined), // AI zawodnika sesji 6 domyślnie (laboratorium 200 meczów w normie); AI rdzenia — podkład i zapas
-    aiSedziow: o.aiSedziow ?? (o.sedziowie ? aiSedziow(s, m) : undefined) });
+    aiSedziow: o.aiSedziow ?? (o.sedziowie ? aiSedziow(s, m) : undefined), rozegranieRoznego: o.rozegranieRoznego ?? rozegranieRoznegoMeczu(s, m) });
+}
+
+/** Rożny krótko wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego, G6-30) — deterministycznie z klucza zagrania. */
+export function rozegranieRoznegoMeczu(s: StanGry, m: MeczLive) {
+  return (sd: 0 | 1, klucz: string): boolean => {
+    try { const dr = [m.dom, m.gosc] as const, my = dr[sd], on = dr[1 - sd]; const zz = (ids: string[]) => ids.map((id) => s.zawodnicy[id]).filter(Boolean);
+      return rozegranieRoznego(planZespolu(s, my.klubId, zz(my.naBoisku), zz(on.naBoisku)).sfg, klucz) === "krotko"; } catch { return false; }
+  };
 }

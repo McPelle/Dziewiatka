@@ -266,7 +266,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
-        if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
+        if (p.rig) p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; // LOD 1/2 (daleko): korekta niewidoczna — bez kosztu
         scena.add(p.g); postacie.set(id, p);
       };
       { let i = 0; for (const id of od.ciala.keys()) { dodajPostac(id); if (++i % 6 === 0) { await porcja(); if (anul) return; } } }
@@ -282,7 +282,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const dodajSedziego = (id: string) => {
         const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
-        if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
+        if (p.rig) p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; // LOD 1/2 (daleko): korekta niewidoczna — bez kosztu
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         scena.add(p.g); sedziowie3d.set(id, p); return p;
       };

@@ -102,6 +102,7 @@ async function main() {
     vSzczytMax: Math.max(...W.flatMap((w) => w.vSzczyt)), strzalP95: pct(W.flatMap((w) => w.strzalyKmh), 0.95),
     bramkarzDlugie: (() => { const d = W.flatMap((w) => w.podaniaBramkarzy); return d.length ? (100 * d.filter((x) => x >= 32).length) / d.length : 0; })(),
   };
+  console.log(`  posiadanie > 60%: 3D ${wart.posiadanie60.toFixed(0)}% meczów, silnik ${((100 * W.filter((w) => Math.max(w.posSilnik, 1 - w.posSilnik) > 0.6).length) / n).toFixed(0)}% (śr. |3D − silnik| ${(100 * sr(W.map((w) => Math.abs(w.pos3D - w.posSilnik)))).toFixed(1)} pp)`);
   const wiersze = WZORCE_MECZ.map((z) => {
     const v = wart[z.klucz]; const st = z.max ? (v <= z.wartosc ? "OK" : "ZA_DUŻO") : z.min ? (v >= z.wartosc ? "OK" : "ZA_MAŁO") : Math.abs(v - z.wartosc) <= z.tol ? "OK" : v > z.wartosc ? "ZA_DUŻO" : "ZA_MAŁO";
     return { metryka: z.nazwa, gra: +v.toFixed(2), wzorzec: z.max ? `≤ ${z.wartosc}` : `${z.wartosc} ± ${z.tol}`, status: st, zrodlo: z.zrodlo };
