@@ -78,7 +78,7 @@ const SCEN = [
   { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
   { id: "liga2_polo", q: "betclic=1&liga=l2&baza=%23ffd400&dod=%23111111&spod=%23111111&wzor=jednolity&kol=polo", kadry: [["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
   // #1154: rozgrywki świata — Lech w LM, klub zagraniczny w LE, Polska A el. MŚ i towarzyski, CONMEBOL (Brazylia, 5 gwiazdek), CAF (Senegal)
-  { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -55, 2.4], ["rekawL", 55, 2.4], ["piers", 0, 2.6]] },
+  { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank", kadry: [["rekawP", -55, 2.4], ["rekawL", 55, 2.4], ["piers", 0, 2.6]] },
   { id: "zagr_le", q: "betclic=1&liga=le&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e&wzor=pasy&kol=V&piers=Fikcja%20Bank", kadry: [["piers", 0, 2.6]] },
   { id: "polska_elms", q: "betclic=1&liga=repr&mecz=elMs&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=okragly", kadry: [["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
   { id: "polska_tow", q: "betclic=1&liga=repr&mecz=tow&baza=%23dc143c&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, 2.6]] },

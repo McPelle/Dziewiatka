@@ -43,7 +43,7 @@ const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : ue
   : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }]
   : liga === "ekstra100" ? [{ uri: EK100_BIALY, prop: 1.675, ...bez, warianty: [{ kolor: "#ffffff", uri: EK100_BIALY }, { kolor: "#0e1d45", uri: EK100_GRANAT }] }] // 1.6.6: 100. sezon (2026/27)
   : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
-const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: "Adidas", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
+const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: "Zefirek Sport", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
   naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
     piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
 
