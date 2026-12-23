@@ -469,7 +469,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
 
   } );
 
-  const kolT: W = FnL(() => { const c: W = materialColor; return vec4(twarzKolor(c.rgb), c.a); })();
+  const kolT: W = FnL(() => { const c: W = vec4(materialColor); return vec4(twarzKolor(c.rgb), c.a); })();
   const uSkM = zU(U.uSkMokro, 0); // 2.1.20 (pkt 31): mokra skóra w deszczu — lustro GLSL
   n.colorNode = FnL(() => vec4(kolT.rgb.mul(sub(1.0, uSkM.mul(0.08))), kolT.a))();
   // 2.1.20 (E2): rozpraszanie podpowierzchniowe — lustro GLSL (ciepła poświata krawędzi × albedo, postać 4K)
@@ -490,7 +490,7 @@ function skora(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as { jas?: { value: number }; mokro?: { value: number } } | undefined;
   if (!d?.jas) return n;
   const jas = zU(d.jas), uM = zU(d.mokro, 0); // 2.1.20 (pkt 31): mokra skóra — lustro GLSL doklejSkore
-  n.colorNode = FnL(() => { const c: W = materialColor; return vec4(skoraJednolita(c.rgb, jas).mul(sub(1.0, uM.mul(0.08))), c.a); })();
+  n.colorNode = FnL(() => { const c: W = vec4(materialColor); return vec4(skoraJednolita(c.rgb, jas).mul(sub(1.0, uM.mul(0.08))), c.a); })();
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => materialRoughness.mul(sub(1.0, uM.mul(0.45))))();
   return n;
 }
@@ -501,7 +501,7 @@ function mankiet(dane: unknown, m: THREE.Material): THREE.Material {
   if (!d?.uK) return n;
   const uK = zU(d.uK), jas = d.jas ? zU(d.jas) : float(0);
   const rekaw: W = varying(attribute("aRekaw", "float"));
-  n.colorNode = FnL(() => { const c: W = materialColor; return vec4(mix(skoraJednolita(c.rgb, jas), uK, smoothstep(0.35, 0.65, rekaw)), c.a); })();
+  n.colorNode = FnL(() => { const c: W = vec4(materialColor); return vec4(mix(skoraJednolita(c.rgb, jas), uK, smoothstep(0.35, 0.65, rekaw)), c.a); })();
   return n;
 }
 
@@ -513,7 +513,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
   const p: W = varying(positionGeometry), nG: W = varying(normalGeometry);
   const proj = d.projekt ? { tex: d.projekt.tex, uProj: zU(d.projekt.gotowe), r: d.rzut ?? [0, 0, 1] } : null;
   n.colorNode = FnL(() => {
-    const c0: W = materialColor; const c: W = vec3(c0.rgb).toVar();
+    const c0: W = vec4(materialColor); const c: W = vec3(c0.rgb).toVar();
     const ax: W = abs(p.x);
     const wzorZUniform = () => {
       If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21))), () => { c.assign(uDod); });
@@ -625,6 +625,8 @@ const opBlaskT = (P: W, K: W, zw: W, y: W, e: W): W => {
   return m.mul(ciem).mul(select(P.z.lessThan(1.5).or(P.z.greaterThan(2.5)), brzeg.mul(0.05), sub(1.0, smoothstep(0.0006, 0.002, dz)).mul(0.04).add(brzeg.mul(0.05)).add(0.012)));
 };
 
+// 2.1.20 (sesja 5): kolor materiału zawsze jako vec4(materialColor) — typ znany od razu. Surowy materialColor w select/If
+// (c0.rgb, c0.a w gałęzi) dawał w GLSLNodeBuilder.getTypeFromLength null → port getrów nie budował się w WebGPU.
 function getry(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined;
   if (!d?.uProg) return n;
@@ -640,7 +642,7 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
   })() : null;
   const nG: W = varying(normalGeometry);
   n.colorNode = FnL(() => {
-    const c0: W = materialColor;
+    const c0: W = vec4(materialColor);
     const nad: W = select(y.greaterThan(uLajG.w), uLajG.rgb.mul(add(0.94, mul(0.06, smoothstep(uProg, uProg.add(0.012), y)))), select(uPod.greaterThan(0.5), vec3(-1.0), uSk)); // 2.1.20: −1 = skóra spod getra (postać 4K)
     let c: W = select(y.greaterThan(uProg), nad, c0.rgb);
     if (kit) {
@@ -723,7 +725,7 @@ function skarpety(dane: unknown, m: THREE.Material): THREE.Material {
   const uLon = zU(d?.uSkLogoOn, 0), px: W = varying(positionGeometry.x), nG: W = varying(normalGeometry);
   const logoT = (uvN: W): W => texture((d?.uSkLogo?.value ?? null) as never, uvN).onRenderUpdate(() => d?.uSkLogo?.value as never);
   n.colorNode = FnL(() => {
-    const c: W = materialColor;
+    const c: W = vec4(materialColor);
     const s: W = y.sub(0.113).div(0.015), dz: W = fract(s).mul(0.015);
     const kr: W = sub(1.0, smoothstep(0.0005, 0.0011, dz)).mul(step(1.0, s));
     const t: W = sub(1.0, kr.mul(0.38)).mul(add(0.96, fract(s).mul(0.05)));
@@ -766,7 +768,7 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
   const uPod = zU(d.uPodeszwa), uAk = zU(d.uAkcent);
   const b: W = varying(attribute("aBut", "vec3"));
   n.colorNode = FnL(() => {
-    const c0: W = materialColor; const t: W = b.x, h: W = b.y;
+    const c0: W = vec4(materialColor); const t: W = b.x, h: W = b.y;
     const pieta: W = sub(1.0, smoothstep(0.12, 0.17, t)).mul(sub(1.0, smoothstep(0.5, 0.56, h))).mul(step(0.02, h));
     const c: W = mix(c0.rgb, uAk, pieta.mul(0.9));
     return vec4(mix(c, uPod, sub(1.0, smoothstep(0.075, 0.1, h))), c0.a);
