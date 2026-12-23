@@ -64,6 +64,7 @@ if (process.argv.includes("--wydajnosc")) {
     await p.goto(URL0 + "#tempo=1&staly=1&profil=" + profil + (process.env.HASH ?? "")); await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 });
     await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(20000);
     const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
+    if (process.env.ROZBICIE) { const r = await p.evaluate(() => window.__rdzen.narz.rozbicie()); console.log(nazwa); console.table(r.slice(0, 14)); }
     wyniki.push({ urzadzenie: nazwa, dpr, ...w, msLogiki: +w.msLogiki.toFixed(2), msRysowania: +w.msRysowania.toFixed(2), msSzkieletow: +w.msSzkieletow.toFixed(2) }); await c.close();
   }
   console.table(wyniki); fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));

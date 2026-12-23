@@ -2,40 +2,40 @@
  {
   "urzadzenie": "iPhone 17 Pro Max",
   "dpr": 3,
-  "msLogiki": 7.41,
-  "msRysowania": 325.8,
-  "msSzkieletow": 2.09,
+  "msLogiki": 5.76,
+  "msRysowania": 290.44,
+  "msSzkieletow": 2.35,
   "szczebel": "4K",
-  "trojkaty": 551411,
-  "wywolania": 490,
-  "geometrie": 279,
-  "tekstury": 119,
-  "stertaMB": 190
+  "trojkaty": 551555,
+  "wywolania": 492,
+  "geometrie": 281,
+  "tekstury": 120,
+  "stertaMB": 228
  },
  {
   "urzadzenie": "iPhone SE 2/3 (A13, 3 GB)",
   "dpr": 2,
-  "msLogiki": 1.62,
-  "msRysowania": 20.94,
-  "msSzkieletow": 2.11,
+  "msLogiki": 1.74,
+  "msRysowania": 20.55,
+  "msSzkieletow": 1.9,
   "szczebel": "niska",
-  "trojkaty": 287269,
-  "wywolania": 248,
-  "geometrie": 117,
+  "trojkaty": 272359,
+  "wywolania": 238,
+  "geometrie": 119,
   "tekstury": 74,
-  "stertaMB": 215
+  "stertaMB": 228
  },
  {
   "urzadzenie": "Android Mali-G52, 4 GB",
   "dpr": 2,
-  "msLogiki": 1.32,
-  "msRysowania": 17.16,
-  "msSzkieletow": 1.86,
+  "msLogiki": 1.76,
+  "msRysowania": 18.38,
+  "msSzkieletow": 1.95,
   "szczebel": "niska",
-  "trojkaty": 283246,
-  "wywolania": 238,
-  "geometrie": 118,
-  "tekstury": 75,
-  "stertaMB": 215
+  "trojkaty": 269607,
+  "wywolania": 228,
+  "geometrie": 124,
+  "tekstury": 81,
+  "stertaMB": 228
  }
 ]

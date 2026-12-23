@@ -58,6 +58,7 @@ import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number;
+  /** narzędzia wydajności: obciążenie sceny wg grup (widoczne siatki, trójkąty z instancjami) */ rozbicie?: () => { grupa: string; siatki: number; trojkaty: number }[];
   /** pomiar (narzędzia wydajności): czas logiki klatki na CPU [ms, średnia krocząca], rysowania (wysłanie poleceń) [ms],
    *  szczebel jakości, trójkąty i wywołania rysowania ostatniej klatki, liczba geometrii i tekstur w pamięci GPU */
   pomiar?: { msLogiki: number; msRysowania: number; /** szkielety (mikser, IK, korekta rąk) w klatce */ msSzkieletow: number; szczebel: string; trojkaty: number; wywolania: number; geometrie: number; tekstury: number }; samaPilka: boolean; /** czas narzędzia [s] */ t: number; kamera: { poz: [number, number, number]; cel: [number, number, number]; fov: number } | null }
@@ -341,6 +342,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         }
       };
       raf = requestAnimationFrame(petla);
+      narz.rozbicie = () => {
+        const wynik = new Map<string, { siatki: number; trojkaty: number }>();
+        const licz = (kor: THREE.Object3D, nazwa: string) => kor.traverseVisible((x) => {
+          const mm = x as THREE.Mesh; if (!mm.isMesh) return; const g = mm.geometry as THREE.BufferGeometry;
+          const tr = (g.index ? g.index.count : (g.getAttribute("position")?.count ?? 0)) / 3 * ((mm as THREE.InstancedMesh).isInstancedMesh ? (mm as THREE.InstancedMesh).count : 1);
+          const w = wynik.get(nazwa) ?? { siatki: 0, trojkaty: 0 }; w.siatki++; w.trojkaty += tr; wynik.set(nazwa, w);
+        });
+        for (const ch of scena.children) {
+          if (ch === stad.grupa) for (const s2 of ch.children) licz(s2, "stadion/" + (s2.name || s2.type)); else licz(ch, [...postacie.values(), ...sedziowie3d.values()].some((p) => p.g === ch) ? "postacie" : ch.name || ch.type);
+        }
+        return [...wynik].map(([grupa, w]) => ({ grupa, siatki: w.siatki, trojkaty: Math.round(w.trojkaty) })).sort((a, b) => b.trojkaty - a.trojkaty);
+      };
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); });
