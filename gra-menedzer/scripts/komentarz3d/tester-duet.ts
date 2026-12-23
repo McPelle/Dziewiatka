@@ -199,5 +199,14 @@ console.log("• głos: dwa profile mowy urządzenia");
   ok(ps.rate > pe.rate && ps.pitch > pe.pitch, `sprawozdawca szybciej i wyżej (${ps.rate.toFixed(2)}/${ps.pitch.toFixed(2)} vs ${pe.rate.toFixed(2)}/${pe.pitch.toFixed(2)})`);
 }
 
+// pkt 48 (sesja 7): skład komentarza wg realizacji szczebla — EK…II liga, UEFA i kadry duet; III–IV jeden głos; niżej amator; nigdy zero
+console.log("• skład komentarza wg szczebla (duet / jeden / amator)");
+{ const sk = (poziom: number, rozgrywki?: MeczDoPrzydzialu["rozgrywki"]) => duetMeczu({ dom: "a", gosc: "b", poziom, rozgrywki } as MeczDoPrzydzialu).sklad;
+  ok(sk(1) === "duet" && sk(2) === "duet" && sk(3) === "duet", "Ekstraklasa–II liga: duet");
+  ok(sk(4) === "jeden" && sk(5) === "jeden", "III–IV liga: jeden głos");
+  ok(sk(6) === "amator" && sk(9) === "amator", "V liga i niżej: amatorski głos");
+  ok(sk(7, "uefa") === "duet" && sk(8, "kadra") === "duet", "UEFA i kadry: zawsze duet");
+}
+
 console.log(`\n${testy - bledy}/${testy} OK${bledy ? ` — ${bledy} BŁĘDÓW` : ""}`);
 process.exit(bledy ? 1 : 0);
