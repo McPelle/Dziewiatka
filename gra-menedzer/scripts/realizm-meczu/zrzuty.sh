@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build strony PRZEZ KOLEJKĘ build.lock (jak bramka) + zrzuty realizmu meczu. Użycie: bash zrzuty.sh [katalog_wyjścia]
-S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+S=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 WY=${1:-$S/realizm_meczu}
 exec 9>$S/build.lock
 echo "czekam na kolejkę buildów…" >&2

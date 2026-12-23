@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build strony PRZEZ KOLEJKĘ build.lock (jak bramka) + zrzuty ekranu limitów kadr z przygotowanych zapisów.
 # Użycie: bash zrzuty.sh KATALOG_WYJŚCIA ZAPIS1.json [ZAPIS2.json …]   (zapisy: scripts/kadry-ceny/przygotujZapis.ts)
-S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+S=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 WY=${1:-$S/kadry-ceny}; shift
 ID=$$; D=$S/kadryceny_$ID; PORT=$((20000 + ID % 20000))
 if [ -n "$STRONA" ] && [ -d "$STRONA" ]; then mkdir -p $D; cp -al "$STRONA" $D/strona 2>/dev/null || cp -r "$STRONA" $D/strona; else   # STRONA=gotowy folder → bez buildu

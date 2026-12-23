@@ -61,7 +61,7 @@ export async function serwer(katalog, port = 8800 + Math.floor(Math.random() * 1
 }
 
 export const katalogRoboczy = (pod) => {
-  const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+  const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
   const k = path.join(process.env.STUDIO_TMP || (fs.existsSync(SCR) ? SCR : os.tmpdir()), pod); fs.mkdirSync(k, { recursive: true }); return k;
 };
 

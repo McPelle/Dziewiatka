@@ -3,7 +3,7 @@
 #   bash scripts/studio-grafiki/szybki.sh [katalog]   → katalog/index.html (serwować http, np. python3 -m http.server)
 set -e
 GRA="$(cd "$(dirname "$0")/../.." && pwd)"
-SCR=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+SCR=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 TMP="${STUDIO_TMP:-$( [ -d $SCR ] && echo $SCR/studio_grafiki || echo ${TMPDIR:-/tmp}/studio_grafiki )}"
 OUT="${1:-$TMP/szybki}"
 P=scripts/studio-grafiki/podglad

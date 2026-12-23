@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { playwright, serwer, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
 
-const SCR = process.env.P6_WYJ || "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = process.env.P6_WYJ || (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const [katalog, etykieta = "po"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const TYLKO = arg("--tylko") ? new Set(arg("--tylko").split(",")) : null;

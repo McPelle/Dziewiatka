@@ -17,7 +17,7 @@
 set -u
 GRA="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$GRA"
-SCR=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+SCR=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 BAZA="$( [ -d $SCR ] && echo $SCR/test_wydania || echo ${TMPDIR:-/tmp}/dziewiatka-test-wydania )"
 STRONA="$GRA/../strona"; PO=""; URL_PUB="https://mcpelle.github.io/Dziewiatka/"; WYJ=""; GRAF=1; TYLKO_E2E=0; PROFILE="iphone,android"; SCISLE=0
 while [ $# -gt 0 ]; do case "$1" in

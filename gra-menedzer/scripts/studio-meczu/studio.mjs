@@ -22,7 +22,7 @@ const TU = path.dirname(fileURLToPath(import.meta.url));
 const GRA = path.resolve(TU, "../..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const flaga = (n) => process.argv.includes(n);
-const TMP = process.env.STUDIO_TMP || (fs.existsSync("/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") ? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad" : path.join(os.tmpdir(), "dziewiatka-studio"));
+const TMP = process.env.STUDIO_TMP || (fs.existsSync((process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")) ? (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") : path.join(os.tmpdir(), "dziewiatka-studio"));
 const WY = path.resolve(arg("--wyjscie", path.join(TMP, "studio_meczu")));
 const STRONA = path.resolve(arg("--strona", path.join(WY, "strona")));
 const PORT = +arg("--port", 8766);

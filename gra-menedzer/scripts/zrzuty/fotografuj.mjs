@@ -25,7 +25,7 @@ const TU = path.dirname(fileURLToPath(import.meta.url));
 const GRA = path.resolve(TU, "../..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const flaga = (n) => process.argv.includes(n);
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.ZRZUTY_TMP || (fs.existsSync(SCR) ? SCR : path.join(os.tmpdir(), "dziewiatka"));
 const BAZA = path.join(TMP, "zrzuty");
 const znacznik = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 16);
