@@ -45,7 +45,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
   const GE = geoMigawki(m); // futsal i plaża: bramka, pole karne, bez spalonego (hala.ts)
   const wynik: IntencjaZawodnika[] = [];
   const P = pam(s);
-  const druz = m.druzyny.map((d) => ({ d, g: d.zawodnicy.map((x) => ({ id: x.id, z: s.zawodnicy[x.id], p: doDruzyny(x.p, d.kier, dl, sz), v: [d.kier * x.v[0], d.kier * x.v[1]] as V2, kond: x.kondycja, ster: !!x.sterowany, zolta: !!x.zolta })) as Gracz[] }));
+  const druz = m.druzyny.map((d) => ({ d, g: d.zawodnicy.map((x) => ({ id: x.id, z: s.zawodnicy[x.id], p: doDruzyny(x.p, d.kier, dl, sz), v: [d.kier * x.v[0], d.kier * x.v[1]] as V2, kond: Math.min(x.kondycja, s.zawodnicy[x.id]?.kondycja ?? 100), ster: !!x.sterowany, zolta: !!x.zolta })) as Gracz[] }));
   for (const sd of [0, 1] as const) {
     const { d, g } = druz[sd], rywal = druz[1 - sd];
     const R: V2[] = rywal.g.map((x) => [dl - x.p[0], sz - x.p[1]] as V2); // rywale w NASZEJ ramce (ich ramka odbita)

@@ -276,6 +276,11 @@ Tempo dojścia bez zadania pilnego mnożone przez `ZM_A + ZM_B × kondycja / 100
 
 Przegląd: ZM_A 0,8 → −13%, 0,4 → −33%, 0,1 → −44%.
 
+**Kondycja z silnika (G6-55):** AI bierze mniejszą z dwóch wartości: kondycję ciała z rdzenia 3D (`1 − zmecz`) i kondycję zawodnika
+z silnika (`s.zawodnicy[id].kondycja`, ta sama, wg której trener zdejmuje zmęczonych). Zawodnik zmęczony w silniku (np. po
+poprzednim meczu albo przed zmianą) biega w 3D wolniej. Wchodzący z ławki ma świeże ciało i swoją kondycję z silnika. W laboratorium
+3D (zawodnicy wypoczęci) bez zmiany: −22%. Test: sekcja 192 (kondycja 40 → wolniejsze dojście 111/111).
+
 ## Bramkarz sterowany przez gracza (G6-52, kariera zawodnika)
 
 - Piłka u bramkarza gracza (bez stałego fragmentu): dwaj obrońcy najbliżsi własnej bramki rozchodzą się na boki pola karnego —

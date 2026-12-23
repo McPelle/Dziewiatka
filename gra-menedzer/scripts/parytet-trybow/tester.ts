@@ -5870,6 +5870,14 @@ async function sekcja192AiBezPilki() {
     for (const o of nasze) { if (m.zawodnicy[o.id].poz === "BR") continue; const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); if (c[0] < 5.5 && Math.abs(c[1] - 34) < 9.16) wPolu++; }
   }
   ok(br > 0 && brOk === br && wPolu === 0, `kariera bramkarza: przy piłce u gracza dwaj stoperzy rozchodzą się na boki pola karnego (${brOk}/${br}), nikt z pola w polu bramkowym (${wPolu})`);
+  // G6-55 — kondycja z silnika (zmęczony, do zmiany) spowalnia też w 3D: tempo dojścia bez zadania pilnego maleje
+  let zm = 0, zmOk = 0;
+  for (const x of ms.slice(0, 20)) { const przed = AI.decyzjeTicku(m, x.m); const sw = new Map(przed.map((o) => [o.id, o.ruch.v]));
+    const ids = x.m.druzyny[0].zawodnicy.map((z) => z.id), kopia = ids.map((id) => m.zawodnicy[id].kondycja);
+    for (const id of ids) m.zawodnicy[id].kondycja = 40;
+    try { for (const o of AI.decyzjeTicku(m, x.m)) { const v0 = sw.get(o.id); if (!ids.includes(o.id) || v0 === undefined || o.zadanie !== "pozycja" || v0 < 1.6) continue; zm++; if (o.ruch.v < v0 - 1e-6) zmOk++; } }
+    finally { ids.forEach((id, k) => { m.zawodnicy[id].kondycja = kopia[k]; }); } }
+  ok(zm > 0 && zmOk === zm, `kondycja z silnika (40) spowalnia dojście na pozycję w 3D (${zmOk}/${zm}) — zmęczony przed zmianą biega wolniej, wchodzący świeży`);
   // podaj i biegnij (1-2): podający wybiega za odbiorcę pod podanie zwrotne (wymaga wLocie.od z rdzenia)
   let p12 = 0, p12ok = 0;
   for (const x of ms.slice(0, 60)) {
