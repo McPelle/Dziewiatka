@@ -879,3 +879,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Sekcja 56 trwa ok. 1 minutę dłużej.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Mecz gracza w tle z ziarna samego meczu — ten sam wynik w karierze menedżera i zawodnika (parytet 18, KONTROLA 116)
+- **Zrobione:** Parytet 18 (kosa) padał po scaleniu 2.1.17: w dniu meczu tryby zużyły różną liczbę losowań, więc mecz gracza w tle (ziarno m.los z bieżącego strumienia) skończył się w karierze menedżera porażką, a w karierze zawodnika wygraną. zagrajMeczTla z asystentem bierze teraz ziarno z ziarnoZ(meczGracza|trenerSeed/slotId|sezon|kolejka|dom|gość). Jedno losowanie strumienia jest zużywane jak dotąd, więc reszta dnia się nie przesuwa. Po zmianie sekcja 18 ✓, latka19 61/61, latka110 68/68. Sekcja 74 (gole wg szczebla) dostała 240 meczów na grupę (przy 60: szum 0,72–0,78 w klasach A–C, przy 240: 0,18).
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Mecze AI w tle nadal losują ziarno ze strumienia (różnice między trybami w dniach z innym strumieniem są dopuszczone przez krokWKrok.losZgodny).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

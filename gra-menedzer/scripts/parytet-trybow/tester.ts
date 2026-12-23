@@ -3311,7 +3311,7 @@ async function sekcja74PrzepisyIfab() {
     // stan zawodników jak w sezonie (bez sztucznego zerowania kondycji / kartek): kopia przed każdym meczem, przywracana po nim
     const KOP = JSON.stringify(s.zawodnicy); const przywroc = () => { s.zawodnicy = JSON.parse(KOP); };
     const GR: [string, number[]][] = [["Ekstraklasa", [1]], ["I–III liga", [2, 3, 4]], ["IV liga", [5]], ["V liga / okręgówka", [6, 7]], ["klasy A–C", [8, 9]]];
-    const wyn: string[] = []; let okSz = true; const NG = 60;
+    const wyn: string[] = []; let okSz = true; const NG = 240;
     for (const [nm, poz] of GR) { const a = [0, 0, 0, 0]; let n = 0;
       for (let i = 0; i < NG; i++) { const lg = s.ligi[poz[i % poz.length] - 1]; if (!lg?.terminarz?.length) continue;
         const kk = Math.floor(i / poz.length) % lg.terminarz.length; s.kolejka = kk; const para = lg.terminarz[kk][i % lg.terminarz[kk].length]; if (!para) continue; const [d, g] = para;
@@ -3321,7 +3321,7 @@ async function sekcja74PrzepisyIfab() {
         const dz = (x: any) => (x.zdarzenia ?? []).filter((e: any) => e.typ === "czerwona" && /druga/.test(e.opis ?? "")).length;
         a[0] += w1.gd + w1.gg; a[1] += w2.gd + w2.gg; a[2] += dz(w1); a[3] += dz(wynikDoRelacji(w2)); n++; }
       const g1 = a[0] / n, g2 = a[1] / n, z1 = a[2] / n, z2 = a[3] / n;
-      // tolerancje ≈ 2 błędy standardowe różnicy przy 60 meczach (dokładny pomiar: symulator sezonów, wszystkie szczeble)
+      // 2.1.19: 240 meczów na grupę (przy 60 klasy A–C dawały 0,72–0,78 od samego strumienia losowań; przy 240: 0,18); tolerancje jak przy 60 meczach (≈ 2σ) (dokładny pomiar: symulator sezonów, wszystkie szczeble)
       if (Math.abs(g1 - g2) > 0.75 || Math.abs(z1 - z2) > 0.13) okSz = false;
       wyn.push(`${nm} ${g1.toFixed(2)}/${g2.toFixed(2)} (2ż ${z1.toFixed(2)}/${z2.toFixed(2)})`);
     }
