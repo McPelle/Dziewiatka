@@ -65,3 +65,11 @@ Rozrzut pojedynczych przebiegów wynosi ±3 ms. Wszystkie wyniki są poniżej bu
   - otoczenie i światło: lepiej niż było (wspólne moduły);
   - kamera: tak samo jak w meczu 11-os.;
   - ludzie: nadal gorzej (kibic3d, sesja 5).
+
+## Etap 8e: morze i horyzont za trybunami
+| Punkt recenzji | Było | Jest | Zrzut |
+|---|---|---|---|
+| Morze jako płaski jasny pas | Woda kończyła się 650 m od brzegu i przechodziła w stały kolor mgły (inny niż horyzont nieba). | Barwy odbicia i horyzontu pochodzą ze wspólnego nieba (`koloryNieba`, Mecz3D). Płaska woda bez fal ciągnie się do zasięgu kamery meczu (900 m). Przy 860 m ma pełny kolor horyzontu nieba, więc styk jest gładki. Przy niskiej kamerze zmiana jest subtelna. | `bylo_jest_morze.jpg`, góra |
+| (nowe, wykryte przy przeglądzie) Dach trybuny S w kadrze TV | Membrana dachu trybuny po stronie kamery zasłaniała pół kadru operatora TV. | Trybuna S nie ma dachu (nad nią stoi podest kamery głównej, MODEL). Przegląd 14 aren z kamery TV: kadr czysty. | `bylo_jest_morze.jpg`, dół; `przeglad_14_aren_TV.jpg` |
+
+Lekka arena nad morzem (nr 6): 58 wywołań rysowania, 0,16 mln trójkątów.

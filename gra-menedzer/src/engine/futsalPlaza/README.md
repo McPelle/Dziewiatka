@@ -490,6 +490,10 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Zasady na grafice: zmiany hokejowe bez limitu (Przepis 3 obu dyscyplin). Plaża nigdy nie kończy się remisem: dogrywka 3 min i rzuty karne, także w lidze (Przepis 10). Futsal: remis w lidze, w meczu pucharowym dogrywka 2 × 5 min i karne (`ROZSTRZYGNIECIE`).
 - Gesty sędziego futsalu: `GESTY_SEDZIEGO_FP` i `zdarzenieSedziegoFP(wpis)`. Wznowienie daje `futsalOdliczanie` (sędzia odlicza 4 s na widoku, Przepis 13), time-out daje `futsalCzas` (znak „T”, Przepis 7). Klipy pochodzą z pakietu ruchu sesji 4 (`gestStudia`). Scena meczu bierze je przez `stadionFP.gestSedziego(wpis)`.
 
+### Morze i horyzont (2.1.19, etap 8e)
+- Shader morza bierze barwy odbicia i horyzontu z `koloryNieba` (pogodaSwiatlo, jak Mecz3D). Za falującą wodą (650 m) leży płaska woda do zasięgu kamery meczu (900 m). Perspektywa powietrzna kończy się przy 860 m w kolorze horyzontu nieba, więc woda i niebo łączą się bez pasa.
+- Trybuna S (strona kamery TV) nie dostaje dachu z generatora: nad nią stoi podest kamery głównej (MODEL), a membrana zasłaniała kadr operatora.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

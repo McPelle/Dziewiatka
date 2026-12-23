@@ -75,3 +75,4 @@ Plaża: drzewa wokół areny takie jak wokół stadionów.
 Plaża: trawa wokół areny wygląda jak wokół stadionów, bez kanciastych kępek.
 Plaża: maszty nie zasłaniają transmisji, a niebo zmienia się jak na stadionie (miasto, pora dnia).
 Hala i plaża: grafika transmisji jak na prawdziwych meczach futsalu i piłki plażowej (połowy lub tercje, faule akumulowane, time-out); sędzia futsalu odlicza 4 sekundy i pokazuje time-out.
+Plaża: morze za trybunami sięga horyzontu, a dach trybuny nie zasłania już transmisji.

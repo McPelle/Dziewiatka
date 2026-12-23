@@ -14,11 +14,12 @@ const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 
 const plotno = () => typeof document !== "undefined";
 
 /** Morze od linii brzegu `zBrzeg` w stronę −z. Animacja fal przez uniform czasu (onBeforeRender). */
-export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lekka: boolean, jezioro = false) {
+/** `niebo` — barwy wspólnego nieba (pogodaSwiatlo.koloryNieba: zenit, horyzont): odbicie w wodzie i styk z horyzontem nieba. */
+export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lekka: boolean, jezioro = false, niebo?: { zenit: THREE.Color; horyzont: THREE.Color }) {
   const dl = 1400, gl = 650; const geo = new THREE.PlaneGeometry(dl, gl, lekka ? 90 : 220, lekka ? 45 : 110); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, zBrzeg - gl / 2);
   const mat = new THREE.ShaderMaterial({ transparent: false, fog: false,
     uniforms: { czas: { value: 0 }, slonce: { value: slonce }, brzeg: { value: zBrzeg }, gleboka: { value: new THREE.Color(jezioro ? 0x1f4a52 : 0x0f3d5c) }, plytka: { value: new THREE.Color(jezioro ? 0x3d6b5f : 0x2a8a8c) },
-      niebo: { value: new THREE.Color(0x8fbbe0) }, horyzont: { value: new THREE.Color(MGLA.kolor) }, sila: { value: jezioro ? 0.35 : 1 } },
+      niebo: { value: niebo?.zenit.clone() ?? new THREE.Color(0x8fbbe0) }, horyzont: { value: niebo?.horyzont.clone() ?? new THREE.Color(MGLA.kolor) }, sila: { value: jezioro ? 0.35 : 1 }, blisko: { value: jezioro ? MGLA.blisko : 160 }, daleko: { value: jezioro ? MGLA.daleko : 860 } },
     vertexShader: /* glsl */ `
       uniform float czas; uniform float brzeg; uniform float sila; varying vec3 vSw; varying vec3 vN; varying float vPiana;
       vec3 fala(vec2 kier, float dlugosc, float amp, float stromosc, vec3 p, inout vec3 t, inout vec3 b) { float k = 6.2832 / dlugosc; float c = sqrt(9.81 / k); vec2 d = normalize(kier);
@@ -30,7 +31,7 @@ export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lek
         p += o * tlum; vN = normalize(cross(b, t)); vPiana = smoothstep(0.08, 0.3, o.y) * (1.0 - smoothstep(0.0, 60.0, brzeg - p.z)) + (1.0 - smoothstep(0.0, 4.0, brzeg - p.z));
         vec4 w = modelMatrix * vec4(p, 1.0); vSw = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 slonce; uniform vec3 gleboka; uniform vec3 plytka; uniform vec3 niebo; uniform vec3 horyzont; uniform float brzeg; uniform float czas; varying vec3 vSw; varying vec3 vN; varying float vPiana;
+      uniform vec3 slonce; uniform vec3 gleboka; uniform vec3 plytka; uniform vec3 niebo; uniform vec3 horyzont; uniform float brzeg; uniform float czas; uniform float blisko; uniform float daleko; varying vec3 vSw; varying vec3 vN; varying float vPiana;
       float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
       float sz(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       void main() { vec3 V = normalize(cameraPosition - vSw); float d = length(cameraPosition - vSw);
@@ -40,12 +41,15 @@ export function morze(g: THREE.Group, zBrzeg: number, slonce: THREE.Vector3, lek
         float gl = smoothstep(0.0, 40.0, brzeg - vSw.z); vec3 woda = mix(plytka, gleboka, gl);
         vec3 c = mix(woda, odb, fres) + vec3(1.0, 0.95, 0.85) * sp;
         float piana = clamp(vPiana * (0.55 + 0.6 * sz(vSw.xz * 1.7 + czas * 0.3)), 0.0, 1.0); c = mix(c, vec3(0.94, 0.96, 0.97), smoothstep(0.45, 0.85, piana)); // piana na grzbietach i przy brzegu
-        c = mix(c, horyzont, smoothstep(${MGLA.blisko.toFixed(1)}, ${MGLA.daleko.toFixed(1)}, d)); gl_FragColor = vec4(c, 1.0);
+        c = mix(c, horyzont, smoothstep(blisko, daleko, d)); gl_FragColor = vec4(c, 1.0); // perspektywa powietrzna aż do horyzontu nieba (bez jasnego pasa)
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
   const m = new THREE.Mesh(geo, mat); m.name = jezioro ? "jezioro" : "morze"; const t0 = typeof performance !== "undefined" ? performance.now() : 0;
   m.onBeforeRender = () => { mat.uniforms.czas.value = ((typeof performance !== "undefined" ? performance.now() : 0) - t0) / 1000; }; g.add(m);
+  if (!jezioro) { // otwarte morze aż do zasięgu kamery meczu (Mecz3D: 900 m): płaska woda bez fal, ten sam shader; przy 860 m pełny kolor horyzontu nieba — gładki styk z niebem
+    const mD = mat.clone(); mD.uniforms = { ...mat.uniforms, sila: { value: 0 } }; const gD = new THREE.PlaneGeometry(2600, 260, 4, 2); gD.rotateX(-Math.PI / 2); gD.translate(0, -0.02, zBrzeg - gl - 130 + 2);
+    const md = new THREE.Mesh(gD, mD); md.name = "morzeDalej"; g.add(md); }
   // mokry pas piasku przy linii wody (ciemniejszy, z połyskiem)
   const mok = new THREE.Mesh(new THREE.PlaneGeometry(dl, 9), new THREE.MeshStandardMaterial({ color: 0x9c8462, roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.85 })); mok.rotation.x = -Math.PI / 2; mok.position.set(0, -0.06, zBrzeg + 2); g.add(mok);
   return m;

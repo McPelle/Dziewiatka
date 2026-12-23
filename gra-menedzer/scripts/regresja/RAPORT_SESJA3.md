@@ -599,3 +599,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Rysowanie licznika fauli, time-outu i okresu na belce należy do sesji 7 (pola są w profilu). Wywołanie gestu w scenie meczu należy do sesji 4. Realizacja piłki plażowej jest niezweryfikowana.
 - **Zgodność z WSPOLNE_ZASADY:** wspólne typy oprawy zamiast własnej grafiki; osobny los nie jest używany (brak losowania); nowe pola są opcjonalne dla zapisu (zapis się nie zmienia).
 - **Commit:** commit z kodem punktu w tytule
+
+## Arena: morze do horyzontu wspólnego nieba, trybuna po stronie kamery TV bez dachu
+- **Zrobione:** morze z barwami wspólnego nieba i płaską wodą do 900 m; trybuna S bez dachu; przegląd 14 aren z kamery TV.
+- **Źródło:** Mecz3D: pogodaSwiatlo (koloryNieba), zasięg kamery meczu 900 m.
+- **Model gry:** odległości przejścia w horyzont (160–860 m), brak dachu nad trybuną kamery.
+- **Ryzyka:** przy niskiej kamerze zmiana morza jest subtelna; jeśli recenzja oczekuje fal aż po horyzont, potrzebny będzie LOD fal.
+- **Zgodność z WSPOLNE_ZASADY:** wspólne niebo Mecz3D.
+- **Commit:** commit z kodem punktu w tytule
