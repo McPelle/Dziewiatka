@@ -3238,7 +3238,7 @@ async function sekcja2118Fundament4K() {
   ok(/zainstalujRozgrzewkeProfilu\(\)/.test(czytaj("src/ui/ds/autoJakosc.ts")) && /lekkaDomyslna\(jestIOS\(\)\)/.test(czytaj("src/ui/leniwe/grafika.ts")) && /lekkaDomyslna\(jestIOS\(\)\)/.test(czytaj("src/ui/three/Stadion3DWidok.tsx")), "Auto: rozgrzewka przy starcie gry, lekka grafika wg profilu (te same reguły w leniwych ekranach i w 3D)");
   const m3 = czytaj("src/ui/three/Mecz3D.tsx"), st3 = czytaj("src/ui/three/stadion3d.ts");
   ok(/samples: probkiMsaa\(parametryAktywne\(\)/.test(m3) && /cien4k\(Math\.min\(o\.cienMaks/.test(czytaj("src/ui/three/tv/oswietlenieTV.ts")) && /mapaCieni\(parametryAktywne\(\), lekka \? 1024 : 2048/.test(st3), "cienie i MSAA z profilu: mecz (kaskada cieni TV, próbki MSAA łańcucha efektów) i stadion");
-  ok(/tlumProfilu\(parametryAktywne\(\), !!o\.lekka\)/.test(st3) && /LOD_3D = tl4k\.pelneDo/.test(st3) && /BUDZET_3D = tl4k\.budzet3d/.test(st3), "LOD tłumu z profilu (liczba sylwetek, promień i budżet kibiców 3D) — ten sam stadion w meczu i podglądzie");
+  ok(/tlumProfilu\(parametryAktywne\(\), !!o\.lekka\)/.test(st3) && /LOD_3D = o\.kibice3d\?\.zasieg \?\? \(tl4k\.pelneDo/.test(st3) && /BUDZET_3D = o\.kibice3d\?\.budzet \?\? \(tl4k\.budzet3d/.test(st3), "LOD tłumu z profilu (liczba sylwetek, promień i budżet kibiców 3D) — ten sam stadion w meczu i podglądzie");
   ok(/Rp = u4k \? zrodlo4k\(\) \/ 2 : 256/.test(m3) && /pt\.tex\.dispose\(\)/.test(m3) && /zrodlo4k\(0\.5\)/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "atlas strojów meczu (4K 2×2048 = 4096, rezerwacja w budżecie, zwolnienie po meczu) i tekstura piłki (4096×2048) ze źródła 4K");
   ok(/0\.5 \* length\(fwidth\(pl\)\)/.test(czytaj("src/ui/three/zasoby/murawa.ts")), "murawa: dalekie linie ciągłe (wygładzanie ze śladu piksela, nie przerywane pod płaskim kątem)");
   ok(/basis_transcoder\.wasm/.test(czytaj("scripts/build-strona.mjs")) && /loadAsync\(z\.zapas\)/.test(czytaj("src/ui/jakosc4k/ktx2.ts")), "KTX2/Basis: transkoder w zasobach PWA (3d/basis, leniwie), zawsze z zapasowym obrazem");
@@ -3463,6 +3463,9 @@ async function sekcja2120Kibic4k() {
   const pos = g.getAttribute("position"); let dlY = -1e9; for (let i = 0; i < n; i++) if (Math.abs(cz.getX(i) - 5) < 0.01) dlY = Math.max(dlY, pos.getY(i));
   ok(dlY < p0.mn + 0.75, `siedzący trzyma dłonie na udach (najwyższy punkt dłoni ${(dlY - p0.mn).toFixed(2)} m nad podłogą, nie rozłożone na boki)`);
   ok(/geometriaKibica3D\(\)/.test(czytaj("src/ui/three/stadion3d.ts")) && /geometriaKibica3D\(\)/.test(czytaj("src/ui/menu/plenerMenu.ts")) && /kibic4k\.mts/.test(czytaj("scripts/postac4k/buduj.sh")), "trybuny i plener menu biorą tę samą geometrię; wypiek kibica w buduj.sh po zmianie modelu");
+  const st3 = czytaj("src/ui/three/stadion3d.ts");
+  ok(/kibice3d\?: \{ budzet: number; zasieg: number \}/.test(st3) && /obrysW \?\?= obrysK\.clone\(\)\.applyMatrix4\(im\.matrixWorld\)/.test(st3) && /g3\.setAttribute\("aDna"/.test(st3),
+    "bliskie rzędy z kibiców 4K także w trybie lekkim (opcja kibice3d: budżet, zasięg); sylwetki zwijane nad kibicami 3D wg odległości w świecie; DNA kibica 3D (ruch, wygląd)");
 }
 async function sekcja2120Osoby4k() {
   console.log("\n169. Łatka 2.1.20 (postać 4K) — osoby spoza drużyn (sztab, trener, ochrona, policja, dziennikarze) z tej samej postaci 4K: długi rękaw, długie spodnie");

@@ -55,7 +55,7 @@ function kod(nm: string, x: number, y: number): [number, string] | null {
   switch (nm) {
     case "Skora": return y > 1.6 ? [4, "glowa"] : y > 1.52 ? [0, "glowa"] : y < 1.02 ? [2, "nogi"] : null;
     case "Spodenki": case "Lajkry": case "Skarpety": return [2, "nogi"]; // + lajkry i skóra nóg pod getrami (węższa od getrów — bez uskoku pod kolanem)
-    case "Oczy": return [4, "glowa"];
+    case "Oczy": return null; // głowa jako bryła (bez gałek)
     case "Koszulka": return [1.25, "kosz"]; // rękaw i tułów jednym kodem — bez przejść przez „przedramię” (skóra) w interpolacji
     case "Przedramie": return [1.1, "rece"];
     case "Dlonie": return [5, "dlonie"];
@@ -82,7 +82,9 @@ for (const [nm, c] of m.czesci) {
 const PF = Float32Array.from(P), uproszczone: number[] = [];
 for (const [gr, idx] of grupy) {
   const cel = Math.round(CELE[gr] * skalaCelu) * 3;
-  let [w] = MeshoptSimplifier.simplify(Uint32Array.from(idx), PF, 3, cel, 1, gr === "kosz" ? ["Permissive"] : []); // brzegi zostają: kolano, nadgarstek, powieki i usta bez szpar // nogi: brzegi warstw zostają (pierścień kolan, kostki)
+  // głowa: bryła bez wnęk oczu i ust (grupowanie przestrzenne) — z daleka twarz to kolor skóry, włosy i czapka z shadera tłumu;
+  // wnęki z uproszczonej twarzy dawały z bliska ciemne „oczodoły” (zgłoszenie: kibice jak czaszki)
+  let [w] = gr === "glowa" ? [MeshoptSimplifier.simplifySloppy(Uint32Array.from(idx), PF, 3, null, cel, 1)[0]] : MeshoptSimplifier.simplify(Uint32Array.from(idx), PF, 3, cel, 1, gr === "kosz" ? ["Permissive"] : []); // brzegi zostają: kolano, nadgarstek // nogi: brzegi warstw zostają (pierścień kolan, kostki)
   if (w.length > cel * 1.3) [w] = [MeshoptSimplifier.simplifySloppy(Uint32Array.from(idx), PF, 3, null, cel, 1)[0] ?? w];
   if (process.env.KIBIC_DEBUG) console.log(`  ${gr}: ${idx.length / 3} → ${w.length / 3}`); uproszczone.push(...w);
 }
@@ -97,8 +99,10 @@ uzyte.forEach((j, i) => { const z = zrodlo[j]; for (let p = 0; p < 3; p++) { con
 for (let p = 0; p < 3; p++) { let mn = 1e9; for (let i = 0; i < n; i++) mn = Math.min(mn, wyj[p].P[i * 3 + 1]); for (let i = 0; i < n; i++) wyj[p].P[i * 3 + 1] += PODLOGA - mn + 0.0; }
 // aCzL: część + położenie w części (−0,5..0,5) w pozie spoczynkowej (pasy szalika, końce szalika)
 const czl = new Float32Array(n * 3), bb = new Map<number, [number, number, number, number]>();
-uzyte.forEach((j) => { const z = zrodlo[j], x = P[j * 3], y = P[j * 3 + 1]; const b = bb.get(z.kod) ?? [1e9, 1e9, -1e9, -1e9]; bb.set(z.kod, [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]); });
-uzyte.forEach((j, i) => { const z = zrodlo[j], b = bb.get(z.kod)!; czl[i * 3] = z.kod; czl[i * 3 + 1] = (P[j * 3] - b[0]) / Math.max(1e-6, b[2] - b[0]) - 0.5; czl[i * 3 + 2] = (P[j * 3 + 1] - b[1]) / Math.max(1e-6, b[3] - b[1]) - 0.5; });
+// głowa (kod 4): x = głębokość (przód +0,5 … tył −0,5), nie szerokość — shader maluje włosy z położenia w spoczynku (bez łat przy odchylonej głowie)
+const lx = (z: { kod: number }, j: number) => (z.kod === 4 ? P[j * 3 + 2] : P[j * 3]);
+uzyte.forEach((j) => { const z = zrodlo[j], x = lx(z, j), y = P[j * 3 + 1]; const b = bb.get(z.kod) ?? [1e9, 1e9, -1e9, -1e9]; bb.set(z.kod, [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]); });
+uzyte.forEach((j, i) => { const z = zrodlo[j], b = bb.get(z.kod)!; czl[i * 3] = z.kod; czl[i * 3 + 1] = (lx(z, j) - b[0]) / Math.max(1e-6, b[2] - b[0]) - 0.5; czl[i * 3 + 2] = (P[j * 3 + 1] - b[1]) / Math.max(1e-6, b[3] - b[1]) - 0.5; });
 // zapis: Float16 nie ma w każdym silniku JS — pozycje/normalne jako Int16 (pozycje ±2,5 m, normalne ±1)
 const q = (a: Float32Array, s: number) => Int16Array.from(a, (x) => Math.round(Math.max(-1, Math.min(1, x / s)) * 32767));
 const czesci = [q(wyj[0].P, 2.5), q(wyj[0].N, 1), q(wyj[1].P, 2.5), q(wyj[1].N, 1), q(wyj[2].P, 2.5), q(wyj[2].N, 1), q(czl, 6)];
