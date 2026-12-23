@@ -477,6 +477,9 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 ### Drzewa areny (2.1.19, etap 8b)
 - `drzewa()` w `arenaOtoczenie.ts` korzysta z `zbudujDrzewa` sesji 7 (otoczenie/roslinnosc): impostory z atlasu Blendera w jednej siatce instancji, pora roku w shaderze. Własne karty liści i model drzewa zostały usunięte. Sezon to lato (lipiec). Gatunki: na wybrzeżu sosna (bory nadmorskie), w parku klon, lipa, brzoza, dąb i sosna. Rozstawienie i liczba pochodzą z generatora (MODEL).
 
+### Grunt wokół areny (2.1.19, etap 8c)
+- Strefa przejścia piasek → trawa: kolory wierzchołków (MODEL) z fakturą gruntu otoczenia stadionu (`teksturaGruntu`, sesja 7: szum, kępy, ślady, co 4 m). Własne kępy trawy 3D (karty) zostały usunięte, bo z bliska były kanciaste.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

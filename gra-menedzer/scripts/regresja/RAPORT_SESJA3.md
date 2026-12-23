@@ -575,3 +575,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** kępy trawy w strefie przejścia piasek → trawa są nadal własne (następne w kolejce).
 - **Zgodność z WSPOLNE_ZASADY:** moduł wspólny zamiast własnego.
 - **Commit:** commit z kodem punktu w tytule
+
+## Grunt wokół areny: faktura gruntu otoczenia stadionu zamiast własnych kępek trawy 3D
+- **Zrobione:** kepyTrawy usunięte, teksturaGruntu na gruncie areny; lekka arena 49 wywołań.
+- **Źródło:** moduł otoczenia sesji 7.
+- **Model gry:** skala faktury (4 m), kolory przejścia piasek → trawa.
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** moduł wspólny zamiast własnego.
+- **Commit:** commit z kodem punktu w tytule
