@@ -81,6 +81,18 @@ function ustawienieSfg(m: MigawkaSedziow, z: ZespolSedziow3D, g: Geom, rola: Rol
   }
 }
 
+/** IFAB Przepis 13 (rzut wolny pośredni): ręka w górze „is maintained until the kick has been taken and the ball touches another
+ *  player, goes out of play or it is clear that a goal cannot be scored directly”. Bez pamięci (czysta funkcja migawki): najmniej
+ *  koniec = pierwsze zdarzenie po wykonaniu (wolny / podanie / strzał): dotknięcie innego zawodnika (przyjęcie, odbiór, obrona,
+ *  mur, zagranie innego) albo wyjście z gry / gwizdek; do tego czasu ręka w górze (co najmniej CZASY.posredniTrzyma). Limit 20 s — MODEL. */
+export function trzymajPosredni(m: Pick<MigawkaSedziow, "t" | "zdarzenia">, od: number): number {
+  const KOPN = new Set(["wolny", "podanie", "strzal"]), KONIEC = new Set(["przyjecie", "odbior", "obrona", "mur", "wslizg", "aut", "rozny", "obok", "rzutOdBramki", "gol", "gwizdek", "spalony", "faul", "koniecPolowy"]);
+  const kop = m.zdarzenia.find((e) => e.t > od && KOPN.has(e.typ));
+  const kon = kop && m.zdarzenia.find((e) => e.t > kop.t && (KONIEC.has(e.typ) || (KOPN.has(e.typ) && e.kto !== kop.kto)));
+  const d = kon ? kon.t - od + 0.3 : Math.max(CZASY.posredniTrzyma, m.t - od + 0.5);
+  return Math.min(20, Math.max(0.5, d));
+}
+
 /** Ustawienie przy serii rzutów karnych (grafika IFAB „Kicks from the penalty mark”, bez AAR): sędzia 10,3 m od linii, 13,7 m
  *  w poprzek; asystent na przecięciu linii bramkowej z linią pola bramkowego; drugi asystent w kole środkowym. */
 export function ustawienieSeriiKarnych(h: 1 | -1, b?: { dl: number; sz: number }): Record<"S" | "A1" | "A2", V2> {
@@ -134,7 +146,7 @@ function kandydaci(m: MigawkaSedziow, z: ZespolSedziow3D, g: Geom, k: number): M
         }
         const tg = zw ? tk + CZASY.flagaDoGwizdka : t0 + R;
         dodaj("S", { od: t0, gwizdek: { t: tg, rodzaj: "krotki" }, zadanie: zw ? "gwiżdże spalonego po sygnale asystenta" : "sam odgwizduje spalonego",
-          gest: gest("sedziaPosredni", tg + 0.5, CZASY.posredniTrzyma) });
+          gest: gest("sedziaPosredni", tg + 0.5, trzymajPosredni(m, tg + 0.5)) });
         break;
       }
       case "aut": {
