@@ -47,6 +47,8 @@ export interface WejscieMinuty {
   /** udział gospodarzy w posiadaniu w tej minucie wg silnika (m.staty.posD/posN) — podział podań obiegowych */ pos?: number;
 }
 
+/** MODEL (kalibracja laboratorium): szansa długiego rozegrania bramkarza w podaniu obiegowym */
+const DLUGIE_BRAMKARZA = 0.85;
 /** MODEL: sędzia/asystent — profil ruchu (FIFA: test sprawności sędziów elity; prędkość maks. ok. 30 km/h) */
 const PROFIL_SEDZIEGO: ProfilCiala = { masa: 76, wzrost: 182, szyb: 62, przysp: 60, zwin: 55, sila: 50, rown: 60, wytrz: 80, skocz: 40 };
 type Zadanie =
@@ -82,7 +84,9 @@ export class Odgrywacz {
   readonly zeszli: Cialo[] = [];
   t = 0; czasMinuty = 0;
   /** od kiedy obecna strona ma piłkę [s] (przejścia: kontratak / kontrpressing — AI sesji 6) */ posiadanieOd = 0;
-  private ostSdPop: Strona | null = null;
+  /** decyzja zawodnika z piłką z AI zewnętrznego (podanie / długie / wybicie) — używana przy podaniach obiegowych; wynik akcji
+   *  z sekwencji silnika (strzał, gol, strata) zostaje w silniku */ private decyzjaNosiciela: { kto: string; doKogo?: string; cel: [number, number]; tor: string; t: number } | null = null;
+  private ostSdPop: Strona | null = null; private obiegDlugi = false;
   /** czas posiadania [s] wg drużyny (piłka w grze) i czas piłki w grze */
   posiadanie: [number, number] = [0, 0]; wGrze = 0;
   /** sterowany zawodnik i wejście z joysticka (kierunek × siła 0..1) — AI go nie rusza */
@@ -363,7 +367,15 @@ export class Odgrywacz {
       if (z.ile <= 0 || !this.przy) { this.zadania.shift(); return; }
       if (this.przygot < 0.35 + 0.4 * this.los.n()) { this.przygot += dt; return; }
       this.przygot = 0;
-      const kto = this.przy, odb = this.wybierzObieg(kto);
+      const kto = this.przy, dn = this.decyzjaNosiciela;
+      // decyzja AI zewnętrznego dla nosiciela (świeża ≤ 0,6 s, ten sam zawodnik, kolega na boisku) — inaczej wybór rdzenia
+      const kolega = dn && dn.kto === kto && this.t - dn.t <= 0.6 && dn.doKogo ? this.ciala.get(dn.doKogo) : undefined;
+      const zAI: [number, number, string] | null = kolega && kolega.sd === this.sd(kto) && this.aktywni.has(kolega.id) ? [kolega.p[0] + kolega.v[0] * 0.6, kolega.p[1] + kolega.v[1] * 0.6, kolega.id] : null;
+      // bramkarz: długie rozegranie (kalibracja do 47% podań ≥ 32 m) ma pierwszeństwo przed krótką decyzją AI zewnętrznego
+      const dlugieBr = !!this.ciala.get(kto)?.bramkarz && this.los.n() < DLUGIE_BRAMKARZA;
+      const odbDl = dlugieBr ? this.wybierzObieg(kto, true) : null;
+      const odb = odbDl ?? zAI ?? this.wybierzObieg(kto);
+      const gora = odbDl ? true : (!!zAI && dn!.tor !== "ziemia") || (!zAI && this.obiegDlugi);
       if (!odb) { this.zadania.shift(); return; }
       if (this.sd(kto) !== z.sd) { // przechwyt: rywal najbliżej linii podania przejmuje piłkę
         const cel = this.przechwyt(kto, odb, z.sd);
@@ -371,7 +383,8 @@ export class Odgrywacz {
         return;
       }
       z.ile--;
-      this.kopnij(kto, { r: "kopnij", kto, cel: [odb[0], R, odb[1]], T: undefined, ziemia: true, odbiorca: odb[2], obieg: true, i: -1 });
+      this.kopnij(kto, gora ? { r: "kopnij", kto, cel: [odb[0], R + 1.0, odb[1]], ziemia: false, h: 6, rot: -4, odbiorca: odb[2], obieg: true, i: -1 }
+        : { r: "kopnij", kto, cel: [odb[0], R, odb[1]], T: undefined, ziemia: true, odbiorca: odb[2], obieg: true, i: -1 });
       return;
     }
     // kopnij / prowadź: wykonawca musi mieć piłkę
@@ -456,6 +469,10 @@ export class Odgrywacz {
     let int: import("./hakAI").IntencjaZawodnika[] = [];
     try { int = this.o.ai!(mig); } catch { return; } // błąd modułu AI nie zatrzymuje meczu — zostaje AI rdzenia
     for (const i of int) {
+      if (i.id === this.przy && i.id !== this.sterowany) { // nosiciel: ruch zostaje w rdzeniu, decyzja podania — do obiegu
+        const a = i.akcja as { typ?: string; cel?: [number, number]; doKogo?: string; tor?: string } | undefined;
+        if (a?.cel && (a.typ === "podanie" || a.typ === "prostopadle" || a.typ === "wybicie" || a.typ === "dosrodkowanie")) this.decyzjaNosiciela = { kto: i.id, doKogo: a.doKogo, cel: a.cel, tor: a.tor ?? "ziemia", t: this.t };
+      }
       if (i.id === this.sterowany || i.id === this.przy || i.id === syt.odbiorca) continue;
       const c = this.ciala.get(i.id); if (!c || !Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
       c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v, 0, c.vMax);
@@ -534,13 +551,15 @@ export class Odgrywacz {
   }
 
   /** Podanie obiegowe: kolega 8–32 m, wolny od rywali (≥ 4 m od linii podania), z premią za postęp — wybór deterministyczny z losem minuty. */
-  private wybierzObieg(kto: string): [number, number, string] | null {
+  private wybierzObieg(kto: string, wymusDlugie = false): [number, number, string] | null {
     const c = this.ciala.get(kto)!, sd = c.sd, kier = this.druzyny[sd].kier, rywale = this.druzyny[1 - sd].zaw;
+    // bramkarz: część rozegrań długa (≥ 32 m, górą) — kalibracja do udziału długich podań bramkarzy (Opta PL 2024/25: 47%)
+    const dlugo = wymusDlugie;
     let best: [number, number, string] | null = null, bo = -1e9;
     for (const z of this.druzyny[sd].zaw) {
       const k = z.c; if (k.id === kto || Math.abs(k.p[1]) > BOISKO.sz / 2) continue;
       const dx = k.p[0] - c.p[0], dz = k.p[1] - c.p[1], d = Math.hypot(dx, dz);
-      if (d < 7 || d > 34) continue;
+      if (dlugo ? d < 32 || d > 70 : d < 7 || d > 34) continue;
       let wolny = 1e9;
       for (const r of rywale) { // odległość rywala od odcinka podania
         const t = kl(((r.c.p[0] - c.p[0]) * dx + (r.c.p[1] - c.p[1]) * dz) / (d * d), 0, 1);
@@ -549,6 +568,7 @@ export class Odgrywacz {
       const o = Math.min(wolny, 8) + 0.12 * kier * dx - (k.bramkarz ? 4 : 0) + 1.5 * this.los.n();
       if (o > bo) { bo = o; best = [k.p[0] + k.v[0] * 0.6, k.p[1] + k.v[1] * 0.6, k.id]; }
     }
+    this.obiegDlugi = dlugo && !!best;
     return best;
   }
 }

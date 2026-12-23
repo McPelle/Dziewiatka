@@ -26,6 +26,8 @@ export const WZORCE_MECZ: Wzorzec[] = [
   { klucz: "sprinty", nazwa: "sprinty > 25 km/h na zawodnika", wartosc: 48, tol: 16, zrodlo: "FIFA" },
   { klucz: "vSzczyt", nazwa: "prędkość maks. zawodnika w meczu (średnia) [km/h]", wartosc: 31.3, tol: 2.0, zrodlo: "FIFA" },
   { klucz: "vSzczytMax", nazwa: "najwyższa prędkość w meczu [km/h]", wartosc: 37.6, tol: 0, max: true, zrodlo: "UEFA LM 2023/24 (raport techniczny)" },
+  // Opta, Premier League 2024/25: udział podań bramkarzy ≥ 32 m (ustalone z sesją 6, laboratorium AI zawodnika — jedna norma)
+  { klucz: "bramkarzDlugie", nazwa: "podania bramkarza ≥ 32 m [%]", wartosc: 47.0, tol: 5, zrodlo: "Opta PL 2024/25" },
   { klucz: "strzalP95", nazwa: "prędkość strzału p95 [km/h]", wartosc: 112.2, tol: 0, max: true, zrodlo: "TEST" },
 ];
 
