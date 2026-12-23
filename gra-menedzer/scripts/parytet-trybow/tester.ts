@@ -3498,6 +3498,12 @@ async function sekcja2120Osoby4k() {
     "koszulka 4K z kołnierzem 3D bez malowanego dawnego dekoltu (elipsa skóry z obwódką na karku) — GLSL i TSL");
   ok(/uSkoraP\.r > 0\.0 && p\.z > -0\.03\) \{/.test(tw) && /uSkoraP\.r\.greaterThan\( 0\.0 \)\.and\( p\.z\.greaterThan\( - 0\.03 \) \)/.test(pp),
     "farba oczodołu tylko z przodu głowy (bez dwóch owali skóry na potylicy)");
+  { // 2.1.20 (decyzja d1899399): plaża boso — część „Stopy” (łydka + stopa ze skórą 4K), bez butów/getrów/skarpet/korków
+    const gen = czytaj("scripts/postac4k/generuj.py"), sj = czytaj("src/ui/three/skoraJednolita.ts"), pmB = czytaj("src/ui/three/pilkarzModel.ts");
+    ok(/plan\.append\(\("Stopy", t_st, Vb_\)\)/.test(gen) && /NallB if P is Vb_/.test(gen) && /o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pmB)
+      && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pmB) && /czesc === "Stopy"\) ms\.material = skora!\.material/.test(sj),
+      "plaża boso: stopy z palcami w skórze ciała (ten sam materiał, bez szwu przy kostce), bez butów, getrów, skarpet i korków");
+  }
 }
 async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");

@@ -1036,14 +1036,16 @@ def main():
     # nie przebija tkaniny (strażnik parytetu 164); wierzchołki wspólne z widoczną skórą zostają na miejscu (bez stopnia)
     widoczna = np.isin(reg, skora_reg) & ~pod_
     v_pod = np.setdiff1d(np.unique(tri_all[pod_]), np.unique(tri_all[widoczna]))
+    Vb_ = Vg.copy()  # 2.1.20: pozycje sprzed wciśnięcia zakładki — bose stopy (plaża) bez stopnia przy kolanie i kostce
     Vg[v_pod] -= Nall[v_pod] * 0.0025
     # skóra pod getrem (cała łydka): getr to osobna warstwa tkaniny — opuszczony odsłania TĘ SAMĄ skórę co kolano, ręce i twarz
     # (jeden materiał skóry; bez malowania „skóry” kolorem w shaderze getra — wymóg gracza: jednolita skóra)
-    plan.append(("Skora", np.nonzero(reg == "Getry")[0], Vg))
     plan.append(("Koszulka", np.nonzero(np.isin(reg, ["Koszulka", "KS"]))[0], Pk))
     plan.append(("Spodenki", np.nonzero(np.isin(reg, ["Spodenki", "KS"]))[0], Ps))
     plan.append(("Getry", np.nonzero(reg == "Getry")[0], Pg))
     plan.append(("Skarpety", np.nonzero(reg == "Skarpety")[0], Pg))
+    # 2.1.20 (sesja 5): bose stopy (plaża — FIFA Beach Soccer Laws, Przepis 4: bez obuwia) — skóra stopy z palcami MakeHuman pod
+    # skarpetą i butem (te same wierzchołki, wagi i morfy), widoczna tylko przy opcji „boso” (pilkarzModel)
     # G5.19 (2.1.20): długie spodnie osób spoza drużyn (sztab, ochrona, policja, dziennikarze…) — ta sama postać 4K co zawodnik.
     # Trójkąty nóg od pasa do kostki (spodenki, zakładka pod koszulką, lajkry, kolano, getr, skarpeta) jako WŁASNE kopie
     # (osobne UV), powłoka 12 mm nad skórą wygładzona (tkanina nad kolanem i łydką), dół schowany przy cholewce buta.
@@ -1058,6 +1060,21 @@ def main():
     t_spodni = np.arange(len(tri_all), len(tri_all) + len(sp_t))
     tri_all = np.concatenate([tri_all, tri_all[sp_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[sp_t]])
     plan.append(("Spodnie", t_spodni, Pn_))
+    # 2.1.20: WŁASNE kopie trójkątów (osobne UV) — wspólne z getrem dostawały UV walca dzianiny getra (pętla UV tkanin) i skóra łydki
+    # miała rozciągniętą teksturę w prążki (widoczne przy opuszczonym getrze i boso na plaży)
+    sg_t = np.nonzero(reg == "Getry")[0]; t_sg = np.arange(len(tri_all), len(tri_all) + len(sg_t))
+    tri_all = np.concatenate([tri_all, tri_all[sg_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[sg_t]])
+    plan.append(("Skora", t_sg, Vg))
+    st_t = np.nonzero(np.isin(reg, ["Skarpety", "Buty", "Getry"]))[0]; t_st = np.arange(len(tri_all), len(tri_all) + len(st_t))
+    tri_all = np.concatenate([tri_all, tri_all[st_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[st_t]])
+    # bose stopy (plaża): łydka + stopa, własne kopie z UV skóry (UV skarpety/buta/getra nadpisuje pętla tkanin), na pozycjach sprzed
+    # wciśnięcia zakładki (Vb_) z normalnymi skóry — przykrywa wciśniętą łydkę siatki „Skora”; styk z kolanem bez stopnia
+    plan.append(("Stopy", t_st, Vb_))
+    # kostka: rzadka siatka łydki styka się z gęstą stopą — normalne skakały (ostra linia światła nad kostką); wygładzenie w pasie
+    NallB = Nall.copy(); pasB = np.zeros(len(NallB), bool); vB = np.unique(tri_all[st_t]); pasB[vB[(Vb_[vB, 1] > 0.06) & (Vb_[vB, 1] < 0.22)]] = True
+    for _ in range(8):
+        Sn = np.zeros_like(NallB); np.add.at(Sn, Ek[:, 0], NallB[Ek[:, 1]]); Sn /= np.maximum(1e-14, np.linalg.norm(Sn, axis=1))[:, None]
+        NallB[pasB] = NallB[pasB] * 0.4 + Sn[pasB] * 0.6; NallB /= np.maximum(1e-14, np.linalg.norm(NallB, axis=1))[:, None]
     # czapka włosów: skóra głowy nad linią włosów (pole f_wlosy > 0), odsunięta; morf „lysy” dociąga ją do czaszki
     czapka_t = np.nonzero((reg == "Skora") & (kb == "head") & (f_wlosy(np.arange(n))[T].mean(1) > 0))[0]
     mC = np.zeros(n, bool); mC[np.unique(tri_all[czapka_t])] = True
@@ -1260,7 +1277,7 @@ def main():
         nowe_plan.append((nm_, ti_, P_))
     plan = nowe_plan
     # ——— budowa prymitywów ———
-    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie"]
+    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie", "Stopy"]
     prym = {}
     for nm, ti, P in plan:
         prym.setdefault(nm, []).append((ti, P))
@@ -1300,6 +1317,7 @@ def main():
     nj_mat.append({"name": "Sznurowki", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.92, 0.92, 1], "metallicFactor": 0, "roughnessFactor": 0.7}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rzesy", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.03, 0.025, 0.02, 1], "metallicFactor": 0, "roughnessFactor": 0.55}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Spodnie", "pbrMetallicRoughness": {"baseColorFactor": [0.1, 0.12, 0.18, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Stopy", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 0.6}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image
@@ -1311,7 +1329,7 @@ def main():
         listy = prym[nm]
         kl = {}; pos = []; nor = []; uv = []; jo = []; we = []; src = []; idx = []
         for ti, P in listy:
-            Np = Nall if P is Vg else normalne(P, tri_all[ti])
+            Np = Nall if P is Vg else NallB if P is Vb_ else normalne(P, tri_all[ti])
             # 2.1.20 (E2): cała czapka z normalnymi skóry pod nią — rampa odsunięcia (35 mm od brzegu) miała normalne ku górze
             # i świeciła jaśniejszym pasem nad czołem („kask” w świetle meczu); czapka to powłoka skóry, światło ma być jak na skórze
             if nm == "Wlosy" and BRZEG_CZAPKI: Np = Nall
