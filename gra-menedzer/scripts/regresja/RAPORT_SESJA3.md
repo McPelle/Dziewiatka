@@ -871,3 +871,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Commit sesji 7 jest u mnie jako cherry-pick; przy scaleniu z sesja7-oprawa ta sama zmiana nie powinna dać konfliktu.
 - **Zgodność z WSPOLNE_ZASADY:** OK (wyjątek herbu z decyzji gracza 23.12 tylko dla herbu).
 - **Commit:** commit z kodem punktu w tytule
+
+## Sekcja 56 D: styl gry w meczu symulowanym mierzony na 3 ziarnach (KONTROLA 115)
+- **Zrobione:** Bisekcja: test padał od cc1619bf9 (kalibracja czerwonych kartek P52). Zmiana przesunęła tylko strumień losowań, a jedno ziarno dawało ok. 100 goli (wcześniej 107/70, 90/74, po zmianie 80/84). Na 3 × 200 meczach: lis 263 gole / 30 asyst, rozgrywający 222 / 51.
+- **Źródło:** —
+- **Model gry:** wagi stylu (tozsamosc/rdzen.WPLYW_STYLU) bez zmian.
+- **Ryzyka:** Sekcja 56 trwa ok. 1 minutę dłużej.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

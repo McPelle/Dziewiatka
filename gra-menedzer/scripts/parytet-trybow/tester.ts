@@ -2430,16 +2430,17 @@ async function sekcja2111Rytualy() {
   const reset = () => { for (const id of zespol) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete z.uraz; } };
   reset(); const xi = autoSklad(s, d, "4-4-2"); const X = s.zawodnicy[xi.find((id) => s.zawodnicy[id].poz === "NAP")!];
   const tlo = (styl: "lis" | "rozgrywajacy" | "boxToBox", n: number) => {
-    ustawZiarno(5611); X.tozsamosc = { styl }; let gole = 0, asy = 0, kond = 0;
-    for (let i = 0; i < n; i++) {
+    X.tozsamosc = { styl }; let gole = 0, asy = 0, kond = 0;
+    // 2.1.19 (sesja 3): 3 ziarna × n meczów — przy jednym ziarnie (~100 goli) wynik zależał od strumienia losowań (np. kalibracja kartek P52)
+    for (let i = 0; i < 3 * n; i++) { if (i % n === 0) ustawZiarno(5611 + i / n);
       reset(); const g0 = X.gole, a0 = X.asysty;
       cisza(() => zagrajMecz(s, { klubId: d, sklad: xi, formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
       gole += X.gole - g0; asy += X.asysty - a0; kond += 100 - X.kondycja;
     }
-    return { gole, asy, kond: kond / n };
+    return { gole, asy, kond: kond / (3 * n) };
   };
   const tL = tlo("lis", 200), tR = tlo("rozgrywajacy", 200), tB = tlo("boxToBox", 200);
-  ok(tL.gole > tR.gole && tR.asy > tL.asy && tB.kond > tL.kond, `mecz w tle / z raportem: lis ${tL.gole} goli / ${tL.asy} asyst, rozgrywający ${tR.gole} / ${tR.asy}; zmęczenie box-to-box ${tB.kond.toFixed(1)} > lis ${tL.kond.toFixed(1)} (200 meczów)`);
+  ok(tL.gole > tR.gole && tR.asy > tL.asy && tB.kond > tL.kond, `mecz w tle / z raportem: lis ${tL.gole} goli / ${tL.asy} asyst, rozgrywający ${tR.gole} / ${tR.asy}; zmęczenie box-to-box ${tB.kond.toFixed(1)} > lis ${tL.kond.toFixed(1)} (3 × 200 meczów)`);
   const live = (styl: "lis" | "rozgrywajacy", n: number, druzyna?: "drybler" | "klasyczny") => {
     ustawZiarno(5612); let gole = 0, asy = 0, fauleRyw = 0; const moj0 = s.mojKlub, tak0 = s.taktyka;
     s.mojKlub = d; s.taktyka = { ...s.taktyka, formacja: "4-4-2", sklad: xi, nastawienie: "zrownowazone" };
