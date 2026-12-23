@@ -25,6 +25,7 @@ import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { scalStatyczne } from "./scalanieSiatek";
+import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
@@ -77,6 +78,7 @@ export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki
   /** diagnostyka: ostatnia cieszynka strzelca (klip studia, czy gest się ustawił) */ cieszynka?: Record<string, unknown>;
   /** liczba zamrożonych statycznych poddrzew stadionu (macierze raz) */ zamrozone?: number;
   /** słaby szczebel: siatki statyczne przed → po scaleniu */ scalone?: [number, number];
+  /** G4.25: liczniki wygładzania inercyjnego (skoki celu / szarpnięcia wyjścia), przełącznik do pomiaru przed / po */ inercja?: typeof statInercji;
   /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; materialy: number };
   /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
   obraz?: (u: { ekspozycja?: number; nasycenie?: number; jupitery?: number; otoczenie?: number; winieta?: number }) => { ekspozycja: number; nasycenie: number };
@@ -261,7 +263,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // wiatr dla siatek (tylko wygląd; lot piłki liczy rdzeń): lekka bryza, przy deszczu i śniegu porywistszy (MODEL)
       const wiatrSiatki: [number, number] = o.pogoda === "deszcz" || o.pogoda === "snieg" ? [4.5, 2.5] : [2.4, 1.3];
       const _pil = new THREE.Vector3(), _zaw: THREE.Vector3[] = [];
-      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy }, zamrozone, scalone: narzScalone }; const warNarz = { naw: nawierzchnia({}) };
+      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy }, zamrozone, scalone: narzScalone, inercja: statInercji }; const warNarz = { naw: nawierzchnia({}) };
       // ostrość murawy i band w głębi kadru: filtrowanie anizotropowe (kamera TV patrzy pod małym kątem — bez tego murawa się rozmywa)
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
@@ -305,7 +307,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, ...(dys?.modelPostaci?.korki === "IC" ? { korki: null } : {}) /* futsal: podeszwa halowa bez kołków (Przepis 4); plaża boso — czeka na sesję 5 */, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
-        if (p.rig) p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; // LOD 1/2 (daleko): korekta niewidoczna — bez kosztu
+        if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) { inr.krok(r.kosci, od.t); korygujRece(r.kosci, r.korzen); } }; } // G4.25: wygładzanie inercyjne przejść; LOD 1/2 (daleko) — bez kosztu
         scena.add(p.g); postacie.set(id, p);
       };
       { let i = 0; for (const id of od.ciala.keys()) { dodajPostac(id); if (++i % 6 === 0) { await porcja(); if (anul) return; } } }
@@ -321,7 +323,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const dodajSedziego = (id: string) => {
         const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
-        if (p.rig) p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; // LOD 1/2 (daleko): korekta niewidoczna — bez kosztu
+        if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) { inr.krok(r.kosci, od.t); korygujRece(r.kosci, r.korzen); } }; } // G4.25: wygładzanie inercyjne przejść; LOD 1/2 (daleko) — bez kosztu
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
         scena.add(p.g); sedziowie3d.set(id, p); return p;
       };

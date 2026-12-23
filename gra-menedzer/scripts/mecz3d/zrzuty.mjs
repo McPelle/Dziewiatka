@@ -113,12 +113,15 @@ if (process.argv.includes("--powtorka")) {
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
 // --skoki: przeskoki wag animacji (debugSilnika: zmiana wagi akcji > 0,35 w jednej klatce) w 60 s gry — miara płynności przejść (G4.25)
 if (process.argv.includes("--skoki")) {
-  const c = await b.newContext({ viewport: { width: 800, height: 367 }, deviceScaleFactor: 1, userAgent: UA17, hasTouch: true }); const p = await c.newPage();
-  await p.addInitScript(() => { window.__silnikAudyt = true; localStorage.setItem("dz_renderer", "webgl"); });
-  await p.goto(URL0 + "#tempo=1&profil=slaby&staly=1&widzowie=0"); await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 300000 });
-  await p.evaluate(() => { window.__klatka = 0.04; window.__silnik.reset(); }); await p.waitForFunction(() => window.__rdzen.o.t > 40, null, { timeout: 1700000, polling: 1000 });
-  const w = await p.evaluate(() => { const m = window.__silnik.miksery(); const wg = {}; for (const s of m.skoki) wg[s.klip] = (wg[s.klip] ?? 0) + 1; return { skokow: m.skokow, maksDw: m.maksDw, aktualizacji: m.aktualizacji, klipy: Object.entries(wg).sort((a, b) => b[1] - a[1]).slice(0, 12) }; });
-  console.log("SKOKI:", JSON.stringify(w)); await c.close(); await b.close(); srv.close(); process.exit(0);
+  // G4.25: szarpnięcia pozy (kość obraca się > 0,35 rad między aktualizacjami miksera) w 25 s gry — bez i z wygładzaniem inercyjnym
+  for (const wyl of [true, false]) {
+    const { p, c } = await strona("tempo=1&profil=slaby&staly=1&widzowie=0", UA17, { width: 640, height: 300 });
+    await p.evaluate((w) => { const s = window.__rdzen.narz.inercja; s.wylaczona = w; window.__klatka = 1 / 30; }, wyl);
+    const t0 = await p.evaluate(() => window.__rdzen.o.t); await p.evaluate(() => { const s = window.__rdzen.narz.inercja; s.skokow = 0; s.skokiWyjscia = 0; s.aktualizacji = 0; });
+    await p.waitForFunction((t) => window.__rdzen.o.t > t + 25, t0, { timeout: 1700000, polling: 1000 });
+    console.log(wyl ? "BEZ wygładzania:" : "Z wygładzaniem:", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.inercja))); await c.close();
+  }
+  await b.close(); srv.close(); process.exit(0);
 }
 // --pogoda: podgląd pogody (słońce / deszcz / śnieg) w kamerze TV, telefon poziomo 667×375 @2, domyślni kibice — pliki do arkusza
 if (process.argv.includes("--pogoda")) {

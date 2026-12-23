@@ -6,7 +6,6 @@ import { nowaGra, PAUZA } from "../../src/engine/swiat";
 import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika } from "../../src/engine/meczNaZywo";
 import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
 import { wczytajDaneGry } from "../../src/ui/zapis";
-import "../../src/ui/three/debugSilnika"; // audyt mikserów (aktywny tylko przy window.__silnikAudyt — tryb --skoki)
 import * as THREE from "three";
 import { zrodloProbneFP } from "./zrodloProbneFP";
 import type { ProfilSceny } from "../../src/ui/mecz3d/dyscyplinaSceny";
