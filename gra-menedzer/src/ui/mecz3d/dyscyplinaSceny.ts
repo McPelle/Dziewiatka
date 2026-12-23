@@ -16,6 +16,7 @@ export interface ProfilSceny {
   sedziowie: { id: string; rola: string }[];
   /** hala / arena w kształcie Stadion3D (sesja 3: stadionFP) */ obiekt: (lekka: boolean) => Stadion3D;
   gestSedziego?: (wpis: unknown) => string | undefined;
+  /** opcje postaci z Przepisu 4 (sesja 3): plaża { boso }, futsal { korki: "IC" } */ modelPostaci?: { boso?: true; korki?: "IC" };
   kamera: { wys: number; odl: number; fovPoz: number; wysPrzyBramce: number; odlPrzyBramce: number; fovPrzyBramce: number };
 }
 

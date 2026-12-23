@@ -25,3 +25,11 @@ Bramkarz z piłką pokazuje, czy wybije daleko, czy rozegra krótko — rywale m
 Zawodnicy pokonują w meczu realne ok. 10 km, a pod koniec sprintują wyraźnie mniej (zmęczenie).
 Mecz w hali i na plaży gra ten sam silnik 3D co boisko 11×11 — wynik z ligi, a po czerwonej kartce drużyna gra w osłabieniu (2 minuty albo do gola rywala).
 Futsal i plaża mają w 3D własny zegar okresu (20:00 w połowie, 12:00 w tercji) i minimapę w proporcjach małego boiska.
+Rzut wolny w zasięgu strzału pokazuje kamerę zza wykonawcy z murem i odległością do bramki (np. „RZUT WOLNY · 26 m”); przy rożnym zawodnicy od razu stoją w polu karnym.
+Rzut karny jak w telewizji: piłka na punkcie, bramkarz na linii, strzelec bierze rozbieg, kamera za jego plecami.
+Mecz nocą: zawodnicy i linie już nie świecą poświatą, a murawa w świetle jupiterów jest jaśniejsza i cieplejsza, jak w transmisji.
+Na słabszych telefonach murawa używa lżejszego materiału, a deszcz i śnieg idą za porą meczu.
+Przy rzucie rożnym na murawie widać miejsce, w które poleci dośrodkowanie; posiadanie piłki w 3D trzyma się wyniku silnika.
+W śnieżny dzień boisko jest odśnieżone (śnieg tylko wokół), a zawodnikom i sędziom w mrozie leci para z ust.
+Na słabszych telefonach stadion rysuje się mniejszą liczbą wywołań (scalone statyczne elementy), przy tym samym wyglądzie.
+Mecz w hali nie jest już prześwietlony, a powtórka gola na plaży pokazuje bramkę z bliska.

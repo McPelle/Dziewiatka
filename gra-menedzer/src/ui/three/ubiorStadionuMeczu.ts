@@ -57,7 +57,7 @@ export interface UbiorStadionu {
 export interface PrzygotowanieUbioru {
   /** rodzaj tablicy wg szczebla meczu — do opcji zbudujStadion (`tablica`) */ tablica?: OprawaSzczebla["tablica"];
   /** obiekt, na którym gra się naprawdę (finał PP — stadion neutralny, mecz przeniesiony — zastępczy) */ obiekt: (kd: Klub) => Klub;
-  zaloz: (scena: THREE.Scene, stad: Stadion3D, o: { lekka: boolean; pogoda?: string; jakosc?: number; /** pora sceny (poraMeczu): plan opadów idzie za nią */ noc?: boolean }) => UbiorStadionu;
+  zaloz: (scena: THREE.Scene, stad: Stadion3D, o: { lekka: boolean; pogoda?: string; jakosc?: number; /** pora sceny (poraMeczu): plan opadów idzie za nią */ noc?: boolean; /** data meczu (scena: o.data), domyślnie dzień gry */ data?: Date }) => UbiorStadionu;
 }
 
 export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUbioru {
@@ -92,7 +92,7 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       const lapKamere = (g: THREE.Object3D | undefined) => g?.traverse((x) => { x.onBeforeRender = (rr, _sc, cam) => { kamOp = cam; oOp.renderer = rr as THREE.WebGLRenderer; }; });
       let pl: PlanPogodySwiatla | null = null;
       try {
-        let data: Date; try { data = dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); }
+        let data: Date; try { data = o.data ?? dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
         // pora jak w scenie: noc wymuszona — noc; dzień wymuszony — godzina dzienna (plan sam nie wymusza dnia)
         const kat = o.pogoda === "deszcz" || o.pogoda === "snieg" || o.pogoda === "mgla" || o.pogoda === "slonce" ? o.pogoda : undefined;
         pl = planMeczu(s, obiekt, data, o.noc === false ? "15:00" : undefined, { pogoda: kat, noc: o.noc === true, lekka, telefon: lekka });

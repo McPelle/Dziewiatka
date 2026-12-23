@@ -7,6 +7,7 @@
 import type { PunktAkcji } from "../../engine/meczNaZywo";
 import type { PozycjaSzczegolowa } from "../../engine/types";
 import type { ProfilCiala } from "./rdzen/ciala";
+import { systemHaliAuto } from "../../engine/aiZawodnika3d/hala";
 import { Odgrywacz, type OpcjeOdgrywacza, type SkladOdgrywacza, type WejscieMinuty } from "./rdzen/odgrywacz";
 
 /** Minuta silnika hali / plaży — kształt zgodny z MinutaFP sesji 3 (engine/futsalPlaza/minutaFP). */
@@ -93,6 +94,7 @@ export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
 export interface HalaSceny {
   zrodlo: ZrodloFP; nazwy: [string, string];
   /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
+  /** kapitanowie z protokołu [dom, gość] (Przepis 4: opaska obowiązkowa); brak → pierwszy zawodnik z pola */ kapitanowie?: [string | undefined, string | undefined];
   /** 2.1.20 (sesja 3): nadruki kompletu drużyny (wspólny malarz 11 × 11 — wzorStroju.projektZOpcji/malujProjekt): sponsorzy na miejscach stroju
    *  (rozmiescUmowy), producent, herb (URI obrazka) */ projekt?: (sd: 0 | 1) => { sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; herb?: string | null };
 }
@@ -101,8 +103,11 @@ export interface HalaSceny {
  *  Każdy `start()` zaczyna mecz od nowa (nowy MeczFP3D) — budowa sceny od zera = ten sam przebieg z klucza. */
 export function meczHali(h: HalaSceny) {
   const [a, b] = h.nazwy, z = h.zrodlo;
-  const m = { dom: { klubId: `fp|${z.klucz}|0`, nazwa: a, naBoisku: [...z.sklady[0]], formacja: "1-2-1", nastawienie: "zrownowazony" },
-    gosc: { klubId: `fp|${z.klucz}|1`, nazwa: b, naBoisku: [...z.sklady[1]], formacja: "1-2-1", nastawienie: "zrownowazony" },
+  // 2.1.19: system 5×5 przy starcie meczu wybiera asystent AUTO sesji 6 (systemHaliAuto: pivot → 3-1 / 1-2-1, bez pivota → 4-0;
+  // FIFA Futsal Coaching Manual 11.3.1) — z profili zawodników z pola (bramkarz = pierwszy w składzie, jak skladyFP)
+  const system = (sd: 0 | 1) => systemHaliAuto(z.dyscyplina, z.sklady[sd].slice(1, 5).map((id) => { const p = z.profil?.(id, sd) ?? PROFIL_FP; return { sila: p.sila, wzrost: p.wzrost }; }));
+  const m = { dom: { klubId: `fp|${z.klucz}|0`, nazwa: a, naBoisku: [...z.sklady[0]], formacja: system(0), nastawienie: "zrownowazony" },
+    gosc: { klubId: `fp|${z.klucz}|1`, nazwa: b, naBoisku: [...z.sklady[1]], formacja: system(1), nastawienie: "zrownowazony" },
     moja: "dom" as const, polowa: 1, min: 0, gd: 0, gg: 0, koniec: false, poziom: 1, zmianyLog: [] as unknown[], kartki: [] as unknown[], przepisy: [] as unknown[] };
   let M = new MeczFP3D(z);
   const sync = () => { m.min = M.min; m.polowa = M.flip === -1 ? 2 : 1; m.gd = M.gole[0]; m.gg = M.gole[1]; m.koniec = M.koniec;
@@ -122,3 +127,20 @@ export function meczHali(h: HalaSceny) {
   };
 }
 export type MeczHali = ReturnType<typeof meczHali>;
+
+/** Zespół sędziowski hali / plaży dla rdzenia (do czasu AI sędziów hali sesji 6, G6-69): Przepisy Gry w Futsal FIFA 2025/26
+ *  Przepis 5–6 — sędzia i drugi sędzia przy PRZECIWNYCH liniach bocznych, każdy na wysokości akcji po swojej stronie
+ *  (diagonalnie: sędzia z lewej strony akcji, drugi z prawej), trzeci sędzia i mierzący czas przy stoliku; plaża (Beach Law 5–6)
+ *  tak samo, trzeci sędzia przy stoliku. MODEL: odstęp od linii 0,6 m, wyprzedzenie akcji 3 m, tempo jak akcja. */
+export function aiSedziowFP(dysc: "futsal" | "plaza") {
+  return (m: import("../../engine/aiSedziow3d").MigawkaSedziow): import("../../engine/aiSedziow3d").DecyzjeSedziow => {
+    const hx = (m.boisko?.dl ?? 40) / 2, hz = (m.boisko?.sz ?? 20) / 2, [bx, , bz] = m.pilka.p, cel = (id: string) => m.sedziowie.find((s) => s.id === id)?.p;
+    const linia = (id: "S" | "S2", z: number, dx: number) => {
+      const x = Math.max(-hx + 1, Math.min(hx - 1, bx + dx)), p = cel(id) ?? [x, z], d = Math.hypot(x - p[0], z - p[1]);
+      return { id, ruch: { cel: [x, z] as [number, number], v: Math.min(6.5, d * 1.4), patrz: [bx, bz] as [number, number], chod: (d > 6 ? "bieg" : d > 1.5 ? "trucht" : "bokiem") as "bieg" | "trucht" | "bokiem" }, zadanie: "linia boczna, na wysokości akcji" };
+    };
+    const przyStoliku = (id: "T3" | "CZ", x: number) => ({ id, ruch: { cel: [x, hz + 2.1] as [number, number], v: 0, patrz: [bx, bz] as [number, number], chod: "stoi" as const }, zadanie: "stolik sędziego mierzącego czas" });
+    const intencje = [linia("S", -(hz + 0.6), -3), linia("S2", hz + 0.6, 3), przyStoliku("T3", -1.2), ...(dysc === "futsal" ? [przyStoliku("CZ", 1.2)] : [])];
+    return { intencje: intencje as import("../../engine/aiSedziow3d").DecyzjeSedziow["intencje"] };
+  };
+}
