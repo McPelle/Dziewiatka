@@ -3138,7 +3138,7 @@ async function sekcja74PrzepisyIfab() {
   ok(fnMin.length > 100 && !/zapiszGol|m\.gd|m\.gg/.test(fnMin), "zdarzenia minut nie zmieniają wyniku (gol z wrzutu i wolny pośredni wprost do bramki nie są uznawane)");
   // D) oba silniki: te same zdarzenia minut tego samego meczu, te same rodzaje i podobne częstości
   const s = swiatMenedzera() as StanGry; const moj0 = s.mojKlub; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
-  const l = s.ligi[0]; const kol0 = s.kolejka; const N = 120;
+  const l = s.ligi[0]; const kol0 = s.kolejka; const N = 240; // 2.1.19: 240 meczów — przy 120 stosunek częstości 2026/27 wahał się o ±15% (ok. 80 zdarzeń)
   const reset = () => { for (const id of [...new Set(l.kluby.flatMap((k) => s.kluby[k].zawodnicy))]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete (z as any).uraz; } };
   const kat = (o: string) => /^Losowanie monetą/.test(o) ? "losowanie 8.1" : /^opatrywany|odliczania|ponad 8 s/.test(o) ? "2026" : /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : "wrzut/od bramki";
   const A: Record<string, number> = {}, B: Record<string, number> = {}; let zgodne = 0, wszystkie = 0;

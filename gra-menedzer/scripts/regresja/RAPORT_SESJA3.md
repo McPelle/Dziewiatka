@@ -719,3 +719,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Relacja.tsx (UI meczu) zmieniona przez port — 3 linie
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24c — port Przepisu 7.3 (doliczony czas z przerw) i wspólnego planu zmian AI z agent-ifab-2117 b445ca120
+- **Zrobione:** cherry-pick -n b445ca120: przepisyIfab/doliczony.ts, silnikSymulacja/planZmian.ts, mecz.ts, meczNaZywo.ts (konflikty z moim P43, ocenyLog i asystentem rozwiązane), var.ts; sekcja 74 D na 240 meczach
+- **Źródło:** IFAB Laws of the Game, Przepis 7.3 (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** minuty za zdarzenie — MODEL (IFAB nie podaje wartości)
+- **Ryzyka:** plan zmian AI: mniej zmian w meczu tła (ok. 7,6 zamiast 10,8 na mecz Ekstraklasy, jak w meczu symulowanym); Mecz3D (monitor VAR) — osobny commit w obszarze sesji 4
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

@@ -91,3 +91,4 @@ Twój mecz, którego nie oglądasz, rozgrywa się teraz tym samym silnikiem co m
 Trening tygodnia, raport skauta, analityk, role, instrukcje i konferencja przedmeczowa działają teraz także w meczu na żywo.
 VAR działa według prawdziwego protokołu IFAB i tylko tam, gdzie jest w rozgrywkach (Ekstraklasa, I liga, Puchar Polski od 1/32, puchary UEFA).
 Raport dnia i relacja meczu pokazują przepisy, decyzje VAR i powody kartek — tak samo w każdej karierze.
+Doliczony czas wynika z przerw w meczu (zmiany, urazy, kartki, VAR, gole) — tak samo w meczu oglądanym i symulowanym.

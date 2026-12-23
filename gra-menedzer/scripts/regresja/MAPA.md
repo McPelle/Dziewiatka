@@ -850,6 +850,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 92 | Jeden zestaw czynników siły i modelu w obu silnikach (mecz.skladnikiSily, mecz.czynnikiModelu): trening i przygotowanie, analityk i raport skauta, sztab, passa, murawa, stałe fragmenty, krycie, cechy, role i instrukcje, lider, wielkie mecze, motywacja z konferencji — wcześniej mecz na żywo ich nie liczył | `parytet-trybow (100)` [łańcuch] |
 | 93 | P19 + P20 (port z agent-ifab-2117 b8ae4599b): protokół VAR IFAB (4 kategorie, oczywisty i ewidentny błąd, sprawdzenie / OFR / z wozu, czas doliczany) i VAR wg rozgrywek (przepisyIfab/var.ts) w obu silnikach; losowanie meczu z moim ziarnem P43 (zLosem) | `parytet-trybow (74)` [łańcuch] |
 | 94 | P108 (port z agent-ifab-2117 cfdf4f776): przepisy gry, wpisy VAR i powody kartek w raporcie dnia i relacji — jeden generator (przepisyIfab/raport.ts) dla 4 karier | `parytet-trybow (74)` [łańcuch] |
+| 95 | Przepis 7.3 (port z agent-ifab-2117 b445ca120): doliczony czas z tych samych zdarzeń i jednej tabeli w obu silnikach (przepisyIfab/doliczony: gol, zmiana, uraz, kartki, gra na czas, opieka, krew, powtórka karnego, VAR), wspólny plan zmian trenera AI (silnikSymulacja/planZmian), przepisy meczu tła wg ligi meczu | `parytet-trybow (74)` [łańcuch] |
 
 ## 2.1.18
 
