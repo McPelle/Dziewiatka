@@ -43,7 +43,7 @@ import { nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // punkt 43: 
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
-import { kartkiLive, kolejkaSerii, kontrTaktykaLive, mnoznikiLive, poStracieLive, zmeczenieLive } from "./taktykaZespolu/hakiMeczu"; // sesja 6: P31/P32/P37/P42
+import { kartkiLive, kolejkaSerii, kontrTaktykaLive, mnoznikiLive, poStracieLive, sfgLive, zmeczenieLive } from "./taktykaZespolu/hakiMeczu"; // sesja 6: P31/P32/P37/P42
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
@@ -673,7 +673,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     const r = rnd();
     if (r < 0.1) {
       m.staty.rozne[i]++;
-      const wr = wykonawca(s, atak, "rozne"); const ta = atak.klubId === s.mojKlub ? s.taktyka.sfg : undefined, tb = obr.klubId === s.mojKlub ? s.taktyka.sfg : undefined;
+      const wr = wykonawca(s, atak, "rozne"); const ta = sfgLive(s, m, atak.klubId), tb = sfgLive(s, m, obr.klubId); // sesja 6 P32: plan SFG obu drużyn (gracz i AI) — jak w meczu symulowanym
       sek.push({ x: X(100), y: szansa(0.5) ? 0 : 100, nosnik: wr?.id, zdarzenie: "rozny" });
       // rzut rożny: wykonawca + główki (gra głową, skoczność) vs obrona rywala i bramkarz (przedpole, chwytanie); wariant i krycie
       const glowkarz = wybierzZ(s, atak.naBoisku.filter((x) => x !== wr?.id), (z) => (z.poz === "BR" ? 0 : z.poz === "POM" ? 0.6 : 1.5) * Math.max(5, uMix(z, [["glow", 0.6], ["skocz", 0.4]])) ** 2 * wagaGlowkiBudowy(z, true) * wplywStylu(z).glowa); // wysocy stoperzy idą pod bramkę rywala

@@ -5438,6 +5438,8 @@ async function sekcja188Api3D() {
   const z = klonS6(swiatZ6());
   ok(r6(q(m, "atak")) === r6(q(klonS6(m), "atak")) && r6(q(m, "obrona")) === r6(q(z, "obrona")), "deterministycznie i to samo w świecie menedżera i zawodnika (oba silniki — jedno źródło: planZespolu)");
   ok(!/Math\.random|karieraZawodnika/.test(czytaj("src/engine/taktykaZespolu/mecz3d.ts").replace(/\/\/[^\n]*/g, "")), "API 3D bez losowania i bez wiedzy o trybie kariery");
+  ok(/const ta = sfgLive\(s, m, atak\.klubId\), tb = sfgLive\(s, m, obr\.klubId\)/.test(czytaj("src/engine/meczNaZywo.ts")) && /sfgSilnika\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
+    "rożny na żywo: wariant i krycie z planu SFG obu drużyn (gracz i AI) — ten sam plan co w meczu symulowanym (sfgSilnika)");
 }
 
 async function sekcja189KreatorAudyt() {

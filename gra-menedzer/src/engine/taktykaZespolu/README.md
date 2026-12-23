@@ -129,3 +129,15 @@ i linia AI w szybkim silniku nie mają efektu. Decyzja należy do właściciela 
 `StalyFragment.krotko` i `PrzepisMigawki.krotko` przekazują decyzję do ustawienia w 3D (opcja krótka, bez zasłony).
 
 Pomiar w 3D (`scripts/mecz3d-ai/sfg.ts`): dziś 0% rożnych kończy się pierwszym podaniem krótszym niż 20 m, bo sekwencja silnika zawsze dośrodkowuje. Do sesji 1 i 4: wywołać `rozegranieRoznego` przy budowie sekwencji rożnego i podać wynik w migawce.
+
+
+## Krycie przy rożnych — jeden plan w obu silnikach (G6-40)
+
+Mecz na żywo brał wariant rożnego i krycie (strefowe / indywidualne / mieszane) tylko z ustawień klubu gracza. Kluby AI grały więc bez swojego planu, a mecz symulowany używał planu SFG obu drużyn (`sfgSilnika`). Teraz `sfgLive(s, m, klubId)` daje ten sam plan z `taktykaLive` (pamięć na skład) dla obu drużyn.
+
+Laboratorium Ekstraklasy (600 meczów symulowanych + 200 na żywo, ziarno 7):
+- gole na żywo 2,77 bez zmian;
+- wygrane gości 34,5% → w normie;
+- prowadzący do przerwy wygrywa 76,1% → w normie.
+
+Siła efektu krycia bez zmian. Dane są sprzeczne: Pulling i in. 2013 (Premier League) — przy kryciu strefowym mniej straconych goli; MŚ 2018 — strefowe 6,0% straconych goli z rożnego, mieszane 3,7%. Dlatego efekty pozostają małe (MODEL). Pomiar krycia na odgrywaczu 3D nic nie da, bo przejęcia po rożnym ustala sekwencja silnika.

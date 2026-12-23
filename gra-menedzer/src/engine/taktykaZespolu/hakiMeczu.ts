@@ -74,6 +74,9 @@ export function taktykaLive(s: StanGry, m: MeczL): TaktykaMeczu {
   const t = taktykaMeczu(s, m.dom.klubId, m.gosc.klubId, m.dom.naBoisku, m.gosc.naBoisku);
   CACHE_L.set(m, { k, t }); return t;
 }
+/** P32 — stałe fragmenty drużyny w meczu na żywo w postaci dla silnika (wariant rożnych, krycie przy rożnych): ten sam plan co
+ *  w meczu symulowanym (sfgSilnika) — dla klubu gracza i dla klubów AI (wcześniej mecz na żywo brał krycie tylko od gracza). */
+export const sfgLive = (s: StanGry, m: MeczL, klubId: string) => { const t = taktykaLive(s, m); return sfgSilnika(klubId === m.dom.klubId ? t.pD : t.pG); };
 const stan = (m: MeczL): StanLiveZespolu => (m.tz ??= { formacje: { dom: m.dom.formacja, gosc: m.gosc.formacja }, reakcje: [], poStracie: {} });
 
 /** Mnożniki tempa goli [dom, gość] w minucie (instrukcje, SFG — w średniej, reakcja po stracie). */
