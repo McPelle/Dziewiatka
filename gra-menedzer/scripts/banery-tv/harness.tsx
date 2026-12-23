@@ -73,6 +73,7 @@ function start() {
     else if (r === "lawkaTyl") { cam.fov = 40; cam.position.set(-3, 3.2, SZ / 2 + 8.5); cam.lookAt(-8, 1.2, SZ / 2 + 2.2); cam.updateProjectionMatrix(); return; } // z trybuny: tył wiaty, pas sponsora
     else if (r === "maszt") { const mm = stad.grupa.getObjectByName("maszt"); const p0 = mm ? mm.position : new THREE.Vector3(DL / 2 + 20, 0, SZ / 2 + 20);
       const k = new THREE.Vector3(-p0.x, 0, -p0.z).normalize(); cam.fov = 38; cam.position.set(p0.x + k.x * 26, 8, p0.z + k.z * 26); cam.lookAt(p0.x, 18, p0.z); cam.updateProjectionMatrix(); return; } // pierwszy maszt w scenie, z boiska
+    else if (r === "w2") { cam.fov = 40; cam.position.set(-18, 24, 26); cam.lookAt(-44, 0, -4); cam.updateProjectionMatrix(); return; } // jak W2 sesji 4 (gra przy bramce, trybuna za bramką)
     else if (r === "dach") { cam.fov = 50; cam.position.set(-8, 3, -SZ / 2 + 8); cam.lookAt(-14, 22, -SZ / 2 - 12); cam.updateProjectionMatrix(); return; } // spód dachu (kratownica)
     else if (r === "tunel") { cam.fov = 50; cam.position.set(-6, 7, SZ / 2 - 22); cam.lookAt(1, 1.5, SZ / 2 - 2); cam.updateProjectionMatrix(); return; }
     else if (r === "zblizenie") { cam.fov = 16; cam.position.set(0, 24, SZ / 2 + 50); cam.lookAt(18, 0, -SZ / 2); cam.updateProjectionMatrix(); return; }

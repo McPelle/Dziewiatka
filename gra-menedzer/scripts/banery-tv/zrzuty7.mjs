@@ -38,7 +38,7 @@ let zle = 0;
 for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
   const ctx = await b.newContext({ viewport: { width: 1600, height: POZIOM || MURAWA || TRYBUNY ? 734 : 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
-  await p.goto("file://" + H + "/index.html#" + new URLSearchParams(par).toString());
+  await p.goto("file://" + H + "/index.html#" + new URLSearchParams({ ...par, ...(process.argv.includes("--lekka") ? { lekka: "1" } : {}) }).toString());
   try { await p.waitForFunction(() => window.__dzScena3D || window.__dzAwaria3D, null, { timeout: 180000 }); } catch { bledy.push("brak sceny"); }
   if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
   await p.waitForTimeout(4000);
