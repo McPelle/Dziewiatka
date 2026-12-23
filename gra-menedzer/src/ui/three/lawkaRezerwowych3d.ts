@@ -9,13 +9,28 @@
 import * as THREE from "three";
 import { Geo, SZ, belka, kolor } from "./trybuny3d";
 
-/** położenie rzędu foteli względem linii bocznej i geometria wiaty (m, oś lokalna z: + od boiska) */
-export const LAWKA = { zRzad: 2.66, dl: 7.6, zTyl: 0.46, zPrzod: -1.25, wys: 2.0, miejsc: 9, rozstaw: 0.62 } as const;
+/** geometria wiaty (m, oś lokalna z: + od boiska, 0 = rząd foteli) */
+export const LAWKA = { zTyl: 0.46, zPrzod: -1.25, wys: 2.0, zapas: 0.65 } as const;
+/** Układ ławek: ten sam kształt co lawkiSzczebla (sesja 4, src/ui/mecz3d/lawki.ts — po scaleniu podać jej wynik).
+ *  `odLinii` — przód ławki od linii bocznej; `srodek` — środek ławki od linii środkowej; `x0` — pierwszy fotel (gospodarze, x < 0). */
+export interface UkladLawek { miejsca: number; naOsobe: number; odLinii: number; srodek?: number; x0Gosp?: number; x0Gosc?: number }
+/** Obecny układ Mecz3D (9 rezerwowych od x = −12 i od x = 6, rozstaw 0,62 m, rząd 2,66 m od linii) — do czasu scalenia lawki.ts. */
+export const UKLAD_MECZ3D: UkladLawek = { miejsca: 9, naOsobe: 0.62, odLinii: 2.66 + LAWKA.zPrzod, x0Gosp: -12, x0Gosc: 6 };
+/** Położenie ławki strony (−1 gospodarze, +1 goście): x pierwszego fotela, środek wiaty, długość, z rzędu foteli. */
+export function polozenieLawki(u: UkladLawek, sx: -1 | 1): { x0: number; xSr: number; dl: number; zRzad: number } {
+  const dlF = (u.miejsca - 1) * u.naOsobe, x0 = sx < 0 ? (u.x0Gosp ?? -(u.srodek ?? 9) - dlF / 2) : (u.x0Gosc ?? (u.srodek ?? 9) - dlF / 2);
+  return { x0, xSr: x0 + dlF / 2, dl: dlF + 2 * LAWKA.zapas, zRzad: SZ / 2 + u.odLinii - LAWKA.zPrzod };
+}
+/** Pas sponsora ławki (sponsorzyStadionu3d): na zewnątrz tylnej ściany wiaty. */
+export function pasSponsoraLawki(u: UkladLawek, sx: -1 | 1): { x: number; y: number; z: number; szer: number } {
+  const p = polozenieLawki(u, sx); return { x: p.xSr, y: 1.75, z: p.zRzad + LAWKA.zTyl + 0.03, szer: Math.max(3, p.dl - 0.4) };
+}
 
-/** Wiata jednej ławki: środek x (±9), barwy klubu (fotele). Zwraca grupę w układzie świata, przodem do boiska. */
-export function zbudujLawkeRezerwowych(xSrodek: number, x0Foteli: number, kolFotela: string, lekka: boolean): THREE.Group {
+/** Wiata jednej ławki strony sx (−1 gospodarze, +1 goście) dla układu `u`, fotele w barwach klubu. Grupa w układzie świata. */
+export function zbudujLawkeRezerwowych(sx: -1 | 1, u: UkladLawek, kolFotela: string, lekka: boolean): THREE.Group {
   const g = new THREE.Group(); g.name = "lawka-rezerwowych";
-  const { dl, zTyl, zPrzod, wys } = LAWKA, hx = dl / 2;
+  const pl = polozenieLawki(u, sx), xSrodek = pl.xSr, x0Foteli = pl.x0;
+  const { zTyl, zPrzod, wys } = LAWKA, dl = pl.dl, hx = dl / 2;
   // profil dachu: od górnej krawędzi tylnej ściany łukiem do przodu (wspornik, bez słupów od boiska — widok na boisko)
   const N = 8, dach: [number, number][] = [];
   for (let i = 0; i <= N; i++) { const s = i / N; dach.push([zTyl + (zPrzod - zTyl) * s, wys + 0.1 * s + 0.9 * s * (1 - s)]); }
@@ -44,21 +59,22 @@ export function zbudujLawkeRezerwowych(xSrodek: number, x0Foteli: number, kolFot
   mPw.renderOrder = 3; g.add(mPw);
   // —— fotele (sportowe, wysokie oparcie, w barwach klubu): materiał „krzeslo” — w meczu Mecz3D chowa je i stawia swoje
   const fo = new Geo(), kf = kolor(kolFotela), kc = kolor(0x22252a);
-  for (let i = 0; i < LAWKA.miejsc; i++) {
-    const x = x0Foteli + i * LAWKA.rozstaw - xSrodek;
+  const sz = Math.min(0.5, u.naOsobe - 0.04); // fotel nie szerszy niż miejsce (0,5 m na osobę: III liga / PZPN)
+  for (let i = 0; i < u.miejsca; i++) {
+    const x = x0Foteli + i * u.naOsobe - xSrodek;
     fo.box(x, 0.24, 0.02, 0.08, 0.3, 0.3, kc); // noga
-    fo.box(x, 0.44, -0.02, 0.5, 0.12, 0.48, kf); // siedzisko
-    fo.box(x, 0.86, 0.24, 0.5, 0.78, 0.12, kf); // oparcie
-    for (const sx of [-1, 1]) fo.box(x + sx * 0.27, 0.6, 0.06, 0.05, 0.22, 0.4, kf); // boczki
+    fo.box(x, 0.44, -0.02, sz, 0.12, 0.48, kf); // siedzisko
+    fo.box(x, 0.86, 0.24, sz, 0.78, 0.12, kf); // oparcie
+    for (const bx of [-1, 1]) fo.box(x + bx * (sz / 2 + 0.02), 0.6, 0.06, 0.04, 0.22, 0.4, kf); // boczki
   }
   const mFo = new THREE.Mesh(fo.zbuduj(), new THREE.MeshStandardMaterial({ name: "krzeslo", vertexColors: true, roughness: 0.55 }));
   mFo.castShadow = !lekka; g.add(mFo);
-  g.position.set(xSrodek, 0, SZ / 2 + LAWKA.zRzad); g.rotation.y = 0; // lokalne +z = od boiska (strona +z, kamera główna z tyłu)
+  g.position.set(xSrodek, 0, pl.zRzad); g.rotation.y = 0; // lokalne +z = od boiska (strona +z, kamera główna z tyłu)
   return g;
 }
 
 /** Stanowisko sędziego technicznego (art. 8.04): stolik i krzesło między ławkami, za stojącym sędzią (Mecz3D: z = SZ/2 + 1,7). */
-export function zbudujStanowiskoCzwartego(lekka: boolean): THREE.Group {
+export function zbudujStanowiskoCzwartego(lekka: boolean, u: UkladLawek = UKLAD_MECZ3D): THREE.Group {
   const g = new THREE.Group(); g.name = "stanowisko-sedziego-technicznego";
   const s = new Geo(), blat = kolor(0xe9ecef), stal = kolor(0x6d737a), fot = kolor(0x1f2328);
   s.box(0, 0.74, 0, 1.0, 0.04, 0.5, blat);
@@ -66,6 +82,6 @@ export function zbudujStanowiskoCzwartego(lekka: boolean): THREE.Group {
   s.box(0, 0.46, 0.55, 0.46, 0.08, 0.44, fot); s.box(0, 0.82, 0.76, 0.46, 0.6, 0.06, fot); s.box(0, 0.22, 0.55, 0.06, 0.42, 0.06, stal);
   const m = new THREE.Mesh(s.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }));
   m.castShadow = !lekka; g.add(m);
-  g.position.set(0, 0, SZ / 2 + 2.5);
+  g.position.set(0, 0, SZ / 2 + Math.max(2.5, u.odLinii + 0.8)); // za stojącym sędzią technicznym, w linii ławek
   return g;
 }

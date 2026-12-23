@@ -15,6 +15,7 @@
 // Logo: logoSponsora (znak + krój z DNA nazwy, przezroczyste tło) — to samo, co na koszulkach, bandach i ekranie sponsorów.
 import { zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import * as THREE from "three";
+import { UKLAD_MECZ3D, pasSponsoraLawki, type UkladLawek } from "./lawkaRezerwowych3d";
 import type { Klub, StanGry } from "../../engine/types";
 import type { MeczOpis } from "../../engine/generatorNaszywek/typy";
 import { planReklamStadionu as planSilnika, type NosnikReklamy, type PlanReklamStadionu } from "../../engine/reklamyStadionu";
@@ -170,7 +171,9 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
     if (n.rodzaj === "lawka") { // pas z logo na tylnej krawędzi wiaty ławki (od strony kamery głównej)
       const i = kom(n.sponsor, plan.filter((x) => x.rodzaj === "lawka").length > 1 ? "#ffffff" : kol1);
       const sx = plan.filter((x) => x.rodzaj === "lawka").indexOf(n) === 0 ? -1 : 1, oba = plan.filter((x) => x.rodzaj === "lawka").length === 1;
-      zad.push((uv, q) => { for (const k of oba ? [-1, 1] : [sx]) q.dodaj(new THREE.Vector3(k * 9, o.nisko ? 2.15 : 1.75, SZ / 2 + (o.nisko ? 3.5 : 3.15)), 7.2, 0.5, 0, uv(i)); });
+      // wysoko w ligach z wiatą proceduralną (lawkaRezerwowych3d): pas na tylnej ścianie wiaty z jej położenia; niżej — wiata z Blendera
+      zad.push((uv, q) => { for (const k of oba ? [-1, 1] : [sx]) { if (o.nisko) { q.dodaj(new THREE.Vector3(k * 9, 2.15, SZ / 2 + 3.5), 7.2, 0.5, 0, uv(i)); continue; }
+        const ps = pasSponsoraLawki((grupa.userData.ukladLawek as UkladLawek | undefined) ?? UKLAD_MECZ3D, k as -1 | 1); q.dodaj(new THREE.Vector3(ps.x, ps.y, ps.z), Math.min(7.2, ps.szer), 0.5, 0, uv(i)); } });
     }
   }
   // niższe ligi: banery z plandeki na barierce wokół boiska (barierka stadion3d: z = ±(SZ/2 + 3), wys. 1,05 m)
