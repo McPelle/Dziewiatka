@@ -25,23 +25,26 @@ export interface OpcjeMurawy {
   /** wysokość koszenia w mm (dłuższa trawa = mocniejsze pasy, ciemniejsza darń; domyślnie 28) */ wysokosc?: number;
   /** herb / rozeta wycięta kosiarką w kole środkowym */ logo?: boolean;
   /** tańsza ścieżka shadera (auto-jakość przy niskim FPS): jedna skala darni, mniej szumu */ proste?: boolean;
+  /** sesja 7: tani wariant dla słabego szczebla (osobny program, tylko przy tworzeniu): jedna próbka darni, bez mapy normalnych,
+   *  bez ziarna i fbm (pojedynczy szum), pasy koszenia tym samym wzorem — z odległości kamery TV ten sam obraz. Zob. tanaMurawa(). */
+  tania?: boolean;
 }
 
 /** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). Sesja 7, kalibracja na NOWEJ ścieżce MeczGrany3D (harness sesji 4,
  *  ekspozycja ACES 1,6, metoda sesji 4: mediana zielonych pikseli w pasie 30–55% wys. × 20–70% szer.) do wzorca Gra B N5:
  *  na ekranie RGB ≈ 88/149/47, L 0,50–0,51, nasycenie 0,68–0,70, pasy 6–9%. Wynik poziomu 1 (#2d660a): dzień RGB 87/154/54, L 0,520,
- *  nasycenie 0,649, pasy 6,9%; noc L 0,494, pasy 8,5%. Po kalibracji sesji 4 (54d3757b0) połysk ×1,36: pasy 9,5% w dzień i 9,4% w nocy (N1/N5: 8,7–11%). Niebieski darni prawie zerowy — niebieskie światło nieba (hemi, otoczenie) dodaje go w scenie. */
+ *  nasycenie 0,649, pasy 6,9%; noc L 0,494, pasy 8,5%. Po kalibracji sesji 4 (54d3757b0) połysk ×1,36: pasy 9,5% w dzień i 9,4% w nocy (N1/N5: 8,7–11%). 23.12 (narzędzie porównania klatek, wycinek bez HUD-u ↔ N1:2): odcień 101° wobec 95° wzorca (za zielono, R−Y −40 / −31) — czerwony albedo ×1,17 → H −0,0°, R−Y −1,0, jasność i nasycenie „tak samo”; noc ↔ N4:9 odcień +8,2° → +2,0°. Niebieski darni prawie zerowy — niebieskie światło nieba (hemi, otoczenie) dodaje go w scenie. */
 const POZIOMY = [
   // kolor darni (sRGB), połysk pasów, zeschnięcie, plamistość, mnożnik łysin, koniczyna/chwasty, krzywizna linii, wytarcie farby
-  { kol: "#2d660a", sheen: 0.19, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
-  { kol: "#316609", sheen: 0.17, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
-  { kol: "#356b09", sheen: 0.15, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
-  { kol: "#386b0a", sheen: 0.13, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
-  { kol: "#3f710b", sheen: 0.11, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
-  { kol: "#43720b", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
-  { kol: "#48730b", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
-  { kol: "#4d720c", sheen: 0.04, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
-  { kol: "#51710c", sheen: 0.035, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
+  { kol: "#35660a", sheen: 0.19, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
+  { kol: "#396609", sheen: 0.17, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
+  { kol: "#3e6b09", sheen: 0.15, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
+  { kol: "#426b0a", sheen: 0.13, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
+  { kol: "#4a710b", sheen: 0.11, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
+  { kol: "#4e720b", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
+  { kol: "#54730b", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
+  { kol: "#5a720c", sheen: 0.04, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
+  { kol: "#5f710c", sheen: 0.035, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
 ];
 export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
 
@@ -107,26 +110,7 @@ vec4 mKoszenie(vec2 p, out vec2 d2, out float s2) {
 }
 `;
 
-/** Materiał murawy (boisko z liniami albo trawa wokół: `linie: false`). Kolejne zmiany pogody/zużycia: ustawMurawe(). */
-export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
-  const t = tekstury(), m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
-  const U: Record<string, THREE.IUniform> = {
-    uTA: { value: t.ta }, uTN: { value: t.tn }, uZA: { value: t.za }, uZN: { value: t.zn }, uMapa: { value: t.mapa },
-    uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
-    uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
-    uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
-    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 }, uWys: { value: 28 }, uLogo: { value: 0 }, uPol: { value: new THREE.Vector2(52.5, 34) },
-  };
-  m.userData.murawa = U;
-  ustawMurawe(m, o);
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vMP; varying vec3 vMT; varying vec3 vMB;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMP = position.xy; vMT = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); vMB = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);");
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\n" + GLSL_FUNKCJE)
-      .replace("#include <map_fragment>", /* glsl */ `
+const FRAG_PELNY = /* glsl */ `
 vec2 pp = vMP;
 // dwie skale darni (druga obrócona) mieszane szumem — bez powtarzalnego kafla
 vec2 uv1 = pp / 1.15, uv2 = mat2(0.8, -0.6, 0.6, 0.8) * pp / 1.63 + 0.37;
@@ -215,7 +199,51 @@ if (uLinie > 0.5) {
 diffuseColor.rgb = kol;
 float mLysa = lysa, mWoda = woda, mFarba = farba, mSnieg = snieg, mSzr = szr;
 vec3 mTN = tN;
-`)
+`;
+// tani: jedna próbka darni, mFbm → mSzum (1 zamiast 3 próbek szumu), bez ziarna 0,5 m i plamek, gleba tylko na łysinach
+const FRAG_TANI = tanyFragment(FRAG_PELNY);
+function tanyFragment(f: string): string {
+  const z = (a: string, b: string) => { if (!f.includes(a)) throw new Error("murawa: tani wariant — brak fragmentu " + a.slice(0, 40)); f = f.replace(a, b); };
+  z(f.slice(f.indexOf("if (uProste > 0.5) {"), f.indexOf("float makro = ")), "tA = texture2D(uTA, uv1).rgb; tN = vec3(0.0, 0.0, 1.0);\n");
+  z("plamki = mSzum(pp * 0.55 + 2.0);", "plamki = 0.5;");
+  z("kol *= 1.0 + (mSzum(pp * 1.9 + 7.3) - 0.5) * 0.14;", "");
+  // bez mapy normalnych i szumu ziarna pasy wychodzą mocniej (W1: 13,6% dzień / 12,1% noc wobec 9,4 / 9,7%) — połysk ×0,72
+  z("kol *= 1.0 + uSheen * wysF", "kol *= 1.0 + 0.72 * uSheen * wysF");
+  z("vec3 gl = texture2D(uZA, pp / 0.95).rgb", "vec3 gl = lysa <= 0.0 ? kol : texture2D(uZA, pp / 0.95).rgb");
+  return f.split("mFbm(").join("mSzum(");
+}
+
+/** Materiał murawy (boisko z liniami albo trawa wokół: `linie: false`). Kolejne zmiany pogody/zużycia: ustawMurawe(). */
+export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
+  const t = tekstury();
+  const U: Record<string, THREE.IUniform> = {
+    uTA: { value: t.ta }, uTN: { value: t.tn }, uZA: { value: t.za }, uZN: { value: t.zn }, uMapa: { value: t.mapa },
+    uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
+    uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
+    uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
+    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 }, uWys: { value: 28 }, uLogo: { value: 0 }, uPol: { value: new THREE.Vector2(52.5, 34) },
+  };
+  const m = zbudujMaterialMurawy(t, U, !!o.tania); ustawMurawe(m, o); return m;
+}
+
+/** Tani wariant (słaby szczebel) materiału murawy o WSPÓLNYCH uniformach: ustawMurawe() na oryginale zmienia też jego
+ *  (pogoda, zużycie, poziom). Do podmiany mesh.material w locie (auto-jakość) bez utraty stanu. null, gdy to nie murawa PBR. */
+export function tanaMurawa(m: THREE.Material): THREE.MeshStandardMaterial | null {
+  const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined; if (!U) return null;
+  return zbudujMaterialMurawy(tekstury(), U, true);
+}
+
+function zbudujMaterialMurawy(t: ReturnType<typeof tekstury>, U: Record<string, THREE.IUniform>, tania: boolean): THREE.MeshStandardMaterial {
+  void t; const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
+  m.userData.murawa = U; if (tania) m.userData.murawaTania = true;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vMP; varying vec3 vMT; varying vec3 vMB;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMP = position.xy; vMT = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); vMB = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\n" + GLSL_FUNKCJE)
+      .replace("#include <map_fragment>", tania ? FRAG_TANI : FRAG_PELNY)
       .replace("#include <roughnessmap_fragment>", /* glsl */ `#include <roughnessmap_fragment>
 roughnessFactor = mix(0.9, 0.96, mLysa);
 roughnessFactor = mix(roughnessFactor, mix(0.78, 0.55, mLysa), uMokro * (1.0 - mSnieg)); // mokro: lekki połysk (bez „srebrzenia” pod reflektorami) // mokro: połysk źdźbeł, błoto lśni
@@ -226,7 +254,7 @@ roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
       // odbicie zwierciadlane darni: źdźbła zasłaniają się nawzajem (mikrocienie) — słabsze niż gładkiej powierzchni;
       // pełne tylko w kałużach (bez tego mokra murawa pod reflektorami/słońcem nisko świeci białą plamą)
       .replace("#include <lights_fragment_begin>", "{ float mSpek = mix(mix(0.22, 0.5, mLysa), 1.0, mWoda) * (1.0 - 0.3 * uMokro * (1.0 - mWoda)); material.specularColor *= mSpek; material.specularF90 *= mix(mSpek, 1.0, mWoda); } // F90 też — inaczej Fresnel przy niskiej kamerze bieli całą murawę\n#include <lights_fragment_begin>")
-      .replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
+      .replace("#include <normal_fragment_maps>", tania ? "#include <normal_fragment_maps>" : /* glsl */ `#include <normal_fragment_maps>
 {
   vec3 nG = mTN; vec3 nZ = texture2D(uZN, pp / 0.95).xyz * 2.0 - 1.0;
   vec3 nn = normalize(mix(nG * vec3(1.0, 1.0, 0.9), mix(nZ, vec3(0.0, 0.0, 1.0), uMokro * 0.6), mLysa));
@@ -235,7 +263,7 @@ roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
   normal = normalize(vMT * nn.x + vMB * nn.y + normal * nn.z);
 }`);
   };
-  m.customProgramCacheKey = () => "murawa-pbr";
+  m.customProgramCacheKey = () => (tania ? "murawa-pbr-tania" : "murawa-pbr");
   return m;
 }
 

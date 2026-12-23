@@ -787,9 +787,9 @@ function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | n
     }
   }
   // koszulka (portret z tłem): projekt stroju przygotowany wcześniej (przygotujStroj — płótno z nadrukami)
-  const bezTla = !!o.przezroczyste;
+  const bezTla = !!o.przezroczyste, popiersie = bezTla && !!o.popiersie; // popiersie: bez tła, ale w koszulce (karta strzelca TV)
   const ks = s.kosz; ks.mesh.visible = false;
-  if (!bezTla) {
+  if (!bezTla || popiersie) {
     const pr = projekty.get(kluczStrojuPortretu(o));
     if (!pr && !bezStrojuOk) return null; // projekt koszulki niegotowy — ponowienie (przygotujStroj) zamiast gołych ramion
     if (pr) {
@@ -803,11 +803,11 @@ function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | n
     }
   }
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona w koszulce z kołnierzem
-  ustawKamerePortretu(s.kamera, widok?.obrot ?? p.odchylenie, bezTla, widok?.pochylenie ?? 0);
+  ustawKamerePortretu(s.kamera, widok?.obrot ?? p.odchylenie, bezTla && !popiersie, widok?.pochylenie ?? 0);
   // tryb bez tła (zdjęcie drużyny): przezroczyste tło, obcięta szyja (bez gołych ramion), PNG/WebP z alfą
   const bez = bezTla;
   const tlo = s.scena.getObjectByName("tlo"); if (tlo) tlo.visible = !bez;
-  const ob = bez ? -0.142 : -1; s.matSkora.uniforms.uObciecie.value = ob; s.matWlosy.uniforms.uObciecie.value = bez ? -0.16 : -1;
+  const ob = bez && !popiersie ? -0.142 : -1; s.matSkora.uniforms.uObciecie.value = ob; s.matWlosy.uniforms.uObciecie.value = bez && !popiersie ? -0.16 : -1;
   s.renderer.setClearColor(0x000000, 0);
   const rozm = widok?.rozmiar ?? ROZMIAR_PORTRETU;
   if (rozm !== ROZMIAR_PORTRETU) s.renderer.setSize(rozm, rozm, false);
@@ -964,7 +964,7 @@ const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; rek
 function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}|${k.kolnierz ?? ""}|${k.wyglad?.kolorKolnierza ?? ""}` : "brak"; }
 /** Płótno projektu koszulki dla portretu (asynchronicznie: obrazy herbu i logo sponsora). Domyślnie — zielona treningowa. */
 async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
-  if (o.przezroczyste) return;
+  if (o.przezroczyste && !o.popiersie) return;
   const k = kluczStrojuPortretu(o); if (projekty.has(k)) return;
   const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
   const p = projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined, kolnierz: "kolnierz" in st ? st.kolnierz : undefined,

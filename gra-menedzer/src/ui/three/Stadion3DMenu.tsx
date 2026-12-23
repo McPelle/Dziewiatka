@@ -53,6 +53,25 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       (o as THREE.Mesh).material = n; (o as THREE.Mesh).castShadow = false; (o as THREE.Mesh).receiveShadow = false;
     });
     scena.add(stad.grupa);
+    // sesja 7 (G7.14): maszt oświetleniowy nie przechodzi przez logo „9” (środek górnej części ekranu startowego) — gdy kamera orbity
+    // ustawia maszt w kolumnie logo, maszt PŁYNNIE blednie (własne kopie materiałów, przezroczystość wg odległości od logo w NDC),
+    // poza nią wraca; bez znikania skokiem. Obszar logo (pion i poziom, z zapasem): |x| < 0,38 przy y > 0,05.
+    stad.grupa.updateMatrixWorld(true);
+    const maszty: { mats: THREE.Material[]; pkt: THREE.Vector3[]; a: number }[] = [];
+    stad.grupa.traverse((o) => {
+      if (o.name !== "maszt") return;
+      const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()); const mats: THREE.Material[] = [];
+      o.traverse((x) => { const mm = x as THREE.Mesh; if (!mm.isMesh || Array.isArray(mm.material)) return; const k = (mm.material as THREE.Material).clone(); k.transparent = true; mm.material = k; mats.push(k); });
+      maszty.push({ mats, pkt: [0.35, 0.55, 0.75, 0.9, 1].map((f) => new THREE.Vector3(c.x, b.min.y + (b.max.y - b.min.y) * f, c.z)), a: 1 });
+    });
+    const _ndc = new THREE.Vector3();
+    const wygasMaszty = (dt: number) => {
+      for (const m of maszty) {
+        let d = 9; for (const p of m.pkt) { _ndc.copy(p).project(cam); if (_ndc.z < 1 && _ndc.y > 0.05) d = Math.min(d, Math.abs(_ndc.x)); }
+        const cel = d < 0.3 ? 0 : d > 0.46 ? 1 : (d - 0.3) / 0.16, a = m.a + (cel - m.a) * Math.min(1, dt * 4);
+        if (Math.abs(a - m.a) > 1e-3) { m.a = a; for (const k of m.mats) { k.opacity = a; k.depthWrite = a > 0.98; k.visible = a > 0.02; } }
+      }
+    };
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.5, 1000);
     // bez poświaty i bez EffectComposer w tle menu (oszczędza czas przygotowania; scena może iść przez WebGPU)
     const rozmiar = 70 + Math.sqrt(klub.pojemnosc) * 0.9;
@@ -75,6 +94,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       const r = rozmiar * (tlo ? 1.15 : 1);
       cam.position.set(Math.cos(kat + tiltX * 0.25) * r, wysokoscKameryOrbity(stad.grupa, r, 18 + wys * r * 0.55) + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
       cam.lookAt(0, 2, 0);
+      if (tlo && maszty.length) { cam.updateMatrixWorld(); wygasMaszty(klatki < 2 ? 1 : dt); } // tylko tło ekranu startowego (tam jest logo)
       stad.aktualizuj(t, tlo ? 0.15 : 0); swiatlo.aktualizuj(t, cam);
       sz.klatka(scena, cam);
       klatki++;

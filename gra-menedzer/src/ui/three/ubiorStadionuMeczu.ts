@@ -28,6 +28,9 @@ import { ustawMeczReklam } from "./sponsorzyStadionu3d";
 import { zbudujOpraweStadionu, type OprawaStadionu3D } from "./oprawaStadionu3d";
 import { DL, SZ, type Stadion3D } from "./stadion3d";
 import { planSprzetuRealizacji, zbudujSprzetRealizacji } from "./sprzetRealizacji3d";
+import { dzisiaj } from "../../engine/dzien";
+import { planMeczu } from "./pogodaSwiatlo/plan";
+import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
 export interface UbiorStadionu {
@@ -40,7 +43,7 @@ export interface UbiorStadionu {
 export interface PrzygotowanieUbioru {
   /** rodzaj tablicy wg szczebla meczu — do opcji zbudujStadion (`tablica`) */ tablica?: OprawaSzczebla["tablica"];
   /** obiekt, na którym gra się naprawdę (finał PP — stadion neutralny, mecz przeniesiony — zastępczy) */ obiekt: (kd: Klub) => Klub;
-  zaloz: (scena: THREE.Scene, stad: Stadion3D, o: { lekka: boolean; pogoda?: string; jakosc?: number }) => UbiorStadionu;
+  zaloz: (scena: THREE.Scene, stad: Stadion3D, o: { lekka: boolean; pogoda?: string; jakosc?: number; /** pora sceny (poraMeczu): plan opadów idzie za nią */ noc?: boolean }) => UbiorStadionu;
 }
 
 export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUbioru {
@@ -68,14 +71,35 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       } catch { return undefined; } })();
       // sprzęt realizacji TV przy boisku (kamery na statywach, skrzynie) — liczba kamer ze szczebla (realizmMeczu), miejsca wg UEFA
       try { const ps = planSprzetuRealizacji(op?.kamery ?? 0, DL, SZ); if (ps.kamery.length) scena.add(zbudujSprzetRealizacji(ps, { lekka })); } catch { /* bez sprzętu */ }
+      // pkt 17 (sesja 7): opady (deszcz ze smugami i rozbryzgami, śnieg) ze studia pogody — ten sam mechanizm co stara scena;
+      // plan z daty gry i miasta (deterministyczny), gęstość wg profilu (telefon mniej). Kamera i renderer z rysowania warstwy
+      // (bez zmiany API klatki). Ekspozycji, mgły i jupiterów nie rusza (to ustawia scena — sesja 4).
+      let opady: Opady | null = null, kamOp: THREE.Camera | null = null; const oOp: { jasnosc: number; renderer?: THREE.WebGLRenderer } = { jasnosc: 1 };
+      if (o.pogoda === "deszcz" || o.pogoda === "snieg") try {
+        let data: Date; try { data = dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); }
+        // pora jak w scenie: noc wymuszona — noc; dzień wymuszony — godzina dzienna (plan sam nie wymusza dnia)
+        const pl = planMeczu(s, obiekt, data, o.noc === false ? "15:00" : undefined, { pogoda: o.pogoda, noc: o.noc === true, lekka, telefon: lekka });
+        const nocJup = pl.jupitery.wlaczone && pl.wysSt < 2;
+        oOp.jasnosc = nocJup ? 1.5 : pl.wysSt > 10 ? 1.05 - pl.zachm * 0.35 : 0.6; // jak w starej scenie (studioPogodySwiatla)
+        opady = zbudujOpady(scena, pl, oOp);
+        // nowa scena ma w dzień ekspozycję ACES 1,6 (plan starej ~0,9–1,1): smugi (mieszanie addytywne) przyciemnione — z kamery TV
+        // deszcz w dzień tylko lekko widoczny, nocą pod jupiterami bez zmian (A/B: zrzuty_sesja7/opady_nowa_scena.jpg)
+        if (!nocJup) { const k = Math.max(0.25, (pl.ekspozycja / 1.6) * 0.45);
+          opady?.grupa.traverse((x) => { const u = ((x as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms?.uKolor; if (u) (u.value as THREE.Color).multiplyScalar(k); }); }
+        opady?.grupa.traverse((x) => { x.onBeforeRender = (rr, _sc, cam) => { kamOp = cam; oOp.renderer = rr as THREE.WebGLRenderer; }; });
+      } catch { opady = null; }
+      const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
+      const krokOpadow = (czas: number) => { if (!opady || !kamOp) return;
+        kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
+        opady.aktualizuj(czas, kamOp, _cel); };
       const plansza = (czas: number) => { if (oprR && oprR.stylBelki.uklad !== "minimalny") stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), czas); };
       let minBelki = -1, zegar: string | undefined, ledDolPol = 0;
       const skrot = (id: string, z: string) => s.kluby[id]?.skrot ?? z;
       return {
         oprawa: oprR, oprawaStadionu: opSt, plansza,
-        ustawJakosc: (j, l) => opSt?.ustawJakosc(j, l),
+        ustawJakosc: (j, l) => { opSt?.ustawJakosc(j, l); opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4); const rb = opady?.grupa.getObjectByName("rozbryzgiStudia"); if (rb) rb.visible = j >= 2; },
         klatka: (czas, wyjscie, dt, mm, golTab) => {
-          opSt?.aktualizuj(czas, wyjscie, dt);
+          opSt?.aktualizuj(czas, wyjscie, dt); krokOpadow(czas);
           // LED ligi w doliczonym czasie — raz na połowę, gdy plan oprawy tak mówi (engine/oprawaStadionu)
           if (opSt?.plan.ledDoliczonyLigi && oprR && ledDolPol !== mm.polowa && ((mm.polowa === 1 && mm.min >= 45) || (mm.polowa === 2 && mm.min >= 90))) { ledDolPol = mm.polowa; stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka, 50); }
           if (!stad.tablica) return;

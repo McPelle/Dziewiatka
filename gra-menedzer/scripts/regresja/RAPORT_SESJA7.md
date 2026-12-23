@@ -243,3 +243,75 @@ Arkusz: `zrzuty_sesja7/kontrola_G7_wzorzec_vs_gra.jpg` (lewa — klatki Gra B N,
 - Było: dzień pasy 7,0% (N1/N5 8,7–11%), noc 9,1%; L dzień 0,51 / nasycenie 0,73, noc 0,48 / 0,65 (N4 0,65 — trafione).
 - Jest: połysk pasów ×1,36 (poziom 1: 0,19), nocny mnożnik połysku zdjęty (światło nocne sesji 4 daje kontrast sam): dzień 9,5%, noc 9,4%; L dzień 0,52, noc 0,48. Połysk zależy od kąta kamery (shader połysku murawy).
 - Zrzut: `zrzuty_sesja7/pasy_koszenia_N5_N4_vs_gra.jpg` (lewo N5/N4, prawo gra W1 dzień/noc). Audyt 3D OK.
+
+## Trybuny: puste białe krzesełka bez jasnych kropek (uwaga sesji 4)
+
+- Było: białe plastikowe siedziska pustych miejsc górnego pierścienia świeciły w zbliżeniu po golu i powtórce zza bramki.
+- Jest: luminancja liniowa krzesełka najwyżej 0,32 (jasna szarość plastiku w cieniu konstrukcji), górny poziom pod dachem ×0,8; ciemne i nasycone kolory bez zmian. `zrzuty_sesja7/krzeselka_biale_bylo_jest.jpg` (góra — było, dół — jest). Audyt 3D OK.
+
+## Baner „GOL!” i plansze zdarzeń jak N8 (zwrot 1. podejścia)
+
+- Było (7b2ce4b0f, zwrot): pas na środku kadru nad grą, ucięty z lewej („L!”), nieproporcjonalny.
+- Jest: pas na pełną szerokość przy DOLNEJ krawędzi z bezpiecznymi marginesami (poziomo wcięcie ≥ 44 pt / 3%, pasek domowy), powtarzany i przewijany napis; przy golu karta strzelca (plecy jego koszulki z meczu, nazwisko, minuta) nachodząca na pas i plakietka klubu (herb bez tła, nazwa, wynik) nad pasem; wjazd od prawej 0,3 s → przytrzymanie → wyjazd w lewo 0,3 s. Wymiary z W×H z ograniczeniami — nic poza ekranem. Te same zasady dla SPALONY / RZUT ROŻNY / FAUL / RZUT KARNY.
+- Zrzuty na 3 szerokościach (SE2 667×375, XR 896×414, Pro Max 956×440): `zrzuty_sesja7/baner_gol_N8_vs_SE2_XR_ProMax.jpg` (lewy górny — N8), klatki `klatki/poziom_{gol,faul}_ekstraklasa_t*_WxH.jpg`. Oprawa TV 791/0, parytet 200–204 OK.
+- 3. podejście (zwrot 4 punktów sesji głównej): belka wyniku podglądu w trakcie meczu (zegar, nie „KONIEC”); karta strzelca ~45% wysokości kadru: POPIERSIE 3D w stroju meczowym wycięte na tle karty (decyzja gracza 23.12; nowy tryb `popiersie` w Twarz / twarz3d — przezroczyste tło z koszulką i ramionami), plecy prawdziwej koszulki z meczu tylko dla niepełnoletnich i do czasu renderu (lub bez WebGL), nazwisko dużymi literami u dołu, minuta u góry; pas ~6% nad dolną krawędzią (pod nim widać grę, ~78–91% wysokości); skośne kliny w jaśniejszym odcieniu barwy rozgrywek; podpis rozgrywek tylko w wolnym miejscu (z wielokropkiem; przy karcie na wąskim ekranie pominięty). Zrzuty: `baner_gol_N8_vs_SE2_XR_ProMax.jpg`, `klatki/poziom_gol_{okregowka,3liga,ekstraklasa}_t0.5_WxH.jpg`.
+
+## Ekran startowy: maszt nie przechodzi przez logo „9” (G7.14)
+
+- Było: kamera orbity tła ekranu startowego (Stadion3DMenu) ustawiała co jakiś czas maszt oświetleniowy w kolumnie logo — słup „przechodził” przez logo.
+- Jest: maszt, którego rzut wchodzi w kolumnę logo (|x| < 0,3 NDC przy y > 0,05), płynnie blednie (własne kopie materiałów, przezroczystość 0,3–0,46 NDC, wygładzenie ~0,25 s), poza nią wraca — bez znikania skokiem; tylko w tle ekranu startowego. Sprawdzone próbnym progiem (maszt w kolumnie znika, skrajny zostaje). Orbita 8 klatek co 16 s: `zrzuty_sesja7/menu_orbita_maszty_poza_logo.jpg`.
+
+## G7.9: listwy LED na balustradach polskich stadionów — luka źródłowa (nie zrobione)
+Nie znalazłem źródła, które pokazywałoby, czy i gdzie polskie stadiony mają listwy LED na balustradach trybun. Przeszukałem: materiał techniczny Legii Warszawa (PDF, w tekście tylko ogólne „LED boards”), PGE Narodowy i Stadion Śląski (wyszukiwanie: brak opisu ani zdjęć z podpisem). Zgodnie z zasadą „nic zmyślonego” listew nie dodaję. Do zrobienia, gdy będzie źródło (zdjęcie z transmisji z datą albo opis obiektu).
+
+## Tania murawa dla słabego szczebla (`tanaMurawa`, opcja `tania`)
+`zasoby/murawa.ts`: osobny program shadera (`murawa-pbr-tania`) o tych samych uniformach co pełny, więc `ustawMurawe()` na oryginale działa też na tani wariant (pogoda, zużycie, poziom). Podmiana w locie: `mesh.material = tanaMurawa(mesh.material)`.
+- Tani wariant ma: jedną próbkę darni (bez drugiej skali i mieszania), brak mapy normalnych (darni i gleby), fbm zastąpiony pojedynczym szumem, brak ziarna 0,5 m i plamek, teksturę gleby tylko na łysinach. Wzór pasów koszenia jest ten sam, a połysk ×0,72 wyrównuje kontrast (bez mapy normalnych pasy wychodzą mocniej).
+- Koszt map_fragment (statycznie): pełny ma 8 fbm (po 3 szumy) + 8 szumów i 9 próbek tekstury (z mapą normalnych), tani 13 szumów i 3 próbki (jedna tylko na łysinach).
+- Wygląd (W1, ta sama klatka, dzień/noc): pełna pasy 9,3% / 9,7%, L 0,52 / 0,48; tania pasy 8,5% / 10,4%, L 0,51 / 0,48, nasycenie 0,73 / 0,63 (pełna 0,72 / 0,65). Zrzut: `zrzuty_sesja7/murawa_tania_vs_pelna_W1.jpg`.
+- Wydajność: emulator (SwiftShader, rAF 250 ms) nie odróżnia nawet „murawa wyłączona” od „włączona”, więc zysku w klatkach nie da się tu zmierzyć. Mierzyć na urządzeniu (`?fps=1`).
+
+## Punkt 6 (Poly Haven, CC0): niebo HDRI zamiast pokoju studyjnego w odbiciach — cz. 1
+Dotąd mapa otoczenia sceny meczu (odbicia i światło otoczenia PBR strojów, piłki, band) pochodziła z `RoomEnvironment`, czyli pokoju studyjnego z białymi panelami, choć stadion jest pod gołym niebem. Teraz źródłem jest prawdziwe niebo HDRI Poly Haven (CC0): dzień, pochmurno, zmierzch i noc, wybierane przez `nieboDlaMeczu(noc, wieczor, pogoda)` w `zasoby/niebaHdri.ts`. Ładowanie jest leniwe i asynchroniczne (683 KB), mapa PMREM jest pamiętana per renderer, a do czasu jej wczytania zostaje dotychczasowa.
+- Niebo jest znormalizowane w generatorze; `SILA_HDRI = 1,4` daje tę samą jasność murawy co dotąd. W1: dzień L 0,52 / nas. 0,72 / pasy 8,9% (było 0,51 / 0,72 / 9,1%), noc 0,46 / 0,66 / 10,0% (było 0,47 / 0,65 / 10,1%).
+- A/B na nieruchomym zbliżeniu (`zrzuty_sesja7/odbicia_hdri_vs_room_zblizenie.jpg`): w dzień stroje i skóra są cieniowane światłem nieba z góry (bryła zamiast płaskiej barwy), w nocy bez różnicy. Murawa, trybuny i bandy bez zmian.
+- Słaby szczebel: bez zmian. Mapa otoczenia działa tylko przy `reg.jakosc.bloom` (szczeble ≥ średnia).
+- Tekstury murawy, betonu i metalu z Poly Haven: przegląd katalogu (877 tekstur) nie daje koszonej murawy boiska, są tylko łąki, ścieżki i błoto. Darń zostaje z naszego generatora 4K. Do sprawdzenia w części 2: beton (trybuny) i metal (konstrukcje).
+
+## Barwa murawy ↔ wzorzec (narzędzie porównania klatek, punkt 13)
+Porównałem wycinek samej murawy bez HUD-u (W1 na nowej ścieżce, z niebem HDRI) z kaflem N1:2 (dzień) i N4:9 (noc). Wyszło za zielono: odcień 101° wobec 95°, R−Y −40 wobec −31. Kanał czerwony albedo darni na wszystkich poziomach podniesiony ×1,17 (poziom 1 `#35660a`).
+- Dzień: `[wzorzec N1:2] … jasn+2.7= odch+3.0= p95-1.8= nas+1.4= H-0.0= R-Y-1.0= B-Y-3.1= ostr+325.3! schodki+0.2= kontr+1.5!` (było H+6.2, R-Y−9.0!). „Ostrość” i „kontrast lokalny” wypadają gorzej, bo wzorzec to skompresowane wideo (wycinek ma 120 px szerokości), a nasza darń jest ostra (4K). To nie wada barwy.
+- Noc: `[wzorzec N4:9] … jasn-29.7! nas+4.7= H+2.0= R-Y+3.5= B-Y+13.7!` (było H+8.2!). Pozostały spadek jasności i nadmiar niebieskiego to ekspozycja i światło nocne (sesja 4), nie albedo.
+- Metoda sesji 4: dzień L 0,53 / nas. 0,72 / pasy 9,2%, noc 0,47 / 0,65 / 9,8%.
+
+## Trybuny: „mipmapa” mozaiki krzesełek (pikselowe kafle z daleka, uwaga koordynatora)
+Przyczyną nie były tekstury. Każde krzesełko to osobny model w losowym kolorze z palety (mozaika), a z kamery TV ma poniżej kilku pikseli, więc losowe łaty migotały, najbardziej nocą, przy pustych miejscach. Mipmapy i anizotropia działają tylko na teksturach, a tu kolor siedzi w geometrii. Dlatego w shaderze krzesełek (`mipMozaikiKrzesel`, trybuny3d.ts) kolor przechodzi, zależnie od wielkości piksela w metrach (`fwidth`), w średnią z otoczenia: komórki 2 m wraz z sąsiadami, atrybut `aKolSr` na kawałek. Krzesełko ≥20 px ma pełną mozaikę, ≤5 px średnią barwę sektora (próg przesunięty po uwadze koordynatora o górnych rzędach w zbliżeniu).
+- Wzory sektorów, pasów i napisów (skala >2 m) zostają. Bufory GPU są wspólne (widoki geometrii), dochodzi tylko 12 B na miejsce. Słaby szczebel: ten sam shader (jedno `smoothstep`).
+- Średnia barwa trybun z kamery TV: dzień RGB 97/104/127 → 104/107/124, noc 29/34/52 → 32/36/54. Rozrzut jasności 50,8 → 49,5 (dzień) i 37,2 → 35,3 (noc).
+- Zrzut było/jest: `zrzuty_sesja7/trybuny_mipmapa_mozaiki_bylo_jest.jpg`. Pojemność 3D: 666/666 bez zmian.
+- `nocWysKrzesel` (stadion3d) łączy teraz poprzedni `onBeforeCompile` w łańcuch, zamiast go zastępować.
+
+## Nocny tłum: rozproszone światło jupiterów na dolnych rzędach (punkt 7, cz. 1)
+„Pusta trybuna nocą” na wcześniejszych zrzutach to ustawienie testowe `widzowie=0`. Z kibicami (domyślnie) trybuna jest pełna, a tłum rusza się w shaderze. Pomiar porownanie-klatek ↔ N4:6 pokazał, że nocny tłum jest za ciemny i płaski (jasn −26,6, p95 −83,5), a barwa się zgadza (H +4,2). Dodałem `U_ROZBLASK` (stadion3d, materiał sylwetek): rozproszone światło jupiterów, odbite od murawy i band, rozjaśnia dolne rzędy (3–24 m) tylko nocą (`U_NOC_WYS`). Górna część misy zostaje ciemna jak w N4.
+- Kalibracja ↔ N4:6 (pas trybun): rozbłask 0 → jasn −26,6 / p95 −83,5 / kontr −7,7; 0,45 → −21,9 / −77,2; 0,9 → −17,5 / −70,2 / −5,9 „=”. Wartość domyślna 0,8.
+- Reszta luki p95 to świecące oprawy jupiterów i wstęgi LED w kadrze N4. Oprawy na dachu mamy (`zrzuty_sesja7/noc_tlum_rozblask_szeroki.jpg`), wstęg LED nie dodaję (G7.9: brak źródła dla polskich obiektów).
+- Kibice 3D w bliskich rzędach (sesja 5) bez zmian. Koszt: jedna linia shadera, bez nowych tekstur.
+
+## Punkt 6, cz. 2 (Poly Haven, CC0): beton i blacha trybun
+Dotychczasowe tekstury z Blendera były prawie płaskie (beton: odchylenie jasności 0,010). Nie zastąpiłem ich, tylko wzbogaciłem: na bazę (zacieki, rytm fal) nałożyłem detal Poly Haven, czyli rysy i spękania `concrete_floor_worn_001` oraz fale, nity i zabrudzenia `corrugated_iron_02` (Diffuse × AO). Wynik ma 512 px, średnią jasność bazy (ten sam odbiór w shaderze), odchylenie beton 0,036 i blacha 0,060, filtr z zawijaniem (bez szwów), anizotropię 4. Generator `scripts/generatory/konstrukcjePH.py`, licencja w `LICENCJE/MAPA.md`.
+- Zapadka (porownanie-klatek przed ↔ po): zbliżenie trybuny `jasn-0.0= odch+0.1= ostr+24.6= schodki+2.0= kontr+0.1= | OK`, kamera TV `SSIM=1.000 | OK`. Pierwsza wersja (bez wygładzenia najdrobniejszych rys) miała `schodki+2.0!`, więc rysy betonu zostały lekko rozmyte.
+- Efekt widać tylko z bliska (powtórki, kamery przy linii, zwiedzanie). Z kamery TV obraz jest bez zmian. Koszt: 51 KB, te same 2 próbki tekstury.
+- Zrzut: `zrzuty_sesja7/beton_blacha_polyhaven_bylo_jest.jpg`.
+
+## Punkt 14: wypiekane światło nieba trybun (wzorzec Blender Cycles)
+Trybuny powstają w grze dla każdego z 666 stadionów, a przekrój trybuny jest stały wzdłuż ścieżki. Dlatego zamiast lightmap (UV2, tekstury, pamięć GPU) gra przy budowie liczy dla przekroju współczynnik widzenia nieba z każdego rzędu (`widocznoscNieba`, trybuny3d.ts): dach (pas przezroczysty liczony w połowie), poziom górny nad dolnym, rzędy z tyłu i horyzont trybuny naprzeciw. Wynik trafia do kolorów wierzchołków (jasność 0,4 + 0,6·V/V₀). Zastępuje ręczną krzywą `zacienienie`, która zostaje do porównań.
+- Wzorzec: Blender 4.5.17 Cycles, wypiek AO na przekrojach z gry (`scripts/generatory/lightmapyTrybun`). Błąd jasności rzędu gra ↔ Cycles: średnio 0,010–0,011, najwyżej 0,026–0,068 (Lech, Legia, Górnik, Jagiellonia). Dawna krzywa: średnio 0,097–0,142, najwyżej 0,20–0,21.
+- Porównanie z wzorcem (pas trybun w dzień ↔ N2:10/N2:11): jasność +65,3 → +57,9 oraz +55,1 → +47,6. Trybuny w kierunku wzorca, pod dachem ciemniej. Odcienia nie porównuję: w N2 trybuny są czerwone, u nas w barwach klubu. Zapadka przed ↔ po (zbliżenie): `jasn-4.4~ ostr+87.0= schodki+1.2= | OK`.
+- Koszt: brak tekstur i dodatkowej pamięci. Budowa 666 stadionów 25,2 s → 26,5 s (ok. 2 ms na stadion). W trakcie gry bez kosztu.
+- Zrzut: `zrzuty_sesja7/swiatlo_nieba_trybun_bylo_jest.jpg`. Pojemność 3D: 666/666.
+
+## Punkt 17 (pogoda): opady w nowej scenie MeczGrany3D
+Stara scena (Mecz3D) miała pełne studio pogody, a nowa tylko mokrą murawę i wiatr dla siatek. Deszczu i śniegu nie było. Opady ze studia pogody (`pogodaSwiatlo/opady.ts`: smugi deszczu wzdłuż prędkości kropli, pochylone wiatrem, rozbryzgi na murawie, płatki śniegu; całość w shaderach, 1 wywołanie na warstwę) podpiąłem w `ubiorStadionuMeczu.zaloz` przy `pogoda: deszcz | snieg`. API klatki się nie zmienia: kamerę i renderer biorę z rysowania warstwy. Plan jest deterministyczny (data gry, miasto), pora idzie za sceną (nowa opcja `noc` w `zaloz`), gęstość wg profilu telefonu i auto-jakości (rozbryzgi od szczebla 2).
+- Jasność: nowa scena ma w dzień ekspozycję ACES 1,6, a plan starej 0,9–1,1. Smugi w dzień przyciemniłem ×(ekspozycja planu / 1,6 · 0,45), więc z kamery TV są tylko lekko widoczne. Nocą pod jupiterami bez zmian (krople prześwietlone od tyłu).
+- Ekspozycji, mgły i jupiterów nie ruszam, to ustawia scena (sesja 4). Hak dla sesji 4: `ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda, noc })`.
+- Zrzut: `zrzuty_sesja7/opady_nowa_scena.jpg`. Nie zrobione (dalej w pkt 17): para z ust przy mrozie, szron/śnieg na trybunach (sezon3d) w nowej scenie.
