@@ -23,6 +23,7 @@ import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
+import { cieszynkaNaGol } from "../../engine/kreatorZawodnika/api3d";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
@@ -71,6 +72,7 @@ import { widokMurawy } from "../../engine/murawa";
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
+  /** diagnostyka: ostatnia cieszynka strzelca (klip studia, czy gest się ustawił) */ cieszynka?: Record<string, unknown>;
   /** liczba zamrożonych statycznych poddrzew stadionu (macierze raz) */ zamrozone?: number;
   /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; materialy: number };
   /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
@@ -122,14 +124,16 @@ export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { r
 /** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
  *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
  *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.6, noc: 0.88 }, NASYCENIE = { dzien: 0.92, noc: 0.9 };
+const EKSPOZYCJA = { dzien: 1.6, noc: 1.05 }, NASYCENIE = { dzien: 0.92, noc: 0.9 };
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
 // niska/minimalna (SE2/XR/Mali): bez kibiców 3D — pomiar CPU ×4: 120 osób/22 m podniosło klatkę z ~26 do 37–42 ms (< 30 kl./s)
 const KIBICE_3D: Record<string, { budzet: number; zasieg: number }> = { "średnia": { budzet: 250, zasieg: 30 } };
 const BLISKO_NAS = 1.08;
-const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45, gora: 0.4 }, WINIETA_DZIEN = 0.12;
+/** id3d cieszynki (engine/tozsamosc/katalog: 0 w miejscu, 1 narożnik, 2 ławka, 3 ślizg, 4 herb, 5 trybuny) → klip studia ruchu */
+const KLIP_CIESZYNKI: Record<number, string> = { 0: "radoscNiebo", 1: "radoscTaniec", 2: "radoscGwiazda", 3: "radoscSlizgKolana", 4: "radoscHerb", 5: "radoscSalut" };
+const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45, gora: 0.95 }, WINIETA_DZIEN = 0.12;
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -316,7 +320,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? NOC_TV.bloom : wieczor ? 0.18 : 0.14, 0.5, noc ? 0.9 : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
         composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? NASYCENIE.noc : NASYCENIE.dzien }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN }, gora: { value: noc ? NOC_TV.gora : 0 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-          fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; uniform float gora; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); c.rgb *= 1.0 - gora * smoothstep(0.72, 1.0, vUv.y); gl_FragColor = c; }" }));
+          fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; uniform float gora; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); c.rgb *= 1.0 - gora * smoothstep(0.6, 1.0, vUv.y); gl_FragColor = c; }" }));
         composer.addPass(new OutputPass());
         // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
         // (czarny „dach” bramki — kanciasty kształt, D5). Wróci jako SSGI/AO z pominięciem materiałów przezroczystych (warstwa TOP).
@@ -335,7 +339,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
-      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
+      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false, cieszy: { id: string; klip: string; do: number } | null = null;
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
       // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
       // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
@@ -395,7 +399,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           const z = od.zdarzenia[ostZd];
           nadajZRdzenia(z, m, flip()); // szyna zdarzeń 3D: komentarz 3D, dźwięk, trybuny (jak przy starej scenie)
           if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * 52.5; } // powtórka: 1,25 s po golu (radość, siatka)
-          if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2); }
+          if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2);
+            // cieszynka strzelca z profilu kreatora (sesja 6: cieszynkaNaGol → id3d; ważny gol = ulubiona) — klip studia na 3,5 s
+            { const zs = s.zawodnicy[z.kto ?? ""]; if (zs) { try { const roznica = Math.abs(wynik[0] - wynik[1]), c = cieszynkaNaGol(zs, { wazny: m.min >= 80 && roznica <= 1, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${m.min}|${wynik.join(":")}` });
+              const klip = KLIP_CIESZYNKI[c.id3d] ?? "radoscNiebo"; cieszy = { id: zs.id, klip, do: od.t + 3.5 }; narz.cieszynka = { ...cieszy, nazwa: c.nazwa }; } catch (e) { narz.cieszynka = { blad: String(e) }; } } } }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ]) rez.wymus(uj[z.typ]!, 2.2);
           const p = z.kto ? postacie.get(z.kto) : undefined;
@@ -423,6 +430,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           p.g.visible = !bezPostaci; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
+          if (cieszy && cieszy.id === id && od.t < cieszy.do) { const ok = gestStudia(p, cieszy.klip, 0.3); if (narz.cieszynka) (narz.cieszynka as Record<string, unknown>).gest = ok; }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
 

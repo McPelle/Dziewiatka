@@ -100,7 +100,7 @@ if (process.argv.includes("--powtorka")) {
   await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0.3; });
   // zbliżenie po golu (reżyser: rez.wymus("zblizenie")) — osobny zrzut do porównania z Gra B (zbliżenia N2/N4)
   await p.waitForFunction(() => window.__rdzen.rezyser.teraz?.rodzaj === "zblizenie", null, { timeout: 1500000, polling: 100 });
-  await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(1200); await zapisz(p, "zblizenie_po_golu"); await p.evaluate(() => { window.__klatka = 0.3; });
+  await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(1200); await zapisz(p, "zblizenie_po_golu"); console.log("  cieszynka:", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.cieszynka))); await p.evaluate(() => { window.__klatka = 0.3; });
   await p.waitForFunction(() => !!window.__rdzen.narz.powtorka, null, { timeout: 1500000, polling: 200 });
   await p.evaluate(() => { window.__klatka = 1 / 30; });
   const kl = [];
