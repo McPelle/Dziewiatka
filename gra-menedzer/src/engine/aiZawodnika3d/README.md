@@ -319,3 +319,24 @@ poprzednim meczu albo przed zmianą) biega w 3D wolniej. Wchodzący z ławki ma 
 - **Wybór wznowienia (G6-57):** pole migawki `zamiarBramkarza` ("krotko" | "dlugo", rdzeń sesji 4 z wejścia gracza; brak = krótko).
   Przy „dlugo” stoperzy nie rozchodzą się. Dwaj napastnicy idą pod piłkę (62% długości boiska, nie za linią spalonego, ±5 m od osi),
   a środkowy pomocnik najbliżej osi — pod drugą piłkę 8 m za nimi (**MODEL**). Test: sekcja 192 (30/30).
+
+## A/B: Yuka (punkt 22 WSPOLNE_ZASADY) — wniosek: zostaje własne AI
+
+Yuka 0.7.8 (MIT) liczy prędkość dojścia `ArriveBehavior` jako odległość / hamowanie (limit: prędkość maksymalna) i ma siły
+sterujące (seek, separation, pursuit). Fizykę ruchu (przyspieszenia, siły) ma u nas rdzeń sesji 4, a AI podaje cel i prędkość.
+Odpowiednikiem w Yuce jest więc dobór prędkości dojścia. Wariant B: `tempo` bez zadania pilnego = `ArriveBehavior.calculate`
+(prawdziwa biblioteka, poza repo), te same cele, mnożniki pozycji i zmęczenia. Lab sesji 4, 40 meczów (aac74d69d + ta gałąź):
+
+| Miara | A: nasze `tempo` | B: Yuka, hamowanie 3 (domyślne) | B: Yuka, hamowanie 6 | Norma |
+|---|---|---|---|---|
+| dystans zawodnika z pola | 9,88 km | 8,68 km | 6,92 km | 10,43 ± 1 |
+| > 20 km/h | 958 m | 1955 m | 1018 m | 900 ± 300 |
+| sprinty > 25 km/h | 50,3 | 103,3 | 52,3 | 48 ± 16 |
+| najwyższa prędkość | 35,8 | 36,6 | 35,1 | ≤ 37,6 |
+| kształt w obronie (długość × szerokość) | 39,4 × 42,9 m | 39,1 × 43,1 m | — | jak wyżej |
+| ms/tick, Android ×6 (mediana z 3, rozgrzewka) | 0,57 | 0,62 (hamowanie 6) | — | — |
+
+Wzór liniowy nie trafia jednocześnie w dystans i w sprinty: przy hamowaniu 3 jest za szybko, przy 6 za mało biegu. Nasze
+`tempo` jest odcinkowe i skalibrowane do danych (Bradley 2009, FIFA), więc trafia w oba. Gole, strzały, podania i parytet
+z silnikiem są w obu wariantach takie same, a kształt drużyny bez różnicy. Yuka nie wchodzi (zapadka: nie lepiej). Separacji
+z Yuki nie potrzeba, bo odstępy kolegów ustawiają jawne reguły (6 m od zawodnika gracza, krycie, wsparcie 8–15 m).
