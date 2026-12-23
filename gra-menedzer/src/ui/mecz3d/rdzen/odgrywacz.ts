@@ -15,6 +15,7 @@ import { planMinuty, czasZagrania, type PlanMinuty, type PlanOdcinka } from "../
 import { krokAI, liniaSpalonego, type StanDruzynyAI, type SytuacjaAI } from "./ai";
 import { kolizje, krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, type Strona } from "./ciala";
 import { Los } from "./los";
+import { wczytajGraf, zapiszGraf, type MigawkaGrafu } from "./migawkaStanu";
 import { celuj, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "./pilka";
 import { BOISKO, BRAMKA, nawierzchnia } from "./stale";
 
@@ -456,6 +457,14 @@ export class Odgrywacz {
       const c = this.ciala.get(i.id); if (!c || !Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
       c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v, 0, c.vMax);
     }
+  }
+
+  /** Migawka całego stanu (zapis w trakcie meczu): JSON-owalny graf — bez opcji `o` (AI, pogoda: odtwarza je odgrywaczMeczu). */
+  migawkaStanu(): MigawkaGrafu { return zapiszGraf(this, new Set(["o"])); }
+  /** Odtworzenie stanu z migawki na odgrywaczu utworzonym dla tego samego meczu (te same opcje) — dalej krok w krok bez różnic. */
+  przywrocStan(m: MigawkaGrafu) {
+    const st = wczytajGraf(m), ja = this as unknown as Record<string, unknown>;
+    for (const [k, v] of Object.entries(st)) ja[k] = v;
   }
 
   /** Sędziowie: migawka (jak dla AI zawodników + zdarzenia z ostatnich 15 s + sędziowie) → intencje (ruch, gest, gwizdek), VAR. */

@@ -286,3 +286,11 @@ export function krokTkaninSceny(siatki: SiatkaSceny[], dt: number, czas: number,
     przepiszPozycje(s);
   }
 }
+
+/** Zapis i odtworzenie ruchu siatek (zapis w trakcie meczu, powtórka od chwili): położenia węzłów teraz i krok wcześniej. */
+export function stanTkanin(siatki: SiatkaSceny[]): { p: number[]; pp: number[]; reszta: number; wBramce: boolean; ostPilka: number[] | null; uspiona: number }[] {
+  return siatki.map((s) => ({ p: Array.from(s.t.p), pp: Array.from(s.t.pp), reszta: s.reszta, wBramce: s.wBramce, ostPilka: s.ostPilka, uspiona: s.t.uspiona }));
+}
+export function przywrocTkaniny(siatki: SiatkaSceny[], st: ReturnType<typeof stanTkanin>): void {
+  siatki.forEach((s, i) => { const z = st[i]; if (!z || z.p.length !== s.t.p.length) return; s.t.p.set(z.p); s.t.pp.set(z.pp); s.reszta = z.reszta; s.wBramce = z.wBramce; s.ostPilka = z.ostPilka; s.t.uspiona = z.uspiona; przepiszPozycje(s); });
+}

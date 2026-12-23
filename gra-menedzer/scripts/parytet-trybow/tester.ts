@@ -3314,6 +3314,7 @@ async function sekcja141Mecz3DDeterminizm() {
   console.log("\n141. Sesja 4 — mecz 3D: determinizm z ziarna meczu (bez Math.random w rdzeniu)");
   const K = await import("../mecz3d/kontrole");
   for (const [w, o] of K.kontrolaDeterminizmu(swiatMenedzera(), ustawZiarno)) ok(w, o);
+  for (const [w, o] of K.kontrolaMigawki(swiatMenedzera(), ustawZiarno)) ok(w, o);
   const rdzen = fs.readdirSync(path.join(GRA, "src/ui/mecz3d/rdzen")).map((f) => czytaj("src/ui/mecz3d/rdzen/" + f)).join("\n");
   ok(!/Math\.random\(/.test(rdzen), "rdzeń meczu 3D nie woła Math.random (losowość z ziarna: rdzen/los.ts)");
 }

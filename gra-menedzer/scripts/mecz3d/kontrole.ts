@@ -63,6 +63,29 @@ export function kontrolaDeterminizmu(s0: StanGry, ustawZiarno: (n: number) => vo
   ];
 }
 
+/** 141: migawka stanu (zapis w trakcie meczu): przerwanie w połowie minuty → JSON → nowy odgrywacz → dalej krok w krok
+ *  identycznie jak bez przerwy (zdarzenia, położenia piłki i ciał). */
+export function kontrolaMigawki(s0: StanGry, ustawZiarno: (n: number) => void): Kontrola[] {
+  ustawZiarno(9141);
+  const s = JSON.parse(JSON.stringify(s0)) as StanGry, liga = s.ligi[0];
+  if (!s.kluby[s.mojKlub]) s.mojKlub = liga.kluby[0];
+  const [d, g] = liga.terminarz[0].find(([a, b]) => a !== PAUZA && b !== PAUZA && a !== s.mojKlub && b !== s.mojKlub)!;
+  const m = rozpocznijMeczNaZywo(s, d, g);
+  const A = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: false });
+  const wejscia: ReturnType<typeof nastepnaMinuta>["wejscie"][] = []; let snap = "", zdSnap = 0;
+  const odc = (o: typeof A, od: number) => skrot(o.zdarzenia.slice(od).map((z) => `${z.typ}${z.kto ?? ""}${z.x.toFixed(4)}${z.z.toFixed(4)}`).join("|") + "#" + o.pilka.p.map((v) => v.toFixed(5)).join(",") + [...o.ciala.values()].map((c) => c.p.map((v) => v.toFixed(4)).join(",")).join(";"));
+  for (let k = 0; k < 6; k++) {
+    const { wejscie } = nastepnaMinuta(s, m, znani(A)); wejscia.push(wejscie); A.minuta(wejscie);
+    let n = 0; while (!A.gotowa && n < 60 * 240) { A.krok(1 / 60); n++; if (k === 2 && n === 150) { snap = JSON.stringify(A.migawkaStanu()); zdSnap = A.zdarzenia.length; } }
+  }
+  const B = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: false });
+  B.przywrocStan(JSON.parse(snap));
+  let n = 150; while (!B.gotowa && n < 60 * 240) { B.krok(1 / 60); n++; }
+  for (let k = 3; k < 6; k++) { B.minuta(wejscia[k]); let q = 0; while (!B.gotowa && q < 60 * 240) { B.krok(1 / 60); q++; } }
+  const a = odc(A, zdSnap), b = odc(B, zdSnap);
+  return [[a === b && snap.length > 0, `migawka stanu w połowie minuty → JSON (${Math.round(snap.length / 1024)} kB) → nowy odgrywacz: dalej krok w krok identycznie (${a.toString(16)} = ${b.toString(16)})`]];
+}
+
 /** 142: fizyka piłki — normy FIFA nawierzchni, celowanie trafia w cel, strzał nie przekracza granic testów. */
 export function kontrolaFizyki(): Kontrola[] {
   const out: Kontrola[] = [];
@@ -106,7 +129,7 @@ if (process.argv[1]?.includes("kontrole")) {
     const { ustawZiarno } = await import("../testy-gry/srodowisko");
     const { nowaGra } = await import("../../src/engine/swiat");
     ustawZiarno(4242); const s = nowaGra("Kontrole 3D"); s.mojKlub = s.ligi[0].kluby[0];
-    const wszystkie = [...kontrolaParytetu([["menedżer", s]]), ...kontrolaDeterminizmu(s, ustawZiarno), ...kontrolaFizyki(), ...kontrolaWydajnosci()];
+    const wszystkie = [...kontrolaParytetu([["menedżer", s]]), ...kontrolaDeterminizmu(s, ustawZiarno), ...kontrolaMigawki(s, ustawZiarno), ...kontrolaFizyki(), ...kontrolaWydajnosci()];
     for (const [w, o] of wszystkie) console.log(`${w ? "✓" : "✗"} ${o}`);
     process.exit(wszystkie.every(([w]) => w) ? 0 : 1);
   })();
