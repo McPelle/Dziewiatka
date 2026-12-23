@@ -5740,6 +5740,17 @@ async function sekcja188Api3D() {
     const pM = r6(HM.sfgLive(ms0, mm, km)), pS = r6(HM.sfgSilnika(HM.taktykaMeczu(ms0, km, rm, mm.dom.naBoisku, mm.gosc.naBoisku).pD));
     { const PG = await import("../../src/engine/generatorPogody"); const a = klonS6(zs) as any, b = klonS6(zs) as any; delete a.ziarnoPogody; delete b.ziarnoPogody; delete a.trenerSeed; delete b.trenerSeed; delete a.slotId; delete b.slotId; b.mojKlub = ryw; b.karieraZawodnika = undefined;
       ok(PG.ziarnoPogody(a) === PG.ziarnoPogody(b), "pogoda świata bez klubu gracza w ziarnie — ta sama w karierze zawodnika i menedżera innego klubu"); }
+    // charakter osoby z DNA (nadrzędne gracza 23.12): wektor liczbowy unikalny w świecie, opisy różne w klubie, ten sam człowiek — ten sam charakter
+    { const CH = await import("../../src/engine/charakter"), TA = await import("../../src/engine/generatorAkcji/trenerAI"); const w = ms0;
+      const osoby: { klub: string; dna: number; imie: string; nazwisko: string }[] = [];
+      for (const z of Object.values(w.zawodnicy) as any[]) if (z.dna != null) osoby.push({ klub: z.klubId ?? "", dna: z.dna, imie: z.imie, nazwisko: z.nazwisko });
+      for (const k of Object.keys(w.kluby)) osoby.push({ klub: k, dna: TA.dnaTreneraKlubu(w, k), imie: "Trener", nazwisko: k });
+      const wek = new Set<string>(), opisy = new Map<string, Set<string>>(); let dupW = 0, dupO = 0;
+      for (const o of osoby) { const c = CH.charakterOsoby(o); const kw = c.liczby.join(","); if (wek.has(kw)) dupW++; wek.add(kw);
+        const m = opisy.get(o.klub) ?? new Set(); if (o.klub && m.has(c.opis)) dupO++; m.add(c.opis); opisy.set(o.klub, m); }
+      const a1 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 1 }), a2 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 2 });
+      ok(dupW === 0 && dupO === 0 && r6(a1) !== r6(a2) && r6(a1) === r6(CH.charakterOsoby({ imie: "X", nazwisko: "Y", dna: 1 })),
+        `charakter z DNA: ${osoby.length} osób (zawodnicy, trenerzy) — 0 powtórzeń wektora (${dupW}), 0 identycznych opisów w klubie (${dupO}); ta sama nazwa, inne DNA → inny charakter`); }
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");

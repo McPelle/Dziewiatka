@@ -6,6 +6,7 @@
 //    wykonawca SFG w s.wykonawcy + ustalenie realizowane przy ustalaniu składu),
 //  • rozpatrzProsbe — decyzja trenera AI: ocena + losowanie z ziarna (ten sam stan = ten sam wynik).
 // Różnica trybów to tylko decydent: w karierze menedżera odpowiada gracz (zastosujDecyzjeProsby), w karierze zawodnika — trener AI.
+import { dnaTreneraKlubu } from "../generatorAkcji/trenerAI";
 import type { PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
 import { ocenaNaMecz } from "../mecz";
 import { dopasowanieDoKategorii, ETYKIETA_POZ, KAT_POZ } from "../../data/pozycje";
@@ -54,7 +55,7 @@ export function propozycjePozycji(z: Zawodnik, ile = 4): PozycjaSzczegolowa[] {
 export interface OsobowoscTrenera { opis: string; otwartosc: number; ton: number; mlodzi: number }
 export function osobowoscTrenera(s: StanGry): OsobowoscTrenera {
   const t = (s.trener || "trener").trim().split(/\s+/);
-  const ch = charakterOsoby({ imie: t[0] ?? "", nazwisko: t.slice(1).join(" ") });
+  const ch = charakterOsoby({ imie: t[0] ?? "", nazwisko: t.slice(1).join(" "), dna: dnaTreneraKlubu(s, s.mojKlub) }); // DNA trenera klubu (gracz-menedżer albo trener AI w karierze zawodnika)
   let otw = 0, ton = 0, ml = 0;
   const T: Record<string, [number, number, number]> = {
     // [otwartość, reakcja na stanowczy ton/ultimatum, młodzi]
