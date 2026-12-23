@@ -5499,6 +5499,11 @@ async function sekcja188Api3D() {
       const P0 = TH.progZwolnieniaPoSezonie(w);
       ok(zPrezesem > 0 && rozne > 5 && wZakresie && !!k0 && r6(PR.korektaProguZwolnienia(w, k0)) === r6(kor0) && Math.abs(P0 - (P0 - kor0) - kor0) < 1e-9,
         `charakter prezesa (DNA) w decyzjach zarządu: próg zwolnienia ±4 pkt (MODEL), ${rozne} różnych korekt w ${kor.length} klubach, deterministycznie`); }
+    { const TR = await import("../../src/engine/transfery"), TH = await import("../../src/engine/trudnosc/haki"); const w = ms0 as any;
+      const zz = Object.values(w.zawodnicy).slice(0, 400) as any[]; const bez = { ...zz[0], agent: undefined };
+      const progi = zz.map((z) => TR.progAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` })), rundy = zz.map((z) => TR.rundyAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` }));
+      ok(TR.progAgenta(w, bez) === TH.progZawodnika(w) && TR.rundyAgenta(w, bez) === TH.rundyZawodnika(w) && progi.every((p) => Math.abs(p - TH.progZawodnika(w)) <= 0.0300001) && new Set(progi.map((p) => p.toFixed(3))).size > 20 && new Set(rundy).size >= 2,
+        "charakter agenta (DNA) w negocjacjach: próg ±0,03 i cierpliwość ±1 runda od bazy poziomu trudności; bez agenta — baza"); }
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
