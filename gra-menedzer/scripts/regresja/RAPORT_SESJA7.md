@@ -506,3 +506,11 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 | 48 | akademia | „Wiosna w akademii” — Trampki | indie | G-dur | 128 | 4/4 | 64 s |
 | 49 | gala i nagrody | „Gala Dziewiątki” — Big Band Ławka | bigband | B-dur | 132 | 4/4 | 62 s |
 | 50 | historia klubu | „Dawne mecze” — Trio Kalendarz | dramat | D dorycki | 80 | 4/4 | 102 s |
+
+## Hala i plaża sesji 3 — start z obiektu i muzyka przerwy
+- `dzwiek/relacja.ts` `startZObiektuFP({ dysc, gospodarz, gosc, poziom, widzow, pojemnosc, hala?, nazwaHali?, pogoda?, morze? })`:
+  start dźwięku bez `s.kluby` (drużyny hali i plaży nie są klubami świata); futsal — pogłos z wymiarów hali, plaża — profil
+  `plaza` (dotąd sesja 3 składała plażę jak boisko otwarte z pogodą). Hala 49×46×13,5 m, 1389 miejsc, sufit nieakustyczny:
+  T60 pusta 5,35 s, przy 800 widzach 4,24 s; plaża 0,36 / 0,31 s.
+- `muzyka.ts` `przerwaMeczuFP(dysc, trwa)`: przerwa futsalu / tercji plażowej — z nagłośnienia utwór „hala” / „plaża”, po
+  wznowieniu cisza (wyciszenie meczu jak dotąd).

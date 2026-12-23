@@ -334,6 +334,14 @@ export function muzykaKontekstu(przeznaczenie: string, id?: string): boolean {
   ostatnieUtwory.push(w.i); if (ostatnieUtwory.length > 40) ostatnieUtwory.shift();
   uruchomUtwor(w.i); return true;
 }
+/** Sesja 7: przerwa w meczu hali / plaży (przerwa między połowami futsalu, między tercjami piłki plażowej) — jak na arenie:
+ *  z nagłośnienia leci muzyka (utwór „plaża” / „hala”), po wznowieniu gry znów cisza. `trwa=false` — koniec przerwy. */
+export function przerwaMeczuFP(dysc: "futsal" | "plaza", trwa: boolean): void {
+  if (!trwa) { wycisz(true); return; }
+  if (!muzykaWlaczona()) return;
+  if (!timer) startMuzyki();
+  muzykaKontekstu(dysc === "plaza" ? "plaża" : "hala"); wycisz(false);
+}
 /** Nazwa stylu utworu do odtwarzacza. */
 export const nazwaStylu = (u: Utwor) => u.styl ?? NAZWA_GATUNKU[u.gatunek];
 
