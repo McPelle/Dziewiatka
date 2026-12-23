@@ -14,7 +14,7 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   const goto = p.goto.bind(p); p.goto = (u, o) => goto(URL, o);
   await ms(T, () => {}); await p.waitForTimeout(1500); await W.nakladki(T);
   const kontuzjowany = async () => { await p.getByText('Skład', { exact: true }).last().click().catch(() => {}); await p.waitForTimeout(1200);
-    return p.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => /^🚑 /.test(d.textContent || '') && (d.textContent || '').length < 120); if (!el) return null; let r = el; for (let i = 0; i < 4 && r.parentElement; i++) r = r.parentElement; return (r.textContent || '').slice(0, 200); }); };
+    return p.evaluate(() => { const el = [...document.querySelectorAll('div')].find((d) => /^🚑 /.test(d.textContent || '') && (d.textContent || '').length < 120); if (!el) return null; let r = el; for (let i = 0; i < 4 && r.parentElement; i++) r = r.parentElement; const tx = r.textContent || ''; const k = tx.indexOf('🚑'); return tx.slice(Math.max(0, k - 220), k + 40); }); };
   let mecze = 0, wiersz = null;
   for (let i = 0; i < 600 && mecze < ILE && !wiersz; i++) {
     await W.nakladki(T); await p.getByText('Klub', { exact: true }).last().click().catch(() => {});
@@ -33,7 +33,7 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   const kand = etyk.map((l) => ({ l, i: wiersz.indexOf(l.replace(/^Zawodnik /, '')), j: przed.lastIndexOf(l.replace(/^Zawodnik /, '')) })).filter((x) => x.i >= 0).sort((a, b) => b.j - a.j).map((x) => x.l);
   let sek = null;
   for (const kto of kand) {
-    await p.getByLabel(kto, { exact: true }).first().click(); await p.waitForTimeout(2000);
+    await p.getByLabel(kto, { exact: true }).first().evaluate((e) => e.click()); await p.waitForTimeout(2000);
     const l = p.getByText(/^Uraz — przebieg i powrót$/i).last();
     if (await l.isVisible({ timeout: 2500 }).catch(() => false)) { console.log('profil:', kto); sek = l; break; }
     await p.getByText('Więcej', { exact: true }).last().click().catch(() => {}); await p.waitForTimeout(800); await p.getByText('Mój klub', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(2000);

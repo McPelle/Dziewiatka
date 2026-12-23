@@ -5,7 +5,7 @@ import { Text, View, type LayoutChangeEvent } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { K, st } from "../styl";
 import { M } from "../motyw";
-import { useDotykWykresu } from "./dotykWykresu"; // G2-E: podpowiedź po dotknięciu
+import { polozeniePodpowiedzi, useDotykWykresu } from "./dotykWykresu"; // G2-E: podpowiedź po dotknięciu
 
 /** Wykres miejsca po kolejkach. `maly` — wersja do wiersza historii (bez podpisów osi). */
 export function PrzebiegSezonu({ pozycje, druzyn, maly, kolor }: { pozycje: number[]; druzyn: number; maly?: boolean; kolor?: string }) {
@@ -39,7 +39,7 @@ export function PrzebiegSezonu({ pozycje, druzyn, maly, kolor }: { pozycje: numb
           </Svg>
         )}
         {dot.idx != null && szer > 0 && (
-          <View pointerEvents="none" style={{ position: "absolute", top: Math.max(0, Math.min(H - 26, y(pozycje[dot.idx]) - 32)), left: Math.max(0, Math.min(szer - 132, x(dot.idx) - 66)), width: 132, paddingVertical: 3, borderRadius: 6, backgroundColor: "rgba(10,14,22,0.92)", borderWidth: 1, borderColor: kol, alignItems: "center" }}>
+          <View pointerEvents="none" style={{ position: "absolute", ...polozeniePodpowiedzi(x(dot.idx), y(pozycje[dot.idx]), szer, H, 132), width: 132, paddingVertical: 3, borderRadius: 6, backgroundColor: "rgba(10,14,22,0.92)", borderWidth: 1, borderColor: kol, alignItems: "center" }}>
             <Text style={[st.maly, { color: K.tekst, fontSize: 12 }]}>{`Kolejka ${dot.idx + 1}: ${pozycje[dot.idx]}. miejsce`}</Text>
           </View>
         )}

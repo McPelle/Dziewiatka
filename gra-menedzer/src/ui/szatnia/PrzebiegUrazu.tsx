@@ -12,7 +12,7 @@ import { OKNO_NAWROTU } from "../../engine/rehabilitacja";
 import { poziomSztabu } from "../../engine/sztab";
 import { Sekcja } from "../komponenty";
 import { K, st } from "../styl";
-import { useDotykWykresu } from "../historia/dotykWykresu"; // G2-E: podpowiedź po dotknięciu
+import { polozeniePodpowiedzi, useDotykWykresu } from "../historia/dotykWykresu"; // G2-E: podpowiedź po dotknięciu
 
 const ETAPY = [{ k: "leczenie", n: "Leczenie", kol: "#ff6470" }, { k: "indyw", n: "Trening indywidualny", kol: "#ffce47" }, { k: "pelny", n: "Pełny trening z drużyną", kol: "#3fd47f" }] as const;
 const dni = (n: number) => `${n} ${n === 1 ? "dzień" : "dni"}`;
@@ -70,7 +70,7 @@ export function PrzebiegUrazu({ s, zid, styl }: { s: StanGry; zid: string; styl?
           </Svg>
         )}
         {dot.idx != null && szer > 0 && (
-          <View pointerEvents="none" style={{ position: "absolute", top: 0, left: Math.max(0, Math.min(szer - 150, px(dot.idx) - 75)), width: 150, paddingVertical: 3, borderRadius: 6, backgroundColor: "rgba(10,14,22,0.92)", borderWidth: 1, borderColor: "#ffce47", alignItems: "center" }}>
+          <View pointerEvents="none" style={{ position: "absolute", ...polozeniePodpowiedzi(px(dot.idx), py(punkty[dot.idx]), szer, H, 150), width: 150, paddingVertical: 3, borderRadius: 6, backgroundColor: "rgba(10,14,22,0.92)", borderWidth: 1, borderColor: "#ffce47", alignItems: "center" }}>
             <Text style={[st.maly, { color: K.tekst, fontSize: 12 }]}>{`Dzień ${dot.idx}: ryzyko ×${punkty[dot.idx].toFixed(2).replace(".", ",")}`}</Text>
           </View>
         )}

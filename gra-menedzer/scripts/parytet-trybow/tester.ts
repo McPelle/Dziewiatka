@@ -4819,6 +4819,16 @@ async function sekcja255DotykWykresow() {
   ok(DW.punktZX(4, 4, 300, 10) === 0 && DW.punktZX(304, 4, 300, 10) === 9 && DW.punktZX(154, 4, 300, 10) === 5 && DW.punktZX(-50, 4, 300, 10) === 0 && DW.punktZX(999, 4, 300, 10) === 9 && DW.punktZX(100, 4, 300, 1) === 0 && DW.punktZX(100, 4, 0, 5) === 0,
     "wybór punktu z położenia palca: krańce, środek, poza wykresem, jeden punkt, wykres bez szerokości");
   const ps = czytaj("src/ui/historia/PrzebiegSezonu.tsx"), pu = czytaj("src/ui/szatnia/PrzebiegUrazu.tsx");
+  { // podpowiedź nie zasłania wybranego punktu (koło r≤6) i mieści się w wykresie — wysokości 96 (sezon) i 64 (ryzyko), SE2 i Pro
+    let zle = 0, prob = 0;
+    for (const [H, w] of [[96, 132], [64, 150]] as const) for (const szer of [280, 335, 400]) for (let y = 0; y <= H; y += 4) for (let x = 0; x <= szer; x += 7) {
+      prob++; const { top, left } = DW.polozeniePodpowiedzi(x, y, szer, H, w);
+      const nachodzi = x + 6 > left && x - 6 < left + w && y + 6 > top && y - 6 < top + 26;
+      if (nachodzi || top < 0 || top + 26 > H || left < 0 || left + w > szer) zle++;
+    }
+    ok(zle === 0, `podpowiedź nigdy nie zasłania punktu i nie wychodzi poza wykres (${prob} położeń, złych ${zle})`);
+    ok(/polozeniePodpowiedzi\(x\(dot\.idx\)/.test(ps) && /polozeniePodpowiedzi\(px\(dot\.idx\)/.test(pu), "oba wykresy liczą położenie podpowiedzi tą samą funkcją");
+  }
   ok(/useDotykWykresu\(maly \? 0 : n, 4/.test(ps) && /\{\.\.\.\(maly \? \{\} : dot\.uchwyt\)\}/.test(ps) && /Kolejka \$\{dot\.idx \+ 1\}: \$\{pozycje\[dot\.idx\]\}\. miejsce/.test(ps),
     "przebieg sezonu: dotknięcie/przeciągnięcie → „Kolejka N: X. miejsce” z linią pomocniczą (mały wykres w historii — bez dotyku)");
   ok(/useDotykWykresu\(OKNO_NAWROTU \+ 1, 4/.test(pu) && /Dzień \$\{dot\.idx\}: ryzyko ×/.test(pu), "ryzyko nawrotu: dotknięcie → „Dzień N: ryzyko ×…”");

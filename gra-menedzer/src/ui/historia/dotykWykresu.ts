@@ -22,3 +22,15 @@ export function useDotykWykresu(n: number, x0: number, szer: () => number) {
     },
   };
 }
+
+/** Położenie podpowiedzi (lewy górny róg) tak, by nie zasłaniała punktu (x, y): nad nim, gdy brak miejsca — pod nim,
+ *  a na niskim wykresie — obok (po stronie, gdzie się mieści). `w`×`h` — wymiary podpowiedzi, `od` — odstęp od środka punktu. */
+export function polozeniePodpowiedzi(x: number, y: number, szer: number, H: number, w: number, h = 26, od = 9): { top: number; left: number } {
+  const srodek = Math.max(0, Math.min(szer - w, x - w / 2));
+  for (const o of [od, 6]) { // 6 — tuż przy kole punktu (r 5,5), gdy pełny odstęp nie mieści się ani nad, ani pod
+    if (y - o - h >= 0) return { top: y - o - h, left: srodek };
+    if (y + o + h <= H) return { top: y + o, left: srodek };
+  }
+  const top = Math.max(0, Math.min(H - h, y - h / 2));
+  return { top, left: x + od + w <= szer ? x + od : Math.max(0, x - od - w) };
+}
