@@ -17,19 +17,21 @@ const MECZE = +(arg("mecze", "60")!), POZIOM = +(arg("poziom", "1")!), TRYB = (a
 const ZIARNO = arg("ziarno", "42")!;
 /** --ai-sesja6: AI zawodnika sesji 6 (engine/aiZawodnika3d) zamiast AI rdzenia dla ruchu bez piłki */
 const AI6 = process.argv.includes("--ai-sesja6");
+/** --sedziowie: AI zespołu sędziowskiego sesji 6 (engine/aiSedziow3d) — dystans sędziego i asystentów */
+const SEDZ = process.argv.includes("--sedziowie");
 let a = +ZIARNO || 42; // mulberry32 — silnik losuje przez Math.random (jak scripts/laboratorium)
 Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 export interface WynikMeczu3D {
   gole: number; strzaly: number; celne: number; podania: number; podCelne: number; faule: number; rozne: number; spalone: number; zolte: number; czerwone: number; karne: number;
-  posSilnik: number; pos3D: number; dystans: number[]; dystWys: number[]; sprinty: number[]; vSzczyt: number[]; strzalyKmh: number[];
+  posSilnik: number; pos3D: number; /** km sędziów (S, A1, A2, T) na 90 min */ sedziowieKm?: Record<string, number>; dystans: number[]; dystWys: number[]; sprinty: number[]; vSzczyt: number[]; strzalyKmh: number[];
   parytet: { gole: number; strzaly: number }; zawieszone: number; ms: number; wGrzeMin: number;
 }
 
 export function rozegrajMecz3D(s: StanGry, d: string, g: string, tryb: "pelny" | "skrot"): WynikMeczu3D {
   const t0 = performance.now();
   const m = rozpocznijMeczNaZywo(s, d, g);
-  const o = odgrywaczMeczu(s, m, { tryb, aiSesji6: AI6 });
+  const o = odgrywaczMeczu(s, m, { tryb, aiSesji6: AI6, sedziowie: SEDZ });
   let zawis = 0, bladGoli = 0, bladStrz = 0;
   while (!m.koniec) {
     const { wejscie } = nastepnaMinuta(s, m, znani(o));
@@ -55,6 +57,7 @@ export function rozegrajMecz3D(s: StanGry, d: string, g: string, tryb: "pelny" |
     posSilnik: m.staty.posN ? m.staty.posD / m.staty.posN : 0.5, pos3D: pos,
     dystans: pelni.map((c) => (c.dystans * skala) / 1000), dystWys: pelni.map((c) => c.dystWys * skala), sprinty: pelni.map((c) => c.sprinty * skala), vSzczyt: pelni.map((c) => c.vSzczyt * 3.6),
     strzalyKmh: o.zdarzenia.filter((z) => z.typ === "strzal").map((z) => z.kmh ?? 0),
+    sedziowieKm: o.sedziowie.size ? Object.fromEntries([...o.sedziowie].map(([id, c]) => [id, (c.dystans * skala) / 1000])) : undefined,
     parytet: { gole: bladGoli, strzaly: bladStrz }, zawieszone: zawis, ms: performance.now() - t0, wGrzeMin: o.wGrze / 60,
   };
 }
@@ -107,6 +110,8 @@ async function main() {
     roznicaPosiadania: sr(W.map((w) => Math.abs(w.pos3D - w.posSilnik) * 100)), zawieszoneMinuty: W.reduce((p, w) => p + w.zawieszone, 0),
   };
   const raport = { mecze: n, poziom: POZIOM, tryb: TRYB, ai: AI6 ? "sesja6" : "rdzen", ziarno: ZIARNO, msNaMecz: Math.round(sr(W.map((w) => w.ms))), czasCalkowityS: Math.round((performance.now() - tStart) / 1000), pilkaWGrzeMin: +sr(W.map((w) => w.wGrzeMin)).toFixed(1), wiersze, nawierzchnia: naw, parytet };
+  if (SEDZ) { const sr = (id: string) => { const v = wyniki.map((w) => w.sedziowieKm?.[id]).filter((x): x is number => x !== undefined); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) : "—"; };
+    console.log(`SĘDZIOWIE (km / 90 min): sędzia ${sr("S")} (FIFA: 9–12) · asystent 1 ${sr("A1")} · asystent 2 ${sr("A2")} (5–7) · techniczny ${sr("T")}`); }
   console.log(`\nLABORATORIUM MECZU 3D — ${n} meczów, szczebel ${POZIOM}, tryb ${TRYB}${AI6 ? ", AI sesji 6" : ""}, ${raport.msNaMecz} ms/mecz, piłka w grze ${raport.pilkaWGrzeMin} min`);
   console.table(wiersze);
   console.table(naw.map((x) => ({ ...x, odbicie: +x.odbicie.toFixed(3), toczenie: +x.toczenie.toFixed(2) })));

@@ -23,6 +23,11 @@ import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
 import { korygujRece } from "./ruch/korektaRak";
+import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
+import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
+import { dobierzStroje } from "../strojeDane";
+import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
+import { ladujRuchStudio } from "../three/ruchStudio";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { ladujModele } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
@@ -146,7 +151,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
-      const od = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
+      const od = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
       if (ster) od.sterowany = ster;
       const rez = new Rezyser(1); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
       odRef.current = od;
@@ -163,6 +168,15 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         scena.add(p.g); postacie.set(id, p);
       };
       for (const id of od.ciala.keys()) dodajPostac(id);
+      // —— zespół sędziowski (AI sesji 6: engine/aiSedziow3d) — strój kolegium rozgrywek, gesty IFAB z klipów studia ruchu ——
+      void ladujRuchStudio().catch(() => false);
+      const strojS = (() => { try { const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, o.pogoda === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
+      const sedziowie3d = new Map<string, Postac>();
+      const dodajSedziego = (id: string) => {
+        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
+        p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
+        scena.add(p.g); sedziowie3d.set(id, p); return p;
+      };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
       let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: o.pogoda === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
       const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 32, 22), matP);
@@ -237,6 +251,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
           // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5) — tylko w klatce, w której mikser
           // przeliczył pozę (LOD dalekich postaci pomija klatki: korekta nałożona drugi raz by się kumulowała)
+          if (p.rig && p.rig.dtZal === 0) korygujRece(p.rig.kosci, p.rig.korzen);
+        }
+        for (const [id, c] of od.sedziowie) {
+          const p = sedziowie3d.get(id) ?? dodajSedziego(id), it = od.intencjeSedziow.get(id), vs = Math.hypot(c.v[0], c.v[1]);
+          p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
+          // gest IFAB (klip studia; brakujący — zastępczy z intencji), bieg bokiem asystenta wzdłuż linii
+          const g = it?.gest, kl = g && od.t >= g.od && od.t <= g.do ? (maKlipStudia(g.klip) ? g.klip : g.zastepczy) : undefined;
+          if (kl) gestStudia(p, kl, 0.25);
+          else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
+          animuj(p, vs, dt);
           if (p.rig && p.rig.dtZal === 0) korygujRece(p.rig.kosci, p.rig.korzen);
         }
         const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);

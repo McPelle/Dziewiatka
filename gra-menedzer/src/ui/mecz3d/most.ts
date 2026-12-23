@@ -9,6 +9,7 @@ import { migawka, roznica, type MigawkaStatystyk } from "../three/mechanika/plan
 import { profilZAtrybutow } from "./rdzen/ciala";
 import { Odgrywacz, type OpcjeOdgrywacza, type SkladOdgrywacza, type WejscieMinuty } from "./rdzen/odgrywacz";
 import { decyzjeTicku, type MigawkaSwiata } from "../../engine/aiZawodnika3d";
+import { aiSedziowDlaRdzenia, kontekstMinuty, type MigawkaSedziow } from "../../engine/aiSedziow3d";
 
 export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
   const out: SkladOdgrywacza[] = [];
@@ -59,6 +60,18 @@ export function aiSesji6(s: StanGry, m: MeczLive, graczSd?: 0 | 1) {
   };
 }
 
-export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1 } = {}) {
-  return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny, ai: o.ai ?? (o.aiSesji6 ? aiSesji6(s, m, o.graczSd) : undefined) });
+/** AI zespołu sędziowskiego sesji 6 (engine/aiSedziow3d) dla rdzenia: kontekst minuty (VAR, korzyść, zmiany, doliczony)
+ *  z MeczLive; ławki w scenie po stronie z = +34 m (stadion3d) — w układzie rdzenia +1 w 1. połowie, −1 po zmianie stron. */
+export function aiSedziow(s: StanGry, m: MeczLive) {
+  const ai = { 1: aiSedziowDlaRdzenia(s, m, { stronaLawek: 1 }), [-1]: aiSedziowDlaRdzenia(s, m, { stronaLawek: -1 }) } as Record<number, ReturnType<typeof aiSedziowDlaRdzenia>>;
+  let klucz = "", kont: ReturnType<typeof kontekstMinuty> = {};
+  return (mr: MigawkaSedziow & { t0?: number }) => {
+    const k = `${m.min}:${m.polowa}`; if (k !== klucz) { klucz = k; try { kont = kontekstMinuty(s, m, mr.t0 ?? mr.t); } catch { kont = {}; } }
+    return ai[m.polowa === 2 || m.polowa === 4 ? -1 : 1]({ ...mr, ...kont });
+  };
+}
+
+export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean } = {}) {
+  return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny, ai: o.ai ?? (o.aiSesji6 ? aiSesji6(s, m, o.graczSd) : undefined),
+    aiSedziow: o.aiSedziow ?? (o.sedziowie ? aiSedziow(s, m) : undefined) });
 }

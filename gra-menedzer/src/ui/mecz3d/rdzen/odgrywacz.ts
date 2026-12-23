@@ -13,12 +13,13 @@ import type { PozycjaSzczegolowa } from "../../../engine/types";
 import type { BlokDruzyny } from "../../../engine/silnikSymulacja/typy";
 import { planMinuty, czasZagrania, type PlanMinuty, type PlanOdcinka } from "../../three/mechanika/plan";
 import { krokAI, liniaSpalonego, type StanDruzynyAI, type SytuacjaAI } from "./ai";
-import { kolizje, krokCiala, noweCialo, type Cialo, type ProfilCiala, type Strona } from "./ciala";
+import { kolizje, krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, type Strona } from "./ciala";
 import { Los } from "./los";
 import { celuj, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "./pilka";
 import { BOISKO, BRAMKA, nawierzchnia } from "./stale";
 
 export type TrybCzasu = "pelny" | "skrot";
+import type { DecyzjeSedziow, IntencjaSedziego, MigawkaSedziow, StanVar } from "../../../engine/aiSedziow3d";
 export type RodzajZdarzenia3D = "wslizg" | "zwod" | "podanie" | "przyjecie" | "strzal" | "gol" | "obrona" | "slupek" | "obok" | "mur" | "aut" | "rozny" | "wolny" | "karny" | "faul" | "spalony" | "odbior" | "wznowienie" | "gwizdek" | "starcie";
 export interface Zdarzenie3D {
   t: number; typ: RodzajZdarzenia3D; kto?: string; sd?: Strona; /** prędkość piłki przy kopnięciu [km/h] */ kmh?: number;
@@ -32,6 +33,8 @@ export interface OpcjeOdgrywacza {
   /** MODEL: udział czasu gry z piłką w grze (reszta to przerwy) — dla trybu „pelny” */ efektywny?: number;
   /** AI zawodnika z zewnątrz (sesja 6, engine/aiZawodnika3d) — gdy podane, zastępuje cele ruchu z rdzen/ai.ts (poza nosicielem,
    *  odbiorcą podania w locie i sterowanym); wykonanie (fizyka, zagrania z silnika) zostaje w rdzeniu */ ai?: import("./hakAI").AiZewnetrzne;
+  /** AI zespołu sędziowskiego (sesja 6, engine/aiSedziow3d): ruch, gesty IFAB, gwizdek, VAR — sędziowie tylko patrzą i sygnalizują,
+   *  decyzje (faul, kartka, spalony) przychodzą z silnika jako zdarzenia odgrywacza */ aiSedziow?: (m: MigawkaSedziow) => DecyzjeSedziow;
 }
 export interface WejscieMinuty {
   sek: readonly PunktAkcji[]; klucz: string;
@@ -43,6 +46,8 @@ export interface WejscieMinuty {
   /** udział gospodarzy w posiadaniu w tej minucie wg silnika (m.staty.posD/posN) — podział podań obiegowych */ pos?: number;
 }
 
+/** MODEL: sędzia/asystent — profil ruchu (FIFA: test sprawności sędziów elity; prędkość maks. ok. 30 km/h) */
+const PROFIL_SEDZIEGO: ProfilCiala = { masa: 76, wzrost: 182, szyb: 62, przysp: 60, zwin: 55, sila: 50, rown: 60, wytrz: 80, skocz: 40 };
 type Zadanie =
   | { r: "kopnij"; kto: string; cel: V3; T?: number; /** mnożnik czasu zagrania i wysokość łuku — czas liczony z RZECZYWISTEJ odległości */ jT?: number; h?: number; v?: number; krec?: number; rot?: number; ziemia?: boolean; odbiorca?: string; obieg?: boolean; strzal?: PlanOdcinka["strzal"]; nast?: string; i: number }
   | { r: "prowadz"; kto: string; cel: [number, number]; i: number }
@@ -81,6 +86,9 @@ export class Odgrywacz {
   sterowany: string | null = null; joy: [number, number] = [0, 0]; sprint = false;
   private zadania: Zadanie[] = [];
   private lot: { odbiorca?: string; cel: V3; T: number; t0: number; strzal?: PlanOdcinka["strzal"]; nast?: string; kopnal: string; obieg?: boolean } | null = null;
+  /** sędziowie (S, A1, A2, T) — ciała ruchu, intencje z AI sędziów (gest, gwizdek), stan VAR; puste bez `aiSedziow` */
+  readonly sedziowie = new Map<string, Cialo>(); intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined;
+  /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
   private plan: PlanMinuty | null = null; private wejscie: WejscieMinuty | null = null;
   private stronaId = new Map<string, Strona>();
@@ -117,6 +125,7 @@ export class Odgrywacz {
 
   /** Nowa minuta silnika: plan zagrań i kolejka zadań. */
   minuta(w: WejscieMinuty) {
+    this.tMinuty = this.t;
     this.wejscie = w; this.czasMinuty = 0; this.los = new Los(`${this.o.ziarno}|${w.klucz}`);
     // zmiany i czerwone kartki: schodzący znika z boiska (ciało zostaje w statystykach), wchodzący przejmuje jego slot
     if (w.naBoisku) for (const d of this.druzyny) for (let k = d.zaw.length - 1; k >= 0; k--) {
@@ -224,6 +233,7 @@ export class Odgrywacz {
     }
     this.akcjeWToku(dt);
     for (const c of this.ciala.values()) krokCiala(c, dt);
+    for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const dx = p[0] - c.p[0], dz = p[1] - c.p[1], n = Math.sqrt(dx * dx + dz * dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, Math.min(1, 6 * dt)); } }
     for (const s of kolizje([...this.ciala.values()], dt)) if (s.dv > 2.2) this.zd({ typ: "starcie", kto: s.wygral });
     this.krokPilkiZKontrola(dt);
     if (this.stoi <= 0) { this.wGrze += dt; if (this.ostSd !== null) this.posiadanie[this.ostSd] += dt; }
@@ -246,6 +256,7 @@ export class Odgrywacz {
     syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
     if (this.o.ai) this.aiZewnetrzne(syt);
+    if (this.o.aiSedziow) this.tickSedziow();
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
   }
 
@@ -444,6 +455,29 @@ export class Odgrywacz {
       if (i.id === this.sterowany || i.id === this.przy || i.id === syt.odbiorca) continue;
       const c = this.ciala.get(i.id); if (!c || !Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
       c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v, 0, c.vMax);
+    }
+  }
+
+  /** Sędziowie: migawka (jak dla AI zawodników + zdarzenia z ostatnich 15 s + sędziowie) → intencje (ruch, gest, gwizdek), VAR. */
+  private tickSedziow() {
+    const zd = []; for (let i = this.zdarzenia.length - 1; i >= 0 && this.t - this.zdarzenia[i].t <= 15; i--) zd.push(this.zdarzenia[i]); zd.reverse();
+    const mig: MigawkaSedziow & { t0: number } = {
+      t: this.t, t0: this.tMinuty, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, tryb: this.o.tryb,
+      pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined },
+      posiada: this.ostSd,
+      druzyny: this.druzyny.map((d, sd) => ({ sd: sd as Strona, kier: d.kier, zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], bramkarz: z.c.bramkarz })) })) as MigawkaSedziow["druzyny"],
+      zdarzenia: zd as MigawkaSedziow["zdarzenia"],
+      sedziowie: [...this.sedziowie.values()].map((c) => ({ id: c.id as "S", p: [...c.p] as [number, number], v: [...c.v] as [number, number], kondycja: 1 - c.zmecz })),
+    };
+    let d: DecyzjeSedziow;
+    try { d = this.o.aiSedziow!(mig); } catch { return; }
+    this.varSedziow = d.var;
+    for (const i of d.intencje) {
+      if (!Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
+      let c = this.sedziowie.get(i.id);
+      if (!c) { c = noweCialo(i.id, 0, false, PROFIL_SEDZIEGO, [i.ruch.cel[0], i.ruch.cel[1]]); this.sedziowie.set(i.id, c); }
+      c.cel = [kl(i.ruch.cel[0], -HX - 6, HX + 6), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 8, BOISKO.sz / 2 + 8)]; c.celV = kl(i.ruch.v, 0, c.vMax);
+      this.intencjeSedziow.set(i.id, i);
     }
   }
 
