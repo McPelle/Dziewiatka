@@ -31,6 +31,8 @@ const POZIOM = process.argv.includes("--poziom");
 const MURAWA = process.argv.find((a) => a.startsWith("--murawa="))?.slice(9);
 // --trybuny=etykieta: trybuny z kamery głównej, szeroko, z boiska, z bliska i spód dachu → trybuny_<id>_<ujęcie>_<etykieta>.jpg
 const TRYBUNY = process.argv.find((a) => a.startsWith("--trybuny="))?.slice(10);
+// --ujecia=tv,szeroko — tylko wybrane ujęcia trybun/otoczenia
+const UJECIA = process.argv.find((a) => a.startsWith("--ujecia="))?.slice(9).split(",");
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let zle = 0;
 for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
@@ -41,7 +43,7 @@ for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
   if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
   await p.waitForTimeout(4000);
   if (MURAWA || TRYBUNY) {
-    for (const u of MURAWA ? ["tv", "przyBramce", "murawa"] : ["tv", "szeroko", "trybuna", "trybunaBlisko", "dach", "lawka", "lawkaTyl"]) {
+    for (const u of MURAWA ? ["tv", "przyBramce", "murawa"] : (UJECIA ?? ["tv", "szeroko", "trybuna", "trybunaBlisko", "dach", "lawka", "lawkaTyl"])) {
       await p.evaluate((u) => window.__dzKameraMeczu(u), u); await p.waitForTimeout(1500);
       const png = path.join(H, `${id}_${u}.png`), jpg = path.join(WY, MURAWA ? `murawa_${id}_${u}_${MURAWA}.jpg` : `trybuny_${id}_${u}_${TRYBUNY}.jpg`); await p.screenshot({ path: png });
       execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=90, optimize=True)", png, jpg]); const inf = await p.evaluate(() => { const r = window.__dzScena3D.renderer; return r.info.render; });
