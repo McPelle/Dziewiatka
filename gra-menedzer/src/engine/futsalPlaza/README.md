@@ -480,6 +480,10 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 ### Grunt wokół areny (2.1.19, etap 8c)
 - Strefa przejścia piasek → trawa: kolory wierzchołków (MODEL) z fakturą gruntu otoczenia stadionu (`teksturaGruntu`, sesja 7: szum, kępy, ślady, co 4 m). Własne kępy trawy 3D (karty) zostały usunięte, bo z bliska były kanciaste.
 
+### Maszty i niebo areny (2.1.19, etap 8d)
+- Maszty (`POZ_MASZTOW`, MODEL) stoją daleko za kamerą TV: narożniki przy z = S/2 + 32, a przy 6 masztach dwa dodatkowe między nimi. Stronę naprzeciw oświetlają naświetlacze na tylnej ramie trybuny N (maszt sesji 7 w skali 1:2), tak jak oświetla się trybuny tymczasowe na arenach BSWW (MODEL rozstawu). Przegląd kadrów kamery TV i kamery niskiej jest w parytecie 100.
+- Niebo: `zbudujNiebo` z planu `pogodaSwiatlo` (ten sam co w Mecz3D), czyli słońce z miasta, daty i godziny, chmury, ekspozycja i mgła z planu. Podgląd przyjmuje lipiec, 17:00 (MODEL: sezon turniejów plażowych). Własny shader nieba został usunięty.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

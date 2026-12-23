@@ -3433,6 +3433,15 @@ async function sekcja75TabeleKryteria() {
 // ——— 100. Sesja 3 — hala i plaża (2.1.19, wersja streszczona): kontrola formatów, nowe rozgrywki i przepisy — 4 kariery 1:1 ———
 async function sekcja100HalaSesja3() {
   console.log("\n100. Sesja 3 (2.1.19) — hala i plaża: kontrola formatów play-off i finałów, nowe rozgrywki w tle, przepisy futsalu i piłki plażowej — 4 kariery 1:1");
+  { // maszty areny poza kadrem kamery TV (operatorTV Mecz3D, wariant małego boiska, panorama po całej długości) i kamery niskiej przy linii środkowej
+    const THREE = await import("three"); const { fovBazowy } = await import("../../src/ui/three/realizm3d/operatorTV"); const { POZ_MASZTOW } = await import("../../src/ui/futsalPlaza/arena3d");
+    let n = 0, wKadrze = 0;
+    for (const [L, S] of [[35, 26], [36, 27], [37, 28]]) for (const asp of [16 / 9, 2.17]) { const kam: InstanceType<typeof THREE.PerspectiveCamera>[] = [];
+      for (let bx = -L / 2; bx <= L / 2; bx += 1) { const c = new THREE.PerspectiveCamera(fovBazowy(bx, 0, { rusztowanie: true }) + 5, asp, 0.5, 900); c.position.set(0, 9, S / 2 + 13); c.lookAt(bx * 0.92, 0, 0); kam.push(c); }
+      for (const zc of [0, 6, -6]) { const c = new THREE.PerspectiveCamera(42, asp, 0.1, 900); c.position.set(0, 3.2, S / 2 + 3.6); c.lookAt(zc, 2.2, -S / 2); kam.push(c); }
+      for (const c of kam) { c.updateMatrixWorld(); c.updateProjectionMatrix();
+        for (const [x, z] of POZ_MASZTOW(L, S, 6)) for (const y of [0, 10, 21]) { n++; const v = new THREE.Vector3(x, y, z).applyMatrix4(c.matrixWorldInverse); if (v.z > -0.5) continue; v.applyMatrix4(c.projectionMatrix); if (Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05) wKadrze++; } } }
+    ok(n > 2000 && wKadrze === 0, `maszty areny poza kadrem kamer TV: ${n} punktów (słup, rama), 3 rozmiary boiska, 16:9 i 19,5:9, panorama po całej długości — w kadrze ${wKadrze}`); }
   const FP = await import("../../src/engine/futsalPlaza"); const FS = await import("../../src/engine/futsalPlaza/stan");
   const zagraj = (s: any, L: any) => { L.wyniki = L.terminarz.map((_: any, k: number) => L.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, L, k, a, b))); return FP.tabelaFP(L); };
   const sygn: string[] = [];

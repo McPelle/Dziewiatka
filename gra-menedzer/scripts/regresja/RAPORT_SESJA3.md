@@ -583,3 +583,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** moduł wspólny zamiast własnego.
 - **Commit:** commit z kodem punktu w tytule
+
+## Arena: maszty poza kadrem kamer TV, naświetlacze na ramie trybuny, niebo Mecz3D (pogodaSwiatlo)
+- **Zrobione:** POZ_MASZTOW za kamerą, naświetlacze na ramie trybuny N, planAreny + zbudujNiebo w podglądzie i skrypcie zrzutów, słońce morza z planu, test przeglądu kadrów w parytecie 100.
+- **Źródło:** Mecz3D: pogodaSwiatlo (plan, niebo) i operatorTV; moduł masztu sesji 7.
+- **Model gry:** położenia masztów, rozstaw naświetlaczy na ramie, termin podglądu (lipiec 17:00).
+- **Ryzyka:** w meczu niebo i słońce poda Mecz3D z terminarza; obiekt z terminem jesiennym lub wieczornym będzie wyglądał inaczej niż podgląd.
+- **Zgodność z WSPOLNE_ZASADY:** wspólne moduły Mecz3D i sesji 7.
+- **Commit:** commit z kodem punktu w tytule

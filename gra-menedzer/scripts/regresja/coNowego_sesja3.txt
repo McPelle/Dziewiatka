@@ -73,3 +73,4 @@ Hala: na trybunach siedzi tylu kibiców, ilu średnio przychodzi na mecze druży
 Hala i plaża: trybuny, bandy LED z rotacją reklam, maszty i ławki takie jak na stadionie; kamera TV taka jak w meczu.
 Plaża: drzewa wokół areny takie jak wokół stadionów.
 Plaża: trawa wokół areny wygląda jak wokół stadionów, bez kanciastych kępek.
+Plaża: maszty nie zasłaniają transmisji, a niebo zmienia się jak na stadionie (miasto, pora dnia).

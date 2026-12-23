@@ -14,6 +14,8 @@ import { startujScene } from "../three/renderer/scenaZywa";
 import { lekkaGrafika } from "../three/Stadion3DWidok";
 import { uproscMaterialy } from "../three/stadion3d";
 import { fovBazowy } from "../three/realizm3d/operatorTV";
+import { zbudujNiebo } from "../three/pogodaSwiatlo/niebo";
+import type { PlanPogodySwiatla } from "../three/pogodaSwiatlo/plan";
 import { st } from "../styl";
 import { zbudujObiektFP, type Obiekt } from "./obiekt3dBudowa";
 
@@ -27,7 +29,10 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
       r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); r.setSize(W(), H()); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; // jasny, czysty obraz (wzorzec Gra B)
       const scena = new THREE.Scene(); scena.background = new THREE.Color(obiekt.dysc === "futsal" ? 0x1b263b : 0x87ceeb);
       if (obiekt.dysc !== "futsal") { scena.add(new THREE.HemisphereLight(0xdfefff, 0x8a7656, 1.0)); const sl = new THREE.DirectionalLight(0xfff4e0, 2.6); sl.position.set(30, 28, 22); if (!lekka) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; sl.castShadow = true; sl.shadow.mapSize.set(2048, 2048); const sc = sl.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 40; sc.bottom = -40; sc.far = 150; sl.shadow.bias = -0.0005; sl.shadow.normalBias = 0.03; } scena.add(sl); } // słońce z cieniami (areny) // hala ma własne oprawy (hala3d.ts)
-      const zb = zbudujObiektFP(obiekt, lekka).scena; scena.add(zb); const mg = zb.userData.mgla as { kolor: number; blisko: number; daleko: number } | undefined; if (mg) scena.fog = new THREE.Fog(mg.kolor, mg.blisko, mg.daleko); /* perspektywa powietrzna (areny) */ if (lekka) uproscMaterialy(scena);
+      const zb = zbudujObiektFP(obiekt, lekka).scena; scena.add(zb); const mg = zb.userData.mgla as { kolor: number; blisko: number; daleko: number } | undefined; if (mg) scena.fog = new THREE.Fog(mg.kolor, mg.blisko, mg.daleko);
+      // niebo areny: to samo co w Mecz3D (pogodaSwiatlo: zbudujNiebo z planu — gradient wg słońca, chmury fbm, tarcza słońca); słońce, ekspozycja i mgła z planu
+      const planP = zb.getObjectByName("arenaFP")?.userData.planPogody as PlanPogodySwiatla | undefined; const nieboP = planP && (r as THREE.WebGLRenderer).capabilities ? zbudujNiebo(scena, planP, r as THREE.WebGLRenderer) : undefined;
+      if (planP && nieboP) { scena.background = null; (r as THREE.WebGLRenderer).toneMappingExposure = planP.ekspozycja; if (scena.fog instanceof THREE.Fog) scena.fog.color.copy(nieboP.kolory.horyzont); scena.traverse((x) => { if ((x as THREE.DirectionalLight).isDirectionalLight) x.position.copy(planP.slonce.kier).multiplyScalar(60); }); } /* perspektywa powietrzna (areny) */ if (lekka) uproscMaterialy(scena);
       const cam = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 1200);
       // wspólny łańcuch obrazu meczu (Mecz3D): bloom świateł i band LED (hala — parametry nocne, arena — dzienne), OutputPass; lekka — bez
       const hala = obiekt.dysc === "futsal"; const gl = r as THREE.WebGLRenderer;
@@ -38,7 +43,7 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
         { // kamera TV jak Mecz3D (sesja 4: operatorTV, małe boisko — rusztowanie 13 m za linią; hala — na galerii przy ścianie), panorama wzdłuż boiska
           const bx = Math.sin(t * 0.12) * obiekt.dl * 0.3; cam.position.set(0, hala ? 7 : 9, obiekt.szer / 2 + (hala ? 6.5 : 13)); const fv = fovBazowy(bx, 0, { rusztowanie: true });
           if (Math.abs(cam.fov - fv) > 0.01) { cam.fov = fv; cam.updateProjectionMatrix(); } cam.lookAt(bx * 0.92, 0, 0); }
-        ledy?.aktualizuj(dt);
+        ledy?.aktualizuj(dt); nieboP?.aktualizuj(t);
         if (composer && ++nk > 30) { composer.render(); sz.poKlatce(); } else sz.klatka(scena, cam); }; // pierwsze klatki: kompilacja shaderów w tle (scenaZywa)
       raf = requestAnimationFrame(petla);
       const resize = () => { r.setSize(W(), H()); composer?.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }; window.addEventListener("resize", resize);

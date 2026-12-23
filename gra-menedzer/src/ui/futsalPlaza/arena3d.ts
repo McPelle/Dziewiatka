@@ -16,6 +16,7 @@ import { zbudujBandy } from "../three/stadion3d";
 import { zbudujLawkeRezerwowych, zbudujStanowiskoCzwartego, LAWKA, type UkladLawek } from "../three/lawkaRezerwowych3d";
 import { zbudujMaszt } from "../three/maszt3d";
 import { teksturaGruntu } from "../three/otoczenie/materialy";
+import { planPogodySwiatla, type PlanPogodySwiatla } from "../three/pogodaSwiatlo/plan";
 import { rama, obrotBoku, HALA, type Strona } from "./hala3d";
 import { materialNawierzchni } from "./nawierzchnia3d";
 import type { ProjektAreny } from "./generatorObiektow";
@@ -32,29 +33,20 @@ function marka(r: () => number) { const n = 2 + Math.floor(r() * 2); let s = "";
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
 
-/** Niebo (gradient) i morze aż po horyzont. */
-function nieboIMorze(g: THREE.Group, P?: ProjektAreny) {
-  const sl = P?.otoczenie.niebo.slonce ?? 0.6, ch = P?.otoczenie.niebo.chmury ?? 0.3; const kier = new THREE.Vector3(0.45, 0.25 + sl * 0.5, -0.6).normalize();
-  const niebo = new THREE.Mesh(new THREE.SphereGeometry(520, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
-    uniforms: { gora: { value: new THREE.Color(0x1f5fc4) }, dol: { value: new THREE.Color(0x8fbbe6) }, slonce: { value: kier }, chmury: { value: ch } },
-    vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-    fragmentShader: `uniform vec3 gora; uniform vec3 dol; uniform vec3 slonce; uniform float chmury; varying vec3 p;
-      float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
-      float n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
-      float fbm(vec2 q){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n(q); q *= 2.03; a *= 0.5; } return s; }
-      void main(){ float t = pow(clamp(p.y, 0.0, 1.0), 0.32); vec3 c = mix(dol, gora, t);
-        float d = max(dot(p, slonce), 0.0); c += vec3(1.0, 0.92, 0.75) * (pow(d, 900.0) * 6.0 + pow(d, 12.0) * 0.25); // tarcza i poświata słońca
-        if (p.y > 0.0) { vec2 q = p.xz / (p.y + 0.15) * 1.6; float cl = smoothstep(1.0 - chmury, 1.25 - chmury * 0.6, fbm(q)); c = mix(c, vec3(0.97) - 0.18 * fbm(q * 2.1 + 3.0), cl * smoothstep(0.0, 0.15, p.y)); } // chmury
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }` })); // barwy liniowe → mapowanie tonów i sRGB jak wszystkie materiały (zgodnie z łańcuchem OutputPass)
-  niebo.name = "niebo"; g.add(niebo);
+/** Położenia masztów areny (MODEL): narożniki daleko za kamerą TV (z = S/2 + 32: poza kadrem, cień popołudniowy kończy się przed linią boczną), przy 6 masztach dwa dodatkowe między nimi. */
+export const POZ_MASZTOW = (L: number, S: number, n: number): [number, number][] => [[-(L / 2 + 14), S / 2 + 32], [L / 2 + 14, S / 2 + 32], [-L / 4, S / 2 + 34], [L / 4, S / 2 + 34]].slice(0, n >= 6 ? 4 : 2) as [number, number][];
+
+/** Plan pogody i światła areny — ten sam co w Mecz3D (pogodaSwiatlo/plan: słońce z miasta, daty i godziny, zachmurzenie z generatora
+ *  pogody). Podgląd obiektu nie zna terminu meczu: lipiec, 17:00 — sezon turniejów plażowych (MODEL). W meczu plan liczy Mecz3D z terminarza. */
+export function planAreny(nazwa: string, ziarno: string | undefined, lekka: boolean): PlanPogodySwiatla {
+  const miasto = (ziarno ?? "").split("|")[1] || nazwa.replace(/^.* w /, "");
+  return planPogodySwiatla({ data: new Date(2026, 6, 15), godz: "17:00", klub: { nazwa, miasto, poziom: 4 }, pogoda: "slonce", lekka });
 }
 
 export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
   const g = new THREE.Group(); g.name = "arenaFP"; const L = o.dl, S = o.szer; const r = los(hash(o.nazwa) ^ 0xbeac);
-  nieboIMorze(g, PA); otoczenieAreny(g, o.dl, o.szer, PA, lekka, wysPiasku); g.userData.mgla = MGLA; // perspektywa powietrzna — scene.fog w widoku
+  const plan = planAreny(o.nazwa, PA?.ziarno, lekka); g.userData.planPogody = plan; // niebo rysuje scena (zbudujNiebo z planu — jak Mecz3D)
+  otoczenieAreny(g, o.dl, o.szer, PA, lekka, wysPiasku, plan.slonce.kier); g.userData.mgla = MGLA; // perspektywa powietrzna — scene.fog w widoku
   if (!PA || PA.otoczenie.tlo === "morze" || PA.otoczenie.tlo === "promenada") { const zew = new THREE.Mesh(new THREE.PlaneGeometry(600, 60), materialPlazy(600, 60)); zew.rotation.x = -Math.PI / 2; zew.position.set(0, -0.04, -(o.szer / 2 + 20) + 30 - 30 + 0); zew.position.z = -(o.szer / 2 + 20) + 30; zew.name = "plazaDalej"; g.add(zew);
     const za = new THREE.Mesh(new THREE.PlaneGeometry(600, 300), materialPlazy(600, 300)); za.rotation.x = -Math.PI / 2; za.position.set(0, -0.05, -(o.szer / 2 + 20) + 60 + 150); g.add(za); } // plaża poza areną aż do brzegu i za plecami trybun
   // rozkład trybun: N (naprzeciw ławek) → S → końce; rzędy z pojemności. Trybuny — wspólny moduł stadionu (sesja 7: zbudujTrybuneModulowa,
@@ -71,6 +63,9 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   for (const b of boki) {
     const t = zbudujTrybuneModulowa({ st: b.st, front: front[b.st], dl: dlBoku[b.st], rzedy: b.rz, y0: 0.6, krzeselka: kolM.map((c) => `#${c.getHexString()}`), wzor: kolM.length > 1 ? "sektory" : "jednolity", rusztowanie: true, lekka, ziarno: hash(`${o.nazwa}|${b.st}`) });
     g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nMiejsc += mk.length; for (const m of mk) miejscaK.push(m);
+    if (b.st === "N") { // naświetlacze na tylnej ramie trybuny naprzeciw kamery (oświetlenie trybun tymczasowych — MODEL): wspólny maszt sesji 7 w skali 1:2
+      const bb = new THREE.Box3().setFromObject(t.grupa); const dl = dlBoku.N; const xs = dl < 30 ? [-dl / 4, dl / 4] : [-dl / 3, 0, dl / 3];
+      for (const x of xs) { const m = zbudujMaszt(2 * (bb.max.y + 3.5), 1, 3, lekka); m.scale.setScalar(0.5); m.position.set(x, 0, bb.min.z - 0.3); m.rotation.y = Math.atan2(x, bb.min.z); m.name = "naswietlaczRamy"; g.add(m); } }
     if (PA?.trybuny.dach) { // zadaszenie trybuny: membrana na kratownicy (NUSSLI — dachy nad trybunami tymczasowymi; kształt MODEL)
       const bb = new THREE.Box3().setFromObject(t.grupa); const f = rama(b.st, front[b.st]); const ry = obrotBoku(b.st); const gl = b.st === "N" || b.st === "S" ? bb.max.z - bb.min.z : bb.max.x - bb.min.x; const dl = dlBoku[b.st];
       const yD = bb.max.y + 2.6; const gm = new THREE.PlaneGeometry(dl, gl + 1.5, Math.ceil(dl / 0.5), 8); { const ps = gm.attributes.position; const gd = gl + 1.5;
@@ -116,9 +111,9 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
 
 /** Otoczenie areny: tło (morze z brzegiem / morze z molo / park / jezioro), maszty oświetleniowe, namioty VIP, flagi plażowe, drzewa,
  *  krawędź piaskownicy (deski — FIFA Competition Guide BASIC: drewniana skrzynia na piasek; worki; naturalna plaża). Kształty i liczby — MODEL. */
-function otoczenieAreny(g: THREE.Group, L: number, S: number, P: ProjektAreny | undefined, lekka: boolean, wys: (x: number, z: number) => number) {
+function otoczenieAreny(g: THREE.Group, L: number, S: number, P: ProjektAreny | undefined, lekka: boolean, wys: (x: number, z: number) => number, kierSlonca: THREE.Vector3) {
   const O = P?.otoczenie; const tlo = O?.tlo ?? "morze"; let z0 = hash(P?.ziarno ?? "a") | 1; const r = () => { z0 = (Math.imul(z0 ^ (z0 >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z0 >>> 0) % 100000) / 100000; };
-  const zBrzeg = -(S / 2 + 20); const sl = O?.niebo.slonce ?? 0.6; const kier = new THREE.Vector3(0.45, 0.25 + sl * 0.5, -0.6).normalize();
+  const zBrzeg = -(S / 2 + 20); const kier = kierSlonca; // słońce z planu pogody i światła (odblask na morzu zgodny z niebem)
   if (tlo === "morze" || tlo === "promenada") { morze(g, zBrzeg, kier, lekka); if (tlo === "promenada") molo(g, (r() < 0.5 ? -1 : 1) * (L / 2 + 25 + r() * 30), zBrzeg); // promenada nadmorska z molo
     drzewa(g, { sosny: 0.85, liczba: lekka ? 24 : 110, rMin: 70, rMax: 150, zMax: 20, ziarno: hash(P?.ziarno ?? "a") ^ 0x7e, lekka }); } // sosny za wydmą (od strony lądu)
   else { // grunt: piasek areny przechodzi miękko (szum, kolory wierzchołków) w trawę; faktura gruntu otoczenia stadionu (sesja 7)
@@ -133,8 +128,9 @@ function otoczenieAreny(g: THREE.Group, L: number, S: number, P: ProjektAreny | 
     if (tlo === "jezioro") morze(g, zBrzeg - 8, kier, lekka, true);
     drzewa(g, { sosny: tlo === "park" ? 0.2 : 0.4, liczba: lekka ? 30 : 150, rMin: 85, rMax: 170, zMax: tlo === "jezioro" ? undefined : undefined, ziarno: hash(P?.ziarno ?? "a") ^ 0x7f, lekka }); }
   // maszty oświetleniowe (4 w narożnikach / 6 z dwoma środkowymi za trybuną naprzeciw kamery)
-  const nM = O?.maszty ?? 4; const POZ_M: [number, number][] = [[-(L / 2 + 10), -(S / 2 + 13)], [L / 2 + 10, -(S / 2 + 13)], [-(L / 2 + 16), 2], [L / 2 + 16, 2], [-L / 4, -(S / 2 + 19)], [L / 4, -(S / 2 + 19)]]; // za trybuną naprzeciw kamery TV i za końcami — poza kadrem głównej kamery
-  for (let i = 0; i < nM; i++) { const m = zbudujMaszt(20, 3, 4, lekka); m.position.set(POZ_M[i][0], 0, POZ_M[i][1]); m.rotation.y = Math.atan2(POZ_M[i][0], POZ_M[i][1]); g.add(m); } // wspólny maszt stadionu (sesja 7)
+  // maszty oświetleniowe: tylko po stronie kamery TV (za jej rusztowaniem) — poza kadrem operatora TV i kamery niskiej przy każdej panoramie
+  // (sprawdzenie: parytet 100, przegląd kadrów); stronę naprzeciw oświetlają naświetlacze na ramie trybuny N (zbudujArene) — jak na arenach BSWW
+  for (const [x, z] of POZ_MASZTOW(L, S, O?.maszty ?? 4)) { const m = zbudujMaszt(20, 3, 4, lekka); m.position.set(x, 0, z); m.rotation.y = Math.atan2(x, z); m.name = "masztAreny"; g.add(m); } // wspólny maszt stadionu (sesja 7)
   for (let i = 0; i < (O?.namioty ?? 0); i++) { const x = (i - ((O?.namioty ?? 1) - 1) / 2) * 6.5, z = S / 2 + 13 + (i % 2) * 1.5; namiot(g, x, wys(x, z), z); }
   const mM = new THREE.MeshStandardMaterial({ color: 0xc3c9ce, roughness: 0.3, metalness: 0.85 });
   for (let i = 0; i < (O?.flagi ?? 0); i++) { const x = -L / 2 - 2 + ((i + 0.5) / (O!.flagi)) * (L + 4), z = S / 2 + 6.5; const y0 = wys(x, z); const kol = new THREE.Color().setHSL(r(), 0.7, 0.5);

@@ -50,3 +50,18 @@ Rozrzut pojedynczych przebiegów wynosi ±3 ms. Wszystkie wyniki są poniżej bu
 - Rotacja band LED: `ledy.aktualizuj(dt)` co klatkę (podgląd i `stadionFP.aktualizuj`).
 - Zegar tablicy bez zmian: futsal 20:00, plaża 12:00.
 - Generator: 300 hal i 300 aren, unikalność elementów, determinizm, 0 naruszeń (przekrój 100 zielony).
+
+## Etap 8d: arena po recenzji (maszty w kadrze TV, drzewa, niebo, trawa)
+| Punkt recenzji | Było | Jest | Zrzut |
+|---|---|---|---|
+| Maszty w kadrze TV | 4–6 masztów 20 m za trybuną N i na końcach przecinały kadr. | Maszty stoją daleko za kamerą TV (`POZ_MASZTOW`, z = S/2 + 32). Stronę naprzeciw oświetlają naświetlacze na tylnej ramie trybuny N (maszt sesji 7 w skali 1:2), jak na arenach BSWW. Przegląd kadrów jest w parytecie 100: 2880 punktów, 3 rozmiary boiska, 16:9 i 19,5:9, panorama operatora po całej długości oraz kamera niska. W kadrze 0. Cień popołudniowy kończy się przed linią boczną. | `bylo_jest_maszty_niebo.jpg` |
+| Drzewa | Własne karty liści. | `zbudujDrzewa` sesji 7 (atlas, lato). | `bylo_jest_drzewa.jpg` |
+| Niebo | Własny shader. | `zbudujNiebo` z planu `pogodaSwiatlo` (jak Mecz3D): słońce z miasta, daty i godziny, chmury fbm, ekspozycja i kolor mgły z planu. Podgląd przyjmuje lipiec, 17:00 (MODEL); w meczu plan bierze Mecz3D z terminarza. Odblask na morzu liczony z tego samego słońca. | `bylo_jest_maszty_niebo.jpg` |
+| Kępy trawy | Własne karty 3D. | `teksturaGruntu` sesji 7. | `bylo_jest_trawa.jpg` |
+
+- Kanciatość, prześwity, przenikanie, migotanie: 0 w kadrach N4, TV i obchodu.
+- Lekka arena (CPU×6, 1170×540): 49 wywołań rysowania, 0,35 mln trójkątów, klatka 2,0–2,9 ms (było 4,5 ms).
+- Werdykt (7 kryteriów, względem Gry B):
+  - otoczenie i światło: lepiej niż było (wspólne moduły);
+  - kamera: tak samo jak w meczu 11-os.;
+  - ludzie: nadal gorzej (kibic3d, sesja 5).
