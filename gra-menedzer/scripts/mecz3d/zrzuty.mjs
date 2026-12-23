@@ -55,19 +55,32 @@ const UA17 = ua17;
 // wywołania, pamięć GPU (geometrie/tekstury), sterta JS, czas logiki i wysyłania poleceń na CPU. Czas GPU na SwiftShaderze
 // nie odpowiada telefonom — w raporcie tylko CPU i obciążenie sceny; klatki/s mierzy się na urządzeniu (licznik ?fps=1).
 if (process.argv.includes("--wydajnosc")) {
+  // jak bramka scen (studio-meczu/sceny.mjs): dławienie CPU przez CDP ×4 na słabych profilach (telefon ≈ 4× wolniejszy rdzeń),
+  // rozdzielczość i szczebel z profilu urządzenia; czasy klatek rAF (mediana, p95), długie zadania (PerformanceObserver „longtask”),
+  // fazy startu sceny (__startSceny: montaż → pierwsza klatka), CPU klatki (logika, wysłanie poleceń, szkielety), wywołania rysowania.
+  // Uwaga: GPU to SwiftShader (rasteryzacja na CPU) — rAF jest tu górną granicą kosztu; budżet CPU wątku głównego jest miarodajny.
   const UA_SE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-  const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A145R) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+  const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
   const wyniki = [];
-  for (const [nazwa, ua, vp, dpr, profil] of [["iPhone 17 Pro Max", UA17, { width: 956, height: 440 }, 3, "iphone17promax"], ["iPhone SE 2/3 (A13, 3 GB)", UA_SE, { width: 667, height: 375 }, 2, "iphoneSlaby"], ["Android Mali-G52, 4 GB", UA_AND, { width: 800, height: 360 }, 2, "slaby"]]) {
+  for (const [nazwa, ua, vp, dpr, profil, dl] of [["iPhone 17 Pro Max", UA17, { width: 956, height: 440 }, 3, "iphone17promax", 1], ["iPhone SE 2 (A13, 3 GB)", UA_SE, { width: 667, height: 375 }, 2, "iphoneSlaby", 4], ["iPhone XR (A12, 3 GB)", UA_SE, { width: 896, height: 414 }, 2, "iphoneSlaby", 4], ["Android Mali-G52, 4 GB", UA_AND, { width: 800, height: 360 }, 2, "slaby", 4]]) {
     const c = await b.newContext({ viewport: vp, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }); const p = await c.newPage();
-    await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); });
-    await p.goto(URL0 + "#tempo=1&staly=1&profil=" + profil + (process.env.HASH ?? "")); await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 });
-    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(20000);
-    const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
+    await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push(Math.round(e.duration)); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
+    const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: dl });
+    await p.goto(URL0 + "#tempo=1&staly=1&profil=" + profil + (process.env.HASH ?? "")); await p.waitForFunction(() => !!window.__startSceny?.pierwszaKlatka, null, { timeout: 600000 });
+    const start = await p.evaluate(() => ({ ...window.__startSceny })), dlugieStart = await p.evaluate(() => window.__dlugie.splice(0));
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(12000);
+    const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < 90) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
+    kl.sort((a, b) => a - b); const med = kl[kl.length >> 1], p95 = kl[Math.floor(kl.length * 0.95)];
+    const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, bufor: `${window.__rdzen.kamera ? document.querySelector("canvas")?.width + "×" + document.querySelector("canvas")?.height : ""}`, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
+    const dlugieGra = await p.evaluate(() => window.__dlugie.splice(0));
     if (process.env.ROZBICIE) { const r = await p.evaluate(() => window.__rdzen.narz.rozbicie()); console.log(nazwa); console.table(r.slice(0, 14)); }
-    wyniki.push({ urzadzenie: nazwa, dpr, ...w, msLogiki: +w.msLogiki.toFixed(2), msRysowania: +w.msRysowania.toFixed(2), msSzkieletow: +w.msSzkieletow.toFixed(2) }); await c.close();
+    const cpu = w.msLogiki + w.msRysowania;
+    wyniki.push({ urzadzenie: nazwa, dlawienie: dl, szczebel: w.szczebel, bufor: w.bufor, wywolania: w.wywolania, trojkaty: w.trojkaty, msCPU: +cpu.toFixed(2), msSzkieletow: +w.msSzkieletow.toFixed(2), klCPU: Math.round(1000 / Math.max(cpu, 1e-3)), rafMed: +med.toFixed(1), rafP95: +p95.toFixed(1),
+      startMs: start.pierwszaKlatka, fazy: start, dlugieStartMaks: Math.max(0, ...dlugieStart), dlugieStartN: dlugieStart.length, dlugieGraMaks: Math.max(0, ...dlugieGra), stertaMB: w.stertaMB });
+    await c.close();
   }
-  console.table(wyniki); fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
+  console.table(wyniki.map(({ fazy, ...x }) => x)); for (const x of wyniki) console.log(x.urzadzenie, "fazy:", JSON.stringify(x.fazy));
+  fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
   await b.close(); srv.close(); process.exit(0);
 }
 // --powtorka: mecz do pierwszego gola (przyspieszony), potem klatki powtórki (zza bramki i z boku) — arkusz

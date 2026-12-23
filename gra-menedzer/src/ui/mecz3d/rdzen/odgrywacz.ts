@@ -360,10 +360,11 @@ export class Odgrywacz {
     const z = this.zadania[0]; if (!z) return;
     if (z.r === "przerwa") {
       this.zadania.shift(); this.stoi = z.s; this.przygot = 0;
-      // stały fragment dla AI (Przepis 13: rywale ≥ 9,15 m; futsal ≥ 5 m, od 6. faulu akumulowanego bez muru) — do wznowienia
-      this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [kl(z.gdzie[0], -HX, HX), z.gdzie[1]] } : null;
-      if (z.typ && z.typ !== "gol") this.zd({ typ: z.typ, kto: z.kto, sd: this.sd(z.kto) });
+      // piłka na miejscu stałego fragmentu, potem zdarzenie (pozycja zdarzenia = miejsce wznowienia, nie piłka sprzed gwizdka)
       if (z.gdzie) { this.pilka = nowaPilka(z.gdzie[0], z.gdzie[1]); this.pilka.p[0] = kl(this.pilka.p[0], -HX, HX); }
+      if (z.typ && z.typ !== "gol") this.zd({ typ: z.typ, kto: z.kto, sd: this.sd(z.kto) });
+      // stały fragment dla AI (Przepis 13: rywale ≥ 9,15 m; futsal ≥ 5 m, od 6. faulu akumulowanego bez muru) — miejsce = piłka
+      this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [this.pilka.p[0], this.pilka.p[2]] } : null;
       if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!; c.p = [this.pilka.p[0] - Math.sign(this.pilka.p[0] || 1) * 0.6, this.pilka.p[2]]; this.przy = z.kto; this.ostSd = this.sd(z.kto)!; }
       if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
       return;
