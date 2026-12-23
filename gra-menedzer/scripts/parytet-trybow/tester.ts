@@ -3893,7 +3893,8 @@ async function sekcja199SedziowieSygnaly() {
   // wyjście piłki: asystent tylko po swojej stronie
   const autB = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: 34 } as const, autD = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: -34 } as const;
   ok(I(przy(30.5, [autB]), "A1")?.gest?.klip === "asystentWrzut" && !I(przy(30.5, [autD]), "A1")?.gest && I(przy(30.6, [autD]), "S")?.gest?.klip === "sedziaAut", "wrzut: asystent wskazuje kierunek przy swojej linii; po drugiej stronie sygnalizuje sędzia");
-  ok(I(przy(30.6, [autD]), "S")?.gest?.zastepczy === "sedziaWskazanie" && Object.values(SG.ZASTEPCZE).every((k) => SG.KLIPY_STUDIA.has(k!)), "sygnał bez klipu w studiu ruchu → klip zastępczy z istniejących (luka zgłoszona sesji 4)");
+  ok(!I(przy(30.6, [autD]), "S")?.gest?.zastepczy && I(przy(30.5, [autB]), "A1")?.gest?.zastepczy === "asystentChoragiewka" && Object.values(SG.ZASTEPCZE).every((k) => SG.KLIPY_STUDIA.has(k!)) && Object.keys(SG.ZASTEPCZE).every((k) => !SG.KLIPY_STUDIA.has(k as never)),
+    "klipy studia ruchu sesji 4 (sedziaAut, asystentFaul, technicznyTablica, futsalOdliczanie, futsalCzas) bez zastępczych; luki (asystentWrzut L/P, piąty faul, faul akumulowany) → zastępczy z istniejących");
   const ro = { t: 40, typ: "rozny", x: 52.5, z: 34 } as const;
   ok(I(przy(40.5, [ro]), "A1")?.gest?.klip === "asystentRozny" && I(przy(40.6, [ro]), "S")?.gest?.klip === "sedziaRozny", "rzut rożny: asystent chorągiewką w dół ku chorągiewce, sędzia ręką skośnie w górę");
   ok(I(przy(50.3, [{ t: 50, typ: "gol", x: 52.6, z: 0 }]), "S")?.gwizdek == null && I(przy(60, [{ t: 60, typ: "wznowienie", x: 0, z: 0 }]), "S")?.gwizdek?.rodzaj === "krotki", "gwizdek wg IFAB: niepotrzebny przy oczywistym golu, potrzebny do rozpoczęcia gry");
@@ -3953,7 +3954,7 @@ async function sekcja199SedziowieSygnaly() {
     // odliczanie 4 s (wrzut, rożny, rzut od bramki, wolne; nie przy rozpoczęciu i karnym), piąty faul, czas
     const au = (t: number, rodzaj = "aut") => SD.decyzjeHali({ ...hala("futsal", 5, W2f, { przepis: { rodzaj, sd: 0, miejsce: [5, W2f] }, gotowyOd: 50 }), t }, zf as never);
     const liczniki = [50.5, 51.5, 52.5, 53.5].map((t) => C(au(t), "S2").gest?.licznik);
-    ok(r6(liczniki) === r6([1, 2, 3, 4]) && C(au(50.5), "S2").gest?.klip === "sedziaOdliczanie4s" && !C(au(51.5, "wznowienie"), "S2").gest && !C(au(51.5, "wznowienie"), "S").gest,
+    ok(r6(liczniki) === r6([1, 2, 3, 4]) && C(au(50.5), "S2").gest?.klip === "futsalOdliczanie" && !C(au(51.5, "wznowienie"), "S2").gest && !C(au(51.5, "wznowienie"), "S").gest,
       "odliczanie 4 s: sędzia bliższy wznowienia pokazuje 1–4 palce od gotowości drużyny; nie przy rozpoczęciu gry (FIFA „Four-second count”)");
     const pf = SD.decyzjeHali(hala("futsal", 0, 0, { t: 51, faulAkumulowany: { t: 50, sd: 1, ile: 5 } }), zf as never);
     ok(C(pf, "S2").gest?.klip === "sedziaPiatyFaul" && C(pf, "CZ").gest?.klip === "czasowySygnal", "piąty faul akumulowany: sygnał sędziego od strony stolika i sygnał dźwiękowy mierzącego czas (Przepis 13, Przepis 6)");
