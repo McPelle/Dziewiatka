@@ -113,7 +113,7 @@ zarejestruj({
 //    FIFA Futsal Women's World Cup 2025 (Filipiny, 21.11–7.12.2025, pierwsza edycja): Brazylia — Portugalia 3:0 — zapis historyczny.
 // MODEL GRY: przejście z rundy głównej do elitarnej (12 zwycięzców + 8 najlepszych drugich; baraże rundy głównej uproszczone), baraże
 // elitarne (4 najlepsze drugie drużyny → 2 dwumecze), terminy eliminacji, uczestnicy spoza Europy i ich siła (kraje z ostatnich MŚ —
-// lista modelowa, bez rozkładu miejsc konfederacji), terminy MŚ plażowych 2027 (maj), kwalifikacje plażowe 2027 jak 2025 (październik 2026),
+// lista modelowa, bez rozkładu miejsc konfederacji), terminy MŚ plażowych 2027 (listopad — FIFA: „druga połowa 2027”, inside.fifa.com, 16.12.2026; daty nieogłoszone), kolejne edycje — maj (jak 2025), kwalifikacje plażowe 2027 jak 2025 (październik 2026),
 // z 1/8 do grup: zwycięzcy w kolejności par; format finałów plażowych: 4 grupy po 4, ćwierćfinały, półfinały, o 3. miejsce i finał (32 mecze).
 HISTORIA_REPREZENTACJI.push(
   { nazwa: "Mistrzostwa Świata w futsalu 2024 (Uzbekistan)", dysc: "futsal", wynik: "mistrz: Brazylia (2:1 z Argentyną), 3. miejsce: Ukraina", polska: "bez udziału w turnieju finałowym" },
@@ -158,50 +158,75 @@ zarejestruj({
     { kod: "kg", nazwa: "kwalifikacje europejskie — faza grupowa", data: `${R - 1}-10-04`, typ: "grupy", wchodza: N(24, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 1, 2] },
     { kod: "k16", nazwa: "kwalifikacje europejskie — 1/8 finału", data: `${R - 1}-10-08`, typ: "ko", neutralny: true },
     { kod: "kf", nazwa: "kwalifikacje europejskie — grupy finałowe", data: `${R - 1}-10-10`, typ: "grupy", grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
-    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-05-01`, typ: "grupy", zEtapu: ["kf"], wchodza: N(POZA_UEFA_PLAZA.length + 1, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
-    { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-05-07`, typ: "ko", neutralny: true },
-    { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-05-09`, typ: "final4", neutralny: true, dni: [0, 2] },
+    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-${R === MS.plaza.edycja ? "11-05" : "05-01"}`, typ: "grupy", zEtapu: ["kf"], wchodza: N(POZA_UEFA_PLAZA.length + 1, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
+    { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-${R === MS.plaza.edycja ? "11-11" : "05-07"}`, typ: "ko", neutralny: true },
+    { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-${R === MS.plaza.edycja ? "11-13" : "05-09"}`, typ: "final4", neutralny: true, dni: [0, 2] },
   ]; },
   osoba: polskaKadra("pA"),
 });
 
-//  • H22 — Euro Beach Soccer League (BSWW, reprezentacje): beachsoccer.com — sezon 2025: Superfinał Dywizji A w Viareggio (9–14.09.2025),
-//    8 drużyn w 2 grupach po 4; 4 ostatnie drużyny Dywizji A grają rundę spadkową — 2 spadają (2025: Łotwa i Gruzja po porażkach z Turcją
-//    i Estonią); awans: finał Dywizji B 6 drużyn (2 grupy po 3), zwycięzcy półfinałów (2) awansują (2025: Litwa i Rumunia). Sezon 2026
-//    (en.wikipedia — źródło wtórne): wygrała Hiszpania, 2. Włochy, Polska — 5. w Dywizji A; Dywizja B — Azerbejdżan (beachsoccer.com).
-//    Sezon 2026 rozegrany przed startem gry / w trakcie — gra zaczyna od 2027.
-// MODEL GRY: Dywizja A — 12 drużyn (jak w 2025), faza zasadnicza w 3 grupach po 4 (turnieje maj–lipiec), do Superfinału 2 najlepsze z grup
-// i 2 najlepsze trzecie; pozostałe 4 — runda spadkowa w parach (przegrani spadają); Superfinał: 2 grupy po 4, finał zwycięzców grup, mecz
-// o 3. miejsce drugich drużyn; Dywizja B — 10 drużyn w 2 grupach po 5 (lipiec), po 3 najlepsze do finału B (2 grupy po 3), półfinały —
-// zwycięzcy awansują; skład dywizji w kolejnych sezonach — awanse i spadki z poprzedniej edycji; siła; terminy.
-export const EBSL = { odRoku: 2027, dywizjaA2027: ["Hiszpania", "Włochy", "Portugalia", "Białoruś", "Polska", "Ukraina", "Szwajcaria", "Francja", "Dania", "Turcja", "Estonia", "Litwa"],
-  dywizjaB2027: ["Azerbejdżan", "Rumunia", "Łotwa", "Gruzja", "Niemcy", "Grecja", "Węgry", "Czechy", "Mołdawia", "Anglia"] };
-HISTORIA_REPREZENTACJI.push({ nazwa: "Euro Beach Soccer League 2026", dysc: "plaza", wynik: "zwycięzca: Hiszpania, 2. Włochy; Dywizja B: Azerbejdżan", polska: "5. miejsce w Dywizji A" });
+//  • H22 — Euro Beach Soccer League (BSWW, reprezentacje). Format od 2026 — beachsoccer.com „Road to Viareggio: Euro Beach Soccer League 2026
+//    venues and dates defined” (20.03.2026): Dywizja A — 16 drużyn w 4 grupach po 4 wg tabeli 2025; grupy A i B — El Puerto de Santa María
+//    (20–24.05), C i D — Mołdawia (29.07–2.08); do Superfinału (Viareggio, do 13.09) — 4 najlepsze drużyny z każdego turnieju (gdy gospodarz
+//    Włochy jest 5. lub 6. — Włochy, po 3 najlepsze i najlepsza 4. drużyna); Superfinał: 2 grupy po 4 rozstawione wg fazy zasadniczej, półfinały
+//    1A–2B i 1B–2A, mecz o 3. miejsce, finał; runda spadkowa: po 2 najsłabsze drużyny z każdego turnieju, w Viareggio, każdy z każdym, 2 ostatnie
+//    spadają do Dywizji B; Dywizja B — jeden turniej (Batumi, 15–19.07), 4 najlepsze z fazy grupowej do półfinałów, obaj zwycięzcy półfinałów
+//    awansują. „Euro Beach Soccer League Superfinal Viareggio 2026 groups confirmed” (6.08.2026): grupa A — Włochy, Dania, Niemcy, Mołdawia;
+//    grupa B — Hiszpania, Portugalia, Białoruś, Szwajcaria (Polski w Superfinale nie ma). Sezon 2025 (beachsoccer.com): Superfinał w Viareggio
+//    (9–14.09.2025), spadek Łotwy i Gruzji, awans Litwy i Rumunii. Wynik Superfinału 2026 (zwycięzca Hiszpania, 2. Włochy) — en.wikipedia (źródło wtórne).
+// MODEL GRY: skład Dywizji A 2027 poza ośmioma drużynami Superfinału 2026 i skład Dywizji B (wyniki rundy spadkowej i Dywizji B 2026 niepotwierdzone
+// w źródle oficjalnym); wariant „Włochy 5.–6.” pominięty (zawsze 4 najlepsze z turnieju, tj. 2 pierwsze z każdej grupy); „2 najsłabsze z turnieju”
+// = 4. miejsca grup; półfinały i finały turniejów fazy zasadniczej pominięte (nie wpływają na awans); Dywizja B — 10 drużyn w 2 grupach po 5;
+// rozstawienie Superfinału — los; siła; terminy kolejnych sezonów (te same dni). Edycje zapisane w formacie sprzed 2.1.19 (22 drużyny) kończą się
+// w starym formacie.
+export const EBSL = { odRoku: 2027,
+  /** 8 drużyn Superfinału 2026 (beachsoccer.com) + 8 — MODEL (dawny skład gry z Dywizji A, Rumunia i Litwa — awans 2025, Azerbejdżan — Dywizja B 2026 wg źródła wtórnego) */
+  dywizjaA2027: ["Hiszpania", "Włochy", "Portugalia", "Białoruś", "Szwajcaria", "Dania", "Niemcy", "Mołdawia", "Polska", "Ukraina", "Francja", "Turcja", "Estonia", "Litwa", "Rumunia", "Azerbejdżan"],
+  dywizjaB2027: ["Łotwa", "Gruzja", "Grecja", "Węgry", "Czechy", "Anglia", "Kazachstan", "Belgia", "Holandia", "Norwegia"],
+  /** format sprzed 2.1.19 (12 + 10) — tylko dla edycji już zapisanych */ stary: { A: 12, B: 10 } };
+HISTORIA_REPREZENTACJI.push({ nazwa: "Euro Beach Soccer League 2026", dysc: "plaza", wynik: "Superfinał (Viareggio): Włochy, Dania, Niemcy, Mołdawia; Hiszpania, Portugalia, Białoruś, Szwajcaria — zwycięzca: Hiszpania, 2. Włochy (źródło wtórne)", polska: "poza Superfinałem" });
+const nA = (E: { druzyny: unknown[] }) => (E.druzyny.length === EBSL.stary.A + EBSL.stary.B ? EBSL.stary.A : 16);
 export function dywizjeEBSL(s: StanGry, R: number): { A: string[]; B: string[] } {
   const prev = odczytSwiata(s)?.[`ebsl|${R - 1}`];
-  if (!prev?.koniec) return { A: EBSL.dywizjaA2027, B: EBSL.dywizjaB2027 };
-  const n = (i: number) => prev.druzyny[i].kraj; const sp = prev.etapy.find((x) => x.kod === "spad"), aw = prev.etapy.find((x) => x.kod === "bsf");
-  const spadli = sp ? sp.mecze.map((m) => n(wygranyT(m) === m.a ? m.b : m.a)) : []; const awans = aw ? aw.awans.slice(0, 2).map(n) : [];
-  const A = prev.druzyny.slice(0, 12).map((d) => d.kraj).filter((k) => !spadli.includes(k)).concat(awans);
-  const B = prev.druzyny.slice(12).map((d) => d.kraj).filter((k) => !awans.includes(k)).concat(spadli);
+  if (!prev?.koniec || nA(prev) === EBSL.stary.A) return { A: EBSL.dywizjaA2027, B: EBSL.dywizjaB2027 }; // po edycji w starym formacie — nowy format od składów wyjściowych
+  const n = (i: number) => prev.druzyny[i].kraj; const sp = prev.etapy.find((x) => x.kod === "spad"), aw = prev.etapy.find((x) => x.kod === "bsf"); const a = nA(prev);
+  const spadli = !sp ? [] : sp.tabele ? sp.tabele.flat().filter((w) => !sp.awans.includes(w.i)).map((w) => n(w.i)) : sp.mecze.map((m) => n(wygranyT(m) === m.a ? m.b : m.a));
+  const awans = aw ? aw.awans.slice(0, 2).map(n) : [];
+  const A = prev.druzyny.slice(0, a).map((d) => d.kraj).filter((k) => !spadli.includes(k)).concat(awans);
+  const B = prev.druzyny.slice(a).map((d) => d.kraj).filter((k) => !awans.includes(k)).concat(spadli);
   return { A, B };
 }
+const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i);
+/** Format sprzed 2.1.19 (edycje już zapisane). */
+const etapyEBSLStare = (R: number) => [
+  { kod: "a", nazwa: "Dywizja A — faza zasadnicza", data: `${R}-05-20`, typ: "grupy" as const, wchodza: N(12, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 2 }, neutralny: true, dni: [0, 30, 60] },
+  { kod: "b", nazwa: "Dywizja B — faza zasadnicza", data: `${R}-07-15`, typ: "grupy" as const, zEtapu: [], wchodza: N(10, 12), grupa: 5, awans: 3, neutralny: true, dni: [0, 1, 2, 3, 4] },
+  { kod: "spad", nazwa: "Dywizja A — runda spadkowa", data: `${R}-09-10`, typ: "ko" as const, zEtapu: ["a"], reszta: true, neutralny: true },
+  { kod: "bf", nazwa: "Dywizja B — finał (grupy)", data: `${R}-09-09`, typ: "grupy" as const, zEtapu: ["b"], grupa: 3, awans: 2, neutralny: true, dni: [0, 1, 2] },
+  { kod: "bsf", nazwa: "Dywizja B — półfinały o awans", data: `${R}-09-12`, typ: "ko" as const, zEtapu: ["bf"], neutralny: true },
+  { kod: "sfg", nazwa: "Superfinał — grupy", data: `${R}-09-09`, typ: "grupy" as const, zEtapu: ["a"], grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
+  { kod: "o3", nazwa: "Superfinał — mecz o 3. miejsce", data: `${R}-09-14`, typ: "ko" as const, zEtapu: ["sfg"], pary: [[[0, 2], [1, 2]]] as [[number, number], [number, number]][], neutralny: true },
+  { kod: "f", nazwa: "Superfinał — finał", data: `${R}-09-14`, typ: "ko" as const, zEtapu: ["sfg"], pary: [[[0, 1], [1, 1]]] as [[number, number], [number, number]][], neutralny: true },
+];
+/** Format od 2026 (beachsoccer.com — „Road to Viareggio”). */
+const etapyEBSL = (R: number) => [
+  { kod: "a1", nazwa: "Dywizja A — faza zasadnicza, turniej 1 (grupy A–B)", data: `${R}-05-20`, typ: "grupy" as const, wchodza: N(8, 0), grupa: 4, awans: 3, neutralny: true, dni: [0, 1, 2] },
+  { kod: "a2", nazwa: "Dywizja A — faza zasadnicza, turniej 2 (grupy C–D)", data: `${R}-07-29`, typ: "grupy" as const, zEtapu: [], wchodza: N(8, 8), grupa: 4, awans: 3, neutralny: true, dni: [0, 1, 2] },
+  { kod: "b", nazwa: "Dywizja B — faza grupowa", data: `${R}-07-15`, typ: "grupy" as const, zEtapu: [], wchodza: N(10, 16), grupa: 5, awans: 2, neutralny: true, dni: [0, 0, 1, 1, 2] },
+  { kod: "bsf", nazwa: "Dywizja B — półfinały (awans do Dywizji A)", data: `${R}-07-18`, typ: "ko" as const, zEtapu: ["b"], neutralny: true },
+  { kod: "spad", nazwa: "Dywizja A — runda spadkowa (Viareggio)", data: `${R}-09-08`, typ: "grupy" as const, zEtapu: ["a1", "a2"], reszta: true, grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
+  { kod: "sfg", nazwa: "Superfinał — grupy (Viareggio)", data: `${R}-09-08`, typ: "grupy" as const, zEtapu: ["a1", "a2"], wycinek: { a1: [0, 4], a2: [0, 4] } as Partial<Record<string, [number, number]>>, grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
+  { kod: "sf", nazwa: "Superfinał — półfinały", data: `${R}-09-12`, typ: "ko" as const, zEtapu: ["sfg"], neutralny: true },
+  { kod: "o3", nazwa: "Superfinał — mecz o 3. miejsce", data: `${R}-09-13`, typ: "ko" as const, zEtapu: ["sf"], reszta: true, neutralny: true },
+  { kod: "f", nazwa: "Superfinał — finał", data: `${R}-09-13`, typ: "ko" as const, zEtapu: ["sf"], neutralny: true },
+];
 zarejestruj({
   kod: "ebsl", dysc: "plaza", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🏖", organ: "Beach Soccer Worldwide (BSWW)", kadra: nazwaKadry("pA"), ranking: "tak",
   nazwa: (R) => `Euro Beach Soccer League ${R}`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); return y >= EBSL.odRoku ? [{ sezon: y, od: `${y}-04-15` }] : []; },
-  druzyny: (s, R) => { const r = losFP(s, "reprFP", "ebsl", R, "druzyny"); const { A, B } = dywizjeEBSL(s, R); const lista = [...EBSL.dywizjaA2027, ...EBSL.dywizjaB2027];
-    void lista; return [...A, ...B].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()), polska: k === "Polska" || undefined })); },
-  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
-    { kod: "a", nazwa: "Dywizja A — faza zasadnicza", data: `${R}-05-20`, typ: "grupy", wchodza: N(12, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 2 }, neutralny: true, dni: [0, 30, 60] },
-    { kod: "b", nazwa: "Dywizja B — faza zasadnicza", data: `${R}-07-15`, typ: "grupy", zEtapu: [], wchodza: N(10, 12), grupa: 5, awans: 3, neutralny: true, dni: [0, 1, 2, 3, 4] },
-    { kod: "spad", nazwa: "Dywizja A — runda spadkowa", data: `${R}-09-10`, typ: "ko", zEtapu: ["a"], reszta: true, neutralny: true },
-    { kod: "bf", nazwa: "Dywizja B — finał (grupy)", data: `${R}-09-09`, typ: "grupy", zEtapu: ["b"], grupa: 3, awans: 2, neutralny: true, dni: [0, 1, 2] },
-    { kod: "bsf", nazwa: "Dywizja B — półfinały o awans", data: `${R}-09-12`, typ: "ko", zEtapu: ["bf"], neutralny: true },
-    { kod: "sfg", nazwa: "Superfinał — grupy", data: `${R}-09-09`, typ: "grupy", zEtapu: ["a"], grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
-    { kod: "o3", nazwa: "Superfinał — mecz o 3. miejsce", data: `${R}-09-14`, typ: "ko", zEtapu: ["sfg"], pary: [[[0, 2], [1, 2]]], neutralny: true },
-    { kod: "f", nazwa: "Superfinał — finał", data: `${R}-09-14`, typ: "ko", zEtapu: ["sfg"], pary: [[[0, 1], [1, 1]]], neutralny: true },
-  ]; },
+  druzyny: (s, R) => { const r = losFP(s, "reprFP", "ebsl", R, "druzyny"); const { A, B } = dywizjeEBSL(s, R);
+    return [...A, ...B].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()), polska: k === "Polska" || undefined })); },
+  etapy: (R, E) => (E && nA(E) === EBSL.stary.A ? etapyEBSLStare(R) : etapyEBSL(R)),
   osoba: polskaKadra("pA"),
 });
 

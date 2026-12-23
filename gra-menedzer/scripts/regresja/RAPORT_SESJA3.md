@@ -631,3 +631,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** źródło to artykuł ZPN, a nie komunikat z listą ligi; pełnej klasyfikacji brak.
 - **Zgodność z WSPOLNE_ZASADY:** nowych pól w zapisie brak; stare zapisy bez zmian (liga tworzona leniwie).
 - **Commit:** commit z kodem punktu w tytule
+
+## H22 i H21 (aktualizacja): Euro Beach Soccer League w formacie 2026, termin MŚ plażowych 2027
+- **Zrobione:** nowy format EBSL od 2027 (stare zapisy kończą edycję w starym formacie), poprawiony wpis historii 2026 (Polska poza Superfinałem), termin MŚ plażowych 2027; testy H22 (nowy i przepisany) i H21 zielone w obu karierach.
+- **Źródło:** beachsoccer.com (20.03.2026 i 6.08.2026), inside.fifa.com (16.12.2026).
+- **Model gry:** składy dywizji poza Superfinałem 2026, uproszczenia formatu (bez wariantu gospodarza, 4. miejsca jako najsłabsze), termin listopad 2027.
+- **Ryzyka:** wynik Superfinału 2026 ze źródła wtórnego; skład Dywizji B nieoficjalny.
+- **Zgodność z WSPOLNE_ZASADY:** los reprFP bez nowych tagów; nowe pola zapisu brak.
+- **Commit:** commit z kodem punktu w tytule

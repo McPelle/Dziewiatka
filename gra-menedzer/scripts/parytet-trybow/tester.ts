@@ -3450,6 +3450,14 @@ async function sekcja100HalaSesja3() {
     const nazwy = L.druzyny.map((d: any) => d.nazwa); const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L27 = FL.ligaFP(s2, "pEkstra", 2027, undefined);
     ok(K.KLUBY_PE_2026.every((k: any) => nazwy.includes(k.nazwa)) && new Set(nazwy).size === nazwy.length && !L27.druzyny.some((d: any) => d.nazwa === "KP Łódź") && L.terminarz.length > 0,
       `H6 — Ekstraklasa plażowa 2026: ${K.KLUBY_PE_2026.length} klubów ze źródła związkowego (${K.KLUBY_PE_2026.slice(0, 3).map((k: any) => k.nazwa).join(", ")} …), reszta modelowa (${nazwy.length - K.KLUBY_PE_2026.length}); od 2027 — drużyny modelu`); }
+  { // H22 (2.1.19): Euro Beach Soccer League w formacie 2026 (beachsoccer.com „Road to Viareggio”)
+    const SW = await import("../../src/engine/futsalPlaza/swiat"); const RP = await import("../../src/engine/futsalPlaza/reprezentacje"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
+    const E = SW.edycjaSwiata(s, "ebsl", 2027, "2027-12-31")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
+    const uczest = (k: string) => new Set(et(k).mecze.flatMap((m: any) => [m.a, m.b])).size; const d28 = RP.dywizjeEBSL(s, 2028);
+    const spadli = et("spad").tabele!.flat().filter((w: any) => !et("spad").awans.includes(w.i)).map((w: any) => E.druzyny[w.i].kraj);
+    ok(E.koniec && E.druzyny.length === 26 && uczest("a1") === 8 && uczest("a2") === 8 && uczest("sfg") === 8 && uczest("spad") === 4 && uczest("bsf") === 4 && et("f").mecze.length === 1 && et("o3").mecze.length === 1
+      && d28.A.length === 16 && d28.B.length === 10 && spadli.every((k: string) => d28.B.includes(k)) && et("bsf").awans.every((i: number) => d28.A.includes(E.druzyny[i].kraj)) && RP.EBSL.dywizjaA2027.includes("Niemcy"),
+      `H22 — EBSL 2027 w formacie 2026: Dywizja A 16 (2 turnieje po 2 grupy), Superfinał 8, runda spadkowa 4 (spadli: ${spadli.join(", ")}), Dywizja B — półfinały o awans; 2028: A ${d28.A.length}, B ${d28.B.length}`); }
   { // oprawa TV hali i plaży na typach wspólnej oprawy (sesja 7) + gesty sędziego futsalu (klipy sesji 4)
     const OT = await import("../../src/engine/futsalPlaza/oprawaTV");
     const fl = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "liga", etap: "15. KOLEJKA" }), ff = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "final" });
@@ -3651,9 +3659,9 @@ async function sekcja100HalaSesja3() {
     for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
       const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
       const E = FP.edycjaSwiata(s, "ebsl", 2027, "2027-12-31")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
-      const sp = et("spad").mecze.map((m: any) => E.druzyny[FP.wygranyT(m) === m.a ? m.b : m.a].kraj); const aw = et("bsf").awans.slice(0, 2).map((i: number) => E.druzyny[i].kraj);
+      const sp = et("spad").tabele!.flat().filter((w: any) => !et("spad").awans.includes(w.i)).map((w: any) => E.druzyny[w.i].kraj); const aw = et("bsf").awans.slice(0, 2).map((i: number) => E.druzyny[i].kraj); // format 2026 (beachsoccer.com): runda spadkowa każdy z każdym, 2 ostatnie spadają
       const D2 = FP.dywizjeEBSL(s, 2028);
-      ok(E.koniec && et("sfg").grupy!.flat().length === 8 && et("spad").mecze.length === 2 && et("bf").grupy!.length === 2 && aw.length === 2 && D2.A.length === 12 && sp.every((k: string) => D2.B.includes(k) && !D2.A.includes(k)) && aw.every((k: string) => D2.A.includes(k)) && E.etapy.flatMap((x: any) => x.mecze).every((m: any) => FP.wygranyT(m) >= 0), `${tryb}: H22 — EBSL 2027: Superfinał 8 drużyn, runda spadkowa (spadają: ${sp.join(", ")}), finał Dywizji B (awans: ${aw.join(", ")}); skład dywizji 2028 po awansach i spadkach`);
+      ok(E.koniec && et("sfg").grupy!.flat().length === 8 && sp.length === 2 && et("spad").mecze.length === 6 && et("b").grupy!.length === 2 && aw.length === 2 && D2.A.length === 16 && sp.every((k: string) => D2.B.includes(k) && !D2.A.includes(k)) && aw.every((k: string) => D2.A.includes(k)) && E.etapy.flatMap((x: any) => x.mecze).every((m: any) => FP.wygranyT(m) >= 0), `${tryb}: H22 — EBSL 2027: Superfinał 8 drużyn, runda spadkowa 4 drużyn (spadają: ${sp.join(", ")}), półfinały Dywizji B (awans: ${aw.join(", ")}); skład dywizji 2028 po awansach i spadkach`);
       sg22.push(E.etapy.map((x: any) => x.mecze.length).join());
     }
     ok(sg22[0] === sg22[1], "H22: ta sama struktura w obu światach (1:1)");
