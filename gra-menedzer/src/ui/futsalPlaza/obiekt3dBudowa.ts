@@ -11,6 +11,7 @@ import { zbudujArene } from "./arena3d";
 import { terenPiasku, type Teren } from "./terenPiasku";
 import { projektHali, projektAreny, strumien, type ProjektHali, type ProjektAreny } from "./generatorObiektow";
 import { mapaZuzycia } from "./odbicieParkietu";
+import { scalStatyczne } from "./scalanieFP";
 
 export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean };
 
@@ -149,9 +150,9 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
         const sr = (wysPiasku(x + 0.22, z, L, S) + wysPiasku(x - 0.22, z, L, S) + wysPiasku(x, z + 0.22, L, S) + wysPiasku(x, z - 0.22, L, S)) / 4; // zagłębienie (dołek) ciemniej, grzbiet jaśniej — ślady widoczne z kamery TV
         const k = THREE.MathUtils.clamp(1 + (hh - sr) * 9, 0.62, 1.12); kol[i * 3] = kol[i * 3 + 1] = kol[i * 3 + 2] = k; }
       gp.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); gp.computeVertexNormals(); return gp; };
-    pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.5 : 0.3); pod.position.y = -0.012; (pod.material as THREE.MeshPhysicalMaterial).vertexColors = true; pod.receiveShadow = true; // pas plaży (rzadziej), minimalnie niżej
+    pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.8 : 0.3); pod.position.y = -0.012; (pod.material as THREE.MeshPhysicalMaterial).vertexColors = true; pod.receiveShadow = true; // pas plaży (rzadziej), minimalnie niżej
     const bw = L + 12, bh = S + 12; const mBo = materialNawierzchni("plaza", bw, bh, lekka, { piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: 0 } }); mBo.vertexColors = true;
-    const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.2 : 0.08), mBo); boisko.receiveShadow = true; boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
+    const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.35 : 0.08), mBo); boisko.receiveShadow = true; boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
   pod.rotation.x = -Math.PI / 2; g.add(pod); let linie = 0; const dodaj = (m: THREE.Mesh) => { g.add(m); linie++; };
   if (hala && typeof document !== "undefined") { // mapa światła podłogi: plamy pod oprawami, spadek ku ścianom, zacienienie pod trybunami (pseudo-AO) — MODEL
     const c = document.createElement("canvas"); c.width = 1024; c.height = Math.max(64, Math.round(1024 * mS / mL)); const x = c.getContext("2d")!; const px = c.width / mL; const X0 = (wx: number) => (wx + mL / 2) * px, Z0 = (wz: number) => (wz - zOff + mS / 2) * px;
@@ -201,6 +202,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
   const rzedy = hala ? hala.wariant.boki.reduce((a, b) => a + b.rzedy, 0) : arenaRzedy;
   if (!fut && !lekka) g.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !["piasekBoiska", "grunt", "morze", "jezioro", "niebo"].includes(m.name) && m.geometry && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 60) m.castShadow = true; }); // cienie słońca (trybuny, bramki, maszty, kibice)
   g.userData.cienie = !fut && !lekka;
-  return { scena: g, elementy: { linie, rzedy } };
+  const sc = scalStatyczne(g); // statyczna geometria → jedna siatka na materiał (mniej wywołań rysowania)
+  return { scena: g, elementy: { linie, rzedy, siatkiPrzed: sc.przed, siatkiPo: sc.po } };
 }
 

@@ -16,7 +16,7 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
   if (!miejsca.length || zapelnienie <= 0) return { siatka: null, emocje: () => undefined };
   const U = { uCzas: { value: 0 }, uEmocje: { value: 0.1 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0.3 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
   const { mat, lod } = materialKibica3D(U, uniformyBarw(kol1, kol2)); lod.value = 0; // 0 = wszyscy jako bryła 3D (bez impostorów — trybuny hali są blisko)
-  const wybrane: number[] = []; const limit = lekka ? 700 : 4000;
+  const wybrane: number[] = []; const limit = lekka ? 320 : 4000;
   for (let i = 0; i < miejsca.length && wybrane.length < limit; i++) { const d = dnaTla("kibic", `${klucz}:fp`, i); if (((d >>> 5) % 1000) / 1000 < zapelnienie) wybrane.push(i); }
   const n = wybrane.length; const geo = geometriaKibica3D().clone(); const im = new THREE.InstancedMesh(geo, mat, n); im.name = "kibiceFP"; im.frustumCulled = false;
   const pg = new Float32Array(n * 2), aDna = new Float32Array(n * 4), aKurtka = new Float32Array(n * 3); const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(), v = new THREE.Vector3();

@@ -60,7 +60,7 @@ export function geometriaKrzeselka(lekka: boolean): THREE.BufferGeometry {
   s.moveTo(0, 0.03); s.quadraticCurveTo(0, 0, 0.04, 0); s.lineTo(0.36, 0.005); s.quadraticCurveTo(0.43, 0.01, 0.445, 0.07);
   s.lineTo(0.48, 0.4); s.quadraticCurveTo(0.482, 0.425, 0.46, 0.425); s.lineTo(0.452, 0.425); s.quadraticCurveTo(0.44, 0.425, 0.438, 0.405);
   s.lineTo(0.405, 0.085); s.quadraticCurveTo(0.395, 0.04, 0.35, 0.037); s.lineTo(0.05, 0.034); s.quadraticCurveTo(0.025, 0.036, 0.022, 0.05); s.lineTo(0, 0.03);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: !lekka, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 2, curveSegments: lekka ? 3 : 8 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: !lekka, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 1, curveSegments: lekka ? 2 : 4 }); // ~250 trójkątów (lekka ~60) — z odległości kamery bez różnicy
   g.translate(-0.24, 0, -0.21); g.rotateY(Math.PI / 2); // szerokość wzdłuż x, front w +z (do boiska po obrocie instancji)
   g.computeVertexNormals(); return g;
 }
