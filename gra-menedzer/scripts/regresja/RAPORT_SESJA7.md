@@ -260,3 +260,13 @@ Arkusz: `zrzuty_sesja7/kontrola_G7_wzorzec_vs_gra.jpg` (lewa — klatki Gra B N,
 
 - Było: kamera orbity tła ekranu startowego (Stadion3DMenu) ustawiała co jakiś czas maszt oświetleniowy w kolumnie logo — słup „przechodził” przez logo.
 - Jest: maszt, którego rzut wchodzi w kolumnę logo (|x| < 0,3 NDC przy y > 0,05), płynnie blednie (własne kopie materiałów, przezroczystość 0,3–0,46 NDC, wygładzenie ~0,25 s), poza nią wraca — bez znikania skokiem; tylko w tle ekranu startowego. Sprawdzone próbnym progiem (maszt w kolumnie znika, skrajny zostaje). Orbita 8 klatek co 16 s: `zrzuty_sesja7/menu_orbita_maszty_poza_logo.jpg`.
+
+## G7.9: listwy LED na balustradach polskich stadionów — luka źródłowa (nie zrobione)
+Nie znalazłem źródła, które pokazywałoby, czy i gdzie polskie stadiony mają listwy LED na balustradach trybun. Przeszukałem: materiał techniczny Legii Warszawa (PDF, w tekście tylko ogólne „LED boards”), PGE Narodowy i Stadion Śląski (wyszukiwanie: brak opisu ani zdjęć z podpisem). Zgodnie z zasadą „nic zmyślonego” listew nie dodaję. Do zrobienia, gdy będzie źródło (zdjęcie z transmisji z datą albo opis obiektu).
+
+## Tania murawa dla słabego szczebla (`tanaMurawa`, opcja `tania`)
+`zasoby/murawa.ts`: osobny program shadera (`murawa-pbr-tania`) o tych samych uniformach co pełny, więc `ustawMurawe()` na oryginale działa też na tani wariant (pogoda, zużycie, poziom). Podmiana w locie: `mesh.material = tanaMurawa(mesh.material)`.
+- Tani wariant ma: jedną próbkę darni (bez drugiej skali i mieszania), brak mapy normalnych (darni i gleby), fbm zastąpiony pojedynczym szumem, brak ziarna 0,5 m i plamek, teksturę gleby tylko na łysinach. Wzór pasów koszenia jest ten sam, a połysk ×0,72 wyrównuje kontrast (bez mapy normalnych pasy wychodzą mocniej).
+- Koszt map_fragment (statycznie): pełny ma 8 fbm (po 3 szumy) + 8 szumów i 9 próbek tekstury (z mapą normalnych), tani 13 szumów i 3 próbki (jedna tylko na łysinach).
+- Wygląd (W1, ta sama klatka, dzień/noc): pełna pasy 9,3% / 9,7%, L 0,52 / 0,48; tania pasy 8,5% / 10,4%, L 0,51 / 0,48, nasycenie 0,73 / 0,63 (pełna 0,72 / 0,65). Zrzut: `zrzuty_sesja7/murawa_tania_vs_pelna_W1.jpg`.
+- Wydajność: emulator (SwiftShader, rAF 250 ms) nie odróżnia nawet „murawa wyłączona” od „włączona”, więc zysku w klatkach nie da się tu zmierzyć. Mierzyć na urządzeniu (`?fps=1`).
