@@ -258,7 +258,8 @@ function WykresRozwoju({ z, s }: { z: Zawodnik; s: StanGry }) {
       <View style={{ height: H, flexDirection: "row", alignItems: "flex-end", gap: 3, position: "relative", marginTop: 4 }}>
         {/* linia potencjału */}
         <View style={{ position: "absolute", left: 0, right: 0, top: Math.max(0, linPot), height: 1, backgroundColor: M.akcent, opacity: 0.55 }} />
-        {dane.map((v, i) => {
+        {/* 2.1.22: jeden pomiar (start = teraz) — jeden punkt, nie słupek na całą szerokość wykresu („żółty prostokąt”) */}
+        {dane.length < 2 ? <View accessibilityLabel={`Umiejętności teraz ${Math.floor(teraz)}`} style={{ position: "absolute", left: 6, bottom: wys(teraz) - 5, width: 10, height: 10, borderRadius: 5, backgroundColor: K.akcent }} /> : dane.map((v, i) => {
           const ostatni = i === dane.length - 1;
           const kolor = ostatni ? K.akcent : v >= start ? K.zielony : K.szary;
           return <View key={i} style={{ flex: 1, height: wys(v), backgroundColor: kolor, borderTopLeftRadius: 3, borderTopRightRadius: 3, opacity: ostatni ? 1 : 0.8 }} />;
