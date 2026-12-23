@@ -129,7 +129,7 @@ export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { r
 /** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
  *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
  *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.6, noc: 1.75 }, EKSPOZYCJA_DYSC = { futsal: 0.8, plaza: 1.1 }, NASYCENIE = { dzien: 0.88, noc: 0.9 };
+const EKSPOZYCJA = { dzien: 1.6, noc: 1.75 }, EKSPOZYCJA_DYSC = { futsal: 1.0, plaza: 1.1 }, NASYCENIE = { dzien: 0.88, noc: 0.9 };
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
@@ -215,7 +215,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // deszcz: delikatna mgiełka w oddali (trybuny po drugiej stronie lekko przymglone, MODEL) — gra czytelna, bez zasłaniania
       if (o.pogoda === "deszcz" && !noc && !(scena.fog instanceof THREE.Fog)) scena.fog = new THREE.Fog(0x9aa3ad, 140, 420);
       // hala: pod dachem nie ma słońca ani nieba — zostaje słabe światło kierunkowe (cień pod zawodnikami z opraw nad boiskiem, MODEL)
-      if (dys?.dyscyplina === "futsal") { sw.hemi.intensity *= 0.3; if (sw.slonce) sw.slonce.intensity *= 0.35; }
+      if (dys?.dyscyplina === "futsal") { sw.hemi.intensity = 0; if (sw.slonce) { sw.slonce.intensity = 0; sw.slonce.castShadow = false; } for (const sp of sw.spoty) sp.intensity = 0; } // hala: tylko światło obiektu (hala3d sesji 3: półkula + 4 oprawy + panele LED)
       // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
       // noc jak Gra B N4: czarne niebo, mgła prawie czarna (misa stadionu ciemna i kontrastowa, boisko w świetle jupiterów)
       if (noc) {

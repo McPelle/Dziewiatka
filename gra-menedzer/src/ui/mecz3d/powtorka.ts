@@ -18,7 +18,7 @@ export interface Powtorka { klatki: KlatkaPowtorki[]; t: number; tempo: number; 
 
 /** Ujęcie kamery powtórki w chwili `u` (0..1): pierwsza połowa zza bramki, druga z boku z bliska — za piłką. */
 export function kameraPowtorki(p: Powtorka, pilka: [number, number, number], u: number, bok: number): { poz: [number, number, number]; cel: [number, number, number]; fov: number; rodzaj: UjeciePowtorki } {
-  const sx = Math.sign(p.xBramki) || 1;
-  if (u < 0.5) return { rodzaj: "zaBramka", poz: [p.xBramki + sx * 9, 3.2, pilka[2] * 0.25], cel: [pilka[0] - sx * 4, 1.0, pilka[2] * 0.6], fov: 38 };
-  return { rodzaj: "zBoku", poz: [pilka[0] - sx * 6, 2.6, pilka[2] + bok * 13], cel: [pilka[0] + sx * 2, 1.0, pilka[2]], fov: 34 };
+  const sx = Math.sign(p.xBramki) || 1, k = Math.max(0.5, Math.min(1, Math.abs(p.xBramki) / 52.5)); // małe boisko (hala, plaża): bliżej, ten sam kadr
+  if (u < 0.5) return { rodzaj: "zaBramka", poz: [p.xBramki + sx * 9 * k, 3.2, pilka[2] * 0.25], cel: [pilka[0] - sx * 4 * k, 1.0, pilka[2] * 0.6], fov: 38 };
+  return { rodzaj: "zBoku", poz: [pilka[0] - sx * 6 * k, 2.6, pilka[2] + bok * 13 * k], cel: [pilka[0] + sx * 2, 1.0, pilka[2]], fov: 34 };
 }
