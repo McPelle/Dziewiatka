@@ -6,7 +6,7 @@
 //  • „zblizenie”— po zdarzeniu (gol, strzał, kartka, kontuzja): kamera „z ręki” blisko zawodnika,
 //  • „staly”    — stałe fragmenty: rzut wolny nisko za wykonawcą, rożny wysoko od narożnika, karny za strzelcem.
 // Przejścia między ujęciami: mieszanie pozycji i celu z tłumieniem krytycznym (ω), a przy dużej zmianie — cięcie.
-import { BOISKO } from "./stale";
+import { BOISKO, zmianaBoiska } from "./stale";
 import type { V3 } from "./pilka";
 
 export type RodzajUjecia = "tv" | "bramka" | "zblizenie" | "wolny" | "rozny" | "karny";
@@ -18,7 +18,8 @@ export interface StanSceny {
   /** wymuszone ujęcie (stały fragment, zbliżenie po zdarzeniu) i czas jego trwania */ wymus?: { rodzaj: RodzajUjecia; s: number; skad?: [number, number] };
 }
 
-const HX = BOISKO.dl / 2, HZ = BOISKO.sz / 2;
+let HX = 0, HZ = 0;
+zmianaBoiska(() => { HX = BOISKO.dl / 2; HZ = BOISKO.sz / 2; });
 const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 
 /** Sprężyna krytycznie tłumiona (jeden wymiar) — dokładne rozwiązanie dla stałego dt (bez przestrzeleń). */

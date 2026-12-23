@@ -7,7 +7,7 @@ import type { StanGry } from "../../src/engine/types";
 import { nastepnaMinuta, odgrywaczMeczu, znani } from "../../src/ui/mecz3d/most";
 import { skrot } from "../../src/ui/mecz3d/rdzen/los";
 import { celuj, symuluj, R } from "../../src/ui/mecz3d/rdzen/pilka";
-import { nawierzchnia } from "../../src/ui/mecz3d/rdzen/stale";
+import { BOISKO, nawierzchnia, ustawDyscypline } from "../../src/ui/mecz3d/rdzen/stale";
 import { PROFILE, RegulatorJakosci, wykryjProfil } from "../../src/ui/mecz3d/wydajnosc";
 import { testyNawierzchni } from "./laboratorium";
 import { WZORCE_NAWIERZCHNI } from "./wzorce3d";
@@ -57,7 +57,11 @@ export function kontrolaParytetu(swiaty: [string, StanGry][]): Kontrola[] {
 export function kontrolaDeterminizmu(s0: StanGry, ustawZiarno: (n: number) => void): Kontrola[] {
   const raz = (ai6: boolean) => { ustawZiarno(9140); const s = JSON.parse(JSON.stringify(s0)) as StanGry; return meczRdzenia(s, "skrot", 1, ai6).odcisk; };
   const a = raz(false), b = raz(false), c = raz(true), d = raz(true);
+  // dyscyplina (jeden pipeline 1:1): przełączenie na wymiary futsalu i powrót do 11 × 11 — przebieg bit w bit jak domyślny
+  ustawDyscypline({ boisko: { dl: 40, sz: 20 }, bramka: { szer: 3, wys: 2, slupek: 0.08, glebokosc: 1 } }); const futsalDl = BOISKO.dl;
+  ustawDyscypline(null); const e = raz(false);
   return [
+    [futsalDl === 40 && e === a && BOISKO.dl === 105, `dyscyplina: wymiary futsalu (40 m) → powrót do 11 × 11 → identyczny przebieg (${e.toString(16)} = ${a.toString(16)})`],
     [a === b, `ten sam mecz z tego samego ziarna → identyczny przebieg 3D (odcisk ${a.toString(16)})`],
     [c === d, `AI zawodnika sesji 6: to samo ziarno → te same intencje i przebieg 3D (odcisk ${c.toString(16)})`],
   ];

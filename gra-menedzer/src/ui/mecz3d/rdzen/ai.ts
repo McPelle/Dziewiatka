@@ -7,7 +7,7 @@ import type { PozycjaSzczegolowa } from "../../../engine/types";
 import type { BlokDruzyny } from "../../../engine/silnikSymulacja/typy";
 import { SLOT_XY } from "../../three/mechanika/formacja";
 import type { Cialo } from "./ciala";
-import { BOISKO, RUCH } from "./stale";
+import { BOISKO, RUCH, zmianaBoiska } from "./stale";
 
 export interface ZawodnikAI { c: Cialo; slot: PozycjaSzczegolowa }
 export interface StanDruzynyAI { zaw: ZawodnikAI[]; kier: 1 | -1; blok?: BlokDruzyny; /** linia obrony w tej chwili (x) — dla spalonego i powtórki */ linia: number }
@@ -21,7 +21,8 @@ export interface SytuacjaAI {
   /** zawodnicy sterowani przez kogoś innego (gracz joystickiem, skrypt akcji) — AI ich nie rusza */ wolni?: Set<string>;
 }
 
-const HX = BOISKO.dl / 2, HZ = BOISKO.sz / 2;
+let HX = 0, HZ = 0;
+zmianaBoiska(() => { HX = BOISKO.dl / 2; HZ = BOISKO.sz / 2; });
 const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 const OBRONCY = new Set<PozycjaSzczegolowa>(["LO", "SO", "PO", "LWA", "PWA"]);
 const NAPASTNICY = new Set<PozycjaSzczegolowa>(["NAP", "LS", "PS", "DN"]);

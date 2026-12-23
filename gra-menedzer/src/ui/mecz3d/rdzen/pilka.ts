@@ -4,7 +4,7 @@
 // (walce), siatka (miękkie pochłanianie). Stałe: rdzen/stale.ts (źródła w docs/ARCHITEKTURA_MECZ3D.md).
 // Układ współrzędnych: x wzdłuż boiska (−52,5…52,5; gospodarze atakują ku +x), z w poprzek (−34…34), y w górę [m].
 // Bez funkcji przestępnych w kroku (tylko + − × ÷ √) — wynik kroku jest identyczny w każdej przeglądarce.
-import { AERO, BOISKO, BRAMKA, G, PILKA, POWIETRZE, type Nawierzchnia } from "./stale";
+import { AERO, BOISKO, BRAMKA, G, PILKA, POWIETRZE, zmianaBoiska, type Nawierzchnia } from "./stale";
 
 export type V3 = [number, number, number];
 export interface StanPilki { p: V3; v: V3; w: V3; /** czy toczy się po murawie */ ziemia: boolean;
@@ -12,10 +12,10 @@ export interface StanPilki { p: V3; v: V3; w: V3; /** czy toczy się po murawie 
 export interface WarunkiLotu { naw: Nawierzchnia; /** wiatr [m/s] w płaszczyźnie boiska */ wiatr?: [number, number]; /** czy liczyć bramki (słupki, siatka) */ bramki?: boolean }
 export type Kontakt = "slupek" | "poprzeczka" | "siatka" | "murawa";
 
-export const R = PILKA.r;
-const M = PILKA.masa;
-const A = Math.PI * R * R;
-const K_AERO = (0.5 * POWIETRZE.rho * A) / M; // przyspieszenie = K · C · v²
+export let R = PILKA.r;
+let K_AERO = 0; // przyspieszenie = K · C · v²
+let XB = 0, ZB = 0, RS = 0;
+zmianaBoiska(() => { R = PILKA.r; const A = Math.PI * R * R; K_AERO = (0.5 * POWIETRZE.rho * A) / PILKA.masa; /* ta sama kolejność działań co przed refaktorem — determinizm */ XB = BOISKO.dl / 2; ZB = BRAMKA.szer / 2; RS = BRAMKA.slupek / 2; });
 /** MODEL: wygasanie rotacji w locie (~4%/s, rząd wielkości z pomiarów Goffa i Carrégo) */
 const WYG_ROT = 0.04;
 /** MODEL: restytucja i tarcie słupka (aluminium) */
@@ -98,7 +98,6 @@ function koziol(s: StanPilki, n: Nawierzchnia) {
   }
 }
 
-const XB = BOISKO.dl / 2, ZB = BRAMKA.szer / 2, RS = BRAMKA.slupek / 2;
 /** Zderzenia z obramowaniem bramek i siatką (obie bramki). */
 function bramki(s: StanPilki, dt: number): Kontakt | null {
   const ax = Math.abs(s.p[0]);

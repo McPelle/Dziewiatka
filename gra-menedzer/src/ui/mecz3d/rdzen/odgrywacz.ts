@@ -17,7 +17,7 @@ import { kolizje, krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, t
 import { Los } from "./los";
 import { wczytajGraf, zapiszGraf, type MigawkaGrafu } from "./migawkaStanu";
 import { celuj, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "./pilka";
-import { BOISKO, BRAMKA, nawierzchnia } from "./stale";
+import { BOISKO, BRAMKA, nawierzchnia, zmianaBoiska } from "./stale";
 
 export type TrybCzasu = "pelny" | "skrot";
 import type { DecyzjeSedziow, IntencjaSedziego, MigawkaSedziow, StanVar } from "../../../engine/aiSedziow3d";
@@ -59,7 +59,8 @@ type Zadanie =
 
 export const XM = (x: number) => (x / 100 - 0.5) * BOISKO.dl;
 export const ZM = (y: number) => (y / 100 - 0.5) * BOISKO.sz;
-const HX = BOISKO.dl / 2;
+let HX = 0;
+zmianaBoiska(() => { HX = BOISKO.dl / 2; });
 const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 const SFG = new Set(["rozny", "wolny", "karny", "aut"]);
 /** MODEL: czas przerwy w grze przed stałym fragmentem [s] (tryb pełny / skrót). */
