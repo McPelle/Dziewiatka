@@ -1,12 +1,22 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
 ## ⛔⛔⛔ NADRZĘDNE NA ZAWSZE — AUTOMAT ULEPSZEŃ: STAŁY ZWIAD + GOTOWE DARMOWE NARZĘDZIA (gracz 23.12; działa sam, bez przypominania)
-1. ZWIAD CIĄGŁY: każda sesja i agent przy KAŻDYM punkcie, a co najmniej raz na godzinę pracy, szuka w internecie (oficjalne strony, GitHub, dokumentacja) nowszych lub lepszych DARMOWYCH programów, bibliotek i technik do grafiki, fizyki, mechaniki i silnika w swoim obszarze.
+1. ZWIAD CIĄGŁY: każda sesja i agent przy KAŻDYM punkcie, a co najmniej raz na godzinę pracy, szuka w internecie (oficjalne strony, GitHub, dokumentacja) nowszych lub lepszych DARMOWYCH programów, bibliotek i technik do grafiki, fizyki, mechaniki i silnika w swoim obszarze — ORAZ do GŁOSÓW, DIALOGÓW I MUZYKI (gracz 23.12: te same zasady co grafika/silnik).
 2. AUTOMAT: co znajdzie i co daje lepszy efekt względem filmów N1–N14 (albo wyższego pułapu z zapadki) — dodaje SAM, od razu, bez pytania gracza ani koordynatora; zgłasza jedną linią „zwiad: dodaję X, bo Y” albo „zwiad: nic lepszego”.
 3. ULEPSZAMY, NIE ROBIMY OD NOWA: obecny kod/modele/tekstury są bazą; zastępujemy tylko fragment, który narzędzie robi wyraźnie lepiej, po A/B. Duże zmiany od razu zamiast późniejszego łatania.
 4. WARUNKI STAŁE: tylko darmowe/otwarte licencje (nic płatnego), bez logowania, pobranie z oficjalnych źródeł bez obchodzenia limitów; gałąź próbna → N1–N14 klatka po klatce + narzędzie porównania klatek → słaby tier ≥34 fps ZMIERZONE → zapadka jakości; gorzej = nie wchodzi; licencja i źródło do LICENCJE/MAPA; 1:1 także w hali i na plaży.
 5. TEMPO I OSZCZĘDNOŚĆ BEZ ZMIAN: praca 24/7 na 100%, łatki co 6–7 h (łączone), ~1,30–1,35% limitu/h; zwiad nie dokłada sesji ani agentów.
 6. KOORDYNATOR: co godzinę (kontrola awaryjna) sprawdza linie „zwiad:” w zgłoszeniach i sam dorzuca nowe punkty do kolejek; co 4 h przegląd zwiadu całej gry. Lista punktów 1–45 niżej w sekcji „GOTOWE OTWARTE NARZĘDZIA”.
+
+## ⛔⛔⛔ NADRZĘDNE NA ZAWSZE — GŁOSY, DIALOGI I MUZYKA W TYM SAMYM AUTOMACIE (gracz 23.12)
+Głosy, rozmowy i muzyka podlegają DOKŁADNIE tym samym zasadom co grafika, mechanika i silnik: stały zwiad za najnowszymi DARMOWYMI narzędziami (synteza mowy po polsku, generatory muzyki, miks), dodawanie z automatu, ulepszamy zamiast robić od nowa, A/B przed/po, słaby tier ≥34 fps i rozmiar offline, licencje bez ograniczeń komercyjnych (żadnych NC), LICENCJE/MAPA, 1:1 w hali i na plaży. Żadnych prawdziwych głosów osób (bez klonowania głosu realnych ludzi) ani cudzej muzyki/hymnów z prawami.
+Punkty stałe:
+46. GŁOSY A–Z: każda mówiąca postać gry ma głos (komentator i współkomentator, spiker stadionu, sędzia, trener, zawodnicy, dziennikarze, prezes, agent, kibice, akademia) — spis WSZYSTKICH linii, zero niemych miejsc, zróżnicowanie barwy/wieku/regionu, juniorzy jako generyczne.
+47. DIALOGI: rozmowy z zawodnikami, konferencje, zarząd, transfery — naturalne, zależne od kontekstu (wynik, forma, charakter), bez powtórek w krótkim czasie, spójne z mechaniką.
+48. KOMENTARZ MECZU NA ŻYWO głosem: zgodny ze zdarzeniami silnika i 3D (szyna zdarzenia3d), emocja wg sytuacji, różne poziomy rozgrywek (Ekstraklasa ≠ klasa C), hala i plaża.
+49. MUZYKA: menu, ekrany kariery, przed meczem, wydarzenia (awans, puchar), przyśpiewki trybun własne; dynamiczna wg nastroju; tylko własna/CC0/CC-BY.
+50. SILNIK DŹWIĘKU: miks głos/muzyka/tłum/efekty, ustawienia głośności osobno, napisy do głosu, słabe telefony i rozmiar PWA offline (strumieniowanie/kompresja).
+Właściciele: S7 — 48, 49, 50 (audio meczu i stadionu); S2 — 46, 47 (rozmowy, konferencje, UI); S3 — wersje hali i plaży; S6 — treść zależna od taktyki/odprawy. Każde zgłoszenie z tego obszaru ma linię „zwiad: …”.
 
 ## NADRZĘDNE NA ZAWSZE, DO KOŃCA PROJEKTU: SZYBSZE ŁATKI BEZ DOKŁADANIA (decyzja gracza 23.12, potwierdzona trzykrotnie; obejmuje testy sesji tylko na swój obszar oraz pełne testy wydania 1:1)
 1. Continuous merging: the coordinator merges every accepted package right away into the next patch's branch (claude/latka-next). At release time only tests + bramka remain.
