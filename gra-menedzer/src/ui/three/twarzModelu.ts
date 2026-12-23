@@ -156,8 +156,10 @@ vec3 twarzKolor(vec3 alb){
     float pole = el - liniaT(az) + (nW - 0.5) * 0.035 + (uLinT.w > 1.5 ? 0.08 : 0.0); // dłuższa fryzura: włosy opadają nieco na czoło
     float wl = smoothstep(-0.012, 0.012, pole);
     if (uOczy3d > 0.5) { // 2.1.20 (E2): postać 4K — miękka linia włosów: szersze przejście ku czołu z pojedynczymi włoskami (jak Gra B N10), bez twardej krawędzi farby
-      float wlM = smoothstep(-0.034, 0.014, pole), wlos = smoothstep(0.42, 0.62, szumT(p * vec3(900.0, 260.0, 900.0)));
-      wl = max(wl * smoothstep(-0.004, 0.012, pole), wlM * mix(wlos * 0.85, 1.0, smoothstep(-0.006, 0.012, pole)));
+      // E2 (sesja główna: „bez widocznej linii, włosy przechodzą w skórę ciemniejszym, przerzedzonym brzegiem”): gęsta farba
+      // na ~3 mm zamiast 1,5 mm (koniec ząbkowanej krawędzi), rzadkie włoski dalej w czoło
+      float wlM = smoothstep(-0.05, 0.016, pole), wlos = smoothstep(0.4, 0.62, szumT(p * vec3(900.0, 260.0, 900.0)));
+      wl = max(smoothstep(-0.012, 0.022, pole), wlM * mix(wlos * 0.8, 1.0, smoothstep(-0.01, 0.02, pole)));
     }
     // uszy (bez włosów na małżowinie); 2.1.20: ucho głowy 4K wyżej i większe (pomiar siatki: x 0,074–0,095, y 1,72–1,80, z 0,018–0,080 m)
     vec3 uC = mix(vec3(0.0753, -0.0192, -0.0801), vec3(0.077, -0.011, -0.080), uOczy3d), uR = mix(vec3(0.017, 0.032, 0.024), vec3(0.021, 0.042, 0.031), uOczy3d);
@@ -174,6 +176,8 @@ vec3 twarzKolor(vec3 alb){
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
     kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie));
     kG *= mix(0.75, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
+    // 2.1.20 (E2): cień linii włosów — skóra tuż pod brzegiem nieco ciemniejsza (meszek, cień nasad), jak w Gra B N10
+    if (uOczy3d > 0.5) alb *= 1.0 - 0.15 * exp(-pow((pole + 0.016) / 0.016, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
     alb = mix(alb, kG, pokrycie);
   }
   // brwi
@@ -298,7 +302,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.32 * strefaT(vTw);")
       .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu17";
+  mat.customProgramCacheKey = () => "twarzModelu19";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -380,6 +384,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const nm = przygotujMaterial(baza, p, g4k ? (objetosc ? 1.25 : 1) : objetosc ? 2 : 1, g4k ? krajC : undefined, g4k ? skoraPlaska : undefined, zu, g4k) as THREE.MeshStandardMaterial; baza.dispose();
     if (g4k) nm.color.copy(skoraKol); else { nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; } }
     nowe.push(nm); m.material = nm;
+    // 2.1.20 (E2): w postaci 4K pod czapką jest pełna skóra głowy z tą samą farbą włosów — czapka zbędna; widoczny był tylko
+    // pierścień jej brzegu (cienki szew przez czoło) i łaty na skroniach, gdzie przebijała przez skórę. Geometria zostaje dla kart.
+    m.visible = !g4k;
     if (m.userData.czapkaOryg) m.geometry = m.userData.czapkaOryg as THREE.BufferGeometry;
   }
   // skóra całego ciała jak twarz (łatka 1.6): przedramiona, dłonie, łydka nad getrem, dekolt — ta sama funkcja i jasność karnacji

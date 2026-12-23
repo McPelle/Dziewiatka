@@ -225,3 +225,14 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 * **Werdykt własny:** kask LEPIEJ (zniknął), głębia oczodołów LEPIEJ (umiarkowanie), połysk strefy T — ledwie widoczny w tym świetle.
 * **Sylwetka całej postaci (E2, obok Gra B N3 00:48 — kadr tylko lokalnie):** `zrzuty_sesja5/e2_sylwetka_cala.jpg` (stroje 360°,
   dwa komplety). Proporcje (głowa/tułów/nogi, długość spodenek, getry, korki) RÓWNO; poza studyjna (A), w meczu animacja.
+
+### E2 (a) — linia włosów bez szwu (uwaga sesji głównej do 988ae580)
+* **Szew przez czoło (przyczyna):** pod czapką 4K jest pełna skóra głowy z tą samą farbą włosów; z czapki widać było tylko
+  pierścień brzegu (cienka linia przez czoło) i łaty na skroni, gdzie przebijała przez skórę; ostra, ząbkowana krawędź włosów
+  brała się z farby liczonej na czapce odsuniętej o 16 mm (wzór rozjeżdżał się ze skórą). Teraz czapka 4K ukryta
+  (`twarzModelu.ts`, geometria zostaje dla korzeni kart — długie włosy bez zmian).
+* **Miękki brzeg + cień linii włosów** (GLSL + TSL): gęsta farba na ~3 mm, rzadkie włoski dalej w czoło, skóra tuż pod
+  brzegiem ciemniejsza o ≤15%.
+* Zrzut: `zrzuty_sesja5/e2_linia_wlosow_v2_przed_po.jpg` (988ae580 → c2d923fb → teraz). Testy: tsc, parytet 20+160–169, jakosc4k 46 OK.
+* **Werdykt własny:** szew LEPIEJ (zniknął), brzeg LEPIEJ (przerzedzony, z cieniem). Zostaje drobny jasny ślad na jednej skroni —
+  cieniowanie samej skóry (UV ciągłe, nie tekstura) — do zbadania.
