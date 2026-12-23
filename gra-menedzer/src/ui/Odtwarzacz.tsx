@@ -2,7 +2,7 @@
 // Plus wyskakujący pasek „🎵 Teraz gra: …” przy zmianie utworu.
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { aktualny, gra, glosnosc, grajUtwor, losowo, muzykaWlaczona, NAZWA_GATUNKU, nastepny, poprzedni, subskrybuj, ustawGlosnosc, ustawLosowo, ustawMuzyke, UTWORY } from "./muzyka";
+import { aktualny, gra, glosnosc, grajUtwor, losowo, muzykaWlaczona, nazwaStylu, nastepny, poprzedni, subskrybuj, ustawGlosnosc, ustawLosowo, ustawMuzyke, UTWORY } from "./muzyka";
 import { CZCIONKA, K, st, web } from "./styl";
 import { Ikona, ikonaDla, TekstZIkona } from "./Ikona";
 
@@ -32,7 +32,7 @@ export function Odtwarzacz({ kompakt }: { kompakt?: boolean }) {
         <Ikona nazwa={wl ? "odtworz" : "pauza"} rozmiar={15} kolor={K.akcent} />
         <Text style={[st.tekst, { fontSize: 16, fontWeight: "900", flex: 1 }]} numberOfLines={1}>{a.u.tytul}</Text>
       </View>
-      <Text style={st.maly}>{a.u.wykonawca} · {NAZWA_GATUNKU[a.u.gatunek]} · {a.u.bpm} BPM</Text>
+      <Text style={st.maly}>{a.u.wykonawca} · {nazwaStylu(a.u)} · {a.u.bpm} BPM</Text>
       <View style={{ height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.1)", marginTop: 8, overflow: "hidden" }}>
         <View style={{ width: `${Math.round(a.postep * 100)}%`, height: 4, backgroundColor: K.akcent }} />
       </View>
@@ -60,7 +60,7 @@ export function Odtwarzacz({ kompakt }: { kompakt?: boolean }) {
               <Text style={{ width: 22, color: i === a.i ? K.akcent : K.szary, fontWeight: "800", textAlign: "center" }}>{i === a.i && wl ? "♪" : i + 1}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[st.tekst, { fontSize: 13.5, fontWeight: i === a.i ? "900" : "600" }]} numberOfLines={1}>{u.tytul}</Text>
-                <Text style={st.maly} numberOfLines={1}>{u.wykonawca} · {NAZWA_GATUNKU[u.gatunek]}</Text>
+                <Text style={st.maly} numberOfLines={1}>{u.wykonawca} · {nazwaStylu(u)}</Text>
               </View>
             </Pressable>
           ))}
