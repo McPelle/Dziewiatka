@@ -22,6 +22,19 @@ Pakiet startowy 13 punktów (23.12):
 11. IK stóp (stopy stawiane na murawie, stopa trafia w piłkę) — sesja 4.
 12. WebGPURenderer three.js z fallbackiem WebGL, obraz identyczny w obu — sesja 4 z sesją 5.
 13. Automatyczne porównanie klatek z N1–N14 (SSIM, histogram jasności/kolorów, ostrość krawędzi) jako stały test każdego zgłoszenia graficznego — agent lokalny, potem w scripts/.
+Uzupełnienie gracza 23.12 (te same zasady, od A do Z i 1:1 także w hali i na plaży):
+14. Wypiekane oświetlenie stadionu (lightmapy Blender Cycles): trybuny, tunel, dach — sesja 7.
+15. Skóra z przybliżonym SSS, shader oczu (wilgoć, odbicie), sheen tkanin (MeshPhysicalMaterial) — sesja 5.
+16. Siatka bramki jako tkanina (Verlet), falowanie po strzale/golu — sesja 7.
+17. Pogoda: deszcz/śnieg cząsteczkami GPU, mokra murawa z odbiciami, para z ust zimą — sesja 7.
+18. Smugi światła jupiterów (god rays) nocą i we mgle — sesja 7.
+19. Ragdoll (stawy Rapier) mieszany z animacją przy upadkach/faulach/paradach — sesja 4.
+20. Płynne przejścia ruchu (blend trees / dopasowanie ruchu) — sesja 4.
+21. Mimika ARKit 52 blendshapes (MPFB2) + ruch ust Rhubarb Lip Sync (MIT) na konferencjach — sesja 5.
+22. Yuka (MIT): sterowanie AI ruchu — tylko po A/B z obecnym AI, wchodzi gdy lepiej — sesja 6.
+23. AI i fizyka w Web Workerze (płynność na słabych telefonach) — sesja 4.
+24. Stały pomiar wydajności (stats-gl / Spector.js) przy każdym zgłoszeniu — wszyscy.
+25. Dźwięk przestrzenny stadionu (Resonance Audio, Apache-2.0; dźwięki CC0) — sesja 7.
 
 ## NADRZĘDNE: SESJE PRACUJĄ 24/7 — ZERO BEZCZYNNOŚCI (decyzja gracza 23.12, bezterminowo)
 - Every session 2–7 and every agent works non-stop, 24/7. Not a single idle minute, regardless of what the coordinator has handed out.
