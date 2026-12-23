@@ -4,7 +4,7 @@
 // z histerezą (w dół po 1 s przekroczenia budżetu, w górę po 4 s zapasu), żeby obraz nie „pompował”.
 // Pamięć Safari: każdy szczebel ma limit tekstur (MB) — sceny KTX2/Basis ładują warianty zgodnie z nim.
 
-export type NazwaProfilu = "iphone17promax" | "iphone" | "android" | "slaby" | "komputer";
+export type NazwaProfilu = "iphone17promax" | "iphone" | "android" | "slaby" | "komputer" | "iphoneSlaby";
 export interface SzczebelJakosci {
   nazwa: string;
   /** cienie: 0 brak, 1 tylko słońce 1024, 2 słońce 2048 + kontakt pod zawodnikami */ cienie: 0 | 1 | 2;
@@ -24,6 +24,8 @@ export interface ProfilUrzadzenia { nazwa: NazwaProfilu; opis: string; celKl: nu
 export const PROFILE: Record<NazwaProfilu, ProfilUrzadzenia> = {
   iphone17promax: { nazwa: "iphone17promax", opis: "iPhone 17 Pro Max · 4K · 60 kl./s", celKl: 60, szczebelStartowy: 4, skalaMax: 1, skalaMin: 0.6, pikseleMax: 3840 * 2160 },
   iphone: { nazwa: "iphone", opis: "iPhone · 60 kl./s", celKl: 60, szczebelStartowy: 3, skalaMax: 1, skalaMin: 0.55, pikseleMax: 2556 * 1179 },
+  // najsłabszy wspierany iPhone (SE 2./3. gen., XR/11 — A12–A13, 3–4 GB, WebGL2): start „niska”, rozdzielczość ≤ ekranu natywnego
+  iphoneSlaby: { nazwa: "iphoneSlaby", opis: "iPhone SE/XR · 60 kl./s", celKl: 60, szczebelStartowy: 1, skalaMax: 0.85, skalaMin: 0.5, pikseleMax: 1792 * 828 },
   android: { nazwa: "android", opis: "Android · 60 kl./s", celKl: 60, szczebelStartowy: 2, skalaMax: 1, skalaMin: 0.5, pikseleMax: 2400 * 1080 },
   slaby: { nazwa: "slaby", opis: "słaby telefon · 30 kl./s", celKl: 30, szczebelStartowy: 1, skalaMax: 0.8, skalaMin: 0.45, pikseleMax: 1600 * 720 },
   komputer: { nazwa: "komputer", opis: "komputer · 60 kl./s", celKl: 60, szczebelStartowy: 3, skalaMax: 1, skalaMin: 0.6, pikseleMax: 3840 * 2160 },
@@ -35,7 +37,12 @@ export function wykryjProfil(o: { ua: string; szer: number; wys: number; dpr: nu
   // najsłabszy wspierany Android: GPU klasy Mali-G52/G51/G57 MC1–2, Adreno 5xx/6x0 niskie, PowerVR; 3–4 GB RAM
   if (andr && o.gpu && /Mali-G5[1-7]|Mali-T|Adreno \(TM\) (5\d\d|6[01]\d)|PowerVR/i.test(o.gpu)) return "slaby";
   const krotszy = Math.min(o.szer, o.wys), dluzszy = Math.max(o.szer, o.wys);
-  if (ios) return krotszy >= 440 && dluzszy >= 956 && o.dpr >= 3 ? "iphone17promax" : "iphone";
+  if (ios) {
+    if (krotszy >= 440 && dluzszy >= 956 && o.dpr >= 3) return "iphone17promax";
+    // SE 2./3. gen. (375×667 pt @2) i XR/11 (414×896 pt @2) — ekrany @2× z A12–A13 (Apple, specyfikacje techniczne modeli)
+    if (o.dpr <= 2 && ((krotszy === 375 && dluzszy === 667) || (krotszy === 414 && dluzszy === 896))) return "iphoneSlaby";
+    return "iphone";
+  }
   if (andr) return (o.rdzenie ?? 4) <= 4 || (o.pamiecGB ?? 4) <= 4 ? "slaby" : "android";
   return (o.rdzenie ?? 8) <= 2 ? "slaby" : "komputer";
 }

@@ -105,6 +105,8 @@ export interface Rig {
   skalaCzasu?: number;
   g?: THREE.Object3D; dtZal?: number; klatkaNr?: number;
   kosci: Record<string, THREE.Bone | undefined>; ost: number;
+  /** hak sceny po przeliczeniu miksera w tej klatce (sesja 4: korekta rąk względem stroju — mecz3d/ruch/korektaRak) */
+  poMikserze?: (r: Rig) => void;
   tempo: number; // własny rytm kroku postaci (0,9–1,12)
   postawa: [THREE.Object3D, THREE.Quaternion][]; // własna maniera: pochylenie, głowa, ręce, stopy (lokalne korekty kości)
   /** Indywidualny styl osoby (postura + mechanika ruchu) — z hasza osoby, ten sam w każdej scenie. */
@@ -320,6 +322,7 @@ export const statRigow = { ms: 0, n: 0, pominiete: 0 };
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   const t0 = performance.now(), n0 = statRigow.n;
   klatkaRigW(r, cam);
+  if (statRigow.n !== n0) r.poMikserze?.(r); // tylko gdy mikser przeliczył pozę (LOD pomija klatki — korekta się nie kumuluje)
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
 function klatkaRigW(r: Rig, cam?: THREE.Camera) {

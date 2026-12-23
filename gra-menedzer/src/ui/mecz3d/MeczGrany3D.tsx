@@ -31,7 +31,7 @@ import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
 import { ladujRuchStudio } from "../three/ruchStudio";
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
-import { ladujModele } from "../three/pilkarzModel";
+import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { materialPilki } from "../three/pilkaTekstura";
@@ -56,7 +56,10 @@ import { ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
 import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
-export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; samaPilka: boolean; /** czas narzędzia [s] */ t: number; kamera: { poz: [number, number, number]; cel: [number, number, number]; fov: number } | null }
+export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number;
+  /** pomiar (narzędzia wydajności): czas logiki klatki na CPU [ms, średnia krocząca], rysowania (wysłanie poleceń) [ms],
+   *  szczebel jakości, trójkąty i wywołania rysowania ostatniej klatki, liczba geometrii i tekstur w pamięci GPU */
+  pomiar?: { msLogiki: number; msRysowania: number; /** szkielety (mikser, IK, korekta rąk) w klatce */ msSzkieletow: number; szczebel: string; trojkaty: number; wywolania: number; geometrie: number; tekstury: number }; samaPilka: boolean; /** czas narzędzia [s] */ t: number; kamera: { poz: [number, number, number]; cel: [number, number, number]; fov: number } | null }
 export interface OpcjeMeczuGranego {
   s: StanGry; m: MeczLive;
   /** sterowany zawodnik (kariera zawodnika: postać gracza; menedżer: zawodnik najbliżej piłki — zmiana przyciskiem) */ sterowany?: string;
@@ -64,6 +67,7 @@ export interface OpcjeMeczuGranego {
   /** data i godzina meczu (terminarz, oprawa pucharu); bez — dzień gry i godzina z terminarza */ data?: Date; godz?: string;
   pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
+  /** narzędzia (pomiar obciążenia szczebla): regulator jakości nie zmienia szczebla */ regulatorStaly?: boolean;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
   /** AI zawodnika sesji 6 (engine/aiZawodnika3d) dla ruchu bez piłki — domyślnie tak; false — samo AI rdzenia (porównania) */ aiSesji6?: boolean;
   /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
@@ -178,6 +182,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const kos = br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1];
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: br ? "#111111" : kol[1], spodenki: br ? "#111111" : kol[1], getry: kos, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
+        // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
+        if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
         scena.add(p.g); postacie.set(id, p);
       };
       for (const id of od.ciala.keys()) dodajPostac(id);
@@ -192,6 +198,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const dodajSedziego = (id: string) => {
         const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
+        if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
         scena.add(p.g); sedziowie3d.set(id, p); return p;
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
@@ -224,12 +231,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
       let minutaGotowa = true;
+      // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
+      // mechanika bez zmian — tylko częstotliwość miksera animacji)
+      const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0); };
+      oszczedz();
       const petla = () => {
         raf = requestAnimationFrame(petla);
-        const teraz = performance.now(), msK = teraz - ost; ost = teraz;
+        const teraz = performance.now(), msK = teraz - ost; ost = teraz; const tL0 = teraz;
         const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;
         const dt = (ck ?? Math.min(0.05, msK / 1000)) * (o.tempo ?? 1);
-        if (reg.klatka(msK)) { dopasuj(); ustawDopisekFps(reg.opis()); }
+        if (!o.regulatorStaly && reg.klatka(msK)) { dopasuj(); ustawDopisekFps(reg.opis()); oszczedz(); }
         // silnik: nowa minuta, gdy odgrywacz skończył poprzednią
         if (minutaGotowa && od.gotowa && !koniec) {
           if (m.koniec || (o.stopMinuta !== undefined && m.min >= o.stopMinuta)) { koniec = m.koniec; if (m.koniec) { napis = "KONIEC MECZU"; napisT = 99; o.onKoniec?.(); } }
@@ -266,9 +277,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           p.g.visible = true; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
-          // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5) — tylko w klatce, w której mikser
-          // przeliczył pozę (LOD dalekich postaci pomija klatki: korekta nałożona drugi raz by się kumulowała)
-          if (p.rig && p.rig.dtZal === 0) korygujRece(p.rig.kosci, p.rig.korzen);
+
         }
         for (const [id, c] of od.sedziowie) {
           const p = sedziowie3d.get(id) ?? dodajSedziego(id), it = od.intencjeSedziow.get(id), vs = Math.hypot(c.v[0], c.v[1]);
@@ -279,7 +288,6 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           const gw = it?.gwizdek; if (gw && od.t >= gw.t && od.t - gw.t < 0.5) { const k = `${gw.t.toFixed(2)}:${gw.rodzaj}`; if (!gwizdniete.has(k)) { gwizdniete.add(k); try { gwizdekDz(gw.rodzaj === "dlugi", gw.rodzaj === "potrojny" ? 3 : gw.rodzaj === "podwojny" ? 2 : 1); } catch { /* */ } } }
           else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
           animuj(p, vs, dt);
-          if (p.rig && p.rig.dtZal === 0) korygujRece(p.rig.kosci, p.rig.korzen);
         }
         const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
         // kamera
@@ -298,7 +306,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const zn = znacznik.current as unknown as HTMLElement | null;
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
         if (slonce && offSlonca) { slonce.target.position.set(uj.cel[0], 0, uj.cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); }
-        rysuj();
+        u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
+        const sr0 = statRigow.ms; const tR0 = performance.now(); rysuj(); const tR1 = performance.now();
+        { const pmr = narz.pomiar ??= { msLogiki: 0, msRysowania: 0, msSzkieletow: 0, szczebel: "", trojkaty: 0, wywolania: 0, geometrie: 0, tekstury: 0 }, inf = u!.renderer.info;
+          pmr.msLogiki += (tR0 - tL0 - pmr.msLogiki) * 0.05; pmr.msRysowania += (tR1 - tR0 - pmr.msRysowania) * 0.05; pmr.msSzkieletow += (statRigow.ms - sr0 - pmr.msSzkieletow) * 0.05; pmr.szczebel = reg.jakosc.nazwa;
+          pmr.trojkaty = inf.render.triangles; pmr.wywolania = inf.render.calls; pmr.geometrie = inf.memory.geometries; pmr.tekstury = inf.memory.textures; }
         // HUD ~6 razy na sekundę
         hudT -= dt;
         if (hudT <= 0) {
@@ -316,7 +328,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       };
       raf = requestAnimationFrame(petla);
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz });
-      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); });
     return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);

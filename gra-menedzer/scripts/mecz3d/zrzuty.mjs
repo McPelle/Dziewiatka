@@ -51,6 +51,24 @@ const zapisz = async (p, nazwa) => { const f = path.join(WYJ, `${ETAP}_${nazwa}.
 const czekaj = (p, war, ms = 240000) => p.waitForFunction(new Function("return (function(r){ return " + war + "; })(window.__rdzen)"), null, { timeout: ms, polling: 100 }).catch(() => console.log("  (nie doczekano:", war, ")"));
 const ua17 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
 const UA17 = ua17;
+// --wydajnosc: profile urządzeń (iPhone 17 Pro Max, najsłabszy iPhone SE/XR, najsłabszy Android Mali-G52): szczebel, trójkąty,
+// wywołania, pamięć GPU (geometrie/tekstury), sterta JS, czas logiki i wysyłania poleceń na CPU. Czas GPU na SwiftShaderze
+// nie odpowiada telefonom — w raporcie tylko CPU i obciążenie sceny; klatki/s mierzy się na urządzeniu (licznik ?fps=1).
+if (process.argv.includes("--wydajnosc")) {
+  const UA_SE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A145R) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+  const wyniki = [];
+  for (const [nazwa, ua, vp, dpr, profil] of [["iPhone 17 Pro Max", UA17, { width: 956, height: 440 }, 3, "iphone17promax"], ["iPhone SE 2/3 (A13, 3 GB)", UA_SE, { width: 667, height: 375 }, 2, "iphoneSlaby"], ["Android Mali-G52, 4 GB", UA_AND, { width: 800, height: 360 }, 2, "slaby"]]) {
+    const c = await b.newContext({ viewport: vp, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }); const p = await c.newPage();
+    await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); });
+    await p.goto(URL0 + "#tempo=1&staly=1&profil=" + profil + (process.env.HASH ?? "")); await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 });
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(20000);
+    const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
+    wyniki.push({ urzadzenie: nazwa, dpr, ...w, msLogiki: +w.msLogiki.toFixed(2), msRysowania: +w.msRysowania.toFixed(2), msSzkieletow: +w.msSzkieletow.toFixed(2) }); await c.close();
+  }
+  console.table(wyniki); fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
+  await b.close(); srv.close(); process.exit(0);
+}
 // --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
 if (process.argv.includes("--siatka")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });

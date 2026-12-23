@@ -1,0 +1,41 @@
+[
+ {
+  "urzadzenie": "iPhone 17 Pro Max",
+  "dpr": 3,
+  "msLogiki": 7.41,
+  "msRysowania": 325.8,
+  "msSzkieletow": 2.09,
+  "szczebel": "4K",
+  "trojkaty": 551411,
+  "wywolania": 490,
+  "geometrie": 279,
+  "tekstury": 119,
+  "stertaMB": 190
+ },
+ {
+  "urzadzenie": "iPhone SE 2/3 (A13, 3 GB)",
+  "dpr": 2,
+  "msLogiki": 1.62,
+  "msRysowania": 20.94,
+  "msSzkieletow": 2.11,
+  "szczebel": "niska",
+  "trojkaty": 287269,
+  "wywolania": 248,
+  "geometrie": 117,
+  "tekstury": 74,
+  "stertaMB": 215
+ },
+ {
+  "urzadzenie": "Android Mali-G52, 4 GB",
+  "dpr": 2,
+  "msLogiki": 1.32,
+  "msRysowania": 17.16,
+  "msSzkieletow": 1.86,
+  "szczebel": "niska",
+  "trojkaty": 283246,
+  "wywolania": 238,
+  "geometrie": 118,
+  "tekstury": 75,
+  "stertaMB": 215
+ }
+]
