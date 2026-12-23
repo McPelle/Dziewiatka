@@ -59,3 +59,8 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
 
 - Pełne listy „zadanie / status / commit / pliki / testy” od każdej sesji są w drodze. Plik zostanie uzupełniony po ich nadejściu.
 - `claude/latka-next` pojawi się na GitHubie po zakończeniu testów łatki 2.1.19.
+
+## Dopiski
+
+- 24.12 00:40 — sesja 3, `claude/sesja3-hala` @ 27080a197: zasady stroju bramkarza w hali i na plaży (FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 4). W `profilDyscypliny3d.stroj.bramkarz` są nowe pola `rekawice`, `ochraniaczeKolan`, `kolorOchraniaczy`. **Do przejęcia przez ChatGPT:** użycie tych pól w modelu postaci (dozwolone, nie obowiązkowe; na plaży boso, czapka bramkarza dozwolona).
+- 24.12 00:40 — łatka 2.1.19: pierwszy wariant (`latka-next` b36ffd1f, lokalnie) nie przeszedł testów (pełny parytet, asystent, latka19). Budowany jest wariant bez gałęzi sesji 2, która przechodzi do 2.1.20. Bez kompletu zielonych testów 2.1.19 nie wychodzi, a na stronie zostaje 2.1.18.
