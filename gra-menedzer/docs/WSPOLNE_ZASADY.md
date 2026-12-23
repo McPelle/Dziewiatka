@@ -2,7 +2,10 @@
 
 ## ⛔⛔ JEDYNY WZORZEC GRAFIKI, SILNIKA I MECHANIKI: NOWSZE FILMY GRY B (gracz 23.12, zastępuje „wzorzec = hala”)
 Gracz: „nie trzymaj się hali, a tych filmików, które wysłałem ostatnio — tak to ma idealnie wyglądać, albo lepiej”. Wzorcem dla CAŁEJ grafiki (murawa, stadion, trybuny, ludzie, stroje, światło, hala, plaża, menu 3D) ORAZ silnika i mechaniki (ruch, fizyka, AI, kamera, tempo, sterowanie, oprawa TV) są nagrania Gry B z 20.12 — N1–N14 (FILMY_ANALIZA §0.2, liczby §1–§7). Każda sesja i agent pracuje Z TYMI KLATKAMI PRZED OCZAMI od początku (szablon), nie dopiero przy ocenie. Ocena koordynatora: obok siebie z odpowiednią klatką/odcinkiem N1–N14; nie tak samo / nie lepiej → poprawka aż dorówna. Hala sesji 3 nie jest już wzorcem — sama też musi dorównać Grze B. Zapadka jakości dalej działa: co przebije Grę B, staje się wzorcem dla reszty.
-Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1–N14” (link w wiadomości koordynatora; czytaj narzędziem read_artifact / otwórz). Klatki tylko jako wzorzec: NIE do repo (repo publiczne), nie kopiujemy zasobów, tylko poziom i zachowanie.
+Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1–N14” (slug a54bd1f8-b917-4b7f-9e97-c84e1e205251; read_artifact / list_files; czytaj narzędziem read_artifact / otwórz). Klatki tylko jako wzorzec: NIE do repo (repo publiczne), nie kopiujemy zasobów, tylko poziom i zachowanie.
+
+## ⛔⛔ DŁUŻEJ, ALE RAZ (gracz 23.12)
+Gracz woli, żeby trwało dłużej, ale było od razu konkretne i zgodne z Grą B — zamiast 5 poprawek. Nie wysyłaj do oceny niczego, czego sam nie porównałeś obok klatek Gry B i co twoim zdaniem jeszcze nie dorównuje. Każda odrzucona runda to strata czasu i limitu.
 
 ## ⛔⛔ PLATFORMY = NADRZĘDNY WZORZEC (gracz 23.12)
 Gra ma działać płynnie i wyglądać jak Gra B na: iPhone w przeglądarce Safari (PWA) — od iPhone 17 Pro Max do NAJSŁABSZEGO wspieranego iPhone'a (profil: iPhone SE 2. gen./XR, A12–A13, 3 GB RAM, Safari WebGL2); Android jako aplikacja (APK) i w przeglądarce — do najsłabszego Androida (Chrome, 3–4 GB, Mali-G52). Auto-jakość może obniżać rozdzielczość/LOD/cienie/tłum, NIGDY mechaniki. Każde oddanie: pomiar kl./s i pamięci na profilach słaby iPhone + słaby Android + 17 Pro Max.
