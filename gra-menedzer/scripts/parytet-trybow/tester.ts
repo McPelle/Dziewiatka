@@ -2387,13 +2387,13 @@ async function sekcja2111Rytualy() {
       `getry: trzy różne wysokości — zrolowane ${mn(wys.zrolowane).toFixed(3)}–${mx(wys.zrolowane).toFixed(3)}, do kolana (tuż pod rzepką) ${mn(wys.doKolana).toFixed(3)}, nad kolano ${mn(wys.nadKolano).toFixed(3)}–${mx(wys.nadKolano).toFixed(3)} m (≥ 3 cm pod spodenkami ${BZ.BRZEG_SPODENEK})`);
     ok(!/nogi\.nagolennik \?\? "#111111"/.test(czytaj("src/ui/StrojSvg.tsx")), "grafika 2D stroju: zrolowany getr bez wystającego ochraniacza i paska");
     // spodenki: współczesny krój, prosty brzeg, jedno źródło geometrii w obu ładowaniach modelu
-    ok(KR.ZAKRYCIE_UDA >= 0.6 && KR.ZAKRYCIE_UDA <= 0.72 && BZ.BRZEG_SPODENEK === KR.KROJ_SPODENEK.brzeg && BZ.CIECIE_LAJKR.udo === BZ.BRZEG_SPODENEK,
-      `spodenki: zakrywają ${Math.round(KR.ZAKRYCIE_UDA * 100)}% uda (współczesny krój 60–72%), dół ${KR.KROJ_SPODENEK.brzeg} m — ta sama stała w bieliźnie i lajkrach`);
+    ok(KR.KROJ_SPODENEK.brzeg - KR.RZEPKA_Y >= 0.06 && KR.KROJ_SPODENEK.brzeg - KR.RZEPKA_Y <= 0.12 && BZ.BRZEG_SPODENEK === KR.KROJ_SPODENEK.brzeg && BZ.CIECIE_LAJKR.udo === BZ.BRZEG_SPODENEK,
+      `spodenki: dół ${Math.round((KR.KROJ_SPODENEK.brzeg - KR.RZEPKA_Y) * 100)} cm nad środkiem rzepki (ujęcia wzorcowe K11: 6–12 cm; zakrywają ${Math.round(KR.ZAKRYCIE_UDA * 100)}% uda), dół ${KR.KROJ_SPODENEK.brzeg} m — ta sama stała w bieliźnie i lajkrach`);
     const glb = (await import("../../src/ui/three/modelPilkarza")).PILKARZ_GLB;
     const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), js = JSON.parse(b.subarray(20, 20 + L).toString("utf8")), bin = b.subarray(20 + L + 8);
     const czesc: Record<string, [number, number, number][]> = {};
     for (const pr of js.meshes[0].primitives) { const a = js.accessors[pr.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), nm = js.materials[pr.material].name;
-      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki") KR.krojSpodenekPunkt(v); l.push([v.x, v.y, v.z]); } }
+      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki" && !pr.extras?.kroj2111) KR.krojSpodenekPunkt(v); l.push([v.x, v.y, v.z]); } }
     const sp = czesc.Spodenki, dolY = Math.min(...sp.map((v) => v[1])), hem = sp.filter((v) => v[1] < dolY + 0.012).map((v) => v[1]);
     // ciało pod spodenkami (skóra uda + pas „Lajkry”) w 24 kierunkach wokół osi uda — nigdzie nie przebija nogawki
     let najm = 1;
@@ -2813,14 +2813,14 @@ async function sekcja2115OpaskaKapitana() {
   { const op = RK.opaskaNaRekaw({ kolor: "#ffffff", napis: "C" }, "#ffffff"); ok(op.kolor !== "#ffffff" && op.kontrast >= 3, `biały strój i biała opaska z rozgrywek → ${op.kolor} (kontrast ${op.kontrast.toFixed(1)})`); }
   // ——— jedno źródło bryły: wyglad3d2110.opaskaKapitana3D (powłoka na rękawie z osi ramienia, ścianki brzegów, generator kontrastu) ———
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
-  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\(o0, kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[1\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
+  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\(o0, kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[(1|zn)\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
     "opaskaKapitana3D: lewe ramię, powłoka dociśnięta do rękawa (oś ramienia — prostopadle), kolor z generatora kontrastu");
   ok(/GRUBOSC_OPASKI_KAPITANA = 0\.00[2-4]/.test(W) && /ścianki brzegów/.test(W), "opaska ma grubość (2–4 mm) i widoczne brzegi (ścianki)");
   // ——— każda scena z postacią: bryła 3D, nadruk opaski wyłączony (malujRekawy opaska3d) ———
   const sceny: [string, boolean][] = [["src/ui/three/Mecz3D.tsx", true], ["src/ui/stroj360/scena360.ts", true], ["src/ui/obraz3d/postac.ts", true], ["src/ui/zdjecie/scena3d.ts", true], ["src/ui/three/CeremoniaMistrzostwa3D.tsx", false], ["src/ui/three/Trofea3D.tsx", false]];
   for (const [f, rek] of sceny) { const t = czytaj(f); ok(/opaskaKapitana3D\(/.test(t) && (!rek || (/malujRekawy\([^)]*opaska3d: true/.test(t) && !/malujRekawy\((?![^)]*opaska3d)[^)]*\)/.test(t))), `${f}: opaska kapitana 3D${rek ? " (bez nadruku na rękawie)" : ""}`); }
   const M = czytaj("src/ui/three/Mecz3D.tsx");
-  ok(/const rekawKapitana = [^\n]*\n\s*opaskaKap3d\(sd, id, kap\);/.test(M) && /if \(id === kapitanSd\[sd\]\) opaskaKap3d\(sd, id, true, p\)/.test(M), "mecz: przekazanie opaski (zmiana, czerwona kartka, uraz) — bryła przechodzi z ramienia schodzącego na nowego kapitana");
+  ok(/const rekawKapitana = [^\n]*\n\s*opaskaKap3d\(sd, id, kap\);/.test(M) && /if \(id === kapitanSd\[sd\]( \|\| zalobaSd\[sd\])?\) opaskaKap3d\(sd, id, (true|id === kapitanSd\[sd\]), p\)/.test(M), "mecz: przekazanie opaski (zmiana, czerwona kartka, uraz) — bryła przechodzi z ramienia schodzącego na nowego kapitana");
 }
 async function sekcja2112KadraKlubuZawodnika() {
   console.log("\n65. Łatka 2.1.12 — kariera zawodnika: kadra klubu zawodnika prowadzona jak w każdym klubie AI (tygodniowe uzupełnianie)");
@@ -4417,6 +4417,234 @@ async function sekcja205KoszulkaZawodnikaTV() {
   ok(/<KoszulkaZawodnikaTV /.test(W) && !/KoszulkaWektor|StrojSvg|barwyKlubu\([^)]*\)\s*;\s*return \{ baza/.test(W), "karty zawodników w oprawie TV rysują koszulkę wyłącznie przez KoszulkaZawodnikaTV");
   ok(/dobierzStroje\(/.test(K) && /napisZawodnika\(/.test(K) && /tylkoKoszulka tyl /.test(K), "KoszulkaZawodnikaTV: dobór strojów meczu + nadruk z koszulki + widok pleców");
 }
+async function sekcja2118Fundament4K() {
+  console.log("\n76. Łatka 2.1.18 — fundament 4K: profile jakości (słaby / średni / wysoki / 4K, Auto z rozgrzewką), tekstury do 4096 px, budżet pamięci (iOS) — jeden stan urządzenia dla 4 karier");
+  const { sprawdzenieJakosci4k } = await import("../jakosc4k/tester");
+  for (const [w, t] of sprawdzenieJakosci4k()) ok(w, `4K: ${t}`);
+  const prof = czytaj("src/ui/jakosc4k/profil.ts");
+  ok(!/from "\.\.\/\.\.\/engine|tryb|kariera/i.test(prof.split("\n").filter((l) => l.startsWith("import")).join("\n")) && !/from "three"/.test(prof), "profil zależy tylko od urządzenia (bez trybu gry, bez three.js) — identyczny w menedżerze i zawodniku, symulowanym i granym");
+  ok(/<UstawieniaProfilu /.test(czytaj("src/ui/Wiecej.tsx")) && /UstawieniaGrafiki/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")), "wybór jakości (Auto / profile) w tej samej karcie Grafika w obu karierach (1:1)");
+  const uzycia: [string, RegExp][] = [["src/ui/three/Mecz3D.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/Stadion3DWidok.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/stadion3d.ts", /zrodlo4k\(664 \/ 1024\)/],
+    ["src/ui/three/stroj3d.ts", /zrodlo4k\(\) \/ 2/], ["src/ui/three/herb3d.ts", /obrazHerbu3D\(cel, profilAktywny\(\)\.profil === "ultra" \? zrodlo4k\(\) : rozmiar4k\(512\)/], ["src/ui/three/sponsorzyStadionu3d.ts", /skala4k\(Math\.max\(w, h\)\)/],
+    ["src/ui/three/zasoby/murawa.ts", /anizotropia4k\(\)/], ["src/ui/zdjecie/scena3d.ts", /rozmiar4k\(we\.szer[\s\S]*zrodlo4k\(wy \/ sz\)/]];
+  ok(uzycia.every(([f, r]) => r.test(czytaj(f))), "jeden potok 4K: mecz, stadion, murawa, stroje, herby 3D, banery, zdjęcie drużyny (zrodlo4k / rozmiar4k / anizotropia4k / dprSceny)");
+  ok(/zainstalujRozgrzewkeProfilu\(\)/.test(czytaj("src/ui/ds/autoJakosc.ts")) && /lekkaDomyslna\(jestIOS\(\)\)/.test(czytaj("src/ui/leniwe/grafika.ts")) && /lekkaDomyslna\(jestIOS\(\)\)/.test(czytaj("src/ui/three/Stadion3DWidok.tsx")), "Auto: rozgrzewka przy starcie gry, lekka grafika wg profilu (te same reguły w leniwych ekranach i w 3D)");
+  const m3 = czytaj("src/ui/three/Mecz3D.tsx"), st3 = czytaj("src/ui/three/stadion3d.ts");
+  ok(/samples: probkiMsaa\(parametryAktywne\(\)/.test(m3) && /cien4k\(Math\.min\(o\.cienMaks/.test(czytaj("src/ui/three/tv/oswietlenieTV.ts")) && /mapaCieni\(parametryAktywne\(\), lekka \? 1024 : 2048/.test(st3), "cienie i MSAA z profilu: mecz (kaskada cieni TV, próbki MSAA łańcucha efektów) i stadion");
+  ok(/tlumProfilu\(parametryAktywne\(\), !!o\.lekka\)/.test(st3) && /LOD_3D = tl4k\.pelneDo/.test(st3) && /BUDZET_3D = tl4k\.budzet3d/.test(st3), "LOD tłumu z profilu (liczba sylwetek, promień i budżet kibiców 3D) — ten sam stadion w meczu i podglądzie");
+  ok(/Rp = u4k \? zrodlo4k\(\) \/ 2 : 256/.test(m3) && /pt\.tex\.dispose\(\)/.test(m3) && /zrodlo4k\(0\.5\)/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "atlas strojów meczu (4K 2×2048 = 4096, rezerwacja w budżecie, zwolnienie po meczu) i tekstura piłki (4096×2048) ze źródła 4K");
+  ok(/0\.5 \* length\(fwidth\(pl\)\)/.test(czytaj("src/ui/three/zasoby/murawa.ts")), "murawa: dalekie linie ciągłe (wygładzanie ze śladu piksela, nie przerywane pod płaskim kątem)");
+  ok(/basis_transcoder\.wasm/.test(czytaj("scripts/build-strona.mjs")) && /loadAsync\(z\.zapas\)/.test(czytaj("src/ui/jakosc4k/ktx2.ts")), "KTX2/Basis: transkoder w zasobach PWA (3d/basis, leniwie), zawsze z zapasowym obrazem");
+}
+
+async function sekcja2118OpaskiKlubowe() {
+  console.log("\n79. Łatka 2.1.18 — opaski kapitana klubowe: każda drużyna (kluby, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach, znak wodny ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin; bryła 3D na obu ramionach (żałobna/własna)");
+  const RK = await import("../../src/engine/generatorNaszywek/rekawy"); const GU = await import("../../src/engine/generatorUbioru"); const ED = await import("../../src/engine/generatorBrandinguLig/edycje");
+  const OK = await import("../../src/engine/generatorBrandinguLig/opaskaKlubowa"); const RJ = await import("../../src/engine/generatorKolnierzy/rejestr");
+  const klubowe = [{ rodzaj: "liga", poziom: 2 }, { rodzaj: "liga", poziom: 5 }, { rodzaj: "liga", poziom: 9 }, { rodzaj: "pucharPolski", poziom: 3 }];
+  const typ = (k: { euro?: boolean; kategoria?: string; nazwa: string; poziom: number }) => k.euro ? "kluby UEFA" : k.kategoria ? `juniorzy ${k.kategoria}` : /\s(II|III|IV)(\s|$)/.test(k.nazwa) ? "rezerwy" : k.poziom <= 4 ? "seniorzy (szczebel centralny)" : "seniorzy (ZPN)";
+  const grupy = new Map<string, { n: number; druz: number; zBarw: number; zle: string[] }>();
+  const sprawdz = (g: { n: number; druz: number; zBarw: number; zle: string[] }, nazwa: string, d: { id: string; nazwa: string; kraj?: string }, kit: { baza: string; dodatek: string; wzor?: string }, rr: object[]) => {
+    g.druz++;
+    for (const r of rr) {
+      const op = ED.opaskaKapitana(r as never, { barwy: [kit.baza, kit.dodatek], druzyna: d }); g.n++;
+      const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor ?? "jednolity", spodenki: kit.baza, getry: kit.baza });
+      const na = RK.opaskaNaRekaw(op, rek), barwy = [kit.baza, kit.dodatek].map((x) => x.toLowerCase());
+      if (barwy.includes(na.kolor.toLowerCase())) g.zBarw++;
+      if ((!d.kraj || !/^polska$/i.test(d.kraj)) && (!op.znak || !op.znak.monogram) || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || (na.kontrast < 3 && !(na.krawedz && (na.kontrastKrawedzi ?? 0) >= 3))) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
+    }
+  };
+  for (const k of RJ.klubyKanonicznie()) {
+    const g = grupy.get(typ(k)) ?? { n: 0, druz: 0, zBarw: 0, zle: [] }; grupy.set(typ(k), g);
+    const kt = kity({ nazwa: k.nazwa } as never, k.kategoria as never); const kit = kt.pole[0] as unknown as { baza: string; dodatek: string; wzor?: string };
+    sprawdz(g, k.nazwa, { id: k.nazwa + (k.kategoria ?? ""), nazwa: k.nazwa }, kit, klubowe);
+  }
+  const RZ = await import("../../src/engine/reprezentacjeZagraniczne"); const gR = { n: 0, druz: 0, zBarw: 0, zle: [] as string[] }; grupy.set("reprezentacje (każda kategoria)", gR);
+  for (const kraj of await RZ.krajeZ()) { const r = await RZ.reprezentacjaZ(kraj); if (!r) continue;
+    for (const kat of Object.keys(r.kategorie)) { const kit = RZ.kompletyZ(r, kat as never)[0] as unknown as { baza: string; dodatek: string; wzor?: string } | undefined; if (!kit) continue;
+      sprawdz(gR, `${kraj} ${kat}`, { id: `${kraj}:${kat}`, nazwa: kraj, kraj, kategoria: kat }, kit, [{ rodzaj: "reprezentacja", poziom: 0 }]); } }
+  for (const [g, x] of [...grupy].sort()) ok(x.druz > 0 && !x.zle.length, `opaska klubowa — ${g}: ${x.druz} drużyn (100%), znak wodny ton w ton (Polska: oficjalna biało-czerwona), kontrast do rękawa ≥ 3:1 (opaską albo krawędzią); w barwach drużyny ${(100 * x.zBarw / Math.max(1, x.n)).toFixed(0)}%${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
+  ok([...grupy.values()].reduce((a, x) => a + x.zBarw, 0) / [...grupy.values()].reduce((a, x) => a + x.n, 0) >= 0.95, "opaska w barwach drużyny ≥ 95% (gdy barwy zlewają się z rękawem — barwa klubu z cienką białą/czarną krawędzią, nie żółć)");
+  // regulaminy: opaska rozgrywek tam, gdzie wymaga (bez znaku wodnego), klubowa — w pozostałych
+  const d = { id: "x", nazwa: "Lech Poznań" }, b: [string, string] = ["#1d4ed8", "#ffffff"];
+  const uL = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 } as never, { barwy: b, druzyna: d }), uE = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 } as never, { barwy: b, druzyna: d });
+  const ek = ED.opaskaKapitana({ rodzaj: "liga", poziom: 1 } as never, { barwy: b, druzyna: d }), pl = ED.opaskaKapitana({ rodzaj: "reprezentacja", poziom: 0 } as never, { barwy: ["#ffffff", "#d4213d"], druzyna: { id: "p", nazwa: "Polska", kraj: "Polska" } });
+  ok(!uL.znak && !uE.znak && uL.napis === "C" && uE.napis === "C", "UEFA (42.01h): tylko „C”, bez ozdób — faza ligowa opaska kampanii, eliminacje opaska drużyny bez znaku wodnego");
+  ok(!ek.znak && ek.kolor === "#0e1d45" && pl.kolor === "#ffffff" && !pl.znak, "Ekstraklasa — opaska ligowa; reprezentacja Polski — biało-czerwona (bez znaku wodnego)");
+  ok(OK.monogramDruzyny("Lech Poznań") === "LP" && OK.monogramDruzyny("Wisła Kraków II") === "WK" && OK.monogramDruzyny("KS Cracovia") === "CR" && OK.monogramDruzyny("GKS Katowice U-19") === "KA", "monogram z nazwy właściwej (bez form prawnych, rezerw i kategorii)");
+  // 3D: jedno źródło bryły, oba ramiona, tekstury przez potok 4K, znak wodny w scenach
+  const W = czytaj("src/ui/three/wyglad3d2110.ts");
+  ok(/function opaskaNaRamie3D\(rig: Rig, o: OpaskaKapitana3D, zn: 1 \| -1/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[zn\]/.test(W) && /skorowany\(rig, "Koszulka", g, m, nazwa\)/.test(W), "bryła opaski na lewym albo prawym ramieniu, skórowana jak koszulka (porusza się z ramieniem 1:1)");
+  ok(/zrodlo4k\(OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(o\.znak\) znakWodnyOpaski\(g, W4 >= 4096 \? \{ \.\.\.o\.znak, kolor: tonWTon\(o\.kolor, 0\.1\d\) \} : o\.znak\)/.test(W), "tekstura opaski przez potok 4K (4K 4096×512, budżet pamięci) ze znakiem wodnym ton w ton (4K — wyraźniejszy z bliska)");
+  ok(/uv\.push\(\(a \+ Math\.PI\) \/ \(2 \* Math\.PI\), v\)/.test(W) && /OP_C = \{ x: 0\.25 \* 2048, font: 2\d\d/.test(W) && /for \(const u of \[OP_C\.x \/ OPW\]\)/.test(W), "„C”: jedno, duże, na środku zewnętrznej strony ramienia (obwód bez lustra)");
+  { const RK2 = await import("../../src/engine/generatorNaszywek/rekawy"); const o = RK2.opaskaNaRekaw({ kolor: "#1e3a8a", obwodka: "#c8102e", napis: "C", znak: {} }, "#c8102e");
+    ok(o.kolor === "#1e3a8a" && !!o.krawedz && (o.kontrastKrawedzi ?? 0) >= 3, `klub granat/czerwień na czerwonym rękawie → ${o.kolor} z krawędzią ${o.obwodka} (nie żółć)`); }
+  ok(/opaskiDrugie3d: true/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /zalobaSd\[sd\] \? \{ kolor: "#111111" \} : null/.test(czytaj("src/ui/three/Mecz3D.tsx")), "mecz: opaska żałobna jako bryła 3D na każdym zawodniku drużyny (u kapitana na prawym ramieniu)");
+  ok(["src/ui/obraz3d/postac.ts", "src/ui/stroj360/scena360.ts"].every((f) => /drugaOpaska3D\(p\)\)/.test(czytaj(f)) && /opaskiDrugie3d: true/.test(czytaj(f))), "opaska żałobna / własna jako bryła 3D (portrety, 360°) — bez nadruku na rękawie");
+  ok(/znak: kapitan\.znak/.test(czytaj("src/ui/naszywkiObraz.ts")) && /druzyna: k \? \{ id: klubId/.test(czytaj("src/engine/kompletMeczowy/index.ts")) && ["src/ui/three/CeremoniaMistrzostwa3D.tsx", "src/ui/three/Trofea3D.tsx"].every((f) => /opaskaKlubowa\(kit, \{ id: klub\.id/.test(czytaj(f))),
+    "jedno źródło opaski (silnik → strój meczu → mecz, zdjęcie drużyny, 360°, karta, ceremonie) — identycznie w 4 karierach");
+}
+
+async function sekcja2118Zrodlo4K() {
+  console.log("\n83. Łatka 2.1.18 — źródło 4K wszystkich elementów (profil „4K”, niższe profile = zmniejszenie), cały strój 3D w 4K, opaska dopasowana pod pachą, inwentarz 4K");
+  const T = czytaj("src/ui/jakosc4k/tekstury3d.ts"), P = await import("../../src/ui/jakosc4k/profil"), I = await import("../../src/ui/jakosc4k/inwentarz");
+  ok(/export function zrodlo4k\(proporcja = 1\)/.test(T) && P.PARAMETRY.ultra.etykieta === "4K" && P.rozmiarTekstury(P.PARAMETRY.ultra, 4096) === 4096 && P.rozmiarTekstury(P.PARAMETRY.slaby, 4096) === 1024, "źródło 4096; profil nazywa się „4K”; słaby = zmniejszenie do 1024");
+  const sciezki: [string, RegExp, string][] = [
+    ["src/ui/three/Mecz3D.tsx", /Rp = u4k \? zrodlo4k\(\) \/ 2 : 256, Rr = u4k \? zrodlo4k\(0\.5\) \/ 2/, "mecz: atlas stroju 4096 i rękawy 4096×2048"],
+    ["src/ui/three/stroj3d.ts", /o\.teksturaR \?\? zrodlo4k\(\) \/ 2[\s\S]*o\.rekawyR \?\? zrodlo4k\(0\.5\) \/ 2/, "360°, kreator, portret, karta: ten sam atlas 4096"],
+    ["src/ui/three/wyglad3d2110.ts", /const W4 = zrodlo4k\(OPH \/ OPW\)/, "opaska 4096×512"], ["src/ui/three/pilkaTekstura.ts", /zrodlo4k\(0\.5\)/, "piłka 4096×2048"],
+    ["src/ui/three/stadion3d.ts", /zrodlo4k\(664 \/ 1024\) \/ 1024/, "murawa 4096"], ["src/ui/three/sponsorzyStadionu3d.ts", /ZRODLO_4K \/ Math\.max\(w, h\)/, "banery 4096"],
+    ["src/ui/three/herb3d.ts", /zrodlo4k\(\) : rozmiar4k\(512\)/, "herb 4096"], ["src/ui/zdjecie/scena3d.ts", /zrodlo4k\(wy \/ sz\)/, "zdjęcie drużyny 4096"]];
+  for (const [f, re, t] of sciezki) ok(re.test(czytaj(f)), `źródło 4K — ${t} (identycznie w 4 karierach: jedna ścieżka kodu)`);
+  const { n, m } = I.licznik4K(); ok(n >= 9 && n <= m && I.INWENTARZ_4K.every((e) => e.status !== "4K" || !!e.kontrola), `inwentarz 4K: ${n}/${m} elementów ze źródłem 4K (każdy z kontrolą w kodzie)`);
+  const W = czytaj("src/ui/three/wyglad3d2110.ts");
+  ok(/function dopasujElipse\(/.test(W) && /const eD = dopasuj\(pktRekawa\), eG = dopasuj\(pktGora\)/.test(W) && /kosciRamienia\.has\(bm\)/.test(W), "opaska: pierścień z przekroju ramienia — dwie elipsy (górny/dolny brzeg) z wierzchołków rękawu z dominującą kością ramienia (bez tułowia)");
+  ok(/case "jednolity": prost\(-0\.215, 1\.0, -0\.19, 1\.36\)/.test(czytaj("src/ui/three/wzorStroju.ts")), "wstawki boczne koszulki kończą się pod pachą (1,36 m) — bez klina/„płata” między tułowiem a rękawem");
+  ok(/vBzRam > 0\.93/.test(czytaj("src/ui/three/bielizna3d.ts")) && /kosciRamion\b/.test(czytaj("src/ui/three/pilkarzModel.ts")), "lamówka i cięcie rękawa tylko na rękawie (waga kości ramienia > 0,93), nie na tułowiu przy pasze");
+  // ——— KOŁNIERZ ZAWSZE ZAPIĘTY POD SZYJĘ (wymóg gracza 22.12: „nigdy już” rozcięcia): każdy krój × siatka parametrów (głębokość
+  // 0–120 mm, 0–3 guziki, każdy styl) — kod kołnierza z katalogu to zawsze (krój, parametry), więc to pokrywa cały katalog klubów;
+  // ten sam shader (kolnierz3d) mają zawodnicy, bramkarze i sędziowie w każdym profilu
+  { const K = await import("../../src/engine/generatorKolnierzy/kod"), T = await import("../../src/engine/generatorKolnierzy/typy");
+    let n = 0; const zle = new Set<string>();
+    for (const typ of T.TYPY_KROJU) for (const glab of [0, 30, 50, 72, 81, 120]) for (const guziki of [0, 1, 2, 3]) for (const gs of [0, 1, 2]) for (const szer of [10, 14, 24]) {
+      n++; const P: [number, number, number, number] = [szer / 1000, glab / 1000, guziki, gs], t = T.KOD_TYPU[typ];
+      for (let y = 1.45; y < 1.63; y += 0.002) for (let x = -0.08; x <= 0.08; x += 0.0025) { const [d, , l, det] = K.kolnierzPunkt(t, P, x, y, 0.1), d0 = K.kolnierzPunkt(0, P, x, y, 0.1)[0]; if (d < Math.min(0, d0) - 1e-9 || l > 0.5 || (det > 0.01 && det < 1.01) || Math.round(det) === 2 || Math.round(det) === 3) zle.add(typ); } } // otwór większy niż w okrągłym (nigdzie szpary ponad brzeg ściągacza), listwa, guzik, sznurowanie, wstawka w rozcięciu (zakładka 4 i szew koperty 5 to zdobienie ściągacza, nie szpara)
+    ok(n > 0 && zle.size === 0, `kołnierz zapięty pod szyję: ${T.TYPY_KROJU.length} krojów × ${n / T.TYPY_KROJU.length} wariantów — 0 serków, rozcięć, listew i guzików z przodu${zle.size ? ` — ZŁE: ${[...zle].join(", ")}` : ""}`);
+    ok(/gl = 0\.0 \* P\.y/.test(czytaj("src/ui/three/kolnierz3d.ts")) && /gl = 0 \* P\[1\]/.test(czytaj("src/engine/generatorKolnierzy/kod.ts")), "shader 3D kołnierza i jego lustro: głębokość dekoltu zawsze 0 (każdy profil i postać: zawodnicy, bramkarze, sędziowie)"); }
+  ok(/Elementy ze źródłem 4K: \d+\/\d+/.test(czytaj("src/ui/jakosc4k/INWENTARZ_4K.md")) && /KROK 0 — wymogi strojów/.test(czytaj("src/ui/jakosc4k/README.md")), "INWENTARZ_4K.md i README (KROK 0: numery, nazwiska, wymiary wg PZPN/UEFA)");
+}
+
+// ——— sesja 5 (postać 4K, łatka 2.1.20): sekcje 160–162 ———
+/** JSON modelu postaci z paczki gry (GLB w base64: src/ui/three/modelPilkarza.ts). */
+function jsonModeluPostaci(): { meshes: { extras?: { targetNames?: string[]; postac4k?: number }; primitives: { material: number; extras?: Record<string, unknown> }[] }[]; materials: { name: string }[]; skins: { joints: number[] }[]; nodes: { name?: string }[]; animations: { name: string }[] } {
+  const b64 = czytaj("src/ui/three/modelPilkarza.ts").split('"').reduce((a, x) => (x.length > a.length ? x : a), ""); // najdłuższy napis (bez wyrażenia regularnego — stos przy ~6 MB)
+  const buf = Buffer.from(b64, "base64"); const jl = buf.readUInt32LE(12);
+  return JSON.parse(buf.subarray(20, 20 + jl).toString("utf8"));
+}
+async function sekcja2120WygladUnikalny() {
+  console.log("\n160. Łatka 2.1.20 (postać 4K) — każda osoba niepowtarzalna: DNA → morfy twarzy i ciała nowej siatki (80 morfów), różne dla różnych osób");
+  const J = jsonModeluPostaci(); const nazwy = new Set(J.meshes[0].extras?.targetNames ?? []);
+  const { MORFY_TOZSAMOSCI_NAZWY } = await import("../../src/ui/three/twarzParametry").then((m) => ({ MORFY_TOZSAMOSCI_NAZWY: Object.keys(m.parametryTwarzy({ dna: 1, seed: "x", wiek: 25, kraj: "Polska", rola: "zawodnik" }).morfy) }));
+  const tozsamosc = MORFY_TOZSAMOSCI_NAZWY.filter((n) => !/^(waga|chudy|m_|e_)/.test(n));
+  const brak = tozsamosc.filter((n) => !nazwy.has(n));
+  ok(J.meshes[0].extras?.postac4k === 1 && nazwy.size >= 70 && brak.length === 0, `model postaci 4K: ${nazwy.size} morfów; morfy tożsamości portretu w modelu: ${tozsamosc.length - brak.length}/${tozsamosc.length}${brak.length ? ` (bez: ${brak.join(", ")})` : ""}`);
+  ustawZiarno(16016); const sw = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const ludzie = Object.values(sw.zawodnicy).slice(0, 2000);
+  const { wagiMorfowCiala } = await import("../../src/ui/three/sylwetka3d"); const { budowaOsoby } = await import("../../src/engine/budowa");
+  const odcisk = new Map<string, string>(); let kolizje = 0;
+  for (const z of ludzie) {
+    const p = parametryTwarzy({ dna: z.dna, seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik" });
+    const b = budowaOsoby({ dna: z.dna, id: z.id }, z.poz === "BR" ? "bramkarz" : "zawodnik");
+    const tl = Math.max(0, Math.min(1.3, (b.bmi - 24.5) / 7)) * (b.somatotyp === "endomorfik" ? 1 : 0.55);
+    const w = wagiMorfowCiala(b, tl, { endo: +(b.somatotyp === "endomorfik"), ekto: +(b.somatotyp === "ektomorfik"), mezo: +(b.somatotyp === "mezomorfik") });
+    const kl = [...[...nazwy].filter((n) => p.morfy[n] != null).map((n) => p.morfy[n].toFixed(3)), ...Object.values(w).map((v) => v.toFixed(3)), b.wzrost].join("|");
+    if (odcisk.has(kl)) kolizje++; else odcisk.set(kl, z.id);
+  }
+  ok(kolizje === 0, `${ludzie.length} zawodników świata: ${odcisk.size} różnych zestawów morfów (twarz + ciało + wzrost), powtórzeń: ${kolizje}`);
+  const czesci = new Set(J.materials.map((m) => m.name));
+  ok(["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy"].every((n) => czesci.has(n)), "części modelu: kontrakt strojów (10) + oczy, rogówka, kołnierz korka, sznurówki 3D, rzęsy");
+}
+async function sekcja2120Determinizm() {
+  console.log("\n161. Łatka 2.1.20 (postać 4K) — determinizm: ta sama osoba = ten sam wygląd (dzień po dniu, po zapisie i wczytaniu); szkielet i klipy bez zmian (animacje sesji meczu)");
+  ustawZiarno(16116); const sw = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); const sw2 = JSON.parse(JSON.stringify(sw)) as typeof sw; // „zapis i wczytanie”
+  const { korekZeSkarpeta } = await import("../../src/ui/three/postac4k/buty4k"); const { haszDna } = await import("../../src/engine/dna");
+  const ids = Object.keys(sw.zawodnicy).slice(0, 300);
+  const wyg = (s: typeof sw, id: string) => { const z = s.zawodnicy[id]; return JSON.stringify([parametryTwarzy({ dna: z.dna, seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: "zawodnik" }).morfy, korekZeSkarpeta(z.dna >>> 0)]); };
+  ok(ids.every((id) => wyg(sw, id) === wyg(sw2, id) && wyg(sw, id) === wyg(sw, id)), `${ids.length} osób: identyczne morfy i rodzaj korków przed i po zapisie/wczytaniu`);
+  const ile = ids.filter((id) => korekZeSkarpeta(sw.zawodnicy[id].dna >>> 0)).length / ids.length;
+  ok(ile > 0.2 && ile < 0.5, `korki „ze skarpetą” (dzianinowy kołnierz) u ${(100 * ile).toFixed(0)}% zawodników, reszta niskie — z DNA`);
+  void haszDna;
+  const J = jsonModeluPostaci(); const kosci = J.skins[0].joints.map((i) => J.nodes[i].name);
+  const WZOR = ["Root", "pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "thigh_l", "calf_l", "foot_l", "ball_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r", "thigh_r", "calf_r", "foot_r", "ball_r"];
+  ok(kosci.length === 53 && WZOR.every((k) => kosci.includes(k)), "szkielet: 53 kości game_engine (te same nazwy — kontrakt animacji / Mecz3D)");
+  const klipy = new Set(J.animations.map((a) => a.name));
+  ok(["stoi", "trucht", "sprint", "strzal", "podanie", "glowka", "wslizg", "radosc", "parada", "chod"].every((k) => klipy.has(k)) && klipy.size >= 50, `klipy animacji przeniesione bez zmian (${klipy.size})`);
+  const gen = czytaj("scripts/postac4k/generuj.py");
+  ok(/orientacje ze starego modelu/.test(gen) && /rig_game_engine/.test(gen) && /wagi_game_engine/.test(gen), "generator: orientacje kości z dotychczasowego szkieletu, położenia stawów z nowej siatki, wagi game_engine (MPFB CC0)");
+}
+async function sekcja2120Korki4k() {
+  console.log("\n163. Łatka 2.1.20 (postać 4K) — korki jak prawdziwe: cholewka do języka, sznurówki 3D, cienka płyta z kołkami, podeszwa do pogody i nawierzchni");
+  const { sznurowkiWidoczne } = await import("../../src/ui/three/postac4k/buty4k");
+  const { ocenaPodeszwy } = await import("../../src/engine/generatorKorkow/podeszwa");
+  ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && !sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu środkowym; krój „bez sznurówek” i boczne — bez poprzeczek 3D");
+  const pm = czytaj("src/ui/three/pilkarzModel.ts"), k3 = czytaj("src/ui/three/korki3d.ts"), gen = czytaj("scripts/postac4k/generuj.py");
+  ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\(kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
+  ok(/cienka \? 0\.003 : 0\.012/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3) && /uP\.x > -0\.5 && uK4 < 0\.5/.test(k3) && /materialButa\(kolB, lekka, !!sm\.geometry\.userData\.postac4k\)/.test(pm), "kopyto 4K: cienka płyta podeszwy (~6,5 mm) z kołkami 12–14 mm (FG/SG/AG/TF), skarpeta wchodzi DO buta, marka smugą na boku (bez okrągłej plakietki)");
+  ok(!/kolczyk/.test(czytaj("src/ui/three/twarzModelu.ts")) && !/kolczyk/.test(pm), "Przepis 4: model meczowy bez biżuterii (kolczyk tylko w portrecie poza boiskiem — twarz3d)");
+  ok(/język: płat cholewki/.test(gen) && /sznurówki: poprzeczki na podbiciu/.test(gen) && /wcisnij/.test(gen), "generator: język nad sznurowaniem, 6 poprzeczek + kokardka, stopa w skarpecie wciśnięta pod projekt buta");
+  const tr = { nawierzchnia: "naturalna" } as Parameters<typeof ocenaPodeszwy>[1];
+  ok(ocenaPodeszwy("FG", tr) === "idealne" && ocenaPodeszwy("SG", { ...tr, opad: "deszcz" }) === "idealne" && ocenaPodeszwy("SG", { ...tr, nawierzchnia: "sztuczna" }) === "zle"
+    && ocenaPodeszwy("AG", { ...tr, nawierzchnia: "sztuczna" }) === "idealne" && ocenaPodeszwy("TF", { ...tr, twardo: true }) === "idealne" && ocenaPodeszwy("IC", { ...tr, nawierzchnia: "hala" }) === "idealne",
+    "podeszwa do warunków: sucha trawa — lanki FG, deszcz — wkręty SG, sztuczna — AG (wkręty zakazane), zmrożona — turfy, hala — IC");
+}
+async function sekcja2120StraznikStroju() {
+  console.log("\n164. Łatka 2.1.20 (postać 4K) — strażnik dopasowania stroju: 13 póz ruchu × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja)");
+  const S = await import("./straznikStroju"); const { PILKARZ_GLB } = await import("../../src/ui/three/modelPilkarza"); const { ODWIEDZENIE_4K } = await import("../../src/ui/three/sylwetka3d");
+  const m = S.wczytajModel(PILKARZ_GLB);
+  const katGry = (mo: Record<string, number>) => Math.max(ODWIEDZENIE_4K, Math.min(0.3, (mo.c_waga ?? 0) * 0.16 + (mo.c_brzuch ?? 0) * 0.1 + (mo.c_miesnie ?? 0) * 0.05)); // = sylwetka3d.postawaSylwetki (bez szer/BMI)
+  let warstwy = 0, warstwyMm = 0, brzegi = 0, brzegiMm = 0, rece = 0, receMm = 0, pomiarow = 0; const najg: string[] = [];
+  for (const [nc, mo] of S.CIALA) for (const [k, t] of S.POZY) {
+    const w = S.zmierz(m, k, t, mo, nc, katGry(mo)); pomiarow++;
+    for (const v of Object.values(w.przenik)) { warstwy += v.n; warstwyMm = Math.max(warstwyMm, v.maksMm); }
+    for (const v of Object.values(w.szpary)) { brzegi += v.n; brzegiMm = Math.max(brzegiMm, v.maksMm); }
+    rece += w.receWStroju.n; if (w.receWStroju.maksMm > receMm) { receMm = w.receWStroju.maksMm; najg.unshift(`${nc} ${w.poza} ${w.receWStroju.maksMm} mm`); }
+  }
+  ok(pomiarow >= 60 && warstwy === 0, `skóra pod warstwą (zakładki przy brzegach, łydka pod getrem) nigdzie nie przebija koszulki, spodenek, getra ani skarpety — ${pomiarow} pomiarów (13 póz × 5 typów ciała; pełna siatka LOD 0 — LOD 1/2 dzielą jej wierzchołki)${warstwy ? `: ${warstwy} wierzch., maks. ${warstwyMm} mm` : ""}`);
+  ok(brzegi === 0, `brzegi rękawa, dołu koszulki, nogawki, getra i skarpety nie odstają w ruchu (> 2,5 cm ponad spoczynek)${brzegi ? `: ${brzegi} wierzch., maks. ${brzegiMm} mm` : ""}`);
+  // ręce w stroju: dziś z korektą postawy (odwiedzenie ramion); próg = stan 2.1.20 (strażnik regresji) — docelowo 0 (korekta IK dłoni w Mecz3D, zgłoszone sesji 4)
+  let rK = 0, skK = 0, rozK = 0, gdzie = "—";
+  for (const [nc, mo] of S.CIALA) for (const [k, t] of S.POZY) { const w = S.szewKolnierza(m, k, t, mo, katGry(mo)); rK = Math.max(rK, w.rMaksMm); skK = Math.max(skK, w.skokMm); if (w.rozejscieMm > rozK) { rozK = w.rozejscieMm; gdzie = `${nc} ${k ?? "spoczynek"}@${t}`; } }
+  ok(rK <= 93 && skK <= 8 && rozK <= 25, `szew kołnierz–szyja: brzeg dekoltu ≤ ${rK} mm od osi szyi (próg 93; przed 2.1.20 E2 — 97 mm i kołnierz na barkach), skok brzegu między kierunkami ${skK} mm (próg 8 — bez „piły”), rozejście brzeg–szyja w ruchu maks. ${rozK} mm (${gdzie}; próg 25)`);
+  ok(receMm <= 30 && rece <= 2600, `ręce w stroju (przedramię/dłoń w bryle koszulki lub spodenek; odwiedzenie ramion ≥ ${ODWIEDZENIE_4K} rad): ${rece} wierzch. w ${pomiarow} pomiarach, najgłębiej ${najg[0] ?? "—"} — próg regresji ≤ 30 mm, docelowo 0`);
+}
+async function sekcja2120Skora4k() {
+  console.log("\n165. Łatka 2.1.20 (postać 4K, E2) — skóra 4K: mikrostruktura (pory, relief naskórka) deterministyczna, jedna dla wszystkich postaci i scen");
+  const S = await import("../../src/ui/three/postac4k/skora4k");
+  const a = S.poleWysokosci(256, 7), b = S.poleWysokosci(256, 7); let rozne = 0, min = 9, max = -9; for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) rozne++; min = Math.min(min, a[i]); max = Math.max(max, a[i]); }
+  ok(rozne === 0 && max - min > 0.5, `pole wysokości skóry identyczne przy każdym generowaniu (zapis/wczytanie, każda scena) — zakres ${(max - min).toFixed(2)}`);
+  ok(S.REPEAT_SKORY * 1024 >= 4096 * 4, `gęstość mikrostruktury: kafel 1024² × ${S.REPEAT_SKORY} na atlasie skóry = ${S.REPEAT_SKORY * 1024} px (≥ 4× profil 4K)`);
+  const pm = czytaj("src/ui/three/pilkarzModel.ts");
+  ok(/if \(!lekka\) nalozMikrostruktureSkory\(matSkory\)/.test(pm) && /!mm\.userData\.skora4k\)/.test(pm), "skóra całego ciała (twarz, ręce, nogi) z mikrostrukturą w pełnym profilu; profil słaby bez map (Lambert) — automatyczne obniżenie");
+}
+async function sekcja2120Oczy4k() {
+  console.log("\n166. Łatka 2.1.20 (postać 4K, E2) — oczy: tęczówka z DNA (włókna, kołnierz, rąbek), wilgotna rogówka, rzęsy 3D, film łzowy, cień oczodołu");
+  const J = jsonModeluPostaci(); const mi = J.materials.findIndex((m) => m.name === "Rzesy");
+  const pr = J.meshes.flatMap((m) => m.primitives).filter((x) => x.material === mi);
+  const tr = pr.reduce((a, x) => a + J.accessors[x.indices!].count / 3, 0);
+  ok(mi >= 0 && tr >= 1500 && tr <= 4000, `rzęsy: osobna część modelu, ${tr} trójkątów (oba oka, górne ~110 i dolne ~40 włosów na oko; limit wydajności 4000)`);
+  const gen = czytaj("scripts/postac4k/generuj.py"), tx = czytaj("scripts/postac4k/tekstury.py"), tw = czytaj("src/ui/three/twarzModelu.ts");
+  ok(/def rzesy_i_lzy/.test(gen) && /W\[TRr\] \* Br/.test(gen) && /morfy\[k\]\[TRr\] \* Br/.test(gen), "rzęsy i film łzowy przypięte do trójkąta powieki (wagi kości i morfy mrugania barycentrycznie — zamykają się z powieką)");
+  ok(/zespawany z otworem gałki/.test(gen), "brzeg rogówki zespawany z otworem gałki (bez prześwitu tła przy tęczówce)");
+  ok(/rgb\[tecz, 2\] = 1 - ri\[tecz\]/.test(tx) && /1\.0 - pow\(tO\.b, 0\.4545\)/.test(tw), "tekstura tęczówki: B = 1 − promień (brzeg maski ciemny jak rąbek — bez barwnej obwódki po kompresji), dekodowanie sRGB w shaderze");
+  ok(/c === "Rzesy"/.test(tw) && /p\.wlosy\[0\]/.test(tw.split('c === "Rzesy"')[1] ?? "") && /okluzja oczodołu/.test(tw) && /clearcoat: 1/.test(tw), "rzęsy w kolorze włosów (ciemniejsze), cień powieki i kącików na gałce, rogówka z lakierem (blik wilgoci)");
+  const Zg = await import("../../src/ui/three/renderer/zgodnosc"), porty = czytaj("src/ui/three/renderer/portyPostaci.ts");
+  ok(Zg.PORTY_ZNANE.has("oczy4k") && porty.includes('PORTY.set("oczy4k"') && /oznaczTSL\(mat, "oczy4k"/.test(tw), "oczy 4K z portem TSL (WebGPU — iPhone 17 Pro Max): scena z postacią nie cofa się do WebGL przez materiał oczu");
+  const { teczowka4k } = await import("../../src/ui/three/twarzModelu");
+  const tk = (i: number) => teczowka4k(parametryTwarzy({ dna: 977 * i + 13, seed: "o" + i, wiek: 25, kraj: i % 2 ? "Polska" : "Nigeria", rola: "zawodnik" }));
+  const kol = new Set(Array.from({ length: 200 }, (_, i) => { const t = tk(i); return [...t.kolor, t.srodek].map((v) => v.toFixed(2)).join(","); }));
+  const zakres = Array.from({ length: 200 }, (_, i) => tk(i)).every((t) => t.srodek >= 0.2 && t.srodek <= 0.65 && t.kolor.every((v) => v >= 0 && v <= 1));
+  ok(zakres && kol.size >= 150 && JSON.stringify(tk(5)) === JSON.stringify(tk(5)), `tęczówka 3D z DNA (kolor portretu + odcień, jasność, pierścień przy źrenicy): ${kol.size} różnych u 200 osób, deterministycznie`);
+}
+async function sekcja2120Lod() {
+  console.log("\n167. Łatka 2.1.20 (postać 4K) — poziomy szczegółu dla słabych urządzeń (SE2/XR, Mali-G52): LOD 1 ~6 tys., LOD 2 ~3 tys. trójkątów, po 2 siatki (wywołania rysowania), przełączanie w locie");
+  const glb = (await import("../../src/ui/three/modelPilkarza")).PILKARZ_GLB;
+  const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + L).toString("utf8")) as { meshes: { primitives: { material: number; indices: number; attributes: Record<string, number>; targets?: unknown[]; extras?: { lod?: number; scalone?: string } }[] }[]; materials: { name: string }[]; accessors: { count: number }[] };
+  const prs = J.meshes.flatMap((m) => m.primitives), na = (lod: number) => prs.filter((p) => (p.extras?.lod ?? 0) === lod), tr = (lod: number) => na(lod).reduce((s, p) => s + J.accessors[p.indices].count / 3, 0);
+  const t0 = tr(0), t1 = tr(1), t2 = tr(2);
+  ok(t1 > 3000 && t1 <= 6500 && t2 > 1500 && t2 <= 3200, `trójkąty postaci: LOD 0 ${t0}, LOD 1 ${t1} (≤ 6500), LOD 2 ${t2} (≤ 3200)`);
+  ok([1, 2].every((l) => na(l).length === 2 && na(l).every((p) => p.attributes._CZESC != null && (p.targets?.length ?? 0) > 0 && p.attributes.JOINTS_0 != null)), "LOD 1 i 2: po 2 scalone siatki (skóra z teksturą + strój/włosy/oczy w kolorach wierzchołków), z wagami kości i morfami budowy/tożsamości");
+  const pm = czytaj("src/ui/three/pilkarzModel.ts"), tw = czytaj("src/ui/three/twarzModelu.ts"), z3 = czytaj("src/ui/three/zawodnik3d.ts");
+  ok(/export function ustawLod\(g: THREE\.Object3D, n: 0 \| 1 \| 2\)/.test(pm) && /widocznyL0/.test(pm) && /ustawLod\(md\.g, o\.lod \?\? 0\)/.test(z3) && /lod\?: 0 \| 1 \| 2/.test(z3),
+    "ustawLod(g, n): przełączanie poziomu w locie (bez klonu), widoczność części pełnej postaci zapamiętywana; stworzPostac({ lod })");
+  ok(/ściągacz kołnierza/.test(pm) && /lamówka rękawa/.test(pm) && /function kolorujLod/.test(tw) && /WlosyKarty/.test(pm), "bez przeskoku przy zmianie poziomu: kołnierz, lamówka rękawa, wzór koszulki, linia włosów i oczy osoby w kolorach wierzchołków; karty długich włosów także na LOD 1");
+}
+async function sekcja2120CzteryKariery() {
+  console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
+  const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
+  ok(pliki.every((f) => !/kariera|tryb(Gry)?\b|karieraZawodnika/i.test(czytaj(f).split("\n").filter((l) => l.startsWith("import")).join("\n"))), "moduły postaci nie importują trybu ani kariery (menedżer / zawodnik / hala / plaża — ta sama postać)");
+  ok(/korekZeSkarpeta\(h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
+  ok(/uPod > 0\.5 && diffuseColor\.r < -0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
+}
 
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
@@ -4427,7 +4655,7 @@ async function main() {
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy],
-    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [216, sekcja216OprawaJuniorow], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc]];
+    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [216, sekcja216OprawaJuniorow], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

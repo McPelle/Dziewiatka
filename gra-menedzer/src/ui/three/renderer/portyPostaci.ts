@@ -108,7 +108,7 @@ const skoraJednolita = FnL( ( [ alb_immutable, jas_immutable ]: W[] ) => {
 function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const U = dane as U | undefined;
   if (!U?.uTwS) return n; // klon bez danych (np. czapka bez tekstury) — sam materiał
-  const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT);
+  const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT), uOczy3d = zU(U.uOczy3d, 0); // 2.1.20: prawdziwe oczy postaci 4K
   const uSkoraP = zU(U.uSkoraP), uLinT = zU(U.uLinT), uTwS = zU(U.uTwS), uTwT = zU(U.uTwT);
   const uZOko = zU(U.uZOko, new THREE.Vector4(1, 1, 0, 0)), uZMim = zU(U.uZMim, new THREE.Vector4()), uZSkora = zU(U.uZSkora, new THREE.Vector4()), uZStarz = zU(U.uZStarz, new THREE.Vector4());
   const uZDet = zU(U.uZDet, new THREE.Vector4()), uZPiep0 = zU(U.uZPiep0, new THREE.Vector4()), uZPiep1 = zU(U.uZPiep1, new THREE.Vector4()), uZPiep2 = zU(U.uZPiep2, new THREE.Vector4()), uZPiep3 = zU(U.uZPiep3, new THREE.Vector4());
@@ -277,9 +277,20 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	If( p.y.greaterThanEqual( - 0.2 ).and( p.y.lessThanEqual( 0.2 ) ).and( ax.lessThanEqual( 0.13 ) ), () => { // twarz (reszta skóry bez zmian)
 
   	alb.assign( zywaPodklad( alb, p, ax ) );
+  	If( uOczy3d.greaterThan( 0.5 ), () => { // 2.1.20 (E2): strefy barwne twarzy 4K — lustro GLSL (twarzModelu.twarzKolor)
+  		const ex = ( a: W, b: W ): W => exp( pow( a.div( b ), 2.0 ).negate() );
+  		const wNos = ex( ax, 0.014 ).mul( ex( p.y.add( 0.044 ), 0.012 ) ).mul( smoothstep( 0.02, 0.045, p.z ) );
+  		const wPol = ex( ax.sub( 0.046 ), 0.017 ).mul( ex( p.y.add( 0.036 ), 0.016 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) );
+  		const wUch = ex( ax.sub( 0.08 ), 0.012 ).mul( ex( p.y.add( 0.011 ), 0.03 ) ).mul( ex( p.z.add( 0.08 ), 0.03 ) );
+  		const wPod = ex( ax.sub( 0.03 ), 0.013 ).mul( ex( p.y.add( 0.017 ), 0.0055 ) ).mul( smoothstep( 0.0, 0.02, p.z ) );
+  		const wCzo = ex( ax, 0.045 ).mul( ex( p.y.sub( 0.04 ), 0.022 ) ).mul( smoothstep( 0.0, 0.03, p.z ) );
+  		alb.mulAssign( mix( vec3( 1.0 ), vec3( 1.07, 0.92, 0.9 ), clamp( wNos.mul( 0.8 ).add( wPol.mul( 0.55 ) ).add( wUch.mul( 0.7 ) ), 0.0, 1.0 ) ) );
+  		alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.88, 0.93 ), wPod.mul( 0.55 ) ) );
+  		alb.mulAssign( add( 1.0, wCzo.mul( 0.045 ) ) );
+  	} );
   	const kW = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.3 ), uSiwT ) ).toVar();
 
-  	If( uLinT.w.greaterThan( 0.5 ).and( uLinT.w.lessThan( 1.5 ) ).and( uSkoraP.r.greaterThan( 0.0 ) ), () => {
+  	If( uLinT.w.greaterThan( 0.5 ).and( uLinT.w.lessThan( 1.5 ) ).and( uSkoraP.r.greaterThan( 0.0 ) ).and( uOczy3d.lessThan( 0.5 ) ), () => { // 2.1.20: nie dla 4K
 
   		const q0 = vec3( p.sub( vec3( 0.0, 0.012, - 0.072 ) ) ).toVar();
   		const r0 = float( length( q0 ) ).toVar();
@@ -300,7 +311,8 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const nW = float( szumT( p.mul( 150.0 ) ).mul( 0.6 ).add( szumT( p.mul( 420.0 ) ).mul( 0.4 ) ) ).toVar();
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( 0.035 ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
-  		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax.sub( 0.0753 ).div( 0.017 ), p.y.add( 0.0192 ).div( 0.032 ), p.z.add( 0.0801 ).div( 0.024 ) ) ) ) );
+  		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
+  		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) );
 
   		If( uLinT.z.greaterThan( 0.0 ), () => {
 
@@ -374,7 +386,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	const rzesy = float( brzeg.mul( smoothstep( - 0.0015, 0.001, qo.y ) ).mul( step( 0.0, p.z.add( 0.01 ) ) ) ).toVar();
   	const dolna = float( brzeg.mul( smoothstep( 0.001, - 0.0015, qo.y ) ).mul( step( 0.0, p.z.add( 0.01 ) ) ) ).toVar();
   	alb.mulAssign( sub( 1.0, rzesy.mul( 0.55 ) ).sub( dolna.mul( 0.15 ) ) );
-  	alb.assign( mix( alb, oko, bial ) );
+  	alb.assign( mix( alb, oko, bial.mul( sub( 1.0, uOczy3d ) ) ) );
   	const zs = float( uZarT.x ).toVar();
   	const gora = float( float( - 0.058 ).add( mul( 0.038, smoothstep( 0.03, 0.068, ax ) ).sub( p.y ) ) ).toVar();
   	const region = float( smoothstep( - 0.003, 0.012, min( min( gora, p.y.add( 0.135 ) ), p.z.add( 0.068 ) ) ) ).toVar();
@@ -550,7 +562,7 @@ const opBlaskT = (P: W, K: W, zw: W, y: W, e: W): W => {
 function getry(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined;
   if (!d?.uProg) return n;
-  const uSk = zU(d.uSk), uProg = zU(d.uProg), uLajG = zU(d.uLajG, new THREE.Vector4(0, 0, 0, 9));
+  const uSk = zU(d.uSk), uProg = zU(d.uProg), uLajG = zU(d.uLajG, new THREE.Vector4(0, 0, 0, 9)), uPod = zU(d.uPod, 0);
   const y: W = varying(positionGeometry.y);
   const G = m.userData.getryU as U | undefined; // P20: komplet meczowy (opaski, taśma, wałek, ochraniacz)
   const kit = G ? (() => {
@@ -563,7 +575,7 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
   const nG: W = varying(normalGeometry);
   n.colorNode = FnL(() => {
     const c0: W = materialColor;
-    const nad: W = select(y.greaterThan(uLajG.w), uLajG.rgb.mul(add(0.94, mul(0.06, smoothstep(uProg, uProg.add(0.012), y)))), uSk);
+    const nad: W = select(y.greaterThan(uLajG.w), uLajG.rgb.mul(add(0.94, mul(0.06, smoothstep(uProg, uProg.add(0.012), y)))), select(uPod.greaterThan(0.5), vec3(-1.0), uSk)); // 2.1.20: −1 = skóra spod getra (postać 4K)
     let c: W = select(y.greaterThan(uProg), nad, c0.rgb);
     if (kit) {
       const K = kit; const nz: W = nG.z, nx: W = nG.x, opA: W = atan2(nx, nz), e: W = max(fwidth(y), 0.00025);
@@ -591,8 +603,9 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
       // opaski / taśma na getrze (pod kolanem i nad kostką)
       c = opKolorT(K.tex, K.uOpN, K.uOpNK, K.uOpZ.x, y, opA, opKolorT(K.tex, K.uOpK, K.uOpKK, K.uOpZ.y, y, opA, c, K.uOpM.y, K.uOpM.w, e), K.uOpM.x, K.uOpM.z, e);
     }
-    return vec4(c, c0.a);
+    return vec4(c, select(uPod.greaterThan(0.5).and(c.x.lessThan(-0.5)), 0.0, c0.a));
   })();
+  if (d.uPod) n.alphaTest = 0.5; // 2.1.20: odsłonięta skóra pod opuszczonym getrem (postać 4K) — fragmenty getra odrzucane
   if (kit && G) { // P20b: wypukłość płytki ochraniacza (gładka siatka PN) i ściśnięcie getra pod pierścieniem opaski — jak GLSL_WYPUKLOSC
     const uNagG = zU(G.uNagG, 0), Gk = kit;
     n.positionNode = FnL(() => {
@@ -695,10 +708,30 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
   return n;
 }
 
+// ——— 2.1.20 (sesja 5, E2): OCZY POSTACI 4K (twarzModelu.oczyPostaci4k) — tęczówka z DNA z tekstury kodowanej (R jasność zrębu,
+// B = 1 − promień, A maska ze źrenicą), białko cieplejsze, cień powieki i kącików z położenia w spoczynku. Lustro GLSL 1:1.
+function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
+  const n = wezlowy(m); const d = dane as U | undefined; const mapa = (m as THREE.MeshStandardMaterial).map;
+  if (!d?.uTecz || !mapa) return n;
+  const uT = zU(d.uTecz), uS = zU(d.uSrodek, 0.4), uvO: W = varying(attribute("uv", "vec2"));
+  n.colorNode = FnL(() => {
+    const tO: W = texture(mapa, uvO);
+    const rT: W = sub(1.0, pow(tO.b, 0.4545)), gT: W = tO.r;
+    const srodek: W = mix(uT, vec3(0.42, 0.27, 0.1), uS);
+    let tecz: W = mix(srodek, uT, smoothstep(0.3, 0.62, rT)).mul(add(0.25, gT.mul(1.45)));
+    tecz = tecz.mul(sub(1.0, smoothstep(0.88, 1.0, rT).mul(0.4))).mul(smoothstep(0.0, 0.025, rT));
+    const bial: W = mix(tO.rgb.mul(vec3(0.93, 0.88, 0.84)), vec3(0.3, 0.27, 0.25), clamp(tO.a.mul(300.0), 0.0, 1.0));
+    const p0: W = positionGeometry, dyO: W = p0.y.sub(1.7691), dxO: W = abs(abs(p0.x).sub(0.0329));
+    const okl: W = sub(1.0, smoothstep(-0.0025, 0.0025, dyO).mul(0.42)).mul(sub(1.0, smoothstep(-0.003, -0.0058, dyO).mul(0.15))).mul(sub(1.0, smoothstep(0.006, 0.0135, dxO).mul(0.32)));
+    return vec4(mix(bial, tecz, tO.a).mul(okl).mul(materialColor.rgb), 1.0);
+  })();
+  return n;
+}
+
 /** Rejestruje porty postaci w rejestrze portów TSL (portyTSL.ts). Dane z oznaczTSL (WeakMap), klon bez danych — sam materiał. */
 export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => f(daneTSL(m), m);
   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); // 2.1.14
+  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); // 2.1.14; 2.1.20 oczy 4K
   PORTY.set("tkanina", (_d, m) => wezlowy(m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
 }

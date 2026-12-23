@@ -5,6 +5,7 @@
 // gęstość cienia 2–5× większa niż przy jednej mapie na cały stadion, a cień trybuny i tak pada poprawnie (trybuna leży na promieniu
 // do słońca, więc mieści się w tej samej kolumnie kamery cienia). Do tego tania mgła warstwowa (3 płaty z szumem w shaderze).
 import * as THREE from "three";
+import { cechyUrzadzenia, mapaCieni, parametryAktywne } from "../../jakosc4k/profil";
 import { swiatloOpadu } from "../pokrywaSniegu";
 import type { SwiatlaSceny } from "../stadion3d";
 import { barwaSlonca, orientacjaBoiska, polozenieSlonca, poraZeSlonca, temperaturaMeczu, type PolozenieSlonca, type Pora } from "./slonce";
@@ -171,12 +172,13 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     ? mglaWarstwy(scena, o.pogoda === "mgla" ? 0.32 : o.pogoda === "deszcz" ? 0.12 : 0.1, (scena.fog as THREE.Fog | null)?.color ?? new THREE.Color(0xb9c2c8)) : undefined;
 
   // ——— kaskada cieni ———
-  let polAkt = 0, mapa = Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : 2048), klatka = 0;
+  const cien4k = (b: number) => mapaCieni(parametryAktywne(), b, cechyUrzadzenia().maxTekstura); // 2.1.18: 4K — mapa cieni ×2 (do 4096)
+  let polAkt = 0, mapa = cien4k(Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : 2048)), klatka = 0;
   const _c = new THREE.Vector3(), _kier = new THREE.Vector3();
   const ustawMape = (n: number) => { if (s.shadow.mapSize.x === n) return; s.shadow.mapSize.set(n, n); s.shadow.map?.dispose(); s.shadow.map = null as unknown as THREE.WebGLRenderTarget; };
   ustawMape(mapa);
   const ustawJakosc = (j: number) => {
-    mapa = Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : j >= 2 ? 2048 : 1024); ustawMape(mapa);
+    mapa = cien4k(Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : j >= 2 ? 2048 : 1024)); ustawMape(mapa);
     if (wiazkiM) wiazkiM.visible = j >= 2;
     if (mgla) mgla.grupa.visible = j >= 1;
   };

@@ -20,6 +20,7 @@ import { oznaczLampy } from "./zwiedzanie/pora";
 import { NakladkaZwiedzania, UjeciaZwiedzania } from "./zwiedzanie/PanelZwiedzania";
 import { stworzDucha, type DuchTrybuny } from "./duchTrybuny";
 import { startujScene } from "./renderer/scenaZywa";
+import { lekkaDomyslna, parametryAktywne, dprSceny } from "../jakosc4k/profil"; // 2.1.18: fundament 4K
 
 /** Obrys trybuny ze sceny 3D (prostokąt osiowy) — do walidacji położenia nowej trybuny w projekcie. */
 export interface ObrysSceny { cx: number; cz: number; dl: number; gl: number; rot: number; nazwa: string }
@@ -27,7 +28,7 @@ const NAZWA_OBRYSU: Record<string, string> = { S: "trybuna główna", N: "trybun
 
 /** Lekka grafika: włączona ręcznie, albo domyślnie na iPhonie/iPadzie (tam ciężkie shadery przygotowują się bardzo długo). */
 export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1));
-export const lekkaGrafika = () => { if (typeof window === "undefined") return false; const v = window.localStorage?.getItem("dz_lekka"); return v === "1" || (v === null && jestIOS()); };
+export const lekkaGrafika = () => { if (typeof window === "undefined") return false; const v = window.localStorage?.getItem("dz_lekka"); return v === "1" || (v === null && lekkaDomyslna(jestIOS())); }; // 2.1.18: iPhone klasy Pro Max (profil 4K/wysoki) — pełna grafika
 /** Leniwy start podglądu (scena tworzona przy zbliżeniu do ekranu); tylko web z IntersectionObserver. */
 const leniwyStart = () => typeof window !== "undefined" && typeof IntersectionObserver !== "undefined";
 export const grafika3D = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";
@@ -81,7 +82,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const zBloomem = !lekka;
     const klKadru = kluczKadruSceny(tlo ? "stadion-tlo" : "stadion", klub.id);
     let naNowePlotno: ((nowe: HTMLCanvasElement, stare: HTMLCanvasElement) => void) | null = null;
-    return startujScene(el, { nazwa: tlo ? "stadion-tlo" : "stadion", kadr: klKadru, antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false, tylkoWebGL: zBloomem || lekka,
+    return startujScene(el, { nazwa: tlo ? "stadion-tlo" : "stadion", kadr: klKadru, antialias: !lekka || !tlo || parametryAktywne().profil === "ultra", failIfMajorPerformanceCaveat: false, tylkoWebGL: zBloomem || lekka,
       styl: { touchAction: "none" }, naZmianePlotna: (n, st) => naNowePlotno?.(n, st) }, (sz) => {
     const renderer = sz.renderer; // pośrednik: zawsze bieżący renderer fabryki
     let klatki = 0, zEfektami = zBloomem, naEkranie = true;
@@ -96,7 +97,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const straznik = setInterval(() => { const n = performance.now(); if (!document.hidden && naEkranie) widoczneMs += n - ostStr; ostStr = n;
       if (klatki > 0) clearInterval(straznik); else if (widoczneMs > 30000) { clearInterval(straznik); setAwaria("grafika nie ruszyła w 30 s"); } }, 500);
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tlo ? (lekka ? 1 : 1.5) : lekka ? 1.5 : 2)); // lekka (iPhone, średni Android): 1,5× — ~45% mniej pikseli przy prawie tej samej ostrości // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
+    renderer.setPixelRatio(dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), tlo ? (lekka ? 1 : 1.5) : lekka ? 1.5 : 2)); // lekka (iPhone, średni Android): 1,5× — ~45% mniej pikseli przy prawie tej samej ostrości // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !tlo && !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     if (tlo) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     // P9: do pierwszej klatki w ramce widać ostatni kadr tego stadionu (prerender) — fabryka (opcja kadr): tło ramki, przenikanie, zapis

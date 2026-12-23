@@ -9,7 +9,7 @@ import type { ParametryTwarzy } from "../twarzParametry";
 
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
-export const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.1336);
+export const DOPAS_S = 0.9, DOPAS_T = new THREE.Vector3(0, 1.7736, 0.1379); // 2.1.20: głowa postaci 4K (oczy, nasada nosa); dawniej 0,8568 / (0,0005; 1,7764; 0,1336)
 const geoOpaski = new Map<string, THREE.BufferGeometry>();
 /** 2.1.13: opaska na włosy modelu — TA SAMA siatka co na portrecie (wlosy/karty.siatkaOpaskiGlowy, ten sam pas co docisk kart włosów),
  *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy. */
@@ -43,7 +43,10 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color): THRE
   if (!maKartyWScenie(p)) return null;
   const tex = teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY); if (!geo) return null;
-  const mat = new THREE.MeshStandardMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });
+  // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
+  // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
+  const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.55, metalness: 0,
+    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.25, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) });
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
   return m;
@@ -58,7 +61,16 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number): THREE.BufferGe
     const w = kartyOsoby(p, lod); if (!w || !w.nV) return null;
     geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
-    geo.setIndex(new THREE.BufferAttribute(w.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    // 2.1.20 (E2): głowa postaci 4K — ucho wyżej i większe niż na głowie portretu: karty z korzeniem przy uchu wisiały w powietrzu
+    // obok małżowiny; trójkąty kart w strefie ucha 4K (układ portretu: środek ±0,077 / −0,011 / −0,080) odrzucone
+    const ix = Array.from(w.idx), B = w.base, wUchu = (i: number) => Math.hypot((Math.abs(B[i * 3]) - 0.077) / 0.026, (B[i * 3 + 1] + 0.011) / 0.05, (B[i * 3 + 2] + 0.08) / 0.036) < 1;
+    const zost: number[] = []; for (let t = 0; t < ix.length; t += 3) if (!wUchu(ix[t]) && !wUchu(ix[t + 1]) && !wUchu(ix[t + 2])) zost.push(ix[t], ix[t + 1], ix[t + 2]);
+    geo.setIndex(new THREE.BufferAttribute(w.nV > 65535 ? Uint32Array.from(zost) : Uint16Array.from(zost), 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
+      const c = new Float32Array(w.nV * 3);
+      for (let i = 0; i < w.nV; i++) { const t = w.t[i], f = 0.5 + 0.5 * Math.min(1, t / 0.4) + 0.12 * Math.max(0, t - 0.6); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+      geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
+    }
     geometrie.set(k, geo);
     if (geometrie.size > 80) { const [k0, g0] = geometrie.entries().next().value as [string, THREE.BufferGeometry]; geometrie.delete(k0); g0.dispose(); }
   }

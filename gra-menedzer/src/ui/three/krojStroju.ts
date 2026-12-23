@@ -26,12 +26,14 @@ export function brzegNogawkiSiatki(x: number, z: number): number {
 }
 
 /** Szkielet modelu w pozie spoczynkowej (m): staw biodrowy i kolanowy lewej nogi (prawa — lustro x). */
-export const BIODRO = { x: 0.115, y: 1.023, z: -0.007 }, KOLANO = { x: 0.157, y: 0.544, z: 0.029 };
+export const BIODRO = { x: 0.1185, y: 1.0225, z: -0.004 }, KOLANO = { x: 0.1575, y: 0.558, z: 0.033 }; // 2.1.20: szkielet postaci 4K (generuj.py, raport „stawy”)
 /** Długość uda (biodro → kolano) w modelu (m). */
 export const DLUGOSC_UDA = BIODRO.y - KOLANO.y;
 /** Krój spodenek: prosty brzeg nogawki (m), górna granica wydłużenia (pas/krok bez zmian), poszerzenie otworu nogawki (m). */
-export const KROJ_SPODENEK = { brzeg: 0.705, pas: 0.92, poszerzenie: 0.003 } as const;
-/** Zakrycie uda przez spodenki (0..1, od stawu biodrowego) — współczesny krój ≈ 2/3 (parytet: 0,6–0,72). */
+export const KROJ_SPODENEK = { brzeg: 0.67, pas: 0.92, poszerzenie: 0.003 } as const; // 2.1.20 (sesja 5 — właściciel dopasowania stroju): dół ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11: 6–12 cm)
+/** Środek rzepki (m) — ok. 2 cm nad osią stawu kolanowego. */
+export const RZEPKA_Y = KOLANO.y + 0.02;
+/** Zakrycie uda przez spodenki (0..1, od stawu biodrowego) — współczesny krój (ujęcia wzorcowe: ~3/4 uda). */
 export const ZAKRYCIE_UDA = (BIODRO.y - KROJ_SPODENEK.brzeg) / DLUGOSC_UDA;
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
