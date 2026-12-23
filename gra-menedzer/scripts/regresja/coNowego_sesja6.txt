@@ -19,3 +19,5 @@ Zawodnicy w meczu 3D biegają jak na swoich pozycjach: boczni pomocnicy i skrzyd
 Pod koniec meczu zawodnicy w 3D zwalniają jak w prawdziwej lidze, a zmęczony zawodnik biega wolniej, aż trener go zmieni.
 Gdy w karierze zawodnika grasz bramkarzem i masz piłkę, obrońcy rozchodzą się na boki pola karnego pod krótkie podanie i nikt nie wchodzi w pole bramkowe.
 W futsalu i piłce plażowej bramkarz wprowadza piłkę ręką jak w przepisach FIFA, a na plaży nie wybija jej z rąk.
+Każda osoba ma charakter ze swojego DNA: dwie osoby o tym samym nazwisku już nie są takie same, a charakter prezesa wpływa na cierpliwość zarządu, a agenta na negocjacje.
+W karierze zawodnika i menedżera ten sam mecz ma tych samych sędziów i tę samą pogodę.

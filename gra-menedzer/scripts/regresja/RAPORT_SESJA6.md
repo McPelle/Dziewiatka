@@ -391,6 +391,21 @@ Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9
   drużyna AI): −0,05:−0,20 → −0,14:−0,05, zmiany 0,03 → 3,91 na mecz (AI 3,92). Kod przekazany sesji 3, bo hak `zmieniaGracz` jest na
   jej gałęzi. Zostaje −0,14 w strzelonych (nie zmiany ani taktyka trenera) — do sprawdzenia przez sesję 3.
 
+## 23.12 wieczór: 1:1 karier, charakter z DNA, rezerwy (2.1.20)
+
+| Punkt | Commit | Było → jest |
+|---|---|---|
+| G6-77 (i) plan zmian asystenta w karierze zawodnika | 54337affa | kariera zawodnika vs widok menedżera: inny wynik meczu → ten sam |
+| G6-77 (iii) kadra sędziów bez klubu gracza | b65b78105 | sędziowie tego samego meczu w obu karierach: różni → ci sami; „kosa” zielona (z d588ec0c3 sesji 2) |
+| pogoda bez klubu gracza | bf0fe41fb | ziarno pogody: klub gracza → ścieżka świata |
+| 5×5 (FIFA Futsal Coaching Manual 11.3.1) | e5615f129 | 4-0 w linii, 1-3, systemHaliAuto (pivot → 3-1) |
+| charakter z DNA, luki 1, 2, 4 | 89b6b5180 | charakter z nazwiska → z DNA; 3521 osób, 0 powtórzeń wektora |
+| charakter prezesa, wiek agenta | e67a3c447 | próg zwolnienia ±4 pkt (MODEL); agent 40 lat → 30–64 z DNA |
+| agent w negocjacjach | b98e00ac5 | próg ±0,03, cierpliwość ±1 runda (MODEL) |
+| Cracovia II | af5bee7f4 | 30-2-2 (seria 22) → 27-4-3 / 27-2-5; tester rezerw ✓, rezerwy śr. 0,44 |
+
+Cofnięte (błędne założenie, kariera zawodnika = asystent AUTO na s.taktyka): G6-75 kluczKlubu, ręczne sloty (65dc2b796).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
