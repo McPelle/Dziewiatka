@@ -967,3 +967,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Kadry służą scenie i nadrukom. Wyniki ligi hali dalej liczy siła drużyny (liga.ts), nie te osoby — wyrównanie przy kolejnym kroku (zarząd / transfery).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Budżet drużyn hali i plaży z umów sponsorskich i producenta (wspólny kod 11 × 11, 2.1.20, KONTROLA 127)
+- **Zrobione:** budzet.ts — sponsorzy i producent z umów; test H32 dopasowany (suma sponsorów wg szczebla).
+- **Źródło:** —
+- **Model gry:** kwoty z widełek 11 × 11 na szczeblu finansowym hali (liga + 3).
+- **Ryzyka:** Brak negocjacji umów sponsorskich dla drużyn hali (klub gracza w 11 × 11 negocjuje; drużyna hali — umowy jak klub AI).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

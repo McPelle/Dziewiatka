@@ -934,6 +934,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 124 | Stroje w scenie 3D hali i plaży: sponsorzy, producent i herb na koszulce (wspólny malarz i rozmieszczenie reklam 11 × 11) [łańcuch: reklamyStrojuFP → HalaSceny.projekt → MeczGrany3D → malujProjekt] | `parytet-trybow (100)` [łańcuch] |
 | 125 | Stroje hali i plaży w 3D: naszywka rozgrywek na rękawie (znak PZPN / ZPN wspólnym kodem 11 × 11), herb klubu dla sekcji plażowej [łańcuch: naszywkiFP → naszywkiProjektu → MeczGrany3D] | `parytet-trybow (100)` [łańcuch] |
 | 126 | Hala i plaża: drużyny grają prawdziwymi osobami świata — twarze z DNA, nazwiska i numery na plecach, te same osoby co w 11 × 11 [łańcuch: kadryLigiFP → scenaMeczuFP → MeczGrany3D] | `parytet-trybow (100)` [łańcuch] |
+| 127 | Budżet drużyny hali i plaży: przychody z umów sponsorskich i producenta strojów (wspólny kod 11 × 11, kwoty wg szczebla) [łańcuch: umowyDruzynyFP → widelki → budzetDruzyny] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

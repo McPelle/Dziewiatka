@@ -623,6 +623,10 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - MODEL: dobór z klubów regionu (futsal i plaża w Polsce to głównie zawodnicy klubów amatorskich i półzawodowych) i kadra 12 osób.
 - `scenaMeczuFP` gra tymi osobami (piątka i ławka). Przy niepełnej kadrze zostaje skład zastępczy.
 
+### Budżet z umów (2.1.20)
+- `budzet.budzetDruzyny`: przychody od sponsorów i producenta strojów są teraz pozycjami z umów drużyny (`umowyDruzynyFP` — wspólny `umowyKlubu`), z nazwą firmy i typem umowy. Kwoty idą z widełek generatora sponsorów 11 × 11 (`generatorSponsorow.widelki`) dla szczebla finansowego drużyny. Dotacja miasta, bilety, nagrody i koszty bez zmian; strumień losowań budżetu bez zmian.
+- Przykład (Futsal Ekstraklasa): sponsor główny ok. 165 tys. zł, rękaw 46 tys., plecy 31 tys., bandy, napoje, medialny, producent strojów.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -5,7 +5,7 @@
 // I liga 500 zł (II/29 z 19.02.2026, art. 5 ust. 3), nagrody kobiet: mistrz Polski 13 000 zł, zdobywca Pucharu 12 000 zł (art. 15); kary za
 // niestawienie: I liga futsalu 5000 zł, II liga 2000 zł (II/25 z 11.08.2025, art. 9 ust. 4), plaża 1000 zł (II/29 art. 12 ust. 1);
 // koszty sędziów Futsal Ekstraklasy pokrywa PZPN (Regulamin Futsal Ekstraklasy art. 3.7 i 25.1).
-// MODEL GRY (README): sponsor tytularny i lokalni (kwoty wg szczebla), dotacja miasta, premie dla zawodników za zwycięstwo, koszty podróży
+// MODEL GRY (README): sponsorzy i producent z umów drużyny (umowy.ts — wspólny kod 11 × 11, kwoty z widełek generatorSponsorow), dotacja miasta, premie dla zawodników za zwycięstwo, koszty podróży
 // i sędziów niższych lig, zwrot kosztów zawodników (z umów w grze), wynajem hali / areny (obiekty.ts).
 import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
@@ -13,6 +13,9 @@ import { obiektDruzyny } from "./obiekty";
 import { frekwencjaDruzyny } from "./frekwencja";
 import { licencjaLigi } from "./licencja";
 import type { Dyscyplina, LigaFP } from "./typy";
+import { szczebelFinansowyFP, umowyDruzynyFP } from "./umowy";
+import { szczebelSponsorski, widelki } from "../generatorSponsorow/szczebel";
+const NAZWA_TYPU: Partial<Record<string, string>> = { glowny: "główny", rekaw: "rękaw", plecy: "plecy", techniczny: "techniczny", spodenki: "spodenki", bandy: "bandy", napoje: "napoje", medialny: "medialny" };
 
 export const NAGRODY_REGULAMINOWE = { superpuchar: [10000, 5000], mmpU19: [6000, 5000, 3000, 2000], plazaKobiety: { mp: 13000, pp: 12000 }, wpisowePlaza: { pEkstra: 1000, pI: 500 }, karyNiestawienie: { fI: 5000, fII: 2000, plaza: 1000 } };
 const SPONSOR: Record<number, [number, number]> = { 1: [150000, 600000], 2: [40000, 150000], 3: [10000, 40000], 4: [2000, 10000], 5: [0, 3000] };
@@ -25,11 +28,16 @@ export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMec
   const mecze = L.terminarz.filter((k) => k.some(([a, b]) => a === idx || b === idx)).length; const domowe = L.dysc === "plaza" ? 0 : Math.ceil(mecze / 2);
   const ob = obiektDruzyny(s, druzyna, dr?.miasto ?? "", L.dysc as Dyscyplina, L.poziom);
   const zaokr = (x: number) => Math.round(x / 100) * 100;
-  const przychody: PozycjaBudzetu[] = [
-    { tytul: "sponsor tytularny", kwota: zaokr(sMin + r.f() * (sMax - sMin)), model: true },
-    { tytul: "sponsorzy lokalni", kwota: zaokr((sMin + r.f() * (sMax - sMin)) * 0.3), model: true },
-    { tytul: "dotacja miasta", kwota: zaokr((sMin + r.f() * (sMax - sMin)) * 0.4), model: true },
-  ];
+  // 2.1.20: sponsorzy i producent strojów z umów drużyny (wspólny kod 11 × 11: umowyKlubu), kwoty z widełek szczebla generatora sponsorów
+  // (generatorSponsorow.widelki — te same co dla klubów 11 × 11 na tym szczeblu; szczebel finansowy hali — umowy.szczebelFinansowyFP, MODEL).
+  // Dwa losowania strumienia zostają zużyte jak dawniej (dotacja miasta bez zmian).
+  r.f(); r.f(); void sMin; void sMax;
+  const sz = szczebelSponsorski(szczebelFinansowyFP(L));
+  const u01 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+  const um = umowyDruzynyFP(s, L, druzyna);
+  const przychody: PozycjaBudzetu[] = um.sponsorzy.map((x) => { const [a, b] = widelki(sz, x.typ); return { tytul: `sponsor — ${x.nazwa} (${NAZWA_TYPU[x.typ] ?? x.typ})`, kwota: zaokr(a + u01(`${L.key}|${druzyna}|${x.nazwa}`) * (b - a)), model: true }; });
+  if (um.producent) { const [a, b] = widelki(sz, "producent"); przychody.push({ tytul: `producent strojów — ${um.producent} (sprzęt i świadczenie)`, kwota: zaokr(a + u01(`${L.key}|${druzyna}|prod`) * (b - a)), model: true }); }
+  przychody.push({ tytul: "dotacja miasta", kwota: zaokr((SPONSOR[p][0] + r.f() * (SPONSOR[p][1] - SPONSOR[p][0])) * 0.4), model: true });
   const fr = frekwencjaDruzyny(s, L, druzyna); if (fr?.mecze) przychody.push({ tytul: `bilety (${fr.mecze} meczów, śr. ${fr.srednia} widzów)`, kwota: fr.przychod, model: true }); // H35
   // premie z regulaminów: Superpuchar (futsal) — gdy drużyna w nim grała
   const SP = Object.values(stanFP(s).finaly ?? {}).find((f) => f.typ === "superpuchar" && f.sezon === L.sezon && f.druzyny.some((d) => d.nazwa === druzyna));
