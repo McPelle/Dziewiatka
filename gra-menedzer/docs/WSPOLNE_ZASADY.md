@@ -21,7 +21,7 @@ Cel: nie tracić czasu i limitu na zwroty. Każde zgłoszenie do oceny (grafika,
 4. Kanciastość, prześwity, przenikania, migotanie: sprawdzone z każdej strony i odległości — 0.
 5. Platformy: profil słaby iPhone (SE2/XR) i słaby Android — liczby (ms/klatkę, trójkąty, pamięć).
 6. Liczby mechaniki/silnika z FILMY_ANALIZA i danych (jeśli dotyczy).
-Zgłoszenie bez pełnego bloku koordynator odrzuca bez oceny. Zgłoszenie z „tak samo/lepiej” które w ocenie okaże się wyraźnie gorsze — ostrzeżenie; powtórka — obszar przechodzi pod ścisły nadzór (każdy krok przed pushem do koordynatora).
+Dotyczy WSZYSTKICH sesji i agentów — obecnych i każdych przyszłych; każde nowe zlecenie koordynatora zawiera ten wymóg, a każda nowa sesja/agent czyta górne bloki ⛔ przed pierwszym krokiem. Zgłoszenie bez pełnego bloku koordynator odrzuca bez oceny. Zgłoszenie z „tak samo/lepiej” które w ocenie okaże się wyraźnie gorsze — ostrzeżenie; powtórka — obszar przechodzi pod ścisły nadzór (każdy krok przed pushem do koordynatora).
 
 ## ⛔⛔ MAKSYMALNIE 2–3 PODEJŚCIA DO AKCEPTACJI (gracz 23.12)
 Każdy element ma przejść ocenę koordynatora najpóźniej w 2.–3. podejściu. Przed wysłaniem: samodzielne porównanie obok siebie z klatkami Gry B, odhaczenie KAŻDEGO punktu z poprzedniej recenzji (lista „było → jest” ze zrzutem do każdego punktu) i własna lista braków wobec wzorca. Coś jeszcze odstaje → nie wysyłasz, pracujesz dalej. Wysłanie tego samego stanu bez poprawienia uwag = naruszenie zasad.
