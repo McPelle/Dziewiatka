@@ -28,7 +28,7 @@ import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
-import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
+import { autoSklad, chemiaSkladu, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
 import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
@@ -312,7 +312,10 @@ function sila(s: StanGry, z: ZespolLive) {
   const reczne = z.klubId === s.mojKlub && !!s.taktyka.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja;
   const f = FORMACJE[z.formacja] ? z.formacja : "4-4-2", k = `${f}|${reczne ? 1 : 0}|${z.naBoisku.join(",")}`;
   let c = PRZYDZ.get(z); if (!c || c.k !== k) { c = { k, p: przydzielSloty(s, z.naBoisku, f, reczne) }; PRZYDZ.set(z, c); }
-  return silaSkladu(s, z.naBoisku, f, reczne, c.p);
+  const sk = silaSkladu(s, z.naBoisku, f, reczne, c.p);
+  if (z.klubId !== s.mojKlub) return sk;
+  const ch = chemiaSkladu(s, z.klubId, z.naBoisku, z.formacja); // zgranie jak w meczu symulowanym (C3, tylko klub gracza)
+  return ch === 1 ? sk : { ...sk, atak: sk.atak * ch, obrona: sk.obrona * ch };
 }
 /** Efekt taktyki drużyny w meczu na żywo (instrukcje zespołowe, gra na czas przy prowadzeniu w końcówce). */
 function efektLive(s: StanGry, m: MeczLive, z: ZespolLive) {

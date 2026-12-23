@@ -3478,6 +3478,19 @@ async function sekcja100HalaSesja3() {
       const D = cisza(() => MZ.rozpocznijMeczNaZywo(sD, d, g, { ziarno: 7000 + i })); cisza(() => MZ.dograjDoKonca(sD, D));
       if (odc(A) === odc(B)) to++; if (odc(A) === odc(C)) zap++; if (odc(A) !== odc(D)) inne++; }
     ok(to === N && zap === N && inne === N && mr === 0, `P43 — mecz z ziarnem: to samo ziarno ${to}/${N}, zapis w trakcie i wczytanie ${zap}/${N}, inne ziarno — inny mecz ${inne}/${N}, Math.random w meczu: ${mr}`); }
+  { // 2.1.19 (zgłoszenie sesji 2): zgranie z ustawieniem liczone ze znajomości formacji WŁASNEGO klubu; mecz na żywo zalicza znajomość
+    // pod tym samym kluczem co mecz symulowany (taktyka.kluczZnajomosci — własne formacje „~nazwa ustawienia”)
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const ME = await import("../../src/engine/mecz"), MZ = await import("../../src/engine/meczNaZywo"), TK = await import("../../src/engine/taktyka");
+    ustawZiarno(2119); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = s.ligi[s.ligi.length - 1]; s.mojKlub = L.kluby[0]; const ai = L.kluby[1];
+    s.kluby[s.mojKlub].znajomoscFormacji = { "4-4-2": 0 }; s.kluby[ai].znajomoscFormacji = { "4-4-2": 30 };
+    const xiAI = s.kluby[ai].sklad ?? Object.values(s.zawodnicy).filter((z: any) => z.klubId === ai).slice(0, 11).map((z: any) => z.id);
+    const chAI = ME.chemiaSkladu(s, ai, xiAI, "4-4-2"), chMoj = ME.chemiaSkladu(s, s.mojKlub, xiAI, "4-4-2");
+    s.taktyka.wlasneFormacje = [{ nazwa: "Parytet", sloty: ["BR", "DL", "S1", "S3", "DR", "ML", "P1", "P3", "MR", "N1", "N3"] }];
+    const kz = TK.kluczZnajomosci(s, "Parytet"); const m = cisza(() => MZ.rozpocznijMeczNaZywo(s, s.mojKlub, ai, { ziarno: 2119 }));
+    m.dom.formacja = "Parytet"; cisza(() => MZ.dograjDoKonca(s, m)); cisza(() => ME.meczZeScenariusza(s, m)); const zf = s.kluby[s.mojKlub].znajomoscFormacji;
+    ok(chAI > chMoj && kz.startsWith("~") && zf[kz] === 1 && zf["Parytet"] === undefined,
+      `znajomość formacji: rywal AI liczony ze swojej (${chAI.toFixed(3)} > ${chMoj.toFixed(3)} z klubu gracza); mecz na żywo zalicza własną formację pod kluczem „${kz}” (${zf[kz]}), nie pod nazwą`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

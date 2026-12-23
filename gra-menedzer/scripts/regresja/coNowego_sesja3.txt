@@ -83,3 +83,4 @@ Plaża: Euro Beach Soccer League jak w rzeczywistości (Superfinał w Viareggio,
 Hala: eliminacje mistrzostw świata, Europy U-19 i Europy kobiet w futsalu z prawdziwymi grupami z losowań UEFA (Polska m.in. z Bośnią i Hercegowiną oraz Irlandią Północną).
 Mecz na żywo da się zapisać w trakcie i wczytać bez zmiany przebiegu; ten sam mecz można odtworzyć.
 Mecze wyglądają bardziej jak w Ekstraklasie: mniej celnych strzałów i kartek, wyraźniejsza przewaga w posiadaniu piłki.
+Znajomość ustawienia liczy się teraz tak samo w meczu na żywo i symulowanym — także dla własnych formacji.

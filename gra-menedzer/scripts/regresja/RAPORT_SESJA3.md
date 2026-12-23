@@ -663,3 +663,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** posiadanie to tylko statystyka (nie wpływa na akcje); 3D sesji 4 porównuje pos3D z posSilnik — może wymagać ponownego dostrojenia po ich stronie.
 - **Zgodność z WSPOLNE_ZASADY:** sim = live: te same normy kartek w obu silnikach; los meczu z ziarna (P43).
 - **Commit:** commit z kodem punktu w tytule
+
+## Znajomość formacji (zgłoszenie sesji 2: chemiaMod + kluczZnajomosci)
+- **Zrobione:** chemiaMod → eksportowane chemiaSkladu(s, klubId, …) ze znajomością formacji danego klubu (wcześniej zawsze klub gracza); mecz na żywo stosuje to samo zgranie co symulowany (tylko klub gracza, AI neutralnie); meczZeScenariusza zapisuje znajomość pod kluczZnajomosci (wcześniej surowa nazwa formacji — własne ustawienia nie rosły); generatorTaktyki/modelMeczu używa tego samego wzoru
+- **Źródło:** zgłoszenie sesji 2 (P45/P47, błędy a i b)
+- **Model gry:** MODEL: wzór zgrania bez zmian (0,93–1,015, < 8 meczów = minus)
+- **Ryzyka:** mecz na żywo klubu gracza z nową formacją/świeżymi transferami lekko słabszy (jak symulowany) — pełny tester z kalibracją zielony
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

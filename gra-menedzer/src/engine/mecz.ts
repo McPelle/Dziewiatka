@@ -664,15 +664,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   }
   karaMoja += karaZaKartkiDruzyny(s, zdarzenia, dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, gosc.klubId);
 
-  // Zgranie składu (C3, tylko klub gracza): świeży transfer i nieznana formacja osłabiają, zgrana drużyna gra na 100%.
-  const chemiaMod = (linia: string[], formacja: string): number => {
-    const zs = linia.map((id) => s.zawodnicy[id]).filter(Boolean);
-    if (!zs.length) return 1;
-    const mean = zs.reduce((a, z) => a + (z.zgranie ?? 80), 0) / zs.length; // 30 (nowy) … 100 (zgrany); brak = 80
-    const fam = s.kluby[s.mojKlub]?.znajomoscFormacji?.[kluczZnajomosci(s, formacja)] ?? 12; // ile meczów (i treningów zgrania) w tej formacji
-    const famPen = fam >= 8 ? 0 : (8 - fam) * 0.004;                         // nieznane ustawienie: drobny minus
-    return Math.max(0.93, Math.min(1.015, 1 + (mean - 80) * 0.0006 - famPen));
-  };
+  // Zgranie składu (C3, tylko klub gracza): świeży transfer i nieznana formacja osłabiają — engine/mecz.chemiaSkladu (ten sam wzór na żywo).
   // Siła: mieszanka 70% wyjściowej XI + 30% składu po zmianach (świeże nogi i lepsza ławka realnie ważą).
   const sila = (sklad: string[], linia: string[], formacja: string, klubId: string) => {
     const reczne = klubId === s.mojKlub && !!s.taktyka.reczneSloty;
@@ -683,7 +675,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const bi = klubId === s.mojKlub ? bonusInstrukcji(s, linia) : { atak: 0, obrona: 0 }; // instrukcje indywidualne
     const rb = { atak: rb0.atak + bi.atak, obrona: rb0.obrona + bi.obrona };
     const lid = liderNaBoisku(s, linia) ? 1.015 : 1; // kapitan/lider — spójność drużyny
-    const chem = klubId === s.mojKlub ? chemiaMod(linia, formacja) : 1; // zgranie (tylko klub gracza — AI neutralnie)
+    const chem = klubId === s.mojKlub ? chemiaSkladu(s, klubId, linia, formacja) : 1; // zgranie (tylko klub gracza — AI neutralnie)
     // „Zawodnik na wielkie mecze": w derbach/pucharze gracze z cechą bigmecz podkręcają drużynę (~0,4% każdy).
     const big = wielkiMecz ? 1 + linia.reduce((n, id) => { const z = s.zawodnicy[id]; return n + (z?.cechy?.includes("bigmecz") ? 1 : 0) + (z ? (U(z, "wazne") - 50) / 100 : 0); }, 0) * 0.004 : 1; // + ukryte „ważne mecze”
     const mot = klubId === s.mojKlub ? 1 + (s.motywacjaMeczu ?? 0) : 1; // konferencja przedmeczowa: nakręcona / zlekceważona drużyna
@@ -1025,6 +1017,17 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
 }
 
 /** Łatka 1.17: kara zespołowa za 5+ kartek drużyny w meczu (RESA / R123 2026/27 — generatorDyscypliny/przepisy). */
+/** Zgranie składu z ustawieniem (C3): średnie zgranie zawodników i znajomość formacji WŁASNEGO klubu (< 8 meczów = minus).
+ *  Jeden wzór dla meczu symulowanego i na żywo (2.1.19: wcześniej znajomość brana zawsze z klubu gracza). */
+export function chemiaSkladu(s: StanGry, klubId: string, linia: string[], formacja: string): number {
+  const zs = linia.map((id) => s.zawodnicy[id]).filter(Boolean);
+  if (!zs.length) return 1;
+  const mean = zs.reduce((a, z) => a + (z.zgranie ?? 80), 0) / zs.length; // 30 (nowy) … 100 (zgrany); brak = 80
+  const fam = s.kluby[klubId]?.znajomoscFormacji?.[kluczZnajomosci(s, formacja)] ?? 12; // ile meczów (i treningów zgrania) w tej formacji
+  const famPen = fam >= 8 ? 0 : (8 - fam) * 0.004;                         // nieznane ustawienie: drobny minus
+  return Math.max(0.93, Math.min(1.015, 1 + (mean - 80) * 0.0006 - famPen));
+}
+
 function karaZaKartkiDruzyny(s: StanGry, zdarzenia: Zdarzenie[], klubId: string): number {
   const k = s.kluby[klubId]; if (!k) return 0;
   const kw = karaZespolowaZaKartki(k.poziom, zdarzenia.filter((e) => e.klubId === klubId && (e.typ === "zolta" || e.typ === "czerwona")).length);
@@ -1078,7 +1081,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     }
     for (const x of m.zmianyLog.filter((x) => x.klubId === zesp.klubId))
       zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
-    if (zesp.klubId === s.mojKlub) { const kl = s.kluby[zesp.klubId]; kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[zesp.formacja] = (kl.znajomoscFormacji[zesp.formacja] ?? 0) + 1; }
+    if (zesp.klubId === s.mojKlub) { const kl = s.kluby[zesp.klubId]; kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; const kz = kluczZnajomosci(s, zesp.formacja); kl.znajomoscFormacji[kz] = (kl.znajomoscFormacji[kz] ?? 0) + 1; } // 2.1.19: ten sam klucz co mecz symulowany (własne formacje)
   }
   karaMoja += karaZaKartkiDruzyny(s, zdarzenia, m.dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, m.gosc.klubId);
   for (const g of m.gole) {
