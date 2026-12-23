@@ -6,6 +6,23 @@
 3. Before submitting, every session rebases onto the latest claude/zrodla-gry (and claude/latka-next) and fixes conflicts on its side. During the stage it runs tests only for ITS area (sections/testers of the area + tsc). The full tester is run once by the coordinator, at the patch.
 4. NEVER LIMITED: the release tests at the patch stay identical 1:1 to before (bramka ×2, full tester, regression, parity, e2e, post-release test with multiplier 3 on the live site). Savings cover ONLY the duplicated runs in the sessions during the stage.
 
+## NADRZĘDNE NA ZAWSZE: GOTOWE OTWARTE NARZĘDZIA DO GRAFIKI, MECHANIKI I SILNIKA (decyzja gracza 23.12, „raz na zawsze”)
+Zasada stała: wszędzie, gdzie gotowe, otwarte narzędzie lub biblioteka daje lepszą grafikę, mechanikę lub silnik niż własny kod — używamy go. Każda sesja, zanim zacznie robić coś od zera, sprawdza, czy jest takie narzędzie (licencja MIT / Apache-2.0 / BSD / CC0 / CC-BY, bez logowania, pobranie tylko z oficjalnego źródła, bez obchodzenia limitów). Licencję i źródło każdego pliku wpisujemy do LICENCJE/MAPA. Wynik silnika meczu (zdarzenia, wynik) nigdy nie zależy od biblioteki graficznej ani fizyki. Każde wdrożenie: gałąź próbna → porównanie z N1–N14 klatka po klatce + automatyczne porównanie klatek → słaby tier ≥34 fps ZMIERZONE → zapadka jakości. Gorzej = nie wchodzi.
+Pakiet startowy 13 punktów (23.12):
+1. Wypiekanie szczegółów (high-poly → normal/AO) w Blenderze: skóra, fałdy stroju, prążek kołnierzyka — sesja 5.
+2. MPFB2 (MakeHuman dla Blendera, CC0 assety): ciała, twarze, włosy — sesja 5.
+3. Material Maker (MIT): proceduralne tkaniny — siatka koszulki, prążek, spodenki — agent 4K.
+4. Włosy jako hair cards wypiekane w Blenderze — sesja 5.
+5. Postprocessing (pmndrs/postprocessing, MIT): SMAA/TAA (krawędzie bez schodków), bloom jupiterów, SSAO, LUT kolorów TV; słaby tier: tylko FXAA — sesja 4.
+6. Poly Haven (CC0): tekstury murawy/betonu/metalu + HDRI dzień/zmierzch/noc, KTX2, rozmiar wg tieru — sesja 7.
+7. Żywe trybuny: kibice instancjonowani z teksturami animacji wierzchołków (VAT) — sesja 7.
+8. gltfpack/meshoptimizer (MIT) + KTX2 (Basis): kompresja siatek i tekstur, LOD — sesja 5.
+9. Fizyka Rapier (Apache-2.0, deterministic build, ładowanie leniwe): piłka (słupek, siatka, rotacja, efekt Magnusa) i zderzenia — tylko odwzorowanie decyzji silnika — sesja 4.
+10. Motion capture CMU (wolny do użytku) przeniesiony w Blenderze na nasz szkielet: biegi, zwody, wślizgi, cieszynki — sesja 4.
+11. IK stóp (stopy stawiane na murawie, stopa trafia w piłkę) — sesja 4.
+12. WebGPURenderer three.js z fallbackiem WebGL, obraz identyczny w obu — sesja 4 z sesją 5.
+13. Automatyczne porównanie klatek z N1–N14 (SSIM, histogram jasności/kolorów, ostrość krawędzi) jako stały test każdego zgłoszenia graficznego — agent lokalny, potem w scripts/.
+
 ## NADRZĘDNE: SESJE PRACUJĄ 24/7 — ZERO BEZCZYNNOŚCI (decyzja gracza 23.12, bezterminowo)
 - Every session 2–7 and every agent works non-stop, 24/7. Not a single idle minute, regardless of what the coordinator has handed out.
 - NEVER end a turn without the next task in hand. After a submission, immediately take the next point from your queue; don't wait for review.
