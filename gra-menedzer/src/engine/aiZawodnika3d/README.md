@@ -271,6 +271,10 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
   the-aiff.com/media/uploads/2025/09/Futsal-Laws-of-the-Game-2025-2026_EN.pdf (tekst sprawdzony pdftotext).
 - **Zawodnicy spoza `s.zawodnicy` (G6-69):** w hali zawodnicy pochodzą z protokołu futsalPlaza. Bramkarza AI rozpoznaje z flagi
   migawki `bramkarz` (rdzeń: `z.c.bramkarz`), a umiejętności bez danych przyjmują wartość 40 (model.ts `A`). Test: sekcja 199.
+- **Systemy 5×5 i AUTO:** 3-1 / 1-2-1, 4-0 (jedna linia, bez pivota), 2-2, 1-3 (miejsca MODEL). `systemHaliAuto` wybiera 3-1
+  (plaża 1-2-1), gdy jest wyraźny pivot, a 4-0, gdy go nie ma; bez profili zostaje system domyślny. Źródło: FIFA Futsal Coaching
+  Manual (FIFA GFD), rozdz. 11.3.1 „Playing systems – formations”, s. 154–155, fifatrainingcentre.com. Silnik hali nie ma asystenta
+  AUTO ani składu z cechami, więc podpięcie zależy od sceny (profil ciała w mostFP).
 - **Bramkarz sterowany przez gracza (G6-58):** gra 5 na 4 tylko wtedy, gdy gracz sam wyjdzie bramkarzem na połowę rywala. Dopóki stoi
   w bramce, drużyna gra zwykłym systemem (**MODEL**). Test: sekcja 199.
 

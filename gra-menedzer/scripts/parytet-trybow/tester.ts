@@ -5848,6 +5848,11 @@ async function sekcja199SedziowieSygnaly() {
             const ak = AI.decyzjeTicku(st, q as never).find((o) => o.id === pa[0])?.akcja as { typ?: string; technika?: string } | undefined; if (ak?.typ !== "podanie" && ak?.typ !== "prostopadle") continue; n++;
             if (ak.technika && ak.technika !== "wykop") nOk++; } }
         ok(n > 0 && nOk === n, `hala: bramkarz wprowadza piłkę ręką (Przepis 16 futsalu i plaży), na plaży bez wykopu z rąk (Przepis 12 Piłki Plażowej FIFA 2024/25) (${nOk}/${n})`); }
+      // 5×5 AUTO: system wg FIFA Futsal Coaching Manual 11.3.1 — pivot → 3-1 (plaża 1-2-1), bez pivota → 4-0 (jedna linia), bez profili — domyślny
+      { const P = (sila: number, wzrost: number) => ({ sila, wzrost }), rowni = [P(55, 178), P(56, 179), P(54, 177), P(55, 178)], zPiv = [P(55, 178), P(56, 179), P(54, 177), P(72, 190)];
+        const s40 = HZ.SYSTEMY_HALI["4-0"];
+        ok(HZ.systemHaliAuto("futsal", zPiv) === "3-1" && HZ.systemHaliAuto("plaza", zPiv) === "1-2-1" && HZ.systemHaliAuto("futsal", rowni) === "4-0" && HZ.systemHaliAuto("futsal", []) === "3-1" && s40.every((q) => q[0] === s40[0][0]) && !!HZ.SYSTEMY_HALI["1-3"],
+          "hala AUTO: system 5×5 wg FIFA Futsal Coaching Manual (pivot → 3-1, bez pivota → 4-0 w jednej linii, 1-3), bez profili — domyślny"); }
       // G6-64: bramkarz w hali na własnej połowie pod naciskiem — zagrywa, nie osłania i nie prowadzi (4 s, Przepis 12 futsalu i plaży)
       { let n = 0, nOk = 0;
         for (const dysc of ["futsal", "plaza"] as const) { const H = SD.BOISKO_HALI[dysc], b1 = mf(dysc) as unknown as { pilka: object; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[] }, k1 = b1.druzyny[0].kier;
