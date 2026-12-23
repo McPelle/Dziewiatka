@@ -556,6 +556,10 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026, pzpn.pl → Dokumenty), ustęp o strojach.
 - Regulations of the UEFA Futsal Champions League 2026/27, art. 37.01 (https://documents.uefa.com/r/Regulations-of-the-UEFA-Futsal-Champions-League-2026/27-Online).
 
+### Akustyka hali dla dźwięku meczu (2.1.20)
+- `hala3d` zapisuje `grupa.userData.akustyka` = `{ hala: { dl, sz, wys, sufitAkustyczny }, pojemnosc, nazwaHali }`: wnętrze między ścianami, wysokość pod poszycie, liczba krzesełek. Kształt jest zgodny z opcjami `startZHali(s, dom, gosc, widzow, o)` sesji 7 (11551b8b2: pogłos Sabine, echo trzepoczące). `stadionFP(...).akustyka` udostępnia to scenie meczu (futsal). Plaża nie ma akustyki hali: plener, `startZMeczu` z pogodą.
+- `sufitAkustyczny: false`, bo model budynku ma poszycie z blachy trapezowej albo dźwigary bez płyt akustycznych.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

@@ -895,3 +895,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Regulamin Strojów Meczowych Futsal Ekstraklasy nie jest opublikowany. Przekazanie opcji do postaci robi scena sesji 4 (zgłoszone).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Akustyka prawdziwej hali dla dźwięku meczu futsalu (startZHali sesji 7, KONTROLA 118)
+- **Zrobione:** hala3d.userData.akustyka i StadionFP.akustyka w kształcie opcji startZHali; kontrola w sekcji 100 (hala 40 × 20: wnętrze 49 × 46,1 × 13,5 m, 1389 miejsc).
+- **Źródło:** akustyka: sesja 7 (Sabine, Everest).
+- **Model gry:** brak sufitu akustycznego (zgodnie z modelem budynku).
+- **Ryzyka:** Wywołanie startZHali przy montażu MeczGrany3D (sesja 4) — kod obu sesji nie jest jeszcze na mojej gałęzi.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

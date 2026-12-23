@@ -3744,6 +3744,10 @@ async function sekcja100HalaSesja3() {
       && p.stroj.obuwie === "boso" && !p.stroj.getry && !p.stroj.ochraniacze && p.stroj.opaskiStop && p.stroj.bramkarz.czapka && [f, p].every((x) => x.stroj.koszulkaZRekawem && x.stroj.kapitan === "opaska" && x.stroj.numery.od === 1 && x.stroj.numery.do === 99 && !x.stroj.bizuteria)
       && pf.modelPostaci?.korki === "IC" && !pf.modelPostaci?.boso && pp.modelPostaci?.boso === true && !pp.modelPostaci?.korki,
       "stroje wg Przepisu 4: futsal — getry, ochraniacze, obuwie halowe (model: korki IC); plaża — boso, bez getrów i ochraniaczy, opaski stóp dozwolone (model: boso); numery 1–99, opaska kapitana, bez biżuterii"); }
+    { const H3 = await import("../../src/ui/futsalPlaza/hala3d"); const h = H3.zbudujHale({ nazwa: "Hala Sportowa", dl: 40, szer: 20, pojemnosc: 1500 }, false); const ak = h.grupa.userData.akustyka;
+      const kodSt = czytaj("src/ui/futsalPlaza/stadionFP.ts");
+      ok(!!ak && ak.hala.dl > 40 && ak.hala.sz > 20 && ak.hala.wys >= 7 && ak.hala.wys <= 20 && ak.pojemnosc === h.miejsca && /akustyka: o\.dysc === "futsal" \? sub\?\.userData\.akustyka : undefined/.test(kodSt),
+        `akustyka z prawdziwej hali dla startZHali (sesja 7): wnętrze ${ak?.hala.dl} × ${ak?.hala.sz} × ${ak?.hala.wys} m, ${ak?.pojemnosc} miejsc; plaża — plener (bez akustyki hali)`); }
   { // H6 (2.1.19): Ekstraklasa plażowa 2026 — prawdziwe kluby (kpzpn.pl, 18.08.2026), los ligi bez zmian
     const K = await import("../../src/engine/futsalPlaza/kluby2026"); const FL = await import("../../src/engine/futsalPlaza/liga"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = FL.ligaFP(s, "pEkstra", 2026, undefined);
     const nazwy = L.druzyny.map((d: any) => d.nazwa); const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L27 = FL.ligaFP(s2, "pEkstra", 2027, undefined);

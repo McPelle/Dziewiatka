@@ -11,6 +11,7 @@ export interface StadionFP {
   /** tablica wyników: skróty, wynik, minuta (futsal — zegar 20:00 w dół; plaża — 12:00 tercji) */ tablica: (dom: string, gosc: string, gd: number, gg: number, min: number, okres?: number) => void;
   /** mgiełka areny (scene.fog) i cienie słońca — do ustawienia przez scenę meczu */ mgla?: { kolor: number; blisko: number; daleko: number }; cienie: boolean;
   /** wymiary pola gry (Przepis 1) */ boisko: { dl: number; szer: number; dysc: "futsal" | "plaza" };
+  /** 2.1.20: futsal — opcje startZHali (sesja 7: pogłos Sabine z prawdziwej hali): wymiary wnętrza, pojemność, nazwa; plaża — brak (plener, startZMeczu z pogodą) */ akustyka?: { hala: { dl: number; sz: number; wys: number; sufitAkustyczny: boolean }; pojemnosc: number; nazwaHali: string };
   /** futsal: klip gestu sędziego dla wpisu relacji (sesja 4: gestStudia(p, klip)) — odliczanie 4 s przy wznowieniu, time-out „T” */ gestSedziego: (wpis: string) => "futsalOdliczanie" | "futsalCzas" | undefined;
 }
 export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
@@ -22,7 +23,7 @@ export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
   const ledy = sub?.userData.ledy as { aktualizuj: (dt: number) => void } | undefined; let tPop = -1; // bandy LED (sesja 7) — rotacja reklam
   return { grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, aktualizuj: (t, e) => { emocje(e); if (tPop >= 0) ledy?.aktualizuj(Math.min(0.1, Math.max(0, t - tPop))); tPop = t; },
     tablica: (d, g, a, b, min, k) => { const pozost = Math.max(0, lim - (min % lim)); rysuj?.(d, g, a, b, `${String(Math.floor(pozost)).padStart(2, "0")}:00`, k ?? 1 + Math.floor(min / lim)); },
-    mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc },
+    mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc }, akustyka: o.dysc === "futsal" ? sub?.userData.akustyka : undefined,
     gestSedziego: (wpis) => { if (o.dysc !== "futsal") return undefined; const z = zdarzenieSedziegoFP(wpis); return z ? GESTY_SEDZIEGO_FP[z] : undefined; } };
 }
 
