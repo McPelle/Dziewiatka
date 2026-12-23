@@ -16,7 +16,8 @@ export const WZORCE_MECZ: Wzorzec[] = [
   { klucz: "faule", nazwa: "faule / mecz", wartosc: 24.0, tol: 5, zrodlo: "EK" },
   { klucz: "rozne", nazwa: "rzuty rożne / mecz", wartosc: 10.0, tol: 2.5, zrodlo: "EK" },
   { klucz: "spalone", nazwa: "spalone / mecz", wartosc: 3.0, tol: 1.5, zrodlo: "EK" },
-  { klucz: "zolte", nazwa: "żółte kartki / mecz", wartosc: 3.84, tol: 1.0, zrodlo: "EK" },
+  // jedna norma kartek dla laboratoriów sesji 4 i 6: ostatni pełny sezon 2025/26, ekstraklasa.org/statystyki (ustalenie z sesją 6)
+  { klucz: "zolte", nazwa: "żółte kartki / mecz", wartosc: 3.97, tol: 1.0, zrodlo: "EK 2025/26" },
   { klucz: "czerwone", nazwa: "czerwone kartki / mecz", wartosc: 0.17, tol: 0.12, zrodlo: "EK" },
   { klucz: "karne", nazwa: "rzuty karne / mecz", wartosc: 0.31, tol: 0.15, zrodlo: "EK" },
   { klucz: "posiadanie60", nazwa: "mecze z posiadaniem > 60% jednej drużyny [%]", wartosc: 56, tol: 25, zrodlo: "FIFA" },

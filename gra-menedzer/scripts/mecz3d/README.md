@@ -20,6 +20,7 @@ albo murawa wyjdzie poza normy FIFA.
 | klucz | wzorzec | źródło |
 |---|---|---|
 | gole, strzały, celne, podania, celność, faule, rożne, spalone, kartki, karne | Ekstraklasa 2024/25 (306 meczów) | **[EK]** https://www.ekstraklasa.org/statystyki/?tab=team&season=2024-2025 (sumy drużyn ÷ mecze, przeliczone z danych oficjalnych) |
+| żółte kartki (od 23.12) | Ekstraklasa 2025/26 — ostatni pełny sezon, jedna norma z laboratorium sesji 6 | **[EK 2025/26]** https://www.ekstraklasa.org/statystyki/?tab=team&season=2025-2026 — 3,97 / mecz |
 | mecze z posiadaniem > 60%, dystans zawodnika, sprinty, prędkość maks. | MŚ 2022 (64 mecze, dane TRACAB) | **[FIFA]** https://www.fifatrainingcentre.com/en/fwc2022/post-match-summaries/post-match-summary-reports.php (przeliczone z raportów pomeczowych) |
 | dystans > 20 km/h | MŚ 2022: 9001 m na drużynę bez bramkarza → ok. 900 m na zawodnika | **[FIFA-F]** https://fifatrainingcentre.com/en/fwc2022/physical-analysis/what-distances-did-teams-cover.php |
 | najwyższa prędkość ≤ 37,6 km/h | LM 2023/24 (Adeyemi) | raport techniczny UEFA LM 2023/24 |

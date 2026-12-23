@@ -81,6 +81,8 @@ export class Odgrywacz {
   readonly aktywni = new Set<string>();
   readonly zeszli: Cialo[] = [];
   t = 0; czasMinuty = 0;
+  /** od kiedy obecna strona ma piłkę [s] (przejścia: kontratak / kontrpressing — AI sesji 6) */ posiadanieOd = 0;
+  private ostSdPop: Strona | null = null;
   /** czas posiadania [s] wg drużyny (piłka w grze) i czas piłki w grze */
   posiadanie: [number, number] = [0, 0]; wGrze = 0;
   /** sterowany zawodnik i wejście z joysticka (kierunek × siła 0..1) — AI go nie rusza */
@@ -233,6 +235,7 @@ export class Odgrywacz {
       else if (c && this.przy !== c.id && !this.lotDo(c.id)) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
     }
     this.akcjeWToku(dt);
+    if (this.ostSd !== this.ostSdPop) { this.ostSdPop = this.ostSd; this.posiadanieOd = this.t; }
     for (const c of this.ciala.values()) krokCiala(c, dt);
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const dx = p[0] - c.p[0], dz = p[1] - c.p[1], n = Math.sqrt(dx * dx + dz * dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, Math.min(1, 6 * dt)); } }
     for (const s of kolizje([...this.ciala.values()], dt)) if (s.dv > 2.2) this.zd({ typ: "starcie", kto: s.wygral });
@@ -444,7 +447,7 @@ export class Odgrywacz {
       if (z.r === "prowadz") za += 1.2;
     }
     const mig = {
-      t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd,
+      t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd, posiadanieOd: this.posiadanieOd,
       pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)) } : undefined },
       druzyny: this.druzyny.map((d) => ({ klubId: "", kier: d.kier, formacja: "", nastawienie: "zrownowazone" as const,
         zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], kondycja: Math.round(100 * (1 - z.c.zmecz)), ...(z.c.id === this.sterowany ? { sterowany: true } : {}) })) })) as unknown as import("./hakAI").MigawkaSwiata["druzyny"],

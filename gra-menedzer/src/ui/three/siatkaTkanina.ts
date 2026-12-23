@@ -215,7 +215,7 @@ export function materialLinek(): THREE.MeshBasicMaterial {
         // Gra B N2 @0:24), bez regularnej kratki; ostry kąt patrzenia (fałdy worka, boki) — gęściej
         "float kat = 1.0 - abs(dot(normalize(vNs), normalize(vVs)));",
         "float dal = smoothstep(18.0, 40.0, length(vVs));",
-        "float welon = 0.11 + 0.22 * kat * kat;",
+        "float welon = 0.075 + 0.255 * kat * kat;",
         "diffuseColor.a = mix(min(1.0, diffuseColor.a * (0.8 + 2.6 * kat * kat)), welon, dal);",
         "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.81, 0.80), dal);",
         "  #include <opaque_fragment>"].join("\n"));
