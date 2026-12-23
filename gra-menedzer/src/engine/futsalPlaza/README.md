@@ -558,7 +558,7 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 
 ### Akustyka hali dla dźwięku meczu (2.1.20)
 - `hala3d` zapisuje `grupa.userData.akustyka` = `{ hala: { dl, sz, wys, sufitAkustyczny }, pojemnosc, nazwaHali }`: wnętrze między ścianami, wysokość pod poszycie, liczba krzesełek. Kształt jest zgodny z opcjami `startZHali(s, dom, gosc, widzow, o)` sesji 7 (11551b8b2: pogłos Sabine, echo trzepoczące). `stadionFP(...).akustyka` udostępnia to scenie meczu (futsal). Plaża nie ma akustyki hali: plener, `startZMeczu` z pogodą.
-- `sufitAkustyczny: false`, bo model budynku ma poszycie z blachy trapezowej albo dźwigary bez płyt akustycznych.
+- `sufitAkustyczny` pominięty: model budynku nie opisuje sufitu, więc dźwięk sesji 7 liczy typowy sufit hali (MODEL).
 
 ### Mecz w nowej scenie 3D (2.1.20)
 - `ui/futsalPlaza/scenaMeczuFP.ts` → `scenaMeczuFP(s, L, kol, m, obiekt, nazwy)` = `{ hala, dyscyplina }` dla `MeczGrany3D` (sesja 4, `mecz3d/mostFP`). `hala` to źródło minut z `minutaFP`: gole w minutach relacji, faule akumulowane, czerwona kartka; składy `skladZastepczyFP`, numery 1–5 (bramkarz „1”). `dyscyplina` to `profilDyscypliny3d` z obiektem gospodarza (`obiektDruzyny` → `stadionFP`).
