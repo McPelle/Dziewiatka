@@ -185,6 +185,8 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 * **Ekran startowy (menu główne):** sylwetka piłkarza w grafice nagłówka złożona z kanciastych prostokątów (tułów, ręce, nogi) —
   niezgodne z D5 (zero kanciastych / zastępczych kształtów). Właściciel ekranu startowego / grafiki menu — do przekazania przez sesję główną.
 
+* **(23.12) wydanie, ekran startowy (iPhone 390 i 1600 px, bez błędów strony/konsoli):** budynki wokół stadionu w nagłówku 3D to ciemne
+  prostopadłościany (D5 — kanciaste kształty). Właściciel otoczenia stadionu: sesja 7.
 * **(23.12, obszar D) generatorSedziow:** ten sam mecz i to samo ziarno → inne nazwiska sędziów w świecie kariery menedżera (`nowaGra`)
   i zawodnika (`swiatDlaKreatora`) — różni się `kadraSedziow`. Reguły składu są te same (parytet 197 porównuje role, nie nazwiska).
 * **(23.12) obsada vs silnik:** `obsadaNaMecz` może ustawić `spoleczni = true` przy braku wolnych asystentów (obsada.ts ok. l. 268), gdy silnik
