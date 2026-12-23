@@ -29,7 +29,8 @@ export interface Punkt { x: number; y: number }
 export type ZadanieGracza = "pozycja" | "pressing" | "kryje" | "asekuracja" | "wykonawca" | "mur" | "zaslona" | "naGlowki" | "slupek"
   | "strefa" | "kontra" | "bramka" | "bieg";
 export interface StalyFragment {
-  rodzaj: "rozny" | "wolny" | "karny" | "aut";
+  /** „dfksaf” — tylko futsal: rzut wolny bezpośredni od 6. faulu akumulowanego (Futsal Laws 2025/26, Przepis 13, s. 96) */
+  rodzaj: "rozny" | "wolny" | "karny" | "aut" | "dfksaf" | "rzutOdBramki";
   /** czy ta drużyna wykonuje */ atakujemy: boolean;
   /** miejsce piłki w ramce TEJ drużyny */ miejsce: Punkt;
 }
@@ -242,6 +243,32 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       ustaw(z.id, { x: sf.atakujemy ? Math.min(xPola, xPunktu - minX) : Math.max(xPola, xPunktu + minX), y }, "pozycja");
     });
     if (!sf.atakujemy) { const br = zaw.find((z) => z.slot === "BR"); if (br) br.cel = { x: 0, y: srodek }; } // bramkarz na linii (Przepis 14.1)
+  } else if (sf.rodzaj === "rzutOdBramki") {
+    // Przepis 16 (IFAB): przeciwnicy poza polem karnym, dopóki piłka nie jest w grze (kopnięta i wyraźnie w ruchu); koledzy mogą
+    // stać w polu karnym. Wariant: krótko (stoperzy rozchodzą się do narożników pola karnego, defensywny pomocnik schodzi) albo
+    // długo (drużyna wychodzi, napastnicy przy linii środkowej) — z instrukcji „wznowienie”; „mieszane”: długo, gdy rywal pressuje wysoko.
+    const t = taktykaKlubu(s, q.klubId), tR = taktykaKlubu(s, q.rywalId);
+    const wz = t.wznowienie ?? (t.rozegranie === "krotkie" ? "krotko" : t.rozegranie === "dlugie" || t.rozegranie === "bezposrednie" ? "dlugo" : "mieszane");
+    if (sf.atakujemy) {
+      const br = zaw.find((z) => z.slot === "BR"); if (br) { br.cel = { x: M.x, y: M.y }; br.zadanie = "wykonawca"; w.sfg.wykonawca = br.id; }
+      const dlugo = wz === "dlugo" || (wz === "mieszane" && tR.pressing === "wysoki");
+      w.sfg.wariant = dlugo ? "dlugo" : "krotko";
+      const pole = zaw.filter((z) => z.slot !== "BR").sort((a, b) => a.cel.x - b.cel.x || (a.id < b.id ? -1 : 1));
+      if (dlugo) pole.forEach((z) => { z.cel = { x: zakres(z.cel.x + 12, 18, B.dl / 2 + 4), y: z.cel.y }; });
+      else {
+        const [s1, s2, dp] = pole; const pkSz = pk.szerPolaKarnego / 2;
+        if (s1 && s2) { const lewy = s1.cel.y < s2.cel.y ? s1 : s2, prawy = lewy === s1 ? s2 : s1; lewy.cel = { x: 4, y: srodek - pkSz + 1 }; prawy.cel = { x: 4, y: srodek + pkSz - 1 }; }
+        if (dp) dp.cel = { x: pk.poleKarne.glebokosc + 3, y: srodek };
+      }
+    } else {
+      const xMax = gl - pk.poleKarne.glebokosc - 0.5, pkSz = pk.szerPolaKarnego / 2;
+      w.sfg.wariant = t.pressing === "wysoki" ? "pressing" : "blok";
+      for (const z of zaw) {
+        if (z.slot === "BR") continue;
+        if (t.pressing !== "wysoki") z.cel = { x: Math.min(z.cel.x, gl - 35), y: z.cel.y }; // średni blok: rywal rozgrywa, my czekamy
+        if (z.cel.x > xMax && Math.abs(z.cel.y - srodek) < pkSz + 0.5) z.cel = { x: xMax, y: z.cel.y };
+      }
+    }
   } else if (sf.rodzaj === "aut") {
     if (sf.atakujemy) {
       const wyk = plan.sfg.auty.wykonawca && zaw.some((z) => z.id === plan.sfg.auty.wykonawca) ? plan.sfg.auty.wykonawca : wolni().filter((z) => z.slot !== "BR").sort((a, b) => odl(a.cel, M) - odl(b.cel, M))[0]?.id;

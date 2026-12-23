@@ -26,6 +26,17 @@ export const SYSTEMY_HALI: Record<string, [number, number, number][]> = {
   "2-2": [[0.3, 0.18, 0.3], [0.3, 0.18, 0.7], [0.68, 0.42, 0.3], [0.68, 0.42, 0.7]],
 };
 export const SYSTEM_DOMYSLNY = { futsal: "3-1", plaza: "1-2-1" } as const;
+/** 5 na 4 (lotny bramkarz): [0] bramkarz na szczycie „U” (na połowie rywala — Przepis 12: bramkarz z piłką na własnej połowie
+ *  najwyżej 4 s i bez ponownego dotknięcia po podaniu od kolegi), dwóch szeroko, dwóch wysoko przy słupkach. MODEL GRY. */
+export const SYSTEM_5NA4: [number, number, number][] = [[0.6, 0.6, 0.5], [0.7, 0.7, 0.12], [0.7, 0.7, 0.88], [0.86, 0.86, 0.3], [0.86, 0.86, 0.7]];
+
+/** Kiedy trener wycofuje bramkarza (gra 5 na 4) — futsal. Przegrywając 1–2 golami w ostatnich 5 min, 3+ golami w ostatnich 8 min
+ *  (MODEL progów; dane: FIFA TSG, Futsal World Cup 2024 — 4,2% akcji 5 na 4 kończy się golem, 6,5% golem straconym, liczba akcji
+ *  +38,1% względem 2021; Méndez-Domínguez i in. 2021, Apunts: 582 gole z 11 446 sytuacji z lotnym bramkarzem w lidze hiszpańskiej). */
+export function uzyjLotnegoBramkarza(min: number, dlMeczu: number, roznica: number): boolean {
+  const zostalo = dlMeczu - min;
+  return roznica < 0 && ((roznica >= -2 && zostalo <= 5) || (roznica <= -3 && zostalo <= 8));
+}
 
 const kl = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
@@ -37,7 +48,9 @@ export function intencjaHali(dysc: "futsal" | "plaza", d: { klubId: string; form
   const dy = (pil[1] - sz / 2) * 0.35, dx = (pil[0] - dl / 2) * 0.25;
   const br = zaw.find((z) => z.bramkarz); const pole = zaw.filter((z) => z !== br);
   // przydział: kolejność wg pozycji wzdłuż i w poprzek (deterministycznie) → najbliższy slot
-  const sloty = sys.map(([xa, xo, y]) => [kl((atak ? xa : xo) * dl + dx, 2, dl - 2), kl(y * sz + dy, 1.5, sz - 1.5)] as V2);
+  // gra 5 na 4 z lotnym bramkarzem (przy posiadaniu): czterech z pola w „U” wokół bloku rywala, bramkarz jako piąty na szczycie U
+  const sysPole = lotny && atak ? SYSTEM_5NA4.slice(1) : sys;
+  const sloty = sysPole.map(([xa, xo, y]) => [kl((atak ? xa : xo) * dl + dx, 2, dl - 2), kl(y * sz + dy, 1.5, sz - 1.5)] as V2);
   const wolne = new Set(sloty.map((_, i) => i)); const przyp = new Map<string, V2>();
   for (const z of [...pole].sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || (a.id < b.id ? -1 : 1))) {
     let bi = -1, bd = 1e9; for (const i of wolne) { const s0 = sloty[i]; const dd = Math.hypot(s0[0] - z.p[0], s0[1] - z.p[1]); if (dd < bd) { bd = dd; bi = i; } }
@@ -46,7 +59,7 @@ export function intencjaHali(dysc: "futsal" | "plaza", d: { klubId: string; form
   const naj = !atak ? [...pole].sort((a, b) => Math.hypot(a.p[0] - pil[0], a.p[1] - pil[1]) - Math.hypot(b.p[0] - pil[0], b.p[1] - pil[1]))[0]?.id : undefined;
   const zawodnicy: ZawodnikIntencja[] = zaw.map((z) => {
     if (z === br) {
-      const c: V2 = lotny ? [dl * 0.55, sz / 2] : [1, sz / 2];
+      const c: V2 = lotny ? [kl(SYSTEM_5NA4[0][0] * dl + dx, dl / 2 + 1, dl - 2), kl(sz / 2 + dy * 0.5, 2, sz - 2)] : [1, sz / 2]; // lotny: zawsze na połowie rywala
       return { id: z.id, slot: "BR", slotSiatki: "BR", instrukcje: [], cel: { x: c[0], y: c[1] }, zadanie: lotny ? "pozycja" : "bramka" } as ZawodnikIntencja;
     }
     const c = przyp.get(z.id) ?? z.p;
@@ -82,6 +95,18 @@ function ustawSfgHali(dysc: "futsal" | "plaza", sf: StalyFragment, zaw: Zawodnik
     const xp = sf.atakujemy ? dl - H.karny : H.karny, kierunek = sf.atakujemy ? -1 : 1;
     const x = sf.atakujemy ? Math.min(xp - R5, dl - H.poleKarne - 0.5) : Math.max(xp + R5, H.poleKarne + 0.5);
     pole.forEach((z, i) => ustaw(z, [x + kierunek * (i % 2) * 2, wachlarz(0, pole.length, i)[1]], "pozycja"));
+    return;
+  }
+  if (sf.rodzaj === "dfksaf") {
+    // DFKSAF (futsal, Przepis 13 s. 96): bez muru; pozostali (poza wykonawcą i bramkarzem broniących) na boisku, ≥ 5 m od piłki,
+    // za piłką (dalej od bramki broniących niż linia piłki) i poza polem karnym; bramkarz broniących ≥ 5 m od piłki (decyzja bramkarza)
+    const xb = sf.atakujemy ? M[0] : M[0], zaPilka = (x: number) => sf.atakujemy ? Math.min(x, xb - 0.5, dl - H.poleKarne - 0.5) : Math.max(x, xb + 0.5, H.poleKarne + 0.5);
+    pole.forEach((z, i) => ustaw(z, [zaPilka(sf.atakujemy ? xb - R5 - (i % 2) * 2 : xb + R5 + (i % 2) * 2), wachlarz(0, pole.length, i)[1]], "pozycja"));
+    return;
+  }
+  if (sf.rodzaj === "rzutOdBramki") {
+    // wprowadzenie piłki przez bramkarza (futsal: goal clearance ręką, Przepis 16; plaża: Przepis 16) — przeciwnicy poza polem karnym
+    if (!sf.atakujemy) for (const z of pole) if (z.cel.x > dl - H.poleKarne - 0.5 && Math.abs(z.cel.y - sz / 2) < H.szerPolaKarnego / 2 + 0.5) ustaw(z, [dl - H.poleKarne - 0.5, z.cel.y]);
     return;
   }
   if (sf.rodzaj === "rozny") {

@@ -307,6 +307,49 @@ Lab 40 meczów z polem: dystans 10,81 km, > 20 km/h 989 m, sprinty 50,1, gole 3,
   
   Parytet 199 ma +3 kontrole (10/10 sytuacji). Luka: DFKSAF — brak rodzaju w migawce.
 
+## Rozegranie bramkarza w AI sesji 6 (prośba sesji 4)
+
+Sesja 4 (e4b8bb7b8) przekazuje decyzję nosiciela do rdzenia. Moje AI dawało bramkarzowi tylko krótkie podania. Powody:
+- przy podaniu „ktokolwiek” celowało w odbiorcę z sekwencji;
+- przy wolnym wyborze bramkarz prowadził piłkę (227 z 773 decyzji).
+
+Zmiany:
+- bramkarz bez prowadzenia i dryblingu;
+- swobodny wybór przy kto = „?”;
+- premia za długie podanie do przodu 0,026 × styl.
+
+Lab sesji 4, 40 meczów, `DLUGIE_BRAMKARZA` = 0:
+- podania bramkarza ≥ 32 m: 45,1% (norma 47 ± 5);
+- podania 970, celność 82,3%, gole 3,02;
+- dystans 10,08 km, > 20 km/h 756 m, sprinty 44,1;
+- parytet 3D = silnik.
+
+Parytet 191 ma +1 kontrolę. Sesja 4 może usunąć stałą. Bez tego oba mechanizmy się sumują.
+
+## Klipy sygnałów sędziów (studio ruchu sesji 4)
+
+`sedziaAut`, `asystentFaul` i `technicznyTablica` działają już bez zastępczych. Futsalowe sygnały mają nazwy z GLB: `futsalOdliczanie`, `futsalCzas`.
+
+Luki:
+- `asystentWrzut`: studio ma tylko warianty L/P, a renderer nie dobiera wariantu, więc do tego czasu klip zastępczy `asystentChoragiewka`;
+- piąty faul akumulowany: grafika „Fifth accumulated foul” w *Futsal Laws of the Game 2025/26*, Practical Guidelines, Signalling, s. 127 — jedna ręka wyprostowana wysoko nad głową, lekko w bok, otwarta dłoń z rozłożonymi pięcioma palcami, druga ręka wzdłuż ciała;
+- tekst s. 165 („Assistant referee signals (mandatory)”): asystenci (trzeci sędzia i mierzący czas) „must give the signals for a team’s fifth accumulated foul … indicating with their arms the bench of the team that has committed its fifth accumulated foul”;
+- faul akumulowany po korzyści (sygnał do mierzącego czas i trzeciego sędziego, gdy piłka wyjdzie z gry): s. 129. Kroki I–II: przedramiona poziomo jedno nad drugim przed klatką, ruch na zmianę w górę i w dół (oba warianty). Krok III: jedna ręka w górze z wyprostowanym palcem wskazującym, druga poziomo w bok, w stronę faulującej drużyny (dwa warianty lustrzane).
+
+## Kolejka (7)–(11)
+
+- **(7) DFKSAF:** rodzaj `dfksaf` w `PrzepisMigawki` i `StalyFragment`; ustawienie wg Przepisu 13 s. 96 (bez muru, 5 m, za piłką, poza polem karnym). W 11-os. traktowany jak wolny. Do sesji 4: podawać rodzaj w migawce hali.
+- **(8) Lotny bramkarz:** „U” 5 na 4 na połowie rywala, sprint do bramki po stracie, decyzja `uzyjLotnegoBramkarza` (MODEL; FIFA TSG 2024: 4,2% / 6,5%).
+- **(9) Plaża:** przewrotka i wolej (`technika`), podania górą na piasku (FIFA TSG 2024: 245 przewrotek w 16 meczach). N1–N14 nie pokazują plaży.
+- **(10) Rzut od bramki:** Przepis 16, krótko albo długo z instrukcji „wznowienie” (wrzut z Przepisem 15.2 był już wcześniej).
+- **(11) Bramkarz sam na sam:** skraca kąt (4,2 m przy piłce 12 m), gotowość przed strzałem, wyjście do wypuszczonej piłki.
+
+Lab sesji 4 (40 meczów, `DLUGIE_BRAMKARZA` = 0):
+- gole 3,02, podania 970, celność 82,2%, faule 26,5, spalone 3,3;
+- dystans 10,07 km, > 20 km/h 753 m, sprinty 43,7;
+- podania bramkarza ≥ 32 m 44,4%;
+- parytet 3D = silnik.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

@@ -21,8 +21,8 @@ export const KLIPY_STUDIA = new Set<KlipSedziego>([
 /** Sygnały bez klipu w studiu (luki zgłoszone sesji 4) → klip zastępczy z najbliższą pozą. */
 export const ZASTEPCZE: Partial<Record<KlipSedziego, KlipSedziego>> = {
   asystentWrzut: "asystentChoragiewka",  // IFAB Law 6 „Throw-in”: chorągiewka skośnie w górę w kierunku ataku (studio: tylko L/P)
-  sedziaPiatyFaul: "sedziaPosredni",     // futsal: ręka w górze, otwarta dłoń („Fifth accumulated foul”)
-  sedziaFaulAkumulowany: "sedziaPosredni", // futsal: po korzyści — ręce skrzyżowane przy pasie, potem wskazanie (kroki I–III)
+  sedziaPiatyFaul: "sedziaPosredni",     // futsal s. 127: ręka wysoko nad głową, otwarta dłoń, 5 palców („Fifth accumulated foul”)
+  sedziaFaulAkumulowany: "sedziaPosredni", // futsal s. 129: przedramiona poziomo jedno nad drugim, ruch góra–dół; potem palec w górę i ręka w bok (kroki I–III)
 };
 export const zastepczy = (k: KlipSedziego): KlipSedziego | undefined => (KLIPY_STUDIA.has(k) ? undefined : ZASTEPCZE[k]);
 

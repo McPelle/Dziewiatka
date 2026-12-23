@@ -22,7 +22,8 @@ export interface WymogSilnika {
   kto?: string; doKogo?: string;
   /** za ile sekund ma nastąpić */ za: number;
 }
-export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie"; sd: 0 | 1; miejsce: V2 }
+/** rodzaj „dfksaf” — futsal: rzut wolny od 6. faulu akumulowanego (z punktu 10 m albo z miejsca faulu), bez muru */
+export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie" | "dfksaf"; sd: 0 | 1; miejsce: V2 }
 export interface MigawkaSwiata {
   t: number; min: number; polowa: number;
   /** klucz deterministyczny (np. mecz|połowa|minuta) — szum decyzji z hasza, bez Math.random */ ziarno: string;
@@ -48,6 +49,7 @@ export interface AkcjaZPilka {
   typ: RodzajAkcjiZPilka; cel: V2; doKogo?: string;
   /** 0–1 (siła kopnięcia względem maksimum zawodnika) */ sila: number;
   tor: "ziemia" | "lob" | "gora";
+  /** technika strzału (klip studia sesji 4: strzalPrzewrotka, strzalWolej); brak = zwykły strzał */ technika?: "przewrotka" | "wolej";
   /** szansa powodzenia (podanie, drybling) albo xG (strzał) wg modelu */ p: number;
   uzytecznosc: number;
 }

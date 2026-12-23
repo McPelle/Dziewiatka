@@ -3987,6 +3987,32 @@ async function sekcja199SedziowieSygnaly() {
       }
     }
     ok(odl5 === n5, `SFG 5 na 5: rywale wykonującego ≥ 5 m od piłki — wolny, rożny, wprowadzenie, karny (Przepisy 13, 15, 17; ${odl5}/${n5})`);
+    { const H = SD.BOISKO_HALI.futsal, L2 = H.dl / 2, b0 = mf("futsal") as unknown as { pilka: object; druzyny: { kier: number }[] }, k0 = b0.druzyny[0].kier, M: [number, number] = [k0 * (L2 - H.karny10), 0];
+      const o = AI.decyzjeTicku(st, { ...b0, pilka: { ...b0.pilka, p: [M[0], M[1], 0] }, przepis: { rodzaj: "dfksaf", sd: 0, miejsce: M } } as never).filter((q) => q.id !== pa[3] && q.id !== pa[0] && q.id !== pb[0]);
+      ok(o.length === 7 && o.every((q) => Math.hypot(q.ruch.cel[0] - M[0], q.ruch.cel[1] - M[1]) >= 4.99 && k0 * q.ruch.cel[0] <= k0 * M[0] + 1e-6 && k0 * q.ruch.cel[0] <= L2 - H.poleKarne + 1e-6),
+        "DFKSAF (futsal, Przepis 13 s. 96): bez muru — wszyscy poza wykonawcą i bramkarzami ≥ 5 m od piłki, za piłką i poza polem karnym"); }
+    { // lotny bramkarz (gra 5 na 4) — futsal
+      const b0 = mf("futsal", true) as unknown as { druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[]; posiada: number; pilka: { wlasciciel?: string } }, k0 = b0.druzyny[0].kier;
+      const o = AI.decyzjeTicku(st, b0 as never), nasi = new Set(b0.druzyny[0].zawodnicy.map((z) => z.id));
+      const cele = o.filter((q) => nasi.has(q.id) && q.id !== b0.pilka.wlasciciel);
+      const strata = { ...b0, posiada: 1, pilka: { ...b0.pilka, wlasciciel: pb[2] }, druzyny: b0.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[0] ? { ...z, p: [k0 * 4, 0] as [number, number] } : z) } : d) };
+      delete (strata as { lotnyBramkarz?: number }).lotnyBramkarz;
+      const gkW = AI.decyzjeTicku(st, strata as never).find((q) => q.id === pa[0])!;
+      ok(cele.every((q) => k0 * q.ruch.cel[0] > 0) && k0 * o.find((q) => q.id === pa[0])!.ruch.cel[0] >= 1 && gkW.ruch.v > 6 && k0 * gkW.ruch.cel[0] < -15,
+        "lotny bramkarz (5 na 4): cała piątka na połowie rywala, bramkarz na szczycie „U” poza własną połową (Przepis 12: 4 s / ponowne dotknięcie); po stracie bramkarz sprintem do bramki");
+      ok(HZ.uzyjLotnegoBramkarza(36, 40, -1) && HZ.uzyjLotnegoBramkarza(33, 40, -3) && !HZ.uzyjLotnegoBramkarza(30, 40, -1) && !HZ.uzyjLotnegoBramkarza(38, 40, 0) && !HZ.uzyjLotnegoBramkarza(38, 40, 1),
+        "decyzja trenera: 5 na 4 przy porażce 1–2 golami w ostatnich 5 min, 3+ golami w ostatnich 8 min (MODEL; FIFA TSG 2024: 4,2% / 6,5%)");
+    }
+    { // plaża: przewrotka z piłki w powietrzu (zawodnik tyłem do bramki), podania górą na piasku; 11-os. przy piłce na ziemi — zwykły strzał
+      const b0 = mf("plaza") as unknown as { pilka: { p: number[] }; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number]; v: [number, number] }[] }[] }, k0 = b0.druzyny[0].kier;
+      const wPow = { ...b0, pilka: { ...b0.pilka, p: [b0.pilka.p[0], b0.pilka.p[1], 1.5] }, druzyny: b0.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[3] ? { ...z, v: [-k0 * 2, 0] as [number, number] } : z) } : d), wymog: { typ: "strzal", kto: pa[3], za: 0.2 } };
+      const a = AI.decyzjeTicku(st, wPow as never).find((q) => q.id === pa[3])?.akcja as { typ?: string; technika?: string } | undefined;
+      const naZiemi = AI.decyzjeTicku(st, { ...b0, wymog: { typ: "strzal", kto: pa[3], za: 0.2 } } as never).find((q) => q.id === pa[3])?.akcja as { typ?: string; technika?: string } | undefined;
+      const pod = AI.decyzjeTicku(st, b0 as never).find((q) => q.id === pa[3])?.akcja as { typ?: string; tor?: string; cel?: [number, number] } | undefined;
+      const dPod = pod?.cel ? Math.hypot(pod.cel[0] - 6, pod.cel[1] - 2) : 0;
+      ok(a?.typ === "strzal" && a.technika === "przewrotka" && naZiemi?.typ === "strzal" && !naZiemi.technika && (pod?.typ !== "podanie" || dPod <= 8 || pod.tor !== "ziemia"),
+        "plaża: przewrotka z piłki w powietrzu tyłem do bramki (FIFA TSG 2024: 245 prób w 16 meczach), z ziemi zwykły strzał; podania > 8 m górą (piasek)");
+    }
     ok(karnyOk === 2, "karny 5 na 5: pozostali poza polem karnym i za punktem karnym, ≥ 5 m od niego (Przepis 14 futsalu i plaży)");
     ok(zaLinia === 1 && murF === 1, "rzut wolny: plaża — bez muru, wszyscy za linią piłki na połowie faulujących (Przepis 13 s. 89); futsal — mur 2 zawodników 5 m od piłki (Przepis 13 s. 94)");
   }
@@ -4008,6 +4034,17 @@ async function sekcja191AiZPilka() {
   ok(sw.some((q) => (q.out.find((o) => o.id === q.nos)?.akcja as { typ: string })?.typ === "strzal"), "tryb laboratorium (swobodnie): AI samo oddaje strzały wg xG");
   const faul = AI.decyzjeTicku(m, { ...x.m, wymog: { typ: "faul", kto: x.m.druzyny[1].zawodnicy[3].id, za: 0.5 } });
   ok((faul.find((o) => o.id === x.m.druzyny[1].zawodnicy[3].id)?.akcja as { typ: string })?.typ === "faulTaktyczny", "faul tylko z wymogu silnika — wykonuje go wskazany obrońca");
+  // bramkarz z piłką: nie prowadzi i nie drybluje; część wprowadzeń długich (≥ 32 m); wskazany wykonawca podania — zawsze do wskazanego
+  let brPr = 0, brDl = 0, brN = 0, brWym = 0;
+  for (const q of ms.slice(0, 80)) {
+    const br = q.m.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR")!; const ko = q.m.druzyny[0].zawodnicy.find((z) => z.id !== br.id && m.zawodnicy[z.id].poz !== "BR")!.id;
+    const mm = { ...q.m, pilka: { ...q.m.pilka, p: [br.p[0], br.p[1], 0] as [number, number, number], wlasciciel: br.id } };
+    const a = AI.decyzjeTicku(m, mm).find((o) => o.id === br.id)?.akcja as { typ: string; cel?: [number, number] } | undefined; brN++;
+    if (a?.typ === "prowadzenie" || a?.typ === "drybling") brPr++;
+    if (a?.cel && Math.hypot(a.cel[0] - br.p[0], a.cel[1] - br.p[1]) >= 32) brDl++;
+    const w = AI.decyzjeTicku(m, { ...mm, wymog: { typ: "podanie", kto: br.id, doKogo: ko, za: 0.3 } }).find((o) => o.id === br.id)?.akcja as { doKogo?: string } | undefined; if (w?.doKogo === ko) brWym++;
+  }
+  ok(brPr === 0 && brDl > 0 && brDl < brN && brWym === brN, `bramkarz: bez prowadzenia i dryblingu, długie wprowadzenia ${brDl}/${brN} (kalibracja 47% ≥ 32 m na odgrywaczu sesji 4 — Opta PL 2024/25), wskazany odbiorca z silnika zawsze`);
 }
 
 async function sekcja192AiBezPilki() {
@@ -4060,6 +4097,16 @@ async function sekcja193AiObrona() {
   ok(odbZDaleka === 0, "odbiór / wślizg tylko z odległości ≤ ~1,9 m");
   ok(br === ms.length && brOk / br > 0.9, `bramkarz na dwusiecznej piłka–środek bramki, w polu karnym (${brOk}/${br})`);
   ok(/ci\.kryje/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")) && /wyjscieBramkarza/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")), "krycie indywidualne z planu (P31) od strony własnej bramki; wyjście bramkarza za linię obrony");
+  // sam na sam: bramkarz skraca kąt, przed strzałem stoi, przy wypuszczonej piłce wychodzi (wyjście bramkarza)
+  { const AIb = await import("../../src/engine/aiZawodnika3d/decyzje"); const b = ms[0].m, nap = b.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz !== "BR")!.id;
+    const brR = b.druzyny[1].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR")!.id;
+    const ust = (pil: [number, number], wl: string | undefined, extra = {}) => ({ ...b, posiada: 0 as const, pilka: { p: [pil[0], pil[1], 0] as [number, number, number], v: [0, 0, 0] as [number, number, number], ...(wl ? { wlasciciel: wl } : {}) },
+      druzyny: b.druzyny.map((d, i) => ({ ...d, zawodnicy: d.zawodnicy.map((z) => z.id === nap ? { ...z, p: [40.5, 0] as [number, number] } : z.id === brR ? { ...z, p: [51.5, 0] as [number, number] } : i === 1 ? { ...z, p: [5, z.p[1]] as [number, number] } : z) })), ...extra });
+    const g1 = AIb.decyzjeTicku(m, ust([40.5, 0], nap) as never).find((o) => o.id === brR)!;
+    const g2 = AIb.decyzjeTicku(m, ust([40.5, 0], nap, { wymog: { typ: "strzal", kto: nap, za: 0.3 } }) as never).find((o) => o.id === brR)!;
+    const g3 = AIb.decyzjeTicku(m, ust([47, 0], undefined) as never).find((o) => o.id === brR)!;
+    ok(52.5 - g1.ruch.cel[0] >= 2 && 52.5 - g1.ruch.cel[0] <= 7 && g2.ruch.v <= 0.5 && (g3.akcja as { typ?: string } | undefined)?.typ === "wyjscieBramkarza",
+      `sam na sam: bramkarz skraca kąt (${(52.5 - g1.ruch.cel[0]).toFixed(1)} m od linii), przed strzałem w gotowości, przy wypuszczonej piłce wychodzi`); }
   // wyzwalacze pressingu z migawki (ramka drużyny broniącej; rywal = drużyna z piłką)
   const AI = await import("../../src/engine/aiZawodnika3d/decyzje");
   const x0 = ms[0].m, rG = x0.druzyny[0].zawodnicy.map((z) => ({ id: z.id, z: m.zawodnicy[z.id], p: MD.doDruzyny(z.p, -1, 105, 68), v: [0, 0] as [number, number] }));
@@ -4084,6 +4131,16 @@ async function sekcja194AiSfg() {
   ok(mur.length >= 3, `rzut wolny: mur rywala ~9,15 m od piłki (${mur.length} zawodników)`);
   const rd = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "rozny", sd: 0, miejsce: MD.zDruzyny([105, 0], 1, 105, 68) } });
   ok(rd.filter((o) => o.zadanie === "sfg").length >= 20, "rożny: wszyscy z pola dostają miejsca z planu SFG (zadanie sfg)");
+  // rzut od bramki (Przepis 16): przeciwnicy poza polem karnym; wariant krótki / długi z instrukcji „wznowienie” (T3 — API taktyki)
+  const T3 = await import("../../src/engine/taktykaZespolu/mecz3d");
+  const rb = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "rzutOdBramki", sd: 0, miejsce: MD.zDruzyny([5.5, 30], 1, 105, 68) } });
+  const wPolu = rb.filter((o) => x.m.druzyny[1].zawodnicy.some((z) => z.id === o.id) && m.zawodnicy[o.id].poz !== "BR").map((o) => MD.doDruzyny(o.ruch.cel, 1, 105, 68)).filter((c) => c[0] < 16.5 - 1e-6 && Math.abs(c[1] - 34) < 20.16);
+  const ids0 = x.m.druzyny[0].zawodnicy.map((z) => z.id);
+  const wariant = (wz: "krotko" | "dlugo") => { const st2 = klonS6(m); st2.mojKlub = x.m.druzyny[0].klubId; st2.taktyka = { ...(st2.taktyka ?? {}), wznowienie: wz } as typeof st2.taktyka;
+    return T3.intencjaTaktyczna3D(st2, { klubId: x.m.druzyny[0].klubId, rywalId: x.m.druzyny[1].klubId, naBoisku: ids0, naBoiskuRywala: x.m.druzyny[1].zawodnicy.map((z) => z.id), formacja: x.m.druzyny[0].formacja, nastawienie: "zrownowazone", pilka: { x: 5.5, y: 30 }, faza: "sfg", sfg: { rodzaj: "rzutOdBramki", atakujemy: true, miejsce: { x: 5.5, y: 30 } } }); };
+  const kr = wariant("krotko"), dl2 = wariant("dlugo");
+  ok(wPolu.length === 0 && kr.sfg?.wariant === "krotko" && dl2.sfg?.wariant === "dlugo" && kr.zawodnicy.filter((z) => z.slot !== "BR" && z.cel.x < 6).length >= 2 && dl2.zawodnicy.filter((z) => z.slot !== "BR" && z.cel.x < 16.5).length === 0,
+    "rzut od bramki: rywale poza polem karnym (Przepis 16); krótko — stoperzy w narożnikach pola karnego, długo — drużyna wychodzi z pola karnego");
 }
 
 async function sekcja195AiTrudnosc() {
