@@ -2612,7 +2612,7 @@ async function sekcja2112Bledy() {
   const lad = [["src/ui/three/pilkarzModel.ts", /dopasujKrojStroju\(g\.scene\)/], ["src/ui/three/stroj3d.ts", /dopasujKrojStroju\(g\.scene\)/]] as const;
   for (const [f, re] of lad) ok(re.test(czytaj(f)), `16. ${path.basename(f)}: model po wczytaniu dostaje krojStroju`);
   for (const f of ["src/ui/stroj360/scena360.ts", "src/ui/obraz3d/postac.ts"]) ok(/ladujModelPilkarza/.test(czytaj(f)) && /warstwyPoUtworzeniu\(post\.rig, ub\)/.test(czytaj(f)), `16. ${f}: ten sam model i warstwy (getry, ochraniacze) co mecz`);
-  ok(/if \(ub\.nogi\) \{ synchronizujProgGetrow\(rig, ub\.nogi\.getry\); getryKompletu\(rig, ub\); \}/.test(czytaj("src/ui/ubior3d.ts")) && !/ustawProgGetrow\(post\.rig/.test(czytaj("src/ui/stroj360/scena360.ts")), "16. wysokość getra wg wariantu — jedna funkcja dla okna 360°, obrazu na ekranie Stroje, kreatora, karty i zdjęć");
+  ok(/if \(ub\.nogi(?: && !rig\.korzen\.userData\.boso)?\) \{ synchronizujProgGetrow\(rig, ub\.nogi\.getry\); getryKompletu\(rig, ub\); \}/.test(czytaj("src/ui/ubior3d.ts")) && !/ustawProgGetrow\(post\.rig/.test(czytaj("src/ui/stroj360/scena360.ts")), "16. wysokość getra wg wariantu — jedna funkcja dla okna 360°, obrazu na ekranie Stroje, kreatora, karty i zdjęć");
   ok(/sedziowie3d/.test("sedziowie3d") && /type stworzPostac/.test(czytaj("src/ui/three/sedziowie3d.ts")) && /rola: o\.rola \?\? \(o\.sedzia \? "sedzia"/.test(czytaj("src/ui/three/zawodnik3d.ts")), "16. sędziowie (główny, asystenci, techniczny) z tej samej stworzPostac → ten sam krój i getry");
   // 17. + „jeden tok”: zawodnicy, sztab i sędziowie dociśnięci TĄ SAMĄ listą (komplet wg przepisów, termo/lajkry w kolorach koszulki
   // i spodenek, ochraniacz pod getrem z jednym pasem pod nim, krój getra z WYSOKOSC_GETRA, marka z umowy, kontrast z obiema drużynami
@@ -3537,6 +3537,10 @@ async function sekcja2120Osoby4k() {
     const kt = czytaj("src/ui/three/wlosy/karty.ts");
     ok(/\(1 - ss\(0\.2, 0\.55, u\[2\]\)\)/.test(kt) && /Math\.abs\(q\[0\]\) < 0\.013 && q\[1\] > 0\.0/.test(kt) && /gladkiPromien \? promienOpaski\(R, q\)/.test(kt) && /czaszka4k: true/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")),
       "długie włosy 4K: brzeg grzywki gładkim łukiem (bez płaskich kosmyków nad czołem, gładki promień czaszki), przedziałek zamknięty pasmem po skórze");
+    { const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), sj = czytaj("src/ui/three/skoraJednolita.ts");
+      ok(/tkPot = smoothstep\(1\.0 - uTkPot, 1\.5 - uTkPot, mP\)/.test(tk) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
+        && /WILGOC_SKORY\.value = t\.mokro\.value/.test(tk) && /export const WILGOC_SKORY/.test(sj) && /uSkMokro: WILGOC_SKORY/.test(czytaj("src/ui/three/twarzModelu.ts")) && /mix\(1\.0, 0\.78, uTkMokro\)/.test(tk) && /mix\(1\.0, 0\.78, uM\)/.test(pp),
+        "stan meczu 4K: pot koszulki (mostek, kręgosłup, pachy), brud, błoto i mokry strój także w WebGPU; deszcz moczy skórę — WebGL i WebGPU"); }
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),

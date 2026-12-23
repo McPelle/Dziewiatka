@@ -13,7 +13,7 @@ import { DOPAS_S, DOPAS_T, geometriaWlosow, glowaKart4k, LOD_SCENY, przyczepDoGl
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
-import { GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
+import { GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore, WILGOC_SKORY } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { dnaTwarzy, morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa"; // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
 
@@ -88,7 +88,7 @@ export const GLSL_TWARZ = /* glsl */ `
 uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
-uniform vec3 uOkoT; uniform float uOczy3d; // 2.1.20: 1 = prawdziwe gałki oczne (postać 4K) — oko nie jest malowane na skórze
+uniform vec3 uOkoT; uniform float uOczy3d; uniform float uSkMokro; // 2.1.20: 1 = prawdziwe gałki oczne (postać 4K) — oko nie jest malowane na skórze
 uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
 uniform vec2 uKrajT[9]; // krawędź „czapki” włosów: min/max elewacji co 22,5° azymutu (styk siatek skóry i czapki)
 uniform vec3 uSkoraP;   // płaska karnacja (jak czapka bez tekstury) — skóra przy styku dostaje ten sam kolor, styk znika
@@ -310,7 +310,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) },
     uWlosyT: { value: new THREE.Color(p.wlosy[0], p.wlosy[1], p.wlosy[2]) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
-    uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, ...zu,
+    uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu,
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
@@ -326,10 +326,10 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2; }")) // pot: połysk (twarzZywa)
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
-      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);")
+      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu")
       .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu30";
+  mat.customProgramCacheKey = () => "twarzModelu31";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
