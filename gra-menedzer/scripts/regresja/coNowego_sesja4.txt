@@ -24,3 +24,4 @@ Po golu strzelec biegnie świętować — do narożnika, pod ławkę albo przy l
 Bramkarz z piłką pokazuje, czy wybije daleko, czy rozegra krótko — rywale mogą to przeczytać.
 Zawodnicy pokonują w meczu realne ok. 10 km, a pod koniec sprintują wyraźnie mniej (zmęczenie).
 Mecz w hali i na plaży gra ten sam silnik 3D co boisko 11×11 — wynik z ligi, a po czerwonej kartce drużyna gra w osłabieniu (2 minuty albo do gola rywala).
+Futsal i plaża mają w 3D własny zegar okresu (20:00 w połowie, 12:00 w tercji) i minimapę w proporcjach małego boiska.

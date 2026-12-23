@@ -29,7 +29,7 @@ const b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
 const bledy = [];
 async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, userAgent: ua, hasTouch: true });
-  const p = await c.newPage(); p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200))); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
+  const p = await c.newPage(); p.on("pageerror", (e) => { bledy.push(String(e).slice(0, 200)); if (process.env.GLOSNO) console.log("  [stos]", (e.stack ?? "").slice(0, 900)); }); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
   await p.addInitScript((fps) => { localStorage.setItem("dz_fps", fps ? "1" : "0"); localStorage.setItem("dz_renderer", "webgl"); }, hash.includes("fps=1"));
   p.on("console", (m) => { if (process.env.GLOSNO) console.log("  [konsola]", m.type(), m.text().slice(0, 300)); });
   await p.goto(URL0 + "#" + hash);
@@ -111,6 +111,17 @@ if (process.argv.includes("--powtorka")) {
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+// --hala: ścieżka hali / plaży (mostFP: minuty silnika hali) na obiekcie testowym — gra, wynik ze źródła, osłabienie
+if (process.argv.includes("--hala")) {
+  for (const d of ["futsal", "plaza"]) {
+    const { p, c } = await strona(`hala=${d}&tempo=4&profil=komputer`, UA17, { width: 800, height: 367 });
+    await czekaj(p, "r.o.ciala.size >= 10 && r.o.zdarzenia.length > 8", 200000); await zapisz(p, "hala_" + d + "_tv");
+    await czekaj(p, "r.o.ciala.size >= 10 && r.o.zdarzenia.length > 30", 200000);
+    const st = await p.evaluate(() => { const r = window.__rdzen; return { ciala: r.o.ciala.size, zd: r.o.zdarzenia.length, gole: r.o.zdarzenia.filter((z) => z.typ === "gol").length, pilka: r.o.pilka.p.map((v) => +v.toFixed(1)) }; });
+    console.log(`  ${d}:`, JSON.stringify(st)); await zapisz(p, "hala_" + d); await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 if (process.argv.includes("--sedziowie")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
   await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });

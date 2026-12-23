@@ -49,7 +49,7 @@ export class MeczFP3D {
   readonly naBoisku = new Set<string>();
   private oslabienia: { sd: 0 | 1; od: number; gD: number }[] = [];
   private rez: [number, number] = [0, 0];
-  private readonly strona = new Map<string, 0 | 1>();
+  /** strona każdego zawodnika (skład i rezerwowi po osłabieniu) */ readonly strona = new Map<string, 0 | 1>();
   constructor(readonly z: ZrodloFP) { for (const sd of [0, 1] as const) for (const id of z.sklady[sd].slice(0, 5)) { this.naBoisku.add(id); this.strona.set(id, sd); } }
   get koniec() { return this.min >= this.z.dlugosc; }
 
@@ -88,3 +88,35 @@ export class MeczFP3D {
 export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
   return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina });
 }
+
+/** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */
+export interface HalaSceny {
+  zrodlo: ZrodloFP; nazwy: [string, string];
+  /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
+}
+
+/** Stan meczu w kształcie pól MeczLive, których scena używa (strona gracza, połowa → zmiana stron, wynik, minuta, koniec).
+ *  Każdy `start()` zaczyna mecz od nowa (nowy MeczFP3D) — budowa sceny od zera = ten sam przebieg z klucza. */
+export function meczHali(h: HalaSceny) {
+  const [a, b] = h.nazwy, z = h.zrodlo;
+  const m = { dom: { klubId: `fp|${z.klucz}|0`, nazwa: a, naBoisku: [...z.sklady[0]], formacja: "1-2-1", nastawienie: "zrownowazony" },
+    gosc: { klubId: `fp|${z.klucz}|1`, nazwa: b, naBoisku: [...z.sklady[1]], formacja: "1-2-1", nastawienie: "zrownowazony" },
+    moja: "dom" as const, polowa: 1, min: 0, gd: 0, gg: 0, koniec: false, poziom: 1, zmianyLog: [] as unknown[], kartki: [] as unknown[], przepisy: [] as unknown[] };
+  let M = new MeczFP3D(z);
+  const sync = () => { m.min = M.min; m.polowa = M.flip === -1 ? 2 : 1; m.gd = M.gole[0]; m.gg = M.gole[1]; m.koniec = M.koniec;
+    m.dom.naBoisku = [...M.naBoisku].filter((id) => M.strona.get(id) === 0); m.gosc.naBoisku = [...M.naBoisku].filter((id) => M.strona.get(id) === 1); };
+  return {
+    m, h, get stan() { return M; },
+    start() { M = new MeczFP3D(z); sync(); },
+    /** kolejna minuta silnika hali → wejście odgrywacza; pola meczu zsynchronizowane */ nastepna(): WejscieMinuty { const w = M.nastepna(); sync(); return w; },
+    /** belka TV hali: zegar okresu odliczany jak w transmisjach (futsal 20:00 → 0:00 w połowie, plaża 12:00 w tercji — Przepis 7 obu
+     *  dyscyplin; czysty czas gry, rozdzielczość minuty silnika), koniec meczu */
+    belka(): { zegar: string; dolicz?: string } {
+      if (M.koniec) return { zegar: "KONIEC" };
+      const okr = z.dyscyplina === "futsal" ? 20 : 12, zost = okr - (M.min - (M.okres - 1) * okr);
+      return { zegar: `${M.okres}. ${z.dyscyplina === "futsal" ? "POŁ" : "TER"} ${Math.max(0, Math.min(okr, zost))}:00` };
+    },
+    /** klub w kształcie potrzebnym scenie (nazwa → barwy, skrót, herb z nazwy) */ klub: (sd: 0 | 1) => ({ id: sd === 0 ? m.dom.klubId : m.gosc.klubId, nazwa: sd === 0 ? a : b, poziom: 1 }),
+  };
+}
+export type MeczHali = ReturnType<typeof meczHali>;

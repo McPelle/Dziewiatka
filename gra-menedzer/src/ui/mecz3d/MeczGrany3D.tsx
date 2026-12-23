@@ -24,6 +24,7 @@ import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
+import { meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
 import { krokTkaninSceny, podepnijTkaniny, przywrocTkaniny, stanTkanin, type SiatkaSceny } from "../three/siatkaTkanina";
@@ -81,7 +82,9 @@ export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki
    *  szczebel jakości, trójkąty i wywołania rysowania ostatniej klatki, liczba geometrii i tekstur w pamięci GPU */
   pomiar?: { msLogiki: number; msRysowania: number; /** szkielety (mikser, IK, korekta rąk) w klatce */ msSzkieletow: number; szczebel: string; trojkaty: number; wywolania: number; geometrie: number; tekstury: number }; samaPilka: boolean; /** czas narzędzia [s] */ t: number; kamera: { poz: [number, number, number]; cel: [number, number, number]; fov: number } | null }
 export interface OpcjeMeczuGranego {
-  s: StanGry; m: MeczLive;
+  /** mecz silnika 11 × 11 (wymagany poza `hala`) */ s: StanGry; m?: MeczLive;
+  /** futsal / plaża: minuty z silnika hali sesji 3 (engine/futsalPlaza/minutaFP przez mostFP) — razem z `dyscyplina`; zamiast `m` */
+  hala?: HalaSceny;
   /** sterowany zawodnik (kariera zawodnika: postać gracza; menedżer: zawodnik najbliżej piłki — zmiana przyciskiem) */ sterowany?: string;
   /** wymuszenie nocy / dnia (narzędzia); bez — pora z daty gry, godziny meczu i miasta (poraMeczu) */ noc?: boolean;
   /** data i godzina meczu (terminarz, oprawa pucharu); bez — dzień gry i godzina z terminarza */ data?: Date; godz?: string;
@@ -136,8 +139,12 @@ const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45, gora: 0.95 
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
-  const { s, m } = o;
-  const kD = s.kluby[m.dom.klubId], kG = s.kluby[m.gosc.klubId];
+  const { s } = o;
+  // hala / plaża: stan meczu z mostu hali (pola MeczLive, których scena używa) — jeden obiekt na życie komponentu
+  const halaRef = useRef<MeczHali | null>(null); if (o.hala && !halaRef.current) halaRef.current = meczHali(o.hala);
+  const HALA = halaRef.current, m = (HALA ? HALA.m : o.m!) as MeczLive;
+  type KlubS = StanGry["kluby"][string];
+  const kD = s.kluby[m.dom.klubId] ?? (HALA?.klub(0) as unknown as KlubS), kG = s.kluby[m.gosc.klubId] ?? (HALA?.klub(1) as unknown as KlubS);
   const barwy: [string, string] = [barwyKlubu(kD.nazwa)[0], (() => { const [a, b] = barwyKlubu(kG.nazwa); return a.toLowerCase() === barwyKlubu(kD.nazwa)[0].toLowerCase() ? b : a; })()];
   const [tab, setTab] = useState<StanTabelki>({ skroty: [skrotKlubu(kD.nazwa), skrotKlubu(kG.nazwa)], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, wynik: [0, 0], zegar: "0'" });
   const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number] }>({ kropki: [], pilka: [0, 0] });
@@ -260,7 +267,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
-      const od = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
+      HALA?.start(); // hala: mecz od pierwszej minuty przy każdej budowie sceny (ten sam przebieg z klucza)
+      const od = HALA ? odgrywaczFP(HALA.h.zrodlo, { pogoda: {}, ...(dys ? { podloze: podlozeZProfilu(dys) } : {}) }) : odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
         ...(dys ? { dyscyplina: dys.dyscyplina, podloze: podlozeZProfilu(dys) } : {}) });
       if (ster) od.sterowany = ster;
       const rez = new Rezyser(1, dys?.kamera); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
@@ -276,7 +284,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const kit = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc)[br ? "br" : "pole"] : undefined;
         const kos = kit?.baza ?? (br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1]);
         const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const zh = HALA?.h.zawodnik?.(id); // hala: numer i nazwisko z protokołu sesji 3
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) p.rig.poMikserze = (r) => { if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; // LOD 1/2 (daleko): korekta niewidoczna — bez kosztu
@@ -366,6 +375,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // silnik: nowa minuta, gdy odgrywacz skończył poprzednią
         if (!powt && minutaGotowa && od.gotowa && !koniec) {
           if (m.koniec || (o.stopMinuta !== undefined && m.min >= o.stopMinuta)) { koniec = m.koniec; if (m.koniec) { napis = "KONIEC MECZU"; napisT = 99; o.onKoniec?.(); } }
+          else if (HALA) { od.minuta(HALA.nastepna()); for (const id of od.ciala.keys()) dodajPostac(id); } // hala / plaża: minuta silnika hali
           else if (o.silnik) {
             // silnik prowadzi MeczNaZywo: prośba o minutę raz, potem czekamy na zmianę klucza minuty (krokMinuty po tamtej stronie)
             if (!czekaNaMinute) { przedM = przedMinuta(m); czekaNaMinute = true; prosbaT = -1; }
@@ -490,7 +500,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         hudT -= dt;
         if (hudT <= 0) {
           hudT = 0.16;
-          const b = stanBelki(m, wynik);
+          const b = HALA ? HALA.belka() : stanBelki(m, wynik);
           setTab((t) => ({ ...t, wynik: [...wynik] as [number, number], zegar: b.zegar, dolicz: b.dolicz, napis }));
           setMapa({ kropki: [...od.ciala.values()].map((c) => ({ x: c.p[0] * f, z: c.p[1] * f, sd: c.sd, ja: c.id === st.id })), pilka: [bp[0] * f, bp[2] * f] });
           const mojSd = st.id ? od.sd(st.id) : m.moja === "dom" ? 0 : 1;
@@ -573,8 +583,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       <Tabelka t={tab} />
       {/* komentarz 3D (duet sprawozdawca + ekspert) — ten sam moduł co przy starej scenie, słucha szyny zdarzeń 3D */}
       {/* napisy komentarza nad mini-mapą (moduł stawia je 16% od dołu swojego pojemnika — pojemnik kończy się nad HUD-em) */}
-      {o.silnik ? <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, bottom: "24%" }}><NapisyKomentarza s={o.s} m={o.m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[o.m.dom.klubId]?.pojemnosc ?? 10000 }} wlaczony={!wPowtorce} /></View> : null}
-      {wPowtorce || o.powtorkaAkcji ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />}
+      {o.silnik ? <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, bottom: "24%" }}><NapisyKomentarza s={o.s} m={m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[m.dom.klubId]?.pojemnosc ?? 10000 }} wlaczony={!wPowtorce} /></View> : null}
+      {wPowtorce || o.powtorkaAkcji ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={HALA ? "1-2-1" : stylOpis(s, m)} boisko={o.dyscyplina?.boisko} />}
       {sterZ && !wPowtorce ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
       {wPowtorce || o.powtorkaAkcji ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}

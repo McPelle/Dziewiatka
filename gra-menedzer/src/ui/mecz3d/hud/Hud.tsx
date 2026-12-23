@@ -57,10 +57,11 @@ export function Tabelka({ t }: { t: StanTabelki }) {
 }
 
 /** Mini-mapa: kropki zawodników obu drużyn (układ ekranu: x boiska w prawo), piłka, podpis stylu gry. */
-export function MiniMapa({ kropki, pilka, barwy, styl }: { kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; barwy: [string, string]; styl: string }) {
+export function MiniMapa({ kropki, pilka, barwy, styl, boisko = { dl: 105, sz: 68 } }: { kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; barwy: [string, string]; styl: string;
+  /** wymiary boiska [m] (futsal / plaża z profilu dyscypliny; domyślnie 105 × 68) — mapa w proporcjach boiska */ boisko?: { dl: number; sz: number } }) {
   // rozmiar jak w nowszych filmach: ≈ 12% szerokości × 13% wysokości kadru (FILMY_ANALIZA §7.5), mapa pozioma
   const uk = useUkladPoziomy();
-  const W = Math.round(Math.max(96, (uk.W || 900) * 0.11)), H = Math.round(W * 68 / 105), px = (x: number) => ((x + 52.5) / 105) * W, pz = (z: number) => ((z + 34) / 68) * H;
+  const W = Math.round(Math.max(96, (uk.W || 900) * 0.11)), H = Math.round(W * boisko.sz / boisko.dl), px = (x: number) => ((x + boisko.dl / 2) / boisko.dl) * W, pz = (z: number) => ((z + boisko.sz / 2) / boisko.sz) * H;
   return (
     <View pointerEvents="none" style={{ position: "absolute", bottom: uk.strefy.b + 6, alignSelf: "center", alignItems: "center" }} testID="minimapa">
       <View style={{ width: W, height: H, backgroundColor: "rgba(8,14,22,0.42)", borderWidth: 1, borderColor: "rgba(255,255,255,0.4)", borderRadius: 3 }}>
