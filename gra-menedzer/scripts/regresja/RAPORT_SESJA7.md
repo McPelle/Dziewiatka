@@ -296,3 +296,9 @@ Przyczyną nie były tekstury. Każde krzesełko to osobny model w losowym kolor
 - Kalibracja ↔ N4:6 (pas trybun): rozbłask 0 → jasn −26,6 / p95 −83,5 / kontr −7,7; 0,45 → −21,9 / −77,2; 0,9 → −17,5 / −70,2 / −5,9 „=”. Wartość domyślna 0,8.
 - Reszta luki p95 to świecące oprawy jupiterów i wstęgi LED w kadrze N4. Oprawy na dachu mamy (`zrzuty_sesja7/noc_tlum_rozblask_szeroki.jpg`), wstęg LED nie dodaję (G7.9: brak źródła dla polskich obiektów).
 - Kibice 3D w bliskich rzędach (sesja 5) bez zmian. Koszt: jedna linia shadera, bez nowych tekstur.
+
+## Punkt 6, cz. 2 (Poly Haven, CC0): beton i blacha trybun
+Dotychczasowe tekstury z Blendera były prawie płaskie (beton: odchylenie jasności 0,010). Nie zastąpiłem ich, tylko wzbogaciłem: na bazę (zacieki, rytm fal) nałożyłem detal Poly Haven, czyli rysy i spękania `concrete_floor_worn_001` oraz fale, nity i zabrudzenia `corrugated_iron_02` (Diffuse × AO). Wynik ma 512 px, średnią jasność bazy (ten sam odbiór w shaderze), odchylenie beton 0,036 i blacha 0,060, filtr z zawijaniem (bez szwów), anizotropię 4. Generator `scripts/generatory/konstrukcjePH.py`, licencja w `LICENCJE/MAPA.md`.
+- Zapadka (porownanie-klatek przed ↔ po): zbliżenie trybuny `jasn-0.0= odch+0.1= ostr+24.6= schodki+2.0= kontr+0.1= | OK`, kamera TV `SSIM=1.000 | OK`. Pierwsza wersja (bez wygładzenia najdrobniejszych rys) miała `schodki+2.0!`, więc rysy betonu zostały lekko rozmyte.
+- Efekt widać tylko z bliska (powtórki, kamery przy linii, zwiedzanie). Z kamery TV obraz jest bez zmian. Koszt: 51 KB, te same 2 próbki tekstury.
+- Zrzut: `zrzuty_sesja7/beton_blacha_polyhaven_bylo_jest.jpg`.

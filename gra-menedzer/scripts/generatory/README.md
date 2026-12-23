@@ -27,6 +27,8 @@ Budżet: łącznie ≤ 3 MB (obecnie ok. 1,05 MB) — `generuj.py` wypisuje rozm
 
 | `niebaHdri.py` | `niebaHdriDane.ts` (~683 KB, ładowany leniwie) | niebo HDRI Poly Haven (CC0, `LICENCJE/MAPA.md`): dzień, pochmurno, zmierzch, noc — 256×128 RGBE, znormalizowane; jedyny generator, który POBIERA (oficjalne API, MD5, ≥1,1 s między zapytaniami; `ZRODLA_HDRI=katalog` — z pobranych plików) |
 
+| `konstrukcjePH.py` | `konstrukcjePHDane.ts` (~51 KB) | beton i blacha trybun: baza z Blendera (`konstrukcje.ts`) + detal Poly Haven (CC0, `LICENCJE/MAPA.md`) — rysy i spękania betonu, fale i nity blachy; 512 px, średnia jasność bazy; pobiera z oficjalnego API (MD5), `ZRODLA_PH=katalog` — z pobranych plików |
+
 `wspolne.py` — szum kafelkowalny (synteza widmowa FFT), rozmycie z zawijaniem, mapy normalnych (konwencja OpenGL / three.js),
 kodowanie WebP, zapis modułów TS, podglądy.
 
