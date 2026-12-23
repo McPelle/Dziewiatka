@@ -74,7 +74,7 @@ import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./gener
 import { dotacjeSamorzadu } from "./audyt2026/samorzad";
 import { doMiejscowosci, wMiejscowosci } from "./audyt2026/miejsce";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
-import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
+import { prognozaGranic, SLAD_GRANIC, wyzszeZespoly } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { dopLigi } from "./generatorAwansowSpadkow/tekst";
 import { glebokoscNaboru, indeksWolnegoAI, korektaProguExodusu, pomiarSzczebli, przesuniecieRekruta } from "./rownowaga/szczeble"; // stabilny rozkład siły szczebli (dryf OVR niższych lig)
@@ -1112,7 +1112,7 @@ function pominAwans(s: StanGry, poziom: number): number[] | undefined {
   const liga = s.ligi[poziom - 1]; if (!liga || !s.kluby || !Array.isArray(liga.terminarz)) return undefined;
   let t: string[]; try { t = tabelaLigi(s, liga).map((w) => w.klubId); } catch { return undefined; }
   const out: number[] = [];
-  t.forEach((id, k) => { const r = s.kluby[id]?.rezerwaDla; if (r && (poziom - 1 <= (s.kluby[r]?.poziom ?? 99) || poziom - 1 <= 2)) out.push(k + 1); });
+  t.forEach((id, k) => { const r = s.kluby[id]?.rezerwaDla; if (r && (wyzszeZespoly(s, id).some((w) => poziom - 1 <= (s.kluby[w]?.poziom ?? 99)) || poziom - 1 <= 2)) out.push(k + 1); });
   return out.length ? out : undefined;
 }
 
@@ -2479,7 +2479,13 @@ const nowychZPuli = (s: StanGry, ost: number) => Object.values(s.kluby).filter((
 function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const nazwa = s.ligi[ost].nazwa;
   // generatorAwansowSpadkow (IX/140 § 2 ust. 7): rezerwy nie wchodzą do klasy, w której (albo niżej) gra ich pierwszy zespół
-  const rezerwyKolizja = (n: string) => { const baza = n.replace(/\s(II|III|IV)(?=\s|$)/, ""); if (baza === n) return false; const p = Object.values(s.kluby).find((k) => k.nazwa === baza && !k.pozaPiramida); return !!p && p.poziom >= ost + 1; };
+  // …ani do klasy, w której (albo niżej) gra zespół rezerw tego klubu o niższym numerze („III” nie wraca z danych obok „II”)
+  const NR: Record<string, number> = { II: 2, III: 3, IV: 4 }, RZ = /\s(II|III|IV)(?=\s|$)/;
+  const rezerwyKolizja = (n: string) => {
+    const m = RZ.exec(n); if (!m) return false; const baza = n.replace(RZ, ""), nr = NR[m[1]];
+    return Object.values(s.kluby).some((k) => !k.pozaPiramida && k.poziom >= ost + 1 && k.nazwa !== n
+      && (k.nazwa === baza || (k.nazwa.replace(RZ, "") === baza && (NR[RZ.exec(k.nazwa)?.[1] ?? ""] ?? 99) < nr)));
+  };
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
   const kandydaci = [...klubyLigiZDanych(nazwa), ...(s.ligi[ost - 1] ? rodzenstwo(s.ligi[ost - 1].nazwa, nazwa).flatMap((g) => klubyLigiZDanych(g)) : [])]
     .filter((d) => !wGrze.has(d.nazwa) && trafiaDo(d, s.ligi[ost - 1]?.nazwa ?? nazwa, nazwa) && !rezerwyKolizja(d.nazwa) && !wycofanyKlub(s, d.nazwa));
@@ -2645,7 +2651,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const gorna = tabele[i];      // wyższa liga (spadki)
     const dolna = tabele[i + 1];  // niższa liga (awanse)
     // PZPN: zespół rezerw nie może awansować do ligi pierwszego zespołu (ani wyżej) — pomijamy go, slot bierze kolejny klub.
-    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !fuzjeB.has(id) && !(k.rezerwaDla && ((i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół
+    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !fuzjeB.has(id) && !(k.rezerwaDla && (wyzszeZespoly(s, id).some((w) => (i + 1) <= (s.kluby[w]?.poziom ?? 99)) || i + 1 <= 2)); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół
     const reg = regulaGranicy(s, i); // regulamin wojewódzkiego ZPN / podokręgu 2026/27 (IV liga i niżej)
     let { b, rb } = reg ? { b: 0, rb: 0 } : regulyBarazy(i + 1, n);
     if (dolnaE.length < n + b) b = 0;  // za mało drużyn na baraż awansowy
@@ -5026,7 +5032,7 @@ function przygotujBarazeGraczaW(s: StanGry) {
   let pula: string[] = [], kontekst: "awans" | "utrzymanie" = "awans", nazwa = "";
   if (p >= 2) { // baraż o awans: moja liga = dolna, wyższa liga = poziom p-1
     const i = p - 2, n = s.wymiana[i] ?? 0; const dolna = tab(p);
-    const dolnaE = dolna.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && ((i + 1) <= (s.kluby[kk.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); });
+    const dolnaE = dolna.filter((id) => { const kk = s.kluby[id]; return !(kk.rezerwaDla && (wyzszeZespoly(s, id).some((w) => (i + 1) <= (s.kluby[w]?.poziom ?? 99)) || i + 1 <= 2)); });
     const regZ = regulaGranicy(s, i); // granice wojewódzkie: format wg regulaminu ZPN/podokręgu
     if (regZ) {
       const bz = regZ.baraz;
