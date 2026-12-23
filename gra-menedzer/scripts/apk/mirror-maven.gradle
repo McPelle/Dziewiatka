@@ -1,0 +1,5 @@
+// Opcjonalne (MAVEN_MIRROR=1 w buduj-apk.sh): oficjalny mirror Google Maven Central — tylko przy awarii Maven Central, nie do omijania limitów.
+def m = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def fix = { RepositoryHandler r -> r.configureEach { if (it instanceof MavenArtifactRepository && it.url.toString().contains('repo.maven.apache.org')) it.url = m } }
+settingsEvaluated { s -> fix(s.pluginManagement.repositories); fix(s.dependencyResolutionManagement.repositories) }
+allprojects { p -> fix(p.buildscript.repositories); fix(p.repositories) }
