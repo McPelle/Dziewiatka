@@ -17,6 +17,7 @@ import { klubDoKariery } from "./generatorKarier/klubyKariery";
 import { POZIOM_REALNYCH, wiekWgKlasy } from "./osobyGenerowane/osoby";
 import { odrealnijKluby } from "./osobyGenerowane/straz";
 import { bezImiennika, imiennikRealnej } from "./osobyGenerowane/realne";
+import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { miastoMs } from "./generatorRozmow/odmiana"; // tylko odczyt (miejscownik miejscowości) — bez importów, bez cykli
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GORALSKIE, PRZEDROSTKI, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../data/nazwy";
 import ROSTERY_JSON from "../../assets/rostery.json";
@@ -892,6 +893,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   yield etap("Stroje");
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
+  if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   return s;
 }
 

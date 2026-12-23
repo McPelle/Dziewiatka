@@ -45,6 +45,23 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 14 | Futsal i piłka plażowa: sędziowie (ustawienie i sygnały FIFA, odliczanie 4 s, faule akumulowane) i AI zawodnika 5 na 5 (systemy, lotny bramkarz, bez spalonego). | `parytet-trybow (199)` [łańcuch] |
 | 15 | Mecz 3D: przejścia po odbiorze i stracie (5 s), pressing na sygnał (podanie do tyłu, słabe przyjęcie, bramkarz, podanie do boku), linia obrony wychodzi i cofa się, w karierze zawodnika koledzy wołają o piłkę i robią miejsce. | `parytet-trybow (192, 193)` [łańcuch] |
 | 16 | Futsal i piłka plażowa: stałe fragmenty wg przepisów FIFA — 5 m od piłki, mur w futsalu (bez muru na plaży), karny i rożny. | `parytet-trybow (199)` [łańcuch] |
+## 2.1.21 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Komentarz meczów reprezentacji: rozgrywki i faza, tabela grupy, stawka wg regulaminów UEFA, ranking FIFA, debiutanci, jubileusze występów, kapitan, nowi powołani, dwumecz baraży — z kalendarza kadr… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+
+## 2.1.20 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Prawdziwi zawodnicy nie trafiają wypożyczeniem ani transferem AI do lig generowanych (III liga i niżej); w rezerwach własnego prawdziwego klubu (Korona II, Cracovia II…) — dozwoleni | `osoby-generowane/test-nowa-gra` [łańcuch] · `parytet-trybow (86)` [łańcuch] |
+| 2 | Komentarz K9: runda pucharu, finał, Superpuchar (regulamin PZPN), dwumecz z wynikiem 1. meczu i stanem dwumeczu, VAR wg składu obsady (Konwencja PZPN), wymowa obcych nazwisk w głosie… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 3 | Komentarz K10: studio — statystyki po połowie i meczu, bohater i kluczowy moment z policzonych zdarzeń silnika… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 4 | Głos K11: najlepszy polski głos, płeć głosu zgodna z osobą duetu, tempo i ton wg emocji i rodzaju wypowiedzi… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 5 | Głos K12: komentarz głosami gry offline, tryb wg szybkości urządzenia (pełny / oszczędny / systemowy), rozgrzanie modeli przed meczem… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 6 | Komentarz K13: emocje zdań w rytm trybun i zdania o trybunach zgodne ze scenariuszem dźwięku meczu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 7 | Komentarz K14: hala i plaża — faule akumulowane futsalu (5. ostrzeżenie, od 6. rzut z 10 m), remis na piasku (dogrywka 3 min, karne), przepisy FIFA 2025/26 i BSWW… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 
 ## Podsumowanie
 
@@ -937,6 +954,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 8 | Relacja z trenerem zmienia rolę i minuty: przy wyrównanej rywalizacji o miejsce w składzie trener stawia na tego, komu bardziej ufa; panel „Relacja z trenerem i rywalizacja” (obietnice, rozmowy, hierarchia pozycji) | `parytet-trybow (97)` [łańcuch] |
 | 9 | Po karierze: droga trenerska UEFA C → B → A → Pro na jednym widoku; kurs w toku i dyplomy przechodzą do kariery menedżera; kolejny kurs rok po dyplomie, były zawodnik od razu na UEFA B | `parytet-trybow (98)` [łańcuch] |
 | 10 | Licencja trenera: bez wymaganej licencji nie obejmiesz klubu wyżej; w I lidze po awansie bez UEFA Pro klub ma 10 dni na zastępstwo, potem kary; trener tymczasowy pierwszego zespołu najwyżej 30 dni | `parytet-trybow (99)` [łańcuch] |
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Komentatorzy świata: ~400 wymyślonych Polaków w zapisie (zawodowi, regionalni z województw, lokalni, młodzież, hala, plaża), stałe DNA, słownik i głos; pamięć meczów i typów; kariery (awanse, emerytury, nowi, byli zawodnicy jako eksperci); chemia duetu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
+| 2 | Komentatorzy: najlepsze duety na mecze kadry, UEFA, derby i hity kolejki (czołówka tabeli z silnika), lokalnie stały duet klubu; unikalność osób N/N także względem świata gry… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
+| 3 | Komentarz: ok. 3000 zdań z poprawną odmianą (rdzenie + dopowiedzenia), bez powtórzeń w meczu, własny wybór zdań każdej osoby; zdania o przepisach ze źródłem (KROK 0)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
+| 4 | Każda osoba generowana jedyna: 0 powtórzeń imienia i nazwiska oraz DNA w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach; zapis: widoczni bez zmian… | `parytet-trybow (86)` [łańcuch] · `sedziowie/test` [łańcuch] |
+| 5 | Komentarz K7: kontekst z danych gry — miejsce w tabeli, lider, ostatni, forma, serie, wynik pierwszego meczu sezonu, nabytki, bilans piłkarza gracza, ustawienie i plan menedżera (liczby z silnika)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 6 | Komentarz K8: ekspert wyjaśnia przepisy po zdarzeniach (spalony, mur, rożny, aut, karny, druga żółta; VAR tylko w Ekstraklasie) — IFAB/PZPN ze źródłem, raz w meczu, bez hali i plaży… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 

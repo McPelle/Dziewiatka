@@ -1,3 +1,4 @@
+import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { zapewnijDna } from "./dna";
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
 import { czasNaPrzelom, przelomSezonuWspolny, type WynikPrzelomu } from "./przelomSezonu";
@@ -221,6 +222,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
   zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   try { zapewnijLudziSwiata(s); } catch { /* łatka 1.6.7: ludzie świata (nowa liga / stary zapis) — przed strażnikiem DNA */ }
+  try { ujednolicOsoby(s); } catch { /* unikalność imion i nazwisk nowych osób dnia (osobyGenerowane/unikalnosc) */ }
   zapewnijDna(s as any, osoby); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
   zapewnijBudowe(s, { lista: osoby }); // nowe osoby — wzrost i waga (engine/budowaGra.ts)
   zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię

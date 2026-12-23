@@ -3288,7 +3288,7 @@ async function sekcja2117NagrodyHaliPlazy() {
 }
 
 async function sekcjaK1DuetKomentatorow() {
-  console.log("\n73. K1–K2 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; 4 kariery 1:1");
+  console.log("\n73. K1–K6 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; pula ~400 osób w zapisie, pamięć, kariery komentatorów; najlepsze duety na hity, derby, UEFA i kadrę; tysiące zdań z odmianą; unikalność N/N; 4 kariery 1:1");
   const D = await import("../../src/ui/komentarz3d/duet");
   const { wojKlubu } = await import("../../src/engine/regiony");
   const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
@@ -3307,11 +3307,82 @@ async function sekcjaK1DuetKomentatorow() {
   ok(dm.every((d) => !D.czyPrawdziwaOsobaMediow(d.sprawozdawca.imie, d.sprawozdawca.nazwisko) && !D.czyPrawdziwaOsobaMediow(d.ekspert.imie, d.ekspert.nazwisko)), "żaden komentator nie nosi nazwiska prawdziwego komentatora, dziennikarza ani osoby z danych gry");
   const s2 = { ...m, kolejka: (m.kolejka ?? 0) + 7, sezon: m.sezon + 1 } as StanGry;
   ok(JSON.stringify(duety(s2)) === JSON.stringify(dm), "DNA stałe między dniami i sezonami (klucz duetu bez daty, kolejki i sezonu)");
-  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
+  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/pula.ts", "src/ui/komentarz3d/duet/wazne.ts", "src/ui/komentarz3d/frazyOdmiana.ts", "src/ui/komentarz3d/zrodla.ts", "src/ui/komentarz3d/bezPowtorzen.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
   ok(pliki.every((f) => !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj(f))), "kod duetu nie rozróżnia trybu kariery i nie losuje (deterministyczny)");
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");
   ok(/duetMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /this\.duet = k\.duet \?\? duetMeczu/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "mecz grany: napisy przydzielają duet, komentator bez duetu i tak tworzy 2 osoby (nigdy sam spiker)");
+  // K3–K4: pula komentatorów świata w stanie gry (s.komentatorzy) — na kopiach światów (nie zmieniamy stanu innych sekcji)
+  const km = structuredClone(m), kz = structuredClone(z);
+  const pm = D.stanKomentatorow(km), pz = D.stanKomentatorow(kz);
+  ok(Object.keys(pm.osoby).length === D.ROZMIAR_PULI && D.ROZMIAR_PULI >= 380 && D.ROZMIAR_PULI <= 420, `K3: pula ~400 wymyślonych osób w stanie gry (${D.ROZMIAR_PULI})`);
+  ok(JSON.stringify(pm) === JSON.stringify(pz), "K3: menedżer i zawodnik (ten sam świat): identyczna pula komentatorów");
+  const ligaMecz = (s: StanGry, k: (typeof m.kluby)[string]) => ({ dom: k.id, gosc: "rywal", poziom: k.poziom, liga: ligaKlubu(s, k.id), rezerwy: !!k.rezerwaDla, woj: wojKlubu(k) });
+  const kl = Object.values(km.kluby).filter((k) => k.poziom > 0);
+  const swm = kl.map((k) => D.duetMeczuSwiata(km, ligaMecz(km, k))), swz = kl.map((k) => D.duetMeczuSwiata(kz, ligaMecz(kz, k)));
+  ok(swm.every((d) => !!d.sprawozdawca && !!d.ekspert && d.sprawozdawca.id !== d.ekspert.id) && JSON.stringify(swm) === JSON.stringify(swz), `K3: każdy klub ma duet z puli, ten sam w obu karierach (${swm.length})`);
+  ok(swm.every((d, i) => d.grupa === "zawodowi" || (pm.osoby[d.sprawozdawca.id].woj === wojKlubu(kl[i]) && pm.osoby[d.ekspert.id].woj === wojKlubu(kl[i]))), "K3: regionalny i lokalny duet z województwa klubu (nigdy obcy)");
+  const ids = Object.values(pm.osoby);
+  // unikalność 100% (wymóg gracza): N/N bez wyjątków — w puli i względem osób świata (zawodnicy, trenerzy, ludzie świata)
+  const unik = (st: typeof pm, sezon: number, opis: string, nowiOd?: number) => {
+    const o = Object.values(st.osoby), N = o.length, u = (f: (x: (typeof o)[number]) => unknown) => new Set(o.map(f)).size;
+    const wyniki: [string, number][] = [["imię i nazwisko", u((x) => `${x.imie} ${x.nazwisko}`)], ["DNA", u((x) => x.dna)], ["słownik", u(D.kluczSlownika)],
+      ["głos", u((x) => D.kluczMowy(D.osobaZZapisu(x, sezon).mowa))], ["charakter", u((x) => JSON.stringify(D.osobaZZapisu(x, sezon).cechy))]];
+    ok(wyniki.every(([, n]) => n === N), `${opis}: unikalne ${wyniki.map(([k, n]) => `${k} ${n}/${N}`).join(", ")}`);
+    const sw = D.osobySwiata(km as never), im = new Set(sw.map((x) => `${x.imie} ${x.nazwisko}`)), dn = new Set(sw.filter((x) => x.dna != null).map((x) => x.dna! >>> 0));
+    const wym = o.filter((x) => !x.byly && (nowiOd == null || x.z >= nowiOd)), zle = wym.filter((x) => im.has(`${x.imie} ${x.nazwisko}`) || dn.has(x.dna)).length;
+    ok(zle === 0, `${opis}: ${nowiOd == null ? "komentatorzy" : "nowi komentatorzy"} vs ${sw.length} osób świata — unikalne imię, nazwisko i DNA ${wym.length - zle}/${wym.length}`);
+  };
+  unik(pm, km.sezon, "K3");
+  const wczytany = JSON.parse(JSON.stringify(km)) as StanGry;
+  ok(JSON.stringify(kl.map((k) => D.duetMeczuSwiata({ ...wczytany, kolejka: (wczytany.kolejka ?? 0) + 7 } as StanGry, ligaMecz(wczytany, k)))) === JSON.stringify(swm), "K3: po zapisie i wczytaniu oraz w kolejnych dniach te same osoby (DNA)");
+  D.zapamietajMecz(km, swm[0], { s: km.sezon, d: kl[0].id, g: "rywal", w: "2:0" }); D.zapamietajMecz(kz, swz[0], { s: kz.sezon, d: kl[0].id, g: "rywal", w: "2:0" });
+  const pw = JSON.parse(JSON.stringify(km)) as StanGry;
+  ok(D.pamiecDuetu(pw, D.duetMeczuSwiata(pw, ligaMecz(pw, kl[0])), kl[0].id, "rywal").poprzedni?.w === "2:0" && JSON.stringify(D.stanKomentatorow(km)) === JSON.stringify(D.stanKomentatorow(kz)), "K3: pamięć meczu po wczytaniu, identyczna w obu karierach");
+  const stary = structuredClone(m) as StanGry & { komentatorzy?: unknown }; delete stary.komentatorzy;
+  ok(!!D.duetMeczuSwiata(stary, ligaMecz(stary, kl[0])).ekspert, "K3: stary zapis bez puli komentatorów działa (pula tworzy się sama)");
+  km.sezon++; kz.sezon++;
+  const nm = D.stanKomentatorow(km), nz = D.stanKomentatorow(kz);
+  ok(nm.sezon === km.sezon && JSON.stringify(nm) === JSON.stringify(nz) && Object.keys(nm.osoby).length === D.ROZMIAR_PULI, "K4: przełom sezonu (emerytury, awanse, nowi) identyczny w obu karierach");
+  unik(nm, km.sezon, "K4: po przełomie sezonu", km.sezon);
+  // K5: najlepsze duety na kadrę, UEFA, hity i derby — ta sama funkcja w obu karierach, ranking z puli
+  const rz = D.rankingDuetow(nm, "zawodowi", "pl", km.sezon), nrD = (st: typeof nm, d: ReturnType<typeof D.duetMeczuSwiata>) => D.wszystkieSloty().find((x) => st.sloty[x.klucz] === d.sprawozdawca.id)!.nr;
+  const ek = kl.filter((k) => k.poziom === 1);
+  const wazne = (s: StanGry) => [D.duetMeczuSwiata(s, { dom: "kadra-pl", gosc: "kadra-rywal", poziom: 1, rozgrywki: "kadra" }),
+    ...ek.map((k) => D.duetMeczuSwiata(s, { ...ligaMecz(s, k), rozgrywki: "uefa" })), ...ek.map((k) => D.duetMeczuSwiata(s, { ...ligaMecz(s, k), hit: true })), ...ek.map((k) => D.duetMeczuSwiata(s, { ...ligaMecz(s, k), derby: true }))];
+  const wm = wazne(km), wz = wazne(kz);
+  ok(JSON.stringify(wm) === JSON.stringify(wz) && nrD(nm, wm[0]) === rz[0] && wm.slice(1).every((d) => !!d.waga && rz.slice(0, 3).includes(nrD(nm, d))), `K5: kadra — najlepszy duet, UEFA/hity/derby Ekstraklasy — czołówka rankingu, identycznie w obu karierach (${wm.length})`);
+  ok(/hitMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /tabelaLigi\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K5: hit kolejki z tabeli silnika w meczu granym (obie kariery)");
+  // K6: słownik (tysiące zdań z odmianą) — jeden moduł dla meczu granego w obu karierach; własny wybór zdań osoby z DNA
+  const F = await import("../../src/ui/komentarz3d/frazyOdmiana"), Kom = await import("../../src/ui/komentarz3d/komentator");
+  ok(F.LICZBA_ZDAN + F.LICZBA_ZDAN_DUETU >= 2500, `K6: słownik ${F.LICZBA_ZDAN + F.LICZBA_ZDAN_DUETU} zdań (ogólne ${F.LICZBA_ZDAN}, duet ${F.LICZBA_ZDAN_DUETU})`);
+  const pz1 = swm.slice(0, 20).map((d) => Kom.pulaOsoby("podanie", d.sprawozdawca.dna, F.ZDANIA.podanie).length), pz2 = swz.slice(0, 20).map((d) => Kom.pulaOsoby("podanie", d.sprawozdawca.dna, F.ZDANIA.podanie).length);
+  ok(JSON.stringify(pz1) === JSON.stringify(pz2), "K6: własny słownik komentatora identyczny w obu karierach (z DNA osoby)");
+  ok(os.has(path.join(GRA, "src/ui/komentarz3d/frazyOdmiana.ts")) && /ZDANIA_DUETU/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K6: słownik osiągalny z kariery zawodnika (ten sam komentator)");
+  ok(/duetMeczuSwiata\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /zapamietajMecz\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && os.has(path.join(GRA, "src/ui/komentarz3d/duet/pula.ts")), "K3: mecz grany w obu karierach bierze duet z puli i zapisuje pamięć (ten sam moduł)");
+  // K7: kontekst z danych gry — ta sama funkcja (duet/kontekst: faktyMeczu) w obu karierach; różni się tylko fakt „gracza”
+  const K = await import("../../src/ui/komentarz3d/duet/kontekst");
+  const lg = m.ligi.find((l) => l.kluby.length > 3)!;
+  const [k1, k2] = lg.kluby;
+  const bezGracza = (f: { kat: string }[]) => JSON.stringify(f.filter((x) => x.kat !== "kTaktyka" && x.kat !== "kStyl" && x.kat !== "kGracz"));
+  ok(bezGracza(K.faktyMeczu(m, k1, k2)) === bezGracza(K.faktyMeczu(z, k1, k2)), "K7: menedżer i zawodnik (ten sam świat): te same fakty z tabeli, wyników i transferów");
+  ok(!/Math\.random|Date\.now/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /fakty = .*\(\(\) => \{ try \{ return faktyMeczu\(s, m\.dom\.klubId, m\.gosc\.klubId/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K7: fakty deterministyczne, liczone w napisach meczu granego (wspólny Mecz3D)");
+  ok(/kGracz/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /kTaktyka/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")), "K7: kariera zawodnika — bilans piłkarza gracza; kariera menedżera — ustawienie i plan gry z taktyki");
+  // K8: przepisy ze źródłem (KROK 0), te same w obu karierach (kod komentatora bez trybu)
+  const Zr = await import("../../src/ui/komentarz3d/zrodla");
+  const k8 = ["ePrzepisSpalony", "ePrzepisMur", "ePrzepisRozny", "ePrzepisAut", "ePrzepisKarny", "eDrugaZolta", "eVar"];
+  ok(k8.every((k) => !!Zr.ZRODLA_ZDAN[k]?.organ && Zr.ZRODLA_ZDAN[k].zrodlo.length > 10) && k8.every((k) => czytaj("src/ui/komentarz3d/README.md").includes(k)), `K8: ${k8.length} przepisów z organem i źródłem (zrodla.ts, README — KROK 0)`);
+  ok(!/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /this\.przepis\("ePrzepisSpalony"/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K8: wyjaśnienia przepisów po zdarzeniach silnika — ten sam komentator w 4 karierach");
+  // K9: puchary i kadry — dane pucharu z meczu silnika (oba tryby grają ten sam MeczLive), VAR ze składu obsady PZPN
+  const nap = czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx");
+  ok(/m\.puchar \? \{ nazwa: m\.puchar\.nazwa/.test(nap) && /skladObsady\(szczebelLigi/.test(nap), "K9: runda, dwumecz i VAR z danych meczu i Konwencji PZPN (wspólne napisy 4 karier)");
+  ok(!!Zr.ZRODLA_ZDAN.pSuperpuchar && /PZPN/.test(Zr.ZRODLA_ZDAN.pSuperpuchar.organ) && !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj("src/ui/komentarz3d/wymowa.ts")), "K9: Superpuchar ze źródłem PZPN; słownik wymowy bez trybu i losowania");
+  ok(/studioPoMeczu\(/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /oprawa\.studio/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K10: studio z policzonych zdarzeń meczu — ten sam komentator w 4 karierach");
+  ok(/glosDlaOsoby\(/.test(czytaj("src/ui/komentarz3d/glosKomentatora.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/wyborGlosu.ts")), "K11: głos osoby z urządzenia i profilu osoby — bez zależności od trybu kariery");
+  ok(!/karieraZawodnika|mojKlub|tryb\.|zawodnik/.test(czytaj("src/ui/komentarz3d/etapGlosuB.ts")), "K12: tryb głosu B zależy tylko od urządzenia — identyczny w 4 karierach");
+  ok(/reakcjaNaAkcje/.test(czytaj("src/ui/komentarz3d/trybuny.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/trybuny.ts")), "K13: trybuny w komentarzu z tego samego scenariusza co dźwięk (szyna zdarzeń 3D wspólna dla 4 karier)");
+  ok(!!Zr.ZRODLA_ZDAN.fFaul6 && !!Zr.ZRODLA_ZDAN.plRemis && /faulAkumulowany\(przeciwna\(z\.strona\)/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K14: przepisy hali i plaży ze źródłem FIFA/BSWW, liczone ze zdarzeń meczu (4 kariery 1:1)");
+  ok(/faktyKadry\(s, ryw, pl\)/.test(nap) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/duet/kadra.ts")) && !!Zr.ZRODLA_ZDAN.kKadraStawka, "kadra: fakty ze stanu reprezentacji (wspólny kalendarz kadr), stawka ze źródłem UEFA — bez zależności od trybu kariery");
 }
 
 async function sekcja2114UmowaButow() {
@@ -6258,6 +6329,45 @@ async function sekcja241Przerwa() {
   ok(/\{przerwa\(m\) \? <AnalizaPrzerwy s=\{s\} m=\{m\} decyduje=\{!trenerAI && !kz\} bezStatystyk=\{!!opr\?\.elementy\.planszaWyniku\} \/>/.test(mz), "przerwa w obu karierach (zawodnik — bez wyboru mowy, decyduje trener)");
 }
 
+async function sekcja86UnikalneOsoby() {
+  console.log("\n86. 2.1.18 — każda osoba generowana jedyna: imię i nazwisko oraz DNA bez powtórzeń w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach");
+  const U = await import("../../src/engine/osobyGenerowane/unikalnosc");
+  const { nowySezon } = await import("../../src/engine/sezon");
+  const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
+  const dm = U.duplikatyOsob(m), dz = U.duplikatyOsob(z);
+  console.log(`  duplikaty wśród generowanych: ${dm.duplikaty} (menedżer, ${dm.osob} osób), ${dz.duplikaty} (zawodnik, ${dz.osob} osób); DNA: ${dm.dnaDuplikaty}/${dz.dnaDuplikaty}`);
+  ok(dm.duplikaty === 0 && dz.duplikaty === 0, `start: duplikaty wśród generowanych: 0 (${dm.osob} osób; przykłady: ${[...dm.przyklady, ...dz.przyklady].join(", ") || "brak"})`);
+  ok(dm.dnaDuplikaty === 0 && dz.dnaDuplikaty === 0, "start: DNA bez powtórzeń (różne osoby — różne DNA)");
+  ok(dm.osob > 3000, `bariera widzi cały świat (${dm.osob} osób: zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata…)`);
+  const nm = (s: StanGry) => JSON.stringify(Object.values(s.zawodnicy).map((x) => `${x.id}:${x.imie} ${x.nazwisko}`));
+  ok(nm(m) === nm(z), "menedżer i zawodnik (ten sam świat): te same imiona i nazwiska po barierze");
+  // stary zapis (bez znacznika): istniejący zostają, nowa osoba-imiennik dostaje inne imię; kadra gracza nietknięta
+  const st = structuredClone(m) as StanGry & { unikalneOsoby?: unknown };
+  delete st.unikalneOsoby;
+  if (!st.kluby[st.mojKlub]) st.mojKlub = Object.values(st.zawodnicy).find((x) => x.klubId)!.klubId!; // świat przed wyborem klubu
+  const przed = nm(st), moj = (x: { klubId?: string }) => x.klubId === st.mojKlub;
+  const wzor = Object.values(st.zawodnicy).find((x) => moj(x))!, inny = Object.values(st.zawodnicy).find((x) => !moj(x) && !x.realny && x.klubId)!;
+  U.ujednolicOsoby(st); // znacznik dla starego zapisu
+  inny.imie = wzor.imie; inny.nazwisko = wzor.nazwisko; // kolizja: nowa osoba (np. nabór) z imieniem zawodnika gracza
+  const w = U.ujednolicOsoby(st);
+  ok(w.zmienionych === 1 && wzor.imie + wzor.nazwisko !== inny.imie + inny.nazwisko && U.duplikatyOsob(st).duplikaty === 0, "zapis: kolizja nowej osoby naprawiona (1 zmiana), zawodnik gracza zostaje przy swoim imieniu");
+  const rozne = JSON.parse(nm(st)).filter((x: string, i: number) => x !== JSON.parse(przed)[i]);
+  ok(rozne.length <= 1, `zapis: pozostali bez zmian (widoczni dla gracza nie zmieniają imion; zmienieni: ${rozne.slice(0, 4).join(", ")})`);
+  // 12 sezonów (przełom sezonu woła barierę; nowi: nabory, kadry AI, trenerzy, sędziowie, ludzie świata)
+  const s12 = structuredClone(m) as StanGry; let maks = 0;
+  if (!s12.kluby[s12.mojKlub]) s12.mojKlub = s12.ligi[2].kluby[0]; // przełom sezonu potrzebuje klubu gracza
+  for (let i = 0; i < 12; i++) { nowySezon(s12); maks = Math.max(maks, U.duplikatyOsob(s12).duplikaty); }
+  const d12 = U.duplikatyOsob(s12);
+  console.log(`  po 12 sezonach: duplikaty wśród generowanych: ${d12.duplikaty} (${d12.osob} osób), DNA: ${d12.dnaDuplikaty}`);
+  ok(d12.duplikaty === 0 && maks === 0, `po 12 sezonach (${s12.sezon}): duplikaty wśród generowanych: 0 — także po każdym przełomie (${d12.przyklady.join(", ") || "brak"})`);
+  ok(d12.dnaDuplikaty === 0, "po 12 sezonach: DNA bez powtórzeń");
+  const kod = ["src/engine/dzien.ts", "src/engine/sezon.ts", "src/engine/swiat.ts"].map(czytaj);
+  ok(kod.every((k) => /ujednolicOsoby\(s/.test(k)), "bariera w nowej grze, w każdym dniu i na przełomie sezonu (wszystkie kariery — wspólny silnik)");
+  const os = grafOsiagalnych();
+  ok(os.has(path.join(GRA, "src/engine/osobyGenerowane/unikalnosc.ts")), "bariera osiągalna z kariery zawodnika");
+  ok((czytaj("src/engine/osobyGenerowane/indeks.ts").match(/karieraZawodnika/g) ?? []).length === 1 && !/karieraZawodnika/.test(czytaj("src/engine/osobyGenerowane/unikalnosc.ts")), "bariera nie rozróżnia trybu (karieraZawodnika tylko po to, by wiedzieć, kto jest widoczny dla gracza)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -6269,6 +6379,7 @@ async function main() {
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy], [100, sekcja100HalaSesja3],
     [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata]];
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [73, sekcjaK1DuetKomentatorow], [86, sekcja86UnikalneOsoby]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
