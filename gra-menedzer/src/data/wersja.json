@@ -1,11 +1,46 @@
 {
-  "numer": "2.1.16",
-  "data": "20.12.2026",
+  "numer": "2.1.17",
+  "data": "23.12.2026",
   "wydana": true,
   "coNowego": [
-    "Hala: przepisy futsalu wpływają na wynik — faule akumulowane (od 6. faulu drużyny w połowie rywal strzela z drugiego punktu karnego, 10 m) i 4 sekundy na wznowienie (rzut wolny pośredni dla rywala). Tak samo w karierze menedżera i zawodnika."
+    "Hala: przepisy futsalu wpływają na wynik — faule akumulowane (od 6. faulu drużyny w połowie rywal strzela z drugiego punktu karnego, 10 m) i 4 sekundy na wznowienie (rzut wolny pośredni dla rywala). Tak samo w karierze menedżera i zawodnika.",
+    "Stroje od A do Z: każda drużyna — reprezentacje (także młodzieżowe), kluby od Ekstraklasy do klasy C, rezerwy i kluby pucharów UEFA — ma trzy komplety z pola i trzy bramkarskie, a bramkarz w każdym meczu odróżnia się od obu drużyn i sędziów. W meczach reprezentacji bramkarz rywala gra wreszcie w swoich barwach bramkarskich, nie w zapasowym komplecie Polski. Tak samo w karierze menedżera i zawodnika.",
+    "Tabele zgodne z regulaminami: gdy drużyny są równe we wszystkich kryteriach, o miejscu decyduje losowanie związku (a nie alfabet) — wynik losowania przychodzi w wiadomości po sezonie. W fazie ligowej Ligi Mistrzów, Ligi Europy i Ligi Konferencji przed współczynnikiem liczy się fair play: mniej punktów za kartki (żółta 1, czerwona 3) daje wyższe miejsce. Tak samo w karierze menedżera i zawodnika.",
+    "Śląskie: w celach zarządu, kronice i historii klubu ligi Śląskiego ZPN mają właściwy szczebel — „I Liga Śląska” to IV liga, „II Liga Śląska” to V liga, a „III Liga Śląska” to klasa okręgowa (wcześniej gra pisała o I, II i III lidze).",
+    "Pomorskie: w celach zarządu, kronice i historii klubu okręgówka Pomorskiego ZPN nazywa się „klasa okręgowa” — tak jak w tabeli i komunikatach związku.",
+    "Hala i plaża: Puchar Polski w futsalu (od pucharów wojewódzkich do finału 1 i 3 maja) i w piłce plażowej toczy się w tle — losowania, wyniki i drabinka; Twoja drużyna w raporcie dnia i w zakładce, medal w gablocie.",
+    "Wróciły flagi kibiców, które zniknęły z płotów w części klubów (np. Arka Gdynia — „HFA”): na flagach znów prawdziwe nazwy grup i fanklubów, a herb-odznaka na liście klubów już nie znika (np. Arka II Gdynia ma herb pierwszej drużyny). Tak samo w karierze menedżera i zawodnika.",
+    "Komentarz meczu w duecie: każdy mecz komentują dwie osoby — sprawozdawca prowadzi akcję, ekspert ocenia gole, parady i kartki, dopowiada, a czasem się spiera. Komentatorzy są wymyśleni, każdy ma własny charakter, powiedzonka i stały głos (ekspert mówi spokojniej i niżej). Klub u siebie ma zawsze ten sam duet (od III ligi w górę osobny na puchar i na Europę). W napisach widać, kto mówi. Tak samo w karierze menedżera i zawodnika.",
+    "Komentarz dopasowany do meczu: inna transmisja w klasie A (swojsko, lokalnie), w lidze okręgowej i IV lidze (regionalnie), w Ekstraklasie (telewizja), w pucharze wojewódzkim (mały kontra duży), w STS Pucharze Polski, w Europie, w meczu reprezentacji i młodzieży. Hala i plaża są komentowane w skrócie. Komentatorzy są dobrani do szczebla według prawdziwej struktury województwa (np. okręgówka na Śląsku i w Małopolsce). Tak samo w karierze menedżera i zawodnika.",
+    "Nowe przepisy gry działają po prawdziwych sytuacjach meczu (także w meczach symulowanych): opatrywany po faulu schodzi na minutę, sędzia odlicza 5 sekund przy wrzucie i rzucie od bramki drużyny grającej na czas, bramkarz trzymający piłkę po obronie ponad 8 sekund daje rywalom rzut rożny. Kartki mają pełną listę powodów według przepisów: symulowanie, opóźnianie gry, niezachowanie odległości, zdjęcie koszulki po golu, pozbawienie realnej szansy na bramkę, plucie, obraźliwe słowa i inne.",
+    "Przepisy gry w meczu: rzut sędziowski (bramkarz w polu karnym albo drużyna ostatnio przy piłce, rywale 4 m), rzut karny z powtórką (wbiegnięcie w pole karne, bramkarz za wcześnie z linii, przypadkowe podwójne dotknięcie) i rzutem wolnym pośrednim za zwód, rzuty wolne pośrednie (gra niebezpieczna, przeszkadzanie bez kontaktu, bramkarz łapiący podanie nogą od partnera), a gol prosto z wrzutu się nie liczy. Tak samo w meczu symulowanym i granym, w karierze menedżera i zawodnika.",
+    "Rezerwy bliżej realiów: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu (gdy jest tam miejsce) i gra w rezerwach już tylko jako zawodnik zejściowy — według przepisów i zasady klubu. Koniec z rezerwami wygrywającymi niemal każdy mecz. Tak samo w karierze menedżera i zawodnika.",
+    "Mecz 3D: gol główką z ostrego kąta nie odbija się już od bliższego słupka — piłka wpada do bramki tak, jak w wyniku meczu.",
+    "Rezerwy: drużyny rezerw nie podpisują wolnych zawodników znacznie mocniejszych od swojej ligi — koniec sezonów bez porażki (np. 34-0-0) w IV lidze.",
+    "Sponsorzy: ponowne zerwanie umowy z tą samą marką ma własny komunikat zamiast powtórzonego."
   ],
   "historia": [
+    {
+      "numer": "2.1.17",
+      "data": "23.12.2026",
+      "coNowego": [
+        "Hala: przepisy futsalu wpływają na wynik — faule akumulowane (od 6. faulu drużyny w połowie rywal strzela z drugiego punktu karnego, 10 m) i 4 sekundy na wznowienie (rzut wolny pośredni dla rywala). Tak samo w karierze menedżera i zawodnika.",
+        "Stroje od A do Z: każda drużyna — reprezentacje (także młodzieżowe), kluby od Ekstraklasy do klasy C, rezerwy i kluby pucharów UEFA — ma trzy komplety z pola i trzy bramkarskie, a bramkarz w każdym meczu odróżnia się od obu drużyn i sędziów. W meczach reprezentacji bramkarz rywala gra wreszcie w swoich barwach bramkarskich, nie w zapasowym komplecie Polski. Tak samo w karierze menedżera i zawodnika.",
+        "Tabele zgodne z regulaminami: gdy drużyny są równe we wszystkich kryteriach, o miejscu decyduje losowanie związku (a nie alfabet) — wynik losowania przychodzi w wiadomości po sezonie. W fazie ligowej Ligi Mistrzów, Ligi Europy i Ligi Konferencji przed współczynnikiem liczy się fair play: mniej punktów za kartki (żółta 1, czerwona 3) daje wyższe miejsce. Tak samo w karierze menedżera i zawodnika.",
+        "Śląskie: w celach zarządu, kronice i historii klubu ligi Śląskiego ZPN mają właściwy szczebel — „I Liga Śląska” to IV liga, „II Liga Śląska” to V liga, a „III Liga Śląska” to klasa okręgowa (wcześniej gra pisała o I, II i III lidze).",
+        "Pomorskie: w celach zarządu, kronice i historii klubu okręgówka Pomorskiego ZPN nazywa się „klasa okręgowa” — tak jak w tabeli i komunikatach związku.",
+        "Hala i plaża: Puchar Polski w futsalu (od pucharów wojewódzkich do finału 1 i 3 maja) i w piłce plażowej toczy się w tle — losowania, wyniki i drabinka; Twoja drużyna w raporcie dnia i w zakładce, medal w gablocie.",
+        "Wróciły flagi kibiców, które zniknęły z płotów w części klubów (np. Arka Gdynia — „HFA”): na flagach znów prawdziwe nazwy grup i fanklubów, a herb-odznaka na liście klubów już nie znika (np. Arka II Gdynia ma herb pierwszej drużyny). Tak samo w karierze menedżera i zawodnika.",
+        "Komentarz meczu w duecie: każdy mecz komentują dwie osoby — sprawozdawca prowadzi akcję, ekspert ocenia gole, parady i kartki, dopowiada, a czasem się spiera. Komentatorzy są wymyśleni, każdy ma własny charakter, powiedzonka i stały głos (ekspert mówi spokojniej i niżej). Klub u siebie ma zawsze ten sam duet (od III ligi w górę osobny na puchar i na Europę). W napisach widać, kto mówi. Tak samo w karierze menedżera i zawodnika.",
+        "Komentarz dopasowany do meczu: inna transmisja w klasie A (swojsko, lokalnie), w lidze okręgowej i IV lidze (regionalnie), w Ekstraklasie (telewizja), w pucharze wojewódzkim (mały kontra duży), w STS Pucharze Polski, w Europie, w meczu reprezentacji i młodzieży. Hala i plaża są komentowane w skrócie. Komentatorzy są dobrani do szczebla według prawdziwej struktury województwa (np. okręgówka na Śląsku i w Małopolsce). Tak samo w karierze menedżera i zawodnika.",
+        "Nowe przepisy gry działają po prawdziwych sytuacjach meczu (także w meczach symulowanych): opatrywany po faulu schodzi na minutę, sędzia odlicza 5 sekund przy wrzucie i rzucie od bramki drużyny grającej na czas, bramkarz trzymający piłkę po obronie ponad 8 sekund daje rywalom rzut rożny. Kartki mają pełną listę powodów według przepisów: symulowanie, opóźnianie gry, niezachowanie odległości, zdjęcie koszulki po golu, pozbawienie realnej szansy na bramkę, plucie, obraźliwe słowa i inne.",
+        "Przepisy gry w meczu: rzut sędziowski (bramkarz w polu karnym albo drużyna ostatnio przy piłce, rywale 4 m), rzut karny z powtórką (wbiegnięcie w pole karne, bramkarz za wcześnie z linii, przypadkowe podwójne dotknięcie) i rzutem wolnym pośrednim za zwód, rzuty wolne pośrednie (gra niebezpieczna, przeszkadzanie bez kontaktu, bramkarz łapiący podanie nogą od partnera), a gol prosto z wrzutu się nie liczy. Tak samo w meczu symulowanym i granym, w karierze menedżera i zawodnika.",
+        "Rezerwy bliżej realiów: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu (gdy jest tam miejsce) i gra w rezerwach już tylko jako zawodnik zejściowy — według przepisów i zasady klubu. Koniec z rezerwami wygrywającymi niemal każdy mecz. Tak samo w karierze menedżera i zawodnika.",
+        "Mecz 3D: gol główką z ostrego kąta nie odbija się już od bliższego słupka — piłka wpada do bramki tak, jak w wyniku meczu.",
+        "Rezerwy: drużyny rezerw nie podpisują wolnych zawodników znacznie mocniejszych od swojej ligi — koniec sezonów bez porażki (np. 34-0-0) w IV lidze.",
+        "Sponsorzy: ponowne zerwanie umowy z tą samą marką ma własny komunikat zamiast powtórzonego."
+      ]
+    },
     {
       "numer": "2.1.16",
       "data": "20.12.2026",

@@ -10,7 +10,7 @@ import { barwyKlubu } from "../data/barwy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
-import { napisFlagiDozwolony } from "./kibiceRelacje/siec";
+import { napisFlagiDozwolony, napisRealnyDozwolony } from "./kibiceRelacje/siec";
 import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
 
@@ -96,8 +96,11 @@ function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 
 /** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. */
 export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = barwyKlubu(k.nazwa)): KulturaTrybun {
   const kt = kulturaTrybunSurowa(s, k, kolory);
-  const grupy = kt.grupy.filter(napisFlagiDozwolony);
-  return { ...kt, flagi: kt.flagi.filter((f) => napisFlagiDozwolony(f.tekst)), grupy: grupy.length ? grupy : kt.realne ? [] : grupy };
+  // 2.1.17: napisy prawdziwe (dane ze źródeł) i nazwy miejsc/klubów — węższy filtr (oryginalna pisownia nazw grup, np. „HFA”);
+  // napisy wymyślone przez grę (grupy, hasła z generatora) — pełny filtr P2
+  const grupy = kt.grupy.filter((g) => (kt.realne ? napisRealnyDozwolony(g, "grupa") : napisFlagiDozwolony(g)));
+  const ok = (f: Flaga) => (f.realna || f.typ === "klub" || f.typ === "dzielnica" || f.typ === "fanklub" || f.typ === "zgoda" ? napisRealnyDozwolony(f.tekst, f.typ) : napisFlagiDozwolony(f.tekst));
+  return { ...kt, flagi: kt.flagi.filter(ok), grupy: grupy.length ? grupy : kt.realne ? [] : grupy };
 }
 function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): KulturaTrybun {
   const r = rng(k.nazwa + "trybuny"), sl = sila(k), K = krot(k);
@@ -146,10 +149,10 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
     // prawdziwe nazwy z danych: trybuna, grupy (ultras + ekipy), fankluby, zgody — flagi na płocie
     const gr = [...(real.ultras ?? []), ...(real.chuligani ?? [])];
     // flagi ekip chuligańskich wiszą ZAWSZE — na każdym meczu klubu (u siebie i w klatce gości), jako pierwsze
-    const fl: Flaga[] = [...(real.chuligani ?? []).map((g) => ({ tekst: g.toUpperCase(), typ: "ekipa" as TypFlagi, kolory: ["#0b0b0b", kolory[0]] as [string, string] })), { tekst: k.nazwa.toUpperCase(), typ: "klub", kolory }];
-    for (const g of real.ultras ?? []) fl.push({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]] });
-    for (const f of real.flagi ?? []) fl.push({ tekst: f.toUpperCase(), typ: "grupa", kolory });
-    for (const f of real.fanklub ?? []) fl.push({ tekst: f.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]] });
+    const fl: Flaga[] = [...(real.chuligani ?? []).map((g) => ({ tekst: g.toUpperCase(), typ: "ekipa" as TypFlagi, kolory: ["#0b0b0b", kolory[0]] as [string, string], realna: true })), { tekst: k.nazwa.toUpperCase(), typ: "klub", kolory }];
+    for (const g of real.ultras ?? []) fl.push({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
+    for (const f of real.flagi ?? []) fl.push({ tekst: f.toUpperCase(), typ: "grupa", kolory, realna: true });
+    for (const f of real.fanklub ?? []) fl.push({ tekst: f.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]], realna: true });
     // bez wymyślonych flag dzielnic i fanklubów z okolicy — klub ma prawdziwe (dane z grupyKibicow.ts)
     for (const n of s.noweFlagi?.[k.nazwa] ?? []) fl.push({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: n.typ === "grupa" ? ["#111111", kolory[0]] : kolory });
     return { mlyn: real.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? gr : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real.zgody, realne: true };

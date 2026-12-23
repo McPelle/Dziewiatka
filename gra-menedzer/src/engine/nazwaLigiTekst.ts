@@ -24,19 +24,31 @@ export function formaNazwyLigi(m: MiejsceNazwyLigi): "oficjalna" | "zwykla" {
 }
 
 const ZWYKLE_POZIOMY = ["Ekstraklasa", "I liga", "II liga", "III liga", "IV liga", "klasa okręgowa", "klasa A", "klasa B", "klasa C"];
-/** Zwykła nazwa szczebla: „Ekstraklasa”, „I liga”… „IV liga”, „V liga”, „klasa okręgowa”, „klasa A/B/C”. */
-export function zwyklaNazwaLigi(nazwa: string | undefined, poziom?: number): string {
-  const n = `${nazwa ?? ""} ${nazwa ? nazwaLigi(nazwa) : ""}`;
+/** Szczebel z JEDNEJ nazwy (wewnętrznej albo oficjalnej); null — nie rozpoznano. Śląski ZPN od 2025/26 nazywa swoje ligi
+ *  „I/II/III Liga Śląska” (= IV liga, V liga, klasa okręgowa) — te nazwy trzeba rozpoznać PRZED „I liga” / „II liga” / „III liga”. */
+function szczebelZNazwy(n: string): string | null {
+  const sl = /\b(III|II|I) Liga Śląska/i.exec(n);
+  if (sl) return { I: "IV liga", II: "V liga", III: "klasa okręgowa" }[sl[1].toUpperCase() as "I" | "II" | "III"];
   if (/ekstraklasa/i.test(n)) return "Ekstraklasa";
+  // Pomorski ZPN: szczebel pod IV ligą to oficjalnie „Klasa okręgowa” (nazwy oficjalne w danych, typ OKR w regulyZpn) — wewnętrzna
+  // nazwa danych „V liga pomorska (…)” to tylko etykieta; w tekstach potocznych ma być to samo co w tabeli
+  if (/^V liga pomorska/.test(n)) return "klasa okręgowa";
+  if (/\b4\.\s*liga|\bIV liga/i.test(n)) return "IV liga";
+  if (/\b5\.\s*liga|\bV liga/i.test(n)) return "V liga";
   if (/\b1\.\s*liga|\bI liga/i.test(n)) return "I liga";
   if (/\b2\.\s*liga|\bII liga/i.test(n)) return "II liga";
   if (/\b3\.\s*liga|\bIII liga/i.test(n)) return "III liga";
-  if (/\b4\.\s*liga|\bIV liga/i.test(n)) return "IV liga";
-  if (/\b5\.\s*liga|\bV liga/i.test(n)) return "V liga";
   if (/okręgow/i.test(n)) return "klasa okręgowa";
   if (/klasa a\b|\ba klasa/i.test(n)) return "klasa A";
   if (/klasa b\b|\bb klasa/i.test(n)) return "klasa B";
   if (/klasa c\b|\bc klasa/i.test(n)) return "klasa C";
+  return null;
+}
+/** Zwykła nazwa szczebla: „Ekstraklasa”, „I liga”… „IV liga”, „V liga”, „klasa okręgowa”, „klasa A/B/C”. Najpierw nazwa
+ *  wewnętrzna z danych (jednoznaczna), dopiero potem oficjalna (sponsor, regionalne nazwy szczebli jak „I Liga Śląska”). */
+export function zwyklaNazwaLigi(nazwa: string | undefined, poziom?: number): string {
+  const z = nazwa ? szczebelZNazwy(nazwa) ?? szczebelZNazwy(nazwaLigi(nazwa)) : null;
+  if (z) return z;
   if (poziom) return ZWYKLE_POZIOMY[Math.min(8, Math.max(0, poziom - 1))];
   return nazwa ?? "";
 }

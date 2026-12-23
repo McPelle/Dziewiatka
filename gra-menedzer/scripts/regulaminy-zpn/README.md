@@ -27,9 +27,14 @@ npx tsx scripts/regulaminy-zpn/diagnoza.ts "<nazwa ścieżki>" [sezony] [ziarno]
 - grupy mają stałą liczebność, nie ma duplikatów, a poziom klubu odpowiada szczeblowi;
 - kluby zostają w swoim województwie i podokręgu (`docelowaLiga`, `podokregLigi`);
 - z IV ligi do 3. Ligi awansuje 1–2 drużyny, do grupy zgodnej z przydziałem województw;
-- drużyny ze strefy awansu awansują (rezerwy wg IX/140 są pomijane);
+- drużyny ze strefy awansu awansują (rezerwy wg IX/140 są pomijane): rezerwy najwyżej klasę niżej niż I zespół (§ 2), a także
+  nie do klasy, w której po przejściu gra inny zespół tego klubu wyższego stopnia — uchwała PZPN IX/140 § 18 ust. 1: „W rozgrywkach
+  mistrzowskich w danej klasie rozgrywkowej może brać udział tylko jedna drużyna tego samego klubu” (np. III zespół nie awansuje do
+  klasy, do której zszedł II zespół za spadającym I zespołem); miejsce w strefie przechodzi na kolejną drużynę tabeli;
 - liczba awansów mieści się w limicie wynikającym z bilansu granicy (`SLAD_GRANIC` z `sezon.ts`);
-- spadło co najmniej minimum, nikt nie spadł z górnej połowy;
+- spadło co najmniej minimum, nikt nie spadł z górnej połowy — chyba że sam bilans spadków zależnych sięga tego miejsca (wtedy
+  spadek jest regulaminowy, np. PodkarpZPN zał. 15 pkt 2: „z V ligi spadają 15.–16. i tyle więcej, ile spadnie z IV ligi do tej
+  grupy”); do bilansu liczy się też drużyna wycofana po sezonie z niższego miejsca (opuszcza ligę, zalicza się do spadkowiczów);
 - prognoza (`prognozaGranic`, ta sama, której używają strefy tabeli) zgadza się z silnikiem.
 
 Rozbieżność prognozy z silnikiem jest błędem tylko wtedy, gdy wejścia granicy (awanse, przybysze, spadkowicze z góry, awanse wyżej)

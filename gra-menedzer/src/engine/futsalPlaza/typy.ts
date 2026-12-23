@@ -39,4 +39,4 @@ export interface LigaFP {
   wyniki: (MeczFP[] | null)[];
   final?: { opis: string; miejsca: string[] };
 }
-export interface StanFP { v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }
+export interface StanFP { /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }

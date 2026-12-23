@@ -27,6 +27,8 @@ latka116/tester.ts
 latka206/tester.ts
 kalendarz-zawodnika/tester.ts
 herby-wyszukiwanie/tester.ts
+herby-audyt/tester.ts
+inwentarz/tester.ts
 latka203/tester.ts
 latka205/tester.ts
 latka19/tester.ts
@@ -66,6 +68,7 @@ silnik-ruchu/tester.ts
 mecz-aaa/tester.ts
 dodatkowy-realizm/tester.ts
 komentarz3d/tester.ts
+komentarz3d/tester-duet.ts
 dzwiek/tester.przestrzen.ts --bez-przegladarki
 latka111/tester.ts
 latka1111/tester.ts

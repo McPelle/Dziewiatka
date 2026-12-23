@@ -21,6 +21,8 @@ import { bierOsoby, dopKlubu, imieINazwisko, zKlubu } from "../odmiana";
 import { czTer } from "../audyt2026/rodzaj";
 import { zl } from "../losuj";
 import { przepisyKadry } from "./przepisy";
+import { medianaLigi } from "../rezerwyKlubu/silaRezerw";
+import { POLITYKA_KLUBU, przepisyRezerw } from "../rezerwyKlubu/przepisy";
 import { CENNIK } from "../rynekTransferowy/wycena";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
@@ -78,6 +80,11 @@ function doRezerw(s: StanGry, z: Zawodnik, k: Klub): Klub | null {
   // do rezerw schodzą młodzi i rezerwowi; zawodnik w sile wieku dużo lepszy od ligi rezerw — raczej odchodzi
   // (także weteran: zawodnik wyraźnie ponad ligę rezerw raczej odchodzi albo kończy karierę, niż ogrywa się w IV lidze — rezerwyKlubu)
   if (z.wiek > 23 && z.umiej > zakresUmiej(rez.poziom)[1] + (z.wiek >= 31 ? 3 : 6)) return null;
+  // 2.1.17: senior „klasy ponad ligę” rezerw (zasada klubu: OVR > mediana samodzielnych klubów ligi + progPonadLige) nie trafia
+  // do kadry rezerw na stałe — tam grałby każdy mecz, omijając limit zejść z pierwszego zespołu (maksPonadLige); klub go
+  // sprzedaje albo rozwiązuje umowę (Wisła II w IV lidze z trzema odsuniętymi zawodnikami I ligi: 32 zwycięstwa w 34 meczach).
+  // Młodzież (wiek bez limitu PZPN) — bez zmian: rezerwy są dla niej, a przy miejscu w kadrze wraca w górę (awansujPonadLige).
+  if (z.wiek > przepisyRezerw(s).centralny.wiekBezLimitu) { const med = medianaLigi(s, rez.poziom); if (med != null && z.umiej > med + POLITYKA_KLUBU.progPonadLige) return null; }
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = rez.id; rez.zawodnicy.push(z.id);
   nadajNumerNowemu(s, rez, z);
@@ -204,10 +211,13 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
   const lo = zakresUmiej(k.poziom)[0] - 3;
   const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
   const chron = chronieniZawodnicy(s);
+  // drużyna rezerw nie dobiera wolnego „klasy ponad ligę” (jak doRezerw): grałby każdy mecz rezerw poza limitem zejść
+  // (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze — 34 zwycięstwa w 34 meczach)
+  const medRez = k.rezerwaDla ? medianaLigi(s, k.poziom) : null, sufitRez = medRez != null ? medRez + POLITYKA_KLUBU.progPonadLige : Infinity;
   let best: Zawodnik | undefined; let bw = -Infinity;
   for (const id of s.wolni) {
     const z = s.zawodnicy[id];
-    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo) continue;
+    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo || z.umiej > sufitRez) continue;
     const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2;
     if (w > bw && wolnyPodpisze(s, z, k)) { bw = w; best = z; }
   }

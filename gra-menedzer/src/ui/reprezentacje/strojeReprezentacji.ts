@@ -4,7 +4,7 @@
 // (reprezentacje: zakaz reklam na strojach — UEFA Equipment Regulations art. 26.02; naszywki rozgrywek — generatorNaszywek).
 import type { KatZ, ReprezentacjaZ } from "../../engine/reprezentacjeZagraniczne";
 import { kompletyZ, type KompletGry } from "../../engine/reprezentacjeZagraniczne";
-import { roznicaKolorow } from "../strojeDane";
+import { roznicaKolorow, zlewaSieBr, zapasowyBr, type Kit } from "../strojeDane";
 import { kolnierzeKadry } from "../../engine/generatorKolnierzy/kadry";
 
 /** Paleta typowych kompletów bramkarskich (barwy używane przez producentów w kolekcjach bramkarskich). */
@@ -35,8 +35,26 @@ export function strojeMeczuZ(dom: { r: ReprezentacjaZ | null; kraj: string }, go
   const g = pg.find((k) => roznicaKolorow(k.baza, d.baza) >= 140 && roznicaKolorow(k.spodenki, d.spodenki) >= 60) ?? pg.find((k) => roznicaKolorow(k.baza, d.baza) >= 140) ?? pg[pg.length - 1];
   if (g !== pg[0]) uwagi.push(`${gosc.kraj} gra w komplecie „${g.nazwa}” — domowy zlewa się z kompletem gospodarzy.`);
   const bd = bramkarzeZ(dom.kraj, pd, kat), bg = bramkarzeZ(gosc.kraj, pg, kat);
-  const ok = (b: KompletGry, inny?: KompletGry) => roznicaKolorow(b.baza, d.baza) >= 150 && roznicaKolorow(b.baza, g.baza) >= 150 && (!inny || roznicaKolorow(b.baza, inny.baza) >= 150);
-  const brDom = bd.find((b) => ok(b)) ?? bd[0];
-  const brGosc = bg.find((b) => ok(b, brDom)) ?? bg[0];
+  // KROK 1 „stroje ULTRA” (IFAB prawidło 4): bramkarz odróżnia się od OBU drużyn — ten sam próg co w meczach klubów (zlewaSieBr);
+  // drugi bramkarz najlepiej w innym kolorze; gdy żaden z 3 kompletów nie pasuje — zapasowa koszulka bramkarska (jak w klubach)
+  const brDom = bramkarzMeczuZ(bd, [d, g], [], dom.kraj);
+  const brGosc = bramkarzMeczuZ(bg, [d, g], [brDom], gosc.kraj);
   return { dom: d, gosc: g, brDom, brGosc, uwagi };
+}
+
+/** Komplet gry → Kit (porównania kolorów strojeDane: wzory obręczy/szarfy/połówek jako wzorSvg). */
+export function kitZKompletuGry(k: Pick<KompletGry, "nazwa" | "baza" | "dodatek" | "wzor" | "spodenki" | "getry">): Kit {
+  const prosty = k.wzor === "jednolity" || k.wzor === "pasy" || k.wzor === "rekaw";
+  return { nazwa: k.nazwa, baza: k.baza, dodatek: k.dodatek, wzor: prosty ? (k.wzor as Kit["wzor"]) : "jednolity", ...(prosty ? {} : { wzorSvg: k.wzor as Kit["wzorSvg"] }), spodenki: k.spodenki, getry: k.getry };
+}
+/** Bramkarz kadry na mecz (Prawidło 4): pierwszy z 3 kompletów, który nie zlewa się z żadną drużyną z pola (`pola`) — spośród nich
+ *  najlepiej różny od drugiego bramkarza (`inni`); gdy żaden — zapasowa koszulka bramkarska w kolorze odmiennym od wszystkich. */
+export function bramkarzMeczuZ<T extends KompletGry>(lista: T[], pola: Pick<KompletGry, "nazwa" | "baza" | "dodatek" | "wzor" | "spodenki" | "getry">[], inni: Pick<KompletGry, "nazwa" | "baza" | "dodatek" | "wzor" | "spodenki" | "getry">[], kraj: string): T | KompletGry {
+  const P = pola.map(kitZKompletuGry), I = inni.map(kitZKompletuGry);
+  const ok = (b: KompletGry) => !P.some((p) => zlewaSieBr(kitZKompletuGry(b), p));
+  const dobry = lista.find((b) => ok(b) && !I.some((x) => zlewaSieBr(kitZKompletuGry(b), x))) ?? lista.find(ok);
+  if (dobry) return dobry;
+  const baza = lista[0] ?? { nazwa: "Bramkarski", baza: "#c6ff00", dodatek: "#1a1a1a", wzor: "jednolity" as const, spodenki: "#c6ff00", getry: "#c6ff00", zrodlo: "generowany" as const };
+  const z = zapasowyBr(kitZKompletuGry(baza), [...P, ...I], kraj);
+  return { ...baza, nazwa: "Bramkarski zapasowy", baza: z.baza, dodatek: z.dodatek, wzor: "rekaw", spodenki: z.baza, getry: z.baza, zrodlo: "generowany" };
 }

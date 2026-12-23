@@ -46,7 +46,7 @@ export interface MeczU {
 
 export interface ParaU { id: string; r: Rozg; e: Etap; a: string; b: string; mecze: string[]; zw?: string; pr?: string; rozst?: string; w?: string } // w — wynik dwumeczu (gdy mecze usunięte z zapisu)
 
-export interface WierszLP { k: string; m: number; z: number; r: number; p: number; bz: number; bs: number; bw: number; zw: number; pkt: number }
+export interface WierszLP { k: string; m: number; z: number; r: number; p: number; bz: number; bs: number; bw: number; zw: number; pkt: number; /** punkty dyscyplinarne (P94) */ dys?: number }
 
 export interface StanRozg {
   r: Rozg;

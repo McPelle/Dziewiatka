@@ -23,6 +23,7 @@ import { dozwolony, trescDozwolona, powodOdrzucenia, normalizujDoFiltra } from "
 import { PRZYSPIEWKI } from "../../src/data/przyspiewki";
 import { kulturaTrybun } from "../../src/engine/flagi";
 import { napisFlagiDozwolony } from "../../src/engine/kibiceRelacje";
+import { napisRealnyDozwolony } from "../../src/engine/kibiceRelacje/siec";
 import { planOpraw } from "../../src/engine/oprawy";
 import { projektWedrujacej } from "../../src/engine/trybunyKibicow/wedrujaca";
 import { HASLO_DO_BOJU, BIEL, CZERWIEN } from "../../src/engine/trybunyKibicow/doBojuPolsko";
@@ -84,8 +85,9 @@ async function main() {
   const kluby = Object.values(s.kluby);
   let flag = 0, flagRealne = 0, grupRealne = 0;
   for (const k of kluby) { const kt = kulturaTrybun(s, k);
-    for (const f of kt.flagi) { flag++; if (f.realna) flagRealne++; ok(napisFlagiDozwolony(f.tekst), "40-flagi", `${k.nazwa}: flaga „${f.tekst}”`); }
-    for (const g of kt.grupy) { if (kt.realne) grupRealne++; ok(napisFlagiDozwolony(g), "40-grupy", `${k.nazwa}: grupa „${g}”`); } }
+    // 2.1.17: napisy prawdziwe (dane) i nazwy miejsc — węższy filtr napisRealnyDozwolony (oryginalne nazwy grup); wymyślone — pełny
+    for (const f of kt.flagi) { flag++; if (f.realna) flagRealne++; const real = f.realna || ["klub", "dzielnica", "fanklub", "zgoda"].includes(f.typ); ok(real ? napisRealnyDozwolony(f.tekst, f.typ) : napisFlagiDozwolony(f.tekst), "40-flagi", `${k.nazwa}: flaga „${f.tekst}”`); }
+    for (const g of kt.grupy) { if (kt.realne) grupRealne++; ok(kt.realne ? napisRealnyDozwolony(g, "grupa") : napisFlagiDozwolony(g), "40-grupy", `${k.nazwa}: grupa „${g}”`); } }
   ok(flagRealne > 30, "40-flagi", `za mało prawdziwych flag grup (${flagRealne})`);
   log0(`  flagi: ${flag} na ${kluby.length} klubach, z danych (prawdziwe nazwy grup i fanklubów) ${flagRealne}; grupy z danych ${grupRealne}`);
   // oprawy generatora — wszystkie teksty czyste; nazwy grup na pasach

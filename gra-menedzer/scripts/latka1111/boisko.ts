@@ -10,7 +10,7 @@ import type { PlanMinuty } from "../../src/ui/three/mechanika/plan";
 import type { ProfilTaktyki } from "../../src/ui/three/mechanika/taktyka";
 import { naTorze, R_PILKI, WolnaPilka, zagraj, type ParametryFizyki } from "../../src/ui/three/fizykaPilki";
 import { rotacja3D } from "../../src/engine/silnikSymulacja/fizykaZagran";
-import { celGolaX, czasZagrania, wysGola } from "../../src/ui/three/mechanika/plan";
+import { celGolaX, celGolaZ, czasZagrania, wysGola } from "../../src/ui/three/mechanika/plan";
 
 export const DL = 105, SZ = 68, MX = 1.05, MY = 0.68;
 /** Scena (połowa 1): x silnika → metry sceny. */
@@ -94,6 +94,7 @@ export interface WynikLotu { minSlupek: number; minY: number; wBramce: boolean; 
 export function lot(a: PunktAkcji, b: PunktAkcji, rodz: { strzal: boolean; gol: boolean; doBramki: boolean; jitter: number }, fiz: ParametryFizyki, wolna: WolnaPilka, glebSiatki = 2): WynikLotu {
   const A = new THREE.Vector3(PX(a.x), R_PILKI + (a.h && a.h >= 1.8 ? 2.2 : 0), PZ(a.y));
   const B = new THREE.Vector3(PX(rodz.gol ? celGolaX(b) : b.x), 0, PZ(b.y));
+  if (rodz.gol) B.z = celGolaZ(A, B, DL / 2); // jak scena (Mecz3D): gol z ostrego kąta mija bliższy słupek
   const d = Math.hypot(B.x - A.x, B.z - A.z), h0 = b.h !== undefined ? b.h : d > 32 ? d * 0.09 : d > 22 ? d * 0.035 : 0;
   const h = rodz.strzal ? Math.min(h0, 1.2) : h0, hk0 = b.hk !== undefined ? b.hk : rodz.strzal ? Math.min(2.25, h * 0.75) : 0, hk = rodz.gol ? wysGola(hk0) : hk0;
   const fz = b.fiz, rz = rotacja3D(fz);

@@ -77,6 +77,15 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
         </Sekcja>
       ) : null}
+      {w.puchary.filter((p) => p.dysc === d).map((p) => (
+        <Sekcja key={p.nazwa} tytul={`${p.nazwa} ${p.sezon}`} ikona="🏆" styl={styl}>
+          <WierszDanych pierwszy etyk="Etap" wart={p.zwyciezca ? `zakończony · zdobywca: ${p.zwyciezca}` : `${p.etap} · rozegrane rundy ${p.rozegrane}/${p.rund}`} />
+          <WierszDanych etyk="Drużyny" wart={String(p.druzyn)} />
+          {p.druzyna ? <WierszDanych etyk={p.druzyna} wart={p.wGrze ? (p.zwyciezca ? "zdobywca pucharu" : "w grze") : "odpadła"} kolor={p.wGrze ? "#3fd47f" : undefined} /> : null}
+          {p.sciezka.map((m, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {m.runda}: {m.rywal} {m.wynik}</Text>)}
+          {p.final.map((f) => <Text key={f} style={[st.maly, { marginTop: 3 }]}>Finał: {f}</Text>)}
+        </Sekcja>
+      ))}
       <Sekcja tytul="Propozycje" ikona="📨" styl={styl}>
         {oferty.length ? oferty.map((o) => (
           <View key={o.id} style={{ marginTop: 6 }}>

@@ -9,7 +9,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { ladujZasobyOtoczenia, medal, trofeum } from "../three/zasobyBlender";
 import { zwolnijScene } from "../three/sprzatanie";
 import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
-import { kopiaKlatki, plotnoDoBloba } from "./pamiec";
+import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import type { OpcjePrzedmiotu } from "./typyPrzedmiotu";
 
 const klatka = () => new Promise<void>((ok) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => ok()) : setTimeout(ok, 16)));
@@ -162,6 +162,10 @@ export async function renderujPrzedmiot(o: OpcjePrzedmiotu): Promise<{ blob: Blo
     }
   });
   if (!klatkaObrazu) return null;
+  // 2.1.17: pusta klatka (iOS zabrał kontekst WebGL w trakcie renderu, płot GPU bez treści) NIE trafia do pamięci — wcześniej
+  // zapisywała się na stałe i herb-odznaka znikał z listy klubów (zgłoszenie: Arka II Gdynia w „Nowa kariera”); jak u postaci.
+  const pk = pokrycie(klatkaObrazu);
+  if (pk >= 0 && pk < PROG_PUSTEGO) { klatkaObrazu.width = klatkaObrazu.height = 1; return null; }
   const blob = await plotnoDoBloba(klatkaObrazu, true, 0.92);
   klatkaObrazu.width = klatkaObrazu.height = 1;
   return blob ? { blob, ms: Math.round(performance.now() - t0) } : null;
