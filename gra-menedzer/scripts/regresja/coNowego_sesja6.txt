@@ -7,3 +7,4 @@ Odprawa przed meczem: mocne i słabe strony rywala, kto u niego bije karne i ro�
 Kapitan ma znaczenie: z liderem drużyna po straconym golu się podnosi i trzyma nerwy, bez niego potrafi się posypać i łapać kartki.
 Asystent AUTO ustawia teraz wszystko od A do Z — także nowe zadania, krycie rywala i cały plan stałych fragmentów.
 Mecz 3D gra Twoją taktyką: linia obrony, pressing, krycie i ustawienie przy rożnych, wolnych, karnych i autach — to samo, co liczy silnik meczu.
+Zawodnicy w meczu 3D myślą sami: szukają wolnego kolegi, wybiegają za obrońców pilnując spalonego, pressują, kryją i asekurują — każdy wg swoich umiejętności i Twojej taktyki. Na wyższym poziomie trudności rywale reagują szybciej.

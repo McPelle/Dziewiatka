@@ -97,14 +97,14 @@ const zakres = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const odl = (a: Punkt, b: Punkt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Zapytanie 3D: kształt i zamiary drużyny w tej chwili meczu. */
-export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPlan?: PlanZespolu): IntencjaZespolu3D {
+export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPlan?: PlanZespolu, /** pamięć wywołującego (tick 10 Hz) */ gotowyPrzydzial?: ReturnType<typeof przydzielSloty>): IntencjaZespolu3D {
   const B = q.boisko ?? BOISKO_DOMYSLNE;
   const t = taktykaKlubu(s, q.klubId);
   const xi = q.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const xiR = q.naBoiskuRywala.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const plan = gotowyPlan ?? planZespolu(s, q.klubId, xi, xiR);
   const reczne = !!q.reczne && q.klubId === s.mojKlub;
-  const przydz = przydzielSloty(s, q.naBoisku, q.formacja, reczne);
+  const przydz = gotowyPrzydzial ?? przydzielSloty(s, q.naBoisku, q.formacja, reczne);
   const siatka = siatkaFormacji(q.klubId === s.mojKlub ? s : null, q.formacja);
   // nastawienie przesuwa blok (te same stopnie co NAST w silniku: autobus < obronne < zrównoważone < ofensywne)
   const przesNast = ({ autobus: -8, obronne: -4, zrownowazone: 0, ofensywne: 5 } as Record<Nastawienie, number>)[q.nastawienie] ?? 0;

@@ -26,6 +26,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 8 | Asystent AUTO ustawia od A do Z także nowe instrukcje, krycie i pełny plan stałych fragmentów — w każdym trybie. | `parytet-trybow (187)` [łańcuch] |
 | 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
 | 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
+| 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
 
 ## Podsumowanie
 

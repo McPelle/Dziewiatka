@@ -152,6 +152,16 @@ kreatorach (kariera zawodnika, „Stwórz zawodnika”), ten sam edytor tożsamo
 Zgłoszone: kolczyk w modelu 3D w meczu (Przepis 4, sesja 5), animacje cieszynek i gesty rytuałów (sesja 4/5 — API gotowe),
 krój rękawic „hybryda” (istnieje u producentów; sesja 5).
 
+## Obszar C — AI zawodnika w meczu 3D (zlecenie głównej sesji, priorytet silnika)
+
+`src/engine/aiZawodnika3d/` (README tamże): `decyzjeTicku(s, migawka)` → intencja każdego niesterowanego zawodnika (cel ruchu,
+prędkość, zadanie, akcja z piłką / bez piłki, czas reakcji). Jeden organizm: strzały, faule i gole tylko z wymogu sekwencji silnika
+(AI dobiera sposób). Kształt drużyny z `taktykaZespolu/mecz3d`. Trudność = tylko czas reakcji i szum decyzji. Parytet 190–196: zielony.
+Kalibracja decyzji (laboratorium migawek): podanie ~19,5 m (dane 19–21 m), > 30 m ~10% (dane 12,8%), celność ~81% w Ekstraklasie
+i ~65% w klasie C (dane ~80% w ligach czołowych), strzały z pola karnego 70–82% w trybie swobodnym (dane 68%), drybling 37% przy
+równych umiejętnościach (dane 36,7%). Luki: siatka wartości posiadania, PPDA (mierzalne dopiero na odgrywaczu sesji 4), dane niższych lig.
+**Czeka:** odpowiedź sesji 4 na propozycję interfejsu i wspólne laboratorium 200 meczów na jej odgrywaczu (sesja 4 podpina wywołanie).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
