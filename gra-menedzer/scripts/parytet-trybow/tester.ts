@@ -5962,6 +5962,11 @@ async function sekcja194AiSfg() {
   { const fk2 = AI.decyzjeTicku(m, { ...x.m, min: 85, wynik: [1, 0], przepis: { rodzaj: "wolny", sd: 0, miejsce: MD.zDruzyny([60, 30], 1, 105, 68) } });
     const ids0 = new Set(x.m.druzyny[0].zawodnicy.map((z) => z.id)), vP = fk2.filter((o) => ids0.has(o.id) && o.zadanie === "sfg").map((o) => o.ruch.v), vR = fk2.filter((o) => !ids0.has(o.id) && o.zadanie === "sfg").map((o) => o.ruch.v);
     ok(vP.length > 0 && Math.max(...vP) <= 2.5 + 1e-6 && Math.max(...vR) > 2.5, `gra na czas: prowadzący od 80. min dochodzą na SFG ≤ 2,5 m/s (maks. ${Math.max(...vP).toFixed(1)}), rywal szybciej (${Math.max(...vR).toFixed(1)})`); }
+  // rozpoczęcie gry (G6-47, Przepis 8): wszyscy na własnej połowie, rywale rozpoczynającego ≥ 9,15 m od piłki
+  { const wz = AI.decyzjeTicku(m, { ...x.m, pilka: { ...x.m.pilka, p: [0, 0, 0] }, przepis: { rodzaj: "wznowienie", sd: 0, miejsce: [0, 0] } });
+    const kier = (id: string) => (x.m.druzyny[0].zawodnicy.some((z) => z.id === id) ? 1 : -1), r1 = new Set(x.m.druzyny[1].zawodnicy.map((z) => z.id));
+    const poza = wz.filter((o) => o.id !== x.m.pilka.wlasciciel && kier(o.id) * o.ruch.cel[0] > -0.5 + 1e-6).length, wKole = wz.filter((o) => r1.has(o.id) && Math.hypot(o.ruch.cel[0], o.ruch.cel[1]) < 9.15 - 1e-6).length;
+    ok(poza === 0 && wKole === 0, `rozpoczęcie gry: wszyscy na własnej połowie (poza: ${poza}), rywale rozpoczynającego poza kołem środkowym (${wKole}) — Przepis 8`); }
   // rzut od bramki (Przepis 16): przeciwnicy poza polem karnym; wariant krótki / długi z instrukcji „wznowienie” (T3 — API taktyki)
   const T3 = await import("../../src/engine/taktykaZespolu/mecz3d");
   const rb = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "rzutOdBramki", sd: 0, miejsce: MD.zDruzyny([5.5, 30], 1, 105, 68) } });

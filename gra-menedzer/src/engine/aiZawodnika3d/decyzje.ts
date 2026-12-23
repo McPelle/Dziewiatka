@@ -3,6 +3,7 @@
 // sekwencja minuty silnika — AI wykonuje je TYLKO z `wymog` (jeden organizm); w trybie `swobodnie` (laboratorium) może strzelać samo.
 // Deterministyczne: szum decyzji z hasza (ziarno, zawodnik, okno reakcji), bez Math.random.
 import { przydzielSloty } from "../mecz";
+import { RZUT_WOLNY_ODLEGLOSC_M } from "../przepisyIfab/odleglosci";
 import { intencjaTaktyczna3D, type FazaGry, type IntencjaZespolu3D, type StalyFragment, type Wyzwalacz } from "../taktykaZespolu/mecz3d";
 import { planZespolu } from "../taktykaZespolu/plan";
 import type { PlanZespolu } from "../taktykaZespolu/typy";
@@ -185,6 +186,14 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       // momenty przejścia to większość sprintów w meczu; kalibracja liczby sprintów na odgrywaczu sesji 4)
       if (!pilne && zad !== "bramka" && ((faza === "przejscieDoAtaku" && c[0] - x.p[0] > PROG_SPRINTU) || (faza === "przejscieDoObrony" && x.p[0] - c[0] > PROG_SPRINTU && x.p[0] > pil[0]))) pilne = true;
       if (ster && (zad === "pozycja" || zad === "wsparcie") && odl(c, ster.p) < 6) { const dd = Math.max(0.1, odl(c, ster.p)); c = [ster.p[0] + (c[0] - ster.p[0]) / dd * 6, zakres(ster.p[1] + (c[1] - ster.p[1]) / dd * 6, 1, sz - 1)]; }
+      // G6-47 — rozpoczęcie gry (Przepis 8): do wznowienia wszyscy na własnej połowie, rywale drużyny rozpoczynającej poza kołem
+      // środkowym (≥ 9,15 m od piłki); bez zrywu — ustawienie trzymane do sygnału sędziego
+      if (m.przepis?.rodzaj === "wznowienie" && !m.dyscyplina) {
+        c = [Math.min(c[0], dl / 2 - 0.5), c[1]];
+        if (m.przepis.sd !== sd) { const sr: V2 = [dl / 2, sz / 2], dd = odl(c, sr), r = RZUT_WOLNY_ODLEGLOSC_M + 0.3; if (dd < r) c = dd < 0.1 ? [dl / 2 - r, sz / 2] : [Math.min(dl / 2 - 0.5, sr[0] + (c[0] - sr[0]) / dd * r), sr[1] + (c[1] - sr[1]) / dd * r]; }
+        if (Math.hypot(c[0] - dl / 2, c[1] - sz / 2) < RZUT_WOLNY_ODLEGLOSC_M + 0.3 && m.przepis.sd !== sd) c = [dl / 2 - RZUT_WOLNY_ODLEGLOSC_M - 0.3, c[1]];
+        pilne = false; vStala = Math.min(vStala ?? 9, tempo(x, c));
+      }
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
       dodaj(x, c, vStala ?? tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }

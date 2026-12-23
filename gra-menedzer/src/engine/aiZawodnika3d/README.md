@@ -149,6 +149,12 @@ Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miej
 
 Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
 
+## Rozpoczęcie gry (G6-47, Przepis 8)
+
+Przy `przepis.rodzaj = "wznowienie"` (rozpoczęcie meczu, połowy, po golu) wszyscy stoją na własnej połowie. Rywale drużyny rozpoczynającej są poza kołem środkowym, co najmniej 9,15 m od piłki (`przepisyIfab/odleglosci`). Ustawienie trzymają bez zrywu do sygnału sędziego.
+
+Do sesji 4: rdzeń ustawia rozpoczęcie sam (`ustawDoWznowienia`), ale w przerwie przed wznowieniem nie podaje AI pola `przepis` (`sfgAkt` tylko dla rożnego, wolnego, karnego i autu). Bez tego AI gra w przerwie zwykłym kształtem. Potrzebny jest `przepis: { rodzaj: "wznowienie", sd: rozpoczynający, miejsce: [0, 0] }` na czas przerwy przed rozpoczęciem. Parytet 194.
+
 ## Gra na czas w końcówce (G6-46)
 
 Drużyna prowadząca od 80. minuty dochodzi na pozycje przy stałych fragmentach najwyżej 2,5 m/s (zwykle 5 m/s). To w granicach przepisów: przy przewlekaniu wznowienia sędzia odlicza 5 s (IFAB 15.2 / 16.2, `aiSedziow3d`). Osłona piłki przy chorągiewce przez prowadzącego w końcówce działała już wcześniej. Tempo to MODEL. Parytet 194.
