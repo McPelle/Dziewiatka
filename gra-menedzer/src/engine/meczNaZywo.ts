@@ -55,7 +55,7 @@ import { zbierzMinute } from "./statystykiMeczu/zbieranie"; // 2.1.19: statystyk
 import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
 import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu";
 import { podpowiedzTrenera, okrzykKolegi, type FaktyMeczu, type SytuacjaLawki, type SytuacjaKolegi } from "./generatorRozmow/meczZawodnika";
-import { czyKarny, nowyStanOczu, notaNaZywo, ryzykoFaulu, strefaZawodnika, szansaDecyzji, szansaKarnego, wyborAI, xgMiejsca, zbudujMoment, NAZWA_DECYZJI, type Decyzja, type KontekstDecyzji, type MomentDecyzji, type StanOczu, type WyborKarnego, type WyborOczu } from "./silnikSymulacja/decyzje"; // 2.0.3: mecz z oczu zawodnika
+import { czyKarny, kartkaReakcji, kartkaSymulacji, nowyStanOczu, notaNaZywo, ryzykoFaulu, strefaZawodnika, szansaDecyzji, szansaKarnego, wyborAI, xgMiejsca, zbudujMoment, NAZWA_DECYZJI, type Decyzja, type KontekstDecyzji, type MomentDecyzji, type StanOczu, type WyborKarnego, type WyborOczu } from "./silnikSymulacja/decyzje"; // 2.0.3: mecz z oczu zawodnika
 // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
 import { losowanieKapitanow, losowanieKarnych, warunkiLosowania, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import { wMiejscowosci } from "./audyt2026/miejsce";
@@ -196,7 +196,7 @@ export interface MeczLive {
   /** Trener AI: ile razy zmieniał ustawienie w tym meczu (klucz = id klubu). */
   trenerAIPam?: Record<string, number>;
   /** 2.0.3: śledzony zawodnik — mecz z oczu zawodnika (kariera zawodnika) albo „śledź zawodnika” (menedżer): decyzje, nota, kondycja */
-  oczy?: StanOczu & { kontynuacja?: { v: number; y: number; rywal?: string }; glosy?: GlosMeczu[]; /** jednorazowe podpowiedzi z ławki (klucze) */ flagi?: string[]; naBoisku?: boolean; odMin?: number; ostGlos?: number };
+  oczy?: StanOczu & { kontynuacja?: { v: number; y: number; rywal?: string }; /** P109: decyzja sędziego przeciw zawodnikowi czeka na jego reakcję */ sedziaCzeka?: boolean; glosy?: GlosMeczu[]; /** jednorazowe podpowiedzi z ławki (klucze) */ flagi?: string[]; naBoisku?: boolean; odMin?: number; ostGlos?: number };
 }
 
 /** Losownik generatora akcji dla danej minuty (deterministyczny z ziarna meczu; nie rusza Math.random silnika). */
@@ -1448,7 +1448,10 @@ function kontekstOczu(s: StanGry, m: MeczLive, id: string, v: number, y: number,
   const z = s.zawodnicy[id]; const moj = zespolZawodnika(m, id) ?? (m.moja === "dom" ? m.dom : m.gosc);
   const roz = Math.abs(m.gd - m.gg);
   const presja = Math.min(1, (m.min >= 75 ? 0.3 : m.min >= 60 ? 0.12 : 0) + (roz <= 1 ? 0.22 : 0) + (m.puchar ? 0.12 : 0) + (m.derby ? 0.1 : 0) + (karny ? 0.3 : 0) + (m.karne ? 0.25 : 0));
-  return { v, y, rywal: rywal ? s.zawodnicy[rywal] : undefined, kolega: kolega ? s.zawodnicy[kolega] : undefined, bramkarz: bramkarz(s, rywalZespolu(m, moj)), kondycja: z?.kondycja ?? 80, forma: z?.forma ?? 0, pewnosc: m.pewnosc?.[id] ?? 0, presja };
+  // P109: styl sędziego (surowość z profilu obsady), VAR w meczu, „tylko kapitan rozmawia z sędzią” (przepisyGry2026)
+  let sedzia = 1; try { sedzia = sedziaNaZywo(s, m).kartki(moj.klubId); } catch { /* bez obsady */ }
+  let mowi = true; try { mowi = !tylkoKapitanObowiazuje(zasadyZmianUefa(s) ? "UEFA" : m.poziom <= 4 ? "PZPN" : "ZPN", `${s.sezon}-08-01`) || rozmowcaZSedzia(s, moj.klubId, moj.naBoisku, moj.opaska ?? null) === id; } catch { /* kapitanowie */ }
+  return { v, y, rywal: rywal ? s.zawodnicy[rywal] : undefined, kolega: kolega ? s.zawodnicy[kolega] : undefined, bramkarz: bramkarz(s, rywalZespolu(m, moj)), kondycja: z?.kondycja ?? 80, forma: z?.forma ?? 0, pewnosc: m.pewnosc?.[id] ?? 0, presja, sedzia, varMecz: !!m.var, mowiZSedzia: mowi };
 }
 /** Rywal kryjący zawodnika (deterministycznie z ziarna minuty — bez ruszania losowania silnika). */
 function rywalPrzy(s: StanGry, m: MeczLive, rz: ZespolLive, v: number, L: Los): string | undefined {
@@ -1483,12 +1486,13 @@ function sledzOczu(s: StanGry, m: MeczLive, minTxt: string) {
   const L = losAkcji(s, m, `oczyMoment|${id}|${o.historia.length}`);
   const vP = (p: { x: number }) => (sdM === "dom" ? p.x : 100 - p.x);
   const ustaw = (typ: MomentDecyzji["typ"], v: number, y: number, rywal?: string, kolega?: string) => {
-    if (z.poz === "BR" && (typ === "obrona" || v > 45)) return; // bramkarz: tylko wyprowadzenie piłki
+    if (z.poz === "BR" && typ !== "sedzia" && (typ === "obrona" || v > 45)) return; // bramkarz: tylko wyprowadzenie piłki
     v = kl01(v, 3, 96); y = kl01(y, 2, 98);
     const k = kontekstOczu(s, m, id, v, y, rywal, kolega);
     o.moment = zbudujMoment(z, typ, k, { min: m.min, minTxt, x: sdM === "dom" ? v : 100 - v, rywal, kolega });
     o.ostMoment = m.min;
   };
+  if (o.sedziaCzeka) { o.sedziaCzeka = undefined; ustaw("sedzia", 40, 50); return; } // P109: reakcja na gwizdek przeciw zawodnikowi
   if (o.kontynuacja) { const c = o.kontynuacja; o.kontynuacja = undefined; ustaw("atak", c.v, c.y, c.rywal ?? rywalPrzy(s, m, rz, c.v, L)); return; }
   if (m.min - o.ostMoment < 3 || m.min < 2) return;
   const sek = m.sekwencja; if (!sek.length) return;
@@ -1599,6 +1603,20 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
     zapiszDecyzje(m, w, sk.gol, sukces, efekt, nPrzed);
     return gol;
   }
+  if (mom.typ === "sedzia") {
+    // ——— P109 (Przepis 12): reakcja na decyzję sędziego — spokój, rozmowa (kapitan) albo protest (dezaprobata = żółta) ———
+    const k = kontekstOczu(s, m, id, v, y);
+    sek.push({ x: XM(v), y, nosnik: id }); dotknij(m, id); // gra wstrzymana — piłka przy miejscu przewinienia
+    if (r === "spokoj") { sukces = true; efekt = "spokojnie przyjął decyzję"; }
+    else if (r === "rozmowa" || r === "protest") {
+      const pK = kartkaReakcji(z, r, k);
+      if (rnd() < pK) { dajKartke(s, m, moj, id, minZap, minTxt, "zolta", r === "protest" || !k.mowiZSedzia ? "okazywanie dezaprobaty słowem lub gestem" : "niesportowe zachowanie"); efekt = moj.czerwoni.includes(id) ? "czerwona kartka (druga żółta)" : "żółta kartka za dyskusję"; ocena(m, id, -0.2, "kartka za dyskusję z sędzią"); }
+      else if (r === "rozmowa" && k.mowiZSedzia) { sukces = true; efekt = "rozmowa kapitana z sędzią"; kom(`🗣️ ${fZ.M} jako kapitan spokojnie rozmawia z sędzią.`); }
+      else { sukces = true; efekt = r === "protest" ? "protest bez kartki" : "uniknął kartki"; kom(r === "protest" ? `😤 ${fZ.M} protestuje — sędzia tym razem tylko upomina słownie.` : `${fZ.M} podbiega do sędziego, ale ten odsyła go do kapitana.`); }
+    }
+    zapiszDecyzje(m, w, p, sukces, efekt, nPrzed);
+    return false;
+  }
   if (mom.typ === "atak") {
     // dojście piłki do zawodnika: kolega → zawodnik
     const kol = mom.kolega && moj.naBoisku.includes(mom.kolega) ? mom.kolega : kolegaDo({ OBR: 1.5, POM: 2.5, NAP: 1, BR: 0.3 }, (q) => uMix(q, [["podK", 0.6], ["wizja", 0.4]]))?.id;
@@ -1619,6 +1637,28 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
         else { ocena(m, id, xg >= 0.2 ? -0.25 : -0.08, "strzał niecelny"); efekt = "strzał niecelny"; sek.push({ x: XM(100), y: szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.5), hk: los(0.2, 3.5), zdarzenie: "strzal" }); kom(`${fZ.M} strzela, ale niecelnie.`); }
         m.staty.strzaly.push({ x: XM(v), y, strona: sdM, gol: false, xg, kto: id, celny });
       }
+    } else if (r === "symulacja") {
+      // ——— P109 (Przepis 12): symulowanie faulu w polu karnym — karny, jeśli sędzia się nabierze; VAR może go odwołać ———
+      const k = kontekstOczu(s, m, id, v, y, mom.rywal);
+      sek.push({ x: XM(Math.min(95, v + 1)), y, nosnik: id, zdarzenie: "faul" });
+      if (rnd() < p) {
+        if (m.var && rnd() < 0.5) {
+          const dv = decyzjaVar({ kategoria: "karny", powod: "karnyOdwolany", zmiana: true, skutek: "karny odwołany — symulacja" }); zapiszVar(m, dv, minZap, moj.klubId, id);
+          dajKartke(s, m, moj, id, minZap, minTxt, "zolta", "symulowanie — próba wprowadzenia sędziego w błąd");
+          efekt = "karny odwołany po VAR, żółta za symulację"; ocena(m, id, -0.35, "symulacja wykryta przez VAR"); kom(`📺 VAR: ${fZ.M} padł bez kontaktu — karny odwołany, żółta kartka za symulowanie.`, "kartka");
+        } else {
+          sukces = true; efekt = "sędzia dyktuje rzut karny"; kom(`🎭 ${fZ.M} pada w polu karnym — sędzia wskazuje na wapno!`, "karny");
+          const wyk = wykonawca(s, moj, "karne");
+          if (wyk && wyk.id === id) o.karnyCzeka = { strona: sdM, gk: gk?.id, min: m.min };
+          else if (wyk) { const pG = pGolKarnego(m, wyk, gk); m.staty.strz[iM]++; m.staty.xg[iM] += 0.76; const r0 = rnd();
+            const pk = karnyLive(s, m, moj, rz, wyk.id, gk?.id, r0 < pG ? "gol" : r0 < pG + 0.16 ? "obrona" : "pudlo", pG, 0.16, minZap, minTxt);
+            if (pk === "gol") { m.staty.celne[iM]++; gol = true; zapiszGol(s, m, moj, sdM, wyk.id, undefined, "karny", minZap, minTxt, `⚽ GOOOL! ${nz(s, wyk.id)} z rzutu karnego`, kodAkcjiNaZywo({ rodzaj: "karny", wariant: "rog" })); }
+            else { if (pk === "obrona") { m.staty.celne[iM]++; m.staty.obrony[iR]++; } kom(`❌ ${nz(s, wyk.id)} nie wykorzystuje rzutu karnego.`, "karny"); } }
+        }
+      } else if (rnd() < kartkaSymulacji(k)) {
+        dajKartke(s, m, moj, id, minZap, minTxt, "zolta", "symulowanie — próba wprowadzenia sędziego w błąd");
+        efekt = moj.czerwoni.includes(id) ? "czerwona kartka (druga żółta) za symulację" : "żółta kartka za symulację"; ocena(m, id, -0.3, "symulacja"); kom(`🟨 ${fZ.M} pada w polu karnym — sędzia nie ma wątpliwości: symulacja, żółta kartka.`, "kartka");
+      } else { efekt = "sędzia każe grać dalej"; ocena(m, id, -0.1, "nieudane wymuszenie karnego"); kom(`${fZ.M} pada w polu karnym, ale sędzia każe grać dalej.`); }
     } else if (r === "podanie") {
       if (rnd() < p) {
         sukces = true; ocena(m, id, 0.1, "udane podanie"); pamiec(m, id, 0.08);
@@ -1684,7 +1724,7 @@ function akcjaOczu(s: StanGry, m: MeczLive, w: WyborOczu, sek: PunktAkcji[], min
     } else {
       ocena(m, id, r === "odbior" ? -0.08 : -0.03, r === "odbior" ? "nieudany odbiór" : "pressing ominięty"); pamiec(m, id, -0.05); efekt = r === "odbior" ? "nieudany odbiór" : "pressing ominięty";
       if (rnd() < ryzykoFaulu(z, r === "odbior" ? "odbior" : "pressing")) {
-        m.staty.faule[iM]++; sek.push({ x: XR(vR + 1), y, nosnik: rywal?.id, zdarzenie: "faul" }); efekt = "faul";
+        m.staty.faule[iM]++; sek.push({ x: XR(vR + 1), y, nosnik: rywal?.id, zdarzenie: "faul" }); efekt = "faul"; o.sedziaCzeka = true; // P109: reakcja na gwizdek
         kom(`${fZ.M} spóźnia się i fauluje ${fR.D}.`);
         if (rnd() < (r === "odbior" ? 0.36 : 0.22)) { dajKartke(s, m, moj, id, minZap, minTxt, "zolta", r === "odbior" ? "spóźnione wejście" : "faul taktyczny"); efekt = moj.czerwoni.includes(id) ? "czerwona kartka" : "żółta kartka"; }
         if (vR >= 66 && rnd() < 0.35 && rz.naBoisku.length) { const wyk = wykonawca(s, rz, "wolne"); if (wyk && strzalRywala(wyk.id, Math.min(80, vR + 4), los(35, 65), 0.06)) { gol = true; efekt += ", gol z wolnego"; } }

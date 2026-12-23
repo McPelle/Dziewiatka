@@ -104,3 +104,4 @@ W protokole i relacji meczu widać delegata meczowego — na szczeblu centralnym
 Mecze hali i plaży są gotowe do pokazania w 3D minuta po minucie — z tymi samymi golami co w wyniku i relacji.
 Ten sam mecz ma tę samą frekwencję niezależnie od trybu gry.
 Liczba czerwonych kartek w meczach symulowanych odpowiada meczom oglądanym na żywo i średniej Ekstraklasy.
+Grając zawodnikiem możesz porozmawiać z sędzią, protestować albo spróbować wymusić karnego — sędzia reaguje według przepisów.

@@ -863,6 +863,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 105 | minutaFP: minuta meczu hali i plaży dla sceny 3D (sesja 4) — gole w minutach relacji, faule akumulowane z wyniku ligi, czerwona kartka, sekwencja zagrań jak w meczu na żywo | `parytet-trybow (68)` [łańcuch] |
 | 106 | Frekwencja meczu z ziarna meczu (derby.frekwencja: sezon, kolejka, gospodarz, gość) — ten sam mecz ma tę samą frekwencję w karierze menedżera i zawodnika; kary za trybuny z ziarna zdarzenia — sesja 2 (7e6025c57) | `parytet-trybow (100)` [łańcuch] |
 | 107 | Parytet 74 J (port z agent-ifab-2117 adb85c065): doliczony czas i plan zmian z jednej tabeli, P114 — ten sam kierunek efektu taktyki w meczu symulowanym i na żywo; czerwone w meczu symulowanym wyrównane do meczu na żywo (Ekstraklasa 0,15 / 0,14) | `parytet-trybow (74)` [łańcuch] |
+| 108 | P109 (port z agent-ifab-2117 92c75a1ef, Przepis 12): decyzje zawodnika wobec sędziego w meczu z oczu zawodnika — symulowanie (napomnienie; VAR odwołuje karnego), okazywanie dezaprobaty (napomnienie), rozmowa kapitana, protest; surowość z profilu sędziego; losowanie z ziarna meczu | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

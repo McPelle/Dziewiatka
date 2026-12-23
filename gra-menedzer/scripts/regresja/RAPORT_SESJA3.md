@@ -823,3 +823,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** P52 niższych lig — do decyzji (normy bez źródła)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24g — port P109 z agent-ifab-2117 (92c75a1ef): decyzje zawodnika wobec sędziego
+- **Zrobione:** cherry-pick -n 92c75a1ef: silnikSymulacja/decyzje.ts, meczNaZywo.ts (ocena z powodem — ocenyLog), ui/MeczNaZywo.tsx (ziarnoZ zamiast ziarnoZTekstu ifab), ui/mecz/PanelOczu.tsx
+- **Źródło:** IFAB Laws of the Game, Przepis 12 (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** częstości decyzji AI — MODEL
+- **Ryzyka:** UI meczu (MeczNaZywo.tsx, PanelOczu.tsx) — kilka linii z portu
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
