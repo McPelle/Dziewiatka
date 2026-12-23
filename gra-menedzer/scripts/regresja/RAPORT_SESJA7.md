@@ -548,3 +548,8 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   Ekstraklasa (belka ligi, SPALONY, belka strzału), IV liga (stream ZPN: belka LIVE, SPALONY, bez belki strzału), klasa C
   (telefon: REC, bez napisów), LM faza ligowa (belka UEFA z fazą, SPALONY, belka strzału). Tabelka HUD znika; plansze nie
   zachodzą na przyciski. Parytet 200–204 OK, tsc czysto.
+- Tablica wyników na stadionie 3D (`three/detaleStadionu.ts`): treść już szła z profilu rozgrywek (barwy, napis rozgrywek i fazy,
+  zegar ze stanBelki — ubiorStadionuMeczu); teraz płótno 1024×512 zamiast 256×128 (4K: ostre cyfry z bliska, anizotropia 4)
+  i poprawka tablicy ręcznej: napisy GOSPODARZE / GOŚCIE nachodziły na siebie (za szerokie) — teraz mieszczą się w połowach.
+  KONTROLA: `zrzuty_sesja7/tablica_reczna_4liga_4k.jpg` (IV liga, wynik 2:1 = belka). Tablicy LED stadionu Ekstraklasy nie
+  złapałem kamerą w dwóch ujęciach (położenie pod dachem trybuny) — wygląd LED po zmianie rozdzielczości NIE obejrzany.
