@@ -80,6 +80,22 @@ export function macierzeKosci(m: Model, klip: string | null, t: number, abdukcja
   }
   const swiat: (THREE.Matrix4 | null)[] = J.nodes.map(() => null);
   const sw = (i: number): THREE.Matrix4 => { if (swiat[i]) return swiat[i]!; const L = new THREE.Matrix4().compose(lok[i].t, lok[i].r, lok[i].s); const w = m.rodzic[i] >= 0 ? sw(m.rodzic[i]).clone().multiply(L) : L; swiat[i] = w; return w; };
+  // hak sesji 4 (Mecz3D, ruch/korektaRak.ts): korekta dłoni po mikserze — strażnik mierzy to, co gra naprawdę pokazuje.
+  // globalThis.__korektaRak(poz: nazwa → położenie stawu w świecie) → {strona, bark, q} (albo ich lista): obrót całego ramienia
+  // (upperarm_<strona> i potomków) wokół barku o q. Bez haka (przed scaleniem gałęzi sesji 4) — bez zmian.
+  const hak = (globalThis as { __korektaRak?: (poz: Record<string, THREE.Vector3>) => unknown }).__korektaRak;
+  if (hak) {
+    J.nodes.forEach((_, i) => sw(i));
+    const poz: Record<string, THREE.Vector3> = {}; J.nodes.forEach((n, i) => { if (n.name) poz[n.name] = new THREE.Vector3().setFromMatrixPosition(swiat[i]!); });
+    const w = hak(poz) as { strona: "l" | "r"; bark: THREE.Vector3 | [number, number, number]; q: THREE.Quaternion | [number, number, number, number] } | { strona: "l" | "r"; bark: THREE.Vector3 | [number, number, number]; q: THREE.Quaternion | [number, number, number, number] }[] | null | undefined;
+    for (const k of w ? (Array.isArray(w) ? w : [w]) : []) {
+      const r = J.nodes.findIndex((n) => n.name === `upperarm_${k.strona}`); if (r < 0) continue;
+      const b = Array.isArray(k.bark) ? new THREE.Vector3(...k.bark) : k.bark, q = Array.isArray(k.q) ? new THREE.Quaternion(...k.q) : k.q;
+      const R = new THREE.Matrix4().makeTranslation(b.x, b.y, b.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-b.x, -b.y, -b.z));
+      const potomek = (i: number): boolean => i === r || (m.rodzic[i] >= 0 && potomek(m.rodzic[i]));
+      J.nodes.forEach((_, i) => { if (potomek(i)) swiat[i] = R.clone().multiply(swiat[i]!); });
+    }
+  }
   return J.skins[0].joints.map((j, i) => sw(j).clone().multiply(m.ibm[i]));
 }
 

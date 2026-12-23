@@ -1033,7 +1033,43 @@ def main():
         u = bo[np.argmin(np.linalg.norm(Vg[bo] - Vg[v], axis=1))]
         Vg[v] = Vg[u]; W[v] = W[u]; Nall[v] = Nall[u]
         for k in nazwy: morfy[k][v] = morfy[k][u]
-    plan.append(("Oczy", oczy_t[~rog], Vg)); plan.append(("Rogowka", oczy_t[rog], Vg))
+    # gałka 4K: kula proceduralna zamiast gałki MakeHuman (ta nie jest kulą — promień 0,88–1,07 — i ma pas rozciągniętych UV:
+    # poziome smugi na białku w zbliżeniu). Przednia część (do 115° od osi wzroku) 18 pierścieni × 48 segmentów, normalne
+    # promieniowe, UV z rzutu z przodu dopasowanego (afinicznie) do UV tęczówki MakeHuman — tęczówka zostaje na swoim miejscu.
+    # Wagi kości i morfy z najbliższych wierzchołków dawnej gałki (IDW).
+    oczy_kula = []
+    for zn in (1, -1):
+        tt = oczy_t[~rog]; tt = tt[np.sign(Vg[tri_all[tt]].mean(1)[:, 0]) == zn]
+        iv = np.unique(tri_all[tt]); X = Vg[iv]
+        A_ = np.c_[2 * X, np.ones(len(X))]; sol = np.linalg.lstsq(A_, (X ** 2).sum(1), rcond=None)[0]; c_ = sol[:3]
+        przod = X[:, 2] > np.percentile(X[:, 2], 70)
+        R_ = float(np.median(np.linalg.norm(X[przod] - c_, axis=1)))
+        uv_v = {}
+        for t in tt:
+            for k in range(3): uv_v.setdefault(int(tri_all[t, k]), int(tri_uv[t, k]))
+        ivs = np.array(list(uv_v)); pz = Vg[ivs, 2] > np.percentile(Vg[ivs, 2], 75)
+        Aff = np.linalg.lstsq(np.c_[Vg[ivs[pz], 0] - c_[0], Vg[ivs[pz], 1] - c_[1], np.ones(pz.sum())], VT[[uv_v[v] for v in ivs[pz]]], rcond=None)[0]
+        NR, NS = 18, 48; th = np.radians(115) * (np.arange(NR + 1) / NR) ** 1.15; ph = np.arange(NS) / NS * 2 * np.pi
+        Dk = np.array([[np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)] for a in th for b in ph])
+        Dk[:NS] = (0, 0, 1)
+        Pk = c_ + R_ * Dk
+        Tk = []
+        for r_ in range(NR):
+            for q in range(NS):
+                a0, b0 = r_ * NS + q, r_ * NS + (q + 1) % NS; a1, b1 = a0 + NS, b0 + NS
+                if r_: Tk.append([a0, a1, b0])
+                Tk.append([b0, a1, b1])
+        Tk = np.array(Tk)
+        UVk = np.c_[Pk[:, 0] - c_[0], Pk[:, 1] - c_[1], np.ones(len(Pk))] @ Aff
+        Ii, Wi = idw(Pk, X, k=6); gl_ = iv[Ii]
+        n_k = len(Vg); vt_k = len(VT)
+        Vg = np.concatenate([Vg, Pk]); W = np.concatenate([W, (W[gl_] * Wi[:, :, None]).sum(1)])
+        for k in nazwy: morfy[k] = np.concatenate([morfy[k], (morfy[k][gl_] * Wi[:, :, None]).sum(1)])
+        VT = np.concatenate([VT, UVk]); kt = np.arange(len(tri_all), len(tri_all) + len(Tk))
+        tri_all = np.concatenate([tri_all, Tk + n_k]); tri_uv = np.concatenate([tri_uv, Tk + vt_k])
+        n = len(Vg); Nall = np.concatenate([Nall, Dk]); oczy_kula.append(kt)
+    plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
+    plan.append(("Oczy", np.concatenate(oczy_kula), Vg)); plan.append(("Rogowka", oczy_t[rog], Vg))
     # ——— rzęsy i film łzowy (E2): wierzchołki z wagami i morfami z trójkąta skóry powieki (barycentrycznie) ———
     Tsk_oko = tri_all[:len(reg)][reg == "Skora"]
     for zn in (1, -1):
@@ -1117,7 +1153,7 @@ def main():
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image
-    bo = io.BytesIO(); Image.open(os.path.join(os.environ.get("POSTAC4K_TMP", "/tmp/postac4k"), "tex/oko_2048.png")).save(bo, "WEBP", quality=90, method=6)
+    bo = io.BytesIO(); Image.open(os.path.join(os.environ.get("POSTAC4K_TMP", "/tmp/postac4k"), "tex/oko_2048.png")).save(bo, "WEBP", quality=85, method=6, exact=True)  # exact: RGB pod alfą 0 (białko) bez zmian — inaczej poziome smugi
     oko_bv = pis.surowe(bo.getvalue())
     raport = {"czesci": {}, "morfy": len(nazwy), "korona": float(korona), "skala": float(s)}
     for nm in porz:

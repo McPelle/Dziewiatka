@@ -28,9 +28,10 @@ def oko(N=2048, ziarno=7):
     sz = szum(N, N, 6, ziarno)
     for k, (cu, cv) in enumerate(OKO_SRODKI):
         dx, dy = x - cu, y - cv; r = np.sqrt(dx * dx + dy * dy); kat = np.arctan2(dy, dx)
-        galka = r < OKO_R_GALKI * 1.05
+        galka = r < OKO_R_GALKI * 1.6  # 2.1.20: białko także poza dyskiem (boczne białko sięga w UV dalej — bez ostrej granicy tła)
+        if k: galka &= (r < np.sqrt((x - OKO_SRODKI[0][0]) ** 2 + (y - OKO_SRODKI[0][1]) ** 2))  # bliżej swojego dysku
         # białko: lekko różowe ku brzegom (kąciki), naczynka (żyłki jako cienkie linie szumu kierunkowego)
-        q = np.clip(r / OKO_R_GALKI - 0.45, 0, 1) ** 2
+        q = np.clip(r / OKO_R_GALKI - 0.45, 0, 0.6) ** 2
         bial = np.stack([0.94 - 0.03 * q, 0.93 - 0.08 * q, 0.91 - 0.1 * q], -1)
         zyl = szum(N, N, 40, ziarno + 10 + k, 3)
         zyl = np.clip(1 - np.abs(zyl - 0.5) * 60, 0, 1) * np.clip((r - OKO_R_TECZ * 1.6) / (OKO_R_GALKI * 0.6), 0, 1) * 0.35
@@ -83,7 +84,7 @@ def oko(N=2048, ziarno=7):
         poza = galka & ~tecz
         rgb[poza] *= (1 - 0.5 * limb[poza])[:, None]
         okl = np.clip((r / OKO_R_GALKI - 0.55) / 0.45, 0, 1) ** 1.5
-        rgb[poza] *= (1 - 0.32 * okl[poza])[:, None]
+        rgb[poza] *= (1 - 0.12 * okl[poza])[:, None]  # słabo: cień powiek daje shader (okluzja oczodołu)
         rgb[poza] *= 0.92  # białko nie jaśniejsze niż L ≈ 225 (K8)
         zr = t < OKO_R_ZRENICA
         rgb[zr] = (0.0, 0.0, 1.0)  # źrenica: w masce tęczówki, shader ją wygasza (B = 1)

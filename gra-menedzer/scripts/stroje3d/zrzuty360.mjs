@@ -57,7 +57,7 @@ const SCEN = [
   { id: "lajkry_inny", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1", lajk: "#0b1d4f", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
   { id: "lajkry_br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
   // 2.1.20 (sesja 5, E2): zbliżenia twarzy postaci 4K prawdziwą ścieżką gry (twarz z DNA, oczy, włosy, kołnierz) — kontrola K1–K10
-  { id: "twarz4k", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5], ["ucho", 1.45, [0, 1.74, 0.03], 5], ["oko", 0.2, [0.03, 1.77, 0.12], 14]] },
+  { id: "twarz4k", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5], ["ucho", 1.45, [0, 1.74, 0.03], 5], ["oko", 0.2, [0.036, 1.77, 0.12], 11]] },
   { id: "twarz4k_ciemna", q: "baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=V&sk=6", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5]] },
   { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −8°"] },
   // zgłoszenie: Wikęd Luzino (Betclic 3. Liga), komplet wyjazdowy — śliniak Betclic między producentem a herbem, ucięty napis na rękawie

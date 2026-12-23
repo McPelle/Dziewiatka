@@ -437,7 +437,7 @@ function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Mat
     const c = (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
     if (c === "Oczy") {
       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
-      const mat = new THREE.MeshStandardMaterial({ map: zr.map, roughness: 0.3, metalness: 0 });
+      const mat = new THREE.MeshStandardMaterial({ map: zr.map, roughness: 0.75, metalness: 0, envMapIntensity: 0.12 }); // białko matowe pod rogówką: blik daje rogówka/film łzowy, nie odbicie studia w pasach
       // tekstura oka (scripts/postac4k/tekstury.py): białko RGB; w tęczówce R = jasność zrębu (włókna, krypty, kołnierz),
       // B = 1 − promień w tęczówce (1 źrenica … 0 rąbek), A = maska tęczówki ze źrenicą. Kolor z DNA (sRGB), środek cieplejszy (barwnik przy źrenicy).
       const tk = teczowka4k(p);
@@ -457,7 +457,7 @@ diffuseColor.rgb *= mix(bial, tecz, tO.a);
 // okluzja oczodołu (gałka w pozycji spoczynkowej modelu: środek ±0,0329 / 1,7691): cień powieki górnej i rzęs, ciemniejsze kąciki
 float dyO = vPO.y - 1.7691, dxO = abs(abs(vPO.x) - 0.0329);
 diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.15 * smoothstep(-0.003, -0.0058, dyO)) * (1.0 - 0.32 * smoothstep(0.006, 0.0135, dxO));`); };
-      mat.customProgramCacheKey = () => "oczy4k-8"; mat.userData.oczy4k = true; nowe.push(mat); m.material = mat;
+      mat.customProgramCacheKey = () => "oczy4k-9"; mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny
