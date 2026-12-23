@@ -382,6 +382,8 @@ Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9
 | G6-62 wprowadzenie ręką, plaża bez wykopu z rąk | 86d80ee3d, 225f59268 | rzut od bramki w hali: kopnięcie → wyrzut; plaża ≥ 30 m: wykop → wyrzut | Piłka Plażowa FIFA 2024/25 P16 s. 104, P12 s. 75; Futsal FIFA 2025/26 P16 s. 111 |
 | G6-63 wydajność A/B | — | ten sam stan.json, 3 przebiegi: mediana iPhone ×4 1,20 → 0,79, Android ×6 0,93 → 0,98 ms/tick (rozrzut) | pomiar |
 | G6-64 bramkarz hali 4 s | b5f4664df | test 6/6 (AI już zgodne, bez zmiany kodu) | P12 plaży s. 75, futsalu s. 76 |
+| G6-66 pomiar wydajności w repo | ef88a7580 | rozgrzewka 500 ticków + mediana z 5: rozrzut Android ×6 ±100% → ±6% (0,53–0,59 ms/tick) | `scripts/mecz3d-ai/wydajnosc` |
+| G6-67 sankcja za wykop z rąk (plaża) | — | 3D: przewinienie nie występuje (od G6-62). W silniku sesji 3 go nie ma; brak danych o częstości, bez modelu na oko | P12 plaży s. 75 |
 
 * **Uzgodnienie BR ≥ 32 m z sesją 4:** czysty aac74d69d 29,9%, po scaleniu z tą gałęzią 45,5% (norma 47 ± 5). Różnica tylko w
   `BAZA_DLUGIE_BR` (−0,01 na stanie sesji 4, +0,03 tutaj).
