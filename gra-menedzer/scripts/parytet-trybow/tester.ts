@@ -7025,7 +7025,10 @@ async function sekcja86UnikalneOsoby() {
   console.log("\n86. 2.1.18 — każda osoba generowana jedyna: DNA bez powtórzeń w całym świecie, imię i nazwisko bez powtórzeń w kategorii (zawodnicy | ludzie świata | sztaby, trenerzy, sędziowie, komentatorzy, spikerzy; imiennik z innej kategorii dozwolony — decyzja 23.12) — na starcie i po 12 sezonach");
   const U = await import("../../src/engine/osobyGenerowane/unikalnosc");
   const { nowySezon } = await import("../../src/engine/sezon");
-  const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
+  // własne, świeże światy (ziarno 4242 jak swiatMenedzera/swiatZawodnika): wspólne _m/_z zmieniają wcześniejsze sekcje (ludzie świata
+  // dopisywani przez testy) — w pełnym przebiegu sekcja widziała 226 „duplikatów” sprzed siebie, osobno (--tylko 86) była zielona
+  ustawZiarno(4242); const m = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!) as StanGry;
+  ustawZiarno(4242); const z = swiatDlaKreatora(SCIEZKA) as StanGry;
   const dm = U.duplikatyOsob(m), dz = U.duplikatyOsob(z);
   console.log(`  duplikaty wśród generowanych: ${dm.duplikaty} (menedżer, ${dm.osob} osób), ${dz.duplikaty} (zawodnik, ${dz.osob} osób); DNA: ${dm.dnaDuplikaty}/${dz.dnaDuplikaty}`);
   ok(dm.duplikaty === 0 && dz.duplikaty === 0, `start: duplikaty wśród generowanych: 0 (${dm.osob} osób; przykłady: ${[...dm.przyklady, ...dz.przyklady].join(", ") || "brak"})`);
