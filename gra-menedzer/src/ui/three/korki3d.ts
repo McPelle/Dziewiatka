@@ -183,7 +183,7 @@ function nakladkaGetra(g: THREE.BufferGeometry) {
 /** Przebudowa butów w świeżo wczytanym modelu (raz; geometria wspólna dla klonów). Dodaje siatki „Korki<rodzaj>”. */
 export function przebudujButy(scena: THREE.Object3D): boolean {
   let buty: THREE.SkinnedMesh | undefined, skarpety: THREE.SkinnedMesh | undefined;
-  scena.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || Array.isArray(m.material)) return; const nz = (m.material as THREE.Material).name; if (nz === "Buty") buty = m; else if (nz === "Skarpety") skarpety = m; });
+  scena.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || Array.isArray(m.material)) return; const nz = (m.material as THREE.Material).name; if ((m.geometry.userData.lod ?? 0) !== 0) return; /* 2.1.20: poziomy LOD bez własnej podeszwy */ if (nz === "Buty") buty = m; else if (nz === "Skarpety") skarpety = m; });
   if (!buty || buty.geometry.userData.korki3d) return false;
   const g = buty.geometry; g.userData.korki3d = true;
   const prof = cholewka(g);

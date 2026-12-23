@@ -9,7 +9,7 @@ import * as THREE from "three";
 
 type Acc = { bufferView?: number; byteOffset?: number; componentType: number; normalized?: boolean; count: number; type: string; sparse?: { count: number; indices: { bufferView: number; byteOffset?: number; componentType: number }; values: { bufferView: number; byteOffset?: number } } };
 type Gltf = { accessors: Acc[]; bufferViews: { byteOffset?: number; byteLength: number; byteStride?: number }[]; nodes: { name?: string; children?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }[];
-  meshes: { primitives: { attributes: Record<string, number>; indices: number; material: number; targets?: Record<string, number>[] }[]; extras?: { targetNames?: string[] } }[];
+  meshes: { primitives: { attributes: Record<string, number>; indices: number; material: number; targets?: Record<string, number>[]; extras?: { lod?: number } }[]; extras?: { targetNames?: string[] } }[];
   skins: { joints: number[]; inverseBindMatrices: number }[]; materials: { name: string }[];
   animations: { name: string; channels: { sampler: number; target: { node: number; path: string } }[]; samplers: { input: number; output: number; interpolation?: string }[] }[] };
 
@@ -47,6 +47,7 @@ export function wczytajModel(b64: string): Model {
   const b = Buffer.from(b64, "base64"), jl = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + jl).toString("utf8")) as Gltf, bin = b.subarray(20 + jl + 8);
   const mesh = J.meshes[0], nazwy = mesh.extras?.targetNames ?? [], czesci = new Map<string, Czesc>();
   for (const pr of mesh.primitives) {
+    if (pr.extras?.lod) continue; // 2.1.20: poziomy LOD (te same wierzchołki) — strażnik mierzy pełną siatkę
     const nm = J.materials[pr.material].name, morfy = new Map<string, Float32Array>();
     (pr.targets ?? []).forEach((t, i) => { if (t.POSITION != null) morfy.set(nazwy[i], czytajAkcesor(J, bin, t.POSITION)); });
     const c: Czesc = { nazwa: nm, P: czytajAkcesor(J, bin, pr.attributes.POSITION), N: czytajAkcesor(J, bin, pr.attributes.NORMAL), J: czytajAkcesor(J, bin, pr.attributes.JOINTS_0), W: czytajAkcesor(J, bin, pr.attributes.WEIGHTS_0), T: Uint32Array.from(czytajAkcesor(J, bin, pr.indices)), morfy };

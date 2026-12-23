@@ -7,7 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { przebudujButy } from "../../src/ui/three/korki3d";
 import { nalozMikrostruktureSkory } from "../../src/ui/three/postac4k/skora4k";
 
-type Osoba = { bezPorow?: boolean; bezKolnierza?: boolean; morfy?: Record<string, number>; kolory?: Record<string, string>; x?: number; obrot?: number; klip?: string; czas?: number; skora?: string; korki?: string };
+type Osoba = { /** 2.1.20: poziom szczegółu (lod.mjs) */ lod?: number; bezPorow?: boolean; bezKolnierza?: boolean; morfy?: Record<string, number>; kolory?: Record<string, string>; x?: number; obrot?: number; klip?: string; czas?: number; skora?: string; korki?: string };
 type Zlecenie = { skala?: number; bezCieni?: boolean; ujecie: string; osoby: Osoba[]; tlo?: string; w?: number; h?: number; cel?: [number, number, number]; kamera?: [number, number, number]; fov?: number; siatka?: boolean };
 
 const KOLORY: Record<string, string> = { Koszulka: "#c8102e", Spodenki: "#ffffff", Getry: "#c8102e", Skarpety: "#ffffff", Buty: "#151515", KolnierzButa: "#1d1d1d", Sznurowki: "#f0f0f0", Wlosy: "#2b1d12" };
@@ -33,6 +33,7 @@ function postac(o: Osoba): THREE.Object3D {
   g.traverse((x) => {
     const m = x as THREE.SkinnedMesh; if (!m.isMesh) return;
     m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+    if ((m.geometry.userData.lod ?? 0) !== (o.lod ?? 0) || (m.name.startsWith("Korki") && (o.lod ?? 0) > 0)) { m.visible = false; return; }
     if (m.name.startsWith("Korki")) { m.visible = m.name === "Korki" + (o.korki ?? "FG"); m.material = [new THREE.MeshStandardMaterial({ color: o.kolory?.Podeszwa ?? "#e8e8e8", roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: o.kolory?.Kolki ?? "#d9d9d9", roughness: 0.4 })]; return; }
     const nm = (m.material as THREE.Material).name;
     if (nm === "KolnierzButa" && o.bezKolnierza) { m.visible = false; return; }

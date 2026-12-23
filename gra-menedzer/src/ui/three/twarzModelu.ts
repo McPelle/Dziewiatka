@@ -370,7 +370,8 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
   // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce
   root.getObjectByName("wlosyKarty")?.removeFromParent(); // ponowne ustawienie twarzy tego modelu — bez podwójnej fryzury
-  const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p)) : null;
+  const lodPostaci = ((skoraM?.geometry.userData.lod as number | undefined) ?? 0); // 2.1.20: plan daleki (LOD 2) — sama czapka włosów, bez kart
+  const kartyW = !foto && lodPostaci < 2 ? siatkaWlosowModelu(p, kolorWlosow3D(p)) : null;
   if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) nowe.push(kartyW.material as THREE.Material);
   if (p.okulary > 0 && !foto) {
     const glowa = root.getObjectByName("head");
