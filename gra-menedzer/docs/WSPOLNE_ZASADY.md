@@ -1,5 +1,10 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## NADRZĘDNE: ŁĄCZENIE ŁATEK (decyzja gracza 23.12, na stałe)
+- Zamiast wydawać każdą zmianę osobno — łączymy 2–4 gotowe paczki w jedną większą łatkę (jedno scalanie, jeden komplet testów, jedna bramka, jedno wydanie). Oszczędza limit i czas.
+- Sesje i agenci oddają gotowe, przyjęte etapy; koordynator zbiera je w łatkę zbiorczą. Nikt nie prosi o osobne wydanie pojedynczej drobnej zmiany.
+- Wyjątek: pilna poprawka błędu blokującego grę — może wyjść sama.
+
 ## ⛔⛔ OTOCZENIE BOISKA A–Z NA 100% — TE SAME ZASADY NA STADIONIE, W HALI I NA PLAŻY (gracz 23.12)
 Wszystko wokół boiska ma być odwzorowane tak samo dobrze jak piłkarz i murawa: bandy i LED, ławki, tunel, chorągiewki, siatki, bramki, maszty i oświetlenie, trybuny, dach, kamery i ekipa TV, ekran/tablica wyników, strefa VIP, ogrodzenia, zabezpieczenia, otoczenie stadionu, niebo i pogoda, a także wszyscy ludzie (zasada niżej). Gra B nie wszystko pokazuje — wtedy wzorcem jest nasz najlepszy element (piłkarz, murawa), nie brak w filmie. Futsal i beach soccer dostają TO SAMO 1:1: ten sam model piłkarza i ludzi, ta sama jakość materiałów, światła, kamery, oprawy TV, fizyki (piłka, siatka) i silnika co w meczu 11-osobowym — różnią się tylko tym, co wynika z przepisów (FIFA Futsal Laws / Beach Soccer Laws, UEFA, PZPN) i z samego obiektu. Jeden wspólny potok renderu i ruchu dla trzech dyscyplin, nie osobne uproszczone wersje. Doprecyzowanie gracza: 1:1 kopiujemy GRAFIKĘ (wszystko na i wokół obiektu, z ludźmi) oraz MECHANIKĘ i SILNIK — przepisów NIE kopiujemy (każda dyscyplina ma swoje oficjalne).
 
