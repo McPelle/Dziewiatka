@@ -522,11 +522,11 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     const tm = new THREE.TextureLoader().load(BLACHA_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping;
     matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uKrz = { value: tk }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
+      sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
       // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
         .replace("#include <color_fragment>", `#include <color_fragment>
 float ny = abs(vNorW.y); float odbicieDach = 0.0;
 if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
@@ -539,7 +539,7 @@ if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów
   diffuseColor.rgb *= 0.78 + texture2D(uBet, vPosW.xz / 4.0).r * 0.36;
 } else if (vRodzaj > 0.5) { // dach: blacha na poszyciu, płatwie gładkie; spód — światło odbite od murawy i trybun
   if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
-  if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) odbicieDach = 0.32;
+  if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) odbicieDach = uOdbicie; // dzień 0,32; nocą prawie brak (ciemna misa — wzorzec N4)
 } else if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   float u = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   float krz = texture2D(uKrz, vec2(u / 4.0, vPosW.y / 0.8)).r;
@@ -570,6 +570,11 @@ if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów
   } else {
     tryb = zbudujTrybuny(ks, poj, matTryb, { lekka: !!o.lekka, snieg: o.snieg, kol1, kol2, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9, dachZamkniety: o.deszcz || o.snieg || !!o.mroz }, Math.floor(r() * 1e6));
     grupa.add(tryb.grupa); zrodla.push(...tryb.miejsca);
+    // sesja 7 (wzorzec Gra B N4): nocą misa ciemna — trybuny dostają ułamek natężenia murawy (Ekstraklasa ~1500–2000 lx na
+    // płycie, trybuny wielokrotnie mniej), a stożki jupiterów w scenie świecą na nie prawie jak na boisko; ściemniamy albedo
+    // konstrukcji i krzesełek (kibice, LED, światła zostają jasne)
+    const zmrok = o.noc ? 0.55 : o.wieczor ? 0.75 : 1;
+    if (zmrok < 1) { matTryb.color.setScalar(zmrok); tryb.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && /^krzeslaTrybun/.test(mm.name ?? "")) mm.color.setScalar(zmrok); }); }
     grupa.userData.wysokoscTrybun = tryb.gora; // kamery orbitalne podglądu (Stadion3DWidok/Menu): wyżej nad wysoką misą
   }
   const strony = tryb?.strony ?? {};
