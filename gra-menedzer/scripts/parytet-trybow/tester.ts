@@ -3556,7 +3556,20 @@ async function sekcjaK1DuetKomentatorow() {
   ok(pliki.every((f) => !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj(f))), "kod duetu nie rozróżnia trybu kariery i nie losuje (deterministyczny)");
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");
-  ok(/duetMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /this\.duet = k\.duet \?\? duetMeczu/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "mecz grany: napisy przydzielają duet, komentator bez duetu i tak tworzy 2 osoby (nigdy sam spiker)");
+  ok(/duetZMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /duetMeczu\(/.test(czytaj("src/ui/komentarz3d/duetZMeczu.ts")) && /this\.duet = k\.duet \?\? duetMeczu/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "mecz grany: napisy przydzielają duet, komentator bez duetu i tak tworzy 2 osoby (nigdy sam spiker)");
+  { // 2.1.20 (sesja 3, pkt 4): każdy komentator ma własny głos i styl z DNA; lektor widoku 2D mówi głosem sprawozdawcy duetu, nie ogólnym „komentator”
+    const osoby = new Map<string, { dna: number; mowa: { tempo: number; ton: number; glos: number }; cechy: unknown; pow: string[] }>();
+    for (const d of dm) for (const o of [d.sprawozdawca, d.ekspert]) osoby.set(o.id, { dna: o.dna, mowa: o.mowa, cechy: o.cechy, pow: o.powiedzonka });
+    const dnaU = new Set([...osoby.values()].map((o) => o.dna)).size, glosU = new Set([...osoby.values()].map((o) => `${o.dna}|${o.mowa.tempo.toFixed(3)}|${o.mowa.ton.toFixed(3)}`)).size;
+    const styl = new Set([...osoby.values()].map((o) => JSON.stringify([o.cechy, o.pow]))).size;
+    ok(osoby.size > 50 && dnaU === osoby.size && glosU === osoby.size, `każdy komentator ma własne DNA i głos (${osoby.size} osób, ${dnaU} DNA, ${glosU} profili głosu)`);
+    ok(styl >= osoby.size * 0.9, `styl (cechy + powiedzonka) różny u ${styl}/${osoby.size} komentatorów`);
+    const mz = czytaj("src/ui/MeczNaZywo.tsx");
+    ok(/duetZMeczu\(/.test(mz) && /\.\.\.glosSprawozdawcy\(\)/.test(mz) && !/"komentator", \{[^}]*kto: "komentator", plec: "M" \}/.test(mz), "lektor widoku 2D: głos sprawozdawcy duetu (id, DNA, wiek, płeć, tempo mowy)");
+    const OD = await import("../../src/engine/odmiana");
+    ok(OD.dopKlubu("MKS Grom Michałowice") === "MKS Gromu Michałowice" && OD.narzKlubu("TS Wisła Limanowa") === "TS Wisłą Limanowa" && OD.dopKlubu("GKS Katowice") === "GKS Katowice" && OD.dopKlubu("LKS Wińsko") === "LKS Wińsko" && OD.dopKlubu("Widzew Łódź") === "Widzewa Łódź",
+      "odmiana klubu ze skrótem w komentarzu: skrót zostaje, rdzeń w przypadku („dla MKS Gromu Michałowice”, „z TS Wisłą Limanowa”; GKS Katowice, LKS Wińsko bez zmian)");
+  }
 }
 
 async function sekcja2114UmowaButow() {

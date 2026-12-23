@@ -983,3 +983,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Sekcja 18 (zgoda) pada od scalenia sesji 7 (strażnik imion c34ae7652/85a02fba1/b2b5c32dc) — zgłoszone sesji 7.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Głos i styl komentatorów z DNA, odmiana klubów ze skrótem, bramka LanguageTool komentarza (audyt komentarza, 2.1.20, KONTROLA 129)
+- **Zrobione:** 900 komentatorów świata: 900 różnych DNA i profili głosu, styl (cechy + powiedzonka) różny u 900/900. Widok 2D: zamiast ogólnego głosu „komentator” — sprawozdawca duetu (wspólne duetZMeczu dla napisów 3D i 2D). LanguageTool 6.6 lokalnie na 1831 liniach komentarza (24 mecze: EK, IV liga, klasa C): uwagi 96 → 83; prawdziwe błędy usunięte (dopełniacz po skrócie klubu, „Jr..”, mała litera po „!”). Zostają fałszywe alarmy LT: sam skrót po „dla” (MKS/LKS/TS — LT nie zna nieodmiennych skrótów), „Kontra Widzewa Łódź”, „chorągiewki rożne”, „3:2 Piast”. Testy w sekcji 73.
+- **Źródło:** Poradnia językowa PWN — nazwa po skrótowcu odmienia się („zawodnik MKS Pogoni Siedlce”); LanguageTool (LGPL) lokalnie.
+- **Model gry:** profil głosu z DNA (generator głosów gry).
+- **Ryzyka:** Odmiana dotyczy wszystkich tekstów z dopKlubu/narzKlubu (nie tylko komentarza) — rdzeń nieznany słownikowi zostaje bez zmian. Sekcja 18 (zgoda) — znany błąd z obszaru sesji 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

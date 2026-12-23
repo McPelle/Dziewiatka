@@ -122,3 +122,4 @@ Na rękawie koszulki w hali i na plaży jest znak związku organizującego rozgr
 W meczu hali i plaży grają prawdziwi zawodnicy z Twojego świata — z nazwiskami na plecach i swoimi twarzami.
 Budżet drużyny w hali i na plaży pokazuje konkretnych sponsorów i producenta strojów z ich kwotami.
 Komentarz meczu nie powtarza już tych samych zdań — każda akcja, słupek i zmiana brzmi inaczej.
+Komentator w widoku 2D mówi tym samym, własnym głosem co w 3D; nazwy klubów ze skrótem odmieniają się poprawnie („dla MKS Gromu Michałowice”).

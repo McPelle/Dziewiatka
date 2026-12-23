@@ -87,10 +87,12 @@ const pamiecFraz = (m: object): Set<string> => {
 /** 2.1.20 (audyt komentarza): nowa linia opisowa (akcja, kibice, informacja, taktyka), która powtarza frazę już powiedzianą w meczu
  *  (te same słowa, inne liczby), nie trafia do relacji. Gole, karne, kartki, VAR, urazy, przerwy i doliczony czas — zawsze. */
 const OPISOWE = new Set(["akcja", "kibice", "info", "taktyka"]);
+/** 2.1.20 (bramka LanguageTool, audyt komentarza): „Jr..” → „Jr.”, wielka litera po „!”/„?” w środku linii (nowe zdanie). Tylko tekst — bez losowań. */
+const interpunkcja = (t: string) => t.replace(/(?<!\.)\.\.(?!\.)/g, ".").replace(/([!?]) (\p{Ll})/gu, (_, z: string, l: string) => `${z} ${l.toUpperCase()}`);
 function bezPowtorzen(m: MeczLive, ile: number) {
   if (ile <= 0) return; const P = pamiecFraz(m), k = (x: string) => "L|" + x.replace(/\d+/g, "#");
   const nowe = m.komentarz.slice(0, ile), reszta = m.komentarz.slice(ile), zostaja: typeof nowe = [];
-  for (let i = nowe.length - 1; i >= 0; i--) { const c = nowe[i]; const t = String(c.tekst ?? ""); // od najstarszej w tej minucie
+  for (let i = nowe.length - 1; i >= 0; i--) { const c = nowe[i]; if (typeof c.tekst === "string") c.tekst = interpunkcja(c.tekst); const t = String(c.tekst ?? ""); // od najstarszej w tej minucie
     if (OPISOWE.has(c.typ) && !/dolicz/i.test(t)) { if (P.has(k(t))) continue; P.add(k(t)); } zostaja.unshift(c); }
   if (zostaja.length !== nowe.length) m.komentarz = [...zostaja, ...reszta];
 }

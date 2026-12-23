@@ -51,6 +51,7 @@ import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./thre
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
 import { dzwiek3DNowy } from "./dzwiek/zgodnosc";
+import { duetZMeczu } from "./komentarz3d/duetZMeczu";
 import { NAZWY_TRYBOW, komentarzGlos, subskrybujKomentarz, trybKomentarza, ustawTrybKomentarza, type TrybKomentarza } from "./komentarz3d/ustawienia";
 import { wlaczDzwiekPrzestrzenny } from "./leniwe/dzwiekPrzestrzenny";
 import { glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
@@ -282,6 +283,11 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
   const [odslon, setOdslon] = useState<{ gd: number; gg: number; ukryj: number } | null>(null);
   const [golNapis, setGolNapis] = useState(false);
+  // lektor 2D mówi głosem sprawozdawcy z duetu meczu (DNA osoby) — ten sam człowiek co w widoku 3D
+  const sprawozdawca = useMemo(() => { try { return duetZMeczu(s, m, { uefa: zewn?.kitSedziow === "uefa" }).sprawozdawca; } catch { return undefined; } }, []);
+  const glosSprawozdawcy = () => sprawozdawca
+    ? { kto: sprawozdawca.id, dna: sprawozdawca.dna, wiek: sprawozdawca.wiek, plec: sprawozdawca.plec, intonacja: { tempo: (sprawozdawca.mowa.tempo - 1) * 0.5 } }
+    : { kto: "komentator", plec: "M" as const };
   const zalegle = useRef<(() => void)[]>([]), czekaGol = useRef(false);
   const timery = useRef<ReturnType<typeof setTimeout>[]>([]); // B68: timery spikera/napisów czyszczone przy wyjściu
   useEffect(() => () => { timery.current.forEach(clearTimeout); }, []);
@@ -306,7 +312,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       if ((c.tekst.startsWith("🎵") || c.tekst.startsWith("🎤")) && predkosc <= 2) { mow(doGlosu(c.tekst.replace(/^(🎵|🎤)[^„]*„|”$/gu, "")), "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 0.6 }); continue; }
       const wazny = c.typ === "gol" || c.typ === "karny" || c.typ === "var" || (c.typ === "kartka" && c.tekst.includes("🟥")) || (c.typ === "info" && /Koniec|Przerwa/.test(c.tekst));
       // łatka 1.8: w widoku 3D komentuje komentarz3d (zdarzenia 3D, w chwili akcji); stary lektor minut tylko w widoku 2D i tylko z głosem w ustawieniach
-      if (bez3D && komentarzGlos() && glosWlaczony() && (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5))) mowNa(() => mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", kto: "komentator", plec: "M" }));
+      if (bez3D && komentarzGlos() && glosWlaczony() && (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5))) mowNa(() => mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", ...glosSprawozdawcy() }));
     }
     if (m.wazne?.typ === "gol" && m.wazne.strona === "dom" && m.wazne.id) {
       const z = s.zawodnicy[m.wazne.id];

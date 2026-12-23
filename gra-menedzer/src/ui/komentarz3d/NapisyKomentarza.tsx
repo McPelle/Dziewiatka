@@ -13,8 +13,7 @@ import { glosMeczu } from "./glosKomentatora";
 import { Komentator, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
-import { duetMeczu, rodzajZMeczu } from "./duet";
-import { wojKlubu } from "../../engine/regiony";
+import { duetZMeczu } from "./duetZMeczu";
 
 /** Kolor oznaczenia mówiącego: sprawozdawca złoty, ekspert błękitny (napis i lewa krawędź). */
 const KOLOR_MOWCY = { sprawozdawca: "#f2c14e", ekspert: "#7cc7ff" } as const;
@@ -31,13 +30,7 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
   useEffect(() => {
     if (!wlaczony || tryb === "wyl") return;
     const strona = (id: string): Strona | undefined => ([...m.dom.naBoisku, ...m.dom.lawka, ...m.dom.zagrali].includes(id) ? "dom" : [...m.gosc.naBoisku, ...m.gosc.lawka, ...m.gosc.zagrali].includes(id) ? "gosc" : undefined);
-    const kD = s.kluby[m.dom.klubId];
-    // K2: rodzaj meczu z danych meczu (kadra, UEFA, puchar centralny/wojewódzki, młodzież, sparing) i szczebel z nazwy ligi gospodarza
-    const rodzaj = rodzajZMeczu({ dom: m.dom.klubId, gosc: m.gosc.klubId, puchar: m.puchar?.nazwa, uefa: o.uefa, nazwyDruzyn: [kD?.nazwa ?? "", s.kluby[m.gosc.klubId]?.nazwa ?? ""] });
-    const duet = duetMeczu({
-      dom: m.dom.klubId, gosc: m.gosc.klubId, poziom: m.poziom ?? 5, ...rodzaj,
-      liga: s.ligi.find((l) => l.kluby.includes(m.dom.klubId))?.nazwa, rezerwy: !!kD?.rezerwaDla, woj: kD ? wojKlubu(kD) : undefined,
-    });
+    const duet = duetZMeczu(s, m, o);
     const k = new Komentator({ duet,
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),
