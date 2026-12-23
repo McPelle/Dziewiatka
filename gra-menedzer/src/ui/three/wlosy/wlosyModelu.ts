@@ -64,7 +64,10 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   if (!jestStylemKart(p.fryzura3d)) return null;
   const k = kluczKart(p, lod) + "|4k"; const z = pamiec4k.get(k); if (z) return z;
   const dlug = p.fryzura >= 10 ? 1 : p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : 1; // jak twarz3d.kartyOsoby
-  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod, opaska: p.opaska > 0 });
+  const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // korzenie nie na małżowinie 4K (maska portretu zna ucho głowy portretu — niżej i mniejsze): ta sama elipsoida co farba włosów
+  const ucho = (x: number, y: number, z2: number) => ss(1.25, 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod, opaska: p.opaska > 0 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
@@ -78,7 +81,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
   // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
   const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
-    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.25, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) });
+    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.35, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
   return m;
@@ -100,7 +103,7 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
     geo.setIndex(new THREE.BufferAttribute(w.nV > 65535 ? Uint32Array.from(zost) : Uint16Array.from(zost), 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
-      for (let i = 0; i < w.nV; i++) { const t = w.t[i], f = 0.5 + 0.5 * Math.min(1, t / 0.4) + 0.12 * Math.max(0, t - 0.6); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+      for (let i = 0; i < w.nV; i++) { const t = w.t[i], f = 0.38 + 0.62 * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
       geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
     }
     geometrie.set(k, geo);
