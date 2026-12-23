@@ -27,15 +27,25 @@ const SCEN = [["ekstraklasa", { sz: "ekstraklasa" }], ["ekstraklasa_sponsorzy_gr
 const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split(",");
 // --poziom: kadry 1600×734 (proporcje iPhone 17 Pro Max w poziomie) — gra z kamery głównej, bandy z bliska, gol na LED
 const POZIOM = process.argv.includes("--poziom");
+// --murawa=etykieta: kamera główna, przy bramce i z bliska (punkt karny), 1600×734 → murawa_<id>_<ujęcie>_<etykieta>.jpg
+const MURAWA = process.argv.find((a) => a.startsWith("--murawa="))?.slice(9);
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let zle = 0;
 for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
-  const ctx = await b.newContext({ viewport: { width: 1600, height: POZIOM ? 734 : 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 1600, height: POZIOM || MURAWA ? 734 : 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
   await p.goto("file://" + H + "/index.html#" + new URLSearchParams(par).toString());
   try { await p.waitForFunction(() => window.__dzScena3D || window.__dzAwaria3D, null, { timeout: 180000 }); } catch { bledy.push("brak sceny"); }
   if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
   await p.waitForTimeout(4000);
+  if (MURAWA) {
+    for (const u of ["tv", "przyBramce", "murawa"]) {
+      await p.evaluate((u) => window.__dzKameraMeczu(u), u); await p.waitForTimeout(1500);
+      const png = path.join(H, `${id}_${u}.png`), jpg = path.join(WY, `murawa_${id}_${u}_${MURAWA}.jpg`); await p.screenshot({ path: png });
+      execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=90, optimize=True)", png, jpg]); console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB`);
+    }
+    if (bledy.length) { console.log(`BŁĘDY: ${bledy.join(" | ")}`); zle++; } await ctx.close(); continue;
+  }
   if (POZIOM) {
     const zapisz = async (nazwa) => { const png = path.join(H, `${id}_${nazwa}.png`), jpg = path.join(WY, `poziom_led_${id}_${nazwa}.jpg`); await p.screenshot({ path: png });
       execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]); console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB`); };
