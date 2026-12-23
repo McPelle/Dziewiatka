@@ -1,2 +1,5 @@
 Urazy: mecz oglądany na żywo i mecz symulowany dają teraz tyle samo urazów — liczą się te same rzeczy: boisko, pogoda, sztab medyczny i podatność zawodnika.
 Kluby rywali też muszą mieć trenera z wymaganą licencją: w Ekstraklasie i 1. Lidze po 30 dniach bez UEFA Pro klub zatrudnia nowego szkoleniowca, w niższych ligach po zgodzie warunkowej do końca rundy.
+Sparingi: każdy zawodnik dostaje własną notę liczoną jak w meczu ligowym (dotąd cała drużyna miała tę samą).
+Przebieg meczu: przy wpisie o opatrywaniu zawodnika po faulu widać jego nazwisko.
+Pulpit: karta ligi pokazuje „Rozegrane kolejki: X z Y”, a waga zawodnika jest zaokrąglona do pełnych kilogramów.

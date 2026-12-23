@@ -383,3 +383,18 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   trener z UEFA Pro; po sezonie 0 poniżej wymogu; bez powtórnych wymian.
 * **Źródła (KROK 0):** Podręcznik licencyjny PZPN dla I ligi, P.08 i P.21 (już w `uprawnieniaTrenera.ts`); zgoda warunkowa —
   istniejąca `zgodaDla` (opis w nagłówku tymczasowi.ts). **Parytet:** 230; 16–19, 22, 137 zielone.
+
+## (3) Test E2E 4 karier w przeglądarce (iPhone 17 Pro Max, pion)
+
+* **Przebieg (scripts/testy-gry/e2e4):** MS, MG, ZS, ZG — po 60 dni gry: MS 6 meczów, MG 6 (4 na żywo), ZS 5, ZG 6 (5 na żywo);
+  każda zakładka × 2 (start i po 60 dniach), zapis → menu → wczytanie — wszystkie 4 OK; **0 błędów JS**, 0 tekstów z
+  `undefined`/`NaN`. Ok. 150 zrzutów przejrzanych.
+* **Poprawione (mój obszar):** (1) sparing — wszyscy zawodnicy z tą samą notą (6,2 + forma… przy formie 0 identyczna) → wagi
+  meczu symulowanego (`sparingRelacja.ts`, WAGI_SYM); (2) przebieg meczu — „opatrywany na boisku po faulu…” bez nazwiska
+  (`mecz/Relacja.tsx`); (3) kafelek Liga „Kolejka 0 z 26” przy nagłówku „kolejka 1/26” → „Rozegrane kolejki: 0 z 26”;
+  (4) waga „78.59 kg” (kropka, 2 miejsca) → zaokrąglona (karta zawodnika, podgląd klubu UEFA). Parytet 231.
+* **Do sprawdzenia (mój obszar, następny krok):** kondycja zawodnika po 60 dniach niska w obu wersjach (ZS 58%, ZG 33%) przy
+  statusie „Gotowy do gry” — jedna próba nie dowodzi różnicy trybów; pomiar silnikiem w kolejnym kroku.
+* **Znalezione u innych:** (a) mecz na żywo w pionie — §7/D10 wymaga automatycznego poziomu (sesja 4/7); (b) menu „Zawodnik” —
+  sylwetka piłkarza w tle z prostokątnymi kończynami (D5); (c) ekran startowy — budynki tła jak prostopadłościany (D5);
+  (d) podgląd postaci 3D w kreatorze zawodnika — niska jakość ciała i stroju względem D2 (sesja 5).

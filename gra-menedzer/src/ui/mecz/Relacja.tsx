@@ -76,7 +76,8 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             const gol = z.typ === "gol" || z.typ === "samoboj";
             const opis = z.typ === "gol" ? `${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
               : z.typ === "samoboj" ? z.opis
-              : z.typ === "var" || z.typ === "przepis" ? z.opis // przepis: rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu (engine/przepisyIfab)
+              : z.typ === "var" ? z.opis
+              : z.typ === "przepis" ? (zaw && /^opatrywany/.test(z.opis) ? `${nazw} — ${z.opis}` : z.opis) // przepis: rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu (engine/przepisyIfab); 2.1.22: opieka po faulu — z nazwiskiem zawodnika
               : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
               : nazw;
             const Opis = <View style={{ flex: 1, flexDirection: lewo ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
