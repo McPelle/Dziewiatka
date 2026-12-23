@@ -117,6 +117,9 @@ if (process.argv.includes("--sfg")) {
   await p.evaluate(() => { window.__klatka = 0.2; });
   for (const typ of (process.env.SFG || "wolny,rozny").split(",")) {
     const n0 = await p.evaluate(() => window.__rdzen.o.zdarzenia.length);
+    // karny rzadki (~0,3 / mecz): po skończonej minucie wstrzyknięcie minuty z karnym (faul w polu karnym → 11 m → gol)
+    if (typ === "karny") { await czekaj(p, "r.o.gotowa", 120000); await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
+      r.o.minuta({ sek: [{ x: 74, y: 46, nosnik: a }, { x: 88, y: 50, nosnik: a, zdarzenie: "karny" }, { x: 100, y: 47, h: 0.5, nosnik: a, zdarzenie: "gol" }], klucz: "zrzut|karny", delta: { strz: [1, 0], faule: [0, 1], gole: [1, 0] }, kartki: [] }); }); }
     await czekaj(p, `r.o.zdarzenia.slice(${n0}).some((z) => z.typ === "${typ}")`, 600000);
     await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(2500);
     const st = await p.evaluate(() => { const r = window.__rdzen, z = r.o.zdarzenia.filter((e) => e.typ !== "podanie").slice(-3).map((e) => e.typ); return { zd: z, uj: r.rezyser.ost?.rodzaj ?? r.rezyser.rodzaj, przepis: r.o.migawka?.()?.przepis }; });

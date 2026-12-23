@@ -91,12 +91,15 @@ export class Rezyser {
     if (r === "bramka") { const xg = sx * HX; return { rodzaj: r, poz: [xg + sx * 8, 3.5, kl(bz * 0.2, -3, 3)], cel: [xg - sx * 20, 0.8, bz * 0.5], fov: 34 }; }
     // rzut rożny (Gra B, FILMY_ANALIZA §7.8): kamera wysoko (~15 m) nad narożnikiem boiska, po przekątnej na pole karne
     if (r === "rozny") { const zr = Math.sign(bz || 1); return { rodzaj: r, poz: [sx * (HX - 2), 15, zr * (HZ - 2)], cel: [sx * (HX - 11), 0, -zr * 4], fov: 40 }; }
-    if (r === "karny") return { rodzaj: r, poz: [sx * (HX - 11 - 3.5), 1.35, 0], cel: [sx * HX, 1.1, 0], fov: 38 };
+    // karny (PLAN_MECZ3D pkt 20, film 6): za strzelcem na wysokości bioder, bramka i bramkarz w środku kadru — kamera 7,2 m za
+    // punktem i 0,8 m na bok od rozbiegu (strzelec po prawej, nie zasłania bramkarza)
+    if (r === "karny") { const xk = sx * (HX - 11); return { rodzaj: r, poz: [xk - sx * 7.2, 1.45, -sx * 0.8], cel: [sx * HX, 0.55, 0], fov: 30 }; }
     return this.docelowe({ ...s, wymus: undefined });
   }
 
   /** Wymusza ujęcie na `s` sekund (stały fragment, zbliżenie po zdarzeniu). */
   wymus(r: RodzajUjecia, s: number) { this.wymusR = r; this.wymusT = s; }
+  /** wymuszone ujęcie w toku (stały fragment, zbliżenie) — HUD chowa minimapę przy wolnym i karnym */ get wymuszoneTeraz(): RodzajUjecia | null { return this.wymusR; }
   /** Ujęcie zza bramki trzyma się jeszcze chwilę po wyjściu piłki ze strefy (bez „ping-ponga” między ujęciami). */
   krok(s: StanSceny, dt: number): Ujecie {
     if (this.wymusT > 0) { this.wymusT -= dt; if (this.wymusT <= 0) this.wymusR = null; }

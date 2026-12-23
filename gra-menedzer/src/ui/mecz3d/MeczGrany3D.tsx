@@ -147,7 +147,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const kD = s.kluby[m.dom.klubId] ?? (HALA?.klub(0) as unknown as KlubS), kG = s.kluby[m.gosc.klubId] ?? (HALA?.klub(1) as unknown as KlubS);
   const barwy: [string, string] = [barwyKlubu(kD.nazwa)[0], (() => { const [a, b] = barwyKlubu(kG.nazwa); return a.toLowerCase() === barwyKlubu(kD.nazwa)[0].toLowerCase() ? b : a; })()];
   const [tab, setTab] = useState<StanTabelki>({ skroty: [skrotKlubu(kD.nazwa), skrotKlubu(kG.nazwa)], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, wynik: [0, 0], zegar: "0'" });
-  const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number] }>({ kropki: [], pilka: [0, 0] });
+  const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; /** ujęcie wolnego / karnego — czysty kadr */ ukryj?: boolean }>({ kropki: [], pilka: [0, 0] });
   const [tryb, setTryb] = useState<"atak" | "obrona">("atak");
   const [zaslona, setZaslona] = useState<[number, number][]>([]);
   const [gotowa, setGotowa] = useState(false); // kurtyna do pierwszej narysowanej klatki (budowa porcjami, shadery)
@@ -506,7 +506,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           hudT = 0.16;
           const b = HALA ? HALA.belka() : stanBelki(m, wynik);
           setTab((t) => ({ ...t, wynik: [...wynik] as [number, number], zegar: b.zegar, dolicz: b.dolicz, napis }));
-          setMapa({ kropki: [...od.ciala.values()].map((c) => ({ x: c.p[0] * f, z: c.p[1] * f, sd: c.sd, ja: c.id === st.id })), pilka: [bp[0] * f, bp[2] * f] });
+          setMapa({ kropki: [...od.ciala.values()].map((c) => ({ x: c.p[0] * f, z: c.p[1] * f, sd: c.sd, ja: c.id === st.id })), pilka: [bp[0] * f, bp[2] * f], ukryj: rez.wymuszoneTeraz === "karny" || rez.wymuszoneTeraz === "wolny" });
           const mojSd = st.id ? od.sd(st.id) : m.moja === "dom" ? 0 : 1;
           setTryb(od.ostSd === mojSd ? "atak" : "obrona");
           // piłka i zawodnik z piłką na ekranie (układ poziomy) — przycisk nad nimi przygasa
@@ -588,7 +588,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {/* komentarz 3D (duet sprawozdawca + ekspert) — ten sam moduł co przy starej scenie, słucha szyny zdarzeń 3D */}
       {/* napisy komentarza nad mini-mapą (moduł stawia je 16% od dołu swojego pojemnika — pojemnik kończy się nad HUD-em) */}
       {o.silnik ? <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, bottom: "24%" }}><NapisyKomentarza s={o.s} m={m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[m.dom.klubId]?.pojemnosc ?? 10000 }} wlaczony={!wPowtorce} /></View> : null}
-      {wPowtorce || o.powtorkaAkcji ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={HALA ? "1-2-1" : stylOpis(s, m)} boisko={o.dyscyplina?.boisko} />}
+      {wPowtorce || o.powtorkaAkcji || mapa.ukryj ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={HALA ? "1-2-1" : stylOpis(s, m)} boisko={o.dyscyplina?.boisko} />}
       {sterZ && !wPowtorce ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
       {wPowtorce || o.powtorkaAkcji ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}

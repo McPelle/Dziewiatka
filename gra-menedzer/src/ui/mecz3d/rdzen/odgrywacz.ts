@@ -17,7 +17,8 @@ import { kolizje, krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, t
 import { Los } from "./los";
 import { wczytajGraf, zapiszGraf, type MigawkaGrafu } from "./migawkaStanu";
 import { celuj, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "./pilka";
-import { BOISKO, BRAMKA, nawierzchnia, zmianaBoiska } from "./stale";
+import { BOISKO, BRAMKA, LINIE, nawierzchnia, zmianaBoiska } from "./stale";
+import { KARNY_ODLEGLOSC_M } from "../../../engine/przepisyIfab/odleglosci";
 
 export type TrybCzasu = "pelny" | "skrot";
 import type { DecyzjeSedziow, IntencjaSedziego, MigawkaSedziow, StanVar } from "../../../engine/aiSedziow3d";
@@ -111,6 +112,7 @@ export class Odgrywacz {
   /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
   /** stały fragment z cięciem kamery (rożny, wolny, karny): przy pierwszym ticku AI zawodnicy stają od razu na celach AI (mur,
    *  pole karne) — czas ustawiania ukryty cięciem, jak w transmisji (PLAN_MECZ3D pkt 18–20); skrót bez dobiegania przez przerwę */ private ustawSfg = false;
+  /** wykonawca rzutu karnego w przerwie przed strzałem (stoi na rozbiegu) */ private karnyKto: string | null = null;
   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
   /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
   /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
@@ -311,17 +313,36 @@ export class Odgrywacz {
     syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
     if (this.o.ai) this.aiZewnetrzne(syt);
+    if (this.stoi > 0 && this.sfgAkt?.rodzaj === "karny") this.przepisKarnego();
     if (this.ustawSfg) { this.ustawSfg = false; this.ustawNaCelach(); }
     if (this.cieszy && this.t < this.cieszy.do) this.biegCieszynki(this.cieszy);
     if (this.o.aiSedziow) this.tickSedziow();
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
   }
 
+  /** Punkt karny od linii bramkowej [m]: 11 × 11 — IFAB Przepis 1 (11 m); futsal 6 m, plaża 9 m (Przepis 1 obu dyscyplin). */
+  private punktKarny() { return this.o.dyscyplina === "futsal" ? 6 : this.o.dyscyplina === "plaza" ? 9 : LINIE.punktKarny; }
+  /** Rzut karny do wykonania (Przepis 14): wykonawca z silnika na rozbiegu, bramkarz broniących na linii bramkowej między słupkami,
+   *  pozostali za punktem, poza polem karnym i ≥ 9,15 m od punktu (11 × 11; hala i plaża — AI sesji 6, engine/aiZawodnika3d/hala). */
+  private przepisKarnego() {
+    const sd = this.sfgAkt?.sd; if (sd === undefined) return;
+    const sx = this.druzyny[sd].kier, xp = sx * (HX - this.punktKarny());
+    for (const c of this.ciala.values()) {
+      if (!this.aktywni.has(c.id)) continue;
+      if (c.id === this.karnyKto) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; continue; } // rozbieg ustawiony przy gwizdku
+      if (c.bramkarz && c.sd !== sd) { if (Math.abs(c.p[0] - sx * (HX - 0.3)) > 0.3) { c.p = [sx * (HX - 0.3), kl(c.p[1], -1, 1)]; c.v = [0, 0]; } c.cel = [sx * (HX - 0.3), 0]; c.celV = 0; obrocKu(c, -sx, 0, 1); continue; }
+      if (this.o.dyscyplina || c.bramkarz) continue;
+      const lin = sx * (HX - LINIE.karne - 1); // za linią pola karnego
+      let [x, z] = c.cel; if (sx * x > sx * lin) x = lin;
+      const d = Math.hypot(x - xp, z); if (d < KARNY_ODLEGLOSC_M + 0.3) { const k = (KARNY_ODLEGLOSC_M + 0.3) / (d || 1); x = xp + (x - xp) * k; z = (z || 0.5) * k; if (sx * x > sx * lin) x = lin; }
+      c.cel = [x, kl(z, -BOISKO.sz / 2 + 1, BOISKO.sz / 2 - 1)];
+    }
+  }
   /** Cięcie na stały fragment: zawodnicy (poza wykonawcą i sterowanym) od razu na celach AI, przodem do piłki. */
   private ustawNaCelach() {
     const [bx, bz] = [this.pilka.p[0], this.pilka.p[2]];
     for (const c of this.ciala.values()) {
-      if (!this.aktywni.has(c.id) || c.id === this.przy || c.id === this.sterowany) continue;
+      if (!this.aktywni.has(c.id) || c.id === this.przy || c.id === this.karnyKto || c.id === this.sterowany) continue;
       c.p = [kl(c.cel[0], -HX - 1, HX + 1), kl(c.cel[1], -BOISKO.sz / 2 - 1, BOISKO.sz / 2 + 1)]; c.v = [0, 0];
       const dx = bx - c.p[0], dz = bz - c.p[1], n = Math.hypot(dx, dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, 1);
     }
@@ -420,13 +441,21 @@ export class Odgrywacz {
       this.zadania.shift(); this.stoi = z.s; this.przygot = 0;
       // piłka na miejscu stałego fragmentu, potem zdarzenie (pozycja zdarzenia = miejsce wznowienia, nie piłka sprzed gwizdka)
       if (z.gdzie) { this.pilka = nowaPilka(z.gdzie[0], z.gdzie[1]); this.pilka.p[0] = kl(this.pilka.p[0], -HX, HX); }
+      // karny: piłka na punkcie karnym przed bramką rywala wykonawcy (Przepis 14; futsal 6 m, plaża 9 m — Przepis 1 obu dyscyplin)
+      if (z.typ === "karny" && z.kto && this.sd(z.kto) !== undefined) { const sx = this.druzyny[this.sd(z.kto)!].kier;
+        this.pilka = nowaPilka(sx * (HX - this.punktKarny()), 0); }
       if (z.typ && z.typ !== "gol") this.zd({ typ: z.typ, kto: z.kto, sd: this.sd(z.kto) });
       // stały fragment dla AI (Przepis 13: rywale ≥ 9,15 m; futsal ≥ 5 m, od 6. faulu akumulowanego bez muru) — miejsce = piłka
       this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [this.pilka.p[0], this.pilka.p[2]], ...(z.typ === "rozny" ? { krotko: !!z.krotko } : {}) }
         // spalony (Przepis 11.4): rzut wolny POŚREDNI dla broniących z miejsca przewinienia — AI: mur na linii bramkowej w polu karnym < 9,15 m (13.2)
         : z.typ === "spalony" && z.gdzie && this.sd(z.kto) !== undefined ? { rodzaj: "wolny", posredni: true, sd: (1 - this.sd(z.kto)!) as Strona, miejsce: [this.pilka.p[0], this.pilka.p[2]] } : null;
       if (z.typ && USTAW_SFG.has(z.typ) && this.sfgAkt && (z.typ !== "wolny" || (this.sfgAkt.sd !== undefined && odlegloscWolnego(this.pilka.p[0], this.pilka.p[2], this.sfgAkt.sd) <= ZASIEG_WOLNEGO))) { this.ustawSfg = true; this.aiT = 0; }
-      if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!; c.p = [this.pilka.p[0] - Math.sign(this.pilka.p[0] || 1) * 0.6, this.pilka.p[2]]; this.przy = z.kto; this.ostSd = this.sd(z.kto)!; }
+      if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!, sx = Math.sign(this.pilka.p[0] || 1);
+        // karny (Przepis 14): strzelec na rozbiegu — 2,2 m za piłką i 1,1 m z boku (po lewej strzelca patrząc na bramkę; MODEL: typowy rozbieg), przodem do bramki
+        // piłka leży na punkcie (nikt jej nie prowadzi), przy wykonaniu strzelec dobiega do niej — rozbieg
+        if (z.typ === "karny") { c.p = [this.pilka.p[0] - sx * 2.2, this.pilka.p[2] + sx * 1.1]; c.v = [0, 0]; obrocKu(c, sx, 0, 1); this.karnyKto = z.kto; this.przy = null; }
+        else { c.p = [this.pilka.p[0] - sx * 0.6, this.pilka.p[2]]; this.przy = z.kto; }
+        this.ostSd = this.sd(z.kto)!; }
       if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
       return;
     }
@@ -464,8 +493,9 @@ export class Odgrywacz {
     const c = this.ciala.get(kto)!;
     if (this.przy !== kto) {
       // dobiega do piłki (np. piłka luźna po obronie / rykoszecie)
-      c.cel = [this.pilka.p[0], this.pilka.p[2]]; c.celV = c.vMax;
+      c.cel = [this.pilka.p[0], this.pilka.p[2]]; c.celV = kto === this.karnyKto ? c.vMax * 0.55 : c.vMax; // rozbieg karnego: MODEL ~55% v maks.
       if (Math.hypot(c.p[0] - this.pilka.p[0], c.p[1] - this.pilka.p[2]) < 0.9 && this.pilka.p[1] < 1.6) {
+        if (kto === this.karnyKto) this.karnyKto = null;
         const sd = this.sd(kto)!; if (this.ostSd !== null && this.ostSd !== sd) this.zd({ typ: "odbior", kto, sd });
         this.przy = kto; this.ostSd = sd;
       } else if ((this.przygot += dt) > 4) { c.p = [this.pilka.p[0] - 0.5, this.pilka.p[2]]; this.przy = kto; this.ostSd = this.sd(kto)!; this.przygot = 0; } // zabezpieczenie
