@@ -343,7 +343,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const src = (matSkory ?? m.material) as THREE.MeshStandardMaterial;
     const baza = src.clone() as THREE.MeshStandardMaterial; baza.map = null; baza.onBeforeCompile = () => undefined; // bez tekstury skóry (UV czapki są inne)
     const nm = przygotujMaterial(baza, p, objetosc ? 2 : 1, undefined, undefined, zu) as THREE.MeshStandardMaterial; baza.dispose();
-    nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
+    nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; nm.envMapIntensity = 0.3; } // 2.1.20: czapka włosów bez szarego połysku „kasku” (odbicia otoczenia)
     nowe.push(nm); m.material = nm;
   }
   // skóra całego ciała jak twarz (łatka 1.6): przedramiona, dłonie, łydka nad getrem, dekolt — ta sama funkcja i jasność karnacji
@@ -457,7 +457,7 @@ diffuseColor.rgb *= mix(bial, tecz, tO.a);
 // okluzja oczodołu (gałka w pozycji spoczynkowej modelu: środek ±0,0329 / 1,7691): cień powieki górnej i rzęs, ciemniejsze kąciki
 float dyO = vPO.y - 1.7691, dxO = abs(abs(vPO.x) - 0.0329);
 diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.15 * smoothstep(-0.003, -0.0058, dyO)) * (1.0 - 0.32 * smoothstep(0.006, 0.0135, dxO));`); };
-      mat.customProgramCacheKey = () => "oczy4k-9"; mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+      mat.customProgramCacheKey = () => "oczy4k-9"; oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny

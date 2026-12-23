@@ -3189,6 +3189,8 @@ async function sekcja2120Oczy4k() {
   ok(/zespawany z otworem gałki/.test(gen), "brzeg rogówki zespawany z otworem gałki (bez prześwitu tła przy tęczówce)");
   ok(/rgb\[tecz, 2\] = 1 - ri\[tecz\]/.test(tx) && /1\.0 - pow\(tO\.b, 0\.4545\)/.test(tw), "tekstura tęczówki: B = 1 − promień (brzeg maski ciemny jak rąbek — bez barwnej obwódki po kompresji), dekodowanie sRGB w shaderze");
   ok(/c === "Rzesy"/.test(tw) && /p\.wlosy\[0\]/.test(tw.split('c === "Rzesy"')[1] ?? "") && /okluzja oczodołu/.test(tw) && /clearcoat: 1/.test(tw), "rzęsy w kolorze włosów (ciemniejsze), cień powieki i kącików na gałce, rogówka z lakierem (blik wilgoci)");
+  const Zg = await import("../../src/ui/three/renderer/zgodnosc"), porty = czytaj("src/ui/three/renderer/portyPostaci.ts");
+  ok(Zg.PORTY_ZNANE.has("oczy4k") && porty.includes('PORTY.set("oczy4k"') && /oznaczTSL\(mat, "oczy4k"/.test(tw), "oczy 4K z portem TSL (WebGPU — iPhone 17 Pro Max): scena z postacią nie cofa się do WebGL przez materiał oczu");
   const { teczowka4k } = await import("../../src/ui/three/twarzModelu");
   const tk = (i: number) => teczowka4k(parametryTwarzy({ dna: 977 * i + 13, seed: "o" + i, wiek: 25, kraj: i % 2 ? "Polska" : "Nigeria", rola: "zawodnik" }));
   const kol = new Set(Array.from({ length: 200 }, (_, i) => { const t = tk(i); return [...t.kolor, t.srodek].map((v) => v.toFixed(2)).join(","); }));

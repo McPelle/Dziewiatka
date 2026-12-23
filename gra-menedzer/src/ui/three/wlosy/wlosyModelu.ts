@@ -43,7 +43,10 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color): THRE
   if (!maKartyWScenie(p)) return null;
   const tex = teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY); if (!geo) return null;
-  const mat = new THREE.MeshStandardMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });
+  // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
+  // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
+  const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.55, metalness: 0,
+    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.25, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) });
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
   return m;
@@ -59,6 +62,11 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number): THREE.BufferGe
     geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
     geo.setIndex(new THREE.BufferAttribute(w.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
+      const c = new Float32Array(w.nV * 3);
+      for (let i = 0; i < w.nV; i++) { const t = w.t[i], f = 0.5 + 0.5 * Math.min(1, t / 0.4) + 0.12 * Math.max(0, t - 0.6); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+      geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
+    }
     geometrie.set(k, geo);
     if (geometrie.size > 80) { const [k0, g0] = geometrie.entries().next().value as [string, THREE.BufferGeometry]; geometrie.delete(k0); g0.dispose(); }
   }

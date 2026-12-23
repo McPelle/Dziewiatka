@@ -696,10 +696,30 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
   return n;
 }
 
+// ——— 2.1.20 (sesja 5, E2): OCZY POSTACI 4K (twarzModelu.oczyPostaci4k) — tęczówka z DNA z tekstury kodowanej (R jasność zrębu,
+// B = 1 − promień, A maska ze źrenicą), białko cieplejsze, cień powieki i kącików z położenia w spoczynku. Lustro GLSL 1:1.
+function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
+  const n = wezlowy(m); const d = dane as U | undefined; const mapa = (m as THREE.MeshStandardMaterial).map;
+  if (!d?.uTecz || !mapa) return n;
+  const uT = zU(d.uTecz), uS = zU(d.uSrodek, 0.4), uvO: W = varying(attribute("uv", "vec2"));
+  n.colorNode = FnL(() => {
+    const tO: W = texture(mapa, uvO);
+    const rT: W = sub(1.0, pow(tO.b, 0.4545)), gT: W = tO.r;
+    const srodek: W = mix(uT, vec3(0.42, 0.27, 0.1), uS);
+    let tecz: W = mix(srodek, uT, smoothstep(0.3, 0.62, rT)).mul(add(0.25, gT.mul(1.45)));
+    tecz = tecz.mul(sub(1.0, smoothstep(0.88, 1.0, rT).mul(0.4))).mul(smoothstep(0.0, 0.025, rT));
+    const bial: W = mix(tO.rgb.mul(vec3(0.93, 0.88, 0.84)), vec3(0.3, 0.27, 0.25), clamp(tO.a.mul(300.0), 0.0, 1.0));
+    const p0: W = positionGeometry, dyO: W = p0.y.sub(1.7691), dxO: W = abs(abs(p0.x).sub(0.0329));
+    const okl: W = sub(1.0, smoothstep(-0.0025, 0.0025, dyO).mul(0.42)).mul(sub(1.0, smoothstep(-0.003, -0.0058, dyO).mul(0.15))).mul(sub(1.0, smoothstep(0.006, 0.0135, dxO).mul(0.32)));
+    return vec4(mix(bial, tecz, tO.a).mul(okl).mul(materialColor.rgb), 1.0);
+  })();
+  return n;
+}
+
 /** Rejestruje porty postaci w rejestrze portów TSL (portyTSL.ts). Dane z oznaczTSL (WeakMap), klon bez danych — sam materiał. */
 export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => f(daneTSL(m), m);
   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); // 2.1.14
+  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); // 2.1.14; 2.1.20 oczy 4K
   PORTY.set("tkanina", (_d, m) => wezlowy(m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
 }
