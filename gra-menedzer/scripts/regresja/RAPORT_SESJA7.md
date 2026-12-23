@@ -309,3 +309,9 @@ Trybuny powstają w grze dla każdego z 666 stadionów, a przekrój trybuny jest
 - Porównanie z wzorcem (pas trybun w dzień ↔ N2:10/N2:11): jasność +65,3 → +57,9 oraz +55,1 → +47,6. Trybuny w kierunku wzorca, pod dachem ciemniej. Odcienia nie porównuję: w N2 trybuny są czerwone, u nas w barwach klubu. Zapadka przed ↔ po (zbliżenie): `jasn-4.4~ ostr+87.0= schodki+1.2= | OK`.
 - Koszt: brak tekstur i dodatkowej pamięci. Budowa 666 stadionów 25,2 s → 26,5 s (ok. 2 ms na stadion). W trakcie gry bez kosztu.
 - Zrzut: `zrzuty_sesja7/swiatlo_nieba_trybun_bylo_jest.jpg`. Pojemność 3D: 666/666.
+
+## Punkt 17 (pogoda): opady w nowej scenie MeczGrany3D
+Stara scena (Mecz3D) miała pełne studio pogody, a nowa tylko mokrą murawę i wiatr dla siatek. Deszczu i śniegu nie było. Opady ze studia pogody (`pogodaSwiatlo/opady.ts`: smugi deszczu wzdłuż prędkości kropli, pochylone wiatrem, rozbryzgi na murawie, płatki śniegu; całość w shaderach, 1 wywołanie na warstwę) podpiąłem w `ubiorStadionuMeczu.zaloz` przy `pogoda: deszcz | snieg`. API klatki się nie zmienia: kamerę i renderer biorę z rysowania warstwy. Plan jest deterministyczny (data gry, miasto), pora idzie za sceną (nowa opcja `noc` w `zaloz`), gęstość wg profilu telefonu i auto-jakości (rozbryzgi od szczebla 2).
+- Jasność: nowa scena ma w dzień ekspozycję ACES 1,6, a plan starej 0,9–1,1. Smugi w dzień przyciemniłem ×(ekspozycja planu / 1,6 · 0,45), więc z kamery TV są tylko lekko widoczne. Nocą pod jupiterami bez zmian (krople prześwietlone od tyłu).
+- Ekspozycji, mgły i jupiterów nie ruszam, to ustawia scena (sesja 4). Hak dla sesji 4: `ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda, noc })`.
+- Zrzut: `zrzuty_sesja7/opady_nowa_scena.jpg`. Nie zrobione (dalej w pkt 17): para z ust przy mrozie, szron/śnieg na trybunach (sezon3d) w nowej scenie.
