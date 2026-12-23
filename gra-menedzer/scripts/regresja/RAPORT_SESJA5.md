@@ -304,3 +304,28 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
   w obrysie 1,63 → 0,75 %, 1,38 → 1,06 % (wobec stanu przed rdzeniem: 2,83 i 2,30 %). Zrzut `e2_wlosy_obrys_przed_po.jpg`.
   Zwiad: three.js `alphaHash` (Wyman 2017, stochastyczna alfa) — stabilniejszy niż alpha-to-coverage przy nakładających się kartach,
   ale bez TAA szumi; zostaje alpha-to-coverage + rdzeń.
+
+### Stroje według dyscypliny (decyzja d1899399) — plaża i futsal
+* **Plaża boso:** nowa część „Stopy” postaci 4K (łydka + stopa z palcami i paznokciami ze skóry MakeHuman) — własne kopie trójkątów
+  z UV skóry (UV getra/skarpety/buta nadpisywała pętla walców dzianiny: rozciągnięte prążki), pozycje sprzed wciśnięcia zakładki
+  2,5 mm (bez stopnia światła pod kolanem i nad kostką), normalne wygładzone w pasie kostki. Opcja `boso` w `stworzModel`: ukryte
+  buty, kołnierz buta, sznurówki, getry, skarpety i kołki; na LOD 1/2 te części w kolorze skóry. Stopy dostają materiał skóry
+  ciała (`skoraJednolita`, hak) — wcześniej szew tonu przy kostce. Zrzut `e2_plaza_boso.jpg`.
+* **Futsal:** podeszwa halowa `IC` (ten kod co w silniku: generatorKorkow / ocenaPodeszwy) — płaska guma do podłoża, bez kołków,
+  matowa; getry i ochraniacze zostają. Zrzut `e2_futsal_hala.jpg`.
+* Kto gra boso / w IC — z profilu dyscypliny sesji 3 (`stworzModel({ boso: true })`, `korki: "IC"`); bez zmian w meczu.
+* **Werdykt własny:** plaża LEPIEJ (stopy z palcami, jednolita skóra; lekka linia światła pod kolanem z boku), futsal RÓWNO z
+  przepisami (płaska podeszwa). Piasek na skórze — następny krok (punkt 31: brud/pot).
+
+### Długie włosy — brzeg grzywki i przedziałek (cel RÓWNO z N10)
+* Przyczyna schodków nad czołem (zbliżenie): szerokie, płaskie karty „kosmyków” (2,4×) nad czołem — ich boki wchodziły
+  w zakrzywione czoło, przecięcie ze skórą dawało prostokątne schodki. Kosmyki tylko na bokach i z tyłu.
+* Generator kart dla czaszki 4K (`czaszka4k`): gładki promień czaszki (dylatacja 3×3 + interpolacja jak pod opaską, zamiast
+  najbliższej komórki), korzenie bez odrzucania całych trójkątów po masce w środku, strefa twarzy elipsą z rozrzutem.
+* Przedziałek zamknięty: korzenie w pasie środka głowy dostają pasmo płasko po skórze do tyłu (rzut na czaszkę co krok, jasność
+  warstwy wierzchniej) — bez jasnej kreski skóry od czoła w górę.
+* Zrzut `e2_przedzialek_grzywka_przed_po.jpg`. **Werdykt własny:** LEPIEJ (gładki łuk grzywki, przedziałek domknięty); wobec N10
+  blisko RÓWNO z przodu, na czubku widać pas pasm zaczesanych do tyłu. Upięte włosy (zaczes) — schodki przy linii włosów otwarte.
+* Lamówka rękawa: obrąbek koszulki 2,2 → 3 mm — test A4.3 (cięcie −1…5 mm) znów zielony (−0,9…3,7 mm; przy 2,2 mm było −1,4).
+* Zwiad: Unreal HairCardGenerator, Houdini Apprentice (Hair Card), HairDeck (Apache 2.0, AI z portretu) — wymagają silnika,
+  Houdini/Blendera albo GPU i nie pasują do generatora w przeglądarce; zostaje własny `karty.ts`.

@@ -23,7 +23,7 @@ MIEDNICA_Y = 1.0290  # wysokość stawu biodrowego starego modelu (klipy przesuw
 
 # grubość warstw [m] — strój leży NA ciele, skóra pod nim jest usuwana (bez przenikania), z zakładką przy brzegach
 # głębokość podwinięcia obrąbka [m] (od brzegu powłoki w stronę skóry)
-OBRABEK = {"Koszulka": 0.0022, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
+OBRABEK = {"Koszulka": 0.003, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
 BRZEG_SPODENEK = 0.67  # = krojStroju.KROJ_SPODENEK.brzeg — ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11)
 CIECIE_SPODENEK = BRZEG_SPODENEK + 0.006  # cięcie tkaniny: podwinięty obrąbek kończy się dokładnie na BRZEG_SPODENEK
 OFF = {"Spodnie": 0.016, "Koszulka": 0.0105, "Spodenki": 0.0085, "Buty": 0.0045, "Getry": 0.006, "Skarpety": 0.0045, "Wlosy": 0.016}
