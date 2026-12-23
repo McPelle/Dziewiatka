@@ -836,6 +836,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 78 | Oprawa TV meczów hali i plaży na typach wspólnej oprawy (realizacja wg realiów Futsal Ekstraklasy, okresy, faule akumulowane, time-out) i gesty sędziego futsalu [łańcuch: engine/futsalPlaza/oprawaTV → profilOprawyTV (sesja 7) / stadionFP.gestSedziego → Mecz3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
 | 79 | Arena plażowa: morze do horyzontu wspólnego nieba (barwy z planu pogody i światła), trybuna po stronie kamery TV bez dachu [łańcuch: arena3d → arenaOtoczenie.morze ← pogodaSwiatlo.koloryNieba] | `parytet-trybow (100)` [łańcuch] |
 | 80 | Relacja meczu hali i plaży: belka TV wspólnej oprawy (okres, faule akumulowane, time-out wg profilu dyscypliny) [łańcuch: widokFP.tv.tablica + profilOprawyFP → BelkaHalowaTV (sesja 7) → PanelHaliPlazy (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
+| 81 | Profil dyscypliny 3D dla wspólnej sceny meczu: boisko, bramki, strefy zmian, ławki i stolik, skład, sędziowie, czas, piłka, podłoże, kamery — futsal i plaża [łańcuch: profilDyscypliny3d + stadionFP → MeczGrany3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

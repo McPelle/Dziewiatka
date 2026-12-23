@@ -615,3 +615,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** wspólny komponent oprawy; ten sam panel w obu karierach.
 - **Commit:** commit z kodem punktu w tytule
+
+## Profil dyscypliny dla wspólnej sceny meczu 3D (futsal w hali, piłka plażowa na arenie)
+- **Zrobione:** profilDyscypliny3d.ts, 2 kontrole w parytecie 100 (przepisy, ławki zgodne z areną), drzewa i bandy LED bez DOM pomijane, commit.sh łapie też wyjątki sekcji.
+- **Źródło:** Przepisy Gry w Futsal FIFA 2025/26 (1, 2, 3, 6, 7, 13), Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 (1, 2, 3, 6, 7), PROTOKOL i ROZSTRZYGNIECIE z przepisyMeczu.
+- **Model gry:** podłoże plaży, toczenie na parkiecie, ustawienia kamer, położenia ławek.
+- **Ryzyka:** Interfejs trzeba uzgodnić z sesją 4 (wysłany). Ciśnienie i obwód piłki plażowej pochodzą z przepisów plaży 2024/25; warto je potwierdzić przy następnej edycji przepisów.
+- **Zgodność z WSPOLNE_ZASADY:** jeden potok meczu 3D (zasada sesji głównej).
+- **Commit:** commit z kodem punktu w tytule

@@ -206,7 +206,7 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
     const marki = Array.from({ length: 8 }, () => SY[Math.floor(RB2() * SY.length)] + SY[Math.floor(RB2() * SY.length)] + (RB2() < 0.5 ? SY[Math.floor(RB2() * SY.length)] : ""));
     const paleta = Array.from({ length: 4 }, () => `#${new THREE.Color().setHSL(RB2(), 0.75, 0.42).getHexString()}`);
     const Zl = PRZEPIS_1.futsal.znaki; const xs = Zl.zmianaOd + Zl.zmianaDl / 2; const strefa = [-1, 1].map((k) => ({ x0: k * xs - 2.7, x1: k * xs + 2.7, zTyl: S / 2 + 2.3 })); // ławki (niżej) — bandy za nimi, strefa zmian wolna
-    const { g: gB, ledy } = zbudujBandy(marki, true, 1.6, paleta, undefined, { dl: L, sz: S }, strefa); g.add(gB); g.userData.ledy = ledy; } // wspólne bandy LED stadionu (sesja 7)
+    const { g: gB, ledy } = zbudujBandy(marki, typeof document !== "undefined" /* ekran LED to płótno — bez DOM (testy) bez band */, 1.6, paleta, undefined, { dl: L, sz: S }, strefa); g.add(gB); g.userData.ledy = ledy; } // wspólne bandy LED stadionu (sesja 7)
   // ——— wstęga LED nad trybuną naprzeciw ławek (pas reklamowy na całej długości) — hale ligi centralnej i I–II ligi; marki fikcyjne
   if ((P?.poziom ?? 3) <= 3 && plotno) { const bN = W.boki.find((b) => b.strona === "N"); const T = HALA.teleskop; const yW = (bN ? bN.rzedy * T.wznios + 1.6 : 2.6) + 0.6; const dlW = dlBoku.N - 1; const nn = ["SOLVEN", "KORDA", "LUMARI", "VENTA", "NOKOR", "BRAZE", "LINMO", "TAKAN"];
     const tw2 = tekst(4096, 128, (xx) => { const RL = los(W.ziarno ^ 0x1ed1); let x0 = 0; while (x0 < 4096) { const kb = new THREE.Color().setHSL(RL(), 0.8, 0.45); const w = 520 + RL() * 300; xx.fillStyle = `#${kb.getHexString()}`; xx.fillRect(x0, 0, w, 128);

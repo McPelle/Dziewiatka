@@ -90,7 +90,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   // bandy reklamowe ≥ 1 m od linii bocznych (Przepis 1) — wspólne bandy LED stadionu (sesja 7: zbudujBandy, emisja pod bloom, rotacja reklam);
   // marki fikcyjne (bez logo), paleta z generatora
   const barwy = (PA?.otoczenie.bandy ?? [banerKol, 0xf1faee, 0xffd23f, 0x1d3557]).map((c) => `#${new THREE.Color(c).getHexString()}`);
-  { const marki = Array.from({ length: 8 }, () => marka(r)); const { g: gB, ledy } = zbudujBandy(marki, true, ARENA.banda.od, barwy, undefined, { dl: L, sz: S }, strefa); g.add(gB); g.userData.ledy = ledy; }
+  { const marki = Array.from({ length: 8 }, () => marka(r)); const { g: gB, ledy } = zbudujBandy(marki, typeof document !== "undefined" /* ekran LED to płótno — bez DOM (testy) bez band */, ARENA.banda.od, barwy, undefined, { dl: L, sz: S }, strefa); g.add(gB); g.userData.ledy = ledy; }
 
   // siatki ochronne za bramkami (słupy + siatka) — wymóg FIFA; wysokość — MODEL
   const mSiatka = (() => { if (typeof document === "undefined") return new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.25 });

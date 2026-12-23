@@ -497,6 +497,17 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 ### Belka TV w relacji meczu (2.1.19, etap 9b)
 - Relacja meczu w zakładce Hala i plaża pokazuje `BelkaHalowaTV` sesji 7 (ui/transmisja/hala) zamiast własnej tablicy. Dane podaje `tablicaTV` (wynik, okres, czas, faule akumulowane, time-out), a profil `profilOprawyFP` mówi, czy pokazać faule i T-O (futsal: tak, plaża: nie). Widok ligi podaje szczebel (`poziom`, pole opcjonalne).
 
+### Profil dyscypliny 3D (2.1.19, etap 10)
+- `ui/futsalPlaza/profilDyscypliny3d.ts` → `profilDyscypliny3d(dysc, dl, szer)`: dane dla wspólnej sceny meczu (MeczGrany3D, sesja 4), która gra 5 × 5 tym samym potokiem co 11 × 11. Profil zawiera:
+  - boisko i linie (plaża: linie wyobrażone), bramkę (wymiary, słupek, głębokość siatki), pole karne i punkty;
+  - strefy zmian (futsal: przed ławką, 5 m od linii środkowej, 5 m długości; plaża: 2,5 m po obu stronach środka, strona ławek);
+  - ławki i stolik sędziego mierzącego czas, tak jak stoją w obiekcie (test w parytecie 100);
+  - skład (5 na boisku, rezerwowi z PROTOKOL, zmiany hokejowe bez limitu) i obsadę (sędzia, drugi; trzeci i mierzący czas przy stoliku);
+  - czas (2 × 20 / 3 × 12 czystej gry, time-out futsalu, dogrywki, faule akumulowane);
+  - piłkę (Przepis 2), podłoże i kamery (TV i niska jak N4 01:38).
+- Odbicie piłki od parkietu e = √(h₂/h₁) = 0,535 wynika z badania z Przepisu 2 futsalu (z 2 m odbija się na 50–65 cm). Podłoże plaży (odbicie 0,2, toczenie 0,35) to MODEL, bo przepisy nie podają liczb.
+- Bez DOM (testy w Node) arena nie buduje drzew ani band LED, bo to płótna; obraz w przeglądarce się nie zmienia.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

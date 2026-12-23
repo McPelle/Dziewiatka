@@ -76,6 +76,7 @@ export function drzewa(g: THREE.Group, o: { sosny: number; liczba: number; rMin:
   const r = los(o.ziarno); const lisc: Gatunek[] = ["klon", "lipa", "brzoza", "dab", "klon", "lipa"]; const lista: Drzewo[] = [];
   for (let i = 0; i < o.liczba; i++) { const a = r() * Math.PI * 2, d = o.rMin + r() * (o.rMax - o.rMin); const x = Math.cos(a) * d * 1.25, z = Math.sin(a) * d; const sos = r() < o.sosny; const gat = sos ? "sosna" : lisc[Math.floor(r() * lisc.length)]; const s = 0.75 + r() * 0.45;
     if (o.zMax !== undefined && z < o.zMax) continue; lista.push({ x, z, g: gat, s }); }
+  if (!plotno()) return; // atlas drzew to obraz — bez DOM (testy w Node) drzew nie ma
   for (const ob of zbudujDrzewa(lista, warunki({ miesiac: 7 }, "plaza"), noweUniformy())) { ob.name = "drzewa"; g.add(ob); }
 }
 

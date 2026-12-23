@@ -3433,6 +3433,16 @@ async function sekcja75TabeleKryteria() {
 // ——— 100. Sesja 3 — hala i plaża (2.1.19, wersja streszczona): kontrola formatów, nowe rozgrywki i przepisy — 4 kariery 1:1 ———
 async function sekcja100HalaSesja3() {
   console.log("\n100. Sesja 3 (2.1.19) — hala i plaża: kontrola formatów play-off i finałów, nowe rozgrywki w tle, przepisy futsalu i piłki plażowej — 4 kariery 1:1");
+  { // profil dyscypliny dla wspólnej sceny meczu 3D (sesja 4: MeczGrany3D) — przepisy i zgodność z obiektem
+    const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const A3 = await import("../../src/ui/futsalPlaza/arena3d"); const THREE = await import("three");
+    const f = PD.profilDyscypliny3d("futsal", 40, 20), p = PD.profilDyscypliny3d("plaza", 36, 27);
+    ok(f.sklad.naBoisku === 5 && p.sklad.naBoisku === 5 && f.sklad.rezerwowiMax === 9 && p.sklad.rezerwowiMax === 7 && f.czas.okresy === 2 && f.czas.minut === 20 && p.czas.okresy === 3 && p.czas.minut === 12 && f.czas.fauleAkumulowane === 5 && p.czas.fauleAkumulowane === null
+      && f.bramka.szer === 3 && f.bramka.wys === 2 && p.bramka.szer === 5.5 && p.bramka.wys === 2.2 && f.poleKarne.r === 6 && p.poleKarne.r === 9 && p.boisko.wyobrazone && !f.boisko.wyobrazone
+      && f.strefyZmian.gosc.x0 === 5 && f.strefyZmian.gosc.x1 === 10 && p.strefyZmian.dom.x0 === -2.5 && Math.abs(f.podloze.odbicie - 0.53) < 0.02,
+      `profil dyscypliny 3D wg przepisów: 5 na boisku (rez. 9 / 7), 2 × 20 i 3 × 12 min, bramki 3 × 2 i 5,5 × 2,2, strefy zmian, odbicie piłki futsalu e = ${f.podloze.odbicie} (Przepis 2)`);
+    const ar = A3.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0); const lw: any[] = []; ar.grupa.traverse((o: any) => { if (o.name === "lawka-rezerwowych") lw.push(new THREE.Box3().setFromObject(o)); });
+    const zg = lw.length === 2 && [p.lawki.dom, p.lawki.gosc].every((l) => lw.some((b) => b.min.x <= l.x0 + 0.01 && b.max.x >= l.x1 - 0.01 && b.min.z <= l.z && b.max.z >= l.z));
+    ok(zg, `ławki z profilu stoją tam, gdzie w arenie (wiaty sesji 7): ${lw.length} wiaty, rząd siedzisk z = ${p.lawki.dom.z.toFixed(2)} m`); }
   { // oprawa TV hali i plaży na typach wspólnej oprawy (sesja 7) + gesty sędziego futsalu (klipy sesji 4)
     const OT = await import("../../src/engine/futsalPlaza/oprawaTV");
     const fl = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "liga", etap: "15. KOLEJKA" }), ff = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "final" });
