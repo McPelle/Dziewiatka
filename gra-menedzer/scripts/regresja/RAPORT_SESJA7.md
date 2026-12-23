@@ -427,3 +427,15 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Prawdziwi imiennicy z danych (np. dwóch piłkarzy Michał Nalepa, ur. 1993 i 1995) zostają — tak jest w rzeczywistości.
 - Testy: `scripts/latka19/imiennicy10.ts` — 10 sezonów, menedżer 5043 i zawodnik 5058 wpisów osób: 0 imienników, 0 powtórzeń DNA;
   `dup_ludzi.ts` (wszystkie kluby) 0/0, 0 ludzi świata o imieniu zawodnika; latka167 54/54, latka19 61/61, parytet trybów OK, tsc.
+- Koszt dnia (dalszy krok): strażnik DNA w tym samym przejściu zbiera skrót „imię+nazwisko 32 b · prawdziwa 1 b · DNA 20 b”,
+  po sortowaniu wykrywa możliwych imienników; bez nich `zapewnijImiona(s, { poDna: true })` nie chodzi po stanie drugi raz.
+  Pomiar (komputer): sam strażnik DNA 4,5 ms → razem 4,5 ms (dawniej +8,4 ms osobno); celowo podstawiony imiennik wykryty i zmieniony.
+  Pierwsza wersja (20-bitowy skrót imienia) miała przypadkowe kolizje przy ~4600 osobach — stąd 32 bity.
+
+## Dźwięk w hali i na plaży — spiker i komentator (dla sesji 3)
+- `profil.ts` `plaza` + `relacja.ts` `startZPlazy(s, dom, gosc, widzow, pogoda, { pojemnosc, nazwa, morze })`: plener na piasku —
+  RT60 ~0,36 s (z widzami 0,28), słabe echo od rusztowania i zabudowy (~460 ms, 0,08), mało wczesnych odbić, ptaki i gwar
+  promenady, bez dachu; wiatr i deszcz z pogody jak na stadionie. Dotąd plaża szła przez `startZMeczu` (okolica stadionu klubu).
+- Spiker: w pogłosie obiektu (z pkt 42) — także na plaży (krótki pogłos + echo).
+- Komentator: hala i plaża mają `stanowiskoOtwarte` (stolik przy linii, nie kabina) — mikrofon kierunkowy łapie trochę
+  akustyki obiektu (wysyłka ~⅓ spikera: hala ok. 0,19, plaża ok. 0,04); na stadionie kabina — bez zmian (sucho).

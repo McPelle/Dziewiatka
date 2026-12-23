@@ -35,6 +35,13 @@ export function startZHali(s: StanGry, domId: string, goscId: string, widzow: nu
   return { ...b, klucz: `${domId}:hala:${o.nazwaHali ?? ""}`, pojemnosc: poj, zadaszenie: "pelne", hala: o.hala ?? {}, pogoda: undefined, noc: undefined };
 }
 
+/** Sesja 7: start dźwięku meczu piłki plażowej — plener na piasku (krótki pogłos, ptaki, gwar promenady, wiatr z pogody),
+ *  trybuna z rusztowania. `morze: false` — boisko plażowe w głębi lądu (mniej ptaków). Pojemność domyślnie 800 (typowa arena). */
+export function startZPlazy(s: StanGry, domId: string, goscId: string, widzow: number, pogoda?: KodPogody | string, o: { pojemnosc?: number; nazwa?: string; morze?: boolean } = {}): StartDzwieku {
+  const b = startZMeczu(s, domId, goscId, widzow, pogoda, false), poj = Math.max(widzow, o.pojemnosc ?? 800);
+  return { ...b, klucz: `${domId}:plaza:${o.nazwa ?? ""}`, pojemnosc: poj, zadaszenie: "brak", konstrukcja: "modulowa", plaza: { morze: o.morze }, noc: undefined };
+}
+
 /** Dźwięki jednej minuty meczu (wołać po krokMinuty). `czasMs` — ile trwa minuta na ekranie. */
 export function dzwiekMinuty(s: StanGry, m: MeczLive, czasMs: number, o: { boisko: boolean; pozniej: (f: () => void, ms: number) => void }) {
   if (!dzwiekMeczu.aktywny) return;
