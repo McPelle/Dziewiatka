@@ -283,3 +283,10 @@ Porównałem wycinek samej murawy bez HUD-u (W1 na nowej ścieżce, z niebem HDR
 - Dzień: `[wzorzec N1:2] … jasn+2.7= odch+3.0= p95-1.8= nas+1.4= H-0.0= R-Y-1.0= B-Y-3.1= ostr+325.3! schodki+0.2= kontr+1.5!` (było H+6.2, R-Y−9.0!). „Ostrość” i „kontrast lokalny” wypadają gorzej, bo wzorzec to skompresowane wideo (wycinek ma 120 px szerokości), a nasza darń jest ostra (4K). To nie wada barwy.
 - Noc: `[wzorzec N4:9] … jasn-29.7! nas+4.7= H+2.0= R-Y+3.5= B-Y+13.7!` (było H+8.2!). Pozostały spadek jasności i nadmiar niebieskiego to ekspozycja i światło nocne (sesja 4), nie albedo.
 - Metoda sesji 4: dzień L 0,53 / nas. 0,72 / pasy 9,2%, noc 0,47 / 0,65 / 9,8%.
+
+## Trybuny: „mipmapa” mozaiki krzesełek (pikselowe kafle z daleka, uwaga koordynatora)
+Przyczyną nie były tekstury. Każde krzesełko to osobny model w losowym kolorze z palety (mozaika), a z kamery TV ma poniżej kilku pikseli, więc losowe łaty migotały, najbardziej nocą, przy pustych miejscach. Mipmapy i anizotropia działają tylko na teksturach, a tu kolor siedzi w geometrii. Dlatego w shaderze krzesełek (`mipMozaikiKrzesel`, trybuny3d.ts) kolor przechodzi, zależnie od wielkości piksela w metrach (`fwidth`), w średnią z otoczenia: komórki 2 m wraz z sąsiadami, atrybut `aKolSr` na kawałek. Krzesełko ≥10 px ma pełną mozaikę, ≤3 px średnią barwę sektora.
+- Wzory sektorów, pasów i napisów (skala >2 m) zostają. Bufory GPU są wspólne (widoki geometrii), dochodzi tylko 12 B na miejsce. Słaby szczebel: ten sam shader (jedno `smoothstep`).
+- Średnia barwa trybun z kamery TV: dzień RGB 97/104/127 → 104/107/124, noc 29/34/52 → 32/36/54. Rozrzut jasności 50,8 → 49,5 (dzień) i 37,2 → 35,3 (noc).
+- Zrzut było/jest: `zrzuty_sesja7/trybuny_mipmapa_mozaiki_bylo_jest.jpg`. Pojemność 3D: 666/666 bez zmian.
+- `nocWysKrzesel` (stadion3d) łączy teraz poprzedni `onBeforeCompile` w łańcuch, zamiast go zastępować.

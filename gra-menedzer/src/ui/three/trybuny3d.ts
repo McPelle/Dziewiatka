@@ -390,6 +390,45 @@ function geometrieKrzesla(): THREE.BufferGeometry[] {
   for (const g of [l0, l1, l2]) g.computeBoundingSphere();
   return [l0, l1, l2];
 }
+/** Sesja 7: „mipmapa” mozaiki krzesełek. Kolor każdego krzesełka to geometria (kolor instancji), a nie tekstura, więc z daleka
+ *  (krzesełko poniżej kilku pikseli) losowa mozaika daje „pikselowe kafle” i migotanie. W shaderze, wg wielkości piksela w metrach
+ *  (fwidth pozycji w widoku), kolor przechodzi w średnią z otoczenia ~2–6 m (komórki 2 m z sąsiadami, atrybut aKolSr): blisko pełna mozaika,
+ *  z kamery TV miękka barwa sektora. Wzory sektorów, pasów i napisów (skala > 2 m) zostają. Łańcuch z innymi onBeforeCompile. */
+export function mipMozaikiKrzesel(m: THREE.Material): void {
+  if (m.userData.mipKrz) return; m.userData.mipKrz = true;
+  const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => {
+    prev(sh, r);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aKolSr; varying vec3 vKolSr;")
+      .replace("#include <color_vertex>", "#include <color_vertex>\nvKolSr = aKolSr;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vKolSr;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n{ float mpp = length(fwidth(vViewPosition)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vKolSr, smoothstep(0.05, 0.17, mpp)); } // krzesełko 0,5 m: ≥10 px mozaika, ≤3 px średnia");
+  };
+  m.customProgramCacheKey = () => prevKey() + "|mipKrz"; m.needsUpdate = true;
+}
+
+/** Średni kolor krzesełek w komórkach ~2 m (dla mipMozaikiKrzesel): dane KRZ_POLA na miejsce, wynik RGB na miejsce. */
+function srednieMozaiki(dane: number[], n: number): Float32Array {
+  const K = 2, kom = new Map<string, number[]>(), klucz = (o: number) => `${Math.floor(dane[o] / K)},${Math.floor(dane[o + 1] / K)},${Math.floor(dane[o + 2] / K)}`;
+  for (let i = 0; i < n; i++) { const o = i * KRZ_POLA, k = klucz(o); let c = kom.get(k); if (!c) kom.set(k, (c = [0, 0, 0, 0])); c[0] += dane[o + 4]; c[1] += dane[o + 5]; c[2] += dane[o + 6]; c[3]++; }
+  // średnia z komórki i sąsiadów (3×3×3, wagi 1 / 0,5) — bez widocznych granic komórek 2 m
+  const w = new Float32Array(n * 3), wyn = new Map<string, number[]>();
+  for (let i = 0; i < n; i++) {
+    const o = i * KRZ_POLA, k = klucz(o); let r = wyn.get(k);
+    if (!r) { const [x, y, z] = k.split(",").map(Number); const a = [0, 0, 0, 0];
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const c = kom.get(`${x + dx},${y + dy},${z + dz}`); if (!c) continue;
+        const wg = dx || dy || dz ? 0.5 : 1; a[0] += c[0] * wg; a[1] += c[1] * wg; a[2] += c[2] * wg; a[3] += c[3] * wg; }
+      wyn.set(k, (r = [a[0] / a[3], a[1] / a[3], a[2] / a[3]])); }
+    w[i * 3] = r[0]; w[i * 3 + 1] = r[1]; w[i * 3 + 2] = r[2];
+  }
+  return w;
+}
+/** Widok geometrii: te same bufory (GPU dostaje je raz), własny zakres rysowania i atrybut aKolSr kawałka. */
+function widokGeometrii(g: THREE.BufferGeometry, sr: THREE.InstancedBufferAttribute): THREE.BufferGeometry {
+  const v = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) v.setAttribute(k, g.attributes[k]);
+  v.setIndex(g.index); v.boundingBox = g.boundingBox; v.boundingSphere = g.boundingSphere; v.setAttribute("aKolSr", sr); return v;
+}
+
 /** Krzesełka trybuny: kawałki ~30 m jako THREE.LOD (InstancedMesh na poziom), progi 22 / 50 m od środka kawałka. */
 function krzeslaGrupa(dane: number[], mat: THREE.Material[], geo: THREE.BufferGeometry[], ukryj?: (cam: THREE.Camera) => boolean, lekka = false): THREE.Group | null {
   const n = dane.length / KRZ_POLA;
@@ -397,6 +436,7 @@ function krzeslaGrupa(dane: number[], mat: THREE.Material[], geo: THREE.BufferGe
   const kaw = new Map<number, number[]>();
   for (let i = 0; i < n; i++) { const c = dane[i * KRZ_POLA + 7]; let l = kaw.get(c); if (!l) kaw.set(c, (l = [])); l.push(i); }
   const grupa = new THREE.Group(); grupa.name = "trybuna:krzesla";
+  const srM = srednieMozaiki(dane, n); for (const m of mat) mipMozaikiKrzesel(m);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), K = new THREE.Color();
   for (const idx of kaw.values()) {
     const sr = new THREE.Vector3();
@@ -405,12 +445,14 @@ function krzeslaGrupa(dane: number[], mat: THREE.Material[], geo: THREE.BufferGe
     const lod = new THREE.LOD(); lod.position.copy(sr);
     // jedne bufory instancji (macierze, kolory) dla wszystkich poziomów — GPU dostaje je raz (pamięć: słabe telefony)
     const mac = new THREE.InstancedBufferAttribute(new Float32Array(idx.length * 16), 16), kol = new THREE.InstancedBufferAttribute(new Float32Array(idx.length * 3), 3);
+    const kolSr = new THREE.InstancedBufferAttribute(new Float32Array(idx.length * 3), 3);
+    idx.forEach((i, j) => { kolSr.array[j * 3] = srM[i * 3]; kolSr.array[j * 3 + 1] = srM[i * 3 + 1]; kolSr.array[j * 3 + 2] = srM[i * 3 + 2]; });
     idx.forEach((i, j) => { const o = i * KRZ_POLA;
       M.compose(P.set(dane[o] - sr.x, dane[o + 1] - sr.y, dane[o + 2] - sr.z), Q.setFromAxisAngle(Y, dane[o + 3]), S); M.toArray(mac.array, j * 16);
       K.setRGB(dane[o + 4], dane[o + 5], dane[o + 6]).toArray(kol.array, j * 3); });
     // tryb lekki (iPhone domyślnie, słabe telefony): jeden poziom — samo oparcie (2 trójkąty na miejsce; pomiar plynnosc.mjs)
     (lekka ? [[2, 0]] : [[0, 0], [1, 22], [2, 50]]).forEach(([poz, odl]) => {
-      const im = new THREE.InstancedMesh(geo[poz], mat[poz], idx.length);
+      const im = new THREE.InstancedMesh(widokGeometrii(geo[poz], kolSr), mat[poz], idx.length);
       im.instanceMatrix = mac; im.instanceColor = kol;
       im.computeBoundingSphere(); im.receiveShadow = true; im.castShadow = false;
       im.onBeforeRender = (_r, _s, cam, g) => { g.setDrawRange(0, ukryj?.(cam) ? 0 : Infinity); }; // geometria wspólna — zakres przed każdym rysowaniem

@@ -324,14 +324,15 @@ function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { cons
 /** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
 const U_NOC_WYS = { value: 0 };
 function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
-  m.onBeforeCompile = (sh) => {
+  const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m); // łańcuch (mipMozaikiKrzesel z trybuny3d)
+  m.onBeforeCompile = (sh, r) => { prev(sh, r);
     sh.uniforms.uNocWys = U_NOC_WYS;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYw;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wpK = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwpK = instanceMatrix * wpK;\n#endif\nvYw = (modelMatrix * wpK).y;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYw; uniform float uNocWys;")
       .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vYw) * uNocWys);");
   };
-  m.customProgramCacheKey = () => "krzesla-nocWys"; m.needsUpdate = true;
+  m.customProgramCacheKey = () => prevKey() + "|krzesla-nocWys"; m.needsUpdate = true;
 }
 /** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
 const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
