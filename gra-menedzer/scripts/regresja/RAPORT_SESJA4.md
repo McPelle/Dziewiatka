@@ -266,3 +266,32 @@ sesja 6 — tempo biegu w `decyzje.ts:56` (sprinty 96 vs 48 ± 16, dystans 7,76 
 
 **Znalezione u innych**: sesja 7 — w moim harnessie po scaleniu z claude/sesja7-oprawa trybuny dalej kanciaste (zrzut
 `B_W2_ze_scaleniem_sesji7.jpg`, widzowie=0, szczebel 4K) — nowe trybuny 4K chyba nie wchodzą przez `zbudujStadion` w tym wywołaniu.
+
+## Przełączenie meczu na żywo na nową scenę (MeczGrany3D) — decyzja sesji głównej 23.12
+
+`MeczNaZywo` (kariera menedżera, Szybki mecz, kariera zawodnika, puchary) gra nową sceną; stara `three/Mecz3D` tylko jako
+zapas — automatycznie po błędzie WebGL / utracie kontekstu (`onBlad`, `webglcontextlost`) albo `localStorage dz_scena_meczu=stara`.
+Silnik prowadzi `MeczNaZywo.krok` (scena prosi o minutę po odegraniu poprzedniej — `silnik.poKoncuMinuty`), więc wyniki,
+komentarz, zmiany, taktyka, zapis i przerwy idą tą samą drogą co przy starej scenie.
+
+| funkcja starej ścieżki | nowa scena | uwagi |
+|---|---|---|
+| komentarz (lista, lektor) | ✓ | strona meczu pod „☰”; komentarz 3D (duet) — szyna `three/zdarzenia3d` (`mecz3d/szynaZdarzen.ts`), napisy nad HUD-em |
+| oprawa TV, plansze, belka | ✓ / częściowo | plansze przedmeczowe nad sceną; belka wyniku: własna tabelka sceny (docelowo API sesji 7) |
+| powtórki | ✓ po golu | bufor 10 s, 0,45×, zza bramki → z boku, siatka z odtwarzanej piłki; pomeczowa powtórka skrótu (`PowtorkaSkrotu3D`) — jeszcze stara scena |
+| zmiany i taktyka w trakcie | ✓ | panel „☰” (pauza); nowi zawodnicy wchodzą w odgrywaczu z `wejscieMinuty` |
+| menu pauzy (sesja 2) | ✓ zastępczo | „☰” = pauza + strona meczu; `MenuPauzy` sesji 2 na jej gałęzi — podpięcie przy scaleniu (`setMenuPauzy(true)` zamiast panelu) |
+| zapis i wznowienie w trakcie | ✓ | zapis silnika jak dotąd; migawka stanu 3D (`Odgrywacz.migawkaStanu`) gotowa dla sesji 2 |
+| tempo (prędkość) | ✓ | `tempo={predkosc}`, 0 = pauza |
+| Szybki mecz / kariera zawodnika | ✓ | przez `MeczNaZywo`; sterowany = `m.oczy.id` |
+| pogoda i pora dnia | ✓ | `ust.pogoda`, `ust.godz`, noc z warunków meczu → `poraMeczu` |
+| dźwięk trybun | ✓ | `dzwiekMeczu` jak dotąd (start w `MeczNaZywo`), gwizdek sędziego z AI sędziów |
+| stroje | ✓ | z doboru meczu (PZPN IX/140 § 13) i komplet sędziów |
+
+Test: `scripts/mecz3d/test_mecz_na_zywo.mjs` (iPhone pionowo 440×956, układ obrócony): przedmecz → plansze → start → minuty
+lecą, komentarz 3D mówi, bez błędów strony. Zrzut porównawczy: `zrzuty_sesja4/B_mecz_na_zywo_stara_vs_nowa.jpg`.
+
+Regresja `wszystkie.sh -j 2` (81 testerów) po przełączeniu: 78 zielonych; `dodatkowy-realizm` czerwony tylko równolegle,
+osobno zielony (niestabilny przy -j); `latka203` (G: świeżość zawodnika 58,1% vs 75,6% kolegów) i `puchary/tester_miejsc`
+(lista dostępu 2027/28 dla 12. miejsca) — czerwone od scalenia claude/sesja6-taktyka 174f567c7 (sprawdzone na 5d4f8eefb: zielone);
+`latka203` B1 (0/8 meczów kariery zawodnika) — czerwony już przed dzisiejszymi zmianami. Zgłoszone sesji głównej.
