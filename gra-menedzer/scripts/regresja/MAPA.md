@@ -30,6 +30,10 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 12 | Mecz 3D: sędzia i asystenci wg przepisów IFAB — ustawienie po przekątnej, linia spalonego, sygnały i chorągiewki, korzyść, kartki z silnika, VAR tylko tam, gdzie jest (Ekstraklasa, I liga), asystenci klubowi w klasach A–C. | `parytet-trybow (197–199)` [łańcuch] |
 | 13 | Asystent AUTO A–Z: każdy tryb ustawia całą drużynę pod konkretnego rywala; zmiany z planu asystenta tak samo w meczu symulowanym i granym. | `parytet-trybow (187)` [łańcuch] |
 | 14 | Futsal i piłka plażowa: sędziowie (ustawienie i sygnały FIFA, odliczanie 4 s, faule akumulowane) i AI zawodnika 5 na 5 (systemy, lotny bramkarz, bez spalonego). | `parytet-trybow (199)` [łańcuch] |
+| 15 | Mecz 3D: przejścia po odbiorze i stracie (5 s), pressing na sygnał (podanie do tyłu, słabe przyjęcie, bramkarz, podanie do boku), linia obrony wychodzi i cofa się, w karierze zawodnika koledzy wołają o piłkę i robią miejsce. | `parytet-trybow (192, 193)` [łańcuch] |
+| 16 | Futsal i piłka plażowa: stałe fragmenty wg przepisów FIFA — 5 m od piłki, mur w futsalu (bez muru na plaży), karny i rożny. | `parytet-trybow (199)` [łańcuch] |
+| 17 | Mecz 3D: bramkarz wprowadza piłkę jak w lidze (ok. 45% podań ≥ 32 m), skraca kąt w sytuacji sam na sam i wychodzi do wypuszczonej piłki; rzut od bramki wg Przepisu 16 (krótko albo długo wg taktyki). | `parytet-trybow (191, 193, 194)` [łańcuch] |
+| 18 | Futsal i plaża: lotny bramkarz (gra 5 na 4) przy porażce, rzut za 6. faul bez muru, przewrotki i podania górą na piasku. | `parytet-trybow (199)` [łańcuch] |
 
 ## Podsumowanie
 

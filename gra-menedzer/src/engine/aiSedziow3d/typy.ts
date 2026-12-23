@@ -91,7 +91,7 @@ export type KlipSedziego =
   | "technicznyTablica"
   /** futsal i plaża (Przepisy Gry w Futsal FIFA 2025/26 i w Piłkę Plażową 2024/25 — sygnały): odliczanie 4 s, piąty faul
    *  akumulowany, czas (time-out), faul akumulowany po korzyści, sygnał dźwiękowy mierzącego czas */
-  | "sedziaOdliczanie4s" | "sedziaPiatyFaul" | "sedziaCzas" | "sedziaFaulAkumulowany" | "czasowySygnal";
+  | "futsalOdliczanie" | "sedziaPiatyFaul" | "futsalCzas" | "sedziaFaulAkumulowany" | "czasowySygnal";
 
 export interface Gest {
   klip: KlipSedziego;

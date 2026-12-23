@@ -169,7 +169,7 @@ API: `decyzjeHali(migawka, { dyscyplina, stronaStolika, trzeci, czasowy })`, rol
 - czas dla drużyny (time-out);
 - faul akumulowany po korzyści.
 
-**Brakujące klipy:** `sedziaOdliczanie4s`, `sedziaPiatyFaul`, `sedziaCzas`, `sedziaFaulAkumulowany`, `czasowySygnal`.
+**Brakujące klipy:** `futsalOdliczanie`, `sedziaPiatyFaul`, `futsalCzas`, `sedziaFaulAkumulowany`, `czasowySygnal`.
 Intencja niesie dla nich klip zastępczy (lista dla studia ruchu sesji 4).
 
 ## Luki (MODEL GRY, do weryfikacji)

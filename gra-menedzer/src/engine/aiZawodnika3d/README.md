@@ -51,13 +51,15 @@ Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynik
 Tempo bez piłki to MODEL. Dobrano je do norm laboratorium sesji 4, które pochodzą z danych trackingowych FIFA i UEFA (tabela norm w tym laboratorium).
 Wyniki dla zawodnika z pola na 40 meczów:
 
-| Miara | Przed (23.12) | Po | Norma |
-|---|---|---|---|
-| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,43 ± 1 km |
-| > 20 km/h | 2184 m | 1111 m | 900 ± 300 m |
-| sprinty > 25 km/h | 92,7 | 46,9 | 48 ± 16 |
-| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
-| najwyższa prędkość | — | 36,9 km/h | ≤ 37,6 km/h |
+| Miara | Przed (23.12) | Bez przejść | Z przejściami (`posiadanieOd`) | + pole `przepis` (propozycja dla sesji 4) | Norma |
+|---|---|---|---|---|---|
+| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,47 km | 10,81 km | 10,43 ± 1 km |
+| > 20 km/h | 2184 m | 1111 m | 834 m | 989 m | 900 ± 300 m |
+| sprinty > 25 km/h | 92,7 | 46,9 | 50,5 | 50,1 | 48 ± 16 |
+| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
+| najwyższa prędkość | — | 36,9 km/h | 35,8 km/h | 36,2 km/h | ≤ 37,6 km/h |
+
+Przejścia: przez 5 s od zmiany posiadania (`posiadanieOd` z rdzenia sesji 4) drużyna jest w fazie przejścia. To okno kontrpressingu wg Bauer & Anzer 2021 (Data Mining and Knowledge Discovery 35), a dla kontrataku to samo okno jako MODEL. Po stracie dwóch najbliższych naciska, blok cofa się za piłkę. Po odbiorze drużyna się wydłuża (48 m), a przy instrukcji kontry napastnicy idą +8 m. Sprint w przejściu włącza się, gdy cel jest dalej niż 35 m (MODEL). Długie dojście poza przejściem: nachylenie 0,04 m/s na metr (MODEL). Dojście na pozycję przy stałym fragmencie: najwyżej 5 m/s (MODEL), bo przerwa trwa około 30 s. Parametry dobrane w przeglądzie 11 wariantów po 20 meczów.
 
 Zasada tempa:
 - korekta pozycji odbywa się marszem i truchtem;
@@ -66,7 +68,7 @@ Zasada tempa:
 - sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
 - przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
 
-**Luka:** sprinty w przejściach (po odbiorze i po stracie) czekają na `posiadanieOd` w migawce rdzenia sesji 4. Bez tego pola sprint przy długim powrocie daje dystans powyżej 33 m (górna granica 0,95 vMax). Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+**Luka:** rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
 
 ## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
 
@@ -76,10 +78,72 @@ Zasada tempa:
 | długość × szerokość w obronie | 34,0 × 40,9 m | 32 × 40 m | MODEL (luka w danych) |
 | linia obrony w obronie, piłka w środkowej tercji | 35,0 m od własnej bramki | 38 m, ≤ 12 m za piłką | średni blok ~35–45 m (the-footballanalyst.com, „Defensive Line Height”, nierecenzowane) |
 | piłka przed linią obrony (cała faza obrony) | 12,6 m | 12 m | MODEL |
-| podania bramkarza ≥ 32 m | 34% | — (decyduje rdzeń sesji 4) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24) |
+| podania bramkarza ≥ 32 m | 34% → 45,1% (lab 40 meczów, bez stałej rdzenia `DLUGIE_BRAMKARZA`) | premia 0,026 (MODEL), styl: krótkie ×0,5, długie / bezpośrednie ×1,6 | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24); norma laboratorium sesji 4: 47 ± 5 |
 
-Kształt mieści się w danych i w zamiarze API. Rozegranie bramkarza nie należy do AI sesji 6: rdzeń pomija intencje zawodnika
-z piłką (`aiZewnetrzne` w odgrywaczu: `i.id === this.przy`), więc kto i jak daleko podaje, wybiera reżyser rdzenia — zgłoszone sesji 4.
+Kształt mieści się w danych i w zamiarze API. Od e4b8bb7b8 rdzeń sesji 4 wykonuje decyzję nosiciela piłki w podaniach przejściowych.
+
+Rozegranie bramkarza ustala AI sesji 6:
+- bramkarz nie prowadzi piłki i nie drybluje;
+- przy podaniu przejściowym bez wskazanego wykonawcy (kto = „?”) sam wybiera sposób;
+- wskazany przez silnik odbiorca zawsze dostaje piłkę;
+- długie podanie do przodu (≥ 32 m) dostaje premię zależną od stylu rozegrania.
+
+Kalibracja na odgrywaczu z wyłączoną stałą rdzenia: przegląd 0–0,04 dał 39–57%, a 0,026 daje 45,1% w laboratorium 40 meczów. Sesja 4 może usunąć `DLUGIE_BRAMKARZA`.
+
+## Stałe fragmenty w meczu 3D (`scripts/mecz3d-ai/sfg.ts`)
+
+Ustawienie przy SFG (plan P32, `taktykaZespolu/mecz3d.ts` → `ustawSfg`) działa tylko wtedy, gdy migawka rdzenia ma pole `przepis`. Rdzeń sesji 4 go nie wypełnia. Pomiar: 8 meczów, 53 rożne, 20 rzutów wolnych w strefie strzału (< 35 m od bramki).
+
+| Miara | Dziś (bez pola) | Z polem `przepis` | Przepis / dane |
+|---|---|---|---|
+| atakujący w polu karnym przy rożnym | 1,3 | 4,1 | MODEL (plan: do 5 „na główki” + zasłona) |
+| broniący w polu karnym przy rożnym | 4,1 | 7,1 | MODEL |
+| zawodnicy w murze (8–11 m od piłki) | 0,6 | 3,9 | MODEL (mur 0–4 wg planu) |
+| najbliższy rywal od piłki przy wolnym | 5,1 m | 9,6 m | Przepis 13: ≥ 9,15 m |
+| rzuty wolne z rywalem bliżej niż 8,65 m | 17 z 20 | 1 z 20 | Przepis 13 |
+
+Krycie przy rożnych: indywidualne, strefowe albo mieszane, z planu trenera. W Premier League (Pulling i in. 2013, 436 rożnych) krycie indywidualne stosowano przy 90,1% rożnych, strefowe przy 9,9%. Udział krótkich rożnych: luka (praca Casal i in. 2015 niedostępna do odczytu).
+
+## Wyzwalacze pressingu i ruch linii obrony
+
+`wyzwalaczPressingu` czyta migawkę w ramce drużyny broniącej i przekazuje jeden sygnał do API taktyki (`wyzwalacz`). Kolejność:
+1. bramkarz rywala z piłką;
+2. podanie rywala do tyłu (piłka leci w stronę jego bramki szybciej niż 4 m/s);
+3. słabe przyjęcie (piłka odskoczyła od nogi o więcej niż 2,5 m/s albo jest wyżej niż 0,6 m);
+4. podanie do boku (lot kończy się bliżej niż 8 m od linii bocznej).
+
+Progi to MODEL. Na sygnał doskakują zawodnicy z instrukcją „pressing na sygnał” albo „pressuj obrońców i bramkarza” (plan P31 / role).
+
+Linia obrony stosuje zasadę „piłka kryta — wychodzimy, piłka wolna — cofamy się”:
+- przy podaniu do tyłu i krytej piłce (ktoś z nas bliżej niż 4 m) linia wychodzi o 3 m, a przy pułapce ofsajdowej z planu (wysoka linia) o 6 m;
+- przy piłce bez nacisku i w zasięgu prostopadłego podania (< 35 m przed linią) linia cofa się o 4 m;
+- linia nigdy nie stoi przed piłką.
+
+Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 10,53 km, > 20 km/h 850 m, sprinty 51,6. Kształt bez zmian: linia 34,9 m przy piłce w środkowej tercji. Liczbę spalonych (3,3 na mecz) ustala szybki silnik, a nie ustawienie w 3D.
+
+## Kariera zawodnika — koledzy reagują na zawodnika gracza
+
+Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
+
+## Bramkarz: sam na sam i wyjścia
+
+Gdy rywal z piłką nie ma obrońcy na linii do bramki i jest bliżej niż 20 m od niej:
+- bramkarz skraca kąt na dwusiecznej: wychodzi na 35% odległości piłki, 2–7 m od linii;
+- przy wymogu strzału za mniej niż 0,5 s stoi w gotowości (0,5 m/s);
+- gdy napastnik wypuści piłkę dalej niż 1,5 m od nogi, a bramkarz jest bliżej niej, wychodzi do piłki (`wyjscieBramkarza`).
+
+Wyjście za linię obrony (sweeper) działa jak dotąd. W futsalu i na plaży bramkarz daleko od bramki wraca sprintem. Wielkości to MODEL. Parytet 193.
+
+## Rzut od bramki i wrzut (Przepisy 15 i 16 IFAB)
+
+- **Wrzut:** przeciwnicy co najmniej 2 m od miejsca wrzutu (Przepis 15.2, już wcześniej).
+- **Rzut od bramki:** przeciwnicy poza polem karnym, dopóki piłka nie jest w grze (Przepis 16). Koledzy wykonującego mogą stać w polu karnym.
+- **Wariant z instrukcji „wznowienie”:**
+  - krótko: stoperzy w narożnikach pola karnego, defensywny pomocnik schodzi;
+  - długo: drużyna wychodzi z pola karnego, a cała linia przesuwa się o 12 m;
+  - mieszane: długo, gdy rywal pressuje wysoko;
+  - kluby AI: wariant ze stylu rozegrania.
+- **Rywal przy naszym rzucie od bramki:** przy wysokim pressingu stoi na granicy pola karnego, w innym razie czeka w średnim bloku (≤ 70 m od własnej bramki). Ustawienia to MODEL. Parytet 194.
 
 ## Futsal i piłka plażowa (`hala.ts`)
 
@@ -94,6 +158,32 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
 
 **Luki:** pozycje systemów halowych to MODEL (brak publicznych pomiarów pozycji). Model xG strzału jest ten sam co w 11-os., a liczy go mniejsza bramka (brak danych xG futsalu i plaży).
 
+
+**Stałe fragmenty 5 na 5** (`ustawSfgHali`, Futsal Laws 2025/26 i Beach Soccer Laws 2024/25):
+- rywale co najmniej 5 m od piłki przy rzucie wolnym, wprowadzeniu i rożnym (Przepisy 13, 15, 17);
+- futsal: mur 2 zawodników przy wolnym bliżej niż 15 m od własnej bramki (dozwolony, Przepis 13 s. 94; liczba = MODEL);
+- plaża: bez muru („The players may not form a wall”, Przepis 13 s. 89), na połowie faulujących wszyscy za linią piłki;
+- karny: pozostali poza polem karnym, za punktem, co najmniej 5 m od niego (Przepis 14);
+- rożny: dwóch przed bramką, jeden na skraju pola, jeden krótko; broniący w strefie przy słupkach (rozmieszczenie = MODEL).
+
+- DFKSAF (`przepis.rodzaj = "dfksaf"`, futsal, Przepis 13 s. 96): bez muru; wszyscy poza wykonawcą i bramkarzem broniących ≥ 5 m od piłki, za piłką i poza polem karnym. Rdzeń musi podawać ten rodzaj (sędziowie hali już go czytają);
+- rzut od bramki w hali (Przepis 16): przeciwnicy poza polem karnym.
+
+**Lotny bramkarz (futsal, gra 5 na 4):**
+- przy posiadaniu ustawienie „U”: bramkarz na szczycie U zawsze na połowie rywala (Przepis 12: bramkarz z piłką na własnej połowie najwyżej 4 s i bez ponownego dotknięcia po podaniu od kolegi), dwóch szeroko, dwóch wysoko przy słupkach;
+- po stracie sprint do bramki;
+- `uzyjLotnegoBramkarza(min, dlMeczu, roznica)` — kiedy trener wycofuje bramkarza: przegrywając 1–2 golami w ostatnich 5 min albo 3+ golami w ostatnich 8 min (MODEL progów).
+
+Dane: FIFA TSG, Futsal World Cup 2024 — akcji 5 na 4 było o 38,1% więcej niż w 2021, golem kończy się 4,2%, golem straconym 6,5%. Méndez-Domínguez i in. 2021 (*Apunts*): 582 gole z 11 446 sytuacji z lotnym bramkarzem.
+
+**Piłka plażowa — technika:**
+- przewrotka z piłki w powietrzu (0,9–2,2 m), gdy zawodnik stoi tyłem do bramki; wolej z piłki do 1,4 m (pole `technika`, klipy `strzalPrzewrotka` i `strzalWolej` w studiu sesji 4);
+- podania dłuższe niż 8 m górą (piasek);
+- FIFA TSG, Beach Soccer World Cup 2024: 245 prób przewrotką, 31 celnych i 15 goli w pierwszych 16 meczach.
+
+Częstość strzałów ustala silnik. Nagrania N1–N14 Gry B pokazują tylko piłkę 11-osobową, więc dla plaży nie ma odniesienia w Grze B.
+
+Rdzeń 3D hali nie istnieje, więc kontrola jest funkcyjna (parytet 199).
 ## Poziom trudności
 Tylko czas reakcji i szum decyzji (`TRUDNOSC_AI`), tylko dla drużyny przeciwnej graczowi (`graczSd`); reguły te same. Szum stały
 w oknie reakcji (decyzja nie „drga” co tick), z hasza (ziarno, zawodnik, okno).

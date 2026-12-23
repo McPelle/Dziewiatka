@@ -255,6 +255,101 @@ Pomiar `scripts/mecz3d-ai/ksztalt.ts` na odgrywaczu sesji 4, 4 mecze, 43 s:
 
 Wszystko mieści się w danych, więc bez zmian w kodzie gry. Bramkarz zagrywa 34% podań na ≥ 32 m, a Opta podaje 47,0% (PL 2024/25). Decyduje o tym rdzeń sesji 4, bo intencje nosiciela piłki są pomijane. Zgłoszone, bez własnego wariantu. Szczegóły: README aiZawodnika3d.
 
+## Przejścia z `posiadanieOd` (rdzeń sesji 4, 5d4f8eefb)
+
+Po podpięciu pola sprinty skoczyły do 99, a bieg > 20 km/h do 1912 m. Przyczyną było częste przejście i stare, szybkie tempo długiego dojścia.
+
+Zmiany:
+- okno 5 s (Bauer & Anzer 2021);
+- sprint w przejściu, gdy cel jest dalej niż 35 m;
+- nachylenie długiego dojścia 0,14 → 0,04 (po pomiarze SFG).
+
+Przegląd 8 wariantów po 20 meczów, potem 40 meczów:
+- dystans 10,47 km, > 20 km/h 834 m, sprinty 50,5, wszystko w normie (przy 0,06: 10,49 / 983 / 50,7);
+- gole 3,02 bez zmian;
+- parytet 1399 ✓ 0 ✗.
+
+## Stałe fragmenty w 3D — rdzeń nie przekazuje `przepis`
+
+`aiZewnetrzne` w odgrywaczu sesji 4 nie wypełnia `MigawkaSwiata.przepis`, więc plan SFG (mur, krycie przy rożnych, krótki rożny, zasłona) nie działa w 3D. Dziś przy wolnym w strefie strzału w 17 z 20 przypadków rywal stoi bliżej niż 9,15 m (Przepis 13).
+
+Sprawdziłem propozycję w worktree, w pliku sesji 4 tylko lokalnie. Zawiera 3 linie:
+- pole `sfgAkt` ustawiane przy zadaniu `przerwa` typu rożny / wolny / karny / aut;
+- w migawce `przepis: sfgAkt`, gdy `stoi > 0`.
+
+Wyniki z polem (8 meczów):
+- rożne: 4,1 atakujących i 7,1 broniących w polu karnym;
+- mur 3,9 zawodnika, najbliższy rywal 9,6 m;
+- 1 z 20 wolnych bliżej niż 8,65 m.
+
+Lab 40 meczów z polem: dystans 10,81 km, > 20 km/h 989 m, sprinty 50,1, gole 3,02, parytet 3D = silnik. Po mojej stronie dodałem tempo dojścia przy SFG ≤ 5 m/s; bez niego > 20 km/h wynosiło 1552 m. Narzędzie: `scripts/mecz3d-ai/sfg.ts`.
+
+## Kolejka 23.12: wyzwalacze pressingu, linia obrony, trener AI w meczu
+
+- **Wyzwalacze pressingu:** `wyzwalaczPressingu` (4 sygnały z migawki) trafia do API taktyki. Wcześniej pole `wyzwalacz` nie było wypełniane, więc instrukcje „pressing na sygnał” i „pressuj bramkarza” nie działały w 3D. Parytet 193 ma +5 kontroli.
+- **Linia obrony:** wychodzi przy podaniu do tyłu i krytej piłce (o 3 m, przy pułapce 6 m), cofa się o 4 m przy piłce bez nacisku. Pole `pulapkaOfsajdowa` jest teraz używane. Lab 40 meczów: ruch w normie, kształt bez zmian.
+- **Trener AI w meczu** (kod sesji 1, tylko pomiar). Mecze na żywo, 6 kolejek:
+  - zmiany na drużynę: Ekstraklasa 4,27, poziom 3 4,62, poziom 6 5,07 (zmiany powrotne);
+  - Opta Analyst: 8,3 zmiany na mecz w Premier League 2024/25, czyli 4,15 na drużynę;
+  - 5 zmian w 67% meczów (Substack, nie Opta: 42,5% w PL 2023/24 — źródło słabe, bez kalibracji);
+  - pierwsza zmiana średnio w 52. minucie (brak danych porównawczych).
+  
+  Bez zmian w kodzie.
+
+## Kariera zawodnika i SFG w hali
+
+- **Koledzy gracza:** akcja `wolaPilke` (jeden kolega woła, 40/40 migawek), odstęp ≥ 6 m od zawodnika gracza. Parytet 192 ma +2 kontrole. Do sesji 4: gest albo okrzyk dla `wolaPilke`.
+- **SFG futsal / plaża** wg tekstu FIFA:
+  - 5 m od piłki;
+  - mur w futsalu, bez muru na plaży;
+  - za linią piłki na plaży;
+  - karny poza polem i za punktem.
+  
+  Parytet 199 ma +3 kontrole (10/10 sytuacji). Luka: DFKSAF — brak rodzaju w migawce.
+
+## Rozegranie bramkarza w AI sesji 6 (prośba sesji 4)
+
+Sesja 4 (e4b8bb7b8) przekazuje decyzję nosiciela do rdzenia. Moje AI dawało bramkarzowi tylko krótkie podania. Powody:
+- przy podaniu „ktokolwiek” celowało w odbiorcę z sekwencji;
+- przy wolnym wyborze bramkarz prowadził piłkę (227 z 773 decyzji).
+
+Zmiany:
+- bramkarz bez prowadzenia i dryblingu;
+- swobodny wybór przy kto = „?”;
+- premia za długie podanie do przodu 0,026 × styl.
+
+Lab sesji 4, 40 meczów, `DLUGIE_BRAMKARZA` = 0:
+- podania bramkarza ≥ 32 m: 45,1% (norma 47 ± 5);
+- podania 970, celność 82,3%, gole 3,02;
+- dystans 10,08 km, > 20 km/h 756 m, sprinty 44,1;
+- parytet 3D = silnik.
+
+Parytet 191 ma +1 kontrolę. Sesja 4 może usunąć stałą. Bez tego oba mechanizmy się sumują.
+
+## Klipy sygnałów sędziów (studio ruchu sesji 4)
+
+`sedziaAut`, `asystentFaul` i `technicznyTablica` działają już bez zastępczych. Futsalowe sygnały mają nazwy z GLB: `futsalOdliczanie`, `futsalCzas`.
+
+Luki:
+- `asystentWrzut`: studio ma tylko warianty L/P, a renderer nie dobiera wariantu, więc do tego czasu klip zastępczy `asystentChoragiewka`;
+- piąty faul akumulowany: grafika „Fifth accumulated foul” w *Futsal Laws of the Game 2025/26*, Practical Guidelines, Signalling, s. 127 — jedna ręka wyprostowana wysoko nad głową, lekko w bok, otwarta dłoń z rozłożonymi pięcioma palcami, druga ręka wzdłuż ciała;
+- tekst s. 165 („Assistant referee signals (mandatory)”): asystenci (trzeci sędzia i mierzący czas) „must give the signals for a team’s fifth accumulated foul … indicating with their arms the bench of the team that has committed its fifth accumulated foul”;
+- faul akumulowany po korzyści (sygnał do mierzącego czas i trzeciego sędziego, gdy piłka wyjdzie z gry): s. 129. Kroki I–II: przedramiona poziomo jedno nad drugim przed klatką, ruch na zmianę w górę i w dół (oba warianty). Krok III: jedna ręka w górze z wyprostowanym palcem wskazującym, druga poziomo w bok, w stronę faulującej drużyny (dwa warianty lustrzane).
+
+## Kolejka (7)–(11)
+
+- **(7) DFKSAF:** rodzaj `dfksaf` w `PrzepisMigawki` i `StalyFragment`; ustawienie wg Przepisu 13 s. 96 (bez muru, 5 m, za piłką, poza polem karnym). W 11-os. traktowany jak wolny. Do sesji 4: podawać rodzaj w migawce hali.
+- **(8) Lotny bramkarz:** „U” 5 na 4 na połowie rywala, sprint do bramki po stracie, decyzja `uzyjLotnegoBramkarza` (MODEL; FIFA TSG 2024: 4,2% / 6,5%).
+- **(9) Plaża:** przewrotka i wolej (`technika`), podania górą na piasku (FIFA TSG 2024: 245 przewrotek w 16 meczach). N1–N14 nie pokazują plaży.
+- **(10) Rzut od bramki:** Przepis 16, krótko albo długo z instrukcji „wznowienie” (wrzut z Przepisem 15.2 był już wcześniej).
+- **(11) Bramkarz sam na sam:** skraca kąt (4,2 m przy piłce 12 m), gotowość przed strzałem, wyjście do wypuszczonej piłki.
+
+Lab sesji 4 (40 meczów, `DLUGIE_BRAMKARZA` = 0):
+- gole 3,02, podania 970, celność 82,2%, faule 26,5, spalone 3,3;
+- dystans 10,07 km, > 20 km/h 753 m, sprinty 43,7;
+- podania bramkarza ≥ 32 m 44,4%;
+- parytet 3D = silnik.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
