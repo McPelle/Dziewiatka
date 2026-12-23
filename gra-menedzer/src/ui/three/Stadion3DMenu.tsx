@@ -6,6 +6,7 @@ import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
+import { tanaMurawa } from "./zasoby/murawa";
 import type { Klub, StanGry } from "../../engine/types";
 import { wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { planPogodySwiatla, swiatloMenu } from "./pogodaSwiatlo";
@@ -48,8 +49,14 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     stad.grupa.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
       if (!m || Array.isArray(m) || !(m instanceof THREE.MeshStandardMaterial)) return;
+      // sesja 7 (G7.15): murawa PBR zostaje (pasy koszenia, linie, darń — jak w meczu; 1 wywołanie); tryb lekki — tani wariant murawy
+      if (m.userData.murawa) { if (lekka) { let t = cache.get(m); if (!t) { t = tanaMurawa(m) ?? m; cache.set(m, t); } (o as THREE.Mesh).material = t; } return; }
       let n = cache.get(m);
-      if (!n) { n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, emissiveMap: m.emissiveMap, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, depthWrite: m.depthWrite }); cache.set(m, n); }
+      if (!n) { n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, emissiveMap: m.emissiveMap, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, depthWrite: m.depthWrite });
+        // G7.15: shadery trybun (krzesełka, beton, blacha, zacienienie) i krzesełek (mipmapa mozaiki, noc) działają też w Lambercie —
+        // bez nich dachy były płaskie i szare, a trybuny bez detalu (jak uproscMaterialy w stadion3d dla telefonów)
+        if (m.userData.shaderDlaLamberta || m.userData.mipKrz) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
+        cache.set(m, n); }
       (o as THREE.Mesh).material = n; (o as THREE.Mesh).castShadow = false; (o as THREE.Mesh).receiveShadow = false;
     });
     scena.add(stad.grupa);

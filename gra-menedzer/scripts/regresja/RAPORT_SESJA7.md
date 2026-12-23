@@ -328,3 +328,8 @@ Plan pogody (`planMeczu`, deterministyczny z daty gry i miasta) powstaje teraz w
 - Warunek (`silaSmug`): noc i włączone jupitery oraz mgła (gęstość, przy pogodzie „mgla” ≥ 0,6) albo deszcz (natężenie × 0,6). Przy czystym powietrzu smug nie ma, zgodnie z uwagą koordynatora (N4: lekka poświata).
 - A/B (`zrzuty_sesja7/smugi_jupiterow_noc.jpg`): czysto bez smug, deszcz z lekką poświatą, mgła ze snopami spod dachu (siła zmniejszona o 20% po pierwszym kadrze).
 - Podpięte w `ubiorStadionuMeczu.zaloz` (pora z opcji `noc`). Ekspozycja i bloom (sesja 4) bez zmian.
+
+## G7.15 (cz. 1): stadion w tle menu — shadery trybun i murawa jak w meczu
+Przyczyna płaskich dachów i trybun bez detalu: tło menu zamieniało materiały PBR na Lambert własną pętlą i gubiło `onBeforeCompile`. Znikały przez to rzędy krzesełek, beton, blacha, okładzina, zacienienie (światło nieba) i mipmapa mozaiki, a murawa traciła pasy, linie i darń. `uproscMaterialy` (stadion3d, telefony) przenosiła te shadery, a menu nie. Teraz menu przenosi shadery trybun i krzesełek (`shaderDlaLamberta`, `mipKrz`). Murawa PBR zostaje bez zmian (1 wywołanie), a w trybie lekkim dostaje tani wariant (`tanaMurawa`).
+- Zapadka (porownanie-klatek przed ↔ po, ekran startowy pionowo): `SSIM=0.976–0.984 | OK`. Na ujęciu startowym o zmierzchu stadion jest mały, więc różnicę najlepiej widać na bliskiej ścianie trybuny (faktura paneli). Zrzut: `zrzuty_sesja7/menu_stadion_shadery_bylo_jest.jpg`.
+- Dalej w G7.15: kanciaste dalekie domy (otoczenie) i światło tła menu.
