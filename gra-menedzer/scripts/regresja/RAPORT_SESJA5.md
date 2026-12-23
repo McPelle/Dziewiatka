@@ -198,3 +198,18 @@ Zrobione (commity 2b2af738, 4d420f24, bf44f37f, 0a952828, 68f43f83):
 
 **Luki (uczciwie):** karty długich włosów z głowy portretu (luka 1 wyżej); G5.14 — próba przeniesienia wagi ramienia na obojczyk/spine_03 przy barku odrzucona i cofnięta (skóra przebijała koszulkę do 13,6 mm w teście 164, zysk wzrokowy znikomy); przy uniesionej ręce „rura” rękawa to szeroki brzeg rękawa (szpara brzeg–ramię), nie wagi — do zrobienia zwężenie brzegu w ruchu; skóra w półcieniu
 nadal trochę cieplejsza niż w Grze B (G/B 1,32–1,36) — część to światło sceny (biel kołnierza G/B 1,06).
+
+## Etap E2 — domykanie przed zgłoszeniem (23.12, po południu)
+Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5ec2c84):
+* **Bliskie rzędy z kibiców 4K (dla sesji 4)** — opcja `zbudujStadion({ kibice3d: { budzet, zasieg } })`: kibice 3D także w
+  trybie lekkim (dotąd z bliska same sylwetki = „szachownica”); poprawki LOD tłumu (sylwetki zwijane wg odległości w świecie,
+  aDna kibica 3D faktycznie ustawiony); głowa kibica jako bryła bez „oczodołów”, włosy z położenia w spoczynku.
+* **Wzór koszulki na LOD 1/2 na piksel** (pasy, rękawy, projekt kompletu) — shader + port WebGPU `strojLod`; bez plam i skoku.
+* **Koszulka bez bąbli** — łatka agenta stroju 4K (05e4b366) przeniesiona.
+* **Długie włosy** — atlas pasm 4K (1152×768, podkład kosmyka, węższy zakres jasności nitek), ×1,5 kart, cieniowanie bryły
+  (normalna od środka czaszki), głębia przy czaszce. Próby odrzucone: alphaTest 0,5, kolumna „pasma”, odstęp ×1,6.
+* **Linia włosów** — miękkie przejście z pojedynczymi włoskami (GLSL + WebGPU); brzeg czapki na skórze z normalnymi skóry.
+* **Arkusz KONTROLI** — `zrzuty_sesja5/e2_kontrola_arkusz.jpg`.
+
+**Werdykt własny (vs N10/N1):** twarz RÓWNO, materiały RÓWNO, ludzie LEPIEJ, włosy krótkie RÓWNO, włosy długie „prawie równo”
+(mniej objętości), światło twarzy płytsze (w części światło sceny). Bryły/prześwity/przenikanie = 0.
