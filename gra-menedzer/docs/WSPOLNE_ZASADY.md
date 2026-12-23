@@ -1,5 +1,8 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔ NADRZĘDNY MECHANIZM „ZAPADKA JAKOŚCI” (gracz 23.12)
+Wzorcem jest zawsze NAJLEPSZY element w grze — nie na stałe hala. Gdy cokolwiek (murawa, stadion, zawodnicy, kibice, stroje, światło, a także mechanika/silnik: ruch, fizyka, AI, kamera) zostanie zrobione lepiej niż obecny wzorzec, koordynator to akceptuje, ogłasza NOWY wzorzec, a właściciele wszystkich pozostałych obszarów (łącznie z dotychczasowym wzorcem, np. halą) DOCIĄGAJĄ swoje elementy do tego poziomu. Poziom tylko rośnie, nigdy nie spada. Każda sesja zgłasza koordynatorowi, gdy jej element przewyższa wzorzec (zrzuty obok siebie / liczby z laboratorium).
+
 ## ⛔ WZORZEC JAKOŚCI 3D: HALA SESJI 3 (gracz 23.12 — „wygląda niesamowicie”)
 Hala futsalowa sesji 3 w wersji zaakceptowanej przez gracza jest WZORCEM poziomu wykonania dla CAŁEGO 3D: mecz 11-os. od A do Z (murawa, linie, bramki, siatki, trybuny, dach, oświetlenie, otoczenie, bandy, ławki, ludzie, stroje), hale i areny beach soccera — ten sam poziom szczegółu, czystości materiałów, światła i odbić, w 4K. Każdy właściciel obszaru porównuje swoje zrzuty z tym wzorcem (obok wzorca z nowszych filmów) przed pushem; techniki/ustawienia materiałów uzgadniać z sesją 3, żeby całość była spójna. Wzorzec zrzutów: scripts/regresja/zrzuty_sesja3/ (wersja zaakceptowana).
 TEN SAM POZIOM dla SILNIKA i MECHANIKI (gracz 23.12): mecz ma być równie „żywy” — płynny ruch, naturalne reakcje, fizyka, AI, kamera i transmisja na poziomie tej hali i nowszych filmów.
