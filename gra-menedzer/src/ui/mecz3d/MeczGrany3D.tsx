@@ -124,7 +124,7 @@ export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { r
 /** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
  *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
  *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.6, noc: 1.05 }, NASYCENIE = { dzien: 0.92, noc: 0.9 };
+const EKSPOZYCJA = { dzien: 1.6, noc: 1.05 }, NASYCENIE = { dzien: 0.88, noc: 0.9 };
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
@@ -479,6 +479,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         lodyPostaci();
         // zbliżenia i powtórki (kamera inna niż TV): pełniejsze barwy skóry i strojów (N1 0:54: nasycenie kadru ~0,56) — MODEL
         if (korekta) korekta.uniforms.nas.value = nasBaza * (powt || rez.teraz.rodzaj !== "tv" ? BLISKO_NAS : 1);
+        // noc: ciemne niebo i misa nad bandami tylko w ujęciu pola karnego (kamera niżej i bliżej łapie niebo — N4 2:06); w kadrze
+        // głównym (N4 1:52) górny pas to daleka murawa i bandy pod jupiterami — bez przyciemnienia
+        if (korekta && noc) { const g = NOC_TV.gora * (rez.teraz.rodzaj === "tv" ? rez.blizBramki : 0.5); korekta.uniforms.gora.value += (g - (korekta.uniforms.gora.value as number)) * Math.min(1, dt * 3 + 0.02); }
         const sr0 = statRigow.ms; const tR0 = performance.now(); rysuj(); const tR1 = performance.now();
         if (klatek === 2) { faza("pierwszaKlatka"); setGotowa(true); }
         { const pmr = narz.pomiar ??= { msLogiki: 0, msRysowania: 0, msSzkieletow: 0, szczebel: "", trojkaty: 0, wywolania: 0, geometrie: 0, tekstury: 0 }, inf = u!.renderer.info;

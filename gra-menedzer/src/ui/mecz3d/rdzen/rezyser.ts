@@ -40,6 +40,8 @@ export class Rezyser {
 
   /** proporcje kadru (szer./wys.) — scena ustawia przy każdej zmianie rozmiaru; poziomy kadr telefonu ≈ 2,18 */
   aspekt = 2.18;
+  /** 0 — kamera główna w środku pola, 1 — ujęcie pola karnego (bliżej, szerszy obiektyw): scena dobiera do tego obraz (noc: niebo w kadrze) */
+  blizBramki = 0;
   /** Pionowy FOV [°] dla zadanego poziomego (kamera TV trzyma szerokość kadru niezależnie od proporcji ekranu). */
   fovPion(poziomy: number) { return (2 * Math.atan(Math.tan((poziomy * Math.PI) / 360) / this.aspekt) * 180) / Math.PI; }
 
@@ -53,7 +55,7 @@ export class Rezyser {
     // Przy polu karnym (Gra B, N1 @0:48, N2 @0:18–0:36): kamera BLIŻEJ i nieco wyżej, nachylenie ok. 26° (nie z góry), ten sam
     // długi obiektyw — perspektywa z głębią, zawodnicy większi (ok. 7–9% wysokości kadru); bramka po stronie przycisków przed
     // strefą HUD (po stronie gałki — przed gałką). b: 0 w środku pola → 1 od ok. 18 m od linii.
-    const b = this.mala ? gladko((Math.abs(bx) - HX * 0.4) / (HX * 0.35)) : gladko((Math.abs(bx) - (HX - 32)) / 14);
+    const b = this.blizBramki = this.mala ? gladko((Math.abs(bx) - HX * 0.4) / (HX * 0.35)) : gladko((Math.abs(bx) - (HX - 32)) / 14);
     if (this.mala) { // małe boisko: kamera z galerii / podestu po stronie ławek, panorama wzdłuż linii, kadr dociągnięty przy bramce
       const k = this.mala, H = k.wys + (k.wysPrzyBramce - k.wys) * b, D = k.odl + (k.odlPrzyBramce - k.odl) * b, fov = k.fovPoz + (k.fovPrzyBramce - k.fovPoz) * b;
       const polSzer = Math.tan((fov * Math.PI) / 360) * this.aspekt * Math.hypot(D, H);

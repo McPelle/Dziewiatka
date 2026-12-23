@@ -24,7 +24,7 @@ Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a
 
 export interface WynikMeczu3D {
   gole: number; strzaly: number; celne: number; podania: number; podCelne: number; faule: number; rozne: number; spalone: number; zolte: number; czerwone: number; karne: number;
-  posSilnik: number; pos3D: number; /** km sędziów (S, A1, A2, T) na 90 min */ sedziowieKm?: Record<string, number>; dystans: number[]; dystWys: number[]; sprinty: number[]; vSzczyt: number[]; strzalyKmh: number[]; /** długości podań bramkarzy [m] */ podaniaBramkarzy: number[];
+  posSilnik: number; pos3D: number; /** sprinty z pola w 0–15′ i 75′–koniec */ sprintyOkna?: [number, number]; /** km sędziów (S, A1, A2, T) na 90 min */ sedziowieKm?: Record<string, number>; dystans: number[]; dystWys: number[]; sprinty: number[]; vSzczyt: number[]; strzalyKmh: number[]; /** długości podań bramkarzy [m] */ podaniaBramkarzy: number[];
   parytet: { gole: number; strzaly: number }; zawieszone: number; ms: number; wGrzeMin: number;
 }
 
@@ -33,12 +33,16 @@ export function rozegrajMecz3D(s: StanGry, d: string, g: string, tryb: "pelny" |
   const m = rozpocznijMeczNaZywo(s, d, g);
   const o = odgrywaczMeczu(s, m, { tryb, aiSesji6: AI6, sedziowie: SEDZ });
   let zawis = 0, bladGoli = 0, bladStrz = 0;
+  // sprinty > 25 km/h zawodników z pola w 0–15′ i 75–90′ (Bradley i in. 2009: spadek w końcówce 15–30%)
+  const sumaSpr = () => [...o.ciala.values(), ...o.zeszli].filter((c) => !c.bramkarz).reduce((a, c) => a + c.sprinty, 0);
+  let s15 = -1, s75 = -1;
   while (!m.koniec) {
     const { wejscie } = nastepnaMinuta(s, m, znani(o));
     const g0 = o.zdarzenia.length;
     o.minuta(wejscie);
     let n = 0; while (!o.gotowa && n < 60 * 240) { o.krok(1 / 60); n++; }
     if (n >= 60 * 240) zawis++;
+    if (s15 < 0 && m.min >= 15) s15 = sumaSpr(); if (s75 < 0 && m.min >= 75) s75 = sumaSpr();
     const nowe = o.zdarzenia.slice(g0);
     const gole3 = nowe.filter((z) => z.typ === "gol").length, strz3 = nowe.filter((z) => z.typ === "strzal").length;
     if (gole3 !== wejscie.delta.gole[0] + wejscie.delta.gole[1]) bladGoli++;
@@ -56,6 +60,7 @@ export function rozegrajMecz3D(s: StanGry, d: string, g: string, tryb: "pelny" |
     karne: m.komentarz.filter((c) => c.typ === "karny" && c.tekst.includes("RZUT KARNY")).length,
     posSilnik: m.staty.posN ? m.staty.posD / m.staty.posN : 0.5, pos3D: pos,
     dystans: pelni.map((c) => (c.dystans * skala) / 1000), dystWys: pelni.map((c) => c.dystWys * skala), sprinty: pelni.map((c) => c.sprinty * skala), vSzczyt: pelni.map((c) => c.vSzczyt * 3.6),
+    sprintyOkna: [Math.max(0, s15), Math.max(0, sumaSpr() - Math.max(0, s75))] as [number, number],
     strzalyKmh: o.zdarzenia.filter((z) => z.typ === "strzal").map((z) => z.kmh ?? 0),
     podaniaBramkarzy: o.zdarzenia.filter((z) => z.typ === "podanie" && !!z.kto && (o.ciala.get(z.kto) ?? o.zeszli.find((c) => c.id === z.kto))?.bramkarz).map((z) => z.dl ?? 0),
     sedziowieKm: o.sedziowie.size ? Object.fromEntries([...o.sedziowie].map(([id, c]) => [id, (c.dystans * skala) / 1000])) : undefined,
@@ -102,6 +107,8 @@ async function main() {
     vSzczytMax: Math.max(...W.flatMap((w) => w.vSzczyt)), strzalP95: pct(W.flatMap((w) => w.strzalyKmh), 0.95),
     bramkarzDlugie: (() => { const d = W.flatMap((w) => w.podaniaBramkarzy); return d.length ? (100 * d.filter((x) => x >= 32).length) / d.length : 0; })(),
   };
+  { const a = W.reduce((p, w) => p + (w.sprintyOkna?.[0] ?? 0), 0), b = W.reduce((p, w) => p + (w.sprintyOkna?.[1] ?? 0), 0);
+    console.log(`  sprinty > 25 km/h: 0–15′ ${a}, 75′–koniec ${b} → zmiana ${a ? ((100 * (b - a)) / a).toFixed(0) : "—"}% (Bradley 2009: −15…−30%; cel −15…−25%)`); }
   console.log(`  posiadanie > 60%: 3D ${wart.posiadanie60.toFixed(0)}% meczów, silnik ${((100 * W.filter((w) => Math.max(w.posSilnik, 1 - w.posSilnik) > 0.6).length) / n).toFixed(0)}% (śr. |3D − silnik| ${(100 * sr(W.map((w) => Math.abs(w.pos3D - w.posSilnik)))).toFixed(1)} pp)`);
   const wiersze = WZORCE_MECZ.map((z) => {
     const v = wart[z.klucz]; const st = z.max ? (v <= z.wartosc ? "OK" : "ZA_DUŻO") : z.min ? (v >= z.wartosc ? "OK" : "ZA_MAŁO") : Math.abs(v - z.wartosc) <= z.tol ? "OK" : v > z.wartosc ? "ZA_DUŻO" : "ZA_MAŁO";
