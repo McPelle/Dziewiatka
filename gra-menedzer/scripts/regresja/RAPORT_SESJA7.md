@@ -183,3 +183,10 @@ Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4
   - bez VAR i sędziego technicznego, bez wymogu młodzieżowca; czas gry 2 × 45 (U-17 art. 1 ust. 3).
 - Luka: dostępne regulaminy CLJ pochodzą z lat 2017–2019; przy nowszej wersji sprawdzić art. 24.
 - Testy: parytet sekcja 216 (4/4), oprawa TV 788/0, tsc czysty.
+
+## Ubiór stadionu wg rozgrywek na nowej ścieżce MeczGrany3D
+
+- Było: MeczGrany3D (sesja 4) budował sam stadion — bez reklam z umów i czystego stadionu UEFA, bez rodzaju tablicy ze szczebla, bez oprawy rozgrywek i planszy LED rozgrywek (wszystko to było tylko w starym Mecz3D).
+- Jest: `src/ui/three/ubiorStadionuMeczu.ts` — `przygotujUbiorStadionu(s, m)` → `zaloz(scena, stad)` → `klatka(…)`; te same źródła co Mecz3D (engine/reklamyStadionu, engine/oprawaStadionu, realizmMeczu, engine/pilki). Hak w MeczGrany3D: 3 linie (STADION_API.md), do wpięcia przez sesję 4.
+- Sprawdzone na próbnym scaleniu z `claude/sesja4-mecz` (738cc937b), harness `scripts/mecz3d/zrzuty.mjs`, profil iPhone 17 Pro Max: liga — LED „PKO BP EKSTRAKLASA · 1. KOLEJKA”; LM faza ligowa — LED w barwach LM, plan: czysty stadion, flagi UEFA/RESPECT, owijki; finał PP — owijki czół trybun z logo, postument z trofeum. Zrzuty `zrzuty_sesja7/ubior_meczgrany_*.jpg`. Błędy konsoli: 0.
+- Luka: koło środkowe pokazuje się tylko przy wyjściu drużyn — MeczGrany3D nie ma jeszcze wyjścia (podaje `wyjscie = 0`).
