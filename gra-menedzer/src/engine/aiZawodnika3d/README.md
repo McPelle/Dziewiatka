@@ -342,3 +342,17 @@ Wzór liniowy nie trafia jednocześnie w dystans i w sprinty: przy hamowaniu 3 j
 `tempo` jest odcinkowe i skalibrowane do danych (Bradley 2009, FIFA), więc trafia w oba. Gole, strzały, podania i parytet
 z silnikiem są w obu wariantach takie same, a kształt drużyny bez różnicy. Yuka nie wchodzi (zapadka: nie lepiej). Separacji
 z Yuki nie potrzeba, bo odstępy kolegów ustawiają jawne reguły (6 m od zawodnika gracza, krycie, wsparcie 8–15 m).
+
+## Karny i rożny — poprawki ze zgłoszenia sesji 4 (G4.24 C)
+
+- **Karny (IFAB Przepis 14.1):**
+  - bramkarz broniących stoi na linii bramkowej między słupkami (wcześniej szedł ścieżką wyjścia sam na sam, ok. 4 m przed linią);
+  - na punkcie stoi tylko zawodnik z piłką od rdzenia; wykonawca z planu, który piłki nie ma, staje za łukiem;
+  - reszta jest poza polem karnym i ≥ 9,15 m od punktu (API taktyki);
+  - test: sekcja 192, 20/20.
+- **Rożny w ataku:** liczba w polu strzału zależy od wyniku i czasu, wg Casal, Losada, Maneiro, Ardá 2017 (*RIMCAFD* 17(68):715–728,
+  902 rożne Euro 2012 i MŚ 2010): przy remisie i prowadzeniu 2–5 atakujących, przy porażce w 60–90′ 6 i więcej.
+  - Wcześniej było stałe 4.
+  - Teraz drużyna goniąca wynik w 60–90′ zostawia jednego asekurującego, a reszta wchodzi w pole karne (pole `stan` zapytania taktyki).
+  - Zgłoszone „5–7 z transmisji” nie ma potwierdzenia w danych dla remisu, więc przy remisie zostaje 4 (w przedziale 2–5).
+  - Test: sekcja 192 (20/20, 20/20).

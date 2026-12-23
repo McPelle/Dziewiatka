@@ -3,6 +3,7 @@
 // sekwencja minuty silnika — AI wykonuje je TYLKO z `wymog` (jeden organizm); w trybie `swobodnie` (laboratorium) może strzelać samo.
 // Deterministyczne: szum decyzji z hasza (ziarno, zawodnik, okno reakcji), bez Math.random.
 import { przydzielSloty } from "../mecz";
+import { PRZEPIS_1 } from "../przepisyIfab/wymiary";
 import { RZUT_WOLNY_ODLEGLOSC_M } from "../przepisyIfab/odleglosci";
 import { intencjaTaktyczna3D, type FazaGry, type IntencjaZespolu3D, type StalyFragment, type Wyzwalacz } from "../taktykaZespolu/mecz3d";
 import { planZespolu } from "../taktykaZespolu/plan";
@@ -65,7 +66,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // G6-58: bramkarz sterowany przez gracza — gra 5 na 4 tylko, gdy gracz sam wyszedł nim na połowę rywala; w bramce drużyna gra
     // zwykłym systemem (inaczej czterech ustawia się w „U” pod piątego, którego nie ma) — MODEL
     const brSter = g.find((x) => x.ster && x.br), lotnyD = m.lotnyBramkarz === sd && (!brSter || brSter.p[0] > dl / 2);
-    const it: IntencjaZespolu3D = m.dyscyplina ? intencjaHali(m.dyscyplina, d, g.map((x) => ({ id: x.id, p: x.p, bramkarz: x.br })), faza, pil, B, mamy && lotnyD, sfg) : intencjaTaktyczna3D(s, { klubId: d.klubId, rywalId: rywal.d.klubId, naBoisku: ids, naBoiskuRywala: rywal.g.map((x) => x.id), formacja: d.formacja, nastawienie: d.nastawienie, pilka: { x: pil[0], y: pil[1] }, faza: sfg ? "sfg" : faza === "sfg" ? "obrona" : faza, sfg, boisko: B, wyzwalacz: wz }, plan, przydz!);
+    const it: IntencjaZespolu3D = m.dyscyplina ? intencjaHali(m.dyscyplina, d, g.map((x) => ({ id: x.id, p: x.p, bramkarz: x.br })), faza, pil, B, mamy && lotnyD, sfg) : intencjaTaktyczna3D(s, { klubId: d.klubId, rywalId: rywal.d.klubId, naBoisku: ids, naBoiskuRywala: rywal.g.map((x) => x.id), formacja: d.formacja, nastawienie: d.nastawienie, ...(m.wynik ? { stan: { roznica: m.wynik[sd] - m.wynik[1 - sd], minuta: m.min } } : {}), pilka: { x: pil[0], y: pil[1] }, faza: sfg ? "sfg" : faza === "sfg" ? "obrona" : faza, sfg, boisko: B, wyzwalacz: wz }, plan, przydz!);
     const tr = parametryTrudnosci(m.graczSd != null && m.graczSd !== sd ? s.trudnosc : "sredni");
     const okno = Math.floor(m.t / tr.reakcja); // szum stały w oknie reakcji — decyzja nie „drga” co tick
     const szum = (id: string, co: string) => (h01(`${m.ziarno}|${id}|${okno}|${co}`) - 0.5) * 2 * tr.szum;
@@ -169,6 +170,17 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         dodaj(x, pp, odl(x.p, pp) / Math.max(0.3, tt) + 0.5, "odbiorca"); continue;
       }
       const lotnyTu = !!m.dyscyplina && lotnyD && mamy; // futsal/plaża: lotny bramkarz gra w polu
+      // G4.24 C (zgłoszenie sesji 4) — rzut karny, IFAB Przepis 14.1: bramkarz broniącej drużyny na linii bramkowej między słupkami
+      // (cel z API taktyki: x = 0, środek bramki), nie z wyjścia sam na sam; wykonawca = zawodnik z piłką od rdzenia (gdy jest
+      // w naszej drużynie), a wykonawca z planu, który piłki nie ma — za łukiem jak pozostali (≥ 9,15 m od punktu karnego)
+      if (sfg?.rodzaj === "karny" && !m.dyscyplina) { // hala: własne ustawienie (hala.ts, Przepis 14 futsalu i plaży)
+        if (x.br && !sfg.atakujemy) { dodaj(x, [0.1, sz / 2], Math.min(tempo(x, [0.1, sz / 2]), TEMPO_SFG), "sfg"); continue; }
+        const wl = m.pilka.wlasciciel, wlNasz = !!wl && g.some((y) => y.id === wl), pk: V2 = [dl - PRZEPIS_1.punktKarny, sz / 2];
+        if (sfg.atakujemy && wlNasz) {
+          if (x.id === wl) { dodaj(x, pk, Math.min(tempo(x, pk), TEMPO_SFG), "sfg"); continue; }
+          if (ci.zadanie === "wykonawca") { const cz: V2 = [dl - PRZEPIS_1.poleKarne.glebokosc - 1, sz / 2 + 6]; dodaj(x, cz, Math.min(tempo(x, cz), TEMPO_SFG), "sfg"); continue; }
+        }
+      }
       if ((x.br && !lotnyTu) || ci.zadanie === "bramka") { bramkarzDecyzja(x, pil, mamy, oni, naszaLinia, g, R, { dl, sz }, dodaj, m, rywalG.map((r) => r.id)); continue; }
       if (sfg) { dodaj(x, c, Math.min(tempo(x, c), naCzas ? TEMPO_SFG_NA_CZAS : TEMPO_SFG), "sfg"); continue; } // przerwa przed SFG trwa ~30 s — dojście truchtem/biegiem
       if (mamy) {

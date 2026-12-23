@@ -45,6 +45,7 @@ export interface ZapytanieTaktyki3D {
   sfg?: StalyFragment;
   boisko?: Boisko;
   /** ręczne sloty (edytor boiska) — tylko klub gracza, tak jak w silniku */ reczne?: boolean;
+  /** stan meczu tej drużyny (różnica bramek, minuta) — ustawienie przy rożnym wg wyniku (Casal i in. 2017) */ stan?: { roznica: number; minuta: number };
 }
 export interface ZawodnikIntencja {
   id: string; slot: PozycjaSzczegolowa; slotSiatki: string;
@@ -196,8 +197,13 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       if (sf.krotko ?? plan.sfg.rozne.krotko) { const z = wolni().sort((a, b) => b.cel.x - a.cel.x)[0]; if (z) ustaw(z.id, { x: gl - 4, y: M.y - gora * 12 }, "bieg"); }
       // asekuracja: dwaj z tyłu na połowie rywala, reszta na skraju pola karnego
       const reszta = wolni().filter((z) => z.slot !== "BR").sort((a, b) => a.cel.x - b.cel.x);
-      reszta.slice(0, 2).forEach((z, i) => ustaw(z.id, { x: B.dl * 0.55, y: srodek + (i ? 10 : -10) }, "asekuracja"));
-      reszta.slice(2).forEach((z, i) => ustaw(z.id, { x: gl - pk.poleKarne.glebokosc - 2, y: srodek + (i - 1) * 9 }, "pozycja"));
+      // G4.24 C (zgłoszenie sesji 4): liczba w polu strzału wg wyniku i czasu — Casal, Losada, Maneiro, Ardá 2017 (RIMCAFD 17(68):715–728,
+      // 902 rożne Euro 2012 i MŚ 2010): przy remisie i prowadzeniu 2–5 atakujących w pozycji do strzału, przy porażce w 60–90′ — 6 i więcej
+      // (wtedy jeden asekurujący, reszta w polu karnym między punktem karnym a polem bramkowym — miejsca MODEL)
+      const goni = !!q.stan && q.stan.roznica < 0 && q.stan.minuta >= 60;
+      const ileAsek = goni ? 1 : 2;
+      reszta.slice(0, ileAsek).forEach((z, i) => ustaw(z.id, { x: B.dl * 0.55, y: srodek + (i ? 10 : -10) }, "asekuracja"));
+      reszta.slice(ileAsek).forEach((z, i) => ustaw(z.id, goni ? { x: gl - 9 - (i % 2) * 3, y: srodek + (i - 1) * 5 } : { x: gl - pk.poleKarne.glebokosc - 2, y: srodek + (i - 1) * 9 }, goni ? "naGlowki" : "pozycja"));
     } else {
       // obrona rożnego (piłka przy NASZEJ linii bramkowej: x ≈ 0)
       w.sfg.wariant = plan.sfg.rozne.obrona;

@@ -5912,6 +5912,24 @@ async function sekcja192AiBezPilki() {
     for (const o of nasze) { if (m.zawodnicy[o.id].poz === "BR") continue; const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); if (c[0] < 5.5 && Math.abs(c[1] - 34) < 9.16) wPolu++; }
   }
   ok(br > 0 && brOk === br && wPolu === 0, `kariera bramkarza: przy piłce u gracza dwaj stoperzy rozchodzą się na boki pola karnego (${brOk}/${br}), nikt z pola w polu bramkowym (${wPolu})`);
+  // G4.24 C (sesja 4) — karny wg IFAB Przepis 14.1 w AI: bramkarz broniących na linii między słupkami, na punkcie tylko zawodnik
+  // z piłką (rdzeń), pozostali poza polem karnym i ≥ 9,15 m od punktu; rożny wg Casal i in. 2017 (2–5 w polu, przy porażce 60–90′ ≥ 6)
+  { let n = 0, nOk = 0, r0 = 0, r0Ok = 0, r1 = 0, r1Ok = 0;
+    for (const x of ms.slice(0, 20)) { const d0 = x.m.druzyny[0], d1 = x.m.druzyny[1];
+      const kop = d0.zawodnicy.find((z) => m.zawodnicy[z.id].poz !== "BR" && z.id !== x.nos)!; const spot = MD.zDruzyny([105 - 11, 34], d0.kier, 105, 68);
+      const mm = { ...x.m, przepis: { rodzaj: "karny", sd: 0, miejsce: spot }, pilka: { ...x.m.pilka, p: [spot[0], spot[1], 0], wlasciciel: kop.id, wLocie: undefined } } as typeof x.m;
+      const out = AI.decyzjeTicku(m, mm); n++;
+      const T = (o: (typeof out)[number], k: 1 | -1) => MD.doDruzyny(o.ruch.cel, k, 105, 68);
+      const gkB = out.find((o) => d1.zawodnicy.some((z) => z.id === o.id) && m.zawodnicy[o.id].poz === "BR");
+      const naPunkcie = out.filter((o) => { const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); return Math.hypot(c[0] - 94, c[1] - 34) < 1; });
+      const wPolu = out.filter((o) => o.id !== kop.id && m.zawodnicy[o.id].poz !== "BR").filter((o) => { const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); return c[0] > 105 - 16.5 + 1e-6 && Math.abs(c[1] - 34) < 20.16; });
+      if (gkB && T(gkB, d1.kier)[0] < 0.5 && Math.abs(T(gkB, d1.kier)[1] - 34) < 3.66 && naPunkcie.length === 1 && naPunkcie[0].id === kop.id && wPolu.length === 0) nOk++;
+      for (const [stan, licz] of [[[0, 0], 0], [[0, 1], 1]] as const) { const rog = MD.zDruzyny([105, 0.5], d0.kier, 105, 68);
+        const mr = { ...x.m, min: 75, wynik: stan as [number, number], przepis: { rodzaj: "rozny", sd: 0, miejsce: rog }, pilka: { ...x.m.pilka, p: [rog[0], rog[1], 0], wlasciciel: undefined, wLocie: undefined } } as typeof x.m;
+        const ile = AI.decyzjeTicku(m, mr).filter((o) => d0.zawodnicy.some((z) => z.id === o.id) && m.zawodnicy[o.id].poz !== "BR").filter((o) => { const c = MD.doDruzyny(o.ruch.cel, d0.kier, 105, 68); return c[0] > 105 - 16.5 && Math.abs(c[1] - 34) < 20.16; }).length;
+        if (licz === 0) { r0++; if (ile >= 2 && ile <= 5) r0Ok++; } else { r1++; if (ile >= 6) r1Ok++; } } }
+    ok(n > 0 && nOk === n, `karny (AI 3D): bramkarz broniących na linii między słupkami, na punkcie tylko zawodnik z piłką, reszta poza polem karnym (IFAB Przepis 14.1) (${nOk}/${n})`);
+    ok(r0 > 0 && r0Ok === r0 && r1Ok === r1, `rożny w ataku: przy remisie 2–5 w polu karnym, przy porażce w 60–90′ co najmniej 6 (Casal i in. 2017, 902 rożne) (${r0Ok}/${r0}, ${r1Ok}/${r1})`); }
   // G6-57 — wybrany wykop bramkarza gracza: stoperzy nie rozchodzą się, napastnicy pod piłkę (62% długości, przed linią spalonego)
   let wk = 0, wkOk = 0;
   for (const x of ms.slice(0, 30)) {
