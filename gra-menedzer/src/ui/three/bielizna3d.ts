@@ -98,6 +98,46 @@ const GLSL_BRZEG_REKAWA = `float bzBrzeg(float a) { return ${BRZEG_REKAWA[0].toF
 export const GLSL_OPASKA_MASKA = strzez("BZ_OPASKA", `attribute vec2 aOpaska; uniform vec2 uOpaska; float bzOpMaska() { return clamp(dot(aOpaska, uOpaska), 0.0, 1.0); }`);
 /** Uniform maski opaski materiału koszulki (wspólny dla wszystkich łańcuchów onBeforeCompile tego materiału). */
 export function uniformOpaski(m: THREE.Material): { value: THREE.Vector2 } { const ud = m.userData as { uOpaska?: { value: THREE.Vector2 } }; return (ud.uOpaska ??= { value: new THREE.Vector2() }); }
+/** 2.1.18 (koordynator: „opaska — oś ramienia ze szkieletu zamiast stałej w GLSL_RAMIE”): układ RAMIENIA z pozy spoczynkowej
+ *  szkieletu koszulki (bark → łokieć, lewa strona; prawa — lustro |x|) i brzeg rękawa dopasowany do siatki w TYM układzie (szereg
+ *  Fouriera, 6 harmonicznych, +2 mm za koniec siatki). Stała oś GLSL_RAMIE (przedramię dawnego modelu) jest skośna o ~36° do
+ *  ramienia postaci 4K: lamówka, odstęp brzegu i strefa opaski szły ukosem do opaski (opaska nierównoległa do mankietu). */
+export interface RamieRekawa { O: THREE.Vector3; A: THREE.Vector3; X1: THREE.Vector3; X2: THREE.Vector3; F: number[]; /** błąd dopasowania brzegu (mm, maks.) */ bladMm: number }
+const ramiona = new WeakMap<THREE.BufferGeometry, RamieRekawa | null>();
+export function ramieRekawa(geo: THREE.BufferGeometry, sk: THREE.Skeleton): RamieRekawa | null {
+  if (ramiona.has(geo)) return ramiona.get(geo)!;
+  const wynik = ((): RamieRekawa | null => {
+    const poz = (re: RegExp) => { const i = sk.bones.findIndex((b) => re.test(b.name)); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); };
+    const O = poz(/^upperarm_l$/i), E = poz(/^lowerarm_l$/i), ix = geo.getIndex(), P = geo.getAttribute("position"); if (!O || !E || !ix || !P) return null;
+    const A = E.clone().sub(O).normalize(), X2 = new THREE.Vector3().crossVectors(A, new THREE.Vector3(0, 0, 1)).normalize(), X1 = new THREE.Vector3().crossVectors(X2, A).normalize();
+    // krawędzie brzegowe (po spawaniu położeń — szwy UV to nie brzeg)
+    const id = new Int32Array(P.count), mp = new Map<string, number>();
+    for (let i = 0; i < P.count; i++) { const k = `${Math.round(P.getX(i) * 1e5)},${Math.round(P.getY(i) * 1e5)},${Math.round(P.getZ(i) * 1e5)}`; const v = mp.get(k); id[i] = v ?? i; if (v === undefined) mp.set(k, i); }
+    const kr = new Map<string, number>(); for (let t = 0; t < ix.count; t += 3) for (let e = 0; e < 3; e++) { const a = id[ix.getX(t + e)], b = id[ix.getX(t + (e + 1) % 3)], k = a < b ? `${a},${b}` : `${b},${a}`; kr.set(k, (kr.get(k) ?? 0) + 1); }
+    const pkt: [number, number][] = [], d = new THREE.Vector3(), uzyte = new Set<number>();
+    for (const [k, c] of kr) if (c === 1) for (const v of k.split(",").map(Number)) { if (uzyte.has(v)) continue; uzyte.add(v); const x = P.getX(v); if (x < 0.2) continue;
+      d.set(x, P.getY(v), P.getZ(v)).sub(O); const t = d.dot(A), x1 = d.dot(X1), x2 = d.dot(X2); if (Math.hypot(x1, x2) > 0.11 || t < -0.05 || t > 0.3) continue; pkt.push([Math.atan2(x2, x1), t]); }
+    if (pkt.length < 24) return null;
+    const NF = 13, M = Array.from({ length: NF }, () => new Float64Array(NF + 1)), baza = (a: number) => [1, ...[1, 2, 3, 4, 5, 6].flatMap((h) => [Math.cos(h * a), Math.sin(h * a)])];
+    for (const [a, t] of pkt) { const f = baza(a); for (let i = 0; i < NF; i++) { for (let j = 0; j < NF; j++) M[i][j] += f[i] * f[j]; M[i][NF] += f[i] * t; } }
+    for (let i = 0; i < NF; i++) M[i][i] += 1e-6 * pkt.length; // regularyzacja (luki w kącie)
+    for (let c = 0; c < NF; c++) { let pv = c; for (let r = c + 1; r < NF; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r; [M[c], M[pv]] = [M[pv], M[c]];
+      for (let r = 0; r < NF; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j <= NF; j++) M[r][j] -= k * M[c][j]; } }
+    const F = Array.from({ length: NF }, (_, i) => M[i][NF] / M[i][i]); F[0] += 0.002;
+    let blad = 0; for (const [a, t] of pkt) { const f = baza(a); blad = Math.max(blad, Math.abs(f.reduce((s2, v, i) => s2 + v * F[i], 0) - 0.002 - t)); }
+    return blad < 0.006 ? { O, A, X1, X2, F, bladMm: +(blad * 1000).toFixed(1) } : null;
+  })();
+  ramiona.set(geo, wynik); return wynik;
+}
+/** GLSL układu ramienia z uniformów (rama rękawa koszulki) — bliźniak ramieRekawa. */
+const GLSL_RAMIE_K = strzez("BZ_RAMIE_K", /* glsl */ `
+uniform vec3 uBzRO; uniform vec3 uBzRA; uniform vec3 uBzRX1; uniform vec3 uBzRX2; uniform float uBzRF[13];
+float bzRamieK(vec3 q, out float r, out float a) {
+  vec3 d = vec3(abs(q.x), q.y, q.z) - uBzRO; float t = dot(d, uBzRA);
+  float x1 = dot(d, uBzRX1), x2 = dot(d, uBzRX2); r = length(vec2(x1, x2)); a = atan(x2, x1); return t;
+}
+float bzBrzegK(float a) { float t = uBzRF[0]; for (int h = 1; h <= 6; h++) { float fh = float(h); t += uBzRF[2 * h - 1] * cos(fh * a) + uBzRF[2 * h] * sin(fh * a); } return t; }
+`);
 /** Wspólny GLSL: współrzędne ramienia (t wzdłuż osi, r od osi, kąt a) i gładki brzeg rękawa. */
 const GLSL_RAMIE = strzez("BZ_RAMIE", /* glsl */ `
 float bzRamie(vec3 q, out float r, out float a) {
@@ -151,26 +191,28 @@ export function kolorLamowki(kolor: string, ...kandydaci: (string | undefined)[]
 }
 
 /** KOSZULKA: brzeg krótkiego rękawa (cięcie, lamówka, nitka, zawinięcie, odstawanie) i termo w otworze dekoltu. */
-export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: THREE.Color; termo?: string; termoTyp: number; /** 2.1.18: indeksy kości ramion (upperarm/lowerarm l/r) w szkielecie koszulki */ kosciRamion?: [number, number, number, number] }) {
+export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: THREE.Color; termo?: string; termoTyp: number; /** 2.1.18: indeksy kości ramion (upperarm/lowerarm l/r) w szkielecie koszulki */ kosciRamion?: [number, number, number, number]; /** 2.1.18: układ ramienia ze szkieletu (brak — stała oś GLSL_RAMIE) */ ramie?: RamieRekawa | null }) {
   if (m.userData.bzKosz) { const u = m.userData.bzKosz as { k: U<number>; l: U<THREE.Color>; t: U<THREE.Color>; tt: U<number> }; u.k.value = o.krotki ? 1 : 0; u.l.value.copy(o.lamowka); if (o.termo) u.t.value.set(o.termo); u.tt.value = o.termo ? o.termoTyp : 0; return; }
   const uKR = { value: new THREE.Vector4(...(o.kosciRamion ?? [-1, -1, -1, -1])) };
+  const rr0 = o.ramie, uR = { uBzRO: { value: rr0 ? rr0.O.clone() : new THREE.Vector3(0.417, 1.278, 0.088) }, uBzRA: { value: rr0 ? rr0.A.clone() : new THREE.Vector3(0.587, -0.567, 0.578) },
+    uBzRX1: { value: rr0 ? rr0.X1.clone() : new THREE.Vector3(0.404, 0.824, 0.398) }, uBzRX2: { value: rr0 ? rr0.X2.clone() : new THREE.Vector3(-0.702, 0, 0.713) }, uBzRF: { value: rr0 ? rr0.F.slice() : [...BRZEG_REKAWA] } };
   const uK = { value: o.krotki ? 1 : 0 }, uL = { value: o.lamowka.clone() }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
   lancuch(m, "bzKosz1", (sh) => {
-    Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR });
+    Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR }, uR);
     // 2.1.18 (biały klin przy pasze): lamówka/cięcie rękawa tylko na wierzchołkach RĘKAWA (waga kości ramienia > 0,93; złącze z tułowiem ma 0,6–0,85) — tułów przy
     // pasze leży blisko osi ramienia i linii brzegu, więc dawniej dostawał pas lamówki w drugim kolorze stroju
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uBzKR; varying float vBzRam;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBzRam = 1.0;\n#ifdef USE_SKINNING\nif (uBzKR.x >= 0.0) { vBzRam = 0.0; for (int c = 0; c < 4; c++) { float bi = skinIndex[c]; if (abs(bi - uBzKR.x) < 0.5 || abs(bi - uBzKR.y) < 0.5 || abs(bi - uBzKR.z) < 0.5 || abs(bi - uBzKR.w) < 0.5) vBzRam += skinWeight[c]; } }\n#endif");
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
-    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)) * (1.0 - bzOpMaska()); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}`);
+    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamieK(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzegK(aa)) * (1.0 - bzOpMaska()); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}${GLSL_RAMIE_K}`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + GLSL_OPASKA_MASKA); sh.uniforms.uOpaska = uniformOpaski(m); // 2.1.18
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying float vBzRam; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_SZYJA}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying float vBzRam; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
 float bzD = 1.0;
-if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamie(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzeg(aa) - tt; if (bzD < 0.0) discard; } }`)
+if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamieK(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzegK(aa) - tt; if (bzD < 0.0) discard; } }`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (bzD < 0.02 && gl_FrontFacing) {

@@ -863,7 +863,24 @@ export function geometriaOpaskiNaRamie(sm: THREE.SkinnedMesh, zn: 1 | -1): THREE
   let g = geoKapitana.get(zr);
   if (!g) g = geometriaOpaskiKapitana(zr, t0, t1, os, sm.geometry, zn, new Set(sm.skeleton.bones.map((b, i) => (new RegExp(`upperarm.*_${zn > 0 ? "l" : "r"}$`, "i").test(b.name) ? i : -1)).filter((i) => i >= 0))), geoKapitana.set(zr, g);
   g.userData.opaska = { t0, t1, ...(g.userData.pomiar ?? {}) };
+  morfyOpaski(g, sm.geometry, zn);
   maskaOpaski(sm, zn, os, t0, t1); return g;
+}
+/** 2.1.18 (sylwetka 4K: morfy budowy — mięśnie, tusza — pogrubiają rękaw): opaska dostaje morfy najbliższego wierzchołka rękawa,
+ *  więc odstęp 4–5 mm zostaje u każdej budowy (wcześniej rękaw przebijał opaskę od tyłu, a maskowało to duże przesunięcie głębi,
+ *  które z kolei wyciągało opaskę przed tułów przy pasze — jasne drobiny i poszarpany koniec opaski z przodu). */
+function morfyOpaski(g: THREE.BufferGeometry, kg: THREE.BufferGeometry, zn: 1 | -1) {
+  const MK = kg.morphAttributes.position; if (!MK?.length || g.morphAttributes.position?.length) return;
+  const P = g.getAttribute("position"), K = kg.getAttribute("position"), C = 0.02, mp = new Map<string, number[]>(), key = (x: number, y: number, z: number) => `${Math.floor(x / C)},${Math.floor(y / C)},${Math.floor(z / C)}`;
+  for (let i = 0; i < K.count; i++) { if (K.getX(i) * zn < 0.12) continue; const k = key(K.getX(i), K.getY(i), K.getZ(i)); (mp.get(k) ?? mp.set(k, []).get(k)!).push(i); }
+  const naj = new Int32Array(P.count).fill(-1);
+  for (let v = 0; v < P.count; v++) { const x = P.getX(v), y = P.getY(v), z = P.getZ(v); let bd = 9, bi = -1; const cx = Math.floor(x / C), cy = Math.floor(y / C), cz = Math.floor(z / C);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const i of mp.get(`${cx + a},${cy + b},${cz + c}`) ?? []) { const d = (K.getX(i) - x) ** 2 + (K.getY(i) - y) ** 2 + (K.getZ(i) - z) ** 2; if (d < bd) { bd = d; bi = i; } }
+    naj[v] = bi; }
+  const wzgl = kg.morphTargetsRelative;
+  g.morphAttributes.position = MK.map((a) => { const d = new Float32Array(P.count * 3); for (let v = 0; v < P.count; v++) { const i = naj[v]; if (i < 0) { if (!wzgl) { d[v * 3] = P.getX(v); d[v * 3 + 1] = P.getY(v); d[v * 3 + 2] = P.getZ(v); } continue; }
+    for (let c = 0; c < 3; c++) d[v * 3 + c] = wzgl ? a.getComponent(i, c) : P.getComponent(v, c) + a.getComponent(i, c) - K.getComponent(i, c); } return new THREE.Float32BufferAttribute(d, 3); });
+  g.morphTargetsRelative = wzgl;
 }
 /** Atrybut `aOpaska` koszulki (x lewe, y prawe ramię): 1 w pasie opaski (wzdłuż osi ramienia ±4 mm poza brzegami, łagodnie
  *  do 0 w 6 mm), tylko wierzchołki z dominującą kością ramienia. Shader (bielizna3d.GLSL_OPASKA_MASKA) nie odsuwa tam rękawa. */
@@ -892,8 +909,11 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
     bumpMap: bump, bumpScale: 0.9, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.4) }); // „ultra”: dzianina (wypukłości oczek, haft, rzep) i żywy połysk włókna
   m.name = nazwa;
   // styk ramienia z tułowiem (poza spoczynkowa): opaska rysowana o włos przed koszulką — brzeg bez postrzępionej linii przecięcia
-  m.polygonOffset = true; m.polygonOffsetFactor = -6; m.polygonOffsetUnits = -28;
+  m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -12;
   skorowany(rig, "Koszulka", g, m, nazwa);
+  { const op = sm.children.find((c) => c.name === nazwa) as THREE.SkinnedMesh | undefined; // wpływy morfów jak koszulka (ta sama kolejność celów)
+    if (op && g.morphAttributes.position?.length && sm.morphTargetInfluences) { op.morphTargetDictionary = { ...(sm.morphTargetDictionary ?? {}) }; op.morphTargetInfluences = sm.morphTargetInfluences.slice();
+      op.onBeforeRender = () => { const w = sm.morphTargetInfluences, inf = op.morphTargetInfluences; if (w && inf) for (let i = 0; i < inf.length; i++) inf[i] = w[i] ?? 0; }; } }
   // 2.1.18: pod opaską shader nie odsuwa rękawa (maska aOpaska × uOpaska) — rękaw dociśnięty, bez przebić w ruchu
   for (const k of czesciSiatki(rig, ["Koszulka"])) { const mm = k.material as THREE.Material; uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1); }
 }

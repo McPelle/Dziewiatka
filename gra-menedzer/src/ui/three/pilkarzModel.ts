@@ -29,7 +29,7 @@ import type { BudowaCiala } from "../../engine/budowa";
 import { starzenieCiala, wiekDomyslny, wiekZRejestru } from "../../engine/generatorStarzenia"; // generator starzenia: postawa i chód z wiekiem
 import { koloryButow, korkiDlaRoli, materialButa, materialyPodeszwy, przebudujButy, type RodzajKorkow } from "./korki3d"; // prawdziwe korki: cholewka, podeszwa z kołkami, getr na bucie
 import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL, OBREB_GETRA_VERT } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
-import { GLSL_OPASKA_MASKA, uniformOpaski, hakKoszulki, hakSpodenek, materialTermo, materialRekawic, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
+import { GLSL_OPASKA_MASKA, uniformOpaski, hakKoszulki, ramieRekawa, type RamieRekawa, hakSpodenek, materialTermo, materialRekawic, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
 import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
 import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
@@ -836,11 +836,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const termoTyp = o.termo ? (o.termoGolf ?? ((h0 >>> 7) % 100) < 22 ? 2 : 1) : 0;
     let kosciRamion: [number, number, number, number] | undefined; // 2.1.18: lamówka rękawa tylko na rękawie (nie na tułowiu przy pasze)
     g.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (!kosciRamion && sm.isSkinnedMesh && sm.material === matKosz) { const ix = (re: RegExp) => sm.skeleton.bones.findIndex((b) => re.test(b.name)); kosciRamion = [ix(/upperarm.*_l$/i), ix(/upperarm.*_r$/i), ix(/lowerarm.*_l$/i), ix(/lowerarm.*_r$/i)]; if (kosciRamion[0] < 0) kosciRamion = undefined; } });
-    hakKoszulki(matKosz, { krotki: !o.dlugiRekaw, lamowka: kolorLamowki(o.termo ?? o.koszulka, dod, o.koszulka), termo: o.termo, termoTyp, kosciRamion });
+    let ramie: RamieRekawa | null = null; // 2.1.18: brzeg rękawa i strefa opaski w osi ramienia ze szkieletu (nie stała oś dawnego modelu)
+    g.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (!ramie && sm.isSkinnedMesh && sm.material === matKosz) ramie = ramieRekawa((sm.userData.geoBaza as THREE.BufferGeometry | undefined) ?? sm.geometry, sm.skeleton); });
+    hakKoszulki(matKosz, { krotki: !o.dlugiRekaw, lamowka: kolorLamowki(o.termo ?? o.koszulka, dod, o.koszulka), termo: o.termo, termoTyp, kosciRamion, ramie });
     // 2.1.18: kołnierz 3D zapięty pod szyję (każdy krój, każdy profil — zawodnicy, bramkarze, sędziowie)
     { let ko: THREE.SkinnedMesh | undefined, sk: THREE.SkinnedMesh | undefined; g.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) return; if (sm.material === matKosz) ko ??= sm; else if (sm.userData.czesc === "Skora") sk ??= sm; });
       const kc = (matKosz.userData as { uKolC?: { value: THREE.Color } }).uKolC ?? { value: new THREE.Color(dod) };
-      if (ko && sk && dodajKolnierzSzyi(g, ko, sk, kc, lekka) !== null) { const u3 = (ko.material as THREE.Material).userData.uKol3d as { value: number } | undefined; if (u3) u3.value = 1; } }
+      if (ko && sk && (dodajKolnierzSzyi(g, ko, sk, kc, lekka) !== null || g.getObjectByName("kolnierzSzyi2118"))) { // 2.1.18: kołnierz już dodany wcześniej (postać 4K) — też bez malowanego kołnierza 2D (prostokątne łaty w kolorze ściągacza pod prążkiem)
+        const u3 = (ko.material as THREE.Material).userData.uKol3d as { value: number } | undefined; if (u3) u3.value = 1; } }
     if (matSpod) hakSpodenek(matSpod, kolorLamowki(o.spodenki, o.dodatek, o.koszulka));
     g.userData.bielizna = { lajkry: o.lajkry, lajkryMarka: o.lajkry ? o.lajkryMarka : undefined, ciecie: ciecieLajkr("krotkie", h0) /* 2.1.18: lajkry (też sędziego) nigdy spod spodenek — WSPOLNE_ZASADY §2 */, termo: o.termo, termoTyp, rekawice: !!o.rekawiczki } satisfies BieliznaPostaci;
     // P6: akcesoria 3D — nacięte getry od razu (materiał getrów), opaska i taśma na skórze po twarzy (nalozAkcesoriaPostaci)

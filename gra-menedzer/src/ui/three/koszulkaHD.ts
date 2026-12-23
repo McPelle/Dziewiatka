@@ -205,6 +205,140 @@ export function wygladzKoszulke(P: Float32Array, T: Uint32Array, skora: { P: Flo
   return { przesuniecieMaksMm: +(maks * 1000).toFixed(1), wypchniete: wyp };
 }
 
+/** Luz rękawa nad skórą ramienia przy brzegu (m) i dodatek na mięsień naramienny przy barku (m) — Gra B N3 (Gvardiol od tyłu)
+ *  i N10: rękaw leży przy ramieniu (≤ ~1,5 cm), linia barku naturalna, bez „bańki” nad stawem. */
+export const KROJ_REKAWA = { luz: 0.008, naramienny: 0.003, zostaw: 0.1, morfy: 0.6, sztywOd: -0.04, sztywDo: 0.03 } as const;
+const ssK = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** Ramię w pozie spoczynkowej: staw barkowy O, łokieć E (m). */
+export interface RamieBind { O: [number, number, number]; E: [number, number, number] }
+/** 2.1.18 (koordynator: „rękawy/barki napompowane jak balony”): rękaw ściągnięty do ramienia — promień od osi kości ramiennej
+ *  ograniczony do skóry ramienia przy brzegu rękawa (per kierunek wokół osi) + luz + naramienny (maleje do brzegu). Tylko w dół
+ *  (nigdy na zewnątrz), z wagą kości ramienia (tułów i pacha bez zmian), miękko (nadmiar × zostaw). */
+export function dopasujRekawy(P: Float32Array, wagaRamienia: (v: number, strona: 0 | 1) => number, ramiona: [RamieBind, RamieBind], skoraRamion: Float32Array): { maksMm: number; zmienione: number; maska: Float32Array; sztyw: Float32Array } {
+  const n = P.length / 3, NS = 16, maska = new Float32Array(n), sztyw = new Float32Array(n); let maks = 0, zm = 0;
+  for (const s of [0, 1] as const) { const R = ramiona[s], O = R.O, ax = [R.E[0] - O[0], R.E[1] - O[1], R.E[2] - O[2]], L = Math.hypot(ax[0], ax[1], ax[2]); const A = ax.map((v) => v / L);
+    const X1 = [-A[1] * A[0], 1 - A[1] * A[1], -A[1] * A[2]], l1 = Math.hypot(X1[0], X1[1], X1[2]); for (let c = 0; c < 3; c++) X1[c] /= l1;
+    const X2 = [A[1] * X1[2] - A[2] * X1[1], A[2] * X1[0] - A[0] * X1[2], A[0] * X1[1] - A[1] * X1[0]];
+    const bieg = (x: number, y: number, z: number) => { const d = [x - O[0], y - O[1], z - O[2]], t = d[0] * A[0] + d[1] * A[1] + d[2] * A[2]; const q = [d[0] - A[0] * t, d[1] - A[1] * t, d[2] - A[2] * t];
+      return { t, r: Math.hypot(q[0], q[1], q[2]), th: Math.atan2(q[0] * X2[0] + q[1] * X2[1] + q[2] * X2[2], q[0] * X1[0] + q[1] * X1[1] + q[2] * X1[2]), q }; };
+    // skóra ramienia przy brzegu rękawa (t 9–15 cm): mediana promienia w 16 kierunkach
+    const kos: number[][] = Array.from({ length: NS }, () => []);
+    for (let i = 0; i < skoraRamion.length / 3; i++) { const b = bieg(skoraRamion[i * 3], skoraRamion[i * 3 + 1], skoraRamion[i * 3 + 2]); if (b.t < 0.09 || b.t > 0.15 || b.r > 0.12) continue; kos[((Math.round(b.th / (2 * Math.PI) * NS) % NS) + NS) % NS].push(b.r); }
+    let sk = kos.map((v) => (v.sort((a, b) => a - b), v.length ? v[v.length >> 1] : NaN)); if (sk.filter((v) => !Number.isNaN(v)).length < NS / 2) continue;
+    for (let it = 0; it < NS && sk.some(Number.isNaN); it++) sk = sk.map((v, k) => Number.isNaN(v) ? [sk[(k + 1) % NS], sk[(k + NS - 1) % NS]].filter((u) => !Number.isNaN(u)).reduce((a, b, _, x) => a + b / x.length, 0) || NaN : v);
+    for (let it = 0; it < 2; it++) sk = sk.map((v, k) => (sk[(k + NS - 1) % NS] + 2 * v + sk[(k + 1) % NS]) / 4);
+    const skR = (th: number) => { const f = ((th / (2 * Math.PI) * NS) % NS + NS) % NS, k = Math.floor(f), u = f - k; return sk[k % NS] * (1 - u) + sk[(k + 1) % NS] * u; };
+    for (let v = 0; v < n; v++) { const w = wagaRamienia(v, s); if (w <= 0) continue; const b = bieg(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); if (b.t > L * 0.7 || b.r < 1e-4) continue;
+      if (w > 0.05) sztyw[v] = Math.max(sztyw[v], ssK(-0.5, 0.3, Math.cos(b.th)) * ssK(KROJ_REKAWA.sztywOd, KROJ_REKAWA.sztywDo, b.t));
+      const f = Math.min(1, w / 0.6) * ssK(-0.5, 0.3, Math.cos(b.th)) * ssK(-0.07, -0.01, b.t), rc = skR(b.th) + KROJ_REKAWA.luz + KROJ_REKAWA.naramienny * ssK(0.11, 0.01, b.t); if (f <= 0) continue; if (b.t < 0.09) maska[v] = Math.max(maska[v], f * ssK(0.09, 0.06, b.t)); if (b.r <= rc) continue;
+      const rn = b.r - (b.r - rc) * (1 - KROJ_REKAWA.zostaw) * f, k = rn / b.r - 1;
+      for (let c = 0; c < 3; c++) P[v * 3 + c] += b.q[c] * k; maks = Math.max(maks, b.r - rn); zm++; }
+  }
+  return { maksMm: +(maks * 1000).toFixed(1), zmienione: zm, maska, sztyw };
+}
+
+/** Linia barku (m): od szyi (x0) do czaszy rękawa (x1) górny obrys koszulki nie wyżej niż cięciwa — Gra B N3/N10: bark opada
+ *  płynnie od kołnierza do rękawa, bez „poduszki” (siatka z modelu: plateau barku 2–3 cm nad cięciwą). k — ile nadmiaru zdjąć,
+ *  pas — grubość warstwy przy górnym obrysie, która schodzi w dół (niżej tkanina bez zmian). */
+export const LINIA_BARKU = { x0: 0.1, x1: 0.34, k: 0.75, pas: 0.06 } as const;
+/** 2.1.18 (koordynator: „barki napompowane, sylwetka szeroka i lalkowata”): obniżenie plateau barku do cięciwy szyja → rękaw. */
+export function obnizBarki(P: Float32Array): { maksMm: number } {
+  const n = P.length / 3, { x0, x1, k, pas } = LINIA_BARKU, NB = Math.round((x1 - x0) / 0.01) + 1, top = new Float32Array(NB).fill(-9);
+  for (let v = 0; v < n; v++) { const ax = Math.abs(P[v * 3]); if (Math.abs(P[v * 3 + 2]) > 0.06 || ax < x0 - 0.005 || ax > x1 + 0.005) continue; const b = Math.round((ax - x0) / 0.01); top[b] = Math.max(top[b], P[v * 3 + 1]); }
+  for (let b = 0; b < NB; b++) if (top[b] < -1) top[b] = b > 0 ? top[b - 1] : top[b + 1]; if (top.some((y) => y < -1)) return { maksMm: 0 };
+  const sg = top.map((_, b) => (top[Math.max(0, b - 1)] + 2 * top[b] + top[Math.min(NB - 1, b + 1)]) / 4);
+  const nad = sg.map((y, b) => Math.max(0, y - (sg[0] + (sg[NB - 1] - sg[0]) * b / (NB - 1))) * k);
+  const pr = (ax: number, a: Float32Array) => { const f = Math.min(NB - 1, Math.max(0, (ax - x0) / 0.01)), b = Math.floor(f), u = f - b; return a[b] * (1 - u) + a[Math.min(NB - 1, b + 1)] * u; };
+  let maks = 0;
+  for (let v = 0; v < n; v++) { const ax = Math.abs(P[v * 3]); if (ax <= x0 || ax >= x1) continue; const d = pr(ax, nad), yt = pr(ax, sg); if (d <= 0) continue;
+    const y = P[v * 3 + 1], f = ssK(yt - pas, yt - 0.01, y); if (f <= 0) continue; P[v * 3 + 1] = y - d * f; maks = Math.max(maks, d * f); }
+  return { maksMm: +(maks * 1000).toFixed(1) };
+}
+
+/** Krzywa brzegu dekoltu (koszulkaHD.wyprostujDekolt): środek szyi z = cz (x = 0), wysokość i promień = Σ C[h]·cos(hφ), φ = atan2(|x|, z − cz). */
+export interface KrzywaDekoltu { cz: number; y: number[]; r: number[] }
+const kosSzereg = (C: number[], f: number) => C.reduce((s2, c, h) => s2 + c * Math.cos(h * f), 0);
+/** Punkt krzywej dekoltu na półprostej z (cx, cz0) w kierunku (sin a, cos a): odległość od (cx, cz0) i wysokość. */
+export function dekoltWKierunku(k: KrzywaDekoltu, cx: number, cz0: number, a: number): { s: number; y: number } {
+  const dx = Math.sin(a), dz = Math.cos(a); let s2 = 0.07, f = 0;
+  for (let it = 0; it < 12; it++) { const px = cx + dx * s2, pz = cz0 + dz * s2; f = Math.atan2(Math.abs(px), pz - k.cz); s2 += kosSzereg(k.r, f) - Math.hypot(px, pz - k.cz); }
+  return { s: s2, y: kosSzereg(k.y, f) };
+}
+/** Dekolt koszulki pod ściągacz (m): odstęp brzegu siatki od skóry szyi w poziomie, harmoniczne szeregu (symetryczny, cos nφ),
+ *  pierścienie wierzchołków za brzegiem, które idą za nim (wagi). */
+export const DEKOLT = { odstep: 0.011, harm: 4, pierscienie: [0.7, 0.45, 0.22] } as const;
+/** 2.1.18 (gracz: „kołnierzyk idealnie prosty i idealnie wycięty”): brzeg dekoltu siatki koszulki (pętla krawędzi brzegowych)
+ *  ustawiony na GŁADKIEJ, SYMETRYCZNEJ krzywej (wysokość i promień wokół szyi — szereg cosinusów do 4. harmonicznej) w stałym
+ *  odstępie od szyi. Siatka z modelu miała brzeg zygzakiem (±0,5 cm na bokach) i 1,4–2,6 cm od szyi na barkach i z tyłu, więc
+ *  między ściągaczem a koszulką było „wypełnienie” z widocznym schodkowym szwem. Teraz szew ściągacza leży na równym brzegu. */
+export function wyprostujDekolt(P: Float32Array, T: Uint32Array, skora: Float32Array, skoraN?: Float32Array, skoraT?: ArrayLike<number>): { maksMm: number; n: number; wypchniete: number; ponad?: number; krzywa?: KrzywaDekoltu } {
+  const n = P.length / 3, id = new Int32Array(n), mp = new Map<string, number>();
+  for (let i = 0; i < n; i++) { const k = `${Math.round(P[i * 3] * 1e5)},${Math.round(P[i * 3 + 1] * 1e5)},${Math.round(P[i * 3 + 2] * 1e5)}`; const v = mp.get(k); id[i] = v ?? i; if (v === undefined) mp.set(k, i); }
+  const kr = new Map<string, number>(), sas = new Map<number, Set<number>>();
+  for (let t = 0; t < T.length; t += 3) for (let e = 0; e < 3; e++) { const a = id[T[t + e]], b = id[T[t + (e + 1) % 3]], k = a < b ? `${a},${b}` : `${b},${a}`; kr.set(k, (kr.get(k) ?? 0) + 1);
+    (sas.get(a) ?? sas.set(a, new Set()).get(a)!).add(b); (sas.get(b) ?? sas.set(b, new Set()).get(b)!).add(a); }
+  const brzeg = new Set<number>(); for (const [k, c] of kr) if (c === 1) for (const v of k.split(",").map(Number)) if (P[v * 3 + 1] > 1.5 && Math.abs(P[v * 3]) < 0.16) brzeg.add(v);
+  if (brzeg.size < 24) return { maksMm: 0, n: 0, wypchniete: 0 };
+  // środek szyi (x = 0, z — środek przekroju skóry szyi tuż nad dekoltem)
+  let yMin = 9; for (const v of brzeg) yMin = Math.min(yMin, P[v * 3 + 1]);
+  let zMin = 9, zMax = -9; for (let i = 0; i < skora.length / 3; i++) { const y = skora[i * 3 + 1]; if (Math.abs(y - (yMin + 0.045)) > 0.005 || Math.abs(skora[i * 3]) > 0.03) continue; zMin = Math.min(zMin, skora[i * 3 + 2]); zMax = Math.max(zMax, skora[i * 3 + 2]); }
+  if (zMax < zMin) return { maksMm: 0, n: 0, wypchniete: 0 }; const cz = (zMin + zMax) / 2;
+  const fi = (v: number) => Math.atan2(Math.abs(P[v * 3]), P[v * 3 + 2] - cz); // 0 = przód, π = tył (symetria |x|)
+  // promień szyi w kierunku φ na wysokości brzegu + 1–2 cm (koszyki 10°)
+  const NBK = 19, rSz = new Float32Array(NBK).fill(9);
+  const yB = (f: number) => { let s2 = 0, w = 0; for (const v of brzeg) { const d = Math.abs(fi(v) - f); if (d < 0.2) { s2 += P[v * 3 + 1]; w++; } } return w ? s2 / w : yMin; };
+  for (let k = 0; k < NBK; k++) { const f = k * Math.PI / (NBK - 1), y0 = yB(f) + 0.012;
+    for (let i = 0; i < skora.length / 3; i++) { const y = skora[i * 3 + 1]; if (Math.abs(y - y0) > 0.006) continue; const x = Math.abs(skora[i * 3]), z = skora[i * 3 + 2] - cz; if (Math.abs(Math.atan2(x, z) - f) > 0.09) continue; rSz[k] = Math.min(rSz[k], Math.hypot(x, z)); } }
+  for (let k = 0; k < NBK; k++) if (rSz[k] > 1) rSz[k] = rSz[Math.max(0, k - 1)] < 1 ? rSz[Math.max(0, k - 1)] : rSz[Math.min(NBK - 1, k + 1)];
+  if (rSz.some((r) => r > 1)) return { maksMm: 0, n: 0, wypchniete: 0 };
+  const rSzF = (f: number) => { const u = Math.min(NBK - 1, Math.max(0, f / Math.PI * (NBK - 1))), k = Math.floor(u), t = u - k; return rSz[k] * (1 - t) + rSz[Math.min(NBK - 1, k + 1)] * t; };
+  // cel: przesunięcie do środka po powierzchni (kierunek od wnętrza siatki do brzegu), potem gładka krzywa (cos nφ)
+  const B = [...brzeg], cel = B.map((v) => { const p = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]], f = fi(v), r = Math.hypot(p[0], p[2] - cz), rt = rSzF(f) + DEKOLT.odstep;
+    const w = [...(sas.get(v) ?? [])].filter((u) => !brzeg.has(u)); let ux = 0, uy = 0, uz = 0; for (const u of w) { ux += p[0] - P[u * 3]; uy += p[1] - P[u * 3 + 1]; uz += p[2] - P[u * 3 + 2]; }
+    const l = Math.hypot(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l; const uh = Math.hypot(ux, uz);
+    if (r <= rt || uh < 0.2) return { f, r, y: p[1] }; const sd = (r - rt) / uh; return { f, r: rt, y: p[1] - uy * sd }; });
+  const H = DEKOLT.harm, dopasuj = (val: number[], fs: number[] = cel.map((c) => c.f)) => { const M = Array.from({ length: H + 1 }, () => new Float64Array(H + 2));
+    fs.forEach((f0, i) => { const b = Array.from({ length: H + 1 }, (_, h) => Math.cos(h * f0)); for (let a = 0; a <= H; a++) { for (let q = 0; q <= H; q++) M[a][q] += b[a] * b[q]; M[a][H + 1] += b[a] * val[i]; } });
+    for (let a = 0; a <= H; a++) M[a][a] += 1e-6 * fs.length;
+    for (let c = 0; c <= H; c++) { for (let r = 0; r <= H; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j <= H + 1; j++) M[r][j] -= k * M[c][j]; } }
+    const C = M.map((row, a) => row[H + 1] / row[a]); return Object.assign((f: number) => C.reduce((s2, c, h) => s2 + c * Math.cos(h * f), 0), { C }); };
+  const rF = dopasuj(cel.map((c) => c.r));
+  // wysokość: krzywa nigdy w skórze — w punkcie docelowym (x, z) najwyższa skóra w promieniu 4 mm do 1,5 cm nad krzywą (bark/czworoboczny; wyżej = ściana szyi) + 3 mm;
+  // dopasowanie z ograniczeniem (5 przejść: punkty pod skórą podniesione do wymaganej wysokości, ponowne dopasowanie)
+  const yF0 = dopasuj(cel.map((c) => c.y)), NG = 73, fG = Array.from({ length: NG }, (_, i) => (i / (NG - 1)) * Math.PI);
+  // skóra próbkowana PO TRÓJKĄTACH (siatka 6×6) — gruba siatka barku: same wierzchołki omijały garb między nimi
+  const pS: number[] = []; if (skoraT) { for (let t = 0; t < skoraT.length; t += 3) { const a = skoraT[t] * 3, b = skoraT[t + 1] * 3, c = skoraT[t + 2] * 3;
+      if (Math.max(skora[a + 1], skora[b + 1], skora[c + 1]) < 1.5 || Math.min(Math.abs(skora[a]), Math.abs(skora[b]), Math.abs(skora[c])) > 0.17) continue;
+      for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6 - i; j++) { const u = i / 6, v = j / 6, w = 1 - u - v; pS.push(Math.abs(skora[a] * u + skora[b] * v + skora[c] * w), skora[a + 1] * u + skora[b + 1] * v + skora[c + 1] * w, skora[a + 2] * u + skora[b + 2] * v + skora[c + 2] * w - cz); } } }
+  else for (let i = 0; i < skora.length / 3; i++) pS.push(Math.abs(skora[i * 3]), skora[i * 3 + 1], skora[i * 3 + 2] - cz);
+  const wym = fG.map((f) => { const r = rF(f), x = Math.sin(f) * r, z = Math.cos(f) * r, y0 = yF0(f); let h = -9;
+    for (let i = 0; i < pS.length; i += 3) { const sy = pS[i + 1]; if (sy < y0 - 0.03 || sy > y0 + 0.015) continue; if (Math.hypot(pS[i] - x, pS[i + 2] - z) < 0.004) h = Math.max(h, sy); }
+    return h + 0.003; });
+  const fA = [...cel.map((c) => c.f), ...fG], yC = [...cel.map((c) => c.y), ...fG.map((f, i) => Math.max(yF0(f), wym[i]))]; let yF = dopasuj(yC, fA);
+  for (let it = 0; it < 8; it++) { let zm = false; fG.forEach((f, i) => { const d = wym[i] - yF(f); if (d > 0.0002) { yC[cel.length + i] += d * 1.5; zm = true; } }); if (!zm) break; yF = dopasuj(yC, fA); }
+  const dP = new Map<number, [number, number, number]>(); let maks = 0;
+  B.forEach((v, i) => { const f = cel[i].f, r = rF(f), sx = Math.sign(P[v * 3]) || 1, nx = sx * Math.sin(f) * r, nz = cz + Math.cos(f) * r, ny = yF(f);
+    const d: [number, number, number] = [nx - P[v * 3], ny - P[v * 3 + 1], nz - P[v * 3 + 2]]; dP.set(v, d); maks = Math.max(maks, Math.hypot(...d)); });
+  // pierścienie za brzegiem idą za nim (bez rozciągniętych trójkątów); każdy bierze średnią przesunięć sąsiadów z poprzedniego pierścienia
+  let front = new Set(B); const odw = new Set(B);
+  for (const wg of DEKOLT.pierscienie) { const nast = new Set<number>(); for (const v of front) for (const u of sas.get(v) ?? []) if (!odw.has(u)) nast.add(u);
+    for (const u of nast) { let s0 = 0, s1 = 0, s2 = 0, c = 0; for (const v of sas.get(u) ?? []) if (front.has(v)) { const d = dP.get(v)!; const k = brzeg.has(v) ? 1 : 1 / DEKOLT.pierscienie[Math.max(0, DEKOLT.pierscienie.indexOf(wg) - 1)]; s0 += d[0] * k; s1 += d[1] * k; s2 += d[2] * k; c++; }
+      if (c) dP.set(u, [s0 / c * wg, s1 / c * wg, s2 / c * wg]); odw.add(u); }
+    front = nast; }
+  // nic z siatki koszulki ponad krzywą dekoltu przy szyi (podwójna warstwa/taśma karku z modelu przebijała ściągacz „klockiem”)
+  let ponad = 0; for (let v = 0; v < n; v++) { if (id[v] !== v) continue; const d = dP.get(v) ?? [0, 0, 0], x = Math.abs(P[v * 3] + d[0]), y = P[v * 3 + 1] + d[1], z = P[v * 3 + 2] + d[2]; if (y < 1.5 || x > 0.16 || brzeg.has(v)) continue;
+    const f = Math.atan2(x, z - cz), yk = yF(f) - 0.001; if (y > yk && Math.hypot(x, z - cz) < rF(f) + 0.02) { d[1] += yk - y; dP.set(v, d); ponad++; } }
+  // skóra pod przesuniętą tkaniną (podstawa szyi, barki): tkanina nigdy pod skórą — co najmniej 2,5 mm nad nią wzdłuż normalnej skóry
+  let wyp = 0;
+  if (skoraN) { const C = 0.015, ks = new Map<string, number[]>(); for (let i = 0; i < skora.length / 3; i++) { if (skora[i * 3 + 1] < yMin - 0.08) continue; const k = `${Math.floor(skora[i * 3] / C)},${Math.floor(skora[i * 3 + 1] / C)},${Math.floor(skora[i * 3 + 2] / C)}`; (ks.get(k) ?? ks.set(k, []).get(k)!).push(i); }
+    for (const [v, d] of dP) { const x = P[v * 3] + d[0], y = P[v * 3 + 1] + d[1], z = P[v * 3 + 2] + d[2]; let bd = 9, bi = -1; const cx = Math.floor(x / C), cy = Math.floor(y / C), cz2 = Math.floor(z / C);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const i of ks.get(`${cx + a},${cy + b},${cz2 + c}`) ?? []) { const q = (skora[i * 3] - x) ** 2 + (skora[i * 3 + 1] - y) ** 2 + (skora[i * 3 + 2] - z) ** 2; if (q < bd) { bd = q; bi = i; } }
+      if (bi < 0) continue; const h = (x - skora[bi * 3]) * skoraN[bi * 3] + (y - skora[bi * 3 + 1]) * skoraN[bi * 3 + 1] + (z - skora[bi * 3 + 2]) * skoraN[bi * 3 + 2];
+      if (h < 0.0025) { const k = 0.0025 - h; d[0] += skoraN[bi * 3] * k; d[1] += skoraN[bi * 3 + 1] * k; d[2] += skoraN[bi * 3 + 2] * k; wyp++; } } }
+  for (let i = 0; i < n; i++) { const d = dP.get(id[i]); if (d) { P[i * 3] += d[0]; P[i * 3 + 1] += d[1]; P[i * 3 + 2] += d[2]; } }
+  return { ponad, maksMm: +(maks * 1000).toFixed(1), n: B.length, wypchniete: wyp, krzywa: { cz, y: yF.C, r: rF.C } };
+}
+
 /** Przygotowanie koszulki modelu (raz po wczytaniu): wygładzenie barków na siatce bazowej (wszystkie LOD), normalne od nowa. */
 export function przygotujKoszulke(scena: THREE.Object3D): void {
   let ko: THREE.SkinnedMesh | undefined, sk: THREE.SkinnedMesh | undefined;
@@ -215,8 +349,33 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
   const sp = sk.geometry.getAttribute("position"), sn = sk.geometry.getAttribute("normal");
   const SP = new Float32Array(sp.count * 3), SN = new Float32Array(sp.count * 3); for (let i = 0; i < sp.count; i++) { SP[i * 3] = sp.getX(i); SP[i * 3 + 1] = sp.getY(i); SP[i * 3 + 2] = sp.getZ(i); SN[i * 3] = sn.getX(i); SN[i * 3 + 1] = sn.getY(i); SN[i * 3 + 2] = sn.getZ(i); }
   const P0 = Float32Array.from(P);
+  { // rękawy przy ramieniu (siatka bazowa — wszystkie LOD i wersja HD z niej): skóra ramienia = część „Przedramie” (pod rękawem jej nie ma)
+    let pr: THREE.SkinnedMesh | undefined; scena.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Przedramie") pr ??= m; });
+    const bi = (nm: string) => ko!.skeleton.bones.findIndex((b) => b.name === nm), poz = (i: number): [number, number, number] => { const v = new THREE.Vector3().setFromMatrixPosition(ko!.skeleton.boneInverses[i].clone().invert()); return [v.x, v.y, v.z]; };
+    const kosci = (["l", "r"] as const).map((st) => [bi(`upperarm_${st}`), bi(`lowerarm_${st}`)]);
+    if (pr && kosci.every(([a, b]) => a >= 0 && b >= 0)) {
+      const pp = pr.geometry.getAttribute("position"), SR = new Float32Array(pp.count * 3); for (let i = 0; i < pp.count; i++) { SR[i * 3] = pp.getX(i); SR[i * 3 + 1] = pp.getY(i); SR[i * 3 + 2] = pp.getZ(i); }
+      const ki = g.getAttribute("skinIndex"), kw = g.getAttribute("skinWeight");
+      const wynR = dopasujRekawy(P, (v, st) => { let w = 0; for (let c = 0; c < 4; c++) { const b = ki.getComponent(v, c); if (b === kosci[st][0] || b === kosci[st][1]) w += kw.getComponent(v, c); } return w; },
+        [{ O: poz(kosci[0][0]), E: poz(kosci[0][1]) }, { O: poz(kosci[1][0]), E: poz(kosci[1][1]) }], SR);
+      g.userData.rekawy2118 = { maksMm: wynR.maksMm, zmienione: wynR.zmienione, bark: obnizBarki(P) };
+      // czasza rękawa idzie z ramieniem (waga kości ramiennej → 1 od barku w dół): w pozie z opuszczonymi rękami (bind modelu = poza A)
+      // mieszane wagi barku zostawiały górę rękawa w miejscu ramienia z pozy A — „bańka” nad stawem; pacha bez zmian
+      for (let v = 0; v < ki.count; v++) { const sz = wynR.sztyw[v]; if (sz <= 0) continue; let cU = -1;
+        for (let c = 0; c < 4; c++) { const b = ki.getComponent(v, c); if (b === kosci[0][0] || b === kosci[1][0]) cU = c; } if (cU < 0) continue;
+        const wu = kw.getComponent(v, cU), wn = wu + (1 - wu) * sz, k = wu < 1 ? (1 - wn) / (1 - wu) : 0;
+        for (let c = 0; c < 4; c++) kw.setComponent(v, c, c === cU ? wn : kw.getComponent(v, c) * k); }
+      kw.needsUpdate = true;
+      // morfy budowy (mięśnie, tusza) na barku i rękawie słabiej: tkanina leży na naramiennym, nie odwzorowuje jego objętości
+      // (pod rękawem nie ma skóry — bez ryzyka przenikania; przy brzegu, nad skórą ramienia, morfy pełne)
+      const dict = ko!.morphTargetDictionary ?? {}, ma = g.morphAttributes.position ?? [];
+      for (const nm of ["c_miesnie", "tusza"]) { const a = ma[dict[nm]] as THREE.BufferAttribute | undefined; if (!a) continue;
+        for (let v = 0; v < a.count; v++) if (wynR.maska[v] > 0) { const k = 1 - KROJ_REKAWA.morfy * wynR.maska[v]; a.setXYZ(v, a.getX(v) * k, a.getY(v) * k, a.getZ(v) * k); } a.needsUpdate = true; }
+    }
+  }
   const T = Uint32Array.from({ length: ix.count }, (_, i) => ix.getX(i));
   g.userData.wygladzenie2118 = wygladzKoszulke(P, T, { P: SP, N: SN });
+  g.userData.dekolt2118 = wyprostujDekolt(P, T, SP, SN, sk.geometry.getIndex()?.array);
   for (let i = 0; i < pa.count; i++) pa.setXYZ(i, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
   // wagi skóry w indeksach szkieletu koszulki (szwy kości przy podziale)
   const ksi = sk.geometry.getAttribute("skinIndex"), ksw = sk.geometry.getAttribute("skinWeight");
@@ -236,5 +395,6 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
     na.needsUpdate = true;
   } g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.wygladzona2118 = true;
   g.userData.hdGeo = koszulkaHD(g, skoraHD); // LOD0 blisko kamery (pilkarzModel)
+  (g.userData.hdGeo as THREE.BufferGeometry).userData.dekolt2118 = g.userData.dekolt2118; // kołnierz 3D czyta krzywą dekoltu z siatki, na której stoi
 }
 

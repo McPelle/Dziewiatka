@@ -6,6 +6,7 @@
 // Jeden kształt dla wszystkich krojów (kroje różnią się kolorem, pasami i lamówką w shaderze — zawsze zamknięte pod szyją),
 // każdy profil (słaby telefon też), każda postać w stroju: zawodnicy, bramkarze, sędziowie.
 import * as THREE from "three";
+import { dekoltWKierunku, type KrzywaDekoltu } from "./koszulkaHD";
 
 /** Wysokość ściągacza ponad brzegiem dekoltu (m) i luz przy szyi (m). */
 /** Rzędy zewnętrznej ściany ściągacza (od brzegu dekoltu do górnego brzegu) — idą po mapie wysokości skóry. */
@@ -54,6 +55,11 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   for (let k = 0; k < NA; k++) { if (rBz[k] > rB[k]) rB[k] = rBz[k]; if (yBz[k] > yB[k]) yB[k] = yBz[k]; }
   // 2.1.18 (ciało 4K: skóra pod ściągaczem z przodu): dolny rząd wypełnienia poniżej NAJNIŻSZEGO brzegu dekoltu w kierunku (±1)
   pelne(yBmin, (v) => v > 8); { const kp = yBmin.slice(); for (let k = 0; k < NA; k++) { let m = 9; for (let d = -1; d <= 1; d++) m = Math.min(m, kp[(k + d + NA) % NA]); yBmin[k] = m; } }
+  // 2.1.18 (gracz: „kołnierzyk idealnie prosty i wycięty”): dekolt wyprostowany (koszulkaHD.wyprostujDekolt) — brzeg z GŁADKIEJ krzywej,
+  // nie z wierzchołków brzegu (93 wierzchołki na 144 kierunki + uzupełnianie najbliższym = schodki „blankami” pod prążkiem)
+  const kd = (kosz.geometry.userData.dekolt2118 as { krzywa?: KrzywaDekoltu } | undefined)?.krzywa;
+  { if (kd) for (let k = 0; k < NA; k++) { const { s: sd, y } = dekoltWKierunku(kd, cx, cz, (k / NA) * 2 * Math.PI - Math.PI); yB[k] = yBw[k] = yBmin[k] = y; rB[k] = sd; }
+  }
   // szyja: promień skóry na wysokości górnej krawędzi (mediana w kierunku)
   const yT = yB.map((v) => v + KOLNIERZ_SZYI.wysokosc), rN: number[][] = Array.from({ length: NA }, () => []);
   for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), y = SP.getY(i), z = SP.getZ(i), r = Math.hypot(x - cx, z - cz); if (r > 0.1) continue; const k = kat(x, z); if (Math.abs(y - yT[k]) < 0.01) rN[k].push(r); }
@@ -72,6 +78,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     for (let d = -1; d <= 1; d++) { const k = (k0 + d + NA) % NA; if (y > yBmin[k] - 0.007 && y < yBmin[k] + 0.001 && rr > rKoszL[k]) rKoszL[k] = rr; } }
   pelne(rKoszL, (v) => v <= 0);
   pelne(rKosz, (v) => v <= 0); pelne(ySk, (v) => v < 0); wygladz(rKosz, 3, 4); wygladz(ySk, 3, 4);
+  if (kd) for (let k = 0; k < NA; k++) { rKosz[k] = rB[k]; rKoszL[k] = rB[k]; } // promień koszulki przy brzegu = krzywa dekoltu (bez szumu wierzchołków)
   // 2.1.18 („ząbki” na górnym brzegu z boku): skóra to gruba siatka — trójkąt od wierzchołka szyi (nad kołnierzem) do wierzchołka
   // barku (pod kołnierzem) przecina zewnętrzną ścianę ściągacza, choć same wierzchołki leżą pod nią. Mapa wysokości skóry
   // próbkowana PO POWIERZCHNI trójkątów (siatka barycentryczna 8×8) w kierunkach × promieniach co 2 mm.
@@ -99,6 +106,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
         const ri = Math.floor(Math.hypot(x - cx, z - cz) / RB); if (ri >= NRB) continue; const id = kat(x, z) * NRB + ri; if (y > hKo[id]) hKo[id] = y; } } }
   const wysKosz = (k: number, r: number) => { let h = -1; const ri = Math.floor(r / RB); for (let dk = -1; dk <= 1; dk++) for (let dr = -1; dr <= 1; dr++) { const rr = ri + dr; if (rr < 0 || rr >= NRB) continue; const v = hKo[((k + dk + NA) % NA) * NRB + rr]; if (v > h) h = v; } return h; };
   const wysSkory = (k: number, r: number, ymax: number) => { let h = -1; const ri = Math.floor(r / RB); for (let dk = -1; dk <= 1; dk++) for (let dr = -1; dr <= 1; dr++) { const kk = (k + dk + NA) % NA, rr = ri + dr; if (rr < 0 || rr >= NRB) continue; const v = hSk[kk * NRB + rr]; if (v > h && v < ymax) h = v; } return h; };
+  const wysSkoryS = (k: number, r: number, ymax: number) => { let h = -1; const ri = Math.floor(r / RB); for (let dk = -1; dk <= 1; dk++) for (let dr = -1; dr <= 1; dr++) { const kk = (k + dk + NA) % NA, rr = ri + dr; if (rr < 0 || rr >= NRB) continue; const v = hSkSur[kk * NRB + rr]; if (v > h && v < ymax) h = v; } return h; };
   // przekrój (r, y) ściągacza: brzeg na koszulce → zewnętrzna ściana → zawinięty brzeg → wewnętrzna ściana (przy skórze)
   const przekroj = (k: number): [number, number, number][] => {
     const rb = Math.max(rB[k], rS[k] + luz), yb = yB[k], rn = rS[k] + luz, yt = yT[k], rk = Math.max(rb, rKosz[k]);
@@ -106,11 +114,20 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     const yg = Math.max(yt, ym + 0.004);
     void rm; const zew: [number, number, number][] = [];
     for (let i = 0; i < ZEWN; i++) { const t = i / (ZEWN - 1), r = rb + 0.0028 + (rn + grubosc - rb - 0.0028) * t, yb0 = Math.min(yb, yBw[k] + 0.002), y0 = (yb0 + 0.0015) + (yg - 0.003 - yb0 - 0.0015) * t;
-      const h = wysSkory(k, r, yg + 0.002), hk = wysKosz(k, r), pow = Math.max(hk + 0.0018, h + 0.0025), ws = Math.max(0, Math.min(1, (t - 0.55) / 0.45)); // ws: 0 = na materiale, 1 = ściągacz przy szyi
+      const h = kd ? wysSkoryS(k, r, yg + 0.002) : wysSkory(k, r, yg + 0.002), hk = wysKosz(k, r), pow = Math.max(hk + 0.0018, h + 0.0025), ws = Math.max(0, Math.min(1, (t - 0.55) / 0.45)); // ws: 0 = na materiale, 1 = ściągacz przy szyi
       const yz = ws <= 0 ? pow : Math.max(pow, pow + (yg - 0.003 - pow) * (ws * ws * (3 - 2 * ws)));
+      if (kd) { const yl = y0 + (yg - 0.003 - y0) * t; // skóra z SUROWEJ mapy (wygładzona po obwodzie ±15° zawyżała bark przy krzywej dekoltu → półka i fałda)
+        zew.push([r, Math.min(yg + 0.0008, Math.max(yl, h + 0.0025)), 0.1 + 0.72 * t]); continue; } // 2.1.18: dekolt pod szyją — prosty stożek ściągacza od szwu do szyi (bez mapy wysokości koszulki: zero schodków między rzędami)
       zew.push([r, Math.min(yg + 0.0008, Math.max(t === 0 ? y0 : yz, t === 1 ? h + 0.0015 : -1, pow)), 0.1 + 0.72 * t]); }
+    if (kd) { // 2.1.18: ściana ściągacza = GÓRNA OTOCZKA wypukła punktów (r, y) — skóra barku pod stożkiem podnosi ścianę gładko, bez wklęsłej fałdy/zagięcia
+      const H: number[] = []; const cr = (o: number, a: number, b: number) => (zew[a][0] - zew[o][0]) * (zew[b][1] - zew[o][1]) - (zew[a][1] - zew[o][1]) * (zew[b][0] - zew[o][0]);
+      for (let i = 0; i < zew.length; i++) { while (H.length >= 2 && cr(H[H.length - 2], H[H.length - 1], i) <= 0) H.pop(); H.push(i); }
+      for (let h2 = 0; h2 < H.length - 1; h2++) { const a = zew[H[h2]], b = zew[H[h2 + 1]]; for (let i = H[h2] + 1; i < H[h2 + 1]; i++) { const u = (zew[i][0] - a[0]) / (b[0] - a[0] || 1); zew[i][1] = Math.max(zew[i][1], a[1] + (b[1] - a[1]) * u); } }
+      const yMin = zew.map((q) => q[1]); for (let it = 0; it < 4; it++) { const yp = zew.map((q) => q[1]); for (let i = 1; i < zew.length - 1; i++) zew[i][1] = Math.max(yMin[i] - 0.0006, (yp[i - 1] + 2 * yp[i] + yp[i + 1]) / 4); } } // łagodny łuk otoczki (bez krawędzi-fałdy wzdłuż obwodu)
     const yd0 = Math.min(yb - 0.004, yBmin[k] - 0.003), rd0 = yd0 < yb - 0.0045 ? Math.min(rb + 0.006, Math.max(Math.min(rk + 0.0022, rb + 0.0045), rKoszL[k] + 0.0016)) : Math.min(rk + 0.0022, rb + 0.0045);
-    return [[rd0, yd0, 0], ...zew, [rn + grubosc * 0.55, Math.max(yg, zew[ZEWN - 1][1] + 0.002) + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
+    const pr0: [number, number, number][] = [[rd0, yd0, 0], ...zew, [rn + grubosc * 0.55, Math.max(yg, zew[ZEWN - 1][1] + 0.002) + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
+    if (kd) { const y0s = pr0.map((q) => q[1]); for (let it = 0; it < 3; it++) { const kp = pr0.map((q) => [q[0], q[1]]); for (let i = 1; i <= 2; i++) { pr0[i][0] = (kp[i - 1][0] + 2 * kp[i][0] + kp[i + 1][0]) / 4; pr0[i][1] = Math.max(y0s[i] - 0.0008, (kp[i - 1][1] + 2 * kp[i][1] + kp[i + 1][1]) / 4); } } } // szew → ściana bez załamania (linia-fałda nad szwem)
+    return pr0;
   };
   // profile wygładzone wokół szyi (wysokości): maksimum w oknie ±4 kierunków, potem średnia — górny brzeg równy (bez „piły”),
   // a nigdzie nie niżej niż wymaga skóra pod spodem
@@ -122,11 +139,20 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     for (let i = 1; i < n2; i++) { const r = pr[i][0]; let y = pr[i][1]; for (let h = 0; h + 1 < H.length; h++) if (r >= H[h][0] && r <= H[h + 1][0]) { const t = (r - H[h][0]) / Math.max(1e-9, H[h + 1][0] - H[h][0]); y = Math.max(y, H[h][1] + (H[h + 1][1] - H[h][1]) * t); } pr[i][1] = y; } }
   // 2.1.18 (koordynator: „poszarpana granica pasów przy kołnierzu”): dolny brzeg ściągacza (szew na koszulce) równy wokół szyi —
   // wysokość i promień rzędów 0–1 wygładzone (średnia ±6 kierunków × 3), promień nigdy pod koszulką (max z pomiarem)
-  for (const j of [0, 1]) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]); let v = v0.slice(); for (let it = 0; it < 3; it++) { const kp = v.slice(); v = v.map((_, k) => { let s2 = 0; for (let d = -6; d <= 6; d++) s2 += kp[(k + d + NA) % NA]; return s2 / 13; }); }
+  for (const j of kd ? [] : [0, 1]) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]); let v = v0.slice(); for (let it = 0; it < 3; it++) { const kp = v.slice(); v = v.map((_, k) => { let s2 = 0; for (let d = -6; d <= 6; d++) s2 += kp[(k + d + NA) % NA]; return s2 / 13; }); }
     for (let k = 0; k < NA; k++) PROF[k][j][c] = c === 0 ? Math.max(v[k], v0[k]) : j === 0 ? Math.min(v[k], v0[k]) : v[k]; } // 2.1.18: szew nigdy nad najniższym brzegiem dekoltu
-  for (let j = 1; j < ZEWN + 4; j++) { const okn = j < ZEWN / 2 ? 0 : j < ZEWN ? 2 : 4; // dolne rzędy bez maksimum z sąsiadów (płat na zboczu dekoltu), górny brzeg ±4 (równy)
+  for (let j = 1; j < (kd ? 0 : ZEWN + 4); j++) { const okn = j < ZEWN / 2 ? 0 : j < ZEWN ? 2 : 4; // przy krzywej dekoltu (kd) ściana ściągacza bez maksimum z sąsiadów po rzędach (rzędy podnoszone różnie = fałda wzdłuż obwodu); dolne rzędy bez maksimum z sąsiadów (płat na zboczu dekoltu), górny brzeg ±4 (równy)
     const y0 = PROF.map((p) => p[j][1]), yd = y0.map((_, k) => { let m = -9; for (let d = -okn; d <= okn; d++) m = Math.max(m, y0[(k + d + NA) % NA]); return m; });
     wygladz(yd, 4, 3); for (let k = 0; k < NA; k++) PROF[k][j][1] = Math.max(yd[k], y0[k]); }
+  // 2.1.18 (gracz: „kołnierzyk idealnie prosty, bez schodków i falbanki”): każdy rząd profilu wokół szyi = GŁADKA obwiednia
+  // (wysokość i promień nie niżej / nie bliżej niż pomiar — tkanina nad koszulką i skórą; szew rzędu 0 nie wyżej niż pomiar):
+  // wygładzenie ±6 kierunków, potem lokalny niedobór dodany jako gładka „poduszka” — zero zębów między sąsiednimi kierunkami
+  const obw = (v0: number[], gora: boolean) => { const zn = gora ? 1 : -1, s0 = v0.map((v) => v * zn), s1 = s0.slice(); wygladz(s1, 6, 3);
+    for (let it = 0; it < 3; it++) { const df = s1.map((v, k) => Math.max(0, s0[k] - v)), dm = df.map((_, k) => { let m = 0; for (let d = -5; d <= 5; d++) m = Math.max(m, df[(k + d + NA) % NA]); return m; }); wygladz(dm, 4, 2);
+      for (let k = 0; k < NA; k++) s1[k] += dm[k] * 1.15; }
+    for (let k = 0; k < NA; k++) s1[k] = Math.max(s1[k], s0[k]); return s1.map((v) => v * zn); };
+  if (kd) for (let j = 0; j < ZEWN + 4; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), v = v0.slice(); wygladz(v, 2, 2); for (let k = 0; k < NA; k++) PROF[k][j][c] = c === 1 ? Math.max(v[k], v0[k] - 0.0006) : v[k]; } // krzywa dekoltu: profile już gładkie — tylko lekkie wygładzenie po obwodzie, wszystkie rzędy jednakowo (bez fałdy między rzędami)
+  else for (let j = 0; j <= ZEWN; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), v = obw(v0, !(j === 0 && c === 1)); for (let k = 0; k < NA; k++) PROF[k][j][c] = v0[k] + Math.max(-0.003, Math.min(0.003, v[k] - v0[k])); }
   const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
@@ -136,7 +162,10 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     // (gdy ściana ≤ 2,4 cm) — pionowa ściana przy szyi nie dostaje nadruku pasów („biały płat”), na płaskim barku nadruk jak koszulka
     let jSz = 0; for (let j = 1; j <= ZEWN; j++) { const hk = wysKosz(kk, pr[j][0]); if (hk > 0 && pr[j][1] < hk + 0.004) jSz = j; }
     let zSz = 0; for (let q = jSz; q < ZEWN + 1; q++) zSz += Math.hypot(pr[q + 1][0] - pr[q][0], pr[q + 1][1] - pr[q][1]);
-    const skZeb = zSz <= 0.024 ? Math.max(1, zSz / KOLNIERZ_SZYI.wysokosc) : 1; // szeroki dekolt (stara siatka, > 2,4 cm do szyi): prążek 1,4 cm, reszta w nadruku
+    let zCal = 0; for (let q = 0; q < ZEWN + 1; q++) zCal += Math.hypot(pr[q + 1][0] - pr[q][0], pr[q + 1][1] - pr[q][1]);
+    // 2.1.18 (gracz: „kołnierzyk idealnie prosty i wycięty”): dekolt siatki wyprostowany pod szyję (koszulkaHD.wyprostujDekolt) — ściągacz
+    // na CAŁEJ zewnętrznej ścianie aż do szwu na koszulce (rząd 0, gładka krzywa): dolny brzeg prążka = szew, bez pasa wypełnienia
+    const skZeb = kd || zCal <= 0.03 ? Math.max(1, zCal / (KOLNIERZ_SZYI.wysokosc + 0.0002)) : zSz <= 0.024 ? Math.max(1, zSz / KOLNIERZ_SZYI.wysokosc) : 1; // szeroki dekolt (stara siatka, > 2,4 cm do szyi): prążek 1,4 cm, reszta w nadruku
     for (let j = 0; j < NR; j++) {
       const [r, y, v] = pr[j], x = cx + sx * r, z = cz + sz * r; poz.push(x, y, z); uv.push(k / NA, v); rzx.push(cx + sx * pr[0][0]); // 2.1.18: nadruk wypełnienia z punktu szwu na koszulce — pasy idą prosto w górę od szwu, bez poziomych „płatów” na stromej ścianie przy szyi
       // 2.1.18: ściągacz = górne KOLNIERZ_SZYI.wysokosc (1,4 cm) i strona przy szyi; niżej wypełnienie w nadruku koszulki (pasy do szwu)
@@ -192,9 +221,10 @@ export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, sk
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vKzX; varying float vZeb; varying vec3 vKzP; varying vec3 vKzN; uniform sampler2D uKzTex; uniform vec3 uKzRzut; uniform float uKzMa; uniform vec3 uKzKol;")
       .replace("#include <color_fragment>", `#include <color_fragment>
 { vec3 wyp = uKzKol;
-  if (uKzMa > 0.5) { vec2 uP = clamp(vec2((vKzX - uKzRzut.x) / uKzRzut.z, (uKzRzut.y - vKzP.y) / uKzRzut.z), 0.002, 0.998), uT = clamp(vec2((-vKzX - uKzRzut.x) / uKzRzut.z, (uKzRzut.y - vKzP.y) / uKzRzut.z), 0.002, 0.998);
+  if (uKzMa > 0.5) { vec2 uP = clamp(vec2((vKzP.x - uKzRzut.x) / uKzRzut.z, (uKzRzut.y - vKzP.y) / uKzRzut.z), 0.002, 0.998), uT = clamp(vec2((-vKzP.x - uKzRzut.x) / uKzRzut.z, (uKzRzut.y - vKzP.y) / uKzRzut.z), 0.002, 0.998);
     vec3 cP = texture2D(uKzTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uKzTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb; wyp = mix(cT, cP, smoothstep(-0.3, 0.3, normalize(vKzN).z * 1.4 + (vKzP.z - 0.02) * 3.0)); } // ten sam rzut co koszulka (pilkarzModel)
-  diffuseColor.rgb = mix(wyp, diffuseColor.rgb, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0006).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0006).toFixed(4)}, vZeb)); }`)
+  wyp *= mix(0.72, 1.0, smoothstep(${(KOLNIERZ_SZYI.wysokosc + 0.0004).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0028).toFixed(4)}, vZeb)); // 2.1.18: cień szwu 2–3 mm pod ściągaczem
+  diffuseColor.rgb = mix(wyp, diffuseColor.rgb, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0003).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0003).toFixed(4)}, vZeb)); }`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(0.5, roughnessFactor, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0006).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0006).toFixed(4)}, vZeb)); // wypełnienie = poliester koszulki (satyna 0,45–0,55)`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
