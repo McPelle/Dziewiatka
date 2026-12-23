@@ -1,0 +1,62 @@
+// 2.1.22 (sesja 2): powrót do menu startowego przy przeglądaniu klubu i zawodników — odtworzenie i test regresji.
+//  1) „wstecz” (gest od krawędzi w Safari / przycisk Androida = history.back) ×2 z kariery: wcześniej menu startowe, teraz pytanie;
+//  2) N kroków przeglądania (Tabela → klub → kadra → profil zawodnika, pinch-zoom CDP, przewijanie, „wstecz”) — 0 resetów,
+//     pamięć JS i konteksty WebGL co 20 kroków;
+//  3) przeładowanie strony przy otwartym podglądzie klubu → po starcie to samo okno.
+// NODE_PATH=$(npm root -g) DZ_URL=http://localhost:8765/ DZ_PROFIL=se2|xr|pro DZ_KROKI=200 node stabilnosc.js <katalog>
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const W = require('./wspolne'); const ms = require('./men_start'); const { PROFILE } = require('./lib');
+(async () => {
+  const kat = process.argv[2]; fs.mkdirSync(kat, { recursive: true }); const URL = process.env.DZ_URL || 'http://localhost:8765/';
+  const PR = PROFILE[process.env.DZ_PROFIL || 'pro'] || PROFILE.pro; const N = Number(process.env.DZ_KROKI || 200);
+  const b = await chromium.launch({ args: ['--disable-dev-shm-usage', '--enable-precise-memory-info'] });
+  const ctx = await b.newContext({ viewport: { width: PR.w, height: PR.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pl-PL', serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); } catch {} });
+  const p = await ctx.newPage(); const bledy = []; p.on('pageerror', (e) => bledy.push(e.message.slice(0, 200)));
+  const T = { p, zrzut: async () => {}, klik: async (re, o = {}) => { const l = p.getByText(re).nth(o.nth ?? 0); await l.waitFor({ state: 'visible', timeout: 15000 }); await l.click(); await p.waitForTimeout(500); } };
+  const goto = p.goto.bind(p); p.goto = (u, o) => goto(URL, o);
+  await ms(T, () => {}); await p.waitForTimeout(1500); await W.nakladki(T);
+  const cdp = await ctx.newCDPSession(p); if (PR.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: PR.cpu });
+  await p.evaluate(() => { window.__dzZnacznik = 1; });
+  const wMenu = async () => (await p.getByText('Nowa kariera', { exact: true }).first().isVisible().catch(() => false)) && !(await p.getByText(/^Klub$/).last().isVisible().catch(() => false));
+  const przeladowano = async () => !(await p.evaluate(() => window.__dzZnacznik === 1).catch(() => false));
+  const miara = async () => p.evaluate(() => ({ heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, plotna: document.getElementsByTagName('canvas').length, webgl: window.__dzWebgl?.diag?.zywe ?? null, wezly: document.getElementsByTagName('*').length }));
+  // 1) wstecz ×2
+  await p.goBack().catch(() => {}); await p.waitForTimeout(700); await p.goBack().catch(() => {}); await p.waitForTimeout(900);
+  const pytanie = await p.getByText(/Wyjść do menu głównego\?/).first().isVisible().catch(() => false);
+  const menu1 = await wMenu(); console.log('wstecz ×2 z kariery → menu startowe:', menu1, '· pytanie o wyjście:', pytanie);
+  if (pytanie) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); const anuluj = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await anuluj.isVisible().catch(() => false)) await anuluj.click().catch(() => {}); await p.waitForTimeout(500); }
+  // 2) pętla przeglądania
+  const los = (n) => Math.floor(Math.random() * n);
+  const miary = [await miara()]; let resety = 0, przelad = 0;
+  for (let i = 0; i < N; i++) {
+    const r = i % 7;
+    try {
+      if (r === 0) { await p.getByText('Tabela', { exact: true }).last().click({ timeout: 3000 }); await p.waitForTimeout(400); }
+      else if (r === 1) { const w = p.getByLabel(/^\d+\. .+ pkt$/); const n = await w.count(); if (n) { await w.nth(los(n)).click({ timeout: 3000 }); await p.waitForTimeout(700); } }
+      else if (r === 2) { await p.mouse.wheel(0, 400 + los(800)); await p.waitForTimeout(250); }
+      else if (r === 3) { const z = p.getByLabel(/^Zawodnik /); const n = await z.count(); if (n) { await z.nth(los(n)).scrollIntoViewIfNeeded().catch(() => {}); await z.nth(los(n)).click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(700); } }
+      else if (r === 4) { await cdp.send('Input.synthesizePinchGesture', { x: PR.w / 2, y: PR.h / 2, scaleFactor: i % 2 ? 1.6 : 0.7, relativeSpeed: 800, gestureSourceType: 'touch' }).catch(() => {}); await p.waitForTimeout(300); await p.touchscreen.tap(20 + los(PR.w - 40), 120 + los(PR.h - 240)).catch(() => {}); await p.waitForTimeout(300); }
+      else if (r === 5) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      else { await p.goBack().catch(() => {}); await p.waitForTimeout(500); const anuluj = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await anuluj.isVisible().catch(() => false)) await anuluj.click().catch(() => {}); }
+    } catch { /* element zniknął — następny krok */ }
+    if (await przeladowano()) { przelad++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
+    if (await wMenu()) { resety++; await p.screenshot({ path: path.join(kat, `reset_${i}.png`) }); await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
+    if (i % 20 === 19) miary.push(await miara());
+  }
+  console.log(`pętla ${N} kroków (${process.env.DZ_PROFIL || 'pro'}): resety do menu ${resety}, przeładowania ${przelad}`);
+  console.log('miary (co 20 kroków):', JSON.stringify(miary.map((m) => [m.heap, m.plotna, m.webgl])));
+  // 3) przeładowanie przy otwartym klubie → to samo okno
+  for (let i = 0; i < 4; i++) { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300); const anuluj = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await anuluj.isVisible().catch(() => false)) await anuluj.click().catch(() => {}); }
+  await p.getByText('Tabela', { exact: true }).last().click().catch(() => {}); await p.waitForTimeout(600);
+  const w = p.getByLabel(/^\d+\. .+ pkt$/); const nazwa = ((await w.nth(2).getAttribute('aria-label').catch(() => '')) || '').replace(/^\d+\. /, '').replace(/, \d+ pkt$/, '');
+  await w.nth(2).click().catch(() => {}); await p.waitForTimeout(1500);
+  console.log('przed przeładowaniem okno klubu otwarte:', await p.getByText('Kadra (', { exact: false }).first().isVisible().catch(() => false));
+  await p.reload(); const t0 = Date.now();
+  const wrocil = await p.getByText('Kadra (', { exact: false }).first().waitFor({ state: 'visible', timeout: 40000 }).then(() => true, () => false);
+  console.log('okno po przeładowaniu po', Date.now() - t0, 'ms');
+  await p.screenshot({ path: path.join(kat, 'po_przeladowaniu.png') });
+  console.log('przeładowanie przy otwartym klubie', JSON.stringify(nazwa), '→ to samo okno:', wrocil, '· menu:', await wMenu());
+  console.log('skrzynka:', JSON.stringify(await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('dz_skrzynka') || 'null'); } catch { return null; } })).slice(0, 300));
+  console.log('BŁĘDY JS:', bledy.slice(0, 5)); await b.close();
+})();

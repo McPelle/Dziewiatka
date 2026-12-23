@@ -24,6 +24,8 @@ export type Probka = {
   webgl?: { zywe: number; utworzone: number; zwolnione: number; limit: number };
   /** ile scen 3D (konferencji/rozmów) otwarto w tej sesji */ sceny?: number;
   koniec?: KoniecSesji; koniecT?: number;
+  /** 2.1.22: ostatni błąd JS (window.onerror / odrzucona obietnica / granica błędu ekranu) */ blad?: { t: number; zrodlo: string; tekst: string };
+  /** 2.1.22: utracone konteksty WebGL (webglcontextlost) i kroki „wstecz” z Pulpitu (pytanie o wyjście do menu) */ utraconeWebgl?: number; wsteczDoMenu?: number;
 };
 export type Restart = { kiedy: number; przyczyna: "awaria" | "tlo" | "aktualizacja" | "zamkniecie" | "naprawa"; opis: string; nieoczekiwany: boolean; poprzednia: Probka; poSekundach: number };
 
@@ -59,8 +61,14 @@ export function probka(): Probka {
     ...(pm ? { heapMB: Math.round(pm.usedJSHeapSize / 1048576), limitMB: Math.round(pm.jsHeapSizeLimit / 1048576) } : {}),
     ...(d ? { webgl: { zywe: d.zywe, utworzone: d.utworzone, zwolnione: d.zwolnionePorzucone + d.zwolnionePonadLimit + d.zwolnioneWTle, limit: d.limit } } : {}),
     ...(koniec ? { koniec, koniecT } : {}),
+    ...(ostatniBlad ? { blad: ostatniBlad } : {}), ...(utraconeWebgl ? { utraconeWebgl } : {}), ...(wsteczDoMenu ? { wsteczDoMenu } : {}),
   };
 }
+let ostatniBlad: Probka["blad"] | undefined, utraconeWebgl = 0, wsteczDoMenu = 0;
+/** 2.1.22: błąd JS do próbki (zostaje na urządzeniu — nic nie jest wysyłane). */
+export function zapiszBlad(zrodlo: string, e: unknown) { ostatniBlad = { t: Date.now(), zrodlo, tekst: String((e as Error)?.stack ?? (e as Error)?.message ?? e).slice(0, 400) }; zapiszProbke(); }
+/** 2.1.22: „wstecz” na Pulpicie (gest Safari, Android) — liczymy, żeby odróżnić wyjście od awarii. */
+export function zapiszWstecz() { wsteczDoMenu++; zapiszProbke(); }
 const zapiszProbke = () => { if (zainstalowano) pisz(KLUCZ, probka()); };
 
 /** Gra wchodzi na ekran (konferencja, rozmowa, mecz…) — `null` zamyka ostatni. Zwraca funkcję zamykającą ten ekran. */
@@ -93,6 +101,10 @@ export function zainstalujCzarnaSkrzynke() {
     zapiszProbke();
   });
   window.addEventListener("pagehide", () => { if (!koniec || koniec === "tlo") { koniec = "zamkniecie"; koniecT = Date.now(); } zapiszProbke(); });
+  // 2.1.22: błędy i utrata kontekstów WebGL do próbki (diagnostyka restartów — dane zostają w localStorage urządzenia)
+  window.addEventListener("error", (e) => zapiszBlad("onerror", (e as ErrorEvent).error ?? (e as ErrorEvent).message));
+  window.addEventListener("unhandledrejection", (e) => zapiszBlad("obietnica", (e as PromiseRejectionEvent).reason));
+  document.addEventListener("webglcontextlost", () => { utraconeWebgl++; zapiszProbke(); }, true);
   window.addEventListener("pageshow", (e) => { if ((e as PageTransitionEvent).persisted && koniec === "zamkniecie") { koniec = undefined; zapiszProbke(); } });
   (window as unknown as { __dzSkrzynka?: unknown }).__dzSkrzynka = { ostatniRestart, historiaRestartow, probka, przeladowanie: oznaczPrzeladowanie, oznaczEkran, zajety: () => ekrany.length > 0 };
 }
