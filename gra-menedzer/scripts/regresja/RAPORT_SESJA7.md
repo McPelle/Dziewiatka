@@ -243,3 +243,8 @@ Arkusz: `zrzuty_sesja7/kontrola_G7_wzorzec_vs_gra.jpg` (lewa — klatki Gra B N,
 - Było: dzień pasy 7,0% (N1/N5 8,7–11%), noc 9,1%; L dzień 0,51 / nasycenie 0,73, noc 0,48 / 0,65 (N4 0,65 — trafione).
 - Jest: połysk pasów ×1,36 (poziom 1: 0,19), nocny mnożnik połysku zdjęty (światło nocne sesji 4 daje kontrast sam): dzień 9,5%, noc 9,4%; L dzień 0,52, noc 0,48. Połysk zależy od kąta kamery (shader połysku murawy).
 - Zrzut: `zrzuty_sesja7/pasy_koszenia_N5_N4_vs_gra.jpg` (lewo N5/N4, prawo gra W1 dzień/noc). Audyt 3D OK.
+
+## Trybuny: puste białe krzesełka bez jasnych kropek (uwaga sesji 4)
+
+- Było: białe plastikowe siedziska pustych miejsc górnego pierścienia świeciły w zbliżeniu po golu i powtórce zza bramki.
+- Jest: luminancja liniowa krzesełka najwyżej 0,32 (jasna szarość plastiku w cieniu konstrukcji), górny poziom pod dachem ×0,8; ciemne i nasycone kolory bez zmian. `zrzuty_sesja7/krzeselka_biale_bylo_jest.jpg` (góra — było, dół — jest). Audyt 3D OK.

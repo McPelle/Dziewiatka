@@ -274,6 +274,13 @@ function zacienienie(prz: Przekroj, dach: boolean): (u: number, p: 0 | 1) => num
 /** krzesełka: [x, y, z, rotY, r, g, b, kawałek] × n — kawałek ~30 m trybuny (LOD liczony od jego środka) */
 interface Wyposazenie { dolne: number[]; gorne: number[]; krzD: number[]; krzG: number[]; /** świecące elementy (oprawy w tunelach vomitoriów) */ swiatla: Geo }
 const KAWALEK = 30, KRZ_POLA = 8;
+/** Krzesełko w obrazie TV: białe i bardzo jasne plastikowe siedziska nie świecą (puste krzesła górnego pierścienia dawały
+ *  w zbliżeniu i powtórce jasne kropki — uwaga sesji 4): luminancja liniowa najwyżej 0,32 (jasna szarość plastiku w cieniu); górny poziom (pod dachem, w cieniu
+ *  konstrukcji) dodatkowo ×0,8. Ciemne i nasycone kolory bez zmian. */
+function jasnoscKrzesla(k: THREE.Color, gorny: 0 | 1): number {
+  const L = 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b, MAX = 0.32;
+  return (L > MAX ? MAX / L : 1) * (gorny ? 0.8 : 1);
+}
 function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla: boolean, poreczeLoz: boolean, kawBaza = 0, zac: (u: number, p: 0 | 1) => number = () => 1): Wyposazenie {
   const w: Wyposazenie = { dolne: [], gorne: [], krzD: [], krzG: [], swiatla: new Geo() };
   const m = (u: number) => (s.luk ? s.r0 + u : 1); // metry na jednostkę t przy odległości u od frontu
@@ -359,7 +366,8 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
       const v = s.map(t, mj.u, mj.y + 0.5); (mj.p ? w.gorne : w.dolne).push(v[0], v[1], v[2]);
       if (!krzesla) continue;
       const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k = mj.kol(odcinek(s, t), iMj), z = zac(uk, mj.p);
-      (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * z, k.g * z, k.b * z, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)));
+      const zj = z * jasnoscKrzesla(k, mj.p);
+      (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * zj, k.g * zj, k.b * zj, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)));
     }
   }
   return w;
