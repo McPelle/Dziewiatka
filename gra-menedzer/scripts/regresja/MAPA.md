@@ -771,6 +771,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 27 | Wykresy dotykowe: przebieg sezonu i ryzyko nawrotu urazu — dotknięcie lub przeciągnięcie palcem pokazuje wartość punktu („Kolejka N: X. miejsce”, „Dzień N: ryzyko ×…”), ponowne dotknięcie chowa; bez nowych bibliotek | `parytet-trybow (255)` + `e2e4/przebieg.js` [ręcznie] |
 | 28 | Przegląd ekranów (SE2/Pro): tekst nie mniejszy niż 10 px (wyjątki: grafika TV, mapa, karta, boisko — oznaczone), kontrast AA w Muzeum i na wybranym chipie grafiki, długie nazwiska/role/opisy zawijają się zamiast ucinać (transfery, sztab, album, szatnia, filtr skautów) | `parytet-trybow (256)` + `e2e4/przeglad.js` [ręcznie] |
 | 29 | Głosy A–Z (cz. 1): spis mówiących miejsc generowany z kodu (scripts/glosy/GLOSY_A_Z.md); prezes, sztab, sędzia, kibic, dziennikarz i trener rywala mówią własną barwą z DNA i wiekiem; rozmowa tekstowa (bez 3D) ma „🔊 Odsłuchaj” | `parytet-trybow (257)` [łańcuch] |
+| 30 | Dialogi (cz. 1): odmiana sprawdzona słownikiem Morfeusz 2 (6193 formy świata, 97,1 → 98,4% zgodnych: Cezarego, Wróbla, Olka, Bińka, Soi, Spójni, w Bochni, w Chełmku…); po przyimkach właściwy przypadek (LanguageTool: 129 → 70 uwag w 120 dniach, „z Górnika Łęczna do Sokoła Kleczew”) | `parytet-trybow (258)` + `scripts/jezyk` [ręcznie] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

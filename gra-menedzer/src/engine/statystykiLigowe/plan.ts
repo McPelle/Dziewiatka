@@ -3,6 +3,7 @@
 // gole/asysty/czyste konta, średnia ocen, nowa pozycja (nauka z treningu), słabsza noga (umiejętność „slabN”), waga meczowa,
 // dyscyplina (żółte). Rozliczenie: morale i zaufanie do trenera rosną za dotrzymany plan, spadają za plan nierealny
 // lub zaniedbany (zawodnik bez minut, którymi go „kupiono”). Zapis: tylko klub gracza, jeden obiekt na zawodnika.
+import { osobaP } from "../generatorRozmow/odmiana"; // pkt 47: „od Maksymiliana Soi” (LanguageTool PREP_CASUS)
 import { um } from "../umiejetnosci";
 import { nadwaga } from "../budowaGra";
 import { dataGry } from "../extranet";
@@ -121,7 +122,7 @@ export function przypomnieniePlanow(s: StanGry): string | null {
   const kadra = (s.kluby[s.mojKlub]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean);
   const mlodzi = kadra.filter((z) => z.wiek <= 21 && z.potencjal - z.umiej >= 6).sort((a, b) => b.potencjal - a.potencjal).slice(0, 3);
   if (!mlodzi.length) return null;
-  return `🎯 Asystent: początek sezonu to czas na indywidualne plany rozwoju. Warto zacząć od ${mlodzi.map((z) => `${imieINazwisko(z)} (${z.wiek} l.)`).join(", ")} — cel, minuty, rozliczenie po sezonie (profil zawodnika → Plan rozwoju).`;
+  return `🎯 Asystent: początek sezonu to czas na indywidualne plany rozwoju. Warto zacząć od ${mlodzi.map((z) => `${osobaP(z.imie, z.nazwisko, "D", (z as { plec?: "M" | "K" }).plec ?? "M")} (${z.wiek} l.)`).join(", ")} — cel, minuty, rozliczenie po sezonie (profil zawodnika → Plan rozwoju).`;
 }
 
 /** Podsumowanie planów (kafel w profilu / zestawienie). */

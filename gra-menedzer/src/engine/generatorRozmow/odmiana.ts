@@ -53,7 +53,12 @@ function msMeski(t: string): string | null {
 }
 /** Rdzeń z „ruchomym e” (Marek → Mark-, Wieczorek → Wieczork-, Krawiec → Krawc-). */
 function rdzenRuchome(w: string): string {
-  if (/[^aeiouyąęó]ek$/.test(w) && w.length > 4) return w.slice(0, -2) + "k";
+  // pkt 47 (Morfeusz 2/SGJP): Olek → Olka, Biniek → Bińka, Kosiek → Kośka, Chowaniec → Chowańca, Wróbel → Wróbla, Sopel → Sopla
+  const MIEKKIE: Record<string, string> = { n: "ń", s: "ś", c: "ć", z: "ź" };
+  if (/[nscz]iek$/.test(w) && w.length > 4) return w.slice(0, -4) + MIEKKIE[w[w.length - 4]] + "k";
+  if (/niec$/.test(w) && w.length > 5) return w.slice(0, -4) + "ńc";
+  if (/[bp]el$/.test(w) && w.length > 4) return w.slice(0, -2) + "l";
+  if (/[^aeiouyąęó]ek$/.test(w) && w.length >= 4) return w.slice(0, -2) + "k";
   if (/ieł$/.test(w)) return w.slice(0, -3) + "ł";
   if (/[^i]eł$/.test(w) && w.length > 4) return w.slice(0, -2) + "ł";
   if (/[^i]ec$/.test(w) && w.length > 4) return w.slice(0, -2) + "c";
@@ -68,14 +73,16 @@ function meskiOsobowy(w: string): Formy | null {
   const ms = msMeski(r) ?? (/[bcdfghjklłmnprstvwxzčřšžťďňľ]$/i.test(r) ? "" : null);
   if (ms == null) return null;
   const n = /(k|g)$/.test(r) ? r + "iem" : r + "em";
-  const c = /(ń)$/.test(r) ? r.slice(0, -1) + "niowi" : /ś$/.test(r) ? r.slice(0, -1) + "siowi" : r + "owi";
-  const d = /ń$/.test(r) ? r.slice(0, -1) + "nia" : /ś$/.test(r) ? r.slice(0, -1) + "sia" : /ć$/.test(r) ? r.slice(0, -1) + "cia" : r + "a";
-  const nn = /ń$/.test(r) ? r.slice(0, -1) + "niem" : /ś$/.test(r) ? r.slice(0, -1) + "siem" : /ć$/.test(r) ? r.slice(0, -1) + "ciem" : n;
+  const c = /(ń)$/.test(r) ? r.slice(0, -1) + "niowi" : /ś$/.test(r) ? r.slice(0, -1) + "siowi" : /ź$/.test(r) ? r.slice(0, -1) + "ziowi" : /ć$/.test(r) ? r.slice(0, -1) + "ciowi" : r + "owi";
+  const d = /ń$/.test(r) ? r.slice(0, -1) + "nia" : /ś$/.test(r) ? r.slice(0, -1) + "sia" : /ć$/.test(r) ? r.slice(0, -1) + "cia" : /ź$/.test(r) ? r.slice(0, -1) + "zia" : r + "a";
+  const nn = /ń$/.test(r) ? r.slice(0, -1) + "niem" : /ś$/.test(r) ? r.slice(0, -1) + "siem" : /ć$/.test(r) ? r.slice(0, -1) + "ciem" : /ź$/.test(r) ? r.slice(0, -1) + "ziem" : n;
   return [d, c, d, nn, ms];
 }
 /** Celownik / miejscownik rzeczownika na -a (Anna → Annie, Monika → Monice, Zawisza → Zawiszy). */
 function cmsA(w: string): string | null {
   const t = w.slice(0, -1);
+  if (/(n|c|s|z)ia$/.test(w)) return t; // zmiękczenie zapisane „i”: Bochnia → Bochni, Kania → Kani (Morfeusz 2/SGJP — pkt 47)
+  if (/[aeiouyąęó]ja$/.test(w)) return w.slice(0, -2) + "i"; // Soja → Soi, Zieja → Ziei, Suleja → Sulei (SGJP)
   if (/(ia|ja)$/.test(w)) return w.endsWith("ja") ? t + "i" : t + "i";
   if (/(cz|sz|rz|ż|dż|dz|c|l|j|ń|ś|ć|ź)a$/.test(w)) return t.replace(/ń$/, "ni").replace(/ś$/, "si").replace(/ć$/, "ci").replace(/ź$/, "zi") + (/(l|j)$/.test(t) ? "i" : /[ńśćź]$/.test(t) ? "" : "y");
   if (/ka$/.test(w)) return t.slice(0, -1) + "ce";
@@ -95,6 +102,8 @@ function cmsA(w: string): string | null {
 /** Dopełniacz rzeczownika na -a (Anna → Anny, Monika → Moniki, Maria → Marii). */
 function dopA(w: string): string {
   const t = w.slice(0, -1);
+  if (/(n|c|s|z)ia$/.test(w)) return t; // Bochnia → Bochni, Spójnia → Spójni (nie „Spójnii”)
+  if (/[aeiouyąęó]ja$/.test(w)) return w.slice(0, -2) + "i"; // Soja → Soi (nie „Soji”)
   if (/(ia|ja)$/.test(w)) return t + "i";
   if (/[kg]a$/.test(w)) return t + "i";
   if (/(l|j)a$/.test(w)) return t + "i";
@@ -107,6 +116,9 @@ function rzeczownikA(w: string): Formy | null {
   const t = w.slice(0, -1);
   return [dopA(w), cms, t + "ę", t + "ą", cms];
 }
+
+/** Polskie imiona męskie na -y — odmiana przymiotnikowa (Cezary, Cezarego, Cezaremu, Cezarym); pozostałe na -y to obce (Jeremy'ego). */
+const POLSKIE_NA_Y = new Set(["Cezary", "Ignacy", "Jerzy", "Bonifacy", "Hilary", "Makary", "Walery", "Ksawery", "Teodozy", "Gerwazy", "Protazy"]);
 
 const SLOWO = /^[A-ZŁŚŻŹĆÓĄĘŃČŘŠŽÁÉÍÚ][a-ząćęłńóśźżéáíóúčřšžěůňťďý]+$/;
 
@@ -124,7 +136,9 @@ export function imieP(imie: string, p: Przyp, plec: "M" | "K" = "M"): string | n
     if (p === "W") return w.slice(0, -1) + (/(ia|ja)$/.test(w) ? "o" : "o");
     return f[IDX[p]];
   }
+  if (POLSKIE_NA_Y.has(w)) { const r = w.slice(0, -1); const f: Formy = [r + "ego", r + "emu", r + "ego", r + "ym", r + "ym"]; return p === "W" ? w : f[IDX[p]]; } // Cezary → Cezarego (SGJP)
   if (/y$/.test(w)) { const f: Formy = [w + "'ego", w + "'emu", w + "'ego", w + "m", w + "m"]; return p === "W" ? w : f[IDX[p]]; } // Jeremy'ego, Danny'emu
+  if (/li$/.test(w)) { const r = w.slice(0, -1); const f: Formy = [r + "ego", r + "emu", r + "ego", w + "m", w + "m"]; return p === "W" ? w : f[IDX[p]]; } // Marceli → Marcelego (SGJP)
   if (/i$/.test(w)) { const f: Formy = [w + "ego", w + "emu", w + "ego", w + "m", w + "m"]; return p === "W" ? w : f[IDX[p]]; }
   if (/a$/.test(w)) { const f = rzeczownikA(w); if (!f) return null; return p === "W" ? w : f[IDX[p]]; }
   if (/[eouáéíóú]$/.test(w)) return w; // Dante, Mario, Hugo — nieodmienne w mowie
@@ -304,13 +318,14 @@ export function miastoMs(m: string): string | null {
   if (/(ice|yce)$/.test(m)) return m.slice(0, -1) + "ach";
   if (/ki$/.test(m)) return m.slice(0, -1) + "ach"; // Zielonki → Zielonkach
   if (/ń$/.test(m)) return m.slice(0, -1) + "niu";
+  if (/[bcdfghjklłmnprstwz]ek$/.test(m) && m.length > 5) return m.slice(0, -2) + "ku"; // ruchome e: Chełmek → Chełmku, Bobrek → Bobrku
   if (/(sk|ck|k|g)$/.test(m)) return m + "u";
   if (/(sko|cko|ko)$/.test(m)) return m.slice(0, -1) + "u";
   if (/no$/.test(m)) return m.slice(0, -1) + "ie";
   if (/(cz|sz|rz|ż|dz|j)$/.test(m)) return m + "u";
   if (/(in|yn)$/.test(m)) return m + "ie";
   if (/aw$/.test(m)) return m + "iu";
-  if (/m$/.test(m)) return m + "iu";
+  if (/om$/.test(m)) return m + "iu"; // Bytom → Bytomiu; inne -m (Chełm → Chełmie, Oświęcim → Oświęcimiu) — niepewne
   if (/(owa|ewa|ska|cka|na|ra)$/.test(m)) return null; // przymiotnikowe/niepewne
   if (/a$/.test(m)) return cmsA(m);
   return null;
@@ -337,3 +352,20 @@ export function slownie(n: number, rodzaj: "m" | "z" | "n" = "m"): string {
   if (n === 2 && rodzaj === "z") return "dwie";
   return n >= 0 && n <= 10 ? M[n] : String(n);
 }
+
+/** Pkt 47 (LanguageTool: PREP_CASUS): imię i nazwisko w przypadku („od Maksymiliana Soi”, „zastępuje Piotra Plewnię”); gdy
+ *  odmiana niepewna — mianownik (lepszy niż zła forma). */
+export function osobaP(imie: string, nazwisko: string, p: Przyp, plec: "M" | "K" = "M"): string {
+  if (p === "M") return `${imie} ${nazwisko}`.trim();
+  const a = imieP(imie, p, plec), b = nazwiskoP(nazwisko, p, plec);
+  return a && b ? `${a} ${b}` : `${imie} ${nazwisko}`.trim();
+}
+/** Pełne imię i nazwisko z jednego napisu („Piotr Plewnia”) — płeć z imienia (żeńskie na -a; Kuba, Barnaba — męskie). */
+export function osobaZNapisuP(pelne: string, p: Przyp): string {
+  const [imie, ...r] = pelne.trim().split(/\s+/);
+  if (!r.length) return pelne;
+  const plec = /a$/.test(imie) && !/^(Kuba|Barnaba|Bonawentura|Jarema)$/.test(imie) ? "K" : "M";
+  return osobaP(imie, r.join(" "), p, plec);
+}
+/** Przyimek „z” albo „ze” przed formą (LanguageTool Z_ZE): „ze Śląska”, „ze Stali”, „ze Wisły”, ale „z Sokoła”. */
+export const zZe = (forma: string): string => (/^[SsZzŚśŹźŻżWw][^aeiouyąęóAEIOUYĄĘÓ]/.test(forma) ? "ze" : "z");
