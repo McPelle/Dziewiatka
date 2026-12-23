@@ -10,6 +10,7 @@ export const PACZKI_SWIATA: readonly PaczkaSwiata[] = [
     zrodla: [],
     zmiany: [],
     luki: [
+      "Zmiany trenerów w grudniu 2026 (PKO BP Ekstraklasa, Betclic 1. Liga): sprawdzone 23.12.2026 w serwisach ekstraklasa.org i 1liga.org — brak potwierdzonej zmiany po stanie danych gry (ostatnie: Wieczysta Kraków — J. Zieliński, Korona Kielce — R. Kolendowicz, listopad; Miedź Legnica — D. Kroczek, Arka Gdynia — T. Grzegorczyk, jesień — już w danych).",
       "Transfery zimowe 2026/27 lig zawodowych: okno PZPN 1–25 lutego 2027 jeszcze się nie otworzyło; transfery nie są jeszcze oficjalnie ogłoszone.",
       "Skład lig 2027/28 (awanse i spadki): rozstrzygnie się po ostatnich kolejkach i barażach 2026/27 (maj–czerwiec 2027).",
       "Nazwy lig i sponsorzy tytularni 2027/28: brak komunikatów Ekstraklasy S.A. i PZPN na sezon 2027/28.",

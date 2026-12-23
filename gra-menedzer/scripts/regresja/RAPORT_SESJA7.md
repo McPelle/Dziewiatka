@@ -568,3 +568,7 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - KONTROLA: `zrzuty_sesja7/aktualizacja_swiata_przed_po.jpg` — scena MeczGrany3D (harness lokalnie), u góry tablica LED,
   u dołu bandy: przed „PKO BP EKSTRAKLASA · 2. KOLEJKA”, po przełomie „TEST EKSTRAKLASA · 2. KOLEJKA”. Zawodnik po transferze
   w kadrze meczu — sprawdzony testem (w tym przebiegu harnessu nie wyszedł w jedenastce, więc bez ujęcia z podpisem).
+- Zmiany, które już zaszły od stanu danych (koordynator 23.12): trenerzy PKO BP Ekstraklasy i Betclic 1. Ligi w grudniu 2026 —
+  sprawdzone raz w oficjalnych serwisach (ekstraklasa.org, 1liga.org; wyszukiwanie ograniczone do tych domen, bez obchodzenia
+  blokad): brak potwierdzonej zmiany po stanie danych gry; ostatnie zmiany (listopad: Wieczysta — J. Zieliński, Korona —
+  R. Kolendowicz; jesień: Miedź — D. Kroczek, Arka — T. Grzegorczyk) są już w `data/trenerzy.ts`. Paczka 1 bez zmian; wpis w lukach.
