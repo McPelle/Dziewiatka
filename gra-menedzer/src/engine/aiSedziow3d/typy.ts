@@ -73,6 +73,8 @@ export interface MigawkaSedziow {
   /** futsal i plaża: chwila, od której drużyna jest gotowa do wznowienia (start odliczania 4 s); bramkarz z piłką na własnej połowie;
    *  drużyna grająca z lotnym bramkarzem; faule akumulowane po bieżącym faulu (z silnika) */
   gotowyOd?: number; bramkarzZPilka?: { od: number; sd: Strona };
+  /** 11-os.: celowe opóźnianie wznowienia (silnik: odliczanie5s, Przepis 15.2 / 16.2) — od kiedy sędzia odlicza 5 s */
+  opoznienie?: { od: number; rodzaj: "wrzut" | "odBramki" };
   lotnyBramkarz?: Strona; faulAkumulowany?: { t: number; sd: Strona; ile: number };
   czasDlaDruzyny?: { t: number; sd: Strona };
   /** „pelny” — czas rzeczywisty; „skrot” — skrócone przerwy (rdzeń sesji 4, TrybCzasu) */
@@ -89,6 +91,9 @@ export type KlipSedziego =
   | "asystentChoragiewka" | "asystentSpalony" | "asystentWrzut" | "asystentRozny" | "asystentOdBramki" | "asystentZmiana"
   | "asystentKarny" | "asystentFaul"
   | "technicznyTablica"
+  /** IFAB Przepis 12.3 (bramkarz z piłką w rękach: ostatnie 5 z 8 s) i 15.2 / 16.2 (celowe opóźnianie wrzutu i rzutu od bramki):
+   *  „visually count down … with a raised hand” — uniesiona ręka, palce 5 → 1 (`licznik`) */
+  | "sedziaOdliczanie"
   /** futsal i plaża (Przepisy Gry w Futsal FIFA 2025/26 i w Piłkę Plażową 2024/25 — sygnały): odliczanie 4 s, piąty faul
    *  akumulowany, czas (time-out), faul akumulowany po korzyści, sygnał dźwiękowy mierzącego czas */
   | "futsalOdliczanie" | "sedziaPiatyFaul" | "futsalCzas" | "sedziaFaulAkumulowany" | "czasowySygnal";

@@ -3894,6 +3894,12 @@ async function sekcja199SedziowieSygnaly() {
   const k1 = przy(20.5, [sp], zKl); 
   ok(!I(k1, "A1")?.gest && I(przy(20.35, [sp], zKl), "S")?.gwizdek != null, "asystent klubowy nie sygnalizuje spalonego — decyduje sam sędzia (Postanowienia PZPN art. 6 pkt 10)");
   ok(SG.stronaSpalonego(30, 1, 68) === "blizsza" && SG.stronaSpalonego(0, 1, 68) === "srodek" && SG.stronaSpalonego(-30, 1, 68) === "dalsza", "chorągiewka przy spalonym: bliższa / środek / dalsza część boiska (grafika IFAB 2a–2c)");
+  // odliczanie 5 s (IFAB 12.3: bramkarz z piłką w rękach — ostatnie 5 z 8 s; 15.2 / 16.2: celowe opóźnianie — gwizdek i 5 s)
+  { const Sg = (o: ReturnType<typeof SD.decyzjeSedziow>) => o.intencje.find((x) => x.id === "S")?.gest;
+    const b4 = Sg(przy(54, [], zEk, { bramkarzZPilka: { od: 50, sd: 0 } })), b2 = Sg(przy(52, [], zEk, { bramkarzZPilka: { od: 50, sd: 0 } })), b9 = Sg(przy(59, [], zEk, { bramkarzZPilka: { od: 50, sd: 0 } }));
+    const op = przy(51.5, [], zEk, { opoznienie: { od: 50, rodzaj: "wrzut" } }), opS = op.intencje.find((x) => x.id === "S");
+    ok(b4?.klip === "sedziaOdliczanie" && b4.licznik === 4 && b2?.klip !== "sedziaOdliczanie" && b9?.klip !== "sedziaOdliczanie" && opS?.gest?.klip === "sedziaOdliczanie" && opS.gest.licznik === 4 && !opS.gest.zastepczy,
+      "odliczanie 5 s uniesioną ręką (klip studia sedziaOdliczanie): bramkarz z piłką w rękach od 3. do 8. s (IFAB 12.3), celowe opóźnianie wrzutu / rzutu od bramki (15.2 / 16.2)"); }
   // wyjście piłki: asystent tylko po swojej stronie
   const autB = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: 34 } as const, autD = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: -34 } as const;
   ok(I(przy(30.5, [autB]), "A1")?.gest?.klip === "asystentWrzut" && !I(przy(30.5, [autD]), "A1")?.gest && I(przy(30.6, [autD]), "S")?.gest?.klip === "sedziaAut", "wrzut: asystent wskazuje kierunek przy swojej linii; po drugiej stronie sygnalizuje sędzia");
