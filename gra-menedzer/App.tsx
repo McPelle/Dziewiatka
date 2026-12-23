@@ -47,6 +47,10 @@ import { BocznyPasek, ObszarTresci } from "./src/ui/ds/uklad";
 import { ObszarZChowanymPaskiem } from "./src/ui/ds/chowanyPasek";
 import { NaglowekKariery, GoraPaska, DolPaska } from "./src/ui/ds/naglowekKariery"; // nagłówek kariery — ten sam w karierze zawodnika
 import { OknaGry, komunikat, potwierdz } from "./src/ui/okna"; // komunikaty w stylu gry (bez systemowych okienek)
+import { zapiszWstecz } from "./src/ui/stabilnosc/czarnaSkrzynka"; // 2.1.22: diagnostyka „wstecz” do menu
+import { oknoDoPrzywrocenia, zapomnijOkna } from "./src/ui/stabilnosc/oknoPrzywrocenia"; // 2.1.22: powrót do otwartego okna po restarcie
+import { WidokKlubu } from "./src/ui/WidokKlubu";
+import { ProfilZawodnika } from "./src/ui/ProfilZawodnika";
 import { PasekDolny } from "./src/ui/ds/pasekDolny"; // dolny pasek nawigacji — ten sam w karierze zawodnika
 import { MENU_MENEDZERA, KLUCZ_IKONY_MENEDZERA, type ZakMenedzera } from "./src/ui/ds/menuKariery";
 import { ToastAktualizacji } from "./src/ui/wersja"; // „Zaktualizowano do wersji X — co nowego” (raz po łatce)
@@ -124,6 +128,8 @@ function AppGry() {
   // 2.0.0: wznowienie kariery zawodnika (osobny autozapis) — kariera menedżera wczytuje się wtedy w tle tylko dla menu
   const wznowKZ = wznowW?.zakladka === ZAKLADKA_KZ;
   const wznow = wznowKZ ? null : wznowW;
+  // 2.1.22 (sesja 2): po restarcie strony — to samo okno co przed nim (podgląd klubu / profil zawodnika), tylko kariera menedżera
+  const [oknoPrzywr, setOknoPrzywr] = useState(() => { const w = Platform.OS === "web" ? oknoDoPrzywrocenia() : null; return wznowW && !wznowKZ ? w : null; });
   const [stanKZ, setStanKZ] = useState<StanGry | null>(null);
   const [czekaKZ, setCzekaKZ] = useState(wznowKZ);
   const [, setWersjaKZ] = useState(0);
@@ -231,12 +237,12 @@ function AppGry() {
         zapomnijKariere(); anulujAutozapis(); // świadome wyjście z kariery — następny start pokaże menu; stary stan nie wróci
         await usunZapis(); przejdz(() => { setStan(null); setEkran("nowa"); }, motywGry("Nowa kariera"));
       }, "Zacznij");
-    } else { zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stan, -1)); }
+    } else { zapomnijKariere(); zapomnijOkna(); przejdz(() => setEkran("menu"), motywKariery(stan, -1)); }
   };
   // 2.0.5: były zawodnik obejmuje klub jako trener — ta sama osoba i ten sam świat przechodzą do kariery menedżera
   // (engine/koniecKariery/przejscie.ts); stan od teraz zapisuje się jako kariera menedżera
   const zKZdoTrenera = (s: StanGry) => { anulujAutozapis(); setStanKZ(null); setStan(s); zapisz(s); wejdzDoGry(s); };
-  const zKZdoMenu = () => { if (czekaZapis()) zapiszTeraz(); zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stanKZ, -1)); };
+  const zKZdoMenu = () => { if (czekaZapis()) zapiszTeraz(); zapomnijKariere(); zapomnijOkna(); przejdz(() => setEkran("menu"), motywKariery(stanKZ, -1)); };
 
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
   const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : ekran === "zawodnik" && stanKZ ? stanKZ.kluby[stanKZ.mojKlub] ?? null : null;
@@ -253,8 +259,10 @@ function AppGry() {
   useEffect(() => {
     if (ekran === "menu") { ustawPodstaweWstecz(null, false); return; }
     ustawPodstaweWstecz(() => {
-      if (ekran === "gra") { if (zakladka !== "pulpit") naZakladke("pulpit"); else doMenu(); return true; }
-      if (ekran === "zawodnik") { zKZdoMenu(); return true; }
+      // 2.1.22 (sesja 2): „wstecz” na Pulpicie (gest od krawędzi w Safari, przycisk Androida, Esc) NIE wyrzuca już do menu startowego
+      // — dwa przypadkowe gesty przy przewijaniu list zawodników kończyły karierę na ekranie „Wczytaj / Nowa / Kontynuuj”. Pytamy.
+      if (ekran === "gra") { if (zakladka !== "pulpit") naZakladke("pulpit"); else { zapiszWstecz(); potwierdz("Wyjść do menu głównego? Kariera jest zapisana.", () => doMenu(), "Wyjdź"); } return true; }
+      if (ekran === "zawodnik") { zapiszWstecz(); potwierdz("Wyjść do menu głównego? Kariera jest zapisana.", () => zKZdoMenu(), "Wyjdź"); return true; }
       doEkranu("menu", "Menu", -1); return true;
     }, true);
   });
@@ -283,6 +291,9 @@ function AppGry() {
       <ToastAktualizacji />
       {rozgrzewka ? <EkranRozgrzewki s={rozgrzewka.s} ids={rozgrzewka.ids} kiedy="kariera" opis="Przygotowuję karierę…" onGotowe={() => { const d = rozgrzewka.dalej; setRozgrzewka(null); d(); }} /> : null}
       <OknaGry />
+      {oknoPrzywr && stan && ekran === "gra" && !czekaNaZapis ? (oknoPrzywr.typ === "klub"
+        ? <WidokKlubu s={stan} klubId={stan.kluby[oknoPrzywr.id] ? oknoPrzywr.id : null} onClose={() => setOknoPrzywr(null)} odswiez={odswiez} />
+        : <ProfilZawodnika s={stan} zawodnikId={stan.zawodnicy[oknoPrzywr.id] ? oknoPrzywr.id : null} onClose={() => setOknoPrzywr(null)} odswiez={odswiez} />) : null}
       {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")}
         metaKZ={metaMenuZawodnika()} naKontynuujKZ={kontynuujKZ} naNowyZawodnik={nowyZawodnik} naWczytajKZ={() => doEkranu("wczytajZawodnik", "Wczytaj zawodnika")} />}
       {/* ekrany spoza kariery na szerokim ekranie: wyśrodkowany panel (formularze i listy nie rozciągają się na 1920 px) */}

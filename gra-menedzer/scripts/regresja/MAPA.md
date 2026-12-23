@@ -760,6 +760,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 16 | P87: termin meczu z nadawcą TV (art. 16 ust. 3 Regulaminu 1.–3. Ligi; Ekstraklasa SA) w kalendarzu, godzinie i frekwencji; P86: popyt na bilety wg meczu i prognoza na ekranie biletów | `parytet-trybow (243)` + `e2e4/bilety.js` [łańcuch] |
 | 17 | P84: prawa medialne wg ESA 2026/27 (jedno źródło: rozliczenie, budżet, przepisy, Finanse); P88: kredyt, pożyczka podporządkowana właściciela, faktoring TV, kapitał własny netto w licencji (pkt 12.3) | `parytet-trybow (244)` + `e2e4/finanse.js` [łańcuch] |
 | 18 | P91: dotacja celowa gminy (ustawa o sporcie art. 27–28) z rozliczeniem i zwrotem (finanse publiczne art. 252); P81: ulga sponsoringowa (CIT art. 18ee) w ofertach sponsorów | `parytet-trybow (245)` + `e2e4/finanse.js` [łańcuch] |
+| 19 | Przeglądanie klubu i zawodników bez wyrzucania do menu startowego: „wstecz” pyta, restart wraca do tego samego okna, czarna skrzynka z błędami | `parytet-trybow (246)` + `e2e4/stabilnosc.js` (200 kroków × SE2/XR/Pro) [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

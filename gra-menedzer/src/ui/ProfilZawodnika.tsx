@@ -17,7 +17,8 @@ import { narzOsoby, imieINazwisko, dopKlubu, zKlubu } from "../engine/odmiana";
 import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { oknoOtwarte } from "./stabilnosc/oknoPrzywrocenia";
 import { Pressable, Text, View } from "react-native";
 import { liczba, dec, zl, sezonTxt, ovrInt } from "./format";
 import { potwierdz } from "./okna";
@@ -278,6 +279,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
   const [edycja, setEdycja] = useState(false);
   const [numerOkno, setNumerOkno] = useState(false);
   const [rozmowa, setRozmowa] = useState(false);
+  useEffect(() => (zawodnikId && z ? oknoOtwarte("zawodnik", zawodnikId) : undefined), [zawodnikId]); // eslint-disable-line react-hooks/exhaustive-deps -- 2.1.22: po restarcie strony wracamy do profilu
   const widoczny = !!z;
   const mojKlubowicz = z?.klubId === s.mojKlub;
   const moraleKolor = !z ? K.tekst : z.morale > 65 ? K.zielony : z.morale > 35 ? K.akcent : K.czerwony;

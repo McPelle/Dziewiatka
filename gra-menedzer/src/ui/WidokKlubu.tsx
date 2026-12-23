@@ -9,7 +9,8 @@ import { Extranet } from "./Extranet";
 import { Ikona, TekstZIkona } from "./Ikona";
 import { budowyKlubu, oglosPrzetarg, opisUtrudnien, trwaBudowa } from "../engine/budowy";
 import { PrzetargPanel, TrwajaceBudowy } from "./Budowy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { oknoOtwarte } from "./stabilnosc/oknoPrzywrocenia";
 import { ListaTrybun, ProjektTrybunyModal } from "./ProjektTrybuny";
 import { OPIS_STANDARDU, STANDARD_MN } from "../engine/projektTrybuny";
 import { HistoriaTransferow } from "./HistoriaTransferow";
@@ -81,6 +82,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
   const [profil, setProfil] = useState<string | null>(null); // podgląd zawodnika (pełne dane, kariera, oferta) — gdy wywołujący nie obsługuje sam
   const [, setT] = useState(0);
   const odsw = () => { odswiez(); setT((x) => x + 1); };
+  useEffect(() => (klubId ? oknoOtwarte("klub", klubId) : undefined), [klubId]); // 2.1.22: po restarcie strony wracamy do tego okna
   const klub = klubId ? s.kluby[klubId] : undefined;
   const moj = klubId === s.mojKlub;
   const real = klub ? STADIONY[klub.nazwa] : undefined;
@@ -389,7 +391,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
 
               <Text style={[st.naglowek, { marginTop: 18 }]}>Kadra ({kadra.length})</Text>
               {kadra.map((z) => (
-                <Pressable key={z.id} onPress={() => (onZawodnik ? onZawodnik(z.id) : setProfil(z.id))} accessibilityRole="button" style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }]}>
+                <Pressable key={z.id} onPress={() => (onZawodnik ? onZawodnik(z.id) : setProfil(z.id))} accessibilityRole="button" accessibilityLabel={`Zawodnik ${z.imie} ${z.nazwisko}`} style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }]}>
                   <Text style={{ color: KOLOR_POZ[z.poz], width: 30, fontWeight: "700", fontSize: 12 }}>{z.poz}</Text>
                   <Text style={{ width: 28, color: K.szary }}>{z.numer || ""}</Text>
                   <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
