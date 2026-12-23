@@ -3,8 +3,8 @@
 // (bez sortowania przezroczystości — tanio na iPhonie). Krótkie fryzury zostają malowane na „czapce” modelu.
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
-import { daneGlowy, kartyOsoby, kluczKart, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
-import { siatkaOpaskiGlowy, stylObjetosciowy } from "./karty";
+import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
+import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 
 export const LOD_SCENY = 0.35;
@@ -38,11 +38,43 @@ export function teksturaWlosowModelu(): THREE.Texture | null {
   const t = new THREE.CanvasTexture(z.image as HTMLCanvasElement); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   texModelu = t; return t;
 }
-/** Siatka kart włosów dla modelu (null — fryzura malowana). Geometria współdzielona (pamięć), materiał własny — do zwolnienia. */
-export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color): THREE.Mesh | null {
+const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
+/** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy
+ *  i czapka włosów (korzenie, mapa promieni czaszki) + barki koszulki (mapa wysokości ramion). Karty rosną z prawdziwej czaszki
+ *  4K — bez pasm wiszących w powietrzu, wchodzących w twarz i ucho (dawniej: głowa portretu dopasowana tylko oczami). */
+export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE.Mesh): GlowaKart | null {
+  const z = glowy4k.get(skora.geometry); if (z) return z;
+  const pos: number[] = [], nor: number[] = [], ind: number[] = [];
+  for (const m of [czapka, skora, kosz]) {
+    if (!m) continue; const P = m.geometry.getAttribute("position"), N = m.geometry.getAttribute("normal"), I = m.geometry.getIndex(); if (!P || !N || !I) continue;
+    const baza = pos.length / 3, mapa = new Map<number, number>();
+    for (let t = 0; t < I.count; t += 3) {
+      const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2), yc = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
+      if ((yc - DOPAS_T.y) * DOPAS_S < -0.26) continue; // tylko głowa, szyja i barki
+      for (const v of [a, b, c]) { let k = mapa.get(v); if (k === undefined) { k = baza + mapa.size; mapa.set(v, k);
+        pos.push((P.getX(v) - DOPAS_T.x) * DOPAS_S, (P.getY(v) - DOPAS_T.y) * DOPAS_S, (P.getZ(v) - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
+    }
+  }
+  if (!ind.length || pos.length / 3 > 65535) return null;
+  const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length };
+  glowy4k.set(skora.geometry, g); return g;
+}
+const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
+function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {
+  if (!jestStylemKart(p.fryzura3d)) return null;
+  const k = kluczKart(p, lod) + "|4k"; const z = pamiec4k.get(k); if (z) return z;
+  const dlug = p.fryzura >= 10 ? 1 : p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : 1; // jak twarz3d.kartyOsoby
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod, opaska: p.opaska > 0 });
+  pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
+  return w;
+}
+
+/** Siatka kart włosów dla modelu (null — fryzura malowana). Geometria współdzielona (pamięć), materiał własny — do zwolnienia.
+ *  `g4k` — głowa postaci 4K (glowaKart4k): karty na jej czaszce. */
+export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?: GlowaKart | null): THREE.Mesh | null {
   if (!maKartyWScenie(p)) return null;
   const tex = teksturaWlosowModelu(); if (!tex) return null;
-  const geo = geometriaWlosow(p, LOD_SCENY); if (!geo) return null;
+  const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
   // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
   const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.55, metalness: 0,
@@ -54,16 +86,16 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color): THRE
 
 /** Geometria kart włosów osoby w danym poziomie szczegółu (wspólna, w pamięci podręcznej). Zbliżenie twarzy (twarzMeczu) bierze
  *  gęstość portretu (lod 1) — rzadkie, szerokie karty planu sceny z bliska wyglądają jak kolce. */
-export function geometriaWlosow(p: ParametryTwarzy, lod: number): THREE.BufferGeometry | null {
-  const k = kluczKart(p, lod);
+export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): THREE.BufferGeometry | null {
+  const k = kluczKart(p, lod) + (g4k ? "|4k" : "");
   let geo = geometrie.get(k);
   if (!geo) {
-    const w = kartyOsoby(p, lod); if (!w || !w.nV) return null;
+    const w = g4k ? karty4k(p, lod, g4k) : kartyOsoby(p, lod); if (!w || !w.nV) return null;
     geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
     // 2.1.20 (E2): głowa postaci 4K — ucho wyżej i większe niż na głowie portretu: karty z korzeniem przy uchu wisiały w powietrzu
-    // obok małżowiny; trójkąty kart w strefie ucha 4K (układ portretu: środek ±0,077 / −0,011 / −0,080) odrzucone
-    const ix = Array.from(w.idx), B = w.base, wUchu = (i: number) => Math.hypot((Math.abs(B[i * 3]) - 0.077) / 0.026, (B[i * 3 + 1] + 0.011) / 0.05, (B[i * 3 + 2] + 0.08) / 0.036) < 1;
+    // obok małżowiny; trójkąty kart w strefie ucha 4K (układ portretu: środek ±0,077 / −0,011 / −0,080) odrzucone — tylko karty z głowy portretu (karty z czaszki 4K rosną na właściwej głowie)
+    const ix = Array.from(w.idx), B = w.base, wUchu = (i: number) => !g4k && Math.hypot((Math.abs(B[i * 3]) - 0.077) / 0.026, (B[i * 3 + 1] + 0.011) / 0.05, (B[i * 3 + 2] + 0.08) / 0.036) < 1;
     const zost: number[] = []; for (let t = 0; t < ix.length; t += 3) if (!wUchu(ix[t]) && !wUchu(ix[t + 1]) && !wUchu(ix[t + 2])) zost.push(ix[t], ix[t + 1], ix[t + 2]);
     geo.setIndex(new THREE.BufferAttribute(w.nV > 65535 ? Uint32Array.from(zost) : Uint16Array.from(zost), 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)

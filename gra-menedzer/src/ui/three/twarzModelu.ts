@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
-import { DOPAS_S, DOPAS_T, geometriaWlosow, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
+import { DOPAS_S, DOPAS_T, geometriaWlosow, glowaKart4k, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
@@ -370,7 +370,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
   // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce
   root.getObjectByName("wlosyKarty")?.removeFromParent(); // ponowne ustawienie twarzy tego modelu — bez podwójnej fryzury
-  const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p)) : null;
+  let kosz4k: THREE.Mesh | undefined; if (skoraM?.geometry.userData.postac4k) root.traverse((o) => { const m = o as THREE.Mesh; if (!kosz4k && m.isMesh && czesc(m) === "Koszulka") kosz4k = m; });
+  const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k) : null; // 2.1.20: karty na czaszce postaci 4K
+  const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p), g4k) : null;
   kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy); // 2.1.20: poziomy LOD 1/2 — linia włosów i oczy osoby w kolorach wierzchołków
   if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) nowe.push(kartyW.material as THREE.Material);
   if (p.okulary > 0 && !foto) {
@@ -402,7 +404,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   ustaw(baza);
   // twarz żywa: LOD, oczy (mruganie, wzrok), emocje meczowe na skórze — twarzMeczu/twarzZywa.ts
   // zbliżenie (LOD 2): karty włosów w gęstości portretu (rzadkie karty sceny z bliska wyglądają jak kolce); plan średni/ogólny — rzadkie
-  const naLod = kartyW ? (l: number, poprz: number) => { if ((l === 2) === (poprz === 2)) return; const g = geometriaWlosow(p, l === 2 ? 1 : LOD_SCENY); if (g) kartyW.geometry = g; } : undefined;
+  const naLod = kartyW ? (l: number, poprz: number) => { if ((l === 2) === (poprz === 2)) return; const g = geometriaWlosow(p, l === 2 ? 1 : LOD_SCENY, g4k); if (g) kartyW.geometry = g; } : undefined;
   const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod }) : null;
   if (zywa && emocja) zywa.emocja = emocja;
   // mimika w czasie
