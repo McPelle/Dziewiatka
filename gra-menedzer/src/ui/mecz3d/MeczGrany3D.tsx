@@ -295,7 +295,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           const p = sedziowie3d.get(id) ?? dodajSedziego(id), it = od.intencjeSedziow.get(id), vs = Math.hypot(c.v[0], c.v[1]);
           p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
           // gest IFAB (klip studia; brakujący — zastępczy z intencji), bieg bokiem asystenta wzdłuż linii
-          const g = it?.gest, kl = g && od.t >= g.od && od.t <= g.do ? (maKlipStudia(g.klip) ? g.klip : g.zastepczy) : undefined;
+          const g = it?.gest;
+          // spalony: chorągiewka wg części boiska (IFAB): dalsza 45° w górę, środek poziomo, bliższa 45° w dół — klip wariantu, gdy jest
+          const kg = g?.klip === "asystentSpalony" && g.spalony && g.spalony !== "srodek" ? (g.spalony === "blizsza" ? "asystentSpalonyBlizsza" : "asystentSpalonyDalsza") : g?.klip;
+          const kl = g && od.t >= g.od && od.t <= g.do ? (kg && maKlipStudia(kg) ? kg : maKlipStudia(g.klip) ? g.klip : g.zastepczy) : undefined;
           if (kl) gestStudia(p, kl, 0.25);
           { const rk = rekwizyty.get(id), aktywny = !!kl && !!g;
             if (rk?.kartka) { rk.kartka.visible = aktywny && !!g!.kartka; if (g?.kartka) (rk.kartka.material as THREE.MeshStandardMaterial).color.set(g.kartka === "czerwona" ? 0xd0101c : 0xf5d000); }
