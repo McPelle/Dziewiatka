@@ -33,6 +33,7 @@ import { planMeczu, type PlanPogodySwiatla } from "./pogodaSwiatlo/plan";
 import { zbudujSezon, type Sezon3D } from "./pogodaSwiatlo/sezon3d";
 import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
 import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
+import { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
@@ -111,8 +112,16 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
           const gl = (stad.reflektory ?? []).map((x) => x.getWorldPosition(new THREE.Vector3())).filter((v) => v.y > 6);
           const sm = zbudujSmugiJupiterow(gl, sila, { lekka }); if (sm) scena.add(sm.obiekt); }
       } catch { /* bez smug */ }
+      // pkt 25: słuchacz dźwięku przestrzennego = kamera sceny (cięcia, powtórki, zbliżenia — dźwięk z faktycznego ujęcia, nie
+      // z wirtualnej kamery TV). Kamerę bierzemy z rysowania murawy (zawsze w kadrze meczu), bez zmiany API sceny.
+      { let mur: THREE.Object3D | null = null; stad.grupa.traverse((x) => { if (!mur && ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa) mur = x; });
+        if (mur) { const m0 = mur as THREE.Object3D, prev = m0.onBeforeRender; m0.onBeforeRender = function (rr, sc, cam, g, mt, gr) { kamOp = cam; prev.call(this, rr, sc, cam, g, mt, gr); }; } }
+      const _kamD: [number, number, number] = [0, 0, 0], _celD: [number, number, number] = [0, 0, 0]; let nrD = 0;
       const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
       const krokOpadow = (czas: number) => { if (!kamOp) return;
+        if (nrD++ % 3 === 0) { kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
+          _kamD[0] = kamOp.position.x; _kamD[1] = kamOp.position.y; _kamD[2] = kamOp.position.z; _celD[0] = _cel.x; _celD[1] = _cel.y; _celD[2] = _cel.z;
+          try { ustawKamereDzwieku(_kamD, _celD); } catch { /* bez dźwięku */ } }
         if (opady) { kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
           opady.aktualizuj(czas, kamOp, _cel); }
         sezon?.aktualizuj(czas, kamOp); };
