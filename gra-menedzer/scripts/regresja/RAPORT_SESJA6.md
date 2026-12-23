@@ -255,6 +255,20 @@ Pomiar `scripts/mecz3d-ai/ksztalt.ts` na odgrywaczu sesji 4, 4 mecze, 43 s:
 
 Wszystko mieści się w danych, więc bez zmian w kodzie gry. Bramkarz zagrywa 34% podań na ≥ 32 m, a Opta podaje 47,0% (PL 2024/25). Decyduje o tym rdzeń sesji 4, bo intencje nosiciela piłki są pomijane. Zgłoszone, bez własnego wariantu. Szczegóły: README aiZawodnika3d.
 
+## Przejścia z `posiadanieOd` (rdzeń sesji 4, 5d4f8eefb)
+
+Po podpięciu pola sprinty skoczyły do 99, a bieg > 20 km/h do 1912 m. Przyczyną było częste przejście i stare, szybkie tempo długiego dojścia.
+
+Zmiany:
+- okno 5 s (Bauer & Anzer 2021);
+- sprint w przejściu, gdy cel jest dalej niż 35 m;
+- nachylenie długiego dojścia 0,14 → 0,06.
+
+Przegląd 8 wariantów po 20 meczów, potem 40 meczów:
+- dystans 10,49 km, > 20 km/h 983 m, sprinty 50,7, wszystko w normie;
+- gole 3,02 bez zmian;
+- parytet 1399 ✓ 0 ✗.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

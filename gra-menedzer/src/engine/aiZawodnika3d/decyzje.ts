@@ -15,6 +15,10 @@ import type { AkcjaZPilka, IntencjaZawodnika, MigawkaSwiata, V2, ZadanieAI } fro
 const BOISKO = { dl: 105, sz: 68 };
 /** MODEL: koszt zakończenia akcji strzałem (utrata posiadania) — kalibracja udziału strzałów z pola karnego (README). */
 const KOSZT_STRZALU = 0.009;
+/** Przejście po zmianie posiadania (posiadanieOd z rdzenia sesji 4): 5 s — kontrpressing wg Bauer & Anzer 2021 (Data Min. Knowl.
+ *  Discov. 35: odbiór w ciągu 5 s po stracie); to samo okno dla kontrataku — MODEL. Sprint w przejściu, gdy cel > 35 m (MODEL);
+ *  nachylenie tempa długiego dojścia 0,06 m/s na metr (MODEL). Oba z kalibracji na odgrywaczu sesji 4 (sprinty 48 ± 16, > 20 km/h 900 ± 300 m). */
+const OKNO_PRZEJSCIA = 5, PROG_SPRINTU = 35, NACH = 0.06;
 interface Pamiec { przydz: Map<string, ReturnType<typeof przydzielSloty>>; plan: Map<string, PlanZespolu> }
 const PAM = new WeakMap<StanGry, Pamiec>();
 const pam = (s: StanGry): Pamiec => { let p = PAM.get(s); if (!p) { p = { przydz: new Map(), plan: new Map() }; PAM.set(s, p); } return p; };
@@ -34,7 +38,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     const rywalG = rywal.g.map((x, i) => ({ ...x, p: R[i] }));
     const pil = doDruzyny([m.pilka.p[0], m.pilka.p[1]], d.kier, dl, sz);
     const mamy = m.posiada === sd, oni = m.posiada === 1 - sd;
-    const swiezo = m.posiadanieOd != null && m.t - m.posiadanieOd < 6;
+    const swiezo = m.posiadanieOd != null && m.t - m.posiadanieOd < OKNO_PRZEJSCIA;
     const faza: FazaGry = m.przepis ? "sfg" : mamy ? (swiezo ? "przejscieDoAtaku" : pil[0] < dl * 0.33 ? "budowanie" : "atak") : oni ? (swiezo ? "przejscieDoObrony" : "obrona") : "obrona";
     const ids = g.map((x) => x.id);
     const kl = `${d.klubId}|${d.formacja}|${ids.join(",")}`;
@@ -62,7 +66,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     const tempo = (x: Gracz, c: V2, pilne = false) => {
       const dd = odl(x.p, c), vm = vMax(x.z, x.kond);
       if (pilne) return dd < 3 ? Math.min(vm, 3 + dd) : vm;
-      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.95, 4.8 + (dd - 15) * 0.14);
+      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.95, 4.8 + (dd - 15) * NACH);
     };
     const mikro = (x: Gracz, c: V2): V2 => { const o = Math.floor(m.t / 2.5); return [c[0] + (h01(`${m.ziarno}|${x.id}|mx|${o}`) - 0.5) * 4, c[1] + (h01(`${m.ziarno}|${x.id}|mz|${o}`) - 0.5) * 4]; };
     const naciskNa = (p: V2) => Math.max(0, ...R.map((r) => 1 - zakres((odl(r, p) - 1) / 4, 0, 1))); // 0–1: rywal w promieniu ~5 m
@@ -116,7 +120,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       if (wymog?.typ === "faul" && wymog.kto === x.id) { const nos = rywalG.find((r) => r.id === wl); akcja = { typ: "faulTaktyczny", ...(nos ? { naKogo: nos.id } : {}) }; pilne = true; if (nos) c = nos.p; }
       // przejścia: po odbiorze wybieg do przodu (cel > 10 m przed zawodnikiem), po stracie powrót za linię piłki — sprint (MODEL:
       // momenty przejścia to większość sprintów w meczu; kalibracja liczby sprintów na odgrywaczu sesji 4)
-      if (!pilne && zad !== "bramka" && ((faza === "przejscieDoAtaku" && c[0] - x.p[0] > 10) || (faza === "przejscieDoObrony" && x.p[0] - c[0] > 10 && x.p[0] > pil[0]))) pilne = true;
+      if (!pilne && zad !== "bramka" && ((faza === "przejscieDoAtaku" && c[0] - x.p[0] > PROG_SPRINTU) || (faza === "przejscieDoObrony" && x.p[0] - c[0] > PROG_SPRINTU && x.p[0] > pil[0]))) pilne = true;
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
       dodaj(x, c, tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }

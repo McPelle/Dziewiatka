@@ -51,13 +51,15 @@ Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynik
 Tempo bez piłki to MODEL. Dobrano je do norm laboratorium sesji 4, które pochodzą z danych trackingowych FIFA i UEFA (tabela norm w tym laboratorium).
 Wyniki dla zawodnika z pola na 40 meczów:
 
-| Miara | Przed (23.12) | Po | Norma |
-|---|---|---|---|
-| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,43 ± 1 km |
-| > 20 km/h | 2184 m | 1111 m | 900 ± 300 m |
-| sprinty > 25 km/h | 92,7 | 46,9 | 48 ± 16 |
-| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
-| najwyższa prędkość | — | 36,9 km/h | ≤ 37,6 km/h |
+| Miara | Przed (23.12) | Bez przejść | Z przejściami (`posiadanieOd`) | Norma |
+|---|---|---|---|---|
+| dystans w pełnym meczu | 7,59 km | 10,41 km | 10,49 km | 10,43 ± 1 km |
+| > 20 km/h | 2184 m | 1111 m | 983 m | 900 ± 300 m |
+| sprinty > 25 km/h | 92,7 | 46,9 | 50,7 | 48 ± 16 |
+| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
+| najwyższa prędkość | — | 36,9 km/h | 37,1 km/h | ≤ 37,6 km/h |
+
+Przejścia: przez 5 s od zmiany posiadania (`posiadanieOd` z rdzenia sesji 4) drużyna jest w fazie przejścia. To okno kontrpressingu wg Bauer & Anzer 2021 (Data Mining and Knowledge Discovery 35), a dla kontrataku to samo okno jako MODEL. Po stracie dwóch najbliższych naciska, blok cofa się za piłkę. Po odbiorze drużyna się wydłuża (48 m), a przy instrukcji kontry napastnicy idą +8 m. Sprint w przejściu włącza się, gdy cel jest dalej niż 35 m (MODEL). Długie dojście poza przejściem: nachylenie 0,06 m/s na metr (MODEL). Oba parametry dobrane w przeglądzie 8 wariantów po 20 meczów.
 
 Zasada tempa:
 - korekta pozycji odbywa się marszem i truchtem;
@@ -66,7 +68,7 @@ Zasada tempa:
 - sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
 - przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
 
-**Luka:** sprinty w przejściach (po odbiorze i po stracie) czekają na `posiadanieOd` w migawce rdzenia sesji 4. Bez tego pola sprint przy długim powrocie daje dystans powyżej 33 m (górna granica 0,95 vMax). Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+**Luka:** rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
 
 ## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
 
