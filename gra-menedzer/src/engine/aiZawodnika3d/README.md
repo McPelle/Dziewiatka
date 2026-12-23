@@ -149,6 +149,12 @@ Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miej
 
 Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
 
+## Wycofanie spod linii końcowej (cutback)
+
+Gdy nosiciel jest przy linii końcowej (mniej niż 7 m od niej, w szerokości pola karnego + 6 m), dostaje opcję podania po ziemi do kolegi 8–16 m od bramki (w osi ±12 m). Użyteczność to szansa podania × xG strzału nogą. Model wybiera ją zamiast dośrodkowania, gdy kolega jest wolny.
+
+Stats Perform („The art of crossing”): dośrodkowania z głębi za polem karnym dają 0,5% skuteczności, z dalszej strefy 1,7%. Parytet 191. Kalibracja decyzji 196 bez zmian: podanie 19,2 m, celność 81%, strzały z pola karnego 78%.
+
 ## Trzeci zawodnik
 
 Przy podaniu do przodu w locie (odbiorca co najmniej 8 m przed podającym) jeden zawodnik z drugiej linii wybiega za odbiorcę pod zgranie i podanie prostopadłe. To ten, który jest najbliżej połowy drogi podający–odbiorca. Wybiega 10 m przed odbiorcę i 9 m w bok, najdalej do linii spalonego, z prędkością 0,8 vMax. Wymaga `wLocie.od`. Wielkości to MODEL.

@@ -4050,6 +4050,13 @@ async function sekcja191AiZPilka() {
   ok(sw.some((q) => (q.out.find((o) => o.id === q.nos)?.akcja as { typ: string })?.typ === "strzal"), "tryb laboratorium (swobodnie): AI samo oddaje strzały wg xG");
   const faul = AI.decyzjeTicku(m, { ...x.m, wymog: { typ: "faul", kto: x.m.druzyny[1].zawodnicy[3].id, za: 0.5 } });
   ok((faul.find((o) => o.id === x.m.druzyny[1].zawodnicy[3].id)?.akcja as { typ: string })?.typ === "faulTaktyczny", "faul tylko z wymogu silnika — wykonuje go wskazany obrońca");
+  // wycofanie spod linii końcowej (cutback): nosiciel przy linii końcowej, wolny kolega na wysokości punktu karnego — podanie po ziemi
+  { const b = ms[0].m, nosC = b.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "POM")!.id, kol = b.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "NAP")!.id;
+    const brR = b.druzyny[1].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR")!.id;
+    const mm = { ...b, posiada: 0 as const, pilka: { p: [48.5, 12, 0] as [number, number, number], v: [0, 0, 0] as [number, number, number], wlasciciel: nosC },
+      druzyny: b.druzyny.map((d, i) => ({ ...d, zawodnicy: d.zawodnicy.map((z, j) => z.id === nosC ? { ...z, p: [48.5, 12] as [number, number] } : z.id === kol ? { ...z, p: [41.5, 0] as [number, number] } : z.id === brR ? { ...z, p: [51.5, 0] as [number, number] } : i === 0 ? { ...z, p: [-20, -25 + j * 4] as [number, number] } : { ...z, p: [10, -25 + j * 4] as [number, number] }) })) };
+    const ac = AI.decyzjeTicku(m, mm as never).find((o) => o.id === nosC)?.akcja as { typ?: string; doKogo?: string; tor?: string } | undefined;
+    ok(ac?.typ === "podanie" && ac.doKogo === kol && ac.tor === "ziemia", `wycofanie spod linii końcowej po ziemi do wolnego na wysokości punktu karnego (Stats Perform: dośrodkowania z głębi 0,5%) — wybór: ${ac?.typ}/${ac?.tor}`); }
   // bramkarz z piłką: nie prowadzi i nie drybluje; część wprowadzeń długich (≥ 32 m); wskazany wykonawca podania — zawsze do wskazanego
   let brPr = 0, brDl = 0, brN = 0, brWym = 0, brTech = 0;
   for (const q of ms.slice(0, 80)) {

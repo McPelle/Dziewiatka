@@ -253,6 +253,15 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
       opcje.push({ typ: "prostopadle", cel: c, doKogo: o.id, sila: zakres(odl(x.p, c) / 40, 0.3, 1), tor: "ziemia", p: pp, uzytecznosc: up });
     }
   }
+  // wycofanie spod linii końcowej (cutback): z głębi przy polu karnym po ziemi do kolegi 8–16 m od bramki — strzał nogą zamiast główki
+  // (Stats Perform „The art of crossing”: dośrodkowania z głębi za polem karnym 0,5% skuteczności wobec 1,7% z dalszej strefy); wybór
+  // z użyteczności (xG strzału nogą × szansa podania) — MODEL
+  if (x.p[0] > dl - 7 && Math.abs(x.p[1] - sz / 2) < GE.poleSz / 2 + 6) for (const o of g) {
+    if (o.id === x.id || o.z?.poz === "BR" || o.p[0] < dl - 16 || o.p[0] > dl - 7 || Math.abs(o.p[1] - sz / 2) > 12) continue;
+    const pc = szansaPodania(x.z, o.z, x.p, o.p, R, nacisk);
+    const uc = pc * xgStrzalu(o.z, o.p, dl, sz, R, false, GE) - (1 - pc) * strata(o.p) * 0.3 + k.szum(`c${o.id}`);
+    opcje.push({ typ: "podanie", cel: o.p, doKogo: o.id, sila: zakres(odl(x.p, o.p) / 45, 0.2, 1), tor: "ziemia", p: pc, uzytecznosc: uc });
+  }
   // dośrodkowanie z bocznej strefy przy polu karnym — na najlepszego w powietrzu z planu SFG / w polu karnym
   const wPolu = (p: V2) => p[0] > dl - GE.poleGl && Math.abs(p[1] - sz / 2) < GE.poleSz / 2;
   if (x.p[0] > dl - 32 && Math.abs(x.p[1] - sz / 2) > GE.poleSz / 2 - 3) {
