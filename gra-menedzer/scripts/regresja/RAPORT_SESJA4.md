@@ -250,3 +250,19 @@ Poprawka lustra gości (zgłoszenie sesji 6): `z` mnożone przez `kier` w `rdzen
 
 **Znalezione u innych**: sesja 5 — wagi skórowania barku (skóra upperarm w koszulce na piersi do 7,8 mm w sprincie);
 sesja 6 — tempo biegu w `decyzje.ts:56` (sprinty 96 vs 48 ± 16, dystans 7,76 km).
+
+## AI zawodnika sesji 6 domyślnie, sędziowie, ławki, orientacja meczu na żywo
+
+- **AI sesji 6 po kalibracji tempa** (b382f48d9), 200 meczów, tryb pełny: dystans 10,40 km (10,43 ± 1), > 20 km/h 939 m (900 ± 300),
+  sprinty 35,9 (48 ± 16), vmax śr. 31,6, najwyższa 36,7 km/h (≤ 37,6), podania 969 @ 82,0%, gole 2,73; parytet 0, zawieszone 0.
+  → AI sesji 6 **domyślne** w scenie, laboratorium i zrzutach (`--ai-rdzen` / `?ai6=0` — porównanie z AI rdzenia, które zostaje
+  podkładem i zapasem na wypadek błędu modułu). Poza normą jak wcześniej, z silnika: celne 11,2; żółte 5,0 (sesja 6 → sesja 1).
+- **Sędziowie** (87d96f80d, cd26bd3a3): AI zespołu sędziowskiego sesji 6 w odgrywaczu i scenie — ruch, gesty IFAB z klipów studia
+  (brakujące: zastępcze), bieg bokiem, gwizdek (dzwiek/zgodnosc), VAR; laboratorium `--sedziowie`: sędzia 11,9 km, asystenci 5,6–5,7.
+  Do zrobienia: rekwizyty (kartka, tablica), klipy brakujących sygnałów w studiu ruchu.
+- **Ławki** (4f65026e2): `mecz3d/lawki.ts` — wartości z UEFA SIR 2025 art. 8.01 i podręczników licencyjnych PZPN; luka poniżej III ligi.
+- **D10, mecz na żywo** (64e3d419b): `MeczNaZywo` w `PowlokaPozioma`, wspólny moduł `apk/orientacja.ts` (sesja 3).
+- **Kadr W2 i siatka wg Gra B** (c35a4719a): przy polu karnym kamera bliżej i szerzej (N2 @0:24), siatka z cienkiej linki 12 cm.
+
+**Znalezione u innych**: sesja 7 — w moim harnessie po scaleniu z claude/sesja7-oprawa trybuny dalej kanciaste (zrzut
+`B_W2_ze_scaleniem_sesji7.jpg`, widzowie=0, szczebel 4K) — nowe trybuny 4K chyba nie wchodzą przez `zbudujStadion` w tym wywołaniu.

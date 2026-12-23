@@ -15,8 +15,8 @@ import { WZORCE_MECZ, WZORCE_NAWIERZCHNI } from "./wzorce3d";
 const arg = (n: string, d?: string) => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : d; };
 const MECZE = +(arg("mecze", "60")!), POZIOM = +(arg("poziom", "1")!), TRYB = (arg("tryb", "pelny") as "pelny" | "skrot");
 const ZIARNO = arg("ziarno", "42")!;
-/** --ai-sesja6: AI zawodnika sesji 6 (engine/aiZawodnika3d) zamiast AI rdzenia dla ruchu bez piłki */
-const AI6 = process.argv.includes("--ai-sesja6");
+/** AI zawodnika sesji 6 (engine/aiZawodnika3d) zamiast AI rdzenia dla ruchu bez piłki */
+const AI6 = !process.argv.includes("--ai-rdzen"); // domyślnie AI zawodnika sesji 6; --ai-rdzen — samo AI rdzenia (porównanie)
 /** --sedziowie: AI zespołu sędziowskiego sesji 6 (engine/aiSedziow3d) — dystans sędziego i asystentów */
 const SEDZ = process.argv.includes("--sedziowie");
 let a = +ZIARNO || 42; // mulberry32 — silnik losuje przez Math.random (jak scripts/laboratorium)

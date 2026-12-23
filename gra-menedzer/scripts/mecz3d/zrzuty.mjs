@@ -81,7 +81,7 @@ if (process.argv.includes("--siatka")) {
 // --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
 if (process.argv.includes("--w")) {
   // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
-  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0" + (process.argv.includes("--ai6") ? "&ai6=1" : ""), UA17, { width: 800, height: 367 });
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0" + (process.argv.includes("--ai-rdzen") ? "&ai6=0" : ""), UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska");
   await p.evaluate(() => { window.__klatka = 0.25; });
   // W2: chwila strzału w prawdziwym ataku, kamera główna
