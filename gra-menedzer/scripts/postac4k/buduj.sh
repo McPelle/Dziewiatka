@@ -15,4 +15,6 @@ python3 -I scripts/postac4k/generuj.py "$POSTAC4K_TMP/wy/postac.glb" --raport "$
 MESHOPT_DIR="$POSTAC4K_TMP/meshopt"; [ -f "$MESHOPT_DIR/node_modules/meshoptimizer/index.js" ] || npm install --prefix "$MESHOPT_DIR" meshoptimizer@1.2.0 >/dev/null
 MESHOPT_JS="$MESHOPT_DIR/node_modules/meshoptimizer/index.js" node scripts/postac4k/lod.mjs "$POSTAC4K_TMP/wy/postac.glb" "$POSTAC4K_TMP/wy/postac_lod.glb"
 node scripts/postac4k/osadz.mjs "$POSTAC4K_TMP/wy/postac_lod.glb"
+# kibic z bliska (trybuny, plener menu) wypieczony z nowego modelu: 3 pozy, ~900 trójkątów → src/ui/three/zasoby/kibic4kDane.ts
+MESHOPT_JS="$MESHOPT_DIR/node_modules/meshoptimizer/index.js" npx tsx scripts/postac4k/kibic4k.mts
 echo "gotowe: src/ui/three/modelPilkarza.ts (raport: $POSTAC4K_TMP/wy/raport.json)"

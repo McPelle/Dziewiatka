@@ -12,7 +12,7 @@ import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
   Fn, If, select, uniform, uniformArray, varying, float, int, vec2, vec3, vec4, mix, add, sub, mul, div, smoothstep, abs, length, clamp, pow,
   max, min, exp, step, sin, cos, dot, fract, degrees, radians, atan2, sign, floor, asin, acos, normalize, texture, attribute, frontFacing,
-  positionGeometry, normalGeometry, positionLocal, normalLocal, materialColor, materialRoughness, mod, fwidth,
+  positionGeometry, normalGeometry, positionLocal, normalLocal, materialColor, materialRoughness, mod, fwidth, normalView, positionViewDirection,
 } from "three/webgpu";
 import { daneTSL } from "./zgodnosc";
 
@@ -415,7 +415,10 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
 
   } );
 
-  n.colorNode = FnL(() => { const c: W = materialColor; return vec4(twarzKolor(c.rgb), c.a); })();
+  const kolT: W = FnL(() => { const c: W = materialColor; return vec4(twarzKolor(c.rgb), c.a); })();
+  n.colorNode = kolT;
+  // 2.1.20 (E2): rozpraszanie podpowierzchniowe — lustro GLSL (ciepła poświata krawędzi × albedo, postać 4K)
+  n.emissiveNode = kolT.rgb.mul(vec3(0.55, 0.16, 0.08)).mul(pow(sub(1.0, clamp(dot(normalView, positionViewDirection), 0.0, 1.0)), 2.5)).mul(0.35).mul(uOczy3d);
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness))();
   return n;
 }
