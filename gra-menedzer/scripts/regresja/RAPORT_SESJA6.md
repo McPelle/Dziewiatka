@@ -223,6 +223,18 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
   przy jednej formacji 4,8 ms, `wybierzJedenastke` 1,4 ms, obecny dobór 0,07 ms na klub (144 kluby na kolejkę). Ujednolicenie = zmiana
   kalibracji świata — do decyzji sesji 1.
 
+## Futsal i piłka plażowa — AI zawodnika i sędziów (zlecenie głównej sesji, 23.12)
+
+* **Sędziowie** (`aiSedziow3d/hala.ts`): sędzia, drugi sędzia, trzeci sędzia, mierzący czas. Ustawienie z tekstu FIFA (Futsal Laws 2025/26 s. 137–151,
+  Beach Soccer Laws 2024/25 s. 127–139): przekątna przy liniach bocznych, rożny, wolny, karny 6 m / 9 m, DFKSAF 10 m z trzecim sędzią, rozpoczęcie,
+  rzut od bramki, gol (numer strzelca przy stoliku), lotny bramkarz (trzeci sędzia na linii końcowej), seria karnych. Sygnały z grafik futsalu:
+  odliczanie 4 s (1–4 palce, wznowienia z listy przepisu, nie przy rozpoczęciu i karnym), piąty faul + sygnał dźwiękowy, czas.
+* **AI zawodnika** (`aiZawodnika3d/hala.ts`): ten sam `decyzjeTicku`; kształt systemów 3-1 / 4-0 / 2-2 / 1-2-1, bramka 3 m / 5,5 m, bez spalonego,
+  lotny bramkarz. 11-osobowa — bez zmian (parytet 190–196).
+* **Parytet 199** rozszerzony (10 kontroli futsalu i plaży) — zielony.
+* **Luki:** pozycje systemów halowych i prędkości sędziów hali = MODEL; brak pomiarów dystansu sędziów hali i xG futsalu/plaży; klipy studia
+  ruchu dla sygnałów hali (sesja 4); brak meczu 3D futsalu/plaży w grze — moduły gotowe do podpięcia (sesja 3 / 4).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

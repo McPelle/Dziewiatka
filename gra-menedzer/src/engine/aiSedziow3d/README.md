@@ -137,6 +137,41 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 Piłka idzie tam po prostych między punktami sekwencji silnika, a linia obrony to piłka − 12 m.
 Wynik: sędzia ok. 9,3 km, asystenci 4,3–4,5 km.
 
+## Futsal i piłka plażowa (`hala.ts`)
+
+Mechanizm jest ten sam: czysta funkcja migawki, decyzje z silnika, tylko sposób.
+API: `decyzjeHali(migawka, { dyscyplina, stronaStolika, trzeci, czasowy })`, role `S`, `S2`, `T3`, `CZ`.
+
+**Źródła:**
+- *Futsal Laws of the Game 2025/26* (FIFA; kopia HKFA): Practical Guidelines — „Positioning” s. 137–151, „Signalling” s. 124–129; Przepis 1, 5–6, 13.
+- *Beach Soccer Laws of the Game 2024/25* (FIFA; kopia czeskiego związku): „Positioning” s. 127–139; Przepis 1, 7.
+
+**Ustawienie** (cytaty z wytycznych):
+- „play should be between the referee and the second referee”, „diagonal system” (plaża: „wide diagonal”);
+- „staying outside and parallel to the touchline”;
+- jeden z sędziów „in line with, or behind, the second-last defending-team player or the ball if it is nearer the end line”.
+
+| Sytuacja | Futsal | Plaża |
+|---|---|---|
+| rożny | bliższy sędzia na linii bocznej ok. 5 m od łuku, drugi w rogu tego samego końca po drugiej stronie | bliższy 6–8 m od łuku, drugi jak w futsalu |
+| rzut wolny | bliższy w linii miejsca rzutu, drugi w linii przedostatniego obrońcy albo linii końcowej | drugi na linii bramkowej; przy polu karnym trzeci sędzia 5 m od sędziego w stronę bramki |
+| karny | w linii punktu (6 m) ok. 5 m od niego, drugi na przecięciu linii końcowej i pola karnego | w linii umownego punktu (9 m), drugi na linii bramkowej |
+| DFKSAF (10 m) | jak karny z punktu 10 m; trzeci sędzia w linii znaku 5 m w polu karnym | — |
+| rozpoczęcie | jeden po stronie stref zmian 1 m od linii środkowej po stronie wykonującej drużyny, drugi w linii przedostatniego zawodnika drużyny niewykonującej | jeden na linii bramkowej po stronie strefy zmian, drugi przy znakach 5 m, trzeci na wysokości linii środkowej |
+| rzut od bramki | w linii bramkarza | w linii krawędzi pola karnego |
+| gol | sędzia bliższy stolika podchodzi do mierzącego czas i trzeciego sędziego z numerem strzelca | jak w futsalu |
+| lotny bramkarz | trzeci sędzia na linii końcowej drużyny z lotnym bramkarzem | jak w futsalu |
+| seria karnych | sędzia na linii końcowej ok. 2 m od bramki, drugi w linii punktu ok. 3 m, trzeci w kole środkowym | trzeci sędzia na linii bramkowej 2 m od bramki po drugiej stronie |
+
+**Sygnały z grafik futsalu:**
+- odliczanie 4 s: kroki I–V, palce 1–4. Przy rożnym, wrzucie, rzucie od bramki i rzutach wolnych (także DFKSAF) oraz gdy bramkarz kontroluje piłkę na własnej połowie. Nie przy rozpoczęciu i karnym. Liczy od `gotowyOd` z rdzenia;
+- piąty faul akumulowany (ręka w górze, otwarta dłoń) i sygnał dźwiękowy mierzącego czas;
+- czas dla drużyny (time-out);
+- faul akumulowany po korzyści.
+
+**Brakujące klipy:** `sedziaOdliczanie4s`, `sedziaPiatyFaul`, `sedziaCzas`, `sedziaFaulAkumulowany`, `czasowySygnal`.
+Intencja niesie dla nich klip zastępczy (lista dla studia ruchu sesji 4).
+
 ## Luki (MODEL GRY, do weryfikacji)
 
 **Czasy i ruch:**
@@ -149,6 +184,14 @@ Wynik: sędzia ok. 9,3 km, asystenci 4,3–4,5 km.
 - tercje szerokości boiska przy spalonym (IFAB nie podaje granic liczbowych);
 - próg sygnału faulu przez asystenta: < 15 m od asystenta i > 25 m od sędziego;
 - które przekątne (lewa/prawa) wybiera sędzia — przyjęta lewa (grafika IFAB); GLT na polskich stadionach — brak danych (false).
+
+**Futsal i plaża:**
+- drugi sędzia po stronie stolika;
+- 1 m za linią boczną;
+- prędkości 7 / 3,5 m/s;
+- „ok. 5 m” od punktu wrzutu w środku boiska;
+- start odliczania 0,4 s po gotowości;
+- brak pomiarów dystansu sędziów futsalu i plaży.
 
 **Laboratorium:**
 - próba na odgrywaczu to 4 mecze (34 s na mecz) — do powtórzenia na 200 meczach razem z laboratorium sesji 4;

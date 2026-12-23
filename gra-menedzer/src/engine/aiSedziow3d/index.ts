@@ -7,3 +7,4 @@ export { CZASY_VAR, varZMeczu, fazyVar, stanVar } from "./var";
 export { decyzjeSedziow, ustawienieSeriiKarnych, CZASY, SKROT } from "./decyzje";
 export { aiSedziowDlaRdzenia, kontekstMinuty, type KontekstMinuty } from "./rdzen";
 export { symulujDystans } from "./laboratorium";
+export { decyzjeHali, ustawienieHali, seriaKarnychHali, BOISKO_HALI, RUCH_HALI, type ZespolHali, type DyscyplinaHali } from "./hala";

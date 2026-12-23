@@ -22,6 +22,9 @@ export const ZASTEPCZE: Partial<Record<KlipSedziego, KlipSedziego>> = {
   sedziaAut: "sedziaWskazanie",          // IFAB „Throw-in”: ręka poziomo w kierunku wrzutu, druga wskazuje w dół
   asystentFaul: "asystentChoragiewka",   // IFAB „Free kick for …”: chorągiewka w górę z machnięciem, potem kierunek
   technicznyTablica: "asystentZmiana",   // tablica zmian / doliczonego czasu (Przepis 6.2)
+  sedziaOdliczanie4s: "sedziaWskazanie", // futsal/plaża: ręka wyciągnięta, palce 1–4 (Signalling: „Four-second count”, kroki I–V)
+  sedziaPiatyFaul: "sedziaPosredni",     // futsal: ręka w górze, otwarta dłoń („Fifth accumulated foul”)
+  sedziaFaulAkumulowany: "sedziaPosredni", // futsal: po korzyści — ręce skrzyżowane przy pasie, potem wskazanie (kroki I–III)
 };
 export const zastepczy = (k: KlipSedziego): KlipSedziego | undefined => (KLIPY_STUDIA.has(k) ? undefined : ZASTEPCZE[k]);
 

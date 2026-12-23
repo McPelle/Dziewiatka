@@ -3851,7 +3851,7 @@ async function sekcja198SedziowieUstawienie() {
 }
 
 async function sekcja199SedziowieSygnaly() {
-  console.log("\n199. Sesja 6 / sędziowie 3D — sygnały IFAB, korzyść, spalony (chorągiewka, wait-and-see), kartki z silnika, VAR (check / review / OFR, sygnał TV)");
+  console.log("\n199. Sesja 6 / sędziowie 3D — sygnały IFAB, korzyść, spalony (chorągiewka, wait-and-see), kartki z silnika, VAR (check / review / OFR, sygnał TV); futsal i plaża (sędziowie i AI 5 na 5)");
   const SD = await import("../../src/engine/aiSedziow3d"); const SG = await import("../../src/engine/aiSedziow3d/sygnaly");
   const st = klonS6(swiatM6()); const ms = await migawki6(st, 1, 4, { ruch: false });
   const zEk = { asystenci: "zwiazkowi", techniczny: true, var: true, avar: true, glt: false, stronaLawek: 1, osoby: {}, zrodlo: "" } as never;
@@ -3902,6 +3902,58 @@ async function sekcja199SedziowieSygnaly() {
   const v12 = SD.varZMeczu(mk, "12'"), v13 = SD.varZMeczu(mk, "13'");
   ok(v12.map((x) => `${x.rodzaj}/${x.przeglad}`).join() === "drugaZolta/ofr,tozsamosc/var" && v13[0]?.przeglad === "brak" && SD.varZMeczu({ ...(mk as object), var: false } as never, "12'").length === 0, "wpisy VAR silnika → przebieg 3D: druga żółta OFR, pomyłka co do osoby VAR-only, gol — cicha weryfikacja");
   ok(r6(przy(101.5, [spG])) === r6(przy(101.5, [spG])) && r6(SD.decyzjeSedziow(migS6(st, ms[1]), zEk)) === r6(SD.decyzjeSedziow(migS6(klonS6(swiatZ6()), ms[1]), zEk)), "determinizm: ta sama migawka → te same intencje (obie kariery)");
+  // ——— futsal i piłka plażowa: ten sam mechanizm, różnice z Przepisów Gry FIFA (Futsal 2025/26, Beach Soccer 2024/25) ———
+  {
+    const AI = await import("../../src/engine/aiZawodnika3d/decyzje"); const HZ = await import("../../src/engine/aiZawodnika3d/hala"); const MD = await import("../../src/engine/aiZawodnika3d/model");
+    const kl = st.ligi[0].kluby.filter((k) => k !== st.mojKlub); const ka = st.kluby[kl[0]].zawodnicy, kb = st.kluby[kl[1]].zawodnicy;
+    const piatka = (ids: string[]) => [ids.find((id) => st.zawodnicy[id]?.poz === "BR")!, ...ids.filter((id) => st.zawodnicy[id]?.poz !== "BR").slice(0, 4)];
+    const pa = piatka(ka), pb = piatka(kb);
+    const hala = (dysc: "futsal" | "plaza", bx: number, bz: number, extra: Partial<MigS> = {}) => {
+      const B = SD.BOISKO_HALI[dysc]; const L2 = B.dl / 2, W2 = B.sz / 2;
+      const dr = (ids: string[], kier: 1 | -1) => ids.map((id, i) => ({ id, p: (i === 0 ? [-kier * (L2 - 1), 0] : [kier * (-L2 / 2 + (i % 2) * L2 * 0.5), (i < 3 ? -1 : 1) * W2 * 0.4]) as [number, number], bramkarz: i === 0 }));
+      return { t: 50, ziarno: "hala6", boisko: { dl: B.dl, sz: B.sz }, pilka: { p: [bx, 0, bz] as [number, number, number] }, posiada: 0 as const,
+        druzyny: [{ sd: 0, kier: 1, zawodnicy: dr(pa, 1) }, { sd: 1, kier: -1, zawodnicy: dr(pb, -1) }] as MigS["druzyny"],
+        zdarzenia: [], sedziowie: [{ id: "S", p: [0, -(W2 + 1)] }, { id: "S2", p: [0, W2 + 1] }, { id: "T3", p: [1.5, W2 + 2] }, { id: "CZ", p: [0, W2 + 3] }], ...extra } as MigS;
+    };
+    const zf = { dyscyplina: "futsal", stronaStolika: 1, trzeci: true, czasowy: true } as const, zp = { ...zf, dyscyplina: "plaza" } as const;
+    const C = (o: ReturnType<typeof SD.decyzjeHali>, id: string) => o.intencje.find((x) => x.id === id)!;
+    const blisko = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
+    const W2f = SD.BOISKO_HALI.futsal.sz / 2, L2f = SD.BOISKO_HALI.futsal.dl / 2;
+    // w grze: sędziowie po przeciwnych liniach bocznych, poza boiskiem, przodem do boiska, w linii przedostatniego broniącego swojej połowy
+    const g0 = SD.decyzjeHali(hala("futsal", 8, 3), zf as never);
+    ok(C(g0, "S2").ruch.cel[1] === W2f + 1 && C(g0, "S").ruch.cel[1] === -(W2f + 1) && C(g0, "S").ruch.patrz[1] === 0 && C(g0, "CZ").ruch.v === 0,
+      "futsal w grze: sędzia i drugi sędzia na przeciwnych liniach bocznych, poza boiskiem, przodem do boiska (przekątna); mierzący czas przy stoliku");
+    const roz = SD.decyzjeHali(hala("futsal", L2f, W2f, { przepis: { rodzaj: "rozny", sd: 0, miejsce: [L2f, W2f] } }), zf as never);
+    const rozP = SD.decyzjeHali(hala("plaza", 18, 13.5, { przepis: { rodzaj: "rozny", sd: 0, miejsce: [18, 13.5] } }), zp as never);
+    ok(blisko(C(roz, "S2").ruch.cel, [L2f - 5, W2f + 1]) && blisko(C(roz, "S").ruch.cel, [L2f, -(W2f + 1)]) && blisko(C(rozP, "S2").ruch.cel, [18 - 7, 14.5]),
+      "rożny: bliższy sędzia na linii bocznej ok. 5 m od łuku (plaża 6–8 m), drugi w rogu tego samego końca po drugiej stronie (FIFA „Positioning”)");
+    const kar = SD.decyzjeHali(hala("futsal", L2f - 6, 0, { przepis: { rodzaj: "karny", sd: 0, miejsce: [L2f - 6, 0] } }), zf as never);
+    const dfk = SD.decyzjeHali(hala("futsal", L2f - 10, 0, { przepis: { rodzaj: "dfksaf", sd: 0, miejsce: [L2f - 10, 0] } }), zf as never);
+    ok(blisko(C(kar, "S2").ruch.cel, [L2f - 6, 5]) && blisko(C(kar, "S").ruch.cel, [L2f, -SD.BOISKO_HALI.futsal.szerPolaKarnego / 2]) && blisko(C(dfk, "S2").ruch.cel, [L2f - 10, 5]) && blisko(C(dfk, "T3").ruch.cel, [L2f - 5, W2f + 1]),
+      "futsal karny (6 m) i DFKSAF (10 m): sędzia w linii punktu ok. 5 m od niego, drugi na przecięciu linii końcowej i pola karnego, trzeci sędzia w linii znaku 5 m");
+    const ko = SD.decyzjeHali(hala("futsal", 0, 0, { przepis: { rodzaj: "wznowienie", sd: 0, miejsce: [0, 0] } }), zf as never), koP = SD.decyzjeHali(hala("plaza", 0, 0, { przepis: { rodzaj: "wznowienie", sd: 0, miejsce: [0, 0] } }), zp as never);
+    ok(blisko(C(ko, "S2").ruch.cel, [-1, W2f + 1]) && blisko(C(koP, "S2").ruch.cel, [18, 14.5]) && blisko(C(koP, "S").ruch.cel, [5, -14.5]) && blisko(C(koP, "T3").ruch.cel, [0, 14.5]),
+      "rozpoczęcie: futsal — sędzia po stronie stref zmian 1 m od linii środkowej; plaża — sędzia na linii bramkowej, drugi przy znakach 5 m, trzeci na wysokości linii środkowej");
+    // odliczanie 4 s (wrzut, rożny, rzut od bramki, wolne; nie przy rozpoczęciu i karnym), piąty faul, czas
+    const au = (t: number, rodzaj = "aut") => SD.decyzjeHali({ ...hala("futsal", 5, W2f, { przepis: { rodzaj, sd: 0, miejsce: [5, W2f] }, gotowyOd: 50 }), t }, zf as never);
+    const liczniki = [50.5, 51.5, 52.5, 53.5].map((t) => C(au(t), "S2").gest?.licznik);
+    ok(r6(liczniki) === r6([1, 2, 3, 4]) && C(au(50.5), "S2").gest?.klip === "sedziaOdliczanie4s" && !C(au(51.5, "wznowienie"), "S2").gest && !C(au(51.5, "wznowienie"), "S").gest,
+      "odliczanie 4 s: sędzia bliższy wznowienia pokazuje 1–4 palce od gotowości drużyny; nie przy rozpoczęciu gry (FIFA „Four-second count”)");
+    const pf = SD.decyzjeHali(hala("futsal", 0, 0, { t: 51, faulAkumulowany: { t: 50, sd: 1, ile: 5 } }), zf as never);
+    ok(C(pf, "S2").gest?.klip === "sedziaPiatyFaul" && C(pf, "CZ").gest?.klip === "czasowySygnal", "piąty faul akumulowany: sygnał sędziego od strony stolika i sygnał dźwiękowy mierzącego czas (Przepis 13, Przepis 6)");
+    const sk = SD.seriaKarnychHali(zf as never, 1), skP = SD.seriaKarnychHali(zp as never, 1);
+    ok(blisko(sk.S!, [L2f, -3.5]) && blisko(sk.S2!, [L2f - 6, 3]) && blisko(sk.T3!, [0, 0]) && blisko(skP.T3!, [18, 4.75]), "seria karnych: sędzia na linii końcowej ~2 m od bramki, drugi w linii punktu ~3 m, trzeci — futsal koło środkowe, plaża linia bramkowa");
+    // AI zawodnika 5 na 5: te same decyzje, kształt systemu halowego, bez spalonego, geometria bramki z przepisów, lotny bramkarz
+    const mf = (dysc: "futsal" | "plaza", lotny = false) => { const h = hala(dysc, 6, 2); return { t: 50, min: 30, polowa: 1, ziarno: "hala6", dyscyplina: dysc, boisko: h.boisko, pilka: { p: [6, 2, 0] as [number, number, number], v: [0, 0, 0] as [number, number, number], wlasciciel: pa[3] }, posiada: 0 as 0,
+      druzyny: h.druzyny.map((d, i) => ({ klubId: kl[i], kier: d.kier, formacja: i === 0 ? "3-1" : "4-0", nastawienie: "zrownowazone", zawodnicy: d.zawodnicy.map((z) => ({ id: z.id, p: z.p, v: [0, 0] as [number, number], kondycja: 90 })) })), ...(lotny ? { lotnyBramkarz: 0 as 0 } : {}) } as never; };
+    const of = AI.decyzjeTicku(st, mf("futsal")), op = AI.decyzjeTicku(st, mf("plaza")), ol = AI.decyzjeTicku(st, mf("futsal", true));
+    const wBoisku = (o: typeof of, L2: number, W2: number) => o.every((q) => Math.abs(q.ruch.cel[0]) <= L2 + 1e-6 && Math.abs(q.ruch.cel[1]) <= W2 + 1e-6 && [q.ruch.v].every(Number.isFinite));
+    const gk = (o: typeof of) => o.find((q) => q.id === pa[0])!;
+    ok(of.length === 10 && op.length === 10 && wBoisku(of, 20, 10) && wBoisku(op, 18, 13.5) && gk(ol).ruch.cel[0] > gk(of).ruch.cel[0] + 10,
+      "AI zawodnika 5 na 5 (futsal 40 × 20, plaża 36 × 27): 10 intencji w boisku; lotny bramkarz przy posiadaniu wychodzi w pole");
+    ok(!HZ.geoMigawki({ dyscyplina: "futsal" }).spalony && HZ.geoMigawki({ dyscyplina: "futsal" }).bramka === 3 && HZ.geoMigawki({ dyscyplina: "plaza" }).bramka === 5.5 && HZ.geoMigawki({}).bramka === 7.32 && MD.xgPunktu([30, 10], 40, 20, HZ.geoMigawki({ dyscyplina: "futsal" })) < MD.xgPunktu([30, 10], 40, 20),
+      "geometria z przepisów: bramka futsalu 3 m, plaży 5,5 m, 11-os. 7,32 m; bez spalonego w hali i na plaży; mniejsza bramka → mniejsze xG z tego samego miejsca");
+  }
 }
 
 async function sekcja191AiZPilka() {
