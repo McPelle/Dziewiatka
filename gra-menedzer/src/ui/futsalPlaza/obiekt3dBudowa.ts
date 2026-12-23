@@ -13,7 +13,7 @@ import { projektHali, projektAreny, strumien, type ProjektHali, type ProjektAren
 import { mapaZuzycia } from "./odbicieParkietu";
 import { scalStatyczne } from "./scalanieFP";
 
-export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean };
+export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean };
 
 /** Wysokość piasku (m) w punkcie świata — teren zryty grą (terenPiasku.ts — MODEL wizualny); wariant areny z ziarna nazwy. */
 let _teren: { k: string; f: Teren } | null = null; let _ziarnoTerenu = 1; let _optTerenu: { odciski?: number; kopki?: number } = {};

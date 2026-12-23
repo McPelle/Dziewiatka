@@ -551,3 +551,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** podpięcie stadionFP w Mecz3D należy do sesji 4 (zgłoszone); siatkaTkanina / podepnijTkaniny i lawkaRezerwowych3d nie są jeszcze w tej gałęzi — podepnę po scaleniu.
 - **Zgodność z WSPOLNE_ZASADY:** jeden potok obrazu dla trzech dyscyplin (zasada sesji głównej).
 - **Commit:** commit z kodem punktu w tytule
+
+## Frekwencja H35 → zapełnienie trybun 3D, obchód 360° hali i areny
+- **Zrobione:** widok.ts: obiekt.zapelnienie = średnia frekwencja / pojemność (futsal); hala3d/arena3d: tłum z zapełnienia; obchód 360° (etap7/obchod360_*.jpg); KONTROLA etapu 7.
+- **Źródło:** silnik H35 (frekwencja).
+- **Model gry:** plaża — zapełnienie z ziarna (brak frekwencji plaży w silniku).
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** KONTROLA PRZED WYSŁANIEM — etap7/KONTROLA.md.
+- **Commit:** commit z kodem punktu w tytule

@@ -48,7 +48,7 @@ function nieboIMorze(g: THREE.Group, P?: ProjektAreny) {
   niebo.name = "niebo"; g.add(niebo);
 }
 
-export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
+export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
   const g = new THREE.Group(); g.name = "arenaFP"; const L = o.dl, S = o.szer; const r = los(hash(o.nazwa) ^ 0xbeac);
   nieboIMorze(g, PA); otoczenieAreny(g, o.dl, o.szer, PA, lekka, wysPiasku); g.userData.mgla = MGLA; // perspektywa powietrzna — scene.fog w widoku
   if (!PA || PA.otoczenie.tlo === "morze" || PA.otoczenie.tlo === "promenada") { const zew = new THREE.Mesh(new THREE.PlaneGeometry(600, 60), materialPlazy(600, 60)); zew.rotation.x = -Math.PI / 2; zew.position.set(0, -0.04, -(o.szer / 2 + 20) + 30 - 30 + 0); zew.position.z = -(o.szer / 2 + 20) + 30; zew.name = "plazaDalej"; g.add(zew);
@@ -90,7 +90,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
     for (let t = -dl / 2; t <= dl / 2 + 1e-6; t += 2) rury.push([f(t, -0.05, y0), f(t, -0.05, y0 + 1.0)]);
   }
   { const RK = los(hash(o.nazwa) ^ 0x7c1c); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3); // kibice — wspólny tłum 3D
-    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
   const im = new THREE.InstancedMesh(geoK, new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.4 }), mac.length); mac.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, kolI[i]); }); if (im.instanceColor) im.instanceColor.needsUpdate = true; im.name = "krzeselkaAreny"; g.add(im);
   { const geo = new THREE.CylinderGeometry(ARENA.rura, ARENA.rura, 1, lekka ? 6 : 10); const imR = new THREE.InstancedMesh(geo, mRura, rury.length); const up = new THREE.Vector3(0, 1, 0);
     rury.forEach(([a, c], i) => { const d = c.clone().sub(a); const m = new THREE.Matrix4().compose(a.clone().add(c).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()), new THREE.Vector3(1, d.length(), 1)); imR.setMatrixAt(i, m); });
