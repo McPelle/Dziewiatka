@@ -118,6 +118,17 @@ vec3 twarzKolor(vec3 alb){
   if (uSkoraP.r > 0.0) alb = skoraJednolita(alb, dot(uSkoraP, vec3(0.3, 0.55, 0.15)));
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
   alb = zywaPodklad(alb, p, ax); // twarz żywa: rumieniec, bladość, w zbliżeniu zmarszczki, piegi, pieprzyki, blizna
+  if (uOczy3d > 0.5) { // 2.1.20 (E2): strefy barwne twarzy 4K (anatomia ukrwienia): czerwieńszy czubek nosa, policzki i uszy, chłodniejszy
+    // cień pod oczami, jaśniejsze czoło — subtelnie (mnożniki), na każdej karnacji; bez tekstur (jedna funkcja, każda osoba)
+    float wNos = exp(-pow(ax / 0.014, 2.0) - pow((p.y + 0.044) / 0.012, 2.0)) * smoothstep(0.02, 0.045, p.z);
+    float wPol = exp(-pow((ax - 0.046) / 0.017, 2.0) - pow((p.y + 0.036) / 0.016, 2.0)) * smoothstep(-0.01, 0.015, p.z);
+    float wUch = exp(-pow((ax - 0.08) / 0.012, 2.0) - pow((p.y + 0.011) / 0.03, 2.0) - pow((p.z + 0.08) / 0.03, 2.0));
+    float wPod = exp(-pow((ax - 0.03) / 0.013, 2.0) - pow((p.y + 0.017) / 0.0055, 2.0)) * smoothstep(0.0, 0.02, p.z);
+    float wCzo = exp(-pow(ax / 0.045, 2.0) - pow((p.y - 0.04) / 0.022, 2.0)) * smoothstep(0.0, 0.03, p.z);
+    alb *= mix(vec3(1.0), vec3(1.07, 0.92, 0.9), clamp(wNos * 0.8 + wPol * 0.55 + wUch * 0.7, 0.0, 1.0));
+    alb *= mix(vec3(1.0), vec3(0.9, 0.88, 0.93), wPod * 0.55);
+    alb *= 1.0 + 0.045 * wCzo;
+  }
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
   // styk skóry z czapką (poszarpana krawędź siatki): pas skóry przy krawędzi w kolorze czapki — bez widocznego zygzaka
   if (uLinT.w > 0.5 && uLinT.w < 1.5 && uSkoraP.r > 0.0 && uOczy3d < 0.5) { // 2.1.20: nie dla postaci 4K (czapka przycięta do linii włosów — płaski pas dawał łaty na skroniach)
@@ -256,6 +267,7 @@ function krajCzapki(geo: THREE.BufferGeometry): THREE.Vector2[] {
 
 function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color, zu: UniformyZywe = uniformyZywe(p), oczy3d = false): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
+  // (2.1.20: próba „sheen” jako rozpraszania podpowierzchniowego odrzucona — czerwona poświata na włosach malowanych na skórze)
   const uni = {
     uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
     uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) },
@@ -268,7 +280,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS; vTwN = normal;");
     sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n")); // pot: połysk (twarzZywa)
   };
-  mat.customProgramCacheKey = () => "twarzModelu9";
+  mat.customProgramCacheKey = () => "twarzModelu10";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;

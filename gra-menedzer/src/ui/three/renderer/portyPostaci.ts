@@ -277,6 +277,17 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	If( p.y.greaterThanEqual( - 0.2 ).and( p.y.lessThanEqual( 0.2 ) ).and( ax.lessThanEqual( 0.13 ) ), () => { // twarz (reszta skóry bez zmian)
 
   	alb.assign( zywaPodklad( alb, p, ax ) );
+  	If( uOczy3d.greaterThan( 0.5 ), () => { // 2.1.20 (E2): strefy barwne twarzy 4K — lustro GLSL (twarzModelu.twarzKolor)
+  		const ex = ( a: W, b: W ): W => exp( pow( a.div( b ), 2.0 ).negate() );
+  		const wNos = ex( ax, 0.014 ).mul( ex( p.y.add( 0.044 ), 0.012 ) ).mul( smoothstep( 0.02, 0.045, p.z ) );
+  		const wPol = ex( ax.sub( 0.046 ), 0.017 ).mul( ex( p.y.add( 0.036 ), 0.016 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) );
+  		const wUch = ex( ax.sub( 0.08 ), 0.012 ).mul( ex( p.y.add( 0.011 ), 0.03 ) ).mul( ex( p.z.add( 0.08 ), 0.03 ) );
+  		const wPod = ex( ax.sub( 0.03 ), 0.013 ).mul( ex( p.y.add( 0.017 ), 0.0055 ) ).mul( smoothstep( 0.0, 0.02, p.z ) );
+  		const wCzo = ex( ax, 0.045 ).mul( ex( p.y.sub( 0.04 ), 0.022 ) ).mul( smoothstep( 0.0, 0.03, p.z ) );
+  		alb.mulAssign( mix( vec3( 1.0 ), vec3( 1.07, 0.92, 0.9 ), clamp( wNos.mul( 0.8 ).add( wPol.mul( 0.55 ) ).add( wUch.mul( 0.7 ) ), 0.0, 1.0 ) ) );
+  		alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.88, 0.93 ), wPod.mul( 0.55 ) ) );
+  		alb.mulAssign( add( 1.0, wCzo.mul( 0.045 ) ) );
+  	} );
   	const kW = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.3 ), uSiwT ) ).toVar();
 
   	If( uLinT.w.greaterThan( 0.5 ).and( uLinT.w.lessThan( 1.5 ) ).and( uSkoraP.r.greaterThan( 0.0 ) ).and( uOczy3d.lessThan( 0.5 ) ), () => { // 2.1.20: nie dla 4K
