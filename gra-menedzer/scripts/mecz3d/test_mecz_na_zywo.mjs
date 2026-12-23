@@ -33,15 +33,19 @@ if (process.env.NOC) await p.addInitScript(() => { localStorage.setItem("dz_zrzu
 const bl = []; p.on("pageerror", (e) => bl.push(String(e).slice(0, 300))); p.on("console", (m) => { if (m.type() === "error") bl.push(m.text().slice(0, 300)); });
 await p.addInitScript(() => { window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push([Math.round(performance.now()), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
 // DLAW=4: dławienie CPU jak telefon (bramka scen); ODPRAWA_MS: ile gracz siedzi na ekranie przedmeczowym przed GRAJ
-if (process.env.DLAW) { const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: +process.env.DLAW }); }
+const cdp = await c.newCDPSession(p); if (process.env.DLAW) await cdp.send("Emulation.setCPUThrottlingRate", { rate: +process.env.DLAW });
 await p.goto(URL0); await p.waitForTimeout(+(process.env.ODPRAWA_MS || 15000));
 console.log("przed GRAJ: scena zbudowana za kurtyną:", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
+if (process.env.PROFIL) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); }
 const tGraj = await p.evaluate(() => performance.now());
 await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click();
 // od GRAJ do pierwszej widocznej klatki nowej sceny: kurtyna zdjęta, kontener widoczny, 2 klatki rAF
 const poGraj = await p.evaluate(async (t0) => { const jest = () => !!window.__startSceny?.pierwszaKlatka && !document.querySelector('[data-testid="kurtyna-meczu"]') && [...document.querySelectorAll("canvas")].some((c) => { let e = c; while (e) { if (getComputedStyle(e).opacity === "0") return false; e = e.parentElement; } const r = c.getBoundingClientRect(); return r.width * r.height > 200 * 150; });
   for (;;) { if (jest()) { await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); return Math.round(performance.now() - t0); } await new Promise((ok) => setTimeout(ok, 20)); } }, tGraj);
 const dl = await p.evaluate((t0) => window.__dlugie, tGraj);
+if (process.env.PROFIL) { const { profile: pr } = await cdp.send("Profiler.stop"); const self = new Map(); const dt = pr.timeDeltas; const byId = new Map(pr.nodes.map((n) => [n.id, n]));
+  pr.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}`; self.set(k, (self.get(k) || 0) + (dt[i] || 0) / 1000); });
+  console.log("PROFIL po GRAJ (ms własne):", [...self].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `${v.toFixed(0)} ${k}`).join(" | ")); }
 console.log(`GRAJ → pierwsza klatka nowej sceny: ${poGraj} ms; długie zadania po GRAJ: ${JSON.stringify(dl.filter(([t]) => t >= tGraj).map(([, d]) => d))}; przed GRAJ maks: ${Math.max(0, ...dl.filter(([t]) => t < tGraj).map(([, d]) => d))} ms`);
 await p.waitForTimeout(3000);
 await p.screenshot({ path: (process.env.TMPDIR || "/tmp") + "/nz1.jpg", type: "jpeg", quality: 70 });
