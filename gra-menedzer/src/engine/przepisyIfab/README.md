@@ -36,6 +36,16 @@ w Polsce publikowane przez PZPN jako „Przepisy Gry”). W UI nie pokazujemy ź
 * **Przepis 15 — wrzut.** Bramki nie można zdobyć bezpośrednio z wrzutu: piłka w bramce rywala → rzut od bramki;
   w bramce wrzucającego → rzut rożny. **Przepis 16 — rzut od bramki**: piłka bezpośrednio do własnej bramki → rzut rożny.
 
+## Odległości przy stałych fragmentach (`odleglosci.ts`, dopisane przez sesję 6 — edytor stałych fragmentów)
+
+Organ: **IFAB, Przepisy Gry 2026/27** (theifab.com; w Polsce PZPN „Przepisy Gry”). Liczby importują inne działy, nie przepisują.
+
+* **Przepis 13.2** — przeciwnicy co najmniej **9,15 m** od piłki; gdy **co najmniej trzech** obrońców tworzy mur, zawodnicy
+  drużyny atakującej muszą stać co najmniej **1 m** od muru, dopóki piłka nie jest w grze (zasłona przy murze 3+ stoi z odstępem).
+* **Przepis 14.1** — przy rzucie karnym pozostali zawodnicy co najmniej **9,15 m** od punktu karnego.
+* **Przepis 15.2** — przy wrzucie przeciwnicy co najmniej **2 m** od miejsca wykonania.
+* **Przepis 17.2** — przy rzucie rożnym przeciwnicy co najmniej **9,15 m** od łuku rożnego.
+
 ## Częstotliwości — model gry (brak wiarygodnych statystyk ligowych; wartości konserwatywne)
 
 | Zdarzenie | Na mecz / szansa |

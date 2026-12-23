@@ -87,13 +87,14 @@ export function tylkoSedziaGlowny(s: StanGry, poziom: number): boolean {
 }
 
 /** Modyfikatory silnika meczu na żywo (spalone) przy obsadzie bez asystentów z ZPN. null = pełna obsada. */
-export function bledySpalonego(s: StanGry, poziom: number): { nieuznany: number; spalonyUznany: number; odgwizdany: number } | null {
+export function bledySpalonego(s: StanGry, poziom: number): { readonly nieuznany: number; readonly spalonyUznany: number; readonly odgwizdany: number } | null {
   if (!tylkoSedziaGlowny(s, poziom)) return null;
   // nieuznany: szansa, że prawidłowy gol zostaje anulowany (vs 0,035 przy pełnej obsadzie);
   // spalonyUznany: szansa, że gol ze spalonego zostaje uznany (komentarz/protest);
   // odgwizdany: mnożnik odgwizdanych spalonych w akcjach bez strzału.
-  return { nieuznany: 0.05, spalonyUznany: 0.09, odgwizdany: 0.55 };
+  return BLEDY_SAMEGO_SEDZIEGO;
 }
+export const BLEDY_SAMEGO_SEDZIEGO = { nieuznany: 0.05, spalonyUznany: 0.09, odgwizdany: 0.55 } as const;
 
 const ZNACZNIK = "asystent społeczny";
 /** Czy obsada w wyniku ma asystentów społecznych (przedstawicieli klubów). */

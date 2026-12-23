@@ -9,6 +9,7 @@
 //   zastosujPlan(s, plan, zakres)                                   — zapis do s.taktyka / s.wykonawcy
 //   asystentTaktyki(s): string[] | null                             — hak przed kolejką (sezon.ts), null = stary automat
 //   bledySkladu(s, klubId, xi, lawka)                               — kontrola przepisów (tester)
+import { zastosujAutoZespolu } from "../taktykaZespolu/auto"; // sesja 6: #76
 import { autoSklad, FORMACJE, FORMACJE_SLOTY, silaSkladu } from "../mecz";
 import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, zgranieTaktyczne } from "../taktyka";
 import { hierarchiaKapitanow, opaskaNaBoisku, utrwalKapitanow } from "../kapitanowie";
@@ -366,6 +367,8 @@ export function zastosujPlan(s: StanGry, p: PlanAsystenta, zakres: ZakresAuto = 
     s.wykonawcy = { karne: p.sfg.karne[0], wolne: p.sfg.wolneStrzal, rozne: p.sfg.rozneLewa ?? p.sfg.rozneP,
       ...(p.sfg.wolneDosr ? { wolneDosr: p.sfg.wolneDosr } : {}), ...(p.sfg.rozneP ? { rozneP: p.sfg.rozneP } : {}), ...(p.sfg.wrzutAutu ? { wrzut: p.sfg.wrzutAutu } : {}) };
     st.zadania = Object.fromEntries(p.xi.map((m) => [m.id, m.zadanie]));
+    // sesja 6 (#76): nowe instrukcje, krycie wskazanego rywala, pełny plan SFG (rożne, wolne, kolejka karnych, auty)
+    if (dostepnaOpcja(s, "sfg") || dostepnaOpcja(s, "instrukcjeZaw")) zastosujAutoZespolu(s, p.xi.map((m) => m.id), p.rywal ? { klubId: p.rywal.klubId, formacja: p.rywal.formacja } : undefined, { tryb: p.tryb, kryjNajAktywne: !!p.kryjNaj, karne: p.sfg.karne });
     // kapitan: AUTO ustawia drużynę od A do Z — gdy klub gracza nie ma kapitana (nowa kariera, kapitan odszedł),
     // utrwala hierarchię z planu (wybór gracza w profilu zawodnika zostaje nietknięty)
     if (!s.kapitan || !s.kluby[s.mojKlub]?.zawodnicy.includes(s.kapitan)) utrwalKapitanow(s, s.mojKlub);

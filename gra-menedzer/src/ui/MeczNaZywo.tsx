@@ -7,6 +7,7 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { dzisiaj } from "../engine/dzien";
 import { FORMACJE } from "../engine/mecz";
+import { formacjeGry } from "../engine/taktykaZespolu/formacje"; // sesja 6: P30
 import { urazGlowyNaBoisku } from "../engine/lista2Reszta/naZywo";
 import { sledzZawodnika, wybierzDecyzje, wejscieZLawki } from "../engine/meczNaZywo"; // 2.0.3: mecz z oczu zawodnika (oba tryby)
 import { HudOczu, DecyzjaOczu, DziennikOczu, OstatniGlos } from "./mecz/PanelOczu";
@@ -573,7 +574,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Text style={[st.naglowek, { marginTop: 10 }]}>Nastawienie</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(Object.keys(NAZWA_NAST) as Nastawienie[]).map((n) => <Btn key={n} t={NAZWA_NAST[n]} akt={moj.nastawienie === n} on={() => { zmienTaktyke(s, m, { nastawienie: n }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Ustawienie</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{Object.keys(FORMACJE).map((f) => <Btn key={f} t={f} akt={moj.formacja === f} on={() => { zmienTaktyke(s, m, { formacja: f }); odswiez(); }} />)}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{formacjeGry(Object.keys(FORMACJE)).map((f) => <Btn key={f} t={f} akt={moj.formacja === f} on={() => { zmienTaktyke(s, m, { formacja: f }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Tempo i pressing</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>
                 {(["wolne", "normalne", "szybkie"] as const).map((t) => <Btn key={t} t={`tempo ${t}`} akt={(s.taktyka.tempo ?? "normalne") === t} on={() => { s.taktyka.tempo = t; odswiez(); }} />)}

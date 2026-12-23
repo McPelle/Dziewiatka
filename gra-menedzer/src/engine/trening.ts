@@ -7,6 +7,7 @@
 import { los, szansa } from "./losuj";
 import { ETYKIETA_ATRYB, rozwinAtrybut, SKILL, type SkillKey } from "./atrybuty";
 import { kluczZnajomosci } from "./taktyka";
+import { zgranieInstrukcjiPoMeczu } from "./taktykaZespolu/znajomosc"; // sesja 6: P38
 import { um } from "./umiejetnosci";
 import { KATALOG, fokusDotyczy, rozwinCel, type CelTreningu } from "./generatorTreningu/katalogUm";
 import { modKontuzja, poziomSztabu } from "./sztab";
@@ -202,7 +203,7 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
   if (kl && kl.zawodnicy[0] === z.id && frac > 0) {
     const kz = kluczZnajomosci(s, s.taktyka.formacja);
     kl.znajomoscFormacji ??= {};
-    kl.znajomoscFormacji[kz] = Math.min(40, (kl.znajomoscFormacji[kz] ?? 0) + frac * (s.trening === "zgranie" ? 0.9 : 0.2) * intens);
+    kl.znajomoscFormacji[kz] = Math.min(40, (kl.znajomoscFormacji[kz] ?? 0) + frac * (s.trening === "zgranie" ? 0.9 : 0.2) * intens);    zgranieInstrukcjiPoMeczu(s, s.mojKlub, frac * (s.trening === "zgranie" ? 0.5 : 0.1) * intens); // sesja 6 P38: zgranie instrukcji rośnie z treningiem
   }
   // 3) nauka nowej pozycji
   if (z.naukaPozycji) {

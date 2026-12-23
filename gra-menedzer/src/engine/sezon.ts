@@ -84,6 +84,7 @@ import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { zapiszWidzow } from "./statystykiLigowe/rejestr";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna taktyka przed kolejką
+import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { pogodaMeczuKlubu } from "./generatorPogody";
 import { czyPilkaZimowa } from "./pilkaRozgrywek/zima"; // łatka 1.11.3: jedna decyzja o piłce zimowej (mecz na żywo, 3D, kolejka)
@@ -1649,7 +1650,7 @@ function autoSkladAI(s: StanGry, klubId: string, rywalId?: string) {
   const powolani = kk.rezerwaDla && zespolyKlubu(s, klubId).length > 1
     ? powolaniaAI(s, klubId, new Set(zespolyKlubu(s, klubId).filter((z) => nrZespolu(z) < nrZespolu(kk)).flatMap((z) => s.ostatnieSklady?.[z.id] ?? [])))
     : undefined;
-  let sklad = autoSklad(s, klubId, formacjaAI(klubId, s, rywalId), powolani);
+  let sklad = skladKlubuAI(s, klubId, formacjaAI(klubId, s, rywalId), powolani); // sesja 6: rdzeń oceny asystenta (jeden mechanizm z AUTO gracza)
   if (!sklad.some((id) => s.zawodnicy[id]?.poz === "BR")) { // brak dostępnego bramkarza: zmiennik z innego zespołu klubu (IX/140)
     const br = bramkarzZInnegoZespolu(s, klubId, new Set(zespolyKlubu(s, klubId).filter((z) => z.id !== klubId).flatMap((z) => s.ostatnieSklady?.[z.id] ?? [])));
     if (br && s.zawodnicy[br].klubId !== s.mojKlub) { s.niedostepni[br] = `powołany do ${dopKlubu(kk.nazwa)}`; sklad = [br, ...sklad.slice(1)]; }
@@ -2533,8 +2534,8 @@ function dograjDluzszeLigi(s: StanGry, przywroc: boolean) {
       liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) =>
         zagrajMecz(
           s,
-          { klubId: dom, sklad: autoSklad(s, dom, formacjaAI(dom, s, gosc)), formacja: formacjaAI(dom, s, gosc), nastawienie: "zrownowazone" },
-          { klubId: gosc, sklad: autoSklad(s, gosc, formacjaAI(gosc, s, dom)), formacja: formacjaAI(gosc, s, dom), nastawienie: "zrownowazone" },
+          { klubId: dom, sklad: skladKlubuAI(s, dom, formacjaAI(dom, s, gosc)), formacja: formacjaAI(dom, s, gosc), nastawienie: "zrownowazone" },
+          { klubId: gosc, sklad: skladKlubuAI(s, gosc, formacjaAI(gosc, s, dom)), formacja: formacjaAI(gosc, s, dom), nastawienie: "zrownowazone" },
           false,
         ),
       );

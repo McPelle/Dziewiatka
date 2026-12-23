@@ -25,6 +25,26 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 7 | Bandy reklamowe w 4K: ostrzejsze reklamy sponsorów, plansze ligi i napis gola na bandach | `parytet-trybow (210)` [łańcuch]; `banery-tv` [wszystkie.sh]; zrzuty `regresja/zrzuty_sesja7/led_*.jpg` |
 | 8 | Herby na grafikach transmisji zawsze same, bez tła | `parytet-trybow (204)` [łańcuch] |
 | 9 | Trybuny: prawdziwe krzesełka 3D, schody między sektorami, wyjścia (vomitoria), poręcze, kratownica pod dachem; ławki rezerwowych z wiatą z poliwęglanu i stolik sędziego technicznego | `banery-tv` [wszystkie.sh]; pojemność: `stadiony-dane/pojemnosc3d.ts` (uruchamiany ręcznie); zrzuty `regresja/zrzuty_sesja7/trybuny_*.jpg` |
+## 2.1.22 (sesja 6)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowe ustawienia 4-3-1-2, 4-2-2-2, 3-4-2-1 i 3-2-4-1 — z miejscami i rolami, dla gracza, asystenta i trenerów AI. | `parytet-trybow (180)` [łańcuch] |
+| 2 | Siedem nowych instrukcji indywidualnych (krycie wskazanego rywala, pressing na sygnał, do nogi, za plecy, szerokość, powrót, auty) z efektem w meczu. | `parytet-trybow (181)` [łańcuch] |
+| 3 | Edytor stałych fragmentów: rożne (strefa/krycie/mieszana, blok, krótko), mur i zasłona wg przepisów, kolejka karnych, auty. | `parytet-trybow (182)` [łańcuch] |
+| 4 | Kontrtaktyka: trener rywala po kilku minutach odpowiada na zmianę ustawienia — szybciej na wyższym poziomie trudności. | `parytet-trybow (183)` [łańcuch] |
+| 5 | Zgranie z instrukcjami obok zgrania z formacją: rośnie z meczami i treningiem, spada po zmianie. | `parytet-trybow (184)` [łańcuch] |
+| 6 | Odprawa przed meczem: mocne i słabe strony rywala, jego wykonawcy stałych fragmentów, 5 ostatnich meczów, przewidywana jedenastka. | `parytet-trybow (185)` [łańcuch] |
+| 7 | Kapitan i liderzy: reakcja drużyny po straconym golu i spokój w kartkach — w każdym klubie. | `parytet-trybow (186)` [łańcuch] |
+| 8 | Asystent AUTO ustawia od A do Z także nowe instrukcje, krycie i pełny plan stałych fragmentów — w każdym trybie. | `parytet-trybow (187)` [łańcuch] |
+| 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
+| 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
+| 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
+| 12 | Mecz 3D: sędzia i asystenci wg przepisów IFAB — ustawienie po przekątnej, linia spalonego, sygnały i chorągiewki, korzyść, kartki z silnika, VAR tylko tam, gdzie jest (Ekstraklasa, I liga), asystenci klubowi w klasach A–C. | `parytet-trybow (197–199)` [łańcuch] |
+| 13 | Asystent AUTO A–Z: każdy tryb ustawia całą drużynę pod konkretnego rywala; zmiany z planu asystenta tak samo w meczu symulowanym i granym. | `parytet-trybow (187)` [łańcuch] |
+| 14 | Futsal i piłka plażowa: sędziowie (ustawienie i sygnały FIFA, odliczanie 4 s, faule akumulowane) i AI zawodnika 5 na 5 (systemy, lotny bramkarz, bez spalonego). | `parytet-trybow (199)` [łańcuch] |
+| 15 | Mecz 3D: przejścia po odbiorze i stracie (5 s), pressing na sygnał (podanie do tyłu, słabe przyjęcie, bramkarz, podanie do boku), linia obrony wychodzi i cofa się, w karierze zawodnika koledzy wołają o piłkę i robią miejsce. | `parytet-trybow (192, 193)` [łańcuch] |
+| 16 | Futsal i piłka plażowa: stałe fragmenty wg przepisów FIFA — 5 m od piłki, mur w futsalu (bez muru na plaży), karny i rożny. | `parytet-trybow (199)` [łańcuch] |
 
 ## Podsumowanie
 
