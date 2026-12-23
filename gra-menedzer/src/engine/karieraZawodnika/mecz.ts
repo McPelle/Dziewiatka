@@ -137,6 +137,8 @@ export function startMeczuZawodnika(s: StanGry): MeczLive | null {
   const d0 = meczNaZywoDnia(s); if (!d0) return null;
   const d = przygotujMeczZawodnika(s, d0); if (!d) return null;
   const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje);
+  if (d.rodzaj === "junior" && d.jun) { const lj = s.juniorRozgrywki?.ligi.find((l) => l.kat === d.jun!.kat && l.kluby.includes(s.mojKlub)); // sesja 7: oprawa juniorska
+    m.juniorzy = { liga: lj?.nazwa ?? `Liga juniorów ${d.jun.kat}`, poziom: lj?.poziom ?? 6, ...(d.jun.puchar ? { puchar: d.jun.puchar } : {}) }; }
   if (d.puchar) { m.puchar = { nazwa: d.puchar.nazwa, dogrywka: d.puchar.dogrywka, transmisja: d.puchar.oprawa?.transmisja, obiekt: d.puchar.oprawa?.obiekt, ...(d.puchar.remis ? { remis: true } : {}), ...(d.puchar.bilans ? { bilans: d.puchar.bilans } : {}) }; if (d.puchar.neutralny) m.atut = 1; }
   return oczyZawodnika(s, m);
 }

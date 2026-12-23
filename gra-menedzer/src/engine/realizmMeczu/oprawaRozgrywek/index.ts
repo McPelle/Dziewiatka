@@ -33,7 +33,7 @@ export { tozsamoscSuperpucharuUefa } from "./tozsamosc";
 export { tozsamoscLigi, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscPucharuOkregowego, tozsamoscSuperpucharu, tozsamoscUefa, tozsamoscSparingu, plikEmblematu, zpnLigi, plikZnakuZpn, nazwaZnakuZpn, STYLE } from "./tozsamosc";
 export { kontrast, miesz, napisNa, rgba } from "./kolory";
 
-type MeczO = Pick<MeczLive, "dom" | "gosc" | "poziom" | "puchar"> & Partial<Pick<MeczLive, "zasady" | "var">>;
+type MeczO = Pick<MeczLive, "dom" | "gosc" | "poziom" | "puchar"> & Partial<Pick<MeczLive, "zasady" | "var" | "juniorzy">>;
 
 /** Runda STS PP z nazwy meczu („STS Puchar Polski — I runda STS Pucharu Polski” = 1/32 finału). */
 export function rundaPPOprawy(nazwa: string): RundaPPOprawy {
@@ -103,7 +103,14 @@ export function realizacjaMeczu(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Re
     default: {
       const sz = szczebelLigi(t.klucz.replace(/^(liga|baraz):/, ""), t.poziom);
       if (sz === "ekstraklasa") return "tv";
-      if (sz === "1liga" || sz === "2liga") return "tv_lekka";
+      if (sz === "1liga") return "tv_lekka"; // każdy mecz na żywo (TVP Sport / sport.tvp.pl — HDTVPolska 24.07.2026, README KROK 0)
+      if (sz === "2liga") { // TVP: 5 wybranych meczów w każdy weekend (HDTVPolska 24.07.2026); pozostałe — stream klubu (niepotwierdzone, raport sesji 7)
+        const liga = s.ligi.find((l) => l.kluby.includes(m.dom.klubId)); const pary = liga?.terminarz[s.kolejka] ?? [];
+        const i = pary.findIndex(([a, b]) => a === m.dom.klubId && b === m.gosc.klubId);
+        if (i < 0 || !pary.length) return "tv_lekka";
+        const wybrane = new Set(pary.map((_, j) => j).sort((a, b) => haszDna(`tvp-2liga:${liga?.nazwa}:${s.sezon}:${s.kolejka}:${a}`) - haszDna(`tvp-2liga:${liga?.nazwa}:${s.sezon}:${s.kolejka}:${b}`)).slice(0, 5));
+        return wybrane.has(i) ? "tv_lekka" : "stream_klub";
+      }
       if (sz === "3liga") return "stream_klub";
       if (sz === "4liga") { // „mecz kolejki” na kanale związku — jedna para kolejki (z ziarna ligi i kolejki), reszta: streamy klubów
         const liga = s.ligi.find((l) => l.kluby.includes(m.dom.klubId)); const pary = liga?.terminarz[s.kolejka] ?? [];
@@ -183,12 +190,33 @@ function realizator(s: StanGry, m: MeczO & Partial<Pick<MeczLive, "transmisja">>
 
 /** PEŁNA oprawa meczu — hak dla UI (BelkaTV/MeczNaZywo) i dla widoku 3D. */
 export function oprawaRozgrywek(s: StanGry, m: MeczO & Partial<Pick<MeczLive, "transmisja">>): OprawaRozgrywek {
+  if (m.juniorzy) return oprawaJuniorow(s, m, m.juniorzy);
   const t = tozsamoscMeczu(s, m);
   const real = realizacjaMeczu(s, m, t);
   const zas = zasadyOprawy(s, m, t);
   const st = stylRealizacji(t.styl, real);
   const z = t.zpn ? Object.values(ZPN).find((x) => x.kod === t.zpn) : undefined;
   return { ...t, realizacja: real, realizator: realizator(s, m, t, real, z), zasady: zas, elementy: elementyOprawy(t, real, zas, st), faza: fazaMeczu(s, t, m), stylBelki: st };
+}
+
+/** Sesja 7 — mecz rozgrywek juniorów (kariera zawodnika). Źródło: Regulamin CLJ U-17 (PZPN, tekst jednolity do 2019 r.), art. 24:
+ *  PZPN-owi przysługują na wyłączność prawa telewizyjne i medialne (także Internet); kluby korzystają z nich tylko, gdy PZPN nie
+ *  korzysta, i za jego zgodą (ust. 1, 7); Regulamin CLJ U-19 art. 24 ust. 7: „PZPN zastrzega sobie wszelkie prawa medialne”.
+ *  Stąd: CLJ — stream związku (PZPN), liga makroregionalna — stream klubu, ligi wojewódzkie i okręgowe juniorów — nagranie telefonem.
+ *  Bez VAR i sędziego technicznego (regulaminy CLJ ich nie przewidują), bez wymogu młodzieżowca; mecz 2 × 45 min (U-17: art. 1 ust. 3).
+ *  Uwaga: regulaminy CLJ w wersji 2017–2019; nowszej wersji publicznej nie sprawdzono (luka w RAPORT_SESJA7). */
+function oprawaJuniorow(s: StanGry, m: MeczO, j: NonNullable<MeczLive["juniorzy"]>): OprawaRozgrywek {
+  const kat = /U-?19|Starszych A1/.test(j.liga) ? "U-19" : /U-?17|Młodszych B1/.test(j.liga) ? "U-17" : ""; // A1 — juniorzy starsi (U-19), B1 — młodsi (U-17)
+  const clj = /^Centralna Liga Juniorów/.test(j.liga), makro = /^Makroregionalna/.test(j.liga);
+  const baza = tozsamoscSparingu();
+  const t: TozsamoscRozgrywek = { ...baza, klucz: `jun:${j.puchar ?? j.liga}`, rodzaj: "sparing", nazwa: j.puchar ?? j.liga, nazwaStadion: (j.puchar ?? j.liga).toUpperCase(),
+    krotka: j.puchar ? (j.puchar.toUpperCase().slice(0, 28)) : clj ? `CLJ ${kat}` : makro ? `LIGA MAKROREGIONALNA ${kat}` : `LIGA JUNIORÓW ${kat}`.trim(), znak: kat || "JUNIORZY",
+    organizator: clj ? "PZPN" : "ZPN", poziom: Math.min(9, Math.max(5, j.poziom + 3)) };
+  const real: Realizacja = clj ? "stream_zpn" : makro ? "stream_klub" : "telefon";
+  const zas0 = zasadyOprawy(s, m, t);
+  const zas = { ...zas0, var: false, techniczny: false, mlodziezowcy: 0, tablicaZmian: clj ? "reczna" as const : zas0.tablicaZmian };
+  const st = stylRealizacji(t.styl, real);
+  return { ...t, realizacja: real, realizator: realizator(s, m, t, real, undefined), zasady: zas, elementy: elementyOprawy(t, real, zas, st), faza: fazaMeczu(s, t, m), stylBelki: st };
 }
 
 // ——— stan belki na żywo ————————————————————————————————————————————————————————————————————————————————

@@ -1,4 +1,5 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
+import { zastosujPaczkiSwiata } from "./aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { ZPN_MLODZIEZOWIEC_SZKOLONY } from "./lista2Reszta/mlodziezowiec";
 import { noweDna, zapewnijDna } from "./dna";
@@ -890,6 +891,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   korygujSileRezerw(s); yield etap("Siła rezerw"); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
   for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   yield etap("Stroje");
+  zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
   return s;
 }
 

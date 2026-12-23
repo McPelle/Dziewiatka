@@ -1,0 +1,192 @@
+# Raport sesji 7: oprawa transmisji, stadion i roczna aktualizacja świata
+
+> **PUNKT NADRZĘDNY (decyzja gracza 22.12.2026, ponad wszystkim innym w tym obszarze)**
+>
+> **1. Oprawy 1:1 jak w rzeczywistości.** Dotyczy wszystkich rozgrywek i wszystkich etapów:
+> - ligi od PKO BP Ekstraklasy do klasy C;
+> - STS Puchar Polski (każda runda), puchary wojewódzkie (ZPN) i podokręgowe, STS Superpuchar i superpuchary ZPN;
+> - Liga Mistrzów, Liga Europy i Liga Konferencji: od I rundy eliminacji, przez play-off i fazę ligową, po finał; Superpuchar UEFA;
+> - wszystkie rozgrywki reprezentacji: eliminacje, MŚ, EURO, turnieje konfederacji, Liga Narodów, mecze towarzyskie.
+>
+> **2. Wszystko prawdziwe, nic zmyślonego.** Nazwy, fazy, kluby, herby, kadry, numery, trenerzy, sędziowie, przepisy, to, co i kiedy pokazuje realizacja: każda informacja z oficjalnego źródła. Brak źródła to luka w raporcie, nigdy wymysł.
+>
+> **3. Jakość 4K.** Źródła grafik do 4096 px, ostry tekst. Słabsze telefony tylko automatycznie obniżają jakość.
+>
+> **4. Herb na grafice transmisji zawsze bez tła** (`ui/transmisja/HerbTV`, tester sekcja 204).
+>
+> **Granica.** Nie kopiujemy pakietów graficznych ani logo nadawców i organizatorów: to cudza własność, a WSPOLNE_ZASADY i zlecenie sesji to wykluczają. Gracz dopuścił kopiowanie, więc rozstrzygnięcie należy do głównego wątku. Odwzorowujemy realia: elementy, kolejność, położenie, dane i barwy rozgrywek.
+
+
+Gałąź `claude/sesja7-oprawa`, baza: `claude/sesja4-baza` (= `sesja6-baza` + plany).
+
+## #74 Oprawa TV wszystkich rozgrywek
+**Audyt.** Komplet grafik już był:
+- `engine/realizmMeczu/oprawaTV` (profil realizacji) i `ui/realizm/oprawaTV`: składy, rezerwowi, sędziowie, gol, kartka, zmiana, VAR, tablica sędziego technicznego, doliczony czas, stinger, statystyki;
+- `ui/realizm/OprawaTV.tsx`: belka wyniku, plansza wyniku;
+- `ui/transmisja/kadry`: skórki turniejów kadr.
+
+Działa we wszystkich rozgrywkach, od klasy B po finał LM i MŚ. Nie robiłem drugiej wersji tych rzeczy.
+
+**Luki z PLAN_MECZ3D**, które uzupełniłem:
+- napisy sytuacji pod belką (SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY, PRZERWA, KONIEC MECZU, DOGRYWKA, RZUTY KARNE);
+- plansza kontuzji;
+- ostrzeżenie po pierwszej żółtej kartce (IFAB, Przepis 12);
+- belka strzału;
+- plansza zawodnika meczu;
+- jeden katalog plansz z wariantem pełna / prosta / brak dla każdych rozgrywek (`engine/realizmMeczu/planszeTV`).
+
+**API dla sesji 4:** `pokazPlansze(typ, dane)` i `schowajPlansze(id)` w `ui/transmisja/plansze/kolejka.ts`. Opis jest w README modułu. Warstwę montuje jedna linia w `MeczNaZywo.tsx`.
+
+**Zrzuty:** `zrzuty_sesja7/plansze_<rozgrywki>.jpg`, 23 rozgrywki: ligi od Ekstraklasy do klasy B, STS PP 1/16 i finał, Superpuchar, PP ZPN, LM (eliminacje, faza ligowa, finał), LE, LK play-off, Superpuchar UEFA, 5 meczów kadr, sparing. Każdy zrzut obejrzałem.
+
+## #75 Stadion
+- **KROK 0, „clean stadium” UEFA:** zasady i adresy są w `engine/reklamyStadionu/README.md`.
+  - Regulamin LM 2026/27, art. 73.01: obowiązuje od rundy play-off.
+  - Ten sam regulamin, art. 74: system LED w każdym meczu, ciągły, min. 246 m × 90 cm.
+  - Regulamin LE 2026/27, art. 72.01 i 73.04: LED min. 80 cm.
+  - **Poprawka:** gra robiła LM jak LE (czysty stadion dopiero od fazy ligowej). Teraz play-off LM jest „czysty”. W meczach UEFA bandy są zawsze LED.
+- **Bandy LED** (`engine/reklamyStadionu/ledTresc.ts`):
+  - rotacja z umów sponsorów (systemu sponsorów gry): czas ekspozycji zależy od wartości umowy, 4–12 s;
+  - po golu gospodarzy „GOL! NAZWISKO” w barwach klubu;
+  - na stadionie „czystym” napis w barwach rozgrywek.
+  - Hak w `Mecz3D.tsx` to jedna linia (treść napisu gola). W `stadion3d.ts`: czasy rotacji i mieszczenie się nazwiska.
+- **Zrzuty:** `zrzuty_sesja7/led_<id>.jpg`, 12 scen od Ekstraklasy do klasy B, plus LM, PP od 1/4 i kadra. Górna połowa to ujęcie TV, dolna to zbliżenie na bandy po golu. Scena „kadra” używa stadionu klubu (Lecha) z meczem kadry, więc na LED jest nazwisko zawodnika tego klubu: to ograniczenie podglądu, nie gry.
+
+## P119 + #78: roczna aktualizacja świata
+- **Moduł** `engine/aktualizacjaSwiata/rocznik` (README obok):
+  - paczki zmian, w których każda zmiana ma źródło (organ i adres);
+  - raport zmian;
+  - wiadomość dla gracza tylko o rzeczywistych zmianach;
+  - pominięcia z powodem: klub gracza, świat poszedł inną drogą, brak źródła.
+- **Jedna funkcja** działa w nowej grze (`swiat.ts`) i przy wczytaniu zapisu (`zapis.ts`, krok migracji). Każdy z tych plików ma jeden hak.
+- **Paczka 1 (stan na 22.12.2026) nie ma żadnych zmian**, bo nie ma oficjalnych źródeł. Szczegóły w lukach.
+
+## Etap 4: audyt realiów oprawy (punkt nadrzędny), stan
+Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źródła realiów oprawy TV”.
+
+**Poprawione:**
+- LM, runda play-off: pakiet organizatora UEFA (Regulamin LM 2026/27, art. 71 i 86.16);
+- 2. Liga: u nadawcy 5 meczów kolejki zamiast wszystkich (TVP, HDTVPolska 24.07.2026).
+
+**Potwierdzone bez zmian:**
+- Ekstraklasa: CANAL+, centralny VAR PZPN;
+- 1. Liga: każdy mecz u nadawcy;
+- STS PP i STS Superpuchar: TVP;
+- LE i LK: eliminacje i play-off u gospodarza, pakiet UEFA od fazy ligowej;
+- kadry w Europie (także mecze towarzyskie do 06.2028): produkcja UEFA;
+- MŚ 2026: FIFA/HBS.
+
+**Bez źródła (reguły bez zmian, luka):**
+- 3. Liga;
+- IV liga poza Małopolskim ZPN;
+- klasa okręgowa i niżej;
+- finały PP na szczeblu ZPN;
+- VAR w 1. Lidze i od której rundy STS PP;
+- zegar MM:SS na ekranie;
+- realizacja PNA;
+- „clean stadium” w play-off LE i LK.
+
+**Następny krok audytu:** zrzuty prawdziwych transmisji nie są w repo i nie da się ich legalnie użyć jako źródła grafiki. Układ elementów (co, gdzie, kiedy) trzeba potwierdzać w opisach i regulaminach. Lista pozycji do sprawdzenia jest powyżej.
+
+## Luki: nie zrobione z braku źródła albo do decyzji
+- **Listwy LED na balustradach trybun (ribbon):** nie znalazłem źródła, że ma je jakikolwiek polski stadion, więc gra ich nie rysuje. Znalezione źródła opisują inne instalacje:
+  - PGE Narodowy: 4 ekrany centralne pod dachem, umowa z OPTARGET (pgenarodowy.pl);
+  - Gdańsk: logotypy LED na fasadzie, 8 × 35 m (en.wikipedia.org/wiki/Gdańsk_Stadium);
+  - Legia: oświetlenie trybun i podświetlenie obiektu (legia.net/stadion).
+1. **Transfery zimowe 2026/27:** okno lig zawodowych otwiera się 1.02.2027, więc nie ma jeszcze oficjalnych potwierdzeń.
+2. **Sezon 2027/28:**
+   - skład lig (awanse i spadki) rozstrzygnie się w maju i czerwcu 2027;
+   - brak nazw lig i sponsorów tytularnych, IFAB Laws 2027/28, regulaminów UEFA 2027/28 i uchwał PZPN 2027/28.
+3. **Liga Konferencji UEFA:** regulaminu 2026/27 nie udało się odczytać (documents.uefa.com: 404). W grze jest jak w LE.
+4. **Liga Europy, runda play-off:** art. 72.01 mówi o „UEFA Europa League matches” i nie wynika z niego jednoznacznie, czy obejmuje play-off. W grze „czysty” stadion jest od fazy ligowej.
+5. **Konflikt z wcześniejszą pracą, do decyzji głównego wątku:**
+   - zlecenie sesji 7 mówi „bez prawdziwych logo”;
+   - tymczasem belki i stingery używają emblematów z `assets/ligi/` (np. `ligamistrzow.png`, `ekstraklasa.png`) i logo edycji turniejów kadr. To decyzja wcześniejszych łatek;
+   - niczego nie podmieniłem. Gdyby trzeba było zamienić je na własne znaki, zrobię to w jednym miejscu (`LogoOprawy`), jeśli tak zdecydujecie.
+6. **Telebim:** dziś pokazuje drużyny, wynik i minutę. Animacja gola i powtórki na telebimie nie została zrobiona w tej sesji.
+7. **Bandy w 4K (zrobione):** atlas marek przegenerowany w 1024×128 px na tablicę (4096×2560); pas LED to 1024×128 px na planszę w siatce 4×2 (tekstura 4096×256) z przewijaniem w shaderze; bandy drukowane i napis gola też 1024×128. Kanciaste domki otoczenia na zrzutach niższych lig to obszar sceny i otoczenia (sesja 4, otoczenie OSM), nie band; zgłaszam je, bo zasada mówi „zero kanciastych kształtów”.
+8. **Liczby strzałów zawodnika** do belki strzału podaje scena 3D (sesja 4). Silnik meczu nie liczy strzałów na zawodnika, a ja ich nie wymyślam.
+
+## Decyzje gracza w trakcie sesji (do WSPOLNE_ZASADY — prośba do głównego wątku)
+- **Herb na grafice transmisji zawsze bez tła.** Wdrożone w kodzie: `ui/transmisja/HerbTV`, sekcja 204 testera.
+- **Zasada nadrzędna: oprawa każdych rozgrywek zgodna z realiami 1:1** (od Ekstraklasy do klasy C, wszystkie puchary, UEFA z eliminacjami, kadry z towarzyskimi). Odwzorowujemy realia: co, kiedy, gdzie, jakie dane i oznaczenia. Nie kopiujemy grafiki ani logo nadawców (README `ui/transmisja/plansze`).
+- **Do sprawdzenia przy tej zasadzie:** badanie realiów realizacji z wcześniejszej łatki (`oprawa_tv/spec.md`) było w scratchpadzie, a nie w repo. Źródła warto przenieść do README `oprawaTV` (KROK 0). Kolejny krok to porównanie każdego profilu ze źródłem dla każdych rozgrywek z osobna.
+
+- **Nic zmyślonego w oprawie (punkt nadrzędny).** Gracz dopuścił też kopiowanie grafiki nadawców. Tego nie zrobiłem: pakiety graficzne i logo nadawców i organizatorów to cudza własność, a WSPOLNE_ZASADY i zlecenie sesji to wykluczają. Do rozstrzygnięcia w głównym wątku. Realia (dane, elementy, kolejność, położenie, barwy rozgrywek) są odwzorowywane.
+
+## Etap 5 (#75): trybuny 4K, krzesełka i dach (23.12)
+- **Krzesełka:** osobne modele 3D (kubełek: siedzisko, oparcie odchylone, boczki, stalowa noga) jako `InstancedMesh` w kolorach sektorów (ten sam wzór co dawniej pasy stopni).
+  - LOD w kawałkach ~30 m (`THREE.LOD`): do 22 m pełny model (~70 trójkątów), do 50 m dwie płaszczyzny, dalej samo oparcie.
+  - Stopnie i podstopnice są teraz betonowe (tekstura betonu z góry w shaderze `matTryb`, atrybut `rodzaj` z `Geo`).
+  - Tryb lekki (telefony): bez krzesełek 3D, stopnie w kolorach sektorów jak dotąd.
+- **Przejścia promieniste** co 28 miejsc, szerokość 1,2 m, ze stopniem pośrednim w każdym rzędzie, poręcz środkowa na słupkach.
+  - Źródło wymiarów: Guide to Safety at Sports Grounds („Green Guide”, SGSA, wyd. 6, 2018): najwyżej 28 miejsc w rzędzie z przejściami po obu stronach, miejsce ≥ 460 mm (zalecane 500), rząd ≥ 700 mm. W grze: miejsce 0,55 m, rząd 0,8 m.
+- **Vomitoria** (dolny poziom ≥ 12 rzędów, co drugi blok): otwór ~2 m z ciemnym wnętrzem, płyta na górze, barierki.
+- **Loże:** szprosy przeszkleń co 2,5 m; poręcz na balustradzie poziomu górnego.
+- **Dach:** kratownice wspornikowe przy każdym słupie (pas górny, dolny i krzyżulce), płatwie co ~4 m. Spód dachu jest jasny (światło odbite od murawy i trybun w shaderze), wcześniej był prawie czarny.
+- **Pojemność:** przejścia i vomitoria zabierają miejsca, więc plan rzędów liczy miejsca bez nich (`miejscPlan`).
+  - Kontrola `scripts/stadiony-dane/pojemnosc3d.ts`: kluby ≥ 3000 miejsc: 666 z 666 w normie ±10% (przed zmianą też 666). Kluby ≥ 150: 4817 z 4939 (przed zmianą 4800).
+- **Koszt** (harness `banery-tv`, Ekstraklasa, renderer.info, trójkąty w klatce): kamera TV 324 tys. przed, 465 tys. po; krzesełka z tego 62 tys. Najbliższe ujęcie z boiska: 335 tys. przed, 379 tys. po.
+- **Zrzuty:** `zrzuty_sesja7/trybuny_<id>_<ujęcie>_{przed,po}.jpg` (ujęcia tv, szeroko, trybuna, trybunaBlisko, dach; 1600×734) i `porownanie_trybuny_ekstraklasa_<ujęcie>.jpg` (przed u góry, po u dołu). W 3. i 4. Lidze klub różni się między przebiegami (losowy świat), więc porównania tylko dla Ekstraklasy.
+- **Murawa:** źródła 4K przywrócone (darń 2048², gleba 1024²) po decyzji gracza, że rozmiar gry nie ogranicza jakości.
+- **Audyt 3D** (`scripts/audyt3d/tester.ts`, pełny i skrót) wykrył dwa przenikania w pasie bezpieczeństwa, oba poprawione:
+  - przejście w wierzchołku narożnika (promień frontu 0,8 m): prosta bryła przecinała łuk; przejścia zaczynają się od promienia 6 m, nakładka 10 cm za krawędzią stopnia;
+  - flaga na drzewcu kibica z pierwszego rzędu młyna powiewała nad pasem (San Siro, wieczór, śnieg). Wyszło po zmianie trybun, bo przesunęło się losowanie młyna; drzewca są teraz losowane od drugiego rzędu.
+- **Ławki rezerwowych** (`ui/three/lawkaRezerwowych3d.ts`, od 5. ligi w górę; niżej zostaje wiata z Blendera): wiata z poliwęglanu na stalowych żebrach (dach wspornikowy, bez słupów od boiska), przeszklone boki, podest, 9 foteli sportowych w barwach klubu dokładnie w miejscach rezerwowych z Mecz3D (materiał „krzeslo”: w meczu Mecz3D chowa je i stawia swoje siedziska). Pas sponsora ławki trafia na tylną ścianę.
+  - Stanowisko sędziego technicznego (stolik i krzesło) między ławkami w Ekstraklasie, 1. i 2. Lidze.
+  - Źródło: UEFA Stadium Infrastructure Regulations (od 1.06.2025), art. 8.01 i 8.04 (https://documents.uefa.com/r/PxVtjcYr9Ntgwd0wYgq2xw/qUg6tKO~koDuCKMAf~2k4w).
+  - **Rozbieżność do decyzji (Mecz3D, sesja 4):** art. 8.01 wymaga co najmniej 20 zadaszonych miejsc na ławkę i ustawienia co najmniej 4 m od linii bocznej. W grze rezerwowi siedzą 2,66 m od linii, 9 miejsc. Wiaty nie przesuwam sam, bo musi się zgadzać z siedziskami z Mecz3D.
+- Harness `banery-tv` wczytuje teraz modele z Blendera jak gra (maszty, domy, detale). Stąd wyższe liczby trójkątów na zrzutach niższych lig (otoczenie), np. 3. Liga 628 tys.
+- Nie zrobione w tym etapie: maszty (zostają z Blendera), otoczenie bez brył, trawa z głębią, ekran startowy.
+
+### Trybuny, część 2 (stan roboczy, nie zgłoszony do oceny)
+- Zacienienie wypalone w kolorach wierzchołków: tył stopnia przy podstopnicy i dół podstopnicy (cień kontaktowy rzędu), głębsze rzędy pod dachem (do ~50% jasności), dolny poziom pod nawisem górnego. Krzesełka dostają ten sam mnożnik.
+- Pasy na noskach stopni w przejściach (żółte, kontrastowe — Green Guide). Vomitoria: obramowanie, wnęka ciemniejąca w głąb, oprawa świetlna w stropie, skrzydła bramy; płyta na górze w kolorze betonu (nie jasna plama z kamery TV).
+- Okładzina z paneli (shader, rodzaj 3) na ścianach tylnych, balustradach poziomów i domknięciu pod dachem.
+- Krzesełka także w trybie lekkim (iPhone ma go domyślnie): jeden poziom, samo oparcie (2 trójkąty na miejsce). Bufory instancji wspólne dla poziomów LOD.
+- Pomiar `scripts/studio-meczu/plynnosc.mjs` (profil iPhone: procesor 4× wolniej, SwiftShader, tryb lekki, jakość 0):
+  - wersja bazowa 39c770f60: wątek JS 94 ms na klatkę, 651 tys. trójkątów (stadion 299 tys.);
+  - po zmianach: wątek JS 96–101 ms, 845 tys. trójkątów (stadion 427 tys.);
+  - procesor praktycznie bez zmian, trójkątów ok. +30%.
+  - Profil Android (procesor 6× wolniej) nie wczytał meczu w 180 s, ani przed, ani po. fps prawdziwych telefonów (GPU) nie da się zmierzyć w kontenerze.
+- **Światła pod dachem:** rząd pojedynczych naświetlaczy co ~3,4 m na każdym zadaszonym boku (wcześniej 9 brył na dwóch bokach). Osobna siatka na bok, więc chowa się z dachem swojej trybuny. Znaczniki głowic co drugi naświetlacz w prawdziwych położeniach.
+  - **Błąd naprawiony:** `oswietlenieTV` brało położenie listwy świateł zamkniętej misy jako (0, 0, 0) i odrzucało je filtrem y > 6. Stadiony z dachem (np. Lech) nie miały więc w nocy jupiterów ani poświaty. Teraz jupitery i poświata działają; potwierdzone w prawdziwym meczu (`scripts/banery-tv/mecz7.mjs`).
+- **Nowe narzędzie** `scripts/banery-tv/mecz7.mjs`: zrzuty z prawdziwego meczu (Szybki mecz, światło TV, ACES, kibice), godzina i data z ustawień studia, ujęcia jak w harnessie.
+  - Uwaga dla sesji 4: o 20:45 w listopadzie obraz meczu nadal wygląda jak zmierzch (jasny spód dachu). Stadion dostaje `noc` z ustawień meczu, a nie z godziny studia, więc jarzenie lamp na masztach i pod dachem zależy od `ust.noc`.
+- Porównanie z wzorcem Gra B (N2, N4, N7): wzorzec nadal wyraźnie lepszy. Brakuje nocnej kolorystyki (ACES), głębi i kontrastu, listew LED na balustradach i świateł pod krawędzią dachu. Ujęcia z harnessu `banery-tv` nie mają oświetlenia TV z gry, więc porównanie trzeba robić w prawdziwym potoku Mecz3D. Do tego czasu nie zgłaszam trybun do oceny.
+
+## Murawa w obrazie TV (wzorzec Gra B N1 @0:48, N2 @0:24)
+- Pomiar (luminancja Rec.709, nasycenie HSV, kontrast pasów wzdłuż osi pasów; skrypt w notatkach sesji), prawdziwy mecz `scripts/banery-tv/mecz7.mjs`, 20.06 13:00, słońce:
+  - wzorzec: L 0,50–0,51, nasycenie 0,68–0,70, pasy 8,7–11,0%;
+  - przed zmianą: L 0,247, nasycenie 0,918, pasy 24,6%, średni kolor RGB 7/84/9 (ciemna darń, w ACES znikał czerwony i niebieski);
+  - po zmianie: L 0,458, nasycenie 0,762, pasy 10,3%.
+- Zmiany w `ui/three/zasoby/murawa.ts`:
+  - kolory darni wszystkich szczebli jaśniejsze i cieplejsze;
+  - połysk pasów o połowę słabszy, bo w obrazie TV ACES go wzmacnia;
+  - ziarno darni w skali ok. 0,5 m (drobna plamistość jak we wzorcu).
+- Mecz o 15:30 we wrześniu na Lechu: płyta prawie w całości w cieniu dachu (L 0,14). To sprawa oświetlenia i ekspozycji (sesja 4), nie materiału.
+
+## Testy
+- Parytet `scripts/parytet-trybow/tester.ts`, sekcje 200, 201, 202, 203, 210, 211, 215. Wszystkie zielone.
+- Pełny przebieg testera parytetu (sekcje 1–77 i 200–215): 1267 sprawdzeń, 0 błędów, EXIT 0. Tester oprawy `scripts/oprawa-tv`: 790 sprawdzeń, 0 błędów. Tester band `scripts/banery-tv`: 1915 sprawdzeń, 0 błędów.
+- Etap 5 (trybuny): pełny przebieg parytetu po zmianie: wszystko zielone poza sekcją 57 (audyt 3D, dwa przenikania opisane wyżej). Po poprawkach sekcja 57 zielona, pełny audyt 3D (142 sceny) bez wykryć. Tester band: 1919 sprawdzeń, 0 błędów (liczba zależy od losowego świata: 1899–1919).
+- `npx tsc --noEmit -p .` bez błędów. `npx esbuild scripts/parytet-trybow/tester.ts` bez błędów.
+
+Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4, i w `zapis.ts`/`swiat.ts`, sesje 1–2: każdy jedna linia, opisany w commicie; prawdziwe emblematy lig — konflikt zgłoszony w punkcie 5, nie rozstrzygnięty samodzielnie).
+
+## Oprawa meczów juniorów (kariera zawodnika) — luka zamknięta
+
+- Było: mecz juniorów w karierze zawodnika dostawał oprawę seniorskiej ligi klubu (np. belka i VAR Ekstraklasy).
+- Jest: `MeczLive.juniorzy` (liga, poziom, puchar) ustawiane w `startMeczuZawodnika`; `oprawaJuniorow()` w `oprawaRozgrywek`:
+  - CLJ U-17/U-19 → stream związku, organizator PZPN, belka „CLJ U-xx” (Regulamin CLJ U-17 art. 24 ust. 1 i 7, U-19 art. 24 ust. 7 — prawa medialne przy PZPN);
+  - liga makroregionalna → stream klubu; ligi wojewódzkie/okręgowe → nagranie telefonem; kategoria z nazwy (A1 → U-19, B1 → U-17);
+  - bez VAR i sędziego technicznego, bez wymogu młodzieżowca; czas gry 2 × 45 (U-17 art. 1 ust. 3).
+- Luka: dostępne regulaminy CLJ pochodzą z lat 2017–2019; przy nowszej wersji sprawdzić art. 24.
+- Testy: parytet sekcja 216 (4/4), oprawa TV 788/0, tsc czysty.
+
+## Ubiór stadionu wg rozgrywek na nowej ścieżce MeczGrany3D
+
+- Było: MeczGrany3D (sesja 4) budował sam stadion — bez reklam z umów i czystego stadionu UEFA, bez rodzaju tablicy ze szczebla, bez oprawy rozgrywek i planszy LED rozgrywek (wszystko to było tylko w starym Mecz3D).
+- Jest: `src/ui/three/ubiorStadionuMeczu.ts` — `przygotujUbiorStadionu(s, m)` → `zaloz(scena, stad)` → `klatka(…)`; te same źródła co Mecz3D (engine/reklamyStadionu, engine/oprawaStadionu, realizmMeczu, engine/pilki). Hak w MeczGrany3D: 3 linie (STADION_API.md), do wpięcia przez sesję 4.
+- Sprawdzone na próbnym scaleniu z `claude/sesja4-mecz` (738cc937b), harness `scripts/mecz3d/zrzuty.mjs`, profil iPhone 17 Pro Max: liga — LED „PKO BP EKSTRAKLASA · 1. KOLEJKA”; LM faza ligowa — LED w barwach LM, plan: czysty stadion, flagi UEFA/RESPECT, owijki; finał PP — owijki czół trybun z logo, postument z trofeum. Zrzuty `zrzuty_sesja7/ubior_meczgrany_*.jpg`. Błędy konsoli: 0.
+- Luka: koło środkowe pokazuje się tylko przy wyjściu drużyn — MeczGrany3D nie ma jeszcze wyjścia (podaje `wyjscie = 0`).

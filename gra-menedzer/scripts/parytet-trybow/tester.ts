@@ -4201,6 +4201,223 @@ async function sekcja196AiKalibracja() {
   ok(e.sh > 10 && e.box >= 0.55 && e.box <= 0.85, `strzały z pola karnego ${(e.box * 100).toFixed(0)}% (tryb swobodny) — dane: 68% (Premier League 2024/25)`);
 }
 
+// ——— 200–211: sesja 7 (oprawa transmisji i stadionu) ———
+// 200. Komplet plansz TV każdych rozgrywek (Ekstraklasa … klasa B, STS PP, Superpuchar, PP ZPN, LM/LE/LK, Superpuchar UEFA,
+//      kadry, sparing): każdy typ planszy ma wariant, reguły spójne z profilem oprawy; 201 — 4 kariery 1:1; 202 — dane plansz
+//      z silnika; 203 — API pokazPlansze; 210 — bandy LED (rotacja, gol, stadion „czysty” UEFA wg regulaminu); 211 — haki.
+async function scenariuszeSesji7() {
+  const SC = await import("../oprawa-tv/scenariusze");
+  const out: Awaited<ReturnType<typeof SC.przygotujScen>>[] = [];
+  for (const sc of SC.SCENARIUSZE) { try { out.push(await SC.przygotujScen(sc)); } catch (e) { ok(false, `scenariusz ${sc.id}: ${(e as Error).message}`); } }
+  return { SC, out };
+}
+let _scen7: Awaited<ReturnType<typeof scenariuszeSesji7>> | null = null;
+const scen7 = async () => (_scen7 ??= await scenariuszeSesji7());
+
+async function sekcja200KompletPlansz() {
+  console.log("\n200. Sesja 7 — komplet plansz transmisji w KAŻDYCH rozgrywkach (liga od Ekstraklasy do klasy B, puchary PZPN i ZPN, UEFA, kadry, sparing)");
+  const PT = await import("../../src/engine/realizmMeczu/planszeTV");
+  const { out } = await scen7();
+  ok(out.length >= 20, `scenariusze rozgrywek: ${out.length}`);
+  const zle: string[] = [];
+  for (const d of out) {
+    const k = PT.kompletPlansz(d.o, d.s.sezon);
+    for (const t of PT.TYPY_PLANSZ) if (!["pelna", "prosta", "brak"].includes(k[t])) zle.push(`${d.sc.id}: ${t}`);
+    if (Object.keys(k).length !== PT.TYPY_PLANSZ.length) zle.push(`${d.sc.id}: liczba typów`);
+  }
+  ok(!zle.length, `każda plansza ma wariant w każdych rozgrywkach (${PT.TYPY_PLANSZ.length} typów × ${out.length})${zle.length ? ` — ZŁE: ${zle.slice(0, 5).join(", ")}` : ""}`);
+  const po = (id: string) => out.find((d) => d.sc.id === id);
+  const kp = (id: string) => { const d = po(id); return d ? PT.kompletPlansz(d.o, d.s.sezon) : null; };
+  const tv = ["ekstraklasa", "pp_116", "pp_final", "superpuchar", "lm_liga", "lm_final", "le_puchar", "kadra_euro"];
+  ok(tv.every((id) => { const k = kp(id); return k && k.belkaWyniku === "pelna" && k.gol === "pelna" && k.kartka === "pelna" && k.zmiana === "pelna" && k.napisSytuacji === "pelna" && k.koniec === "pelna" && k.ostrzezenieKartki === "pelna"; }),
+    "pełna realizacja TV (Ekstraklasa, STS PP, Superpuchar, LM/LE, kadry): belka, gol, kartka, zmiana, napisy sytuacji, koniec i ostrzeżenie kartki — pełne");
+  { const k = kp("klasaB"); ok(!!k && k.belkaWyniku === "prosta" && k.gol === "brak" && k.sklady === "brak" && k.napisSytuacji === "brak" && k.karne === "prosta", "klasa B (nagranie telefonem): tylko REC z wynikiem i seria karnych tekstem — bez plansz TV"); }
+  { const k = kp("4liga"); ok(!!k && k.sklady === "prosta" && k.gol === "prosta" && k.napisSytuacji === "prosta" && k.var === "brak", "IV liga (stream związku): proste belki i lista składów, bez VAR"); }
+  { const zleV = out.filter((d) => { const k = PT.kompletPlansz(d.o, d.s.sezon); return (k.var !== "brak") !== (d.o.zasady.var && (d.o.realizacja === "tv" || d.o.realizacja === "tv_lekka")); }).map((d) => d.sc.id);
+    ok(!zleV.length, `plansza VAR tam, gdzie regulamin przewiduje VAR i jest realizacja TV (oprawaRozgrywek.zasady.var)${zleV.length ? ` — ZŁE: ${zleV.join(", ")}` : ""}`); }
+  ok(out.every((d) => { const k = PT.kompletPlansz(d.o, d.s.sezon); return k.tablicaSedziego !== "pelna" || d.o.zasady.tablicaZmian === "elektroniczna"; }), "grafika tablicy sędziego technicznego tylko przy tablicy elektronicznej");
+  ok(Object.values(PT.NAPISY_SYTUACJI).every((t) => /^[A-ZĄĆĘŁŃÓŚŹŻ .]+$/.test(t)) && PT.NAPISY_SYTUACJI.spalony === "SPALONY" && PT.NAPISY_SYTUACJI.koniec === "KONIEC MECZU", "napisy sytuacji po polsku wersalikami (SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY, PRZERWA, KONIEC MECZU …)");
+  const kody = new Set(out.map((d) => d.o.klucz));
+  ok(kody.size >= out.length - 2, `różne rozgrywki = różne oprawy (${kody.size} kluczy oprawy)`);
+}
+
+async function sekcja201PlanszeCzteryKariery() {
+  console.log("\n201. Sesja 7 — ta sama prezentacja TV w 4 karierach (menedżer sym./grany, zawodnik sym./grany): jedna funkcja, ten sam mecz → te same plansze");
+  const PT = await import("../../src/engine/realizmMeczu/planszeTV");
+  const OR = await import("../../src/engine/realizmMeczu/oprawaRozgrywek");
+  const MZ = await import("../../src/engine/meczNaZywo");
+  const RM = await import("../../src/engine/resetModulow");
+  const wynik = (sw: StanGry) => {
+    RM.wyczyscPamiecModulow(); // jak przy wczytaniu zapisu: pamięć modułów po wcześniejszych sekcjach nie wpływa na mecz
+    const s = JSON.parse(JSON.stringify(sw)) as StanGry; const l = s.ligi[0]; const [d, g] = l.terminarz[0][0]; s.mojKlub = d; // widok meczu klubu (w KZ — klub zawodnika gracza)
+    ustawZiarno(777); const m = MZ.rozpocznijMeczNaZywo(s, d, g); MZ.dograjDoKonca(s, m);
+    const o = OR.oprawaRozgrywek(s, m);
+    return r6({ klucz: o.klucz, k: PT.kompletPlansz(o, s.sezon), kont: PT.kontuzjeTV(s, m), ostrz: PT.ostrzezeniaKartekTV(s, m), zm: PT.zawodnikMeczuTV(s, m), wynik: [m.gd, m.gg] });
+  };
+  // świeże światy z ziarnem 4242 (wspólne _m/_z mogły zostać zmienione przez wcześniejsze sekcje)
+  RM.wyczyscPamiecModulow(); ustawZiarno(4242); const swM = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  RM.wyczyscPamiecModulow(); ustawZiarno(4242); const swZ = swiatDlaKreatora(SCIEZKA);
+  const a = wynik(swM), b = wynik(swZ);
+  ok(a === b, "ten sam świat i mecz w karierze menedżera i zawodnika → identyczna oprawa, komplet plansz, kontuzje, ostrzeżenia i zawodnik meczu");
+  const pl = [...pliki(path.join(GRA, "src/ui/transmisja/plansze")), path.join(GRA, "src/engine/realizmMeczu/planszeTV/index.ts"), path.join(GRA, "src/engine/reklamyStadionu/ledTresc.ts")];
+  ok(pl.every((f) => !/karieraZawodnika|s\.tryb\b|trybKariery|mojaRola/.test(fs.readFileSync(f, "utf8"))), "kod plansz i treści LED nie rozróżnia trybu kariery");
+  const MN = czytaj("src/ui/MeczNaZywo.tsx");
+  ok(/<WarstwaPlanszTV s=\{s\} m=\{m\} o=\{opr\}/.test(MN) && !/tryb[^\n]*<WarstwaPlanszTV/.test(MN), "MeczNaZywo (mecz grany obu karier i podgląd meczu symulowanego) montuje warstwę plansz bez warunku trybu");
+  ok(/WarstwaOprawyTV/.test(MN) && /from "\.\/transmisja\/plansze\/WarstwaPlanszTV"/.test(MN), "jedna droga grafiki: WarstwaOprawyTV (zdarzenia) + WarstwaPlanszTV (sesja 7) — bez drugiej wersji tych samych plansz");
+}
+
+async function sekcja202DanePlansz() {
+  console.log("\n202. Sesja 7 — dane plansz z silnika meczu (kontuzja, ostrzeżenie kartki — IFAB Przepis 12, belka strzału, zawodnik meczu)");
+  const PT = await import("../../src/engine/realizmMeczu/planszeTV");
+  const { SC, out } = await scen7();
+  let kont = 0, ostrz = 0, zle: string[] = [];
+  for (const d0 of out.filter((d) => !d.sc.kadra).slice(0, 10)) {
+    const d = { ...d0, s: JSON.parse(JSON.stringify(d0.s)), m: JSON.parse(JSON.stringify(d0.m)) }; SC.dograj(d, "koniec");
+    const k = PT.kontuzjeTV(d.s, d.m); kont += k.length;
+    if (k.length !== d.m.urazy.filter((u: { id: string }) => d.s.zawodnicy[u.id]).length) zle.push(`${d.sc.id}: kontuzje`);
+    const o = PT.ostrzezeniaKartekTV(d.s, d.m); ostrz += o.length;
+    const pierwsze = new Set<string>(); const ocz: string[] = [];
+    for (const x of [...d.m.kartki].sort((a: { min: number }, b: { min: number }) => a.min - b.min)) { if (!pierwsze.has(x.id) && x.typ === "zolta") ocz.push(x.id); pierwsze.add(x.id); }
+    if (o.map((x) => x.osoba.id).join() !== ocz.join()) zle.push(`${d.sc.id}: ostrzeżenia`);
+    const zm = PT.zawodnikMeczuTV(d.s, d.m); const max = Math.max(...Object.values(d.m.oceny as Record<string, number>));
+    if (!zm || Math.abs(Number(zm.ocena.replace(",", ".")) - max) > 0.051) zle.push(`${d.sc.id}: zawodnik meczu`);
+    const strz = d.m.gole[0]?.strzelec; if (strz) { const b = PT.belkaStrzaluTV(d.s, d.m, strz, 1, 0)!; if (!(b.celne >= b.gole && b.strzaly >= b.celne)) zle.push(`${d.sc.id}: strzał`); }
+    if (k.some((x) => /[\u{1F300}-\u{1FAFF}]/u.test(x.opis) || x.opis.length > 60)) zle.push(`${d.sc.id}: opis urazu`);
+  }
+  ok(!zle.length, `10 rozegranych meczów: kontuzje = m.urazy (${kont}), ostrzeżenie tylko po PIERWSZEJ żółtej (${ostrz}), zawodnik meczu = najwyższa ocena, celne ≥ gole${zle.length ? ` — ZŁE: ${zle.join(", ")}` : ""}`);
+  ok(out.every((d) => { const z = PT.osobaPlanszy(d.s, d.m, d.m.dom.start[0]); return !!z && z.strona === "dom" && z.klubId === d.m.dom.klubId; }), "osoba planszy: strona i klub z protokołu meczu (gospodarze)");
+}
+
+async function sekcja203ApiPlansz() {
+  console.log("\n203. Sesja 7 — API plansz dla sceny meczu (pokazPlansze / schowajPlansze) — kontrakt z sesją 4");
+  const K = await import("../../src/ui/transmisja/plansze/kolejka");
+  const got: unknown[] = []; const odp = K.subskrybujPlansze((w) => got.push(w));
+  const id = K.pokazPlansze("napisSytuacji", { sytuacja: "spalony" });
+  K.pokazPlansze("strzal", { zawodnikId: "x", strzaly: 3, celne: 2 }, { czas: 3000 }); K.schowajPlansze(id);
+  ok(got.length === 3 && (got[0] as { typ: string }).typ === "napisSytuacji" && (got[1] as { czas: number }).czas === 3000 && (got[2] as { schowaj: boolean }).schowaj, "pokazPlansze dociera do warstwy, czas opcjonalny, schowajPlansze");
+  ok(K.warstwaPlanszAktywna(), "warstwaPlanszAktywna — zamontowana warstwa"); odp(); ok(!K.warstwaPlanszAktywna(), "odpięcie słuchacza");
+  const RD = czytaj("src/ui/transmisja/plansze/README.md");
+  ok(/pokazPlansze\(/.test(RD) && /sesj[ai] 4/i.test(RD) && /IFAB/.test(RD), "README modułu: opis API dla sesji 4 i KROK 0 (IFAB)");
+  const T = czytaj("src/ui/transmisja/plansze/WarstwaPlanszTV.tsx") + czytaj("src/engine/realizmMeczu/planszeTV/index.ts");
+  ok(!/\b(TVP|Canal\+|Polsat|Eleven|Viaplay|TVN)\b/.test(T), "bez prawdziwych nadawców w grafice plansz");
+}
+
+async function sekcja210BandyLed() {
+  console.log("\n210. Sesja 7 — bandy LED: rotacja wg wartości umów sponsorów, gol z nazwiskiem strzelca, stadion „czysty” UEFA (Regulamin LM 2026/27 art. 73–74, LE art. 72–73)");
+  const LT = await import("../../src/engine/reklamyStadionu/ledTresc");
+  const BT = await import("../../src/engine/reklamyStadionu/bandyTV");
+  const ZR = await import("../../src/engine/generatorReklamStroju/zasady");
+  const r = LT.rotacjaLed(["A", "B", BT.kodujPlansze({ tekst: "LIGA", tlo: "#000000", akcent: "#ffffff", rodzaj: "liga" }), "C"], { A: 100, B: 25, C: 50 });
+  const cz = (t: string) => r.sloty.find((x) => x.tekst === t)!.czas;
+  ok(cz("A") > cz("C") && cz("C") > cz("B") && r.sloty.every((x) => x.czas >= LT.CZAS_LED_MIN && x.czas <= LT.CZAS_LED_MAX) && r.sloty[2].czas === LT.CZAS_LED_BAZA, "rotacja: droższa umowa = dłuższa ekspozycja (w granicach 4–12 s), plansza ligi — czas bazowy");
+  const m = swiatMenedzera(), klub = m.kluby[m.ligi[0].kluby[0]];
+  const z = swiatZawodnika(), klubZ = Object.values(z.kluby).find((k) => k.nazwa === klub.nazwa)!;
+  ok(r6(LT.rotacjaLedMeczu(m, klub)) === r6(LT.rotacjaLedMeczu(z, klubZ)), `ta sama rotacja LED w karierze menedżera i zawodnika (${klub.nazwa}: ${LT.rotacjaLedMeczu(m, klub).sloty.length} plansz)`);
+  const strz = m.kluby[klub.id].zawodnicy[0];
+  const g = LT.trescLedGola(m, { klubStrzelcaId: klub.id, gospodarzId: klub.id, strzelecId: strz });
+  ok(!!g && g.napis === `GOL! ${m.zawodnicy[strz].nazwisko.toUpperCase()}`, `gol gospodarzy: „${g?.napis}” w barwach klubu`);
+  ok(LT.trescLedGola(m, { klubStrzelcaId: "inny", gospodarzId: klub.id }) === null, "gol gości: LED gospodarza nie świętuje");
+  ok(LT.trescLedGola(m, { klubStrzelcaId: klub.id, gospodarzId: klub.id, strzelecId: strz, samoboj: true })?.napis === "GOL!", "samobój: sam „GOL!” bez nazwiska");
+  const st = (uefa: "LM" | "LE" | "LK", faza: string) => ZR.zasadyReklam({ rodzaj: "uefa", uefa, fazaUefa: faza } as never).stadion.czysty;
+  ok(!st("LM", "eliminacje") && !!st("LM", "playoff") && !!st("LM", "ligowa") && !!st("LM", "final"), "LM: eliminacje — bandy klubu; od rundy play-off „clean stadium” (Regulamin LM 2026/27 art. 73.01)");
+  ok(!st("LE", "eliminacje") && !st("LE", "playoff") && !!st("LE", "ligowa") && !st("LK", "playoff") && !!st("LK", "ligowa"), "LE: „clean stadium” w meczach Ligi Europy (art. 72.01, faza ligowa i dalej); LK — jak LE (regulamin nieodczytany — raport)");
+  const lm = BT.planBandTV(m, klub, { rodzaj: "uefa", uefa: "LM", fazaUefa: "playoff", nazwa: "Liga Mistrzów — Runda play-off" } as never);
+  ok(lm.czysty && lm.led && lm.lista.every((t) => !!BT.odkodujPlansze(t)), "stadion „czysty” UEFA: system LED (art. 74.01), tylko plansze rozgrywek i apele — zero reklam klubu");
+  ok(LT.trescLedGola(m, { klubStrzelcaId: "inny", gospodarzId: klub.id, czysty: true, paletaRozgrywek: { tlo: "#000033", akcent: "#ffffff" } })?.tlo === "#000033", "stadion „czysty”: gol obu drużyn w barwach rozgrywek");
+}
+
+async function sekcja211HakiOprawy() {
+  console.log("\n211. Sesja 7 — haki w cudzych plikach minimalne i opisane (Mecz3D: treść LED gola; stadion3d: czasy rotacji; MeczNaZywo: warstwa plansz)");
+  const M3 = czytaj("src/ui/three/Mecz3D.tsx"), S3 = czytaj("src/ui/three/stadion3d.ts");
+  ok(/trescLedGola\(s, \{/.test(M3) && !/"GOOOL!"\)/.test(M3) && (M3.match(/sesja 7/g) ?? []).length <= 3, "Mecz3D: jeden hak treści LED gola (sesja 7), bez stałego „GOOOL!”");
+  ok(/rotacjaBand\(s, klub\)/.test(S3) && /czasy\?\.\[j % lista\.length\]/.test(S3), "stadion3d: bandy LED biorą czasy rotacji z silnika (ledTresc)");
+  { const RD = czytaj("src/ui/three/zasoby/reklamyDane.ts"); const W = Number(/REKLAMY_W = (\d+)/.exec(RD)?.[1]), Hh = Number(/REKLAMY_H = (\d+)/.exec(RD)?.[1]), K = Number(/REKLAMY_KOL = (\d+)/.exec(RD)?.[1]), R = Number(/REKLAMY_WIER = (\d+)/.exec(RD)?.[1]);
+    ok(W >= 1024 && Hh >= 128 && W * K <= 4096 && Hh * R <= 4096, `4K: atlas marek ${W}×${Hh} na tablicę (${W * K}×${Hh * R}, w limicie 4096 telefonu)`);
+    ok(/const LW = 1024, LH = 128, LKOL = 4;/.test(S3) && /CW = 1024, CH = 128/.test(czytaj("src/ui/three/bandyScalone.ts")), "4K: pas LED i bandy drukowane 1024×128 na planszę (LED w siatce 4×2 = 4096 px, przewijanie w shaderze)"); }
+  ok(/fillText\(golNapis, 256, 34, 400\)/.test(S3), "napis gola na bandzie mieści się w planszy (nazwisko strzelca)");
+}
+
+async function sekcja216OprawaJuniorow() {
+  console.log("\n216. Sesja 7 — oprawa meczów juniorów (kariera zawodnika): CLJ — stream PZPN, makroregion — stream klubu, niżej — telefon, bez VAR");
+  const { oprawaRozgrywek } = await import("../../src/engine/realizmMeczu/oprawaRozgrywek");
+  const s = swiatZawodnika(), ids = Object.keys(s.kluby).slice(0, 2);
+  const m = { dom: { klubId: ids[0] }, gosc: { klubId: ids[1] }, poziom: 1 } as never as Parameters<typeof oprawaRozgrywek>[1];
+  const o = (j?: { liga: string; poziom: number; puchar?: string }) => oprawaRozgrywek(s, { ...m, juniorzy: j });
+  const clj = o({ liga: "Centralna Liga Juniorów U-17", poziom: 1 }), mk = o({ liga: "Makroregionalna Liga Juniorów U-19", poziom: 3 }), woj = o({ liga: "Małopolska Liga Juniorów Starszych A1", poziom: 5 });
+  ok(clj.realizacja === "stream_zpn" && clj.organizator === "PZPN" && /CLJ U-17/.test(clj.krotka), "CLJ: stream związku (PZPN ma prawa medialne — Regulamin CLJ U-17 art. 24), belka „CLJ U-17”");
+  ok(mk.realizacja === "stream_klub" && woj.realizacja === "telefon" && /U-19/.test(woj.krotka), "liga makroregionalna — stream klubu; liga wojewódzka A1 — nagranie telefonem, kategoria U-19 z nazwy A1");
+  ok([clj, mk, woj].every((x) => !x.zasady.var && !x.zasady.techniczny && x.zasady.mlodziezowcy === 0), "mecze juniorów: bez VAR, bez sędziego technicznego, bez wymogu młodzieżowca");
+  ok(o().realizacja !== clj.realizacja || o().krotka !== clj.krotka, "mecz seniorów bez znacznika juniorzy — oprawa ligi seniorów bez zmian");
+}
+async function sekcja215AktualizacjaSwiata() {
+  console.log("\n215. Sesja 7 — roczna aktualizacja świata (P119/#78): paczki zmian ze źródłami, raport, migracja zapisu w obie strony, 4 kariery 1:1");
+  const R = await import("../../src/engine/aktualizacjaSwiata/rocznik");
+  const N = R.NUMER_PACZKI();
+  ok(swiatMenedzera().aktualizacjaSwiata?.paczka === N && swiatZawodnika().aktualizacjaSwiata?.paczka === N, `nowa gra (menedżer i zawodnik) ma najnowszą paczkę świata (${N})`);
+  ok(R.PACZKI_SWIATA.every((p) => p.zmiany.every((z) => p.zrodla.some((x) => x.id === z.zrodlo && /^https:\/\//.test(x.url) && !!x.organ))) && R.PACZKI_SWIATA.every((p) => p.luki.every((l) => l.length > 20)),
+    "każda zmiana paczki ma oficjalne źródło (organ + adres https); brak źródła = wpis w lukach raportu");
+  // stary zapis (bez pola) → migracja raz; drugi raz bez zmian; zapis → wczytanie (JSON) bez zmian
+  const stary = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; delete stary.aktualizacjaSwiata;
+  R.zastosujPaczkiSwiata(stary); const po1 = JSON.stringify(stary); R.zastosujPaczkiSwiata(stary);
+  ok(stary.aktualizacjaSwiata?.paczka === N && JSON.stringify(stary) === po1, "stary zapis bez aktualizacji: zaległe paczki raz, ponowne wczytanie — bez zmian (idempotentnie)");
+  const rt = JSON.parse(po1) as StanGry; R.zastosujPaczkiSwiata(rt);
+  ok(JSON.stringify(rt) === po1, "zapis → wczytanie → migracja: stan identyczny (round-trip)");
+  // paczka testowa (tylko w testerze — nie dane gry): transfer między klubami AI, klub gracza nietknięty, zmiana bez źródła i z przyszłego sezonu pominięte
+  for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const s = JSON.parse(JSON.stringify(sw)) as StanGry; const l = s.ligi[0]; s.mojKlub = l.kluby[0];
+    const A = s.kluby[l.kluby[1]], B = s.kluby[l.kluby[2]], G = s.kluby[l.kluby[0]];
+    const zA = s.zawodnicy[A.zawodnicy[0]], zG = s.zawodnicy[G.zawodnicy[0]];
+    const test = [{ numer: N + 1, dataStanu: "2099-01-01", sezon: s.sezon, opis: "test", zrodla: [{ id: "t", organ: "test", tytul: "test", url: "https://example.org", data: "2099-01-01" }], luki: ["luka testowa — bez źródła"],
+      zmiany: [{ typ: "transfer", zawodnik: `${zA.imie} ${zA.nazwisko}`, z: A.nazwa, do: B.nazwa, data: "2099-01-01", zrodlo: "t" }, { typ: "transfer", zawodnik: `${zG.imie} ${zG.nazwisko}`, z: G.nazwa, do: B.nazwa, data: "2099-01-01", zrodlo: "t" },
+        { typ: "nazwaKlubu", stara: B.nazwa, nowa: "X", zrodlo: "brak" }, { typ: "nazwaLigi", stara: l.nazwa, nowa: "Y", zrodlo: "t", odSezonu: s.sezon + 1 }] }] as never;
+    const r = R.zastosujPaczkiSwiata(s, test); const r2 = R.zastosujPaczkiSwiata(s, test);
+    ok(r.zastosowane.length === 1 && B.zawodnicy.includes(zA.id) && !A.zawodnicy.includes(zA.id) && zA.klubId === B.id && G.zawodnicy.includes(zG.id) && B.nazwa !== "X" && l.nazwa !== "Y" && r.pominiete.length === 3 && !r2.paczki.length && r.luki.length === 1,
+      `${tryb}: transfer AI zastosowany, klub gracza nietknięty, zmiana bez źródła i z przyszłego sezonu pominięte, raport z luką, druga migracja pusta`);
+    ok(/^🌍 Aktualizacja świata: 1 zmiana/.test(R.wiadomoscAktualizacji(r) ?? "") && R.wiadomoscAktualizacji(r2) === null, `${tryb}: wiadomość dla gracza tylko o rzeczywistych zmianach`);
+  }
+  ok(/krok\("aktualizacja świata", \(\) => \{ const r = zastosujPaczkiSwiata\(s\)/.test(czytaj("src/ui/zapis.ts")) && /zastosujPaczkiSwiata\(s\); \/\/ sesja 7/.test(czytaj("src/engine/swiat.ts")),
+    "jedna funkcja w nowej grze (swiat.ts) i przy wczytaniu zapisu (zapis.ts — krok migracji, błąd nie gubi zapisu)");
+  ok(/Regulamin Ligi Konferencji|IFAB/.test(R.PACZKI_SWIATA[0].luki.join(" ")), "luki stanu 22.12.2026 spisane (okno zimowe, skład 2027/28, IFAB, UEFA, PZPN)");
+}
+
+async function sekcja204HerbBezTla() {
+  console.log("\n204. Sesja 7 — herb na grafice transmisji ZAWSZE bez tła (decyzja gracza 22.12): jeden komponent HerbTV, żadnego podkładu pod herbem");
+  const pl = [...pliki(path.join(GRA, "src/ui/realizm")), ...pliki(path.join(GRA, "src/ui/transmisja"))].filter((f) => /\.tsx$/.test(f) && !/HerbTV\.tsx$/.test(f));
+  const zHerb = pl.filter((f) => /<Herb\s/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(GRA, f));
+  ok(!zHerb.length, `oprawa TV rysuje herb tylko przez HerbTV (${pl.length} plików)${zHerb.length ? ` — ZŁE: ${zHerb.join(", ")}` : ""}`);
+  const H = czytaj("src/ui/transmisja/HerbTV.tsx");
+  ok(/return <Herb klub=\{klub\} rozmiar=\{rozmiar\} bezPoswiaty \/>;/.test(H), "HerbTV: sam herb, bez poświaty i bez opakowania z tłem");
+  // kontener z tłem / ramką / zaokrągleniem, którego jedyną treścią jest herb = podkład pod herbem (zakazany)
+  const podklad = /<View style=\{\{[^}]*(backgroundColor|borderColor|borderWidth)[^}]*\}\}>\s*(\{[^{}]*\}\s*)?\{[^{}]*<HerbTV [^>]*\/>[^{}]*\}\s*(<View [^>]*\/>\s*)?<\/View>/;
+  const zle = pl.filter((f) => podklad.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(GRA, f));
+  ok(!zle.length, `żaden kontener z kolorem/ramką nie zawiera samego herbu (kółka, bloki w barwach klubu)${zle.length ? ` — ZŁE: ${zle.join(", ")}` : ""}`);
+  ok(podklad.test(`<View style={{ width: 4, backgroundColor: b1 }}>\n  {k && <HerbTV klub={k} rozmiar={20} />}\n</View>`), "kontrola wykrywa podkład pod herbem (próba)");
+}
+
+async function sekcja205KoszulkaZawodnikaTV() {
+  console.log("\n205. Sesja 7 — koszulka zawodnika na grafice TV (decyzja gracza 22.12): zawsze plecy PRAWDZIWEJ koszulki z tego meczu — komplet z doboru strojów (jak 3D), napis z nadruku (jak 3D), numer z protokołu");
+  const KZ = await import("../../src/ui/transmisja/koszulkaZawodnikaDane");
+  const SD = await import("../../src/ui/strojeDane"); const NK = await import("../../src/engine/napisKoszulki");
+  const PT = await import("../../src/engine/realizmMeczu/planszeTV");
+  const { out } = await scen7(); const zle: string[] = []; let n = 0;
+  for (const d of out) {
+    const uefa = d.o.rodzaj === "uefa" || d.o.rodzaj === "reprezentacja";
+    for (const id of [d.m.dom.start[0], d.m.dom.start[9], d.m.gosc.start[5]]) {
+      const os = PT.osobaPlanszy(d.s, d.m, id); if (!os) continue; n++;
+      const k = KZ.koszulkaZawodnikaTV(d.s, d.m, os, uefa); if (!k) { zle.push(`${d.sc.id}: brak koszulki`); continue; }
+      const st = SD.dobierzStroje(d.s.kluby[d.m.dom.klubId], d.s.kluby[d.m.gosc.klubId], d.m.moja)[os.strona];
+      const ocz = d.s.zawodnicy[id].poz === "BR" ? st.br : st.pole;
+      if (JSON.stringify(k.kit) !== JSON.stringify(ocz)) zle.push(`${d.sc.id}: komplet ≠ dobór strojów meczu`);
+      if (k.napis !== NK.napisZawodnika(d.s, d.s.zawodnicy[id], { uefa })) zle.push(`${d.sc.id}: napis ≠ nadruk`);
+      if (k.numer !== d.s.zawodnicy[id].numer) zle.push(`${d.sc.id}: numer`);
+    }
+  }
+  ok(n > 50 && !zle.length, `${n} zawodników w ${out.length} rozgrywkach: komplet = dobór strojów meczu (bramkarz — bramkarski), napis = nadruk z koszulki 3D, numer z protokołu${zle.length ? ` — ZŁE: ${zle.slice(0, 4).join(", ")}` : ""}`);
+  const W = czytaj("src/ui/transmisja/plansze/WarstwaPlanszTV.tsx"), K = czytaj("src/ui/transmisja/koszulkaZawodnikaDane.ts") + czytaj("src/ui/transmisja/KoszulkaZawodnikaTV.tsx");
+  ok(/<KoszulkaZawodnikaTV /.test(W) && !/KoszulkaWektor|StrojSvg|barwyKlubu\([^)]*\)\s*;\s*return \{ baza/.test(W), "karty zawodników w oprawie TV rysują koszulkę wyłącznie przez KoszulkaZawodnikaTV");
+  ok(/dobierzStroje\(/.test(K) && /napisZawodnika\(/.test(K) && /tylkoKoszulka tyl /.test(K), "KoszulkaZawodnikaTV: dobór strojów meczu + nadruk z koszulki + widok pleców");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -4209,7 +4426,8 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy],
+    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [216, sekcja216OprawaJuniorow], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

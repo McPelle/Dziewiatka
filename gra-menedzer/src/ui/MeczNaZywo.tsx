@@ -66,6 +66,7 @@ import { oprawaRozgrywek } from "../engine/realizmMeczu/oprawaRozgrywek"; // opr
 import { PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV, PrzerywnikPowtorki, TabelaNaZywoTV } from "./realizm/OprawaTV";
 import { sedziaNaZywo } from "../engine/generatorSedziow/obsada";
 import { oprawaTVAktywna, WarstwaOprawyTV } from "./realizm/oprawaTV/WarstwaOprawyTV"; // grafiki TV meczu: belki zdarzeń, VAR, tablica sędziego, stinger
+import { WarstwaPlanszTV } from "./transmisja/plansze/WarstwaPlanszTV"; // sesja 7: plansze transmisji + API pokazPlansze dla sceny 3D
 import { SekwencjaPrzedmeczowaTV } from "./realizm/oprawaTV/SekwencjaPrzedmeczowaTV"; // plansze składów przed pierwszym gwizdkiem
 import { sedziaGlownyTV } from "../engine/realizmMeczu/oprawaTV";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
@@ -468,13 +469,14 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!bez3D && !powt && !startTxt && <BelkaTV s={s} m={m} prof={prof} opr={opr} wynik={odslon ? [odslon.gd, odslon.gg] : undefined} />}
             {/* mechanizm pogody: temperatura na belce transmisji (jak w TV — na początku każdej połowy) */}
             {!bez3D && !powt && !startTxt && prof.poziom !== "brak" && prof.poziom !== "amatorska" && m.realizm?.pogoda?.temp != null && ((m.polowa === 1 && m.min <= 4) || (m.polowa === 2 && m.min >= 46 && m.min <= 49)) && (
-              <View pointerEvents="none" style={{ position: "absolute", top: 34, left: 8, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(8,14,24,0.78)", borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: m.realizm.pogoda.temp <= 0 ? "#8fc1ff" : m.realizm.pogoda.temp >= 28 ? "#ffa25a" : "#e8eef5" }}>
+              <View pointerEvents="none" style={{ position: "absolute", top: 34, alignSelf: "center", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(8,14,24,0.78)", borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: m.realizm.pogoda.temp <= 0 ? "#8fc1ff" : m.realizm.pogoda.temp >= 28 ? "#ffa25a" : "#e8eef5" }}>
                 <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{m.realizm.pogoda.temp}°C</Text>
                 <Text style={{ color: "#c9d4e2", fontSize: 9.5, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
               </View>
             )}
             {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} s={s} />}
             {!bez3D && !startTxt && opr && tvOpr && <WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} />}
+            {!bez3D && !startTxt && opr && <WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} />}{/* sesja 7: napisy sytuacji, kontuzja, ostrzeżenie kartki, API pokazPlansze */}
             {powt && !opr?.elementy.przerywnikPowtorki && <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: "#c8102e", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 11 }}>⟲ POWTÓRKA</Text></View>}
             {golNapis && predkosc > 0 && !tvOpr && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <View style={{ alignItems: "center" }}><View style={{ marginVertical: 3 }}><TwarzZawodnika s={s} z={z} rozmiar={54} /></View><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text></View> : null; })()}</View>}
             {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text>{(() => { try { return <PodgladPilki p={pilkaDlaMeczu(s, m)} zima={!!pilkaZimowaMeczu(s, m)} />; } catch { return null; } })()}</Pressable>}
