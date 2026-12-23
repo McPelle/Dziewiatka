@@ -75,6 +75,13 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.24
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Budżet: plan obiektu klubów AI nie schodzi poniżej budżetu murawy (ten sam co w module murawy gracza) — obiekt gminny i małe trybuny nie tanieją murawy… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+| 2 | Budżet: właściciel klubu gracza widzi rzeczywisty rachunek sztabu z gry (jak pensje), nie tylko plan… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 4` |
+
 ## 2.1.23
 
 | # | Nowość (skrót) | Kontrola |

@@ -30,6 +30,12 @@ ma **własny, realny plan budżetu na sezon**: skąd ma pieniądze i na co je wy
    **2.1.23:** dopłata gracza z tej samej luki co u AI: płace + koszty pozapłacowe planu (`ulozPlanGracza`). Dawniej do potrzeb
    dodawany był jeszcze sztab z gry, który plan „sztab” już obejmuje (POKRYCIE) — właściciel gracza w 3. Lidze dopłacał ~270 tys.
    zł więcej niż właściciel porównywalnego klubu AI (`ekonomia-rownowaga --szczeble 4`: +10,1% → −5,4%).
+   **2.1.24:** sztab jak pensje — do potrzeb planu dochodzi nadwyżka rzeczywistego rachunku sztabu z gry ponad
+   „pokrycie × plan” (`pokrycieSystemu`). Obsada szczebla (generatorSztabu) losuje się niezależnie od planu i bywała
+   o 20–35% droższa (Moravia: 276 tys. przy planie 212). Plan obiektu (`budzetKlubu`) nie schodzi poniżej budżetu murawy
+   (`murawa/dane.budzetMurawyPlanu`, szczeble 1–6 — tam moduł murawy płaci etat greenkeepera i pomocników): mnożniki
+   „obiekt gminny ×0,65” i „małe trybuny ×0,8” obcinały u AI także murawę, której u gracza nic nie obcina.
+   Wynik `--szczeble 4`: −5,4% → +1,1% (ziarna +5,8 / −0,8 / −1,6); `--szczeble 1`: −7,7% → −7,3%.
 6. Przełom sezonu: kluby AI z kadrą opłacaną ponad stan szczebla (np. po spadku) — klauzula spadkowa (pensje ku stawkom
    ligi, maks. −35%); zadłużone ≥12% budżetu mogą zostać oddłużone (gmina 55%, inwestor 45%, spółka 40%,
    stowarzyszenie 30% szans). Potem kary PZPN: −3 pkt przy długu > 20% budżetu, −6 > 40%, −9 > 70%.
@@ -213,3 +219,24 @@ PLE I.10 A 1600 lx, 1. Liga PL1 I.10 A 1400 lx, 2./3. Liga — `przepisyPzpn/lic
 i monitoring wizyjny (PLE I.23 A, PL1 I.23 A, PL2 I.22 A). Kryterium liczy się tylko, gdy obiekt jest w grze opisany (brak
 danych = bez zarzutu). Braki → stadion zastępczy w województwie, który je spełnia (licencja z nadzorem), inaczej odmowa
 i awans przechodzi na kolejną drużynę.
+
+## Kalibracja wobec źródeł publicznych (2.1.24)
+
+Źródła sprawdzone (oficjalne raporty, dostęp bez logowania):
+- Deloitte i PZPN, „1 Liga finansowa” (edycja 2019, rok 2018, pzpn.pl): przychody 18 klubów bez transferów 90,6 mln zł
+  (śr. 5,0 mln), dzień meczu 6,44 mln (7%), transmisje 14,13 mln (16%), komercyjne 70,0 mln (77%); śr. frekwencja 1 870.
+- Grant Thornton, „Finansowa pierwsza liga 2025/26” (streszczenia prasowe; PDF zwracał 503): przychody 360,2 mln zł.
+  Transmisje 50 mln (≈2,8 mln na klub), dzień meczu 43 mln (≈2,4 mln na klub), akademie 58,9 mln.
+- Grant Thornton, „Finansowa Ekstraklasa 2025/26” (streszczenia): przychody 1 587 mln zł, w tym transfery 301 mln
+  (bez transferów ≈1 286 mln, ≈71 mln na klub). Dzień meczu 278 mln (≈15,4 mln na klub), frekwencja śr. 13 577.
+
+Porównanie z planem gry (`budzetKlubu`, świat startowy):
+- Zgodne: prawa TV 1. Ligi (gra 3,0 mln na klub, źródło ≈2,8 mln); dzień meczu 1. Ligi (gra ≈2,4 mln, źródło ≈2,4 mln)
+  i Ekstraklasy (gra ≈14 mln, źródło ≈15,4 mln).
+- Niezgodne, bez korekty w tej łatce: łączne przychody. Gra: Ekstraklasa śr. 46,7 mln, 1. Liga 10,7 mln. Źródła 2025/26:
+  ≈71 mln i ≈20 mln, ale średnią windują kluby z czołówki (Wisła 56 mln, Wieczysta 49 mln). Streszczenia podają też
+  sprzeczne kwoty przychodów komercyjnych 1. Ligi (172 mln albo 241 mln). Bez pełnego raportu (mediana, struktura
+  kosztów) nie ma podstawy do zmiany skali budżetów; zmiana skali pociąga też płace.
+- Luki (brak źródła): 2. i 3. Liga oraz niższe szczeble — PZPN/ZPN nie publikują zbiorczych sprawozdań finansowych.
+  Brak też źródła na strukturę kosztów (obiekt, sztab, wyjazdy), więc tablice `KOSZTY_TYP` i `POKRYCIE` pozostają kalibracją
+  z testera równowagi, nie z danych.

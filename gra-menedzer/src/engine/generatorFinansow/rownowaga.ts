@@ -44,6 +44,11 @@ const POKRYCIE: Record<Exclude<KodKosztu, "pensje">, number[]> = {
   mlodziez:      [0, 0, 0.1, 0.2, 0.3, 0.3, 0.3, 0.3, 0.3],          // akademia w grze nie płaci trenerów grup, obozów, sprzętu
   administracja: [0, 0, 0, 0, 0, 0, 0, 0, 0],                         // biuro, księgowość, marketing — brak systemu w grze
 };
+/** Część planu kategorii, którą u gracza pokrywają systemy gry (zł/sezon) — oczekiwany koszt systemu przy „Dalej”. */
+export function pokrycieSystemu(kod: Exclude<KodKosztu, "pensje">, kwotaPlanu: number, poziom: number): number {
+  const t = POKRYCIE[kod];
+  return kwotaPlanu * t[Math.max(0, Math.min(t.length - 1, poziom - 1))];
+}
 /** Narzut kosztu kategorii dla klubu gracza (zł/sezon) — część planu, której gra nie liczy osobnymi systemami. */
 export function narzutGracza(kod: KodKosztu, kwotaPlanu: number, poziom: number): number {
   if (kod === "pensje") return 0;

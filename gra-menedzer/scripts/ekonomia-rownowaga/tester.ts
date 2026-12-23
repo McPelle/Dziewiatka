@@ -71,6 +71,7 @@ async function main() {
     for (const id of liga.kluby) { const b = budzetKlubu(s, s.kluby[id]); plan[id] = { budzet: b.przychodyRazem, bilety: b.biletyPlan }; }
     const mojId = s.mojKlub;
     const frek = s.frekwencjaSezonu; const sumaWidzow = frek?.klubId === mojId ? frek.suma : 0; const meczeDom = frek?.mecze ?? 0;
+    const murawaSezonu = diag && s.murawa?.budzet ? JSON.parse(JSON.stringify(s.murawa.budzet)) as { wydano: number; podgrzewanie: number; pozycje: Record<string, number> } : null; // diag: z czego składa się „Utrzymanie obiektu i murawy” gracza
     const sumyGraczaPrzed: K.Sumy = JSON.parse(JSON.stringify(ks.kluby[mojId]?.sumy ?? {})), ligaPrzed = liga.nazwa;
     nowySezon(s);
     const h = K.stanKsiegi(s).historia.find((x) => x.klubId === mojId);
@@ -118,6 +119,7 @@ async function main() {
       const top = (m: Map<string, number>, n: number) => [...m.entries()].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n).map(([e, v]) => `${e} ${tys(v)}`).join(" · ");
       console.log(`    diag gracz: ${top(D.gracz, 14)}`);
       console.log(`    diag AI (suma ligi): ${top(D.ai, 8)}`);
+      if (murawaSezonu) console.log(`    diag murawa gracza: wydano ${tys(murawaSezonu.wydano)} + podgrzewanie ${tys(murawaSezonu.podgrzewanie)} — ${Object.entries(murawaSezonu.pozycje).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([k, v]) => `${k} ${tys(v)}`).join(" · ")}`);
     }
   }
   const sr = (l: number[]) => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0;

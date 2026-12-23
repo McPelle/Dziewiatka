@@ -12,7 +12,8 @@ import { pensjaDla } from "../swiat";
 import { klubMatki } from "../rezerwyKlubu/matka";
 import { haszDna } from "../dna";
 import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, placeWyplacane, zaokrPlan } from "./budzet";
-import { narzutGracza } from "./rownowaga";
+import { narzutGracza, pokrycieSystemu } from "./rownowaga";
+import { kosztSztabuNaKolejke } from "../sztab";
 import { KADRA_MECZOWA_PREMII, PREMIA_ZWYCIESTWA_AMATOROW, klasaAmatorska } from "./stawki";
 import type { KodKosztu, StanEkonomii } from "./typy";
 import { ksieguj, wplac } from "../ksiegaFinansow/ksiega";
@@ -109,7 +110,12 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   // potrzeby: płace + koszty pozapłacowe planu — TA SAMA luka co u klubu AI (rozliczKolejkeAI). Plan „sztab” już obejmuje sztab
   // z gry (POKRYCIE: system gry ≈ pokrycie × plan, reszta to narzut) — dawne „+ sztab” liczyło sztab dwa razy i właściciel
   // gracza dopłacał ok. 1,5–2× planu sztabu więcej niż właściciel klubu AI (3. Liga: +274 tys. przy sztabie 239 tys., 2.1.23)
-  const potrzeby = placeWyplacane(s, k) * kolejek + b.kosztyPozaplacowe;
+  // 2.1.24 (jeden mechanizm): sztab jak pensje — właściciel widzi RZECZYWISTY rachunek etatów z gry (sztab.ts: rdzeń, personel,
+  // sieć skautów), nie tylko plan. Obsada szczebla losuje się niezależnie od planu, więc u gracza bywała o 20–35% droższa niż
+  // „pokrycie × plan” (3. Liga: Moravia 276 tys. przy planie 212) i ta nadwyżka szła wyłącznie z kasy gracza; u AI plan = rachunek.
+  const sztabPlan = b.koszty.find((x) => x.kod === "sztab")?.kwota ?? 0;
+  const sztabPonadPlan = Math.max(0, kosztSztabuNaKolejke(s) * kolejek - pokrycieSystemu("sztab", sztabPlan, k.poziom));
+  const potrzeby = placeWyplacane(s, k) * kolejek + b.kosztyPozaplacowe + sztabPonadPlan;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
   // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
   //   — najwyżej UDZIAL_SEKCJI budżetu klubu-matki (rezerwy klubu z klasy A nie kosztują tyle, co pierwszy zespół)

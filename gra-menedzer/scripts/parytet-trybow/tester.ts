@@ -3331,7 +3331,15 @@ async function sekcja92AIKlubu() {
     const sz = czytaj("src/engine/sezon.ts");
     // 2.1.23: dopłata właściciela gracza z tej samej luki co u klubu AI (bez podwójnego sztabu)
     { const rz = czytaj("src/engine/generatorFinansow/rozliczenie.ts");
-      ok(/const potrzeby = placeWyplacane\(s, k\) \* kolejek \+ b\.kosztyPozaplacowe;/.test(rz) && /const luka = place \+ koszty - wplywy/.test(rz), "2.1.23: plan dopłaty właściciela gracza = luka planu jak u klubu AI (płace + koszty pozapłacowe; sztab z gry nie liczony drugi raz)"); }
+      ok(/const potrzeby = placeWyplacane\(s, k\) \* kolejek \+ b\.kosztyPozaplacowe \+ sztabPonadPlan;/.test(rz) && /const luka = place \+ koszty - wplywy/.test(rz), "2.1.23: plan dopłaty właściciela gracza = luka planu jak u klubu AI (płace + koszty pozapłacowe; sztab z gry nie liczony drugi raz)"); }
+    // 2.1.24: obiekt i sztab — plan AI i rachunek gracza z jednego mechanizmu
+    { const rz = czytaj("src/engine/generatorFinansow/rozliczenie.ts");
+      const sztabZPlanu = 300_000, pokr = (await import("../../src/engine/generatorFinansow/rownowaga")).pokrycieSystemu("sztab", sztabZPlanu, 4);
+      ok(/kosztSztabuNaKolejke\(s\) \* kolejek - pokrycieSystemu\("sztab", sztabPlan, k\.poziom\)/.test(rz) && Math.abs(pokr - 0.95 * sztabZPlanu) < 1, "2.1.24: właściciel gracza widzi rzeczywisty rachunek sztabu z gry ponad „pokrycie × plan” (jak pensje) — u AI plan = rachunek");
+      const MD = await import("../../src/engine/murawa/dane"), BZ = await import("../../src/engine/generatorFinansow/budzet");
+      const kl4 = Object.values(s.kluby).filter((x) => x.poziom === 4 && !x.rezerwaDla && !x.pozaPiramida);
+      const zle = kl4.filter((x) => (BZ.budzetKlubu(s, x).koszty.find((c) => c.kod === "obiekt")?.kwota ?? 0) < MD.budzetMurawyPlanu(4, x.renoma) - 1000);
+      ok(kl4.length > 0 && zle.length === 0 && MD.budzetMurawyPlanu(8, 0.5) === 0, `2.1.24: plan obiektu klubów AI (3. Liga, n=${kl4.length}) ≥ budżet murawy z modułu murawy — gminny obiekt i małe trybuny nie tanieją murawy${zle.length ? ` (poniżej: ${zle.map((x) => x.nazwa).join(", ")})` : ""}`); }
     ok(/k\.id !== s\.mojKlub \|\| !!s\.karieraZawodnika/.test(sz) && /z\.id !== postac/.test(sz) && /wartoscDlaKupca\(b, potrz\)/.test(sz) && /premiaZaRole\(z, potrzW\)/.test(sz), "P41: rynek AI (kupno i wolni) wg potrzeb — także klub postaci w karierze zawodnika; postać nie jest towarem rynku AI");
   }
 }
