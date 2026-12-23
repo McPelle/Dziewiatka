@@ -32,6 +32,7 @@ export interface StalyFragment {
   /** „dfksaf” — tylko futsal: rzut wolny bezpośredni od 6. faulu akumulowanego (Futsal Laws 2025/26, Przepis 13, s. 96) */
   rodzaj: "rozny" | "wolny" | "karny" | "aut" | "dfksaf" | "rzutOdBramki";
   /** czy ta drużyna wykonuje */ atakujemy: boolean;
+  /** rożny: rozegranie z silnika (rozegranieRoznego) — brak = wg planu SFG */ krotko?: boolean;
   /** miejsce piłki w ramce TEJ drużyny */ miejsce: Punkt;
 }
 export interface ZapytanieTaktyki3D {
@@ -188,11 +189,11 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
     if (sf.atakujemy) {
       const wyk = gora < 0 ? (o.rozneLewa ?? plan.sfg.karne[0]) : (o.rozneP ?? o.rozneLewa);
       ustaw(wyk, M, "wykonawca"); w.sfg.wykonawca = wyk;
-      w.sfg.wariant = plan.sfg.rozne.krotko ? "krotko" : plan.sfg.rozne.strefa;
+      w.sfg.wariant = (sf.krotko ?? plan.sfg.rozne.krotko) ? "krotko" : plan.sfg.rozne.strefa;
       const miejsca: Punkt[] = [{ x: gl - 6, y: srodek + gora * 3 }, { x: gl - pk.punktKarny, y: srodek }, { x: gl - 6, y: srodek - gora * 3 }, { x: gl - 8, y: srodek }, { x: gl - 13, y: srodek - gora * 6 }];
       plan.sfg.rozne.naGlowki.filter((id) => id !== wyk).slice(0, 5).forEach((id, i) => ustaw(id, miejsca[i], "naGlowki"));
-      if (plan.sfg.rozne.blok) { const z = wolni()[0]; if (z) ustaw(z.id, { x: gl - 1.5, y: srodek + gora * 1 }, "zaslona"); } // stoi przed bramkarzem (bez kontaktu)
-      if (plan.sfg.rozne.krotko) { const z = wolni().sort((a, b) => b.cel.x - a.cel.x)[0]; if (z) ustaw(z.id, { x: gl - 4, y: M.y - gora * 12 }, "bieg"); }
+      if (plan.sfg.rozne.blok && !(sf.krotko ?? plan.sfg.rozne.krotko)) { const z = wolni()[0]; if (z) ustaw(z.id, { x: gl - 1.5, y: srodek + gora * 1 }, "zaslona"); } // stoi przed bramkarzem (bez kontaktu)
+      if (sf.krotko ?? plan.sfg.rozne.krotko) { const z = wolni().sort((a, b) => b.cel.x - a.cel.x)[0]; if (z) ustaw(z.id, { x: gl - 4, y: M.y - gora * 12 }, "bieg"); }
       // asekuracja: dwaj z tyłu na połowie rywala, reszta na skraju pola karnego
       const reszta = wolni().filter((z) => z.slot !== "BR").sort((a, b) => a.cel.x - b.cel.x);
       reszta.slice(0, 2).forEach((z, i) => ustaw(z.id, { x: B.dl * 0.55, y: srodek + (i ? 10 : -10) }, "asekuracja"));

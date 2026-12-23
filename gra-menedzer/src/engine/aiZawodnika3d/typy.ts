@@ -23,7 +23,7 @@ export interface WymogSilnika {
   /** za ile sekund ma nastąpić */ za: number;
 }
 /** rodzaj „dfksaf” — futsal: rzut wolny od 6. faulu akumulowanego (z punktu 10 m albo z miejsca faulu), bez muru */
-export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie" | "dfksaf"; sd: 0 | 1; miejsce: V2 }
+export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie" | "dfksaf"; sd: 0 | 1; miejsce: V2; /** rożny: rozegranie z silnika (taktykaZespolu/sfg → rozegranieRoznego) */ krotko?: boolean }
 export interface MigawkaSwiata {
   t: number; min: number; polowa: number;
   /** klucz deterministyczny (np. mecz|połowa|minuta) — szum decyzji z hasza, bez Math.random */ ziarno: string;

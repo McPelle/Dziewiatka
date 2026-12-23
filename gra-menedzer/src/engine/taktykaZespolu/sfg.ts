@@ -9,6 +9,16 @@ import { obsadaSfg, ocenaKarnego, ocenaWolnego, wariantRoznych } from "../genera
 const sredniaXI = (xi: Zawodnik[]) => (xi.length ? xi.reduce((a, z) => a + z.umiej, 0) / xi.length : 50);
 import type { StanGry, Taktyka, Zawodnik } from "../types";
 import type { PlanSfg } from "./typy";
+import { u01 } from "../generatorKorkow/kolory";
+
+/** Udział krótko rozegranych rożnych: Premier League 18,5% (2024/25, pierwsze kolejki), 18,8% (2023/24), 17,7% (2022/23) —
+ *  premierleague.com „Tactical trends of the 2024/25 season so far”; najwięcej Manchester City 34,8% (Opta Analyst, 2024/25).
+ *  Plan „krótko” → 0,35, pozostałe → 0,17 (średnia ≈ 18% przy planach klubów AI — MODEL podziału). */
+export const UDZIAL_KROTKICH_ROZNYCH = { planKrotko: 0.35, inne: 0.17 } as const;
+/** Rozegranie konkretnego rożnego (deterministycznie z klucza rożnego) — dla silnika i ustawienia w 3D (StalyFragment.krotko). */
+export function rozegranieRoznego(p: PlanSfg, klucz: string): "krotko" | "dosrodkowanie" {
+  return u01(`${klucz}|rozny`) < (p.rozne.krotko ? UDZIAL_KROTKICH_ROZNYCH.planKrotko : UDZIAL_KROTKICH_ROZNYCH.inne) ? "krotko" : "dosrodkowanie";
+}
 
 /** Plan SFG wg reguł asystenta (AI i AUTO). */
 export function planSfgAuto(s: StanGry, xi: Zawodnik[], rywalXi: Zawodnik[], poziom: number): PlanSfg {

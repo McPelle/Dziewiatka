@@ -3675,6 +3675,12 @@ async function sekcja188Api3D() {
   ok(rd.zawodnicy.filter((z) => z.zadanie === "pozycja").every((z) => Math.hypot(z.cel.x, z.cel.y - 68) >= IF.ROZNY_ODLEGLOSC_M - 1e-6), "rożny rywala: obrońca przy chorągiewce ≥ 9,15 m od łuku (Przepis 17.2)");
   const ra = sfg("rozny", true, { x: 105, y: 0 });
   ok(ra.zawodnicy.filter((z) => z.zadanie === "naGlowki").every((z) => tm.pD.sfg.rozne.naGlowki.includes(z.id)), "rożny: na główki idą zawodnicy z planu SFG (edytor / AUTO / AI)");
+  // rozegranie rożnego: udział krótkich jak w Premier League (~18%), deterministycznie z klucza; 3D ustawia opcję krótką, gdy silnik tak zdecyduje
+  { const SF = await import("../../src/engine/taktykaZespolu/sfg"); const pl = tm.pD.sfg;
+    const ud = (kr: boolean) => Array.from({ length: 4000 }, (_, i) => SF.rozegranieRoznego({ ...pl, rozne: { ...pl.rozne, krotko: kr } }, `r${i}`)).filter((x) => x === "krotko").length / 4000;
+    const zK = T3.intencjaTaktyczna3D(m, { klubId: a, rywalId: b, naBoisku: xa, naBoiskuRywala: xb, formacja: "4-3-3", nastawienie: "zrownowazone", pilka: { x: 105, y: 0 }, faza: "sfg", sfg: { rodzaj: "rozny", atakujemy: true, miejsce: { x: 105, y: 0 }, krotko: true } });
+    ok(Math.abs(ud(false) - 0.17) < 0.025 && Math.abs(ud(true) - 0.35) < 0.03 && SF.rozegranieRoznego(pl, "x1") === SF.rozegranieRoznego(pl, "x1") && zK.sfg?.wariant === "krotko" && zK.zawodnicy.some((z) => z.zadanie === "bieg"),
+      `rożny: krótko ${(100 * ud(false)).toFixed(1)}% / plan „krótko” ${(100 * ud(true)).toFixed(1)}% (Premier League 17,7–18,8%, Man City 34,8%); 3D — opcja krótka przy decyzji silnika`); }
   // 5) determinizm i 4 kariery: to samo zapytanie → ten sam wynik; świat zawodnika = świat menedżera
   const z = klonS6(swiatZ6());
   ok(r6(q(m, "atak")) === r6(q(klonS6(m), "atak")) && r6(q(m, "obrona")) === r6(q(z, "obrona")), "deterministycznie i to samo w świecie menedżera i zawodnika (oba silniki — jedno źródło: planZespolu)");
