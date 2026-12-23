@@ -95,6 +95,8 @@ export interface HalaSceny {
   zrodlo: ZrodloFP; nazwy: [string, string];
   /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
   /** kapitanowie z protokołu [dom, gość] (Przepis 4: opaska obowiązkowa); brak → pierwszy zawodnik z pola */ kapitanowie?: [string | undefined, string | undefined];
+  /** 2.1.20 (sesja 3): nadruki kompletu drużyny (wspólny malarz 11 × 11 — wzorStroju.projektZOpcji/malujProjekt): sponsorzy na miejscach stroju
+   *  (rozmiescUmowy), producent, herb (URI obrazka) */ projekt?: (sd: 0 | 1) => { sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; herb?: string | null };
 }
 
 /** Stan meczu w kształcie pól MeczLive, których scena używa (strona gracza, połowa → zmiana stron, wynik, minuta, koniec).

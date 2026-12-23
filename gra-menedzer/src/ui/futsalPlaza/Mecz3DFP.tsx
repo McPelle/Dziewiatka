@@ -16,6 +16,9 @@ import { startDzwiekuFP, wypowiedziMinutyFP } from "./dzwiekFP";
 import { dzwiekMeczu } from "../dzwiek/dzwiekMeczu";
 import { glosWlaczony, mow, zamilknij } from "../three/glos";
 import { wycisz as wyciszMuzyke } from "../muzyka";
+import { HERBY_FUTSAL } from "../../data/herbyFutsal";
+/** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
+const herbUri = (n: string): string | null => { const a = HERBY_FUTSAL[n.trim()] as unknown; return typeof a === "string" ? a : (a as { uri?: string; default?: string } | undefined)?.uri ?? (a as { default?: string } | undefined)?.default ?? null; };
 
 /** Przycisk „Obejrzyj mecz w 3D” i scena na pełnym ekranie (zamknięcie po meczu albo przyciskiem). */
 export function Mecz3DFP({ s, mecz }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] } | null }) {
@@ -42,7 +45,8 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
       if (glosWlaczony()) { const t = mowy(min); t.komentator.forEach((x, k) => setTimeout(() => mow(x, "komentator", { kto: "komentator-hali" }), 1200 + k * 2500));
         t.spiker.forEach((x) => setTimeout(() => mow(x, "spiker", { kto: `spiker-${mecz.nazwy[0]}`, plec: "M", emocje: 0.9 }), 4000)); }
       return w; };
-    return { hala: { ...b.hala, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina };
+    const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) });
+    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina };
   }, [s, mecz]);
   useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
   return (

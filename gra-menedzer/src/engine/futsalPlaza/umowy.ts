@@ -9,6 +9,8 @@ import type { StanGry } from "../types";
 import type { LigaFP } from "./typy";
 import { umowyKlubu, type UmowaSponsora } from "../generatorReklamStroju/sponsorzyKlubu";
 import { umowaButowOsoby, type UmowaButowOsoby } from "../kompletMeczowy/getry";
+import { rozmiescUmowy } from "../generatorReklamStroju/rozmieszczenie";
+import { zasadyReklam } from "../generatorReklamStroju/zasady";
 
 /** Szczebel finansowy (skala 1–9 piłki 11-osobowej) drużyny ligi hali / plaży — MODEL. */
 export const szczebelFinansowyFP = (L: Pick<LigaFP, "poziom">) => Math.min(9, Math.max(1, (L.poziom ?? 3) + 3));
@@ -24,4 +26,12 @@ export function umowyDruzynyFP(s: StanGry, L: LigaFP, nazwa: string): { producen
 export function umowaButowFP(s: StanGry, zid: string): UmowaButowOsoby | null {
   const z = s.zawodnicy[zid]; if (!z) return null;
   return umowaButowOsoby({ id: zid, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: z.klubId ? s.kluby[z.klubId]?.poziom : undefined });
+}
+
+/** Reklamy na stroju drużyny hali / plaży — wspólne rozmieszczenie 11 × 11 (rozmiescUmowy + zasadyReklam ligi: miejsca, rozmiary,
+ *  producent na piersi). Rozgrywki: liga drużyny na jej szczeblu finansowym (MODEL — PZPN nie wydaje osobnych zasad reklam dla hali i plaży). */
+export function reklamyStrojuFP(s: StanGry, L: LigaFP, nazwa: string) {
+  const i = L.druzyny.findIndex((d) => d.nazwa === nazwa); const poziom = szczebelFinansowyFP(L);
+  const lista = umowyKlubu(s, { id: `fp:${L.key}:${i}`, nazwa, poziom });
+  return rozmiescUmowy(lista, zasadyReklam({ rodzaj: "liga", nazwa: L.nazwa, poziom, nazwaLigi: L.nazwa, organizator: "PZPN", sezon: s.sezon }), { poziom }).naKoszulce;
 }

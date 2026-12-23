@@ -943,3 +943,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Przychody z tych umów nie zasilają jeszcze budzet.ts (następny krok wyrównania). Sponsor i producent nie są jeszcze nadrukowane na strojach w scenie 3D hali — scena sesji 4 bierze barwy drużyn.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Nadruki na strojach hali i plaży w scenie 3D: sponsorzy, producent, herb — wspólny malarz 11 × 11 (2.1.19, KONTROLA 124)
+- **Zrobione:** reklamyStrojuFP, HalaSceny.projekt, malowanie kompletu w MeczGrany3D (poprawka w obszarze sesji 4, 626fb1c92), herb w Mecz3DFP i w harnessie; podgląd zbliżeń.
+- **Źródło:** herby: futsalekstraklasa.pl (KONTROLA 100); zasady reklam: generatorReklamStroju (PZPN, liga).
+- **Model gry:** zasady reklam ligi na szczeblu finansowym drużyny.
+- **Ryzyka:** Brak nazwisk (skład zastępczy bez osób) i naszywki rozgrywek hali i plaży.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
