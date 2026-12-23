@@ -4,7 +4,6 @@ import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
-import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa, wczytajDaneRynkuUefa } from "../engine/klubyUefa/rynek";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
@@ -77,6 +76,7 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 // ——— Magazyn ———
 // Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
 // Dlatego na webie używamy IndexedDB (setki MB). Na telefonach (natywnie) zostaje AsyncStorage.
+import { kolnierzePrzyWczytaniu } from "./zapisKolnierze"; // czas wczytania: kołnierze z zapisu
 import { rozpakuj, spakuj } from "./zapisGzip"; // G2-F: kompresja zapisu
 const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
 let _db: Promise<IDBDatabase> | null = null;
@@ -414,7 +414,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("statystyki ligowe", () => { migrujStatystykiLigowe(s); }); // engine/statystykiLigowe: dorobek sezonu ligi gracza → agregat (bez minut sprzed aktualizacji)
   krok("księga finansów", () => { migrujKsiegeFinansow(s); }); // engine/ksiegaFinansow: księga kategorii finansów — start z kasy i znanych sum sezonu (sponsorzy, sklep)
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
-  krok("kołnierze świata", () => { rozstrzygnijKolnierzeSwiata(s.kluby); }); // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
+  krok("kołnierze świata", () => { kolnierzePrzyWczytaniu(s.kluby); }); // szybka ścieżka z kolnierzSol zapisu (ui/zapisKolnierze); stary zapis — pełne rozstrzygnięcie // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
   krok("koniec kariery", () => { migrujKoniecKariery(s); }); // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
   return s;
