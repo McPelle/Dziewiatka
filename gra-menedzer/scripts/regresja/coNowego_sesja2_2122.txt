@@ -24,3 +24,4 @@ Historia kariery w profilu zawodnika: przy każdym klubie sam herb (bez koszulek
 Kariera trenera (i kariera zawodnika): nowy wykres przebiegu sezonu — miejsce w tabeli po każdej kolejce; przy każdym sezonie w historii mały wykres, jak szła drużyna.
 Własny klub z własnym, zbudowanym boiskiem płaci podatek od nieruchomości od stadionu (2% wartości rocznie w ratach do 15. dnia miesiąca, od stycznia po oddaniu obiektu); uczniowski klub sportowy jest zwolniony, a obiekt gminny w użyczeniu podatku nie generuje.
 Gdy zapis kariery był uszkodzony albo przerwany, gra mówi w skrzynce, skąd go odtworzyła (zapis roboczy, autozapis albo kopia zapasowa); ponowne wczytanie tego samego zapisu nie dopisuje już zawodnikom nowych agentów.
+Dostępność: rozmiar tekstu domyślnie jak w ustawieniach telefonu („Systemowy”), do tego suwak od 85 do 160%; awaryjna mapa meczu pokazuje drużyny w barwach ich koszulek, a w trybie dla daltonistów zawsze w rozróżnialnych kolorach.

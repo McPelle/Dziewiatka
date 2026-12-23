@@ -766,6 +766,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 22 | Kariera trenera i kariera zawodnika: wykres przebiegu sezonu — miejsce w tabeli po każdej kolejce (bieżący sezon i każdy sezon historii) | `parytet-trybow (250)` + `e2e4/przebieg.js` [łańcuch] |
 | 23 | Własny stadion (klub gracza i klub AI z własnym obiektem, te same zasady): podatek od nieruchomości od budowli (2% wartości rocznie, raty do 15. dnia miesiąca od stycznia po oddaniu obiektu; UKS zwolniony; obiekt gminny — bez podatku) w Finansach | `parytet-trybow (251)` + `e2e4/wlasnyKlub.js` [łańcuch] |
 | 24 | Zapisy starszych wersji (2.1.10–2.1.17) wczytują się i grają dalej; to samo wczytanie zawsze daje ten sam stan (agenci uzupełniani raz); ucięty zapis → kopia zapasowa i wpis w skrzynce | `parytet-trybow (252)` + `zapis-migracje/generuj.mjs` + `zapis-migracje/rozmiar.ts` [łańcuch] |
+| 25 | Dostępność: rozmiar tekstu „Systemowy” (iOS Dynamic Type, Android Chrome env(preferred-text-scale)), suwak 85–160% (A− / A+), mapa 2D meczu w barwach koszulek meczu — w trybie dla daltonistów rozróżnialne | `parytet-trybow (253, 95)` + `e2e4/dostepnosc.js` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

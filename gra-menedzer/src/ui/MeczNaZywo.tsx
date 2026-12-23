@@ -649,6 +649,9 @@ function webglDostepny(): boolean {
 /** Awaryjny widok 2D (tylko bez WebGL / po awarii 3D): boisko z kropkami w miejscu akcji. */
 function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
   const b = m.pilka;
+  // G2-C: kropki w barwach koszulek meczu (dobór strojów wg uchwały PZPN — kolizja rozstrzygnięta), w trybie dla daltonistów
+  // skorygowane (koloryDruzyn → paleta Okabe–Ito, gdy pary nie da się rozróżnić); bez danych — dotychczasowa para
+  const [kD, kG] = (() => { try { const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) throw 0; const st = dobierzStroje(kd, kg, m.dom.klubId === s.mojKlub ? "dom" : "gosc"); return koloryDruzyn(st.dom.pole.baza, st.gosc.pole.baza); } catch { return koloryDruzyn("#ffce47", "#5aa9ff"); } })();
   return (
     <Svg width="100%" viewBox="0 0 105 68" style={{ aspectRatio: 105 / 68, backgroundColor: "#2f9a4c", borderRadius: 8 }}>
       <Rect x={0.5} y={0.5} width={104} height={67} fill="none" stroke="#e9f5ea" strokeWidth={0.4} />
@@ -660,7 +663,7 @@ function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
       {[m.dom, m.gosc].map((z, j) => z.naBoisku.map((id, i) => {
         const x = j === 0 ? 8 + (i / 11) * 40 + (b.x - 50) * 0.3 : 97 - (i / 11) * 40 + (b.x - 50) * 0.3;
         const y = 8 + ((i * 37) % 52);
-        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={koloryDruzyn("#ffce47", "#5aa9ff")[j === 0 ? 0 : 1]} stroke="#000" strokeWidth={0.2} />;
+        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={j === 0 ? kD : kG} stroke="#000" strokeWidth={0.2} />;
       }))}
       <Circle cx={b.x * 1.05} cy={b.y * 0.68} r={1} fill="#fff" stroke="#000" strokeWidth={0.2} />
     </Svg>
