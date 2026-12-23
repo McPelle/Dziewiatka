@@ -101,7 +101,7 @@ export class Odgrywacz {
   /** AI sesji 6: kto woła o piłkę (akcja „wolaPilke”) → czas ostatniego wołania — gest ręki w scenie */ readonly wolaPilke = new Map<string, number>();
   readonly sedziowie = new Map<string, Cialo>(); intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined;
   /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
-  /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean } | null = null;
+  /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
   private plan: PlanMinuty | null = null; private wejscie: WejscieMinuty | null = null;
   private stronaId = new Map<string, Strona>();
@@ -128,6 +128,8 @@ export class Odgrywacz {
       c.p = [x, zz]; c.v = [0, 0]; c.cel = [x, zz]; c.celV = 0;
     }
     this.pilka = nowaPilka(0, 0);
+    // rozpoczęcie gry (Przepis 8, G6-47): w przerwie przed wznowieniem AI dostaje przepis — wszyscy na własnej połowie, rywale poza kołem
+    this.sfgAkt = { rodzaj: "wznowienie", sd: rozpoczyna, miejsce: [0, 0] };
     const nap = this.druzyny[rozpoczyna].zaw.find((z) => z.slot === "NAP") ?? this.druzyny[rozpoczyna].zaw[10];
     if (nap) { nap.c.p = [-this.druzyny[rozpoczyna].kier * 0.6, 0]; this.przy = nap.c.id; this.ostSd = rozpoczyna; }
   }
@@ -191,7 +193,7 @@ export class Odgrywacz {
     const p0 = sek[k0];
     // wznowienie (wolny, rożny, aut, karny): piłka jest poza grą — ustawiana na miejscu wznowienia, bez podania przejściowego
     if (p0.nosnik && p0.nosnik !== this.przy && !(p0.zdarzenie && SFG.has(p0.zdarzenie))) this.zadania.push({ r: "kopnij", kto: "?", cel: [XM(p0.x), R, ZM(p0.y)], ziemia: true, odbiorca: p0.nosnik, i: k0 });
-    if (p0.zdarzenie && SFG.has(p0.zdarzenie)) this.przerwaSfg(p0.zdarzenie, p0.nosnik, [XM(p0.x), ZM(p0.y)], k0, w.klucz);
+    if (p0.zdarzenie && SFG.has(p0.zdarzenie)) this.przerwaSfg(p0.zdarzenie, p0.nosnik, [XM(p0.x), ZM(p0.y)], k0, w.klucz, sek[k0 + 1]);
     for (let i = k0 + 1; i < sek.length; i++) {
       const a = sek[i - 1], b = sek[i], od = this.plan.odcinki[i];
       const kto = a.nosnik ?? "?";
@@ -206,17 +208,19 @@ export class Odgrywacz {
         this.zadania.push({ r: "kopnij", kto, cel: gora ? cel : [cel[0], R, cel[2]], jT: 0.9 + 0.2 * od.jitter, h, ziemia: !gora, krec: gora ? od.krec * (od.rodzaj === "dosrodkowanie" ? 6 : 2) : 0, rot: gora ? -4 : 0, odbiorca: b.nosnik, i });
       }
       if (b.zdarzenie && (SFG.has(b.zdarzenie) || b.zdarzenie === "faul" || b.zdarzenie === "spalony"))
-        this.przerwaSfg(b.zdarzenie, b.nosnik, [XM(b.x), ZM(b.y)], i, w.klucz);
+        this.przerwaSfg(b.zdarzenie, b.nosnik, [XM(b.x), ZM(b.y)], i, w.klucz, sek[i + 1]);
       if (od.strzal?.wynik === "gol") this.zadania.push({ r: "przerwa", s: this.przerwa("gol"), typ: "gol", i });
     }
   }
   /** Przerwa na stały fragment; rożny „krótko” (plan SFG): wykonawca gra z najbliższym kolegą klepkę (krótko i z powrotem), potem
    *  dośrodkowanie z sekwencji silnika — wynik i autor zagrań bez zmian. G6-30: udział krótkich ~18% (Premier League). */
-  private przerwaSfg(typ: string, kto: string | undefined, gdzie: [number, number], i: number, klucz: string) {
+  private przerwaSfg(typ: string, kto: string | undefined, gdzie: [number, number], i: number, klucz: string, nast?: PunktAkcji) {
     const sd = this.sd(kto);
-    const krotko = typ === "rozny" && !!kto && sd !== undefined && !!this.o.rozegranieRoznego?.(sd, `${klucz}|${i}`);
+    // silnik już rozegrał krótko (sesja 6: krotkiRoznyLive w sekwencji — pierwsze zagranie < 15 m) → bez drugiej klepki w 3D
+    const silnikKrotko = typ === "rozny" && !!nast && Math.hypot(XM(nast.x) - gdzie[0], ZM(nast.y) - gdzie[1]) < 15;
+    const krotko = typ === "rozny" && (silnikKrotko || (!!kto && sd !== undefined && !!this.o.rozegranieRoznego?.(sd, `${klucz}|${i}`)));
     this.zadania.push({ r: "przerwa", s: this.przerwa(typ), typ: typ as RodzajZdarzenia3D, kto, gdzie, i, ...(krotko ? { krotko } : {}) });
-    if (!krotko || !kto) return;
+    if (!krotko || !kto || silnikKrotko) return;
     const kol = [...this.ciala.values()].filter((c) => c.sd === sd && c.id !== kto && !c.bramkarz && this.aktywni.has(c.id))
       .sort((a, b) => Math.hypot(a.p[0] - gdzie[0], a.p[1] - gdzie[1]) - Math.hypot(b.p[0] - gdzie[0], b.p[1] - gdzie[1]))[0];
     if (!kol) return;
@@ -385,7 +389,9 @@ export class Odgrywacz {
       if (z.gdzie) { this.pilka = nowaPilka(z.gdzie[0], z.gdzie[1]); this.pilka.p[0] = kl(this.pilka.p[0], -HX, HX); }
       if (z.typ && z.typ !== "gol") this.zd({ typ: z.typ, kto: z.kto, sd: this.sd(z.kto) });
       // stały fragment dla AI (Przepis 13: rywale ≥ 9,15 m; futsal ≥ 5 m, od 6. faulu akumulowanego bez muru) — miejsce = piłka
-      this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [this.pilka.p[0], this.pilka.p[2]], ...(z.typ === "rozny" ? { krotko: !!z.krotko } : {}) } : null;
+      this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [this.pilka.p[0], this.pilka.p[2]], ...(z.typ === "rozny" ? { krotko: !!z.krotko } : {}) }
+        // spalony (Przepis 11.4): rzut wolny POŚREDNI dla broniących z miejsca przewinienia — AI: mur na linii bramkowej w polu karnym < 9,15 m (13.2)
+        : z.typ === "spalony" && z.gdzie && this.sd(z.kto) !== undefined ? { rodzaj: "wolny", posredni: true, sd: (1 - this.sd(z.kto)!) as Strona, miejsce: [this.pilka.p[0], this.pilka.p[2]] } : null;
       if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!; c.p = [this.pilka.p[0] - Math.sign(this.pilka.p[0] || 1) * 0.6, this.pilka.p[2]]; this.przy = z.kto; this.ostSd = this.sd(z.kto)!; }
       if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
       return;
@@ -492,7 +498,7 @@ export class Odgrywacz {
     }
     const mig = {
       t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd, posiadanieOd: this.posiadanieOd,
-      ...(this.sfgAkt && this.sfgAkt.sd !== undefined && this.stoi > 0 ? { przepis: this.sfgAkt as import("./hakAI").MigawkaSwiata["przepis"] } : {}),
+      ...(this.sfgAkt && this.sfgAkt.sd !== undefined && this.stoi > 0 ? { przepis: this.sfgAkt as unknown as import("./hakAI").MigawkaSwiata["przepis"] } : {}),
       ...(this.o.dyscyplina ? { dyscyplina: this.o.dyscyplina } : {}),
       pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)), od: this.lot.kopnal } : undefined },
       druzyny: this.druzyny.map((d) => ({ klubId: "", kier: d.kier, formacja: "", nastawienie: "zrownowazone" as const,
