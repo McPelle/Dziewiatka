@@ -67,6 +67,8 @@ import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+  /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
+  skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
   /** liczba zamrożonych statycznych poddrzew stadionu (macierze raz) */ zamrozone?: number;
   /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; materialy: number };
   /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
@@ -169,7 +171,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // utrata kontekstu WebGL (słaby telefon, przełączenie aplikacji) — zapasowa scena po stronie MeczNaZywo
       u.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); try { oRef.current.onBlad?.(); } catch { /* */ } }, { once: true });
       // —— obraz: tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie ——
-      u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0;
+      // najniższe szczeble (SE2/XR/Mali): bez mapy cieni — cienie kontaktowe postaci (ulepszObraz) zostają; mapa cieni rysowała
+      // każdą postać drugi raz (pomiar CPU ×4: przebieg cieni ~1/3 wysyłania poleceń). Decyzja przy budowie (bez rekompilacji w grze)
+      const nisko = reg.jakosc.nazwa === "niska" || reg.jakosc.nazwa === "minimalna";
+      u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0 && !nisko;
       u.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       // ten sam tonemapping co hala sesji 3 (wzorzec jakości całego meczu 3D — decyzja gracza 22.12): ACES; ekspozycja dobrana
       // pomiarem do jasności murawy w kadrze głównym 0,46–0,53 (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
@@ -320,14 +325,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
-      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false;
+      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
       // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
       // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
       // niska/minimalna ×1,35 (wcześniej uproszczenie — wywołania rysowania na Mali). Mechanika bez zmian.
       const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
       const lodyPostaci = () => {
-        const hb = u!.renderer.domElement.height, tg = Math.tan((kamera.fov * Math.PI) / 360), sl = ({ "4K": 0.55, wysoka: 0.7, "średnia": 1, niska: 1.35, minimalna: 1.35 } as Record<string, number>)[reg.jakosc.nazwa] ?? 1;
+        const hb = u!.renderer.domElement.height, tg = Math.tan((kamera.fov * Math.PI) / 360), sl = ({ "4K": 0.55, wysoka: 0.7, "średnia": 1, niska: 2.2, minimalna: 2.2 } as Record<string, number>)[reg.jakosc.nazwa] ?? 1;
         for (const mp of [postacie, sedziowie3d]) for (const p of mp.values()) {
           if (!p.g.visible) continue;
           const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kamera.position)), px = (1.8 / (2 * d * tg)) * hb;
@@ -402,10 +407,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // postacie i piłka (układ wyświetlania)
         const f = flip();
         for (const [id, p] of postacie) {
-          if (kl) { const q = kl.ciala.get(id); if (!q) { p.g.visible = false; continue; } p.g.visible = true; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3]; animuj(p, q[4], dt * (powt?.tempo ?? 1)); continue; }
+          if (kl) { const q = kl.ciala.get(id); if (!q) { p.g.visible = false; continue; } p.g.visible = !bezPostaci; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3]; animuj(p, q[4], dt * (powt?.tempo ?? 1)); continue; }
           const c = od.ciala.get(id);
           if (!c) { p.g.visible = false; continue; }
-          p.g.visible = true; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
+          p.g.visible = !bezPostaci; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
@@ -494,6 +499,17 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (k.jupitery !== undefined) sw.spoty.forEach((x, i) => { x.intensity = sp0[i] * k.jupitery!; });
           if (k.otoczenie !== undefined) sw.hemi.intensity = h0 * k.otoczenie;
           return { ekspozycja: u!.renderer.toneMappingExposure, nasycenie: korekta ? korekta.uniforms.nas.value as number : 1 };
+        }; }
+      { const mur: THREE.Mesh[] = [], tryb: THREE.Object3D[] = []; const prostaMat = new THREE.MeshLambertMaterial({ color: 0x3f8f2c }); const orygMat = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+        stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if ((x as THREE.Mesh).isMesh && mm && !Array.isArray(mm) && mm.userData?.murawa) mur.push(x as THREE.Mesh); });
+        for (const ch of stad.grupa.children) if (/^(trybun|dach|kibice|trybuna-modulowa)/.test(ch.name)) tryb.push(ch);
+        narz.skladnik = (n, wl) => {
+          if (n === "murawa") mur.forEach((m) => { m.visible = wl; });
+          else if (n === "murawaProsta") mur.forEach((m) => { if (wl) { orygMat.set(m, m.material); m.material = prostaMat; } else if (orygMat.has(m)) m.material = orygMat.get(m)!; });
+          else if (n === "postacie") { bezPostaci = !wl; for (const p of sedziowie3d.values()) p.g.visible = wl; }
+          else if (n === "trybuny") tryb.forEach((t) => { t.visible = wl; });
+          else if (n === "cienie") { u!.renderer.shadowMap.enabled = wl; scena.traverse((x) => { const m = (x as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; }); }
+          return n === "murawa" || n === "murawaProsta" ? mur.length : n === "trybuny" ? tryb.length : 0;
         }; }
       narz.rozbicie = () => {
         const wynik = new Map<string, { siatki: number; trojkaty: number }>();

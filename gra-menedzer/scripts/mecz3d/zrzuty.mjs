@@ -76,6 +76,14 @@ if (process.argv.includes("--wydajnosc")) {
     kl.sort((a, b) => a - b); const med = kl[kl.length >> 1], p95 = kl[Math.floor(kl.length * 0.95)];
     const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, bufor: `${window.__rdzen.kamera ? document.querySelector("canvas")?.width + "×" + document.querySelector("canvas")?.height : ""}`, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
     const dlugieGra = await p.evaluate(() => window.__dlugie.splice(0));
+    // ROZKLAD=1: koszt CPU klatki wg składników (różnica po wyłączeniu): murawa (i prosta zastępcza), postacie, trybuny z kibicami, cienie
+    if (process.env.ROZKLAD) { const miar = async () => { await p.waitForTimeout(9000); return p.evaluate(() => { const m = window.__rdzen.narz.pomiar; return { cpu: +(m.msLogiki + m.msRysowania).toFixed(2), log: +m.msLogiki.toFixed(2), rys: +m.msRysowania.toFixed(2), szk: +m.msSzkieletow.toFixed(2), wyw: m.wywolania, tr: m.trojkaty }; }); };
+      const tab = [{ wariant: "całość", ...(await miar()) }];
+      for (const [n, wl] of [["murawaProsta", true], ["murawa", false], ["postacie", false], ["trybuny", false], ["cienie", false]]) {
+        await p.evaluate(([n2, w2]) => window.__rdzen.narz.skladnik(n2, w2), [n, wl]); tab.push({ wariant: `${n} ${wl ? "wł." : "wył."}`, ...(await miar()) });
+        await p.evaluate(([n2, w2]) => window.__rdzen.narz.skladnik(n2, !w2), [n, wl]);
+      }
+      console.log(nazwa, "ROZKŁAD:"); console.table(tab); }
     if (process.env.ROZBICIE) { const r = await p.evaluate(() => window.__rdzen.narz.rozbicie()); console.log(nazwa); console.table(r.slice(0, 14)); }
     const cpu = w.msLogiki + w.msRysowania;
     wyniki.push({ urzadzenie: nazwa, dlawienie: dl, szczebel: w.szczebel, bufor: w.bufor, wywolania: w.wywolania, trojkaty: w.trojkaty, msCPU: +cpu.toFixed(2), msSzkieletow: +w.msSzkieletow.toFixed(2), klCPU: Math.round(1000 / Math.max(cpu, 1e-3)), rafMed: +med.toFixed(1), rafP95: +p95.toFixed(1),

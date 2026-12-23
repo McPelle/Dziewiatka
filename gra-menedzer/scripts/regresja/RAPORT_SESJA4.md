@@ -335,3 +335,26 @@ Cały kadr (L, nasycenie — `scripts/mecz3d/jasnosc_kadru.py`) vs wzorzec Gra B
 Noc: misa ×0,28 (`misaNocaTV`), tłum ×0,25, winieta 0,58, bloom 0,45; ekspozycja dzień 1,6 / noc 0,88, nasycenie 0,92 / 0,9 —
 przekalibrowane po murawie sesji 7 (6a644abc9). Pasy (W1, bez winiety): dzień 7,0–7,3%, noc 9,2–9,7% (N1 8,7–11%).
 GRAJ → 1. klatka 413 ms, jedyne długie zadanie po GRAJ 196 ms (strona meczu montowana 450 ms później, osobnym zadaniem).
+
+## Najniższy szczebel ≥ 34 kl./s (warunek scalenia przełączenia, 23.12)
+
+CPU ×4 (CDP), szczebel „niska”: bez mapy cieni (cienie kontaktowe zostają), LOD postaci ×2,2 agresywniej, bez kibiców 3D,
+dalekie szkielety co 2.–3. klatkę (bez zmian). Wynik:
+
+| profil | przed (ms → kl./s) | po (ms → kl./s) |
+|---|---|---|
+| iPhone SE2 | 32,8 → 30 | 25,1 → 40 |
+| iPhone XR | 34,8 → 29 | 27,7 → 36 |
+| Mali-G52 | 33,7 → 30 | 25,2–29,7 → 34–40 |
+
+Rozkład CPU klatki na Mali (ms; różnica po wyłączeniu składnika, `ROZKLAD=1 zrzuty.mjs --wydajnosc`):
+
+| składnik | przed | po |
+|---|---|---|
+| całość (logika + wysyłanie poleceń) | 29,7 (5,6 + 24,1) | 25,2 (5,3 + 19,9) |
+| murawa sesji 7 (6a644abc9) | ~1,1 | ~0,9; prosta murawa zastępcza: −0,4 (shader murawy to koszt GPU, nie CPU) |
+| postacie (26) | ~8,4 (46 wywołań) | ~7,0 (50 wywołań, bez przebiegu cieni) |
+| trybuny z kibicami | ≈ 0 (w szumie) | ≈ 0 |
+| UI (React) | poza klatką sceny | poza klatką sceny |
+
+GPU to SwiftShader — czasy GPU nie odpowiadają telefonom; powyżej tylko CPU wątku głównego.
