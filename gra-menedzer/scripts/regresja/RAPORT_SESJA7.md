@@ -514,3 +514,10 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   T60 pusta 5,35 s, przy 800 widzach 4,24 s; plaża 0,36 / 0,31 s.
 - `muzyka.ts` `przerwaMeczuFP(dysc, trwa)`: przerwa futsalu / tercji plażowej — z nagłośnienia utwór „hala” / „plaża”, po
   wznowieniu cisza (wyciszenie meczu jak dotąd).
+
+## Pogłos hali — typowy sufit hali sportowej przy braku danych (uwaga koordynatora: 4,2 s to za dużo)
+- `akustykaHali`: sufit `true` 0,70 (płyty akustyczne), `false` 0,10 (goła blacha / żelbet), brak danych — 0,55 (MODEL: typowy sufit
+  hali sportowej, blacha trapezowa perforowana z wełną); doszło pochłanianie powietrza 4mV (m ≈ 0,0006 1/m, 500 Hz). Echo
+  trzepoczące i barwa stopniowane tak samo (miękkość 1 / 0,5 / 0).
+- Hala 49×46×13,5 m, 1389 miejsc: brak danych o suficie 2,45 s pusta / 2,18 s przy 800 widzach / 2,02 s komplet (zakres
+  typowej hali 1,5–2,5 s); sufit akustyczny 2,09 / 1,90 / 1,78; goły sufit 4,96 / 3,99 / 3,49. Mała hala 30×18×7: 0,96 / 0,70.
