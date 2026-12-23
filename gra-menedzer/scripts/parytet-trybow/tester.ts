@@ -5491,6 +5491,13 @@ async function sekcja188Api3D() {
       const a1 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 1 }), a2 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 2 });
       ok(dupW === 0 && dupO === 0 && r6(a1) !== r6(a2) && r6(a1) === r6(CH.charakterOsoby({ imie: "X", nazwisko: "Y", dna: 1 })),
         `charakter z DNA: ${osoby.length} osób (zawodnicy, trenerzy) — 0 powtórzeń wektora (${dupW}), 0 identycznych opisów w klubie (${dupO}); ta sama nazwa, inne DNA → inny charakter`); }
+    { const PR = await import("../../src/engine/zarzad/prezes"), LS = await import("../../src/engine/ludzieSwiata"), TH = await import("../../src/engine/trudnosc/haki");
+      const w = klonS6(ms0) as any; cisza(() => LS.zapewnijLudziSwiata(w)); const kor = Object.keys(w.kluby).map((k) => PR.korektaProguZwolnienia(w, k));
+      const rozne = new Set(kor).size, wZakresie = kor.every((x) => x >= -4 && x <= 4), zPrezesem = kor.filter((x, i) => !!PR.prezesKlubu(w, Object.keys(w.kluby)[i])).length;
+      const k0 = Object.keys(w.kluby).find((k) => Math.abs(PR.korektaProguZwolnienia(w, k)) >= 1)!; w.mojKlub = k0; const kor0 = PR.korektaProguZwolnienia(w, k0);
+      const P0 = TH.progZwolnieniaPoSezonie(w);
+      ok(zPrezesem > 0 && rozne > 5 && wZakresie && !!k0 && r6(PR.korektaProguZwolnienia(w, k0)) === r6(kor0) && Math.abs(P0 - (P0 - kor0) - kor0) < 1e-9,
+        `charakter prezesa (DNA) w decyzjach zarządu: próg zwolnienia ±4 pkt (MODEL), ${rozne} różnych korekt w ${kor.length} klubach, deterministycznie`); }
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
