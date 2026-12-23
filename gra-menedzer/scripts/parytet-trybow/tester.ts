@@ -5440,6 +5440,8 @@ async function sekcja188Api3D() {
   ok(!/Math\.random|karieraZawodnika/.test(czytaj("src/engine/taktykaZespolu/mecz3d.ts").replace(/\/\/[^\n]*/g, "")), "API 3D bez losowania i bez wiedzy o trybie kariery");
   ok(/const ta = sfgLive\(s, m, atak\.klubId\), tb = sfgLive\(s, m, obr\.klubId\)/.test(czytaj("src/engine/meczNaZywo.ts")) && /sfgSilnika\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: wariant i krycie z planu SFG obu drużyn (gracz i AI) — ten sam plan co w meczu symulowanym (sfgSilnika)");
+  ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
+    "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
 }
 
 async function sekcja189KreatorAudyt() {

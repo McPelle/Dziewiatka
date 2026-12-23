@@ -141,3 +141,17 @@ Laboratorium Ekstraklasy (600 meczów symulowanych + 200 na żywo, ziarno 7):
 - prowadzący do przerwy wygrywa 76,1% → w normie.
 
 Siła efektu krycia bez zmian. Dane są sprzeczne: Pulling i in. 2013 (Premier League) — przy kryciu strefowym mniej straconych goli; MŚ 2018 — strefowe 6,0% straconych goli z rożnego, mieszane 3,7%. Dlatego efekty pozostają małe (MODEL). Pomiar krycia na odgrywaczu 3D nic nie da, bo przejęcia po rożnym ustala sekwencja silnika.
+
+
+## Krótki rożny w wykonaniu (G6-41)
+
+Hak w meczu na żywo (`krotkiRoznyLive`): gdy `rozegranieRoznego` wybierze krótko, sekwencja rożnego dostaje krótkie podanie przy narożniku do kolegi, wybranego deterministycznie bez losowania, a dopiero potem dośrodkowanie. Szansa gola i strumień losowań silnika są bez zmian: laboratorium Ekstraklasy (ziarno 7, 600 + 200) daje liczby identyczne.
+
+Odgrywacz sesji 4 (`scripts/mecz3d-ai/sfg.ts`, 10 meczów): 8% z 61 rożnych zaczyna się podaniem krótszym niż 20 m (wcześniej 0%). Rożne z sekwencji silnika idą krótko w ~17% przypadków. Pozostałe rożne powstają w rdzeniu 3D (piłka za linią po obrońcy) bez planu — do sesji 4: dla tych rożnych też wołać `rozegranieRoznego`.
+
+**Gole ze stałych fragmentów (G6-42), porównanie bez zmian w kodzie:**
+- w grze rożne to 10% goli, wolne bezpośrednie 4,5%, karne 9% (`taktyka.ts: BAZA`, MODEL);
+- Premier League (Opta Analyst): rożne 11,5% goli (2024/25, pół sezonu), stałe fragmenty bez karnych 22,0% (2024/25) i 23,5% (historycznie). W tym ostatnim są też wolne pośrednie i wrzuty, które w grze należą do „z gry”;
+- karne w Ekstraklasie: 0,23 gola na mecz [E], czyli ~8% goli.
+
+Rząd wielkości się zgadza. Danych dla Ekstraklasy brak, więc kalibracji nie zmieniam.
