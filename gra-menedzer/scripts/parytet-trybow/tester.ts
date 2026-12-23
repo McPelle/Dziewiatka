@@ -3545,6 +3545,10 @@ async function sekcja2120Osoby4k() {
       "porty TSL postaci: kolor materiału jako vec4(materialColor) — getry z gałęzią select (skóra spod getra 4K) budują się w WebGPU");
     ok(/r\.wSkan = \(r\.wSkan \?\? 0\) \+/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /\(rig\?\.wSkan \?\? 0\) > 0\.3\) cel = null/.test(czytaj("src/ui/three/twarzMeczu/twarzZywa.ts")),
       "postać żywa: skanowanie boiska (spojrzenie przez ramię co kilka s, z DNA; oczy z głową) — tylko obraz, ten sam rig w obu trybach");
+    { const wm = czytaj("src/ui/three/wlosy/wlosyModelu.ts");
+      ok(/const krotkie4k = !!g4k && p\.fryzura3d === "krotkie"/.test(wm) && /if \(!maKartyWScenie\(p\) && !krotkie4k\) return null/.test(wm) && /const KOLOR_KROTKICH = /.test(wm) && /o\.czaszka4k \? Math\.min\(0\.3, P\.minMaska/.test(kt),
+        "krótkie włosy 4K wg N10: niskie, gęste karty pasm w kolorze farby z DNA (bez prześwitów skóry)");
+      ok(/for \(const m of \[skora, kosz\]\)/.test(wm), "karty włosów 4K: mapa promieni czaszki ze skóry głowy (nie z czapki w pozie spoczynkowej) — korzenie na farbie, bez kasku"); }
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
