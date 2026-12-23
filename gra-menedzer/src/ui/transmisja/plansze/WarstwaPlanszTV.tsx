@@ -19,7 +19,6 @@ import {
 } from "../../../engine/realizmMeczu/planszeTV";
 import { barwyKlubu } from "../../../data/barwy";
 import { HerbTV } from "../HerbTV"; // herb na grafice TV — zawsze bez tła
-import { TwarzZawodnika } from "../../Twarz"; // portret (popiersie z kreatora twarzy) na karcie strzelca
 import { NATYWNIE, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
 import { StatystykiTVKarta, StingerTV } from "../../realizm/oprawaTV/ElementyTV";
 import { LogoOprawy } from "../../realizm/oprawaTV/LogoOprawy";
@@ -180,7 +179,7 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
 
 /** Plansza zdarzenia (GOL!, RZUT KARNY, SPALONY, RZUT ROŻNY…) — układ jak Gra B N8 (własny projekt, barwy rozgrywek, bez cudzych logo):
  *  pas na PEŁNĄ szerokość przy DOLNEJ krawędzi (bezpieczne marginesy: wcięcie ekranu w poziomie, pasek domowy), w nim powtarzany,
- *  przewijany napis; przy golu — karta strzelca po lewej (plecy jego prawdziwej koszulki z meczu, nazwisko), nachodząca na pas,
+ *  przewijany napis; przy golu — karta strzelca (~45% kadru) po lewej: ZAWSZE plecy jego prawdziwej koszulki z meczu, nazwisko, nachodząca na pas,
  *  i plakietka klubu (herb bez tła, nazwa) tuż nad pasem. Wjazd od prawej 0,3 s, przytrzymanie, wyjazd w lewo 0,3 s (jedna oś
  *  czasu `t`). Wszystkie wymiary liczone z W×H z ograniczeniami — nic nie wychodzi poza ekran (SE2, XR, Pro Max, pion i poziom). */
 export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min, wynik, W, H, onKoniec = () => {}, zamroz }: { s?: StanGry; /** mecz — komplet i protokół dla koszulki zawodnika */ m?: Pick<MeczLive, "dom" | "gosc" | "moja">; o: OprawaRozgrywek; st: StylPlansz; zdarzenie: ZdarzeniePlanszy; podpis?: string; osoba?: OsobaPlanszy; min?: string; wynik?: [number, number]; W: number; H: number; onKoniec?: () => void; zamroz?: number }) {
@@ -202,9 +201,6 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
   const ch = Math.round(Math.min(H * 0.46, yPas + hb * 0.6 - 64)), cw = Math.round(Math.max(64, Math.min(ch / 1.3, W * 0.26))); // karta ~46% kadru (N8)
   const yKarta = Math.max(64, yPas + hb * 0.6 - ch); // karta zachodzi na pas, pod belką wyniku, zawsze w ekranie
   const k = osoba && s ? s.kluby[osoba.klubId] : undefined;
-  // portret (popiersie z kreatora twarzy, jak karta w N8) dla dorosłego zawodnika z twarzą wygenerowaną; plecy prawdziwej koszulki
-  // z meczu — dla prawdziwych zawodników (bez wymyślonej twarzy prawdziwej osoby) i dla niepełnoletnich (bez wizerunku)
-  const zw = osoba && s ? s.zawodnicy[osoba.id] : undefined, portret = zw && !zw.realny && (zw.wiek ?? 0) >= 18 ? zw : undefined;
   // oś czasu: pas wjeżdża od prawej i zjeżdża w lewo; karta i plakietka wchodzą chwilę po pasie
   const a1 = fr(wj), b0 = fr(T - wyj);
   const pasX = t.interpolate({ inputRange: [0, a1 * 0.7, a1, b0, b0 + (1 - b0) * 0.5, 1], outputRange: [W + sk, W * 0.04, 0, 0, -W * 0.06, -(W + sk * 2)] });
@@ -243,8 +239,8 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
         <Animated.View style={{ position: "absolute", left: mX, top: yKarta, width: cw, height: ch, opacity: kartaOp, transform: [{ translateY: kartaY }] }}>
           <View style={{ flex: 1, backgroundColor: st.tlo2, borderColor: st.akcent, borderWidth: Math.max(1, cw * 0.025), borderRadius: cw * 0.06, borderBottomLeftRadius: cw * 0.22, borderBottomRightRadius: cw * 0.22, overflow: "hidden", alignItems: "center", justifyContent: "flex-end", paddingBottom: ch * 0.08 }}>
             {min ? <Text style={tekstTV(st.p, { position: "absolute", top: ch * 0.03, right: cw * 0.08, color: st.akcent, fontSize: Math.round(cw * 0.11) })}>{min}</Text> : null}
-            {portret ? <View style={{ marginBottom: -ch * 0.02 }}><TwarzZawodnika s={s!} z={portret} rozmiar={Math.round(cw * 0.78)} /></View>
-              : <KoszulkaZawodnikaTV s={s!} m={m!} osoba={osoba!} szer={Math.round(cw * 0.78)} uefa={o.rodzaj === "uefa" || o.rodzaj === "reprezentacja"} />}
+            {/* ZAWSZE plecy prawdziwej koszulki zawodnika z tego meczu (decyzja gracza 22.12 — jeden niezawodny mechanizm) */}
+            <KoszulkaZawodnikaTV s={s!} m={m!} osoba={osoba!} szer={Math.round(cw * 0.86)} uefa={o.rodzaj === "uefa" || o.rodzaj === "reprezentacja"} />
             <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(cw * 0.15), marginTop: ch * 0.02, maxWidth: cw * 0.92 })} numberOfLines={1} adjustsFontSizeToFit>{osoba!.nazwisko.toUpperCase()}</Text>
           </View>
         </Animated.View>
