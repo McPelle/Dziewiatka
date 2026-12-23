@@ -949,18 +949,6 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 85 | P43: mecz na żywo losuje z ziarna zapisanego w meczu (losuj.zLosem); to samo ziarno — ten sam mecz, zapis w trakcie odtwarza przebieg 1:1 [łańcuch: losuj.rnd/zLosem → meczNaZywo (start, minuta, decyzje gracza) → zapis gry / powtórka / Mecz3D] | `parytet-trybow (100)` [łańcuch] |
 | 86 | Kalibracja silnika: strzały celne, rozkład posiadania, żółte i czerwone kartki Ekstraklasy w normie wzorców (mecz na żywo i symulowany) [łańcuch: kalibracja.ts / meczNaZywo → staty meczu → laboratorium sesji 4, parytet 100] | `parytet-trybow (100)` [łańcuch] |
 
-## 2.1.18 (sesja 3 — hala i plaża, numeracja sesji)
-
-| # | Nowość (skrót) | Kontrola |
-|---|---|---|
-| 1 | Hala: Superpuchar Polski w futsalu — mistrz Polski i zdobywca Pucharu Polski (lub finalista), jeden mecz, remis → karne; w tle, raport dnia, zakładka, gablota | `parytet-trybow (82)` [łańcuch] |
-| 2 | Hala: mistrz Polski z play-off Futsal Ekstraklasy (ósemka; ćwierćfinały i półfinały do 2 zwycięstw, finał do 3, mecz o 3. miejsce), miejsce końcowe w gablocie | `parytet-trybow (82)` [łańcuch] |
-| 3 | Plaża: turniej finałowy mistrzostw Polski — ósemka Ekstraklasy w grupach 1-4-5-8 i 2-3-6-7, punkty startowe 2/1, punktacja 3/2/1, finał i mecz o 3. miejsce | `parytet-trybow (82)` [łańcuch] |
-| 4 | Hala: piramida futsalu 1:1 — I liga w grupach północ/południe, II liga w 4 grupach wg województw, III ligi ZPN; awanse, spadki, baraże (2. miejsca I ligi, mistrzowie III lig w parach ZPN); strefy w tabeli | `parytet-trybow (82)` [łańcuch] |
-| 5 | Hala i plaża: przed nowym sezonem drużyna proponuje dalszą grę na nowym szczeblu (po awansie / spadku); sekcja „Następny sezon” i piramida w zakładce | `parytet-trybow (82)` [łańcuch] |
-| 6 | Hala: prawdziwe kluby i terminarz Futsal Ekstraklasy 2026/27 (16 klubów, 30 kolejek, pary i daty z oficjalnego terminarza); te kluby w Pucharze Polski 2026/27; I/II liga i plaża 2026 — model (brak oficjalnych list) | `parytet-trybow (82)` [łańcuch] |
-| 7 | Hala: Młodzieżowe Mistrzostwa Polski w futsalu U-19, U-17, U-15, U-13 — eliminacje (ZPN → makroregiony → III faza U-19) i turniej finałowy 16 drużyn (4 grupy, ćwierćfinały A1–B2…, karne); drużyna juniora-osoby, raport dnia, gablota | `parytet-trybow (82)` [łańcuch] |
-| 8 | Hala: Centralna Liga Juniorów U-19 w futsalu — 4 grupy po 6 wg ZPN, mecz i rewanż, 1–2 → finał MMP U-19, 3–6 → III faza eliminacji, 6. spada; tabele w zakładce | `parytet-trybow (82)` [łańcuch] |
 ## 2.1.22 (sesja 2 — w przygotowaniu)
 
 | # | Nowość (skrót) | Kontrola |
@@ -1011,20 +999,6 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 14 | Przełożenia meczów w terminarzu: aura, powołania do kadry (wniosek klubu i decyzja organu), puchary UEFA, zaległe mecze — obie kariery | `parytet-trybow (133)` [łańcuch] |
 | 15 | Przerwa zimowa: w niższych ligach lokalny turniej halowy w styczniu (rywale z okolicy, tabela), obozy w Turcji i na Cyprze z kosztami — obie kariery | `parytet-trybow (134)` [łańcuch] |
 
-## 2.1.18 (sesja 2 — w przygotowaniu)
-
-| # | Nowość (skrót) | Kontrola |
-|---|---|---|
-| 1 | Kariera zawodnika: „Mój tydzień” — w poniedziałek podsumowanie minionego tygodnia (treningi z drużyną i 1:1, minuty, noty, rozwój OVR i umiejętności, forma, status u trenera), to samo dla meczów symulowanych i granych | `parytet-trybow (90)` [łańcuch] |
-| 2 | Zapis gry odporny na przerwanie (zamknięta karta, rozładowany telefon): zawsze zostaje ostatni dobry zapis; 3 wcześniejsze autozapisy do wyboru; eksport każdego slotu do pliku; stare zapisy bez zmian | `parytet-trybow (91)` [łańcuch] |
-| 3 | Nota meczu z rozbiciem: co dało plus, a co minus (gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki, straty i błąd prowadzący do gola) — w karierze zawodnika i w relacji meczu menedżera | `parytet-trybow (92)` [łańcuch] |
-| 4 | Porównanie 2–3 zawodników obok siebie (atrybuty, statystyki na 90 minut, kontrakt, wycena) — w skautingu, transferach i kadrze; obcych widać tyle, ile wie skaut | `parytet-trybow (93)` [łańcuch] |
-| 5 | Wyszukiwarka „🔎 Szukaj”: zawodnicy, kluby, sędziowie i ligi z filtrami (pozycja, wiek, szczebel, bez klubu, koniec umowy); zapisane filtry misji skauta | `parytet-trybow (94)` [łańcuch] |
-| 6 | Dostępność: rozmiar tekstu 100–150%, tryb dla daltonistów (strefy tabeli ze znakami ▲ ▼, barwy drużyn na boisku 2D i w statystykach), czytnik ekranu dla komentarza tekstowego meczu | `parytet-trybow (95)` [łańcuch] |
-| 7 | „Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 (IFAB, PZPN, ZPN) — co się zmieniło i jak działa w grze | `parytet-trybow (96)` [łańcuch] |
-| 8 | Relacja z trenerem zmienia rolę i minuty: przy wyrównanej rywalizacji o miejsce w składzie trener stawia na tego, komu bardziej ufa; panel „Relacja z trenerem i rywalizacja” (obietnice, rozmowy, hierarchia pozycji) | `parytet-trybow (97)` [łańcuch] |
-| 9 | Po karierze: droga trenerska UEFA C → B → A → Pro na jednym widoku; kurs w toku i dyplomy przechodzą do kariery menedżera; kolejny kurs rok po dyplomie, były zawodnik od razu na UEFA B | `parytet-trybow (98)` [łańcuch] |
-| 10 | Licencja trenera: bez wymaganej licencji nie obejmiesz klubu wyżej; w I lidze po awansie bez UEFA Pro klub ma 10 dni na zastępstwo, potem kary; trener tymczasowy pierwszego zespołu najwyżej 30 dni | `parytet-trybow (99)` [łańcuch] |
 ## 2.1.19 (22.12.2026)
 
 | # | Co działa | Test |
@@ -1036,25 +1010,25 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 5 | Kredyt, pożyczka właściciela, faktoring praw TV; kapitał własny netto do licencji i nadzór finansowy | `parytet-trybow (87)` [łańcuch] |
 | 6 | Dotacja celowa gminy tylko dla klubu non-profit: umowa, rozliczenie, zwrot (z odsetkami po terminie lub przy wydatku niezgodnym z przeznaczeniem) | `parytet-trybow (87)` [łańcuch] |
 
-## 2.1.18 (22.12.2026)
+## 2.1.18 (23.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
-| 1 | Komentatorzy świata: ~400 wymyślonych Polaków w zapisie (zawodowi, regionalni z województw, lokalni, młodzież, hala, plaża), stałe DNA, słownik i głos; pamięć meczów i typów; kariery (awanse, emerytury, nowi, byli zawodnicy jako eksperci); chemia duetu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
-| 2 | Komentatorzy: najlepsze duety na mecze kadry, UEFA, derby i hity kolejki (czołówka tabeli z silnika), lokalnie stały duet klubu; unikalność osób N/N także względem świata gry… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] |
-| 3 | Komentarz: ok. 3000 zdań z poprawną odmianą (rdzenie + dopowiedzenia), bez powtórzeń w meczu, własny wybór zdań każdej osoby; zdania o przepisach ze źródłem (KROK 0)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
-| 4 | Każda osoba generowana jedyna: 0 powtórzeń imienia i nazwiska oraz DNA w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach; zapis: widoczni bez zmian… | `parytet-trybow (86)` [łańcuch] · `sedziowie/test` [łańcuch] |
-| 5 | Komentarz K7: kontekst z danych gry — miejsce w tabeli, lider, ostatni, forma, serie, wynik pierwszego meczu sezonu, nabytki, bilans piłkarza gracza, ustawienie i plan menedżera (liczby z silnika)… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
-| 6 | Komentarz K8: ekspert wyjaśnia przepisy po zdarzeniach (spalony, mur, rożny, aut, karny, druga żółta; VAR tylko w Ekstraklasie) — IFAB/PZPN ze źródłem, raz w meczu, bez hali i plaży… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] |
-| 1 | Spiker każdego klubu: wymyślona osoba stała dla stadionu (DNA, charakter, styl, własne zwroty, pamięć), filtr prawdziwych nazwisk; nagłośnienie wg szczebla (telebim w Ekstraklasie, megafon w klasie C) | `parytet-trybow (78)` [łańcuch] |
-| 2 | Spiker prowadzi mecz: powitanie, składy z odzewem trybun, sędziowie, wyjście drużyn, gol (imię → trybuny nazwisko), zmiany, doliczony czas, frekwencja, zawodnik meczu, pożegnanie; głos z pogłosem stadionu i napisy z osobnym przełącznikiem | `parytet-trybow (78)` [łańcuch] |
-| 3 | Spiker i bezpieczeństwo: apele przy racach, przedmiotach, wtargnięciu, zadymie (skutki tylko z przepisów), procedura UEFA/PZPN przeciw rasizmowi w obu silnikach; 100% unikalni spikerzy w świecie | `parytet-trybow (78)` [łańcuch] |
-| 4 | Krok 3 procedury UEFA przeciw rasizmowi: mecz zakończony, walkower 0:3 dla klubu odpowiedzialnego (chyba że wynik z boiska gorszy) — mecz na żywo i rozliczenie meczu UEFA tą samą funkcją; 1.–3. Liga najwyżej krok 2; katalog przepisów bez zmian po 1.01.2027 | `parytet-trybow (78)` [łańcuch] |
-| 5 | Spiker i życie klubu (S5): minuta ciszy, minuta aplauzu przy pożegnaniu legendy, jubileusz, awans, zbiórka, partnerzy, konkurs w przerwie, sklep kibica | `parytet-trybow (78)` [łańcuch] |
-| 6 | Spiker i trybuny (S6): zapowiedź oprawy gospodarzy, doping „spiker kontra trybuna”, derby — spokojny ton i apel; unikalny repertuar każdego spikera | `parytet-trybow (78)` [łańcuch] |
-| 7 | Spiker za granicą (S7): miejscowy spiker gospodarza mówi w języku kraju (23 języki, reszta po angielsku), polskie napisy z osobnym przełącznikiem; komunikat dla sektora gości w ich języku; w Polsce zawsze Polak | `parytet-trybow (78)` [łańcuch] |
-| 8 | Spiker w kadrach, młodzieży, hali i na plaży (S8): hymny obu drużyn, spokojny ton juniorów, streszczenie w hali i na plaży (faule akumulowane, osłabienie, dogrywka i karne) | `parytet-trybow (78)` [łańcuch] |
-| 9 | Głos spikera wg szczebla: megafon w klasie C (filtr pasmowy, bez pogłosu) ≠ pełne nagłośnienie stadionu | `parytet-trybow (78)` [łańcuch] |
+| 1 | Komentatorzy świata (~400, duety wg rangi meczu, ok. 3000 zdań z odmianą, kontekst z silnika K7, przepisy K8) | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 2 | Spiker każdego klubu (S1–S8): prowadzenie meczu, bezpieczeństwo i procedura UEFA przeciw rasizmowi (walkower 0:3), życie klubu, trybuny, języki, kadry/hala/plaża, głos wg szczebla | `parytet-trybow (78)` [łańcuch] |
+| 3 | Każda osoba generowana jedyna: imię i nazwisko w kategorii, DNA globalnie — na starcie i po 12 sezonach; stare zapisy | `parytet-trybow (86)` [łańcuch] · `sedziowie/test` [łańcuch] · `latka167` [wszystkie.sh] |
+| 4 | Hala i plaża — rozgrywki: piramida futsalu 1:1, play-off, Superpuchar, MP plaża, MMP i CLJ juniorów, kobiety, LM UEFA futsalu, Euro Winners Cup, kadry (ME/MŚ, EBSL, ranking) | `parytet-trybow (82)` [łańcuch] · `parytet-trybow (100)` [łańcuch] |
+| 5 | Hala i plaża — przepisy i regulaminy (protokół, okna, licencje, walkower, kary, dogrywka/karne, plaża: czerwona 2 min, pogoda, zjazdy); P121 tabela futsalu, P136 punktacja plażowa | `parytet-trybow (80)` [łańcuch] · `parytet-trybow (100)` [łańcuch] |
+| 6 | Hala i plaża — obraz i transmisja: hala/arena 3D każdej drużyny, belka TV dyscypliny, relacja na żywo, profil 3D 5×5 | `parytet-trybow (100)` [łańcuch] |
+| 7 | P97: współczynniki UEFA z wyników gry (Annex D), rozstawienie przy remisie współczynnika, tysięczne bez zaokrąglania | `parytet-trybow (80)` [łańcuch] |
+| 8 | Sesja 6: formacje, zadania, SFG, reakcja trenera rywala, zgranie, odprawa, kapitan, asystent AUTO A–Z, plan zmian także w symulacji | `parytet-trybow (180–189)` [łańcuch] · `asystent-auto` [wszystkie.sh] |
+| 9 | Sesja 6: mecz 3D — taktyka silnika, AI zawodników (pressing, kontra, spalony), sędziowie i VAR, futsal i plaża 5×5 | `parytet-trybow (190–199)` [łańcuch] |
+| 10 | Sesja 7: plansze i napisy transmisji we wszystkich rozgrywkach, bandy LED (rotacja wg sponsora, GOL!), czysty stadion UEFA, herby bez tła, trybuny i ławki 3D | `parytet-trybow (200–215)` [łańcuch] · `banery-tv` [wszystkie.sh] |
+| 11 | Mój tydzień, relacja z trenerem, potencjał-przedział, mentoring, droga trenerska UEFA C → Pro, licencja trenera (10/30 dni) | `parytet-trybow (90)` [łańcuch] · `parytet-trybow (97–99)` [łańcuch] · `parytet-trybow (120–126)` [łańcuch] |
+| 12 | Urazy (mechanizm, ACWR, aura i boisko — jedna ścieżka live/sim), leczenie z decyzjami, sen i dieta, kryzys, choroby, antydoping, testy przygotowań | `parytet-trybow (120–132)` [łańcuch] · `parytet-trybow (135)` [łańcuch] · `parytet-trybow (139)` [łańcuch] |
+| 13 | Zapis odporny na przerwanie i zapis meczu w trakcie, Szukaj, Porównaj, nota z rozbiciem, dostępność, menu pauzy, wydajność na słabych telefonach, gest wstecz | `parytet-trybow (91–96)` [łańcuch] · `parytet-trybow (230–241)` [łańcuch] |
+| 14 | Statystyki meczu, protokół Extranet, analiza przerwy, przełożenia, turniej halowy, kadry AI na protokół, nowe kluby w świecie, licencje trenerów AI | `parytet-trybow (133–134)` [łańcuch] · `parytet-trybow (136–138)` [łańcuch] · `parytet-trybow (231–241)` [łańcuch] |
+| 15 | Rezerwy: kibice 1:1 z pierwszej drużyny (sekcja 247); IX/140 § 2 — II i III jednego klubu nigdy w jednej klasie (uzupełnienie ligi, awans rezerw) | `parytet-trybow (247)` [łańcuch] · `latka19` [wszystkie.sh] · `awanse-spadki` [wszystkie.sh] · `inwentarz` [wszystkie.sh] |
 
 ## 2.1.17 (20.12.2026)
 

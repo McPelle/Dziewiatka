@@ -26,8 +26,14 @@ export { zarejestrujZrodloOsob, zajetaWSwiecie, zajmijWSwiecie, type OsobaDoKont
 const uniq = (...a: readonly string[][]) => [...new Set(a.flat())];
 const IM_ZAW = uniq(IMIONA, IMIONA_M_MLODE), IM_DOR = uniq(IMIONA, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE), IM_K = uniq(IMIONA_K_MLODE, IMIONA_K_STARE);
 const NAZW = uniq(NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE);
-/** Nowe imię (i w razie potrzeby nazwisko) z puli narodowości osoby, które nie jest zajęte ani prawdziwe. */
-function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>): { imie: string; nazwisko: string } | null {
+/** Kategoria unikalności imienia i nazwiska (decyzja 23.12, parytet 17): ZAWODNICY (zawodnicy, juniorzy, akademia), LUDZIE ŚWIATA
+ *  (rejestr engine/ludzieSwiata — ten sam w obu trybach kariery, unikalny już przy tworzeniu) i OSOBY (sztaby, trenerzy, sędziowie,
+ *  komentatorzy, personel…). Imiennik z innej kategorii jest dozwolony (jak w życiu — inne DNA i twarz); w obrębie kategorii — nigdy.
+ *  DNA unikalne globalnie (engine/dna). Kadry i trenerzy różnią się między trybami, ludzie świata — nie. */
+export const kategoriaOsoby = (gdzie: string) => (gdzie === "zawodnik" || gdzie === "junior" || gdzie === "akademia" ? "Z" : gdzie === "ludzie" ? "L" : "O");
+const kk = (w: Wpis, imieNazwisko: string) => `${kategoriaOsoby(w.gdzie)}|${imieNazwisko}`;
+/** Nowe imię (i w razie potrzeby nazwisko) z puli narodowości osoby, które nie jest zajęte (w kategorii osoby) ani prawdziwe. */
+function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>, bezKategorii = false): { imie: string; nazwisko: string } | null {
   const nar = w.kraj && w.kraj !== "Polska" ? NARODOWOSCI.find((n) => n.kraj === w.kraj) : undefined;
   const k = w.plec === "K";
   const im = k ? IM_K : nar?.imiona.length ? nar.imiona : w.gdzie === "zawodnik" ? IM_ZAW : IM_DOR, nz = nar?.nazwiska.length ? nar.nazwiska : NAZW;
@@ -35,15 +41,17 @@ function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>
   const L = new Los("unikalnosc", w.id, w.o.imie ?? "");
   for (let p = 0; p < 240; p++) {
     const imie = L.z(im), nazwisko = p < 40 ? w.o.nazwisko! : p < 160 ? nazw(L.z(nz)) : nazw(L.z(NAZW)); // nazwisko zostaje, potem pula narodowości, na końcu ogólna
-    const kl = `${imie} ${nazwisko}`;
+    const kl = bezKategorii ? `${imie} ${nazwisko}` : kk(w, `${imie} ${nazwisko}`);
     if (!zajete.has(kl) && !wszystkie?.has(kl) && !imiennikRealnej(imie, nazwisko)) return { imie, nazwisko };
   }
   return null;
 }
 
 /** Dla generatorów (np. ludzie świata), gdy ich własne losowanie wyczerpało próby: wolne imię i nazwisko w świecie gry. */
-export function wolneImieWSwiecie(s: object, id: string, o: { imie: string; nazwisko: string; plec?: "M" | "K"; kraj?: string }, mlody = false): { imie: string; nazwisko: string } | null {
-  return wolneImie({ o: { ...o }, id, zmien: true, nr: -1, kraj: o.kraj, gdzie: mlody ? "zawodnik" : "osoba", plec: o.plec }, indeksImion(s));
+export function wolneImieWSwiecie(s: object, id: string, o: { imie: string; nazwisko: string; plec?: "M" | "K"; kraj?: string }, mlody = false, zajete?: ReadonlySet<string>): { imie: string; nazwisko: string } | null {
+  // `zajete` — własny zbiór imion generatora (ludzie świata: rejestr, ten sam w obu trybach); bez — indeks całego świata
+  const m = zajete ? new Map([...zajete].map((x) => [x, ""] as [string, string])) : indeksImion(s);
+  return wolneImie({ o: { ...o }, id, zmien: true, nr: -1, kraj: o.kraj, gdzie: mlody ? "zawodnik" : "osoba", plec: o.plec }, m, undefined, true);
 }
 
 export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty: number; przyklady: string[] }
@@ -66,24 +74,24 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien"): Wy
   const lista = [...grupy.values()].map((g) => ({ g, w: g.find((x) => x.zmien) ?? g[0], zmien: g.some((x) => x.zmien) && g.every((x) => x.zmien || x.kopia) }));
   // stałe najpierw (kolejność zbierania), potem zmienialne od najstarszych (stały porządek — determinizm 4 karier)
   lista.sort((a, b) => Number(a.zmien) - Number(b.zmien) || (a.zmien ? a.w.nr - b.w.nr || a.w.id.localeCompare(b.w.id) : 0));
-  const zajete = new Map<string, string>(); // imię i nazwisko → tożsamość
-  const wszystkie = new Set(wpisy.map((x) => klucz(x.o))); // nowe imię nie może wejść na imię kogoś, kto jeszcze czeka w kolejce
+  const zajete = new Map<string, string>(); // kategoria|imię i nazwisko → tożsamość
+  const wszystkie = new Set(wpisy.map((x) => kk(x, klucz(x.o)))); // nowe imię nie może wejść na imię kogoś, kto jeszcze czeka w kolejce
   const realny = (x: Wpis) => (x.o as { realny?: boolean }).realny === true;
   const realnyId = new Set(wpisy.filter(realny).map((x) => x.id));
   let zmienionych = 0, duplikaty = 0; const przyklady: string[] = [];
   for (const { g, w, zmien } of lista) {
-    const k = klucz(w.o), jest = zajete.get(k);
-    if (jest === undefined || jest === w.id) { for (const x of g) zajete.set(klucz(x.o), w.id); continue; }
+    const k = klucz(w.o), jest = zajete.get(kk(w, k));
+    if (jest === undefined || jest === w.id) { for (const x of g) zajete.set(kk(x, klucz(x.o)), w.id); continue; }
     if (zmien) {
       const n = wolneImie(w, zajete, wszystkie);
-      if (n) { wszystkie.add(`${n.imie} ${n.nazwisko}`); for (const x of g) if (klucz(x.o) === k) { x.o.imie = n.imie; x.o.nazwisko = n.nazwisko; x.ustaw?.(n.imie, n.nazwisko); } zajete.set(`${n.imie} ${n.nazwisko}`, w.id); zmienionych++; continue; }
+      if (n) { wszystkie.add(kk(w, `${n.imie} ${n.nazwisko}`)); for (const x of g) if (klucz(x.o) === k) { x.o.imie = n.imie; x.o.nazwisko = n.nazwisko; x.ustaw?.(n.imie, n.nazwisko); } zajete.set(kk(w, `${n.imie} ${n.nazwisko}`), w.id); zmienionych++; continue; }
     }
     if (realnyId.has(w.id) && realnyId.has(jest)) continue; // dwaj prawdziwi imiennicy (dane) — zostają
     duplikaty++;
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
   st.unikalneOsoby = { licznik };
-  ustawIndeks(st, zajete);
+  { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // indeks generatorów: imię i nazwisko bez kategorii
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }
 
@@ -94,8 +102,8 @@ export function duplikatyOsob(s: object): { osob: number; duplikaty: number; prz
   const dna = new Map<number, string>(); let dnaDuplikaty = 0;
   const realny = (w: Wpis) => (w.o as { realny?: boolean }).realny === true;
   for (const w of wpisy) {
-    const k = klucz(w.o), jest = zajete.get(k);
-    if (!jest) zajete.set(k, { id: w.id, real: realny(w) });
+    const k = klucz(w.o), jest = zajete.get(kk(w, k)); // duplikat — tylko w kategorii (imiennik osoby świata wśród zawodników dozwolony)
+    if (!jest) zajete.set(kk(w, k), { id: w.id, real: realny(w) });
     else if (jest.id !== w.id && !(jest.real && realny(w))) { duplikaty++; if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie})`); } // dwaj prawdziwi imiennicy — zostają
     if (typeof w.o.dna === "number") { const d = dna.get(w.o.dna); if (d === undefined) dna.set(w.o.dna, k); else if (d !== k) dnaDuplikaty++; }
   }

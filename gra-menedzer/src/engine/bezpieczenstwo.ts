@@ -15,6 +15,7 @@ import { wMiejscowosci } from "./audyt2026/miejsce";
 import { sluzbyMeczu } from "./kibiceRelacje/mecz";
 import { mnoznikRecydywy, zapiszKareKibicow } from "./kibiceRelacje/stan";
 import { Los } from "./generatorKibicow/los";
+import { losZ, zLosem } from "./generatorTreningu/los";
 import { zarejestrujKare, zarejestrujZdarzenie } from "./trybunyKibicow/stan";
 import type { TypZdarzenia } from "./trybunyKibicow/typy";
 
@@ -128,7 +129,11 @@ export function zdarzenieIncydentu(s: StanGry, kd: Klub, kg: Klub, i: Incydent, 
  *  łatka 1.9: recydywa kibiców klubu w sezonie podnosi karę (+25% za każde wcześniejsze zdarzenie, najwyżej ×2). */
 function kara(s: StanGry, kd: Klub, kg: Klub, i: Incydent, winny: Klub): number {
   const zid = zdarzenieIncydentu(s, kd, kg, i, winny); if (!zid) return 0; // bez zdarzenia nie ma kary
-  const k = karaBazowa(kd, i) * mnoznikRecydywy(s, winny.id);
+  // 2.1.18: kwota bazowa z ziarna zdarzenia (mecz, winny, typ, minuta), nie z globalnego strumienia losowań — w meczu klubu gracza
+  // kariera zawodnika i menedżer zużywają losowania w innej kolejności (trening 1:1, asystent), a kara ma wyjść ta sama (latka110).
+  // Jedno losowanie ze strumienia zużyte jak dotąd (dawny los(0.8, 1.25)) — reszta gry losuje dalej bez przesunięcia.
+  Math.random();
+  const k = zLosem(losZ("kara", s.sezon, s.kolejka, kd.id, kg.id, winny.id, i.typ, i.min), () => karaBazowa(kd, i)) * mnoznikRecydywy(s, winny.id);
   const r = Math.round(k / 100) * 100; zapiszKareKibicow(s, winny.id, r);
   zarejestrujKare(s, { zdarzenie: zid, klubId: winny.id, organ: organDyscyplinarny(kd.poziom), sankcja: "grzywna", kwota: r });
   return r;

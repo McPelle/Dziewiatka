@@ -79,7 +79,7 @@ export function zglosKadre(s: StanGry, klubId: string, rok: number, data: string
   if (br < 2) { const zapas = doA.filter((z) => z.poz === "BR" && !A.includes(z)).slice(0, 2 - br); for (const z of zapas) { const i = A.findIndex((x) => x.poz !== "BR" && !lokWybrani.includes(x)); if (i >= 0) A.splice(i, 1, z); else A.push(z); } }
   A = A.slice(0, limitListyA(s, klubId)); // 25; po istotnym naruszeniu wskaźnika kosztów kadry UEFA — mniej (ksiegaFinansow)
   if (lokWybrani.length < 8) uwagi.push(`Za mało zawodników szkolonych lokalnie (${lokWybrani.length}/8) — lista A ma tylko ${odm(A.length, "miejsce", "miejsca", "miejsc")}.`);
-  if (A.filter((z) => z.poz === "BR").length + B.filter((z) => z.poz === "BR").length < 3) uwagi.push("Mniej niż 3 bramkarzy na listach A i B (art. 31.13).");
+  if (A.filter((z) => z.poz === "BR").length + B.filter((z) => z.poz === "BR").length < 3) uwagi.push("Mniej niż 3 bramkarzy na listach A i B.");
   const poza = doA.filter((z) => !A.includes(z));
   if (poza.length) uwagi.push(`Poza listą A (nie mogą grać w meczach UEFA): ${poza.slice(0, 6).map((z) => inicjalINazwisko(z)).join(", ")}${poza.length > 6 ? ` i ${poza.length - 6} innych` : ""}.`);
   const wypadli = zaw.filter((z) => !A.includes(z) && !B.includes(z) && !doA.includes(z));

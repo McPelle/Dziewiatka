@@ -16,7 +16,7 @@ import { swiat, swiatKariery } from "../latka19/scenariusz"; // (ładuje środow
 import { krokWKrok, type Krok } from "../parytet-trybow/krokWKrok";
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { createHash } from "node:crypto";
 import { dalejDzien } from "../../src/engine/dzien";
-import { nowySezon } from "../../src/engine/sezon";
+import { nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego } from "../../src/engine/sezon";
 import { planOpraw } from "../../src/engine/oprawy";
 import { kulturaTrybun } from "../../src/engine/flagi";
 import { profilKibicowMeczu, relacjaKlubow } from "../../src/engine/kibiceRelacje";
@@ -48,6 +48,9 @@ function przebieg(ziarno: number, sezony: number, migawki?: (s: StanGry, i: numb
     migawki?.(s, i);
     if (i === 0) s = zapisZTekstu(JSON.stringify(s)); // zapis i wczytanie w trakcie — gramy dalej na wczytanym stanie
     nowySezon(s); dalejDzien(s);
+    // menedżer bez klubu po sezonie (zwolnienie / kontrakt wygasł): jak gracz w UI (Pulpit → „Kluby bez trenera”) przejmuje
+    // pierwszy wolny klub — inaczej dzień stoi (dalejDzien nic nie robi bez pracy) i sezon testu nie ma meczów
+    if (s.zwolniony) { const wolne = wolneKlubyDlaZwolnionego(s); if (wolne.length) { przejmijKlub(s, wolne[0]); dalejDzien(s); } }
   }
   return s;
 }
