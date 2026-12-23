@@ -408,11 +408,11 @@ function wniesOdwolanie(s: StanGry, o: Orzeczenie, decydent: "gracz" | "klub"): 
   if (!od.rygor) {
     const z = o.osobaId ? s.zawodnicy[o.osobaId] : undefined;
     const czesc = Math.max(0, (o.wymiar ?? 0) - (o.podmiot === "zawodnik" ? 1 : 0));
-    if (o.podmiot === "zawodnik" && z && czesc > 0) { const x = Math.min(czesc, z.zawieszenie); if (x > 0) { z.zawieszenie -= x; od.wstrzymane = x; wstrz = ` Wykonanie kary wstrzymane do decyzji (${meczeMian(x)} ponad pauzę automatyczną) — RD art. 144 § 6.`; } }
-    else if (o.podmiot === "trener" && (o.wymiar ?? 0) > 0) { const D = stanDyscypliny(s); const x = Math.min(o.wymiar ?? 0, D.trener.zakaz); if (x > 0) { D.trener.zakaz -= x; od.wstrzymane = x; wstrz = ` Wykonanie zakazu ławki wstrzymane do decyzji — RD art. 144 § 6.`; } }
+    if (o.podmiot === "zawodnik" && z && czesc > 0) { const x = Math.min(czesc, z.zawieszenie); if (x > 0) { z.zawieszenie -= x; od.wstrzymane = x; wstrz = ` Wykonanie kary wstrzymane do decyzji (${meczeMian(x)} ponad pauzę automatyczną).`; } }
+    else if (o.podmiot === "trener" && (o.wymiar ?? 0) > 0) { const D = stanDyscypliny(s); const x = Math.min(o.wymiar ?? 0, D.trener.zakaz); if (x > 0) { D.trener.zakaz -= x; od.wstrzymane = x; wstrz = ` Wykonanie zakazu ławki wstrzymane do decyzji.`; } }
   }
   const kto = decydent === "klub" ? `Zarząd klubu ${k.nazwa} wnosi odwołanie` : "📨 Odwołanie wniesione";
-  return `${decydent === "klub" ? "📨 " : ""}${kto} do ${org.odwolawczyDop} za pośrednictwem organu I instancji (kaucja ${zl(od.oplata)}, zwrot tylko przy uwzględnieniu w całości).${od.rygor ? " Orzeczenie ma rygor natychmiastowej wykonalności — kara jest wykonywana mimo odwołania (RD art. 141)." : wstrz || " Wniesienie odwołania wstrzymuje wykonanie kary (RD art. 144 § 6)."} Decyzja na najbliższym posiedzeniu.`;
+  return `${decydent === "klub" ? "📨 " : ""}${kto} do ${org.odwolawczyDop} za pośrednictwem organu I instancji (kaucja ${zl(od.oplata)}, zwrot tylko przy uwzględnieniu w całości).${od.rygor ? " Orzeczenie ma rygor natychmiastowej wykonalności — kara jest wykonywana mimo odwołania." : wstrz || " Wniesienie odwołania wstrzymuje wykonanie kary."} Decyzja na najbliższym posiedzeniu.`;
 }
 /** Kariera zawodnika: o odwołaniu decyduje klub (AI) — reguła: odwołanie od kar komisji ≥ 2 mecze albo kary pieniężnej
  *  ≥ 30% skali kar szczebla, jeśli stać klub na kaucję. Ta sama reguła dla każdej kariery prowadzonej przez AI. */

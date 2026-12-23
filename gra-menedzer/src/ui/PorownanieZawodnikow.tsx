@@ -1,5 +1,6 @@
 // P115 (2.1.18): porównanie 2–3 zawodników (engine/porownanieZawodnikow) — jeden komponent w skautingu, transferach i kadrze
 // (profil zawodnika: „⚖ Porównaj”), w obu karierach. Pasek „Do porównania” + arkusz z tabelą (najlepsza wartość wyróżniona).
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -53,7 +54,7 @@ export function ArkuszPorownania({ s, ids, onZamknij }: { s: StanGry; ids: strin
             {kolumny.map((k) => (
               <View key={k.id} style={{ width: SZ, paddingHorizontal: 4 }}>
                 <Text style={{ color: K.tekst, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }} numberOfLines={2}>{k.nazwa}</Text>
-                <Text style={st.maly} numberOfLines={1}>{k.poz} · {k.klub}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center" }}><HerbKlubuNazwa s={s} nazwa={k.klub} rozmiar={12} /><Text style={[st.maly, { marginLeft: 4, flexShrink: 1 }]} numberOfLines={1}>{k.poz} · {k.klub}</Text></View>
                 <Text style={[st.maly, { fontSize: 10.5 }]}>{k.wiedza === "pelna" ? "dane klubu" : k.wiedza === "raport" ? "raport skauta" : "bez raportu skauta"}</Text>
               </View>
             ))}

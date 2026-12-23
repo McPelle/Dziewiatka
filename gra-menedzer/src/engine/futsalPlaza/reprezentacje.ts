@@ -214,7 +214,7 @@ export const EBSL = { odRoku: 2027,
   dywizjaA2027: ["Hiszpania", "Włochy", "Portugalia", "Białoruś", "Szwajcaria", "Dania", "Niemcy", "Mołdawia", "Polska", "Ukraina", "Francja", "Turcja", "Estonia", "Litwa", "Rumunia", "Azerbejdżan"],
   dywizjaB2027: ["Łotwa", "Gruzja", "Grecja", "Węgry", "Czechy", "Anglia", "Kazachstan", "Belgia", "Holandia", "Norwegia"],
   /** format sprzed 2.1.19 (12 + 10) — tylko dla edycji już zapisanych */ stary: { A: 12, B: 10 } };
-HISTORIA_REPREZENTACJI.push({ nazwa: "Euro Beach Soccer League 2026", dysc: "plaza", wynik: "Superfinał (Viareggio): Włochy, Dania, Niemcy, Mołdawia; Hiszpania, Portugalia, Białoruś, Szwajcaria — zwycięzca: Hiszpania, 2. Włochy (źródło wtórne)", polska: "poza Superfinałem" });
+HISTORIA_REPREZENTACJI.push({ nazwa: "Euro Beach Soccer League 2026", dysc: "plaza", wynik: "Superfinał (Viareggio): Włochy, Dania, Niemcy, Mołdawia; Hiszpania, Portugalia, Białoruś, Szwajcaria — zwycięzca: Hiszpania, 2. Włochy", polska: "poza Superfinałem" });
 const nA = (E: { druzyny: unknown[] }) => (E.druzyny.length === EBSL.stary.A + EBSL.stary.B ? EBSL.stary.A : 16);
 export function dywizjeEBSL(s: StanGry, R: number): { A: string[]; B: string[] } {
   const prev = odczytSwiata(s)?.[`ebsl|${R - 1}`];
