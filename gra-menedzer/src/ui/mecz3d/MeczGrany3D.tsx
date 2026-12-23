@@ -43,7 +43,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { nastepnaMinuta, odgrywaczMeczu, znani } from "./most";
+import { kluczMinuty, nastepnaMinuta, odgrywaczMeczu, przedMinuta, wejscieMinuty, znani } from "./most";
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
 import { nawierzchnia } from "./rdzen/stale";
@@ -72,6 +72,11 @@ export interface OpcjeMeczuGranego {
   /** narzędzia (pomiar obciążenia szczebla): regulator jakości nie zmienia szczebla */ regulatorStaly?: boolean;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
   /** AI zawodnika sesji 6 (engine/aiZawodnika3d) dla ruchu bez piłki — domyślnie tak; false — samo AI rdzenia (porównania) */ aiSesji6?: boolean;
+  /** Silnik prowadzony z zewnątrz (MeczNaZywo — komentarz, zmiany, taktyka, zapis, przerwy): scena po odegraniu minuty woła
+   *  `poKoncuMinuty` (tam krokMinuty), a nową sekwencję bierze, gdy zmieni się klucz minuty. Bez — scena sama woła silnik. */
+  silnik?: { poKoncuMinuty: () => void };
+  /** gol wpadł do siatki w 3D (odsłonięcie wyniku i komentarza w MeczNaZywo — jak sygnał starej sceny) */ onGol?: () => void;
+  /** błąd grafiki (WebGL niedostępny, utrata kontekstu) — MeczNaZywo przełącza na zapasową scenę */ onBlad?: () => void;
   /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
   onKoniec?: () => void;
   /** narzędzia (zrzuty na wolnym renderowaniu programowym): stały czas gry na wyrenderowaną klatkę [s] zamiast zegara ściennego */ czasNaKlatke?: number | (() => number);
@@ -83,7 +88,8 @@ const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostop
 const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
 
 /** Mecz z grą — zawsze w układzie poziomym (PowlokaPozioma: obrót 90° na iPhonie w pionie, blokada poziomu na Androidzie). */
-export function MeczGrany3D(o: OpcjeMeczuGranego) { return <PowlokaPozioma><ScenaMeczu {...o} /></PowlokaPozioma>; }
+/** `bezPowloki` — scena wewnątrz ekranu, który już jest w PowlokaPozioma (MeczNaZywo): bez drugiego obrotu układu. */
+export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { return o.bezPowloki ? <ScenaMeczu {...o} /> : <PowlokaPozioma><ScenaMeczu {...o} /></PowlokaPozioma>; }
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -97,6 +103,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const [ster, setSter] = useState<string | undefined>(o.sterowany);
   const znacznik = useRef<unknown>(null);
   const odRef = useRef<Odgrywacz | null>(null);
+  const oRef = useRef(o); oRef.current = o; // aktualne właściwości (tempo, pauza) w pętli renderowania
   const sterRef = useRef<{ joy: [number, number]; sprint: boolean; akcja: Akcja | null; id?: string }>({ joy: [0, 0], sprint: false, akcja: null, id: o.sterowany });
   sterRef.current.id = ster;
 
@@ -119,6 +126,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
       dopasuj(); el.appendChild(u.domElement); u.domElement.style.display = "block";
+      // utrata kontekstu WebGL (słaby telefon, przełączenie aplikacji) — zapasowa scena po stronie MeczNaZywo
+      u.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); try { oRef.current.onBlad?.(); } catch { /* */ } }, { once: true });
       // —— obraz: tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie ——
       u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0;
       u.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -242,7 +251,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // —— pętla ——
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
-      let minutaGotowa = true;
+      let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
       // mechanika bez zmian — tylko częstotliwość miksera animacji)
       const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0); };
@@ -251,11 +260,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         raf = requestAnimationFrame(petla);
         const teraz = performance.now(), msK = teraz - ost; ost = teraz; const tL0 = teraz;
         const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;
-        const dt = (ck ?? Math.min(0.05, msK / 1000)) * (o.tempo ?? 1);
+        const dt = (ck ?? Math.min(0.05, msK / 1000)) * (oRef.current.tempo ?? 1);
         if (!o.regulatorStaly && reg.klatka(msK)) { dopasuj(); ustawDopisekFps(reg.opis()); oszczedz(); }
         // silnik: nowa minuta, gdy odgrywacz skończył poprzednią
         if (minutaGotowa && od.gotowa && !koniec) {
           if (m.koniec || (o.stopMinuta !== undefined && m.min >= o.stopMinuta)) { koniec = m.koniec; if (m.koniec) { napis = "KONIEC MECZU"; napisT = 99; o.onKoniec?.(); } }
+          else if (o.silnik) {
+            // silnik prowadzi MeczNaZywo: prośba o minutę raz, potem czekamy na zmianę klucza minuty (krokMinuty po tamtej stronie)
+            if (!czekaNaMinute) { przedM = przedMinuta(m); czekaNaMinute = true; prosbaT = -1; }
+            if (kluczMinuty(m) !== przedM!.klucz) { czekaNaMinute = false; od.minuta(wejscieMinuty(s, m, przedM!, znani(od))); for (const id of od.ciala.keys()) dodajPostac(id); }
+            // prośba o minutę tylko przy grze (pauza: tempo 0); ponowienie co 4 s, gdyby tamta strona ją zgubiła
+            else if ((oRef.current.tempo ?? 1) > 0 && (prosbaT < 0 || performance.now() - prosbaT > 4000)) { prosbaT = performance.now(); oRef.current.silnik?.poKoncuMinuty(); }
+          }
           else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); for (const id of od.ciala.keys()) dodajPostac(id); }
         }
         minutaGotowa = true;
@@ -273,6 +289,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // zdarzenia → wynik, napisy, ujęcia, pozy
         for (; ostZd < od.zdarzenia.length; ostZd++) {
           const z = od.zdarzenia[ostZd];
+          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } }
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2); }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ]) rez.wymus(uj[z.typ]!, 2.2);
@@ -359,7 +376,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       };
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
-    })().catch((e) => { console.error("MeczGrany3D", e); });
+    })().catch((e) => { console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
     return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
 

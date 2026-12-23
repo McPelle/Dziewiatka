@@ -29,20 +29,25 @@ export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
 export const kluczMinuty = (m: MeczLive) => `${m.dom.klubId}|${m.gosc.klubId}|${m.polowa}|${m.min}`;
 
 /** Jedna minuta silnika + wejście dla odgrywacza (przyrost statystyk między migawkami). */
-export function nastepnaMinuta(s: StanGry, m: MeczLive, widziani: ReadonlySet<string> = new Set()): { wejscie: WejscieMinuty; koniec: boolean; przed: MigawkaStatystyk } {
-  const przed = migawka(m), nk = m.kartki.length, pD = m.staty.posD, pN = m.staty.posN;
-  const klucz = kluczMinuty(m);
-  krokMinuty(s, m);
+/** Stan przed krokiem silnika (do policzenia przyrostów minuty). */
+export interface PrzedMinuta { przed: MigawkaStatystyk; nk: number; pD: number; pN: number; klucz: string }
+export function przedMinuta(m: MeczLive): PrzedMinuta { return { przed: migawka(m), nk: m.kartki.length, pD: m.staty.posD, pN: m.staty.posN, klucz: kluczMinuty(m) }; }
+/** Wejście odgrywacza po kroku silnika (krokMinuty wywołał ktoś: ten most albo ekran meczu na żywo). */
+export function wejscieMinuty(s: StanGry, m: MeczLive, p: PrzedMinuta, widziani: ReadonlySet<string> = new Set()): WejscieMinuty {
   const po = migawka(m);
   const zmiana = widziani.size > 0 && [...m.dom.naBoisku, ...m.gosc.naBoisku].some((id) => !widziani.has(id));
   const nowi = zmiana ? skladyMeczu(s, m).filter((z) => !widziani.has(z.id)) : [];
   const strona = (klubId: string) => (klubId === m.dom.klubId ? "dom" as const : "gosc" as const);
-  const wejscie: WejscieMinuty = {
-    sek: m.sekwencjaKonca && m.sekwencjaKonca.sek.length ? m.sekwencjaKonca.sek : m.sekwencja, klucz,
-    delta: roznica(przed, po), kartki: m.kartki.slice(nk).map((k) => ({ id: k.id, sd: strona(k.klubId), typ: k.typ, opis: k.opis })),
-    nowi: nowi.length ? nowi : undefined, blok: m.blok, pos: m.staty.posN > pN ? (m.staty.posD - pD) / (m.staty.posN - pN) : undefined, naBoisku: new Set([...m.dom.naBoisku, ...m.gosc.naBoisku]),
+  return {
+    sek: m.sekwencjaKonca && m.sekwencjaKonca.sek.length ? m.sekwencjaKonca.sek : m.sekwencja, klucz: p.klucz,
+    delta: roznica(p.przed, po), kartki: m.kartki.slice(p.nk).map((k) => ({ id: k.id, sd: strona(k.klubId), typ: k.typ, opis: k.opis })),
+    nowi: nowi.length ? nowi : undefined, blok: m.blok, pos: m.staty.posN > p.pN ? (m.staty.posD - p.pD) / (m.staty.posN - p.pN) : undefined, naBoisku: new Set([...m.dom.naBoisku, ...m.gosc.naBoisku]),
   };
-  return { wejscie, koniec: m.koniec, przed };
+}
+export function nastepnaMinuta(s: StanGry, m: MeczLive, widziani: ReadonlySet<string> = new Set()): { wejscie: WejscieMinuty; koniec: boolean; przed: MigawkaStatystyk } {
+  const p = przedMinuta(m);
+  krokMinuty(s, m);
+  return { wejscie: wejscieMinuty(s, m, p, widziani), koniec: m.koniec, przed: p.przed };
 }
 
 /** Ids, które odgrywacz już zna (na boisku i zeszli) — do wykrycia wchodzących z ławki. */

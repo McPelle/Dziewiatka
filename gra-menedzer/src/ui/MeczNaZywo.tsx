@@ -30,7 +30,7 @@ import { StrojSvg } from "./StrojSvg";
 import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
 import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
-import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar";
+import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
 import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
 import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
@@ -221,6 +221,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   // mecz zawsze w 3D (każdy szczebel, sparingi, puchary, skróty); 2D wyłącznie awaryjnie — brak WebGL albo awaria kontekstu/kawałka 3D.
   // Słabsze telefony: auto-jakość w Mecz3D obniża poziom obrazu (cienie, efekty, rozdzielczość), zamiast przełączać na 2D.
   const [bez3D, setBez3D] = useState(() => Platform.OS !== "web" || !webglDostepny());
+  // nowa scena meczu (mecz3d/MeczGrany3D) — domyślna; stara three/Mecz3D tylko jako zapas po błędzie WebGL / utracie kontekstu
+  const [staraScena, setStaraScena] = useState(() => { try { return localStorage.getItem("dz_scena_meczu") === "stara"; } catch { return false; } });
+  const [panelMeczu, setPanelMeczu] = useState(false);
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
@@ -377,6 +380,23 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       {/* D10 (WSPOLNE_ZASADY §7): mecz zawsze poziomo — na pionowym telefonie cały ekran meczu obrócony o 90° (sesja 4: PowlokaPozioma) */}
       <PowlokaPozioma>
       <View style={[{ flex: 1, backgroundColor: K.tlo }, web({ backgroundImage: G.tlo })]}>
+        {/* nowa scena: pełny ekran poziomo (Gra B); strona meczu (komentarz, zmiany, taktyka, statystyki) jako panel nad sceną */}
+        {!przed && !bez3D && !staraScena ? (
+          <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: panelMeczu ? 0 : 5 }}>
+            <MeczGrany3D bezPowloki s={s} m={m} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
+              onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined}
+              pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} widzowie={ust.pusto ? 0 : ust.widzowie} />
+            {startTxt ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
+            <Pressable testID="panel-meczu" onPress={() => setPanelMeczu(true)} style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        {!przed && !bez3D && !staraScena && panelMeczu ? (
+          <Pressable onPress={() => setPanelMeczu(false)} style={{ position: "absolute", right: 10, top: 8, zIndex: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: M.akcent }}>
+            <Text style={{ color: "#111", fontWeight: "900", fontSize: 12 }}>▶ Wróć do meczu</Text>
+          </Pressable>
+        ) : null}
         {/* grafika wyniku jak w TV — szklana belka 3D w barwach drużyn */}
         <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
           web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(11,20,32,0.9) 32%, rgba(11,20,32,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
@@ -402,7 +422,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           </>) : (<>
           {/* obraz meczu — na szerokim ekranie (komputer, tablet poziomo) boisko 16:10 mieści się w wysokości okna: pełny ekran bez przewijania */}
           <View style={uk.typ !== "telefon" && uk.poziomo ? { width: "100%", maxWidth: Math.max(480, Math.round((uk.wys - 150) * 1.6)), alignSelf: "center" } : undefined}>
-            {!bez3D ? (
+            {!bez3D && !staraScena ? null : !bez3D ? (
               <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} zewn={zewn} sledz={m.oczy?.id ?? null} />
             ) : <View>
               <Text style={[st.maly, { color: K.czerwony, marginBottom: 4 }]}>⚠ Grafika 3D niedostępna na tym urządzeniu (brak WebGL lub awaria karty graficznej) — awaryjny podgląd 2D.</Text>
