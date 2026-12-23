@@ -81,14 +81,14 @@ function Poziom({ d, plansza, klatka, rozm }: { d: Dane; plansza: string; klatka
   return (
     <View style={{ width: W, height: H, overflow: "hidden", backgroundColor: "#2f7a35", ...({ backgroundImage: "linear-gradient(180deg, #1b2430 0%, #2a3140 22%, #3c4a3a 23%, #2f7a35 24%, #2f7a35 100%), repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 60px, transparent 60px 120px)" } as object) }}>
       {strefa({ left: 0, bottom: 0, width: W * 0.45, height: H * 0.55 })}{strefa({ right: 0, bottom: 0, width: 290 * 0.84, height: 300 * 0.84 })}{strefa({ left: W / 2 - 55, bottom: 0, width: 110, height: 72 })}
-      {plansza !== "hala" && plansza !== "plaza" ? <BelkaRozgrywek s={s} m={plansza === "gol" ? m : mLive} o={o} wynik={plansza === "gol" && !(m.gd + m.gg) ? [1, 0] : undefined} /> : (() => {
+      {plansza !== "hala" && plansza !== "plaza" ? <BelkaRozgrywek s={s} m={mLive} o={o} /* gol też w trakcie meczu — zegar, nie „KONIEC” (zwrot 2. podejścia) */ /> : (() => {
         // podgląd belki hali/plaży (dane przykładowe w kształcie TablicaTV sesji 3; kluby ze scenariusza — tylko herby i skróty)
         const ka = s.kluby[m.dom.klubId], kb = s.kluby[m.gosc.klubId], sk = (k: typeof ka) => (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase();
         const t = plansza === "hala" ? { dysc: "futsal" as const, a: sk(ka), b: sk(kb), ga: 3, gb: 2, okres: "2. połowa", czas: "14:37", faule: [3, 6] as [number, number], timeout: [true, false] as [boolean, boolean] }
           : { dysc: "plaza" as const, a: sk(ka), b: sk(kb), ga: 5, gb: 4, okres: "3. tercja", czas: "08:12" };
         return <BelkaHalowaTV t={t} klubA={ka} klubB={kb} kolA={barwyKlubu(ka?.nazwa ?? "")[0]} kolB={barwyKlubu(kb?.nazwa ?? "")[0]} />; })()}
       {plansza === "spalony" && <View style={{ position: "absolute", left: 8, top: 54 }}><NapisSytuacjiTV st={st} tekst={NAPISY_SYTUACJI.spalony} zamroz /></View>}
-      {plansza === "gol" && <PlanszaZdarzeniaTV s={s} o={o} st={st} zdarzenie="gol" podpis={o.krotka} m={m} osoba={os} min={`${m.gole.find((g) => g.strzelec === os.id)?.min ?? 27}'`} wynik={m.gd + m.gg ? [m.gd, m.gg] : [1, 0]} W={W} H={H} zamroz={klatka ?? 0.5} />}
+      {plansza === "gol" && <PlanszaZdarzeniaTV s={s} o={o} st={st} zdarzenie="gol" podpis={o.krotka} m={m} osoba={os} min={`${mLive.min}'`} wynik={[mLive.gd, mLive.gg]} W={W} H={H} zamroz={klatka ?? 0.5} />}
       {plansza === "faul" && <PlanszaZdarzeniaTV s={s} o={o} st={st} zdarzenie="faul" W={W} H={H} zamroz={klatka ?? 0.5} />}
       {plansza === "zawodnik" && zm && <View style={{ position: "absolute", left: 0, right: 0, top: "24%", alignItems: "center" }}><ZawodnikMeczuPlanszaTV s={s} st={st} osoba={zm.osoba} ocena={zm.ocena} gole={zm.gole} asysty={zm.asysty} szer={W} zamroz /></View>}
     </View>);

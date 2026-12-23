@@ -34,7 +34,7 @@ if (poziom) {
   const c2 = await b.newContext({ viewport: { width: 800, height: 367 }, deviceScaleFactor: 2 });
   for (const x of poziom) { const [id, pl, kl, rz] = x.split(":"); const [VW, VH] = rz ? rz.split("x").map(Number) : [800, 367]; const p = await c2.newPage(); await p.setViewportSize({ width: VW, height: VH }); const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
     await p.goto(`file://${TMP}/podglad7.html#${id}:poziom:${pl}:${kl ?? ""}${rz ? `:${rz}` : ""}`); try { await p.waitForFunction(() => window.__GOTOWE, null, { timeout: 180000 }); } catch { bledy.push("timeout"); }
-    await p.waitForTimeout(700); const png = path.join(TMP, `${id}_${pl}${kl ? "_" + kl : ""}${rz ? "_" + rz : ""}.png`), jpg = path.join(WY, kl ? `klatki/poziom_${pl}_${id}_t${kl}${rz ? "_" + rz : ""}.jpg` : `poziom_${pl}_${id}${rz ? "_" + rz : ""}.jpg`); fs.mkdirSync(path.dirname(jpg), { recursive: true });
+    await p.waitForTimeout(pl === "gol" ? 12000 : 700); /* gol: portret 3D z kreatora renderuje się asynchronicznie */ const png = path.join(TMP, `${id}_${pl}${kl ? "_" + kl : ""}${rz ? "_" + rz : ""}.png`), jpg = path.join(WY, kl ? `klatki/poziom_${pl}_${id}_t${kl}${rz ? "_" + rz : ""}.jpg` : `poziom_${pl}_${id}${rz ? "_" + rz : ""}.jpg`); fs.mkdirSync(path.dirname(jpg), { recursive: true });
     await p.screenshot({ path: png, clip: { x: 0, y: 0, width: VW, height: VH } });
     execFileSync("python3", ["-I", "-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]);
     console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB${bledy.length ? ` BŁĘDY: ${bledy.join(" | ")}` : ""}`); await p.close(); }

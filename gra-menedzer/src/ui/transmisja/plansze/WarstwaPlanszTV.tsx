@@ -19,6 +19,7 @@ import {
 } from "../../../engine/realizmMeczu/planszeTV";
 import { barwyKlubu } from "../../../data/barwy";
 import { HerbTV } from "../HerbTV"; // herb na grafice TV — zawsze bez tła
+import { TwarzZawodnika } from "../../Twarz"; // portret (popiersie z kreatora twarzy) na karcie strzelca
 import { NATYWNIE, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
 import { StatystykiTVKarta, StingerTV } from "../../realizm/oprawaTV/ElementyTV";
 import { LogoOprawy } from "../../realizm/oprawaTV/LogoOprawy";
@@ -194,13 +195,16 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
   const fr = (ms: number) => Math.min(1, Math.max(0, ms / T));
   // bezpieczne krawędzie: poziomo — wcięcie (Dynamic Island / notch ~44 pt), pionowo — pasek domowy; min. 3% ekranu
   const poziomo = W > H, mX = Math.round(Math.max(poziomo ? 44 : 12, W * 0.03)), mY = Math.round(Math.max(poziomo ? 10 : 24, H * 0.035));
-  const hb = Math.round(Math.max(40, Math.min(H * (gol ? 0.15 : 0.12), 118))); // wysokość pasa
+  const hb = Math.round(Math.max(40, Math.min(H * (gol ? 0.14 : 0.12), 112))); // wysokość pasa
   const fs = Math.round(hb * 0.58), sk = hb * 0.35; // napis i skos krawędzi pasa
   const jestKarta = !!(gol && osoba && s && m);
-  const cw = Math.round(Math.max(64, Math.min(hb * 1.5, W * 0.2, 170))), ch = Math.round(cw * 1.32); // karta strzelca
-  const yPas = H - mY - hb; // górna krawędź pasa
-  const yKarta = Math.max(4, yPas + hb * 0.62 - ch); // karta zachodzi na pas (jak N8), zawsze w ekranie
+  const yPas = Math.round(H - mY - hb - H * 0.05); // górna krawędź pasa: ok. 6% nad dolną krawędzią, pod pasem widać grę (N8)
+  const ch = Math.round(Math.min(H * 0.46, yPas + hb * 0.6 - 64)), cw = Math.round(Math.max(64, Math.min(ch / 1.3, W * 0.26))); // karta ~46% kadru (N8)
+  const yKarta = Math.max(64, yPas + hb * 0.6 - ch); // karta zachodzi na pas, pod belką wyniku, zawsze w ekranie
   const k = osoba && s ? s.kluby[osoba.klubId] : undefined;
+  // portret (popiersie z kreatora twarzy, jak karta w N8) dla dorosłego zawodnika z twarzą wygenerowaną; plecy prawdziwej koszulki
+  // z meczu — dla prawdziwych zawodników (bez wymyślonej twarzy prawdziwej osoby) i dla niepełnoletnich (bez wizerunku)
+  const zw = osoba && s ? s.zawodnicy[osoba.id] : undefined, portret = zw && !zw.realny && (zw.wiek ?? 0) >= 18 ? zw : undefined;
   // oś czasu: pas wjeżdża od prawej i zjeżdża w lewo; karta i plakietka wchodzą chwilę po pasie
   const a1 = fr(wj), b0 = fr(T - wyj);
   const pasX = t.interpolate({ inputRange: [0, a1 * 0.7, a1, b0, b0 + (1 - b0) * 0.5, 1], outputRange: [W + sk, W * 0.04, 0, 0, -W * 0.06, -(W + sk * 2)] });
@@ -219,8 +223,9 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
             <LinearGradient id="pzt" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={st.tlo2} /><Stop offset="0.6" stopColor={st.tlo} /><Stop offset="1" stopColor={st.tlo} /></LinearGradient>
           </Defs>
           <Path d={`M${sk} 0 L${W + sk * 2} 0 L${W + sk} ${hb} L0 ${hb} Z`} fill="url(#pzt)" />
-          {/* skośne pasy w tle (ruch nadaje przewijany napis) */}
-          {Array.from({ length: Math.ceil((W + sk * 2) / (hb * 0.9)) + 1 }, (_, i) => <Path key={i} d={`M${i * hb * 0.9 + hb * 0.3} 0 L${i * hb * 0.9 + hb * 0.55} 0 L${i * hb * 0.9 + hb * 0.25} ${hb} L${i * hb * 0.9} ${hb} Z`} fill="#ffffff" opacity={0.05} />)}
+          {/* skośne kliny w jaśniejszym odcieniu barwy rozgrywek (własny wzór; N8 — skośne pasy w tle pasa) */}
+          {Array.from({ length: Math.ceil((W + sk * 2) / (hb * 2.2)) + 1 }, (_, i) => { const x0 = i * hb * 2.2; return <Path key={i} d={`M${x0 + hb * 0.5} 0 L${x0 + hb * 1.5} 0 L${x0 + hb * 0.9} ${hb} L${x0 - hb * 0.1} ${hb} Z`} fill={st.tlo2} opacity={0.55} />; })}
+          {Array.from({ length: Math.ceil((W + sk * 2) / (hb * 2.2)) + 1 }, (_, i) => { const x0 = i * hb * 2.2 + hb * 1.5; return <Path key={`c${i}`} d={`M${x0 + hb * 0.2} 0 L${x0 + hb * 0.42} 0 L${x0 - hb * 0.18} ${hb} L${x0 - hb * 0.4} ${hb} Z`} fill="#ffffff" opacity={0.1} />; })}
           <Path d={`M${sk} 0 L${W + sk * 2} 0 L${W + sk * 2} ${hb * 0.06} L${sk - hb * 0.02} ${hb * 0.06} Z`} fill={st.akcent} />
         </Svg>
         <Animated.View style={{ position: "absolute", top: 0, bottom: 0, left: sk + (jestKarta ? mX + cw + hb * 0.2 : mX), flexDirection: "row", alignItems: "center", transform: [{ translateX: przewin }, { scale: skala }] }}>
@@ -228,15 +233,18 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
         </Animated.View>
       </Animated.View>
       {/* podpis (np. „PO ANALIZIE VAR”) — nad pasem z prawej, w ekranie */}
-      {podpis ? <Animated.View style={{ position: "absolute", right: mX, top: yPas - hb * 0.42, opacity: kartaOp, maxWidth: W - 2 * mX }}>
-        <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(hb * 0.22), letterSpacing: 1.2, backgroundColor: st.tlo, paddingHorizontal: hb * 0.15, paddingVertical: hb * 0.04 })} numberOfLines={1}>{podpis.toUpperCase()}</Text>
+      {/* podpis (nazwa rozgrywek / „PO ANALIZIE VAR”) — nad pasem z prawej, tylko w wolnym miejscu (nie wchodzi na plakietkę klubu;
+          przy karcie na wąskim ekranie — pominięty, nazwa rozgrywek jest na belce wyniku) */}
+      {podpis && !(jestKarta && W < 760) ? <Animated.View style={{ position: "absolute", right: mX, top: yPas - hb * 0.42, opacity: kartaOp, maxWidth: jestKarta ? W * 0.34 : W - 2 * mX }}>
+        <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(hb * 0.22), letterSpacing: 1.2, backgroundColor: st.tlo, paddingHorizontal: hb * 0.15, paddingVertical: hb * 0.04 })} numberOfLines={1} ellipsizeMode="tail">{podpis.toUpperCase()}</Text>
       </Animated.View> : null}
       {jestKarta ? (<>
         {/* karta strzelca: plecy jego koszulki z meczu, nazwisko */}
         <Animated.View style={{ position: "absolute", left: mX, top: yKarta, width: cw, height: ch, opacity: kartaOp, transform: [{ translateY: kartaY }] }}>
           <View style={{ flex: 1, backgroundColor: st.tlo2, borderColor: st.akcent, borderWidth: Math.max(1, cw * 0.025), borderRadius: cw * 0.06, borderBottomLeftRadius: cw * 0.22, borderBottomRightRadius: cw * 0.22, overflow: "hidden", alignItems: "center", justifyContent: "flex-end", paddingBottom: ch * 0.08 }}>
-            {min ? <Text style={tekstTV(st.p, { position: "absolute", top: ch * 0.04, left: cw * 0.08, color: st.akcent, fontSize: Math.round(cw * 0.16) })}>{min}</Text> : null}
-            <KoszulkaZawodnikaTV s={s!} m={m!} osoba={osoba!} szer={Math.round(cw * 0.78)} uefa={o.rodzaj === "uefa" || o.rodzaj === "reprezentacja"} />
+            {min ? <Text style={tekstTV(st.p, { position: "absolute", top: ch * 0.03, right: cw * 0.08, color: st.akcent, fontSize: Math.round(cw * 0.11) })}>{min}</Text> : null}
+            {portret ? <View style={{ marginBottom: -ch * 0.02 }}><TwarzZawodnika s={s!} z={portret} rozmiar={Math.round(cw * 0.78)} /></View>
+              : <KoszulkaZawodnikaTV s={s!} m={m!} osoba={osoba!} szer={Math.round(cw * 0.78)} uefa={o.rodzaj === "uefa" || o.rodzaj === "reprezentacja"} />}
             <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(cw * 0.15), marginTop: ch * 0.02, maxWidth: cw * 0.92 })} numberOfLines={1} adjustsFontSizeToFit>{osoba!.nazwisko.toUpperCase()}</Text>
           </View>
         </Animated.View>
