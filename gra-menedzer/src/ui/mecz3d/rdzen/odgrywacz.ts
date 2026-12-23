@@ -52,6 +52,7 @@ export interface WejscieMinuty {
   /** zawodnicy na boisku w tej minucie (zmiany, czerwone) — pozostali schodzą */ naBoisku?: Set<string>;
   /** wchodzący z ławki (profil ciała) — odgrywacz dopasuje ich do slotów schodzących */ nowi?: SkladOdgrywacza[];
   /** udział gospodarzy w posiadaniu w tej minucie wg silnika (m.staty.posD/posN) — podział podań obiegowych */ pos?: number;
+  /** udział gospodarzy w posiadaniu od początku meczu wg silnika — sprzężenie: czas przy piłce w 3D zbliża się do silnika */ posMeczu?: number;
   /** futsal: faule akumulowane w połowie [dom, gość] wg silnika — od 6. faulu rzut wolny bez muru (DFKSAF, Przepis 13) */ fauleAkum?: [number, number];
 }
 
@@ -105,6 +106,11 @@ export class Odgrywacz {
   /** sterowany zawodnik i wejście z joysticka (kierunek × siła 0..1) — AI go nie rusza */
   sterowany: string | null = null; joy: [number, number] = [0, 0]; sprint = false;
   private zadania: Zadanie[] = [];
+  /** Cel najbliższego zagrania z kolejki w przerwie przed stałym fragmentem (rożny, wolny) — znacznik miejsca dośrodkowania w scenie. */
+  get celSfg(): [number, number] | null {
+    if (this.stoi <= 0 || !this.sfgAkt || (this.sfgAkt.rodzaj !== "rozny" && this.sfgAkt.rodzaj !== "wolny")) return null;
+    const z = this.zadania.find((x) => x.r === "kopnij") as Extract<Zadanie, { r: "kopnij" }> | undefined; return z ? [z.cel[0], z.cel[2]] : null;
+  }
   private lot: { odbiorca?: string; cel: V3; T: number; t0: number; strzal?: PlanOdcinka["strzal"]; nast?: string; kopnal: string; obieg?: boolean } | null = null;
   /** sędziowie (S, A1, A2, T) — ciała ruchu, intencje z AI sędziów (gest, gwizdek), stan VAR; puste bez `aiSedziow` */
   /** AI sesji 6: kto woła o piłkę (akcja „wolaPilke”) → czas ostatniego wołania — gest ręki w scenie */ readonly wolaPilke = new Map<string, number>();
@@ -188,7 +194,11 @@ export class Odgrywacz {
     const sd0 = this.sd(sek[0].nosnik) ?? this.ostSd ?? 0, teraz = this.ostSd ?? sd0;
     // udział gospodarzy w podaniach obiegowych z posiadania silnika w minucie, wyostrzony ×1,6 (MODEL): przechwyty i wybicia w 3D
     // spłaszczały posiadanie meczu (> 60% w 22–25% meczów vs 56 ± 25 FIFA)
-    const udz = w.pos === undefined ? 0.5 : kl(0.5 + (w.pos - 0.5) * 1.6, 0.05, 0.95), ileD = Math.round(ile * udz), ileG = ile - ileD;
+    // sprzężenie z posiadaniem meczu (jeden organizm, G6-70): różnica skumulowana silnik − 3D przesuwa podział (×2, MODEL) —
+    // przechwyty i wybicia w fizyce nie rozjeżdżają już posiadania meczu w 3D od wyniku silnika
+    const p3 = this.posiadanie[0] + this.posiadanie[1] > 30 ? this.posiadanie[0] / (this.posiadanie[0] + this.posiadanie[1]) : undefined;
+    const korekta = w.posMeczu !== undefined && p3 !== undefined ? 2 * (w.posMeczu - p3) : 0;
+    const udz = w.pos === undefined ? kl(0.5 + korekta, 0.05, 0.95) : kl(0.5 + (w.pos - 0.5) * 1.6 + korekta, 0.05, 0.95), ileD = Math.round(ile * udz), ileG = ile - ileD;
     const fazy: { sd: Strona; ile: number }[] = [];
     const ileS = (s: Strona) => (s === 0 ? ileD : ileG), inna = (s: Strona) => (1 - s) as Strona;
     if (teraz === sd0) { const p1 = Math.floor(ileS(sd0) / 2); fazy.push({ sd: sd0, ile: p1 }, { sd: inna(sd0), ile: ileS(inna(sd0)) }, { sd: sd0, ile: ileS(sd0) - p1 }); }
@@ -343,7 +353,8 @@ export class Odgrywacz {
     const [bx, bz] = [this.pilka.p[0], this.pilka.p[2]];
     for (const c of this.ciala.values()) {
       if (!this.aktywni.has(c.id) || c.id === this.przy || c.id === this.karnyKto || c.id === this.sterowany) continue;
-      c.p = [kl(c.cel[0], -HX - 1, HX + 1), kl(c.cel[1], -BOISKO.sz / 2 - 1, BOISKO.sz / 2 + 1)]; c.v = [0, 0];
+      const p0 = c.p; c.p = [kl(c.cel[0], -HX - 1, HX + 1), kl(c.cel[1], -BOISKO.sz / 2 - 1, BOISKO.sz / 2 + 1)]; c.v = [0, 0];
+      c.dystans += Math.hypot(c.p[0] - p0[0], c.p[1] - p0[1]); // droga przebiegnięta poza kadrem (trucht na pozycję) — statystyka jak w raportach
       const dx = bx - c.p[0], dz = bz - c.p[1], n = Math.hypot(dx, dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, 1);
     }
   }

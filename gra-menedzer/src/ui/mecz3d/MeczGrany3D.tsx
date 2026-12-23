@@ -324,6 +324,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const r = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.9, 64), mat); r.rotation.x = -Math.PI / 2; pierscien.add(r);
         const kier = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.18, 0.95), new THREE.Vector2(0.18, 0.95), new THREE.Vector2(0, 1.32)])), mat); kier.rotation.x = -Math.PI / 2; pierscien.add(kier);
         pierscien.position.y = 0.025; pierscien.renderOrder = 2; pierscien.visible = false; scena.add(pierscien); }
+      // znacznik miejsca dośrodkowania przy rożnym (PLAN_MECZ3D pkt 19, film 6): pulsujący krąg na murawie w celu zagrania z rdzenia
+      const kursorSfg = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.25, 48), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.8, depthWrite: false }));
+      kursorSfg.rotation.x = -Math.PI / 2; kursorSfg.position.y = 0.03; kursorSfg.renderOrder = 2; kursorSfg.visible = false; scena.add(kursorSfg);
       // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
       try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
       // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
@@ -488,6 +491,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         stad.ledy?.aktualizuj(dt);
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
         if (m.polowa !== polUbioru) { if (polUbioru !== 0 && m.polowa === 2) ubior.plansza(7); polUbioru = m.polowa; }
+        // kursor dośrodkowania: tylko w ujęciu rożnego, nie w powtórce
+        { const cs = !powt && rez.wymuszoneTeraz === "rozny" ? od.celSfg : null; kursorSfg.visible = !!cs;
+          if (cs) { kursorSfg.position.x = cs[0] * f; kursorSfg.position.z = cs[1] * f; const k = 1 + 0.12 * Math.sin(teraz / 160); kursorSfg.scale.set(k, k, k); } }
         // znacznik sterowanego
         const sc = st.id ? od.ciala.get(st.id) : undefined;
         if (sc && !powt && rez.teraz.rodzaj === "tv") { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;

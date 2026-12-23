@@ -44,7 +44,7 @@ export function wejscieMinuty(s: StanGry, m: MeczLive, p: PrzedMinuta, widziani:
   return {
     sek: m.sekwencjaKonca && m.sekwencjaKonca.sek.length ? m.sekwencjaKonca.sek : m.sekwencja, klucz: p.klucz,
     delta: roznica(p.przed, po), kartki: m.kartki.slice(p.nk).map((k) => ({ id: k.id, sd: strona(k.klubId), typ: k.typ, opis: k.opis })),
-    nowi: nowi.length ? nowi : undefined, blok: m.blok, pos: m.staty.posN > p.pN ? (m.staty.posD - p.pD) / (m.staty.posN - p.pN) : undefined, naBoisku: new Set([...m.dom.naBoisku, ...m.gosc.naBoisku]),
+    nowi: nowi.length ? nowi : undefined, blok: m.blok, pos: m.staty.posN > p.pN ? (m.staty.posD - p.pD) / (m.staty.posN - p.pN) : undefined, posMeczu: m.staty.posN > 0 ? m.staty.posD / m.staty.posN : undefined, naBoisku: new Set([...m.dom.naBoisku, ...m.gosc.naBoisku]),
   };
 }
 export function nastepnaMinuta(s: StanGry, m: MeczLive, widziani: ReadonlySet<string> = new Set()): { wejscie: WejscieMinuty; koniec: boolean; przed: MigawkaStatystyk } {
