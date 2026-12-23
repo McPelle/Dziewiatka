@@ -100,6 +100,7 @@ export class Komentator {
 
   /** Mówi (o ile wolno teraz): kategoria → zdanie z worka; `pola` — nazwiska i drużyny. */
   private powiedz(kat: KategoriaKomentarza, prio: number, emocja: number, t: number, pola: Pola, wymus = false, o: { mowca?: RolaKomentatora; wazna?: number; scisle?: boolean } = {}): boolean {
+    if (o.mowca === "ekspert" && this.duet.sklad && this.duet.sklad !== "duet") return false; // pkt 48: III liga i niżej — jeden głos
     const odT = (t - this.ostT) / 1000;
     const pr = this.duet.profil;
     if (pr.oprawa.streszczony && DROBNE.has(kat)) return false; // K2: hala i plaża — komentarz streszczony
@@ -315,7 +316,7 @@ export class Komentator {
     if (kat !== "koncowka" && this.los.szansa(0.25 + this.eks.gadatliwosc / 50)) {
       const pw = this.przewaga(), e = this.eks;
       if (this.los.szansa(0.4)) {
-        if (this.powiedz("sPytanie", 0.5, 0.2, t, {})) this.ekspert(t, 2300, [pw && "ePrzewaga", "eOdpowiedz"], this.druzynaPola(pw), 1, 0.3);
+        if ((this.duet.sklad ?? "duet") === "duet" && this.powiedz("sPytanie", 0.5, 0.2, t, {})) this.ekspert(t, 2300, [pw && "ePrzewaga", "eOdpowiedz"], this.druzynaPola(pw), 1, 0.3);
         return;
       }
       const kand: (KategoriaKomentarza | false)[] = [!!this.k.derby && this.los.szansa(0.4) && "eCiszaDerby", this.los.szansa(0.12) && "powiedzonko",

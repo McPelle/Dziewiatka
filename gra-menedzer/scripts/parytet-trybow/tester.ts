@@ -4463,6 +4463,9 @@ async function sekcja201PlanszeCzteryKariery() {
   ok(pl.every((f) => !/karieraZawodnika|s\.tryb\b|trybKariery|mojaRola/.test(fs.readFileSync(f, "utf8"))), "kod plansz i treści LED nie rozróżnia trybu kariery");
   const MN = czytaj("src/ui/MeczNaZywo.tsx");
   ok(/<WarstwaPlanszTV s=\{s\} m=\{m\} o=\{opr\}/.test(MN) && !/tryb[^\n]*<WarstwaPlanszTV/.test(MN), "MeczNaZywo (mecz grany obu karier i podgląd meczu symulowanego) montuje warstwę plansz bez warunku trybu");
+  { const WP = czytaj("src/ui/transmisja/plansze/WarstwaPlanszTV.tsx");
+    ok(/<WarstwaPlanszTV [^>]*gol=\{golNapis\}/.test(MN) && /typ: "planszaZdarzenia", dane: \{ zdarzenie: "gol"/.test(WP) && /mimoPowtorki/.test(WP),
+      "plansza „GOL!” ze strzelcem w meczu na żywo: na zboczu odsłonięcia gola w obrazie (golNapis), także w czasie powtórki (jak Gra B N8)"); }
   ok(/WarstwaOprawyTV/.test(MN) && /from "\.\/transmisja\/plansze\/WarstwaPlanszTV"/.test(MN), "jedna droga grafiki: WarstwaOprawyTV (zdarzenia) + WarstwaPlanszTV (sesja 7) — bez drugiej wersji tych samych plansz");
 }
 
@@ -4537,6 +4540,18 @@ async function sekcja211HakiOprawy() {
   ok(/fillText\(golNapis, 256, 34, 400\)/.test(S3), "napis gola na bandzie mieści się w planszy (nazwisko strzelca)");
 }
 
+async function sekcja216OprawaJuniorow() {
+  console.log("\n216. Sesja 7 — oprawa meczów juniorów (kariera zawodnika): CLJ — stream PZPN, makroregion — stream klubu, niżej — telefon, bez VAR");
+  const { oprawaRozgrywek } = await import("../../src/engine/realizmMeczu/oprawaRozgrywek");
+  const s = swiatZawodnika(), ids = Object.keys(s.kluby).slice(0, 2);
+  const m = { dom: { klubId: ids[0] }, gosc: { klubId: ids[1] }, poziom: 1 } as never as Parameters<typeof oprawaRozgrywek>[1];
+  const o = (j?: { liga: string; poziom: number; puchar?: string }) => oprawaRozgrywek(s, { ...m, juniorzy: j });
+  const clj = o({ liga: "Centralna Liga Juniorów U-17", poziom: 1 }), mk = o({ liga: "Makroregionalna Liga Juniorów U-19", poziom: 3 }), woj = o({ liga: "Małopolska Liga Juniorów Starszych A1", poziom: 5 });
+  ok(clj.realizacja === "stream_zpn" && clj.organizator === "PZPN" && /CLJ U-17/.test(clj.krotka), "CLJ: stream związku (PZPN ma prawa medialne — Regulamin CLJ U-17 art. 24), belka „CLJ U-17”");
+  ok(mk.realizacja === "stream_klub" && woj.realizacja === "telefon" && /U-19/.test(woj.krotka), "liga makroregionalna — stream klubu; liga wojewódzka A1 — nagranie telefonem, kategoria U-19 z nazwy A1");
+  ok([clj, mk, woj].every((x) => !x.zasady.var && !x.zasady.techniczny && x.zasady.mlodziezowcy === 0), "mecze juniorów: bez VAR, bez sędziego technicznego, bez wymogu młodzieżowca");
+  ok(o().realizacja !== clj.realizacja || o().krotka !== clj.krotka, "mecz seniorów bez znacznika juniorzy — oprawa ligi seniorów bez zmian");
+}
 async function sekcja215AktualizacjaSwiata() {
   console.log("\n215. Sesja 7 — roczna aktualizacja świata (P119/#78): paczki zmian ze źródłami, raport, migracja zapisu w obie strony, 4 kariery 1:1");
   const R = await import("../../src/engine/aktualizacjaSwiata/rocznik");
@@ -4554,13 +4569,23 @@ async function sekcja215AktualizacjaSwiata() {
   for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
     const s = JSON.parse(JSON.stringify(sw)) as StanGry; const l = s.ligi[0]; s.mojKlub = l.kluby[0];
     const A = s.kluby[l.kluby[1]], B = s.kluby[l.kluby[2]], G = s.kluby[l.kluby[0]];
-    const zA = s.zawodnicy[A.zawodnicy[0]], zG = s.zawodnicy[G.zawodnicy[0]];
+    const zA = s.zawodnicy[A.zawodnicy[0]], zG = s.zawodnicy[G.zawodnicy[0]], zP = s.zawodnicy[A.zawodnicy[1]], C = s.kluby[l.kluby[3]];
     const test = [{ numer: N + 1, dataStanu: "2099-01-01", sezon: s.sezon, opis: "test", zrodla: [{ id: "t", organ: "test", tytul: "test", url: "https://example.org", data: "2099-01-01" }], luki: ["luka testowa — bez źródła"],
-      zmiany: [{ typ: "transfer", zawodnik: `${zA.imie} ${zA.nazwisko}`, z: A.nazwa, do: B.nazwa, data: "2099-01-01", zrodlo: "t" }, { typ: "transfer", zawodnik: `${zG.imie} ${zG.nazwisko}`, z: G.nazwa, do: B.nazwa, data: "2099-01-01", zrodlo: "t" },
-        { typ: "nazwaKlubu", stara: B.nazwa, nowa: "X", zrodlo: "brak" }, { typ: "nazwaLigi", stara: l.nazwa, nowa: "Y", zrodlo: "t", odSezonu: s.sezon + 1 }] }] as never;
+      zmiany: [{ typ: "transfer", zawodnik: `${zA.imie} ${zA.nazwisko}`, z: A.nazwa, do: B.nazwa, data: "2000-01-01", zrodlo: "t" }, { typ: "transfer", zawodnik: `${zG.imie} ${zG.nazwisko}`, z: G.nazwa, do: B.nazwa, data: "2000-01-01", zrodlo: "t" },
+        { typ: "nazwaKlubu", stara: B.nazwa, nowa: "X", zrodlo: "brak" }, { typ: "nazwaLigi", stara: l.nazwa, nowa: "Y", zrodlo: "t", odSezonu: s.sezon + 1 },
+        { typ: "transfer", zawodnik: `${zP.imie} ${zP.nazwisko}`, z: A.nazwa, do: C.nazwa, data: "2099-02-03", zrodlo: "t" }] }] as never;
     const r = R.zastosujPaczkiSwiata(s, test); const r2 = R.zastosujPaczkiSwiata(s, test);
-    ok(r.zastosowane.length === 1 && B.zawodnicy.includes(zA.id) && !A.zawodnicy.includes(zA.id) && zA.klubId === B.id && G.zawodnicy.includes(zG.id) && B.nazwa !== "X" && l.nazwa !== "Y" && r.pominiete.length === 3 && !r2.paczki.length && r.luki.length === 1,
-      `${tryb}: transfer AI zastosowany, klub gracza nietknięty, zmiana bez źródła i z przyszłego sezonu pominięte, raport z luką, druga migracja pusta`);
+    ok(r.zastosowane.length === 1 && B.zawodnicy.includes(zA.id) && !A.zawodnicy.includes(zA.id) && zA.klubId === B.id && G.zawodnicy.includes(zG.id) && B.nazwa !== "X" && l.nazwa !== "Y" && r.pominiete.length === 2 && r.odlozone.length === 2 && !r2.paczki.length && !r2.zastosowane.length && r.luki.length === 1,
+      `${tryb}: transfer AI zastosowany, klub gracza nietknięty, zmiana bez źródła pominięta, zmiana z przyszłego sezonu i transfer z przyszłą datą odłożone, raport z luką, druga migracja pusta`);
+    // odłożone wchodzą, gdy gra do nich dojdzie: transfer w dniu potwierdzenia (nie wcześniej), nazwa ligi od nowego sezonu
+    const r3 = R.zastosujPaczkiSwiata(s, test, new Date(2099, 1, 2)), przed = A.zawodnicy.includes(zP.id);
+    const r4 = R.zastosujPaczkiSwiata(s, test, new Date(2099, 1, 3));
+    ok(przed && !r3.zastosowane.length && r4.zastosowane.length === 1 && C.zawodnicy.includes(zP.id) && zP.klubId === C.id && l.nazwa !== "Y" && s.aktualizacjaSwiata?.oczekujace?.length === 1,
+      `${tryb}: transfer z prawdziwą datą wchodzi dokładnie w jej dniu gry (dzień wcześniej — jeszcze w starym klubie)`);
+    s.sezon += 1; const r5 = R.zmianySwiataNaDzis(s);
+    ok(l.nazwa === "Y" && !!r5 && r5.zastosowane.length === 1 && !s.aktualizacjaSwiata?.oczekujace && R.zmianySwiataNaDzis(s) === null && /krok|zmianySwiataNaDzis\(s\); \} catch/.test(czytaj("src/engine/sezon.ts")) && (czytaj("src/engine/sezon.ts").match(/zmianySwiataNaDzis\(s\)/g) ?? []).length === 2,
+      `${tryb}: zmiana od sezonu ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")} wchodzi na przełomie (hak tygodnia i nowySezon w sezon.ts), potem nic nie czeka`);
+    s.sezon -= 1;
     ok(/^🌍 Aktualizacja świata: 1 zmiana/.test(R.wiadomoscAktualizacji(r) ?? "") && R.wiadomoscAktualizacji(r2) === null, `${tryb}: wiadomość dla gracza tylko o rzeczywistych zmianach`);
   }
   ok(/krok\("aktualizacja świata", \(\) => \{ const r = zastosujPaczkiSwiata\(s\)/.test(czytaj("src/ui/zapis.ts")) && /zastosujPaczkiSwiata\(s\); \/\/ sesja 7/.test(czytaj("src/engine/swiat.ts")),
@@ -4614,8 +4639,15 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy], [100, sekcja100HalaSesja3],
-    [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane],
+    [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby],
+    [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc],
+    [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol],
+    [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika],
+    [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra],
+    [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy],
+    [100, sekcja100HalaSesja3], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla],
+    [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [216, sekcja216OprawaJuniorow]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

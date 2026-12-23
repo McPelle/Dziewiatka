@@ -6,6 +6,8 @@ import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
+import { tanaMurawa } from "./zasoby/murawa";
+import { ladujZasobyOtoczenia } from "./zasobyBlender";
 import type { Klub, StanGry } from "../../engine/types";
 import { wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { planPogodySwiatla, swiatloMenu } from "./pogodaSwiatlo";
@@ -23,7 +25,11 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafikaV2();
     // P9: renderer z fabryki (WebGPU/WebGL) + bateria; kadr tła menu — własny (klucz menu poza listą kadrów scen, bez wypierania)
-    return startujScene(el, { nazwa: "menu-stadion", antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => {
+    // G7.15 cz. 2: modele domów (Blender, zasobyBlender) ładują się w tle ok. 1,5 s po starcie — tło menu budowało stadion wcześniej
+    // i wokół stały zastępcze klocki z płaskim dachem. Teraz scena startuje po wczytaniu modeli (najwyżej 2,5 s; do tego czasu
+    // widać zapamiętany kadr tła), a przy błędzie — od razu jak dotąd.
+    let stop: (() => void) | null = null, anulowano = false;
+    const uruchom = () => { if (!anulowano && !stop) stop = startujScene(el, { nazwa: "menu-stadion", antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => {
     const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : tlo ? 1.5 : 2)); renderer.setSize(W(), H());
@@ -48,11 +54,36 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     stad.grupa.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
       if (!m || Array.isArray(m) || !(m instanceof THREE.MeshStandardMaterial)) return;
+      // sesja 7 (G7.15): murawa PBR zostaje (pasy koszenia, linie, darń — jak w meczu; 1 wywołanie); tryb lekki — tani wariant murawy
+      if (m.userData.murawa) { if (lekka) { let t = cache.get(m); if (!t) { t = tanaMurawa(m) ?? m; cache.set(m, t); } (o as THREE.Mesh).material = t; } return; }
       let n = cache.get(m);
-      if (!n) { n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, emissiveMap: m.emissiveMap, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, depthWrite: m.depthWrite }); cache.set(m, n); }
+      if (!n) { n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, emissiveMap: m.emissiveMap, alphaTest: m.alphaTest, transparent: m.transparent, opacity: m.opacity, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, depthWrite: m.depthWrite });
+        // G7.15: shadery trybun (krzesełka, beton, blacha, zacienienie) i krzesełek (mipmapa mozaiki, noc) działają też w Lambercie —
+        // bez nich dachy były płaskie i szare, a trybuny bez detalu (jak uproscMaterialy w stadion3d dla telefonów)
+        if (m.userData.shaderDlaLamberta || m.userData.mipKrz) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
+        cache.set(m, n); }
       (o as THREE.Mesh).material = n; (o as THREE.Mesh).castShadow = false; (o as THREE.Mesh).receiveShadow = false;
     });
     scena.add(stad.grupa);
+    // sesja 7 (G7.14): maszt oświetleniowy nie przechodzi przez logo „9” (środek górnej części ekranu startowego) — gdy kamera orbity
+    // ustawia maszt w kolumnie logo, maszt PŁYNNIE blednie (własne kopie materiałów, przezroczystość wg odległości od logo w NDC),
+    // poza nią wraca; bez znikania skokiem. Obszar logo (pion i poziom, z zapasem): |x| < 0,38 przy y > 0,05.
+    stad.grupa.updateMatrixWorld(true);
+    const maszty: { mats: THREE.Material[]; pkt: THREE.Vector3[]; a: number }[] = [];
+    stad.grupa.traverse((o) => {
+      if (o.name !== "maszt") return;
+      const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()); const mats: THREE.Material[] = [];
+      o.traverse((x) => { const mm = x as THREE.Mesh; if (!mm.isMesh || Array.isArray(mm.material)) return; const k = (mm.material as THREE.Material).clone(); k.transparent = true; mm.material = k; mats.push(k); });
+      maszty.push({ mats, pkt: [0.35, 0.55, 0.75, 0.9, 1].map((f) => new THREE.Vector3(c.x, b.min.y + (b.max.y - b.min.y) * f, c.z)), a: 1 });
+    });
+    const _ndc = new THREE.Vector3();
+    const wygasMaszty = (dt: number) => {
+      for (const m of maszty) {
+        let d = 9; for (const p of m.pkt) { _ndc.copy(p).project(cam); if (_ndc.z < 1 && _ndc.y > 0.05) d = Math.min(d, Math.abs(_ndc.x)); }
+        const cel = d < 0.3 ? 0 : d > 0.46 ? 1 : (d - 0.3) / 0.16, a = m.a + (cel - m.a) * Math.min(1, dt * 4);
+        if (Math.abs(a - m.a) > 1e-3) { m.a = a; for (const k of m.mats) { k.opacity = a; k.depthWrite = a > 0.98; k.visible = a > 0.02; } }
+      }
+    };
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.5, 1000);
     // bez poświaty i bez EffectComposer w tle menu (oszczędza czas przygotowania; scena może iść przez WebGPU)
     const rozmiar = 70 + Math.sqrt(klub.pojemnosc) * 0.9;
@@ -75,6 +106,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       const r = rozmiar * (tlo ? 1.15 : 1);
       cam.position.set(Math.cos(kat + tiltX * 0.25) * r, wysokoscKameryOrbity(stad.grupa, r, 18 + wys * r * 0.55) + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
       cam.lookAt(0, 2, 0);
+      if (tlo && maszty.length) { cam.updateMatrixWorld(); wygasMaszty(klatki < 2 ? 1 : dt); } // tylko tło ekranu startowego (tam jest logo)
       stad.aktualizuj(t, tlo ? 0.15 : 0); swiatlo.aktualizuj(t, cam);
       sz.klatka(scena, cam);
       klatki++;
@@ -90,7 +122,10 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       el.removeEventListener("pointerdown", dol); el.removeEventListener("click", zgoda);
       sz.zwolnij(scena);
     };
-    });
+    }); };
+    const zapas = setTimeout(uruchom, 2500);
+    ladujZasobyOtoczenia().then(uruchom, uruchom);
+    return () => { anulowano = true; clearTimeout(zapas); stop?.(); };
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo]);
   return <View ref={host} style={tlo ? { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any : { width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden", backgroundColor: "#0b1226" }} />;
 }

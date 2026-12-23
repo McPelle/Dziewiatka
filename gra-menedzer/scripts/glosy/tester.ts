@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { F0_MODELU, odlegloscGlosow, parametryWypowiedzi, profilGlosu, type Emocje, type ModelGlosu, type OpcjeOsoby, type RolaGlosu } from "../../src/ui/glosy/generator";
+import { F0_MODELU, odlegloscGlosow, parametryWypowiedzi, profilGlosu, rozsunGlos, ustawDostepnoscMc, type Emocje, type ModelGlosu, type OpcjeOsoby, type RolaGlosu } from "../../src/ui/glosy/generator";
 import { syntezuj, modelZdanie, SR_MODELU, type OrtModul, type OrtSesja } from "../../src/ui/glosy/synteza";
 import { analizaF0, doWav, przeprobkuj } from "../../src/ui/glosy/przetwarzanie";
 import { fonemyZdania, idsFonemow, zdaniaTekstu } from "../../src/ui/glosy/fonetyka";
@@ -120,6 +120,17 @@ async function main() {
   let minD = Infinity; for (let i = 0; i < druzyna.length; i++) for (let j = i + 1; j < druzyna.length; j++) minD = Math.min(minD, odlegloscGlosow(druzyna[i], druzyna[j]));
   console.log(`drużyna (25 + sztab 6): najmniejsza odległość par ${minD.toFixed(2)} JND`);
   sprawdz(minD >= 1, "w drużynie ze sztabem każda para głosów rozróżnialna (≥ 1 JND)");
+  // sesja 7 (zasada gracza 23.12: każdy głos unikalny jak twarz): 1000 osób po rozsunięciu w sesji (droga gry: three/glos.ts →
+  // rozsunGlos), z drugim modelem męskim i bez niego — żaden zestaw parametrów się nie powtarza i nikt nie ma bliźniaka < 1 JND
+  for (const mc of [false, true]) {
+    ustawDostepnoscMc(mc);
+    const p1k = Array.from({ length: 1000 }, (_, i) => rozsunGlos(profilGlosu(role[i % role.length], { kto: `unik-${mc ? "mc" : "dm"}-${i}` })));
+    const zestawy = new Set(p1k.map((p) => [p.model, p.f0.toFixed(3), p.formant.toFixed(4), p.tempo.toFixed(4), p.intonacja.toFixed(3), p.akcent].join("|")));
+    let bliz = 0; for (let i = 0; i < p1k.length; i++) { let m = Infinity; for (let j = 0; j < p1k.length; j++) if (j !== i) m = Math.min(m, odlegloscGlosow(p1k[i], p1k[j])); if (m < 1) bliz++; }
+    console.log(`1000 osób po rozsunięciu (${mc ? "z modelem mc" : "bez mc"}): powtórzone zestawy ${1000 - zestawy.size}, z bliźniakiem < 1 JND ${bliz}`);
+    sprawdz(zestawy.size === 1000 && bliz === 0, `1000 osób (${mc ? "z mc" : "bez mc"}): parametry się nie powtarzają, każda para ≥ 1 JND`);
+  }
+  ustawDostepnoscMc(null);
   const a1 = profilGlosu("zawodnik", { kto: "Jan Kowalski" }), a2 = profilGlosu("zawodnik", { kto: "Jan Kowalski" });
   sprawdz(JSON.stringify(a1) === JSON.stringify(a2), "ta sama osoba → identyczny profil głosu");
   const b1 = profilGlosu("zawodnik", { kto: "Jan Kowalski", dna: 123 }), b2 = profilGlosu("zawodnik", { kto: "Jan Kowalski", dna: 456 });

@@ -12,7 +12,7 @@ import type { OpcjeWymowy } from "./fonetyka";
 
 export type RolaGlosu = "zawodnik" | "trener" | "komentator" | "spiker" | "dziennikarz" | "prezes" | "sztab" | "kibic" | "kibice" | "sedzia" | "tlumacz" | "narrator" | "agent" | "inna";
 export type Plec = "M" | "K";
-export type ModelGlosu = "darkman" | "gosia";
+export type ModelGlosu = "darkman" | "gosia" | "mc";
 export type Akcent = "ogolnopolski" | "krakowsko-poznanski" | "slaski" | "podhalanski" | "kresowy" | "kaszubski" | "mazowiecki-gwarowy";
 
 /** Stały profil głosu osoby (z DNA). */
@@ -40,6 +40,16 @@ const ROLA_DNA: Record<RolaGlosu, RolaOsoby> = { zawodnik: "zawodnik", trener: "
 const WIEK_ROLI: Record<RolaGlosu, [number, number]> = { zawodnik: [18, 35], trener: [34, 68], komentator: [28, 62], spiker: [28, 60], dziennikarz: [24, 60], prezes: [42, 76], sztab: [26, 66], kibic: [16, 78], kibice: [18, 50], sedzia: [24, 46], tlumacz: [24, 55], narrator: [30, 60], agent: [30, 60], inna: [20, 70] };
 
 /** Średnia wysokość głosu (Hz) wg płci i wieku (krzywe z badań fonetycznych: u mężczyzn spadek do ~50 r.ż. i wzrost u starszych; u kobiet stały spadek). */
+/** Sesja 7: dwa męskie modele Piper (darkman i mc_speech) — druga barwa dla komentatorów, spikerów i postaci. Wybór z DNA osoby
+ *  (stały dla osoby, ~45% „mc”), ale tylko gdy model „mc” jest pobrany (stare pobrania mają tylko darkman i gosię). */
+let _mc: boolean | null = null;
+export const ustawDostepnoscMc = (v: boolean | null) => { _mc = v; };
+function mcPobrany(): boolean {
+  if (_mc !== null) return _mc;
+  try { const s = typeof localStorage !== "undefined" ? localStorage.getItem("dz_glosy_manifest") : null; return !!s && !!JSON.parse(s)?.pliki?.mc; } catch { return false; }
+}
+function modelMeski(dna: number): ModelGlosu { return mcPobrany() && ((haszDna(`model-meski:${dna}`) % 100) < 45) ? "mc" : "darkman"; }
+
 export function f0Wieku(plec: Plec, wiek: number): number {
   if (plec === "M") return wiek < 16 ? 160 - (wiek - 12) * 10 : wiek < 50 ? 122 - (wiek - 16) * 0.35 : 110 + (wiek - 50) * 0.35;
   return wiek < 16 ? 235 : 218 - Math.max(0, wiek - 18) * 0.62;
@@ -82,7 +92,7 @@ export function profilGlosu(rola: RolaGlosu, o: OpcjeOsoby = {}): ProfilGlosu {
   const formant = zakres(Math.pow(wzrost, -1.1) * (1 + g() * 0.035) * (1 + 0.04 * mlody - 0.02 * stary), 0.86, 1.16);
   const chrypkaBaza = Math.pow(r(), 2.2) * 0.55; // większość czysto, część wyraźnie zachrypnięta
   const p: ProfilGlosu = {
-    klucz, dna, rola, plec, wiek, model: plec === "K" ? "gosia" : "darkman",
+    klucz, dna, rola, plec, wiek, model: plec === "K" ? "gosia" : modelMeski(dna),
     f0, formant,
     tempo: zakres(Math.exp(g() * 0.07) * (1 - 0.06 * stary + 0.03 * mlody), 0.8, 1.25),
     rytm: zakres(0.45 + g() * 0.15, 0.15, 0.9),
@@ -156,7 +166,7 @@ export function rozsunGlos(p: ProfilGlosu): ProfilGlosu {
 
 // ———————————————————————— parametry wypowiedzi ————————————————————————
 /** Średnia wysokość modeli bazowych [Hz] (zmierzona testerem: scripts/glosy/tester.ts --kalibracja). */
-export const F0_MODELU: Record<ModelGlosu, number> = { darkman: 114, gosia: 206 };
+export const F0_MODELU: Record<ModelGlosu, number> = { darkman: 114, gosia: 206, mc: 110 }; // mc: mediana zmierzona na syntezie (sesja 7, 23.12)
 
 export interface Wypowiedz {
   model: ModelGlosu;

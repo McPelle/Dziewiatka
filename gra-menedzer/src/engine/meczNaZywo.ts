@@ -133,6 +133,8 @@ export interface MeczLive {
   reakcjaAI?: number; // minuta, w której trener rywala zareaguje na Twoją zmianę taktyki
   skroty?: { min: string; tekst: string; sek: PunktAkcji[]; gol: boolean }[]; // najważniejsze akcje do skrótu meczu
   /** Mecz pucharowy: przy remisie dogrywka (2×15) albo od razu rzuty karne — wg regulaminu ZPN / PZPN. */
+  /** sesja 7: mecz rozgrywek juniorów (kariera zawodnika) — oprawa juniorska zamiast seniorskiej ligi klubu (oprawaRozgrywek) */
+  juniorzy?: { liga: string; poziom: number; puchar?: string };
   puchar?: { nazwa: string; dogrywka: boolean; remis?: boolean; bilans?: { d: number; g: number }; transmisja?: string; obiekt?: string }; // remis: 1. mecz dwumeczu (remis dozwolony); bilans: wynik 1. meczu z perspektywy gospodarza rewanżu
   /** Przedmecz: wybrana mowa w szatni i rozgrzewka (gotowe = można wyjść z tunelu). */
   przedmecz?: { mowa?: import("./przedmecz").MowaPrzed; rozgrzewka?: import("./przedmecz").Rozgrzewka; gotowe?: boolean };

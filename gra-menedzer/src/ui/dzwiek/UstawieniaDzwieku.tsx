@@ -6,6 +6,8 @@ import { Ikona, TekstZIkona } from "../Ikona";
 import { WARSTWY_OPCJI, glosnoscWarstwy, przestrzenWlaczona, przyciszanie, subskrybujPrzestrzen, trybPrzestrzeni, ustawGlosnoscWarstwy, ustawPrzestrzen, ustawPrzyciszanie, ustawTrybPrzestrzeni, type TrybUstawien } from "./przestrzen/ustawienia";
 import { NAZWY_TRYBOW, subskrybujKomentarz, tempoKomentarza, trybKomentarza, ustawTempoKomentarza, ustawTrybKomentarza, komentarzGlos } from "../komentarz3d/ustawienia";
 import { glosMeczu, opisGlosu } from "../komentarz3d/glosKomentatora";
+import { glosnoscGlosow, ustawGlosnoscGlosow } from "../glosy/stan";
+import { dzwiekiWlaczone as dzwiekiUI, glosnosc as glosnoscMuzyki, ustawDzwieki as ustawDzwiekiUI, ustawGlosnosc as ustawGlosnoscMuzyki } from "../muzyka";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
 
 const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];
@@ -49,6 +51,13 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
       </Pressable>
       <Suwak et="Ogólna" v={glosnoscMeczu()} ustaw={ustawGlosnoscMeczu} />
       <Suwak et="Trybuny" v={glosnoscTrybun()} ustaw={ustawGlosnoscTrybun} />
+      {/* pkt 50: cały miks w jednym miejscu — głosy (komentarz, spiker, rozmowy) i muzyka obok trybun i efektów */}
+      <Suwak et="Głosy" v={glosnoscGlosow()} ustaw={(x) => { ustawGlosnoscGlosow(x); setT((n) => n + 1); }} />
+      <Suwak et="Muzyka" v={glosnoscMuzyki()} ustaw={(x) => { ustawGlosnoscMuzyki(x); setT((n) => n + 1); }} />
+      {/* pkt 50: efekty interfejsu (klik, kartka, kasa, gwizdek w menu) — w tym samym oknie miksu */}
+      <Pressable onPress={() => { ustawDzwiekiUI(!dzwiekiUI()); setT((n) => n + 1); }} accessibilityRole="switch" accessibilityState={{ checked: dzwiekiUI() }} style={[st.chip, { alignSelf: "flex-start", marginTop: 6, paddingVertical: 5, paddingHorizontal: 10 }, dzwiekiUI() && st.chipAktywny]}>
+        <Text style={{ color: dzwiekiUI() ? K.naZlocie : K.tekst, fontWeight: "800", fontSize: 12, fontFamily: CZCIONKA }}>Efekty interfejsu: {dzwiekiUI() ? "włączone" : "wyłączone"}</Text>
+      </Pressable>
       {WARSTWY_OPCJI.map(({ w, et }) => <Suwak key={w} et={et} v={glosnoscWarstwy(w)} ustaw={(x) => ustawGlosnoscWarstwy(w, x)} />)}
       <Text style={[st.maly, { marginTop: 10 }]}>Dźwięk przestrzenny: trybuny, młyn, klatka gości, ławki i sędzia słychać z ich miejsca względem kamery; pogłos zależy od stadionu i pogody.</Text>
       <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
