@@ -150,7 +150,7 @@ export function osobaZKlucza(klucz: string, kobietaSzansa = 0.2): { imie: string
 // Imiona żeńskie: popularne imiona w Polsce (rejestr PESEL, dane.gov.pl — wykaz imion), nazwiska z list gry (także regionalne).
 const IMIONA_K_SZER = [...IMIONA_K, "Małgorzata", "Barbara", "Krystyna", "Elżbieta", "Teresa", "Danuta", "Zofia", "Grażyna", "Iwona", "Renata", "Urszula", "Halina", "Jolanta", "Bożena", "Alicja", "Izabela", "Sylwia", "Patrycja", "Kinga", "Emilia", "Julia", "Zuzanna", "Dominika", "Wiktoria", "Martyna", "Ewelina", "Edyta", "Marzena", "Hanna", "Maria", "Lidia", "Wanda"];
 const IMIONA_M_SZER = [...new Set([...IMIONA_M, ...IMIONA])];
-const NAZW_SZER = [...new Set([...NAZW_M, ...NAZWISKA, ...NAZWISKA_SLASKIE, ...NAZWISKA_GORALSKIE, ...NAZWISKA_KASZUBSKIE, ...NAZWISKA_PODLASKIE, ...NAZWISKA_MAZURSKIE])];
+export const NAZW_SZER = [...new Set([...NAZW_M, ...NAZWISKA, ...NAZWISKA_SLASKIE, ...NAZWISKA_GORALSKIE, ...NAZWISKA_KASZUBSKIE, ...NAZWISKA_PODLASKIE, ...NAZWISKA_MAZURSKIE])];
 /** Imię i nazwisko z szerokiej puli (deterministycznie z klucza, płeć zadana; bez imienników prawdziwych osób). */
 export function imieZSzerokiejPuli(klucz: string, plec: "M" | "K"): { imie: string; nazwisko: string } {
   const r = losDna(haszDna(`${klucz}#szer`)), k = plec === "K", IM = k ? IMIONA_K_SZER : IMIONA_M_SZER;

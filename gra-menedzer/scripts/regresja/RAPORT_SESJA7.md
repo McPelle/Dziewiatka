@@ -412,3 +412,18 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   trafić imiennika z zakresu nowszego.
 - Test `scripts/latka19/dup_ludzi.ts`: wszystkie kluby świata → 4026 osób, 0 powtórzeń imion, 0 powtórzeń DNA (wcześniej 992 grupy).
   Testy: latka167 54/54, latka19 61/61, parytet trybów OK, tsc czysto.
+
+## Każda osoba unikalna — imiona we wszystkich grupach (zawodnicy, juniorzy, sztaby, sędziowie, ludzie świata), 10 sezonów
+- Stan wyjściowy: po 1 sezonie 742 grupy imienników (głównie zawodnicy między sobą — pula generatora ~70 nazwisk × 40 imion
+  dla młodych jest nasycona), 353 ludzi świata o imieniu zawodnika.
+- `engine/strazImion.ts` `zapewnijImiona(s)` — strażnik jak strażnik DNA, w tych samych miejscach (nowaGra „Twarze”, każdy
+  dzień w dzien.ts, wczytanie zapisu): ta sama para imię + nazwisko u różnych DNA → nowe imię (wg roku urodzenia i płci,
+  generatorSwiata/osoby), od 4. próby też nazwisko z szerokiej puli; obcokrajowiec — imiona i nazwiska rodaków z tego kraju.
+  Zostają: prawdziwe osoby z danych (`realny`), postać gracza i trener gracza, ludzie świata; reszta w kolejności stanu (starsi).
+  Kopie jednej osoby (to samo DNA) zmieniają się razem. Szybka ścieżka bez imienników: ~8,5 ms/dzień (komputer).
+- Ludzie świata (`ludzieSwiata.nowaOsoba`): pula par podzielona na dwie rozłączne połowy (hasz pary) — zakresy startowe
+  i późniejsze; startowy omija imiona zakresów startowych (te same w obu trybach), późniejszy — cały rejestr. Następca w starym
+  zakresie nie trafi na osobę z nowszego; nikt istniejący nie zmienia imienia (test ciągłości 1.6.7).
+- Prawdziwi imiennicy z danych (np. dwóch piłkarzy Michał Nalepa, ur. 1993 i 1995) zostają — tak jest w rzeczywistości.
+- Testy: `scripts/latka19/imiennicy10.ts` — 10 sezonów, menedżer 5043 i zawodnik 5058 wpisów osób: 0 imienników, 0 powtórzeń DNA;
+  `dup_ludzi.ts` (wszystkie kluby) 0/0, 0 ludzi świata o imieniu zawodnika; latka167 54/54, latka19 61/61, parytet trybów OK, tsc.

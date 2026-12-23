@@ -69,17 +69,20 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
     const o = osobaZKlucza(klucz, op.kobiety);
     tz = { klucz, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, dna: o.dna };
   }
-  // sesja 7: imię + nazwisko unikalne wśród ludzi świata (rejestr jest źródłem prawdy dla rozmów, życia klubu i 3D).
-  // Osoba omija imiona ludzi z zakresów obsadzonych NIE PÓŹNIEJ niż jej własny — to zależy tylko od historii jej zakresu
-  // i starszych, nie od klubów, które jeden tryb gry obsadził później (awanse rozchodzą się między przebiegami; parytet trybów).
-  // Przy obsadzaniu świata (start, nowa liga, puchar) to pełna unikalność; następca w starym zakresie może w rzadkim
-  // wypadku trafić imiennika z zakresu obsadzonego później. Imiennik → nowe imię i nazwisko z szerokiej puli (ta sama płeć).
-  const prog = sezonZakresu(s, L, zakres);
+  // sesja 7: imię + nazwisko unikalne wśród ludzi świata (rejestr jest źródłem prawdy dla rozmów, życia klubu i 3D), bez
+  // zmiany imienia osobie, która już jest (ciągłość), i bez zależności ludzi wspólnych zakresów od trybu gry (parytet).
+  // Pula par imię + nazwisko jest podzielona na dwie rozłączne połowy (hasz pary): zakresy obsadzone na starcie świata biorą
+  // imiona z połowy 0, zakresy obsadzone później — z połowy 1. Zakres startowy omija tylko imiona zakresów startowych (te same
+  // w obu trybach), późniejszy — cały rejestr; następca w zakresie startowym nie trafi więc na osobę z zakresu późniejszego.
+  // Imiennik albo para z niewłaściwej połowy → nowe imię i nazwisko z szerokiej puli (ta sama płeć, ten sam klucz osoby).
+  const prog = sezonZakresu(s, L, zakres), start = Math.min(s.sezon, ...Object.values(L.zakresy)), startowy = prog <= start;
   imionaRej ??= new Map();
-  let zbior = imionaRej.get(prog);
-  if (!zbior) { zbior = new Set(); for (const x of Object.values(L.osoby)) if (sezonZakresu(s, L, x.zakres) <= prog) zbior.add(kluczImienia(x)!); imionaRej.set(prog, zbior); }
-  for (let j = 0; zbior.has(kluczImienia(tz)!) && j < 60; j++) tz = { ...tz, ...imieZSzerokiejPuli(`${tz.klucz}#i${j}`, tz.plec) };
-  for (const [p, z] of imionaRej) if (p >= prog) z.add(kluczImienia(tz)!);
+  const kl = startowy ? 0 : 1;
+  let zbior = imionaRej.get(kl);
+  if (!zbior) { zbior = new Set(); for (const x of Object.values(L.osoby)) if (!startowy || sezonZakresu(s, L, x.zakres) <= start) zbior.add(kluczImienia(x)!); imionaRej.set(kl, zbior); }
+  const zle = (k: string) => zbior!.has(k) || (haszDna(`polowa|${k}`) & 1) !== kl;
+  for (let j = 0; zle(kluczImienia(tz)!) && j < 80; j++) tz = { ...tz, ...imieZSzerokiejPuli(`${tz.klucz}#i${j}`, tz.plec) };
+  for (const z of imionaRej.values()) z.add(kluczImienia(tz)!);
   const r = los(`${tz.klucz}|wiek`);
   const wiek = tz.wiek ?? op.wiek[0] + Math.floor(r() * (op.wiek[1] - op.wiek[0] + 1));
   // DNA: z klucza tożsamości (ta sama osoba co w rozmowach / życiu klubu), przy kolizji z KIMKOLWIEK w świecie — przesunięcie

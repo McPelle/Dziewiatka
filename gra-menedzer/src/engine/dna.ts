@@ -177,6 +177,8 @@ export function zajeteDna(s: object): Set<number> {
   return z;
 }
 
+/** Sesja 7: każda osoba w stanie gry (te same struktury co strażnik DNA), z nazwą grupy — dla strażnika imion i testów. */
+export function kazdaOsoba(s: object, f: (o: { dna?: number; imie?: string; nazwisko?: string }) => void) { odwiedzOsoby(s, undefined, (o) => { f(o); return true; }, "AB"); }
 /** Sesja 7: klucz imienia i nazwiska (jak w tozsamoscDna) — ta sama para znaczy dla strażnika DNA „ta sama osoba”. */
 export function kluczImienia(o: object): string | null {
   const x = o as { imie?: unknown; nazwisko?: unknown };
