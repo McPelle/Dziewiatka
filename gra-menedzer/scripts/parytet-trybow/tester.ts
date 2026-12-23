@@ -3700,17 +3700,42 @@ async function sekcja197SedziowieSklad() {
     if ((z.asystenci === "klubowi") !== (!m.var && !!OS.bledySpalonego(st, m.poziom))) zgodniKlub = false;
     if (z.var && !z.techniczny) techOk = false; // VAR (E, I liga) zawsze z sędzią technicznym (Konwencja Sędziowska zał. 6)
     const mz = ML.rozpocznijMeczNaZywo(zg, a, b); mz.tlo = true;
-    const bezOsob = (x: typeof z) => r6({ ...x, osoby: Object.keys(x.osoby).sort() });
-    if (zg.kluby[a] && bezOsob(SD.zespolSedziowski3D(zg, mz)) !== bezOsob(z)) zgodneKariery = false;
+    if (zg.kluby[a] && r6(SD.zespolSedziowski3D(zg, mz)) !== r6(z)) zgodneKariery = false;
     const r = SD.rozbieznoscObsady(st, m); if (r) rozb.push(`poz. ${l.poziom}: ${r}`);
     if (wiersze.length < 12) wiersze.push(`${l.poziom}:${z.var ? "VAR" : "-"}${z.techniczny ? "+T" : ""}${z.asystenci === "klubowi" ? "+klub" : ""}`);
   }
   console.log(`   skład wg poziomu: ${wiersze.join(" · ")}`);
-  if (rozb.length) console.log(`   uwaga (do sesji 1): rozbieżność osób z obsady i zachowania silnika — ${rozb.slice(0, 3).join("; ")}`);
+  ok(rozb.length === 0, `obsada meczu = silnik: asystenci klubowi i VAR z jednego źródła (${rozb.length ? rozb.slice(0, 2).join("; ") : "bez rozbieżności"})`);
   ok(zgodnyVar, "VAR/AVAR w 3D dokładnie tam, gdzie VAR ma szybki silnik (MeczLive.var) — jeden organizm");
   ok(zgodniKlub, "asystenci klubowi (tylko wyjście piłki) dokładnie wtedy, gdy silnik ocenia spalone obsadą „klubowy” (bledySpalonego)");
   ok(techOk && wiersze[0]?.startsWith("1:VAR+T"), "Ekstraklasa: sędzia, 2 asystentów, techniczny, VAR, AVAR (komunikat obsady KS PZPN)");
-  ok(zgodneKariery, "ten sam mecz → ten sam skład zespołu sędziowskiego (role, VAR, techniczny, asystenci) w karierze menedżera i zawodnika");
+  ok(zgodneKariery, "ten sam mecz i ziarno → ten sam zespół sędziowski z nazwiskami (kadra sędziów bez nazwiska trenera w ziarnie) w karierze menedżera i zawodnika");
+  // Puchar Polski od 1/32 (Konwencja Sędziowska PZPN zał. 6): VAR także na niższym szczeblu; runda wstępna — bez VAR
+  const OB = await import("../../src/engine/generatorSedziow/obsada");
+  const nis = [...st.ligi].sort((x, y) => y.poziom - x.poziom).find((l) => l.poziom >= 4)!; const ek = st.ligi.find((l) => l.poziom === 1)!;
+  const pm = ML.rozpocznijMeczNaZywo(st, nis.kluby[0], ek.kluby[0]); pm.tlo = true; pm.puchar = { nazwa: "Puchar Polski — 1/32 finału", dogrywka: true }; ML.krokMinuty(st, pm);
+  const pw = ML.rozpocznijMeczNaZywo(st, nis.kluby[1], ek.kluby[1]); pw.tlo = true; pw.puchar = { nazwa: "Puchar Polski — runda wstępna", dogrywka: true }; ML.krokMinuty(st, pw);
+  ok(pm.var && SD.zespolSedziowski3D(st, pm).var && !pw.var && OB.varMeczu(st, nis.kluby[0], ek.kluby[0], "Puchar Polski — 1/32 finału") && SD.rozbieznoscObsady(st, pm) === null,
+    "VAR — jedno źródło (skład obsady PZPN): Puchar Polski od 1/32 z VAR także u klubu z niższej ligi, runda wstępna bez VAR; silnik, obsada i 3D zgodne");
+  ok(/varMeczu\(s, dom\.klubId, gosc\.klubId/.test(czytaj("src/engine/mecz.ts")) && !/bledySpalonego\(s,/.test(czytaj("src/engine/meczNaZywo.ts")) && /var: varMeczu\(s, domId, goscId\)/.test(czytaj("src/engine/meczNaZywo.ts")),
+    "symulacja i mecz na żywo biorą VAR i asystentów klubowych z tej samej obsady (varMeczu, bledySpalonegoMeczu)");
+  const sl = (await import("../../src/engine/generatorSedziow/obsada")).sedziaNaZywo(st, pm);
+  const kk = Array.from({ length: 400 }, (_, i) => OB.komentarzKorzysci(st, { ...sl, korzysc: 40 }, ek.kluby[0], `1|${i}`));
+  ok(r6(kk) === r6(Array.from({ length: 400 }, (_, i) => OB.komentarzKorzysci(st, { ...sl, korzysc: 40 }, ek.kluby[0], `1|${i}`))) && kk.some(Boolean) && !/Math\.random/.test(czytaj("src/engine/generatorSedziow/obsada.ts").split("export function komentarzKorzysci")[1].split("\n}\n")[0]),
+    "korzyść w relacji deterministyczna z klucza meczu i minuty (bez Math.random)");
+  // kartki: jeden mechanizm — symulacja i mecz na żywo dają tę samą średnią, w normie laboratorium kalibracji ([E] Ekstraklasa 2018–2025)
+  {
+    const ME = await import("../../src/engine/mecz"); const SZ = await import("../../src/engine/sezon"); const WZ = await import("../laboratorium/wzorce");
+    // każdy blok 9 meczów na świeżym świecie (bez kumulacji zmęczenia, kartek i pauz — jak odnowa w laboratorium)
+    const baza = swiatM6(); const l1 = baza.ligi.find((l) => l.poziom === 1)!; const kl = l1.kluby.filter((k) => k !== baza.mojKlub && k !== klonS6(baza).mojKlub);
+    let zs = 0, ns = 0, zl = 0, nl = 0, sk = klonS6(baza);
+    const dr = (id: string) => ({ klubId: id, sklad: ME.autoSklad(sk, id, SZ.formacjaAI(id)), formacja: SZ.formacjaAI(id), nastawienie: "zrownowazone" as const });
+    for (let i = 0; i < 360; i++) { if (i % 9 === 0) sk = klonS6(baza); const a = kl[i % kl.length], b = kl[(i * 7 + 3) % kl.length]; if (a === b) continue; const w = ME.zagrajMecz(sk, dr(a), dr(b), true); zs += (w.zdarzenia ?? []).filter((z) => z.typ === "zolta").length; ns++; }
+    for (let i = 0; i < 135; i++) { if (i % 9 === 0) sk = klonS6(baza); const a = kl[i % kl.length], b = kl[(i * 5 + 1) % kl.length]; if (a === b) continue; const m = ML.rozpocznijMeczNaZywo(sk, a, b); m.tlo = true; let k = 0; while (!m.koniec && k++ < 200) ML.krokMinuty(sk, m); zl += m.kartki.filter((x) => x.typ === "zolta").length; nl++; }
+    const ref = WZ.wzorce(1).zolteNaMecz!; const sym = zs / ns, zyw = zl / nl;
+    console.log(`   żółte w Ekstraklasie: symulacja ${sym.toFixed(2)} (${ns}), na żywo ${zyw.toFixed(2)} (${nl}); wzorzec [E] ${ref.wartosc} ± ${ref.tol}`);
+    ok(Math.abs(sym - ref.wartosc) <= ref.tol && Math.abs(zyw - ref.wartosc) <= ref.tol && Math.abs(sym - zyw) / sym <= 0.15, "żółte kartki: symulacja i mecz na żywo zgodne (±15%) i w normie Ekstraklasy z laboratorium kalibracji");
+  }
   ok(SD.roleNaBoisku({ techniczny: false } as never).join() === "S,A1,A2" && SD.roleNaBoisku({ techniczny: true } as never).join() === "S,A1,A2,T", "na boisku: sędzia i 2 asystentów (+ techniczny); VAR/AVAR poza boiskiem");
   ok(!/Math\.random|karieraZawodnika|kzStan|trybKariery/.test(kodSD6()), "moduł bez Math.random i bez wiedzy o trybie kariery");
 }

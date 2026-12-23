@@ -49,9 +49,11 @@ const KLUCZ = "kadraSedziow";
 type Z = { kadraSedziow?: KadraSedziow; trenerDna?: number; sciezka?: string };
 
 /** Ziarno kariery (stałe dla zapisu). */
+// Ziarno kadry: ścieżka świata i klub gracza — BEZ nazwiska trenera (sesja 6, 23.12): ta sama kariera menedżera i zawodnika
+// w tym samym świecie musi mieć tę samą kadrę sędziów (jeden organizm, 4 kariery 1:1). Zapisane kadry zachowują swoje ziarno.
 function ziarnoKariery(s: StanGry): number {
-  const z = s as unknown as Z & { trener?: string };
-  return haszDna(`sedziowie:${z.sciezka ?? ""}:${z.trener ?? ""}:${s.mojKlub}`);
+  const z = s as unknown as Z;
+  return haszDna(`sedziowie:${z.sciezka ?? ""}:${s.mojKlub}`);
 }
 
 /** Kadra sędziowska świata gry (tworzona przy pierwszym użyciu; po zmianie województwa — nowa). */

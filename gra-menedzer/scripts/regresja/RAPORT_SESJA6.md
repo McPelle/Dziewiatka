@@ -183,6 +183,23 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 * **Dla sesji 4:** brak klipów `sedziaAut`, `asystentFaul`, `technicznyTablica`, wariantów spalonego bliższa/dalsza i odliczania 5 s —
   intencja niesie klip zastępczy z istniejących; rdzeń musi przekazać `zdarzenia` (Zdarzenie3D) i ciała sędziów w migawce.
 
+## Obszar D — poprawki po przyjęciu (zlecenie głównej sesji, 23.12; sędziowie = obszar sesji 6)
+
+* **(b) jedna kadra sędziów:** ziarno kadry (`generatorSedziow/kadra.ts`) bez nazwiska trenera — ten sam świat i klub → te same osoby
+  w karierze menedżera i zawodnika. Strażnik: parytet 197 (zespół z nazwiskami równy w obu karierach). Zapisane kadry zachowują ziarno.
+* **(c) jedno źródło prawdy:** `varMeczu()` (skład obsady wg Konwencji Sędziowskiej PZPN zał. 6: E, I liga, Puchar Polski od 1/32, Superpuchar)
+  w symulacji (`mecz.ts`), meczu na żywo (start + przeliczenie po dopisaniu pucharu) i 3D; `bledySpalonegoMeczu()` — asystenci klubowi
+  z obsady TEGO meczu (ta sama, którą widać w relacji i 3D). Strażniki 197: brak rozbieżności obsada/silnik na wszystkich szczeblach,
+  PP 1/32 z VAR u klubu z niższej ligi, runda wstępna bez VAR.
+* **(d) korzyść deterministyczna:** `komentarzKorzysci` z hasza klucza obsady, minuty i drużyny (bez `Math.random`). Strażnik 197.
+* **(e) żółte kartki:** to nie logika sesji 6 — mecz na żywo w Ekstraklasie daje 4,77 żółtej przed sesją 6 (commit 317372f5) i 4,84 po
+  (300 meczów, ta sama komenda). Symulacja ≈ na żywo ≈ wzorzec głównego laboratorium kalibracji **4,6 ± 0,6** ([E] Ekstraklasa 2018/19–2024/25,
+  `scripts/laboratorium/wzorce.ts`). Laboratorium 3D sesji 4 ma inny wzorzec: **3,84** ([EK] 2024/25, sumy z ekstraklasa.org ÷ 306).
+  **Konflikt wzorców** (4,6 vs 3,84; wcześniej podawane 3,67) — zgłoszony sesji 1; stałych kalibracji NIE zmieniam (zasada: konflikt → zgłoś).
+  Oficjalnej liczby za 2025/26 nie udało się pobrać (ekstraklasa.org ładuje dane skryptem; fbref 403, footystats 403, worldfootball 402,
+  90minut 503) — luka. Strażnik 197: żółte w symulacji i na żywo zgodne (±15%) i w normie laboratorium kalibracji.
+* Poprawka w obszarze parytetu 56 (§6, osobny commit): próba lis/rozgrywający 200 → 600 meczów (szum po zmianie kolejki losowania).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
@@ -191,8 +208,7 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 
 * **(23.12) wydanie, ekran startowy (iPhone 390 i 1600 px, bez błędów strony/konsoli):** budynki wokół stadionu w nagłówku 3D to ciemne
   prostopadłościany (D5 — kanciaste kształty). Właściciel otoczenia stadionu: sesja 7.
-* **(23.12, obszar D) generatorSedziow:** ten sam mecz i to samo ziarno → inne nazwiska sędziów w świecie kariery menedżera (`nowaGra`)
-  i zawodnika (`swiatDlaKreatora`) — różni się `kadraSedziow`. Reguły składu są te same (parytet 197 porównuje role, nie nazwiska).
+* **(23.12, obszar D) generatorSedziow:** różne nazwiska sędziów w karierze menedżera i zawodnika — NAPRAWIONE (patrz „Obszar D — poprawki”).
 * **(23.12) obsada vs silnik:** `obsadaNaMecz` może ustawić `spoleczni = true` przy braku wolnych asystentów (obsada.ts ok. l. 268), gdy silnik
   (`bledySpalonego`) ocenia spalone obsadą pełną; Puchar Polski od 1/32 ma VAR w `skladObsady`, a silnik daje VAR tylko wg poziomu (`m.var = poziom ≤ 2`).
   3D idzie za silnikiem; `rozbieznoscObsady()` to wykrywa.

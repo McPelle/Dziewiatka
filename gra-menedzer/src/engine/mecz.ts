@@ -11,7 +11,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import { dopasowanieDoKategorii, dopasowanieDoSlotu, KAT_POZ } from "../data/pozycje";
 import { bonusRaportuRywala } from "./skauting";
-import { sedziaDoSymulacji, sedziaNaZywo } from "./generatorSedziow/obsada";
+import { sedziaDoSymulacji, sedziaNaZywo, varMeczu } from "./generatorSedziow/obsada";
 import { bonusRol, wagaRoli } from "../data/role";
 import { dodajFormacjeZespolu } from "./taktykaZespolu/formacje"; // sesja 6: P30
 import { kartkiOdKapitana, kontraSym, korektaUdzialow, mnoznikiGoli, poMeczuTaktyka, reakcjaPoStracieSym, sfgSilnika, taktykaMeczu, wagaKrycia } from "./taktykaZespolu/hakiMeczu"; // sesja 6: P31/P32/P37/P38/P42
@@ -447,7 +447,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const wielkiMecz = !!opcje?.derby || !!opcje?.puchar; // derby lub puchar — cecha „bigmecz" działa
   // Sędzia + jego TENDENCJA (C2): w meczach gracza obsada jest znana, a surowość pochodzi od KONKRETNEGO arbitra
   // (ten sam sędzia jest konsekwentnie „surowy/kartkowy" albo „pozwala grać"); w meczach tła — losowa. VAR: I–II poziom.
-  const varMecz = s.kluby[dom.klubId].poziom <= 2;
+  const varMecz = varMeczu(s, dom.klubId, gosc.klubId, opcje?.puchar === "polski" ? "Puchar Polski" : opcje?.puchar === "woj" ? "Puchar ZPN" : undefined); // jedno źródło: skład obsady PZPN (sesja 6)
   const pObsady = Math.min(s.kluby[dom.klubId].poziom, s.kluby[gosc.klubId].poziom);
   let sedzia: Wynik["sedzia"] | undefined;
   let sedziaSur: number;

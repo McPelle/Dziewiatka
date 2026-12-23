@@ -31,8 +31,8 @@ import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
 import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
-import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
-import { komentarzKorzysci, sedziaNaZywo, wstepSedziegoNaZywo } from "./generatorSedziow/obsada";
+import { szczebelPoziomu } from "./obsadaSedziowska";
+import { bledySpalonegoMeczu, komentarzKorzysci, sedziaNaZywo, varMeczu, wstepSedziegoNaZywo } from "./generatorSedziow/obsada";
 import { wstepNaZywo } from "./generatorSedziow/zapowiedz";
 import { formacjaAI } from "./sezon";
 import type { Nastawienie, Pozycja, StanGry, Zawodnik } from "./types";
@@ -114,7 +114,7 @@ export interface MeczLive {
   /** engine/modelWyniku: kontekst meczu losowany raz (dzień konia, motywacja z tabeli, derby, autobus) — mnożniki goli [gosp., gość] */
   modelWyniku?: import("./modelWyniku").KontekstMeczu; derby?: boolean;
   oceny: Record<string, number>; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
-  okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; /** łatka 2.0.1: słowa trenera w przerwie (generator rozmów) */ mowaTekst?: string; motMoj: number; var: boolean; poziom: number;
+  okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; /** łatka 2.0.1: słowa trenera w przerwie (generator rozmów) */ mowaTekst?: string; motMoj: number; var: boolean; /** VAR przeliczony dla pucharu */ varPuchar?: boolean; poziom: number;
   dotkniecia: Record<string, number>; // ile razy był przy piłce (heatmapa / aktywność)
   cieplo?: { dom: number[]; gosc: number[] }; // heatmapa: siatka 12×8 (gdzie toczyła się gra każdej drużyny)
   pewnosc?: Record<string, number>; // pamięć meczu: pewność siebie zawodników (−1..1)
@@ -186,7 +186,7 @@ export interface MeczLive {
 /** Losownik generatora akcji dla danej minuty (deterministyczny z ziarna meczu; nie rusza Math.random silnika). */
 const losAkcji = (s: StanGry, m: MeczLive, klucz = "") => new Los(`${ziarnoMeczu(s.sezon, s.kolejka, m.dom.klubId, m.gosc.klubId, m.puchar ? 1 : 0)}|${m.polowa}|${m.min}|${m.gd}:${m.gg}|${klucz}`);
 /** Kontekst sędziego dla generatora sytuacji spornych: VAR tylko tam, gdzie jest; w klasach A/B/C często sędzia bez asystentów. */
-const kSedz = (s: StanGry, m: MeczLive, L: Los) => ({ L, var: m.var, sedziaSam: !m.var && !!bledySpalonego(s, m.poziom), poziom: m.poziom });
+const kSedz = (s: StanGry, m: MeczLive, L: Los) => ({ L, var: m.var, sedziaSam: !m.var && !!bledySpalonegoMeczu(s, m), poziom: m.poziom });
 const stripP = (t: string) => t.replace(/[.!]+$/, "");
 const nz = (s: StanGry, id: string) => { const z = s.zawodnicy[id]; return z ? (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko) : "?"; };
 /** Dopełniacz „K. Piotrowskiego” (odmiana.ts przez generatorAkcji/osoby) — po „dla”, „strzale”, „minąć”… */
@@ -246,7 +246,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },
     pilka: { x: 50, y: 50, strona: "dom" }, zasady: zas, atut: 1.12, kondStart: {},
-    oceny: {}, momentum: 0, sekwencja: [{ x: 50, y: 50 }], wazne: null, motMoj: 1, var: poziom <= 2, poziom, dotkniecia: {},
+    oceny: {}, momentum: 0, sekwencja: [{ x: 50, y: 50 }], wazne: null, motMoj: 1, var: varMeczu(s, domId, goscId), poziom, dotkniecia: {},
   };
   for (const id of [...m.dom.naBoisku, ...m.dom.lawka, ...m.gosc.naBoisku, ...m.gosc.lawka]) {
     const z = s.zawodnicy[id]; m.kondStart[id] = z?.kondycja ?? 90;
@@ -261,7 +261,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
   }
   const kd = s.kluby[domId], kg = s.kluby[goscId];
   m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion ${wMiejscowosci(kd.miasto)}`}. ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
-  if (!m.var && bledySpalonego(s, poziom)) m.komentarz.unshift({ min: "0'", typ: "info", tekst: "🚩 ZPN delegował tylko sędziego głównego — przy liniach asystenci społeczni z obu klubów (sygnalizują wyłącznie auty, spalone ocenia sam arbiter)." });
+  if (!m.var && bledySpalonegoMeczu(s, m)) m.komentarz.unshift({ min: "0'", typ: "info", tekst: "🚩 ZPN delegował tylko sędziego głównego — przy liniach asystenci społeczni z obu klubów (sygnalizują wyłącznie auty, spalone ocenia sam arbiter)." });
   // R093 (Przepisy Gry, Przepis 4): kontrola sprzętu — biżuteria zabroniona, ochraniacze obowiązkowe; zawodnik dołącza po poprawie
   if (Math.random() < 0.04) {
     const zz = [...m.dom.naBoisku, ...m.gosc.naBoisku].map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR");
@@ -379,6 +379,8 @@ function pGolSerii(wyk: Zawodnik | undefined, gk: Zawodnik | undefined, nr: numb
 
 /** Jedna minuta meczu. Zwraca true, gdy padł gol. W `m.wazne` zostaje ważne zdarzenie (gol, czerwona, uraz, VAR…) do auto-pauzy. */
 export function krokMinuty(s: StanGry, m: MeczLive): boolean {
+  // VAR wg obsady (Konwencja Sędziowska PZPN): puchar dopisywany po starcie meczu → raz, przed pierwszą minutą (sesja 6)
+  if (m.puchar && m.min === 0 && !m.varPuchar) { m.varPuchar = true; m.var = varMeczu(s, m.dom.klubId, m.gosc.klubId, m.puchar.nazwa); }
   if (m.koniec) return false;
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
@@ -604,7 +606,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (st && Math.random() < pGol) {
       m.staty.celne[i]++;
       // gol nieuznany: spalony / faul (VAR w Ekstraklasie i I lidze, niżej decyzja asystenta)
-      const bs = m.var ? null : bledySpalonego(s, m.poziom); // klasa A/B/C: sam sędzia, asystenci społeczni z klubów → więcej pomyłek
+      const bs = m.var ? null : bledySpalonegoMeczu(s, m); // klasa A/B/C: sam sędzia, asystenci społeczni z klubów → więcej pomyłek
       const nieuznany = szansa(m.var ? 0.07 : bs ? bs.nieuznany : 0.035);
       if (nieuznany) {
         const nu = golNieuznany(kSedz(s, m, G), formy(st)); // spalony na styk, ręka, faul w ataku… (VAR tylko tam, gdzie jest)
@@ -678,7 +680,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       // podanie za linię obrony — spalony liczony z pozycji (blok rywala, zgranie obrońców, timing napastnika; engine/silnikSymulacja/spalony)
       const nap = wybierzZ(s, atak.naBoisku, (z) => (z.poz === "NAP" ? 4 : z.poz === "POM" ? 1 : 0.05) * Math.max(10, u(z, "przysp") * 0.5 + u(z, "ust") * 0.5) * wplywStylu(z).pole);
       const blokO = (m.blok ??= { dom: blokDruzyny(s, m.dom, m.gd - m.gg, m.min), gosc: blokDruzyny(s, m.gosc, m.gg - m.gd, m.min) })[strona === "dom" ? "gosc" : "dom"];
-      const os = ocenSpalonego({ napastnik: nap, obroncy: obr.naBoisku.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "OBR"), blok: blokO, obsada: m.var ? "var" : bledySpalonego(s, m.poziom) ? "klubowy" : "asystent" });
+      const os = ocenSpalonego({ napastnik: nap, obroncy: obr.naBoisku.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "OBR"), blok: blokO, obsada: m.var ? "var" : bledySpalonegoMeczu(s, m) ? "klubowy" : "asystent" });
       const pk = { x: X(os.napV), y: los(28, 72), nosnik: nap?.id, spal: { linia: X(os.liniaV), nap: X(os.napV), cm: os.cm, gwizdek: os.gwizdek } };
       m.spalonyTeraz = { ...os, min: m.min, strona };
       if (os.gwizdek) { m.staty.spalone[i]++; sek.push({ ...pk, zdarzenie: "spalony" }); }
@@ -740,7 +742,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const mn = moje && okr === "spokojnie" ? 0.5 : moje && okr === "pressing" ? 1.3 : 1;
     const fRyw = mnoznikFauliRywala((z === m.dom ? m.gosc : m.dom).naBoisku.map((id) => s.zawodnicy[id])); // 2.1.11: dryblerzy rywala wymuszają faule (ten sam mnożnik co mecz w tle)
     const faulTeraz = szansa(0.13 * mn * sL.faule * fRyw); let kartkaZaFaul = false;
-    if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
+    if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId, `${m.polowa}|${m.min}`); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
     if (!z.naBoisku.length) continue;
     const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)

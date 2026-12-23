@@ -33,9 +33,9 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 
 | Element | Źródło |
 |---|---|
-| VAR/AVAR | dokładnie `MeczLive.var` (silnik: poziom ≤ 2). Skład obsady: Konwencja Sędziowska PZPN zał. 6 (E, I liga) |
+| VAR/AVAR | dokładnie `MeczLive.var` = `varMeczu()` (generatorSedziow/obsada): skład obsady wg Konwencji Sędziowskiej PZPN zał. 6 — Ekstraklasa, I liga, Puchar Polski od 1/32, Superpuchar; to samo w symulacji |
 | Sędzia techniczny | `obsada.sklad.techniczny` (generatorSedziow/zasady: E, I, II liga, PP od 1/32) |
-| Asystenci klubowi | ta sama reguła, co ocena spalonego w silniku: `!m.var && bledySpalonego(s, poziom)`. Postanowienia PZPN do Przepisów Gry art. 6 pkt 10: klubowy asystent sygnalizuje tylko wyjście piłki, o spalonym decyduje sędzia |
+| Asystenci klubowi | obsada TEGO meczu (`bledySpalonegoMeczu`) — ta sama w silniku (ocena spalonego), relacji i 3D. Postanowienia PZPN do Przepisów Gry art. 6 pkt 10: klubowy asystent sygnalizuje tylko wyjście piłki, o spalonym decyduje sędzia |
 | Nazwiska | `sedziaNaZywo(s, m).obsada` (ten sam generator, co rozgrzewka 3D i relacja) |
 
 ## Ustawienie — IFAB, „Practical guidelines for match officials”
