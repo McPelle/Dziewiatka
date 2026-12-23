@@ -3537,6 +3537,8 @@ async function sekcja2120Osoby4k() {
       "długie włosy 4K: brzeg grzywki gładkim łukiem (bez płaskich kosmyków nad czołem, gładki promień czaszki), przedziałek zamknięty pasmem po skórze");
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
+    ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "skóra 4K bez „wosku”: wrap lighting rozproszenia podpowierzchniowego (ciepły pas w półcieniu) — WebGL i WebGPU (SkoraLM)");
   }
 }
 async function sekcja2120CzteryKariery() {

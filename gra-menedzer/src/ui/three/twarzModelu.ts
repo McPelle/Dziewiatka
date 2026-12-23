@@ -304,6 +304,12 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS; vTwN = normal;");
+    // 2.1.20 (E2, skóra wg N10 — nie wosk): „wrap lighting” rozproszenia podpowierzchniowego — światło owija się za granicę
+    // cienia (miękkie przejście zamiast twardej linii), w strefie przejścia ciepły, czerwonawy pas (krew pod naskórkiem); połysk bez
+    // zmian (twarde dotNL). Tylko skóra 4K (uOczy3d), lustro TSL: portyPostaci.SkoraLM
+    sh.fragmentShader = sh.fragmentShader.replace("#include <lights_physical_pars_fragment>", THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+      "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
+      "if (uOczy3d > 0.5) { float nlW = dot( geometryNormal, directLight.direction ); float wrW = saturate( ( nlW + 0.4 ) / 1.4 ); float trW = smoothstep( -0.4, 0.1, nlW ) * ( 1.0 - smoothstep( 0.1, 0.55, nlW ) );\n    reflectedLight.directDiffuse += directLight.color * ( wrW * vec3( 0.93, 0.95, 0.96 ) + trW * vec3( 0.08, 0.03, 0.015 ) ) * BRDF_Lambert( material.diffuseColor ); }\n  else reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );"));
     sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n")
       // 2.1.20 (E2): rozpraszanie podpowierzchniowe (przybliżenie): światło przechodzące pod naskórkiem wychodzi ciepłe na krawędziach
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
@@ -312,7 +318,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);")
       .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu24";
+  mat.customProgramCacheKey = () => "twarzModelu25";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
