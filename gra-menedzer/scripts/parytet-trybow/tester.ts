@@ -3932,7 +3932,7 @@ async function sekcja100HalaSesja3() {
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
     const MZ = await import("../../src/engine/meczNaZywo"); ustawZiarno(42); const s0 = nowaGra("Laboratorium") as any; s0.mojKlub = s0.ligi[s0.ligi.length - 1].kluby[0]; const L = s0.ligi[0]; // świeży świat jak laboratorium sesji 4
-    let gole = 0, celne = 0, zolte = 0, czerw = 0, pos60 = 0; const N = 60;
+    let gole = 0, celne = 0, zolte = 0, czerw = 0, pos60 = 0; const N = 150; // 2.1.20: 150 meczów (przy 60 gole wahały się o ±0,4 — po korekcie EK 0,785: 60 → 2,18, 300 → 2,73)
     for (let i = 0; i < N; i++) { const k = L.terminarz[i % L.terminarz.length]; const [d, g] = k[Math.floor(i / L.terminarz.length) % k.length]; const sx = JSON.parse(JSON.stringify(s0));
       const m = cisza(() => MZ.rozpocznijMeczNaZywo(sx, d, g, { ziarno: 2100 + i })); cisza(() => MZ.dograjDoKonca(sx, m)); const st = m.staty;
       gole += m.gd + m.gg; celne += st.celne[0] + st.celne[1]; zolte += m.kartki.filter((x: any) => x.typ === "zolta").length; czerw += m.kartki.filter((x: any) => x.typ === "czerwona").length;

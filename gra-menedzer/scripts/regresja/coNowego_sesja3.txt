@@ -115,3 +115,4 @@ Ten sam mecz Twojej drużyny kończy się tak samo w karierze menedżera i zawod
 Mecz w hali i na plaży: stroje zgodne z przepisami — na plaży boso, w hali buty halowe, getry i ochraniacze.
 Hala i plaża: ostatni mecz drużyny obejrzysz w 3D — w prawdziwej hali z trybunami albo na arenie plażowej, z tym samym wynikiem co w tabeli.
 Mecz w hali i na plaży w 3D słychać: trybuny, pogłos hali, komentator przy golach i kartkach, spiker przy golach gospodarzy.
+Mecz na żywo w Ekstraklasie daje tyle goli co mecz symulowany (ok. 2,75 na mecz, jak w lidze).
