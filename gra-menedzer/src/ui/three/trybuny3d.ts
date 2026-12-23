@@ -154,28 +154,32 @@ function zaslepka(g: Geo, s: Sciezka, t: number, zarys: P2[], k: THREE.Color) {
   for (const [a, b, c] of tr) g.tri(s.map(t, pts[a].x, pts[a].y), s.map(t, pts[b].x, pts[b].y), s.map(t, pts[c].x, pts[c].y), k);
 }
 
-export type KolorMiejsca = (k: number, nr: number, poziom: 0 | 1) => THREE.Color;
+/** `i` — numer krzesełka w rzędzie (mozaika: kolor każdego krzesełka osobno) */
+export type KolorMiejsca = (k: number, nr: number, poziom: 0 | 1, i?: number) => THREE.Color;
 /** Funkcja koloru krzesełek wg palety i wzoru (deterministyczna). */
 export function paletaMiejsc(paleta: string[], gorne: string[] | undefined, wzor: KsztaltStadionu["wzor"], ziarno: number): KolorMiejsca {
   const p0 = paleta.map(kolor), p1 = (gorne ?? paleta).map(kolor);
   const hash = (a: number, b: number) => { let h = Math.imul(a * 73856093 ^ b * 19349663 ^ ziarno, 2654435761); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
-  return (k, nr, poziom) => {
+  return (k, nr, poziom, i) => {
     const p = poziom ? p1 : p0;
     if (p.length === 1 || wzor === "jednolity") return p[0];
     if (wzor === "sektory") return p[Math.floor(k / 2) % p.length];
     if (wzor === "pasy") return p[Math.floor(nr / 6) % p.length];
-    return p[Math.floor(hash(k + poziom * 1000, Math.floor(nr / 3)) * p.length)]; // mozaika: bloki 1 sektor × 3 rzędy
+    // mozaika: jak w prawdziwych obiektach — każde krzesełko osobno (losowo z palety, proporcje kolorów z palety); bez numeru
+    // krzesełka (stopnie, podgląd) — bloki 1 sektor × 3 rzędy jak dotąd. Bloki dawały na ekranie prostokątne łaty (kanciastość).
+    if (i != null) return p[Math.floor(hash(i * 31 + k * 7919 + poziom * 1000, nr) * p.length)];
+    return p[Math.floor(hash(k + poziom * 1000, Math.floor(nr / 3)) * p.length)];
   };
 }
 
 interface Kolory { stopien: THREE.Color; stopien2: THREE.Color; stal: THREE.Color; wnetrze: THREE.Color; beton: THREE.Color; betonC: THREE.Color; elew: THREE.Color; szklo: THREE.Color; dachG: THREE.Color; dachD: THREE.Color; listwa: THREE.Color; szkloDach: THREE.Color }
-interface Rzad { u0: number; u1: number; y: number; dy: number; p: 0 | 1; nr: number; kol: (k: number) => THREE.Color }
-interface Przekroj { dolne: Seg[]; gorne: Seg[]; zarys: P2[]; miejsca: { u: number; y: number; p: 0 | 1; kol: (k: number) => THREE.Color; rz: number }[]; rzedy: Rzad[]; n1: number; uTyl: number; gora: number;
+interface Rzad { u0: number; u1: number; y: number; dy: number; p: 0 | 1; nr: number; kol: (k: number, i?: number) => THREE.Color }
+interface Przekroj { dolne: Seg[]; gorne: Seg[]; zarys: P2[]; miejsca: { u: number; y: number; p: 0 | 1; kol: (k: number, i?: number) => THREE.Color; rz: number }[]; rzedy: Rzad[]; n1: number; uTyl: number; gora: number;
   /** front poziomów górnych (pas lóż): u, y od–do — szprosy przeszkleń */ loze: { u: number; y0: number; y1: number }[] }
 
 /** Przekrój trybuny: n1 rzędów dolnego poziomu, n2 górnego (0 = jednopoziomowa), n3 — trzeci poziom (wielkie stadiony),
  *  y0 — wysokość muru przy boisku. Poziomy górne cofnięte nad niższy (wspornik), między nimi pas lóż/korytarza. */
-function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 1) => (k: number) => THREE.Color, c: Kolory, stara: boolean, n3 = 0, krzesla = false): Przekroj {
+function przekroj(n1: number, n2: number, y0: number, kmWe: (nr: number, p: 0 | 1) => (k: number, i?: number) => THREE.Color, c: Kolory, stara: boolean, n3 = 0, krzesla = false): Przekroj {
   const dolne: Seg[] = [], gorne: Seg[] = [], zarys: P2[] = [[0, 0], [0, y0]], miejsca: Przekroj["miejsca"] = [], rzedy: Rzad[] = [], loze: Przekroj["loze"] = [];
   // sesja 7: krzesełka jako osobne modele (InstancedMesh) — stopnie i podstopnice z betonu; kolor krzesełka zostaje w miejscach
   const stopien = (k: number) => (k % 2 ? c.stopien : c.stopien2);
@@ -347,11 +351,12 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
   // miejsca kibiców i krzesełka (bez przejść i otworów vomitoriów)
   for (const mj of prz.miejsca) {
     const krok = MIEJSCE / m(mj.u), x = prz.rzedy[mj.rz];
-    for (let t = s.t0 + krok / 2; t < s.t1; t += krok) {
+    let iMj = 0;
+    for (let t = s.t0 + krok / 2; t < s.t1; t += krok, iMj++) {
       if (wPrzejsciu(t, mj.u) || (!mj.p && wVom(t, mj.u, mj.rz))) continue;
       const v = s.map(t, mj.u, mj.y + 0.5); (mj.p ? w.gorne : w.dolne).push(v[0], v[1], v[2]);
       if (!krzesla) continue;
-      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k = mj.kol(odcinek(s, t)), z = zac(uk, mj.p);
+      const uk = x.u0 + 0.45, q = s.map(t, uk, x.y), f = s.map(t, uk - 1, x.y), k = mj.kol(odcinek(s, t), iMj), z = zac(uk, mj.p);
       (mj.p ? w.krzG : w.krzD).push(q[0], q[1], q[2], Math.atan2(f[0] - q[0], f[2] - q[2]), k.r * z, k.g * z, k.b * z, kawBaza + Math.min(nKaw - 1, Math.floor(((t - s.t0) / (s.t1 - s.t0)) * nKaw)));
     }
   }
@@ -625,7 +630,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   const lista: Bok[] = [];
   const kmDla = (t: TrybunaKsztalt) => {
     const kw = t.k ? paletaMiejsc(t.k, t.k, ks.wzor ?? "sektory", ziarno + 7) : kolBazowy;
-    return (nr: number, p: 0 | 1) => (k: number) => kw(k, nr, p);
+    return (nr: number, p: 0 | 1) => (k: number, i?: number) => kw(k, nr, p, i);
   };
   const plan = planTrybun(ks, poj);
   for (const st of boki) {
@@ -847,7 +852,7 @@ export function zbudujTrybuneModulowa(o: OpcjeTrybunyModulowej): { grupa: THREE.
     beton: kolor(0x9a9b96), betonC: kolor(0x5d5f60), elew: kolor(0x8d8f8a), szklo: kolor(0x2a3d52), dachG: kolor(0xdfe5e8), dachD: kolor(0xb4babe), listwa: kolor(0xc9cdd0), szkloDach: kolor(0xdfe9ef) };
   const kw = paletaMiejsc(o.krzeselka.length ? o.krzeselka : ["#1f4fa0"], undefined, o.wzor ?? "jednolity", o.ziarno ?? 1);
   const y0 = o.y0 ?? (o.rusztowanie ? 0.6 : 0.4);
-  const prz = przekroj(o.rzedy, 0, y0, (nr, p) => (k) => kw(k, nr, p), c, false, 0, true);
+  const prz = przekroj(o.rzedy, 0, y0, (nr, p) => (k, i) => kw(k, nr, p, i), c, false, 0, true);
   const s = prosta(o.st, o.front, o.dl), g = new Geo();
   // rusztowanie: tylko stopnie i podstopnice (blacha), bez muru frontowego i tylnej ściany — konstrukcja z rur pod spodem
   ciagnij(g, s, o.rusztowanie ? prz.dolne.filter((z) => z.stopien || z.ao) : prz.dolne);

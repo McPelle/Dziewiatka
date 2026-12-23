@@ -27,20 +27,21 @@ export interface OpcjeMurawy {
   /** tańsza ścieżka shadera (auto-jakość przy niskim FPS): jedna skala darni, mniej szumu */ proste?: boolean;
 }
 
-/** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). Sesja 7: kolory jaśniejsze i cieplejsze (wzorzec Gra B N1/N2 —
- *  ciemna darń w ACES traciła czerwień i niebieski: pomiar w meczu RGB 7/84/9, nasycenie 0,92, pasy 25%); połysk pasów o połowę — w obrazie TV ACES go wzmacnia
- *  (cel z wzorca: kontrast pasów ~9–11%, luminancja ~0,5). */
+/** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). Sesja 7, kalibracja na NOWEJ ścieżce MeczGrany3D (harness sesji 4,
+ *  ekspozycja ACES 1,6, metoda sesji 4: mediana zielonych pikseli w pasie 30–55% wys. × 20–70% szer.) do wzorca Gra B N5:
+ *  na ekranie RGB ≈ 88/149/47, L 0,50–0,51, nasycenie 0,68–0,70, pasy 6–9%. Wynik poziomu 1 (#2d660a): dzień RGB 87/154/54, L 0,520,
+ *  nasycenie 0,649, pasy 6,9%; noc L 0,494, pasy 8,5%. Niebieski darni prawie zerowy — niebieskie światło nieba (hemi, otoczenie) dodaje go w scenie. */
 const POZIOMY = [
   // kolor darni (sRGB), połysk pasów, zeschnięcie, plamistość, mnożnik łysin, koniczyna/chwasty, krzywizna linii, wytarcie farby
-  { kol: "#598f39", sheen: 0.09, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
-  { kol: "#5e903b", sheen: 0.08, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
-  { kol: "#67973e", sheen: 0.07, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
-  { kol: "#6d9841", sheen: 0.06, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
-  { kol: "#79a047", sheen: 0.05, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
-  { kol: "#81a149", sheen: 0.04, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
-  { kol: "#8ca34c", sheen: 0.03, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
-  { kol: "#94a14d", sheen: 0.02, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
-  { kol: "#9ca04e", sheen: 0.015, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
+  { kol: "#2d660a", sheen: 0.14, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
+  { kol: "#316609", sheen: 0.125, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
+  { kol: "#356b09", sheen: 0.11, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
+  { kol: "#386b0a", sheen: 0.095, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
+  { kol: "#3f710b", sheen: 0.08, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
+  { kol: "#43720b", sheen: 0.06, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
+  { kol: "#48730b", sheen: 0.045, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
+  { kol: "#4d720c", sheen: 0.03, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
+  { kol: "#51710c", sheen: 0.025, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
 ];
 export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
 

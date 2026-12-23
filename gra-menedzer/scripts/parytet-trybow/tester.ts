@@ -4263,6 +4263,9 @@ async function sekcja201PlanszeCzteryKariery() {
   ok(pl.every((f) => !/karieraZawodnika|s\.tryb\b|trybKariery|mojaRola/.test(fs.readFileSync(f, "utf8"))), "kod plansz i treści LED nie rozróżnia trybu kariery");
   const MN = czytaj("src/ui/MeczNaZywo.tsx");
   ok(/<WarstwaPlanszTV s=\{s\} m=\{m\} o=\{opr\}/.test(MN) && !/tryb[^\n]*<WarstwaPlanszTV/.test(MN), "MeczNaZywo (mecz grany obu karier i podgląd meczu symulowanego) montuje warstwę plansz bez warunku trybu");
+  { const WP = czytaj("src/ui/transmisja/plansze/WarstwaPlanszTV.tsx");
+    ok(/<WarstwaPlanszTV [^>]*gol=\{golNapis\}/.test(MN) && /typ: "planszaZdarzenia", dane: \{ zdarzenie: "gol"/.test(WP) && /mimoPowtorki/.test(WP),
+      "plansza „GOL!” ze strzelcem w meczu na żywo: na zboczu odsłonięcia gola w obrazie (golNapis), także w czasie powtórki (jak Gra B N8)"); }
   ok(/WarstwaOprawyTV/.test(MN) && /from "\.\/transmisja\/plansze\/WarstwaPlanszTV"/.test(MN), "jedna droga grafiki: WarstwaOprawyTV (zdarzenia) + WarstwaPlanszTV (sesja 7) — bez drugiej wersji tych samych plansz");
 }
 
@@ -4366,13 +4369,23 @@ async function sekcja215AktualizacjaSwiata() {
   for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
     const s = JSON.parse(JSON.stringify(sw)) as StanGry; const l = s.ligi[0]; s.mojKlub = l.kluby[0];
     const A = s.kluby[l.kluby[1]], B = s.kluby[l.kluby[2]], G = s.kluby[l.kluby[0]];
-    const zA = s.zawodnicy[A.zawodnicy[0]], zG = s.zawodnicy[G.zawodnicy[0]];
+    const zA = s.zawodnicy[A.zawodnicy[0]], zG = s.zawodnicy[G.zawodnicy[0]], zP = s.zawodnicy[A.zawodnicy[1]], C = s.kluby[l.kluby[3]];
     const test = [{ numer: N + 1, dataStanu: "2099-01-01", sezon: s.sezon, opis: "test", zrodla: [{ id: "t", organ: "test", tytul: "test", url: "https://example.org", data: "2099-01-01" }], luki: ["luka testowa — bez źródła"],
-      zmiany: [{ typ: "transfer", zawodnik: `${zA.imie} ${zA.nazwisko}`, z: A.nazwa, do: B.nazwa, data: "2099-01-01", zrodlo: "t" }, { typ: "transfer", zawodnik: `${zG.imie} ${zG.nazwisko}`, z: G.nazwa, do: B.nazwa, data: "2099-01-01", zrodlo: "t" },
-        { typ: "nazwaKlubu", stara: B.nazwa, nowa: "X", zrodlo: "brak" }, { typ: "nazwaLigi", stara: l.nazwa, nowa: "Y", zrodlo: "t", odSezonu: s.sezon + 1 }] }] as never;
+      zmiany: [{ typ: "transfer", zawodnik: `${zA.imie} ${zA.nazwisko}`, z: A.nazwa, do: B.nazwa, data: "2000-01-01", zrodlo: "t" }, { typ: "transfer", zawodnik: `${zG.imie} ${zG.nazwisko}`, z: G.nazwa, do: B.nazwa, data: "2000-01-01", zrodlo: "t" },
+        { typ: "nazwaKlubu", stara: B.nazwa, nowa: "X", zrodlo: "brak" }, { typ: "nazwaLigi", stara: l.nazwa, nowa: "Y", zrodlo: "t", odSezonu: s.sezon + 1 },
+        { typ: "transfer", zawodnik: `${zP.imie} ${zP.nazwisko}`, z: A.nazwa, do: C.nazwa, data: "2099-02-03", zrodlo: "t" }] }] as never;
     const r = R.zastosujPaczkiSwiata(s, test); const r2 = R.zastosujPaczkiSwiata(s, test);
-    ok(r.zastosowane.length === 1 && B.zawodnicy.includes(zA.id) && !A.zawodnicy.includes(zA.id) && zA.klubId === B.id && G.zawodnicy.includes(zG.id) && B.nazwa !== "X" && l.nazwa !== "Y" && r.pominiete.length === 3 && !r2.paczki.length && r.luki.length === 1,
-      `${tryb}: transfer AI zastosowany, klub gracza nietknięty, zmiana bez źródła i z przyszłego sezonu pominięte, raport z luką, druga migracja pusta`);
+    ok(r.zastosowane.length === 1 && B.zawodnicy.includes(zA.id) && !A.zawodnicy.includes(zA.id) && zA.klubId === B.id && G.zawodnicy.includes(zG.id) && B.nazwa !== "X" && l.nazwa !== "Y" && r.pominiete.length === 2 && r.odlozone.length === 2 && !r2.paczki.length && !r2.zastosowane.length && r.luki.length === 1,
+      `${tryb}: transfer AI zastosowany, klub gracza nietknięty, zmiana bez źródła pominięta, zmiana z przyszłego sezonu i transfer z przyszłą datą odłożone, raport z luką, druga migracja pusta`);
+    // odłożone wchodzą, gdy gra do nich dojdzie: transfer w dniu potwierdzenia (nie wcześniej), nazwa ligi od nowego sezonu
+    const r3 = R.zastosujPaczkiSwiata(s, test, new Date(2099, 1, 2)), przed = A.zawodnicy.includes(zP.id);
+    const r4 = R.zastosujPaczkiSwiata(s, test, new Date(2099, 1, 3));
+    ok(przed && !r3.zastosowane.length && r4.zastosowane.length === 1 && C.zawodnicy.includes(zP.id) && zP.klubId === C.id && l.nazwa !== "Y" && s.aktualizacjaSwiata?.oczekujace?.length === 1,
+      `${tryb}: transfer z prawdziwą datą wchodzi dokładnie w jej dniu gry (dzień wcześniej — jeszcze w starym klubie)`);
+    s.sezon += 1; const r5 = R.zmianySwiataNaDzis(s);
+    ok(l.nazwa === "Y" && !!r5 && r5.zastosowane.length === 1 && !s.aktualizacjaSwiata?.oczekujace && R.zmianySwiataNaDzis(s) === null && /krok|zmianySwiataNaDzis\(s\); \} catch/.test(czytaj("src/engine/sezon.ts")) && (czytaj("src/engine/sezon.ts").match(/zmianySwiataNaDzis\(s\)/g) ?? []).length === 2,
+      `${tryb}: zmiana od sezonu ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")} wchodzi na przełomie (hak tygodnia i nowySezon w sezon.ts), potem nic nie czeka`);
+    s.sezon -= 1;
     ok(/^🌍 Aktualizacja świata: 1 zmiana/.test(R.wiadomoscAktualizacji(r) ?? "") && R.wiadomoscAktualizacji(r2) === null, `${tryb}: wiadomość dla gracza tylko o rzeczywistych zmianach`);
   }
   ok(/krok\("aktualizacja świata", \(\) => \{ const r = zastosujPaczkiSwiata\(s\)/.test(czytaj("src/ui/zapis.ts")) && /zastosujPaczkiSwiata\(s\); \/\/ sesja 7/.test(czytaj("src/engine/swiat.ts")),

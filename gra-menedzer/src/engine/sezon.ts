@@ -24,6 +24,7 @@ import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3,
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
 import { oknoWDniu } from "./generatorRynku/okna";
 import { sezonKontraktow } from "./kontrakty";
+import { zmianySwiataNaDzis } from "./aktualizacjaSwiata/rocznik"; // sesja 7: odłożone zmiany prawdziwego świata
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia, przegladKadrAI, przegladKadrAIEtapami, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
@@ -1761,6 +1762,7 @@ function finanseKolejkiAI(s: StanGry, k: Klub, kolejek: number, tvE: Map<string,
   rozliczKolejkeAI(s, k, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0), bezMeczu);
 }
 function tydzien(s: StanGry) {
+  try { zmianySwiataNaDzis(s); } catch { /* sesja 7: odłożone zmiany prawdziwego świata (transfer z datą potwierdzenia) nie zatrzymują tygodnia */ }
   const tvE = tvEkstraklasy(s);
   for (const k of Object.values(s.kluby)) {
     if ((k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub) continue; // poza symulowanymi ligami: bez wpływów i kosztów (nie rośnie im kasa w nieskończoność)
@@ -2483,6 +2485,7 @@ export function nowySezon(s: StanGry) {
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
   try { nowySezonWlasciwy(s); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { zmianySwiataNaDzis(s); } catch { /* sesja 7: zmiany prawdziwego świata od nowego sezonu (nazwy lig i klubów, przepisy) */ }
   try { rozliczZapisySezonu(s, mZap, (zid) => s.karieraZawodnika?.zawodnikId === zid); } catch (e) { console.warn("Zapisy umów po sezonie", e); } // premie za awans/utrzymanie/występy/lojalność, obniżka i klauzula po spadku
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
   try { odrealnijImiennikow(s); } catch { /* siatka: generowani nie są imiennikami prawdziwych osób (osobyGenerowane/straz.ts) */ }

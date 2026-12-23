@@ -190,3 +190,43 @@ Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4
 - Jest: `src/ui/three/ubiorStadionuMeczu.ts` — `przygotujUbiorStadionu(s, m)` → `zaloz(scena, stad)` → `klatka(…)`; te same źródła co Mecz3D (engine/reklamyStadionu, engine/oprawaStadionu, realizmMeczu, engine/pilki). Hak w MeczGrany3D: 3 linie (STADION_API.md), do wpięcia przez sesję 4.
 - Sprawdzone na próbnym scaleniu z `claude/sesja4-mecz` (738cc937b), harness `scripts/mecz3d/zrzuty.mjs`, profil iPhone 17 Pro Max: liga — LED „PKO BP EKSTRAKLASA · 1. KOLEJKA”; LM faza ligowa — LED w barwach LM, plan: czysty stadion, flagi UEFA/RESPECT, owijki; finał PP — owijki czół trybun z logo, postument z trofeum. Zrzuty `zrzuty_sesja7/ubior_meczgrany_*.jpg`. Błędy konsoli: 0.
 - Luka: koło środkowe pokazuje się tylko przy wyjściu drużyn — MeczGrany3D nie ma jeszcze wyjścia (podaje `wyjscie = 0`).
+
+## Potok aktualizacji świata: transfery w sezonie i sezon 2027/28 (G7.10)
+
+- Było: zmiana z `odSezonu` (np. nazwa ligi od 2027/28) była pomijana, a numer paczki i tak się zapisywał — gdy gra dochodziła do 2027/28, zmiana już nigdy nie wchodziła. Transfer z prawdziwą datą (np. zimowy, potwierdzony w oknie 1–25 II) wchodził w nowej grze od razu, w lecie.
+- Jest: zmiany czekające na sezon albo dzień leżą w `aktualizacjaSwiata.oczekujace` i wchodzą przy wczytaniu zapisu, w haku tygodnia i na przełomie sezonu (`zmianySwiataNaDzis`, 2 haki w `sezon.ts`). Raport ma listę `odlozone`. Gracz dostaje wiadomość, gdy zmiana wejdzie.
+- Dane: stan 23.12.2026 bez zmian — okno zimowe lig zawodowych otwiera się 1.02.2027 (uchwała PZPN VIII/124), oficjalnych potwierdzeń transferów zimowych jeszcze nie ma; skład i przepisy 2027/28 nieopublikowane (luki paczki 1).
+- Testy: parytet 215 — transfer w dniu potwierdzenia (dzień wcześniej jeszcze w starym klubie), nazwa ligi od nowego sezonu, oba tryby kariery.
+
+## Murawa skalibrowana na nowej ścieżce MeczGrany3D (metoda sesji 4)
+
+Pomiar: harness sesji 4 `scripts/mecz3d/zrzuty.mjs` (ujęcie W1, iPhone 17 Pro Max), mediana zielonych pikseli w pasie 30–55% × 20–70%; wzorzec z klatek Gra B.
+
+| | L | nasycenie | RGB | pasy |
+|---|---|---|---|---|
+| N5 (dzień, wzorzec) | 0,50–0,51 | 0,68–0,70 | 88/149/47 | 6–9% |
+| dzień — było (b8b07d340) | 0,733 | 0,380 | 164/200/124 | 4,7% |
+| **dzień — jest** | **0,520** | **0,649** | 87/154/54 | **6,9%** |
+| N4 (noc, wzorzec) | ≈0,52 | ≈0,65 | 94/156/51 | — |
+| noc — było | 0,712 | 0,538 | — | — |
+| **noc — jest** | **0,494** | 0,842 | 73/152/24 | 8,5% |
+
+- Zmiana: albedo darni 9 poziomów (poziom 1 `#2d660a`, niebieski prawie zerowy — w dzień dokłada go światło nieba), połysk pasów ×0,78 starych wartości; jupitery `0xfff1e7` ≈ 5800 K (UEFA Stadium Lighting Guide 2023: temperatura barwowa 4200–6200 K; było ciepłe `0xfff3d6`).
+- Luka (noc): nasycenie 0,84 wobec ≈0,65. Albedo tego nie rozwiąże bez psucia dnia (próby: niebieski 0x04 / 0x16 / 0x20 → dzień 0,67 / 0,61 / 0,56, noc 0,90 / 0,79 / 0,72) — nocą brak neutralnego światła wypełniającego (hemi ×0,1 w MeczGrany3D); przekazane sesji 4 (właściciel światła).
+- Stara ścieżka Mecz3D (zapas po błędzie WebGL) będzie ciemniejsza — kalibracja wyłącznie na nowej ścieżce, zgodnie z poleceniem.
+- Zrzuty: `zrzuty_sesja7/murawa_meczgrany_dzien_wzorzec_bylo_jest.jpg`, `…_noc_wzorzec_bylo_jest.jpg`. Audyt 3D (skrót) OK.
+
+## Otoczenie boiska (G7.19, cz. 1): sprzęt realizacji TV przy boisku
+
+- Było: pas za bramkami pusty (w N10/N11 — kamery na statywach, skrzynie, kable).
+- Jest: `src/ui/three/sprzetRealizacji3d.ts` (plan + 3 scalone siatki), wpięty w ubiór stadionu (`ubiorStadionuMeczu.ts`), więc działa na MeczGrany3D. Liczba kamer ze szczebla (realizmMeczu: TV 18, region 8, stream 3, kibic 1):
+  - TV: dwie strefy za KAŻDĄ bramką (UEFA, Regulamin LM 2025/26, zał. E, E.2.4; strefa od linii 5 m ku chorągiewce — wymiary z E.2.4 regulaminu WEC 2026/27), 3 m za linią (SIR art. 5), kamera przy linii środkowej po stronie kamery głównej ≥ 3 m od pola (E.2.2);
+  - region: jedna strefa za każdą bramką; stream: kamera na rusztowaniu przy linii środkowej; kibic: nic na stałe.
+- Źródła potwierdzone z indeksu wyszukiwarki documents.uefa.com (strony zwracają 404 przy pobraniu — nie obchodzone).
+- Ludzie (operatorzy, fotoreporterzy) — API sesji 5. Zrzuty: `zrzuty_sesja7/sprzet_realizacji_*.jpg`.
+
+## Trybuny: mozaika krzesełek per krzesełko (kanciastość)
+
+- Było: wzór „mozaika” losował kolor blokami 1 sektor × 3 rzędy — na ekranie prostokątne łaty bieli i granatu (kanciastość; `zrzuty_sesja7/mozaika_krzeselek_bylo.jpg`).
+- Jest: każde krzesełko losuje kolor osobno z palety obiektu (proporcje bez zmian), jak w prawdziwych mozaikach krzesełek; stopnie bez numeru krzesełka — jak dotąd. `mozaika_krzeselek_jest.jpg`. Audyt 3D (skrót) OK.
+- Luka: paleta krzesełek części stadionów oznaczona „(?)” w `src/data/ksztaltyStadionow.ts` (np. Enea Stadion) — niepotwierdzona w źródłach.
