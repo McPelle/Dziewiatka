@@ -21,16 +21,16 @@ const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.mi
 interface ProfilStopy { s: 1 | -1; zMin: number; zMax: number; yMin: number; yMax: number; cx: (z: number) => number; pol: (z: number) => number }
 
 /** Profil stopy (bok s): zasięg wzdłuż, środek i połowa szerokości w funkcji z (z wierzchołków przy podeszwie). */
-function profil(P: Float32Array, idx: number[], s: 1 | -1): ProfilStopy {
+function profil(P: Float32Array, idx: number[], s: 1 | -1, N = 24, polMin = 0.012): ProfilStopy {
   let zMin = 9, zMax = -9, yMin = 9, yMax = -9;
   for (const i of idx) { const y = P[i * 3 + 1], z = P[i * 3 + 2]; zMin = Math.min(zMin, z); zMax = Math.max(zMax, z); yMin = Math.min(yMin, y); yMax = Math.max(yMax, y); }
-  const N = 24, lo = new Array(N).fill(9), hi = new Array(N).fill(-9);
+  const lo = new Array(N).fill(9), hi = new Array(N).fill(-9);
   const kos = (z: number) => Math.max(0, Math.min(N - 1, Math.floor(((z - zMin) / (zMax - zMin)) * N)));
   for (const i of idx) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y > yMin + 0.035) continue; const k = kos(z); lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }
   // puste koszyki (końce) — z sąsiadów
   for (let k = 0; k < N; k++) if (lo[k] > 8) { let j = 1; while (j < N && lo[Math.max(0, k - j)] > 8 && lo[Math.min(N - 1, k + j)] > 8) j++; const a = lo[Math.max(0, k - j)] < 8 ? Math.max(0, k - j) : Math.min(N - 1, k + j); lo[k] = lo[a]; hi[k] = hi[a]; }
   const odcz = (tab: (k: number) => number) => (z: number) => { const f = ((z - zMin) / (zMax - zMin)) * N - 0.5, k = Math.max(0, Math.min(N - 2, Math.floor(f))), u = Math.max(0, Math.min(1, f - k)); return tab(k) * (1 - u) + tab(k + 1) * u; };
-  return { s, zMin, zMax, yMin, yMax, cx: odcz((k) => (lo[k] + hi[k]) / 2), pol: odcz((k) => Math.max(0.012, (hi[k] - lo[k]) / 2)) };
+  return { s, zMin, zMax, yMin, yMax, cx: odcz((k) => (lo[k] + hi[k]) / 2), pol: odcz((k) => Math.max(polMin, (hi[k] - lo[k]) / 2)) };
 }
 
 /** Spawanie wierzchołków (szwy UV): indeks unikalnej pozycji dla każdego wierzchołka. */
@@ -63,7 +63,8 @@ function cholewka(g: THREE.BufferGeometry): Record<1 | -1, ProfilStopy> {
   for (let i = 0; i < n; i++) if (rep[u[i]] < 0) { rep[u[i]] = i; U.set(P.subarray(i * 3, i * 3 + 3), u[i] * 3); }
   const strony: Record<1 | -1, number[]> = { [1]: [], [-1]: [] } as Record<1 | -1, number[]>;
   for (let j = 0; j < nU; j++) strony[U[j * 3] >= 0 ? 1 : -1].push(j);
-  const prof = { [1]: profil(U, strony[1], 1), [-1]: profil(U, strony[-1], -1) } as Record<1 | -1, ProfilStopy>;
+  const p4k = !!g.userData.postac4k; // postać 4K: gęsty obrys (gładka płyta podeszwy, bez kantów)
+  const prof = { [1]: profil(U, strony[1], 1, p4k ? 64 : 24, p4k ? 0.003 : 0.012), [-1]: profil(U, strony[-1], -1, p4k ? 64 : 24, p4k ? 0.003 : 0.012) } as Record<1 | -1, ProfilStopy>;
   // sąsiedztwo (spawane)
   const sas: Set<number>[] = Array.from({ length: nU }, () => new Set<number>());
   const ind = g.index ? (g.index.array as ArrayLike<number>) : null, nt = ind ? ind.length / 3 : n / 3;
@@ -129,12 +130,12 @@ function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, numbe
     const w = sst(zBall[s] - 0.035, zBall[s] + 0.01, z), st = s > 0 ? "l" : "r";
     pos.push(x, y, z); si.push(kosci["foot_" + st] ?? 0, kosci["ball_" + st] ?? 0, 0, 0); sw.push(1 - w, w, 0, 0); return pos.length / 3 - 1;
   };
-  const N = 18;
+  const N = cienka ? 72 : 18;
   for (const s of [1, -1] as const) {
     const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + (cienka ? 0.0065 : 0.012), yD = pr.yMin - (cienka ? 0.0035 : 0.0055); // postać 4K: cienka płyta jak w korkach FG (~1 cm z rantem)
     // obrys: N przekrojów (zaokrąglone końce), krawędź górna 1,5 mm, dolna 2,5 mm poza cholewką (widoczny rant)
     const obrys = (wyp: number) => { const lewa: [number, number][] = [], prawa: [number, number][] = [];
-      for (let k = 0; k <= N; k++) { const t = k / N, z = pr.zMin + 0.004 + t * (L - 0.008), kon = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 6))), pw = pr.pol(z) * (0.25 + 0.75 * kon) + wyp;
+      for (let k = 0; k <= N; k++) { const t = k / N, z = pr.zMin + 0.004 + t * (L - 0.008), kon = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 6))), pw = cienka ? pr.pol(z) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 8)), 0.25) + wyp : pr.pol(z) * (0.25 + 0.75 * kon) + wyp; // 4K: obrys z kopyta, końce zaokrąglone
         lewa.push([pr.cx(z) - pw, z]); prawa.push([pr.cx(z) + pw, z]); }
       return { lewa, prawa }; };
     const og = obrys(0.0015), od = obrys(0.0025);

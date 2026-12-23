@@ -86,7 +86,7 @@ export const ODSTEP_REKAWA = 0.003;
  *  tam, gdzie siatka kończyła się wcześniej, 8,5-mm lamówka nie miała na czym się narysować (mankiet w kawałkach), a tam, gdzie
  *  sięgała dalej, shader ucinał rękaw przed jego końcem. Teraz nic nie jest ucinane (cięcie poza siatką), a lamówka 6–7,5 mm
  *  i nitka obszycia idą równo dookoła rękawa, przy samym brzegu siatki (styk z przedramieniem bez szpary). */
-export const BRZEG_REKAWA = [-0.197226, 0.019526, 0.023752, -0.002331, 0.014675, -0.002325, 0.002426, 0.000038, 0.000647, -0.000074, -0.000247, 0.000596, -0.000362] as const;
+export const BRZEG_REKAWA = [-0.174959, 0.022740, 0.023983, 0.002380, 0.013216, 0.000155, 0.003283, 0.000066, 0.000545, 0.000164, -0.000644, 0.000415, -0.000461] as const; // 2.1.20: dopasowane do brzegu rękawa siatki postaci 4K (+2 mm; generuj.py)
 /** Brzeg krótkiego rękawa (t, m) dla kąta a — bliźniak GLSL `bzBrzeg`. */
 export function brzegRekawa(a: number): number { let t = BRZEG_REKAWA[0]; for (let h = 1; h <= 6; h++) t += BRZEG_REKAWA[2 * h - 1] * Math.cos(h * a) + BRZEG_REKAWA[2 * h] * Math.sin(h * a); return t; }
 const GLSL_BRZEG_REKAWA = `float bzBrzeg(float a) { return ${BRZEG_REKAWA[0].toFixed(6)}${[1, 2, 3, 4, 5, 6].map((h) => ` + ${BRZEG_REKAWA[2 * h - 1].toFixed(6)} * cos(${h}.0 * a) + ${BRZEG_REKAWA[2 * h].toFixed(6)} * sin(${h}.0 * a)`).join("")}; }`;

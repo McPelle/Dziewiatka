@@ -162,7 +162,7 @@ Nowe: `Oczy` (gałki, tekstura: tęczówka w kanale A), `Rogowka` (przezroczysta
 Stroje to **powłoki na ciele** (koszulka 10,5 mm + luz, spodenki 8,5 mm, getr 6 mm, skarpeta 4,5 mm) — skóra pod koszulką
 i spodenkami usunięta (zakładka 3,5 cm przy brzegach w części sąsiedniej skóry), **pod getrem zostaje** (opuszczony getr
 odsłania tę samą skórę — `Getry.userData.skoraPod`). Brzegi: cięcie dokładnie po linii (bez zębów), obrąbek podwinięty.
-Nogawka: prosty brzeg 0,705 m (`krojStroju`, `userData.kroj2111`), dekolt = dawna linia (kołnierz 3D). Korek: siatka z projektu
+Nogawka: prosty brzeg 0,67 m (~9 cm nad środkiem rzepki — FILMY_ANALIZA §10 K11; `krojStroju.KROJ_SPODENEK`, `userData.kroj2111`), dekolt = dawna linia (kołnierz 3D). Korek: siatka z projektu
 (`but_loft`: otwarty z tyłu, skarpeta wchodzi do buta), `userData.postac4k` → `korki3d` nie przebudowuje noska.
 
 ### Morfy (80; `mesh.extras.targetNames`)
@@ -179,3 +179,18 @@ API: `ustawTwarz(model, osoba)` (twarzModelu.ts) ustawia tożsamość i mimikę;
 ### Ujęcie głowy (portret ↔ model)
 `wlosy/wlosyModelu.ts`: `DOPAS_S = 0,9`, `DOPAS_T = (0; 1,7736; 0,1379)` — oczy nowej głowy w miejscu oczu portretu (karty
 włosów, brwi, zarost i linia włosów z shadera twarzy). `KORONA_MODELU = 1,886`, `GLOWA_NAD_KOSCIA = 0,159` (sylwetka3d).
+
+### API postaci dla innych sesji (KONTRAKT — nazwy i sygnatury stabilne)
+* **Zawodnik/osoba z DNA (dziś):** `stworzPostac(opcje)` (`src/ui/three/zawodnik3d.ts`) — `dna`, `rola`, `osoba`, strój, `budowa`,
+  `lekka` (profil słaby) → `Postac` (`korzen` z kośćmi powyżej, `mixer`, klipy z GLB). Twarz: `ustawTwarz`, ciało: `nalozSylwetke`.
+* **Postać 4K z poziomem szczegółów (E6, sygnatura ustalona, implementacja w toku):**
+  `stworzPostac4K(dna: number, o: { lod: 0 | 1 | 2 | 3; rola?: RolaOsoby; ubior?: UbiorOsoby; stroj?: OpcjeStroju }): Postac4K`
+  — LOD0 pełny model (zbliżenia), LOD1 ten sam szkielet z uproszczoną siatką (środek boiska/trybuny bliskie), LOD2 siatka
+  skórowana ~3 tys. trójkątów (trybuny dalsze), LOD3 impostor renderowany Z TEGO SAMEGO modelu (atlas póz) — nigdy prostopadłościany.
+* **Trybuna (sesja 7 buduje trybuny, sesja 5 wypełnia miejsca):**
+  `wypelnijTrybune(miejsca: { poz: Vec3; kier: number; sektor: string }[], dnaLista: number[], o: { lod?: "auto"; gest?: GestKibica; klub?: string }): TlumHandle`
+  — instancjonowanie na GPU wg LOD z odległości kamery; gesty: `klaszcze | skacze | szalik | siedzi | stoi`; ubiór z barw klubu
+  (rejestr ludzi — agent „ludzie” daje DNA i miejsca). `TlumHandle.ustawGest(sektor, gest)`, `.usun()`.
+* **Wymiary stroju na nowym ciele (jedna definicja, sesja 5):** `krojStroju.KROJ_SPODENEK` (brzeg 0,67 m), `RZEPKA_Y`,
+  `kompletMeczowy/getry.WYSOKOSC_GETRA` (siatka getra 0,506 m; do kolana 0,53; nad kolano 0,62–0,64 — ≥ 3 cm pod spodenkami;
+  zrolowane 0,36–0,47), lamówka rękawa `bielizna3d.BRZEG_REKAWA` (dopasowana do siatki 4K).

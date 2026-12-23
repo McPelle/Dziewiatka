@@ -23,8 +23,9 @@ MIEDNICA_Y = 1.0290  # wysokość stawu biodrowego starego modelu (klipy przesuw
 
 # grubość warstw [m] — strój leży NA ciele, skóra pod nim jest usuwana (bez przenikania), z zakładką przy brzegach
 # głębokość podwinięcia obrąbka [m] (od brzegu powłoki w stronę skóry)
-OBRABEK = {"Koszulka": 0.006, "Spodenki": 0.008, "Getry": 0.0015}
-BRZEG_SPODENEK = 0.705  # = krojStroju.KROJ_SPODENEK.brzeg (spodenki meczowe UEFA/FIFA/PZPN 2020+: ~dłoń nad kolanem)
+OBRABEK = {"Koszulka": 0.006, "Spodenki": 0.0058, "Getry": 0.0015}
+BRZEG_SPODENEK = 0.67  # = krojStroju.KROJ_SPODENEK.brzeg — ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11)
+CIECIE_SPODENEK = BRZEG_SPODENEK + 0.006  # cięcie tkaniny: podwinięty obrąbek kończy się dokładnie na BRZEG_SPODENEK
 OFF = {"Koszulka": 0.0105, "Spodenki": 0.0085, "Buty": 0.0045, "Getry": 0.006, "Skarpety": 0.0045, "Wlosy": 0.016}
 
 
@@ -306,8 +307,9 @@ def but_loft(Vs, A, B, Sk=None, NT=64, NK=NK_PROFIL):
     Wm_p, Wb_p = zakres(0.06, 0.22, 0.04)  # pięta
     # obrys w planie (ułamek szerokości): pięta wąska i okrągła, najszerzej w śródstopiu, nosek migdałowy (duży palec dłuższy)
     fp = np.array([0.0, 0.03, 0.08, 0.2, 0.32, 0.45, 0.58, 0.7, 0.8, 0.88, 0.94, 0.98, 1.0])
-    pm = np.array([0.25, 0.62, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 0.96, 0.84, 0.64, 0.38, 0.05])
-    pb = np.array([0.25, 0.62, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.72, 0.5, 0.26, 0.05])
+    el = lambda f0, f: np.sqrt(np.clip(1 - ((np.clip(f, f0, 1) - f0) / (1 - f0)) ** 2, 0.06, 1))  # nosek: łuk elipsy (zaokrąglony, nie szpic)
+    pm = np.array([0.25, 0.62, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]) * el(0.79, fp)
+    pb = np.array([0.25, 0.62, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 0.97, 0.97, 0.97, 0.97, 0.97]) * el(0.75, fp)
     def szer(f, Wp_, Wb_, Wpp, Wbp):
         g = np.clip((f - 0.2) / 0.45, 0, 1); g = g * g * (3 - 2 * g)
         return (Wpp + (Wp_ - Wpp) * g) * np.interp(f, fp, pm), (Wbp + (Wb_ - Wbp) * g) * np.interp(f, fp, pb)
@@ -709,10 +711,11 @@ def main():
     T, TU = tnij(T, TU, w("reka"), pole_kosci("upperarm", "lowerarm"), 0.52)
     for zz in (("tulow", "glowa", "reka"),): T, TU = tnij(T, TU, w(*zz), f_szyja, 0.0)
     for L in (0.975, 1.045): T, TU = tnij(T, TU, w("tulow", "noga"), f_y, L)
-    # nogawka: współczesny krój (krojStroju 2.1.11 / bielizna3d: prosty brzeg na BRZEG_SPODENEK = 0,705 m, ~2/3 uda zakryte);
+    # nogawka: współczesny krój (krojStroju / bielizna3d: prosty brzeg na BRZEG_SPODENEK = 0,67 m, ~9 cm nad rzepką);
     # pas skóry pod lajkry (malowane shaderem bielizny od brzegu nogawki w dół) do 0,62 m
-    for L in (BRZEG_SPODENEK, 0.62): T, TU = tnij(T, TU, w("noga", "tulow"), f_y, L)
-    for L in (0.07, 0.78, 0.93): T, TU = tnij(T, TU, w("noga"), pole_kosci("calf", "foot"), L)
+    for L in (CIECIE_SPODENEK, 0.62): T, TU = tnij(T, TU, w("noga", "tulow"), f_y, L)
+    t_getr = 0.07  # górna krawędź siatki getra tuż pod rzepką (wyżej — getr malowany na skórze: WYSOKOSC_GETRA, ubior3d)
+    for L in (t_getr, 0.78, 0.93): T, TU = tnij(T, TU, w("noga"), pole_kosci("calf", "foot"), L)
     T, TU = tnij(T, TU, w("noga"), f_y, 0.045)  # dół skarpety na stopie (w bucie) — równy brzeg
     T, TU = tnij(T, TU, w("glowa", "tulow"), f_wlosy, 0.0)
     W, Vg = sw[0], sw[1]
@@ -736,14 +739,14 @@ def main():
             if szyja: r = "Skora"
             elif c[1] > 1.045: r = "Koszulka"
             elif c[1] > 0.975: r = "KS"
-            else: r = "Spodenki" if c[1] > BRZEG_SPODENEK else "Lajkry"
+            else: r = "Spodenki" if c[1] > CIECIE_SPODENEK else "Lajkry"
         else:  # noga
             tt = tc(c, "thigh", "calf", s_); t2 = tc(c, "calf", "foot", s_)
             if c[1] > 1.045: r = "Koszulka"
             elif c[1] > 0.975: r = "KS"
-            elif c[1] > BRZEG_SPODENEK: r = "Spodenki"
+            elif c[1] > CIECIE_SPODENEK: r = "Spodenki"
             elif c[1] > 0.62: r = "Lajkry"
-            elif t2 < 0.07: r = "Skora"
+            elif t2 < t_getr: r = "Skora"
             elif t2 < 0.78: r = "Getry"
             elif t2 < 0.93: r = "Skarpety"
             else: r = "Buty" if c[1] < 0.045 else "Skarpety"  # skarpeta antypoślizgowa na stopie — wchodzi do buta
@@ -832,6 +835,9 @@ def main():
     # zakładka koszulki na spodenkach: spodenki pod koszulką tuż przy skórze (nigdy nie przebijają koszulki)
     mKS = wierzch(["KS"])
     Ps[mKS] = Vg[mKS] + Nall[mKS] * 0.003
+    # nogawka nigdy bliżej skóry niż 3 mm (strażnik parytetu: zapas ≥ 2 mm wokół uda) — po mostkowaniu i wygładzeniu
+    mSpW = wierzch(["Spodenki"]) & ~mKS; dS = np.einsum("ij,ij->i", Ps - Vg, Nall); zS = mSpW & (dS < 0.003)
+    Ps[zS] += Nall[zS] * (0.003 - dS[zS])[:, None]
     Pg = Vg + Nall * OFF["Getry"]
     # but: cholewka bez palców (mocne wygładzenie stopy), podeszwa płaska — kształt końcowy nadaje korki3d (przebudujButy)
     mB = wierzch(["Buty"])

@@ -2370,13 +2370,13 @@ async function sekcja2111Rytualy() {
       `getry: trzy różne wysokości — zrolowane ${mn(wys.zrolowane).toFixed(3)}–${mx(wys.zrolowane).toFixed(3)}, do kolana (tuż pod rzepką) ${mn(wys.doKolana).toFixed(3)}, nad kolano ${mn(wys.nadKolano).toFixed(3)}–${mx(wys.nadKolano).toFixed(3)} m (≥ 3 cm pod spodenkami ${BZ.BRZEG_SPODENEK})`);
     ok(!/nogi\.nagolennik \?\? "#111111"/.test(czytaj("src/ui/StrojSvg.tsx")), "grafika 2D stroju: zrolowany getr bez wystającego ochraniacza i paska");
     // spodenki: współczesny krój, prosty brzeg, jedno źródło geometrii w obu ładowaniach modelu
-    ok(KR.ZAKRYCIE_UDA >= 0.6 && KR.ZAKRYCIE_UDA <= 0.72 && BZ.BRZEG_SPODENEK === KR.KROJ_SPODENEK.brzeg && BZ.CIECIE_LAJKR.udo === BZ.BRZEG_SPODENEK,
-      `spodenki: zakrywają ${Math.round(KR.ZAKRYCIE_UDA * 100)}% uda (współczesny krój 60–72%), dół ${KR.KROJ_SPODENEK.brzeg} m — ta sama stała w bieliźnie i lajkrach`);
+    ok(KR.KROJ_SPODENEK.brzeg - KR.RZEPKA_Y >= 0.06 && KR.KROJ_SPODENEK.brzeg - KR.RZEPKA_Y <= 0.12 && BZ.BRZEG_SPODENEK === KR.KROJ_SPODENEK.brzeg && BZ.CIECIE_LAJKR.udo === BZ.BRZEG_SPODENEK,
+      `spodenki: dół ${Math.round((KR.KROJ_SPODENEK.brzeg - KR.RZEPKA_Y) * 100)} cm nad środkiem rzepki (ujęcia wzorcowe K11: 6–12 cm; zakrywają ${Math.round(KR.ZAKRYCIE_UDA * 100)}% uda), dół ${KR.KROJ_SPODENEK.brzeg} m — ta sama stała w bieliźnie i lajkrach`);
     const glb = (await import("../../src/ui/three/modelPilkarza")).PILKARZ_GLB;
     const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), js = JSON.parse(b.subarray(20, 20 + L).toString("utf8")), bin = b.subarray(20 + L + 8);
     const czesc: Record<string, [number, number, number][]> = {};
     for (const pr of js.meshes[0].primitives) { const a = js.accessors[pr.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), nm = js.materials[pr.material].name;
-      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki") KR.krojSpodenekPunkt(v); l.push([v.x, v.y, v.z]); } }
+      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki" && !pr.extras?.kroj2111) KR.krojSpodenekPunkt(v); l.push([v.x, v.y, v.z]); } }
     const sp = czesc.Spodenki, dolY = Math.min(...sp.map((v) => v[1])), hem = sp.filter((v) => v[1] < dolY + 0.012).map((v) => v[1]);
     // ciało pod spodenkami (skóra uda + pas „Lajkry”) w 24 kierunkach wokół osi uda — nigdzie nie przebija nogawki
     let najm = 1;

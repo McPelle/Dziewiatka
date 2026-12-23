@@ -49,3 +49,38 @@ zwykły i masywny zawodnik). Podgląd bez gry: jednolite kolory stroju (tylko ko
 
 **Testy**: `npx tsc --noEmit -p .` czysto; `parytet-trybow --tylko 160-162` + 29,50,54,64,76,79,83 zielone; `jakosc4k/tester.ts` — 46/46.
 Rozmiar: `modelPilkarza.ts` 5,2 MB (base64; GLB 3,9 MB z kwantyzacją KHR_mesh_quantization).
+
+
+## Etap E1 — korki v2.1 i wymiary stroju na nowym ciele (23.12)
+
+**Zgodność z WSPOLNE_ZASADY:** odstępstwa: ① K11 getry — decyzja gracza 2.1.11 („do kolana tuż pod rzepką”, 0,53 m) różni się od
+pomiaru z filmów (8–14 cm pod rzepką) — zostawiona decyzja gracza, konflikt zgłoszony sesji głównej; ② zdjęcia referencyjne korków —
+Wikimedia 429 (bez obchodzenia), kształt wg typowych proporcji FG; ③ mechanizm dopasowania stroju — strażnik 12 póz jeszcze nie zbudowany.
+
+| Decyzja | Status |
+|---|---|
+| D1 4K | dotyczy — w toku: geometria gęsta; tekstury skóry 4K = E2 |
+| D2 postać od zera | dotyczy — zgodne (MakeHuman CC0, nowe ciało, twarz, oczy) |
+| D3 wzorzec Gra B | dotyczy — mierzone K1–K15 (poniżej) |
+| D4 silnik | nie dotyczy (sesja 4) — szkielet i klipy bez zmian |
+| D5 zero kanciastości | dotyczy — poprawione: płyta podeszwy 72 przekroje (było 18), nosek łukiem; do poprawy: przód kołnierza dzianinowego |
+| D6 iPhone/WebGPU | dotyczy — haki WebGL+TSL; budżet LOD = E6 |
+| D7 darmowe narzędzia | dotyczy — zgodne (MPFB/MakeHuman CC0, numpy, gltf-transform); Blender/basisu — E2 |
+| D8 stroje | dotyczy — korki prawdziwe (cholewka, sznurówki, język, kołki), lajkry ≤ spodenki, jedna definicja wymiarów (krojStroju/WYSOKOSC_GETRA) |
+| D9 unikalność | dotyczy — zgodne (test 160/161) |
+| D10–D11 | nie dotyczy |
+| D12 przepisy/źródła | dotyczy — dobór podeszwy wg warunków (test 163); źródła w README |
+| D13 jeden organizm | dotyczy — zgodne (test 162, pełny parytet zielony) |
+| D14 | nie dotyczy |
+| D15/D16 zrzuty przed pokazaniem | dotyczy — zbliżenia korków wysłane sesji głównej do porównania |
+
+**K1–K15 (FILMY_ANALIZA §10.10):** K2 głowa:wzrost ≈ 1:8,1 (oko–korona 0,116 m ×2; cel 7,6–8,0 — lekko za mała głowa, do E3);
+K4 kontur — siatka gęsta, bez załamań na sylwetce głowy/barku (kontrola wzrokowa); K11 spodenki — **poprawione**: dół 0,67 m
+= 9 cm nad środkiem rzepki (było 12,5 cm), getr „do kolana” 4,8 cm pod rzepką (decyzja gracza, poza progiem K11 — zgłoszone);
+K5–K10, K12–K15 — E2/E3 (skóra 4K, oczy z wilgotną krawędzią, zęby, mimika w czasie, oddech) — jeszcze nie spełnione.
+
+**Zmiany:** spodenki dłuższe (KROJ_SPODENEK.brzeg 0,67; obrąbek kończy się dokładnie na brzegu; nogawka ≥ 3 mm od skóry —
+zapas 2,5 mm w teście), getr „nad kolano” 0,62–0,64 m (≥ 3 cm pod spodenkami), lamówka rękawa dopasowana do siatki 4K
+(BRZEG_REKAWA: −1…5 mm → 0,5…2,8 mm), test spodenek respektuje `kroj2111`; korki: nosek łukiem elipsy, gładka płyta podeszwy.
+**Zrzuty:** `e1_korki2_{gora,podeszwa_FG,podeszwa_SG,przod34,zawodnik_stoi}_po.jpg`, `e1_k11_spodenki_getry_po.jpg`.
+**Znalezione u innych:** brak nowych.
