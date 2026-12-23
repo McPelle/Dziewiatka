@@ -68,7 +68,29 @@ Zasada tempa:
 - sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
 - przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
 
-**Luka:** rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+**Bieg wg pozycji** (`scripts/mecz3d-ai/pozycje.ts`, 6 meczów). Porównanie: bieg > 14,4 km/h na 90 min wobec Bradley i in. 2009 (*J Sports Sci* 27: 159–168, Premier League, 28 meczów, 370 zawodników).
+
+| Pozycja | Przed | Po | Bradley 2009 |
+|---|---|---|---|
+| boczni pomocnicy / skrzydłowi | 4156 m (×1,12) | 3136 m (×1,19) | 3138 m (×1,23) |
+| środkowi pomocnicy | 4224 m (×1,14) | 3125 m (×1,19) | 2825 m (×1,11) |
+| boczni obrońcy / wahadłowi | 3478 m (×0,94) | 2538 m (×0,97) | 2605 m (×1,02) |
+| napastnicy | 3538 m (×0,96) | 2386 m (×0,91) | 2341 m (×0,92) |
+| środkowi obrońcy | 3076 m (×0,83) | 1939 m (×0,74) | 1834 m (×0,72) |
+
+Co zmieniłem:
+- tempo dojścia 1,5–6 m i 6–15 m: nachylenia 0,35 / 0,1 → 0,3 / 0,07;
+- mnożnik tempa pozycji: środkowi obrońcy 0,979, boczni obrońcy 1,02, boczni pomocnicy i skrzydłowi 1,018, środkowi pomocnicy 0,985, napastnicy 0,997.
+
+Obie wartości to MODEL, z przeglądu 8 wariantów.
+
+Laboratorium sesji 4, 40 meczów:
+- dystans 9,82 km (norma 10,43 ± 1);
+- > 20 km/h 713 m (norma 900 ± 300);
+- sprinty 43,5 (norma 48 ± 16);
+- celność 82,3%, gole 3,02.
+
+Wolniejsze dojście kolegów podniosło bazowy udział długich podań bramkarza do 51%. Premia rozegrania zależy więc teraz od stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01. Wynik: 50,6% (norma 47 ± 5).
 
 ## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
 
@@ -78,7 +100,7 @@ Zasada tempa:
 | długość × szerokość w obronie | 34,0 × 40,9 m | 32 × 40 m | MODEL (luka w danych) |
 | linia obrony w obronie, piłka w środkowej tercji | 35,0 m od własnej bramki | 38 m, ≤ 12 m za piłką | średni blok ~35–45 m (the-footballanalyst.com, „Defensive Line Height”, nierecenzowane) |
 | piłka przed linią obrony (cała faza obrony) | 12,6 m | 12 m | MODEL |
-| podania bramkarza ≥ 32 m | 34% → 45,1% (lab 40 meczów, bez stałej rdzenia `DLUGIE_BRAMKARZA`) | premia 0,026 (MODEL), styl: krótkie ×0,5, długie / bezpośrednie ×1,6 | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24); norma laboratorium sesji 4: 47 ± 5 |
+| podania bramkarza ≥ 32 m | 34% → 45,1% → 50,6% po kalibracji biegu wg pozycji (lab 40 meczów, bez stałej rdzenia `DLUGIE_BRAMKARZA`) | premia wg stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01 (MODEL) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24); norma laboratorium sesji 4: 47 ± 5 |
 
 Kształt mieści się w danych i w zamiarze API. Od e4b8bb7b8 rdzeń sesji 4 wykonuje decyzję nosiciela piłki w podaniach przejściowych.
 
@@ -121,9 +143,30 @@ Linia obrony stosuje zasadę „piłka kryta — wychodzimy, piłka wolna — co
 
 Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 10,53 km, > 20 km/h 850 m, sprinty 51,6. Kształt bez zmian: linia 34,9 m przy piłce w środkowej tercji. Liczbę spalonych (3,3 na mecz) ustala szybki silnik, a nie ustawienie w 3D.
 
+## Podaj i biegnij (1-2)
+
+Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce: 8 m przed odbiorcę i 6 m w bok od jego linii, najdalej do linii spalonego. Ustawia się pod podanie zwrotne (szybki bieg 0,8 vMax, akcja `wybieg`). Wielkości to MODEL. Lab sesji 4 z polem `od` (40 meczów): 9,93 km, > 20 km/h 856 m, sprinty 48,7, najwyższa prędkość 34,9 km/h — w normie (przy pełnym sprincie: 38,5 km/h, ponad 37,6).
+
+Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
+
+## Trzeci zawodnik
+
+Przy podaniu do przodu w locie (odbiorca co najmniej 8 m przed podającym) jeden zawodnik z drugiej linii wybiega za odbiorcę pod zgranie i podanie prostopadłe. To ten, który jest najbliżej połowy drogi podający–odbiorca. Wybiega 10 m przed odbiorcę i 9 m w bok, najdalej do linii spalonego, z prędkością 0,8 vMax. Wymaga `wLocie.od`. Wielkości to MODEL.
+
+Lab sesji 4 (40 meczów): 9,98 km, > 20 km/h 925 m, sprinty 51,8, najwyższa prędkość 37,2 km/h, spalone 3,3 — w normie. Parytet 192 44/44.
+
 ## Kariera zawodnika — koledzy reagują na zawodnika gracza
 
 Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
+
+## Bramkarz: technika wprowadzenia
+
+Bramkarz z piłką w polu karnym dostaje pole `technika` przy podaniu:
+- `wyrzutDolny` poniżej 15 m (po ziemi);
+- `wyrzut` na 15–30 m;
+- `wykop` od 30 m.
+
+Rzut od bramki to zawsze kopnięcie z ziemi (Przepis 16), bez techniki. Klipy studia sesji 4: `bramkarzWyrzutDolny`, `bramkarzWyrzut`, `bramkarzWykop`. Progi to MODEL (brak publicznych danych o udziale wyrzutów). Parytet 191.
 
 ## Bramkarz: sam na sam i wyjścia
 

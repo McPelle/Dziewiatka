@@ -21,9 +21,14 @@ const KOSZT_STRZALU = 0.009;
 const OKNO_PRZEJSCIA = 5, PROG_SPRINTU = 35, NACH = 0.04;
 /** Dojście na pozycję przy stałym fragmencie: najwyżej 5 m/s (18 km/h, poniżej progu 19,8 km/h szybkiego biegu) — MODEL. */
 const TEMPO_SFG = 5;
+/** Tempo dojścia bez zadania pilnego: nachylenie 1,5–6 m i 6–15 m (MODEL; kalibracja biegu > 14,4 km/h do Bradley i in. 2009:
+ *  średnio 2549 m na zawodnika z pola — przegląd 0,35/0,1 → 3,9 km, 0,3/0,07 → 2,7 km). */
+const T_SR: [number, number] = [0.3, 0.07];
+/** Mnożnik tempa pozycji (MODEL; proporcje Bradley i in. 2009 — przegląd skal 0 / 0,3 / 0,5 / 1 na odgrywaczu sesji 4). */
+const WSP_POZYCJI: Partial<Record<string, number>> = { SO: 0.979, LO: 1.02, PO: 1.02, LWA: 1.02, PWA: 1.02, LP: 1.018, PP: 1.018, LS: 1.018, PS: 1.018, DP: 0.985, SP: 0.985, OP: 0.985, NAP: 0.997, DN: 0.997 };
 /** Premia użyteczności długiego podania bramkarza do przodu (MODEL, kalibracja na odgrywaczu sesji 4 do 47% podań ≥ 32 m — Opta Analyst, PL 2024/25:
  *  przegląd 0 / 0,01 / 0,015 / 0,02 / 0,025 / 0,04 → 39 / 40 / 44 / 46 / 48 / 57% w laboratorium kształtu; 0,022 → 42,5% w laboratorium 40 meczów). */
-const PREMIA_DLUGIE_BR = 0.026;
+const PREMIA_DLUGIE_BR = 0.03, BAZA_DLUGIE_BR = -0.01;
 interface Pamiec { przydz: Map<string, ReturnType<typeof przydzielSloty>>; plan: Map<string, PlanZespolu> }
 const PAM = new WeakMap<StanGry, Pamiec>();
 const pam = (s: StanGry): Pamiec => { let p = PAM.get(s); if (!p) { p = { przydz: new Map(), plan: new Map() }; PAM.set(s, p); } return p; };
@@ -50,7 +55,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     let przydz = P.przydz.get(kl); if (!przydz && !m.dyscyplina) { przydz = przydzielSloty(s, ids, d.formacja, false); P.przydz.set(kl, przydz); }
     let plan = P.plan.get(`${kl}|${rywal.d.klubId}`); if (!plan) { plan = planZespolu(s, d.klubId, g.map((x) => x.z).filter(Boolean) as Zawodnik[], rywal.g.map((x) => x.z).filter(Boolean) as Zawodnik[]); P.plan.set(`${kl}|${rywal.d.klubId}`, plan); }
     const sfg: StalyFragment | undefined = m.przepis && m.przepis.rodzaj !== "wznowienie"
-      ? (() => { const mp = doDruzyny(m.przepis!.miejsce, d.kier, dl, sz); return { rodzaj: (m.przepis!.rodzaj === "dfksaf" && !m.dyscyplina ? "wolny" : m.przepis!.rodzaj) as StalyFragment["rodzaj"], atakujemy: m.przepis!.sd === sd, miejsce: { x: mp[0], y: mp[1] } }; })() : undefined;
+      ? (() => { const mp = doDruzyny(m.przepis!.miejsce, d.kier, dl, sz); return { rodzaj: (m.przepis!.rodzaj === "dfksaf" && !m.dyscyplina ? "wolny" : m.przepis!.rodzaj) as StalyFragment["rodzaj"], atakujemy: m.przepis!.sd === sd, miejsce: { x: mp[0], y: mp[1] }, ...(m.przepis!.krotko != null ? { krotko: m.przepis!.krotko } : {}) }; })() : undefined;
     const wz = oni && !sfg && !m.dyscyplina ? wyzwalaczPressingu(m, d.kier, rywalG, pil, B) : undefined;
     const it: IntencjaZespolu3D = m.dyscyplina ? intencjaHali(m.dyscyplina, d, g.map((x) => ({ id: x.id, p: x.p, bramkarz: x.z?.poz === "BR" })), faza, pil, B, mamy && m.lotnyBramkarz === sd, sfg) : intencjaTaktyczna3D(s, { klubId: d.klubId, rywalId: rywal.d.klubId, naBoisku: ids, naBoiskuRywala: rywal.g.map((x) => x.id), formacja: d.formacja, nastawienie: d.nastawienie, pilka: { x: pil[0], y: pil[1] }, faza: sfg ? "sfg" : faza === "sfg" ? "obrona" : faza, sfg, boisko: B, wyzwalacz: wz }, plan, przydz!);
     const tr = parametryTrudnosci(m.graczSd != null && m.graczSd !== sd ? s.trudnosc : "sredni");
@@ -75,10 +80,14 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // laboratorium: dystans zawodnika z pola ~10,4 km, > 20 km/h ~900 m, ~48 sprintów > 25 km/h. Zasada: marsz i trucht przy korekcie
     // pozycji, bieg przy dłuższym dojściu (poniżej 20 km/h), szybki bieg dopiero przy dużej stracie, sprint tylko przy zadaniu pilnym
     // (pressing, podłączenie, faul, odbiór podania w locie). Przy celu < 1,5 m — mikroruch (cel drga ±2 m co 2,5 s), nie stanie w miejscu.
+    // współczynnik pozycji (bez zadania pilnego): proporcje biegu > 14,4 km/h wg Bradley i in. 2009 (J Sports Sci 27) — boczni pomocnicy
+    // ×1,23, środkowi ×1,11, boczni obrońcy ×1,02, napastnicy ×0,92, środkowi obrońcy ×0,72 średniej; mnożniki tempa — MODEL kalibracji
+    const wspPoz = new Map((przydz ?? []).filter((r) => r.id).map((r) => [r.id!, WSP_POZYCJI[r.slot] ?? 1]));
     const tempo = (x: Gracz, c: V2, pilne = false) => {
       const dd = odl(x.p, c), vm = vMax(x.z, x.kond);
       if (pilne) return dd < 3 ? Math.min(vm, 3 + dd) : vm;
-      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.95, 4.8 + (dd - 15) * NACH);
+      const w = wspPoz.get(x.id) ?? 1;
+      return w * (dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * T_SR[0] : dd < 15 ? 1.8 + 6 * T_SR[0] + (dd - 6) * T_SR[1] : Math.min(vm * 0.95 / w, 1.8 + 6 * T_SR[0] + 9 * T_SR[1] + (dd - 15) * NACH));
     };
     const mikro = (x: Gracz, c: V2): V2 => { const o = Math.floor(m.t / 2.5); return [c[0] + (h01(`${m.ziarno}|${x.id}|mx|${o}`) - 0.5) * 4, c[1] + (h01(`${m.ziarno}|${x.id}|mz|${o}`) - 0.5) * 4]; };
     const naciskNa = (p: V2) => Math.max(0, ...R.map((r) => 1 - zakres((odl(r, p) - 1) / 4, 0, 1))); // 0–1: rywal w promieniu ~5 m
@@ -95,12 +104,18 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // kariera zawodnika / mecz grany: koledzy reagują na zawodnika gracza — trzymają ≥ 6 m od niego (nie zabierają mu miejsca), a gdy
     // ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji (wybiegający „woła” biegiem) — MODEL (po pętli zawodników).
     const ster = g.find((x) => x.ster);
+    // trzeci zawodnik: podanie do przodu w locie (do kolegi przed podającym) — z drugiej linii najbliższy połowie drogi podający–odbiorca
+    // (za odbiorcą w osi boiska, nie bramkarz) wybiega za odbiorcę pod zgranie i podanie prostopadłe — MODEL
+    const lot3 = mamy ? m.pilka.wLocie : undefined;
+    const trzeci = (() => { if (!lot3?.odbiorca || !lot3.od) return undefined; const od = g.find((y) => y.id === lot3.od), odb = g.find((y) => y.id === lot3.odbiorca);
+      if (!od || !odb || odb.p[0] < od.p[0] + 8 || odb.p[0] > dl - 14) return undefined; const sr: V2 = [(od.p[0] + odb.p[0]) / 2, (od.p[1] + odb.p[1]) / 2];
+      return g.filter((y) => y.id !== od.id && y.id !== odb.id && y.z?.poz !== "BR" && !y.ster && y.p[0] < odb.p[0] - 2 && y.p[0] > od.p[0] - 10).sort((a, b) => odl(a.p, sr) - odl(b.p, sr) || (a.id < b.id ? -1 : 1))[0]?.id; })();
     const wsparcie = mamy && nosiciel ? g.filter((x) => x.id !== nosiciel.id && x.z?.poz !== "BR").sort((a, b) => odl(a.p, nosiciel.p) - odl(b.p, nosiciel.p) || (a.id < b.id ? -1 : 1)).slice(0, 2).map((x) => x.id) : [];
     for (const x of g) {
       if (x.ster || x.id === zPilka) continue;
       const ci = cel.get(x.id); if (!ci) continue;
       let c: V2 = [ci.cel.x, ci.cel.y]; let zad: ZadanieAI = ci.zadanie === "pressing" ? "pressing" : ci.zadanie === "kryje" ? "kryje" : ci.zadanie === "bramka" ? "bramka" : sfg ? "sfg" : "pozycja";
-      let akcja: IntencjaZawodnika["akcja"] | undefined; let pilne = false;
+      let akcja: IntencjaZawodnika["akcja"] | undefined; let pilne = false; let vStala: number | undefined;
       // odbiorca podania w locie — biegnie w punkt przyjęcia
       if (m.pilka.wLocie?.odbiorca === x.id) {
         const tt = m.pilka.wLocie.czas ?? 0.8;
@@ -116,6 +131,14 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         // wybieg za linię obrony: instrukcja „za plecy”, rola wysunięta lub napastnik przy wolnej przestrzeni — w linii spalonego, póki piłka u nosiciela
         const zaPlecy = ci.instrukcje.includes("zaPlecy") || (x.z?.poz === "NAP" && liniaSp < dl - 20);
         if (zaPlecy && nosiciel && pil[0] > dl * 0.3) { c = [Math.min(liniaSp - 0.6, c[0] + 6), c[1]]; zad = "wybieg"; akcja = { typ: "wybieg", cel: doRdzenia([liniaSp + 10, c[1]]) }; }
+        // podaj i biegnij (1-2): podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce za odbiorcą — 8 m przed nim,
+        // 6 m w bok od jego linii, w linii spalonego — pod podanie zwrotne (MODEL); wymaga `wLocie.od` z rdzenia
+        const lot = m.pilka.wLocie;
+        if (lot?.od === x.id && lot.odbiorca && lot.odbiorca !== x.id) { const odb = g.find((y) => y.id === lot.odbiorca);
+          if (odb && odb.p[0] > x.p[0] - 5 && odb.p[0] < dl - 12) { c = [Math.min(liniaSp - 0.6, odb.p[0] + 8), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -6 : 6), 3, sz - 3)]; zad = "wybieg"; vStala = vMax(x.z, x.kond) * 0.8; akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 12), c[1]]) }; } } // szybki bieg, nie sprint maksymalny (MODEL)
+        if (x.id === trzeci && lot3?.odbiorca) { const odb = g.find((y) => y.id === lot3.odbiorca)!;
+          c = [Math.min(liniaSp - 0.6, odb.p[0] + 10), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -9 : 9), 3, sz - 3)]; zad = "wybieg"; vStala = vMax(x.z, x.kond) * 0.8;
+          akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 14), c[1]]) }; }
         // zakładka bocznego obrońcy (instrukcja „podłączaj”) przy piłce u skrzydłowego na tej samej stronie
         if (ci.instrukcje.includes("podlaczaj") && nosiciel && Math.abs(nosiciel.p[1] - x.p[1]) < 15 && nosiciel.p[0] > x.p[0]) { c = [nosiciel.p[0] + 7, x.p[1] < sz / 2 ? 4 : sz - 4]; zad = "naklad"; pilne = true; }
         if (ci.instrukcje.includes("trzymajSzerokosc")) { c = [c[0], x.p[1] < sz / 2 ? 3 : sz - 3]; zad = "szerokosc"; }
@@ -139,7 +162,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       if (!pilne && zad !== "bramka" && ((faza === "przejscieDoAtaku" && c[0] - x.p[0] > PROG_SPRINTU) || (faza === "przejscieDoObrony" && x.p[0] - c[0] > PROG_SPRINTU && x.p[0] > pil[0]))) pilne = true;
       if (ster && (zad === "pozycja" || zad === "wsparcie") && odl(c, ster.p) < 6) { const dd = Math.max(0.1, odl(c, ster.p)); c = [ster.p[0] + (c[0] - ster.p[0]) / dd * 6, zakres(ster.p[1] + (c[1] - ster.p[1]) / dd * 6, 1, sz - 1)]; }
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
-      dodaj(x, c, tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
+      dodaj(x, c, vStala ?? tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }
     if (mamy && nosiciel?.ster) {
       const nn = naciskNa(nosiciel.p); let best: IntencjaZawodnika | undefined, bv = 0;
@@ -186,6 +209,12 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   // bramkarz przy podaniu „ktokolwiek” (podanie przejściowe rdzenia, kto = „?”): sam wybiera sposób wprowadzenia — rdzeń i tak doprowadza
   // piłkę do odbiorcy z sekwencji silnika (jeden organizm); wskazany wykonawca (kto) — zawsze wymóg
   const jestBR = x.z?.poz === "BR";
+  // bramkarz w polu karnym (poza rzutem od bramki — ten zawsze kopnięciem z ziemi, Przepis 16): wprowadzenie ręką na bliżej, wykop dalej
+  // (progi 15 / 30 m — MODEL; brak publicznych danych o udziale wyrzutów)
+  const techBR = (a: AkcjaZPilka): AkcjaZPilka => {
+    if (!jestBR || (a.typ !== "podanie" && a.typ !== "prostopadle") || x.p[0] >= GE.poleGl || m.przepis) return a;
+    const d = odl(a.cel, x.p); return { ...a, technika: d < 15 ? "wyrzutDolny" : d < 30 ? "wyrzut" : "wykop", ...(d < 15 ? { tor: "ziemia" as const } : {}) };
+  };
   const wm = k.wymog && (k.wymog.kto === x.id || (!k.wymog.kto && !(jestBR && k.wymog.typ === "podanie"))) ? k.wymog : undefined;
   if (wm?.typ === "strzal" || wm?.typ === "gol") {
     const xg = xgStrzalu(x.z, x.p, dl, sz, R, false, GE);
@@ -201,7 +230,7 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   }
   if (wm?.typ === "podanie" && wm.doKogo) {
     const o = g.find((y) => y.id === wm.doKogo);
-    if (o) { const p = szansaPodania(x.z, o.z, x.p, o.p, R, nacisk); return { typ: odl(x.p, o.p) > 30 ? "podanie" : "podanie", cel: o.p, doKogo: o.id, sila: zakres(odl(x.p, o.p) / 45, 0.2, 1), tor: odl(x.p, o.p) > 30 ? "gora" : "ziemia", p, uzytecznosc: p }; }
+    if (o) { const p = szansaPodania(x.z, o.z, x.p, o.p, R, nacisk); return techBR({ typ: "podanie", cel: o.p, doKogo: o.id, sila: zakres(odl(x.p, o.p) / 45, 0.2, 1), tor: odl(x.p, o.p) > 30 ? "gora" : "ziemia", p, uzytecznosc: p }); }
   }
   // podania i prostopadłe
   for (const o of g) {
@@ -213,7 +242,7 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
     // podanie do przodu, krótkie — bezpieczne krótkie (MODEL małych premii)
     const styl = it.rozegranie === "dlugie" || it.rozegranie === "bezposrednie" ? (d > 28 && o.p[0] > x.p[0] ? 0.006 : 0) : it.rozegranie === "krotkie" ? (d > 28 ? -0.006 : d < 15 ? 0.002 : 0) : 0;
     // bramkarz: długie wprowadzenie do przodu (≥ 32 m) — premia wg stylu rozegrania (Opta: 47% podań bramkarzy PL 2024/25 ≥ 32 m) — MODEL
-    const brDl = jestBR && gora && o.p[0] > x.p[0] + 25 ? PREMIA_DLUGIE_BR * (it.rozegranie === "krotkie" ? 0.5 : it.rozegranie === "dlugie" || it.rozegranie === "bezposrednie" ? 1.6 : 1) : 0;
+    const brDl = jestBR && gora && o.p[0] > x.p[0] + 25 ? PREMIA_DLUGIE_BR * (it.rozegranie === "krotkie" ? -0.5 : it.rozegranie === "dlugie" || it.rozegranie === "bezposrednie" ? 0.6 : 0) + BAZA_DLUGIE_BR : 0;
     const u = p * wartosc(o.p, dl, sz, GE) - (1 - p) * (strata(o.p) + w0) + styl + brDl + k.szum(`p${o.id}`);
     opcje.push({ typ: "podanie", cel: o.p, doKogo: o.id, sila: zakres(d / 45, 0.2, 1), tor: gora ? (d > 32 ? "gora" : "lob") : "ziemia", p, uzytecznosc: u });
     // prostopadłe: kolega blisko linii spalonego i szybszy — piłka za linię obrony
@@ -258,7 +287,7 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   // strata z wymogu: najbardziej ryzykowna z opcji „do przodu”
   if (wm?.typ === "strata") { const fw = opcje.filter((o) => o.typ === "podanie" || o.typ === "prostopadle" || o.typ === "drybling").sort((a, b) => a.p - b.p)[0]; if (fw) return fw; }
   opcje.sort((a, b) => b.uzytecznosc - a.uzytecznosc || (a.doKogo ?? "").localeCompare(b.doKogo ?? ""));
-  return opcje[0] ?? { typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.9, uzytecznosc: 0 };
+  return techBR(opcje[0] ?? { typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.9, uzytecznosc: 0 });
 }
 
 /** Technika strzału z piłki w powietrzu: przewrotka (plaża — zagranie typowe: FIFA TSG, Beach Soccer World Cup 2024: 245 prób przewrotką,

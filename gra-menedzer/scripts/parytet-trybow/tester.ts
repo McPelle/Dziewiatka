@@ -3700,6 +3700,12 @@ async function sekcja188Api3D() {
   ok(rd.zawodnicy.filter((z) => z.zadanie === "pozycja").every((z) => Math.hypot(z.cel.x, z.cel.y - 68) >= IF.ROZNY_ODLEGLOSC_M - 1e-6), "rożny rywala: obrońca przy chorągiewce ≥ 9,15 m od łuku (Przepis 17.2)");
   const ra = sfg("rozny", true, { x: 105, y: 0 });
   ok(ra.zawodnicy.filter((z) => z.zadanie === "naGlowki").every((z) => tm.pD.sfg.rozne.naGlowki.includes(z.id)), "rożny: na główki idą zawodnicy z planu SFG (edytor / AUTO / AI)");
+  // rozegranie rożnego: udział krótkich jak w Premier League (~18%), deterministycznie z klucza; 3D ustawia opcję krótką, gdy silnik tak zdecyduje
+  { const SF = await import("../../src/engine/taktykaZespolu/sfg"); const pl = tm.pD.sfg;
+    const ud = (kr: boolean) => Array.from({ length: 4000 }, (_, i) => SF.rozegranieRoznego({ ...pl, rozne: { ...pl.rozne, krotko: kr } }, `r${i}`)).filter((x) => x === "krotko").length / 4000;
+    const zK = T3.intencjaTaktyczna3D(m, { klubId: a, rywalId: b, naBoisku: xa, naBoiskuRywala: xb, formacja: "4-3-3", nastawienie: "zrownowazone", pilka: { x: 105, y: 0 }, faza: "sfg", sfg: { rodzaj: "rozny", atakujemy: true, miejsce: { x: 105, y: 0 }, krotko: true } });
+    ok(Math.abs(ud(false) - 0.17) < 0.025 && Math.abs(ud(true) - 0.35) < 0.03 && SF.rozegranieRoznego(pl, "x1") === SF.rozegranieRoznego(pl, "x1") && zK.sfg?.wariant === "krotko" && zK.zawodnicy.some((z) => z.zadanie === "bieg"),
+      `rożny: krótko ${(100 * ud(false)).toFixed(1)}% / plan „krótko” ${(100 * ud(true)).toFixed(1)}% (Premier League 17,7–18,8%, Man City 34,8%); 3D — opcja krótka przy decyzji silnika`); }
   // 5) determinizm i 4 kariery: to samo zapytanie → ten sam wynik; świat zawodnika = świat menedżera
   const z = klonS6(swiatZ6());
   ok(r6(q(m, "atak")) === r6(q(klonS6(m), "atak")) && r6(q(m, "obrona")) === r6(q(z, "obrona")), "deterministycznie i to samo w świecie menedżera i zawodnika (oba silniki — jedno źródło: planZespolu)");
@@ -3919,6 +3925,12 @@ async function sekcja199SedziowieSygnaly() {
   const k1 = przy(20.5, [sp], zKl); 
   ok(!I(k1, "A1")?.gest && I(przy(20.35, [sp], zKl), "S")?.gwizdek != null, "asystent klubowy nie sygnalizuje spalonego — decyduje sam sędzia (Postanowienia PZPN art. 6 pkt 10)");
   ok(SG.stronaSpalonego(30, 1, 68) === "blizsza" && SG.stronaSpalonego(0, 1, 68) === "srodek" && SG.stronaSpalonego(-30, 1, 68) === "dalsza", "chorągiewka przy spalonym: bliższa / środek / dalsza część boiska (grafika IFAB 2a–2c)");
+  // odliczanie 5 s (IFAB 12.3: bramkarz z piłką w rękach — ostatnie 5 z 8 s; 15.2 / 16.2: celowe opóźnianie — gwizdek i 5 s)
+  { const Sg = (o: ReturnType<typeof SD.decyzjeSedziow>) => o.intencje.find((x) => x.id === "S")?.gest;
+    const b4 = Sg(przy(54, [], zEk, { bramkarzZPilka: { od: 50, sd: 0 } })), b2 = Sg(przy(52, [], zEk, { bramkarzZPilka: { od: 50, sd: 0 } })), b9 = Sg(przy(59, [], zEk, { bramkarzZPilka: { od: 50, sd: 0 } }));
+    const op = przy(51.5, [], zEk, { opoznienie: { od: 50, rodzaj: "wrzut" } }), opS = op.intencje.find((x) => x.id === "S");
+    ok(b4?.klip === "sedziaOdliczanie" && b4.licznik === 4 && b2?.klip !== "sedziaOdliczanie" && b9?.klip !== "sedziaOdliczanie" && opS?.gest?.klip === "sedziaOdliczanie" && opS.gest.licznik === 4 && !opS.gest.zastepczy,
+      "odliczanie 5 s uniesioną ręką (klip studia sedziaOdliczanie): bramkarz z piłką w rękach od 3. do 8. s (IFAB 12.3), celowe opóźnianie wrzutu / rzutu od bramki (15.2 / 16.2)"); }
   // wyjście piłki: asystent tylko po swojej stronie
   const autB = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: 34 } as const, autD = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: -34 } as const;
   ok(I(przy(30.5, [autB]), "A1")?.gest?.klip === "asystentWrzut" && !I(przy(30.5, [autD]), "A1")?.gest && I(przy(30.6, [autD]), "S")?.gest?.klip === "sedziaAut", "wrzut: asystent wskazuje kierunek przy swojej linii; po drugiej stronie sygnalizuje sędzia");
@@ -4064,16 +4076,18 @@ async function sekcja191AiZPilka() {
   const faul = AI.decyzjeTicku(m, { ...x.m, wymog: { typ: "faul", kto: x.m.druzyny[1].zawodnicy[3].id, za: 0.5 } });
   ok((faul.find((o) => o.id === x.m.druzyny[1].zawodnicy[3].id)?.akcja as { typ: string })?.typ === "faulTaktyczny", "faul tylko z wymogu silnika — wykonuje go wskazany obrońca");
   // bramkarz z piłką: nie prowadzi i nie drybluje; część wprowadzeń długich (≥ 32 m); wskazany wykonawca podania — zawsze do wskazanego
-  let brPr = 0, brDl = 0, brN = 0, brWym = 0;
+  let brPr = 0, brDl = 0, brN = 0, brWym = 0, brTech = 0;
   for (const q of ms.slice(0, 80)) {
     const br = q.m.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR")!; const ko = q.m.druzyny[0].zawodnicy.find((z) => z.id !== br.id && m.zawodnicy[z.id].poz !== "BR")!.id;
     const mm = { ...q.m, pilka: { ...q.m.pilka, p: [br.p[0], br.p[1], 0] as [number, number, number], wlasciciel: br.id } };
     const a = AI.decyzjeTicku(m, mm).find((o) => o.id === br.id)?.akcja as { typ: string; cel?: [number, number] } | undefined; brN++;
     if (a?.typ === "prowadzenie" || a?.typ === "drybling") brPr++;
     if (a?.cel && Math.hypot(a.cel[0] - br.p[0], a.cel[1] - br.p[1]) >= 32) brDl++;
+    { const at = a as { technika?: string; cel?: [number, number] } | undefined; if (at?.cel) { const dd = Math.hypot(at.cel[0] - br.p[0], at.cel[1] - br.p[1]); if (at.technika === (dd < 15 ? "wyrzutDolny" : dd < 30 ? "wyrzut" : "wykop")) brTech++; } }
     const w = AI.decyzjeTicku(m, { ...mm, wymog: { typ: "podanie", kto: br.id, doKogo: ko, za: 0.3 } }).find((o) => o.id === br.id)?.akcja as { doKogo?: string } | undefined; if (w?.doKogo === ko) brWym++;
   }
   ok(brPr === 0 && brDl > 0 && brDl < brN && brWym === brN, `bramkarz: bez prowadzenia i dryblingu, długie wprowadzenia ${brDl}/${brN} (kalibracja 47% ≥ 32 m na odgrywaczu sesji 4 — Opta PL 2024/25), wskazany odbiorca z silnika zawsze`);
+  ok(brTech === brN, `bramkarz w polu karnym: wyrzut dołem < 15 m, wyrzut 15–30 m, wykop ≥ 30 m (klipy studia; ${brTech}/${brN})`);
 }
 
 async function sekcja192AiBezPilki() {
@@ -4105,6 +4119,26 @@ async function sekcja192AiBezPilki() {
   }
   ok(wolOk >= prob * 0.9 && wol <= prob, `kariera zawodnika: przy piłce u gracza jeden kolega woła o piłkę (${wolOk}/${prob})`);
   ok(blisko === 0, "koledzy nie wchodzą bliżej niż 6 m w miejsce zawodnika gracza");
+  // podaj i biegnij (1-2): podający wybiega za odbiorcę pod podanie zwrotne (wymaga wLocie.od z rdzenia)
+  let p12 = 0, p12ok = 0;
+  for (const x of ms.slice(0, 60)) {
+    const nos = x.m.druzyny[0].zawodnicy.find((z) => z.id === x.nos)!;
+    const odb = x.m.druzyny[0].zawodnicy.filter((z) => z.id !== x.nos && m.zawodnicy[z.id].poz !== "BR" && z.p[0] > nos.p[0] + 3 && z.p[0] < 52.5 - 15).sort((a, b) => a.p[0] - b.p[0])[0]; if (!odb) continue;
+    const out = AI.decyzjeTicku(m, { ...x.m, pilka: { ...x.m.pilka, wlasciciel: undefined, wLocie: { odbiorca: odb.id, czas: 0.8, od: x.nos } } } as never).find((o) => o.id === x.nos); p12++;
+    const lSp = x.m.druzyny[1].zawodnicy.map((z) => 105 - MD.doDruzyny(z.p, -1, 105, 68)[0]).sort((a, b) => b - a)[1] - 52.5;
+    if (out?.zadanie === "wybieg" && out.ruch.cel[0] > Math.min(odb.p[0], lSp - 0.7)) p12ok++;
+  }
+  // trzeci zawodnik: przy podaniu do przodu dodatkowy wybieg z drugiej linii za odbiorcę (porównanie z migawką bez wLocie.od)
+  let t3 = 0, t3ok = 0;
+  for (const x of ms.slice(0, 60)) {
+    const nos = x.m.druzyny[0].zawodnicy.find((z) => z.id === x.nos)!;
+    const odb = x.m.druzyny[0].zawodnicy.filter((z) => z.id !== x.nos && m.zawodnicy[z.id].poz !== "BR" && z.p[0] > nos.p[0] + 9 && z.p[0] < 52.5 - 15).sort((a, b) => a.p[0] - b.p[0])[0]; if (!odb) continue;
+    const wyb = (od?: string) => AI.decyzjeTicku(m, { ...x.m, pilka: { ...x.m.pilka, wlasciciel: undefined, wLocie: { odbiorca: odb.id, czas: 0.8, ...(od ? { od } : {}) } } } as never)
+      .filter((o) => o.zadanie === "wybieg" && o.id !== x.nos && o.id !== odb.id && x.m.druzyny[0].zawodnicy.some((z) => z.id === o.id)).length;
+    t3++; if (wyb(x.nos) > wyb()) t3ok++;
+  }
+  ok(t3 > 10 && t3ok >= t3 * 0.8, `trzeci zawodnik: przy podaniu do przodu wybieg z drugiej linii za odbiorcę (${t3ok}/${t3})`);
+  ok(p12 > 10 && p12ok === p12, `podaj i biegnij: podający wybiega za odbiorcę pod podanie zwrotne, najdalej do linii spalonego (${p12ok}/${p12})`);
 }
 
 async function sekcja193AiObrona() {

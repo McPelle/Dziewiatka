@@ -137,6 +137,14 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 Piłka idzie tam po prostych między punktami sekwencji silnika, a linia obrony to piłka − 12 m.
 Wynik: sędzia ok. 9,3 km, asystenci 4,3–4,5 km.
 
+## Odliczanie 5 s (11-os.)
+
+Klip studia: `sedziaOdliczanie` (uniesiona ręka, palce 5 → 1, pole `licznik`). Sędzia odlicza:
+- gdy bramkarz kontroluje piłkę rękami, od 3. do 8. sekundy (`bramkarzZPilka.od` z rdzenia). IFAB Przepis 12.3: „The referee will decide when the goalkeeper has control of the ball and the eight seconds begin … will visually count down the last five seconds with a raised hand”, potem rzut rożny (decyzja silnika);
+- przy celowym opóźnianiu wrzutu albo rzutu od bramki (`opoznienie` z rdzenia, gdy silnik zgłosi `odliczanie5s`): gwizdek i 5 s. Przepisy 15.2 / 16.2: „the referee will whistle and signal the start of a five-second countdown … visually count down the five seconds with a raised hand”.
+
+Do sesji 4: rdzeń 11-os. powinien wypełniać `bramkarzZPilka` i `opoznienie` w migawce sędziów. Parytet 199.
+
 ## Futsal i piłka plażowa (`hala.ts`)
 
 Mechanizm jest ten sam: czysta funkcja migawki, decyzje z silnika, tylko sposób.

@@ -23,12 +23,12 @@ export interface WymogSilnika {
   /** za ile sekund ma nastąpić */ za: number;
 }
 /** rodzaj „dfksaf” — futsal: rzut wolny od 6. faulu akumulowanego (z punktu 10 m albo z miejsca faulu), bez muru */
-export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie" | "dfksaf"; sd: 0 | 1; miejsce: V2 }
+export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie" | "dfksaf"; sd: 0 | 1; miejsce: V2; /** rożny: rozegranie z silnika (taktykaZespolu/sfg → rozegranieRoznego) */ krotko?: boolean }
 export interface MigawkaSwiata {
   t: number; min: number; polowa: number;
   /** klucz deterministyczny (np. mecz|połowa|minuta) — szum decyzji z hasza, bez Math.random */ ziarno: string;
   boisko?: { dl: number; sz: number };
-  pilka: { p: V3; v: V3; wlasciciel?: string; wLocie?: { odbiorca?: string; czas?: number } };
+  pilka: { p: V3; v: V3; wlasciciel?: string; /** od — kto zagrał (rdzeń: lot.kopnal) — gra „podaj i biegnij” */ wLocie?: { odbiorca?: string; czas?: number; od?: string } };
   posiada: 0 | 1 | null;
   druzyny: [DruzynaMigawki, DruzynaMigawki];
   przepis?: PrzepisMigawki;
@@ -49,7 +49,9 @@ export interface AkcjaZPilka {
   typ: RodzajAkcjiZPilka; cel: V2; doKogo?: string;
   /** 0–1 (siła kopnięcia względem maksimum zawodnika) */ sila: number;
   tor: "ziemia" | "lob" | "gora";
-  /** technika strzału (klip studia sesji 4: strzalPrzewrotka, strzalWolej); brak = zwykły strzał */ technika?: "przewrotka" | "wolej";
+  /** technika (klipy studia sesji 4): strzał — strzalPrzewrotka / strzalWolej; bramkarz z piłką w polu karnym — bramkarzWyrzutDolny
+   *  (< 15 m, po ziemi), bramkarzWyrzut (15–30 m), bramkarzWykop (≥ 30 m); brak = zwykłe zagranie */
+  technika?: "przewrotka" | "wolej" | "wyrzutDolny" | "wyrzut" | "wykop";
   /** szansa powodzenia (podanie, drybling) albo xG (strzał) wg modelu */ p: number;
   uzytecznosc: number;
 }

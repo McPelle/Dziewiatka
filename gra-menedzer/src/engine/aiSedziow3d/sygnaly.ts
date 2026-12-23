@@ -16,7 +16,7 @@ import type { KlipSedziego, V2 } from "./typy";
 export const KLIPY_STUDIA = new Set<KlipSedziego>([
   "sedziaWskazanie", "sedziaKarny", "sedziaKartka", "sedziaGwizdek", "sedziaKorzysc", "sedziaPosredni", "sedziaRozny", "sedziaOdBramki",
   "sedziaVarSluchawka", "sedziaVarEkran", "sedziaAut", "asystentChoragiewka", "asystentSpalony", "asystentRozny", "asystentOdBramki",
-  "asystentZmiana", "asystentKarny", "asystentFaul", "technicznyTablica", "futsalOdliczanie", "futsalCzas",
+  "asystentZmiana", "asystentKarny", "asystentFaul", "technicznyTablica", "futsalOdliczanie", "futsalCzas", "sedziaOdliczanie",
 ]);
 /** Sygnały bez klipu w studiu (luki zgłoszone sesji 4) → klip zastępczy z najbliższą pozą. */
 export const ZASTEPCZE: Partial<Record<KlipSedziego, KlipSedziego>> = {

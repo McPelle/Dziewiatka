@@ -116,3 +116,16 @@ const i = intencjaZMeczuNaZywo(s, meczLive, "dom", { x, y }, "obrona", { wyzwala
 Uwaga dla sesji 1 (zgłoszone): szybki silnik liczy instrukcje ZESPOŁOWE klubów AI neutralnie (dawna zasada kalibracji, `efektTaktyki`),
 a kształt 3D klubu AI bierze linię/pressing z tożsamości trenera — liczby gry (gole, kartki) się nie rozjeżdżają, ale pressing
 i linia AI w szybkim silniku nie mają efektu. Decyzja należy do właściciela silnika.
+
+
+## Krótki rożny — udział (G6-30)
+
+`rozegranieRoznego(plan, klucz)` decyduje deterministycznie, czy dany rożny idzie krótko:
+- plan „krótko”: 0,35 (Manchester City 34,8%, Opta Analyst 2024/25);
+- pozostałe plany: 0,17.
+
+Średnio daje to ≈ 18%, tak jak w Premier League: 18,5% (2024/25), 18,8% (2023/24), 17,7% (2022/23; premierleague.com, „Tactical trends of the 2024/25 season so far”). Podział 0,35 / 0,17 to MODEL.
+
+`StalyFragment.krotko` i `PrzepisMigawki.krotko` przekazują decyzję do ustawienia w 3D (opcja krótka, bez zasłony).
+
+Pomiar w 3D (`scripts/mecz3d-ai/sfg.ts`): dziś 0% rożnych kończy się pierwszym podaniem krótszym niż 20 m, bo sekwencja silnika zawsze dośrodkowuje. Do sesji 1 i 4: wywołać `rozegranieRoznego` przy budowie sekwencji rożnego i podać wynik w migawce.

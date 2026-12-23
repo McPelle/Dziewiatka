@@ -15,3 +15,4 @@ Po odbiorze i po stracie piłki zawodnicy w meczu 3D reagują jak na boisku: prz
 Zawodnicy w meczu 3D doskakują do rywala, gdy ten poda do tyłu, źle przyjmie piłkę albo gdy piłkę ma bramkarz, a linia obrony wychodzi i cofa się jak w prawdziwym meczu.
 W karierze zawodnika koledzy wołają o piłkę i robią ci miejsce, a w futsalu i piłce plażowej stałe fragmenty wyglądają jak w przepisach FIFA (5 m od piłki, mur tylko w futsalu).
 Bramkarz w meczu 3D wybija piłkę daleko tak często jak w lidze, skraca kąt w sytuacji sam na sam i wychodzi do piłki, a przy rzucie od bramki drużyna rozgrywa krótko albo długo według taktyki. W futsalu przegrywająca drużyna gra z lotnym bramkarzem, a na plaży padają przewrotki.
+Zawodnicy w meczu 3D biegają jak na swoich pozycjach: boczni pomocnicy i skrzydłowi najwięcej, środkowi obrońcy najmniej, a sędzia odlicza na palcach 5 sekund, gdy bramkarz za długo trzyma piłkę.
