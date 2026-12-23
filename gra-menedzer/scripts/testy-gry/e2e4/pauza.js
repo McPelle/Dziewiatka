@@ -18,7 +18,7 @@ const W = require('./wspolne'); const ms = require('./men_start');
   await p.getByLabel('Menu pauzy').first().click(); await p.waitForTimeout(800);
   for (const [z, n] of [['STATYSTYKI', 'staty'], ['SKŁAD', 'sklad'], ['FORMACJA', 'formacja'], ['DŹWIĘK', 'dzwiek']]) { await p.getByText(z, { exact: true }).last().click(); await p.waitForTimeout(500); await p.screenshot({ path: path.join(kat, `pion_${n}.png`) }); }
   await p.setViewportSize({ width: 956, height: 440 }); await p.waitForTimeout(800);
-  for (const [z, n] of [['STATYSTYKI', 'staty'], ['FORMACJA', 'formacja'], ['DŹWIĘK', 'dzwiek']]) { await p.getByText(z, { exact: true }).last().click(); await p.waitForTimeout(500); await p.screenshot({ path: path.join(kat, `poziom_${n}.png`) }); }
+  for (const [z, n] of [['STATYSTYKI', 'staty'], ['SKŁAD', 'sklad'], ['FORMACJA', 'formacja'], ['DŹWIĘK', 'dzwiek']]) { await p.getByText(z, { exact: true }).last().click(); await p.waitForTimeout(500); await p.screenshot({ path: path.join(kat, `poziom_${n}.png`) }); }
   await p.getByText('WZNÓW', { exact: true }).last().click(); await p.waitForTimeout(800);
   const wznowiono = !(await p.getByText('WZNÓW', { exact: true }).first().isVisible().catch(() => false));
   console.log('wznowiono:', wznowiono, 'BŁĘDY JS:', bledy.slice(0, 5)); await b.close();

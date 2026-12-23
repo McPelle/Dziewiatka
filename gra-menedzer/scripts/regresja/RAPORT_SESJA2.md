@@ -457,7 +457,8 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   z protokołu), Skład (boisko, numery, noty), Formacja (podgląd ustawień, „Zastosuj” — `zmienTaktyke`, tylko menedżer),
   Dźwięk (−/+: mecz, efekty boiska, trybuny, muzyka), „Wznów”. Pion i poziom; zrzuty porównane ze wzorcem przed pushem.
   Bez atrap: brak suwaka komentatorów (nie ma ustawienia głośności komentarza), brak HUD/Sterowania (minimapa, tor podania,
-  układ przycisków — mecz grany sesji 4). Skład ułożony liniami pozycji (BR/OBR/POM/NAP), nie slotami formacji.
+  układ przycisków — mecz grany sesji 4). Skład: wspólne boisko i karty z ekranu „Ustaw skład” (BoiskoGrafika, KartaBoisko),
+  rozstawienie wg slotów formacji (taktyka.ts: siatkaFormacji + mecz.ts: przydzielSloty) — 4-2-3-1 jako 4-2-3-1.
 ## (4) Słabe profile (e2e4, `DZ_PROFIL=se2|xr|android`, dławienie CPU ×4/×3/×6)
 * 6 przebiegów (SE2: MS, ZG; Android: MG, ZS; XR: ZS, MG) × 30 dni: **0 błędów JS**, kariery idą, zapis/wczytanie OK.
 * Płynność menu: osobno (bez obciążenia) iPhone 17 Pro Max 53–60 kl./s, SE2 (CPU ×4) 32–47; w przebiegach równoległych

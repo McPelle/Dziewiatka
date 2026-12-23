@@ -4300,6 +4300,7 @@ async function sekcja235MagazynPauza() {
   ok(/zmienTaktyke\(s, m, \{ formacja: wybrana \}\)/.test(mp) && /disabled=\{!decyduje\}/.test(mp), "formacja zmienia się tylko po „Zastosuj” menedżera (ten sam mechanizm co zakładka Taktyka)");
   ok(/<MenuPauzy s=\{s\} m=\{m\} decyduje=\{!trenerAI\}/.test(mz) && /accessibilityLabel="Menu pauzy"/.test(mz), "mecz na żywo: przycisk ☰ otwiera menu pauzy, „Wznów” gra dalej");
   ok(!/Komentatorzy|Mini mapa|Tor podania/.test(mp), "menu bez atrap: tylko działające ustawienia (HUD i sterowanie — z meczem granym)");
+  ok(/siatkaFormacji\(s, moj\.formacja\)/.test(mp) && /przydzielSloty\(s, moj\.naBoisku, moj\.formacja\)/.test(mp) && /<BoiskoGrafika/.test(mp) && /<KartaBoisko/.test(mp), "skład w pauzie: wspólne boisko i karty, rozstawienie wg slotów formacji (jak „Ustaw skład”)");
 }
 
 async function main() {

@@ -8,7 +8,10 @@ import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import type { StanGry } from "../../engine/types";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { zmienTaktyke } from "../../engine/meczNaZywo";
-import { FORMACJE } from "../../engine/mecz";
+import { FORMACJE, przydzielSloty } from "../../engine/mecz";
+import { SLOT, siatkaFormacji } from "../../engine/taktyka";
+import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "../Boisko";
+import { KartaBoisko } from "../BoiskoEdytor";
 import { Herb } from "../Herb";
 import { CZCIONKA, K } from "../styl";
 import { glosnoscMeczu, glosnoscTrybun, ustawGlosnoscMeczu, ustawGlosnoscTrybun } from "../dzwiek/dzwiekMeczu";
@@ -78,8 +81,11 @@ export function MenuPauzy({ s, m, decyduje, onWznow, odswiez }: { s: StanGry; m:
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId], st_ = m.staty;
   const pos = st_.posD + st_.posN > 0 ? Math.round((st_.posD / (st_.posD + st_.posN)) * 100) : 50;
   const z = (id: string) => s.zawodnicy[id];
-  const linie: Record<string, string[]> = { NAP: [], POM: [], OBR: [], BR: [] };
-  for (const id of moj.naBoisku) { const p = z(id)?.poz ?? "POM"; (linie[p] ??= []).push(id); }
+  // rozstawienie wg slotów formacji (wspólne API: taktyka.ts siatkaFormacji + mecz.ts przydzielSloty — jak ekran „Ustaw skład”)
+  // szerokość boiska z wymiarów okna: miejsce między „PAUZA” (u góry) a paskiem zakładek (u dołu) — ok. 150 px
+  const boiskoW = Math.max(0, Math.floor(Math.min(width - 32, (height - 150) * BOISKO_PROPORCJA, poziomo ? 560 : 420)));
+  const sloty = siatkaFormacji(s, moj.formacja), przydzial = przydzielSloty(s, moj.naBoisku, moj.formacja);
+  const rozstawienie = przydzial.map((p, i) => ({ id: p.id, poz: p.slot, x: SLOT[sloty[i]]?.x ?? 50, y: SLOT[sloty[i]]?.y ?? 50 }));
 
   const tresc = zakl === "staty" ? (
     <View style={{ flex: 1, paddingHorizontal: 12, width: "100%", maxWidth: 620, alignSelf: "center", justifyContent: "center" }}>
@@ -99,24 +105,17 @@ export function MenuPauzy({ s, m, decyduje, onWznow, odswiez }: { s: StanGry; m:
     </View>
   ) : zakl === "sklad" ? (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 8 }}>
-    <View style={[{ width: "100%", maxWidth: poziomo ? 560 : 420, flex: 1, maxHeight: poziomo ? undefined : 620, borderRadius: 10, backgroundColor: "#1f6b3a", borderWidth: 2, borderColor: "rgba(255,255,255,0.55)", paddingVertical: 10, justifyContent: "space-around", overflow: "hidden" },
-      { backgroundImage: "repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 9%, rgba(0,0,0,0.05) 9% 18%)" } as object]}>
-      {/* linie boiska: środkowa, koło, pola karne (własny rysunek) */}
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 2, backgroundColor: "rgba(255,255,255,0.45)" }} />
-      <View pointerEvents="none" style={{ position: "absolute", left: "50%", top: "50%", width: 90, height: 90, marginLeft: -45, marginTop: -45, borderRadius: 45, borderWidth: 2, borderColor: "rgba(255,255,255,0.45)" }} />
-      <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, height: "15%", borderWidth: 2, borderTopWidth: 0, borderColor: "rgba(255,255,255,0.45)" }} />
-      <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", bottom: 0, height: "15%", borderWidth: 2, borderBottomWidth: 0, borderColor: "rgba(255,255,255,0.45)" }} />
-      {(["NAP", "POM", "OBR", "BR"] as const).map((l) => (
-        <View key={l} style={{ flexDirection: "row", justifyContent: "space-evenly" }}>
-          {linie[l].map((id) => { const p = z(id); const o = m.oceny[id]; return (
-            <View key={id} style={{ alignItems: "center", width: 72, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(10,16,30,0.82)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" }}>
-              <Text style={T("", { fontSize: 15, fontWeight: "900" })}>{p?.numer ?? ""}</Text>
-              <Text style={T("", { fontSize: 10, fontWeight: "800" })} numberOfLines={1}>{(p?.nazwisko ?? "").toUpperCase()}</Text>
-              <Text style={T("", { fontSize: 10, color: o != null && o >= 7 ? ZIELONY : K.szary })}>{o != null ? o.toFixed(1).replace(".", ",") : "—"}</Text>
-            </View>); })}
+      {boiskoW > 0 ? (
+        <View style={{ width: boiskoW, height: boiskoW / BOISKO_PROPORCJA }}>
+          <BoiskoGrafika szer={boiskoW} zaokr={12}>
+            {rozstawienie.map(({ id, x, y, poz }) => { const zz = id ? z(id) : undefined; if (!zz) return null; const p = naObraz(x, y); const w = Math.round(Math.max(40, Math.min(58, boiskoW * 0.16)) * skalaPerspektywy(y));
+              return (
+                <View key={id} style={{ position: "absolute", left: p.x * boiskoW - w / 2, top: p.y * (boiskoW / BOISKO_PROPORCJA) - w * 0.62, width: w, zIndex: Math.round(y) }}>
+                  <KartaBoisko s={s} z={zz} slot={poz} etykieta={poz} w={w} ocena={m.oceny[zz.id]} klub={s.kluby[moj.klubId]} wybrany />
+                </View>); })}
+          </BoiskoGrafika>
         </View>
-      ))}
-    </View>
+      ) : null}
       <Text style={T("", { fontSize: 11, color: K.szary, textAlign: "center", marginTop: 6 })}>{moj.formacja} · noty w trakcie meczu</Text>
     </View>
   ) : zakl === "formacja" ? (
