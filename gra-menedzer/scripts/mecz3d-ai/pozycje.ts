@@ -18,7 +18,7 @@ type C = { id: string; p: [number, number]; bramkarz: boolean };
   const most = await import(sciezka).catch(() => null);
   if (!most) { console.log("Brak rdzenia sesji 4 — uruchom na gałęzi scalonej z claude/sesja4-mecz."); return; }
   const s = nowaGra("Laboratorium pozycji"); const liga = s.ligi[0]; s.mojKlub = liga.kluby[0];
-  const hir: Record<string, number> = {}, czas: Record<string, number> = {}; const okres = [0, 0, 0, 0, 0, 0], czasO = [0, 0, 0, 0, 0, 0];
+  const hir: Record<string, number> = {}, czas: Record<string, number> = {}; const okres = [0, 0, 0, 0, 0, 0], czasO = [0, 0, 0, 0, 0, 0], spr = [0, 0, 0, 0, 0, 0]; const wSpr = new Set<string>();
   let kol = 0, n = 0;
   while (n < MECZE) {
     const pary = liga.terminarz[kol++ % liga.terminarz.length].filter(([d, g]) => d !== PAUZA && g !== PAUZA && d !== s.mojKlub && g !== s.mojKlub);
@@ -33,7 +33,7 @@ type C = { id: string; p: [number, number]; bramkarz: boolean };
         const { wejscie } = most.nastepnaMinuta(s, m, most.znani(o)); o.minuta(wejscie);
         let k = 0; while (!o.gotowa && k < 60 * 240) { o.krok(dt); k++;
           for (const c of o.ciala.values()) { const gr = grupa.get(c.id); if (!gr) continue; const pp = pop.get(c.id);
-            if (pp) { const v = Math.hypot(c.p[0] - pp[0], c.p[1] - pp[1]) / dt; if (v > 4) hir[gr] = (hir[gr] ?? 0) + v * dt; czas[gr] = (czas[gr] ?? 0) + dt; const ok = Math.min(5, Math.floor(((m.polowa >= 2 ? 45 : 0) + Math.min(45, m.min - (m.polowa >= 2 ? 45 : 0))) / 15.0001)); if (v > 4) okres[ok] += v * dt; czasO[ok] += dt; }
+            if (pp) { const v = Math.hypot(c.p[0] - pp[0], c.p[1] - pp[1]) / dt; if (v > 4) hir[gr] = (hir[gr] ?? 0) + v * dt; czas[gr] = (czas[gr] ?? 0) + dt; const ok = Math.min(5, Math.floor(((m.polowa >= 2 ? 45 : 0) + Math.min(45, m.min - (m.polowa >= 2 ? 45 : 0))) / 15.0001)); if (v > 4) okres[ok] += v * dt; czasO[ok] += dt; if (v > 25 / 3.6 && !wSpr.has(c.id)) { wSpr.add(c.id); spr[ok]++; } else if (v < 23 / 3.6) wSpr.delete(c.id); }
             pop.set(c.id, [c.p[0], c.p[1]]); } }
       }
       console.log(`mecz ${n} gotowy`);
@@ -41,6 +41,6 @@ type C = { id: string; p: [number, number]; bramkarz: boolean };
   }
   const na90 = (g: string) => (hir[g] ?? 0) / Math.max(1, czas[g] ?? 0) * 5400;
   const gr = Object.keys(BRADLEY), sr = gr.reduce((x, g) => x + na90(g), 0) / gr.length, srB = gr.reduce((x, g) => x + BRADLEY[g], 0) / gr.length;
-  const o15 = okres.map((x, i) => x / Math.max(1, czasO[i]) * 900); console.log(`BIEG > 14,4 km/h wg 15 min (m na zawodnika na 15 min): ${o15.map((x) => x.toFixed(0)).join(" / ")} — ostatnie 15 vs pierwsze 15: ${(100 * (o15[5] / Math.max(1, o15[0]) - 1)).toFixed(0)}% (Bradley 2009, boczni pomocnicy: −26%)`);
+  const o15 = okres.map((x, i) => x / Math.max(1, czasO[i]) * 900); const s15 = spr.map((x, i) => x / Math.max(1, czasO[i]) * 900); console.log(`SPRINTY > 25 km/h wg 15 min (na zawodnika): ${s15.map((x) => x.toFixed(1)).join(" / ")} — ostatnie vs pierwsze: ${(100 * (s15[5] / Math.max(0.01, s15[0]) - 1)).toFixed(0)}% (Bradley 2009: bieg > 19,8 km/h −15…−30% w 75–90′)`); console.log(`BIEG > 14,4 km/h wg 15 min (m na zawodnika na 15 min): ${o15.map((x) => x.toFixed(0)).join(" / ")} — ostatnie 15 vs pierwsze 15: ${(100 * (o15[5] / Math.max(1, o15[0]) - 1)).toFixed(0)}% (Bradley 2009, boczni pomocnicy: −26%)`);
   for (const g of gr) console.log(`${NAZWA[g]}: ${na90(g).toFixed(0)} m / 90 min (×${(na90(g) / sr).toFixed(2)}), Bradley ${BRADLEY[g]} m (×${(BRADLEY[g] / srB).toFixed(2)})`);
 })();
