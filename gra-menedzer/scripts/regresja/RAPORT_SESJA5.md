@@ -287,3 +287,12 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 * Rzeźba (GLSL + TSL): cień pod kością policzkową mocniej i szerzej (0,24 → 0,34), cień pod linią żuchwy (0,22), szczyt kości
   policzkowej jaśniejszy (+7 %), połysk strefy T ×(1 − 0,45·strefa) (było 0,32). Zrzut `e2_twarz_forma_przed_po.jpg`.
 * **Werdykt własny:** LEPIEJ (umiarkowanie — wyraźniejsza bryła policzków i żuchwy); wobec N10 nadal nieco płaściej w tym świetle.
+
+### E2 po przyjęciu POWROTU 1 — uwagi do bc619ae0 i od agenta 4K (punkty po mojej stronie)
+* Lamówka rękawa bez zygzaka: wewnętrzna ścianka obrąbka koszulki 6 → 2,2 mm (przecinała skórę ramienia — ciemna poszarpana linia).
+* Resztki mory na barkach: trójkąty szczytu barku daleko od osi ramienia nie dostają już UV walca ramienia (rozciągnięta dzianina
+  ze schodkowym brzegiem po trójkątach); drobne fałdy tkaniny też wygaszane z odległością.
+* Kołnierz przy barku: delty morfów koszulki i szyi mieszane wagą rzędu przekroju (bez fałdy przy przejściu).
+* Numer na plecach: płaski numer znika, gdy projekt kompletu ma nadrukowany numer (`wzorStroju`: `dataset.numer`) — bez „ducha 110”.
+* Dół koszulki gładszy (fałdy pasa ×0,35).
+* Zrzut `e2_lamowka_bark_kolnierz_przed_po.jpg`. Testy: tsc, parytet 20+150–169 (164 OK), jakosc4k.

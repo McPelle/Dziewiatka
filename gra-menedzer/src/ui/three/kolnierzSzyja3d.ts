@@ -80,7 +80,9 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     const yg = sMax(yt, ym + 0.004);
     return [[sMin(rk + 0.0035, rb + 0.005), yb - 0.007, 0], [rb + 0.0028, yb + 0.0015, 0.1], [rm + 0.0024, ym, 0.45], [rn + grubosc, yg - 0.003, 0.82], [rn + grubosc * 0.55, yg + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
   };
-  const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [], zrodla: [boolean, number][] = [];
+  const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [], zrodla: [number, number, number][] = [];
+  // udział koszulki w deltach morfów na rząd przekroju (dół na koszulce → ściana przy szyi): łagodne przejście bez fałdy na barku
+  const TK = [1, 1, 0.65, 0.3, 0.1, 0.1, 0.6];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
   for (let k = 0; k <= NA; k++) {
@@ -89,7 +91,8 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       const [r, y, v] = pr[j], x = cx + sx * r, z = cz + sz * r; poz.push(x, y, z); uv.push(k / NA, v);
       // wagi: dół z koszulki (barki), góra ze skóry szyi — z najbliższego wierzchołka; indeksy kości skóry przepisane na szkielet koszulki
       const zKosz = j <= 1 || j === NR - 1, P = zKosz ? KP : SP, I = zKosz ? KSI : SSI, W = zKosz ? KSW : SSW;
-      const vi = naj(P, x, y, z, zKosz ? undefined : (i) => Math.abs(SP.getY(i) - y) < 0.02); zrodla.push([zKosz, vi]);
+      const vi = naj(P, x, y, z, zKosz ? undefined : (i) => Math.abs(SP.getY(i) - y) < 0.02);
+      const viK = zKosz ? vi : naj(KP, x, y, z), viS = zKosz ? naj(SP, x, y, z, (i) => Math.abs(SP.getY(i) - y) < 0.02) : vi; zrodla.push([viK, viS, TK[j]]);
       for (let c = 0; c < 4; c++) { const b = vi >= 0 ? I.getComponent(vi, c) : 0, w = vi >= 0 ? W.getComponent(vi, c) : c === 0 ? 1 : 0; const bi = zKosz ? b : Math.max(0, kostKosz.indexOf(kostSkora[b])); si.push(bi); sw.push(w); }
     }
   }
@@ -108,7 +111,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   for (const [nm, ik] of Object.entries(dK)) {
     if (nm.startsWith("e_") || dS[nm] == null || !mK[ik] || !mS[dS[nm]]) continue;
     const aK = mK[ik], aS = mS[dS[nm]], d = new Float32Array(zrodla.length * 3); let maks = 0;
-    zrodla.forEach(([zk, vi], i) => { if (vi < 0) return; const a = zk ? aK : aS; for (let c = 0; c < 3; c++) { const v = a.getComponent(vi, c); d[i * 3 + c] = v; maks = Math.max(maks, Math.abs(v)); } });
+    zrodla.forEach(([viK, viS, tK], i) => { for (let c = 0; c < 3; c++) { const v = (viK >= 0 ? aK.getComponent(viK, c) : 0) * tK + (viS >= 0 ? aS.getComponent(viS, c) : 0) * (1 - tK); d[i * 3 + c] = v; maks = Math.max(maks, Math.abs(v)); } }); // POWRÓT 1: delty koszulki i szyi mieszane wagą rzędu
     // 2.1.20 (1a): delty z pojedynczych najbliższych wierzchołków są „poszarpane” (z przodu u góry kilka kierunków łapało inny
     // wierzchołek — „trapez” na brzegu, schodki na dole): każdy rząd i składowa jako gładka funkcja kąta (Fourier, h ≤ 6)
     for (let j = 0; j < NR; j++) for (let c = 0; c < 3; c++) {

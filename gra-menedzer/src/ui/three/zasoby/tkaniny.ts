@@ -134,10 +134,11 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
   // pacha i boki (|x| 0,12–0,2, y 1,2–1,44), pas/dół wyłożony na spodenki (y < 1,16), wszycie rękawa i rękaw; płaski tors = gładki
   float ftAx = abs(vTkPoz.x);
   float ftPacha = smoothstep(0.12, 0.17, ftAx) * smoothstep(1.18, 1.26, vTkPoz.y) * (1.0 - smoothstep(1.40, 1.46, vTkPoz.y));
-  float ftPas = smoothstep(1.16, 1.04, vTkPoz.y);
+  float ftPas = smoothstep(1.16, 1.04, vTkPoz.y) * 0.35; // POWRÓT 1: dół koszulki gładszy (N3: bez marszczenia przy pasie)
   float ftRek = smoothstep(0.2, 0.235, ftAx) * smoothstep(1.2, 1.3, vTkPoz.y) * 0.6;
   float ftMaska = max(max(ftPacha * 0.75, ftPas), ftRek);
   float w = uTkSila * (${kosz}.0 > 0.5 ? ftMaska : 0.8);
+  { vec2 fG = max(abs(dFdx(fUv)), abs(dFdy(fUv))) * vec2(textureSize(uTkFaldy, 0)); w *= 1.0 - smoothstep(1.5, 3.0, max(fG.x, fG.y)); } // POWRÓT 1: drobne fałdy (bark, wszycie rękawa) też wygaszane z odległością — resztki mory
   mat3 tbnF = getTangentFrame(-vViewPosition, normal, fUv);
   vec3 fN = texture2D(uTkFaldy, fUv).xyz * 2.0 - 1.0; fN.xy *= w;
   normal = normalize(tbnF * fN);
@@ -145,7 +146,7 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)"));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk2-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk3-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

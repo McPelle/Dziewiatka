@@ -903,6 +903,10 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: teksturaPlecow(o.nr, o.nazwisko, kontrast(o.koszulka), kroj), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
       matNr = { mat: pl.material as THREE.MeshBasicMaterial, nr: o.nr, nazwisko: o.nazwisko, kolor: kontrast(o.koszulka), kroj };
       pl.position.set(0, 1.36, -0.155); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      // 2.1.20 (sesja 5): numer nadrukowany w projekcie kompletu (wzorStroju: dataset.numer) — płaski numer znika (podwójny „110”
+      // pod kątem 3/4 z tyłu); projekt maluje się asynchronicznie, więc sprawdzenie przy każdym rysowaniu
+      const ds = (!lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined);
+      if (ds) pl.onBeforeRender = () => { (pl.material as THREE.Material).visible = !ds.dataset?.numer; };
     }
   }
   // jeden szkielet na postać: części (koszulka, spodenki, skóra…) po klonowaniu miały osobne kopie Skeleton → macierze kości

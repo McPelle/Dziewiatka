@@ -23,7 +23,7 @@ MIEDNICA_Y = 1.0290  # wysokość stawu biodrowego starego modelu (klipy przesuw
 
 # grubość warstw [m] — strój leży NA ciele, skóra pod nim jest usuwana (bez przenikania), z zakładką przy brzegach
 # głębokość podwinięcia obrąbka [m] (od brzegu powłoki w stronę skóry)
-OBRABEK = {"Koszulka": 0.006, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
+OBRABEK = {"Koszulka": 0.0022, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
 BRZEG_SPODENEK = 0.67  # = krojStroju.KROJ_SPODENEK.brzeg — ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11)
 CIECIE_SPODENEK = BRZEG_SPODENEK + 0.006  # cięcie tkaniny: podwinięty obrąbek kończy się dokładnie na BRZEG_SPODENEK
 OFF = {"Spodnie": 0.016, "Koszulka": 0.0105, "Spodenki": 0.0085, "Buty": 0.0045, "Getry": 0.006, "Skarpety": 0.0045, "Wlosy": 0.016}
@@ -1216,17 +1216,23 @@ def main():
     nowe_plan = []
     for nm_, ti_, P_ in plan:
         if nm_ not in POWT or not len(ti_): nowe_plan.append((nm_, ti_, P_)); continue
-        pw = POWT[nm_]; C3 = P_[tri_all[ti_]]; Cm = C3.mean(1); UVc = np.zeros(C3.shape[:2] + (2,))
+        pw = POWT[nm_]; C3 = P_[tri_all[ti_]]; Cm = C3.mean(1); UVc = np.zeros(C3.shape[:2] + (2,)); ramie_all = np.zeros(len(ti_), bool)
         for st_, zn in (("l", 1), ("r", -1)):
             if nm_ == "Koszulka":
                 ramie = (Cm[:, 0] * zn > 0.17) & (Cm[:, 1] > 1.1)
-                for k in range(3): UVc[ramie, k] = _walec(C3[ramie, k], jp["upperarm_" + st_], jp["lowerarm_" + st_], 12, pw)
+                # POWRÓT 1: szczyt barku daleko od osi ramienia — walec ramienia rozciągał tam dzianinę (widoczne plamy ze schodkowym
+                # brzegiem po trójkątach na barkach); takie trójkąty zostają w UV tułowia
+                A_r, B_r = jp["upperarm_" + st_], jp["lowerarm_" + st_]; d_r = B_r - A_r; t_r = (Cm - A_r) @ d_r / (d_r @ d_r)
+                rad_r = np.linalg.norm(Cm - (A_r + t_r[:, None] * d_r), axis=1)
+                ramie &= (rad_r < 0.075) & (t_r > -0.05)
+                ramie_all |= ramie
+                for k in range(3): UVc[ramie, k] = _walec(C3[ramie, k], A_r, B_r, 12, pw)
             else:
                 kos = ("thigh_", "calf_") if nm_ == "Spodenki" else ("thigh_", "foot_") if nm_ == "Spodnie" else ("calf_", "foot_")
                 noga = (Cm[:, 0] * zn > 0) & (Cm[:, 1] < (0.86 if nm_ in ("Spodenki", "Spodnie") else 9))
                 for k in range(3): UVc[noga, k] = _walec(C3[noga, k], jp[kos[0] + st_], jp[kos[1] + st_], 18 if nm_ in ("Spodenki", "Spodnie") else 12, pw)
         tul = np.ones(len(ti_), bool)
-        if nm_ == "Koszulka": tul = ~(np.abs(Cm[:, 0]) > 0.17) | ~(Cm[:, 1] > 1.1)
+        if nm_ == "Koszulka": tul = ~ramie_all
         else: tul = Cm[:, 1] >= (0.86 if nm_ in ("Spodenki", "Spodnie") else 9)
         osT0, osT1 = np.array([0, 0.8, 0.02]), np.array([0, 1.8, 0.02])
         for k in range(3): UVc[tul, k] = _walec(C3[tul, k], osT0, osT1, 30 if nm_ == "Koszulka" else 28, pw)
