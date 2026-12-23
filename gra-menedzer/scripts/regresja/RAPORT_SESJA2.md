@@ -398,3 +398,6 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Znalezione u innych:** (a) mecz na żywo w pionie — §7/D10 wymaga automatycznego poziomu (sesja 4/7); (b) menu „Zawodnik” —
   sylwetka piłkarza w tle z prostokątnymi kończynami (D5); (c) ekran startowy — budynki tła jak prostopadłościany (D5);
   (d) podgląd postaci 3D w kreatorze zawodnika — niska jakość ciała i stroju względem D2 (sesja 5).
+* **Pomiar kondycji (silnik, 40 par × 3 szczeble, start 95):** po meczu symulowanym XI ma średnio 76,9–78,1, po meczu na żywo
+  80,0–81,2 — na żywo spada o ok. 3 pkt mniej (kierunek odwrotny niż w ZG, więc niska kondycja z przeglądarki ma inne źródło:
+  więcej minut/mecze z rzędu). Kondycja w meczu = kalibracja silnika meczu (sesja 1) → zgłoszone, nie zmieniane.
