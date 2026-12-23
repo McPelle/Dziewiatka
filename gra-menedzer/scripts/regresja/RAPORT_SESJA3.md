@@ -927,3 +927,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Mecz gracza w tle (model na żywo) też strzela mniej — tak samo jak mecz symulowany.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Tabela strojów futsalu i plaży: przepis → stan w grze → ✓/✗ (zbliżenia, 2.1.19, KONTROLA 122)
+- **Zrobione:** Zbliżenia stroju w hali i na plaży (przód, plecy, stopy) na gałęzi sesji 3 i z kodem sesji 5 scalonym tylko do podglądu; tabela w README.
+- **Źródło:** FIFA Futsal 2025/26 Law 2, 4, 6; FIFA Beach Soccer 2024/25 Law 2, 4, 6; Futsal Ekstraklasa art. 32; PZPN piłka plażowa 2026; UEFA Futsal CL 2026/27 art. 37.
+- **Model gry:** sędzia na plaży boso (praktyka BSWW, brak tekstu przepisu).
+- **Ryzyka:** Opaska kapitana i sędziowie nie występują w scenie hali — sesja 4 / 5.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

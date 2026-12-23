@@ -574,6 +574,27 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - `Mecz3DFP` startuje dźwięk po zbudowaniu obiektu, wycisza muzykę menu i podpina wypowiedzi pod pobieranie minuty przez scenę. Reakcje trybun na strzały, gole i kartki daje scena (`dzwiek/most3d`).
 - MODEL: zapełnienie trybun 60%. Muzyka plażowa w przerwach tercji czeka na utwory sesji 7.
 
+### Stroje: przepis → stan w grze (2.1.19, zbliżenia 23.12)
+Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z każdej drużyny, bramkarz, sędzia; przód i plecy). Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_*` (z kodem sesji 5 scalonym tylko do podglądu).
+
+| Przepis (źródło) | Futsal: stan w grze | | Plaża: stan w grze | |
+|---|---|---|---|---|
+| Obuwie — futsal obowiązkowe (FIFA Futsal 2025/26, Law 4.2); plaża „Footwear is not permitted” (FIFA Beach Soccer 2024/25, Law 4.4) | buty, podeszwa halowa IC (profil → MeczGrany3D, a7bccfefb; IC z sesji 5) | ✓ | boso (sesja 5, 93b7484fc — po scaleniu); dziś na gałęzi sesji 3: buty i getry | ✗ → ✓ po sesji 5 |
+| Getry i ochraniacze zakryte getrami (Futsal Law 4.2; FE art. 32.1 d) | getry do kolan | ✓ | brak getrów (po sesji 5) | ✗ → ✓ po sesji 5 |
+| Koszulka z rękawem, spodenki (Law 4.2 obu) | tak | ✓ | tak | ✓ |
+| Numer na plecach, widoczny i odróżniający się od koloru koszulki (Law 4, „Principles”: number visible on the back) | numer na plecach | ✓ | numer na plecach | ✓ |
+| Numery 1–99, stałe (FE art. 32.2; UEFA Futsal CL art. 37.01: „1” tylko bramkarz) | 1–5 w meczu z protokołu, bramkarz „1” | ✓ | to samo | ✓ |
+| Bramkarz w barwach innych niż drużyny i sędziowie (Law 4.3); długie spodnie dozwolone (Law 4.4) | żółty wobec zielonych i czerwonych; spodenki (dozwolone) | ✓ | żółty wobec bordowych i białych | ✓ |
+| Opaska kapitana (Law 4.2) | brak w scenie hali | ✗ (sesja 4/5) | brak | ✗ (sesja 4/5) |
+| Termika w kolorze rękawa / spodenek (Law 4.3) | nie występuje (dozwolona, nie obowiązkowa) | ✓ | to samo | ✓ |
+| Biżuteria zakazana (Law 4.1) | brak biżuterii | ✓ | brak | ✓ |
+| Okulary sportowe, ochraniacze miękkie, rękawice — dozwolone (Law 4.4) | nie występują (dozwolone, nie obowiązkowe) | ✓ | to samo; czapka bramkarza dozwolona | ✓ |
+| Opaski elastyczne na stopach, bez zakrycia pięty i palców (Beach Law 4.4; PZPN 2026: „w miękkich ściągaczach”) | — | — | nie występują (dozwolone) | ✓ |
+| Sędziowie: wyposażenie Law 6 (gwizdek, kartki, notes, zegarek), bez biżuterii; strój i obuwie — przepisy milczą (plaża boso: praktyka BSWW = MODEL) | brak sędziów w scenie hali (odgrywaczFP bez sędziów) | ✗ (sesja 4) | brak | ✗ (sesja 4) |
+| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,375–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
+
+Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

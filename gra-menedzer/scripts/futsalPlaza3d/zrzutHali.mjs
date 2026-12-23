@@ -38,6 +38,27 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   return { p, c };
 }
 const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+// --zblizenia: strój z bliska (Przepis 4) — 2 zawodników z każdej drużyny, bramkarz, sędzia; przód i plecy (numer), stopy w kadrze
+if (process.argv.includes("--zblizenia")) {
+  for (const d of ["futsal", "plaza"]) {
+    const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 640 });
+    await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+    const cele = await p.evaluate(() => { const r = window.__rdzen, out = []; const pole = [0, 1].map((sd) => [...r.o.ciala.values()].filter((x) => x.sd === sd && !x.bramkarz).slice(0, 2).map((x) => x.id));
+      out.push(...pole[0].map((id) => ["zaw", id]), ...pole[1].map((id) => ["zaw", id])); const br = [...r.o.ciala.values()].find((x) => x.bramkarz); if (br) out.push(["br", br.id]);
+      const sd = r.o.sedziowie ? [...r.o.sedziowie.keys()][0] : undefined; if (sd) out.push(["sedzia", sd]); return out; });
+    let n = 0;
+    for (const [typ, id] of cele) for (const strona_ of ["przod", "tyl"]) {
+      const ok = await p.evaluate(({ typ, id, strona_ }) => { const r = window.__rdzen; const ci = typ === "sedzia" ? r.o.sedziowie.get(id) : r.o.ciala.get(id); if (!ci) return false; const f = r.o.__f ?? 1;
+        const h = ci.h ?? [1, 0], k = strona_ === "przod" ? 1 : -1, x = ci.p[0] * f, z = ci.p[1] * f;
+        r.narz.kamera = { poz: [x + h[0] * 2.4 * k, 1.05, z + h[1] * 2.4 * k], cel: [x, 0.85, z], fov: 46 }; return true; }, { typ, id, strona_ });
+      if (!ok) continue;
+      await p.evaluate(() => { window.__klatka = 1 / 240; }); await p.waitForTimeout(900); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500);
+      const f = path.join(WYJ, `zbl_${d}_${String(n++).padStart(2, "0")}_${typ}_${strona_}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 80 }); console.log("zrzut", path.relative(GRA, f));
+    }
+    await c.close();
+  }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 for (const d of ["futsal", "plaza"]) {
   const { p, c } = await strona(`hala=${d}&tempo=1`, ua);
   await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(Number(process.env.CZEKAJ_MS || 20000));
