@@ -574,7 +574,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const rz = regulaZmian(s, poziomD, !!opcje?.puchar);
     // sesja 6 (obszar E): klub gracza z AUTO — ta sama ławka i ten sam plan zmian asystenta co w meczu na żywo (4 kariery 1:1)
     // ławka: jedna funkcja z meczem na żywo (lawkaMeczu: rezerwowy bramkarz, ławka asystenta AUTO, młodzieżowcy na miejscach 10–12)
-    const planAuto = d.klubId === s.mojKlub && s.taktyka?.auto ? s.taktyka.asystent?.planZmian : undefined;
+    const planAuto = d.klubId === s.mojKlub && !s.karieraZawodnika && s.taktyka?.auto ? s.taktyka.asystent?.planZmian : undefined; // kariera zawodnika: klub prowadzi trener AI
     const bench = lawkaMeczu(s, d.klubId, d.sklad, d.klubId === s.mojKlub, rz.rezerwowi).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
     let sloty = rz.limit;
     for (const id of czerwoni) { const i = linia.indexOf(id); if (i >= 0) linia.splice(i, 1); } // gra w osłabieniu
