@@ -59,7 +59,7 @@ import { kluczMinuty, nastepnaMinuta, odgrywaczMeczu, przedMinuta, wejscieMinuty
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
 import { nawierzchnia } from "./rdzen/stale";
-import type { Odgrywacz } from "./rdzen/odgrywacz";
+import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgrywacz";
 import { PROFILE, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
 import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
@@ -411,7 +411,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2);
             }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
-          const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ]) rez.wymus(uj[z.typ]!, 2.2);
+          // rzut wolny (PLAN_MECZ3D pkt 18, film 6): w zasięgu strzału (≤ 35 m od środka bramki — MODEL) kamera nisko za wykonawcą
+          // i odległość w metrach pod wynikiem („RZUT WOLNY · 22 m”); dalej — ujęcie TV (dośrodkowanie / rozegranie)
+          const dWolny = z.typ === "wolny" && z.sd !== undefined ? odlegloscWolnego(z.x, z.z, z.sd) : Infinity;
+          if (z.typ === "wolny" && dWolny <= ZASIEG_WOLNEGO) { napis = `RZUT WOLNY · ${Math.round(dWolny)} m`; napisT = 3.4; }
+          const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ] && (z.typ !== "wolny" || dWolny <= ZASIEG_WOLNEGO)) rez.wymus(uj[z.typ]!, z.typ === "wolny" ? 3.2 : 2.2);
           const p = z.kto ? postacie.get(z.kto) : undefined;
           if (p && (z.typ === "strzal" || z.typ === "podanie")) { p.poza = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = 0.45; }
           if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }

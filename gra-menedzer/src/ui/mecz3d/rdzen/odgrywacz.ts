@@ -68,6 +68,12 @@ let HX = 0;
 zmianaBoiska(() => { HX = BOISKO.dl / 2; });
 const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 const SFG = new Set(["rozny", "wolny", "karny", "aut"]);
+/** SFG z cięciem kamery na ujęcie stałego fragmentu (aut — gra szybka, bez cięcia). */
+const USTAW_SFG = new Set(["rozny", "wolny", "karny"]);
+/** MODEL: rzut wolny w zasięgu strzału [m od środka bramki] — kamera nisko za wykonawcą i odległość na ekranie (scena), cięcie. */
+export const ZASIEG_WOLNEGO = 35;
+/** Odległość rzutu wolnego drużyny `sd` z miejsca (x, z) do środka bramki rywala (gospodarze atakują +x w układzie rdzenia). */
+export const odlegloscWolnego = (x: number, z: number, sd: Strona) => Math.hypot((sd === 0 ? 1 : -1) * BOISKO.dl / 2 - x, z);
 /** MODEL: czas przerwy w grze przed stałym fragmentem [s] (tryb pełny / skrót). */
 const PRZERWA: Record<string, [number, number]> = { rozny: [28, 2.5], wolny: [30, 2.5], karny: [60, 3], aut: [14, 1.2], gol: [55, 4], wznowienie: [22, 1.5], faul: [18, 1.8], spalony: [20, 1.6] };
 
@@ -103,6 +109,8 @@ export class Odgrywacz {
   /** AI sesji 6: kto woła o piłkę (akcja „wolaPilke”) → czas ostatniego wołania — gest ręki w scenie */ readonly wolaPilke = new Map<string, number>();
   readonly sedziowie = new Map<string, Cialo>(); intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined;
   /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
+  /** stały fragment z cięciem kamery (rożny, wolny, karny): przy pierwszym ticku AI zawodnicy stają od razu na celach AI (mur,
+   *  pole karne) — czas ustawiania ukryty cięciem, jak w transmisji (PLAN_MECZ3D pkt 18–20); skrót bez dobiegania przez przerwę */ private ustawSfg = false;
   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
   /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
   /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
@@ -303,9 +311,20 @@ export class Odgrywacz {
     syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
     if (this.o.ai) this.aiZewnetrzne(syt);
+    if (this.ustawSfg) { this.ustawSfg = false; this.ustawNaCelach(); }
     if (this.cieszy && this.t < this.cieszy.do) this.biegCieszynki(this.cieszy);
     if (this.o.aiSedziow) this.tickSedziow();
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
+  }
+
+  /** Cięcie na stały fragment: zawodnicy (poza wykonawcą i sterowanym) od razu na celach AI, przodem do piłki. */
+  private ustawNaCelach() {
+    const [bx, bz] = [this.pilka.p[0], this.pilka.p[2]];
+    for (const c of this.ciala.values()) {
+      if (!this.aktywni.has(c.id) || c.id === this.przy || c.id === this.sterowany) continue;
+      c.p = [kl(c.cel[0], -HX - 1, HX + 1), kl(c.cel[1], -BOISKO.sz / 2 - 1, BOISKO.sz / 2 + 1)]; c.v = [0, 0];
+      const dx = bx - c.p[0], dz = bz - c.p[1], n = Math.hypot(dx, dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, 1);
+    }
   }
 
   private krokPilkiZKontrola(dt: number) {
@@ -406,6 +425,7 @@ export class Odgrywacz {
       this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [this.pilka.p[0], this.pilka.p[2]], ...(z.typ === "rozny" ? { krotko: !!z.krotko } : {}) }
         // spalony (Przepis 11.4): rzut wolny POŚREDNI dla broniących z miejsca przewinienia — AI: mur na linii bramkowej w polu karnym < 9,15 m (13.2)
         : z.typ === "spalony" && z.gdzie && this.sd(z.kto) !== undefined ? { rodzaj: "wolny", posredni: true, sd: (1 - this.sd(z.kto)!) as Strona, miejsce: [this.pilka.p[0], this.pilka.p[2]] } : null;
+      if (z.typ && USTAW_SFG.has(z.typ) && this.sfgAkt && (z.typ !== "wolny" || (this.sfgAkt.sd !== undefined && odlegloscWolnego(this.pilka.p[0], this.pilka.p[2], this.sfgAkt.sd) <= ZASIEG_WOLNEGO))) { this.ustawSfg = true; this.aiT = 0; }
       if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!; c.p = [this.pilka.p[0] - Math.sign(this.pilka.p[0] || 1) * 0.6, this.pilka.p[2]]; this.przy = z.kto; this.ostSd = this.sd(z.kto)!; }
       if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
       return;

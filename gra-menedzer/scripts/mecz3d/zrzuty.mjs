@@ -111,6 +111,20 @@ if (process.argv.includes("--powtorka")) {
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+// --sfg: stałe fragmenty (etap C) — po zdarzeniu wolny / rożny / karny zwolnienie czasu i zrzut ujęcia reżysera (kamera, mur, napis)
+if (process.argv.includes("--sfg")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  for (const typ of (process.env.SFG || "wolny,rozny").split(",")) {
+    const n0 = await p.evaluate(() => window.__rdzen.o.zdarzenia.length);
+    await czekaj(p, `r.o.zdarzenia.slice(${n0}).some((z) => z.typ === "${typ}")`, 600000);
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(2500);
+    const st = await p.evaluate(() => { const r = window.__rdzen, z = r.o.zdarzenia.filter((e) => e.typ !== "podanie").slice(-3).map((e) => e.typ); return { zd: z, uj: r.rezyser.ost?.rodzaj ?? r.rezyser.rodzaj, przepis: r.o.migawka?.()?.przepis }; });
+    console.log("  " + typ + ":", JSON.stringify(st).slice(0, 300)); await zapisz(p, "sfg_" + typ);
+    await p.waitForTimeout(2500); await zapisz(p, "sfg_" + typ + "_2"); await p.evaluate(() => { window.__klatka = 0.2; });
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --hala: ścieżka hali / plaży (mostFP: minuty silnika hali) na obiekcie testowym — gra, wynik ze źródła, osłabienie
 if (process.argv.includes("--hala")) {
   for (const d of ["futsal", "plaza"]) {
