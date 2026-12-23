@@ -28,6 +28,7 @@ import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./e
 import { mnoznikTerminuNaFrekwencje, terminNadawcy } from "./terminyTV"; // P87
 import { podzialEsa, zapiszRankingEsa } from "./prawaMedialne"; // P84
 import { rozliczFinansowanieKolejki } from "./finansowanie"; // P88
+import { rozliczPodatekNieruchomosci } from "./podatekNieruchomosci"; // punkt 108
 import { rozliczDotacjeSezonu } from "./dotacjeIUlgi"; // P91
 import { oknoWDniu } from "./generatorRynku/okna";
 import { sezonKontraktow } from "./kontrakty";
@@ -1776,6 +1777,7 @@ function tydzien(s: StanGry) {
     if (k.id !== s.mojKlub) continue;
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
     try { for (const w of rozliczFinansowanieKolejki(s, (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek)) wiadomosc(s, w); } catch { /* P88: raty kredytu i faktoring praw TV */ }
+    try { for (const w of rozliczPodatekNieruchomosci(s)) wiadomosc(s, w); } catch { /* punkt 108: podatek od nieruchomości za własny obiekt */ }
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     k.kasa -= kosztZapisowKolejki(s, k); // 2.1.9: świadczenia z umów (mieszkanie, samochód, praca u sponsora) i umowy szkoleniowe — razem z pensjami
