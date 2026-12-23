@@ -315,3 +315,9 @@ Stara scena (Mecz3D) miała pełne studio pogody, a nowa tylko mokrą murawę i 
 - Jasność: nowa scena ma w dzień ekspozycję ACES 1,6, a plan starej 0,9–1,1. Smugi w dzień przyciemniłem ×(ekspozycja planu / 1,6 · 0,45), więc z kamery TV są tylko lekko widoczne. Nocą pod jupiterami bez zmian (krople prześwietlone od tyłu).
 - Ekspozycji, mgły i jupiterów nie ruszam, to ustawia scena (sesja 4). Hak dla sesji 4: `ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda, noc })`.
 - Zrzut: `zrzuty_sesja7/opady_nowa_scena.jpg`. Nie zrobione (dalej w pkt 17): para z ust przy mrozie, szron/śnieg na trybunach (sezon3d) w nowej scenie.
+
+## Punkt 17, cz. 2: pory roku w nowej scenie (zbudujSezon)
+Plan pogody (`planMeczu`, deterministyczny z daty gry i miasta) powstaje teraz w `ubiorStadionuMeczu.zaloz` zawsze, nie tylko przy opadach. Z niego biorę porę roku ze studia pogody (`pogodaSwiatlo/sezon3d.zbudujSezon`), jak w starej scenie: liście spadające i leżące przy boisku jesienią, grad, szron i śnieg na powierzchniach trybun i dachów zwróconych ku niebu, kurtki i czapki kibiców według temperatury dnia (`U_UBIOR`). Gęstość idzie za auto-jakością (0,35 / 0,6 / 1). Shadery krzesełek łączą się w łańcuch (mipmapa mozaiki → noc → szron).
+- Test (data wymuszona w drzewie próbnym): 5.11 liście, 15.01 ze śniegiem biel na trybunach, kibice w kurtkach. Zrzut: `zrzuty_sesja7/pory_roku_nowa_scena.jpg`.
+- Uwaga dla sesji 4: przy `pogoda: "snieg"` murawa w nowej scenie jest cała biała. Stara scena odśnieżała boisko i zostawiała śnieg wokół (`p.murawa.sniegPole / sniegWokol` z planu). Murawy w scenie nie zmieniam.
+- Para z ust: wymaga pozycji głów zawodników ze sceny (sesja 4). Do zrobienia jako funkcja z hakiem.
