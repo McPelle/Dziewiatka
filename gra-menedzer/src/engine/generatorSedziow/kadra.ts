@@ -50,8 +50,8 @@ type Z = { kadraSedziow?: KadraSedziow; trenerDna?: number; sciezka?: string };
 
 /** Ziarno kariery (stałe dla zapisu). */
 function ziarnoKariery(s: StanGry): number {
-  const z = s as unknown as Z & { trener?: string };
-  return haszDna(`sedziowie:${z.sciezka ?? ""}:${z.trener ?? ""}:${s.mojKlub}`);
+  const z = s as unknown as Z & { trener?: string; trenerSeed?: string };
+  return haszDna(`sedziowie:${z.sciezka ?? ""}:${z.trenerSeed ?? z.trener ?? ""}:${s.mojKlub}`); // ziarno kariery jak w reszcie gry (trenerSeed ?? trener); kadra zapisuje ziarno raz — zapisy bez zmian
 }
 
 /** Kadra sędziowska świata gry (tworzona przy pierwszym użyciu; po zmianie województwa — nowa). */
