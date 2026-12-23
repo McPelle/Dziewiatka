@@ -46,6 +46,27 @@ premia kontrataku ×2, koszt strzału, prędkość podań do oceny przechwytu (9
 (dane: ~10–12 średnio, 6–9 wysoki pressing — mierzalne dopiero na odgrywaczu), parametry trudności (reakcja 0,42–0,17 s, szum).
 Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynika z umiejętności zawodników.
 
+## Ruch bez piłki — kalibracja na odgrywaczu sesji 4 (`scripts/mecz3d/laboratorium.ts --ai-sesja6`)
+
+Tempo bez piłki to MODEL. Dobrano je do norm laboratorium sesji 4, które pochodzą z danych trackingowych FIFA i UEFA (tabela norm w tym laboratorium).
+Wyniki dla zawodnika z pola na 20 meczów:
+
+| Miara | Przed (23.12) | Po | Norma |
+|---|---|---|---|
+| dystans w pełnym meczu | 7,59 km | 10,38 km | 10,43 ± 1 km |
+| > 20 km/h | 2184 m | 897 m | 900 ± 300 m |
+| sprinty > 25 km/h | 92,7 | 33,5 | 48 ± 16 |
+| średnia prędkość maks. | 31,5 km/h | 31,5 km/h | 31,3 ± 2 km/h |
+
+Zasada tempa:
+- korekta pozycji odbywa się marszem i truchtem;
+- przy dłuższym dojściu zawodnik biegnie poniżej 20 km/h;
+- szybki bieg dopiero przy dużej stracie;
+- sprint tylko przy zadaniu pilnym (pressing, podłączenie, faul, odbiór podania w locie);
+- przy celu bliżej niż 1,5 m mikroruch: cel drga ±2 m co 2,5 s, deterministycznie z hasza. Nie dotyczy bramkarza, wybiegu (trzyma linię spalonego) ani krycia.
+
+**Luka:** liczba sprintów jest w dolnej części normy. Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
+
 ## Poziom trudności
 Tylko czas reakcji i szum decyzji (`TRUDNOSC_AI`), tylko dla drużyny przeciwnej graczowi (`graczSd`); reguły te same. Szum stały
 w oknie reakcji (decyzja nie „drga” co tick), z hasza (ziarno, zawodnik, okno).

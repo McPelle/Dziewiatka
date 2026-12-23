@@ -160,7 +160,11 @@ prędkość, zadanie, akcja z piłką / bez piłki, czas reakcji). Jeden organiz
 Kalibracja decyzji (laboratorium migawek): podanie ~19,5 m (dane 19–21 m), > 30 m ~10% (dane 12,8%), celność ~81% w Ekstraklasie
 i ~65% w klasie C (dane ~80% w ligach czołowych), strzały z pola karnego 70–82% w trybie swobodnym (dane 68%), drybling 37% przy
 równych umiejętnościach (dane 36,7%). Luki: siatka wartości posiadania, PPDA (mierzalne dopiero na odgrywaczu sesji 4), dane niższych lig.
-**Czeka:** odpowiedź sesji 4 na propozycję interfejsu i wspólne laboratorium 200 meczów na jej odgrywaczu (sesja 4 podpina wywołanie).
+**Wspólne laboratorium (23.12):** sesja 4 podpięła `decyzjeTicku` (200 meczów: parytet 0 błędów, podania 964 @ 81,8%). Ruch poza normą: 7,76 km,
+> 20 km/h 2278 m, 96 sprintów. Poprawione tempo bez piłki (marsz/trucht przy korekcie, sprint tylko przy zadaniu pilnym, mikroruch).
+60 meczów na odgrywaczu sesji 4: **10,36 km** (norma 10,43 ± 1), **> 20 km/h 927 m** (900 ± 300), **sprinty 35,2** (48 ± 16), średnia prędkość maks. 31,5 km/h (31,3 ± 2),
+najwyższa 36,2 km/h (≤ 37,6); gole, strzały, podania, faule, rożne, spalone w normie. Poza normą w tym laboratorium: żółte kartki 4,97 (3,84 ± 1) —
+kartki pochodzą z sekwencji silnika (nie z AI 3D); przekazane sesji 1 do sprawdzenia na większej próbie i szczeblu laboratorium.
 
 ## Obszar D — AI zespołu sędziowskiego w meczu 3D (zlecenie głównej sesji, 23.12)
 
