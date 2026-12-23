@@ -13,7 +13,8 @@ import { SLOT, siatkaFormacji } from "../../engine/taktyka";
 import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "../Boisko";
 import { KartaBoisko } from "../BoiskoEdytor";
 import { Herb } from "../Herb";
-import { dnaZawodnika, portretGotowy, sluchajGotowychPortretow, TwarzZawodnika } from "../Twarz";
+import { dnaZawodnika, portretGotowy, sluchajGotowychPortretow } from "../Twarz";
+export { WstepnePortrety } from "../magazyn/Rozgrzewka"; // portrety od otwarcia meczu (wspólne z ekranem wczytywania)
 import { CZCIONKA, K } from "../styl";
 import { glosnoscMeczu, glosnoscTrybun, ustawGlosnoscMeczu, ustawGlosnoscTrybun } from "../dzwiek/dzwiekMeczu";
 import { glosnoscWarstwy, ustawGlosnoscWarstwy } from "../dzwiek/przestrzen/ustawienia";
@@ -190,12 +191,3 @@ export function MenuPauzy({ s, m, decyduje, onWznow, odswiez }: { s: StanGry; m:
   );
 }
 
-/** Ukryte portrety składu (i ławki) montowane od otwarcia meczu — silnik twarzy piecze je w tle (kolejka z budżetem 12 ms),
- *  więc w menu pauzy karty od razu mają twarze. Rozmiar 1 px, niewidoczne, bez dotyku. */
-export function WstepnePortrety({ s, ids }: { s: StanGry; ids: string[] }) {
-  return (
-    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: 1, height: 1, opacity: 0, overflow: "hidden" }}>
-      {ids.map((id) => { const zz = s.zawodnicy[id]; return zz ? <TwarzZawodnika key={id} s={s} z={zz} rozmiar={8} /> : null; })}
-    </View>
-  );
-}

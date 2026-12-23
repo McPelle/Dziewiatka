@@ -9,3 +9,4 @@ Kluby rywali mają kadry na pełny protokół meczowy swojej ligi (np. w 3. Lidz
 iPhone: w menu podpowiedź, jak dodać grę do ekranu początkowego; gra prosi przeglądarkę o trwałe miejsce, a gdy ta wyczyści pamięć — sama pobiera pliki ponownie, zapis kariery zostaje.
 Mecz na żywo: przycisk ☰ otwiera menu pauzy — statystyki meczu, skład z notami na boisku, zmiana formacji i ustawienia dźwięku; „Wznów” gra dalej.
 Płynniejsza gra na słabszych telefonach: rysowanie strojów, portretów i obrazów 3D odbywa się w wolnych chwilach, po jednym naraz, a na słabych urządzeniach tylko dla tego, co widać na ekranie.
+Przed wejściem do kariery i przed meczem krótki ekran wczytywania (najwyżej 1 s) przygotowuje portrety i scenę 3D; w menu pauzy scena meczu stoi, więc telefon nie zwalnia.

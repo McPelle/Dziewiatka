@@ -45,6 +45,7 @@ import { planOpraw } from "../engine/oprawy";
 import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
 import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
+import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka"; // 2.1.22 (sesja 2)
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
@@ -208,6 +209,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
+  const [rozgrzany, setRozgrzany] = useState(false); // 2.1.22 (sesja 2): ekran wczytywania przed obrazem meczu (scena 3D + portrety, maks. 1 s)
+  useEffect(() => { if (!bez3D) void Mecz3D.wczytaj().catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- kawałek sceny 3D pobierany już w przedmeczu
   const [menuPauzy, setMenuPauzy] = useState(false); // 2.1.22: menu pauzy (statystyki, skład, formacja, dźwięk) — mecz/MenuPauzy
   const [kamera, setKamera] = useState<Kamera>(wKadrze ? "zawodnik" : "auto");
   const [zakl, setZakl] = useState<Zakl>(wKadrze ? "oczy" : "relacja");
@@ -400,7 +403,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {/* obraz meczu — na szerokim ekranie (komputer, tablet poziomo) boisko 16:10 mieści się w wysokości okna: pełny ekran bez przewijania */}
           <View style={uk.typ !== "telefon" && uk.poziomo ? { width: "100%", maxWidth: Math.max(480, Math.round((uk.wys - 150) * 1.6)), alignSelf: "center" } : undefined}>
             {!bez3D ? (
-              <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} zewn={zewn} sledz={m.oczy?.id ?? null} />
+              <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D()) && !menuPauzy /* 2.1.22: menu pauzy — scena stoi (ostatnia klatka pod rozmyciem), bez kosztu co klatkę */} powtorkaAkcji={powtAkcji} zewn={zewn} sledz={m.oczy?.id ?? null} />
             ) : <View>
               <Text style={[st.maly, { color: K.czerwony, marginBottom: 4 }]}>⚠ Grafika 3D niedostępna na tym urządzeniu (brak WebGL lub awaria karty graficznej) — awaryjny podgląd 2D.</Text>
               {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2D kultura={m.kultura} herb={kd ? HERBY[kluczHerbu(kd) ?? ""] : undefined} /> : null}
@@ -621,6 +624,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           ) : null}
           </>)}
         </ScrollView>
+        {!przed && !rozgrzany && !m.koniec ? <EkranRozgrzewki s={s} ids={[] /* portrety składu pieką się od przedmeczu (WstepnePortrety niżej) */} zadania={bez3D ? [] : [() => Mecz3D.wczytaj(), pierwszaKlatkaSceny]} kiedy="mecz" opis="Wychodzimy na boisko…" onGotowe={() => setRozgrzany(true)} /> : null}
         {!m.koniec ? <WstepnePortrety s={s} ids={[...(m.moja === "gosc" ? m.gosc : m.dom).naBoisku, ...(m.moja === "gosc" ? m.gosc : m.dom).lawka]} /> : null /* 2.1.22: portrety do menu pauzy */}
         {menuPauzy && !m.koniec ? <MenuPauzy s={s} m={m} decyduje={!trenerAI} odswiez={odswiez} onWznow={() => { setMenuPauzy(false); graj(ostatniaPr || 1); }} /> : null}
       </View>

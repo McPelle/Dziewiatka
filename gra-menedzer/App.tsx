@@ -10,6 +10,7 @@ import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
 import { zainstalujMuzyke } from "./src/ui/muzyka";
 import { poprosOTrwalosc, strazMagazynu } from "./src/ui/magazyn/magazyn"; // 2.1.22
+import { EkranRozgrzewki, portretyStartu } from "./src/ui/magazyn/Rozgrzewka"; // 2.1.22 (sesja 2)
 import type { SzybkiMecz as SzybkiMeczT } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
@@ -174,8 +175,15 @@ function AppGry() {
 
   // Krótki ekran wczytywania przy wejściu do gry (jak w grach na PC).
   // wejście do kariery za kurtyną w barwach klubu (ds/przejscia); kariera montuje się pod zasłoną z herbem
-  const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s));
-  const wejdzDoKZ = (s: StanGry) => przejdz(() => { setStanKZ(s); setEkran("zawodnik"); }, motywKariery(s));
+  // 2.1.22 (sesja 2): przed pierwszym wejściem do kariery — ekran wczytywania (silnik portretów + pierwsze portrety, maks. 1 s)
+  const [rozgrzewka, setRozgrzewka] = useState<{ s: StanGry; ids: string[]; dalej: () => void } | null>(null);
+  const poRozgrzewce = (s: StanGry | null, zawodnikId: string | null, dalej: () => void) => {
+    if (!s || rozgrzano.current) { dalej(); return; }
+    rozgrzano.current = true; setRozgrzewka({ s, ids: portretyStartu(s, zawodnikId), dalej });
+  };
+  const rozgrzano = useRef(false);
+  const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => poRozgrzewce(s, null, () => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s)));
+  const wejdzDoKZ = (s: StanGry) => poRozgrzewce(s, s.karieraZawodnika?.zawodnikId ?? null, () => przejdz(() => { setStanKZ(s); setEkran("zawodnik"); }, motywKariery(s)));
   // wczytany stan dowolnego trybu (import z pliku/schowka trafia tu z obu ekranów „Wczytaj”) → właściwa kariera
   const wczytanoStan = (s: StanGry) => { zapisz(s); if (czyKarieraZawodnika(s)) wejdzDoKZ(s); else { setStan(s); wejdzDoGry(s); } };
   const [ladujeKZ, setLadujeKZ] = useState(false);
@@ -273,6 +281,7 @@ function AppGry() {
       <StatusBar style="light" />
       <TerazGra />
       <ToastAktualizacji />
+      {rozgrzewka ? <EkranRozgrzewki s={rozgrzewka.s} ids={rozgrzewka.ids} kiedy="kariera" opis="Przygotowuję karierę…" onGotowe={() => { const d = rozgrzewka.dalej; setRozgrzewka(null); d(); }} /> : null}
       <OknaGry />
       {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")}
         metaKZ={metaMenuZawodnika()} naKontynuujKZ={kontynuujKZ} naNowyZawodnik={nowyZawodnik} naWczytajKZ={() => doEkranu("wczytajZawodnik", "Wczytaj zawodnika")} />}

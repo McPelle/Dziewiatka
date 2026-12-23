@@ -13,15 +13,19 @@ const W = require('./wspolne'); const ms = require('./men_start');
   const T = { p, zrzut: async () => {}, klik: async (re, o = {}) => { const l = p.getByText(re).nth(o.nth ?? 0); await l.waitFor({ state: 'visible', timeout: 15000 }); await l.click(); await p.waitForTimeout(500); } };
   const goto = p.goto.bind(p); p.goto = (u, o) => goto(URL, o); // men_start używa :8765
   await ms(T, () => {}); await W.nakladki(T);
+  const rozg = async (k) => console.log('rozgrzewka', k + ':', JSON.stringify(await p.evaluate(() => window.__dzRozgrzewka)));
+  await rozg('kariera');
   for (let i = 0; i < 60; i++) { await W.nakladki(T); if (await p.getByText(/^📺 Na żywo$/).first().isVisible().catch(() => false)) break; await p.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›)/).first().click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(500); }
   await p.getByText(/^📺 Na żywo$/).first().click(); await p.waitForTimeout(3000);
+  await p.evaluate(() => { window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push(Math.round(e.duration)); }).observe({ type: 'longtask', buffered: false }); } catch {} });
   for (const re of [/Zasymuluj przedmecz/, /^🚶 Do tunelu ›$/, /^▶ Rozpocznij mecz$/]) { const x = p.getByText(re).first(); if (await x.isVisible().catch(() => false)) { await x.click().catch(() => {}); await p.waitForTimeout(2500); } }
+  await p.waitForTimeout(1200); await rozg('mecz'); console.log('długie zadania przy starcie meczu (ms):', JSON.stringify(await p.evaluate(() => (window.__dlugie || []).sort((a, b) => b - a).slice(0, 8))));
   const x8 = p.getByText(/^8×$/).first(); await x8.click().catch(() => {}); await p.waitForTimeout(12000); // trochę meczu — statystyki niezerowe
   await p.getByLabel('Menu pauzy').first().click(); await p.waitForTimeout(800);
   // klatki przy otwartym menu (rozmycie tła) z dławieniem CPU profilu — tło nie może dusić słabych telefonów
   { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: PR.cpu || 1 });
     const fps = await p.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));
-    console.log('fps menu pauzy:', fps, '(cpu ×' + (PR.cpu || 1) + ')'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); }
+    console.log('fps menu pauzy:', fps, '(cpu ×' + (PR.cpu || 1) + ')', 'planer:', JSON.stringify(await p.evaluate(() => window.__dzPlaner)), 'płótna:', await p.evaluate(() => document.querySelectorAll('canvas').length)); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); }
   for (const [z, n] of [['STATYSTYKI', 'staty'], ['SKŁAD', 'sklad'], ['FORMACJA', 'formacja'], ['DŹWIĘK', 'dzwiek']]) { await p.getByText(z, { exact: true }).last().click(); await p.waitForTimeout(500); if (n === 'sklad') { const t0 = Date.now(); await p.getByText('Wczytuję portrety…').waitFor({ state: 'hidden', timeout: 90000 }); console.log('portrety gotowe po', Date.now() - t0, 'ms'); await p.waitForTimeout(800); } await p.screenshot({ path: path.join(kat, `pion_${n}.png`) }); }
   await p.setViewportSize({ width: PR.h, height: PR.w }); await p.waitForTimeout(800);
   for (const [z, n] of [['STATYSTYKI', 'staty'], ['SKŁAD', 'sklad'], ['FORMACJA', 'formacja'], ['DŹWIĘK', 'dzwiek']]) { await p.getByText(z, { exact: true }).last().click(); await p.waitForTimeout(500); if (n === 'sklad') { const t0 = Date.now(); await p.getByText('Wczytuję portrety…').waitFor({ state: 'hidden', timeout: 90000 }); console.log('portrety gotowe po', Date.now() - t0, 'ms'); await p.waitForTimeout(800); } await p.screenshot({ path: path.join(kat, `poziom_${n}.png`) }); }

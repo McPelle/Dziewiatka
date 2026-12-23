@@ -22,6 +22,7 @@ const uwagi = [];
         } catch (e) { uwagi.push(`${etykieta}/${z}: nie da się otworzyć (${e.message.split('\n')[0].slice(0, 120)})`); }
       }
     };
+    await p.waitForTimeout(1500); await W.nakladki(T); // ekran wczytywania kariery (do 1 s) przesuwa wejście samouczka
     await obejdz('start');
     // pierwsza zakładka = pulpit/kalendarz
     await p.getByText(zakladki[0], { exact: true }).last().click().catch(() => {});
