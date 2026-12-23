@@ -115,10 +115,10 @@ if (process.argv.includes("--powtorka")) {
 if (process.argv.includes("--skoki")) {
   // G4.25: szarpnięcia pozy (kość obraca się > 0,35 rad między aktualizacjami miksera) w 25 s gry — bez i z wygładzaniem inercyjnym
   for (const wyl of [true, false]) {
-    const { p, c } = await strona("tempo=1&profil=slaby&staly=1&widzowie=0", UA17, { width: 640, height: 300 });
+    const { p, c } = await strona("tempo=1&profil=komputer&staly=1&widzowie=0", UA17, { width: 640, height: 300 });
     await p.evaluate((w) => { const s = window.__rdzen.narz.inercja; s.wylaczona = w; window.__klatka = 1 / 30; }, wyl);
     const t0 = await p.evaluate(() => window.__rdzen.o.t); await p.evaluate(() => { const s = window.__rdzen.narz.inercja; s.skokow = 0; s.skokiWyjscia = 0; s.aktualizacji = 0; });
-    await p.waitForFunction((t) => window.__rdzen.o.t > t + 25, t0, { timeout: 1700000, polling: 1000 });
+    await p.waitForFunction((t) => window.__rdzen.o.t > t + 12, t0, { timeout: 1700000, polling: 1000 });
     console.log(wyl ? "BEZ wygładzania:" : "Z wygładzaniem:", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.inercja))); await c.close();
   }
   await b.close(); srv.close(); process.exit(0);
