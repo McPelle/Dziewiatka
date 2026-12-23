@@ -62,3 +62,5 @@ Hala i plaża: bramki w widoku 3D mają siatki, a pola karne futsalu mają wła�
 Hala i plaża: trofea, nagrody i mecze w reprezentacji futsalu i plaży podnoszą wartość transferową zawodnika (najwyżej o 10%).
 Hala: parkiet w 4K jak w prawdziwej hali sportowej, bramki z przeciwwagami i pełne oznaczenia boiska futsalowego.
 Plaża: widoczny piasek z górkami i dołkami, chorągiewki zamiast linii środkowej i pola karnego, żółte bramki plażowe.
+Hala: prawdziwy budynek z trybunami teleskopowymi, oświetleniem i błyszczącym parkietem.
+Plaża: arena z trybuną, bandami i siatkami, a piasek ma dołki, kopki i wydmy.

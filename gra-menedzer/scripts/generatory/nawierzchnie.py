@@ -18,18 +18,19 @@ N = 1024
 def drewno():
     r = rng('parkiet-drewno')
     # włókna: szum silnie rozciągnięty wzdłuż X (aniz) — długie, cienkie pasma
-    wlokna = szum(r, N, 8, 380, beta=0.9, aniz=(10.0, 1.0))
+    wlokna = szum(r, N, 8, 380, beta=0.9, aniz=(16.0, 1.0))
     # słoje późne: wolny szum wzdłuż Y przekształcony w ostre pasma (sinus z zaburzeniem)
     zab = szum(r, N, 1, 4, beta=2.0, aniz=(3.0, 1.0))
     roz = szum(r, N, 1, 3, beta=2.2, aniz=(2.0, 1.0))           # nierówny rozstaw słojów (przyrosty roczne)
     sila = 0.35 + 0.65 * szum(r, N, 1, 5, beta=1.8, aniz=(1.5, 1.0))  # natężenie słoja zmienne wzdłuż deski
     Y = np.linspace(0, 1, N, endpoint=False)[:, None]
-    faza = 2 * np.pi * (Y * 16 + (roz - 0.5) * 1.3 + (zab - 0.5) * 0.35) + (wlokna - 0.5) * 0.5
+    # klon sportowy: drobne, proste usłojenie wzdłuż klepki (słoje gęsto, ~3 mm, lekko zaburzone), bez plam
+    faza = 2 * np.pi * (Y * 300 + (roz - 0.5) * 6 + (zab - 0.5) * 1.5) + (wlokna - 0.5) * 0.8
     sloje = 0.5 + 0.5 * np.sin(faza)
-    sloje = gladz(np.clip((sloje - 0.8) / 0.2, 0, 1) ** 1.2, 0.9) * sila
-    pory = (szum(r, N, 180, 500, beta=0.3) > 0.83).astype(np.float32) * szum(r, N, 40, 120, beta=0.6)
-    pory = gladz(pory, 0.6)
-    jas = np.clip(0.55 + (wlokna - 0.5) * 0.55 - sloje * 0.35, 0, 1)
+    sloje = gladz(np.clip((sloje - 0.7) / 0.3, 0, 1), 0.6) * sila
+    pory = (szum(r, N, 180, 500, beta=0.3) > 0.88).astype(np.float32) * szum(r, N, 40, 120, beta=0.6)
+    pory = gladz(pory, 0.5)
+    jas = np.clip(0.6 + (wlokna - 0.5) * 0.25 - sloje * 0.18, 0, 1)
     A = np.stack([jas, sloje, np.clip(pory * 1.6, 0, 1)], -1)
     h = wlokna * 0.6 - sloje * 0.25 - pory * 0.5
     Nn = normalne(gladz(h, 0.8), 2.2)

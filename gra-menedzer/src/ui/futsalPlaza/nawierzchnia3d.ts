@@ -5,6 +5,7 @@
 // jasności (bez widocznego powtarzania), mapa normalnych ziaren i zmarszczek. Słabsze urządzenia — 2048 px (lekka grafika). Deterministycznie.
 import * as THREE from "three";
 import { PAR_DREWNO_A, PAR_DREWNO_N, PIA_A, PIA_N } from "./nawierzchnieDane";
+import { zrodlo4k, dostosujTeksture, ustawLekkaFP } from "./tekstury4kFP";
 
 export const PARKIET = { deska: [0.129, 3.7] as [number, number], rzedyKlepek: 2, dlKlepki: [0.4, 1.4] as [number, number], kolor: [0.9, 0.76, 0.56] as [number, number, number] }; // deska — Junckers; klepki i barwa — model
 export const PIASEK = { kolor: [0.86, 0.76, 0.58] as [number, number, number], kafelM: 2 };
@@ -25,11 +26,11 @@ function kolorujKafel(im: HTMLImageElement, rodzaj: "drewno" | "piasek"): HTMLCa
 }
 
 /** Materiał nawierzchni dla płaszczyzny `dl` × `sz` m (płaszczyzna obrócona −90° wokół X, UV 0..1). Tekstury dochodzą asynchronicznie. */
-export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: number, lekka: boolean): THREE.MeshPhysicalMaterial {
-  const fut = dysc === "futsal";
-  const mat = new THREE.MeshPhysicalMaterial({ color: fut ? new THREE.Color(...PARKIET.kolor) : new THREE.Color(...PIASEK.kolor), roughness: fut ? 0.42 : 0.96, metalness: 0, clearcoat: fut ? 0.35 : 0, clearcoatRoughness: 0.32 /* Silkmatt — półmat (wartość — model) */ });
+export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: number, lekka: boolean, o: { mokry?: boolean } = {}): THREE.MeshPhysicalMaterial {
+  const fut = dysc === "futsal"; const mokry = !fut && !!o.mokry; // piasek po deszczu / burzy (P139) — ciemniejszy i gładszy (wartości — model)
+  const mat = new THREE.MeshPhysicalMaterial({ color: fut ? new THREE.Color(...PARKIET.kolor) : new THREE.Color(...PIASEK.kolor), roughness: fut ? 0.42 : 0.96, metalness: 0, clearcoat: fut ? 0.8 : 0, clearcoatRoughness: 0.12 /* lakier PU z połyskiem (wartość — model) */ });
   if (typeof document === "undefined") return mat;
-  const W = lekka ? 2048 : 4096; const H = Math.max(256, Math.round(W * sz / dl / 64) * 64);
+  ustawLekkaFP(lekka); const W = zrodlo4k(sz / dl); const H = Math.max(256, Math.round(W * sz / dl / 64) * 64);
   void (async () => {
     const [ia, inn] = await Promise.all([obraz(fut ? PAR_DREWNO_A : PIA_A), obraz(fut ? PAR_DREWNO_N : PIA_N)]);
     const kafel = kolorujKafel(ia, fut ? "drewno" : "piasek");
@@ -40,24 +41,28 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       const [DS, DL] = PARKIET.deska; const kw = DS / PARKIET.rzedyKlepek; const TW = 2 * DL, NR = 58, TH = NR * DS;
       ca = document.createElement("canvas"); ca.width = W; ca.height = Math.round(W * TH / TW); ga = ca.getContext("2d")!; pxM = W / TW;
       const cn = document.createElement("canvas"); cn.width = ca.width; cn.height = ca.height; const gn = cn.getContext("2d")!;
+      const cr = document.createElement("canvas"); cr.width = ca.width; cr.height = ca.height; const gr = cr.getContext("2d")!; // chropowatość lakieru (kanał G)
       const tpx = ia.width; // kafel słojów = 1 m drewna
-      const rysuj = (x: number, y: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number, odcien: string) => {
+      const rysuj = (x: number, y: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number, odcien: string, rv: number) => {
         for (const ox of [0, -TW]) { if (x + ox + w <= 0 || x + ox >= TW) continue; const dx = (x + ox) * pxM, dy = y * pxM, dw = w * pxM, dh = h * pxM;
-          ga.drawImage(kafel, sx, sy, sw, sh, dx, dy, dw, dh); gn.drawImage(inn, sx, sy, sw, sh, dx, dy, dw, dh);
-          ga.fillStyle = odcien; ga.fillRect(dx, dy, dw, dh); ga.fillStyle = "rgba(90,60,30,0.3)"; ga.fillRect(dx, dy, Math.max(1, pxM * 0.0008), dh); } }; // styk klepek
+          const s1 = Math.min(sw, tpx - sx), f = s1 / sw; // źródło zawinięte w kaflu (kafel słojów powtarzalny w X)
+          ga.drawImage(kafel, sx, sy, s1, sh, dx, dy, dw * f, dh); gn.drawImage(inn, sx, sy, s1, sh, dx, dy, dw * f, dh);
+          if (f < 1) { ga.drawImage(kafel, 0, sy, sw - s1, sh, dx + dw * f, dy, dw * (1 - f), dh); gn.drawImage(inn, 0, sy, sw - s1, sh, dx + dw * f, dy, dw * (1 - f), dh); }
+          ga.fillStyle = odcien; ga.fillRect(dx, dy, dw, dh); gr.fillStyle = `rgb(${rv},${rv},${rv})`; gr.fillRect(dx, dy, dw, dh); } }; // chropowatość lakieru klepki (0,27–0,35 — połysk)
       for (let rz = 0; rz < NR; rz++) {
         const y = rz * DS; const x0 = r() * TW; // styki desek przesunięte rząd do rzędu (zawinięte w kaflu)
         for (let d = 0; d < 2; d++) { const x = x0 + d * DL;
-          for (let q = 0; q < PARKIET.rzedyKlepek; q++) { let xx = 0; const yy = y + q * kw;
-            while (xx < DL - 1e-6) { const L = Math.min(DL - xx, PARKIET.dlKlepki[0] + r() * (PARKIET.dlKlepki[1] - PARKIET.dlKlepki[0]));
-              const sx = r() * tpx * 0.5, sy = r() * (tpx - kw * tpx); const sw = Math.min(tpx - sx, L * tpx);
-              const od = `rgba(${r() < 0.5 ? "255,244,226" : "110,70,35"},${(0.03 + r() * 0.07).toFixed(3)})`; // odcień klepki (równe usłojenie)
-              rysuj((x + xx) % TW, yy, L, kw, sx, sy, sw, kw * tpx, od); xx += L; } }
+          for (let q = 0; q < PARKIET.rzedyKlepek; q++) { const yy = y + q * kw; // klepka na całą długość deski — długie, równe rzędy
+            const sy = r() * (tpx - kw * tpx), sx0 = r() * tpx; const od = `rgba(${r() < 0.5 ? "255,246,230" : "120,80,40"},${(0.02 + r() * 0.04).toFixed(3)})`; const rv = Math.round(70 + r() * 18);
+            for (let xx = 0; xx < DL - 1e-6; xx += 1) { const L = Math.min(1, DL - xx); // kafel słojów (1 m, ciągły w X) kładziony kolejno
+              rysuj((x + xx) % TW, yy, L, kw, (sx0 + xx * tpx) % tpx, sy, L * tpx, kw * tpx, od, rv); } }
           ga.fillStyle = "rgba(80,52,25,0.22)"; for (const ox of [0, -TW]) ga.fillRect(((x % TW) + ox) * pxM, y * pxM, Math.max(1, pxM * 0.001), DS * pxM); } // styk desek
         ga.fillStyle = "rgba(80,52,25,0.16)"; ga.fillRect(0, y * pxM, ca.width, Math.max(1, pxM * 0.001)); // pióro-wpust wzdłuż desek
         ga.fillStyle = "rgba(90,60,30,0.08)"; ga.fillRect(0, (y + kw) * pxM, ca.width, Math.max(1, pxM * 0.0006)); } // spoina klepek w desce
       const tn = new THREE.CanvasTexture(cn); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(dl / TW, sz / TH); tn.anisotropy = 16; mat.normalMap = tn; mat.normalScale.set(0.12, 0.12);
       const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; ta.wrapS = ta.wrapT = THREE.RepeatWrapping; ta.repeat.set(dl / TW, sz / TH); ta.anisotropy = 16;
+      const tr = new THREE.CanvasTexture(cr); tr.wrapS = tr.wrapT = THREE.RepeatWrapping; tr.repeat.set(dl / TW, sz / TH); dostosujTeksture(tr, undefined, { nazwa: "parkiet-chropowatosc", scena: "halaFP" }); mat.roughnessMap = tr; mat.roughness = 1;
+      dostosujTeksture(tn, undefined, { nazwa: "parkiet-normalne", scena: "halaFP" }); dostosujTeksture(ta, undefined, { nazwa: "parkiet-albedo", scena: "halaFP" });
       mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true; return;
     }
     ca = document.createElement("canvas"); ca.width = W; ca.height = H; ga = ca.getContext("2d")!; pxM = W / dl;
@@ -69,10 +74,11 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       }
       for (let i = 0; i < 40; i++) { const x = r() * W, y = r() * H, rr = (2 + r() * 6) * pxM; const gr = ga.createRadialGradient(x, y, 0, x, y, rr);
         gr.addColorStop(0, `rgba(${r() < 0.5 ? "255,245,225" : "150,120,80"},0.05)`); gr.addColorStop(1, "rgba(0,0,0,0)"); ga.fillStyle = gr; ga.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
-      const tn = new THREE.Texture(inn); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(dl / PIASEK.kafelM, sz / PIASEK.kafelM); tn.anisotropy = 8; tn.needsUpdate = true;
-      mat.normalMap = tn; mat.normalScale.set(1.3, 1.3); // wyraźne ziarno, zmarszczki i ślady stóp
+      const tn = new THREE.Texture(inn); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(dl / PIASEK.kafelM, sz / PIASEK.kafelM); dostosujTeksture(tn, undefined, { nazwa: "piasek-normalne", scena: "plazaFP" }); tn.needsUpdate = true;
+      mat.normalMap = tn; mat.normalScale.set(mokry ? 0.7 : 1.3, mokry ? 0.7 : 1.3); // wyraźne ziarno, zmarszczki i ślady stóp
     }
-    const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; ta.anisotropy = 8;
+    if (mokry) { ga.globalCompositeOperation = "multiply"; ga.fillStyle = "rgb(178,168,155)"; ga.fillRect(0, 0, W, H); ga.globalCompositeOperation = "source-over"; mat.roughness = 0.6; }
+    const ta = new THREE.CanvasTexture(ca); ta.colorSpace = THREE.SRGBColorSpace; dostosujTeksture(ta, undefined, { nazwa: "piasek-albedo", scena: "plazaFP" });
     mat.map = ta; mat.color.set(0xffffff); mat.needsUpdate = true;
   })().catch(() => undefined);
   return mat;

@@ -5,22 +5,24 @@ import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import { siatkaNaBramke, type SiatkaBramki } from "../three/siatkaBramki";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { materialNawierzchni } from "./nawierzchnia3d";
+import { odbicieParkietu } from "./odbicieParkietu";
+import { zbudujHale } from "./hala3d";
+import { zbudujArene } from "./arena3d";
+import { terenPiasku, type Teren } from "./terenPiasku";
 
-export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number };
+export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie tak) */ wielofunkcyjna?: boolean };
 
-/** Wysokość piasku (m) w punkcie świata — model: garby i dołki po grze i wietrze (na boisku do ~4 cm, poza nim do ~15 cm). */
+/** Wysokość piasku (m) w punkcie świata — teren zryty grą (terenPiasku.ts — MODEL wizualny); wariant areny z ziarna nazwy. */
+let _teren: { k: string; f: Teren } | null = null; let _ziarnoTerenu = 1;
 export function wysPiasku(x: number, z: number, L: number, S: number): number {
-  const y = -z; let h = 0; // suma fal w różnych kierunkach i skalach, zniekształcona — bez regularnego wzoru
-  const fale: [number, number, number, number][] = [[0.37, 0.21, 0.35, 0.3], [-0.52, 0.81, 0.25, 1.7], [1.13, -0.67, 0.18, 2.9], [-1.61, -1.27, 0.12, 4.1], [2.37, 1.91, 0.07, 5.3], [0.11, -0.93, 0.2, 0.8]];
-  for (const [a, b, amp, f] of fale) h += amp * Math.sin(a * x + b * y + f + 0.8 * Math.sin(0.31 * x - 0.43 * y + f));
-  const dx = Math.max(0, Math.abs(x) - L / 2), dz = Math.max(0, Math.abs(z) - S / 2); const poza = Math.min(1, Math.hypot(dx, dz) / 4);
-  return h * (0.04 + poza * 0.11);
+  const k = `${L}|${S}|${_ziarnoTerenu}`; if (!_teren || _teren.k !== k) _teren = { k, f: terenPiasku(L, S, _ziarnoTerenu) }; return _teren.f(x, z);
 }
+const hashNazwy = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /** Taśma linii na piasku — pas trójkątów dopasowany do nierówności (co 25 cm). */
 function tasma(x1: number, z1: number, x2: number, z2: number, gr: number, m: THREE.Material, L: number, S: number): THREE.Mesh {
-  const dl = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(dl / 0.25)); const ux = (x2 - x1) / dl, uz = (z2 - z1) / dl, px = -uz * gr / 2, pz = ux * gr / 2;
+  const dl = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(dl / 0.05)); /* co 5 cm — taśma układa się w dołkach i na kopkach */ const ux = (x2 - x1) / dl, uz = (z2 - z1) / dl, px = -uz * gr / 2, pz = ux * gr / 2;
   const pos: number[] = []; for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, z = z1 + (z2 - z1) * i / n;
-    for (const s of [-1, 1]) { const xx = x + s * px, zz = z + s * pz; pos.push(xx, wysPiasku(xx, zz, L, S) + 0.006, zz); } }
+    for (const s of [-1, 1]) { const xx = x + s * px, zz = z + s * pz; pos.push(xx, wysPiasku(xx, zz, L, S) + 0.014, zz); } }
   const idx: number[] = []; for (let i = 0; i < n; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } // normalne w górę
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return new THREE.Mesh(g, m);
@@ -52,14 +54,17 @@ function bramka(o: { szer: number; wys: number; x: number; kier: number; siatka:
   const mR = new THREE.MeshStandardMaterial({ color: plaza ? o.kolor : 0xd9dde1, roughness: 0.45, metalness: 0.55 });
   const rura = (a: THREE.Vector3, b: THREE.Vector3, r: number, mat = mR) => { const L = a.distanceTo(b); const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 12), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); g.add(m); };
   const V = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c);
+  const mRama = new THREE.MeshStandardMaterial({ color: 0x8e949a, roughness: 0.45, metalness: 0.6 });
+  const belka = (a: THREE.Vector3, b: THREE.Vector3) => { const L = a.distanceTo(b); const m = new THREE.Mesh(new RoundedBoxGeometry(0.075, L, 0.05, 2, 0.006), mRama); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); g.add(m); };
   for (const z of [-zs, zs]) { // łuk boczny: od góry słupka do tyłu i w dół
     const p0 = V(s * pa / 2, wys - 0.05, z), p1 = V(s * Dg, wys - 0.08, z), p2 = V(s * (Dg + (Dd - Dg) * 0.75), wys * 0.45, z), p3 = V(s * Dd, plaza ? 0.12 : 0.02, z);
     rura(p0, p1, 0.016); rura(p1, p2, 0.016); rura(p2, p3, 0.016);
-    if (!plaza) rura(V(s * pa / 2, 0.02, z), V(s * Dd, 0.02, z), 0.016); }
-  if (!plaza) { // tylna rura podłogowa z przeciwwagami (4 ciężarki)
-    rura(V(s * Dd, 0.021, -zs), V(s * Dd, 0.021, zs), 0.021);
-    const mW = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.7 });
-    for (const z of [-zs + 0.35, -zs + 0.75, zs - 0.75, zs - 0.35]) { const w = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.16, 0.3, 2, 0.03), mW); w.position.set(s * (Dd + 0.03), 0.1, z); g.add(w); }
+    if (!plaza) belka(V(s * pa / 2, 0.025, z), V(s * Dd, 0.025, z)); } // boczna rama podłogowa (profil stalowy 75 × 50, Kübler Robust)
+  if (!plaza) { // tylna rama podłogowa z wbudowanymi ciężarami (płyty stalowe przykręcone w narożnikach ramy — Kübler Robust: ciężary zintegrowane, rama 75 × 50)
+    belka(V(s * Dd, 0.025, -zs), V(s * Dd, 0.025, zs));
+    const mW = new THREE.MeshStandardMaterial({ color: 0x55595e, roughness: 0.5, metalness: 0.7 });
+    for (const z of [-zs, zs]) { const pl = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.04, 0.5, 2, 0.008), mW); pl.position.set(s * (Dd - 0.17), 0.07, z - Math.sign(z) * 0.22); g.add(pl);
+      for (const dz of [-0.16, 0.16]) { const sr = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 10), mR); sr.position.set(s * (Dd - 0.17), 0.095, pl.position.z + dz); g.add(sr); } } // śruby mocujące
   } else { // łańcuch obciążający dół siatki (w rurce)
     rura(V(s * Dd, 0.04, -zs), V(s * Dd, 0.04, zs), 0.018, new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.6 }));
   }
@@ -77,23 +82,61 @@ function choragiewka(x: number, z: number, wys: number, kolor: number, y0 = 0): 
   const pl = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.8, side: THREE.DoubleSide })); pl.position.set(0.24, wys - 0.2, 0); g.add(pl); return g;
 }
 
+/** Linie innych sportów w hali wielofunkcyjnej (Przepis 1 futsalu: dozwolone w innym kolorze, wyraźnie odróżnialne). Wymiary: IHF Rules of the Game
+ *  (piłka ręczna, Przepis 1: linia rzutów wolnych 9 m przerywana 15 × 15 cm, linia 7 m — 1 m, linia bramkarza 4 m — 15 cm, linie 5 cm),
+ *  FIBA Official Basketball Rules (Art. 2: boisko 28 × 15 m, linie 5 cm, koło środkowe r 1,8 m, rzut za 3 — r 6,75 m od rzutu kosza
+ *  1,575 m od linii końcowej, proste 0,9 m od linii bocznych, obszar ograniczony 4,9 × 5,8 m, półkole rzutów wolnych r 1,8 m, półkole bez szarży
+ *  r 1,25 m), FIVB Official Volleyball Rules (Przepis 1: 18 × 9 m, linia ataku 3 m od środkowej, linie 5 cm). Kolory — MODEL (przepisy wymagają
+ *  tylko innego koloru niż linie futsalu). */
+export const LINIE_INNE = { szer: 0.05, kolory: { reczna: 0x2f6fd0, kosz: 0x3b3430, siatkowka: 0xe8b00c } };
+function liniePozostale(g: THREE.Group, L: number, S: number): number {
+  let n = 0; const w = LINIE_INNE.szer; const mat = (c: number) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.12, transparent: true, opacity: 0.7 }); // linie innych sportów — bledsze niż futsalu // pod liniami futsalu (niżej o 2 mm)
+  const add = (m: THREE.Mesh) => { m.position.y -= 0.002; g.add(m); n++; };
+  // piłka ręczna — 9 m przerywana (od zewnętrznej krawędzi słupków, jak 6 m), 7 m, 4 m
+  const mR = mat(LINIE_INNE.kolory.reczna); const zp = 1.5 + 0.08;
+  for (const k of [-1, 1]) { const x = k * L / 2;
+    const kroki = (r: number, cz: number, a0: number, a1: number) => { const dlL = r * Math.abs(a1 - a0), seg = Math.floor(dlL / 0.3); for (let i = 0; i < seg; i++) { const a = a0 + (a1 - a0) * (i + 0.25) / seg, b = a0 + (a1 - a0) * (i + 0.75) / seg;
+      if (Math.abs(cz - r * Math.sin((a + b) / 2)) > S / 2 - w) continue; /* linia 9 m kończy się na liniach bocznych */ add(luk(x, cz, r, Math.min(a, b), Math.max(a, b), w, mR)); } };
+    const [a1, b1] = k < 0 ? [0, Math.PI / 2] : [Math.PI / 2, Math.PI]; const [a2, b2] = k < 0 ? [-Math.PI / 2, 0] : [Math.PI, 1.5 * Math.PI];
+    kroki(9, -zp, a1, b1); kroki(9, zp, a2, b2);
+    for (let z = -zp; z < zp - 0.15; z += 0.3) add(linia(x - k * 9, z, x - k * 9, Math.min(zp, z + 0.15), w, mR));
+    add(linia(x - k * 7, -0.5, x - k * 7, 0.5, w, mR)); add(linia(x - k * 4, -0.075, x - k * 4, 0.075, w, mR)); }
+  // koszykówka — tylko gdy boisko się mieści (28 × 15)
+  if (L >= 28 && S >= 15) { const mK = mat(LINIE_INNE.kolory.kosz); const X = 14, Z = 7.5;
+    add(linia(-X, -Z, X, -Z, w, mK)); add(linia(-X, Z, X, Z, w, mK)); add(linia(-X, -Z, -X, Z, w, mK)); add(linia(X, -Z, X, Z, w, mK));
+    add(linia(0, -Z, 0, Z, w, mK)); add(luk(0, 0, 1.8, 0, Math.PI * 2, w, mK));
+    for (const k of [-1, 1]) { const xe = k * X, xk = xe - k * 1.575; const a = Math.asin((Z - 0.9) / 6.75); const xp = xk - k * 6.75 * Math.cos(a);
+      add(linia(xe, -(Z - 0.9), xp, -(Z - 0.9), w, mK)); add(linia(xe, Z - 0.9, xp, Z - 0.9, w, mK));
+      const [s0, s1] = k > 0 ? [Math.PI - a, Math.PI + a] : [-a, a]; add(luk(xk, 0, 6.75, s0, s1, w, mK)); // łuk za 3 (θ: x = cos, z = −sin)
+      const xf = xe - k * 5.8; add(linia(xe, -2.45, xf, -2.45, w, mK)); add(linia(xe, 2.45, xf, 2.45, w, mK)); add(linia(xf, -2.45, xf, 2.45, w, mK));
+      const [p0, p1] = k > 0 ? [Math.PI / 2, 1.5 * Math.PI] : [-Math.PI / 2, Math.PI / 2]; add(luk(xf, 0, 1.8, p0, p1, w, mK)); add(luk(xk, 0, 1.25, p0, p1, w, mK)); } }
+  // siatkówka — 18 × 9, linie ataku 3 m
+  { const mS = mat(LINIE_INNE.kolory.siatkowka); const X = 9, Z = 4.5;
+    add(linia(-X, -Z, X, -Z, w, mS)); add(linia(-X, Z, X, Z, w, mS)); add(linia(-X, -Z, -X, Z, w, mS)); add(linia(X, -Z, X, Z, w, mS));
+    add(linia(0, -Z, 0, Z, w, mS)); add(linia(-3, -Z, -3, Z, w, mS)); add(linia(3, -Z, 3, Z, w, mS)); }
+  return n;
+}
+
 /** Budowa sceny obiektu (eksport do testów: liczba linii i wymiary zgodne z Przepisem 1). */
 export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; elementy: Record<string, number> } {
-  const g = new THREE.Group(); const L = o.dl, S = o.szer; const fut = o.dysc === "futsal";
+  const g = new THREE.Group(); const L = o.dl, S = o.szer; const fut = o.dysc === "futsal"; _ziarnoTerenu = hashNazwy(o.nazwa);
   const lin = (x1: number, z1: number, x2: number, z2: number, grb: number, m: THREE.Material) => fut ? linia(x1, z1, x2, z2, grb, m) : tasma(x1, z1, x2, z2, grb, m, L, S);
-  const gr = fut ? PRZEPIS_1.futsal.linie : PRZEPIS_1.plaza.linie; const bialy = new THREE.MeshStandardMaterial({ color: fut ? 0xffffff : PRZEPIS_1.plaza.kolory.tasma, roughness: fut ? 0.5 : 0.85 }); // futsal — farba; plaża — taśma (najlepiej niebieska)
-  const mL = fut ? L + 8 : L + 40, mS = fut ? S + 8 : S + 40; // hala — strefa wokół boiska; plaża — pas plaży aż do brzegu morza
-  const pod = new THREE.Mesh(new THREE.PlaneGeometry(mL, mS), materialNawierzchni(o.dysc, mL, mS, lekka)); // parkiet / piasek do 4096 px (D1)
-  if (!fut) { // piasek nie jest płaski: garby i dołki po grze (wysPiasku — model); taśmy dopasowane do piasku
-    const seg = lekka ? 0.5 : 0.25; const gp = new THREE.PlaneGeometry(mL, mS, Math.round(mL / seg), Math.round(mS / seg)); const ps = gp.attributes.position;
-    for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), y = ps.getY(i);
-      ps.setZ(i, wysPiasku(x, -y, L, S)); }
-    gp.computeVertexNormals(); pod.geometry.dispose(); pod.geometry = gp; }
+  const gr = fut ? PRZEPIS_1.futsal.linie : PRZEPIS_1.plaza.linie; const bialy = fut ? new THREE.MeshPhysicalMaterial({ color: 0xf7f7f3, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.12 }) /* farba pod lakierem parkietu */ : new THREE.MeshStandardMaterial({ color: PRZEPIS_1.plaza.kolory.tasma, roughness: 0.85 }); // plaża — taśma (najlepiej niebieska)
+  let arenaRzedy = 0; const hala = fut ? zbudujHale(o, lekka) : null; if (hala) g.add(hala.grupa); // budynek hali: trybuny, ściany, dach, oprawy (hala3d.ts)
+  const zOff = hala ? (hala.wymiary.Zs - hala.wymiary.Zn) / 2 : 0;
+  const mL = hala ? 2 * hala.wymiary.X : L + 40, mS = hala ? hala.wymiary.Zn + hala.wymiary.Zs : S + 40; // hala — parkiet na całej arenie; plaża — pas plaży aż do brzegu morza
+  const pod = new THREE.Mesh(new THREE.PlaneGeometry(mL, mS), materialNawierzchni(o.dysc, mL, mS, lekka)); pod.position.z = zOff; // parkiet / piasek do 4096 px (D1)
+  if (!fut) { // piasek nie jest płaski: dołki po stopach, kopki, koleiny (terenPiasku); boisko gęsta siatka, dalej rzadsza
+    const plat = (w: number, h: number, seg: number, z0 = 0) => { const gp = new THREE.PlaneGeometry(w, h, Math.round(w / seg), Math.round(h / seg)); const ps = gp.attributes.position;
+      for (let i = 0; i < ps.count; i++) ps.setZ(i, wysPiasku(ps.getX(i), -ps.getY(i) + z0, L, S)); gp.computeVertexNormals(); return gp; };
+    pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.5 : 0.3); pod.position.y = -0.012; // pas plaży (rzadziej), minimalnie niżej
+    const bw = L + 12, bh = S + 12; const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.2 : 0.08), materialNawierzchni("plaza", bw, bh, lekka)); boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
   pod.rotation.x = -Math.PI / 2; g.add(pod); let linie = 0; const dodaj = (m: THREE.Mesh) => { g.add(m); linie++; };
+  if (fut && !lekka) { const od = odbicieParkietu(mL, mS, 2048); od.position.z = zOff; g.add(od); } // połysk lakieru: odbicie świateł i trybun (tylko WebGL)
   dodaj(lin(-L / 2, -S / 2, L / 2, -S / 2, gr, bialy)); dodaj(lin(-L / 2, S / 2, L / 2, S / 2, gr, bialy));
   dodaj(lin(-L / 2, -S / 2, -L / 2, S / 2, gr, bialy)); dodaj(lin(L / 2, -S / 2, L / 2, S / 2, gr, bialy));
   if (fut) {
-    const F = PRZEPIS_1.futsal, Z = F.znaki, sl = F.slupek;
+    const F = PRZEPIS_1.futsal, Z = F.znaki, sl = F.slupek; if (o.wielofunkcyjna !== false) liniePozostale(g, L, S);
     dodaj(linia(0, -S / 2, 0, S / 2, gr, bialy)); dodaj(luk(0, 0, F.koloSrodkowe, 0, Math.PI * 2, gr, bialy)); dodaj(punkt(0, 0, Z.punktR, bialy)); const R6 = F.poleKarneR;
     const zp = F.bramka[0] / 2 + sl; // zewnętrzna krawędź słupka
     for (const k of [-1, 1]) { const x = k * L / 2; // pole karne: ćwierćokręgi r = 6 m od zewnętrznej krawędzi słupków + odcinek 3,16 m (Przepis 1)
@@ -124,12 +167,9 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
     for (const [x, z] of [[-L / 2, -S / 2], [L / 2, -S / 2], [-L / 2, S / 2], [L / 2, S / 2]]) g.add(choragiewka(x, z, fl.wys, P.kolory.flagaCzerwona, wysPiasku(x, z, L, S)));
     for (const zs of [-1, 1]) { const z = zs * (S / 2 + fl.odLinii); g.add(choragiewka(0, z, fl.wys, P.kolory.flagaCzerwona, wysPiasku(0, z, L, S)));
       for (const k of [-1, 1]) g.add(choragiewka(k * (L / 2 - P.poleKarne), z, fl.wys, P.kolory.flagaZolta, wysPiasku(k * (L / 2 - P.poleKarne), z, L, S))); }
-    const morze = new THREE.Mesh(new THREE.PlaneGeometry(300, 120), new THREE.MeshStandardMaterial({ color: 0x2a7fb8, roughness: 0.2, metalness: 0.3 })); morze.rotation.x = -Math.PI / 2; morze.position.set(0, -0.05, -S / 2 - 20 - 60); g.add(morze);
+    const ar = zbudujArene(o, lekka, (x, z) => wysPiasku(x, z, L, S)); g.add(ar.grupa); arenaRzedy = ar.rzedy; // trybuny tymczasowe, bandy, siatki, niebo i morze (arena3d.ts)
   }
-  // trybuny — wspólny moduł trybun (sesja 7) nie ma jeszcze trybu hali/areny (strefy 6 / 7,5 m i przekrój stadionowy dają na małym boisku
-  // „płytę” daleko od linii — próba odrzucona na zrzucie, D16); do czasu trybu hali u właściciela — bez trybun i bez zastępników (D5)
-  const rzedy = 0;
-  if (fut) { const sufit = new THREE.Mesh(new THREE.PlaneGeometry(L + 30, S + 30), new THREE.MeshStandardMaterial({ color: 0x8d99ae, side: THREE.BackSide })); sufit.rotation.x = -Math.PI / 2; sufit.position.y = 12; g.add(sufit); }
+  const rzedy = hala ? hala.wariant.boki.reduce((a, b) => a + b.rzedy, 0) : arenaRzedy;
   return { scena: g, elementy: { linie, rzedy } };
 }
 

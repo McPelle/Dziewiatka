@@ -17,7 +17,7 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
   useEffect(() => {
     const el = host.current as unknown as HTMLElement | null; if (!el || typeof document === "undefined") { setBrak(true); return; }
     const lekka = lekkaGrafika();
-    return startujScene(el, { nazwa: "obiektFP", antialias: !lekka, tylkoWebGL: lekka }, (sz) => {
+    return startujScene(el, { nazwa: "obiektFP", antialias: !lekka, tylkoWebGL: true /* odbicie parkietu (Reflector, własny GLSL) */ }, (sz) => {
       const r = sz.renderer; const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
       r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); r.setSize(W(), H()); r.toneMapping = THREE.ACESFilmicToneMapping;
       const scena = new THREE.Scene(); scena.background = new THREE.Color(obiekt.dysc === "futsal" ? 0x1b263b : 0x87ceeb);

@@ -1,0 +1,174 @@
+// 2.1.19 (sesja 3) — budynek hali futsalowej: trybuny teleskopowe i stałe, ściany, dach z kratownicami, oprawy LED, tablica wyników,
+// ławki rezerwowych, stolik sędziego czasowego. Jeden obiekt na drużynę → setki wariantów z ziarna (nazwa) i pojemności.
+// Wzory / źródła (README — „Budynek hali”):
+//  • strefa bezpieczeństwa: co najmniej 1,5 m od linii do ścian / barier (PZPN, uchwała IX/159 — Przepisy gry w futsal, dodatki PZPN);
+//  • trybuna teleskopowa: podest 0,85 m, przewyższenie 0,35 m, 3–16 rzędów, krzesełka kubełkowe z oparciem (Sport Plus TT-BETA-P);
+//    szerokość miejsca 0,55 m (wspólna stała MIEJSCE z trybuny3d; Sport Plus ≈ 0,56 m);
+//  • trybuna stała: podest ≥ 0,8 m, miejsce ≥ 0,5 m, ~28 miejsc między przejściami (FIFA Football Stadiums Guidelines 5.2);
+//  • wysokość w świetle: 8,5 m (Gryfino — koncepcja hali), 13 m (Arena Ursynów, 2000 miejsc), 15,5 m (Puławy, 3268 miejsc);
+//  • oświetlenie: UEFA ≥ 1200 lx w pionie (regulamin U-19 Futsal EURO, art. 31) — oprawy LED nad boiskiem;
+//  • sektory: hala mieszana — stałe + teleskopowe (Puławy: 1414 stałych + 1854 teleskopowych).
+// MODEL (bez źródła tekstowego, opisane w README): wysokość barierek, kratownice co 6 m, okładziny ścian, kolory krzesełek (paleta),
+// liczba opraw, rozkład trybun na bokach wg pojemności, tablica wyników.
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { MIEJSCE } from "../three/trybuny3d";
+import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
+
+export const HALA = {
+  strefa: { min: 1.5, konce: 3, lawki: 4.5, bok: 3 }, // m od linii; min — PZPN; reszta — MODEL (≥ min)
+  teleskop: { podest: 0.85, wznios: 0.35, rzedy: [3, 16] as [number, number], siedzisko: 0.25 }, // Sport Plus TT-BETA-P
+  stala: { podest: 0.8, wznios: 0.4, miedzyPrzejsciami: 28 }, // FIFA (podest, miejsca); wznios — MODEL
+  przejscie: 1.1, // MODEL
+  bariera: 1.1, // MODEL (NIEZWERYFIKOWANE — PN-EN 13200 płatna)
+  wysokosc: [[0, 8.5], [2000, 13], [3268, 15.5]] as [number, number][], // pojemność → wysokość w świetle (interpolacja; źródła wyżej)
+  krokKratownicy: 6, // MODEL
+  // kolory krzesełek: paleta standardowych barw producenta (Hussey: 15 barw standardowych) — MODEL wyboru
+  krzeselka: [0x1f4e9c, 0xc8102e, 0x2e7d32, 0xf2a900, 0x5c6670, 0x0b6e8e, 0x7a1f3d, 0xe35205, 0x101820, 0x4a2c82],
+};
+
+const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
+const lerpTab = (t: [number, number][], x: number) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, va] = t[i - 1], [b, vb] = t[i]; return va + (vb - va) * (x - a) / (b - a); } return t[t.length - 1][1]; };
+
+export interface WariantHali { ziarno: number; H: number; boki: { strona: "N" | "S" | "E" | "W"; rzedy: number; typ: "teleskop" | "stala" }[]; kolMiejsc: number; kolMiejsc2: number; scianaDol: number; scianaGora: number; pojemnoscMiejsc: number }
+
+/** Wariant hali z nazwy i pojemności (deterministycznie). N — strona przeciwna ławkom (z < 0), S — strona ławek. */
+export function wariantHali(nazwa: string, L: number, S: number, pojemnosc: number): WariantHali {
+  const z = hash(nazwa), r = los(z); const T = HALA.teleskop;
+  const naRzad = (dl: number) => Math.floor(dl / MIEJSCE) - Math.floor(dl / (HALA.stala.miedzyPrzejsciami * MIEJSCE)) * 2; // minus przejścia
+  const dlBok = L + 2 * HALA.strefa.konce, dlKoniec = S + HALA.strefa.lawki + HALA.strefa.bok;
+  const boki: WariantHali["boki"] = []; let zostalo = pojemnosc;
+  const dodaj = (strona: WariantHali["boki"][0]["strona"], dl: number, typ: "teleskop" | "stala", maks: number) => {
+    if (zostalo <= 0) return; const nr = Math.max(1, naRzad(dl)); const rz = Math.max(T.rzedy[0], Math.min(maks, Math.ceil(zostalo / nr)));
+    boki.push({ strona, rzedy: rz, typ }); zostalo -= rz * nr; };
+  dodaj("N", dlBok, "teleskop", T.rzedy[1]); // strona naprzeciw ławek — zawsze (kamera TV patrzy na ławki)
+  if (zostalo > 0) dodaj("S", dlBok, "teleskop", T.rzedy[1]);
+  if (zostalo > 0) { dodaj(r() < 0.5 ? "E" : "W", dlKoniec, "stala", 20); }
+  if (zostalo > 0) dodaj(boki.some((b) => b.strona === "E") ? "W" : "E", dlKoniec, "stala", 20);
+  const P = HALA.krzeselka; const k1 = P[Math.floor(r() * P.length)]; const k2 = r() < 0.35 ? P[Math.floor(r() * P.length)] : k1;
+  const sciany = [0xe9e6df, 0xdfe3e6, 0xeae4d6, 0xd9dde0, 0xf1efe9]; const dolne = [0x2b4c7e, 0x3d4a55, 0x6b2c2c, 0x2f5d50, 0x4a4f57];
+  return { ziarno: z, H: lerpTab(HALA.wysokosc, pojemnosc), boki, kolMiejsc: k1, kolMiejsc2: k2, scianaDol: dolne[Math.floor(r() * dolne.length)], scianaGora: sciany[Math.floor(r() * sciany.length)],
+    pojemnoscMiejsc: pojemnosc - Math.max(0, zostalo) };
+}
+
+/** Krzesełko kubełkowe z oparciem (profil boczny wyciągnięty na szerokość, zaokrąglone krawędzie) — geometria wspólna dla instancji. */
+export function geometriaKrzeselka(lekka: boolean): THREE.BufferGeometry {
+  const s = new THREE.Shape(); // profil: oś x — od frontu do tyłu, y — w górę
+  s.moveTo(0, 0.03); s.quadraticCurveTo(0, 0, 0.04, 0); s.lineTo(0.36, 0.005); s.quadraticCurveTo(0.43, 0.01, 0.445, 0.07);
+  s.lineTo(0.48, 0.4); s.quadraticCurveTo(0.482, 0.425, 0.46, 0.425); s.lineTo(0.452, 0.425); s.quadraticCurveTo(0.44, 0.425, 0.438, 0.405);
+  s.lineTo(0.405, 0.085); s.quadraticCurveTo(0.395, 0.04, 0.35, 0.037); s.lineTo(0.05, 0.034); s.quadraticCurveTo(0.025, 0.036, 0.022, 0.05); s.lineTo(0, 0.03);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: !lekka, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 2, curveSegments: lekka ? 3 : 8 });
+  g.translate(-0.24, 0, -0.21); g.rotateY(Math.PI / 2); // szerokość wzdłuż x, front w +z (do boiska po obrocie instancji)
+  g.computeVertexNormals(); return g;
+}
+
+export type Strona = "N" | "S" | "E" | "W";
+/** Ramy współrzędnych boku: punkt (t wzdłuż, u od frontu w głąb, y) → świat. */
+export function rama(st: Strona, front: number): (t: number, u: number, y: number) => THREE.Vector3 {
+  return st === "N" ? (t, u, y) => new THREE.Vector3(t, y, -(front + u)) : st === "S" ? (t, u, y) => new THREE.Vector3(-t, y, front + u)
+    : st === "E" ? (t, u, y) => new THREE.Vector3(front + u, y, t) : (t, u, y) => new THREE.Vector3(-(front + u), y, -t);
+}
+export const obrotBoku = (st: Strona) => (st === "N" ? 0 : st === "S" ? Math.PI : st === "E" ? -Math.PI / 2 : Math.PI / 2);
+
+export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemnosc: number }, lekka: boolean): { grupa: THREE.Group; wariant: WariantHali; wymiary: { X: number; Zn: number; Zs: number; H: number }; miejsca: number } {
+  const g = new THREE.Group(); g.name = "halaFP"; const L = o.dl, S = o.szer; const W = wariantHali(o.nazwa, L, S, o.pojemnosc); const r = los(W.ziarno ^ 0x51);
+  const st = HALA.strefa; const front: Record<Strona, number> = { N: S / 2 + st.bok, S: S / 2 + st.lawki, E: L / 2 + st.konce, W: L / 2 + st.konce };
+  const dlBoku: Record<Strona, number> = { N: L + 2 * st.konce, S: L + 2 * st.konce, E: S + st.lawki + st.bok, W: S + st.lawki + st.bok };
+  const glebia = (b: WariantHali["boki"][0]) => b.rzedy * (b.typ === "teleskop" ? HALA.teleskop.podest : HALA.stala.podest) + 1.2;
+  const gl: Record<Strona, number> = { N: 0, S: 0, E: 0, W: 0 }; for (const b of W.boki) gl[b.strona] = glebia(b);
+  const X = L / 2 + st.konce + Math.max(gl.E, gl.W, 1.5), Zn = S / 2 + st.bok + Math.max(gl.N, 1.5), Zs = S / 2 + st.lawki + Math.max(gl.S, 1.5); const H = W.H;
+  // ——— materiały
+  const mDeck = new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6, metalness: 0.3 });
+  const mFascia = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.5, metalness: 0.2 });
+  const mStal = new THREE.MeshStandardMaterial({ color: 0xc9cdd2, roughness: 0.35, metalness: 0.8 });
+  const mBet = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.85 });
+  const mKrz = new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.3 });
+  // ——— trybuny
+  const geoK = geometriaKrzeselka(lekka); let nK = 0; const poz: THREE.Matrix4[] = []; const kol: THREE.Color[] = [];
+  const c1 = new THREE.Color(W.kolMiejsc), c2 = new THREE.Color(W.kolMiejsc2);
+  for (const b of W.boki) {
+    const T = b.typ === "teleskop" ? HALA.teleskop : HALA.stala; const dl = dlBoku[b.strona] - (b.typ === "stala" ? 0.4 : 1.0); const f = rama(b.strona, front[b.strona]);
+    const y0 = 0; // teleskopowa stoi na parkiecie; stała — od posadzki (dolny rząd na wysokości podestu)
+    const nPrz = Math.floor(dl / (HALA.stala.miedzyPrzejsciami * MIEJSCE)); const sekcje = nPrz + 1; const dlS = (dl - nPrz * HALA.przejscie) / sekcje;
+    for (let i = 0; i < b.rzedy; i++) {
+      const y = y0 + (i + 1) * T.wznios, u0 = i * T.podest;
+      // podest rzędu (płyta) i czoło stopnia
+      const p = new THREE.Mesh(new RoundedBoxGeometry(dl, 0.06, T.podest, 2, 0.01), mDeck); p.position.copy(f(0, u0 + T.podest / 2, y - 0.03)); p.rotation.y = obrotBoku(b.strona); g.add(p);
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(dl, T.wznios), mFascia); c.position.copy(f(0, u0, y - T.wznios / 2)); c.rotation.y = obrotBoku(b.strona); g.add(c);
+      for (let s = 0; s < sekcje; s++) { const t0 = -dl / 2 + s * (dlS + HALA.przejscie); const n = Math.floor(dlS / MIEJSCE);
+        for (let k = 0; k < n; k++) { const t = t0 + (k + 0.5) * (dlS / n); const m = new THREE.Matrix4().makeRotationY(obrotBoku(b.strona) + Math.PI).setPosition(f(t, u0 + 0.22, y + (b.typ === "teleskop" ? HALA.teleskop.siedzisko : 0.42) - 0.21));
+          poz.push(m); kol.push(((s + (W.kolMiejsc2 !== W.kolMiejsc && i >= b.rzedy - 2 ? 1 : 0)) % 2 && W.kolMiejsc2 !== W.kolMiejsc) ? c2 : c1); nK++; } }
+      if (i > 0) for (let s = 1; s < sekcje; s++) { // stopnie w przejściach (schody pośrednie co pół wzniosu — Sport Plus: 175 mm)
+        const t = -dl / 2 + s * (dlS + HALA.przejscie) - HALA.przejscie / 2; const sch = new THREE.Mesh(new RoundedBoxGeometry(HALA.przejscie - 0.1, 0.05, T.podest / 2, 2, 0.01), mDeck);
+        sch.position.copy(f(t, u0 + T.podest * 0.25, y - T.wznios / 2 - 0.025)); sch.rotation.y = obrotBoku(b.strona); g.add(sch); }
+    }
+    // bariera czołowa (rura + słupki + panel z siatki), boczne poręcze przejść, ściana tylna
+    const yb = HALA.bariera; const n = Math.ceil(dl / 2);
+    const rura = (a: THREE.Vector3, c: THREE.Vector3, rr: number) => { const Lr = a.distanceTo(c); const m = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, Lr, 10), mStal); m.position.copy(a).add(c).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize()); g.add(m); };
+    rura(f(-dl / 2, -0.1, yb), f(dl / 2, -0.1, yb), 0.024); rura(f(-dl / 2, -0.1, yb * 0.5), f(dl / 2, -0.1, yb * 0.5), 0.014);
+    for (let i = 0; i <= n; i++) { const t = -dl / 2 + (dl * i) / n; rura(f(t, -0.1, 0), f(t, -0.1, yb), 0.02); }
+    for (let s = 1; s < sekcje; s++) { const t = -dl / 2 + s * (dlS + HALA.przejscie) - HALA.przejscie / 2; for (const d of [-1, 1]) { const tt = t + d * (HALA.przejscie / 2 - 0.05);
+      rura(f(tt, T.podest * 0.5, T.wznios + 0.9), f(tt, (b.rzedy - 0.5) * T.podest, b.rzedy * T.wznios + 0.9), 0.02); } }
+    const yT = b.rzedy * T.wznios; const tyl = new THREE.Mesh(new THREE.PlaneGeometry(dl, yT + 1.1), mFascia); tyl.position.copy(f(0, b.rzedy * T.podest + 0.05, (yT + 1.1) / 2)); tyl.rotation.y = obrotBoku(b.strona) + Math.PI; g.add(tyl);
+    rura(f(-dl / 2, b.rzedy * T.podest, yT + 1.1), f(dl / 2, b.rzedy * T.podest, yT + 1.1), 0.024);
+  }
+  const im = new THREE.InstancedMesh(geoK, mKrz, nK); im.name = "krzeselkaHali"; for (let i = 0; i < nK; i++) { im.setMatrixAt(i, poz[i]); im.setColorAt(i, kol[i]); } im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; g.add(im);
+  // ——— budynek: ściany (dolna okładzina ochronna 2 m — MODEL, górna — panele z pionowym rytmem), dach z kratownicami, oprawy LED
+  // odbojnica ścienna: maty ochronne w panelach 1,2 × 2 m ze spoinami i lekko wypukłym licem (MODEL wymiaru panelu)
+  const tekMaty = (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = 256; c.height = 256; const x = c.getContext("2d")!;
+    const gr = x.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgb(128,128,255)"); gr.addColorStop(0.04, "rgb(40,128,235)"); gr.addColorStop(0.12, "rgb(118,128,252)"); gr.addColorStop(0.88, "rgb(138,128,252)"); gr.addColorStop(0.96, "rgb(216,128,235)"); gr.addColorStop(1, "rgb(128,128,255)");
+    x.fillStyle = gr; x.fillRect(0, 0, 256, 256); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; return t2; })();
+  const mDol = new THREE.MeshStandardMaterial({ color: W.scianaDol, roughness: 0.6, normalMap: tekMaty ?? undefined });
+  const tekPanel = (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = 256; c.height = 256; const x = c.getContext("2d")!;
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 256); x.fillStyle = "rgba(0,0,0,0.10)"; x.fillRect(0, 0, 4, 256); x.fillStyle = "rgba(255,255,255,0.6)"; x.fillRect(4, 0, 2, 256);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })();
+  const mGora = new THREE.MeshStandardMaterial({ color: W.scianaGora, roughness: 0.8, map: tekPanel ?? undefined });
+  const sciana = (dl: number, x: number, z: number, ry: number) => {
+    const md = mDol.clone(); if (md.normalMap) { md.normalMap = md.normalMap.clone(); md.normalMap.repeat.set(dl / 1.2, 1); md.normalMap.needsUpdate = true; }
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(dl, 2), md); d.position.set(x, 1, z); d.rotation.y = ry; g.add(d);
+    const m2 = mGora.clone(); if (m2.map) { m2.map = m2.map.clone(); m2.map.repeat.set(dl / 1.0, 1); m2.map.needsUpdate = true; }
+    const u = new THREE.Mesh(new THREE.PlaneGeometry(dl, H - 2), m2); u.position.set(x, 2 + (H - 2) / 2, z); u.rotation.y = ry; g.add(u); };
+  sciana(2 * X, 0, -Zn, 0); sciana(2 * X, 0, Zs, Math.PI); sciana(Zn + Zs, -X, (Zs - Zn) / 2, Math.PI / 2); sciana(Zn + Zs, X, (Zs - Zn) / 2, -Math.PI / 2);
+  // posadzka poza parkietem (beton szlifowany) pod trybunami i w przejściach
+  const pos = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Zn + Zs), new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.7 })); pos.rotation.x = -Math.PI / 2; pos.position.set(0, -0.01, (Zs - Zn) / 2); g.add(pos);
+  // sufit — blacha trapezowa (normalne z sinusoidy)
+  const tekBlacha = (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = 64; c.height = 4; const x = c.getContext("2d")!;
+    for (let i = 0; i < 64; i++) { const a = Math.cos((i / 64) * Math.PI * 2); const n = Math.round(128 + a * 90); x.fillStyle = `rgb(${n},128,255)`; x.fillRect(i, 0, 1, 4); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((2 * X) / 0.25, 1); return t; })();
+  const sufit = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Zn + Zs), new THREE.MeshStandardMaterial({ color: 0xcfd3d6, roughness: 0.55, metalness: 0.4, normalMap: tekBlacha ?? undefined, side: THREE.DoubleSide }));
+  sufit.rotation.x = Math.PI / 2; sufit.position.set(0, H + 1.6, (Zs - Zn) / 2); g.add(sufit);
+  // kratownice (pas dolny, górny, krzyżulce) w poprzek hali co krokKratownicy
+  const mKr = new THREE.MeshStandardMaterial({ color: 0xe8eaec, roughness: 0.45, metalness: 0.6 });
+  const pret = (a: THREE.Vector3, c: THREE.Vector3, rr: number) => { const Lr = a.distanceTo(c); const m = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, Lr, 8), mKr); m.position.copy(a).add(c).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize()); g.add(m); };
+  const zA = -Zn, zB = Zs, wys = 1.6; const nKr = Math.max(2, Math.round((2 * X) / HALA.krokKratownicy));
+  for (let i = 1; i < nKr; i++) { const x = -X + (2 * X * i) / nKr; const v = (z: number, y: number) => new THREE.Vector3(x, y, z);
+    pret(v(zA, H), v(zB, H), 0.07); pret(v(zA, H + wys), v(zB, H + wys), 0.07); const nd = Math.round((zB - zA) / 1.6);
+    for (let j = 0; j < nd; j++) { const z0 = zA + ((zB - zA) * j) / nd, z1 = zA + ((zB - zA) * (j + 1)) / nd; pret(v(z0, j % 2 ? H + wys : H), v(z1, j % 2 ? H : H + wys), 0.035); pret(v(z0, H), v(z0, H + wys), 0.03); } }
+  // oprawy LED (prostokątne, świecące) w rzędach nad boiskiem — odbijają się w lakierze parkietu
+  const mLed = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff6e8, emissiveIntensity: 3.2, roughness: 0.3 });
+  const mObud = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.4, metalness: 0.7 });
+  for (let i = 0; i < nKr; i++) { const x = -X + (2 * X * (i + 0.5)) / nKr; if (Math.abs(x) > L / 2 + st.konce + 1) continue;
+    for (const z of [-S * 0.33, 0, S * 0.33]) { const ob = new THREE.Mesh(new RoundedBoxGeometry(0.6, 0.12, 1.2, 2, 0.03), mObud); ob.position.set(x, H - 0.4, z); g.add(ob);
+      const led = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.1), mLed); led.rotation.x = Math.PI / 2; led.position.set(x, H - 0.465, z); g.add(led); } }
+  // światło sceny: równomierne oświetlenie z góry (oprawy) + odbite od ścian
+  g.add(new THREE.HemisphereLight(0xfff8ee, 0x8a7a66, 1.1));
+  for (const [x, z] of [[-L / 4, -S / 4], [L / 4, -S / 4], [-L / 4, S / 4], [L / 4, S / 4]]) { const s = new THREE.SpotLight(0xfff6e8, 260, H * 3, Math.PI / 3, 0.6, 2); s.position.set(x, H - 0.5, z); s.target.position.set(x, 0, z); g.add(s, s.target); }
+  // tablica wyników na ścianie końcowej (wyświetlacz LED: czas i wynik)
+  const tw = (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = 1024; c.height = 384; const x = c.getContext("2d")!;
+    x.fillStyle = "#07090c"; x.fillRect(0, 0, 1024, 384); x.fillStyle = "#ffb000"; x.font = "bold 150px monospace"; x.textAlign = "center"; x.fillText("20:00", 512, 170);
+    x.fillStyle = "#ff3b30"; x.font = "bold 170px monospace"; x.fillText("0", 170, 340); x.fillText("0", 854, 340); x.fillStyle = "#9fe870"; x.font = "bold 60px monospace"; x.fillText("1", 512, 330);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const tab = new THREE.Mesh(new RoundedBoxGeometry(4.2, 1.7, 0.25, 2, 0.04), new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.5 })); tab.position.set(-X + 0.2, Math.min(H - 2, 6.5), 0); tab.rotation.y = Math.PI / 2; g.add(tab);
+  const ekr = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.5), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tw ?? undefined, emissiveIntensity: 1.4 })); ekr.position.set(-X + 0.33, tab.position.y, 0); ekr.rotation.y = Math.PI / 2; g.add(ekr);
+  // ławki rezerwowych (strefa techniczna, strona S) i stolik sędziego czasowego przy linii środkowej
+  const Z = PRZEPIS_1.futsal.znaki; const zL = S / 2 + 1 + 0.5; let nL = 0; const pozL: THREE.Matrix4[] = [];
+  for (const k of [-1, 1]) { const xs = k * (Z.zmianaOd + Z.zmianaDl / 2); const rama2 = new THREE.Mesh(new RoundedBoxGeometry(5.2, 0.05, 0.5, 2, 0.01), mStal); rama2.position.set(xs, 0.4, zL + 0.25); g.add(rama2);
+    for (const dx of [-2.4, 0, 2.4]) { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 10), mStal); n2.position.set(xs + dx, 0.2, zL + 0.25); g.add(n2); }
+    for (let i = 0; i < 9; i++) { pozL.push(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(xs - 2.3 + i * 0.575, 0.425 - 0.21 + 0.21, zL + 0.25)); nL++; } }
+  const imL = new THREE.InstancedMesh(geoK, new THREE.MeshPhysicalMaterial({ color: 0x23272b, roughness: 0.4, clearcoat: 0.3 }), nL); pozL.forEach((m, i) => imL.setMatrixAt(i, m)); g.add(imL);
+  const blat = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.04, 0.8, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 })); blat.position.set(0, 0.75, S / 2 + 2.1); g.add(blat);
+  for (const [dx, dz] of [[-1.1, -0.35], [1.1, -0.35], [-1.1, 0.35], [1.1, 0.35]]) { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.73, 10), mStal); n2.position.set(dx, 0.365, S / 2 + 2.1 + dz); g.add(n2); }
+  void r; void mBet;
+  return { grupa: g, wariant: W, wymiary: { X, Zn, Zs, H }, miejsca: nK };
+}

@@ -503,3 +503,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** trybuny, ściany i dach hali oraz trybuny areny — następny etap (prośba użytkownika; zgłoszone sesji głównej); malowana nawierzchnia turniejowa — później.
 - **Zgodność z WSPOLNE_ZASADY:** D1 — tekstury do 4096 px; D5 — bez kształtów zastępczych; D12 — każdy wymiar ze źródła albo opisany jako model; D15/D16 — zrzuty sprawdzone (porównanie z W1–W20 dotyczy meczu 11-os.; tu kontrola z opisem przepisów i producentów).
 - **Commit:** commit z kodem punktu w tytule
+
+## Budynek hali i arena plażowa 3D, parkiet z odbiciami, piasek zryty grą (etap 2 — czeka na przegląd D16)
+- **Zrobione:** hala3d.ts, arena3d.ts, terenPiasku.ts, odbicieParkietu.ts, tekstury4kFP.ts; parkiet/linie/bramka wg uwag sesji głównej; zrzuty etapu 2 (07bc15b9) wysłane do przeglądu przed tym commitem; parytet 66–69, 77, 82, 100 i tsc zielone. Osobno: APK (472f56c8).
+- **Źródło:** PZPN IX/159; Sport Plus TT-BETA-P; FIFA Stadium Guidelines 5.2; UEFA U-19 Futsal EURO art. 29/31; Puławy, Ursynów, Gryfino; NUSSLI, FIFA (Paradise Arena, Luque); Beach Soccer LotG 2024/25 i Competition Guide; IHF, FIBA, FIVB.
+- **Model gry:** barierki, kratownice, okładziny, kolory, liczba opraw, rozkład trybun, teren piasku, siatki za bramkami.
+- **Ryzyka:** etap czeka na akceptację zrzutów — nie wypuszczać w wydaniu przed decyzją sesji głównej; wydajność gęstej siatki piasku (~300 tys. wierzchołków) na słabych telefonach — lekka grafika ma rzadszą siatkę; węzły/zwis siatki bramki — moduł sesji 4.
+- **Zgodność z WSPOLNE_ZASADY:** D1 — tekstury do 4096 px; D5 — bez kształtów zastępczych; D12 — źródła albo MODEL w README; D15/D16 — zrzuty przed pushem kodu (07bc15b9).
+- **Commit:** commit z kodem punktu w tytule
