@@ -107,8 +107,8 @@ export const KALIBRACJA: KalibracjaSilnika = {
   kartki: {
     zolteBaza: 0.16,
     zolteSzczebla: [1.145, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,35 → ~4,7) — ta sama norma co mecz na żywo
-    czerwonaBezposrednia: 0.0045,
-    drugaZolta: 0.03,
+    czerwonaBezposrednia: 0.0027, // 2.1.19 (P52 — parytet z meczem na żywo): było 0,0045 → bezpośrednie 0,115 / 0,172 na mecz (EK / IV liga) wobec 0,07 / 0,08 na żywo
+    drugaZolta: 0.016, // 2.1.19 (P52): było 0,03 → druga żółta 0,13 / 0,16 wobec 0,07 / 0,06 na żywo; czerwone razem EK 0,14 (norma 0,14 ± 0,08 [EK])
     czerwoneSzczebla: [1, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
     temperaturaMeczu: [0.55, 1.45],
   },

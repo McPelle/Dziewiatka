@@ -3247,6 +3247,54 @@ async function sekcja74PrzepisyIfab() {
     s.kolejka = kol0; s.mojKlub = moj0;
     ok(sym >= 10 && zyw >= 10 && vS >= 3 && vZ >= 3, `podsumowanie meczu: przepisy / powody kartek w ${sym}/12 (symulowany) i ${zyw}/12 (na żywo → relacja), protokół VAR w ${vS}/12 i ${vZ}/12`);
   }
+  // J) doliczony czas (Przepis 7.3), P114 (decyzje taktyczne MS = MG) i P52 (tło = mecz gracza) — porównanie silników z tolerancją (≈ 2 błędy standardowe; dokładne pomiary na 200–500 meczów — README przepisyIfab)
+  {
+    const { meczZeScenariusza } = await import("../../src/engine/mecz");
+    const { zagrajMeczTla } = await import("../../src/engine/silnikSymulacja/meczTla");
+    const { wynikDoRelacji } = await import("../../src/engine/zdarzeniaKompakt");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    ok(["src/engine/mecz.ts", "src/engine/meczNaZywo.ts"].every((f) => /przepisyIfab\/doliczony/.test(czytaj(f)) && /ustalDoliczony\(/.test(bk(f)) && /planZmian\(/.test(bk(f)))
+      && !/Math\.floor\(\(gd \+ gg\) \/ 2\)/.test(bk("src/engine/mecz.ts")) && /monitorVar\.visible = !!m\.var/.test(czytaj("src/ui/three/Mecz3D.tsx")),
+      "doliczony czas i plan zmian AI z jednej tabeli w obu silnikach (przepisyIfab/doliczony, silnikSymulacja/planZmian); monitor VAR w 3D wg bieżącego m.var");
+    const resetW = () => { for (const z of Object.values(s.zawodnicy)) { z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 95; } };
+    const kol0J = s.kolejka; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+    const sr = (x: number[]) => x.reduce((a, b) => a + b, 0) / Math.max(1, x.length);
+    const D: Record<string, number[]> = {}; const dop = (k: string, v: number) => (D[k] ??= []).push(v);
+    for (const li of [0, 4]) { const lg = s.ligi[li]; for (let i = 0; i < 60; i++) {
+      s.kolejka = 900 + i; const d = lg.kluby[i % lg.kluby.length], g = lg.kluby[(i + 1 + Math.floor(i / lg.kluby.length)) % lg.kluby.length]; if (d === g) continue;
+      const Dd = () => ({ klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }), Gg = () => ({ klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
+      resetW(); const w = cisza(() => zagrajMecz(s, Dd(), Gg(), true));
+      resetW(); const m = cisza(() => rozpocznijMeczNaZywo(s, d, g, { tlo: true, dom: Dd(), gosc: Gg() })); cisza(() => dograjDoKonca(s, m)); const w2 = cisza(() => meczZeScenariusza(s, m));
+      resetW(); const wf = wynikDoRelacji(cisza(() => zagrajMecz(s, Dd(), Gg(), false, { kompakt: true })));
+      const ile = (x: any, typ: string, re?: RegExp) => (x.zdarzenia ?? []).filter((e: any) => e.typ === typ && (!re || re.test(e.opis))).length;
+      dop(`${li}d1S`, w.doliczony![0]); dop(`${li}d2S`, w.doliczony![1]); dop(`${li}d1L`, m.dolicz[0]); dop(`${li}d2L`, m.dolicz[1]);
+      dop(`${li}zmS`, ile(w, "zmiana")); dop(`${li}zmL`, ile(w2, "zmiana"));
+      for (const [k, x] of [["S", w], ["L", w2], ["F", wf]] as const) { dop(`${li}g${k}`, x.gd + x.gg); dop(`${li}c${k}`, ile(x, "czerwona")); dop(`${li}z${k}`, ile(x, "zolta")); dop(`${li}w${k}`, x.gd > x.gg ? 1 : 0); }
+    } }
+    s.kolejka = kol0J;
+    const f2 = (k: string) => sr(D[k] ?? []).toFixed(2), roz = (a: string, b: string) => Math.abs(sr(D[a]) - sr(D[b]));
+    ok([0, 4].every((li) => roz(`${li}d1S`, `${li}d1L`) <= 0.8 && roz(`${li}d2S`, `${li}d2L`) <= 1.0 && roz(`${li}zmS`, `${li}zmL`) <= 1.5),
+      `doliczony z tych samych zdarzeń (zmiany, urazy, kartki, VAR, przepisy 2026/27): Ekstraklasa I/II poł. ${f2("0d1S")}/${f2("0d1L")} i ${f2("0d2S")}/${f2("0d2L")} min, IV liga ${f2("4d1S")}/${f2("4d1L")} i ${f2("4d2S")}/${f2("4d2L")} (symulowany/na żywo); zmiany ${f2("0zmS")}/${f2("0zmL")}, ${f2("4zmS")}/${f2("4zmL")}`);
+    // P52 (trzy ścieżki: szybki model tła / mecz symulowany / tło na żywo) — wynik pomiaru tylko do raportu: w niższych ligach różnice
+    // żółtych i zwycięstw gospodarzy (IV liga) czekają na decyzję o normach (brak źródłowej normy dla niższych lig) — punkt otwarty 2.1.19
+    console.log(`   (P52, informacyjnie) gole ${f2("0gF")}/${f2("0gS")}/${f2("0gL")} (Ekstr.), ${f2("4gF")}/${f2("4gS")}/${f2("4gL")} (IV l.); czerwone ${f2("0cF")}/${f2("0cS")}/${f2("0cL")}, ${f2("4cF")}/${f2("4cS")}/${f2("4cL")}; żółte IV l. ${f2("4zS")}/${f2("4zL")}; wygrane gosp. IV l. ${f2("4wF")}/${f2("4wS")}/${f2("4wL")}`);
+    // P114: te same ustawienia taktyczne klubu gracza → ten sam kierunek i podobna siła efektu w meczu symulowanym (MS) i na żywo (MG)
+    const lg = s.ligi[0], ja = lg.kluby[5]; s.mojKlub = ja; const tk0 = JSON.parse(JSON.stringify(s.taktyka));
+    const T: Record<string, any> = { T0: { formacja: "4-4-2", nastawienie: "zrownowazone", pressing: "sredni", tempo: "normalne" }, T1: { formacja: "4-3-3", nastawienie: "ofensywne", pressing: "wysoki", tempo: "szybkie" }, T2: { formacja: "5-3-2", nastawienie: "obronne", pressing: "niski", tempo: "wolne" } };
+    const E: Record<string, [number, number, number, number]> = {}; const NT = 60; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
+    for (const [nm, tt] of Object.entries(T)) { const e: [number, number, number, number] = [0, 0, 0, 0];
+      for (let i = 0; i < NT; i++) { const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
+        resetW(); const sk = autoSklad(s, ja, tt.formacja); Object.assign(s.taktyka, tt, { sklad: sk, auto: false });
+        const w = cisza(() => zagrajMecz(s, { klubId: ja, sklad: sk, formacja: tt.formacja, nastawienie: tt.nastawienie }, { klubId: ryw, sklad: autoSklad(s, ryw, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true, { mojaStrona: "dom" }));
+        resetW(); Object.assign(s.taktyka, tt, { sklad: sk }); const m = cisza(() => rozpocznijMeczNaZywo(s, ja, ryw)); cisza(() => dograjDoKonca(s, m));
+        e[0] += w.gd / NT; e[1] += w.gg / NT; e[2] += m.gd / NT; e[3] += m.gg / NT; }
+      E[nm] = e; }
+    s.taktyka = tk0; s.kolejka = kol0J; s.mojKlub = moj0;
+    const dl = (a: string, j: number) => E[a][j] - E.T0[j];
+    const zgodne = ["T1", "T2"].every((a) => [0, 1].every((j) => { const ds = dl(a, j), dz = dl(a, j + 2); return Math.abs(ds - dz) <= 0.7 && (Math.abs(ds) < 0.3 || Math.sign(ds) === Math.sign(dz)); }));
+    ok(zgodne, `P114: efekt taktyki klubu gracza (gole strzelone:stracone, ${NT} meczów) — ofensywa+pressing wysoki: symulowany ${dl("T1", 0).toFixed(2)}:${dl("T1", 1).toFixed(2)}, na żywo ${dl("T1", 2).toFixed(2)}:${dl("T1", 3).toFixed(2)}; obrona+pressing niski: ${dl("T2", 0).toFixed(2)}:${dl("T2", 1).toFixed(2)} / ${dl("T2", 2).toFixed(2)}:${dl("T2", 3).toFixed(2)} (względem 4-4-2)`);
+    ok(/efektTaktyki\(/.test(bk("src/engine/mecz.ts")) && /efektTaktyki\(/.test(bk("src/engine/meczNaZywo.ts")), "P114: formacja, pressing, nastawienie i tempo — jedna funkcja efektu (taktyka.ts: efektTaktyki) w obu silnikach");
+  }
   // L) 2.1.20: P5 seria karnych, P6 korzyść, P7 kartki sztabu, P9 ręka, P10 spalony, P11 doliczony (tablica), P12 schłodzenie,
   //    P15 urazy głowy, P16 kontrola boiska, P17 Przepis 3.9, P18 numer przepisu, P21 profil sędziego, P22 skład obsady
   {

@@ -815,3 +815,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24f — port testu J z agent-ifab-2117 (adb85c065): doliczony i P114 w obu silnikach; czerwone kartki meczu symulowanego jak na żywo
+- **Zrobione:** test J z adb85c065 (doliczony, P114) w sekcji 74; kalibracja ifab z tego commita pominięta (mierzona na moim silniku); kartki.czerwonaBezposrednia 0,0045 → 0,0027, drugaZolta 0,03 → 0,016: symulowany EK 0,153 (było 0,245) / na żywo 0,14, IV liga 0,20 (było 0,335) / 0,14 (400 meczów); P52 (trzy ścieżki) — informacyjnie: IV liga żółte 3,53 / 4,97, wygrane gospodarzy 0,63 / 0,42 / 0,53 — punkt otwarty (brak źródłowej normy niższych lig)
+- **Źródło:** norma czerwonych Ekstraklasy [EK] (ekstraklasa.org 2025/26) i parytet z meczem na żywo
+- **Model gry:** MODEL: wartości czerwonaBezposrednia i drugaZolta dopasowane pomiarem
+- **Ryzyka:** P52 niższych lig — do decyzji (normy bez źródła)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
