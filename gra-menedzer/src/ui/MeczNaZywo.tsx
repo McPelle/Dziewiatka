@@ -45,7 +45,8 @@ import { planOpraw } from "../engine/oprawy";
 import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
 import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
-import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka"; // 2.1.22 (sesja 2)
+import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka";
+import { kluczSceny, przygotujWznowienie, przySchowaniuKarty, usunZapisSceny, zapiszScene } from "./magazyn/zapisMeczuKrok"; // 2.1.22 (sesja 2) // 2.1.22 (sesja 2)
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
@@ -114,7 +115,7 @@ export function zapisanyMecz(s: StanGry, para: [string, string]): { m: MeczLive;
     return { m: z.m, kond: z.kond };
   } catch { return null; }
 }
-export const usunZapisMeczu = () => { try { window.localStorage.removeItem(KLUCZ_LIVE); } catch { /* */ } };
+export const usunZapisMeczu = () => { try { window.localStorage.removeItem(KLUCZ_LIVE); } catch { /* */ } usunZapisSceny(); };
 let zapisT: ReturnType<typeof setTimeout> | undefined;
 /** Zapis meczu w trakcie: okrojony (ostatnie 40 komentarzy, tylko skróty z golami) i odroczony — bez przycięcia obrazu po golu. */
 function zapiszMecz(s: StanGry, para: [string, string], m: MeczLive) {
@@ -127,6 +128,7 @@ function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
     const kond: Record<string, number> = {};
     for (const id of [...m.dom.zagrali, ...m.dom.lawka, ...m.gosc.zagrali, ...m.gosc.lawka]) kond[id] = s.zawodnicy[id]?.kondycja ?? 0;
     window.localStorage.setItem(KLUCZ_LIVE, JSON.stringify({ kariera: s.slotId ?? s.mojKlub, sezon: s.sezon, kolejka: s.kolejka, para, m, kond }));
+    zapiszScene(kluczSceny(s, m0), m0.min); // 2.1.22 (sesja 2): stan sceny 3D w środku minuty (magazyn/zapisMeczuKrok)
   } catch { /* brak miejsca — mecz i tak trwa */ }
 }
 
@@ -140,7 +142,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   useEffect(() => { wyciszMuzyke(true); return () => wyciszMuzyke(false); }, []); // soundtrack cichnie na czas transmisji
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
-    if (z) { for (const [id, k] of Object.entries(z.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; z.m.komentarz.unshift({ min: `${z.m.min}'`, typ: "info", tekst: "▶ Wznowiono zapisany mecz." }); return z.m; }
+    if (z) { for (const [id, k] of Object.entries(z.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; z.m.komentarz.unshift({ min: `${z.m.min}'`, typ: "info", tekst: "▶ Wznowiono zapisany mecz." }); przygotujWznowienie(kluczSceny(s, z.m), z.m.min); return z.m; }
     const nm = rozpocznijMeczNaZywo(s, para[0], para[1], opcjeStartu);
     { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
       const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
@@ -209,6 +211,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
+  useEffect(() => przySchowaniuKarty(() => { if (!m.koniec) { if (zapisT) { clearTimeout(zapisT); zapisT = undefined; } zapiszTeraz(s, para, m); } }), []); // eslint-disable-line react-hooks/exhaustive-deps -- 2.1.22: iOS ubija karty w tle — zapis od razu
   const [rozgrzany, setRozgrzany] = useState(false); // 2.1.22 (sesja 2): ekran wczytywania przed obrazem meczu (scena 3D + portrety, maks. 1 s)
   useEffect(() => { if (!bez3D) void Mecz3D.wczytaj().catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- kawałek sceny 3D pobierany już w przedmeczu
   const [menuPauzy, setMenuPauzy] = useState(false); // 2.1.22: menu pauzy (statystyki, skład, formacja, dźwięk) — mecz/MenuPauzy
@@ -474,7 +477,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             </Pressable>)}
           {/* sterowanie — pasek jak w grach TV: odtwarzanie + prędkość w jednym segmencie, kamery przewijane, opcje pod ⚙ */}
           <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
-            {!m.koniec && !startTxt ? <Pressable onPress={() => { setPredkosc(0); setMenuPauzy(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>☰</Text></Pressable> : null}
+            {!m.koniec && !startTxt ? <Pressable onPress={() => { setPredkosc(0); setMenuPauzy(true); zapiszMecz(s, para, m); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>☰</Text></Pressable> : null}
             <View style={{ flexDirection: "row", flex: 1, minHeight: 44, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
               <Pressable onPress={() => (predkosc > 0 ? setPredkosc(0) : graj(ostatniaPr))} style={{ paddingHorizontal: 14, minWidth: 44, alignItems: "center", justifyContent: "center", backgroundColor: predkosc === 0 ? M.akcent : "transparent" }}>
                 <Text style={{ color: predkosc === 0 ? K.naZlocie : K.tekst, fontWeight: "900", fontSize: 14 }}>{predkosc > 0 ? "❚❚" : "▶"}</Text>

@@ -46,3 +46,26 @@ const { wynik, anuluj } = zaplanuj(() => renderuj(), { priorytet: PILNE, ciezka:
 Źródła (zachowanie przeglądarek): W3C „Cooperative Scheduling of Background Tasks” (requestIdleCallback, IdleDeadline,
 limit 50 ms na slot), WebKit — brak requestIdleCallback w Safari na iOS (stąd zapas klatka + przerwa), HTML Living Standard
 (Page Visibility, `visibilityState`).
+
+## Zapis meczu krok po kroku — `zapisMeczuKrok.ts` (2.1.22, sesja 2)
+
+Obok zapisu silnika (MeczNaZywo: stan minuty co 3 min, przy ważnych zdarzeniach, przy menu pauzy) zapisuje stan **sceny** z środka
+minuty: migawkę rdzenia meczu 3D (API sesji 4: `Odgrywacz.migawkaStanu()` / `przywrocStan(m)`, ok. 21 kB; piłka, ciała, kolejka
+zadań, plan minuty, liczniki, stan losowania). Przy schowaniu karty (`pagehide`, `visibilitychange → hidden`) zapis jest od razu,
+bez odroczenia. Migawka jest odtwarzana tylko dla tego samego meczu (`kluczSceny`: kariera, sezon, kolejka, kluby) i tej samej minuty co zapis silnika.
+
+- `zarejestrujScene(klucz, { migawka, przywroc })` — scena podpina źródło. Jeśli czeka migawka tego meczu, od razu ją odtwarza. Zwraca odpięcie.
+- `zapiszScene(klucz, min)`, `przygotujWznowienie(klucz, min)`, `usunZapisSceny()`, `przySchowaniuKarty(zapisz)`. Diagnostyka: `window.__dzZapisSceny`.
+- Nieudane odtworzenie nie psuje meczu: scena gra od początku minuty, jak dotąd. Widok 2D (bez sceny) ma tylko zapis silnika.
+
+Podpięcie nowej sceny po połączeniu z gałęzią sesji 4 (MeczNaZywo, `<MeczGrany3D … />`; sprawdzone tsc na claude/sesja4-mecz):
+
+```tsx
+const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
+<MeczGrany3D … onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m),
+  { migawka: () => g.o.migawkaStanu(), przywroc: (x) => g.o.przywrocStan(x as Parameters<typeof g.o.przywrocStan>[0]) }); }} />
+```
+
+Siatki-tkaniny (`stanTkanin` / `przywrocTkaniny`) wejdą, gdy `onGotowe` sceny poda też `siatki`. Do tego czasu siatka po
+wznowieniu startuje w spoczynku. Losowanie silnika meczu (Math.random w engine/meczNaZywo) przechodzi na ziarno w sesji 1/3 (P43).
+Testy: `parytet-trybow (238)`.
