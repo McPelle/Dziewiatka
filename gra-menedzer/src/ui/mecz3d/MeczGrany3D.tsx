@@ -22,6 +22,7 @@ import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRe
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
+import { korygujRece } from "./ruch/korektaRak";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { ladujModele } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
@@ -234,6 +235,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           p.g.visible = true; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
+          // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5) — tylko w klatce, w której mikser
+          // przeliczył pozę (LOD dalekich postaci pomija klatki: korekta nałożona drugi raz by się kumulowała)
+          if (p.rig && p.rig.dtZal === 0) korygujRece(p.rig.kosci, p.rig.korzen);
         }
         const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
         // kamera
