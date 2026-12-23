@@ -51,7 +51,7 @@ import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerM
 import { podpowiedzTrenera, okrzykKolegi, type FaktyMeczu, type SytuacjaLawki, type SytuacjaKolegi } from "./generatorRozmow/meczZawodnika";
 import { czyKarny, nowyStanOczu, notaNaZywo, ryzykoFaulu, strefaZawodnika, szansaDecyzji, szansaKarnego, wyborAI, xgMiejsca, zbudujMoment, NAZWA_DECYZJI, type Decyzja, type KontekstDecyzji, type MomentDecyzji, type StanOczu, type WyborKarnego, type WyborOczu } from "./silnikSymulacja/decyzje"; // 2.0.3: mecz z oczu zawodnika
 // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
-import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
+import { losowanieKapitanow, losowanieKarnych, warunkiLosowania, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import { wMiejscowosci } from "./audyt2026/miejsce";
 import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // 2.1.10: charakter — ten sam mnożnik kartek co mecz w tle i z raportem; 2.1.11: styl gry i rytuał (te same funkcje)
 import { rytualyPrzedMeczem, tekstRytualuTunel } from "./tozsamosc/przedmecz"; // 2.1.11: rytuały w relacji z tunelu
@@ -282,8 +282,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
   // Kapitanowie: opaska dla najwyższego w hierarchii na boisku i losowanie monetą (engine/kapitanowie)
   try {
     for (const z of [m.dom, m.gosc]) z.opaska = opaskaNaBoisku(s, z.klubId, z.naBoisku) ?? undefined;
-    const pr = s.prognoza; const pog = pr && pr.sezon === s.sezon && pr.kolejka === s.kolejka && pr.miasto === kd.miasto ? (pr.final ?? pr.p).kod : "";
-    const los = losowanieKapitanow(s, domId, goscId, m.dom.naBoisku, m.gosc.naBoisku, { poziom, wiatr: pog === "wiatr" || pog === "sztorm", slonce: pog === "slonce" || pog === "upal" });
+    const los = losowanieKapitanow(s, domId, goscId, m.dom.naBoisku, m.gosc.naBoisku, { poziom, ...warunkiLosowania(s, domId) });
     m.losowanie = los; m.pilka.strona = los.rozpoczyna;
     for (const t of los.teksty) m.komentarz.unshift({ min: "0'", typ: "info", tekst: t });
     for (const z of [m.dom, m.gosc]) { const r = rozmowcaZSedzia(s, z.klubId, z.naBoisku, z.opaska ?? null); if (r && r !== z.opaska && tylkoKapitanObowiazuje(zasadyZmianUefa(s) ? "UEFA" : poziom <= 4 ? "PZPN" : "ZPN", `${s.sezon}-08-01`)) m.komentarz.unshift({ min: "0'", typ: "info", strona: z === m.dom ? "dom" : "gosc", tekst: `©️ Kapitanem ${dopKlubu(s.kluby[z.klubId].nazwa)} jest bramkarz ${nz(s, z.opaska!)} — do rozmów z sędzią drużyna wyznacza ${nzD(s, r)}.` }); }

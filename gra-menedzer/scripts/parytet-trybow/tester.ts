@@ -3140,7 +3140,7 @@ async function sekcja74PrzepisyIfab() {
   const s = swiatMenedzera() as StanGry; const moj0 = s.mojKlub; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
   const l = s.ligi[0]; const kol0 = s.kolejka; const N = 120;
   const reset = () => { for (const id of [...new Set(l.kluby.flatMap((k) => s.kluby[k].zawodnicy))]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete (z as any).uraz; } };
-  const kat = (o: string) => /^opatrywany|odliczania|ponad 8 s/.test(o) ? "2026" : /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : "wrzut/od bramki";
+  const kat = (o: string) => /^Losowanie monetą/.test(o) ? "losowanie 8.1" : /^opatrywany|odliczania|ponad 8 s/.test(o) ? "2026" : /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : "wrzut/od bramki";
   const A: Record<string, number> = {}, B: Record<string, number> = {}; let zgodne = 0, wszystkie = 0;
   const kat26 = (o: string) => /^opatrywany/.test(o) ? "Law 5.3" : /odliczania/.test(o) ? "5 s" : /ponad 8 s/.test(o) ? "8 s" : null;
   const A26: Record<string, number> = {}, B26: Record<string, number> = {}; const powS = new Set<string>(), powL = new Set<string>();
@@ -3491,6 +3491,19 @@ async function sekcja100HalaSesja3() {
     m.dom.formacja = "Parytet"; cisza(() => MZ.dograjDoKonca(s, m)); cisza(() => ME.meczZeScenariusza(s, m)); const zf = s.kluby[s.mojKlub].znajomoscFormacji;
     ok(chAI > chMoj && kz.startsWith("~") && zf[kz] === 1 && zf["Parytet"] === undefined,
       `znajomość formacji: rywal AI liczony ze swojej (${chAI.toFixed(3)} > ${chMoj.toFixed(3)} z klubu gracza); mecz na żywo zalicza własną formację pod kluczem „${kz}” (${zf[kz]}), nie pod nazwą`); }
+  { // Przepis 8.1 (2.1.19, zgłoszenie sesji 2): losowanie stron przez kapitanów — ten sam wynik losowania i ten sam wpis raportu
+    // w meczu symulowanym i na żywo; 2. połowę rozpoczyna drużyna, która nie rozpoczynała 1.
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const ME = await import("../../src/engine/mecz"), MZ = await import("../../src/engine/meczNaZywo");
+    ustawZiarno(81); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s0.mojKlub = s0.ligi[s0.ligi.length - 1].kluby[0]; const kop = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+    let zgodne = 0, wpisy = 0, druga = 0; const N = 12; const wp = (w: any) => w.zdarzenia?.find((z: any) => z.min === 0 && z.typ === "przepis" && z.opis.includes("8.1"));
+    for (let i = 0; i < N; i++) { const L = s0.ligi[i % 6]; const d = L.kluby[i % L.kluby.length], g = L.kluby[(i + 2) % L.kluby.length];
+      const sA = kop(s0), sB = kop(s0); const dr = (s: any, k: string) => ({ klubId: k, sklad: ME.autoSklad(s, k, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
+      ustawZiarno(500 + i); const wA = cisza(() => ME.zagrajMecz(sA, dr(sA, d), dr(sA, g), true));
+      const m = cisza(() => MZ.rozpocznijMeczNaZywo(sB, d, g, { ziarno: 800 + i })); cisza(() => MZ.dograjDoKonca(sB, m)); const wB = cisza(() => ME.meczZeScenariusza(sB, m));
+      const a = wp(wA), b = wp(wB); if (a && b) wpisy++; if (a && b && a.opis === b.opis && a.klubId === b.klubId) zgodne++;
+      if (m.losowanie && b?.opis.includes(`2. — ${sB.kluby[m.losowanie.rozpoczyna === "dom" ? g : d].nazwa}`)) druga++; }
+    ok(wpisy === N && zgodne === N && druga === N, `Przepis 8.1 — losowanie stron: wpis w raporcie ${wpisy}/${N}, mecz symulowany = na żywo ${zgodne}/${N}, 2. połowę rozpoczyna druga drużyna ${druga}/${N}`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

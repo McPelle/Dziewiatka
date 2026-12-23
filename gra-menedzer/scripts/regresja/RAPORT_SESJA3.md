@@ -671,3 +671,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** mecz na żywo klubu gracza z nową formacją/świeżymi transferami lekko słabszy (jak symulowany) — pełny tester z kalibracją zielony
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Przepis 8.1 — losowanie stron w raporcie obu silników (zgłoszenie sesji 2)
+- **Zrobione:** losowanie stron (już było na żywo, engine/kapitanowie) dodane do meczu symulowanego; wspólny odczyt warunków (warunkiLosowania) i wspólny wpis raportu (wpisLosowania) w obu silnikach; parytet 100 (12 meczów: wpis, sym = live, 2. połowa) i 74 (kategoria wpisu)
+- **Źródło:** IFAB Laws of the Game 2025/26, Law 8.1
+- **Model gry:** MODEL: częstość wyboru bramki zamiast rozpoczęcia (bez zmian)
+- **Ryzyka:** mecz tła na żywo (tlo) nadal bez ceremonii — rozpoczęcie z rnd jak dotąd (strumień RNG bez zmian)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

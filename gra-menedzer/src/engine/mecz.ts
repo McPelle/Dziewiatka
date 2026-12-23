@@ -13,6 +13,7 @@ import { dopasowanieDoKategorii, dopasowanieDoSlotu, KAT_POZ } from "../data/poz
 import { bonusRaportuRywala } from "./skauting";
 import { sedziaDoSymulacji, sedziaNaZywo } from "./generatorSedziow/obsada";
 import { bonusRol, wagaRoli } from "../data/role";
+import { losowanieKapitanow, warunkiLosowania, wpisLosowania } from "./kapitanowie";
 import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
@@ -1010,6 +1011,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     }
     zdarzenia.push(...nowe); zdarzenia.sort((a, b) => a.min - b.min);
   }
+  // Przepis 8.1: losowanie stron przez kapitanów — to samo losowanie (hasz meczu, strumień RNG bez zmian) i ten sam wpis co na żywo
+  if (zZdarzeniami) try {
+    const lw = losowanieKapitanow(s, dom.klubId, gosc.klubId, dom.sklad.filter((id) => s.zawodnicy[id]), gosc.sklad.filter((id) => s.zawodnicy[id]),
+      { poziom: Math.min(s.kluby[dom.klubId].poziom, s.kluby[gosc.klubId].poziom), ...warunkiLosowania(s, dom.klubId) });
+    zdarzenia.unshift({ min: 0, typ: "przepis", ...wpisLosowania(s, dom.klubId, gosc.klubId, lw) });
+  } catch { /* kapitanowie — dodatek do raportu */ }
   // Obsada sędziowska (sedzia) policzona na początku meczu — patrz C2 wyżej.
   if (obserwatorzyMeczu.length || sluchaczeMeczu.length) for (const f of [...obserwatorzyMeczu, ...sluchaczeMeczu]) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku }, s, puchar: !!opcje?.puchar });
   statystykiSzybkiegoMeczu(s, { dom, gosc, gd, gg, zdarzenia, liniaD: pD.linia, liniaG: pG.linia, naBoiskuD: pD.naBoisku, naBoiskuG: pG.naBoisku, asysty: asyM, puchar: opcje?.puchar, xg: [lamD, lamG] }); // statystyki ligowe: minuty, oceny, kartki wg rozgrywek (engine/statystykiLigowe)
@@ -1111,6 +1118,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
   if (m.oceny && Object.keys(m.oceny).length) { for (const zesp of [m.dom, m.gosc]) for (const id of zesp.zagrali) { const z = s.zawodnicy[id]; if (z && m.oceny[id] !== undefined) z.ocenaMeczu = Math.round(m.oceny[id] * 10) / 10; } }
   else { ocen(m.dom, m.gd, m.gg); ocen(m.gosc, m.gg, m.gd); }
   const sedzia: Wynik["sedzia"] = sedziaNaZywo(s, m).obsada.wynik; // ta sama obsada, co w meczu na żywo (generatorSedziow)
+  if (m.losowanie) zdarzenia.unshift({ min: 0, typ: "przepis", ...wpisLosowania(s, m.dom.klubId, m.gosc.klubId, m.losowanie) }); // Przepis 8.1 (jak w meczu symulowanym)
   zdarzenia.sort((a, b) => a.min - b.min);
   const st = m.staty, posD = Math.round(st.posD / Math.max(1, st.posN) * 100);
   const staty: Wynik["staty"] = {

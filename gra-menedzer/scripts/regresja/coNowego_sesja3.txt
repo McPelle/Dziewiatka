@@ -84,3 +84,4 @@ Hala: eliminacje mistrzostw świata, Europy U-19 i Europy kobiet w futsalu z pra
 Mecz na żywo da się zapisać w trakcie i wczytać bez zmiany przebiegu; ten sam mecz można odtworzyć.
 Mecze wyglądają bardziej jak w Ekstraklasie: mniej celnych strzałów i kartek, wyraźniejsza przewaga w posiadaniu piłki.
 Znajomość ustawienia liczy się teraz tak samo w meczu na żywo i symulowanym — także dla własnych formacji.
+W raporcie meczu jest teraz losowanie stron: kto wygrał rzut monetą, co wybrał i kto rozpoczyna obie połowy.

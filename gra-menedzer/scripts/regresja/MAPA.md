@@ -843,6 +843,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 85 | P43: mecz na żywo losuje z ziarna zapisanego w meczu (losuj.zLosem); to samo ziarno — ten sam mecz, zapis w trakcie odtwarza przebieg 1:1 [łańcuch: losuj.rnd/zLosem → meczNaZywo (start, minuta, decyzje gracza) → zapis gry / powtórka / Mecz3D] | `parytet-trybow (100)` [łańcuch] |
 | 86 | Kalibracja silnika: strzały celne, rozkład posiadania, żółte i czerwone kartki Ekstraklasy w normie wzorców (mecz na żywo i symulowany) [łańcuch: kalibracja.ts / meczNaZywo → staty meczu → laboratorium sesji 4, parytet 100] | `parytet-trybow (100)` [łańcuch] |
 | 87 | Zgranie z ustawieniem ze znajomości formacji własnego klubu (engine/mecz.chemiaSkladu — jeden wzór: mecz symulowany, na żywo, model taktyki); mecz na żywo zalicza własną formację pod kluczem kluczZnajomosci jak mecz symulowany | `parytet-trybow (100)` [łańcuch] |
+| 88 | Przepis 8.1: losowanie stron przez kapitanów także w meczu symulowanym — ten sam wynik losowania i wpis w raporcie meczu co na żywo (kapitanowie.wpisLosowania) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

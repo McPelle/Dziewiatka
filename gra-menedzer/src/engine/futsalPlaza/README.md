@@ -521,6 +521,10 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Odbicie piłki od parkietu e = √(h₂/h₁) = 0,535 wynika z badania z Przepisu 2 futsalu (z 2 m odbija się na 50–65 cm). Podłoże plaży (odbicie 0,2, toczenie 0,35) to MODEL, bo przepisy nie podają liczb.
 - Bez DOM (testy w Node) arena nie buduje drzew ani band LED, bo to płótna; obraz w przeglądarce się nie zmienia.
 
+### Przepis 8.1 — losowanie stron (2.1.19)
+- Źródło: IFAB, Laws of the Game 2025/26, Law 8.1 (theifab.com): drużyna, która wygra losowanie monetą, wybiera bramkę w 1. połowie albo rozpoczęcie; druga drużyna rozpoczyna 2. połowę, drużyny zmieniają strony.
+- Gra: engine/kapitanowie.losowanieKapitanow (hasz meczu — strumień RNG bez zmian), wpisLosowania → Wynik.zdarzenia (typ „przepis”, min. 0) w meczu symulowanym i na żywo. MODEL: jak często zwycięzca wybiera bramkę (0,72 + wiatr/słońce).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
