@@ -124,7 +124,8 @@ const EKSPOZYCJA = { dzien: 1.6, noc: 0.88 }, NASYCENIE = { dzien: 0.92, noc: 0.
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
 // niska/minimalna (SE2/XR/Mali): bez kibiców 3D — pomiar CPU ×4: 120 osób/22 m podniosło klatkę z ~26 do 37–42 ms (< 30 kl./s)
 const KIBICE_3D: Record<string, { budzet: number; zasieg: number }> = { "średnia": { budzet: 250, zasieg: 30 } };
-const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45 }, WINIETA_DZIEN = 0.12;
+const BLISKO_NAS = 1.08;
+const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45, gora: 0.4 }, WINIETA_DZIEN = 0.12;
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -300,13 +301,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
       try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
       // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
-      let composer: EffectComposer | null = null, korekta: ShaderPass | null = null;
+      let composer: EffectComposer | null = null, korekta: ShaderPass | null = null, nasBaza = noc ? NASYCENIE.noc : NASYCENIE.dzien;
       if (u.tryb === "webgl" && reg.jakosc.bloom) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? NOC_TV.bloom : wieczor ? 0.18 : 0.14, 0.5, noc ? 0.9 : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
-        composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? NASYCENIE.noc : NASYCENIE.dzien }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-          fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); gl_FragColor = c; }" }));
+        composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? NASYCENIE.noc : NASYCENIE.dzien }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN }, gora: { value: noc ? NOC_TV.gora : 0 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+          fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; uniform float gora; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); c.rgb *= 1.0 - gora * smoothstep(0.72, 1.0, vUv.y); gl_FragColor = c; }" }));
         composer.addPass(new OutputPass());
         // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
         // (czarny „dach” bramki — kanciasty kształt, D5). Wróci jako SSGI/AO z pominięciem materiałów przezroczystych (warstwa TOP).
@@ -459,6 +460,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (slonce && offSlonca) { slonce.target.position.set(uj.cel[0], 0, uj.cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); }
         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
         lodyPostaci();
+        // zbliżenia i powtórki (kamera inna niż TV): pełniejsze barwy skóry i strojów (N1 0:54: nasycenie kadru ~0,56) — MODEL
+        if (korekta) korekta.uniforms.nas.value = nasBaza * (powt || rez.teraz.rodzaj !== "tv" ? BLISKO_NAS : 1);
         const sr0 = statRigow.ms; const tR0 = performance.now(); rysuj(); const tR1 = performance.now();
         if (klatek === 2) { faza("pierwszaKlatka"); setGotowa(true); }
         { const pmr = narz.pomiar ??= { msLogiki: 0, msRysowania: 0, msSzkieletow: 0, szczebel: "", trojkaty: 0, wywolania: 0, geometrie: 0, tekstury: 0 }, inf = u!.renderer.info;
@@ -494,11 +497,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
         narz.obraz = (k) => {
           if (k.ekspozycja !== undefined) u!.renderer.toneMappingExposure = k.ekspozycja;
-          if (k.nasycenie !== undefined && korekta) korekta.uniforms.nas.value = k.nasycenie;
+          if (k.nasycenie !== undefined) nasBaza = k.nasycenie;
           if (k.winieta !== undefined && korekta) korekta.uniforms.win.value = k.winieta;
           if (k.jupitery !== undefined) sw.spoty.forEach((x, i) => { x.intensity = sp0[i] * k.jupitery!; });
           if (k.otoczenie !== undefined) sw.hemi.intensity = h0 * k.otoczenie;
-          return { ekspozycja: u!.renderer.toneMappingExposure, nasycenie: korekta ? korekta.uniforms.nas.value as number : 1 };
+          return { ekspozycja: u!.renderer.toneMappingExposure, nasycenie: nasBaza };
         }; }
       { const mur: THREE.Mesh[] = [], tryb: THREE.Object3D[] = []; const prostaMat = new THREE.MeshLambertMaterial({ color: 0x3f8f2c }); const orygMat = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
         stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if ((x as THREE.Mesh).isMesh && mm && !Array.isArray(mm) && mm.userData?.murawa) mur.push(x as THREE.Mesh); });
