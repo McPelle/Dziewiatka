@@ -123,7 +123,7 @@ if (process.argv.includes("--wywolania")) {
 // --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
 if (process.argv.includes("--noc-blisko")) {
   const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
-  const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${DZ ? 0 : 1}&widzowie=0`, UA17, { width: 800, height: 367 });
+  const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${DZ ? 0 : 1}${process.env.POGODA ? "&pogoda=" + process.env.POGODA : ""}`, UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400); await zapisz(p, pre + "_W1");
   await p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
     r.narz.kamera = { poz: [c.p[0] * f + 3.2, 1.7, c.p[1] * f + 3.2], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 34 }; });

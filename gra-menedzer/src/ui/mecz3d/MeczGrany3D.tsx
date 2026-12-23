@@ -264,7 +264,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) mats.push(mm); });
         let wm: ReturnType<typeof widokMurawy> | null = null; try { wm = widokMurawy(s, kD.id, { mokro: o.pogoda === "deszcz", wielki: false }); } catch { wm = null; }
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
-        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0 }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
+        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3 } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
         // słaby szczebel (niska / minimalna): tani wariant materiału murawy sesji 7 (47b8e6a5e) o wspólnych uniformach — pomiar SE2/Mali CPU ×4
         if (nisko) stad.grupa.traverse((x) => { const ms = x as THREE.Mesh; if (ms.isMesh && !Array.isArray(ms.material) && (ms.material as THREE.Material)?.userData?.murawa) ms.material = tanaMurawa(ms.material as THREE.Material) ?? ms.material; });
       // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
@@ -347,6 +347,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
       let zmianNadanych = m.zmianyLog?.length ?? 0;
+      const glowyPary: import("../three/pogodaSwiatlo/paraZUst").GlowaOddechu[] = [];
       // powtórki (D11): bufor 10 s, po golu odtworzenie w zwolnionym tempie (0,45×) z dwóch ujęć; dotknięcie — pominięcie
       const bufor = new BuforPowtorki(600); let powt: Powtorka | null = null, golZa = -1, golX = 0;
       const pomin = () => { if (powt) powt.koniec = true; }; window.addEventListener("pointerdown", pomin);
@@ -487,9 +488,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const ujK = narz.kamera ?? (kl && powt ? kameraPowtorki(powt, kl.pilka, Math.min(1, (powt.t * 60 * powt.tempo) / powt.klatki.length), rez.bok) : uj);
         kamera.position.set(...ujK.poz); kamera.lookAt(...ujK.cel); if (Math.abs(kamera.fov - ujK.fov) > 0.01) { kamera.fov = ujK.fov; kamera.updateProjectionMatrix(); }
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
-        stad.aktualizuj(teraz / 1000, 0.3);
         stad.ledy?.aktualizuj(dt);
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
+        // para z ust (sesja 7, 2bf82057a): usta ~1,62 m nad ciałem rdzenia, kierunek patrzenia, wysiłek z prędkości (sprint ≈ 7 m/s)
+        const para = (ubior as { paraZUst?: (t: number, g: typeof glowyPary) => void }).paraZUst;
+        if (para) { glowyPary.length = 0; for (const c of [...od.ciala.values(), ...od.sedziowie.values()]) { if (glowyPary.length >= 30) break;
+            glowyPary.push({ p: new THREE.Vector3(c.p[0] * f, 1.62, c.p[1] * f), kier: new THREE.Vector3(c.h[0] * f, 0, c.h[1] * f), wysilek: Math.min(1, Math.hypot(c.v[0], c.v[1]) / 7) }); }
+          para(teraz / 1000, glowyPary); }
         if (m.polowa !== polUbioru) { if (polUbioru !== 0 && m.polowa === 2) ubior.plansza(7); polUbioru = m.polowa; }
         // kursor dośrodkowania: tylko w ujęciu rożnego, nie w powtórce
         { const cs = !powt && rez.wymuszoneTeraz === "rozny" ? od.celSfg : null; kursorSfg.visible = !!cs;

@@ -30,3 +30,4 @@ Rzut karny jak w telewizji: piłka na punkcie, bramkarz na linii, strzelec bierz
 Mecz nocą: zawodnicy i linie już nie świecą poświatą, a murawa w świetle jupiterów jest jaśniejsza i cieplejsza, jak w transmisji.
 Na słabszych telefonach murawa używa lżejszego materiału, a deszcz i śnieg idą za porą meczu.
 Przy rzucie rożnym na murawie widać miejsce, w które poleci dośrodkowanie; posiadanie piłki w 3D trzyma się wyniku silnika.
+W śnieżny dzień boisko jest odśnieżone (śnieg tylko wokół), a zawodnikom i sędziom w mrozie leci para z ust.
