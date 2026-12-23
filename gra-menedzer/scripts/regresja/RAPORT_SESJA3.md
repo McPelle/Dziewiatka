@@ -687,3 +687,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** zapis meczu w trakcie rośnie o ~70 wpisów
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Statystyki zawodników w meczu (zgłoszenie sesji 2; wzorzec agent-herby-2117 cf8cf29f6)
+- **Zrobione:** engine/statystykiMeczu (typy, zbieranie, index): liczniki z toru piłki na końcu każdej minuty (hak krokMinuty, bez losowania); strzały z polem kto/celny zapisanym przez silnik (losowanie w tej samej kolejności); LZ rozszerzone o 9 liczników (stare zapisy dopełniane zerami); MeczZawodnika.staty w meczu kariery zawodnika; poprawka ocenyLog: zapis każdej faktycznej zmiany (wcześniej zmiany < 0,005 ginęły w zaokrągleniu)
+- **Źródło:** zgłoszenie sesji 2; definicje liczników wg wzorca agent-herby-2117 (P44)
+- **Model gry:** MODEL: tor piłki silnika to skrót akcji — ok. 270 podań na mecz przy celności 89% (Ekstraklasa realnie ok. 800 przy ok. 80%); liczby nie są skalowane
+- **Ryzyka:** liczby podań niższe niż w realnych statystykach — w UI pokazywać jako podania w akcjach; mecz symulowany (model szybki) nadal bez liczników — punkt G3.23 (mecz gracza modelem na żywo)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

@@ -845,6 +845,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 87 | Zgranie z ustawieniem ze znajomości formacji własnego klubu (engine/mecz.chemiaSkladu — jeden wzór: mecz symulowany, na żywo, model taktyki); mecz na żywo zalicza własną formację pod kluczem kluczZnajomosci jak mecz symulowany | `parytet-trybow (100)` [łańcuch] |
 | 88 | Przepis 8.1: losowanie stron przez kapitanów także w meczu symulowanym — ten sam wynik losowania i wpis w raporcie meczu co na żywo (kapitanowie.wpisLosowania) | `parytet-trybow (100)` [łańcuch] |
 | 89 | ocenyLog: każda zmiana oceny zawodnika w meczu na żywo zapisana z minutą, wielkością (po obcięciu 1–10) i powodem (MeczLive.ocenyLog, pole opcjonalne) | `parytet-trybow (100)` [łańcuch] |
+| 90 | Statystyki zawodnika w meczu: strzały, celne, xG, podania (celne), kluczowe podania, przechwyty, pojedynki wygrane, wybicia — z toru piłki meczu na żywo (engine/statystykiMeczu), w MeczZawodnika.staty kariery zawodnika i w statystykach sezonu (LZ, minuty modelu na żywo minP) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

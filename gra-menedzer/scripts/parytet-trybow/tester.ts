@@ -3512,9 +3512,29 @@ async function sekcja100HalaSesja3() {
       const m = cisza(() => MZ.rozpocznijMeczNaZywo(s, d, g, { ziarno: 300 + i })); const start = { ...m.oceny }; const log0 = (m.ocenyLog ?? []).length; cisza(() => MZ.dograjDoKonca(s, m));
       const log = (m.ocenyLog ?? []).slice(log0); wpisy += log.length; const suma: Record<string, number> = {};
       for (const e of log) { suma[e.id] = (suma[e.id] ?? 0) + e.d; if (!e.powod) bezPowodu++; powody.add(e.powod); }
-      for (const id of Object.keys(start)) { wszyscy++; const n = log.filter((e) => e.id === id).length; if (Math.abs(start[id] + (suma[id] ?? 0) - m.oceny[id]) <= 0.005 * n + 1e-9) zgodne++; } }
+      for (const id of Object.keys(start)) { wszyscy++; const n = log.filter((e) => e.id === id).length; if (Math.abs(start[id] + (suma[id] ?? 0) - m.oceny[id]) <= 0.00005 * n + 1e-9) zgodne++; } }
     ok(zgodne === wszyscy && bezPowodu === 0 && wpisy > 50 * N && powody.has("gol") && powody.has("wynik meczu"),
       `ocenyLog — ${wpisy} wpisów w ${N} meczach, ${powody.size} rodzajów powodów; suma śladu = ocena końcowa − startowa u ${zgodne}/${wszyscy} zawodników; bez powodu: ${bezPowodu}`); }
+  { // statystyki zawodników w meczu (2.1.19, zgłoszenie sesji 2; engine/statystykiMeczu): z toru piłki meczu na żywo — strzały i celne
+    // zawodników sumują się do strzałów drużyny, statystyki sezonu (LZ) dostają liczniki meczu; mecz tła = ten sam model
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const MZ = await import("../../src/engine/meczNaZywo"), ME = await import("../../src/engine/mecz"), SM = await import("../../src/engine/statystykiMeczu"), LT = await import("../../src/engine/statystykiLigowe/typy");
+    ustawZiarno(2120); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s0.mojKlub = s0.ligi[0].kluby[0];
+    let zgStrz = 0, zgCel = 0, N = 0, pod = 0, podC = 0, klu = 0, prz = 0, strzZ = 0, sezon = 0, tloPod = 0; const N0 = 12;
+    for (let i = 0; i < N0; i++) { const s = JSON.parse(JSON.stringify(s0)); const L = s.ligi[0]; const d = L.kluby[(i * 2) % L.kluby.length], g = L.kluby[(i * 2 + 1) % L.kluby.length];
+      const tlo = i >= 8; const m = cisza(() => MZ.rozpocznijMeczNaZywo(s, d, g, { ziarno: 40 + i, ...(tlo ? { tlo: true } : {}) })); cisza(() => MZ.dograjDoKonca(s, m)); N++;
+      const ids = [...m.dom.zagrali, ...m.gosc.zagrali]; const st = ids.map((id) => SM.statyZawodnikaWMeczu(m, id));
+      const suma = (f: (x: any) => number) => st.reduce((a, x) => a + f(x), 0);
+      const zKim = m.staty.strzaly.filter((x: any) => x.kto && ids.includes(x.kto));
+      if (suma((x) => x.strzaly) === zKim.length) zgStrz++; if (suma((x) => x.celne) === zKim.filter((x: any) => x.celny).length) zgCel++;
+      if (tlo) tloPod += suma((x) => x.podania); else { pod += suma((x) => x.podania); podC += suma((x) => x.podaniaCelne); klu += suma((x) => x.kluczowe); prz += suma((x) => x.przechwyty); strzZ += suma((x) => x.strzaly); }
+      if (!tlo) { cisza(() => ME.meczZeScenariusza(s, m)); const id = ids.find((x) => (m.stP?.zaw[x]?.[SM.PZ.pod] ?? 0) > 0)!; const seg = s.zawodnicy[id]?.stL; const l = seg ? (Object.values(seg.r ?? {})[0] as number[]) : undefined;
+        if (l && l[LT.LZ.podania] === m.stP!.zaw[id][SM.PZ.pod] && l[LT.LZ.minP] > 0) sezon++; } }
+    const nL = 8; const cel = pod ? Math.round(podC / pod * 100) : 0;
+    console.log(`   (pomiar) na mecz: podania ${Math.round(pod / nL)}, celność ${cel}%, kluczowe ${(klu / nL).toFixed(1)}, przechwyty ${(prz / nL).toFixed(1)}, strzały zawodników ${(strzZ / nL).toFixed(1)}; mecz tła: podania ${Math.round(tloPod / 4)}`);
+    ok(zgStrz === N && zgCel === N && pod > 0 && cel > 50 && cel < 98 && klu > 0 && prz > 0 && tloPod > 0,
+      `statystyki zawodników — strzały zawodników = strzały drużyn ${zgStrz}/${N}, celne ${zgCel}/${N}; podania ${Math.round(pod / nL)}/mecz (celność ${cel}%), kluczowe, przechwyty, mecz tła z tym samym zbieraniem`);
+    ok(sezon === nL, `statystyki zawodników w statystykach sezonu (LZ: podania, minuty modelu na żywo) ${sezon}/${nL}`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

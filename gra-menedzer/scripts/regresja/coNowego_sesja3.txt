@@ -86,3 +86,4 @@ Mecze wyglądają bardziej jak w Ekstraklasie: mniej celnych strzałów i kartek
 Znajomość ustawienia liczy się teraz tak samo w meczu na żywo i symulowanym — także dla własnych formacji.
 W raporcie meczu jest teraz losowanie stron: kto wygrał rzut monetą, co wybrał i kto rozpoczyna obie połowy.
 Każda zmiana oceny zawodnika w meczu ma teraz zapisany powód (gol, strata, kartka, obrona…) — podstawa do analizy meczu.
+Każdy zawodnik ma teraz statystyki meczu: strzały, celne, xG, podania, kluczowe podania, przechwyty i wygrane pojedynki.
