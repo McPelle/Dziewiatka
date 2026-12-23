@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import { tanaMurawa } from "./zasoby/murawa";
+import { ladujZasobyOtoczenia } from "./zasobyBlender";
 import type { Klub, StanGry } from "../../engine/types";
 import { wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { planPogodySwiatla, swiatloMenu } from "./pogodaSwiatlo";
@@ -24,7 +25,11 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafikaV2();
     // P9: renderer z fabryki (WebGPU/WebGL) + bateria; kadr tła menu — własny (klucz menu poza listą kadrów scen, bez wypierania)
-    return startujScene(el, { nazwa: "menu-stadion", antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => {
+    // G7.15 cz. 2: modele domów (Blender, zasobyBlender) ładują się w tle ok. 1,5 s po starcie — tło menu budowało stadion wcześniej
+    // i wokół stały zastępcze klocki z płaskim dachem. Teraz scena startuje po wczytaniu modeli (najwyżej 2,5 s; do tego czasu
+    // widać zapamiętany kadr tła), a przy błędzie — od razu jak dotąd.
+    let stop: (() => void) | null = null, anulowano = false;
+    const uruchom = () => { if (!anulowano && !stop) stop = startujScene(el, { nazwa: "menu-stadion", antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => {
     const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : tlo ? 1.5 : 2)); renderer.setSize(W(), H());
@@ -117,7 +122,10 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       el.removeEventListener("pointerdown", dol); el.removeEventListener("click", zgoda);
       sz.zwolnij(scena);
     };
-    });
+    }); };
+    const zapas = setTimeout(uruchom, 2500);
+    ladujZasobyOtoczenia().then(uruchom, uruchom);
+    return () => { anulowano = true; clearTimeout(zapas); stop?.(); };
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo]);
   return <View ref={host} style={tlo ? { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any : { width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden", backgroundColor: "#0b1226" }} />;
 }
