@@ -51,6 +51,7 @@ export interface OpcjeMeczuGranego {
   noc?: boolean; pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
+  /** AI zawodnika sesji 6 (engine/aiZawodnika3d) dla ruchu bez piłki; bez — AI rdzenia */ aiSesji6?: boolean;
   /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
   onKoniec?: () => void;
   /** narzędzia (zrzuty na wolnym renderowaniu programowym): stały czas gry na wyrenderowaną klatkę [s] zamiast zegara ściennego */ czasNaKlatke?: number | (() => number);
@@ -132,7 +133,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
-      const od = odgrywaczMeczu(s, m, { tryb: "skrot", pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
+      const od = odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
       if (ster) od.sterowany = ster;
       const rez = new Rezyser(1); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
       odRef.current = od;

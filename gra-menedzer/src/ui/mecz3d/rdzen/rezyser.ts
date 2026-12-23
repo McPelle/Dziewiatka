@@ -47,16 +47,22 @@ export class Rezyser {
     // KAMERA GŁÓWNA wg pomiarów Gry B (docs/FILMY_ANALIZA.md §1.1): z boku, na wysokości ok. 40 m, ok. 95 m za linią boczną
     // (z ≈ −129 m od osi), nachylenie ok. 17–20°, długi obiektyw: poziomy FOV ≈ 15,5° (pion. 7–8° przy 2,18:1) → ok. 35–40 m
     // szerokości boiska w kadrze, zawodnik ≈ 9–11% wysokości kadru. Stały zoom w otwartej grze.
-    const H = 40, D = HZ + 95, FOV_H = 15.5;
-    // szerokość kadru na wysokości celu → ograniczenie przy polu karnym: bramka zostaje w ok. 75% szerokości kadru
-    const polSzer = Math.tan((FOV_H * Math.PI) / 360) * Math.hypot(D, H);
+    // Przy polu karnym (W2, klip @0:46): płynnie wyżej i stromiej, szerszy obiektyw — całe pole karne w kadrze, bramka w środku-
+    // prawej części kadru, ale PRZED strefą przycisków (po lewej — przed gałką). b: 0 w środku pola → 1 od ok. 18 m od linii.
+    const b = gladko((Math.abs(bx) - (HX - 32)) / 14);
+    const H = 40 + 12 * b, D = HZ + 95 - 22 * b, FOV_H = 15.5 + 5.5 * b;
+    const polSzer = Math.tan((FOV_H * Math.PI) / 360) * Math.hypot(D, H); // połowa szerokości kadru na wysokości celu
     const tx = bx + kl(s.vPilki[0] * 0.25, -4, 4); // lekkie wyprzedzenie; opóźnienie daje sprężyna (τ ≈ 0,35 s)
-    const xMax = HX - 0.5 * polSzer; // bramka przy 75% szerokości kadru (aim + 0,25·szerokość = linia bramkowa)
-    const cx = kl(tx, -xMax, xMax);
+    // położenie linii bramkowej w kadrze (ułamek połowy szerokości od środka): w otwartej grze 0,5 (75% kadru); przy polu karnym
+    // bramka po stronie przycisków → 0,24 (ok. 62% kadru), po stronie gałki → 0,4 (ok. 30% kadru). Prawa strona ekranu = +x·bok.
+    const fP = 0.5 - 0.26 * b, fL = 0.5 - 0.1 * b;
+    const xMaxP = HX - (this.bok > 0 ? fP : fL) * polSzer, xMaxM = HX - (this.bok > 0 ? fL : fP) * polSzer;
+    const cx = kl(tx, -xMaxM, xMaxP);
     this.fx = cx;
     // czysta panorama wzdłuż linii bocznej (kamera równoległa do linii, bez obrotu w poziomie — FILMY_ANALIZA §1.1 / W2);
-    // cel przesunięty ku dalszej linii: u góry kadru widać daleką linię boczną z bandami, bliska linia tuż poza kadrem
-    return { rodzaj: "tv", poz: [cx, H, this.bok * D], cel: [cx, 0, -this.bok * 6 + kl(bz * 0.25, -8, 8)], fov: this.fovPion(FOV_H) };
+    // cel przesunięty ku dalszej linii: u góry kadru widać daleką linię boczną z bandami; przy polu karnym — środek pola karnego
+    const cz = (1 - b) * (-this.bok * 6 + kl(bz * 0.25, -8, 8)) + b * (-this.bok * 2 + kl(bz * 0.15, -4, 4));
+    return { rodzaj: "tv", poz: [cx, H, this.bok * D], cel: [cx, 0, cz], fov: this.fovPion(FOV_H) };
   }
 
   private wymuszone(r: RodzajUjecia, s: StanSceny): Ujecie {
@@ -98,6 +104,7 @@ export class Rezyser {
     return t;
   }
 }
+const gladko = (u: number) => { const x = u < 0 ? 0 : u > 1 ? 1 : u; return x * x * (3 - 2 * x); };
 const dyst = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** Napis pod tabelką wyniku dla zdarzenia 3D (polskie napisy oprawy TV). */
