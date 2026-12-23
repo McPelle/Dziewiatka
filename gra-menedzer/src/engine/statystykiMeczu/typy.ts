@@ -31,6 +31,8 @@ export interface StanStatyPelne {
   nStrz: number;
   /** 2.1.21: strzały bieżącej minuty zapisane u źródła: [strona 0/1, wykonawca, xG×100] */
   buf?: [number, string, number][];
+  /** 2.1.23: ostatni nośnik piłki poprzedniej minuty (podanie przechwycone na granicy minut) — [id, x, y, połowa, kod zdarzenia] */
+  ost?: [string, number, number, number, string];
 }
 
 /** Zapisany mecz (lista s.statyMeczow — mecze śledzonych klubów, najnowsze pierwsze). */

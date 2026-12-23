@@ -13,6 +13,7 @@ import { kluczHerbu, nazwaPierwszejDruzyny } from "../herbKlucz";
 import { herbDlaNazwy } from "../herbZNazwy";
 import { kontrast, projektHerbuGen, type ProjektHerbuGen, type ProjektHerbuWlasny } from "../herbGenProjekt";
 import { herbFederacji, svgFederacji, wczytajHerbyFederacji } from "../reprezentacje/herbFederacji";
+import { HERBY_BRAK_ORYGINALU } from "../../data/herbyBrakOryginalu";
 
 export type KlubHerbu3D = Pick<Klub, "nazwa" | "herb"> & Partial<Pick<Klub, "herbWlasny" | "zalozony" | "herbProjekt" | "id">>;
 /** Czyj herb: klub ze świata gry, klub po nazwie albo federacja (reprezentacja, kod FIFA: „POL”, „ESP”…). */
@@ -33,6 +34,7 @@ function zrodloKlubu(k: KlubHerbu3D): ZrodloObrazuHerbu3D {
   const kl = kluczHerbu(k);
   if (kl && HERBY[kl]) return { typ: "zasob", zasob: HERBY[kl], klucz: `plik:${kl}` };
   const nazwa = nazwaPierwszejDruzyny(k.nazwa) ?? k.nazwa; // rezerwy bez pliku — ten sam emblemat co pierwsza drużyna
+  if (HERBY_BRAK_ORYGINALU.has(nazwa)) return { typ: "brak", klucz: `brakOryg:${nazwa}` }; // 2.1.23: prawdziwy klub bez oryginału — bez wymyślonego herbu w 3D
   const [tlo, akcent] = barwyKlubu(nazwa);
   return { typ: "emblemat", nazwa, tlo, akcent, rok: k.zalozony ?? rokZalozenia(nazwa), projekt: k.herbProjekt, klucz: `gen:${nazwa}:${tlo}${akcent}:${JSON.stringify(k.herbProjekt ?? {})}` };
 }
@@ -47,6 +49,7 @@ export function zrodloHerbu3D(cel: CelHerbu3D): ZrodloObrazuHerbu3D {
   const h = herbDlaNazwy(cel.s, cel.nazwa, "bezKlubu", cel.kraj);
   if (h.typ === "klub") return zrodloKlubu(h.klub);
   if (h.typ === "plik") return zrodloKlubu({ nazwa: h.nazwa, herb: h.klucz });
+  if ((h.typ === "barwy" || h.typ === "nieznany") && HERBY_BRAK_ORYGINALU.has(nazwaPierwszejDruzyny(h.nazwa) ?? h.nazwa)) return { typ: "brak", klucz: `brakOryg:${h.nazwa}` };
   if (h.typ === "barwy") return { typ: "emblemat", nazwa: h.nazwa, tlo: h.barwy[0], akcent: h.barwy[1], rok: h.rok, klucz: `gen:${h.nazwa}:${h.barwy.join("")}:{}` };
   if (h.typ === "nieznany") { const [t, a] = barwyKlubu(h.nazwa); return { typ: "emblemat", nazwa: h.nazwa, tlo: t, akcent: a, klucz: `gen:${h.nazwa}:${t}${a}:{}` }; }
   return { typ: "brak", klucz: `brak:${cel.nazwa}` }; // brak klubu (wolny agent, akademia) — w 3D nie ma czego pokazać

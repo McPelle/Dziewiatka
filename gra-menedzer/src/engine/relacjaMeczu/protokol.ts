@@ -50,9 +50,12 @@ function druzyna(s: StanGry, m: MeczLive, sd: "dom" | "gosc"): DruzynaProtokolu 
   const sztab: { funkcja: string; nazwisko: string }[] = trener ? [{ funkcja: "trener", nazwisko: trener }] : [];
   let personel: ReturnType<typeof personelKlubu> = []; try { personel = personelKlubu(s, z.klubId); } catch { /* klub bez personelu */ }
   for (const c of personel) { const l = DEF[c.rola]?.lawka; if (!l || l === "trener" || sztab.length >= reg.osobFunkcyjnych) continue; if (sztab.some((x) => x.nazwisko === `${c.imie} ${c.nazwisko}`)) continue; sztab.push({ funkcja: NAZWA_ROLI_SZTABU[l], nazwisko: `${c.imie} ${c.nazwisko}` }); }
+  // 2.1.23: zawodnik dopisany z juniorów bez numeru w kadrze seniorów — kierownik nadaje mu w protokole najniższy wolny numer
+  const sk = z.start.map(osoba), rz = rez.map(osoba); const zajete = new Set([...sk, ...rz].map((o) => o.nr).filter((n) => n > 0));
+  for (const o of [...sk, ...rz]) if (!(o.nr > 0)) { let n = 1; while (zajete.has(n)) n++; o.nr = n; zajete.add(n); }
   return {
     klubId: z.klubId, nazwa: k?.nazwa ?? z.klubId, formacja: z.formacja,
-    sklad: z.start.map(osoba), rezerwowi: rez.map(osoba), sztab,
+    sklad: sk, rezerwowi: rz, sztab,
     zmiany: m.zmianyLog.filter((x) => x.klubId === z.klubId).map((x) => ({ min: x.min, wchodzi: x.wchodzi, schodzi: x.schodzi, powod: x.powod })),
     kary: m.kartki.filter((x) => x.klubId === z.klubId).map((x) => ({ min: x.min, id: x.id, nr: nr(s, x.id), kartka: x.typ, powod: x.opis })),
     gole: m.gole.filter((g) => g.klubId === z.klubId).map((g) => ({ min: g.min, id: g.strzelec, nr: nr(s, g.strzelec), typ: g.typ })),

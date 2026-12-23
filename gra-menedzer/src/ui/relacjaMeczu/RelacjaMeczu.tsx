@@ -1,11 +1,14 @@
 // 2.1.22 — widoki relacji meczu (engine/relacjaMeczu): protokół zawodów (P47), analiza przerwy (P48), powtórka z zapisu
 // zdarzeń z boiskiem 2D (P50), wyniki z innych boisk i tabela na żywo (P51). Te same komponenty w karierze menedżera
 // i zawodnika — dane wyłącznie z silnika meczu.
-import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import type { MeczLive } from "../../engine/meczNaZywo";
-import { analizaPrzerwy, inneBoiska, powtorkaDlaWyniku, protokolDlaWyniku, sytuacja, tabelaNaZywoKolejki, wazneMinuty, type DruzynaProtokolu } from "../../engine/relacjaMeczu";
+import { analizaPrzerwy, bezRelacjiInnychBoisk, inneBoiska, powtorkaDlaWyniku, protokolDlaWyniku, punktyAkcji, skladWMinucie, sytuacja, tabelaNaZywoKolejki, wazneMinuty, type DruzynaProtokolu, type Powtorka } from "../../engine/relacjaMeczu";
+import type { AnalizaMeczu, MomentSkrotu } from "../../engine/realizmMeczu/typy";
+import { leniwy } from "../leniwe/leniwy";
+import { Herb } from "../Herb";
 import { KOL, ODST, TYP } from "../ds";
 
 const nazwaZ = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko) : ""; };
@@ -69,25 +72,42 @@ const Z_IKONA: Record<string, string> = { strzal: "🎯", gol: "⚽", obrona: "�
 export function PowtorkaMeczu({ s, w }: { s: StanGry; w: { dom: string; gosc: string; gd: number; gg: number } }) {
   const p = powtorkaDlaWyniku(s, w);
   const [i, setI] = useState<number | null>(null);
+  const [w3d, setW3d] = useState<number | null>(null);
+  const dane3d = useMemo(() => (p && w3d != null ? scena3D(p, w3d) : null), [p, w3d]);
   if (!p) return null;
   const waz = new Set(wazneMinuty(p));
+  const golMin = new Set(p.minuty.map((m, j) => (m.slice(4).some((v, k) => k % 4 === 3 && v === 2) ? j : -1)).filter((j) => j >= 0));
   const syt = i != null ? sytuacja(p, i) : null;
   const D = new Set(s.kluby[p.dom]?.zawodnicy ?? []);
-  const SZ = 300, WY = Math.round(SZ * 68 / 105);
+  const SZ = 220, WY = Math.round(SZ * 68 / 105); // mini-mapa 2D (pełna powtórka — scena 3D meczu, „Zobacz w 3D”)
+
   return (
     <View style={{ marginTop: ODST.m, borderTopWidth: 1, borderTopColor: KOL.linia, paddingTop: ODST.s }}>
       <Text style={[TYP.etykieta, { color: KOL.tekst3 }]}>Powtórka meczu — wybierz minutę</Text>
-      <ScrollView horizontal style={{ marginTop: ODST.xs }}>
-        {p.minuty.map((m, j) => (
-          <Pressable key={j} onPress={() => setI(j)} accessibilityRole="button" accessibilityLabel={`minuta ${m[0]}`}
-            style={{ paddingHorizontal: 5, paddingVertical: 3, marginRight: 2, borderRadius: 4, backgroundColor: i === j ? KOL.akcent : waz.has(j) ? KOL.pow3 : KOL.pow1 }}>
-            <Text style={[TYP.mikro, { color: i === j ? KOL.naAkcencie : KOL.tekst2 }]}>{m[0]}'</Text>
-          </Pressable>))}
-      </ScrollView>
+      <Text style={[TYP.mikro, { color: KOL.tekst3 }]}>Wyróżnione minuty (gole, strzały, karne) obejrzysz w pełnej scenie 3D meczu.</Text>
+      <View style={{ marginTop: ODST.xs, flexDirection: "row", flexWrap: "wrap", gap: 3 }}>
+        {p.minuty.map((m, j) => {
+          const gol = golMin.has(j), wz = waz.has(j), wyb = i === j;
+          return (
+            <Pressable key={j} onPress={() => { setI(j); if (w3d !== j) setW3d(null); }} accessibilityRole="button" accessibilityLabel={`minuta ${m[0]}${gol ? ", gol" : wz ? ", akcja" : ""}`}
+              style={{ minWidth: 34, alignItems: "center", paddingHorizontal: 4, paddingVertical: 4, borderRadius: 5, borderWidth: 1,
+                borderColor: wyb ? KOL.akcent : gol ? KOL.zloto : wz ? KOL.info : KOL.linia, backgroundColor: wyb ? KOL.akcent : gol ? "rgba(255,210,31,0.18)" : wz ? "rgba(90,169,255,0.14)" : KOL.pow1 }}>
+              <Text style={[TYP.mikro, { color: wyb ? KOL.naAkcencie : gol ? KOL.zloto : wz ? KOL.tekst : KOL.tekst3 }]}>{gol ? "⚽" : ""}{m[0]}'</Text>
+            </Pressable>);
+        })}
+      </View>
+      <Text style={[TYP.mikro, { color: KOL.tekst3, marginTop: 4 }]}>⚽ złote — gol · niebieskie — strzał lub karny · szare — pozostałe minuty</Text>
       {syt && (
         <View style={{ marginTop: ODST.s }}>
           <Lin t={`${syt.min}' (${syt.polowa === 1 ? "1. połowa" : syt.polowa === 2 ? "2. połowa" : "dogrywka"}) · wynik ${syt.wynik}${syt.zdarzenia.length ? ` · ${syt.zdarzenia.map((z) => Z_IKONA[z] ?? z).join(" ")}` : ""}`} kol={KOL.tekst} />
-          <View style={{ width: SZ, height: WY, backgroundColor: KOL.murawa, borderWidth: 2, borderColor: KOL.kredaLinii, marginTop: ODST.xs, position: "relative", overflow: "hidden" }}>
+          {waz.has(i!) && (
+            <Pressable onPress={() => setW3d(i)} accessibilityRole="button" accessibilityLabel={`Zobacz minutę ${syt.min} w 3D`}
+              style={{ alignSelf: "flex-start", marginTop: ODST.xs, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: KOL.akcent }}>
+              <Text style={[TYP.maly, { color: KOL.naAkcencie, fontWeight: "800" }]}>🎥 Zobacz w 3D</Text>
+            </Pressable>)}
+          {dane3d && w3d === i && <Powtorka3DLeniwa s={s} a={dane3d.a} moment={dane3d.moment} onZamknij={() => setW3d(null)} />}
+          <Text style={[TYP.mikro, { color: KOL.tekst3, marginTop: ODST.xs }]}>Mini-mapa</Text>
+          <View style={{ width: SZ, height: WY, backgroundColor: KOL.murawa, borderWidth: 2, borderColor: KOL.kredaLinii, marginTop: ODST.xs, position: "relative", overflow: "visible", marginHorizontal: 6 }}>
             <View style={{ position: "absolute", left: SZ / 2 - 1, top: 0, bottom: 0, width: 2, backgroundColor: KOL.kredaLinii }} />
             <View style={{ position: "absolute", left: 0, top: WY * (1 - 40.32 / 68) / 2, width: SZ * 16.5 / 105, height: WY * 40.32 / 68, borderWidth: 2, borderLeftWidth: 0, borderColor: KOL.kredaLinii }} />
             <View style={{ position: "absolute", right: 0, top: WY * (1 - 40.32 / 68) / 2, width: SZ * 16.5 / 105, height: WY * 40.32 / 68, borderWidth: 2, borderRightWidth: 0, borderColor: KOL.kredaLinii }} />
@@ -102,6 +122,18 @@ export function PowtorkaMeczu({ s, w }: { s: StanGry; w: { dom: string; gosc: st
     </View>
   );
 }
+
+/** 2.1.23: minuta powtórki w scenie 3D meczu (ta sama scena i kamery, co mecz na żywo): skład na boisku w tej minucie,
+ *  wynik w tej minucie i tor piłki z wysokością, fizyką zagrania i linią spalonego (engine/relacjaMeczu: punktyAkcji). */
+function scena3D(p: Powtorka, i: number): { a: AnalizaMeczu; moment: MomentSkrotu } | null {
+  const w = p.minuty[i]; const sek = punktyAkcji(p, i); if (!w || !sek.length) return null;
+  const sk = skladWMinucie(p, i);
+  const a: AnalizaMeczu = { wersja: 1, sezon: p.sezon, kolejka: p.kolejka, dom: p.dom, gosc: p.gosc, gd: w[2], gg: w[3], cieplo: { dom: [], gosc: [] }, cieploZaw: {}, strzaly: [], xg: [0, 0], skroty: [], kontakty: {}, zagrali: sk ? { dom: sk.dom, gosc: sk.gosc } : undefined };
+  const gol = sek.some((q) => q.zdarzenie === "gol");
+  const moment: MomentSkrotu = { min: String(w[0]), typ: gol ? "gol" : sek.some((q) => q.zdarzenie === "karny") ? "karny" : "okazja", tytul: `${w[0]}'`, tekst: "", waga: 1, sek };
+  return { a, moment };
+}
+const Powtorka3DLeniwa = leniwy(() => import("../three/realizm3d/PowtorkaSkrotu3D").then((x) => x.PowtorkaSkrotu3D), { zastepczy: () => <Text style={[TYP.maly, { color: KOL.tekst3 }]}>Wczytywanie sceny 3D…</Text> });
 
 /** P48: analiza przerwy — co działa, co nie, strefy strat, xG na tle stylu, rekomendacja asystenta / uwagi trenera AI. */
 export function AnalizaPrzerwyKarta({ s, m, zastosuj }: { s: StanGry; m: MeczLive; zastosuj?: (r: ReturnType<typeof analizaPrzerwy>["rekomendacja"]) => void }) {
@@ -135,20 +167,55 @@ export function InneBoiskaLive({ s, m }: { s: StanGry; m: MeczLive }) {
   const inne = inneBoiska(s, m.min, m.polowa);
   if (!inne.length) return null;
   const tab = tabelaNaZywoKolejki(s, { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg }, inne);
-  const sk = (id: string) => s.kluby[id]?.skrot ?? s.kluby[id]?.nazwa ?? id;
+  const nz = (id: string) => s.kluby[id]?.nazwa ?? id;
+  const herb = (id: string, r = 20) => (s.kluby[id] ? <Herb klub={s.kluby[id]} rozmiar={r} /> : null);
+  const wynikZ = (id: string) => { const x = [{ dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg }, ...inne].find((q) => q.dom === id || q.gosc === id); if (!x) return null; const d = x.dom === id; const za = d ? x.gd : x.gg, pr = d ? x.gg : x.gd; return za > pr ? KOL.sukces : za < pr ? KOL.blad : KOL.tekst3; };
   return (
-    <View style={{ marginTop: ODST.s }}>
-      <Text style={[TYP.etykieta, { color: KOL.tekst3 }]}>Wyniki z innych boisk</Text>
-      {inne.map((x) => (
-        <View key={`${x.dom}|${x.gosc}`} style={{ paddingVertical: 2 }}>
-          <Lin t={`${sk(x.dom)} ${x.gd}:${x.gg} ${sk(x.gosc)}${x.koniec ? " (koniec)" : ""}`} kol={KOL.tekst} />
-          {x.gole.length > 0 && <Text style={[TYP.mikro, { color: KOL.tekst3 }]}>{x.gole.map((g) => `${g.min}' ${nazwaZ(s, g.strzelec)}`).join(", ")}</Text>}
-        </View>))}
-      <Text style={[TYP.etykieta, { color: KOL.tekst3, marginTop: ODST.s }]}>Tabela na żywo</Text>
-      {tab.map((w) => (
-        <Text key={w.klubId} style={[TYP.maly, { color: w.klubId === s.mojKlub ? KOL.akcent : w.gra ? KOL.tekst : KOL.tekst3 }]}>
-          {w.poz}. {s.kluby[w.klubId]?.nazwa} — {w.pkt} pkt ({w.bramki}){w.zmiana > 0 ? ` ▲${w.zmiana}` : w.zmiana < 0 ? ` ▼${-w.zmiana}` : ""}
-        </Text>))}
+    <View style={{ marginTop: ODST.m, flexDirection: "row", flexWrap: "wrap", gap: ODST.m }}>
+      <View style={{ flexGrow: 1, flexBasis: 320, minWidth: 0 }}>
+        <Text style={[TYP.etykieta, { color: KOL.tekst3 }]}>Wyniki z innych boisk · {m.min}'</Text>
+        {inne.map((x) => (
+          <View key={`${x.dom}|${x.gosc}`} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: KOL.linia }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6, minWidth: 0 }}>
+                <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst, textAlign: "right", flexShrink: 1 }]}>{nz(x.dom)}</Text>{herb(x.dom)}
+              </View>
+              <View style={{ minWidth: 54, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: x.koniec ? KOL.pow2 : KOL.pow3, alignItems: "center" }}>
+                <Text style={[TYP.trescMocna, { color: KOL.tekst }]}>{x.gd}:{x.gg}</Text>
+              </View>
+              <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 }}>
+                {herb(x.gosc)}<Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst, flexShrink: 1 }]}>{nz(x.gosc)}</Text>
+              </View>
+            </View>
+            <Text style={[TYP.mikro, { color: x.koniec ? KOL.tekst3 : KOL.sukces, textAlign: "center", marginTop: 2 }]}>{x.koniec ? "koniec meczu" : "● gra trwa"}{x.gole.length ? ` · ${x.gole.map((g) => `${g.min}' ${nazwaZ(s, g.strzelec)}`).join(", ")}` : ""}</Text>
+          </View>))}
+        {bezRelacjiInnychBoisk(s).map(([d, g]) => (
+          <Text key={`${d}|${g}`} style={[TYP.mikro, { color: KOL.tekst3, marginTop: 4 }]}>{nz(d)} – {nz(g)}: wynik po kolejce (skład drugiego zespołu zależy od pierwszego zespołu).</Text>))}
+      </View>
+      <View style={{ flexGrow: 1, flexBasis: 320, minWidth: 0 }}>
+        <Text style={[TYP.etykieta, { color: KOL.tekst3 }]}>Tabela na żywo</Text>
+        <View style={{ flexDirection: "row", paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: KOL.liniaMocna }}>
+          {[["#", 26, "left"], ["Drużyna", 0, "left"], ["M", 28, "right"], ["Bramki", 56, "right"], ["Pkt", 34, "right"], ["", 30, "right"]].map(([h, w, a], k) => (
+            <Text key={k} style={[TYP.mikro, { color: KOL.tekst3, width: (w as number) || undefined, flex: w ? undefined : 1, textAlign: a as "left" | "right" }]}>{h}</Text>))}
+        </View>
+        {tab.map((w) => {
+          const moj = w.klubId === s.mojKlub;
+          return (
+            <View key={w.klubId} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: KOL.linia, backgroundColor: moj ? "rgba(255,210,31,0.08)" : undefined }}>
+              <Text style={[TYP.maly, { width: 26, color: KOL.tekst2 }]}>{w.poz}.</Text>
+              <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 }}>
+                {herb(w.klubId, 18)}
+                <Text numberOfLines={1} style={[TYP.maly, { color: moj ? KOL.zloto : KOL.tekst, fontWeight: moj ? "800" : "500", flexShrink: 1 }]}>{nz(w.klubId)}</Text>
+                {w.gra && <Text style={[TYP.mikro, { color: wynikZ(w.klubId) ?? KOL.tekst3 }]}>●</Text>}
+              </View>
+              <Text style={[TYP.maly, { width: 28, textAlign: "right", color: KOL.tekst2 }]}>{w.m}</Text>
+              <Text style={[TYP.maly, { width: 56, textAlign: "right", color: KOL.tekst2 }]}>{w.bramki}</Text>
+              <Text style={[TYP.trescMocna, { width: 34, textAlign: "right", color: KOL.tekst }]}>{w.pkt}</Text>
+              <Text style={[TYP.mikro, { width: 30, textAlign: "right", color: w.zmiana > 0 ? KOL.sukces : w.zmiana < 0 ? KOL.blad : KOL.tekst3 }]}>{w.zmiana > 0 ? `▲${w.zmiana}` : w.zmiana < 0 ? `▼${-w.zmiana}` : "–"}</Text>
+            </View>);
+        })}
+        <Text style={[TYP.mikro, { color: KOL.tekst3, marginTop: 4 }]}>● drużyna gra teraz (zielony — wygrywa, czerwony — przegrywa, szary — remis)</Text>
+      </View>
     </View>
   );
 }

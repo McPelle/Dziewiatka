@@ -38,6 +38,7 @@ import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
+import { przygotujInneBoiska } from "./relacjaMeczu/hakInneBoiska"; // 2.1.23 (P51): hak bez zależności
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
 import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke } from "./sezon";
 import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
@@ -206,6 +207,7 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 export function dalejDzien(s: StanGry): boolean {
   if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
+  try { if (!s.okres && dzisiaj(s)?.typ === "mecz") przygotujInneBoiska(s); } catch { /* 2.1.23 (P51): mecze ligi gracza bez jego klubu — raz, na początku dnia meczowego (te same, co w relacji innych boisk) */ }
   const dzien0 = dzienGry(s);
   try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
   finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }

@@ -13,7 +13,7 @@ import { HudOczu, DecyzjaOczu, DziennikOczu, OstatniGlos } from "./mecz/PanelOcz
 import { AnalizaPrzerwyKarta, InneBoiskaLive } from "./relacjaMeczu/RelacjaMeczu";
 import { przygotujPrzedMeczem } from "../engine/relacjaMeczu";
 import { decydujeGracz, dograjDoKonca, krokMinuty, mowaTreneraAI, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type OpcjeStartu, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
-import { druzynaKolejki, maOswietlenie } from "../engine/sezon";
+import { maOswietlenie } from "../engine/sezon";
 import { pilkaDlaMeczu } from "../engine/pilki";
 import { PodgladPilki } from "./PodgladPilki";
 import { jestDerby } from "../engine/derby";
@@ -250,7 +250,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   }, []);
   // transmisja i komentarz (dwa głosy, studio przed/po) — engine/generatorTransmisji
   useMemo(() => { const pr = s.prognoza && s.prognoza.miasto === kd.miasto ? (s.prognoza.final ?? s.prognoza.p).kod : undefined; startTransmisji(s, m, { pogoda: pr ?? ust.pogoda, widzowie: ust.pusto ? 0 : ust.widzowie, derby: jestDerby(s, m.dom.klubId, m.gosc.klubId), godz: ust.godz, noc: ust.noc, puchar: puchar?.nazwa, stacja: puchar?.oprawa?.transmisja && puchar.oprawa.medium ? { medium: puchar.oprawa.medium, stacja: puchar.oprawa.transmisja, format: puchar.oprawa.format ?? "transmisja na żywo" } : undefined }); }, []);
-  useMemo(() => { if (!m.puchar) try { przygotujPrzedMeczem(s, druzynaKolejki); } catch { /* 2.1.22 (P51) */ } }, []);
+  useMemo(() => { if (!m.puchar) try { przygotujPrzedMeczem(s); } catch { /* 2.1.22 (P51) */ } }, []);
   const op = useMemo(() => oprawaMeczuLive(s, m), []); // oprawa wg szczebla (boisko, media, sędziowie) — engine/realizmMeczu
   const prof = useMemo(() => profilGrafikiTV(op?.grafika ?? (m.transmisja?.ekipa.medium === "tv" ? "pelna" : "stream"), m.transmisja?.ekipa.stacja, !!op?.var), []);
   const opr = useMemo(() => { try { return oprawaRozgrywek(s, m); } catch { return undefined; } }, []); // belka, plansze i przerywniki w stylu rozgrywek

@@ -29,6 +29,7 @@ import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
+import { powodNieuprawnienia } from "./extranet";
 import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
@@ -211,6 +212,12 @@ export function lawkaMeczu(s: StanGry, id: string, xi: string[], moj = id === s.
   const br = law.find((z) => z.poz === "BR");
   const lwAs = moj && s.taktyka.auto ? (s.taktyka.lawka ?? []).filter((x) => !xi.includes(x) && law.some((z) => z.id === x)) : []; // generatorTaktyki: ławka asystenta
   const kol = [...lwAs, ...[...(br ? [br] : []), ...law.filter((z) => z !== br)].map((z) => z.id).filter((x) => !lwAs.includes(x))];
+  // 2.1.23: za mało uprawnionych seniorów → kierownik dopisuje do protokołu juniorów klubu uprawnionych w Extranecie (jak w niższych ligach)
+  if (moj && kol.length < ile) {
+    const jun = (s.kluby[id].juniorzy ?? []).filter((x) => !xi.includes(x) && !kol.includes(x)).map((x) => s.zawodnicy[x]).filter((z) => z && dostepny(s, z) && !powodNieuprawnienia(s, z)).sort((a, b) => efektywna(b) - efektywna(a));
+    const jbr = kol.some((x) => s.zawodnicy[x]?.poz === "BR") ? undefined : jun.find((z) => z.poz === "BR");
+    for (const z of [...(jbr ? [jbr] : []), ...jun.filter((z) => z !== jbr)]) { if (kol.length >= ile) break; kol.push(z.id); }
+  }
   const rocz = rocznikDodatkowejLawki(s.sezon); // Ekstraklasa: miejsca 10–12 tylko dla młodzieżowców (zmiany.ts — wspólna reguła)
   if (zasadyZmianUefa(s)) return kol.slice(0, ile); // UEFA: 12 rezerwowych bez warunku wieku
   return lawkaZDodatkowymi(kol, ile, (x) => { const z = s.zawodnicy[x]; return !!z && rocznikZawodnika(s, z) >= rocz; });

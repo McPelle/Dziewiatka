@@ -738,6 +738,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.23 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Inne boiska z tym samym atutem boiska, co kolejka (frekwencja, sektor gości): mecze ligi gracza bez jego klubu liczone raz na początku dnia meczowego, z wejściem z ziarna pary; kolejka jednoczesna (oglądana i symulowana) = zwykła kolejka z tym samym ziarnem — wszystkie ligi | `parytet-trybow (88)` [łańcuch] |
+| 2 | Powtórka dla sceny 3D: `powtorkaMeczu(id)` — ziarno, zdarzenia, tory minut (piłka z wysokością i fizyką zagrania, linia spalonego, kto na boisku, ustawienia); „🎥 Zobacz w 3D” przy podświetlonej minucie, boisko 2D jako mini-mapa | `parytet-trybow (88)` [łańcuch] + wizualne — bramka zrzutów |
+| 3 | Herby: prawdziwy klub bez oryginału (data/herbyBrakOryginalu.ts, 63 kluby) ma w 2D neutralne pole tarczy, w 3D brak herbu — nigdy wymyślony emblemat; emblemat gry tylko dla klubów fikcyjnych; reguła R6 audytu | `herby-audyt` [wszystkie.sh] |
+| 4 | Statystyki meczu: przechwyt na granicy minut liczony (celność podań ~79–84% zamiast ~97%), straty piłki w analizie przerwy liczone z ostatniego nośnika (bez stałych fragmentów i strzałów); inne boiska z pełnymi nazwami i herbami, tabela na żywo w kolumnach, oś minut w wierszach (gole złote) | `parytet-trybow --tylko 88` [wszystkie.sh] |
+| 5 | Protokół i skład: gdy żaden bramkarz kadry nie jest uprawniony (Extranet), kierownik dopisuje bramkarza juniorów; za mało uprawnionych seniorów → juniorzy na ławce (do limitu ławki), z najniższym wolnym numerem w protokole | `parytet-trybow --tylko 88` [wszystkie.sh] |
+
 ## 2.1.22 (22.12.2026)
 
 | # | Co działa | Test |

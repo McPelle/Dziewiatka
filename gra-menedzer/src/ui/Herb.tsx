@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppState, Image, Platform, View, type ImageSourcePropType } from "react-native";
 import { naWznowienie, odstepPonowienia, widokHerbu, wznowHerby } from "./herbPonawianie";
 import { HERBY } from "../data/herby";
+import { HERBY_BRAK_ORYGINALU } from "../data/herbyBrakOryginalu";
 import { barwyKlubu } from "../data/barwy";
 import { rokZalozenia } from "../data/zalozenie";
 import { HerbGenerowany } from "./HerbGen";
@@ -41,6 +42,8 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
   }
   // Brak pliku → oryginalny, proceduralny herb w prawdziwych barwach klubu (patrz HerbGen.tsx).
   const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa; // rezerwy bez pliku — ten sam emblemat co pierwsza drużyna
+  // 2.1.23: prawdziwy klub bez oryginału w dozwolonych źródłach — neutralne pole tarczy, nie wymyślony „herb”
+  if (HERBY_BRAK_ORYGINALU.has(nazwa)) return <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}><CienTarczy rozmiar={rozmiar} /></View>;
   const [tlo, akcent] = barwyKlubu(nazwa);
   return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />;
 }

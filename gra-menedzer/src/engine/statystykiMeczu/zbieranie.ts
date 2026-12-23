@@ -51,7 +51,16 @@ export function zbierzMinute(m: MeczLive) {
     const p = sek[i], sp = strona(p.nosnik);
     if (sp >= 0 && !wPk[sp] && wPolu(p, sp === 0 ? 1 : 0)) { wPk[sp] = true; d.pk[sp]++; }
     if (p.zdarzenie === "faul" && sp >= 0) { d.ziem[sp]++; if (p.nosnik) zaw(p.nosnik)[PZ.pojW]++; }
-    if (i === 0) continue;
+    if (i === 0) {
+      // 2.1.23: odbiór na granicy minut — nowa akcja rywala zaczyna się od przejęcia piłki po zagraniu z poprzedniej minuty
+      // (bez stałego fragmentu i bez strzału): niecelne podanie (albo wybicie z własnego pola karnego) i przechwyt
+      const o = S.ost, so = strona(o?.[0]);
+      if (o && sp >= 0 && so >= 0 && sp !== so && o[3] === m.polowa && !o[4] && !p.zdarzenie) {
+        if (wPolu({ x: o[1], y: o[2] }, so === 0 ? 0 : 1)) { d.wyb[so]++; zaw(o[0])[PZ.wyb]++; }
+        else { d.pod[so]++; zaw(o[0])[PZ.pod]++; d.prz[sp]++; const l = zaw(p.nosnik!); l[PZ.prz]++; }
+      }
+      continue;
+    }
     const a = sek[i - 1], sa = strona(a.nosnik);
     if (sa < 0 || !a.nosnik) continue;
     if (strzalSek >= 0 && i - 1 >= strzalSek) continue; // od strzału dalej to lot piłki, nie podanie
@@ -68,6 +77,8 @@ export function zbierzMinute(m: MeczLive) {
     if (sp >= 0 && sp !== sa && !gora) { d.prz[sp]++; d.ziem[sp]++; const l = zaw(p.nosnik!); l[PZ.prz]++; l[PZ.pojW]++; }
     if (gora && sp >= 0 && (sp !== sa || (sa === 0 ? p.x > 50 : p.x < 50))) { d.pow[sp]++; zaw(p.nosnik!)[PZ.pojW]++; }
   }
+  { const ost = [...sek].reverse().find((q) => q.nosnik); const zd = strzalSek >= 0 ? "strzal" : (sek[sek.length - 1].zdarzenie ?? "");
+    S.ost = ost?.nosnik ? [ost.nosnik, ost.x, ost.y, m.polowa, zd] : undefined; } // 2.1.23: akcja zakończona zdarzeniem (strzał, aut, rożny…) nie daje przechwytu
   // strzały tej minuty — strzelec zapisany u źródła (zapiszStrzal przy każdym m.staty.strz++), kluczowe podanie z toru
   for (const [sd, kto, xg100] of S.buf ?? []) {
     const l = zaw(kto); l[PZ.strzaly]++; l[PZ.xg100] += xg100;

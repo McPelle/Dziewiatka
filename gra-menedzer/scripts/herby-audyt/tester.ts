@@ -9,6 +9,7 @@
 //   R2 rezerwa — w każdym widoku herb PIERWSZEJ drużyny (gdy ta ma oryginał), także po samej nazwie bez świata (historia, transfery),
 //   R3 żaden widok nie zwraca „brak/nieznany” dla drużyny świata gry (emblemat gry w barwach — tylko gdy oryginału nie ma),
 //   R4 klub UEFA z polem herb — 2D i 3D dają ten plik; bez pola — co najmniej emblemat w barwach (nie „brak”),
+//   R6 prawdziwy klub bez oryginału (data/herbyBrakOryginalu.ts) — neutralne pole tarczy w 2D, bez herbu w 3D; z oryginałem → usunąć z listy,
 //   R5 reprezentacja — 3D: plik federacji albo rysunek gry (svg), nigdy „brak”.
 // Plik herbu „istnieje”, gdy jest na dysku albo w indeksie gita (worktree bywa częściowy — sparse checkout).
 //   npx tsx scripts/herby-audyt/tester.ts [--szybko] [--lista]      EXIT 0 = zielono
@@ -27,6 +28,7 @@ import { zrodloHerbu3D } from "../../src/ui/three/herb3dObraz";
 import { wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
 import { klubyEuropejskie } from "../../src/data/kluby-europejskie";
 import { HERBY_OBCE } from "../../src/data/herbyObce";
+import { HERBY_BRAK_ORYGINALU } from "../../src/data/herbyBrakOryginalu";
 import { REPREZENTACJE } from "../../src/data/reprezentacje-zagraniczne/kraje";
 import type { Klub, StanGry } from "../../src/engine/types";
 
@@ -90,7 +92,10 @@ async function main() {
         "3D (po nazwie)": kluczZ3D(zrodloHerbu3D({ nazwa: k.nazwa, s })),
       } as Record<string, string | undefined>;
       const brak3d = zrodloHerbu3D({ klub: k }).typ === "brak" || zrodloHerbu3D({ nazwa: k.nazwa, s }).typ === "brak";
-      if (brak3d) blad(`R3 ${k.nazwa} (${liga.nazwa}): 3D bez herbu`);
+      // 2.1.23 (R6): prawdziwy klub bez oryginału (data/herbyBrakOryginalu) — 3D celowo bez herbu (nie wymyślamy); każdy inny brak = czerwono
+      const brakOryg = HERBY_BRAK_ORYGINALU.has(nazwaPierwszejDruzyny(k.nazwa) ?? k.nazwa);
+      if (brak3d && !brakOryg) blad(`R3 ${k.nazwa} (${liga.nazwa}): 3D bez herbu`);
+      if (brakOryg && ocz) blad(`R6 ${k.nazwa}: ma już oryginał (${ocz}) — usuń z data/herbyBrakOryginalu.ts`);
       const zN = herbDlaNazwy(s, k.nazwa); if (zN.typ === "bez" || zN.typ === "nieznany") blad(`R3 ${k.nazwa} (${liga.nazwa}): podgląd po nazwie → ${zN.typ}`);
       if (ocz) {
         for (const [w, x] of Object.entries(v)) {

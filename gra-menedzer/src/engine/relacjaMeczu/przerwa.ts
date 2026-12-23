@@ -25,16 +25,21 @@ export function stratyZToru(m: MeczLive, doMinuty = Infinity): { druzyna: [[numb
   const sd = (id?: string): number => (!id ? -1 : D.has(id) ? 0 : G.has(id) ? 1 : -1);
   const out: [[number, number, number], [number, number, number]] = [[0, 0, 0], [0, 0, 0]]; const zaw: Record<string, number> = {};
   const P = m.powt; if (!P) return { druzyna: out, zaw };
+  // 2.1.23: ostatni znany nośnik piłki przechodzi przez punkty bez nośnika i przez granicę minut (akcja rywala zaczyna się
+  // w następnej minucie) — wcześniej liczone były tylko zmiany w obrębie jednego odcinka, co zaniżało straty
+  let ost: { id: string; x: number; polowa: number; zd: number } | null = null;
   for (const w of P.minuty) {
     if (w[0] > doMinuty) break;
-    let prev: { id?: string; x: number } | null = null;
+    if (ost && ost.polowa !== w[1]) ost = null; // nowa połowa — rozpoczęcie ze środka, to nie strata
     for (let j = 4; j + 3 < w.length; j += 4) {
-      const id = w[j + 2] >= 0 ? P.ids[w[j + 2]] : undefined; const x = w[j];
-      if (prev?.id && id && sd(prev.id) >= 0 && sd(id) >= 0 && sd(prev.id) !== sd(id) && w[j + 3] === 0) {
-        const s0 = sd(prev.id); const xw = s0 === 0 ? prev.x : 100 - prev.x; // od własnej bramki
-        (out[s0] as number[])[xw < 100 / 3 ? 0 : xw < 200 / 3 ? 1 : 2]++; zaw[prev.id] = (zaw[prev.id] ?? 0) + 1;
+      const id = w[j + 2] >= 0 ? P.ids[w[j + 2]] : undefined; const x = w[j]; const zd = w[j + 3];
+      if (!id || sd(id) < 0) continue;
+      // strata = piłka u rywala w grze; strzał kończący akcję nie jest stratą (bez przerwy: aut, rożny, wolny, karny, faul, spalony — to stałe fragmenty, nie odbiór)
+      if (ost && sd(ost.id) !== sd(id) && ![5, 6, 7, 8, 9, 10].includes(zd) && ![1, 2, 3, 4].includes(ost.zd)) { // po strzale (gol, obrona, słupek) — nie strata
+        const s0 = sd(ost.id); const xw = s0 === 0 ? ost.x : 100 - ost.x; // od własnej bramki
+        (out[s0] as number[])[xw < 100 / 3 ? 0 : xw < 200 / 3 ? 1 : 2]++; zaw[ost.id] = (zaw[ost.id] ?? 0) + 1;
       }
-      prev = { id, x };
+      ost = { id, x, polowa: w[1], zd };
     }
   }
   return { druzyna: out, zaw };

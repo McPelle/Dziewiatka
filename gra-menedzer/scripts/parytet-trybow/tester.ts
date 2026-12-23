@@ -1306,6 +1306,14 @@ async function relacja2122(nowy: () => StanGry, tryb: string): Promise<string> {
   const syt = pw ? RM.sytuacja(pw, Math.floor(pw.minuty.length / 2)) : null;
   ok(!!pw && pw.minuty.length >= 90 && JSON.stringify(pw.minuty) === JSON.stringify(m2.powt?.minuty) && pw.ziarno === m2.losM0 && !!syt && syt.punkty.length > 0 && RM.wazneMinuty(pw).length > 0,
     `${tryb}: P50 powtórka: ${pw?.minuty.length} minut z torem piłki, ponowne rozegranie z ziarna daje ten sam zapis; ${syt?.min}' — ${syt?.punkty.length} punktów na boisku 2D`);
+  // 2.1.23: API powtórki dla sceny 3D (ziarno, zdarzenia, tory: piłka z wysokością/fizyką, kto na boisku) + „Zobacz w 3D”
+  const api = pw ? RM.powtorkaMeczu(s, RM.idPowtorki(pw)) : null;
+  const pilki = api?.tory.flatMap((x) => x.pilka) ?? [];
+  const rozmiar = pw ? JSON.stringify(pw).length : 0;
+  ok(!!api && api.ziarno === pw?.ziarno && api.tory.length === pw!.minuty.length && api.zdarzenia.length > 0 && pilki.some((q) => q.h != null || q.fiz) && api.tory.every((x) => x.naBoisku && x.naBoisku.dom.length >= 7 && x.naBoisku.gosc.length >= 7)
+    && JSON.stringify(RM.punktyAkcji(pw!, 10).map((q) => [q.x, q.y, q.nosnik ?? null])) === JSON.stringify(RM.sytuacja(pw!, 10)!.punkty.map((q) => [q.x, q.y, q.kto ?? null])) && rozmiar < 60000
+    && /Zobacz w 3D/.test(czytaj("src/ui/relacjaMeczu/RelacjaMeczu.tsx")) && /PowtorkaSkrotu3D/.test(czytaj("src/ui/relacjaMeczu/RelacjaMeczu.tsx")),
+    `${tryb}: 2.1.23 powtórka dla 3D: powtorkaMeczu(id) — ziarno, ${api?.zdarzenia.length} zdarzeń, ${api?.tory.length} minut toru (piłka z wysokością i fizyką, kto na boisku); zapis ${Math.round(rozmiar / 1024)} KB na mecz; „Zobacz w 3D” w relacji`);
   // P48
   const s3 = nowy(); const m3 = N.rozpocznijMeczNaZywo(s3, mk, ryw); N.dograjDoKonca(s3, m3, true);
   const a = RM.analizaPrzerwy(s3, m3);
@@ -1318,12 +1326,33 @@ async function relacja2122(nowy: () => StanGry, tryb: string): Promise<string> {
   // P51 — kolejka jednoczesna (wymuszona w teście): to, co widać na innych boiskach, rozlicza kolejka; tor oglądany = symulowany
   RM.wymusJednoczesne(true);
   try {
-    const sA = nowy(); uz(7); RM.przygotujPrzedMeczem(sA, SZ.druzynaKolejki); const kon = RM.koncoweInnychBoisk(sA);
+    const wszystkie = (x: StanGry) => x.ligi.map((q) => (q.wyniki[0] ?? []).map((y) => `${y.dom}|${y.gosc}:${y.gd}:${y.gg}`)).flat();
+    const sA = nowy(); uz(7); RM.przygotujPrzedMeczem(sA); const kon = RM.koncoweInnychBoisk(sA);
     const pol = RM.inneBoiska(sA, 30, 1), kon2 = RM.inneBoiska(sA, 95, 2);
-    uz(7); SZ.zagrajKolejke(sA); const wA = sA.ligi[l.poziom - 1].wyniki[0].map((x) => `${x.dom}|${x.gosc}:${x.gd}:${x.gg}`);
+    SZ.zagrajKolejke(sA); const wA = sA.ligi[l.poziom - 1].wyniki[0].map((x) => `${x.dom}|${x.gosc}:${x.gd}:${x.gg}`);
     const sB = nowy(); uz(7); SZ.zagrajKolejke(sB); const wB = sB.ligi[l.poziom - 1].wyniki[0].map((x) => `${x.dom}|${x.gosc}:${x.gd}:${x.gg}`);
-    ok(kon.length >= 5 && kon.every(([k, d, g]) => wA.includes(`${k}:${d}:${g}`)) && JSON.stringify(wA) === JSON.stringify(wB) && pol.every((x) => x.gd + x.gg <= (kon.find(([k]) => k === `${x.dom}|${x.gosc}`)?.[1] ?? 0) + (kon.find(([k]) => k === `${x.dom}|${x.gosc}`)?.[2] ?? 0)) && kon2.every((x) => x.koniec),
+    ok(kon.length >= 5 && kon.every(([k, d, g]) => wA.includes(`${k}:${d}:${g}`)) && JSON.stringify(wA) === JSON.stringify(wB) && RM.pominieteInnychBoisk(sA) === 0 && pol.every((x) => x.gd + x.gg <= (kon.find(([k]) => k === `${x.dom}|${x.gosc}`)?.[1] ?? 0) + (kon.find(([k]) => k === `${x.dom}|${x.gosc}`)?.[2] ?? 0)) && kon2.every((x) => x.koniec),
       `${tryb}: P51 inne boiska (${kon.length} meczów): gole minuta po minucie (30': ${pol.map((x) => `${x.gd}:${x.gg}`).join(" ")}), kolejka rozlicza te same wyniki; mecz oglądany i symulowany — ta sama kolejka`);
+    // 2.1.23 „jeden organizm”: atut boiska z widowni (ten sam, co w kolejce), kolejka jednoczesna = zwykła kolejka z tym samym ziarnem
+    const at = RM.atutyInnychBoisk(sA);
+    RM.wymusJednoczesne(false);
+    const sC = nowy(); uz(7); SZ.zagrajKolejke(sC);
+    ok(at.length === kon.length && at.every(([, a, b]) => a === b && a > 1) && new Set(at.map(([, a]) => a.toFixed(4))).size > 1 && JSON.stringify(wszystkie(sA)) === JSON.stringify(wszystkie(sC)) && JSON.stringify(wszystkie(sB)) === JSON.stringify(wszystkie(sC)),
+      `${tryb}: 2.1.23 inne boiska z atutem boiska z frekwencji (${at.map(([, a]) => a.toFixed(3)).join(" ")}) — ten sam, co w kolejce; kolejka jednoczesna (oglądana i symulowana) = zwykła kolejka z tym samym ziarnem (${wszystkie(sC).length} meczów wszystkich lig)`);
+    // ten sam test na prawdziwym przebiegu dnia meczowego (dzien.ts: mecze ligi gracza raz, na początku dnia meczowego)
+    const D = await import("../../src/engine/dzien");
+    const s0 = nowy(); let n = 0; while (D.dzisiaj(s0).typ !== "mecz" && n++ < 30) D.dalejDzien(s0);
+    const k0 = JSON.stringify(s0), r0 = s0.kolejka;
+    const wsz = (x: StanGry) => x.ligi.map((q) => (q.wyniki[r0] ?? []).map((y) => `${y.dom}|${y.gosc}:${y.gd}:${y.gg}`)).flat();
+    RM.wymusJednoczesne(true);
+    const dA = JSON.parse(k0) as StanGry; uz(7); RM.przygotujPrzedMeczem(dA); const konD = RM.koncoweInnychBoisk(dA); D.dalejDzien(dA);
+    const dB = JSON.parse(k0) as StanGry; uz(7); D.dalejDzien(dB);
+    RM.wymusJednoczesne(false);
+    const dC = JSON.parse(k0) as StanGry; uz(7); D.dalejDzien(dC);
+    const wlD = dA.ligi[l.poziom - 1].wyniki[r0]?.map((y) => `${y.dom}|${y.gosc}:${y.gd}:${y.gg}`) ?? [];
+    ok(konD.length >= 5 && konD.every(([k, d, g]) => wlD.includes(`${k}:${d}:${g}`)) && JSON.stringify(wsz(dA)) === JSON.stringify(wsz(dC)) && JSON.stringify(wsz(dB)) === JSON.stringify(wsz(dC)) && wsz(dC).length > 0,
+      `${tryb}: 2.1.23 dzień meczowy: mecze ligi gracza liczone raz na początku dnia (${konD.length}); oglądany, symulowany i zwykły dzień meczowy — te same wyniki (${wsz(dC).length} meczów)`);
+    RM.wymusJednoczesne(true);
     const tab = RM.tabelaNaZywoKolejki(sA, { dom: mk, gosc: ryw, gd: 1, gg: 0 }, kon2);
     ok(tab.length === l.kluby.length && tab.filter((x) => x.gra).length >= 2 * kon.length, `${tryb}: P51 tabela na żywo z wszystkimi meczami kolejki (${tab.filter((x) => x.gra).length} drużyn gra)`);
     out.push(kon, wA);

@@ -36,6 +36,12 @@ export function pzpnPrzedKolejka(s: StanGry) {
     const { sklad } = skladZPlanu(s, { formacja: s.taktyka.formacja, sklad: s.taktyka.sklad, reczneSloty: s.taktyka.reczneSloty });
     s.taktyka.sklad = sklad.length === 11 ? sklad : autoSklad(s, s.mojKlub, s.taktyka.formacja);
   }
+  // 2.1.23: żaden bramkarz kadry nie jest uprawniony → kierownik dopisuje bramkarza z drużyny juniorów klubu (uprawnionego
+  // w Extranecie), zamiast stawiać w bramce zawodnika z pola; dopiero gdy i takiego nie ma, gra zawodnik z pola
+  if (!s.taktyka.sklad.some((id) => s.zawodnicy[id]?.poz === "BR")) {
+    const jun = (s.kluby[s.mojKlub].juniorzy ?? []).filter((id) => { const z = s.zawodnicy[id]; return !!z && z.poz === "BR" && dostepny(s, z) && !powodNieuprawnienia(s, z); });
+    if (jun.length) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja, jun); s.taktyka.reczneSloty = false; }
+  }
   if (!s.taktyka.auto) s.taktyka.reczneSloty = s.taktyka.sklad.length === 11 && !!s.taktyka.reczneSloty;
   if (!zle.length) { wiad(s, `📋 Kierownik drużyny przed meczem: ${przed < 11 ? `w zgłoszonym składzie było tylko ${odm(przed, "nazwisko", "nazwiska", "nazwisk")} — skład uzupełniony do jedenastki` : "skład poprawiony do jedenastu nazwisk"}.`); return; }
   wiad(s, `📋 Kierownik drużyny przed meczem: ${zle.map((id) => s.zawodnicy[id]?.nazwisko ?? "zawodnik, który odszedł").join(", ")} — ${ext.length ? "brak uprawnień w Extranecie (badania / ITC / potwierdzenie)" : "niedostępni (uraz, kartki lub odejście w tygodniu)"}. Skład uzupełniony na tych samych pozycjach.`);
