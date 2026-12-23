@@ -1,5 +1,12 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔⛔ JEDYNY WZORZEC GRAFIKI, SILNIKA I MECHANIKI: NOWSZE FILMY GRY B (gracz 23.12, zastępuje „wzorzec = hala”)
+Gracz: „nie trzymaj się hali, a tych filmików, które wysłałem ostatnio — tak to ma idealnie wyglądać, albo lepiej”. Wzorcem dla CAŁEJ grafiki (murawa, stadion, trybuny, ludzie, stroje, światło, hala, plaża, menu 3D) ORAZ silnika i mechaniki (ruch, fizyka, AI, kamera, tempo, sterowanie, oprawa TV) są nagrania Gry B z 20.12 — N1–N14 (FILMY_ANALIZA §0.2, liczby §1–§7). Każda sesja i agent pracuje Z TYMI KLATKAMI PRZED OCZAMI od początku (szablon), nie dopiero przy ocenie. Ocena koordynatora: obok siebie z odpowiednią klatką/odcinkiem N1–N14; nie tak samo / nie lepiej → poprawka aż dorówna. Hala sesji 3 nie jest już wzorcem — sama też musi dorównać Grze B. Zapadka jakości dalej działa: co przebije Grę B, staje się wzorcem dla reszty.
+Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1–N14” (link w wiadomości koordynatora; czytaj narzędziem read_artifact / otwórz). Klatki tylko jako wzorzec: NIE do repo (repo publiczne), nie kopiujemy zasobów, tylko poziom i zachowanie.
+
+## ⛔⛔ PLATFORMY = NADRZĘDNY WZORZEC (gracz 23.12)
+Gra ma działać płynnie i wyglądać jak Gra B na: iPhone w przeglądarce Safari (PWA) — od iPhone 17 Pro Max do NAJSŁABSZEGO wspieranego iPhone'a (profil: iPhone SE 2. gen./XR, A12–A13, 3 GB RAM, Safari WebGL2); Android jako aplikacja (APK) i w przeglądarce — do najsłabszego Androida (Chrome, 3–4 GB, Mali-G52). Auto-jakość może obniżać rozdzielczość/LOD/cienie/tłum, NIGDY mechaniki. Każde oddanie: pomiar kl./s i pamięci na profilach słaby iPhone + słaby Android + 17 Pro Max.
+
 ## ⛔ NADRZĘDNE: GRAFIKA = CO NAJMNIEJ JAK GRA B I JAK HALA — OBA WZORCE NARAZ (gracz 23.12)
 Każdą grafikę koordynator porównuje obok siebie z DWOMA wzorcami: (1) nowsze filmy Gra B z 20.12 (N1–N14) — wzorzec główny, gracz uważa go za nawet lepszy od hali; (2) hala sesji 3 (a po zapadce — aktualny najlepszy element). Akceptacja tylko, gdy jest tak samo albo lepiej niż OBA. Gorzej od któregokolwiek z nich → do poprawki. Bierzemy z obu wzorców to, co najlepsze (wygląd, światło, materiały, poziom detalu).
 
