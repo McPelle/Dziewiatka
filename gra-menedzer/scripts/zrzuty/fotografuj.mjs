@@ -244,9 +244,9 @@ async function sekcjaKariera(c) {
   // zakładki kariery
   await c.przewin("klub", "Zakładka Klub (pulpit) — okres przygotowawczy", 7);
   await c.klik("Skład", { dokladnie: true }); await c.przewin("sklad_kadra", "Skład — kadra / boisko", 5);
-  await c.klik("📋 Taktyka"); await c.przewin("sklad_taktyka", "Skład — taktyka", 4);
-  await c.klik("⚙️ Ustawienia"); await c.przewin("sklad_ustawienia", "Skład — ustawienia (stałe fragmenty, kapitan)", 3);
-  await c.klik("👥 Kadra");
+  await c.klik("Taktyka", { dokladnie: true }); await c.przewin("sklad_taktyka", "Skład — taktyka (formacja, zgranie, asystent, odprawa)", 12); // zakładki bez ikon (Kadra / Taktyka / Rezerwy / Kartki / Ust.)
+  await c.klik("Ust.", { dokladnie: true }); await c.przewin("sklad_ustawienia", "Skład — ustawienia (stałe fragmenty, kapitan)", 3);
+  await c.klik("Kadra", { dokladnie: true });
   // profil zawodnika: pierwszy wiersz kadry z nazwiskiem (klikalny element z OVR)
   const otwarty = await profil(c);
   if (otwarty) {

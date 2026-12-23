@@ -118,7 +118,7 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
     if (obronny && op.styl.includes("kontra")) wynik += 0.3 * sk;
     if (nast === "ofensywne" && (op.styl.includes("pressing") || op.styl.includes("posiadanie"))) { wynik += 0.4 * sk; czesci.push("pozwala narzucić grę"); }
     const kf = korektaFormacji(f, obecna, kt); wynik += kf.delta * (rm ? 0.3 : 1); if (kf.powod) czesci.unshift(kf.powod);
-    if (f === obecna) { wynik += rm ? 0.8 : 1; czesci.push("zespół ją zna"); } // trener nie zmienia ustawienia co tydzień dla 0,05 pkt
+    if (f === obecna) { wynik += rm ? 0.8 : 1; czesci.push(zg >= 50 ? "zespół ją zna" : `zostajemy przy obecnej (zgranie ${zg}%)`); } // trener nie zmienia ustawienia co tydzień dla 0,05 pkt
     else if (zg >= 60) czesci.push(`zgranie ${zg}%`);
     const dopasSr = sr(w.dopas);
     if (dopasSr >= 0.97) czesci.push("każdy gra na swojej pozycji");

@@ -86,7 +86,7 @@ export function odprawaAsystenta(s: StanGry, p: PlanAsystenta, o: { tryb: TrybAs
   if (!zmiany.length) zmiany.push(wez(h, ["Bez zmian względem poprzedniego ustawienia — zespół, który wygrywa się nie rusza.", "Zostajemy przy tym samym ustawieniu i składzie.", "Nic nie zmieniam: ten sam skład, te same zadania."], 2));
   sekcje.push({ naglowek: "Co zmieniłem", zdania: zmiany });
   // ——— kto co robi (role kluczowe) ———
-  const role = p.xi.filter((m) => m.slot !== "BR").sort((a, b) => b.ocena - a.ocena).slice(0, 4).map((m) => { const z = Z(m.id)!; return `${z.nazwisko} — ${nazwaRoli(z, m.rola).toLowerCase()} (${m.zadanie})`; });
+  const role = p.xi.filter((m) => m.slot !== "BR").sort((a, b) => b.ocena - a.ocena).slice(0, 4).map((m) => { const z = Z(m.id)!; const nr = nazwaRoli(z, m.rola).toLowerCase(); return `${z.nazwisko} — ${nr.endsWith(")") ? `${nr.slice(0, -1)}, ${m.zadanie})` : `${nr} (${m.zadanie})`}`; });
   if (role.length) sekcje.push({ naglowek: "Zadania", zdania: [`${role.join("; ")}.`, ...(p.opaska ? [`Opaska: ${imieINazwisko(Z(p.opaska)!)}.`] : [])] });
   // ——— rywal ———
   if (r) {

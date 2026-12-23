@@ -67,7 +67,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
   const ustPlan = (k: "prowadzimy" | "przegrywamy", p: Partial<PlanTaktyczny> | null) => { t.plany = { ...(t.plany ?? {}), [k]: p ? { ...(t.plany?.[k] ?? {}), ...p } : undefined }; odswiez(); };
   const NAST: Opcja<Nastawienie>[] = [["autobus", "Autobus"], ["obronne", "Obronne"], ["zrownowazone", "Zrównoważone"], ["ofensywne", "Ofensywne"]];
 
-  const NAZWA_NAST: Record<string, string> = { autobus: "Autobus", obronne: "Obronne", zrownowazone: "Zrównow.", ofensywne: "Ofensywne" };
+  const NAZWA_NAST: Record<string, string> = { autobus: "Autobus", obronne: "Obronne", zrownowazone: "Zrównow.", ofensywne: "Ofens." };
   return (
     <KolumnyUkladu maks={2}>
       {/* tablica taktyki (ds/ekranyGry PasekLiczb) — ten sam język co belki zakładek kariery (etap 3) */}
@@ -85,17 +85,17 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
         <View style={[st.wiersz, { gap: 8, marginTop: 6 }]}>
           <Text style={[st.maly, { width: 128 }]}>Jakość wykonania</Text>
           <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}><View style={{ width: `${Math.round(J * 100)}%`, height: 8, backgroundColor: kolorOceny(J * 100) }} /></View>
-          <Text style={{ color: kolorOceny(J * 100), fontWeight: "900", width: 40, textAlign: "right" }}>{Math.round(J * 100)}%</Text>
+          <Text style={{ color: kolorOceny(J * 100), fontWeight: "900", width: 52, textAlign: "right" }}>{Math.round(J * 100)}%</Text>
         </View>
         <View style={[st.wiersz, { gap: 8, marginTop: 4 }]}>
           <Text style={[st.maly, { width: 128 }]}>Zgranie z ustawieniem</Text>
           <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}><View style={{ width: `${zg}%`, height: 8, backgroundColor: kolorOceny(zg) }} /></View>
-          <Text style={{ color: kolorOceny(zg), fontWeight: "900", width: 40, textAlign: "right" }}>{zg}%</Text>
+          <Text style={{ color: kolorOceny(zg), fontWeight: "900", width: 52, textAlign: "right" }}>{zg}%</Text>
         </View>
         <View style={[st.wiersz, { gap: 8, marginTop: 4 }]}>
           <Text style={[st.maly, { width: 128 }]}>Zgranie z instrukcjami</Text>
           <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}><View style={{ width: `${pz.instrukcje}%`, height: 8, backgroundColor: kolorOceny(pz.instrukcje) }} /></View>
-          <Text style={{ color: kolorOceny(pz.instrukcje), fontWeight: "900", width: 40, textAlign: "right" }}>{pz.instrukcje}%</Text>
+          <Text style={{ color: kolorOceny(pz.instrukcje), fontWeight: "900", width: 52, textAlign: "right" }}>{pz.instrukcje}%</Text>
         </View>
         {pz.zmiana ? <Text style={[st.maly, { fontSize: 11, color: M.akcent }]}>Zmieniłeś instrukcje — drużyna uczy się ich od nowa (zgranie spadło; rośnie z każdym meczem i treningiem „Zgranie zespołu”).</Text> : null}
         <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Jakość = licencja i sztab + praca zespołowa, decyzje i koncentracja piłkarzy + zgranie. W klasie B nawet dobry plan wykonuje się „mniej więcej” — efekty instrukcji są mniejsze. Zgranie rośnie z meczami i treningiem „Zgranie zespołu”.</Text>
@@ -104,7 +104,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
       </Sekcja>
 
       <Sekcja tytul="Ustawienie" ikona="📐">
-        <Text style={[st.maly, { marginTop: 2 }]}>Aktualnie: <Text style={{ color: M.akcent, fontWeight: "800" }}>{t.formacja}</Text> · {opisUstawienia(siatka)}</Text>
+        <Text style={[st.maly, { marginTop: 2 }]}>Aktualnie: <Text style={{ color: M.akcent, fontWeight: "800" }}>{t.formacja}</Text>{opisUstawienia(siatka) !== t.formacja ? ` · ${opisUstawienia(siatka)}` : ""}</Text>
         {wal.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: M.akcent }]}>⚠ {u}</Text>)}
         <TytulSekcji wKarcie tytul="Formacje standardowe" licznik={standard.length} />
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
