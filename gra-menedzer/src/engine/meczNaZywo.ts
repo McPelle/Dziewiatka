@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
 import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { przemowaTrenera } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa w przerwie z generatora rozmów (oba tryby)
 import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
@@ -235,7 +236,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     const moj = id === s.mojKlub;
     const zad = id === domId ? opc?.dom : opc?.gosc;
     const formacja = zad && FORMACJE[zad.formacja] ? zad.formacja : moj ? s.taktyka.formacja : formacjaAI(id, s, rywal);
-    const xi = zad ? [...zad.sklad] : moj ? [...s.taktyka.sklad] : autoSklad(s, id, formacja);
+    const xi = zad ? [...zad.sklad] : moj ? [...s.taktyka.sklad] : skladKlubuAI(s, id, formacja); // sesja 6: ten sam dobór co kluby AI w kolejce
     const lw = zad?.lawka ? zad.lawka.filter((x) => !xi.includes(x)).slice(0, zas.lawka) : lawkaMeczu(s, id, xi, moj, zas.lawka); // ławka podana z góry (np. drużyna juniorów)
     return { klubId: id, naBoisku: xi, lawka: lw, start: [...xi], zagrali: [...xi], formacja, nastawienie: zad ? zad.nastawienie : moj ? s.taktyka.nastawienie : nastAI(s, id, rywal), zmiany: 0, oknaZmian: [], czerwoni: [], zolte: [] };
   };

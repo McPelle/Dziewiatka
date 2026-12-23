@@ -3611,6 +3611,17 @@ async function sekcja187AutoAZ() {
       const zl = m.zmianyLog.filter((z) => z.klubId === lv.mojKlub).map((z) => [z.schodzi, z.wchodzi] as [string, string]);
       console.log(`   zmęczony skład: plan ${plan.length} zmian; wykonane — symulacja ${zgodne(zs, plan)}, mecz na żywo ${zgodne(zl, plan)}`);
       ok(plan.length >= 2 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1, "zmęczony skład: AUTO planuje zmiany i wykonuje je tak samo w meczu symulowanym i granym"); }
+    // kluby AI: ten sam rdzeń oceny co AUTO gracza (ocena tygodnia, przydział węgierski, młodzieżowiec, limit spoza UE) — tania ścieżka
+    { const W = await import("../../src/engine/generatorTaktyki/wybor"); const SZ = await import("../../src/engine/sezon");
+      const st = klonS6(baza); const kluby = st.ligi.flatMap((l) => l.kluby).filter((k) => k !== st.mojKlub);
+      let roznSily = 0, nK = 0, legal = 0; for (const k of kluby) { const f = SZ.formacjaAI(k, st); const xa = ME.autoSklad(st, k, f), xb = W.skladKlubuAI(st, k, f);
+        const sa = ME.silaSkladu(st, xa, f, false), sb = ME.silaSkladu(st, xb, f, false); roznSily += Math.abs((sb.atak + sb.obrona) - (sa.atak + sa.obrona)) / Math.max(1, sa.atak + sa.obrona); nK++;
+        if (xb.length === 11 && new Set(xb).size === 11 && !GT.bledySkladu(st, k, xb, [], "liga").length) legal++; }
+      for (const k of kluby.slice(0, 40)) W.skladKlubuAI(st, k, SZ.formacjaAI(k, st)); // rozgrzewka
+      const t0 = performance.now(); for (const k of kluby) W.skladKlubuAI(st, k, SZ.formacjaAI(k, st)); const ms = (performance.now() - t0) / kluby.length;
+      console.log(`   kluby AI (${nK}): skład wg przepisów ${legal}/${nK}, średnia różnica siły względem dawnego doboru ${(100 * roznSily / nK).toFixed(2)}%, ${ms.toFixed(2)} ms na klub`);
+      ok(legal === nK && roznSily / nK < 0.01 && ms <= 1.5 && /skladKlubuAI\(s, klubId, formacjaAI/.test(czytaj("src/engine/sezon.ts")) && /skladKlubuAI\(s, id, formacja\)/.test(czytaj("src/engine/meczNaZywo.ts")),
+        "kluby AI: skład tym samym rdzeniem oceny co AUTO gracza (przepisy na każdym szczeblu), siła jak dawniej (< 1%), ≤ 1,5 ms na klub; kolejka i mecz na żywo"); }
   }
   wspolneTZ6("#76");
 }

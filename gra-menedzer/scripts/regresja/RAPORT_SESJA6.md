@@ -235,6 +235,16 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 * **Luki:** pozycje systemów halowych i prędkości sędziów hali = MODEL; brak pomiarów dystansu sędziów hali i xG futsalu/plaży; klipy studia
   ruchu dla sygnałów hali (sesja 4); brak meczu 3D futsalu/plaży w grze — moduły gotowe do podpięcia (sesja 3 / 4).
 
+## Decyzje koordynatora 23.12: kartki i składy klubów AI
+
+* **Kartki — jeden wzorzec:** najnowszy pełny sezon z oficjalnym źródłem. ekstraklasa.org (statystyki drużynowe): 2025/26 — 1215 żółtych i 44 czerwone
+  w 306 meczach (3,97 i 0,14), 2024/25 — 1175 i 53 (3,84 i 0,17; liczba sesji 4 potwierdzona). Kalibracja Ekstraklasy (`kalibracja.ts`): symulacja
+  1,35 → 1,13, mecz na żywo 1,42 → 1,20. Laboratorium (3000 + 600): żółte 3,88 / 3,99, czerwone 0,20 / 0,19, gole 2,78 / 2,75. Wzorce laboratorium:
+  [EK], tolerancja ± 0,4. Strażnik 197 (pary z terminarza): symulacja 3,90, na żywo 3,60 — w paśmie. Mecz 3D gra sekwencje na żywo. Do sesji 4:
+  wzorzec laboratorium 3D 3,84 → 3,97 (ich plik).
+* **Składy klubów AI** — rdzeń oceny asystenta (`skladKlubuAI`): 0,88 ms na klub, 149/149 wg przepisów, siła jak dawniej (0,28%); strażnik 187.
+  Pełny plan asystenta dla rywala gracza — nie zrobiony (uzasadnienie w README generatorTaktyki).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

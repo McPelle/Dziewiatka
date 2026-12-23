@@ -81,17 +81,25 @@ A/B na szczeblu 5 (3000 meczów, ziarno 7): gole, kartki i wyniki bez zmian.
 **Gra B:** nagrania nie pokazują ustawiania składu. Widać tylko zmiany w meczu (N6 0:50, N10 0:54: tablica sędziego technicznego, 8–10 s).
 To robi oprawa 3D (sesja 4) i sędzia techniczny w `aiSedziow3d`.
 
-**Zgłoszone (nie zmienione):** kluby AI dobierają skład osobną funkcją (`autoSkladAI`: `formacjaAI` + `autoSklad`), a nie klockami asystenta.
-Pomiar kosztu:
+**Kluby AI** (decyzja koordynatora 23.12): skład klubów AI liczy ten sam rdzeń oceny co AUTO gracza (`wybor.ts: skladKlubuAI`).
+Wspólne są ocena tygodnia (forma, kondycja, obciążenia), przydział do slotów algorytmem węgierskim z rolą, młodzieżowiec i limit spoza UE.
+Tania ścieżka: jedna formacja, wybrana przez trenera AI (`formacjaAI`, przeciw graczowi `formacjaAIPodRywala`), bez planu pod rywala.
 
-| Wariant | Czas na klub | Na kolejkę (144 kluby) |
-|---|---|---|
-| plan asystenta | 28–31 ms | — |
-| plan asystenta, jedna formacja | 4,8 ms | 0,7 s |
-| `wybierzJedenastke` + ocena tygodnia | 1,4 ms | 0,2 s |
-| obecny dobór AI | 0,07 ms | — |
+Gdzie działa:
+- kolejka: `sezon.ts autoSkladAI` i szybka kolejka;
+- mecz na żywo z klubem AI: `rozpocznijMeczNaZywo`.
 
-Ujednolicenie zmieni wyniki całego świata, czyli kalibrację silnika — decyzja sesji 1.
+Pomiar:
+- 0,88 ms na klub po rozgrzaniu (cel ≤ 1 ms); dawny `autoSklad` 0,12 ms;
+- 149/149 składów zgodnych z przepisami;
+- siła jedenastki jak dawniej (różnica 0,28%; atak i obrona ± 0,2 na każdym szczeblu przy 2 ziarnach);
+- średnio 0,3–1,2 zawodnika inaczej niż dawniej (forma i zmęczenie).
+
+Laboratorium kalibracji całego świata (1 sezon, 1500 + 300 meczów na szczebel) mieści się w szumie losowania.
+Warstwa „mecze”, której zmiana nie dotyczy, waha się o ± 0,25 gola.
+
+**Nie zrobione:** pełny plan asystenta dla rywala gracza. Instrukcje klubów AI pochodzą z tożsamości trenera (`taktykaZespolu/plan`), a nie z `s.taktyka`.
+Pełny plan zmieniłby więc tylko formację, XI i nastawienie. Formację pod gracza wybiera już `formacjaAIPodRywala`, a XI to ten sam rdzeń.
 
 ## Co decyduje asystent
 
