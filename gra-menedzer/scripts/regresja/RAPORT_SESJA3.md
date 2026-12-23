@@ -911,3 +911,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Obraz hali jest prześwietlony (ekspozycja sceny 11 × 11 w hali — do uzgodnienia z sesją 4). Na plaży kadr powtórki jest nisko i daleko. Opcje stroju (modelPostaci: boso / IC) musi odczytać scena sesji 4 przy stworzModel.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Dźwięk meczu 3D w hali i na plaży: trybuny, pogłos prawdziwej hali, komentator i spiker z relacji (2.1.20, KONTROLA 120)
+- **Zrobione:** dzwiekFP.ts (start dźwięku, wypowiedzi z relacji), podpięcie w Mecz3DFP, kontrola w sekcji 100.
+- **Źródło:** akustyka hali: sesja 7 (Sabine); relacja: engine/futsalPlaza/relacja.
+- **Model gry:** zapełnienie trybun 60%, pogoda plaży słońce, opóźnienia wypowiedzi.
+- **Ryzyka:** Głosy neuronowe (glosy/) przygotowują kwestie w tle tylko dla 11 × 11. W hali pierwsza kwestia może zabrzmieć z opóźnieniem syntezy. Muzyka plażowa czeka na sesję 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

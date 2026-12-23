@@ -567,6 +567,13 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - `StadionFP.tablica` ma podpis jak Stadion3D: 6. argument to wynik serii karnych, a okres przeszedł na 8. miejsce.
 - Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs` (harness `harnessHali.tsx`), pliki w `scripts/regresja/zrzuty_sesja3/mecz3d/`.
 
+### Dźwięk meczu 3D hali i plaży (2.1.20)
+- `ui/futsalPlaza/dzwiekFP.ts`:
+  - `startDzwiekuFP(L, nazwy, widzow, pojemnosc, akustyka)` składa start dźwięku: atmosfera wg szczebla (`atmosferaMeczu`), w hali pogłos z prawdziwej hali (`stadionFP.akustyka` → dźwięk sesji 7), na plaży plener z pogodą (MODEL: słońce). Drużyny hali nie są klubami świata, więc `startZMeczu` / `startZHali` (czytają `s.kluby`) nie da się tu użyć wprost.
+  - `wypowiedziMinutyFP` podaje komentatorowi gole, czerwone kartki, time-outy, 5. faul akumulowany i karne z relacji meczu, w minucie, którą gra scena. Spiker ogłasza gole gospodarzy, jak spiker stadionu 11 × 11.
+- `Mecz3DFP` startuje dźwięk po zbudowaniu obiektu, wycisza muzykę menu i podpina wypowiedzi pod pobieranie minuty przez scenę. Reakcje trybun na strzały, gole i kartki daje scena (`dzwiek/most3d`).
+- MODEL: zapełnienie trybun 60%. Muzyka plażowa w przerwach tercji czeka na utwory sesji 7.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

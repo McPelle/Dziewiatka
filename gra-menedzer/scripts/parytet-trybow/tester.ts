@@ -3760,6 +3760,14 @@ async function sekcja100HalaSesja3() {
         const sc = MF.scenaMeczuFP(s2, L, 0, m, { nazwa: "Obiekt", dysc: d, dl: d === "futsal" ? 40 : 36, szer: d === "futsal" ? 20 : 27, pojemnosc: 500 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
         const g = [0, 0]; for (let t = 0; t < sc.hala.zrodlo.dlugosc; t++) { const w = sc.hala.zrodlo.minuta(t); g[0] += w.delta.gole[0]; g[1] += w.delta.gole[1]; }
         zgodne &&= g[0] === m.ga && g[1] === m.gb && sc.dyscyplina.dyscyplina === d && sc.hala.zrodlo.dlugosc === (d === "futsal" ? 40 : 36); wyn.push(`${d} ${m.ga}:${m.gb} → scena ${g[0]}:${g[1]}`); }
+      { const DZ = await import("../../src/ui/futsalPlaza/dzwiekFP"); const wy: string[] = []; let okD = true;
+        for (const [d, kod] of [["futsal", "fEkstra"], ["plaza", "pEkstra"]] as const) { const L = LG.ligaFP(s2, kod, s2.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s2, L, 0, i, j);
+          const nz: [string, string] = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const f = DZ.wypowiedziMinutyFP(s2, L, 0, m, nz); let gk = 0, sp = 0;
+          for (let t = 0; t < (d === "futsal" ? 40 : 36); t++) { const w = f(t); gk += w.komentator.filter((x) => x.startsWith("GOL!")).length; sp += w.spiker.length; }
+          const st = DZ.startDzwiekuFP(L, nz, 300, 500, d === "futsal" ? { hala: { dl: 49, sz: 46, wys: 13.5, sufitAkustyczny: false }, pojemnosc: 1389, nazwaHali: "Hala" } : undefined);
+          okD &&= gk === m.ga + m.gb && sp === m.ga && (d === "futsal" ? !!(st as any).hala && st.zadaszenie === "pelne" : st.pogoda === "slonce" && st.zadaszenie === "brak");
+          wy.push(`${d}: komentator ${gk} goli, spiker ${sp} (gospodarze ${m.ga})`); }
+        ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     { const H3 = await import("../../src/ui/futsalPlaza/hala3d"); const h = H3.zbudujHale({ nazwa: "Hala Sportowa", dl: 40, szer: 20, pojemnosc: 1500 }, false); const ak = h.grupa.userData.akustyka;
       const kodSt = czytaj("src/ui/futsalPlaza/stadionFP.ts");

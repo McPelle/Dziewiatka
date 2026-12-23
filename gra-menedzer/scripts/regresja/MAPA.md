@@ -927,6 +927,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 117 | Stroje wg dyscypliny w profilu sceny 3D: futsal — getry, ochraniacze, obuwie halowe (korki IC); plaża — boso, opaski stóp dozwolone; numery 1–99, opaska kapitana, termo w kolorach stroju [łańcuch: profilDyscypliny3d.modelPostaci → MeczGrany3D → stworzModel] | `parytet-trybow (100)` [łańcuch] |
 | 118 | Dźwięk meczu w hali: wymiary i pojemność prawdziwej hali dla pogłosu (startZHali sesji 7) [łańcuch: hala3d.userData.akustyka → stadionFP.akustyka → startZHali] | `parytet-trybow (100)` [łańcuch] |
 | 119 | Mecz w hali i na plaży w nowej scenie 3D: prawdziwa hala / arena gospodarza, minuty z silnika hali, wynik = liga; przycisk „Obejrzyj mecz w 3D” [łańcuch: ostatniMeczFP → scenaMeczuFP → MeczGrany3D (mostFP) → stadionFP] | `parytet-trybow (100)` [łańcuch] |
+| 120 | Dźwięk meczu 3D w hali i na plaży: trybuny wg szczebla, pogłos prawdziwej hali, komentator i spiker z relacji meczu [łańcuch: stadionFP.akustyka → startDzwiekuFP → dzwiekMeczu; minutaFP → wypowiedziMinutyFP → mow] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
