@@ -210,9 +210,17 @@ export function materialLinek(): THREE.MeshBasicMaterial {
     sh.vertexShader = sh.vertexShader.replace("void main() {", "varying vec3 vNs; varying vec3 vVs;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\n  vNs = normalize(normalMatrix * normal); vVs = -mvPosition.xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("void main() {", "varying vec3 vNs; varying vec3 vVs;\nvoid main() {")
-      .replace("#include <opaque_fragment>", "float kat = 1.0 - abs(dot(normalize(vNs), normalize(vVs)));\n  diffuseColor.a = min(1.0, diffuseColor.a * (0.8 + 2.6 * kat * kat));\n  #include <opaque_fragment>");
+      .replace("#include <opaque_fragment>", [
+        // z bliska: pojedyncze linki (tekstura); od ok. 25 m: oczka zlewają się w blady szaro-biały welon (jak siatka w TV —
+        // Gra B N2 @0:24), bez regularnej kratki; ostry kąt patrzenia (fałdy worka, boki) — gęściej
+        "float kat = 1.0 - abs(dot(normalize(vNs), normalize(vVs)));",
+        "float dal = smoothstep(18.0, 40.0, length(vVs));",
+        "float welon = 0.11 + 0.22 * kat * kat;",
+        "diffuseColor.a = mix(min(1.0, diffuseColor.a * (0.8 + 2.6 * kat * kat)), welon, dal);",
+        "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.81, 0.80), dal);",
+        "  #include <opaque_fragment>"].join("\n"));
   };
-  m.customProgramCacheKey = () => "linkiSiatki1";
+  m.customProgramCacheKey = () => "linkiSiatki2";
   return m;
 }
 
