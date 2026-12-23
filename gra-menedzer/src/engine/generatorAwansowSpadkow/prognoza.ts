@@ -14,6 +14,16 @@ import { inneGrupyJednostki } from "../generatorPrzynaleznosci";
 import { maksGrupyZpn } from "../liczebnoscGrupZpn";
 import { LICZEBNOSC_STALA } from "./liczebnosc";
 
+const NR_ZESPOLU: Record<string, number> = { II: 2, III: 3, IV: 4, V: 5 };
+const nrZespolu = (nazwa: string): number => NR_ZESPOLU[/\s(II|III|IV|V)(\s|$)/.exec(nazwa)?.[1] ?? "II"] ?? 2;
+/** PZPN IX/140 § 2: zespoły klubu wyższego stopnia niż rezerwy `id` — I zespół i rezerwy w piramidzie o niższym numerze („II” wobec
+ *  „III”). Rezerwy awansują do szczebla tylko wtedy, gdy każdy z nich gra wyżej (ten sam warunek w silniku i prognozie). */
+export function wyzszeZespoly(s: StanGry, id: string): string[] {
+  const k = s.kluby[id]; if (!k?.rezerwaDla) return [];
+  const n = nrZespolu(k.nazwa);
+  return [k.rezerwaDla, ...Object.values(s.kluby).filter((x) => x.id !== id && x.rezerwaDla === k.rezerwaDla && !x.pozaPiramida && nrZespolu(x.nazwa) < n).map((x) => x.id)];
+}
+
 export interface PrognozaGranicy {
   /** Ilu spada z ligi `i` (wyższej) — z prognozą spadków zależnych. */
   spadek: number;
@@ -49,7 +59,7 @@ export function prognozaGranic(s: StanGry, tabele: string[][], opcje: { bazowo?:
     const gorna = tabele[i] ?? [], dolna = tabele[i + 1] ?? [];
     const nazwaG = s.ligi[i].nazwa, nazwaD = s.ligi[i + 1].nazwa;
     const n = s.wymiana[i] ?? 0;
-    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= pozK(k.rezerwaDla) || i + 1 <= 2)); });
+    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && (wyzszeZespoly(s, id).some((w) => (i + 1) <= pozK(w)) || i + 1 <= 2)); });
     const reg = regulaGranicy(s, i);
     let awansuja: string[] = [], wirtualni = 0, spadaja: string[] = [], dodatkowe = 0, minSpadek = reg?.spadekMin ?? 0;
     const kandydaci = gorna.filter((id) => !wGore.includes(id));

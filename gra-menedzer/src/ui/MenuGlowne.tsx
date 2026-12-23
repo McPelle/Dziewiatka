@@ -19,7 +19,8 @@ const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2
 import { CZCIONKA, K, web } from "./styl";
 import { useEffect, useState } from "react";
 import { nastepnaCiekawostka as losowaCiekawostka } from "./menu/ciekawostkiLadowania";
-import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
+import { PodpowiedzInstalacji } from "./magazyn/PodpowiedzInstalacji"; // 2.1.22
+import { dzwiekiWlaczone, muzykaWlaczona, ustawDzwieki, ustawMuzyke } from "./muzyka";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { okazjeDnia } from "./menu/poraDnia";
 import { TarczaZywa } from "./menu/TarczaZywa";
@@ -74,11 +75,9 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
   const wysSceny = Math.round(Math.min(wys * 0.46, Math.max(wys * 0.34, wys - 470)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
-  useEffect(() => { // muzyka startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek), gaśnie po wyjściu z menu
-    if (Platform.OS !== "web") return;
-    const go = () => startMuzyki(); window.addEventListener("pointerdown", go, { once: true });
+  useEffect(() => { // 2.1.22: muzyką rządzi globalny menedżer (muzyka.ts: zainstalujMuzyke w App.tsx) — ekran jej nie startuje
     const t = setInterval(() => setCiek(losowaCiekawostka()), 12000);
-    return () => { window.removeEventListener("pointerdown", go); clearInterval(t); }; // muzyka gra dalej w karierze
+    return () => clearInterval(t);
   }, []);
 
   return (
@@ -123,6 +122,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         {naSzybki && <PrzyciskMenu onPress={naSzybki} ikona="blyskawica" tytul="Szybki mecz" podpis="Dowolne dwie drużyny, mecz na żywo w 3D" indeks={3} />}
         {naWyzwania && <PrzyciskMenu onPress={naWyzwania} ikona="cel" tytul="Wyzwania" podpis="Scenariusze z celem: ratunek, z dna na szczyt, twierdza…" indeks={4} />}
 
+        {Platform.OS === "web" ? <PodpowiedzInstalacji /> : null}
         {(() => { const n = okazjeDnia(new Date()).napis; return n ? <Text style={{ color: K.akcent, fontSize: 12.5, fontWeight: "800", textAlign: "center", marginTop: 14, fontFamily: CZCIONKA }}>{n}</Text> : null; })()}
         <View style={{ marginTop: 14, backgroundColor: "rgba(255,206,71,0.08)", borderRadius: 12, padding: 12, borderWidth: 1, borderColor: "rgba(255,206,71,0.25)" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Ikona nazwa="zarowka" rozmiar={15} kolor={K.akcent} /><Text style={{ color: K.akcent, fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>CZY WIESZ, ŻE…</Text></View>

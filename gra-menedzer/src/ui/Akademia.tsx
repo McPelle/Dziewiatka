@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
 import { PrzyjeciaAkademiiPanel, ZgodySeniorskiePanel } from "./przepisyKadrowe/PanelePrzepisow"; // punkt 43 (ocalone)
 import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu (zakładki w jednym rzędzie nad treścią)
 import { kwotaSkrot } from "./ds/ekrany";
@@ -107,13 +108,13 @@ function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
       {mlodzi.length === 0 ? (
         <PustyStan maly ikona="🎓" tytul="Brak U-21 w pierwszym zespole" podpowiedz="Powołuj juniorów do seniorów w zakładkach U-19/U-17." />
       ) : mlodzi.map((z: any) => {
-        const roznica = z.potencjal - z.umiej; const znak = roznica >= 20 ? "gwiazda" : roznica >= 12 ? "wGore" : "";
+        const roznica = (potencjalWidoczny(s, z)?.srodek ?? z.umiej) - z.umiej; const znak = roznica >= 20 ? "gwiazda" : roznica >= 12 ? "wGore" : "";
         return (
           <WierszKarta key={z.id} onPress={() => otworz(z.id)}
             lewy={<TwarzZawodnika s={s} z={z} rozmiar={40} />}
             tytul={<>{imieINazwisko(z)}{znak ? <>{" "}<Ikona nazwa={znak} rozmiar={15} kolor={M.akcent} /></> : null}</>}
-            meta={<><Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "900" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · {z.wiek} lat{z.potencjal - z.umiej >= 12 ? ` · rośnie o ${Math.floor(z.potencjal - z.umiej)}` : ""}</>}
-            prawy={<OcenaOVR v={z.umiej} rozmiar={36} podpis={`pot. ${Math.floor(z.potencjal)}`} />} />
+            meta={<><Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "900" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · {z.wiek} lat{roznica >= 12 ? ` · rośnie o ${Math.floor(roznica)}` : ""}</>}
+            prawy={<OcenaOVR v={z.umiej} rozmiar={36} podpis={`pot. ${tekstPotencjalu(s, z)}`} />} />
         );
       })}
     </>
@@ -149,8 +150,8 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
             <View style={{ marginRight: 8 }}><TwarzZawodnika s={s} z={z} rozmiar={36} /></View>
             <View style={{ marginRight: 8 }}><PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz} maly /></View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.potencjal - z.umiej >= 18 ? " 🌟" : ""}</Text>
-              <Text style={st.maly}>{z.wiek} l. · OVR {Math.floor(z.umiej)} / pot. {Math.floor(z.potencjal)} · #{[...sklad].sort((a, b) => b.potencjal - a.potencjal).findIndex((x) => x.id === z.id) + 1} w kategorii{z.jun && z.jun.sezon === s.sezon && z.jun.m ? ` · ${z.jun.m} m., ${z.jun.g} g.` : ""}</Text>
+              <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}{(potencjalWidoczny(s, z)?.srodek ?? z.umiej) - z.umiej >= 18 ? " 🌟" : ""}</Text>
+              <Text style={st.maly}>{z.wiek} l. · OVR {Math.floor(z.umiej)} / pot. {tekstPotencjalu(s, z)} · #{[...sklad].sort((a, b) => b.potencjal - a.potencjal).findIndex((x) => x.id === z.id) + 1} w kategorii{z.jun && z.jun.sezon === s.sezon && z.jun.m ? ` · ${z.jun.m} m., ${z.jun.g} g.` : ""}</Text>
             </View>
           </Pressable>
           <View style={{ gap: 4 }}>

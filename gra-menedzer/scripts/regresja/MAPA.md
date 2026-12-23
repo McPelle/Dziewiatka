@@ -25,6 +25,43 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 7 | Bandy reklamowe w 4K: ostrzejsze reklamy sponsorów, plansze ligi i napis gola na bandach | `parytet-trybow (210)` [łańcuch]; `banery-tv` [wszystkie.sh]; zrzuty `regresja/zrzuty_sesja7/led_*.jpg` |
 | 8 | Herby na grafikach transmisji zawsze same, bez tła | `parytet-trybow (204)` [łańcuch] |
 | 9 | Trybuny: prawdziwe krzesełka 3D, schody między sektorami, wyjścia (vomitoria), poręcze, kratownica pod dachem; ławki rezerwowych z wiatą z poliwęglanu i stolik sędziego technicznego | `banery-tv` [wszystkie.sh]; pojemność: `stadiony-dane/pojemnosc3d.ts` (uruchamiany ręcznie); zrzuty `regresja/zrzuty_sesja7/trybuny_*.jpg` |
+## 2.1.22 (sesja 6)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowe ustawienia 4-3-1-2, 4-2-2-2, 3-4-2-1 i 3-2-4-1 — z miejscami i rolami, dla gracza, asystenta i trenerów AI. | `parytet-trybow (180)` [łańcuch] |
+| 2 | Siedem nowych instrukcji indywidualnych (krycie wskazanego rywala, pressing na sygnał, do nogi, za plecy, szerokość, powrót, auty) z efektem w meczu. | `parytet-trybow (181)` [łańcuch] |
+| 3 | Edytor stałych fragmentów: rożne (strefa/krycie/mieszana, blok, krótko), mur i zasłona wg przepisów, kolejka karnych, auty. | `parytet-trybow (182)` [łańcuch] |
+| 4 | Kontrtaktyka: trener rywala po kilku minutach odpowiada na zmianę ustawienia — szybciej na wyższym poziomie trudności. | `parytet-trybow (183)` [łańcuch] |
+| 5 | Zgranie z instrukcjami obok zgrania z formacją: rośnie z meczami i treningiem, spada po zmianie. | `parytet-trybow (184)` [łańcuch] |
+| 6 | Odprawa przed meczem: mocne i słabe strony rywala, jego wykonawcy stałych fragmentów, 5 ostatnich meczów, przewidywana jedenastka. | `parytet-trybow (185)` [łańcuch] |
+| 7 | Kapitan i liderzy: reakcja drużyny po straconym golu i spokój w kartkach — w każdym klubie. | `parytet-trybow (186)` [łańcuch] |
+| 8 | Asystent AUTO ustawia od A do Z także nowe instrukcje, krycie i pełny plan stałych fragmentów — w każdym trybie. | `parytet-trybow (187)` [łańcuch] |
+| 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
+| 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
+| 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
+| 12 | Mecz 3D: sędzia i asystenci wg przepisów IFAB — ustawienie po przekątnej, linia spalonego, sygnały i chorągiewki, korzyść, kartki z silnika, VAR tylko tam, gdzie jest (Ekstraklasa, I liga), asystenci klubowi w klasach A–C. | `parytet-trybow (197–199)` [łańcuch] |
+| 13 | Asystent AUTO A–Z: każdy tryb ustawia całą drużynę pod konkretnego rywala; zmiany z planu asystenta tak samo w meczu symulowanym i granym. | `parytet-trybow (187)` [łańcuch] |
+| 14 | Futsal i piłka plażowa: sędziowie (ustawienie i sygnały FIFA, odliczanie 4 s, faule akumulowane) i AI zawodnika 5 na 5 (systemy, lotny bramkarz, bez spalonego). | `parytet-trybow (199)` [łańcuch] |
+| 15 | Mecz 3D: przejścia po odbiorze i stracie (5 s), pressing na sygnał (podanie do tyłu, słabe przyjęcie, bramkarz, podanie do boku), linia obrony wychodzi i cofa się, w karierze zawodnika koledzy wołają o piłkę i robią miejsce. | `parytet-trybow (192, 193)` [łańcuch] |
+| 16 | Futsal i piłka plażowa: stałe fragmenty wg przepisów FIFA — 5 m od piłki, mur w futsalu (bez muru na plaży), karny i rożny. | `parytet-trybow (199)` [łańcuch] |
+## 2.1.21 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Komentarz meczów reprezentacji: rozgrywki i faza, tabela grupy, stawka wg regulaminów UEFA, ranking FIFA, debiutanci, jubileusze występów, kapitan, nowi powołani, dwumecz baraży — z kalendarza kadr… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+
+## 2.1.20 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Prawdziwi zawodnicy nie trafiają wypożyczeniem ani transferem AI do lig generowanych (III liga i niżej); w rezerwach własnego prawdziwego klubu (Korona II, Cracovia II…) — dozwoleni | `osoby-generowane/test-nowa-gra` [łańcuch] · `parytet-trybow (86)` [łańcuch] |
+| 2 | Komentarz K9: runda pucharu, finał, Superpuchar (regulamin PZPN), dwumecz z wynikiem 1. meczu i stanem dwumeczu, VAR wg składu obsady (Konwencja PZPN), wymowa obcych nazwisk w głosie… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 3 | Komentarz K10: studio — statystyki po połowie i meczu, bohater i kluczowy moment z policzonych zdarzeń silnika… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 4 | Głos K11: najlepszy polski głos, płeć głosu zgodna z osobą duetu, tempo i ton wg emocji i rodzaju wypowiedzi… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 5 | Głos K12: komentarz głosami gry offline, tryb wg szybkości urządzenia (pełny / oszczędny / systemowy), rozgrzanie modeli przed meczem… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 6 | Komentarz K13: emocje zdań w rytm trybun i zdania o trybunach zgodne ze scenariuszem dźwięku meczu… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 7 | Komentarz K14: hala i plaża — faule akumulowane futsalu (5. ostrzeżenie, od 6. rzut z 10 m), remis na piasku (dogrywka 3 min, karne), przepisy FIFA 2025/26 i BSWW… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 
 ## Podsumowanie
 
@@ -88,6 +125,70 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
   dopisany do listy audytu `scripts/latka116/tester.ts` (sekcja C); po poprawce w UI usunąć go z listy.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
+
+## 2.1.25
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kibice: kluby AI płacą w meczach świata kary za pirotechnikę w oprawach i akcje kibiców, z tych samych reguł co w meczu gracza… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+| 2 | Umowy: kluby AI dają premie za gole i mecze według tej samej reguły co oczekiwania zawodnika wobec gracza… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1` |
+
+## 2.1.24
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Budżet: plan obiektu klubów AI nie schodzi poniżej budżetu murawy (ten sam co w module murawy gracza) — obiekt gminny i małe trybuny nie tanieją murawy… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+| 2 | Budżet: właściciel klubu gracza widzi rzeczywisty rachunek sztabu z gry (jak pensje), nie tylko plan… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 4` |
+
+## 2.1.23
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Budżet: dopłata właściciela klubu gracza liczona z tej samej luki co u klubów AI — sztab nie jest już liczony dwa razy… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
+
+## 2.1.22
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Rotacja w tygodniu z dwoma meczami (liga + puchar / UEFA): odpoczywają zmęczeni z XI, plan ok. 60 minut — kluby AI i asystent gracza tak samo… | `parytet-trybow (92)` [łańcuch] |
+| 2 | Ochrona przed pauzą za kartki: zawodnik o krok od pauzy (RD PZPN art. 58 § 1) odpoczywa przed derbami / ważnym meczem… | `parytet-trybow (92)` [łańcuch] |
+| 3 | Okienka zmian: każda drużyna (gracz i AI) ≤ limit zmian w ≤ 3 przerwach, przerwa w połowie się nie liczy; protokół wstrząśnień wspólny… | `parytet-trybow (92)` [łańcuch] |
+| 4 | Trener AI gra na czas wg charakteru (Przepis 12.3 — żółta za opóźnianie, Przepis 7.3 — doliczony) z tym samym efektem co instrukcja gracza… | `parytet-trybow (92)` [łańcuch] |
+| 5 | Styl klubu budowany latami: zarząd i kibice oczekują stylu, akademia szlifuje umiejętności stylu, trener spoza stylu ma krótszą cierpliwość… | `parytet-trybow (92)` [łańcuch] |
+| 6 | Rynek AI wg potrzeb taktycznych: kupno i wolni na brakującą rolę w formacji; klub postaci w karierze zawodnika też kupuje… | `parytet-trybow (92)` [łańcuch] |
+
+## 2.1.20
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Wskaźnik kosztów kadry UEFA za rok kalendarzowy do 31 grudnia, amortyzacja kart przez kontrakt, wynik na zbyciu z 3 lat, siatka kar UEFA — każdy polski klub w pucharach… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Lista A/B w pucharach: szkolenie lokalne z historii kariery (bez względu na obywatelstwo), lista B po 2 latach w klubie, zimą maks. 3 nowe nazwiska, te same zgłoszenia dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Licencja na awans: oświetlenie, podgrzewana murawa i monitoring obok pojemności — ta sama ocena dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Zmiana właściciela: sprzedaż klubu nowemu inwestorowi (szybki awans albo oszczędności), zgłoszenie do komisji licencyjnej, reakcja kibiców… | `parytet-trybow (85)` [łańcuch] |
+| 5 | Klubowe Mistrzostwa Świata FIFA co 4 lata — ogłoszenie 12 klubów z Europy (mistrzowie Ligi Mistrzów i ranking)… | `parytet-trybow (85)` [łańcuch] |
+| 6 | Karta umowy: składka zdrowotna w rozbiciu wynagrodzenia (9%, przy działalności 4,9%)… | `parytet-trybow (85)` [łańcuch] |
+| 7 | Sponsorzy nie grożą klauzulą etyczną po szkoleniu z uczciwości ani po aferze na stadionie rywala — tylko po aferach własnego klubu… | `parytet-trybow (85)` [łańcuch] |
+
+## 2.1.19
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Zakaz rejestracji obejmuje każdą drogę pozyskania zawodnika przez kluby AI (wolni, wypożyczenia, zakupy, zagranica, powroty weteranów) i oferty w karierze zawodnika… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Ratunek zadłużonego klubu (samorząd, właściciel, inwestor) — jeden model dla każdego klubu, także klubu gracza… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Upadłość klubu w karierze menedżera: syndyk wypowiada umowę trenera (Kodeks pracy art. 41[1], 36), trener od razu wolny i z ofertami… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Premie w umowie: za punkt w meczu z udziałem zawodnika (nowe), za gola, występ, awans, utrzymanie — płaci każdy klub, z księgi… | `parytet-trybow (85)` [łańcuch] |
+| 5 | Forma umowy (o pracę, zlecenie, działalność) i licencja na wizerunek jako osobna część wynagrodzenia; karta umowy pokazuje brutto, ZUS, PIT i netto… | `parytet-trybow (85)` [łańcuch] |
+| 6 | Raport transferowy sezonu: wydatki, wpływy, saldo, porównanie z ligą, zwrot z inwestycji, odsprzedaż wychowanków (każdy klub, obie kariery)… | `parytet-trybow (85)` [łańcuch] |
+| 7 | Tester ekonomii (ekonomia-rownowaga/tester.ts): po zwolnieniu przejmuje klub poprawnie (lista id klubów)… | `parytet-trybow (85)` [łańcuch] |
+
+## 2.1.18
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Długi wobec zawodników (każdy klub — gracz i AI): wezwanie z 10-dniowym terminem po 30 dniach zwłoki, decyzja izby, 45 dni na zapłatę, potem zakaz rejestracji nowych zawodników do spłaty (najdłużej 3 pełne okresy); spłata zdejmuje zakaz od razu (RSTP FIFA 12bis/24)… | `parytet-trybow (85)` [łańcuch] |
+| 2 | Nadzór finansowy licencji w sezonie (Ekstraklasa–3. Liga, gracz i AI): 30 września — punkty ujemne za przeterminowane zaległości i nadzór; raport kwartalny z ≥ 2 miesiącami zaległości → zakaz transferów do końca sezonu licencyjnego (PLE 12.19–12.20)… | `parytet-trybow (85)` [łańcuch] |
+| 3 | Niewypłacalność krok po kroku: > 3 miesiące opóźnienia → 30 dni na wniosek → restrukturyzacja (zakaz rejestracji wstrzymany) → układ do spłaty w 12 miesięcy → wykonany albo upadłość likwidacyjna i wycofanie drużyny (prawo upadłościowe/restrukturyzacyjne, PLE 4.3.4–4.3.8)… | `parytet-trybow (85)` [łańcuch] |
+| 4 | Ekonomia w długiej grze: 10 sezonów w karierze menedżera i zawodnika — inflacja płac, finanse klubów AI, bez masowych upadłości i bez nieograniczonych pieniędzy… | `ekonomia-rownowaga/dziesiecSezonow.ts --sezony 3 --kariery m` i `--kariery z` (wszystkie.sh; pełne 10 sezonów ręcznie — README) |
 
 ## 1.0 (09.12.2026)
 
@@ -752,28 +853,197 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.19 (sesja 3 — hala i plaża, numeracja sesji)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Hala i plaża: kontrola formatu — play-off (serie do 2/3 zwycięstw, gospodarze 1-2 / 1-2-2), Superpuchar, baraże, MP plażowe i dwumecze Pucharu Polski sprawdzane z regulaminami na 5 sezonach (H8) | `parytet-trybow (100)` [łańcuch] |
+| 2 | Hala: puchary ZPN — 16 zdobywców i finalistów etapu wojewódzkiego Pucharu Polski w futsalu w zakładce; finał ZPN drużyny osoby w gablocie i raporcie dnia (H9) | `parytet-trybow (100)` [łańcuch] |
+| 3 | Hala: zimowy turniej halowy w tle — klub osoby i kluby z jego ligi, 2 grupy po 4, półfinały A1–B2/B1–A2, finał; raport dnia, gablota, nowa zakładka „Świat” (H10, model gry) | `parytet-trybow (100)` [łańcuch] |
+| 4 | Plaża: Młodzieżowe Mistrzostwa Polski U-21 w tle — 8 drużyn, grupy, półfinały i finał bez remisów; junior plażowy gra w zespole U-21 swojej drużyny; raport dnia, gablota (H13, formuła — model) | `parytet-trybow (100)` [łańcuch] |
+| 5 | Hala: akademia — sekcja futsalu juniorów klubu z sekcją futsalu (kategorie MMP wg wieku, kadra 14, wymóg licencyjny S.01); junior gra MMP w drużynie „<klub> Futsal U-19” (H15) | `parytet-trybow (100)` [łańcuch] |
+| 6 | Hala i plaża: rozgrywki kobiet w tle — Ekstraliga futsalu kobiet (2 grupy po 6, ćwierćfinały II4–I1…, Final Four), I liga, Puchar Polski kobiet (od rundy wstępnej do finału w dwumeczu); plaża: Ekstraklasa, Puchar i MP kobiet (grupy 1-4-5 / 2-3-6 + Puchar) — tabele w zakładce „Świat” (H14) | `parytet-trybow (100)` [łańcuch] |
+| 7 | Hala: Liga Mistrzów UEFA w futsalu w tle — runda wstępna, Path A/B (4×4), 1/8 i 1/4 w dwumeczach, Final Four; mistrz Polski (2026/27: Piast Gliwice w prawdziwej grupie 5 Path B); zawodnik mistrza gra w Europie (H16) | `parytet-trybow (100)` [łańcuch] |
+| 8 | Plaża: Euro Winners Cup w tle od 2027 — 35 klubów, 9 grup, 1/8 … finał bez remisów; mistrz Polski w piłce plażowej z zawodnikiem osoby (H17) | `parytet-trybow (100)` [łańcuch] |
+| 9 | Hala: Mistrzostwa Europy w futsalu 2030 z eliminacjami w tle (runda wstępna, główna 10×4 mecz i rewanż, baraże, finały 16 drużyn); powołany zawodnik gra w meczach Polski — historia kadry; EURO 2026 jako zapis historyczny (H18) | `parytet-trybow (100)` [łańcuch] |
+| 10 | Hala: Mistrzostwa Europy U-19 w futsalu w tle — eliminacje (wstępna 12, główna 7×4) i finał 8 drużyn w Astanie 2027; powołany junior gra w meczach kadry U-19 (H19) | `parytet-trybow (100)` [łańcuch] |
+| 11 | Hala: Mistrzostwa Europy kobiet w futsalu 2027 w tle — runda elitarna 4×4, baraż, finał 8 drużyn w Chorwacji; tabele w zakładce „Świat” (H20) | `parytet-trybow (100)` [łańcuch] |
+| 12 | Hala i plaża: Mistrzostwa Świata FIFA w tle — futsal 2028 (eliminacje UEFA: wstępna, główna 12×3, elitarna 5×4 + baraże → 7 miejsc; finał 24 drużyn) i plaża 2027 w Salwadorze (kwalifikacje 24 → 4 miejsca; finał 16 drużyn, 32 mecze); powołany zawodnik gra w meczach Polski (H21) | `parytet-trybow (100)` [łańcuch] |
+| 13 | Plaża: Euro Beach Soccer League w tle od 2027 — Dywizja A (faza zasadnicza, Superfinał 8 drużyn, runda spadkowa), Dywizja B (finał, awans 2); awanse i spadki między sezonami; powołany zawodnik gra w meczach Polski (H22) | `parytet-trybow (100)` [łańcuch] |
+| 14 | Hala i plaża: turniej towarzyski reprezentacji futsalu w listopadzie (model; 4 drużyny, każdy z każdym); Igrzyska Europejskie 2027 bez piłki plażowej — brak turnieju, Tarnów 2023 w historii kadr (H23) | `parytet-trybow (100)` [łańcuch] |
+| 15 | Hala i plaża: ranking reprezentacji (Elo jak ranking FIFA; wygrana/porażka po karnych 0,75/0,5) zmienia się po meczach kadr; rozstawienie do koszyków i siła w losowaniach z rankingu; czołówka i Polska w zakładce Kadry (H24) | `parytet-trybow (100)` [łańcuch] |
+| 16 | Hala i plaża: sędziowie — klasy PZPN (Ekstraklasa, TopAmator A/B/C, plaża), limit wieku 48, lista FIFA po 15 meczach Ekstraklasy; obsada każdego meczu (2 sędziów, w Ekstraklasie trzeci i mierzący czas), awanse i spadki po sezonie (H27) | `parytet-trybow (100)` [łańcuch] |
+| 17 | Hala: licencja klubowa drużyny osoby (Futsal Ekstraklasa, I liga) — 6 kryteriów V/85 (S.01, S.02, I.03, I.04, P.04, F.01), decyzja do 25.06 / 30.06, sankcje 100–5000 zł albo 1–5 pkt (H29) | `parytet-trybow (100)` [łańcuch] |
+| 18 | Hala: obiekt drużyny osoby — wymiary boiska z Przepisu 1 (25–42 × 16–25 m; Ekstraklasa ≥ 38 × 18 wg licencji), pojemność, sektor gości ≥ 5% (min. 15), wynajem za mecz (model) (H30) | `parytet-trybow (100)` [łańcuch] |
+| 19 | Plaża: sezonowa arena drużyny — boisko 35–37 × 26–28 m, piasek ≥ 40 cm (Przepis 1), trybuny tymczasowe, koszt rozstawienia (model), rozstawiona czerwiec–sierpień (H31) | `parytet-trybow (100)` [łańcuch] |
+| 20 | Hala i plaża: budżet sezonu drużyny osoby — sponsorzy i dotacja (model), nagrody i opłaty z regulaminów (Superpuchar 10/5 tys. zł, wpisowe plaży, sędziów Ekstraklasy płaci PZPN), koszty hali, podróży, premii; saldo (H32) | `parytet-trybow (100)` [łańcuch] |
+| 21 | Hala i plaża: okna rejestracyjne — letnie (1.07 – piątek przed rundą jesienną) i zimowe (koniec jesieni – piątek przed wiosną); dołączenie poza oknem = uprawnienie w Extranecie od okna, plaża — 7 dni przed zjazdem; zakładka pokazuje okna (H33) | `parytet-trybow (100)` [łańcuch] |
+| 22 | Hala: frekwencja meczów domowych (≤ pojemność hali, czołówka, derby, końcówka sezonu), bilety w budżecie, transmisje (Ekstraklasa — internet / TV) — model (H35) | `parytet-trybow (100)` [łańcuch] |
+| 23 | Zawodnik: stałe przejście do futsalu (albo na plażę) jako dyscyplina główna — tylko wolny zawodnik, gra bez zgody klubu, kontrakt zawodowy; umowa w piłce 11-osobowej przywraca układ; „Kariera dwutorowa” w Historii (H37) | `parytet-trybow (100)` [łańcuch] |
+| 24 | Trener: licencje UEFA Futsal C (60 h) → B (120 h) → A (180 h, po roku pracy w futsalu po licencji B) — zapis na kurs, postęp, zaliczenie; w obu karierach (H38) | `parytet-trybow (100)` [łańcuch] |
+| 25 | Kadry: powołania we wszystkich kategoriach (A i U-19 futsalu, A plaży) do zgrupowań i turniejów; statystyki reprezentacyjne — powołania, mecze, gole, debiut, turnieje (H39) | `parytet-trybow (100)` [łańcuch] |
+| 26 | Hala i plaża: trening w drużynie — futsal wt/czw, plaża pn/śr/pt latem; programy (mała przestrzeń, technika, lotny bramkarz, zwinność / gra w powietrzu, siła w piasku, skoczność, wytrzymałość); wspólny limit przyrostu z meczami (H41) | `parytet-trybow (100)` [łańcuch] |
+| 27 | Hala i plaża: przeniesienie na boisko 11-osobowe — przyrost cech z hali i plaży × waga cechy w OVR pozycji zawodnika (wagi silnika); sekcja w Historii (H42) | `parytet-trybow (100)` [łańcuch] |
+| 28 | Hala i plaża: urazy typowe dla parkietu i piasku (gra boso — oparzenia i otarcia stóp), upał na plaży (+40% zmęczenia), jeden mecz drugiej dyscypliny dziennie — kolizja futsal / plaża (H43) | `parytet-trybow (100)` [łańcuch] |
+| 29 | Hala i plaża: prasa i wywiady — artykuł po medalu, nagrodzie, dublecie w kadrze; wywiad z wyborem odpowiedzi (morale, rozpoznawalność); redakcje fikcyjne (H45) | `parytet-trybow (100)` [łańcuch] |
+| 30 | Hala i plaża: relacja tekstowa na żywo z ostatniego meczu — futsal 2×20 (time-outy, faule akumulowane, 10 m), plaża 3×12 (przewrotki, tercje), czerwona = 2 min, sędziowie z obsady; wynik z silnika (H46) | `parytet-trybow (100)` [łańcuch] |
+| 31 | Hala i plaża: grafiki TV (własne, bez logo) — tablica wyniku z okresem, czasem, faulami akumulowanymi i time-outami (futsal) albo tercją (plaża), zmieniana z relacją; plansza tabeli ze skrótami drużyn (H47) | `parytet-trybow (100)` [łańcuch] |
+| 32 | Hala i plaża: obiekt drużyny w 3D na wspólnym rendererze — parkiet z liniami futsalu (koło 3 m, pola karne 6 m, punkty 6 i 10 m, bramki 3×2) i arena plażowa (taśmy, pole karne 9 m, bramki 5,5×2,2, chorągiewki) (H48) | `parytet-trybow (100)` [łańcuch] |
+| 33 | Hala i plaża: stroje drugiej dyscypliny — plaża boso albo opaski na stopy (obuwie i pełne skarpety niedozwolone — Przepis 4.4), futsal — obowiązkowe obuwie halowe (Przepis 4); kolory (H49) | `parytet-trybow (100)` [łańcuch] |
+| 34 | Hala i plaża: jeden organizm — rok gry dzień po dniu w świecie menedżera i zawodnika: identyczny stan przy dwóch przebiegach, te same rozgrywki w tle; 24 nowe moduły bez rozróżniania trybów (H50) | `parytet-trybow (100)` [łańcuch] |
+| 35 | Hala: protokół meczu futsalu — do 14 zawodników (5 + 9), mecz nie rusza przy mniej niż 3, zmiany lotne bez limitu; sekcja „Przepisy meczu” w Zasadach (P122) | `parytet-trybow (100)` [łańcuch] |
+| 36 | Hala: walkower 0:5 (powody z regulaminu, korzystniejszy wynik z boiska zostaje, obustronny) i wycofanie (Ekstraklasa −2 klasy, I/II liga −1, anulowanie <50%, wykluczenie po 3 meczach, kary) (P123) | `parytet-trybow (100)` [łańcuch] |
+| 37 | Hala i plaża: limity w protokole — futsal najwyżej 2 spoza UE (kobiety 1), 2 młodzieżowców w Ekstraklasie i I lidze (brak = mniej miejsc); plaża 1 spoza UE, 3 Polaków na boisku, 3 młodzieżowców w Ekstraklasie (P124) | `parytet-trybow (100)` [łańcuch] |
+| 38 | Hala: uprawnienie w Extranecie — w ostatnim dniu okna do 16:00, badania ważne 12 miesięcy, sprawozdanie sędziego w 12 godzin (P125) | `parytet-trybow (100)` [łańcuch] |
+| 39 | Hala: junior w seniorskim futsalu — od 16 lat, 15-latek tylko ze zgodą rodziców i opinią lekarza sportowego (P126) | `parytet-trybow (100)` [łańcuch] |
+| 40 | Hala i plaża: protesty — futsal 48 h i kaucja 500 zł (zwrot po uwzględnieniu, odwołanie w 3 dni), plaża 2 h do Komisji Technicznej, decyzji sędziego nie można oprotestować (P127) | `parytet-trybow (100)` [łańcuch] |
+| 41 | Hala i plaża: Fair Play — klasyfikacja kartek osoby w sezonie (model: żółta 1, czerwona 3 pkt), bez wpływu na tabelę (regulaminy nie przewidują) (P128) | `parytet-trybow (100)` [łańcuch] |
+| 42 | Hala i plaża: profil — statystyki futsalu i plaży osobno od piłki 11-osobowej: minuty, gole i asysty na 40 min (plaża — na 36), najlepszy sezon (P130) | `parytet-trybow (100)` [łańcuch] |
+| 43 | Hala i plaża: zgodność z WSPOLNE_ZASADY — liczby przepisowe futsalu i plaży tylko z jednego modułu (PRZEPIS_1), widok 3D bez kształtów zastępczych, stroje 3D tylko przez agenta 4K (przegląd) | `parytet-trybow (100)` [łańcuch] |
+| 44 | Hala i plaża: bezpieczeństwo — mecz w hali od 300 udostępnionych miejsc (arena plażowa od 1000) to masowa impreza sportowa wg ustawy; zawody młodzieży poza ustawą (P131) | `parytet-trybow (100)` [łańcuch] |
+| 45 | Hala i plaża: zdrowie — uraz z hali i plaży to wspólny uraz zawodnika (wyklucza też z 11-osobowej) + dziennik urazów; plaża bez NNW i dokumentu — brak dopuszczenia (P132) | `parytet-trybow (100)` [łańcuch] |
+| 46 | Hala i plaża: mecz pucharowy bez zwycięzcy — dogrywka 2 × 5 min (plaża 3 min), potem karne; kontrola wszystkich meczów jednorazowych Pucharu Polski (P133) | `parytet-trybow (100)` [łańcuch] |
+| 47 | Hala i plaża: kary sekcji z regulaminów — niestawienie 5000 / 2000 zł (futsal) i 1000 zł (plaża), wycofania 2000 / 5000 zł, trzecia czerwona na plaży — walkower; kara licencyjna w budżecie drużyny (P134) | `parytet-trybow (100)` [łańcuch] |
+| 48 | Hala i plaża: kolejność karnych — strzelają wszyscy uprawnieni (bez wykluczonych i kontuzjowanych), każdy przed drugim rzutem kogokolwiek, liczba wyrównana do rywala (P135) | `parytet-trybow (100)` [łańcuch] |
+| 49 | Plaża: czerwona kartka — uzupełnienie składu po 2 min albo po golu rywala (wpływ na wynik od 2.1.16), trzecia jednoczesna czerwona — przerwanie i walkower 0:5 (P137) | `parytet-trybow (100)` [łańcuch] |
+| 50 | Plaża: zjazd piątek–niedziela — kolejne mecze dzień po dniu męczą bardziej i obniżają ocenę (model), przerwa między zjazdami ok. 4 tygodni (P138) | `parytet-trybow (100)` [łańcuch] |
+| 51 | Plaża: pogoda — temperatura i wiatr w relacji, upał ≥ 30 °C → przerwa na napój w każdej tercji, burza → przerwa i wznowienie decyzją sędziów (Przepisy 5 i 7.5) (P139) | `parytet-trybow (100)` [łańcuch] |
+| 52 | Plaża: protokół meczu 3–12 zawodników (5 + 7 rezerwowych) i 4 osoby towarzyszące, 45 min przed meczem; zmiany bez limitu; kadra do 24, w sezonie do 3 spoza klubu (P140) | `parytet-trybow (100)` [łańcuch] |
+| 53 | Plaża: zgłoszenia drużyn do 22.03 (Ekstraklasa) / 18.05, listy zawodników 7 dni przed rozgrywkami, później — od kolejnego zjazdu (P141) | `parytet-trybow (100)` [łańcuch] |
+| 54 | Plaża: gole z przewrotki i nożyc jako osobny typ gola w statystykach osoby (model udziału; Przepis 12 chroni takie strzały) (P142) | `parytet-trybow (100)` [łańcuch] |
+| 55 | Plaża: walkower 0:5 — niestawienie (+1000 zł), nieuprawniony, druga drużyna w sezonie, brak 3 Polaków, trzecia czerwona; zwycięzca 3 pkt (P143) | `parytet-trybow (100)` [łańcuch] |
+| 56 | Hala i plaża: okres przygotowawczy klubu 11-osobowego — gracz wybiera drużynę albo obóz, menedżer może nie puścić zawodnika, klub AI zatrzymuje zawodnika z kontraktem (model); opuszczony mecz w raporcie dnia (P144) | `parytet-trybow (100)` [łańcuch] |
+| 57 | Plaża: sędziowie w komentarzu relacji — decyzje obu sędziów, trzeci sędzia i mierzący czas z obsady (P145) | `parytet-trybow (100)` [łańcuch] |
+| 58 | Hala i plaża: antydoping — wspólny moduł zasad z piłką 11-osobową (POLADA, 4 / 2 lata, kara na wszystkie dyscypliny), kontrole po meczach hali i plaży z ujemnym wynikiem (model) (P147) | `parytet-trybow (100)` [łańcuch] |
+| 59 | Hala i plaża: tygodniowy raport — mecze, urazy, kadra, drużyny i miejsca w tabelach; wpis w poniedziałek i sekcja w zakładce (P148) | `parytet-trybow (100)` [łańcuch] |
+| 60 | Hala i plaża: wycena — szacunek premii za trofea, nagrody, mecze kadry i rozpoznawalność (model, maks. 10%) w Historii; moduł transferów bez zmian (P149) | `parytet-trybow (100)` [łańcuch] |
+| 61 | Hala i plaża: asystent przepisów „dlaczego nie gra?” — drużyna, zgoda klubu, wiek, okno w Extranecie, uraz, kondycja, pauza, okres przygotowawczy, NNW, kolizja (P150) | `parytet-trybow (100)` [łańcuch] |
+| 62 | Hala i plaża 3D: siatki bramek ze wspólnego modułu (futsal 3×2 m, głębokość 0,8/1 m; plaża 5,5×2,2 m), poprawione pola karne futsalu; zrzuty kontrolne (poprawka H48) | `parytet-trybow (100)` [łańcuch] |
+| 63 | Hala i plaża: premia z futsalu / plaży (maks. +10%) wliczana do wyceny transferowej — wydzielony hak w rynekTransferowy/wycena.ts; bez osiągnięć w hali wycena bez zmian [łańcuch: osiągnięcia FP → premiaWycenyFP → wycenaTransferowa] | `parytet-trybow (100)` [łańcuch] |
+| 64 | Hala: parkiet sportowy 4K (deski 129 mm × 3,7 m z dwóch rzędów klepek, lakier półmatowy), pełne oznaczenia Przepisu 1 (łuki rożne, kreski 8×40 cm, znaczniki 10 m, strefy zmian, pole karne od zewnętrznej krawędzi słupków); bramki 80×80 w pasy z przeciwwagami [łańcuch: PRZEPIS_1 → obiekt3dBudowa → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 65 | Plaża: piasek 4K z górkami i dołkami w geometrii, taśmy na nierównościach, bez linii środkowej i linii pola karnego — 10 chorągiewek (czerwone/żółte), żółte bramki owalne w tulejach z siatką 120 mm [łańcuch: PRZEPIS_1 → obiekt3dBudowa → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 66 | Hala 3D: budynek (trybuny teleskopowe 0,85/0,35 m z krzesełkami, ściany z odbojnicami, kratownice, oprawy LED, tablica, ławki, stolik), parkiet z odbiciem świateł, linie IHF/FIBA/FIVB; wariant z nazwy i pojemności [łańcuch: obiekt → wariantHali → zbudujHale → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 67 | Plaża 3D: arena tymczasowa (trybuna na rusztowaniu, bandy ≥ 1 m, siatki za bramkami, ławki, tablica, niebo, morze), piasek zryty grą w geometrii [łańcuch: obiekt → terenPiasku → zbudujArene → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 68 | Hale i areny 3D: generator setek unikalnych obiektów — każdy element własny (podłoga drewno/PU, bramka, trybuny, budynek: dach, okna, wentylacja, oprawy, tablica, wejścia; piasek, trybuny, tło, maszty, namioty), w granicach przepisów [łańcuch: ObiektFP.ziarno → projektHali/projektAreny → hala3d/arena3d → strażnik: unikalność per element + przepisy] | `parytet-trybow (100)` [łańcuch] |
+| 69 | Areny 3D: morze z falami, pianą i odbiciem nieba, molo, sosny i drzewa liściaste z listowiem, maszty z naświetlaczami, namioty z ramą, bandy z fikcyjnymi markami, mgiełka; hale: flagi na ścianach, słupy i rygle, blacha trapezowa, dach i oprawy w ujęciu TV [łańcuch: projektAreny → arenaOtoczenie → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 70 | Hale i areny 3D: trybuny pełne kibiców (wspólny tłum 3D gry), bandy LED z fikcyjnymi markami, jasne chłodne światło — porównanie z wzorcem Gra B [łańcuch: miejsca krzesełek → tlumFP (kibic3d, dna, budowaGra, ubiorKibicow) → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 71 | Hale i areny 3D: cienie słońca, grunt piasek–trawa z kępami, maszty poza kadrem TV, banery z fałdami, wstęga LED, znaki WYJŚCIE, mapa światła podłogi — porównane z wzorcem Gra B [łańcuch: projekt → hala3d/arena3d → zrzut + pary klatek] | `parytet-trybow (100)` [łańcuch] |
+| 72 | Hala i plaża 3D we wspólnym potoku meczu: adapter stadionFP (kształt Stadion3D, tablica, tłum), łańcuch obrazu jak Mecz3D (bloom TV, OutputPass) [łańcuch: obiekt → stadionFP → Mecz3D (podpięcie sesji 4)] | `parytet-trybow (100)` [łańcuch] |
+| 73 | Hala 3D: zapełnienie trybun z frekwencji ligi (H35), obchód 360° bez prześwitów [łańcuch: frekwencjaDruzyny → widok.obiekt.zapelnienie → tlumFP] | `parytet-trybow (100)` [łańcuch] |
+| 74 | Hala i plaża 3D na wspólnych modułach stadionu (trybuny, bandy LED z rotacją, maszty, ławki) i kamera TV z Mecz3D; bandy ≥ 1 m od siatek (Przepis 1) [łańcuch: generator → hala3d / arena3d → moduły sesji 7 → podgląd / stadionFP] | `parytet-trybow (100)` [łańcuch] |
+| 75 | Drzewa wokół areny plażowej: wspólne impostory otoczenia stadionu (atlas, pora roku) zamiast własnych kart liści [łańcuch: generator → arenaOtoczenie.drzewa → otoczenie/roslinnosc (sesja 7)] | `parytet-trybow (100)` [łańcuch] |
+| 76 | Grunt wokół areny plażowej: faktura gruntu otoczenia stadionu zamiast własnych kępek trawy 3D [łańcuch: arena3d → otoczenie/materialy.teksturaGruntu (sesja 7)] | `parytet-trybow (100)` [łańcuch] |
+| 77 | Arena plażowa: maszty poza kadrem kamer TV (przegląd kadrów w teście), naświetlacze na ramie trybuny, niebo z planu pogody i światła Mecz3D [łańcuch: arena3d.planAreny → pogodaSwiatlo/niebo → podgląd / Mecz3D] | `parytet-trybow (100)` [łańcuch] |
+| 78 | Oprawa TV meczów hali i plaży na typach wspólnej oprawy (realizacja wg realiów Futsal Ekstraklasy, okresy, faule akumulowane, time-out) i gesty sędziego futsalu [łańcuch: engine/futsalPlaza/oprawaTV → profilOprawyTV (sesja 7) / stadionFP.gestSedziego → Mecz3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
+| 79 | Arena plażowa: morze do horyzontu wspólnego nieba (barwy z planu pogody i światła), trybuna po stronie kamery TV bez dachu [łańcuch: arena3d → arenaOtoczenie.morze ← pogodaSwiatlo.koloryNieba] | `parytet-trybow (100)` [łańcuch] |
+| 80 | Relacja meczu hali i plaży: belka TV wspólnej oprawy (okres, faule akumulowane, time-out wg profilu dyscypliny) [łańcuch: widokFP.tv.tablica + profilOprawyFP → BelkaHalowaTV (sesja 7) → PanelHaliPlazy (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
+| 81 | Profil dyscypliny 3D dla wspólnej sceny meczu: boisko, bramki, strefy zmian, ławki i stolik, skład, sędziowie, czas, piłka, podłoże, kamery — futsal i plaża [łańcuch: profilDyscypliny3d + stadionFP → MeczGrany3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
+| 82 | H6: Ekstraklasa plażowa 2026 z 6 prawdziwymi klubami (źródło: Kujawsko-Pomorski ZPN), reszta modelowa; los ligi bez zmian [łańcuch: kluby2026.KLUBY_PE_2026 → ligaFP pEkstra|2026 → tabela, puchar, MP (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
+| 83 | H22: EBSL od 2027 w formacie 2026 (beachsoccer.com: 16 drużyn w Dywizji A, dwa turnieje, Superfinał 8, runda spadkowa 4, półfinały Dywizji B o awans); H21: MŚ plażowe 2027 w drugiej połowie roku [łańcuch: reprezentacje.ts → swiatDnia → zakładka Świat / Kadry, powołanie (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
+| 84 | Przegląd źródeł: eliminacje MŚ futsalu 2028 z prawdziwą rundą główną i terminarzem UEFA, U-19 EURO 2027 i EURO kobiet 2027 z prawdziwymi grupami [łańcuch: reprezentacje.ts → swiatDnia → zakładka Świat / Kadry, powołania (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
+| 85 | P43: mecz na żywo losuje z ziarna zapisanego w meczu (losuj.zLosem); to samo ziarno — ten sam mecz, zapis w trakcie odtwarza przebieg 1:1 [łańcuch: losuj.rnd/zLosem → meczNaZywo (start, minuta, decyzje gracza) → zapis gry / powtórka / Mecz3D] | `parytet-trybow (100)` [łańcuch] |
+| 86 | Kalibracja silnika: strzały celne, rozkład posiadania, żółte i czerwone kartki Ekstraklasy w normie wzorców (mecz na żywo i symulowany) [łańcuch: kalibracja.ts / meczNaZywo → staty meczu → laboratorium sesji 4, parytet 100] | `parytet-trybow (100)` [łańcuch] |
+
+## 2.1.22 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Urazy: mecz oglądany na żywo i mecz symulowany dają tyle samo urazów (jedna ścieżka: boisko, aura, sztab medyczny, wybór poszkodowanego) | `parytet-trybow (139)` [łańcuch] |
+| 2 | Kluby AI: pierwszy trener bez wymaganej licencji (dane startowe, awans) — po 30 dniach w Ekstraklasie i 1. Lidze, niżej po zgodzie warunkowej, klub zatrudnia trenera z licencją | `parytet-trybow (230)` [łańcuch] |
+| 3 | Poprawki z testu 4 karier w przeglądarce: noty w sparingu jak w meczu, „opatrywany” z nazwiskiem, rozegrane kolejki, waga w kg | `parytet-trybow (231)` [łańcuch] |
+| 4 | Muzyka w menu gra bez przerwy na wszystkich ekranach (start przy pierwszym dotknięciu, wznowienie po powrocie z tła), aż do wyłączenia w ustawieniach | `parytet-trybow (232)` [łańcuch]; przeglądarka: `testy-gry/e2e4/muzyka.js` |
+| 5 | Zmęczenie: mecz oglądany na żywo i symulowany męczą zawodników tak samo (murawa, sztab, przerwa) | `parytet-trybow (233)` [łańcuch] |
+| 6 | Kadry klubów AI wypełniają protokół meczowy swojego szczebla (pełna ławka), a mecze innych lig w tle grają według swoich przepisów zmian | `parytet-trybow (234)` [łańcuch] |
+| 7 | Gra zachowuje pliki i zapisy: prośba o trwały magazyn, po wyczyszczeniu pamięci przez przeglądarkę ciche ponowne pobranie (zapis nienaruszony), podpowiedź instalacji na iPhonie | `parytet-trybow (235)` [łańcuch]; przeglądarka: `testy-gry/e2e4/magazyn.js` |
+| 8 | Mecz na żywo: menu pauzy — statystyki, skład z notami, formacja (zastosuj), dźwięk, „Wznów” | `parytet-trybow (235)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js` |
+| 9 | Ciężkie rendery (stroje, obrazy 3D) idą przez wspólny planer: po jednym na chwilę bezczynności, pilne najpierw, na słabym telefonie tylko widoczne | `parytet-trybow (236)` [łańcuch] |
+| 10 | Ekran wczytywania (maks. 1 s) przed karierą (obie) i meczem; w menu pauzy scena 3D nie rysuje się co klatkę | `parytet-trybow (237)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js` |
+| 11 | Mecz na żywo zapisuje stan sceny w środku minuty (także przy schowaniu karty) i po wznowieniu gra dalej bez różnic | `parytet-trybow (238)` [łańcuch] |
+| 12 | P44: pełne statystyki meczu obu drużyn (sim = na żywo) w menu pauzy, relacji i raporcie zawodnika; P49: wskaźniki na 90 minut w profilu, skautingu i porównaniu | `parytet-trybow (239)` [łańcuch] |
+| 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
+| 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
+| 19 | Przeglądanie klubu i zawodników bez wyrzucania do menu startowego: „wstecz” pyta, restart wraca do tego samego okna, czarna skrzynka z błędami | `parytet-trybow (246)` + `e2e4/stabilnosc.js` (200 kroków × SE2/XR/Pro) [łańcuch] |
+| 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
+
+## 2.1.21 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Mecz na żywo: zła aura i stan boiska zwiększają ryzyko urazu tak samo jak w meczu symulowanym; sztuczna murawa wpływa na rodzaj urazu w obu | `parytet-trybow (135)` [łańcuch] |
+| 2 | Przegląd lig: lista nowych klubów założonych w świecie gry (miejscowość, województwo, klasa, status) — obie kariery | `parytet-trybow (136)` [łańcuch] |
+| 3 | Sztab szkoleniowy: kontrola licencji (Konwencja Trenerska UEFA, PZPN), wymogi szczebli i sztaby klubów AI — obie kariery | `parytet-trybow (137)` [łańcuch] |
+| 4 | Jeden organizm w UI: ekrany treningu, rozwoju, zdrowia, terminarza i świata wspólne dla kariery menedżera i zawodnika | `parytet-trybow (138)` [łańcuch] |
+
+## 2.1.20 (sesja 2 — w przygotowaniu)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Obciążenia treningowe a urazy: przy skoku obciążeń (ACWR) częściej urazy mięśniowe i ścięgien — w meczu i na treningu; w szatni wskaźnik ryzyka z zaleceniem sztabu | `parytet-trybow (120)` [łańcuch] |
+| 2 | Trening przed meczem: zajęcia indywidualne dla wykonawców karnych, wolnych i rożnych oraz bramkarza; ze skautem lub analitykiem — bramkarz i wykonawcy rywala | `parytet-trybow (121)` [łańcuch] |
+| 3 | Testy okresu przygotowawczego (Yo-Yo/beep test, sprint 30 m, skok, tkanka tłuszczowa) zapisywane przy zawodniku i porównywane z poprzednim sezonem w jego profilu | `parytet-trybow (122)` [łańcuch] |
+| 4 | Nauka nowej pozycji i słabszej nogi z paskiem postępu, tempem, liczbą tygodni do końca i historią ostatnich tygodni (profil zawodnika w obu karierach) | `parytet-trybow (123)` [łańcuch] |
+| 5 | Rozwój a minuty: wskaźnik w profilu (teraz / przy regularnej grze / sama ławka) — młody gracz rozwija się szybciej, gdy gra, także na wypożyczeniu w niższej lidze | `parytet-trybow (124)` [łańcuch] |
+| 6 | Mentoring: w szatni widać parę mentor–podopieczny i ich cechy; porywczy młody, który dorówna mentorowi w opanowaniu, uspokaja się; w karierze zawodnika można poprosić o mentora albo nim zostać | `parytet-trybow (125)` [łańcuch] |
+| 7 | Potencjał jako przedział zamiast liczby: ocena sztabu albo raport skauta (pewność rośnie z obserwacjami), obcy bez raportu — „?”; w karierze zawodnika opinia trenera i agenta | `parytet-trybow (126)` [łańcuch] |
+| 8 | Dieta, sen i regeneracja: sen z planu zawodnika trafia do ankiety wellness (ryzyko urazu), w szatni widać regenerację między meczami (dieta, sen, dług snu, kondycja dziennie) | `parytet-trybow (127)` [łańcuch] |
+| 9 | Kryzys po nieudanym meczu: krytyka obniża pewność siebie i formę, seria pogłębia kryzys; pomaga rozmowa z psychologiem sportu albo dobry mecz | `parytet-trybow (128)` [łańcuch] |
+| 10 | Rodzaj urazu zależy od mechanizmu: gra głową (wstrząśnienia), wślizgi (staw skokowy, więzadła), sprinty (mięśnie dwugłowe), zmęczenie (mięśnie i ścięgna); mechanizm widać w opisie urazu | `parytet-trybow (129)` [łańcuch] |
+| 11 | Leczenie urazu z decyzjami: operacja albo leczenie zachowawcze, pełna albo szybsza rehabilitacja (większe ryzyko nawrotu), wyjazd do specjalisty; w karierze zawodnika decydujesz z lekarzem klubu | `parytet-trybow (130)` [łańcuch] |
+| 12 | Antydoping: kontrole po meczu i poza zawodami, lista zabroniona z wyjątkami terapeutycznymi (lek na przeziębienie groźny tylko w dniu meczu), kary według Kodeksu, wynik widzi tylko zawodnik i jego klub | `parytet-trybow (131)` [łańcuch] |
+| 13 | Choroby i infekcje: przeziębienia (najczęściej jesienią i zimą) i grypa obniżają kondycję i formę zawodników — w obu karierach, z wpisem w dzienniku życia | `parytet-trybow (132)` [łańcuch] |
+| 14 | Przełożenia meczów w terminarzu: aura, powołania do kadry (wniosek klubu i decyzja organu), puchary UEFA, zaległe mecze — obie kariery | `parytet-trybow (133)` [łańcuch] |
+| 15 | Przerwa zimowa: w niższych ligach lokalny turniej halowy w styczniu (rywale z okolicy, tabela), obozy w Turcji i na Cyprze z kosztami — obie kariery | `parytet-trybow (134)` [łańcuch] |
+
+## 2.1.19 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Ulga sponsoringowa: sponsor klubu non-profit (albo meczu, który nie jest imprezą masową) odlicza 50% wydatku — wyższa granica oferty w negocjacjach | `parytet-trybow (87)` [łańcuch] |
+| 2 | Prawa medialne: jeden podział puli (Ekstraklasa — równo, miejsce, ranking; 1. Liga po równo) dla AI i gracza | `parytet-trybow (87)` [łańcuch] |
+| 3 | Bilety: elastyczność popytu wg meczu (derby, forma, pogoda, pora) i strefy cenowe | `parytet-trybow (87)` [łańcuch] |
+| 4 | Godzina meczu pod transmisję w Ekstraklasie, 1. i 2. Lidze wpływa na frekwencję i wpływy | `parytet-trybow (87)` [łańcuch] |
+| 5 | Kredyt, pożyczka właściciela, faktoring praw TV; kapitał własny netto do licencji i nadzór finansowy | `parytet-trybow (87)` [łańcuch] |
+| 6 | Dotacja celowa gminy tylko dla klubu non-profit: umowa, rozliczenie, zwrot (z odsetkami po terminie lub przy wydatku niezgodnym z przeznaczeniem) | `parytet-trybow (87)` [łańcuch] |
+
+## 2.1.18 (23.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Komentatorzy świata (~400, duety wg rangi meczu, ok. 3000 zdań z odmianą, kontekst z silnika K7, przepisy K8) | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-pula` [łańcuch] · `komentarz3d/tester-zdania` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+| 2 | Spiker każdego klubu (S1–S8): prowadzenie meczu, bezpieczeństwo i procedura UEFA przeciw rasizmowi (walkower 0:3), życie klubu, trybuny, języki, kadry/hala/plaża, głos wg szczebla | `parytet-trybow (78)` [łańcuch] |
+| 3 | Każda osoba generowana jedyna: imię i nazwisko w kategorii, DNA globalnie — na starcie i po 12 sezonach; stare zapisy | `parytet-trybow (86)` [łańcuch] · `sedziowie/test` [łańcuch] · `latka167` [wszystkie.sh] |
+| 4 | Hala i plaża — rozgrywki: piramida futsalu 1:1, play-off, Superpuchar, MP plaża, MMP i CLJ juniorów, kobiety, LM UEFA futsalu, Euro Winners Cup, kadry (ME/MŚ, EBSL, ranking) | `parytet-trybow (82)` [łańcuch] · `parytet-trybow (100)` [łańcuch] |
+| 5 | Hala i plaża — przepisy i regulaminy (protokół, okna, licencje, walkower, kary, dogrywka/karne, plaża: czerwona 2 min, pogoda, zjazdy); P121 tabela futsalu, P136 punktacja plażowa | `parytet-trybow (80)` [łańcuch] · `parytet-trybow (100)` [łańcuch] |
+| 6 | Hala i plaża — obraz i transmisja: hala/arena 3D każdej drużyny, belka TV dyscypliny, relacja na żywo, profil 3D 5×5 | `parytet-trybow (100)` [łańcuch] |
+| 7 | P97: współczynniki UEFA z wyników gry (Annex D), rozstawienie przy remisie współczynnika, tysięczne bez zaokrąglania | `parytet-trybow (80)` [łańcuch] |
+| 8 | Sesja 6: formacje, zadania, SFG, reakcja trenera rywala, zgranie, odprawa, kapitan, asystent AUTO A–Z, plan zmian także w symulacji | `parytet-trybow (180–189)` [łańcuch] · `asystent-auto` [wszystkie.sh] |
+| 9 | Sesja 6: mecz 3D — taktyka silnika, AI zawodników (pressing, kontra, spalony), sędziowie i VAR, futsal i plaża 5×5 | `parytet-trybow (190–199)` [łańcuch] |
+| 10 | Sesja 7: plansze i napisy transmisji we wszystkich rozgrywkach, bandy LED (rotacja wg sponsora, GOL!), czysty stadion UEFA, herby bez tła, trybuny i ławki 3D | `parytet-trybow (200–215)` [łańcuch] · `banery-tv` [wszystkie.sh] |
+| 11 | Mój tydzień, relacja z trenerem, potencjał-przedział, mentoring, droga trenerska UEFA C → Pro, licencja trenera (10/30 dni) | `parytet-trybow (90)` [łańcuch] · `parytet-trybow (97–99)` [łańcuch] · `parytet-trybow (120–126)` [łańcuch] |
+| 12 | Urazy (mechanizm, ACWR, aura i boisko — jedna ścieżka live/sim), leczenie z decyzjami, sen i dieta, kryzys, choroby, antydoping, testy przygotowań | `parytet-trybow (120–132)` [łańcuch] · `parytet-trybow (135)` [łańcuch] · `parytet-trybow (139)` [łańcuch] |
+| 13 | Zapis odporny na przerwanie i zapis meczu w trakcie, Szukaj, Porównaj, nota z rozbiciem, dostępność, menu pauzy, wydajność na słabych telefonach, gest wstecz | `parytet-trybow (91–96)` [łańcuch] · `parytet-trybow (230–241)` [łańcuch] |
+| 14 | Statystyki meczu, protokół Extranet, analiza przerwy, przełożenia, turniej halowy, kadry AI na protokół, nowe kluby w świecie, licencje trenerów AI | `parytet-trybow (133–134)` [łańcuch] · `parytet-trybow (136–138)` [łańcuch] · `parytet-trybow (231–241)` [łańcuch] |
+| 15 | Rezerwy: kibice 1:1 z pierwszej drużyny (sekcja 247); IX/140 § 2 — II i III jednego klubu nigdy w jednej klasie (uzupełnienie ligi, awans rezerw) | `parytet-trybow (247)` [łańcuch] · `latka19` [wszystkie.sh] · `awanse-spadki` [wszystkie.sh] · `inwentarz` [wszystkie.sh] |
+
 ## 2.1.17 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
-| 1 | Nowe przepisy 2026/27 wynikają z sytuacji meczu: minuta poza boiskiem po opiece po faulu, odliczanie 5 s po aucie i rzucie od bramki, 8 s bramkarza po obronie — także w meczu symulowanym… | `parytet-trybow (74)` [łańcuch] |
-| 2 | Pełna lista powodów kartek: symulowanie, opóźnianie gry, niezachowanie odległości, zdjęcie koszulki po golu, wejście bez zgody sędziego, DOGSO, plucie, obraźliwe słowa… | `parytet-trybow (74)` [łańcuch] |
-| 3 | Przepisy gry w meczu: rzut sędziowski (dla bramkarza w polu karnym albo dla drużyny ostatnio przy piłce, rywale 4 m; po urazie bez przewinienia, po trafieniu sędziego)… | `parytet-trybow (74)` [łańcuch] |
-| 4 | Rzut karny według przepisów: powtórka po wbiegnięciu w pole karne, po zejściu bramkarza z linii i po przypadkowym podwójnym dotknięciu; rzut wolny pośredni i kartka za zwód… | `parytet-trybow (74)` [łańcuch] |
-| 5 | Rzuty wolne pośrednie: gra niebezpieczna, przeszkadzanie bez kontaktu, bramkarz łapiący podanie nogą lub wrzut partnera; strzał wprost do bramki się nie liczy… | `parytet-trybow (74)` [łańcuch] |
-| 6 | Gol bezpośrednio z wrzutu nie liczy się (rzut od bramki), wrzut i rzut od bramki do własnej siatki — rzut rożny; tak samo w meczu symulowanym i granym… | `parytet-trybow (74)` [łańcuch] |
-| 7 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
-| 8 | Stroje A–Z: każda drużyna (reprezentacje, Ekstraklasa … klasa C, rezerwy, UEFA) ma 3 komplety z pola + 3 bramkarskie, bramkarz odmienny od obu drużyn i sędziów (mecze kadr: bramkarz rywala w swoich kompletach), komplety bez źródła oznaczone w danych; oba tryby… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
-| 9 | Tabele: ostatnie kryterium to losowanie organu (PZPN: ostatnie kryterium regulaminów), nie alfabet — wiadomość po sezonie; faza ligowa UEFA: punkty dyscyplinarne (żółta 1, czerwona 3) przed współczynnikiem (art. 18); oba tryby… | `parytet-trybow (75)` [łańcuch] |
-| 10 | Śląskie: w celach zarządu, kronice i historii klubu „I/II/III Liga Śląska” to IV liga, V liga i klasa okręgowa (nie I/II/III liga); test wszystkich lig 16 województw… | `parytet-trybow (75)` [łańcuch] |
-| 11 | Regulaminy ZPN: tester liczy rezerwy wg IX/140 § 18 ust. 1 (III zespół nie awansuje do klasy II zespołu — awans dla kolejnej drużyny) i drużynę wycofaną w bilansie spadków zależnych; pomorska okręgówka w tekstach potocznych jako „klasa okręgowa” (jak w tabeli)… | `regulaminy-zpn`, `parytet-trybow (75)` [łańcuch] |
-| 12 | Hala: Puchar Polski w futsalu — puchary ZPN, I runda, 1/32 … finał (losowania wg regulaminu, dwumecze 1/2 i finału 1 i 3 maja), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
-| 13 | Plaża: Puchar Polski w piłce nożnej plażowej — turniej (grupy 3/2/1 pkt, ćwierćfinały, finał, mecz o 3. miejsce), w tle; raport dnia, zakładka, gablota | `parytet-trybow (77)` [łańcuch] |
-| 14 | Wróciły prawdziwe flagi kibiców (np. Arka „HFA”) zdjęte przez filtr napisów — oryginalne nazwy grup, nasz rysunek; oba tryby… | `parytet-trybow (72)` [łańcuch]; `paczka-p2 (40)` [łańcuch]; `inwentarz` [wszystkie.sh] |
-| 15 | Herb każdej drużyny w każdym widoku (rezerwy = herb 1. drużyny, kluby UEFA, reprezentacje); odznaka 3D bez pustych klatek… | `parytet-trybow (72)` [łańcuch]; `herby-audyt` [wszystkie.sh] |
-| 16 | Komentarz: na każdym meczu duet — sprawozdawca i ekspert (wymyśleni Polacy, stałe DNA i charakter), rozmowa, napisy z oznaczeniem mówiącego, dwa profile głosu… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
-| 17 | Komentarz: profile transmisji (lokalna, regionalna, rezerwy, liga zawodowa, puchar wojewódzki i krajowy, UEFA, kadra, młodzież, hala, plaża); komentatorzy wg szczebla z nazwy ligi i struktury województwa… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
-| 18 | Rezerwy: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu i schodzi do rezerw jak inni z góry (zasada klubu); oba tryby… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
+| 1 | Hala: przepisy futsalu wpływają na wynik — faule akumulowane (od 6. faulu drużyny w połowie rywal strzela z… | `parytet-trybow (69)` [łańcuch] |
+| 2 | Stroje od A do Z: każda drużyna — reprezentacje (także młodzieżowe), kluby od Ekstraklasy do klasy C, rezerw… | `parytet-trybow (71)` [łańcuch]; `stroje-ultra/audyt` [łańcuch] |
+| 3 | Tabele zgodne z regulaminami: gdy drużyny są równe we wszystkich kryteriach, o miejscu decyduje losowanie zw… | `parytet-trybow (75)` [łańcuch] |
+| 4 | Śląskie: w celach zarządu, kronice i historii klubu ligi Śląskiego ZPN mają właściwy szczebel — „I Liga Śląs… | `parytet-trybow (75)` [łańcuch] |
+| 5 | Pomorskie: w celach zarządu, kronice i historii klubu okręgówka Pomorskiego ZPN nazywa się „klasa okręgowa”… | `parytet-trybow (75: zwykła nazwa ligi = oficjalna)` [łańcuch] |
+| 6 | Hala i plaża: Puchar Polski w futsalu (od pucharów wojewódzkich do finału 1 i 3 maja) i w piłce plażowej toc… | `parytet-trybow (77)` [łańcuch] |
+| 7 | Wróciły flagi kibiców, które zniknęły z płotów w części klubów (np. Arka Gdynia — „HFA”): na flagach znów pr… | `parytet-trybow (72)` [łańcuch]; `paczka-p2 (40)` [łańcuch]; `inwentarz` [wszystkie.sh] |
+| 8 | Komentarz meczu w duecie: każdy mecz komentują dwie osoby — sprawozdawca prowadzi akcję, ekspert ocenia gole… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh]; `komentarz3d/tester` [wszystkie.sh] |
+| 9 | Komentarz dopasowany do meczu: inna transmisja w klasie A (swojsko, lokalnie), w lidze okręgowej i IV lidze… | `parytet-trybow (73)` [łańcuch]; `komentarz3d/tester-duet` [wszystkie.sh] |
+| 10 | Nowe przepisy gry działają po prawdziwych sytuacjach meczu (także w meczach symulowanych): opatrywany po fau… | `parytet-trybow (74)` [łańcuch] |
+| 11 | Przepisy gry w meczu: rzut sędziowski (bramkarz w polu karnym albo drużyna ostatnio przy piłce, rywale 4 m),… | `parytet-trybow (74)` [łańcuch] |
+| 12 | Rezerwy bliżej realiów: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zesp… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
+| 13 | Mecz 3D: gol główką z ostrego kąta nie odbija się już od bliższego słupka — piłka wpada do bramki tak, jak w… | `latka1111 (boisko: celGolaZ jak Mecz3D)` [wszystkie.sh] |
+| 14 | Rezerwy: drużyny rezerw nie podpisują wolnych zawodników znacznie mocniejszych od swojej ligi — koniec sezon… | `rezerwy` [wszystkie.sh] |
+| 15 | Sponsorzy: ponowne zerwanie umowy z tą samą marką ma własny komunikat zamiast powtórzonego. | `latka204 (zerwania umów sponsora)` [wszystkie.sh] |
 
 ## 2.1.16 (20.12.2026)
 

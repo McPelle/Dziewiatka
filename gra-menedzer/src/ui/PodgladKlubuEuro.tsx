@@ -64,7 +64,7 @@ function WierszZawodnika({ k, z, kit }: { k: KlubEuroPelny; z: ZawodnikEuro; kit
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>
           <Text style={st.maly} numberOfLines={1}>
-            {z.kraj ?? "—"} · {z.wiek != null ? `${z.wiek} l. (${dataPl(z.dataUr)})` : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
+            {z.kraj ?? "—"} · {z.wiek != null ? `${z.wiek} l. (${dataPl(z.dataUr)})` : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${Math.round(z.waga)} kg` : ""}
           </Text>
           {z.wypozyczonyZ ? <View style={[st.wiersz, { gap: 4 }]}><Text style={st.maly}>wyp. z:</Text><HerbKlubuNazwa nazwa={z.wypozyczonyZ} rozmiar={12} /><Text style={st.maly} numberOfLines={1}>{z.wypozyczonyZ}</Text></View> : null}
         </View>

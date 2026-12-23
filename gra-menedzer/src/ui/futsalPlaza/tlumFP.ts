@@ -1,0 +1,42 @@
+// 2.1.19 (sesja 3) — kibice na trybunach hali i areny: wspólny tłum 3D gry (zasoby/kibic3d.ts — bryła, ruch w shaderze, ubiór z DNA;
+// engine/dna — dnaTla/profilWygladu; engine/budowaGra — osobaTla: wzrost i tusza; zasoby/ubiorKibicow — koszulka/kurtka w barwach klubu).
+// Ten sam mechanizm co na stadionie 11-osobowym (bez własnej kopii): tu tylko rozstawienie po krzesełkach hali / areny i zapełnienie.
+// Lekka grafika: mniej kibiców (limit), reszta jak na stadionie.
+import * as THREE from "three";
+import { geometriaKibica3D, materialKibica3D } from "../three/zasoby/kibic3d";
+import { ubiorKibica, uniformyBarw } from "../three/zasoby/ubiorKibicow";
+import { dnaTla, profilWygladu } from "../../engine/dna";
+import { osobaTla } from "../../engine/budowaGra";
+
+export interface MiejsceKibica { p: THREE.Vector3; yaw: number }
+const OS_Y = new THREE.Vector3(0, 1, 0);
+
+/** Tłum na miejscach (`zapelnienie` 0..1 — frekwencja; deterministycznie z `klucz`). Zwraca siatkę i funkcję emocji (0..1). */
+export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, kol2: string, zapelnienie: number, lekka: boolean): { siatka: THREE.InstancedMesh | null; emocje: (e: number) => void } {
+  if (!miejsca.length || zapelnienie <= 0) return { siatka: null, emocje: () => undefined };
+  const U = { uCzas: { value: 0 }, uEmocje: { value: 0.1 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0.3 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
+  const { mat, lod } = materialKibica3D(U, uniformyBarw(kol1, kol2)); lod.value = 0; // 0 = wszyscy jako bryła 3D (bez impostorów — trybuny hali są blisko)
+  const wybrane: number[] = []; const limit = lekka ? 320 : 4000;
+  const p = Math.min(zapelnienie, limit / miejsca.length); // limit lekkiej grafiki rozłożony po wszystkich trybunach (nie tylko pierwsze rzędy)
+  for (let i = 0; i < miejsca.length && wybrane.length < limit; i++) { const d = dnaTla("kibic", `${klucz}:fp`, i); if (((d >>> 5) % 1000) / 1000 < p) wybrane.push(i); }
+  const n = wybrane.length; const geo = geometriaKibica3D().clone(); const im = new THREE.InstancedMesh(geo, mat, n); im.name = "kibiceFP"; im.frustumCulled = false;
+  const pg = new Float32Array(n * 2), aDna = new Float32Array(n * 4), aKurtka = new Float32Array(n * 3); const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(), v = new THREE.Vector3();
+  wybrane.forEach((i, k) => { const m = miejsca[i]; const dna = dnaTla("kibic", `${klucz}:fp`, i), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
+    const bd = osobaTla("kibic", `${klucz}:fp`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5);
+    v.copy(m.p); v.y -= 0.05 + (1 - wz) * 0.6; q.setFromAxisAngle(OS_Y, m.yaw + (pw.postura.glowa + pw.postura.pochylenie) * 1.5); sc.set(sz, wz, 0.85 + sz * 0.15);
+    mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
+    const u = ubiorKibica(dna, kol1, kol2, { mlyn: false }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3);
+    aDna[k * 4] = ((dna >>> 2) % 9973) / 9973; aDna[k * 4 + 1] = 0.8 * pw.ruch.tempo * pw.ruch.kadencja; aDna[k * 4 + 2] = pw.ruch.nerwowosc; aDna[k * 4 + 3] = (pw.zwyczaje.reakcja + pw.zwyczaje.cieszynka / 8) / 4;
+    pg[k * 2] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); pg[k * 2 + 1] = 0; });
+  geo.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); geo.setAttribute("aDna", new THREE.InstancedBufferAttribute(aDna, 4)); geo.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(aKurtka, 3));
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  const t0 = typeof performance !== "undefined" ? performance.now() : 0; im.onBeforeRender = () => { U.uCzas.value = ((typeof performance !== "undefined" ? performance.now() : 0) - t0) / 1000; };
+  return { siatka: im, emocje: (e: number) => { U.uEmocje.value = e; } };
+}
+
+/** Miejsca kibiców z trybuny wspólnego modułu (sesja 7: MiejscaKibicow — płaskie xyz, dolny i górny poziom) → miejsca tłumu. */
+export function miejscaZModulu(m: { dolne: number[]; gorne: number[] }): MiejsceKibica[] {
+  const w: MiejsceKibica[] = [];
+  for (const a of [m.dolne, m.gorne]) for (let i = 0; i + 2 < a.length; i += 3) { const p = new THREE.Vector3(a[i], a[i + 1], a[i + 2]); w.push({ p, yaw: Math.atan2(-p.x, -p.z) }); }
+  return w;
+}

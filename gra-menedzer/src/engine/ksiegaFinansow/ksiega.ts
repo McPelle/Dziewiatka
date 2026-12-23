@@ -140,7 +140,7 @@ export function zamknijSezonKsiegi(s: StanGry, nowySezon = s.sezon + 1): void {
       sezon: ks.sezon, klubId: s.mojKlub, nazwa: mk.nazwa, liga: liga?.nazwa ?? "", poziom: mk.poziom,
       start: Math.round(kk.start), koniec: Math.round(mk.kasa), sumy, kasa: miesiecznie(ks.kasa), ligaAI,
     };
-    const uefa = s.uefaKoszty?.find((x) => x.sezon === ks.sezon);
+    const uefa = s.uefaKoszty?.find((x) => x.sezon === ks.sezon && (x.klubId ?? s.mojKlub) === s.mojKlub);
     if (uefa) wpis.wskaznikKadry = uefa.wskaznik;
     ks.historia = [...ks.historia.filter((h) => h.sezon !== ks.sezon), wpis].slice(-HISTORIA_MAX);
   }

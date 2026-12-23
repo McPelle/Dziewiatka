@@ -64,11 +64,17 @@ oprawa-tv/tester.ts
 oprawa-kadr/tester.ts
 nowy-sezon/tester-sezony-nowe-kluby.ts --woj opolskie,małopolskie --sezony 2
 nowy-sezon/tester-odnowa-puli.ts
+ekonomia-rownowaga/dziesiecSezonow.ts --sezony 3 --kariery m
+ekonomia-rownowaga/dziesiecSezonow.ts --sezony 3 --kariery z
 silnik-ruchu/tester.ts
 mecz-aaa/tester.ts
 dodatkowy-realizm/tester.ts
 komentarz3d/tester.ts
 komentarz3d/tester-duet.ts
+komentarz3d/tester-pula.ts
+komentarz3d/tester-zdania.ts
+komentarz3d/tester-kontekst.ts
+osoby-generowane/test-nowa-gra.ts 48
 dzwiek/tester.przestrzen.ts --bez-przegladarki
 latka111/tester.ts
 latka1111/tester.ts

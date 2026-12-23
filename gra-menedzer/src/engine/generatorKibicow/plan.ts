@@ -3,7 +3,7 @@
 import type { Klub, StanGry } from "../types";
 import { okazjeMeczu } from "./okazje";
 import { Los } from "./los";
-import { generujOprawe } from "./oprawa";
+import { generujOprawe, type OpcjeOprawy } from "./oprawa";
 import { silaSceny } from "./tozsamosc";
 import type { Okazja, PokazOprawyGen } from "./typy";
 import { wyjazdKibicow } from "./wyjazd";
@@ -12,9 +12,13 @@ export interface OpcjePlanu { derby: string | null; zgoda: string | null; puchar
 
 const DUZE = new Set(["derby", "zgoda", "jubileusz", "awans", "mistrzostwo", "pozegnanie_legendy", "puchar", "wielki_mecz", "pamiec"]);
 
-export function planOprawGen(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): PokazOprawyGen[] {
+export interface SlotOprawy { klub: Klub; opcje: OpcjeOprawy; min: number; sektor: "gospodarzy" | "gosci" }
+
+/** Sloty opraw meczu (kto, kiedy, z jakiej okazji, ilu kibiców) — bez projektowania i bez zmian stanu. Wspólne dla planu
+ *  opraw (planOprawGen → generujOprawe) i kar za pirotechnikę w meczach świata (pirotechnikaSwiata, 2.1.25). */
+export function slotyOpraw(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): SlotOprawy[] {
   const L = new Los(`plan:${kd.id}:${kg.id}:${s.sezon}:${s.kolejka}:${(s.oprawyUzyte?.[kd.nazwa] ?? []).length}`);
-  const out: PokazOprawyGen[] = [];
+  const out: SlotOprawy[] = [];
   const silaD = silaSceny(s, kd), silaG = silaSceny(s, kg);
   const tenSam = kd.miasto === kg.miasto;
   // ——— gospodarze ———
@@ -34,7 +38,7 @@ export function planOprawGen(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): Pok
   for (let i = 0; i < ileD; i++) {
     const ok = okList[i % Math.max(1, okList.length)] ?? glowna;
     const min = ok.typ === "pozegnanie_legendy" ? (i === 0 ? 0 : 88) : ok.typ === "pamiec" ? 0 : minuty[i] ?? 60;
-    out.push({ o: generujOprawe(s, kd, { sektor: "gospodarzy", kibice: mlyn, pogoda: o.pogoda, rywal: kg, okazja: ok, tenSamOsrodek: tenSam, licznik: i }), min, sektor: "gospodarzy" });
+    out.push({ klub: kd, opcje: { sektor: "gospodarzy", kibice: mlyn, pogoda: o.pogoda, rywal: kg, okazja: ok, tenSamOsrodek: tenSam, licznik: i }, min, sektor: "gospodarzy" });
   }
   // ——— goście ———
   if (o.gosci > 0) {
@@ -43,8 +47,12 @@ export function planOprawGen(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): Pok
       const okG = okazjeMeczu(s, kg, kd, { derby: o.derby, zgoda: o.zgoda, puchar: o.puchar, wyjazd: true });
       const g0 = okG[0];
       const ileG = g0.typ === "derby" ? 1 + (silaG > 0.4 && L.szansa(0.6) ? 1 : 0) : g0.typ === "zgoda" ? 1 + (L.szansa(0.4) ? 1 : 0) : DUZE.has(g0.typ) || g0.typ === "jubileusz" ? (L.szansa(0.4 + silaG * 0.5) ? 1 : 0) : L.szansa(silaG * 0.35) ? 1 : 0;
-      for (let i = 0; i < ileG; i++) out.push({ o: generujOprawe(s, kg, { sektor: "gosci", kibice: wy.liczba, pogoda: o.pogoda, rywal: kd, okazja: g0, tenSamOsrodek: tenSam, licznik: 10 + i }), min: [1, 47, 65][i] ?? 75, sektor: "gosci" });
+      for (let i = 0; i < ileG; i++) out.push({ klub: kg, opcje: { sektor: "gosci", kibice: wy.liczba, pogoda: o.pogoda, rywal: kd, okazja: g0, tenSamOsrodek: tenSam, licznik: 10 + i }, min: [1, 47, 65][i] ?? 75, sektor: "gosci" });
     }
   }
-  return out.sort((a, b) => a.min - b.min);
+  return out; // w kolejności generowania (planOprawGen sortuje po minucie dopiero po projektach — jak dotąd)
+}
+
+export function planOprawGen(s: StanGry, kd: Klub, kg: Klub, o: OpcjePlanu): PokazOprawyGen[] {
+  return slotyOpraw(s, kd, kg, o).map((x) => ({ o: generujOprawe(s, x.klub, x.opcje), min: x.min, sektor: x.sektor })).sort((a, b) => a.min - b.min);
 }

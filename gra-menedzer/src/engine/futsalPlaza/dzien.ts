@@ -7,6 +7,7 @@ import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
 import { ligaFP, symulujMecz, tabelaFP } from "./liga";
+import { mlodziezDnia } from "./mlodziez";
 import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
 import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
@@ -14,8 +15,27 @@ import { kadryFPDnia } from "./kadry";
 import { tekstFP } from "./rozmowy";
 import { nagrodySezonuFP } from "./nagrody";
 import { pucharyDnia } from "./puchar";
-import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
+import { finalyDnia } from "./finaly";
+import { swiatDnia } from "./rejestrSwiata";
+import { obsadaFP, sedziowieFP } from "./sedziowie";
+import { uprawnionyOd } from "./okna";
+import { glowna, glownaDnia } from "./glowna";
+import { trenerDnia } from "./trener";
+import { treningDnia } from "./trening";
+import { temperaturaPlazy, upal } from "./nawierzchnia";
+import { artykulFP } from "./prasa";
+import { graWOkresiePrzygotowawczym } from "./oboz";
+import { kontrolaPoMeczu } from "./antydopingFP";
+import { raportTygodniaDnia } from "./raportTygodnia";
+import { czyKarieraZawodnika } from "../smaczkiB/stan";
+import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
+import { spikerHaliPlazy } from "../spiker/hala";
 
+/** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
+export const ZMECZENIE_TURNIEJU = { ocena: 0.2, kondycja: 4 };
+/** P142: udział goli z przewrotki / nożyc wśród goli plażowych osoby (model; Przepis 12 plaży chroni takie strzały). */
+export const TYPY_GOLI_PLAZA = { przewrotka: 0.2 };
+const dniMiedzy = (a: string, b: string) => { const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 864e5); };
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
 const scisly = () => !!(globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle;
 
@@ -45,14 +65,14 @@ const TERMINY_OFERT: { m: number; d: number; dysc: Dyscyplina; lato: boolean }[]
 /** Nowa propozycja gry w drugiej dyscyplinie (drużyna z ligi regionu albo sekcja futsalu własnego klubu). */
 export function nowaOfertaFP(s: StanGry, z: Zawodnik, dysc: Dyscyplina, lato: boolean, r = losFP(s, "oferta", z.id, dzienB(s), dysc)): OfertaFP {
   const o = osobaFP(s, z.id); const dt = dataB(s); const t = { dysc, lato };
-  const wlasna = t.dysc === "futsal" && !t.lato && sekcjaFutsalu(s, z.klubId!);
+  const wlasna = t.dysc === "futsal" && !t.lato && !!z.klubId && sekcjaFutsalu(s, z.klubId);
   const kod = wlasna ? "fZPN" : kodOferty(s, z, t.dysc, t.lato, r);
-  const roz = rozgrywki(kod); const k = s.kluby[z.klubId!];
+  const roz = rozgrywki(kod); const k = z.klubId ? s.kluby[z.klubId] : undefined;
   const rok = roz.dysc === "futsal" && roz.format === "liga" ? sezonDaty(dt) : dt.getFullYear();
-  const L = ligaFP(s, kod, rok, k.woj);
+  const L = ligaFP(s, kod, rok, k?.woj);
   const kand = L.druzyny[r.int(0, L.druzyny.length - 1)];
-  const druzyna = wlasna ? `${k.nazwa} Futsal` : kand.nazwa;
-  const of: OfertaFP = { id: `fp${dzienB(s).toString(36)}${r.int(100, 999)}`, dysc: t.dysc, druzyna, miasto: wlasna ? k.miasto : kand.miasto, ligaKod: kod, ligaNazwa: roz.nazwa, poziom: roz.poziom, zwrot: Math.round((roz.poziom <= 1 ? 250 : roz.poziom === 2 ? 150 : 60) * (0.8 + r.f() * 0.5) / 10) * 10, d: dzienB(s), wlasnaSekcja: wlasna || undefined };
+  const druzyna = wlasna && k ? `${k.nazwa} Futsal` : kand.nazwa;
+  const of: OfertaFP = { id: `fp${dzienB(s).toString(36)}${r.int(100, 999)}`, dysc: t.dysc, druzyna, miasto: wlasna && k ? k.miasto : kand.miasto, ligaKod: kod, ligaNazwa: roz.nazwa, poziom: roz.poziom, zwrot: Math.round((roz.poziom <= 1 ? 250 : roz.poziom === 2 ? 150 : 60) * (0.8 + r.f() * 0.5) / 10) * 10 * (glowna(o) === dysc ? 3 : 1), d: dzienB(s), wlasnaSekcja: wlasna || undefined };
   o.oferty.unshift(of); if (o.oferty.length > 5) o.oferty.length = 5;
   logB(s, osobaB(s, z.id), 31, t.dysc === "futsal" ? "🏟" : "🏖", tekstFP(s, t.dysc === "futsal" ? "oferta_futsal" : "oferta_plaza", `of|${z.id}|${of.id}`, { imie: pelne(z), druzyna, liga: roz.nazwa, zwrot: of.zwrot }), 2);
   return of;
@@ -61,9 +81,9 @@ export function nowaOfertaFP(s: StanGry, z: Zawodnik, dysc: Dyscyplina, lato: bo
 function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
   const dt = dataB(s); o.oferty = o.oferty.filter((x) => dzienB(s) - x.d <= 45);
   const t = TERMINY_OFERT.find((x) => !o.udzial[x.dysc] && terminDzis(o, dt, x.m, x.d, "of"));
-  if (!t || !z.klubId || z.wiek < 16 || z.wiek > 40 || o.udzial[t.dysc]) return;
+  if (!t || (!z.klubId && glowna(o) !== t.dysc) || z.wiek < 16 || z.wiek > 40 || o.udzial[t.dysc]) return; // 2.1.19 (H37): bez klubu 11-osobowego — oferty tylko w dyscyplinie głównej
   const r = losFP(s, "oferta", z.id, dzienB(s));
-  const poz = s.kluby[z.klubId]?.poziom ?? 5;
+  const poz = (z.klubId ? s.kluby[z.klubId]?.poziom : undefined) ?? 5;
   const szansa = (z.wiek <= 30 ? 0.3 : 0.22) + (poz >= 5 ? 0.15 : poz >= 3 ? 0.05 : -0.1) + (z.umiej >= 50 ? 0.05 : 0); // niższe ligi: halówka i plażówka to codzienność; skala umiejętności zależy od szczebla
   if (!r.szansa(Math.max(0.12, Math.min(0.75, szansa)))) return;
   const of = nowaOfertaFP(s, z, t.dysc, t.lato, r);
@@ -82,14 +102,17 @@ function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
 function dolacz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
   const dt = dataB(s); const roz = rozgrywki(of.ligaKod);
   const rok = roz.dysc === "futsal" && roz.format === "liga" ? sezonDaty(dt) : dt.getFullYear();
-  const L = ligaFP(s, of.ligaKod, rok, s.kluby[z.klubId!]?.woj, { nazwa: of.druzyna, miasto: of.miasto });
+  const L = ligaFP(s, of.ligaKod, rok, z.klubId ? s.kluby[z.klubId]?.woj : undefined, { nazwa: of.druzyna, miasto: of.miasto });
   if (L.terminy[L.terminy.length - 1] < isoB(dt)) return "Te rozgrywki już się skończyły.";
+  // 2.1.19 (H33): uprawnienie w Extranecie tylko w oknie (FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem)
+  const odKiedy = uprawnionyOd(L, isoB(dt)); if (!odKiedy) return "Okno uprawnień w tym sezonie jest już zamknięte — wniosek możliwy w kolejnym sezonie.";
   const u: UdzialFP = { dysc: of.dysc, druzyna: of.druzyna, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: rok, od: dzienB(s), mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: of.zwrot, zarobek: 0, mvp: 0 };
+  if (odKiedy > isoB(dt)) u.uprawnionyOd = odKiedy;
   o.udzial[of.dysc] = u; const sez = sezonDaty(dt);
   (o.kluby[sez] ??= []).push(`${of.dysc}:${of.druzyna}`);
   o.oferty = o.oferty.filter((x) => x.dysc !== of.dysc);
   logB(s, osobaB(s, z.id), 31, "🤝", tekstFP(s, "dolacza", `dol|${z.id}|${L.key}`, { imie: pelne(z), druzyna: of.druzyna, liga: L.nazwa, miasto: of.miasto }), 2);
-  return `Dołączasz do drużyny ${of.druzyna} (${L.nazwa}).`;
+  return `Dołączasz do drużyny ${of.druzyna} (${L.nazwa})${u.uprawnionyOd ? ` — uprawnienie w Extranecie od ${u.uprawnionyOd} (okno)` : ""}.`;
 }
 /** Przyjęcie oferty (gracz). Bez prawa gry — wniosek o zgodę albo powód odmowy. */
 export function przyjmijOferteFP(s: StanGry, zid: string, id: string): string {
@@ -109,7 +132,7 @@ export function zakonczUdzial(s: StanGry, zid: string, dysc: Dyscyplina, miejsce
   return `Koniec gry w drużynie ${u.druzyna}.`;
 }
 
-function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, kol: number, mecz: { a: number; b: number; ga: number; gb: number }, idx: number, flagi: FlagiDniaFP) {
+function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, kol: number, mecz: MeczFP, idx: number, flagi: FlagiDniaFP) {
   const r = losFP(s, "graFP", z.id, L.key, kol);
   const nasz = mecz.a === idx ? mecz.ga : mecz.gb, ich = mecz.a === idx ? mecz.gb : mecz.ga;
   const rywal = L.druzyny[mecz.a === idx ? mecz.b : mecz.a].nazwa;
@@ -117,20 +140,31 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   const lam = ({ N: 0.85, P: 0.5, O: 0.22, BR: 0.02 } as Record<string, number>)[z.poz] ?? 0.4;
   let g = 0; for (let i = 0; i < nasz; i++) if (r.szansa(Math.min(0.6, lam / 3 * (L.dysc === "plaza" ? 1.2 : 1) * (minuty / 30)))) g++;
   const a = Math.min(nasz - g, r.szansa(0.3) ? 1 : 0);
+  // 2.1.19 (P138): turniej plażowy — kolejne mecze zjazdu dzień po dniu (bez pełnej regeneracji): zmęczenie rośnie, forma spada (model)
+  const seria = L.dysc === "plaza" && u.seria && dniMiedzy(u.seria.data, L.terminy[kol]) <= 1 ? u.seria.n + 1 : 0; if (L.dysc === "plaza") u.seria = { data: L.terminy[kol], n: seria };
+  u.ostatni = { kol, a: mecz.a, b: mecz.b, gole: g }; // 2.1.19 (H46)
+  if (L.dysc === "plaza" && g) { const rp = losFP(s, "golePlazaFP", z.id, L.key, kol); let p = 0; for (let i = 0; i < g; i++) if (rp.szansa(TYPY_GOLI_PLAZA.przewrotka)) p++; u.przewrotki = (u.przewrotki ?? 0) + p; } // P142
   u.mecze++; u.gole += g; u.asysty += Math.max(0, a); u.minuty += minuty; u.zarobek += u.zwrot;
-  const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6) * 10) / 10));
+  const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6 - ZMECZENIE_TURNIEJU.ocena * seria) * 10) / 10));
   u.oceny += ocena; if (ocena >= 8.5) u.mvp++;
   if (r.szansa(0.09)) { u.zolte++; if (L.dysc === "plaza" ? u.zolte === 2 || u.zolte >= 4 : u.zolte % 3 === 0) u.pauza = 1; }
   if (r.szansa(0.012)) { u.czerwone++; u.pauza = (u.pauza ?? 0) + 1; }
   o.rating[L.dysc] = Math.round((o.rating[L.dysc] ? o.rating[L.dysc] * 0.8 : 50) + ocena * 10 * 0.2 * (1 - (L.poziom - 1) * 0.05));
   const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo += u.zwrot;
-  const wynik = `${nasz}:${ich}`;
+  const kn = mecz.karne ? (mecz.a === idx ? mecz.karne : [mecz.karne[1], mecz.karne[0]]) : null; // P136: plaża — dogrywka / karne
+  const wynik = `${nasz}:${ich}${mecz.roz === "dogr" ? " po dogrywce" : kn ? `, karne ${kn[0]}:${kn[1]}` : ""}`;
   const gole_t = g ? odm(g, "gol", "gole", "goli") : "bez gola";
   logB(s, osobaB(s, z.id), 31, L.dysc === "futsal" ? "🥅" : "🏖", tekstFP(s, L.dysc === "plaza" && r.szansa(0.5) ? "mecz_plaza" : "mecz", `m|${z.id}|${L.key}|${kol}`, { imie: pelne(z), druzyna: u.druzyna, rywal, wynik, gole_t, ocena: String(ocena).replace(".", ","), minuty, liga: L.nazwa, dysc_m: L.dysc === "futsal" ? "Futsal" : "Plaża" }), g >= 2 ? 2 : 1);
-  poMeczuRozwoj(s, z, o, L.dysc, minuty, sezonDaty(dataB(s)), !!flagi.mecz11Jutro && z.klubId === s.mojKlub);
+  const temp = L.dysc === "plaza" ? temperaturaPlazy(s, L.terminy[kol]) : undefined; // 2.1.19 (H43)
+  if (temp !== undefined && upal(temp)) logB(s, osobaB(s, z.id), 31, "🌡", `Upał na plaży (${temp} °C) — ${pelne(z)} kończy mecz wyraźnie bardziej zmęczony.`, 1);
+  if (seria) z.kondycja = Math.max(0, (z.kondycja ?? 100) - ZMECZENIE_TURNIEJU.kondycja * seria);
+  { const sp = spikerHaliPlazy(L.dysc, mecz, idx); if (sp) logB(s, osobaB(s, z.id), 31, "📢", sp, 1); } // 2.1.18 S8: spiker w hali i na plaży (streszczenie)
+  poMeczuRozwoj(s, z, o, L.dysc, minuty, sezonDaty(dataB(s)), !!flagi.mecz11Jutro && z.klubId === s.mojKlub, temp);
+  kontrolaPoMeczu(s, z, o, L, kol); // P147: kontrola antydopingowa (wspólne zasady z piłką 11-osobową, osobny los)
 }
 
 function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: FlagiDniaFP) {
+  const zagrali = new Map<string, string>(); // 2.1.19 (H43): zid|data → dyscyplina (kalendarz bez kolizji: jeden mecz dziennie)
   const st = stanFP(s); const dzis = isoB(dataB(s)); const wczoraj = (() => { const d = dataB(s); d.setDate(d.getDate() - 1); return isoB(d); })();
   const aktywne = new Set(osoby.flatMap(({ o }) => Object.values(o.udzial).map((u) => u!.ligaKey)));
   for (const key of [...aktywne].sort()) {
@@ -142,7 +176,10 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         const grajacy = gracze.filter((g) => (g.idx === a || g.idx === b) && L.terminy[k] >= wczoraj);
         const ok = grajacy.filter((g) => {
           const up = uprawnienie(s, g.z, L.dysc, g.u.druzyna);
+          if (g.u.uprawnionyOd && L.terminy[k] < g.u.uprawnionyOd) return false; // 2.1.19 (H33): jeszcze bez uprawnienia (okno)
+          const kz = `${g.z.id}|${L.terminy[k]}`; if (zagrali.has(kz) && zagrali.get(kz) !== L.key) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "📅", tekstFP(s, "kolizja", `kolfp|${g.z.id}|${L.key}|${k}`, { imie: pelne(g.z), druzyna: g.u.druzyna, dysc: NAZWA_DYSC[L.dysc] }), 1); return false; }
           if (!up.moze || g.z.uraz || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; }
+          { const ob = graWOkresiePrzygotowawczym(s, g.z, g.o, L.terminy[k]); if (!ob.moze) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "⛺", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna}: ${ob.powod}.`, 1); return false; } } // 2.1.19 (P144)
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
           if (flagi.mecz11 && g.z.klubId === s.mojKlub) {
             g.u.opuszczone++;
@@ -153,26 +190,32 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         });
         const bon = (i: number) => ok.filter((g) => g.idx === i).reduce((x, g) => x + Math.max(0, (g.z.umiej ?? 50) - 45) / 6, 0);
         const m = symulujMecz(s, L, k, a, b, bon(a), bon(b));
-        for (const g of ok) graOsoby(s, g.z, g.o, g.u, L, k, m, g.idx, flagi);
+        for (const g of ok) { zagrali.set(`${g.z.id}|${L.terminy[k]}`, L.key); graOsoby(s, g.z, g.o, g.u, L, k, m, g.idx, flagi); }
         return m;
       });
       L.wyniki[k] = wynikiK;
+      // 2.1.19 (H27): obsada sędziowska meczów kolejki — licznik meczów sędziów (osobny los „sedziowieFP”, wyniki bez zmian)
+      try { const S = sedziowieFP(s, L.sezon); for (const [a, b] of L.terminarz[k]) { const ob = obsadaFP(s, L, k, a, b); for (const x of [...S.futsal, ...S.plaza]) if (`${x.imie} ${x.nazwisko}` === ob.sedzia || `${x.imie} ${x.nazwisko}` === ob.drugi) { x.mecze++; if (L.kod === "fEkstra") x.meczeE++; } } } catch (e) { if (scisly()) throw e; }
     }
     if (L.wyniki.every(Boolean)) {
       const tab = tabelaFP(L);
       for (const g of gracze) {
         const miejsce = tab.findIndex((w) => w.i === g.idx) + 1;
-        L.final ??= { opis: L.dysc === "plaza" && L.kod === "pEkstra" ? "najlepsza ósemka gra w finale mistrzostw Polski" : "koniec rozgrywek", miejsca: tab.slice(0, 3).map((w) => w.nazwa) };
+        L.final ??= { opis: L.dysc === "plaza" && L.kod === "pEkstra" ? "najlepsza ósemka gra w finale mistrzostw Polski" : L.kod === "fEkstra" ? "najlepsza ósemka gra play-off o mistrzostwo Polski" : "koniec rozgrywek", miejsca: tab.slice(0, 3).map((w) => w.nazwa) };
         logB(s, osobaB(s, g.z.id), 31, miejsce === 1 ? "🏆" : "📊", tekstFP(s, "koniec", `kon|${g.z.id}|${L.key}`, { imie: pelne(g.z), druzyna: g.u.druzyna, miejsce, liga: L.nazwa, mecze_t: odm(g.u.mecze, "mecz", "mecze", "meczów"), gole_t: odm(g.u.gole, "gol", "gole", "goli") }), miejsce <= 3 ? 3 : 2);
         const sezonTxt = `${L.dysc === "futsal" && rozgrywki(L.kod).format === "liga" ? `${L.sezon}/${String(L.sezon + 1).slice(2)}` : L.sezon}`;
-        g.o.turnieje.unshift({ d: dzienB(s), nazwa: `${L.nazwa} ${sezonTxt}`, miejsce, dysc: L.dysc });
-        if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
+        // 2.1.18: miejsca 1–8 Futsal Ekstraklasy i Ekstraklasy plażowej — miejsce końcowe da play-off / turniej finałowy MP (finaly.ts)
+        if (!((L.kod === "fEkstra" || L.kod === "pEkstra") && miejsce <= 8)) {
+          g.o.turnieje.unshift({ d: dzienB(s), nazwa: `${L.nazwa} ${sezonTxt}`, miejsce, dysc: L.dysc });
+          if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
+        }
         // 2.1.15: nagrody indywidualne po sezonie (te same w obu trybach)
         const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, 0.35 + losFP(s, "krol", L.key).f() * 0.2);
         if (nag.length) {
           g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
           for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);
         }
+        if (miejsce <= 3 || nag.length) artykulFP(s, g.z, g.o, `kon|${L.key}`, miejsce === 1 ? `${g.u.druzyna} wygrywa ${L.nazwa}` : nag.length ? `${pelne(g.z)}: ${nag[0].nazwa}` : `${g.u.druzyna} na podium`, `${L.nazwa} ${sezonTxt}: ${miejsce}. miejsce, ${g.u.gole} goli ${pelne(g.z)}.`); // 2.1.19 (H45)
         zakonczUdzial(s, g.z.id, L.dysc, miejsce);
       }
     }
@@ -192,14 +235,25 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
     const z = s.zawodnicy[id]; if (!z) continue;
     const o = osobaFP(s, id); osoby.push({ z, o });
     try {
+      glownaDnia(s, z, o, ocenaDyscypliny(z, "futsal")); // 2.1.19 (H37)
       zgodyDnia(s, z);
       ofertyDnia(s, z, o);
       // AI: oferta czeka na zgodę — dołącza, gdy prawo gry już jest
       if (!decydujeGracz(s, z.id)) for (const of of [...o.oferty]) if (!o.udzial[of.dysc] && uprawnienie(s, z, of.dysc, of.druzyna).moze) dolacz(s, z, o, of);
       kadryFPDnia(s, z, o);
+      for (const d of ["futsal", "plaza"] as const) treningDnia(s, z, o, d, !!flagi.mecz11Jutro && z.klubId === s.mojKlub); // 2.1.19 (H41)
+      raportTygodniaDnia(s, z, o); // 2.1.19 (P148)
     } catch (e) { if (scisly()) throw e; }
   }
+  // 2.1.19 (H38): kursy trenerskie UEFA Futsal — menedżer (klucz „menedzer”, praca: klub z sekcją futsalu) i postać zawodnika (jego id)
+  try {
+    const kz = czyKarieraZawodnika(s); const kto = kz ? ids.find((id) => decydujeGracz(s, id)) : "menedzer";
+    const t = kto ? trenerDnia(s, kto, !kz && !!s.mojKlub && sekcjaFutsalu(s, s.mojKlub)) : undefined; if (t && kz && kto) logB(s, osobaB(s, kto), 31, "🎓", t, 3);
+  } catch (e) { if (scisly()) throw e; }
   const st1 = odczytFP(s); if (!st1) return; st1.ostatniDzien = dzis;
   try { rozegrajLigi(s, osoby, flagi); } catch (e) { if (scisly()) throw e; }
   try { pucharyDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.17: Puchar Polski w futsalu i w piłce plażowej (w tle)
+  try { finalyDnia(s, osoby); } catch (e) { if (scisly()) throw e; }
+  try { mlodziezDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.18: CLJ U-19 i MMP w futsalu (w tle) // 2.1.18: play-off, Superpuchar, MP plażowe, awanse/spadki/baraże (w tle)
+  try { swiatDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.19 (sesja 3): turnieje zimowe, kobiety, puchary europejskie, reprezentacje (w tle)
 }

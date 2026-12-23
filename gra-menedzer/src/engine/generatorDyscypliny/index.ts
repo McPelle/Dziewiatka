@@ -14,6 +14,10 @@
 // Uczciwość wobec realnych klubów: ciężkie kwalifikacje (znieważenie sędziego, plucie…), protesty i odjęcia punktów
 // tylko dla klubów GENEROWANYCH (Klub.prawdziwy === false) albo klubu gracza; realne kluby — wyłącznie neutralne
 // sentencje kar automatycznych (kartki). Kibice nigdy nie są przypisywani do realnych grup (tylko „kibice gospodarzy/gości”).
+import { ewidencjaPauzZaZolte } from "../dyscyplinaRealia/kasowanie";
+import { KAUCJA_PZPN, POMYLKA_OSOBY } from "../dyscyplinaRealia/zrodla";
+import { czynNiedostrzezony, pomylkaCoDoOsoby, WYMIAR_NIEDOSTRZEZONEGO } from "../dyscyplinaRealia/wideo";
+import { sankcjaDyskryminacjiPzpn } from "../dyscyplinaRealia/dyskryminacja";
 import { Los } from "../generatorSwiata/los";
 import { dateKolejki, kalendarzSzczebla, rokJesieni } from "../kalendarz";
 import { zl } from "../losuj";
@@ -109,7 +113,7 @@ function zawodnicy(c: Ctx, wynikMoj: Wynik | undefined) {
       const z = s.zawodnicy[id]; const prev = D.migawka[id]; if (!z || !prev) continue;
       const dk = Math.max(0, z.kartki - prev[0]);
       const nowa = Math.max(0, z.zawieszenie - prev[1]);
-      if (!dk && !nowa) continue;
+      if (!dk && !nowa) { if (prev[1] > 0) ewidencjaPauzZaZolte(s, id, 1, 0); continue; } // 2.1.21 (P25): odbyta pauza — najpierw za kartki
       let zolta = 0; for (let n = z.kartki - dk + 1; n <= z.kartki; n++) zolta += PAUZA_ZA_NAPOMNIENIA.pauza(n);
       zolta = Math.min(zolta, nowa);
       const moj = kid === s.mojKlub;
@@ -129,14 +133,33 @@ function zawodnicy(c: Ctx, wynikMoj: Wynik | undefined) {
         dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: true, pewne: true, kwota: kwotaZ,
           tresc: `${z.kartki}. napomnienie w sezonie — kara pieniężna ${zl(kwotaZ)} wg taryfikatora`, podstawa: `taryfikator kar ${zwiazekGracza(s).dop}` });
       }
+      ewidencjaPauzZaZolte(s, id, prev[1] > 0 ? 1 : 0, zolta); // 2.1.21 (P25): pochodzenie pauzy (za napomnienia przepada po sezonie)
       const czerw = nowa - zolta;
       if (czerw > 0) wykluczenie(c, k, z, czerw, czerwoneMoje.get(id));
     }
+  }
+  { // 2.1.21 (P28): RD art. 49 — czyn na czerwoną kartkę niedostrzeżony przez sędziego, ujawniony na zapisie wideo
+    const mk = s.kluby[s.mojKlub];
+    const sp = mk && graly.has(mk.id) ? czynNiedostrzezony(s, mk.id, r, s.taktyka?.sklad) : undefined;
+    if (sp) { sp.zawieszenie += WYMIAR_NIEDOSTRZEZONEGO;
+      dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: mk.id, osobaId: sp.id, osoba: nazwaZ(sp), moje: true, pewne: false, wymiar: WYMIAR_NIEDOSTRZEZONEGO,
+        tresc: `dyskwalifikacja na ${meczeMian(WYMIAR_NIEDOSTRZEZONEGO)} — brutalny faul niedostrzeżony przez sędziego, ujawniony na zapisie wideo i w sprawozdaniu delegata`, podstawa: "RD PZPN art. 49 § 1–2 (częstość i wymiar — model gry)" }); }
   }
 }
 
 function wykluczenie(c: Ctx, k: Klub, z: Zawodnik, pauza: number, opisMoj: string | undefined) {
   const { s } = c; const moj = k.id === s.mojKlub;
+  if (moj) { // 2.1.21 (P28): RD art. 48 — pomyłka co do osoby wykazana na nagraniu: kara z automatu anulowana, ukarany sprawca
+    const sp = pomylkaCoDoOsoby(s, k.id, z, c.r, s.taktyka?.sklad);
+    if (sp) {
+      const zd = Math.min(pauza, z.zawieszenie); z.zawieszenie -= zd; sp.zawieszenie += pauza;
+      dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: k.id, osobaId: z.id, osoba: nazwaZ(z), moje: true, pewne: false,
+        tresc: `odstąpienie od kary z automatu — zapis wideo wykazał, że sędzia wykluczył niewłaściwego zawodnika (pomyłka co do osoby); kartka anulowana`, podstawa: POMYLKA_OSOBY.zrodlo });
+      dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: k.id, osobaId: sp.id, osoba: nazwaZ(sp), moje: true, pewne: false, wymiar: pauza,
+        tresc: `dyskwalifikacja na ${meczeMian(pauza)} — sprawca przewinienia ustalony na nagraniu (zamiast ${nazwaZ(z)})`, podstawa: POMYLKA_OSOBY.zrodlo });
+      return;
+    }
+  }
   const los = new Los("dyscyplina-czerwona", (s as { trenerDna?: number }).trenerDna, s.sezon, c.r, z.id);
   let p: Przewinienie = opisMoj?.startsWith("druga żółta") ? "druga_zolta" : pauza <= 1 ? (moj ? "dogso" : los.szansa(0.6) ? "druga_zolta" : "dogso") : pauza === 2 ? "powazny_faul" : "gwaltowne";
   let wymiar = pauza;
@@ -202,7 +225,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
     const o = dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: !ciezkie, wymiar: wym, kwota: kwota || undefined,
       tresc: `zakaz prowadzenia drużyny z ławki przez ${meczeMian(wym)} — wydalenie: ${pow}${kwota ? `; kara pieniężna ${zl(kwota)}` : ""}`,
       podstawa: "Regulamin Dyscyplinarny PZPN — wykluczenie osoby uprawnionej do przebywania na ławce rezerwowych" });
-    if (ciezkie) o.odwolanie = { status: "mozliwe", termin: r + 1, oplata: oplataOdwolania(mk.poziom).kwota };
+    if (ciezkie) o.odwolanie = { status: "mozliwe", termin: r + 1, oplata: KAUCJA_PZPN.osoba }; // 2.1.21: trener — osoba fizyczna, RD art. 145 § 1 pkt 5
     out.push(`🟥 Sędzia wyrzucił Cię z ławki (${pow}). ${c.org.nazwa}: zakaz ławki na ${meczeMian(wym)} — najbliższy mecz oglądasz z trybun, na ławce asystent.`);
   } else if (live === "zolta" || (live === undefined && los.szansa(baza * emocje))) {
     D.trener.zolte++;
@@ -337,6 +360,18 @@ function kibice(c: Ctx, w: Wynik | undefined): string[] {
       podstawa: i.dyskryminacja ? "Regulamin Dyscyplinarny PZPN — zachowania dyskryminacyjne (kara dla klubu nie niższa niż 5 000 zł); sprawozdanie delegata" : "Regulamin Dyscyplinarny PZPN — odpowiedzialność klubu za zachowanie kibiców; sprawozdanie delegata" });
   }
   for (const t of wyjazd) { const k = kara(t); dodaj(c, { organ: c.org.kod, podmiot: "kibice", klubId: mk.id, osoba: "kibice gości (Wasi)", moje: true, pewne: true, kwota: k?.kwota, tresc: `kara pieniężna${k ? ` ${zl(k.kwota)}` : ""} za zachowanie kibiców drużyny gości na meczu wyjazdowym`, podstawa: "Regulamin Dyscyplinarny PZPN — odpowiedzialność klubu za zachowanie kibiców" }); }
+  for (const sd of ["gospodarzy", "gosci"] as const) { // 2.1.21 (P27): sankcje po meczu za dyskryminację — RD art. 67 § 1–2 (dyscyplinaRealia/dyskryminacja)
+    if (!inc.some((i) => i.dyskryminacja && i.sektor === sd)) continue;
+    const kid = sd === "gospodarzy" ? mk.id : w.gosc; const kk = s.kluby[kid]; if (!kk) continue;
+    const x = sankcjaDyskryminacjiPzpn(s, kid); const moj = kid === s.mojKlub;
+    if (x.n < 2) continue;
+    if (!moj && !generowany(kk)) continue; // realnym klubom nie przypisujemy kar punktowych (jak w walkowerach)
+    kk.karaPunktowa = (kk.karaPunktowa ?? 0) + x.pkt;
+    if (moj && x.bezPublicznosci) s.zakazTrybun = Math.max(s.zakazTrybun ?? 0, 1);
+    dodaj(c, { organ: c.org.kod, podmiot: "klub", klubId: kid, osoba: kk.nazwa, moje: moj, pewne: x.pewne, wymiar: moj && x.bezPublicznosci ? 1 : undefined,
+      tresc: `zachowania dyskryminacyjne kibiców: ${x.tresc}`, podstawa: x.zrodlo });
+    if (moj) out.push(`⚖️ ${c.org.nazwa}: ${x.n}. mecz z zachowaniami dyskryminacyjnymi naszych kibiców — ${x.pkt} pkt ujemne${x.bezPublicznosci ? " i najbliższy mecz u siebie bez publiczności" : ""}.`);
+  }
   const nasze = inc.some((i) => i.sektor === "gospodarzy") || wyjazd.length > 0;
   if (!nasze) return out;
   const n = ++D.incydentyKolejek;
@@ -359,15 +394,38 @@ export function zlozOdwolanie(s: StanGry, id: string): string {
   const D = stanDyscypliny(s); const o = D.orzeczenia.find((x) => x.id === id); const mk = s.kluby[s.mojKlub];
   if (!o?.odwolanie || o.odwolanie.status !== "mozliwe") return "Od tej uchwały nie można już wnieść odwołania.";
   if (s.kolejka > o.odwolanie.termin) { o.odwolanie.status = "prawomocne"; return `Minął termin ${TERMIN_ODWOLANIA.dni} dni na odwołanie — uchwała jest prawomocna.`; }
-  mk.kasa -= o.odwolanie.oplata; o.odwolanie.status = "zlozone"; o.odwolanie.decyzja = s.kolejka;
-  const org = organyLigi(s, mk.poziom, s.ligi[mk.poziom - 1]?.nazwa);
-  return `📨 Odwołanie wniesione do ${org.odwolawczyDop} za pośrednictwem organu I instancji (opłata ${zl(o.odwolanie.oplata)}). Wniesienie odwołania nie wstrzymuje wykonania kary — decyzja na najbliższym posiedzeniu.`;
+  return wniesOdwolanie(s, o, "gracz");
+}
+/** 2.1.21 (P26): wniesienie odwołania — RD PZPN art. 144 § 5–6: za pośrednictwem organu I instancji; wstrzymuje wykonanie
+ *  kary, chyba że orzeczenie ma rygor natychmiastowej wykonalności (art. 141; kary za bezpieczeństwo na obiekcie — z mocy
+ *  § 2, poza walkowerem i karą pieniężną). Pauza „z automatu” za wykluczenie (art. 58) biegnie niezależnie od odwołania. */
+function wniesOdwolanie(s: StanGry, o: Orzeczenie, decydent: "gracz" | "klub"): string {
+  const od = o.odwolanie!; const k = s.kluby[o.klubId] ?? s.kluby[s.mojKlub];
+  k.kasa -= od.oplata; od.status = "zlozone"; od.decyzja = s.kolejka; od.decydent = decydent;
+  const org = organyLigi(s, k.poziom, s.ligi[k.poziom - 1]?.nazwa);
+  od.rygor ??= o.podmiot === "klub" && /publiczności|kibic|pirotechn|bezpiecze/i.test(o.tresc) && !/walkower/.test(o.tresc);
+  let wstrz = "";
+  if (!od.rygor) {
+    const z = o.osobaId ? s.zawodnicy[o.osobaId] : undefined;
+    const czesc = Math.max(0, (o.wymiar ?? 0) - (o.podmiot === "zawodnik" ? 1 : 0));
+    if (o.podmiot === "zawodnik" && z && czesc > 0) { const x = Math.min(czesc, z.zawieszenie); if (x > 0) { z.zawieszenie -= x; od.wstrzymane = x; wstrz = ` Wykonanie kary wstrzymane do decyzji (${meczeMian(x)} ponad pauzę automatyczną).`; } }
+    else if (o.podmiot === "trener" && (o.wymiar ?? 0) > 0) { const D = stanDyscypliny(s); const x = Math.min(o.wymiar ?? 0, D.trener.zakaz); if (x > 0) { D.trener.zakaz -= x; od.wstrzymane = x; wstrz = ` Wykonanie zakazu ławki wstrzymane do decyzji.`; } }
+  }
+  const kto = decydent === "klub" ? `Zarząd klubu ${k.nazwa} wnosi odwołanie` : "📨 Odwołanie wniesione";
+  return `${decydent === "klub" ? "📨 " : ""}${kto} do ${org.odwolawczyDop} za pośrednictwem organu I instancji (kaucja ${zl(od.oplata)}, zwrot tylko przy uwzględnieniu w całości).${od.rygor ? " Orzeczenie ma rygor natychmiastowej wykonalności — kara jest wykonywana mimo odwołania." : wstrz || " Wniesienie odwołania wstrzymuje wykonanie kary."} Decyzja na najbliższym posiedzeniu.`;
+}
+/** Kariera zawodnika: o odwołaniu decyduje klub (AI) — reguła: odwołanie od kar komisji ≥ 2 mecze albo kary pieniężnej
+ *  ≥ 30% skali kar szczebla, jeśli stać klub na kaucję. Ta sama reguła dla każdej kariery prowadzonej przez AI. */
+export function decyzjaKlubuOOdwolaniu(s: StanGry, o: Orzeczenie): boolean {
+  const k = s.kluby[o.klubId]; if (!k || !o.odwolanie || o.odwolanie.status !== "mozliwe") return false;
+  return ((o.wymiar ?? 0) >= 2 || (o.kwota ?? 0) >= skalaKar(k.poziom) * 0.3) && k.kasa > o.odwolanie.oplata * 4;
 }
 
 function odwolania(c: Ctx): string[] {
   const { s, D, r } = c; const out: string[] = []; const mk = s.kluby[s.mojKlub];
   for (const o of D.orzeczenia) {
     const od = o.odwolanie; if (!od) continue;
+    if (od.status === "mozliwe" && s.karieraZawodnika && r <= od.termin && decyzjaKlubuOOdwolaniu(s, o)) out.push(wniesOdwolanie(s, o, "klub")); // 2.1.21 (P26): w karierze zawodnika decyduje klub
     if (od.status === "mozliwe" && r > od.termin) { od.status = "prawomocne"; continue; }
     if (od.status !== "zlozone" || (od.decyzja ?? 0) > r) continue;
     const los = new Los("dyscyplina-ko", o.id);
@@ -375,6 +433,11 @@ function odwolania(c: Ctx): string[] {
     const x = los.f();
     const wynik = x < 0.06 ? "uchylone" : x < (ciezka ? 0.42 : 0.26) ? "zlagodzone" : "utrzymane";
     od.status = wynik;
+    { // 2.1.21 (P26): koniec wstrzymania — utrzymana albo złagodzona kara wraca do wykonania (bez podwyższenia: art. 146 § 2)
+      const w = od.wstrzymane ?? 0; od.wstrzymane = 0;
+      if (w > 0 && wynik !== "uchylone") { const z = o.osobaId ? s.zawodnicy[o.osobaId] : undefined; if (o.podmiot === "zawodnik" && z) z.zawieszenie += w; else if (o.podmiot === "trener") D.trener.zakaz += w; }
+    }
+    { const os = skladOrganu(s, D, `${zwiazekGracza(s).kod}:KO:${c.org.kod}`); od.sklad = `${imieINazwisko(os[0])} (przewodnicząc${os[0].plec === "K" ? "a" : "y"}), ${imieINazwisko(os[1])}, ${imieINazwisko(os[2])}`; }
     let opis = "";
     if (wynik !== "utrzymane") {
       const z = o.osobaId ? s.zawodnicy[o.osobaId] : undefined;
@@ -390,7 +453,7 @@ function odwolania(c: Ctx): string[] {
       : los.z(["zapis wideo wykazał, że przewinienia nie popełnił ukarany", "istotne uchybienia proceduralne w postępowaniu I instancji"]);
     dodaj(c, { organ: "KO", podmiot: o.podmiot, klubId: o.klubId, osobaId: o.osobaId, osoba: o.osoba, moje: true, pewne: true,
       tresc: `w sprawie ${o.nrUchwaly.replace("Uchwała", "uchwały")}: ${wynik === "utrzymane" ? "utrzymać w mocy zaskarżoną uchwałę" : wynik === "zlagodzone" ? `zmienić zaskarżoną uchwałę i złagodzić karę (${opis})` : `uchylić zaskarżoną uchwałę (${opis})`} — ${od.uzasadnienie}`,
-      podstawa: "Regulamin Dyscyplinarny PZPN — postępowanie odwoławcze; orzeczenie ostateczne" });
+      podstawa: `RD PZPN art. 146 § 1 (orzeczenie II instancji; skład orzekający: ${od.sklad}); uzasadnienie z urzędu w 30 dni — art. 147: ${wynik === "utrzymane" ? "zarzuty odwołania nie zostały uwzględnione" : "wskazano powody zmiany orzeczenia I instancji"}; orzeczenie ostateczne` });
     out.push(`⚖️ ${c.org.odwolawczy} (${o.osoba}): ${wynik === "utrzymane" ? "odwołanie oddalone — kara utrzymana" : wynik === "zlagodzone" ? `kara złagodzona — ${opis}` : `uchwała uchylona — ${opis}`}. Orzeczenie jest ostateczne.`);
   }
   return out;
@@ -414,7 +477,7 @@ function komunikaty(c: Ctx): string[] {
       sklad: [`przewodnicząc${osoby[0].plec === "K" ? "a" : "y"}: ${imieINazwisko(osoby[0])}`, `członkowie: ${imieINazwisko(osoby[1])}, ${imieINazwisko(osoby[2])}`],
       orzeczenia: lista.map((o) => o.id),
       pouczenie: organ === "KO" ? "Orzeczenia Komisji Odwoławczej są ostateczne w toku postępowania związkowego."
-        : `Od uchwał przysługuje odwołanie do ${c.org.odwolawczyDop} w terminie ${TERMIN_ODWOLANIA.dni} dni od dnia doręczenia, za pośrednictwem ${dop}, po wniesieniu opłaty ${zl(oplataOdwolania(s.kluby[s.mojKlub]?.poziom ?? 9).kwota)}.${organ !== "WG" ? " Dyskwalifikacje za napomnienia biegną od najbliższego meczu mistrzowskiego." : ""}`,
+        : `Od uchwał przysługuje odwołanie do ${c.org.odwolawczyDop} w terminie ${TERMIN_ODWOLANIA.dni} dni od dnia doręczenia, za pośrednictwem ${dop}, po wniesieniu kaucji ${zl(oplataOdwolania(s.kluby[s.mojKlub]?.poziom ?? 9).kwota)} (zwrot przy uwzględnieniu odwołania w całości). Wniesienie odwołania wstrzymuje wykonanie kary, chyba że uchwała ma rygor natychmiastowej wykonalności; pauza za wykluczenie z gry biegnie z automatu.${organ !== "WG" ? " Dyskwalifikacje za napomnienia biegną od najbliższego meczu mistrzowskiego." : ""}`,
     };
     D.komunikaty.unshift(kom);
     const moje = lista.filter((o) => o.moje);

@@ -9,6 +9,7 @@ import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { BudzetZarzadu } from "./BudzetZarzadu";
 import { StrukturaBudzetu } from "./StrukturaBudzetu";
+import { FinanseRealia } from "./FinanseRealia";
 import { RachunekSezonu } from "./RachunekSezonu";
 import { PustyStan, Sekcja, WierszDanych } from "./komponenty";
 
@@ -36,6 +37,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
       podtytul={<>Na koncie: <Text style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontWeight: "900" }}>{zl(k.kasa)}</Text>{k.karaPunktowa ? <Text style={{ color: K.czerwony }}>{`\nKara PZPN: −${k.karaPunktowa} pkt w tym sezonie (za zadłużenie). Ureguluj finanse, by ją cofnąć.`}</Text> : null}</>}>
             <BudzetZarzadu s={s} />
             <StrukturaBudzetu s={s} />
+            <FinanseRealia s={s} />
             <RachunekSezonu s={s} />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
             {wiersz("Sponsorzy i stałe wpływy (plan)", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}

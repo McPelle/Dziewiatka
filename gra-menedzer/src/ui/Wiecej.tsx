@@ -1,4 +1,6 @@
 import { Odtwarzacz } from "./Odtwarzacz";
+import { PanelDostepnosci } from "./dostepnosc/PanelDostepnosci"; // P118
+import { Wyszukiwarka } from "./Wyszukiwarka"; // P116: globalne wyszukiwanie
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { UstawieniaRenderera } from "./three/renderer/UstawieniaRenderera";
 import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
@@ -90,6 +92,7 @@ const WPISY: Wpis[] = [
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
   { key: "przepisy", ikona: "⚖️", nazwa: "Przepisy i regulaminy", opis: "Licencja, awanse i spadki, okna, wypożyczenia, cennik meczu, kartki", grupa: "Rozgrywki", tryb: "inline" },
   { key: "reprezentacje", ikona: "🇵🇱", nazwa: "Reprezentacje", opis: "Kadry PZPN od A do U-15: terminarz, tabele, powołani, ranking FIFA", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "szukaj", ikona: "🔎", nazwa: "Szukaj", opis: "Zawodnicy, kluby, sędziowie i ligi — z filtrami", grupa: "Rozgrywki", tryb: "inline" },
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Każda liga, klub i zawodnik", grupa: "Rozgrywki", tryb: "modal" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, kadra, rekordy", grupa: "Rozgrywki", tryb: "modal" },
   { key: "autorzy", ikona: "📷", nazwa: "Licencje i autorzy zdjęć", opis: "Zdjęcia i mapy na wolnych licencjach — autorzy i warunki licencji", grupa: "Rozgrywki", tryb: "modal" },
@@ -129,6 +132,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "reprezentacje" && <EkranReprezentacji s={s} odswiez={odswiez} />}
           {inlineOtwarte === "glosy" && <GeneratorGlosow s={s} odswiez={odswiez} />}
           {inlineOtwarte === "przepisy" && <PrzepisyPzpn s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "szukaj" && <Wyszukiwarka s={s} odswiez={odswiez} />}
           {inlineOtwarte === "murawa" && <Murawa s={s} odswiez={odswiez} />}
           {inlineOtwarte === "wieluGraczy" && <GraWieloosobowa s={s} odswiez={odswiez} />}
         </View>
@@ -157,6 +161,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
         <TytulSekcji tytul="Klub i otoczenie" styl={{ marginTop: 20 }} />
         <PanelTrudnosci s={s} odswiez={odswiez} />
+        <PanelDostepnosci />
         <Osiagniecia s={s} odswiez={odswiez} />
         <MapaWojewodztwa s={s} odswiez={odswiez} />
         <WydzialGier s={s} odswiez={odswiez} />

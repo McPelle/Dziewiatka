@@ -5,6 +5,7 @@
 // terminy wyjazdu/powrotu, kadry młodzieżowe — bez obowiązku), kwalifikowalność (art. 5–9 Regulaminu stosowania Statutu FIFA).
 // Skutki w klubie: wiadomość, nieobecność w treningu i meczach, zmęczenie podróżą (dystans, strefy czasowe), ryzyko urazu,
 // świadczenia FIFA/UEFA dla klubów (program „Club Benefits”), dorobek reprezentacyjny (kadraStat), prestiż.
+import { zapiszPrzelozenie } from "../przelozeniaMeczow"; // P95
 import type { StanGry, Zawodnik } from "../types";
 import { powolaniNaDzien, rejestrujPowolania, kwalifikujeSieDoPolski, type PowolanieInfo } from "../generatorReprezentacji/powolaniaApi";
 import { nadajUraz, TYPY_URAZOW } from "../urazy";
@@ -263,6 +264,7 @@ export function wniosekOPrzelozenie(s: StanGry, dataMeczu: Date): void {
   const zgoda = r.szansa(pow.length >= 3 ? 0.85 : pow.length === 2 ? 0.6 : 0.35);
   sw.wnioski.push({ data: t, mecz: klucz, ile: pow.length, zgoda }); if (sw.wnioski.length > 30) sw.wnioski = sw.wnioski.slice(-30);
   const nazwy = pow.map((p) => `${s.zawodnicy[p.zawodnikId].nazwisko} (${p.kraj})`).join(", ");
+  zapiszPrzelozenie(s, { powod: "kadra", organ: "organ prowadzący rozgrywki (PZPN)", opis: `powołani do reprezentacji: ${nazwy}`, zgoda }); // P95
   if (zgoda) {
     for (const p of pow) if (/^powołanie/.test(s.niedostepni[p.zawodnikId] ?? "")) delete s.niedostepni[p.zawodnikId];
     (s as { zaleglosc?: number }).zaleglosc = ((s as { zaleglosc?: number }).zaleglosc ?? 0) + 1;

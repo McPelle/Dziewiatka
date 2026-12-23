@@ -1,6 +1,8 @@
 // Ekran kariery zawodnika (łatka 2.0.0; obudowa 1:1 z karierą menedżera od 2.1.9): nagłówek kariery (ds/naglowekKariery),
 // dolny/boczny pasek zakładek, „Więcej” z zapisem (ds/zapisKariery), „Twoje mecze” (mecz/ListaTwoichMeczow), dzień w kalendarzu (PanelDnia).
 // Dane wyłącznie z selektorów silnika (src/engine/karieraZawodnika — README.md); akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis.
+import { OdprawaRywala } from "../taktyka/OdprawaRywala"; // sesja 6: P39 (wspólny komponent z Taktyką menedżera)
+import { PanelPrzelozen } from "../mecz/PanelPrzelozen"; // P95
 import { ZmianaNapisu } from "./KartaNapisu";
 import { napisZawodnika } from "../../engine/napisKoszulki";
 import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
@@ -47,6 +49,12 @@ import { OSIAGNIECIA_ZAWODNIKA } from "../../engine/osiagniecia"; // ten sam mec
 import { Samouczek, KROKI_ZAWODNIKA } from "../Samouczek"; // powołania — ten sam rejestr co u menedżera
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
+import { MojTydzien } from "./MojTydzien";
+import { opinieOPotencjale } from "../../engine/potencjalWidoczny"; // P62
+import { TestyPrzygotowan } from "./TestyPrzygotowan"; // P65
+import { PlanNauki } from "./PlanNauki"; // P57
+import { RozwojMinuty } from "./RozwojMinuty"; // P58
+import { PanelDostepnosci } from "../dostepnosc/PanelDostepnosci"; // P118 // P113: tygodniowe podsumowanie
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
 import { SekcjeOkresu } from "../SekcjeOkresu"; // okres przygotowawczy — te same sekcje co u menedżera (podgląd)
@@ -237,6 +245,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onNowa, onKarieraTrenera 
         {zak === "wiecej" && <SiatkaDzialow dzialy={DZIALY_ZAWODNIKA} grupy={GRUPY_DZIALOW} kolory={KOLOR_DZIALOW} na={(d) => setZak(d.key)} />}
         {/* 2.1.11: poziom trudności w trakcie kariery (tylko w dół) — ten sam panel co w „Więcej” menedżera; silnik czyta s.trudnosc na bieżąco */}
         {zak === "wiecej" && <View style={{ marginTop: 16 }}><PanelTrudnosci s={s} odswiez={odswiez} /></View>}
+        {zak === "wiecej" && <PanelDostepnosci />}
         {ostatni && !okno && zak !== "kalendarz" ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "poKarierze" && koniec ? (
           <View style={st.karta}>
@@ -323,7 +332,7 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
           <Text style={{ color: K.tekst, ...rozmiarWLiniach(`${p.imie} ${p.nazwisko}${p.numer ? `  #${p.numer}` : ""}`, szerNazwyProfilu(uk), 20, 12), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2} ellipsizeMode="tail">{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
           <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
           {/* łatka 1.14: na wąskim ekranie (390 px) data urodzenia przechodzi do drugiego wiersza w całości, nie jest ucinana */}
-          <Text style={st.maly} numberOfLines={2}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · {`ur. ${p.dataUr}`}</Text>
+          <Text style={st.maly} numberOfLines={2}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${Math.round(p.waga)} kg` : ""} · {`ur. ${p.dataUr}`}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
             <Herb klub={s.kluby[p.klubId]} rozmiar={20} />
             <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>{p.klub} · {nazwaDruzyny(kz0(s))}</Text>
@@ -334,7 +343,8 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
         </View>
       </View>
       <View style={[st.karta, { paddingVertical: 12 }]}>
-        <WierszDanych pierwszy etyk="Potencjał (prognoza)" wart={`${p.potencjal.od}–${p.potencjal.do} · ${p.potencjal.opis}`} />
+        <WierszDanych pierwszy etyk="Potencjał — zdaniem trenera" wart={`${p.potencjal.od}–${p.potencjal.do} · ${p.potencjal.opis}`} />
+        {(() => { const a = opinieOPotencjale(s, z).agent; return <WierszDanych etyk="Potencjał — zdaniem agenta" wart={`${a.od}–${a.do} · ${a.opis}`} />; })()}
         <WierszDanych etyk="Rozgrywki" wart={p.liga} />
         <WierszDanych etyk="Status" wart={p.status} kolor={p.kontuzja > 0 ? K.czerwony : undefined} />
         {z.kontuzja > 0 && z.uraz ? <WierszDanych etyk="Uraz" wart={opisPowrotu(s, z)} kolor={K.czerwony} /> : null}
@@ -354,6 +364,9 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
         {d.powody.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
       </Sekcja>
 
+      {/* P113: „Mój tydzień” — podsumowanie minionego tygodnia */}
+      <MojTydzien s={s} />
+
       {/* forma, kondycja, morale */}
       <Sekcja tytul="Forma i samopoczucie" ikona="❤">
         <SiatkaKafli kolumny={3} kafle={[
@@ -363,9 +376,14 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
         ]} />
       </Sekcja>
 
+      {/* P65: testy okresu przygotowawczego i porównanie z poprzednim */}
+      <TestyPrzygotowan z={z} />
+      <PlanNauki s={s} z={z} edycja />
+      <RozwojMinuty s={s} z={z} />
+
       {/* atrybuty */}
       <Sekcja tytul="Atrybuty" ikona="📊">
-        <View style={{ alignItems: "center", marginBottom: 8 }}><PierscienOVR ovr={z.umiej} potencjal={z.potencjal} klucz={`kz-${z.id}`} /></View>
+        <View style={{ alignItems: "center", marginBottom: 8 }}><PierscienOVR ovr={z.umiej} potencjal={Math.round((p.potencjal.od + p.potencjal.do) / 2)} klucz={`kz-${z.id}`} /></View>
         {p.atrybuty.map((a) => <PasekAtrybutu key={a.klucz} etykieta={a.nazwa} v={a.wartosc} wyrozniony={a.klucz === (z.poz === "BR" ? "br" : z.poz === "OBR" ? "obr" : z.poz === "POM" ? "pod" : "str")} />)}
         {p.cechy.length ? <Text style={[st.maly, { marginTop: 6 }]}>Cechy: {p.cechy.join(", ")}</Text> : null}
       </Sekcja>
@@ -507,6 +525,8 @@ function KalendarzZawodnika({ s, odswiez, zawodnik, dalejSezon }: { s: StanGry; 
       {/* 2.1.13: kafle pulpitu jak u menedżera (forma, najbliższy mecz, liga, tabela wokół Ciebie) — drużyna zawodnika, także juniorzy;
           bez finansów klubu (decyzje klubu) */}
       <KafelkiPulpitu s={s} juniorzy={kzStan(s).druzyna !== "seniorzy" ? (kzStan(s).druzyna as KatJun) : undefined} finanse={false} />
+      {/* sesja 6 (P39): ta sama odprawa przedmeczowa co w Taktyce menedżera — przygotowuje ją trener klubu zawodnika */}
+      {kzStan(s).druzyna === "seniorzy" && !s.koniecSezonu ? <Sekcja tytul="Odprawa trenera przed meczem" ikona="📋"><OdprawaRywala s={s} /></Sekcja> : null}
       {/* baraże — ten sam panel co na pulpicie menedżera; mecz w dzienniku meczów zawodnika */}
       <PanelBarazy s={s} odswiez={odswiez} zawodnikId={zawodnik.zawodnikId} onMecz={zawodnik.zapiszMecz} />
       {s.okres ? <SekcjeOkresuOdczyt s={s} /> : null}
@@ -631,6 +651,7 @@ function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) 
       {inne.length ? <ListaTwoichMeczow tytul="Puchary, sparingi i inne mecze" pozycje={inne.slice().reverse().map((m, i) => pozycjaZMeczu(s, m, `i${i}`, () => pokaz(m)))} /> : null}
       <TerminarzLigi s={kopia} otworz={setKarta} juniorzy={kz.druzyna !== "seniorzy" ? kz.druzyna : undefined} />
       <KartaMeczu s={kopia} mecz={karta} onClose={() => setKarta(null)} />
+      <PanelPrzelozen s={s} />
       <Sekcja tytul="Statystyki sezonu" ikona="📈">
         <SiatkaKafli kolumny={4} kafle={[
           { etykieta: "Mecze", wartosc: sez.suma.mecze }, { etykieta: "Minuty", wartosc: sez.suma.minuty }, { etykieta: "Gole", wartosc: sez.suma.gole }, { etykieta: "Asysty", wartosc: sez.suma.asysty },

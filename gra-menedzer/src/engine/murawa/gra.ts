@@ -9,7 +9,7 @@ import { hashTekstu } from "../generatorPogody/szum";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodnia } from "../kalendarz";
 import { oprawaSzczebla } from "../realizmMeczu/szczebel";
 import { meczUefaDnia } from "../generatorPucharowEuropejskich/most";
-import { BUDZET_SZCZEBLA, ZRODLA_CIEPLA, FIRMY_MURAWY, MIES_D, PROJEKTY, SKALA_SZCZEBLA, SPRZET, WZORY, ZABIEGI, powierzchnia, wymogiSzczebla, wysokoscSzczebla } from "./dane";
+import { budzetMurawy, ZRODLA_CIEPLA, FIRMY_MURAWY, MIES_D, PROJEKTY, SKALA_SZCZEBLA, SPRZET, WZORY, ZABIEGI, powierzchnia, wymogiSzczebla, wysokoscSzczebla } from "./dane";
 import { bramkoweMapy, jakoscMurawy, krokDnia, kosztZabiegu, minWysokoscSprzetu, prognozaWzrostu, slowoJakosci, sredniaMapy, u, wykonajZabieg, zuzyj } from "./model";
 import { cienTrybun, nowyGreenkeeper, nowyStanMurawy, uzupelnijStan } from "./stan";
 import { brakiMurawy, inspekcjaUefa, ocenaPoMeczu, ocenaSezonuAI, wOkresiePodgrzewania } from "./licencja";
@@ -52,8 +52,7 @@ export function migrujMurawe(s: StanGry): void {
 
 /** Roczny budżet murawy przyznany przez zarząd (bez podgrzewania i inwestycji). */
 export function limitBudzetu(s: StanGry): number {
-  const k = s.kluby[s.mojKlub]; const [a, b] = BUDZET_SZCZEBLA[Math.max(0, Math.min(8, k.poziom - 1))];
-  return Math.round((a + (b - a) * Math.max(0, Math.min(1, k.renoma ?? 0.4))) / 1000) * 1000;
+  const k = s.kluby[s.mojKlub]; return budzetMurawy(k.poziom, k.renoma);
 }
 
 /** Synchronizacja z polem klubu `murawa` (używanym przez mecz, urazy, trening, licencję, 3D) — w obie strony. */

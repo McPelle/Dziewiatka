@@ -5,6 +5,8 @@
 // zespołu, dzień medialny, prezentacja drużyny, dziennik okresu i podsumowanie na start rundy. Kluby AI — ai.ts.
 // Integracja: engine/okres.ts (rozpocznijOkres → inicjujOkresGen, dzienOkresu → dzienUrlopuGen/dzienPrzygotowanGen,
 // koniec → zakonczOkresGen). Bez importu okres.ts w czasie działania (brak cyklu) — tylko typy.
+import { zapiszTestyZawodnika } from "./historiaTestow"; // P65
+import { planTurniejuHalowego, rozegrajTurniejHalowy } from "./turniejHalowy"; // P103
 import type { Klub, StanGry, Zawodnik } from "../types";
 import type { Okres } from "../okres";
 import { um } from "../umiejetnosci";
@@ -63,7 +65,12 @@ export function inicjujOkresGen(s: StanGry): void {
     const d = zIso(t.data); if (d >= start && d <= plusDni(koniec, 40)) wpis(s, g, t.typ === "okno" ? "📝" : t.typ === "uefa" ? "⭐" : "🏆", `${dataKrotko(d)}: ${t.tekst}.`, "kalendarz", 0);
   }
   // amatorzy: przerwa zimowa trwa długo — część drużyny gra w halowych turniejach, część ma pracę na zmiany
-  if (rodzaj === "zima" && k.poziom >= 5) wpis(s, g, "🏟", `Długa przerwa zimowa (${odm(Math.round((o.dniUrlopu + o.dniPrzygotowan) / 7), "tydzień", "tygodnie", "tygodni")}) — w styczniu część chłopaków gra w halowych turniejach gminnych, treningi ruszają ${dataSlownie(dataDniaOkresu(o, o.dniUrlopu))}.`, "kalendarz", 0);
+  if (rodzaj === "zima" && k.poziom >= 5) {
+    // P103: zamiast ogólnego zdania — konkretny turniej halowy (turniejHalowy.ts), gdy styczniowy weekend wypada w urlopie
+    try { g.halowy = planTurniejuHalowego(s, k, rodzaj, start, o.dniUrlopu, kadraKlubu(s)) ?? undefined; } catch { g.halowy = undefined; }
+    const h = g.halowy;
+    wpis(s, g, "🏟", `Długa przerwa zimowa (${odm(Math.round((o.dniUrlopu + o.dniPrzygotowan) / 7), "tydzień", "tygodnie", "tygodni")})${h ? ` — ${dataSlownie(zIso(h.data))} turniej halowy (${h.miejsce}; rywale: ${h.rywale.map((x) => x.nazwa).join(", ")}; regulamin organizatora)` : " — w styczniu część chłopaków gra w halowych turniejach gminnych"}, treningi ruszają ${dataSlownie(dataDniaOkresu(o, o.dniUrlopu))}.`, "kalendarz", 0);
+  }
   // kontuzjowani — rehabilitacja
   const kontuzjowani = kadraKlubu(s).filter((z) => z.kontuzja > 0);
   if (kontuzjowani.length) wpis(s, g, "🩺", `W rehabilitacji: ${kontuzjowani.slice(0, 6).map((z) => `${nazw(z)}${z.uraz ? ` (${z.uraz.typ})` : ""}`).join(", ")} — urlop spędzą częściowo z fizjoterapeutą.`, "kadra", 0);
@@ -111,6 +118,12 @@ function juniorzyDoKadry(s: StanGry, g: StanOkresuGen, k: Klub) {
 }
 
 /** Oferta obozu wybrana przez gracza (generator) — w postaci zgodnej z OBOZY_PRZYG (okres.ts). */
+/** P103: klub (menedżer) rezygnuje z turnieju halowego albo wraca do zgłoszenia — tylko przed turniejem. */
+export function przelaczTurniejHalowy(s: StanGry): string | null {
+  const g = genOkresu(s); const h = g?.halowy; if (!g || !h) return "Brak turnieju halowego w tej przerwie.";
+  if (h.mecze) return "Turniej już się odbył.";
+  h.rezygnacja = !h.rezygnacja; wpis(s, g, "🏟", h.rezygnacja ? "Klub wycofał zgłoszenie z turnieju halowego." : "Klub zgłosił drużynę do turnieju halowego.", "decyzja"); return null;
+}
 export function obozGen(s: StanGry): OfertaObozu | undefined { return okresGry(s)?.gen?.oboz; }
 export function profilObozu(s: StanGry, id: string): { nazwa: string; rozwoj: number; zgranie: number; kondycja: number; morale: number; opis: string } | undefined {
   const of = okresGry(s)?.gen?.oboz; if (!of || of.id !== id) return undefined;
@@ -243,6 +256,12 @@ export function dzienUrlopuGen(s: StanGry): string[] {
   }
   if (o.dzien === 0 && o.dniUrlopu > 0) w.push(wpis(s, g, "🏖", k.poziom <= 3 ? `Zawodnicy rozjechali się na urlopy (${o.dniUrlopu} dni) — z indywidualnymi rozpiskami biegowymi i pulsometrami.` : `Wolne do ${dataSlownie(dataDniaOkresu(o, o.dniUrlopu))} — kto chce, biega sam; część drużyny wraca do pracy na pełne etaty.`, "trening"));
   if (o.dzien === o.dniUrlopu - 3 && o.dniUrlopu > 7) w.push(wpis(s, g, "📲", `Trener przypomina na grupie drużyny: za trzy dni zbiórka${k.poziom <= 3 ? ", badania i testy — kto nie biegał, wyjdzie to na Yo-Yo" : " i ważenie"}.`, "trening"));
+  // P103: turniej halowy (niższe ligi) — mecze poza oficjalnymi statystykami
+  if (g.halowy && !g.halowy.mecze && !g.halowy.rezygnacja && o.dzien === g.halowy.dzien) {
+    const h = (g.halowy = rozegrajTurniejHalowy(s, k, g.halowy));
+    const kz = s.karieraZawodnika ? (h.sklad.includes(s.karieraZawodnika.zawodnikId) ? " Jesteś w składzie na turniej." : " Nie było Cię w składzie na turniej.") : "";
+    w.push(wpis(s, g, "🏟", `Turniej halowy (${h.miejsce}): ${h.miejsceKlubu}. miejsce na ${h.tabela!.length} — ${h.mecze!.filter((m) => m.a === k.nazwa || m.b === k.nazwa).map((m) => `${m.a === k.nazwa ? m.b : m.a} ${m.a === k.nazwa ? m.ga : m.gb}:${m.a === k.nazwa ? m.gb : m.ga}`).join(", ")}.${kz}`, "sparing"));
+  }
   // AI: rywale z ligi ogłaszają plany (raz w tygodniu)
   if (o.dzien % 7 === 3) wiesciAI(s, g, false);
   return w;
@@ -265,6 +284,7 @@ function testyStartowe(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): string[
     const ocena: WynikTestow["ocena"] = pkt > 0.8 ? "bardzo dobra" : pkt > -0.2 ? "dobra" : pkt > -1.2 ? "przeciętna" : "słaba";
     const orzeczenie: WynikTestow["orzeczenie"] = r() < (k.poziom <= 3 ? 0.012 : 0.006) ? "do konsultacji" : tluszcz >= 16 ? "zdolny warunkowo" : "zdolny";
     g.testy[z.id] = { yoyo, beep, vo2, tluszcz, sprint30, cmj, ocena, orzeczenie };
+    zapiszTestyZawodnika(z, s.sezon, o.rodzaj, g.testy[z.id]); // P65: historia testów (porównanie z poprzednim okresem)
     if (orzeczenie === "do konsultacji") { g.opoznieni[z.id] = Math.max(g.opoznieni[z.id] ?? 0, o.dzien + 3); (g.ekg ??= []).push(z.id); }
   }
   const t = Object.entries(g.testy).sort((a, b) => b[1].yoyo - a[1].yoyo);

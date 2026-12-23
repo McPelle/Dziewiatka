@@ -12,6 +12,35 @@ import { ocenaDyscypliny } from "./dzien";
 import { NAWYKI, LIMIT_SEZON } from "./rozwoj";
 import type { Dyscyplina } from "./typy";
 import { widokPucharu } from "./puchar";
+import { finalyOsoby } from "./finaly";
+import { widokMlodziezy } from "./mlodziez";
+import { widokSwiata } from "./rejestrSwiata";
+import { sekcjaJuniorowFutsalu } from "./akademia";
+import { HISTORIA_REPREZENTACJI } from "./reprezentacje";
+import { tabelaRankingu } from "./ranking";
+import { obsadaFP, sedziowieDoUI } from "./sedziowie";
+import { KRYTERIA_LICENCJI, licencjaLigi } from "./licencja";
+import { arenaStoi, obiektDruzyny } from "./obiekty";
+import { budzetDruzyny } from "./budzet";
+import { oknaLigi } from "./okna";
+import { frekwencjaDruzyny } from "./frekwencja";
+import { glowna } from "./glowna";
+import { widokTrenera } from "./trener";
+import { statystykiKadry } from "./kadry";
+import { programDoUI } from "./trening";
+import { przeniesienieNa11 } from "./przeniesienie";
+import { prasaDoUI } from "./prasa";
+import { relacjaMeczu } from "./relacja";
+import { planszaTabeliTV, tablicaTV } from "./grafikaTV";
+import { STROJ_FP, KOLORY_FP, strojOsoby } from "./stroje";
+import { PRZEPISY_MECZU, imprezaMasowa } from "./przepisyMeczu";
+import { profilFP } from "./profil";
+import { obozDoUI } from "./oboz";
+import { raportTygodniaFP } from "./raportTygodnia";
+import { wplywNaWycene } from "./wycena";
+import { dlaczegoNieGra } from "./dlaczego";
+import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
+import { rozgrywki, isoFP } from "./rozgrywki";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -26,12 +55,31 @@ export function widokFP(s: StanGry, zid: string) {
     const para = L && nast ? L.terminarz[nast.k].find(([a, b]) => a === idx || b === idx) : undefined;
     return {
       nazwa: NAZWA_DYSC[d], uprawnienie: uprawnienie(s, z, d), zgoda: o?.zgody[d], udzial: u, ocena: ocenaDyscypliny(z, d), rating: o?.rating[d] ?? 0,
-      liga: L ? { nazwa: L.nazwa, sezon: L.sezon, tabela: tab.map((w, i) => ({ ...w, poz: i + 1, moja: w.i === idx })), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
+      liga: L ? { nazwa: L.nazwa, sezon: L.sezon, poziom: L.poziom, tabela: tab.map((w, i) => { const sf = strefa(L.kod, i + 1, tab.length); return { ...w, poz: i + 1, moja: w.i === idx, strefa: sf ? NAZWA_STREFY[sf] : undefined, kodStrefy: sf }; }), nastepny: nast && para ? { data: nast.t, rywal: L.druzyny[para[0] === idx ? para[1] : para[0]].nazwa, sedziowie: (st as { sedziowie?: { sezon: number } } | undefined)?.sedziowie?.sezon === L.sezon ? obsadaFP(s, L, nast.k, para[0], para[1]) : undefined } : undefined, rozegrane: L.wyniki.filter(Boolean).length, kolejek: L.terminarz.length } : undefined,
+      // 2.1.18: piramida (szczeble, awanse, spadki) i drużyna osoby w następnym sezonie
+      piramida: piramidaDoUI(d), sedziowie: L ? sedziowieDoUI(s, L.sezon, d) : undefined, /* 2.1.19 (H27) */ licencja: d === "futsal" ? licencjaLigi(s, L, u?.druzyna) : undefined, /* H29 */
+      obiekt: L && u ? (() => { const dr = L.druzyny.find((x) => x.nazwa === u.druzyna); const ob = obiektDruzyny(s, u.druzyna, dr?.miasto ?? "", d, L.poziom); const fr = frekwencjaDruzyny(s, L, u.druzyna); return { ...ob, stoi: arenaStoi(ob, isoFP(dataB(s))), impreza: imprezaMasowa(d, ob.pojemnosc), /* zapełnienie trybun 3D — średnia frekwencja H35 (futsal) */ zapelnienie: fr && fr.mecze ? Math.min(1, fr.srednia / Math.max(1, ob.pojemnosc)) : undefined }; })() : undefined, /* H30/H31 */ budzet: L && u ? budzetDruzyny(s, L, u.druzyna, u.zwrot) : undefined, /* H32 */ okna: L ? oknaLigi(L) : undefined, /* H33 */ frekwencja: L && u ? frekwencjaDruzyny(s, L, u.druzyna) : undefined, /* H35 */ nastepny: o?.nastepny?.[d] ? { ...o.nastepny[d]!, liga: rozgrywki(o.nastepny[d]!.kod).nazwa } : undefined,
+      trening: programDoUI(o, d), // H41
+      dlaczego: dlaczegoNieGra(s, zid, d), // P150
+      tv: L && u?.ostatni ? { tabela: planszaTabeliTV(L), tablica: (n: number, w: ReturnType<typeof relacjaMeczu>) => tablicaTV(L, u.ostatni!.a, u.ostatni!.b, w, n) } : undefined, // H47
+      relacja: L && u?.ostatni ? (() => { const m = L.wyniki[u.ostatni!.kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); return m ? relacjaMeczu(s, L, u.ostatni!.kol, m, idx, `${z.imie} ${z.nazwisko}`) : undefined; })() : undefined, // H46
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
   };
   return {
     menedzerDecyduje: !czyKarieraZawodnika(s) && z.klubId === s.mojKlub,
+    // 2.1.19 (H37): dyscyplina główna (stałe przejście do futsalu / na plażę) i kariera dwutorowa
+    trener: widokTrenera(s, czyKarieraZawodnika(s) ? zid : "menedzer"), kluczTrenera: czyKarieraZawodnika(s) ? zid : "menedzer", // H38
+    statKadry: statystykiKadry(o), // H39
+    przeniesienie: przeniesienieNa11(z, o), // H42
+    prasa: prasaDoUI(o), // H45
+    oboz: obozDoUI(o), // P144
+    tydzien: raportTygodniaFP(s, zid), // P148
+    wycena: wplywNaWycene(z, o), // P149
+    profil: { futsal: profilFP(o, "futsal"), plaza: profilFP(o, "plaza") }, // P130
+    urazy: (o as { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina }[] } | undefined)?.urazyFP ?? [], uraz: z.uraz ? { typ: z.uraz.typ, doDnia: z.uraz.do } : undefined, // P132
+    stroj: { wybrany: strojOsoby(o), opcje: STROJ_FP, kolory: KOLORY_FP }, // H49
+    glowna: glowna(o), bezKlubu: !z.klubId || !s.kluby[z.klubId], kariera11: { mecze: z.meczeKariera ?? z.mecze ?? 0, gole: z.goleKariera ?? z.gole ?? 0 },
     klauzula: NAZWA_KLAUZULI[klauzula(s, z)], kodKlauzuli: klauzula(s, z), sekcjaFutsalu: sekcjaFutsalu(s, z.klubId),
     futsal: dysc("futsal"), plaza: dysc("plaza"),
     oferty: o?.oferty ?? [], historia: o?.historia ?? [], turnieje: o?.turnieje ?? [], kadry: o?.kadry ?? [], nagrody: o?.nagrody ?? [],
@@ -42,11 +90,21 @@ export function widokFP(s: StanGry, zid: string) {
       const druz = o?.udzial[d]?.druzyna ?? o?.historia.find((h) => h.dysc === d && P && h.sezon === P.sezon)?.druzyna;
       return widokPucharu(P, druz);
     }).filter((x): x is NonNullable<ReturnType<typeof widokPucharu>> => !!x),
+    // 2.1.18: play-off o mistrzostwo, Superpuchar, turniej finałowy MP, baraże — rozgrywki z udziałem drużyny osoby
+    finaly: finalyOsoby(st?.finaly, o),
+    // 2.1.18: CLJ U-19 i MMP w futsalu (U-19, U-17, U-15, U-13) — tabele, etapy, drużyna osoby
+    mlodziez: widokMlodziezy(st?.mlodziez, zid),
+    // 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, puchary europejskie, turnieje reprezentacji
+    swiat: widokSwiata(s, zid),
+    // 2.1.19 (H15): sekcja futsalu juniorów klubu zawodnika (kategorie MMP, kadra 14, kryterium licencyjne S.01)
+    akademia: sekcjaJuniorowFutsalu(s, z.klubId),
+    // 2.1.19 (H24): ranking reprezentacji (model Elo jak ranking FIFA) — czołówka i Polska
+    ranking: (["futsal", "plaza"] as Dyscyplina[]).map((d) => { const t = tabelaRankingu(s, d); return { dysc: d, top: t.slice(0, 10), polska: t.find((x) => x.kraj === "Polska") }; }),
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),
     zalezy: prefHalaPlaza(s, z) >= 0.6, maKontrakt: maKontrakt(z),
-    katalog: { mlodziez: FUTSAL_MLODZIEZ, rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
+    katalog: { przepisyMeczu: PRZEPISY_MECZU, kryteriaLicencji: KRYTERIA_LICENCJI, historiaRepr: HISTORIA_REPREZENTACJI, mlodziez: FUTSAL_MLODZIEZ, rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
     zasady: zasadyFPDoUI(),
   };
 }

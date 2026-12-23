@@ -1,0 +1,16 @@
+Nowe ustawienia: 4-3-1-2, 4-2-2-2, 3-4-2-1 i 3-2-4-1 — każde z własnymi miejscami na boisku i rolami. Grają nimi też trenerzy rywali.
+Siedem nowych zadań dla zawodnika: kryj wskazanego rywala, pressing na sygnał, graj do nogi, graj za plecy obrońców, trzymaj szerokość, wracaj do obrony, wykonuj auty.
+Edytor stałych fragmentów: obrona rożnych strefą, kryciem albo mieszana, blok przy rożnym, rożny krótko, liczba zawodników w murze, zasłona przy wolnym, kolejność karnych i wykonawca autów.
+Trener rywala patrzy, co zmieniasz: po kilku minutach odpowiada na nowe ustawienie — im wyższy poziom trudności, tym szybciej i trafniej.
+Nowy pasek „zgranie z instrukcjami”: drużyna uczy się Twoich instrukcji z meczu na mecz i na treningu zgrania; po dużej zmianie zaczyna od nowa.
+Odprawa przed meczem: mocne i słabe strony rywala, kto u niego bije karne i rożne, jego ostatnie 5 meczów i przewidywana jedenastka (pełna — z raportem skauta).
+Kapitan ma znaczenie: z liderem drużyna po straconym golu się podnosi i trzyma nerwy, bez niego potrafi się posypać i łapać kartki.
+Asystent AUTO ustawia teraz wszystko od A do Z — także nowe zadania, krycie rywala i cały plan stałych fragmentów.
+Mecz 3D gra Twoją taktyką: linia obrony, pressing, krycie i ustawienie przy rożnych, wolnych, karnych i autach — to samo, co liczy silnik meczu.
+Zawodnicy w meczu 3D myślą sami: szukają wolnego kolegi, wybiegają za obrońców pilnując spalonego, pressują, kryją i asekurują — każdy wg swoich umiejętności i Twojej taktyki. Na wyższym poziomie trudności rywale reagują szybciej.
+Sędziowie w meczu 3D pracują jak na boisku: sędzia biega po przekątnej, asystenci trzymają linię spalonego, pokazują chorągiewką spalonego, aut i rożny, a w Ekstraklasie i I lidze VAR sprawdza gole i sędzia pokazuje „telewizor”. W klasach A–C przy liniach stoją asystenci z klubów.
+Asystent AUTO trzyma się planu zmian także w meczu symulowanym — drużyna zmienia tak samo, czy mecz oglądasz, czy go przeskakujesz.
+Futsal i piłka plażowa dostają ten sam poziom AI i sędziów co mecz 11-osobowy: sędziowie wg przepisów FIFA (odliczanie 4 sekund, faule akumulowane), zawodnicy w systemach 5 na 5, lotny bramkarz.
+Po odbiorze i po stracie piłki zawodnicy w meczu 3D reagują jak na boisku: przez pięć sekund naciskają albo ruszają do kontry, a liczba sprintów zgadza się z danymi z meczów.
+Zawodnicy w meczu 3D doskakują do rywala, gdy ten poda do tyłu, źle przyjmie piłkę albo gdy piłkę ma bramkarz, a linia obrony wychodzi i cofa się jak w prawdziwym meczu.
+W karierze zawodnika koledzy wołają o piłkę i robią ci miejsce, a w futsalu i piłce plażowej stałe fragmenty wyglądają jak w przepisach FIFA (5 m od piłki, mur tylko w futsalu).

@@ -117,10 +117,11 @@ function decyzjeAtrybuty() {
       for (const [war, delta] of [["słaby", 0], ["mocny", 30]] as const) {
         let ok = 0, pSum = 0;
         for (let i = 0; i < PROB; i++) {
-          ustawZiarno(ZIARNO * 7 + i * 13 + momenty.indexOf(mm) * 100003 + r.length * 7919);
+          const ziarnoProby = ZIARNO * 7 + i * 13 + momenty.indexOf(mm) * 100003 + r.length * 7919; ustawZiarno(ziarnoProby);
           for (const [id, kd] of Object.entries(mm.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = kd;
           s.zawodnicy[z.id] = klonZ(zOrg, delta, KLUCZE[r]);
           const m = JSON.parse(mm.m) as MeczLive; m.tlo = true; // próba: bez relacji i głosów — ten sam model akcji
+          if (m.los) m.los.ziarno = ziarnoProby >>> 0; // P43: mecz losuje z ziarna zapisanego w meczu — każda próba z własnym ziarnem
           const mo = przeliczMoment(s, m)!; pSum += mo.opcje.find((x) => x.rodzaj === r)!.szansa;
           if (wybierzDecyzje(m, r)) { R.dodaj(`wybór ${r} odrzucony`); break; }
           krokMinuty(s, m);
@@ -160,7 +161,7 @@ function karne() {
   const zOrg = structuredClone(z), PROB = SZYBKO ? 200 : 500;
   const proba = (zz: Zawodnik, wybor: Decyzja, i: number) => {
     ustawZiarno(ZIARNO * 3 + i); for (const [id, kd] of Object.entries(k0)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = kd;
-    s.zawodnicy[z.id] = zz; const m = JSON.parse(t0) as MeczLive; m.tlo = true;
+    s.zawodnicy[z.id] = zz; const m = JSON.parse(t0) as MeczLive; m.tlo = true; if (m.los) m.los.ziarno = (ZIARNO * 3 + i) >>> 0; // P43: ziarno próby w meczu
     m.oczy!.karnyCzeka = { strona: m.dom.naBoisku.includes(z.id) ? "dom" : "gosc", min: m.min };
     m.oczy!.moment = { typ: "karny", min: m.min, minTxt: "", x: 89, y: 50, v: 89, opcje: [], opis: "" }; const mo = przeliczMoment(s, m)!;
     if (mo.typ !== "karny" || mo.opcje.length < 4) { R.dodaj(`moment karnego: ${mo.typ}, opcji ${mo.opcje.length}`); return null; }
@@ -407,6 +408,8 @@ function przebiegKondycji(R: ReturnType<typeof nowyRaport>, s: StanGry, m: MeczL
   while (!m.koniec && n++ < 400) {
     const byl = naBoiskuZ(m, id);
     krokMinuty(s, m); if (m.oczy?.moment) decyzjaAuto(m);
+    // uraz śledzonego w meczu (np. protokół wstrząśnienia: kondycja ~30%) to nie zmęczenie — koniec pomiaru tego meczu (bez 90′)
+    if ((m.urazy ?? []).some((u) => u.id === id)) return { start, k90: undefined, seria };
     if (!byl || !naBoiskuZ(m, id)) { pop = s.zawodnicy[id].kondycja; popPol = m.polowa; continue; }
     const k = s.zawodnicy[id].kondycja;
     if (kondycjaNaZywo(s, id) !== Math.round(k)) R.dodaj(`${tag}: HUD ${kondycjaNaZywo(s, id)}% ≠ silnik ${Math.round(k)}%`);
@@ -442,8 +445,9 @@ function kondycjaNaZywoTest() {
   // górna granica 90′: 85% przy stylu bez wpływu na zmęczenie; 2.1.11 (świadoma decyzja — tozsamosc/rdzen WPLYW_STYLU.zmeczenie):
   // styl gry skaluje spadek kondycji (lis pola karnego ×0,9 → granica 86%) — granica liczona z tego samego mnożnika (style męczące się szybciej: 85%)
   const gora90: number[] = [];
+  const para: Record<string, Record<number, number>> = { slaba: {}, mocna: {} }; // ten sam mecz (i) w obu wersjach — porównanie w parach
   for (const [wersja, delta] of [["slaba", 0], ["mocna", 50]] as const) {
-    for (let i = 0; i < (SZYBKO ? 6 : 10); i++) {
+    for (let i = 0; i < (SZYBKO ? 16 : 30); i++) { // 2.1.19: wspólny plan zmian AI (Przepis 7.3 / P114) — zawodnik częściej schodzi, więcej prób do pełnych 90′
       const s2 = swiatKZ(ZIARNO + 200 + i); if (!doDniaMeczu(s2, 60)) continue;
       const z = mojZawodnik(s2); doXI(s2, z.id);
       const c = klonZ(z, delta, ["wytrz"]); s2.zawodnicy[z.id] = c; c.kondycja = 95;
@@ -451,13 +455,15 @@ function kondycjaNaZywoTest() {
       const m = startMeczuZawodnika(s2); if (!m) continue;
       m.oczy = undefined; // czysty silnik kondycji: bez decyzji (pressing gracza zależy od wytrzymałości i dokłada własny koszt)
       const w = przebiegKondycji(R, s2, m, z.id, `90′ ${wersja} ${i + 1}`);
-      if (w.k90 != null && minutyNaZywo(m, z.id) >= 90) { koniec[wersja].push(w.k90); gora90.push(95 - 10 * Math.min(1, wplywStylu(c).zmeczenie)); }
+      if (w.k90 != null && minutyNaZywo(m, z.id) >= 90) { koniec[wersja].push(w.k90); gora90.push(95 - 10 * Math.min(1, wplywStylu(c).zmeczenie)); para[wersja][i] = w.k90; }
     }
   }
   R.info.push(`90′ (start 95%): wytrzymałość bazowa ${koniec.slaba.map((x) => Math.round(x)).join("/")}% (śr. ${sr(koniec.slaba).toFixed(1)}), +50 ${koniec.mocna.map((x) => Math.round(x)).join("/")}% (śr. ${sr(koniec.mocna).toFixed(1)})`);
   [...koniec.slaba, ...koniec.mocna].forEach((x, i) => { const g = gora90[i] ?? 85; if (x < 55 || x > g) R.dodaj(`90′: kondycja ${x.toFixed(1)}% poza realistycznym zakresem 55–${g.toFixed(1)}%`); });
-  if (koniec.slaba.length && koniec.mocna.length && sr(koniec.mocna) <= sr(koniec.slaba)) R.dodaj(`wytrzymałość nie chroni kondycji: +50 śr. ${sr(koniec.mocna).toFixed(1)} ≤ bazowa ${sr(koniec.slaba).toFixed(1)}`);
-  if (koniec.slaba.length < 2 || koniec.mocna.length < 2) R.dodaj(`za mało pełnych 90′ do porównania (${koniec.slaba.length}/${koniec.mocna.length})`);
+  const wsp = Object.keys(para.slaba).filter((i) => para.mocna[+i] != null).map(Number);
+  const pS = wsp.map((i) => para.slaba[i]), pM = wsp.map((i) => para.mocna[i]);
+  if (wsp.length && sr(pM) <= sr(pS)) R.dodaj(`wytrzymałość nie chroni kondycji: +50 śr. ${sr(pM).toFixed(1)} ≤ bazowa ${sr(pS).toFixed(1)} (te same mecze: ${wsp.length})`);
+  if (wsp.length < 2) R.dodaj(`za mało pełnych 90′ w obu wersjach do porównania w parach (${wsp.length}; bazowa ${koniec.slaba.length}, +50 ${koniec.mocna.length})`);
   // G3: menedżer „śledź zawodnika” — ta sama funkcja HUD i ten sam silnik kondycji
   { ustawZiarno(ZIARNO + 41);
     const s3 = nowaGra("Trener Oczu", SCIEZKI.find((x) => x.id === "krakow-i")!);

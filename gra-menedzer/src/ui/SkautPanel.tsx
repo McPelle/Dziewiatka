@@ -22,11 +22,17 @@ import { statusPrawny, zaprosNaTestyZKlubu } from "../engine/poprawkiGracza/test
 import { siecSkautow, wolniSkauciSieci, poziomSkautaSieci } from "../engine/poprawkiGracza/siecSkautow";
 import { narodowoscKraju } from "../data/narodowosci";
 import type { FiltrSkauta, StanGry } from "../engine/types";
+import { LZ, statySezonu, wskazniki } from "../engine/statystykiLigowe"; // P49
+import { liczbaPL } from "./statystykiLigowe/wspolne";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { inicjalINazwisko, dopKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { komunikat } from "./okna";
+import { PasekPorownania } from "./PorownanieZawodnikow"; // P115: porównanie zawodników
+import { zapisaneFiltry, zapiszFiltr, usunFiltr } from "../engine/wyszukiwarka"; // P116: zapisane filtry
+import { TextInput } from "react-native";
+import { listaPorownania, przelaczPorownanie } from "../engine/porownanieZawodnikow";
 
 const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
@@ -83,6 +89,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
 
   return (
     <View>
+      <PasekPorownania s={s} />
       <Text style={[st.naglowek, { marginTop: 14 }]}>🔎 Sieć skautów</Text>
       <SiecSkautow s={s} odswiez={odswiez} />
       {!lvl && !siec.length ? (
@@ -156,6 +163,8 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
               {wolniSieci.map((x) => <Chip key={x.id} on={ktoJedzie === x.id} t={`${inicjalINazwisko(x)} · ${x.region === reg ? "zna region · " : ""}poz. ${poziomSkautaSieci(x, reg, f)}/5`} onPress={() => setKtoJedzie(x.id)} kolor={M.akcent} />)}
             </Rzad>
           )}
+          {/* P116: zapisane filtry skautingu (w zapisie gry) */}
+          <ZapisaneFiltry s={s} f={f} ustaw={(x) => setF({ ...FILTR_DOMYSLNY, ...x })} odswiez={odswiez} />
           <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f, ktoJedzie && wolniSieci.some((x) => x.id === ktoJedzie) ? ktoJedzie : undefined); if (b) info(b); else setKtoJedzie(undefined); odswiez(); }}
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
             <TekstZIkona tekst={`📤 Wyślij skauta · ${zl(kosztMisjiFiltr(s, reg, f))} · ok. ${odm(planMisji(s, reg, f).dni, "dzień", "dni", "dni")}`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
@@ -232,6 +241,8 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                     <Text style={st.maly}>{z.wiek} l. · {z.pozS ? SKROT_POZ[z.pozS] : z.poz}{z.pozycjeDodatkowe?.length ? ` (${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})` : ""} · {klub ? klub.nazwa : z.klubId === s.mojKlub ? "Twój klub" : "bez klubu"} · noga {z.noga ?? "?"}</Text>
                     <Text style={st.maly}>OVR <Text style={{ color: K.tekst }}>{r.ovrMin === r.ovrMax ? r.ovrMin : `${r.ovrMin}–${r.ovrMax}`}</Text> · pot. <Text style={{ color: M.akcent }}>{r.potMin}–{r.potMax}</Text> · obserwacje: {r.obs}{r.cena ? ` · wart. ~${zl(r.cena)}` : ""} · pensja ~{zl(r.pensja)}/kol.</Text>
                     <OcenaRaportu o={ocenaGwiazdek(s, r, z)} />
+                    {(() => { const l = statySezonu(s, z).razem, w = wskazniki(l); return w.goleNa90 != null // P49: wskaźniki na 90 minut (wspólne z profilem i porównaniem)
+                      ? <Text style={st.maly}>Sezon: {l[LZ.min]} min · na 90': gole {liczbaPL(w.goleNa90, 2)} · asysty {liczbaPL(w.asystyNa90 ?? 0, 2)} · kartki {liczbaPL(w.kartkiNa90 ?? 0, 2)}{z.poz === "BR" && w.czysteKontaNa90 != null ? ` · cz. konta ${liczbaPL(w.czysteKontaNa90, 2)}` : ""}</Text> : null; })()}
                     {r.zl?.zrodlo === "agent" && <Text style={[st.maly, { color: K.czerwony, fontSize: 10.5 }]}>Raport od agenta zawodnika — bez potwierdzenia naszego skauta</Text>}
                     {r.zl?.dopasowanie && <Text style={st.maly}>Pasuje: {r.zl.dopasowanie.slot.toLowerCase()} · {r.zl.dopasowanie.rola} · {r.zl.dopasowanie.proc}%</Text>}
                     {r.mocne.length > 0 && <Text style={[st.maly, { color: K.zielony }]}>＋ {r.mocne.join(", ")}</Text>}
@@ -257,6 +268,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                   {z.klubId !== s.mojKlub && <Chip on={!!(s.personel?.obserwacje ?? []).find((o) => o.zId === z.id)} t={(s.personel?.obserwacje ?? []).find((o) => o.zId === z.id) ? "Obserwacja w toku" : "Zleć obserwację"} onPress={() => { const p = planObserwacji(s, z.id); const b = zlecObserwacje(s, z.id); info(b ?? `Pojedzie: ${p?.skaut.nazwa}. Raport za ok. ${p?.dni} dni (${p?.mecze} ${p?.mecze === 1 ? "mecz" : "mecze"}), koszt ${zl(p?.koszt ?? 0)}.`); odswiez(); }} kolor={K.niebieski} />}
                   <Chip on={false} t="🔍 Obserwuj ponownie" onPress={() => { const b = obserwujPonownie(s, z.id); if (b) info(b); odswiez(); }} />
                   <Chip on={obserw} t={obserw ? "⭐ Na liście" : "☆ Na listę obserwowanych"} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} kolor={M.akcent} />
+                  <Chip on={listaPorownania().includes(z.id)} t={listaPorownania().includes(z.id) ? "⚖ W porównaniu" : "⚖ Porównaj"} onPress={() => { const e = przelaczPorownanie(z.id); if (e) komunikat(e); odswiez(); }} />
                   {talent && z.wiek >= minW && <Chip on={false} t="✍️ Ściągnij do akademii" onPress={() => { const b = sciagnijTalent(s, z.id); if (b) info(b); else usunRaport(s, z.id); odswiez(); }} kolor={K.zielony} />}
                   {talent && z.wiek < minW && <Text style={st.maly}>podpis od {minW} l.</Text>}
                   {!talent && !z.klubId && <Chip on={false} t="🤝 Negocjuj kontrakt" onPress={() => { const b = zlozOferte(s, z.id, { kwota: 0, pensja: r.pensja, lata: 2 }); info(b ?? "Rozmowy rozpoczęte — Transfery → Negocjacje."); odswiez(); }} kolor={K.zielony} />}
@@ -271,6 +283,25 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           })}
         </View>
       )}
+    </View>
+  );
+}
+
+/** P116: zapisane filtry misji skauta — zastosuj, zapisz bieżący, usuń. */
+function ZapisaneFiltry({ s, f, ustaw, odswiez }: { s: StanGry; f: FiltrSkauta; ustaw: (f: FiltrSkauta) => void; odswiez: () => void }) {
+  const [nazwa, setNazwa] = useState("");
+  const l = zapisaneFiltry(s);
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Text style={st.maly}>💾 Zapisane filtry</Text>
+      <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
+        {l.map((x) => <Chip key={x.nazwa} on={JSON.stringify(x.filtr) === JSON.stringify(f)} t={x.nazwa} onPress={() => ustaw(x.filtr)} />)}
+        {l.map((x) => <Chip key={`u${x.nazwa}`} on={false} t={`✕ ${x.nazwa}`} onPress={() => { usunFiltr(s, x.nazwa); odswiez(); }} kolor={K.czerwony} />)}
+      </View>
+      <View style={[st.wiersz, { gap: 6, marginTop: 6 }]}>
+        <TextInput value={nazwa} onChangeText={setNazwa} placeholder="Nazwa filtra (np. lewy obrońca do 21 lat)" placeholderTextColor={K.szary} style={[st.input, { flex: 1 }]} accessibilityLabel="Nazwa zapisywanego filtra" maxLength={40} />
+        <Chip on={false} t="Zapisz filtr" onPress={() => { const e = zapiszFiltr(s, nazwa, f); if (e) komunikat(e); else { setNazwa(""); odswiez(); } }} kolor={K.zielony} />
+      </View>
     </View>
   );
 }

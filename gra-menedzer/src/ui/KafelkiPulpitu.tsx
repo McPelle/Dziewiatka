@@ -57,7 +57,7 @@ export function KafelkiPulpitu({ s, juniorzy, finanse = true }: { s: StanGry; ju
       </Kafel>
       <Kafel tytul="Liga">
         <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]} numberOfLines={2}>{d.liga.nazwa}</Text>
-        <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>Kolejka {d.liga.kolejka} z {d.liga.kolejek} · {d.liga.druzyn} drużyn</Text>
+        <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>Rozegrane kolejki: {d.liga.kolejka} z {d.liga.kolejek} · {d.liga.druzyn} drużyn</Text>
       </Kafel>
       {finanse && b ? (
         <Kafel tytul="Finanse">

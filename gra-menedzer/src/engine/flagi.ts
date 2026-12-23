@@ -11,7 +11,9 @@ import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
 import { napisFlagiDozwolony, napisRealnyDozwolony } from "./kibiceRelacje/siec";
+import { druzynaKibicow } from "./kibiceRelacje/druzyna";
 import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
+import { rnd } from "./losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
 
 export const DZIELNICE: Record<string, string[]> = {
@@ -93,8 +95,15 @@ function okolicaMiasta(miasto: string): string[] {
 /** Ile flag / jak „mocna" scena kibicowska wg szczebla i renomy. */
 function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 2 ? 0.75 : k.poziom <= 3 ? 0.55 : k.poziom <= 4 ? 0.4 : k.poziom <= 5 ? 0.25 : k.poziom <= 6 ? 0.15 : 0.07) * (0.6 + (k.renoma ?? 0.5) * 0.8)); }
 
-/** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. */
-export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = barwyKlubu(k.nazwa)): KulturaTrybun {
+/** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. Rezerwy (II, III): młyn, grupy,
+ *  flagi i zgody pierwszej drużyny 1:1 (kibiceRelacje/druzyna.ts); natężenie (pirotechnika, gniazdowy) — z samego klubu rezerw,
+ *  bo mecz rezerw ma swoją frekwencję i oprawy (silnik). */
+export function kulturaTrybun(s: StanGry, k: Klub, kolory?: [string, string]): KulturaTrybun {
+  const m = druzynaKibicow(s, k);
+  if (m !== k) { const w = kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), p = kulturaTrybunWlasna(s, m, kolory ?? barwyKlubu(m.nazwa)); return { ...p, pirotechnika: w.pirotechnika, gniazdowy: w.gniazdowy }; }
+  return kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa));
+}
+function kulturaTrybunWlasna(s: StanGry, k: Klub, kolory: [string, string]): KulturaTrybun {
   const kt = kulturaTrybunSurowa(s, k, kolory);
   // 2.1.17: napisy prawdziwe (dane ze źródeł) i nazwy miejsc/klubów — węższy filtr (oryginalna pisownia nazw grup, np. „HFA”);
   // napisy wymyślone przez grę (grupy, hasła z generatora) — pełny filtr P2
@@ -167,13 +176,13 @@ export function okrzykMlyna(k: Klub, kt: KulturaTrybun, wynik: number): string {
   const l = wynik > 0 ? [`„${K}, ${K}, ${K}!” — młyn skacze, cały sektor faluje.`, "Młyn: „Kto nie skacze, ten…” — trybuna podskakuje w rytm bębna.", "Szaliki w górę! „You'll never walk alone” po polsku niesie się po stadionie."]
     : wynik < 0 ? [`Gniazdowy przez megafon: „Głośniej! Nie zostawiamy ich samych!” — „${K} walczy, ${K} gra!”`, "Młyn nie przestaje: „Walczcie, walczcie!” mimo wyniku.", "Kibice odwracają się plecami do boiska i śpiewają — wsparcie do końca."]
     : [`„${k.miasto.toUpperCase()}!” — doping z ${kt.mlyn.toLowerCase()}.`, "Bęben wybija rytm, młyn śpiewa na dwie trybuny.", "Klaskanie nad głowami — cały sektor ręce w górę."];
-  return `🥁 ${l[Math.floor(Math.random() * l.length)]}`;
+  return `🥁 ${l[Math.floor(rnd() * l.length)]}`;
 }
 
 const NOWE_OSIEDLA = ["Słoneczne", "Leśne", "Młodych", "Kopernika", "Tysiąclecia", "Piastowskie", "Zachód", "Północ", "Przylesie", "Kwiatowe", "Parkowe", "Batorego", "Sportowe", "Zielone Wzgórza", "Nad Rzeką", "Stare Miasto", "Kolejowe", "Działki"];
 /** Tydzień trybun: kibice czasem dorabiają nową flagę (nowe osiedle, fanklub z miasteczka, młoda grupa). Zwraca komunikat dla klubu gracza. */
 export function noweFlagiTydzien(s: StanGry, k: Klub): string | null {
-  const sl = sila(k); if (sl < 0.12 || Math.random() > sl * 0.07) return null;
+  const sl = sila(k); if (sl < 0.12 || rnd() > sl * 0.07) return null;
   const ist = new Set(kulturaTrybun(s, k).flagi.map((f) => f.tekst));
   const K = krot(k), rok = String(s.sezon % 100).padStart(2, "0");
   const okol = Object.keys(MIASTA).filter((m) => m !== k.miasto && odlegloscMiast(m, k.miasto) < 60);
@@ -186,7 +195,7 @@ export function noweFlagiTydzien(s: StanGry, k: Klub): string | null {
     { tekst: `KOBIETY ${K.toUpperCase()}`, typ: "fanklub", opis: "sekcja kobiet kibicujących klubowi zawiesiła flagę" },
   ].filter((x) => !ist.has(x.tekst));
   if (!kandydaci.length) return null;
-  const n = kandydaci[Math.floor(Math.random() * kandydaci.length)];
+  const n = kandydaci[Math.floor(rnd() * kandydaci.length)];
   (s.noweFlagi ??= {})[k.nazwa] = [...(s.noweFlagi[k.nazwa] ?? []), { tekst: n.tekst, typ: n.typ, sezon: s.sezon }];
   return `🚩 Nowa flaga na płocie ${k.nazwa}: „${n.tekst}” — ${n.opis}.`;
 }

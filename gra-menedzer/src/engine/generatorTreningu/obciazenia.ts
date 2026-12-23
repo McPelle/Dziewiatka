@@ -7,7 +7,7 @@
 // wellness; III–IV liga — pulsometry, ankieta RPE; amatorzy — trener „na oko” (o ile nie ma trenera przygotowania).
 import type { StanGry, Zawodnik } from "../types";
 import { poziomSztabu } from "../sztab";
-import { etapUrazu } from "../urazy";
+import { etapUrazu, ustawWplywObciazen } from "../urazy";
 import { um } from "../umiejetnosci";
 import { profilPoza } from "./frekwencja";
 import { losZ } from "./los";
@@ -109,6 +109,8 @@ export function dzienObciazen(s: StanGry, data: Date): string[] {
     const prof = sz === "amator" || sz === "polpro" ? profilPoza(s, z, data) : null;
     let sen = (sz === "pro" ? 7.9 : sz === "polpro" ? 7.3 : 6.9) + (z.wiek <= 21 ? 0.2 : 0) + (R() - 0.5) * 1.4;
     if (prof?.dziecko) sen -= 0.6; if (prof?.zmiany) sen -= 0.5; if (prof?.student) sen -= 0.2;
+    // P64: zawodnik z prowadzonym planem snu i diety (smaczki/dieta: sen faktyczny, średnia 7 dni) — ankieta pokazuje ten sen
+    { const zs = zrodloSnu?.(s, z); if (zs != null) sen = zs + (R() - 0.5) * 0.6; }
     if (mecz) sen -= 0.7; // po meczu (zwłaszcza wieczornym) adrenalina i podróż — krótszy sen
     sen = Math.max(4.5, Math.min(9.5, sen));
     const bol = Math.max(0, Math.min(10, wczoraj / 95 + (mecz ? 2.5 : 0) - 1 + (R() - 0.5) * 2));
@@ -138,6 +140,22 @@ export function ryzykoObciazen(s: StanGry, z: Zawodnik): number {
   m = Math.min(2.4, m);
   if (z.powrotPoUrazie != null && m > 1) m = 1 + (m - 1) * 0.5;
   return m / (amator ? KAL_OBC.normRyzykaAmator : KAL_OBC.normRyzyka);
+}
+
+ustawWplywObciazen(ryzykoObciazen);
+/** P64: źródło snu z planu diety i snu zawodnika (rejestruje smaczki/dieta.ts — bez cyklu importów). */
+let zrodloSnu: ((s: StanGry, z: Zawodnik) => number | null) | null = null;
+export function ustawZrodloSnu(f: ((s: StanGry, z: Zawodnik) => number | null) | null) { zrodloSnu = f; } // P53: ten sam mnożnik działa na rodzaj urazu w meczu i na treningu (urazy.ts: losujUraz)
+
+/** P53: ryzyko urazu zawodnika z obciążeń + zalecenie sztabu (ten sam odczyt w obu karierach; dokładność wg monitoringu). */
+export function ryzykoUrazuZawodnika(s: StanGry, z: Zawodnik): { acwr: number; strefa: ReturnType<typeof strefaAcwr>; mnoznik: number; wellness: number; zalecenie: string; monitoring: number } | null {
+  const r = stanTreninguOdczyt(s)?.obc[z.id]; if (!r) return null;
+  const x = acwr(r), st = strefaAcwr(x), mn = ryzykoObciazen(s, z), mon = poziomMonitoringu(s);
+  const zalecenie = st.kod === "ryzyko" ? "lżejsze zajęcia i dłuższa regeneracja — skok obciążeń, rośnie ryzyko urazu mięśniowego"
+    : st.kod === "uwaga" ? "pilnować objętości — obciążenie powyżej strefy bezpiecznej"
+    : st.kod === "nisko" ? "trening uzupełniający — za mało bodźców, po powrocie do gry ryzyko urazu"
+    : r.w < 50 ? "słaby wellness (sen, zmęczenie) — dzień odnowy" : "obciążenie w normie";
+  return { acwr: Math.round(x * 100) / 100, strefa: st, mnoznik: Math.round(mn * 100) / 100, wellness: Math.round(r.w), zalecenie, monitoring: mon };
 }
 
 /** Czy sztab (monitoring ≥ 2) zdejmuje zawodnika z części zajęć (przeciążenie). */

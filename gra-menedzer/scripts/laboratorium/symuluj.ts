@@ -173,6 +173,6 @@ if (JSON_OUT) {
   if (raport.puchar.length) { out.push("", "══ Puchary: wygrane drużyny niższej klasy ══"); tabela(raport.puchar); }
   const wsz = [...raport.poziomy.flatMap((p) => p.wiersze), ...raport.rozwoj, ...raport.puchar].filter((w) => w.status !== "—");
   out.push("", `Podsumowanie: OK ${wsz.filter((w) => w.status === "OK").length} / ZA_DUŻO ${wsz.filter((w) => w.status === "ZA_DUŻO").length} / ZA_MAŁO ${wsz.filter((w) => w.status === "ZA_MAŁO").length}`);
-  out.push("Źródła: [E] Ekstraklasa 2018–2025 (ekstraklasa.org/90minut.pl), [U] UEFA Elite Club Injury Study, [TM] Transfermarkt, [D] krzywe wieku (Dendir 2016), [SZ] szacunek, [P] pochodna Poissona — szczegóły w README.md.");
+  out.push("Źródła: [E] Ekstraklasa 2018–2025 (ekstraklasa.org/90minut.pl), [EK] Ekstraklasa 2025/26 — kartki (ekstraklasa.org, statystyki drużynowe), [U] UEFA Elite Club Injury Study, [TM] Transfermarkt, [D] krzywe wieku (Dendir 2016), [SZ] szacunek, [P] pochodna Poissona — szczegóły w README.md.");
   process.stdout.write(out.join("\n") + "\n");
 }

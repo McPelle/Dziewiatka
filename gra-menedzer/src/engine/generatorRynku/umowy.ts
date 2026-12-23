@@ -17,6 +17,7 @@ import { stanRynku, wiesc } from "./stan";
 import type { Rng } from "./los";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
+import { premieUmowyAI } from "../aiKlubu/premieUmowy";
 
 export interface WarunkiAI {
   kwota: number;
@@ -89,6 +90,7 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   przejscieDoKlubu(s, z, kupiec.nazwa); zapiszTransfer(s, z, sprzedajacy.nazwa, kupiec.nazwa, w.typ, w.kwota || undefined);
   z.pensja = pensjaDla(z.umiej, kupiec.poziom);
   z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
+  premieUmowyAI(s, z, kupiec); // 2.1.25: premie za gole i występy jak w umowach gracza
   // nowy kontrakt = nowa klauzula odstępnego (stara przepada); tylko zawodowcy
   { const kl = klauzulaOdstepnego(s, z, kupiec.poziom, r.f(), r.f()); if (kl) z.klauzula = kl; else delete z.klauzula; } // wycena: klauzule rzadkie, głównie Ekstraklasa
   z.wystawiony = undefined; z.prosiOTransfer = false;
@@ -119,7 +121,7 @@ export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
     kupiec.kasa -= kw; wlasciciel.kasa += kw;
     z.macierzysty = undefined; z.wypozyczenieDo = undefined; z.juniorMacierzysty = undefined;
     if (z.pensjaPelna) { z.pensja = Math.max(pensjaDla(z.umiej, kupiec.poziom), Math.min(z.pensjaPelna, z.pensja * 1.3)); z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
-    z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
+    z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek); premieUmowyAI(s, z, kupiec); // 2.1.25
     zapiszTransfer(s, z, wlasciciel.nazwa, kupiec.nazwa, "kupno", kw);
     const ob = z.wykup.obowiazek; z.wykup = undefined;
     const t = `🔁 ${kupiec.nazwa} ${ob ? `${czTer(kupiec.nazwa, "wykupuje", "wykupują")} (obowiązek z umowy) ${bierOsoby(z)}` : `${czTer(kupiec.nazwa, "korzysta", "korzystają")} z opcji wykupu ${dopOsoby(z)}`} ${zKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`; // audyt r7: przypadki osoby po czasowniku

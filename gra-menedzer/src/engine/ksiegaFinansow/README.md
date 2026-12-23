@@ -33,13 +33,22 @@ a start = kasa − znane saldo. Pola opcjonalne, stary zapis działa bez zmian.
 
 ## Wskaźnik kosztów kadry UEFA (`uefaKosztyKadry.ts`)
 
-Dla klubu gracza w pucharach UEFA: licznik = pensje + premie + 15% sztabu (pierwszy trener) + ⅓ wydatków transferowych
-(amortyzacja); mianownik = przychody operacyjne + wpływy z transferów (bez dopłat właściciela). Próg 90% (2023),
-80% (2024), 70% (od 2025). Ostrzeżenia w trakcie sezonu (próg − 10 pp i próg), rozliczenie na przełomie sezonu:
-kara proporcjonalna do nadwyżki (połowa warunkowa — płatna przy ponownym naruszeniu), przy „istotnym naruszeniu”
-lista A ograniczona do 23 (`limitListyA`, hak w `generatorPucharowEuropejskich/kadra.ts`).
-**Niepotwierdzone** (model gry): widełki procentowe kar (15/30/45% nadwyżki) i próg istotnego naruszenia (20 pp).
-Uproszczenie: okres pomiaru = sezon gry (UEFA: rok kalendarzowy).
+2.1.20 (P90) — wg UEFA Club Licensing and Financial Sustainability Regulations, edycja 2025, art. 93–94, zał. K i L.
+Dotyczy **każdego** polskiego klubu w pucharach UEFA (gracz i AI), te same reguły.
+
+* Okres (art. 93.04 a): 12 miesięcy do 31 grudnia w trakcie sezonu licencyjnego (sezon 2026/27 → rok 2026). Gra składa go
+  ze stycznia–czerwca poprzedniego sezonu księgi i lipca–grudnia bieżącego; stan „na 31 grudnia” zapisuje pierwsza
+  tygodniowa próbka w przerwie zimowej (`s.uefaKal`, model gry). Bez danych z poprzedniego sezonu pierwsze półrocze = drugie.
+* Licznik: pensje + premie + 15% sztabu (pierwszy trener, model) + **amortyzacja kart** — liniowo przez długość kontraktu od
+  nabycia, do pełnego umorzenia albo odejścia (zał. K; `kartyKlubu`, z rejestru transferów; długość = do końca obecnej umowy).
+* Mianownik: przychody operacyjne + wynik na zbyciu kart (cena − wartość księgowa; wychowanek = 0) z 36 miesięcy, przeliczony
+  na 12 (art. 93.04 b). Dopłaty właściciela się nie liczą.
+* Limit 70% (art. 94; 90%/80% w latach przejściowych). Kara (zał. L.3–L.4): procent nadwyżki licznika ponad 70% mianownika
+  wg siatki (pp ponad limit × które naruszenie w 4 sezonach); gra bierze środek przedziału siatki (np. 10–25% → 17,5%).
+  Istotne naruszenie (zał. L.2) → lista A 23 zamiast 25 w kolejnym sezonie (liczba 23 — model gry; regulamin każe stosować
+  dodatkowe środki z przepisów proceduralnych CFCB).
+* Źródło danych: klub śledzony przez księgę (klub gracza i jego liga) — księga; inne kluby w pucharach — plan budżetu
+  (pensje kadry i przychody planu; model, bo księga ich nie śledzi).
 
 ## Diagnostyka
 

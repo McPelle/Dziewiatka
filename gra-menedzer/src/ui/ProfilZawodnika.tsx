@@ -1,4 +1,9 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { potencjalWidoczny, tekstPotencjalu } from "../engine/potencjalWidoczny"; // P62: potencjał jako przedział
+import { RozwojMinuty } from "./zawodnik/RozwojMinuty"; // P58
+import { PlanNauki } from "./zawodnik/PlanNauki"; // P57
+import { TestyPrzygotowan } from "./zawodnik/TestyPrzygotowan"; // P65
+import { PasekPorownania, PrzyciskPorownania } from "./PorownanieZawodnikow"; // P115
 import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery
 import { KartaZapisow } from "./umowa/ZapisyUmowy";
 import { bilansSezonu } from "../engine/sezonZawodnika";
@@ -12,9 +17,10 @@ import { narzOsoby, imieINazwisko, dopKlubu, zKlubu } from "../engine/odmiana";
 import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { oknoOtwarte } from "./stabilnosc/oknoPrzywrocenia";
 import { Pressable, Text, View } from "react-native";
-import { liczba, dec, zl, sezonTxt } from "./format";
+import { liczba, dec, zl, sezonTxt, ovrInt } from "./format";
 import { potwierdz } from "./okna";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
 import { oknoZmianyNumerow, siatkaNumerow, szczebelNumeracji, zasadyNumeracji, zmienNumerGracza } from "../engine/poprawkiGracza/numery";
@@ -66,6 +72,7 @@ import { komunikat } from "./okna";
 
 import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
 import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
+import { licznikiKartek } from "../engine/dyscyplinaRealia/kasowanie";
 import { KartaCeluKariery, KartaOsobowosci } from "./zawodnik/EdytorTozsamosci"; // 2.1.10: osobowość, pochodzenie i cel kariery (oba tryby)
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
@@ -235,16 +242,17 @@ function Wiersz({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: str
 }
 
 /** Wykres rozwoju umiejętności (słupki co sezon + bieżąca) z linią potencjału. */
-function WykresRozwoju({ z }: { z: Zawodnik }) {
+function WykresRozwoju({ z, s }: { z: Zawodnik; s: StanGry }) {
   const H = 72;
+  const pw = potencjalWidoczny(s, z); const pot = pw?.srodek ?? ovrInt(z.umiej); // P62: ocena, nie prawdziwa liczba
   const dane = [...(z.rozwoj ?? []), Math.round(z.umiej * 10) / 10];
-  const min = Math.floor(Math.min(...dane, z.potencjal) - 1);
-  const max = Math.ceil(Math.max(...dane, z.potencjal) + 0.5);
+  const min = Math.floor(Math.min(...dane, pot) - 1);
+  const max = Math.ceil(Math.max(...dane, pot) + 0.5);
   const zakres = Math.max(1, max - min);
   const wys = (v: number) => Math.max(3, ((v - min) / zakres) * H);
   const start = dane[0], teraz = dane[dane.length - 1];
   const przyrost = Math.round((teraz - start) * 10) / 10;
-  const linPot = H - (wys(z.potencjal));
+  const linPot = H - (wys(pot));
   return (
     <View style={{ marginTop: 16 }}>
       <Text style={st.naglowek}>Rozwój umiejętności</Text>
@@ -259,7 +267,7 @@ function WykresRozwoju({ z }: { z: Zawodnik }) {
       </View>
       <View style={[st.wiersz, { justifyContent: "space-between", marginTop: 4 }]}>
         <Text style={st.maly}>Start {Math.floor(start)} → teraz {Math.floor(teraz)} {przyrost !== 0 && <Text style={{ color: przyrost > 0 ? K.zielony : K.czerwony, fontWeight: "700" }}>({przyrost > 0 ? "+" : ""}{przyrost})</Text>}</Text>
-        <Text style={st.maly}>Potencjał <Text style={{ color: M.akcent, fontWeight: "700" }}>{Math.floor(z.potencjal)}</Text></Text>
+        <Text style={st.maly}>Potencjał <Text style={{ color: M.akcent, fontWeight: "700" }}>{tekstPotencjalu(s, z)}</Text>{pw ? ` · pewność ${pw.pewnosc}%` : ""}</Text>
       </View>
       {dane.length < 2 && <Text style={[st.maly, { marginTop: 2 }]}>Słupki przybędą po każdym sezonie — tu zobaczysz krzywą rozwoju.</Text>}
     </View>
@@ -272,6 +280,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
   const [edycja, setEdycja] = useState(false);
   const [numerOkno, setNumerOkno] = useState(false);
   const [rozmowa, setRozmowa] = useState(false);
+  useEffect(() => (zawodnikId && z ? oknoOtwarte("zawodnik", zawodnikId) : undefined), [zawodnikId]); // eslint-disable-line react-hooks/exhaustive-deps -- 2.1.22: po restarcie strony wracamy do profilu
   const widoczny = !!z;
   const mojKlubowicz = z?.klubId === s.mojKlub;
   const moraleKolor = !z ? K.tekst : z.morale > 65 ? K.zielony : z.morale > 35 ? K.akcent : K.czerwony;
@@ -303,7 +312,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "700" }}>{etykietaPoz(z.poz, z.pozS)}</Text>{z.pozycjeDodatkowe?.length ? <Text style={{ color: K.niebieski }}> (też: {z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})</Text> : null} · {narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.kraj ?? "Polska"}{z.kraj && !narodowoscKraju(z.kraj)?.ue ? " (spoza UE)" : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 8, gap: 10, alignItems: "center", flexWrap: "wrap" }]}>
-                    <PierscienOVR ovr={z.umiej} potencjal={z.potencjal} rozmiar={72} klucz={z.id} />
+                    <PierscienOVR ovr={z.umiej} potencjal={potencjalWidoczny(s, z)?.srodek} rozmiar={72} klucz={z.id} />
                     {(() => { // OVR na innych pozycjach (z umiejętności) — gdzie jeszcze mógłby grać
                       const inne = (z.pozycjeDodatkowe ?? []).map((p) => [p, ovrNaPozycjiZ(z, p)] as const);
                       return inne.length ? <Text style={[st.maly, { fontSize: 11 }]}>{inne.map(([p, v]) => `${SKROT_POZ[p]} ${Math.floor(v)}`).join(" · ")}</Text> : null;
@@ -342,6 +351,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   )}
                 </View>
               </View>
+              {/* P115: porównanie 2–3 zawodników (kadra, transfery, skauting — ten sam profil) */}
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" }}><PrzyciskPorownania id={z.id} /></View>
+              <PasekPorownania s={s} />
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
                 {mojKlubowicz && (
                   <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.zielony }]} onPress={() => setRozmowa(true)}>
@@ -455,6 +467,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               })()}
               {z.klubId === s.mojKlub && s.kluby[s.mojKlub]?.zawodnicy.includes(z.id) ? (<>
                 <ProsbaDoMenedzera s={s} zid={z.id} odswiez={odswiez} />
+                <TestyPrzygotowan z={z} styl={{ marginHorizontal: 0, marginTop: 14 }} />
+                <RozwojMinuty s={s} z={z} styl={{ marginHorizontal: 0, marginTop: 14 }} />
+                <PlanNauki s={s} z={z} odswiez={odswiez} edycja={z.klubId === s.mojKlub && !s.karieraZawodnika} styl={{ marginHorizontal: 0, marginTop: 14 }} />
                 <PanelSzatni s={s} zid={z.id} styl={{ marginHorizontal: 0, marginTop: 14 }} />
               </>) : null}
               {z.klubId === s.mojKlub ? <RozglosZawodnika s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
@@ -498,6 +513,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${bilansSezonu(s, z).mecze} mecz. · ${bilansSezonu(s, z).gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
+                {(() => { const l = licznikiKartek(s, z); if (l.length < 2 && !l[0]?.pauza) return null; return <Wiersz etyk="Kartki wg rozgrywek" wart={l.map((x) => `${x.rozgrywki}: 🟨${x.zolte}${x.pauza ? ` ⛔${x.pauza}` : ""}`).join(" · ")} />; })() /* 2.1.21 (P25): osobne liczniki — liga, Puchar Polski, UEFA */}
                 {(() => { const d = dorobekSpozaKlubu(z); if (!d) return null; const k = statyKlubowe(s, z); return <Wiersz etyk="W obecnym klubie" wart={`${k.mecze} mecz. · ${k.gole} gol. (wcześniej w innym klubie: ${d.mecze} mecz. · ${d.gole} gol.)`} />; })()}
                 {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={z.uraz ? opisPowrotu(s, z) : `${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
                 {z.uraz && (() => { const e = etapUrazu(s, z); if (!e) return null; const u = z.uraz!; const caly = Math.max(1, u.do - u.od), uplyw = Math.min(caly, caly - e.dni);
@@ -557,7 +573,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               })()}
 
               <BiografiaZawodnika s={s} z={z} />
-              <WykresRozwoju z={z} />
+              <WykresRozwoju s={s} z={z} />
 
               <KarieraReprezentacyjna z={z} />
               <View style={{ marginTop: 16 }}><NagrodyZawodnika z={z} /></View>

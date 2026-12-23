@@ -8,6 +8,7 @@ import { NAZWY_TRYBOW, subskrybujKomentarz, tempoKomentarza, trybKomentarza, ust
 import { glosMeczu, opisGlosu } from "../komentarz3d/glosKomentatora";
 import { glosnoscGlosow, ustawGlosnoscGlosow } from "../glosy/stan";
 import { dzwiekiWlaczone as dzwiekiUI, glosnosc as glosnoscMuzyki, ustawDzwieki as ustawDzwiekiUI, ustawGlosnosc as ustawGlosnoscMuzyki } from "../muzyka";
+import { napisySpikera, subskrybujSpikera, tlumaczenieSpikera, ustawNapisySpikera, ustawTlumaczenieSpikera } from "../spiker/ustawienia";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
 
 const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];
@@ -39,6 +40,7 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
   useEffect(() => subskrybujDzwiekMeczu(() => setT((x) => x + 1)), []);
   useEffect(() => subskrybujPrzestrzen(() => setT((x) => x + 1)), []);
   useEffect(() => subskrybujKomentarz(() => setT((x) => x + 1)), []);
+  useEffect(() => subskrybujSpikera(() => setT((x) => x + 1)), []);
   if (Platform.OS !== "web") return null;
   const wyc = wyciszonyMecz();
   return (
@@ -78,6 +80,12 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
         </View>
       )}
       <Text style={[st.maly, { marginTop: 4, opacity: 0.8 }]}>Głos: {opisGlosu()}</Text>
+      <Text style={[st.maly, { marginTop: 10, fontWeight: "800" }]}>📢 Spiker stadionowy</Text>
+      <Text style={st.maly}>Każdy stadion ma swojego spikera (głos z nagłośnienia i pogłosem trybun). Napisy spikera — niezależnie od napisów komentarza, u góry ekranu.</Text>
+      <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
+        <Chip et={napisySpikera() ? "Napisy spikera: wł." : "Napisy spikera: wył."} akt={napisySpikera()} f={() => ustawNapisySpikera(!napisySpikera())} />
+        <Chip et={tlumaczenieSpikera() ? "Za granicą: polskie napisy" : "Za granicą: napisy w oryginale"} akt={tlumaczenieSpikera()} f={() => ustawTlumaczenieSpikera(!tlumaczenieSpikera())} />
+      </View>
       {!kompakt && (
         <View style={[st.wiersz, { gap: 6, marginTop: 10, flexWrap: "wrap" }]}>
           {([["📣 Gwizdek", () => zagrajProbe("gwizdek", { rodzaj: "przewinienie" })], ["⚽ Strzał", () => zagrajProbe("kopniecie", { rodzaj: "strzal" })], ["🥅 Słupek", () => zagrajProbe("odbicie", { powierzchnia: "slupek" })], ["🗣 Trener", () => zagrajProbe("okrzykTrenera")]] as [string, () => void][]).map(([t, f]) => (

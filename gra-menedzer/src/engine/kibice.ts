@@ -9,6 +9,7 @@ import type { Klub, StanGry } from "./types";
 import { kulturaTrybun } from "./flagi";
 import { losujAkcje, type Ctx } from "./akcjeKatalog";
 import { jestPrzyjazn } from "./derby";
+import { druzynaKibicow } from "./kibiceRelacje/druzyna";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { wyjazdKibicow } from "./generatorKibicow";
 import { wMiejscowosci } from "./generatorKarier/miejsca";
@@ -109,8 +110,9 @@ export function szkodyZaAkcje(gospodarz: Klub, a: AkcjaKibicow): number {
 }
 
 /** Zgoda kibicowska między klubami (lista przyjaźni gry + potwierdzone zgody z danych o grupach). */
-export function zgodaKibicow(s: StanGry, a: Klub, b: Klub): string | null {
-  const z = jestPrzyjazn(s, a.id, b.id); if (z) return z;
+export function zgodaKibicow(s: StanGry, a0: Klub, b0: Klub): string | null {
+  const z = jestPrzyjazn(s, a0.id, b0.id); if (z) return z;
+  const a = druzynaKibicow(s, a0), b = druzynaKibicow(s, b0); if (a.id === b.id) return null; // rezerwy = kibice 1. drużyny
   const za = GRUPY_KIBICOW[a.nazwa]?.zgody ?? [], zb = GRUPY_KIBICOW[b.nazwa]?.zgody ?? [];
   const pasuje = (lista: string[], k: Klub) => lista.some((x) => k.nazwa.includes(x) || x.includes(krotko(k)));
   return pasuje(za, b) || pasuje(zb, a) ? `Zgoda ${krotko(a)} – ${krotko(b)}` : null;
@@ -122,10 +124,12 @@ import { AFILIACJE_DODATKOWE, ZGODNE_OBOZY } from "../data/obozy";
 import { AFILIACJE } from "../data/derby";
 import { odlegloscDrogowa } from "../data/miasta";
 /** Kto przyjedzie wesprzeć daną drużynę: zgody/układy (bliskie lub na derby z daleka) i lokalne kluby z obozu (na derby). */
-export function wsparcieKibicow(s: StanGry, klub: Klub, miastoMeczu: string, derby: boolean, rywal?: Klub): Klub[] {
+export function wsparcieKibicow(s: StanGry, klub0: Klub, miastoMeczu: string, derby: boolean, rywal0?: Klub): Klub[] {
   const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k]));
   const out = new Map<string, Klub>();
-  const dodaj = (n: string | undefined) => { const k = n ? poNazwie.get(n) : undefined; if (k && k.id !== klub.id && !k.rezerwaDla) out.set(k.nazwa, k); };
+  // rezerwy (II, III): wspierają je zgody pierwszej drużyny (kibiceRelacje/druzyna.ts); własny klub nie „wspiera”
+  const klub = druzynaKibicow(s, klub0), rywal = rywal0 ? druzynaKibicow(s, rywal0) : undefined;
+  const dodaj = (n: string | undefined) => { const k = n ? poNazwie.get(n) : undefined; if (k && k.id !== klub.id && k.id !== klub0.id && !k.rezerwaDla) out.set(k.nazwa, k); };
   // zgody i układy
   for (const r of RELACJE_KIBICOW) if (r.typ !== "kosa" && (r.a === klub.nazwa || r.b === klub.nazwa)) {
     const inny = poNazwie.get(r.a === klub.nazwa ? r.b : r.a); if (!inny) continue;

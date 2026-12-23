@@ -5,9 +5,9 @@
 # Podglądy PNG trafiają do katalogu $PODGLAD (domyślnie scratchpad sesji — zob. wspolne.py).
 import argparse, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tkaniny, murawa, reklamy, flagi, niebaHdri, konstrukcjePH  # noqa: E402
+import tkaniny, murawa, reklamy, flagi, nawierzchnie, niebaHdri, konstrukcjePH  # noqa: E402
 
-GENERATORY = {'tkaniny': tkaniny, 'murawa': murawa, 'reklamy': reklamy, 'flagi': flagi, 'niebaHdri': niebaHdri, 'konstrukcjePH': konstrukcjePH}
+GENERATORY = {'tkaniny': tkaniny, 'murawa': murawa, 'reklamy': reklamy, 'flagi': flagi, 'nawierzchnie': nawierzchnie, 'niebaHdri': niebaHdri, 'konstrukcjePH': konstrukcjePH}
 BUDZET = 3 * 1024 * 1024  # łączny budżet bajtów dodanych do paczki
 
 
