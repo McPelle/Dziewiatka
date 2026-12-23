@@ -35,8 +35,8 @@ export interface ParametrySzczebla {
 // Indeks = poziom − 1 (0 Ekstraklasa … 8 klasa C).
 export const SZCZEBLE: ParametrySzczebla[] = [
   { baza: 1.18, nachylenie: 0.06, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },   // Ekstraklasa
-  { baza: 1.18, nachylenie: 0.065, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },  // 1. Liga
-  { baza: 1.24, nachylenie: 0.075, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.11, autobus: 0.09 }, // 2. Liga
+  { baza: 1.225, nachylenie: 0.065, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },  // 1. Liga
+  { baza: 1.33, nachylenie: 0.075, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.11, autobus: 0.09 }, // 2. Liga
   { baza: 1.4, nachylenie: 0.1, nasycenie: 6.5, ogon: 0.12, atut: 1.02, dzienKonia: 0.12, autobus: 0.1 },  // III liga
   { baza: 1.5, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.04, dzienKonia: 0.13, autobus: 0.1 }, // IV liga
   { baza: 1.55, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.05, dzienKonia: 0.14, autobus: 0.1 }, // okręgówka
@@ -65,7 +65,7 @@ export function xgSil(atak: number, obronaRywala: number, poziom: number, skalaN
 // P114/P52: trener AI na żywo robi tyle zmian co w meczu symulowanym (silnikSymulacja/planZmian) — świeże nogi dawały ~+4,5% goli;
 // korekta ×0,958 (pomiar A/B na 400 meczów, szczeble 1, 2 i 5), by rozkład goli meczu na żywo został bez zmian.
 // 2.1.19: III liga ×1,065, V liga ×1,085, klasa A ×0,975 — gole na żywo = szybki model tła na tym szczeblu (symulator sezonów).
-export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.824, 0.805, 0.835, 0.795, 0.766, 0.79, 0.766, 0.71, 0.757] as number[] };
+export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.824, 0.776, 0.83, 0.795, 0.766, 0.79, 0.766, 0.71, 0.757] as number[] };
 export const korektaNaZywo = (poziom: number) => NA_ZYWO.korekta[Math.max(0, Math.min(8, Math.round(poziom) - 1))];
 
 /** Atut własnego boiska szczebla (neutralny teren = 1). */

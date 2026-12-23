@@ -26,6 +26,8 @@ import { kontrolaBramkarza } from "./poprawkiGracza/bramkarz";
 import { zarejestrujWarianty } from "./generatorTaktyki/formacje"; // warianty formacji asystenta (niewyliczalne — AI ich nie losuje)
 import { KAT_POZ, dopasowanieDoSlotu } from "../data/pozycje";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
+import { tozsamoscTrenera } from "./karuzelaTrenerska/tozsamosc";
+import { wymaganaLicencja, type Licencja } from "./licencje";
 import type { Nastawienie, PlanTaktyczny, Pozycja, PozycjaSzczegolowa, StanGry, Taktyka, Zawodnik } from "./types";
 
 // ═══════════════════════ Siatka slotów ═══════════════════════
@@ -278,17 +280,17 @@ export function kluczZnajomosci(s: StanGry, formacja: string): string {
   return wl ? `~${nazwaUstawienia(wl.sloty)}` : formacja;
 }
 /** Zgranie taktyczne z aktualną formacją 0–100% (mecze + treningi „Zgranie zespołu”). */
-export function zgranieTaktyczne(s: StanGry, formacja = s.taktyka.formacja): number {
-  const n = s.kluby[s.mojKlub]?.znajomoscFormacji?.[kluczZnajomosci(s, formacja)] ?? 0;
+export function zgranieTaktyczne(s: StanGry, formacja = s.taktyka.formacja, klubId = s.mojKlub): number {
+  const n = s.kluby[klubId]?.znajomoscFormacji?.[klubId === s.mojKlub ? kluczZnajomosci(s, formacja) : formacja] ?? 0;
   return Math.min(100, Math.round(n / 10 * 100));
 }
 
 // ═══════════════════════ Możliwości trenera i sztabu (realia niższych lig) ═══════════════════════
 /** Poziom opcji taktycznych: 1 — podstawowe (licencja C bez wsparcia sztabu: klasy A/B/C), 2 — rozszerzone (UEFA B lub
  *  asystent 3+), 3 — pełne (UEFA A/Pro albo B + analityk). Im niżej, tym mniej narzędzi — jak w realnej piłce amatorskiej. */
-export function poziomOpcji(s: StanGry): 1 | 2 | 3 {
-  const lic = s.trenerLicencja ?? "C";
-  const sz = s.kluby[s.mojKlub]?.sztab;
+export function poziomOpcji(s: StanGry, klubId = s.mojKlub): 1 | 2 | 3 {
+  const lic = licencjaTrenera(s, klubId);
+  const sz = s.kluby[klubId]?.sztab;
   const as = sz?.asystent?.poziom ?? 0, an = sz?.analityk?.poziom ?? 0;
   let p = lic === "PRO" || lic === "A" ? 3 : lic === "B" ? 2 : 1;
   if (p === 1 && as >= 3) p = 2;
@@ -310,12 +312,12 @@ const srA = (zs: Zawodnik[], ks: KluczUm[]) => sr(zs.map((z) => sr(ks.map((k) =>
 
 /** Jakość wykonania założeń taktycznych 0,3–1: licencja i sztab + inteligencja boiskowa piłkarzy (praca zespołowa,
  *  decyzje, koncentracja) + zgranie z ustawieniem. W klasie B nawet dobry pomysł wykonuje się „mniej więcej”. */
-export function jakoscWykonania(s: StanGry, xi: Zawodnik[], formacja = s.taktyka.formacja): number {
-  const lic = ({ C: 0.55, B: 0.66, A: 0.76, PRO: 0.84 } as const)[s.trenerLicencja ?? "C"];
-  const sz = s.kluby[s.mojKlub]?.sztab;
+export function jakoscWykonania(s: StanGry, xi: Zawodnik[], formacja = s.taktyka.formacja, klubId = s.mojKlub): number {
+  const lic = ({ C: 0.55, B: 0.66, A: 0.76, PRO: 0.84 } as const)[licencjaTrenera(s, klubId)];
+  const sz = s.kluby[klubId]?.sztab;
   const szt = Math.min(0.1, (sz?.asystent?.poziom ?? 0) * 0.02 + (sz?.analityk?.poziom ?? 0) * 0.015);
   const ment = xi.length ? (srA(xi, ["zesp", "dec", "konc"]) - 50) / 160 : 0;
-  const zg = (zgranieTaktyczne(s, formacja) - 60) / 600;
+  const zg = (zgranieTaktyczne(s, formacja, klubId) - 60) / 600;
   return Math.max(0.3, Math.min(1, lic + szt + ment + zg));
 }
 
@@ -383,22 +385,49 @@ export interface EfektTaktyki {
   kontra: number;    // mnożnik groźnych kontr
   opis: string[];    // krótkie wyjaśnienia (UI: „co daje Twoja taktyka”)
 }
+/** Licencja trenera klubu: gracz — własna; klub AI — wymagana na szczeblu (PZPN, licencje.wymaganaLicencja). */
+export function licencjaTrenera(s: StanGry, klubId: string): Licencja {
+  if (klubId === s.mojKlub) return (s.trenerLicencja ?? "C") as Licencja;
+  const k = s.kluby[klubId]; return k ? wymaganaLicencja(k.poziom) : "C";
+}
+/** Instrukcje zespołowe trenera AI z jego tożsamości (styl, pressing, linia) — JEDNA definicja dla silnika (efektTaktyki,
+ *  oba silniki) i kształtu 3D (sesja 6: taktykaZespolu/mecz3d.taktykaKlubu — to samo przypisanie). */
+export function taktykaKlubuAI(s: StanGry, klubId: string): Partial<Taktyka> {
+  try {
+    const t = tozsamoscTrenera(s, klubId);
+    const pressing = t.pressing === "wysoki" ? "wysoki" : t.pressing === "niski" ? "niski" : "sredni";
+    const liniaObrony = t.linia === "wysoka" ? "wysoka" : t.linia === "niska" ? "niska" : "normalna";
+    const styl = t.styl as string;
+    return {
+      pressing, liniaObrony,
+      liniaPressingu: styl === "pressing" ? "wysoka" : pressing === "niski" ? "niska" : "srednia",
+      rozegranie: styl === "posiadanie" ? "krotkie" : styl === "dlugie" ? "dlugie" : styl === "kontra" || styl === "bezposredni" ? "bezposrednie" : "mieszane",
+      kanal: styl === "skrzydla" ? "skrzydla" : styl === "posiadanie" ? "srodek" : "mieszany",
+      kontry: styl === "kontra", szerokosc: styl === "skrzydla" ? "szeroka" : "normalna", tempo: styl === "pressing" || styl === "bezposredni" ? "szybkie" : "normalne",
+      pulapka: liniaObrony === "wysoka",
+    } as Partial<Taktyka>;
+  } catch { return {}; }
+}
+const TAKTYKA_NEUTRALNA: Partial<Taktyka> = {};
 export const NEUTRALNY: EfektTaktyki = { atak: 1, przeciek: 1, tempo: 1, zmeczenie: 1, kartki: 1, posiadanie: 0, spaloneRywala: 0, glowki: 1, dystans: 1, kontra: 1, opis: [] };
 
 /** Efekt instrukcji zespołowych drużyny gracza (AI gra na ustawieniach neutralnych — kalibracja ligi bez zmian).
  *  Każda instrukcja ma zysk i koszt; zysk rośnie z dopasowaniem zawodników (np. wysoka linia + szybcy stoperzy)
  *  i z jakością wykonania (licencja, sztab, inteligencja piłkarzy, zgranie). `t` — taktyka (domyślnie s.taktyka). */
-export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje: { prowadzimy?: boolean; koncowka?: boolean; t?: Taktyka } = {}): EfektTaktyki {
-  if (klubId !== s.mojKlub || !xi.length) return { ...NEUTRALNY, opis: [] };
-  const t = opcje.t ?? s.taktyka;
-  const J = jakoscWykonania(s, xi, t.formacja);
-  const P = poziomOpcji(s);
+export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje: { prowadzimy?: boolean; koncowka?: boolean; t?: Taktyka; formacja?: string } = {}): EfektTaktyki {
+  if (!xi.length) return { ...NEUTRALNY, opis: [] };
+  // 2.1.24 (jeden mechanizm): klub AI gra instrukcjami ze swojej tożsamości trenera (taktykaKlubuAI) — te same wzory co gracz,
+  // licencja wg szczebla (licencje.wymaganaLicencja), sztab i zgranie z danych klubu. Dawniej AI = neutralny efekt.
+  const gracz = klubId === s.mojKlub;
+  const t: Taktyka = opcje.t ?? (gracz ? s.taktyka : { ...TAKTYKA_NEUTRALNA, ...taktykaKlubuAI(s, klubId), formacja: opcje.formacja ?? s.taktyka.formacja } as Taktyka);
+  const J = jakoscWykonania(s, xi, opcje.formacja ?? t.formacja, klubId);
+  const P = poziomOpcji(s, klubId);
   const ovr = sr(xi.map((z) => z.umiej));
   const rel = (zs: Zawodnik[], ks: KluczUm[]) => (zs.length ? Math.max(-1, Math.min(1, (srA(zs, ks) - ovr) / 15)) : 0);
   const obr = xi.filter((z) => z.poz === "OBR"), pom = xi.filter((z) => z.poz === "POM"), nap = xi.filter((z) => z.poz === "NAP");
   const br = xi.filter((z) => z.poz === "BR");
   const e: EfektTaktyki = { ...NEUTRALNY, opis: [] };
-  const roleBR = br[0] ? s.taktyka.role?.[br[0].id] : undefined;
+  const roleBR = br[0] && gracz ? s.taktyka.role?.[br[0].id] : undefined;
   const libero = roleBR === "rozgrywajacy" || roleBR === "libero_br" ? Math.max(0, 0.5 + rel(br, ["nogi", "przed", "przysp"]) / 2) : 0;
   // linia obrony
   const lin = t.liniaObrony ?? "normalna";

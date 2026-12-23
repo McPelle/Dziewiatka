@@ -31,7 +31,7 @@ import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone, rnd, zZiarnem, ziarnoNowegoMeczu, ziarnoZTekstu } from "./losuj";
-import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
+import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE, posiadanieDomuBaza } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
 import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
@@ -737,8 +737,12 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
   }
   } // akcjaMinuty
   // posiadanie z liczby podań obu drużyn w minucie (rywal też rozgrywa, zanim straci piłkę)
-  { const pA = sek.filter((p) => p.nosnik).length, pO = Math.round(los(0.5, 3) * (strona === "dom" ? 1 - pD : pD) * 2);
-    if (strona === "dom") { m.staty.posD += pA; m.staty.posN += pA + pO; } else { m.staty.posD += pO; m.staty.posN += pA + pO; } }
+  // 2.1.24: udział minuty z tego samego wzoru co mecz symulowany (mecz.posiadanieDomuBaza — oficjalne 50,94% gospodarza),
+  // przy bieżących składach (czerwone kartki, zmiany), taktyce i kształtach; strona akcji i momentum przesuwają minutę (średnio 0).
+  { const sD = sila(s, m.dom), sG = sila(s, m.gosc), eD = efektLive(s, m, m.dom), eG = efektLive(s, m, m.gosc), kz = starcieKsztaltow(m.dom.formacja, m.gosc.formacja);
+    const baza = posiadanieDomuBaza(sD.atak + sD.obrona - sG.atak - sG.obrona, eD.posiadanie - eG.posiadanie + kz.posiadanie) / 100;
+    const udz = Math.max(0.15, Math.min(0.85, baza + (strona === "dom" ? 1 - pD : -pD) * 0.12 + los(-0.06, 0.06)));
+    m.staty.posD += udz * 10; m.staty.posN += 10; }
   for (const p of sek) dotknij(m, p.nosnik);
   { const c = (m.cieplo ??= { dom: Array(96).fill(0), gosc: Array(96).fill(0) }); const arr = strona === "dom" ? c.dom : c.gosc;
     for (const p of sek) { const gx = Math.max(0, Math.min(11, Math.floor(p.x / 8.34))), gy = Math.max(0, Math.min(7, Math.floor(p.y / 12.5))); arr[gy * 12 + gx]++; } }
@@ -759,10 +763,11 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
     if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
     if (!z.naBoisku.length) continue;
     const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
+    const tkK = efektLive(s, m, z).kartki; // 2.1.24: taktyka (pressing ×1,12) — ten sam mnożnik co mecz symulowany (efekt(d.klubId).kartki), gracz i AI
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
     // 2.1.10: charakter — średni mnożnik zawodników na boisku (jak suma szans indywidualnych w meczu w tle) i waga wyboru ukaranego
     const chMn = z.naBoisku.reduce((a, id) => a + (s.zawodnicy[id] ? mnoznikKartekCharakteru(s.zawodnicy[id]) * wplywStylu(s.zawodnicy[id]).kartki : 1), 0) / z.naBoisku.length * fRyw; // 2.1.11: + styl gry i faule wymuszane przez rywala
-    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn)) {
+    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn * tkK)) {
       const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej * zSzczebla(KAL.kartkiNaZywo.ostroznoscSzczebla, m.poziom) : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * mnoznikKartekCharakteru(p) * wplywStylu(p).kartki * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
       // P8 (Przepis 12): pełna lista powodów napomnień — ten sam model co mecz symulowany (engine/przepisyIfab/sytuacje)
@@ -777,7 +782,7 @@ function krokMinuty_(s: StanGry, m: MeczLive): boolean {
         const fz = z === m.dom ? m.gosc : m.dom; const tk = tekstKartkiPoKorzysci(dopKlubu(s.kluby[fz.klubId].nazwa));
         (m.przepisy ??= []).push({ min: minZap, klubId: fz.klubId, zawodnikId: id, opis: tk }); m.komentarz.unshift({ min: minTxt, typ: "info", strona: fz === m.dom ? "dom" : "gosc", tekst: `👐 Sędzia puścił korzyść — ${tk}.` });
       }
-    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * zSzczebla(KAL.kartkiNaZywo.czerwoneKorektaSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn)) {
+    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * zSzczebla(KAL.kartkiNaZywo.czerwoneKorektaSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn * tkK)) {
       faulPrzedKartka(s, m, z);
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * mnoznikKartekCharakteru(p) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       const pc = powodCzerwonej(`ifab|kartka|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${czerw}`); kartkaZaFaul = pc.faul; // P8 (Przepis 12): powody wykluczenia

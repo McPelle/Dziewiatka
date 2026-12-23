@@ -208,6 +208,31 @@ Zdarzenia liczone z hasza meczu / ziarna meczu; strumień losowania wyniku się 
 * Kalibracja na żywo II liga: `modelWyniku.NA_ZYWO.korekta[2]` 0,814 → 0,835 (symulator, 8 sezonów: 2,75 gola/mecz, norma 2,6–3,0).
   Szybki model bez zmian (korekta działa tylko w meczu minutowym).
 
+## 2.1.24 — posiadanie, taktyka trenerów AI, gole I i II ligi
+
+* **Posiadanie — KROK 0**: oficjalne statystyki meczowe ekstraklasa.org (strona „statystyki” każdego meczu PKO BP Ekstraklasy
+  2024/25, wszystkie 306 meczów, pobierane pojedynczo, 1 zapytanie / 1,5 s): gospodarz średnio **50,94%** posiadania. Przy okazji
+  (te same strony): strzały 27,7/mecz (gosp. 15,0 / gość 12,7), celne 8,78, żółte 3,84, czerwone 0,173, rożne 10,0, faule 24,0,
+  spalone 3,0. Mecz symulowany dawał ~50,2%, na żywo ~55% (liczenie podań w akcjach premiowało stronę groźniejszą, z atutem boiska).
+  Teraz **jeden wzór** `mecz.posiadanieDomuBaza` (różnica sił ×1,1 + taktyka + starcie kształtów + `ATUT_POSIADANIA` 0,8 pp):
+  symulowany bierze go raz na mecz, na żywo co minutę przy bieżących składach (czerwone, zmiany) z odchyleniem strony akcji
+  i momentum o średniej 0. Pomiar Ekstraklasa: 500 par 50,6% / 50,8%; klasa A 51,3% / 51,3%.
+* **Taktyka trenerów AI (jeden mechanizm)**: `taktyka.efektTaktyki` nie zwraca już neutralnego efektu dla klubów AI — instrukcje
+  zespołowe z tożsamości trenera (`taktyka.taktykaKlubuAI`: pressing, linia obrony, linia pressingu, rozegranie, kanał, kontry,
+  szerokość, tempo, pułapka — to samo przypisanie co `taktykaZespolu/mecz3d.taktykaKlubu` sesji 6) działają tymi samymi wzorami co
+  u gracza, w obu silnikach. Jakość wykonania AI: licencja wymagana na szczeblu (`licencje.wymaganaLicencja`), sztab i zgranie
+  z danych klubu. Mecz na żywo stosuje teraz też mnożnik kartek taktyki (`efekt.kartki`, pressing) jak symulowany.
+  Po zmianie średnie goli wszystkich 9 szczebli w normach w obu silnikach (symulator: szybki 5 sezonów, na żywo 3).
+* **Gole I i II ligi — KROK 0**: Betclic 1 Liga 2024/25 — 831 goli w 306 meczach = **2,71** (1liga.org, „Liczby sezonu 2024/2025
+  Betclic 1 Ligi”); Betclic 2. liga — runda jesienna 2024/25: 485 goli w 163 meczach = **2,97** (laczynaspilka.pl, „2,97, 10, 93…
+  oto liczby jesieni w Betclic 2. lidze”; pełnego sezonu brak — cel ~2,9, wiosna zwykle niższa, norma 2,6–3,05). Przestawiona
+  baza szczebla (`modelWyniku.SZCZEBLE[1/2].baza` 1,18 → 1,225, 1,24 → 1,33), a nie neutralizacja AI; korekta na żywo
+  `NA_ZYWO.korekta[1/2]` 0,776 / 0,83. Symulator: I liga 2,72 / 2,67, II liga 2,89 / 2,88 (szybki / na żywo).
+* **Luki (bez źródła — bez zmian w kalibracji)**: kartki I i II ligi (oficjalnie tylko skrajne drużyny: I liga 50–82 żółtych na
+  drużynę w sezonie — bez sumy ligi); III liga, IV liga, okręgówki — gole i kartki: oficjalne serwisy ZPN/PZPN (laczynaspilka.pl
+  — aplikacja JS bez danych w HTML) nie publikują zestawień w dostępnej formie; 1liga.org odpowiada 403 na pobranie strony — nie
+  obchodzone. Posiadanie, strzały i celne niższych lig — brak oficjalnych statystyk meczowych.
+
 ## 2.1.23 — gra na czas AI i Ekstraklasa wg danych ligi
 
 * **Gra na czas (Przepis 12.3 / 7.3)** — `meczNaZywo`: powód żółtej „gra na czas” (40%, `sytuacje.kartkaZaGreNaCzas`, hasz meczu)

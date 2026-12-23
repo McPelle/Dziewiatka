@@ -381,6 +381,14 @@ const NAST: Record<Nastawienie, { swoje: number; rywala: number }> = {
  *  okręgówka i klasy A/B/C coraz więcej — słabsze obrony, większe różnice poziomu). Mnożnik oczekiwanych goli obu drużyn
  *  (wyżej w piramidzie większy rozrzut sił w składach → silniejsza wypukłość modelu, stąd mniejszy mnożnik). */
 // Wartości per szczebel — engine/kalibracja.ts (KALIBRACJA.goleSzczebla), dostrojone laboratorium silnika.
+// 2.1.24 — posiadanie: JEDEN wzór dla meczu symulowanego i na żywo (meczNaZywo liczy z niego udział minuty).
+// Oficjalne statystyki meczowe ekstraklasa.org 2024/25 (306 meczów): gospodarz średnio 50,94% posiadania.
+/** Przewaga gospodarza w posiadaniu (pp) — ekstraklasa.org 2024/25: 50,94% (306 meczów); reszta wzoru jak dotąd. */
+export const ATUT_POSIADANIA = 0.8;
+/** Posiadanie gospodarza w % (bez zaokrąglenia): różnica sił (atak+obrona), taktyka (efekt posiadania), starcie kształtów. */
+export function posiadanieDomuBaza(roznicaSil: number, taktykaIKsztalt: number): number {
+  return Math.max(28, Math.min(72, 50 + ATUT_POSIADANIA + roznicaSil * 1.1 + taktykaIKsztalt));
+}
 export function kalibracjaGoli(poziom: number): number { return zSzczebla(KALIBRACJA.goleSzczebla, Math.max(1, Math.min(9, poziom))) * (1 + (Math.min(9, poziom) - 1) * 0.025); }
 
 
@@ -987,7 +995,7 @@ function zagrajMecz_(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: bool
   let staty: Wynik["staty"];
   if (zZdarzeniami) {
     const sumD = sd.atak + sd.obrona, sumG = sg.atak + sg.obrona;
-    const posD = Math.max(28, Math.min(72, Math.round(50 + (sumD - sumG) * 1.1 + efD.posiadanie - efG.posiadanie + kD.posiadanie))); // + taktyka (krótkie podania, pressing) i przewaga w środku pola
+    const posD = Math.round(posiadanieDomuBaza(sumD - sumG, efD.posiadanie - efG.posiadanie + kD.posiadanie)); // + taktyka (krótkie podania, pressing) i przewaga w środku pola
     const strz = (lam: number, g: number) => Math.max(g, Math.round(lam * 4 + KALIBRACJA.strzalyStale + los(-1, 2))); // 2.1.23: liczba strzałów jak na żywo (Ekstraklasa ~28,6/mecz wg podsumowań kolejek 2024/25)
     const celne = (lam: number, g: number) => Math.max(g, Math.round(g + lam * 1.4 * zSzczebla(KALIBRACJA.celne.symSzczebla, pozMeczu))); // 2.1.23: Ekstraklasa wg danych ligi
     const roz = (lam: number) => Math.max(0, Math.round(lam * 2.3 + los(-1, 2)));

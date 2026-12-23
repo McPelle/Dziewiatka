@@ -75,6 +75,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.24
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Posiadanie piłki jak w prawdziwej Ekstraklasie (gospodarz ok. 51%) — ten sam wynik w meczu symulowanym i oglądanym | `parytet-trybow (74)` [łańcuch] |
+| 2 | Trenerzy rywali grają swoją taktyką (pressing, linia obrony, styl rozegrania) w każdym meczu, nie tylko w 3D | `parytet-trybow (74)` [łańcuch] |
+| 3 | I i II liga: liczba goli w meczu zgodna z oficjalnymi danymi sezonu 2024/25 | `parytet-trybow (74)` [łańcuch] |
+
 ## 2.1.23
 
 | # | Nowość (skrót) | Kontrola |

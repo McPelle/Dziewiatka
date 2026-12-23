@@ -3251,6 +3251,33 @@ async function sekcja74PrzepisyIfab() {
     ok(v[0] > 3.1 && v[0] < 4.3 && v[1] > 3.1 && v[1] < 4.3 && v[2] < 0.32 && v[3] < 0.32 && v[4] > 7.8 && v[4] < 9.8 && v[5] > 7.8 && v[5] < 9.8 && v[6] > 24 && v[6] < 33 && v[7] > 24 && v[7] < 33 && KALIBRACJA.kartki.zolteSzczebla.slice(1).join() === "1.35,1.18,1.1,1.03,1,0.95,0.9,0.85",
       `Ekstraklasa jak w danych ligi 2024/25 (ok. 3,7 żółtej, 0,17 czerwonej, 8,8 celnego strzału na mecz) — symulowany / na żywo (${nm} meczów): żółte ${v[0].toFixed(2)}/${v[1].toFixed(2)}, czerwone ${v[2].toFixed(2)}/${v[3].toFixed(2)}, celne ${v[4].toFixed(1)}/${v[5].toFixed(1)}, strzały ${v[6].toFixed(1)}/${v[7].toFixed(1)} (liga: 28,6); niższe szczeble bez zmian`);
   }
+  // O) 2.1.24: posiadanie — jeden wzór (mecz.posiadanieDomuBaza) w obu silnikach, gospodarz Ekstraklasy ~50,9% (ekstraklasa.org
+  //    2024/25, 306 meczów); instrukcje zespołowe trenera AI działają w obu silnikach tak jak gracza (taktyka.taktykaKlubuAI)
+  {
+    const TK = await import("../../src/engine/taktyka");
+    const MZ = await import("../../src/engine/mecz");
+    const { zagrajMeczTla } = await import("../../src/engine/silnikSymulacja/meczTla");
+    const { SZCZEBLE } = await import("../../src/engine/modelWyniku");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const kn = bk("src/engine/meczNaZywo.ts"), km = bk("src/engine/mecz.ts"), kt = bk("src/engine/taktyka.ts");
+    ok(/posiadanieDomuBaza\(sD\.atak \+ sD\.obrona - sG\.atak - sG\.obrona/.test(kn) && /posiadanieDomuBaza\(sumD - sumG/.test(km) && !/pO = Math\.round\(los\(0\.5, 3\)/.test(kn) && MZ.ATUT_POSIADANIA > 0.5 && MZ.ATUT_POSIADANIA < 1.2,
+      `posiadanie: jeden wzór dla meczu symulowanego i na żywo (atut gospodarza ${MZ.ATUT_POSIADANIA} pp wg ekstraklasa.org 2024/25)`);
+    const lg = s.ligi[0]; const KOP = JSON.stringify(s.zawodnicy), kol0 = s.kolejka; const a = [0, 0]; let nm = 0;
+    for (let i = 0; i < 100; i++) { const kk = Math.floor(i / 9) % lg.terminarz.length; s.kolejka = kk; const para = lg.terminarz[kk][i % lg.terminarz[kk].length]; if (!para) continue; const [d, g] = para;
+      const D = { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, G = { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+      const w1 = cisza(() => zagrajMecz(s, D, G, true, { domAtut: 1.1 })); s.zawodnicy = JSON.parse(KOP);
+      const w2 = cisza(() => zagrajMeczTla(s, D, G, { domAtut: 1.1 })); s.zawodnicy = JSON.parse(KOP);
+      a[0] += w1.staty?.pos?.[0] ?? 50; a[1] += w2.staty?.pos?.[0] ?? 50; nm++; }
+    s.kolejka = kol0; const pS = a[0] / nm, pZ = a[1] / nm;
+    ok(pS > 49 && pS < 53.5 && pZ > 49 && pZ < 53.5 && Math.abs(pS - pZ) < 2.5, `posiadanie gospodarza Ekstraklasy (oficjalnie 50,9%) — symulowany / na żywo (${nm} meczów): ${pS.toFixed(1)}% / ${pZ.toFixed(1)}%`);
+    const ai = lg.kluby.filter((k: string) => k !== s.mojKlub); let rozne = 0, zgodne = 0;
+    for (const k of ai) { const xi = autoSklad(s, k, "4-4-2").map((id: string) => s.zawodnicy[id]).filter(Boolean);
+      const e = TK.efektTaktyki(s, k, xi), t = TK.taktykaKlubuAI(s, k);
+      if (Math.abs(e.posiadanie) + Math.abs(e.atak - 1) + Math.abs(e.przeciek - 1) > 1e-6) rozne++; if (t.pressing && t.liniaObrony) zgodne++; }
+    ok(rozne >= ai.length * 0.8 && zgodne === ai.length && !/if \(klubId !== s\.mojKlub \|\| !xi\.length\) return/.test(kt) && /taktykaKlubuAI\(s, klubId\)/.test(kt),
+      `trener AI: instrukcje zespołowe (pressing, linia, rozegranie…) z tożsamości trenera działają w obu silnikach tymi samymi wzorami co u gracza (${rozne}/${ai.length} klubów z efektem ≠ neutralny)`);
+    ok(SZCZEBLE[1].baza === 1.225 && SZCZEBLE[2].baza === 1.33 && SZCZEBLE[0].baza === 1.18, "baza goli: I liga 2,71 (1liga.org, sezon 2024/25), II liga ~2,9 (PZPN: jesień 2024/25 2,97) — pozostałe szczeble bez zmian");
+  }
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {
