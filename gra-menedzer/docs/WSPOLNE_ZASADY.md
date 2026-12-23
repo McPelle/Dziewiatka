@@ -1,5 +1,8 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔ NADRZĘDNE: SILNIK I MECHANIKA = CO NAJMNIEJ JAK GRA B (gracz 23.12)
+Każde oddanie silnika/mechaniki (ruch, fizyka piłki i siatki, AI zawodników i sędziów, kamera, tempo, sterowanie, reakcje, stałe fragmenty, powtórki) koordynator porównuje z NOWSZYMI filmami — Gra B, nagrania z 20.12 (N1–N14, FILMY_ANALIZA §0.2; NIE starsze filmy Gry A z 17.12, te tylko dla funkcji, których B nie pokazuje). Porównanie: te same sytuacje obok siebie (nagranie z gry vs klatki/odcinki N1–N14) + liczby z FILMY_ANALIZA §3–§7. Jeśli nie jest TAK SAMO albo LEPIEJ → odrzucone, poprawiasz aż dorówna. Działa razem z zapadką jakości: co przebije wzorzec, staje się wzorcem dla reszty.
+
 ## ⛔ NADRZĘDNY MECHANIZM „ZAPADKA JAKOŚCI” (gracz 23.12)
 Wzorcem jest zawsze NAJLEPSZY element w grze — nie na stałe hala. Gdy cokolwiek (murawa, stadion, zawodnicy, kibice, stroje, światło, a także mechanika/silnik: ruch, fizyka, AI, kamera) zostanie zrobione lepiej niż obecny wzorzec, koordynator to akceptuje, ogłasza NOWY wzorzec, a właściciele wszystkich pozostałych obszarów (łącznie z dotychczasowym wzorcem, np. halą) DOCIĄGAJĄ swoje elementy do tego poziomu. Poziom tylko rośnie, nigdy nie spada. Każda sesja zgłasza koordynatorowi, gdy jej element przewyższa wzorzec (zrzuty obok siebie / liczby z laboratorium).
 
