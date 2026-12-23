@@ -220,3 +220,17 @@ rotacji na rig modelu (retarget z pozy T z klatki 0), kontakt stopy z prędkośc
 - **Urządzenia:** najsłabszy wspierany Android (Mali-G5x/T, Adreno 5xx/60x–61x, PowerVR, ≤ 4 GB) → profil „słaby telefon”
   (rozpoznanie GPU z WEBGL_debug_renderer_info; obniżane: rozdzielczość, LOD, cienie, tłum — mechanika nigdy). iPhone
   (Safari/PWA): główna ścieżka WebGL2. `navigator.storage.persist()` przy starcie meczu. Kontrola w parytecie 143.
+
+## Wspólne laboratorium z sesją 6 (AI zawodnika `decyzjeTicku`) — 200 meczów, Ekstraklasa, tryb pełny
+
+Polecenie: `npx tsx scripts/mecz3d/laboratorium.ts --mecze 200 --ai-sesja6`. Podpięcie: `rdzen/hakAI.ts` (typy z `engine/aiZawodnika3d`),
+`Odgrywacz.aiZewnetrzne` (migawka co tick → intencje; prędkość z intencji przycięta tylko do vMax ciała), `most.ts::aiSesji6`
+(minuta, połowa, ziarno, formacje, nastawienie, kondycja). Taktyka zespołu (`taktykaZespolu/mecz3d`) wchodzi przez `decyzjeTicku`.
+Poprawka lustra gości (zgłoszenie sesji 6): `z` mnożone przez `kier` w `rdzen/ai.ts` i w ustawieniu do rozpoczęcia.
+
+- Parytet: 0 minut bez zgodności goli i strzałów, 0 zawieszonych minut. Determinizm: to samo ziarno → ten sam odcisk (kontrola 141).
+- W normie: gole 2,73, strzały 28,8, podania 964 @ 81,8%, faule 27,5, rożne 11,2, spalone 3,4, karne 0,37, vmax średnio 31,6 km/h, strzał p95 111,5.
+- Poza normą (ruch, kalibracja AI sesji 6): dystans 7,76 km (norma 10,43 ± 1), > 20 km/h 2278 m (900 ± 300), sprinty 95,9 (48 ± 16),
+  najwyższa prędkość 38,2 km/h (≤ 37,6). Przyczyna w `aiZawodnika3d/decyzje.ts:56` (`tempo`): od ok. 20 m do celu tempo = 0,85·vMax
+  (≈ 26 km/h, powyżej progu sprintu), a przy dd < 1 m v = 0 (brak mikroruchu). Dla porównania moje AI rdzenia: 9,8–10,6 km, ~43–54 sprinty.
+- Poza normą (silnik, bez zmian, jak wcześniej): strzały celne 11,2, żółte 5,0, mecze z posiadaniem > 60% 21%.
