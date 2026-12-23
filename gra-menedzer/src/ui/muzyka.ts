@@ -237,8 +237,11 @@ export function nastepny(auto = false) {
   if (losowo()) {
     // pkt 49: przy losowym odtwarzaniu wybór ważony nastrojem kariery (seria wyników) — dobra seria: energiczniej,
     // zła: spokojniej; neutralnie — jak dotąd równo. Gracz wybierający utwór ręcznie (grajUtwor) dostaje zawsze swój.
-    const wagi = UTWORY.map((u, i) => (i === idx && UTWORY.length > 1 ? 0 : Math.max(0.05, 1 + nastroj * energiaGatunku(u)))), suma = wagi.reduce((a, b) => a + b, 0);
+    // bez powtórek w krótkim czasie: ostatnie ~40% playlisty (8 z 21) nie wraca, zanim zagra reszta
+    const blok = new Set(ostatnieUtwory.slice(-Math.max(1, Math.floor(UTWORY.length * 0.4))));
+    const wagi = UTWORY.map((u, i) => (i === idx || blok.has(i) ? 0 : Math.max(0.05, 1 + nastroj * energiaGatunku(u)))), suma = wagi.reduce((a, b) => a + b, 0) || 1;
     let r = Math.random() * suma; n = 0; for (let i = 0; i < wagi.length; i++) { r -= wagi[i]; if (r <= 0) { n = i; break; } }
+    ostatnieUtwory.push(n); if (ostatnieUtwory.length > 40) ostatnieUtwory.shift();
   }
   void auto; uruchomUtwor(n);
 }
@@ -311,7 +314,7 @@ export function motywWydarzenia(rodzaj: MotywWydarzenia): void {
 }
 
 // ——— pkt 49: nastrój kariery → dobór utworów (tylko przy odtwarzaniu losowym) ———
-let nastroj = 0;
+let nastroj = 0; const ostatnieUtwory: number[] = [];
 /** −1 (seria porażek) … 0 … 1 (seria zwycięstw); wartość spoza zakresu przycinana. */
 export function ustawNastroj(n: number): void { nastroj = Math.max(-1, Math.min(1, Number.isFinite(n) ? n : 0)); }
 /** Energia gatunku −1 (spokojny) … 1 (energiczny): dodatni nastrój wzmacnia energiczne, ujemny — spokojne. */
