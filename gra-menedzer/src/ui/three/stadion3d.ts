@@ -318,7 +318,8 @@ const U_LOD_SPRITE = { value: 0 };
 /** sesja 7: pasy koszenia w świetle jupiterów (wzorzec N4 @2:20 — wyraźne pasy): mocniejszy połysk nocą */
 function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined;
   if (U && k !== 1) U.uSheen.value *= k;
-  if (U && kol !== 1) (U.uKol.value as THREE.Color).multiplyScalar(kol); // nocą jupitery (~1500–2000 lx) wypalały jaśniejszą darń: wzorzec N4 L ≈ 0,51
+  // albedo darni stałe o każdej porze (uzgodnione z sesją 4): jasność nocą daje wyłącznie światło (jupitery, ekspozycja)
+  if (U && kol !== 1) (U.uKol.value as THREE.Color).multiplyScalar(kol);
   return m; }
 /** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
 const U_NOC_WYS = { value: 0 };
@@ -472,9 +473,9 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
   const opMur = o.lekka ? null : { poziom: klub.poziom, ...wariantKoszenia(klub.nazwa, klub.poziom), zuzycie, mokro: o.deszcz ? 1 : 0, kaluze: wariantMurawy(klub, o.deszcz).kaluze,
     snieg: o.snieg, szron: !o.snieg && (o.noc || o.wieczor) && [11, 12, 1, 2].includes(miesiacGry(s)) ? 0.55 : 0, sztuczna: klub.murawa === "sztuczna", ziarno: dnaStadionu("murawa-pbr:" + klub.nazwa)() * 1000 };
-  murawa.material = opMur ? nocnePasy(materialMurawy({ ...opMur, linie: false }), 1, o.noc ? 0.38 : o.wieczor ? 0.7 : 1) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
+  murawa.material = opMur ? materialMurawy({ ...opMur, linie: false }) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
   podklad(murawa.material as THREE.Material, 1);
-  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? nocnePasy(materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }), o.noc ? 1.3 : o.wieczor ? 1.15 : 1, o.noc ? 0.38 : o.wieczor ? 0.7 : 1) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
+  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? nocnePasy(materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }), o.noc ? 1.3 : o.wieczor ? 1.15 : 1) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
   pole.rotation.x = -Math.PI / 2; pole.position.y = 0.01; pole.receiveShadow = true; grupa.add(pole);
   const siatki: THREE.Mesh[] = [];
   const dnaS = dnaStadionu(klub.nazwa);
