@@ -81,11 +81,13 @@ if (process.argv.includes("--siatka")) {
 // --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
 if (process.argv.includes("--w")) {
   // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
-  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0" + (process.argv.includes("--ai-rdzen") ? "&ai6=0" : ""), UA17, { width: 800, height: 367 });
-  await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska");
+  const NOC = process.argv.includes("--noc"), sfx = NOC ? "_noc" : "";
+  // noc: z kibicami (misa stadionu nocą — Gra B N4); dzień: bez tłumu (tłum — sesja 5)
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "&widzowie=0") + (process.argv.includes("--ai-rdzen") ? "&ai6=0" : ""), UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska" + sfx);
   await p.evaluate(() => { window.__klatka = 0.25; });
   // W2: chwila strzału w prawdziwym ataku, kamera główna
-  await czekaj(p, "!!(r.o.lot && r.o.lot.strzal) && Math.abs(r.o.pilka.p[0]) > 34 && r.rezyser.teraz.rodzaj === 'tv'", 600000); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(1200); await zapisz(p, "W2_akcja_pod_polem_karnym");
+  await czekaj(p, "!!(r.o.lot && r.o.lot.strzal) && Math.abs(r.o.pilka.p[0]) > 34 && r.rezyser.teraz.rodzaj === 'tv'", 600000); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(1200); await zapisz(p, "W2_akcja_pod_polem_karnym" + sfx);
   console.log("  W2: zawodników w kadrze:", await p.evaluate(() => { const r = window.__rdzen; let n = 0; for (const c of r.o.ciala.values()) { const v = { x: c.p[0], z: c.p[1] }; const cam = r.kamera; const V = new cam.position.constructor(v.x * (r.o.__f ?? 1), 1, v.z); V.project(cam); if (Math.abs(V.x) < 1 && Math.abs(V.y) < 1) n++; } return n; }));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }

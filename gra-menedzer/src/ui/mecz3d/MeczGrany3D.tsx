@@ -23,6 +23,7 @@ import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
 import { korygujRece } from "./ruch/korektaRak";
+import { poraMeczu } from "./poraMeczu";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
 import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
 import { dobierzStroje } from "../strojeDane";
@@ -59,7 +60,9 @@ export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki
 export interface OpcjeMeczuGranego {
   s: StanGry; m: MeczLive;
   /** sterowany zawodnik (kariera zawodnika: postać gracza; menedżer: zawodnik najbliżej piłki — zmiana przyciskiem) */ sterowany?: string;
-  noc?: boolean; pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
+  /** wymuszenie nocy / dnia (narzędzia); bez — pora z daty gry, godziny meczu i miasta (poraMeczu) */ noc?: boolean;
+  /** data i godzina meczu (terminarz, oprawa pucharu); bez — dzień gry i godzina z terminarza */ data?: Date; godz?: string;
+  pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
   /** AI zawodnika sesji 6 (engine/aiZawodnika3d) dla ruchu bez piłki — domyślnie tak; false — samo AI rdzenia (porównania) */ aiSesji6?: boolean;
@@ -115,16 +118,25 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       u.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       // ten sam tonemapping co hala sesji 3 (wzorzec jakości całego meczu 3D — decyzja gracza 22.12): ACES; ekspozycja dobrana
       // pomiarem do jasności murawy w kadrze głównym 0,46–0,53 (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
-      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = o.noc ? 1.65 : 1.6; // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
+      // JEDNO ŹRÓDŁO PORY DNIA (poraMeczu: data gry + godzina meczu + miasto → słońce); o.noc — wymuszenie narzędzi
+      const pm = poraMeczu(s, kD, { data: o.data, godz: o.godz, pogoda: o.pogoda, wymus: o.noc === true ? "noc" : o.noc === false ? "dzien" : undefined });
+      const noc = pm.noc, wieczor = pm.wieczor;
+      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = noc ? 1.15 : 1.6; // noc: jupitery dają jasność murawy, misa i niebo ciemne (N4) // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
       u.renderer.outputColorSpace = THREE.SRGBColorSpace;
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
       // —— stadion, światło ——
       ustawWymiaryBoiska(105, 68);
       const lekka = reg.jakosc.tlum < 9000;
-      const sw = swiatla(scena, !!o.noc, o.pogoda === "mgla", lekka, false, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
+      const sw = swiatla(scena, noc, o.pogoda === "mgla", lekka, wieczor, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
       // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
+      // noc jak Gra B N4: czarne niebo, mgła prawie czarna (misa stadionu ciemna i kontrastowa, boisko w świetle jupiterów)
+      if (noc) {
+        scena.background = new THREE.Color(0x020306); if (scena.fog instanceof THREE.Fog) scena.fog.color.set(0x05070b);
+        // światło otoczenia nocą słabe — misa stadionu ciemna i kontrastowa; murawę oświetlają jupitery (kierunkowe)
+        scena.traverse((x) => { const l = x as THREE.HemisphereLight; if (l.isHemisphereLight) l.intensity *= 0.4; });
+      }
       if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
-      const stad = zbudujStadion(s, kD, { noc: !!o.noc, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
+      const stad = zbudujStadion(s, kD, { noc, wieczor, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
       // siatki bramek jako tkanina (węzły + linki): worek po strzale, fala, powrót, wiatr, kontakt zawodników — ten sam przebieg
       // piłki z rdzenia → ten sam ruch siatki (powtórki); gęstość wg szczebla jakości, nigdy wyłączona
@@ -138,7 +150,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
       // odbicia (stroje, piłka, bandy): mapa otoczenia z PMREM — tylko WebGL i szczeble ≥ średnia
-      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = o.noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ } }
+      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ } }
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
       // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;
@@ -199,7 +211,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let composer: EffectComposer | null = null;
       if (u.tryb === "webgl" && reg.jakosc.bloom) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), o.noc ? 0.42 : 0.14, 0.55, o.noc ? 0.78 : 0.9));
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? 0.2 : wieczor ? 0.18 : 0.14, 0.5, noc ? 0.95 : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
         composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: 0.85 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
           fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); gl_FragColor = c; }" }));
