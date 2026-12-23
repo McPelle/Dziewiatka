@@ -232,6 +232,25 @@ i awans przechodzi na kolejną drużynę.
   Wypłata bez zmian (`rozliczPremieKontraktowe`, każdy klub).
 - Wynik `ekonomia-rownowaga`: Ekstraklasa −7,3% → +0,8% (ziarna +0,4 / +2,4 / −0,5). 3. Liga +3,4% (+7,2 / +0,4 / +2,5).
 
+## Skala 1. Ligi i podwyższenie kapitału (2.1.26)
+
+- **Skala 1. Ligi** (`stawki.SKALA_GT_1LIGA` = 1,28). Źródło: mediana przychodów bez transferów wg GT 2025/26 to 13,3 mln zł.
+  Plan gry przed korektą miał medianę ≈ 10,4 mln. Tą samą skalą rosną pensje szczebla (`PENSJA_BAZA` → `pensjaDla` i fundusz
+  płac planu), koszty typowe, skala sponsoringu i kasa startowa. Prawa TV i dzień meczowy się nie zmieniają, więc przyrost idzie
+  do przychodów komercyjnych: 49% → ok. 61% (GT: 67%). Stare zapisy: `migracja.migrujSkale1Ligi` (wersja 2) skaluje pensje
+  i kasę klubów 1. Ligi raz, a zapis jest rozpoznawany po medianie pensja / pensjaDla < 0,88.
+- **Podwyższenie kapitału** (`rozliczenie.podwyzszenieKapitalu`, przełom sezonu, każdy klub, także klub gracza w obu karierach):
+  - Kto: spółka kapitałowa (inwestor, akcjonariusze, spółka miejska) na szczeblach 1–2.
+  - Ile: strata sezonu (kasa z pierwszej kolejki minus kasa na koniec) × gotowość właściciela z planu, najwyżej 0,67 rocznych
+    przychodów planu.
+  - Źródło: GT 1. Liga 2025/26 — kapitał dostało 10 z 18 klubów, w tym wszystkie 7 z płacami większymi od przychodów; mediana
+    kapitału ok. 0,67 przychodów. Ekstraklasa: 6 klubów.
+  - Najpierw kapitał, potem dotychczasowy ratunek długu. Księga: „Podwyższenie kapitału (właściciel)”. Tester ekonomii liczy go
+    jako finansowanie, poza wynikiem operacyjnym.
+  - Szczebel 3 i niżej: brak źródła, więc bez kapitału.
+- **Dzień meczowy w Ekstraklasie** (gra ok. 30% przychodów, GT 22% dla całej ligi): GT nie podaje struktury dla klubu-mediany,
+  a udział ligi zawyżają Lech i Legia (przychody 233 i 202 mln), więc tylko notatka, bez korekty.
+
 ## Kalibracja wobec źródeł publicznych (2.1.25 — pełne raporty Grant Thornton 2025/26, mediany)
 
 Źródło: Grant Thornton, „Finansowa Ekstraklasa 2025/26” (wersja angielska PDF) i „Finansowa pierwsza liga 2025/26”. Przychody

@@ -96,6 +96,7 @@ import { rozwinAtrybuty } from "./atrybuty";
 import { spadekWiekowy } from "./spadekWiekowy";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
 import { karyTrybunSwiata } from "./karyTrybunSwiata";
+import { zapamietajKaseStartu } from "./generatorFinansow/rozliczenie";
 import { kosztSztabuNaKolejke, modRozwoj, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga gracz ↔ AI: sztab względem standardu szczebla
 import { graWRezerwachAI, kompensataPrzygotowan, mnoznikRozwojuKlubu, tygodniePrzygotowanAI } from "./rownowaga/rozwoj"; // rozwój: te same mnożniki dla wszystkich
@@ -1166,6 +1167,7 @@ let zawieszeniPrzed = new Set<string>(), kontuzjowaniPrzed = new Set<string>();
 export function zagrajKolejke(s: StanGry) {
   if (s.koniecSezonu || s.zwolniony) return;
   uzgodnij(s, "inne", "przed-kolejka");
+  zapamietajKaseStartu(s); // 2.1.26: kasa klubów na start sezonu (podwyższenie kapitału na przełomie)
   pzpnPrzedKolejka(s); // wpisowe / wycofania
   try { kolejkaRezerw(s); } catch (e) { console.warn("rezerwyKlubu", e); } // rezerwy: półrocze minut (450), sekcja rezerw gracza, plan na kolejkę
   uzgodnij(s, "administracja", "wpisowe");

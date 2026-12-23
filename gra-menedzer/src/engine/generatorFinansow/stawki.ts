@@ -13,19 +13,28 @@
 /** Referencyjna mediana pensji miesięcznej (zł) — ta sama, co w laboratorium (scripts/laboratorium/wzorce.ts). */
 export const PENSJA_REF_MIES = [50000, 15000, 7000, 3000, 1200, 500, 200, 80, 50, 40, 30, 25];
 
+/** 2.1.26 — skala 1. Ligi z raportu Grant Thornton „Finansowa pierwsza liga 2025/26” (przychody bez transferów, mediana
+ *  18 klubów ≈ 13,3 mln zł; plan gry przed korektą: mediana ≈ 10,4 mln — świat startowy, ziarna 2026 i 7). Cały szczebel
+ *  rośnie tą samą skalą: pensje (PENSJA_BAZA → pensjaDla i fundusz płac planu), koszty typowe, skala sponsoringu i kasa
+ *  startowa. Prawa TV i dzień meczowy liczą się osobno (frekwencja, ceny), więc przyrost trafia do przychodów
+ *  komercyjnych — tak jak w raporcie (komercyjne 67% przychodów ligi). Pozostałe szczeble: 1 (brak źródła — Ekstraklasa
+ *  w grze już ≈ mediana GT 47,0 mln). */
+export const SKALA_GT_1LIGA = 1.28;
+const s2 = (x: number) => Math.round(x * SKALA_GT_1LIGA / 100) * 100;
+
 /** Pensja „średniaka” szczebla za kolejkę (zł) — wejście `pensjaDla` (swiat.ts). Po reformie finansów (generatorFinansow) —
  *  wcześniej [16000, 3300, 900, 280, 100, 50, 25, 12, 8, 6, 5, 4] (pensje II ligi i niżej 2–4× poniżej realiów). */
-export const PENSJA_BAZA = [16000, 5000, 2450, 1000, 480, 205, 88, 37, 25, 19, 15, 12];
+export const PENSJA_BAZA = [16000, s2(5000), 2450, 1000, 480, 205, 88, 37, 25, 19, 15, 12];
 /** Stawki sprzed reformy — do migracji starych zapisów. */
 export const PENSJA_BAZA_STARA = [16000, 3300, 900, 280, 100, 50, 25, 12, 8, 6, 5, 4];
 
 /** Skala sponsoringu szczebla (zł/sezon) — baza wartości umów sponsorskich i progów „pod kreską”. Wcześniej
  *  [12 mln, 2,5 mln, 700 tys., 220 tys., 70 tys., 30 tys., 14 tys., 8 tys., 5 tys., …]. */
-export const SPONSOR_SEZON = [12_000_000, 3_000_000, 1_150_000, 420_000, 150_000, 55_000, 20_000, 8_000, 5_000, 3_800, 2_800, 2_000];
+export const SPONSOR_SEZON = [12_000_000, s2(3_000_000), 1_150_000, 420_000, 150_000, 55_000, 20_000, 8_000, 5_000, 3_800, 2_800, 2_000];
 export const SPONSOR_SEZON_STARY = [12_000_000, 2_500_000, 700_000, 220_000, 70_000, 30_000, 14_000, 8_000, 5_000, 3_500, 2_500, 1_800];
 
 /** Kasa klubu na starcie gry (zł) — ok. 10–25% rocznego budżetu. Wcześniej [6 mln, 1,5 mln, 400 tys., 120 tys., 40 tys., …]. */
-export const KASA_START = [6_000_000, 2_000_000, 750_000, 250_000, 80_000, 30_000, 10_000, 4_000, 2_500, 2_000, 1_500, 1_200];
+export const KASA_START = [6_000_000, s2(2_000_000), 750_000, 250_000, 80_000, 30_000, 10_000, 4_000, 2_500, 2_000, 1_500, 1_200];
 export const KASA_START_STARA = [6_000_000, 1_500_000, 400_000, 120_000, 40_000, 15_000, 6_000, 3_000, 1_500, 1_200, 900, 700];
 
 /** Prawa TV / centralne wpływy z rozgrywek na sezon (Ekstraklasa liczona osobno wg podziału ESA). III liga: drobne
@@ -37,7 +46,7 @@ export const PRAWA_TV = [15_000_000, 3_000_000, 800_000, 250_000, 0, 0, 0, 0, 0,
  *  (ubezpieczenia, badania, opłaty ZPN/PZPN), młodzież (grupy juniorskie), administracja (biuro, księgowość, marketing). */
 export const KOSZTY_TYP: readonly (readonly [number, number, number, number, number, number, number])[] = [
   [9_000_000, 4_000_000, 300_000, 1_500_000, 1_000_000, 5_000_000, 6_000_000],
-  [2_200_000, 1_000_000, 150_000, 600_000, 300_000, 1_000_000, 1_000_000],
+  [s2(2_200_000), s2(1_000_000), s2(150_000), s2(600_000), s2(300_000), s2(1_000_000), s2(1_000_000)], // 2.1.26: skala GT 1. Ligi
   [800_000, 400_000, 80_000, 350_000, 120_000, 400_000, 350_000],
   [250_000, 150_000, 40_000, 120_000, 50_000, 150_000, 100_000],
   [80_000, 50_000, 15_000, 40_000, 15_000, 45_000, 25_000],

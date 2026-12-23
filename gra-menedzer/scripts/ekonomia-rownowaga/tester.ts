@@ -77,7 +77,7 @@ async function main() {
     const h = K.stanKsiegi(s).historia.find((x) => x.klubId === mojId);
     if (!h) { console.log(`✗ [${ziarno}] ${liga.nazwa}: brak podsumowania sezonu w historii księgi`); bledy++; continue; }
     for (const id of Object.keys(sumyAI)) { const d = s.kluby[id].kasa - przed[id]; if (d) { const t = (sumyAI[id].nagrody ??= [0, 0]); if (d > 0) t[0] += d; else t[1] -= d; } }
-    const operacyjny = (sumy: K.Sumy) => { const r = K.razem(sumy); const t = sumy.transfery ?? [0, 0]; const inw = sumy.inwestycje ?? [0, 0]; const n = sumy.nagrody ?? [0, 0]; return r.wynik - (t[0] - t[1]) - (inw[0] - inw[1]) - (n[0] - n[1]); };
+    const operacyjny = (sumy: K.Sumy) => { const r = K.razem(sumy); const t = sumy.transfery ?? [0, 0]; const inw = sumy.inwestycje ?? [0, 0]; const kap = sumy.kapital ?? [0, 0]; /* 2.1.26: podwyższenie kapitału = finansowanie, nie wynik operacyjny */ const n = sumy.nagrody ?? [0, 0]; return r.wynik - (kap[0] - kap[1]) - (t[0] - t[1]) - (inw[0] - inw[1]) - (n[0] - n[1]); };
     // spójność księgi: suma kategorii = zmiana kasy
     const rG = K.razem(h.sumy);
     const spojna = Math.abs(rG.wynik - (h.koniec - h.start)) <= Math.max(1000, Math.abs(h.koniec - h.start) * 1e-5); // zaokrąglenia groszy

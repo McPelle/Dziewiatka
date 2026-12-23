@@ -4,7 +4,7 @@
 export const KATEGORIE = [
   "bilety", "dzienMeczowy", "tv", "sponsorzy", "sklep", "dotacje", "wlasciciel", "nagrody", "transfery",
   "pensje", "premie", "sztab", "kosztyMeczowe", "wyjazdy", "kary", "budowy", "obiekt", "akademia", "administracja",
-  "inwestycje", "inne",
+  "inwestycje", "kapital", "inne",
 ] as const;
 export type KategoriaKsiegi = (typeof KATEGORIE)[number];
 
@@ -17,6 +17,7 @@ export const NAZWA_KATEGORII: Record<KategoriaKsiegi, string> = {
   sklep: "Sklep kibica",
   dotacje: "Dotacje i umowy z miastem",
   wlasciciel: "Właściciel / akcjonariusze",
+  kapital: "Podwyższenie kapitału (właściciel)",
   nagrody: "Nagrody i premie za wyniki",
   transfery: "Transfery",
   pensje: "Pensje zawodników",

@@ -52,10 +52,14 @@ export interface BudzetKlubu {
 
 /** Stan ekonomii w zapisie gry (StanGry.ekonomia). */
 export interface StanEkonomii {
-  /** wersja modelu finansów (1 = generatorFinansow; brak = stary zapis → migracja) */
+  /** wersja modelu finansów (1 = generatorFinansow; 2 = skala 1. Ligi z raportu GT, 2.1.26; brak = stary zapis → migracja) */
   wersja: number;
   /** zatwierdzony plan klubu gracza na sezon (dopłata właściciela/samorządu stała w sezonie) */
   gracz?: { sezon: number; klubId: string; doplata: number; dotacja: number; partnerzy: number; ogloszony?: boolean };
+  /** 2.1.26: kasa klubów na początku sezonu (pierwsza kolejka) — podstawa straty sezonu do podwyższenia kapitału */
+  kasaStartu?: { sezon: number; kasa: Record<string, number> };
+  /** 2.1.26: podwyższenia kapitału na przełomie sezonu (wszystkie kluby) — do raportu */
+  kapital?: { sezon: number; ile: number; suma: number };
   /** kluby AI ratowane w danym sezonie (oddłużenie) — tylko do raportu */
   ratunki?: { sezon: number; ile: number };
 }

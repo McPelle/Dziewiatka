@@ -21,7 +21,7 @@ import type { KategoriaKsiegi } from "../ksiegaFinansow/typy";
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst } as StanGry["wiadomosci"][number]); };
-export const stanEkonomii = (s: StanGry): StanEkonomii => (s.ekonomia ??= { wersja: 1 });
+export const stanEkonomii = (s: StanGry): StanEkonomii => (s.ekonomia ??= { wersja: 2 }); // 2.1.26: nowa gra od razu w skali GT 1. Ligi (migracja.migrujSkale1Ligi)
 
 /** Nadwyżka ponad bufor idzie w inwestycje (zł na kolejkę) — wspólne dla klubów AI i klubu postaci w karierze zawodnika
  *  (P92, 2.1.18: klubem zawodnika zarządza „AI”, więc ten sam hamulec akumulacji co u innych klubów). */
@@ -188,8 +188,33 @@ export function ratunekKlubu(s: StanGry, k: Klub, b: { przychodyRazem: number; w
   if ((haszDna(`ratunek:${k.id}:${s.sezon}`) % 10000) / 10000 >= szansa) return 0;
   return Math.round(dlug * (0.5 + 0.5 * ((haszDna(`ratunek2:${k.id}:${s.sezon}`) % 1000) / 1000)));
 }
+/** 2.1.26: kasa wszystkich klubów na początku sezonu (raz na sezon, przy pierwszej kolejce). */
+export function zapamietajKaseStartu(s: StanGry): void {
+  const e = stanEkonomii(s); if (e.kasaStartu?.sezon === s.sezon) return;
+  const kasa: Record<string, number> = {};
+  for (const k of Object.values(s.kluby)) if (k && !k.pozaLiga && !k.pozaPiramida && !k.rezerwaDla) kasa[k.id] = Math.round(k.kasa);
+  e.kasaStartu = { sezon: s.sezon, kasa };
+}
+
+/** 2.1.26 — podwyższenie kapitału przez właściciela (jeden model dla każdego klubu, także klubu gracza w obu karierach).
+ *  Źródło: Grant Thornton, „Finansowa pierwsza liga 2025/26”: wsparcie kapitałowe właścicieli dostało 10 z 18 klubów, w tym
+ *  wszystkie 7, które wydały na wynagrodzenia więcej, niż zarobiły. Kwoty ≥ luki płacowej, mediana ≈ 0,67 rocznych
+ *  przychodów klubu (10 klubów: od 0,05 Wisły do 4,0 Polonii Bytom). Ekstraklasa 2025/26: 6 klubów (Widzew, Pogoń, Wisła
+ *  Płock, GKS, Górnik, Korona). Reguła: spółka kapitałowa (inwestor, akcjonariusze, spółka miejska) na szczeblu 1–2 pokrywa
+ *  stratę sezonu (kasa na koniec poniżej kasy z pierwszej kolejki) w części „gotowość właściciela” z planu (0,62–1),
+ *  najwyżej 0,67 rocznych przychodów planu. Niżej (2. Liga i dalej) brak źródła — brak kapitału (ratunek z długów
+ *  działa jak dotąd). Deterministycznie: kwota wynika ze stanu klubu, bez losowania. Księga: „Podwyższenie kapitału”. */
+export const KAPITAL_GT = { maxSzczebel: 2, limitPrzychodow: 0.67 } as const;
+export function podwyzszenieKapitalu(s: StanGry, k: Klub, b: { przychodyRazem: number; wlasciciel: string; gotowosc: number; poziom?: number }): number {
+  if (k.poziom > KAPITAL_GT.maxSzczebel || b.wlasciciel === "stowarzyszenie") return 0;
+  const st = stanEkonomii(s).kasaStartu; if (!st || st.sezon !== s.sezon - 1) return 0; // przełom liczony po s.sezon++ (sezon.ts: karyFinansowe) — strata sezonu, który się skończył
+  const start = st.kasa[k.id]; if (start == null) return 0;
+  const strata = start - k.kasa; if (strata <= 0) return 0;
+  return Math.round(Math.min(strata * b.gotowosc, b.przychodyRazem * KAPITAL_GT.limitPrzychodow) / 1000) * 1000;
+}
 export function przelomSezonuFinanse(s: StanGry): number {
   let ile = 0;
+  let ileK = 0, sumaK = 0;
   for (const k of Object.values(s.kluby)) {
     if (k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
     const gracz = k.id === s.mojKlub;
@@ -203,6 +228,11 @@ export function przelomSezonuFinanse(s: StanGry): number {
         if (z.pensja > docel) z.pensja = Math.max(Math.round(docel), Math.round(z.pensja * 0.65));
       }
     }
+    { const kap = podwyzszenieKapitalu(s, k, budzetKlubu(s, k)); // 2.1.26: najpierw kapitał właściciela (strata sezonu), potem ratunek długu
+      if (kap > 0) {
+        k.kasa += kap; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, kap, "kapital"); ileK++; sumaK += kap;
+        if (gracz) wiad(s, `🏦 Właściciel podwyższa kapitał klubu o ${zl(kap)} — pokrywa część straty sezonu (ta sama zasada dotyczy każdego klubu-spółki w lidze).`);
+      } }
     if (k.kasa >= 0) continue;
     const kw = ratunekKlubu(s, k, budzetKlubu(s, k));
     if (kw > 0) {
@@ -212,6 +242,7 @@ export function przelomSezonuFinanse(s: StanGry): number {
     }
   }
   stanEkonomii(s).ratunki = { sezon: s.sezon, ile };
+  stanEkonomii(s).kapital = { sezon: s.sezon, ile: ileK, suma: sumaK };
   return ile;
 }
 

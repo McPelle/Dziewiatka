@@ -3363,6 +3363,30 @@ async function sekcja92AIKlubu() {
       const um = czytaj("src/engine/generatorRynku/umowy.ts");
       ok(ocz.bonusGol === pu.gol && ocz.bonusMecz === pu.mecz && (zA.bonusy?.gol ?? 0) > 0 && zAm.bonusy === undefined && /premieUmowyAI\(s, z, kupiec\)/.test(um) && /kontraktTyp\(k\.poziom\); premieUmowyAI\(s, z, k\)/.test(szz),
         `2.1.25: premie umów AI z tej samej reguły co oczekiwania zawodnika wobec gracza (gol ${zA.bonusy?.gol ?? 0} zł, mecz ${zA.bonusy?.mecz ?? 0} zł); umowa amatorska bez premii; transfery, wolni, przedłużenia AI`); }
+    // 2.1.26: skala 1. Ligi z raportu GT (mediany) i podwyższenie kapitału — jedna reguła dla każdego klubu
+    { const BZ = await import("../../src/engine/generatorFinansow/budzet"), RZ = await import("../../src/engine/generatorFinansow/rozliczenie"), MG = await import("../../src/engine/generatorFinansow/migracja"), ST = await import("../../src/engine/generatorFinansow/stawki");
+      const w0 = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(w0, innyId);
+      const mediana = (p: number) => { const r = Object.values(w0.kluby).filter((k) => k.poziom === p && !k.rezerwaDla && !k.pozaPiramida).map((k) => BZ.budzetKlubu(w0, k).przychodyRazem).sort((a, b) => a - b); return (r[(r.length - 1) >> 1] + r[r.length >> 1]) / 2; };
+      const m1 = mediana(1), m2 = mediana(2);
+      ok(Math.abs(m1 / 47.0e6 - 1) < 0.12 && Math.abs(m2 / 13.3e6 - 1) < 0.15 && ST.PENSJA_BAZA[1] === Math.round(5000 * ST.SKALA_GT_1LIGA / 100) * 100,
+        `2.1.26: mediana planu przychodów — Ekstraklasa ${(m1 / 1e6).toFixed(1)} mln (GT 47,0), 1. Liga ${(m2 / 1e6).toFixed(1)} mln (GT 13,3); pensje 1. Ligi w tej samej skali (PENSJA_BAZA)`);
+      const kl2 = Object.values(w0.kluby).filter((k) => k.poziom === 2 && !k.rezerwaDla && !k.pozaPiramida);
+      const kS = kl2.find((k) => BZ.budzetKlubu(w0, k).wlasciciel !== "stowarzyszenie")!, kGr = w0.kluby[innyId];
+      const e = RZ.stanEkonomii(w0); e.kasaStartu = { sezon: w0.sezon - 1, kasa: { [kS.id]: kS.kasa + 900_000, [kGr.id]: kGr.kasa + 900_000 } };
+      const bS = BZ.budzetKlubu(w0, kS), kap = RZ.podwyzszenieKapitalu(w0, kS, bS);
+      const bG = BZ.budzetKlubu(w0, kGr), kapG = RZ.podwyzszenieKapitalu(w0, kGr, bG);
+      const ocz = (b: typeof bS) => Math.round(Math.min(900_000 * b.gotowosc, b.przychodyRazem * RZ.KAPITAL_GT.limitPrzychodow) / 1000) * 1000;
+      const l3 = Object.values(w0.kluby).find((k) => k.poziom === 3 && !k.rezerwaDla && !k.pozaPiramida)!; e.kasaStartu.kasa[l3.id] = l3.kasa + 900_000;
+      const rz = czytaj("src/engine/generatorFinansow/rozliczenie.ts");
+      ok(kap > 0 && kap === ocz(bS) && (bG.wlasciciel === "stowarzyszenie" || kGr.poziom > 2 ? kapG === 0 : kapG === ocz(bG)) && RZ.podwyzszenieKapitalu(w0, l3, BZ.budzetKlubu(w0, l3)) === 0
+        && /const kap = podwyzszenieKapitalu\(s, k, budzetKlubu\(s, k\)\)/.test(rz) && /ksieguj\(s, k\.id, kap, "kapital"\)/.test(rz),
+        `2.1.26: podwyższenie kapitału — strata 900 tys. → ${Math.round(kap / 1000)} tys. (gotowość × strata, limit 0,67 przychodów; GT 2025/26); klub gracza ta sama funkcja; 2. Liga bez kapitału (brak źródła); w księdze`);
+      const st = JSON.parse(JSON.stringify(baza)) as StanGry; st.ekonomia = { wersja: 1 };
+      const z2 = Object.values(st.zawodnicy).filter((z) => z.klubId && st.kluby[z.klubId]?.poziom === 2);
+      const przed = z2.map((z) => z.pensja); for (const z of z2) z.pensja = Math.round(z.pensja / ST.SKALA_GT_1LIGA);
+      const zmig = MG.migrujSkale1Ligi(st); const powrot = z2.every((z, i) => Math.abs(z.pensja - przed[i]) <= Math.max(2, przed[i] * 0.01));
+      const swieza = JSON.parse(JSON.stringify(baza)) as StanGry; swieza.ekonomia = { wersja: 1 };
+      ok(zmig && powrot && !MG.migrujSkale1Ligi(swieza) && st.ekonomia.wersja === 2, "2.1.26: stary zapis — pensje i kasa 1. Ligi przeskalowane raz (wersja 2); nowa gra bez podwójnego skalowania"); }
     ok(/k\.id !== s\.mojKlub \|\| !!s\.karieraZawodnika/.test(sz) && /z\.id !== postac/.test(sz) && /wartoscDlaKupca\(b, potrz\)/.test(sz) && /premiaZaRole\(z, potrzW\)/.test(sz), "P41: rynek AI (kupno i wolni) wg potrzeb — także klub postaci w karierze zawodnika; postać nie jest towarem rynku AI");
   }
 }
