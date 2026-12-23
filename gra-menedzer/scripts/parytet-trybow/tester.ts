@@ -3358,7 +3358,7 @@ async function sekcja2118CzerwonaHaliPlazy() {
     const L: any = { key: `cz-${dysc}`, kod: dysc === "futsal" ? "fEkstra" : "pEkstra", dysc, nazwa: "T", poziom: 1, sezon: 2026, druzyny: Array.from({ length: 2 }, (_, i) => ({ nazwa: `D${i}`, miasto: "M", sila: 50 })), terminy: Array.from({ length: 3000 }, () => "2026-09-01"), terminarz: [], wyniki: [] };
     let zCz = 0, roznCz = 0, bez = 0, roznBez = 0, remisPlaza = 0;
     for (let k = 0; k < 3000; k++) { const m = FP.symulujMecz(s, L, k, 0, 1); const d = m.ga - m.gb;
-      if (dysc === "plaza" && d === 0) remisPlaza++;
+      if (dysc === "plaza" && d === 0 && !m.karne) remisPlaza++; // P136: po karnych wynik z boiska zostaje remisowy, rozstrzyga m.karne
       if (m.czerw) { const [ca, cb] = m.czerw; if (ca && !cb) { zCz++; roznCz += d; } } else { bez++; roznBez += d; } }
     ok(zCz > 50, `${dysc}: czerwone kartki występują w symulacji (${zCz} meczów z czerwoną dla gospodarzy na 3000)`);
     ok(roznCz / zCz < roznBez / bez, `${dysc}: osłabienie po czerwonej obniża bilans bramek (${(roznCz / zCz).toFixed(2)} vs ${(roznBez / bez).toFixed(2)} bez kartki)`);
