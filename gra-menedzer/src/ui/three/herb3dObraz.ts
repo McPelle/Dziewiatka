@@ -12,8 +12,9 @@ import type { Klub, StanGry } from "../../engine/types";
 import { kluczHerbu, nazwaPierwszejDruzyny } from "../herbKlucz";
 import { herbDlaNazwy } from "../herbZNazwy";
 import { kontrast, projektHerbuGen, type ProjektHerbuGen, type ProjektHerbuWlasny } from "../herbGenProjekt";
-import { herbFederacji, svgFederacji, wczytajHerbyFederacji } from "../reprezentacje/herbFederacji";
+import { herbFederacji, wczytajHerbyFederacji } from "../reprezentacje/herbFederacji";
 import { HERBY_BRAK_ORYGINALU } from "../../data/herbyBrakOryginalu";
+import { herbHdNajwiekszy, wczytajHerbyHd } from "../herbHd";
 
 export type KlubHerbu3D = Pick<Klub, "nazwa" | "herb"> & Partial<Pick<Klub, "herbWlasny" | "zalozony" | "herbProjekt" | "id">>;
 /** Czyj herb: klub ze świata gry, klub po nazwie albo federacja (reprezentacja, kod FIFA: „POL”, „ESP”…). */
@@ -44,7 +45,7 @@ export function zrodloHerbu3D(cel: CelHerbu3D): ZrodloObrazuHerbu3D {
   if ("klub" in cel) return zrodloKlubu(cel.klub);
   if ("federacja" in cel) {
     const kod = cel.federacja.toUpperCase(); const f = herbFederacji(kod);
-    return f ? { typ: "zasob", zasob: f, klucz: `fed:${kod}` } : { typ: "svg", svg: svgFederacji(kod, cel.emblemat, cel.barwy), klucz: `fedsvg:${kod}` };
+    return f ? { typ: "zasob", zasob: f, klucz: `fed:${kod}` } : { typ: "brak", klucz: `fedbrak:${kod}` }; // 2.1.25: bez oryginału — bez wymyślonego herbu
   }
   const h = herbDlaNazwy(cel.s, cel.nazwa, "bezKlubu", cel.kraj);
   if (h.typ === "klub") return zrodloKlubu(h.klub);
@@ -118,7 +119,10 @@ export async function obrazHerbu3D(cel: CelHerbu3D, N = 512, wypelnienie = 0.9):
     rysujEmblemat(g, N, projektHerbuGen({ nazwa: z.nazwa, tlo: z.tlo, akcent: z.akcent, rok: z.rok, rozmiar: 96, projekt: z.projekt }), R);
     return { plotno: c, klucz: z.klucz };
   }
-  const uri = z.typ === "svg" ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(z.svg)}` : (await import("../uriZasobu")).uriZasobu(z.zasob); // react-native tylko tu (Node: testy decyzji bez RN)
+  // 2.1.25: scena 3D — największy wariant HD herbu (do 1024 px, nie większy niż źródło), gdy jest
+  let zasob = z.typ === "zasob" ? z.zasob : undefined;
+  if (z.typ === "zasob" && z.klucz.startsWith("plik:")) { await wczytajHerbyHd(); zasob = herbHdNajwiekszy(z.klucz.slice(5)) ?? zasob; }
+  const uri = z.typ === "svg" ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(z.svg)}` : (await import("../uriZasobu")).uriZasobu(zasob!); // react-native tylko tu (Node: testy decyzji bez RN)
   if (!uri) return null;
   const im = await wczytaj(uri);
   if (!im) return null;

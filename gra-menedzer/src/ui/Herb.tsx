@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AppState, Image, Platform, View, type ImageSourcePropType } from "react-native";
+import { AppState, Image, PixelRatio, Platform, View, type ImageSourcePropType } from "react-native";
+import { herbHd, herbyHdWczytane, poWczytaniuHd, wczytajHerbyHd } from "./herbHd";
 import { naWznowienie, odstepPonowienia, widokHerbu, wznowHerby } from "./herbPonawianie";
 import { HERBY } from "../data/herby";
 import { HERBY_BRAK_ORYGINALU } from "../data/herbyBrakOryginalu";
@@ -35,8 +36,8 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
       <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : Platform.OS === "web" ? ({ filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.45))" } as object) : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
         {rozmiar >= PROG_HERBU_3D && uriZasobu(zrodlo)
           // duże herby (nagłówki, karty meczu, klub) — emaliowana odznaka 3D (obraz z 3D raz, potem z pamięci); do tego czasu i bez 3D herb 2D
-          ? <Herb3D uri={uriZasobu(zrodlo)!} kolor={barwyKlubu(nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa)[0]} rozmiar={rozmiar}><HerbObraz key={klucz} zrodlo={zrodlo} rozmiar={rozmiar} /></Herb3D>
-          : <HerbObraz key={klucz} zrodlo={zrodlo} rozmiar={rozmiar} />}
+          ? <Herb3D uri={uriZasobu(zrodlo)!} kolor={barwyKlubu(nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa)[0]} rozmiar={rozmiar}><HerbObraz key={klucz} klucz={klucz} zrodlo={zrodlo} rozmiar={rozmiar} /></Herb3D>
+          : <HerbObraz key={klucz} klucz={klucz} zrodlo={zrodlo} rozmiar={rozmiar} />}
       </View>
     );
   }
@@ -64,7 +65,11 @@ function CienTarczy({ rozmiar }: { rozmiar: number }) {
 /** Obraz herbu z ponowieniem (herbPonawianie): po błędzie pobrania ponawia z narastającym odstępem (1 s, 3 s, 10 s, potem co 30 s)
  *  i od razu po powrocie aplikacji na pierwszy plan / odzyskaniu sieci; w czasie oczekiwania — neutralny cień tarczy. Oryginał
  *  nigdy nie zamienia się na stałe w herb generowany. */
-function HerbObraz({ zrodlo, rozmiar }: { zrodlo: ImageSourcePropType; rozmiar: number }) {
+function HerbObraz({ zrodlo: bazowe, rozmiar, klucz }: { zrodlo: ImageSourcePropType; rozmiar: number; klucz?: string }) {
+  // 2.1.25: wariant HD (gdy jest) — najmniejszy nie mniejszy niż rozmiar × gęstość ekranu; mapa wczytywana leniwie
+  const [, odswiez] = useState(0);
+  useEffect(() => { if (!klucz || herbyHdWczytane()) return; const odp = poWczytaniuHd(() => odswiez((x) => x + 1)); void wczytajHerbyHd(); return odp; }, [klucz]);
+  const zrodlo = herbHd(klucz, rozmiar * PixelRatio.get()) ?? bazowe;
   const [bledy, setBledy] = useState(0), [proba, setProba] = useState(0), [wczytany, setWczytany] = useState(false);
   const zegar = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (zegar.current) clearTimeout(zegar.current); }, []);

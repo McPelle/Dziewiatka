@@ -10,7 +10,7 @@
 //   R3 żaden widok nie zwraca „brak/nieznany” dla drużyny świata gry (emblemat gry w barwach — tylko gdy oryginału nie ma),
 //   R4 klub UEFA z polem herb — 2D i 3D dają ten plik; bez pola — co najmniej emblemat w barwach (nie „brak”),
 //   R6 prawdziwy klub bez oryginału (data/herbyBrakOryginalu.ts) — neutralne pole tarczy w 2D, bez herbu w 3D; z oryginałem → usunąć z listy,
-//   R5 reprezentacja — 3D: plik federacji albo rysunek gry (svg), nigdy „brak”.
+//   R5 reprezentacja — 3D: plik federacji; bez oryginału „brak” (2.1.25: bez wymyślonego emblematu — luka na liście), nigdy rysunek gry (svg).
 // Plik herbu „istnieje”, gdy jest na dysku albo w indeksie gita (worktree bywa częściowy — sparse checkout).
 //   npx tsx scripts/herby-audyt/tester.ts [--szybko] [--lista]      EXIT 0 = zielono
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze (zaślepki react-native)
@@ -125,7 +125,7 @@ async function main() {
   await wczytajHerbyFederacji();
   for (const r of Object.values(REPREZENTACJE)) {
     const z = zrodloHerbu3D({ federacja: r.kod, emblemat: r.emblemat });
-    if (z.typ === "brak") blad(`R5 ${r.kraj} (${r.kod}): brak herbu federacji`);
+    if (z.typ === "svg") blad(`R5 ${r.kraj} (${r.kod}): rysunek gry zamiast oryginału/neutralnego pola`);
     licz("reprezentacje", z.typ === "zasob");
   }
   { const z = zrodloHerbu3D({ federacja: "POL" }); if (z.typ === "brak") blad("R5 Polska (POL): brak herbu"); licz("reprezentacje", z.typ === "zasob"); }

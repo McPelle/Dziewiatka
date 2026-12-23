@@ -2097,10 +2097,10 @@ async function sekcjaP18Herb3d() {
   ok(zrodloHerbu3D({ nazwa: "Real Madryt", kraj: "ESP" }).typ === "zasob" && zrodloHerbu3D({ nazwa: "Lech Poznań" }).typ === "zasob", "Real Madryt i Lech Poznań — oryginalne herby (plik), nie emblemat");
   const sig = (s: StanGry) => JSON.stringify([...nazwy.map((n) => zrodloHerbu3D({ nazwa: n, s }).klucz), ...Object.values(s.kluby).filter((k) => m.kluby[k.id]).slice(0, 80).map((k) => zrodloHerbu3D({ klub: k }).klucz)]);
   ok(sig(m) === sig(z), "kariera menedżera i kariera zawodnika: te same herby 3D (te same klucze źródeł)");
-  // reprezentacje: prawdziwy herb federacji (jak <EmblematFederacji>), bez pliku — rysunek gry (SVG)
+  // reprezentacje: prawdziwy herb federacji (jak <EmblematFederacji>), bez pliku — 2.1.25: brak (neutralne pole w 2D), nie rysunek gry
   await wczytajHerbyFederacji();
   const pol = zrodloHerbu3D({ federacja: "POL" }), brak = zrodloHerbu3D({ federacja: "XXQ", barwy: ["#123456", "#ffffff"] });
-  ok(!!herbFederacji("POL") && pol.typ === "zasob" && pol.klucz === "fed:POL" && brak.typ === "svg", "kadry: herb federacji z herbFederacji (Polska — oryginał), federacja bez pliku — emblemat SVG gry");
+  ok(!!herbFederacji("POL") && pol.typ === "zasob" && pol.klucz === "fed:POL" && brak.typ === "brak", "kadry: herb federacji z herbFederacji (Polska — oryginał), federacja bez pliku — bez wymyślonego emblematu (2.1.25)");
   // jeden projekt emblematu zastępczego (UI i 3D), jeden silnik bryły, zgodność WebGPU, bez nowego renderera i bez medalionu
   const h3 = czytaj("src/ui/three/herb3d.ts"), ob = czytaj("src/ui/three/herb3dObraz.ts"), gen = czytaj("src/ui/HerbGen.tsx");
   ok(/projektHerbuGen\(/.test(gen) && /projektHerbuGen\(/.test(ob) && !/function hasz|function monogram/.test(gen), "emblemat zastępczy: jeden projekt (herbGenProjekt.ts) dla <HerbGenerowany> i herbu 3D");

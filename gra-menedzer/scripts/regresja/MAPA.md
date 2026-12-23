@@ -738,6 +738,13 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.25 (23.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Federacja (reprezentacja) bez oryginalnego herbu: 2D — neutralne pole tarczy, 3D — brak herbu; żadnego rysunku gry udającego herb prawdziwej federacji | `parytet-trybow --tylko 47`, `herby-audyt` (R5) [wszystkie.sh] |
+| 2 | Herby HD: warianty 64/128/256/512/1024 (każdy ≤ źródło, PNG RGBA bez palety), mapa ładowana leniwie; listy biorą wariant wg rozmiaru × gęstości ekranu, scena 3D największy; spis rozdzielczości i lista luk | `scripts/herby-hires` (spis.py, przetworz.py) |
+
 ## 2.1.23 (22.12.2026)
 
 | # | Co działa | Test |
