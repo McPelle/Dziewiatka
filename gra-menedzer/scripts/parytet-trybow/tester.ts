@@ -4892,7 +4892,10 @@ async function sekcja256PrzegladEkranow() {
   ok((pk.match(/numberOfLines=\{2\}/g) ?? []).length >= 4, "Sztab: nazwy ról, tytuły i kwalifikacje personelu w 2 liniach");
   ok(/maxWidth: "100%"/.test(rh) && /flexShrink: 1/.test(rh), "szatnia: „szybszy powrót (−N dni, większe ryzyko nawrotu)” zawija się w przycisku (SE2)");
   ok(/numberOfLines=\{2\} style=\{\[TYP\.h3, \{ color: tekst, fontSize: 17/.test(czytaj("src/ui/ds/ekranyGry.tsx")) && /numberOfLines=\{2\}>\{kluczowy \? "★ " : ""\}\{et\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")),
-    "SE2: tytuł zakładki („PKO BP Ekstraklasa” obok logo) i nazwa umiejętności w profilu („Naturalna sprawność”) — 2 linie zamiast wielokropka");
+    "SE2: tytuł karty ekranu i nazwa umiejętności w profilu („Naturalna sprawność”) — 2 linie zamiast wielokropka");
+  const TX = await import("../../src/ui/ds/tekst");
+  ok(TX.stylTytuluBelki("PKO BP Ekstraklasa", 160).linie === 2 && TX.stylTytuluBelki("PKO BP Ekstraklasa", 260).linie === 1 && TX.stylTytuluBelki("Tabela", 160).linie === 1,
+    "belka zakładki: krótki tytuł, który się nie mieści („PKO BP Ekstraklasa” na SE2 obok logo i przycisku), dostaje 2. linię; szeroki ekran i krótkie tytuły bez zmian");
   ok(/\(W - 14 \* f - 0\.3 \* z\.nazwisko\.length\) \/ 1\.1/.test(kk), "karta kolekcjonerska: rozmiar nazwiska liczy wersaliki 900 i rozstrzelenie (Konstantopoulos mieści się)");
 }
 
