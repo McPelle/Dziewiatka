@@ -3316,14 +3316,13 @@ function sekcja89RozgrywkiKadry() {
   const SZ0 = require("../../src/engine/sezon") as typeof import("../../src/engine/sezon");
   const TS0 = require("../../src/engine/swiat") as typeof import("../../src/engine/swiat");
   const cisza0 = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-    const sezonW = (s0: typeof zs, grany: boolean) => { const s = klon(s0); let r = 0;
+    const RMod = require("../../src/engine/resetModulow") as typeof import("../../src/engine/resetModulow");
+    const sezonW = (s0: typeof zs, grany: boolean) => { RMod.wyczyscPamiecModulow(); const s = klon(s0); let r = 0;
       while (!s.koniecSezonu && r < 60) { ustawZiarno(9000 + r); if (grany) for (let i = 0; i < 17 + r * 3; i++) Math.random(); cisza0(() => SZ0.zagrajKolejke(s)); r++; }
       return { s, r }; };
     const wynikiTla = (s: typeof zs) => s.ligi.map((l) => l.wyniki.map((kol) => (kol ?? []).filter((w) => w.dom !== s.mojKlub && w.gosc !== s.mojKlub).map((w) => `${w.dom}-${w.gosc}:${w.gd}:${w.gg}`).join(";")).join("|")).join("#");
     const tabeleBezMoich = (s: typeof zs) => s.ligi.filter((l) => !l.kluby.includes(s.mojKlub)).map((l) => TS0.tabelaLigi(s, l).map((w) => `${w.klubId}:${w.pkt}`).join(",")).join("|");
-    // rozgrzewka: pierwszy sezon w procesie gra inaczej niż każdy następny (pamięć modułów silnika po wczytaniu danych —
-    // „Znalezione u innych” 2.1.23), więc porównujemy 4 kariery po jednym sezonie rozgrzewki
-    sezonW(msStart, false);
+    // 2.1.25: bez rozgrzewki — każda kariera startuje jak nowa gra (pamięć modułów czyszczona jak w nowaGra / wczytaniu)
     const MSr = sezonW(msStart, false), MGr = sezonW(msStart, true), ZSr = sezonW(zsStart, false), ZGr = sezonW(zsStart, true);
   // P96 — gospodarz każdej pary PP z jednej reguły (gracz i AI)
   const pu = czytaj("src/engine/puchar.ts");
@@ -3620,7 +3619,46 @@ function sekcja84PrzepisyTransferowe() {
   ok(!pliki(path.join(GRA, "src/engine/przepisyTransferowe")).some((f) => /karieraZawodnika|Math\.random\(/.test(fs.readFileSync(f, "utf8").replace(/s\.karieraZawodnika/g, ""))), "moduł bez importów trybu i bez Math.random");
 }
 
+// 189 (2.1.25) — determinizm pamięci modułów: zimny proces = ciepły proces; zapis → wczytanie → dalsza gra = gra ciągła
+const ZAP189 = () => require("../../src/ui/zapis") as typeof import("../../src/ui/zapis");
+function swiat189(): StanGry {
+  const SZ = require("../../src/engine/sezon") as typeof import("../../src/engine/sezon");
+  const c = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(4242); const s = c(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!));
+  ustawZiarno(4243); c(() => SZ.rozpocznijKariere(s, s.ligi[s.ligi.length - 1].kluby[1]));
+  return ZAP189().przygotujNowaGre(s); // jak App.tsx: start = stan jak po wczytaniu
+}
+function dni189(s: StanGry, od: number, n: number): number {
+  const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {};
+  let d = od; try { for (; d < n && !s.koniecSezonu; d++) { ustawZiarno(70000 + d); dalejDzien(s); } } finally { console.log = l; console.warn = w; }
+  return d;
+}
+function odcisk189(s: StanGry): string {
+  const kl = Object.values(s.kluby).map((k) => `${k.id}:${Math.round(k.kasa)}:${k.trenerNazwisko ?? ""}`).sort().join(",");
+  const zw = Object.values(s.zawodnicy).map((z) => `${z.id}:${z.klubId ?? "-"}:${Math.round(z.umiej * 100)}`).sort().join(",");
+  const wy = s.ligi.map((l) => l.nazwa + "=" + l.wyniki.map((k) => (k ?? []).map((w) => `${w.dom}-${w.gosc}:${w.gd}:${w.gg}`).join(";")).join("|")).join("#");
+  return require("node:crypto").createHash("sha1").update(`${s.sezon}|${s.kolejka}|${wy}|${kl}|${zw}`).digest("hex");
+}
+async function sekcja189Determinizm() {
+  console.log("\n189. 2.1.25 — determinizm pamięci modułów: zimny / ciepły proces, zapis → wczytanie → dalsza gra = gra ciągła");
+  const A = swiat189(); const nA = dni189(A, 0, 400); const hA = odcisk189(A);
+  const B = swiat189(); dni189(B, 0, 400);
+  ok(A.koniecSezonu && nA > 200 && odcisk189(B) === hA, `ten sam świat i ziarno, druga gra w tym samym procesie — identyczny sezon (${nA} dni, ${A.kolejka} kolejek)`);
+  const cp = require("node:child_process") as typeof import("node:child_process");
+  const r = cp.spawnSync(process.execPath, [...process.execArgv, __filename, "--zimny189", "--sciezka", SCIEZKA], { encoding: "utf8", timeout: 1200000, maxBuffer: 1 << 26 });
+  const hZ = /ODCISK189 ([0-9a-f]{40})/.exec(r.stdout ?? "")?.[1];
+  ok(hZ === hA, `zimny proces (świeże moduły) = proces po wcześniejszych grach — ten sam odcisk sezonu${hZ ? "" : ` (proces potomny: ${(r.stderr ?? "").slice(-200)})`}`);
+  const C = swiat189(); dni189(C, 0, 60); let L = ZAP189().przygotujZTekstu(JSON.stringify(C)); dni189(L, 60, 150); L = ZAP189().przygotujZTekstu(JSON.stringify(L)); dni189(L, 150, 400);
+  ok(odcisk189(L) === hA, "sezon z dwoma zapisami i wczytaniami (dzień 60 i 150) = sezon grany ciągle (wyniki wszystkich lig, kasa klubów, kadry, umiejętności)");
+  const N = swiat189(); const N2 = ZAP189().przygotujZTekstu(JSON.stringify(N));
+  ok(JSON.stringify(N) === JSON.stringify(N2), "nowa gra = stan po wczytaniu (wczytanie świeżego zapisu nic nie zmienia)");
+  const app = czytaj("App.tsx"), zp = czytaj("src/ui/zapis.ts");
+  ok((app.match(/przygotujNowaGre\(s0\)/g) ?? []).length === 2, "App.tsx: nowa gra menedżera i kariera zawodnika startują od stanu „jak po wczytaniu”");
+  ok(/agentMigracja\|\$\{z\.id\}/.test(zp) && /agenciMigracja/.test(zp) && !/z\.agent = losujAgenta\(\);/.test(zp), "migracja agentów: los z ziarna i raz na zapis (wcześniej Math.random przy każdym wczytaniu)");
+}
+
 async function main() {
+  if (argv.includes("--zimny189")) { await wczytajDaneGry(); const A = swiat189(); dni189(A, 0, 400); console.log(`ODCISK189 ${odcisk189(A)}`); return; }
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
     [15, sekcjaParytetAZ],
@@ -3628,7 +3666,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [84, sekcja84PrzepisyTransferowe], [89, sekcja89RozgrywkiKadry]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [84, sekcja84PrzepisyTransferowe], [89, sekcja89RozgrywkiKadry], [189, sekcja189Determinizm]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -41,6 +41,8 @@ import { Platform } from "react-native";
 import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sezon";
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
 import { uporzadkujKariery } from "../engine/generatorKarier/sciezka";
+import { rng } from "../engine/generatorWydarzen/los";
+import { zLosem } from "../engine/generatorTreningu/los";
 import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
 import { odrealnijImiennikow, odrealnijNizsze } from "../engine/osobyGenerowane";
 import type { StanGry } from "../engine/types";
@@ -198,11 +200,16 @@ function migrujTrenera(s: StanGry) {
     s.trenerKontraktDo = s.sezon + 1;
     s.trenerPensja = wartoscKontraktuTrenera(klub.poziom, klub.renoma);
   }
-  if (!s.trenerAgent) s.trenerAgent = losujAgenta();
-  // Dołóż agentów istniejącym profesjonalistom bez agenta.
+  // 2.1.25 (P90): los z ziarna (wcześniej Math.random — każde wczytanie dawało innych agentów) i tylko raz na zapis:
+  // dalej w grze zawodowiec bywa bez agenta (nowy w klubie, awans szczebla) — wczytanie nie może tego zmieniać
+  if (!s.trenerAgent) s.trenerAgent = zLosem(rng(`agentTrenera|${s.trener ?? ""}`).f, () => losujAgenta());
+  const st = s as StanGry & { agenciMigracja?: number };
+  if (st.agenciMigracja) return;
+  // Dołóż agentów istniejącym profesjonalistom bez agenta (stare zapisy).
   for (const z of Object.values(s.zawodnicy ?? {})) {
-    if (!z.agent && z.klubId && s.kluby?.[z.klubId] && maAgenta(s.kluby[z.klubId].poziom)) z.agent = losujAgenta();
+    if (!z.agent && z.klubId && s.kluby?.[z.klubId] && maAgenta(s.kluby[z.klubId].poziom)) z.agent = zLosem(rng(`agentMigracja|${z.id}`).f, () => losujAgenta());
   }
+  st.agenciMigracja = 1;
 }
 
 /** Krótka wizytówka zapisu (klub, liga, sezon) — menu pokazuje ją od razu, zanim wczyta się cała kariera. */
@@ -371,6 +378,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("kołnierze świata", () => { rozstrzygnijKolnierzeSwiata(s.kluby); }); // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
   krok("koniec kariery", () => { migrujKoniecKariery(s); }); // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
+  krok("umiejetnosci — po migracjach", () => { zapewnijUmiejetnosci(s); }); // 2.1.25 (P90): osoby dodane przez migracje wyżej (talenty, ludzie świata…) — od razu z umiejętnościami, by drugie wczytanie nic nie zmieniało
   return s;
 }
 
@@ -416,6 +424,9 @@ export async function usunZapisZawodnika() {
 export function metaMenuZawodnika(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta_kz") ?? "null"); } catch { return null; } }
 /** Przygotowanie (migracje) stanu z tekstu bez magazynu — testy i import. */
 export function przygotujZTekstu(t: string): StanGry { return przygotuj(JSON.parse(t) as StanGry); }
+/** 2.1.25 (P90): nowa gra zaczyna od stanu „jak po wczytaniu” — te same migracje i uzupełnienia, co przy wczytaniu zapisu,
+ *  więc pierwsze wczytanie nic w świecie nie zmienia (gra ciągła = zapis → wczytanie → dalsza gra). */
+export function przygotujNowaGre(s: StanGry): StanGry { return przygotuj(JSON.parse(JSON.stringify(s)) as StanGry); }
 
 export async function usunSlot(id: string) {
   try {

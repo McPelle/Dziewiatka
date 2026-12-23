@@ -33,7 +33,7 @@ import type { Terminarz as TerminarzT } from "./src/ui/Terminarz";
 import type { Transfery as TransferyT } from "./src/ui/Transfery";
 import { WczytajGre } from "./src/ui/WczytajGre";
 import type { Wiecej as WiecejT } from "./src/ui/Wiecej";
-import { usunZapis, wczytaj, wczytajDaneGry, zapisz } from "./src/ui/zapis";
+import { przygotujNowaGre, usunZapis, wczytaj, wczytajDaneGry, zapisz } from "./src/ui/zapis";
 import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
 import "./src/engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (wpisy kibiców w sieci) w zywySwiat.hakiPoMeczu
 import { GranicaBledu } from "./src/ui/stabilnosc/GranicaBledu";
@@ -277,13 +277,13 @@ function AppGry() {
       {ekran === "wyzwania" && <ObszarTresci maks={1100}><Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} /></ObszarTresci>}
       {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "wczytajZawodnik" && <ObszarTresci maks={1100}><WczytajGre tryb="zawodnik" onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
-      {ekran === "nowyZawodnik" && <ObszarTresci maks={1100}><KreatorZawodnika onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { planujAutozapis(() => zapisz(s)); wejdzDoKZ(s); }} /></ObszarTresci>}
+      {ekran === "nowyZawodnik" && <ObszarTresci maks={1100}><KreatorZawodnika onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s0) => { const s = przygotujNowaGre(s0); /* 2.1.25: start = stan jak po wczytaniu */ planujAutozapis(() => zapisz(s)); wejdzDoKZ(s); }} /></ObszarTresci>}
       {/* kariera zawodnika: ta sama obudowa co kariera menedżera (pasek przy krawędzi, treść w ObszarTresci) */}
       {ekran === "zawodnik" && stanKZ && <View style={{ flex: 1 }}><GranicaBledu nazwa="kariera zawodnika" naBlad={() => zapisz(stanKZ)}><KarieraZawodnika s={stanKZ} odswiez={odswiezKZ} onMenu={zKZdoMenu} onNowa={nowyZawodnik} onKarieraTrenera={zKZdoTrenera} /></GranicaBledu></View>}
       {ekran === "nowa" && (
         <ObszarTresci maks={1100}>
           {kreatorKlubuNowej ? null : <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />}
-          <NowaGra daneGotowe={daneGotowe} onStart={(s) => { setStan(s); planujAutozapis(() => zapisz(s)); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
+          <NowaGra daneGotowe={daneGotowe} onStart={(s0) => { const s = przygotujNowaGre(s0); /* 2.1.25: start = stan jak po wczytaniu */ setStan(s); planujAutozapis(() => zapisz(s)); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
         </ObszarTresci>
       )}
       {ekran === "gra" && stan && (

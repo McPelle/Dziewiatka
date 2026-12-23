@@ -3,9 +3,17 @@
 // ścieżka, klub) dawał zawsze ten sam świat — także po wcześniejszej grze w tym samym uruchomieniu aplikacji
 // (np. nowy sezon, potem „Nowa gra”). Moduł bez importów: każdy moduł z taką pamięcią rejestruje tu swoje czyszczenie.
 const resety: (() => void)[] = [];
+const skad: string[] = [];
 
 /** Zarejestruj czyszczenie pamięci modułu (wołane przy imporcie modułu). */
-export function przyNowejGrze(wyczysc: () => void): void { resety.push(wyczysc); }
+export function przyNowejGrze(wyczysc: () => void): void {
+  resety.push(wyczysc);
+  skad.push((new Error().stack ?? "").split("\n")[2]?.trim() ?? "?"); // 2.1.25: który moduł (dla testera determinizmu)
+}
+/** 2.1.25 (tester): wyczyść tylko moduły o indeksach [od, do) — wyszukiwanie pamięci zależnej od stanu gry. */
+export function wyczyscModulyZakres(od: number, d: number): void { for (let i = od; i < Math.min(d, resety.length); i++) { try { resety[i](); } catch { /* */ } } }
+/** 2.1.25 (tester): miejsce rejestracji każdego czyszczenia. */
+export const skadModuly = (): string[] => [...skad];
 
 /** Wyczyść pamięć wszystkich zarejestrowanych modułów (nowaGra, wczytanie zapisu). */
 export function wyczyscPamiecModulow(): void { for (const f of resety) { try { f(); } catch { /* jeden moduł nie blokuje reszty */ } } }
