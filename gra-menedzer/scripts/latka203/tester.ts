@@ -205,7 +205,8 @@ function spojnoscKZ() {
   const s = swiatKZ(ZIARNO + 1);
   const ILE = SZYBKO ? 4 : 8; let gr = 0, decyzji = 0, zLawki = 0;
   for (let d = 0; d < 400 && gr < ILE; d++) {
-    if (!doDniaMeczu(s, 30)) break;
+    // 60 dni: uraz z okresu przygotowawczego liczy się w kolejkach (sezon.ts — leczenie od 1. kolejki), więc 30 dni nie starcza
+    if (!doDniaMeczu(s, 60)) break;
     const z = mojZawodnik(s);
     const lawka = gr % 3 === 2; // co trzeci mecz: z ławki („ostatnie 15 min”)
     if (!lawka) doXI(s, z.id);
