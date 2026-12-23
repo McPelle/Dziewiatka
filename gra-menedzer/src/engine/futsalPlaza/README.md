@@ -456,6 +456,11 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Bandy LED: hale ligi centralnej (poziom ≤ 2) — pas band przed trybuną naprzeciw ławek (≥ 1 m od linii bocznej — Przepis 1), areny — bandy świecące; marki fikcyjne, bez logo.
 - Światło: hala — LED ~5000 K (półkula 1,45, reflektory ×1,27), arena — słońce 2,6, ekspozycja ACES 1,15; odbicie w lakierze ograniczone (alfa ≤ 0,3, PU 0,1), siatka płaszczyzny odbicia 24 × 24; usunięta zdublowana posadzka (migotanie głębi).
 
+### Wzorzec Gra B — etap 6 (2.1.19)
+- Arena: tył trybun otwarty (rusztowanie widoczne), maszty za trybuną naprzeciw kamery TV i za końcami (poza kadrem), cienie słońca (PCF, mapa 2048, tylko pełna grafika), grunt z miękkim przejściem piasek → trawa (kolory wierzchołków, szum) i kępy trawy wydmowej (karty alfa, instancje), jezioro bez nakładania gruntu, ślady na piasku widoczne z daleka (zacienienie zagłębień w kolorach wierzchołków), cieniowane listowie drzew.
+- Hala: banery 1,6 × 3,5–5 m z fałdami (barwy + nazwa miasta, bez herbów), wstęga LED nad trybuną naprzeciw ławek (marki fikcyjne), podświetlone znaki „WYJŚCIE” nad drzwiami (oznakowanie dróg ewakuacyjnych — przepisy ppoż.; rysunek wg PN-EN ISO 7010 E001 — MODEL), mapa światła podłogi (plamy pod oprawami, zacienienie pod trybunami i przy ścianach — MODEL), światło skierowane na boisko (rozproszone 0,8, reflektory mocniejsze, górne ściany ciemniejsze).
+- Porównanie z klatkami Gra B — pary w scripts/regresja/zrzuty_sesja3/etap6/README.md (klatki nie trafiają do repozytorium).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

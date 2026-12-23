@@ -10,6 +10,7 @@
 // rozkład trybun na bokach wg pojemności, kolory.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MIEJSCE } from "../three/trybuny3d";
 import { geometriaKrzeselka, rama, obrotBoku, HALA, type Strona } from "./hala3d";
 import { materialNawierzchni } from "./nawierzchnia3d";
@@ -79,7 +80,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
     for (let t = -dl / 2; t <= dl / 2 + 1e-6; t += 2) for (let i = 0; i <= b.rz; i += 2) { const u = Math.min(i, b.rz) * ARENA.podest; const yy = y0 + Math.max(0, Math.min(i, b.rz) - 1) * ARENA.wznios;
       const dol = f(t, u, 0); dol.y = wysPiasku(dol.x, dol.z) - 0.1; rury.push([dol, f(t, u, yy)]); }
     for (let t = -dl / 2; t < dl / 2 - 1e-6; t += 2) { rury.push([f(t, dT, 0.3), f(t + 2, dT, yT * 0.8)]); rury.push([f(t, dT, yT * 0.5), f(t + 2, dT, yT * 0.5)]); }
-    const tyl = new THREE.Mesh(new THREE.PlaneGeometry(dl, yT + 1.2), mBaner); tyl.position.copy(f(0, dT + 0.05, (yT + 1.2) / 2)); tyl.rotation.y = ry + Math.PI; g.add(tyl);
+    void mBaner; // tył trybuny otwarty — widać rusztowanie (pełne ściany banerowe zasłaniały widok z kamery TV)
     // barierka tylna i czołowa
     rury.push([f(-dl / 2, dT, yT + 1.1), f(dl / 2, dT, yT + 1.1)]); rury.push([f(-dl / 2, -0.05, y0 + 1.0), f(dl / 2, -0.05, y0 + 1.0)]);
     for (let t = -dl / 2; t <= dl / 2 + 1e-6; t += 2) rury.push([f(t, -0.05, y0), f(t, -0.05, y0 + 1.0)]);
@@ -137,11 +138,20 @@ function otoczenieAreny(g: THREE.Group, L: number, S: number, P: ProjektAreny | 
   const zBrzeg = -(S / 2 + 20); const sl = O?.niebo.slonce ?? 0.6; const kier = new THREE.Vector3(0.45, 0.25 + sl * 0.5, -0.6).normalize();
   if (tlo === "morze" || tlo === "promenada") { morze(g, zBrzeg, kier, lekka); if (tlo === "promenada") molo(g, (r() < 0.5 ? -1 : 1) * (L / 2 + 25 + r() * 30), zBrzeg); // promenada nadmorska z molo
     drzewa(g, { sosny: 0.85, liczba: lekka ? 40 : 110, rMin: 70, rMax: 150, zMax: 20, ziarno: hash(P?.ziarno ?? "a") ^ 0x7e, lekka }); } // sosny za wydmą (od strony lądu)
-  else { const trawa = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x5f7f3c, roughness: 0.95 })); trawa.rotation.x = -Math.PI / 2; trawa.position.set(0, -0.09, 0); g.add(trawa);
+  else { // grunt: piasek areny przechodzi miękko (szum, kolory wierzchołków) w trawę; kępy trawy w strefie przejścia
+    const R0 = Math.max(L, S) / 2 + 14; const gp = new THREE.PlaneGeometry(700, 700, 280, 280); gp.rotateX(-Math.PI / 2); const ps = gp.attributes.position; const kol = new Float32Array(ps.count * 3);
+    const cP = new THREE.Color(0xc9b58c), cT = new THREE.Color(0x5b7a37), cT2 = new THREE.Color(0x7d8f45), c = new THREE.Color();
+    const szum = (x: number, z: number) => Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2) * 0.5 + Math.sin(z * 0.23 - x * 0.11 + 1.7) * 0.5;
+    for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = ps.getZ(i); const d = Math.hypot(x / ((L / 2 + 20) / R0), z / ((S / 2 + 20) / R0)); const tr = THREE.MathUtils.smoothstep(d + szum(x, z) * 4, R0, R0 + 9);
+      c.copy(cP).lerp(cT, tr).lerp(cT2, tr * (0.5 + 0.5 * Math.sin(x * 0.7 + z * 0.5)) * 0.35); c.toArray(kol, i * 3); ps.setY(i, tlo === "jezioro" && z < zBrzeg - 9 ? -2.5 : Math.min(wys(x, z), -0.03) * (1 - tr) - 0.05 * tr); } // jezioro: grunt schodzi pod wodę za linią brzegu
+    gp.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); gp.computeVertexNormals();
+    const grunt = new THREE.Mesh(gp, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); grunt.position.y = -0.04; grunt.receiveShadow = true; grunt.name = "grunt"; g.add(grunt);
+    kepyTrawy(g, R0, L, S, lekka, r);
     if (tlo === "jezioro") morze(g, zBrzeg - 8, kier, lekka, true);
     drzewa(g, { sosny: tlo === "park" ? 0.2 : 0.4, liczba: lekka ? 50 : 150, rMin: 48, rMax: 140, zMax: tlo === "jezioro" ? undefined : undefined, ziarno: hash(P?.ziarno ?? "a") ^ 0x7f, lekka }); }
   // maszty oświetleniowe (4 w narożnikach / 6 z dwoma środkowymi za trybuną naprzeciw kamery)
-  const nM = O?.maszty ?? 4; for (let i = 0; i < nM; i++) { const kx = i % 2 ? 1 : -1, kz = i < 2 ? -1 : 1; const x = nM === 6 && i >= 4 ? (i === 4 ? -1 : 1) * L / 4 : kx * (L / 2 + 7), z = nM === 6 && i >= 4 ? -(S / 2 + 17) : kz * (S / 2 + 10); maszt(g, x, z, 20); }
+  const nM = O?.maszty ?? 4; const POZ_M: [number, number][] = [[-(L / 2 + 10), -(S / 2 + 13)], [L / 2 + 10, -(S / 2 + 13)], [-(L / 2 + 16), 2], [L / 2 + 16, 2], [-L / 4, -(S / 2 + 19)], [L / 4, -(S / 2 + 19)]]; // za trybuną naprzeciw kamery TV i za końcami — poza kadrem głównej kamery
+  for (let i = 0; i < nM; i++) maszt(g, POZ_M[i][0], POZ_M[i][1], 20);
   for (let i = 0; i < (O?.namioty ?? 0); i++) { const x = (i - ((O?.namioty ?? 1) - 1) / 2) * 6.5, z = S / 2 + 13 + (i % 2) * 1.5; namiot(g, x, wys(x, z), z); }
   const mM = new THREE.MeshStandardMaterial({ color: 0xc3c9ce, roughness: 0.3, metalness: 0.85 });
   for (let i = 0; i < (O?.flagi ?? 0); i++) { const x = -L / 2 - 2 + ((i + 0.5) / (O!.flagi)) * (L + 4), z = S / 2 + 6.5; const y0 = wys(x, z); const kol = new THREE.Color().setHSL(r(), 0.7, 0.5);
@@ -154,4 +164,17 @@ function otoczenieAreny(g: THREE.Group, L: number, S: number, P: ProjektAreny | 
       if (br === "drewno") { const k = new THREE.Mesh(new RoundedBoxGeometry(d, 0.35, 0.05, 2, 0.01), mB); k.position.set((a[0] + b[0]) / 2, 0.08, (a[1] + b[1]) / 2); k.rotation.y = -Math.atan2(dz, dx); g.add(k); }
       else { const n = Math.floor(d / 0.6); const geo = new THREE.SphereGeometry(0.32, 12, 8); geo.scale(1, 0.45, 0.6); const im = new THREE.InstancedMesh(geo, mB, n); const m = new THREE.Matrix4();
         for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; m.makeRotationY(-Math.atan2(dz, dx) + (r() - 0.5) * 0.2).setPosition(a[0] + dx * t, 0.1, a[1] + dz * t); im.setMatrixAt(i, m); } g.add(im); } } }
+}
+
+/** Kępy trawy wydmowej (karty z kanałem alfa, instancje) w strefie przejścia piasek–trawa. MODEL. */
+function kepyTrawy(g: THREE.Group, R0: number, L: number, S: number, lekka: boolean, r: () => number) {
+  if (typeof document === "undefined") return; const c = document.createElement("canvas"); c.width = 128; c.height = 128; const x = c.getContext("2d")!;
+  for (let i = 0; i < 34; i++) { const bx = 64 + (r() - 0.5) * 60, h = 45 + r() * 75, w = 1.2 + r() * 1.4, sk = (r() - 0.5) * 50; x.strokeStyle = `hsl(${70 + r() * 25},${30 + r() * 25}%,${28 + r() * 22}%)`; x.lineWidth = w;
+    x.beginPath(); x.moveTo(bx, 128); x.quadraticCurveTo(bx + sk * 0.3, 128 - h * 0.6, bx + sk, 128 - h); x.stroke(); }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const q1 = new THREE.PlaneGeometry(0.55, 0.5); q1.translate(0, 0.25, 0); const q2 = q1.clone(); q2.rotateY(Math.PI / 2); const q3 = q1.clone(); q3.rotateY(Math.PI / 4);
+  const geo = mergeGeometries([q1, q2, q3])!; const n = lekka ? 500 : 1800; const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ map: tx, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }), n); const m = new THREE.Matrix4(); let k = 0;
+  for (let i = 0; i < n * 3 && k < n; i++) { const a = r() * Math.PI * 2, d = R0 - 4 + r() * 22; const px = Math.cos(a) * d * ((L / 2 + 20) / R0), pz = Math.sin(a) * d * ((S / 2 + 20) / R0); const s = 0.6 + r() * 0.9;
+    m.compose(new THREE.Vector3(px, -0.05, pz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.7 + r() * 0.6), s)); im.setMatrixAt(k, m); im.setColorAt(k, new THREE.Color().setHSL(0.2 + r() * 0.06, 0.25, 0.75 + r() * 0.25)); k++; }
+  im.count = k; im.name = "trawaWydmowa"; g.add(im);
 }

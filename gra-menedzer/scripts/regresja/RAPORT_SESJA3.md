@@ -535,3 +535,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** szczegółowość postaci kibiców zależy od wspólnego modułu sesji 5 (bryły z prostopadłościanów); koszt tłumu na słabych telefonach — limit 700 w lekkiej grafice, LOD/impostory z atlasu do podpięcia po scaleniu.
 - **Zgodność z WSPOLNE_ZASADY:** D15/D16 — porównanie z wzorcem Gra B przed wysłaniem; D5 — bryły kibiców to wspólny moduł (zgłoszone).
 - **Commit:** commit z kodem punktu w tytule
+
+## Hale i areny wobec wzorca Gra B — cienie, grunt i trawa, światło na boisko, banery, wstęga LED, znaki WYJŚCIE (etap 6 — przegląd D16)
+- **Zrobione:** arena3d (grunt, kępy trawy, maszty, tył trybun, jezioro), obiekt3dBudowa (zacienienie zagłębień piasku, cienie, mapa światła podłogi), Obiekt3DFP (cienie słońca), hala3d (banery, wstęga LED, znaki WYJŚCIE, światło), arenaOtoczenie (listowie), generatorObiektow (ciemniejsze ściany górne). Zrzuty etapu 6 (ded31105) z parami klatek Gra B w README; parytet zielony.
+- **Źródło:** Wzorzec Gra B N1, N4, N7 (porównanie obok siebie, tylko wzorzec); PN-EN ISO 7010 (znak E001 — rysunek modelowy).
+- **Model gry:** natężenia i rozkład światła, mapa światła, kępy trawy, rozmiary banerów, wstęga LED.
+- **Ryzyka:** cienie i gęsty piasek — koszt na słabych telefonach (lekka grafika: bez cieni); szczegółowość kibiców — moduł sesji 5.
+- **Zgodność z WSPOLNE_ZASADY:** D15/D16 — porównanie z Gra B obok siebie przed wysłaniem (pary w README).
+- **Commit:** commit z kodem punktu w tytule

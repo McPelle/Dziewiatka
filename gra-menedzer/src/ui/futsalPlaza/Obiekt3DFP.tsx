@@ -21,7 +21,7 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
       const r = sz.renderer; const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
       r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); r.setSize(W(), H()); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; // jasny, czysty obraz (wzorzec Gra B)
       const scena = new THREE.Scene(); scena.background = new THREE.Color(obiekt.dysc === "futsal" ? 0x1b263b : 0x87ceeb);
-      if (obiekt.dysc !== "futsal") { scena.add(new THREE.HemisphereLight(0xdfefff, 0x8a7656, 1.0)); const sl = new THREE.DirectionalLight(0xfff4e0, 2.6); sl.position.set(30, 16, 22); scena.add(sl); } // hala ma własne oprawy (hala3d.ts)
+      if (obiekt.dysc !== "futsal") { scena.add(new THREE.HemisphereLight(0xdfefff, 0x8a7656, 1.0)); const sl = new THREE.DirectionalLight(0xfff4e0, 2.6); sl.position.set(30, 28, 22); if (!lekka) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; sl.castShadow = true; sl.shadow.mapSize.set(2048, 2048); const sc = sl.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 40; sc.bottom = -40; sc.far = 150; sl.shadow.bias = -0.0005; sl.shadow.normalBias = 0.03; } scena.add(sl); } // słońce z cieniami (areny) // hala ma własne oprawy (hala3d.ts)
       const zb = zbudujObiektFP(obiekt, lekka).scena; scena.add(zb); const mg = zb.userData.mgla as { kolor: number; blisko: number; daleko: number } | undefined; if (mg) scena.fog = new THREE.Fog(mg.kolor, mg.blisko, mg.daleko); // perspektywa powietrzna (areny) if (lekka) uproscMaterialy(scena);
       const cam = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 1200);
       let raf = 0, t = 0, ost = performance.now();

@@ -67,3 +67,4 @@ Plaża: arena z trybuną, bandami i siatkami, a piasek ma dołki, kopki i wydmy.
 Hala i plaża: każda drużyna ma własną, niepowtarzalną halę i arenę — inna podłoga, bramki, trybuny, dach, oświetlenie, otoczenie.
 Plaża: arena nad prawdziwym morzem z falami i molo, z drzewami, masztami i namiotami VIP.
 Hala i plaża: na trybunach siedzą kibice, a bandy LED świecą jak w telewizji.
+Hala: banery kibiców, wstęga LED i światło skierowane na boisko; plaża: cienie, trawa wydmowa i lepsze otoczenie.

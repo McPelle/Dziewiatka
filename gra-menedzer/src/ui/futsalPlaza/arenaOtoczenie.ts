@@ -67,8 +67,10 @@ function kartaListowia(igly: boolean, r: () => number): THREE.Texture | null {
   if (!plotno()) return null; const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!;
   if (igly) { for (let i = 0; i < 1100; i++) { const a = r() * Math.PI * 2, d = r() * 110; const px = 128 + Math.cos(a) * d * 0.6, py = 128 + Math.sin(a) * d * 0.45; const l = 14 + r() * 16, an = a + (r() - 0.5) * 0.8;
       x.strokeStyle = `hsl(${105 + r() * 25},${35 + r() * 20}%,${18 + r() * 14}%)`; x.lineWidth = 2.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * l, py + Math.sin(an) * l); x.stroke(); } }
-  else { for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 112; const px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d * 0.85; const s = 7 + r() * 7, an = r() * Math.PI;
+  else { for (let i = 0; i < 700; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 112; const px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d * 0.85; const s = 5 + r() * 5, an = r() * Math.PI;
       x.fillStyle = `hsl(${85 + r() * 30},${40 + r() * 25}%,${22 + r() * 18}%)`; x.beginPath(); x.ellipse(px, py, s, s * 0.5, an, 0, Math.PI * 2); x.fill(); } }
+  x.globalCompositeOperation = "source-atop"; const gr = x.createRadialGradient(100, 90, 10, 128, 140, 150); gr.addColorStop(0, "rgba(255,255,220,0.22)"); gr.addColorStop(0.55, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,10,0,0.45)"); // cieniowanie kępy: jaśniej od słońca, ciemniej w głębi
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = "source-over";
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 /** Model drzewa (pień + gałęzie + karty listowia) — scalona geometria do instancjonowania. */

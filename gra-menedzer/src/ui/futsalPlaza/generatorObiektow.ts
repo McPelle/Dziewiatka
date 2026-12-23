@@ -77,7 +77,7 @@ export function projektHali(o: ObiektWe): ProjektHali {
   const lerp = (x: number) => { for (let i = 1; i < Hmin.length; i++) if (x <= Hmin[i][0]) { const [a, va] = Hmin[i - 1], [b, vb] = Hmin[i]; return va + (vb - va) * (x - a) / (b - a); } return Hmin[Hmin.length - 1][1]; };
   const budynek: BudynekHali = {
     H: r2(lerp(o.pojemnosc) * G.zakres(1, 1.15)), dach: G.wybierz(["kratownica", "kratownica", "dzwigar-klejony", "lukowy"] as const), krokDzwigara: r2(G.zakres(5, 7.5)),
-    scianaGora: hsl(G.zakres(0.05, 0.6), G.zakres(0.03, 0.18), G.zakres(0.78, 0.92)), scianaDol: hsl(G.f(), G.zakres(0.2, 0.55), G.zakres(0.18, 0.35)), okladzina: G.wybierz(["pionowa", "pozioma", "kaseton"] as const),
+    scianaGora: hsl(G.zakres(0.05, 0.6), G.zakres(0.03, 0.18), G.zakres(0.45, 0.72)), scianaDol: hsl(G.f(), G.zakres(0.2, 0.55), G.zakres(0.18, 0.35)), okladzina: G.wybierz(["pionowa", "pozioma", "kaseton"] as const),
     okna: G.wybierz(["brak", "pas-gorny", "pas-gorny", "swietliki"] as const), wentylacja: G.wybierz(["brak", "kanaly-okragle", "kanaly-prostokatne"] as const), oprawy: G.wybierz(["panele", "okragle", "liniowe"] as const),
     luxy: Math.round(poziom <= 1 ? G.zakres(1200, 2000) : G.zakres(500, 1200)), tablica: o.pojemnosc > 1500 && G.f() < 0.6 ? "kostka" : "scienna", wejscia: G.int(2, 4), banery: G.int(0, 8), reklamyScienne: G.int(0, 12), cokol: G.wybierz(["mata", "deska-odbojowa"] as const) };
   return { rodzaj: "hala", ziarno, poziom, podloga, bramka, trybuny, budynek };
