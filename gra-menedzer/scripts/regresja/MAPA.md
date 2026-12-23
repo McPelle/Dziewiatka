@@ -134,6 +134,9 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 6 | Masywni zawodnicy trzymają ręce przy boku, nie wchodzą nimi w koszulkę. | `parytet-trybow (162)` [łańcuch]; wizualne — bramka zrzutów |
 | 7 | Korki niskie albo z dzianinowym kołnierzem na kostce (z DNA zawodnika), skarpeta antypoślizgowa wchodzi do buta. | `parytet-trybow (161)` [łańcuch]; wizualne — bramka zrzutów |
 | 11 | Oczy żywe: tęczówka z DNA (włókna, kołnierz, rąbek), rzęsy 3D zamykające się z powieką, film łzowy, cień oczodołu, wilgotna rogówka. | `parytet-trybow (166)` [łańcuch]; wizualne — bramka zrzutów |
+| 12 | Kibice z bliska zbudowani z modelu zawodnika: prawdziwa anatomia zamiast klocków, siedzą z dłońmi na udach, wstają i podnoszą ręce. | `parytet-trybow (168)` [łańcuch]; wizualne — bramka zrzutów |
+| 13 | Jasna skóra naturalna w świetle meczu — bez żółto-pomarańczowego „plastiku”, jeden odcień na twarzy i rękach. | `parytet-trybow (165, 162)` [łańcuch]; wizualne — bramka zrzutów |
+| 14 | Słabsze telefony dostają lżejszą postać (3 poziomy szczegółu) bez zmiany wyglądu stroju i twarzy. | `parytet-trybow (167)` [łańcuch] |
 | 10 | Skóra jak prawdziwa: pory i drobny relief naskórka widoczne z bliska (twarz, ręce, nogi). | `parytet-trybow (165)` [łańcuch]; wizualne — bramka zrzutów |
 | 9 | Strój nie przenika ciała w ruchu: strażnik 13 póz × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja). | `parytet-trybow (164)` [łańcuch] |
 | 8 | Korki jak prawdziwe: cholewka zakrywa podbicie aż do języka, sznurówki z kokardką, język, cienka podeszwa z lankami… | `parytet-trybow (163)` [łańcuch]; wizualne — bramka zrzutów |

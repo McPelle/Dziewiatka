@@ -179,3 +179,22 @@ Zrobione (commity 0fbef5c5, 755d2b12, c69138af, d1ac0943):
 4. Wagi skóry pachy (sesja 4: ramię w klatce koszulki do 7,8 mm w sprincie) — do zrobienia, potem agent 4K przenosi wagi.
 5. Drobne: jasna okrągła plama na potylicy u części osób (warstwa „żywa” portretu), pas ściągacza po bokach kołnierza bez
    prążka (agent 4K).
+
+## Etap E2 i E6 — skóra w świetle meczu, kibic 4K, LOD, dzianina (23.12, po serii)
+Zrobione (commity 2b2af738, 4d420f24, bf44f37f, 0a952828, 68f43f83):
+* **Jasna skóra bez żółci (luka E2)** — pomiar w świetle meczu (`twarze-mecz`) obok N10 01:00: policzek G/B 1,51 (Gra B
+  1,18–1,28). Tekstura (1,23) i paleta karnacji (1,21–1,27) były w porządku — przyczyną była wspólna funkcja
+  `skoraJednolita` (nasycenie jasnej karnacji ×1,38, jasność ×1,08). Teraz ×1,04 i ×1,03 (GLSL, CPU, WebGPU), rozpraszanie
+  podpowierzchniowe w odcieniu krwi i słabsze (0,2), strefy ukrwienia różowe. Po: policzek 1,28, czoło 1,23, dłoń 1,24,
+  przedramię 1,33 — jeden odcień na twarzy i rękach. Zrzut `e2_skora_swiatlo_meczu_przed_po.jpg`.
+* **G5.11 rozpraszanie podpowierzchniowe** — człon w shaderze skóry (GLSL + TSL) mnożony przez albedo, bez czerwonej
+  poświaty na włosach malowanych na skórze.
+* **G5.18 kibic z modelu 4K** — `kibic4k.mts`: wypiek z modelu gry warstwami, 879 trójkątów (dawniej 260 z pudełek), 3 pozy
+  z klipów (siedzi z dłońmi na udach, stoi, ręce w górze), te same atrybuty i ten sam shader tłumu; test 168, krok w
+  `buduj.sh`. Zrzut `g5_18_kibic4k_przed_po.jpg`. Do poprawki: wnętrze ust przy odchylonej głowie (tylko z bliska).
+* **G5.12 LOD 0/1/2** — 61 272 / 5 625 / 2 760 trójkątów, po 2 siatki na poziom (test 167).
+* **Dzianina koszulki (UV walcowe)** — 1 UV = 1 m wokół osi tułowia, rękawów i nóg — bez rozciągniętego wzoru na brzuchu.
+* **Narzędzie pomiaru WebGPU** — scena `menu-stadion` znów działa (dane gry wczytane przed `nowaGra`).
+
+**Luki (uczciwie):** karty długich włosów z głowy portretu (luka 1 wyżej); G5.14 — próba przeniesienia wagi ramienia na obojczyk/spine_03 przy barku odrzucona i cofnięta (skóra przebijała koszulkę do 13,6 mm w teście 164, zysk wzrokowy znikomy); przy uniesionej ręce „rura” rękawa to szeroki brzeg rękawa (szpara brzeg–ramię), nie wagi — do zrobienia zwężenie brzegu w ruchu; skóra w półcieniu
+nadal trochę cieplejsza niż w Grze B (G/B 1,32–1,36) — część to światło sceny (biel kołnierza G/B 1,06).

@@ -297,6 +297,8 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
 export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** P6: mini-miasto dnia meczowego wokół stadionu (bramy, kasy, parkingi, budki) — tylko widok stadionu z menu */ miniMiasto?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
+  /** 2.1.20 (sesja 5, G5.18): kibice 3D (postać 4K) w bliskich rzędach także w trybie lekkim — budżet osób na klatkę i zasięg [m]
+   *  od kamery (dalej sylwetki z atlasu). Brak: z profilu jakości (tlumProfilu), w trybie lekkim bez kibiców 3D jak dotąd. */ kibice3d?: { budzet: number; zasieg: number };
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
   /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
@@ -624,13 +626,14 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
     { let d = new Date(); try { if (s) d = dataGry(s); } catch { /* podgląd bez stanu gry */ } U_UBIOR.uZima.value = zimaZDaty(d); U_UBIOR.uCzapki.value = czapkiZDaty(d); }
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
-    const k3d = o.lekka ? null : materialKibica3D(U_KIB, barwyU), geo3d = o.lekka ? null : geometriaKibica3D(), LOD_3D = tl4k.pelneDo || 40;
+    const bez3d = o.kibice3d ? o.kibice3d.budzet <= 0 : !!o.lekka; // G5.18: bliskie rzędy z postaci 4K także w trybie lekkim (opcja kibice3d)
+    const k3d = bez3d ? null : materialKibica3D(U_KIB, barwyU), geo3d = bez3d ? null : geometriaKibica3D(), LOD_3D = o.kibice3d?.zasieg ?? (tl4k.pelneDo || 40);
     // LOD kibiców 3D — wspólny budżet klatki (zgłoszenie agenta meczu: kamera TV z trybuny głównej miała w zasięgu 40 m
     // ok. 3 tys. kibiców 3D × 260 trójkątów ≈ 0,86 mln trójkątów na klatkę). Raz na klatkę (renderer.info.render.frame):
     // kafle poza stożkiem widzenia kamery odpadają, reszta od najbliższych, aż do BUDZET_3D osób; promień LOD R maleje do
     // odległości pierwszego kafla ponad budżet — i ten sam R dostają sylwetki z atlasu (shader zwija je tylko bliżej niż R),
     // więc nie ma dziur ani podwójnych postaci. Dalej zawsze sylwetka (2 trójkąty).
-    const BUDZET_3D = tl4k.budzet3d || 700, lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
+    const BUDZET_3D = o.kibice3d?.budzet ?? (tl4k.budzet3d || 700), lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
     const kafle3d: { im: THREE.InstancedMesh; bx: THREE.Box3; bw?: THREE.Box3; idx: number[]; lim: (cam: THREE.Camera) => number; c: number }[] = [];
     const frustum = new THREE.Frustum(), pmK = new THREE.Matrix4();
     const wybierzLod = (r: THREE.WebGLRenderer, cam: THREE.Camera): number => {
@@ -709,9 +712,12 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
       // LOD: trybuna blisko kamery → najbliżsi kibice jako bryły 3D (shader zwija dalszych), reszta jako sylwetki z atlasu
       const bMin = new THREE.Vector3(Infinity, Infinity, Infinity), bMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
       for (let i = 0; i < n; i++) { bMin.min(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); bMax.max(v); }
-      const obrysK = new THREE.Box3(bMin, bMax); let blisko = false;
+      const obrysK = new THREE.Box3(bMin, bMax); let blisko = false, obrysW: THREE.Box3 | null = null;
+      // 2.1.20 (sesja 5): odległość w układzie świata (jak kafle 3D) — trybuna przesunięta/obrócona: obrys lokalny dawał „daleko”,
+      // sylwetki z atlasu nie zwijały się nad kibicami 3D (płaskie kafle na bryłach z bliska — „szachownica” w powtórce i zbliżeniu)
       im.onBeforeRender = (r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0; im.count = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-        blisko = !!k3d && obrysK.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? wybierzLod(r, cam) : 0; };
+        obrysW ??= obrysK.clone().applyMatrix4(im.matrixWorld);
+        blisko = !!k3d && obrysW.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? wybierzLod(r, cam) : 0; };
       limity.push(limit);
       im.castShadow = false; im.name = "kibice:" + z.klucz; grupa.add(im);
       const prog = progDna;
@@ -739,7 +745,8 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
           const p3 = new Float32Array(m), g3a = new Float32Array(m), d3 = new Float32Array(m * 4), ku3 = new Float32Array(m * 3);
           idx.forEach((i, j) => { im.getMatrixAt(i, mtx); im3.setMatrixAt(j, mtx); im.getColorAt(i, col); im3.setColorAt(j, col); p3[j] = aP.getX(i); g3a[j] = aG.getX(i); for (let c = 0; c < 4; c++) d3[j * 4 + c] = aD.array[i * 4 + c]; for (let c = 0; c < 3; c++) ku3[j * 3 + c] = aKurtka[i * 3 + c]; bx.expandByPoint(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); });
           g3.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(ku3, 3));
-          { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów) g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4));
+          { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów)
+          g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4)); // 2.1.20: DNA ruchu i wyglądu kibica 3D (było w komentarzu — wszyscy kibice 3D z DNA 0: jednakowi)
           im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);

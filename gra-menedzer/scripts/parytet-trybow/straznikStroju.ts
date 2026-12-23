@@ -143,7 +143,7 @@ export function zmierz(m: Model, klip: string | null, t: number, morfy: Record<s
   const pz = (n: string) => poz.get(n) ?? poz.set(n, pozujCzesc(czesc(n)!, M, morfy)).get(n)!;
   const skoraR = { P: lacz3(skoraN.map((n) => czesc(n)!.P)), N: lacz3(skoraN.map((n) => czesc(n)!.N)) }, skoraP = { P: lacz3(skoraN.map((n) => pz(n).P)), N: lacz3(skoraN.map((n) => pz(n).N)) };
   const przenik: WynikPozy["przenik"] = {}, szpary: WynikPozy["szpary"] = {};
-  for (const tk of ["Koszulka", "Spodenki", "Getry", "Skarpety"]) {
+  for (const tk of ["Koszulka", "Spodenki", "Getry", "Skarpety", "Spodnie"]) { // 2.1.20 G5.19: długie spodnie osób spoza drużyn
     const c = czesc(tk); if (!c) continue; const g = pz(tk);
     // pary w spoczynku: wierzchołek tkaniny → najbliższa skóra (≤ 3 cm) po stronie normalnej skóry
     const para = najblizszy(c.P, skoraR.P, 0.03); let n = 0, maks = 0, ile = 0;

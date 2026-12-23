@@ -171,7 +171,9 @@ else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi —
 else if (vCz < 2.5) c = spodnie;
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
-  float wl = step(0.35, vNl.y) + step(vNl.z, -0.25) * step(0.0, vNl.y + 0.35);
+  // 2.1.20: głowa z modelu 4K — włosy z położenia w spoczynku (vLok: x = przód/tył, y = wysokość w głowie): czubek i tył od
+  // linii uszu; dawna reguła z normalnej (kula) malowała łaty na twarzy przy odchylonej głowie
+  float wl = step(0.18, vLok.y) + step(vLok.x, -0.12) * step(-0.18, vLok.y);
   c = mix(skora, czapka ? kolCzapki : wlosy, clamp(wl, 0.0, 1.0));
   if (czapka && vNl.y > -0.1) c = kolCzapki;
   if (zimowa && vNl.y > 0.85 && step(0.4, fract(vInd * 9.3)) > 0.5) c = barwa2(vGosc) * 0.5 + 0.45; // pompon

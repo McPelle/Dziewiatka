@@ -63,7 +63,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     const yg = Math.max(yt, ym + 0.004);
     return [[Math.min(rk + 0.003, rb + 0.0045), yb - 0.004, 0], [rb + 0.0028, yb + 0.0015, 0.1], [rm + 0.0024, ym, 0.45], [rn + grubosc, yg - 0.003, 0.82], [rn + grubosc * 0.55, yg + 0.0012, 0.92], [rn, yg - 0.002, 1], [rn - 0.0005, yb + 0.002, 1]];
   };
-  const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
+  const NR = 7, poz: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [], zrodla: [boolean, number][] = [];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
   for (let k = 0; k <= NA; k++) {
@@ -72,7 +72,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       const [r, y, v] = pr[j], x = cx + sx * r, z = cz + sz * r; poz.push(x, y, z); uv.push(k / NA, v);
       // wagi: dół z koszulki (barki), góra ze skóry szyi — z najbliższego wierzchołka; indeksy kości skóry przepisane na szkielet koszulki
       const zKosz = j <= 1 || j === NR - 1, P = zKosz ? KP : SP, I = zKosz ? KSI : SSI, W = zKosz ? KSW : SSW;
-      const vi = naj(P, x, y, z, zKosz ? undefined : (i) => Math.abs(SP.getY(i) - y) < 0.02);
+      const vi = naj(P, x, y, z, zKosz ? undefined : (i) => Math.abs(SP.getY(i) - y) < 0.02); zrodla.push([zKosz, vi]);
       for (let c = 0; c < 4; c++) { const b = vi >= 0 ? I.getComponent(vi, c) : 0, w = vi >= 0 ? W.getComponent(vi, c) : c === 0 ? 1 : 0; const bi = zKosz ? b : Math.max(0, kostKosz.indexOf(kostSkora[b])); si.push(bi); sw.push(w); }
     }
   }
@@ -81,6 +81,17 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4));
   g.setIndex(ind); g.computeVertexNormals(); g.computeBoundingSphere();
+  // 2.1.20 (sesja 5): morfy budowy, wieku i szyi z tych samych wierzchołków co wagi — kołnierz idzie za koszulką i szyją osoby
+  // (tusza, starszy wiek, mięśnie: inaczej pierścień zostawał w kształcie spoczynkowym i pod nim prześwitywała skóra)
+  const nazwy: string[] = [], morfy: THREE.BufferAttribute[] = [];
+  const dK = kosz.morphTargetDictionary ?? {}, dS = skora.morphTargetDictionary ?? {}, mK = kosz.geometry.morphAttributes.position ?? [], mS = skora.geometry.morphAttributes.position ?? [];
+  for (const [nm, ik] of Object.entries(dK)) {
+    if (nm.startsWith("e_") || dS[nm] == null || !mK[ik] || !mS[dS[nm]]) continue;
+    const aK = mK[ik], aS = mS[dS[nm]], d = new Float32Array(zrodla.length * 3); let maks = 0;
+    zrodla.forEach(([zk, vi], i) => { if (vi < 0) return; const a = zk ? aK : aS; for (let c = 0; c < 3; c++) { const v = a.getComponent(vi, c); d[i * 3 + c] = v; maks = Math.max(maks, Math.abs(v)); } });
+    if (maks > 1e-5) { nazwy.push(nm); morfy.push(new THREE.Float32BufferAttribute(d, 3)); }
+  }
+  if (morfy.length) { g.morphAttributes.position = morfy; g.morphTargetsRelative = kosz.geometry.morphTargetsRelative; g.userData.morfy = nazwy; }
   pamiec.set(kosz.geometry, { geo: g });
   return g;
 }
@@ -106,7 +117,10 @@ export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, sk
   const sm = new THREE.SkinnedMesh(geo, m); sm.name = "kolnierzSzyi2118"; sm.userData.czesc = "KolnierzSzyi";
   sm.bind(kosz.skeleton, kosz.bindMatrix); sm.frustumCulled = kosz.frustumCulled; if (kosz.boundingSphere) sm.boundingSphere = kosz.boundingSphere.clone();
   sm.castShadow = false; sm.receiveShadow = false;
-  sm.onBeforeRender = () => { (m.color as THREE.Color).copy(kolor.value); };
+  const nazwy = (geo.userData.morfy as string[] | undefined) ?? [];
+  if (nazwy.length) { sm.morphTargetDictionary = Object.fromEntries(nazwy.map((n, i) => [n, i])); sm.morphTargetInfluences = new Array(nazwy.length).fill(0); }
+  sm.onBeforeRender = () => { (m.color as THREE.Color).copy(kolor.value);
+    if (nazwy.length) { const d = kosz.morphTargetDictionary, w = kosz.morphTargetInfluences, inf = sm.morphTargetInfluences!; if (d && w) for (let i = 0; i < nazwy.length; i++) { const j = d[nazwy[i]]; inf[i] = j != null ? w[j] : 0; } } }; // wpływy z koszulki po nazwie (sylwetka, wiek)
   kosz.parent?.add(sm);
   return sm;
 }
