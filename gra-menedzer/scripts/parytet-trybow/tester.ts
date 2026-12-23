@@ -7908,7 +7908,7 @@ async function sekcja245DotacjeUlga() {
   ok(Math.abs(DU.korzyscUlgiSponsoringowej(stow, true) - 0.045) < 1e-9 && Math.abs(DU.korzyscUlgiSponsoringowej(stow, false) - 0.095) < 1e-9 && DU.korzyscUlgiSponsoringowej(inw, false) === 0, "ulga 18ee: 50% kosztu × CIT (9% mała firma, 19% duża) — tylko przy klubie z art. 28 ust. 1");
   s.mojKlub = stow.id; const o1 = GO.generujOferte(s, "glowny", "t1", { zrodlo: "lokalny" });
   s.mojKlub = inw.id; const o2 = GO.generujOferte(s, "glowny", "t1", { zrodlo: "lokalny" });
-  ok(/art\. 18ee CIT/.test(o1.opis) && !/18ee/.test(o2.opis), "oferta sponsora przy stowarzyszeniu ma argument ulgi (wyższa granica negocjacji), przy spółce — nie");
+  ok(/Ulga sponsoringowa: firma odliczy/.test(o1.opis) && !/firma odliczy/.test(o2.opis), "oferta sponsora przy stowarzyszeniu ma argument ulgi (wyższa granica negocjacji), przy spółce — nie (2.1.19: opis ulgi z finanseRealia, bez przypisów)");
   const og = GO.generujOferte(s, "glowny", "t2", { zrodlo: "gmina" });
   ok(/umowa promocyjna/.test(og.opis), "gmina wobec spółki z inwestorem: umowa promocyjna, nie dotacja celowa");
   // rozliczenie
@@ -7916,7 +7916,7 @@ async function sekcja245DotacjeUlga() {
   (s as unknown as { ksiega: unknown }).ksiega = { w: 1, sezon: s.sezon, kluby: { [stow.id]: { ...kk, zaks: 0, ost: stow.kasa, start: stow.kasa } }, kolejki: [], kasa: [], historia: [] };
   const st = DU.stanDotacji(s)!; ok(st.otrzymano === 100_000 && st.kwalifikowane === 60_000 && st.nadwyzka === 40_000, "wydatki na cele z art. 28 ust. 2 (szkolenie, obiekty, kadra) liczone z księgi");
   const k0 = stow.kasa; const w = DU.rozliczDotacjeSezonu(s);
-  ok(stow.kasa === k0 - 40_000 - Math.round(40_000 * DU.ODSETKI_ZALEGLOSCI * 0.5) && /art\. 252/.test(w[0]), "niewydana część: zwrot z odsetkami w 15 dni (art. 252 ustawy o finansach publicznych)");
+  ok(stow.kasa === k0 - 40_000 - Math.round(40_000 * DU.ODSETKI_ZALEGLOSCI * 0.5) && /Zwrot w ciągu 15 dni z odsetkami/.test(w[0]), "niewydana część: zwrot z odsetkami w 15 dni (art. 252 ustawy o finansach publicznych)");
   s.mojKlub = inw.id; ok(DU.rozliczDotacjeSezonu(s).length === 0, "klub bez statusu — bez rozliczenia dotacji celowej");
   const sz = czytaj("src/engine/sezon.ts"), ui = czytaj("src/ui/Finanse.tsx");
   ok(/rozliczDotacjeSezonu\(s\)/.test(sz) && /<DotacjaGminy s=\{s\}/.test(ui), "rozliczenie na przełomie sezonu, sekcja w Finansach");

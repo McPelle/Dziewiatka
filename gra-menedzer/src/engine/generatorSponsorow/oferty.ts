@@ -129,7 +129,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   if (zrodlo === "gmina") {
     nazwa = `Gmina ${k.miasto}`; firma = `Urząd Gminy ${k.miasto}`; branza = "samorzad";
     opis = niedzialaDlaZysku(k) ? "dotacja celowa z otwartego konkursu ofert na rozwój sportu (logo gminy na koszulce, rozliczenie dotacji po sezonie)"
-      : "umowa promocyjna miasta (zakup usług reklamowych) — dotację celową gmina daje tylko klubowi niedziałającemu dla zysku (art. 28 ust. 1 ustawy o sporcie)"; // P91
+      : "umowa promocyjna miasta (zakup usług reklamowych) — dotację celową gmina daje tylko klubowi niedziałającemu dla zysku"; // P91
   } else if (lokalny && typ !== "producent" && typ !== "techniczny" && !["bukmacher", "medialny", "napoje", "medyczny", "finansowy", "akademia"].includes(typ)) {
     const f = firmaLokalna(s.mojKlub, typ, klucz);
     if (zrodlo === "bylyZawodnik") {

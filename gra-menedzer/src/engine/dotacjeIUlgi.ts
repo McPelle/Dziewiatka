@@ -57,7 +57,7 @@ export function rozliczDotacjeSezonu(s: StanGry): string[] {
   const st = stanDotacji(s); const k = s.kluby[s.mojKlub]; if (!st || !k || !st.uprawniony || st.otrzymano <= 0) return [];
   const zwrot = Math.round(st.nadwyzka), odsetki = Math.round(zwrot * ODSETKI_ZALEGLOSCI * 0.5); // MODEL: średnio pół roku od przekazania
   const x = s as ZD; x.rozliczeniaDotacji = [{ sezon: s.sezon, otrzymano: Math.round(st.otrzymano), kwalifikowane: Math.round(st.kwalifikowane), zwrot, odsetki }, ...(x.rozliczeniaDotacji ?? [])].slice(0, 6);
-  if (zwrot <= 0) return [`🏛 Gmina ${k.miasto}: dotacja na sport rozliczona bez uwag — wydana na cele z art. 28 ust. 2 ustawy o sporcie (szkolenie, obiekty, zawody, kadra).`];
+  if (zwrot <= 0) return [`🏛 Gmina ${k.miasto}: dotacja na sport rozliczona bez uwag — wydana na cele dotacji (szkolenie, obiekty, zawody, kadra).`];
   wplac(s, k.id, -(zwrot + odsetki), "dotacje");
-  return [`🏛 Gmina ${k.miasto}: rozliczenie dotacji — ${zwrot.toLocaleString("pl-PL")} zł nie wydano na cele z art. 28 ust. 2 ustawy o sporcie. Zwrot w ciągu 15 dni z odsetkami ${odsetki.toLocaleString("pl-PL")} zł (art. 252 ustawy o finansach publicznych).`];
+  return [`🏛 Gmina ${k.miasto}: rozliczenie dotacji — ${zwrot.toLocaleString("pl-PL")} zł nie wydano na cele dotacji. Zwrot w ciągu 15 dni z odsetkami ${odsetki.toLocaleString("pl-PL")} zł.`];
 }
