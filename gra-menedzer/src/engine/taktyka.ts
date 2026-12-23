@@ -23,6 +23,7 @@
 // Każda funkcja zwraca `null` przy sukcesie albo komunikat błędu po polsku.
 import { FORMACJE, FORMACJE_SLOTY, przydzielSloty } from "./mecz";
 import { kontrolaBramkarza } from "./poprawkiGracza/bramkarz";
+import { INSTRUKCJE_ZESPOLU } from "./taktykaZespolu/instrukcje"; // sesja 6: P31
 import { zarejestrujWarianty } from "./generatorTaktyki/formacje"; // warianty formacji asystenta (niewyliczalne — AI ich nie losuje)
 import { KAT_POZ, dopasowanieDoSlotu } from "../data/pozycje";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
@@ -331,6 +332,7 @@ export const INSTRUKCJE_ZAW: DefInstrukcji[] = [
   { kod: "drybluj", nazwa: "Częściej drybluj", opis: "Bierze grę na siebie, idzie jeden na jeden.", dla: ["POM", "NAP", "OBR"] },
   { kod: "bezpiecznie", nazwa: "Graj bezpiecznie", opis: "Proste podania, mniej strat — mniej kreatywności.", dla: ["BR", "OBR", "POM", "NAP"] },
   { kod: "wbiegaj", nazwa: "Wbiegaj w pole karne", opis: "Spóźnione wejścia na drugą piłkę i dośrodkowania.", dla: ["POM", "NAP"] },
+  ...INSTRUKCJE_ZESPOLU, // sesja 6 (P31): krycie wskazanego rywala, pressing na sygnał, do nogi / za plecy, szerokość, powrót, auty — efekt: taktykaZespolu/instrukcje.ts
 ];
 const insZ = (s: StanGry, id: string) => s.taktyka.instrukcjeZaw?.[id] ?? [];
 /** Mnożnik wagi strzelca (silnik) z instrukcji indywidualnych zawodnika klubu gracza. */
@@ -491,11 +493,12 @@ export interface UdzialyGoli { karny: number; wolny: number; rozny: number; zGry
 const BAZA = { karny: 0.09, wolny: 0.045, rozny: 0.1, zGry: 0.765 };
 /** Rodzaje goli drużyny A (atak) przeciw B: wykonawcy (rzuty karne, wolne, rożne), główki, mur, krycie przy rożnych,
  *  bramkarz rywala. `razem` = mnożnik oczekiwanych goli (≈1 dla przeciętnych; specjalista od wolnych → wyraźnie więcej). */
-export function udzialyGoli(s: StanGry, A: { klubId: string; xi: Zawodnik[] }, B: { klubId: string; xi: Zawodnik[] }, wyk: { karne?: Zawodnik; wolne?: Zawodnik; rozne?: Zawodnik }, glowkiMn = 1): UdzialyGoli {
+export function udzialyGoli(s: StanGry, A: { klubId: string; xi: Zawodnik[] }, B: { klubId: string; xi: Zawodnik[] }, wyk: { karne?: Zawodnik; wolne?: Zawodnik; rozne?: Zawodnik }, glowkiMn = 1,
+  /** sesja 6 (taktykaZespolu, P32): plan SFG obu drużyn — klub gracza i AI tą samą drogą (brak = dawne zachowanie) */ sfg?: { A?: Taktyka["sfg"]; B?: Taktyka["sfg"] }): UdzialyGoli {
   const poziom = sr([...A.xi, ...B.xi].map((z) => z.umiej));
   const gk = B.xi.find((z) => z.poz === "BR");
   const gkV = (ks: KluczUm[]) => (gk ? sr(ks.map((k) => atr(gk, k))) : poziom - 15);
-  const tA = A.klubId === s.mojKlub ? s.taktyka : undefined, tB = B.klubId === s.mojKlub ? s.taktyka : undefined;
+  const tA = sfg?.A ? { sfg: sfg.A } : A.klubId === s.mojKlub ? s.taktyka : undefined, tB = sfg?.B ? { sfg: sfg.B } : B.klubId === s.mojKlub ? s.taktyka : undefined;
   // karne: wykonawca (karne, opanowanie, presja) vs bramkarz (refleks, sam na sam); faule w polu karnym (drybling vs odbiór, agresja)
   const k = wyk.karne;
   const pKarny = k ? Math.max(0.55, Math.min(0.92, 0.76 + (atr(k, "karne") * 0.6 + atr(k, "opan") * 0.25 + atr(k, "presja") * 0.15 - gkV(["ref", "jeden"])) / 220)) : 0.7;

@@ -1,7 +1,7 @@
 // Generator taktyki — wybór zawodników tygodnia: ocena gotowości (forma z treningu, kondycja, wellness i obciążenia,
 // morale, powrót po urazie, kartki), dobór jedenastki do slotów formacji (przydział + poprawa zamianami) z przepisami
 // PZPN/ZPN (młodzieżowiec, limit spoza UE, bramkarz tylko w bramce) i ławka rezerwowych wg szczebla.
-import { czyUE, dostepny, FORMACJE_SLOTY, limitSpozaUE, ocenaNaMecz } from "../mecz";
+import { autoSklad, czyUE, dostepny, FORMACJE_SLOTY, limitSpozaUE, ocenaNaMecz } from "../mecz";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import { dopasowanieDoSlotu, KAT_POZ } from "../../data/pozycje";
 import { acwr, stanTreninguOdczyt } from "../generatorTreningu/stan";
@@ -167,3 +167,13 @@ export function wybierzLawke(s: StanGry, klubId: string, xi: string[], oceny: Ma
 
 /** Pozycja „naturalna” slotu jako kategoria (pomocnicze do raportu). */
 export const kategoriaSlotu = (p: PozycjaSzczegolowa): Pozycja => KAT_POZ[p];
+
+/** Skład klubu AI — rdzeń oceny asystenta tanią ścieżką (sesja 6, decyzja koordynatora 23.12): te same reguły co AUTO gracza
+ *  (ocena tygodnia: forma, kondycja, obciążenia; przydział do slotów algorytmem węgierskim z rolą; młodzieżowiec i limit spoza UE),
+ *  jedna formacja (trener AI ją wybiera — formacjaAI), bez planu pod rywala. ≈ 0,8 ms na klub. Strażnik: brak pełnej XI → dawny dobór. */
+export function skladKlubuAI(s: StanGry, klubId: string, formacja: string, dodatkowi: string[] = [], rodzaj = "liga"): string[] {
+  const pula = dostepniNaMecz(s, klubId, dodatkowi);
+  const oceny = new Map(pula.map((z) => [z.id, ocenaTygodnia(s, z).ocena]));
+  const w = wybierzJedenastke(s, klubId, formacja, oceny, pula, rodzaj);
+  return w.sklad.length === 11 && new Set(w.sklad).size === 11 ? w.sklad : autoSklad(s, klubId, formacja, dodatkowi);
+}

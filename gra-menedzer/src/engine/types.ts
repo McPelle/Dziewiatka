@@ -249,6 +249,7 @@ export interface Klub {
   rezerwaDla?: string; // id pierwszego zespołu (dla rezerw)
   /** kołnierze klubu spoza rejestru: numery rozwiązań kolizji nadane w świecie gry (ui/kolnierzeSwiata.ts) */
   kolnierzSol?: Record<string, number>;
+  zgranieInstrukcji?: import("./taktykaZespolu/typy").ZgranieInstrukcji; // sesja 6 (P38): zgranie zestawu instrukcji (każdy klub)
   znajomoscFormacji?: Record<string, number>; // zgranie z ustawieniem: ile meczów rozegrano w danej formacji (rośnie znajomość)
   karaPunktowa?: number; // ujemne punkty nałożone przez PZPN w TYM sezonie (zadłużenie/licencja) — odejmowane w tabeli
   wycofanaZRozgrywek?: number; // 2.1.11: sezon wycofania / skreślenia drużyny — w tabeli na ostatnim miejscu (spadek), bez sztucznych −999 pkt na ekranach
@@ -369,6 +370,7 @@ export interface Taktyka {
   instrukcjeZaw?: Record<string, string[]>; // instrukcje indywidualne: id zawodnika → kody (engine/taktyka.ts INSTRUKCJE_ZAW)
   lawka?: string[]; // generatorTaktyki: ławka rezerwowych wybrana przez asystenta (mecz na żywo bierze ją przy auto)
   asystent?: import("./generatorTaktyki/typy").StanAsystenta; // generatorTaktyki: zakres AUTO, raport, SFG, analiza rywala, plan zmian
+  zespol?: import("./taktykaZespolu/typy").TaktykaZespoluStan; // sesja 6 (taktykaZespolu): krycie wskazanego rywala, plan stałych fragmentów
 }
 /** Plan taktyczny na sytuację meczową (prowadzimy / przegrywamy) — włącza się automatycznie od minuty `odMinuty`. */
 export interface PlanTaktyczny { nastawienie?: Nastawienie; formacja?: string; tempo?: "wolne" | "normalne" | "szybkie"; graNaCzas?: boolean; odMinuty?: number }

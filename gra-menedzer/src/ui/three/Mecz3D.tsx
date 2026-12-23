@@ -132,6 +132,7 @@ import { postacOsoby, postacZUbioru } from "./osoby3d";
 import { ubiorOsoby, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { bajtyTekstury, dprSceny, parametryAktywne, probkiMsaa } from "../jakosc4k/profil"; import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość renderu wg profilu (4K: natywny DPR w limicie 4K)
 import { dnaTreneraGracza } from "../wiekOsoby";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
@@ -199,7 +200,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { onBlad(); return; }
     podepnijDiagnostyke(renderer, "mecz");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2));
+    renderer.setPixelRatio(dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), ust.lekka ? 1.25 : 2));
     renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !ust.lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = ust.noc ? 1.05 : 1.0; // wieczór: patrz niżej
@@ -273,7 +274,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const pogStudio = pogPlan ? studioPogodySwiatla({ scena, renderer, sw: swS, plan: pogPlan, stad, lekka: ust.lekka }) : undefined; // niebo z chmurami, opady, wiatr, mgła, murawa, jupitery, ekspozycja
     // post-processing: bloom (reflektory, bandy LED), głębia ostrości przy zbliżeniach
     // MSAA na render targetach (WebGL2) — bez tego antialias renderera nie działa w łańcuchu efektów (poszarpane linie i słupki)
-    const composer = !ust.lekka && renderer.capabilities.isWebGL2 ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 })) : new EffectComposer(renderer);
+    const composer = !ust.lekka && renderer.capabilities.isWebGL2 ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: probkiMsaa(parametryAktywne(), renderer.getPixelRatio()) || 4 })) : new EffectComposer(renderer);
     composer.addPass(new RenderPass(scena, cam));
     const bloom = new UnrealBloomPass(new THREE.Vector2(W(), H()), ust.noc ? 0.75 : 0.18, 0.6, ust.noc ? 0.82 : 0.95);
     if (!ust.lekka) composer.addPass(bloom);
@@ -442,17 +443,21 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // kapitan: klub gracza — wybrany kapitan; rywal — najstarszy z wyjściowej jedenastki
     const kapitanSd = { dom: "", gosc: "" };
     for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = (zz as { opaska?: string }).opaska ?? opaskaNaBoisku(s, zz.klubId, zz.start) ?? (zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""); }
+    const zalobaSd = { dom: (() => { try { return !!smSd.dom.opaski(false)?.zaloba; } catch { return false; } })(), gosc: (() => { try { return !!smSd.gosc.opaski(false)?.zaloba; } catch { return false; } })() };
     const projekty = new Map<string, ProjektTekstura>(); const rekawyTex = new Map<string, THREE.Texture>();
     const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false, bezSliniaka = false, deb = false, wlasna: "czarna" | "barwy" | null = null): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
       const kl = `${sd}|${br}|${kap}${bezSliniaka ? "|bs" : ""}${deb ? "|deb" : ""}${wlasna ? `|op${wlasna}` : ""}`; let pt = projekty.get(kl); if (pt) return pt; // P21: własna opaska na ramię — osobna tekstura (kilka w meczu)
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.max(4, anizotropia4k());
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
       // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
-      const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 4; rekawyTex.set(kl, texR);
+      const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = tex.anisotropy; rekawyTex.set(kl, texR);
       const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
-      void Promise.all([malujProjekt(pr, 256, c, { rekawy: "osobno" }), malujRekawy(pr, 256, cR, { opaska3d: true })])
+      // 2.1.18 4K: atlas drużyny 2×1536 (rękawy 2×1024) — w budżecie pamięci (kolejne drużyny/bramkarze mniejsze, gdy brak miejsca); inne profile jak dotąd (256 → podnoszone w bokPaneluStroju)
+      const u4k = parametryAktywne().profil === "ultra", Rp = u4k ? zrodlo4k() / 2 : 256, Rr = u4k ? zrodlo4k(0.5) / 2 : 256; // źródło 4K: atlas 4096×4096, rękawy 4096×2048
+      if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); } // rezerwacja od razu — następne atlasy widzą zajęte miejsce
+      void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
     };
@@ -473,7 +478,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, krojNapisu: krojNaKoszulce(z?.dna, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), klub: (sd === "dom" ? m.dom : m.gosc).klubId }), seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek), debiut(sd, id), ubiory.get(id)?.opaskaRamie ?? null), ...opUb });
         { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), db = debiut(sd, id), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs, db), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}${db ? "|deb" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
-        if (id === kapitanSd[sd]) opaskaKap3d(sd, id, true, p); // 2.1.15: opaska kapitana 3D (nie nadruk)
+        if (id === kapitanSd[sd] || zalobaSd[sd]) opaskaKap3d(sd, id, id === kapitanSd[sd], p); // 2.1.15: opaska kapitana 3D (nie nadruk); 2.1.18: żałobna — bryła 3D na każdym zawodniku
         { const kl = s.kluby[m[sd].klubId], org = warunkiUb().organizator; const kg = kamizelkaGps({ id, poziom: (kl?.poziom ?? 9) <= 2 || org === "UEFA" || meczKadry ? 3 : 0, scena: "mecz", bramkarz: br, szczebel: kl?.poziom, kadra: !!meczKadry, organizator: org }); if (kg.nosi) kamizelkaGps3d(p.rig, kg, ust.lekka); } // 1.19 C: GPS w meczu (wyższe ligi, UEFA, kadry)
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
@@ -489,10 +494,11 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // opaska kapitana w trakcie meczu: przy zmianie, czerwonej kartce albo urazie kapitana silnik (engine/kapitanowie.przekazanieOpaski)
     // wskazuje zawodnika z najwyższym przywództwem — jego rękaw dostaje teksturę z opaską, rękaw poprzednika wraca do zwykłej
     // 2.1.15: opaska kapitana jako bryła 3D na lewym ramieniu (wyglad3d2110.opaskaKapitana3D) — przy przekazaniu przechodzi na nowego kapitana
+    // 2.1.18: opaska żałobna drużyny jako bryła 3D (czarna, lewe ramię; u kapitana prawe) — nadruk na rękawie wyłączony (opaskiDrugie3d)
     const opaskaKap3d = (sd: "dom" | "gosc", id: string, kap: boolean, pp?: Postac) => {
       const rig = (pp ?? postacie.get(id))?.rig; if (!rig) return;
       const br = s.zawodnicy[id]?.poz === "BR", k = br ? stroje[sd].br : stroje[sd].pole;
-      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: k.wzor ?? "jednolity", baza: k.baza, dodatek: k.dodatek })); } catch { /* model bez rig */ }
+      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: k.wzor ?? "jednolity", baza: k.baza, dodatek: k.dodatek }), zalobaSd[sd] ? { kolor: "#111111" } : null); } catch { /* model bez rig */ }
     };
     const rekawKapitana = (sd: "dom" | "gosc", id: string, kap: boolean) => {
       opaskaKap3d(sd, id, kap);
@@ -2471,7 +2477,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       lod = profilLod({ telefon, lekka: !!ust.lekka, jakosc, wymuszona: studio?.jakosc != null });
       ustawOszczednosc(lod.oszczednosc); limit30 = lod.limit30;
       if (cienie4) cienie4.visible = jakosc >= 2;
-      const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
+      const pr = dprSceny(parametryAktywne(), window.devicePixelRatio || 1, W(), H(), ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
       renderer.setPixelRatio(Math.max(1, pr)); composer.setPixelRatio(Math.max(1, pr)); composer.setSize(W(), H()); // nigdy poniżej 1 — „kwadratowy” obraz; najpierw wyłączane są efekty
       bloom.enabled = jakosc >= 2 && (ust.noc || wieczor);
       renderer.shadowMap.enabled = !ust.lekka && jakosc >= 1;
@@ -2512,6 +2518,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       cv.removeEventListener("webglcontextlost", strataKontekstu);
       sterowanie.current = null; if (typeof window !== "undefined" && (window as any).__mecz3d?.m === m) delete (window as any).__mecz3d;
       ustawOszczednosc(0); ustawWymiaryBoiska(); linieSp.zwolnij(); // inne sceny (menu, szatnia, treningi) — boisko 105×68
+      for (const pt of projekty.values()) pt.tex.dispose(); for (const t of rekawyTex.values()) t.dispose(); // 2.1.18: atlasy strojów (także tylko w shaderze) — licznik pamięci 4K w dół
       zwolnijWidok(renderer, scena, composer); // geometrie, materiały, tekstury, render targety efektów + forceContextLoss (limit kontekstów iOS)
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

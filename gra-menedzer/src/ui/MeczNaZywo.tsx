@@ -3,10 +3,12 @@ import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
 import { TekstZIkona } from "./Ikona";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "../engine/odmiana";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { kluczSceny, zarejestrujScene } from "./magazyn/zapisMeczuKrok";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { dzisiaj } from "../engine/dzien";
 import { FORMACJE } from "../engine/mecz";
+import { formacjeGry } from "../engine/taktykaZespolu/formacje"; // sesja 6: P30
 import { urazGlowyNaBoisku } from "../engine/lista2Reszta/naZywo";
 import { sledzZawodnika, wybierzDecyzje, wejscieZLawki } from "../engine/meczNaZywo"; // 2.0.3: mecz z oczu zawodnika (oba tryby)
 import { HudOczu, DecyzjaOczu, DziennikOczu, OstatniGlos } from "./mecz/PanelOczu";
@@ -29,7 +31,9 @@ import { StrojSvg } from "./StrojSvg";
 import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
 import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
-import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar"; // silnik 3D ładowany przy pierwszym meczu
+import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
+import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
+import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
@@ -83,7 +87,9 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op
   const h = (s.sezon * 31 + s.kolejka * 7 + domId.length) % 100;
   const gm = godzinaMeczu(s, domId, s.kolejka, d);
   const godzM = op?.godz ?? gm.godz; // puchar: godzina z oprawy rundy (TV wieczorem pod światłami / bez świateł przed zmrokiem)
-  const noc = op ? op.noc : maOswietlenie(k) && gm.wieczor;
+  // jedno źródło pory dnia (mecz3d/poraMeczu: data gry + godzina + miasto → słońce): noc — słońce < −6° i obiekt ma światła
+  const pm = poraMeczu(s, k, { data: d, godz: godzM });
+  const noc = op ? op.noc : maOswietlenie(k) && pm.noc;
   const zima = mies === 12 || mies <= 2, jesien = mies >= 10 && mies <= 11;
   const pr = (domId === s.mojKlub || goscId === s.mojKlub) ? pogodaWDniuMeczu(s, k.miasto, s.kolejka, s.ligi[k.poziom - 1]?.terminarz.length ?? 30) : undefined; // ta sama pogoda co w prognozie i w wyniku
   const zPrognozy: Ustawienia3D["pogoda"] | undefined = pr?.widok3d ?? (pr?.kod ? (pr.kod === "snieg" || pr.kod === "mroz" ? "snieg" : pr.kod === "deszcz" || pr.kod === "sztorm" ? "deszcz" : pr.kod === "mgla" ? "mgla" : "slonce") : undefined);
@@ -95,7 +101,7 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op
   // „złota godzina”: ok. 2,5 h przed zachodem słońca w danym miesiącu (Polska, z czasem letnim) — niskie słońce, długie cienie
   const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5];
   const hm = godzM.split(":").map(Number), godzF = (hm[0] || 0) + (hm[1] || 0) / 60, zach = ZACHOD[mies - 1];
-  const wieczor = !noc && godzF >= zach - 2.5;
+  const wieczor = !noc && (op ? godzF >= zach - 2.5 : pm.wieczor || pm.noc); // noc bez świateł na obiekcie — co najmniej zmierzch
   const w: Ustawienia3D = { noc, wieczor, pogoda, widzowie, lekka, derby: !!jestDerby(s, domId, goscId), pusto, godz: godzM };
   // kontrola wizualna (scripts/zrzuty): localStorage „dz_zrzuty_warunki” = {"noc":true,"pogoda":"deszcz",...} nadpisuje porę i pogodę
   try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_zrzuty_warunki") : null; if (t) Object.assign(w, JSON.parse(t)); } catch { /* brak */ }
@@ -217,6 +223,14 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   // mecz zawsze w 3D (każdy szczebel, sparingi, puchary, skróty); 2D wyłącznie awaryjnie — brak WebGL albo awaria kontekstu/kawałka 3D.
   // Słabsze telefony: auto-jakość w Mecz3D obniża poziom obrazu (cienie, efekty, rozdzielczość), zamiast przełączać na 2D.
   const [bez3D, setBez3D] = useState(() => Platform.OS !== "web" || !webglDostepny());
+  // nowa scena meczu (mecz3d/MeczGrany3D) — domyślna; stara three/Mecz3D tylko jako zapas po błędzie WebGL / utracie kontekstu
+  const [staraScena, setStaraScena] = useState(() => { try { return localStorage.getItem("dz_scena_meczu") === "stara"; } catch { return false; } });
+  const [panelMeczu, setPanelMeczu] = useState(false);
+  // strona meczu (komentarz, statystyki, zmiany — pod nową sceną, widoczna w „☰”) montowana chwilę po GRAJ: osobne zadanie,
+  // nie w tej samej klatce co zdjęcie ekranu przedmeczowego (długie zadanie po GRAJ na słabym telefonie)
+  const [stronaGotowa, setStronaGotowa] = useState(false);
+  // zapis krok po kroku (sesja 2, magazyn/zapisMeczuKrok): scena podpina migawkę rdzenia i siatek; zapis i wznowienie wywołuje zapis silnika
+  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
@@ -230,8 +244,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     return () => { zyje = false; stop?.(); };
   }, [startTxt]);
   const [przed, setPrzed] = useState(() => !zawodnikId && m.min === 0 && !m.przedmecz?.gotowe); // kariera zawodnika: odprawę robi trener AI
+  useEffect(() => { if (przed || stronaGotowa) return; const t = setTimeout(() => setStronaGotowa(true), 450); return () => clearTimeout(t); }, [przed, stronaGotowa]);
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
   const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
+  // klucz budowy sceny 3D: składy i stroje z chwili montażu; po odprawie (GRAJ) — raz, jeśli się zmieniły (zmiany w meczu nie przebudowują)
+  const podpisSceny = () => `${m.dom.naBoisku.join(",")}|${m.gosc.naBoisku.join(",")}|${JSON.stringify(stroje)}`;
+  const [kluczSceny3d, setKluczSceny3d] = useState(podpisSceny);
+  useEffect(() => { if (!przed) setKluczSceny3d((k) => { const p = podpisSceny(); return k === p ? k : p; }); }, [przed]); // eslint-disable-line react-hooks/exhaustive-deps
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   // głosy neuronowe: przed meczem przygotowujemy w tle zapowiedzi spikera (strzelcy gospodarzy — te same teksty i parametry co w mow()),
   // żeby pierwsze kwestie grały bez czekania na syntezę (glosy/silnik.przygotuj → pamięć wypowiedzi)
@@ -370,7 +389,32 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
 
   return (
     <Modal visible animationType="slide" onRequestClose={() => {}}>
+      {/* D10 (WSPOLNE_ZASADY §7): mecz zawsze poziomo — na pionowym telefonie cały ekran meczu obrócony o 90° (sesja 4: PowlokaPozioma) */}
+      <PowlokaPozioma>
       <View style={[{ flex: 1, backgroundColor: K.tlo }, web({ backgroundImage: G.tlo })]}>
+        {/* nowa scena: pełny ekran poziomo (Gra B); strona meczu (komentarz, zmiany, taktyka, statystyki) jako panel nad sceną */}
+        {!bez3D && !staraScena ? (
+          // scena budowana już pod ekranem przedmeczowym (kurtyna): ukryta, bez dźwięku, rysowanie wstrzymane po rozgrzaniu shaderów —
+          // po GRAJ obraz jest od razu; inny skład / stroje po odprawie → jedna przebudowa (klucz)
+          <View pointerEvents={przed ? "none" : "auto"} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: przed ? 0 : panelMeczu ? 0 : 5, opacity: przed ? 0 : 1 }}>
+            <MeczGrany3D key={kluczSceny3d} ukryta={przed} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
+              onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined} wstrzymajRender={panelMeczu}
+              onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m), { migawka: () => g.migawka(), przywroc: (x) => g.przywroc(x as Parameters<typeof g.przywroc>[0]) }); }}
+              pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} noc={ust.noc ? true : undefined} widzowie={ust.pusto ? 0 : ust.widzowie} />
+            {/* grafiki transmisji nad nową sceną (sesja 7: napisy sytuacji, GOL! ze strzelcem, kontuzje, kartki; oprawa: zmiany, VAR, statystyki) */}
+            {!przed && !startTxt && opr && tvOpr ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 40 }}><WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} /></View> : null}
+            {!przed && !startTxt && opr ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 41 }}><WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} /></View> : null}
+            {startTxt && !przed ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
+            {przed ? null : <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>
+            </Pressable>}
+          </View>
+        ) : null}
+        {!przed && !bez3D && !staraScena && panelMeczu ? (
+          <Pressable testID="wroc-do-meczu" onPress={() => { setPanelMeczu(false); if (!m.koniec) graj(ostatniaPr || 1); }} style={{ position: "absolute", right: 10, top: 8, zIndex: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: M.akcent }}>
+            <Text style={{ color: "#111", fontWeight: "900", fontSize: 12 }}>▶ Wróć do meczu</Text>
+          </Pressable>
+        ) : null}
         {/* grafika wyniku jak w TV — szklana belka 3D w barwach drużyn */}
         <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
           web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(11,20,32,0.9) 32%, rgba(11,20,32,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
@@ -393,10 +437,10 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             <PrzedMeczem s={s} m={m} stroje={stroje} ust={ust} onGotowe={() => { setPrzed(false); zapiszMecz(s, para, m); odswiez(); }}
               wyborStrojow={<WyborStrojow s={s} m={m} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />
             <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 12, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
-          </>) : (<>
+          </>) : !stronaGotowa && !staraScena && !bez3D ? null : (<>
           {/* obraz meczu — na szerokim ekranie (komputer, tablet poziomo) boisko 16:10 mieści się w wysokości okna: pełny ekran bez przewijania */}
           <View style={uk.typ !== "telefon" && uk.poziomo ? { width: "100%", maxWidth: Math.max(480, Math.round((uk.wys - 150) * 1.6)), alignSelf: "center" } : undefined}>
-            {!bez3D ? (
+            {!bez3D && !staraScena ? null : !bez3D ? (
               <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} zewn={zewn} sledz={m.oczy?.id ?? null} />
             ) : <View>
               <Text style={[st.maly, { color: K.czerwony, marginBottom: 4 }]}>⚠ Grafika 3D niedostępna na tym urządzeniu (brak WebGL lub awaria karty graficznej) — awaryjny podgląd 2D.</Text>
@@ -448,8 +492,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               </View>
             )}
             {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} s={s} />}
-            {!bez3D && !startTxt && opr && tvOpr && <WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} />}
-            {!bez3D && !startTxt && opr && <WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} />}{/* sesja 7: napisy sytuacji, kontuzja, ostrzeżenie kartki, API pokazPlansze */}
+            {!bez3D && (staraScena || przed) && !startTxt && opr && tvOpr && <WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} />}
+            {!bez3D && (staraScena || przed) && !startTxt && opr && <WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} />}{/* sesja 7: napisy sytuacji, kontuzja, ostrzeżenie kartki, API pokazPlansze */}
             {powt && !opr?.elementy.przerywnikPowtorki && <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: "#c8102e", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 11 }}>⟲ POWTÓRKA</Text></View>}
             {golNapis && predkosc > 0 && !tvOpr && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <View style={{ alignItems: "center" }}><View style={{ marginVertical: 3 }}><TwarzZawodnika s={s} z={z} rozmiar={54} /></View><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text></View> : null; })()}</View>}
             {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text>{(() => { try { return <PodgladPilki p={pilkaDlaMeczu(s, m)} zima={!!pilkaZimowaMeczu(s, m)} />; } catch { return null; } })()}</Pressable>}
@@ -573,7 +617,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Text style={[st.naglowek, { marginTop: 10 }]}>Nastawienie</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(Object.keys(NAZWA_NAST) as Nastawienie[]).map((n) => <Btn key={n} t={NAZWA_NAST[n]} akt={moj.nastawienie === n} on={() => { zmienTaktyke(s, m, { nastawienie: n }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Ustawienie</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{Object.keys(FORMACJE).map((f) => <Btn key={f} t={f} akt={moj.formacja === f} on={() => { zmienTaktyke(s, m, { formacja: f }); odswiez(); }} />)}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{formacjeGry(Object.keys(FORMACJE)).map((f) => <Btn key={f} t={f} akt={moj.formacja === f} on={() => { zmienTaktyke(s, m, { formacja: f }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Tempo i pressing</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>
                 {(["wolne", "normalne", "szybkie"] as const).map((t) => <Btn key={t} t={`tempo ${t}`} akt={(s.taktyka.tempo ?? "normalne") === t} on={() => { s.taktyka.tempo = t; odswiez(); }} />)}
@@ -619,6 +663,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           </>)}
         </ScrollView>
       </View>
+      </PowlokaPozioma>
     </Modal>
   );
 }

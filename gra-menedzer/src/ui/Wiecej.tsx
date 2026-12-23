@@ -1,6 +1,7 @@
 import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { UstawieniaRenderera } from "./three/renderer/UstawieniaRenderera";
+import { UstawieniaProfilu } from "./jakosc4k/UstawieniaProfilu"; // 2.1.18: jakość obrazu 3D (Auto / Słaby / Średni / Wysoki / 4K)
 import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { useEffect, useRef, useState } from "react";
@@ -218,6 +219,7 @@ export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Motyw w barwach klubu" opis="W karierze: akcenty, nagłówki, paski, zakładki, przyciski i tło w barwach Twojego klubu (menu gry bez zmian)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
+      <UstawieniaProfilu poZmianie={() => setLekka(lekkaGrafika())} />
       <Prz t="Lekka grafika" opis={`Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona).${ls?.getItem("dz_lekka_auto") === "1" ? " Włączona automatycznie — to urządzenie nie radziło sobie z pełną grafiką." : ""}`} v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); ls?.removeItem("dz_lekka_auto"); setLekka(n); }} />
       <View style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia, gap: 8, flexWrap: "wrap" }]}>
         <View style={{ flex: 1, minWidth: 180 }}><Text style={st.tekst}>Oszczędzanie baterii</Text><Text style={st.maly}>Sceny 3D w menu i w tle odświeżają się rzadziej (ok. 20 klatek na sekundę) — telefon mniej się grzeje. „Auto”: gra włącza je sama przy słabej baterii.</Text></View>

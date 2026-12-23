@@ -41,6 +41,7 @@ const leniwe = wszystkieJs.filter((f) => !startowe.includes(f));
 // 2) Assety (herby, logotypy) — te same ścieżki co w bundlu (/assets/...), PNG → WebP.
 if (existsSync(join(DIST, "assets"))) cpSync(join(DIST, "assets"), join(OUT, "assets"), { recursive: true });
 if (existsSync(join(REPO, "public3d"))) cpSync(join(REPO, "public3d"), join(OUT, "3d"), { recursive: true }); // modele/tekstury 3D
+{ const B = join(REPO, "node_modules/three/examples/jsm/libs/basis"); if (existsSync(B)) { mkdirSync(join(OUT, "3d/basis"), { recursive: true }); for (const f of ["basis_transcoder.js", "basis_transcoder.wasm"]) cpSync(join(B, f), join(OUT, "3d/basis", f)); } } // 2.1.18 fundament 4K: transkoder KTX2/Basis (ui/jakosc4k/ktx2.ts), pobierany leniwie, nie w sw.js
 if (existsSync(join(REPO, "glosy-modele"))) cpSync(join(REPO, "glosy-modele"), join(OUT, "glosy"), { recursive: true }); // głosy gry (ui/glosy): modele Piper + onnxruntime-web, pobierane leniwie (nie w paczce startowej, nie w sw.js)
 if (existsSync(join(REPO, "skaner-modele"))) cpSync(join(REPO, "skaner-modele"), join(OUT, "skaner"), { recursive: true }); // łatka 1.17.1: skaner twarzy (ui/skaner/detektor) — detektor MediaPipe + model, liczony w urządzeniu; pobierany przy pierwszym skanie do własnej pamięci (nie w sw.js)
 // 2a) Każdy asset wskazany w JS musi istnieć: herb podmieniony w trakcie `expo export` daje w bundlu inny hash niż plik

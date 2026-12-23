@@ -12,12 +12,13 @@
 // Kolejka ligowa jest obsadzana CAŁA naraz (przydzialKolejki): żaden sędzia nie prowadzi dwóch meczów tego samego dnia,
 // sędzia główny szczebla centralnego nie pochodzi z ZPN żadnej z drużyn (gdy jest wybór), w ZPN — nie z miejscowości klubów.
 // Rotacja: ten sam arbiter nie prowadzi Twojej drużyny częściej niż co 4 kolejki.
+import { varWMeczu } from "../przepisyIfab/var";
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { dnaOsoby, plecZImienia } from "../dna";
 import { idTwarzySedziego } from "../../data/twarzeRealne";
 import { Los } from "../generatorSwiata/los";
 import { KS_PZPN, type SedziaKs } from "../../data/sedziowieKs";
-import { szczebelPoziomu, tylkoSedziaGlowny, type Szczebel } from "../obsadaSedziowska";
+import { BLEDY_SAMEGO_SEDZIEGO, bledySpalonego, szczebelPoziomu, tylkoSedziaGlowny, type Szczebel } from "../obsadaSedziowska";
 import { ZPN } from "../zpn";
 import type { Klub, StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, kadraSedziow, kolegium, podokregGracza, sredniaHist, trendSedziego } from "./kadra";
@@ -319,9 +320,28 @@ export function wstepSedziegoNaZywo(s: StanGry, m: MLive, tekst: (s: StanGry, o:
   m.komentarz.unshift({ min: "1'", typ: "info", tekst: tekst(s, sedziaNaZywo(s, m).obsada) });
 }
 /** Korzyść (sędzia puszcza grę po faulu) — krótki komentarz do relacji, rzadko; null = brak. */
-export function komentarzKorzysci(s: StanGry, sl: SedziaLive, druzynaFaulowana: string): string | null {
-  if (!WLACZONY || rnd() >= 0.006 * sl.korzysc) return null;
+export function komentarzKorzysci(s: StanGry, sl: SedziaLive, druzynaFaulowana: string, klucz = ""): string | null {
+  // deterministycznie z klucza meczu i minuty (sesja 6, 23.12): ta sama korzyść przy tym samym ziarnie meczu — w relacji i w 3D
+  const u = (co: string) => (hashTekst(`${sl.obsada.klucz}|korzysc|${klucz}|${druzynaFaulowana}|${co}`) % 1000003) / 1000003;
+  if (!WLACZONY || u("czy") >= 0.006 * sl.korzysc) return null;
   const g = sl.obsada.glowny; const k = s.kluby[druzynaFaulowana]?.nazwa ?? "gospodarzy";
   const w = [`👐 Faul na zawodniku ${dopKlubu(k)}, ale sędzia ${g.nazwisko} rozkłada ręce — korzyść, gramy dalej!`, `👐 Sędzia ${g.nazwisko} nie przerywa gry — ${k} zostaje przy piłce, korzyść.`, `👐 Sędzia ${g.nazwisko} pokazuje korzyść, a ${k} wychodzi z kontrą.`];
-  return w[Math.floor(rnd() * w.length)];
+  return w[Math.floor(u("tekst") * w.length)];
+}
+
+// ——— jedno źródło prawdy dla silników (sesja 6, 23.12) ———
+/** Czy mecz ma VAR: skład obsady wg Konwencji Sędziowskiej PZPN (zał. 6: Ekstraklasa, I liga; Puchar Polski od 1/32 finału
+ *  i Superpuchar) — to samo dla symulacji, meczu na żywo, 3D i relacji. */
+export function varMeczu(s: StanGry, domId: string, goscId: string, puchar?: string): boolean {
+  if (puchar && /sparing|towarzysk/i.test(puchar)) return false;
+  void goscId; // 2.1.19 (sesja 3, scalenie): jedna tabela VAR w obu silnikach — przepisyIfab/var.varWMeczu (P20: liga, PP z rundą, Superpuchar, UEFA, kadry)
+  return varWMeczu(s, domId, puchar);
+}
+/** Błędy oceny spalonego w KONKRETNYM meczu: z obsady tego meczu (ZPN delegował tylko sędziego → asystenci klubowi). null = pełna
+ *  obsada albo VAR. Ta sama obsada, którą widać w relacji i w 3D. */
+export function bledySpalonegoMeczu(s: StanGry, m: Parameters<typeof sedziaNaZywo>[1] & { var: boolean }): ReturnType<typeof bledySpalonego> {
+  if (m.var) return null;
+  let sp: boolean;
+  try { sp = sedziaNaZywo(s, m).obsada.spoleczni; } catch { return bledySpalonego(s, Math.min(s.kluby[m.dom.klubId]?.poziom ?? 9, s.kluby[m.gosc.klubId]?.poziom ?? 9)); }
+  return sp ? BLEDY_SAMEGO_SEDZIEGO : null;
 }

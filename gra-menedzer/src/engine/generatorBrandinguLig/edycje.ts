@@ -9,6 +9,7 @@ import type { Rozgrywki } from "../generatorNaszywek/typy";
 import { zrodlo } from "../generatorNaszywek/zrodla";
 import { rokZalozenia } from "../../data/zalozenie";
 import { jubileusz } from "./smaczki";
+import { projektOpaskiKlubowej, type DruzynaOpaski, type ZnakWodnyOpaski } from "./opaskaKlubowa";
 
 export type RodzajEdycji = "jubileusz" | "derby" | "niepodlegla" | "retro" | "charytatywna" | "rozowa";
 
@@ -114,18 +115,22 @@ export function edycjaMeczu(s: S, r: Rozgrywki, klubId: string, o: Parameters<ty
 }
 
 // ————————————————————————————— opaski —————————————————————————————
-export interface Opaska { kolor: string; napis: string; obwodka?: string; opis: string; pewnosc: "V" | "V2" | "NV" | "gra"; zrodlo: string }
+export interface Opaska { kolor: string; napis: string; obwodka?: string; opis: string; pewnosc: "V" | "V2" | "NV" | "gra"; zrodlo: string;
+  /** 2.1.18: znak wodny ton w ton opaski klubowej (monogram + wzór splotu); brak — opaska rozgrywek albo UEFA (tylko „C”) */ znak?: ZnakWodnyOpaski }
 
 /** Opaska kapitana w TYM meczu: UEFA (klubowa/kampanii UEFA), Ekstraklasa (ligowa), 11.11 (biało-czerwona), reszta klubowa.
  *  Bez haseł politycznych/światopoglądowych (IFAB Przepis 4 pkt 5; UEFA 42.01h — bez ozdób poza słowem „kapitan”). */
-export function opaskaKapitana(r: Rozgrywki, o: { data?: Date; barwy?: [string, string] } = {}): Opaska {
+export function opaskaKapitana(r: Rozgrywki, o: { data?: Date; barwy?: [string, string]; /** 2.1.18: drużyna — opaska klubowa ze znakiem wodnym */ druzyna?: DruzynaOpaski } = {}): Opaska {
   const dt = o.data; const niep = !!dt && dt.getMonth() === 10 && dt.getDate() >= 7 && dt.getDate() <= 15;
   if (r.rodzaj === "uefa") return r.fazaUefa && r.fazaUefa !== "eliminacje" && r.fazaUefa !== "playoff"
     ? { kolor: "#0b1e5b", napis: "C", obwodka: BIALY, opis: "opaska kampanii UEFA (RESPECT) — dostarcza UEFA w fazie ligowej", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") }
     : { kolor: o.barwy?.[0] ?? "#ffd200", napis: "C", opis: "opaska drużyny: jedno oznaczenie ≤50 cm², bez producenta i ozdób", pewnosc: "V", zrodlo: zrodlo("uefaArt10_11") };
+  if (r.rodzaj === "reprezentacja" && o.druzyna?.kraj && !/^polska$/i.test(o.druzyna.kraj)) { const p = projektOpaskiKlubowej(o.druzyna, o.barwy);
+    return { kolor: p.kolor, napis: "C", obwodka: p.obwodka, znak: p.znak, opis: `opaska reprezentacji (${o.druzyna.kraj}) w barwach narodowych`, pewnosc: "gra", zrodlo: zrodlo("ifabPrawo4") }; }
   if (r.rodzaj === "reprezentacja") return { kolor: BIALY, napis: "C", obwodka: CZERWONY, opis: "opaska reprezentacji (biało-czerwona)", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") };
   if (niep) return { kolor: BIALY, napis: "C", obwodka: CZERWONY, opis: "biało-czerwona opaska w kolejce niepodległościowej (za zgodą organizatora)", pewnosc: "gra", zrodlo: zrodlo("ifabPrawo4") };
   if (r.poziom === 1 && r.rodzaj === "liga") return { kolor: "#0e1d45", napis: "C", obwodka: "#c9a227", opis: "opaska ligowa (granat, znak Ekstraklasy) — praktyka ligi, regulamin strojów niepubliczny", pewnosc: "NV", zrodlo: zrodlo("regEkstra2627") };
+  if (o.druzyna) { const p = projektOpaskiKlubowej(o.druzyna, o.barwy); return { kolor: p.kolor, napis: "C", obwodka: p.obwodka, znak: p.znak, opis: "opaska klubowa w barwach klubu (znak wodny ton w ton)", pewnosc: "V", zrodlo: zrodlo("pmBetclic2526") }; }
   return { kolor: o.barwy?.[1] && o.barwy[1].toLowerCase() !== BIALY ? o.barwy[1] : "#ffd200", napis: "C", opis: "opaska klubowa", pewnosc: "V", zrodlo: zrodlo("pmBetclic2526") };
 }
 

@@ -41,7 +41,7 @@ export function varInterweniuje(o: { kategoria: KategoriaVar | "zolta" | "wznowi
 }
 
 /** MODEL GRY (IFAB nie podaje czasu): minuty doliczone za sprawdzenie / przegląd. */
-export const CZAS_VAR = { sprawdzenie: 0.5, tylkoVAR: 1, OFR: 2 } as const;
+export const CZAS_VAR = { sprawdzenie: 0.5, tylkoVAR: 1.2, OFR: 2 } as const; // tylkoVAR 1,2 min = przebieg VAR przy golu ze spalonego w 3D (aiSedziow3d CZASY_VAR.spalonyGol 72 s, sesja 6) — jeden organizm
 
 export interface DecyzjaVar {
   kategoria: KategoriaVar; powod: PowodVar;

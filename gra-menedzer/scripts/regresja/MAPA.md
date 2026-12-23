@@ -12,6 +12,29 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.22 (sesja 6)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowe ustawienia 4-3-1-2, 4-2-2-2, 3-4-2-1 i 3-2-4-1 — z miejscami i rolami, dla gracza, asystenta i trenerów AI. | `parytet-trybow (180)` [łańcuch] |
+| 2 | Siedem nowych instrukcji indywidualnych (krycie wskazanego rywala, pressing na sygnał, do nogi, za plecy, szerokość, powrót, auty) z efektem w meczu. | `parytet-trybow (181)` [łańcuch] |
+| 3 | Edytor stałych fragmentów: rożne (strefa/krycie/mieszana, blok, krótko), mur i zasłona wg przepisów, kolejka karnych, auty. | `parytet-trybow (182)` [łańcuch] |
+| 4 | Kontrtaktyka: trener rywala po kilku minutach odpowiada na zmianę ustawienia — szybciej na wyższym poziomie trudności. | `parytet-trybow (183)` [łańcuch] |
+| 5 | Zgranie z instrukcjami obok zgrania z formacją: rośnie z meczami i treningiem, spada po zmianie. | `parytet-trybow (184)` [łańcuch] |
+| 6 | Odprawa przed meczem: mocne i słabe strony rywala, jego wykonawcy stałych fragmentów, 5 ostatnich meczów, przewidywana jedenastka. | `parytet-trybow (185)` [łańcuch] |
+| 7 | Kapitan i liderzy: reakcja drużyny po straconym golu i spokój w kartkach — w każdym klubie. | `parytet-trybow (186)` [łańcuch] |
+| 8 | Asystent AUTO ustawia od A do Z także nowe instrukcje, krycie i pełny plan stałych fragmentów — w każdym trybie. | `parytet-trybow (187)` [łańcuch] |
+| 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
+| 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
+| 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
+| 12 | Mecz 3D: sędzia i asystenci wg przepisów IFAB — ustawienie po przekątnej, linia spalonego, sygnały i chorągiewki, korzyść, kartki z silnika, VAR tylko tam, gdzie jest (Ekstraklasa, I liga), asystenci klubowi w klasach A–C. | `parytet-trybow (197–199)` [łańcuch] |
+| 13 | Asystent AUTO A–Z: każdy tryb ustawia całą drużynę pod konkretnego rywala; zmiany z planu asystenta tak samo w meczu symulowanym i granym. | `parytet-trybow (187)` [łańcuch] |
+| 14 | Futsal i piłka plażowa: sędziowie (ustawienie i sygnały FIFA, odliczanie 4 s, faule akumulowane) i AI zawodnika 5 na 5 (systemy, lotny bramkarz, bez spalonego). | `parytet-trybow (199)` [łańcuch] |
+| 15 | Mecz 3D: przejścia po odbiorze i stracie (5 s), pressing na sygnał (podanie do tyłu, słabe przyjęcie, bramkarz, podanie do boku), linia obrony wychodzi i cofa się, w karierze zawodnika koledzy wołają o piłkę i robią miejsce. | `parytet-trybow (192, 193)` [łańcuch] |
+| 16 | Futsal i piłka plażowa: stałe fragmenty wg przepisów FIFA — 5 m od piłki, mur w futsalu (bez muru na plaży), karny i rożny. | `parytet-trybow (199)` [łańcuch] |
+| 17 | Mecz 3D: bramkarz wprowadza piłkę jak w lidze (ok. 45% podań ≥ 32 m), skraca kąt w sytuacji sam na sam i wychodzi do wypuszczonej piłki; rzut od bramki wg Przepisu 16 (krótko albo długo wg taktyki). | `parytet-trybow (191, 193, 194)` [łańcuch] |
+| 18 | Futsal i plaża: lotny bramkarz (gra 5 na 4) przy porażce, rzut za 6. faul bez muru, przewrotki i podania górą na piasku. | `parytet-trybow (199)` [łańcuch] |
+
 ## 2.1.22 (sesja 7)
 
 | # | Nowość (skrót) | Kontrola |
@@ -88,6 +111,35 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
   dopisany do listy audytu `scripts/latka116/tester.ts` (sekcja C); po poprawce w UI usunąć go z listy.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
+
+## 2.1.20 (sesja 4 — nowy mecz 3D: etapy 0–1)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowy rdzeń meczu 3D: wynik meczu zawsze z silnika, a 3D rozgrywa go fizyką piłki i zawodników oraz AI bez piłki (gole i strzały 1:1, obie kariery) | `parytet-trybow (140)` [łańcuch]; `mecz3d/kontrole` [wszystkie.sh] |
+| 2 | Mecz 3D jest powtarzalny: ten sam mecz z tego samego ziarna wygląda identycznie (bez losowania poza ziarnem) | `parytet-trybow (141)` [łańcuch] |
+| 3 | Fizyka piłki: opór powietrza, podkręcenie (efekt Magnusa), kozioł i toczenie wg norm FIFA dla murawy naturalnej i sztucznej, pogoda | `parytet-trybow (142)` [łańcuch] |
+| 4 | Profile telefonów: iPhone 17 Pro Max w jakości 4K i 60 klatkach, słabsze telefony płynnie obniżają jakość (najpierw rozdzielczość) | `parytet-trybow (143)` [łańcuch] |
+| 5 | Laboratorium meczu 3D: tysiące meczów porównanych z oficjalnymi statystykami Ekstraklasy, FIFA i UEFA | `mecz3d/laboratorium` [wszystkie.sh] |
+
+## 2.1.20 (sesja 5 — postać 4K)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowa postać piłkarza: pełne ciało z palcami, uszami i prawdziwymi oczami (tęczówka w kolorze oczu, błysk na… | `parytet-trybow (160, 161)` [łańcuch]; wizualne — bramka zrzutów |
+| 2 | Każdy zawodnik ma inną twarz i budowę ciała z DNA — nos, oczy, brwi, uszy, usta, broda, tusza, mięśnie; ten sam… | `parytet-trybow (160, 161, 162)` [łańcuch] |
+| 3 | Stroje leżą na ciele jak tkanina: równe brzegi rękawów i nogawek, podwinięty obrąbek, koszulka opada z ramion… | wizualne — bramka zrzutów; `parytet-trybow (83)` [łańcuch] |
+| 4 | Spodenki we współczesnej długości (ok. 9 cm nad kolanem, jak w transmisjach), lajkry kończą się równo z nogawką. | `parytet-trybow (56, 162)` [łańcuch]; wizualne — bramka zrzutów |
+| 5 | Opuszczone getry odsłaniają tę samą skórę co ręce i twarz — jeden odcień skóry na całym ciele. | `parytet-trybow (162)` [łańcuch] |
+| 6 | Masywni zawodnicy trzymają ręce przy boku, nie wchodzą nimi w koszulkę. | `parytet-trybow (162)` [łańcuch]; wizualne — bramka zrzutów |
+| 7 | Korki niskie albo z dzianinowym kołnierzem na kostce (z DNA zawodnika), skarpeta antypoślizgowa wchodzi do buta. | `parytet-trybow (161)` [łańcuch]; wizualne — bramka zrzutów |
+| 11 | Oczy żywe: tęczówka z DNA (włókna, kołnierz, rąbek), rzęsy 3D zamykające się z powieką, film łzowy, cień oczodołu, wilgotna rogówka. | `parytet-trybow (166)` [łańcuch]; wizualne — bramka zrzutów |
+| 12 | Kibice z bliska zbudowani z modelu zawodnika: prawdziwa anatomia zamiast klocków, siedzą z dłońmi na udach, wstają i podnoszą ręce. | `parytet-trybow (168)` [łańcuch]; wizualne — bramka zrzutów |
+| 13 | Jasna skóra naturalna w świetle meczu — bez żółto-pomarańczowego „plastiku”, jeden odcień na twarzy i rękach. | `parytet-trybow (165, 162)` [łańcuch]; wizualne — bramka zrzutów |
+| 14 | Słabsze telefony dostają lżejszą postać (3 poziomy szczegółu) bez zmiany wyglądu stroju i twarzy. | `parytet-trybow (167)` [łańcuch] |
+| 10 | Skóra jak prawdziwa: pory i drobny relief naskórka widoczne z bliska (twarz, ręce, nogi). | `parytet-trybow (165)` [łańcuch]; wizualne — bramka zrzutów |
+| 9 | Strój nie przenika ciała w ruchu: strażnik 13 póz × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja). | `parytet-trybow (164)` [łańcuch] |
+| 8 | Korki jak prawdziwe: cholewka zakrywa podbicie aż do języka, sznurówki z kokardką, język, cienka podeszwa z lankami… | `parytet-trybow (163)` [łańcuch]; wizualne — bramka zrzutów |
 
 ## 1.0 (09.12.2026)
 
@@ -887,6 +939,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 6 | Hala: prawdziwe kluby i terminarz Futsal Ekstraklasy 2026/27 (16 klubów, 30 kolejek, pary i daty z oficjalnego terminarza); te kluby w Pucharze Polski 2026/27; I/II liga i plaża 2026 — model (brak oficjalnych list) | `parytet-trybow (82)` [łańcuch] |
 | 7 | Hala: Młodzieżowe Mistrzostwa Polski w futsalu U-19, U-17, U-15, U-13 — eliminacje (ZPN → makroregiony → III faza U-19) i turniej finałowy 16 drużyn (4 grupy, ćwierćfinały A1–B2…, karne); drużyna juniora-osoby, raport dnia, gablota | `parytet-trybow (82)` [łańcuch] |
 | 8 | Hala: Centralna Liga Juniorów U-19 w futsalu — 4 grupy po 6 wg ZPN, mecz i rewanż, 1–2 → finał MMP U-19, 3–6 → III faza eliminacji, 6. spada; tabele w zakładce | `parytet-trybow (82)` [łańcuch] |
+
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 5 | Kołnierz zawsze zapięty pod szyję: każdy krój (okrągły, V, polo, stójka, mandaryn, koperta…) bez serka, rozcięcia, listwy i guzików; kołnierz 3D ze ściągaczem od brzegu dekoltu do szyi (prążek, grubość, bez szpary), każdy profil i każda postać (zawodnicy, bramkarze, sędziowie); oba tryby… [łańcuch] | `parytet-trybow (83)`, `kolnierze` |
+| 6 | Opaska kapitana jako pierścień z przekroju ramienia (dwie elipsy z wierzchołków rękawa), bez „płata” przy pasze: wstawki boczne koszulki kończą się pod pachą, lamówka rękawa tylko na rękawie (wagi kości); oba tryby… [łańcuch] | `parytet-trybow (83)` |
+| 1 | Fundament 4K: jakość obrazu 3D Auto / Słaby / Średni / Wysoki / ULTRA 4K (wykrywanie urządzenia, pomiar klatek na rozgrzewce z obniżaniem i powrotem), tekstury do 4096 px (murawa, stroje, herby 3D, banery, zdjęcie drużyny), budżet pamięci tekstur (iOS), KTX2/Basis z zapasem; oba tryby… | `parytet-trybow (76)` [łańcuch] |
+| 2 | 4K krok 2: cienie (ULTRA ×2 do 4096) i MSAA z profilu, LOD tłumu (ULTRA 32 000, kibice 3D do 60 m), atlas strojów meczu i piłka w 4K, ciągłe dalekie linie murawy; oba tryby… | `parytet-trybow (76)` [łańcuch] |
+| 3 | Opaski kapitana klubowe: każda drużyna (kluby Ekstraklasa→klasa C, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach ze znakiem wodnym ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin (UEFA tylko „C”); tekstura 4K; duże „C” na zewnątrz ramienia; barwy klubu z cienką krawędzią zamiast żółci (≥95%); żałobna/własna jako bryła 3D (mecz — cała drużyna); oba tryby… [łańcuch] | `parytet-trybow (79)` |
+| 4 | Źródło 4K wszystkich elementów: profil „4K” (nie ULTRA), strój meczu/360°/opaska/piłka/murawa/banery/herb/zdjęcie ze źródła 4096, niższe profile tylko zmniejszają; inwentarz 4K (N/M rośnie z łatkami); opaska dopasowana pod pachą; oba tryby… [łańcuch] | `parytet-trybow (83)`, `jakosc4k` |
 
 ## 2.1.17 (20.12.2026)
 

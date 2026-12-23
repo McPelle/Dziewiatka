@@ -8,6 +8,7 @@
 // – parametry jakości wg poziomu ligi (Ekstraklasa: hybryda, gęsta, ciemnozielona … klasa C: plamy, koniczyna, zeschnięta)
 // Siatka: PlaneGeometry (boisko DL×SZ albo otoczenie) obrócona -90° wokół X, środek w środku boiska — współrzędne lokalne = metry.
 import * as THREE from "three";
+import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d"; // 2.1.18: anizotropia wg profilu (4K 16×), licznik pamięci
 import { MUR_MAPA, MUR_MAPA_ZASIEG, MUR_TRAWA_A, MUR_TRAWA_N, MUR_ZIEMIA_A, MUR_ZIEMIA_N } from "./murawaDane";
 import { widokMurawyNazwy } from "../../../engine/murawa/hak";
 import { GLSL_POL_LINII, glslLinii } from "../liniiBoiska";
@@ -69,7 +70,8 @@ function tekstury() {
   const ld = new THREE.TextureLoader();
   const t = (url: string, srgb = false, powt = true) => {
     const x = ld.load(url); x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 16; } return x; // sesja 7: 4K — anizotropia 16 (renderer przycina do maksimum urządzenia)
+    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = Math.max(8, anizotropia4k()); }
+    x.userData.wspolna = true; zarejestrujTeksture(x, { nazwa: "murawa", scena: "wspolne" }); return x;
   };
   _tex = { ta: t(MUR_TRAWA_A), tn: t(MUR_TRAWA_N), za: t(MUR_ZIEMIA_A, true), zn: t(MUR_ZIEMIA_N), mapa: t(MUR_MAPA, false, false) };
   _tex.mapa.wrapS = _tex.mapa.wrapT = THREE.ClampToEdgeWrapping;
@@ -183,8 +185,12 @@ kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
 float farba = 0.0;
 if (uLinie > 0.5) {
   vec2 pl = pp + uKrzywe * 0.18 * vec2(mSzum(pp.yx * 0.09) - 0.5, mSzum(pp * 0.09 + 5.0) - 0.5);
-  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4);
-  farba = 1.0 - smoothstep(hw - aa, hw + aa, dL);
+  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(max(fwidth(dL), 0.5 * length(fwidth(pl))), 1e-4);
+  // 2.1.18: daleka linia była „przerywana”: fwidth(dL) zanika, gdy czwórka pikseli leży po obu stronach środka linii (załamanie
+  // abs() w SDF) — szerokość wygładzenia także ze śladu piksela na murawie (fwidth(pl)); linia węższa niż piksel poszerzona
+  // do ~1,5 px, a jasność zmniejszona wg pokrycia (sqrt — czytelna jak w transmisji).
+  float hwE = max(hw, aa * 0.75), pokr = sqrt(hw / hwE);
+  farba = (1.0 - smoothstep(hwE - aa, hwE + aa, dL)) * pokr;
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
   farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
   farba *= 1.0 - woda * 0.7;

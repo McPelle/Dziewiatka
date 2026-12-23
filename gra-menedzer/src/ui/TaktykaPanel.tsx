@@ -15,6 +15,10 @@ import { kolorOceny, Sekcja } from "./komponenty";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
 import { AsystentTaktyki } from "./taktyka/AsystentTaktyki";
+import { EdytorSfg } from "./taktyka/EdytorSfg"; // sesja 6: P32
+import { OdprawaRywala } from "./taktyka/OdprawaRywala"; // sesja 6: P39
+import { formacjeGry, paskiZgrania } from "../engine/taktykaZespolu"; // sesja 6: P30, P38
+import { najblizszyRywal, przewidywanaXI } from "../engine/generatorTaktyki/rywal"; // sesja 6: P31 — cel krycia
 import { PasekLiczb } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
 import { KolumnyUkladu } from "./ds/uklad";
@@ -54,7 +58,9 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
   const siatka = siatkaAktualna(s);
   const wal = walidujSiatke(siatka);
   const zg = zgranieTaktyczne(s);
-  const standard = Object.keys(FORMACJE);
+  const standard = formacjeGry(Object.keys(FORMACJE)); // sesja 6 (P30): + 4-3-1-2, 4-2-2-2, 3-4-2-1, 3-2-4-1
+  const pz = paskiZgrania(s, zg); // sesja 6 (P38): zgranie formacji i instrukcji
+  const rywalXI = (() => { try { const r = najblizszyRywal(s); return r ? przewidywanaXI(s, r.klubId).xi : []; } catch { return []; } })();
   const wlasne = (t.wlasneFormacje ?? []).filter((f) => !f.robocza || f.nazwa === t.formacja);
   const wszystkieF = [...standard, ...wlasne.map((f) => f.nazwa)];
   const plan = (k: "prowadzimy" | "przegrywamy") => t.plany?.[k];
@@ -86,6 +92,12 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
           <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}><View style={{ width: `${zg}%`, height: 8, backgroundColor: kolorOceny(zg) }} /></View>
           <Text style={{ color: kolorOceny(zg), fontWeight: "900", width: 40, textAlign: "right" }}>{zg}%</Text>
         </View>
+        <View style={[st.wiersz, { gap: 8, marginTop: 4 }]}>
+          <Text style={[st.maly, { width: 128 }]}>Zgranie z instrukcjami</Text>
+          <View style={{ flex: 1, height: 8, backgroundColor: K.linia, borderRadius: 4, overflow: "hidden" }}><View style={{ width: `${pz.instrukcje}%`, height: 8, backgroundColor: kolorOceny(pz.instrukcje) }} /></View>
+          <Text style={{ color: kolorOceny(pz.instrukcje), fontWeight: "900", width: 40, textAlign: "right" }}>{pz.instrukcje}%</Text>
+        </View>
+        {pz.zmiana ? <Text style={[st.maly, { fontSize: 11, color: M.akcent }]}>Zmieniłeś instrukcje — drużyna uczy się ich od nowa (zgranie spadło; rośnie z każdym meczem i treningiem „Zgranie zespołu”).</Text> : null}
         <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Jakość = licencja i sztab + praca zespołowa, decyzje i koncentracja piłkarzy + zgranie. W klasie B nawet dobry plan wykonuje się „mniej więcej” — efekty instrukcji są mniejsze. Zgranie rośnie z meczami i treningiem „Zgranie zespołu”.</Text>
         {ef.opis.length > 0 && <View style={{ marginTop: 6 }}>{ef.opis.map((o, i) => <Text key={i} style={[st.maly, { color: K.tekst }]}>• {o}</Text>)}</View>}
         <Text style={[st.maly, { marginTop: 4 }]}>Bilans instrukcji: atak <Text style={{ color: ef.atak >= 1 ? K.zielony : K.czerwony, fontWeight: "800" }}>{ef.atak >= 1 ? "+" : ""}{Math.round((ef.atak - 1) * 100)}%</Text> · ryzyko z tyłu <Text style={{ color: ef.przeciek <= 1 ? K.zielony : K.czerwony, fontWeight: "800" }}>{ef.przeciek >= 1 ? "+" : ""}{Math.round((ef.przeciek - 1) * 100)}%</Text> · posiadanie {ef.posiadanie >= 0 ? "+" : ""}{Math.round(ef.posiadanie)} pp · zmęczenie {Math.round((ef.zmeczenie - 1) * 100)}%</Text>
@@ -171,11 +183,12 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
       </Sekcja>
 
       <Sekcja tytul="Stałe fragmenty" ikona="🎯">
-        <Text style={st.maly}>Wykonawców wyznaczysz w Ustawieniach (Kapitan i stałe fragmenty).</Text>
-        <Wybor tytul="Rzuty rożne — wariant" wartosc={t.sfg?.rozne ?? "mieszane"} opcje={[["mieszane", "Mieszane"], ["bliski", "Na bliższy słupek"], ["daleki", "Na dalszy słupek"], ["krotko", "Krótko"]]} na={(v) => { t.sfg = { ...(t.sfg ?? {}), rozne: v }; odswiez(); }} blokada={blok("sfg")} opis="Bliższy — dobre dośrodkowanie i szybkie wbiegnięcie; dalszy — wysocy gracze; krótko — bezpieczniej." />
-        <Wybor tytul="Obrona rzutów rożnych" wartosc={t.sfg?.obronaRoznych ?? "mieszane"} opcje={[["mieszane", "Mieszana"], ["strefowe", "Strefowa"], ["indywidualne", "Indywidualna"]]} na={(v) => { t.sfg = { ...(t.sfg ?? {}), obronaRoznych: v }; odswiez(); }} blokada={blok("sfg")} />
-        <Wybor tytul="Mur przy rzutach wolnych" wartosc={t.sfg?.mur ?? "normalny"} opcje={[["maly", "Mały (więcej ludzi w polu)"], ["normalny", "Normalny"], ["duzy", "Duży"]]} na={(v) => { t.sfg = { ...(t.sfg ?? {}), mur: v }; odswiez(); }} blokada={blok("sfg")} />
-        <Wybor tytul="Własne rzuty wolne" wartosc={t.sfg?.wolne ?? "mieszane"} opcje={[["mieszane", "Mieszane"], ["strzal", "Strzał bezpośredni"], ["dosrodkowanie", "Dośrodkowanie"]]} na={(v) => { t.sfg = { ...(t.sfg ?? {}), wolne: v }; odswiez(); }} blokada={blok("sfg")} />
+        {blok("sfg") ? <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: 0.75 }}><Ikona nazwa="klodka" rozmiar={14} kolor={K.szary} /><Text style={[st.maly, { flex: 1 }]}>{blok("sfg")} Stałe fragmenty ustawia wtedy asystent.</Text></View>
+          : <EdytorSfg s={s} odswiez={odswiez} />}
+      </Sekcja>
+
+      <Sekcja tytul="Odprawa przed meczem" ikona="📋">
+        <OdprawaRywala s={s} />
       </Sekcja>
 
       <Sekcja tytul="Krycie indywidualne" ikona="🎯">
@@ -243,6 +256,14 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
                     );
                   })}
                 </View>
+                {ins.includes("kryjCzlowieka") && (P < 3 ? <Text style={[st.maly, { fontSize: 11 }]}>{POWOD_BLOKADY[3]}</Text> : (
+                  <View style={[st.wiersz, { flexWrap: "wrap" }]}>
+                    <Text style={[st.maly, { width: "100%" }]}>Kogo kryje (przewidywana jedenastka rywala):</Text>
+                    {rywalXI.filter((r) => r.poz !== "BR").map((r) => { const ak = t.zespol?.kryj?.[z.id] === r.id; return (
+                      <Pressable key={r.id} onPress={() => { const k = { ...(t.zespol?.kryj ?? {}) }; if (ak) delete k[z.id]; else k[z.id] = r.id; t.zespol = { ...(t.zespol ?? {}), kryj: k }; odswiez(); }} style={[st.chip, ak && st.chipAktywny, { paddingVertical: 4 }]}>
+                        <Text style={{ color: ak ? K.naZlocie : K.tekst, fontSize: 11.5 }}>{r.pozS ? SKROT_POZ[r.pozS] : r.poz} {r.nazwisko}</Text>
+                      </Pressable>); })}
+                  </View>))}
               </View>
             );
           });

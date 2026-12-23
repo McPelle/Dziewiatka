@@ -32,6 +32,7 @@ export interface KartyWlosow {
   /** najbliższy wierzchołek skóry (karty podążają za morfami głowy) */ sk: Uint16Array;
   /** odległość od skóry (m) — cień kontaktowy */ dist: Float32Array;
   /** kierunek pasma (połysk anizotropowy) */ tan: Float32Array;
+  /** 2.1.20: położenie wzdłuż pasma 0 (nasada) … 1 (końcówka) — ciemniejsze nasady, jaśniejsze końce na modelach 4K */ t?: Float32Array;
 }
 
 /** Kolumny atlasu pasm (tekstura.ts). */
@@ -171,7 +172,7 @@ function plan(styl: StylKart, dl: number): Plan {
 export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWlosow {
   const R = mapaPromieni(g); const P = plan(styl, o.dlugosc ?? 1); const lod = Math.max(0.15, Math.min(1, o.lod ?? 1));
   const r = los(Math.floor(o.ziarno * 1e6) ^ hashStylu(styl));
-  const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [];
+  const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [], tt: number[] = [];
   const B = g.base, N = g.nBaza;
   const szerL = 1 / Math.sqrt(lod); // mniej kart w LOD — szersze
   const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false) => {
@@ -186,7 +187,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
         if (obrot) s = norm(cross(d, s));
         const t = i / (n - 1), w = szer * (1 - 0.55 * Math.pow(t, 1.6)) * 0.5;
         const odl = Math.max(0, Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C))));
-        for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); }
+        for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); tt.push(t); }
       }
       for (let i = 0; i < n - 1; i++) { const a = start + i * 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
@@ -271,7 +272,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     if (rr > lim) { pos[i] = C[0] + q[0] * lim / rr; pos[i + 1] = C[1] + q[1] * lim / rr; pos[i + 2] = C[2] + q[2] * lim / rr; }
   }
   const nV = pos.length / 3;
-  return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan) };
+  return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan), t: Float32Array.from(tt) };
 }
 
 /** Odległość punktu od odcinka a→b (m). */
