@@ -583,3 +583,12 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Zaspy (`pogodaSwiatlo/index.ts`): obrócone losowo do 4 m mogły wejść na linię boczną/bramkową — teraz odstęp od linii = najdłuższa
   półoś + 0,5 m. KONTROLA: `zrzuty_sesja7/snieg_4liga_przed_po.jpg` (wiersz 1: ujęcie TV przed/po, wiersz 2: przy linii przed/po —
   kropki prawie znikły, wiersz 3: klasa C po).
+
+## #75 w 3D (MeczGrany3D z gałęzi sesja4-mecz, harness lokalnie): czysty stadion UEFA, bandy i LED wg rozgrywek
+- KONTROLA `zrzuty_sesja7/stadion_reklamy_6rozgrywek.jpg` (ujęcie TV i zza bramki; na dole zbliżenia trybuny głównej):
+  LM faza ligowa i LE 1/8 — czysty stadion: bandy LED w barwach rozgrywek, flagi UEFA / RESPECT przy linii, brak nośników klubu
+  i namingu; LK runda play-off (Raków) — naming obiektu i nośniki klubu zostają (zgodnie z regulaminem, niżej); Ekstraklasa —
+  LED ligi i naming „Ciskan Arena” (marka fikcyjna); IV liga — bandy drukowane i banery; klasa C — banery z plandeki/brak.
+- Luka LK zamknięta: Regulamin LK 2026/27 art. 70.01 (prawa komercyjne eliminacji i play-off — kluby) i art. 72.01 (clean
+  stadium w meczach LK) — źródła w `engine/reklamyStadionu/README.md`; logika gry była już zgodna (play-off LK = nośniki klubu).
+  Zmian w kodzie 3D nie było potrzeby — tylko opis zasady i źródło.
