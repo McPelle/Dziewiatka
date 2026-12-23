@@ -17,7 +17,8 @@ import { kolizje, krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, t
 import { Los } from "./los";
 import { wczytajGraf, zapiszGraf, type MigawkaGrafu } from "./migawkaStanu";
 import { celuj, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "./pilka";
-import { BOISKO, BRAMKA, nawierzchnia, zmianaBoiska } from "./stale";
+import { BOISKO, BRAMKA, LINIE, nawierzchnia, zmianaBoiska } from "./stale";
+import { KARNY_ODLEGLOSC_M } from "../../../engine/przepisyIfab/odleglosci";
 
 export type TrybCzasu = "pelny" | "skrot";
 import type { DecyzjeSedziow, IntencjaSedziego, MigawkaSedziow, StanVar } from "../../../engine/aiSedziow3d";
@@ -51,6 +52,7 @@ export interface WejscieMinuty {
   /** zawodnicy na boisku w tej minucie (zmiany, czerwone) — pozostali schodzą */ naBoisku?: Set<string>;
   /** wchodzący z ławki (profil ciała) — odgrywacz dopasuje ich do slotów schodzących */ nowi?: SkladOdgrywacza[];
   /** udział gospodarzy w posiadaniu w tej minucie wg silnika (m.staty.posD/posN) — podział podań obiegowych */ pos?: number;
+  /** udział gospodarzy w posiadaniu od początku meczu wg silnika — sprzężenie: czas przy piłce w 3D zbliża się do silnika */ posMeczu?: number;
   /** futsal: faule akumulowane w połowie [dom, gość] wg silnika — od 6. faulu rzut wolny bez muru (DFKSAF, Przepis 13) */ fauleAkum?: [number, number];
 }
 
@@ -68,6 +70,12 @@ let HX = 0;
 zmianaBoiska(() => { HX = BOISKO.dl / 2; });
 const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 const SFG = new Set(["rozny", "wolny", "karny", "aut"]);
+/** SFG z cięciem kamery na ujęcie stałego fragmentu (aut — gra szybka, bez cięcia). */
+const USTAW_SFG = new Set(["rozny", "wolny", "karny"]);
+/** MODEL: rzut wolny w zasięgu strzału [m od środka bramki] — kamera nisko za wykonawcą i odległość na ekranie (scena), cięcie. */
+export const ZASIEG_WOLNEGO = 35;
+/** Odległość rzutu wolnego drużyny `sd` z miejsca (x, z) do środka bramki rywala (gospodarze atakują +x w układzie rdzenia). */
+export const odlegloscWolnego = (x: number, z: number, sd: Strona) => Math.hypot((sd === 0 ? 1 : -1) * BOISKO.dl / 2 - x, z);
 /** MODEL: czas przerwy w grze przed stałym fragmentem [s] (tryb pełny / skrót). */
 const PRZERWA: Record<string, [number, number]> = { rozny: [28, 2.5], wolny: [30, 2.5], karny: [60, 3], aut: [14, 1.2], gol: [55, 4], wznowienie: [22, 1.5], faul: [18, 1.8], spalony: [20, 1.6] };
 
@@ -98,11 +106,19 @@ export class Odgrywacz {
   /** sterowany zawodnik i wejście z joysticka (kierunek × siła 0..1) — AI go nie rusza */
   sterowany: string | null = null; joy: [number, number] = [0, 0]; sprint = false;
   private zadania: Zadanie[] = [];
+  /** Cel najbliższego zagrania z kolejki w przerwie przed stałym fragmentem (rożny, wolny) — znacznik miejsca dośrodkowania w scenie. */
+  get celSfg(): [number, number] | null {
+    if (this.stoi <= 0 || !this.sfgAkt || (this.sfgAkt.rodzaj !== "rozny" && this.sfgAkt.rodzaj !== "wolny")) return null;
+    const z = this.zadania.find((x) => x.r === "kopnij") as Extract<Zadanie, { r: "kopnij" }> | undefined; return z ? [z.cel[0], z.cel[2]] : null;
+  }
   private lot: { odbiorca?: string; cel: V3; T: number; t0: number; strzal?: PlanOdcinka["strzal"]; nast?: string; kopnal: string; obieg?: boolean } | null = null;
   /** sędziowie (S, A1, A2, T) — ciała ruchu, intencje z AI sędziów (gest, gwizdek), stan VAR; puste bez `aiSedziow` */
   /** AI sesji 6: kto woła o piłkę (akcja „wolaPilke”) → czas ostatniego wołania — gest ręki w scenie */ readonly wolaPilke = new Map<string, number>();
   readonly sedziowie = new Map<string, Cialo>(); intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined;
   /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
+  /** stały fragment z cięciem kamery (rożny, wolny, karny): przy pierwszym ticku AI zawodnicy stają od razu na celach AI (mur,
+   *  pole karne) — czas ustawiania ukryty cięciem, jak w transmisji (PLAN_MECZ3D pkt 18–20); skrót bez dobiegania przez przerwę */ private ustawSfg = false;
+  /** wykonawca rzutu karnego w przerwie przed strzałem (stoi na rozbiegu) */ private karnyKto: string | null = null;
   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
   /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
   /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
@@ -178,7 +194,11 @@ export class Odgrywacz {
     const sd0 = this.sd(sek[0].nosnik) ?? this.ostSd ?? 0, teraz = this.ostSd ?? sd0;
     // udział gospodarzy w podaniach obiegowych z posiadania silnika w minucie, wyostrzony ×1,6 (MODEL): przechwyty i wybicia w 3D
     // spłaszczały posiadanie meczu (> 60% w 22–25% meczów vs 56 ± 25 FIFA)
-    const udz = w.pos === undefined ? 0.5 : kl(0.5 + (w.pos - 0.5) * 1.6, 0.05, 0.95), ileD = Math.round(ile * udz), ileG = ile - ileD;
+    // sprzężenie z posiadaniem meczu (jeden organizm, G6-70): różnica skumulowana silnik − 3D przesuwa podział (×2, MODEL) —
+    // przechwyty i wybicia w fizyce nie rozjeżdżają już posiadania meczu w 3D od wyniku silnika
+    const p3 = this.posiadanie[0] + this.posiadanie[1] > 30 ? this.posiadanie[0] / (this.posiadanie[0] + this.posiadanie[1]) : undefined;
+    const korekta = w.posMeczu !== undefined && p3 !== undefined ? 2 * (w.posMeczu - p3) : 0;
+    const udz = w.pos === undefined ? kl(0.5 + korekta, 0.05, 0.95) : kl(0.5 + (w.pos - 0.5) * 1.6 + korekta, 0.05, 0.95), ileD = Math.round(ile * udz), ileG = ile - ileD;
     const fazy: { sd: Strona; ile: number }[] = [];
     const ileS = (s: Strona) => (s === 0 ? ileD : ileG), inna = (s: Strona) => (1 - s) as Strona;
     if (teraz === sd0) { const p1 = Math.floor(ileS(sd0) / 2); fazy.push({ sd: sd0, ile: p1 }, { sd: inna(sd0), ile: ileS(inna(sd0)) }, { sd: sd0, ile: ileS(sd0) - p1 }); }
@@ -303,9 +323,40 @@ export class Odgrywacz {
     syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
     if (this.o.ai) this.aiZewnetrzne(syt);
+    if (this.stoi > 0 && this.sfgAkt?.rodzaj === "karny") this.przepisKarnego();
+    if (this.ustawSfg) { this.ustawSfg = false; this.ustawNaCelach(); }
     if (this.cieszy && this.t < this.cieszy.do) this.biegCieszynki(this.cieszy);
     if (this.o.aiSedziow) this.tickSedziow();
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
+  }
+
+  /** Punkt karny od linii bramkowej [m]: 11 × 11 — IFAB Przepis 1 (11 m); futsal 6 m, plaża 9 m (Przepis 1 obu dyscyplin). */
+  private punktKarny() { return this.o.dyscyplina === "futsal" ? 6 : this.o.dyscyplina === "plaza" ? 9 : LINIE.punktKarny; }
+  /** Rzut karny do wykonania (Przepis 14): wykonawca z silnika na rozbiegu, bramkarz broniących na linii bramkowej między słupkami,
+   *  pozostali za punktem, poza polem karnym i ≥ 9,15 m od punktu (11 × 11; hala i plaża — AI sesji 6, engine/aiZawodnika3d/hala). */
+  private przepisKarnego() {
+    const sd = this.sfgAkt?.sd; if (sd === undefined) return;
+    const sx = this.druzyny[sd].kier, xp = sx * (HX - this.punktKarny());
+    for (const c of this.ciala.values()) {
+      if (!this.aktywni.has(c.id)) continue;
+      if (c.id === this.karnyKto) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; continue; } // rozbieg ustawiony przy gwizdku
+      if (c.bramkarz && c.sd !== sd) { if (Math.abs(c.p[0] - sx * (HX - 0.3)) > 0.3) { c.p = [sx * (HX - 0.3), kl(c.p[1], -1, 1)]; c.v = [0, 0]; } c.cel = [sx * (HX - 0.3), 0]; c.celV = 0; obrocKu(c, -sx, 0, 1); continue; }
+      if (this.o.dyscyplina || c.bramkarz) continue;
+      const lin = sx * (HX - LINIE.karne - 1); // za linią pola karnego
+      let [x, z] = c.cel; if (sx * x > sx * lin) x = lin;
+      const d = Math.hypot(x - xp, z); if (d < KARNY_ODLEGLOSC_M + 0.3) { const k = (KARNY_ODLEGLOSC_M + 0.3) / (d || 1); x = xp + (x - xp) * k; z = (z || 0.5) * k; if (sx * x > sx * lin) x = lin; }
+      c.cel = [x, kl(z, -BOISKO.sz / 2 + 1, BOISKO.sz / 2 - 1)];
+    }
+  }
+  /** Cięcie na stały fragment: zawodnicy (poza wykonawcą i sterowanym) od razu na celach AI, przodem do piłki. */
+  private ustawNaCelach() {
+    const [bx, bz] = [this.pilka.p[0], this.pilka.p[2]];
+    for (const c of this.ciala.values()) {
+      if (!this.aktywni.has(c.id) || c.id === this.przy || c.id === this.karnyKto || c.id === this.sterowany) continue;
+      const p0 = c.p; c.p = [kl(c.cel[0], -HX - 1, HX + 1), kl(c.cel[1], -BOISKO.sz / 2 - 1, BOISKO.sz / 2 + 1)]; c.v = [0, 0];
+      c.dystans += Math.hypot(c.p[0] - p0[0], c.p[1] - p0[1]); // droga przebiegnięta poza kadrem (trucht na pozycję) — statystyka jak w raportach
+      const dx = bx - c.p[0], dz = bz - c.p[1], n = Math.hypot(dx, dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, 1);
+    }
   }
 
   private krokPilkiZKontrola(dt: number) {
@@ -401,12 +452,21 @@ export class Odgrywacz {
       this.zadania.shift(); this.stoi = z.s; this.przygot = 0;
       // piłka na miejscu stałego fragmentu, potem zdarzenie (pozycja zdarzenia = miejsce wznowienia, nie piłka sprzed gwizdka)
       if (z.gdzie) { this.pilka = nowaPilka(z.gdzie[0], z.gdzie[1]); this.pilka.p[0] = kl(this.pilka.p[0], -HX, HX); }
+      // karny: piłka na punkcie karnym przed bramką rywala wykonawcy (Przepis 14; futsal 6 m, plaża 9 m — Przepis 1 obu dyscyplin)
+      if (z.typ === "karny" && z.kto && this.sd(z.kto) !== undefined) { const sx = this.druzyny[this.sd(z.kto)!].kier;
+        this.pilka = nowaPilka(sx * (HX - this.punktKarny()), 0); }
       if (z.typ && z.typ !== "gol") this.zd({ typ: z.typ, kto: z.kto, sd: this.sd(z.kto) });
       // stały fragment dla AI (Przepis 13: rywale ≥ 9,15 m; futsal ≥ 5 m, od 6. faulu akumulowanego bez muru) — miejsce = piłka
       this.sfgAkt = z.typ && SFG.has(z.typ) && z.gdzie ? { rodzaj: this.rodzajSfg(z.typ, this.sd(z.kto)), sd: this.sd(z.kto), miejsce: [this.pilka.p[0], this.pilka.p[2]], ...(z.typ === "rozny" ? { krotko: !!z.krotko } : {}) }
         // spalony (Przepis 11.4): rzut wolny POŚREDNI dla broniących z miejsca przewinienia — AI: mur na linii bramkowej w polu karnym < 9,15 m (13.2)
         : z.typ === "spalony" && z.gdzie && this.sd(z.kto) !== undefined ? { rodzaj: "wolny", posredni: true, sd: (1 - this.sd(z.kto)!) as Strona, miejsce: [this.pilka.p[0], this.pilka.p[2]] } : null;
-      if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!; c.p = [this.pilka.p[0] - Math.sign(this.pilka.p[0] || 1) * 0.6, this.pilka.p[2]]; this.przy = z.kto; this.ostSd = this.sd(z.kto)!; }
+      if (z.typ && USTAW_SFG.has(z.typ) && this.sfgAkt && (z.typ !== "wolny" || (this.sfgAkt.sd !== undefined && odlegloscWolnego(this.pilka.p[0], this.pilka.p[2], this.sfgAkt.sd) <= ZASIEG_WOLNEGO))) { this.ustawSfg = true; this.aiT = 0; }
+      if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!, sx = Math.sign(this.pilka.p[0] || 1);
+        // karny (Przepis 14): strzelec na rozbiegu — 2,2 m za piłką i 1,1 m z boku (po lewej strzelca patrząc na bramkę; MODEL: typowy rozbieg), przodem do bramki
+        // piłka leży na punkcie (nikt jej nie prowadzi), przy wykonaniu strzelec dobiega do niej — rozbieg
+        if (z.typ === "karny") { c.p = [this.pilka.p[0] - sx * 2.2, this.pilka.p[2] + sx * 1.1]; c.v = [0, 0]; obrocKu(c, sx, 0, 1); this.karnyKto = z.kto; this.przy = null; }
+        else { c.p = [this.pilka.p[0] - sx * 0.6, this.pilka.p[2]]; this.przy = z.kto; }
+        this.ostSd = this.sd(z.kto)!; }
       if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
       return;
     }
@@ -444,8 +504,9 @@ export class Odgrywacz {
     const c = this.ciala.get(kto)!;
     if (this.przy !== kto) {
       // dobiega do piłki (np. piłka luźna po obronie / rykoszecie)
-      c.cel = [this.pilka.p[0], this.pilka.p[2]]; c.celV = c.vMax;
+      c.cel = [this.pilka.p[0], this.pilka.p[2]]; c.celV = kto === this.karnyKto ? c.vMax * 0.55 : c.vMax; // rozbieg karnego: MODEL ~55% v maks.
       if (Math.hypot(c.p[0] - this.pilka.p[0], c.p[1] - this.pilka.p[2]) < 0.9 && this.pilka.p[1] < 1.6) {
+        if (kto === this.karnyKto) this.karnyKto = null;
         const sd = this.sd(kto)!; if (this.ostSd !== null && this.ostSd !== sd) this.zd({ typ: "odbior", kto, sd });
         this.przy = kto; this.ostSd = sd;
       } else if ((this.przygot += dt) > 4) { c.p = [this.pilka.p[0] - 0.5, this.pilka.p[2]]; this.przy = kto; this.ostSd = this.sd(kto)!; this.przygot = 0; } // zabezpieczenie

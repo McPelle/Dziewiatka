@@ -111,6 +111,60 @@ if (process.argv.includes("--powtorka")) {
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+// --skoki: przeskoki wag animacji (debugSilnika: zmiana wagi akcji > 0,35 w jednej klatce) w 60 s gry — miara płynności przejść (G4.25)
+if (process.argv.includes("--skoki")) {
+  const c = await b.newContext({ viewport: { width: 800, height: 367 }, deviceScaleFactor: 1, userAgent: UA17, hasTouch: true }); const p = await c.newPage();
+  await p.addInitScript(() => { window.__silnikAudyt = true; localStorage.setItem("dz_renderer", "webgl"); });
+  await p.goto(URL0 + "#tempo=1&profil=slaby&staly=1&widzowie=0"); await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 300000 });
+  await p.evaluate(() => { window.__klatka = 0.04; window.__silnik.reset(); }); await p.waitForFunction(() => window.__rdzen.o.t > 40, null, { timeout: 1700000, polling: 1000 });
+  const w = await p.evaluate(() => { const m = window.__silnik.miksery(); const wg = {}; for (const s of m.skoki) wg[s.klip] = (wg[s.klip] ?? 0) + 1; return { skokow: m.skokow, maksDw: m.maksDw, aktualizacji: m.aktualizacji, klipy: Object.entries(wg).sort((a, b) => b[1] - a[1]).slice(0, 12) }; });
+  console.log("SKOKI:", JSON.stringify(w)); await c.close(); await b.close(); srv.close(); process.exit(0);
+}
+// --pogoda: podgląd pogody (słońce / deszcz / śnieg) w kamerze TV, telefon poziomo 667×375 @2, domyślni kibice — pliki do arkusza
+if (process.argv.includes("--pogoda")) {
+  for (const pg of ["slonce", "deszcz", "snieg"]) {
+    const { p, c } = await strona(`tempo=1&profil=android&pogoda=${pg}${pg === "snieg" ? "&data=2027-01-16T15:00:00" : ""}`, UA17, { width: 667, height: 375 });
+    await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, "pogoda_" + pg); await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --wywolania: widoczne siatki (≈ wywołania rysowania) wg grup sceny na szczeblu słabego telefonu — szukanie przyrostu wywołań
+if (process.argv.includes("--wywolania")) {
+  const { p, c } = await strona("tempo=1&staly=1&profil=iphoneSlaby", UA17, { width: 667, height: 375 });
+  await p.waitForTimeout(6000);
+  const w = await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const licz = {};
+    sc.traverseVisible((x) => { if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite)) return; const sciezka = []; let q = x; while (q && q !== sc) { sciezka.unshift(q.name || q.type); q = q.parent; }
+      const k = sciezka.slice(0, 2).join("/"); licz[k] = (licz[k] ?? 0) + 1; }); return Object.entries(licz).sort((a, b) => b[1] - a[1]); });
+  console.log(JSON.stringify(w)); console.log("scalone (przed → po):", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.scalone))); await zapisz(p, "niska_W1"); await c.close(); await b.close(); srv.close(); process.exit(0);
+}
+// --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
+if (process.argv.includes("--noc-blisko")) {
+  const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
+  const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${DZ ? 0 : 1}${process.env.POGODA ? "&pogoda=" + process.env.POGODA : ""}`, UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400); await zapisz(p, pre + "_W1");
+  await p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
+    r.narz.kamera = { poz: [c.p[0] * f + 3.2, 1.7, c.p[1] * f + 3.2], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 34 }; });
+  await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await zapisz(p, pre + "_zblizenie");
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --sfg: stałe fragmenty (etap C) — po zdarzeniu wolny / rożny / karny zwolnienie czasu i zrzut ujęcia reżysera (kamera, mur, napis)
+if (process.argv.includes("--sfg")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  for (const typ of (process.env.SFG || "wolny,rozny").split(",")) {
+    const n0 = await p.evaluate(() => window.__rdzen.o.zdarzenia.length);
+    // karny rzadki (~0,3 / mecz): po skończonej minucie wstrzyknięcie minuty z karnym (faul w polu karnym → 11 m → gol)
+    if (typ === "karny") { await czekaj(p, "r.o.gotowa", 120000); await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
+      r.o.minuta({ sek: [{ x: 74, y: 46, nosnik: a }, { x: 88, y: 50, nosnik: a, zdarzenie: "karny" }, { x: 100, y: 47, h: 0.5, nosnik: a, zdarzenie: "gol" }], klucz: "zrzut|karny", delta: { strz: [1, 0], faule: [0, 1], gole: [1, 0] }, kartki: [] }); }); }
+    await czekaj(p, `r.o.zdarzenia.slice(${n0}).some((z) => z.typ === "${typ}")`, 600000);
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(2500);
+    const st = await p.evaluate(() => { const r = window.__rdzen, z = r.o.zdarzenia.filter((e) => e.typ !== "podanie").slice(-3).map((e) => e.typ); return { zd: z, uj: r.rezyser.ost?.rodzaj ?? r.rezyser.rodzaj, przepis: r.o.migawka?.()?.przepis }; });
+    console.log("  " + typ + ":", JSON.stringify(st).slice(0, 300)); await zapisz(p, "sfg_" + typ);
+    await p.waitForTimeout(2500); await zapisz(p, "sfg_" + typ + "_2"); await p.evaluate(() => { window.__klatka = 0.2; });
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --hala: ścieżka hali / plaży (mostFP: minuty silnika hali) na obiekcie testowym — gra, wynik ze źródła, osłabienie
 if (process.argv.includes("--hala")) {
   for (const d of ["futsal", "plaza"]) {

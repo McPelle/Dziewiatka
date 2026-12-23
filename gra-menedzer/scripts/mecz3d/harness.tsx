@@ -6,6 +6,7 @@ import { nowaGra, PAUZA } from "../../src/engine/swiat";
 import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika } from "../../src/engine/meczNaZywo";
 import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
 import { wczytajDaneGry } from "../../src/ui/zapis";
+import "../../src/ui/three/debugSilnika"; // audyt mikserów (aktywny tylko przy window.__silnikAudyt — tryb --skoki)
 import * as THREE from "three";
 import { zrodloProbneFP } from "./zrodloProbneFP";
 import type { ProfilSceny } from "../../src/ui/mecz3d/dyscyplinaSceny";
@@ -47,7 +48,7 @@ sledzZawodnika(m, ster, "zawodnik", true);
 (window as any).__mecz = { s, m };
 createRoot(document.getElementById("root")!).render(
   <div style={{ position: "absolute", inset: 0 }}>
-    <MeczGrany3D s={s} m={m} sterowany={ster} widzowie={q.get("widzowie") ? +q.get("widzowie")! : undefined} noc={q.get("noc") === "1" ? true : q.get("noc") === "auto" ? undefined : false} godz={q.get("godz") ?? undefined} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")} aiSesji6={q.get("ai6") !== "0"} regulatorStaly={q.get("staly") === "1"} czasNaKlatke={() => (window as any).__klatka ?? 0.05}
+    <MeczGrany3D s={s} m={m} sterowany={ster} pogoda={(q.get("pogoda") as any) ?? undefined} data={q.get("data") ? new Date(q.get("data")!) : undefined} widzowie={q.get("widzowie") ? +q.get("widzowie")! : undefined} noc={q.get("noc") === "1" ? true : q.get("noc") === "auto" ? undefined : false} godz={q.get("godz") ?? undefined} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")} aiSesji6={q.get("ai6") !== "0"} regulatorStaly={q.get("staly") === "1"} czasNaKlatke={() => (window as any).__klatka ?? 0.05}
       onGotowe={(u) => { (window as any).__rdzen = u; }} />
   </div>,
 );
