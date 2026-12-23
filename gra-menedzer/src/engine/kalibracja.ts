@@ -117,9 +117,10 @@ export const KALIBRACJA: KalibracjaSilnika = {
     czerwonaNaMinute: 0.0003,
     ostroznoscPoZoltej: 0.15, // 2.1.19: mniej drugich żółtych (było 0,25 → ~0,28 drugich żółtych na mecz Ekstraklasy)
   },
-  // MODEL (2.1.19): mecz gracza w tle modelem na żywo strzelał +0,19…+0,33 gola i tracił −0,02…−0,15 względem meczu symulowanego
-  // (taktyka gracza działa w akcjach meczu na żywo i w mnożnikach) — wyrównanie do rozkładu meczu symulowanego.
-  asystentNaZywo: { swoje: 0.845, rywal: 1.06 },
+  // 2.1.19 (pomiar 2 × 2274 meczów Ekstraklasy, te same pary): po poprawce zgrania w meczu symulowanym (bieżący mecz nie liczy się
+  // do znajomości formacji przed meczem) drużyna gracza w tle względem tej samej drużyny AI: −0,03 strzelonych, −0,06 straconych
+  // (w granicach szumu, cel ≤ 0,07); laboratorium sezonu: symulowany 2,73 / na żywo 2,76 gola — bez korekty.
+  asystentNaZywo: { swoje: 1, rywal: 1 },
   urazy: {
     meczBaza: 0.18,
     naZywoNaMinute: 0.0016,

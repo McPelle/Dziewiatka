@@ -700,13 +700,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // „zmiana na czas” w doliczonym czasie — silniejsza drużyna broni wyniku
     if (!slabsi && sloty > 0 && szansa(0.35)) { const z = polowi().filter((x) => x.poz === "NAP" || x.poz === "POM")[0]; if (z) wejdzie(z.id, losInt(88, 90), "czas"); }
     // Znajomość ustawienia (C3): klub gracza „oswaja" formację z każdym meczem w niej rozegranym.
-    if (d.klubId === s.mojKlub) {
-      const kl = s.kluby[d.klubId];
-      if (kl) { const kz = kluczZnajomosci(s, d.formacja); kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[kz] = (kl.znajomoscFormacji[kz] ?? 0) + 1; }
-    }
+    // 2.1.19: zaliczane PO policzeniu siły (znajomoscPo niżej) — bieżący mecz nie może obniżać własnego zgrania (jak na żywo: meczZeScenariusza)
+    if (d.klubId === s.mojKlub) znajomoscPo.push(d.formacja);
     return { linia, naBoisku };
   };
 
+  const znajomoscPo: string[] = [];
   const pD = przygotuj(dom);
   const pG = przygotuj(gosc);
   // #38 Rezerwowy napomniany w trakcie rozgrzewki / na ławce (Przepisy Gry IFAB, Przepis 12.3) — rzadko; kartka liczy się jak każda inna.
@@ -732,6 +731,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   };
   const sd = sila(dom.sklad, pD.linia, dom.formacja, dom.klubId);
   const sg = sila(gosc.sklad, pG.linia, gosc.formacja, gosc.klubId);
+  for (const f of znajomoscPo) { const kl = s.kluby[s.mojKlub]; if (kl) { const kz = kluczZnajomosci(s, f); kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[kz] = (kl.znajomoscFormacji[kz] ?? 0) + 1; } }
 
   // Sztab: analityk podnosi skuteczność, trener bramkarzy/analityk zmniejszają straty — każdy klub, względem standardu szczebla.
   // engine/rownowaga: sztab KAŻDEGO klubu względem standardu szczebla (wcześniej tylko gracz — darmowa przewaga bez decyzji).

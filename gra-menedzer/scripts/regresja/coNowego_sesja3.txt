@@ -95,3 +95,4 @@ Doliczony czas wynika z przerw w meczu (zmiany, urazy, kartki, VAR, gole) — ta
 W meczach działają kolejne przepisy IFAB: seria karnych po czerwonych kartkach, korzyść z powrotem do faulu, kartki dla trenerów, zagranie ręką, przypadki spalonego, przerwa na schłodzenie w upale, kontrola boiska i osoby z zewnątrz.
 Zawodnik z podejrzeniem wstrząśnienia mózgu pauzuje tak samo w meczu symulowanym, jak w meczu oglądanym.
 Liczba i celność podań zawodników odpowiada prawdziwym meczom ligowym; słabiej podający mylą się częściej.
+Mecz symulowany i mecz na żywo dają Twojej drużynie te same szanse — usunięta ukryta kara zgrania w meczu symulowanym.

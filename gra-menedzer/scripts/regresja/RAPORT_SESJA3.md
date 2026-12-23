@@ -751,3 +751,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** liczba podań w niższych ligach taka sama jak w Ekstraklasie (brak źródła dla niższych lig) — różni się tylko celność
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## (B) — przewaga gracza: przyczyna w meczu symulowanym (zgranie liczone z bieżącym meczem)
+- **Zrobione:** przyczyna różnicy gracz vs AI: zagrajMecz zwiększał znajomoscFormacji klubu gracza w przygotuj() przed sila() — przy pustej mapie znajomość spadała z domyślnych 12 do 1 → chemia 0,971 (−2,8% ataku i obrony tylko drużyny gracza; na żywo znajomość rośnie dopiero w meczZeScenariusza); poprawka: znajomoscPo po sd/sg; pomiar 2 × 2274 meczów Ekstraklasy (te same pary): symulowany gracz − AI 0,01:0,00, tło na żywo −0,03:−0,06; laboratorium sezonu: symulowany 2,73 / na żywo 2,76 gola; asystentNaZywo {1; 1}; parytet 100: kryterium względne (gracz − ta sama drużyna AI w każdym silniku)
+- **Źródło:** pomiar własny; normy laboratorium (Ekstraklasa 2018–2025)
+- **Model gry:** —
+- **Ryzyka:** mecz oglądany przy auto-dograniu bez zmian gracza: −0,17 straconych (drużyna bez zmian gra całym składem do końca) — to skutek braku decyzji, nie podwójnej taktyki; hipotezy wykluczone pomiarem: efektTaktyki gracza, czynnikiModelu, blok/pressing/styl wg charakteru AI, reakcje trenera AI, przeciwGraczowi
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

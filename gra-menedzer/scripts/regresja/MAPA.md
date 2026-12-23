@@ -854,6 +854,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 96 | P5–P18, P21–P22 (port z agent-ifab-2117 b8efb4e9f, 68e3b8554): seria karnych z wyrównaniem wykonawców (10.3), korzyść z powrotem (5.3), kartki sztabu, ręka (12), spalony: bramkarz / celowe zagranie / stały fragment (11), ogłoszenie doliczonego (7.3), przerwa na schłodzenie, urazy głowy, kontrola boiska (1), osoba z zewnątrz i wejście bez zgody (3.9), numer przepisu przy wpisach; profil i skład obsady sędziowskiej — oba silniki, na moim ziarnie meczu | `parytet-trybow (74)` [łańcuch] |
 | 97 | P17 / Przepis 12.3 i P15 (port z agent-ifab-2117 4b7ae724e): w meczu symulowanym druga żółta za napomnienie proceduralne = czerwona, wykluczony nie dostaje kartki; podejrzenie wstrząśnienia = prawdziwy uraz 7–15 dni (jak na żywo), doliczony bez podwójnego liczenia | `parytet-trybow (74)` [łańcuch] |
 | 98 | Podania w statystykach zawodników: tor akcji + rozegranie z posiadania (statystykiMeczu.ROZEGRANIE, MODEL) — Ekstraklasa ok. 820 podań na mecz przy celności ok. 81% (wzorzec sesji 4: 814 ± 160, 80,3 ± 5%) | `parytet-trybow (100)` [łańcuch] |
+| 99 | Mecz symulowany: znajomość formacji klubu gracza zaliczana PO policzeniu siły (jak na żywo) — bieżący mecz nie obniża już własnego zgrania (−2,8% siły); kalibracja.asystentNaZywo {1; 1} (bez korekty) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

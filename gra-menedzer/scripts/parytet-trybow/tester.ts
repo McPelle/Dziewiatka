@@ -3700,18 +3700,31 @@ async function sekcja100HalaSesja3() {
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
     const ME = await import("../../src/engine/mecz"), HT = await import("../../src/engine/silnikSymulacja"), LT = await import("../../src/engine/statystykiLigowe/typy");
     ustawZiarno(4747); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = s0.ligi[3]; const N = 300;
-    const A = [0, 0], B = [0, 0]; let zmiany = 0, staty = 0;
+    const A = [0, 0], B = [0, 0], AA = [0, 0], BA = [0, 0]; let zmiany = 0, staty = 0; const inny = s0.ligi[8].kluby[0];
     for (let i = 0; i < N; i++) { const moj = L.kluby[i % L.kluby.length], ryw = L.kluby[(i + 1 + Math.floor(i / L.kluby.length)) % L.kluby.length]; if (moj === ryw) continue;
       const dom = i % 2 === 0, [d, g] = dom ? [moj, ryw] : [ryw, moj]; const sA = JSON.parse(JSON.stringify(s0)); sA.mojKlub = moj; const sB = JSON.parse(JSON.stringify(sA));
       const dr = (s: any, k: string) => ({ klubId: k, sklad: ME.autoSklad(s, k, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
       ustawZiarno(6000 + i); const wa = cisza(() => ME.zagrajMecz(sA, dr(sA, d), dr(sA, g), true, { domAtut: 1.1, mojaStrona: dom ? "dom" : "gosc" }));
       ustawZiarno(6000 + i); const wb = cisza(() => HT.meczGraczaModelemNaZywo(sB, dr(sB, d), dr(sB, g), { domAtut: 1.1 }))!;
       A[0] += dom ? wa.gd : wa.gg; A[1] += dom ? wa.gg : wa.gd; B[0] += dom ? wb.gd : wb.gg; B[1] += dom ? wb.gg : wb.gd;
+      { const sC = JSON.parse(JSON.stringify(s0)); sC.mojKlub = inny; const sD = JSON.parse(JSON.stringify(sC)); // ta sama para jako dwie drużyny AI (każdy silnik osobno)
+        ustawZiarno(6000 + i); const wc = cisza(() => ME.zagrajMecz(sC, dr(sC, d), dr(sC, g), true, { domAtut: 1.1 }));
+        ustawZiarno(6000 + i); const wd = cisza(() => HT.zagrajMeczTla(sD, dr(sD, d), dr(sD, g), { domAtut: 1.1 }));
+        AA[0] += dom ? wc.gd : wc.gg; AA[1] += dom ? wc.gg : wc.gd; if (wd) { BA[0] += dom ? wd.gd : wd.gg; BA[1] += dom ? wd.gg : wd.gd; } }
       if ((wb.zdarzenia ?? []).some((z: any) => z.typ === "zmiana" && z.klubId === moj)) zmiany++;
       if (Object.values(sB.zawodnicy).some((z: any) => z.klubId === moj && (Object.values(z.stL?.r ?? {})[0] as number[] | undefined)?.[LT.LZ.podania] > 0)) staty++; }
     const f = (x: number) => (x / N).toFixed(2);
-    ok(Math.abs(A[0] - B[0]) / N < 0.25 && Math.abs(A[1] - B[1]) / N < 0.25 && zmiany > 0.6 * N && staty > 0.9 * N,
-      `mecz gracza w tle modelem na żywo (III liga, ${N} meczów): strzelone ${f(A[0])} sym. / ${f(B[0])} na żywo, stracone ${f(A[1])} / ${f(B[1])}; zmiany asystenta ${zmiany}/${N}; statystyki zawodników ${staty}/${N}`); }
+    // kryterium względne (2.1.19): drużyna gracza minus ta sama drużyna AI — w każdym silniku; poziom goli obu silników sprawdza laboratorium sezonu
+    const rs = [(A[0] - AA[0]) / N, (A[1] - AA[1]) / N], rl = [(B[0] - BA[0]) / N, (B[1] - BA[1]) / N];
+    ok(Math.abs(rs[0] - rl[0]) < 0.25 && Math.abs(rs[1] - rl[1]) < 0.25 && zmiany > 0.6 * N && staty > 0.9 * N,
+      `mecz gracza w tle modelem na żywo (III liga, ${N} meczów): gracz − ta sama drużyna AI — symulowany ${rs[0].toFixed(2)}:${rs[1].toFixed(2)}, na żywo ${rl[0].toFixed(2)}:${rl[1].toFixed(2)} (strzelone:stracone); zmiany asystenta ${zmiany}/${N}; statystyki zawodników ${staty}/${N}`); }
+  { // decyzja gracza 23.12 (WSPOLNE_ZASADY): kluby ze sponsorem w nazwie — pełna oficjalna nazwa i prawdziwy herb klubu (Futsal Ekstraklasa 2026/27)
+    const KL = await import("../../src/engine/futsalPlaza/kluby2026"); const tx = czytaj("src/data/herbyFutsal.ts");
+    const wpisy = [...tx.matchAll(/^\s*"([^"]+)": require\("\.\.\/\.\.\/(assets\/herby\/futsal\/[^"]+\.png)"\)/gm)].map((m) => [m[1], m[2]] as const);
+    const nazwy = KL.KLUBY_FE_2026.map((k: any) => k.nazwa); const plikiOk = wpisy.every(([, f]) => fs.existsSync(path.join(GRA, f)));
+    const ui = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
+    ok(nazwy.every((n: string) => wpisy.some(([k]) => k === n)) && wpisy.length === nazwy.length && plikiOk && (ui.match(/<HerbFP /g) ?? []).length >= 2 && nazwy.includes("ENEA Red Dragons Pniewy") && nazwy.includes("TEXOM EUROBUS PRZEMYŚL"),
+      `herby Futsal Ekstraklasy: ${wpisy.length}/${nazwy.length} klubów z prawdziwym herbem (futsalekstraklasa.pl), nazwy ze sponsorem jak w tabeli ligi; herb w tabeli i na planszy TV`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
