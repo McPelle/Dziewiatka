@@ -495,12 +495,18 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
       sh.uniforms.uKrz = { value: tk }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
-        .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal);");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
+      // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
+        .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
         .replace("#include <color_fragment>", `#include <color_fragment>
-float ny = abs(vNorW.y);
-if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
+float ny = abs(vNorW.y); float odbicieDach = 0.0;
+if (vRodzaj > 1.5) { // stopnie trybun: beton (krzesełka są osobnymi modelami)
+  diffuseColor.rgb *= 0.78 + texture2D(uBet, vPosW.xz / 4.0).r * 0.36;
+} else if (vRodzaj > 0.5) { // dach: blacha na poszyciu, płatwie gładkie; spód — światło odbite od murawy i trybun
+  if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
+  if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) odbicieDach = 0.32;
+} else if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   float u = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   float krz = texture2D(uKrz, vec2(u / 4.0, vPosW.y / 0.8)).r;
   diffuseColor.rgb *= 0.45 + krz * 1.1;
@@ -509,7 +515,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   diffuseColor.rgb *= 0.7 + texture2D(uBet, vec2(u2 / 6.0, vPosW.y / 6.0)).r * 0.5;
 } else if (ny >= 0.935 && vPosW.y > 5.0) { // dachy trybun — blacha falista (rzut z góry)
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
-}`);
+}`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
     };
     matTryb.customProgramCacheKey = () => "trybuna-krzesla"; matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
@@ -711,12 +717,14 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
       if (mlyn && !o.lekka && n > 12) {
         const pf: number[] = [], ileF = Math.min(28, Math.max(3, Math.round(n * 0.06)));
-        for (let k = 0; k < ileF; k++) { const b = Math.floor(r() * n); pf.push(baza[b * 3] + (r() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
         let yMin = Infinity; for (let i = 0; i < n; i++) yMin = Math.min(yMin, baza[i * 3 + 1]);
+        // drzewca od drugiego rzędu: płachta (0,8 m) z pierwszego rzędu powiewała nad pasem bezpieczeństwa (audyt 3D, przenikanie)
+        for (let k = 0; k < ileF; k++) { let b = Math.floor(r() * n); for (let p = 0; p < 8 && baza[b * 3 + 1] < yMin + 0.3; p++) b = Math.floor(r() * n);
+          if (baza[b * 3 + 1] < yMin + 0.3) continue; pf.push(baza[b * 3] + (r() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
         const rzad = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3 + 1] < yMin + 0.3).sort((a, b) => Math.abs(baza[a * 3 + 2]) - Math.abs(baza[b * 3 + 2])); // od środka trybuny
         const pp: number[] = [], ob: number[] = [], zajete: number[] = [];
         for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zajete.some((q) => Math.abs(q - zz) < 3.4) || ob.length >= 6) continue; zajete.push(zz); const kier = Math.sign(-baza[i * 3]) || 1; pp.push(-kier * Math.max(Math.abs(baza[i * 3] + kier * 0.85), DL / 2 + PAS_ZA_BRAMKA + 0.05), baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
-        for (const rk of [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) }), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
+        for (const rk of [...(pf.length ? [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) })] : []), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
           const im2 = rk.obiekt, nn = im2.count;
           if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; }; // trybuna przy kamerze schowana
           grupa.add(im2); rekwizyty.push(rk);

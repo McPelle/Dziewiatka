@@ -29,20 +29,30 @@ const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split("
 const POZIOM = process.argv.includes("--poziom");
 // --murawa=etykieta: kamera główna, przy bramce i z bliska (punkt karny), 1600×734 → murawa_<id>_<ujęcie>_<etykieta>.jpg
 const MURAWA = process.argv.find((a) => a.startsWith("--murawa="))?.slice(9);
+// --trybuny=etykieta: trybuny z kamery głównej, szeroko, z boiska, z bliska i spód dachu → trybuny_<id>_<ujęcie>_<etykieta>.jpg
+const TRYBUNY = process.argv.find((a) => a.startsWith("--trybuny="))?.slice(10);
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let zle = 0;
 for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
-  const ctx = await b.newContext({ viewport: { width: 1600, height: POZIOM || MURAWA ? 734 : 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 1600, height: POZIOM || MURAWA || TRYBUNY ? 734 : 800 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
   await p.goto("file://" + H + "/index.html#" + new URLSearchParams(par).toString());
   try { await p.waitForFunction(() => window.__dzScena3D || window.__dzAwaria3D, null, { timeout: 180000 }); } catch { bledy.push("brak sceny"); }
   if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
   await p.waitForTimeout(4000);
-  if (MURAWA) {
-    for (const u of ["tv", "przyBramce", "murawa"]) {
+  if (MURAWA || TRYBUNY) {
+    for (const u of MURAWA ? ["tv", "przyBramce", "murawa"] : ["tv", "szeroko", "trybuna", "trybunaBlisko", "dach"]) {
       await p.evaluate((u) => window.__dzKameraMeczu(u), u); await p.waitForTimeout(1500);
-      const png = path.join(H, `${id}_${u}.png`), jpg = path.join(WY, `murawa_${id}_${u}_${MURAWA}.jpg`); await p.screenshot({ path: png });
-      execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=90, optimize=True)", png, jpg]); console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB`);
+      const png = path.join(H, `${id}_${u}.png`), jpg = path.join(WY, MURAWA ? `murawa_${id}_${u}_${MURAWA}.jpg` : `trybuny_${id}_${u}_${TRYBUNY}.jpg`); await p.screenshot({ path: png });
+      execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=90, optimize=True)", png, jpg]); const inf = await p.evaluate(() => { const r = window.__dzScena3D.renderer; return r.info.render; });
+      if (process.env.ROZKLAD) console.log("bez krzesełek:", await p.evaluate(() => { const { scena, renderer, cam } = window.__dzScena3D, g = []; scena.traverse((o) => { if (o.name.startsWith("trybuna:krzesla")) g.push(o); });
+        g.forEach((o) => (o.visible = false)); renderer.render(scena, cam); const n = renderer.info.render.triangles; g.forEach((o) => (o.visible = true)); return n; }));
+      if (process.env.ROZKLAD) console.log("LOD:", JSON.stringify(await p.evaluate(() => { const { scena, cam } = window.__dzScena3D, o = {}; 
+        scena.traverse((l) => { if (!l.isLOD) return; const i = l.getCurrentLevel(); const m = l.levels[i].object; const k = l.parent.name + ":L" + i; o[k] = (o[k] || 0) + m.count; }); return o; })));
+      if (process.env.ROZKLAD) console.log(JSON.stringify(await p.evaluate(() => { const o = {}; window.__dzScena3D.scena.traverse((m) => { if (!m.isMesh || !m.visible) return;
+        let v = m; while (v) { if (!v.visible) return; v = v.parent; } const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1);
+        const k = (m.name || m.parent?.name || "?").replace(/:[SNWE](:|$)/, ":#$1"); o[k] = (o[k] || 0) + Math.round(n); }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 14); })));
+      console.log(`${jpg} ${Math.round(fs.statSync(jpg).size / 1024)} KB | trójkąty ${inf.triangles} wywołania ${inf.calls}`);
     }
     if (bledy.length) { console.log(`BŁĘDY: ${bledy.join(" | ")}`); zle++; } await ctx.close(); continue;
   }

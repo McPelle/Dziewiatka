@@ -24,6 +24,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 6 | Roczna aktualizacja świata: zmiany z prawdziwego futbolu tylko ze źródeł, stare zapisy wczytują się bez zmian | `parytet-trybow (215)` [łańcuch] |
 | 7 | Bandy reklamowe w 4K: ostrzejsze reklamy sponsorów, plansze ligi i napis gola na bandach | `parytet-trybow (210)` [łańcuch]; `banery-tv` [wszystkie.sh]; zrzuty `regresja/zrzuty_sesja7/led_*.jpg` |
 | 8 | Herby na grafikach transmisji zawsze same, bez tła | `parytet-trybow (204)` [łańcuch] |
+| 9 | Trybuny: prawdziwe krzesełka 3D, schody między sektorami, wyjścia (vomitoria), poręcze, kratownica pod dachem | `banery-tv` [wszystkie.sh]; pojemność: `stadiony-dane/pojemnosc3d.ts` (uruchamiany ręcznie); zrzuty `regresja/zrzuty_sesja7/trybuny_*.jpg` |
 
 ## Podsumowanie
 

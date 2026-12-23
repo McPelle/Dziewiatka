@@ -110,9 +110,30 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
 
 - **Nic zmyślonego w oprawie (punkt nadrzędny).** Gracz dopuścił też kopiowanie grafiki nadawców. Tego nie zrobiłem: pakiety graficzne i logo nadawców i organizatorów to cudza własność, a WSPOLNE_ZASADY i zlecenie sesji to wykluczają. Do rozstrzygnięcia w głównym wątku. Realia (dane, elementy, kolejność, położenie, barwy rozgrywek) są odwzorowywane.
 
+## Etap 5 (#75): trybuny 4K, krzesełka i dach (23.12)
+- **Krzesełka:** osobne modele 3D (kubełek: siedzisko, oparcie odchylone, boczki, stalowa noga) jako `InstancedMesh` w kolorach sektorów (ten sam wzór co dawniej pasy stopni).
+  - LOD w kawałkach ~30 m (`THREE.LOD`): do 22 m pełny model (~70 trójkątów), do 50 m dwie płaszczyzny, dalej samo oparcie.
+  - Stopnie i podstopnice są teraz betonowe (tekstura betonu z góry w shaderze `matTryb`, atrybut `rodzaj` z `Geo`).
+  - Tryb lekki (telefony): bez krzesełek 3D, stopnie w kolorach sektorów jak dotąd.
+- **Przejścia promieniste** co 28 miejsc, szerokość 1,2 m, ze stopniem pośrednim w każdym rzędzie, poręcz środkowa na słupkach.
+  - Źródło wymiarów: Guide to Safety at Sports Grounds („Green Guide”, SGSA, wyd. 6, 2018): najwyżej 28 miejsc w rzędzie z przejściami po obu stronach, miejsce ≥ 460 mm (zalecane 500), rząd ≥ 700 mm. W grze: miejsce 0,55 m, rząd 0,8 m.
+- **Vomitoria** (dolny poziom ≥ 12 rzędów, co drugi blok): otwór ~2 m z ciemnym wnętrzem, płyta na górze, barierki.
+- **Loże:** szprosy przeszkleń co 2,5 m; poręcz na balustradzie poziomu górnego.
+- **Dach:** kratownice wspornikowe przy każdym słupie (pas górny, dolny i krzyżulce), płatwie co ~4 m. Spód dachu jest jasny (światło odbite od murawy i trybun w shaderze), wcześniej był prawie czarny.
+- **Pojemność:** przejścia i vomitoria zabierają miejsca, więc plan rzędów liczy miejsca bez nich (`miejscPlan`).
+  - Kontrola `scripts/stadiony-dane/pojemnosc3d.ts`: kluby ≥ 3000 miejsc: 666 z 666 w normie ±10% (przed zmianą też 666). Kluby ≥ 150: 4817 z 4939 (przed zmianą 4800).
+- **Koszt** (harness `banery-tv`, Ekstraklasa, renderer.info, trójkąty w klatce): kamera TV 324 tys. przed, 465 tys. po; krzesełka z tego 62 tys. Najbliższe ujęcie z boiska: 335 tys. przed, 379 tys. po.
+- **Zrzuty:** `zrzuty_sesja7/trybuny_<id>_<ujęcie>_{przed,po}.jpg` (ujęcia tv, szeroko, trybuna, trybunaBlisko, dach; 1600×734) i `porownanie_trybuny_ekstraklasa_<ujęcie>.jpg` (przed u góry, po u dołu). W 3. i 4. Lidze klub różni się między przebiegami (losowy świat), więc porównania tylko dla Ekstraklasy.
+- **Murawa:** źródła 4K przywrócone (darń 2048², gleba 1024²) po decyzji gracza, że rozmiar gry nie ogranicza jakości.
+- **Audyt 3D** (`scripts/audyt3d/tester.ts`, pełny i skrót) wykrył dwa przenikania w pasie bezpieczeństwa, oba poprawione:
+  - przejście w wierzchołku narożnika (promień frontu 0,8 m): prosta bryła przecinała łuk; przejścia zaczynają się od promienia 6 m, nakładka 10 cm za krawędzią stopnia;
+  - flaga na drzewcu kibica z pierwszego rzędu młyna powiewała nad pasem (San Siro, wieczór, śnieg). Wyszło po zmianie trybun, bo przesunęło się losowanie młyna; drzewca są teraz losowane od drugiego rzędu.
+- Nie zrobione w tym etapie: ławki rezerwowych z daszkiem, maszty, otoczenie bez brył, trawa z głębią, ekran startowy.
+
 ## Testy
 - Parytet `scripts/parytet-trybow/tester.ts`, sekcje 200, 201, 202, 203, 210, 211, 215. Wszystkie zielone.
 - Pełny przebieg testera parytetu (sekcje 1–77 i 200–215): 1267 sprawdzeń, 0 błędów, EXIT 0. Tester oprawy `scripts/oprawa-tv`: 790 sprawdzeń, 0 błędów. Tester band `scripts/banery-tv`: 1915 sprawdzeń, 0 błędów.
+- Etap 5 (trybuny): pełny przebieg parytetu po zmianie: wszystko zielone poza sekcją 57 (audyt 3D, dwa przenikania opisane wyżej). Po poprawkach sekcja 57 zielona, pełny audyt 3D (142 sceny) bez wykryć. Tester band: 1919 sprawdzeń, 0 błędów (liczba zależy od losowego świata: 1899–1919).
 - `npx tsc --noEmit -p .` bez błędów. `npx esbuild scripts/parytet-trybow/tester.ts` bez błędów.
 
 Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4, i w `zapis.ts`/`swiat.ts`, sesje 1–2: każdy jedna linia, opisany w commicie; prawdziwe emblematy lig — konflikt zgłoszony w punkcie 5, nie rozstrzygnięty samodzielnie).

@@ -66,6 +66,9 @@ function start() {
     else if (r === "srodek") { cam.fov = 18; cam.position.set(0, 22, SZ / 2 + 50); cam.lookAt(0, 1, -SZ / 2 - 3); cam.updateProjectionMatrix(); return; }
     else if (r === "murawa") { cam.fov = 40; cam.position.set(DL / 2 - 13, 1.7, 5); cam.lookAt(DL / 2 - 19, 0, 0); cam.updateProjectionMatrix(); return; } // sesja 7: murawa z bliska (punkt karny)
     else if (r === "przyBramce") { cam.fov = 30; cam.position.set(DL / 2 - 30, 9, SZ / 2 - 6); cam.lookAt(DL / 2, 0.8, 0); cam.updateProjectionMatrix(); return; }
+    else if (r === "trybuna") { cam.fov = 46; cam.position.set(12, 5, 2); cam.lookAt(-12, 9, -SZ / 2 - 14); cam.updateProjectionMatrix(); return; } // sesja 7: trybuna naprzeciw z boiska
+    else if (r === "trybunaBlisko") { cam.fov = 40; cam.position.set(DL / 4, 2.2, -SZ / 2 + 3); cam.lookAt(DL / 4 - 12, 5.5, -SZ / 2 - 14); cam.updateProjectionMatrix(); return; } // krzesełka, schody, barierki
+    else if (r === "dach") { cam.fov = 50; cam.position.set(-8, 3, -SZ / 2 + 8); cam.lookAt(-14, 22, -SZ / 2 - 12); cam.updateProjectionMatrix(); return; } // spód dachu (kratownica)
     else if (r === "tunel") { cam.fov = 50; cam.position.set(-6, 7, SZ / 2 - 22); cam.lookAt(1, 1.5, SZ / 2 - 2); cam.updateProjectionMatrix(); return; }
     else if (r === "zblizenie") { cam.fov = 16; cam.position.set(0, 24, SZ / 2 + 50); cam.lookAt(18, 0, -SZ / 2); cam.updateProjectionMatrix(); return; }
     else cam.position.set(0, 30, SZ / 2 + 52);
