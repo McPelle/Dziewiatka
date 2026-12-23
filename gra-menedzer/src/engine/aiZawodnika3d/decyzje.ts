@@ -22,6 +22,9 @@ const KOSZT_STRZALU = 0.009;
 const OKNO_PRZEJSCIA = 5, PROG_SPRINTU = 35, NACH = 0.04;
 /** Dojście na pozycję przy stałym fragmencie: najwyżej 5 m/s (18 km/h, poniżej progu 19,8 km/h szybkiego biegu) — MODEL. */
 const TEMPO_SFG = 5, TEMPO_SFG_NA_CZAS = 2.5;
+/** Zmęczenie w tempie dojścia: mnożnik ZM_A + ZM_B × kondycja / 100 (MODEL; przegląd 0,8 → −13%, 0,4 → −33%, 0,6 → cel
+ *  Bradley i in. 2009: bieg > 14,4 km/h w ostatnich 15 min o 20–26% niższy niż w pierwszych 15). */
+const ZM_A = 0.6, ZM_B = 1 - ZM_A;
 /** Tempo dojścia bez zadania pilnego: nachylenie 1,5–6 m i 6–15 m (MODEL; kalibracja biegu > 14,4 km/h do Bradley i in. 2009:
  *  średnio 2549 m na zawodnika z pola — przegląd 0,35/0,1 → 3,9 km, 0,3/0,07 → 2,7 km). */
 const T_SR: [number, number] = [0.3, 0.07];
@@ -87,7 +90,9 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     const tempo = (x: Gracz, c: V2, pilne = false) => {
       const dd = odl(x.p, c), vm = vMax(x.z, x.kond);
       if (pilne) return dd < 3 ? Math.min(vm, 3 + dd) : vm;
-      const w = wspPoz.get(x.id) ?? 1;
+      // zmęczenie: tempo dojścia maleje z kondycją (Bradley i in. 2009: bieg > 14,4 km/h w ostatnich 15 min ok. 20–26% niższy niż
+      // w pierwszych 15) — mnożnik ZM_A + ZM_B × kondycja / 100 (MODEL, kalibracja na odgrywaczu sesji 4)
+      const w = (wspPoz.get(x.id) ?? 1) * (ZM_A + ZM_B * zakres(x.kond ?? 100, 0, 100) / 100);
       return w * (dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * T_SR[0] : dd < 15 ? 1.8 + 6 * T_SR[0] + (dd - 6) * T_SR[1] : Math.min(vm * 0.95 / w, 1.8 + 6 * T_SR[0] + 9 * T_SR[1] + (dd - 15) * NACH));
     };
     const mikro = (x: Gracz, c: V2): V2 => { const o = Math.floor(m.t / 2.5); return [c[0] + (h01(`${m.ziarno}|${x.id}|mx|${o}`) - 0.5) * 4, c[1] + (h01(`${m.ziarno}|${x.id}|mz|${o}`) - 0.5) * 4]; };

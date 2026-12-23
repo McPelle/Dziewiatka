@@ -262,3 +262,16 @@ w oknie reakcji (decyzja nie „drga” co tick), z hasza (ziarno, zawodnik, okn
 
 ## Testy
 `npx tsx scripts/parytet-trybow/tester.ts --tylko 190-196`.
+
+## Zmęczenie w tempie biegu (G6-53)
+
+Tempo dojścia bez zadania pilnego mnożone przez `ZM_A + ZM_B × kondycja / 100` (ZM_A = 0,6 — **MODEL**); kondycja z migawki
+(`1 − zmecz` ciała w rdzeniu sesji 4). Sprinty pilne (pressing, pościg, wybieg) zostają bez zmian — maleje tylko vMax rdzenia.
+
+| Bieg > 14,4 km/h, m na zawodnika na 15 min | 0–15 | 15–30 | 30–45 | 45–60 | 60–75 | 75–90 | ostatnie vs pierwsze |
+|---|---|---|---|---|---|---|---|
+| Bradley i in. 2009 (J Sports Sci 27:159, Premier League) | — | — | — | — | — | — | −20% do −26% |
+| 3D przed (bez czynnika) | 609 | 722 | 545 | 656 | 705 | 570 | −6% |
+| 3D po (ZM_A 0,6; 6 meczów, `scripts/mecz3d-ai/pozycje.ts`) | 591 | 684 | 498 | 580 | 601 | 459 | −22% |
+
+Przegląd: ZM_A 0,8 → −13%, 0,4 → −33%, 0,1 → −44%.
