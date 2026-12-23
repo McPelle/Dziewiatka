@@ -35,6 +35,7 @@ Uzupełnienie gracza 23.12 (te same zasady, od A do Z i 1:1 także w hali i na p
 23. AI i fizyka w Web Workerze (płynność na słabych telefonach) — sesja 4.
 24. Stały pomiar wydajności (stats-gl / Spector.js) przy każdym zgłoszeniu — wszyscy.
 25. Dźwięk przestrzenny stadionu (Resonance Audio, Apache-2.0; dźwięki CC0) — sesja 7.
+AUTOMAT (gracz 23.12, na zawsze): każda sesja i agent, który znajdzie kolejne darmowe narzędzie lub sposób, żeby grafika, fizyka, mechanika albo silnik były ładniejsze, lepsze i bardziej żywe — dodaje to SAM, bez pytania gracza ani koordynatora o zgodę (zgłasza tylko jedną linią „dodaję X, bo Y”). Wzorzec zawsze ten sam: filmy Gry B N1–N14, a ponad nimi zapadka jakości. Warunki bez zmian: licencja darmowa/otwarta, nic płatnego, bez logowania, gałąź próbna, N1–N14 klatka po klatce, słaby tier ≥34 fps zmierzone, gorzej = nie wchodzi.
 
 ## NADRZĘDNE: SESJE PRACUJĄ 24/7 — ZERO BEZCZYNNOŚCI (decyzja gracza 23.12, bezterminowo)
 - Every session 2–7 and every agent works non-stop, 24/7. Not a single idle minute, regardless of what the coordinator has handed out.
