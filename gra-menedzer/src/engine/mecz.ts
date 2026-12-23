@@ -1,4 +1,4 @@
-import { lawkaMeczu } from "./meczNaZywo"; // sesja 6 (E): ławka AUTO ta sama w symulacji i na żywo
+import { lawkaMeczu, decydujeGracz } from "./meczNaZywo"; // sesja 6 (E): ławka AUTO ta sama w symulacji i na żywo
 import { sedziaOdsuniety } from "./wydzialGier";
 import { bazaKlubuPrzyWystepie } from "./statyKlubowe";
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
@@ -693,7 +693,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   };
   // Siła: mieszanka 70% wyjściowej XI + 30% składu po zmianach (świeże nogi i lepsza ławka realnie ważą).
   const sila = (sklad: string[], linia: string[], formacja: string, klubId: string) => {
-    const reczne = klubId === s.mojKlub && !!s.taktyka.reczneSloty;
+    const reczne = decydujeGracz(s, klubId) && !!s.taktyka.reczneSloty; // sesja 6 (G6-75): jak w meczu na żywo
     const xi = silaSkladu(s, sklad, formacja, reczne);
     const fin = silaSkladu(s, linia, formacja, reczne);
     const bc = bonusCech(s, linia);

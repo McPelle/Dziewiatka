@@ -5455,6 +5455,13 @@ async function sekcja188Api3D() {
     const mm = cisza(() => MZ.rozpocznijMeczNaZywo(ms0, km, rm, { ziarno: 73 }));
     const pM = r6(HM.sfgLive(ms0, mm, km)), pS = r6(HM.sfgSilnika(HM.taktykaMeczu(ms0, km, rm, mm.dom.naBoisku, mm.gosc.naBoisku).pD));
     const ZN = await import("../../src/engine/taktykaZespolu/znajomosc");
+    // ręczne sloty (edytor boiska) należą do klubu gracza-menedżera — w karierze zawodnika nie działają na klub trenera AI (oba silniki)
+    { const ME = await import("../../src/engine/mecz");
+      const graj = (rs: boolean) => { const q = JSON.parse(JSON.stringify(zs)); q.taktyka = { ...q.taktyka, reczneSloty: rs }; ustawZiarno(7474);
+        const dr = (k: string) => ({ klubId: k, sklad: k === kl ? [...ME.autoSklad(q, k, "4-4-2")].reverse() : ME.autoSklad(q, k, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }); // odwrócona kolejność: ręczne sloty zmieniłyby pozycje
+        const w = cisza(() => ME.zagrajMecz(q, dr(kl), dr(ryw), true, { domAtut: 1.1 })); ustawZiarno(7474);
+        const m2 = cisza(() => MZ.rozpocznijMeczNaZywo(q, kl, ryw, { ziarno: 74 })); cisza(() => MZ.dograjDoKonca(q, m2)); return `${r6(w)}|${m2.gd}:${m2.gg}`; };
+      ok(graj(true) === graj(false), "kariera zawodnika: ręczne sloty gracza nie zmieniają klubu trenera AI — mecz symulowany i na żywo (decydujeGracz, G6-75)"); }
     ok(ZN.kluczKlubu(zs, kl) === ZN.kluczAI(zs, kl), "kariera zawodnika: zgranie instrukcji klubu zawodnika z planu trenera AI (kluczKlubu = kluczAI, G6-75)");
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
