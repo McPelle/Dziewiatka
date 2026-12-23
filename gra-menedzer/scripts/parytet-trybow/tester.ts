@@ -3543,6 +3543,8 @@ async function sekcja2120Osoby4k() {
         "stan meczu 4K: pot koszulki (mostek, kręgosłup, pachy), brud, błoto i mokry strój także w WebGPU; deszcz moczy skórę — WebGL i WebGPU"); }
     ok(!/: W = materialColor;/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /const c0: W = vec4\(materialColor\);/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "porty TSL postaci: kolor materiału jako vec4(materialColor) — getry z gałęzią select (skóra spod getra 4K) budują się w WebGPU");
+    ok(/r\.wSkan = \(r\.wSkan \?\? 0\) \+/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /\(rig\?\.wSkan \?\? 0\) > 0\.3\) cel = null/.test(czytaj("src/ui/three/twarzMeczu/twarzZywa.ts")),
+      "postać żywa: skanowanie boiska (spojrzenie przez ramię co kilka s, z DNA; oczy z głową) — tylko obraz, ten sam rig w obu trybach");
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
