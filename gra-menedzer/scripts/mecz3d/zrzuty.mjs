@@ -85,8 +85,11 @@ if (process.argv.includes("--wydajnosc")) {
 }
 // --powtorka: mecz do pierwszego gola (przyspieszony), potem klatki powtórki (zza bramki i z boku) — arkusz
 if (process.argv.includes("--powtorka")) {
-  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17, { width: 800, height: 367 });
   await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0.3; });
+  // zbliżenie po golu (reżyser: rez.wymus("zblizenie")) — osobny zrzut do porównania z Gra B (zbliżenia N2/N4)
+  await p.waitForFunction(() => window.__rdzen.rezyser.teraz?.rodzaj === "zblizenie", null, { timeout: 1500000, polling: 100 });
+  await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(1200); await zapisz(p, "zblizenie_po_golu"); await p.evaluate(() => { window.__klatka = 0.3; });
   await p.waitForFunction(() => !!window.__rdzen.narz.powtorka, null, { timeout: 1500000, polling: 200 });
   await p.evaluate(() => { window.__klatka = 1 / 30; });
   const kl = [];
@@ -155,7 +158,7 @@ if (process.argv.includes("--w")) {
   // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
   const NOC = process.argv.includes("--noc"), sfx = NOC ? "_noc" : "";
   // noc: z kibicami (misa stadionu nocą — Gra B N4); dzień: bez tłumu (tłum — sesja 5)
-  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "&widzowie=0") + (process.argv.includes("--ai-rdzen") ? "&ai6=0" : ""), UA17, { width: 800, height: 367 });
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.argv.includes("--ai-rdzen") ? "&ai6=0" : ""), UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska" + sfx);
   await p.evaluate(() => { window.__klatka = 0.25; });
   // W2: chwila strzału w prawdziwym ataku, kamera główna

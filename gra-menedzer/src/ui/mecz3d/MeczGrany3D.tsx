@@ -461,9 +461,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       };
       // shadery przed pierwszą klatką: compileAsync (KHR_parallel_shader_compile — kompilacja poza wątkiem głównym, gdzie przeglądarka
       // to wspiera); bez tego pierwsza klatka była najdłuższym zadaniem (pomiar sesji 7: 3,5 s na słabym Androidzie)
+      for (const id of od.sedziowie.keys()) if (!sedziowie3d.has(id)) dodajSedziego(id); // sędziowie przed kompilacją (nie w 1. klatce gry)
       faza("sedziowie"); await porcja(); if (anul) return;
       kamera.position.set(0, 30, 80); kamera.lookAt(0, 0, 0); kamera.updateMatrixWorld();
+      // poziomy LOD 1/2 postaci są ukryte (compile pomija niewidoczne) — na czas kompilacji widoczne wszystkie, inaczej pierwsze
+      // przełączenie LOD w grze kompilowało shadery w klatce (długie zadanie 0,5–1 s na słabym profilu)
+      const lodWidoczne: THREE.Object3D[] = []; for (const mp of [postacie, sedziowie3d]) for (const p of mp.values()) p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh && (x.userData.lod === 1 || x.userData.lod === 2) && !x.visible) { x.visible = true; lodWidoczne.push(x); } });
       try { const ca = (u.renderer as unknown as { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }).compileAsync; if (ca) await ca.call(u.renderer, scena, kamera); } catch { /* starszy renderer: kompilacja przy pierwszej klatce */ }
+      for (const x of lodWidoczne) x.visible = false;
       if (anul) return; faza("shadery"); await porcja(); if (anul) return;
       raf = requestAnimationFrame(petla);
       { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;

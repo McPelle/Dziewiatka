@@ -295,3 +295,26 @@ Regresja `wszystkie.sh -j 2` (81 testerów) po przełączeniu: 78 zielonych; `do
 osobno zielony (niestabilny przy -j); `latka203` (G: świeżość zawodnika 58,1% vs 75,6% kolegów) i `puchary/tester_miejsc`
 (lista dostępu 2027/28 dla 12. miejsca) — czerwone od scalenia claude/sesja6-taktyka 174f567c7 (sprawdzone na 5d4f8eefb: zielone);
 `latka203` B1 (0/8 meczów kariery zawodnika) — czerwony już przed dzisiejszymi zmianami. Zgłoszone sesji głównej.
+
+## Zwrot 1 przełączenia na MeczGrany3D — poprawki (23.12)
+
+Scalone: claude/zrodla-gry 857f8b93 (2.1.17), e4322c6fe (sesja 6, świeżość), b2a1b377d (sesja 7: darń i ubiór stadionu),
+58039833 (sesja 5: LOD postaci). Pełna gałąź sesji 2 ma konflikty w silniku (mecz.ts, meczNaZywo.ts, sezon.ts), więc do sesji
+głównej. Z sesji 2 skopiowane bez zmian `magazyn/planer.ts` i `magazyn/zapisMeczuKrok.ts` (z 1bb5f529c).
+
+| punkt | stan | liczby / zrzut |
+|---|---|---|
+| 1 tłum nocą (bloki) | ✓ | `mecz3d/tlumTV.ts`: daleki tłum zlewa się w ton sektora, rzędy domknięte, nocą jasność ×0,5; `B_zwrot1_bylo_jest.jpg` |
+| 2 noc / dzień jak N4 / N1 | ✓ | dzień: ekspozycja 0,72, nasycenie 1,02 → L 0,511 / nasycenie 0,682 (N1 ~0,50 / 0,69); noc: ekspozycja 0,5 → ~0,51–0,53 / ~0,66 (N4 0,51 / 0,68) |
+| 3 trawa sesji 7 | ✓ / pasy | darń a1498d384 podpięta; kontrast pasów 4,8–5,2% (N1 8,7–11%), więc sesja 7 podnosi połysk pasów (zgłoszone) |
+| 4 słabe telefony | ✓ CPU / ? GPU | CPU ×4 (jak bramka scen), szczebel „niska”: CPU klatki 26–29 ms → 35–38 kl./s; GPU to SwiftShader (rAF niemiarodajny) |
+| 4 GRAJ → 1. klatka | ✓ | 724 ms (Android SM-A135F, CPU ×4); scena budowana za ekranem przedmeczowym, porcje (planer), compileAsync, LOD-y i sędziowie przed kompilacją |
+| 4 długie zadania | ✗ częściowo | po GRAJ 392 ms (było 545); w trakcie ukrytej budowy do 4,9 s (kompilacja shaderów na SwiftShaderze, bez KHR_parallel_shader_compile) |
+| 5 LOD sesji 5 | ✓ | wg wysokości postaci w px bufora, histereza 15%, progi wg szczebla; wywołania rysowania na słabych 106–112 (cel ~120) |
+| 6 haki | ✓ | SFG/Przepis 13: 0/14 wolnych z rywalem < 9,15 m (było 4/14, laboratorium sfg.ts); DLUGIE_BRAMKARZA usunięte; dfksaf (futsal, fauleAkum); siatki + migawka sceny w onGotowe; wstrzymajRender; ubiór stadionu; klipy wolaPilke, asystentWrzut L/P, futsalPiatyFaul L/P, futsalFaulPoKorzysci L/P |
+| 7 PowtorkaSkrotu3D | ✓ | nowa scena (`powtorkaAkcji`), stara tylko zapasem |
+
+Pomiar: `node scripts/mecz3d/zrzuty.mjs --wydajnosc` (B_wydajnosc.json), `DLAW=4 ANDROID=1 node scripts/mecz3d/test_mecz_na_zywo.mjs`,
+`node scripts/mecz3d/zrzuty.mjs --kalibracja [--noc]` + `python3 -I scripts/mecz3d/kontrast_murawy.py`.
+Luki: puste krzesełka trybun (wzór krzesełek sesji 7) z bliska tworzą kanciaste białe pola (zbliżenie, powtórka); LOD 1/2 traci
+wzór koszulki z tekstury drużyny (sesja 5, znane ograniczenie); prawdziwy GPU Mali/A12 niezmierzony.

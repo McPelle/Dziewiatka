@@ -26,13 +26,24 @@ const typy = { ".html": "text/html", ".js": "text/javascript", ".png": "image/pn
 const srv = http.createServer((q, r) => { const p = path.join(H, decodeURIComponent(q.url.split("?")[0].split("#")[0])); const f = fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(H, "index.html"); r.writeHead(200, { "content-type": typy[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/index.html`;
 const pw = playwright(); const b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
-const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const UA = process.env.ANDROID ? "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36" : "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 1, userAgent: UA, hasTouch: true }); const p = await c.newPage();
 if (process.env.STARA) await p.addInitScript(() => { localStorage.setItem("dz_scena_meczu", "stara"); });
 if (process.env.NOC) await p.addInitScript(() => { localStorage.setItem("dz_zrzuty_warunki", JSON.stringify({ pogoda: "slonce", noc: true })); });
 const bl = []; p.on("pageerror", (e) => bl.push(String(e).slice(0, 300))); p.on("console", (m) => { if (m.type() === "error") bl.push(m.text().slice(0, 300)); });
-await p.goto(URL0); await p.waitForTimeout(15000);
-await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click(); await p.waitForTimeout(3000);
+await p.addInitScript(() => { window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push([Math.round(performance.now()), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
+// DLAW=4: dławienie CPU jak telefon (bramka scen); ODPRAWA_MS: ile gracz siedzi na ekranie przedmeczowym przed GRAJ
+if (process.env.DLAW) { const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: +process.env.DLAW }); }
+await p.goto(URL0); await p.waitForTimeout(+(process.env.ODPRAWA_MS || 15000));
+console.log("przed GRAJ: scena zbudowana za kurtyną:", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
+const tGraj = await p.evaluate(() => performance.now());
+await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click();
+// od GRAJ do pierwszej widocznej klatki nowej sceny: kurtyna zdjęta, kontener widoczny, 2 klatki rAF
+const poGraj = await p.evaluate(async (t0) => { const jest = () => !!window.__startSceny?.pierwszaKlatka && !document.querySelector('[data-testid="kurtyna-meczu"]') && [...document.querySelectorAll("canvas")].some((c) => { let e = c; while (e) { if (getComputedStyle(e).opacity === "0") return false; e = e.parentElement; } const r = c.getBoundingClientRect(); return r.width * r.height > 200 * 150; });
+  for (;;) { if (jest()) { await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); return Math.round(performance.now() - t0); } await new Promise((ok) => setTimeout(ok, 20)); } }, tGraj);
+const dl = await p.evaluate((t0) => window.__dlugie, tGraj);
+console.log(`GRAJ → pierwsza klatka nowej sceny: ${poGraj} ms; długie zadania po GRAJ: ${JSON.stringify(dl.filter(([t]) => t >= tGraj).map(([, d]) => d))}; przed GRAJ maks: ${Math.max(0, ...dl.filter(([t]) => t < tGraj).map(([, d]) => d))} ms`);
+await p.waitForTimeout(3000);
 await p.screenshot({ path: (process.env.TMPDIR || "/tmp") + "/nz1.jpg", type: "jpeg", quality: 70 });
 for (let i = 0; i < 30; i++) { const n = p.getByRole("button", { name: "Następna plansza" }); if (!(await n.count())) break; await n.first().click({ force: true }); await p.waitForTimeout(700); }
 const st = p.locator('[data-testid="start-meczu"]'); console.log("start widoczny:", await st.count());
