@@ -9,8 +9,8 @@ import fs from "node:fs"; import path from "node:path"; import os from "node:os"
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
-const TMP = process.env.TWARZE_MECZ_TMP || (fs.existsSync(SCR) ? path.join(SCR, "twarze_mecz") : path.join(os.tmpdir(), "twarze_mecz"));
+// katalog roboczy: TWARZE_MECZ_TMP albo ZRZUTY_DIR/twarze_mecz, domyślnie scripts/regresja/robocze (poza repo — .gitignore)
+const TMP = process.env.TWARZE_MECZ_TMP || path.join(process.env.ZRZUTY_DIR || path.join(GRA, "scripts/regresja/robocze"), "twarze_mecz"); void os;
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const WARIANTY = arg("--warianty", "przed,po").split(",");
 const PRZED_SRC = path.resolve(arg("--przed-src", path.join(TMP, "przed_src")));
