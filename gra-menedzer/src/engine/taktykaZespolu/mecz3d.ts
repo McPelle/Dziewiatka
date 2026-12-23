@@ -205,7 +205,13 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       strefa.forEach((id, i) => ustaw(id, { x: pk.poleBramkowe.glebokosc, y: srodek + (i - (strefa.length - 1) / 2) * 4 }, "strefa"));
       if (o.slupekBliski) ustaw(o.slupekBliski, { x: 0.5, y: srodek + gora * (pk.bramka.szer / 2 - 0.3) }, "slupek");
       if (o.slupekDaleki) ustaw(o.slupekDaleki, { x: 0.5, y: srodek - gora * (pk.bramka.szer / 2 - 0.3) }, "slupek");
-      if (o.naKontre) ustaw(o.naKontre, { x: B.dl * 0.5 + 2, y: srodek }, "kontra");
+      // G6-45: kto zostaje wysoko na kontrę — wg nastawienia: autobus / obronne nikt (wszyscy w polu karnym), zrównoważone jeden,
+      // ofensywne dwóch (drugi: najlepszy wolny napastnik / skrzydłowy, bliżej linii bocznej po drugiej stronie) — MODEL
+      const ileKontra = q.nastawienie === "autobus" || q.nastawienie === "obronne" ? 0 : q.nastawienie === "ofensywne" ? 2 : 1;
+      if (o.naKontre && ileKontra >= 1) ustaw(o.naKontre, { x: B.dl * 0.5 + 2, y: srodek }, "kontra");
+      else if (o.naKontre) ustaw(o.naKontre, { x: pk.poleKarne.glebokosc - 2, y: srodek - gora * 8 }, "strefa");
+      if (ileKontra >= 2) { const drugi = zaw.filter((z) => z.slot !== "BR" && z.id !== o.naKontre && z.zadanie !== "slupek" && ["NAP", "DN", "LS", "PS"].includes(z.slot)).sort((a, b) => (xi.find((x) => x.id === b.id)?.umiej ?? 0) - (xi.find((x) => x.id === a.id)?.umiej ?? 0) || (a.id < b.id ? -1 : 1))[0];
+        if (drugi) ustaw(drugi.id, { x: B.dl * 0.42, y: srodek - gora * 18 }, "kontra"); }
       // krycie indywidualne: najgroźniejsi w powietrzu u rywala (rdzeń 3D dostaje id w `kryje`)
       if (plan.sfg.rozne.obrona !== "strefowe") {
         const groz = [...xiR].filter((z) => z.poz !== "BR").sort((a, b) => (b.wzrost ?? 180) - (a.wzrost ?? 180) || (a.id < b.id ? -1 : 1));

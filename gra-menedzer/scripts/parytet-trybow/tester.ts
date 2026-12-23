@@ -5953,6 +5953,11 @@ async function sekcja194AiSfg() {
     const so = wr.filter((o) => sl.get(o.id) === "SO"), d1ids = new Set(d1.zawodnicy.map((z) => z.id));
     ok(so.length >= 2 && so.every((o) => 52.5 - o.ruch.cel[0] >= 4.5 && 52.5 - o.ruch.cel[0] <= 9.5 && Math.abs(o.ruch.cel[1]) <= 9) && wr.filter((o) => d1ids.has(o.id)).every((o) => Math.hypot(o.ruch.cel[0] - M[0], o.ruch.cel[1] - M[1]) >= 1.99),
       `wrzut rywala przy polu karnym: stoperzy w strefie 5,5–8,5 m przed bramką (${so.length}), wszyscy ≥ 2 m od miejsca wrzutu (Przepis 15.2)`); }
+  // kontra po rożnym rywala (G6-45): ilu zostaje wysoko — wg nastawienia
+  { const T3b = await import("../../src/engine/taktykaZespolu/mecz3d"); const ids0 = x.m.druzyny[1].zawodnicy.map((z) => z.id);
+    const ile = (n: "autobus" | "zrownowazone" | "ofensywne") => T3b.intencjaTaktyczna3D(m, { klubId: x.m.druzyny[1].klubId, rywalId: x.m.druzyny[0].klubId, naBoisku: ids0, naBoiskuRywala: x.m.druzyny[0].zawodnicy.map((z) => z.id), formacja: x.m.druzyny[1].formacja, nastawienie: n, pilka: { x: 0, y: 0 }, faza: "sfg", sfg: { rodzaj: "rozny", atakujemy: false, miejsce: { x: 0, y: 0 } } }).zawodnicy.filter((z) => z.zadanie === "kontra").length;
+    const [a0, a1, a2] = [ile("autobus"), ile("zrownowazone"), ile("ofensywne")];
+    ok(a0 === 0 && a1 === 1 && a2 === 2, `rożny rywala: na kontrę zostaje autobus ${a0} / zrównoważone ${a1} / ofensywne ${a2}`); }
   // rzut od bramki (Przepis 16): przeciwnicy poza polem karnym; wariant krótki / długi z instrukcji „wznowienie” (T3 — API taktyki)
   const T3 = await import("../../src/engine/taktykaZespolu/mecz3d");
   const rb = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "rzutOdBramki", sd: 0, miejsce: MD.zDruzyny([5.5, 30], 1, 105, 68) } });

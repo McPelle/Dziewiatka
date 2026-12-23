@@ -168,3 +168,13 @@ Wrzut rywala bliżej niż 30 m od naszej bramki ustawia obronę strefowo, jak pr
 Miejsca to MODEL. Parytet 194.
 
 **Luka (G6-43):** rzut wolny pośredni w polu karnym bliżej niż 9,15 m od bramki. Przepis 13.2 pozwala wtedy obrońcom stać na linii bramkowej między słupkami. Wymaga rozróżnienia wolnego pośredniego w migawce (`PrzepisMigawki.posredni`) — do sesji 1 i 4.
+
+
+## Kontra po rożnym rywala (G6-45)
+
+Kto zostaje wysoko przy rożnym rywala, zależy od nastawienia:
+- autobus / obronne: nikt — zawodnik „na kontrę” z obsady wraca na skraj pola karnego;
+- zrównoważone: jeden przy linii środkowej (jak dotąd);
+- ofensywne: dwóch — drugi to najlepszy wolny napastnik albo skrzydłowy (42% długości, bliżej linii bocznej po drugiej stronie).
+
+Liczby to MODEL. Parytet 194.
