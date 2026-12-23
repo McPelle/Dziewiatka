@@ -3275,9 +3275,11 @@ async function sekcja74PrzepisyIfab() {
     const f2 = (k: string) => sr(D[k] ?? []).toFixed(2), roz = (a: string, b: string) => Math.abs(sr(D[a]) - sr(D[b]));
     ok([0, 4].every((li) => roz(`${li}d1S`, `${li}d1L`) <= 0.8 && roz(`${li}d2S`, `${li}d2L`) <= 1.0 && roz(`${li}zmS`, `${li}zmL`) <= 1.5),
       `doliczony z tych samych zdarzeń (zmiany, urazy, kartki, VAR, przepisy 2026/27): Ekstraklasa I/II poł. ${f2("0d1S")}/${f2("0d1L")} i ${f2("0d2S")}/${f2("0d2L")} min, IV liga ${f2("4d1S")}/${f2("4d1L")} i ${f2("4d2S")}/${f2("4d2L")} (symulowany/na żywo); zmiany ${f2("0zmS")}/${f2("0zmL")}, ${f2("4zmS")}/${f2("4zmL")}`);
-    // P52 (trzy ścieżki: szybki model tła / mecz symulowany / tło na żywo) — wynik pomiaru tylko do raportu: w niższych ligach różnice
-    // żółtych i zwycięstw gospodarzy (IV liga) czekają na decyzję o normach (brak źródłowej normy dla niższych lig) — punkt otwarty 2.1.19
-    console.log(`   (P52, informacyjnie) gole ${f2("0gF")}/${f2("0gS")}/${f2("0gL")} (Ekstr.), ${f2("4gF")}/${f2("4gS")}/${f2("4gL")} (IV l.); czerwone ${f2("0cF")}/${f2("0cS")}/${f2("0cL")}, ${f2("4cF")}/${f2("4cS")}/${f2("4cL")}; żółte IV l. ${f2("4zS")}/${f2("4zL")}; wygrane gosp. IV l. ${f2("4wF")}/${f2("4wS")}/${f2("4wL")}`);
+    // P52 (trzy ścieżki: szybki model tła / mecz symulowany / tło na żywo) — parytet (decyzja koordynatora 2.1.19: sim = live także bez normy zewnętrznej).
+    // Tolerancje ≈ 2σ przy 60 meczach; dokładny pomiar w laboratorium (1000/500 meczów, szczeble 1–9): żółte ±4%, wygrane gospodarzy ±0,05 (RAPORT_SESJA3, KONTROLA 111)
+    const wF = sr(D["4wF"]), wS = sr(D["4wS"]), wL = sr(D["4wL"]), zS = sr(D["4zS"]), zL = sr(D["4zL"]);
+    ok(Math.abs(zS - zL) <= 0.2 * zS && Math.max(wF, wS, wL) - Math.min(wF, wS, wL) <= 0.2 && [0, 4].every((li) => roz(`${li}gS`, `${li}gL`) <= 0.75 && roz(`${li}gF`, `${li}gL`) <= 0.75),
+      `P52: tło = mecz gracza — gole ${f2("0gF")}/${f2("0gS")}/${f2("0gL")} (Ekstr.), ${f2("4gF")}/${f2("4gS")}/${f2("4gL")} (IV l.); czerwone ${f2("0cF")}/${f2("0cS")}/${f2("0cL")}, ${f2("4cF")}/${f2("4cS")}/${f2("4cL")}; żółte IV l. ${f2("4zS")}/${f2("4zL")}; wygrane gosp. IV l. ${f2("4wF")}/${f2("4wS")}/${f2("4wL")} (model tła/symulowany/na żywo)`);
     // P114: te same ustawienia taktyczne klubu gracza → ten sam kierunek i podobna siła efektu w meczu symulowanym (MS) i na żywo (MG)
     const lg = s.ligi[0], ja = lg.kluby[5]; s.mojKlub = ja; const tk0 = JSON.parse(JSON.stringify(s.taktyka));
     const T: Record<string, any> = { T0: { formacja: "4-4-2", nastawienie: "zrownowazone", pressing: "sredni", tempo: "normalne" }, T1: { formacja: "4-3-3", nastawienie: "ofensywne", pressing: "wysoki", tempo: "szybkie" }, T2: { formacja: "5-3-2", nastawienie: "obronne", pressing: "niski", tempo: "wolne" } };

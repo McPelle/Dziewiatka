@@ -866,6 +866,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 108 | P109 (port z agent-ifab-2117 92c75a1ef, Przepis 12): decyzje zawodnika wobec sędziego w meczu z oczu zawodnika — symulowanie (napomnienie; VAR odwołuje karnego), okazywanie dezaprobaty (napomnienie), rozmowa kapitana, protest; surowość z profilu sędziego; losowanie z ziarna meczu | `parytet-trybow (100)` [łańcuch] |
 | 109 | P29 (port z agent-ifab-2117 69eaa53d2): fazy gry — kształt z piłką i bez piłki, zachowanie po stracie (efektTaktyki — oba silniki, panel taktyki) | `parytet-trybow (100)` [łańcuch] |
 | 110 | P33 (port z agent-ifab-2117 83bc17848): plan trenera AI na rywala (forma, styl, dom/wyjazd) — jedno nastawienie AI dla ligi, meczu na żywo, tła i pucharu (karuzelaTrenerska/planMeczu) | `parytet-trybow (100)` [łańcuch] |
+| 111 | P52: żółte kartki na żywo dopasowane do meczu symulowanego (I liga, IV liga, klasa A, klasa B); test P52 w sekcji 74 zamiast informacyjnego [łańcuch: kalibracja.kartkiNaZywo.zolteSzczebla → meczNaZywo] | `parytet-trybow (74)` [łańcuch] |
 
 ## 2.1.18
 

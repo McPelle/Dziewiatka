@@ -113,7 +113,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {
-    zolteSzczebla: [1.17, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,42 → ~4,8)
+    zolteSzczebla: [1.17, 1.3, 1.32, 1.25, 1.07, 1.18, 1.02, 1.0, 0.98], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,42 → ~4,8). P52 (2.1.19): szczeble 2/5/7/8 dopasowane do meczu symulowanego (laboratorium 1000/500 meczów; parytet, bez normy zewnętrznej dla niższych lig — MODEL)
     czerwonaNaMinute: 0.0003,
     ostroznoscPoZoltej: 0.15, // 2.1.19: mniej drugich żółtych (było 0,25 → ~0,28 drugich żółtych na mecz Ekstraklasy)
   },

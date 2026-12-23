@@ -847,3 +847,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** zmiana nastawienia AI we wszystkich meczach — rozkład goli wg pomiaru ifab bez zmian
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P52 (2.1.19, KONTROLA 111): parytet żółtych kartek i zwycięstw gospodarzy — mecz symulowany = mecz na żywo na wszystkich szczeblach
+- **Zrobione:** Laboratorium, szczeble 1–9, 1000 meczów symulowanych i 500 na żywo. Ekstraklasa była zgodna: 4,04 / 4,07. Odbiegał mecz na żywo: I liga 4,74 / 5,11, IV liga 4,03 / 4,70, klasa A 3,75 / 3,96, klasa B 3,64 / 3,95. kartkiNaZywo.zolteSzczebla [1] 1,4→1,3, [4] 1,25→1,07, [6] 1,08→1,02, [7] 1,08→1,0. Po zmianie (dodatkowe 800 meczów na żywo, ziarno 43): I liga 4,68 / 4,65, IV liga 3,97 / 3,93, klasa A 3,76 / 3,90, klasa B 3,68 / 3,78, wszystko w ±4%. Zwycięstwa gospodarzy w laboratorium różnią się o ≤0,045 na wszystkich szczeblach (np. IV liga 0,487 / 0,508). Wcześniejsze 0,63/0,42/0,53 to szum testu J (60 meczów, σ ≈ 0,065). P52 w sekcji 74 jest teraz zwykłym sprawdzeniem (tolerancja ≈ 2σ).
+- **Źródło:** Ekstraklasa 2025/26 — kartki (ekstraklasa.org) jako wzorzec dla szczebla 1; niższe szczeble bez normy zewnętrznej.
+- **Model gry:** kształt żółtych per szczebel (MODEL, wspólny dla obu silników przez parytet).
+- **Ryzyka:** Brak źródłowej normy żółtych dla niższych lig; jeśli się pojawi, oba silniki trzeba przesunąć razem.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
