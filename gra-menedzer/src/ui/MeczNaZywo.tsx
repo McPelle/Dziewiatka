@@ -3,6 +3,7 @@ import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
 import { TekstZIkona } from "./Ikona";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "../engine/odmiana";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { kluczSceny, zarejestrujScene } from "./magazyn/zapisMeczuKrok";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { dzisiaj } from "../engine/dzien";
@@ -225,6 +226,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   // nowa scena meczu (mecz3d/MeczGrany3D) — domyślna; stara three/Mecz3D tylko jako zapas po błędzie WebGL / utracie kontekstu
   const [staraScena, setStaraScena] = useState(() => { try { return localStorage.getItem("dz_scena_meczu") === "stara"; } catch { return false; } });
   const [panelMeczu, setPanelMeczu] = useState(false);
+  // zapis krok po kroku (sesja 2, magazyn/zapisMeczuKrok): scena podpina migawkę rdzenia i siatek; zapis i wznowienie wywołuje zapis silnika
+  const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
   const [schodzi, setSchodzi] = useState<string | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
@@ -240,6 +243,10 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [przed, setPrzed] = useState(() => !zawodnikId && m.min === 0 && !m.przedmecz?.gotowe); // kariera zawodnika: odprawę robi trener AI
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
   const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
+  // klucz budowy sceny 3D: składy i stroje z chwili montażu; po odprawie (GRAJ) — raz, jeśli się zmieniły (zmiany w meczu nie przebudowują)
+  const podpisSceny = () => `${m.dom.naBoisku.join(",")}|${m.gosc.naBoisku.join(",")}|${JSON.stringify(stroje)}`;
+  const [kluczSceny3d, setKluczSceny3d] = useState(podpisSceny);
+  useEffect(() => { if (!przed) setKluczSceny3d((k) => { const p = podpisSceny(); return k === p ? k : p; }); }, [przed]); // eslint-disable-line react-hooks/exhaustive-deps
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   // głosy neuronowe: przed meczem przygotowujemy w tle zapowiedzi spikera (strzelcy gospodarzy — te same teksty i parametry co w mow()),
   // żeby pierwsze kwestie grały bez czekania na syntezę (glosy/silnik.przygotuj → pamięć wypowiedzi)
@@ -382,15 +389,18 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       <PowlokaPozioma>
       <View style={[{ flex: 1, backgroundColor: K.tlo }, web({ backgroundImage: G.tlo })]}>
         {/* nowa scena: pełny ekran poziomo (Gra B); strona meczu (komentarz, zmiany, taktyka, statystyki) jako panel nad sceną */}
-        {!przed && !bez3D && !staraScena ? (
-          <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: panelMeczu ? 0 : 5 }}>
-            <MeczGrany3D bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
-              onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined}
+        {!bez3D && !staraScena ? (
+          // scena budowana już pod ekranem przedmeczowym (kurtyna): ukryta, bez dźwięku, rysowanie wstrzymane po rozgrzaniu shaderów —
+          // po GRAJ obraz jest od razu; inny skład / stroje po odprawie → jedna przebudowa (klucz)
+          <View pointerEvents={przed ? "none" : "auto"} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: przed ? 0 : panelMeczu ? 0 : 5, opacity: przed ? 0 : 1 }}>
+            <MeczGrany3D key={kluczSceny3d} ukryta={przed} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
+              onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined} wstrzymajRender={panelMeczu}
+              onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m), { migawka: () => g.migawka(), przywroc: (x) => g.przywroc(x as Parameters<typeof g.przywroc>[0]) }); }}
               pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} noc={ust.noc ? true : undefined} widzowie={ust.pusto ? 0 : ust.widzowie} />
-            {startTxt ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
-            <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
+            {startTxt && !przed ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
+            {przed ? null : <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>
-            </Pressable>
+            </Pressable>}
           </View>
         ) : null}
         {!przed && !bez3D && !staraScena && panelMeczu ? (

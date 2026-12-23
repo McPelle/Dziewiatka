@@ -15,3 +15,6 @@ kol = kol[~np.isnan(kol)]
 k = max(3, len(kol) // 60); wyg = np.convolve(kol, np.ones(k) / k, mode="valid")
 kontrast = (np.percentile(wyg, 85) - np.percentile(wyg, 15)) / np.mean(wyg) * 100
 print(f"kontrast pasów: {kontrast:.1f}% (wzorzec 6–9%), jasność murawy: {np.mean(wyg):.2f} (wzorzec 0,46–0,53)")
+# nasycenie zielonych pikseli (HSV S, mediana) — wzorzec Gra B: dzień N1/N2 ok. 0,69, noc N4 ok. 0,68
+mx = pas.max(axis=2); mn = pas.min(axis=2); nas = np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0)
+print(f"nasycenie murawy: {np.median(nas[zielone]):.3f}, jasność (mediana zielonych): {np.median(lum[zielone]):.3f}")

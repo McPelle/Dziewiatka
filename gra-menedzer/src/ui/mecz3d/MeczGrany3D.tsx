@@ -7,7 +7,7 @@
 //  • fabryka renderera WebGPU → WebGL2 i regulator jakości (ui/mecz3d/wydajnosc) z dopiskiem w liczniku klatek.
 // Przycisk = decyzja silnika („mecz z oczu zawodnika”: wybierzDecyzje) — rozstrzygnięcie zostaje w silniku (jeden organizm).
 import { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import * as THREE from "three";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { wybierzDecyzje } from "../../engine/meczNaZywo";
@@ -21,7 +21,13 @@ import { uriObrazka } from "../three/Konferencja3D";
 import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
-import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
+import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
+import { tlumTV } from "./tlumTV";
+import { PILNE, wBezczynnosci } from "../magazyn/planer";
+import { krokTkaninSceny, podepnijTkaniny, przywrocTkaniny, stanTkanin, type SiatkaSceny } from "../three/siatkaTkanina";
+import type { MigawkaGrafu } from "./rdzen/migawkaStanu";
+/** Migawka całej sceny meczu (zapis krok po kroku, sesja 2): rdzeń (odgrywacz) + stan siatek-tkanin. */
+export interface MigawkaSceny { wersja: 1; rdzen: MigawkaGrafu; tkaniny: ReturnType<typeof stanTkanin> }
 import { korygujRece } from "./ruch/korektaRak";
 import { poraMeczu } from "./poraMeczu";
 import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
@@ -35,7 +41,7 @@ import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
 import { ladujRuchStudio } from "../three/ruchStudio";
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
-import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
+import { ladujModele, statRigow, ustawLod, ustawOszczednosc } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { materialPilki } from "../three/pilkaTekstura";
@@ -61,6 +67,9 @@ import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+  /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; materialy: number };
+  /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
+  obraz?: (u: { ekspozycja?: number; nasycenie?: number; jupitery?: number; otoczenie?: number }) => { ekspozycja: number; nasycenie: number };
   /** narzędzia wydajności: obciążenie sceny wg grup (widoczne siatki, trójkąty z instancjami) */ rozbicie?: () => { grupa: string; siatki: number; trojkaty: number }[];
   /** pomiar (narzędzia wydajności): czas logiki klatki na CPU [ms, średnia krocząca], rysowania (wysłanie poleceń) [ms],
    *  szczebel jakości, trójkąty i wywołania rysowania ostatniej klatki, liczba geometrii i tekstur w pamięci GPU */
@@ -74,6 +83,11 @@ export interface OpcjeMeczuGranego {
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
   /** narzędzia (pomiar obciążenia szczebla): regulator jakości nie zmienia szczebla */ regulatorStaly?: boolean;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
+  /** powtórka skrótu z zapisanego meczu (Terminarz → Analiza meczu → 3D): jedna akcja z MomentSkrotu.sek, bez minut silnika i HUD-u
+   *  gry; nowa wartość `id` = nowa scena (klucz komponentu po stronie wywołującego) */ powtorkaAkcji?: { sek: readonly import("../../engine/meczNaZywo").PunktAkcji[]; id: number };
+  /** budowa za kurtyną (MeczNaZywo: scena montowana już pod ekranem przedmeczowym): bez dźwięku, rysowanie wstrzymane po
+   *  rozgrzaniu shaderów — po GRAJ pierwsza klatka jest od razu */ ukryta?: boolean;
+  /** pauza rysowania (menu pauzy sesji 2: rozmycie tła bez kosztu klatek) — też samo przy tempo 0 poza powtórką; zmiana rozmiaru dorysowuje klatkę */ wstrzymajRender?: boolean;
   /** AI zawodnika sesji 6 (engine/aiZawodnika3d) dla ruchu bez piłki — domyślnie tak; false — samo AI rdzenia (porównania) */ aiSesji6?: boolean;
   /** Silnik prowadzony z zewnątrz (MeczNaZywo — komentarz, zmiany, taktyka, zapis, przerwy): scena po odegraniu minuty woła
    *  `poKoncuMinuty` (tam krokMinuty), a nową sekwencję bierze, gdy zmieni się klucz minuty. Bez — scena sama woła silnik. */
@@ -85,7 +99,9 @@ export interface OpcjeMeczuGranego {
   /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
   onKoniec?: () => void;
   /** narzędzia (zrzuty na wolnym renderowaniu programowym): stały czas gry na wyrenderowaną klatkę [s] zamiast zegara ściennego */ czasNaKlatke?: number | (() => number);
-  /** narzędzia: dostęp do rdzenia (zrzuty, testy w przeglądarce) */ onGotowe?: (u: { o: Odgrywacz; rezyser: Rezyser; kamera: THREE.PerspectiveCamera; narz: NarzedziaSceny }) => void;
+  /** dostęp do rdzenia (zapis krok po kroku sesji 2, zrzuty, testy): odgrywacz, siatki-tkaniny, migawka całej sceny */
+  onGotowe?: (u: { o: Odgrywacz; rezyser: Rezyser; kamera: THREE.PerspectiveCamera; narz: NarzedziaSceny; siatki: SiatkaSceny[];
+    /** JSON-owalna migawka sceny: rdzeń + siatki */ migawka: () => MigawkaSceny; przywroc: (m: MigawkaSceny) => void }) => void;
 }
 
 /** Przycisk → decyzja silnika (rozstrzygnięcie w silniku: „mecz z oczu zawodnika”). ZMIANA i WYJŚCIE BR. — tylko sterowanie w 3D. */
@@ -96,6 +112,11 @@ const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => 
 /** `bezPowloki` — scena wewnątrz ekranu, który już jest w PowlokaPozioma (MeczNaZywo): bez drugiego obrotu układu. */
 export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { return o.bezPowloki ? <ScenaMeczu {...o} /> : <PowlokaPozioma><ScenaMeczu {...o} /></PowlokaPozioma>; }
 
+/** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
+ *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
+ *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
+const EKSPOZYCJA = { dzien: 0.72, noc: 0.5 }, NASYCENIE = { dzien: 1.02, noc: 1.02 };
+
 function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
   const { s, m } = o;
@@ -105,6 +126,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number] }>({ kropki: [], pilka: [0, 0] });
   const [tryb, setTryb] = useState<"atak" | "obrona">("atak");
   const [zaslona, setZaslona] = useState<[number, number][]>([]);
+  const [gotowa, setGotowa] = useState(false); // kurtyna do pierwszej narysowanej klatki (budowa porcjami, shadery)
   const [wPowtorce, setWPowtorce] = useState(false); // powtórka: HUD gry schowany (jak w transmisji)
   const [ster, setSter] = useState<string | undefined>(o.sterowany);
   const znacznik = useRef<unknown>(null);
@@ -118,8 +140,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
     let anul = false, raf = 0, u: UchwytRenderera | null = null;
     const scena = new THREE.Scene();
     (async () => {
+      // budowa porcjami (planer bezczynności sesji 2: jedna ciężka praca na slot, wątek główny oddycha między krokami) —
+      // pomiar faz w narz.start (ms od montażu), diagnostyka window.__startSceny
+      const t0 = performance.now(), fazy: Record<string, number> = {}; const faza = (n: string) => { fazy[n] = Math.round(performance.now() - t0); };
+      (window as unknown as { __startSceny?: Record<string, number> }).__startSceny = fazy;
+      const porcja = () => wBezczynnosci(() => undefined, { priorytet: PILNE, ciezka: true });
       await Promise.race([ladujModele().catch(() => false), new Promise((r) => setTimeout(r, 6000))]);
-      if (anul) return;
+      if (anul) return; faza("modele"); await porcja(); if (anul) return;
       // GPU z WEBGL_debug_renderer_info (rozpoznanie najsłabszych Androidów: Mali-G52 itd.) — tymczasowy kontekst, od razu zwalniany
       const gpu = (() => { try { const c = document.createElement("canvas").getContext("webgl"); const e = c?.getExtension("WEBGL_debug_renderer_info"); const s = e && c ? String(c.getParameter(e.UNMASKED_RENDERER_WEBGL)) : undefined; c?.getExtension("WEBGL_lose_context")?.loseContext(); return s; } catch { return undefined; } })();
       const prof = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory, gpu })];
@@ -142,9 +169,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // JEDNO ŹRÓDŁO PORY DNIA (poraMeczu: data gry + godzina meczu + miasto → słońce); o.noc — wymuszenie narzędzi
       const pm = poraMeczu(s, kD, { data: o.data, godz: o.godz, pogoda: o.pogoda, wymus: o.noc === true ? "noc" : o.noc === false ? "dzien" : undefined });
       const noc = pm.noc, wieczor = pm.wieczor;
-      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = noc ? 1.05 : 1.6; // noc: jupitery dają jasność murawy, misa i niebo ciemne (N4) // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
+      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = noc ? EKSPOZYCJA.noc : EKSPOZYCJA.dzien; // noc: jupitery dają jasność murawy, misa i niebo ciemne (N4) // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
       u.renderer.outputColorSpace = THREE.SRGBColorSpace;
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
+      faza("renderer"); await porcja(); if (anul) return;
       // —— stadion, światło ——
       ustawWymiaryBoiska(105, 68);
       const lekka = reg.jakosc.tlum < 9000;
@@ -166,8 +194,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         });
       }
       if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
-      const stad = zbudujStadion(s, kD, { noc, wieczor, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
+      // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
+      const ubP = przygotujUbiorStadionu(s, m);
+      const stad = zbudujStadion(s, ubP.obiekt(kD), { tablica: ubP.tablica, noc, wieczor, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
+      const ubior = ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda }); ubior.plansza(12);
+      // daleki tłum jak w transmisji (bez mozaiki prostokątów), nocą ciemna misa (N4) — mecz3d/tlumTV
+      const tlum = tlumTV(stad.grupa, { dal: 1, jasnosc: noc ? 0.5 : 1, ton: new THREE.Color(barwy[0]).lerp(new THREE.Color("#2b2e35"), 0.6) });
+      faza("stadion"); await porcja(); if (anul) return;
       // siatki bramek jako tkanina (węzły + linki): worek po strzale, fala, powrót, wiatr, kontakt zawodników — ten sam przebieg
       // piłki z rdzenia → ten sam ruch siatki (powtórki); gęstość wg szczebla jakości, nigdy wyłączona
       stad.grupa.updateMatrixWorld(true);
@@ -175,7 +209,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // wiatr dla siatek (tylko wygląd; lot piłki liczy rdzeń): lekka bryza, przy deszczu i śniegu porywistszy (MODEL)
       const wiatrSiatki: [number, number] = o.pogoda === "deszcz" || o.pogoda === "snieg" ? [4.5, 2.5] : [2.4, 1.3];
       const _pil = new THREE.Vector3(), _zaw: THREE.Vector3[] = [];
-      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null }; const warNarz = { naw: nawierzchnia({}) };
+      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy } }; const warNarz = { naw: nawierzchnia({}) };
       // ostrość murawy i band w głębi kadru: filtrowanie anizotropowe (kamera TV patrzy pod małym kątem — bez tego murawa się rozmywa)
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
@@ -215,14 +249,15 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (p.rig) p.rig.poMikserze = (r) => { korygujRece(r.kosci, r.korzen); };
         scena.add(p.g); postacie.set(id, p);
       };
-      for (const id of od.ciala.keys()) dodajPostac(id);
+      { let i = 0; for (const id of od.ciala.keys()) { dodajPostac(id); if (++i % 6 === 0) { await porcja(); if (anul) return; } } }
+      faza("postacie");
       // —— zespół sędziowski (AI sesji 6: engine/aiSedziow3d) — strój kolegium rozgrywek, gesty IFAB z klipów studia ruchu ——
       void ladujRuchStudio().catch(() => false);
       const strojS = (() => { try { if (o.stroje?.kompletSedziow) return parametrySedziego3d(o.stroje.kompletSedziow, o.pogoda === "snieg"); const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, o.pogoda === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
       const sedziowie3d = new Map<string, Postac>(), rekwizyty = new Map<string, Rekwizyty>();
       // dźwięk meczu (silnik dzwiek/): start przy pierwszym dotknięciu (wymóg przeglądarek), gwizdek sędziego z intencji AI — raz na (t, rodzaj)
       const gwizdniete = new Set<string>(); let dzwiekStart = false;
-      const startDz = () => { if (dzwiekStart) return; dzwiekStart = true; try { startDzwieku(Math.min(1, (o.widzowie ?? reg.jakosc.tlum) / 26000)); } catch { /* bez dźwięku */ } };
+      const startDz = () => { if (dzwiekStart) return; if (oRef.current.ukryta) { window.addEventListener("pointerdown", startDz, { once: true }); return; } dzwiekStart = true; try { startDzwieku(Math.min(1, (o.widzowie ?? reg.jakosc.tlum) / 26000)); } catch { /* bez dźwięku */ } };
       window.addEventListener("pointerdown", startDz, { once: true });
       const dodajSedziego = (id: string) => {
         const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
@@ -245,12 +280,12 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
       try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
       // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
-      let composer: EffectComposer | null = null;
+      let composer: EffectComposer | null = null, korekta: ShaderPass | null = null;
       if (u.tryb === "webgl" && reg.jakosc.bloom) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? 0.2 : wieczor ? 0.18 : 0.14, 0.5, noc ? 0.95 : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
-        composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? 1.04 : 0.85 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? NASYCENIE.noc : NASYCENIE.dzien } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
           fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); gl_FragColor = c; }" }));
         composer.addPass(new OutputPass());
         // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
@@ -267,10 +302,30 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
       // mechanika bez zmian — tylko częstotliwość miksera animacji)
-      const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0); };
+      const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
+        ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
+      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false;
+      // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
+      // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
+      // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
+      // niska/minimalna ×1,35 (wcześniej uproszczenie — wywołania rysowania na Mali). Mechanika bez zmian.
+      const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
+      const lodyPostaci = () => {
+        const hb = u!.renderer.domElement.height, tg = Math.tan((kamera.fov * Math.PI) / 360), sl = ({ "4K": 0.55, wysoka: 0.7, "średnia": 1, niska: 1.35, minimalna: 1.35 } as Record<string, number>)[reg.jakosc.nazwa] ?? 1;
+        for (const mp of [postacie, sedziowie3d]) for (const p of mp.values()) {
+          if (!p.g.visible) continue;
+          const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kamera.position)), px = (1.8 / (2 * d * tg)) * hb;
+          const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
+          const n: 0 | 1 | 2 = px >= PROG_LOD[0] * sl * h(0) ? 0 : px >= PROG_LOD[1] * sl * h(1) ? 1 : 2;
+          if (n !== akt) ustawLod(p.g, n);
+        }
+      };
       const petla = () => {
         raf = requestAnimationFrame(petla);
+        // pauza rysowania: ostatnia klatka zostaje na ekranie (bez logiki i GPU); nowy rozmiar ekranu — jedna klatka
+        { const rz = `${W()}x${H()}`, stoj = (oRef.current.wstrzymajRender || oRef.current.ukryta || ((oRef.current.tempo ?? 1) === 0 && !powt)) && klatek > 3 && rz === rozmiarR;
+          rozmiarR = rz; if (stoj) { ost = performance.now(); return; } klatek++; }
         const teraz = performance.now(), msK = teraz - ost; ost = teraz; const tL0 = teraz;
         const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;
         const dt = (ck ?? Math.min(0.05, msK / 1000)) * (oRef.current.tempo ?? 1);
@@ -284,6 +339,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             if (kluczMinuty(m) !== przedM!.klucz) { czekaNaMinute = false; od.minuta(wejscieMinuty(s, m, przedM!, znani(od))); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); for (const id of od.ciala.keys()) dodajPostac(id); }
             // prośba o minutę tylko przy grze (pauza: tempo 0); ponowienie co 4 s, gdyby tamta strona ją zgubiła
             else if ((oRef.current.tempo ?? 1) > 0 && (prosbaT < 0 || performance.now() - prosbaT > 4000)) { prosbaT = performance.now(); oRef.current.silnik?.poKoncuMinuty(); }
+          }
+          else if (o.powtorkaAkcji) { // powtórka skrótu (Analiza meczu): jedna akcja z zapisu, bez rozgrywania minut silnika
+            if (!powtWgrana) { powtWgrana = true; od.minuta({ sek: o.powtorkaAkcji.sek, klucz: `powtorka|${o.powtorkaAkcji.id}`, delta: { strz: [0, 0], faule: [0, 0], gole: [0, 0] }, kartki: [] }); }
           }
           else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); for (const id of od.ciala.keys()) dodajPostac(id); }
         }
@@ -371,6 +429,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
         stad.aktualizuj(teraz / 1000, 0.3);
         stad.ledy?.aktualizuj(dt);
+        ubior.klatka(teraz / 1000, 0, dt, m, wynik);
+        if (m.polowa !== polUbioru) { if (polUbioru !== 0 && m.polowa === 2) ubior.plansza(7); polUbioru = m.polowa; }
         // znacznik sterowanego
         const sc = st.id ? od.ciala.get(st.id) : undefined;
         if (sc) { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;
@@ -378,7 +438,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
         if (slonce && offSlonca) { slonce.target.position.set(uj.cel[0], 0, uj.cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); }
         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
+        lodyPostaci();
         const sr0 = statRigow.ms; const tR0 = performance.now(); rysuj(); const tR1 = performance.now();
+        if (klatek === 2) { faza("pierwszaKlatka"); setGotowa(true); }
         { const pmr = narz.pomiar ??= { msLogiki: 0, msRysowania: 0, msSzkieletow: 0, szczebel: "", trojkaty: 0, wywolania: 0, geometrie: 0, tekstury: 0 }, inf = u!.renderer.info;
           pmr.msLogiki += (tR0 - tL0 - pmr.msLogiki) * 0.05; pmr.msRysowania += (tR1 - tR0 - pmr.msRysowania) * 0.05; pmr.msSzkieletow += (statRigow.ms - sr0 - pmr.msSzkieletow) * 0.05; pmr.szczebel = reg.jakosc.nazwa;
           pmr.trojkaty = inf.render.triangles; pmr.wywolania = inf.render.calls; pmr.geometrie = inf.memory.geometries; pmr.tekstury = inf.memory.textures; }
@@ -397,7 +459,21 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           setZaslona(pz); setWPowtorce(!!powt);
         }
       };
+      // shadery przed pierwszą klatką: compileAsync (KHR_parallel_shader_compile — kompilacja poza wątkiem głównym, gdzie przeglądarka
+      // to wspiera); bez tego pierwsza klatka była najdłuższym zadaniem (pomiar sesji 7: 3,5 s na słabym Androidzie)
+      faza("sedziowie"); await porcja(); if (anul) return;
+      kamera.position.set(0, 30, 80); kamera.lookAt(0, 0, 0); kamera.updateMatrixWorld();
+      try { const ca = (u.renderer as unknown as { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }).compileAsync; if (ca) await ca.call(u.renderer, scena, kamera); } catch { /* starszy renderer: kompilacja przy pierwszej klatce */ }
+      if (anul) return; faza("shadery"); await porcja(); if (anul) return;
       raf = requestAnimationFrame(petla);
+      { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
+        narz.obraz = (k) => {
+          if (k.ekspozycja !== undefined) u!.renderer.toneMappingExposure = k.ekspozycja;
+          if (k.nasycenie !== undefined && korekta) korekta.uniforms.nas.value = k.nasycenie;
+          if (k.jupitery !== undefined) sw.spoty.forEach((x, i) => { x.intensity = sp0[i] * k.jupitery!; });
+          if (k.otoczenie !== undefined) sw.hemi.intensity = h0 * k.otoczenie;
+          return { ekspozycja: u!.renderer.toneMappingExposure, nasycenie: korekta ? korekta.uniforms.nas.value as number : 1 };
+        }; }
       narz.rozbicie = () => {
         const wynik = new Map<string, { siatki: number; trojkaty: number }>();
         const licz = (kor: THREE.Object3D, nazwa: string) => kor.traverseVisible((x) => {
@@ -411,7 +487,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         return [...wynik].map(([grupa, w]) => ({ grupa, siatki: w.siatki, trojkaty: Math.round(w.trojkaty) })).sort((a, b) => b.trojkaty - a.trojkaty);
       };
       (window as unknown as { __poraSceny?: string }).__poraSceny = narz.pora; // diagnostyka narzędzi
-      o.onGotowe?.({ o: od, rezyser: rez, kamera, narz });
+      o.onGotowe?.({ o: od, rezyser: rez, kamera, narz, siatki,
+        migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
+        przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
     return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
@@ -437,11 +515,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {/* komentarz 3D (duet sprawozdawca + ekspert) — ten sam moduł co przy starej scenie, słucha szyny zdarzeń 3D */}
       {/* napisy komentarza nad mini-mapą (moduł stawia je 16% od dołu swojego pojemnika — pojemnik kończy się nad HUD-em) */}
       {o.silnik ? <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, bottom: "24%" }}><NapisyKomentarza s={o.s} m={o.m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[o.m.dom.klubId]?.pojemnosc ?? 10000 }} wlaczony={!wPowtorce} /></View> : null}
-      {wPowtorce ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />}
+      {wPowtorce || o.powtorkaAkcji ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />}
       {sterZ && !wPowtorce ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
-      {wPowtorce ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}
-      {wPowtorce ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />}
+      {wPowtorce || o.powtorkaAkcji ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}
+      {wPowtorce || o.powtorkaAkcji ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />}
+      {/* kurtyna: do pierwszej klatki (porcje budowy i shadery za nią — bez widoku półgotowej sceny) */}
+      {gotowa ? null : <View testID="kurtyna-meczu" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ color: "#cfd8e3", fontWeight: "800", fontSize: 14, letterSpacing: 1 }}>Przygotowuję mecz…</Text></View>}
     </View>
   );
 }

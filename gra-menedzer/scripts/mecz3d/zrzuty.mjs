@@ -33,7 +33,7 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   await p.addInitScript((fps) => { localStorage.setItem("dz_fps", fps ? "1" : "0"); localStorage.setItem("dz_renderer", "webgl"); }, hash.includes("fps=1"));
   p.on("console", (m) => { if (process.env.GLOSNO) console.log("  [konsola]", m.type(), m.text().slice(0, 300)); });
   await p.goto(URL0 + "#" + hash);
-  try { await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 }); }
+  try { await p.waitForFunction(() => !!window.__rdzen, null, { timeout: Number(process.env.START_MS || 150000) }); }
   catch (e) { await p.screenshot({ path: path.join(H, "blad.png") }); console.log("BŁĘDY:", bledy); throw e; }
   return { p, c };
 }
@@ -124,6 +124,20 @@ if (process.argv.includes("--siatka")) {
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
+// --kalibracja [--noc]: pomiar murawy W1 dla listy ustawień obrazu KAL="ekspozycja,nasycenie[,jupitery];…" (narz.obraz) —
+// zrzuty do scratchpadu, metryki: python3 -I scripts/mecz3d/kontrast_murawy.py (jasność, nasycenie, pasy)
+if (process.argv.includes("--kalibracja")) {
+  const NOC = process.argv.includes("--noc"), wyj = process.env.KAL_WYJ || H;
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0.0; });
+  for (const u of (process.env.KAL || "1.6,0.85").split(";")) {
+    const [e, n, j] = u.split(",").map(Number);
+    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}) });
+    await p.waitForTimeout(1500); const f = path.join(wyj, `kal_${NOC ? "noc" : "dzien"}_${u.replace(/,/g, "_")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 });
+    console.log("KAL", u, JSON.stringify(w), f);
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 if (process.argv.includes("--w")) {
   // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
   const NOC = process.argv.includes("--noc"), sfx = NOC ? "_noc" : "";

@@ -1,0 +1,45 @@
+// Daleki tłum w obrazie TV (sesja 4 — właściciel światła i obrazu sceny meczu). Materiał kibica z atlasu (stadion3d, sesja 5/7)
+// zostaje bez zmian; scena dokłada na końcu shadera jeden krok „optyki kamery”:
+//  • z odległości (osoba ≤ ~8 px wysokości) sąsiedzi zlewają się w ton sektora — w transmisji (Gra B N1, N4) daleka trybuna to
+//    miękka faktura, nie mozaika ostrych prostokątów w barwach koszulek (zgłoszenie: bloki pikseli nocą, W2);
+//  • na kilka pikseli kafle domykają się w pionie (bez czarnych szczelin rzędów, które dawały „kratkę”);
+//  • nocą misa ciemna (N4): jasność tłumu mnożona — boisko w świetle jupiterów, trybuny w półmroku.
+// Bez nowych tekstur i wywołań rysowania; mechanika bez zmian. Liczby to MODEL dobrany pomiarem zrzutów W1/W2 (scripts/mecz3d).
+import * as THREE from "three";
+import { KIBICE_WIER } from "../three/zasoby/kibice";
+
+export interface UstawieniaTlumuTV { /** 0…1 — siła zlewania dalekiego tłumu */ dal: number; /** mnożnik jasności tłumu (noc < 1) */ jasnosc: number; /** ton sektora (liniowy RGB) */ ton: THREE.Color }
+
+/** Podpina krok „optyki TV” pod materiały kibiców z atlasu w grupie stadionu. Zwraca uniformy (zmiana w locie) i liczbę materiałów. */
+export function tlumTV(grupa: THREE.Object3D, u: UstawieniaTlumuTV): { uniformy: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color } }; materialy: number } {
+  const uniformy = { uDalTlum: { value: u.dal }, uJasTlum: { value: u.jasnosc }, uTonTlum: { value: u.ton.clone() } };
+  const widziane = new Set<THREE.Material>();
+  grupa.traverse((x) => {
+    const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    for (const m of Array.isArray(mm) ? mm : mm ? [mm] : []) {
+      if (widziane.has(m)) continue;
+      const klucz = m.customProgramCacheKey?.() ?? "";
+      if (!/^kibic-atlas/.test(klucz)) continue;
+      widziane.add(m);
+      const poprz = m.onBeforeCompile.bind(m);
+      m.onBeforeCompile = (sh, r) => {
+        poprz(sh, r);
+        Object.assign(sh.uniforms, uniformy);
+        sh.fragmentShader = "uniform float uDalTlum; uniform float uJasTlum; uniform vec3 uTonTlum;\n" + sh.fragmentShader.replace("#include <alphatest_fragment>", `
+#ifdef USE_MAP
+{ float pxT = fwidth(vMapUv.y) * ${KIBICE_WIER}.0;            // ułamek kafla na piksel (1 / wysokość osoby w px)
+  float f = smoothstep(0.06, 0.3, pxT) * uDalTlum;             // od ~16 px w dół: zlewanie w ton sektora
+  float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  vec3 zlany = mix(vec3(l), uTonTlum, 0.55);                    // jasność osoby zostaje (faktura), barwa — wspólna sektora
+  diffuseColor.rgb = mix(diffuseColor.rgb, zlany, f * 0.8);
+  diffuseColor.a = mix(diffuseColor.a, 1.0, smoothstep(0.15, 0.32, pxT) * uDalTlum); // domknięcie rzędów (bez kratki)
+}
+#endif
+diffuseColor.rgb *= uJasTlum;
+#include <alphatest_fragment>`);
+      };
+      const kl = klucz; m.customProgramCacheKey = () => kl + "-tv"; m.needsUpdate = true;
+    }
+  });
+  return { uniformy, materialy: widziane.size };
+}
