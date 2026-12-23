@@ -145,7 +145,7 @@ Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 1
 
 ## Podaj i biegnij (1-2)
 
-Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce: 8 m przed odbiorcę i 6 m w bok od jego linii, najdalej do linii spalonego. Ustawia się pod podanie zwrotne (sprint, akcja `wybieg`). Wielkości to MODEL.
+Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce: 8 m przed odbiorcę i 6 m w bok od jego linii, najdalej do linii spalonego. Ustawia się pod podanie zwrotne (szybki bieg 0,8 vMax, akcja `wybieg`). Wielkości to MODEL. Lab sesji 4 z polem `od` (40 meczów): 9,93 km, > 20 km/h 856 m, sprinty 48,7, najwyższa prędkość 34,9 km/h — w normie (przy pełnym sprincie: 38,5 km/h, ponad 37,6).
 
 Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
 

@@ -109,7 +109,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       if (x.ster || x.id === zPilka) continue;
       const ci = cel.get(x.id); if (!ci) continue;
       let c: V2 = [ci.cel.x, ci.cel.y]; let zad: ZadanieAI = ci.zadanie === "pressing" ? "pressing" : ci.zadanie === "kryje" ? "kryje" : ci.zadanie === "bramka" ? "bramka" : sfg ? "sfg" : "pozycja";
-      let akcja: IntencjaZawodnika["akcja"] | undefined; let pilne = false;
+      let akcja: IntencjaZawodnika["akcja"] | undefined; let pilne = false; let vStala: number | undefined;
       // odbiorca podania w locie — biegnie w punkt przyjęcia
       if (m.pilka.wLocie?.odbiorca === x.id) {
         const tt = m.pilka.wLocie.czas ?? 0.8;
@@ -129,7 +129,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         // 6 m w bok od jego linii, w linii spalonego — pod podanie zwrotne (MODEL); wymaga `wLocie.od` z rdzenia
         const lot = m.pilka.wLocie;
         if (lot?.od === x.id && lot.odbiorca && lot.odbiorca !== x.id) { const odb = g.find((y) => y.id === lot.odbiorca);
-          if (odb && odb.p[0] > x.p[0] - 5 && odb.p[0] < dl - 12) { c = [Math.min(liniaSp - 0.6, odb.p[0] + 8), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -6 : 6), 3, sz - 3)]; zad = "wybieg"; pilne = true; akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 12), c[1]]) }; } }
+          if (odb && odb.p[0] > x.p[0] - 5 && odb.p[0] < dl - 12) { c = [Math.min(liniaSp - 0.6, odb.p[0] + 8), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -6 : 6), 3, sz - 3)]; zad = "wybieg"; vStala = vMax(x.z, x.kond) * 0.8; akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 12), c[1]]) }; } } // szybki bieg, nie sprint maksymalny (MODEL)
         // zakładka bocznego obrońcy (instrukcja „podłączaj”) przy piłce u skrzydłowego na tej samej stronie
         if (ci.instrukcje.includes("podlaczaj") && nosiciel && Math.abs(nosiciel.p[1] - x.p[1]) < 15 && nosiciel.p[0] > x.p[0]) { c = [nosiciel.p[0] + 7, x.p[1] < sz / 2 ? 4 : sz - 4]; zad = "naklad"; pilne = true; }
         if (ci.instrukcje.includes("trzymajSzerokosc")) { c = [c[0], x.p[1] < sz / 2 ? 3 : sz - 3]; zad = "szerokosc"; }
@@ -153,7 +153,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       if (!pilne && zad !== "bramka" && ((faza === "przejscieDoAtaku" && c[0] - x.p[0] > PROG_SPRINTU) || (faza === "przejscieDoObrony" && x.p[0] - c[0] > PROG_SPRINTU && x.p[0] > pil[0]))) pilne = true;
       if (ster && (zad === "pozycja" || zad === "wsparcie") && odl(c, ster.p) < 6) { const dd = Math.max(0.1, odl(c, ster.p)); c = [ster.p[0] + (c[0] - ster.p[0]) / dd * 6, zakres(ster.p[1] + (c[1] - ster.p[1]) / dd * 6, 1, sz - 1)]; }
       if (!pilne && zad !== "bramka" && zad !== "wybieg" && zad !== "kryje" && odl(x.p, c) < 1.5) c = mikro(x, c); // wybieg trzyma linię spalonego, krycie — rywala
-      dodaj(x, c, tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
+      dodaj(x, c, vStala ?? tempo(x, c, pilne), zad, akcja, mamy ? undefined : pil);
     }
     if (mamy && nosiciel?.ster) {
       const nn = naciskNa(nosiciel.p); let best: IntencjaZawodnika | undefined, bv = 0;
