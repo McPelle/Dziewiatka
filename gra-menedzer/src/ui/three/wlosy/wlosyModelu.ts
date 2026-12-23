@@ -77,7 +77,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
   // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
-  const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.55, metalness: 0,
+  const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
     vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.25, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) });
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
