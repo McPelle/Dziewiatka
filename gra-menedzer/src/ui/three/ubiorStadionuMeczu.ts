@@ -37,6 +37,7 @@ import { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 import { malujSladMurawy } from "./zasoby/murawa";
 import { sluchajZdarzen3D } from "./zdarzenia3d";
 import { reakcjeTrybun } from "./reakcjeTrybun3d";
+import { zbudujZdzbla } from "./zdzbla3d";
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
@@ -132,12 +133,17 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       const tlumR = reakcjeTrybun({ dlugosc: DL });
       const _kamD: [number, number, number] = [0, 0, 0], _celD: [number, number, number] = [0, 0, 0]; let nrD = 0;
       const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
+      // pkt 29: źdźbła trawy 3D przy niskiej, bliskiej kamerze (murawa boiska — materiał z liniami)
+      let zdzbla: ReturnType<typeof zbudujZdzbla> = null;
+      try { let mp: THREE.Material | null = null; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined;
+          const U = mt && !Array.isArray(mt) ? (mt.userData?.murawa as Record<string, THREE.IUniform> | undefined) : undefined; if (!mp && U && U.uLinie.value > 0.5) mp = mt!; });
+        if (mp) { zdzbla = zbudujZdzbla(mp, { lekka, wymiary: [DL, SZ] }); if (zdzbla) scena.add(zdzbla.obiekt); } } catch { zdzbla = null; }
       const krokOpadow = (czas: number) => { if (!kamOp) return;
-        if (nrD++ % 3 === 0) { kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
-          _kamD[0] = kamOp.position.x; _kamD[1] = kamOp.position.y; _kamD[2] = kamOp.position.z; _celD[0] = _cel.x; _celD[1] = _cel.y; _celD[2] = _cel.z;
+        kamOp.getWorldDirection(_kier); { const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t)); }
+        if (nrD++ % 3 === 0) { _kamD[0] = kamOp.position.x; _kamD[1] = kamOp.position.y; _kamD[2] = kamOp.position.z; _celD[0] = _cel.x; _celD[1] = _cel.y; _celD[2] = _cel.z;
           try { ustawKamereDzwieku(_kamD, _celD); } catch { /* bez dźwięku */ } }
-        if (opady) { kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
-          opady.aktualizuj(czas, kamOp, _cel); }
+        opady?.aktualizuj(czas, kamOp, _cel);
+        zdzbla?.klatka(czas, kamOp, _cel);
         sezon?.aktualizuj(czas, kamOp); };
       const plansza = (czas: number) => { if (oprR && oprR.stylBelki.uklad !== "minimalny") stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), czas); };
       let minBelki = -1, zegar: string | undefined, ledDolPol = 0;
