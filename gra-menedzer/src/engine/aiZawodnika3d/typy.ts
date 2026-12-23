@@ -17,7 +17,8 @@ export interface DruzynaMigawki {
 }
 /** Zdarzenie, które sekwencja minuty silnika już rozstrzygnęła (jeden organizm) — AI dobiera tylko SPOSÓB wykonania. */
 export interface WymogSilnika {
-  typ: "strzal" | "gol" | "podanie" | "faul" | "strata" | "przerwa";
+  typ: "strzal" | "gol" | "podanie" | "faul" | "strata" | "przerwa" | "prowadzenie";
+  /** cel zagrania z kolejki rdzenia (ramka rdzenia) */ cel?: V2;
   kto?: string; doKogo?: string;
   /** za ile sekund ma nastąpić */ za: number;
 }
@@ -33,6 +34,7 @@ export interface MigawkaSwiata {
   wymog?: WymogSilnika;
   /** strona sterowana przez gracza (mecz grany) — trudność działa na drużynę przeciwną; brak = mecz oglądany/tła (wszyscy „średnio”) */ graczSd?: 0 | 1;
   /** od kiedy obecna strona ma piłkę [s] (przejścia: kontratak / kontrpressing) */ posiadanieOd?: number;
+  /** wynik [drużyna 0, drużyna 1] — kontekst decyzji (ryzyko przy wyniku i czasie) */ wynik?: [number, number];
   /** tryb laboratorium bez sekwencji silnika: AI może samo oddać strzał (inaczej strzały, faule i gole tylko z `wymog`) */ swobodnie?: boolean;
 }
 

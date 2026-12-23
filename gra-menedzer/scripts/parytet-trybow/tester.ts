@@ -3692,6 +3692,12 @@ async function sekcja190AiInterfejs() {
   const z = klonS6(swiatZ6()); ok(r6((await migawki6(m, 1, 10)).map((x) => x.out)) === r6((await migawki6(z, 1, 10)).map((x) => x.out)), "ten sam świat → te same decyzje w karierze menedżera i zawodnika");
   ok(!/Math\.random|karieraZawodnika|kzStan/.test(kodAI6()), "moduł bez losowania z globalnego strumienia i bez wiedzy o trybie kariery");
   ok(/intencjaTaktyczna3D\(/.test(czytaj("src/engine/aiZawodnika3d/decyzje.ts")), "kształt drużyny z API taktyki 3D (te same dane co szybki silnik)");
+  // adapter do haka rdzenia sesji 4 (hakAI.ts): piłka [x, y↑, z], kondycja 0–1, kolejka wymogów — te same intencje
+  const RD = await import("../../src/engine/aiZawodnika3d/rdzen");
+  const mm = x0.m; const live = { dom: { klubId: mm.druzyny[0].klubId, formacja: mm.druzyny[0].formacja, nastawienie: mm.druzyny[0].nastawienie }, gosc: { klubId: mm.druzyny[1].klubId, formacja: mm.druzyny[1].formacja, nastawienie: mm.druzyny[1].nastawienie }, min: 1, polowa: 1, tlo: true, moja: "dom" } as never;
+  const mr = { t: mm.t, ziarno: mm.ziarno, pilka: { p: [mm.pilka.p[0], mm.pilka.p[2], mm.pilka.p[1]] as [number, number, number], v: [0, 0, 0] as [number, number, number], ...(mm.pilka.wlasciciel ? { wlasciciel: mm.pilka.wlasciciel } : {}) }, posiada: mm.posiada,
+    druzyny: mm.druzyny.map((d, i) => ({ sd: i as 0 | 1, kier: d.kier, zawodnicy: d.zawodnicy.map((z) => ({ id: z.id, p: z.p, v: z.v, h: [1, 0] as [number, number], kondycja: z.kondycja / 100, bramkarz: m.zawodnicy[z.id].poz === "BR" })) })) as never, wymogi: [] };
+  ok(r6(RD.aiDlaRdzenia(m, live)(mr)) === r6(AI.decyzjeTicku(m, mm)), "adapter haka rdzenia sesji 4 (hakAI.ts) daje te same intencje co decyzjeTicku");
 }
 
 async function sekcja191AiZPilka() {
