@@ -3458,6 +3458,13 @@ async function sekcja100HalaSesja3() {
     ok(E.koniec && E.druzyny.length === 26 && uczest("a1") === 8 && uczest("a2") === 8 && uczest("sfg") === 8 && uczest("spad") === 4 && uczest("bsf") === 4 && et("f").mecze.length === 1 && et("o3").mecze.length === 1
       && d28.A.length === 16 && d28.B.length === 10 && spadli.every((k: string) => d28.B.includes(k)) && et("bsf").awans.every((i: number) => d28.A.includes(E.druzyny[i].kraj)) && RP.EBSL.dywizjaA2027.includes("Niemcy"),
       `H22 — EBSL 2027 w formacie 2026: Dywizja A 16 (2 turnieje po 2 grupy), Superfinał 8, runda spadkowa 4 (spadli: ${spadli.join(", ")}), Dywizja B — półfinały o awans; 2028: A ${d28.A.length}, B ${d28.B.length}`); }
+  { // aktualizacja źródeł (2.1.19): losowania UEFA w futsalu — U-19 2027 (runda główna), kobiety 2027 (runda elitarna)
+    const SW = await import("../../src/engine/futsalPlaza/swiat"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
+    const U = SW.edycjaSwiata(s, "euroU19Futsal", 2027, "2027-12-31")!; const gl = U.etapy.find((x: any) => x.kod === "gl")!; const wst = U.etapy.find((x: any) => x.kod === "wst")!;
+    const g6 = gl.grupy![5].map((i: number) => U.druzyny[i].kraj); const K = SW.edycjaSwiata(s, "euroKFutsal", 2027, "2027-12-31")!; const el = K.etapy.find((x: any) => x.kod === "el")!;
+    const g4 = el.grupy![3].map((i: number) => K.druzyny[i].kraj).join(", ");
+    ok(U.koniec && g6.slice(0, 3).join(", ") === "Portugalia, Polska, Anglia" && g6[3] === U.druzyny[wst.awans[2]].kraj && gl.grupy![0][3] === wst.awans[1] && K.koniec && g4 === "Polska, Norwegia, Ukraina, Belgia",
+      `U-19 EURO 2027: grupa 6 rundy głównej — ${g6.join(", ")} (zwycięzca grupy C wstępnej); EURO kobiet 2027: grupa 4 rundy elitarnej — ${g4} (uefa.com)`); }
   { // oprawa TV hali i plaży na typach wspólnej oprawy (sesja 7) + gesty sędziego futsalu (klipy sesji 4)
     const OT = await import("../../src/engine/futsalPlaza/oprawaTV");
     const fl = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "liga", etap: "15. KOLEJKA" }), ff = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "final" });
@@ -3648,7 +3655,8 @@ async function sekcja100HalaSesja3() {
       const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
       const F = FP.edycjaSwiata(s, "msFutsal", 2028, "2028-12-31")!; const et = (E: any, k: string) => E.etapy.find((x: any) => x.kod === k)!;
       const eu = new Set([...et(F, "el").awans.slice(0, 5), ...et(F, "po").awans.slice(0, 2)]); const fin = et(F, "g").grupy!.flat();
-      ok(F.koniec && et(F, "wst").awans.length === 12 && et(F, "gl").grupy!.length === 12 && et(F, "gl").awans.length === 20 && et(F, "el").grupy!.length === 5 && fin.length === 24 && fin.filter((i: number) => i < 48).length === 7 && [...eu].every((i) => fin.includes(i)) && et(F, "r16").mecze.length === 8, `${tryb}: H21 — MŚ w futsalu 2028: wstępna 24 (6×4), główna 36 (12×3 mecz i rewanż), elitarna 20 (5×4) + baraże → 7 z Europy; finał 24 drużyn (6×4, 1/8 …)`);
+      const gPL = et(F, "gl").grupy!.find((g: number[]) => g.some((i: number) => F.druzyny[i].kraj === "Polska"))!.map((i: number) => F.druzyny[i].kraj).sort().join(", ");
+      ok(F.koniec && et(F, "gl").grupy!.length === 12 && et(F, "gl").awans.length === 24 && et(F, "gpo").mecze.length === 8 && et(F, "el").grupy!.flat().length === 20 && et(F, "el").grupy!.length === 5 && gPL === "Bośnia i Hercegowina, Irlandia Północna, Polska" && fin.length === 24 && fin.filter((i: number) => i < FP.UEFA_FUTSAL.length + 1).length === 7 && [...eu].every((i) => fin.includes(i)) && et(F, "r16").mecze.length === 8, `${tryb}: H21 — MŚ w futsalu 2028: główna 36 z losowania UEFA (grupa Polski: ${gPL}), baraże rundy głównej (4 dwumecze), elitarna 20 (5×4) + baraże → 7 z Europy; finał 24 drużyn (6×4, 1/8 …)`);
       const P = FP.edycjaSwiata(s, "msPlaza", 2027, "2027-12-31")!; const finP = et(P, "g").grupy!.flat();
       ok(P.koniec && et(P, "kg").grupy!.length === 6 && et(P, "k16").mecze.length === 8 && et(P, "kf").awans.length === 4 && finP.length === 16 && finP.filter((i: number) => i < 24).length === 4 && P.druzyny[finP.find((i: number) => P.druzyny[i].nazwa === "Salwador")!]?.nazwa === "Salwador" && P.etapy.slice(3).reduce((a: number, x: any) => a + x.mecze.length, 0) === 32 && P.etapy.flatMap((x: any) => x.mecze).every((m: any) => FP.wygranyT(m) >= 0), `${tryb}: H21 — MŚ plażowe 2027 (Salwador): kwalifikacje 24 (6×4 → 1/8 → 2 grupy → 4 miejsca), finał 16 drużyn, 32 mecze, bez remisów`);
       sg21.push(`${F.etapy.map((x: any) => x.mecze.length).join()}|${P.etapy.map((x: any) => x.mecze.length).join()}`);

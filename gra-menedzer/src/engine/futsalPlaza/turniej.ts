@@ -21,6 +21,7 @@ export interface DefEtapu {
   wycinek?: Partial<Record<string, [number, number]>>;
   reszta?: boolean;                   // uczestnicy = drużyny etapu źródłowego, które NIE awansowały (np. runda spadkowa) // tylko część awansu etapu źródłowego (np. zwycięzcy grup i najlepszy z drugich)
   neutralny?: boolean; pierwszyUSlabszego?: boolean; bezDogrywki?: boolean; dni?: number[];
+  /** grupy z losowania organizatora: indeksy drużyn; liczba ≥ 1000 = (liczba − 1000)-ty uczestnik z etapów źródłowych (np. zwycięzca grupy rundy wstępnej) */
   grupyStale?: number[][]; grupaStala?: number[]; // grupy z regulaminu / jedna znana grupa (reszta losowana)            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
   losuj?: boolean; gospodarzSlabszy?: boolean; // losowanie par (bez rozstawienia) i gospodarz — słabsza drużyna (niższa klasa)
   pary?: [[number, number], [number, number]][]; // pary z tabel etapu źródłowego: [[grupa, miejsce], [grupa, miejsce]] (gospodarz 1. meczu — pierwsza)
@@ -93,7 +94,7 @@ function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 
   const r = losFP(s, E.tag, E.key, d.kod, "losowanie"); const D = E.druzyny; const mecze: MeczT[] = [];
   const dni = d.dni ?? [0, 1, 2, 3, 4, 5];
   if (d.typ === "grupy") {
-    const grupy = d.grupyStale ?? (d.grupaStala ? [d.grupaStala, ...doGrup(r, ucz.filter((x) => !d.grupaStala!.includes(x)), D, d.grupa ?? 4)] : doGrup(r, ucz, D, d.grupa ?? 4)); const tabele: WierszT[][] = [];
+    const grupy = d.grupyStale?.map((g) => g.map((x) => (x >= 1000 ? ucz[x - 1000] : x))) ?? (d.grupaStala ? [d.grupaStala, ...doGrup(r, ucz.filter((x) => !d.grupaStala!.includes(x)), D, d.grupa ?? 4)] : doGrup(r, ucz, D, d.grupa ?? 4)); const tabele: WierszT[][] = [];
     grupy.forEach((g, gi) => {
       const pary = kazdy(g.length); const mm: MeczT[] = [];
       const rund = g.length % 2 ? g.length : g.length - 1;

@@ -839,6 +839,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 81 | Profil dyscypliny 3D dla wspólnej sceny meczu: boisko, bramki, strefy zmian, ławki i stolik, skład, sędziowie, czas, piłka, podłoże, kamery — futsal i plaża [łańcuch: profilDyscypliny3d + stadionFP → MeczGrany3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
 | 82 | H6: Ekstraklasa plażowa 2026 z 6 prawdziwymi klubami (źródło: Kujawsko-Pomorski ZPN), reszta modelowa; los ligi bez zmian [łańcuch: kluby2026.KLUBY_PE_2026 → ligaFP pEkstra|2026 → tabela, puchar, MP (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
 | 83 | H22: EBSL od 2027 w formacie 2026 (beachsoccer.com: 16 drużyn w Dywizji A, dwa turnieje, Superfinał 8, runda spadkowa 4, półfinały Dywizji B o awans); H21: MŚ plażowe 2027 w drugiej połowie roku [łańcuch: reprezentacje.ts → swiatDnia → zakładka Świat / Kadry, powołanie (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
+| 84 | Przegląd źródeł: eliminacje MŚ futsalu 2028 z prawdziwą rundą główną i terminarzem UEFA, U-19 EURO 2027 i EURO kobiet 2027 z prawdziwymi grupami [łańcuch: reprezentacje.ts → swiatDnia → zakładka Świat / Kadry, powołania (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

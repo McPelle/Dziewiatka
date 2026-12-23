@@ -20,7 +20,7 @@ import { zarejestruj } from "./swiat";
 import { odczytSwiata, wygranyT, type DruzynaT } from "./turniej";
 import type { Dyscyplina } from "./typy";
 
-export const UEFA_FUTSAL = [...FEDERACJE_FUTSAL, "Cypr", "Izrael", "Grecja", "Kosowo", "Estonia", "Turcja", "Islandia", "Malta", "Andora", "San Marino", "Gibraltar", "Walia"];
+export const UEFA_FUTSAL = [...FEDERACJE_FUTSAL, "Cypr", "Izrael", "Grecja", "Kosowo", "Estonia", "Turcja", "Islandia", "Malta", "Andora", "San Marino", "Gibraltar", "Walia", "Białoruś", "Irlandia Północna"]; // 2.1.19: Białoruś i Irlandia Północna — uczestnicy eliminacji UEFA w futsalu (uefa.com, losowania 2026); na końcu listy, wycinki bez zmian
 export const KANDYDACI_EURO_2030 = ["Chorwacja", "Finlandia", "Francja", "Gruzja", "Kazachstan", "Polska", "Hiszpania"];
 /** Turnieje rozegrane przed startem gry — zapis historyczny (źródła w README). */
 export const HISTORIA_REPREZENTACJI: { nazwa: string; dysc: Dyscyplina; wynik: string; polska: string }[] = [
@@ -58,18 +58,25 @@ export { polskaKadra, silaRepr };
 //    gospodarz od 2029 — los z czołówki federacji, przydział do rund wg siły, półfinały A1–B2 / B1–A2 (bez meczu o 3. miejsce), siła.
 //    Kadra: reprezentacja Polski U-19 w futsalu (próg i wiek powołania — kadry.ts).
 export const U19_FUTSAL = { pierwsza: 2027, coLat: 2, gospodarz2027: "Kazachstan", glowna: 25, wstepna: 12 };
+/** 2027 — grupy rundy głównej (uefa.com „Under-19 Futsal EURO main round groups”, 26.11.2026); liczba = zwycięzca grupy rundy wstępnej (0 — A, 1 — B, 2 — C). */
+export const U19_GLOWNA_2027: (string | number)[][] = [["Słowenia", "Belgia", "Białoruś", 1], ["Włochy", "Serbia", "Finlandia", "Czarnogóra"], ["Francja", "Bośnia i Hercegowina", "Słowacja", "Mołdawia"],
+  ["Czechy", "Turcja", "Łotwa", 0], ["Hiszpania", "Węgry", "Holandia", "Rumunia"], ["Portugalia", "Polska", "Anglia", 2], ["Ukraina", "Chorwacja", "Grecja", "Azerbejdżan"]];
+/** Indeksy grup rundy głównej 2027 w liście drużyn edycji (bezpośredni uczestnicy po kolei; zwycięzcy wstępnej — 1000 + nr grupy). */
+const grupyU19 = (R: number) => { void R; let i = 0; return U19_GLOWNA_2027.map((g) => g.map((k) => (typeof k === "number" ? 1000 + k : i++))); };
 zarejestruj({
   kod: "euroU19Futsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🇪🇺", organ: "UEFA", kadra: nazwaKadry("fU19"),
   nazwa: (R) => `Mistrzostwa Europy U-19 w futsalu ${R} (z eliminacjami)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = U19_FUTSAL.pierwsza; R <= y + 1; R += U19_FUTSAL.coLat) out.push({ sezon: R, od: `${R - 1}-10-01` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
     const r = losFP(s, "reprFP", "euroU19Futsal", R, "druzyny"); const gosp = R === 2027 ? U19_FUTSAL.gospodarz2027 : r.wybierz(UEFA_FUTSAL.slice(0, 15));
-    const el = UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, U19_FUTSAL.glowna + U19_FUTSAL.wstepna);
+    const el0 = UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, U19_FUTSAL.glowna + U19_FUTSAL.wstepna);
+    // 2027: 25 drużyn rundy głównej z losowania UEFA (kolejność grup), potem 12 drużyn rundy wstępnej (skład wstępnej — MODEL: kolejne federacje)
+    const el = R === 2027 ? [...U19_GLOWNA_2027.flat().filter((k): k is string => typeof k === "string"), ...UEFA_FUTSAL.filter((k) => k !== gosp && !U19_GLOWNA_2027.flat().includes(k)).slice(0, U19_FUTSAL.wstepna)] : el0;
     return [...el, gosp].map((k) => ({ nazwa: `${k} U-19`, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined }));
   },
-  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
+  etapy: (R, E) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); const staly = R === 2027 && (!E || E.druzyny[0]?.kraj === "Słowenia"); return [
     { kod: "wst", nazwa: "eliminacje — runda wstępna", data: `${R}-01-19`, typ: "grupy", wchodza: N(12, 25), grupa: 4, awans: 1, neutralny: true, dni: [0, 2, 4] },
-    { kod: "gl", nazwa: "eliminacje — runda główna", data: `${R}-03-30`, typ: "grupy", wchodza: N(25, 0), grupa: 4, awans: 1, neutralny: true, dni: [0, 2, 4] },
+    { kod: "gl", nazwa: "eliminacje — runda główna", data: `${R}-03-30`, typ: "grupy", wchodza: N(25, 0), grupa: 4, awans: 1, neutralny: true, dni: [0, 2, 4], ...(staly ? { grupyStale: grupyU19(R) } : {}) },
     { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-09-26`, typ: "grupy", zEtapu: ["gl"], wchodza: [37], grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
     { kod: "pf", nazwa: "półfinał", data: `${R}-10-01`, typ: "ko", neutralny: true },
     { kod: "f", nazwa: "finał", data: `${R}-10-03`, typ: "ko", neutralny: true },
@@ -84,17 +91,20 @@ zarejestruj({
 //    wyniki rundy głównej 2026 nieznane w grze), baraż = dwumecz 3. i 4. najlepszej drugiej drużyny (listopad), finały: 2 grupy po 4,
 //    półfinały i finał; następna edycja 2031 w tym samym formacie (gospodarz — los). Udział Polski — niezweryfikowany (w grze: losowo wg siły).
 export const KOBIETY_EURO = { edycja: 2027, gospodarz2027: "Chorwacja", coLat: 4, elitarna: 16 };
+/** 2027 — grupy rundy elitarnej (uefa.com „UEFA Women's Futsal EURO 2027 elite round guide”, 11.10.2026). */
+export const KOBIETY_ELITARNA_2027 = [["Portugalia", "Finlandia", "Holandia", "Czechy"], ["Węgry", "Szwecja", "Słowacja", "Bośnia i Hercegowina"], ["Hiszpania", "Włochy", "Francja", "Słowenia"], ["Polska", "Norwegia", "Ukraina", "Belgia"]];
 zarejestruj({
   kod: "euroKFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "♀️", organ: "UEFA",
   nazwa: (R) => `Mistrzostwa Europy kobiet w futsalu ${R} (od rundy elitarnej)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = KOBIETY_EURO.edycja; R <= y + 1; R += KOBIETY_EURO.coLat) out.push({ sezon: R, od: `${R - 1}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
     const r = losFP(s, "reprFP", "euroKFutsal", R, "druzyny"); const gosp = R === KOBIETY_EURO.edycja ? KOBIETY_EURO.gospodarz2027 : r.wybierz(UEFA_FUTSAL.slice(0, 12));
-    const el = r.tasuj(UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 24)).slice(0, KOBIETY_EURO.elitarna);
+    const el = R === KOBIETY_EURO.edycja ? KOBIETY_ELITARNA_2027.flat() : r.tasuj(UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 24)).slice(0, KOBIETY_EURO.elitarna); // 2027: grupy rundy elitarnej z losowania UEFA
     return [...el, gosp].map((k) => ({ nazwa: `${k} (kobiety)`, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined }));
   },
-  etapy: (R) => [
-    { kod: "el", nazwa: "eliminacje — runda elitarna", data: `${R - 1}-10-07`, typ: "grupy", wchodza: Array.from({ length: 16 }, (_, i) => i), grupa: 4, awans: 1, najlepsze: { miejsce: 2, ile: 4 }, neutralny: true, dni: [0, 2, 4] },
+  etapy: (R, E) => [
+    { kod: "el", nazwa: "eliminacje — runda elitarna", data: `${R - 1}-10-07`, typ: "grupy", wchodza: Array.from({ length: 16 }, (_, i) => i), grupa: 4, awans: 1, najlepsze: { miejsce: 2, ile: 4 }, neutralny: true, dni: [0, 2, 4],
+      ...(R === KOBIETY_EURO.edycja && (!E || E.druzyny[0]?.kraj === "Portugalia") ? { grupyStale: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]] } : {}) },
     { kod: "po", nazwa: "baraż", data: `${R - 1}-11-20`, typ: "dwumecz", zEtapu: ["el"], wycinek: { el: [6, 8] }, dni: [0, 4] },
     { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-03-14`, typ: "grupy", zEtapu: ["el", "po"], wycinek: { el: [0, 6], po: [0, 1] }, wchodza: [16], grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 3] },
     { kod: "pf", nazwa: "półfinał", data: `${R}-03-19`, typ: "ko", neutralny: true },
@@ -123,22 +133,42 @@ HISTORIA_REPREZENTACJI.push(
 export const POZA_UEFA_FUTSAL = ["Brazylia", "Argentyna", "Paragwaj", "Kolumbia", "Wenezuela", "Iran", "Japonia", "Tajlandia", "Uzbekistan", "Afganistan", "Maroko", "Angola", "Libia", "Panama", "Kostaryka", "Gwatemala", "Nowa Zelandia"];
 export const POZA_UEFA_PLAZA = ["Brazylia", "Paragwaj", "Argentyna", "Senegal", "Mauretania", "Japonia", "Iran", "Oman", "Tahiti", "Meksyk", "Kolumbia"];
 const EUROPA_PLAZA = ["Portugalia", "Hiszpania", "Włochy", "Białoruś", "Ukraina", "Szwajcaria", "Francja", "Polska", "Niemcy", "Turcja", "Azerbejdżan", "Gruzja", "Grecja", "Węgry", "Czechy", "Estonia", "Łotwa", "Litwa", "Mołdawia", "Rumunia", "Holandia", "Dania", "Anglia", "Norwegia"];
+/** 2028 — grupy rundy głównej eliminacji UEFA (uefa.com „2028 Futsal World Cup qualifying: Main round groups”; losowanie 19.06.2026). */
+export const MS_GLOWNA_2028 = [["Węgry", "Szwecja", "Armenia"], ["Czarnogóra", "Mołdawia", "Francja"], ["Niemcy", "Litwa", "Chorwacja"], ["Hiszpania", "Finlandia", "Macedonia Północna"],
+  ["Bośnia i Hercegowina", "Irlandia Północna", "Polska"], ["Kazachstan", "Białoruś", "Albania"], ["Portugalia", "Dania", "Rumunia"], ["Serbia", "Andora", "Holandia"],
+  ["Słowacja", "Estonia", "Ukraina"], ["Gruzja", "Kosowo", "Włochy"], ["Norwegia", "Belgia", "Słowenia"], ["Czechy", "Azerbejdżan", "Łotwa"]];
 export const MS = { futsal: { edycja: 2028, uefa: 7, druzyn: 24 }, plaza: { edycja: 2027, gospodarz2027: "Salwador", europa: 4, druzyn: 16 } };
 zarejestruj({
   kod: "msFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (eliminacje — UEFA)", kadra: nazwaKadry("fA"), ranking: "tak",
   nazwa: (R) => `Mistrzostwa Świata w futsalu ${R} (z eliminacjami UEFA)`,
   edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = MS.futsal.edycja; R <= y + 2; R += 4) out.push({ sezon: R, od: `${R - 2}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
   druzyny: (s, R) => {
-    const r = losFP(s, "reprFP", "msFutsal", R, "druzyny"); const eu = [...UEFA_FUTSAL, "Wyspy Owcze"];
+    const r = losFP(s, "reprFP", "msFutsal", R, "druzyny"); const eu0 = [...UEFA_FUTSAL, "Wyspy Owcze"];
+    const eu = R === MS.futsal.edycja ? [...MS_GLOWNA_2028.flat(), ...eu0.filter((k) => !MS_GLOWNA_2028.flat().includes(k))] : eu0; // 2028: runda główna z losowania UEFA (19.06.2026)
     return [...eu.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()), polska: k === "Polska" || undefined })),
       ...POZA_UEFA_FUTSAL.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()) }))];
   },
-  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
+  etapy: (R, E) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); const nEu = UEFA_FUTSAL.length + 1;
+    if (R === MS.futsal.edycja && (!E || E.druzyny[0]?.kraj === MS_GLOWNA_2028[0][0])) return [
+    // 2028 wg uefa.com „2028 Futsal World Cup qualifying: Main round groups” (9.12.2026): runda wstępna rozegrana przed startem gry; runda główna
+    // 14–21.10, 6–11.11, 8–9.12.2026 i 23.02–3.03.2027 (12 grup po 3, mecz i rewanż); do elitarnej 12 zwycięzców + 4 najlepsze drugie, pozostałe 8 drugich —
+    // baraże 12–21.04.2027 (losowanie otwarte); elitarna 6–15.09, 11–20.10, 13–22.12.2027 (5 grup po 4, mecz i rewanż); 5 zwycięzców do finałów,
+    // 4 najlepsze drugie — baraże elitarne 10–19.04.2028; MODEL: rozkład meczów w oknach, gospodarz baraży.
+    { kod: "gl", nazwa: "eliminacje UEFA — runda główna", data: `${R - 2}-10-14`, typ: "grupy", wchodza: N(36, 0), grupyStale: Array.from({ length: 12 }, (_, g) => [3 * g, 3 * g + 1, 3 * g + 2]), grupa: 3, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 12 }, dni: [0, 23, 55, 132, 135, 138] },
+    { kod: "gpo", nazwa: "eliminacje UEFA — baraże rundy głównej", data: `${R - 1}-04-12`, typ: "dwumecz", zEtapu: ["gl"], wycinek: { gl: [16, 24] }, losuj: true, dni: [0, 9] },
+    { kod: "el", nazwa: "eliminacje UEFA — runda elitarna", data: `${R - 1}-09-06`, typ: "grupy", zEtapu: ["gl", "gpo"], wycinek: { gl: [0, 16], gpo: [0, 4] }, grupa: 4, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 4 }, dni: [0, 3, 35, 38, 98, 101] },
+    { kod: "po", nazwa: "eliminacje UEFA — baraże", data: `${R}-04-10`, typ: "dwumecz", zEtapu: ["el"], wycinek: { el: [5, 9] }, losuj: true, dni: [0, 9] },
+    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-10-07`, typ: "grupy", zEtapu: ["el", "po"], wycinek: { el: [0, 5] }, wchodza: N(POZA_UEFA_FUTSAL.length, nEu), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 3, 6] },
+    { kod: "r16", nazwa: "1/8 finału", data: `${R}-10-16`, typ: "ko", neutralny: true },
+    { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-10-20`, typ: "ko", neutralny: true },
+    { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-10-25`, typ: "final4", neutralny: true, dni: [0, 4] },
+  ];
+    return [
     { kod: "wst", nazwa: "eliminacje UEFA — runda wstępna", data: `${R - 1}-01-26`, typ: "grupy", wchodza: N(24, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
     { kod: "gl", nazwa: "eliminacje UEFA — runda główna", data: `${R - 1}-04-02`, typ: "grupy", wchodza: N(24, 0), grupa: 3, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 8 }, dni: [0, 3, 6, 182, 185, 188] },
     { kod: "el", nazwa: "eliminacje UEFA — runda elitarna", data: `${R}-03-14`, typ: "grupy", grupa: 4, awans: 1, najlepsze: { miejsce: 2, ile: 4 }, neutralny: true, dni: [0, 2, 4] },
     { kod: "po", nazwa: "eliminacje UEFA — baraże", data: `${R}-04-14`, typ: "dwumecz", zEtapu: ["el"], wycinek: { el: [5, 9] }, dni: [0, 4] },
-    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-10-07`, typ: "grupy", zEtapu: ["el", "po"], wycinek: { el: [0, 5] }, wchodza: N(POZA_UEFA_FUTSAL.length, 48), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 3, 6] },
+    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-10-07`, typ: "grupy", zEtapu: ["el", "po"], wycinek: { el: [0, 5] }, wchodza: N(POZA_UEFA_FUTSAL.length, E && E.druzyny.length === 48 + POZA_UEFA_FUTSAL.length ? 48 : nEu), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 3, 6] },
     { kod: "r16", nazwa: "1/8 finału", data: `${R}-10-16`, typ: "ko", neutralny: true },
     { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-10-20`, typ: "ko", neutralny: true },
     { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-10-25`, typ: "final4", neutralny: true, dni: [0, 4] },

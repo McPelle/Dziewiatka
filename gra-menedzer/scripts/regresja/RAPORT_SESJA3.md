@@ -639,3 +639,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** wynik Superfinału 2026 ze źródła wtórnego; skład Dywizji B nieoficjalny.
 - **Zgodność z WSPOLNE_ZASADY:** los reprFP bez nowych tagów; nowe pola zapisu brak.
 - **Commit:** commit z kodem punktu w tytule
+
+## Przegląd aktualności źródeł H1–H50 (losowania UEFA: MŚ futsalu 2028, U-19 EURO 2027, EURO kobiet 2027)
+- **Zrobione:** przegląd wszystkich punktów H pod kątem nowych faktów z oficjalnych źródeł; zmiany: H21 (runda główna eliminacji 2028, baraże, terminy UEFA), H19 (grupy rundy głównej 2027), H20 (grupy rundy elitarnej 2027); wcześniej w tej serii: H6 (724f4326a), H21/H22 (5d007f960); turniej.ts — miejsce w stałej grupie dla zwycięzcy wcześniejszej rundy; testy w parytecie 100.
+- **Źródło:** uefa.com: 2028 Futsal World Cup qualifying main round groups (9.12.2026), Under-19 Futsal EURO main round groups (26.11.2026), Women's Futsal EURO 2027 elite round guide (11.10.2026); inside.fifa.com: kalendarz futsalu 2025–2028.
+- **Model gry:** skład rundy wstępnej U-19, rozkład meczów w oknach, wyniki (symulacja jak po starcie gry).
+- **Ryzyka:** edycje już zapisane zachowują dawne losowanie i format (sprawdzane po liście drużyn).
+- **Zgodność z WSPOLNE_ZASADY:** los reprFP bez nowych tagów; nowe pola zapisu brak; stare zapisy bez zmian.
+- **Commit:** commit z kodem punktu w tytule
