@@ -5440,6 +5440,20 @@ async function sekcja188Api3D() {
   ok(!/Math\.random|karieraZawodnika/.test(czytaj("src/engine/taktykaZespolu/mecz3d.ts").replace(/\/\/[^\n]*/g, "")), "API 3D bez losowania i bez wiedzy o trybie kariery");
   ok(/const ta = sfgLive\(s, m, atak\.klubId\), tb = sfgLive\(s, m, obr\.klubId\)/.test(czytaj("src/engine/meczNaZywo.ts")) && /sfgSilnika\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: wariant i krycie z planu SFG obu drużyn (gracz i AI) — ten sam plan co w meczu symulowanym (sfgSilnika)");
+  // G6-73: działanie, nie tylko tekst — kariera zawodnika: plan SFG klubu zawodnika na żywo = plan tego klubu prowadzonego przez AI
+  // (klub prowadzi trener AI; jeden organizm); w karierze menedżera plan gracza = plan z taktykaMeczu (ten sam co zagrajMecz)
+  { const HM = await import("../../src/engine/taktykaZespolu/hakiMeczu"), MZ = await import("../../src/engine/meczNaZywo");
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    ustawZiarno(7373); let zs0 = cisza(() => swiatDlaKreatora(SCIEZKA)); const k0 = klubyStartowe(zs0, "amator")[0];
+    zs0 = cisza(() => stworzKariereZawodnika(zs0, { imie: "Adam", nazwisko: "Stałofragmentowy", dataUr: `03.03.${zs0.sezon - 19}`, pozS: "SP", noga: "prawa", wzrost: 183, start: "amator", klubId: k0.klubId }));
+    const zs = zs0 as any, kl = zs.mojKlub as string, L = zs.ligi.find((l: any) => l.kluby.includes(kl)), ryw = L.kluby.find((x: string) => x !== kl);
+    const mz = cisza(() => MZ.rozpocznijMeczNaZywo(zs, kl, ryw, { ziarno: 73 }));
+    const zAI = klonS6(zs) as any; zAI.mojKlub = L.kluby.find((x: string) => x !== kl && x !== ryw); zAI.karieraZawodnika = undefined;
+    const pZ = r6(HM.sfgLive(zs, mz, kl)), pAI = r6(HM.sfgLive(zAI, mz, kl));
+    const ms0 = klonS6(swiatM6()) as any, km = ms0.mojKlub as string, Lm = ms0.ligi.find((l: any) => l.kluby.includes(km)), rm = Lm.kluby.find((x: string) => x !== km);
+    const mm = cisza(() => MZ.rozpocznijMeczNaZywo(ms0, km, rm, { ziarno: 73 }));
+    const pM = r6(HM.sfgLive(ms0, mm, km)), pS = r6(HM.sfgSilnika(HM.taktykaMeczu(ms0, km, rm, mm.dom.naBoisku, mm.gosc.naBoisku).pD));
+    ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
 }
