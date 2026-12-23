@@ -58,10 +58,10 @@ if (process.argv.includes("--siatka")) {
   console.log("  siatek-tkanin:", await p.evaluate(() => window.__rdzen.narz.siatki));
   const XB = 52.5, czasy = [0.18, 0.3, 0.55, 1.4];
   const rzedy = [];
-  for (const [v, nazwa] of [[30, "mocny 30 m/s"], [9, "lekki 9 m/s"]]) {
-    await p.evaluate(({ XB, v }) => { window.__klatka = 0; const r = window.__rdzen; r.narz.samaPilka = true; r.narz.kamera = { poz: [XB + 2.3, 1.7, 7.8], cel: [XB + 2.3, 1.0, 0], fov: 44 };
+  for (const [v, nazwa, tv] of [[30, "mocny 30 m/s", false], [9, "lekki 9 m/s", false], [30, "TV: mocny 30 m/s", true], [9, "TV: lekki 9 m/s", true]]) {
+    await p.evaluate(({ XB, v, tv }) => { window.__klatka = 0; const r = window.__rdzen; r.narz.samaPilka = true; r.narz.kamera = tv ? null : { poz: [XB + 2.3, 1.7, 7.8], cel: [XB + 2.3, 1.0, 0], fov: 44 };
       for (const ci of r.o.ciala.values()) if (Math.abs(ci.p[0]) > 40) { ci.p[0] = Math.sign(ci.p[0]) * 30; ci.cel = [ci.p[0], ci.p[1]]; } // pusta bramka (tylko ujęcie)
-      const b = r.o.pilka; b.p = [XB - 4.5, 1.05, 0.7]; b.v = [v, v > 20 ? 0.9 : 2.2, -0.15]; b.w = [0, 0, 0]; b.ziemia = false; b.wBramce = 0; r.narz.t = 0; }, { XB, v });
+      const b = r.o.pilka; b.p = [XB - 4.5, 1.05, 0.7]; b.v = [v, v > 20 ? 0.9 : 2.2, -0.15]; b.w = [0, 0, 0]; b.ziemia = false; b.wBramce = 0; r.narz.t = 0; }, { XB, v, tv });
     // rozbieg: czas do linii bramkowej, potem klatki w stałych odstępach od wejścia piłki w siatkę
     const kl = [];
     for (const tc of czasy) {
@@ -73,7 +73,7 @@ if (process.argv.includes("--siatka")) {
     }
     rzedy.push(kl);
   }
-  const ark = await c.newPage(); await ark.setViewportSize({ width: 1600, height: 400 });
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1600, height: 800 });
   await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(4,1fr);gap:2px">${rzedy.flat().map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:13px sans-serif;background:#0009;padding:1px 5px">${o}</span></div>`).join("")}</body>`);
   { const f = path.join(WYJ, `${ETAP}_siatka_mocny_i_lekki.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 72, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);

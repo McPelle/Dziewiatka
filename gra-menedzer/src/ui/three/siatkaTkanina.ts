@@ -171,6 +171,37 @@ export function lodTkaniny(szczebel: string): { odstep: number; iter: number } {
 export interface SiatkaSceny { g: THREE.Object3D; strona: number; t: Tkanina; geo: THREE.BufferGeometry; mesh: THREE.Mesh; iter: number; reszta: number; ostPilka: number[] | null; wBramce: boolean }
 
 /** Wyszukuje bramki (grupy z `userData.siatka`), ukrywa ich płaskie siatki i dokłada tkaninę z tym samym materiałem. */
+/** Tekstura siatki wg prawdziwej: oczko 12 cm, linka ok. 4 mm, węzły na skrzyżowaniach (karty producentów — docs/ARCHITEKTURA_MECZ3D).
+ *  Kafel 4 × 4 oczka = 0,48 m, 512 px (≈ 1067 px/m → linka ≈ 4 px). Przezroczyste tło: mipmapy uśredniają linki do niskiej
+ *  krycia, więc z kamery TV siatka jest delikatna, a z bliska widać pojedyncze linki i węzły. */
+export const KAFEL_SIATKI = 0.48;
+let _tex: THREE.CanvasTexture | null = null;
+export function teksturaLinek(): THREE.CanvasTexture {
+  if (_tex) return _tex;
+  const N = 512, o = N / 4, c = document.createElement("canvas"); c.width = c.height = N;
+  const g = c.getContext("2d")!; g.clearRect(0, 0, N, N);
+  // lekka „mgiełka” między linkami: z daleka (mipmapy) siatka czyta się jak jasny welon — widać kształt worka z kamery TV
+  g.fillStyle = "rgba(255,255,255,0.10)"; g.fillRect(0, 0, N, N);
+  g.strokeStyle = "rgba(248,248,246,0.92)"; g.lineWidth = 4; g.lineCap = "round";
+  for (let i = 0; i <= 4; i++) { const x = i * o; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, N); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(N, x); g.stroke(); }
+  g.fillStyle = "rgba(255,255,255,1)"; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { g.beginPath(); g.arc(i * o, j * o, 4.2, 0, Math.PI * 2); g.fill(); }
+  // ciemniejszy rdzeń linki (skręt, cień) — linka nie jest płaską białą kreską
+  g.strokeStyle = "rgba(170,172,170,0.55)"; g.lineWidth = 1.2;
+  for (let i = 0; i <= 4; i++) { const x = i * o + 0.8; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, N); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(N, x); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace;
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; _tex = t; return t;
+}
+
+/** Tylny stelaż (rura górna, dolna i wysięgniki w narożnikach), gdy bramka stadionu go nie ma — siatka „box” wisi na nim. */
+function stelaz(g: THREE.Object3D, k: KsztaltSiatki, strona: number) {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.4, metalness: 0.55 });
+  const rura = (a: THREE.Vector3, b: THREE.Vector3, r: number) => { const L = a.distanceTo(b); const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 12), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); m.castShadow = true; m.name = "stelazSiatki"; g.add(m); };
+  const { W, H, Dg, Dd } = k, x = (d: number) => d * strona;
+  for (const z of [-W / 2, W / 2]) { rura(new THREE.Vector3(x(Dd), 0, z), new THREE.Vector3(x(Dg), H, z), 0.025); rura(new THREE.Vector3(0, H - 0.02, z), new THREE.Vector3(x(Dg), H - 0.02, z), 0.02); rura(new THREE.Vector3(0, 0.02, z), new THREE.Vector3(x(Dd), 0.02, z), 0.018); }
+  rura(new THREE.Vector3(x(Dg), H, -W / 2), new THREE.Vector3(x(Dg), H, W / 2), 0.025);
+  rura(new THREE.Vector3(x(Dd), 0.02, -W / 2), new THREE.Vector3(x(Dd), 0.02, W / 2), 0.018);
+}
+
 export function podepnijTkaniny(scena: THREE.Object3D, szczebel: string): SiatkaSceny[] {
   const { odstep, iter } = lodTkaniny(szczebel);
   const out: SiatkaSceny[] = [];
@@ -188,10 +219,14 @@ export function podepnijTkaniny(scena: THREE.Object3D, szczebel: string): Siatka
     const t = zbudujTkanine(ks, odstep);
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(t.mapa.length * 3); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
-    const uv = new Float32Array(t.uv.length); for (let i = 0; i < uv.length; i++) uv[i] = t.uv[i] / kafel;
+    void kafel; const uv = new Float32Array(t.uv.length); for (let i = 0; i < uv.length; i++) uv[i] = t.uv[i] / KAFEL_SIATKI;
     geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(t.idx, 1));
-    const mesh = new THREE.Mesh(geo, boki.material); mesh.name = "siatkaTkanina"; mesh.frustumCulled = false; mesh.renderOrder = boki.renderOrder;
+    const mat = new THREE.MeshBasicMaterial({ map: teksturaLinek(), transparent: true, side: THREE.DoubleSide, depthWrite: false, color: 0xf4f4f2 });
+    const mesh = new THREE.Mesh(geo, mat); mesh.name = "siatkaTkanina"; mesh.frustumCulled = false; mesh.renderOrder = boki.renderOrder;
     g.add(mesh); boki.visible = false;
+    // stelaż: jeśli bramka nie ma rur za linią bramkową (wysięgniki stadionu), siatka „box” wisi na własnym stelażu
+    let maRury = false; g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.geometry as THREE.BufferGeometry).type === "CylinderGeometry" && Math.abs(m.position.x) > 0.5) maRury = true; });
+    if (!maRury && !ks.luzna) stelaz(g, ks, strona);
     g.traverse((o) => { if (o.name === "siatka") o.visible = false; });
     const s: SiatkaSceny = { g, strona, t, geo, mesh, iter, reszta: 0, ostPilka: null, wBramce: false };
     przepiszPozycje(s); out.push(s);
