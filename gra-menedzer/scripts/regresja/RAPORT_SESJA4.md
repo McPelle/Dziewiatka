@@ -234,3 +234,19 @@ Poprawka lustra gości (zgłoszenie sesji 6): `z` mnożone przez `kier` w `rdzen
   najwyższa prędkość 38,2 km/h (≤ 37,6). Przyczyna w `aiZawodnika3d/decyzje.ts:56` (`tempo`): od ok. 20 m do celu tempo = 0,85·vMax
   (≈ 26 km/h, powyżej progu sprintu), a przy dd < 1 m v = 0 (brak mikroruchu). Dla porównania moje AI rdzenia: 9,8–10,6 km, ~43–54 sprinty.
 - Poza normą (silnik, bez zmian, jak wcześniej): strzały celne 11,2, żółte 5,0, mecze z posiadaniem > 60% 21%.
+
+## Kadr W2, fizyka siatki, korekta rąk (prośby sesji głównej i sesji 5)
+
+- **W2** (6013244e): przy polu karnym kamera płynnie wyżej i stromiej (40→52 m, D −22 m, FOV 15,5→21°), całe pole karne,
+  bramka przed strefą HUD (strona przycisków ~62% kadru, strona gałki ~30%). Zrzut `zrzuty_sesja4/B_W2_akcja_pod_polem_karnym.jpg`
+  z AI sesji 6. Tło za linią końcową (bloki trybun) — sesja 7.
+- **Siatka bramki** (cde136a4, 9238097b): rdzeń — sprężyna siatki na 4 ścianach (worek 0,75 m przy 30 m/s, 0,47 m przy 20 m/s,
+  odbicie ~15%, przy ramie sztywniej; boczna siatka, dach i tył od zewnątrz); scena — tkanina PBD `ui/three/siatkaTkanina.ts`
+  (wspólna: hale/plaża przez `podepnijTkaniny`), LOD 0,16–0,42 m, nigdy wyłączona, deterministyczna. Klatki mocny/lekki:
+  `zrzuty_sesja4/B_siatka_mocny_i_lekki.jpg`. Kontrole 140–143: OK. Źródła i luka (EN 748) — ARCHITEKTURA_MECZ3D.md.
+- **Ręce vs strój** (d9fa1dd58): `ruch/korektaRak.ts` po mikserze. Miara strażnika sesji 5 (receWStroju): przed 37 mm / 170 póz,
+  po 7,8 mm — przedramię i dłoń kontra spodenki, uda, biodra: 0. Reszta: skóra ramienia przy pasze w koszulce (wagi barku —
+  sesja 5, zgłoszone wraz z prośbą o hak `__korektaRak` w strażniku; test `scripts/mecz3d/ruch/test_rak.ts`).
+
+**Znalezione u innych**: sesja 5 — wagi skórowania barku (skóra upperarm w koszulce na piersi do 7,8 mm w sprincie);
+sesja 6 — tempo biegu w `decyzje.ts:56` (sprinty 96 vs 48 ± 16, dystans 7,76 km).

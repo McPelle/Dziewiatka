@@ -14,3 +14,6 @@ Nowy mecz 3D — etap B (sesja 4):
 - Przyciski zmieniają się w ataku i w obronie. Przytrzymanie ładuje siłę strzału albo podania. Nowe akcje: prostopadłe, zwód, osłona piłki, podwojenie krycia, wyjście bramkarza.
 - Mini-mapa z ustawieniem i stylem gry, nazwisko nad Twoim zawodnikiem.
 - Grafika w jakości 4K: ostrzejsza murawa, miękkie cienie, odbicia, blask reflektorów nocą, oficjalna piłka rozgrywek, pełne trybuny.
+Siatka bramki żyje: mocny strzał wypycha głęboki worek, który faluje i wraca, lekki ledwo ją porusza; piłka odbija się też od bocznej siatki i dachu.
+Ręce piłkarzy nie wchodzą już w spodenki i uda — nawet w pełnym sprincie.
+Przy akcji pod polem karnym kamera wznosi się i pokazuje całe pole karne, a bramka nie chowa się pod przyciskami.
