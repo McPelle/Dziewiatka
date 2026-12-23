@@ -5670,10 +5670,10 @@ async function sekcja187AutoAZ() {
       ok(legal === nK && roznSily / nK < 0.01 && ms <= 1.5 && /skladKlubuAI\(s, klubId, formacjaAI/.test(czytaj("src/engine/sezon.ts")) && /skladKlubuAI\(s, id, formacja\)/.test(czytaj("src/engine/meczNaZywo.ts")),
         "kluby AI: skład tym samym rdzeniem oceny co AUTO gracza (przepisy na każdym szczeblu), siła jak dawniej (< 1%), ≤ 1,5 ms na klub; kolejka i mecz na żywo"); }
   }
-  // kariera zawodnika: klub prowadzi trener AI — plan zmian asystenta (funkcja menedżera) nie wstrzymuje ani nie zastępuje zmian trenera
-  // (regresja latka203 G: świeżość zawodnika 58,1% vs 75,6% kolegów — plan blokował zmiany trenera do ostatniej minuty planu)
-  ok(/const planG = autoGracza \?/.test(czytaj("src/engine/meczNaZywo.ts")) && /!s\.karieraZawodnika && s\.taktyka\?\.auto \? s\.taktyka\.asystent\?\.planZmian/.test(czytaj("src/engine/mecz.ts")) && /m\.koniec \|\| s\.karieraZawodnika\) return/.test(czytaj("src/engine/generatorTaktyki/zmianyLive.ts")),
-    "kariera zawodnika: plan zmian asystenta nie działa (symulacja, na żywo, wykonanie planu) — zmiany robi trener AI klubu, tak samo w obu silnikach");
+  // G6-77: kariera zawodnika — klub prowadzi asystent AUTO na s.taktyka (jak widok menedżera, „krok w krok”): plan zmian asystenta
+  // działa tak samo w symulacji i na żywo, w obu karierach (bez gałęzi karieraZawodnika)
+  ok(/const planG = ai\.klubId === s\.mojKlub && s\.taktyka\?\.auto \?/.test(czytaj("src/engine/meczNaZywo.ts")) && /const planAuto = d\.klubId === s\.mojKlub && s\.taktyka\?\.auto \?/.test(czytaj("src/engine/mecz.ts")) && /if \(!s\.taktyka\?\.auto \|\| m\.koniec\) return;/.test(czytaj("src/engine/generatorTaktyki/zmianyLive.ts")),
+    "plan zmian asystenta AUTO w obu karierach i obu silnikach tak samo (kariera zawodnika = widok menedżera z AUTO, G6-77)");
   wspolneTZ6("#76");
 }
 
