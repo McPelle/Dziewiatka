@@ -750,6 +750,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 6 | Kadry klubów AI wypełniają protokół meczowy swojego szczebla (pełna ławka), a mecze innych lig w tle grają według swoich przepisów zmian | `parytet-trybow (234)` [łańcuch] |
 | 7 | Gra zachowuje pliki i zapisy: prośba o trwały magazyn, po wyczyszczeniu pamięci przez przeglądarkę ciche ponowne pobranie (zapis nienaruszony), podpowiedź instalacji na iPhonie | `parytet-trybow (235)` + `e2e4/magazyn.js` [łańcuch] |
 | 8 | Mecz na żywo: menu pauzy — statystyki, skład z notami, formacja (zastosuj), dźwięk, „Wznów” | `parytet-trybow (235)` + `e2e4/pauza.js` [łańcuch] |
+| 9 | Ciężkie rendery (stroje, obrazy 3D) idą przez wspólny planer: po jednym na chwilę bezczynności, pilne najpierw, na słabym telefonie tylko widoczne | `parytet-trybow (236)` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 
