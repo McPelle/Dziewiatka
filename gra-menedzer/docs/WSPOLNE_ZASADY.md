@@ -13,6 +13,16 @@ Punkt wyjścia = nowsze filmy Gry B. Jeśli jakikolwiek element (grafika, silnik
 Gracz: „nie trzymaj się hali, a tych filmików, które wysłałem ostatnio — tak to ma idealnie wyglądać, albo lepiej”. Wzorcem dla CAŁEJ grafiki (murawa, stadion, trybuny, ludzie, stroje, światło, hala, plaża, menu 3D) ORAZ silnika i mechaniki (ruch, fizyka, AI, kamera, tempo, sterowanie, oprawa TV) są nagrania Gry B z 20.12 — N1–N14 (FILMY_ANALIZA §0.2, liczby §1–§7). Każda sesja i agent pracuje Z TYMI KLATKAMI PRZED OCZAMI od początku (szablon), nie dopiero przy ocenie. Ocena koordynatora: obok siebie z odpowiednią klatką/odcinkiem N1–N14; nie tak samo / nie lepiej → poprawka aż dorówna. Hala sesji 3 nie jest już wzorcem — sama też musi dorównać Grze B. Zapadka jakości dalej działa: co przebije Grę B, staje się wzorcem dla reszty.
 Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1–N14” (slug a54bd1f8-b917-4b7f-9e97-c84e1e205251; read_artifact / list_files; czytaj narzędziem read_artifact / otwórz). Klatki tylko jako wzorzec: NIE do repo (repo publiczne), nie kopiujemy zasobów, tylko poziom i zachowanie.
 
+## ⛔⛔ BRAMKA PRZED WYSŁANIEM — OBOWIĄZKOWA, BEZ WYJĄTKÓW (gracz 23.12)
+Cel: nie tracić czasu i limitu na zwroty. Każde zgłoszenie do oceny (grafika, mechanika, silnik) MUSI zaczynać się blokiem „KONTROLA PRZED WYSŁANIEM”:
+1. Wzorzec: które klatki Gry B (N#/klatka) porównano, obok których zrzutów (ścieżki plików obok siebie, ta sama sytuacja i odległość kamery, prawdziwy potok gry — nie podgląd).
+2. Było → jest: każdy punkt z poprzedniej recenzji koordynatora, każdy ze zrzutem; żaden pominięty.
+3. Własna ocena: „tak samo / lepiej / gorzej” dla: kształt i detal, materiały, światło i cienie, ludzie, ruch, kamera, otoczenie. Choć jedno „gorzej” → NIE WYSYŁAJ.
+4. Kanciastość, prześwity, przenikania, migotanie: sprawdzone z każdej strony i odległości — 0.
+5. Platformy: profil słaby iPhone (SE2/XR) i słaby Android — liczby (ms/klatkę, trójkąty, pamięć).
+6. Liczby mechaniki/silnika z FILMY_ANALIZA i danych (jeśli dotyczy).
+Zgłoszenie bez pełnego bloku koordynator odrzuca bez oceny. Zgłoszenie z „tak samo/lepiej” które w ocenie okaże się wyraźnie gorsze — ostrzeżenie; powtórka — obszar przechodzi pod ścisły nadzór (każdy krok przed pushem do koordynatora).
+
 ## ⛔⛔ MAKSYMALNIE 2–3 PODEJŚCIA DO AKCEPTACJI (gracz 23.12)
 Każdy element ma przejść ocenę koordynatora najpóźniej w 2.–3. podejściu. Przed wysłaniem: samodzielne porównanie obok siebie z klatkami Gry B, odhaczenie KAŻDEGO punktu z poprzedniej recenzji (lista „było → jest” ze zrzutem do każdego punktu) i własna lista braków wobec wzorca. Coś jeszcze odstaje → nie wysyłasz, pracujesz dalej. Wysłanie tego samego stanu bez poprawienia uwag = naruszenie zasad.
 
