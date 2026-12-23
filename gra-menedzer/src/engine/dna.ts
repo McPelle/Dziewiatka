@@ -131,6 +131,14 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: 
 // Brak osoby bez DNA i brak duplikatu = pełny przebieg niczego by nie zmienił (wynik identyczny, bez budowy zbioru).
 // Działa także, gdy generatory co dzień odtwarzają obiekty osób z tym samym DNA (ludzie klubu, kadra sędziów, składy orzekające).
 let _bufDna = new Float64Array(8192);
+// Sesja 7: przy tym samym przejściu strażnik DNA zbiera skrót „imię+nazwisko (32 bity) · prawdziwa (1 bit) · DNA (20 młodszych bitów)” — po sortowaniu
+// sąsiednie wpisy z tym samym skrótem imienia i innym DNA = możliwy imiennik. Brak takich par → strażnik imion (strazImion)
+// nie musi chodzić po stanie drugi raz (szybka ścieżka dnia). Fałszywy alarm (kolizja skrótu) = tylko pełne sprawdzenie.
+let _bufIm = new Float64Array(8192);
+let _bezImiennikow: object | null = null;
+const skrotImienia = (i: string, n: string) => { let h = 2166136261; const t = i.trim() + "\u0001" + n.trim(); for (let k = 0; k < t.length; k++) h = Math.imul(h ^ t.charCodeAt(k), 16777619); return h >>> 0; };
+/** Czy ostatni strażnik DNA na tym stanie stwierdził na pewno brak imienników (wołać zaraz po zapewnijDna). */
+export function pewnyBrakImiennikow(s: object): boolean { const b = _bezImiennikow === s; _bezImiennikow = null; return b; }
 
 /** Osoby pilnowane przez strażnika: faza A — zawodnicy, sztaby, juniorzy; faza B (po sędziach puli) — kadra sędziów, organy,
  *  ludzie klubu. Kolejność jak w pełnym przebiegu (od niej zależy, kto przy duplikacie dostaje nowe DNA). */
@@ -197,11 +205,17 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
   // Ta sama osoba bywa w kilku strukturach naraz (Klub.sztab ↔ s.personel ↔ życie klubu ↔ murawa, legenda klubu jako trener
   // bramkarzy) — z tym samym DNA. To NIE jest duplikat: duplikat = to samo DNA u osób o różnej tożsamości (imię+nazwisko).
   // Bez tego strażnik co dzień losował im nowe DNA (twarze zmieniały się z dnia na dzień, rozjeżdżał się determinizm).
+  _bezImiennikow = null; let ileIm = 0;
   const bezZmian = odwiedzOsoby(s, lista, (o) => {
     const d = o.dna;
     if (typeof d !== "number" || d !== d) return false; // brak DNA (albo nietypowa wartość ze starego zapisu) — pełny przebieg
     if (ile === _bufDna.length) { const b = new Float64Array(ile * 2); b.set(_bufDna); _bufDna = b; }
     _bufDna[ile++] = d;
+    const x = o as { imie?: unknown; nazwisko?: unknown; realny?: unknown; real?: unknown };
+    if (typeof x.imie === "string" && typeof x.nazwisko === "string") {
+      if (ileIm === _bufIm.length) { const b = new Float64Array(ileIm * 2); b.set(_bufIm); _bufIm = b; }
+      _bufIm[ileIm++] = skrotImienia(x.imie, x.nazwisko) * 2097152 + (x.realny || x.real ? 1048576 : 0) + ((d >>> 0) & 0xfffff);
+    }
     return true;
   }, "AB") && (() => {
     const t = _bufDna.subarray(0, ile).sort(); let pow: Set<number> | null = null;
@@ -215,6 +229,28 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
     for (const grupa of Object.values((s as { sedziowie?: Record<string, { imie: string; nazwisko: string; region?: string; klasa?: string; dna?: number }[]> }).sedziowie ?? {}))
       for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.dna == null) { o.dna = dnaSedziego(o); n++; }
   };
+  if (bezZmian) { // imiennicy: ta sama para imię+nazwisko (skrót) przy różnym DNA; trener gracza (s.trener) też zajmuje imię
+    const tr = (s as { trener?: unknown }).trener;
+    if (typeof tr === "string" && /\S\s+\S/.test(tr.trim()) && typeof s.trenerDna === "number") {
+      const m = tr.trim().match(/^(.*\S)\s+(\S+)$/)!;
+      if (ileIm === _bufIm.length) { const b = new Float64Array(ileIm * 2); b.set(_bufIm); _bufIm = b; }
+      _bufIm[ileIm++] = skrotImienia(m[1], m[2]) * 2097152 + ((s.trenerDna >>> 0) & 0xfffff);
+    }
+    // w grupie jednego skrótu: ≥2 różne DNA, z czego co najmniej jedno nie jest prawdziwą osobą → możliwy imiennik
+    // (dwie prawdziwe osoby o tym samym imieniu i nazwisku to fakt z danych; tę samą osobę w kilku strukturach łączy DNA)
+    const t = _bufIm.subarray(0, ileIm).sort(); let brak = true;
+    for (let i = 0; i < ileIm && brak;) {
+      const h = Math.floor(t[i] / 2097152); let j = i + 1;
+      while (j < ileIm && Math.floor(t[j] / 2097152) === h) j++;
+      if (j - i > 1) { // rzadkie: ta sama osoba w kilku strukturach albo imiennik — różne DNA wśród wpisów grupy
+        const dna = new Map<number, boolean>(); // DNA → prawdziwa osoba (jeśli którakolwiek kopia ma znacznik)
+        for (let k = i; k < j; k++) { const r = t[k] % 2097152, d = r % 1048576; dna.set(d, (dna.get(d) ?? false) || r >= 1048576); }
+        if (dna.size > 1 && [...dna.values()].some((r) => !r)) brak = false;
+      }
+      i = j;
+    }
+    if (brak) _bezImiennikow = s;
+  }
   if (bezZmian) sedziowiePuli(); // osoby A/B mają DNA, więc sędziowie puli (tylko bez DNA) ich nie dotyczą
   else {
     const uzyte = new Map<number, unknown>(); // DNA → tożsamość (ta sama osoba w kilku strukturach zachowuje DNA)

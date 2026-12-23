@@ -222,7 +222,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
   zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   try { zapewnijLudziSwiata(s); } catch { /* łatka 1.6.7: ludzie świata (nowa liga / stary zapis) — przed strażnikiem DNA */ }
-  zapewnijDna(s as any, osoby); zapewnijImiona(s); // sesja 7: bez imienników (strazImion) — nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
+  zapewnijDna(s as any, osoby); zapewnijImiona(s, { poDna: true }); // sesja 7: bez imienników (strazImion) — nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
   zapewnijBudowe(s, { lista: osoby }); // nowe osoby — wzrost i waga (engine/budowaGra.ts)
   zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
   przytnijSkrzynke(s); // skrzynka: wspólny limit + ochrona ważnych wiadomości (moduły dodające „na surowo”) — engine/skrzynka.ts

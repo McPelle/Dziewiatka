@@ -9,7 +9,7 @@
 // (3) ludzie świata (rejestr niezależny od trybu gry — parytet trybów; strażnik ich nie zmienia), (4) reszta w kolejności stanu (starsi wcześniej:
 // kolejność wstawiania przetrwa zapis JSON). Nowe imię: Polak — z pul generatora świata wg roku urodzenia i płci
 // (generatorSwiata/osoby), obcokrajowiec — imiona i nazwiska rodaków z tego samego kraju w świecie gry. Deterministycznie z DNA.
-import { haszDna, kazdaOsoba, plecZImienia } from "./dna";
+import { haszDna, kazdaOsoba, pewnyBrakImiennikow, plecZImienia } from "./dna";
 import { Los } from "./generatorSwiata/los";
 import { nazwiskoZenskie, noweImie } from "./generatorSwiata/osoby";
 import { NAZW_SZER } from "./generatorRozmow/osobowosc";
@@ -20,8 +20,10 @@ type Os = { dna?: number; imie?: string; nazwisko?: string; plec?: string; kraj?
 const klucz = (i: string, n: string) => `${i.trim()}\u0001${n.trim()}`;
 
 /** Nadaje nowe imię (i w razie potrzeby nazwisko) każdemu imiennikowi. Zwraca liczbę zmienionych osób. */
-export function zapewnijImiona(s: StanGry): number {
+export function zapewnijImiona(s: StanGry, o: { poDna?: boolean } = {}): number {
   if (!s || typeof s !== "object") return 0;
+  // wołane zaraz po strażniku DNA (dzien.ts): on w tym samym przejściu sprawdził skróty imion — zwykły dzień bez drugiego przejścia
+  if (o.poDna && pewnyBrakImiennikow(s)) return 0;
   // szybka ścieżka (zwykły dzień): jedno przejście, imię+nazwisko → pierwsze DNA; pełny przebieg tylko przy imienniku
   {
     const pierwsze = new Map<string, number>(); let jest = false;
