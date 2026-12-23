@@ -80,7 +80,7 @@ function tekstury() {
 
 const GLSL_FUNKCJE = /* glsl */ `
 varying vec2 vMP; varying vec3 vMT; varying vec3 vMB;
-uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa;
+uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa; uniform sampler2D uSlady;
 uniform vec3 uKol; uniform vec2 uZasieg; uniform float uWzor, uPasy, uSheen, uSucho, uPlamy, uLys, uChwasty, uKrzywe, uFarba;
 uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno, uProste, uWys, uLogo; uniform vec2 uPol;
 float mHash(vec2 p) { p = fract(p * vec2(123.34, 456.21) + uZiarno); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -164,6 +164,7 @@ vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5;
 vec4 zm = texture2D(uMapa, mu);
 float zuz = zm.r * uZuz * uLys * 1.25 + zm.g * min(1.0, uZuz * 1.6) * 0.85 + max(0.0, zm.a - 0.5) * 2.0 * uPlamy * (0.5 + uZuz);
 zuz += ((uProste > 0.5 ? mSzum(pp * 1.3) : mFbm(pp * 1.3)) - 0.5) * 0.4 + (tA.b - 0.5) * 0.25;
+zuz += texture2D(uSlady, mu).r * 0.95; // sesja 7 (pkt 30): ślady meczu — wślizgi, interwencje bramkarzy, wyrwana darń (malujSladMurawy)
 if (uSztuczna > 0.5) zuz *= 0.25;
 float rzadka = smoothstep(0.22, 0.48, zuz), lysa = smoothstep(0.5, 0.64, zuz);
 kol = mix(kol, mix(kol, vec3(0.16, 0.13, 0.06), 0.5) * 0.85, rzadka); // przerzedzona, wydeptana darń
@@ -217,7 +218,7 @@ function tanyFragment(f: string): string {
 export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
   const t = tekstury();
   const U: Record<string, THREE.IUniform> = {
-    uTA: { value: t.ta }, uTN: { value: t.tn }, uZA: { value: t.za }, uZN: { value: t.zn }, uMapa: { value: t.mapa },
+    uTA: { value: t.ta }, uSlady: { value: pustaMapaSladow() }, uTN: { value: t.tn }, uZA: { value: t.za }, uZN: { value: t.zn }, uMapa: { value: t.mapa },
     uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
     uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
     uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
@@ -265,6 +266,41 @@ roughnessFactor = mix(roughnessFactor, 0.04, mWoda);`)
   };
   m.customProgramCacheKey = () => (tania ? "murawa-pbr-tania" : "murawa-pbr");
   return m;
+}
+
+// ——— ślady meczu (pkt 30, sesja 7) ———
+// Mapa śladów nad boiskiem z otoczeniem (zasięg jak mapa zużycia: ±56,5 × ±37 m, 768 × 503, ~15 cm na teksel, jeden kanał R8 —
+// wysłanie po zdarzeniu ~0,39 MB), kanał R dodawany
+// w shaderze do zużycia: ok. 0,25 — przerzedzona, wydeptana darń; > 0,5 — wyrwana darń i gleba (ta sama logika co zużycie z mapy).
+// Ślady się sumują i zostają do końca meczu. Kształty deterministyczne (kierunek z położenia), bez Math.random → powtórka identyczna.
+let _pustaSl: THREE.DataTexture | null = null;
+function pustaMapaSladow(): THREE.DataTexture { if (!_pustaSl) { _pustaSl = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); _pustaSl.needsUpdate = true; } return _pustaSl; }
+const SL_W = 768, SL_H = Math.round((768 * MUR_MAPA_ZASIEG[1]) / MUR_MAPA_ZASIEG[0]);
+export type RodzajSladu = "wslizg" | "upadek" | "bramkarz" | "darn";
+interface MapaSladow { tex: THREE.DataTexture; d: Uint8Array }
+/** Ślad meczu na murawie w miejscu (x, z) sceny (środek boiska = 0). Działa na wspólnych uniformach (pełny i tani wariant). */
+export function malujSladMurawy(m: THREE.Material, x: number, z: number, rodzaj: RodzajSladu, kat?: number): void {
+  const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined; if (!U?.uSlady) return;
+  let ms = U.uSlady.value?.userData?.mapaSladow as MapaSladow | undefined;
+  if (!ms) { const d = new Uint8Array(SL_W * SL_H);
+    const tex = new THREE.DataTexture(d, SL_W, SL_H, THREE.RedFormat); tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    ms = { tex, d }; tex.userData.mapaSladow = ms; U.uSlady.value = tex; }
+  // płaszczyzna murawy obrócona o −90° wokół X: lokalne (x, y) = świat (x, −z); mu = p / zasięg · 0,5 + 0,5
+  const u = (x / MUR_MAPA_ZASIEG[0]) * 0.5 + 0.5, v = (-z / MUR_MAPA_ZASIEG[1]) * 0.5 + 0.5;
+  const hz = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, a = kat ?? hz * Math.PI;
+  const [dl, sz, sila] = rodzaj === "wslizg" ? [2.6, 0.38, 0.62] : rodzaj === "bramkarz" ? [1.4, 0.7, 0.5] : rodzaj === "upadek" ? [1.0, 0.55, 0.34] : [0.32, 0.22, 0.7];
+  const mx = (MUR_MAPA_ZASIEG[0] * 2) / SL_W, my = (MUR_MAPA_ZASIEG[1] * 2) / SL_H, ca = Math.cos(a), sa = Math.sin(a), R = Math.ceil(Math.max(dl, sz) / Math.min(mx, my));
+  const cx = Math.round(u * SL_W), cy = Math.round(v * SL_H);
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    const px = cx + i, py = cy + j; if (px < 0 || py < 0 || px >= SL_W || py >= SL_H) continue;
+    const wx = i * mx, wz = j * my, du = wx * ca + wz * sa, dv = -wx * sa + wz * ca; // układ śladu (wzdłuż, w poprzek)
+    const t = du / (dl / 2); if (Math.abs(t) > 1) continue;
+    const szer = rodzaj === "wslizg" ? sz * (0.55 + 0.45 * (t + 1) / 2) : sz; // wślizg: rozszerza się ku końcowi (bruzda od korków)
+    const e = 1 - Math.pow(Math.abs(dv) / (szer / 2), 2) - (rodzaj === "wslizg" ? 0 : t * t); if (e <= 0) continue;
+    const w = Math.min(1, e * 1.8) * sila * (rodzaj === "wslizg" ? 0.7 + 0.3 * Math.abs(Math.sin(dv * 40)) : 1); // prążki korków
+    const k = py * SL_W + px; ms.d[k] = Math.min(255, ms.d[k] + Math.round(w * 255));
+  }
+  ms.tex.needsUpdate = true;
 }
 
 /** Zmiana parametrów murawy w locie (pogoda, zużycie, wzór) — bez rekompilacji. */

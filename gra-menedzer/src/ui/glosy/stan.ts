@@ -78,3 +78,10 @@ if (typeof window !== "undefined" && glosyAktywne()) {
   const odblokuj = () => { kontekstAudio(); void silnikGlosow().then((m) => m.rozgrzej()).catch(() => undefined); };
   for (const ev of ["touchend", "click", "keydown"]) window.addEventListener(ev, odblokuj, { once: true, passive: true });
 }
+
+// ——— pkt 50 (sesja 7): głośność głosów (komentarz, spiker, rozmowy) — osobno od muzyki, trybun i efektów ———
+const sluchGl = new Set<(v: number) => void>();
+/** Głośność głosów 0..1 (domyślnie 1). */
+export function glosnoscGlosow(): number { const v = Number(czytaj("dz_glosnoscGlosow") ?? "1"); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; }
+export function ustawGlosnoscGlosow(v: number): void { const x = Math.max(0, Math.min(1, v)); pisz("dz_glosnoscGlosow", String(x)); sluchGl.forEach((f) => { try { f(x); } catch { /* */ } }); }
+export const sluchajGlosnosciGlosow = (f: (v: number) => void) => { sluchGl.add(f); return () => { sluchGl.delete(f); }; };

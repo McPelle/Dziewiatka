@@ -315,3 +315,67 @@ Stara scena (Mecz3D) miała pełne studio pogody, a nowa tylko mokrą murawę i 
 - Jasność: nowa scena ma w dzień ekspozycję ACES 1,6, a plan starej 0,9–1,1. Smugi w dzień przyciemniłem ×(ekspozycja planu / 1,6 · 0,45), więc z kamery TV są tylko lekko widoczne. Nocą pod jupiterami bez zmian (krople prześwietlone od tyłu).
 - Ekspozycji, mgły i jupiterów nie ruszam, to ustawia scena (sesja 4). Hak dla sesji 4: `ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda, noc })`.
 - Zrzut: `zrzuty_sesja7/opady_nowa_scena.jpg`. Nie zrobione (dalej w pkt 17): para z ust przy mrozie, szron/śnieg na trybunach (sezon3d) w nowej scenie.
+
+## Punkt 17, cz. 2: pory roku w nowej scenie (zbudujSezon)
+Plan pogody (`planMeczu`, deterministyczny z daty gry i miasta) powstaje teraz w `ubiorStadionuMeczu.zaloz` zawsze, nie tylko przy opadach. Z niego biorę porę roku ze studia pogody (`pogodaSwiatlo/sezon3d.zbudujSezon`), jak w starej scenie: liście spadające i leżące przy boisku jesienią, grad, szron i śnieg na powierzchniach trybun i dachów zwróconych ku niebu, kurtki i czapki kibiców według temperatury dnia (`U_UBIOR`). Gęstość idzie za auto-jakością (0,35 / 0,6 / 1). Shadery krzesełek łączą się w łańcuch (mipmapa mozaiki → noc → szron).
+- Test (data wymuszona w drzewie próbnym): 5.11 liście, 15.01 ze śniegiem biel na trybunach, kibice w kurtkach. Zrzut: `zrzuty_sesja7/pory_roku_nowa_scena.jpg`.
+- Uwaga dla sesji 4: przy `pogoda: "snieg"` murawa w nowej scenie jest cała biała. Stara scena odśnieżała boisko i zostawiała śnieg wokół (`p.murawa.sniegPole / sniegWokol` z planu). Murawy w scenie nie zmieniam.
+- Para z ust: wymaga pozycji głów zawodników ze sceny (sesja 4). Do zrobienia jako funkcja z hakiem.
+- Para z ust (dopisane): `pogodaSwiatlo/paraZUst.ts`. Obłoczki oddechu pojawiają się przy temperaturze dnia z planu ≤ ~7 °C (siła rośnie do −5 °C i z wilgotnością). Jeden obiekt Points na scenę (1 wywołanie), 60 obłoczków, rozmiar 0,1 → 0,6 m, czas życia 1,3 s, rytm oddechu 2,6 s w miejscu i 1,4 s w sprincie, faza z numeru postaci (powtórka identyczna), dryf z wiatrem planu. Udostępnia `ubior.paraZUst(czas, glowy)` (tylko gdy jest zimno). Scena podaje usta postaci `{ p, kier, wysilek }`. Hak dla sesji 4: głowy z kości modelu (w drzewie próbnym przybliżenie 1,66 m nad stopami). Zrzut: `zrzuty_sesja7/para_z_ust_mroz.jpg`.
+
+## Punkt 18: smugi światła jupiterów (tylko nocą przy mgle i deszczu)
+`pogodaSwiatlo/smugiJupiterow.ts`: od każdej głowicy (`stad.reflektory`, wyżej niż 6 m) stożek ku murawie w stronę środka boiska. Shader: grubość ośrodka wzdłuż linii widzenia ~|n·v|^1,8 (środek snopa jaśniejszy niż brzegi), zanik wzdłuż osi (najjaśniej przy lampie), barwa ~5800 K jak SpotLight jupiterów, mieszanie addytywne, bez zapisu głębi. Jedna siatka na wszystkie stożki (1 wywołanie rysowania), najwyżej 20 stożków (lekki 8), na dachach co n-ta głowica.
+- Warunek (`silaSmug`): noc i włączone jupitery oraz mgła (gęstość, przy pogodzie „mgla” ≥ 0,6) albo deszcz (natężenie × 0,6). Przy czystym powietrzu smug nie ma, zgodnie z uwagą koordynatora (N4: lekka poświata).
+- A/B (`zrzuty_sesja7/smugi_jupiterow_noc.jpg`): czysto bez smug, deszcz z lekką poświatą, mgła ze snopami spod dachu (siła zmniejszona o 20% po pierwszym kadrze).
+- Podpięte w `ubiorStadionuMeczu.zaloz` (pora z opcji `noc`). Ekspozycja i bloom (sesja 4) bez zmian.
+
+## G7.15 (cz. 1): stadion w tle menu — shadery trybun i murawa jak w meczu
+Przyczyna płaskich dachów i trybun bez detalu: tło menu zamieniało materiały PBR na Lambert własną pętlą i gubiło `onBeforeCompile`. Znikały przez to rzędy krzesełek, beton, blacha, okładzina, zacienienie (światło nieba) i mipmapa mozaiki, a murawa traciła pasy, linie i darń. `uproscMaterialy` (stadion3d, telefony) przenosiła te shadery, a menu nie. Teraz menu przenosi shadery trybun i krzesełek (`shaderDlaLamberta`, `mipKrz`). Murawa PBR zostaje bez zmian (1 wywołanie), a w trybie lekkim dostaje tani wariant (`tanaMurawa`).
+- Zapadka (porownanie-klatek przed ↔ po, ekran startowy pionowo): `SSIM=0.976–0.984 | OK`. Na ujęciu startowym o zmierzchu stadion jest mały, więc różnicę najlepiej widać na bliskiej ścianie trybuny (faktura paneli). Zrzut: `zrzuty_sesja7/menu_stadion_shadery_bylo_jest.jpg`.
+- Dalej w G7.15: kanciaste dalekie domy (otoczenie) i światło tła menu.
+
+## G7.15 (cz. 2): kanciaste domy w tle menu
+Przyczyną był wyścig. Modele domów (Blender, `zasobyBlender`: kostka, dwuspad, kamienica, blok, pawilon, stodoła, wypalone tekstury 512 px) ładują się w tle ok. 1,5 s po starcie gry, a tło menu budowało stadion wcześniej. Wokół zostawały więc zastępcze klocki z płaskim, ciemnym dachem. Teraz tło menu startuje po wczytaniu modeli (`ladujZasobyOtoczenia`, najwyżej 2,5 s). Do tego czasu widać zapamiętany kadr tła (bez mignięcia), a przy błędzie scena startuje od razu jak dotąd. Klub demonstracyjny „Dziewiątka” (ekran startowy bez zapisu) nie ma danych OSM, więc dotyczy go generator zastępczy otoczenia. Kluby z OSM mają własne bryły z elewacjami.
+- Było/jest: `zrzuty_sesja7/menu_domy_bylo_jest.jpg` (dachówka, okna kamienic, bloki z oknami).
+
+## Punkt 25: dźwięk przestrzenny w nowej scenie (słuchacz = kamera)
+Stan: dźwięk jest proceduralny (`src/ui/dzwiek`, bez plików, deterministyczny). Silnik przestrzenny (`dzwiek/przestrzen`): źródła punktowe przez PannerNode (HRTF przełączany w ustawieniach), gwar w sektorach, doping młyna, pogłos splotem (odpowiedź impulsowa stadionu i pogody), okolica z OSM. Uruchamia go `MeczNaZywo` z pełnym profilem stadionu. Zdarzenia nowej sceny (kopnięcia, strzały, gole, słupek, odcinki) trafiają przez szynę `zdarzenia3d` do `most3d`. Brakowało słuchacza: nowa scena nie wołała `ustawKamereDzwieku`, więc dźwięk liczył się z wirtualnej kamery TV, a nie z faktycznego ujęcia (cięcia, powtórki, zbliżenia).
+- Teraz `ubiorStadionuMeczu` bierze kamerę z rysowania murawy i co 3. klatkę ustawia słuchacza (pozycja oraz punkt patrzenia na murawie), bez zmiany API sceny. Bez błędów w drzewie próbnym. Odsłuch wymaga przeglądarki z dźwiękiem, więc tu niesprawdzony.
+- Resonance Audio (Apache-2.0): nie dodaję. Na otwartym stadionie obecny HRTF ze splotem już pokrywa kierunek i pogłos, a model pomieszczenia Resonance ma sens w hali (pkt 42 z sesją 3). Dźwięki CC0: niepotrzebne, synteza jest własna i deterministyczna.
+
+## Punkt 30: ślady meczu na murawie
+`zasoby/murawa.ts`: dynamiczna mapa śladów (`uSlady`, 768 × 503 R8, ~15 cm na teksel, zasięg jak mapa zużycia) dodawana w shaderze do zużycia, ta sama logika co zużycie z mapy: przerzedzona darń, przy mocniejszym śladzie gleba. Działa w pełnym i tanim wariancie (wspólne uniformy). Na sztucznej murawie ślady są tłumione ×0,25. `malujSladMurawy(mat, x, z, rodzaj)` ma 4 kształty: wślizg (bruzda 2,6 m rozszerzająca się ku końcowi, prążki korków), upadek, odcisk bramkarza, wyrwana darń. Kierunek liczony z położenia, więc powtórka daje to samo.
+- Źródło: szyna `zdarzenia3d` w `ubiorStadionuMeczu`: faul → wślizg i upadek, obrona → odcisk bramkarza, mocny strzał i wybicie → darń przy nodze zakrocznej. Ślady zostają do końca meczu.
+- Koszt: po zdarzeniu wysyłka ~0,39 MB tekstury (rzadko), w klatce 1 próbka tekstury w shaderze murawy.
+- Zrzut było/jest (pole karne, ślady namalowane w drzewie próbnym): `zrzuty_sesja7/slady_na_murawie.jpg`.
+
+## Punkt 45: tłum reaguje na akcję (nowa scena)
+Nowa scena wołała `stad.aktualizuj(czas, 0,3)`, czyli stałą emocję, bez „och”, gwizdów i dopingu. `three/reakcjeTrybun3d.ts` słucha szyny `zdarzenia3d` i liczy to, co stara scena liczyła sama: gol (kibice strzelców skaczą, drugi sektor milknie), obrona, słupek i strzał obok („och”, trybuna się podrywa), faul na gospodarzu (gwizdy), napięcie akcji w ostatnich 30 m (wstaje strona atakująca), doping falujący co ~45 s (mocniejszy po golu). Ruch liczy istniejący shader kibiców. `ubiorStadionuMeczu.klatka` podaje wynik do `stad.aktualizuj` po wywołaniu sceny.
+- Symulacja (zdarzenia → wartości): spoczynek emD 0,15 / doping 0,37; strzał gospodarzy emD 0,55; gol +0,5 s emD 0,99 / doping 0,94; gol +10 s emD 0,22; obrona: och 0,93; faul na gospodarzu: gwizdy 1,0; po 6 s powrót do spoczynku.
+- Hak dla sesji 4: stałe `stad.aktualizuj(…, 0,3)` w scenie może zostać (nadpisuje je ubiór), ale lepiej je usunąć, żeby nie liczyć dwa razy. Koszt: kilka działań na klatkę.
+
+## Punkt 29: źdźbła trawy 3D w zbliżeniach
+`three/zdzbla3d.ts`: przy niskiej, bliskiej kamerze (wysokość do ~6 m, odległość do ~19 m: powtórki, kamera przy linii, zbliżenia) na murawie wyrasta 48 tys. instancji źdźbeł (3 trójkąty każde) w kwadracie 10 × 10 m przed obiektywem. Siatka jest przyciągana do kroku, a układ liczony z hasza komórki (bez „pływania”, deterministycznie). Źdźbła maleją do zera między 3,5 a 7 m, więc przejście w teksturę jest płynne. Barwa i wysokość (`uKol`, `uWys`) idą wspólnie z murawą, pochylenie z pasem koszenia, do tego lekki wiatr. Na liniach boiska źdźbła są białe (ta sama funkcja linii co w shaderze murawy). Podpięte w `ubiorStadionuMeczu` (kamera z rysowania murawy).
+- Zapadka (wycinek pierwszego planu, przed ↔ po): `jasn-3.4~ nas+1.4= H+0.3= R-Y-0.0= ostr+110.6~ kontr+3.4~ | OK`. Barwa bez zmian, detal z bliska.
+- Koszt: 0 wywołań rysowania, gdy kamera jest wysoko lub daleko (kamera TV). W zbliżeniu 1 wywołanie i ~144 tys. trójkątów. Tryb lekki i sztuczna murawa: wyłączone.
+- Zrzut: `zrzuty_sesja7/zdzbla_3d_zblizenie.jpg`.
+
+## Punkt 50 (cz. 1): miks w jednym miejscu — suwaki „Głosy” i „Muzyka” w ustawieniach dźwięku meczu
+Spis (23.12): głosy to Piper VITS pl_PL darkman i gosia (MIT, nagrania CC0 i CC BY 4.0), 32 MB do pobrania raz, offline, generator głosu z DNA osoby. Komentarz to duet ze szyny `zdarzenia3d`, z trybem napisy / głos / oba / wyłączony. Muzyka to 21 własnych utworów syntezowanych na żywo (0 MB). Brakowało głośności głosów: komentarz, spiker i rozmowy grały zawsze na 1, a muzyka miała suwak w innym ekranie.
+- `glosy/stan.ts`: `glosnoscGlosow` / `ustawGlosnoscGlosow` (zapis w localStorage). Ustawienie trafia na wyjście silnika Piper (`glosy/silnik.ts`, płynna zmiana) i na głos systemowy (`three/glos.ts`, `komentarz3d/glosKomentatora.ts`).
+- `UstawieniaDzwieku`: suwaki Ogólna, Trybuny, **Głosy**, **Muzyka** i warstwy przestrzenne w jednym ekranie. Napisy komentarza już były (tryb komentarza).
+
+## Punkt 48: skład komentarza według realizacji szczebla
+Reguła z realizmMeczu, zatwierdzona przez koordynatora 23.12: Ekstraklasa–II liga, puchary UEFA i kadry to duet TV (sprawozdawca i ekspert); III–IV liga to jeden głos (region / stream); V liga i niżej to jeden amatorski głos ze streamu klubowego. Nigdy bez komentarza. `duet/przydzial.skladKomentarza` → `DuetKomentatorow.sklad`; w `komentator` przy „jeden” i „amator” ekspert milczy, a sprawozdawca nie zadaje mu pytań w ciszy. Tester duetu: 21453/21453 OK (nowa sekcja reguły), tester komentarza: 2707/2707 OK.
+- Licencje głosów Piper sprawdzone u źródła 23.12 (karty modeli huggingface.co/rhasspy/piper-voices, pl_PL darkman i gosia medium): dataset OHF-Voice/voice-datasets CC0; bazy: rdh (nl_BE, CC0) i hifi_tts_92 (Cori Samuel, Hi-Fi TTS, CC BY 4.0). Zgodne z glosy-modele/LICENCJE.txt.
+
+## Punkt 49 (cz. 1): muzyka przy wydarzeniach kariery
+`muzyka.ts → motywWydarzenia("trofeum" | "awans" | "spadek")`: własne krótkie motywy syntezowane w Web Audio (0 MB, deterministyczne). Trofeum to fanfara C-dur ~6 s (akordy dęte, kotły, talerz), awans / podium krótsza fanfara ~3,5 s, spadek wolny motyw d-moll ~5 s. Na czas motywu playlista przycisza się do 0,2 i wraca. Działa tylko przy włączonej muzyce, głośność według suwaka „Muzyka”.
+- Podpięte: ceremonia pucharu (fanfara, gdy wygrał klub gracza) i podsumowanie sezonu (plansza tabeli: mistrzostwo / podium / strefa spadkowa).
+- Odsłuch wymaga przeglądarki z dźwiękiem, tutaj niesprawdzony. Typy zielone.
+- Muzyka według nastroju (pkt 49 cz. 2): `ustawNastroj(−1…1)` z serii wyników (punkty na mecz z ostatnich 5 meczów sezonu, `PanelDnia`). Przy odtwarzaniu losowym wybór następnego utworu jest ważony energią gatunku (dnb, trance, house, rock w górę przy dobrej serii; lo-fi, chill, ambient przy złej; do tego moll i tempo). Przy nastroju 0 wybór równy, jak dotąd. Ręczny wybór utworu bez zmian.
+- Okno miksu (pkt 50 cz. 2): w ustawieniach dźwięku meczu doszedł przełącznik efektów interfejsu. Jedno okno zawiera: ogólną, trybuny, głosy, muzykę, efekty interfejsu, warstwy przestrzenne i tryb komentarza (napisy / głos / oba).
+
+## #75 (cz. 1): bandy LED po golu w nowej scenie według zasad oprawy
+Nowa scena (sesja 4) po każdym golu, także gości, dawała na bandach „GOL! NAZWISKO” w barwach strzelców. To łamało zasady z `engine/reklamyStadionu/ledTresc`: LED gospodarza nie świętuje gola gości, czysty stadion UEFA ma paletę rozgrywek, samobój jest bez nazwiska. `ubiorStadionuMeczu` udostępnia `ledGola(m, strona, strzelecId, samoboj)` z tą treścią. Hak dla sesji 4: zamienić własne `stad.ledy?.gol(...)` przy golu na `ubior.ledGola(m, z.sd === 0 ? "dom" : "gosc", z.kto)`.
+- Porównanie pasa band nocą ↔ N4:9: `jasn+10.5! odch-1.9= nas+2.5= H-55.5!`. Różnica odcienia to treść: przy wyjściu drużyn świeci plansza ligi, a w N4 widać reklamy marek, których nie kopiujemy. Jasność do sprawdzenia z ekspozycją nocną sesji 4.

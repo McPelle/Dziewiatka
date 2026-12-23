@@ -3,6 +3,7 @@
 // strumieniowe przez Web Audio (fraza gra, gdy kolejna się liczy), pamięć podręczna gotowych kwestii (powtarzalne
 // zapowiedzi spikera, okrzyki, nazwiska), przyciszanie trybun na czas mówienia, odrzucanie przeterminowanych
 // kwestii komentatora (mecz nie czeka na głos).
+import { glosnoscGlosow, sluchajGlosnosciGlosow } from "./stan";
 import { KOD_WORKERA_GLOSOW } from "./workerKod";
 import type { DoWorkeraGlosu, ZWorkeraGlosu } from "./worker";
 import { CACHE_GLOSOW, bazaGlosow, glosyAktywne, kontekstAudio, manifestPobranych, powiadom, zapiszManifest, zglosAwarie, type ZapisanyManifest } from "./stan";
@@ -120,7 +121,7 @@ const zrodla = new Set<AudioBufferSourceNode>();
 let wyjscie: GainNode | null = null, koniecMowienia: ReturnType<typeof setTimeout> | null = null, mowi = false;
 function zagraj(z: Zadanie, f: Fraza) {
   const ctx = kontekstAudio(); if (!ctx) return;
-  wyjscie ??= (() => { const g = ctx.createGain(); g.gain.value = 1; g.connect(ctx.destination); return g; })();
+  wyjscie ??= (() => { const g = ctx.createGain(); g.gain.value = glosnoscGlosow(); g.connect(ctx.destination); sluchajGlosnosciGlosow((v) => { g.gain.setTargetAtTime(v, ctx.currentTime, 0.05); }); return g; })(); // pkt 50: suwak „Głosy”
   const t = Math.max(ctx.currentTime + 0.03, kursor);
   z.start ??= t;
   const s = ctx.createBufferSource(); s.buffer = f.buf; s.connect(wyjscie); s.start(t);

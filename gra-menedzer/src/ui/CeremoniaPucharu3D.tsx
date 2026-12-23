@@ -5,6 +5,7 @@
 // Ładowane leniwie (src/ui/leniwe/ceremonia.tsx) — three.js tylko przy pierwszym otwarciu.
 import { postacOsoby } from "./three/osoby3d";
 import { useEffect, useRef, useState } from "react";
+import { motywWydarzenia } from "./muzyka";
 import { Pressable, Text, View } from "react-native";
 import * as THREE from "three";
 import type { Klub, StanGry } from "../engine/types";
@@ -63,6 +64,8 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
   const [napis, setNapis] = useState("Przygotowanie sceny…");
   const kz = s.kluby[zwyciezca], kf = s.kluby[finalista];
   const klKadru = kluczKadruSceny("ceremonia-pucharu", rodzaj);
+  // pkt 49: fanfara przy wręczeniu trofeum, gdy wygrał klub gracza (raz, przy otwarciu ceremonii)
+  useEffect(() => { if (zwyciezca === s.mojKlub) motywWydarzenia("trofeum"); }, [zwyciezca]);
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined" || !kz || !kf) return;
     let sprzataj: (() => void) | undefined; let anul = false;
