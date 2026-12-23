@@ -14,6 +14,7 @@ import { losFP, stanFP } from "./stan";
 import { sezonDaty } from "./zgoda";
 import { tekstFP } from "./rozmowy";
 import type { Dyscyplina, OsobaFP } from "./typy";
+import { KLUBY_FE_2026, realneFE } from "./kluby2026";
 
 export interface DruzynaPP { nazwa: string; miasto: string; woj: string; poz: number /* 1 Ekstraklasa, 2 I liga, 3 II liga, 4 liga ZPN (plaża: 1 Ekstraklasa, 2 1 Liga) */; sila: number }
 export interface MeczPP { a: number; b: number; ga: number; gb: number; dogr?: boolean; karne?: [number, number] }
@@ -38,7 +39,7 @@ export const MAKROREGIONY: Record<string, number> = {
 /** Model gry: „północ” = makroregiony I–II, „południe” = III–IV (regulamin nie wymienia województw). */
 const polnoc = (woj: string) => (MAKROREGIONY[woj] ?? 1) <= 2;
 const WOJ = Object.keys(MAKROREGIONY);
-const MIASTA: Record<string, string[]> = {
+export const MIASTA: Record<string, string[]> = {
   mazowieckie: ["Warszawa", "Radom", "Płock", "Siedlce", "Ostrołęka", "Ciechanów", "Pruszków", "Legionowo"], łódzkie: ["Łódź", "Piotrków Trybunalski", "Pabianice", "Tomaszów Mazowiecki", "Bełchatów", "Zgierz", "Skierniewice", "Kutno"],
   "warmińsko-mazurskie": ["Olsztyn", "Elbląg", "Ełk", "Ostróda", "Iława", "Giżycko", "Kętrzyn", "Mrągowo"], podlaskie: ["Białystok", "Suwałki", "Łomża", "Augustów", "Bielsk Podlaski", "Zambrów", "Grajewo", "Hajnówka"],
   zachodniopomorskie: ["Szczecin", "Koszalin", "Stargard", "Kołobrzeg", "Świnoujście", "Szczecinek", "Police", "Wałcz"], pomorskie: ["Gdańsk", "Gdynia", "Słupsk", "Tczew", "Starogard Gdański", "Wejherowo", "Chojnice", "Malbork"],
@@ -114,8 +115,10 @@ function nowyPuchar(s: StanGry, dysc: Dyscyplina, sezon: number): PucharPP {
   // drużyny lig z gry (jeśli ktoś w nich gra) — te same nazwy co w tabeli
   for (const L of Object.values(stanFP(s).ligi)) {
     const poz = KOD_POZ[L.kod]; if (!poz || L.dysc !== dysc || L.sezon !== sezon || L.poziom > 1) continue;
-    for (const d of L.druzyny) if (!uzyte.has(d.nazwa)) { uzyte.add(d.nazwa); const woj = WOJ.find((w) => MIASTA[w].includes(d.miasto)) ?? r.wybierz(WOJ); druzyny.push({ nazwa: d.nazwa, miasto: d.miasto, woj, poz, sila: sila(poz, r.f(), dysc) }); }
+    for (const d of L.druzyny) if (!uzyte.has(d.nazwa)) { uzyte.add(d.nazwa); const woj = KLUBY_FE_2026.find((k) => k.nazwa === d.nazwa)?.woj ?? WOJ.find((w) => MIASTA[w].includes(d.miasto)) ?? r.wybierz(WOJ); druzyny.push({ nazwa: d.nazwa, miasto: d.miasto, woj, poz, sila: sila(poz, r.f(), dysc) }); }
   }
+  // 2.1.18 (H6): sezon 2026/27 — prawdziwe kluby Futsal Ekstraklasy (kluby2026.ts), gdy ligi nie ma jeszcze w grze
+  if (dysc === "futsal" && realneFE("fEkstra", sezon)) for (const k of KLUBY_FE_2026) if (!uzyte.has(k.nazwa) && druzyny.filter((d) => d.poz === 1).length < LICZBA_FUTSAL[1]) { uzyte.add(k.nazwa); druzyny.push({ nazwa: k.nazwa, miasto: k.miasto, woj: k.woj, poz: 1, sila: sila(1, r.f(), dysc) }); }
   if (dysc === "futsal") {
     for (const poz of [1, 2, 3]) while (druzyny.filter((d) => d.poz === poz).length < LICZBA_FUTSAL[poz]) { const w = WOJ[druzyny.filter((d) => d.poz === poz).length % WOJ.length]; nowa(poz, w, MIASTA[w]); }
     for (const w of WOJ) for (let i = 0; i < ZPN_NA_WOJ; i++) nowa(4, w, MIASTA[w]);
@@ -287,6 +290,11 @@ export function postepPucharu(s: StanGry, dysc: Dyscyplina, sezon: number, dzis:
           logB(s, osobaB(s, z.id), 31, "📕", tekstFP(s, "puchar_odpada", `ppo|${z.id}|${P.key}|${R.kod}`, { imie: pelne(z), druzyna: u!.druzyna, runda: R.nazwa, puchar: P.nazwa }), 2);
         if (R.kod === "g3" && P.grupy?.some((g) => g.includes(my)) && !aw?.includes(my))
           logB(s, osobaB(s, z.id), 31, "📕", tekstFP(s, "puchar_odpada", `ppo|${z.id}|${P.key}|g`, { imie: pelne(z), druzyna: u!.druzyna, runda: "faza grupowa", puchar: P.nazwa }), 2);
+        // 2.1.19 (H9): etap wojewódzki — zdobywca i finalista pucharu ZPN w gablocie (zdobywca przechodzi do etapu PZPN)
+        if (R.kod === "w3" && aw) { const para = (R.pary ?? []).find(([a, b]) => a === my || b === my);
+          if (para) { const miejsce = aw.includes(my) ? 1 : 2; const woj = P.druzyny[my].woj;
+            o.turnieje.unshift({ d: dzienB(s), nazwa: `${nazwaPucharuZPN(woj)} ${sezon}/${String(sezon + 1).slice(2)}`, miejsce, dysc }); if (o.turnieje.length > 20) o.turnieje.length = 20;
+            logB(s, osobaB(s, z.id), 31, miejsce === 1 ? "🏆" : "🥈", tekstFP(s, miejsce === 1 ? "puchar_zdobyty" : "puchar_final", `ppzpn|${z.id}|${P.key}`, { imie: pelne(z), druzyna: u!.druzyna, puchar: nazwaPucharuZPN(woj), miejsce }), 3); } }
         if (P.zwyciezca !== undefined && [P.zwyciezca, P.finalista, P.trzeci].includes(my)) {
           const miejsce = my === P.zwyciezca ? 1 : my === P.finalista ? 2 : 3;
           const sezTxt = dysc === "futsal" ? `${sezon}/${String(sezon + 1).slice(2)}` : String(sezon);
@@ -297,6 +305,16 @@ export function postepPucharu(s: StanGry, dysc: Dyscyplina, sezon: number, dzis:
     }
     return P;
   }
+}
+
+/** 2.1.19 (H9): nazwa etapu wojewódzkiego (etap I Pucharu Polski prowadzą wojewódzkie ZPN — uchwała PZPN II/29 z 11.08.2025). */
+export const nazwaPucharuZPN = (woj: string) => `Puchar Polski w futsalu — etap wojewódzki (${woj})`;
+/** 2.1.19 (H9): zdobywcy i finaliści pucharów ZPN (16 województw) — kto przeszedł do etapu PZPN. */
+export function zdobywcyZPN(P: PucharPP | undefined): { woj: string; zdobywca: string; finalista: string; wynik: string }[] {
+  const R = P?.rundy.find((r) => r.kod === "w3"); if (!P || !R?.awans || !R.pary) return [];
+  return R.pary.filter(([, b]) => b >= 0).map(([a, b]) => { const w = R.awans!.find((x) => x === a || x === b)!; const m = R.mecze?.[0]?.find((x) => x.a === a && x.b === b);
+    return { woj: P.druzyny[a].woj, zdobywca: P.druzyny[w].nazwa, finalista: P.druzyny[w === a ? b : a].nazwa, wynik: m ? `${m.ga}:${m.gb}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : m.dogr ? " (dogr.)" : ""}` : "" }; })
+    .sort((x, y) => x.woj.localeCompare(y.woj, "pl"));
 }
 
 /** Widok pucharu dla zakładki „Hala i plaża” (stan rozgrywek, ścieżka drużyny osoby, zdobywca). */
@@ -315,5 +333,6 @@ export function widokPucharu(P: PucharPP | undefined, druzyna?: string) {
     zwyciezca: P.zwyciezca !== undefined ? P.druzyny[P.zwyciezca].nazwa : undefined, finalista: P.finalista !== undefined ? P.druzyny[P.finalista].nazwa : undefined,
     final: final?.mecze?.[0]?.[0] ? final.mecze.flatMap((x) => x ?? []).slice(0, P.dysc === "futsal" ? 2 : 1).map((m) => `${P.druzyny[m.a].nazwa} — ${P.druzyny[m.b].nazwa} ${m.ga}:${m.gb}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : m.dogr ? " (dogr.)" : ""}`) : [],
     druzyna: my >= 0 ? P.druzyny[my].nazwa : undefined, wGrze: my >= 0 ? wGrze : undefined, sciezka,
+    zpn: P.dysc === "futsal" ? zdobywcyZPN(P) : [], // 2.1.19 (H9)
   };
 }

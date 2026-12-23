@@ -9,6 +9,7 @@
 import type { StanGry, Zawodnik } from "../types";
 import { detale, IDX } from "../umiejetnosci";
 import type { BlokDruzyny, OcenaSpalonego } from "./typy";
+import { rnd } from "../losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 
 const um = (z: Zawodnik | undefined, k: keyof typeof IDX) => (z ? detale(z)[IDX[k]] : 45);
 /** Rozkład normalny (Box–Muller) na podanym generatorze. */
@@ -23,7 +24,7 @@ export function zgranieLinii(obroncy: Zawodnik[]): number {
 /** Ocena podania za linię obrony: pozycja napastnika względem przedostatniego obrońcy i decyzja sędziów.
  *  `obsada`: "var"/"asystent" — pełna obsada; "klubowy" — asystenci społeczni (sędzia ocenia sam). */
 export function ocenSpalonego(o: { napastnik?: Zawodnik; obroncy: Zawodnik[]; blok: BlokDruzyny; obsada: "var" | "asystent" | "klubowy"; r?: () => number }): OcenaSpalonego {
-  const r = o.r ?? Math.random;
+  const r = o.r ?? rnd; // P43: losowość meczu z ziarnem
   const zg = zgranieLinii(o.obroncy);
   // linia obrony (m od bramki obrońców) → oś ataku napastnika 0–100 (105 m)
   const liniaM = o.blok.linia + (o.blok.pulapka ? 1.5 : 0);
@@ -52,7 +53,7 @@ export function ocenSpalonego(o: { napastnik?: Zawodnik; obroncy: Zawodnik[]; bl
 }
 
 /** Margines spalonego przy golu anulowanym przez VAR / asystenta (cm) — do linii VAR i relacji. */
-export function marginesGoluZeSpalonego(r: () => number = Math.random, zVar = false): number {
+export function marginesGoluZeSpalonego(r: () => number = rnd, zVar = false): number {
   // VAR łapie spalone o centymetry (protokół: linie kalibrowane); bez VAR anulowane są raczej wyraźniejsze
   return zVar ? Math.max(2, Math.round(Math.abs(norm(r)) * 22 + 3)) : Math.max(15, Math.round(Math.abs(norm(r)) * 60 + 20));
 }

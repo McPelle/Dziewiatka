@@ -103,16 +103,16 @@ export const KALIBRACJA: KalibracjaSilnika = {
   efektWyniku: { prowadzacy: 0.86, goniacy: 1.16 },
   kartki: {
     zolteBaza: 0.16,
-    zolteSzczebla: [1.35, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85],
+    zolteSzczebla: [1.145, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,35 → ~4,7) — ta sama norma co mecz na żywo
     czerwonaBezposrednia: 0.0045,
     drugaZolta: 0.03,
     czerwoneSzczebla: [1, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.5, 1.5],
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {
-    zolteSzczebla: [1.42, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98],
+    zolteSzczebla: [1.17, 1.4, 1.32, 1.25, 1.25, 1.18, 1.08, 1.08, 0.98], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,42 → ~4,8)
     czerwonaNaMinute: 0.0003,
-    ostroznoscPoZoltej: 0.25,
+    ostroznoscPoZoltej: 0.15, // 2.1.19: mniej drugich żółtych (było 0,25 → ~0,28 drugich żółtych na mecz Ekstraklasy)
   },
   urazy: {
     meczBaza: 0.18,

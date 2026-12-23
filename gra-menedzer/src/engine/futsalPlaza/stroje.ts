@@ -1,0 +1,35 @@
+// H49 (sesja 3) — stroje do futsalu i piłki plażowej w kreatorze zawodnika (zakładka Hala i plaża; ten sam kod w 4 karierach).
+// Źródła: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 4.4 — „obuwie jest niedozwolone”; dozwolone elastyczne opaski na stopy,
+// jeżeli nie zakrywają całkowicie pięt ani palców; dozwolone miękkie ochraniacze, czapka bramkarza, okulary sportowe. Przepisy Gry w Futsal FIFA
+// 2025/26, Przepis 4 — obowiązkowy ubiór: koszulka, spodenki, getry, ochraniacze, obuwie.
+// MODEL GRY (README): warianty obuwia halowego (kolory, podeszwa „niebrudząca” — wymóg zarządców hal, nie Przepisów), kolory opasek,
+// czapka bramkarza na plaży; wybór AI — domyślny wariant.
+import type { StanGry } from "../types";
+import { osobaFP } from "./stan";
+import type { Dyscyplina, OsobaFP } from "./typy";
+
+export const STROJ_FP = {
+  futsal: { obowiazkowe: ["koszulka", "spodenki", "getry", "ochraniacze", "obuwie"], obuwie: [{ kod: "halowki", nazwa: "obuwie halowe z płaską podeszwą (niebrudzącą)" }, { kod: "halowkiTurf", nazwa: "obuwie halowe z bieżnikiem" }], niedozwolone: ["korki"] },
+  plaza: { obuwie: [{ kod: "boso", nazwa: "boso" }, { kod: "opaski", nazwa: "elastyczne opaski na stopy (palce i pięty odkryte)" }], niedozwolone: ["obuwie", "skarpety zakrywające całą stopę", "opaski zakrywające całe palce lub pięty"], dodatki: ["czapka bramkarza", "okulary sportowe", "miękkie ochraniacze"] },
+};
+export const KOLORY_FP = ["biały", "czarny", "czerwony", "niebieski", "żółty fluo", "pomarańczowy"];
+export interface StrojFP { futsal?: { obuwie: string; kolor: string }; plaza?: { obuwie: string; kolor: string; czapka?: boolean } }
+type Os = OsobaFP & { stroj?: StrojFP };
+
+/** Czy element jest dozwolony przez Przepis 4 danej dyscypliny. */
+export function dozwolony(d: Dyscyplina, element: string): { ok: boolean; powod: string } {
+  if (d === "plaza") {
+    if (STROJ_FP.plaza.obuwie.some((x) => x.kod === element)) return { ok: true, powod: "dozwolone (Przepis 4.4)" };
+    return { ok: false, powod: "w piłce plażowej obuwie jest niedozwolone — tylko boso albo elastyczne opaski nie zakrywające całkowicie palców i pięt (Przepis 4.4)" };
+  }
+  if (STROJ_FP.futsal.obuwie.some((x) => x.kod === element)) return { ok: true, powod: "dozwolone — obuwie jest obowiązkowe (Przepis 4)" };
+  return { ok: false, powod: element === "boso" ? "w futsalu obuwie jest obowiązkowe (Przepis 4)" : "korki — niedozwolone na parkiecie (model: zasady hali)" };
+}
+export function ustawStroj(s: StanGry, zid: string, d: Dyscyplina, obuwie: string, kolor: string, czapka?: boolean): string {
+  const w = dozwolony(d, obuwie); if (!w.ok) return `Niedozwolone: ${w.powod}.`;
+  const o = osobaFP(s, zid) as Os; (o.stroj ??= {})[d] = d === "plaza" ? { obuwie, kolor, czapka } : { obuwie, kolor };
+  return `Strój zapisany: ${(d === "futsal" ? STROJ_FP.futsal.obuwie : STROJ_FP.plaza.obuwie).find((x) => x.kod === obuwie)!.nazwa}, ${kolor}.`;
+}
+export const strojOsoby = (o: OsobaFP | undefined): Required<StrojFP> => {
+  const x = (o as Os | undefined)?.stroj; return { futsal: x?.futsal ?? { obuwie: "halowki", kolor: "biały" }, plaza: x?.plaza ?? { obuwie: "boso", kolor: "żółty fluo" } };
+};

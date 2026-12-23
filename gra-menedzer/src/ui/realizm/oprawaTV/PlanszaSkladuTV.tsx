@@ -9,7 +9,7 @@ import { Animated, Text, View } from "react-native";
 import type { StanGry } from "../../../engine/types";
 import type { KoszulkaTV, PlanszaSkladuTV, ProfilOprawyTV, ZawodnikPlanszy } from "../../../engine/realizmMeczu/oprawaTV";
 import { miesz, rgba, type OprawaRozgrywek } from "../../../engine/realizmMeczu/oprawaRozgrywek";
-import { Herb } from "../../Herb";
+import { HerbTV } from "../../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA } from "../../styl";
 import { LogoOprawy } from "./LogoOprawy";
 import { KolkoKapitana, KoszulkaWektor, MurawaTV, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs } from "./wspolne";
@@ -29,7 +29,7 @@ function Naglowek({ s, o, p, pl, wys, a }: { s: StanGry; o: OprawaRozgrywek; p: 
   return (
     <Animated.View style={{ opacity: op, transform: [{ translateX: tx }] }}>
       <View style={{ height: wys, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, backgroundColor: b1 }}>
-        {k && <Herb klub={k} rozmiar={Math.round(wys * 0.74)} />}
+        {k && <HerbTV klub={k} rozmiar={Math.round(wys * 0.74)} />}
         <Text style={tekstTV(p, { flex: 1, color: nap, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{pl.nazwa}</Text>
         <Text style={tekstTV(p, { color: rgba(nap, 0.8), fontSize: fs * 0.62 })}>{pl.formacjaKrotka}</Text>
       </View>
@@ -175,7 +175,7 @@ export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true }: { s:
         {pl.map((x) => { const k = s.kluby[x.klubId]; return (
           <View key={x.strona} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4, paddingBottom: 3, borderBottomWidth: 2, borderBottomColor: x.barwy[0] }}>
-              {k && <Herb klub={k} rozmiar={20} />}
+              {k && <HerbTV klub={k} rozmiar={20} />}
               <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
             </View>
             {x.xi.map((z) => (

@@ -25,6 +25,7 @@ import { bazaKarnych, bazaKartek, profilMeczowy, stylZDna } from "./styl";
 import { DOP_KLASY, type KlasaSedziego, type OsobaObsady, type ProfilMeczowy, type SedziaGen } from "./typy";
 import { przyNowejGrze } from "../resetModulow";
 import { rundaPP, skladObsady, type RundaPP, type SkladObsady } from "./zasady";
+import { rnd } from "../losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 
 export type WynikSedzia = NonNullable<Wynik["sedzia"]>;
 export interface OpcjeObsady { puchar?: "polski" | "woj"; derby?: boolean; /** nazwa rundy pucharu (np. „1/16 finału”, „Superpuchar Polski”) */ runda?: string }
@@ -319,8 +320,8 @@ export function wstepSedziegoNaZywo(s: StanGry, m: MLive, tekst: (s: StanGry, o:
 }
 /** Korzyść (sędzia puszcza grę po faulu) — krótki komentarz do relacji, rzadko; null = brak. */
 export function komentarzKorzysci(s: StanGry, sl: SedziaLive, druzynaFaulowana: string): string | null {
-  if (!WLACZONY || Math.random() >= 0.006 * sl.korzysc) return null;
+  if (!WLACZONY || rnd() >= 0.006 * sl.korzysc) return null;
   const g = sl.obsada.glowny; const k = s.kluby[druzynaFaulowana]?.nazwa ?? "gospodarzy";
   const w = [`👐 Faul na zawodniku ${dopKlubu(k)}, ale sędzia ${g.nazwisko} rozkłada ręce — korzyść, gramy dalej!`, `👐 Sędzia ${g.nazwisko} nie przerywa gry — ${k} zostaje przy piłce, korzyść.`, `👐 Sędzia ${g.nazwisko} pokazuje korzyść, a ${k} wychodzi z kontrą.`];
-  return w[Math.floor(Math.random() * w.length)];
+  return w[Math.floor(rnd() * w.length)];
 }

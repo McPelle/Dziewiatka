@@ -1,4 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
+import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
@@ -309,6 +310,7 @@ function przygotuj(s: StanGry): StanGry {
   };
   krok("kariera", () => migrujKariere(s));
   krok("trener", () => migrujTrenera(s));
+  krok("aktualizacja świata", () => { const r = zastosujPaczkiSwiata(s); const w = wiadomoscAktualizacji(r); if (w) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: w }); }); // sesja 7 (hak): zaległe paczki zmian prawdziwego świata (engine/aktualizacjaSwiata/rocznik), raz, ze źródłami
   krok("wycofane drużyny", () => { for (const k of Object.values(s.kluby ?? {})) if ((k.karaPunktowa ?? 0) >= 999) { k.karaPunktowa! -= 999; if (!k.karaPunktowa) delete k.karaPunktowa; k.wycofanaZRozgrywek = s.sezon; } }); // 2.1.11: dawne +999 pkt za wycofanie → znacznik
   krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)

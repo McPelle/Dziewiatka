@@ -10,6 +10,8 @@ import { oprawaRozgrywek, type OprawaRozgrywek } from "../../src/engine/realizmM
 import { sedziaNaZywo } from "../../src/engine/generatorSedziow/obsada";
 import { sedziaGlownyTV } from "../../src/engine/realizmMeczu/oprawaTV";
 import { haszDna } from "../../src/engine/dna";
+import { zaladujUefa } from "../../src/engine/generatorPucharowEuropejskich/most";
+import { klubPoId } from "../../src/engine/generatorPucharowEuropejskich/obsada";
 import { przygotujMeczSwiata3D } from "../../src/ui/reprezentacje/swiat3d";
 import type { StanGry } from "../../src/engine/types";
 
@@ -33,12 +35,12 @@ export const SCENARIUSZE: Scen[] = [
   { id: "pp_final", tytul: "STS Puchar Polski — finał", liga: 1, dom: "Raków Częstochowa", gosc: "Górnik Zabrze", puchar: { nazwa: "STS Puchar Polski — Finał STS Pucharu Polski", dogrywka: true, obiekt: "PGE Narodowy, Warszawa" } },
   { id: "superpuchar", tytul: "STS Superpuchar Polski", liga: 1, dom: "Lech Poznań", gosc: "Górnik Zabrze", puchar: { nazwa: "Superpuchar Polski", dogrywka: false } },
   { id: "pp_zpn", tytul: "Puchar Polski na szczeblu ZPN — półfinał", sciezka: /^Śląskie/, liga: 5, puchar: { nazwa: "Puchar Polski (ZPN) — Półfinał Pucharu Polski Śląskiego ZPN", dogrywka: false } },
-  { id: "lm_elim", tytul: "Liga Mistrzów — 2. runda eliminacji", liga: 1, dom: "Lech Poznań", obcy: "Ferencvárosi TC", puchar: { nazwa: "Liga Mistrzów — 2. runda eliminacji", dogrywka: true, bilans: { d: 1, g: 2 } } },
-  { id: "lm_liga", tytul: "Liga Mistrzów — faza ligowa", liga: 1, dom: "Lech Poznań", obcy: "Brann Bergen", puchar: { nazwa: "Liga Mistrzów — Faza ligowa", dogrywka: false } },
-  { id: "le_puchar", tytul: "Liga Europy — 1/8 finału", liga: 1, dom: "Jagiellonia Białystok", obcy: "Ferencvárosi TC", puchar: { nazwa: "Liga Europy — 1/8 finału", dogrywka: true, bilans: { d: 0, g: 1 } } },
-  { id: "lm_final", tytul: "Liga Mistrzów — finał", liga: 1, dom: "Lech Poznań", obcy: "Brann Bergen", puchar: { nazwa: "Liga Mistrzów — Finał", dogrywka: true, obiekt: "Puskás Aréna, Budapeszt" } },
-  { id: "superpuchar_uefa", tytul: "Superpuchar UEFA", liga: 1, dom: "Lech Poznań", obcy: "Ferencvárosi TC", puchar: { nazwa: "Superpuchar UEFA", dogrywka: false, obiekt: "Stadion Salzburg, Salzburg" } },
-  { id: "lk_po", tytul: "Liga Konferencji — runda play-off", liga: 1, dom: "Raków Częstochowa", obcy: "Brann Bergen", puchar: { nazwa: "Liga Konferencji — Runda play-off eliminacji", dogrywka: false, remis: true } },
+  { id: "lm_elim", tytul: "Liga Mistrzów — 2. runda eliminacji", liga: 1, dom: "Lech Poznań", obcy: "HUN-ferencvaros", puchar: { nazwa: "Liga Mistrzów — 2. runda eliminacji", dogrywka: true, bilans: { d: 1, g: 2 } } },
+  { id: "lm_liga", tytul: "Liga Mistrzów — faza ligowa", liga: 1, dom: "Lech Poznań", obcy: "NOR-sk-brann-bergen", puchar: { nazwa: "Liga Mistrzów — Faza ligowa", dogrywka: false, remis: true } },
+  { id: "le_puchar", tytul: "Liga Europy — 1/8 finału", liga: 1, dom: "Jagiellonia Białystok", obcy: "HUN-ferencvaros", puchar: { nazwa: "Liga Europy — 1/8 finału", dogrywka: true, bilans: { d: 0, g: 1 } } },
+  { id: "lm_final", tytul: "Liga Mistrzów — finał", liga: 1, dom: "Lech Poznań", obcy: "NOR-sk-brann-bergen", puchar: { nazwa: "Liga Mistrzów — Finał", dogrywka: true, obiekt: "Puskás Aréna, Budapeszt" } },
+  { id: "superpuchar_uefa", tytul: "Superpuchar UEFA", liga: 1, dom: "Lech Poznań", obcy: "HUN-ferencvaros", puchar: { nazwa: "Superpuchar UEFA", dogrywka: false, obiekt: "Stadion Salzburg, Salzburg" } },
+  { id: "lk_po", tytul: "Liga Konferencji — runda play-off", liga: 1, dom: "Raków Częstochowa", obcy: "NOR-sk-brann-bergen", puchar: { nazwa: "Liga Konferencji — Runda play-off eliminacji", dogrywka: false, remis: true } },
   { id: "kadra_pl", tytul: "Eliminacje MŚ — Polska", kadra: { e: { id: "elms2030", def: "el", skrot: "el. MŚ 2030", konf: "UEFA", kat: "A", rok: 2030, nazwa: "Eliminacje MŚ 2030" }, f: "Grupa G — 5. kolejka", a: "POL", b: "NED" } },
   { id: "kadra_ms_final", tytul: "Mistrzostwa Świata — finał", kadra: { e: { id: "ms2030", def: "turniej", skrot: "MŚ 2030", konf: "FIFA", kat: "A", rok: 2030, nazwa: "Mistrzostwa Świata 2030", gosp: ["ESP", "POR", "MAR"] }, f: "Finał", a: "ESP", b: "ARG" } },
   { id: "kadra_pna", tytul: "Puchar Narodów Afryki", kadra: { e: { id: "pna2027", def: "turniej", skrot: "Puchar Narodów Afryki 2027", konf: "CAF", kat: "A", rok: 2027, nazwa: "Puchar Narodów Afryki 2027", gosp: ["KEN", "UGA", "TAN"] }, f: "Ćwierćfinał", a: "SEN", b: "CIV" } },
@@ -68,7 +70,10 @@ export async function przygotujScen(sc: Scen): Promise<MeczScen> {
     s.kolejka = sc.kolejka ?? 0;
     if (sc.dom && sc.gosc && !sc.puchar) { const k = liga.terminarz.findIndex((pp) => pp.some(([a, b]) => a === dom && b === gosc)); if (k >= 0) s.kolejka = k; }
     if (sc.paraKolejki || !sc.dom) { const pary = liga.terminarz[s.kolejka] ?? liga.terminarz[0]; const i = sc.paraKolejki ? hasz(`mecz-kolejki:${liga.nazwa}:${s.sezon}:${s.kolejka}`) % pary.length : 0; [dom, gosc] = pary[i]; }
-    if (sc.obcy) { const wz = s.kluby[liga.kluby.find((k) => k !== dom)!]; const nid = wz.id; s.kluby[nid] = { ...wz, nazwa: sc.obcy, skrot: sc.obcy.slice(0, 3).toUpperCase(), poziom: 1, herb: undefined } as never; gosc = nid; }
+    // rywal z pucharów: TA SAMA droga co w grze (generatorPucharowEuropejskich.klubGoscia) — prawdziwa kadra, trener, oryginalny
+    // herb i stroje z data/kluby-europejskie (sesja 7: wcześniej kopia polskiego klubu z nową nazwą — obce herby i kadra były złe)
+    if (sc.obcy) { const G = await zaladujUefa(); const kl = klubPoId(sc.obcy); if (!kl) throw new Error(`brak klubu UEFA ${sc.obcy}`);
+      gosc = G.klubGoscia(s, { rok: s.sezon, ziarno: hasz(sc.id), goscie: {}, uczestnicy: { [sc.obcy]: { nazwa: kl.nazwa, kraj: kl.kraj, sila: 70 } } } as never, sc.obcy); }
     for (let k = 0; k < s.kolejka; k++) liga.wyniki[k] = (liga.terminarz[k] ?? []).map(([a, b]) => ({ dom: a, gosc: b, gd: hasz(`${a}${b}${k}`) % 4, gg: hasz(`${b}${a}${k}`) % 3 }));
     rozpocznijKariere(s, dom);
   }

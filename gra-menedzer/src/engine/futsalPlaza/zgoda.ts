@@ -30,6 +30,8 @@ export interface Uprawnienie { moze: boolean; potrzebnaZgoda: boolean; powod: st
 
 /** Prawo gry w drugiej dyscyplinie dziś (bez oceny konkretnej drużyny, chyba że podano). */
 export function uprawnienie(s: StanGry, z: Zawodnik, dysc: Dyscyplina, druzyna?: string): Uprawnienie {
+  // 2.1.19 (H37): dyscyplina główna (futsal / plaża) — zawodnik bez klubu 11-osobowego, uprawniony w klubie tej dyscypliny (VII/104 art. 2)
+  if ((!z.klubId || !s.kluby[z.klubId]) && (osobaFP(s, z.id) as { glowna?: { dysc: Dyscyplina } }).glowna?.dysc === dysc) return { moze: true, potrzebnaZgoda: false, powod: `${NAZWA_DYSC[dysc]} — dyscyplina główna (klub macierzysty tej dyscypliny)` };
   if (!z.klubId || !s.kluby[z.klubId]) return { moze: false, potrzebnaZgoda: false, powod: "najpierw uprawnienie w klubie piłki 11-osobowej (klub macierzysty)" };
   const o = osobaFP(s, z.id); const dt = dataB(s); const sez = sezonDaty(dt); const d = dzienB(s);
   const juz = (o.kluby[sez] ?? []).filter((x) => x.startsWith(`${dysc}:`)).map((x) => x.slice(dysc.length + 1));

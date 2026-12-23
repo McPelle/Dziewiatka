@@ -1,0 +1,26 @@
+// Typy rocznej aktualizacji świata (sesja 7, P119 + #78).
+
+/** Oficjalne źródło zmiany (organ, dokument, adres, data publikacji). */
+export interface ZrodloAktualizacji { id: string; organ: string; tytul: string; url: string; data: string }
+
+interface Baza { zrodlo: string; /** zmiana obowiązuje od sezonu (rok początku), np. 2027 = 2027/28 */ odSezonu?: number }
+export type ZmianaSwiata =
+  | (Baza & { typ: "transfer"; zawodnik: string; z: string; do: string; data: string })
+  | (Baza & { typ: "nazwaLigi"; stara: string; nowa: string })
+  | (Baza & { typ: "nazwaKlubu"; stara: string; nowa: string })
+  | (Baza & { typ: "przepis"; klucz: string; opis: string });
+
+/** Paczka zmian świata (numer rośnie; stare zapisy dostają zaległe paczki). */
+export interface PaczkaSwiata {
+  numer: number;
+  /** stan prawdziwego świata na dzień */ dataStanu: string;
+  /** sezon, którego dotyczy (rok początku) */ sezon: number;
+  opis: string;
+  zrodla: ZrodloAktualizacji[];
+  zmiany: ZmianaSwiata[];
+  /** czego nie zmieniono, bo nie ma jeszcze oficjalnego źródła (raport) */ luki: string[];
+}
+
+export interface RaportAktualizacji { paczki: number[]; zastosowane: string[]; pominiete: { zmiana: string; powod: string }[]; luki: string[] }
+/** Stan w zapisie gry (StanGry.aktualizacjaSwiata). */
+export interface StanAktualizacji { paczka: number; raporty: { paczki: number[]; zastosowane: number; pominiete: number; sezon: number }[] }

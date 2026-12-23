@@ -9,8 +9,12 @@ export interface OfertaFP { id: string; dysc: Dyscyplina; druzyna: string; miast
 export interface UdzialFP {
   dysc: Dyscyplina; druzyna: string; ligaKey: string; ligaNazwa: string; sezon: number; od: number; do?: number;
   mecze: number; gole: number; asysty: number; zolte: number; czerwone: number; minuty: number; oceny: number; opuszczone: number; zwrot: number; zarobek: number; mvp: number; pauza?: number; miejsce?: number;
+  uprawnionyOd?: string;
+  ostatni?: { kol: number; a: number; b: number; gole: number };
+  seria?: { data: string; n: number };
+  przewrotki?: number;                   // 2.1.19 (P142): gole z przewrotki i nożyc (plaża) // 2.1.19 (P138): kolejne mecze turnieju plażowego dzień po dniu // 2.1.19 (H46): ostatni mecz osoby (relacja tekstowa)                  // 2.1.19 (H33): uprawnienie w Extranecie od otwarcia okna (dołączenie poza oknem)
 }
-export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean }
+export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean; turniej?: string /* 2.1.19: mecz turnieju reprezentacji (swiat.ts) */ }
 export interface OsobaFP {
   zid: string;
   klauzula?: Klauzula;                    // zapis w umowie z klubem macierzystym (zawodnicy z kontraktem)
@@ -28,6 +32,7 @@ export interface OsobaFP {
   turnieje: { d: number; nazwa: string; miejsce: number; dysc: Dyscyplina }[];
   zrobione?: string[];
   nagrody?: { d: number; nazwa: string; dysc: Dyscyplina; sezon: string; liga: string; wart?: string }[]; // 2.1.15: nagrody indywidualne po sezonie
+  nastepny?: Partial<Record<Dyscyplina, import("./finaly").NastepnyFP>>; // 2.1.18: ta sama drużyna w następnym sezonie (po awansie / spadku / w tej samej lidze)
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; z10m?: [number, number] }
@@ -38,5 +43,6 @@ export interface LigaFP {
   terminarz: [number, number][][];
   wyniki: (MeczFP[] | null)[];
   final?: { opis: string; miejsca: string[] };
+  rozliczona?: boolean;                   // 2.1.18: strefy tabeli rozliczone (awanse, spadki, baraże, play-off, MP)
 }
-export interface StanFP { /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }
+export interface StanFP { /** 2.1.18: CLJ U-19 i MMP w futsalu (mlodziez.ts) */ mlodziez?: import("./mlodziez").StanMlodziezy; /** 2.1.18: play-off, Superpuchar, MP plażowe, baraże (finaly.ts) */ finaly?: Record<string, import("./finaly").FinalFP>; /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }
