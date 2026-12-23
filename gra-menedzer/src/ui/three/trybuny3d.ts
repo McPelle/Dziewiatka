@@ -831,3 +831,42 @@ function biezniaMesh(rodzaj: "lekkoatletyczna" | "zuzlowa", snieg: boolean): THR
   m.position.y = 0.012; m.receiveShadow = true;
   return m;
 }
+
+// ——— trybuna modułowa (sesja 7, API dla hali futsalu i plaży — sesja 3) ———
+/** Pojedyncza trybuna na prostej: te same rzędy, przejścia, krzesełka 3D z LOD i miejsca kibiców co stadion.
+ *  `rusztowanie` — trybuna tymczasowa (plaża, wydarzenia): stopnie na rusztowaniu z rur, otwarty tył, bez betonu pod spodem;
+ *  `barierka` — balustrada przed pierwszym rzędem (hala: rzędy blisko boiska). Położenie: bok `st` i `front` — odległość
+ *  frontu od środka (jak frontBoku), `dl` — długość wzdłuż boku. */
+export interface OpcjeTrybunyModulowej {
+  st: Strona; front: number; dl: number; rzedy: number; y0?: number; krzeselka: string[]; wzor?: KsztaltStadionu["wzor"];
+  rusztowanie?: boolean; barierka?: boolean; lekka?: boolean; ziarno?: number; mat?: THREE.Material;
+}
+export function zbudujTrybuneModulowa(o: OpcjeTrybunyModulowej): { grupa: THREE.Group; miejsca: MiejscaKibicow } {
+  const grupa = new THREE.Group(); grupa.name = "trybuna-modulowa:" + o.st;
+  const c: Kolory = { stopien: kolor(o.rusztowanie ? 0x8f9399 : 0xa9aaa5), stopien2: kolor(o.rusztowanie ? 0x8a8e94 : 0xa4a5a0), stal: kolor(0xd5d9dc), wnetrze: kolor(0x16191b),
+    beton: kolor(0x9a9b96), betonC: kolor(0x5d5f60), elew: kolor(0x8d8f8a), szklo: kolor(0x2a3d52), dachG: kolor(0xdfe5e8), dachD: kolor(0xb4babe), listwa: kolor(0xc9cdd0), szkloDach: kolor(0xdfe9ef) };
+  const kw = paletaMiejsc(o.krzeselka.length ? o.krzeselka : ["#1f4fa0"], undefined, o.wzor ?? "jednolity", o.ziarno ?? 1);
+  const y0 = o.y0 ?? (o.rusztowanie ? 0.6 : 0.4);
+  const prz = przekroj(o.rzedy, 0, y0, (nr, p) => (k) => kw(k, nr, p), c, false, 0, true);
+  const s = prosta(o.st, o.front, o.dl), g = new Geo();
+  // rusztowanie: tylko stopnie i podstopnice (blacha), bez muru frontowego i tylnej ściany — konstrukcja z rur pod spodem
+  ciagnij(g, s, o.rusztowanie ? prz.dolne.filter((z) => z.stopien || z.ao) : prz.dolne);
+  if (o.rusztowanie) {
+    const kR = kolor(0xb7bcc1), uK = prz.rzedy[prz.rzedy.length - 1].u1;
+    for (let t = s.t0; t <= s.t1 + 1e-6; t += Math.max(1.5, o.dl / Math.max(1, Math.round(o.dl / 2)))) {
+      for (const x of prz.rzedy.filter((_, i) => i % 2 === 0 || i === prz.rzedy.length - 1)) belka(g, s.map(t, x.u0 + 0.05, 0), s.map(t, x.u0 + 0.05, x.y), 0.05, kR);
+      belka(g, s.map(t, uK, 0), s.map(t, uK, prz.rzedy[prz.rzedy.length - 1].y + 1.1), 0.05, kR); // tylny słupek z poręczą
+      belka(g, s.map(t, 0.05, 0.3), s.map(t, uK, 0.3), 0.04, kR); belka(g, s.map(t, 0.05, 0.3), s.map(t, uK, prz.rzedy[prz.rzedy.length - 1].y * 0.8), 0.035, kR); // stężenia
+    }
+    belka(g, s.map(s.t0, uK, prz.rzedy[prz.rzedy.length - 1].y + 1.1), s.map(s.t1, uK, prz.rzedy[prz.rzedy.length - 1].y + 1.1), 0.05, kR); // poręcz tylna
+  }
+  if (o.barierka) { const yb = y0 + 1.0; belka(g, s.map(s.t0, 0.08, yb), s.map(s.t1, 0.08, yb), 0.05, c.stal);
+    for (let t = s.t0; t <= s.t1 + 1e-6; t += 1.5) belka(g, s.map(t, 0.08, y0), s.map(t, 0.08, yb), 0.04, c.stal); }
+  const wy = wyposaz(s, prz, c, g, g, true, false);
+  const m = new THREE.Mesh(g.zbuduj(), o.mat ?? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: o.rusztowanie ? 0.4 : 0 }));
+  m.name = grupa.name; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
+  const plaski = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide });
+  const gk = krzeslaGrupa(wy.krzD.concat(wy.krzG), [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 }), plaski, plaski], geometrieKrzesla(), undefined, !!o.lekka);
+  if (gk) grupa.add(gk);
+  return { grupa, miejsca: { klucz: o.st, dolne: wy.dolne, gorne: wy.gorne } };
+}

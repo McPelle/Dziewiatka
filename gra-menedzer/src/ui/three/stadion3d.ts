@@ -11,7 +11,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
-import { DL, SZ, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
+import { DL, SZ, DL as DL_SC, SZ as SZ_SC, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
@@ -183,7 +183,13 @@ export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, a
   /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void;
   /** sesja 7: stadion „czysty” (UEFA / PP od 1/4 / kadry) — treść gola w barwach rozgrywek (engine/reklamyStadionu/ledTresc) */ czysty?: boolean }
 
-function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = [], czasy?: number[]): { g: THREE.Group; ledy?: Ledy } {
+/** Bandy reklamowe wokół pola gry (LED z rotacją z umów / drukowane). Eksport dla hali i plaży (sesja 3): `pole` — wymiary pola
+ *  (domyślnie boisko sceny DL × SZ), bandy w odległości `odl` od linii. */
+export function zbudujBandy(sponsorzy: string[], led: boolean, odl = 4, paleta?: string[], czasy?: number[], pole?: { dl: number; sz: number }): { g: THREE.Group; ledy?: Ledy } {
+  return bandy(sponsorzy, led, odl, paleta, [], czasy, pole);
+}
+function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = [], czasy?: number[], pole?: { dl: number; sz: number }): { g: THREE.Group; ledy?: Ledy } {
+  const DL = pole?.dl ?? DL_SC, SZ = pole?.sz ?? SZ_SC; // lokalnie: wymiary pola (hala/plaża) albo boiska sceny
   const g = new THREE.Group();
   const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: ≤ 8 plansz w rotacji
   // LED (sesja 7, 4K): plansze 1024×128 px w siatce 4 × 2 (tekstura 4096×256 — limit tekstur telefonu); przewijanie planszy A → B
@@ -208,7 +214,8 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
   for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, zZaLawkami(strefa, x, SZ / 2 + odl, (W - 0.2) / 2), Math.PI, W - 0.2); }
-  for (const sx of [-1, 1]) for (const z of [-24, -14, 14, 24]) segment(sx * (DL / 2 + 4.5), z, sx * Math.PI / 2, W - 0.2);
+  const zKonca = SZ >= 50 ? [-24, -14, 14, 24] : [-SZ / 4, SZ / 4]; // za bramkami: po dwie bandy z każdej strony bramki (hala: po jednej)
+  for (const sx of [-1, 1]) for (const z of zKonca) segment(sx * (DL / 2 + (pole ? odl : 4.5)), z, sx * Math.PI / 2, Math.min(W - 0.2, SZ / 4));
   if (typeof document !== "undefined") {
     const at = led ? null : atlasBand(lista);
     const mat = led ? new THREE.MeshStandardMaterial({ map: pas, emissive: new THREE.Color(0xffffff), emissiveMap: pas, emissiveIntensity: 0.55, roughness: 0.5 }) : new THREE.MeshStandardMaterial({ map: at!.tex, roughness: 0.6 });

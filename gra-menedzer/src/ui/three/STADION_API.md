@@ -1,0 +1,51 @@
+# Stadion 3D — API dla innych scen (sesja 7)
+
+Krótka notka dla sesji 3 (hala futsalu, plaża) i każdej sceny, która chce trybun, ławek, masztów i band ze stadionu
+zamiast uproszczonych własnych. Wszystko poniżej jest w `src/ui/three/`, buduje `THREE.Group` w metrach, oś Y w górę,
+środek boiska w (0, 0, 0). Tryb `lekka` = telefon (mniej geometrii, bez cieni, krzesełka jednym poziomem LOD).
+
+## Trybuny
+- **`zbudujTrybuneModulowa(o)`** (`trybuny3d.ts`): jedna trybuna na prostej z rzędami, przejściami ze stopniami, krzesełkami 3D (LOD w kawałkach ~30 m) i miejscami kibiców.
+  - Opcje:
+    - `st` (`"S" | "N" | "W" | "E"`);
+    - `front`: odległość frontu od środka;
+    - `dl`: długość;
+    - `rzedy`;
+    - `y0`: wysokość pierwszego stopnia;
+    - `krzeselka`: paleta kolorów;
+    - `wzor`: `"jednolity" | "sektory" | "pasy" | "mozaika"`;
+    - `rusztowanie`: trybuna tymczasowa (plaża, wydarzenia), stopnie na rurach, otwarty tył, poręcz tylna;
+    - `barierka`: balustrada przed pierwszym rzędem (hala: rzędy przy samym boisku);
+    - `lekka`, `ziarno`, `mat`.
+  - Zwraca `{ grupa, miejsca }`. `miejsca` ma kształt `MiejscaKibicow`, który przyjmuje tłum sesji 5.
+- **`zbudujTrybuny(ks, poj, mat, opcje, ziarno)`**: cały stadion z kształtu `KsztaltStadionu`: boki, narożniki (misa), dach z kratownicą, naświetlacze pod dachem, vomitoria, loże.
+  - Zwraca `Trybuny3D`, w tym `miejsca`, `glowiceDachu` (położenia jupiterów dla `oswietlenieTV`) i `zasieg`.
+- Klocki: `Geo` (siatka z kolorami wierzchołków, `quadF` z AO), `belka(g, A, B, w, kolor)` (stal, poręcze), `kolor`, `paletaMiejsc`, `MIEJSCE` (0,55 m).
+- Wymiary według Green Guide (SGSA, wyd. 6): przejście co 28 miejsc, rząd 0,8 m.
+
+## Ławki, sędzia techniczny, maszty
+- **`zbudujLawkeRezerwowych(sx, uklad, kolorFotela, lekka)`** (`lawkaRezerwowych3d.ts`): wiata z poliwęglanu i fotele.
+  - `sx`: −1 gospodarze, +1 goście.
+  - `uklad`: `UkladLawek { miejsca, naOsobe, odLinii, srodek? }`, ten sam kształt co `lawkiSzczebla` sesji 4.
+  - Fotele mają materiał `"krzeslo"`, więc w meczu chowa je `schowajKrzeslaWiaty`.
+- **`zbudujStanowiskoCzwartego(lekka, uklad)`**: stolik i krzesło między ławkami (UEFA SIR 2025, art. 8.04).
+- **`zbudujMaszt(h, rzedy, kolumny, lekka)`** (`maszt3d.ts`): maszt z ramą naświetlaczy patrzących w −Z.
+  - Obróć go na środek pola: `rotation.y = atan2(x, z)`.
+  - Szyby mają materiał `"lampa"`: jarzenie ustaw w `emissiveIntensity`.
+  - Dla poświaty dodaj znacznik `Object3D` nad ramą do `reflektory`.
+
+## Bandy
+- **`zbudujBandy(sponsorzy, led, odl, paleta?, czasy?, pole?)`** (`stadion3d.ts`): bandy wokół pola `pole = { dl, sz }`, np. hala 40 × 20, w odległości `odl` od linii.
+  - `led = true`: ekran LED 4K z rotacją. Plansze to nazwy marek z `sponsorzyBand(s, klub)`, a czasy z `rotacjaBand(s, klub)`.
+  - Materiał emisyjny, więc bloom łapie go w composerze sceny.
+  - `ledy.gol(tlo, akcent, napis)`: napis gola. Treść: `trescLedGola` z `engine/reklamyStadionu/ledTresc.ts`.
+  - `ledy.aktualizuj(dt)` wołać co klatkę.
+- Plan band według szczebla i rozgrywek (LED / drukowane / banery, stadion „czysty” UEFA): `planBand(s, klub)` (`sponsorzyStadionu3d.ts`).
+
+## Otoczenie
+- `zbudujOtoczenieKlubu(klub, typ, r, R0, mat, opcje, orbita, strefa)` (`otoczenie3d.ts`): otoczenie z OpenStreetMap (moduł `otoczenie/`, każdy klub gry ma dane), drzewa jako impostory z atlasu.
+  - `strefa = { hx, hz }`: prostokąt wolny od zabudowy (hala: obrys budynku).
+
+## Grafika TV (nakładki)
+- `WarstwaPlanszTV`, `pokazPlansze(typ, dane)` (`ui/transmisja/plansze/`): plansze transmisji według rozgrywek (`oprawaRozgrywek`, `profilOprawyTV`).
+- Herb zawsze przez `HerbTV` (bez tła). Futsal i plaża: rozgrywki z ich własnym profilem oprawy (do uzupełnienia razem z sesją 3).
