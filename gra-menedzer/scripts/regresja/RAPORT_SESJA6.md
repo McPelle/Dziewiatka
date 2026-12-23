@@ -15,8 +15,8 @@
 | D9 ludzie unikalni | nie (używa istniejących) | — |
 | D10 mecz poziomo | nie (ekrany menu: pionowo) | — |
 | D11 powtórki 3D | nie | — |
-| D12 przepisy, nic nie zmyślamy, źródła w README | tak | zgodne dla przepisów (IFAB 12–17 w `przepisyIfab/odleglosci.ts`); **luki** dla wielkości efektów bez badań — wypisane |
-| D13 4 kariery 1:1, jeden organizm | tak | zgodne — parytet 180–187; zgłoszenia i poprawka testów 53/56 wg §6 |
+| D12 przepisy, nic nie zmyślamy, źródła w README | tak | zgodne dla przepisów (IFAB 12–17 w `przepisyIfab/odleglosci.ts`; sędziowie 3D: IFAB Przepis 5/6, wytyczne i grafiki, protokół VAR, PZPN); **luki** dla wielkości bez badań — wypisane |
+| D13 4 kariery 1:1, jeden organizm | tak | zgodne — parytet 180–199; zgłoszenia i poprawka testów 53/56 wg §6 |
 | D14 wszystkie punkty listy | tak | P30, P31, P32, P37, P38, P39, P42, #76 — zrobione |
 | D15 zrzuty sprawdzone przed pokazaniem | tak | zgodne — 15 zrzutów obejrzanych (przeglądarka 1600 px, iPhone, Android) |
 | D16 raz a porządnie | tak | zgodne — poprawki po przeglądzie (OVR, plan SFG dla aktualnej XI, neutralność kalibracji) zrobione przed oddaniem; 3D nie dotyczy |
@@ -162,11 +162,35 @@ i ~65% w klasie C (dane ~80% w ligach czołowych), strzały z pola karnego 70–
 równych umiejętnościach (dane 36,7%). Luki: siatka wartości posiadania, PPDA (mierzalne dopiero na odgrywaczu sesji 4), dane niższych lig.
 **Czeka:** odpowiedź sesji 4 na propozycję interfejsu i wspólne laboratorium 200 meczów na jej odgrywaczu (sesja 4 podpina wywołanie).
 
+## Obszar D — AI zespołu sędziowskiego w meczu 3D (zlecenie głównej sesji, 23.12)
+
+`src/engine/aiSedziow3d/` (README tamże: źródła, tabela pozycji, kalibracja, luki). `decyzjeSedziow(migawka, zespol)` → intencje sędziego,
+asystentów A1/A2 i sędziego technicznego (cel, prędkość, kierunek patrzenia, chód, gest/chorągiewka, gwizdek) + stan VAR.
+Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzyść, zmiany, doliczony czas z silnika).
+* **Jeden organizm:** decyzje (faul, kartka, spalony, gol, VAR, korzyść) tylko z silnika; VAR dokładnie tam, gdzie `MeczLive.var`; asystenci
+  klubowi dokładnie wtedy, gdy silnik ocenia spalone obsadą „klubowy”; czas VAR przy spalonym = doliczony czas silnika (1,2 min).
+* **IFAB:** przekątna i linia asystenta (tekst „Positioning, movement and teamwork”); pozycje stałych fragmentów zmierzone z grafik IFAB
+  (rożny, wolne, karny z/bez VAR, rzut od bramki, rozpoczęcie, seria karnych); sygnały z grafik Przepisu 5 i 6 (spalony 2a/2b/2c,
+  prawa ręka, wait-and-see, gwizdek tylko tam, gdzie IFAB go wymaga); protokół VAR (check / VAR-only / OFR, sygnał TV, potem decyzja).
+* **Kalibracja** (laboratorium 8 meczów × poziomy 1/4/9 na sekwencjach silnika): sędzia 9,2–9,7 km (badania 9–12 km), > 19,8 km/h 13–15%
+  dystansu (badania 2–18,7%), średnio 15 m od piłki (optimum 11–15 m, maks. 20 m). Asystenci 4,3–4,5 km — poniżej źródeł (~5–7 km):
+  luka laboratorium (uproszczona linia obrony), do sprawdzenia na odgrywaczu sesji 4.
+* **Parytet 197–199:** zielony (skład wg szczebla = silnik, 4 kariery, ustawienie, sygnały, VAR, determinizm).
+* **Dla sesji 4:** brak klipów `sedziaAut`, `asystentFaul`, `technicznyTablica`, wariantów spalonego bliższa/dalsza i odliczania 5 s —
+  intencja niesie klip zastępczy z istniejących; rdzeń musi przekazać `zdarzenia` (Zdarzenie3D) i ciała sędziów w migawce.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
 * **Ekran startowy (menu główne):** sylwetka piłkarza w grafice nagłówka złożona z kanciastych prostokątów (tułów, ręce, nogi) —
   niezgodne z D5 (zero kanciastych / zastępczych kształtów). Właściciel ekranu startowego / grafiki menu — do przekazania przez sesję główną.
+
+* **(23.12, obszar D) generatorSedziow:** ten sam mecz i to samo ziarno → inne nazwiska sędziów w świecie kariery menedżera (`nowaGra`)
+  i zawodnika (`swiatDlaKreatora`) — różni się `kadraSedziow`. Reguły składu są te same (parytet 197 porównuje role, nie nazwiska).
+* **(23.12) obsada vs silnik:** `obsadaNaMecz` może ustawić `spoleczni = true` przy braku wolnych asystentów (obsada.ts ok. l. 268), gdy silnik
+  (`bledySpalonego`) ocenia spalone obsadą pełną; Puchar Polski od 1/32 ma VAR w `skladObsady`, a silnik daje VAR tylko wg poziomu (`m.var = poziom ≤ 2`).
+  3D idzie za silnikiem; `rozbieznoscObsady()` to wykrywa.
+* **(23.12) `komentarzKorzysci`** (generatorSedziow/obsada.ts) losuje `Math.random` — korzyść nie jest powtarzalna z ziarna meczu.
 
 Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: haki w cudzych modułach (mecz.ts, meczNaZywo.ts, przepisyIfab — sesja 1; KarieraZawodnika.tsx —
 sesja 2; tozsamosc.ts) jako minimalne, opisane hooki — do zatwierdzenia przez główny wątek; liczby IFAB dopisane do modułu przepisyIfab

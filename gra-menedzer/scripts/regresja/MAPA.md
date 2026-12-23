@@ -27,6 +27,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
 | 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
 | 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
+| 12 | Mecz 3D: sędzia i asystenci wg przepisów IFAB — ustawienie po przekątnej, linia spalonego, sygnały i chorągiewki, korzyść, kartki z silnika, VAR tylko tam, gdzie jest (Ekstraklasa, I liga), asystenci klubowi w klasach A–C. | `parytet-trybow (197–199)` [łańcuch] |
 
 ## Podsumowanie
 

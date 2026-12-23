@@ -3676,6 +3676,149 @@ async function sekcja190AiInterfejs() {
   ok(r6(RD.aiDlaRdzenia(m, live)(mr)) === r6(AI.decyzjeTicku(m, mm)), "adapter haka rdzenia sesji 4 (hakAI.ts) daje te same intencje co decyzjeTicku");
 }
 
+// ——— sesja 6, obszar D: AI zespołu sędziowskiego 3D (src/engine/aiSedziow3d) ———
+type MigS = import("../../src/engine/aiSedziow3d").MigawkaSedziow;
+/** Migawka sędziów z migawki AI zawodników (te same pozycje), piłka w formacie rdzenia [x, y↑, z]. */
+function migS6(st: StanGry, q: { m: { t: number; pilka: { p: [number, number, number] }; posiada: 0 | 1 | null; druzyny: { kier: 1 | -1; zawodnicy: { id: string; p: [number, number] }[] }[] } }, sedz?: MigS["sedziowie"]): MigS {
+  const m = q.m;
+  return { t: m.t, ziarno: "par6D", boisko: { dl: 105, sz: 68 }, pilka: { p: [m.pilka.p[0], 0, m.pilka.p[1]] }, posiada: m.posiada,
+    druzyny: m.druzyny.map((d, i) => ({ sd: i as 0 | 1, kier: d.kier, zawodnicy: d.zawodnicy.map((z) => ({ id: z.id, p: z.p, bramkarz: st.zawodnicy[z.id]?.poz === "BR" })) })) as MigS["druzyny"],
+    zdarzenia: [], sedziowie: sedz ?? [{ id: "S", p: [m.pilka.p[0] - 8, m.pilka.p[1] - 10] }, { id: "A1", p: [10, 35] }, { id: "A2", p: [-10, -35] }] };
+}
+const kodSD6 = () => kodModulu("src/engine/aiSedziow3d");
+
+async function sekcja197SedziowieSklad() {
+  console.log("\n197. Sesja 6 / sędziowie 3D — skład zespołu sędziowskiego wg szczebla (VAR, techniczny, asystenci klubowi) = szybki silnik; 4 kariery; determinizm");
+  const SD = await import("../../src/engine/aiSedziow3d"); const ML = await import("../../src/engine/meczNaZywo"); const OS = await import("../../src/engine/obsadaSedziowska");
+  const st = klonS6(swiatM6()); const zg = klonS6(swiatZ6());
+  const wiersze: string[] = []; let zgodnyVar = true, zgodniKlub = true, zgodneKariery = true, techOk = true; const rozb: string[] = [];
+  for (const l of [...st.ligi].sort((a, b) => a.poziom - b.poziom)) {
+    const [a, b] = l.kluby.filter((k) => k !== st.mojKlub).slice(0, 2); if (!a || !b) continue;
+    const m = ML.rozpocznijMeczNaZywo(st, a, b); m.tlo = true;
+    const z = SD.zespolSedziowski3D(st, m);
+    if (z.var !== m.var || z.avar !== m.var) zgodnyVar = false;
+    if ((z.asystenci === "klubowi") !== (!m.var && !!OS.bledySpalonego(st, m.poziom))) zgodniKlub = false;
+    if (z.var && !z.techniczny) techOk = false; // VAR (E, I liga) zawsze z sędzią technicznym (Konwencja Sędziowska zał. 6)
+    const mz = ML.rozpocznijMeczNaZywo(zg, a, b); mz.tlo = true;
+    const bezOsob = (x: typeof z) => r6({ ...x, osoby: Object.keys(x.osoby).sort() });
+    if (zg.kluby[a] && bezOsob(SD.zespolSedziowski3D(zg, mz)) !== bezOsob(z)) zgodneKariery = false;
+    const r = SD.rozbieznoscObsady(st, m); if (r) rozb.push(`poz. ${l.poziom}: ${r}`);
+    if (wiersze.length < 12) wiersze.push(`${l.poziom}:${z.var ? "VAR" : "-"}${z.techniczny ? "+T" : ""}${z.asystenci === "klubowi" ? "+klub" : ""}`);
+  }
+  console.log(`   skład wg poziomu: ${wiersze.join(" · ")}`);
+  if (rozb.length) console.log(`   uwaga (do sesji 1): rozbieżność osób z obsady i zachowania silnika — ${rozb.slice(0, 3).join("; ")}`);
+  ok(zgodnyVar, "VAR/AVAR w 3D dokładnie tam, gdzie VAR ma szybki silnik (MeczLive.var) — jeden organizm");
+  ok(zgodniKlub, "asystenci klubowi (tylko wyjście piłki) dokładnie wtedy, gdy silnik ocenia spalone obsadą „klubowy” (bledySpalonego)");
+  ok(techOk && wiersze[0]?.startsWith("1:VAR+T"), "Ekstraklasa: sędzia, 2 asystentów, techniczny, VAR, AVAR (komunikat obsady KS PZPN)");
+  ok(zgodneKariery, "ten sam mecz → ten sam skład zespołu sędziowskiego (role, VAR, techniczny, asystenci) w karierze menedżera i zawodnika");
+  ok(SD.roleNaBoisku({ techniczny: false } as never).join() === "S,A1,A2" && SD.roleNaBoisku({ techniczny: true } as never).join() === "S,A1,A2,T", "na boisku: sędzia i 2 asystentów (+ techniczny); VAR/AVAR poza boiskiem");
+  ok(!/Math\.random|karieraZawodnika|kzStan|trybKariery/.test(kodSD6()), "moduł bez Math.random i bez wiedzy o trybie kariery");
+}
+
+async function sekcja198SedziowieUstawienie() {
+  console.log("\n198. Sesja 6 / sędziowie 3D — ustawienie: przekątna IFAB, 11–20 m od gry, asystent w linii przedostatniego obrońcy, stałe fragmenty z grafik IFAB, dystans 90 min");
+  const SD = await import("../../src/engine/aiSedziow3d"); const ML = await import("../../src/engine/meczNaZywo");
+  const st = klonS6(swiatM6()); const ms = await migawki6(st, 1, 160, { ruch: false });
+  const zEk = { asystenci: "zwiazkowi", techniczny: true, var: true, avar: true, glt: false, stronaLawek: 1, osoby: {}, zrodlo: "" } as const;
+  let pasmo = 0, strona = 0, n = 0, arLinia = 0, arPrzodem = 0, arPolowa = 0, nA = 0;
+  for (const q of ms) {
+    const mg = migS6(st, q); const out = SD.decyzjeSedziow(mg, zEk as never); const bx = mg.pilka.p[0], bz = mg.pilka.p[2];
+    const S = out.intencje.find((x) => x.id === "S")!; const d = Math.hypot(S.ruch.cel[0] - bx, S.ruch.cel[1] - bz);
+    n++; if (d >= 11 - 1e-6 && d <= 20 + 1e-6) pasmo++;
+    if (Math.abs(bx) > 10) { const h = Math.sign(bx); if (h * (S.ruch.cel[1] - bz) < 0) strona++; } else strona++;
+    for (const id of ["A1", "A2"] as const) {
+      const A = out.intencje.find((x) => x.id === id)!, h = id === "A1" ? 1 : -1; nA++;
+      if (Math.abs(A.ruch.cel[0] - SD.liniaSpalonego(mg, h as 1 | -1)) < 1e-6) arLinia++;
+      if (A.ruch.patrz[1] === 0 && Math.abs(A.ruch.cel[1]) === 35) arPrzodem++;
+      if (h * A.ruch.cel[0] >= -1e-9) arPolowa++;
+    }
+  }
+  ok(pasmo / n >= 0.95, `sędzia 11–20 m od piłki (Mallo i in. 2012: 11–15 m najmniej błędów; FA: ≤ 20 m) — ${(100 * pasmo / n).toFixed(0)}% migawek`);
+  ok(strona / n >= 0.95, `gra między sędzią a asystentem prowadzącym (przekątna IFAB) — ${(100 * strona / n).toFixed(0)}% migawek`);
+  ok(arLinia === nA && arPrzodem === nA && arPolowa === nA, "asystent: w linii przedostatniego obrońcy (lub piłki bliżej linii bramkowej), za linią boczną, przodem do boiska, nie wychodzi za linię środkową");
+  // linia spalonego: przedostatni obrońca vs piłka
+  const q0 = migS6(st, ms[0]); const obr = q0.druzyny.find((d) => d.kier === -1)!; const gl = obr.zawodnicy.map((z) => z.p[0]).sort((a, b) => b - a);
+  ok(Math.abs(SD.liniaSpalonego({ ...q0, pilka: { p: [-30, 0, 0] } }, 1) - Math.max(0, gl[1])) < 1e-9 && SD.liniaSpalonego({ ...q0, pilka: { p: [50, 0, 3] } }, 1) === 50, "linia spalonego = przedostatni zawodnik broniący, a piłka bliżej linii bramkowej → piłka");
+  // stałe fragmenty z grafik IFAB (głębokość od linii bramkowej, odległość w poprzek ku stronie asystenta)
+  const sfg = (rodzaj: string, miejsce: [number, number], sd: 0 | 1, z = zEk) => { const mg = { ...migS6(st, ms[0]), przepis: { rodzaj, sd, miejsce } }; return Object.fromEntries(SD.decyzjeSedziow(mg, z as never).intencje.map((x) => [x.id, x.ruch.cel])); };
+  const bl = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
+  const ro = sfg("rozny", [52.5, 34], 0);
+  ok(bl(ro.S, [52.5 - 16.5, -14.1]) && bl(ro.A1, [52.5, 35.5]), "rzut rożny: sędzia na linii pola karnego 14 m w poprzek od strony asystenta, asystent za chorągiewką w linii bramkowej (IFAB)");
+  const kV = sfg("karny", [41.5, 0], 0), kB = sfg("karny", [41.5, 0], 0, { ...zEk, var: false });
+  ok(bl(kV.S, [52.5 - 12.8, -11.4]) && bl(kV.A1, [52.5 - 11, 35]) && bl(kB.A1, [52.5, 20.16]), "rzut karny: sędzia 12,8 m / −11,4 m; asystent z VAR na wysokości punktu karnego przy linii bocznej, bez VAR na przecięciu linii bramkowej i pola karnego (IFAB)");
+  const ob = sfg("rzutOdBramki", [-50, 0], 1);
+  ok(bl(ob.S, [-(52.5 - 47), -20]) && bl(ob.A2, [-(52.5 - 5.5), -35]), "rzut od bramki: asystent na wysokości pola bramkowego (kontrola piłki), sędzia przy linii środkowej po stronie asystenta (IFAB)");
+  const wz = sfg("wznowienie", [0, 0], 0);
+  ok(bl(wz.S, [6, 11.9]), "rozpoczęcie gry: sędzia 6 m na połowie drużyny broniącej, po stronie jej asystenta (IFAB)");
+  const wc = sfg("wolny", [52.5 - 20.4, 0], 0);
+  ok(bl(wc.S, [52.5 - 19.2, -12.4]), "rzut wolny na wprost bramki ~20 m: sędzia 19,2 m od linii, 12,4 m w poprzek (IFAB)");
+  const sk = SD.ustawienieSeriiKarnych(1);
+  ok(bl(sk.S, [52.5 - 10.3, -13.7]) && bl(sk.A1, [52.5, 9.16]) && Math.abs(sk.A2[0]) <= 9.15, "seria rzutów karnych: asystent na przecięciu linii bramkowej i pola bramkowego, drugi w kole środkowym (IFAB)");
+  // dystans 90 minut na sekwencjach szybkiego silnika
+  const a = st.ligi[0].kluby[0], b = st.ligi[0].kluby[1]; const m = ML.rozpocznijMeczNaZywo(st, a, b); m.tlo = true;
+  const min: { x: number; y: number }[][] = []; let k = 0; while (!m.koniec && k++ < 100) { ML.krokMinuty(st, m); min.push(m.sekwencja.map((p) => ({ x: p.x, y: p.y }))); }
+  const w = SD.symulujDystans(min.slice(0, 94), SD.zespolSedziowski3D(st, m), { ziarno: "par6D" });
+  const hirU = (w.hir.S ?? 0) / w.km.S;
+  console.log(`   laboratorium: sędzia ${w.km.S.toFixed(2)} km (> 19,8 km/h: ${(w.hir.S ?? 0).toFixed(2)} km, ${(100 * hirU).toFixed(0)}%), asystenci ${w.km.A1.toFixed(2)} / ${w.km.A2.toFixed(2)} km, średnio ${w.srOdlPilki.toFixed(1)} m od piłki`);
+  ok(w.km.S >= 9 && w.km.S <= 12 && hirU >= 0.02 && hirU <= 0.187, "sędzia: 9–12 km w meczu, bieg > 19,8 km/h 2–18,7% dystansu (przegląd systematyczny PLoS One 2025)");
+  ok(w.srOdlPilki >= 11 && w.srOdlPilki <= 20, "średnia odległość sędziego od piłki w paśmie 11–20 m");
+  ok(w.km.A1 >= 3.5 && w.km.A1 <= 7.5 && w.km.A2 >= 3.5 && w.km.A2 <= 7.5, "asystenci: 3,5–7,5 km (badania ok. 5–7 km; laboratorium z uproszczoną linią obrony — luka w README)");
+}
+
+async function sekcja199SedziowieSygnaly() {
+  console.log("\n199. Sesja 6 / sędziowie 3D — sygnały IFAB, korzyść, spalony (chorągiewka, wait-and-see), kartki z silnika, VAR (check / review / OFR, sygnał TV)");
+  const SD = await import("../../src/engine/aiSedziow3d"); const SG = await import("../../src/engine/aiSedziow3d/sygnaly");
+  const st = klonS6(swiatM6()); const ms = await migawki6(st, 1, 4, { ruch: false });
+  const zEk = { asystenci: "zwiazkowi", techniczny: true, var: true, avar: true, glt: false, stronaLawek: 1, osoby: {}, zrodlo: "" } as never;
+  const zKl = { asystenci: "klubowi", techniczny: false, var: false, avar: false, glt: false, stronaLawek: 1, osoby: {}, zrodlo: "" } as never;
+  const baza = migS6(st, ms[0]); const d0 = baza.druzyny[0].zawodnicy, d1 = baza.druzyny[1].zawodnicy;
+  const przy = (t: number, zd: MigS["zdarzenia"], z = zEk, extra: Partial<MigS> = {}) => SD.decyzjeSedziow({ ...baza, t, zdarzenia: zd, ...extra }, z);
+  const I = (o: ReturnType<typeof przy>, id: string) => o.intencje.find((x) => x.id === id);
+  // faul gospodarza na gościu w środku boiska, z żółtą kartką
+  const faul = { t: 10, typ: "faul", kto: d0[5].id, ofiara: d1[5].id, x: 5, z: 0, kartka: "zolta" } as const;
+  const gw = I(przy(10.35, [faul]), "S")!; const gs = I(przy(11, [faul]), "S")!; const gk = I(przy(14.2, [faul]), "S")!;
+  ok(gw.gwizdek?.rodzaj === "mocny" && gs.gest?.klip === "sedziaWskazanie" && gs.gest.kierunek![0] < gs.ruch.cel[0] + 1e-9 + 100 && (gs.gest.kierunek![0] - (baza.sedziowie[0].p[0])) < 0, "faul: gwizdek (mocniejszy przy kartce), potem ręka poziomo w kierunku ataku drużyny poszkodowanej (goście → −x)");
+  ok(gk.gest?.klip === "sedziaKartka" && gk.gest.kartka === "zolta", "kartka z silnika: sędzia podchodzi do sprawcy i pokazuje żółtą po gwizdku");
+  const wK = I(przy(10.8, [{ t: 10, typ: "faul", kto: d1[3].id, ofiara: d0[9].id, x: 45, z: 2 }]), "S")!;
+  ok(wK.gest?.klip === "sedziaKarny", "faul w polu karnym → wskazanie punktu karnego (sygnał IFAB „Penalty kick”)");
+  // spalony: związkowi vs klubowi
+  const sp = { t: 20, typ: "spalony", x: 30, z: 30, spal: { linia: 29, nap: 30, cm: 40 } } as const;
+  const a1 = I(przy(20.2, [sp]), "A1")!, a2 = I(przy(21.5, [sp]), "A1")!, s1 = I(przy(20.65, [sp]), "S")!, s2 = I(przy(21.5, [sp]), "S")!;
+  ok(a1.gest?.klip === "asystentChoragiewka" && a1.gest.reka === "prawa" && a1.ruch.chod === "stoi" && a2.gest?.klip === "asystentSpalony" && a2.gest.spalony === "blizsza", "spalony (asystent związkowy): zatrzymuje się, chorągiewka w górę prawą ręką, po gwizdku wskazuje część boiska (bliższa)");
+  ok(s1.gwizdek?.rodzaj === "krotki" && s2.gest?.klip === "sedziaPosredni", "sędzia gwiżdże po sygnale asystenta i pokazuje rzut wolny pośredni (ręka w górze)");
+  const k1 = przy(20.5, [sp], zKl); 
+  ok(!I(k1, "A1")?.gest && I(przy(20.35, [sp], zKl), "S")?.gwizdek != null, "asystent klubowy nie sygnalizuje spalonego — decyduje sam sędzia (Postanowienia PZPN art. 6 pkt 10)");
+  ok(SG.stronaSpalonego(30, 1, 68) === "blizsza" && SG.stronaSpalonego(0, 1, 68) === "srodek" && SG.stronaSpalonego(-30, 1, 68) === "dalsza", "chorągiewka przy spalonym: bliższa / środek / dalsza część boiska (grafika IFAB 2a–2c)");
+  // wyjście piłki: asystent tylko po swojej stronie
+  const autB = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: 34 } as const, autD = { t: 30, typ: "aut", kto: d0[4].id, x: 20, z: -34 } as const;
+  ok(I(przy(30.5, [autB]), "A1")?.gest?.klip === "asystentWrzut" && !I(przy(30.5, [autD]), "A1")?.gest && I(przy(30.6, [autD]), "S")?.gest?.klip === "sedziaAut", "wrzut: asystent wskazuje kierunek przy swojej linii; po drugiej stronie sygnalizuje sędzia");
+  ok(I(przy(30.6, [autD]), "S")?.gest?.zastepczy === "sedziaWskazanie" && Object.values(SG.ZASTEPCZE).every((k) => SG.KLIPY_STUDIA.has(k!)), "sygnał bez klipu w studiu ruchu → klip zastępczy z istniejących (luka zgłoszona sesji 4)");
+  const ro = { t: 40, typ: "rozny", x: 52.5, z: 34 } as const;
+  ok(I(przy(40.5, [ro]), "A1")?.gest?.klip === "asystentRozny" && I(przy(40.6, [ro]), "S")?.gest?.klip === "sedziaRozny", "rzut rożny: asystent chorągiewką w dół ku chorągiewce, sędzia ręką skośnie w górę");
+  ok(I(przy(50.3, [{ t: 50, typ: "gol", x: 52.6, z: 0 }]), "S")?.gwizdek == null && I(przy(60, [{ t: 60, typ: "wznowienie", x: 0, z: 0 }]), "S")?.gwizdek?.rodzaj === "krotki", "gwizdek wg IFAB: niepotrzebny przy oczywistym golu, potrzebny do rozpoczęcia gry");
+  const kor = I(przy(70.5, [], zEk, { korzysc: { t: 70, sd: 0 } }), "S")!;
+  ok(kor.gest?.klip === "sedziaKorzysc" && kor.gwizdek == null && kor.gest.do - kor.gest.od === 3, "korzyść (z profilu sędziego w silniku): sygnał obu rąk do przodu, bez gwizdka, „kilka sekund” (Przepis 5.3)");
+  const zm = przy(80.5, [], zEk, { zmiany: [{ t: 80, sd: 0, wchodzi: 17, schodzi: 9 }] }), zmB = przy(80.5, [], { ...(zEk as object), techniczny: false } as never, { zmiany: [{ t: 80, sd: 0, wchodzi: 17, schodzi: 9 }] });
+  ok(I(zm, "T")?.gest?.tablica === "17 ↑  9 ↓" && I(zmB, "A1")?.ruch.cel[0] === 0, "zmiana: tablica sędziego technicznego; bez technicznego asystent przy linii środkowej (IFAB)");
+  // VAR: spalony przy golu → opóźniona chorągiewka, sprawdzenie, przegląd VAR-only, sygnał TV, decyzja
+  const spG = { t: 100, typ: "spalony", x: 52.5, z: 0, spal: { linia: 40, nap: 40.3, cm: 30 } } as const;
+  const fazy = [101.5, 101 + 72 * 0.3 + 5, 101 + 72 * 0.9 + 1, 101 + 72 * 0.9 + 5].map((t) => przy(t, [spG]));
+  ok(fazy[0].var?.faza === "sprawdzenie" && fazy[1].var?.faza === "przeglad" && I(fazy[1], "S")?.gest?.klip === "sedziaVarSluchawka" && I(fazy[2], "S")?.gest?.klip === "sedziaVarEkran" && I(fazy[3], "S")?.gest?.klip === "sedziaPosredni",
+    "VAR przy golu ze spalonego: sprawdzenie → przegląd tylko przez VAR (decyzja faktyczna) → sygnał TV → rzut wolny pośredni");
+  ok(/dolicz\(m, m\.var \? 1\.2/.test(czytaj("src/engine/meczNaZywo.ts")) && SD.CZASY_VAR.spalonyGol === 72, "czas przebiegu VAR przy spalonym = doliczony czas silnika (1,2 min) — jeden organizm");
+  ok(!przy(101.5, [spG], zKl).var && !przy(101.5, [spG], { ...(zEk as object), var: false } as never).var, "bez VAR (II liga i niżej) — żadnego przebiegu VAR, także przy golu ze spalonego");
+  const ofr = przy(205, [], zEk, { var: [{ t: 200, rodzaj: "drugaZolta", przeglad: "ofr", zmiana: true }] }), ofrS = I(przy(200 + 80 * 0.3 + 10, [], zEk, { var: [{ t: 200, rodzaj: "drugaZolta", przeglad: "ofr", zmiana: true }] }), "S")!;
+  ok(ofr.var?.faza === "sprawdzenie" && ofrS.ruch.cel[0] === 0 && ofrS.ruch.cel[1] === 38, "on-field review: sędzia idzie do strefy przeglądu przy monitorze (ocena subiektywna)");
+  const mk = { var: true, komentarz: [
+    { min: "12'", typ: "var", tekst: "📺 VAR sprawdza drugą żółtą dla Kowalskiego — powtórki pokazują czysty odbiór piłki. Sędzia anuluje drugą żółtą i czerwoną kartkę, Kowalski gra dalej." },
+    { min: "12'", typ: "var", tekst: "📺 VAR: sędzia najpierw pokazał kartkę innemu zawodnikowi, po sygnale z wozu VAR poprawia — napomniany zostaje Nowak." },
+    { min: "13'", typ: "var", tekst: "📺 Krótka weryfikacja VAR — bramka uznana." },
+  ] } as never;
+  const v12 = SD.varZMeczu(mk, "12'"), v13 = SD.varZMeczu(mk, "13'");
+  ok(v12.map((x) => `${x.rodzaj}/${x.przeglad}`).join() === "drugaZolta/ofr,tozsamosc/var" && v13[0]?.przeglad === "brak" && SD.varZMeczu({ ...(mk as object), var: false } as never, "12'").length === 0, "wpisy VAR silnika → przebieg 3D: druga żółta OFR, pomyłka co do osoby VAR-only, gol — cicha weryfikacja");
+  ok(r6(przy(101.5, [spG])) === r6(przy(101.5, [spG])) && r6(SD.decyzjeSedziow(migS6(st, ms[1]), zEk)) === r6(SD.decyzjeSedziow(migS6(klonS6(swiatZ6()), ms[1]), zEk)), "determinizm: ta sama migawka → te same intencje (obie kariery)");
+}
+
 async function sekcja191AiZPilka() {
   console.log("\n191. Sesja 6 / AI 3D — decyzje z piłką: opcje i wymogi sekwencji silnika (strzały, faule, gole tylko z silnika)");
   const AI = await import("../../src/engine/aiZawodnika3d/decyzje");
@@ -3787,7 +3930,7 @@ async function main() {
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
   await wczytajDaneGry();
-  sekcje.push([180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja]); // sesja 6 — taktyka
+  sekcje.push([180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly]); // sesja 6 — taktyka
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");
