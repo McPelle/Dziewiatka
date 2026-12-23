@@ -837,6 +837,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 79 | Arena plażowa: morze do horyzontu wspólnego nieba (barwy z planu pogody i światła), trybuna po stronie kamery TV bez dachu [łańcuch: arena3d → arenaOtoczenie.morze ← pogodaSwiatlo.koloryNieba] | `parytet-trybow (100)` [łańcuch] |
 | 80 | Relacja meczu hali i plaży: belka TV wspólnej oprawy (okres, faule akumulowane, time-out wg profilu dyscypliny) [łańcuch: widokFP.tv.tablica + profilOprawyFP → BelkaHalowaTV (sesja 7) → PanelHaliPlazy (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
 | 81 | Profil dyscypliny 3D dla wspólnej sceny meczu: boisko, bramki, strefy zmian, ławki i stolik, skład, sędziowie, czas, piłka, podłoże, kamery — futsal i plaża [łańcuch: profilDyscypliny3d + stadionFP → MeczGrany3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
+| 82 | H6: Ekstraklasa plażowa 2026 z 6 prawdziwymi klubami (źródło: Kujawsko-Pomorski ZPN), reszta modelowa; los ligi bez zmian [łańcuch: kluby2026.KLUBY_PE_2026 → ligaFP pEkstra|2026 → tabela, puchar, MP (obie kariery)] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

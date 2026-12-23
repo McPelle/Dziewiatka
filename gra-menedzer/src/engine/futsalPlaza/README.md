@@ -132,6 +132,14 @@ Model gry (brak w regulaminach — w README, w UI neutralnie):
   treści strony); II liga futsalu i ligi ZPN — brak list; piłka plażowa 2026 — regulamin (uchwała II/29 z 19.02.2026) nie wymienia drużyn,
   lista klubów Ekstraklasy plażowej i terminy turniejów — nieopublikowane w dostępnych źródłach.
 
+- **Piłka plażowa 2026 (2.1.19, uzupełnienie H6)**: 6 klubów Ekstraklasy 2026 ze źródła związkowego — Kujawsko-Pomorski ZPN, „Historyczny sukces
+  Zgody Chodecz Beach Soccer Team!” (https://kpzpn.pl/2026/08/18/historyczny-sukces-zgody-chodecz-beach-soccer-team/): KP Łódź, BSC Termy Poddębice,
+  Zgoda Chodecz BST, Hemako Sztutowo, BSC Laktoza Łyszkowice, MUKS Włókniarz Pabianice (uczestnicy finałów MP 6–8.08.2026 w Gdańsku, czyli miejsca 1–8
+  Ekstraklasy wg art. 2 ust. 3 regulaminu II/29). Liga `pEkstra|2026` ma je na pierwszych miejscach listy; nazwy wstawiane po losowaniu (los „liga”
+  bez zmian); pozostałe 4 drużyny, siła i wyniki — MODEL. Stare zapisy zachowują swoją ligę. I liga futsalu 2026/27: grupy i terminarz publikują
+  tylko serwisy nieoficjalne — zostaje MODEL. MMP i CLJ 2026/27 (uchwały VIII/118 i VIII/119 z 21.08.2026): tekstów nadal brak w dokumentach
+  pzpn.pl (jest tylko sprawozdanie z posiedzenia Zarządu nr VIII/2026) — gra stosuje regulaminy z 2025.
+
 ## Młodzież w futsalu: MMP U-19/U-17/U-15/U-13 i CLJ U-19 (2.1.18, wersja streszczona — H11, H12)
 Moduł `mlodziez.ts`, wołany codziennie z `futsalPlazaDnia` (zawsze symulowany, ten sam kod w 4 karierach). Osobny los: losFP "mmpFP"
 (MMP) i "cljFP" (CLJ). Edycje sezonu R/R+1 powstają od 15 września; zapis — nowe pole opcjonalne `mlodziez` (stare zapisy bez zmian),

@@ -57,3 +57,19 @@ export const TERMINARZ_FE_2026: [number, number][][] = [
 ];
 /** Czy liga ma prawdziwe dane (kluby + terminarz) z oficjalnego terminarza. */
 export const realneFE = (kod: string, rok: number) => kod === "fEkstra" && rok === 2026;
+
+/** 2.1.19 (H6): Ekstraklasa piłki plażowej 2026 — kluby potwierdzone przez źródło związkowe: Kujawsko-Pomorski ZPN, „Historyczny sukces Zgody
+ *  Chodecz Beach Soccer Team!” (kpzpn.pl, 18.08.2026) — finały Mistrzostw Polski 6–8.08.2026, Stadion Letni w Gdańsku: mistrz KP Łódź (obrońca
+ *  tytułu), w finale 2:0 z BSC Termy Poddębice, 3. Zgoda Chodecz BST (7:3 z Hemako Sztutowo w meczu o 3. miejsce), w grupie Zgody także
+ *  BSC Laktoza Łyszkowice i MUKS Włókniarz Pabianice; „dwa turnieje Ekstraklasy w sezonie 2026” przed finałami. Wszystkie te kluby grały w finałach
+ *  (miejsca 1–8 Ekstraklasy — regulamin II/29 z 19.02.2026, art. 2 ust. 3), więc są w Ekstraklasie 2026. Pozostałe drużyny ligi — MODEL (brak
+ *  listy w źródłach oficjalnych). Wyniki w grze — z symulacji (jak w Futsal Ekstraklasie). */
+export const KLUBY_PE_2026: { nazwa: string; miasto: string; woj: string }[] = [
+  { nazwa: "KP Łódź", miasto: "Łódź", woj: "łódzkie" },
+  { nazwa: "BSC Termy Poddębice", miasto: "Poddębice", woj: "łódzkie" },
+  { nazwa: "Zgoda Chodecz BST", miasto: "Chodecz", woj: "kujawsko-pomorskie" },
+  { nazwa: "Hemako Sztutowo", miasto: "Sztutowo", woj: "pomorskie" },
+  { nazwa: "BSC Laktoza Łyszkowice", miasto: "Łyszkowice", woj: "łódzkie" },
+  { nazwa: "MUKS Włókniarz Pabianice", miasto: "Pabianice", woj: "łódzkie" },
+];
+export const realnePE = (kod: string, rok: number) => kod === "pEkstra" && rok === 2026;

@@ -623,3 +623,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Interfejs trzeba uzgodnić z sesją 4 (wysłany). Ciśnienie i obwód piłki plażowej pochodzą z przepisów plaży 2024/25; warto je potwierdzić przy następnej edycji przepisów.
 - **Zgodność z WSPOLNE_ZASADY:** jeden potok meczu 3D (zasada sesji głównej).
 - **Commit:** commit z kodem punktu w tytule
+
+## H6 (uzupełnienie): Ekstraklasa piłki plażowej 2026 — prawdziwe kluby ze źródła związkowego
+- **Zrobione:** KLUBY_PE_2026 (6 klubów), wpięcie w ligaFP bez zmiany losu, test w parytecie 100; audyt H1–H11: punkty były zrobione w 2.1.17–2.1.19, uzupełnione tylko H6 (I liga futsalu 2026/27 — tylko źródła nieoficjalne; MMP/CLJ 2026/27 — teksty uchwał nieopublikowane).
+- **Źródło:** kpzpn.pl, 18.08.2026 („Historyczny sukces Zgody Chodecz Beach Soccer Team!”); regulamin piłki plażowej II/29 z 19.02.2026, art. 2 ust. 3; sprawozdanie z posiedzenia Zarządu PZPN nr VIII/2026.
+- **Model gry:** pozostałe 4 drużyny Ekstraklasy plażowej 2026, siła, wyniki.
+- **Ryzyka:** źródło to artykuł ZPN, a nie komunikat z listą ligi; pełnej klasyfikacji brak.
+- **Zgodność z WSPOLNE_ZASADY:** nowych pól w zapisie brak; stare zapisy bez zmian (liga tworzona leniwie).
+- **Commit:** commit z kodem punktu w tytule
