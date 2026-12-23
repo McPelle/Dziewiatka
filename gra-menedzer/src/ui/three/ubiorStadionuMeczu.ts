@@ -32,6 +32,7 @@ import { dzisiaj } from "../../engine/dzien";
 import { planMeczu, type PlanPogodySwiatla } from "./pogodaSwiatlo/plan";
 import { zbudujSezon, type Sezon3D } from "./pogodaSwiatlo/sezon3d";
 import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
+import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
@@ -102,6 +103,14 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       if (pl) try { sezon = zbudujSezon(scena, pl, stad.grupa); lapKamere(sezon?.grupa); } catch { sezon = null; }
       const para = pl ? (() => { try { return zbudujPareZUst(scena, { temp: pl.temp, wilg: pl.opad.rodzaj !== "brak" || pl.mgla.gestosc > 0.2 ? 0.95 : 0.7,
         wiatr: [pl.wiatr.kier[0] * pl.wiatr.kmh / 3.6 * 0.3, pl.wiatr.kier[1] * pl.wiatr.kmh / 3.6 * 0.3], lekka }); } catch { return null; } })() : null;
+      // pkt 18: smugi jupiterów — tylko nocą przy mgle albo deszczu (czyste powietrze: bez snopów; N4: lekka poświata)
+      if (pl) try {
+        const noc = o.noc ?? (pl.jupitery.wlaczone && pl.wysSt < 2);
+        const sila = silaSmug(noc, pl.jupitery.wlaczone || o.noc === true, o.pogoda === "mgla" ? Math.max(0.6, pl.mgla.gestosc) : pl.mgla.gestosc, pl.opad.rodzaj === "deszcz" ? pl.opad.natezenie : 0);
+        if (sila > 0) { stad.grupa.updateMatrixWorld(true);
+          const gl = (stad.reflektory ?? []).map((x) => x.getWorldPosition(new THREE.Vector3())).filter((v) => v.y > 6);
+          const sm = zbudujSmugiJupiterow(gl, sila, { lekka }); if (sm) scena.add(sm.obiekt); }
+      } catch { /* bez smug */ }
       const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
       const krokOpadow = (czas: number) => { if (!kamOp) return;
         if (opady) { kamOp.getWorldDirection(_kier); const t = _kier.y < -0.02 ? -kamOp.position.y / _kier.y : 40; _cel.copy(kamOp.position).addScaledVector(_kier, Math.min(120, t));
