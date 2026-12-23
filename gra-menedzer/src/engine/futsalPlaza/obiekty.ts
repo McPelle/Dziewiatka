@@ -24,7 +24,7 @@ export const PRZEPIS_1 = {
 };
 const POJEMNOSC: Record<number, [number, number]> = { 1: [500, 3000], 2: [200, 1000], 3: [100, 500], 4: [50, 300], 5: [30, 200] };
 const WYNAJEM: Record<number, [number, number]> = { 1: [2500, 6000], 2: [1200, 3000], 3: [500, 1500], 4: [300, 900], 5: [150, 500] };
-export interface ObiektFP { nazwa: string; dysc: Dyscyplina; dl: number; szer: number; pojemnosc: number; sektorGosci: number; koszt: number; kosztOpis: string; sezonowy?: { od: string; do: string }; piasekCm?: number; licencjaOK?: boolean }
+export interface ObiektFP { nazwa: string; dysc: Dyscyplina; dl: number; szer: number; pojemnosc: number; sektorGosci: number; koszt: number; kosztOpis: string; sezonowy?: { od: string; do: string }; piasekCm?: number; licencjaOK?: boolean; /** ziarno wyglądu 3D (drużyna + miasto + dyscyplina) i poziom rozgrywek — generator obiektów 3D */ ziarno?: string; poziom?: number }
 
 export function obiektDruzyny(s: StanGry, druzyna: string, miasto: string, dysc: Dyscyplina, poziom: number): ObiektFP {
   const r = losFP(s, "obiektyFP", dysc, druzyna); const p = Math.max(1, Math.min(5, poziom));
@@ -33,11 +33,11 @@ export function obiektDruzyny(s: StanGry, druzyna: string, miasto: string, dysc:
     const P = PRZEPIS_1.futsal; const wysoko = p <= 2;
     const dl = wysoko ? r.int(P.licencja.dl, P.krajowe.dl[1]) : r.int(P.krajowe.dl[0] + 7, P.krajowe.dl[1]); const szer = wysoko ? r.int(Math.max(P.licencja.szer, 20), P.krajowe.szer[1]) : r.int(P.krajowe.szer[0], 22);
     const [wMin, wMax] = WYNAJEM[p];
-    return { nazwa: `Hala sportowa w ${miasto}`, dysc, dl, szer, pojemnosc, sektorGosci: Math.max(15, Math.ceil(pojemnosc * 0.05)), koszt: Math.round((wMin + r.f() * (wMax - wMin)) / 50) * 50, kosztOpis: "wynajem hali za mecz",
+    return { nazwa: `Hala sportowa w ${miasto}`, ziarno: `${druzyna}|${miasto}|${dysc}`, poziom: p, dysc, dl, szer, pojemnosc, sektorGosci: Math.max(15, Math.ceil(pojemnosc * 0.05)), koszt: Math.round((wMin + r.f() * (wMax - wMin)) / 50) * 50, kosztOpis: "wynajem hali za mecz",
       licencjaOK: dl >= P.licencja.dl && szer >= P.licencja.szer };
   }
   const P = PRZEPIS_1.plaza; const [wMin, wMax] = WYNAJEM[Math.min(5, p + 1)];
-  return { nazwa: `Arena plażowa w ${miasto}`, dysc, dl: r.int(P.dl[0], P.dl[1]), szer: r.int(P.szer[0], P.szer[1]), pojemnosc: Math.round(pojemnosc * 0.6 / 10) * 10, sektorGosci: 0,
+  return { nazwa: `Arena plażowa w ${miasto}`, ziarno: `${druzyna}|${miasto}|${dysc}`, poziom: p, dysc, dl: r.int(P.dl[0], P.dl[1]), szer: r.int(P.szer[0], P.szer[1]), pojemnosc: Math.round(pojemnosc * 0.6 / 10) * 10, sektorGosci: 0,
     koszt: Math.round((wMin + r.f() * (wMax - wMin)) * 6 / 100) * 100, kosztOpis: "rozstawienie areny na sezon (trybuny, piasek, taśmy)", sezonowy: { od: "06-01", do: "08-31" }, piasekCm: P.piasekCm + r.int(0, 15) };
 }
 /** Czy obiekt spełnia Przepis 1 (krajowe / międzynarodowe) — kontrola. */

@@ -809,6 +809,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 65 | Plaża: piasek 4K z górkami i dołkami w geometrii, taśmy na nierównościach, bez linii środkowej i linii pola karnego — 10 chorągiewek (czerwone/żółte), żółte bramki owalne w tulejach z siatką 120 mm [łańcuch: PRZEPIS_1 → obiekt3dBudowa → zrzut] | `parytet-trybow (100)` [łańcuch] |
 | 66 | Hala 3D: budynek (trybuny teleskopowe 0,85/0,35 m z krzesełkami, ściany z odbojnicami, kratownice, oprawy LED, tablica, ławki, stolik), parkiet z odbiciem świateł, linie IHF/FIBA/FIVB; wariant z nazwy i pojemności [łańcuch: obiekt → wariantHali → zbudujHale → zrzut] | `parytet-trybow (100)` [łańcuch] |
 | 67 | Plaża 3D: arena tymczasowa (trybuna na rusztowaniu, bandy ≥ 1 m, siatki za bramkami, ławki, tablica, niebo, morze), piasek zryty grą w geometrii [łańcuch: obiekt → terenPiasku → zbudujArene → zrzut] | `parytet-trybow (100)` [łańcuch] |
+| 68 | Hale i areny 3D: generator setek unikalnych obiektów — każdy element własny (podłoga drewno/PU, bramka, trybuny, budynek: dach, okna, wentylacja, oprawy, tablica, wejścia; piasek, trybuny, tło, maszty, namioty), w granicach przepisów [łańcuch: ObiektFP.ziarno → projektHali/projektAreny → hala3d/arena3d → strażnik: unikalność per element + przepisy] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

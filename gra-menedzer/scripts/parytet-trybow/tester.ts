@@ -3842,6 +3842,18 @@ async function sekcja100HalaSesja3() {
       { const { wycenaTransferowa } = await import("../../src/engine/rynekTransferowy/wycena"); const { premiaWycenyFP } = await import("../../src/engine/futsalPlaza/premiaWyceny");
         const przed = wycenaTransferowa(s, z); const bez = premiaWycenyFP(s, z.id); s.futsalPlaza = { v: 1, osoby: { [z.id]: o }, ligi: {}, wnioski: [] }; const po = wycenaTransferowa(s, z);
         ok(bez === 0 && po >= przed && Math.abs(premiaWycenyFP(s, z.id) - 0.055) < 1e-9 && (przed < 1000 || po > przed), `P149 — hak w wycenaTransferowa: bez hali premia 0 (wycena bez zmian), z osiągnięciami ${przed} → ${po} zł (+5,5%)`); delete s.futsalPlaza; }
+    // Generator setek unikalnych hal i aren: unikalność PER ELEMENT, determinizm, zgodność z przepisami (obiekty z silnika, wszystkie poziomy)
+    { const G = await import("../../src/ui/futsalPlaza/generatorObiektow"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const N = 300;
+      const ob: any[] = []; const MI = ["Gliwice", "Lubawa", "Gdańsk", "Kołobrzeg", "Poddębice", "Chorzów", "Tychy", "Puławy", "Przemyśl", "Toruń"];
+      for (let i = 0; i < N; i++) for (const d of ["futsal", "plaza"] as const) ob.push(FP.obiektDruzyny(s, `Drużyna ${i}`, MI[i % MI.length], d, 1 + (i % 5)));
+      const proj = (o: any) => o.dysc === "futsal" ? G.projektHali(o) : G.projektAreny(o);
+      const el: Record<string, Set<string>> = {}; let narusz: string[] = []; let det = true;
+      for (const o of ob) { const p = proj(o); if (JSON.stringify(p) !== JSON.stringify(proj({ ...o }))) det = false;
+        for (const [k, v] of Object.entries(G.odciskiElementow(p))) (el[`${o.dysc}.${k}`] ??= new Set()).add(v);
+        narusz = narusz.concat(G.naruszeniaPrzepisow(o, p).map((x: string) => `${o.ziarno}: ${x}`)); }
+      const unik = Object.entries(el).map(([k, v]) => `${k} ${v.size}/${N}`); const wszystkie = Object.values(el).every((v) => v.size === N);
+      const ziarnaRozne = new Set(ob.map((o: any) => o.ziarno)).size === ob.length; const pu = ob.filter((o: any) => o.dysc === "futsal" && proj(o).podloga.typ === "pu").length;
+      ok(det && wszystkie && ziarnaRozne && narusz.length === 0 && pu > 0 && pu < N / 2, `Generator obiektów 3D: ${N} hal + ${N} aren — unikalne per element (${unik.join(", ")}), deterministyczne, w granicach przepisów${narusz.length ? " — NARUSZENIA: " + narusz.slice(0, 3).join("; ") : ""}; podłogi PU ${pu}/${N}`); }
       ok(W.premiaProc === 5.5 && W.szacunek > W.baza && duzo.premiaProc === 10 && !/wycena|wartosc/.test(czytaj("src/engine/futsalPlaza/dzien.ts").replace(/wartosc\(/g, "")), `P149 — wycena: premia z hali i plaży ${W.premiaProc}% (2 trofea, nagroda, 10 meczów kadry, prasa), limit 10%; dzień hali nie liczy wyceny (premia tylko przez hak)`); }
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-10-05", dzien: 0 };
       const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 18 && !FP.sekcjaFutsalu(s, x.klubId) && FP.uprawnienie(s, x, "futsal").moze); const o: any = FS.osobaFP(s, z.id);

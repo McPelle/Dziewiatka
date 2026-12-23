@@ -511,3 +511,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** etap czeka na akceptację zrzutów — nie wypuszczać w wydaniu przed decyzją sesji głównej; wydajność gęstej siatki piasku (~300 tys. wierzchołków) na słabych telefonach — lekka grafika ma rzadszą siatkę; węzły/zwis siatki bramki — moduł sesji 4.
 - **Zgodność z WSPOLNE_ZASADY:** D1 — tekstury do 4096 px; D5 — bez kształtów zastępczych; D12 — źródła albo MODEL w README; D15/D16 — zrzuty przed pushem kodu (07bc15b9).
 - **Commit:** commit z kodem punktu w tytule
+
+## Generator setek unikalnych hal i aren (każdy element), wnętrze hali i otoczenie areny (etap 3 — próbka do przeglądu D16)
+- **Zrobione:** generatorObiektow.ts (projektHali, projektAreny, odciskiElementow, naruszeniaPrzepisow); hala3d: dach 3 typy, okna, świetliki, wentylacja, 3 typy opraw, kostka wideo, wejścia, flagi, reklamy, cokół z listwą (zamiast czarnego pasa); arena3d: niebo (słońce, chmury), 4 tła, maszty, pagody VIP, flagi, krawędź piaskownicy, membrana nad trybuną, cięższe słupy siatek; taśma prosta (napięta, po grzbietach piasku); podłoga PU i zużycie lakieru; strażnik w sekcji 100 (300+300, per element, przepisy). Zrzuty próbki (12 hal, 8 aren) wysłane przed pushem kodu.
+- **Źródło:** Futsal LotG 2025/26 i Beach Soccer LotG 2024/25 (Przepis 1); PZPN IX/159; UEFA U-19 Futsal EURO art. 29/31; Junckers, MFMA; Kübler, Stadia, FORZA, Marty, Artec, Huck; Hussey, Sport Plus; NUSSLI; BSWW (ziarno); FIFA Beach Soccer Competition Guide.
+- **Model gry:** barwy, kształty dachów i tła, liczby i rozmiary elementów dekoracyjnych (opisane w README).
+- **Ryzyka:** wydajność gęstych scen (piasek ~300 tys. wierzchołków, drzewa instancjonowane) na słabych telefonach — lekka grafika upraszcza; prawdziwe obiekty klubów 1:1 — brak publicznych danych o wyglądzie (tylko pojemności, README — luki).
+- **Zgodność z WSPOLNE_ZASADY:** D1 — tekstury do 4096 px; D5 — bez kształtów zastępczych (namioty pagody, membrana, drzewa nieregularne); D12 — przepisy jako granice, reszta MODEL w README; D15/D16 — próbka 20 obiektów przed pushem.
+- **Commit:** commit z kodem punktu w tytule

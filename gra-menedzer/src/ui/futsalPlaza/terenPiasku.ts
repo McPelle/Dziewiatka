@@ -9,7 +9,7 @@ const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 
 export const TEREN = { odciski: 5200, rOdcisku: [0.09, 0.2] as [number, number], glebOdcisku: [0.03, 0.08] as [number, number], kopki: 700, wysKopki: [0.03, 0.09] as [number, number], rKopki: [0.25, 0.7] as [number, number], wydmy: 0.35 };
 
 /** Funkcja wysokości piasku (m) dla areny L × S (ziarno — wariant areny). */
-export function terenPiasku(L: number, S: number, ziarno = 1): Teren {
+export function terenPiasku(L: number, S: number, ziarno = 1, o: { odciski?: number; kopki?: number } = {}): Teren {
   const r = los(ziarno ^ 0x7e11); const K = 1.0; // komórka siatki przyspieszającej (m)
   const siatka = new Map<number, number[]>(); const dane: number[] = []; // [x, z, r, h, typ]
   const klucz = (i: number, j: number) => (i + 512) * 1024 + (j + 512);
@@ -21,8 +21,8 @@ export function terenPiasku(L: number, S: number, ziarno = 1): Teren {
     if (u < 0.62) return [(r() - 0.5) * 12, (r() - 0.5) * 12];
     if (u < 0.88) return [(r() - 0.5) * (L + 2), (r() - 0.5) * (S + 2)];
     return [(r() - 0.5) * (L + 11), (r() - 0.5) * (S + 11)]; }; // także poza liniami (rozgrzewka, sędziowie, ławki) — rzadziej
-  for (let n = 0; n < TEREN.odciski; n++) { const [x, z] = punkt(); const rr = TEREN.rOdcisku[0] + r() * (TEREN.rOdcisku[1] - TEREN.rOdcisku[0]); dodaj(x, z, rr, -(TEREN.glebOdcisku[0] + r() * (TEREN.glebOdcisku[1] - TEREN.glebOdcisku[0])), 0); }
-  for (let n = 0; n < TEREN.kopki; n++) { const [x, z] = punkt(); const rr = TEREN.rKopki[0] + r() * (TEREN.rKopki[1] - TEREN.rKopki[0]); dodaj(x, z, rr, TEREN.wysKopki[0] + r() * (TEREN.wysKopki[1] - TEREN.wysKopki[0]), 1); }
+  for (let n = 0; n < (o.odciski ?? TEREN.odciski); n++) { const [x, z] = punkt(); const rr = TEREN.rOdcisku[0] + r() * (TEREN.rOdcisku[1] - TEREN.rOdcisku[0]); dodaj(x, z, rr, -(TEREN.glebOdcisku[0] + r() * (TEREN.glebOdcisku[1] - TEREN.glebOdcisku[0])), 0); }
+  for (let n = 0; n < (o.kopki ?? TEREN.kopki); n++) { const [x, z] = punkt(); const rr = TEREN.rKopki[0] + r() * (TEREN.rKopki[1] - TEREN.rKopki[0]); dodaj(x, z, rr, TEREN.wysKopki[0] + r() * (TEREN.wysKopki[1] - TEREN.wysKopki[0]), 1); }
   const f0 = r() * 6.28, f1 = r() * 6.28, f2 = r() * 6.28;
   return (x: number, z: number) => {
     // poza boiskiem: wydmy (łagodne, do ~0,35 m) i zmarszczki wiatrowe (~8 cm długości fali, mm wysokości — w mapie normalnych)
