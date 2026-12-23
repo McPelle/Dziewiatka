@@ -30,19 +30,22 @@ export interface ParametrySzczebla {
   dzienKonia: number;
   /** Ile goli „zjada” autobus słabszego przy dużej różnicy sił (0..1). */
   autobus: number;
+  /** 2.1.25: rozrzut wspólny meczu (log-normalny, ten sam dla obu drużyn: murawa, pogoda, sędzia, „otwarty” mecz) — kształt
+   *  rozkładu liczby goli (wariancja/średnia) wg wyników 2024/25 (90minut.pl); 0 = bez dodatkowego rozrzutu. */
+  rozrzut?: number;
 }
 
 // Indeks = poziom − 1 (0 Ekstraklasa … 8 klasa C).
 export const SZCZEBLE: ParametrySzczebla[] = [
-  { baza: 1.18, nachylenie: 0.06, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },   // Ekstraklasa
-  { baza: 1.225, nachylenie: 0.065, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },  // 1. Liga
-  { baza: 1.33, nachylenie: 0.075, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.11, autobus: 0.09 }, // 2. Liga
-  { baza: 1.4, nachylenie: 0.1, nasycenie: 6.5, ogon: 0.12, atut: 1.02, dzienKonia: 0.12, autobus: 0.1 },  // III liga
-  { baza: 1.5, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.04, dzienKonia: 0.13, autobus: 0.1 }, // IV liga
-  { baza: 1.55, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.05, dzienKonia: 0.14, autobus: 0.1 }, // okręgówka
-  { baza: 1.62, nachylenie: 0.135, nasycenie: 7.5, ogon: 0.12, atut: 1.05, dzienKonia: 0.15, autobus: 0.1 }, // klasa A
-  { baza: 1.68, nachylenie: 0.14, nasycenie: 7.5, ogon: 0.12, atut: 1.06, dzienKonia: 0.16, autobus: 0.1 }, // klasa B
-  { baza: 1.74, nachylenie: 0.145, nasycenie: 7.5, ogon: 0.12, atut: 1.06, dzienKonia: 0.17, autobus: 0.1 }, // klasa C
+  { baza: 1.205, nachylenie: 0.06, nasycenie: 6, ogon: 0.12, atut: 0.96, dzienKonia: 0.1, autobus: 0.08 },   // Ekstraklasa
+  { baza: 1.251, nachylenie: 0.065, nasycenie: 6, ogon: 0.12, atut: 0.96, dzienKonia: 0.1, autobus: 0.08 },  // 1. Liga
+  { baza: 1.312, nachylenie: 0.075, nasycenie: 6, ogon: 0.12, atut: 0.96, dzienKonia: 0.11, autobus: 0.09 }, // 2. Liga
+  { baza: 1.426, nachylenie: 0.1, nasycenie: 6.5, ogon: 0.12, atut: 0.984, dzienKonia: 0.12, autobus: 0.1 },  // III liga
+  { baza: 1.528, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.004, dzienKonia: 0.13, autobus: 0.1 }, // IV liga
+  { baza: 1.58, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.013, dzienKonia: 0.14, rozrzut: 0.2, autobus: 0.1 }, // okręgówka
+  { baza: 1.62, nachylenie: 0.135, nasycenie: 7.5, ogon: 0.12, atut: 1.05, dzienKonia: 0.15, rozrzut: 0.22, autobus: 0.1 }, // klasa A
+  { baza: 1.68, nachylenie: 0.14, nasycenie: 7.5, ogon: 0.12, atut: 1.06, dzienKonia: 0.16, rozrzut: 0.31, autobus: 0.1 }, // klasa B
+  { baza: 1.74, nachylenie: 0.145, nasycenie: 7.5, ogon: 0.12, atut: 1.06, dzienKonia: 0.17, rozrzut: 0.31, autobus: 0.1 }, // klasa C
 ];
 export const szczebel = (poziom: number): ParametrySzczebla => SZCZEBLE[Math.max(0, Math.min(SZCZEBLE.length - 1, Math.round(poziom) - 1))];
 
@@ -65,7 +68,7 @@ export function xgSil(atak: number, obronaRywala: number, poziom: number, skalaN
 // P114/P52: trener AI na żywo robi tyle zmian co w meczu symulowanym (silnikSymulacja/planZmian) — świeże nogi dawały ~+4,5% goli;
 // korekta ×0,958 (pomiar A/B na 400 meczów, szczeble 1, 2 i 5), by rozkład goli meczu na żywo został bez zmian.
 // 2.1.19: III liga ×1,065, V liga ×1,085, klasa A ×0,975 — gole na żywo = szybki model tła na tym szczeblu (symulator sezonów).
-export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.824, 0.776, 0.83, 0.795, 0.766, 0.79, 0.766, 0.71, 0.757] as number[] };
+export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.824, 0.776, 0.83, 0.795, 0.79, 0.79, 0.766, 0.71, 0.757] as number[] };
 export const korektaNaZywo = (poziom: number) => NA_ZYWO.korekta[Math.max(0, Math.min(8, Math.round(poziom) - 1))];
 
 /** Atut własnego boiska szczebla (neutralny teren = 1). */
@@ -130,6 +133,7 @@ export function motywacjaTabeli(s: StanGry, klubId: string, rywalId: string): { 
 export function kontekstMeczu(s: StanGry, domId: string, goscId: string, o: { poziom: number; silaD: { atak: number; obrona: number }; silaG: { atak: number; obrona: number }; derby?: boolean; puchar?: boolean }): KontekstMeczu {
   const p = szczebel(o.poziom), opis: string[] = [];
   const kD = dzienDruzyny(p.dzienKonia), kG = dzienDruzyny(p.dzienKonia);
+  const wsp = p.rozrzut ? dzienDruzyny(p.rozrzut) : 1; // 2.1.25: wspólny rozrzut meczu (oba silniki — kontekst losowany raz na mecz)
   if (kD > 1.3) opis.push("gospodarze mają dzień konia"); if (kG > 1.3) opis.push("goście mają dzień konia");
   if (kD < 0.72) opis.push("gospodarze mają słabszy dzień"); if (kG < 0.72) opis.push("goście mają słabszy dzień");
   const mD = o.puchar ? { mn: 1 } : motywacjaTabeli(s, domId, goscId), mG = o.puchar ? { mn: 1 } : motywacjaTabeli(s, goscId, domId);
@@ -141,7 +145,7 @@ export function kontekstMeczu(s: StanGry, domId: string, goscId: string, o: { po
   if (bus < 0.95) opis.push(`${roz > 0 ? "goście" : "gospodarze"} parkują autobus`);
   // puchar: słabszy gospodarz „gra mecz życia”
   const pucharMn = o.puchar && roz < -3 ? 1.06 : 1;
-  return { mn: [kD * mD.mn * derby * bus * pucharMn, kG * mG.mn * derby * bus], opis, dzien: [kD, kG], mot: [mD.opis, mG.opis], autobus: bus < 0.95 ? (roz > 0 ? "gosc" : "dom") : undefined };
+  return { mn: [kD * mD.mn * derby * bus * pucharMn * wsp, kG * mG.mn * derby * bus * wsp], opis, dzien: [kD, kG], mot: [mD.opis, mG.opis], autobus: bus < 0.95 ? (roz > 0 ? "gosc" : "dom") : undefined };
 }
 
 // ——— Stan gry (wynik na boisku) ———

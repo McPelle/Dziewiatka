@@ -27,7 +27,7 @@ const POZIOMY = opt("poziomy", "1,2,3,4,5,6,7,8,9").split(",").map(Number);
 const cisza = <T>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
 
 export interface StatPoz {
-  mecze: number; gole: number; dom: number; gosc: number; wd: number; rem: number; wg: number; zero: number; piecPlus: number;
+  mecze: number; gole: number; dom: number; gosc: number; wd: number; rem: number; wg: number; zero: number; piecPlus: number; kw?: number;
   roznica4: number; dwucyfr: number; maxGoli: number; maxWynik: string; walk: number; rozk: Record<string, number>;
   mistrzPkt: number[]; mistrzGole: number[]; mistrzStr: number[]; mistrzMecze: number; maxPktMistrz: number; maxGoliMistrz: number;
   ostatniPkt: number[];
@@ -72,7 +72,7 @@ function sezonLigi(s: StanGry, poziom: number, zywy: boolean, P: StatPoz, domina
     for (const w of l.wyniki[r]) {
       if (w.anulowany) continue;
       const { dom: d, gosc: g, gd, gg } = w, walk = !!w.walkower;
-      P.mecze++; P.gole += gd + gg; P.dom += gd; P.gosc += gg; if (walk) P.walk++;
+      P.mecze++; P.gole += gd + gg; P.kw = (P.kw ?? 0) + (gd + gg) ** 2; P.dom += gd; P.gosc += gg; if (walk) P.walk++;
       if (gd > gg) P.wd++; else if (gd === gg) P.rem++; else P.wg++;
       if (gd + gg === 0) P.zero++; if (gd + gg >= 5) P.piecPlus++; if (Math.abs(gd - gg) >= 4) P.roznica4++; if (Math.max(gd, gg) >= 10) P.dwucyfr++;
       if (gd + gg > P.maxGoli) { P.maxGoli = gd + gg; P.maxWynik = `${gd}:${gg}`; }
@@ -123,12 +123,12 @@ export function symuluj(zywy: boolean, sezony: number) {
 
 export function raport(nazwa: string, R: ReturnType<typeof symuluj>, sezony: number) {
   console.log(`\n══ Model: ${nazwa} — ${sezony} sezonów, ${(R.ms / 1000).toFixed(0)} s ══`);
-  console.log("poz | gole/m (norma)     | gosp W/R/P %      | 0:0 % | 5+ % | ±4+ % | 10+ | mistrz pkt/m (max) | mistrz gole (max) / str | ostatni pkt/m | najczęstsze");
+  console.log("poz | gole/m (norma)     | gosp W/R/P %      | 0:0 % | 5+ % | ±4+ % | war/śr | gosp:gość | 10+ | mistrz pkt/m (max) | mistrz gole (max) / str | ostatni pkt/m | najczęstsze");
   for (const p of POZIOMY) {
     const P = R.W[p], N = NORMY[p]; if (!P.mecze) continue;
     const g = P.gole / P.mecze, wd = pc(P.wd, P.mecze), rm = pc(P.rem, P.mecze), mp = sr(P.mistrzPkt) / Math.max(1, P.mistrzMecze);
     const top = Object.entries(P.rozk).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${f1(pc(v, P.mecze))}`).join(", ");
-    console.log(`${p}   | ${f2(g)}${ocena(g, N.gole)} (${f1(N.gole.min)}–${f1(N.gole.max)}) | ${f1(wd)}${ocena(wd, N.gosp)}/${f1(rm)}${ocena(rm, N.remisy)}/${f1(pc(P.wg, P.mecze))} | ${f1(pc(P.zero, P.mecze))} | ${f1(pc(P.piecPlus, P.mecze))}${ocena(pc(P.piecPlus, P.mecze), N.piecPlus)} | ${f1(pc(P.roznica4, P.mecze))} | ${P.dwucyfr} | ${f2(mp)}${ocena(mp, N.mistrzPktM)} (${P.maxPktMistrz}/${P.mistrzMecze * 3}) | ${f1(sr(P.mistrzGole))} (${P.maxGoliMistrz}) / ${f1(sr(P.mistrzStr))} | ${f2(sr(P.ostatniPkt) / Math.max(1, P.mistrzMecze))} | ${top}  [max ${P.maxWynik}, walk. ${P.walk}]`);
+    console.log(`${p}   | ${f2(g)}${ocena(g, N.gole)} (${f1(N.gole.min)}–${f1(N.gole.max)}) | ${f1(wd)}${ocena(wd, N.gosp)}/${f1(rm)}${ocena(rm, N.remisy)}/${f1(pc(P.wg, P.mecze))} | ${f1(pc(P.zero, P.mecze))}${N.zero ? ocena(pc(P.zero, P.mecze), N.zero) : ""} | ${f1(pc(P.piecPlus, P.mecze))}${ocena(pc(P.piecPlus, P.mecze), N.piecPlus)} | ${f1(pc(P.roznica4, P.mecze))} | ${f2(((P.kw ?? 0) / P.mecze - g * g) / Math.max(0.01, g))} | ${f2(P.dom / Math.max(1, P.gosc))}${N.gospGosc ? ocena(P.dom / Math.max(1, P.gosc), N.gospGosc) : ""} | ${P.dwucyfr} | ${f2(mp)}${ocena(mp, N.mistrzPktM)} (${P.maxPktMistrz}/${P.mistrzMecze * 3}) | ${f1(sr(P.mistrzGole))} (${P.maxGoliMistrz}) / ${f1(sr(P.mistrzStr))} | ${f2(sr(P.ostatniPkt) / Math.max(1, P.mistrzMecze))} | ${top}  [max ${P.maxWynik}, walk. ${P.walk}]`);
   }
   const D = R.W[5]?.dom_;
   if (D?.pkt.length) console.log(`\nDOMINATOR IV ligi (+${DOM_OVR} OVR, ${D.mecze} meczów): pkt ${f1(sr(D.pkt))} (min ${Math.min(...D.pkt)}, max ${Math.max(...D.pkt)}) | gole ${f1(sr(D.gz))} (max ${Math.max(...D.gz)}) – str ${f1(sr(D.gs))} (min ${Math.min(...D.gs)}) | porażki ${f1(sr(D.por))} remisy ${f1(sr(D.rem))} | najwyższe zwycięstwo śr. ${f1(sr(D.maxWin))} (max ${Math.max(...D.maxWin)}) | wygrane różnicą 5+: ${f1(sr(D.wysokie))}/sezon` +

@@ -75,6 +75,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.25
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Wyniki meczów jak w prawdziwych ligach: tyle samo remisów, 0:0 i meczów z 5+ golami na każdym szczeblu | `parytet-trybow (74)` [łańcuch] |
+| 2 | Przewaga własnego boiska na każdym szczeblu wg wyników sezonu 2024/25 | `parytet-trybow (74)` [łańcuch] |
+| 3 | Ławka rezerwowych w ligach wojewódzkich: ta sama liczba rezerwowych w protokole meczu i na ławce | `parytet-trybow (74)` [łańcuch] |
+
 ## 2.1.24
 
 | # | Nowość (skrót) | Kontrola |

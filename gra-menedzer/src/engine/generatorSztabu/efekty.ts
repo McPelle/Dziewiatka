@@ -3,7 +3,7 @@
 // • jakość greenkeepera (murawa), koordynatora akademii (akademia), SLO i kierownika ds. bezpieczeństwa (kibice/incydenty),
 //   rzecznika (media), kierownika (dokumenty/Extranet), lekarza (powroty) — wartości 0..1;
 // • personel dowolnego klubu (także AI) — wirtualny, deterministyczny; sztab AI „przychodzi z trenerem” (klucz z id trenera).
-import { regulaminLawki, rozgrywkiLawki, type RolaSztabuLawki } from "../generatorUbioru/lawka";
+import { regulaminLawki, zpnLawki, rozgrywkiLawki, type RolaSztabuLawki } from "../generatorUbioru/lawka";
 import { osobyKlubu } from "../generatorZyciaKlubu/ludzie";
 import { Los } from "../generatorSwiata/los";
 import type { Klub, StanGry } from "../types";
@@ -45,7 +45,7 @@ const KOLEJ: RolaSztabuLawki[] = ["trener", "asystent", "lekarz", "kierownik", "
 /** Obsada ławki klubu gracza w limicie regulaminu (osoby funkcyjne łącznie z trenerem). Nadmiar: miejsca dodatkowe albo trybuna. */
 export function obsadaLawki(s: StanGry, o: { uefa?: boolean; sparing?: boolean } = {}): { limit: number; miejsca: MiejsceLawki[]; regulamin: string } {
   const k = s.kluby[s.mojKlub];
-  const reg = regulaminLawki(rozgrywkiLawki(szczebelLawki(k.poziom), o));
+  const reg = regulaminLawki(rozgrywkiLawki(szczebelLawki(k.poziom), o), zpnLawki(s, k.poziom));
   const st = stanPersonelu(s);
   const chetni: MiejsceLawki[] = [{ rola: "trener", trener: true, strefa: "lawka" }];
   for (const r of KOLEJ.slice(1)) {

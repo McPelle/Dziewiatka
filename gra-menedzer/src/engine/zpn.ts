@@ -27,6 +27,9 @@ export interface DaneZpn {
   spozaUE: { IV: number; OKR: number; A: number; B: number };
   /** Limit zmian wg szczebla (99 = zmiany powrotne bez limitu). */
   zmiany: { IV: number; OKR: number; A: number; B: number };
+  /** 2.1.25: rezerwowi wpisani do protokołu wg szczebla — TYLKO z regulaminu ZPN (brak = luka, `rezerwowiZpn` podaje wartość
+   *  zastępczą z oznaczeniem). Jedno źródło dla zasad zmian (meczNaZywo.zasadyZmian) i ławki (generatorUbioru/lawka). */
+  rezerwowi?: { IV: number; OKR: number; A: number; B: number };
   /** Dogrywka w pucharze wojewódzkim: każdy mecz / od 1/8 finału / tylko finał. */
   dogrywkaPuchar: "zawsze" | "od18" | "final" | "nigdy";
   /** Dogrywka w barażach o IV ligę i niżej (inaczej od razu karne). */
@@ -70,6 +73,8 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
     // spoza UE maks. 3 na boisku (Ukraińcy nie liczeni) — art. 7 § 10 ust. 9–10; zmiany: 6, klasa B — powrotne — art. 13 § 16 ust. 18;
     // puchar (Uchwała 3/2026): runda wstępna i I — od razu karne, od 1/8 dogrywka 2×15 i karne; baraże o III ligę — uchwała PZPN VI/85.
     okregi: ["Gorzów Wlkp.", "Zielona Góra", "Krosno Odrzańskie", "Nowa Sól", "Świebodzin", "Żagań", "Żary"], mlodziezowcy: { IV: 1, OKR: 0, A: 0, B: 0 }, mlodziezowiecPolak: true, spozaUE: { IV: 3, OKR: 3, A: 3, B: 3 }, zmiany: { IV: 6, OKR: 6, A: 6, B: 99 }, dogrywkaPuchar: "od18", dogrywkaBaraz: false,
+    // ławka: 9 rezerwowych + 7 osób funkcyjnych — Regulamin rozgrywek IV ligi i niższych klas LZPN 2025/26 (2026/27: brak odczytu — luka)
+    rezerwowi: { IV: 9, OKR: 9, A: 9, B: 9 },
   },
   OPO: {
     kod: "OPO", region: "opolskie", woj: "opolskie", prefiksy: ["Opolskie"], wzorLigi: /(^|[^łl])opolsk/i,
@@ -145,6 +150,13 @@ export function podokregSciezki(sciezka: string | undefined): string {
 /** V liga jako osobny szczebel (nie „V liga pomorska”, która jest klasą okręgową Pomorskiego ZPN). */
 export const jestVLiga = (nazwaLigi: string): boolean => /^(V|Piąta|5\.) ?liga\b/i.test(nazwaLigi) && !/pomorsk/i.test(nazwaLigi);
 /** Szczebel regionalny ligi z nazwy (IV liga → klasa B). */
+/** Wartość zastępcza przy braku regulaminu ZPN: wzór Lubuskiego ZPN (9 rezerwowych, regulamin 2025/26) — oznaczona jako luka. */
+export const REZERWOWI_ZPN_ZASTEPCZO = 9;
+/** Rezerwowi w protokole meczu ZPN (IV liga i niżej) — jedno źródło prawdy dla zasad zmian i ławki. */
+export function rezerwowiZpn(sciezka: string | undefined, klasa: "IV" | "OKR" | "A" | "B"): { liczba: number; luka: boolean; zpn: string } {
+  const z = zpnSciezki(sciezka); const r = z.rezerwowi?.[klasa];
+  return r != null ? { liczba: r, luka: false, zpn: z.mian } : { liczba: REZERWOWI_ZPN_ZASTEPCZO, luka: true, zpn: z.mian };
+}
 export function szczebelRegionalny(nazwaLigi: string, poziom: number): "IV" | "OKR" | "A" | "B" {
   if (poziom === 5) return "IV";
   if (/klasa B|B klasa|B-klas|klasa C/i.test(nazwaLigi)) return "B";

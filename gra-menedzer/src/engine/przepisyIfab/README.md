@@ -208,6 +208,30 @@ Zdarzenia liczone z hasza meczu / ziarna meczu; strumień losowania wyniku się 
 * Kalibracja na żywo II liga: `modelWyniku.NA_ZYWO.korekta[2]` 0,814 → 0,835 (symulator, 8 sezonów: 2,75 gola/mecz, norma 2,6–3,0).
   Szybki model bez zmian (korekta działa tylko w meczu minutowym).
 
+## 2.1.25 — kształt wyników, atut boiska per szczebel, ławka ZPN
+
+* **Dane — KROK 0**: wyniki sezonu 2024/25 — Ekstraklasa 306 meczów (ekstraklasa.org, terminarz kolejek 1–34, oficjalne: 843 gole,
+  gospodarze 44,8% / remisy 25,2% / goście 30,1%, 0:0 5,9%, 5+ 14,7%, wariancja/średnia 1,05, gosp:gość 1,27 — wynik zgodny 1:1
+  z 90minut.pl) i publiczne strony wyników 90minut.pl (1 zapytanie / 1,5 s, brak robots.txt): I liga 306, II liga 306 (2,79 gola
+  — pełny sezon), III liga 4 grupy 1224 (3,10), IV liga 1566 (3,46), okręgowa 3539 (4,30), klasa A 2759 (4,65), klasa B 2219
+  (5,45) meczów z 6 ZPN (śląski, wielkopolski, mazowiecki, dolnośląski, łódzki, pomorski). Klasa C — 104 mecze (luka).
+* **Kształt (oba silniki, jeden mechanizm)**: `modelWyniku.SZCZEBLE[].rozrzut` — wspólny log-normalny czynnik meczu w
+  `kontekstMeczu` (ten sam kontekst bierze mecz symulowany i na żywo), od okręgowej w dół 0,2 / 0,22 / 0,31 / 0,31: wariancja/średnia
+  liczby goli wg parametru k rozkładu ujemnego dwumianowego z danych (k = 14,8 / 12,9 / 9,1; klasa C — k klasy B, luka) przeniesionego
+  na średnią szczebla. Ekstraklasa–IV liga: rozkład bliski Poissonowi jak w danych (bez dodatkowego rozrzutu). Normy remisów, 0:0, 5+,
+  gospodarzy i gosp:gość (`scripts/model-wyniku/normy.ts`) — z tych danych, przeniesione na średnią goli normy szczebla (dawne
+  przybliżone normy 5+ były niezgodne z danymi: przy 2,9 gola realnie ~16–17% meczów 5+).
+* **Atut boiska**: gosp:gość goli w danych — I–III poziom 1,186, III liga–okręgowa 1,215, klasy A–B 1,284. `atut` szczebli 1–6 ×0,96–0,965
+  (baza ×1,021, żeby średnia goli została), klasy A–C bez zmian. Symulator (szybki / na żywo): gosp:gość 1,19–1,27 / 1,16–1,32.
+* **II liga**: baza 1,33 → 1,285 (pełny sezon 2,79 zamiast samej jesieni 2,97). IV liga na żywo: `NA_ZYWO.korekta[4]` 0,766 → 0,79.
+* **Średnie goli od okręgowej w dół (LUKA DO DECYZJI)**: dane 2024/25 — okręgowa 4,30, A 4,65, B 5,45 — wobec norm gry 3,1–3,6 / 3,25–3,85
+  / 3,35–4,0. Średnich nie zmieniono (dotychczasowa reguła: kalibracja goli niższych lig bez zmian; 90minut.pl to serwis nieoficjalny,
+  walkowery nieodróżnione).
+* **Ławka ZPN — jedno źródło**: `zpn.rezerwowiZpn(ścieżka, klasa)` czyta `DaneZpn.rezerwowi` (Lubuski ZPN: 9 — regulamin IV ligi
+  i niższych klas 2025/26); czytają go `meczNaZywo.zasadyZmian` (dawniej `min(max(7, limit), 9)` — bez źródła) i
+  `generatorUbioru/lawka.regulaminLawki("zpn", zpnLawki(s, poziom))`. Pozostałe 15 ZPN — regulaminy 2026/27 nieodczytane:
+  wartość zastępcza 9 (wzór LZPN) z oznaczeniem luki w uwagach regulaminu ławki.
+
 ## 2.1.24 — posiadanie, taktyka trenerów AI, gole I i II ligi
 
 * **Posiadanie — KROK 0**: oficjalne statystyki meczowe ekstraklasa.org (strona „statystyki” każdego meczu PKO BP Ekstraklasy

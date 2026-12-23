@@ -40,7 +40,7 @@ import { wstepNaZywo } from "./generatorSedziow/zapowiedz";
 import { formacjaAI } from "./sezon";
 import type { Nastawienie, Pozycja, StanGry, Zawodnik } from "./types";
 import { nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // punkt 43: nastawienie AI jak w lidze
-import { szczebelRegionalny, zpnSciezki } from "./zpn";
+import { rezerwowiZpn, szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
@@ -84,8 +84,9 @@ export function zasadyZmian(s: StanGry, klubId: string = s.mojKlub): ZasadyZmian
   const kl = szczebelRegionalny(nazwa, p);
   const limit = zpn.zmiany[kl];
   const nz = zpn.mian;
-  if (limit >= 99) return { limit: 99, okna: null, powrotne: true, lawka: 7, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
-  return { limit, okna: null, powrotne: false, lawka: Math.min(Math.max(7, limit), 9), opis: `${nz}: ${limit} zmian w meczu` };
+  const lawka = rezerwowiZpn(sc, kl).liczba; // 2.1.25: jedno źródło (zpn.rezerwowiZpn) — to samo co ławka w generatorUbioru/lawka
+  if (limit >= 99) return { limit: 99, okna: null, powrotne: true, lawka, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
+  return { limit, okna: null, powrotne: false, lawka, opis: `${nz}: ${limit} zmian w meczu` };
 }
 
 export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }

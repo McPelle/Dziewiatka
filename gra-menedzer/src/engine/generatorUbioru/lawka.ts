@@ -15,6 +15,7 @@ import { zrodloUbioru, type KluczZrodlaUbioru } from "./zrodla";
 import { h32, jasnosc, roznica } from "./wspolne";
 import { odm } from "../losuj";
 import { przyNowejGrze } from "../resetModulow";
+import { rezerwowiZpn, szczebelRegionalny } from "../zpn";
 
 const u = (id: string, cecha: string) => (h32(`${id}:${cecha}`) % 10000) / 10000;
 
@@ -38,7 +39,8 @@ export function rozgrywkiLawki(szczebel: string, o: { uefa?: boolean; reprezenta
   return szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga" || szczebel === "3liga" ? szczebel : "zpn";
 }
 
-export function regulaminLawki(r: RozgrywkiLawki): RegulaminLawki {
+/** `zpn` — ścieżka (województwo) i klasa rozgrywek ZPN: liczba rezerwowych z zpn.rezerwowiZpn (to samo co meczNaZywo.zasadyZmian). */
+export function regulaminLawki(r: RozgrywkiLawki, zpn?: { sciezka?: string; klasa: "IV" | "OKR" | "A" | "B" }): RegulaminLawki {
   const z = (k: KluczZrodlaUbioru) => zrodloUbioru(k);
   switch (r) {
     case "uefa": return { rozgrywki: r, rezerwowych: 12, osobFunkcyjnych: 15, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 5, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener przygotowania fizycznego z protokołu", tablica: true, tablet: true, zrodlo: z("uefaLM57"), pewnosc: "wysoka", uwagi: ["sędzia może ograniczyć rozgrzewkę do 3 na drużynę", "rezerwowi i lekarz drużyny siedzą na ławce", "znaczniki bez fluorescencyjnej żółci i pomarańczu"] };
@@ -46,9 +48,14 @@ export function regulaminLawki(r: RozgrywkiLawki): RegulaminLawki {
     case "ekstraklasa": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 3, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: true, zrodlo: z("ekstraklasa29"), pewnosc: "srednia", uwagi: ["9 rezerwowych, trener i 6 osób funkcyjnych"] }; // regulamin Ekstraklasy 2020/21 art. 29 = regulamin 1./2. Ligi 2025/26 art. 6
     case "1liga": case "2liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 5, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: r === "1liga", zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["liczbę rozgrzewających ustala sędzia na odprawie przedmeczowej"] }; // regulamin 1.–3. Ligi nie podaje liczby — przyjęto 3–7 jak w Ekstraklasie
     case "3liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener lub asystent", tablica: false, tablet: false, zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["III liga bez sędziego technicznego — zmiany sygnalizuje sędzia asystent / główny"] };
-    case "zpn": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 9, trenerRozgrzewki: "zwykle nikt — rezerwowi sami za bramką", tablica: false, tablet: false, zrodlo: z("zpnLubuski"), pewnosc: "srednia", uwagi: ["9 rezerwowych i 7 osób funkcyjnych"] }; // regulaminy wojewódzkich ZPN różnią się — wzór: Lubuski ZPN 2025/26 (9 + 7)
+    case "zpn": { const rz = rezerwowiZpn(zpn?.sciezka, zpn?.klasa ?? "IV"); return { rozgrywki: r, rezerwowych: rz.liczba, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 9, trenerRozgrzewki: "zwykle nikt — rezerwowi sami za bramką", tablica: false, tablet: false, zrodlo: z("zpnLubuski"), pewnosc: "srednia", uwagi: [`${rz.liczba} rezerwowych i 7 osób funkcyjnych${rz.luka ? ` (${rz.zpn}: brak odczytu regulaminu — wzór Lubuskiego ZPN)` : ` (${rz.zpn})`}`] }; } // regulaminy wojewódzkich ZPN różnią się — wzór: Lubuski ZPN 2025/26 (9 + 7)
     default: return { rozgrywki: "sparing", rezerwowych: 14, osobFunkcyjnych: 8, dodatkoweMiejsca: 4, rozgrzewkaNaraz: 6, rozgrzewkaMaks: 14, trenerRozgrzewki: "trener przygotowania fizycznego", tablica: false, tablet: false, zrodlo: "sparing — limity ustalają kluby i sędzia przed meczem", pewnosc: "niska", uwagi: ["w sparingach często zmiany hokejowe i szersze ławki"] };
   }
+}
+
+/** Kontekst ZPN klubu (ścieżka gry, klasa rozgrywek) dla regulaminLawki — ten sam co w meczNaZywo.zasadyZmian. */
+export function zpnLawki(s: { sciezka?: string; ligi?: { nazwa: string }[] }, poziom: number): { sciezka?: string; klasa: "IV" | "OKR" | "A" | "B" } {
+  return { sciezka: s.sciezka, klasa: szczebelRegionalny(s.ligi?.[poziom - 1]?.nazwa ?? "", poziom) };
 }
 
 // ————————————————————————————— znaczniki rozgrzewki —————————————————————————————

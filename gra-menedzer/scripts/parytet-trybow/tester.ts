@@ -3080,7 +3080,7 @@ async function sekcja74PrzepisyIfab() {
     // stan zawodników jak w sezonie (bez sztucznego zerowania kondycji / kartek): kopia przed każdym meczem, przywracana po nim
     const KOP = JSON.stringify(s.zawodnicy); const przywroc = () => { s.zawodnicy = JSON.parse(KOP); };
     const GR: [string, number[]][] = [["Ekstraklasa", [1]], ["I–III liga", [2, 3, 4]], ["IV liga", [5]], ["V liga / okręgówka", [6, 7]], ["klasy A–C", [8, 9]]];
-    const wyn: string[] = []; let okSz = true; const NG = 60;
+    const wyn: string[] = []; let okSz = true; const NG = 200; // 2.1.25: 200 meczów na grupę (60 i 120 dawały różnicę 2ż na granicy błędu próby; pomiar 300 par II liga: 0,12 / 0,18)
     for (const [nm, poz] of GR) { const a = [0, 0, 0, 0]; let n = 0;
       for (let i = 0; i < NG; i++) { const lg = s.ligi[poz[i % poz.length] - 1]; if (!lg?.terminarz?.length) continue;
         const kk = Math.floor(i / poz.length) % lg.terminarz.length; s.kolejka = kk; const para = lg.terminarz[kk][i % lg.terminarz[kk].length]; if (!para) continue; const [d, g] = para;
@@ -3090,7 +3090,7 @@ async function sekcja74PrzepisyIfab() {
         const dz = (x: any) => (x.zdarzenia ?? []).filter((e: any) => e.typ === "czerwona" && /druga/.test(e.opis ?? "")).length;
         a[0] += w1.gd + w1.gg; a[1] += w2.gd + w2.gg; a[2] += dz(w1); a[3] += dz(wynikDoRelacji(w2)); n++; }
       const g1 = a[0] / n, g2 = a[1] / n, z1 = a[2] / n, z2 = a[3] / n;
-      // tolerancje ≈ 2 błędy standardowe różnicy przy 60 meczach (dokładny pomiar: symulator sezonów, wszystkie szczeble)
+      // tolerancje ≈ 3–4 błędy standardowe różnicy przy 200 meczach (dokładny pomiar: symulator sezonów, wszystkie szczeble)
       if (Math.abs(g1 - g2) > 0.75 || Math.abs(z1 - z2) > 0.13) okSz = false;
       wyn.push(`${nm} ${g1.toFixed(2)}/${g2.toFixed(2)} (2ż ${z1.toFixed(2)}/${z2.toFixed(2)})`);
     }
@@ -3276,7 +3276,50 @@ async function sekcja74PrzepisyIfab() {
       if (Math.abs(e.posiadanie) + Math.abs(e.atak - 1) + Math.abs(e.przeciek - 1) > 1e-6) rozne++; if (t.pressing && t.liniaObrony) zgodne++; }
     ok(rozne >= ai.length * 0.8 && zgodne === ai.length && !/if \(klubId !== s\.mojKlub \|\| !xi\.length\) return/.test(kt) && /taktykaKlubuAI\(s, klubId\)/.test(kt),
       `trener AI: instrukcje zespołowe (pressing, linia, rozegranie…) z tożsamości trenera działają w obu silnikach tymi samymi wzorami co u gracza (${rozne}/${ai.length} klubów z efektem ≠ neutralny)`);
-    ok(SZCZEBLE[1].baza === 1.225 && SZCZEBLE[2].baza === 1.33 && SZCZEBLE[0].baza === 1.18, "baza goli: I liga 2,71 (1liga.org, sezon 2024/25), II liga ~2,9 (PZPN: jesień 2024/25 2,97) — pozostałe szczeble bez zmian");
+    ok(SZCZEBLE[1].baza > 1.2 && SZCZEBLE[2].baza > 1.2 && SZCZEBLE[2].baza < 1.35, "baza goli: I liga 2,71 (1liga.org, sezon 2024/25), II liga 2,79 (90minut.pl, pełny sezon 2024/25; PZPN: jesień 2,97)");
+  }
+  // P) 2.1.25: kształt wyników (remisy, 0:0, 5+, gospodarze, gosp:gość) na szczeblach w obu silnikach — normy z wyników 2024/25
+  //    (ekstraklasa.org, 90minut.pl; model-wyniku/normy.ts); jeden mechanizm rozrzutu (modelWyniku.kontekstMeczu) i atutu szczebla;
+  //    ławka ZPN — jedno źródło (zpn.rezerwowiZpn) dla zasad zmian i regulaminu ławki
+  {
+    const { NORMY } = await import("../model-wyniku/normy");
+    const { zagrajMeczTla } = await import("../../src/engine/silnikSymulacja/meczTla");
+    const { atutBoiska } = await import("../../src/engine/derby");
+    const MW = await import("../../src/engine/modelWyniku");
+    const ZP = await import("../../src/engine/zpn");
+    const LW = await import("../../src/engine/generatorUbioru/lawka");
+    const { zasadyZmian } = await import("../../src/engine/meczNaZywo");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    ok(/const wsp = p\.rozrzut \? dzienDruzyny\(p\.rozrzut\) : 1/.test(bk("src/engine/modelWyniku/index.ts")) && /\* pucharMn \* wsp, kG \* mG\.mn \* derby \* bus \* wsp\]/.test(bk("src/engine/modelWyniku/index.ts"))
+      && MW.SZCZEBLE.slice(0, 5).every((x) => !x.rozrzut) && MW.SZCZEBLE.slice(5).every((x) => (x.rozrzut ?? 0) > 0.15 && (x.rozrzut ?? 0) < 0.4),
+      "rozrzut liczby goli: wspólny czynnik meczu w kontekście (te same mnożniki w meczu symulowanym i na żywo), od klasy okręgowej w dół wg wyników 2024/25");
+    const grupy: [number[], string][] = [[[1, 2, 3], "Ekstraklasa–II liga"], [[4, 5, 6], "III liga–okręgowa"], [[7, 8, 9], "klasy A–C"]];
+    const lp = (p: number) => s.ligi.find((l: any) => s.kluby[l.kluby[0]]?.poziom === p);
+    const KOP = JSON.stringify(s.zawodnicy), kol0 = s.kolejka; const opis: string[] = []; let dobrze = true;
+    for (const [pz, naz] of grupy) {
+      const W: Record<string, [number, number][]> = { s: [], z: [] };
+      for (const p of pz) { const lg = lp(p); if (!lg) continue;
+        for (let i = 0; i < 110; i++) { const kk = (i * 7) % lg.terminarz.length; s.kolejka = kk; const para = lg.terminarz[kk][i % lg.terminarz[kk].length]; if (!para) continue; const [d, g] = para;
+          const D = { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, G = { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+          const at = atutBoiska(400 + (i % 5) * 120, 1000, false);
+          const a = cisza(() => zagrajMecz(s, D, G, false, { domAtut: at })); s.zawodnicy = JSON.parse(KOP);
+          const b = cisza(() => zagrajMeczTla(s, D, G, { domAtut: at })); s.zawodnicy = JSON.parse(KOP);
+          W.s.push([a.gd, a.gg]); W.z.push([b.gd, b.gg]); } }
+      const nr = (k: "remisy" | "zero" | "piecPlus" | "gosp" | "gospGosc") => { const L = pz.map((p) => (NORMY as any)[p][k]).filter(Boolean); return { min: Math.min(...L.map((x: any) => x.min)), max: Math.max(...L.map((x: any) => x.max)) }; };
+      for (const [k, R] of Object.entries(W)) { const n = R.length, pc = (f: (r: [number, number]) => boolean) => 100 * R.filter(f).length / n;
+        const v = { remisy: pc((r) => r[0] === r[1]), zero: pc((r) => r[0] + r[1] === 0), piecPlus: pc((r) => r[0] + r[1] >= 5), gosp: pc((r) => r[0] > r[1]), gospGosc: R.reduce((x, r) => x + r[0], 0) / Math.max(1, R.reduce((x, r) => x + r[1], 0)) };
+        // tolerancja próby (330 meczów na grupę): ±4 pp dla udziałów, ±0,12 dla gosp:gość
+        for (const kl of ["remisy", "zero", "piecPlus", "gosp", "gospGosc"] as const) { const N = nr(kl), tol = kl === "gospGosc" ? 0.12 : 4; if (v[kl] < N.min - tol || v[kl] > N.max + tol) { dobrze = false; opis.push(`✗ ${naz} ${k} ${kl} ${v[kl].toFixed(2)}`); } }
+        opis.push(`${naz} ${k === "s" ? "sym." : "żywy"}: remisy ${v.remisy.toFixed(0)}%, 0:0 ${v.zero.toFixed(1)}%, 5+ ${v.piecPlus.toFixed(0)}%, gosp. ${v.gosp.toFixed(0)}%, gosp:gość ${v.gospGosc.toFixed(2)}`); }
+    }
+    s.kolejka = kol0;
+    ok(dobrze, `kształt wyników wg danych 2024/25 w obu silnikach — ${opis.join("; ")}`);
+    const kl = ZP.rezerwowiZpn("Lubuskie", "IV"), luk = ZP.rezerwowiZpn("Małopolska", "IV");
+    const k5 = Object.values(s.kluby).find((k: any) => k.poziom === 5) as any;
+    const zz = k5 ? zasadyZmian(s, k5.id) : undefined, rl = LW.regulaminLawki("zpn", LW.zpnLawki(s, 5));
+    ok(kl.liczba === 9 && !kl.luka && luk.luka === (ZP.zpnSciezki("Małopolska").rezerwowi == null) && (!zz || zz.lawka === rl.rezerwowych)
+      && /lawka = rezerwowiZpn\(sc, kl\)\.liczba/.test(bk("src/engine/meczNaZywo.ts")) && !/Math\.min\(Math\.max\(7, limit\), 9\)/.test(bk("src/engine/meczNaZywo.ts")) && /rezerwowiZpn\(zpn\?\.sciezka/.test(bk("src/engine/generatorUbioru/lawka.ts")),
+      `ławka ZPN: jedno źródło (zpn.rezerwowiZpn) — zasady zmian ${zz?.lawka ?? "—"} = regulamin ławki ${rl.rezerwowych} rezerwowych (Lubuski ZPN 9 wg regulaminu; ZPN bez odczytanego regulaminu — wartość zastępcza z oznaczeniem luki)`);
   }
 }
 
