@@ -23,7 +23,6 @@ import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
-import { cieszynkaNaGol } from "../../engine/kreatorZawodnika/api3d";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
@@ -339,7 +338,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
-      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false, cieszy: { id: string; klip: string; do: number } | null = null;
+      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
       // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
       // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
@@ -400,9 +399,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           nadajZRdzenia(z, m, flip()); // szyna zdarzeń 3D: komentarz 3D, dźwięk, trybuny (jak przy starej scenie)
           if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * 52.5; } // powtórka: 1,25 s po golu (radość, siatka)
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2);
-            // cieszynka strzelca z profilu kreatora (sesja 6: cieszynkaNaGol → id3d; ważny gol = ulubiona) — klip studia na 3,5 s
-            { const zs = s.zawodnicy[z.kto ?? ""]; if (zs) { try { const roznica = Math.abs(wynik[0] - wynik[1]), c = cieszynkaNaGol(zs, { wazny: m.min >= 80 && roznica <= 1, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${m.min}|${wynik.join(":")}` });
-              const klip = KLIP_CIESZYNKI[c.id3d] ?? "radoscNiebo"; cieszy = { id: zs.id, klip, do: od.t + 3.5 }; narz.cieszynka = { ...cieszy, nazwa: c.nazwa }; } catch (e) { narz.cieszynka = { blad: String(e) }; } } } }
+            }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ]) rez.wymus(uj[z.typ]!, 2.2);
           const p = z.kto ? postacie.get(z.kto) : undefined;
@@ -430,7 +427,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           p.g.visible = !bezPostaci; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
-          if (cieszy && cieszy.id === id && od.t < cieszy.do) { const ok = gestStudia(p, cieszy.klip, 0.3); if (narz.cieszynka) (narz.cieszynka as Record<string, unknown>).gest = ok; }
+          // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
+          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
+            const klip = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo"; const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
 

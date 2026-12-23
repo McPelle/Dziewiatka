@@ -39,6 +39,8 @@ export interface OpcjeOdgrywacza {
   /** dyscyplina (futsal / plaża — wymiary przez ustawDyscypline); brak = 11 na 11 */ dyscyplina?: "futsal" | "plaza";
   /** rożny: rozegranie krótko wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego) — klucz deterministyczny; brak = zawsze dośrodkowanie */
   rozegranieRoznego?: (sd: Strona, klucz: string) => boolean;
+  /** cieszynka strzelca (id3d z profilu kreatora, sesja 6: cieszynkaNaGol) — deterministycznie z klucza; brak = w miejscu */
+  cieszynka?: (kto: string, klucz: string) => number;
   /** nawierzchnia z profilu dyscypliny (futsal: parkiet e z Przepisu 2; plaża: piasek MODEL) — brak = murawa wg pogody */ podloze?: import("./stale").Nawierzchnia;
 }
 export interface WejscieMinuty {
@@ -102,6 +104,8 @@ export class Odgrywacz {
   readonly sedziowie = new Map<string, Cialo>(); intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined;
   /** chwila startu bieżącej minuty silnika [s] (kontekst minuty dla AI sędziów: VAR, korzyść, zmiany) */ tMinuty = 0;
   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
+  /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
+  /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
   private plan: PlanMinuty | null = null; private wejscie: WejscieMinuty | null = null;
   private stronaId = new Map<string, Strona>();
@@ -292,6 +296,7 @@ export class Odgrywacz {
     syt.wybiegi = wyb;
     krokAI(this.druzyny, syt);
     if (this.o.ai) this.aiZewnetrzne(syt);
+    if (this.cieszy && this.t < this.cieszy.do) this.biegCieszynki(this.cieszy);
     if (this.o.aiSedziow) this.tickSedziow();
     for (const d of this.druzyny) d.linia = liniaSpalonego(d);
   }
@@ -317,7 +322,9 @@ export class Odgrywacz {
     if (k === "slupek" || k === "poprzeczka") this.zd({ typ: "slupek" });
     // gol: środek piłki za linią w świetle bramki
     if (this.lot?.strzal?.wynik === "gol" && Math.abs(p.p[0]) > HX + R && Math.abs(p.p[2]) < BRAMKA.szer / 2 && p.p[1] < BRAMKA.wys) {
-      this.zd({ typ: "gol", kto: this.lot.kopnal, sd: this.sd(this.lot.kopnal) }); this.lot = null;
+      this.zd({ typ: "gol", kto: this.lot.kopnal, sd: this.sd(this.lot.kopnal) });
+      { const kto = this.lot.kopnal, id3d = this.o.cieszynka?.(kto, `${this.wejscie?.klucz ?? ""}|${this.zdarzenia.length}`) ?? 0; this.cieszy = { kto, id3d, od: this.t, do: this.t + 5 }; }
+      this.lot = null;
     }
     if (!this.lot) return;
     const dtl = this.t - this.lot.t0;
@@ -500,6 +507,7 @@ export class Odgrywacz {
       t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd, posiadanieOd: this.posiadanieOd,
       ...(this.sfgAkt && this.sfgAkt.sd !== undefined && this.stoi > 0 ? { przepis: this.sfgAkt as unknown as import("./hakAI").MigawkaSwiata["przepis"] } : {}),
       ...(this.o.dyscyplina ? { dyscyplina: this.o.dyscyplina } : {}),
+      ...(this.zamiarBramkarza && this.przy && this.przy === this.sterowany && this.ciala.get(this.przy)?.bramkarz ? { zamiarBramkarza: this.zamiarBramkarza } : (this.zamiarBramkarza = null, {})),
       pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)), od: this.lot.kopnal } : undefined },
       druzyny: this.druzyny.map((d) => ({ klubId: "", kier: d.kier, formacja: "", nastawienie: "zrownowazone" as const,
         zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], kondycja: Math.round(100 * (1 - z.c.zmecz)), ...(z.c.id === this.sterowany ? { sterowany: true } : {}) })) })) as unknown as import("./hakAI").MigawkaSwiata["druzyny"],
@@ -515,7 +523,22 @@ export class Odgrywacz {
       if ((i.akcja as { typ?: string } | undefined)?.typ === "wolaPilke") this.wolaPilke.set(i.id, this.t);
       if (i.id === this.sterowany || i.id === this.przy || i.id === syt.odbiorca) continue;
       const c = this.ciala.get(i.id); if (!c || !Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue;
-      c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v, 0, c.vMax);
+      c.cel = [kl(i.ruch.cel[0], -HX - 2, HX + 2), kl(i.ruch.cel[1], -BOISKO.sz / 2 - 2, BOISKO.sz / 2 + 2)]; c.celV = kl(i.ruch.v < 5 ? i.ruch.v * 1.08 : i.ruch.v, 0, c.vMax); // trucht i bieg średni ×1,08 (MODEL: dystans 10,0–10,2 km, FIFA)
+    }
+  }
+
+  /** Cieszynka po golu (id3d z profilu kreatora: 0 w miejscu, 1 narożnik, 2 ławka, 3 ślizg, 4 herb, 5 trybuny): strzelec biegnie do
+   *  celu, koledzy w promieniu 30 m dobiegają do niego (MODEL). Cele w osi rdzenia: ławki po stronie +z (stadion3d), narożnik bramki rywala. */
+  private biegCieszynki(cz: { kto: string; id3d: number; od: number }) {
+    const c = this.ciala.get(cz.kto); if (!c) return;
+    const sx = Math.sign(c.p[0]) || 1, sz = Math.sign(c.p[1]) || 1, H = BOISKO.sz / 2;
+    const cel: [number, number] = cz.id3d === 1 ? [sx * (HX - 1.5), sz * (H - 1.5)] : cz.id3d === 2 ? [sx * 6, H - 1] : cz.id3d === 5 ? [c.p[0], sz * (H - 2.5)]
+      : cz.id3d === 3 ? [kl(c.p[0] - sx * 9, -HX + 2, HX - 2), kl(c.p[1] + sz * 4, -H + 2, H - 2)] : [c.p[0], c.p[1]];
+    c.cel = cel; c.celV = cz.id3d === 0 || cz.id3d === 4 ? 0 : c.vMax * 0.85;
+    if (this.t - cz.od > 1.2) for (const k of this.ciala.values()) {
+      if (k.sd !== c.sd || k.id === c.id || k.bramkarz) continue;
+      const d = Math.hypot(k.p[0] - c.p[0], k.p[1] - c.p[1]); if (d > 30) continue;
+      k.cel = [c.p[0] - (k.p[0] - c.p[0]) * 0.05, c.p[1] - (k.p[1] - c.p[1]) * 0.05]; k.celV = d > 3 ? k.vMax * 0.7 : 0;
     }
   }
 
@@ -565,6 +588,9 @@ export class Odgrywacz {
     if (a === "wyjscieBr") { const sd = c?.sd ?? 0; const br = this.druzyny[sd].zaw.find((z) => z.c.bramkarz)?.c; if (br) { this.wyjscieBr = 2; br.cel = [px, pz]; br.celV = br.vMax; } return; }
     if (a === "podwojenie") { this.podwojenie = 3; return; }
     if (!c) return;
+    // bramkarz gracza z piłką: wybór wznowienia (G6-57) — górą / strzał = długo (wykop, daleki wyrzut), po ziemi = krótko; koledzy
+    // ustawiają się pod wybrany typ (AI sesji 6 czyta migawka.zamiarBramkarza)
+    if (c.bramkarz && this.przy === c.id) { if (a === "podanieGora" || a === "strzal") this.zamiarBramkarza = "dlugo"; else if (a === "podanieZiemia" || a === "prostopadle") this.zamiarBramkarza = "krotko"; }
     const dx = px - c.p[0], dz = pz - c.p[1], d = Math.hypot(dx, dz) || 1;
     if (a === "wslizg" && c.blok <= 0) { c.v = [c.v[0] + (dx / d) * 3, c.v[1] + (dz / d) * 3]; c.blok = 0.9; c.h = [dx / d, dz / d]; this.zd({ typ: "wslizg", kto: c.id, sd: c.sd }); }
     else if (a === "zwod") { const s = this.los.n() < 0.5 ? 1 : -1; c.v = [c.v[0] - c.h[1] * 2.6 * s, c.v[1] + c.h[0] * 2.6 * s]; this.zd({ typ: "zwod", kto: c.id, sd: c.sd }); }
