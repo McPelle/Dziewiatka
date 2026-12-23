@@ -519,3 +519,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** wydajność gęstych scen (piasek ~300 tys. wierzchołków, drzewa instancjonowane) na słabych telefonach — lekka grafika upraszcza; prawdziwe obiekty klubów 1:1 — brak publicznych danych o wyglądzie (tylko pojemności, README — luki).
 - **Zgodność z WSPOLNE_ZASADY:** D1 — tekstury do 4096 px; D5 — bez kształtów zastępczych (namioty pagody, membrana, drzewa nieregularne); D12 — przepisy jako granice, reszta MODEL w README; D15/D16 — próbka 20 obiektów przed pushem.
 - **Commit:** commit z kodem punktu w tytule
+
+## Poprawki po przeglądzie etapu 3: wnętrze hali w ujęciu TV, otoczenie areny na poziomie hal (etap 4 — przegląd D16)
+- **Zrobione:** arenaOtoczenie.ts (morze, molo, drzewa, maszt, namiot, MGLA); arena3d: nowe otoczenie, bandy z markami, siatka mesh na tyłach trybun, mgła; hala3d: flagi na ścianach, słupy i rygle, blacha trapezowa, kostka tylko ≥ 11 m; Obiekt3DFP: mgła, dalsza płaszczyzna kamery, hala bez dodatkowych świateł. Zrzuty etapu 4 przed kodem; parytet zielony.
+- **Źródło:** Referencje kształtu: molo Gdańsk-Brzeźno, Paradise Arena, Nazaré (zdjęcia publiczne tylko jako wzór); Beach Soccer LotG 2024/25 (reklamy ≥ 1 m); FIFA Competition Guide (siatki, tablica).
+- **Model gry:** kształty i wymiary otoczenia, barwy, gęstości, nazwy marek.
+- **Ryzyka:** koszt sceny areny (shader morza, drzewa instancjonowane) — lekka grafika: rzadsza siatka morza, mniej drzew; areny czekają na akceptację sesji głównej.
+- **Zgodność z WSPOLNE_ZASADY:** D5 — usunięte pudełkowe miasto, drzewa z listowiem zamiast kul, namioty z ramą; D15/D16 — zrzuty etapu 4 przed kodem.
+- **Commit:** commit z kodem punktu w tytule

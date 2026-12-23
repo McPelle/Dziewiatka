@@ -21,10 +21,9 @@ export function Obiekt3DFP({ obiekt }: { obiekt: Obiekt }) {
       const r = sz.renderer; const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
       r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); r.setSize(W(), H()); r.toneMapping = THREE.ACESFilmicToneMapping;
       const scena = new THREE.Scene(); scena.background = new THREE.Color(obiekt.dysc === "futsal" ? 0x1b263b : 0x87ceeb);
-      scena.add(new THREE.HemisphereLight(0xffffff, 0x444444, obiekt.dysc === "futsal" ? 0.9 : 1.2));
-      const sl = new THREE.DirectionalLight(0xffffff, obiekt.dysc === "futsal" ? 0.8 : 1.4); sl.position.set(10, 25, 12); scena.add(sl);
-      scena.add(zbudujObiektFP(obiekt, lekka).scena); if (lekka) uproscMaterialy(scena);
-      const cam = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 600);
+      if (obiekt.dysc !== "futsal") { scena.add(new THREE.HemisphereLight(0xdfefff, 0x6b5a40, 0.75)); const sl = new THREE.DirectionalLight(0xfff4e0, 1.9); sl.position.set(30, 16, 22); scena.add(sl); } // hala ma własne oprawy (hala3d.ts)
+      const zb = zbudujObiektFP(obiekt, lekka).scena; scena.add(zb); const mg = zb.userData.mgla as { kolor: number; blisko: number; daleko: number } | undefined; if (mg) scena.fog = new THREE.Fog(mg.kolor, mg.blisko, mg.daleko); // perspektywa powietrzna (areny) if (lekka) uproscMaterialy(scena);
+      const cam = new THREE.PerspectiveCamera(45, W() / H(), 0.1, 1200);
       let raf = 0, t = 0, ost = performance.now();
       const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); if (!sz.czyRysowac(n)) { ost = n; return; } t += Math.min(0.05, (n - ost) / 1000); ost = n;
         const R = Math.max(obiekt.dl, obiekt.szer) * 0.9; cam.position.set(Math.cos(t * 0.15) * R, 14, Math.sin(t * 0.15) * R); cam.lookAt(0, 0, 0); sz.klatka(scena, cam); };

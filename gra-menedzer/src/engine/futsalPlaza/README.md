@@ -445,6 +445,11 @@ Decyzja gracza: każda hala i arena inna w KAŻDYM elemencie, stała przy każdy
 - Strażnik (parytet, sekcja 100): 300 hal + 300 aren z silnika (wszystkie poziomy) — unikalność osobno dla podłogi, bramki, trybun, budynku, piasku, otoczenia; determinizm; `naruszeniaPrzepisow` = 0 (wymiary Przepisu 1, 36 × 18 m PZPN w lidze centralnej, kolory linii, PU boisko ≠ strefa, wysokość, piasek ≥ 40 cm, ziarno 0,2–0,3 mm).
 - MODEL: wszystkie barwy i proporcje wyboru wariantów, kształty dachów, zabudowa tła, drzewa, namioty, maszty (18 m), wymiary banerów i reklam.
 
+### Otoczenie areny i wnętrze hali — poprawki po przeglądzie (2.1.19, etap 4)
+- Hala: flagi klubowe zawieszone na ścianach podłużnych (drążek na wspornikach ściennych, płótno z falowaniem), słupy stalowe (dwuteownik) pod każdym dźwigarem, rygle poziome co 2 m, okładzina z blachy trapezowej (mapa normalnych), kostka wideo tylko w halach ≥ 11 m (pod dachem). Ujęcie TV z wysokości ~5,6 m pokazuje dach, oprawy i kanały.
+- Arena (`arenaOtoczenie.ts`): morze — shader (fale Gerstnera, Fresnel, odbicie nieba, odblask słońca, piana na grzbietach i przy brzegu, mgiełka do horyzontu), mokry pas piasku przy wodzie; molo na palach z balustradą i latarniami (referencja kształtu: molo w Gdańsku-Brzeźnie); jezioro (płytsza fala, inna barwa); drzewa — sosny nadmorskie i liściaste (pień, gałęzie, karty igieł / liści z kanałem alfa, 3 warianty na gatunek, instancje); maszty oświetleniowe (rura stożkowa, drabina, pomost, rama z 8 naświetlaczami z daszkami); namioty pagody z ramą (nogi, płatwie okapu, krokwie narożne), lambrekin z falbanami, stół; bandy 1 m z fikcyjnymi markami (sylaby — bez istniejących nazw i logo); tył trybun — siatka mesh (prześwituje rusztowanie); perspektywa powietrzna (`scene.fog`, `MGLA`). Pudełkowe miasto usunięte (D5) — promenada = morze z molo.
+- MODEL: wszystkie wymiary i kształty otoczenia (molo, maszty 20 m, drzewa, namioty 5 × 5 m), barwy wody, gęstość mgiełki, nazwy marek.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

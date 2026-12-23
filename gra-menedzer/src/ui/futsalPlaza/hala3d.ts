@@ -125,7 +125,8 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   const mDol = new THREE.MeshStandardMaterial({ color: kolCok, roughness: cokol === "mata" ? 0.6 : 0.45, normalMap: tekCok ?? undefined });
   const okl = B?.okladzina ?? "pionowa";
   const tekPanel = tekst(256, 256, (x) => { x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 256); x.fillStyle = "rgba(0,0,0,0.10)"; if (okl !== "pozioma") x.fillRect(0, 0, 4, 256); if (okl !== "pionowa") x.fillRect(0, 0, 256, 4); x.fillStyle = "rgba(255,255,255,0.6)"; if (okl !== "pozioma") x.fillRect(4, 0, 2, 256); if (okl !== "pionowa") x.fillRect(0, 4, 256, 2); });
-  const mGora = new THREE.MeshStandardMaterial({ color: B?.scianaGora ?? W.scianaGora, roughness: 0.8, map: tekPanel ?? undefined });
+  const tekTrap = tekst(128, 4, (x) => { for (let i = 0; i < 128; i++) { const u = i / 128; const s = u < 0.15 ? 0 : u < 0.25 ? 1 : u < 0.55 ? 0 : u < 0.65 ? -1 : 0; x.fillStyle = `rgb(${Math.round(128 + s * 100)},128,${Math.round(255 - Math.abs(s) * 60)})`; x.fillRect(i, 0, 1, 4); } }); // blacha trapezowa (fałdy co ~0,25 m)
+  const mGora = new THREE.MeshStandardMaterial({ color: B?.scianaGora ?? W.scianaGora, roughness: 0.6, metalness: 0.15, map: tekPanel ?? undefined, normalMap: okl === "kaseton" ? undefined : tekTrap ?? undefined, normalScale: new THREE.Vector2(0.9, 0.9) });
   const mListwa = new THREE.MeshStandardMaterial({ color: 0xb5bbc0, roughness: 0.35, metalness: 0.8 });
   const sciana = (dl: number, x: number, z: number, ry: number) => {
     const md = mDol.clone(); if (md.normalMap) { md.normalMap = md.normalMap.clone(); md.normalMap.repeat.set(dl / 1.2, 1); md.normalMap.needsUpdate = true; }
@@ -133,6 +134,7 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
     const n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)); // normalna ściany (do środka hali)
     const lis = new THREE.Mesh(new RoundedBoxGeometry(dl, 0.05, 0.06, 2, 0.01), mListwa); lis.position.set(x + n.x * 0.03, hC, z + n.z * 0.03); lis.rotation.y = ry; g.add(lis); // listwa zamykająca cokołu
     const m2 = mGora.clone(); if (m2.map) { m2.map = m2.map.clone(); m2.map.repeat.set(dl / (okl === "kaseton" ? 2.4 : 1.0), okl === "pionowa" ? 1 : (H - hC) / 1.0); m2.map.needsUpdate = true; }
+    if (m2.normalMap) { m2.normalMap = m2.normalMap.clone(); if (okl === "pozioma") { m2.normalMap.rotation = Math.PI / 2; m2.normalMap.repeat.set((H - hC) / 0.25, dl / 4); } else m2.normalMap.repeat.set(dl / 0.25, 1); m2.normalMap.needsUpdate = true; }
     const hU = H + 1.7 + (B?.dach === "lukowy" ? Math.min(4, GL * 0.12) : 0) - hC; // ściana aż pod poszycie dachu (bez szczeliny pod dachem)
     const u = new THREE.Mesh(new THREE.PlaneGeometry(dl, hU), m2); u.position.set(x, hC + hU / 2, z); u.rotation.y = ry; g.add(u); return n; };
   sciana(2 * X, 0, -Zn, 0); sciana(2 * X, 0, Zs, Math.PI); sciana(GL, -X, zC, Math.PI / 2); sciana(GL, X, zC, -Math.PI / 2);
@@ -161,6 +163,13 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
     else { const nS = 20; for (let j = 0; j < nS; j++) { const z0 = zA + (GL * j) / nS, z1 = zA + (GL * (j + 1)) / nS; const bx = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.6, Math.hypot(z1 - z0, yDach(z1) - yDach(z0)) + 0.02, 2, 0.02), mDrew);
       bx.position.set(x, (yDach(z0) + yDach(z1)) / 2 - 0.3, (z0 + z1) / 2); bx.rotation.x = -Math.atan2(yDach(z1) - yDach(z0), z1 - z0); g.add(bx); } } } // łuk z drewna klejonego
   if (dach !== "kratownica") for (let z = zA + 1.5; z < zB; z += 3) rura(V(-X, yDach(z) - 0.12, z), V(X, yDach(z) - 0.12, z), 0.06, dach === "lukowy" ? mDrew : mDrew, 8); // płatwie
+  // ——— konstrukcja ścian: słupy stalowe (dwuteownik) pod każdym dźwigarem i rygle poziome co 2 m — głębia ścian (MODEL rozstawu)
+  { const mSl = new THREE.MeshStandardMaterial({ color: dach === "kratownica" ? 0xdfe2e5 : 0xb9bec3, roughness: 0.45, metalness: 0.6 });
+    const dwuteownik = (x: number, z: number, kz: number) => { const gr = new THREE.Group(); gr.position.set(x, 0, z + kz * 0.16);
+      const srod = new THREE.Mesh(new THREE.BoxGeometry(0.012, H + 1.6, 0.26), mSl); srod.position.y = (H + 1.6) / 2; gr.add(srod);
+      for (const dz of [-0.13, 0.13]) { const p2 = new THREE.Mesh(new RoundedBoxGeometry(0.28, H + 1.6, 0.018, 1, 0.004), mSl); p2.position.set(0, (H + 1.6) / 2, dz); gr.add(p2); } g.add(gr); };
+    for (let i = 0; i <= nKr; i++) { const x = -X + (2 * X * i) / nKr; for (const [z, kz] of [[-Zn, 1], [Zs, -1]] as [number, number][]) dwuteownik(Math.max(-X + 0.2, Math.min(X - 0.2, x)), z, kz); }
+    for (let y = hC + 1.8; y < H; y += 2) for (const [z, kz] of [[-Zn, 1], [Zs, -1]] as [number, number][]) rura(V(-X, y, z + kz * 0.05), V(X, y, z + kz * 0.05), 0.04, mSl, 8); } // rygle
   // ——— wentylacja: kanały wzdłuż ścian podłużnych pod dachem (okrągłe spiro z dyszami / prostokątne)
   const went = B?.wentylacja ?? "brak"; if (went !== "brak") { const mW = new THREE.MeshStandardMaterial({ color: 0xc4c9ce, roughness: 0.3, metalness: 0.85 });
     for (const z of [-Zn + 2.5, Zs - 2.5]) { if (went === "kanaly-okragle") { rura(V(-X + 1, H - 0.6, z), V(X - 1, H - 0.6, z), 0.4, mW, 24); for (let x = -X + 3; x < X - 2; x += 3) { const dy = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.25, 16), mW); dy.rotation.z = Math.PI / 2; dy.rotation.y = z < 0 ? -Math.PI / 2 : Math.PI / 2; dy.position.set(x, H - 0.6, z + (z < 0 ? 0.45 : -0.45)); g.add(dy); } }
@@ -180,7 +189,7 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
     x.fillStyle = "#ff3b30"; x.font = "bold 170px monospace"; x.fillText("0", 170, 340); x.fillText("0", 854, 340); x.fillStyle = "#9fe870"; x.font = "bold 60px monospace"; x.fillText("1", 512, 330); });
   if (tw) { tw.wrapS = tw.wrapT = THREE.ClampToEdgeWrapping; tw.colorSpace = THREE.SRGBColorSpace; }
   const mEkr = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tw ?? undefined, emissiveIntensity: 1.4 }); const mObTab = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.5 });
-  if ((B?.tablica ?? "scienna") === "kostka") { const yk = Math.max(7, H - 3); const k = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.4, 4.4, 2, 0.06), mObTab); k.position.set(0, yk, 0); g.add(k);
+  if ((B?.tablica ?? "scienna") === "kostka" && H >= 11) { const yk = H - 1.6; // kostka wideo pod dachem — tylko w wysokich halach const k = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.4, 4.4, 2, 0.06), mObTab); k.position.set(0, yk, 0); g.add(k);
     for (let i = 0; i < 4; i++) { const e = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.1), mEkr); const a = (i * Math.PI) / 2; e.position.set(Math.sin(a) * 2.21, yk, Math.cos(a) * 2.21); e.rotation.y = a; g.add(e); }
     for (const [dx, dz] of [[-1.8, -1.8], [1.8, 1.8], [-1.8, 1.8], [1.8, -1.8]]) rura(V(dx, yk + 1.2, dz), V(dx * 0.3, H, dz * 0.3), 0.012); }
   else { const tab = new THREE.Mesh(new RoundedBoxGeometry(4.2, 1.7, 0.25, 2, 0.04), mObTab); tab.position.set(-X + 0.2, Math.min(H - 2, 6.5), 0); tab.rotation.y = Math.PI / 2; g.add(tab);
@@ -196,10 +205,12 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   // ——— banery (flagi klubowe z kratownic — pasy w barwach, bez herbów) i reklamy na ścianach (panele w jednolitych barwach, bez logo)
   const RB = los(W.ziarno ^ 0xba7e);
   const hsv = () => new THREE.Color().setHSL(RB(), 0.55 + RB() * 0.35, 0.35 + RB() * 0.25);
-  for (let i = 0; i < (B?.banery ?? 0); i++) { const x = -X + 3 + (i + 0.5) * ((2 * X - 6) / Math.max(1, B!.banery)); const z = i % 2 ? -Zn + 1.2 : Zs - 1.2; const h = 2.2 + RB() * 1.3; // flagi pod dachem przy ścianach podłużnych (nad trybunami)
+  for (let i = 0; i < (B?.banery ?? 0); i++) { // flagi klubowe zawieszone na ścianach podłużnych: drążek na dwóch wspornikach ściennych, płótno z lekkim falowaniem
+    const naN = i % 2 === 1; const x = -X + 3 + (i + 0.5) * ((2 * X - 6) / Math.max(1, B!.banery)); const zw = naN ? -Zn : Zs; const kz = naN ? 1 : -1; const h = 2.2 + RB() * 1.3; const yG = Math.min(H - 0.6, H * 0.86);
     const c = plotno ? tekst(64, 256, (xx) => { const a = hsv(), b2 = hsv(); for (let k = 0; k < 3; k++) { xx.fillStyle = `#${(k % 2 ? b2 : a).getHexString()}`; xx.fillRect(0, (k * 256) / 3, 64, 256 / 3 + 1); } }) : null;
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, h, 4, 8), new THREE.MeshStandardMaterial({ map: c ?? undefined, color: c ? 0xffffff : 0x888888, roughness: 0.85, side: THREE.DoubleSide })); fl.position.set(x, yDach(z) - 1.5 - h / 2, z); g.add(fl);
-    rura(V(x - 0.5, yDach(z) - 1.5, z), V(x + 0.5, yDach(z) - 1.5, z), 0.015); }
+    const pg = new THREE.PlaneGeometry(1.1, h, 6, 10); { const ps = pg.attributes.position; for (let q = 0; q < ps.count; q++) { const u = ps.getX(q), v = ps.getY(q); ps.setZ(q, 0.04 * Math.sin(u * 5 + v * 1.3) * (0.5 - v / h)); } pg.computeVertexNormals(); }
+    const fl = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ map: c ?? undefined, color: c ? 0xffffff : 0x888888, roughness: 0.85, side: THREE.DoubleSide })); fl.position.set(x, yG - h / 2, zw + kz * 0.14); fl.rotation.y = naN ? 0 : Math.PI; g.add(fl);
+    rura(V(x - 0.62, yG, zw + kz * 0.14), V(x + 0.62, yG, zw + kz * 0.14), 0.016, mListwa); for (const dx of [-0.5, 0.5]) rura(V(x + dx, yG, zw), V(x + dx, yG, zw + kz * 0.16), 0.012, mListwa); }
   for (let i = 0; i < (B?.reklamyScienne ?? 0); i++) { const naN = i % 2 === 0; const x = -X + 3 + ((i >> 1) + 0.5) * ((2 * X - 6) / Math.max(1, Math.ceil(B!.reklamyScienne / 2)));
     const zz = naN ? -Zn + 0.04 : Zs - 0.04; const yy = Math.max(hC + 1.2, Math.min(H - 3, (naN ? gl.N : gl.S) * 0.45 + 2.8));
     const rk = new THREE.Mesh(new RoundedBoxGeometry(4, 1, 0.06, 2, 0.01), new THREE.MeshStandardMaterial({ color: hsv(), roughness: 0.6 })); rk.position.set(x, yy, zz); rk.rotation.y = naN ? 0 : Math.PI; g.add(rk);

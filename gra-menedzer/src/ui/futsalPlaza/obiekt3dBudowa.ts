@@ -184,7 +184,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
     for (const [x, z] of [[-L / 2, -S / 2], [L / 2, -S / 2], [-L / 2, S / 2], [L / 2, S / 2]]) g.add(choragiewka(x, z, fl.wys, P.kolory.flagaCzerwona, wysPiasku(x, z, L, S)));
     for (const zs of [-1, 1]) { const z = zs * (S / 2 + fl.odLinii); g.add(choragiewka(0, z, fl.wys, P.kolory.flagaCzerwona, wysPiasku(0, z, L, S)));
       for (const k of [-1, 1]) g.add(choragiewka(k * (L / 2 - P.poleKarne), z, fl.wys, P.kolory.flagaZolta, wysPiasku(k * (L / 2 - P.poleKarne), z, L, S))); }
-    const ar = zbudujArene(o, lekka, (x, z) => wysPiasku(x, z, L, S), pa!); g.add(ar.grupa); arenaRzedy = ar.rzedy; // trybuny tymczasowe, bandy, siatki, niebo i morze (arena3d.ts)
+    const ar = zbudujArene(o, lekka, (x, z) => wysPiasku(x, z, L, S), pa!); g.add(ar.grupa); g.userData.mgla = ar.grupa.userData.mgla; arenaRzedy = ar.rzedy; // trybuny tymczasowe, bandy, siatki, niebo i morze (arena3d.ts)
   }
   const rzedy = hala ? hala.wariant.boki.reduce((a, b) => a + b.rzedy, 0) : arenaRzedy;
   return { scena: g, elementy: { linie, rzedy } };

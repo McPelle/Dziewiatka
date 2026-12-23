@@ -65,3 +65,4 @@ Plaża: widoczny piasek z górkami i dołkami, chorągiewki zamiast linii środk
 Hala: prawdziwy budynek z trybunami teleskopowymi, oświetleniem i błyszczącym parkietem.
 Plaża: arena z trybuną, bandami i siatkami, a piasek ma dołki, kopki i wydmy.
 Hala i plaża: każda drużyna ma własną, niepowtarzalną halę i arenę — inna podłoga, bramki, trybuny, dach, oświetlenie, otoczenie.
+Plaża: arena nad prawdziwym morzem z falami i molo, z drzewami, masztami i namiotami VIP.
