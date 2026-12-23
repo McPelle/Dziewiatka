@@ -20,3 +20,4 @@ Finanse: prawa medialne Ekstraklasy wg budżetu Ekstraklasy SA 2026/27 (część
 Dotacja gminy wg ustawy o sporcie: tylko dla klubu niedziałającego dla zysku, rozliczenie po sezonie (niewydana część wraca z odsetkami); sponsorzy takiego klubu korzystają z ulgi sponsoringowej i mogą zapłacić więcej.
 Gest „wstecz” (przesunięcie od krawędzi w Safari, przycisk Androida) na ekranie głównym kariery pyta o wyjście zamiast wyrzucać do menu startowego; po nieoczekiwanym restarcie gra wraca do otwartego podglądu klubu albo profilu zawodnika.
 Rezerwy (II, III) znów mają kibiców pierwszej drużyny: te same zgody, układy i kosy, młyn, grupy i flagi — mecz rezerw z rywalem pierwszej drużyny jest meczem przyjaźni albo podwyższonego ryzyka jak u „jedynki”.
+Historia kariery w profilu zawodnika: przy każdym klubie sam herb (bez koszulek), bramkarz ma czyste konta w każdym wierszu, a wykres „Rozwój umiejętności” nowego zawodnika pokazuje punkt zamiast żółtego paska.
