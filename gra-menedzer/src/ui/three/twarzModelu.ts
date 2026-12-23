@@ -134,8 +134,13 @@ vec3 twarzKolor(vec3 alb){
       + 0.8 * exp(-pow((ax - 0.016) / 0.007, 2.0) - pow((p.y - 0.001) / 0.008, 2.0)) * smoothstep(-0.01, 0.015, p.z);
     float wNosB = exp(-pow((ax - 0.0165) / 0.0055, 2.0) - pow((p.y + 0.037) / 0.013, 2.0)) * smoothstep(0.02, 0.04, p.z);
     float wFal = exp(-pow((ax - 0.029) / 0.0075, 2.0) - pow((p.y + 0.062) / 0.012, 2.0)) * smoothstep(0.0, 0.025, p.z);
-    float wPolC = exp(-pow((ax - 0.05) / 0.016, 2.0) - pow((p.y + 0.06) / 0.011, 2.0)) * smoothstep(-0.02, 0.01, p.z);
-    alb *= max(0.45, 1.0 - 0.5 * wOcz - 0.4 * wNosB - 0.26 * wFal - 0.24 * wPolC);
+    float wPolC = exp(-pow((ax - 0.052) / 0.019, 2.0) - pow((p.y + 0.058) / 0.012, 2.0)) * smoothstep(-0.02, 0.01, p.z);
+    // POWRÓT 1 (5): rzeźba kości policzkowych i żuchwy — cień pod kością policzkową mocniej, cień pod linią żuchwy, szczyt kości
+    // policzkowej jaśniejszy (światło meczu płaskie z góry: bez tego twarz „płaska”)
+    float wZuch = exp(-pow((ax - 0.052) / 0.022, 2.0) - pow((p.y + 0.098) / 0.012, 2.0)) * smoothstep(-0.05, 0.0, p.z);
+    float wSzczyt = exp(-pow((ax - 0.047) / 0.013, 2.0) - pow((p.y + 0.024) / 0.008, 2.0)) * smoothstep(0.0, 0.02, p.z);
+    alb *= max(0.45, 1.0 - 0.5 * wOcz - 0.4 * wNosB - 0.26 * wFal - 0.34 * wPolC - 0.22 * wZuch);
+    alb *= 1.0 + 0.07 * wSzczyt;
   }
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
   // styk skóry z czapką (poszarpana krawędź siatki): pas skóry przy krawędzi w kolorze czapki — bez widocznego zygzaka
@@ -300,10 +305,10 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2; }")) // pot: połysk (twarzZywa)
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
-      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.32 * strefaT(vTw);")
+      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);")
       .replace("vec3 twarzKolor(vec3 alb){", "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => "twarzModelu21";
+  mat.customProgramCacheKey = () => "twarzModelu22";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;

@@ -282,3 +282,8 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 * Zrzut `e2_wlosy_dlugie_rdzen_przed_po.jpg`. Testy: tsc, parytet 20+150–169, jakosc4k.
 * **Werdykt własny:** LEPIEJ niż poprzednio; wobec N10 nadal GORZEJ na brzegu (przerwy między kartami na obrysie, jasna
   przerwa na przedziałku — była już przed zmianą). Następny krok: karty obrysu gęściej + domknięcie przedziałka w generatorze kart.
+
+### E2 POWRÓT 1 — (5) twarz w świetle meczu
+* Rzeźba (GLSL + TSL): cień pod kością policzkową mocniej i szerzej (0,24 → 0,34), cień pod linią żuchwy (0,22), szczyt kości
+  policzkowej jaśniejszy (+7 %), połysk strefy T ×(1 − 0,45·strefa) (było 0,32). Zrzut `e2_twarz_forma_przed_po.jpg`.
+* **Werdykt własny:** LEPIEJ (umiarkowanie — wyraźniejsza bryła policzków i żuchwy); wobec N10 nadal nieco płaściej w tym świetle.
