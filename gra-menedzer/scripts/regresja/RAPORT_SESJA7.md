@@ -388,3 +388,15 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 ## Zasada gracza 23.12: unikalny głos każdej postaci, muzyka bez powtórek
 - Głos z DNA (barwa: f0, formanty, ciało, jasność; tempo, rytm, intonacja, ekspresja; chrypka, oddech, nosowość; akcent regionalny; dwa modele męskie). Każda wypowiedź w grze idzie przez `rozsunGlos` (`three/glos.ts`, `MeczNaZywo`). Tester głosów, nowa sekcja: 1000 osób po rozsunięciu, z modelem mc i bez niego, daje 0 powtórzonych zestawów parametrów i 0 par < 1 JND (bez rozsunięcia 2,6–4,9% osób ma „bliźniaka”). Losowe pary w 5000: 0,0058% < 1 JND. „Wszystko OK.”
 - Muzyka: losowanie pomija ostatnie ~40% playlisty, więc utwór nie wraca, zanim zagra większość pozostałych. Docelowe ~50 utworów: według werdyktu pilota FluidSynth (odsłuch u gracza).
+
+## Pkt 42 — akustyka hali (pogłos, echo, spiker w hali)
+- `dzwiek/profil.ts`: `WejscieStadionu.hala` (dł./szer./wys., sufit akustyczny), `akustykaHali()` — T60 wzorem Sabine'a 0,161·V/A
+  (500 Hz; parkiet 0,10, ściany 0,10 z drzwiami/oknami, sufit blacha 0,10 / akustyczny 0,60, krzesło puste 0,15, widz +0,30 m² Sabine).
+  `rt60Przy` w hali liczy pochłanianie widzów fizycznie. Echo trzepoczące 2·szer./343 s (5 powtórzeń; 3 przy suficie akustycznym),
+  wczesne odbicia od podłogi, sufitu, ścian; jaśniejsza barwa; bez odgłosów okolicy.
+- Liczby (hala 44×24×10 m, 1500 miejsc): pusta 2,97 s, połowa 2,13 s, komplet 1,66 s; z sufitem akustycznym 1,55/1,28/1,10 s;
+  mała hala 30×18×7: 1,52/0,97/0,72 s; echo trzepoczące 140 ms (105 ms). Dla porównania stadion z pełnym dachem 3,06 s.
+- `dzwiek/relacja.ts`: `startZHali(s, dom, gosc, widzow, { hala, pojemnosc, nazwaHali })` — dla sceny futsalu (sesja 3).
+- Spiker: głosy mają własny AudioContext, więc dźwięk meczu oddaje IR obiektu (`glosy/stan.ts` `ustawPoglosObiektu`),
+  a `glosy/silnik.ts` składa z niej ConvolverNode dla roli „spiker” (wysyłka 0,12 + 0,14·RT60, maks. 0,55; HP 160 Hz). Na stadionie też.
+- Zwiad: tabele pochłaniania (Everest, „Master Handbook of Acoustics”), wzór Sabine'a — bez nowych zależności.

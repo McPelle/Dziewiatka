@@ -22,6 +22,20 @@ export interface WejscieStadionu {
   miasto?: string;
   noc?: boolean;
   miesiac?: number;
+  /** pkt 42 (sesja 7): mecz w hali (futsal) — akustyka z wymiarów hali (zob. akustykaHali), zamiast stadionu */
+  hala?: WymiaryHali;
+}
+/** Hala sportowa: wymiary [m] i wykończenie sufitu. Domyślnie hala z boiskiem do futsalu 40 × 20 m z wybiegami (44 × 24 × 10 m). */
+export interface WymiaryHali { dl?: number; sz?: number; wys?: number; /** sufit akustyczny (nowe hale) — inaczej blacha / żelbet */ sufitAkustyczny?: boolean }
+/** Pochłanianie [m² Sabine] i pogłos hali wzorem Sabine'a T60 = 0,161·V/A (pasmo 500 Hz). Współczynniki pochłaniania — typowe
+ *  wartości tabelaryczne (np. F. A. Everest, „Master Handbook of Acoustics”): parkiet sportowy na legarach ~0,10, ściany z bloczków
+ *  malowanych ~0,06, stropodach z blachy / żelbet ~0,10, sufit akustyczny (płyty z wełny) ~0,60, widz na trybunie ~0,45 m² Sabine
+ *  (puste krzesło ~0,15). */
+export function akustykaHali(h: WymiaryHali = {}, widzow = 0, miejsc = 0): { V: number; A: number; t60: number; flutter: number } {
+  const dl = h.dl ?? 44, sz = h.sz ?? 24, wys = h.wys ?? 10, V = dl * sz * wys;
+  // puste krzesełko plastikowe ~0,15 m² Sabine, zajęte ~0,45 (różnica 0,30 na widza); drzwi, okna, kosze, wentylacja ~0,04 ścian
+  const A = dl * sz * 0.1 + dl * sz * (h.sufitAkustyczny ? 0.6 : 0.1) + 2 * (dl + sz) * wys * 0.1 + Math.max(0, miejsc) * 0.15 + Math.max(0, widzow) * 0.3;
+  return { V, A, t60: (0.161 * V) / A, flutter: (2 * sz) / 343 };
 }
 export interface Odbicie { t: number; g: number; pan: number }
 export interface ProfilStadionu {
@@ -48,6 +62,8 @@ export interface ProfilStadionu {
   slupekF: number; slupekStal: boolean;
   murawa: "naturalna" | "sztuczna";
   nazwaKlubu: string;
+  /** pkt 42: hala — kubatura [m³] i pochłanianie pustej hali [m² Sabine]; pogłos z widzami liczy rt60Przy wzorem Sabine'a */
+  hala?: { V: number; A: number };
 }
 
 /** Profil stadionu z jego cech i klucza. */
@@ -73,6 +89,22 @@ export function profilStadionu(w: WejscieStadionu): ProfilStadionu {
   const mlynSila = w.mlyn === false ? 0 : zakres((w.zapal ?? (poz <= 2 ? 0.7 : poz <= 4 ? 0.45 : poz <= 6 ? 0.2 : 0.05)) * (w.mlyn ? 1.15 : 1) + r.od(-0.08, 0.08), 0, 1);
   const tempo = Math.round(r.od(96, 132));
   const beben = mlynSila > 0.18 && (w.mlyn !== false) && r.szansa(0.85);
+  // pkt 42: hala — pogłos z fizyki (Sabine, pusta hala), echo trzepoczące między równoległymi ścianami bocznymi (szerokość hali),
+  // gęste wczesne odbicia od podłogi, sufitu i ścian, jaśniejsza barwa (twarde powierzchnie), bez odgłosów okolicy (wnętrze)
+  if (w.hala) {
+    const ak = akustykaHali(w.hala, 0, poj), dl = w.hala.dl ?? 44, sz = w.hala.sz ?? 24, wys = w.hala.wys ?? 10;
+    const odb: Odbicie[] = [];
+    for (const [droga, g] of [[2 * 1.7, 0.5], [2 * (wys - 1.7), 0.42], [sz, 0.36], [dl * 0.6, 0.3], [Math.hypot(sz, wys), 0.28], [Math.hypot(dl * 0.5, sz), 0.24]] as const)
+      odb.push({ t: droga / 343, g: g * (w.hala.sufitAkustyczny ? 0.85 : 1), pan: r.z() });
+    odb.sort((a, b) => a.t - b.t);
+    return {
+      klucz: w.klucz, ziarno, pojemnosc: poj, poziom: poz, dach: 1, skala: zakres(skala * 0.6, 0, 0.5), odleglosc: Math.max(8, sz * 0.55), rt60Pusty: ak.t60,
+      echo: { t: ak.flutter, g: w.hala.sufitAkustyczny ? 0.14 : 0.26, powt: w.hala.sufitAkustyczny ? 3 : 5 }, wczesne: odb, ciemnosc: w.hala.sufitAkustyczny ? 0.35 : 0.18,
+      meskie, f0: r.od(112, 132), mlyn: mlynSila * 0.8, tempo, beben, bebenF: r.od(52, 78), bebny: beben ? 1 : 0, gwizdacze: r.od(0.03, 0.08),
+      okolica: { ptaki: 0, ruch: 0, pies: 0 }, slupekStal: true, slupekF: 0, murawa: "sztuczna", nazwaKlubu: w.nazwaKlubu ?? "",
+      hala: { V: ak.V, A: ak.A },
+    };
+  }
   return {
     klucz: w.klucz, ziarno, pojemnosc: poj, poziom: poz, dach, skala, odleglosc, rt60Pusty, echo, wczesne, ciemnosc,
     meskie, f0: r.od(112, 132), mlyn: mlynSila, tempo, beben, bebenF: r.od(52, 78), bebny: beben ? (poz <= 2 ? r.int(1, 3) : 1) : 0,
@@ -84,7 +116,7 @@ export function profilStadionu(w: WejscieStadionu): ProfilStadionu {
   };
 }
 /** Pogłos przy danym zapełnieniu (ludzie i ubrania pochłaniają — pełny stadion „suchszy” niż pusty). */
-export const rt60Przy = (p: ProfilStadionu, zapelnienie: number) => p.rt60Pusty * (1 - 0.45 * zakres(zapelnienie, 0, 1) * (0.5 + p.dach * 0.5));
+export const rt60Przy = (p: ProfilStadionu, zapelnienie: number) => p.hala ? (p.rt60Pusty * p.hala.A) / (p.hala.A + zakres(zapelnienie, 0, 1) * p.pojemnosc * 0.3) : p.rt60Pusty * (1 - 0.45 * zakres(zapelnienie, 0, 1) * (0.5 + p.dach * 0.5));
 
 /** Głos osoby z DNA: wysokość, długość kanału głosowego (skala formantów), chrypka, przydech. */
 export interface Glos { f0: number; skalaF: number; chrypka: number; przydech: number; kobieta: boolean; wiek: number }
