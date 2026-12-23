@@ -888,7 +888,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
-## 2.1.19 (sesja 3 — hala i plaża, numeracja sesji)
+## 2.1.19.1 (sesja 3 — hala i plaża, numeracja sesji)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
@@ -1067,16 +1067,21 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 14 | Przełożenia meczów w terminarzu: aura, powołania do kadry (wniosek klubu i decyzja organu), puchary UEFA, zaległe mecze — obie kariery | `parytet-trybow (133)` [łańcuch] |
 | 15 | Przerwa zimowa: w niższych ligach lokalny turniej halowy w styczniu (rywale z okolicy, tabela), obozy w Turcji i na Cyprze z kosztami — obie kariery | `parytet-trybow (134)` [łańcuch] |
 
-## 2.1.19 (22.12.2026)
+## 2.1.19 (23.12.2026)
 
-| # | Co działa | Test |
+| # | Nowość (skrót) | Kontrola |
 |---|---|---|
-| 1 | Ulga sponsoringowa: sponsor klubu non-profit (albo meczu, który nie jest imprezą masową) odlicza 50% wydatku — wyższa granica oferty w negocjacjach | `parytet-trybow (87)` [łańcuch] |
-| 2 | Prawa medialne: jeden podział puli (Ekstraklasa — równo, miejsce, ranking; 1. Liga po równo) dla AI i gracza | `parytet-trybow (87)` [łańcuch] |
-| 3 | Bilety: elastyczność popytu wg meczu (derby, forma, pogoda, pora) i strefy cenowe | `parytet-trybow (87)` [łańcuch] |
-| 4 | Godzina meczu pod transmisję w Ekstraklasie, 1. i 2. Lidze wpływa na frekwencję i wpływy | `parytet-trybow (87)` [łańcuch] |
-| 5 | Kredyt, pożyczka właściciela, faktoring praw TV; kapitał własny netto do licencji i nadzór finansowy | `parytet-trybow (87)` [łańcuch] |
-| 6 | Dotacja celowa gminy tylko dla klubu non-profit: umowa, rozliczenie, zwrot (z odsetkami po terminie lub przy wydatku niezgodnym z przeznaczeniem) | `parytet-trybow (87)` [łańcuch] |
+| 1 | Muzyka: 50 nowych, własnych utworów zamiast dawnych syntezowanych — motyw menu na start, fanfara po trofeum, inne nuty po awansie i spadku, a playlist… | `parytet-trybow (232)` [łańcuch] |
+| 2 | Nowy mecz 3D: wynik liczy ten sam silnik co w symulacji, a piłka i zawodnicy ruszają się według fizyki — piłka hamuje, skręca i odbija się inaczej na… | `parytet-trybow (140, 142)` [łańcuch] |
+| 3 | Mecz 3D jak w telewizji: kamera transmisyjna i ujęcie zza bramki, rzut karny z rozbiegiem i kamerą za strzelcem, rzut wolny z murem i odległością do b… | `parytet-trybow (141, 211)` [łańcuch] |
+| 4 | Pogoda w meczu 3D: wyraźniejsza śnieżyca, odśnieżone boisko, mokra murawa i mgiełka w deszczu, para z ust na mrozie; nocą jasne boisko i ciemne trybun… | `parytet-trybow (142)` [łańcuch] |
+| 5 | Zawodnicy w 3D biegają jak na swoich pozycjach i pokonują ok. 10 km, pod koniec meczu zwalniają; bramkarz wybija daleko albo rozgrywa krótko według ta… | `parytet-trybow (191, 194)` [łańcuch] |
+| 6 | Nowa postać piłkarza: każdy ma inną twarz i budowę ciała, żywe oczy z błyskiem, skórę z porami, stroje leżące jak tkanina i korki jak prawdziwe. | `parytet-trybow (160, 163, 165, 166)` [łańcuch] |
+| 7 | Hala i plaża w 3D: ostatni mecz drużyny obejrzysz w prawdziwej hali albo na arenie plażowej, z tym samym wynikiem co w tabeli, z pogłosem hali, koment… | `parytet-trybow (100)` [łańcuch] |
+| 8 | Hala i plaża zgodnie z przepisami: na plaży gra się boso, w hali w butach halowych; przegrywająca drużyna futsalu gra z lotnym bramkarzem, a bramkarz… | `parytet-trybow (100)` [łańcuch] |
+| 9 | Mecz według przepisów: losowanie stron w raporcie meczu, VAR tylko tam, gdzie jest w rozgrywkach, doliczony czas z przerw w grze, powody kartek i decy… | `parytet-trybow (74)` [łańcuch] |
+| 10 | Każdy zawodnik ma statystyki meczu: strzały, celne, xG, podania, kluczowe podania, przechwyty i pojedynki. | `parytet-trybow (239)` [łańcuch] |
+| 11 | Każda osoba ma charakter z własnego DNA — inne cechy i opis, a dziennikarz pyta we własnym stylu. | `parytet-trybow (188)` [łańcuch] |
 
 ## 2.1.18 (23.12.2026)
 
@@ -1098,7 +1103,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 14 | Statystyki meczu, protokół Extranet, analiza przerwy, przełożenia, turniej halowy, kadry AI na protokół, nowe kluby w świecie, licencje trenerów AI | `parytet-trybow (133–134)` [łańcuch] · `parytet-trybow (136–138)` [łańcuch] · `parytet-trybow (231–241)` [łańcuch] |
 | 15 | Rezerwy: kibice 1:1 z pierwszej drużyny (sekcja 247); IX/140 § 2 — II i III jednego klubu nigdy w jednej klasie (uzupełnienie ligi, awans rezerw) | `parytet-trybow (247)` [łańcuch] · `latka19` [wszystkie.sh] · `awanse-spadki` [wszystkie.sh] · `inwentarz` [wszystkie.sh] |
 
-## 2.1.18 (22.12.2026)
+## 2.1.18.1 (22.12.2026 — prace 4K w ramach 2.1.18, poza listą nowości)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
@@ -1108,7 +1113,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | ł4 | [łańcuch] Prążek ściągacza kołnierza 3D tylko w mapie normalnych (TK_PRAZEK_N z Blendera, podziałka ~1,8 mm, normalScale 0,27 = ×0,3), mipmapy + anizotropia 8, wygasa z odległością (1,2–5 m) i przy podziałce < 2 px — bez „karbowania” i zygzaka w zbliżeniu 4×. | tryb=duze (szyja 4 kadry), zoom 4× ciemny/jasny strój |
 | ł5 | [łańcuch] Górny wałek kołnierza: górna otoczka obwodowa (≤ 4 mm w górę) — równy łuk także z tyłu po prawej; styk ze skórą = miękkie AO ≤ 1 mm (×0,8, atrybut aKzW), tylne ścianki na sylwetce brzegu rozjaśnione (bez czarnej kreski 1 px). Prostowanie dekoltu (wyprostujDekolt) tylko na ciele 4K — stary model jak przed 2.1.18. | tryb=duze 3/4 tył, zoom linii styku |
 | ł6 | [łańcuch] Tkaniny strojów z Blendera (scripts/generatory/tkaniny_blender.py → tkaniny_pakuj.py → tkaniny_ktx2.mjs): dżersej koszulki, splot skośny spodenek (144 nitki/kafel), prążek; średni 512 px wbudowane, wysoki/4K 1024 px KTX2 (UASTC + mipmapy) z zapasem WebP (public3d/tekstury/tkaniny, LICENCJE.txt); słaby bez map. | tryb=tkanina (pierś, spodenki, tors), fps.cjs słaby/ultra |
-| 12 | Koszulka wysokopoligonowa blisko kamery (podział Loopa z wagami skóry, wygładzony bark, LOD < 14 m z histerezą 18 m) i kołnierz 3D na ciele 4K: wypełnienie leży na materiale, prążek wstaje przy szyi, nadruk pasów od szwu w górę, bez skóry pod ściągaczem z przodu; maska opaski także przy pasze [łańcuch] | `parytet-trybow (79, 83)`, `kolnierze/tester.ts` [łańcuch] |
+| 12 | Koszulka wysokopoligonowa blisko kamery (podział Loopa z wagami skóry, wygładzony bark, LOD < 14 m z histerezą 18 m) i kołnierz 3D na ciele 4K: wypełnienie leży na materiale, prążek wstaje przy szyi, nadruk pasów od szwu w górę, bez skóry pod ściągaczem z przodu; maska opaski także przy pasze [łańcuch] | `parytet-trybow (79, 83)`, `kolnierze` [łańcuch] |
 | 11 | Fałdy koszulki tylko w strefach ciała (pacha, pas, rękaw) — gładki tors bez „bąbli”; nadruk sponsora matowy (05e4b366) [łańcuch] | `parytet-trybow (79)` [łańcuch] |
 | 10 | Koszulka z gładkiego poliestru sublimowanego (splot niewidoczny z dystansu, satyna 0,45–0,55); opaska kapitana jako gładka taśma z płaskim „C”, przylega w 8 pozach ruchu (maska pod opaską bez fałd); pasy nadruku dochodzą do szwu ściągacza. **Barki: niezgodne z Grą B — wstrzymane do wydania** (siatka koszulki 2235 trójkątów; w toku: koszulka wysokopoligonowa) [łańcuch] | `parytet-trybow (79)` ruch opaski, `parytet-trybow (83)` [łańcuch] |
 | 9 | Opaska kapitana maksymalnie dociśnięta: promień z rzeczywistej powierzchni rękawa (wierzch 1 mm nad materiałem), wagi kości rękawu w każdym kierunku — idzie za ramieniem w biegu i cieszynce; ściągacz kołnierza 1,4 cm [łańcuch] | `parytet-trybow (79)` [łańcuch] |
