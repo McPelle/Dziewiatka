@@ -712,15 +712,38 @@ async function sekcjaLudzieSwiata() {
   const wgZakresu = (mg: Migawka) => { const o: Record<string, string[]> = {}; for (const [id, x] of Object.entries(mg.ludzie)) (o[x.zakres] ??= []).push(r6([id, x])); for (const k of Object.keys(o)) o[k].sort(); return o; };
   // zakresy obsadzone na starcie (identyczny świat): dalej tylko wiek i rotacja z trwałych kluczy — muszą być identyczne w każdym
   // sezonie. Zakresy obsadzane później zależą od stanu klubu w chwili obsadzenia (szczebel, trener), a ten rozchodzi się z treningiem.
+  // Dwie OSOBNE gry (kreator klubu i kariera zawodnika) rozchodzą się: inne ligi i kluby obsadzone później, inne kolizje imion —
+  // porównanie imion następców po rozejściu byłoby fałszywym niezmiennikiem (decyzja 23.12). Sprawdzamy, co jest prawdą:
   const Z0 = (p: typeof z) => (p.s as { ludzieSwiata?: { zakresy: Record<string, number> } }).ludzieSwiata?.zakresy ?? {};
   const start = z.migawki[0].sezon, zz = Z0(z), zm0 = Z0(m);
-  let wspolnych = 0, roznych = 0, zKlubem = 0; const przyklad: string[] = [];
+  const wspolneStart = (a: Record<string, string[]>, b: Record<string, string[]>) => Object.keys(a).filter((k) => b[k] && zz[k] === start && zm0[k] === start);
+  // (1) START i wszystko przed pierwszym rozejściem: identyczni ludzie świata (imiona, DNA, wiek, funkcja) w obu grach
+  let rozejscie = -1, wspolnych = 0, zKlubem = 0;
   z.migawki.forEach((mz, i) => {
     const a = wgZakresu(mz), b = wgZakresu(m.migawki[i]);
-    for (const k of Object.keys(a)) if (b[k] && zz[k] === start && zm0[k] === start) { wspolnych++; if (r6(a[k]) !== r6(b[k])) { roznych++; if (przyklad.length < 3) przyklad.push(`${k} (sezon ${mz.sezon})`); } }
+    for (const k of wspolneStart(a, b)) { wspolnych++; if (rozejscie < 0 && r6(a[k]) !== r6(b[k])) rozejscie = i; }
     if (a[`k:${z.klub}`] && b[`k:${z.klub}`]) zKlubem++;
   });
-  ok(roznych === 0 && zKlubem === z.migawki.length, `${SEZONY} sezonów: zakresy obsadzone na starcie mają te same osoby (id, DNA, wiek, funkcja, rotacja) w obu trybach (${wspolnych} porównań, klub gracza w każdym sezonie)${przyklad.length ? `; różne: ${przyklad.join(", ")}` : ""}`);
+  const pRoz = rozejscie < 0 ? z.migawki.length : rozejscie;
+  ok(pRoz >= 1 && zKlubem === z.migawki.length, `(1) start${pRoz > 1 ? ` i ${pRoz - 1} sezon(y) do pierwszego rozejścia` : ""}: identyczni ludzie świata w obu grach (zakresy obsadzone na starcie, ${wspolnych} porównań; rozejście: ${rozejscie < 0 ? "brak" : `sezon ${z.migawki[rozejscie].sezon}`}; klub gracza w każdym sezonie)`);
+  // (2) w KAŻDEJ grze osobno po ${SEZONY} sezonach: 0 duplikatów imienia i nazwiska w kategorii, DNA globalnie, obsada ról pełna
+  const U = await import("../../src/engine/osobyGenerowane/unikalnosc");
+  const dz = U.duplikatyOsob(z.s), dm = U.duplikatyOsob(m.s);
+  const obsada = (mg: Migawka) => { const o: Record<string, number> = {}; for (const x of Object.values(mg.ludzie)) o[`${x.zakres}|${x.funkcja}`] = (o[`${x.zakres}|${x.funkcja}`] ?? 0) + 1; return o; };
+  const oz = obsada(z.migawki[z.migawki.length - 1]), om = obsada(m.migawki[m.migawki.length - 1]), oz0 = obsada(z.migawki[0]);
+  const wspolneRole = Object.keys(oz).filter((k) => om[k] != null && zz[k.split("|")[0]] === start && zm0[k.split("|")[0]] === start);
+  const zleRole = wspolneRole.filter((k) => oz[k] !== om[k] || oz[k] !== oz0[k]);
+  ok(dz.duplikaty === 0 && dm.duplikaty === 0 && dz.dnaDuplikaty === 0 && dm.dnaDuplikaty === 0 && zleRole.length === 0 && wspolneRole.length > 0,
+    `(2) po ${SEZONY} sezonach w każdej grze osobno: duplikaty imion w kategorii 0/0 (${dz.przyklady.concat(dm.przyklady).slice(0, 3).join(", ") || "brak"}), DNA 0/0, obsada ról zakresów startowych bez zmian i równa w obu grach (${wspolneRole.length} ról${zleRole.length ? `; różne: ${zleRole.slice(0, 3).join(", ")}` : ""})`);
+  // (3) tożsamość osoby, która istnieje w obu grach: ta sama przez ${SEZONY} sezonów (DNA, imię, nazwisko, płeć — w każdej grze i między grami)
+  const toz = (x: Migawka["ludzie"][string]) => `${x.dna}|${x.imie}|${x.nazwisko}|${x.plec}`;
+  let par = 0, zleToz = 0; const przyklad3: string[] = [];
+  const pierwsza = new Map<string, string>();
+  for (const [gra, p] of [["z", z], ["m", m]] as const) for (const mg of p.migawki) for (const [id, x] of Object.entries(mg.ludzie)) {
+    const w = pierwsza.get(id); if (w === undefined) { pierwsza.set(id, toz(x)); continue; }
+    par++; if (w !== toz(x)) { zleToz++; if (przyklad3.length < 3) przyklad3.push(`${id} (${gra}, ${mg.sezon})`); }
+  }
+  ok(par > 0 && zleToz === 0, `(3) tożsamość osoby świata (DNA, imię, nazwisko, płeć) niezmienna przez ${SEZONY} sezonów w każdej grze i między grami (${par} par${przyklad3.length ? `; zmiany: ${przyklad3.join(", ")}` : ""})`);
   // determinizm: ten sam przebieg kariery zawodnika w osobnym procesie (świeże moduły)
   const hz = haszPrzebiegu(z), hz2 = haszWProcesie("zawodnik", SEZONY, 4242);
   ok(!hz2.emulacja && hz2.hasz === hz, `determinizm: kariera zawodnika w osobnym procesie — identyczny rejestr we wszystkich sezonach (${hz.slice(0, 10)})`);
