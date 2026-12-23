@@ -47,6 +47,26 @@ export function teksturaWlosowModelu4k(): THREE.Texture | null {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   texModelu4k = t; return t;
 }
+let texRdzenia4k: THREE.Texture | null = null;
+/** 2.1.20 (E2 POWRÓT 1, pkt 4): rdzeń długiej fryzury — z atlasu 4K: alfa pasm rozmyta (okno ~11 px) i progowana: wnętrze każdej
+ *  karty pełne (bez prześwitów tła między nitkami), brzegi karty (zewnętrzne ~10–15 %) puste — tam miękka alfa kart zewnętrznych. */
+export function teksturaRdzenia4k(): THREE.Texture | null {
+  if (texRdzenia4k) return texRdzenia4k;
+  const src = atlasWlosow(3); if (!src) return null;
+  const W = src.width, H = src.height, g = src.getContext("2d"); if (!g) return null;
+  const d = g.getImageData(0, 0, W, H), A = new Float32Array(W * H), B = new Float32Array(W * H), R = 7;
+  for (let i = 0; i < W * H; i++) A[i] = d.data[i * 4 + 3] / 255;
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = -R; x <= R; x++) s += A[y * W + Math.min(W - 1, Math.max(0, x))];
+    for (let x = 0; x < W; x++) { B[y * W + x] = s / (2 * R + 1); s += A[y * W + Math.min(W - 1, x + R + 1)] - A[y * W + Math.max(0, x - R)]; } }
+  for (let x = 0; x < W; x++) { let s = 0; for (let y = -R; y <= R; y++) s += B[Math.min(H - 1, Math.max(0, y)) * W + x];
+    for (let y = 0; y < H; y++) { A[y * W + x] = s / (2 * R + 1); s += B[Math.min(H - 1, y + R + 1) * W + x] - B[Math.max(0, y - R) * W + x]; } }
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g2 = c.getContext("2d"); if (!g2) return null;
+  const o = g2.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 150; o.data[i * 4 + 3] = pel; }
+  g2.putImageData(o, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  texRdzenia4k = t; return t;
+}
 const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
 /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy
  *  i czapka włosów (korzenie, mapa promieni czaszki) + barki koszulki (mapa wysokości ramion). Karty rosną z prawdziwej czaszki
@@ -96,6 +116,14 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   if (g4k && geo.getAttribute("tangent")) { mat.anisotropy = 0.85; mat.specularIntensity = 0.45; mat.roughness = 0.45; } // 2.1.20 (E2): pas połysku wzdłuż włosów (jak Gra B N10), styczne = kierunek pasma
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
+  // 2.1.20 (E2 POWRÓT 1, pkt 4): długie fryzury 4K — nieprzezroczysty rdzeń pod kartami (ta sama geometria, pełne wnętrza kart,
+  // ciemniejszy jak głąb włosów, cofnięty polygonOffset): masa włosów bez prześwitów tła, miękka alfa tylko na brzegach (Gra B N10)
+  const tR = g4k && ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? teksturaRdzenia4k() : null;
+  if (tR) {
+    const mr = new THREE.MeshStandardMaterial({ color: kolor.clone().multiplyScalar(0.72), map: tR, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75, metalness: 0,
+      vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.08, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+    mr.name = "WlosyRdzen"; const r = new THREE.Mesh(geo, mr); r.name = "wlosyRdzen"; r.castShadow = false; r.receiveShadow = false; r.renderOrder = -1; r.userData.czesc = "WlosyKarty"; m.add(r);
+  }
   return m;
 }
 

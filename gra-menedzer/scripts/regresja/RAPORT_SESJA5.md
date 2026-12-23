@@ -271,3 +271,14 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
   (7–11 mm) łamał strażnika 164 (parada z ręką w górze: skóra barku wychodzi ponad rękaw) — zostaje obecny krój. Werdykt: RÓWNO.
 * **Barki:** odstęp 11 mm (mediana); kształt barku to bryła ciała (mięśnie naramienne typu „umięśniony”) — bez zmian w tym kroku.
 * Testy: tsc, parytet 20+150–169 (strażnik 164: 0 przebić), jakosc4k 46.
+
+### E2 POWRÓT 1 — (4) długie włosy: masa zamiast pojedynczych linii
+* **Rdzeń:** pod kartami długich fryzur 4K nieprzezroczysta warstwa z tej samej geometrii — tekstura z atlasu, alfa pasm rozmyta
+  (okno 15 px) i progowana: wnętrze każdej karty pełne, brzegi karty (zewnętrzne ~10–15 %) puste, gdzie miękka alfa kart zewnętrznych;
+  kolor ×0,72 (głąb włosów), polygonOffset (karty zewnętrzne na wierzchu). Zwykły materiał PBR (WebGL i WebGPU bez portu), LOD kart
+  przełącza też rdzeń, materiał zwalniany razem z kartami.
+* Skóra głowy 4K pod kartami: pełna farba włosów w linii włosów (tryb 1,25 dla fryzur z kart).
+* Pomiar (podgląd 5 fryzur): prześwity tła w obrysie fryzury 2,83 → 1,63 %, 2,30 → 1,38 %, 0,91 → 0,59 % (−30…40 %).
+* Zrzut `e2_wlosy_dlugie_rdzen_przed_po.jpg`. Testy: tsc, parytet 20+150–169, jakosc4k.
+* **Werdykt własny:** LEPIEJ niż poprzednio; wobec N10 nadal GORZEJ na brzegu (przerwy między kartami na obrysie, jasna
+  przerwa na przedziałku — była już przed zmianą). Następny krok: karty obrysu gęściej + domknięcie przedziałka w generatorze kart.

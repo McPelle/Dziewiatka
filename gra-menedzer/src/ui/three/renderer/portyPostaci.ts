@@ -364,6 +364,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   			pokrycie.assign( 1.0 );
 
   		} );
+  		If( uLinT.w.greaterThan( 1.2 ).and( uLinT.w.lessThan( 1.5 ) ), () => { pokrycie.assign( max( pokrycie, wl ) ); } ); // lustro GLSL: skóra 4K pod kartami
 
   		const siw = float( clamp( uSiwT.mul( add( 1.0, bok.mul( 0.9 ) ) ), 0.0, 1.0 ) ).toVar();
   		const kG = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.42, 0.41, 0.4 ), siw.mul( 0.9 ) ) ).toVar();
