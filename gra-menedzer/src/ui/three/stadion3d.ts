@@ -323,6 +323,8 @@ function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { cons
   return m; }
 /** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
 const U_NOC_WYS = { value: 0 };
+/** sesja 7: siła rozproszonego światła jupiterów na tłumie dolnych rzędów nocą (kalibracja: porownanie-klatek ↔ N4) */
+export const U_ROZBLASK = { value: 0.8 };
 function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
   const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m); // łańcuch (mipMozaikiKrzesel z trybuny3d)
   m.onBeforeCompile = (sh, r) => { prev(sh, r);
@@ -362,8 +364,8 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
     for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy"] as const) sh.uniforms[k] = U_KIB[k];
-    sh.uniforms.uLodS = lodS; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
+    sh.uniforms.uLodS = lodS; sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uRozbl = U_ROZBLASK; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // ruch z DNA kibica (wspólny z kibicem 3D: zasoby/kibic3d.ts) — siedzi / wstaje, skacze, kołysze się, doping, „och”, gwizdy
 ${GLSL_RUCH}
@@ -374,11 +376,14 @@ transformed.y = transformed.y * hK - (1.0 - hK) * 0.52 + skok;
 #ifdef USE_INSTANCING
 vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y) * 0.25);
+vYk = (modelMatrix * wpK).y;
 if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // blisko: kibic 3D (ten sam próg per kibic co w kibic3d.ts)
 #endif`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYk; uniform float uNocWys; uniform float uRozbl;\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+// sesja 7: nocą rozproszone światło jupiterów (odbite od murawy i band) na dolnych rzędach — wzorzec N4: jasne dolne rzędy, ciemna góra misy
+totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * (1.0 - smoothstep(3.0, 24.0, vYk));
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
 // UWAGA (three r170): we fragmencie kolor instancji to USE_COLOR — USE_INSTANCING_COLOR jest zdefiniowane tylko w wierzchołkach.

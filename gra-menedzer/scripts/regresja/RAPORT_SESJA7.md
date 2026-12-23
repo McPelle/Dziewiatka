@@ -290,3 +290,9 @@ Przyczyną nie były tekstury. Każde krzesełko to osobny model w losowym kolor
 - Średnia barwa trybun z kamery TV: dzień RGB 97/104/127 → 104/107/124, noc 29/34/52 → 32/36/54. Rozrzut jasności 50,8 → 49,5 (dzień) i 37,2 → 35,3 (noc).
 - Zrzut było/jest: `zrzuty_sesja7/trybuny_mipmapa_mozaiki_bylo_jest.jpg`. Pojemność 3D: 666/666 bez zmian.
 - `nocWysKrzesel` (stadion3d) łączy teraz poprzedni `onBeforeCompile` w łańcuch, zamiast go zastępować.
+
+## Nocny tłum: rozproszone światło jupiterów na dolnych rzędach (punkt 7, cz. 1)
+„Pusta trybuna nocą” na wcześniejszych zrzutach to ustawienie testowe `widzowie=0`. Z kibicami (domyślnie) trybuna jest pełna, a tłum rusza się w shaderze. Pomiar porownanie-klatek ↔ N4:6 pokazał, że nocny tłum jest za ciemny i płaski (jasn −26,6, p95 −83,5), a barwa się zgadza (H +4,2). Dodałem `U_ROZBLASK` (stadion3d, materiał sylwetek): rozproszone światło jupiterów, odbite od murawy i band, rozjaśnia dolne rzędy (3–24 m) tylko nocą (`U_NOC_WYS`). Górna część misy zostaje ciemna jak w N4.
+- Kalibracja ↔ N4:6 (pas trybun): rozbłask 0 → jasn −26,6 / p95 −83,5 / kontr −7,7; 0,45 → −21,9 / −77,2; 0,9 → −17,5 / −70,2 / −5,9 „=”. Wartość domyślna 0,8.
+- Reszta luki p95 to świecące oprawy jupiterów i wstęgi LED w kadrze N4. Oprawy na dachu mamy (`zrzuty_sesja7/noc_tlum_rozblask_szeroki.jpg`), wstęg LED nie dodaję (G7.9: brak źródła dla polskich obiektów).
+- Kibice 3D w bliskich rzędach (sesja 5) bez zmian. Koszt: jedna linia shadera, bez nowych tekstur.
