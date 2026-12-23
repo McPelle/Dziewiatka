@@ -5654,6 +5654,12 @@ async function sekcja199SedziowieSygnaly() {
   const a1 = I(przy(20.2, [sp]), "A1")!, a2 = I(przy(21.5, [sp]), "A1")!, s1 = I(przy(20.65, [sp]), "S")!, s2 = I(przy(21.5, [sp]), "S")!;
   ok(a1.gest?.klip === "asystentChoragiewka" && a1.gest.reka === "prawa" && a1.ruch.chod === "stoi" && a2.gest?.klip === "asystentSpalony" && a2.gest.spalony === "blizsza", "spalony (asystent związkowy): zatrzymuje się, chorągiewka w górę prawą ręką, po gwizdku wskazuje część boiska (bliższa)");
   ok(s1.gwizdek?.rodzaj === "krotki" && s2.gest?.klip === "sedziaPosredni", "sędzia gwiżdże po sygnale asystenta i pokazuje rzut wolny pośredni (ręka w górze)");
+  // pkt 38 — IFAB Przepis 13: ręka w górze do wykonania rzutu i dotknięcia piłki przez innego zawodnika (nie stałe 8 s)
+  { const kop = { t: 33, typ: "wolny", kto: d0[4].id, x: 25, z: 30 } as const, prz = { t: 35, typ: "przyjecie", kto: d0[8].id, x: 35, z: 28 } as const;
+    const przed = I(przy(31, [sp]), "S")!, poKop = I(przy(34, [sp, kop]), "S")!, poDot = I(przy(35.5, [sp, kop, prz]), "S")!;
+    const trw = (q: typeof przed) => q.gest?.klip === "sedziaPosredni" && q.gest.do > 31 + (q === przed ? 0 : 3);
+    ok(trw(przed) && poKop.gest?.klip === "sedziaPosredni" && poKop.gest.do > 34 && (poDot.gest?.klip !== "sedziaPosredni" || poDot.gest.do <= 35.31 + 1e-6),
+      "rzut wolny pośredni: ręka w górze do wykonania i dotknięcia piłki przez innego zawodnika, także po 8 s (IFAB Przepis 13)"); }
   const k1 = przy(20.5, [sp], zKl); 
   ok(!I(k1, "A1")?.gest && I(przy(20.35, [sp], zKl), "S")?.gwizdek != null, "asystent klubowy nie sygnalizuje spalonego — decyduje sam sędzia (Postanowienia PZPN art. 6 pkt 10)");
   ok(SG.stronaSpalonego(30, 1, 68) === "blizsza" && SG.stronaSpalonego(0, 1, 68) === "srodek" && SG.stronaSpalonego(-30, 1, 68) === "dalsza", "chorągiewka przy spalonym: bliższa / środek / dalsza część boiska (grafika IFAB 2a–2c)");
