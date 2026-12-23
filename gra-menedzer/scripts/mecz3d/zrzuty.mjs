@@ -17,7 +17,7 @@ const stub = { name: "stub", setup(b) {
 } };
 await esbuild.build({ entryPoints: [path.join(TU, "harness.tsx")], bundle: true, outfile: H + "/harness.js", format: "iife", plugins: [stub], nodePaths: [GRA + "/node_modules"],
   loader: { ".png": "file", ".webp": "file", ".jpg": "file", ".ttf": "file", ".glb": "file", ".mp3": "file", ".ogg": "file" }, assetNames: "a/[name]-[hash]",
-  define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: true, jsx: "automatic", charset: "utf8", logLevel: "error",
+  define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: !process.env.PROFIL, jsx: "automatic", charset: "utf8", logLevel: "error",
   resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
 fs.writeFileSync(H + "/index.html", '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#0b1622;overflow:hidden"><div id="root" style="position:absolute;inset:0"></div><script src="harness.js"></script></body></html>');
 if (fs.existsSync(GRA + "/public3d")) fs.cpSync(GRA + "/public3d", H + "/3d", { recursive: true });
@@ -62,13 +62,16 @@ if (process.argv.includes("--wydajnosc")) {
   const UA_SE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
   const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
   const wyniki = [];
-  for (const [nazwa, ua, vp, dpr, profil, dl] of [["iPhone 17 Pro Max", UA17, { width: 956, height: 440 }, 3, "iphone17promax", 1], ["iPhone SE 2 (A13, 3 GB)", UA_SE, { width: 667, height: 375 }, 2, "iphoneSlaby", 4], ["iPhone XR (A12, 3 GB)", UA_SE, { width: 896, height: 414 }, 2, "iphoneSlaby", 4], ["Android Mali-G52, 4 GB", UA_AND, { width: 800, height: 360 }, 2, "slaby", 4]]) {
+  for (const [nazwa, ua, vp, dpr, profil, dl] of [["iPhone 17 Pro Max", UA17, { width: 956, height: 440 }, 3, "iphone17promax", 1], ["iPhone SE 2 (A13, 3 GB)", UA_SE, { width: 667, height: 375 }, 2, "iphoneSlaby", 4], ["iPhone XR (A12, 3 GB)", UA_SE, { width: 896, height: 414 }, 2, "iphoneSlaby", 4], ["Android Mali-G52, 4 GB", UA_AND, { width: 800, height: 360 }, 2, "slaby", 4]].filter(([n]) => !process.env.TYLKO || n.includes(process.env.TYLKO))) {
     const c = await b.newContext({ viewport: vp, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }); const p = await c.newPage();
     await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push(Math.round(e.duration)); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
     const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: dl });
     await p.goto(URL0 + "#tempo=1&staly=1&profil=" + profil + (process.env.HASH ?? "")); await p.waitForFunction(() => !!window.__startSceny?.pierwszaKlatka, null, { timeout: 600000 });
     const start = await p.evaluate(() => ({ ...window.__startSceny })), dlugieStart = await p.evaluate(() => window.__dlugie.splice(0));
     await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(12000);
+    if (process.env.PROFIL) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); await p.waitForTimeout(6000); const { profile: pr } = await cdp.send("Profiler.stop");
+      const self = new Map(), byId = new Map(pr.nodes.map((n) => [n.id, n])); pr.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}:${n.callFrame.columnNumber}`; self.set(k, (self.get(k) || 0) + (pr.timeDeltas[i] || 0) / 1000); });
+      console.log(nazwa, "PROFIL 6 s (ms własne):", [...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${v.toFixed(0)} ${k}`).join(" | ")); }
     const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < 90) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
     kl.sort((a, b) => a - b); const med = kl[kl.length >> 1], p95 = kl[Math.floor(kl.length * 0.95)];
     const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, bufor: `${window.__rdzen.kamera ? document.querySelector("canvas")?.width + "×" + document.querySelector("canvas")?.height : ""}`, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));

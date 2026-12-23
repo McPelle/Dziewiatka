@@ -67,6 +67,7 @@ import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+  /** liczba zamrożonych statycznych poddrzew stadionu (macierze raz) */ zamrozone?: number;
   /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; materialy: number };
   /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
   obraz?: (u: { ekspozycja?: number; nasycenie?: number; jupitery?: number; otoczenie?: number; winieta?: number }) => { ekspozycja: number; nasycenie: number };
@@ -119,7 +120,8 @@ const EKSPOZYCJA = { dzien: 1.6, noc: 0.88 }, NASYCENIE = { dzien: 0.92, noc: 0.
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 /** Budżet kibiców 3D (osób, zasięg m) wg szczebla — propozycja sesji 5; 4K/wysoka: z profilu jakości stadionu. Słabe ~105 tys. trójkątów. */
-const KIBICE_3D: Record<string, { budzet: number; zasieg: number }> = { "średnia": { budzet: 250, zasieg: 30 }, niska: { budzet: 120, zasieg: 22 }, minimalna: { budzet: 120, zasieg: 22 } };
+// niska/minimalna (SE2/XR/Mali): bez kibiców 3D — pomiar CPU ×4: 120 osób/22 m podniosło klatkę z ~26 do 37–42 ms (< 30 kl./s)
+const KIBICE_3D: Record<string, { budzet: number; zasieg: number }> = { "średnia": { budzet: 250, zasieg: 30 } };
 const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45 }, WINIETA_DZIEN = 0.12;
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
@@ -209,6 +211,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // daleki tłum jak w transmisji (bez mozaiki prostokątów), nocą ciemna misa (N4) — mecz3d/tlumTV
       const misa = noc ? misaNocaTV(stad.grupa, NOC_TV.misa) : null; void misa;
       const tlum = tlumTV(stad.grupa, { dal: 1, jasnosc: noc ? NOC_TV.tlum : 1, ton: new THREE.Color(barwy[0]).lerp(new THREE.Color("#2b2e35"), 0.6) });
+      // statyczne poddrzewa stadionu (trybuny, dach, bandy, tablica): macierze liczone raz — bez przechodzenia tysięcy obiektów
+      // w updateMatrixWorld co klatkę (profil CPU ×4 na Mali: największy pojedynczy koszt JS klatki); flagi i detale żyją jak dotąd
+      stad.grupa.updateMatrixWorld(true);
+      let zamrozone = 0; { let zam = 0; stad.grupa.traverse((x) => { if (x !== stad.grupa && x.matrixWorldAutoUpdate && /^(trybun|dach(?!-rozsuwany)|bandy|tablica)/.test(x.name)) { x.matrixAutoUpdate = false; x.matrixWorldAutoUpdate = false; zam++; } });
+        zamrozone = zam; }
       faza("stadion"); await porcja(); if (anul) return;
       // siatki bramek jako tkanina (węzły + linki): worek po strzale, fala, powrót, wiatr, kontakt zawodników — ten sam przebieg
       // piłki z rdzenia → ten sam ruch siatki (powtórki); gęstość wg szczebla jakości, nigdy wyłączona
@@ -217,7 +224,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // wiatr dla siatek (tylko wygląd; lot piłki liczy rdzeń): lekka bryza, przy deszczu i śniegu porywistszy (MODEL)
       const wiatrSiatki: [number, number] = o.pogoda === "deszcz" || o.pogoda === "snieg" ? [4.5, 2.5] : [2.4, 1.3];
       const _pil = new THREE.Vector3(), _zaw: THREE.Vector3[] = [];
-      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy } }; const warNarz = { naw: nawierzchnia({}) };
+      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy }, zamrozone }; const warNarz = { naw: nawierzchnia({}) };
       // ostrość murawy i band w głębi kadru: filtrowanie anizotropowe (kamera TV patrzy pod małym kątem — bez tego murawa się rozmywa)
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
