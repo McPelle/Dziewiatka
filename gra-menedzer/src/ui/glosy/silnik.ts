@@ -154,7 +154,7 @@ function zapamietaj(k: string, f: Fraza[]) {
 const kluczWypowiedzi = (tekst: string, w: Wypowiedz) => `${w.model}|${w.skale.map((x) => x.toFixed(3)).join(",")}|${JSON.stringify(w.dsp)}|${JSON.stringify(w.wymowa)}|${tekst}`;
 
 /** Rozgrzanie: worker, runtime i oba modele w tle (kilka sekund), żeby pierwsza kwestia nie czekała. */
-export function rozgrzej(modele: ModelGlosu[] = ["darkman", "gosia"]) {
+export function rozgrzej(modele: ModelGlosu[] = ["darkman", "gosia", ...(manifestPobranych()?.pliki?.mc ? ["mc" as ModelGlosu] : [])]) {
   const m = manifestPobranych(); if (!m || !glosyAktywne()) return;
   zapewnijWorker(m); wyslij({ typ: "rozgrzej", modele });
 }
