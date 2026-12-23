@@ -130,7 +130,10 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   void s;
   const { dl, sz } = k;
   const nacisk = Math.max(0, ...R.map((r) => 1 - zakres((odl(r, x.p) - 1) / 4, 0, 1)));
-  const ryzyko = k.nastawienie === "autobus" ? 1.6 : k.nastawienie === "obronne" ? 1.3 : k.nastawienie === "ofensywne" ? 0.8 : 1;
+  // wynik i czas (kontekst „żywego” meczu): goniący w końcówce ryzykuje, prowadzący gra bezpiecznie i „trzyma” piłkę — MODEL wag
+  const sdX = m.druzyny[0].zawodnicy.some((z) => z.id === x.id) ? 0 : 1;
+  const roz = m.wynik ? m.wynik[sdX] - m.wynik[1 - sdX] : 0, kon = m.min >= 75 ? 1 + (Math.min(m.min, 95) - 75) / 20 : 0;
+  const ryzyko = (k.nastawienie === "autobus" ? 1.6 : k.nastawienie === "obronne" ? 1.3 : k.nastawienie === "ofensywne" ? 0.8 : 1) * (roz < 0 ? 1 - 0.15 * kon : roz > 0 ? 1 + 0.2 * kon : 1);
   // co daje rywalowi strata w tym miejscu: wartość jego posiadania × premia kontrataku (rywal przy odbiorze ma nas rozciągniętych — MODEL ×2)
   const strata = (p: V2) => wartosc([dl - p[0], sz - p[1]], dl, sz) * 2 * ryzyko;
   const opcje: AkcjaZPilka[] = [];
@@ -144,6 +147,10 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
     let best: V2 = x.p, bv = xg;
     for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i / 5) * Math.PI; const c: V2 = [Math.min(dl - 7, x.p[0] + Math.cos(a) * 5), zakres(x.p[1] + Math.sin(a) * 5, 2, sz - 2)]; const v = xgStrzalu(x.z, c, dl, sz, R) - Math.max(0, ...R.map((r) => 1 - zakres(odl(r, c) / 4, 0, 1))) * 0.05; if (v > bv) { bv = v; best = c; } }
     return { typ: "prowadzenie", cel: best, sila: 0.3, tor: "ziemia", p: bv, uzytecznosc: bv };
+  }
+  if (wm?.typ === "prowadzenie" && wm.cel) { // kolejka rdzenia: prowadzenie do wskazanego miejsca
+    const c = doDruzyny(wm.cel, m.druzyny.find((d) => d.zawodnicy.some((z) => z.id === x.id))?.kier ?? 1, dl, sz);
+    return { typ: "prowadzenie", cel: c, sila: 0.3, tor: "ziemia", p: 0.92, uzytecznosc: wartosc(c, dl, sz) };
   }
   if (wm?.typ === "podanie" && wm.doKogo) {
     const o = g.find((y) => y.id === wm.doKogo);
@@ -193,6 +200,8 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
     opcje.push({ typ: "drybling", cel: naprzod, sila: 0.4, tor: "ziemia", p: pd, uzytecznosc: pd * wartosc(naprzod, dl, sz) - (1 - pd) * (strata(x.p) + w0) + k.szum("dr") });
   } else opcje.push({ typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.92, uzytecznosc: 0.92 * wartosc(naprzod, dl, sz) - 0.08 * strata(x.p) + k.szum("pr") });
   // osłona: pod naciskiem od strony własnej bramki, bez dobrego podania
+  // prowadzący w końcówce przy chorągiewce rywala: osłona piłki przy narożniku (gra na czas w granicach przepisów)
+  if (roz > 0 && kon > 0 && x.p[0] > dl - 12 && Math.abs(x.p[1] - sz / 2) > sz / 2 - 10) opcje.push({ typ: "oslona", cel: [dl - 1.5, x.p[1] < sz / 2 ? 1.5 : sz - 1.5], sila: 0, tor: "ziemia", p: 0.6, uzytecznosc: w0 + 0.004 * kon + k.szum("oc") });
   if (nacisk > 0.6) opcje.push({ typ: "oslona", cel: [x.p[0] - 1, x.p[1]], sila: 0, tor: "ziemia", p: zakres(0.5 + (A(x.z, "sila") + A(x.z, "rown") - 100) / 120, 0.2, 0.85), uzytecznosc: w0 * 0.85 - 0.25 * strata(x.p) + k.szum("o") });
   // wybicie: we własnej tercji pod naciskiem — daleko i do boku
   if (x.p[0] < dl * 0.3 && nacisk > 0.5) opcje.push({ typ: "wybicie", cel: [x.p[0] + 45, x.p[1] < sz / 2 ? 6 : sz - 6], sila: 1, tor: "gora", p: 0.5, uzytecznosc: 0.5 * wartosc([x.p[0] + 45, 10], dl, sz) - 0.5 * strata([x.p[0] + 45, 10]) * 0.6 + k.szum("w") });
