@@ -191,6 +191,7 @@ Jedno źródło prawdy. Przed każdym etapem przeczytaj (git fetch origin claude
 Potrzebujesz zmiany w cudzym obszarze → minimalny hak opisany w commicie albo prośba do głównego wątku.
 
 ## 2. Stroje — zasady wspólne (dotyczą każdej postaci w każdym dziale)
+- ⛔ STRÓJ WEDŁUG DYSCYPLINY (gracz 23.12): PIŁKA PLAŻOWA — boso (bez butów, bez getrów, bez ochraniaczy goleni); dozwolone opaski/bandaże na stopach i kostkach (taping jak na nadgarstkach), okulary przeciwsłoneczne bramkarza wg przepisów. FUTSAL — buty halowe z płaską podeszwą (bez korków), getry i ochraniacze obowiązkowe (FIFA Futsal Laws, Przepis 4), numery jak w hali. Obie dyscypliny: dozwolona bielizna termoaktywna — krótkie i długie spodenki termoaktywne pod spodenkami, długi rękaw pod koszulką (kolor zgodny z przepisami). Nigdy korki na plaży ani na hali, nigdy getry na plaży. Źródło: FIFA Beach Soccer Laws 2024/25 (Przepis 4) i FIFA Futsal Laws 2025/26 (Przepis 4), z cytatem.
 - Strój zakłada się WYŁĄCZNIE funkcjami agenta 4K; żaden dział nie modeluje własnych spodenek/koszulek/getrów.
 - Bielizna termoaktywna (lajkry/spodenki pod spodem): NIGDY nie wystaje spod spodenek (decyzja gracza 22.12). Kolor zgodny z kolorem spodenek (IFAB Przepis 4). Pod koszulką: kolor rękawa (IFAB Przepis 4).
 - Kołnierz zawsze zapięty pod szyję, zero rozcięć i zero szpar między kołnierzem a koszulką (decyzja gracza 22.12).
