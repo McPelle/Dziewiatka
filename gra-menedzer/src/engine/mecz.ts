@@ -14,6 +14,7 @@ import { bonusRaportuRywala } from "./skauting";
 import { sedziaDoSymulacji, sedziaNaZywo } from "./generatorSedziow/obsada";
 import { bonusRol, wagaRoli } from "../data/role";
 import { losowanieKapitanow, warunkiLosowania, wpisLosowania } from "./kapitanowie";
+import { zbierzMinute } from "./statystykiMeczu/zbieranie";
 import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
@@ -422,6 +423,53 @@ export function zaliczWystep(z: Zawodnik, klubId: string) {
   if (z.klubId && z.klubId !== klubId) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; else { bazaKlubuPrzyWystepie(z, klubId); z.mecze++; } // statystyki klubowe (engine/statyKlubowe.ts)
   z.meczeKariera = (z.meczeKariera ?? 0) + 1;
 }
+/** Składniki siły drużyny poza siłą składu (silaSkladu): cechy, role i instrukcje (klub gracza), lider, zgranie, „wielkie mecze”,
+ *  motywacja z konferencji — jeden zestaw dla meczu symulowanego i na żywo (2.1.19: wcześniej na żywo ich nie było). Bez losowania. */
+export function skladnikiSily(s: StanGry, linia: string[], formacja: string, klubId: string, wielkiMecz: boolean) {
+  const bc = bonusCech(s, linia);
+  const rb0 = klubId === s.mojKlub ? bonusRol(s, linia) : { atak: 0, obrona: 0 }; // role taktyczne (tylko klub gracza)
+  const bi = klubId === s.mojKlub ? bonusInstrukcji(s, linia) : { atak: 0, obrona: 0 }; // instrukcje indywidualne
+  const rb = { atak: rb0.atak + bi.atak, obrona: rb0.obrona + bi.obrona };
+  const lid = liderNaBoisku(s, linia) ? 1.015 : 1; // kapitan/lider — spójność drużyny
+  const chem = klubId === s.mojKlub ? chemiaSkladu(s, klubId, linia, formacja) : 1; // zgranie (tylko klub gracza — AI neutralnie)
+  // „Zawodnik na wielkie mecze": w derbach/pucharze gracze z cechą bigmecz podkręcają drużynę (~0,4% każdy).
+  const big = wielkiMecz ? 1 + linia.reduce((n, id) => { const z = s.zawodnicy[id]; return n + (z?.cechy?.includes("bigmecz") ? 1 : 0) + (z ? (U(z, "wazne") - 50) / 100 : 0); }, 0) * 0.004 : 1; // + ukryte „ważne mecze”
+  const mot = klubId === s.mojKlub ? 1 + (s.motywacjaMeczu ?? 0) : 1; // konferencja przedmeczowa: nakręcona / zlekceważona drużyna
+  return { bc, rb, lid, chem, big, mot };
+}
+
+// Wykonawcy stałych fragmentów: klub gracza — wyznaczeni (jeśli na boisku), inaczej najlepszy wg umiejętności.
+const ocSFG = (z: Zawodnik, r: "karne" | "wolne" | "rozne") => wplywStylu(z).sfg + (r === "karne" ? U(z, "karne") * 0.7 + U(z, "opan") * 0.3 + (z.cechy?.includes("egzekutor") ? 6 : 0) : r === "wolne" ? U(z, "wolne") * 0.8 + U(z, "dyst") * 0.2 : U(z, "rozne") * 0.8 + U(z, "dosr") * 0.2); // 2.1.11: specjalista od SFG
+function wykSFG(s: StanGry, klubId: string, xi: Zawodnik[], r: "karne" | "wolne" | "rozne"): Zawodnik | undefined {
+  const w = klubId === s.mojKlub ? s.wykonawcy?.[r] : undefined;
+  const wz = w ? xi.find((z) => z.id === w) : undefined;
+  return wz ?? [...xi].filter((z) => z.poz !== "BR").sort((a, b) => ocSFG(b, r) - ocSFG(a, r))[0] ?? xi[0];
+}
+/** Wykonawcy karnych, wolnych i rożnych drużyny (klub gracza — wyznaczeni, jeśli grają). */
+export const wykonawcySFG = (s: StanGry, klubId: string, xi: Zawodnik[]) => ({ karne: wykSFG(s, klubId, xi, "karne"), wolne: wykSFG(s, klubId, xi, "wolne"), rozne: wykSFG(s, klubId, xi, "rozne") });
+/** Tydzień treningowy i przygotowanie pod rywala drużyny gracza (generatorTreningu/przygotowanie.ts; typowy tydzień ≈ 1). */
+export function treningMeczu(s: StanGry, t: import("./types").Trening | undefined, mojaStrona: "dom" | "gosc" | undefined): { atak: number; obrona: number } {
+  const przyg = mojaStrona ? przygotowanieMeczu(s) : undefined;
+  return { atak: (t === "atak" ? 1.07 : t === "stale" ? 1.05 : t === "zgranie" ? 1.03 : 1) * (przyg?.atak ?? 1), obrona: (t === "obrona" ? 0.93 : t === "zgranie" ? 0.97 : 1) * (przyg?.obrona ?? 1) };
+}
+/** Analityk i raport skauta o rywalu (każdy klub, względem standardu szczebla). */
+export const anBoostKlubu = (s: StanGry, k: string, r: string) => mnoznikAnalityka(s, k) * bonusRaportuRywala(s, k, r);
+/** Passa: zwycięska seria dodaje pewności, seria porażek odbiera (±5% maks.). */
+export const seriaKlubu = (s: StanGry, k: string) => 1 + Math.max(-0.05, Math.min(0.05, (s.kluby[k]?.seria ?? 0) * 0.012));
+/** Czynniki modelu meczu symulowanego poza siłą składów, taktyką i kontekstem (murawa, trening i przygotowanie gracza, analityk,
+ *  sztab, passa, stałe fragmenty, krycie) — te same wzory w meczu na żywo (2.1.19: wcześniej na żywo ich nie było). Bez losowania. */
+export function czynnikiModelu(s: StanGry, domId: string, goscId: string, xiD: Zawodnik[], xiG: Zawodnik[], o: { mojaStrona?: "dom" | "gosc"; mojTrening?: import("./types").Trening; glowkiD: number; glowkiG: number }): [number, number] {
+  const murH = hakMurawyMeczu(s, domId, goscId);
+  const { atak: mojAtak, obrona: mojaObrona } = treningMeczu(s, o.mojTrening, o.mojaStrona);
+  const domMoj = o.mojaStrona === "dom", goscMoj = o.mojaStrona === "gosc";
+  const uD = udzialyGoli(s, { klubId: domId, xi: xiD }, { klubId: goscId, xi: xiG }, wykonawcySFG(s, domId, xiD), o.glowkiD);
+  const uG = udzialyGoli(s, { klubId: goscId, xi: xiG }, { klubId: domId, xi: xiD }, wykonawcySFG(s, goscId, xiG), o.glowkiG);
+  const kryj = domMoj ? kryjNajEfekt(s, xiD, xiG) : goscMoj ? kryjNajEfekt(s, xiG, xiD) : { rywalAtak: 1, mojAtak: 1 };
+  const kryjD = domMoj ? kryj.mojAtak : goscMoj ? kryj.rywalAtak : 1, kryjG = goscMoj ? kryj.mojAtak : domMoj ? kryj.rywalAtak : 1;
+  return [murH.gole * murH.atut * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoostKlubu(s, domId, goscId) * mnoznikObronySztabu(s, goscId) * seriaKlubu(s, domId) * uD.razem * kryjD,
+    murH.gole * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoostKlubu(s, goscId, domId) * mnoznikObronySztabu(s, domId) * seriaKlubu(s, goscId) * uG.razem * kryjG];
+}
+
 /** Gol (i asysta/czyste konto) tylko do tabeli zespołu, w którym zawodnik naprawdę zagrał. */
 const wInnymZespole = (z: Zawodnik, klubId: string) => !!z.klubId && z.klubId !== klubId;
 function hashTekst(t: string): number { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -460,10 +508,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     sedziaSur = los(0.6 - jitter, 1.4 + jitter);
   }
   const sedziaMn = sedziaSur * (varMecz ? 0.92 : 1); // VAR = mniej pomyłkowych czerwonych
-  const t = opcje?.mojTrening;
-  const przyg = opcje?.mojaStrona ? przygotowanieMeczu(s) : undefined; // tydzień treningowy: przećwiczone SFG, przygotowanie pod rywala, świeżość XI (generatorTreningu/przygotowanie.ts; typowy tydzień ≈ 1)
-  const mojAtak = (t === "atak" ? 1.07 : t === "stale" ? 1.05 : t === "zgranie" ? 1.03 : 1) * (przyg?.atak ?? 1);
-  const mojaObrona = (t === "obrona" ? 0.93 : t === "zgranie" ? 0.97 : 1) * (przyg?.obrona ?? 1);
+  const { atak: mojAtak, obrona: mojaObrona } = treningMeczu(s, opcje?.mojTrening, opcje?.mojaStrona); // engine/mecz.treningMeczu — ten sam wzór na żywo
   const domMoj = opcje?.mojaStrona === "dom", goscMoj = opcje?.mojaStrona === "gosc";
   // Taktyka (instrukcje zespołowe drużyny gracza; AI — neutralnie). Liczona dla wyjściowej XI.
   const xiZ = (sk: string[]) => sk.map((id) => s.zawodnicy[id]).filter(Boolean);
@@ -671,15 +716,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const reczne = klubId === s.mojKlub && !!s.taktyka.reczneSloty;
     const xi = silaSkladu(s, sklad, formacja, reczne);
     const fin = silaSkladu(s, linia, formacja, reczne);
-    const bc = bonusCech(s, linia);
-    const rb0 = klubId === s.mojKlub ? bonusRol(s, linia) : { atak: 0, obrona: 0 }; // role taktyczne (tylko klub gracza)
-    const bi = klubId === s.mojKlub ? bonusInstrukcji(s, linia) : { atak: 0, obrona: 0 }; // instrukcje indywidualne
-    const rb = { atak: rb0.atak + bi.atak, obrona: rb0.obrona + bi.obrona };
-    const lid = liderNaBoisku(s, linia) ? 1.015 : 1; // kapitan/lider — spójność drużyny
-    const chem = klubId === s.mojKlub ? chemiaSkladu(s, klubId, linia, formacja) : 1; // zgranie (tylko klub gracza — AI neutralnie)
-    // „Zawodnik na wielkie mecze": w derbach/pucharze gracze z cechą bigmecz podkręcają drużynę (~0,4% każdy).
-    const big = wielkiMecz ? 1 + linia.reduce((n, id) => { const z = s.zawodnicy[id]; return n + (z?.cechy?.includes("bigmecz") ? 1 : 0) + (z ? (U(z, "wazne") - 50) / 100 : 0); }, 0) * 0.004 : 1; // + ukryte „ważne mecze”
-    const mot = klubId === s.mojKlub ? 1 + (s.motywacjaMeczu ?? 0) : 1; // konferencja przedmeczowa: nakręcona / zlekceważona drużyna
+    const { bc, rb, lid, chem, big, mot } = skladnikiSily(s, linia, formacja, klubId, wielkiMecz); // engine/mecz.skladnikiSily — te same składniki na żywo
     return { atak: (xi.atak * 0.7 + fin.atak * 0.3 + bc.atak + rb.atak) * lid * chem * big * mot, obrona: (xi.obrona * 0.7 + fin.obrona * 0.3 + bc.obrona + rb.obrona) * lid * chem * big * mot };
   };
   const sd = sila(dom.sklad, pD.linia, dom.formacja, dom.klubId);
@@ -687,23 +724,15 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
 
   // Sztab: analityk podnosi skuteczność, trener bramkarzy/analityk zmniejszają straty — każdy klub, względem standardu szczebla.
   // engine/rownowaga: sztab KAŻDEGO klubu względem standardu szczebla (wcześniej tylko gracz — darmowa przewaga bez decyzji).
-  const anBoost = (k: string, r: string) => mnoznikAnalityka(s, k) * bonusRaportuRywala(s, k, r);
+  const anBoost = (k: string, r: string) => anBoostKlubu(s, k, r);
   const obrSzt = (k: string) => mnoznikObronySztabu(s, k);
   // Passa: zwycięska seria dodaje pewności, seria porażek odbiera (±5% maks.).
-  const seriaMod = (k: string) => 1 + Math.max(-0.05, Math.min(0.05, (s.kluby[k]?.seria ?? 0) * 0.012));
+  const seriaMod = (k: string) => seriaKlubu(s, k);
   // ——— Oczekiwane gole: siła składów × nastawienie × taktyka (instrukcje, kształt formacji) × stałe fragmenty ———
   const efD = efekt(dom.klubId), efG = efekt(gosc.klubId);
   const kD = starcieKsztaltow(dom.formacja, gosc.formacja), kG = starcieKsztaltow(gosc.formacja, dom.formacja);
   const xiDz = xiZ(pD.linia), xiGz = xiZ(pG.linia);
-  // Wykonawcy stałych fragmentów: klub gracza — wyznaczeni (jeśli na boisku), inaczej najlepszy wg umiejętności.
-  const ocSFG = (z: Zawodnik, r: "karne" | "wolne" | "rozne") => wplywStylu(z).sfg + (r === "karne" ? U(z, "karne") * 0.7 + U(z, "opan") * 0.3 + (z.cechy?.includes("egzekutor") ? 6 : 0) : r === "wolne" ? U(z, "wolne") * 0.8 + U(z, "dyst") * 0.2 : U(z, "rozne") * 0.8 + U(z, "dosr") * 0.2); // 2.1.11: specjalista od SFG
-  const wykSFG = (klubId: string, xi: Zawodnik[], r: "karne" | "wolne" | "rozne"): Zawodnik | undefined => {
-    const w = klubId === s.mojKlub ? s.wykonawcy?.[r] : undefined;
-    const wz = w ? xi.find((z) => z.id === w) : undefined;
-    return wz ?? [...xi].filter((z) => z.poz !== "BR").sort((a, b) => ocSFG(b, r) - ocSFG(a, r))[0] ?? xi[0];
-  };
-  const wykD = { karne: wykSFG(dom.klubId, xiDz, "karne"), wolne: wykSFG(dom.klubId, xiDz, "wolne"), rozne: wykSFG(dom.klubId, xiDz, "rozne") };
-  const wykG = { karne: wykSFG(gosc.klubId, xiGz, "karne"), wolne: wykSFG(gosc.klubId, xiGz, "wolne"), rozne: wykSFG(gosc.klubId, xiGz, "rozne") };
+  const wykD = wykonawcySFG(s, dom.klubId, xiDz), wykG = wykonawcySFG(s, gosc.klubId, xiGz); // engine/mecz.wykonawcySFG — ten sam wybór na żywo
   const uD = udzialyGoli(s, { klubId: dom.klubId, xi: xiDz }, { klubId: gosc.klubId, xi: xiGz }, wykD, efD.glowki * kD.glowki);
   const uG = udzialyGoli(s, { klubId: gosc.klubId, xi: xiGz }, { klubId: dom.klubId, xi: xiDz }, wykG, efG.glowki * kG.glowki);
   // Krycie indywidualne najgroźniejszego rywala (drużyna gracza, pełne opcje taktyczne).
@@ -783,7 +812,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       }
       const min = g.min;
       zs = naBoiskuW(min); // strzelec, asystent i wykonawca SFG — tylko spośród grających w tej minucie
-      const wyk = (r: "karne" | "wolne" | "rozne") => { const w = (d.klubId === dom.klubId ? wykD : wykG)[r]; return (w && zs.includes(w) ? w : wykSFG(d.klubId, zs, r)) ?? zs[0]; };
+      const wyk = (r: "karne" | "wolne" | "rozne") => { const w = (d.klubId === dom.klubId ? wykD : wykG)[r]; return (w && zs.includes(w) ? w : wykSFG(s, d.klubId, zs, r)) ?? zs[0]; };
       const karny = g.typ === "karny", wolny = g.typ === "wolny", rozny = g.typ === "rozny";
       // z gry: dośrodkowanie/główka, strzał z dystansu albo akcja w polu karnym
       const rodz = rozny ? "glowa" : karny || wolny ? "sfg" : (() => { const r = Math.random(); const pg = 0.12 * ef.glowki, pd = 0.16 * ef.dystans; return r < pg ? "glowa" : r < pg + pd ? "dystans" : "pole"; })();
@@ -1127,6 +1156,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     obronione: st.obrony ?? [Math.max(0, st.celne[1] - m.gg), Math.max(0, st.celne[0] - m.gd)],
   };
   for (const f of sluchaczeMeczu) f({ dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, naBoisku: { [m.dom.klubId]: new Set(m.dom.zagrali), [m.gosc.klubId]: new Set(m.gosc.zagrali) }, s }); // minuty (rezerwyKlubu)
+  try { zbierzMinute(m); } catch { /* domknięcie statystyk zawodników (strzały po ostatniej minucie) */ }
   statystykiMeczuNaZywo(s, m, zdarzenia, asyM); // statystyki ligowe: minuty z dziennika zmian (engine/statystykiLigowe)
   return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])] };
 }

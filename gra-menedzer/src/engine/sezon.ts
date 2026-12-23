@@ -107,7 +107,7 @@ import { sztabWCzasieNowySezon } from "./generatorSztabu/rozwojSztabu"; // P5 (p
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { ludzieNowySezon, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
 import { jestKlubemCzekajacegoCzlowieka, taktykaCzlowieka } from "./hotseat/stan"; // gra wieloosobowa: taktyka czekających menedżerów
-import { meczTlaModelemNaZywo } from "./silnikSymulacja/hakTla"; // hak bez zależności (implementację rejestruje silnikSymulacja/index)
+import { meczGraczaModelemNaZywo, meczTlaModelemNaZywo } from "./silnikSymulacja/hakTla"; // hak bez zależności (implementację rejestruje silnikSymulacja/index)
 import { przerwanieMeczu } from "./modelWyniku"; // mecz przerwany z winy drużyny → weryfikacja PZPN (walkower / wynik z boiska)
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
 import { rozliczSezonSedziow } from "./generatorSedziow/cykl";
@@ -1353,7 +1353,9 @@ export function zagrajKolejke(s: StanGry) {
       if (moj) { uzgodnij(s, "kosztyMeczowe", "mecz-przed"); // księga (1.4.2): wcześniejsze mecze kolejki (koszty meczowe klubów ligi — jak „mecze-kolejki”)
          const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); uzgodnij(s, "wyjazdy", "bus"); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const dD = druz(dom, gosc), dG = druz(gosc, dom); // mecze tła: model meczu na żywo (engine/silnikSymulacja — ustawienie „silnik tła”), inaczej szybki model kolejki
-      const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
+      // 2.1.19 (zgłoszenie sesji 2 P45/P47): mecz gracza nieoglądany na żywo — modelem meczu na żywo w tle (asystent robi zmiany,
+      // trening, przygotowanie, motywacja i taktyka jak w meczu symulowanym; rozkład wyników wyrównany: kalibracja.asystentNaZywo)
+      const w = (moj ? (live ? null : meczGraczaModelemNaZywo(s, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa })) : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
       if (!moj) { const prz = przerwanieMeczu(liga.poziom, w.gd, w.gg); if (prz) { w.gd = prz.gd; w.gg = prz.gg; w.walkower = true; } } // rzadko: mecz przerwany (modelWyniku)
       if (liga === mojaL) zapiszWidzow(s, dom, gosc, widzowie); // statystyki ligowe: frekwencja ligi gracza (engine/statystykiLigowe)
       poMeczuAI(s, dom, dD.sklad, w.gd, w.gg); poMeczuAI(s, gosc, dG.sklad, w.gg, w.gd); // engine/rownowaga: morale i forma klubów AI jak u gracza (klub gracza — po_meczu/tydzien)

@@ -26,15 +26,14 @@ const PRZETWORZONE = new WeakSet<PunktAkcji[]>();
 
 /** Koniec kroku minuty: dolicza tor tej minuty (albo tor ostatniej minuty połowy). */
 export function zbierzMinute(m: MeczLive) {
-  const sek = m.sekwencjaKonca?.sek ?? m.sekwencja;
-  if (!sek || PRZETWORZONE.has(sek)) return;
-  PRZETWORZONE.add(sek);
+  const sek = m.sekwencjaKonca?.sek ?? m.sekwencja ?? [];
   const S = stanStatyZawodnikow(m);
+  const nowyTor = !PRZETWORZONE.has(sek); PRZETWORZONE.add(sek); // tor tej minuty liczony raz; strzały — zawsze wszystkie nowe
   const D = new Set([...m.dom.zagrali, ...m.dom.naBoisku]), G = new Set([...m.gosc.zagrali, ...m.gosc.naBoisku]);
   const strona = (id?: string): number => (!id ? -1 : D.has(id) ? 0 : G.has(id) ? 1 : -1);
   const zaw = (id: string) => (S.zaw[id] ??= new Array(DL_PZ).fill(0));
   const strzalSek = sek.findIndex((p) => !!p.zdarzenie && STRZAL.has(p.zdarzenie));
-  for (let i = 0; i < sek.length; i++) {
+  if (nowyTor) for (let i = 0; i < sek.length; i++) {
     const p = sek[i], sp = strona(p.nosnik);
     if (p.zdarzenie === "faul" && sp >= 0 && p.nosnik) zaw(p.nosnik)[PZ.pojW]++;
     if (i === 0) continue;
@@ -59,8 +58,8 @@ export function zbierzMinute(m: MeczLive) {
   const celnyTor = sek.some((p) => p.zdarzenie === "gol" || p.zdarzenie === "obrona");
   for (let k = S.nStrz; k < n; k++) {
     const st = m.staty.strzaly[k]; const sd = st.strona === "dom" ? 0 : 1;
-    let j = st.kto ? sek.findIndex((p) => p.nosnik === st.kto) : -1;
-    if (j < 0 && !st.kto) for (let q = koniec; q >= 0; q--) if (strona(sek[q]?.nosnik) === sd) { j = q; break; }
+    let j = !nowyTor ? -1 : st.kto ? sek.findIndex((p) => p.nosnik === st.kto) : -1;
+    if (j < 0 && !st.kto && nowyTor) for (let q = koniec; q >= 0; q--) if (strona(sek[q]?.nosnik) === sd) { j = q; break; }
     const kto = st.kto ?? (j >= 0 ? sek[j].nosnik : undefined); if (!kto) continue;
     const l = zaw(kto); l[PZ.strzaly]++; l[PZ.xg100] += Math.round(st.xg * 100);
     if (st.celny ?? (st.gol || (celnyTor && k === n - 1))) l[PZ.celne]++;

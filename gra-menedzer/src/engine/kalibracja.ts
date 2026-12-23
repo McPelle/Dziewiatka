@@ -45,6 +45,9 @@ export interface KalibracjaSilnika {
     /** Waga wyboru zawodnika JUŻ z żółtą kartką do kolejnego faulu z kartką (gra ostrożniej) — wcześniej 1. */
     ostroznoscPoZoltej: number;
   };
+  /** Mecz symulowany drużyny gracza liczony modelem na żywo w tle (asystent): mnożnik goli drużyny gracza i rywala —
+   *  wyrównanie do rozkładu meczu symulowanego (pomiar 2.1.19: 3 × ~940 meczów, szczeble 1, 4, 7). */
+  asystentNaZywo: { swoje: number; rywal: number };
   urazy: {
     /** Szansa urazu meczowego na drużynę na mecz (przed mnożnikami boiska/pogody/sztabu) — wcześniej 0.09. UEFA ECIS:
      *  ~0,4–0,5 urazu (time-loss) na drużynę na mecz, z czego ~60% trwa > 3 dni; gra modeluje tylko te poważniejsze. */
@@ -114,6 +117,9 @@ export const KALIBRACJA: KalibracjaSilnika = {
     czerwonaNaMinute: 0.0003,
     ostroznoscPoZoltej: 0.15, // 2.1.19: mniej drugich żółtych (było 0,25 → ~0,28 drugich żółtych na mecz Ekstraklasy)
   },
+  // MODEL (2.1.19): mecz gracza w tle modelem na żywo strzelał +0,19…+0,33 gola i tracił −0,02…−0,15 względem meczu symulowanego
+  // (taktyka gracza działa w akcjach meczu na żywo i w mnożnikach) — wyrównanie do rozkładu meczu symulowanego.
+  asystentNaZywo: { swoje: 0.845, rywal: 1.06 },
   urazy: {
     meczBaza: 0.18,
     naZywoNaMinute: 0.0016,

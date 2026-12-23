@@ -2453,8 +2453,8 @@ async function sekcja2111Rytualy() {
     s.mojKlub = moj0; s.taktyka = tak0;
     return { gole, asy, fauleRyw };
   };
-  const lL = live("lis", 80), lR = live("rozgrywajacy", 80);
-  ok(lL.gole > lR.gole && lR.asy > lL.asy, `mecz na żywo (ta sama funkcja wplywStylu): lis ${lL.gole} goli / ${lL.asy} asyst, rozgrywający ${lR.gole} / ${lR.asy} (80 meczów)`);
+  const lL = live("lis", 200), lR = live("rozgrywajacy", 200);
+  ok(lL.gole > lR.gole && lR.asy > lL.asy, `mecz na żywo (ta sama funkcja wplywStylu): lis ${lL.gole} goli / ${lL.asy} asyst, rozgrywający ${lR.gole} / ${lR.asy} (200 meczów)`);
   const fD = live("lis", 60, "drybler"), fK = live("lis", 60, "klasyczny");
   ok(fD.fauleRyw > fK.fauleRyw, `drybler wymusza faule: rywal fauluje drużynę dryblerów ${fD.fauleRyw}× vs klasyczną ${fK.fauleRyw}× (60 meczów na żywo)`);
   // E) rytuał: opanowanie w obu silnikach, relacja z tunelu, raport dnia
@@ -3535,6 +3535,23 @@ async function sekcja100HalaSesja3() {
     ok(zgStrz === N && zgCel === N && pod > 0 && cel > 50 && cel < 98 && klu > 0 && prz > 0 && tloPod > 0,
       `statystyki zawodników — strzały zawodników = strzały drużyn ${zgStrz}/${N}, celne ${zgCel}/${N}; podania ${Math.round(pod / nL)}/mecz (celność ${cel}%), kluczowe, przechwyty, mecz tła z tym samym zbieraniem`);
     ok(sezon === nL, `statystyki zawodników w statystykach sezonu (LZ: podania, minuty modelu na żywo) ${sezon}/${nL}`); }
+  { // 2.1.19 (zgłoszenie sesji 2 P45/P47): mecz symulowany drużyny gracza modelem na żywo w tle — asystent robi zmiany, rozkład wyników
+    // jak w meczu symulowanym (kalibracja.asystentNaZywo; pomiar 3 × ~940 meczów), statystyki zawodników powstają także bez oglądania
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const ME = await import("../../src/engine/mecz"), HT = await import("../../src/engine/silnikSymulacja"), LT = await import("../../src/engine/statystykiLigowe/typy");
+    ustawZiarno(4747); const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = s0.ligi[3]; const N = 300;
+    const A = [0, 0], B = [0, 0]; let zmiany = 0, staty = 0;
+    for (let i = 0; i < N; i++) { const moj = L.kluby[i % L.kluby.length], ryw = L.kluby[(i + 1 + Math.floor(i / L.kluby.length)) % L.kluby.length]; if (moj === ryw) continue;
+      const dom = i % 2 === 0, [d, g] = dom ? [moj, ryw] : [ryw, moj]; const sA = JSON.parse(JSON.stringify(s0)); sA.mojKlub = moj; const sB = JSON.parse(JSON.stringify(sA));
+      const dr = (s: any, k: string) => ({ klubId: k, sklad: ME.autoSklad(s, k, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
+      ustawZiarno(6000 + i); const wa = cisza(() => ME.zagrajMecz(sA, dr(sA, d), dr(sA, g), true, { domAtut: 1.1, mojaStrona: dom ? "dom" : "gosc" }));
+      ustawZiarno(6000 + i); const wb = cisza(() => HT.meczGraczaModelemNaZywo(sB, dr(sB, d), dr(sB, g), { domAtut: 1.1 }))!;
+      A[0] += dom ? wa.gd : wa.gg; A[1] += dom ? wa.gg : wa.gd; B[0] += dom ? wb.gd : wb.gg; B[1] += dom ? wb.gg : wb.gd;
+      if ((wb.zdarzenia ?? []).some((z: any) => z.typ === "zmiana" && z.klubId === moj)) zmiany++;
+      if (Object.values(sB.zawodnicy).some((z: any) => z.klubId === moj && (Object.values(z.stL?.r ?? {})[0] as number[] | undefined)?.[LT.LZ.podania] > 0)) staty++; }
+    const f = (x: number) => (x / N).toFixed(2);
+    ok(Math.abs(A[0] - B[0]) / N < 0.25 && Math.abs(A[1] - B[1]) / N < 0.25 && zmiany > 0.6 * N && staty > 0.9 * N,
+      `mecz gracza w tle modelem na żywo (III liga, ${N} meczów): strzelone ${f(A[0])} sym. / ${f(B[0])} na żywo, stracone ${f(A[1])} / ${f(B[1])}; zmiany asystenta ${zmiany}/${N}; statystyki zawodników ${staty}/${N}`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

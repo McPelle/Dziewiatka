@@ -695,3 +695,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** liczby podań niższe niż w realnych statystykach — w UI pokazywać jako podania w akcjach; mecz symulowany (model szybki) nadal bez liczników — punkt G3.23 (mecz gracza modelem na żywo)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.23 — mecz symulowany drużyny gracza modelem na żywo w tle (zgłoszenie sesji 2 P45/P47)
+- **Zrobione:** sezon.ts: mecz gracza bez transmisji → silnikSymulacja.meczGraczaModelemNaZywo (tryb tła + m.asystent: zmiany jak trener AI, taktyka z planów gracza); mecz.ts: skladnikiSily, czynnikiModelu, treningMeczu, wykonawcySFG, anBoostKlubu, seriaKlubu — mecz symulowany bit w bit bez zmian (hash 300 meczów z ziarnem), mecz na żywo korzysta z tych samych funkcji; kalibracja.asystentNaZywo; statystykiMeczu: strzały liczone zawsze (także po ostatniej minucie)
+- **Źródło:** zgłoszenie sesji 2 (P45/P47); pomiar własny 3 × ~940 meczów (szczeble 1, 4, 7)
+- **Model gry:** MODEL: kalibracja.asystentNaZywo {swoje 0,845, rywal 1,06} — bez niej mecz gracza w tle strzelał +0,19…+0,33 gola i tracił −0,02…−0,15; po niej różnica ≤ 0,07 gola, W/R/P ≤ 3 pp
+- **Ryzyka:** oglądany mecz na żywo gracza nadal korzystniejszy od symulowanego o ok. +0,25 gola (taktyka gracza działa w akcjach i w mnożnikach) — decyzja sesji głównej; sekcja 56: próba testu stylu zwiększona do 200 meczów (różnica 80 meczów na poziomie szumu)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
