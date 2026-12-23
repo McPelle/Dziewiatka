@@ -24,6 +24,7 @@ import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
+import { scalStatyczne } from "./scalanieSiatek";
 import { meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
@@ -75,6 +76,7 @@ export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
   /** diagnostyka: ostatnia cieszynka strzelca (klip studia, czy gest się ustawił) */ cieszynka?: Record<string, unknown>;
   /** liczba zamrożonych statycznych poddrzew stadionu (macierze raz) */ zamrozone?: number;
+  /** słaby szczebel: siatki statyczne przed → po scaleniu */ scalone?: [number, number];
   /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; materialy: number };
   /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
   obraz?: (u: { ekspozycja?: number; nasycenie?: number; jupitery?: number; otoczenie?: number; winieta?: number }) => { ekspozycja: number; nasycenie: number };
@@ -239,8 +241,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // statyczne poddrzewa stadionu (trybuny, dach, bandy, tablica): macierze liczone raz — bez przechodzenia tysięcy obiektów
       // w updateMatrixWorld co klatkę (profil CPU ×4 na Mali: największy pojedynczy koszt JS klatki); flagi i detale żyją jak dotąd
       stad.grupa.updateMatrixWorld(true);
+      let narzScalone: [number, number] = [0, 0];
       let zamrozone = 0; { let zam = 0; stad.grupa.traverse((x) => { if (x !== stad.grupa && x.matrixWorldAutoUpdate && /^(trybun|dach(?!-rozsuwany)|bandy|tablica)/.test(x.name)) { x.matrixAutoUpdate = false; x.matrixWorldAutoUpdate = false; zam++; } });
         zamrozone = zam; }
+      // słaby szczebel: statyczne siatki trybun, dachu, band i otoczenia scalone wg materiału (mniej wywołań rysowania, ten sam wygląd)
+      if (nisko) { let p0 = 0, p1 = 0; for (const ch of [...stad.grupa.children]) if (/^(trybun|dach(?!-rozsuwany)|bandy|otoczenie|detale-stadionu)/.test(ch.name)) { const [a, b] = scalStatyczne(ch); p0 += a; p1 += b; } narzScalone = [p0, p1]; }
       faza("stadion"); await porcja(); if (anul) return;
       // siatki bramek jako tkanina (węzły + linki): worek po strzale, fala, powrót, wiatr, kontakt zawodników — ten sam przebieg
       // piłki z rdzenia → ten sam ruch siatki (powtórki); gęstość wg szczebla jakości, nigdy wyłączona
@@ -249,7 +254,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // wiatr dla siatek (tylko wygląd; lot piłki liczy rdzeń): lekka bryza, przy deszczu i śniegu porywistszy (MODEL)
       const wiatrSiatki: [number, number] = o.pogoda === "deszcz" || o.pogoda === "snieg" ? [4.5, 2.5] : [2.4, 1.3];
       const _pil = new THREE.Vector3(), _zaw: THREE.Vector3[] = [];
-      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy }, zamrozone }; const warNarz = { naw: nawierzchnia({}) };
+      const narz: NarzedziaSceny = { pora: `${pm.pora}${noc ? "/noc" : ""}${wieczor ? "/wieczor" : ""}/wymus:${String(o.noc)}`, siatki: siatki.length, samaPilka: false, t: 0, kamera: null, tlum: { ...tlum.uniformy, materialy: tlum.materialy }, zamrozone, scalone: narzScalone }; const warNarz = { naw: nawierzchnia({}) };
       // ostrość murawy i band w głębi kadru: filtrowanie anizotropowe (kamera TV patrzy pod małym kątem — bez tego murawa się rozmywa)
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });

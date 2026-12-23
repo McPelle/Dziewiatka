@@ -118,7 +118,7 @@ if (process.argv.includes("--wywolania")) {
   const w = await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const licz = {};
     sc.traverseVisible((x) => { if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite)) return; const sciezka = []; let q = x; while (q && q !== sc) { sciezka.unshift(q.name || q.type); q = q.parent; }
       const k = sciezka.slice(0, 2).join("/"); licz[k] = (licz[k] ?? 0) + 1; }); return Object.entries(licz).sort((a, b) => b[1] - a[1]); });
-  console.log(JSON.stringify(w)); await c.close(); await b.close(); srv.close(); process.exit(0);
+  console.log(JSON.stringify(w)); console.log("scalone (przed → po):", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.scalone))); await zapisz(p, "niska_W1"); await c.close(); await b.close(); srv.close(); process.exit(0);
 }
 // --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
 if (process.argv.includes("--noc-blisko")) {

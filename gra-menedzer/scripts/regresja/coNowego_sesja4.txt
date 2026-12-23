@@ -31,3 +31,4 @@ Mecz nocą: zawodnicy i linie już nie świecą poświatą, a murawa w świetle 
 Na słabszych telefonach murawa używa lżejszego materiału, a deszcz i śnieg idą za porą meczu.
 Przy rzucie rożnym na murawie widać miejsce, w które poleci dośrodkowanie; posiadanie piłki w 3D trzyma się wyniku silnika.
 W śnieżny dzień boisko jest odśnieżone (śnieg tylko wokół), a zawodnikom i sędziom w mrozie leci para z ust.
+Na słabszych telefonach stadion rysuje się mniejszą liczbą wywołań (scalone statyczne elementy), przy tym samym wyglądzie.
