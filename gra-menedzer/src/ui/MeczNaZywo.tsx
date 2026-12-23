@@ -44,7 +44,7 @@ import { reakcjaKlubu } from "../engine/zadyma";
 import { planOpraw } from "../engine/oprawy";
 import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
-import { MenuPauzy } from "./mecz/MenuPauzy"; // 2.1.22
+import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
@@ -621,6 +621,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           ) : null}
           </>)}
         </ScrollView>
+        {!m.koniec ? <WstepnePortrety s={s} ids={[...(m.moja === "gosc" ? m.gosc : m.dom).naBoisku, ...(m.moja === "gosc" ? m.gosc : m.dom).lawka]} /> : null /* 2.1.22: portrety do menu pauzy */}
         {menuPauzy && !m.koniec ? <MenuPauzy s={s} m={m} decyduje={!trenerAI} odswiez={odswiez} onWznow={() => { setMenuPauzy(false); graj(ostatniaPr || 1); }} /> : null}
       </View>
     </Modal>

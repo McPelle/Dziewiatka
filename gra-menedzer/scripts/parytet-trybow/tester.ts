@@ -4301,6 +4301,13 @@ async function sekcja235MagazynPauza() {
   ok(/<MenuPauzy s=\{s\} m=\{m\} decyduje=\{!trenerAI\}/.test(mz) && /accessibilityLabel="Menu pauzy"/.test(mz), "mecz na żywo: przycisk ☰ otwiera menu pauzy, „Wznów” gra dalej");
   ok(!/Komentatorzy|Mini mapa|Tor podania/.test(mp), "menu bez atrap: tylko działające ustawienia (HUD i sterowanie — z meczem granym)");
   ok(/siatkaFormacji\(s, moj\.formacja\)/.test(mp) && /przydzielSloty\(s, moj\.naBoisku, moj\.formacja\)/.test(mp) && /<BoiskoGrafika/.test(mp) && /<KartaBoisko/.test(mp), "skład w pauzie: wspólne boisko i karty, rozstawienie wg slotów formacji (jak „Ustaw skład”)");
+  // poprawki po 1. odrzuceniu (tło, portrety, układ)
+  const tw = czytaj("src/ui/Twarz.tsx");
+  ok(/backdropFilter: "blur\(/.test(mp) && /WebkitBackdropFilter/.test(mp) && /rgba\(5,9,18,0\.62\)/.test(mp) && !/backgroundColor: "#070b14"/.test(mp), "tło pauzy: zatrzymany mecz prześwituje przyciemniony i rozmyty (jedna warstwa CSS), bez pełnego panelu");
+  ok(/<WstepnePortrety s=\{s\} ids=/.test(mz) && /export function WstepnePortrety/.test(mp) && /<TwarzZawodnika key=\{id\}/.test(mp), "portrety składu i ławki pieczone od otwarcia meczu (ukryte TwarzZawodnika — ten sam klucz pamięci co karty)");
+  ok(/portretyGotowe = dnaXI\.every\(portretGotowy\)/.test(mp) && /Wczytuję portrety…/.test(mp) && /export const portretGotowy/.test(tw) && /zglosPortretGotowy\(dna\)/.test(tw), "skład w pauzie pokazuje karty dopiero z gotowymi portretami — nigdy sylwetek");
+  ok(/PAUZA · \{m\.min\}'/.test(mp) && /<Herb klub=\{kd\}/.test(mp) && /<Herb klub=\{kg\}/.test(mp) && /<ScrollView style=\{\{ flex: 1 \}\}/.test(mp) && !/justifyContent: "center" \}\}>\n\s*<Pasek/.test(mp), "nagłówek PAUZA + drużyny, herby i wynik na każdej zakładce; treść przyklejona do góry, przewijana na niskim ekranie");
+  ok(/rotate: "90deg"/.test(mp) && /poziomo \? Math\.min\(height - 175/.test(mp), "poziom: boisko składu obrócone i dopasowane do wysokości (karty bez nakładania)");
 }
 
 async function main() {
