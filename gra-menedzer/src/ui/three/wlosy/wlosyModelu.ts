@@ -78,7 +78,7 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   const ucho = (x: number, y: number, z2: number) => ss(1.25, 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
   // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
   const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1;
-  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF, dlugosc: dlug, lod, opaska: p.opaska > 0 });
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF, dlugosc: dlug, lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
@@ -93,6 +93,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
   const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
     vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.15, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
+  if (g4k && geo.getAttribute("tangent")) { mat.anisotropy = 0.85; mat.specularIntensity = 0.45; mat.roughness = 0.45; } // 2.1.20 (E2): pas połysku wzdłuż włosów (jak Gra B N10), styczne = kierunek pasma
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
   return m;
@@ -117,6 +118,7 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
       const N = geo.getAttribute("normal") as THREE.BufferAttribute, v = new THREE.Vector3(), q = new THREE.Vector3();
       for (let i = 0; i < w.nV; i++) { q.set(B[i * 3], B[i * 3 + 1] - 0.012, B[i * 3 + 2] + 0.072).normalize(); v.set(N.getX(i), N.getY(i), N.getZ(i)); if (v.dot(q) < 0) v.negate(); v.multiplyScalar(0.25).addScaledVector(q, 0.75).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
     }
+    if (g4k && w.tan) { const T = new Float32Array(w.nV * 4); for (let i = 0; i < w.nV; i++) { T[i * 4] = w.tan[i * 3]; T[i * 4 + 1] = w.tan[i * 3 + 1]; T[i * 4 + 2] = w.tan[i * 3 + 2]; T[i * 4 + 3] = 1; } geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4)); } // 2.1.20: połysk anizotropowy wzdłuż pasma
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
       for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)

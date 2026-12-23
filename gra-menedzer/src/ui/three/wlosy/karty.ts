@@ -26,6 +26,8 @@ export interface OpcjeKart {
   /** mnożnik długości (np. dłuższa/krótsza wersja tej samej fryzury) */ dlugosc?: number;
   /** poziom szczegółu: 1 portret, ~0.35 modele w scenach (mniej i szersze karty) */ lod?: number;
   /** 2.1.13: opaska na włosy — włosy w pasie opaski dociśnięte pod materiał, wychodzą spod niej (bez „kolca” przez opaskę) */ opaska?: boolean;
+  /** 2.1.20: kosmyki postaci 4K (długie fryzury): zewnętrzna warstwa szerszych kart na większym odstępie (masa, objętość),
+   *  pasma ucinane przed strefą twarzy (bez kosmyka przez czoło, oczy i policzki) */ kosmyki?: boolean;
 }
 export interface KartyWlosow {
   nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array | Uint32Array;
@@ -206,6 +208,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       // 2.1.11: związanie (kucyk, kok) — odległość celu od CAŁEGO odcinka p→np, nie tylko od końca: w planie sceny (LOD 0,35,
       // mniej segmentów, dłuższy krok) pasmo przeskakiwało punkt związania i leciało dalej w bok — „kolce” nad głową
       if (cel && odlOdOdcinka(cel, p, np) < 0.012) { pts.push(cel); break; }
+      if (o.kosmyki && np[2] > 0.02 && Math.abs(np[0]) < 0.066 && np[1] < 0.06 && np[1] > -0.12) break; // strefa twarzy: kosmyk kończy się przed nią
       pts.push(np); p = np;
     }
     return pts;
@@ -231,6 +234,11 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
       pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz);
+      if (o.kosmyki && brzeg > 0.6 && r() < 0.35) { // kosmyk: ta sama droga na większym odstępie, 2,4× szerszy — miękka masa nad nitkami
+        const P0 = P.odstep; P.odstep = (P0 ?? 0.002) * 2.2;
+        const pk = sciezka(add(p, nn, 0.0012), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * 0.8)) }, (0.45 + 0.55 * brzeg) * (0.9 + r() * 0.12), P.wiaz);
+        P.odstep = P0; pasmoKarty(pk, ps.szer * szerL * 2.4, ps.kol, skv, 0.2, null);
+      }
     }
   }
   const skT = najblizszy(g, P.wiaz ?? C);
