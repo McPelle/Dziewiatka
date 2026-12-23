@@ -47,6 +47,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 16 | Futsal i piłka plażowa: stałe fragmenty wg przepisów FIFA — 5 m od piłki, mur w futsalu (bez muru na plaży), karny i rożny. | `parytet-trybow (199)` [łańcuch] |
 | 17 | Mecz 3D: bramkarz wprowadza piłkę jak w lidze (ok. 45% podań ≥ 32 m), skraca kąt w sytuacji sam na sam i wychodzi do wypuszczonej piłki; rzut od bramki wg Przepisu 16 (krótko albo długo wg taktyki). | `parytet-trybow (191, 193, 194)` [łańcuch] |
 | 18 | Futsal i plaża: lotny bramkarz (gra 5 na 4) przy porażce, rzut za 6. faul bez muru, przewrotki i podania górą na piasku. | `parytet-trybow (199)` [łańcuch] |
+| 19 | Mecz 3D: zmęczenie — pod koniec meczu zawodnicy zwalniają (bieg > 14,4 km/h −22% jak w lidze), zmęczony w silniku biega wolniej; bramkarz gracza z piłką ma krótką opcję od stoperów. | `parytet-trybow (192)` [łańcuch] |
 
 ## 2.1.21 (22.12.2026)
 

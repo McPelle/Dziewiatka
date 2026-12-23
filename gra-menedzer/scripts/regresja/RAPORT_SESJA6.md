@@ -367,6 +367,21 @@ Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9
 
 **Regresja świeżości w karierze zawodnika** (e4322c6fe): plan asystenta działa tylko w karierze menedżera. latka203 G: 57,4% wobec 67,6% (limit 15 pp).
 
+## G6-52…G6-55: bramkarz gracza, zmęczenie w 3D, zmiany w autogrze (23.12)
+
+| Punkt | Commit | Było → jest | Źródło |
+|---|---|---|---|
+| G6-53 zmęczenie w tempie AI 3D | ff31bddc3 | bieg > 14,4 km/h, ostatnie 15 vs pierwsze 15 min: −6% → −22% | Bradley i in. 2009 (−20…−26%) |
+| G6-52 bramkarz gracza z piłką | b4d0600b1 | stoperzy na boki pola karnego 0 → 30/30, pole bramkowe wolne | IFAB Przepis 1; MODEL |
+| G6-54 sprinty 75–90′ | 324975b1f | pomiar −5% (dane −15…−30%); poprawki AI w szumie → nie wprowadzone, przekazane sesji 4 (vMax rdzenia) | Bradley 2009 |
+| G6-55 kondycja z silnika w 3D | bff60ee8e | zmęczony w silniku (40) wolniej w 3D 0/111 → 111/111 | kondycja silnika |
+
+* **Uzgodnienie BR ≥ 32 m z sesją 4:** czysty aac74d69d 29,9%, po scaleniu z tą gałęzią 45,5% (norma 47 ± 5). Różnica tylko w
+  `BAZA_DLUGIE_BR` (−0,01 na stanie sesji 4, +0,03 tutaj).
+* **Zmiany w autogrze (zgłoszenie sesji 3):** `dograjDoKonca` ustawia `m.asystent` na czas autogry. Pomiar (EK, 300 par, gracz − ta sama
+  drużyna AI): −0,05:−0,20 → −0,14:−0,05, zmiany 0,03 → 3,91 na mecz (AI 3,92). Kod przekazany sesji 3, bo hak `zmieniaGracz` jest na
+  jej gałęzi. Zostaje −0,14 w strzelonych (nie zmiany ani taktyka trenera) — do sprawdzenia przez sesję 3.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
