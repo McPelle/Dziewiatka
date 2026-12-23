@@ -220,6 +220,35 @@ i monitoring wizyjny (PLE I.23 A, PL1 I.23 A, PL2 I.22 A). Kryterium liczy się 
 danych = bez zarzutu). Braki → stadion zastępczy w województwie, który je spełnia (licencja z nadzorem), inaczej odmowa
 i awans przechodzi na kolejną drużynę.
 
+## Kary za trybuny i premie w umowach — gracz = AI (2.1.25)
+
+- `engine/karyTrybunSwiata.ts`: w meczach świata kluby AI płacą za oprawy z pirotechniką i za akcje kibiców tak jak w meczu
+  gracza. Te same sloty opraw (`generatorKibicow/slotyOpraw`), ta sama szansa pirotechniki (`szansaPirotechnikiRodzaju`, wartość
+  oczekiwana po wagach rodzajów), ten sam taryfikator kar z recydywą (`bezpieczenstwo.karaZaOprawe`) i katalog akcji.
+  Działa bez projektowania opraw, więc rejestr opraw zostaje bez zmian. Deterministycznie z ziarna meczu (`zLosem` + `losZ`).
+  Księga: „Kary i grzywny”.
+- `aiKlubu/premieUmowy.ts`: umowy klubów AI (transfer, wolny, wykup, powrót wychowanka, przedłużenie, zagranica) dostają premie
+  za gole i mecze z tej samej reguły co oczekiwania zawodnika wobec gracza (`zadaniaKontraktowe`). Umowa amatorska jest bez premii.
+  Wypłata bez zmian (`rozliczPremieKontraktowe`, każdy klub).
+- Wynik `ekonomia-rownowaga`: Ekstraklasa −7,3% → +0,8% (ziarna +0,4 / +2,4 / −0,5). 3. Liga +3,4% (+7,2 / +0,4 / +2,5).
+
+## Kalibracja wobec źródeł publicznych (2.1.25 — pełne raporty Grant Thornton 2025/26, mediany)
+
+Źródło: Grant Thornton, „Finansowa Ekstraklasa 2025/26” (wersja angielska PDF) i „Finansowa pierwsza liga 2025/26”. Przychody
+bez transferów, mediana 18 klubów:
+- Ekstraklasa: mediana ≈ 47,0 mln zł (Lechia 47,8 / Motor 46,2). Gra: średni plan 46,7 mln, czyli **zgodnie z medianą**. Struktura
+  ligi wg źródła: komercyjne 41%, prawa centralne 37%, dzień meczowy 22%. Gra: komercyjne ok. 35%, TV ok. 35%, dzień meczowy
+  ok. 30%. Dzień meczowy w źródle to suma ligi zawyżana przez Lecha i Legię, a podziału na klub dla mediany nie ma, więc
+  bez korekty (luka).
+- 1. Liga: mediana ≈ 13,3 mln zł (Pogoń Siedlce 14,0 / GKS Tychy 12,6). Gra: 10,7 mln, ok. 20% poniżej mediany. Struktura
+  źródła: komercyjne 67%, prawa centralne 13% (48,5 mln = 2,7 mln na klub), dzień meczowy 14%. Gra: TV 3,0 mln na klub,
+  zgodnie. Niedobór gry dotyczy przychodów komercyjnych. Korekta zmienia skalę płac całego szczebla, więc pozostaje do
+  osobnej łatki: luka opisana, nie poprawiona.
+- Płace: wskaźnik wynagrodzeń wszystkich pracowników do przychodów — Ekstraklasa np. Górnik 41%, GKS Katowice 75%, Korona 84%;
+  1. Liga: 7 klubów powyżej 100%, straty pokrywane podwyższeniem kapitału. Gra liczy piłkarzy i sztab razem: ok. 52% (Ekstraklasa)
+  i ok. 61% (1. Liga), a plan bilansuje się bliżej zera. Realne kluby 1. Ligi żyją z dokapitalizowania, czego plan nie odwzorowuje
+  (luka).
+
 ## Kalibracja wobec źródeł publicznych (2.1.24)
 
 Źródła sprawdzone (oficjalne raporty, dostęp bez logowania):

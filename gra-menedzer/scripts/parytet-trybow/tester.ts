@@ -3340,6 +3340,29 @@ async function sekcja92AIKlubu() {
       const kl4 = Object.values(s.kluby).filter((x) => x.poziom === 4 && !x.rezerwaDla && !x.pozaPiramida);
       const zle = kl4.filter((x) => (BZ.budzetKlubu(s, x).koszty.find((c) => c.kod === "obiekt")?.kwota ?? 0) < MD.budzetMurawyPlanu(4, x.renoma) - 1000);
       ok(kl4.length > 0 && zle.length === 0 && MD.budzetMurawyPlanu(8, 0.5) === 0, `2.1.24: plan obiektu klubów AI (3. Liga, n=${kl4.length}) ≥ budżet murawy z modułu murawy — gminny obiekt i małe trybuny nie tanieją murawy${zle.length ? ` (poniżej: ${zle.map((x) => x.nazwa).join(", ")})` : ""}`); }
+    // 2.1.25: kary za trybuny w meczach świata i premie w umowach AI — ta sama reguła co u gracza
+    { const KT = await import("../../src/engine/karyTrybunSwiata"), GK = await import("../../src/engine/generatorKibicow"), PU = await import("../../src/engine/aiKlubu/premieUmowy"), TF = await import("../../src/engine/transfery");
+      const w0 = JSON.parse(JSON.stringify(baza)) as StanGry; rozpocznij(w0, innyId); w0.kolejka = 5;
+      const e1 = Object.values(w0.kluby).filter((k) => k.poziom === 1 && !k.rezerwaDla && !k.pozaPiramida).slice(0, 10);
+      const uzytePrzed = JSON.stringify(w0.oprawyUzyte ?? {}), oprawPrzed = JSON.stringify((w0 as { trybuny?: { oprawy?: unknown } }).trybuny?.oprawy ?? null);
+      const kopia = JSON.parse(JSON.stringify(w0)) as StanGry;
+      let suma = 0, suma2 = 0, pir = 0;
+      for (let i = 0; i < e1.length; i++) for (let j = 0; j < e1.length; j++) if (i !== j) {
+        const a = KT.karyTrybunSwiata(w0, w0.kluby[e1[i].id], w0.kluby[e1[j].id], 9000, 600, null);
+        const b = KT.karyTrybunSwiata(kopia, kopia.kluby[e1[i].id], kopia.kluby[e1[j].id], 9000, 600, null);
+        suma += a.pirotechnika + a.akcje + a.szkody; suma2 += b.pirotechnika + b.akcje + b.szkody; pir += a.pirotechnika; }
+      ok(suma > 0 && pir > 0 && suma === suma2 && JSON.stringify(w0.oprawyUzyte ?? {}) === uzytePrzed && JSON.stringify((w0 as { trybuny?: { oprawy?: unknown } }).trybuny?.oprawy ?? null) === oprawPrzed,
+        `2.1.25: mecze świata (Ekstraklasa, 90 par) — kary za pirotechnikę ${Math.round(pir / 1000)} tys. i akcje kibiców, deterministycznie z ziarna meczu, bez zmian rejestru opraw`);
+      const op = czytaj("src/engine/generatorKibicow/oprawa.ts"), pl = czytaj("src/engine/generatorKibicow/plan.ts"), szz = czytaj("src/engine/sezon.ts");
+      ok(/const pirSzansa = szansaPirotechnikiRodzaju\(rodzaj, tz, o\.okazja\.typ\)/.test(op) && /slotyOpraw\(s, kd, kg, o\)\.map/.test(pl) && /karyTrybunSwiata\(s, kd, kg, widzowie, gosci, derbyNazwa \?\? null\)/.test(szz) && GK.szansaPirotechnikiRodzaju("pirotechniczna", { sila: 0.5 } as never, "derby") === 1,
+        "2.1.25: jedna reguła — te same sloty opraw (slotyOpraw), ta sama szansa pirotechniki (szansaPirotechnikiRodzaju), ten sam taryfikator kar; hak w meczach świata");
+      const zz = Object.values(w0.zawodnicy).find((z) => z.klubId && w0.kluby[z.klubId]?.poziom === 1 && z.poz === "NAP")!;
+      const ocz = TF.zadaniaKontraktowe(w0, zz, zz.klubId!); const pu = PU.premieUmowy(1, "NAP", ocz.pensja);
+      const zA = JSON.parse(JSON.stringify(zz)); PU.premieUmowyAI(w0, zA, w0.kluby[zz.klubId!]);
+      const zAm = JSON.parse(JSON.stringify(zz)); PU.premieUmowyAI(w0, zAm, { ...w0.kluby[zz.klubId!], poziom: 8 });
+      const um = czytaj("src/engine/generatorRynku/umowy.ts");
+      ok(ocz.bonusGol === pu.gol && ocz.bonusMecz === pu.mecz && (zA.bonusy?.gol ?? 0) > 0 && zAm.bonusy === undefined && /premieUmowyAI\(s, z, kupiec\)/.test(um) && /kontraktTyp\(k\.poziom\); premieUmowyAI\(s, z, k\)/.test(szz),
+        `2.1.25: premie umów AI z tej samej reguły co oczekiwania zawodnika wobec gracza (gol ${zA.bonusy?.gol ?? 0} zł, mecz ${zA.bonusy?.mecz ?? 0} zł); umowa amatorska bez premii; transfery, wolni, przedłużenia AI`); }
     ok(/k\.id !== s\.mojKlub \|\| !!s\.karieraZawodnika/.test(sz) && /z\.id !== postac/.test(sz) && /wartoscDlaKupca\(b, potrz\)/.test(sz) && /premiaZaRole\(z, potrzW\)/.test(sz), "P41: rynek AI (kupno i wolni) wg potrzeb — także klub postaci w karierze zawodnika; postać nie jest towarem rynku AI");
   }
 }

@@ -21,6 +21,7 @@ import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { mozeWyjechac } from "../przepisyPzpn/maloletni";
+import { premieUmowyAI } from "../aiKlubu/premieUmowy";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -161,6 +162,7 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   k.kasa -= kw;
   z.klubId = k.id; k.zawodnicy.push(z.id);
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+  premieUmowyAI(s, z, k); // 2.1.25: premie jak w umowach gracza (klubu gracza w karierze menedżera nie dotyczy)
   const skadEt = real ? etykietaUefa(real) : `${skad} (${z.kraj})`;
   przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, skadEt, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
   nadajNumerNowemu(s, k, z);

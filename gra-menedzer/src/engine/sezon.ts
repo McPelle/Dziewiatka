@@ -78,6 +78,7 @@ import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, brakLicencjiNaAwansKlubu, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
+import { premieUmowyAI } from "./aiKlubu/premieUmowy";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
@@ -94,6 +95,7 @@ import { czyPilkaZimowa } from "./pilkaRozgrywek/zima"; // łatka 1.11.3: jedna 
 import { rozwinAtrybuty } from "./atrybuty";
 import { spadekWiekowy } from "./spadekWiekowy";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
+import { karyTrybunSwiata } from "./karyTrybunSwiata";
 import { kosztSztabuNaKolejke, modRozwoj, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga gracz ↔ AI: sztab względem standardu szczebla
 import { graWRezerwachAI, kompensataPrzygotowan, mnoznikRozwojuKlubu, tygodniePrzygotowanAI } from "./rownowaga/rozwoj"; // rozwój: te same mnożniki dla wszystkich
@@ -1354,7 +1356,7 @@ export function zagrajKolejke(s: StanGry) {
       zuzyjSankcje(kd, kg); // ten mecz „odbywa" karę (zamknięty sektor / trybuna / zakaz wyjazdowy)
       // derby innych klubów też bywają gorące — sankcje działają w całym świecie gry (np. zakaz wyjazdowy rywala)
       // łatka 1.10: rozróby w meczach świata (deterministycznie: kosa, kategoria, frekwencja) — kary tylko za zdarzenia; wędrująca oprawa u gospodarza
-      if (!moj) { rozrobySwiata(s, kd, kg, widzowie, gosci, !!derbyNazwa || profK.kategoria === 3); pokazWedrujaca(s, kd, kg, widzowie); }
+      if (!moj) { rozrobySwiata(s, kd, kg, widzowie, gosci, !!derbyNazwa || profK.kategoria === 3); pokazWedrujaca(s, kd, kg, widzowie); uzgodnij(s, "kosztyMeczowe", "mecze-kolejki"); karyTrybunSwiata(s, kd, kg, widzowie, gosci, derbyNazwa ?? null); uzgodnij(s, "kary", "trybuny-swiat"); } // 2.1.25: pirotechnika w oprawach i akcje kibiców — kary jak w meczu gracza
       zapewnijTrybuny(s).licz.mecze++;
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
       if (moj) { uzgodnij(s, "kosztyMeczowe", "mecz-przed"); // księga (1.4.2): wcześniejsze mecze kolejki (koszty meczowe klubów ligi — jak „mecze-kolejki”)
@@ -1968,7 +1970,7 @@ function tydzien(s: StanGry) {
           s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== zz.id);
           przejscieDoKlubu(s, zz, kupiec.nazwa); zapiszTransfer(s, zz, moj.nazwa, kupiec.nazwa, "klauzula", kwota);
           zz.klubId = kupiec.id; zz.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, zz.wiek), zz.wiek); delete zz.klauzula;
-          zz.kontraktTyp = kontraktTyp(kupiec.poziom); zz.pensja = Math.max(zz.pensja, pensjaDla(zz.umiej, kupiec.poziom)); delete zz.wystawiony; nadajNumerNowemu(s, kupiec, zz); // SIL-031
+          zz.kontraktTyp = kontraktTyp(kupiec.poziom); zz.pensja = Math.max(zz.pensja, pensjaDla(zz.umiej, kupiec.poziom)); premieUmowyAI(s, zz, kupiec); delete zz.wystawiony; nadajNumerNowemu(s, kupiec, zz); // SIL-031
           s.oferty = s.oferty.filter((o) => o.zawodnikId !== zz.id); // plan składu (sloty) sam zastępuje nieobecnych — skladZPlanu
           wiadomosc(s, `💸 ${kupiec.nazwa} ${czKlubu(kupiec.nazwa, "aktywował", "aktywowali")} klauzulę wykupu (${zl(kwota)}) ${imieINazwisko(zz)} — zawodnik odchodzi, klauzuli nie dało się zablokować.`);
           if (ulubiony) { // klauzula to nie Twoja wina — kibice smutni, ale łagodniej
@@ -3503,7 +3505,7 @@ function uzupelnijKadreAI(s: StanGry, k: Klub) {
       const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
       zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
       z.klubId = k.id; k.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, k.poziom); przejscieDoKlubu(s, z, k.nazwa); z.klauzula = undefined; // nowa umowa (wolny) — bez starej klauzuli
-      z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+      z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek); premieUmowyAI(s, z, k); // 2.1.25
       nadajNumerNowemu(s, k, z);
     } else {
       const z = rekrutAI(s, k, poz); k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "nowy"); nadajNumerNowemu(s, k, z);
@@ -3558,7 +3560,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
     zapiszTransfer(s, z, ostatniKlub(z), buyer.nazwa, "wolny");
     z.klubId = buyer.id; buyer.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, buyer.poziom); przejscieDoKlubu(s, z, buyer.nazwa); z.klauzula = undefined; // nowa umowa (wolny) — bez starej klauzuli
-    z.kontraktTyp = kontraktTyp(buyer.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(buyer.poziom, false, z.wiek), z.wiek);
+    z.kontraktTyp = kontraktTyp(buyer.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(buyer.poziom, false, z.wiek), z.wiek); premieUmowyAI(s, z, buyer); // 2.1.25
     nadajNumerNowemu(s, buyer, z);
   }
   wypozyczeniaMlodziezowcowAI(s, kluby, juniorSet);
@@ -3598,7 +3600,7 @@ function powrotyWeteranow(s: StanGry, kluby: Klub[]) {
     if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1 || !wolnoRejestrowac(s, dom.id, z)) continue;
     obecny.zawodnicy = obecny.zawodnicy.filter((x) => x !== z.id);
     z.klubId = dom.id; dom.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, dom.poziom);
-    z.kontraktTyp = kontraktTyp(dom.poziom); z.kontraktDo = koniecUmowy(s, 1, z.wiek);
+    z.kontraktTyp = kontraktTyp(dom.poziom); z.kontraktDo = koniecUmowy(s, 1, z.wiek); premieUmowyAI(s, z, dom); // 2.1.25
     przejscieDoKlubu(s, z, dom.nazwa); zapiszTransfer(s, z, obecny.nazwa, dom.nazwa, "wolny");
     nadajNumerNowemu(s, dom, z);
     if (obecny.poziom <= 3) wiadomosc(s, `🏡 ${imieINazwisko(z)} (${z.wiek} l.) wraca do ${dopKlubu(dom.nazwa)}, gdzie zaczynał karierę — „chcę ją zakończyć w domu”.`);
@@ -3648,7 +3650,7 @@ function wygasanieKontraktow(s: StanGry) {
         wiadomosc(s, `${imieINazwisko(z)} odszedł za darmo — wygasł kontrakt (Bosman).`);
       } else if (szansa(0.8)) {
         z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek); // AI przedłuża
-        z.kontraktTyp = kontraktTyp(k.poziom);
+        z.kontraktTyp = kontraktTyp(k.poziom); premieUmowyAI(s, z, k); // 2.1.25: przedłużenie = nowa umowa z premiami
       } else {
         k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
         zapiszTransfer(s, z, k.nazwa, undefined, "koniec");

@@ -29,6 +29,7 @@ import { WIEK_KONTRAKTU, walidujWarunki } from "./kontrakty/przepisy";
 import { klauzulaKwota } from "./rynekTransferowy/wycena";
 import { przytnijSkrzynke } from "./skrzynka";
 import { cenaKlubuAI, progKontryAI, progZawodnika, rundyKlubuAI, rundyZawodnika, szansaKonkurencji, zadaniaZawodnika } from "./trudnosc/haki";
+import { premieUmowy } from "./aiKlubu/premieUmowy";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -130,8 +131,7 @@ export function zadaniaKontraktowe(s: StanGry, z: Zawodnik, klubId: string = s.m
   const rola: Rola = z.wiek <= 20 ? "perspektywa" : miejsce < 6 ? "kluczowy" : miejsce < 14 ? "rotacja" : "rezerwowy";
   return {
     pensja, lata: z.wiek < 18 ? 3 : z.wiek >= 31 ? 2 : z.wiek <= 22 ? 4 : 3, premia: moj.poziom <= 5 ? Math.round(premiaPodpisu(pensja) / 100) * 100 : 0,
-    bonusGol: moj.poziom <= 4 && (z.poz === "NAP" || z.poz === "POM") ? Math.round(pensja * 0.4 / 50) * 50 : 0,
-    bonusMecz: moj.poziom <= 6 ? Math.round(pensja * 0.15 / 10) * 10 : 0,
+    bonusGol: premieUmowy(moj.poziom, z.poz, pensja).gol, bonusMecz: premieUmowy(moj.poziom, z.poz, pensja).mecz, // 2.1.25: ta sama reguła co umowy klubów AI (aiKlubu/premieUmowy)
     klauzula: z.umiej >= 60 && moj.poziom <= 2 ? klauzulaKwota(s, z, moj.poziom) : 0, rola, // rynekTransferowy/wycena
     ...zapisyOczekiwane(s, z, klubId, pensja), // 2.1.9: zapisy umowy, na których zawodnikowi zależy (hala i plaża, świadczenia, szkoła)
   };
