@@ -932,6 +932,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 122 | Stroje hali i plaży: tabela przepis → stan w grze z zbliżeniami (zawodnicy, bramkarz, sędzia; przód i plecy) [łańcuch: zrzutHali.mjs --zblizenia] | `parytet-trybow (100)` [łańcuch] |
 | 123 | Hala i plaża: producent strojów, sponsorzy drużyny i umowa butów zawodnika ze wspólnego kodu 11 × 11 [łańcuch: umowyDruzynyFP → umowyKlubu; umowaButowFP → umowaButowOsoby → widokFP → PanelHaliPlazy] | `parytet-trybow (100)` [łańcuch] |
 | 124 | Stroje w scenie 3D hali i plaży: sponsorzy, producent i herb na koszulce (wspólny malarz i rozmieszczenie reklam 11 × 11) [łańcuch: reklamyStrojuFP → HalaSceny.projekt → MeczGrany3D → malujProjekt] | `parytet-trybow (100)` [łańcuch] |
+| 125 | Stroje hali i plaży w 3D: naszywka rozgrywek na rękawie (znak PZPN / ZPN wspólnym kodem 11 × 11), herb klubu dla sekcji plażowej [łańcuch: naszywkiFP → naszywkiProjektu → MeczGrany3D] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

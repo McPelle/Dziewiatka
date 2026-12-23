@@ -951,3 +951,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Brak nazwisk (skład zastępczy bez osób) i naszywki rozgrywek hali i plaży.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Naszywka rozgrywek i herb sekcji na strojach hali i plaży (wspólny kod 11 × 11, 2.1.20, KONTROLA 125)
+- **Zrobione:** naszywkiFP, przekazanie naszywek do sceny (Mecz3DFP, harness, MeczGrany3D), herb sekcji klubu na plaży; test w sekcji 100, podgląd.
+- **Źródło:** zasada naszywek 11 × 11 (generatorNaszywek: liga bez emblematu → znak związku).
+- **Model gry:** —
+- **Ryzyka:** Futsal Ekstraklasa ma własne logo (Futsal Ekstraklasa sp. z o.o.); bez licencjonowanego pliku w zasobach zostaje znak PZPN.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

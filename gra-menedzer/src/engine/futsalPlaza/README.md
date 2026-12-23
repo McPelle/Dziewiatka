@@ -609,6 +609,11 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_*_nadruki.jpg`.
 - Bez nazwisk na plecach: drużyny hali grają składem zastępczym (bez osób). Naszywka rozgrywek hali: brak w `naszywkiProjektu` dla lig hali i plaży — luka.
 
+### Naszywka rozgrywek i herb sekcji (2.1.20)
+- `umowy.naszywkiFP(s, L, nazwa)` woła `generatorNaszywek.naszywkiDlaRozgrywek`, tę samą funkcję co 11 × 11. Liga hali bez naszywki w zasobach dostaje znak związku: wojewódzki ZPN dla ligi regionalnej, PZPN dla centralnej. `nazwaLigi` to wewnętrzny klucz ligi hali, bo nazwa handlowa „Futsal Ekstraklasa” dopasowałaby logo Ekstraklasy 11 × 11. Poziom ≥ 5, bo szczeble 1–4 to naszywki lig 11-osobowych.
+- Herb plażowy: drużyna o nazwie klubu świata gry (sekcja klubu) nosi herb tego klubu (`Herb.kluczHerbu`, jak 11 × 11). Inne drużyny plażowe zostają bez herbu (luka, bez wymyślania).
+- Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_naszywka_rekaw.jpg`.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

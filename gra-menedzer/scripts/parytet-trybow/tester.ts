@@ -3777,6 +3777,9 @@ async function sekcja100HalaSesja3() {
       const u = UM.umowyDruzynyFP(s3, L, nz), w = SK.umowyKlubu(s3, { id: `fp:${L.key}:2`, nazwa: nz, poziom: UM.szczebelFinansowyFP(L) });
       const zid = Object.keys(s3.zawodnicy).find((id) => s3.zawodnicy[id].klubId && s3.kluby[s3.zawodnicy[id].klubId])!, z = s3.zawodnicy[zid]; const b = UM.umowaButowFP(s3, zid), b11 = KG.umowaButowOsoby({ id: zid, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: s3.kluby[z.klubId].poziom });
       const kod = czytaj("src/engine/futsalPlaza/umowy.ts");
+      const nfp = UM.naszywkiFP(s3, L, nz); const rek = nfp.naszywki.filter((n: any) => n.miejsce === "rekawPrawy");
+      ok(rek.length === 1 && rek[0].emblemat.typ === "liga" && !/ekstraklas|betclic|^l[123]$/i.test(rek[0].id + JSON.stringify(rek[0].emblemat)) && !nfp.naszywki.some((n: any) => n.miejsce === "sliniak"),
+        `naszywka rozgrywek hali (wspólny kod 11 × 11): ${rek[0]?.nazwa} — znak związku (PZPN / wojewódzki ZPN), bez naszywek lig 11-osobowych`);
       ok(!!u.producent && u.producent === w.find((x: any) => x.typ === "producent")?.nazwa && u.sponsorzy.length === w.length - 1 && b?.marka === b11.marka && /umowyKlubu\(s,/.test(kod) && /umowaButowOsoby\(/.test(kod) && !/nazwaSponsoraGen|markaStrojowZPuli/.test(kod),
         `kontrakty strojowe hali i plaży ze wspólnego kodu 11 × 11: ${nz} — producent ${u.producent}, sponsorów ${u.sponsorzy.length}; buty osoby ${b?.marka} = te same co w 11 × 11`); }
     { const H3 = await import("../../src/ui/futsalPlaza/hala3d"); const h = H3.zbudujHale({ nazwa: "Hala Sportowa", dl: 40, szer: 20, pojemnosc: 1500 }, false); const ak = h.grupa.userData.akustyka;
