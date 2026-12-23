@@ -93,7 +93,7 @@ const skoraJednolita = FnL( ( [ alb_immutable, jas_immutable ]: W[] ) => {
 	const jas = float( jas_immutable ).toVar();
 	const alb = vec3( alb_immutable ).toVar();
 
-	return select( jas.lessThanEqual( 0.0 ), alb, max( mix( vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), alb, mix( 1.08, 1.38, smoothstep( 0.05, 0.2, jas ) ) ), 0.0 ).mul( 1.08 ) );
+	return select( jas.lessThanEqual( 0.0 ), alb, max( mix( vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), alb, mix( 1.0, 1.04, smoothstep( 0.05, 0.2, jas ) ) ), 0.0 ).mul( 1.03 ) );
 
 } ).setLayout( {
 	name: 'skoraJednolita',
@@ -284,7 +284,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const wUch = ex( ax.sub( 0.08 ), 0.012 ).mul( ex( p.y.add( 0.011 ), 0.03 ) ).mul( ex( p.z.add( 0.08 ), 0.03 ) );
   		const wPod = ex( ax.sub( 0.03 ), 0.013 ).mul( ex( p.y.add( 0.017 ), 0.0055 ) ).mul( smoothstep( 0.0, 0.02, p.z ) );
   		const wCzo = ex( ax, 0.045 ).mul( ex( p.y.sub( 0.04 ), 0.022 ) ).mul( smoothstep( 0.0, 0.03, p.z ) );
-  		alb.mulAssign( mix( vec3( 1.0 ), vec3( 1.07, 0.92, 0.9 ), clamp( wNos.mul( 0.8 ).add( wPol.mul( 0.55 ) ).add( wUch.mul( 0.7 ) ), 0.0, 1.0 ) ) );
+  		alb.mulAssign( mix( vec3( 1.0 ), vec3( 1.05, 0.94, 0.97 ), clamp( wNos.mul( 0.7 ).add( wPol.mul( 0.45 ) ).add( wUch.mul( 0.6 ) ), 0.0, 1.0 ) ) );
   		alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.88, 0.93 ), wPod.mul( 0.55 ) ) );
   		alb.mulAssign( add( 1.0, wCzo.mul( 0.045 ) ) );
   	} );
@@ -418,7 +418,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const kolT: W = FnL(() => { const c: W = materialColor; return vec4(twarzKolor(c.rgb), c.a); })();
   n.colorNode = kolT;
   // 2.1.20 (E2): rozpraszanie podpowierzchniowe — lustro GLSL (ciepła poświata krawędzi × albedo, postać 4K)
-  n.emissiveNode = kolT.rgb.mul(vec3(0.55, 0.16, 0.08)).mul(pow(sub(1.0, clamp(dot(normalView, positionViewDirection), 0.0, 1.0)), 2.5)).mul(0.35).mul(uOczy3d);
+  n.emissiveNode = kolT.rgb.mul(vec3(0.42, 0.1, 0.1)).mul(pow(sub(1.0, clamp(dot(normalView, positionViewDirection), 0.0, 1.0)), 2.5)).mul(0.2).mul(uOczy3d);
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness))();
   return n;
 }

@@ -125,7 +125,7 @@ vec3 twarzKolor(vec3 alb){
     float wUch = exp(-pow((ax - 0.08) / 0.012, 2.0) - pow((p.y + 0.011) / 0.03, 2.0) - pow((p.z + 0.08) / 0.03, 2.0));
     float wPod = exp(-pow((ax - 0.03) / 0.013, 2.0) - pow((p.y + 0.017) / 0.0055, 2.0)) * smoothstep(0.0, 0.02, p.z);
     float wCzo = exp(-pow(ax / 0.045, 2.0) - pow((p.y - 0.04) / 0.022, 2.0)) * smoothstep(0.0, 0.03, p.z);
-    alb *= mix(vec3(1.0), vec3(1.07, 0.92, 0.9), clamp(wNos * 0.8 + wPol * 0.55 + wUch * 0.7, 0.0, 1.0));
+    alb *= mix(vec3(1.0), vec3(1.05, 0.94, 0.97), clamp(wNos * 0.7 + wPol * 0.45 + wUch * 0.6, 0.0, 1.0)); // ukrwienie różowe (nie pomarańczowe)
     alb *= mix(vec3(1.0), vec3(0.9, 0.88, 0.93), wPod * 0.55);
     alb *= 1.0 + 0.045 * wCzo;
   }
@@ -281,9 +281,9 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n")
       // 2.1.20 (E2): rozpraszanie podpowierzchniowe (przybliżenie): światło przechodzące pod naskórkiem wychodzi ciepłe na krawędziach
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
-      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.55, 0.16, 0.08) * frS * 0.35; }")); // pot: połysk (twarzZywa)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2; }")); // pot: połysk (twarzZywa)
   };
-  mat.customProgramCacheKey = () => "twarzModelu11";
+  mat.customProgramCacheKey = () => "twarzModelu12";
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
