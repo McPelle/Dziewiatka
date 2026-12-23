@@ -64,7 +64,7 @@ export const PROFIL_KLUCZE = [
   "akademiaKlubu", "meczeJun", "rezerwyKlubu", "niedostepni", "extranet", "okresyArchiwum", "archiwumMeczow", "relacjaPuchar",
   // skrzynka, prasa, zarząd, kibice
   "wiadomosci", "wiadomosciWazne", "raportyDni", "prasa", "social", "zarzad", "cel", "celDlugo", "celPodniesiony", "budzetSezonu",
-  "zaufanieKibicow", "fetaSezon", "fetaPoPrzelomie", "magazynSezon", "historia",
+  "zaufanieKibicow", "fetaSezon", "fetaPoPrzelomie", "magazynSezon", "historia", "pozycjeSezonu", // punkt 194: przebieg sezonu klubu menedżera
   // transfery i skauting
   "oferty", "negocjacje", "obserwowani", "odkryci", "raportySkauta", "skauting", "misjeSkautow", "rynekTr",
   // klub: finanse, obiekty, sprawy

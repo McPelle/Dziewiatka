@@ -1,4 +1,5 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { przebiegDoHistorii, zapiszPozycjeKolejki } from "./pozycjeSezonu"; // punkt 194
 import { kadraProtokolu } from "./zmiany"; // 2.1.22: minimum kadry AI = pełny protokół
 import { zapiszPrzelozenie } from "./przelozeniaMeczow"; // P95
 import { kosztZapisowKolejki, migawkaZapisow, rozliczZapisySezonu } from "./kontrakty/zapisy";
@@ -1596,6 +1597,7 @@ export function zagrajKolejke(s: StanGry) {
   tydzien(s);
   uzgodnij(s, "inne", "tydzien-koniec");
   s.kolejka++;
+  zapiszPozycjeKolejki(s); // punkt 194: miejsce klubu gracza po kolejce (wykres przebiegu sezonu w historii kariery)
   trenerzyWTrakcie(s); // karuzela trenerska: zwolnienia rywali za słabe wyniki w trakcie sezonu
   { const h = Math.ceil(ileKolejek(s) / 2); serwisKolejki(s, s.kolejka - 1, s.kolejka - 1 === 1 || s.kolejka - 1 === h); } // wiadomości z kraju
   zakonczMisjeJesliCzas(s); // skaut mógł właśnie wrócić z misji
@@ -2985,7 +2987,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const pucharWynik = s.puchar?.zdobywcaGlowny === s.mojKlub || s.puchar?.zdobywcaGlowny === mojaNazwa ? "glowny" : s.puchar?.zdobywcaRegion === s.mojKlub || s.puchar?.zdobywcaRegion === mojaNazwa ? "region" : undefined;
   const moiLaury: string[] = [];
   { const mojeTrofea = trofeaKoncaSezonu(s, tabele); for (const t of mojeTrofea) if (!s.zwolniony) wiadomosc(s, `🏆 Do gabloty: ${t.nazwa} (${t.rozgrywki}, ${sezonNagrody(s.sezon)})${t.medal ? ` — ${t.medal === "zloty" ? "złote" : t.medal === "srebrny" ? "srebrne" : "brązowe"} medale dla zawodników` : ""}.`); }
-  const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury };
+  const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury, ...przebiegDoHistorii(s, stara) };
   if (!s.zwolniony) s.historia.push(wpisHist); // SIL-043: zwolniony trener nie dopisuje sezonu klubu do swojej historii
   { const tw = trenerOtwarty(s); if (tw) { if (mojeMiejsce === 1) tw.tytuly++; if (nowyPoziom < mojPoziom) tw.awanse++; if (nowyPoziom > mojPoziom) tw.spadki++; } }
   // Dotacja samorządu po awansie: miasto/gmina świętuje sukces jednorazowym zastrzykiem do budżetu (realne w PL).

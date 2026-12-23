@@ -763,6 +763,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 19 | Przeglądanie klubu i zawodników bez wyrzucania do menu startowego: „wstecz” pyta, restart wraca do tego samego okna, czarna skrzynka z błędami | `parytet-trybow (246)` + `e2e4/stabilnosc.js` (200 kroków × SE2/XR/Pro) [łańcuch] |
 | 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` + `latka19` + `e2e4/rezerwyKibice.js` [łańcuch] |
 | 21 | Historia kariery: przy klubie tylko herb (bez koszulki), klub bez herbu — neutralna tarcza, „cz.k.” bramkarza w każdym wierszu, „Rozwój umiejętności” z jednym pomiarem — punkt zamiast żółtego pasa | `parytet-trybow (248)` + `e2e4/historiaHerby.js` [łańcuch] |
+| 22 | Kariera trenera i kariera zawodnika: wykres przebiegu sezonu — miejsce w tabeli po każdej kolejce (bieżący sezon i każdy sezon historii) | `parytet-trybow (250)` + `e2e4/przebieg.js` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 
