@@ -190,7 +190,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
     }
     case "tonalny": g.fillStyle = "rgba(0,0,0,0.09)"; for (let i = -2; i <= 2; i++) if (i % 2 === 0) prost(i * 0.09 - 0.035, 0.9, i * 0.09 + 0.035, 1.7); g.fillStyle = d; break; // pasy ton w ton
-    case "jednolity": prost(-0.215, 1.0, -0.19, 1.36); prost(0.19, 1.0, 0.215, 1.36); break; // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
+    case "jednolity": prost(-0.215, 1.08, -0.19, 1.36); prost(0.19, 1.08, 0.215, 1.36); break; // 2.1.20 (sesja 5, ciało 4K): od 1,08 m — niżej pas rzutu wpadał na szersze biodra (białe łaty przy dole koszulki) // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
     default: break;
   }
   // rękawy w drugim kolorze; mankiety
@@ -284,7 +284,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   wzorKoszulki(przod, p); wzorKoszulki(tyl, p);
   const ed = p.edycja ?? {};
   // krój i kolor kołnierza dla shadera modelu (pilkarzModel.materialStroju czyta dataset płótna — kolnierz3d.ts)
-  const ds = (c as HTMLCanvasElement).dataset; if (ds) { ds.kolnierz = p.kolnierz; ds.kolnierzKod = p.kolnierzKod ?? ""; ds.kolorKolnierza = ed.kolorKolnierza ?? p.wyglad?.kolorKolnierza ?? ""; }
+  const ds = (c as HTMLCanvasElement).dataset; if (ds) { ds.kolnierz = p.kolnierz; ds.kolnierzKod = p.kolnierzKod ?? ""; ds.kolorKolnierza = ed.kolorKolnierza ?? p.wyglad?.kolorKolnierza ?? ""; ds.numer = p.numer ?? ""; } // 2.1.20 (sesja 5): numer nadrukowany w projekcie — model chowa płaski numer na plecach (bez „ducha”)
   // mankiety edycji (obszycie: 1–2 paski przy brzegu rękawa; bramkarz — przy nadgarstku)
   if (rzutRekawow && ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.1 + i * 0.012, 0.112 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
   // opaski: kapitańska na lewym rękawie (+x), żałobna na lewym (u kapitana — na prawym)

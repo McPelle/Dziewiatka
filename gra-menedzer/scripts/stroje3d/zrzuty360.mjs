@@ -20,6 +20,7 @@ const URZ = { iphone: { w: 390, h: 844, dpr: 2, ua: "Mozilla/5.0 (iPhone; CPU iP
   pixel7: { w: 412, h: 915, dpr: 2, ua: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36" } }[arg("--urzadzenie", "iphone")];
 
 // scenariusze: zgłoszenie gracza (bramkarz Zenitu, fiolet + liliowe rękawy), wszystkie kołnierze z pola, warstwy pogodowe
+// 2.1.20 (sesja 5): kadry pierś/rękawy na punkt modelu (ciało 4K) — kadr „kąt + zoom” celował w środek sylwetki (obraz za nisko: brzuch, nadgarstek)
 const SCEN = [
   { id: "br_zenit", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw" },
   { id: "br_zenit_zima", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw", chipy: ["Mróz −8°"] },
@@ -38,7 +39,7 @@ const SCEN = [
   { id: "n_ekstra_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_ekstra100_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["rekaw_bok", 1.25, [-0.29, 1.43, 0.02], 5.5]] },
   { id: "n_ekstra100_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw"] },
-  { id: "n_ekstra_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: [["rekawP", -55, 2.4], "rekaw"] },
+  { id: "n_ekstra_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], "rekaw"] },
   { id: "n_l1", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=l1&baza=%23ffd400&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_l4", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=l4&baza=%23c8102e&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_pp", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=pp&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
@@ -70,21 +71,21 @@ const SCEN = [
   { id: "twarz4k_ciemna", q: "baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=V&sk=6", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5]] },
   { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −8°"] },
   // zgłoszenie: Wikęd Luzino (Betclic 3. Liga), komplet wyjazdowy — śliniak Betclic między producentem a herbem, ucięty napis na rękawie
-  { id: "betclic_wiked", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=V", kadry: ["herb", ["rekawL", 55, 2.4], ["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
-  { id: "betclic_okragly", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=okragly", kadry: ["herb", ["rekawL", 55, 2.4], ["piers", 0, 2.6]] },
+  { id: "betclic_wiked", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=V", kadry: ["herb", ["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "betclic_okragly", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=okragly", kadry: ["herb", ["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   // zgłoszenie #1151: AKS 1947 Busko Zdrój (Betclic 3. Liga), domowy — „Betclic” pod linią herbu, nad sponsorem; + Ekstraklasa i II liga
-  { id: "betclic_busko", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&getry=%23e0262b&wzor=jednolity&kol=V&rekaw=Gajewski%20Transport", kadry: [["rekawL", 55, 2.4], ["piers", 0, 2.6]] },
-  { id: "betclic_busko_sam", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V&tryb=stroj&rekaw=Gajewski%20Transport", kadry: [["piers", 0, 2.6]] },
-  { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
-  { id: "liga2_polo", q: "betclic=1&liga=l2&baza=%23ffd400&dod=%23111111&spod=%23111111&wzor=jednolity&kol=polo", kadry: [["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
+  { id: "betclic_busko", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&getry=%23e0262b&wzor=jednolity&kol=V&rekaw=Gajewski%20Transport", kadry: [["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "betclic_busko_sam", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V&tryb=stroj&rekaw=Gajewski%20Transport", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "liga2_polo", q: "betclic=1&liga=l2&baza=%23ffd400&dod=%23111111&spod=%23111111&wzor=jednolity&kol=polo", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   // #1154: rozgrywki świata — Lech w LM, klub zagraniczny w LE, Polska A el. MŚ i towarzyski, CONMEBOL (Brazylia, 5 gwiazdek), CAF (Senegal)
-  { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -55, 2.4], ["rekawL", 55, 2.4], ["piers", 0, 2.6]] },
-  { id: "zagr_le", q: "betclic=1&liga=le&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e&wzor=pasy&kol=V&piers=Fikcja%20Bank", kadry: [["piers", 0, 2.6]] },
-  { id: "polska_elms", q: "betclic=1&liga=repr&mecz=elMs&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=okragly", kadry: [["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
-  { id: "polska_tow", q: "betclic=1&liga=repr&mecz=tow&baza=%23dc143c&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, 2.6]] },
-  { id: "brazylia", q: "betclic=1&liga=repr&mecz=tow&gw=5&baza=%23ffdf00&dod=%23009c3b&spod=%23002776&getry=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, 2.6]] },
-  { id: "senegal", q: "betclic=1&liga=repr&mecz=tow&baza=%23ffffff&dod=%2300853f&spod=%23ffffff&wzor=jednolity&kol=polo", kadry: [["piers", 0, 2.6]] },
-  { id: "betclic_polo", q: "betclic=1&baza=%23ffffff&dod=%23d4213d&wzor=jednolity&kol=polo", kadry: [["piers", 0, 2.6]] },
+  { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "zagr_le", q: "betclic=1&liga=le&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e&wzor=pasy&kol=V&piers=Fikcja%20Bank", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "polska_elms", q: "betclic=1&liga=repr&mecz=elMs&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=okragly", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "polska_tow", q: "betclic=1&liga=repr&mecz=tow&baza=%23dc143c&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "brazylia", q: "betclic=1&liga=repr&mecz=tow&gw=5&baza=%23ffdf00&dod=%23009c3b&spod=%23002776&getry=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "senegal", q: "betclic=1&liga=repr&mecz=tow&baza=%23ffffff&dod=%2300853f&spod=%23ffffff&wzor=jednolity&kol=polo", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "betclic_polo", q: "betclic=1&baza=%23ffffff&dod=%23d4213d&wzor=jednolity&kol=polo", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
   // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe (nawyk z DNA — kilku zawodników kadry) i łydka nad opuszczonym getrem
   // w mrozie (zgłoszenie: Zenit Łęczyce, „Opaska kapitana”) — odcień skóry z DNA, różne karnacje
   ...[0, 1, 2, 3, 4, 5].map((z) => ({ id: `skarpety_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}` })),

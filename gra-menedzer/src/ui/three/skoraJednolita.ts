@@ -84,6 +84,9 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
     else if ((czesc === "Dlonie" || czesc === "Przedramie") && m.map && m.userData?.skoraPostaci) reczne.push(ms);
   });
   if (!skora) return;
+  // 2.1.20: bose stopy (plaża) — ten sam materiał co skóra ciała (po twarzModelu: shader twarzy, nasycenie, pory); osobny materiał
+  // dawał szew tonu przy kostce (granica części Skora/Stopy)
+  korzen.traverse((o) => { const ms = o as THREE.Mesh; if (ms.isMesh && o.userData.czesc === "Stopy") ms.material = skora!.material; });
   const matS = skora.material as THREE.MeshStandardMaterial, mnoznik = matS.color, mapa = matS.map;
   const sNogi = (mapa && sredniaTekstury(skora.geometry, mapa, PAS_NOGI)) || SREDNIA_DOMYSLNA;
   // wzorzec: średnia tekstury skóry nóg (siatka „Skora”, ten sam materiał co twarz) — pomiar: twarz/szyja ±1–2% od uda
