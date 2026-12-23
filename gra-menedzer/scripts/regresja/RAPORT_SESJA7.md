@@ -277,3 +277,9 @@ Dotąd mapa otoczenia sceny meczu (odbicia i światło otoczenia PBR strojów, p
 - A/B na nieruchomym zbliżeniu (`zrzuty_sesja7/odbicia_hdri_vs_room_zblizenie.jpg`): w dzień stroje i skóra są cieniowane światłem nieba z góry (bryła zamiast płaskiej barwy), w nocy bez różnicy. Murawa, trybuny i bandy bez zmian.
 - Słaby szczebel: bez zmian. Mapa otoczenia działa tylko przy `reg.jakosc.bloom` (szczeble ≥ średnia).
 - Tekstury murawy, betonu i metalu z Poly Haven: przegląd katalogu (877 tekstur) nie daje koszonej murawy boiska, są tylko łąki, ścieżki i błoto. Darń zostaje z naszego generatora 4K. Do sprawdzenia w części 2: beton (trybuny) i metal (konstrukcje).
+
+## Barwa murawy ↔ wzorzec (narzędzie porównania klatek, punkt 13)
+Porównałem wycinek samej murawy bez HUD-u (W1 na nowej ścieżce, z niebem HDRI) z kaflem N1:2 (dzień) i N4:9 (noc). Wyszło za zielono: odcień 101° wobec 95°, R−Y −40 wobec −31. Kanał czerwony albedo darni na wszystkich poziomach podniesiony ×1,17 (poziom 1 `#35660a`).
+- Dzień: `[wzorzec N1:2] … jasn+2.7= odch+3.0= p95-1.8= nas+1.4= H-0.0= R-Y-1.0= B-Y-3.1= ostr+325.3! schodki+0.2= kontr+1.5!` (było H+6.2, R-Y−9.0!). „Ostrość” i „kontrast lokalny” wypadają gorzej, bo wzorzec to skompresowane wideo (wycinek ma 120 px szerokości), a nasza darń jest ostra (4K). To nie wada barwy.
+- Noc: `[wzorzec N4:9] … jasn-29.7! nas+4.7= H+2.0= R-Y+3.5= B-Y+13.7!` (było H+8.2!). Pozostały spadek jasności i nadmiar niebieskiego to ekspozycja i światło nocne (sesja 4), nie albedo.
+- Metoda sesji 4: dzień L 0,53 / nas. 0,72 / pasy 9,2%, noc 0,47 / 0,65 / 9,8%.
