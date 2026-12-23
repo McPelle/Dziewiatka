@@ -1,6 +1,6 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
-## NADRZĘDNE: SZYBSZE ŁATKI BEZ DOKŁADANIA (decyzja gracza 23.12)
+## NADRZĘDNE NA ZAWSZE: SZYBSZE ŁATKI BEZ DOKŁADANIA (decyzja gracza 23.12, potwierdzona jako stała zasada)
 1. Continuous merging: the coordinator merges every accepted package right away into the next patch's branch (claude/latka-next). At release time only tests + bramka remain.
 2. Patch timetable roughly every 6 h: whatever is accepted by the cut-off goes in; the rest takes the next one (combined patches of 2–4 packages).
 3. Before submitting, every session rebases onto the latest claude/zrodla-gry (and claude/latka-next) and fixes conflicts on its side. During the stage it runs tests only for ITS area (sections/testers of the area + tsc). The full tester is run once by the coordinator, at the patch.
