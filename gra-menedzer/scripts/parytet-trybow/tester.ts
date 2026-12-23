@@ -4221,6 +4221,52 @@ async function sekcja231PoprawkiE2E() {
   ok(/Math\.round\(p\.waga\)/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /Math\.round\(z\.waga\)/.test(czytaj("src/ui/PodgladKlubuEuro.tsx")), "waga w kg zaokrąglona (było „78.59 kg” z kropką)");
 }
 
+async function sekcja232Muzyka() {
+  console.log("\n232. 2.1.22 — muzyka w menu: jeden globalny menedżer (start przy geście, wznawianie po tle, wyciszenia z licznikiem), bez start/stop w ekranach");
+  const ui = pliki(path.join(GRA, "src/ui")).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(`${path.sep}muzyka.ts`));
+  const zStartem = ui.filter((f) => /\bstartMuzyki\(|\bstopMuzyki\(/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(GRA, f));
+  ok(!zStartem.length, `żaden ekran nie startuje/zatrzymuje muzyki${zStartem.length ? ` — ${zStartem.join(", ")}` : ""}`);
+  const app = czytaj("App.tsx"), mz = czytaj("src/ui/muzyka.ts");
+  ok(/zainstalujMuzyke\(\)/.test(app) && !/startMuzyki/.test(app), "App.tsx: zainstalujMuzyke() — jeden menedżer w korzeniu aplikacji");
+  ok(["pointerdown", "touchend", "click", "keydown"].every((e) => mz.includes(`"${e}"`)) && /visibilitychange/.test(mz) && /c\.resume\(\)/.test(mz), "gest w dowolnym miejscu i powrót karty z tła wznawiają kontekst audio (iOS: suspended/interrupted)");
+  ok(/const WYPRZEDZENIE = 1\.2;/.test(mz) && /while \(nastepnyCzas < c\.currentTime - 0\.02\)/.test(mz), "planowanie 1,2 s naprzód + pomijanie zaległych kroków po przestoju (ciężki ekran nie urywa muzyki)");
+  const M = await import("../../src/ui/muzyka");
+  M.wycisz(true); M.wycisz(true); M.wycisz(false); const w1 = M.stanMuzyki().wyciszenia; M.wycisz(false); M.wycisz(false);
+  ok(w1 === 1 && M.stanMuzyki().wyciszenia === 0, "wyciszenie z licznikiem: mecz + trening na żywo nie odciszają muzyki za wcześnie, licznik nie schodzi poniżej 0");
+}
+
+async function sekcja233ParytetZmeczenia() {
+  console.log("\n233. 2.1.22 — jedno zmęczenie meczowe: symulacja i na żywo (90 min regulaminowych, murawa, sztab, przerwa wliczona) — 9 szczebli w 3σ");
+  const MZ = await import("../../src/engine/meczNaZywo");
+  const ME = await import("../../src/engine/mecz");
+  const ZM = await import("../../src/engine/zmeczenieMeczu");
+  const mecz = czytaj("src/engine/mecz.ts"), live = czytaj("src/engine/meczNaZywo.ts");
+  ok(/los\(12, 22\) \* mnoznikZmeczenia\(s, z, d\.klubId, domMurawa, intens\)/.test(mecz) && /minutaRegulaminowa\(m\.polowa, m\.min\)\) for \(const id of z\.naBoisku\) \{ const p = s\.zawodnicy\[id\]; if \(p\) p\.kondycja = Math\.max\(25, p\.kondycja - spadekNaMinute\(los\(12, 22\), mnoznikZmeczenia\(/.test(live), "oba silniki: mnożnik z zmeczenieMeczu.ts; na żywo tylko minuty regulaminowe");
+  ok(Math.abs(ZM.spadekNaMinute(17, 1) * 90 - ZM.REGENERACJA_PRZERWY - 17) < 1e-9, "suma 90 minut minus regeneracja w przerwie = spadek z meczu symulowanego");
+  ok(!/naZywoNaMinute/.test(czytaj("src/engine/kalibracja.ts")), "nieużywana stała KALIBRACJA.urazy.naZywoNaMinute usunięta");
+  ustawZiarno(23323); const s = nowaGra("Parytet zmęczenia", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const wyn: string[] = []; let zle = 0;
+  for (const l of s.ligi) {
+    const [a, b] = l.kluby.filter((id) => id !== s.mojKlub); if (!a || !b) continue;
+    const ids = [...s.kluby[a].zawodnicy, ...s.kluby[b].zawodnicy];
+    const czysc = () => { for (const id of ids) { const z = s.zawodnicy[id]; z.kondycja = 95; z.uraz = undefined; z.kontuzja = 0; z.zawieszenie = 0; z.kartki = 0; } s.niedostepni = {}; };
+    const pm = s.mojKlub; s.mojKlub = a; const zas = MZ.zasadyZmian(s); s.mojKlub = pm;
+    const roz: number[] = [];
+    for (let i = 0; i < 25; i++) {
+      czysc(); const dA = { klubId: a, sklad: ME.autoSklad(s, a, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, dB = { klubId: b, sklad: ME.autoSklad(s, b, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+      const xi = [...dA.sklad, ...dB.sklad];
+      const m = MZ.rozpocznijMeczNaZywo(s, a, b, { tlo: true, dom: dA, gosc: dB, zasady: zas }); const chl = (m.chlodzenie ?? []).length; MZ.dograjDoKonca(s, m);
+      const pelni = xi.filter((id) => m.dom.naBoisku.includes(id) || m.gosc.naBoisku.includes(id)); if (chl || !pelni.length) continue; // pełne 90 min, bez schłodzenia w upale (tylko na żywo)
+      const kL = pelni.reduce((x, id) => x + s.zawodnicy[id].kondycja, 0) / pelni.length;
+      czysc(); ME.zagrajMecz(s, dA, dB, false, {}); roz.push(pelni.reduce((x, id) => x + s.zawodnicy[id].kondycja, 0) / pelni.length - kL);
+    }
+    const sr = roz.reduce((x, y) => x + y, 0) / roz.length, sd = Math.sqrt(roz.reduce((x, y) => x + (y - sr) ** 2, 0) / Math.max(1, roz.length - 1));
+    if (!roz.length || Math.abs(sr) > 3 * sd / Math.sqrt(roz.length) + 0.3) zle++;
+    wyn.push(`L${l.poziom} ${sr >= 0 ? "+" : ""}${sr.toFixed(2)}`);
+  }
+  ok(zle === 0, `kondycja po meczu (symulacja − na żywo, grający 90 min): ${wyn.join(", ")} — każdy szczebel w 3σ`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -4229,7 +4275,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

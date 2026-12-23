@@ -42,6 +42,7 @@ import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
+import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
 import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
@@ -781,7 +782,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   for (const z of [m.dom, m.gosc]) {
     const moje = z.klubId === s.mojKlub;
     const intens = moje ? efektLive(s, m, z).zmeczenie + (okr === "pressing" ? 0.25 : okr === "naprzod" ? 0.1 : 0) : 1;
-    for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.max(25, p.kondycja - los(12, 22) / 90 * intens * wplywStylu(p).zmeczenie * (1.1 - u(p, "wytrz") / 500)); } // 2.1.11: styl (box-to-box szybciej, lis wolniej)
+    // 2.1.22: wspólne zmęczenie z zagrajMecz (zmeczenieMeczu.ts) — 90 minut regulaminowych, z murawą i sztabem; przerwa wliczona
+    if (minutaRegulaminowa(m.polowa, m.min)) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.max(25, p.kondycja - spadekNaMinute(los(12, 22), mnoznikZmeczenia(s, p, z.klubId, s.kluby[m.dom.klubId]?.murawa, intens))); } // 2.1.11: styl (box-to-box szybciej, lis wolniej)
   }
   // AI: nastawienie, ustawienie i zmiany — trener KAŻDEJ drużyny AI (w meczu tła obu), z charakterem z DNA
   for (const ai of [m.dom, m.gosc]) {

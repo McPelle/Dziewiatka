@@ -8,7 +8,7 @@ import type { StanGry } from "./src/engine/types";
 import { Herb } from "./src/ui/Herb";
 import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
-import { startMuzyki } from "./src/ui/muzyka";
+import { zainstalujMuzyke } from "./src/ui/muzyka";
 import type { SzybkiMecz as SzybkiMeczT } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
@@ -105,10 +105,9 @@ function motywKariery(s: StanGry | null, kierunek: 1 | -1 = 1): Partial<MotywPrz
 }
 
 function AppGry() {
-  useEffect(() => { // soundtrack startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek) i gra w całej grze
+  useEffect(() => { // 2.1.22: jeden globalny menedżer muzyki (muzyka.ts) — start przy pierwszym geście, wznawianie po tle, bez start/stop w ekranach
     if (Platform.OS !== "web" || typeof window === "undefined") return;
-    const go = () => startMuzyki(); window.addEventListener("pointerdown", go, { once: true });
-    return () => window.removeEventListener("pointerdown", go);
+    zainstalujMuzyke();
   }, []);
   const [stan, setStan] = useState<StanGry | null>(null);
   const [laduje, setLaduje] = useState(true);

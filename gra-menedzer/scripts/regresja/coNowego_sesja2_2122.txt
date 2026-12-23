@@ -3,3 +3,5 @@ Kluby rywali też muszą mieć trenera z wymaganą licencją: w Ekstraklasie i 1
 Sparingi: każdy zawodnik dostaje własną notę liczoną jak w meczu ligowym (dotąd cała drużyna miała tę samą).
 Przebieg meczu: przy wpisie o opatrywaniu zawodnika po faulu widać jego nazwisko.
 Pulpit: karta ligi pokazuje „Rozegrane kolejki: X z Y”, a waga zawodnika jest zaokrąglona do pełnych kilogramów.
+Muzyka w menu gra bez przerwy na wszystkich ekranach — rusza przy pierwszym dotknięciu, wraca po powrocie do gry z tła i milknie tylko po wyłączeniu w ustawieniach (na czas meczu i treningu na żywo cichnie).
+Zmęczenie: mecz oglądany na żywo męczy zawodników tak samo jak symulowany — liczy się murawa, sztab i regeneracja w przerwie.

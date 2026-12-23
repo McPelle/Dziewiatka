@@ -745,6 +745,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 1 | Urazy: mecz oglądany na żywo i mecz symulowany dają tyle samo urazów (jedna ścieżka: boisko, aura, sztab medyczny, wybór poszkodowanego) | `parytet-trybow (139)` [łańcuch] |
 | 2 | Kluby AI: pierwszy trener bez wymaganej licencji (dane startowe, awans) — po 30 dniach w Ekstraklasie i 1. Lidze, niżej po zgodzie warunkowej, klub zatrudnia trenera z licencją | `parytet-trybow (230)` [łańcuch] |
 | 3 | Poprawki z testu 4 karier w przeglądarce: noty w sparingu jak w meczu, „opatrywany” z nazwiskiem, rozegrane kolejki, waga w kg | `parytet-trybow (231)` [łańcuch] |
+| 4 | Muzyka w menu gra bez przerwy na wszystkich ekranach (start przy pierwszym dotknięciu, wznowienie po powrocie z tła), aż do wyłączenia w ustawieniach | `parytet-trybow (232)` + `e2e4/muzyka.js` [łańcuch] |
+| 5 | Zmęczenie: mecz oglądany na żywo i symulowany męczą zawodników tak samo (murawa, sztab, przerwa) | `parytet-trybow (233)` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

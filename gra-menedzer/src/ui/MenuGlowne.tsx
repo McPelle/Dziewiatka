@@ -19,7 +19,7 @@ const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2
 import { CZCIONKA, K, web } from "./styl";
 import { useEffect, useState } from "react";
 import { nastepnaCiekawostka as losowaCiekawostka } from "./menu/ciekawostkiLadowania";
-import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
+import { dzwiekiWlaczone, muzykaWlaczona, ustawDzwieki, ustawMuzyke } from "./muzyka";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { okazjeDnia } from "./menu/poraDnia";
 import { TarczaZywa } from "./menu/TarczaZywa";
@@ -74,11 +74,9 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
   const wysSceny = Math.round(Math.min(wys * 0.46, Math.max(wys * 0.34, wys - 470)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
-  useEffect(() => { // muzyka startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek), gaśnie po wyjściu z menu
-    if (Platform.OS !== "web") return;
-    const go = () => startMuzyki(); window.addEventListener("pointerdown", go, { once: true });
+  useEffect(() => { // 2.1.22: muzyką rządzi globalny menedżer (muzyka.ts: zainstalujMuzyke w App.tsx) — ekran jej nie startuje
     const t = setInterval(() => setCiek(losowaCiekawostka()), 12000);
-    return () => { window.removeEventListener("pointerdown", go); clearInterval(t); }; // muzyka gra dalej w karierze
+    return () => clearInterval(t);
   }, []);
 
   return (

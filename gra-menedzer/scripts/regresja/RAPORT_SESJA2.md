@@ -401,3 +401,26 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Pomiar kondycji (silnik, 40 par × 3 szczeble, start 95):** po meczu symulowanym XI ma średnio 76,9–78,1, po meczu na żywo
   80,0–81,2 — na żywo spada o ok. 3 pkt mniej (kierunek odwrotny niż w ZG, więc niska kondycja z przeglądarki ma inne źródło:
   więcej minut/mecze z rzędu). Kondycja w meczu = kalibracja silnika meczu (sesja 1) → zgłoszone, nie zmieniane.
+
+# Partia 5 (2.1.22) — sekcje 232–239
+
+## (1) Muzyka w menu — globalny menedżer
+
+* **Przyczyna:** start na jednym `pointerdown` (once) w MenuGlowne i App — gdy kontekst audio nie ruszył (iOS) albo został
+  zawieszony (tło, blokada), nic go nie wznawiało; planowanie 0,18 s naprzód + `setInterval` 30 ms → przestój strony (ciężki
+  ekran, symulacja dnia) urywał muzykę; wyciszenie bez licznika.
+* **Zmiana (`ui/muzyka.ts`):** `zainstalujMuzyke()` raz w App.tsx — gest w dowolnym miejscu (pointerdown/up, touchend, click,
+  keydown) i `visibilitychange`/`pageshow`/`focus` wznawiają kontekst i odtwarzanie, dopóki muzyka jest włączona (localStorage);
+  w tle `suspend`; planowanie 1,2 s naprzód i pomijanie zaległych kroków; wyciszenie z licznikiem (mecz i trening na żywo).
+  Usunięte starty z ekranów (MenuGlowne, App).
+* **Test:** parytet 232 (źródła) + `scripts/testy-gry/e2e4/muzyka.js` (Playwright): przed gestem cisza, po dotknięciu gra,
+  33 ekrany — gra cały czas, tło → wstrzymana, powrót → gra, wyłączenie trwałe po przeładowaniu, włączenie → gra. **OK.**
+
+## (2) Jedno zmęczenie meczowe
+
+* **Przyczyna:** na żywo 12–22/90 na każdą minutę (także doliczoną), bez murawy i sztabu, +3 w przerwie → ~3 pkt mniej zmęczenia.
+* **Zmiana:** `engine/zmeczenieMeczu.ts` (mnożnik: taktyka, styl, wytrzymałość, murawa, sztab; na żywo — minuty regulaminowe,
+  regeneracja w przerwie wliczona). `mecz.ts` — te same wartości i kolejność losowań. Usunięte `KALIBRACJA.urazy.naZywoNaMinute`.
+* **Pomiar (grający 90 min, bez schłodzenia):** różnica −0,24…+0,17 pkt na 9 szczeblach (było ~3). Okrzyki trenera na żywo
+  i przerwy na schłodzenie w upale — świadomie poza wspólną ścieżką (zdarzenia meczu na żywo). Parytet 233; 10, 16–20, 92,
+  129, 135, 139 zielone.

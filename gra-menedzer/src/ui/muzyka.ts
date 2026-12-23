@@ -206,19 +206,58 @@ function uruchomUtwor(i: number) {
   const c = ctx!; nastepnyCzas = c.currentTime + 0.12; startCzas = nastepnyCzas;
   powiadom();
 }
+/** 2.1.22: ile sekund naprzód planujemy dźwięki — długie zadania na stronie (symulacja dnia, ciężki ekran) i dławienie
+ *  timerów w tle nie urywają muzyki. */
+const WYPRZEDZENIE = 1.2;
 function petla() {
   const c = ctx; if (!c || !plan) return;
   const st16 = 60 / plan.u.bpm / 4;
-  while (nastepnyCzas < c.currentTime + 0.18) { zagrajKrok(c, nastepnyCzas); if (!plan) return; krok++; nastepnyCzas += st16 * (plan.u.gatunek === "lofi" && krok % 2 === 1 ? 1.12 : plan.u.gatunek === "lofi" ? 0.88 : 1); }
+  // przestój (karta w tle, zawieszony kontekst): pomijamy zaległe kroki bez grania (utwór idzie dalej, bez „serii” dźwięków)
+  while (nastepnyCzas < c.currentTime - 0.02) { krok++; nastepnyCzas += st16; if (Math.floor(krok / 16) >= plan.taktyRazem) { nastepny(true); return; } }
+  while (nastepnyCzas < c.currentTime + WYPRZEDZENIE) { zagrajKrok(c, nastepnyCzas); if (!plan) return; krok++; nastepnyCzas += st16 * (plan.u.gatunek === "lofi" && krok % 2 === 1 ? 1.12 : plan.u.gatunek === "lofi" ? 0.88 : 1); }
 }
 
 export function startMuzyki() {
   if (!muzykaWlaczona() || timer) return;
   const c = ac(); if (!c) return;
   if (!master) zbudujLancuch(c);
+  if (duck) duck.gain.value = licznikWyciszen > 0 ? 0 : 1;
   uruchomUtwor(idx);
-  timer = setInterval(petla, 30);
+  timer = setInterval(petla, 50);
   powiadom();
+}
+
+// ——— 2.1.22: globalny menedżer muzyki (jeden na aplikację, niezależny od ekranów) ———
+// Przeglądarki (Safari na iOS, Chrome na Androidzie) nie pozwalają grać dźwięku przed gestem użytkownika, a kontekst audio
+// potrafi zostać „zawieszony” (tło, połączenie, blokada ekranu — stan suspended/interrupted). Dotąd start wisiał na jednym
+// „pointerdown” w ekranie (once) — gdy kontekst nie ruszył albo został zawieszony, muzyka milkła do restartu. Teraz każdy
+// gest w dowolnym miejscu gry i powrót karty na pierwszy plan wznawia kontekst i odtwarzanie, dopóki gracz nie wyłączy
+// muzyki w ustawieniach (localStorage „muzyka”).
+let zainstalowany = false;
+/** Wznawia muzykę, jeśli jest włączona (wołane przy geście i powrocie na pierwszy plan). */
+export function wznowMuzyke() {
+  if (!muzykaWlaczona()) return;
+  const c = ac(); if (!c) return;
+  if (c.state !== "running") { try { void c.resume(); } catch { /* */ } }
+  if (!timer) startMuzyki();
+  else if (plan && nastepnyCzas < c.currentTime) nastepnyCzas = c.currentTime + 0.05;
+}
+/** Instaluje menedżer raz, w korzeniu aplikacji (App.tsx). Bez wywołań start/stop w ekranach. */
+export function zainstalujMuzyke() {
+  if (zainstalowany || typeof window === "undefined" || typeof document === "undefined") return;
+  zainstalowany = true;
+  const gest = () => wznowMuzyke();
+  for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) window.addEventListener(ev, gest, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") wznowMuzyke();
+    else if (ctx && ctx.state === "running") { try { void ctx.suspend(); } catch { /* */ } } // w tle cisza (iOS i tak wstrzymuje); po powrocie — wznowienie
+  });
+  window.addEventListener("pageshow", gest); window.addEventListener("focus", gest);
+  (window as unknown as { __dzMuzyka?: typeof stanMuzyki }).__dzMuzyka = stanMuzyki; // odczyt stanu dla testu regresji (scripts/testy-gry/e2e4/muzyka.js)
+}
+/** Stan menedżera (testy, odtwarzacz). */
+export function stanMuzyki(): { wlaczona: boolean; gra: boolean; kontekst: string; wyciszenia: number } {
+  return { wlaczona: muzykaWlaczona(), gra: !!timer, kontekst: ctx?.state ?? "brak", wyciszenia: licznikWyciszen };
 }
 export function stopMuzyki() {
   if (timer) clearInterval(timer); timer = null; plan = null;
@@ -244,8 +283,13 @@ export function aktualny(): { i: number; u: Utwor; postep: number } {
   const u = UTWORY[idx]; const p = plan && ctx ? Math.min(1, (ctx.currentTime - startCzas) / ((plan.taktyRazem * 16 * 60) / u.bpm / 4)) : 0;
   return { i: idx, u, postep: p };
 }
-/** Wyciszenie na czas meczu na żywo / treningu (muzyka cichnie, po meczu wraca). */
-export function wycisz(v: boolean) { if (duck && ctx) duck.gain.setTargetAtTime(v ? 0.0 : 1, ctx.currentTime, 0.4); }
+/** Wyciszenie na czas meczu na żywo / treningu (muzyka cichnie, po meczu wraca). 2.1.22: licznik — kilka źródeł naraz
+ *  (mecz + trening na żywo) nie odciszy muzyki za wcześnie; każde wycisz(true) zwalnia swoje wycisz(false). */
+let licznikWyciszen = 0;
+export function wycisz(v: boolean) {
+  licznikWyciszen = Math.max(0, licznikWyciszen + (v ? 1 : -1));
+  if (duck && ctx) duck.gain.setTargetAtTime(licznikWyciszen > 0 ? 0.0 : 1, ctx.currentTime, 0.4);
+}
 export const NAZWA_GATUNKU: Record<Gatunek, string> = { house: "house", synthwave: "synthwave", indie: "indie rock", dnb: "drum'n'bass", funk: "funk", lofi: "lo-fi", trance: "trance", chill: "chillout", rock: "rock", electro: "electro", hymn: "hymn stadionowy", ambient: "ambient" };
 
 /** Krótkie dźwięki interfejsu. */
