@@ -2,7 +2,8 @@
 // z PRAWDZIWEJ hali (stadionFP.akustyka → dzwiekMeczu: Sabine, echo trzepoczące — sesja 7, pkt 42), na plaży plener z pogodą;
 // komentator i spiker czytają relację meczu (engine/futsalPlaza/relacja — ten sam tekst co w panelu), w minucie, którą gra scena.
 // Reakcje trybun na strzały, gole i kartki daje sama scena (dzwiek/most3d — szyna zdarzeń 3D). Drużyny hali nie są klubami świata
-// gry, dlatego start dźwięku składamy tu (startZMeczu czyta s.kluby).
+// gry, dlatego start dźwięku składamy tu (startZMeczu / startZHali / startZPlazy czytają s.kluby). Głosy komentatora i spikera grają
+// w tym samym pogłosie obiektu (dzwiekMeczu → glosy/stan.ustawPoglosObiektu, sesja 7).
 import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import { relacjaMeczu } from "../../engine/futsalPlaza/relacja";
@@ -18,7 +19,8 @@ export function startDzwiekuFP(L: LigaFP, nazwy: [string, string], widzow: numbe
     klucz: `fp:${L.dysc}:${nazwy[0]}:${ak?.nazwaHali ?? ""}`, pojemnosc: poj, poziom: L.poziom, zadaszenie: fut ? "pelne" : "brak",
     nazwaKlubu: nazwy[0], gospodarz: nazwy[0], gosc: nazwy[1], widzow, sedzia: `sedziaFP:${L.key}:${nazwy[0]}:${nazwy[1]}`,
     mlyn: a.mlyn || undefined, zapal: a.zapal, emocja: a.emocja,
-    ...(fut ? { hala: ak?.hala ?? {} } : { pogoda: "slonce" as const }),
+    // plaża: plener na piasku jak startZPlazy sesji 7 (12d7940ca) — trybuny modułowe, gwar promenady, morze (arena nad morzem)
+    ...(fut ? { hala: ak?.hala ?? {} } : { pogoda: "slonce" as const, konstrukcja: "modulowa" as const, plaza: { morze: ak?.plaza?.morze ?? true } }),
   };
 }
 

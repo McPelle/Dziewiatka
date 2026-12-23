@@ -126,6 +126,8 @@ function zagraj(z: Zadanie, f: Fraza) {
   z.start ??= t;
   const s = ctx.createBufferSource(); s.buffer = f.buf; s.connect(wyjscie); s.start(t);
   if (z.rola === "spiker") { const w = wysylkaSpikera(ctx, wyjscie); if (w) s.connect(w); }
+  // sesja 7: komentator przy boisku (hala, plaża — stolik przy linii, nie kabina) — mikrofon łapie trochę akustyki obiektu
+  else if (z.rola === "komentator") { const w = wysylkaKomentatora(ctx, wyjscie); if (w) s.connect(w); }
   zrodla.add(s); s.onended = () => { zrodla.delete(s); };
   kursor = t + f.sucha + f.pauza;
   if (!mowi) { mowi = true; try { mowienieKomentatora(true); } catch { /* */ } }
@@ -143,6 +145,14 @@ function wysylkaSpikera(ctx: AudioContext, wyj: AudioNode): GainNode | null {
     splotSpikera = { ctx, wej, spl }; ustawIrSpikera();
   }
   return irSpikera ? splotSpikera.wej : null;
+}
+let wejKom: { ctx: BaseAudioContext; g: GainNode } | null = null;
+function wysylkaKomentatora(ctx: AudioContext, wyj: AudioNode): GainNode | null {
+  const w = wysylkaSpikera(ctx, wyj); if (!w || !splotSpikera || !irSpikera?.otwarte) return null;
+  if (!wejKom || wejKom.ctx !== ctx) { const g = ctx.createGain(); g.connect(splotSpikera.wej); wejKom = { ctx, g }; }
+  // mikrofon kierunkowy przy ustach: wysyłka ~1/3 spikera (hala ~3 s → ~0,18 · 0,35 względem wysyłki spikera)
+  wejKom.g.gain.value = Math.min(0.5, 0.2 + irSpikera.rt60 * 0.05);
+  return wejKom.g;
 }
 function ustawIrSpikera() {
   if (!splotSpikera) return; const { ctx, spl, wej } = splotSpikera;

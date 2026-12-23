@@ -9,9 +9,9 @@
 // dalejDzien (dzien.ts), wczytanie zapisu (ui/zapis.ts). Klub „w centrum” to s.mojKlub w obu trybach.
 // Deterministycznie: losowanie wyłącznie z trwałych kluczy (hasz id + sezon), bez Math.random.
 // Unikalność twarzy: nowe DNA omija zajęte w całym świecie (dna.zajeteDna), a strażnik zapewnijDna pilnuje ich co dzień.
-import { haszDna, losDna, zajeteDna, type RolaOsoby } from "../dna";
+import { haszDna, kluczImienia, losDna, zajeteDna, type RolaOsoby } from "../dna";
 import { zapamietajWiek } from "../generatorStarzenia";
-import { osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { imieZSzerokiejPuli, osobaZKlucza } from "../generatorRozmow/osobowosc";
 import type { StanGry } from "../types";
 import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "./typy";
 import { slotLudzi as slot, zakresKlubu, zakresMiasta } from "./odczyt";
@@ -55,6 +55,9 @@ export function stanLudziSwiata(s: StanGry): StanLudziSwiata {
 // ——— tworzenie osób ———
 type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number };
 let zajete: Set<number> | null = null; // DNA całego świata (liczone raz na obsadzanie)
+// Sesja 7: imiona + nazwiska rejestru wg progu „sezon obsadzenia zakresu” (zob. nowaOsoba); czyszczone po każdym obsadzaniu
+let imionaRej: Map<number, Set<string>> | null = null;
+const sezonZakresu = (s: StanGry, L: StanLudziSwiata, z: string) => L.zakresy[z] ?? s.sezon;
 
 function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwiata, nr: number, t?: Tozsamosc): OsobaSwiata {
   const op = FUNKCJE_SWIATA[f];
@@ -66,6 +69,20 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
     const o = osobaZKlucza(klucz, op.kobiety);
     tz = { klucz, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, dna: o.dna };
   }
+  // sesja 7: imię + nazwisko unikalne wśród ludzi świata (rejestr jest źródłem prawdy dla rozmów, życia klubu i 3D), bez
+  // zmiany imienia osobie, która już jest (ciągłość), i bez zależności ludzi wspólnych zakresów od trybu gry (parytet).
+  // Pula par imię + nazwisko jest podzielona na dwie rozłączne połowy (hasz pary): zakresy obsadzone na starcie świata biorą
+  // imiona z połowy 0, zakresy obsadzone później — z połowy 1. Zakres startowy omija tylko imiona zakresów startowych (te same
+  // w obu trybach), późniejszy — cały rejestr; następca w zakresie startowym nie trafi więc na osobę z zakresu późniejszego.
+  // Imiennik albo para z niewłaściwej połowy → nowe imię i nazwisko z szerokiej puli (ta sama płeć, ten sam klucz osoby).
+  const prog = sezonZakresu(s, L, zakres), start = Math.min(s.sezon, ...Object.values(L.zakresy)), startowy = prog <= start;
+  imionaRej ??= new Map();
+  const kl = startowy ? 0 : 1;
+  let zbior = imionaRej.get(kl);
+  if (!zbior) { zbior = new Set(); for (const x of Object.values(L.osoby)) if (!startowy || sezonZakresu(s, L, x.zakres) <= start) zbior.add(kluczImienia(x)!); imionaRej.set(kl, zbior); }
+  const zle = (k: string) => zbior!.has(k) || (haszDna(`polowa|${k}`) & 1) !== kl;
+  for (let j = 0; zle(kluczImienia(tz)!) && j < 80; j++) tz = { ...tz, ...imieZSzerokiejPuli(`${tz.klucz}#i${j}`, tz.plec) };
+  for (const z of imionaRej.values()) z.add(kluczImienia(tz)!);
   const r = los(`${tz.klucz}|wiek`);
   const wiek = tz.wiek ?? op.wiek[0] + Math.floor(r() * (op.wiek[1] - op.wiek[0] + 1));
   // DNA: z klucza tożsamości (ta sama osoba co w rozmowach / życiu klubu), przy kolizji z KIMKOLWIEK w świecie — przesunięcie
@@ -150,7 +167,7 @@ export function zapewnijLudziSwiata(s: StanGry): number {
       n += obsadzZakres(s, L, zakresKlubu(id), id);
       n += obsadzZakres(s, L, zakresMiasta(s.kluby[id].miasto));
     }
-  } finally { zajete = null; }
+  } finally { zajete = null; imionaRej = null; }
   for (const o of Object.values(L.osoby)) zapamietajWiek(o.dna, o.wiek);
   _gotowe.set(s, `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`);
   return n;
@@ -162,7 +179,7 @@ export function zapewnijLudziKlubu(s: StanGry, klubId: string): void {
   const L = stanLudziSwiata(s);
   if (L.zakresy[zakresKlubu(klubId)] != null && L.zakresy[zakresMiasta(k.miasto)] != null) return;
   zajete = null;
-  try { obsadzZakres(s, L, zakresKlubu(klubId), klubId); obsadzZakres(s, L, zakresMiasta(k.miasto)); } finally { zajete = null; }
+  try { obsadzZakres(s, L, zakresKlubu(klubId), klubId); obsadzZakres(s, L, zakresMiasta(k.miasto)); } finally { zajete = null; imionaRej = null; }
   for (const o of Object.values(L.osoby)) if (o.zakres === zakresKlubu(klubId) || o.zakres === zakresMiasta(k.miasto)) zapamietajWiek(o.dna, o.wiek);
 }
 
@@ -244,7 +261,7 @@ export function ludzieNowySezon(s: StanGry): number {
         wiad.push(`👥 ${naz[K ? 1 : 0][0].toUpperCase()}${naz[K ? 1 : 0].slice(1)} ${o.imie} ${o.nazwisko} (${o.wiek} l.) ${L.odeszli[L.odeszli.length - 1].powod}. Funkcję ${Kn ? "przejęła" : "przejął"} ${nast.imie} ${nast.nazwisko} (${nast.wiek} l.).`);
       }
     }
-  } finally { zajete = null; }
+  } finally { zajete = null; imionaRej = null; }
   if (L.odeszli.length > 80) L.odeszli = L.odeszli.slice(-80);
   for (const t of wiad.slice(0, 4)) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
   zapewnijLudziSwiata(s);
