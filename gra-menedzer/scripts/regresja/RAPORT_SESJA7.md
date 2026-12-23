@@ -215,3 +215,12 @@ Pomiar: harness sesji 4 `scripts/mecz3d/zrzuty.mjs` (ujęcie W1, iPhone 17 Pro M
 - Luka (noc): nasycenie 0,84 wobec ≈0,65. Albedo tego nie rozwiąże bez psucia dnia (próby: niebieski 0x04 / 0x16 / 0x20 → dzień 0,67 / 0,61 / 0,56, noc 0,90 / 0,79 / 0,72) — nocą brak neutralnego światła wypełniającego (hemi ×0,1 w MeczGrany3D); przekazane sesji 4 (właściciel światła).
 - Stara ścieżka Mecz3D (zapas po błędzie WebGL) będzie ciemniejsza — kalibracja wyłącznie na nowej ścieżce, zgodnie z poleceniem.
 - Zrzuty: `zrzuty_sesja7/murawa_meczgrany_dzien_wzorzec_bylo_jest.jpg`, `…_noc_wzorzec_bylo_jest.jpg`. Audyt 3D (skrót) OK.
+
+## Otoczenie boiska (G7.19, cz. 1): sprzęt realizacji TV przy boisku
+
+- Było: pas za bramkami pusty (w N10/N11 — kamery na statywach, skrzynie, kable).
+- Jest: `src/ui/three/sprzetRealizacji3d.ts` (plan + 3 scalone siatki), wpięty w ubiór stadionu (`ubiorStadionuMeczu.ts`), więc działa na MeczGrany3D. Liczba kamer ze szczebla (realizmMeczu: TV 18, region 8, stream 3, kibic 1):
+  - TV: dwie strefy za KAŻDĄ bramką (UEFA, Regulamin LM 2025/26, zał. E, E.2.4; strefa od linii 5 m ku chorągiewce — wymiary z E.2.4 regulaminu WEC 2026/27), 3 m za linią (SIR art. 5), kamera przy linii środkowej po stronie kamery głównej ≥ 3 m od pola (E.2.2);
+  - region: jedna strefa za każdą bramką; stream: kamera na rusztowaniu przy linii środkowej; kibic: nic na stałe.
+- Źródła potwierdzone z indeksu wyszukiwarki documents.uefa.com (strony zwracają 404 przy pobraniu — nie obchodzone).
+- Ludzie (operatorzy, fotoreporterzy) — API sesji 5. Zrzuty: `zrzuty_sesja7/sprzet_realizacji_*.jpg`.

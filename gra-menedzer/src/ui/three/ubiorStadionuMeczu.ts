@@ -5,6 +5,7 @@
 //  • rodzaj tablicy wyników ze szczebla (realizmMeczu.oprawaMeczuLive → telebim / elektroniczna / ręczna / brak);
 //  • oprawa stadionu wg rozgrywek (engine/oprawaStadionu → oprawaStadionu3d: tablica centralna, łuk, postument, koło, flagi,
 //    owijki, kubiki, akredytacje), piłka meczu i piłka zimowa (engine/pilki, realizmMeczu.pilkaZimowaMeczu);
+//  • sprzęt realizacji TV przy boisku (sprzetRealizacji3d: kamery wg UEFA zał. E i SIR art. 5, liczba ze szczebla);
 //  • plansza rozgrywek na bandach LED (wyjście drużyn, 2. połowa, doliczony czas ligi) i treść tablicy (zegar ze stanBelki).
 // Logo rozgrywek — to samo co belka TV (ui/logoOprawy); nigdy logotypów nadawców.
 //
@@ -25,7 +26,8 @@ import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { uriLogoOprawy } from "../logoOprawy";
 import { ustawMeczReklam } from "./sponsorzyStadionu3d";
 import { zbudujOpraweStadionu, type OprawaStadionu3D } from "./oprawaStadionu3d";
-import { SZ, type Stadion3D } from "./stadion3d";
+import { DL, SZ, type Stadion3D } from "./stadion3d";
+import { planSprzetuRealizacji, zbudujSprzetRealizacji } from "./sprzetRealizacji3d";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
 export interface UbiorStadionu {
@@ -64,6 +66,8 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
         const o3 = zbudujOpraweStadionu(plan, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: o.jakosc ?? (lekka ? 0 : 2), lekka, barierka: pb.rodzaj === "banery", logoUri: uriLogoOprawy(plan.logo), pilka: pm, zima });
         scena.add(o3.grupa); return o3;
       } catch { return undefined; } })();
+      // sprzęt realizacji TV przy boisku (kamery na statywach, skrzynie) — liczba kamer ze szczebla (realizmMeczu), miejsca wg UEFA
+      try { const ps = planSprzetuRealizacji(op?.kamery ?? 0, DL, SZ); if (ps.kamery.length) scena.add(zbudujSprzetRealizacji(ps, { lekka })); } catch { /* bez sprzętu */ }
       const plansza = (czas: number) => { if (oprR && oprR.stylBelki.uklad !== "minimalny") stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), czas); };
       let minBelki = -1, zegar: string | undefined, ledDolPol = 0;
       const skrot = (id: string, z: string) => s.kluby[id]?.skrot ?? z;
