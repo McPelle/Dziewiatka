@@ -554,3 +554,17 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   KONTROLA: `zrzuty_sesja7/tablica_reczna_4liga_4k.jpg` (IV liga, wynik 2:1 = belka) i `tablica_led_ekstraklasa_4k.jpg`
   (tablica zawieszona pod dachem trybuny W: pasek „PKO BP EKSTRAKLASA · 2. KOLEJKA”, GÓR 3:1 JAG = belka, 64′ — ostra).
   Belka TV: tylko logo rozgrywek (LogoOprawy/LogoLigi), bez znaczka nadawcy (granica koordynatora 23.12).
+
+## #78 w meczu 11 × 11: test e2e na paczce testowej (nie do gry)
+- `scripts/aktualizacja-swiata/e2e.ts` + `paczkaTestowa.ts` (paczka nr 900, źródło test.invalid — tylko test): 13/13 ✓ —
+  dzień przed datą transfer odłożony; w dniu daty zawodnik w nowym klubie (kadra, klubId), numer wolny i jedyny, napis na
+  koszulce, kadra meczu na żywo nowego klubu (nie ma go w starym); nazwy klubu i ligi czekają na sezon 2027/28; po przełomie
+  w stanie, w oprawie (krotka → belka, LED, tablica) i w meczu; bez logo „100” po sezonie stulecia; idempotencja.
+- Poprawki znalezione testem:
+  - `rocznik`: transfer nadaje wolny numer w nowym klubie, gdy dotychczasowy jest zajęty albo zastrzeżony (wcześniej dubel);
+  - `oprawaRozgrywek/tozsamosc`: partner tytularny 2026/27 („PKO BP”, „Betclic”) dopisywany tylko do nazwy generycznej i tylko
+    w sezonie 2026/27 — nazwa ligi zmieniona paczką nie jest już nadpisywana; logo jubileuszowe „100” i motyw „sezon stulecia”
+    tylko w 2026/27 (dalej emblemat ligi). Oprawa TV 1029/1029, parytet 33, 200–204, 215 OK, tsc.
+- KONTROLA: `zrzuty_sesja7/aktualizacja_swiata_przed_po.jpg` — scena MeczGrany3D (harness lokalnie), u góry tablica LED,
+  u dołu bandy: przed „PKO BP EKSTRAKLASA · 2. KOLEJKA”, po przełomie „TEST EKSTRAKLASA · 2. KOLEJKA”. Zawodnik po transferze
+  w kadrze meczu — sprawdzony testem (w tym przebiegu harnessu nie wyszedł w jedenastce, więc bez ujęcia z podpisem).

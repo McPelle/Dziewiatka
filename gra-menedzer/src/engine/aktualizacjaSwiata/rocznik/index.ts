@@ -46,7 +46,11 @@ function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
       const id = z0.zawodnicy.find((x) => { const p = s.zawodnicy[x]; return p && `${p.imie} ${p.nazwisko}` === z.zawodnik; });
       if (!id) return "zawodnika nie ma już w klubie (świat gry poszedł inną drogą)";
       z0.zawodnicy = z0.zawodnicy.filter((x) => x !== id); if (!d.zawodnicy.includes(id)) d.zawodnicy.push(id);
-      s.zawodnicy[id].klubId = d.id;
+      const p = s.zawodnicy[id]; p.klubId = d.id;
+      // numer w nowym klubie: zostaje, gdy wolny; zajęty (albo zastrzeżony po legendzie) — najniższy wolny (bramkarz od 12)
+      // — prawdziwy numer po transferze poda dopiero oficjalny komunikat klubu (wtedy osobna zmiana w paczce)
+      const zajete = new Set<number>([...(d.numeryZastrzezone ?? []), ...d.zawodnicy.filter((x) => x !== id).map((x) => s.zawodnicy[x]?.numer).filter((n): n is number => typeof n === "number" && n > 0)]);
+      if (!(p.numer > 0) || zajete.has(p.numer)) { let n = p.poz === "BR" ? 12 : 2; while (zajete.has(n)) n++; p.numer = n; }
       return true;
     }
     case "przepis": return true; // przepis działa przez moduł przepisów (klucz) — paczka tylko go ogłasza
