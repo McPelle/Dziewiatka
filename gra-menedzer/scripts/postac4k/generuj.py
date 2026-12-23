@@ -852,6 +852,29 @@ def main():
     tri_all, tri_uv = T, TU
     log("po cięciach:", len(T), "trójkątów,", n, "wierzchołków")
     Nall = normalne(Vg, tri_all)
+    # 2.1.20 (E2 POWRÓT 1, pkt 3): cięcia (linia włosów przez czoło, y ≈ 1,83) zostawiają zawinięte, cienkie trójkąty — normalne
+    # wierzchołków na linii cięcia odwrócone o 90–180° (jasna pozioma linia przez czoło i ślad na skroni w świetle meczu).
+    # Normalna skierowana do wnętrza głowy → średnia dobrych sąsiadów (w ostateczności kierunek promieniowy)
+    Ek = np.concatenate([tri_all[:, [0, 1]], tri_all[:, [1, 2]], tri_all[:, [2, 0]]]); Ek = np.concatenate([Ek, Ek[:, ::-1]])
+    przyCieciu = np.abs(f_wlosy(np.arange(n))) < 0.03  # tylko pas przy linii cięcia włosów (uszy, wargi, powieki, palce mają ostre krawędzie celowo)
+    srG = jp["head"] + np.array([0, 0.035, -0.02]); rad = Vg - srG; rad /= np.maximum(1e-9, np.linalg.norm(rad, axis=1))[:, None]
+    Nn = Nall / np.maximum(1e-14, np.linalg.norm(Nall, axis=1))[:, None]
+    zle = przyCieciu & ((Nn * rad).sum(1) < 0.2)  # normalna do wnętrza głowy (zawinięte trójkąty na linii cięcia)
+    zle0 = int(zle.sum())
+    for _ in range(4):
+        if not zle.any(): break
+        dobre = ~zle; Sn = np.zeros_like(Nn); np.add.at(Sn, Ek[:, 0], Nn[Ek[:, 1]] * dobre[Ek[:, 1]][:, None])
+        ma = np.linalg.norm(Sn, axis=1) > 1e-9; nap = zle & ma
+        Nn[nap] = Sn[nap] / np.linalg.norm(Sn[nap], axis=1)[:, None]; zle = zle & ~ma
+    Nn[zle] = rad[zle]
+    # cienkie trójkąty po obu stronach cięcia: normalne ważone polem skaczą o ~15° na 1,5 mm (grzbiet światła przez całe czoło) —
+    # wygładzenie normalnych w pasie cięcia (Laplace w przestrzeni normalnych, sąsiedzi z całej siatki)
+    pas = np.abs(f_wlosy(np.arange(n))) < 0.06
+    for _ in range(6):
+        Sn = np.zeros_like(Nn); np.add.at(Sn, Ek[:, 0], Nn[Ek[:, 1]]); Sn /= np.maximum(1e-14, np.linalg.norm(Sn, axis=1))[:, None]
+        Nn[pas] = Nn[pas] * 0.4 + Sn[pas] * 0.6; Nn /= np.maximum(1e-14, np.linalg.norm(Nn, axis=1))[:, None]
+    Nall = Nn
+    log("normalne odwrócone na linii cięcia włosów:", zle0, "poprawione; wygładzony pas cięcia:", int(pas.sum()), "wierzchołków")
     # ——— regiony: strefa + wartości pól w środku trójkąta (linie cięć są gładkie, więc i brzegi części) ———
     C = Vg[T].mean(1); kb = kosc_tr(T); sgn = np.where(C[:, 0] > 0, "l", "r")
     def tc(c, a, b, s_): return float(t_os(c[None], a + "_" + s_, b + "_" + s_)[0])
@@ -1208,6 +1231,24 @@ def main():
     pis = glb.Pisarz()
     # obraz skóry (E1: tekstura MakeHuman ze starego modelu — ten sam układ UV MakeHuman; E2 podmienia na 4K)
     img_dane, _ = st.widok(J["images"][0]["bufferView"])
+    # 2.1.20 (E2 POWRÓT 1, pkt 3): jasna kreska na skroni / linia przez czoło w świetle meczu — w teksturze MakeHuman (dawny model)
+    # jasne smugi w obszarze czoła i skroni. W UV tych trójkątów jasne detale obcięte do lokalnej średniej (ciemne pory zostają);
+    # raz — obraz po obróbce ma nazwę „skora_e2czolo” (szablon szkieletu to bieżący model gry)
+    if J["images"][0].get("name") != "skora_e2czolo":
+        import io as _io
+        from PIL import Image as _Im, ImageDraw as _Dr, ImageFilter as _Fl
+        imS = _Im.open(_io.BytesIO(img_dane)).convert("RGB"); W_, H_ = imS.size
+        maska = _Im.new("L", (W_, H_), 0); dr = _Dr.Draw(maska)
+        t_sk = np.concatenate([ti_ for nm_, ti_, _ in plan if nm_ == "Skora"])
+        Cs = Vg[tri_all[t_sk]].mean(1)
+        czolo = t_sk[(Cs[:, 1] > 1.78) & (Cs[:, 1] < 1.89) & (Cs[:, 2] > 0.03) & (np.abs(Cs[:, 0]) < 0.085)]
+        for t_ in czolo: dr.polygon([(float(VT[tri_uv[t_, k], 0] * W_), float(VT[tri_uv[t_, k], 1] * H_)) for k in range(3)], fill=255)
+        maska = maska.filter(_Fl.MaxFilter(9)).filter(_Fl.GaussianBlur(6))
+        A0 = np.asarray(imS, np.float32); Bl = np.asarray(imS.filter(_Fl.GaussianBlur(10)), np.float32)
+        M_ = np.asarray(maska, np.float32)[..., None] / 255.0
+        A1 = A0 * (1 - M_) + np.minimum(A0, Bl * 1.025) * M_
+        bo_ = _io.BytesIO(); _Im.fromarray(np.clip(A1, 0, 255).astype(np.uint8)).save(bo_, "WEBP", quality=90, method=6); img_dane = bo_.getvalue()
+        log("tekstura skóry: czoło i skronie bez jasnych smug —", len(czolo), "trójkątów UV")
     img_bv = pis.surowe(img_dane)
     prims = []
     # materiały: stare 10 (kontrakt strojów) + nowe części postaci 4K
@@ -1307,7 +1348,7 @@ def main():
     for an in nj["animations"]:
         for sm in an["samplers"]:
             sm["input"] = przepisz(sm["input"]); sm["output"] = przepisz(sm["output"])
-    nj["images"] = [{"bufferView": img_bv, "mimeType": "image/webp", "name": "skora_e1"}, {"bufferView": oko_bv, "mimeType": "image/webp", "name": "oko"}]
+    nj["images"] = [{"bufferView": img_bv, "mimeType": "image/webp", "name": "skora_e2czolo"}, {"bufferView": oko_bv, "mimeType": "image/webp", "name": "oko"}]
     nj["textures"] = [{"extensions": {"EXT_texture_webp": {"source": 0}}, "sampler": 0}, {"extensions": {"EXT_texture_webp": {"source": 1}}, "sampler": 0}]
     nj["materials"] = nj_mat
     nj["extensionsUsed"] = sorted(set(nj.get("extensionsUsed", [])) | {"KHR_mesh_quantization"})

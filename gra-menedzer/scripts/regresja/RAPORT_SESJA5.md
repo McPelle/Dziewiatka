@@ -252,3 +252,12 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
   Testy: tsc, parytet pełny OK (w tym nowe kontrole w 169), jakosc4k 46.
 * **Werdykt własny:** mora LEPIEJ (zniknęła), kołnierz LEPIEJ (0 wcięć z przodu/tyłu/boku; zostają pojedyncze piksele na styku
   z barkiem w 3/4). Port WebGPU: kod dopisany, sprawdzony tylko kompilacją i sceną bez błędów (SwiftShader).
+
+### E2 POWRÓT 1 — (3) linia na czole i ślad na skroni
+* **Linia przez czoło (przyczyna):** cięcie siatki po linii włosów (y ≈ 1,83 m) zostawia cienkie trójkąty po obu stronach — normalne
+  ważone polem skakały o ~15° na 1,5 mm (pomiar GLB: 18,4°/mm) → grzbiet światła przez całe czoło. Generator: normalne do wnętrza
+  głowy w pasie cięcia → średnia dobrych sąsiadów, potem wygładzenie normalnych w pasie (6 przebiegów) → 6,7°/mm.
+* **Ślad na skroni:** jasne smugi w teksturze MakeHuman (dawny model) w obszarze czoła/skroni, wyciągane przez światło meczu —
+  w UV tych trójkątów (884) jasne detale obcięte do lokalnej średniej, ciemne pory zostają (raz; obraz „skora_e2czolo”).
+* Zrzut `e2_czolo_linia_przed_po.jpg` (osoby 0/4/5, światło meczu). Testy: tsc, parytet 20+150–169, jakosc4k 46 OK.
+* **Werdykt własny:** linia LEPIEJ (zniknęła), ślad na skroni LEPIEJ (prawie zero, bardzo słaby u jednej osoby).
