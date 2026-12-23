@@ -31,7 +31,8 @@ import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
 import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
 import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar";
-import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma"; // silnik 3D ładowany przy pierwszym meczu
+import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
+import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
@@ -84,7 +85,9 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op
   const h = (s.sezon * 31 + s.kolejka * 7 + domId.length) % 100;
   const gm = godzinaMeczu(s, domId, s.kolejka, d);
   const godzM = op?.godz ?? gm.godz; // puchar: godzina z oprawy rundy (TV wieczorem pod światłami / bez świateł przed zmrokiem)
-  const noc = op ? op.noc : maOswietlenie(k) && gm.wieczor;
+  // jedno źródło pory dnia (mecz3d/poraMeczu: data gry + godzina + miasto → słońce): noc — słońce < −6° i obiekt ma światła
+  const pm = poraMeczu(s, k, { data: d, godz: godzM });
+  const noc = op ? op.noc : maOswietlenie(k) && pm.noc;
   const zima = mies === 12 || mies <= 2, jesien = mies >= 10 && mies <= 11;
   const pr = (domId === s.mojKlub || goscId === s.mojKlub) ? pogodaWDniuMeczu(s, k.miasto, s.kolejka, s.ligi[k.poziom - 1]?.terminarz.length ?? 30) : undefined; // ta sama pogoda co w prognozie i w wyniku
   const zPrognozy: Ustawienia3D["pogoda"] | undefined = pr?.widok3d ?? (pr?.kod ? (pr.kod === "snieg" || pr.kod === "mroz" ? "snieg" : pr.kod === "deszcz" || pr.kod === "sztorm" ? "deszcz" : pr.kod === "mgla" ? "mgla" : "slonce") : undefined);
@@ -96,7 +99,7 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean, op
   // „złota godzina”: ok. 2,5 h przed zachodem słońca w danym miesiącu (Polska, z czasem letnim) — niskie słońce, długie cienie
   const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5];
   const hm = godzM.split(":").map(Number), godzF = (hm[0] || 0) + (hm[1] || 0) / 60, zach = ZACHOD[mies - 1];
-  const wieczor = !noc && godzF >= zach - 2.5;
+  const wieczor = !noc && (op ? godzF >= zach - 2.5 : pm.wieczor || pm.noc); // noc bez świateł na obiekcie — co najmniej zmierzch
   const w: Ustawienia3D = { noc, wieczor, pogoda, widzowie, lekka, derby: !!jestDerby(s, domId, goscId), pusto, godz: godzM };
   // kontrola wizualna (scripts/zrzuty): localStorage „dz_zrzuty_warunki” = {"noc":true,"pogoda":"deszcz",...} nadpisuje porę i pogodę
   try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_zrzuty_warunki") : null; if (t) Object.assign(w, JSON.parse(t)); } catch { /* brak */ }

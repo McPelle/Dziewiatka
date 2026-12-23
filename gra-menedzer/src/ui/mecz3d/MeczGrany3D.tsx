@@ -145,7 +145,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         sw.slonce.intensity = 0.55; sw.slonce.color.set(0xeef2ff);
         const cieniSpotow = reg.jakosc.nazwa === "4K" ? 4 : reg.jakosc.cienie > 1 ? 2 : 0;
         sw.spoty.forEach((sp, i) => {
-          sp.intensity *= 2.8; sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
+          sp.intensity *= 5.0; sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
           sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
           if (i < cieniSpotow) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230; }
         });
@@ -232,7 +232,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? 0.2 : wieczor ? 0.18 : 0.14, 0.5, noc ? 0.95 : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
-        composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: 0.85 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? 1.04 : 0.85 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
           fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * vec3(1.02, 1.0, 0.94); gl_FragColor = c; }" }));
         composer.addPass(new OutputPass());
         // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
