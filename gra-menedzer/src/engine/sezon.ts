@@ -1,4 +1,5 @@
 import { klubGenerowany } from "./osobyGenerowane/osoby";
+import { znacznikMeczu } from "./znacznikLosu"; // 2.1.18: testy parytetu krok w krok
 import { zapewnijDna } from "./dna";
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { wplywStylu } from "./kreatorMenedzera";
@@ -1197,6 +1198,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const liga of s.ligi) {
     if (r >= liga.terminarz.length) continue;
     const wyniki = liga.terminarz[r].map(([dom, gosc]) => {
+      znacznikMeczu(dom, gosc); // 2.1.18: pozycja strumienia losowań na starcie meczu (testy parytetu krok w krok; w grze — nic)
       const druz = (id: string, rywal: string) =>
         id === s.mojKlub
           ? { klubId: id, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie }
