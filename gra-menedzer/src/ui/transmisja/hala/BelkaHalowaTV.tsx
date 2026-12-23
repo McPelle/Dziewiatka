@@ -18,16 +18,18 @@ const Faule = ({ n, prawa }: { n: number; prawa: boolean }) => (
       : Array.from({ length: 5 }, (_, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: i < n ? "#f2c230" : "rgba(255,255,255,0.22)" }} />)}
   </View>);
 
-export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d8f", rz = 12 }: { t: TablicaHalowa; klubA?: Klub; klubB?: Klub; kolA?: string; kolB?: string; rz?: number }) {
+/** `prof` — pola profilu oprawy hali/plaży sesji 3 (profilOprawyFP: faule, timeout); brak = pokazuj, gdy tablica je ma. */
+export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d8f", rz = 12, prof }: { t: TablicaHalowa; klubA?: Klub; klubB?: Klub; kolA?: string; kolB?: string; rz?: number; prof?: { faule?: boolean; timeout?: boolean } }) {
+  const pokFaule = prof?.faule !== false, pokTO = prof?.timeout !== false;
   const druzyna = (skr: string, k: Klub | undefined, kol: string, faule: number | undefined, to: boolean | undefined, prawa: boolean) => (
     <View style={{ alignItems: prawa ? "flex-end" : "flex-start", paddingHorizontal: 6, justifyContent: "center" }}>
       <View style={{ flexDirection: prawa ? "row-reverse" : "row", alignItems: "center", gap: 4 }}>
         <View style={{ width: 3, height: rz * 1.4, backgroundColor: kol }} />
         {k ? <HerbTV klub={k} rozmiar={Math.round(rz * 1.3)} /> : null}
         <Text style={{ color: "#fff", fontSize: rz, fontWeight: "900", fontFamily: CZCIONKA, letterSpacing: 0.5 }}>{skr}</Text>
-        {to ? <View style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 2, borderRadius: 2 }}><Text style={{ color: "#fff", fontSize: 7, fontWeight: "900" }}>T-O</Text></View> : null}
+        {to && pokTO ? <View style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 3, borderRadius: 2 }}><Text style={{ color: "#fff", fontSize: 7.5, fontWeight: "900" }}>T</Text></View> : null}
       </View>
-      {faule != null ? <Faule n={faule} prawa={prawa} /> : null}
+      {faule != null && pokFaule ? <Faule n={faule} prawa={prawa} /> : null}
     </View>);
   return (
     <View pointerEvents="none" style={POZ_BELKI_TV}>

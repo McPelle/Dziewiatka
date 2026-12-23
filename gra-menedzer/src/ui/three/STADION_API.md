@@ -54,7 +54,7 @@ zamiast uproszczonych własnych. Wszystko poniżej jest w `src/ui/three/`, buduj
 ## Grafika TV (nakładki)
 - `WarstwaPlanszTV`, `pokazPlansze(typ, dane)` (`ui/transmisja/plansze/`): plansze transmisji według rozgrywek (`oprawaRozgrywek`, `profilOprawyTV`).
 - Herb zawsze przez `HerbTV` (bez tła).
-- **Futsal i plaża:** `BelkaHalowaTV({ t, klubA, klubB, kolA, kolB })` (`ui/transmisja/hala/BelkaHalowaTV.tsx`).
+- **Futsal i plaża:** `BelkaHalowaTV({ t, klubA, klubB, kolA, kolB, prof })` (`ui/transmisja/hala/BelkaHalowaTV.tsx`).
   - `t` ma kształt `TablicaTV` sesji 3: `dysc`, skróty, wynik, `okres`, `czas`, `faule?`, `timeout?`.
-  - Faule akumulowane to 5 kropek, od 6. faulu pasek „10 M”. Do tego znacznik T-O i okres pod czasem (Futsal FIFA 2025/26, 7.1, 7.3, 13.4–13.5; plaża FIFA 2024/25, 7.1).
+  - Faule akumulowane to 5 kropek, od 6. faulu pasek „10 M”. Do tego znacznik „T” przy time-oucie i okres pod czasem; `prof` to pola `faule` i `timeout` z `profilOprawyFP` sesji 3 (Futsal FIFA 2025/26, 7.1, 7.3, 13.4–13.5; plaża FIFA 2024/25, 7.1).
   - Podgląd: `scripts/oprawa-tv/zrzuty7.mjs --poziom=ekstraklasa:hala,ekstraklasa:plaza`.
