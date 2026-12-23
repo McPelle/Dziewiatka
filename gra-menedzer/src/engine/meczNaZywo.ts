@@ -1385,8 +1385,13 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
   else out.push(m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`);
   return out.slice(0, 6);
 }
-/** Dograj do końca bez oglądania (albo do przerwy). */
-export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) { let n = 0; while (!m.koniec && n++ < 400) { krokMinuty(s, m); if (doPrzerwy && przerwa(m)) break; } }
+/** Dograj do końca bez oglądania (albo do przerwy), bez decyzji gracza. Sesja 6 (zgłoszenie sesji 3, 2.1.19): na czas autogry zmiany w drużynie gracza robi asystent
+ *  jak trener AI (m.asystent → zmieniaGracz: planZmian, okienka minutyZmian, zmiany po urazie); taktyka zostaje z planów gracza. */
+export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {
+  const bylo = m.asystent, moj = m.moja ? (m.moja === "dom" ? m.dom : m.gosc).klubId : null;
+  if (!bylo && m.moja && moj && decydujeGracz(s, moj)) m.asystent = m.moja;
+  try { let n = 0; while (!m.koniec && n++ < 400) { krokMinuty(s, m); if (doPrzerwy && przerwa(m)) break; } } finally { m.asystent = bylo; }
+}
 
 /** Para meczu Twojej drużyny w bieżącej kolejce ligowej (gospodarz, gość) albo null (pauza). */
 export function paraMojegoMeczu(s: StanGry): [string, string] | null {

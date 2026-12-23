@@ -60,6 +60,7 @@ export function zbierzMinute(m: MeczLive, s?: StanGry) {
   const celnyTor = sek.some((p) => p.zdarzenie === "gol" || p.zdarzenie === "obrona");
   for (let k = S.nStrz; k < n; k++) {
     const st = m.staty.strzaly[k]; const sd = st.strona === "dom" ? 0 : 1;
+    if (st.gol && !st.kto) continue; // samobój (meczNaZywo: gol bez strzelca) — nie jest strzałem żadnego zawodnika
     let j = !nowyTor ? -1 : st.kto ? sek.findIndex((p) => p.nosnik === st.kto) : -1;
     if (j < 0 && !st.kto && nowyTor) for (let q = koniec; q >= 0; q--) if (strona(sek[q]?.nosnik) === sd) { j = q; break; }
     const kto = st.kto ?? (j >= 0 ? sek[j].nosnik : undefined); if (!kto) continue;

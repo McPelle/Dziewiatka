@@ -855,3 +855,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Brak źródłowej normy żółtych dla niższych lig; jeśli się pojawi, oba silniki trzeba przesunąć razem.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Autogra meczu gracza: zmiany robi asystent jak trener AI (kod sesji 6); samobój nie jest strzałem zawodnika (KONTROLA 112)
+- **Zrobione:** dograjDoKonca (kod od sesji 6, wklejony w moim silniku): na czas autogry m.asystent = strona gracza, potem przywracane. Pomiar: 3 × 946 meczów EK, gracz − ten sam klub jako AI, ze wspólnym ziarnem pogody: −0,031:−0,035 (σ ≈ 0,032; cel ≤ 0,07). Wcześniejsze −0,14 to artefakt pomiaru: generatorPogody.ziarnoPogody bierze s.mojKlub, gdy s.ziarnoPogody brak, więc przebieg „gracz” i przebieg „AI” miały inną pogodę (mnożnik w 1. minucie ×0,991 / ×1,017; reszta czynników λ identyczna). Wyłączenie gałęzi gracza (styl, pressing, blok, stanGry, efekt taktyki, czynniki, plany, ławka) nie zmieniało wyniku. Samobój: zbierzMinute przypisywał strzał bez strzelca nosnikowi z toru — 5 niezgodności na 150 meczów, po poprawce 0.
+- **Źródło:** —
+- **Model gry:** zachowanie asystenta w autogrze = trener AI (MODEL, jak mecz w tle).
+- **Ryzyka:** W grze ziarno pogody jest stałe po pierwszym wywołaniu, więc artefakt dotyczy tylko pomiarów z przestawianym s.mojKlub.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

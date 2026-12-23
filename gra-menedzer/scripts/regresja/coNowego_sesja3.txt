@@ -108,3 +108,5 @@ Grając zawodnikiem możesz porozmawiać z sędzią, protestować albo spróbowa
 W taktyce ustawisz osobno kształt drużyny z piłką i bez piłki oraz reakcję po stracie.
 Trenerzy rywali dobierają nastawienie do Twojej formy i do tego, czy grają u siebie, czy na wyjeździe.
 Mecz na żywo w niższych ligach pokazuje tyle żółtych kartek co mecz symulowany (wcześniej w IV lidze było ich ok. 17% więcej).
+„Dograj do końca” w meczu na żywo: asystent robi zmiany za Ciebie, tak jak trener rywala.
+Samobójczy gol nie dopisuje już strzału żadnemu zawodnikowi w statystykach meczu.
