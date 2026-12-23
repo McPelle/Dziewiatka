@@ -41,6 +41,7 @@ import { wplywNaWycene } from "./wycena";
 import { dlaczegoNieGra } from "./dlaczego";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
+import { umowaButowFP, umowyDruzynyFP } from "./umowy";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -72,6 +73,8 @@ export function widokFP(s: StanGry, zid: string) {
       dlaczego: dlaczegoNieGra(s, zid, d), // P150
       tv: L && u?.ostatni ? { tabela: planszaTabeliTV(L), tablica: (n: number, w: ReturnType<typeof relacjaMeczu>) => tablicaTV(L, u.ostatni!.a, u.ostatni!.b, w, n) } : undefined, // H47
       relacja: L && u?.ostatni ? (() => { const m = L.wyniki[u.ostatni!.kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); return m ? relacjaMeczu(s, L, u.ostatni!.kol, m, idx, `${z.imie} ${z.nazwisko}`) : undefined; })() : undefined, // H46
+      // 2.1.20: kontrakty strojowe i sponsorzy drużyny + umowa butów osoby — wspólny kod piłki 11-osobowej (umowy.ts)
+      umowy: L && u ? { ...umowyDruzynyFP(s, L, u.druzyna), buty: umowaButowFP(s, zid)?.marka } : undefined,
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
   };
