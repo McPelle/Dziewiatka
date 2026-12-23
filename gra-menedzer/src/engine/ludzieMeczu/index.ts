@@ -19,6 +19,7 @@ import { BLOKOW, blokDna, blokStadionu, blokZId, dnaKibicaMiejsca, mieszaj, zapa
 import type { CharakterOsoby, GrupaMeczu, OsobaMeczu, StanLudziMeczu, ZachowanieOsoby, ZapisOsobyMeczu } from "./typy";
 export type { GrupaMeczu, OsobaMeczu, StanLudziMeczu, CharakterOsoby, ZachowanieOsoby } from "./typy";
 export { dnaKibicaMiejsca, blokStadionu, strefaMiejsca, mieszaj, odmieszaj, blokDna } from "./kibice";
+export { zarejestrujDostawceModeluOsoby, jestDostawcaModeluOsoby, modelOsoby, specOsobyMeczu, specKibica, MIEJSCA_DO_PODMIANY, type SpecOsoby, type LodOsoby, type RolaModelu, type DostawcaModeluOsoby } from "./modelOsoby"; // 2.1.20: hak rejestr → model (sesja 5)
 
 interface OpisGrupy {
   zakres: "klub" | "miasto"; /** pula osób (najwięcej widocznych przy boisku — plan otoczenia) */ ile: number; rola: RolaOsoby;

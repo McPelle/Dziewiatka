@@ -3361,6 +3361,10 @@ async function sekcja81LudzieMeczu() {
   ok(czesci.length === 5 && JSON.stringify(kon.opis) === JSON.stringify(kon2.opis) && kon.opis.wysKlebu >= 1.58 && kon.opis.wysKlebu <= 1.75, `koń z DNA jeźdźca (ta sama para na każdym meczu): ${kon.opis.masc}, ${kon.opis.odmiana}, ${kon.opis.wysKlebu} m w kłębie; kłoda, szyja, łeb, ogon, siodło`);
   const masci = new Set(Array.from({ length: 400 }, (_, i) => K3.cechyKonia(i * 7919 + 13).masc.nazwa));
   ok(masci.size === 6, `maści z DNA: ${[...masci].join(", ")}`);
+  // 2.1.20: hak rejestr ludzi → model osoby (dostawca: sesja 5); bez dostawcy — null (osoba niewidoczna, nigdy bryła)
+  { const st = LM.osobaMeczu(zs, dom, "steward", 0), sp = LM.specOsobyMeczu(st, 1, dom), bez = LM.modelOsoby(sp);
+    const zw = LM.zarejestrujDostawceModeluOsoby((o) => `${o.rola}:${o.dna}:L${o.lod}`), z = LM.modelOsoby<string>(sp), zk = LM.modelOsoby<string>(LM.specKibica(LM.dnaKibicaMiejsca(dom, "N", 0, 5), 3, dom, "N")); zw();
+    ok(bez === null && z === `steward:${st.dna}:L1` && /^kibic:\d+:L3$/.test(zk ?? "") && !LM.jestDostawcaModeluOsoby() && LM.MIEJSCA_DO_PODMIANY.length >= 3, `hak rejestr → model osoby (DNA + rola + LOD) dla sesji 5: ${z}, ${zk}; bez dostawcy — brak modelu (nie bryła)`); }
   // ruch w miejscu: przestępowanie (odciążona tylna noga), głowa, ogon — po kilku sekundach obiekty się poruszyły
   const leb = kon.g.getObjectByName("leb")!, ogon = kon.g.getObjectByName("ogon")!, cialo = kon.g.getObjectByName("cialo")!;
   const stan0 = JSON.stringify([leb.rotation.toArray(), ogon.rotation.toArray(), cialo.rotation.z]); for (let i = 0; i < 600; i++) kon.aktualizuj(1 / 60, 0, 10);
