@@ -402,7 +402,7 @@ export function mipMozaikiKrzesel(m: THREE.Material): void {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aKolSr; varying vec3 vKolSr;")
       .replace("#include <color_vertex>", "#include <color_vertex>\nvKolSr = aKolSr;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vKolSr;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\n{ float mpp = length(fwidth(vViewPosition)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vKolSr, smoothstep(0.05, 0.17, mpp)); } // krzesełko 0,5 m: ≥10 px mozaika, ≤3 px średnia");
+      .replace("#include <color_fragment>", "#include <color_fragment>\n{ float mpp = length(fwidth(vViewPosition)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vKolSr, smoothstep(0.025, 0.1, mpp)); } // krzesełko 0,5 m: ≥20 px mozaika, ≤5 px średnia (uwaga koordynatora: górne rzędy w zbliżeniu)");
   };
   m.customProgramCacheKey = () => prevKey() + "|mipKrz"; m.needsUpdate = true;
 }
