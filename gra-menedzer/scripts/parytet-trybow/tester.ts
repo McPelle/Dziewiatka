@@ -5773,6 +5773,12 @@ async function sekcja199SedziowieSygnaly() {
       const gkW = AI.decyzjeTicku(st, strata as never).find((q) => q.id === pa[0])!;
       ok(cele.every((q) => k0 * q.ruch.cel[0] > 0) && k0 * o.find((q) => q.id === pa[0])!.ruch.cel[0] >= 1 && gkW.ruch.v > 6 && k0 * gkW.ruch.cel[0] < -15,
         "lotny bramkarz (5 na 4): cała piątka na połowie rywala, bramkarz na szczycie „U” poza własną połową (Przepis 12: 4 s / ponowne dotknięcie); po stracie bramkarz sprintem do bramki");
+      // G6-58: bramkarz gracza w bramce — drużyna gra zwykłym systemem (jak bez 5 na 4); wyszedł na połowę rywala — gra 5 na 4
+      const L2f = SD.BOISKO_HALI.futsal.dl / 2, ster = (p: [number, number], lot: boolean) => { const q = { ...b0, druzyny: b0.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[0] ? { ...z, p, sterowany: true } : z) } : d) } as Record<string, unknown>; if (!lot) delete q.lotnyBramkarz;
+        return JSON.stringify(AI.decyzjeTicku(st, q as never).filter((q2) => nasi.has(q2.id) && q2.id !== pa[0]).map((q2) => q2.ruch.cel)); };
+      const wBr: [number, number] = [-k0 * (L2f - 1), 0], wPolu: [number, number] = [k0 * 4, 0];
+      ok(ster(wBr, true) === ster(wBr, false) && ster(wPolu, true) !== ster(wPolu, false),
+        "lotny bramkarz sterowany przez gracza: w bramce drużyna gra zwykłym systemem, po wyjściu na połowę rywala — 5 na 4 (G6-58)");
       ok(HZ.uzyjLotnegoBramkarza(36, 40, -1) && HZ.uzyjLotnegoBramkarza(33, 40, -3) && !HZ.uzyjLotnegoBramkarza(30, 40, -1) && !HZ.uzyjLotnegoBramkarza(38, 40, 0) && !HZ.uzyjLotnegoBramkarza(38, 40, 1),
         "decyzja trenera: 5 na 4 przy porażce 1–2 golami w ostatnich 5 min, 3+ golami w ostatnich 8 min (MODEL; FIFA TSG 2024: 4,2% / 6,5%)");
     }

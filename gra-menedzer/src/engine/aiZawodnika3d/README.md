@@ -246,6 +246,9 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
 - po stracie sprint do bramki;
 - `uzyjLotnegoBramkarza(min, dlMeczu, roznica)` — kiedy trener wycofuje bramkarza: przegrywając 1–2 golami w ostatnich 5 min albo 3+ golami w ostatnich 8 min (MODEL progów).
 
+- **Bramkarz sterowany przez gracza (G6-58):** gra 5 na 4 tylko wtedy, gdy gracz sam wyjdzie bramkarzem na połowę rywala. Dopóki stoi
+  w bramce, drużyna gra zwykłym systemem (**MODEL**). Test: sekcja 199.
+
 Dane: FIFA TSG, Futsal World Cup 2024 — akcji 5 na 4 było o 38,1% więcej niż w 2021, golem kończy się 4,2%, golem straconym 6,5%. Méndez-Domínguez i in. 2021 (*Apunts*): 582 gole z 11 446 sytuacji z lotnym bramkarzem.
 
 **Piłka plażowa — technika:**
