@@ -5454,6 +5454,8 @@ async function sekcja188Api3D() {
     const ms0 = klonS6(swiatM6()) as any, km = ms0.mojKlub as string, Lm = ms0.ligi.find((l: any) => l.kluby.includes(km)), rm = Lm.kluby.find((x: string) => x !== km);
     const mm = cisza(() => MZ.rozpocznijMeczNaZywo(ms0, km, rm, { ziarno: 73 }));
     const pM = r6(HM.sfgLive(ms0, mm, km)), pS = r6(HM.sfgSilnika(HM.taktykaMeczu(ms0, km, rm, mm.dom.naBoisku, mm.gosc.naBoisku).pD));
+    const ZN = await import("../../src/engine/taktykaZespolu/znajomosc");
+    ok(ZN.kluczKlubu(zs, kl) === ZN.kluczAI(zs, kl), "kariera zawodnika: zgranie instrukcji klubu zawodnika z planu trenera AI (kluczKlubu = kluczAI, G6-75)");
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
