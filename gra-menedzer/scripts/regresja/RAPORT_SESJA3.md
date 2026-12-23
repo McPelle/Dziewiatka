@@ -759,3 +759,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** mecz oglądany przy auto-dograniu bez zmian gracza: −0,17 straconych (drużyna bez zmian gra całym składem do końca) — to skutek braku decyzji, nie podwójnej taktyki; hipotezy wykluczone pomiarem: efektTaktyki gracza, czynnikiModelu, blok/pressing/styl wg charakteru AI, reakcje trenera AI, przeciwGraczowi
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Herby i nazwy klubów ze sponsorem (decyzja gracza 23.12) — Futsal Ekstraklasa
+- **Zrobione:** audyt nazw 16/16 zgodny z tabelą ligi; 16 herbów z futsalekstraklasa.pl (pliki pełnej rozdzielczości z katalogu uploads, przycięte, ≤ 512 px, 1,5 MB); HerbFP w tabeli ligi i planszy TV PanelHaliPlazy; parytet 100: komplet herbów i nazw
+- **Źródło:** futsalekstraklasa.pl (strona główna — pasek klubów i tabela, 23.12.2026)
+- **Model gry:** —
+- **Ryzyka:** belka TV (BelkaHalowaTV, sesja 7) i historia kariery bez herbu — do podpięcia przez właściciela belki; plaża i I liga — luki
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

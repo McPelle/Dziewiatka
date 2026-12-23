@@ -525,6 +525,8 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Źródło: IFAB, Laws of the Game 2025/26, Law 8.1 (theifab.com): drużyna, która wygra losowanie monetą, wybiera bramkę w 1. połowie albo rozpoczęcie; druga drużyna rozpoczyna 2. połowę, drużyny zmieniają strony.
 - Gra: engine/kapitanowie.losowanieKapitanow (hasz meczu — strumień RNG bez zmian), wpisLosowania → Wynik.zdarzenia (typ „przepis”, min. 0) w meczu symulowanym i na żywo. MODEL: jak często zwycięzca wybiera bramkę (0,72 + wiatr/słońce).
 
+### Herby klubów hali i plaży (decyzja gracza 23.12, WSPOLNE_ZASADY)\n- Nazwy klubów Futsal Ekstraklasy 2026/27 (ze sponsorem) — dokładnie jak w tabeli ligi futsalekstraklasa.pl (spółka Futsal Ekstraklasa, PZPN); sprawdzone 23.12.2026: 16/16 zgodne z kluby2026.ts.\n- Herby: prawdziwe herby klubów z oficjalnej strony ligi (futsalekstraklasa.pl/uploads/…, pasek klubów strony głównej), przycięte do herbu, najwyżej 512 px — assets/herby/futsal, data/herbyFutsal.ts, ui/futsalPlaza/HerbFP.tsx.\n- Luki (brak oficjalnego źródła herbu): Ekstraklasa piłki plażowej 2026 — KP Łódź, BSC Termy Poddębice, Zgoda Chodecz BST, Hemako Sztutowo, BSC Laktoza Łyszkowice, MUKS Włókniarz Pabianice (PZPN i laczynaspilka.pl bez stron klubów; FB/IG niedozwolone) — emblemat gry w barwach z nazwy; I liga futsalu — kluby modelowe (brak oficjalnej listy 2026/27).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

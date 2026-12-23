@@ -855,6 +855,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 97 | P17 / Przepis 12.3 i P15 (port z agent-ifab-2117 4b7ae724e): w meczu symulowanym druga żółta za napomnienie proceduralne = czerwona, wykluczony nie dostaje kartki; podejrzenie wstrząśnienia = prawdziwy uraz 7–15 dni (jak na żywo), doliczony bez podwójnego liczenia | `parytet-trybow (74)` [łańcuch] |
 | 98 | Podania w statystykach zawodników: tor akcji + rozegranie z posiadania (statystykiMeczu.ROZEGRANIE, MODEL) — Ekstraklasa ok. 820 podań na mecz przy celności ok. 81% (wzorzec sesji 4: 814 ± 160, 80,3 ± 5%) | `parytet-trybow (100)` [łańcuch] |
 | 99 | Mecz symulowany: znajomość formacji klubu gracza zaliczana PO policzeniu siły (jak na żywo) — bieżący mecz nie obniża już własnego zgrania (−2,8% siły); kalibracja.asystentNaZywo {1; 1} (bez korekty) | `parytet-trybow (100)` [łańcuch] |
+| 100 | Herby Futsal Ekstraklasy: 16 prawdziwych herbów klubów (futsalekstraklasa.pl) przy pełnych nazwach ze sponsorem — tabela ligi i plansza TV; luki: plaża (brak oficjalnego źródła) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

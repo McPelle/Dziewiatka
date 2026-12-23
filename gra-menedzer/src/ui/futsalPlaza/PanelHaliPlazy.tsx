@@ -11,6 +11,7 @@ import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
 import { Obiekt3DFP } from "./Obiekt3DFP";
+import { HerbFP } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
@@ -87,7 +88,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {x.liga ? (
             <View style={{ marginTop: 8 }}>
               <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Tabela ({x.liga.rozegrane}/{x.liga.kolejek} kolejek)</Text>
-              {x.liga.tabela.map((r) => <Text key={r.i} style={[st.maly, { marginTop: 2 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs}){r.strefa ? <Text style={{ color: KOLOR_STREFY[r.kodStrefy ?? ""] ?? K.szary }}>{`  · ${r.strefa}`}</Text> : null}</Text>)}
+              {x.liga.tabela.map((r) => <View key={r.i} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}><HerbFP nazwa={r.nazwa} rozmiar={16} /><Text style={[st.maly, { flex: 1 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs}){r.strefa ? <Text style={{ color: KOLOR_STREFY[r.kodStrefy ?? ""] ?? K.szary }}>{`  · ${r.strefa}`}</Text> : null}</Text></View>)}
             </View>
           ) : null}
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
@@ -218,7 +219,7 @@ function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot
     <Sekcja tytul={`Plansza TV · ${nazwa}`} ikona="📺" styl={styl}>
       {wiersze.map((w) => <View key={w.poz} style={{ flexDirection: "row", backgroundColor: w.poz % 2 ? "#0d1b2a" : "#13263b", paddingHorizontal: 6, paddingVertical: 2 }}>
         <Text style={{ color: "#9fb3c8", width: 24 }}>{w.poz}</Text><Text style={{ color: "#fff", fontWeight: "800", width: 44 }}>{w.skrot}</Text>
-        <Text style={{ color: "#fff", flex: 1 }} numberOfLines={1}>{w.nazwa}</Text><Text style={{ color: w.strefa ? "#3fd47f" : "#fff", fontWeight: "800" }}>{w.pkt}</Text></View>)}
+        <HerbFP nazwa={w.nazwa} rozmiar={16} /><Text style={{ color: "#fff", flex: 1, marginLeft: 4 }} numberOfLines={1}>{w.nazwa}</Text><Text style={{ color: w.strefa ? "#3fd47f" : "#fff", fontWeight: "800" }}>{w.pkt}</Text></View>)}
     </Sekcja>
   );
 }
