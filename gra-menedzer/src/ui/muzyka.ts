@@ -4,32 +4,16 @@
 // Odtwarzacz jak w grach sportowych: playlista, następny/poprzedni, losowo, głośność, „Teraz gra”. W meczu na żywo
 // muzyka cichnie (wyciszenie), po meczu wraca. Plus krótkie dźwięki interfejsu (kartka, gwizdek, kasa, klik).
 
-type Gatunek = "house" | "synthwave" | "indie" | "dnb" | "funk" | "lofi" | "trance" | "chill" | "rock" | "electro" | "hymn" | "ambient";
-export interface Utwor { tytul: string; wykonawca: string; gatunek: Gatunek; bpm: number; tonika: number; moll: boolean; progresja: number[]; ziarno: number }
+import { UTWORY_PLIKI } from "./muzykaLista";
 
-/** Playlista — oryginalne utwory (fikcyjni wykonawcy). */
-export const UTWORY: Utwor[] = [
-  { tytul: "Stadion o świcie", wykonawca: "Biała Linia", gatunek: "indie", bpm: 124, tonika: 52, moll: false, progresja: [0, 4, 5, 3], ziarno: 11 },
-  { tytul: "Neon nad Bałtykiem", wykonawca: "Kapitan Retro", gatunek: "synthwave", bpm: 100, tonika: 45, moll: true, progresja: [0, 5, 2, 6], ziarno: 23 },
-  { tytul: "Kibice nocą", wykonawca: "DJ Orlik", gatunek: "house", bpm: 124, tonika: 48, moll: true, progresja: [0, 5, 3, 4], ziarno: 37 },
-  { tytul: "Ostatnia kolejka", wykonawca: "Spalony", gatunek: "dnb", bpm: 172, tonika: 50, moll: true, progresja: [0, 3, 5, 4], ziarno: 41 },
-  { tytul: "Wiosna w B-klasie", wykonawca: "Trampki", gatunek: "indie", bpm: 132, tonika: 55, moll: false, progresja: [0, 3, 4, 3], ziarno: 53 },
-  { tytul: "Szatnia o 22:00", wykonawca: "Lo-Fi Ławka", gatunek: "lofi", bpm: 80, tonika: 50, moll: false, progresja: [1, 4, 0, 5], ziarno: 61 },
-  { tytul: "Derby", wykonawca: "Młyn", gatunek: "rock", bpm: 140, tonika: 52, moll: true, progresja: [0, 5, 6, 4], ziarno: 73 },
-  { tytul: "Mazurskie jezioro", wykonawca: "Mgła nad Wodą", gatunek: "chill", bpm: 92, tonika: 53, moll: false, progresja: [0, 2, 3, 4], ziarno: 89 },
-  { tytul: "Złota bramka", wykonawca: "Funk Okręgówki", gatunek: "funk", bpm: 112, tonika: 50, moll: false, progresja: [0, 3, 1, 4], ziarno: 97 },
-  { tytul: "Tifo", wykonawca: "Sektorówka", gatunek: "electro", bpm: 128, tonika: 46, moll: true, progresja: [0, 6, 5, 6], ziarno: 101 },
-  { tytul: "Noc awansu", wykonawca: "Baraż", gatunek: "trance", bpm: 136, tonika: 45, moll: true, progresja: [0, 5, 3, 6], ziarno: 113 },
-  { tytul: "Zimowa przerwa", wykonawca: "Kalendarz", gatunek: "ambient", bpm: 70, tonika: 48, moll: false, progresja: [0, 3, 5, 4], ziarno: 127 },
-  { tytul: "Odra w nocy", wykonawca: "Prawy Brzeg", gatunek: "house", bpm: 122, tonika: 53, moll: false, progresja: [1, 4, 0, 3], ziarno: 131 },
-  { tytul: "Okno transferowe", wykonawca: "Klauzula", gatunek: "electro", bpm: 140, tonika: 50, moll: true, progresja: [0, 0, 5, 6], ziarno: 149 },
-  { tytul: "Hymn kibica", wykonawca: "Trybuna Północ", gatunek: "hymn", bpm: 96, tonika: 48, moll: false, progresja: [0, 4, 5, 3], ziarno: 157 },
-  { tytul: "Przedsezonowy obóz", wykonawca: "Dwa Treningi", gatunek: "funk", bpm: 104, tonika: 55, moll: true, progresja: [0, 3, 0, 4], ziarno: 163 },
-  { tytul: "Pod jupiterami", wykonawca: "Kapitan Retro", gatunek: "synthwave", bpm: 110, tonika: 52, moll: false, progresja: [0, 4, 5, 3], ziarno: 173 },
-  { tytul: "Gol w doliczonym", wykonawca: "Spalony", gatunek: "dnb", bpm: 174, tonika: 47, moll: true, progresja: [0, 5, 6, 4], ziarno: 181 },
-  { tytul: "Kawa z prezesem", wykonawca: "Lo-Fi Ławka", gatunek: "lofi", bpm: 76, tonika: 55, moll: true, progresja: [0, 3, 6, 4], ziarno: 191 },
-  { tytul: "Mecz wyjazdowy", wykonawca: "Biała Linia", gatunek: "rock", bpm: 150, tonika: 45, moll: false, progresja: [0, 4, 3, 4], ziarno: 197 },
-];
+type Gatunek = "house" | "synthwave" | "indie" | "dnb" | "funk" | "lofi" | "trance" | "chill" | "rock" | "electro" | "hymn" | "ambient";
+export interface Utwor { tytul: string; wykonawca: string; gatunek: Gatunek; bpm: number; tonika: number; moll: boolean; progresja: number[]; ziarno: number; id?: string; styl?: string; przeznaczenie?: string; plik?: string; metrum?: number }
+
+/** Playlista — 50 własnych utworów (sesja 7: FluidSynth + FluidR3_GM, pliki MP3 64 kb/s w muzyka/, wczytywane leniwie —
+ *  tylko utwór, który gra). Każdy z przeznaczeniem (menu, przed meczem, przerwa, wygrana, porażka, awans, spadek, puchar,
+ *  transfery, sezon, święta, hala, plaża…). Gdy pliku nie ma (dev bez paczki, brak sieci), ten sam utwór gra synteza na żywo
+ *  w jego tonacji i tempie. Lista: src/ui/muzykaLista.ts (generowana), kompozytor: scripts/generatory/muzyka/. */
+export const UTWORY: Utwor[] = UTWORY_PLIKI as Utwor[];
 
 // ——— Ustawienia (localStorage) ———
 const LS = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -200,10 +184,28 @@ function zbudujLancuch(c: AudioContext) {
   conv.buffer = b; pogl = c.createGain(); pogl.gain.value = 0.35; pogIn.connect(conv); conv.connect(pogl); pogl.connect(komp);
 }
 
+// ——— sesja 7: odtwarzanie z pliku (MP3 przez <audio> → ten sam łańcuch: wyciszenie w meczu, głośność) ———
+let plikEl: HTMLAudioElement | null = null, plikZrodlo: MediaElementAudioSourceNode | null = null, plikGain: GainNode | null = null;
+const bazaMuzyki = () => (typeof document === "undefined" ? "./muzyka/" : new URL("muzyka/", document.baseURI).href);
+function zatrzymajPlik() { if (plikEl) { try { plikEl.onended = null; plikEl.onerror = null; plikEl.pause(); plikEl.removeAttribute("src"); plikEl.load(); } catch { /* */ } } }
+function grajPlik(u: Utwor, gen: number): boolean {
+  const c = ctx; if (!c || !u.plik || typeof Audio === "undefined" || !duck) return false;
+  try {
+    if (!plikEl) { plikEl = new Audio(); plikEl.preload = "auto"; plikEl.crossOrigin = "anonymous"; plikZrodlo = c.createMediaElementSource(plikEl); plikGain = c.createGain(); plikGain.gain.value = 1.5; plikZrodlo.connect(plikGain); }
+    if (plikGain && duck) { try { plikGain.disconnect(); } catch { /* */ } plikGain.connect(duck); }
+    zatrzymajPlik();
+    plikEl.onended = () => { if (gen === generacja) nastepny(true); };
+    plikEl.onerror = () => { if (gen === generacja && !plan) { plan = zbudujPlan(u); krok = 0; nastepnyCzas = c.currentTime + 0.12; startCzas = nastepnyCzas; powiadom(); } }; // brak pliku → synteza
+    plikEl.src = bazaMuzyki() + u.plik; void plikEl.play().catch(() => plikEl?.onerror?.(new Event("error")));
+    return true;
+  } catch { return false; }
+}
+let generacja = 0;
 function uruchomUtwor(i: number) {
   idx = ((i % UTWORY.length) + UTWORY.length) % UTWORY.length; zapisz("muzykaUtwor", String(idx));
-  plan = zbudujPlan(UTWORY[idx]); krok = 0;
+  const gen = ++generacja; plan = null; krok = 0;
   const c = ctx!; nastepnyCzas = c.currentTime + 0.12; startCzas = nastepnyCzas;
+  if (!grajPlik(UTWORY[idx], gen)) { zatrzymajPlik(); plan = zbudujPlan(UTWORY[idx]); }
   powiadom();
 }
 /** 2.1.22: ile sekund naprzód planujemy dźwięki — długie zadania na stronie (symulacja dnia, ciężki ekran) i dławienie
@@ -217,11 +219,14 @@ function petla() {
   while (nastepnyCzas < c.currentTime + WYPRZEDZENIE) { zagrajKrok(c, nastepnyCzas); if (!plan) return; krok++; nastepnyCzas += st16 * (plan.u.gatunek === "lofi" && krok % 2 === 1 ? 1.12 : plan.u.gatunek === "lofi" ? 0.88 : 1); }
 }
 
+let pierwszyStart = true;
 export function startMuzyki() {
   if (!muzykaWlaczona() || timer) return;
   const c = ac(); if (!c) return;
   if (!master) zbudujLancuch(c);
   if (duck) duck.gain.value = licznikWyciszen > 0 ? 0 : 1;
+  // na start gry motyw menu (jeden plik); potem playlista od zapisanego miejsca
+  if (pierwszyStart) { pierwszyStart = false; const m = UTWORY.findIndex((u) => u.id === "menu-glowne"); if (m >= 0) idx = m; }
   uruchomUtwor(idx);
   timer = setInterval(petla, 50);
   powiadom();
@@ -260,7 +265,7 @@ export function stanMuzyki(): { wlaczona: boolean; gra: boolean; kontekst: strin
   return { wlaczona: muzykaWlaczona(), gra: !!timer, kontekst: ctx?.state ?? "brak", wyciszenia: licznikWyciszen };
 }
 export function stopMuzyki() {
-  if (timer) clearInterval(timer); timer = null; plan = null;
+  if (timer) clearInterval(timer); timer = null; plan = null; generacja++; zatrzymajPlik();
   try { master?.disconnect(); } catch { /* */ } master = null; duck = null; echoIn = null; pogIn = null;
   powiadom();
 }
@@ -278,7 +283,8 @@ export function nastepny(auto = false) {
     // zła: spokojniej; neutralnie — jak dotąd równo. Gracz wybierający utwór ręcznie (grajUtwor) dostaje zawsze swój.
     // bez powtórek w krótkim czasie: ostatnie ~40% playlisty (8 z 21) nie wraca, zanim zagra reszta
     const blok = new Set(ostatnieUtwory.slice(-Math.max(1, Math.floor(UTWORY.length * 0.4))));
-    const wagi = UTWORY.map((u, i) => (i === idx || blok.has(i) ? 0 : Math.max(0.05, 1 + nastroj * energiaGatunku(u)))), suma = wagi.reduce((a, b) => a + b, 0) || 1;
+    const swieta = (() => { const m = new Date().getMonth(); return m === 11 || m === 0; })();
+    const wagi = UTWORY.map((u, i) => (i === idx || blok.has(i) || (u.przeznaczenie === "święta" && !swieta) ? 0 : Math.max(0.05, 1 + nastroj * energiaGatunku(u)))), suma = wagi.reduce((a, b) => a + b, 0) || 1;
     let r = Math.random() * suma; n = 0; for (let i = 0; i < wagi.length; i++) { r -= wagi[i]; if (r <= 0) { n = i; break; } }
     ostatnieUtwory.push(n); if (ostatnieUtwory.length > 40) ostatnieUtwory.shift();
   }
@@ -288,7 +294,8 @@ export function poprzedni() { if (!ctx || !timer) { idx = (idx - 1 + UTWORY.leng
 export function grajUtwor(i: number) { if (!timer) { idx = i; zapisz("muzykaUtwor", String(i)); zapisz("muzyka", "1"); startMuzyki(); } else uruchomUtwor(i); }
 /** Aktualny utwór + postęp 0–1. */
 export function aktualny(): { i: number; u: Utwor; postep: number } {
-  const u = UTWORY[idx]; const p = plan && ctx ? Math.min(1, (ctx.currentTime - startCzas) / ((plan.taktyRazem * 16 * 60) / u.bpm / 4)) : 0;
+  const u = UTWORY[idx]; const p = plan && ctx ? Math.min(1, (ctx.currentTime - startCzas) / ((plan.taktyRazem * 16 * 60) / u.bpm / 4))
+    : plikEl && timer && plikEl.duration > 0 ? Math.min(1, plikEl.currentTime / plikEl.duration) : 0;
   return { i: idx, u, postep: p };
 }
 /** Wyciszenie na czas meczu na żywo / treningu (muzyka cichnie, po meczu wraca). 2.1.22: licznik — kilka źródeł naraz
@@ -326,6 +333,8 @@ export type MotywWydarzenia = "trofeum" | "awans" | "spadek";
 let motywDo = 0;
 export function motywWydarzenia(rodzaj: MotywWydarzenia): void {
   if (!muzykaWlaczona()) return; const c = ac(); if (!c) return;
+  // sesja 7: gdy gra playlista z plików — utwór wydarzenia (ceremonia, awans, spadek) zamiast krótkiej syntezowanej fanfary
+  if (timer && muzykaKontekstu(rodzaj === "trofeum" ? "puchar" : rodzaj, rodzaj === "trofeum" ? "puchar-ceremonia" : undefined)) return;
   const t0 = c.currentTime + 0.05; if (t0 < motywDo) return; // jeden motyw naraz
   const out = c.createGain(); out.gain.value = 0.32 * glosnosc(); out.connect(c.destination);
   const dur = rodzaj === "trofeum" ? 6 : rodzaj === "awans" ? 3.6 : 5.2; motywDo = t0 + dur;
@@ -356,6 +365,21 @@ export function motywWydarzenia(rodzaj: MotywWydarzenia): void {
   for (const [ak, dt, d] of kroki) for (const m of ak) ton(m, t0 + dt, d, 0.11);
   kociol(t0 + 0.9); if (rodzaj === "trofeum") { kociol(t0 + 3.8, 36, 0.7); talerz(t0 + 3.8); kociol(t0 + 2.1, 41, 0.4); } else talerz(t0 + 0.75, 0.12);
 }
+
+/** Sesja 7: utwór dla chwili gry (przeznaczenie z listy: „menu”, „przed meczem”, „przerwa”, „wygrana”, „porażka”, „awans”,
+ *  „spadek”, „puchar”, „transfery”, „sezon”, „święta”, „hala”, „plaża”, „derby”, „kadra”, …). Gra tylko, gdy muzyka już gra;
+ *  bez powtórki utworu, który właśnie leci albo niedawno leciał. Zwraca, czy przełączył. */
+export function muzykaKontekstu(przeznaczenie: string, id?: string): boolean {
+  if (!timer || !ctx) return false;
+  const kand = UTWORY.map((u, i) => ({ u, i })).filter(({ u }) => (id ? u.id === id : u.przeznaczenie === przeznaczenie));
+  if (!kand.length) return false;
+  if (kand.some(({ i }) => i === idx)) return true;
+  const swieze = kand.filter(({ i }) => !ostatnieUtwory.slice(-6).includes(i)), w = (swieze.length ? swieze : kand)[Math.floor(Math.random() * (swieze.length || kand.length))];
+  ostatnieUtwory.push(w.i); if (ostatnieUtwory.length > 40) ostatnieUtwory.shift();
+  uruchomUtwor(w.i); return true;
+}
+/** Nazwa stylu utworu do odtwarzacza. */
+export const nazwaStylu = (u: Utwor) => u.styl ?? NAZWA_GATUNKU[u.gatunek];
 
 // ——— pkt 49: nastrój kariery → dobór utworów (tylko przy odtwarzaniu losowym) ———
 let nastroj = 0; const ostatnieUtwory: number[] = [];

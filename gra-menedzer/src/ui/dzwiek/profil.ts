@@ -24,6 +24,8 @@ export interface WejscieStadionu {
   miesiac?: number;
   /** pkt 42 (sesja 7): mecz w hali (futsal) — akustyka z wymiarów hali (zob. akustykaHali), zamiast stadionu */
   hala?: WymiaryHali;
+  /** sesja 7: mecz piłki plażowej — plener na piasku: trybuna z rusztowania (otwarta z tyłu), bez ścian i dachu */
+  plaza?: { morze?: boolean };
 }
 /** Hala sportowa: wymiary [m] i wykończenie sufitu. Domyślnie hala z boiskiem do futsalu 40 × 20 m z wybiegami (44 × 24 × 10 m). */
 export interface WymiaryHali { dl?: number; sz?: number; wys?: number; /** sufit akustyczny (nowe hale) — inaczej blacha / żelbet */ sufitAkustyczny?: boolean }
@@ -64,6 +66,8 @@ export interface ProfilStadionu {
   nazwaKlubu: string;
   /** pkt 42: hala — kubatura [m³] i pochłanianie pustej hali [m² Sabine]; pogłos z widzami liczy rt60Przy wzorem Sabine'a */
   hala?: { V: number; A: number };
+  /** sesja 7: stanowisko komentatora przy boisku (hala, plaża) — głos komentatora łapie trochę akustyki obiektu */
+  stanowiskoOtwarte?: boolean;
 }
 
 /** Profil stadionu z jego cech i klucza. */
@@ -102,7 +106,19 @@ export function profilStadionu(w: WejscieStadionu): ProfilStadionu {
       echo: { t: ak.flutter, g: w.hala.sufitAkustyczny ? 0.14 : 0.26, powt: w.hala.sufitAkustyczny ? 3 : 5 }, wczesne: odb, ciemnosc: w.hala.sufitAkustyczny ? 0.35 : 0.18,
       meskie, f0: r.od(112, 132), mlyn: mlynSila * 0.8, tempo, beben, bebenF: r.od(52, 78), bebny: beben ? 1 : 0, gwizdacze: r.od(0.03, 0.08),
       okolica: { ptaki: 0, ruch: 0, pies: 0 }, slupekStal: true, slupekF: 0, murawa: "sztuczna", nazwaKlubu: w.nazwaKlubu ?? "",
-      hala: { V: ak.V, A: ak.A },
+      hala: { V: ak.V, A: ak.A }, stanowiskoOtwarte: true,
+    };
+  }
+  // sesja 7: plaża — plener: pogłos krótki (piasek pochłania, brak ścian; RT60 boiska otwartego ~0,3–0,5 s), słabe echo od
+  // rusztowania trybun i zabudowy promenady, mało wczesnych odbić (piasek zamiast twardej murawy), ptaki i gwar promenady (synteza otoczenia)
+  if (w.plaza) {
+    const odb: Odbicie[] = [{ t: 2 * 1.6 / 343, g: 0.18, pan: r.z() }, { t: r.od(40, 70) / 343, g: 0.12, pan: r.z() }];
+    return {
+      klucz: w.klucz, ziarno, pojemnosc: poj, poziom: poz, dach: 0, skala: zakres(skala * 0.5, 0, 0.35), odleglosc: r.od(14, 20), rt60Pusty: r.od(0.3, 0.45),
+      echo: { t: r.od(90, 160) / 343, g: 0.08, powt: 1 }, wczesne: odb, ciemnosc: 0.3,
+      meskie, f0: r.od(112, 132), mlyn: mlynSila * 0.6, tempo, beben, bebenF: r.od(52, 78), bebny: beben ? 1 : 0, gwizdacze: r.od(0.04, 0.1),
+      okolica: { ptaki: w.plaza.morze === false ? 0.3 : 0.7, ruch: 0.15, pies: 0.05 }, slupekStal: false, slupekF: 0, murawa: "naturalna", nazwaKlubu: w.nazwaKlubu ?? "",
+      stanowiskoOtwarte: true,
     };
   }
   return {
