@@ -33,12 +33,12 @@ void main() {
   vec3 doKam = normalize(cameraPosition - p);
   float d = distance(cameraPosition, p);
   vec3 bok = normalize(cross(kier, doKam));
-  float sz = max(0.008, d * 0.0011);
+  float sz = max(0.0035, d * 0.00055); // poprawka S4 w obszarze S7: cieńsze smugi (w kamerze TV 1 px, nie bloki)
   p += bok * aRog.x * sz + kier * (aRog.y - 0.5) * uDl;
   // zanik: tuż przy obiektywie, w oddali i na brzegach prostopadłościanu (bez widocznej granicy); gęstość wg jakości
   vec3 q = abs((p - uSrodek) / (uRozmiar * 0.5));
   float krawedz = 1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)));
-  vA = smoothstep(1.2, 4.0, d) * (1.0 - smoothstep(26.0, 44.0, d)) * krawedz * step(position.x * 7.31 - floor(position.x * 7.31), uGest) * (0.35 + 0.65 * aRog.y);
+  vA = smoothstep(1.2, 4.0, d) * (1.0 - smoothstep(26.0, 44.0, d)) * krawedz * step(position.x * 7.31 - floor(position.x * 7.31), uGest) * (0.15 + 0.85 * aRog.y * aRog.y); // poprawka S4: smuga zanika ku ogonowi (półprzezroczysta)
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`,
     fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { if (vA <= 0.001) discard; gl_FragColor = vec4(uKolor * vA, 1.0); }`,
@@ -106,7 +106,7 @@ export function zbudujOpady(scena: THREE.Scene, p: PlanPogodySwiatla, o: { jasno
   const spad = sniezy ? 1.1 : p.opad.mzawka ? 4.5 : 7.5 + nat * 2;
   const predk = new THREE.Vector3(w.kier[0] * wMs, -spad, w.kier[1] * wMs);
   const rozm = sniezy ? new THREE.Vector3(46, 28, 46) : new THREE.Vector3(46, 26, 46);
-  const kol = sniezy ? new THREE.Color(0.92, 0.94, 0.98).multiplyScalar(Math.max(0.55, Math.min(1.1, o.jasnosc))) : new THREE.Color(0.55, 0.6, 0.68).multiplyScalar(0.22 * Math.max(0.5, Math.min(1.6, o.jasnosc)) * (0.6 + nat * 0.6));
+  const kol = sniezy ? new THREE.Color(0.92, 0.94, 0.98).multiplyScalar(Math.max(0.55, Math.min(1.1, o.jasnosc))) : new THREE.Color(0.6, 0.64, 0.7).multiplyScalar(0.16 * /* poprawka S4 w obszarze S7: delikatniej — widać, że pada, bez zasłaniania gry */ Math.max(0.5, Math.min(1.6, o.jasnosc)) * (0.6 + nat * 0.6));
   const U: Record<string, THREE.IUniform> = {
     uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: rozm }, uPredk: { value: predk }, uCzas: { value: 0 }, uKolor: { value: kol },
     uDl: { value: Math.min(1.1, spad * 0.07 + 0.2) }, uGest: { value: 1 }, uSkala: { value: 600 }, uCel: { value: new THREE.Vector3() },

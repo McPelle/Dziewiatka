@@ -123,7 +123,7 @@ if (process.argv.includes("--skoki")) {
 // --pogoda: podgląd pogody (słońce / deszcz / śnieg) w kamerze TV, telefon poziomo 667×375 @2, domyślni kibice — pliki do arkusza
 if (process.argv.includes("--pogoda")) {
   for (const pg of ["slonce", "deszcz", "snieg"]) {
-    const { p, c } = await strona(`tempo=1&profil=android&pogoda=${pg}`, UA17, { width: 667, height: 375 });
+    const { p, c } = await strona(`tempo=1&profil=android&pogoda=${pg}${pg === "snieg" ? "&data=2027-01-16T15:00:00" : ""}`, UA17, { width: 667, height: 375 });
     await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, "pogoda_" + pg); await c.close();
   }
   await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
