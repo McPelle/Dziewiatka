@@ -28,6 +28,8 @@ await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const URL0 = `http://
 const pw = playwright(); const b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 1, userAgent: UA, hasTouch: true }); const p = await c.newPage();
+if (process.env.STARA) await p.addInitScript(() => { localStorage.setItem("dz_scena_meczu", "stara"); });
+if (process.env.NOC) await p.addInitScript(() => { localStorage.setItem("dz_zrzuty_warunki", JSON.stringify({ pogoda: "slonce", noc: true })); });
 const bl = []; p.on("pageerror", (e) => bl.push(String(e).slice(0, 300))); p.on("console", (m) => { if (m.type() === "error") bl.push(m.text().slice(0, 300)); });
 await p.goto(URL0); await p.waitForTimeout(15000);
 await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click(); await p.waitForTimeout(3000);
@@ -37,10 +39,11 @@ const st = p.locator('[data-testid="start-meczu"]'); console.log("start widoczny
 console.log("BUTTON:", await p.evaluate(() => { const e = document.elementFromPoint(478, 220); const b = e?.closest("button"); return b ? b.outerHTML.slice(0, 300) + " | testid przodków: " + [...(function* () { for (let x = b; x; x = x.parentElement) yield x.getAttribute("data-testid"); })()].filter(Boolean).join(",") : "brak"; }));
 console.log("przed kliknięciem w środku:", await p.evaluate(() => { const e = document.elementFromPoint(220, 478); let s = ""; for (let x = e, i = 0; x && i < 6; x = x.parentElement, i++) s += (x.getAttribute("data-testid") || x.tagName) + " < "; return s; }));
 if (await st.count()) { const bb = await st.first().boundingBox(); console.log("bbox", bb); await p.mouse.click(220, 478); await p.waitForTimeout(1500); console.log("po stuknięciu (mysz):", await st.count()); if (await st.count()) { await p.mouse.move(478, 220); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await p.waitForTimeout(1500); console.log("po myszy down/up:", await st.count()); } if (await st.count()) { await p.evaluate(() => document.querySelector('[data-testid="start-meczu"]').click()); await p.waitForTimeout(1500); console.log("po click():", await st.count()); } const el = await p.evaluate(() => { const r = document.querySelector('[data-testid="start-meczu"]')?.getBoundingClientRect(); if (!r) return null; const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e ? (e.getAttribute("data-testid") || e.tagName + "." + (e.className || "").toString().slice(0, 40)) : null; }); console.log("element w środku:", el); }
-const kadr = async (n) => { await p.waitForTimeout(40000); await p.screenshot({ path: `${process.env.TMPDIR || "/tmp"}/nz${n}.jpg`, type: "jpeg", quality: 70 }); };
+const kadr = async (n) => { await p.waitForTimeout(40000); await p.screenshot({ path: `${process.env.TMPDIR || "/tmp"}/nz${process.env.STARA ? "_stara" : ""}${process.env.NOC ? "_noc" : ""}${n}.jpg`, type: "jpeg", quality: 70 }); };
 
 await kadr(2); await kadr(3);
 console.log("minuta na tabelce:", await p.evaluate(() => [...document.querySelectorAll("div")].map((d) => d.textContent).find((x) => /^\d+'$/.test(x ?? "")) ?? "?"));
+console.log("pora sceny:", await p.evaluate(() => { const c = [...document.querySelectorAll("*")]; return (window).__poraSceny ?? null; }));
 console.log("komentarz3d:", await p.evaluate(() => JSON.stringify(window.__komentarz3d ?? null).slice(0, 300)));
 console.log("canvas:", await p.evaluate(() => document.querySelectorAll("canvas").length), "błędy:", [...new Set(bl)].slice(0, 6));
 await b.close(); srv.close(); process.exit(0);
