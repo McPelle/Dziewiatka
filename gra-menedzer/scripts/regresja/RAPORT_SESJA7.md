@@ -572,3 +572,14 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   sprawdzone raz w oficjalnych serwisach (ekstraklasa.org, 1liga.org; wyszukiwanie ograniczone do tych domen, bez obchodzenia
   blokad): brak potwierdzonej zmiany po stanie danych gry; ostatnie zmiany (listopad: Wieczysta — J. Zieliński, Korona —
   R. Kolendowicz; jesień: Miedź — D. Kroczek, Arka — T. Grzegorczyk) są już w `data/trenerzy.ts`. Paczka 1 bez zmian; wpis w lukach.
+
+## Śnieg w IV lidze (zgłoszenie sesji 4): ciemne kropki i linie
+- Rozpoznanie na scenie MeczGrany3D z gałęzi sesja4-mecz (worktree lokalnie, IV liga, 16.01.2027, śnieg): płyta jest według planu
+  pogody ODŚNIEŻONA (plan.murawa.sniegPole = false → uSnieg murawy 0; śnieg tylko wokół: zaspy, otoczenie), biel płyty to szron.
+  Dlatego pas odśnieżony pod liniami sesji 4 (5d0100562, warunek snieg > 0) się nie pokazał — działa, gdy płyta jest pod śniegiem.
+- Ciemne kropki: (1) szron zależał od drobnej faktury darni (tA.b) — część punktów zostawała zielona; teraz równiejszy (podstawa
+  0,6, faktura 0,15, plamy z dużej skali); (2) z bliska źdźbła 3D (zdzbla3d) były zielone na siwej murawie — teraz szron siwieje
+  ku czubkom, pod śniegiem biel (uniformy uSzron/uSnieg murawy).
+- Zaspy (`pogodaSwiatlo/index.ts`): obrócone losowo do 4 m mogły wejść na linię boczną/bramkową — teraz odstęp od linii = najdłuższa
+  półoś + 0,5 m. KONTROLA: `zrzuty_sesja7/snieg_4liga_przed_po.jpg` (wiersz 1: ujęcie TV przed/po, wiersz 2: przy linii przed/po —
+  kropki prawie znikły, wiersz 3: klasa C po).

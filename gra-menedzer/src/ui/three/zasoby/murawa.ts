@@ -170,7 +170,8 @@ vec3 gl = texture2D(uZA, pp / 0.95).rgb * vec3(1.0, 0.97, 0.92);
 gl = mix(gl, mix(gl, vec3(0.055, 0.042, 0.03), 0.6), uMokro); // mokra gleba: ciemne, gładkie błoto zakrywa kamyki
 kol = mix(kol, gl, lysa);
 // szron: biel na czubkach źdźbeł
-float szr = uSzron <= 0.0 ? 0.0 : uSzron * (0.45 + 0.4 * smoothstep(0.35, 0.75, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
+// sesja 7: szron równiejszy — mniej zależny od drobnej faktury darni (tA.b dawał ciemne kropki na siwej murawie), plamy z dużej skali
+float szr = uSzron <= 0.0 ? 0.0 : uSzron * (0.6 + 0.15 * smoothstep(0.3, 0.8, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
 kol = mix(kol, vec3(0.4, 0.46, 0.46), clamp(szr, 0.0, 1.0) * 0.6); // szron: siwy nalot, gęstszy na czubkach
 // śnieg: pokrywa, wydeptany tam, gdzie się gra
 float snieg = uSnieg <= 0.0 ? 0.0 : uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
