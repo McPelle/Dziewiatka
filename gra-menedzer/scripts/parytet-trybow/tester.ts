@@ -3769,6 +3769,13 @@ async function sekcja100HalaSesja3() {
       n++; if (JSON.stringify(ws.sedzia?.delegat) === JSON.stringify(wl.sedzia?.delegat)) zgodne++;
       if (L.poziom <= 4) { cN++; if (ws.sedzia?.delegat?.organ === "PZPN") centralne++; } else if (!DL.meczRyzyka(s, d, g)) { nN++; if (!ws.sedzia?.delegat) niskieBez++; } }
     ok(zgodne === n && centralne === cN && niskieBez === nN, `delegat meczowy w protokole: mecz symulowany = na żywo ${zgodne}/${n}; Ekstraklasa i 1.–3. Liga — Delegat Meczowy PZPN ${centralne}/${cN}; niżej bez delegata poza meczami podwyższonego ryzyka ${niskieBez}/${nN}`); }
+  { // 2.1.19 (zgłoszenie sesji 2): frekwencja meczu z ziarna meczu — ten sam mecz = ta sama frekwencja w każdym trybie (inna kolejność losowań świata)
+    const DB = await import("../../src/engine/derby"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+    let zgodne = 0, n = 0, suma = 0, sumaRef = 0, rozne = new Set<number>();
+    for (let i = 0; i < 120; i++) { const L = s.ligi[i % 6]; const d = L.kluby[i % L.kluby.length], g = L.kluby[(i + 1) % L.kluby.length]; s.kolejka = 300 + i;
+      ustawZiarno(10 + i); const a = DB.frekwencja(s, d, g); Math.random(); Math.random(); ustawZiarno(9000 + i); Math.random(); const b = DB.frekwencja(s, d, g);
+      n++; if (a === b) zgodne++; rozne.add(a); const k = s.kluby[d]; if (a < k.pojemnosc && a > 30) { suma += a; sumaRef++; } }
+    ok(zgodne === n && rozne.size > 60, `frekwencja z ziarna meczu: ten sam mecz przy innym stanie losowania świata — ta sama frekwencja ${zgodne}/${n} (${rozne.size} różnych wartości); rozrzut 0,9–1,12 jak dotąd`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

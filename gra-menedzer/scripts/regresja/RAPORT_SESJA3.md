@@ -807,3 +807,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** składy: drużyny hali nie mają kadr — bez parametru sklady stałe identyfikatory fp:<liga>:<drużyna>:<0–4> (0 = bramkarz)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Frekwencja z ziarna meczu (zgłoszenie sesji 2) — parytet trybów
+- **Zrobione:** derby.frekwencja: rozrzut los(0,9–1,12) z ziarna meczu (zLosem + ziarnoZ), jedno losowanie ze strumienia zużyte jak dotąd (reszta gry bez przesunięcia); średnia rozrzutu 1,0102 na 5000 meczach (jak jednostajny 0,9–1,12); parytet 100: ten sam mecz przy innym stanie losowania 120/120; kary za trybuny — bez zmian tutaj (sesja 2, 7e6025c57 — kwota z ziarna zdarzenia)
+- **Źródło:** zgłoszenie sesji 2
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

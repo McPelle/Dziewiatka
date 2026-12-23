@@ -39,7 +39,7 @@ function relacjaDyn(s: StanGry, a: string, b: string) {
   for (let i = t.length - 1; i >= 0; i--) { const r = t[i]; if ((r.a === a && r.b === b) || (r.a === b && r.b === a)) return r; }
   return undefined;
 }
-import { los } from "./losuj";
+import { los, rnd, zLosem, ziarnoZ } from "./losuj";
 import { tabelaLigi, WIDZOWIE } from "./swiat";
 
 /** Czy dwaj patroni (np. Arka vs Lechia) to wrogie obozy kibicowskie. */
@@ -123,7 +123,12 @@ export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0)
   const moj = domId === s.mojKlub;
   const cena = moj ? (s.cenaBiletu ?? 1) : 1;
   const elast = moj ? Math.max(0.55, Math.min(1.25, 1 - (cena - 1) * 0.4)) : 1; // drożej → mniej kibiców
-  const w = Math.round(base * mult * los(0.9, 1.12) * elast);
+  // 2.1.19 (zgłoszenie sesji 2): rozrzut frekwencji z ziarna meczu (sezon, kolejka, gospodarz, gość), nie z globalnego strumienia —
+  // kariera zawodnika i menedżera zużywają losowania w innej kolejności, a ten sam mecz ma mieć tę samą frekwencję (jak kara w bezpieczenstwo).
+  // Jedno losowanie ze strumienia zużyte jak dotąd (dawny los(0.9, 1.12)) — reszta gry losuje dalej bez przesunięcia.
+  rnd();
+  const rozrzut = zLosem({ ziarno: ziarnoZ(`frekwencja|${s.sezon}|${s.kolejka}|${domId}|${goscId}`) }, () => los(0.9, 1.12));
+  const w = Math.round(base * mult * rozrzut * elast);
   const karnF = moj ? Math.round((s.karnety ?? 0) * k.pojemnosc) : 0; // posiadacze karnetów przychodzą zawsze
   return Math.min(k.pojemnosc, Math.max(karnF, Math.max(30, w)));
 }
