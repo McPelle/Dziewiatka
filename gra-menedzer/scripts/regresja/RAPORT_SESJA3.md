@@ -591,3 +591,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** w meczu niebo i słońce poda Mecz3D z terminarza; obiekt z terminem jesiennym lub wieczornym będzie wyglądał inaczej niż podgląd.
 - **Zgodność z WSPOLNE_ZASADY:** wspólne moduły Mecz3D i sesji 7.
 - **Commit:** commit z kodem punktu w tytule
+
+## Oprawa TV hali i plaży na typach wspólnej oprawy (sesja 7) i gesty sędziego futsalu (klipy sesji 4)
+- **Zrobione:** oprawaTV.ts (oprawaRozgrywekFP, profilOprawyFP, realizacjaFP, zasadyFP, gesty sędziego), stadionFP.gestSedziego, eksport w index.ts, 4 kontrole w parytecie 100.
+- **Źródło:** futsalekstraklasa.pl (komunikat ws. transmisji 2025/26), sport.tvp.pl (umowa TVP Sport do końca 2025/26), Przepisy Gry w Futsal FIFA 2025/26 (3, 6, 7, 13), Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 (3, 7, 10).
+- **Model gry:** barwy oprawy, styl belki, realizacja I ligi futsalu, pucharu, Superpucharu i piłki plażowej, kierunek zegara na belce.
+- **Ryzyka:** Rysowanie licznika fauli, time-outu i okresu na belce należy do sesji 7 (pola są w profilu). Wywołanie gestu w scenie meczu należy do sesji 4. Realizacja piłki plażowej jest niezweryfikowana.
+- **Zgodność z WSPOLNE_ZASADY:** wspólne typy oprawy zamiast własnej grafiki; osobny los nie jest używany (brak losowania); nowe pola są opcjonalne dla zapisu (zapis się nie zmienia).
+- **Commit:** commit z kodem punktu w tytule

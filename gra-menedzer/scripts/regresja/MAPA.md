@@ -833,6 +833,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 75 | Drzewa wokół areny plażowej: wspólne impostory otoczenia stadionu (atlas, pora roku) zamiast własnych kart liści [łańcuch: generator → arenaOtoczenie.drzewa → otoczenie/roslinnosc (sesja 7)] | `parytet-trybow (100)` [łańcuch] |
 | 76 | Grunt wokół areny plażowej: faktura gruntu otoczenia stadionu zamiast własnych kępek trawy 3D [łańcuch: arena3d → otoczenie/materialy.teksturaGruntu (sesja 7)] | `parytet-trybow (100)` [łańcuch] |
 | 77 | Arena plażowa: maszty poza kadrem kamer TV (przegląd kadrów w teście), naświetlacze na ramie trybuny, niebo z planu pogody i światła Mecz3D [łańcuch: arena3d.planAreny → pogodaSwiatlo/niebo → podgląd / Mecz3D] | `parytet-trybow (100)` [łańcuch] |
+| 78 | Oprawa TV meczów hali i plaży na typach wspólnej oprawy (realizacja wg realiów Futsal Ekstraklasy, okresy, faule akumulowane, time-out) i gesty sędziego futsalu [łańcuch: engine/futsalPlaza/oprawaTV → profilOprawyTV (sesja 7) / stadionFP.gestSedziego → Mecz3D (sesja 4)] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

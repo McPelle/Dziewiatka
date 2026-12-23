@@ -3433,6 +3433,18 @@ async function sekcja75TabeleKryteria() {
 // ——— 100. Sesja 3 — hala i plaża (2.1.19, wersja streszczona): kontrola formatów, nowe rozgrywki i przepisy — 4 kariery 1:1 ———
 async function sekcja100HalaSesja3() {
   console.log("\n100. Sesja 3 (2.1.19) — hala i plaża: kontrola formatów play-off i finałów, nowe rozgrywki w tle, przepisy futsalu i piłki plażowej — 4 kariery 1:1");
+  { // oprawa TV hali i plaży na typach wspólnej oprawy (sesja 7) + gesty sędziego futsalu (klipy sesji 4)
+    const OT = await import("../../src/engine/futsalPlaza/oprawaTV");
+    const fl = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "liga", etap: "15. KOLEJKA" }), ff = OT.profilOprawyFP({ dysc: "futsal", poziom: 1, nazwa: "FOGO Futsal Ekstraklasa", faza: "final" });
+    const pl = OT.profilOprawyFP({ dysc: "plaza", poziom: 1, nazwa: "Ekstraklasa piłki plażowej", faza: "turniejMP" }), o2 = OT.oprawaRozgrywekFP({ dysc: "futsal", poziom: 3, nazwa: "II liga futsalu", faza: "liga" });
+    ok(OT.realizacjaFP({ dysc: "futsal", poziom: 1, nazwa: "", faza: "liga" }).realizacja === "tv_lekka" && OT.realizacjaFP({ dysc: "futsal", poziom: 1, nazwa: "", faza: "final" }).realizacja === "tv" && o2.realizacja === "telefon" && o2.logo === null,
+      `realizacja wg realiów: Futsal Ekstraklasa — kanał ligi (${fl.opis}), finał i play-off — TV (${ff.opis}); II liga — bez grafiki; bez prawdziwych logo`);
+    ok(!fl.jubileusz && !ff.jubileusz && fl.okresy === 2 && fl.dlOkresu === 20 && fl.faule && fl.timeout && !fl.var && fl.doliczony === "brak" && pl.okresy === 3 && pl.dlOkresu === 12 && !pl.faule && !pl.timeout,
+      "grafika wg przepisów (bez jubileuszu Ekstraklasy 11-os.): futsal 2 × 20 min, faule akumulowane i time-out, bez VAR i doliczonego; plaża 3 × 12 min");
+    ok(OT.zasadyFP({ dysc: "plaza", poziom: 1, nazwa: "", faza: "liga" }).dogrywka && !OT.zasadyFP({ dysc: "futsal", poziom: 1, nazwa: "", faza: "liga" }).dogrywka && /2 × 5 min/.test(OT.zasadyFP({ dysc: "futsal", poziom: 1, nazwa: "", faza: "playoff" }).remis),
+      "remis: plaża nigdy (dogrywka 3 min i karne, także w lidze); futsal — remis w lidze, w meczu pucharowym dogrywka 2 × 5 min i karne");
+    ok(OT.GESTY_SEDZIEGO_FP[OT.zdarzenieSedziegoFP("Time-out: KS Gliwice (1 minuta).")!] === "futsalCzas" && OT.zdarzenieSedziegoFP("Rzut z autu dla gości.") === "wznowienie" && /gestSedziego/.test(czytaj("src/ui/futsalPlaza/stadionFP.ts")),
+      "gesty sędziego futsalu: time-out → futsalCzas, wznowienie → futsalOdliczanie (4 s); w stadionFP dla sceny meczu"); }
   { // maszty areny poza kadrem kamery TV (operatorTV Mecz3D, wariant małego boiska, panorama po całej długości) i kamery niskiej przy linii środkowej
     const THREE = await import("three"); const { fovBazowy } = await import("../../src/ui/three/realizm3d/operatorTV"); const { POZ_MASZTOW } = await import("../../src/ui/futsalPlaza/arena3d");
     let n = 0, wKadrze = 0;

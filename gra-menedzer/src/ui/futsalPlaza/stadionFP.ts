@@ -3,6 +3,7 @@
 // i obiektu. Właściciel Mecz3D podpina: zamiast zbudujStadion(...) → stadionFP(obiekt, lekka) dla meczów hali / plaży.
 import * as THREE from "three";
 import { zbudujObiektFP, type Obiekt } from "./obiekt3dBudowa";
+import { GESTY_SEDZIEGO_FP, zdarzenieSedziegoFP } from "../../engine/futsalPlaza/oprawaTV";
 
 export interface StadionFP {
   grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[];
@@ -10,6 +11,7 @@ export interface StadionFP {
   /** tablica wyników: skróty, wynik, minuta (futsal — zegar 20:00 w dół; plaża — 12:00 tercji) */ tablica: (dom: string, gosc: string, gd: number, gg: number, min: number, okres?: number) => void;
   /** mgiełka areny (scene.fog) i cienie słońca — do ustawienia przez scenę meczu */ mgla?: { kolor: number; blisko: number; daleko: number }; cienie: boolean;
   /** wymiary pola gry (Przepis 1) */ boisko: { dl: number; szer: number; dysc: "futsal" | "plaza" };
+  /** futsal: klip gestu sędziego dla wpisu relacji (sesja 4: gestStudia(p, klip)) — odliczanie 4 s przy wznowieniu, time-out „T” */ gestSedziego: (wpis: string) => "futsalOdliczanie" | "futsalCzas" | undefined;
 }
 export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
   const { scena } = zbudujObiektFP(o, lekka); const sub = scena.getObjectByName(o.dysc === "futsal" ? "halaFP" : "arenaFP");
@@ -20,5 +22,6 @@ export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
   const ledy = sub?.userData.ledy as { aktualizuj: (dt: number) => void } | undefined; let tPop = -1; // bandy LED (sesja 7) — rotacja reklam
   return { grupa: scena, kibice, kibiceBaza: new Float32Array(0), reflektory, siatki, aktualizuj: (t, e) => { emocje(e); if (tPop >= 0) ledy?.aktualizuj(Math.min(0.1, Math.max(0, t - tPop))); tPop = t; },
     tablica: (d, g, a, b, min, k) => { const pozost = Math.max(0, lim - (min % lim)); rysuj?.(d, g, a, b, `${String(Math.floor(pozost)).padStart(2, "0")}:00`, k ?? 1 + Math.floor(min / lim)); },
-    mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc } };
+    mgla: scena.userData.mgla, cienie: !!scena.userData.cienie, boisko: { dl: o.dl, szer: o.szer, dysc: o.dysc },
+    gestSedziego: (wpis) => { if (o.dysc !== "futsal") return undefined; const z = zdarzenieSedziegoFP(wpis); return z ? GESTY_SEDZIEGO_FP[z] : undefined; } };
 }
