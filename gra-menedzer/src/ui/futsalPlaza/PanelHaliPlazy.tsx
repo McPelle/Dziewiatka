@@ -213,7 +213,7 @@ function Obiekt3D({ obiekt, styl }: { obiekt: { nazwa: string; dysc: "futsal" | 
     </Sekcja>
   );
 }
-type TablicaUI = { dysc: string; a: string; b: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] };
+type TablicaUI = { dysc: string; a: string; b: string; nazwaA?: string; nazwaB?: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] };
 function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot: string; nazwa: string; pkt: number; strefa?: string }[]; nazwa: string; styl?: object }) {
   return (
     <Sekcja tytul={`Plansza TV · ${nazwa}`} ikona="📺" styl={styl}>
@@ -223,12 +223,18 @@ function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot
     </Sekcja>
   );
 }
+/** Herb na belce TV (BelkaHalowaTV, parametr sesji 7): belka podaje skrót z tablicy, herb szukamy po pełnej nazwie z tabeli ligi
+ *  (prawdziwy herb klubu futsalowego albo zastępczy w barwach — decyzja gracza 23.12). Drużyna A jest rysowana pierwsza. */
+function herbBelki(t: { a: string; b: string; nazwaA?: string; nazwaB?: string }) {
+  let i = 0;
+  return (skr: string, r: number) => { const nz = t.a === t.b ? (i++ === 0 ? t.nazwaA : t.nazwaB) : skr === t.a ? t.nazwaA : t.nazwaB; return <HerbFP nazwa={nz ?? skr} rozmiar={r} />; };
+}
 function Relacja({ wpisy, styl, tablica, prof }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object; tablica?: (n: number, w: { min: string; tekst: string; gol?: boolean }[]) => TablicaUI; prof?: { faule?: boolean; timeout?: boolean } }) {
   const [n, setN] = useState(0); const [gra, setGra] = useState(false);
   useEffect(() => { if (!gra) return; if (n >= wpisy.length) { setGra(false); return; } const t = setTimeout(() => setN((x) => x + 1), 900); return () => clearTimeout(t); }, [gra, n, wpisy.length]);
   return (
     <Sekcja tytul="Relacja z ostatniego meczu" ikona="🎙" styl={styl}>
-      {tablica && n ? <View style={{ marginVertical: 6 }}><BelkaHalowaTV t={tablica(n, wpisy) as TablicaHalowa} prof={prof} /></View> : null /* belka TV hali i plaży — wspólna oprawa transmisji (sesja 7), profil z oprawaTV */}
+      {tablica && n ? <View style={{ marginVertical: 6 }}><BelkaHalowaTV t={tablica(n, wpisy) as TablicaHalowa} prof={prof} herb={herbBelki(tablica(n, wpisy))} /></View> : null /* belka TV hali i plaży — wspólna oprawa transmisji (sesja 7), profil z oprawaTV */}
       {wpisy.slice(0, n).map((w, i) => <Text key={i} style={[st.maly, { marginTop: 2 }, w.gol ? { color: K.akcent, fontWeight: "800" } : null]}>{w.min} — {w.tekst}</Text>)}
       <View style={{ flexDirection: "row", gap: 8 }}>
         {n < wpisy.length ? <Przycisk t={gra ? "Pauza" : n ? "Dalej na żywo" : "Słuchaj na żywo"} na={() => setGra((g) => !g)} /> : null}

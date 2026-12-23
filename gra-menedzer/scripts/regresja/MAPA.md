@@ -869,6 +869,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 111 | P52: żółte kartki na żywo dopasowane do meczu symulowanego (I liga, IV liga, klasa A, klasa B); test P52 w sekcji 74 zamiast informacyjnego [łańcuch: kalibracja.kartkiNaZywo.zolteSzczebla → meczNaZywo] | `parytet-trybow (74)` [łańcuch] |
 | 112 | Mecz oglądany dograny bez decyzji gracza: zmiany w drużynie gracza robi asystent jak trener AI (planZmian, okienka, urazy); taktyka z planów gracza [łańcuch: dograjDoKonca → m.asystent → zmieniaGracz] | `parytet-trybow (100)` [łańcuch] |
 | 113 | Statystyki zawodników: samobój nie dolicza strzału zawodnikowi z toru akcji [łańcuch: zbierzMinute → statyZawodnikaWMeczu] | `parytet-trybow (100)` [łańcuch] |
+| 114 | Belka TV meczu w hali i na plaży: herb drużyny z tabeli ligi (prawdziwy herb klubu Futsal Ekstraklasy albo zastępczy w barwach) [łańcuch: tablicaTV.nazwaA/B → PanelHaliPlazy.herbBelki → BelkaHalowaTV.herb] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

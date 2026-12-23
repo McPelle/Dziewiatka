@@ -863,3 +863,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** W grze ziarno pogody jest stałe po pierwszym wywołaniu, więc artefakt dotyczy tylko pomiarów z przestawianym s.mojKlub.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Herb klubu na belce TV hali i plaży (BelkaHalowaTV sesji 7 + HerbFP, KONTROLA 114)
+- **Zrobione:** Cherry-pick 3a99503a4 (sesja 7, parametr herb w BelkaHalowaTV). tablicaTV podaje pełne nazwy (nazwaA/nazwaB, pola opcjonalne), PanelHaliPlazy przekazuje herb = HerbFP po pełnej nazwie.
+- **Źródło:** herby: futsalekstraklasa.pl (KONTROLA 100).
+- **Model gry:** zastępczy znak w barwach, gdy herbu brak (plaża, I liga futsalu).
+- **Ryzyka:** Commit sesji 7 jest u mnie jako cherry-pick; przy scaleniu z sesja7-oprawa ta sama zmiana nie powinna dać konfliktu.
+- **Zgodność z WSPOLNE_ZASADY:** OK (wyjątek herbu z decyzji gracza 23.12 tylko dla herbu).
+- **Commit:** commit z kodem punktu w tytule

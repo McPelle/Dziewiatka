@@ -110,3 +110,4 @@ Trenerzy rywali dobierają nastawienie do Twojej formy i do tego, czy grają u s
 Mecz na żywo w niższych ligach pokazuje tyle żółtych kartek co mecz symulowany (wcześniej w IV lidze było ich ok. 17% więcej).
 „Dograj do końca” w meczu na żywo: asystent robi zmiany za Ciebie, tak jak trener rywala.
 Samobójczy gol nie dopisuje już strzału żadnemu zawodnikowi w statystykach meczu.
+Belka wyniku w relacji meczu halowego i plażowego pokazuje herby obu drużyn.
