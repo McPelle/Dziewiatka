@@ -1,0 +1,61 @@
+# Dziewiątka — przekazanie pracy ChatGPT
+
+Stan na: 24.12.2026, około 00:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
+
+## Podział pracy (decyzja Patryka)
+
+| Kto | Zakres |
+|---|---|
+| **ChatGPT** | mecz 3D, fizyka piłki, animacje, postacie, twarze, stroje, stadiony, murawa, kamery, oprawa; komentarz, dialogi, głosy, spiker, muzyka, efekty dźwiękowe; wersje mobilne |
+| **Claude** | symulacja (silnik wyniku), transfery, finanse, taktyka, asystent, szkolenie, rozgrywki, zasady hali i plaży, zapisy gry, dane (luki przygotowane osobno), menu, zgodność ze starszymi karierami |
+
+Zasady wspólne:
+- Niczego nie usuwamy i nie nadpisujemy działającej wersji.
+- Nie publikujemy haseł ani kluczy.
+- Każdy program pracuje na własnych gałęziach. Do `claude/zrodla-gry`, czyli wersji wydawanej, łączy się tylko przetestowane zmiany.
+- Reguły treści (licencje bez NC, oryginalne nazwy, brak prawdziwych logo nadawców i sponsorów) są opisane w `gra-menedzer/docs/WSPOLNE_ZASADY.md` na gałęzi `claude/wspolne-zasady`.
+
+## Gałęzie i statusy
+
+Statusy: **gotowe**, **w toku**, **wstrzymane**, **do przejęcia**.
+
+### Wersja wydana i łatka
+
+| Gałąź | Commit | Status | Uwagi |
+|---|---|---|---|
+| `claude/zrodla-gry` | 188738b48 | gotowe | wersja 2.1.18, działa na stronie |
+| `gh-pages` | ab69f7e3a | gotowe | zbudowana strona gry |
+| `claude/latka-next` | (scalanie lokalnie) | w toku | łatka 2.1.19, wydanie około 02:00–04:00, po pełnych testach |
+| `claude/wspolne-zasady` | b24bbc912 | gotowe | zasady wspólne, analiza filmów wzorcowych |
+
+### Sesje Claude
+
+| Sesja | Gałąź | Commit | Zakres | Status |
+|---|---|---|---|---|
+| 2 | `claude/sesja2-2118` | 1e0894882 | zapisy gry (gzip w Web Workerze, zgodność ze starymi zapisami), czas wczytania | w toku (Claude) |
+| 3 | `claude/sesja3-hala` | 488ba265e | zasady hali i plaży, rozgrywki, kadry, umowy | w toku (Claude); komentarz, belka i oprawa FP: **do przejęcia** |
+| 4 | `claude/sesja4-mecz` | 564511219 | mecz 3D, silnik ruchu, murawa, pogoda | **do przejęcia** (kolejka: `gra-menedzer/docs/KOLEJKA_SESJA4.md`) |
+| 5 | `claude/sesja5-postac` | fd3b1dee8 | postać 4K: twarz, ciało, włosy, skóra, strój | **do przejęcia** (kolejka: `docs/KOLEJKA_SESJA5.md`, niedokończone: `docs/wip/g516-zeby.patch`) |
+| 6 | `claude/sesja6-taktyka` | 2dac61938 | taktyka, odprawa, asystent AUTO, zarząd i agenci | w toku (Claude) |
+| 7 | `claude/sesja7-oprawa` | 177ea8d8d | oprawa TV i stadionu, głosy, spiker, aktualizacja świata | oprawa, głosy i spiker: **do przejęcia**; aktualizacja świata i dane: w toku (Claude) |
+
+Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsze scalenia. Zostają bez zmian.
+
+## Co można już połączyć
+
+- **Do 2.1.19:** łatka jest w scalaniu i testach. Zawiera między innymi stroje hali i plaży, sędziów i opaskę kapitana, unikalność osób, zapis z gzipem oraz pogłos hali.
+- **Do 2.1.20:** wszystko nowsze z gałęzi sesji 2–7 do commitów wymienionych wyżej. Łączenie po wydaniu 2.1.19, z pełnymi testami (bramka ×2, tester, regresja, parytet, e2e).
+- **Dla ChatGPT jako punkt startu grafiki i dźwięku:** `claude/sesja4-mecz` (mecz 3D), `claude/sesja5-postac` (postacie), `claude/sesja7-oprawa` (oprawa, głosy, spiker). Każda z tych gałęzi ma swoją kolejkę wstrzymanych zadań.
+
+## Wyniki testów (ostatnie zgłoszone)
+
+- Sesja 2: e2e zapisu (stary zapis 2.1.18 wczytuje się, fallback bez CompressionStream) ✓. Zapis po 10 sezonach ok. 2,6 MB gz, stały od sezonu 5. Czas wczytania 10 s na iPhonie SE2 i 14–15 s na Androidzie: cel <3 s **nie spełniony**, praca w toku.
+- Sesja 3: komentarz bez powtórzeń (EK 0,1, kl. C 0,3 na mecz), LanguageTool, sekcja 100 ✓. Sekcja 18 czerwona tylko na tej gałęzi (stare scalenie), zniknie po 2.1.19.
+- Sesja 5: tsc, jakosc4k 46/46, parytet ✓.
+- Sesja 6: tsc ✓, parytet 187/188 0 ✗, asystent-auto 0 ✗.
+- Sesja 7: oprawa TV 1029/1029, parytet ✓, unikalność głosów 0 kolizji przez 10 sezonów ✓.
+
+## Czego jeszcze brakuje
+
+- Pełne listy „zadanie / status / commit / pliki / testy” od każdej sesji są w drodze. Plik zostanie uzupełniony po ich nadejściu.
+- `claude/latka-next` pojawi się na GitHubie po zakończeniu testów łatki 2.1.19.
