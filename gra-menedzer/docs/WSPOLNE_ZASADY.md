@@ -1,5 +1,8 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔⛔ WSZYSCY LUDZIE NA 100% — TEN SAM MODEL CO PIŁKARZ (gracz 23.12)
+Każda osoba w meczu i wokół boiska — kibice, stewardzi, policja (też konna), ochrona, sędziowie, sztab i ławka, podający piłki, fotografowie, operatorzy kamer, medycy z noszami, obsługa, VIP, dzieci z eskorty — powstaje z TEGO SAMEGO modelu i jakości co piłkarz (sesja 5: ciało, twarz, skóra, włosy, ubiór 4K, unikalne DNA). Gra B tych ludzi często nie pokazuje — wtedy wzorcem jest nasz model piłkarza; nikt nie może być gorszy. Żadnych brył, wycinanek ani uproszczonych „tłumowych” ludzików na bliskich i średnich planach; LOD tylko w oddali i niewidoczny dla oka w ujęciu TV. Nic nie może być zaniedbane — cała gra równo na 100%.
+
 ## ⛔⛔ ZAPADKA PONAD GRĘ B — WSZYSTKO RÓWNO NA 100% (gracz 23.12)
 Punkt wyjścia = nowsze filmy Gry B. Jeśli jakikolwiek element (grafika, silnik, mechanika) wyjdzie LEPIEJ niż w tych filmach — zostaje i staje się nowym pułapem, a wszystkie pozostałe elementy, które są „tylko” na poziomie filmów, dociągamy do tego wyższego pułapu. Nie może być sytuacji, że jedna rzecz jest wyraźnie lepsza od drugiej: cała gra równo na najwyższym osiągniętym poziomie. Koordynator ogłasza każdy nowy pułap wszystkim sesjom i agentom.
 
