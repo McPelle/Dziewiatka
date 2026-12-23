@@ -1,0 +1,228 @@
+# TRACKER 220 PUNKTÓW — odhaczanie (decyzja gracza 22.12): WSZYSTKIE muszą wejść do gry
+Legenda: [ ] do zrobienia · [~] w pracy · [x] w grze (z numerem wersji). Każda łatka: krok planu + 2–3 hala/plaża + 1–2 z 26 + 2–3 z 150.
+
+## A. Hala i plaża — 44 pkt (STRESZCZONE)
+- [x] (2.1.17, fa3aa0127) H1: Puchar Polski futsal (pełna drabinka od ZPN do finału)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H2: Superpuchar futsalu
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H3: Puchar Polski beach soccer
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H4: MP beach soccer — finał ósemki/turniej finałowy
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H5: piramida futsalu 1:1 (Ekstraklasa→I→II→ligi ZPN, awanse/spadki/baraże z regulaminów)
+- [~] (sesja 3 724f4326a, plaża 6 klubów) H6: prawdziwe kluby 2026/27 futsal i 2026 plaża
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H7: terminarze z oficjalnych komunikatów
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H8: play-off/format finałowy wg regulaminu sezonu
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H9: Puchary ZPN w futsalu
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H10: halowe turnieje zimowe (amatorskie, regionalne) w tle
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H11: MMP futsal U-19/U-17/U-15/U-13 (eliminacje ZPN→finał)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H12: CLJ U-19 futsal pełny format
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H13: MMP plaża młodzieżowe
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H14: Ekstraliga i I liga futsalu kobiet, plaża kobiet (katalog+tabele)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H15: Akademia: sekcja futsalu juniorów, łączenie z 11-osobową wg wieku
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H16: UEFA Futsal Champions League (eliminacje→Final Four) dla mistrza Polski
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H17: Euro Winners Cup (beach) dla mistrza
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H18: Futsal EURO + eliminacje, kadra A
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H19: Futsal EURO U-19
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H20: Women's Futsal EURO (katalog)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H21: Mistrzostwa Świata FIFA futsal i plaża + eliminacje
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H22: Euro Beach Soccer League (dywizje, superfinał)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H23: Igrzyska Europejskie / turnieje towarzyskie kadr
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H24: ranking federacji, rozstawienia
+- [~] (2.1.17, commit 0ed0f83) H25: futsal: czas efektywny, czas na żądanie, zmiany „lotne”, faule akumulowane i rzut z drugiego punktu karnego, 4 sekundy, wrzut nogą, kary i liczebność
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H27: sędziowie futsalu i plaży (obsada, kategorie PZPN)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H29: licencje klubowe futsalu (PZPN) — wymogi hali, trener, finanse
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H30: hale: pojemność, wymiary z przepisów, koszty wynajmu
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H31: arena plażowa sezonowa (miasto, organizator)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H32: sponsorzy, premie, budżet sekcji
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H33: transfery i wypożyczenia w futsalu (okna, Extranet)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H35: frekwencja, bilety, transmisje (model, bez zmyślonych liczb)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H37: zawodnik: pełna kariera dwutorowa i przejście na futsal na stałe
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H38: trener: licencja UEFA Futsal B i wyżej, kursy PZPN
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H39: powołania wszystkich kategorii kadr, statystyki kadrowe
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H41: trening futsalowy/plażowy (przyjęcie podeszwą, gra w przewadze, nawierzchnia piasek — siła, równowaga)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H42: przeniesienie umiejętności na 11-osobową (literatura, limity)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H43: zmęczenie/urazy specyficzne (parkiet, piasek, upał) i kalendarz bez kolizji
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H45: relacje prasowe, social media, wywiady
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H46: mecz na żywo z relacją (tekst) dla obu dyscyplin
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H47: grafika TV i plansze rozgrywek futsalu/plaży (nasze, bez logo)
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H48: hala 3D i boisko plażowe 3D na wspólnym silniku
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H49: stroje futsalowe/plażowe (boso/skarpety plażowe, buty halowe) w kreatorze
+- [~] (sesja 3: gałąź claude/sesja3-hala, hash sprawdzony → 2.1.18) H50: jeden organizm: te same dane w obu trybach, test parytetu, regresja
+
+## B. 26 pkt — komentatorzy / spikerzy / ludzie unikalni (plany: KOMENTATORZY_PLAN.md, SPIKERZY_PLAN.md, LUDZIE_UNIKALNI_PLAN.md)
+- [~] K1: Silnik duetu
+- [ ] K2: Profile transmisji + szczeble wg województw
+- [ ] K3: ~400 wymyślonych Polaków + filtr nazwisk
+- [ ] K4: Byli piłkarze jako eksperci + kariery komentatorów
+- [ ] K5: Przydział do meczów
+- [ ] K6: Tysiące zdań z odmianą
+- [ ] K7: Kontekst z danych gry
+- [ ] K8: Przepisy w komentarzu
+- [ ] K9: Puchary i kadry (słownik wymowy)
+- [ ] K10: Studio: zapowiedź/przerwa/analiza
+- [ ] K11: Głos etap A
+- [ ] K12: Głos etap B
+- [ ] K13: Emocje z silnikiem 3D (po nowym silniku)
+- [ ] K14: Hala i plaża — duety (streszczone)
+- [ ] S1: Spiker każdego klubu
+- [ ] S2: Przebieg meczu
+- [ ] S3: Bezpieczeństwo (race, zadymy, ewakuacja)
+- [ ] S4: Procedura UEFA przeciw rasizmowi
+- [ ] S5: Życie klubu
+- [ ] S6: Trybuny i oprawy
+- [ ] S7: Puchary, kadry, młodzież, za granicą w języku kraju + napisy PL
+- [ ] S8: Hala i plaża (streszczone)
+- [~] L1: Audyt A–Z ludzi na meczu
+- [ ] L2: DNA dla każdej grupy
+- [ ] L3: Wydajność tłumu
+- [ ] L4: Pamięć i ciągłość
+
+## C. Lista 150 (PRZEGLAD_150.md)
+- [~] P1 (Przepisy): **Rzut sędziowski (Przepis 8) nie istnieje.** W silniku nie ma ani jednego wystąpienia (`meczNaZywo.ts`, `mecz.ts`). Trzeba go dodać: piłka 
+- [~] P2 (Przepisy): **Procedura rzutu karnego (Przepis 14):** powtórka po wbiegnięciu w pole karne albo po zejściu bramkarza z linii, niezamierzone podwójne dot
+- [~] P3 (Przepisy): **Rzuty wolne pośrednie (Przepis 12/13):** gra niebezpieczna, przeszkadzanie bez kontaktu, bramkarz trzymający piłkę po podaniu nogą od part
+- [~] P4 (Przepisy): **Bramka bezpośrednio z wrzutu i z rzutu od bramki do własnej siatki się nie liczy** (wrzut i rzut rożny). Nie ma tej reguły i nie ma żadneg
+- [~] (przydział: sesja 3, 23.12) P5 (Przepisy): **Seria rzutów karnych (Przepis 10):** wyrównanie liczby wykonawców po czerwonej kartce lub urazie, bramkarz zastępczy, kolejność bez powtór
+- [~] (przydział: sesja 3, 23.12) P6 (Przepisy): **Korzyść (Przepis 5):** zdarzenie z „puszczoną korzyścią”, kartka pokazana przy najbliższej przerwie i powrót do przewinienia, gdy korzyść 
+- [~] (przydział: sesja 3, 23.12) P7 (Przepisy): **Kartki dla osób funkcyjnych (Przepis 5/12):** trener lub asystent dostaje żółtą lub czerwoną w trakcie meczu (protesty, wyjście ze strefy 
+- [ ] P8 (Przepisy): **Pełna lista powodów kartek:** w meczu na żywo żółta dostaje 3–4 opisy („faul na dryblującym”, „spóźnione wejście”, „faul taktyczny”). Brak
+- [~] (przydział: sesja 3, 23.12) P9 (Przepisy): **Ręka (Przepis 12):** w regułach brak rozróżnienia: ręka powiększająca obrys ciała, ręka przypadkowa tuż przed golem atakującego, ręka obro
+- [~] (przydział: sesja 3, 23.12) P10 (Przepisy): **Spalony — komplet sytuacji:** spalony bierny (przeszkadzanie bramkarzowi w polu widzenia), „celowe zagranie” obrońcy, które kasuje spalone
+- [~] (przydział: sesja 3, 23.12) P11 (Przepisy): **Doliczony czas wyliczany z przerw** (zmiany, urazy, VAR, gole, celebracje, gra na czas), a nie z kilku stałych. `dolicz()` dodaje stałe uł
+- [~] (przydział: sesja 3, 23.12) P12 (Przepisy): **Przerwa na schłodzenie i nawodnienie** w upale, z progiem temperatury według regulaminu rozgrywek (FIFA/UEFA i komunikaty PZPN), z wpływem
+- [~] (przydział: sesja 3, 23.12) P13 (Przepisy): **Zasady IFAB 2026 także w meczach symulowanych:** Law 5.3 (minuta poza boiskiem), odliczanie 5 sekund i 8 sekund bramkarza działają tylko w
+- [~] (przydział: sesja 3, 23.12) P14 (Przepisy): **Zdarzenia z przepisów losowane hashem, oderwane od sytuacji:** Law 5.3 i 5 sekund losują się z prawdopodobieństwem na minutę (`u01Sprzetu(
+- [~] (przydział: sesja 3, 23.12) P15 (Przepisy): **Wymiana zawodnika z wstrząśnieniem mózgu** jako pełny protokół: dodatkowa zmiana dla obu drużyn, osobny limit, wpis do protokołu. Dziś jes
+- [ ] P16 (Przepisy): **Wymogi wobec boiska przed meczem (Przepis 1):** oznakowanie, siatki, chorągiewki, stan murawy. Delegat lub sędzia może nie dopuścić do gry
+- [~] (przydział: sesja 3, 23.12) P17 (Przepisy): **Zawodnik wchodzący bez zgody, osoba z zewnątrz, piłka nr 2 na boisku** (Przepis 3): rzadkie zdarzenia z prawidłowym wznowieniem i bramką u
+- [ ] P18 (Przepisy): **Asystent przepisów w trakcie meczu:** wyjaśnienie każdej decyzji sędziego z numerem przepisu (dziś `asystentPrzepisow.ts` tłumaczy tylko, 
+- [ ] P19 (VAR): **Pełny protokół VAR w logice:** tylko „oczywisty i ewidentny błąd”, cztery kategorie, sprawdzenie a analiza, przegląd na monitorze (OFR) a 
+- [ ] P20 (VAR): **Gdzie jest VAR, według szczebla i rozgrywek:** Ekstraklasa, 1. Liga (zakres do sprawdzenia), STS Puchar Polski od określonej rundy, puchar
+- [ ] P21 (Sędziowie): **Charakter sędziego wpływa na mecz:** surowość (liczba kartek), próg fauli i korzyści, styl przy spalonych. Dziś sędzia wpływa głównie na b
+- [ ] P22 (Sędziowie): **Skład zespołu sędziowskiego według szczebla:** w klasach A–C bez asystentów z obsady (asystenci klubowi), czwarty sędzia od określonej lig
+- [ ] P23 (Dyscyplina): **Rzut monetą i wybór stron** przed meczem i przed serią karnych (kapitanowie): logika i wpis do relacji. Dziś jest tylko w 5 plikach jako t
+- [ ] P24 (Dyscyplina): **Zakaz rejestracji zawodników (FIFA/PZPN) za długi wobec zawodników i klubów:** sankcja z okienkiem płatności, blokada transferów przychodz
+- [ ] P25 (Dyscyplina): **Przedawnienie i kasowanie żółtych kartek** (po fazie sezonu, przed fazą pucharową, w UEFA po ćwierćfinale), osobne liczniki dla rozgrywek.
+- [ ] P26 (Dyscyplina): **Odwołania od kar z realną procedurą:** termin, opłata, skład organu II instancji, odroczenie wykonania kary, decyzja z uzasadnieniem. Jest
+- [ ] P27 (Dyscyplina): **Kary za dyskryminację i rasizm** (zatrzymanie meczu w 3 krokach, mecz bez publiczności, odjęcie punktów). Jest tylko 8 trafień, bez proced
+- [ ] P28 (Dyscyplina): **Pomyłka co do osoby i anulowanie kartki po meczu** (Komisja Ligi lub wydział dyscypliny na podstawie nagrania), także kara za symulację do
+- [ ] P29 (Taktyka): **Osobne fazy gry:** ustawienie w posiadaniu i bez piłki (np. 4-3-3 w ataku, 4-4-2 w obronie) oraz przejścia po stracie i po odbiorze. Dziś 
+- [ ] P30 (Taktyka): **Brakujące formacje:** 4-3-1-2, 4-2-2-2, 3-4-2-1, 3-2-4-1 (w `mecz.ts` FORMACJE jest 15). Każda z prawdziwymi slotami i rolami.
+- [ ] P31 (Taktyka): **Więcej instrukcji indywidualnych:** dziś 9 (`INSTRUKCJE_ZAW`). Brakuje: krycie konkretnego rywala, pressing wyzwalany, gra pod nogi / za p
+- [ ] P32 (Taktyka): **Edytor stałych fragmentów:** warianty rożnych (strefa / krycie / mieszane, blok, krótki), rzutów wolnych (zasłona, mur rywala 3+ zawodnikó
+- [ ] P33 (AI): **Trener AI przygotowuje plan pod rywala:** analizuje formę i styl rywala (raport skauta, wyniki), dobiera taktykę na mecz, inaczej gra u si
+- [ ] P34 (AI): **Rotacja składu przez AI w tygodniu z dwoma meczami** (puchar plus liga, UEFA), z planem minut i ochroną zawodników zagrożonych pauzą za ka
+- [ ] P35 (AI): **Zmiany AI zgodne z regulaminem okienek:** sprawdzić, czy AI wykorzystuje okienka (3 przerwy plus przerwa w połowie) tak jak gracz, z podwó
+- [ ] P36 (AI): **AI chroni wynik i gra na czas w granicach przepisów:** zmiany w doliczonym, zwalnianie wznowień, za co sędzia daje kartkę (Przepis 12) i d
+- [ ] P37 (Taktyka): **Kontra-taktyka i „mecz szachowy”:** gdy gracz zmienia ustawienie, AI odpowiada po kilku minutach zależnie od bystrości (`bystroscAI`), a n
+- [ ] P38 (Taktyka): **Znajomość taktyki rośnie z treningiem i maleje po zmianie:** jest `kluczZnajomosci`; trzeba to pokazać graczowi (pasek znajomości dla form
+- [ ] P39 (Taktyka): **Odprawa przedmeczowa z danymi:** mocne i słabe strony rywala, jego wykonawcy SFG, ostatnie 5 meczów, prawdopodobny skład. Jest `bonusRapor
+- [ ] P40 (AI): **Styl gry klubu (tożsamość) budowany latami:** zarząd i kibice oczekują stylu, akademia uczy pod styl, nowy trener spoza stylu ma trudniej.
+- [ ] P41 (AI): **Rynek AI według potrzeb taktycznych:** klub AI kupuje zawodnika na brakującą rolę w swojej formacji, a nie tylko „najlepszego dostępnego”.
+- [ ] P42 (Taktyka): **Kapitan i lider na boisku wpływają na reakcje po stracie gola** (morale w trakcie meczu, skłonność do kartek). Kapitanowie istnieją (`kapi
+- [~] (przydział: sesja 3, 23.12) P43 (Statystyki): **Ziarno losowania meczu:** `meczNaZywo.ts` woła `Math.random()` około 60 razy (`losuj.ts` to globalny `Math.random`). Mecz nie jest powtarz
+- [~] (przydział: sesja 2, 23.12) P44 (Statystyki): **Pełne statystyki meczu dla obu drużyn:** podania i celność, wejścia w pole karne, pojedynki w powietrzu i na ziemi, przechwyty, wybicia, i
+- [~] (przydział: sesja 2, 23.12) P45 (Statystyki): **Mapa strzałów i mapa ciepła z danych akcji** (`m.sekwencja` ma x/y) w relacji i po meczu, identycznie w MS i ZS (dziś tylko 4 pliki z mapą
+- [~] (przydział: sesja 2, 23.12) P46 (Statystyki): **Ocena zawodnika z rozpisaniem**, za co plus i za co minus (gole, straty, pojedynki, błędy prowadzące do gola), także w ZS, żeby gracz-zawo
+- [~] (przydział: sesja 2, 23.12) P47 (Relacja): **Protokół meczowy jak w Extranecie:** skład, ławka, sztab, zmiany z minutą, kartki z powodem, sędziowie, delegat, widzowie, uwagi. Do tego 
+- [~] (przydział: sesja 2, 23.12) P48 (Relacja): **Ekran przerwy z analizą:** co działa, a co nie (strefy strat, xG na tle stylu), z rekomendacją asystenta; dla ZS i ZG: uwagi trenera AI do
+- [~] (przydział: sesja 2, 23.12) P49 (Statystyki): **Statystyki w przeliczeniu na 90 minut** (gole, asysty, xG, podania kluczowe) w profilu, skautingu i porównaniach. W silniku jest tylko 2 t
+- [ ] P50 (Relacja): **Powtórka meczu z zapisu zdarzeń** (oś czasu: kliknięcie w minutę pokazuje sytuację na boisku 2D). Wymaga ziarna z P43.
+- [~] (przydział: sesja 2, 23.12) P51 (Relacja): **Mecze innych drużyn z relacją na żywo** („wyniki z innych boisk” z bramkami w trakcie, wpływ na tabelę na żywo w ostatniej kolejce).
+- [ ] P52 (Statystyki): **Szybki tryb tła a mecz gracza:** tryb „szybki” (`silnikSymulacja/hakTla.ts`) liczy mecze innych prostszym modelem. Trzeba zmierzyć, czy ro
+- [ ] P53 (Trening): **Obciążenie treningowe z monitoringiem** (ostre i przewlekłe, ACWR): ryzyko urazu rośnie przy skokach obciążenia, zalecenia sztabu. Są `mik
+- [ ] P54 (Zdrowie): **Testy medyczne przed transferem i umową:** wynik może obniżyć kwotę, opóźnić podpis albo go zerwać. W grze nie ma ani jednego wystąpienia.
+- [ ] P55 (Zdrowie): **Urazy powiązane z mechaniką meczu:** typ urazu zależny od zdarzenia (zderzenie głów, wślizg, sprint, zmęczenie), boiska (sztuczne/naturaln
+- [ ] P56 (Zdrowie): **Rehabilitacja z decyzjami:** zachowawczo albo operacja, przyspieszony powrót z ryzykiem nawrotu, wyjazd do specjalisty (koszt). Dotyczy MS
+- [ ] P57 (Rozwój): **Nauka nowej pozycji i słabszej nogi jako plan treningowy** z postępem w tygodniach (dziś 8 plików o przekwalifikowaniu, bez widocznego pas
+- [ ] P58 (Rozwój): **Rozwój zależny od minut na właściwym szczeblu:** wypożyczenie do niższej ligi rozwija bardziej niż ławka w wyższej, z widocznym wskaźnikie
+- [ ] P59 (Rozwój): **Mentoring:** starszy zawodnik przekazuje cechy (profesjonalizm, opanowanie) młodemu, z efektem w DNA i charakterze (`charakter.ts`, `dna.t
+- [ ] P60 (Trening): **Trening indywidualny pod mecz:** stałe fragmenty dla wykonawców, rzuty karne (znajomość bramkarza rywala), sesje dla bramkarzy.
+- [ ] P61 (Zdrowie): **Antydoping z kontrolą po meczu i poza zawodami:** lista zabronionych substancji (TUE), suplementy z ryzykiem, kara i ochrona danych. Są 73
+- [ ] P62 (Rozwój): **Potencjał niepewny, ale jawny przez skautów:** przedział zamiast liczby, raport z pewnością rosnący z obserwacjami (dla MS i MG), a w ZS i
+- [ ] P63 (Zdrowie): **Choroby i obciążenia życiowe** (sezon grypowy, podróże UEFA, praca w niższych ligach) z wpływem na formę. Jest część w `smaczki`; trzeba s
+- [ ] P64 (Rozwój): **Odżywianie, sen i regeneracja jako decyzje sztabu i zawodnika** (dietetyk już istnieje w sztabie), z efektem na regenerację między meczami
+- [ ] P65 (Trening): **Okres przygotowawczy ze sprawdzalnymi testami** (beep test, sprint 30 m, skok) i porównaniem z poprzednim sezonem w wykresach zawodnika.
+- [ ] P66 (Rozwój): **Spadek formy i „kryzys” psychiczny po błędzie lub krytyce mediów**, z pomocą psychologa sportowego (29 plików o psychologu). Brakuje pętli
+- [ ] P67 (Transfery): **Płatności warunkowe w transferze:** bonus za awans, występy, gole, powołanie do kadry, wypłacany automatycznie z księgi. W kodzie nie ma ż
+- [ ] P68 (Transfery): **Procent od następnego transferu:** jest 8 plików. Trzeba sprawdzić naliczanie przy odsprzedaży w AI i u gracza i pokazać graczowi, ile klu
+- [ ] P69 (Transfery): **Wymiana zawodnik za zawodnika plus dopłata** (3 trafienia), w negocjacjach z AI i z wyceną obu stron.
+- [ ] P70 (Transfery): **Ekwiwalent za wyszkolenie i mechanizm solidarnościowy przez FIFA Clearing House** przy transferach międzynarodowych; krajowy ekwiwalent PZ
+- [ ] P71 (Agenci): **Limity prowizji agentów (FFAR):** 3%/5%/10% zależnie od strony i progu 200 tys. USD, zakaz reprezentacji wielostronnej, wpis do platformy 
+- [ ] P72 (Kontrakty): **Umowa wstępna z zawodnikiem w ostatnich 6 miesiącach umowy:** zawodnik może podpisać z innym klubem, a klub jest powiadamiany. Dla ZS i ZG
+- [ ] P73 (Kontrakty): **Rozwiązanie umowy z „uzasadnionej przyczyny”** (zaległości płacowe dwa miesiące lub więcej, art. 14bis) i sport (art. 15: mniej niż 10% me
+- [ ] P74 (Transfery): **Okno transferowe z ostatnim dniem pod presją** (oferty w ostatnich godzinach, „deadline day”); zawodnik bez klubu może się zarejestrować p
+- [ ] P75 (Transfery): **Wypożyczenie z opcją i obowiązkiem wykupu** (warunki: awans, liczba meczów), wypożyczenie z powrotem w trakcie (klauzula odwołania). Spraw
+- [ ] P76 (Kontrakty): **Premie w kontrakcie zawodnika:** za mecz, za punkty, za gol, za awans, za utrzymanie, wypłacane z księgi. Premie meczowe mają 2 trafienia.
+- [ ] P77 (Kontrakty): **Prawa do wizerunku jako osobna część wynagrodzenia** (24 trafienia „wizerunk”) i forma umowy (o pracę, cywilnoprawna, działalność) z wpływ
+- [ ] P78 (Transfery): **Klub AI sprzedaje, kiedy musi:** kłopoty z płynnością, wymóg licencji, presja zawodnika. Sprzedaż zależna od finansów, a nie tylko od ofer
+- [ ] P79 (Transfery): **Transfer z „zakazem gry przeciwko klubowi macierzystemu”** tylko przy wypożyczeniu, w zgodzie z przepisami danych rozgrywek (UEFA tego nie
+- [ ] P80 (Transfery): **Raport transferowy sezonu:** wydatki i wpływy, saldo, porównanie z ligą, zwrot z inwestycji, odsprzedaż wychowanków.
+- [ ] P81 (Finanse): **Ulga sponsoringowa (prosportowa) dla sponsorów:** sponsor odlicza część wydatku, co zmienia argumenty w negocjacjach z lokalnymi firmami. 
+- [ ] P82 (Finanse): **Upadłość, układ i zarząd komisaryczny klubu:** proces krok po kroku (wniosek, kurator lub nadzorca, licencja odebrana, zespół wycofany alb
+- [ ] P83 (Licencje): **Nadzór finansowy licencji w trakcie sezonu:** kwartalne raporty zaległości (zawodnicy, ZUS, US, kluby), kara punktowa i zakaz transferów p
+- [ ] P84 (Finanse): **Prawa medialne:** podział puli w Ekstraklasie (część równa, za miejsce, za oglądalność) i 1. Lidze. Dziś prawa TV mają 10 trafień. Źródło 
+- [ ] P85 (Właściciel): **Zmiana właściciela i inwestor:** sprzedaż klubu, nowy inwestor z celami (szybki awans, oszczędności), konflikt z kibicami i miastem. Są 4 
+- [ ] P86 (Finanse): **Ceny biletów i karnetów z elastycznością popytu** (derby, pogoda, forma, godzina meczu) oraz strefy cenowe. Jest 9 trafień o cenach biletó
+- [ ] P87 (Finanse): **Godzina meczu ustalana przez nadawcę (TV)** w lidze centralnej, z wpływem na frekwencję i przychody (6 trafień).
+- [ ] P88 (Finanse): **Kredyt, pożyczka od właściciela, faktoring wpływów z praw TV** z oprocentowaniem i ryzykiem dla licencji.
+- [ ] P89 (Licencje): **Kryteria infrastrukturalne licencji:** oświetlenie (natężenie w luksach według poziomu), podgrzewana murawa, pojemność, monitoring. „lux” 
+- [ ] P90 (UEFA): **Kontrola kosztów kadry UEFA (limit 70%) z sankcją:** jest `ksiegaFinansow/uefaKosztyKadry.ts` z uproszczeniem („okres = sezon gry”, amorty
+- [ ] P91 (Finanse): **Dotacje miejskie i konkursy grantowe gminy** według ustawy o sporcie (wniosek, termin, rozliczenie, zwrot przy złym rozliczeniu), jasny po
+- [ ] P92 (Finanse): **Równowaga ekonomii AI kontra gracz w czasie:** test 10 sezonów: inflacja pensji, kasy klubów AI, czy świat nie bankrutuje i nie „puchnie”.
+- [ ] P93 (Tabele): **Ostatnie kryterium tabeli to losowanie, a gra układa kluby alfabetycznie** (`swiat.ts:1084`, `localeCompare`). Do dodania losowanie z zapi
+- [ ] P94 (UEFA): **Fair play w kryteriach fazy ligowej UEFA pominięte** (`generatorPucharowEuropejskich/symulacja.ts:394`). Do dodania punkty dyscyplinarne j
+- [ ] P95 (Kalendarz): **Przekładanie meczów:** pogoda, kadra (3+ powołanych), puchary UEFA, epidemia. Wniosek klubu, decyzja organu, nowy termin w kalendarzu i ko
+- [ ] P96 (Puchary): **Losowanie Pucharu Polski z koszykami i zasadą gospodarza** (niższa liga gospodarzem), relacja z losowania. Sprawdzić `puchar.ts` i `ppZpn.
+- [ ] P97 (UEFA): **Współczynnik krajowy i klubowy UEFA liczony z wyników z gry** (nie stały), wpływ na liczbę miejsc Polski w pucharach w kolejnych sezonach.
+- [ ] P98 (UEFA): **Klubowe Mistrzostwa Świata FIFA** (cykl 4-letni, kwalifikacja z rankingu UEFA) i Superpuchar UEFA w kalendarzu świata (3 trafienia).
+- [ ] P99 (Kadry): **Okna FIFA ze zwolnieniem zawodnika do kadry:** obowiązek klubu, mecze klubowe w oknie, odszkodowanie za uraz z kadry (program FIFA).
+- [ ] P100 (Kadry): **Zmiana federacji przez zawodnika** (obywatelstwo, gra w młodzieżówkach, dozwolony jeden przypadek), ważne w ZS i ZG z podwójnym obywatelst
+- [ ] P101 (Rozgrywki): **Baraże o Ekstraklasę i niższe:** format, gospodarz, dogrywka i karne, 6. zmiana. Reguły są w `zmiany.ts`; trzeba przejść cały cykl w teści
+- [ ] P102 (Rozgrywki): **Centralna Liga Juniorów z awansami i spadkami** oraz juniorzy w karierze gracza: ten sam model wyników co seniorzy. Sprawdzić `ligaJunioro
+- [ ] P103 (Kalendarz): **Przerwa zimowa i obozy:** sparingi zagraniczne (Turcja, Cypr) z kosztami, a w niższych ligach halowe turnieje i sparingi lokalne (`obozy.t
+- [ ] P104 (Rozgrywki): **Reorganizacja lig w trakcie gry** (zmiana liczby drużyn w lidze przez PZPN lub ZPN) z wiadomościami i nowymi regułami spadków. Jest `reorg
+- [ ] P105 (UEFA): **Lista A i B w UEFA:** 25 zawodników, 8 wyszkolonych lokalnie, w tym 4 w klubie; lista B dla młodych. Sprawdzić walidację przy zgłoszeniu i
+- [ ] P106 (Kadry): **Selekcjoner AI z logiką powołań** (forma, minuty, pozycje, debiutanci), a dla ZS i ZG: rozmowa z selekcjonerem, ranking szans na powołanie
+- [ ] P107 (Parytet): **Test parytetu „ten sam mecz w 4 karierach”:** przy tym samym ziarnie (P43) wynik, statystyki i zdarzenia identyczne w MS/MG/ZS/ZG, gdy gra
+- [ ] P108 (Parytet): **Wydarzenia z przepisów (P1–P17) w relacjach wszystkich 4 karier**, także w podsumowaniu MS i ZS po „Dalej”.
+- [ ] P109 (Kariera zawodnika): **ZG: decyzje zawodnika w meczu oparte o przepisy** (np. symulacja = ryzyko kartki, protest = kartka, „tylko kapitan” rozmawia z sędzią). Dz
+- [ ] P110 (Kariera zawodnika): **ZS i ZG: relacja z trenerem AI zmienia rolę i minuty** (obietnice, rozmowy, konkurencja na pozycji), wszystko widoczne na jednym ekranie.
+- [ ] P111 (Kariera zawodnika): **Zawodnik po karierze → trener lub działacz:** płynne przejście do kariery menedżera z kursami PZPN (UEFA C → Pro) i stażem; jest `koniecKa
+- [ ] P112 (Parytet): **Menedżer: kariera trenera z licencją** (blokada pracy wyżej bez licencji, wyjątek na ograniczony czas). Parytet z kursami zawodnika-trener
+- [ ] P113 (Kariera zawodnika): **ZS: tygodniowe podsumowanie „co zrobiłem”** (trening, minuty, oceny, rozwój), równe bogactwem raportowi MS.
+- [ ] P114 (Parytet): **MG a MS: identyczne skutki decyzji taktycznych.** Symulowany mecz po „Dalej” bierze te same instrukcje (`bonusInstrukcji`, role, plan na w
+- [ ] P115 (UI): **Porównanie zawodników obok siebie** (2–3 osoby: atrybuty, statystyki na 90 min, kontrakt, wycena) w skautingu, transferach i składzie. Jes
+- [ ] P116 (UI): **Globalna wyszukiwarka z filtrami** (zawodnik, klub, sędzia, liga) oraz zapisane filtry w skautingu.
+- [ ] P117 (Zapis): **Kilka slotów zapisu, autozapis z rotacją, eksport i import pliku** i odporność na przerwane zapisywanie na telefonie (8 trafień „autozapis
+- [ ] P118 (Dostępność): **Dostępność:** wielkość czcionki, tryb dla daltonistów (barwy drużyn w tabelach i na boisku 2D), czytnik ekranu dla relacji tekstowej. Jest
+- [ ] P119 (Dane): **Coroczna aktualizacja danych świata** (kluby, ligi, przepisy nowego sezonu) z raportem zmian i bez psucia starych zapisów (migracja).
+- [ ] P120 (UI): **Centrum przepisów sezonu:** jeden ekran ze zmianami IFAB/PZPN w nowym sezonie i ich skutkami w grze (rozszerzenie `ui/przepisy/PrzepisyPzp
+- [ ] P121 (Futsal): **Kryteria tabeli futsalu przy równej liczbie punktów** według regulaminu PZPN, a nie kryteriów z 11-osobowej. Wpis w tabeli w zakładce.
+- [ ] P122 (Futsal): **Protokół meczowy futsalu:** liczba zawodników w protokole (do 14), sztab, zmiany lotne bez limitu, w raporcie dnia.
+- [ ] P123 (Futsal): **Walkower i nieprzystąpienie do meczu w futsalu** (wynik regulaminowy, kara, wycofanie po kilku walkowerach).
+- [ ] P124 (Futsal): **Limit obcokrajowców i młodzieżowców w futsalu** (jeśli regulamin przewiduje) przy zgłoszeniu zawodnika z kariery.
+- [ ] P125 (Futsal): **Uprawnienie do gry w futsalu w Extranecie** (osobna rejestracja i potwierdzenie, termin zgłoszenia) dla zawodnika gracza i AI.
+- [ ] P126 (Futsal): **Wiek dopuszczenia juniora do seniorskiego futsalu** (zgoda lekarza i rodziców), spięte z `przepisyKadrowe/mlodzi.ts`.
+- [ ] P127 (Futsal): **Protesty i odwołania w futsalu** (wydział gier i dyscypliny futsalu, termin, opłata), wpis w raporcie.
+- [ ] P128 (Futsal): **Puchar Fair Play / klasyfikacja kartek futsalu** w tabeli sekcji.
+- [ ] P129 (Futsal): **Czerwona kartka w futsalu wpływa na wynik:** drużyna gra w osłabieniu 2 minuty albo do straty gola. Model wyniku w `liga.ts` (znana luka: 
+- [ ] P130 (Futsal): **Statystyki zawodnika futsalu w profilu:** mecze, gole, asysty, kartki, gole z 10 m, osobno od 11-osobowej, w obu karierach.
+- [ ] P131 (Futsal): **Bezpieczeństwo meczu w hali:** czy mecz jest imprezą masową (próg miejsc w hali), służby, koszty dla klubu.
+- [ ] P132 (Futsal): **Ubezpieczenie NNW zawodnika futsalu** i urazy z hali w historii zdrowia wspólnej z 11-osobową.
+- [ ] P133 (Futsal): **Rozstrzyganie meczów pucharowych:** dogrywka 2×5 min, potem karne, osobno od listy 1 (sama reguła meczu, nie drabinka).
+- [ ] P134 (Futsal): **Kary finansowe i dyscyplinarne sekcji** (zaległości, kartki zespołowe), wpis w raporcie dnia i saldo sekcji.
+- [ ] P135 (Futsal): **Kolejność wykonawców w serii karnych futsalu** (zawodnicy uprawnieni, wyrównanie liczby), wspólna funkcja z P5.
+- [ ] P136 (Plaża): **Punktacja tabeli plażowej:** inna liczba punktów za wygraną w czasie podstawowym, po dogrywce i po karnych, jeśli tak mówi regulamin. Dziś
+- [ ] P137 (Plaża): **Czerwona kartka na plaży:** zawodnik usunięty, drużyna uzupełnia skład po 2 minutach, z wpływem na wynik meczu w modelu.
+- [ ] P138 (Plaża): **Turniejowy format kolejek** (kilka meczów w 2–3 dni w jednym miejscu) ze zmęczeniem między meczami turnieju.
+- [ ] P139 (Plaża): **Pogoda na plaży:** burza lub wiatr przerywa i przekłada mecze, upał daje przerwy na nawodnienie, wpis w raporcie.
+- [ ] P140 (Plaża): **Protokół meczowy plaży:** do 12 zawodników, zmiany bez limitu w strefie zmian.
+- [ ] P141 (Plaża): **Uprawnienie do gry w beach soccerze w Extranecie** i okno zgłoszeń sezonu letniego.
+- [ ] P142 (Plaża): **Statystyki zawodnika plażowego w profilu** (gole, przewrotki jako typ gola, kartki), osobno od 11-osobowej i futsalu.
+- [ ] P143 (Plaża): **Walkower i niedotarcie drużyny na turniej**, kary według regulaminu, wpis w raporcie.
+- [ ] P144 (Plaża): **Kolizja z okresem przygotowawczym 11-osobowej** (lato): zawodnik musi wybrać, klub może odmówić zgody. Spięte z `zgoda.ts` w kontrakcie (p
+- [ ] P145 (Plaża): **Sędziowie plażowi a obsada turnieju** (dwóch sędziów plus trzeci i mierzący czas) jako wpis w relacji. Tylko wpis, bez nowych osób (unikal
+- [ ] P146 (Wspólne): **Ziarno losowania meczów hali i plaży** (jak P43): wyniki powtarzalne po wczytaniu, test parytetu 4 karier 1:1.
+- [ ] P147 (Wspólne): **Doping w futsalu i na plaży:** te same kontrole i kary co w 11-osobowej (jeden moduł).
+- [ ] P148 (Wspólne): **Raport tygodnia sekcji „Hala i plaża”** w raporcie dnia: wyniki, tabela, kartki i pauzy, zbliżające się mecze, w jednym wpisie.
+- [ ] P149 (Wspólne): **Wpływ hali i plaży na wycenę i rozgłos zawodnika** w 11-osobowej (np. powołanie do kadry futsalu zwiększa rozgłos), łagodnie, z opisem mod
+- [ ] P150 (Wspólne): **Asystent przepisów dla hali i plaży:** „dlaczego nie gra” (pauza futsal, brak uprawnienia, brak zgody klubu) z podstawą prawną, wspólny z 
