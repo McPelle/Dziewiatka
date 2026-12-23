@@ -856,6 +856,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 98 | Podania w statystykach zawodników: tor akcji + rozegranie z posiadania (statystykiMeczu.ROZEGRANIE, MODEL) — Ekstraklasa ok. 820 podań na mecz przy celności ok. 81% (wzorzec sesji 4: 814 ± 160, 80,3 ± 5%) | `parytet-trybow (100)` [łańcuch] |
 | 99 | Mecz symulowany: znajomość formacji klubu gracza zaliczana PO policzeniu siły (jak na żywo) — bieżący mecz nie obniża już własnego zgrania (−2,8% siły); kalibracja.asystentNaZywo {1; 1} (bez korekty) | `parytet-trybow (100)` [łańcuch] |
 | 100 | Herby Futsal Ekstraklasy: 16 prawdziwych herbów klubów (futsalekstraklasa.pl) przy pełnych nazwach ze sponsorem — tabela ligi i plansza TV; luki: plaża (brak oficjalnego źródła) | `parytet-trybow (100)` [łańcuch] |
+| 101 | P129: czerwona kartka w futsalu wg FIFA Futsal Law 3 — uzupełnienie po golu w osłabieniu (5 na 4, 4 na 4, 5 na 3, 4 na 3, gol drużyny w mniejszej liczbie), wspólne osłabienie obu drużyn bez przewagi | `parytet-trybow (68)` [łańcuch] |
 
 ## 2.1.18
 

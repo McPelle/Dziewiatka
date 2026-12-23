@@ -767,3 +767,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** belka TV (BelkaHalowaTV, sesja 7) i historia kariery bez herbu — do podpięcia przez właściciela belki; plaża i I liga — luki
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.25 — P129: czerwona kartka w futsalu (FIFA Futsal Law 3)
+- **Zrobione:** przepisyMeczu.poGoluWOslabieniu + P129 w Zasadach; liga.ts symulujMecz: wspólne osłabienie (wspolne minuty) zmniejsza przewagę; kolejność losowań bez zmian (mecze z jedną czerwoną identyczne); sekcje 66–69, 77, 82 zielone
+- **Źródło:** FIFA Futsal Laws of the Game, Law 3 (thefa.com, „Players and substitutes sent off”)
+- **Model gry:** MODEL: minuty kartek przy dwóch czerwonych (los czerwonaMin)
+- **Ryzyka:** plaża (P137) bez zmian
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

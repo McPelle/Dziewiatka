@@ -66,9 +66,15 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal — do 2 min albo do straconego gola; plaża — zastępca po 2 min).
   // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
   const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];
+  const maCz = [0, 1].map(() => rc.szansa(CZERWONA_FP.szansa)); // te same losowania co przed P129 (kolejność bez zmian)
+  // P129 (futsal, FIFA Law 3): obie drużyny wykluczone w tym samym czasie — w części wspólnej 4 na 4: brak przewagi, gol nie zmienia liczebności.
+  // Minuty kartek z osobnego losu („czerwonaMin”) — tylko przy dwóch czerwonych, więc pozostałe mecze bez zmian.
+  let wspolne = 0;
+  if (L.dysc === "futsal" && maCz[0] && maCz[1]) { const rm = losFP(s, "czerwonaMin", L.key, kol, a, b); const d = CZERWONA_FP.dlugosc.futsal - CZERWONA_FP.minuty;
+    const t0 = rm.f() * d, t1 = rm.f() * d; wspolne = Math.max(0, CZERWONA_FP.minuty - Math.abs(t0 - t1)); }
   for (const [i, sil, ps] of [[0, sb, sa], [1, sa, sb]] as const) {
-    if (!rc.szansa(CZERWONA_FP.szansa)) continue; czerw[i]++;
-    const lamPP = sr * CZERWONA_FP.minuty / CZERWONA_FP.dlugosc[L.dysc] * CZERWONA_FP.przewaga * Math.exp((sil - ps) / 45);
+    if (!maCz[i]) continue; czerw[i]++;
+    const lamPP = sr * (CZERWONA_FP.minuty - wspolne) / CZERWONA_FP.dlugosc[L.dysc] * CZERWONA_FP.przewaga * Math.exp((sil - ps) / 45);
     let ex = poisson(lamPP); if (L.dysc === "futsal") ex = Math.min(1, ex); // futsal: stracony gol kończy osłabienie
     if (i === 0) gb += ex; else ga += ex;
   }

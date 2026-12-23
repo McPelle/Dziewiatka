@@ -3363,6 +3363,12 @@ async function sekcja2118CzerwonaHaliPlazy() {
     ok(zCz > 50, `${dysc}: czerwone kartki występują w symulacji (${zCz} meczów z czerwoną dla gospodarzy na 3000)`);
     ok(roznCz / zCz < roznBez / bez, `${dysc}: osłabienie po czerwonej obniża bilans bramek (${(roznCz / zCz).toFixed(2)} vs ${(roznBez / bez).toFixed(2)} bez kartki)`);
     if (dysc === "plaza") ok(remisPlaza === 0, "plaża: nadal brak remisów (dogrywka i karne) także po kartkach");
+    if (dysc === "futsal") { // P129 (FIFA Futsal Law 3): uzupełnienie po golu w osłabieniu i wspólne osłabienie obu drużyn
+      const P = FP.poGoluWOslabieniu; const pp = (x: number, y: number) => { const r = P(x, y); return `${r.strzelaja}:${r.traca}`; };
+      let obie = 0;
+      for (let k = 0; k < 3000; k++) { const m = FP.symulujMecz(s, L, k, 0, 1); if (m.czerw?.[0] && m.czerw?.[1]) obie++; }
+      ok(pp(5, 4) === "5:5" && pp(4, 4) === "4:4" && pp(3, 3) === "3:3" && pp(5, 3) === "5:4" && pp(4, 3) === "4:4" && pp(4, 5) === "4:5" && pp(3, 4) === "3:4" && obie > 0 && FP.PRZEPISY_MECZU.some((x: any) => x.kod === "P129"),
+        `P129: po golu w osłabieniu 5 na 4 → 5:5, 4 na 4 i 3 na 3 bez zmian, 5 na 3 / 4 na 3 tylko o jednego, gol drużyny w mniejszej liczbie — bez zmian; mecze z czerwoną dla obu: ${obie}/3000 (część wspólna osłabienia bez przewagi)`); }
   }
   const L = czytaj("src/engine/futsalPlaza/liga.ts");
   ok(/losFP\(s, "czerwona"/.test(L) && /Math\.min\(1, ex\)/.test(L), "osobny los kartek (podstawowe wyniki bez zmian) + futsal: stracony gol kończy osłabienie");
