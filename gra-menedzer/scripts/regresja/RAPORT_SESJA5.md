@@ -149,3 +149,33 @@ na barkach i piła w miejscu, gdzie płaski dół ściągacza przecinał koszulk
 * Zostało: wąski pas koloru ściągacza malowany shaderem pod pierścieniem po bokach (bez prążka) — do zgrania z agentem 4K
   (kołnierz/dzianina to jego obszar); wzór dzianiny koszulki rozciągnięty na brzuchu (UV z atlasu ciała) — następny krok.
 **Zrzut:** `e2_kolnierz_przed_po.jpg`. **Testy:** 164 (nowy pomiar), 56, 57, 76, 83, 160–166 zielone; jakosc4k 46/46; tsc czysty.
+
+## Etap E2 — seria po regułach 23.12 (wzorzec = klatki Gra B N1–N14)
+**Zgodność z WSPOLNE_ZASADY:** D1 4K (tekstura oka 2048², kula gałki 18×48), D2 — WebGPU: port TSL oczu (bez niego scena
+z postacią cofała się do WebGL), karty włosów i strefy barwne zgodne z WebGPU; D4 bez łat i poszarpań na głowie z 4 stron;
+D12 — moje pliki + haki: `zgodnosc.PORTY_ZNANE` (renderer), `kolnierzSzyja3d` (2.1.18), `karty.ts` (pole `t`), opisane w
+commitach; D16 — porównanie: klatka N10 01:00 (zbliżenie dwóch zawodników przy zmianie) obok zrzutów twarzy z gry.
+
+Zrobione (commity 0fbef5c5, 755d2b12, c69138af, d1ac0943):
+* **Białko oka bez smug** — prawdziwa przyczyna: WebP z alfą zmieniał RGB pikseli o alfie 0 (białko 219 → ~122 w pasach);
+  `exact=True`. Gałka MakeHuman zastąpiona kulą proceduralną (ta nie była kulą — promień 0,88–1,07 — i miała pas
+  rozciągniętych UV), normalne promieniowe, białko matowe (blik daje rogówka i film łzowy).
+* **Port WebGPU oczu** (`portyPostaci.oczy4k`) — iPhone 17 Pro Max pracuje w WebGPU; bez portu materiał oczu blokował WebGPU.
+* **Ucho** — małżowina bez farby włosów i bez czapki (linia włosów obchodzi ucho łukiem, maska ucha 4K w GLSL i TSL); karty
+  włosów z głowy portretu w strefie ucha odrzucone (wisiały w powietrzu).
+* **Linia włosów / czapka** — czapka 4K to skóra głowy (te same UV): ten sam materiał i ta sama farba co skóra, szew czapki
+  przeniesiony w skórę bez włosów → boki i kark jak naturalne cieniowanie fryzury (fade), bez wielokątnych łat i schodków.
+* **Włosy (karty)** — ciemniejsze nasady / jaśniejsze końce, połysk w kolorze włosa, czapka bez szarego „kasku”.
+* **Albedo** — strefy barwne twarzy 4K (nos, policzki, uszy czerwieńsze; cień pod oczami; jaśniejsze czoło), GLSL + TSL.
+* **Hak dla sesji 4** w strażniku: `globalThis.__korektaRak` (obrót ramienia wokół barku po mikserze).
+
+**Luki (uczciwie, przed zgłoszeniem E2):**
+1. Karty włosów pochodzą z głowy portretu (dopasowanie S/T) — przy długich fryzurach z bliska „makaron”, pasma przez twarz,
+   prześwity; potrzebny generator kart na skórze głowy 4K (gęstość, kępki, objętość) — największa różnica wobec N10.
+2. Rozpraszanie podpowierzchniowe — próba „sheen” odrzucona (czerwona poświata na włosach malowanych na skórze); potrzebny
+   człon w shaderze twarzy (GLSL + TSL) z maską włosów.
+3. Wzór dzianiny koszulki rozciągnięty na brzuchu (UV z atlasu ciała) — koszulka wysokopoligonowa agenta 4K ma przyjść
+   z własnym UV tkaniny; nie dubluję.
+4. Wagi skóry pachy (sesja 4: ramię w klatce koszulki do 7,8 mm w sprincie) — do zrobienia, potem agent 4K przenosi wagi.
+5. Drobne: jasna okrągła plama na potylicy u części osób (warstwa „żywa” portretu), pas ściągacza po bokach kołnierza bez
+   prążka (agent 4K).
