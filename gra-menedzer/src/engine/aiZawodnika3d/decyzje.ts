@@ -28,7 +28,7 @@ const T_SR: [number, number] = [0.3, 0.07];
 const WSP_POZYCJI: Partial<Record<string, number>> = { SO: 0.979, LO: 1.02, PO: 1.02, LWA: 1.02, PWA: 1.02, LP: 1.018, PP: 1.018, LS: 1.018, PS: 1.018, DP: 0.985, SP: 0.985, OP: 0.985, NAP: 0.997, DN: 0.997 };
 /** Premia użyteczności długiego podania bramkarza do przodu (MODEL, kalibracja na odgrywaczu sesji 4 do 47% podań ≥ 32 m — Opta Analyst, PL 2024/25:
  *  przegląd 0 / 0,01 / 0,015 / 0,02 / 0,025 / 0,04 → 39 / 40 / 44 / 46 / 48 / 57% w laboratorium kształtu; 0,022 → 42,5% w laboratorium 40 meczów). */
-const PREMIA_DLUGIE_BR = 0.03, BAZA_DLUGIE_BR = -0.01;
+const PREMIA_DLUGIE_BR = 0.03, BAZA_DLUGIE_BR = 0.03; // baza +0,03 po podpięciu decyzji nosiciela bez stałej rdzenia (lab sesji 4, 40 meczów: −0,01 → 29%, 0,03 → 45,5%)
 interface Pamiec { przydz: Map<string, ReturnType<typeof przydzielSloty>>; plan: Map<string, PlanZespolu> }
 const PAM = new WeakMap<StanGry, Pamiec>();
 const pam = (s: StanGry): Pamiec => { let p = PAM.get(s); if (!p) { p = { przydz: new Map(), plan: new Map() }; PAM.set(s, p); } return p; };

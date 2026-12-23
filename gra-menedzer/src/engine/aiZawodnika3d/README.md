@@ -100,7 +100,7 @@ Wolniejsze dojście kolegów podniosło bazowy udział długich podań bramkarza
 | długość × szerokość w obronie | 34,0 × 40,9 m | 32 × 40 m | MODEL (luka w danych) |
 | linia obrony w obronie, piłka w środkowej tercji | 35,0 m od własnej bramki | 38 m, ≤ 12 m za piłką | średni blok ~35–45 m (the-footballanalyst.com, „Defensive Line Height”, nierecenzowane) |
 | piłka przed linią obrony (cała faza obrony) | 12,6 m | 12 m | MODEL |
-| podania bramkarza ≥ 32 m | 34% → 45,1% → 50,6% po kalibracji biegu wg pozycji (lab 40 meczów, bez stałej rdzenia `DLUGIE_BRAMKARZA`) | premia wg stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01 (MODEL) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24); norma laboratorium sesji 4: 47 ± 5 |
+| podania bramkarza ≥ 32 m | 34% → 45,1% → 50,6% po kalibracji biegu wg pozycji (lab 40 meczów, bez stałej rdzenia `DLUGIE_BRAMKARZA`) | premia wg stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza +0,03 (MODEL; na rdzeniu bez stałej DLUGIE_BRAMKARZA: 45,5%) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24); norma laboratorium sesji 4: 47 ± 5 |
 
 Kształt mieści się w danych i w zamiarze API. Od e4b8bb7b8 rdzeń sesji 4 wykonuje decyzję nosiciela piłki w podaniach przejściowych.
 
