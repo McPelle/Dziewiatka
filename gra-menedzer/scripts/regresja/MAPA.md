@@ -12,6 +12,15 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.23 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Jeden organizm 4 karier: każdy mecz tła (ligi seniorów, ligi juniorów) z własnego losu — pełny sezon daje te same tabele w menedżerze i zawodniku, granym i symulowanym… | `parytet-trybow (89)` [łańcuch] |
+| 2 | Centralna Liga Juniorów U-17: 2 grupy po 16 wg województw, dwumecz o Mistrzostwo Polski i o 3. miejsce, 13–16 spadają… | `parytet-trybow (89)` [łańcuch] |
+| 3 | Centralna Liga Juniorów U-15: 4 grupy po 14 (w tle), półfinały i finał mistrzów grup, 11–14 spadają… | `parytet-trybow (89)` [łańcuch] |
+| 4 | Nowe kluby z puli trafiają do grupy swojego podokręgu (np. LKS Zelczyna — Kraków, nie Chrzanów)… | `awanse-spadki --woj malopolskie` [łańcuch] |
+
 ## 2.1.22 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

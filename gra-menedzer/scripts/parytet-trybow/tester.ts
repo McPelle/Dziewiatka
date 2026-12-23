@@ -3297,7 +3297,7 @@ async function sekcja75TabeleKryteria() {
 
 // ——— 84. 2.1.18 — przepisy transferowe FIFA/PZPN (P54, P67, P71, P72, P73): jedna reguła w 4 karierach i w klubach AI ———
 function sekcja89RozgrywkiKadry() {
-  console.log("\n89. 2.1.21–2.1.22 — P96 gospodarz PP, P99 ochrona klubów FIFA, P100 wybór federacji, P101 baraże i licencja AI, P102 CLJ U-19 krajowa, P104 reorganizacje, P106 hierarchia i rozmowa z selekcjonerem");
+  console.log("\n89. 2.1.21–2.1.23 — P90 parytet pełnego sezonu, P107 CLJ U-17/U-15, P96 gospodarz PP, P99 ochrona klubów FIFA, P100 wybór federacji, P101 baraże i licencja AI, P102 CLJ U-19 krajowa, P104 reorganizacje, P106 hierarchia i rozmowa z selekcjonerem");
   const GP = require("../../src/engine/rozgrywkiKadry/gospodarzPucharu") as typeof import("../../src/engine/rozgrywkiKadry/gospodarzPucharu");
   const OK = require("../../src/engine/rozgrywkiKadry/ochronaKlubow") as typeof import("../../src/engine/rozgrywkiKadry/ochronaKlubow");
   const SIL = require("../../src/engine/generatorPucharow/silnik") as typeof import("../../src/engine/generatorPucharow/silnik");
@@ -3311,6 +3311,20 @@ function sekcja89RozgrywkiKadry() {
   zs = stworzKariereZawodnika(zs, { imie: "Bartosz", nazwisko: "Kadrowy", dataUr: "12.03.2006", pozS: "SP", noga: "lewa", wzrost: 183, start: "amator", klubId: kl0.klubId });
   const hid = (zs as unknown as { karieraZawodnika: { zawodnikId: string } }).karieraZawodnika.zawodnikId;
   const ms = klon(zs); delete (ms as { karieraZawodnika?: unknown }).karieraZawodnika;
+  const msStart = klon(ms), zsStart = klon(zs); // 2.1.23: nietknięte kopie startu (kontrole niżej zmieniają ms/zs) — do parytetu pełnego sezonu
+  // 2.1.23 — 4 pełne sezony liczone NA POCZĄTKU sekcji (zanim kontrole niżej zmienią stan modułów i obu światów)
+  const SZ0 = require("../../src/engine/sezon") as typeof import("../../src/engine/sezon");
+  const TS0 = require("../../src/engine/swiat") as typeof import("../../src/engine/swiat");
+  const cisza0 = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const sezonW = (s0: typeof zs, grany: boolean) => { const s = klon(s0); let r = 0;
+      while (!s.koniecSezonu && r < 60) { ustawZiarno(9000 + r); if (grany) for (let i = 0; i < 17 + r * 3; i++) Math.random(); cisza0(() => SZ0.zagrajKolejke(s)); r++; }
+      return { s, r }; };
+    const wynikiTla = (s: typeof zs) => s.ligi.map((l) => l.wyniki.map((kol) => (kol ?? []).filter((w) => w.dom !== s.mojKlub && w.gosc !== s.mojKlub).map((w) => `${w.dom}-${w.gosc}:${w.gd}:${w.gg}`).join(";")).join("|")).join("#");
+    const tabeleBezMoich = (s: typeof zs) => s.ligi.filter((l) => !l.kluby.includes(s.mojKlub)).map((l) => TS0.tabelaLigi(s, l).map((w) => `${w.klubId}:${w.pkt}`).join(",")).join("|");
+    // rozgrzewka: pierwszy sezon w procesie gra inaczej niż każdy następny (pamięć modułów silnika po wczytaniu danych —
+    // „Znalezione u innych” 2.1.23), więc porównujemy 4 kariery po jednym sezonie rozgrzewki
+    sezonW(msStart, false);
+    const MSr = sezonW(msStart, false), MGr = sezonW(msStart, true), ZSr = sezonW(zsStart, false), ZGr = sezonW(zsStart, true);
   // P96 — gospodarz każdej pary PP z jednej reguły (gracz i AI)
   const pu = czytaj("src/engine/puchar.ts");
   ok(!/gospodarzNizszy/.test(pu) && (pu.match(/gospodarzPucharu\(s, /g) ?? []).length === 3 && imp("src/engine/puchar.ts", /rozgrywkiKadry\/gospodarzPucharu$/), "P96: mecze AI w PP (3 miejsca) — ta sama reguła gospodarza co mecz gracza (pkt 4.3, 5.2a, 5.2b)");
@@ -3345,7 +3359,21 @@ function sekcja89RozgrywkiKadry() {
   // P101 (2.1.22) — pełny sezon, potem baraże ESA ↔ 1. Liga w 4 karierach (menedżer/zawodnik × mecz symulowany/grany) + licencja AI
   { const TS = require("../../src/engine/swiat") as typeof import("../../src/engine/swiat");
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-    const E = klon(ms); let r = 0; while (!E.koniecSezonu && r < 60) { ustawZiarno(9000 + r); cisza(() => SZ.zagrajKolejke(E)); r++; }
+    // 2.1.23 — parytet pełnego sezonu: MS / MG / ZS / ZG, to samo ziarno. Wariant „grany”: przed każdą kolejką gracz zużywa
+    // dodatkowe losowania (mecz na żywo, decyzje dnia) — mecze tła nie mogą się od tego przesunąć. (Inny wynik meczu gracza
+    // działa dalej przez stan świata — kondycja i morale rywali, tabela, rynek — to skutek, nie przesunięcie losu.)
+    const wt = [MSr, MGr, ZSr, ZGr].map((x) => wynikiTla(x.s)), tb = [MSr, MGr, ZSr, ZGr].map((x) => tabeleBezMoich(x.s));
+    const meczeTla = wt[0].split(/[;|#]/).filter(Boolean).length;
+    ok(wt.every((x) => x === wt[0]) && meczeTla > 1000, `2.1.23: pełny sezon (${MSr.r} kolejek, ${meczeTla} meczów tła w ${ms.ligi.length} ligach) — identyczne wyniki w MS / MG / ZS / ZG`);
+    ok(tb.every((x) => x === tb[0]), `2.1.23: identyczne tabele wszystkich lig bez klubu gracza (${ms.ligi.length - 1}) w 4 karierach; w lidze gracza różnią się tylko jego mecze`);
+    ok(/zLosem\(losMeczuLigi\(s, liga\.nazwa, r, dom, gosc\)/.test(czytaj("src/engine/sezon.ts")) && (czytaj("src/engine/sezon.ts").match(/zLosem\(losMeczuLigi/g) ?? []).length === 2, "2.1.23: każdy mecz ligowy (kolejka i dogrywanie dłuższych lig) z własnego strumienia: ziarno × sezon × liga × kolejka × para");
+    { const sz = czytaj("src/engine/sezon.ts");
+      ok(/zLosem\(rngW\(_losKolejki\)\.f, \(\) => zagrajKolejkeW\(s\)\)/.test(sz) && /function uzgodnijK/.test(sz) && (sz.match(/uzgodnijK\(s, /g) ?? []).length >= 25, "2.1.23: kolejka z losu kolejki, każdy etap (punkt kontrolny księgi) z nowego strumienia");
+      ok(/tydzien\|\$\{zTyg\}\|\$\{s\.sezon\}\|\$\{s\.kolejka\}\|\$\{z\.id\}/.test(sz) && /nowyLos\(`t\$\{t\}`\)/.test(sz), "2.1.23: tydzień każdego zawodnika (rozwój, urazy AI) i każda transakcja rynku AI z własnego strumienia"); }
+    const junTla = (s: typeof zs) => (s.juniorRozgrywki?.ligi ?? []).map((l) => l.nazwa + "=" + l.wyniki.map((kol) => (kol ?? []).filter((w) => w.dom !== s.mojKlub && w.gosc !== s.mojKlub).map((w) => `${w.dom}-${w.gosc}:${w.gd}:${w.gg}`).join(";")).join("|")).join("#");
+    const jt = [MSr, MGr, ZSr, ZGr].map((x) => junTla(x.s));
+    ok(jt.every((x) => x === jt[0]) && jt[0].length > 1000, `2.1.23: ligi juniorów (${MSr.s.juniorRozgrywki?.ligi.length ?? 0}, w tym CLJ) — identyczne wyniki tła w MS / MG / ZS / ZG (każdy mecz z własnego strumienia)`);
+    const E = klon(MSr.s); const r = MSr.r;
     const t1 = TS.tabelaLigi(E, E.ligi[1]).map((w) => w.klubId); const X = t1[3], bezLic = t1[0];
     const kzS = klon((zs as unknown as { karieraZawodnika: Record<string, unknown> }).karieraZawodnika);
     const wariant = (kariera: boolean, grany: boolean) => {
@@ -3382,6 +3410,28 @@ function sekcja89RozgrywkiKadry() {
     ok(JSON.stringify(M.spadli) === JSON.stringify(M.tab13) && M.spadli.length === 4 && M.nowa.length === 16 && M.spadli.every((id) => !M.nowa.includes(id)), "P102: miejsca 13–16 spadają, w nowym sezonie znów 16 drużyn (4 nowe)");
     ok(M.dubel === 1, "P102: jedna CLJ U-19 (regionalnej „CLJ” już nie ma — kluby regionu spoza CLJ grają w lidze makroregionalnej)");
     ok(M.start === Z.start && M.tab === Z.tab && JSON.stringify(M.nowa) === JSON.stringify(Z.nowa), "P102: ten sam skład, tabela i awanse/spadki CLJ w karierze zawodnika i menedżera"); }
+  // P107 (2.1.23) — CLJ U-17 (2 grupy po 16) i CLJ U-15 (4 grupy po 14, w tle) wg regulaminu PZPN pkt 3–4
+  { const LJ = require("../../src/engine/ligaJuniorow") as typeof import("../../src/engine/ligaJuniorow");
+    const CM = require("../../src/engine/rozgrywkiKadry/cljMlodsze") as typeof import("../../src/engine/rozgrywkiKadry/cljMlodsze");
+    const RG = require("../../src/engine/regiony") as typeof import("../../src/engine/regiony");
+    const cykl = (s0: typeof zs, z0: number) => { const s = klon(s0); const x = s as { cljU17?: unknown; cljU15?: unknown; cljKrajowa?: unknown }; delete x.cljU17; delete x.cljU15; delete x.cljKrajowa;
+      ustawZiarno(z0); LJ.inicjujRozgrywkiJun(s); const g = LJ.ligiCljKrajowe(s, "U17"); const g15 = CM.stanCljU15(s)!.grupy.map((q) => [...q]);
+      const wojOk = g.every((l, i) => l.kluby.every((id) => CM.GRUPY_U17[i].woj.includes(RG.wojKlubu(s.kluby[id])!))) && g15.every((q, i) => q.every((id) => CM.GRUPY_U15[i].woj.includes(RG.wojKlubu(s.kluby[id])!)));
+      const pula15 = CM.GRUPY_U15.map((q) => s.ligi.slice(0, 4).flatMap((l) => l.kluby).filter((id) => { const k = s.kluby[id]; return k && !k.rezerwaDla && !k.pozaLiga && !k.wycofany && !k.pozaPiramida && q.woj.includes(RG.wojKlubu(k)!); }).length);
+      const reg17 = new Set(s.juniorRozgrywki!.ligi.filter((l) => l.kat === "U17" && !LJ.jestCljKrajowa(l)).flatMap((l) => l.kluby));
+      ustawZiarno(z0 + 1); LJ.dokonczLigiJun(s); const tab = g.map((l) => LJ.tabelaJun(l, s.kluby).map((w) => w.klubId)); s.sezon++; ustawZiarno(z0 + 2); LJ.awanseSpadkiJun(s);
+      const s17 = CM.stanCljU17(s)!, s15 = CM.stanCljU15(s)!;
+      return { n: g.map((l) => l.kluby.length), kol: g.map((l) => l.terminarz.length), n15: g15.map((q) => q.length), wojOk, dubel: g.some((l) => l.kluby.some((id) => reg17.has(id))),
+        tab: tab.map((t) => t.join(",")).join("|"), final: s17.final, spadli: s17.spadli ?? [], tab13: tab.flatMap((t) => t.slice(12)), nowe: s17.grupy,
+        t15: (s15.tabele ?? []).map((t) => t.map((w) => `${w.klubId}:${w.pkt}`).join(",")).join("|"), f15: s15.final, sp15: s15.spadli ?? [], t15dol: (s15.tabele ?? []).flatMap((t) => t.slice(10).map((w) => w.klubId)), nowe15: s15.grupy, pula15 }; };
+    const M = cykl(ms, 8201), Z = cykl(zs, 8201), M2 = cykl(ms, 5555);
+    ok(M.n.join() === "16,16" && M.kol.join() === "30,30" && M.wojOk && !M.dubel, `P107: CLJ U-17 — 2 grupy po 16 wg podziału terytorialnego ZPN, 30 kolejek, kluby CLJ poza ligami U-17 regionu (pkt 3, 3.2)`);
+    ok(!!M.final && M.tab.split("|").map((t) => t.split(",")[0]).sort().join() === [M.final.mistrz, M.final.wicemistrz].sort().join() && !!M.final.trzeci, "P107: dwumecz o Mistrzostwo Polski U-17 mistrzów grup i o 3. miejsce wicemistrzów (pkt 3.3)");
+    ok(JSON.stringify(M.spadli) === JSON.stringify(M.tab13) && M.spadli.length === 8 && M.nowe.every((q) => q.length === 16) && M.spadli.every((id) => !M.nowe.flat().includes(id)), "P107: CLJ U-17 — miejsca 13–16 każdej grupy spadają, w nowym sezonie znów 2×16");
+    ok(M.n15.every((n, i) => n === Math.min(14, M.pula15[i])) && M.n15.some((n) => n === 14) && !!M.f15 && JSON.stringify(M.sp15) === JSON.stringify(M.t15dol) && M.nowe15.every((q, i) => q.length === M.n15[i]),
+      `P107: CLJ U-15 — 4 grupy po 14 (pkt 4; świat gry ma ${M.pula15.join("/")} klubów szczebli 1–4 z województw grup), runda finałowa mistrzów grup (4.1.2), miejsca 11–14 spadają (4.1.4), grupy się nie kurczą`);
+    ok(M.tab === Z.tab && M.t15 === Z.t15 && JSON.stringify(M.final) === JSON.stringify(Z.final) && JSON.stringify(M.f15) === JSON.stringify(Z.f15), "P107: te same grupy, tabele i finały CLJ U-17/U-15 w karierze zawodnika i menedżera");
+    ok(M.tab === M2.tab && M.t15 === M2.t15 && JSON.stringify(M.final) === JSON.stringify(M2.final), "P107/P90: wyniki CLJ nie zależą od stanu Math.random (terminarze, mecze i finały z ziarna świata)"); }
   // P104 (2.1.22) — reorganizacja bez źródła wyłączona; stary wpis z zapisu nie zmienia awansów
   { const a = klon(ms); const w0 = JSON.stringify(a.wymiana); const og: (string | null)[] = [];
     for (let i = 0; i < 25; i++) { a.sezon = 2026 + i; og.push(RO.ogloszenieReorganizacji(a, 15, 30)); }

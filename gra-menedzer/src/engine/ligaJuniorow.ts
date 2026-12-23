@@ -13,10 +13,19 @@ import { rozwinAtrybuty } from "./atrybuty";
 import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
 import { CLJ_U19, nastepnySkladClj, uczestnicyCljKrajowej } from "./rozgrywkiKadry/cljKrajowa";
+import { CLJ_U17, GRUPY_U15, dwumecz, jedenMecz, grupyCljU15, grupyCljU17, nastepneGrupy, nazwaGrupyU15, nazwaGrupyU17, sezonWTle, stanCljU15, stanCljU17, zapiszFinal } from "./rozgrywkiKadry/cljMlodsze";
+import { zLosem } from "./generatorTreningu/los";
 import { rng } from "./generatorWydarzen/los";
 import { stanSwiata } from "./generatorSwiata/stan";
 
-const losBarazuJun = (s: StanGry, klubId: string) => { let z = 0; try { z = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ } return rng(`barazJun|${z}|${s.sezon}|${klubId}`); };
+const ziarnoSw = (s: StanGry) => { let z = 0; try { z = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ } return z; };
+const losBarazuJun = (s: StanGry, klubId: string, kat = "") => rng(`barazJun${kat}|${ziarnoSw(s)}|${s.sezon}|${klubId}`);
+/** 2.1.23 (P90): mecz juniorów w tle — własny strumień losu z ziarna świata, sezonu, ligi, kolejki i pary (jak mecze seniorów
+ *  w zagrajKolejke): wynik nie zależy od rodzaju kariery ani od tego, co gracz robił tego dnia. */
+const meczJunZLosem = (s: StanGry, klucz: string, d: string, g: string, kat: KatJun) =>
+  zLosem(rng(`meczJun|${ziarnoSw(s)}|${s.sezon}|${klucz}|${d}|${g}`).f, () => grajMeczJun(s, d, g, kat));
+/** 2.1.23 (P107): ligi centralne juniorów (CLJ U-19 i grupy CLJ U-17) — rozgrywki krajowe, nie piramida regionu. */
+export const jestCljKrajowa = (l: Pick<LigaJun, "nazwa">) => l.nazwa === CLJ_U19.nazwa || l.nazwa.startsWith(CLJ_U17.nazwa + " — ");
 
 const KAT: KatJun[] = ["U19", "U17"];
 const MIN_LIGI_JUN = 6; // najmniejsza liga juniorów szczebla (mniej klubów regionu — schodzą do niższej ligi)
@@ -103,6 +112,10 @@ export function inicjalizujJuniorPoziom(s: StanGry): void {
 /** Tworzy rozgrywki juniorskie na nowy sezon: liga U-19 i U-17 dla KAŻDEGO szczebla PIRAMIDY JUNIORSKIEJ
  *  (niezależnej od seniorów) + wojewódzkie puchary juniorów. Zgodnie z PZPN kluby mają zespoły juniorskie. */
 export function inicjujRozgrywkiJun(s: StanGry): void {
+  // 2.1.23 (P90): terminarze i losowanie pucharów z ziarna świata i sezonu — te same w 4 karierach
+  zLosem(rng(`inicjujJun|${ziarnoSw(s)}|${s.sezon}`).f, () => inicjujRozgrywkiJunW(s));
+}
+function inicjujRozgrywkiJunW(s: StanGry): void {
   inicjalizujJuniorPoziom(s);
   const maxP = s.ligi.length;
   const kluby = regionKluby(s);
@@ -113,14 +126,19 @@ export function inicjujRozgrywkiJun(s: StanGry): void {
   // juniorskiego 1–2, które nie grają w CLJ, grają w lidze makroregionalnej (U-19); U-17 — jak dotąd w piramidzie regionu.
   const clj = uczestnicyCljKrajowej(s, (id) => silaJun(s, id, "U19")); const wClj = new Set(clj);
   ligi.push({ kat: "U19", poziom: 1, nazwa: CLJ_U19.nazwa, kluby: [...clj], terminarz: terminarzJun(clj), wyniki: [] });
+  // 2.1.23 (P107): CLJ U-17 — 2 grupy po 16 wg podziału terytorialnego ZPN (rozgrywkiKadry/cljMlodsze.ts); CLJ U-15 — w tle
+  const g17 = grupyCljU17(s, (id) => silaJun(s, id, "U17")); const wClj17 = new Set(g17.flat());
+  g17.forEach((g, i) => ligi.push({ kat: "U17", poziom: 1, nazwa: nazwaGrupyU17(i), kluby: [...g], terminarz: terminarzJun(g), wyniki: [] }));
+  grupyCljU15(s, (id) => silaJun(s, id, "U17"));
   for (const kat of KAT) {
     let zalegli: string[] = [];
     for (let p = 1; p <= maxP; p++) {
       let grupa = [...zalegli, ...kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p)];
       if (kat === "U19") { grupa = grupa.filter((id) => !wClj.has(id)); if (p <= 2 && p < maxP) { zalegli = grupa; continue; } }
+      if (kat === "U17") { grupa = grupa.filter((id) => !wClj17.has(id)); if (p <= 2 && p < maxP) { zalegli = grupa; continue; } }
       if (grupa.length < MIN_LIGI_JUN && p < maxP) { zalegli = grupa; continue; } // za mała liga — kluby schodzą szczebel niżej
       zalegli = [];
-      if (grupa.length < 3) { const ostP = ligi.filter((l) => l.kat === kat && l.nazwa !== CLJ_U19.nazwa).pop()?.poziom; const ost = ligi.filter((l) => l.kat === kat && l.poziom === ostP && l.nazwa !== CLJ_U19.nazwa); for (const l of ost) { l.kluby.push(...grupa); l.terminarz = terminarzJun(l.kluby); } continue; }
+      if (grupa.length < 3) { const ostP = ligi.filter((l) => l.kat === kat && !jestCljKrajowa(l)).pop()?.poziom; const ost = ligi.filter((l) => l.kat === kat && l.poziom === ostP && !jestCljKrajowa(l)); for (const l of ost) { l.kluby.push(...grupa); l.terminarz = terminarzJun(l.kluby); } continue; }
       ligi.push({ kat, poziom: p, nazwa: nazwaLigi(s, kat, p), kluby: [...grupa], terminarz: terminarzJun(grupa), wyniki: [] });
     }
   }
@@ -137,7 +155,7 @@ export function awanseSpadkiJun(s: StanGry): void {
   const maxP = s.ligi.length;
   // Tytuły mistrzowskie juniorów (historia trofeów): klub gracza we wszystkich kategoriach + mistrzowie CLJ (szczebel centralny).
   for (const liga of rg.ligi) {
-    if (!liga.wyniki.some(Boolean)) continue;
+    if (!liga.wyniki.some(Boolean) || liga.nazwa.startsWith(CLJ_U17.nazwa + " — ")) continue; // 2.1.23: mistrza CLJ U-17 wyłania dwumecz
     const m = tabelaJun(liga, s.kluby)[0];
     if (m && (m.klubId === s.mojKlub || liga.poziom <= 2)) { const sz = s.sezon; s.sezon = sz - 1; tytulJuniorow(s, m.klubId, liga.nazwa); s.sezon = sz; } // tabela minionego sezonu
   }
@@ -164,7 +182,72 @@ export function awanseSpadkiJun(s: StanGry): void {
     }
   }
   if (cljMinionej) awanseSpadkiClj(s, cljMinionej, wygraliBaraz);
+  awanseSpadkiClj17(s, rg.ligi);
+  sezonCljU15WTle(s);
 }
+
+const wiesc = (s: StanGry, tekst: string) => s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
+/** 2.1.23 (P107): CLJ U-17 po sezonie — dwumecz o Mistrzostwo Polski (mistrzowie grup) i o 3. miejsce (wicemistrzowie),
+ *  miejsca 13–16 spadają, wchodzą 4 drużyny: najpierw mistrz najwyższej ligi U-17 regionu gracza po wygranym barażu,
+ *  dalej najsilniejsze drużyny spoza CLJ z województw grupy. Losy z ziarna świata — wynik ten sam w 4 karierach. */
+function awanseSpadkiClj17(s: StanGry, ligi: LigaJun[]) {
+  const grupy = ligi.filter((l) => l.kat === "U17" && l.nazwa.startsWith(CLJ_U17.nazwa + " — "));
+  if (!grupy.length || !grupy.every((l) => l.wyniki.some(Boolean))) return;
+  const tab = grupy.map((l) => tabelaJun(l, s.kluby).map((w) => w.klubId));
+  const moj = s.mojKlub, sz = s.sezon;
+  zLosem(rng(`finalU17|${ziarnoSw(s)}|${sz - 1}`).f, () => {
+    const mecz = (d: string, g: string) => grajMeczJun(s, d, g, "U17");
+    if (tab.length === 2 && tab[0][0] && tab[1][0]) {
+      const f = dwumecz(tab[0][0], tab[1][0], mecz, Math.random);
+      const t3 = tab[0][1] && tab[1][1] ? dwumecz(tab[0][1], tab[1][1], mecz, Math.random) : undefined;
+      zapiszFinal(s, "U17", undefined, { mistrz: f.zwyc, wicemistrz: f.przeg, ...(t3 ? { trzeci: t3.zwyc } : {}), opis: [f.opis, ...(t3 ? [t3.opis] : [])] });
+      s.sezon = sz - 1; tytulJuniorow(s, f.zwyc, CLJ_U17.nazwa); s.sezon = sz;
+      if (f.zwyc === moj) wiesc(s, `🥇 Juniorzy U-17 zdobyli Mistrzostwo Polski — wygrany dwumecz finałowy CLJ U-17 (${f.opis}) z ${zKlubem(s.kluby[f.przeg]?.nazwa ?? "rywalem")}!`);
+      else if (f.przeg === moj) wiesc(s, `🥈 Juniorzy U-17 przegrali dwumecz finałowy CLJ U-17 (${f.opis}) — wicemistrzostwo Polski.`);
+      else if (t3 && (t3.zwyc === moj || t3.przeg === moj)) wiesc(s, t3.zwyc === moj ? `🥉 Juniorzy U-17 wygrali dwumecz o 3. miejsce CLJ U-17 (${t3.opis}).` : `Juniorzy U-17 przegrali dwumecz o 3. miejsce CLJ U-17 (${t3.opis}) — 4. miejsce w Polsce.`);
+    }
+  });
+  // baraż mistrza najwyższej ligi U-17 regionu (pkt 3: 4 drużyny z baraży mistrzów lig wojewódzkich)
+  const pierwsze: string[] = [];
+  const reg = ligi.filter((l) => l.kat === "U17" && !jestCljKrajowa(l) && l.wyniki.some(Boolean));
+  const pMin = Math.min(...reg.map((l) => l.poziom));
+  for (const l of reg.filter((x) => x.poziom === pMin)) {
+    const m = tabelaJun(l, s.kluby)[0]; if (!m) continue;
+    const p = Math.max(0.2, Math.min(0.8, 0.5 + (silaJun(s, m.klubId, "U17") - bazaJun(2) * 0.93) / 40));
+    const wygrana = losBarazuJun(s, m.klubId, "U17").f() < p;
+    if (wygrana) pierwsze.push(m.klubId);
+    if (m.klubId === moj) wiesc(s, wygrana ? `🎉 Juniorzy U-17 wygrali baraż mistrzów lig wojewódzkich — od nowego sezonu gramy w Centralnej Lidze Juniorów U-17!` : `💔 Juniorzy U-17 przegrali baraż o Centralną Ligę Juniorów U-17.`);
+  }
+  const w = nastepneGrupy(s, "U17", tab, pierwsze, (id) => silaJun(s, id, "U17"));
+  if (w.spadli.includes(moj)) wiesc(s, `⬇ Juniorzy U-17 spadają z Centralnej Ligi Juniorów U-17 (miejsca 13–16 grupy).`);
+  else if (w.awansowali.includes(moj)) wiesc(s, `🎉 Juniorzy U-17 grają od nowego sezonu w Centralnej Lidze Juniorów U-17.`);
+}
+
+/** 2.1.23 (P107): CLJ U-15 rozgrywana w tle (gra nie prowadzi drużyn U-15 — siła z rocznika U-17 klubu, model gry):
+ *  4 grupy po 14 dwie rundy, 1/2 finału dwumeczem i finał jednym meczem (mistrzowie grup, pary i gospodarze z losowania),
+ *  miejsca 11–14 spadają, wchodzą 4 drużyny z województw grupy (za mistrzów lig wojewódzkich U-14). */
+function sezonCljU15WTle(s: StanGry) {
+  const x = stanCljU15(s); if (!x || x.sezon !== s.sezon - 1 || !x.grupy.length) return;
+  const moj = s.mojKlub;
+  const tabele = zLosem(rng(`cljU15|${ziarnoSw(s)}|${x.sezon}`).f, () => {
+    const mecz = (d: string, g: string) => grajMeczJun(s, d, g, "U17");
+    const tabele = x.grupy.map((g) => sezonWTle(g, mecz));
+    const mistrz = tasuj(tabele.map((t) => t[0]?.klubId).filter((id): id is string => !!id));
+    if (mistrz.length === 4) {
+      const p1 = dwumecz(mistrz[0], mistrz[1], mecz, Math.random), p2 = dwumecz(mistrz[2], mistrz[3], mecz, Math.random);
+      const f = jedenMecz(p1.zwyc, p2.zwyc, mecz, Math.random);
+      zapiszFinal(s, "U15", tabele, { mistrz: f.zwyc, wicemistrz: f.przeg, opis: [p1.opis, p2.opis, f.opis] });
+      if (f.zwyc === moj) wiesc(s, `🥇 Drużyna U-15 zdobyła Mistrzostwo Polski CLJ U-15 (finał ${f.opis})!`);
+      else if ([p1.przeg, p2.przeg, f.przeg].includes(moj)) wiesc(s, `Drużyna U-15 zakończyła rundę finałową CLJ U-15 na ${f.przeg === moj ? "2. miejscu" : "półfinale"}.`);
+    } else zapiszFinal(s, "U15", tabele, undefined);
+    return tabele;
+  });
+  tabele.forEach((t, i) => { const m = t.findIndex((w) => w.klubId === moj); if (m >= 0) wiesc(s, `🧒 ${nazwaGrupyU15(i)}: drużyna U-15 zajęła ${m + 1}. miejsce (${t[m].pkt} pkt).`); });
+  const w = nastepneGrupy(s, "U15", tabele.map((t) => t.map((r) => r.klubId)), [], (id) => silaJun(s, id, "U17"));
+  if (w.spadli.includes(moj)) wiesc(s, `⬇ Drużyna U-15 spada z Centralnej Ligi Juniorów U-15 (miejsca 11–14 grupy).`);
+}
+/** 2.1.23 (P107): tabele i rozstrzygnięcia CLJ U-17 / U-15 minionego sezonu (UI). */
+export const finalCljMlodszych = (s: StanGry) => ({ u17: stanCljU17(s)?.final, u15: stanCljU15(s)?.final, u15tabele: stanCljU15(s)?.tabele, grupyU15: GRUPY_U15.map((_, i) => nazwaGrupyU15(i)) });
 
 /** 2.1.22 (P102): CLJ U-19 po sezonie — miejsca 13–16 spadają (kluby regionu gracza do ligi makroregionalnej), wchodzą 4 drużyny:
  *  najpierw kluby regionu z wygranym barażem mistrza ligi makroregionalnej, dalej najsilniejsze U-19 spoza CLJ. */
@@ -205,7 +288,7 @@ function losujPary(kluby: string[]): { a: string; b: string | null }[] {
  *  żeby awanse/spadki liczyć z pełnej tabeli. Bez komunikatów. */
 export function dokonczLigiJun(s: StanGry): void {
   for (const liga of s.juniorRozgrywki?.ligi ?? []) for (let r = 0; r < liga.terminarz.length; r++)
-    if (!liga.wyniki[r]) liga.wyniki[r] = liga.terminarz[r].map(([d, g]) => grajMeczJun(s, d, g, liga.kat));
+    if (!liga.wyniki[r]) liga.wyniki[r] = liga.terminarz[r].map(([d, g]) => meczJunZLosem(s, `${liga.nazwa}|${r}`, d, g, liga.kat));
 }
 export function juniorKolejka(s: StanGry, r: number): void {
   const rg = s.juniorRozgrywki;
@@ -217,7 +300,7 @@ export function juniorKolejka(s: StanGry, r: number): void {
   for (const liga of rg.ligi) {
     if (r < liga.terminarz.length) {
       const naZywo = (d: string, g: string) => !!live && live.kat === liga.kat && live.dom === d && live.gosc === g;
-      const wyniki = liga.terminarz[r].map(([d, g]) => (naZywo(d, g) ? { dom: d, gosc: g, gd: live!.gd, gg: live!.gg } : grajMeczJun(s, d, g, liga.kat)));
+      const wyniki = liga.terminarz[r].map(([d, g]) => (naZywo(d, g) ? { dom: d, gosc: g, gd: live!.gd, gg: live!.gg } : meczJunZLosem(s, `${liga.nazwa}|${r}`, d, g, liga.kat)));
       liga.wyniki[r] = wyniki;
       const mj = wyniki.find((w) => w.dom === s.mojKlub || w.gosc === s.mojKlub);
       if (mj) {
@@ -288,6 +371,8 @@ export function ligaDruzynyGracza(s: StanGry): { nazwa: string; kluby: string[] 
   return s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
 }
 /** 2.1.22 (P102): Centralna Liga Juniorów U-19 — tabela dla całej Polski (obie kariery). */
+/** 2.1.23 (P107): ligi centralne kategorii — U-19: jedna liga, U-17: dwie grupy terytorialne. */
+export const ligiCljKrajowe = (s: StanGry, kat: KatJun): LigaJun[] => (s.juniorRozgrywki?.ligi ?? []).filter((l) => l.kat === kat && l.poziom === 1 && jestCljKrajowa(l));
 export const ligaCljKrajowej = (s: StanGry): LigaJun | undefined => s.juniorRozgrywki?.ligi.find((l) => l.kat === "U19" && l.poziom === 1 && l.nazwa === CLJ_U19.nazwa);
 export function mojaLigaJun(s: StanGry, kat: KatJun): LigaJun | undefined {
   const p = s.kluby[s.mojKlub]?.juniorPoziom ?? s.kluby[s.mojKlub]?.poziom;

@@ -32,6 +32,8 @@ import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja"
 import { ileNowychWGrupie, maPule as maPuleNowych, rozwiazStareWycofane, szansaWycofaniaNajnizszej, zalozKlubZPuli } from "./generatorNowychKlubow";
 import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "./generatorEpoki";
 import { stanSwiata } from "./generatorSwiata/stan";
+import { rng as rngW } from "./generatorWydarzen/los";
+import { zLosem } from "./generatorTreningu/los";
 import { zakazTransferow } from "./wydzialGier";
 import { pzpnPoKolejce, pzpnPrzedKolejka, pzpnPrzedSkladem } from "./pzpnCykl";
 import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
@@ -1047,6 +1049,12 @@ export function premiaZaCel(s: StanGry): number {
  *  • V↔klasa A: klasa A mistrz + baraż o awans do klasy okręgowej/V ligi (Pomorski/Małopolski ZPN) → b=1, rb=0.
  *  • klasa A↔klasa B: zwycięzca grupy B awansuje bezpośrednio, bez barażu → b=0, rb=0.
  * Model gra jedną ścieżką (jedna grupa na szczebel), więc liczby są per grupa — realny system ma równoległe grupy III ligi i niżej. */
+/** 2.1.23 — strumień losowań meczu ligowego: ziarno świata × sezon × liga × kolejka × para. Wynik meczu tła nie zależy od
+ *  typu kariery ani od tego, co gracz robił tego dnia (wcześniej wszystkie mecze ciągnęły z jednego Math.random). */
+function losMeczuLigi(s: StanGry, liga: string, r: number, dom: string, gosc: string): () => number {
+  let z = 0; try { z = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ }
+  return rngW(`meczLigi|${z}|${s.sezon}|${liga}|${r}|${dom}|${gosc}`).f;
+}
 /** 2.1.22 (P101): klub AI bez licencji na szczebel `poziomCel` (rozgrywkiKadry/licencjaAwansu.ts — ta sama reguła co komisja
  *  licencyjna dla klubu gracza; klub gracza rozlicza dalej s.licencjaAwans z komunikatami). */
 const bezLicencjiAI = (s: StanGry, id: string, poziomCel: number) => id !== s.mojKlub && odmowaLicencjiNaAwans(s, id, poziomCel);
@@ -1170,10 +1178,24 @@ export function ileKolejek(s: StanGry) {
 let zawieszeniPrzed = new Set<string>(), kontuzjowaniPrzed = new Set<string>();
 export function zagrajKolejke(s: StanGry) {
   if (s.koniecSezonu || s.zwolniony) return;
-  uzgodnij(s, "inne", "przed-kolejka");
+  // 2.1.23 (P90): cała kolejka (przygotowanie, rezerwy, powołania, sprawy po meczach) z losu kolejki — ziarno świata × sezon ×
+  // kolejka; każdy mecz ma dodatkowo własny strumień (losMeczuLigi). Zużycie losu przez gracza przed kolejką nic nie przesuwa.
+  let z = 0; try { z = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ }
+  const prev = _losKolejki; _losKolejki = `kolejka|${z}|${s.sezon}|${s.kolejka}`;
+  try { return zLosem(rngW(_losKolejki).f, () => zagrajKolejkeW(s)); } finally { _losKolejki = prev; }
+}
+/** 2.1.23 (P90): punkt kontrolny kolejki (księga finansów) + nowy strumień losu dla następnego etapu (ziarno × sezon × kolejka ×
+ *  etap) — etap, który zużył inaczej los (inne decyzje gracza, mecz na żywo), nie przesuwa losowań następnych etapów. */
+let _losKolejki = "";
+function uzgodnijK(s: StanGry, kat: Parameters<typeof uzgodnij>[1], nazwa: string) {
+  uzgodnij(s, kat, nazwa);
+  if (_losKolejki) Math.random = rngW(`${_losKolejki}|${nazwa}`).f;
+}
+function zagrajKolejkeW(s: StanGry) {
+  uzgodnijK(s, "inne", "przed-kolejka");
   pzpnPrzedKolejka(s); // wpisowe / wycofania
   try { kolejkaRezerw(s); } catch (e) { console.warn("rezerwyKlubu", e); } // rezerwy: półrocze minut (450), sekcja rezerw gracza, plan na kolejkę
-  uzgodnij(s, "administracja", "wpisowe");
+  uzgodnijK(s, "administracja", "wpisowe");
   try { powolaniWInnychKlubach(s); } catch { /* generatorSwiataReprezentacji: powołani zawodnicy klubów AI (okna FIFA, turnieje) — niedostępni */ }
   for (const t of synchronizujUrazy(s)) wiadomosc(s, t); // urazy w dniach: powroty wg kalendarza (engine/urazy.ts)
   const r = s.kolejka;
@@ -1193,7 +1215,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const kid of mojaL.kluby) for (const id of s.kluby[kid].zawodnicy) przedMecze.set(id, s.zawodnicy[id].mecze);
   for (const liga of s.ligi) {
     if (r >= liga.terminarz.length) continue;
-    const wyniki = liga.terminarz[r].map(([dom, gosc]) => {
+    const wyniki = liga.terminarz[r].map(([dom, gosc]) => zLosem(losMeczuLigi(s, liga.nazwa, r, dom, gosc), () => { // 2.1.23: każdy mecz z własnego strumienia losowań (niezależnie od trybu kariery i dnia gracza)
       const druz = (id: string, rywal: string) =>
         id === s.mojKlub
           ? { klubId: id, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie }
@@ -1365,8 +1387,8 @@ export function zagrajKolejke(s: StanGry) {
       if (!moj) { rozrobySwiata(s, kd, kg, widzowie, gosci, !!derbyNazwa || profK.kategoria === 3); pokazWedrujaca(s, kd, kg, widzowie); }
       zapewnijTrybuny(s).licz.mecze++;
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
-      if (moj) { uzgodnij(s, "kosztyMeczowe", "mecz-przed"); // księga (1.4.2): wcześniejsze mecze kolejki (koszty meczowe klubów ligi — jak „mecze-kolejki”)
-         const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); uzgodnij(s, "wyjazdy", "bus"); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
+      if (moj) { uzgodnijK(s, "kosztyMeczowe", "mecz-przed"); // księga (1.4.2): wcześniejsze mecze kolejki (koszty meczowe klubów ligi — jak „mecze-kolejki”)
+         const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); uzgodnijK(s, "wyjazdy", "bus"); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const dD = druz(dom, gosc), dG = druz(gosc, dom); // mecze tła: model meczu na żywo (engine/silnikSymulacja — ustawienie „silnik tła”), inaczej szybki model kolejki
       const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
       if (!moj) { const prz = przerwanieMeczu(liga.poziom, w.gd, w.gg); if (prz) { w.gd = prz.gd; w.gg = prz.gg; w.walkower = true; } } // rzadko: mecz przerwany (modelWyniku)
@@ -1378,7 +1400,7 @@ export function zagrajKolejke(s: StanGry) {
       if (moj) {
         poMeczu(s, w, derbyNazwa ?? null);
         if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
-        uzgodnij(s, "premie", "mecz-silnik"); // księga (1.4.2): premie kontraktowe za gole (silnik meczu) i drobne kary za kartki — wcześniej „Pozostałe”
+        uzgodnijK(s, "premie", "mecz-silnik"); // księga (1.4.2): premie kontraktowe za gole (silnik meczu) i drobne kary za kartki — wcześniej „Pozostałe”
         { // łatka 1.9: kategoria meczu, służby (ludzie świata), wspólny doping i transparent przyjaźni; gwizdy za transfer do klubu z kosą
           const zab = w.dom === s.mojKlub && widzowie > 0 ? planZabezpieczenia(s, kd, widzowie, !!derbyNazwa || profK.kategoria === 3, kg) : undefined;
           for (const t of wiadomosciPrzedMeczem(s, dom, gosc, profK, { widzowie, gosci, policja: zab?.policja, stewardzi: zab?.ochroniarze })) wiadomosc(s, t);
@@ -1391,7 +1413,7 @@ export function zagrajKolejke(s: StanGry) {
         }
         if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa || profK.kategoria === 3, incLive)) wiadomosc(s, t);
         else for (const t of rozliczWyjazd(s, kd, s.kluby[s.mojKlub], gosci, !!derbyNazwa)) wiadomosc(s, t);
-        uzgodnij(s, "kosztyMeczowe", "ochrona"); // nasi kibice w klatce gości
+        uzgodnijK(s, "kosztyMeczowe", "ochrona"); // nasi kibice w klatce gości
         // oprawy (kilka na derbach / zgodach / wielkich meczach; każda inna, nigdy się nie powtarza)
         if (!incLive && widzowie > 0) {
           const zg = zgodaKibicow(s, kd, kg);
@@ -1438,9 +1460,9 @@ export function zagrajKolejke(s: StanGry) {
           for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 2); }
         }
         s.ostatnieOceny = (live ? (live.dom.klubId === s.mojKlub ? live.dom.zagrali : live.gosc.zagrali) : [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)]).map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: mecz na żywo — wszyscy, którzy zagrali (protokół); inaczej XI + rezerwowi, którzy weszli */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
-        uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
+        uzgodnijK(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
         po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
-        uzgodnij(s, "premie", "po-meczu");
+        uzgodnijK(s, "premie", "po-meczu");
         generujKonferencje(s, w.dom === s.mojKlub ? w.gd : w.gg, w.dom === s.mojKlub ? w.gg : w.gd, !!derbyNazwa, w);
         // Reakcja mediów na głośny wynik.
         { const uS = w.dom === s.mojKlub, moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd, m = moje - ich;
@@ -1499,7 +1521,7 @@ export function zagrajKolejke(s: StanGry) {
         wiadomosc(s, `💺 Dzień meczowy: loże VIP ${zl(dm.vip)} + catering ${zl(dm.catering)} = ${zl(dm.razem)} przy ${widzowie.toLocaleString("pl")} widzach.`);
       }
       return w;
-    });
+    }));
     liga.wyniki[r] = wyniki;
     premieZwyciestwAmatorow(s, liga, wyniki); // łatka 1.6: premie za zwycięstwo w klasach A–C płacą też kluby AI (gracz — realia.ts #65)
     for (const m of poKolejceLigi(s, liga, r)) wiadomosc(s, m); // generatorAwansowSpadkow: walkowery i skreślenia (klasy A–C)
@@ -1523,9 +1545,9 @@ export function zagrajKolejke(s: StanGry) {
     }
   }
   zdejmijKlauzuleMacierzystego(s); // 2.1.20 (P79): klauzula tylko w lidze — nie w pucharach (UEFA: nieważna)
-  uzgodnij(s, "kosztyMeczowe", "mecze-kolejki");
+  uzgodnijK(s, "kosztyMeczowe", "mecze-kolejki");
   juniorKolejka(s, r); // liga i puchar juniorów (U-19, U-17)
-  uzgodnij(s, "akademia", "juniorzy");
+  uzgodnijK(s, "akademia", "juniorzy");
   // Mecz charytatywny / towarzyski w przerwie zimowej (raz w sezonie): dla miasta i kibiców — wpływy, dobra wola, lekki rozruch.
   { const half = Math.ceil(ileKolejek(s) / 2);
     if (r === half && !s.zwolniony) {
@@ -1542,7 +1564,7 @@ export function zagrajKolejke(s: StanGry) {
     if (reprezentacjeAktywne()) reprezentacjeDo(s, dk); // generatorReprezentacji: kadry PZPN dzień po dniu (powołania, mecze, tabele)
     else if (czasNaKadre(s, dk)) przerwaNaKadre(s, dk);
   }
-  uzgodnij(s, "inne", "kadry-charytatywny");
+  uzgodnijK(s, "inne", "kadry-charytatywny");
   etap(s, "transfery", () => { const half = Math.ceil(ileKolejek(s) / 2); if (r === 1 || r === half + 1) rynekAI(s); else if (oknoKtoregokolwiek(s)) rynekAI(s, 0.35); }, "rynekAI"); // żywy rynek AI przez całe okno (lato/zima)
   if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc (wyróżnienie klubowe)
   if (r === Math.ceil(ileKolejek(s) / 2) + 1) plebiscytPilkiNoznej(s); // łowca B3: plebiscyt „Piłki Nożnej” w styczniu (wydarzeniaKlubu.dzienWydarzenKlubu); tu tylko rezerwa (s.plebiscytRok chroni przed dublem)
@@ -1552,52 +1574,52 @@ export function zagrajKolejke(s: StanGry) {
   { const gralem = mojaL.terminarz[r]?.some(([a, b]) => a === s.mojKlub || b === s.mojKlub); // licznik występów młodzieżowca
     if (gralem && s.taktyka.sklad.some((id) => s.zawodnicy[id] && jestMlodziezowcem(s.zawodnicy[id]))) s.mlodziezoweWystepy = (s.mlodziezoweWystepy ?? 0) + 1; }
   liczXIKolejki(s, mojaL, przedMecze, r + 1);
-  uzgodnij(s, "inne", "kolejka-srodek");
+  uzgodnijK(s, "inne", "kolejka-srodek");
   if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
     const rp = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; // (zwykle już rozegrana w środę)
     // 2.0.0 kariera zawodnika: runda pucharu rozegrana w ramach kolejki to drugi mecz dnia — rejestr zawodnika liczy go osobno
     if (s.karieraZawodnika && rp.rozegrano && rp.wynik) s.relacjaPuchar = { w: rp.wynik, nazwa: rp.nazwa ?? "Puchar Polski", licznik: s.licznikDni ?? 0, sezon: s.sezon };
   }
   else rundaPucharuAI(s); // po odpadnięciu reszta drabinki toczy się dalej
-  uzgodnij(s, "nagrody", "puchar-kolejki");
+  uzgodnijK(s, "nagrody", "puchar-kolejki");
   for (const w of tydzienJezykow(s)) wiadomosc(s, w); // nauka polskiego cudzoziemców, kurs, tłumacz
   for (const w of sprawdzOsiagniecia(s)) wiadomosc(s, w); // osiągnięcia trenera
   { const t = sprawdzWyzwanieKolejka(s); if (t) wiadomosc(s, t); } // tryb Wyzwania
   { const t = kwartalZarzadu(s, ileKolejek(s)); if (t) wiadomosc(s, t); } // budżet sezonu: rozliczenie kwartalne
   for (const w of wydarzeniaSezonowe(s, r, ileKolejek(s))) wiadomosc(s, w);
   { const t = ogloszenieReorganizacji(s, r, ileKolejek(s)); if (t) wiadomosc(s, t); } // opłatek, plebiscyt, gala ZPN
-  uzgodnij(s, "inne", "jezyki-wydarzenia");
+  uzgodnijK(s, "inne", "jezyki-wydarzenia");
   tydzienWydzialu(s); // Wydział Gier, Kolegium Sędziów, Izba PZPN (zaległości płacowe)
   for (const w of tydzienDyscypliny(s, r)) wiadomosc(s, w); // generatorDyscypliny: komunikaty WD/WG/KO, kary, protesty, odwołania
-  uzgodnij(s, "kary", "wydzial-dyscyplina");
+  uzgodnijK(s, "kary", "wydzial-dyscyplina");
   { const t = tydzienZgod(s, s.kluby[s.mojKlub]); if (t) wiadomosc(s, t); }
   { const t = tydzienLicencji(s); if (t) wiadomosc(s, t); } // kurs UEFA, egzamin, wymogi licencyjne ligi // życie zgód: jubileusze, zerwania, nowe układy
-  uzgodnij(s, "inne", "zgody-licencja");
+  uzgodnijK(s, "inne", "zgody-licencja");
   for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w);
-  uzgodnij(s, "inne", "region");
+  uzgodnijK(s, "inne", "region");
   for (const w of realiaNizszychLig(s, r, ileKolejek(s))) wiadomosc(s, w);
-  uzgodnij(s, "inne", "realiaNizszych");
+  uzgodnijK(s, "inne", "realiaNizszych");
   for (const w of tydzienRealiow(s, r, ileKolejek(s))) wiadomosc(s, w);
-  uzgodnij(s, "inne", "realia1");
+  uzgodnijK(s, "inne", "realia1");
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
-  uzgodnij(s, "inne", "realia2");
+  uzgodnijK(s, "inne", "realia2");
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
-  uzgodnij(s, "inne", "realia3");
-  tydzienOfert(s, r, ileKolejek(s)); uzgodnij(s, "inne", "oferty"); // oferty pracy w trakcie sezonu, wygasanie, przecieki
-  for (const [n, f] of [["2", () => tydzienListy2(s, r, ileKolejek(s))], ["2b", () => tydzienListy2b(s, r, ileKolejek(s))], ["2c", () => tydzienListy2c(s, r, ileKolejek(s))], ["2d", () => tydzienListy2d(s, r, ileKolejek(s))], ["2e", () => tydzienListy2e(s, r, ileKolejek(s))], ["2f", () => tydzienListy2f(s, r, ileKolejek(s))], ["2g", () => tydzienListy2g(s, r, ileKolejek(s))], ["2h", () => tydzienListy2h(s, r, ileKolejek(s))], ["2i", () => tydzienListy2i(s, r, ileKolejek(s))], ["2j", () => tydzienListy2j(s, r, ileKolejek(s))], ["2k", () => tydzienListy2k(s, r, ileKolejek(s))], ["2m", () => tydzienListy2m(s, r, ileKolejek(s))], ["2n", () => tydzienListy2n(s, r, ileKolejek(s))], ["2o", () => tydzienListy2o(s, r, ileKolejek(s))], ["2p", () => tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s))], ["2q", () => tydzienListy2q(s, r, ileKolejek(s))], ["2r", () => tydzienListy2r(s, r, ileKolejek(s))], ["2s", () => tydzienListy2s(s, r, ileKolejek(s))], ["2t", () => tydzienListy2t(s, r)], ["2u", () => tydzienListy2u(s, r, ileKolejek(s))], ["L2R", () => tydzienL2R(s, r, ileKolejek(s))]] as [string, () => string[]][]) { const out = f(); uzgodnij(s, "inne", "lista" + n); for (const w of out) wiadomosc(s, w); } // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
-  uzgodnij(s, "inne", "lista2");
-  for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); uzgodnij(s, "inne", "realia4"); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
-  { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } uzgodnij(s, "sklep", "sklepKlubowy"); // sklep klubowy: sprzedaż szalików/koszulek
+  uzgodnijK(s, "inne", "realia3");
+  tydzienOfert(s, r, ileKolejek(s)); uzgodnijK(s, "inne", "oferty"); // oferty pracy w trakcie sezonu, wygasanie, przecieki
+  for (const [n, f] of [["2", () => tydzienListy2(s, r, ileKolejek(s))], ["2b", () => tydzienListy2b(s, r, ileKolejek(s))], ["2c", () => tydzienListy2c(s, r, ileKolejek(s))], ["2d", () => tydzienListy2d(s, r, ileKolejek(s))], ["2e", () => tydzienListy2e(s, r, ileKolejek(s))], ["2f", () => tydzienListy2f(s, r, ileKolejek(s))], ["2g", () => tydzienListy2g(s, r, ileKolejek(s))], ["2h", () => tydzienListy2h(s, r, ileKolejek(s))], ["2i", () => tydzienListy2i(s, r, ileKolejek(s))], ["2j", () => tydzienListy2j(s, r, ileKolejek(s))], ["2k", () => tydzienListy2k(s, r, ileKolejek(s))], ["2m", () => tydzienListy2m(s, r, ileKolejek(s))], ["2n", () => tydzienListy2n(s, r, ileKolejek(s))], ["2o", () => tydzienListy2o(s, r, ileKolejek(s))], ["2p", () => tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s))], ["2q", () => tydzienListy2q(s, r, ileKolejek(s))], ["2r", () => tydzienListy2r(s, r, ileKolejek(s))], ["2s", () => tydzienListy2s(s, r, ileKolejek(s))], ["2t", () => tydzienListy2t(s, r)], ["2u", () => tydzienListy2u(s, r, ileKolejek(s))], ["L2R", () => tydzienL2R(s, r, ileKolejek(s))]] as [string, () => string[]][]) { const out = f(); uzgodnijK(s, "inne", "lista" + n); for (const w of out) wiadomosc(s, w); } // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  uzgodnijK(s, "inne", "lista2");
+  for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); uzgodnijK(s, "inne", "realia4"); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
+  { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } uzgodnijK(s, "sklep", "sklepKlubowy"); // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
   { // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy pierwszych drużyn (oba tryby)
     const t = wedrujacaTydzien(s); if (t?.wazny) wiadomosc(s, t.tekst);
   }
   { const ml = s.ligi[s.kluby[s.mojKlub].poziom - 1]; for (const id of ml?.kluby ?? []) { const t = noweFlagiTydzien(s, s.kluby[id]); if (t && id === s.mojKlub) wiadomosc(s, t); } } // flagi dorabiane z czasem
-  uzgodnij(s, "inne", "karty-oprawy");
+  uzgodnijK(s, "inne", "karty-oprawy");
   if (europaNaKolejke(s)) rundaEuropy(s);
-  uzgodnij(s, "nagrody", "europa");
+  uzgodnijK(s, "nagrody", "europa");
   tydzien(s);
-  uzgodnij(s, "inne", "tydzien-koniec");
+  uzgodnijK(s, "inne", "tydzien-koniec");
   s.kolejka++;
   trenerzyWTrakcie(s); // karuzela trenerska: zwolnienia rywali za słabe wyniki w trakcie sezonu
   { const h = Math.ceil(ileKolejek(s) / 2); serwisKolejki(s, s.kolejka - 1, s.kolejka - 1 === 1 || s.kolejka - 1 === h); } // wiadomości z kraju
@@ -1799,9 +1821,10 @@ function tydzien(s: StanGry) {
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []); // juniorów rozwijamy osobno (rozwojJuniorow)
   const maWeterana = s.kluby[s.mojKlub].zawodnicy.some((id) => s.zawodnicy[id]?.cechy?.includes("weteran")); // mentor przyspiesza młodych
   const koniecLigi = (kid: string) => { const kk = s.kluby[kid]; return !!kk && s.kolejka >= (s.ligi[kk.poziom - 1]?.terminarz.length ?? Infinity); };
-  for (const z of Object.values(s.zawodnicy)) {
-    if (juniorSet.has(z.id)) continue;
-    if (z.klubId && z.klubId !== s.mojKlub && koniecLigi(z.klubId)) continue; // SIL-003: liga zawodnika już nie gra — bez dodatkowych tygodni treningu
+  let zTyg = 0; try { zTyg = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ }
+  for (const z of Object.values(s.zawodnicy)) zLosem(rngW(`tydzien|${zTyg}|${s.sezon}|${s.kolejka}|${z.id}`).f, () => { // 2.1.23 (P90): los każdego zawodnika osobno — decyzje gracza nie przesuwają rozwoju i urazów zawodników AI
+    if (juniorSet.has(z.id)) return;
+    if (z.klubId && z.klubId !== s.mojKlub && koniecLigi(z.klubId)) return; // SIL-003: liga zawodnika już nie gra — bez dodatkowych tygodni treningu
     const moj = z.klubId === s.mojKlub;
     const wSkladzie = s.taktyka.sklad.includes(z.id);
     const graWRezerwach = !wSkladzie && moj && mamRezerwy && z.zawieszenie === 0 && z.kontuzja === 0;
@@ -1844,7 +1867,7 @@ function tydzien(s: StanGry) {
     }
     const frac = moj ? Math.max(0, 1 - (s.treningiDni ?? 0) / 3) : 1;
     if (frac > 0) rozwojTreningowy(s, z, frac, { moj, wSkladzie, graWRezerwach, freq, aMoj, maWeterana }, (m) => wiadomosc(s, m));
-  }
+  });
   s.treningiDni = 0;
   naborUlicy(s);     // adept „z ulicy" może trafić do akademii U-21
   rozwojJuniorow(s); // juniorzy rozwijają się (gra U-21 + szkolenie)
@@ -2530,13 +2553,13 @@ function dograjDluzszeLigi(s: StanGry, przywroc: boolean) {
     for (const liga of s.ligi) {
       if (r >= liga.terminarz.length || liga.wyniki[r]?.length) continue;
       for (const id of liga.kluby) { const k = s.kluby[id]; if (k && !k.pozaPiramida && !k.pozaLiga && !k.wycofany) finanseKolejkiAI(s, k, Math.max(1, liga.terminarz.length), tvDogr, true); } // SIL-003 (bez meczu w kalendarzu — bilety z planu)
-      liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) =>
+      liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) => zLosem(losMeczuLigi(s, liga.nazwa, r, dom, gosc), () => // 2.1.23: strumień meczu
         zagrajMecz(
           s,
           { klubId: dom, sklad: autoSklad(s, dom, formacjaAI(dom, s, gosc)), formacja: formacjaAI(dom, s, gosc), nastawienie: "zrownowazone" },
           { klubId: gosc, sklad: autoSklad(s, gosc, formacjaAI(gosc, s, dom)), formacja: formacjaAI(gosc, s, dom), nastawienie: "zrownowazone" },
           false,
-        ),
+        )),
       );
     }
     s.kolejka++;
@@ -3499,10 +3522,18 @@ function uzupelnijKadreAI(s: StanGry, k: Klub) {
 
 /** Żywy rynek: kluby AI handlują między sobą i biorą wolnych w otwartym oknie (nie dotyka Twojego klubu). */
 export function rynekAI(s: StanGry, skala = 1) {
+  // 2.1.23 (P90): każda transakcja z własnego strumienia (ziarno × sezon × kolejka × nr) — inny przebieg jednej transakcji
+  // (np. zmieniony zawodnik ligi gracza) nie przesuwa losowań pozostałych
+  let zr = 0; try { zr = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ }
+  const klucz = `rynekAI|${zr}|${s.sezon}|${s.kolejka}|${skala}`;
+  zLosem(rngW(klucz).f, () => rynekAIW(s, skala, (n) => { Math.random = rngW(`${klucz}|${n}`).f; }));
+}
+function rynekAIW(s: StanGry, skala: number, nowyLos: (n: string) => void) {
   const kluby = Object.values(s.kluby).filter((k) => k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany); // SIL-002: tylko kluby z symulowanych lig
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
   const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
+    nowyLos(`t${t}`);
     const kupcy = kluby.filter((k) => oknoKlubu(s, k) && k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
@@ -3530,8 +3561,9 @@ export function rynekAI(s: StanGry, skala = 1) {
     if (cena >= 400000) wiescRynku(s, `💬 Transfer: ${imieINazwisko(kand)} (${Math.floor(kand.umiej)}) ${zKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`, [seller, buyer]);
   }
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
-  const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
+  nowyLos("wolni"); const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
   for (let i = 0; i < ileWolnych && s.wolni.length; i++) {
+    nowyLos(`w${i}`);
     const chetni = kluby.filter((k) => k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI - 1 && wolneMiejsca(s, k) > 1); // kadryLimity: cel kadry szczebla
     const buyer = chetni[losInt(0, Math.max(0, chetni.length - 1))];
     if (!buyer) break;

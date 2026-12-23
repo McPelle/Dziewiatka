@@ -7,7 +7,7 @@ import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
 import { LIMIT_JUNIOROW, promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
 import { oknoOtwarte } from "../engine/sezon";
-import { ligaCljKrajowej, mojPucharJun, mojaLigaJun, mojeWynikiJun, najblizszeMeczeJun, raportAkademii, tabelaJun, wPucharzeJun } from "../engine/ligaJuniorow";
+import { finalCljMlodszych, ligiCljKrajowe, mojPucharJun, mojaLigaJun, mojeWynikiJun, najblizszeMeczeJun, raportAkademii, tabelaJun, wPucharzeJun } from "../engine/ligaJuniorow";
 import type { KatJun, StanGry } from "../engine/types";
 import { SKROT_POZ } from "../data/pozycje";
 import { ProfilZawodnika } from "./ProfilZawodnika";
@@ -234,10 +234,9 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
         </>
       )}
 
-      {kat === "U19" && (() => { // 2.1.22 (P102): Centralna Liga Juniorów U-19 — cała Polska (gdy Twoja drużyna gra niżej)
-        const clj = ligaCljKrajowej(s); if (!clj || clj === liga) return null;
+      {ligiCljKrajowe(s, kat).filter((clj) => clj !== liga).map((clj) => { // 2.1.22/2.1.23 (P102, P107): CLJ U-19 i grupy CLJ U-17 — cała Polska
         return (
-          <>
+          <View key={clj.nazwa}>
             <Text style={[st.naglowek, { marginTop: 16 }]}>{clj.nazwa} — cała Polska</Text>
             {tabelaJun(clj, s.kluby).map((w, i) => (
               <View key={w.klubId} style={[st.wiersz, { paddingVertical: 3, paddingHorizontal: 4 }]}>
@@ -247,6 +246,16 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
                 <Text style={[st.tekst, { width: 30, textAlign: "right", fontWeight: "800" }]}>{w.pkt}</Text>
               </View>
             ))}
+          </View>
+        );
+      })}
+      {kat === "U17" && (() => { // 2.1.23 (P107): rozstrzygnięcia CLJ U-17 (dwumecz finałowy) i CLJ U-15 (runda finałowa) minionego sezonu
+        const f = finalCljMlodszych(s); const n = (id?: string) => (id ? s.kluby[id]?.nazwa ?? "?" : "—");
+        if (!f.u17 && !f.u15) return null;
+        return (
+          <>
+            {f.u17 && <Text style={[st.maly, { marginTop: 12 }]}>Mistrz Polski U-17 (miniony sezon): {n(f.u17.mistrz)} — finał z {n(f.u17.wicemistrz)} ({f.u17.opis[0]}){f.u17.trzeci ? `, 3. miejsce: ${n(f.u17.trzeci)}` : ""}</Text>}
+            {f.u15 && <Text style={[st.maly, { marginTop: 4 }]}>Mistrz Polski U-15 (miniony sezon): {n(f.u15.mistrz)} — finał z {n(f.u15.wicemistrz)} ({f.u15.opis[2]})</Text>}
           </>
         );
       })()}
