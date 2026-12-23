@@ -592,3 +592,16 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Luka LK zamknięta: Regulamin LK 2026/27 art. 70.01 (prawa komercyjne eliminacji i play-off — kluby) i art. 72.01 (clean
   stadium w meczach LK) — źródła w `engine/reklamyStadionu/README.md`; logika gry była już zgodna (play-off LK = nośniki klubu).
   Zmian w kodzie 3D nie było potrzeby — tylko opis zasady i źródło.
+
+## #74 w 3D: mecze reprezentacji (eliminacje MŚ, EURO, towarzyski) — belka, plansze, LED, flagi
+- Belka i plansze (most3d + skórka turnieju kadr): el. MŚ (Polska–Holandia), EURO 2028 (Polska–Hiszpania), towarzyski (Polska–
+  Japonia) — skórka rozgrywek, SPALONY, belka strzału z flagą; LED z napisem rozgrywek i fazy. `zrzuty_sesja7/kadry_3d_oprawa.jpg`.
+- Flagi na masztach (`engine/oprawaStadionu`): wg Regulaminu Ligi Narodów UEFA 2026/27 art. 50.01 — na każdym meczu flagi UEFA,
+  FIFA, rozgrywek, Respect i flagi państwowe obu drużyn (https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27/Article-50-Match-protocol-Online);
+  dotąd brakowało FIFA i flag państw. Flagi państw — prawdziwe (data/reprezentacje-zagraniczne/flagi: SVG z Wikimedia Commons,
+  domena publiczna), wczytywane leniwie do atlasu (`oprawaStadionu3d`). Mecz towarzyski: organizuje związek gospodarza — bez flag
+  UEFA/RESPECT (wcześniej domyślny organizator „UEFA” je wieszał). Hymnów nie dodano (limit 50 utworów).
+- KONTROLA `zrzuty_sesja7/kadry_3d_flagi_przed_po.jpg`: el. MŚ przed (UEFA, RESPECT, rozgrywki) / po (UEFA, FIFA, rozgrywki,
+  RESPECT, Polska, Holandia); towarzyski po (bez flag organizatora); EURO po (… Polska, Hiszpania). Oprawa TV 1029/1029, P3 76/76, tsc.
+- Uwaga (nie mój obszar): EURO 2028 w scenariuszu gra się na stadionie klubu z Polski, a gospodarzami są Wielka Brytania i Irlandia
+  (obiekt meczu kadr wybiera scena).
