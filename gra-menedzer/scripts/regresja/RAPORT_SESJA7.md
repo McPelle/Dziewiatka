@@ -155,6 +155,17 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
   - Uwaga dla sesji 4: o 20:45 w listopadzie obraz meczu nadal wygląda jak zmierzch (jasny spód dachu). Stadion dostaje `noc` z ustawień meczu, a nie z godziny studia, więc jarzenie lamp na masztach i pod dachem zależy od `ust.noc`.
 - Porównanie z wzorcem Gra B (N2, N4, N7): wzorzec nadal wyraźnie lepszy. Brakuje nocnej kolorystyki (ACES), głębi i kontrastu, listew LED na balustradach i świateł pod krawędzią dachu. Ujęcia z harnessu `banery-tv` nie mają oświetlenia TV z gry, więc porównanie trzeba robić w prawdziwym potoku Mecz3D. Do tego czasu nie zgłaszam trybun do oceny.
 
+## Murawa w obrazie TV (wzorzec Gra B N1 @0:48, N2 @0:24)
+- Pomiar (luminancja Rec.709, nasycenie HSV, kontrast pasów wzdłuż osi pasów; skrypt w notatkach sesji), prawdziwy mecz `scripts/banery-tv/mecz7.mjs`, 20.06 13:00, słońce:
+  - wzorzec: L 0,50–0,51, nasycenie 0,68–0,70, pasy 8,7–11,0%;
+  - przed zmianą: L 0,247, nasycenie 0,918, pasy 24,6%, średni kolor RGB 7/84/9 (ciemna darń, w ACES znikał czerwony i niebieski);
+  - po zmianie: L 0,458, nasycenie 0,762, pasy 10,3%.
+- Zmiany w `ui/three/zasoby/murawa.ts`:
+  - kolory darni wszystkich szczebli jaśniejsze i cieplejsze;
+  - połysk pasów o połowę słabszy, bo w obrazie TV ACES go wzmacnia;
+  - ziarno darni w skali ok. 0,5 m (drobna plamistość jak we wzorcu).
+- Mecz o 15:30 we wrześniu na Lechu: płyta prawie w całości w cieniu dachu (L 0,14). To sprawa oświetlenia i ekspozycji (sesja 4), nie materiału.
+
 ## Testy
 - Parytet `scripts/parytet-trybow/tester.ts`, sekcje 200, 201, 202, 203, 210, 211, 215. Wszystkie zielone.
 - Pełny przebieg testera parytetu (sekcje 1–77 i 200–215): 1267 sprawdzeń, 0 błędów, EXIT 0. Tester oprawy `scripts/oprawa-tv`: 790 sprawdzeń, 0 błędów. Tester band `scripts/banery-tv`: 1915 sprawdzeń, 0 błędów.
