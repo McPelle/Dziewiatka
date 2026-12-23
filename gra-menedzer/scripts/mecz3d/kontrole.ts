@@ -83,6 +83,7 @@ export function kontrolaWydajnosci(): Kontrola[] {
   const out: Kontrola[] = [];
   out.push([wykryjProfil({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X)", szer: 440, wys: 956, dpr: 3 }) === "iphone17promax", "iPhone 440×956 pt @3× rozpoznany jako „iPhone 17 Pro Max · 4K”"]);
   out.push([wykryjProfil({ ua: "Mozilla/5.0 (Linux; Android 11)", szer: 360, wys: 760, dpr: 2, rdzenie: 4, pamiecGB: 2 }) === "slaby", "Android z 4 rdzeniami i 2 GB → profil „słaby telefon”"]);
+  out.push([wykryjProfil({ ua: "Mozilla/5.0 (Linux; Android 12)", szer: 400, wys: 880, dpr: 2.6, rdzenie: 8, pamiecGB: 4, gpu: "Mali-G52 MC2" }) === "slaby", "najsłabszy wspierany Android (Mali-G52, 4 GB) → profil „słaby telefon” (auto: rozdzielczość, LOD, cienie, tłum — mechanika bez zmian)"]);
   const r = new RegulatorJakosci(PROFILE.iphone17promax);
   out.push([r.jakosc.nazwa === "4K" && r.st.skala === 1, "iPhone 17 Pro Max: start na szczeblu 4K, pełna rozdzielczość"]);
   for (let i = 0; i < 60 * 3; i++) r.klatka(16.2); // 3 s w budżecie

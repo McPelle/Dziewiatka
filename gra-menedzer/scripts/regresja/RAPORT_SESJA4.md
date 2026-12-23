@@ -209,3 +209,14 @@ rotacji na rig modelu (retarget z pozy T z klatki 0), kontakt stopy z prędkośc
 - Hak AI zawodnika dla sesji 6 (`rdzen/hakAI.ts`, opcja `ai` odgrywacza): migawka świata (piłka, drużyny, kierunki ciał,
   kondycja, wymogi z sekwencji silnika) → intencje ruchu. Wykonanie i fizyka zostają w rdzeniu; błąd modułu nie zatrzymuje meczu.
   API taktyki sesji 6 (intencjaZMeczuNaZywo) podepnę po scaleniu ich gałęzi.
+
+## Poprawki po ocenie W1 (sesja główna, 23.12) i profile urządzeń
+- **Trawa:** korekta barwna kadru (nasycenie 0,85, lekko żółta zieleń) zamiast „neonu”. Bez plam zużycia w wariancie
+  domyślnym; zużycie z klubu zostaje, gdy klub ma stan murawy. Pomiar W1: jasność 0,52 (wzorzec 0,46–0,53), pasy 8,8% (6–9%).
+  Generator murawy należy do sesji 7: zgłoszone, korekty tylko parametrami modułu i postprocesem sceny.
+- **Etykieta nad zawodnikiem** ok. 50% mniejsza (mała etykieta i mały trójkąt). **Akcje dodatkowe** mają 70% przycisku
+  głównego, stoją przy zewnętrznej krawędzi i są lżejsze. Romb jest zwarty.
+- **W2:** 15 zawodników w kadrze w chwili strzału pod polem karnym (wzorzec 14–16).
+- **Urządzenia:** najsłabszy wspierany Android (Mali-G5x/T, Adreno 5xx/60x–61x, PowerVR, ≤ 4 GB) → profil „słaby telefon”
+  (rozpoznanie GPU z WEBGL_debug_renderer_info; obniżane: rozdzielczość, LOD, cienie, tłum — mechanika nigdy). iPhone
+  (Safari/PWA): główna ścieżka WebGL2. `navigator.storage.persist()` przy starcie meczu. Kontrola w parytecie 143.

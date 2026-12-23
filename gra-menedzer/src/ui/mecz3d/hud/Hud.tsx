@@ -75,12 +75,13 @@ export function MiniMapa({ kropki, pilka, barwy, styl }: { kropki: { x: number; 
 
 /** Znacznik nad sterowanym zawodnikiem: strzałka i nazwisko (pozycję ustawia scena przez ref → style.transform). */
 export function Znacznik({ nazwisko, kolor, refEl }: { nazwisko: string; kolor: string; refEl: (e: unknown) => void }) {
+  // mała etykieta + mały trójkąt nad głową (FILMY_ANALIZA §7.4: nazwisko ≈ 1,5–2% wysokości kadru)
   return (
-    <View ref={refEl} pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, alignItems: "center" }} testID="znacznik">
-      <View style={{ backgroundColor: "rgba(10,20,34,0.8)", borderRadius: 3, paddingHorizontal: 5, paddingVertical: 1 }}>
-        <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800" }}>{nazwisko}</Text>
+    <View ref={refEl as never} pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, alignItems: "center" }} testID="znacznik">
+      <View style={{ backgroundColor: "rgba(10,20,34,0.62)", borderRadius: 2, paddingHorizontal: 3, paddingVertical: 0 }}>
+        <Text style={{ color: "#fff", fontSize: 7.5, fontWeight: "700", letterSpacing: 0.2 }}>{nazwisko}</Text>
       </View>
-      <View style={{ width: 0, height: 0, borderLeftWidth: 7, borderRightWidth: 7, borderTopWidth: 9, borderLeftColor: "transparent", borderRightColor: "transparent", borderTopColor: kolor, marginTop: 1 }} />
+      <View style={{ width: 0, height: 0, borderLeftWidth: 4, borderRightWidth: 4, borderTopWidth: 5, borderLeftColor: "transparent", borderRightColor: "transparent", borderTopColor: kolor, marginTop: 1 }} />
     </View>
   );
 }

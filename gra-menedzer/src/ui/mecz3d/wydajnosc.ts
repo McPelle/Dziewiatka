@@ -30,11 +30,13 @@ export const PROFILE: Record<NazwaProfilu, ProfilUrzadzenia> = {
 };
 
 /** Rozpoznanie profilu z danych przeglądarki (UA, ekran, rdzenie, pamięć). iPhone 17 Pro Max: ekran 440×956 pt × 3. */
-export function wykryjProfil(o: { ua: string; szer: number; wys: number; dpr: number; rdzenie?: number; pamiecGB?: number }): NazwaProfilu {
+export function wykryjProfil(o: { ua: string; szer: number; wys: number; dpr: number; rdzenie?: number; pamiecGB?: number; /** WEBGL_debug_renderer_info: UNMASKED_RENDERER */ gpu?: string }): NazwaProfilu {
   const ios = /iPhone|iPad/.test(o.ua), andr = /Android/.test(o.ua);
+  // najsłabszy wspierany Android: GPU klasy Mali-G52/G51/G57 MC1–2, Adreno 5xx/6x0 niskie, PowerVR; 3–4 GB RAM
+  if (andr && o.gpu && /Mali-G5[1-7]|Mali-T|Adreno \(TM\) (5\d\d|6[01]\d)|PowerVR/i.test(o.gpu)) return "slaby";
   const krotszy = Math.min(o.szer, o.wys), dluzszy = Math.max(o.szer, o.wys);
   if (ios) return krotszy >= 440 && dluzszy >= 956 && o.dpr >= 3 ? "iphone17promax" : "iphone";
-  if (andr) return (o.rdzenie ?? 4) <= 4 || (o.pamiecGB ?? 4) <= 3 ? "slaby" : "android";
+  if (andr) return (o.rdzenie ?? 4) <= 4 || (o.pamiecGB ?? 4) <= 4 ? "slaby" : "android";
   return (o.rdzenie ?? 8) <= 2 ? "slaby" : "komputer";
 }
 

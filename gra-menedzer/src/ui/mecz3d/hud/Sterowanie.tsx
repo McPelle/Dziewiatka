@@ -115,7 +115,7 @@ function Przycisk({ d, x, y, D, glowny, akcent, przygas, onAkcja }: { d: DefPrzy
       style={{ position: "absolute", left: x - r, top: y - r, width: D, height: D, opacity: przygas && !wcis ? 0.25 : 1, transform: [{ scale: skala }] }}>
       <Svg width={D} height={D} style={{ position: "absolute", left: 0, top: 0 }}>
         {wcis ? <Circle cx={r} cy={r} r={r - 1} fill="none" stroke={akcent} strokeWidth={4} opacity={0.45} /> : null}
-        <Circle cx={r} cy={r} r={r - 2} fill={`rgba(10,14,22,${glowny ? 0.62 : 0.56})`} stroke="rgba(255,255,255,0.55)" strokeWidth={1.1} />
+        <Circle cx={r} cy={r} r={r - 2} fill={`rgba(10,14,22,${D >= 50 ? (glowny ? 0.62 : 0.58) : 0.45})`} stroke={`rgba(255,255,255,${D >= 50 ? 0.55 : 0.4})`} strokeWidth={1.1} />
         {glowny ? <Circle cx={r} cy={r} r={r - 2} fill="none" stroke={akcent} strokeWidth={1.8} strokeDasharray={`${obw * 0.32} ${obw}`} transform={`rotate(-150 ${r} ${r})`} strokeLinecap="round" /> : null}
         {d.sila && sila > 0 ? <Circle cx={r} cy={r} r={r - 2} stroke={sila > 0.85 ? "#ff5a4e" : "#ffc61a"} strokeWidth={3} fill="none" strokeDasharray={`${obw * sila} ${obw}`} strokeLinecap="round" transform={`rotate(-90 ${r} ${r})`} /> : null}
       </Svg>
@@ -137,10 +137,12 @@ export function PrzyciskiMeczu({ tryb, onAkcja, zaslona = [] }: { tryb: "atak" |
     Animated.timing(zanik, { toValue: 0, duration: 110, useNativeDriver: Platform.OS !== "web" }).start(() => { setWidoczny(tryb); Animated.timing(zanik, { toValue: 1, duration: 160, useNativeDriver: Platform.OS !== "web" }).start(); });
   }, [tryb]);
   const H = uk.H || 440, W = uk.W || 956;
-  const D = Math.round(H * 0.135), Dd = Math.round(H * 0.1), s = Math.round(H * 0.118);
+  const D = Math.round(H * 0.135), Dd = Math.round(D * 0.7), s = Math.round(H * 0.112); // romb zwarty; dodatkowe ≈ 70% głównych
   // środek rombu (układ poziomy): od prawej krawędzi bezpiecznej ~0,22 H, od dolnej ~0,25 H
   const cx = W - uk.strefy.r - Math.round(H * 0.22), cy = H - uk.strefy.b - Math.round(H * 0.25);
-  const poz: [number, number, number][] = [[cx + s, cy, D], [cx, cy + s, D], [cx - s, cy, D], [cx, cy - s, D], [cx - s * 2.05, cy - s * 0.95, Dd], [cx - s * 1.0, cy - s * 1.95, Dd]];
+  // dodatkowe przy zewnętrznej (prawej) krawędzi, nad głównym przyciskiem — drugorzędne, nie mieszają się z rombem
+  const xe = W - uk.strefy.r - Dd / 2 - 6;
+  const poz: [number, number, number][] = [[cx + s, cy, D], [cx, cy + s, D], [cx - s, cy, D], [cx, cy - s, D], [xe, cy - s * 1.15, Dd], [xe, cy - s * 1.15 - Dd - 6, Dd]];
   return (
     <Animated.View pointerEvents="box-none" testID={`przyciski-${widoczny}`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: zanik }}>
       {ZESTAWY[widoczny].map((d, i) => {
