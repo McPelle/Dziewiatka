@@ -533,3 +533,18 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Rocznik aktualizacji świata: przywrócona wersja z odkładaniem zmian (2d5c4bac0) + tekst „zmiana spoza tej paczki” (61d86da9a).
 - Testy: 10 sezonów menedżer 0/0 (5312 wpisów), zawodnik 0/0 (5680); wszystkie kluby naraz 0/0 (8292); parytet 17: (1) ✓ (2) ✓
   (3) ✓ krok w krok ✓; pełny parytet — jedyne błędy (sekcja 215, rocznik) naprawione, 215 ✓; latka167 54/54; latka19 61/61; tsc.
+
+## #74 w meczu 3D 11 × 11: most oprawy TV (`ui/transmisja/most3d.tsx`)
+- Nad `MeczGrany3D` MeczNaZywo montuje już warstwy zdarzeń (WarstwaOprawyTV) i plansz (WarstwaPlanszTV). Most dokłada:
+  belkę wyniku w stylu rozgrywek (`BelkaRozgrywek` wg profilOprawyTV: pakiet ligi, UEFA, skórka kadr, stream, telefon) zamiast
+  tabelki HUD (`mostOprawyAktywny()` → HUD jej nie rysuje) i grafiki ze zdarzeń szyny 3D: SPALONY, RZUT KARNY (napis pod belką,
+  ten sam nie częściej niż co 20 s), belka strzału po celnym strzale (strzały / celne / gole zawodnika w meczu, ten sam zawodnik
+  co 60 s). Rożnych i autów TV nie podpisuje — most też nie. Czy realizacja ma daną grafikę — katalog plansz (kompletPlansz).
+- Z HUD-em gry (domyślnie) plansze prawego dołu idą w prawy górny róg pod belką (dolne rogi i dół środka zajmują joystick,
+  przyciski i minimapa); `hudGry={false}` — tryb samego oglądania.
+- Podpięcie (sesja 4, jedna linia + warunek HUD): `<MostOprawy3D s={s} m={m} o={opr} wynik={wynik} powt={powt} />` nad Canvasem,
+  `{!mostOprawyAktywny() && <Tabelka … />}`. Scenariusz `klasaC` (podokręg Zabrze) dodany do scripts/oprawa-tv/scenariusze.
+- KONTROLA: `zrzuty_sesja7/most3d_oprawa_4rozgrywki.jpg` — prawdziwa scena MeczGrany3D (harness w drzewie próbnym) z oprawą:
+  Ekstraklasa (belka ligi, SPALONY, belka strzału), IV liga (stream ZPN: belka LIVE, SPALONY, bez belki strzału), klasa C
+  (telefon: REC, bez napisów), LM faza ligowa (belka UEFA z fazą, SPALONY, belka strzału). Tabelka HUD znika; plansze nie
+  zachodzą na przyciski. Parytet 200–204 OK, tsc czysto.
