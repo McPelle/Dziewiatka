@@ -213,3 +213,13 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 
 **Werdykt własny (vs N10/N1):** twarz RÓWNO, materiały RÓWNO, ludzie LEPIEJ, włosy krótkie RÓWNO, włosy długie „prawie równo”
 (mniej objętości), światło twarzy płytsze (w części światło sceny). Bryły/prześwity/przenikanie = 0.
+
+### E2 (b) + (a) — „kask” na czole i głębia twarzy w świetle meczu
+* **Kask (przyczyna):** czapka włosów 4K ma rampę odsunięcia 0,8→16 mm na 35 mm od brzegu; normalne liczone z rampy patrzyły
+  ku górze i świeciły jaśniejszym pasem z poszarpaną krawędzią nad czołem i skroniami. Teraz cała czapka ma normalne skóry spod niej
+  (`generuj.py`, przebudowa `buduj.sh`) — pas znika (osoby 0, 4, 5 w świetle meczu).
+* **Okluzja wnęk** (GLSL `twarzModelu.ts` + port TSL): oczodół pod łukiem brwiowym i kącik przy nosie, skrzydełka nosa,
+  fałda nosowo-wargowa, cień pod kością policzkową (mnożnik albedo, dolna granica 0,45).
+* **Połysk strefy T** (czoło, grzbiet nosa, kości policzkowe): szorstkość ×(1−0,32·strefa) — tylko postać 4K.
+* Zrzut: `zrzuty_sesja5/e2_twarz_kask_okluzja_przed_po.jpg`. Testy: tsc czysto, parytet 20 + 160–169 OK, jakosc4k 46 OK.
+* **Werdykt własny:** kask LEPIEJ (zniknął), głębia oczodołów LEPIEJ (umiarkowanie), połysk strefy T — ledwie widoczny w tym świetle.

@@ -1235,7 +1235,9 @@ def main():
         kl = {}; pos = []; nor = []; uv = []; jo = []; we = []; src = []; idx = []
         for ti, P in listy:
             Np = Nall if P is Vg else normalne(P, tri_all[ti])
-            if nm == "Wlosy" and BRZEG_CZAPKI: Np = Np.copy(); Np[BRZEG_CZAPKI] = Nall[BRZEG_CZAPKI]  # brzeg czapki: normalne skóry (bez jasnej linii styku)
+            # 2.1.20 (E2): cała czapka z normalnymi skóry pod nią — rampa odsunięcia (35 mm od brzegu) miała normalne ku górze
+            # i świeciła jaśniejszym pasem nad czołem („kask” w świetle meczu); czapka to powłoka skóry, światło ma być jak na skórze
+            if nm == "Wlosy" and BRZEG_CZAPKI: Np = Nall
             for t in ti:
                 for k in range(3):
                     v = int(tri_all[t, k]); vt = int(tri_uv[t, k]); key = (v, vt, id(P))

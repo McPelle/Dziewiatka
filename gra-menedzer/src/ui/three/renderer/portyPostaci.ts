@@ -287,6 +287,13 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		alb.mulAssign( mix( vec3( 1.0 ), vec3( 1.05, 0.94, 0.97 ), clamp( wNos.mul( 0.7 ).add( wPol.mul( 0.45 ) ).add( wUch.mul( 0.6 ) ), 0.0, 1.0 ) ) );
   		alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.88, 0.93 ), wPod.mul( 0.55 ) ) );
   		alb.mulAssign( add( 1.0, wCzo.mul( 0.045 ) ) );
+  		// okluzja wnęk twarzy 4K — lustro GLSL
+  		const wOcz = ex( ax.sub( 0.03 ), 0.017 ).mul( ex( p.y.sub( 0.0055 ), 0.005 ) ).mul( smoothstep( - 0.015, 0.01, p.z ) )
+			.add( ex( ax.sub( 0.016 ), 0.007 ).mul( ex( p.y.sub( 0.001 ), 0.008 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) ).mul( 0.8 ) );
+  		const wNosB = ex( ax.sub( 0.0165 ), 0.0055 ).mul( ex( p.y.add( 0.037 ), 0.013 ) ).mul( smoothstep( 0.02, 0.04, p.z ) );
+  		const wFal = ex( ax.sub( 0.029 ), 0.0075 ).mul( ex( p.y.add( 0.062 ), 0.012 ) ).mul( smoothstep( 0.0, 0.025, p.z ) );
+  		const wPolC = ex( ax.sub( 0.05 ), 0.016 ).mul( ex( p.y.add( 0.06 ), 0.011 ) ).mul( smoothstep( - 0.02, 0.01, p.z ) );
+  		alb.mulAssign( max( 0.45, sub( 1.0, wOcz.mul( 0.5 ).add( wNosB.mul( 0.4 ) ).add( wFal.mul( 0.26 ) ).add( wPolC.mul( 0.24 ) ) ) ) );
   	} );
   	const kW = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.3 ), uSiwT ) ).toVar();
 
@@ -423,7 +430,13 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   n.colorNode = kolT;
   // 2.1.20 (E2): rozpraszanie podpowierzchniowe — lustro GLSL (ciepła poświata krawędzi × albedo, postać 4K)
   n.emissiveNode = kolT.rgb.mul(vec3(0.42, 0.1, 0.1)).mul(pow(sub(1.0, clamp(dot(normalView, positionViewDirection), 0.0, 1.0)), 2.5)).mul(0.2).mul(uOczy3d);
-  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness))();
+  // 2.1.20 (E2): naturalny połysk strefy T — lustro GLSL (twarzModelu.ts strefaT)
+  const strefaT = FnL(() => { const p = vec3(vTw); const ax = abs(p.x);
+    return clamp(smoothstep(0.0, 0.04, p.y).mul(smoothstep(0.075, 0.05, p.y)).mul(smoothstep(0.06, 0.03, ax))
+      .add(exp(pow(ax.div(0.008), 2.0).negate().sub(pow(p.y.add(0.02).div(0.022), 2.0))))
+      .add(exp(pow(ax.sub(0.045).div(0.014), 2.0).negate().sub(pow(p.y.add(0.03).div(0.01), 2.0))).mul(0.7))
+      .mul(smoothstep(-0.01, 0.02, p.z)), 0.0, 1.0); });
+  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.32).mul(uOczy3d))))();
   return n;
 }
 
