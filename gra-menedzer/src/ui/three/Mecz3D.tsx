@@ -111,7 +111,7 @@ import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka,
 // łatka 1.11.1 — mechanika gry 3D: plan minuty z symulacji (strzały, faule, pojedynki, bramkarz), ustawienie bez piłki wg taktyki
 import { SLOT_XY } from "./mechanika/formacja";
 import { los01 } from "./mechanika/los";
-import { celGolaX, czasZagrania, migawka, planMinuty, roznica, wysGola, type FaulPlanu, type PlanMinuty } from "./mechanika/plan";
+import { celGolaX, celGolaZ, czasZagrania, migawka, planMinuty, roznica, wysGola, type FaulPlanu, type PlanMinuty } from "./mechanika/plan";
 import { nowyUstawiacz, type CelUstawienia } from "./mechanika/ustawienie";
 import { profilTaktyki, type ProfilTaktyki } from "./mechanika/taktyka";
 import { interwencja as interwencjaBr, ustawienieBramkarza } from "./mechanika/bramkarz";
@@ -1132,6 +1132,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         const po = plan?.odcinki[j], jit = po?.jitter ?? los01(kluczMin, j, p.x, p.y, "v"), krecP: -1 | 1 = po?.krec ?? (los01(kluczMin, j, "k") < 0.5 ? -1 : 1);
         const gol = p.zdarzenie === "gol";
         const b = new THREE.Vector3(PX(gol ? celGolaX(p) : p.x), 0, PZ(p.y)); // łatka 1.11.1: wysoki gol celowany płycej — mija linię pod poprzeczką
+        if (gol) b.z = celGolaZ(a, b, DL / 2); // gol z ostrego kąta mija bliższy słupek
         const d = a.distanceTo(b);
         const doBramki = Math.abs(b.x) > DL / 2 - 1.5 && Math.abs(b.z) < 12;
         // łatka 1.11.1: strzał wg planu minuty (ta sama reguła co licznik strzałów silnika — także strzał obok daleko od bramki i w mur)
