@@ -37,9 +37,9 @@ export function PrzebiegSezonu({ pozycje, druzyn, maly, kolor }: { pozycje: numb
       </View>
       </View>
       {!maly && (
-        <View style={[st.wiersz, { justifyContent: "space-between", marginTop: 2 }]}>
+        <View style={[st.wiersz, { justifyContent: "space-between", flexWrap: "wrap", columnGap: 10, marginTop: 2 }]}>
           <Text style={st.maly}>Po {n} {n === 1 ? "kolejce" : "kolejkach"}: {ost}. miejsce</Text>
-          <Text style={st.maly}>najwyżej {naj}. · najniżej {najg}. (z {dr})</Text>
+          <Text style={st.maly}>{"najwyżej\u00a0"}{naj}.{" · najniżej\u00a0"}{najg}.{"\u00a0(z\u00a0"}{dr})</Text>
         </View>
       )}
     </View>
