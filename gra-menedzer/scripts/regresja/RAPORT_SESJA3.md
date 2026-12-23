@@ -783,3 +783,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** UI (Relacja) może użyć tekstMinutyZdarzenia — obecnie pokazuje min (I połowa doliczona jako 45')
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.26 — kalibracja szczebli: gole I ligi wg danych ligi
+- **Zrobione:** lab sezonu (symuluj.ts) szczeble 2, 3, 4 na bieżącym silniku: 1. Liga 2,87 / 2,97 → po zmianie 2,71 / 2,68; 2. Liga 2,92 / 2,85 (norma ~2,9, bez zmian); szczeble bez źródła (III liga gole 3,36, czerwone 0,29; żółte niższych lig — norma [SZ]/[EK]+MODEL) nie ruszane
+- **Źródło:** 1. Liga — 1liga.org 2,71 gola/mecz; 2. Liga — PZPN (jesień 2,97) — za opisem ifab 2.1.24 (99e5e4971)
+- **Model gry:** modelWyniku.SZCZEBLE[1].baza i NA_ZYWO.korekta[1] (wartości dopasowane pomiarem)
+- **Ryzyka:** pomiar sesji 2 (szczebel 2 urazy, szczebel 4 czerwone) bez źródłowej normy — zostawione do decyzji
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
