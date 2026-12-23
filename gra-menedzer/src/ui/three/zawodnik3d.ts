@@ -5,7 +5,7 @@ import { nalozBieliznePostaci } from "./bielizna3d";
 import { akcesoria3D, nalozAkcesoriaPostaci, type Akcesoria3D } from "./akcesoria3d";
 import { nalozSprzetOsoby } from "./sprzet3d";
 import { akcesoriaZawodnika } from "../../engine/generatorKorkow/akcesoria";
-import { animujModel, klatkaRig, stworzModel, type Rig } from "./pilkarzModel";
+import { animujModel, klatkaRig, stworzModel, ustawLod, type Rig } from "./pilkarzModel";
 import { ujednolicSkore } from "./skoraJednolita";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
 
@@ -45,6 +45,7 @@ export function stworzPostac(o: { /** 2.1.10 */ krojNapisu?: import("../../engin
       nalozBieliznePostaci(md.g); // łatka 1.6.2: lajkry na udzie, termo/golf przy szyi (bielizna3d) — po twarzy, na jej materiale skóry
       nalozAkcesoriaPostaci(md.g); // P6: opaska na nadgarstek i taśma kinezjologiczna (akcesoria3d) — też na materiale skóry po twarzy
       try { md.g.userData.sprzetP21 = nalozSprzetOsoby(md.rig, { ...o, getry: o.getry, rola: o.rola ?? (o.sedzia ? "sedzia" : undefined) }); } catch { /* model bez szkieletu */ } // P21: koszulka, tejpy, opaska na włosy, getry nad kolano (kreator)
+      ustawLod(md.g, o.lod ?? 0); // 2.1.20: poziom szczegółu po złożeniu (twarz, karty włosów, bielizna, sprzęt należą do poziomu 0)
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }

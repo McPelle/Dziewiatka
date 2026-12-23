@@ -15,6 +15,7 @@ import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3
 import { dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import { ustawPreferencjeStrojuTrenera } from "../../engine/generatorUbioru/lawka";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { ustawLod } from "../three/pilkarzModel";
 import { rozluznijRece } from "./poza360";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { drugaOpaska3D, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy, type OpcjeStroju3D } from "../three/wzorStroju";
@@ -246,6 +247,7 @@ export class Widok360 {
       else post = stworzPostac({ ...w, bezTwarzy: sam, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
         projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
     } catch { this.onGotowy?.(false); return false; }
+    { const lq = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lod") : null; if (lq && post.g) ustawLod(post.g, (+lq as 0 | 1 | 2)); } // 2.1.20 (sesja 5): podgląd poziomów LOD (zrzuty360 &lod=)
     if (k.cywil) {
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); dodajCzapkeISzalik(post, ubCywila(k.cywil)); } catch { /* postać proceduralna */ }
       return this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0);

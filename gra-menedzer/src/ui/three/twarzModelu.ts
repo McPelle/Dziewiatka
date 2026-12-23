@@ -343,7 +343,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     else { mm.color.copy(skoraKol); matSkory = mm; }
   }
   // pozostałe części w materiale skóry (dłonie, przedramiona, nogi przy opuszczonych getrach) — ta sama karnacja
-  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m === skoraM) return; const c = czesc(m); if (c === "Dlonie" || c === "Przedramie") { const mm = m.material as THREE.MeshStandardMaterial; if (mm.map && "color" in mm) mm.color.copy(skoraKol); } });
+  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m === skoraM) return; const c = czesc(m); if (c === "Dlonie" || c === "Przedramie" || c === "SkoraLod") { const mm = m.material as THREE.MeshStandardMaterial; if (mm.map && "color" in mm) mm.color.copy(skoraKol); } });
   // tatuaże (dane realnych osób: ParametryTwarzy.tatuaze) — generowane wzory na skórze przedramion (tatuaze3d.ts; bez nowych atrybutów — iOS)
   if ((p.tatuaze ?? 0) > 0) root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || czesc(m) !== "Przedramie") return;
@@ -370,8 +370,8 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
   // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce
   root.getObjectByName("wlosyKarty")?.removeFromParent(); // ponowne ustawienie twarzy tego modelu — bez podwójnej fryzury
-  const lodPostaci = ((skoraM?.geometry.userData.lod as number | undefined) ?? 0); // 2.1.20: plan daleki (LOD 2) — sama czapka włosów, bez kart
-  const kartyW = !foto && lodPostaci < 2 ? siatkaWlosowModelu(p, kolorWlosow3D(p)) : null;
+  const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p)) : null;
+  kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy); // 2.1.20: poziomy LOD 1/2 — linia włosów i oczy osoby w kolorach wierzchołków
   if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) nowe.push(kartyW.material as THREE.Material);
   if (p.okulary > 0 && !foto) {
     const glowa = root.getObjectByName("head");
@@ -435,6 +435,41 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     ustawMowe(w) { mowa = w; },
     zwolnij() { glowna.onBeforeRender = stary; kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
   };
+}
+
+/** Linia włosów (elewacja w funkcji azymutu) — lustro GLSL liniaT (twarzKolor). */
+function liniaWlosowJS(az: number, p: ParametryTwarzy): number {
+  const a = (az * 180) / Math.PI, L = (x: number, y: number, t: number) => x + (y - x) * t; let h: number;
+  if (a < 25) h = L(29, 28, a / 25); else if (a < 45) h = L(28, 23, (a - 25) / 20); else if (a < 58) h = L(23, 12, (a - 45) / 13);
+  else if (a < 66) h = L(12, -8, (a - 58) / 8); else if (a < 72) h = L(-8, -26, (a - 66) / 6); else if (a < 110) h = L(-26, -24, (a - 72) / 38);
+  else if (a < 150) h = L(-24, -40, (a - 110) / 40); else h = L(-40, -46, (a - 150) / 30);
+  const t = Math.min(1, Math.max(0, (a - 40) / 35)), przod = 1 - t * t * (3 - 2 * t);
+  return (h * Math.PI) / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((a - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
+}
+/** 2.1.20 (sesja 5): poziomy LOD 1/2 (scalony strój — atrybut _czesc): czapka włosów wg linii włosów osoby (zakola, łysina, uszy —
+ *  jak farba w shaderze twarzy, w wierzchołkach) i oczy (tęczówka z DNA, białko) — bez przeskoku koloru głowy przy zmianie poziomu. */
+function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {
+  const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
+    const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
+    for (let i = 0; i < P.count; i++) {
+      const n = Math.round(nr.getX(i)); if (n !== 9 && n !== 10) continue;
+      const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S;
+      if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.8); } // z daleka oko to ciemniejsza plamka (tęczówka + cień powiek), nie białe „ślepia”
+      else {
+        const qy = y - 0.012, qz = z + 0.072, r = Math.hypot(x, qy, qz), el = Math.asin(Math.max(-1, Math.min(1, qy / r))), az = Math.abs(Math.atan2(x, qz));
+        let w = lysy ? 0 : ss(-0.012, 0.012, el - liniaWlosowJS(az, p) + 0.04);
+        w *= ss(1.0, 1.35, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z + 0.08) / 0.031));
+        if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); w *= ss(p.lysina - 0.1, p.lysina + 0.08, d); }
+        w *= ss(-0.11, -0.085, y);
+        c.copy(kS).multiplyScalar(1.15).lerp(kW, w);
+      }
+      K.setXYZ(i, c.r, c.g, c.b);
+    }
+    K.needsUpdate = true;
+  });
 }
 
 /** 2.1.20 (E2): barwa tęczówki 3D — kolor oczu z portretu (paleta) z odcieniem i jasnością osoby (±) i siłą cieplejszego

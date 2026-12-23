@@ -62,6 +62,9 @@ const SCEN = [
   { id: "twarz4k_z2", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=2", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5], ["ucho", 1.45, [0.06, 1.74, 0.03], 7]] },
   { id: "twarz4k_z3", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=3", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5], ["ucho", 1.45, [0.06, 1.74, 0.03], 7]] },
   { id: "twarz4k_z4", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=4", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5], ["ucho", 1.45, [0.06, 1.74, 0.03], 7]] },
+  { id: "lod0", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&lod=0", kadry: [["caly", 0.5, [0, 0.95, 0], 1.3], ["twarz", 0.4, [0, 1.65, 0.03], 3], ["tv", 0.5, [0, 0.95, 0], 0.3]] },
+  { id: "lod1", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&lod=1", kadry: [["caly", 0.5, [0, 0.95, 0], 1.3], ["twarz", 0.4, [0, 1.65, 0.03], 3], ["tv", 0.5, [0, 0.95, 0], 0.3]] },
+  { id: "lod2", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&lod=2", kadry: [["caly", 0.5, [0, 0.95, 0], 1.3], ["twarz", 0.4, [0, 1.65, 0.03], 3], ["tv", 0.5, [0, 0.95, 0], 0.3]] },
   { id: "twarz4k_ciemna", q: "baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=V&sk=6", kadry: [["twarz", 0, [0, 1.74, 0.06], 5], ["twarz34", 0.6, [0, 1.74, 0.06], 5]] },
   { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −8°"] },
   // zgłoszenie: Wikęd Luzino (Betclic 3. Liga), komplet wyjazdowy — śliniak Betclic między producentem a herbem, ucięty napis na rękawie

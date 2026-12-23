@@ -3198,19 +3198,17 @@ async function sekcja2120Oczy4k() {
   ok(zakres && kol.size >= 150 && JSON.stringify(tk(5)) === JSON.stringify(tk(5)), `tęczówka 3D z DNA (kolor portretu + odcień, jasność, pierścień przy źrenicy): ${kol.size} różnych u 200 osób, deterministycznie`);
 }
 async function sekcja2120Lod() {
-  console.log("\n167. Łatka 2.1.20 (postać 4K) — poziomy szczegółu dla słabych urządzeń (SE2/XR, Mali-G52): LOD 1 ~6 tys., LOD 2 ~3 tys. trójkątów, bez drobnych części w dali");
+  console.log("\n167. Łatka 2.1.20 (postać 4K) — poziomy szczegółu dla słabych urządzeń (SE2/XR, Mali-G52): LOD 1 ~6 tys., LOD 2 ~3 tys. trójkątów, po 2 siatki (wywołania rysowania), przełączanie w locie");
   const glb = (await import("../../src/ui/three/modelPilkarza")).PILKARZ_GLB;
-  const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + L).toString("utf8")) as { meshes: { primitives: { material: number; indices: number; attributes: Record<string, number>; extras?: { lod?: number } }[] }[]; materials: { name: string }[]; accessors: { count: number }[] };
-  const prs = J.meshes.flatMap((m) => m.primitives), tr = (lod: number) => prs.filter((p) => (p.extras?.lod ?? 0) === lod).reduce((s, p) => s + J.accessors[p.indices].count / 3, 0);
-  const czesci = (lod: number) => new Set(prs.filter((p) => (p.extras?.lod ?? 0) === lod).map((p) => J.materials[p.material].name));
+  const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + L).toString("utf8")) as { meshes: { primitives: { material: number; indices: number; attributes: Record<string, number>; targets?: unknown[]; extras?: { lod?: number; scalone?: string } }[] }[]; materials: { name: string }[]; accessors: { count: number }[] };
+  const prs = J.meshes.flatMap((m) => m.primitives), na = (lod: number) => prs.filter((p) => (p.extras?.lod ?? 0) === lod), tr = (lod: number) => na(lod).reduce((s, p) => s + J.accessors[p.indices].count / 3, 0);
   const t0 = tr(0), t1 = tr(1), t2 = tr(2);
   ok(t1 > 3000 && t1 <= 6500 && t2 > 1500 && t2 <= 3200, `trójkąty postaci: LOD 0 ${t0}, LOD 1 ${t1} (≤ 6500), LOD 2 ${t2} (≤ 3200)`);
-  const c2 = czesci(2);
-  ok(["Rzesy", "Rogowka", "Sznurowki", "KolnierzButa"].every((n) => !c2.has(n)) && ["Skora", "Koszulka", "Spodenki", "Getry", "Skarpety", "Buty", "Wlosy", "Oczy"].every((n) => c2.has(n)), `LOD 2: ${c2.size} części (bez rzęs, rogówki, sznurówek, kołnierza korka — w dali niewidoczne; oczy uproszczone — bez pustych oczodołów)`);
-  ok(prs.filter((p) => p.extras?.lod).every((p) => { const z = prs.find((q) => !q.extras?.lod && q.material === p.material); return !!z && z.attributes.POSITION === p.attributes.POSITION; }), "LOD współdzieli wierzchołki, morfy i wagi z pełną siatką (tylko nowe indeksy — pamięć, ta sama sylwetka z DNA)");
-  const pm = czytaj("src/ui/three/pilkarzModel.ts"), tw = czytaj("src/ui/three/twarzModelu.ts"), kk = czytaj("src/ui/three/korki3d.ts");
-  ok(/lod\?: 0 \| 1 \| 2/.test(pm) && /geometry\.userData\.lod \?\? 0\) !== poziom/.test(pm) && /poziom === 0\) dodajKolnierzSzyi/.test(pm) && /lodPostaci < 2/.test(tw) && /userData\.lod \?\? 0\) !== 0\) return/.test(kk) && /lod\?: 0 \| 1 \| 2/.test(czytaj("src/ui/three/zawodnik3d.ts")),
-    "stworzPostac/stworzModel({ lod }): klon z jednym poziomem; z bliska podeszwa z kołkami i kołnierz 3D, w dali bez kart włosów");
+  ok([1, 2].every((l) => na(l).length === 2 && na(l).every((p) => p.attributes._CZESC != null && (p.targets?.length ?? 0) > 0 && p.attributes.JOINTS_0 != null)), "LOD 1 i 2: po 2 scalone siatki (skóra z teksturą + strój/włosy/oczy w kolorach wierzchołków), z wagami kości i morfami budowy/tożsamości");
+  const pm = czytaj("src/ui/three/pilkarzModel.ts"), tw = czytaj("src/ui/three/twarzModelu.ts"), z3 = czytaj("src/ui/three/zawodnik3d.ts");
+  ok(/export function ustawLod\(g: THREE\.Object3D, n: 0 \| 1 \| 2\)/.test(pm) && /widocznyL0/.test(pm) && /ustawLod\(md\.g, o\.lod \?\? 0\)/.test(z3) && /lod\?: 0 \| 1 \| 2/.test(z3),
+    "ustawLod(g, n): przełączanie poziomu w locie (bez klonu), widoczność części pełnej postaci zapamiętywana; stworzPostac({ lod })");
+  ok(/ściągacz kołnierza/.test(pm) && /lamówka rękawa/.test(pm) && /function kolorujLod/.test(tw) && /WlosyKarty/.test(pm), "bez przeskoku przy zmianie poziomu: kołnierz, lamówka rękawa, wzór koszulki, linia włosów i oczy osoby w kolorach wierzchołków; karty długich włosów także na LOD 1");
 }
 async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
