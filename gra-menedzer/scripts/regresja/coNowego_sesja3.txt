@@ -125,3 +125,4 @@ Komentarz meczu nie powtarza już tych samych zdań — każda akcja, słupek i 
 Komentator w widoku 2D mówi tym samym, własnym głosem co w 3D; nazwy klubów ze skrótem odmieniają się poprawnie („dla MKS Gromu Michałowice”).
 Mecz 3D w hali i na plaży ma belkę telewizyjną ligi: wynik, czas, faule i time-out jak w transmisji.
 Bramkarz w hali i na plaży może grać w długich spodniach, rękawicach i ochraniaczach kolan — tak jak pozwalają przepisy FIFA.
+Halówka i plażówka: można zmienić drużynę w otwartym oknie, a agent negocjuje zwrot kosztów i bierze swoją część.

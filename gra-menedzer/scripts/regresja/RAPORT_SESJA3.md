@@ -1007,3 +1007,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Przepisy pozwalają, nie nakazują — czy bramkarz rzeczywiście ubiera rękawice/spodnie, wybiera model postaci (sesja 5).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Przejścia między drużynami hali i plaży oraz agent przy ofercie — poziom podstawowy wspólnym kodem 11 × 11 (2.1.20, KONTROLA 132)
+- **Zrobione:** OfertaFP.agent/prowizja/przejscie (pola opcjonalne); agentOferty (bez losowań); ofertyDnia — oferty przejścia dla dyscypliny głównej, AI przechodzi wyżej albo za lepszy zwrot; przyjmijOferteFP → przejdz (zakonczUdzial + dolacz, tylko w otwartym oknie); panel: agent, wynagrodzenie, przejście. Test w sekcji 100 w obu trybach.
+- **Źródło:** FE art. 9.3; PZPN II/25 art. 10 ust. 5–7; II/29 art. 5 ust. 5; VII/104 art. 4; regulamin agentów PZPN (agenciFifa).
+- **Model gry:** decyzja AI o przejściu; zwrot kosztów jako podstawa wynagrodzenia agenta; liczba meczów sezonu = liczba terminów ligi.
+- **Ryzyka:** Losowania ofert bez zmian (losFP z ziarna osoby i dnia); nowe oferty przejścia pojawiają się tylko u osób z dyscypliną główną.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

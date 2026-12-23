@@ -4291,6 +4291,23 @@ async function sekcja100HalaSesja3() {
         sg.push(`${przed}|${po.moze}`);
       }
       ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
+    // 2.1.20 (poziom podstawowy): przejścia między drużynami hali w otwartym oknie (H33) i agent przy ofercie (wspólny profilAgenta + limity agenciFifa)
+    { const DZ = await import("../../src/engine/futsalPlaza/dzien"); const wy: string[] = [];
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-10", dzien: 0 };
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && x.wiek <= 30); z.klubId = null; FP.przejdzDoDyscypliny(s, z.id, "futsal");
+        const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const o: any = FS.osobaFP(s, z.id);
+        const of = (id: string, i: number) => ({ id, dysc: "futsal", druzyna: E.druzyny[i].nazwa, miasto: E.druzyny[i].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 });
+        o.oferty = [of("a", 2)]; FP.przyjmijOferteFP(s, z.id, "a"); o.oferty = [of("b", 3)]; const tb = FP.przyjmijOferteFP(s, z.id, "b");
+        const okP = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && o.historia[0]?.druzyna === E.druzyny[2].nazwa;
+        s.okres = { start: "2026-10-05", dzien: 0 }; o.oferty = [of("c", 4)]; const tc = FP.przyjmijOferteFP(s, z.id, "c");
+        const okZ = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && /otwartym oknie/.test(tc);
+        z.agent = "Jan Agentowski 7"; s.okres = { start: "2026-08-12", dzien: 0 }; const oa = DZ.nowaOfertaFP(s, z, "futsal", false);
+        const z17 = { ...z, wiek: 17, kontraktTyp: undefined }; const ob = DZ.nowaOfertaFP(s, z17, "futsal", false);
+        const okA = oa.agent === z.agent && (oa.prowizja ?? 0) > 0 && (oa.prowizja ?? 0) <= oa.zwrot * 40 * 0.05 + 10 && ob.prowizja === 0;
+        ok(okP && okZ && okA, `${tryb}: przejście do innej drużyny futsalu w oknie (${tb.slice(0, 40)}…), poza oknem odmowa; agent negocjuje zwrot ${oa.zwrot} zł, wynagrodzenie ${oa.prowizja} zł (≤ 5%), małoletni bez umowy zawodowej — 0 zł`);
+        wy.push(`${okP}|${okZ}|${okA}|${oa.agent}`); } // światy menedżera i kreatora zawodnika mają inne osoby — porównanie reguł, nie kwot
+      ok(wy[0] === wy[1], `przejścia i agent hali — to samo w obu światach (${wy.join(" / ")})`); }
     // H38: licencje trenerskie UEFA Futsal C → B → A (UEFA Coaching Convention 2025)
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-01", dzien: 0 };
       const k = "menedzer"; s.licznikDni = 0; const nB = FP.zapiszNaKurs(s, k, "UEFA Futsal B"); const nC = FP.zapiszNaKurs(s, k, "UEFA Futsal C");

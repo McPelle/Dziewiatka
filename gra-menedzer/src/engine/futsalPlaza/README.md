@@ -627,6 +627,8 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - `budzet.budzetDruzyny`: przychody od sponsorów i producenta strojów są teraz pozycjami z umów drużyny (`umowyDruzynyFP` — wspólny `umowyKlubu`), z nazwą firmy i typem umowy. Kwoty idą z widełek generatora sponsorów 11 × 11 (`generatorSponsorow.widelki`) dla szczebla finansowego drużyny. Dotacja miasta, bilety, nagrody i koszty bez zmian; strumień losowań budżetu bez zmian.
 - Przykład (Futsal Ekstraklasa): sponsor główny ok. 165 tys. zł, rękaw 46 tys., plecy 31 tys., bandy, napoje, medialny, producent strojów.
 
+### Przejścia i agenci (2.1.20, poziom podstawowy)\n- Zawodnik z dyscypliną główną (bez klubu 11-osobowego) może przejść do innej drużyny tej samej dyscypliny — tylko w otwartym oknie uprawnień (H33: FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem). Łączący grę z piłką 11-osobową: w sezonie najwyżej jeden klub drugiej dyscypliny (uchwała PZPN VII/104 art. 4 — bez zmian).\n- AI przechodzi do wyższej ligi albo za zwrot ≥ 125% obecnego (MODEL).\n- Agent zawodnika (wspólny `profilAgenta` 11 × 11) negocjuje zwrot wg charakteru (`chciwosc`), wynagrodzenie wg stawki profilu w limitach regulaminu agentów PZPN (`rozliczenieAgenta`: 5% / 3%, małoletni bez umowy zawodowej — 0 zł); podstawa — zwroty za mecze sezonu (MODEL: zwrot kosztów jako wynagrodzenie klienta).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

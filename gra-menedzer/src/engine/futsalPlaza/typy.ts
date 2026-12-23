@@ -5,7 +5,9 @@ export type Klauzula = "dozwolone" | "zaZgoda" | "zakaz";
 export type StatusZgody = "niepotrzebna" | "wniosek" | "udzielona" | "odmowa" | "cofnieta" | "wygasla";
 
 export interface Zgoda { dysc: Dyscyplina; status: StatusZgody; d: number; klubId: string; sezon: number; doDnia?: number /* cofnięcie: utrata prawa gry po 7 dniach */; powod?: string }
-export interface OfertaFP { id: string; dysc: Dyscyplina; druzyna: string; miasto: string; ligaKod: string; ligaNazwa: string; poziom: number; zwrot: number /* zł za mecz (zwrot kosztów) */; d: number; wlasnaSekcja?: boolean }
+export interface OfertaFP { id: string; dysc: Dyscyplina; druzyna: string; miasto: string; ligaKod: string; ligaNazwa: string; poziom: number; zwrot: number /* zł za mecz (zwrot kosztów) */; d: number; wlasnaSekcja?: boolean;
+  /** 2.1.20: agent zawodnika negocjował zwrot (wspólny profilAgenta 11 × 11) i jego wynagrodzenie za sezon (zł; limity regulaminu agentów PZPN — agenciFifa) */ agent?: string; prowizja?: number;
+  /** 2.1.20: przejście z obecnej drużyny tej dyscypliny (zawodnik z dyscypliną główną, bez klubu 11-osobowego) — tylko w otwartym oknie */ przejscie?: string }
 export interface UdzialFP {
   dysc: Dyscyplina; druzyna: string; ligaKey: string; ligaNazwa: string; sezon: number; od: number; do?: number;
   mecze: number; gole: number; asysty: number; zolte: number; czerwone: number; minuty: number; oceny: number; opuszczone: number; zwrot: number; zarobek: number; mvp: number; pauza?: number; miejsce?: number;

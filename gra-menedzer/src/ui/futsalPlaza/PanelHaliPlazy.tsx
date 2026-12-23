@@ -171,7 +171,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         {oferty.length ? oferty.map((o) => (
           <View key={o.id} style={{ marginTop: 6 }}>
             <Text style={st.tekst}>{o.druzyna} ({o.miasto}) · {o.ligaNazwa}{o.wlasnaSekcja ? " · sekcja Twojego klubu" : ""}</Text>
-            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz</Text>
+            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz{o.przejscie ? ` · przejście z drużyny ${o.przejscie} (tylko w otwartym oknie)` : ""}</Text>
+            {o.agent ? <Text style={st.maly}>🕴 Negocjował agent {o.agent}{o.prowizja ? ` · wynagrodzenie agenta ${zl(o.prowizja)} za sezon` : " · bez wynagrodzenia agenta"}</Text> : null}
             {gracz ? <View style={{ flexDirection: "row", gap: 8 }}><Przycisk t="Przyjmij" na={() => akcja(przyjmijOferteFP(s, zid, o.id))} /><Przycisk t="Odrzuć" na={() => akcja(odrzucOferteFP(s, zid, o.id))} /></View> : null}
           </View>
         )) : <PustyStan maly ikona={d === "futsal" ? "🏟" : "🏖"} tytul="Brak propozycji" podpowiedz={d === "futsal" ? "Drużyny halowe szukają zawodników w sierpniu i wrześniu, letnie turnieje — w czerwcu." : "Drużyny plażowe szukają zawodników od kwietnia do lipca."} />}
