@@ -424,3 +424,15 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Pomiar (grający 90 min, bez schłodzenia):** różnica −0,24…+0,17 pkt na 9 szczeblach (było ~3). Okrzyki trenera na żywo
   i przerwy na schłodzenie w upale — świadomie poza wspólną ścieżką (zdarzenia meczu na żywo). Parytet 233; 10, 16–20, 92,
   129, 135, 139 zielone.
+
+## (3) Audyt danych rzeczywistych (4 ścieżki, ~560 klubów + E2E 4 karier)
+
+* **Czysto:** bramkarz w XI — 1 w każdym meczu; sztab — 0 ogólnikowych nazwisk; prawdziwe kluby — 100% z oryginalnym herbem;
+  E2E — 0 tekstów `undefined/NaN/[object Object]/null zł` (dodane „0 z 0”). Jednoczłonowe nazwiska (Josema, Luquinhas) — prawdziwe.
+* **Naprawione:** (1) kadry AI 18 przy ławce 9 (III liga, część IV ligi) → minimum = pełny protokół szczebla
+  (`zmiany.ts: zmianySzczebla / kadraProtokolu`; uzupełnianie AI, `brakiKadry`, próg sprzedaży AI i ofert dla gracza);
+  (2) mecze tła modelem na żywo dostawały przepisy zmian SZCZEBLA GRACZA (np. Ekstraklasa z ławką 7 i zmianami powrotnymi,
+  gdy gracz w klasie A) → przepisy szczebla gospodarza (mecze z udziałem gracza bez zmian). Parytet 234; 10, 16–20, 22, 135,
+  139, 233 zielone.
+* **Znalezione u innych:** drużyny rezerw („II”) poniżej protokołu (14–18/18–20) — uzupełnia je `rezerwyKlubu` (poza moim
+  obszarem).

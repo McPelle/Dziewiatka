@@ -12,7 +12,7 @@ import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatek
 import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
 import { przerwaNaSchlodzenie } from "./generatorUbioru";
 import { tylkoKapitanObowiazuje, minutaPozaBoiskiem, MINUTA_POZA_BOISKIEM, SEKUNDY_ODLICZANIA, skutekOdliczania, varMozePrzejrzec, type Wznowienie } from "./przepisyGry2026";
-import { dogrywkaZmian, lawkaZDodatkowymi, rezerwowiPzpn, rocznikDodatkowejLawki } from "./zmiany";
+import { dogrywkaZmian, lawkaZDodatkowymi, rezerwowiPzpn, rocznikDodatkowejLawki, zmianySzczebla } from "./zmiany";
 import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
@@ -73,18 +73,14 @@ export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boo
 export function decydujeGracz(s: StanGry, klubId: string): boolean {
   return klubId === s.mojKlub && !s.karieraZawodnika;
 }
-export function zasadyZmian(s: StanGry): ZasadyZmian {
+export function zasadyZmian(s: StanGry, poziom?: number): ZasadyZmian {
   const uefa = zasadyZmianUefa(s); if (uefa) return uefa; // mecz LM/LE/LK na żywo: 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin UEFA)
-  const k = s.kluby[s.mojKlub]; const p = k.poziom;
-  const nazwa = s.ligi[p - 1]?.nazwa ?? "";
+  const p = poziom ?? s.kluby[s.mojKlub].poziom; // 2.1.22: mecz bez udziału gracza (tło) — przepisy szczebla gospodarza
+  const zs = zmianySzczebla(s, p); // 2.1.22: jedna reguła szczebla (zmiany.ts) — także minimum kadr AI
   if (p <= 4) return { limit: 5, okna: 3, powrotne: false, lawka: rezerwowiPzpn(p), opis: `5 zmian w maks. 3 przerwach w grze (przerwa między połowami się nie liczy) — przepisy PZPN${p <= 1 ? `; ławka 9 + do 3 młodzieżowców (rocznik ${rocznikDodatkowejLawki(s.sezon)} i młodsi)` : ""}` };
-  const sc = s.sciezka ?? "";
-  const zpn = zpnSciezki(sc);
-  const kl = szczebelRegionalny(nazwa, p);
-  const limit = zpn.zmiany[kl];
-  const nz = zpn.mian;
-  if (limit >= 99) return { limit: 99, okna: null, powrotne: true, lawka: 7, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
-  return { limit, okna: null, powrotne: false, lawka: Math.min(Math.max(7, limit), 9), opis: `${nz}: ${limit} zmian w meczu` };
+  const nz = zs.zpn ?? "";
+  if (zs.powrotne) return { limit: 99, okna: null, powrotne: true, lawka: zs.lawka, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
+  return { limit: zs.limit, okna: null, powrotne: false, lawka: zs.lawka, opis: `${nz}: ${zs.limit} zmian w meczu` };
 }
 
 export interface ZespolLive { klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
@@ -230,7 +226,7 @@ export interface OpcjeStartu {
   moja?: "dom" | "gosc"; zasady?: ZasadyZmian;
 }
 export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
-  const zas = opc?.zasady ?? zasadyZmian(s);
+  const zas = opc?.zasady ?? (domId === s.mojKlub || goscId === s.mojKlub ? zasadyZmian(s) : zasadyZmian(s, s.kluby[domId]?.poziom)); // 2.1.22: mecz tła innej ligi — jej przepisy, nie szczebla gracza
   const zesp = (id: string, rywal: string): ZespolLive => {
     const moj = id === s.mojKlub;
     const zad = id === domId ? opc?.dom : opc?.gosc;

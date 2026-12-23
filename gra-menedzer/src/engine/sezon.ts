@@ -1,4 +1,5 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { kadraProtokolu } from "./zmiany"; // 2.1.22: minimum kadry AI = pełny protokół
 import { zapiszPrzelozenie } from "./przelozeniaMeczow"; // P95
 import { kosztZapisowKolejki, migawkaZapisow, rozliczZapisySezonu } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
@@ -3483,7 +3484,8 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
 export const MIN_KADRA_AI = 16;
 function uzupelnijKadreAI(s: StanGry, k: Klub) {
   const brakBR = () => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < 2;
-  for (let i = 0; i < 6 && (k.zawodnicy.length < MIN_KADRA_AI || brakBR()); i++) {
+  const min = Math.max(MIN_KADRA_AI, kadraProtokolu(s, k.poziom)); // 2.1.22: pełny protokół szczebla (11 + rezerwowi z przepisu)
+  for (let i = 0; i < 6 && (k.zawodnicy.length < min || brakBR()); i++) {
     const poz: import("./types").Pozycja = brakBR() ? "BR" : wybierz(KADRA);
     const idx = indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
     if (idx >= 0) {
@@ -3507,7 +3509,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     const kupcy = kluby.filter((k) => oknoKlubu(s, k) && k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
-    const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > 16);
+    const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > Math.max(16, kadraProtokolu(s, k.poziom))); // 2.1.22: sprzedający zostaje z pełnym protokołem
     if (!sprz.length) continue;
     // Regionalny rynek + „chodzony transfer": kupiec sięga po zawodnika z pobliskiego klubu, a jeszcze chętniej
     // z klubu zaprzyjaźnionego / z tego samego obozu patrona (sieć kontaktów działaczy i trenerów).
@@ -4380,7 +4382,7 @@ export function oplataWypozyczenia(s: StanGry, z: Zawodnik): number {
 export function rynekWypozyczen(s: StanGry): Zawodnik[] {
   const moj = s.kluby[s.mojKlub];
   return Object.values(s.kluby)
-    .filter((k) => k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.zawodnicy.length > 16)
+    .filter((k) => k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.zawodnicy.length > Math.max(16, kadraProtokolu(s, k.poziom)))
     .flatMap((k) => k.zawodnicy.map((id) => s.zawodnicy[id]))
     .filter((z) => !z.macierzysty && (z.wiek <= 23 || z.umiej < silaKlubu(s, z.klubId!) - 3))
     .sort((a, b) => b.potencjal - a.potencjal)

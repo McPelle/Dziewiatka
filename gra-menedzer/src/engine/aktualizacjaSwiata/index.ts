@@ -16,6 +16,7 @@ import { liczySieDoLimituUE, limitSpozaUE } from "../mecz";
 import { porzadkujKadreAI } from "../kadryLimity/ai";
 import { przepisyKadry } from "../kadryLimity/przepisy";
 import { zapiszTransfer } from "../rejestrTransferow";
+import { kadraProtokolu } from "../zmiany"; // 2.1.22
 import { zespolyKlubu } from "../rezerwy";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
@@ -30,7 +31,9 @@ export const oknoKtoregokolwiek = (s: StanGry): boolean => !!oknoSzczebla(s, 99)
 
 const bramkarze = (s: StanGry, k: Klub) => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length;
 /** Klub bez dwóch bramkarzy albo poniżej minimum kadry. */
-export const brakiKadry = (s: StanGry, k: Klub): boolean => k.zawodnicy.length < MIN_KADRY || bramkarze(s, k) < 2;
+// 2.1.22: minimum = co najmniej pełny protokół szczebla (11 + rezerwowi z przepisu PZPN/ZPN — zmiany.ts: kadraProtokolu);
+// dotąd stałe 16 — kluby III ligi (ławka 9) miały 18 zawodników i ławkę 7 (audyt danych rzeczywistych, sesja 2)
+export const brakiKadry = (s: StanGry, k: Klub): boolean => k.zawodnicy.length < Math.max(MIN_KADRY, kadraProtokolu(s, k.poziom)) || bramkarze(s, k) < 2;
 
 /** Ilu młodzieżowców klub powinien mieć w kadrze: wymóg szczebla + 1 zapasowy (0, gdy wymogu nie ma). */
 export function potrzebaMlodziezowcow(s: StanGry, k: Klub): number {

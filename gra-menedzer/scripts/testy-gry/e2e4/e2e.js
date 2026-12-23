@@ -15,7 +15,7 @@ const uwagi = [];
     const obejdz = async (etykieta) => {
       for (const z of zakladki) {
         try { await W.nakladki(T); const l = p.getByText(z, { exact: true }).last(); await l.click({ timeout: 6000 }); await p.waitForTimeout(900); await W.nakladki(T); await zrzut(`${tryb} ${etykieta} ${z}`);
-          const t = await teksty(); if (t.some((x) => /undefined|NaN|\[object Object\]|null zł|Infinity/.test(x))) uwagi.push(`${etykieta}/${z}: tekst z undefined/NaN: ${t.filter((x) => /undefined|NaN|\[object Object\]|null zł|Infinity/.test(x)).slice(0, 3).join(' ¦ ')}`);
+          const t = await teksty(); if (t.some((x) => /undefined|NaN|\[object Object\]|null zł|Infinity|\b0 z 0\b/.test(x))) uwagi.push(`${etykieta}/${z}: tekst z undefined/NaN: ${t.filter((x) => /undefined|NaN|\[object Object\]|null zł|Infinity/.test(x)).slice(0, 3).join(' ¦ ')}`);
         } catch (e) { uwagi.push(`${etykieta}/${z}: nie da się otworzyć (${e.message.split('\n')[0].slice(0, 120)})`); }
       }
     };
