@@ -43,8 +43,10 @@ export function noweCialo(id: string, sd: Strona, bramkarz: boolean, pr: ProfilC
 /** Jeden krok ruchu: sterowanie „dojdź do celu” z hamowaniem przed celem, limit przyspieszenia wzdłużnego i bocznego. */
 export function krokCiala(c: Cialo, dt: number) {
   if (c.blok > 0) { c.blok -= dt; c.v[0] *= 1 - 3 * dt; c.v[1] *= 1 - 3 * dt; }
-  const sila = 1 - 0.22 * c.zmecz;
-  const vMax = c.vMax * sila, aMax = c.aMax * sila;
+  // zmęczenie (MODEL, kalibracja laboratorium do spadku sprintów w ostatnim kwadransie −15…−25%, Bradley i in. 2009, J Sports Sci
+  // 27: 159–168): prędkość maks. maleje łagodnie, zdolność przyspieszenia (wejście w sprint) — wyraźniej
+  const sila = 1 - 0.25 * c.zmecz;
+  const vMax = c.vMax * sila, aMax = c.aMax * (1 - 0.7 * c.zmecz);
   const dx = c.cel[0] - c.p[0], dz = c.cel[1] - c.p[1], d = Math.sqrt(dx * dx + dz * dz);
   // prędkość docelowa: nie większa niż ta, z której można zahamować przed celem
   let vc = 0;
@@ -76,7 +78,7 @@ export function krokCiala(c: Cialo, dt: number) {
   // wyskok
   if (c.y > 0 || c.vy > 0) { c.vy -= 9.81 * dt; c.y += c.vy * dt; if (c.y <= 0) { c.y = 0; c.vy = 0; } }
   // zmęczenie: rośnie z wysiłkiem (MODEL; skala meczu — pełne 90 min biegu ~0,6)
-  c.zmecz = kl(c.zmecz + dt * (s2 > 5 ? 0.00022 : s2 > 2.5 ? 0.00006 : -0.00004), 0, 1);
+  c.zmecz = kl(c.zmecz + dt * (s2 > 6.5 ? 0.0009 : s2 > 5 ? 0.0004 : s2 > 2.5 ? 0.0001 : -0.00002), 0, 1);
 }
 
 export function obrocKu(c: Cialo, x: number, z: number, k: number) {
