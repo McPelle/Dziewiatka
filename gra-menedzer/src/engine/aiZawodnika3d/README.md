@@ -68,6 +68,19 @@ Zasada tempa:
 
 **Luka:** sprinty w przejściach (po odbiorze i po stracie) czekają na `posiadanieOd` w migawce rdzenia sesji 4. Bez tego pola sprint przy długim powrocie daje dystans powyżej 33 m (górna granica 0,95 vMax). Rozkład na pozycje (boczni i skrzydłowi biegają więcej) czeka na dane per pozycja.
 
+## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
+
+| Miara | Gra (AI sesji 6) | Zamiar API taktyki | Dane |
+|---|---|---|---|
+| długość × szerokość w posiadaniu | 38,1 × 50,8 m | 38 × 52 m (szerokość „normalna”) | PLOS ONE: ~38 × 43 m (mecze z czołowymi rywalami); szerokość zależna od instrukcji — luka |
+| długość × szerokość w obronie | 34,0 × 40,9 m | 32 × 40 m | MODEL (luka w danych) |
+| linia obrony w obronie, piłka w środkowej tercji | 35,0 m od własnej bramki | 38 m, ≤ 12 m za piłką | średni blok ~35–45 m (the-footballanalyst.com, „Defensive Line Height”, nierecenzowane) |
+| piłka przed linią obrony (cała faza obrony) | 12,6 m | 12 m | MODEL |
+| podania bramkarza ≥ 32 m | 34% | — (decyduje rdzeń sesji 4) | Opta Analyst: 47,0% w Premier League 2024/25 (próg Opta 32 m; 46,6% w 2023/24) |
+
+Kształt mieści się w danych i w zamiarze API. Rozegranie bramkarza nie należy do AI sesji 6: rdzeń pomija intencje zawodnika
+z piłką (`aiZewnetrzne` w odgrywaczu: `i.id === this.przy`), więc kto i jak daleko podaje, wybiera reżyser rdzenia — zgłoszone sesji 4.
+
 ## Futsal i piłka plażowa (`hala.ts`)
 
 Mechanizm decyzji jest ten sam (`decyzjeTicku`). Zmieniają się trzy rzeczy, wszystkie z przepisów albo z modelu:

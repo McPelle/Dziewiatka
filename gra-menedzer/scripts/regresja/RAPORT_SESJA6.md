@@ -245,6 +245,16 @@ Adapter dla rdzenia sesji 4: `aiSedziowDlaRdzenia`, `kontekstMinuty` (VAR, korzy
 * **Składy klubów AI** — rdzeń oceny asystenta (`skladKlubuAI`): 0,88 ms na klub, 149/149 wg przepisów, siła jak dawniej (0,28%); strażnik 187.
   Pełny plan asystenta dla rywala gracza — nie zrobiony (uzasadnienie w README generatorTaktyki).
 
+## Kształt drużyny, linia spalonego, rozegranie bramkarza (kolejka głównej sesji)
+
+Pomiar `scripts/mecz3d-ai/ksztalt.ts` na odgrywaczu sesji 4, 4 mecze, 43 s:
+- posiadanie 38,1 × 50,8 m (PLOS ONE: 38 m długości);
+- obrona 34,0 × 40,9 m;
+- linia obrony przy piłce w środkowej tercji 35,0 m (średni blok 35–45 m);
+- piłka 12,6 m przed linią.
+
+Wszystko mieści się w danych, więc bez zmian w kodzie gry. Bramkarz zagrywa 34% podań na ≥ 32 m, a Opta podaje 47,0% (PL 2024/25). Decyduje o tym rdzeń sesji 4, bo intencje nosiciela piłki są pomijane. Zgłoszone, bez własnego wariantu. Szczegóły: README aiZawodnika3d.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
