@@ -12,6 +12,22 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.22 (sesja 6)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowe ustawienia 4-3-1-2, 4-2-2-2, 3-4-2-1 i 3-2-4-1 — z miejscami i rolami, dla gracza, asystenta i trenerów AI. | `parytet-trybow (180)` [łańcuch] |
+| 2 | Siedem nowych instrukcji indywidualnych (krycie wskazanego rywala, pressing na sygnał, do nogi, za plecy, szerokość, powrót, auty) z efektem w meczu. | `parytet-trybow (181)` [łańcuch] |
+| 3 | Edytor stałych fragmentów: rożne (strefa/krycie/mieszana, blok, krótko), mur i zasłona wg przepisów, kolejka karnych, auty. | `parytet-trybow (182)` [łańcuch] |
+| 4 | Kontrtaktyka: trener rywala po kilku minutach odpowiada na zmianę ustawienia — szybciej na wyższym poziomie trudności. | `parytet-trybow (183)` [łańcuch] |
+| 5 | Zgranie z instrukcjami obok zgrania z formacją: rośnie z meczami i treningiem, spada po zmianie. | `parytet-trybow (184)` [łańcuch] |
+| 6 | Odprawa przed meczem: mocne i słabe strony rywala, jego wykonawcy stałych fragmentów, 5 ostatnich meczów, przewidywana jedenastka. | `parytet-trybow (185)` [łańcuch] |
+| 7 | Kapitan i liderzy: reakcja drużyny po straconym golu i spokój w kartkach — w każdym klubie. | `parytet-trybow (186)` [łańcuch] |
+| 8 | Asystent AUTO ustawia od A do Z także nowe instrukcje, krycie i pełny plan stałych fragmentów — w każdym trybie. | `parytet-trybow (187)` [łańcuch] |
+| 9 | Mecz 3D dostaje od taktyki kształt drużyny, pressing, krycie i ustawienia przy stałych fragmentach — te same co w symulacji. | `parytet-trybow (188)` [łańcuch] |
+| 10 | Kreator zawodnika: komplet wyborów (cel, pochodzenie, charakter, rytuały, styl, cieszynki, sprzęt, wygląd) w obu kreatorach i jeden profil dla meczu 3D. | `parytet-trybow (189)` [łańcuch] |
+| 11 | Mecz 3D: AI każdego zawodnika — podania, drybling, wybiegi, pressing, krycie, bramkarz — wg umiejętności i taktyki, poziom trudności przez czas reakcji. | `parytet-trybow (190–196)` [łańcuch] |
+
 ## Podsumowanie
 
 | | przed: uruchamiane w łańcuchu wydania | przed: jakikolwiek tester istniał (także nieuruchamiany) | po: łańcuch + wszystkie.sh + regresja |

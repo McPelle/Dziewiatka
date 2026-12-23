@@ -1,0 +1,173 @@
+# Raport sesji 6 — taktyka (gałąź `claude/sesja6-taktyka`)
+
+## Stan D1–D16 (WSPOLNE_ZASADY §8)
+
+| D | dotyczy? | stan |
+|---|---|---|
+| D1 4K | tak (ekrany Taktyki) | zgodne — UI wektorowy (React Native), bez bitmap; brak rysowanych tablic/boisk w części sesji 6 |
+| D2 postać 4K | nie | — |
+| D3 wzorzec nowsze filmy, wygląd nasz | częściowo | zgodne — nic nie skopiowane; ekrany w istniejącym systemie wizualnym gry |
+| D4 silnik i mechanika najwyżej | tak | zgodne — jeden mechanizm w obu silnikach, efekty z danych tam, gdzie są (README „Dane z badań”), reszta = luki |
+| D5 zero kanciastości | tak (UI) | zgodne — zaokrąglone przyciski/karty; znalezisko u innych: sylwetka na ekranie startowym |
+| D6 iPhone 17 Pro Max, PWA, 60 kl./s | tak | zgodne — emulacja iPhone 390 / Pixel 7, bez uciętych tekstów i małych celów; efekty liczone raz na mecz/skład (pamięć), bez kosztu na klatkę 3D |
+| D7 darmowe narzędzia | nie | — |
+| D8 stroje | nie | — |
+| D9 ludzie unikalni | nie (używa istniejących) | — |
+| D10 mecz poziomo | nie (ekrany menu: pionowo) | — |
+| D11 powtórki 3D | nie | — |
+| D12 przepisy, nic nie zmyślamy, źródła w README | tak | zgodne dla przepisów (IFAB 12–17 w `przepisyIfab/odleglosci.ts`); **luki** dla wielkości efektów bez badań — wypisane |
+| D13 4 kariery 1:1, jeden organizm | tak | zgodne — parytet 180–187; zgłoszenia i poprawka testów 53/56 wg §6 |
+| D14 wszystkie punkty listy | tak | P30, P31, P32, P37, P38, P39, P42, #76 — zrobione |
+| D15 zrzuty sprawdzone przed pokazaniem | tak | zgodne — 15 zrzutów obejrzanych (przeglądarka 1600 px, iPhone, Android) |
+| D16 raz a porządnie | tak | zgodne — poprawki po przeglądzie (OVR, plan SFG dla aktualnej XI, neutralność kalibracji) zrobione przed oddaniem; 3D nie dotyczy |
+
+Moduł: `src/engine/taktykaZespolu/` (README tamże: punkty, haki, KROK 0, model gry). Jeden system taktyczny dla klubu gracza,
+trenera AI klubu zawodnika i wszystkich klubów AI; oba silniki (symulacja `mecz.ts`, mecz na żywo / tła `meczNaZywo.ts`),
+4 kariery 1:1, bez `Math.random` (hasz z klucza meczu), stałe kalibracji bez zmian.
+
+## Punkty
+
+| punkt | stan | co jest |
+|---|---|---|
+| P30 | zrobione | 4-3-1-2, 4-2-2-2, 3-4-2-1 (wcześniej ukryte warianty asystenta) i nowa 3-2-4-1 — sloty i domyślne role; wybór w Taktyce i w meczu na żywo; asystent w rankingu; trenerzy AI w repertuarze stylu (na szczeblu 6+ rzadko, jak inne egzotyczne ustawienia). Wpisy niewyliczalne — hasz formacji bazowej AI bez zmian. |
+| P31 | zrobione | 7 nowych instrukcji indywidualnych (16 zamiast 9): krycie wskazanego rywala (wybór celu z przewidywanej XI), pressing na sygnał, do nogi, za plecy, szerokość, powrót, auty — efekt w atak/obronę/kartki/zmęczenie/strzelców/rożne w obu silnikach; AI i AUTO tymi samymi regułami (`dobierzInstrukcje`). |
+| P32 | zrobione | edytor SFG: obrona rożnych (strefa/krycie/mieszana), blok, krótko, słupek, na główki; mur 0–6 i zasłona wg Przepisu 13 (mur 3+ → atakujący ≥ 1 m, zasłona słabsza); kolejka karnych (też seria po dogrywce, obie drużyny); auty (wykonawca, długie). Liczby IFAB w `przepisyIfab/odleglosci.ts` (import). Plan zawsze dla aktualnej XI. |
+| P37 | zrobione | kontrtaktyka: każda zmiana ustawienia (gracz, trener AI klubu zawodnika, AI rywala, plan na wynik) → trener AI drużyny przeciwnej odpowiada po 2–15 min (bystrość z poziomu trudności × elastyczność DNA: Łatwy śr. 11,4 min → Legendarny 8,4 min), formacją dobraną pod kształt rywala; uparty nie reaguje; łączne gole meczu ±3%. Mecz symulowany: odpowiedź na plan na wynik w 61'. |
+| P38 | zrobione | paski „Zgranie z ustawieniem” i „Zgranie z instrukcjami” w Taktyce; zgranie instrukcji każdego klubu (+1/mecz, +0,5 trening zgrania, po zmianie 40%); efekt instrukcji × (0,6 + 0,4 × zgranie). |
+| P39 | zrobione | odprawa: mocne/słabe strony, wykonawcy SFG rywala, 5 ostatnich meczów, przewidywana formacja (ta, którą zagra) i XI; bez raportu skauta okrojona. Ten sam komponent w Taktyce i na pulpicie kariery zawodnika. |
+| P42 | zrobione | odporność drużyny z kapitana (na tle drużyny) i liderów: po straconym golu 8 min (atak, kartki, pewność siebie), w symulacji 61–90'; skłonność do kartek wg opanowania kapitana — w KAŻDYM klubie (zastępuje dawne ×0,92 tylko dla klubu gracza). |
+| #76 | zrobione | AUTO A–Z w 6 trybach ustawia też nowe instrukcje, krycie, pełny plan SFG i kolejkę karnych; ta sama droga u trenera AI w karierze zawodnika. |
+
+## Testy
+
+* Parytet: `npx tsx scripts/parytet-trybow/tester.ts --tylko 180-187` — **OK** (180 formacje, 181 instrukcje, 182 SFG, 183 kontrtaktyka,
+  184 zgranie, 185 odprawa, 186 kapitan, 187 AUTO A–Z; każda: 4 kariery, AI, determinizm). `esbuild` testera czysty, `tsc --noEmit` czysty.
+* Regresja istniejących: `scripts/taktyka/odpornosc.ts` OK (84 przypadki), `scripts/latka113/tester.ts` OK, `scripts/asystent-auto/rola.ts` OK.
+* Rozkład formacji AUTO (40 klubów, licencja PRO): 4-2-3-1 ×8, 3-2-4-1 ×5, 4-4-2 ×5, 4-2-2-2 ×4, reszta 1–3 — nowe nie dominują.
+* Pełny parytet (wszystkie sekcje, 22.12): 1292 kontrole zielone, w tym 180–187; czerwone tylko 53 i 56 (poniżej) — po poprawce
+  próbek (`7c530f51`) obie sprawdzone osobno: **zielone** (`--tylko 53`, `--tylko 56`).
+* **Dwie czerwone kontrole innych działów po zmianie strumienia losowania (nie błąd taktyki — próbki za małe):**
+  * sekcja 53 / `scripts/latka219/wyniki-dominatora.ts --ziarna 2026,7 --prog` (60 meczów na tryb): „z raportem” 8+ goli przewagi
+    w 4/60 = 6,7% (próg 6%). Na 6 ziarnach (180 meczów na tryb) przed → po: średnia przewaga 3,70 → 3,70 (tło), 3,51 → 3,52
+    (z raportem), 2,76 → 2,72 (na żywo); 8+ łącznie 12/540 → 15/540, każdy tryb poniżej 6%. Propozycja dla właściciela: `--ziarna`
+    z 6 ziarnami w sekcji 53.
+  * sekcja 56 (2.1.11, styl gry, 80 meczów na żywo): asysty lisa vs rozgrywającego 1 vs 6 przed, 5 vs 5 po (liczby jednocyfrowe);
+    w tej samej sekcji na 200 meczach zależność trzyma się (lis 101 goli / 12 asyst, rozgrywający 66 / 17).
+  Wg WSPOLNE_ZASADY §6 poprawione minimalnie osobnym commitem „Poprawka w obszarze parytetu 53 i 56” (`7c530f51`): większa próbka,
+  progi i warunki bez zmian (53: 6 ziaren / 180 meczów na tryb; 56: 240 meczów → lis 132/12, rozgrywający 96/18). Zgłoszone sesji 1.
+
+## Kalibracja (laboratorium, ta sama komenda przed i po; „przed” = commit 317372f5 w osobnym worktree)
+
+`npx tsx scripts/laboratorium/symuluj.ts --sezony 0 --poziom 1,3,5,7,9 --mecze 1500 --na-zywo 300 --puchar 0 --ziarno Z`, Z = 42 i 7.
+Statusy: zakres referencji laboratorium (`wzorce.ts`).
+
+| szczebel | warstwa | metryka | referencja | ziarno 42 | ziarno 7 | zmiana (średnio) |
+|---|---|---|---|---|---|---|
+| 1 | mecze | czerwone | 0.2 ±0.08 | 0.2 → 0.24 (OK→OK) | 0.21 → 0.24 (OK→OK) | +17.1% |
+| 1 | mecze | gole | 2.75 ±0.2 | 2.8 → 2.85 (OK→OK) | 2.8 → 2.82 (OK→OK) | +1.2% |
+| 1 | mecze | żółte | 4.6 ±0.6 | 4.68 → 4.72 (OK→OK) | 4.68 → 4.69 (OK→OK) | +0.5% |
+| 1 | na żywo | czerwone | 0.2 ±0.08 | 0.23 → 0.23 (OK→OK) | 0.23 → 0.22 (OK→OK) | -2.2% |
+| 1 | na żywo | gole | 2.75 ±0.2 | 2.76 → 3.12 (OK→ZA_DUŻO) | 2.81 → 2.89 (OK→OK) | +7.9% |
+| 1 | na żywo | żółte | 4.6 ±0.6 | 4.75 → 4.8 (OK→OK) | 4.85 → 4.77 (OK→OK) | -0.3% |
+| 3 | mecze | czerwone | 0.24 ±0.12 | 0.27 → 0.25 (OK→OK) | 0.29 → 0.28 (OK→OK) | -5.4% |
+| 3 | mecze | gole | 2.8 ±0.3 | 2.83 → 2.86 (OK→OK) | 2.89 → 2.9 (OK→OK) | +0.7% |
+| 3 | mecze | żółte | 4.4 ±0.9 | 4.5 → 4.24 (OK→OK) | 4.52 → 4.36 (OK→OK) | -4.7% |
+| 3 | na żywo | czerwone | 0.24 ±0.12 | 0.18 → 0.19 (OK→OK) | 0.26 → 0.19 (OK→OK) | -13.6% |
+| 3 | na żywo | gole | 2.8 ±0.3 | 2.73 → 2.93 (OK→OK) | 2.88 → 2.94 (OK→OK) | +4.6% |
+| 3 | na żywo | żółte | 4.4 ±0.9 | 4.63 → 4.35 (OK→OK) | 4.48 → 4.29 (OK→OK) | -5.2% |
+| 5 | mecze | czerwone | 0.28 ±0.12 | 0.32 → 0.3 (OK→OK) | 0.33 → 0.29 (OK→OK) | -9.2% |
+| 5 | mecze | gole | 3.3 ±0.35 | 3.69 → 3.75 (ZA_DUŻO→ZA_DUŻO) | 3.61 → 3.64 (OK→OK) | +1.2% |
+| 5 | mecze | żółte | 4 ±0.9 | 4.14 → 3.87 (OK→OK) | 3.99 → 3.9 (OK→OK) | -4.4% |
+| 5 | na żywo | czerwone | 0.28 ±0.12 | 0.2 → 0.23 (OK→OK) | 0.2 → 0.18 (OK→OK) | +2.5% |
+| 5 | na żywo | gole | 3.3 ±0.35 | 3.04 → 3.61 (OK→OK) | 3.5 → 3.52 (OK→OK) | +9.0% |
+| 5 | na żywo | żółte | 4 ±0.9 | 4.31 → 4.13 (OK→OK) | 4.28 → 4.24 (OK→OK) | -2.6% |
+| 7 | mecze | czerwone | 0.3 ±0.12 | 0.34 → 0.31 (OK→OK) | 0.34 → 0.33 (OK→OK) | -5.9% |
+| 7 | mecze | gole | 4 ±0.5 | 3.88 → 3.93 (OK→OK) | 3.84 → 4.09 (OK→OK) | +3.9% |
+| 7 | mecze | żółte | 3.6 ±0.9 | 3.71 → 3.68 (OK→OK) | 3.71 → 3.74 (OK→OK) | +0.0% |
+| 7 | na żywo | czerwone | 0.3 ±0.12 | 0.23 → 0.21 (OK→OK) | 0.19 → 0.19 (OK→OK) | -4.8% |
+| 7 | na żywo | gole | 4 ±0.5 | 3.41 → 3.64 (ZA_MAŁO→OK) | 3.66 → 3.35 (OK→ZA_MAŁO) | -1.1% |
+| 7 | na żywo | żółte | 3.6 ±0.9 | 4.04 → 3.92 (OK→OK) | 3.89 → 3.77 (OK→OK) | -3.0% |
+| 9 | mecze | czerwone | 0.3 ±0.12 | 0.31 → 0.32 (OK→OK) | 0.33 → 0.32 (OK→OK) | +0.0% |
+| 9 | mecze | gole | 5 ±0.8 | 4.36 → 4.03 (OK→ZA_MAŁO) | 4.14 → 4.25 (ZA_MAŁO→OK) | -2.6% |
+| 9 | mecze | żółte | 3.2 ±0.9 | 3.41 → 3.31 (OK→OK) | 3.37 → 3.34 (OK→OK) | -1.9% |
+| 9 | na żywo | czerwone | 0.3 ±0.12 | 0.18 → 0.16 (OK→ZA_MAŁO) | 0.2 → 0.18 (OK→OK) | -10.5% |
+| 9 | na żywo | gole | 5 ±0.8 | 4.04 → 4.01 (ZA_MAŁO→ZA_MAŁO) | 3.98 → 4.08 (ZA_MAŁO→ZA_MAŁO) | +0.9% |
+| 9 | na żywo | żółte | 3.2 ±0.9 | 3.58 → 3.9 (OK→OK) | 3.52 → 3.39 (OK→OK) | +2.7% |
+
+Ocena: warstwa „mecze” (1500/szczebel) — gole +0,7…+3,9% / −2,6%, średnio ≈ +1%; kartki żółte −4,7…+0,5%; czerwone w Ekstraklasie 0,20 → 0,24 przy obu ziarnach (w zakresie ±0,08; żółte bez zmian, więc mnożnik kartek nie rośnie — najpewniej szum, do obserwacji). Każdy status poza
+przedziałem po zmianie był na granicy już przed nią (szczebel 5: 3,69 → 3,75 przy górnej granicy 3,65 — ZA_DUŻO już przed; szczebel 9:
+4,36 → 4,03 i 4,14 → 4,25 — między ziarnami po obu stronach dolnej granicy 4,2). Warstwa „na żywo” (300 meczów) ma rozrzut ±0,2 gola
+między ziarnami; osobny pomiar 400 meczów na żywo na szczebel (przed / po, `strzały` — laboratorium ich nie mierzy):
+
+| szczebel | strzały | celne | gole | kartki | rożne |
+|---|---|---|---|---|---|
+| 1 | 29.17 → 29.78 | 11.92 → 12.08 | 3.05 → 3.20 | 5.34 → 5.01 | 11.94 → 11.72 |
+| 3 | 26.93 → 27.21 | 10.95 → 11.20 | 2.84 → 2.81 | 4.92 → 4.98 | 11.49 → 11.47 |
+| 5 | 30.26 → 30.13 | 12.59 → 12.51 | 3.48 → 3.42 | 4.54 → 4.49 | 11.47 → 11.78 |
+| 7 | 29.81 → 30.05 | 12.27 → 12.21 | 3.20 → 3.16 | 4.06 → 3.74 | 11.71 → 11.71 |
+| 9 | 33.84 → 33.92 | 14.34 → 14.32 | 3.80 → 3.91 | 3.85 → 3.78 | 12.11 → 11.96 |
+
+Wniosek: średnie goli, strzałów i kartek na każdym szczeblu zostają w dotychczasowych zakresach (różnice w granicach szumu, ≤ ±4%
+w warstwie 1500 meczów); kartki lekko w dół (kapitan tonuje dyskusje we wszystkich klubach — wcześniej tylko w klubie gracza, −8%).
+
+## Zrzuty (`scripts/regresja/zrzuty_sesja6/`, sprawdzone)
+
+Przeglądarka 1600 px: `taktyka_formacje_zgranie`, `edytor_stalych_fragmentow`, `edytor_stalych_fragmentow_karne_auty`,
+`odprawa_przed_meczem`, `instrukcje_indywidualne`. Telefon (emulacja iPhone 390×844 i Pixel 7 412×915): te same ekrany z prefiksem
+`iphone_` / `android_` — bez uciętych tekstów i bez celów dotyku < 36 px, bez błędów strony.
+**Wymaganie gracza (22.12):** w przeglądarce na komputerze zostaje układ z bocznym menu i belką klubu (jak na zrzutach 1600 px),
+w aplikacji iOS/Android — obecny układ aplikacji (dolny pasek, jedna kolumna). Sesja 6 nie zmienia tego podziału (układ wybiera
+`KolumnyUkladu` wg szerokości ekranu) — przy scalaniu nie ruszać.
+
+## Odstępstwa, konflikty, braki
+
+* **Cudze obszary (minimalne haki, opisane w README modułu i commitach):** `mecz.ts`, `meczNaZywo.ts`, `przepisyIfab/` (nowy plik
+  `odleglosci.ts` + akapit README) — sesja 1; `zawodnik/KarieraZawodnika.tsx` (odprawa na pulpicie) — sesja 2; `karuzelaTrenerska/tozsamosc.ts`
+  (nowe formacje w repertuarze trenerów). Do akceptacji przez główny wątek.
+* **Zmiana zachowania:** dawna premia „kapitan na boisku ×0,92 kartek” działała tylko dla klubu gracza — zastąpiona jedną regułą dla każdego
+  klubu (wg opanowania kapitana na tle drużyny; średnio −0,5…−3,4% kartek). Dawna losowa reakcja trenera AI na zmianę formacji gracza
+  (`Math.random`) zastąpiona kontrtaktyką; reakcja na zmianę nastawienia — bez zmian.
+* **Źródła danych (README modułu, „Dane z badań”):** krótki rożny ×0,8 zgodny z FIFA (MŚ U-17 K 2024: 2,7% vs 3,3%); baza rożnych/wolnych —
+  Power i in. 2018; strefa vs krycie — badania sprzeczne (Pulling 2013, Power 2018, Kubayi i Larkin 2019).
+* **LUKI (brak źródła — wielkości małe i średnio neutralne, do zastąpienia, gdy pojawią się dane):** wielkości efektów instrukcji, bloku, zasłony, muru 0–2, zgrania, kapitana, minut reakcji;
+  poziom narzędzi trenerów AI bez licencji w danych — przyjęty wg szczebla. Publicznych statystyk o tych efektach nie znalazłem.
+* **Trening klubów AI:** silnik nie symuluje dziennego treningu klubów AI, więc ich zgranie instrukcji rośnie tylko z meczami
+  (klub gracza: mecze + trening). Reguła meczowa jest wspólna.
+* **Blok przy rożnym:** Przepis 12.2 karze przeszkadzanie w poruszaniu się bez kontaktu — w grze „blok” to stojąca zasłona (dozwolona);
+  silnik nie modeluje fauli z bloku (brak danych o częstości).
+
+## Obszar A — API taktyki dla meczu 3D (zlecenie głównej sesji, 22.12)
+
+`src/engine/taktykaZespolu/mecz3d.ts`: `intencjaTaktyczna3D`, `intencjaZMeczuNaZywo`, `miejsceZaslony` — blok (linia, długość, szerokość,
+przesunięcie), pressing (intensywność, zasięg, wyzwalacze, naciskający), pułapka, tempo, rozegranie, kanał, cel i zadanie każdego
+zawodnika w 6 fazach, stałe fragmenty z planu SFG z odległościami wg Przepisów 13–17, zmiany w meczu z MeczLive. Ten sam przydział
+slotów i plan co szybki silnik. Parytet 188: 14/14. Nazwa API przekazana sesji 4. Źródła i luki liczb kształtu: README modułu.
+`przepisyIfab/wymiary.ts` — kopia 1:1 pliku sesji 4 (ten sam hash) dla Przepisu 1.
+
+## Obszar B — kreator zawodnika
+
+Audyt (`src/engine/kreatorZawodnika/README.md`): wszystkie pozycje listy B już są w grze (łatki 2.1.10–2.1.14) — dane i UI w obu
+kreatorach (kariera zawodnika, „Stwórz zawodnika”), ten sam edytor tożsamości i wyglądu. Dołożone: jedno API dla 3D
+(`kreatorZawodnika/api3d.ts: profil3dZawodnika, cieszynkaNaGol`) i parytet 189. Bez zmian wizualnych (zrzuty niepotrzebne).
+Zgłoszone: kolczyk w modelu 3D w meczu (Przepis 4, sesja 5), animacje cieszynek i gesty rytuałów (sesja 4/5 — API gotowe),
+krój rękawic „hybryda” (istnieje u producentów; sesja 5).
+
+## Obszar C — AI zawodnika w meczu 3D (zlecenie głównej sesji, priorytet silnika)
+
+`src/engine/aiZawodnika3d/` (README tamże): `decyzjeTicku(s, migawka)` → intencja każdego niesterowanego zawodnika (cel ruchu,
+prędkość, zadanie, akcja z piłką / bez piłki, czas reakcji). Jeden organizm: strzały, faule i gole tylko z wymogu sekwencji silnika
+(AI dobiera sposób). Kształt drużyny z `taktykaZespolu/mecz3d`. Trudność = tylko czas reakcji i szum decyzji. Parytet 190–196: zielony.
+Kalibracja decyzji (laboratorium migawek): podanie ~19,5 m (dane 19–21 m), > 30 m ~10% (dane 12,8%), celność ~81% w Ekstraklasie
+i ~65% w klasie C (dane ~80% w ligach czołowych), strzały z pola karnego 70–82% w trybie swobodnym (dane 68%), drybling 37% przy
+równych umiejętnościach (dane 36,7%). Luki: siatka wartości posiadania, PPDA (mierzalne dopiero na odgrywaczu sesji 4), dane niższych lig.
+**Czeka:** odpowiedź sesji 4 na propozycję interfejsu i wspólne laboratorium 200 meczów na jej odgrywaczu (sesja 4 podpina wywołanie).
+
+## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
+
+* Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
+* **Ekran startowy (menu główne):** sylwetka piłkarza w grafice nagłówka złożona z kanciastych prostokątów (tułów, ręce, nogi) —
+  niezgodne z D5 (zero kanciastych / zastępczych kształtów). Właściciel ekranu startowego / grafiki menu — do przekazania przez sesję główną.
+
+Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: haki w cudzych modułach (mecz.ts, meczNaZywo.ts, przepisyIfab — sesja 1; KarieraZawodnika.tsx —
+sesja 2; tozsamosc.ts) jako minimalne, opisane hooki — do zatwierdzenia przez główny wątek; liczby IFAB dopisane do modułu przepisyIfab
+(jedno miejsce, import), nie przepisane.

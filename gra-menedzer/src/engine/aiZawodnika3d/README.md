@@ -1,0 +1,54 @@
+# AI zawodnika w meczu 3D (sesja 6)
+
+Osobny, deterministyczny moduł, o który rdzeń meczu 3D (sesja 4: `src/ui/mecz3d/rdzen`) pyta co tick (~10 Hz):
+`decyzjeTicku(s, migawka)` → `IntencjaZawodnika[]` dla każdego zawodnika, którego nie prowadzi gracz. Sesja 4 zostaje właścicielem
+fizyki, ciał, odgrywacza minut i wykonania (intencja = cel; rdzeń = ruch).
+
+## Jeden organizm
+Wynik każdej minuty (strzały, gole, faule, kartki) rozstrzyga sekwencja silnika meczu (`meczNaZywo.krokMinuty`). AI **nie dodaje**
+strzałów ani fauli: wykonuje je tylko z `migawka.wymog` (`strzal | gol | podanie | faul | strata | przerwa`, kto, do kogo, za ile s)
+i dobiera **sposób** (prowadzenie do miejsca z wyższym xG przed strzałem, kierunek uderzenia, kto fauluje). Wszystko inne — podania,
+prostopadłe, dośrodkowania, drybling, prowadzenie, osłona, wybicie, wsparcie, wybiegi, zakładki, pressing, krycie, czyste odbiory,
+bramkarz — decyduje AI. Tryb `swobodnie: true` (laboratorium bez silnika) pozwala AI strzelać samemu (kalibracja).
+Kształt drużyny, pressing, krycie i stałe fragmenty — z `taktykaZespolu/mecz3d` (te same dane co szybki silnik).
+
+## Wejście / wyjście (układ rdzenia sesji 4: metry, środek boiska 0,0, x wzdłuż, z w poprzek, kier ±1)
+* `MigawkaSwiata`: `t, min, polowa, ziarno, boisko?, pilka {p, v, wlasciciel?, wLocie?}, posiada, druzyny[2] {klubId, kier, formacja,
+  nastawienie, zawodnicy[{id, p, v, kondycja, sterowany?, zolta?}]}, przepis?, wymog?, graczSd?, posiadanieOd?, swobodnie?`.
+* `IntencjaZawodnika`: `{ id, ruch {cel, v [m/s], patrz?}, zadanie, akcja?, reakcja [s] }`; akcja z piłką: `podanie | prostopadle |
+  dosrodkowanie | strzal | drybling | oslona | wybicie | prowadzenie` z `cel, doKogo?, sila, tor, p, uzytecznosc`; bez piłki:
+  `odbior | wslizg | blokStrzalu | faulTaktyczny | wyjscieBramkarza | piastkowanie | chwyt | wybieg`.
+* Ramka wewnętrzna: ramka drużyny z `taktykaZespolu/mecz3d` (X od własnej linii bramkowej, Y od lewej linii) — drużyna z kier = −1
+  obrócona o 180° (x i z). Uwaga do rdzenia sesji 4 (zgłoszone): `rdzen/ai.ts` odbija tylko x, więc boki drużyny gości są lustrem.
+
+## Decyzja z piłką — użyteczność opcji
+`u = p · W(cel) − (1 − p) · (S(cel) + W(teraz)) + premia stylu + szum`, gdzie W — wartość posiadania w miejscu (kształt „expected
+threat”: ~xG z miejsca w polu karnym, mało w środku pola), S — wartość, jaką strata daje rywalowi (× 2: premia kontrataku),
+p — szansa podania (technika, nacisk, przechwyt na linii — rywal zdąży do toru przed piłką, przyjęcie odbiorcy) / dryblingu
+(drybling, przyspieszenie, zwinność vs odbiór, przewidywanie, szybkość). Strzał (wymóg albo tryb swobodny): `xG − (1 − xG) · koszt`,
+koszt mały w polu karnym, większy z dystansu (maleje ze strzałem z dystansu). Nastawienie zmienia wagę straty (autobus ×1,6 …
+ofensywne ×0,8), instrukcja „rozegranie” (krótkie / długie / bezpośrednie) i „kanał” — premie za długie / krótkie podania i dośrodkowania.
+
+## Kalibracja (parytet 196 — laboratorium migawek, 600 decyzji na szczebel)
+
+| wielkość | gra (Ekstraklasa / klasa C) | dane publiczne |
+|---|---|---|
+| średnia długość podania | ~19,5 m / ~20 m | ~19–21 m (CIES Football Observatory, 35 lig, InStat 2018/19; najkrótsze ligi 18,9 m) |
+| podania > 30 m | ~10% | 12,8% (UEFA, raport techniczny EURO 2012); 16–28% drużyny bezpośrednie (EURO 2016) |
+| celność podań | ~81% / ~65% | ~80–81,5% (Premier League, 2020/21); Ekstraklasa ~350–405 celnych na drużynę na mecz (statz.ai) |
+| strzały z pola karnego (tryb swobodny) | ~70–82% | 68% (Premier League 2024/25: 31,7% spoza pola, Opta Analyst) |
+| xG strzału | z pola karnego ~0,11, z dystansu ~0,03 | skuteczność 14,7% z pola karnego (z karnymi), 4,2% spoza (PL 2024/25); szybki silnik: SYTUACJE 0,11 / 0,035 |
+| skuteczność dryblingu (przy równych umiejętnościach) | 37% | 36,7% (Premier League 2025/26, Opta Analyst) |
+| sprint | 7–9,6 m/s | najszybsi zawodnicy ~35 km/h (Premier League) — skalowanie wg szybkości: MODEL |
+
+**Luki (MODEL, do kalibracji w laboratorium 200 meczów z sesją 4):** kształt funkcji W (brak publicznej siatki xT dla naszych lig),
+premia kontrataku ×2, koszt strzału, prędkość podań do oceny przechwytu (9–24 m/s), czas doskoku rywala (0,25 s + 6,5 m/s), PPDA
+(dane: ~10–12 średnio, 6–9 wysoki pressing — mierzalne dopiero na odgrywaczu), parametry trudności (reakcja 0,42–0,17 s, szum).
+Dane niższych lig (IV liga–klasa C) niedostępne — różnica szczebli wynika z umiejętności zawodników.
+
+## Poziom trudności
+Tylko czas reakcji i szum decyzji (`TRUDNOSC_AI`), tylko dla drużyny przeciwnej graczowi (`graczSd`); reguły te same. Szum stały
+w oknie reakcji (decyzja nie „drga” co tick), z hasza (ziarno, zawodnik, okno).
+
+## Testy
+`npx tsx scripts/parytet-trybow/tester.ts --tylko 190-196`.

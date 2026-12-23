@@ -5,13 +5,12 @@ import { FORMACJE, FORMACJE_SLOTY } from "../mecz";
 import { KAT_POZ } from "../../data/pozycje";
 import type { Pozycja, PozycjaSzczegolowa } from "../types";
 import type { OpisFormacji } from "./typy";
+import { FORMACJE_ZESPOLU, formacjeGry } from "../taktykaZespolu/formacje"; // sesja 6: P30
 
-/** Warianty generatora: nazwa → 11 pozycji szczegółowych (kolejność slotów). */
+/** Warianty generatora: nazwa → 11 pozycji szczegółowych (kolejność slotów). 4-3-1-2, 4-2-2-2 i 3-4-2-1 są od sesji 6
+ *  pełnymi formacjami gry (taktykaZespolu/formacje.ts — rejestruje je silnik), tu zostają tylko warianty asystenta. */
 export const WARIANTY: Record<string, PozycjaSzczegolowa[]> = {
-  "4-3-1-2": ["BR", "LO", "SO", "SO", "PO", "DP", "SP", "SP", "OP", "NAP", "NAP"],
-  "4-2-2-2": ["BR", "LO", "SO", "SO", "PO", "DP", "DP", "OP", "OP", "NAP", "NAP"],
   "4-3-3 z dwiema szóstkami": ["BR", "LO", "SO", "SO", "PO", "DP", "DP", "SP", "LS", "NAP", "PS"],
-  "3-4-2-1": ["BR", "SO", "SO", "SO", "LP", "SP", "SP", "PP", "OP", "OP", "NAP"],
   "3-5-2 z wahadłowymi": ["BR", "SO", "SO", "SO", "LWA", "DP", "SP", "SP", "PWA", "NAP", "NAP"],
   "3-4-3 z wahadłowymi": ["BR", "SO", "SO", "SO", "LWA", "SP", "SP", "PWA", "LS", "NAP", "PS"],
 };
@@ -19,7 +18,7 @@ export const WARIANTY: Record<string, PozycjaSzczegolowa[]> = {
 let zarejestrowane = false;
 /** Rejestruje warianty w mapach silnika (idempotentne; wołane przy wczytaniu gry i przed każdym planem). */
 export function zarejestrujWarianty(): void {
-  if (zarejestrowane && Object.prototype.hasOwnProperty.call(FORMACJE, "4-3-1-2")) return;
+  if (zarejestrowane && Object.prototype.hasOwnProperty.call(FORMACJE, "3-5-2 z wahadłowymi")) return;
   for (const [nazwa, sloty] of Object.entries(WARIANTY)) {
     if (Object.keys(FORMACJE).includes(nazwa)) continue;
     const licz: Record<Pozycja, number> = { BR: 0, OBR: 0, POM: 0, NAP: 0 };
@@ -46,18 +45,19 @@ export const OPISY: Record<string, OpisFormacji> = {
   "5-4-1": { nazwa: "5-4-1", rodzina: "piątka z tyłu", opis: "„Autobus” z wahadłowymi: dwie zwarte linie, jeden napastnik do przytrzymania piłki.", styl: ["obrona", "kontra"] },
   "5-2-3": { nazwa: "5-2-3", rodzina: "piątka z tyłu", opis: "Wahadłowi i trójka z przodu — obrona piątką, atak szybkim przejściem.", styl: ["kontra", "skrzydla"] },
   "3-4-3": { nazwa: "3-4-3", rodzina: "trójka z tyłu", opis: "Ofensywna trójka z tyłu: szerokość daje czwórka pomocników, z przodu trzech.", styl: ["pressing", "skrzydla"] },
-  "4-3-1-2": { nazwa: "4-3-1-2", rodzina: "czwórka z tyłu", opis: "Wąski romb z „dziesiątką” za dwójką napastników — gra środkiem, boki zostają bocznym obrońcom.", styl: ["srodek", "posiadanie"], wariant: true },
-  "4-2-2-2": { nazwa: "4-2-2-2", rodzina: "czwórka z tyłu", opis: "Dwie szóstki, dwie dziesiątki w półprzestrzeniach i dwóch napastników — pressing i szybki atak środkiem.", styl: ["pressing", "srodek", "kontra"], wariant: true },
+  "4-3-1-2": { nazwa: "4-3-1-2", rodzina: "czwórka z tyłu", opis: "Wąski romb z „dziesiątką” za dwójką napastników — gra środkiem, boki zostają bocznym obrońcom.", styl: ["srodek", "posiadanie"] },
+  "4-2-2-2": { nazwa: "4-2-2-2", rodzina: "czwórka z tyłu", opis: "Dwie szóstki, dwie dziesiątki w półprzestrzeniach i dwóch napastników — pressing i szybki atak środkiem.", styl: ["pressing", "srodek", "kontra"] },
   "4-3-3 z dwiema szóstkami": { nazwa: "4-3-3 z dwiema szóstkami", rodzina: "czwórka z tyłu", opis: "Ostrożne 4-3-3 (4-2-1-3): dwóch defensywnych pomocników trzyma środek, skrzydłowi wracają do obrony.", styl: ["obrona", "skrzydla", "kontra"], wariant: true },
-  "3-4-2-1": { nazwa: "3-4-2-1", rodzina: "trójka z tyłu", opis: "Dwie dziesiątki między liniami za napastnikiem — kombinacyjny atak pozycyjny przy trójce stoperów.", styl: ["posiadanie", "srodek"], wariant: true },
+  "3-4-2-1": { nazwa: "3-4-2-1", rodzina: "trójka z tyłu", opis: "Dwie dziesiątki między liniami za napastnikiem — kombinacyjny atak pozycyjny przy trójce stoperów.", styl: ["posiadanie", "srodek"] },
+  "3-2-4-1": { nazwa: "3-2-4-1", rodzina: "trójka z tyłu", opis: FORMACJE_ZESPOLU["3-2-4-1"].opis, styl: ["posiadanie", "pressing", "srodek"] },
   "3-5-2 z wahadłowymi": { nazwa: "3-5-2 z wahadłowymi", rodzina: "trójka z tyłu", opis: "Wahadłowi od linii do linii: w ataku pięciu w pomocy, w obronie piątka z tyłu.", styl: ["obrona", "kontra", "skrzydla"], wariant: true },
   "3-4-3 z wahadłowymi": { nazwa: "3-4-3 z wahadłowymi", rodzina: "trójka z tyłu", opis: "Trójka stoperów, wahadłowi i trzech napastników — wysoki pressing i szerokość.", styl: ["pressing", "skrzydla"], wariant: true },
 };
 
-/** Wszystkie formacje rozważane przez asystenta (standardowe silnika + warianty). */
+/** Wszystkie formacje rozważane przez asystenta (standardowe silnika + nowe formacje gry + warianty). */
 export function formacjeAsystenta(): string[] {
   zarejestrujWarianty();
-  return [...Object.keys(FORMACJE), ...Object.keys(WARIANTY)];
+  return [...formacjeGry(Object.keys(FORMACJE)), ...Object.keys(WARIANTY)];
 }
 export function opisFormacji(nazwa: string): OpisFormacji {
   return OPISY[nazwa] ?? { nazwa, rodzina: "własna", opis: "Własne ustawienie trenera.", styl: [] };

@@ -1,0 +1,57 @@
+// AI zawodnika w meczu 3D (sesja 6) — typy interfejsu z rdzeniem meczu 3D (sesja 4: src/ui/mecz3d/rdzen).
+// UKŁAD jak w rdzeniu sesji 4: metry, środek boiska (0, 0), x wzdłuż boiska, z w poprzek; drużyna atakuje w stronę kier·x (kier ±1).
+import type { Nastawienie } from "../types";
+
+export type V2 = [number, number];
+export type V3 = [number, number, number];
+
+export interface ZawodnikMigawki {
+  id: string; p: V2; v: V2;
+  /** kondycja 0–100 (ten sam stan co silnik meczu) */ kondycja: number;
+  /** sterowany przez gracza (gałka) — AI go nie prowadzi */ sterowany?: boolean;
+  zolta?: boolean;
+}
+export interface DruzynaMigawki {
+  klubId: string; kier: 1 | -1; formacja: string; nastawienie: Nastawienie;
+  zawodnicy: ZawodnikMigawki[];
+}
+/** Zdarzenie, które sekwencja minuty silnika już rozstrzygnęła (jeden organizm) — AI dobiera tylko SPOSÓB wykonania. */
+export interface WymogSilnika {
+  typ: "strzal" | "gol" | "podanie" | "faul" | "strata" | "przerwa";
+  kto?: string; doKogo?: string;
+  /** za ile sekund ma nastąpić */ za: number;
+}
+export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie"; sd: 0 | 1; miejsce: V2 }
+export interface MigawkaSwiata {
+  t: number; min: number; polowa: number;
+  /** klucz deterministyczny (np. mecz|połowa|minuta) — szum decyzji z hasza, bez Math.random */ ziarno: string;
+  boisko?: { dl: number; sz: number };
+  pilka: { p: V3; v: V3; wlasciciel?: string; wLocie?: { odbiorca?: string; czas?: number } };
+  posiada: 0 | 1 | null;
+  druzyny: [DruzynaMigawki, DruzynaMigawki];
+  przepis?: PrzepisMigawki;
+  wymog?: WymogSilnika;
+  /** strona sterowana przez gracza (mecz grany) — trudność działa na drużynę przeciwną; brak = mecz oglądany/tła (wszyscy „średnio”) */ graczSd?: 0 | 1;
+  /** od kiedy obecna strona ma piłkę [s] (przejścia: kontratak / kontrpressing) */ posiadanieOd?: number;
+  /** tryb laboratorium bez sekwencji silnika: AI może samo oddać strzał (inaczej strzały, faule i gole tylko z `wymog`) */ swobodnie?: boolean;
+}
+
+export type RodzajAkcjiZPilka = "podanie" | "prostopadle" | "dosrodkowanie" | "strzal" | "drybling" | "oslona" | "wybicie" | "prowadzenie";
+export type RodzajAkcjiBezPilki = "odbior" | "wslizg" | "blokStrzalu" | "faulTaktyczny" | "wyjscieBramkarza" | "piastkowanie" | "chwyt" | "wybieg";
+export interface AkcjaZPilka {
+  typ: RodzajAkcjiZPilka; cel: V2; doKogo?: string;
+  /** 0–1 (siła kopnięcia względem maksimum zawodnika) */ sila: number;
+  tor: "ziemia" | "lob" | "gora";
+  /** szansa powodzenia (podanie, drybling) albo xG (strzał) wg modelu */ p: number;
+  uzytecznosc: number;
+}
+export interface AkcjaBezPilki { typ: RodzajAkcjiBezPilki; cel?: V2; naKogo?: string; p?: number }
+export type ZadanieAI = "pozycja" | "pressing" | "asekuracja" | "kryje" | "wsparcie" | "wybieg" | "naklad" | "szerokosc" | "bramka" | "przyPilce"
+  | "odbiorca" | "sfg" | "powrot";
+export interface IntencjaZawodnika {
+  id: string;
+  ruch: { cel: V2; v: number; patrz?: V2 };
+  zadanie: ZadanieAI;
+  akcja?: AkcjaZPilka | AkcjaBezPilki;
+  /** czas reakcji tego zawodnika [s] (poziom trudności) — wykonawca opóźnia zmianę decyzji o tyle */ reakcja: number;
+}

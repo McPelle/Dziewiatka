@@ -32,14 +32,14 @@ export interface TozsamoscTrenera {
   opisMlodziezy: string;
 }
 
-// Ustawienia typowe dla stylu (wagi). Tylko standardowe klucze FORMACJE (silnik, sloty, zgranie).
+// Ustawienia typowe dla stylu (wagi). Klucze FORMACJE silnika (sloty, zgranie) — także formacje sesji 6 (taktykaZespolu, P30).
 const FORMACJE_STYLU: Record<StylTrenera, [string, number][]> = {
-  posiadanie: [["4-3-3", 3], ["4-2-3-1", 3], ["4-1-4-1", 1.5], ["3-4-3", 1], ["4-4-2 diament", 0.8]],
-  kontra: [["4-4-1-1", 2], ["4-5-1", 2], ["5-3-2", 1.5], ["4-2-3-1", 1.2], ["5-4-1", 0.8]],
+  posiadanie: [["4-3-3", 3], ["4-2-3-1", 3], ["4-1-4-1", 1.5], ["3-4-3", 1], ["4-4-2 diament", 0.8], ["3-2-4-1", 0.8], ["3-4-2-1", 0.5]],
+  kontra: [["4-4-1-1", 2], ["4-5-1", 2], ["5-3-2", 1.5], ["4-2-3-1", 1.2], ["5-4-1", 0.8], ["4-2-2-2", 0.4]],
   dlugie: [["4-4-2", 4], ["4-4-1-1", 1.5], ["5-3-2", 1], ["3-5-2", 0.6]],
   skrzydla: [["4-4-2", 2.5], ["4-3-3", 2], ["4-2-3-1", 2], ["3-4-3", 0.8], ["5-2-3", 0.5]],
-  pressing: [["4-3-3", 2.5], ["4-2-3-1", 2], ["3-4-3", 1], ["4-4-2 diament", 1], ["3-5-2", 1], ["3-4-1-2", 0.6]],
-  bezposredni: [["4-4-2", 2.5], ["3-5-2", 2], ["4-4-2 diament", 1], ["3-4-1-2", 0.8], ["4-3-2-1", 0.6]],
+  pressing: [["4-3-3", 2.5], ["4-2-3-1", 2], ["3-4-3", 1], ["4-4-2 diament", 1], ["3-5-2", 1], ["3-4-1-2", 0.6], ["4-2-2-2", 1]],
+  bezposredni: [["4-4-2", 2.5], ["3-5-2", 2], ["4-4-2 diament", 1], ["3-4-1-2", 0.8], ["4-3-2-1", 0.6], ["4-3-1-2", 0.8]],
 };
 const KRYZYS: [string, number][] = [["5-3-2", 2], ["4-5-1", 2], ["5-4-1", 1.5], ["4-1-4-1", 1.5], ["4-4-1-1", 1]];
 
@@ -62,7 +62,7 @@ export function tozsamoscTrenera(s: StanGry, klubId: string): TozsamoscTrenera {
   const r = losDna((ch.dna ^ 0x5bd1e995) >>> 0);
   const wiek = k?.trenerWiek ?? 45;
   // niżej (klasa okręgowa i niżej) trójka obrońców i warianty to rzadkość — gra się 4-4-2
-  const pula = FORMACJE_STYLU[ch.styl].map(([f, w]) => [f, w * (poziom >= 6 && /^3|5-2-3|diament/.test(f) ? 0.35 : 1) * (poziom >= 6 && f === "4-4-2" ? 2 : 1)] as [string, number]);
+  const pula = FORMACJE_STYLU[ch.styl].map(([f, w]) => [f, w * (poziom >= 6 && /^3|5-2-3|diament|4-2-2-2|4-3-1-2/.test(f) ? 0.35 : 1) * (poziom >= 6 && f === "4-4-2" ? 2 : 1)] as [string, number]);
   const ulubiona = wazony(r, pula);
   let kryzys = wazony(r, KRYZYS.map(([f, w]) => [f, w * (ch.ryzyko < 0.35 && f.startsWith("5") ? 1.6 : 1)] as [string, number]));
   if (kryzys === ulubiona) kryzys = ulubiona.startsWith("5") ? "4-5-1" : "5-3-2";
