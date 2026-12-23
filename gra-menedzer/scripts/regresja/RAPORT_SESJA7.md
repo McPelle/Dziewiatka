@@ -374,3 +374,4 @@ Reguła z realizmMeczu, zatwierdzona przez koordynatora 23.12: Ekstraklasa–II 
 - Podpięte: ceremonia pucharu (fanfara, gdy wygrał klub gracza) i podsumowanie sezonu (plansza tabeli: mistrzostwo / podium / strefa spadkowa).
 - Odsłuch wymaga przeglądarki z dźwiękiem, tutaj niesprawdzony. Typy zielone.
 - Muzyka według nastroju (pkt 49 cz. 2): `ustawNastroj(−1…1)` z serii wyników (punkty na mecz z ostatnich 5 meczów sezonu, `PanelDnia`). Przy odtwarzaniu losowym wybór następnego utworu jest ważony energią gatunku (dnb, trance, house, rock w górę przy dobrej serii; lo-fi, chill, ambient przy złej; do tego moll i tempo). Przy nastroju 0 wybór równy, jak dotąd. Ręczny wybór utworu bez zmian.
+- Okno miksu (pkt 50 cz. 2): w ustawieniach dźwięku meczu doszedł przełącznik efektów interfejsu. Jedno okno zawiera: ogólną, trybuny, głosy, muzykę, efekty interfejsu, warstwy przestrzenne i tryb komentarza (napisy / głos / oba).
