@@ -727,3 +727,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** plan zmian AI: mniej zmian w meczu tła (ok. 7,6 zamiast 10,8 na mecz Ekstraklasy, jak w meczu symulowanym); Mecz3D (monitor VAR) — osobny commit w obszarze sesji 4
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24d — port przepisów P5–P18 i sędziów P21–P22 z agent-ifab-2117 (b8efb4e9f + testy 68e3b8554)
+- **Zrobione:** cherry-pick -n b8efb4e9f i 68e3b8554 (tylko część L testu 74; J i K — pominięte punkty P114/P52, P29, P33, P109): przebieg.ts, sztab.ts, index.ts, sytuacje.ts, raport.ts, doliczony.ts, mecz.ts, meczNaZywo.ts, puchar.ts (seria karnych: zLosem + ziarnoZ zamiast zZiarnem), obsada.ts, naZywo.ts, lawkaLive.ts, rozstrzygniecie.ts, types.ts, Relacja.tsx; test P16: mecz symulowany z tym samym ziarnem globalnym
+- **Źródło:** IFAB Laws of the Game 2025/26 (Przepisy 1, 3, 5, 7, 10, 11, 12) — opis i źródła w przepisyIfab/README.md (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** częstości zdarzeń na mecz — MODEL (README, NA_MECZ)
+- **Ryzyka:** kody minut dopisane na końcu NA_MECZ (wcześniejsze zdarzenia bez zmian); Relacja.tsx (UI) — kilka linii z portu
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

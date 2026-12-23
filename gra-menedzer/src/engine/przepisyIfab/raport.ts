@@ -16,7 +16,7 @@ export function powodKartkiZOpisu(e: Pick<Zdarzenie, "typ" | "opis">): string | 
 /** Wpisy do raportu dnia (pusta lista, gdy w meczu nie było zdarzeń z przepisów). */
 export function wpisyPrzepisowMeczu(w: Pick<Wynik, "zdarzenia">): string[] {
   const zd = [...(w.zdarzenia ?? [])].sort((a, b) => a.min - b.min), out: string[] = [];
-  const prz = zd.filter((e) => e.typ === "przepis").map((e) => `${minuta(e.min)} ${e.opis}`);
+  const prz = zd.filter((e) => e.typ === "przepis").map((e) => { const n = numerPrzepisu(e); return `${minuta(e.min)} ${e.opis}${n ? ` [${n}]` : ""}`; }); // P18: numer przepisu
   if (prz.length) out.push(`📐 Przepisy gry (${prz.length}): ${lista(prz, 3)}`);
   const kar = zd.map((e) => { const p = powodKartkiZOpisu(e); return p ? `${minuta(e.min)} ${e.typ === "zolta" ? "🟨" : "🟥"} ${p}` : null; }).filter((x): x is string => !!x);
   if (kar.length) out.push(`⚖ Kartki — powody: ${lista(kar, 4)}`);
@@ -33,5 +33,22 @@ export function wpisyPrzepisowMeczu(w: Pick<Wynik, "zdarzenia">): string[] {
 export function wynikMojejKolejki(s: StanGry): Wynik | null {
   const l = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]; if (!l) return null;
   for (const k of [s.kolejka - 1, s.kolejka]) { const w = l.wyniki?.[k]?.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (w) return w; }
+  return null;
+}
+
+/** P18 — asystent przepisów: numer Przepisu Gry IFAB (2026/27), którego dotyczy wpis protokołu (`przepis`, kartka, VAR).
+ *  Rozpoznanie z treści wpisu (te same teksty w obu silnikach); null — wpis bez jednoznacznego przepisu. */
+const NUMERY: [RegExp, number | string][] = [
+  [/^kontrola boiska/, 1], [/^zderzenie głowami|ocena urazu głowy/, "3 · protokół urazów głowy"], [/osoba z zewnątrz|wejście na boisko bez zgody/, 3],
+  [/^korzyść/, 5], [/dla (trenera|asystenta trenera)/, 5], [/opatrywany na boisku/, 5],
+  [/^doliczony czas|^przerwa na (schłodzenie|płyny)/, 7], [/rzut sędziowski/, 8], [/seria rzutów karnych/, 10],
+  [/spalon/, 11], [/zagranie ręką|w rękę/, 12], [/bramkarz trzymał piłkę/, 12],
+  [/rzut wolny pośredni/, 13], [/^rzut karny/, 14], [/z wrzutu|wrzut|przy wrzucie/, 15], [/rzut(u)? od bramki/, 16],
+];
+export function numerPrzepisu(e: Pick<Zdarzenie, "typ" | "opis">): string | null {
+  if (e.typ === "var") return "Protokół VAR";
+  if (e.typ === "zolta" || e.typ === "czerwona") return /bez zgody sędziego/.test(e.opis) ? "Przepis 3 i 12" : powodKartkiZOpisu(e) ? "Przepis 12" : null;
+  if (e.typ !== "przepis") return null;
+  for (const [re, n] of NUMERY) if (re.test(e.opis)) return `Przepis ${n}`;
   return null;
 }

@@ -127,3 +127,40 @@ Relacja meczu (wspólna dla menedżera i zawodnika: `ui/mecz/Relacja.tsx`) pokaz
 (`karieraZawodnika/dzien.ts`, z protokołu meczu) — dostaje te same wpisy z `wpisyPrzepisowMeczu`: 📐 przepisy gry, ⚖ powody
 kartek, 📺 VAR (sprawdzenia, przeglądy przy monitorze i z wozu, zmienione decyzje). Mecz rozegrany na żywo trafia do raportu
 przez `meczZeScenariusza` (te same typy zdarzeń co mecz symulowany).
+
+# Doliczony czas (Przepis 7.3) — `doliczony.ts`
+
+Jedna tabela minut za zdarzenie (model gry) dla obu silników: gol 0,6, zmiana 0,4 (w przerwie 0), uraz 1, żółta 0,15 (gra na
+czas 0,5), czerwona 0,5, opieka / krew 0,5, powtórka karnego 0,5, VAR wg protokołu (sprawdzenie 0,5, z wozu 1, OFR 2).
+Ogłoszenie: suma + zaokrąglenie 0,3–1,2 min, 1–10 min. Na żywo — `dolicz()` w chwili zdarzenia (plus incydenty kibiców i
+schłodzenie); symulowany — z protokołu zdarzeń (`minutyZZdarzen`), wstępnie przed przepisami 2026/27, ostatecznie po nich.
+Plan zmian trenera AI (`silnikSymulacja/planZmian.ts`) — ta sama liczba zmian w obu silnikach; mecz tła na żywo stosuje
+przepisy zmian ligi TEGO meczu (nie ligi gracza). Pomiar (sekcja 74, 60 meczów): Ekstraklasa II poł. 6,2 / 6,2 min,
+IV liga 6,3 / 6,5; zmiany 8,2 / 7,7.
+
+## 2.1.20 — pozostałe przepisy z listy 150 (P5–P18) i sędziowie (P21, P22)
+
+Jeden silnik dla meczu symulowanego (`mecz.ts`) i na żywo (`meczNaZywo.ts`), więc 4 kariery (MS, MG, ZS, ZG) dostają te same wpisy.
+Zdarzenia liczone z hasza meczu / ziarna meczu; strumień losowania wyniku się nie zmienia (kody minut dopisane na KOŃCU `NA_MECZ`).
+
+* **P5 (Przepis 10.3)** — `przebieg.wyrownajWykonawcow`: drużyna z większą liczbą zawodników zmniejsza liczbę wykonawców; bramkarz
+  zostaje (odpadają najsłabsi z pola). `rozstrzygniecie.seriaKarnych` losuje przez `rnd`, w pucharze z ziarna meczu (`zZiarnem`).
+* **P6 (Przepis 5.3)** — kod `korzyscPowrot` (korzyść nie nastąpiła → powrót do przewinienia); `sytuacje.kartkaPoKorzysci`: część
+  żółtych za faul pokazana przy najbliższej przerwie (skala: profil sędziego `korzysc`).
+* **P7 (Przepisy 5 i 12)** — `sztab.ts`: kartki trenera / asystenta z tego samego generatora strefy technicznej
+  (`generatorUbioru.zdarzenieStrefy`) w obu silnikach; wpis do protokołu (relacja).
+* **P9 (Przepis 12)** — kody `rekaObrys` / `rekaNaturalna`; `sytuacje.kartkaPrzyKarnym`: ręka SPA → żółta, DOGSO ręką → czerwona,
+  DOGSO przy próbie gry piłką → żółta, bez próby (trzymanie, pchnięcie) → czerwona. Średnia czerwonych przy karnych bez zmian (model).
+* **P10 (Przepis 11)** — kody `spalonyBramkarz` (przeszkadzanie bramkarzowi), `spalonyCelowe` (celowe zagranie obrońcy),
+  `spalonyStaly` (brak spalonego z wrzutu, rożnego, rzutu od bramki).
+* **P11 (Przepis 7.3)** — `przebieg.tekstDoliczonego`: tablica sędziego technicznego tam, gdzie jest w obsadzie
+  (`generatorSedziow/zasady.skladObsady`), niżej sygnalizuje sędzia główny; wpis w protokole obu silników.
+* **P12** — `przebieg.chlodzenieMeczu`: ten sam warunek (upał ≥ 32°C) i ta sama długość (`generatorUbioru.przerwaNaSchlodzenie`)
+  w obu silnikach; czas doliczany (`doliczony.minutyZZdarzen`).
+* **P15** — `przebieg.ocenaGlowySym`: zderzenie głowami z oceną przy linii w meczu symulowanym (częstość i powroty jak na żywo,
+  2,5 min doliczone); zmiany poza limitem nadal tylko tam, gdzie organizator przyjął protokół (`lista2Reszta.PROTOKOL_WSTRZASNIEN`).
+* **P16 (Przepis 1)** — `przebieg.kontrolaBoiska`: wpis kontroli boiska przed meczem wg warunków dnia (bez przekładania meczu).
+* **P17 (Przepis 3.9 / 12)** — kody `osobaZZewnatrz` (rzut sędziowski) i `wejscieBezZgody` (żółta + rzut wolny pośredni).
+* **P18** — `raport.numerPrzepisu`: numer przepisu przy każdym wpisie (relacja `ui/mecz/Relacja.tsx`, raport dnia).
+* **P21** — `sedziaDoSymulacji` zwraca też `faule` i `korzysc` (jak `sedziaNaZywo`); mecz symulowany liczy z nich faule i korzyść.
+* **P22** — `Wynik.sedzia.klubowi`: w klasach A–C, gdy kolegium deleguje samego sędziego, relacja pokazuje asystentów klubowych.
