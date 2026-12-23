@@ -1,5 +1,13 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## NADRZĘDNE: SESJE PRACUJĄ 24/7 — ZERO BEZCZYNNOŚCI (decyzja gracza 23.12, bezterminowo)
+- Every session 2–7 and every agent works non-stop, 24/7. Not a single idle minute, regardless of what the coordinator has handed out.
+- NEVER end a turn without the next task in hand. After a submission, immediately take the next point from your queue; don't wait for review.
+- Queue empty → pick the next points yourself (git log --all --grep first, so there's no duplication) from PRZEGLAD_150.md, TRACKER_220.md, your G list and your area's backlog. Send the coordinator one line ("I'm taking X, Y, Z") and START at once.
+- Waiting for another session's decision/change → take something else in the meantime; never wait idle.
+- Coordinator: checks every 15 minutes (send_later chain + hourly fallback). An idle session gets work immediately; a submission gets an answer in the same check.
+- Still applies: CPU lock, BRAMKA, AKCEPTACJA, limit savings. Working 24/7 does NOT mean extra heavy jobs outside flock.
+
 ## NADRZĘDNE: ŁĄCZENIE ŁATEK (decyzja gracza 23.12, na stałe)
 - Zamiast wydawać każdą zmianę osobno — łączymy 2–4 gotowe paczki w jedną większą łatkę (jedno scalanie, jeden komplet testów, jedna bramka, jedno wydanie). Oszczędza limit i czas.
 - Sesje i agenci oddają gotowe, przyjęte etapy; koordynator zbiera je w łatkę zbiorczą. Nikt nie prosi o osobne wydanie pojedynczej drobnej zmiany.
