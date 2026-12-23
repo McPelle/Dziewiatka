@@ -223,3 +223,5 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 * **Połysk strefy T** (czoło, grzbiet nosa, kości policzkowe): szorstkość ×(1−0,32·strefa) — tylko postać 4K.
 * Zrzut: `zrzuty_sesja5/e2_twarz_kask_okluzja_przed_po.jpg`. Testy: tsc czysto, parytet 20 + 160–169 OK, jakosc4k 46 OK.
 * **Werdykt własny:** kask LEPIEJ (zniknął), głębia oczodołów LEPIEJ (umiarkowanie), połysk strefy T — ledwie widoczny w tym świetle.
+* **Sylwetka całej postaci (E2, obok Gra B N3 00:48 — kadr tylko lokalnie):** `zrzuty_sesja5/e2_sylwetka_cala.jpg` (stroje 360°,
+  dwa komplety). Proporcje (głowa/tułów/nogi, długość spodenek, getry, korki) RÓWNO; poza studyjna (A), w meczu animacja.
