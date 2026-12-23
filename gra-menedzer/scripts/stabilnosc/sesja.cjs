@@ -183,7 +183,7 @@ function monitor() {
   const dzienGry = () => strona.evaluate(() => new Promise((ok) => {
     const r = indexedDB.open("dziewiatka", 1);
     r.onerror = () => ok(null);
-    r.onsuccess = () => { try { const q = r.result.transaction("kv", "readonly").objectStore("kv").get("menedzer-zapis-1"); q.onsuccess = () => { try { const s = JSON.parse(q.result); ok({ sezon: s.sezon, kolejka: s.kolejka, dzien: s.dzien ?? 0, licznikDni: s.licznikDni ?? 0 }); } catch (e) { ok(null); } }; q.onerror = () => ok(null); } catch (e) { ok(null); } };
+    r.onsuccess = () => { try { const q = r.result.transaction("kv", "readonly").objectStore("kv").get("menedzer-zapis-1"); q.onsuccess = () => { const v = q.result; /* G2-F: gzip (ui/zapisGzip.ts) */ (v && v.f === "gz1" ? new Response(new Blob([v.b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : Promise.resolve(v)).then((tx) => { try { const s = JSON.parse(tx); ok({ sezon: s.sezon, kolejka: s.kolejka, dzien: s.dzien ?? 0, licznikDni: s.licznikDni ?? 0 }); } catch (e) { ok(null); } }, () => ok(null)); }; q.onerror = () => ok(null); } catch (e) { ok(null); } };
   })).catch(() => null);
 
   try {

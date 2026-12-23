@@ -77,6 +77,7 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 // ——— Magazyn ———
 // Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
 // Dlatego na webie używamy IndexedDB (setki MB). Na telefonach (natywnie) zostaje AsyncStorage.
+import { rozpakuj, spakuj } from "./zapisGzip"; // G2-F: kompresja zapisu
 const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
 let _db: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
@@ -137,12 +138,13 @@ async function pobierz(k: string): Promise<string | null> {
   if (!WEB) return AsyncStorage.getItem(k);
   await migrujZLocalStorage();
   const v = await idb<unknown>("readonly", (st) => st.get(k));
-  return typeof v === "string" ? v : null;
+  return rozpakuj(v); // G2-F: gzip (gz1) albo zwykły napis (stare zapisy)
 }
 async function wstaw(k: string, v: string): Promise<void> {
   if (!WEB) return AsyncStorage.setItem(k, v);
   await migrujZLocalStorage();
-  await idb("readwrite", (st) => st.put(v, k));
+  const w = await spakuj(v); // G2-F: duże wartości jako gzip; bez CompressionStream — napis jak dotąd
+  await idb("readwrite", (st) => st.put(w, k));
 }
 async function usun(k: string): Promise<void> {
   if (!WEB) return AsyncStorage.removeItem(k);
