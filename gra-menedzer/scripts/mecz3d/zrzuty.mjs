@@ -70,6 +70,19 @@ if (process.argv.includes("--wydajnosc")) {
   console.table(wyniki); fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
   await b.close(); srv.close(); process.exit(0);
 }
+// --powtorka: mecz do pierwszego gola (przyspieszony), potem klatki powtórki (zza bramki i z boku) — arkusz
+if (process.argv.includes("--powtorka")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0.3; });
+  await p.waitForFunction(() => !!window.__rdzen.narz.powtorka, null, { timeout: 1500000, polling: 200 });
+  await p.evaluate(() => { window.__klatka = 1 / 30; });
+  const kl = [];
+  for (let i = 0; i < 6; i++) { await p.waitForTimeout(i ? 2500 : 300); const uj = await p.evaluate(() => window.__rdzen.narz.powtorka); if (!uj) break; kl.push([(await p.screenshot({ type: "jpeg", quality: 70 })).toString("base64"), `powtórka · ${uj}`]); }
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1600, height: 400 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">${kl.map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:13px sans-serif;background:#0009;padding:1px 5px">${o}</span></div>`).join("")}</body>`);
+  { const f = path.join(WYJ, `${ETAP}_powtorka_gola.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 72, fullPage: true }); console.log("arkusz", path.relative(GRA, f), kl.length, "klatek"); }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
 if (process.argv.includes("--sedziowie")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });

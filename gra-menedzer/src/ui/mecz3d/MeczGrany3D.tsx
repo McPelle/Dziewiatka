@@ -25,6 +25,7 @@ import { krokTkaninSceny, podepnijTkaniny } from "../three/siatkaTkanina";
 import { korygujRece } from "./ruch/korektaRak";
 import { poraMeczu } from "./poraMeczu";
 import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
+import { BuforPowtorki, kameraPowtorki, type Powtorka } from "./powtorka";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
@@ -59,7 +60,7 @@ import { ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
 import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
-export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number;
+export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** narzędzia wydajności: obciążenie sceny wg grup (widoczne siatki, trójkąty z instancjami) */ rozbicie?: () => { grupa: string; siatki: number; trojkaty: number }[];
   /** pomiar (narzędzia wydajności): czas logiki klatki na CPU [ms, średnia krocząca], rysowania (wysłanie poleceń) [ms],
    *  szczebel jakości, trójkąty i wywołania rysowania ostatniej klatki, liczba geometrii i tekstur w pamięci GPU */
@@ -104,6 +105,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number] }>({ kropki: [], pilka: [0, 0] });
   const [tryb, setTryb] = useState<"atak" | "obrona">("atak");
   const [zaslona, setZaslona] = useState<[number, number][]>([]);
+  const [wPowtorce, setWPowtorce] = useState(false); // powtórka: HUD gry schowany (jak w transmisji)
   const [ster, setSter] = useState<string | undefined>(o.sterowany);
   const znacznik = useRef<unknown>(null);
   const odRef = useRef<Odgrywacz | null>(null);
@@ -259,6 +261,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
       let zmianNadanych = m.zmianyLog?.length ?? 0;
+      // powtórki (D11): bufor 10 s, po golu odtworzenie w zwolnionym tempie (0,45×) z dwóch ujęć; dotknięcie — pominięcie
+      const bufor = new BuforPowtorki(600); let powt: Powtorka | null = null, golZa = -1, golX = 0;
+      const pomin = () => { if (powt) powt.koniec = true; }; window.addEventListener("pointerdown", pomin);
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
       // mechanika bez zmian — tylko częstotliwość miksera animacji)
@@ -271,7 +276,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const dt = (ck ?? Math.min(0.05, msK / 1000)) * (oRef.current.tempo ?? 1);
         if (!o.regulatorStaly && reg.klatka(msK)) { dopasuj(); ustawDopisekFps(reg.opis()); oszczedz(); }
         // silnik: nowa minuta, gdy odgrywacz skończył poprzednią
-        if (minutaGotowa && od.gotowa && !koniec) {
+        if (!powt && minutaGotowa && od.gotowa && !koniec) {
           if (m.koniec || (o.stopMinuta !== undefined && m.min >= o.stopMinuta)) { koniec = m.koniec; if (m.koniec) { napis = "KONIEC MECZU"; napisT = 99; o.onKoniec?.(); } }
           else if (o.silnik) {
             // silnik prowadzi MeczNaZywo: prośba o minutę raz, potem czekamy na zmianę klucza minuty (krokMinuty po tamtej stronie)
@@ -286,10 +291,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // sterowanie
         const st = sterRef.current;
         od.sterowany = st.id ?? null; od.joy = [st.joy[0] * flip(), st.joy[1] * flip()]; od.sprint = st.sprint;
-        acc += dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) {
+        acc += powt ? 0 : dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) {
           if (narz.samaPilka) { krokPilki(od.pilka, 1 / 60, warNarz); narz.t += 1 / 60; } else od.krok(1 / 60);
           acc -= 1 / 60; n++;
           const fs = flip(), bpp = od.pilka.p; _pil.set(bpp[0] * fs, bpp[1], bpp[2] * fs);
+          { const cm = new Map<string, [number, number, number, number, number]>(); for (const c of od.ciala.values()) cm.set(c.id, [c.p[0] * fs, c.y, c.p[1] * fs, Math.atan2(c.h[0] * fs, c.h[1] * fs), Math.hypot(c.v[0], c.v[1])]);
+            bufor.zapisz({ pilka: [bpp[0] * fs, bpp[1], bpp[2] * fs], ciala: cm }); }
+          if (golZa > 0 && --golZa === 0) { const kl = bufor.ostatnie(Math.min(bufor.dlugosc, 60 * 7)); if (kl.length > 60) powt = { klatki: kl, t: 0, tempo: 0.45, xBramki: golX, koniec: false }; }
           let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
           _zaw.length = iz;
           krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
@@ -298,7 +306,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         for (; ostZd < od.zdarzenia.length; ostZd++) {
           const z = od.zdarzenia[ostZd];
           nadajZRdzenia(z, m, flip()); // szyna zdarzeń 3D: komentarz 3D, dźwięk, trybuny (jak przy starej scenie)
-          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } }
+          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * 52.5; } // powtórka: 1,25 s po golu (radość, siatka)
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2); }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ]) rez.wymus(uj[z.typ]!, 2.2);
@@ -307,9 +315,21 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
+        // powtórka: klatka z bufora (zwolnione tempo), siatki liczone z odtwarzanej piłki; koniec — powrót do gry
+        let kl: import("./powtorka").KlatkaPowtorki | null = null;
+        if (powt) {
+          const dtR = ck ?? Math.min(0.05, msK / 1000); powt.t += dtR;
+          const i = Math.floor(powt.t * 60 * powt.tempo);
+          if (powt.koniec || i >= powt.klatki.length) { powt = null; napis = null; napisT = 0; }
+          else {
+            kl = powt.klatki[i]; napis = "POWTÓRKA"; napisT = 0.5;
+            const bp0 = kl.pilka; _pil.set(bp0[0], bp0[1], bp0[2]); krokTkaninSceny(siatki, dtR * powt.tempo, od.t + powt.t, _pil, R_PILKI, [], wiatrSiatki);
+          }
+        }
         // postacie i piłka (układ wyświetlania)
         const f = flip();
         for (const [id, p] of postacie) {
+          if (kl) { const q = kl.ciala.get(id); if (!q) { p.g.visible = false; continue; } p.g.visible = true; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3]; animuj(p, q[4], dt * (powt?.tempo ?? 1)); continue; }
           const c = od.ciala.get(id);
           if (!c) { p.g.visible = false; continue; }
           p.g.visible = true; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
@@ -333,13 +353,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
           animuj(p, vs, dt);
         }
-        const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
+        const bp = od.pilka.p; if (kl) pilka.position.set(kl.pilka[0], kl.pilka[1] + R_PILKI * 0.6, kl.pilka[2]); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
         const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
         const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
-        const ujK = narz.kamera ?? uj;
+        narz.powtorka = kl && powt ? ((powt.t * 60 * powt.tempo) / powt.klatki.length < 0.5 ? "zaBramka" : "zBoku") : null;
+        const ujK = narz.kamera ?? (kl && powt ? kameraPowtorki(powt, kl.pilka, Math.min(1, (powt.t * 60 * powt.tempo) / powt.klatki.length), rez.bok) : uj);
         kamera.position.set(...ujK.poz); kamera.lookAt(...ujK.cel); if (Math.abs(kamera.fov - ujK.fov) > 0.01) { kamera.fov = ujK.fov; kamera.updateProjectionMatrix(); }
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
         stad.aktualizuj(teraz / 1000, 0.3);
@@ -367,7 +388,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // piłka i zawodnik z piłką na ekranie (układ poziomy) — przycisk nad nimi przygasa
           const ek = (x: number, y: number, z: number): [number, number] => { const v = new THREE.Vector3(x, y, z).project(kamera); return [((v.x + 1) / 2) * W(), ((1 - v.y) / 2) * H()]; };
           const pz: [number, number][] = [ek(bp[0] * f, bp[1], bp[2] * f)]; const cp = od.przy ? od.ciala.get(od.przy) : undefined; if (cp) pz.push(ek(cp.p[0] * f, 1, cp.p[1] * f));
-          setZaslona(pz);
+          setZaslona(pz); setWPowtorce(!!powt);
         }
       };
       raf = requestAnimationFrame(petla);
@@ -384,7 +405,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         return [...wynik].map(([grupa, w]) => ({ grupa, siatki: w.siatki, trojkaty: Math.round(w.trojkaty) })).sort((a, b) => b.trojkaty - a.trojkaty);
       };
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz });
-      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
     return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
@@ -408,11 +429,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       <Tabelka t={tab} />
       {/* komentarz 3D (duet sprawozdawca + ekspert) — ten sam moduł co przy starej scenie, słucha szyny zdarzeń 3D */}
       {o.silnik ? <NapisyKomentarza s={o.s} m={o.m} o={{ widzow: o.widzowie ?? 0, pojemnosc: o.s.kluby[o.m.dom.klubId]?.pojemnosc ?? 10000 }} /> : null}
-      <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />
-      {sterZ ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
+      {wPowtorce ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />}
+      {sterZ && !wPowtorce ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
-      <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />
-      <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />
+      {wPowtorce ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}
+      {wPowtorce ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />}
     </View>
   );
 }

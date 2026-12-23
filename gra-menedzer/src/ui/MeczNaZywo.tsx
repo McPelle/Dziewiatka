@@ -385,15 +385,15 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: panelMeczu ? 0 : 5 }}>
             <MeczGrany3D bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
               onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined}
-              pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} widzowie={ust.pusto ? 0 : ust.widzowie} />
+              pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} noc={ust.noc ? true : undefined} widzowie={ust.pusto ? 0 : ust.widzowie} />
             {startTxt ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
-            <Pressable testID="panel-meczu" onPress={() => setPanelMeczu(true)} style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
+            <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>
             </Pressable>
           </View>
         ) : null}
         {!przed && !bez3D && !staraScena && panelMeczu ? (
-          <Pressable onPress={() => setPanelMeczu(false)} style={{ position: "absolute", right: 10, top: 8, zIndex: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: M.akcent }}>
+          <Pressable testID="wroc-do-meczu" onPress={() => { setPanelMeczu(false); if (!m.koniec) graj(ostatniaPr || 1); }} style={{ position: "absolute", right: 10, top: 8, zIndex: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: M.akcent }}>
             <Text style={{ color: "#111", fontWeight: "900", fontSize: 12 }}>▶ Wróć do meczu</Text>
           </Pressable>
         ) : null}
