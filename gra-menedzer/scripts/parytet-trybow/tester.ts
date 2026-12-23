@@ -4714,6 +4714,11 @@ async function sekcja251PodatekNieruchomosci() {
   const po = ks(), placono = kasa0 - k.kasa;
   ok((oczek <= 0 ? !w.length : w.length === 1 && placono === p.rata * oczek && (przed == null || po! - przed === placono)) && !PN.rozliczPodatekNieruchomosci(s).length,
     `raty za miesiące po terminie (${d.toISOString().slice(0, 10)}: ${Math.max(0, oczek)} × ${p.rata} zł = ${placono} zł z kasy${przed == null ? "" : ", w księdze „obiekt”"}), drugie wywołanie tego dnia — nic`);
+  // klub AI z własnym obiektem — te same zasady (1:1): raty z jego kasy, bez wpisu w skrzynce gracza
+  const ai = s.ligi[k.poziom - 1].kluby.map((id) => s.kluby[id]).find((x) => x && x.id !== k.id)!;
+  zastosujZakladanie(s, ai.id, { forma: "spzoo", obiekt: "budowa", kadra: "otwarty", sztab: "sam" }); ai.zakladanie!.rokObiektu = rok - 1;
+  const kasaAi = ai.kasa, wAi = PN.rozliczPodatekNieruchomosci(s), pAi = PN.podatekKlubu(ai);
+  ok(oczek <= 0 || (kasaAi - ai.kasa === pAi.rata * oczek && !wAi.length), `klub AI z własnym obiektem (${ai.nazwa}) płaci na tych samych zasadach: ${kasaAi - ai.kasa} zł (${Math.max(0, oczek)} × ${pAi.rata} zł), bez wpisu w skrzynce gracza`);
   zastosujZakladanie(s, k.id, { forma: "uks", obiekt: "budowa", kadra: "otwarty", sztab: "sam" });
   ok(!PN.podatekKlubu(k).naliczany && /dzieci i młodzieży/.test(PN.podatekKlubu(k).powod), "UKS z własnym obiektem — zwolnienie z art. 7 ust. 1 pkt 5 (obiekt stowarzyszenia na sport dzieci i młodzieży)");
   zastosujZakladanie(s, k.id, { forma: "stowarzyszenie", obiekt: "gminny", kadra: "otwarty", sztab: "sam" });
