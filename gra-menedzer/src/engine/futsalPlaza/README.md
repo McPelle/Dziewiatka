@@ -529,6 +529,8 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 
 ### P129 — czerwona kartka w futsalu (2.1.19)\n- Źródło: Przepisy Gry w Futsal FIFA, Law 3 „Players and substitutes sent off” (tekst: thefa.com, FIFA Futsal Laws of the Game): rezerwowy zastępuje wykluczonego po dwóch pełnych minutach; wcześniej po golu: 5 na 4 i gol drużyny w przewadze — uzupełnienie do pięciu; 3–4 na 3–4 — bez zmian; 5 na 3 / 4 na 3 — tylko o jednego; gol drużyny w mniejszej liczbie — bez zmian; wykluczony nie wraca.\n- Gra: przepisyMeczu.poGoluWOslabieniu (wszystkie przypadki), wpis P129 w Zasadach; liga.ts: czerwone obu drużyn w tym samym czasie — część wspólna 4 na 4 bez przewagi (minuty kartek z osobnego losu „czerwonaMin”, tylko przy dwóch czerwonych — pozostałe mecze bez zmian). MODEL: szansa czerwonej i tempo goli w przewadze (jak w 2.1.16).
 
+### minutaFP — minuta meczu dla sceny 3D (2.1.19, dla sesji 4)\n- `minutaFP(s, L, kol, m, min, sklady?)` → sekwencja zagrań w formacie meczu na żywo (PunktAkcji), delty strzałów, fauli i goli, czerwona kartka, faule akumulowane w połowie, okres. Gole w minutach z relacji (`planRelacjiFP` — te same losowania co tekst), w minucie gola sekwencja kończy się golem; faule z wyniku ligi (`MeczFP.fa` — z tych samych losowań co rzuty z 10 m, Przepisy Gry w Futsal FIFA 2025/26, Przepis 13.4–13.5); deterministycznie z klucza meczu.\n- MODEL: strzały na mecz (STRZALY_FP: futsal 18, plaża 16 na drużynę — brak publicznej statystyki), czasy fauli w połowie (hasz), kształt sekwencji, faule na plaży.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

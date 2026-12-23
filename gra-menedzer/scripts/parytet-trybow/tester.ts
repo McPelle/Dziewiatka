@@ -3363,6 +3363,18 @@ async function sekcja2118CzerwonaHaliPlazy() {
     ok(zCz > 50, `${dysc}: czerwone kartki występują w symulacji (${zCz} meczów z czerwoną dla gospodarzy na 3000)`);
     ok(roznCz / zCz < roznBez / bez, `${dysc}: osłabienie po czerwonej obniża bilans bramek (${(roznCz / zCz).toFixed(2)} vs ${(roznBez / bez).toFixed(2)} bez kartki)`);
     if (dysc === "plaza") ok(remisPlaza === 0, "plaża: nadal brak remisów (dogrywka i karne) także po kartkach");
+    { // 2.1.19 (dla sesji 4): minutaFP — minuta meczu hali / plaży dla sceny 3D, jeden organizm z wynikiem ligi i relacją
+      let zgG = 0, zgMin = 0, zgF = 0, zgKon = 0, det = 0, z10 = 0, N = 0; const dl = dysc === "futsal" ? 40 : 36;
+      for (let k = 0; k < 40; k++) { const m = FP.symulujMecz(s, L, k, 0, 1); N++; const P = FP.planRelacjiFP(s, L, k, m);
+        const M = Array.from({ length: dl }, (_, mi) => FP.minutaFP(s, L, k, m, mi));
+        const sG = M.reduce((a: number[], x: any) => [a[0] + x.delta.gole[0], a[1] + x.delta.gole[1]], [0, 0]); if (sG[0] === m.ga && sG[1] === m.gb) zgG++;
+        const minG = P.gole.map((g: any) => Math.floor(g.t / 60)).sort((a: number, b: number) => a - b).join(), minM = M.flatMap((x: any, mi: number) => Array(x.delta.gole[0] + x.delta.gole[1]).fill(mi)).join(); if (minG === minM) zgMin++;
+        if (M.every((x: any) => !(x.delta.gole[0] + x.delta.gole[1]) || x.sek[x.sek.length - 1].zdarzenie === "gol")) zgKon++;
+        if (dysc === "futsal") { const fa = m.fa!; if (M[19].fauleAkum.join() === `${fa[0][0]},${fa[1][0]}` && M[39].fauleAkum.join() === `${fa[0][1]},${fa[1][1]}`) zgF++;
+          if ([0, 1].every((j) => (m.z10m?.[j] ?? 0) === Math.max(0, fa[j][0] - 5) + Math.max(0, fa[j][1] - 5))) z10++; } else { zgF++; z10++; }
+        if (JSON.stringify(FP.minutaFP(s, L, k, m, 7)) === JSON.stringify(M[7])) det++; }
+      ok(zgG === N && zgMin === N && zgKon === N && zgF === N && z10 === N && det === N,
+        `${dysc}: minutaFP (scena 3D) — gole = wynik ligi ${zgG}/${N}, minuty goli = relacja ${zgMin}/${N}, w minucie gola sekwencja kończy się golem ${zgKon}/${N}, faule akumulowane w połowach = wynik ligi ${zgF}/${N} (rzuty z 10 m od 6. faulu ${z10}/${N}), deterministycznie ${det}/${N}`); }
     if (dysc === "futsal") { // P129 (FIFA Futsal Law 3): uzupełnienie po golu w osłabieniu i wspólne osłabienie obu drużyn
       const P = FP.poGoluWOslabieniu; const pp = (x: number, y: number) => { const r = P(x, y); return `${r.strzelaja}:${r.traca}`; };
       let obie = 0;

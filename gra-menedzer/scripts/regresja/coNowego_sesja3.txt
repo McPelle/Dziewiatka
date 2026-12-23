@@ -101,3 +101,4 @@ Czerwona kartka w futsalu działa dokładnie według przepisów FIFA — także 
 Gol w doliczonym czasie pierwszej połowy liczy się do wyniku do przerwy i pokazuje się jako 45+1'.
 Mecze 1. Ligi kończą się tyloma golami, ile średnio w prawdziwej lidze.
 W protokole i relacji meczu widać delegata meczowego — na szczeblu centralnym zawsze, niżej przy meczach podwyższonego ryzyka.
+Mecze hali i plaży są gotowe do pokazania w 3D minuta po minucie — z tymi samymi golami co w wyniku i relacji.

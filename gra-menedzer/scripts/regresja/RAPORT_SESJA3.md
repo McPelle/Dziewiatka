@@ -799,3 +799,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** regulamin Ekstraklasy 2026/27 nieodczytany (wariant ostrożny: delegat na każdym meczu)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## minutaFP — minuta meczu hali i plaży dla sceny 3D (prośba sesji 4)
+- **Zrobione:** futsalPlaza/minutaFP.ts; relacja rozdzielona na planRelacjiFP (te same losowania — tekst bez zmian) i tekst; liga zapisuje faule drużyn w połowach (MeczFP.fa, pole opcjonalne, te same losowania); relacja: linia o 5. faulu z MeczFP.fa; sekcja 68: gole = wynik 40/40, minuty = relacja 40/40, faule akumulowane = wynik, rzuty z 10 m od 6. faulu, deterministycznie (futsal i plaża); sekcje 66–69, 77, 82, 100 zielone
+- **Źródło:** Przepisy Gry w Futsal FIFA 2025/26 (7.1, 13.4–13.5), Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 (7.1)
+- **Model gry:** STRZALY_FP, czasy fauli, kształt sekwencji, faule na plaży
+- **Ryzyka:** składy: drużyny hali nie mają kadr — bez parametru sklady stałe identyfikatory fp:<liga>:<drużyna>:<0–4> (0 = bramkarz)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
