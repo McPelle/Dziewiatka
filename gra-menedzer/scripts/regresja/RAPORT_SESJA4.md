@@ -358,3 +358,22 @@ Rozkład CPU klatki na Mali (ms; różnica po wyłączeniu składnika, `ROZKLAD=
 | UI (React) | poza klatką sceny | poza klatką sceny |
 
 GPU to SwiftShader — czasy GPU nie odpowiadają telefonom; powyżej tylko CPU wątku głównego.
+
+## Haki sesji 7: opady i tania murawa na słabym szczeblu (23.12, pomiar CPU ×4)
+
+Ta sama maszyna, ten sam dzień, A/B z commitem z poprzedniego pomiaru (23a62a835, wtedy SE2 25,1 ms): stary commit
+mierzy dziś SE2 30,9–31,6 ms, XR 32,1, Mali 28,5 — maszyna jest wolniejsza o ok. 6 ms/klatkę, więc liczby porównuję
+tylko w parze stary ↔ nowy.
+
+| profil | stary 23a62a835 (ms) | nowy, sucho (ms) | nowy, deszcz (ms) |
+|---|---|---|---|
+| iPhone SE2 | 31,6 | 34,2–34,4 (rozkład: 30,6) | 31,0 |
+| iPhone XR | 32,1 | 35,2 | — |
+| Mali-G52 | 28,5 | 31,0–33,8 | 32,8 |
+
+- deszcz (opady sesji 7, plan za porą sceny — `noc`) nie dokłada kosztu ponad szum (±3 ms);
+- tania murawa (47b8e6a5e) na „niskiej”/„minimalnej”: rozkład „murawaProsta wł.” po podmianie ≈ 0 (wcześniej −2,1 ms);
+- profil CPU: czas klatki to głównie „(program)” — natywne wywołania GL rasteryzowane przez SwiftShader; JS < 3 ms;
+- obniżenie skali bufora (0,85 → 0,72) nie dało zysku — koszt nie jest w rasteryzacji pikseli, tylko w wywołaniach;
+- wzrost wobec starego commitu ok. +2,5 ms (wywołania 105 → 114 na SE2) — do odzyskania w pkt 23 (Web Worker) i
+  scalaniu wywołań trybun/band; próg ≥ 34 kl./s mierzony na tej maszynie: stary 31–35, nowy 28–32 kl./s.
