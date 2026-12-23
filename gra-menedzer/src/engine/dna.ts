@@ -177,6 +177,12 @@ export function zajeteDna(s: object): Set<number> {
   return z;
 }
 
+/** Sesja 7: klucz imienia i nazwiska (jak w tozsamoscDna) — ta sama para znaczy dla strażnika DNA „ta sama osoba”. */
+export function kluczImienia(o: object): string | null {
+  const x = o as { imie?: unknown; nazwisko?: unknown };
+  return typeof x.imie === "string" && typeof x.nazwisko === "string" ? `${x.imie.trim()}\u0001${x.nazwisko.trim()}` : null;
+}
+
 /** Tożsamość osoby dla strażnika DNA: imię + nazwisko (ta sama osoba w kilku strukturach stanu), inaczej sam obiekt. */
 function tozsamoscDna(o: { dna?: number }): unknown {
   const x = o as { imie?: unknown; nazwisko?: unknown };

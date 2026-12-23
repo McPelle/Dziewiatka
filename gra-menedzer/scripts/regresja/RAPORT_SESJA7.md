@@ -400,3 +400,15 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Spiker: głosy mają własny AudioContext, więc dźwięk meczu oddaje IR obiektu (`glosy/stan.ts` `ustawPoglosObiektu`),
   a `glosy/silnik.ts` składa z niej ConvolverNode dla roli „spiker” (wysyłka 0,12 + 0,14·RT60, maks. 0,55; HP 160 Hz). Na stadionie też.
 - Zwiad: tabele pochłaniania (Everest, „Master Handbook of Acoustics”), wzór Sabine'a — bez nowych zależności.
+
+## Unikalność ludzi świata (błąd z testów 2.1.18: 233 imienników przy zapewnijLudziKlubu dla wszystkich klubów)
+- Przyczyna u źródła: osoby świata brały imię i nazwisko z wąskiej puli `osobaZKlucza` (~1840 par) bez sprawdzania imienników;
+  przy 4026 osobach (165 klubów + miasta) zderzenia są nieuniknione. W lidze gracza (~400 osób) po prostu ich nie było widać.
+- Naprawa (`engine/ludzieSwiata/index.ts` `nowaOsoba`): imiennik → nowe imię i nazwisko z szerokiej puli `imieZSzerokiejPuli`
+  (`generatorRozmow/osobowosc.ts`: imiona gry + popularne imiona żeńskie z wykazu PESEL, nazwiska z list gry, także regionalne),
+  ta sama płeć i klucz osoby (DNA i id bez zmian). Wąska pula zostaje — z niej żyją klucze rozmów starych zapisów.
+- Parytet trybów: osoba omija imiona ludzi z zakresów obsadzonych nie później niż jej własny (nie zależy od klubów, które jeden
+  przebieg obsadził później po innych awansach). Przy obsadzaniu to pełna unikalność; następca w starym zakresie może rzadko
+  trafić imiennika z zakresu nowszego.
+- Test `scripts/latka19/dup_ludzi.ts`: wszystkie kluby świata → 4026 osób, 0 powtórzeń imion, 0 powtórzeń DNA (wcześniej 992 grupy).
+  Testy: latka167 54/54, latka19 61/61, parytet trybów OK, tsc czysto.
