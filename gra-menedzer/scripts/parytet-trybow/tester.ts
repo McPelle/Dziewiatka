@@ -2493,8 +2493,9 @@ async function sekcja2111Rytualy() {
     "edytor rytuału i stylu: ten sam komponent (EdytorTozsamosci) w kreatorze kariery zawodnika i „Stwórz zawodnika” menedżera, styl wg pozycji");
   ok(/walidujTozsamosc\(s, d\.tozsamosc, \{[^}]*poz: KAT_POZ\[d\.pozS\]/.test(czytaj("src/engine/karieraZawodnika/kreator.ts")) && /walidujTozsamosc\(s, tozs, \{[^}]*poz \}/.test(czytaj("src/ui/EdytorZawodnika.tsx")), "walidacja stylu względem pozycji: ten sam walidator (engine/tozsamosc/start) w obu kreatorach");
   const HAKI: [string, RegExp[]][] = [
-    ["src/engine/mecz.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(z\)\.zmeczenie/, /wplywStylu\(z\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/]],
-    ["src/engine/meczNaZywo.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(p\)\.zmeczenie/, /wplywStylu\(p\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/, /wplywStylu\(st\)\.drybling/, /tekstRytualuTunel\(/]],
+    ["src/engine/mecz.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(z\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/]],
+    ["src/engine/meczNaZywo.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(p\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/, /wplywStylu\(st\)\.drybling/, /tekstRytualuTunel\(/]],
+    ["src/engine/zmeczenieMeczu.ts", [/wplywStylu\(z\)\.zmeczenie/]], /* jedno zmęczenie sym = na żywo — oba silniki wołają zmeczenieMeczu */
     ["src/engine/karieraZawodnika/dzien.ts", [/tekstRytualuDnia\(z\)/, /tekstStyluMeczu\(z/]], ["src/ui/mecz/Relacja.tsx", [/rytualyPrzedMeczem\(/]], ["src/ui/three/Mecz3D.tsx", [/gestRytualu3d\(zR\)/, /wychodziOstatni\(/]],
     ["src/ui/zawodnik/EdytorTozsamosci.tsx", [/etyk="Styl gry"/, /etyk="Rytuał przedmeczowy"/]]];
   const brak = HAKI.filter(([f, re]) => !re.every((r) => r.test(czytaj(f)))).map(([f]) => f);

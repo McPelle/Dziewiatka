@@ -1,5 +1,6 @@
 import type { StanGry, Zawodnik } from "../types";
-import { ANTYDOPING as ANTYDOPING_KODEKS, SZANSA_KONTROLI } from "../smaczki/zasady"; // łączenie 2.1.18: nazwa ANTYDOPING zajęta przez zasady sesji 3 (hala/plaża)
+// łączenie 2.1.18: nazwa ANTYDOPING zajęta przez zasady sesji 3 (hala/plaża) — tu stałe Kodeksu pod nazwą ANTYDOPING_KODEKS
+import { ANTYDOPING as ANTYDOPING_KODEKS, SZANSA_KONTROLI } from "../smaczki/zasady";
 // Antydoping — WSPÓLNY moduł zasad dla piłki 11-osobowej, futsalu i piłki plażowej (sesja 3, 2.1.19 — P147). Czyste funkcje, bez losu i bez haków
 // w silniku meczu 11-osobowego (do importu przez inne działy — jedno źródło zasad).
 // Źródła: ustawa z 21.04.2017 o zwalczaniu dopingu w sporcie (Dz.U. 2017 poz. 1051; t.j. Dz.U. 2022 poz. 1258) — Polska Agencja Antydopingowa

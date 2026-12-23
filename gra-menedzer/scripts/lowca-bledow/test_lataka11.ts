@@ -110,7 +110,12 @@ async function main() {
     const so = stanOkna(s); const mies = dataGry(s).getMonth();
     if (so.otwarte && so.nazwa) (mies <= 2 ? okna.zima : mies >= 5 && mies <= 9 ? okna.lato : new Set<string>()).add(so.nazwa);
     if (!s.okres && s.dzien === 4 && s.kolejka % 6 === 2) { // co kilka kolejek: asystent AUTO we wszystkich trybach + ryzyko sprzętu
-      for (const id of moj.zawodnicy) { const z = s.zawodnicy[id]; if (z) ryzyka.push(ryzykoUrazuSprzetu(s, z, s.kolejka % 2 ? moj.id : eks.kluby[0])); }
+      // gospodarze: własny stadion, Ekstraklasa i boisko ze sztuczną nawierzchnią (niższe ligi) — niedopasowana podeszwa podnosi ryzyko
+      // (wcześniej `kolejka % 2` przy kolejce zawsze parzystej (% 6 === 2) wybierało tylko Ekstraklasę, a tam buty FG zawsze pasują)
+      const sztuczna = Object.values(s.kluby).find((k) => k && (k.murawa ?? (k.poziom >= 5 ? "sztuczna" : "")) === "sztuczna");
+      for (const gosp of [moj.id, eks.kluby[0], ...(sztuczna ? [sztuczna.id] : [])]) for (const id of moj.zawodnicy) { const z = s.zawodnicy[id]; if (z) ryzyka.push(ryzykoUrazuSprzetu(s, z, gosp)); }
+      // kadra klubu ze sztuczną u siebie: w niższych ligach część zawodników ma tylko lanki FG — na sztucznej „słabe” dopasowanie
+      if (sztuczna) for (const id of sztuczna.zawodnicy) { const z = s.zawodnicy[id]; if (z) ryzyka.push(ryzykoUrazuSprzetu(s, z, sztuczna.id)); }
       for (const tr of TRYBY_LISTA) {
         planow++;
         try {
