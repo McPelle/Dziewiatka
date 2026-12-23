@@ -64,3 +64,16 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
 
 - 24.12 00:40 — sesja 3, `claude/sesja3-hala` @ 27080a197: zasady stroju bramkarza w hali i na plaży (FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 4). W `profilDyscypliny3d.stroj.bramkarz` są nowe pola `rekawice`, `ochraniaczeKolan`, `kolorOchraniaczy`. **Do przejęcia przez ChatGPT:** użycie tych pól w modelu postaci (dozwolone, nie obowiązkowe; na plaży boso, czapka bramkarza dozwolona).
 - 24.12 00:40 — łatka 2.1.19: pierwszy wariant (`latka-next` b36ffd1f, lokalnie) nie przeszedł testów (pełny parytet, asystent, latka19). Budowany jest wariant bez gałęzi sesji 2, która przechodzi do 2.1.20. Bez kompletu zielonych testów 2.1.19 nie wychodzi, a na stronie zostaje 2.1.18.
+
+### Sesja 3 (`claude/sesja3-hala`): lista zadań
+
+| Zadanie | Status | Commit | Pliki | Testy |
+|---|---|---|---|---|
+| Głos i styl komentatorów z DNA, odmiana klubów | gotowe, **do przejęcia** | a9d25fb15 | komentarz3d/duetZMeczu.ts, NapisyKomentarza.tsx, MeczNaZywo.tsx, engine/odmiana.ts, meczNaZywo.ts | sekcja 73 ✓ |
+| Komentarz bez powtórzeń | gotowe, **do przejęcia** | 847e1999a | generatorAkcji/los.ts, meczNaZywo.ts, sedziowieLive | sekcja 100 ✓ |
+| Belka TV hali i plaży (nakładka 2D) | gotowe, **do przejęcia** | 488ba265e, 3a51bb650, 0095536e5 | futsalPlaza/Mecz3DFP.tsx, HerbFP.tsx, transmisja/most3d.tsx, MeczGrany3D.tsx (HUD) | sekcja 100 ✓ |
+| Strój bramkarza FP (dane według przepisów) | gotowe, użycie w modelu **do przejęcia** | 27080a197 | futsalPlaza/profilDyscypliny3d.ts | sekcja 100 ✓ |
+| `naglosnienie` spikera FP | niezaczęte, **do przejęcia** | — | — | — |
+| Umowy, budżet i kadry sekcji | gotowe (Claude) | 22b041a00, 77363c60f, 799bcbfc6, 4f4c69495 | engine/futsalPlaza/umowy.ts, skladyFP.ts, budzet.ts | sekcja 100 ✓ |
+| Kalibracja silnika na żywo, kartki | gotowe (Claude) | 05795b9a4, 7afdbb07f | modelWyniku, kartkiNaZywo | sekcje 74, 100 ✓ |
+| Transfery i agenci, zarząd, komplety (dane), obiekt, sztab, trening, akademia FP | w toku (Claude) | — | — | — |
