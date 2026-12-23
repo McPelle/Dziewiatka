@@ -78,7 +78,8 @@ import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
-import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw } from "./rezerwyKlubu";
+import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
+import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { zapiszWidzow } from "./statystykiLigowe/rejestr";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
@@ -3480,9 +3481,12 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
 export const MIN_KADRA_AI = 16;
 function uzupelnijKadreAI(s: StanGry, k: Klub) {
   const brakBR = () => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < 2;
+  // drużyna rezerw nie dobiera wolnego „klasy ponad ligę” (zasada klubu: OVR > mediana samodzielnych klubów ligi + progPonadLige) —
+  // grałby w rezerwach każdy mecz poza limitem zejść (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze, 34-0-0)
+  const medRez = k.rezerwaDla ? medianaLigi(s, k.poziom) : null, sufitRez = medRez != null ? medRez + POLITYKA_KLUBU.progPonadLige : Infinity;
   for (let i = 0; i < 6 && (k.zawodnicy.length < MIN_KADRA_AI || brakBR()); i++) {
     const poz: import("./types").Pozycja = brakBR() ? "BR" : wybierz(KADRA);
-    const idx = indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
+    const idx = indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && z.umiej <= sufitRez && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
     if (idx >= 0) {
       const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
       zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");

@@ -211,10 +211,13 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
   const lo = zakresUmiej(k.poziom)[0] - 3;
   const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
   const chron = chronieniZawodnicy(s);
+  // drużyna rezerw nie dobiera wolnego „klasy ponad ligę” (jak doRezerw): grałby każdy mecz rezerw poza limitem zejść
+  // (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze — 34 zwycięstwa w 34 meczach)
+  const medRez = k.rezerwaDla ? medianaLigi(s, k.poziom) : null, sufitRez = medRez != null ? medRez + POLITYKA_KLUBU.progPonadLige : Infinity;
   let best: Zawodnik | undefined; let bw = -Infinity;
   for (const id of s.wolni) {
     const z = s.zawodnicy[id];
-    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo) continue;
+    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo || z.umiej > sufitRez) continue;
     const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2;
     if (w > bw && wolnyPodpisze(s, z, k)) { bw = w; best = z; }
   }
