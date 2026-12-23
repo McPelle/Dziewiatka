@@ -17,6 +17,7 @@ Dostęp do klatek: prywatny artefakt koordynatora „Wzorzec Gra B — klatki N1
 Każda sesja i każdy agent pracuje w pętli: skończony etap → zgłoszenie (z KONTROLĄ PRZED WYSŁANIEM) → OD RAZU następny punkt ze swojej kolejki, bez czekania na ocenę. Czekanie na decyzję/innego właściciela = bierzesz kolejny punkt, a do wstrzymanego wracasz po odpowiedzi. Każda sesja trzyma u siebie uszeregowaną kolejkę (min. 5 punktów) swojego obszaru wg priorytetów: silnik 3D, postacie, stadiony/obiekty, AI — i dociąga wszystko równo do wzorca Gry B. Pusta kolejka → sam dopisujesz kolejne braki swojego obszaru względem klatek N1–N14 i zgłaszasz koordynatorowi jednym zdaniem. Wyjątek: limit ~90% (commit, push, notatka) — potem dalej do 100%.
 
 ## ⛔⛔ OSZCZĘDNOŚĆ LIMITU I MAKSYMALNE TEMPO (gracz 23.12)
+Obowiązuje co najmniej do 2.02.2027 (i dalej, dopóki gracz nie zmieni). Cel: limit musi starczyć do resetu 25.12 i przerobić jak najwięcej punktów. Wzorzec bez zmian: Gra B N1–N14. Skład bez zmian: sesje 2–7 w pętli pracy, lokalnych agentów tylko tylu, ilu trzeba.
 Liczy się efekt na jednostkę limitu i szybkie łatki. Zasady:
 1. Sesje 2–7 zostają (każda ma swój priorytet, działają na osobnych maszynach).
 2. Agentów lokalnych tylko tylu, ilu faktycznie trzeba — domyślnie 0–2 naraz; nigdy w czasie testów i bramki wydania (wtedy CPU należy do testów). Nowy agent tylko na konkretne, ograniczone zadanie z jasnym końcem.
