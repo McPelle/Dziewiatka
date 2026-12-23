@@ -62,20 +62,21 @@ let zajete: Set<number> | null = null; // DNA całego świata (liczone raz na ob
 // nikt nie przemianowuje. Dwie osobne gry (parytet 17) są zgodne do pierwszego rozejścia, potem świat (i kolizje) się różni. DNA — globalnie.
 let imionaL: Set<string> | null = null, imionaLDla: unknown = null;
 const imionaLudzi = (s: StanGry) => { const L = (s as { ludzieSwiata?: StanLudziSwiata }).ludzieSwiata; if (!imionaL || imionaLDla !== L) { imionaL = new Set(Object.values(L?.osoby ?? {}).map((o) => `${o.imie} ${o.nazwisko}`)); imionaLDla = L; } return imionaL; };
-// osoby STAŁE świata — te same w obu trybach kariery i przy rozejściu przełomu (prawdziwi, klub gracza, sędziowie, komentatorzy,
-// personel, życie klubu…). Zawodnicy, sztaby i trenerzy innych klubów (rozchodzą się między trybami przy przełomie: umowy, transfery,
-// trenerzy AI) nie są tu liczeni — przy kolizji to oni ustępują (osobyGenerowane/unikalnosc: niewidoczni dla gracza)
+// imiona osób świata gry (zbierz — wszystkie grupy). W przełomie sezonu — zamrożone na jego początku (zamrozStalych), bo dalej
+// gałęzie trybu w nowySezon rozchodzą losowania (umowy kolegów, trenerzy AI): następcy w obu trybach wtedy ci sami (parytet 17)
 let stali: Set<string> | null = null, staliDla: unknown = null;
+// przełom sezonu: zbiór zamrożony na początku nowySezon (stan jeszcze wspólny dla obu trybów — dalej gałęzie trybu w nowySezon
+// rozchodzą losowania: umowy kolegów, trenerzy AI), żeby następcy w starych zakresach byli w obu trybach ci sami (parytet 17)
+let zamrozeni: { s: unknown; set: Set<string> } | null = null;
+/** Woła nowySezon na samym początku: imiona osób stałych świata do narodzin ludzi świata w tym przełomie. */
+export function zamrozStalych(s: StanGry): void { stali = null; zamrozeni = null; zamrozeni = { s, set: new Set(imionaStalych(s)) }; }
 const imionaStalych = (s: StanGry) => {
+  if (zamrozeni && zamrozeni.s === s) return zamrozeni.set;
   if (stali && staliDla === s) return stali;
   const moj = new Set([s.mojKlub].filter(Boolean) as string[]); // klub „w centrum” (oba tryby: s.mojKlub)
   stali = new Set(); staliDla = s;
-  for (const w of zbierz(s as unknown as Record<string, unknown>, Infinity)) {
-    const o = w.o as { realny?: boolean; klubId?: string };
-    if (w.gdzie === "zawodnik" ? o.realny || (!!o.klubId && moj.has(o.klubId)) : w.gdzie !== "sztab" && w.gdzie !== "trener" && w.gdzie !== "trenerWolny") stali.add(klucz(w.o));
-  }
-  for (const id of moj) { const k = s.kluby?.[id]; if (!k) continue; for (const p of Object.values(k.sztab ?? {})) if (p?.imie) stali.add(`${p.imie} ${p.nazwisko}`); if (k.trenerNazwisko) stali.add(`${k.trenerImie} ${k.trenerNazwisko}`); }
-  for (const k of Object.values(s.kluby ?? {})) if ((k as { trenerReal?: boolean }).trenerReal && k.trenerNazwisko) stali.add(`${k.trenerImie} ${k.trenerNazwisko}`);
+  void moj;
+  for (const w of zbierz(s as unknown as Record<string, unknown>, Infinity)) stali.add(klucz(w.o)); // cały świat gry (w przełomie — zamrożony na jego początku)
   return stali;
 };
 const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`));
@@ -246,6 +247,9 @@ function powodOdejscia(f: FunkcjaSwiata, emerytura: boolean, K: boolean, r: () =
  * następcy z ławki), na końcu obsadzenie klubów nowej ligi klubu gracza. Zwraca liczbę zmian (odejść).
  */
 export function ludzieNowySezon(s: StanGry): number {
+  try { return ludzieNowySezonRdzen(s); } finally { zamrozeni = null; } // zamrożenie (zamrozStalych) tylko na ten przełom
+}
+function ludzieNowySezonRdzen(s: StanGry): number {
   const L = stanLudziSwiata(s);
   if (L.sezon >= s.sezon) { zapewnijLudziSwiata(s); return 0; } // już policzony (np. ponowne wołanie) — bez podwójnego +1
   const lat = Math.max(1, Math.min(5, s.sezon - L.sezon));

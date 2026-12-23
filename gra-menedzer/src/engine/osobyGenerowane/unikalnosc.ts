@@ -62,13 +62,26 @@ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty
  * przejścia). Zwraca liczbę zmian i pozostałych duplikatów (np. dwie osoby stałe — prawdziwi imiennicy albo stary zapis).
  */
 export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien"): WynikUnikalnosci {
-  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number } };
+  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] } };
   const licznik = typeof st.licznikId === "number" ? st.licznikId : 0;
   let granica: number | null;
   if (tryb === "start") granica = null;
   else if (!st.unikalneOsoby || typeof st.unikalneOsoby.licznik !== "number") { st.unikalneOsoby = { licznik }; granica = licznik; } // stary zapis: istniejący bez zmian
   else granica = st.unikalneOsoby.licznik;
   const wpisy = zbierz(st, granica);
+  // sesja 7 (decyzja 23.12 wieczór — unikalność przy NARODZINACH): osoby bez licznika id (personel, wolni trenerzy, sędziowie,
+  // akademia, juniorzy, komentatorzy) są nowe, gdy ich DNA nie było przy poprzednim przejściu (s.unikalneOsoby.znane) — przy
+  // kolizji z kimś starszym to one ustępują; już widziane — nigdy. Stary zapis bez listy: wszyscy obecni uznani za znanych.
+  // Życie klubu (generowane co sezon z klucza) pilnuje swój generator; ludzie świata — rejestr.
+  const poprzZnane = tryb === "start" ? null : st.unikalneOsoby?.znane ? new Set(st.unikalneOsoby.znane) : undefined;
+  if (poprzZnane) for (const w of wpisy) {
+    const gosc = w.gdzie === "zycie" && /:gosc:/.test(String((w.o as { id?: unknown }).id ?? "")); // goście zdarzeń życia klubu (zapisani w st.goscie)
+    // trener klubu AI zatrudniony w przełomie (przed zmianą numeru sezonu) — nowy, gdy jego DNA nie było przy poprzednim przejściu
+    if (w.gdzie === "trener" && !w.zmien && w.ustaw && !(w.o as { staly?: boolean }).staly && typeof w.o.dna === "number" && !poprzZnane.has(w.o.dna >>> 0)) { w.zmien = true; continue; }
+    if (!(gosc || w.gdzie === "personel" || w.gdzie === "trenerWolny" || w.gdzie === "sedzia" || w.gdzie === "akademia" || w.gdzie === "junior" || w.gdzie === "komentator")) continue;
+    const d = w.o.dna; if (typeof d !== "number" || poprzZnane.has(d >>> 0) || (w.o as { realny?: boolean }).realny) continue;
+    w.zmien = true; w.kopia = false;
+  }
   // tożsamości (ta sama osoba w kilku strukturach = jedna grupa): zmienialna, gdy ktoś z grupy wolno zmienić, a nikt nie jest stały
   const grupy = new Map<string, Wpis[]>();
   for (const w of wpisy) { const g = grupy.get(w.id); if (g) g.push(w); else grupy.set(w.id, [w]); }
@@ -91,7 +104,7 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien"): Wy
     duplikaty++;
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
-  st.unikalneOsoby = { licznik };
+  st.unikalneOsoby = { licznik, znane: [...new Set(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number").map((d) => d >>> 0))] };
   { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // indeks generatorów: imię i nazwisko bez kategorii
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }

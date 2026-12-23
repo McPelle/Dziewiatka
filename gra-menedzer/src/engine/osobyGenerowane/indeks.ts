@@ -42,10 +42,8 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
     for (const p of Object.values(k?.sztab ?? {})) if (p?.imie) { wSztabie.add(klucz(p)); out.push({ o: p, id: toz(p, `sz:${k.id}:${klucz(p)}`), zmien: granica === null || (nrId(p.id) >= 0 && mozna(p.id)) || (granica !== Infinity && !kluby.has(k.id)), nr: nrId(p.id), kraj: p.kraj, gdzie: "sztab" }); }
     if (k?.trenerNazwisko && !wSztabie.has(`${k.trenerImie} ${k.trenerNazwisko}`)) {
       // trener AI zatrudniony w tym sezonie (nie prawdziwy, nie klub gracza) — przy kolizji nowe imię; DNA i id osoby od nowa (zapewnijDna)
-      // sesja 7: trener klubu AI (niewidoczny dla gracza, jak zawodnicy i sztaby innych klubów) ustępuje osobie stałej (np. człowiekowi
-      // świata — ten sam w obu trybach) także po sezonie zatrudnienia; prawdziwy trener i trener klubu gracza — nigdy
-      const nowy = granica === null || (granica !== Infinity && !k.trenerReal && !kluby.has(k.id));
-      out.push({ o: { imie: k.trenerImie, nazwisko: k.trenerNazwisko, dna: k.trenerDna }, id: toz({ dna: k.trenerDna }, `tr:${k.id}`), zmien: nowy && !k.trenerReal, nr: -1, kraj: k.trenerKraj, gdzie: "trener",
+      const nowy = granica === null || (granica !== Infinity && !k.trenerReal && !kluby.has(k.id) && k.trenerOd === s.sezon);
+      out.push({ o: { imie: k.trenerImie, nazwisko: k.trenerNazwisko, dna: k.trenerDna, staly: !!k.trenerReal || kluby.has(k.id) } as OsobaDoKontroli, id: toz({ dna: k.trenerDna }, `tr:${k.id}`), zmien: nowy && !k.trenerReal, nr: -1, kraj: k.trenerKraj, gdzie: "trener",
         ustaw: (imie, nazwisko) => { k.trenerImie = imie; k.trenerNazwisko = nazwisko; delete k.trenerDna; delete (k as { trenerId?: string }).trenerId; } });
     }
   }

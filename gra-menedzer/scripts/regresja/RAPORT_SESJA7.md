@@ -521,3 +521,15 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   trzepoczące i barwa stopniowane tak samo (miękkość 1 / 0,5 / 0).
 - Hala 49×46×13,5 m, 1389 miejsc: brak danych o suficie 2,45 s pusta / 2,18 s przy 800 widzach / 2,02 s komplet (zakres
   typowej hali 1,5–2,5 s); sufit akustyczny 2,09 / 1,90 / 1,78; goły sufit 4,96 / 3,99 / 3,49. Mała hala 30×18×7: 0,96 / 0,70.
+
+## Unikalność osób — jedna droga po scaleniu latka-2118 (2.1.20): zielono
+- Narodziny w pozostałych generatorach (`osobyGenerowane/unikalnosc`): personel, wolni trenerzy, sędziowie, akademia, juniorzy,
+  komentatorzy, goście zdarzeń życia klubu i trener klubu AI zatrudniony w przełomie są nowi, gdy ich DNA nie było przy poprzednim
+  przejściu (`s.unikalneOsoby.znane`) — przy kolizji ustępują; osoby już widziane — nigdy (stary zapis: obecni = znani).
+- Przełom „krok w krok”: `zamrozStalych` na początku `nowySezon` — narodziny ludzi świata w przełomie omijają imiona świata
+  z chwili, gdy stan jest wspólny dla obu trybów (dalej gałęzie trybu rozchodzą losowania: umowy kolegów, trenerzy AI).
+- Ludzie świata: omijają rejestr i cały świat gry (zbierz); życie klubu sprawdza świat tylko w klubie gracza (inne — czysta
+  funkcja klucza, przejmowane przez rejestr); zapas wolnego imienia — z nowym kluczem (inna osoba, nie ta sama z innym imieniem).
+- Rocznik aktualizacji świata: przywrócona wersja z odkładaniem zmian (2d5c4bac0) + tekst „zmiana spoza tej paczki” (61d86da9a).
+- Testy: 10 sezonów menedżer 0/0 (5312 wpisów), zawodnik 0/0 (5680); wszystkie kluby naraz 0/0 (8292); parytet 17: (1) ✓ (2) ✓
+  (3) ✓ krok w krok ✓; pełny parytet — jedyne błędy (sekcja 215, rocznik) naprawione, 215 ✓; latka167 54/54; latka19 61/61; tsc.
