@@ -112,7 +112,7 @@ export const PrzyciskMenu = memo(function PrzyciskMenu({ tytul, podpis, nadtytul
           : <KafelIkony nazwa={ikona} rozmiar={46} kolor={KOL.zloto} />) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: glowny ? tekst : KOL.zloto, fontSize: 10.5, letterSpacing: 1.6 }]}>{nadtytul}</Text> : null}
-        <Text numberOfLines={1} style={[TYP.h3, { color: tekst, fontSize: 17, fontWeight: "900" }]}>{tytul}</Text>
+        <Text numberOfLines={2} style={[TYP.h3, { color: tekst, fontSize: 17, fontWeight: "900" }]}>{tytul}</Text>
         {podpis ? <Text numberOfLines={2} style={[TYP.maly, { color: tekst2, fontSize: 12, fontWeight: "700", marginTop: 1 }]}>{podpis}</Text> : null}
       </View>
       <Text style={{ color: glowny ? tekst : KOL.zloto, fontSize: prawy ? 20 : 24, fontWeight: "900" }}>{prawy ?? "›"}</Text>

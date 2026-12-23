@@ -4891,6 +4891,8 @@ async function sekcja256PrzegladEkranow() {
   ok(/numberOfLines=\{2\}>\{imieINazwisko\(z\)\}/.test(tr) && /numberOfLines=\{2\}>\{z\.wiek\} l\.\{z\.wzrost/.test(tr), "lista transferów: nazwisko i dane (wiek · wzrost/waga · klub) zawijają się do 2 linii zamiast wielokropka");
   ok((pk.match(/numberOfLines=\{2\}/g) ?? []).length >= 4, "Sztab: nazwy ról, tytuły i kwalifikacje personelu w 2 liniach");
   ok(/maxWidth: "100%"/.test(rh) && /flexShrink: 1/.test(rh), "szatnia: „szybszy powrót (−N dni, większe ryzyko nawrotu)” zawija się w przycisku (SE2)");
+  ok(/numberOfLines=\{2\} style=\{\[TYP\.h3, \{ color: tekst, fontSize: 17/.test(czytaj("src/ui/ds/ekranyGry.tsx")) && /numberOfLines=\{2\}>\{kluczowy \? "★ " : ""\}\{et\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")),
+    "SE2: tytuł zakładki („PKO BP Ekstraklasa” obok logo) i nazwa umiejętności w profilu („Naturalna sprawność”) — 2 linie zamiast wielokropka");
   ok(/\(W - 14 \* f - 0\.3 \* z\.nazwisko\.length\) \/ 1\.1/.test(kk), "karta kolekcjonerska: rozmiar nazwiska liczy wersaliki 900 i rozstrzelenie (Konstantopoulos mieści się)");
 }
 
