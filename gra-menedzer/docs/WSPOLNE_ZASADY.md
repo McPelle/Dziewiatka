@@ -1,5 +1,13 @@
 # Wspólne zasady wszystkich działów (obowiązują sesje 1–5 i agentów)
 
+## ⛔⛔⛔ NADRZĘDNE NA ZAWSZE — AUTOMAT ULEPSZEŃ: STAŁY ZWIAD + GOTOWE DARMOWE NARZĘDZIA (gracz 23.12; działa sam, bez przypominania)
+1. ZWIAD CIĄGŁY: każda sesja i agent przy KAŻDYM punkcie, a co najmniej raz na godzinę pracy, szuka w internecie (oficjalne strony, GitHub, dokumentacja) nowszych lub lepszych DARMOWYCH programów, bibliotek i technik do grafiki, fizyki, mechaniki i silnika w swoim obszarze.
+2. AUTOMAT: co znajdzie i co daje lepszy efekt względem filmów N1–N14 (albo wyższego pułapu z zapadki) — dodaje SAM, od razu, bez pytania gracza ani koordynatora; zgłasza jedną linią „zwiad: dodaję X, bo Y” albo „zwiad: nic lepszego”.
+3. ULEPSZAMY, NIE ROBIMY OD NOWA: obecny kod/modele/tekstury są bazą; zastępujemy tylko fragment, który narzędzie robi wyraźnie lepiej, po A/B. Duże zmiany od razu zamiast późniejszego łatania.
+4. WARUNKI STAŁE: tylko darmowe/otwarte licencje (nic płatnego), bez logowania, pobranie z oficjalnych źródeł bez obchodzenia limitów; gałąź próbna → N1–N14 klatka po klatce + narzędzie porównania klatek → słaby tier ≥34 fps ZMIERZONE → zapadka jakości; gorzej = nie wchodzi; licencja i źródło do LICENCJE/MAPA; 1:1 także w hali i na plaży.
+5. TEMPO I OSZCZĘDNOŚĆ BEZ ZMIAN: praca 24/7 na 100%, łatki co 6–7 h (łączone), ~1,30–1,35% limitu/h; zwiad nie dokłada sesji ani agentów.
+6. KOORDYNATOR: co godzinę (kontrola awaryjna) sprawdza linie „zwiad:” w zgłoszeniach i sam dorzuca nowe punkty do kolejek; co 4 h przegląd zwiadu całej gry. Lista punktów 1–45 niżej w sekcji „GOTOWE OTWARTE NARZĘDZIA”.
+
 ## NADRZĘDNE NA ZAWSZE, DO KOŃCA PROJEKTU: SZYBSZE ŁATKI BEZ DOKŁADANIA (decyzja gracza 23.12, potwierdzona trzykrotnie; obejmuje testy sesji tylko na swój obszar oraz pełne testy wydania 1:1)
 1. Continuous merging: the coordinator merges every accepted package right away into the next patch's branch (claude/latka-next). At release time only tests + bramka remain.
 2. Patch timetable roughly every 6 h: whatever is accepted by the cut-off goes in; the rest takes the next one (combined patches of 2–4 packages).
