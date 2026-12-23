@@ -168,7 +168,7 @@ const _qw = new THREE.Quaternion(), _os = new THREE.Vector3();
  *  lekko odwiedzione — ręce opierają się o bok zamiast przenikać przez tułów. Wołać zaraz po nalozSylwetke (poza spoczynkowa). */
 /** Postać 4K: minimalne odwiedzenie ramion (rad) — dłonie i przedramiona nie wchodzą w spodenki i koszulkę w pozach klipów
  *  (strażnik dopasowania stroju, parytet 164). */
-export const ODWIEDZENIE_4K = 0.1;
+export const ODWIEDZENIE_4K = 0.13;
 
 export function postawaSylwetki(korzen: THREE.Object3D, s: Sylwetka): [THREE.Object3D, THREE.Quaternion][] {
   const tl = Math.max(0, (s.budowa.bmi - 24.5) / 7);
