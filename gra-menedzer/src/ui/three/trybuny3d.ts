@@ -433,7 +433,9 @@ export interface Trybuny3D {
   miejsca: MiejscaKibicow[];
   zasieg: number; // promień najdalszej konstrukcji od środka
   maszty: { x: number; z: number; h: number }[]; // proponowane maszty (puste → światła na dachu)
-  swiatlaDach?: THREE.Mesh; // listwa reflektorów pod dachem (misa)
+  swiatlaDach?: THREE.Mesh; // listwa reflektorów pod dachem (misa) — pierwsza siatka; materiał wspólny dla wszystkich boków
+  /** sesja 7: siatki naświetlaczy wszystkich zadaszonych boków i znaczniki głowic (położenia dla oswietlenieTV) */
+  swiatlaDachWsz?: THREE.Mesh[]; glowiceDachu?: THREE.Object3D[];
   tablica: { x: number; y: number; z: number; rotY: number; zawieszona: boolean };
   bieznia?: "lekkoatletyczna" | "zuzlowa";
   gora: number; // najwyższy punkt konstrukcji
@@ -762,25 +764,24 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   for (const r of rogi) zasieg = Math.max(zasieg, Math.hypot(L_SN / 2, L_WE / 2) + R_ROGU + r.prz.uTyl);
   const maszty: Trybuny3D["maszty"] = [];
   let swiatlaDach: THREE.Mesh | undefined;
+  const swiatlaDachWsz: THREE.Mesh[] = [], glowiceDachu: THREE.Object3D[] = [];
   const hMaszt = Math.max(26, gora + 14);
   if (misa || zadaszone.length >= 4) {
-    // reflektory w listwie pod krawędzią dachu (trybuny wzdłuż boiska)
-    const g = new Geo(), k = kolor(0xffffff), zakresy: { od: number; do: number; ukryj?: (cam: THREE.Camera) => boolean }[] = [];
-    for (const b of lista) if ((b.st === "S" || b.st === "N") && b.t.dach) {
-      const uF = b.prz.uTyl > 20 ? 2 : 0.2, od = g.p.length / 3;
-      for (let i = 0; i < 9; i++) { const t = b.s.t0 + ((i + 0.5) / 9) * (b.s.t1 - b.s.t0); const v = b.s.map(t, uF + 0.6, b.yDach - 1.0); g.box(v[0], v[1], v[2], b.s.luk ? 1.5 : 5, 0.6, 1.2, k, b.st === "N" ? Math.PI : 0); }
-      zakresy.push({ od, do: g.p.length / 3, ukryj: ukryjDachBoku.get(b.st) });
+    // sesja 7: rząd pojedynczych naświetlaczy pod krawędzią dachu na każdym zadaszonym boku (co ~3,4 m), osobna siatka na bok
+    // (chowa się razem z dachem swojej trybuny), wspólny materiał (stadion3d ustawia jarzenie); znaczniki głowic w prawdziwych
+    // położeniach dla oswietlenieTV — wcześniej jedna siatka w (0, 0, 0) odpadała z filtra y > 6 i misa w nocy nie miała jupiterów
+    const matSw = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x000000, roughness: 0.4, name: "swiatlaDachu" }), k = kolor(0xffffff), obud = kolor(0x3a3d42);
+    for (const b of lista) if (b.t.dach) {
+      const g = new Geo(), uF = b.prz.uTyl > 20 ? 2 : 0.2, dlug = b.s.luk ? (b.s.t1 - b.s.t0) * (b.s.r0 + uF) : b.s.t1 - b.s.t0, n = Math.max(4, Math.round(dlug / 3.4));
+      for (let i = 0; i < n; i++) {
+        const t = b.s.t0 + ((i + 0.5) / n) * (b.s.t1 - b.s.t0), v = b.s.map(t, uF + 0.7, b.yDach - 0.95), f = b.s.map(t, uF - 0.3, b.yDach - 0.95), rot = Math.atan2(f[0] - v[0], f[2] - v[2]);
+        g.box(v[0], v[1], v[2], 1.1, 0.5, 0.45, k, rot); g.box(v[0], v[1] + 0.33, v[2], 1.2, 0.12, 0.6, obud, rot); // naświetlacz + wspornik
+        if (i % 2 === 0) { const mk = new THREE.Object3D(); mk.name = "glowicaDachu"; mk.position.set(v[0], v[1] - 0.3, v[2]); grupa.add(mk); glowiceDachu.push(mk); } // poświata TV co drugi naświetlacz
+      }
+      const m = new THREE.Mesh(g.zbuduj(), matSw); m.name = "trybuny:swiatlaDach:" + b.st; grupa.add(m); swiatlaDachWsz.push(m);
+      const uk = ukryjDachBoku.get(b.st); if (uk) ukrywana(m, uk);
     }
-    if (!g.pusta) {
-      const m = swiatlaDach = new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x000000, roughness: 0.4 }));
-      m.name = "trybuny:swiatlaDach"; grupa.add(m);
-      // 1.16: kamera TV „na trybunie” chowa jej górny poziom z dachem — listwa reflektorów tej trybuny też (bez szarych belek w kadrze)
-      m.onBeforeRender = (_r, _s, cam, geom) => {
-        const wid = zakresy.filter((z) => !z.ukryj?.(cam)); // zakresy są ciągłe i po kolei (S, N) — widoczne tworzą jeden odcinek
-        if (!wid.length) geom.setDrawRange(0, 0); else geom.setDrawRange(wid[0].od, wid[wid.length - 1].do - wid[0].od);
-      };
-      m.onBeforeShadow = (_r, _o, _c, _sc, geom) => { geom.setDrawRange(0, Infinity); };
-    }
+    swiatlaDach = swiatlaDachWsz[0];
   } else if (bieznia) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const kon = bok(sx > 0 ? "E" : "W"), R = (BIEZ_R + BIEZ_W + 1.6) + (kon ? kon.prz.uTyl + 5 : 8);
@@ -798,7 +799,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   if (w && w.t.dach && !w.s.luk) tablica = { x: -(w.front + (w.prz.uTyl > 20 ? 3 : 0.5)), y: w.yDach - 4.2, z: 0, rotY: Math.PI / 2, zawieszona: true };
   else if (w) { const v = w.s.map((w.s.t0 + w.s.t1) / 2, w.prz.uTyl + 1, 0); tablica = { x: v[0], y: w.prz.gora + 4, z: v[2], rotY: Math.PI / 2, zawieszona: false }; }
   else tablica = { x: -(bieznia ? BIEZ_A + BIEZ_R + BIEZ_W + 6 : DL / 2 + 10), y: 0, z: 0, rotY: Math.PI / 2, zawieszona: false };
-  return { grupa, strony, miejsca, zasieg, maszty, swiatlaDach, tablica, bieznia, gora };
+  return { grupa, strony, miejsca, zasieg, maszty, swiatlaDach, swiatlaDachWsz, glowiceDachu, tablica, bieznia, gora };
 }
 
 /** Bieżnia: tartan (czerwony, z liniami torów) albo żużel. */

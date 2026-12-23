@@ -758,7 +758,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   if (tryb?.swiatlaDach) {
     const m = tryb.swiatlaDach.material as THREE.MeshStandardMaterial;
     if (oswietlenie && (o.noc || o.wieczor)) { m.emissive.set(0xfff6d8); m.emissiveIntensity = o.noc ? 3 : 2; }
-    reflektory.push(tryb.swiatlaDach);
+    reflektory.push(...(tryb.swiatlaDachWsz?.length ? tryb.swiatlaDachWsz : [tryb.swiatlaDach]), ...(tryb.glowiceDachu ?? [])); // znaczniki: położenia głowic dla oswietlenieTV
   } else if (oswietlenie) {
     let maszty: { x: number; z: number; h: number; boczny?: boolean }[] = tryb?.maszty.length ? tryb.maszty : [-1, 1].flatMap((x) => [-1, 1].map((z) => ({ x: x * (DL / 2 + 16), z: z * (SZ / 2 + 16), h: 26 })));
     { // układ masztów z DNA obiektu: 4 narożne (typowo), 6 albo 8 niższych wzdłuż boków (częste na mniejszych stadionach)

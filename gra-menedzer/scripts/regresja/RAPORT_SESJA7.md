@@ -145,6 +145,10 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
   - po zmianach: wątek JS 96–101 ms, 845 tys. trójkątów (stadion 427 tys.);
   - procesor praktycznie bez zmian, trójkątów ok. +30%.
   - Profil Android (procesor 6× wolniej) nie wczytał meczu w 180 s, ani przed, ani po. fps prawdziwych telefonów (GPU) nie da się zmierzyć w kontenerze.
+- **Światła pod dachem:** rząd pojedynczych naświetlaczy co ~3,4 m na każdym zadaszonym boku (wcześniej 9 brył na dwóch bokach). Osobna siatka na bok, więc chowa się z dachem swojej trybuny. Znaczniki głowic co drugi naświetlacz w prawdziwych położeniach.
+  - **Błąd naprawiony:** `oswietlenieTV` brało położenie listwy świateł zamkniętej misy jako (0, 0, 0) i odrzucało je filtrem y > 6. Stadiony z dachem (np. Lech) nie miały więc w nocy jupiterów ani poświaty. Teraz jupitery i poświata działają; potwierdzone w prawdziwym meczu (`scripts/banery-tv/mecz7.mjs`).
+- **Nowe narzędzie** `scripts/banery-tv/mecz7.mjs`: zrzuty z prawdziwego meczu (Szybki mecz, światło TV, ACES, kibice), godzina i data z ustawień studia, ujęcia jak w harnessie.
+  - Uwaga dla sesji 4: o 20:45 w listopadzie obraz meczu nadal wygląda jak zmierzch (jasny spód dachu). Stadion dostaje `noc` z ustawień meczu, a nie z godziny studia, więc jarzenie lamp na masztach i pod dachem zależy od `ust.noc`.
 - Porównanie z wzorcem Gra B (N2, N4, N7): wzorzec nadal wyraźnie lepszy. Brakuje nocnej kolorystyki (ACES), głębi i kontrastu, listew LED na balustradach i świateł pod krawędzią dachu. Ujęcia z harnessu `banery-tv` nie mają oświetlenia TV z gry, więc porównanie trzeba robić w prawdziwym potoku Mecz3D. Do tego czasu nie zgłaszam trybun do oceny.
 
 ## Testy
