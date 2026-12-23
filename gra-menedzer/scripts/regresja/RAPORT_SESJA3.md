@@ -791,3 +791,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** pomiar sesji 2 (szczebel 2 urazy, szczebel 4 czerwone) bez źródłowej normy — zostawione do decyzji
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.28 — delegat meczowy w protokole meczu (zgłoszenie sesji 2)
+- **Zrobione:** istniejący moduł przepisyPzpn/delegat (obsada, koszty, raport po meczu, zapowiedź) podpięty do protokołu: delegatDoProtokolu w zagrajMecz i meczZeScenariusza (kopia obsady, bez losowania meczu), linia w relacji na żywo; parytet 100: sym = na żywo 16/16
+- **Źródło:** Regulamin rozgrywek 1. Ligi, 2. Ligi i 3. Ligi PZPN 2025/26 (pzpn.pl): art. 3 ust. 4 (obsady Delegatów Meczowych PZPN — Departament Organizacji Imprez, Bezpieczeństwa i Infrastruktury), ust. 5 (koszty — PZPN), art. 8 (dokończenie meczu przerwanego przez pogodę); Ekstraklasa i ZPN — jak w module (Ekstraklasa 2020/21, ZPN — MODEL)
+- **Model gry:** MODEL: ZPN — delegat tylko na meczu podwyższonego ryzyka (kosa kibiców); profile i pula delegatów
+- **Ryzyka:** regulamin Ekstraklasy 2026/27 nieodczytany (wariant ostrożny: delegat na każdym meczu)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

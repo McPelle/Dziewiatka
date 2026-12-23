@@ -859,6 +859,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 101 | P129: czerwona kartka w futsalu wg FIFA Futsal Law 3 — uzupełnienie po golu w osłabieniu (5 na 4, 4 na 4, 5 na 3, 4 na 3, gol drużyny w mniejszej liczbie), wspólne osłabienie obu drużyn bez przewagi | `parytet-trybow (68)` [łańcuch] |
 | 102 | Zdarzenia meczu z połową i minutą doliczoną (Zdarzenie.pol/dol, engine/czasZdarzen): „45+1” liczy się do I połowy i wyniku do przerwy, „46” — II połowa; oba silniki; stare zapisy — połowa z minuty | `parytet-trybow (100)` [łańcuch] |
 | 103 | Gole 1. Ligi wg danych ligi (2,71 gola/mecz, 1liga.org): baza modelu 1,18 → 1,14, korekta na żywo 0,84 → 0,785 — symulowany 2,71 / na żywo 2,68 (lab); 2. Liga w normie bez zmian | `parytet-trybow (100)` [łańcuch] |
+| 104 | Delegat meczowy w protokole obu silników (Wynik.sedzia.delegat) i w relacji na żywo: Ekstraklasa i 1.–3. Liga — Delegat Meczowy PZPN na każdym meczu, IV liga i niżej — delegat związku tylko na meczu podwyższonego ryzyka | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

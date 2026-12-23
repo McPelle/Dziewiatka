@@ -19,6 +19,7 @@ import { sedziaDoSymulacji, sedziaNaZywo } from "./generatorSedziow/obsada";
 import { bonusRol, wagaRoli } from "../data/role";
 import { losowanieKapitanow, warunkiLosowania, wpisLosowania } from "./kapitanowie";
 import { zbierzMinute } from "./statystykiMeczu/zbieranie";
+import { delegatDoProtokolu } from "./przepisyPzpn/delegat";
 import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
@@ -1115,6 +1116,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     zdarzenia.sort((a, b) => a.min - b.min);
   }
   if (zZdarzeniami) for (const e of zdarzenia) if (!e.pol) { e.pol = e.min <= 45 ? 1 : 2; if (e.min > 90) e.dol = e.min - 90; } // 2.1.19: połowa zdarzeń (czasZdarzen)
+  if (zZdarzeniami && sedzia) { try { const dl = delegatDoProtokolu(s, dom.klubId, gosc.klubId); if (dl) sedzia = { ...sedzia, delegat: dl }; } catch { /* dodatek */ } } // 2.1.19: delegat meczowy w protokole
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
@@ -1227,5 +1229,6 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
   for (const f of sluchaczeMeczu) f({ dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, naBoisku: { [m.dom.klubId]: new Set(m.dom.zagrali), [m.gosc.klubId]: new Set(m.gosc.zagrali) }, s }); // minuty (rezerwyKlubu)
   try { zbierzMinute(m, s); } catch { /* domknięcie statystyk zawodników (strzały po ostatniej minucie) */ }
   statystykiMeczuNaZywo(s, m, zdarzenia, asyM); // statystyki ligowe: minuty z dziennika zmian (engine/statystykiLigowe)
-  return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])] };
+  let dlL: ReturnType<typeof delegatDoProtokolu>; try { dlL = sedzia ? delegatDoProtokolu(s, m.dom.klubId, m.gosc.klubId) : undefined; } catch { dlL = undefined; } // 2.1.19: delegat meczowy (jak w meczu symulowanym)
+  return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia: sedzia && dlL ? { ...sedzia, delegat: dlL } : sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])] };
 }

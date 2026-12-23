@@ -170,6 +170,10 @@ export function delegatPoMeczu(s: StanGry, w: Wynik | undefined, r: number): str
   return out;
 }
 
+/** Delegat do protokołu meczu (Wynik.sedzia.delegat) — ten sam wybór w meczu symulowanym i na żywo (bez losowania meczu). */
+export function delegatDoProtokolu(s: StanGry, domId: string, goscId: string): { nazwisko: string; organ: "PZPN" | "ZPN"; profil: string } | undefined {
+  const d = delegatNaMecz(s, domId, goscId); return d ? { nazwisko: pelne(d), organ: d.organ, profil: d.profil } : undefined;
+}
 /** Linijka do zapowiedzi meczu (obsada). */
 export function zapowiedzDelegata(s: StanGry, domId: string, goscId: string): string {
   const d = delegatNaMecz(s, domId, goscId); if (!d) return "";

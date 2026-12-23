@@ -3745,6 +3745,18 @@ async function sekcja100HalaSesja3() {
       for (const e of ws.zdarzenia ?? []) { simN++; if (e.pol === (e.min <= 45 ? 1 : 2)) simPol++; } }
     ok(dol1 > 0 && zgodnePrzerwa === n && simPol === simN && CZ.tekstMinutyZdarzenia({ min: 45, pol: 1, dol: 2 }) === "45+2'" && CZ.tekstMinutyZdarzenia({ min: 46, pol: 2 }) === "46'" && CZ.tekstMinutyZdarzenia({ min: 93, pol: 2, dol: 3 }) === "90+3'",
       `połowa zdarzeń: gol w doliczonym czasie I połowy w ${dol1} meczach liczony do przerwy; wynik do przerwy z protokołu = przebieg na żywo ${zgodnePrzerwa}/${n}; mecz symulowany — połowa przy ${simPol}/${simN} zdarzeniach; „45+2'” ≠ „46'”`); }
+  { // G3.28 (zgłoszenie sesji 2): delegat meczowy w protokole obu silników — 1.–3. Liga i Ekstraklasa: Delegat Meczowy PZPN na każdym
+    // meczu (Regulamin 1., 2. i 3. Ligi 2025/26 art. 3 ust. 4–5); ZPN (IV liga i niżej) — tylko mecz podwyższonego ryzyka (MODEL)
+    const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+    const MZ = await import("../../src/engine/meczNaZywo"), ME = await import("../../src/engine/mecz"), DL = await import("../../src/engine/przepisyPzpn/delegat");
+    ustawZiarno(2828); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+    let centralne = 0, cN = 0, zgodne = 0, n = 0, niskieBez = 0, nN = 0;
+    for (let i = 0; i < 16; i++) { const L = s.ligi[i % 8]; const d = L.kluby[i % L.kluby.length], g = L.kluby[(i + 1) % L.kluby.length];
+      const ws = cisza(() => ME.zagrajMecz(s, { klubId: d, sklad: ME.autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: ME.autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      const m = cisza(() => MZ.rozpocznijMeczNaZywo(s, d, g, { ziarno: 2800 + i, tlo: true })); cisza(() => MZ.dograjDoKonca(s, m)); const wl = cisza(() => ME.meczZeScenariusza(s, m));
+      n++; if (JSON.stringify(ws.sedzia?.delegat) === JSON.stringify(wl.sedzia?.delegat)) zgodne++;
+      if (L.poziom <= 4) { cN++; if (ws.sedzia?.delegat?.organ === "PZPN") centralne++; } else if (!DL.meczRyzyka(s, d, g)) { nN++; if (!ws.sedzia?.delegat) niskieBez++; } }
+    ok(zgodne === n && centralne === cN && niskieBez === nN, `delegat meczowy w protokole: mecz symulowany = na żywo ${zgodne}/${n}; Ekstraklasa i 1.–3. Liga — Delegat Meczowy PZPN ${centralne}/${cN}; niżej bez delegata poza meczami podwyższonego ryzyka ${niskieBez}/${nN}`); }
   { // kalibracja silnika (2.1.19): Ekstraklasa na żywo — wzorce sesji 4 (wzorce3d): strzały celne 8,78 ± 2,2 (ekstraklasa.org 2024/25), mecze z posiadaniem
     // > 60% jednej drużyny 56 ± 25% (FIFA MŚ 2022), żółte 3,97 ± 1,0 (ekstraklasa.org 2025/26), czerwone 0,17 ± 0,12, gole 2,75 ± 0,45
     const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };

@@ -49,6 +49,7 @@ import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
 import { marginesGoluZeSpalonego, ocenSpalonego, opisSpalonego } from "./silnikSymulacja/spalony";
+import { delegatDoProtokolu } from "./przepisyPzpn/delegat"; // 2.1.19: delegat meczowy w relacji
 import { czasMinuty } from "./czasZdarzen"; // 2.1.19: połowa i minuta doliczona zdarzeń
 import { zbierzMinute } from "./statystykiMeczu/zbieranie"; // 2.1.19: statystyki zawodników z toru piłki
 import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
@@ -307,6 +308,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
     for (const z of [m.dom, m.gosc]) for (const p of rytualyPrzedMeczem(z.naBoisku.map((id) => s.zawodnicy[id]), `${domId}|${goscId}|${s.sezon}|${s.kolejka}|${z.klubId}`, { priorytet: kz, ile: z.naBoisku.includes(kz ?? "") ? 2 : 1 }))
       m.komentarz.unshift({ min: "0'", typ: "info", tekst: tekstRytualuTunel(p, nz(s, p.id)) });
   } catch { /* dodatek tekstowy — bez wpływu na mecz */ }
+  try { const dl = delegatDoProtokolu(s, domId, goscId); if (dl) m.komentarz.unshift({ min: "0'", typ: "info", tekst: `🧾 ${dl.organ === "PZPN" ? "Delegat Meczowy PZPN" : "Delegat związku (mecz podwyższonego ryzyka)"}: ${dl.nazwisko} — ${dl.profil}.` }); } catch { /* dodatek */ }
   m.komentarz.unshift({ min: "1'", typ: "info", tekst: `Sędzia ${m.var ? "(z wozem VAR) " : ""}gwiżdże — zaczynamy! ${poziom >= 7 ? "Kameralna atmosfera, kibice przy barierkach." : poziom <= 3 ? "Trybuny pełne, doping niesie się po stadionie." : "Na trybunach spora grupa miejscowych kibiców."}` });
   { const L = losAkcji(s, m, "trenerzy"); for (const k of [kd, kg]) if (k.id !== s.mojKlub && k.trenerNazwisko && L.szansa(0.85)) m.komentarz.unshift({ min: "0'", typ: "taktyka", tekst: przedstawTrenera(s, charakterTrenera(s, k.id), L) }); }
   for (const k of [kd, kg]) if (k.trenerKraj && k.id !== s.mojKlub && (k.trenerPolski ?? 0) < 55) {
