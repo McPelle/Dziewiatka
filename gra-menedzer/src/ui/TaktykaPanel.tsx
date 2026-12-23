@@ -22,27 +22,10 @@ import { najblizszyRywal, przewidywanaXI } from "../engine/generatorTaktyki/rywa
 import { PasekLiczb } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
 import { KolumnyUkladu } from "./ds/uklad";
-import { Ikona, TekstZIkona } from "./Ikona"; // generatorTaktyki: asystent AUTO i plan na mecz
+import { Ikona, TekstZIkona } from "./Ikona";
+import { Wybor, type Opcja } from "./taktyka/WyborOpcji"; // generatorTaktyki: asystent AUTO i plan na mecz
 
-type Opcja<T extends string> = [T, string];
-function Wybor<T extends string>({ tytul, opis, wartosc, opcje, na, blokada }: { tytul: string; opis?: string; wartosc: T; opcje: Opcja<T>[]; na: (v: T) => void; blokada?: string }) {
-  return (
-    <View style={{ marginTop: 8, opacity: blokada ? 0.55 : 1 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>{blokada ? <Ikona nazwa="klodka" rozmiar={14} kolor={K.szary} /> : null}<Text style={{ color: K.tekst, fontSize: 13, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text></View>
-      <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-        {opcje.map(([v, et]) => {
-          const akt = v === wartosc;
-          return (
-            <Pressable key={v} disabled={!!blokada} onPress={() => na(v)} style={[st.chip, akt && st.chipAktywny]} accessibilityRole="radio" accessibilityState={{ selected: akt, disabled: !!blokada }}>
-              <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12.5 }}>{et}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {blokada ? <Text style={[st.maly, { fontSize: 11 }]}>{blokada}</Text> : opis ? <Text style={[st.maly, { fontSize: 11 }]}>{opis}</Text> : null}
-    </View>
-  );
-}
+// Wybor i Opcja — wspólne z taktyką hali i plaży (taktyka/WyborOpcji.tsx)
 const tak = (b?: boolean) => (b ? "tak" : "nie");
 
 export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }) {

@@ -14,7 +14,7 @@ import { Obiekt3DFP } from "./Obiekt3DFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
-import { SYSTEM_DOMYSLNY } from "../../engine/aiZawodnika3d/hala";
+import { TaktykaHaliPlazy } from "../taktyka/TaktykaHaliPlazy";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
 type Zak = "futsal" | "plaza" | "swiat" | "kadry" | "historia" | "zasady";
@@ -27,7 +27,7 @@ function Przycisk({ t, na, kolor }: { t: string; na: () => void; kolor?: string 
   return <Pressable onPress={na} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }, kolor ? { borderColor: kolor } : null]}><Text style={st.przyciskMalyTekst}>{t}</Text></Pressable>;
 }
 
-function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d: Dyscyplina; w: WidokFP; gracz: boolean; akcja: (t: string) => void; styl?: object }) {
+function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: string; d: Dyscyplina; w: WidokFP; gracz: boolean; akcja: (t: string) => void; odsw: () => void; styl?: object }) {
   const x = w[d]; const u = x.udzial;
   const oferty = w.oferty.filter((o) => o.dysc === d);
   return (
@@ -76,7 +76,6 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
           <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""} · Fair Play ${punktyFairPlay(u.zolte, u.czerwone)} pkt karnych`} />
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
-          <WierszDanych etyk="System gry" wart={`${SYSTEM_DOMYSLNY[d]} — ustala trener drużyny${d === "futsal" ? " (3 w polu + pivot)" : " (obrońca, dwóch skrzydłowych, napastnik)"}`} />
           {x.obiekt ? <WierszDanych etyk="Bezpieczeństwo" wart={x.obiekt.impreza.masowa ? "masowa impreza sportowa — wymogi ustawy (służby, zezwolenie)" : "poniżej progu imprezy masowej"} /> : null}
           {x.frekwencja?.mecze ? <WierszDanych etyk="Frekwencja u siebie" wart={`śr. ${x.frekwencja.srednia} · rekord ${x.frekwencja.rekord} · ${x.frekwencja.mecze} meczów · transmisje ${x.frekwencja.transmisje}`} /> : null}
           {u.uprawnionyOd ? <WierszDanych etyk="Uprawnienie w Extranecie" wart={`od ${u.uprawnionyOd} (okno rejestracyjne)`} kolor="#ffd166" /> : null}
@@ -95,6 +94,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
         </Sekcja>
       ) : null}
+      {u ? <TaktykaHaliPlazy s={s} d={d} druzyna={u.druzyna} odswiez={odsw} styl={styl} /> : null}
       {x.budzet ? (
         <Sekcja tytul={`Budżet drużyny · sezon ${x.budzet.sezon}`} ikona="💰" styl={styl}>
           {x.budzet.przychody.map((p, i) => <WierszDanych key={`p${i}`} pierwszy={i === 0} etyk={`+ ${p.tytul}`} wart={zl(p.kwota)} kolor="#3fd47f" />)}
@@ -255,7 +255,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           {w.tydzien.najwazniejsze.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {t}</Text>)}
         </Sekcja>
       ) : null}
-      {zak === "futsal" || zak === "plaza" ? <Dysc s={s} zid={zid} d={zak} w={w} gracz={gracz} akcja={akcja} styl={styl} /> : null}
+      {zak === "futsal" || zak === "plaza" ? <Dysc s={s} zid={zid} d={zak} w={w} gracz={gracz} akcja={akcja} odsw={() => odswiez?.()} styl={styl} /> : null}
       {zak === "kadry" ? (
         <>
           <Sekcja tytul="Powołania" ikona="🇵🇱" styl={styl}>

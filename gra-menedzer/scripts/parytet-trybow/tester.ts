@@ -5887,6 +5887,18 @@ async function sekcja199SedziowieSygnaly() {
         const s40 = HZ.SYSTEMY_HALI["4-0"];
         ok(HZ.systemHaliAuto("futsal", zPiv) === "3-1" && HZ.systemHaliAuto("plaza", zPiv) === "1-2-1" && HZ.systemHaliAuto("futsal", rowni) === "4-0" && HZ.systemHaliAuto("futsal", []) === "3-1" && s40.every((q) => q[0] === s40[0][0]) && !!HZ.SYSTEMY_HALI["1-3"],
           "hala AUTO: system 5×5 wg FIFA Futsal Coaching Manual (pivot → 3-1, bez pivota → 4-0 w jednej linii, 1-3), bez profili — domyślny"); }
+      // sesja 6 (2.1.20): podstawowa taktyka hali i plaży — asystent = 0 (wyniki ligi bez zmian), ręczny gorzej dopasowany = minus,
+      // te same nazwy systemów w 3D, wspólny komponent wyboru z 11-osobową, hak w symulacji ligi
+      { const TF = await import("../../src/engine/futsalPlaza/taktykaFP"); const fs = await import("node:fs");
+        const auto = { auto: true, system: "3-1", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
+        const zle = { auto: false, system: "2-2", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
+        const dobre = { auto: false, ...TF.autoTaktykaFP("futsal", -10) };
+        const wszystkie3d = (["futsal", "plaza"] as const).every((d) => TF.SYSTEMY_FP[d].every(([k]) => !!HZ.SYSTEMY_HALI[k]));
+        const dz = fs.readFileSync("src/engine/futsalPlaza/dzien.ts", "utf8"), tp = fs.readFileSync("src/ui/TaktykaPanel.tsx", "utf8"), th = fs.readFileSync("src/ui/taktyka/TaktykaHaliPlazy.tsx", "utf8");
+        ok(TF.efektTaktykiFP(auto, "futsal", -10) === 0 && TF.efektTaktykiFP(dobre, "futsal", -10) === 0 && TF.efektTaktykiFP(zle, "futsal", -10) < -3
+          && TF.autoTaktykaFP("plaza", 8).nastawienie === "ofensywne" && wszystkie3d && /efektTaktykiFP\(taktykaFP\(s, L\.dysc/.test(dz)
+          && /from "\.\/taktyka\/WyborOpcji"/.test(tp) && /from "\.\/WyborOpcji"/.test(th),
+          "taktyka hali/plaży: asystent = 0, ręczny źle dopasowany < −3 pkt, systemy znane w 3D, hak w lidze, wspólny Wybor z 11-osobową"); }
       // G6-64: bramkarz w hali na własnej połowie pod naciskiem — zagrywa, nie osłania i nie prowadzi (4 s, Przepis 12 futsalu i plaży)
       { let n = 0, nOk = 0;
         for (const dysc of ["futsal", "plaza"] as const) { const H = SD.BOISKO_HALI[dysc], b1 = mf(dysc) as unknown as { pilka: object; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[] }, k1 = b1.druzyny[0].kier;
