@@ -561,8 +561,14 @@ diffuseColor.rgb *= mix(bial, tecz, tO.a);
 #endif
 // okluzja oczodołu (gałka w pozycji spoczynkowej modelu: środek ±0,0329 / 1,7691): cień powieki górnej i rzęs, ciemniejsze kąciki
 float dyO = vPO.y - 1.7691, dxO = abs(abs(vPO.x) - 0.0329);
-diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.15 * smoothstep(-0.003, -0.0058, dyO)) * (1.0 - 0.32 * smoothstep(0.006, 0.0135, dxO));`); };
-      mat.customProgramCacheKey = () => "oczy4k-9"; oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.15 * smoothstep(-0.003, -0.0058, dyO)) * (1.0 - 0.32 * smoothstep(0.006, 0.0135, dxO));`)
+          // 2.1.20 (E2, oczy wg N10 — „martwe”): wilgotny refleks (catchlight) w układzie kamery — ostry blik źródła światła u góry z boku
+          // i miękki połysk filmu łzowego; blik rogówki z mapy otoczenia/światła kierunkowego bywał niewidoczny (kąt, brak mapy). Pod powieką
+          // górną (dyO > 0) wygaszony — cień powieki na gałce zostaje. Lustro TSL: portyPostaci.oczy4k (emissiveNode)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+{ vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.14, 0.0, 0.99))), 0.0), 260.0) * 1.6 + pow(max(dot(nO, normalize(vec3(0.2, 0.3, 0.93))), 0.0), 40.0) * 0.045;
+  totalEmissiveRadiance += vec3(ckl) * (1.0 - smoothstep(0.004, 0.007, vPO.y - 1.7691)); }`); };
+      mat.customProgramCacheKey = () => "oczy4k-10"; oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny

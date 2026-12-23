@@ -3539,6 +3539,8 @@ async function sekcja2120Osoby4k() {
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "skóra 4K bez „wosku”: wrap lighting rozproszenia podpowierzchniowego (ciepły pas w półcieniu) — WebGL i WebGPU (SkoraLM)");
+    ok(/totalEmissiveRadiance \+= vec3\(ckl\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /n\.emissiveNode = FnL/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "oczy 4K żywe: wilgotny refleks oka w układzie kamery, wygaszony pod powieką — WebGL i WebGPU");
   }
 }
 async function sekcja2120CzteryKariery() {

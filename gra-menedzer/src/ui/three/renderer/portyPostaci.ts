@@ -800,6 +800,12 @@ function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
     const okl: W = sub(1.0, smoothstep(-0.0025, 0.0025, dyO).mul(0.42)).mul(sub(1.0, smoothstep(-0.003, -0.0058, dyO).mul(0.15))).mul(sub(1.0, smoothstep(0.006, 0.0135, dxO).mul(0.32)));
     return vec4(mix(bial, tecz, tO.a).mul(okl).mul(materialColor.rgb), 1.0);
   })();
+  // 2.1.20 (E2): wilgotny refleks oka w układzie kamery (lustro GLSL twarzModelu: emissivemap_fragment), wygaszony pod powieką górną
+  n.emissiveNode = FnL(() => {
+    const nO: W = normalize(normalView);
+    const c: W = pow(max(dot(nO, normalize(vec3(-0.14, 0.0, 0.99))), 0.0), 260.0).mul(1.6).add(pow(max(dot(nO, normalize(vec3(0.2, 0.3, 0.93))), 0.0), 40.0).mul(0.045));
+    return vec3(c).mul(sub(1.0, smoothstep(0.004, 0.007, positionGeometry.y.sub(1.7691))));
+  })();
   return n;
 }
 
