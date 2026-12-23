@@ -362,11 +362,11 @@ def but_loft(Vs, A, B, Sk=None, NT=64, NK=NK_PROFIL):
     P = []; PR = []
     for f, tt, wm, wb, H, Wo, Xo in R:
         Wp, Wmn = (wm, wb) if plus_med else (wb, wm)
-        ul = 0.011 * np.clip((f - 0.8) / 0.2, 0, 1) ** 2  # „toe spring”
+        ul = 0.014 * np.clip((f - 0.7) / 0.3, 0, 1) ** 2  # „toe spring” (czubek uniesiony ~1,4 cm)
         # przekrój: z przodu owalny dach (kopyto), przy otworze ścianki zachodzą łukiem do kostki (zapiętek obejmuje piętę)
         rr = 0.016 + (0.62 * min(Wp, Wmn) - 0.016) * np.clip((f - 0.3) / 0.25, 0, 1)
         if Wo > 0.0035: rr = max(rr, min(Wp - (Xo + Wo), Wmn - (Wo - Xo)) - 0.002)
-        po = 0.22 * np.clip((f - 0.35) / 0.25, 0, 1)
+        po = 0.22 * np.clip((f - 0.47) / 0.25, 0, 1)
         pr = _profil_buta2(max(0.004, Wp), max(0.004, Wmn), H, Wo, Xo, rr, pochyl=po)
         PR.append((_profil_buta2(max(0.004, Wp), max(0.004, Wmn), H, 0.0, 0.0, rr, pochyl=po), ul, H if Wo > 0.0035 else H + 0.008))  # obrys pełny (otwór = noga)
         for uu, yy in pr:

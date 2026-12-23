@@ -19,9 +19,11 @@ document.body.style.margin = "0"; document.body.appendChild(renderer.domElement)
 const pmrem = new THREE.PMREMGenerator(renderer);
 const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
+let mapaSkory: THREE.Texture | null = null;
 async function wczytaj(b64: string) {
   const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   gltf = await new GLTFLoader().parseAsync(u.buffer, "");
+  gltf.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) mapaSkory = mm.map; }); // jedna tekstura skóry dla wszystkich części skóry (jak w grze)
   przebudujButy(gltf.scene); // podeszwa z kołkami jak w grze (FG/SG/AG/TF — widoczna jedna)
 }
 
@@ -37,7 +39,7 @@ function postac(o: Osoba): THREE.Object3D {
     const skora = ["Skora", "Przedramie", "Dlonie", "Lajkry"].includes(nm);
     if (nm === "Rogowka") { m.material = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.08, roughness: 0.02, metalness: 0, envMapIntensity: 1.5, depthWrite: false }); m.renderOrder = 2; return; }
     if (nm === "Oczy") { const om = new THREE.MeshPhysicalMaterial({ map: stary.map, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 }); m.material = om; return; }
-    const mat = new THREE.MeshStandardMaterial({ name: nm, color: skora ? new THREE.Color(o.skora ?? "#f2d2bd") : new THREE.Color(o.kolory?.[nm] ?? KOLORY[nm] ?? "#888"), map: skora ? stary.map : null, roughness: skora ? 0.55 : nm === "Buty" ? 0.35 : 0.8, envMapIntensity: 0.7, side: THREE.FrontSide });
+    const mat = new THREE.MeshStandardMaterial({ name: nm, color: skora ? new THREE.Color(o.skora ?? "#f2d2bd") : new THREE.Color(o.kolory?.[nm] ?? KOLORY[nm] ?? "#888"), map: skora ? mapaSkory : null, roughness: skora ? 0.55 : nm === "Buty" ? 0.35 : 0.8, envMapIntensity: 0.7, side: THREE.FrontSide });
     m.material = mat;
     if (m.morphTargetDictionary && o.morfy) for (const [k, v] of Object.entries(o.morfy)) { const i = m.morphTargetDictionary[k]; if (i != null) m.morphTargetInfluences![i] = v; }
   });

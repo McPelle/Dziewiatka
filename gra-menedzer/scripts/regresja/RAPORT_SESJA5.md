@@ -84,3 +84,9 @@ zapas 2,5 mm w teście), getr „nad kolano” 0,62–0,64 m (≥ 3 cm pod spode
 (BRZEG_REKAWA: −1…5 mm → 0,5…2,8 mm), test spodenek respektuje `kroj2111`; korki: nosek łukiem elipsy, gładka płyta podeszwy.
 **Zrzuty:** `e1_korki2_{gora,podeszwa_FG,podeszwa_SG,przod34,zawodnik_stoi}_po.jpg`, `e1_k11_spodenki_getry_po.jpg`.
 **Znalezione u innych:** brak nowych.
+
+**Po recenzji sesji głównej (2890c6b4):** marka na korku 4K jako smuga na boku (bez okrągłej plakietki „T”; marki własne z
+generatorKorkow zostają), płyta podeszwy ~6,5 mm (było ~1 cm), kołki 12–14 mm stożkowe, nosek uniesiony ~1,4 cm, mniejsze
+zagięcie przy języku. „Półprzezroczyste spodenki” i „kredowa skóra” na zrzutach — błąd PODGLĄDU (części skóry bez tekstury);
+w grze skóra jednolita (zrzut studia 360°). Podgląd poprawiony, zrzuty odświeżone. Getry „do kolana”: decyzja gracza 2.1.11 zostaje
+(odstępstwo od K11 z decyzji gracza). Przepis 4: model meczowy bez biżuterii — test 163.

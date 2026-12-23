@@ -132,7 +132,7 @@ function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, numbe
   };
   const N = cienka ? 72 : 18;
   for (const s of [1, -1] as const) {
-    const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + (cienka ? 0.0065 : 0.012), yD = pr.yMin - (cienka ? 0.0035 : 0.0055); // postać 4K: cienka płyta jak w korkach FG (~1 cm z rantem)
+    const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + (cienka ? 0.003 : 0.012), yD = pr.yMin - (cienka ? 0.0035 : 0.0055); // postać 4K: cienka płyta jak w korkach FG (~1 cm z rantem)
     // obrys: N przekrojów (zaokrąglone końce), krawędź górna 1,5 mm, dolna 2,5 mm poza cholewką (widoczny rant)
     const obrys = (wyp: number) => { const lewa: [number, number][] = [], prawa: [number, number][] = [];
       for (let k = 0; k <= N; k++) { const t = k / N, z = pr.zMin + 0.004 + t * (L - 0.008), kon = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 6))), pw = cienka ? pr.pol(z) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 8)), 0.25) + wyp : pr.pol(z) * (0.25 + 0.75 * kon) + wyp; // 4K: obrys z kopyta, końce zaokrąglone
@@ -149,7 +149,7 @@ function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, numbe
     }
     quad(gL[0], dL[0], dP[0], gP[0], !odw); quad(gL[N], gP[N], dP[N], dL[N], !odw); // pięta, nosek
     // kołki: ścięte stożki od spodu podeszwy w dół
-    const u0 = uklad(rodzaj);
+    const u00 = uklad(rodzaj), u0 = cienka ? { ...u00, h: u00.h * 1.18, r1: u00.r1 * 1.08, r2: u00.r2 * 0.8, seg: Math.max(u00.seg, 12) } : u00; // 4K: kołki 12–14 mm, stożkowe (FG/SG)
     for (const [t, l] of u0.kolki) {
       const z = pr.zMin + 0.006 + t * (L - 0.012), x = pr.cx(z) + l * pr.pol(z) * 0.9 * s; const g0: number[] = [], d0: number[] = [];
       for (let k = 0; k < u0.seg; k++) { const a = (k / u0.seg) * Math.PI * 2 + (u0.seg === 4 ? Math.PI / 4 : 0), ca = Math.cos(a), sa = Math.sin(a);
@@ -242,9 +242,9 @@ const matCache = new Map<string, THREE.Material>();
 /** Materiał cholewki — jeden program shadera dla wszystkich postaci (customProgramCacheKey), różnice w uniformach:
  *  znak marki (SDF na obu bokach i mały na pięcie), wzór cholewki, krój (kołnierz-skarpeta, bez sznurówek, boczne sznurowanie),
  *  zużycie (przetarcia noska, srebrna taśma przy „sklejonych”). Materiał wspólny dla identycznych butów (cache po kluczu). */
-export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
+export function materialButa(k: KolorButow, lekka: boolean, k4 = false): THREE.Material {
   const w = k.wzor;
-  const klucz = `but|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}|${w.logo ?? ""}|${w.sznurowki ?? ""}|${w.wykonczenie ?? 0}` : "-"}`; let m = matCache.get(klucz);
+  const klucz = `but${k4 ? "4k" : ""}|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}|${w.logo ?? ""}|${w.sznurowki ?? ""}|${w.wykonczenie ?? 0}` : "-"}`; let m = matCache.get(klucz);
   if (m) return m;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const mat = new M({ color: k.gorna }) as THREE.MeshStandardMaterial; if ("roughness" in mat) { const wk = w?.wykonczenie ?? 0; mat.roughness = [0.5, 0.26, 0.3, 0.32][wk] ?? 0.38; mat.metalness = wk === 2 ? 0.35 : 0; }
@@ -253,12 +253,13 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
     uDrugi: { value: new THREE.Color(w?.drugi ?? k.akcent) }, uZnakK: { value: new THREE.Color(w?.znakKolor ?? k.akcent) }, uKolnierz: { value: new THREE.Color(w?.kolnierz ?? k.gorna) },
     uP: { value: new THREE.Vector4(w ? w.znak : -1, w?.pelny ? 1 : 0, w ? w.wzor : 0, w ? w.kroj : 0) }, uP2: { value: new THREE.Vector4(w?.sila ?? 0, w?.zuzycie ?? 0, w ? 1 : 0, w?.logo ? 1 : 0) },
     uLogo: { value: teksturaLogo(w?.logo) }, uSzn: { value: new THREE.Color(w?.sznurowki ?? k.gorna) }, uSznJ: { value: w?.sznurowki ? 1 : 0 },
+    uK4: { value: k4 ? 1 : 0 }, // 2.1.20 (sesja 5): postać 4K — bez okrągłej plakietki marki; marka jako smuga na boku (jak w prawdziwych korkach)
   };
   oznaczTSL(mat, "buty", U); // P16: port WebGPU (cholewka, pięta, podeszwa)
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBut; varying vec3 vBut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBut = aBut;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBut; uniform vec3 uAkcent; uniform vec3 uPodeszwa; uniform vec3 uDrugi; uniform vec3 uZnakK; uniform vec3 uKolnierz; uniform vec4 uP; uniform vec4 uP2; uniform sampler2D uLogo; uniform vec3 uSzn; uniform float uSznJ;" + GLSL_ZNAK).replace("#include <map_fragment>", `#include <map_fragment>
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBut; uniform vec3 uAkcent; uniform vec3 uPodeszwa; uniform vec3 uDrugi; uniform vec3 uZnakK; uniform vec3 uKolnierz; uniform vec4 uP; uniform vec4 uP2; uniform sampler2D uLogo; uniform vec3 uSzn; uniform float uSznJ; uniform float uK4;" + GLSL_ZNAK).replace("#include <map_fragment>", `#include <map_fragment>
 { float t = vBut.x, h = vBut.y, la = abs(vBut.z); vec3 c = diffuseColor.rgb; float wz = uP.z, kr = uP.w, sila = uP2.x, zu = uP2.y, gen = uP2.z;
   // wzór cholewki (gradient, kropki, plaster, poziomice, marmur, prążki dzianiny, szachownica)
   float wm = 0.0;
@@ -270,7 +271,7 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
   else if (wz < 6.5 && wz > 5.5) wm = 0.22 * step(0.5, fract(h * 48.0)); // prążki dzianiny — delikatne (nie pasy)
   else if (wz > 6.5) wm = step(0.5, fract(t * 34.0)) == step(0.5, fract(h * 12.0)) ? 1.0 : 0.0;
   c = mix(c, uDrugi, clamp(wm, 0.0, 1.0) * sila * step(0.1, h));
-  float smuga = (1.0 - smoothstep(0.045, 0.07, abs(h - (0.6 - 0.62 * (t - 0.3))))) * smoothstep(0.26, 0.32, t) * (1.0 - smoothstep(0.66, 0.72, t)) * smoothstep(0.3, 0.55, la) * (1.0 - gen);
+  float smuga = (1.0 - smoothstep(0.045, 0.07, abs(h - (0.6 - 0.62 * (t - 0.3))))) * smoothstep(0.26, 0.32, t) * (1.0 - smoothstep(0.66, 0.72, t)) * smoothstep(0.3, 0.55, la) * max(1.0 - gen, uK4);
   float pieta = (1.0 - smoothstep(0.12, 0.17, t)) * (1.0 - smoothstep(0.5, 0.56, h)) * step(0.02, h);
   float bezSz = step(1.5, kr) * (1.0 - step(2.5, kr)), bok = step(2.5, kr);
   float laS = abs(vBut.z - bok * 0.38);
@@ -281,7 +282,7 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
   c = mix(c, mix(c * 0.62, uSzn * 0.92, uSznJ), sznur * (0.45 + 0.55 * step(0.5, fract(t * 26.0)))); // sznurówki w kolorze pary (1.6.3)
   c = mix(c, gen > 0.5 ? uKolnierz * 0.85 : c * 0.5 + vec3(0.02), kol);
   // znak marki: na obu bokach (zewnętrzny większy) i mały na pięcie
-  if (uP.x > -0.5) {
+  if (uP.x > -0.5 && uK4 < 0.5) {
     float zew = step(0.0, vBut.z);
     vec2 p = vec2((t - (zew > 0.5 ? 0.5 : 0.48)) / (zew > 0.5 ? 0.075 : 0.06), (h - 0.4) / (zew > 0.5 ? 0.15 : 0.12));
     vec2 pp = vec2(vBut.z / 0.32, (h - 0.62) / 0.11);
@@ -306,7 +307,7 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
   c = mix(c, vec3(0.72, 0.73, 0.75), tasma);
   diffuseColor.rgb = c; }`);
   };
-  mat.customProgramCacheKey = () => "korki3d-cholewka-3";
+  mat.customProgramCacheKey = () => "korki3d-cholewka-4";
   mat.name = "Buty"; mat.userData.wspolny = true; matCache.set(klucz, mat); return mat;
 }
 /** Materiały podeszwy i kołków (SG — metal). */
