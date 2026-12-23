@@ -331,11 +331,11 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const r = float( length( q ) ).toVar();
   		const el = float( asin( clamp( q.y.div( r ), - 1.0, 1.0 ) ) ).toVar(), az = float( abs( atan2( q.x, q.z ) ) ).toVar();
   		const nW = float( szumT( p.mul( 150.0 ) ).mul( 0.6 ).add( szumT( p.mul( 420.0 ) ).mul( 0.4 ) ) ).toVar();
-  		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( 0.035 ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
+  		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( mix( 0.035, 0.012, uOczy3d ) ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
   		If( uOczy3d.greaterThan( 0.5 ), () => { // 2.1.20 (E2): miękka linia włosów postaci 4K — lustro GLSL
   			const wlM = smoothstep( - 0.05, 0.016, pole ), wlos = smoothstep( 0.4, 0.62, szumT( p.mul( vec3( 900.0, 260.0, 900.0 ) ) ) );
-  			wl.assign( max( smoothstep( - 0.012, 0.022, pole ), wlM.mul( mix( wlos.mul( 0.8 ), 1.0, smoothstep( - 0.01, 0.02, pole ) ) ) ) );
+  			wl.assign( smoothstep( - 0.06, 0.03, pole.add( wlos.sub( 0.5 ).mul( 0.012 ) ) ).mul( mix( add( 0.75, wlos.mul( 0.25 ) ), 1.0, smoothstep( - 0.004, 0.02, pole ) ) ) ); // POWRÓT 1 (pkt 12): lustro GLSL
   		} );
   		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
   		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) );
@@ -371,8 +371,9 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const kG = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.42, 0.41, 0.4 ), siw.mul( 0.9 ) ) ).toVar();
   		kG.mulAssign( mul( 1.3, add( 0.75, mul( 0.45, szumT( p.mul( vec3( 380.0, 380.0, 120.0 ) ) ) ).mul( mix( 1.0, 0.6, krotkie ) ) ) ) );
   		kG.mulAssign( mix( 0.75, 1.0, smoothstep( 0.0, 0.08, pole ) ) );
-  		// 2.1.20 (E2): cień linii włosów — lustro GLSL
-  		alb.mulAssign( sub( 1.0, exp( pow( pole.add( 0.016 ).div( 0.016 ), 2.0 ).negate() ).mul( 0.15 ).mul( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( - 0.11, - 0.085, p.y ) ).mul( uOczy3d ) ) );
+  		// 2.1.20 (E2): cień linii włosów — lustro GLSL; POWRÓT 1: skóra głowy = ciemniejsza skóra + kolor nasad
+  		If( uOczy3d.greaterThan( 0.5 ), () => { alb.assign( mix( alb, alb.mul( 0.7 ).add( kG.mul( 0.2 ) ), smoothstep( - 0.022, 0.01, pole ) ) ); } );
+  		alb.mulAssign( sub( 1.0, exp( pow( pole.add( 0.01 ).div( 0.014 ), 2.0 ).negate() ).mul( 0.22 ).mul( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( - 0.11, - 0.085, p.y ) ).mul( uOczy3d ) ) );
   		alb.assign( mix( alb, kG, pokrycie ) );
 
   	} );

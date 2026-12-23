@@ -296,3 +296,7 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
 * Numer na plecach: płaski numer znika, gdy projekt kompletu ma nadrukowany numer (`wzorStroju`: `dataset.numer`) — bez „ducha 110”.
 * Dół koszulki gładszy (fałdy pasa ×0,35).
 * Zrzut `e2_lamowka_bark_kolnierz_przed_po.jpg`. Testy: tsc, parytet 20+150–169 (164 OK), jakosc4k.
+* **Jasna obwódka na linii włosów (uwaga do db63e4bb):** skóra skalpu z tekstury MakeHuman jaśniejsza od czoła prześwitywała przez
+  rzadką farbę — teraz skóra głowy = ciemniejsza skóra + kolor nasad; ciągłe gęstnienie włosów zamiast binarnych włosków, mniejsze
+  ząbki linii (4K). Zrzut `e2_linia_wlosow_obwodka_przed_po.jpg`. Werdykt: LEPIEJ (umiarkowanie).
+* Przedziałek długich fryzur: jasny pas to czoło odsłonięte między grzywkami (poniżej malowanej linii włosów) — otwarte.
