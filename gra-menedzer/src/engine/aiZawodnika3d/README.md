@@ -149,6 +149,10 @@ Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miej
 
 Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
 
+## Gra na czas w końcówce (G6-46)
+
+Drużyna prowadząca od 80. minuty dochodzi na pozycje przy stałych fragmentach najwyżej 2,5 m/s (zwykle 5 m/s). To w granicach przepisów: przy przewlekaniu wznowienia sędzia odlicza 5 s (IFAB 15.2 / 16.2, `aiSedziow3d`). Osłona piłki przy chorągiewce przez prowadzącego w końcówce działała już wcześniej. Tempo to MODEL. Parytet 194.
+
 ## Obrona przy dośrodkowaniu (G6-37/38)
 
 Gdy rywal z piłką jest w bocznej strefie przy naszym polu karnym (bliżej niż 32 m od bramki, poza szerokością pola karnego − 4 m), drużyna ustawia się tak:

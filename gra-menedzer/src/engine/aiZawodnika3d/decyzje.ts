@@ -20,7 +20,7 @@ const KOSZT_STRZALU = 0.009;
  *  nachylenie tempa długiego dojścia 0,04 m/s na metr (MODEL). Oba z kalibracji na odgrywaczu sesji 4 (sprinty 48 ± 16, > 20 km/h 900 ± 300 m). */
 const OKNO_PRZEJSCIA = 5, PROG_SPRINTU = 35, NACH = 0.04;
 /** Dojście na pozycję przy stałym fragmencie: najwyżej 5 m/s (18 km/h, poniżej progu 19,8 km/h szybkiego biegu) — MODEL. */
-const TEMPO_SFG = 5;
+const TEMPO_SFG = 5, TEMPO_SFG_NA_CZAS = 2.5;
 /** Tempo dojścia bez zadania pilnego: nachylenie 1,5–6 m i 6–15 m (MODEL; kalibracja biegu > 14,4 km/h do Bradley i in. 2009:
  *  średnio 2549 m na zawodnika z pola — przegląd 0,35/0,1 → 3,9 km, 0,3/0,07 → 2,7 km). */
 const T_SR: [number, number] = [0.3, 0.07];
@@ -103,6 +103,9 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // ——— 2) reszta drużyny ———
     // kariera zawodnika / mecz grany: koledzy reagują na zawodnika gracza — trzymają ≥ 6 m od niego (nie zabierają mu miejsca), a gdy
     // ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji (wybiegający „woła” biegiem) — MODEL (po pętli zawodników).
+    // G6-46: gra na czas — drużyna prowadząca od 80. minuty wolniej dochodzi na pozycje przy stałych fragmentach (w granicach
+    // przepisów: przy przewlekaniu sędzia odlicza 5 s — IFAB 15.2 / 16.2, aiSedziow3d). MODEL tempa.
+    const naCzas = !!m.wynik && m.min >= 80 && m.wynik[sd] > m.wynik[1 - sd];
     const ster = g.find((x) => x.ster);
     // obrona przy dośrodkowaniu (G6-37/38): rywal z piłką w bocznej strefie przy naszym polu karnym — stoperzy schodzą w strefę
     // bliższy słupek / środek / dalszy słupek (5,5–8,5 m od bramki), boczny obrońca z dalszej strony na dalszy słupek, defensywny
@@ -142,7 +145,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
       }
       const lotnyTu = !!m.dyscyplina && m.lotnyBramkarz === sd && mamy; // futsal/plaża: lotny bramkarz gra w polu
       if ((x.z?.poz === "BR" && !lotnyTu) || ci.zadanie === "bramka") { bramkarzDecyzja(x, pil, mamy, oni, naszaLinia, g, R, { dl, sz }, dodaj, m, rywalG.map((r) => r.id)); continue; }
-      if (sfg) { dodaj(x, c, Math.min(tempo(x, c), TEMPO_SFG), "sfg"); continue; } // przerwa przed SFG trwa ~30 s — dojście truchtem/biegiem
+      if (sfg) { dodaj(x, c, Math.min(tempo(x, c), naCzas ? TEMPO_SFG_NA_CZAS : TEMPO_SFG), "sfg"); continue; } // przerwa przed SFG trwa ~30 s — dojście truchtem/biegiem
       if (mamy) {
         // wsparcie: dwóch najbliższych daje wolną linię podania (8–15 m od piłki, z dala od rywali)
         if (wsparcie.includes(x.id) && nosiciel) { c = wolneMiejsce(x, nosiciel.p, c, R, { dl, sz }, liniaSp); zad = "wsparcie"; }
