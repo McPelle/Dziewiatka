@@ -15,12 +15,12 @@ import { WZORCE_NAWIERZCHNI } from "./wzorce3d";
 export type Kontrola = [boolean, string];
 
 /** Mecz ligowy dwóch klubów AI rozegrany przez silnik + rdzeń 3D (tryb skrótu, jak w meczu z grą). */
-export function meczRdzenia(s: StanGry, tryb: "skrot" | "pelny" = "skrot", poziom = 1) {
+export function meczRdzenia(s: StanGry, tryb: "skrot" | "pelny" = "skrot", poziom = 1, aiSesji6 = false) {
   const liga = s.ligi[poziom - 1] ?? s.ligi[0];
   if (!s.kluby[s.mojKlub]) s.mojKlub = liga.kluby[0]; // świat z kreatora kariery zawodnika (kopia): klub odniesienia dla zasad zmian
   const [d, g] = liga.terminarz[0].find(([a, b]) => a !== PAUZA && b !== PAUZA && a !== s.mojKlub && b !== s.mojKlub)!;
   const m = rozpocznijMeczNaZywo(s, d, g);
-  const o = odgrywaczMeczu(s, m, { tryb });
+  const o = odgrywaczMeczu(s, m, { tryb, aiSesji6 });
   let bladGoli = 0, bladStrz = 0, zawis = 0, nan = 0;
   while (!m.koniec) {
     const { wejscie } = nastepnaMinuta(s, m, znani(o));
@@ -55,9 +55,12 @@ export function kontrolaParytetu(swiaty: [string, StanGry][]): Kontrola[] {
 
 /** 141: determinizm — ten sam mecz (ziarno) dwa razy = identyczny przebieg 3D (zdarzenia, pozycje). */
 export function kontrolaDeterminizmu(s0: StanGry, ustawZiarno: (n: number) => void): Kontrola[] {
-  const raz = () => { ustawZiarno(9140); const s = JSON.parse(JSON.stringify(s0)) as StanGry; return meczRdzenia(s).odcisk; };
-  const a = raz(), b = raz();
-  return [[a === b, `ten sam mecz z tego samego ziarna → identyczny przebieg 3D (odcisk ${a.toString(16)})`]];
+  const raz = (ai6: boolean) => { ustawZiarno(9140); const s = JSON.parse(JSON.stringify(s0)) as StanGry; return meczRdzenia(s, "skrot", 1, ai6).odcisk; };
+  const a = raz(false), b = raz(false), c = raz(true), d = raz(true);
+  return [
+    [a === b, `ten sam mecz z tego samego ziarna → identyczny przebieg 3D (odcisk ${a.toString(16)})`],
+    [c === d, `AI zawodnika sesji 6: to samo ziarno → te same intencje i przebieg 3D (odcisk ${c.toString(16)})`],
+  ];
 }
 
 /** 142: fizyka piłki — normy FIFA nawierzchni, celowanie trafia w cel, strzał nie przekracza granic testów. */

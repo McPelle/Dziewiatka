@@ -103,7 +103,7 @@ export class Odgrywacz {
       // ustawienie do rozpoczęcia jak w transmisji: zwarty blok (obrońcy ok. 22 m, pomocnicy ok. 10–14 m, napastnicy przy linii
       // środkowej) — w kadrze głównym (≈ 40 m szerokości) widać 10–12 zawodników (FILMY_ANALIZA W1)
       const gl = this.slotGl(z.slot), x = c.bramkarz ? -d.kier * (HX - 1) : -d.kier * Math.max(1.2, 1.2 + (1 - (gl - 19) / 57) * 21);
-      const zz = ((this.slotBok(z.slot) - 50) / 50) * 24;
+      const zz = d.kier * ((this.slotBok(z.slot) - 50) / 50) * 24; // goście: obrót o 180° (lewy obrońca po swojej lewej)
       c.p = [x, zz]; c.v = [0, 0]; c.cel = [x, zz]; c.celV = 0;
     }
     this.pilka = nowaPilka(0, 0);
@@ -424,19 +424,20 @@ export class Odgrywacz {
 
   /** Migawka świata dla AI z zewnątrz (hakAI) i zastosowanie intencji — po krokAI, więc brak intencji = zachowanie rdzenia. */
   private aiZewnetrzne(syt: SytuacjaAI) {
-    const wymogi: import("./hakAI").WymogSilnika[] = []; let za = 0.4;
+    // wymóg: najbliższe zagranie z sekwencji silnika (strzał — z wynikiem: gol / pozostałe), przerwa w grze
+    let wymog: import("./hakAI").WymogSilnika | undefined; let za = 0.4;
     for (const z of this.zadania.slice(0, 5)) {
-      if (z.r === "przerwa") { wymogi.push({ typ: "przerwa", cel: z.gdzie ?? [this.pilka.p[0], this.pilka.p[2]], za }); break; }
-      if (z.r === "kopnij") { wymogi.push({ typ: z.strzal ? "strzal" : "podanie", kto: z.kto === "?" ? undefined : z.kto, doKogo: z.odbiorca, cel: [z.cel[0], z.cel[2]], za }); za += (z.jT ?? 1) * 1.2 + 0.3; }
-      else if (z.r === "prowadz") { wymogi.push({ typ: "prowadzenie", kto: z.kto, cel: z.cel, za }); za += 1.2; }
-      if (wymogi.length >= 3) break;
+      if (z.r === "przerwa") { wymog = { typ: "przerwa", za }; break; }
+      if (z.r === "kopnij") { wymog = { typ: z.strzal ? (z.strzal.wynik === "gol" ? "gol" : "strzal") : "podanie", kto: z.kto === "?" ? undefined : z.kto, doKogo: z.odbiorca, za }; break; }
+      if (z.r === "prowadz") za += 1.2;
     }
-    const mig: import("./hakAI").MigawkaSwiata = {
-      t: this.t, ziarno: this.o.ziarno, posiada: this.ostSd,
-      pilka: { p: [...this.pilka.p], v: [...this.pilka.v], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)) } : undefined },
-      druzyny: this.druzyny.map((d, sd) => ({ sd: sd as Strona, kier: d.kier, zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], h: [...z.c.h] as [number, number], kondycja: 1 - z.c.zmecz, bramkarz: z.c.bramkarz, ...(z.c.id === this.sterowany ? { sterowany: true as const } : {}) })) })) as [import("./hakAI").DruzynaMigawki, import("./hakAI").DruzynaMigawki],
-      wymogi,
-    };
+    const mig = {
+      t: this.t, min: 0, polowa: 1, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, posiada: this.ostSd,
+      pilka: { p: [...this.pilka.p] as [number, number, number], v: [...this.pilka.v] as [number, number, number], wlasciciel: this.przy ?? undefined, wLocie: this.lot ? { odbiorca: this.lot.odbiorca, czas: Math.max(0, this.lot.T - (this.t - this.lot.t0)) } : undefined },
+      druzyny: this.druzyny.map((d) => ({ klubId: "", kier: d.kier, formacja: "", nastawienie: "zrownowazone" as const,
+        zawodnicy: d.zaw.map((z) => ({ id: z.c.id, p: [...z.c.p] as [number, number], v: [...z.c.v] as [number, number], kondycja: Math.round(100 * (1 - z.c.zmecz)), ...(z.c.id === this.sterowany ? { sterowany: true } : {}) })) })) as unknown as import("./hakAI").MigawkaSwiata["druzyny"],
+      wymog,
+    } as import("./hakAI").MigawkaSwiata;
     let int: import("./hakAI").IntencjaZawodnika[] = [];
     try { int = this.o.ai!(mig); } catch { return; } // błąd modułu AI nie zatrzymuje meczu — zostaje AI rdzenia
     for (const i of int) {

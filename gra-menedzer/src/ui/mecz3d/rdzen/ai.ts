@@ -85,7 +85,8 @@ export function krokAI(druz: [StanDruzynyAI, StanDruzynyAI], syt: SytuacjaAI) {
       const t = kl((sg - 19) / 57, 0, 1);
       let gl = linia + t * dlug;
       if (OBRONCY.has(z.slot)) gl = linia + (z.slot === "LWA" || z.slot === "PWA" ? 4 : 0);
-      let zz = ((sb - 50) / 50) * (szer / 2) + kl(bz, -HZ, HZ) * (wAtaku ? 0.25 : 0.42);
+      // bok slotu w ramce drużyny (lewa strona patrząc na bramkę rywala = −z dla kier +1) — dla gości obrót o 180° (x i z)
+      let zz = d.kier * ((sb - 50) / 50) * (szer / 2) + kl(bz, -HZ, HZ) * (wAtaku ? 0.25 : 0.42);
       if (wAtaku) {
         if (NAPASTNICY.has(z.slot)) {
           // wbieganie za linię: tuż przed linią spalonego rywala (pół metra), gdy piłka w środkowej strefie

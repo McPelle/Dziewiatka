@@ -15,6 +15,8 @@ import { WZORCE_MECZ, WZORCE_NAWIERZCHNI } from "./wzorce3d";
 const arg = (n: string, d?: string) => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : d; };
 const MECZE = +(arg("mecze", "60")!), POZIOM = +(arg("poziom", "1")!), TRYB = (arg("tryb", "pelny") as "pelny" | "skrot");
 const ZIARNO = arg("ziarno", "42")!;
+/** --ai-sesja6: AI zawodnika sesji 6 (engine/aiZawodnika3d) zamiast AI rdzenia dla ruchu bez piłki */
+const AI6 = process.argv.includes("--ai-sesja6");
 let a = +ZIARNO || 42; // mulberry32 — silnik losuje przez Math.random (jak scripts/laboratorium)
 Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
@@ -27,7 +29,7 @@ export interface WynikMeczu3D {
 export function rozegrajMecz3D(s: StanGry, d: string, g: string, tryb: "pelny" | "skrot"): WynikMeczu3D {
   const t0 = performance.now();
   const m = rozpocznijMeczNaZywo(s, d, g);
-  const o = odgrywaczMeczu(s, m, { tryb });
+  const o = odgrywaczMeczu(s, m, { tryb, aiSesji6: AI6 });
   let zawis = 0, bladGoli = 0, bladStrz = 0;
   while (!m.koniec) {
     const { wejscie } = nastepnaMinuta(s, m, znani(o));
@@ -104,8 +106,8 @@ async function main() {
     minutyBezZgodnosciGoli: W.reduce((p, w) => p + w.parytet.gole, 0), minutyBezZgodnosciStrzalow: W.reduce((p, w) => p + w.parytet.strzaly, 0),
     roznicaPosiadania: sr(W.map((w) => Math.abs(w.pos3D - w.posSilnik) * 100)), zawieszoneMinuty: W.reduce((p, w) => p + w.zawieszone, 0),
   };
-  const raport = { mecze: n, poziom: POZIOM, tryb: TRYB, ziarno: ZIARNO, msNaMecz: Math.round(sr(W.map((w) => w.ms))), czasCalkowityS: Math.round((performance.now() - tStart) / 1000), pilkaWGrzeMin: +sr(W.map((w) => w.wGrzeMin)).toFixed(1), wiersze, nawierzchnia: naw, parytet };
-  console.log(`\nLABORATORIUM MECZU 3D — ${n} meczów, szczebel ${POZIOM}, tryb ${TRYB}, ${raport.msNaMecz} ms/mecz, piłka w grze ${raport.pilkaWGrzeMin} min`);
+  const raport = { mecze: n, poziom: POZIOM, tryb: TRYB, ai: AI6 ? "sesja6" : "rdzen", ziarno: ZIARNO, msNaMecz: Math.round(sr(W.map((w) => w.ms))), czasCalkowityS: Math.round((performance.now() - tStart) / 1000), pilkaWGrzeMin: +sr(W.map((w) => w.wGrzeMin)).toFixed(1), wiersze, nawierzchnia: naw, parytet };
+  console.log(`\nLABORATORIUM MECZU 3D — ${n} meczów, szczebel ${POZIOM}, tryb ${TRYB}${AI6 ? ", AI sesji 6" : ""}, ${raport.msNaMecz} ms/mecz, piłka w grze ${raport.pilkaWGrzeMin} min`);
   console.table(wiersze);
   console.table(naw.map((x) => ({ ...x, odbicie: +x.odbicie.toFixed(3), toczenie: +x.toczenie.toFixed(2) })));
   console.log("PARYTET z silnikiem:", parytet);

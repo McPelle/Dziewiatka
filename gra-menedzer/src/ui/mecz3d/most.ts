@@ -8,6 +8,7 @@ import { budowaZawodnika } from "../../engine/budowaGra";
 import { migawka, roznica, type MigawkaStatystyk } from "../three/mechanika/plan";
 import { profilZAtrybutow } from "./rdzen/ciala";
 import { Odgrywacz, type OpcjeOdgrywacza, type SkladOdgrywacza, type WejscieMinuty } from "./rdzen/odgrywacz";
+import { decyzjeTicku, type MigawkaSwiata } from "../../engine/aiZawodnika3d";
 
 export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
   const out: SkladOdgrywacza[] = [];
@@ -46,6 +47,18 @@ export function nastepnaMinuta(s: StanGry, m: MeczLive, widziani: ReadonlySet<st
 /** Ids, które odgrywacz już zna (na boisku i zeszli) — do wykrycia wchodzących z ławki. */
 export const znani = (o: Odgrywacz) => new Set([...o.ciala.keys(), ...o.zeszli.map((c) => c.id)]);
 
-export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> = {}) {
-  return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny });
+/** AI zawodnika sesji 6 (engine/aiZawodnika3d) podpięte do rdzenia: migawka rdzenia uzupełniona o dane drużyn i minuty z MeczLive. */
+export function aiSesji6(s: StanGry, m: MeczLive, graczSd?: 0 | 1) {
+  return (mig: MigawkaSwiata) => {
+    const dr = [m.dom, m.gosc] as const;
+    mig.min = m.min; mig.polowa = m.polowa; mig.ziarno = `${kluczMinuty(m)}`;
+    mig.druzyny.forEach((d, i) => { d.klubId = dr[i].klubId; d.formacja = dr[i].formacja; d.nastawienie = dr[i].nastawienie;
+      for (const z of d.zawodnicy) { const k = s.zawodnicy[z.id]?.kondycja; if (typeof k === "number") z.kondycja = Math.min(z.kondycja, k); } });
+    if (graczSd !== undefined) mig.graczSd = graczSd;
+    return decyzjeTicku(s, mig);
+  };
+}
+
+export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1 } = {}) {
+  return new Odgrywacz({ sklady: skladyMeczu(s, m), ziarno: o.ziarno ?? kluczMinuty(m), tryb: o.tryb ?? "skrot", pogoda: o.pogoda, efektywny: o.efektywny, ai: o.ai ?? (o.aiSesji6 ? aiSesji6(s, m, o.graczSd) : undefined) });
 }
