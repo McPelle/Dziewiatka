@@ -117,10 +117,11 @@ function decyzjeAtrybuty() {
       for (const [war, delta] of [["słaby", 0], ["mocny", 30]] as const) {
         let ok = 0, pSum = 0;
         for (let i = 0; i < PROB; i++) {
-          ustawZiarno(ZIARNO * 7 + i * 13 + momenty.indexOf(mm) * 100003 + r.length * 7919);
+          const ziarnoProby = ZIARNO * 7 + i * 13 + momenty.indexOf(mm) * 100003 + r.length * 7919; ustawZiarno(ziarnoProby);
           for (const [id, kd] of Object.entries(mm.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = kd;
           s.zawodnicy[z.id] = klonZ(zOrg, delta, KLUCZE[r]);
           const m = JSON.parse(mm.m) as MeczLive; m.tlo = true; // próba: bez relacji i głosów — ten sam model akcji
+          if (m.los) m.los.ziarno = ziarnoProby >>> 0; // P43: mecz losuje z ziarna zapisanego w meczu — każda próba z własnym ziarnem
           const mo = przeliczMoment(s, m)!; pSum += mo.opcje.find((x) => x.rodzaj === r)!.szansa;
           if (wybierzDecyzje(m, r)) { R.dodaj(`wybór ${r} odrzucony`); break; }
           krokMinuty(s, m);
