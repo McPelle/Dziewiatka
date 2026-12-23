@@ -357,7 +357,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const rywD = { klubId: rywId, sklad: autoSklad(s, rywId, "4-3-3"), formacja: "4-3-3", nastawienie: "zrownowazone" as const };
   const live = s.meczLiveUefa; s.meczLiveUefa = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === domId && live.gosc.klubId === goscId;
-  let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
+  let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", rozgrywki: `${NAZWA_R[m.r]} — ${nazwaEtapu(m.r, m.e)}`, mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
   s.niedostepni = nied;
   for (const [id, [k0, zw0]] of snap) { const z = s.zawodnicy[id]; if (z) { z.kartki = k0; z.zawieszenie = zw0; } }
   // dogrywka i karne (dwumecz: suma bramek; finał: jeden mecz) — bez goli na wyjeździe

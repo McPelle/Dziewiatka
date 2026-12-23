@@ -89,3 +89,4 @@ Każda zmiana oceny zawodnika w meczu ma teraz zapisany powód (gol, strata, kar
 Każdy zawodnik ma teraz statystyki meczu: strzały, celne, xG, podania, kluczowe podania, przechwyty i wygrane pojedynki.
 Twój mecz, którego nie oglądasz, rozgrywa się teraz tym samym silnikiem co mecz na żywo — z pełnymi statystykami zawodników.
 Trening tygodnia, raport skauta, analityk, role, instrukcje i konferencja przedmeczowa działają teraz także w meczu na żywo.
+VAR działa według prawdziwego protokołu IFAB i tylko tam, gdzie jest w rozgrywkach (Ekstraklasa, I liga, Puchar Polski od 1/32, puchary UEFA).

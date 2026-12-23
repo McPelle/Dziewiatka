@@ -703,3 +703,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** oglądany mecz na żywo gracza nadal korzystniejszy od symulowanego o ok. +0,25 gola (taktyka gracza działa w akcjach i w mnożnikach) — decyzja sesji głównej; sekcja 56: próba testu stylu zwiększona do 200 meczów (różnica 80 meczów na poziomie szumu)
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24a — port P19 + P20 (protokół VAR, VAR wg rozgrywek) z agent-ifab-2117 b8ae4599b
+- **Zrobione:** cherry-pick -n b8ae4599b: var.ts, mecz.ts, meczNaZywo.ts, puchar.ts, generatorPucharowEuropejskich/gra.ts, README, sekcja 74 H; pominięte: ziarno P43 ifab (StanLosowania/zZiarnem, rng, część G testu), wersja.json, MAPA ifab
+- **Źródło:** IFAB Laws of the Game — VAR protocol, Przepis 7.3 (opis w przepisyIfab/README.md, autor: sesja agent-ifab-2117)
+- **Model gry:** częstości VAR — MODEL (README)
+- **Ryzyka:** VAR z hasza zamiast losowań (szansa 0,35 w meczu symulowanym, 0,25 przy golu na żywo) — strumień losowania meczów przesunięty (rozkłady bez zmian, sekcje 74 i 100 zielone)
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

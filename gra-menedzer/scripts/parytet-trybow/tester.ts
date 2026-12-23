@@ -3187,6 +3187,50 @@ async function sekcja74PrzepisyIfab() {
   ok(powS.size >= 8 && powL.size >= 8 && wsp.length >= 7, `powody kartek w obu silnikach (symulowany ${powS.size}, na żywo ${powL.size}, wspólne ${wsp.length})`);
   ok([1, 2, 3].every((k) => Array.from({ length: 300 }, (_, i) => S.powodCzerwonej(`t74r|${i}`, k as 1 | 2 | 3)).every((p) => p.kara === k && (k === 1 ? /szansy/.test(p.tekst) : k === 3 ? /brutaln|uderzenie/.test(p.tekst) : !/szansy|brutaln|uderzenie/.test(p.tekst)))),
     "powód czerwonej zgodny z wymiarem kary (rozliczenie meczu: szansa → 1 mecz, brutalny / uderzenie → 3+, pozostałe → 2)");
+  // H) P19 + P20: protokół VAR (IFAB) i gdzie VAR jest — jedna tabela, oba silniki, te same kategorie i częstości
+  {
+    const V = await import("../../src/engine/przepisyIfab/var");
+    const { meczZeScenariusza } = await import("../../src/engine/mecz");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    ok(/oczywisty i ewidentny błąd/.test(czytaj("src/engine/przepisyIfab/var.ts")) && ["src/engine/mecz.ts", "src/engine/meczNaZywo.ts"].every((f) => /decyzjaVar\(/.test(bk(f)) && /varWMeczu\(/.test(bk(f)) && !/var\w*\s*[:=]\s*(s\.kluby\[dom\.klubId\]\.)?poziom\s*<=\s*2/.test(bk(f))),
+      "P19/P20: oba silniki biorą VAR z jednej tabeli (przepisyIfab/var: varWMeczu) i jednego protokołu (decyzjaVar) — bez „VAR = poziom ≤ 2”");
+    ok(V.rodzajPrzegladu("spalonyPozycja") === "tylkoVAR" && V.rodzajPrzegladu("miejscePrzewinienia") === "tylkoVAR" && V.rodzajPrzegladu("pilkaPozaGra") === "tylkoVAR" && V.rodzajPrzegladu("tozsamosc") === "tylkoVAR"
+      && V.rodzajPrzegladu("reka") === "OFR" && V.rodzajPrzegladu("spalonyIngerencja") === "OFR" && V.rodzajPrzegladu("dogso") === "OFR" && V.rodzajPrzegladu("drugaZolta") === "OFR"
+      && !V.varInterweniuje({ kategoria: "zolta", oczywistyBlad: true }) && !V.varInterweniuje({ kategoria: "wznowienie", oczywistyBlad: true }) && !V.varInterweniuje({ kategoria: "gol", oczywistyBlad: false }) && V.varInterweniuje({ kategoria: "czerwona", oczywistyBlad: true })
+      && Object.keys(V.KATEGORIE_VAR).length === 4,
+      "protokół: 4 kategorie (gol, karny, bezpośrednia czerwona, tożsamość); tylko oczywisty i ewidentny błąd; fakty — przegląd z wozu, decyzje subiektywne — przy monitorze (OFR); żółta i wznowienia poza VAR");
+    { const a = V.decyzjaVar({ kategoria: "gol", powod: "reka", zmiana: false }), b = V.decyzjaVar({ kategoria: "gol", powod: "reka", zmiana: true }), c = V.decyzjaVar({ kategoria: "gol", powod: "spalonyPozycja", zmiana: true });
+      ok(a.etap === "sprawdzenie" && /brak oczywistego i ewidentnego błędu/.test(a.opis) && b.przeglad === "OFR" && c.przeglad === "tylkoVAR" && b.doliczone > c.doliczone && c.doliczone > a.doliczone && /oczywisty i ewidentny błąd/.test(b.opis),
+        "sprawdzenie bez zmiany = decyzja boiskowa zostaje; przegląd przy monitorze dłuższy niż z wozu — czas doliczany (Przepis 7.3)"); }
+    const d0 = s.ligi[0].kluby[0], d1 = s.ligi[1].kluby[0], d2 = s.ligi[2].kluby[0], d8 = s.ligi[s.ligi.length - 1].kluby[0];
+    const tab = [V.varWMeczu(s, d0), V.varWMeczu(s, d1), !V.varWMeczu(s, d2), !V.varWMeczu(s, d8), V.varWMeczu(s, d8, "STS Puchar Polski — 1/16 finału"), !V.varWMeczu(s, d0, "STS Puchar Polski — runda wstępna"),
+      !V.varWMeczu(s, d0, "Puchar Polski (ZPN) — półfinał"), V.varWMeczu(s, d0, "Superpuchar Polski"), !V.varWMeczu(s, d0, "Liga Konferencji UEFA — II runda eliminacji"), V.varWMeczu(s, d0, "Liga Konferencji UEFA — Runda play-off"),
+      V.varWMeczu(s, d0, "Liga Europy UEFA — I runda eliminacji"), V.varWMeczu(s, d0, "Liga Mistrzów UEFA — I runda eliminacji"), !V.varWMeczu(s, d0, "Sparing — X"), V.varWMeczu(s, d0, "Szybki mecz — puchar")];
+    ok(tab.every(Boolean), `P20 — gdzie jest VAR (${tab.filter(Boolean).length}/${tab.length}): Ekstraklasa i I liga tak, od II ligi nie; STS PP od 1/32 (wstępna nie), puchary ZPN nie, Superpuchar tak; LM wszystkie, LE od I el., LK od play-off; sparingi nie`);
+    // oba silniki: te same kategorie i częstości na mecz (Ekstraklasa), zero wpisów VAR w II lidze
+    const N = 120, kat = (o: string) => o.replace(/^VAR · ([^:]+): (sprawdzenie|przegląd przy monitorze|przegląd na podstawie).*/, "$1|$2");
+    const A: Record<string, number> = {}, B: Record<string, number> = {}; let var2 = 0, czasA = 0, czasB = 0;
+    const kol0 = s.kolejka; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+    for (const [li, n] of [[0, N], [2, 30]] as const) { const lg = s.ligi[li]; for (let i = 0; i < n; i++) {
+      reset(); s.kolejka = 500 + i; const d = lg.kluby[i % lg.kluby.length], g = lg.kluby[(i + 1 + Math.floor(i / lg.kluby.length)) % lg.kluby.length]; if (d === g) continue;
+      const w = cisza(() => zagrajMecz(s, { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      reset(); const m = cisza(() => rozpocznijMeczNaZywo(s, d, g, { tlo: true })); cisza(() => dograjDoKonca(s, m)); const w2 = cisza(() => meczZeScenariusza(s, m));
+      for (const [x, T] of [[w, A], [w2, B]] as const) for (const e of x.zdarzenia ?? []) if (e.typ === "var" && /^VAR · /.test(e.opis)) { if (li) var2++; else T[kat(e.opis)] = (T[kat(e.opis)] ?? 0) + 1; }
+      if (!li) { czasA += (w.zdarzenia ?? []).some((e) => e.typ === "var" && /OFR/.test(e.opis)) ? 1 : 0; czasB += (m.varZd ?? []).some((e) => /OFR/.test(e.opis)) ? 1 : 0; }
+    } }
+    s.kolejka = kol0; s.mojKlub = moj0;
+    const klucze = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort(), zg = klucze.filter((k) => { const a = (A[k] ?? 0) / N, b = (B[k] ?? 0) / N; return a > 0 && b > 0 && Math.abs(a - b) <= 0.05 + 0.4 * Math.max(a, b); });
+    ok(klucze.length >= 6 && zg.length === klucze.length && var2 === 0,
+      `oba silniki (${N} meczów Ekstraklasy): te same rodzaje wpisów VAR i podobne częstości (${zg.length}/${klucze.length}: ${klucze.map((k) => `${k.replace(/\|.*/, "").split(" ")[0]} ${((A[k] ?? 0) / N).toFixed(2)}/${((B[k] ?? 0) / N).toFixed(2)}`).join(", ")}); II liga — 0 wpisów VAR`);
+    ok(czasA > 0 && czasB > 0, `przegląd przy monitorze (OFR) w obu silnikach: mecze z OFR ${czasA}/${czasB} z ${N}`);
+    { // P20 na żywo: rozgrywki meczu ustawiane po starcie (m.puchar) — pierwsza minuta przelicza VAR
+      const [d, g] = [s.ligi[0].kluby[4], s.ligi[0].kluby[5]]; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0]; reset();
+      const { krokMinuty } = await import("../../src/engine/meczNaZywo");
+      const a = cisza(() => rozpocznijMeczNaZywo(s, d, g)); const b = cisza(() => rozpocznijMeczNaZywo(s, d, g)); b.puchar = { nazwa: "STS Puchar Polski — runda wstępna", dogrywka: true } as any;
+      cisza(() => { krokMinuty(s, a); krokMinuty(s, b); }); s.mojKlub = moj0;
+      ok(a.var === true && b.var === false && !b.komentarz.some((k) => /z wozem VAR/.test(k.tekst)), "mecz na żywo: liga Ekstraklasy z VAR, runda wstępna STS PP tych samych klubów bez VAR (także w zapowiedzi sędziego)");
+    }
+  }
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {
