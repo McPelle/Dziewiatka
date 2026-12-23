@@ -6,6 +6,8 @@
 // Tylko MeshStandardMaterial (pełna grafika) — w trybie „lekkim” (Lambert) funkcja nic nie robi.
 import * as THREE from "three";
 import { dodatekTSL } from "../renderer/zgodnosc"; // P16
+import { profilAktywny } from "../../jakosc4k/profil";
+import { ladujTeksture } from "../../jakosc4k/ktx2"; // 2.1.18: tkaniny wysoki/4K z pliku (KTX2 lub WebP)
 import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
 
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
@@ -20,12 +22,31 @@ const ZRODLA: Record<RodzajTkaniny, [string, string]> = {
 };
 
 const _tex = new Map<string, THREE.Texture>();
-function tekstura(klucz: string, url: string, powt: number): THREE.Texture {
+/** 2.1.18: tkaniny z Blendera wg tieru — średni: 512 px wbudowane (tkaninyDane.ts); wysoki i 4K: 1024 px z pliku (public3d → 3d/):
+ *  KTX2 (ASTC/BC7/ETC w GPU, ui/jakosc4k/ktx2.ts) albo WebP, wczytane leniwie przy pierwszej kompilacji materiału (renderer z onBeforeCompile)
+ *  w miejsce wbudowanych; brak pliku (aplikacja bez serwera) → zostaje 512 px. Getry bez zmian (256 px). */
+const PLIK_TIERU: Partial<Record<string, string>> = { "koszulka:n": "koszulka-n", "koszulka:orm": "koszulka-orm", "spodenki:n": "spodenki-n", "spodenki:orm": "spodenki-orm" };
+const _uzycia = new Map<string, Set<THREE.MeshStandardMaterial>>();
+let _ulepszone = false;
+function ulepszTier(r: THREE.WebGLRenderer): void {
+  const prof = profilAktywny().profil;
+  if (_ulepszone || !r || (prof !== "wysoki" && prof !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
+  _ulepszone = true;
+  for (const [klucz, pl] of Object.entries(PLIK_TIERU)) {
+    const stara = _tex.get(klucz); if (!stara || !pl) continue;
+    void ladujTeksture({ ktx2: `3d/tekstury/tkaniny/${pl}-1024.ktx2`, zapas: `3d/tekstury/tkaniny/${pl}-1024.webp` }, r, { srgb: false, scena: "stroj", nazwa: pl }).then((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.copy(stara.repeat); t.needsUpdate = true; _tex.set(klucz, t);
+      for (const m of _uzycia.get(klucz) ?? []) { if (m.normalMap === stara) m.normalMap = t; if (m.roughnessMap === stara) m.roughnessMap = t; if (m.aoMap === stara) m.aoMap = t; }
+    }).catch(() => { /* zostaje 512 px */ });
+  }
+}
+function tekstura(klucz: string, url: string, powt: number, m?: THREE.MeshStandardMaterial): THREE.Texture {
   let t = _tex.get(klucz);
   if (!t) {
     t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.anisotropy = 4;
     t.colorSpace = THREE.NoColorSpace; _tex.set(klucz, t);
   }
+  if (m && PLIK_TIERU[klucz]) { let z = _uzycia.get(klucz); if (!z) _uzycia.set(klucz, (z = new Set())); z.add(m); m.addEventListener("dispose", () => z!.delete(m)); }
   return t;
 }
 
@@ -54,9 +75,9 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   const ud = m.userData as { tkanina?: StanTkaniny };
   if (ud.tkanina) { ustawSponsora(m, o.sponsor); return; }
   const [srcN, srcO] = ZRODLA[rodzaj], powt = POWTORZENIA[rodzaj];
-  m.normalMap = tekstura(rodzaj + ":n", srcN, powt);
+  m.normalMap = tekstura(rodzaj + ":n", srcN, powt, m);
   m.normalScale = new THREE.Vector2(SILA[rodzaj], SILA[rodzaj]);
-  const orm = tekstura(rodzaj + ":orm", srcO, powt);
+  const orm = tekstura(rodzaj + ":orm", srcO, powt, m);
   m.roughnessMap = orm; m.roughness = 1; m.metalness = 0;
   m.aoMap = orm; m.aoMapIntensity = rodzaj === "koszulka" ? 0.35 : 0.8;
   const faldy = tekstura("faldy", TK_FALDY_N, 1);
@@ -69,7 +90,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   dodatekTSL(m); // P16: w WebGPU bez fałd, szwów i nadruku tkaniny
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
-    poprz(sh, r);
+    poprz(sh, r); ulepszTier(r);
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
     sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro;
     sh.vertexShader = sh.vertexShader

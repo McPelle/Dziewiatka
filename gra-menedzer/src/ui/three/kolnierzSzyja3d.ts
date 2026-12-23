@@ -7,6 +7,7 @@
 // każdy profil (słaby telefon też), każda postać w stroju: zawodnicy, bramkarze, sędziowie.
 import * as THREE from "three";
 import { dekoltWKierunku, type KrzywaDekoltu } from "./koszulkaHD";
+import { TK_PRAZEK_N } from "./zasoby/tkaninyDane";
 
 /** Wysokość ściągacza ponad brzegiem dekoltu (m) i luz przy szyi (m). */
 /** Rzędy zewnętrznej ściany ściągacza (od brzegu dekoltu do górnego brzegu) — idą po mapie wysokości skóry. */
@@ -151,9 +152,9 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     for (let it = 0; it < 3; it++) { const df = s1.map((v, k) => Math.max(0, s0[k] - v)), dm = df.map((_, k) => { let m = 0; for (let d = -5; d <= 5; d++) m = Math.max(m, df[(k + d + NA) % NA]); return m; }); wygladz(dm, 4, 2);
       for (let k = 0; k < NA; k++) s1[k] += dm[k] * 1.15; }
     for (let k = 0; k < NA; k++) s1[k] = Math.max(s1[k], s0[k]); return s1.map((v) => v * zn); };
-  if (kd) for (let j = 0; j < ZEWN + 4; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), v = v0.slice(); wygladz(v, 2, 2); for (let k = 0; k < NA; k++) PROF[k][j][c] = c === 1 ? Math.max(v[k], v0[k] - 0.0006) : v[k]; } // krzywa dekoltu: profile już gładkie — tylko lekkie wygładzenie po obwodzie, wszystkie rzędy jednakowo (bez fałdy między rzędami)
+  if (kd) for (let j = 0; j < ZEWN + 4; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), gora = j >= ZEWN - 1 && c === 1, v = gora ? obw(v0, true) : v0.slice(); if (!gora) wygladz(v, 2, 2); for (let k = 0; k < NA; k++) PROF[k][j][c] = gora ? Math.min(v[k], v0[k] + 0.004) : c === 1 ? Math.max(v[k], v0[k] - 0.0006) : v[k]; } // górny wałek: gładka GÓRNA obwiednia wysokości (garby wyrównane w górę ≤ 4 mm, nigdy w skórę) — równy łuk także z tyłu przy barku // krzywa dekoltu: profile już gładkie — tylko lekkie wygładzenie po obwodzie, wszystkie rzędy jednakowo (bez fałdy między rzędami)
   else for (let j = 0; j <= ZEWN; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), v = obw(v0, !(j === 0 && c === 1)); for (let k = 0; k < NA; k++) PROF[k][j][c] = v0[k] + Math.max(-0.003, Math.min(0.003, v[k] - v0[k])); }
-  const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
+  const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = [];
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
   for (let k = 0; k <= NA; k++) {
@@ -169,7 +170,8 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     for (let j = 0; j < NR; j++) {
       const [r, y, v] = pr[j], x = cx + sx * r, z = cz + sz * r; poz.push(x, y, z); uv.push(k / NA, v); rzx.push(cx + sx * pr[0][0]); // 2.1.18: nadruk wypełnienia z punktu szwu na koszulce — pasy idą prosto w górę od szwu, bez poziomych „płatów” na stromej ścianie przy szyi
       // 2.1.18: ściągacz = górne KOLNIERZ_SZYI.wysokosc (1,4 cm) i strona przy szyi; niżej wypełnienie w nadruku koszulki (pasy do szwu)
-      { let sl = 0; for (let q = j; q < ZEWN + 1; q++) sl += Math.hypot(pr[q + 1][0] - pr[q][0], pr[q + 1][1] - pr[q][1]); zeb.push(j > ZEWN ? 0 : sl / skZeb); } // odległość po powierzchni od górnego brzegu (m)
+      { let sl = 0; for (let q = j; q < ZEWN + 1; q++) sl += Math.hypot(pr[q + 1][0] - pr[q][0], pr[q + 1][1] - pr[q][1]); zeb.push(j > ZEWN ? 0 : sl / skZeb); }
+      { let dk = 0; for (let q = j; q < NR - 1; q++) dk += Math.hypot(pr[q + 1][0] - pr[q][0], pr[q + 1][1] - pr[q][1]); wew.push(j > ZEWN + 1 ? dk : 0.012); } // 2.1.18 (koordynator: „ciemna linia przy szyi”): odległość wewnętrznej ściany do styku ze skórą (m) — miękkie AO ≤ 1 mm // odległość po powierzchni od górnego brzegu (m)
       // wagi: dół z koszulki (barki), góra ze skóry szyi — z najbliższego wierzchołka; indeksy kości skóry przepisane na szkielet koszulki
       // 2.1.18 (koordynator: „płat na barku” w pozie): wagi przechodzą płynnie od koszulki (szew, rzędy 0–1) do skóry szyi (górny brzeg) —
       // wypełnienie nie odrywa się od koszulki w ruchu, a wewnętrzna ściana ściągacza (rzędy > ZEWN) idzie tylko z szyją — wcześniej jej dolny rząd
@@ -182,30 +184,28 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   }
   for (let k = 0; k < NA; k++) for (let j = 0; j < NR - 1; j++) { const a = k * NR + j, b = (k + 1) * NR + j; ind.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("aKzX", new THREE.Float32BufferAttribute(rzx, 1)); g.setAttribute("aZebro", new THREE.Float32BufferAttribute(zeb, 1));
+  g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("aKzX", new THREE.Float32BufferAttribute(rzx, 1)); g.setAttribute("aZebro", new THREE.Float32BufferAttribute(zeb, 1)); g.setAttribute("aKzW", new THREE.Float32BufferAttribute(wew, 1));
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4));
   g.setIndex(ind); g.computeVertexNormals(); g.computeBoundingSphere();
   pamiec.set(kosz.geometry, { geo: g, cx, cz, prof: PROF, brzeg: [...brzeg] });
   return g;
 }
 
-let mapaPrazka: THREE.CanvasTexture | null = null;
-/** Mapa normalnych prążka 1×1 (ściągacz: ~150 prążków dookoła szyi, poziome nitki brzegu). */
+let mapaPrazka: THREE.Texture | null = null;
+/** Mapa normalnych prążka 1×1 — 2.1.18: wypieczona w Blenderze (scripts/generatory/tkaniny_blender.py, TK_PRAZEK_N 128×256: 4 prążki × wysokość
+ *  ściągacza, 14 rzędów oczek), drobna i płytka jak w grze B (N3/N10); ~250 prążków wokół szyi = podziałka ~1,8 mm; mipmapy + anizotropia. */
 function prazek(): THREE.Texture | null {
   if (mapaPrazka || typeof document === "undefined") return mapaPrazka;
-  const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d")!;
-  const im = g.createImageData(64, 64);
-  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const nx = Math.sin((x / 64) * 2 * Math.PI * 4) * 0.55, i = (y * 64 + x) * 4; im.data[i] = 128 + nx * 127; im.data[i + 1] = 128; im.data[i + 2] = 255; im.data[i + 3] = 255; }
-  g.putImageData(im, 0, 0);
-  mapaPrazka = new THREE.CanvasTexture(c); mapaPrazka.wrapS = mapaPrazka.wrapT = THREE.RepeatWrapping; mapaPrazka.repeat.set(38, 1); mapaPrazka.anisotropy = 8;
-  return mapaPrazka;
+  const t = new THREE.TextureLoader().load(TK_PRAZEK_N); t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(62, 1); t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return (mapaPrazka = t);
 }
 
 /** Dokłada kołnierz 3D do postaci (raz). `kolor` — uniform koloru kołnierza z materiału koszulki (czytany co klatkę). */
 export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, skora: THREE.SkinnedMesh, kolor: { value: THREE.Color }, lekka: boolean): THREE.SkinnedMesh | null {
   if (g.getObjectByName("kolnierzSzyi2118")) return null;
   const geo = geometriaKolnierzaSzyi(kosz, skora); if (!geo) return null;
-  const m = lekka ? new THREE.MeshLambertMaterial({ color: kolor.value.clone() }) : new THREE.MeshStandardMaterial({ color: kolor.value.clone(), roughness: 0.86, metalness: 0, normalMap: prazek(), normalScale: new THREE.Vector2(0.9, 0.9) });
+  const m = lekka ? new THREE.MeshLambertMaterial({ color: kolor.value.clone() }) : new THREE.MeshStandardMaterial({ color: kolor.value.clone(), roughness: 0.86, metalness: 0, normalMap: prazek(), normalScale: new THREE.Vector2(0.27, 0.27) }); // 2.1.18: głębokość prążka ×0,3 (płytki, z odległości TV prawie niewidoczny)
   m.side = THREE.DoubleSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;
   const sm = new THREE.SkinnedMesh(geo, m); sm.name = "kolnierzSzyi2118"; sm.userData.czesc = "KolnierzSzyi";
   sm.bind(kosz.skeleton, kosz.bindMatrix); sm.frustumCulled = kosz.frustumCulled; if (kosz.boundingSphere) sm.boundingSphere = kosz.boundingSphere.clone();
@@ -216,20 +216,24 @@ export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, sk
   const mk = kosz.material as THREE.Material, wz = mk.userData.wzorRzut as { tex: THREE.Texture; rzut: THREE.Vector3 } | undefined, kolK = (mk as THREE.MeshStandardMaterial).color?.clone() ?? new THREE.Color(1, 1, 1);
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uKzTex = { value: wz?.tex ?? null }; sh.uniforms.uKzRzut = { value: wz?.rzut ?? new THREE.Vector3() }; sh.uniforms.uKzMa = { value: wz ? 1 : 0 }; sh.uniforms.uKzKol = { value: kolK };
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aZebro; attribute float aKzX; varying float vKzX; varying float vZeb; varying vec3 vKzP; varying vec3 vKzN;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvZeb = aZebro; vKzX = aKzX; vKzP = position; vKzN = normal;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vKzX; varying float vZeb; varying vec3 vKzP; varying vec3 vKzN; uniform sampler2D uKzTex; uniform vec3 uKzRzut; uniform float uKzMa; uniform vec3 uKzKol;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aZebro; attribute float aKzX; attribute float aKzW; varying float vKzW; varying float vKzX; varying float vZeb; varying vec3 vKzP; varying vec3 vKzN;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvZeb = aZebro; vKzX = aKzX; vKzW = aKzW; vKzP = position; vKzN = normal;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vKzW; varying float vKzX; varying float vZeb; varying vec3 vKzP; varying vec3 vKzN; uniform sampler2D uKzTex; uniform vec3 uKzRzut; uniform float uKzMa; uniform vec3 uKzKol;")
       .replace("#include <color_fragment>", `#include <color_fragment>
 { vec3 wyp = uKzKol;
   if (uKzMa > 0.5) { vec2 uP = clamp(vec2((vKzP.x - uKzRzut.x) / uKzRzut.z, (uKzRzut.y - vKzP.y) / uKzRzut.z), 0.002, 0.998), uT = clamp(vec2((-vKzP.x - uKzRzut.x) / uKzRzut.z, (uKzRzut.y - vKzP.y) / uKzRzut.z), 0.002, 0.998);
     vec3 cP = texture2D(uKzTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uKzTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb; wyp = mix(cT, cP, smoothstep(-0.3, 0.3, normalize(vKzN).z * 1.4 + (vKzP.z - 0.02) * 3.0)); } // ten sam rzut co koszulka (pilkarzModel)
   wyp *= mix(0.72, 1.0, smoothstep(${(KOLNIERZ_SZYI.wysokosc + 0.0004).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0028).toFixed(4)}, vZeb)); // 2.1.18: cień szwu 2–3 mm pod ściągaczem
-  diffuseColor.rgb = mix(wyp, diffuseColor.rgb, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0003).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0003).toFixed(4)}, vZeb)); }`)
+  diffuseColor.rgb = mix(wyp, diffuseColor.rgb, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0003).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0003).toFixed(4)}, vZeb)); }
+diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(0.0, 0.001, vKzW)); // 2.1.18: styk ściągacza ze skórą = miękkie AO (≤ 1 mm, ×0,8), nie czarna linia`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(0.5, roughnessFactor, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0006).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0006).toFixed(4)}, vZeb)); // wypełnienie = poliester koszulki (satyna 0,45–0,55)`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+normal = normalize(mix(normal, vec3(0.0, 0.0, 1.0), 0.55 * (1.0 - smoothstep(0.004, 0.012, vKzW)))); // 2.1.18: wewnętrzna ściana (od szyi) oświetlona jak tkanina, bez czarnego paska pod kątem
+if (!gl_FrontFacing) normal = normalize(mix(normal, vec3(0.0, 0.0, 1.0), 0.75)); // 2.1.18 (koordynator: „ciemna linia przy szyi”): tylne ścianki na sylwetce brzegu (DoubleSide) z odwróconą normalną dawały czarną kreskę 1 px — tu jasne jak tkanina
 #ifdef USE_NORMALMAP
-normal = normalize(mix(nonPerturbedNormal, normal, 1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0006).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0006).toFixed(4)}, vZeb)));
+float zanik = (1.0 - smoothstep(1.2, 5.0, length(vViewPosition))) * (1.0 - smoothstep(0.35, 0.7, fwidth(vNormalMapUv.x * 4.0))); // 2.1.18: prążek wygasa z odległością i gdy podziałka < ~2 px (bez migotania)
+normal = normalize(mix(nonPerturbedNormal, normal, zanik * (1.0 - smoothstep(${(KOLNIERZ_SZYI.wysokosc - 0.0006).toFixed(4)}, ${(KOLNIERZ_SZYI.wysokosc + 0.0006).toFixed(4)}, vZeb))));
 #endif`);
   };
   kosz.parent?.add(sm);

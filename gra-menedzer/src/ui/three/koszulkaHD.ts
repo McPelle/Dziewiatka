@@ -375,7 +375,8 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
   }
   const T = Uint32Array.from({ length: ix.count }, (_, i) => ix.getX(i));
   g.userData.wygladzenie2118 = wygladzKoszulke(P, T, { P: SP, N: SN });
-  g.userData.dekolt2118 = wyprostujDekolt(P, T, SP, SN, sk.geometry.getIndex()?.array);
+  let cialo4k = false; scena.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Przedramie") cialo4k = true; });
+  if (cialo4k) g.userData.dekolt2118 = wyprostujDekolt(P, T, SP, SN, sk.geometry.getIndex()?.array); // tylko ciało 4K (sesja 5): stary model ma szeroki dekolt MakeHuman — tam kołnierz z wypełnieniem jak dotąd
   for (let i = 0; i < pa.count; i++) pa.setXYZ(i, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
   // wagi skóry w indeksach szkieletu koszulki (szwy kości przy podziale)
   const ksi = sk.geometry.getAttribute("skinIndex"), ksw = sk.geometry.getAttribute("skinWeight");
