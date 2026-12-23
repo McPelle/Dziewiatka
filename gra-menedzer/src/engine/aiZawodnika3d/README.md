@@ -90,7 +90,20 @@ Laboratorium sesji 4, 40 meczów:
 - sprinty 43,5 (norma 48 ± 16);
 - celność 82,3%, gole 3,02.
 
-Wolniejsze dojście kolegów podniosło bazowy udział długich podań bramkarza do 51%. Premia rozegrania zależy więc teraz od stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01. Wynik: 50,6% (norma 47 ± 5).
+Wolniejsze dojście kolegów podniosło bazowy udział długich podań bramkarza do 51%. Premia rozegrania zależy więc teraz od stylu: krótkie −0,015, długie / bezpośrednie +0,018, baza −0,01. Wynik: 50,6% (norma 47 ± 5). Później (rdzeń sesji 4 bez stałej `DLUGIE_BRAMKARZA`) baza wróciła na +0,03 — patrz tabela kształtu niżej.
+
+**Stan aktualny (G6-59, 23.12; lab sesji 4, 40 meczów, aac74d69d + ta gałąź z G6-53 zmęczeniem):**
+
+| Miara | Wynik | Norma |
+|---|---|---|
+| dystans zawodnika z pola | 9,88 km | 10,43 ± 1 km |
+| > 20 km/h | 958 m | 900 ± 300 m |
+| sprinty > 25 km/h | 50,3 | 48 ± 16 |
+| średnia / najwyższa prędkość maks. | 31,6 / 35,8 km/h | 31,3 ± 2 / ≤ 37,6 km/h |
+| podania bramkarza ≥ 32 m | 45,5% | 47 ± 5% |
+| gole / celność podań | 2,90 / 81,4% | lab sesji 4 |
+
+Liczby wyżej (tabele „Przed…”, „Laboratorium sesji 4”) to historia kalibracji na wcześniejszych stanach rdzenia.
 
 ## Kształt drużyny — pomiar na odgrywaczu sesji 4 (`scripts/mecz3d-ai/ksztalt.ts --ai-sesja6`, 4 mecze, I liga, zrównoważone)
 
