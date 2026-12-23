@@ -320,6 +320,22 @@ const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 },
 let _texKib: [THREE.Texture, THREE.Texture] | null = null;
 /** Materiał sylwetek z atlasu — osobny na trybunę (własny próg LOD `lodS`) i stadion (barwy klubu i gości: `barwy`
  *  z zasoby/ubiorKibicow.uniformyBarw), program wspólny (ten sam klucz). */
+/** Sylwetka kibica z atlasu (impostor tłumu) — eksport dla hali i areny (sesja 3), ten sam materiał co na stadionie.
+ *  Geometria: `geometriaSylwetkiKibica()`, atrybuty instancji: `atrybutyKibicow()`. `lodS.value` — promień LOD kibiców 3D
+ *  (bliżej sylwetka się zwija, bo rysuje się kibic3d); 0 = zawsze sylwetka. */
+export { materialKibica };
+/** Wspólne uniformy animacji tłumu (uCzas, uEmocje, uFala, uDoping, uGwizdy…) — scena hali ustawia je co klatkę jak stadion. */
+export const uniformyTlumu = () => U_KIB;
+export const geometriaSylwetkiKibica = () => new THREE.PlaneGeometry(0.6, 1.2);
+/** Atrybuty instancji sylwetek (n osób): aKafel (osoba w atlasie, +1000 = odbicie), aProg (próg wstawania; ujemny = młyn),
+ *  aGosc (1 = sektor gości), aDna (ruch: faza, tempo, nerwowość, styl), aKurtka (kolor kurtki RGB 0..1). */
+export function atrybutyKibicow(g: THREE.BufferGeometry, d: { kafel: Float32Array; prog: Float32Array; gosc?: Float32Array; dna: Float32Array; kurtka: Float32Array }): THREE.BufferGeometry {
+  const n = d.kafel.length;
+  g.setAttribute("aKafel", new THREE.InstancedBufferAttribute(d.kafel, 1)); g.setAttribute("aProg", new THREE.InstancedBufferAttribute(d.prog, 1));
+  g.setAttribute("aGosc", new THREE.InstancedBufferAttribute(d.gosc ?? new Float32Array(n), 1)); g.setAttribute("aDna", new THREE.InstancedBufferAttribute(d.dna, 4));
+  g.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(d.kurtka, 3));
+  return g;
+}
 function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff")): THREE.MeshLambertMaterial {
   if (!_texKib) { const ld = new THREE.TextureLoader(); const mp = ld.load(KIBICE_ATLAS); mp.colorSpace = THREE.SRGBColorSpace; mp.magFilter = THREE.LinearFilter; _texKib = [mp, ld.load(KIBICE_MASKA)]; }
   const [mapa, maska] = _texKib;
