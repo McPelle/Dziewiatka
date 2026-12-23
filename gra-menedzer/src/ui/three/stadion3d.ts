@@ -4,7 +4,6 @@
 import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
-import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
 import { BETON_TEX, BLACHA_TEX } from "./zasoby/konstrukcje";
@@ -25,6 +24,7 @@ import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBr
 import { IFAB, planLinii, szerLiniiPx, zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import { PAS_ZA_BRAMKA } from "../../engine/ukladTrybun";
 import { dodajMiniMiasto } from "./miniMiasto/scena3d";
+import { zbudujMaszt } from "./maszt3d";
 import { UKLAD_MECZ3D, zbudujLawkeRezerwowych, zbudujStanowiskoCzwartego } from "./lawkaRezerwowych3d";
 // układ ławek: po scaleniu sesji 4 — lawkiSzczebla(klub.poziom) z src/ui/mecz3d/lawki.ts (miejsca, odLinii, naOsobe, srodekLawki)
 const UKLAD_LAWEK = UKLAD_MECZ3D;
@@ -775,9 +775,11 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const matPanel = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(o.noc || o.wieczor ? 0xfff6d8 : 0x000000), emissiveIntensity: o.noc ? 3 : o.wieczor ? 2 : 0 });
     for (const mp of maszty) {
       const h = mp.boczny ? mp.h : Math.max(mp.h, klub.poziom <= 2 ? 40 : 26);
-      const mb = obiekt("maszt"); // maszt z Blendera: stożkowa rura, drabina, rama z 12 naświetlaczami skierowanymi na boisko
+      // sesja 7: maszt proceduralny (słup stożkowy, drabina z koszem, podest, rama z osobnymi naświetlaczami) zamiast modelu z Blendera
+      const [rz, kol] = mp.boczny ? [2, 4] : klub.poziom <= 1 ? [4, 8] : klub.poziom <= 3 ? [3, 7] : klub.poziom <= 5 ? [3, 5] : [2, 4];
+      const mb = zbudujMaszt(h, rz, kol, !!o.lekka);
       if (mb) {
-        mb.scale.setScalar(h / 30); mb.position.set(mp.x, 0, mp.z); mb.rotation.y = Math.atan2(mp.x, mp.z); grupa.add(mb); // naświetlacze (lokalne -Z) skierowane na środek boiska
+        mb.position.set(mp.x, 0, mp.z); mb.rotation.y = Math.atan2(mp.x, mp.z); grupa.add(mb); // naświetlacze (lokalne -Z) skierowane na środek boiska
         mb.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "lampa") { mm.emissiveIntensity = o.noc ? 3 : o.wieczor ? 2 : 0.15; } });
         const glowa = new THREE.Object3D(); glowa.position.set(mp.x, h + 1, mp.z); grupa.add(glowa); reflektory.push(glowa); continue;
       }
