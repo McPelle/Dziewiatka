@@ -126,7 +126,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // JEDNO ŹRÓDŁO PORY DNIA (poraMeczu: data gry + godzina meczu + miasto → słońce); o.noc — wymuszenie narzędzi
       const pm = poraMeczu(s, kD, { data: o.data, godz: o.godz, pogoda: o.pogoda, wymus: o.noc === true ? "noc" : o.noc === false ? "dzien" : undefined });
       const noc = pm.noc, wieczor = pm.wieczor;
-      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = noc ? 1.15 : 1.6; // noc: jupitery dają jasność murawy, misa i niebo ciemne (N4) // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
+      u.renderer.toneMapping = THREE.ACESFilmicToneMapping; u.renderer.toneMappingExposure = noc ? 1.05 : 1.6; // noc: jupitery dają jasność murawy, misa i niebo ciemne (N4) // jasna, równa murawa w kadrze głównym (luminancja 0,46–0,53 — FILMY_ANALIZA §5)
       u.renderer.outputColorSpace = THREE.SRGBColorSpace;
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
       // —— stadion, światło ——
@@ -137,8 +137,17 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // noc jak Gra B N4: czarne niebo, mgła prawie czarna (misa stadionu ciemna i kontrastowa, boisko w świetle jupiterów)
       if (noc) {
         scena.background = new THREE.Color(0x020306); if (scena.fog instanceof THREE.Fog) scena.fog.color.set(0x05070b);
-        // światło otoczenia nocą słabe — misa stadionu ciemna i kontrastowa; murawę oświetlają jupitery (kierunkowe)
-        scena.traverse((x) => { const l = x as THREE.HemisphereLight; if (l.isHemisphereLight) l.intensity *= 0.4; });
+        // NOC jak Gra B N4 (@1:38, @2:20): bez światła nieba — otoczenie prawie zero (poza oświetlonym boiskiem niemal czarno);
+        // kluczowe światło to jupitery (4 maszty / rzędy pod dachem): plamy światła na murawie i spadek ku liniom bocznym,
+        // kilka miękkich cieni zawodników (po jednym od masztu); słaba poświata kierunkowa tylko jako cień główny
+        sw.hemi.intensity *= 0.1;
+        sw.slonce.intensity = 0.55; sw.slonce.color.set(0xeef2ff);
+        const cieniSpotow = reg.jakosc.nazwa === "4K" ? 4 : reg.jakosc.cienie > 1 ? 2 : 0;
+        sw.spoty.forEach((sp, i) => {
+          sp.intensity *= 2.8; sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
+          sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
+          if (i < cieniSpotow) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230; }
+        });
       }
       if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
       const stad = zbudujStadion(s, kD, { noc, wieczor, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
