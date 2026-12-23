@@ -4,6 +4,9 @@
 Hala futsalowa sesji 3 w wersji zaakceptowanej przez gracza jest WZORCEM poziomu wykonania dla CAŁEGO 3D: mecz 11-os. od A do Z (murawa, linie, bramki, siatki, trybuny, dach, oświetlenie, otoczenie, bandy, ławki, ludzie, stroje), hale i areny beach soccera — ten sam poziom szczegółu, czystości materiałów, światła i odbić, w 4K. Każdy właściciel obszaru porównuje swoje zrzuty z tym wzorcem (obok wzorca z nowszych filmów) przed pushem; techniki/ustawienia materiałów uzgadniać z sesją 3, żeby całość była spójna. Wzorzec zrzutów: scripts/regresja/zrzuty_sesja3/ (wersja zaakceptowana).
 TEN SAM POZIOM dla SILNIKA i MECHANIKI (gracz 23.12): mecz ma być równie „żywy” — płynny ruch, naturalne reakcje, fizyka, AI, kamera i transmisja na poziomie tej hali i nowszych filmów.
 
+## ⛔ ROZMIAR GRY NIE OGRANICZA JAKOŚCI (gracz 23.12, przez sesję 7)
+„Waga gry może być nawet 10 GB — ważne, żeby wychodziło elegancko.” Granice to tylko pamięć GPU i 60 kl./s na wzorcowym iPhonie; słabsze urządzenia obniżają jakość automatycznie (auto-jakość). Zasoby ładowane strumieniowo per obiekt/mecz (nie wszystko na start), cache offline po pierwszym pobraniu.
+
 ## ⛔ PRIORYTET GŁÓWNY: MECHANIKA I SILNIK GRY JAK NAJMOCNIEJSZE (gracz 22.12, sesje 1–7 i agenci)
 Silnik meczu (szybki i na żywo), silnik 3D (fizyka, ragdoll, ruch, AI, kamera, reżyser), mechanika kariery (świat, transfery, trening, zdrowie, finanse, taktyka) — najwyższy realnie osiągalny poziom, ten sam rygor co stroje:
 1. Realizm z danych: każda liczba (gole, strzały, kartki, urazy, posiadanie, prędkości, kalibracja szczebli) ze źródła oficjalnego/badań; brak źródła = luka, nie zgadywanie.
