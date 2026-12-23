@@ -147,6 +147,15 @@ Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 1
 
 Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.
 
+## Bramkarz: technika wprowadzenia
+
+Bramkarz z piłką w polu karnym dostaje pole `technika` przy podaniu:
+- `wyrzutDolny` poniżej 15 m (po ziemi);
+- `wyrzut` na 15–30 m;
+- `wykop` od 30 m.
+
+Rzut od bramki to zawsze kopnięcie z ziemi (Przepis 16), bez techniki. Klipy studia sesji 4: `bramkarzWyrzutDolny`, `bramkarzWyrzut`, `bramkarzWykop`. Progi to MODEL (brak publicznych danych o udziale wyrzutów). Parytet 191.
+
 ## Bramkarz: sam na sam i wyjścia
 
 Gdy rywal z piłką nie ma obrońcy na linii do bramki i jest bliżej niż 20 m od niej:

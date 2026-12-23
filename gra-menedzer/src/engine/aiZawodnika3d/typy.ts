@@ -49,7 +49,9 @@ export interface AkcjaZPilka {
   typ: RodzajAkcjiZPilka; cel: V2; doKogo?: string;
   /** 0–1 (siła kopnięcia względem maksimum zawodnika) */ sila: number;
   tor: "ziemia" | "lob" | "gora";
-  /** technika strzału (klip studia sesji 4: strzalPrzewrotka, strzalWolej); brak = zwykły strzał */ technika?: "przewrotka" | "wolej";
+  /** technika (klipy studia sesji 4): strzał — strzalPrzewrotka / strzalWolej; bramkarz z piłką w polu karnym — bramkarzWyrzutDolny
+   *  (< 15 m, po ziemi), bramkarzWyrzut (15–30 m), bramkarzWykop (≥ 30 m); brak = zwykłe zagranie */
+  technika?: "przewrotka" | "wolej" | "wyrzutDolny" | "wyrzut" | "wykop";
   /** szansa powodzenia (podanie, drybling) albo xG (strzał) wg modelu */ p: number;
   uzytecznosc: number;
 }

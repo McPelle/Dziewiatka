@@ -195,6 +195,12 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   // bramkarz przy podaniu „ktokolwiek” (podanie przejściowe rdzenia, kto = „?”): sam wybiera sposób wprowadzenia — rdzeń i tak doprowadza
   // piłkę do odbiorcy z sekwencji silnika (jeden organizm); wskazany wykonawca (kto) — zawsze wymóg
   const jestBR = x.z?.poz === "BR";
+  // bramkarz w polu karnym (poza rzutem od bramki — ten zawsze kopnięciem z ziemi, Przepis 16): wprowadzenie ręką na bliżej, wykop dalej
+  // (progi 15 / 30 m — MODEL; brak publicznych danych o udziale wyrzutów)
+  const techBR = (a: AkcjaZPilka): AkcjaZPilka => {
+    if (!jestBR || (a.typ !== "podanie" && a.typ !== "prostopadle") || x.p[0] >= GE.poleGl || m.przepis) return a;
+    const d = odl(a.cel, x.p); return { ...a, technika: d < 15 ? "wyrzutDolny" : d < 30 ? "wyrzut" : "wykop", ...(d < 15 ? { tor: "ziemia" as const } : {}) };
+  };
   const wm = k.wymog && (k.wymog.kto === x.id || (!k.wymog.kto && !(jestBR && k.wymog.typ === "podanie"))) ? k.wymog : undefined;
   if (wm?.typ === "strzal" || wm?.typ === "gol") {
     const xg = xgStrzalu(x.z, x.p, dl, sz, R, false, GE);
@@ -210,7 +216,7 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   }
   if (wm?.typ === "podanie" && wm.doKogo) {
     const o = g.find((y) => y.id === wm.doKogo);
-    if (o) { const p = szansaPodania(x.z, o.z, x.p, o.p, R, nacisk); return { typ: odl(x.p, o.p) > 30 ? "podanie" : "podanie", cel: o.p, doKogo: o.id, sila: zakres(odl(x.p, o.p) / 45, 0.2, 1), tor: odl(x.p, o.p) > 30 ? "gora" : "ziemia", p, uzytecznosc: p }; }
+    if (o) { const p = szansaPodania(x.z, o.z, x.p, o.p, R, nacisk); return techBR({ typ: "podanie", cel: o.p, doKogo: o.id, sila: zakres(odl(x.p, o.p) / 45, 0.2, 1), tor: odl(x.p, o.p) > 30 ? "gora" : "ziemia", p, uzytecznosc: p }); }
   }
   // podania i prostopadłe
   for (const o of g) {
@@ -267,7 +273,7 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   // strata z wymogu: najbardziej ryzykowna z opcji „do przodu”
   if (wm?.typ === "strata") { const fw = opcje.filter((o) => o.typ === "podanie" || o.typ === "prostopadle" || o.typ === "drybling").sort((a, b) => a.p - b.p)[0]; if (fw) return fw; }
   opcje.sort((a, b) => b.uzytecznosc - a.uzytecznosc || (a.doKogo ?? "").localeCompare(b.doKogo ?? ""));
-  return opcje[0] ?? { typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.9, uzytecznosc: 0 };
+  return techBR(opcje[0] ?? { typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.9, uzytecznosc: 0 });
 }
 
 /** Technika strzału z piłki w powietrzu: przewrotka (plaża — zagranie typowe: FIFA TSG, Beach Soccer World Cup 2024: 245 prób przewrotką,

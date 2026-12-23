@@ -4045,16 +4045,18 @@ async function sekcja191AiZPilka() {
   const faul = AI.decyzjeTicku(m, { ...x.m, wymog: { typ: "faul", kto: x.m.druzyny[1].zawodnicy[3].id, za: 0.5 } });
   ok((faul.find((o) => o.id === x.m.druzyny[1].zawodnicy[3].id)?.akcja as { typ: string })?.typ === "faulTaktyczny", "faul tylko z wymogu silnika — wykonuje go wskazany obrońca");
   // bramkarz z piłką: nie prowadzi i nie drybluje; część wprowadzeń długich (≥ 32 m); wskazany wykonawca podania — zawsze do wskazanego
-  let brPr = 0, brDl = 0, brN = 0, brWym = 0;
+  let brPr = 0, brDl = 0, brN = 0, brWym = 0, brTech = 0;
   for (const q of ms.slice(0, 80)) {
     const br = q.m.druzyny[0].zawodnicy.find((z) => m.zawodnicy[z.id].poz === "BR")!; const ko = q.m.druzyny[0].zawodnicy.find((z) => z.id !== br.id && m.zawodnicy[z.id].poz !== "BR")!.id;
     const mm = { ...q.m, pilka: { ...q.m.pilka, p: [br.p[0], br.p[1], 0] as [number, number, number], wlasciciel: br.id } };
     const a = AI.decyzjeTicku(m, mm).find((o) => o.id === br.id)?.akcja as { typ: string; cel?: [number, number] } | undefined; brN++;
     if (a?.typ === "prowadzenie" || a?.typ === "drybling") brPr++;
     if (a?.cel && Math.hypot(a.cel[0] - br.p[0], a.cel[1] - br.p[1]) >= 32) brDl++;
+    { const at = a as { technika?: string; cel?: [number, number] } | undefined; if (at?.cel) { const dd = Math.hypot(at.cel[0] - br.p[0], at.cel[1] - br.p[1]); if (at.technika === (dd < 15 ? "wyrzutDolny" : dd < 30 ? "wyrzut" : "wykop")) brTech++; } }
     const w = AI.decyzjeTicku(m, { ...mm, wymog: { typ: "podanie", kto: br.id, doKogo: ko, za: 0.3 } }).find((o) => o.id === br.id)?.akcja as { doKogo?: string } | undefined; if (w?.doKogo === ko) brWym++;
   }
   ok(brPr === 0 && brDl > 0 && brDl < brN && brWym === brN, `bramkarz: bez prowadzenia i dryblingu, długie wprowadzenia ${brDl}/${brN} (kalibracja 47% ≥ 32 m na odgrywaczu sesji 4 — Opta PL 2024/25), wskazany odbiorca z silnika zawsze`);
+  ok(brTech === brN, `bramkarz w polu karnym: wyrzut dołem < 15 m, wyrzut 15–30 m, wykop ≥ 30 m (klipy studia; ${brTech}/${brN})`);
 }
 
 async function sekcja192AiBezPilki() {
