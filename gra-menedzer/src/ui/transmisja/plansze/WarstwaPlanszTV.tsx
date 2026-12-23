@@ -245,8 +245,11 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
                 i dopóki portret się nie wyrenderuje (albo brak WebGL) */}
             {(() => { const koszulka = <KoszulkaZawodnikaTV s={s!} m={m!} osoba={osoba!} szer={Math.round(cw * 0.86)} uefa={o.rodzaj === "uefa" || o.rodzaj === "reprezentacja"} />;
               const zw = s!.zawodnicy[osoba!.id];
-              return zw && (zw.wiek ?? 0) >= 18 ? <View style={{ position: "absolute", left: 0, right: 0, top: ch * 0.1, alignItems: "center" }}><TwarzZawodnika s={s!} z={zw} rozmiar={Math.round(cw * 0.98)} popiersie zastepczy={<View style={{ marginTop: ch * 0.08 }}>{koszulka}</View>} /></View> : koszulka; })()}
-            <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(Math.min(cw * 0.18, (cw * 1.2) / Math.max(4, osoba!.nazwisko.length))), marginTop: ch * 0.02, maxWidth: cw * 0.94, textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 4 })} numberOfLines={1} adjustsFontSizeToFit>{osoba!.nazwisko.toUpperCase()}</Text>
+              return zw && (zw.wiek ?? 0) >= 18 ? <View style={{ position: "absolute", left: 0, right: 0, top: ch * 0.78 - Math.round(Math.min(cw * 0.98, ch * 0.7)), alignItems: "center" }}><TwarzZawodnika s={s!} z={zw} rozmiar={Math.round(Math.min(cw * 0.98, ch * 0.7))} popiersie zastepczy={<View style={{ marginTop: ch * 0.08 }}>{koszulka}</View>} /></View> : koszulka; })()}
+            {/* dolne ~22% karty: ciemny pasek w barwie karty, na nim nazwisko (jak N8) — czytelne na każdym stroju; popiersie kończy się nad nim */}
+            <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: ch * 0.22, backgroundColor: st.tlo, alignItems: "center", justifyContent: "center", borderTopWidth: Math.max(1, cw * 0.015), borderTopColor: st.akcent }}>
+              <Text style={tekstTV(st.p, { color: st.tekst, fontSize: Math.round(Math.min(cw * 0.18, (cw * 1.2) / Math.max(4, osoba!.nazwisko.length))), maxWidth: cw * 0.94, textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 4 })} numberOfLines={1} adjustsFontSizeToFit>{osoba!.nazwisko.toUpperCase()}</Text>
+            </View>
           </View>
         </Animated.View>
         {/* plakietka klubu tuż nad pasem: herb bez tła i nazwa */}
