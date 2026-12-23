@@ -19,6 +19,7 @@ import { TYMCZASOWY_TRENER_DNI, kolejkiZDni } from "../uprawnieniaTrenera"; // P
 import { losInt, szansa, wybierz } from "../losuj";
 import type { Klub, StanGry } from "../types";
 import { RANGA_LIC, stanKaruzeli, wiad, wariant } from "./stan";
+import { dopLigi } from "../generatorAwansowSpadkow/tekst"; // dopełniacz nazwy ligi („dla Betclic 1. Ligi”)
 import { notujZmianeTrenera } from "../kronikaSwiata/stan"; // punkt 43: kronika żywego świata (1.13) widzi też trenerów tymczasowych
 import type { RolaTymczasowego, TrenerTymczasowy, ZgodaLicencyjna } from "./typy";
 
@@ -208,7 +209,7 @@ export function kontrolaLicencjiAI(s: StanGry): string[] {
     K.zmiany.push({ klubId: k.id, sezon: s.sezon, kolejka: s.kolejka, kto: nowy, powod: "nastepca" });
     if (K.zmiany.length > 400) K.zmiany.splice(0, K.zmiany.length - 400);
     delete B[id];
-    const t = `⚖️ ${k.nazwa}: ${stary} (UEFA ${ma}) nie spełnia wymogu UEFA ${wym === "PRO" ? "Pro" : wym} dla ${liga.nazwa} — ${z === "60dni" ? `po ${TYMCZASOWY_TRENER_DNI} dniach` : z === "warunkowa" ? "po zgodzie warunkowej do końca rundy" : "związek nie dopuszcza takiej różnicy"} nowym trenerem zostaje ${nowy} (UEFA ${k.trenerLicencja === "PRO" ? "Pro" : k.trenerLicencja ?? "—"}).${r.kary ? ` Kary: ${r.kary.toLocaleString("pl")} zł.` : ""}`;
+    const t = `⚖️ ${k.nazwa}: ${stary} (UEFA ${ma}) nie spełnia wymogu UEFA ${wym === "PRO" ? "Pro" : wym} dla ${dopLigi(liga.nazwa)} — ${z === "60dni" ? `po ${TYMCZASOWY_TRENER_DNI} dniach nowym trenerem zostaje` : z === "warunkowa" ? "po zgodzie warunkowej do końca rundy nowym trenerem zostaje" : "związek nie dopuszcza takiej różnicy, więc nowym trenerem zostaje"} ${nowy} (UEFA ${k.trenerLicencja === "PRO" ? "Pro" : k.trenerLicencja ?? "—"}).${r.kary ? ` Kary: ${r.kary.toLocaleString("pl")} zł.` : ""}`;
     out.push(t);
     if (moj && (k.poziom === moj.poziom || k.poziom <= 2)) wiad(s, t);
   }

@@ -6,7 +6,7 @@
 // przeziębienie — kondycja −6; grypa — kondycja −12 i forma −0,2. Pozostałe obciążenia życia (praca, dojazdy, nauka) działają
 // przez sen i nawyki (smaczki/dieta.ts — od P64 także ankieta wellness) — tu bez dubli.
 import type { StanGry, Zawodnik } from "../types";
-import { cl, dzienS, logS, losS } from "./stan";
+import { cl, decydujeGracz, dzienS, logS, losS } from "./stan";
 import { zarejestrujSmaczek, type KontekstDnia } from "./rejestr";
 import type { OsobaS } from "./typy";
 
@@ -28,8 +28,12 @@ function dzienChorob(s: StanGry, z: Zawodnik, o: OsobaS, c: KontekstDnia) {
   if (!grypa && !przezi) return;
   z.kondycja = cl(z.kondycja + (grypa ? CHOROBY.grypaKondycja : CHOROBY.przeziKondycja), 0, 100);
   if (grypa) z.forma = Math.max(-5, z.forma + CHOROBY.grypaForma);
-  (o.ext ??= {}).choroba = { d: dzienS(s), rodzaj: grypa ? "grypa" : "przeziębienie" };
-  logS(s, o, "zdrowie", grypa ? "🤒" : "🤧", grypa ? "Grypa — kilka dni w łóżku, kondycja wyraźnie w dół. Lekarz klubu dobiera leki dozwolone." : "Przeziębienie — katar i słabsze treningi, kondycja trochę w dół. Leki tylko przez lekarza klubu (antydoping).", 2);
+  const ext = (o.ext ??= {}) as Record<string, unknown>;
+  const pop = ext.choroba as { d: number; rodzaj: string } | undefined; // poprzednia infekcja osoby — kolejny wpis jej nie powtarza
+  ext.choroba = { d: dzienS(s), rodzaj: grypa ? "grypa" : "przeziębienie" };
+  // dopisek tylko w dzienniku postaci gracza (dziennik jednej osoby bez powtórek); skutki choroby te same dla każdego
+  const zn = pop && decydujeGracz(s, z.id) ? (() => { const d = new Date(pop.d * 86400000); return ` Poprzednio: ${pop.rodzaj} ${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()}.`; })() : "";
+  logS(s, o, "zdrowie", grypa ? "🤒" : "🤧", (grypa ? "Grypa — kilka dni w łóżku, kondycja wyraźnie w dół. Lekarz klubu dobiera leki dozwolone." : "Przeziębienie — katar i słabsze treningi, kondycja trochę w dół. Leki tylko przez lekarza klubu (antydoping).") + zn, 2);
 }
 
 zarejestrujSmaczek({ kod: "choroby", nazwa: "Choroby i infekcje", ikona: "🤧", punkt: 16, init: () => {}, dzien: (s, z, o, c) => dzienChorob(s, z, o, c) });
