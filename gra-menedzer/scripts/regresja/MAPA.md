@@ -768,6 +768,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 24 | Zapisy starszych wersji (2.1.10–2.1.17) wczytują się i grają dalej; to samo wczytanie zawsze daje ten sam stan (agenci uzupełniani raz); ucięty zapis → kopia zapasowa i wpis w skrzynce | `parytet-trybow (252)` + `zapis-migracje/generuj.mjs` + `zapis-migracje/rozmiar.ts` [łańcuch] |
 | 25 | Dostępność: rozmiar tekstu „Systemowy” (iOS Dynamic Type, Android Chrome env(preferred-text-scale)), suwak 85–160% (A− / A+), mapa 2D meczu w barwach koszulek meczu — w trybie dla daltonistów rozróżnialne | `parytet-trybow (253, 95)` + `e2e4/dostepnosc.js` [łańcuch] |
 | 26 | Szatnia (obie kariery): przebieg urazu — etapy leczenia z datami, znacznik „dziś”, dni do powrotu; po powrocie wykres ryzyka nawrotu przez 21 dni (fizjoterapeuta, skrócona rehabilitacja) | `parytet-trybow (254)` + `e2e4/uraz.js` [łańcuch] |
+| 27 | Wykresy dotykowe: przebieg sezonu i ryzyko nawrotu urazu — dotknięcie lub przeciągnięcie palcem pokazuje wartość punktu („Kolejka N: X. miejsce”, „Dzień N: ryzyko ×…”), ponowne dotknięcie chowa; bez nowych bibliotek | `parytet-trybow (255)` + `e2e4/przebieg.js` [ręcznie] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 

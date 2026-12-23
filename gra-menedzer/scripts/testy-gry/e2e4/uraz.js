@@ -28,10 +28,18 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   if (!wiersz) { console.log('BRAK URAZU w kadrze po', mecze, 'meczach'); await b.close(); return; }
   await p.getByText('Więcej', { exact: true }).last().click(); await p.waitForTimeout(900); await p.getByText('Mój klub', { exact: true }).first().click(); await p.waitForTimeout(2500);
   const etyk = await p.getByLabel(/^Zawodnik /).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
-  const kto = etyk.find((l) => { const n = l.replace(/^Zawodnik /, '').split(' ').slice(-1)[0]; return n && wiersz.includes(n); });
-  console.log('profil:', kto);
-  await p.getByLabel(kto, { exact: true }).first().click(); await p.waitForTimeout(2500);
-  const sek = p.getByText(/^Uraz — przebieg i powrót$/i).last(); await sek.evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(900);
+  // kandydaci: wszyscy z kadry wymienieni w wierszu (kolejność od najbliższego przed 🚑); pierwszy z sekcją urazu wygrywa
+  const przed = wiersz.slice(0, wiersz.indexOf('🚑') >= 0 ? wiersz.indexOf('🚑') : wiersz.length);
+  const kand = etyk.map((l) => ({ l, i: wiersz.indexOf(l.replace(/^Zawodnik /, '')), j: przed.lastIndexOf(l.replace(/^Zawodnik /, '')) })).filter((x) => x.i >= 0).sort((a, b) => b.j - a.j).map((x) => x.l);
+  let sek = null;
+  for (const kto of kand) {
+    await p.getByLabel(kto, { exact: true }).first().click(); await p.waitForTimeout(2000);
+    const l = p.getByText(/^Uraz — przebieg i powrót$/i).last();
+    if (await l.isVisible({ timeout: 2500 }).catch(() => false)) { console.log('profil:', kto); sek = l; break; }
+    await p.getByText('Więcej', { exact: true }).last().click().catch(() => {}); await p.waitForTimeout(800); await p.getByText('Mój klub', { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(2000);
+  }
+  if (!sek) { console.log('BRAK sekcji urazu u kandydatów', kand); await b.close(); return; }
+  await sek.evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(900);
   await p.screenshot({ path: path.join(kat, `${prz}-uraz.png`) });
   const opis = await p.getByLabel(/^Etap: /).first().getAttribute('aria-label').catch(() => null); console.log('wykres:', opis);
   console.log('błędy strony:', bledy.length ? bledy : 'brak'); await b.close();

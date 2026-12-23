@@ -32,5 +32,8 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   await p.waitForTimeout(800);
   await p.screenshot({ path: path.join(kat, `${prz}-przebieg.png`) });
   const opis = await p.getByLabel(/^Przebieg sezonu:/).first().getAttribute('aria-label').catch(() => null);
+  // G2-E: dotknięcie wykresu — podpowiedź „Kolejka N: X. miejsce” (pierwszy punkt: lewy brzeg rysunku za podpisami osi)
+  const wyk = p.getByLabel(/^Przebieg sezonu:/).first(); const bb = await wyk.boundingBox().catch(() => null);
+  if (bb) { await p.touchscreen.tap(bb.x + 26 + 6, bb.y + 40); await p.waitForTimeout(700); const pod = await p.getByText(/^Kolejka \d+: \d+\. miejsce$/).first().innerText().catch(() => null); console.log('podpowiedź po dotknięciu:', pod); await p.screenshot({ path: path.join(kat, `${prz}-przebieg-dotyk.png`) }); }
   console.log('wykres:', opis); console.log('błędy strony:', bledy.length ? bledy : 'brak'); await b.close();
 })().catch((e) => { console.error('BŁĄD', e.message); process.exit(1); });
