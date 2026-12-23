@@ -273,7 +273,15 @@ export function ustawLosowo(v: boolean) { zapisz("muzykaLosowo", v ? "1" : "0");
 export function nastepny(auto = false) {
   if (!ctx || !timer) { idx = (idx + 1) % UTWORY.length; zapisz("muzykaUtwor", String(idx)); powiadom(); return; }
   let n = idx + 1;
-  if (losowo()) { do { n = Math.floor(Math.random() * UTWORY.length); } while (n === idx && UTWORY.length > 1); }
+  if (losowo()) {
+    // pkt 49: przy losowym odtwarzaniu wybór ważony nastrojem kariery (seria wyników) — dobra seria: energiczniej,
+    // zła: spokojniej; neutralnie — jak dotąd równo. Gracz wybierający utwór ręcznie (grajUtwor) dostaje zawsze swój.
+    // bez powtórek w krótkim czasie: ostatnie ~40% playlisty (8 z 21) nie wraca, zanim zagra reszta
+    const blok = new Set(ostatnieUtwory.slice(-Math.max(1, Math.floor(UTWORY.length * 0.4))));
+    const wagi = UTWORY.map((u, i) => (i === idx || blok.has(i) ? 0 : Math.max(0.05, 1 + nastroj * energiaGatunku(u)))), suma = wagi.reduce((a, b) => a + b, 0) || 1;
+    let r = Math.random() * suma; n = 0; for (let i = 0; i < wagi.length; i++) { r -= wagi[i]; if (r <= 0) { n = i; break; } }
+    ostatnieUtwory.push(n); if (ostatnieUtwory.length > 40) ostatnieUtwory.shift();
+  }
   void auto; uruchomUtwor(n);
 }
 export function poprzedni() { if (!ctx || !timer) { idx = (idx - 1 + UTWORY.length) % UTWORY.length; powiadom(); return; } uruchomUtwor(idx - 1); }
@@ -306,4 +314,55 @@ export function dzwiekUI(typ: "kartka" | "gwizdek" | "kasa" | "klik") {
   } else if (typ === "kasa") {
     for (const [fr, dt] of [[1318.5, 0], [1975.5, 0.09]] as const) { const o = c.createOscillator(), v = c.createGain(); o.type = "triangle"; o.frequency.value = fr; v.gain.setValueAtTime(0.5, t + dt); v.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.5); o.connect(v); v.connect(out); o.start(t + dt); o.stop(t + dt + 0.55); }
   } else { const o = c.createOscillator(), v = c.createGain(); o.frequency.value = 900; v.gain.setValueAtTime(0.2, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.06); o.connect(v); v.connect(out); o.start(t); o.stop(t + 0.07); }
+}
+
+// ——— pkt 49 (sesja 7): muzyka przy wydarzeniach kariery ———
+// Krótkie, własne motywy (synteza Web Audio, 0 MB): na czas motywu playlista się przycisza (0,2) i wraca po nim.
+//  • trofeum / mistrzostwo: fanfara w dur (akordy dęte z piłą przez filtr, kotły, talerz) ~6 s;
+//  • podium / awans: krótsza fanfara ~3,5 s;
+//  • spadek / zwolnienie: wolny, opadający motyw w moll (miękka barwa) ~5 s.
+// Zgodnie z ustawieniami: tylko przy włączonej muzyce, głośność = suwak „Muzyka”. Deterministyczne (bez Math.random).
+export type MotywWydarzenia = "trofeum" | "awans" | "spadek";
+let motywDo = 0;
+export function motywWydarzenia(rodzaj: MotywWydarzenia): void {
+  if (!muzykaWlaczona()) return; const c = ac(); if (!c) return;
+  const t0 = c.currentTime + 0.05; if (t0 < motywDo) return; // jeden motyw naraz
+  const out = c.createGain(); out.gain.value = 0.32 * glosnosc(); out.connect(c.destination);
+  const dur = rodzaj === "trofeum" ? 6 : rodzaj === "awans" ? 3.6 : 5.2; motywDo = t0 + dur;
+  if (duck) { duck.gain.setTargetAtTime(0.2, t0, 0.15); duck.gain.setTargetAtTime(1, t0 + dur - 0.4, 0.6); }
+  const ton = (m: number, t: number, d: number, g: number, typ: OscillatorType = "sawtooth", jasno = 2400) => {
+    for (const odstr of typ === "sawtooth" ? [-6, 6] : [0]) {
+      const o = c.createOscillator(), f = c.createBiquadFilter(), v = c.createGain();
+      o.type = typ; o.frequency.value = hz(m); o.detune.value = odstr; f.type = "lowpass"; f.frequency.setValueAtTime(jasno * 0.4, t); f.frequency.linearRampToValueAtTime(jasno, t + 0.08);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.05); v.gain.setValueAtTime(g * 0.85, t + Math.max(0.06, d - 0.15)); v.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(f); f.connect(v); v.connect(out); o.start(t); o.stop(t + d + 0.05);
+    }
+  };
+  const kociol = (t: number, m = 41, g = 0.55) => { const o = c.createOscillator(), v = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(hz(m) * 1.6, t); o.frequency.exponentialRampToValueAtTime(hz(m), t + 0.12);
+    v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.001, t + 1.1); o.connect(v); v.connect(out); o.start(t); o.stop(t + 1.2); };
+  const talerz = (t: number, g = 0.18) => { const n = Math.floor(c.sampleRate * 2.2), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let x = 0x9e3779b9;
+    for (let i = 0; i < n; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = ((x >>> 0) / 4294967296 * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.7)); }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); f.type = "highpass"; f.frequency.value = 5000; v.gain.value = g; s.buffer = b; s.connect(f); f.connect(v); v.connect(out); s.start(t); };
+  if (rodzaj === "spadek") {
+    // d-moll, opadająca linia nad wolnymi akordami (barwa trójkątna — miękko)
+    [[62, 65, 69], [58, 62, 65], [60, 64, 67], [57, 61, 64]].forEach((ak, i) => ak.forEach((m) => ton(m - 12, t0 + i * 1.2, 1.3, 0.12, "triangle")));
+    [74, 72, 70, 69, 67, 65, 64, 62].forEach((m, i) => ton(m, t0 + i * 0.6, 0.7, 0.14, "triangle"));
+    return;
+  }
+  // fanfara C-dur: G–C–E–G, akord C, (trofeum) F–G–C z kotłami i talerzem
+  const kroki: [number[], number, number][] = rodzaj === "trofeum"
+    ? [[[55, 67], 0, 0.28], [[60, 72], 0.3, 0.28], [[64, 76], 0.6, 0.28], [[60, 67, 72, 76], 0.9, 1.1], [[65, 69, 72, 77], 2.1, 0.9], [[67, 71, 74, 79], 3.0, 0.7], [[60, 64, 67, 72, 79], 3.8, 2.0]]
+    : [[[55, 67], 0, 0.22], [[60, 72], 0.24, 0.22], [[64, 76], 0.48, 0.22], [[60, 64, 67, 72], 0.75, 2.4]];
+  for (const [ak, dt, d] of kroki) for (const m of ak) ton(m, t0 + dt, d, 0.11);
+  kociol(t0 + 0.9); if (rodzaj === "trofeum") { kociol(t0 + 3.8, 36, 0.7); talerz(t0 + 3.8); kociol(t0 + 2.1, 41, 0.4); } else talerz(t0 + 0.75, 0.12);
+}
+
+// ——— pkt 49: nastrój kariery → dobór utworów (tylko przy odtwarzaniu losowym) ———
+let nastroj = 0; const ostatnieUtwory: number[] = [];
+/** −1 (seria porażek) … 0 … 1 (seria zwycięstw); wartość spoza zakresu przycinana. */
+export function ustawNastroj(n: number): void { nastroj = Math.max(-1, Math.min(1, Number.isFinite(n) ? n : 0)); }
+/** Energia gatunku −1 (spokojny) … 1 (energiczny): dodatni nastrój wzmacnia energiczne, ujemny — spokojne. */
+function energiaGatunku(u: Utwor): number {
+  const e: Record<Gatunek, number> = { house: 0.6, synthwave: 0.3, indie: 0.1, dnb: 0.8, funk: 0.5, lofi: -0.8, trance: 0.7, chill: -0.7, rock: 0.6, electro: 0.6, hymn: 0.4, ambient: -0.9 };
+  return (e[u.gatunek] ?? 0) * 0.75 + (u.moll ? -0.25 : 0.25) * 0.25 + Math.max(-0.25, Math.min(0.25, (u.bpm - 115) / 100));
 }

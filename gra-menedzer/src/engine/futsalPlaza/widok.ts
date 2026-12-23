@@ -41,8 +41,18 @@ import { wplywNaWycene } from "./wycena";
 import { dlaczegoNieGra } from "./dlaczego";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
+import { umowaButowFP, umowyDruzynyFP } from "./umowy";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
+
+/** 2.1.20 (sesja 3): ostatni mecz drużyny osoby w dyscyplinie — dla sceny 3D (MeczGrany3D przez mostFP: minuty z minutaFP, obiekt gospodarza). */
+export function ostatniMeczFP(s: StanGry, zid: string, d: Dyscyplina) {
+  const o = osobaFPOdczyt(s, zid); const st = odczytFP(s); const u = o?.udzial[d]; const L = u?.ostatni ? st?.ligi[u.ligaKey] : undefined;
+  if (!L || !u?.ostatni) return null; const kol = u.ostatni.kol;
+  const m = L.wyniki[kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); if (!m) return null;
+  const dom = L.druzyny[m.a]; const obiekt = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom);
+  return { L, kol, m, obiekt, nazwy: [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa] as [string, string] };
+}
 
 export function widokFP(s: StanGry, zid: string) {
   const z = s.zawodnicy[zid]; if (!z) return null;
@@ -63,6 +73,8 @@ export function widokFP(s: StanGry, zid: string) {
       dlaczego: dlaczegoNieGra(s, zid, d), // P150
       tv: L && u?.ostatni ? { tabela: planszaTabeliTV(L), tablica: (n: number, w: ReturnType<typeof relacjaMeczu>) => tablicaTV(L, u.ostatni!.a, u.ostatni!.b, w, n) } : undefined, // H47
       relacja: L && u?.ostatni ? (() => { const m = L.wyniki[u.ostatni!.kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); return m ? relacjaMeczu(s, L, u.ostatni!.kol, m, idx, `${z.imie} ${z.nazwisko}`) : undefined; })() : undefined, // H46
+      // 2.1.20: kontrakty strojowe i sponsorzy drużyny + umowa butów osoby — wspólny kod piłki 11-osobowej (umowy.ts)
+      umowy: L && u ? { ...umowyDruzynyFP(s, L, u.druzyna), buty: umowaButowFP(s, zid)?.marka } : undefined,
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
   };

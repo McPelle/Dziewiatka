@@ -353,6 +353,15 @@ def prowadzenie(nazwa, styl):
     return c
 
 
+def wola_pilke():
+    """Kolega woła o piłkę: prawa ręka uniesiona wysoko z otwartą dłonią, dwa krótkie machnięcia nadgarstkiem/przedramieniem,
+    tułów lekko zwrócony do podającego, ciężar na przodostopiu (gotowość do startu)."""
+    return [(0.00, dict()),
+            (0.18, dict(pz=-0.03, s_pitch=-4, h_pitch=-10, R_abd=-150, R_sw=-20, R_el=12, L_abd=40, L_el=30, s_yaw=-6, h_yaw=-12)),
+            (0.34, dict(R_abd=-156, R_sw=-8, R_el=26)), (0.50, dict(R_abd=-150, R_sw=-22, R_el=10)),
+            (0.66, dict(R_abd=-156, R_sw=-8, R_el=26)), (0.82, dict(R_abd=-150, R_sw=-20, R_el=12)), (1.00, koniec())]
+
+
 def katalog_pilkarz(styl, sfx):
     k = Kat(styl, sfx)
     c = prowadzenie('prowadzenie' + sfx, styl); c.grupa = 'drybling'; k.K.append(c)
@@ -373,6 +382,7 @@ def katalog_pilkarz(styl, sfx):
     k.a('radoscUcho', 45, radosc_ucho(), 'cieszynka', 'cieszynka: dłoń przy uchu („nie słyszę was”)')
     k.a('radoscKolyska', 40, radosc_kolyska(), 'cieszynka', 'cieszynka: kołyska (pętla)', petla=True)
     k.a('radoscNiebo', 45, radosc_niebo(), 'cieszynka', 'cieszynka: ręce do nieba, wzrok w górę')
+    k.a('wolaPilke', 40, wola_pilke(), 'gest', 'woła o piłkę: ręka w górę, krótkie machnięcie, wzrok na podającego (AI sesji 6: wolaPilke)')
     kk = k.a('radoscNaKolana', 45, radosc_na_kolana(), 'cieszynka', 'cieszynka: na kolana, ręce w górę', slizg_dozwolony=True); kk.lezy = True
     k.a('radoscHerb', 45, radosc_herb(), 'cieszynka', 'cieszynka: pocałunek herbu, pięść w górę')
     k.a('radoscSalut', 40, radosc_salut(), 'cieszynka', 'cieszynka: salut')

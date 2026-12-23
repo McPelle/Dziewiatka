@@ -15,9 +15,10 @@ import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3
 import { dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import { ustawPreferencjeStrojuTrenera } from "../../engine/generatorUbioru/lawka";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { ustawLod } from "../three/pilkarzModel";
 import { rozluznijRece } from "./poza360";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
-import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy, type OpcjeStroju3D } from "../three/wzorStroju";
+import { drugaOpaska3D, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy, type OpcjeStroju3D } from "../three/wzorStroju";
 import { nalozTkanine } from "../three/zasoby/tkaniny";
 import { zwolnijScene } from "../three/sprzatanie";
 import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
@@ -230,7 +231,7 @@ export class Widok360 {
     if (zPamieci) [tex, texR] = this.tekstury as [THREE.Texture, THREE.Texture];
     else {
       const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
-      if (!k.cywil) { try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR, { opaska3d: true }); } catch { /* projekt z kolorów */ } }
+      if (!k.cywil) { try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR, { opaska3d: true, opaskiDrugie3d: true }); } catch { /* projekt z kolorów */ } }
       if (this.zniszczony || nr !== this.wersja) return false;
       tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8;
@@ -246,6 +247,7 @@ export class Widok360 {
       else post = stworzPostac({ ...w, bezTwarzy: sam, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
         projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
     } catch { this.onGotowy?.(false); return false; }
+    { const lq = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lod") : null; if (lq && post.g) ustawLod(post.g, (+lq as 0 | 1 | 2)); } // 2.1.20 (sesja 5): podgląd poziomów LOD (zrzuty360 &lod=)
     if (k.cywil) {
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); dodajCzapkeISzalik(post, ubCywila(k.cywil)); } catch { /* postać proceduralna */ }
       return this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0);
@@ -253,7 +255,7 @@ export class Widok360 {
     // getry: wysokość wg zwyczaju z DNA albo chipu (próg skóry w shaderze getra), potem warstwy (nagolennik pod getrem, taśma, lajkry)
     // (próg getra wg wariantu kompletu — wspólny ubior3d.synchronizujProgGetrow w warstwyPoUtworzeniu, 2.1.12)
     try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* postać proceduralna */ }
-    try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p)); } catch { /* postać proceduralna */ } // 2.1.15: opaska kapitana 3D
+    try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p), drugaOpaska3D(p)); } catch { /* postać proceduralna */ } // 2.1.15: opaska kapitana 3D
     staty.ubior = opisUbioru(ub); this.onUbior?.(staty.ubior);
     // rękawy z osobnej tekstury: naszywki ligi/UEFA, sponsor rękawa, opaski — ostre przy zbliżeniu
     const kosz = post.rig?.stroj?.kosz;

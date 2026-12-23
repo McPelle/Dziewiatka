@@ -7,7 +7,7 @@ import type { StanGry } from "../../engine/types";
 import { Los } from "./dsp";
 import { dzwiekMeczu } from "./dzwiekMeczu";
 import type { StartDzwieku } from "./dzwiekMeczu";
-import type { KodPogody } from "./profil";
+import type { KodPogody, WymiaryHali } from "./profil";
 import { zdarzenia3DZywe } from "../three/zdarzenia3d";
 import { atmosferaMeczu } from "./atmosfera";
 
@@ -25,6 +25,21 @@ export function startZMeczu(s: StanGry, domId: string, goscId: string, widzow: n
     // łatka 1.8: atmosfera wg szczebla, frekwencji i rangi (klasa C kameralnie … Ekstraklasa przy komplecie, pucharowy wieczór UEFA)
     ...(() => { const a = atmosferaMeczu({ poziom: k.poziom, pojemnosc: k.pojemnosc, widzow, uefa: o.uefa, derby: o.derby }); return { mlyn: a.mlyn || undefined, zapal: a.zapal, emocja: a.emocja }; })(),
   };
+}
+
+/** pkt 42 (sesja 7): start dźwięku meczu w hali (futsal) — pogłos z kubatury i pochłaniania (Sabine), echo trzepoczące
+ *  między ścianami, spiker i doping w tym samym pogłosie. Pojemność hali domyślnie 1500 (typowa hala miejska), klucz osobny
+ *  od stadionu klubu (inna akustyka, inna odpowiedź impulsowa). Bez pogody — wnętrze. */
+export function startZHali(s: StanGry, domId: string, goscId: string, widzow: number, o: { hala?: WymiaryHali; pojemnosc?: number; nazwaHali?: string } = {}): StartDzwieku {
+  const b = startZMeczu(s, domId, goscId, widzow, undefined, false), poj = Math.max(widzow, o.pojemnosc ?? 1500);
+  return { ...b, klucz: `${domId}:hala:${o.nazwaHali ?? ""}`, pojemnosc: poj, zadaszenie: "pelne", hala: o.hala ?? {}, pogoda: undefined, noc: undefined };
+}
+
+/** Sesja 7: start dźwięku meczu piłki plażowej — plener na piasku (krótki pogłos, ptaki, gwar promenady, wiatr z pogody),
+ *  trybuna z rusztowania. `morze: false` — boisko plażowe w głębi lądu (mniej ptaków). Pojemność domyślnie 800 (typowa arena). */
+export function startZPlazy(s: StanGry, domId: string, goscId: string, widzow: number, pogoda?: KodPogody | string, o: { pojemnosc?: number; nazwa?: string; morze?: boolean } = {}): StartDzwieku {
+  const b = startZMeczu(s, domId, goscId, widzow, pogoda, false), poj = Math.max(widzow, o.pojemnosc ?? 800);
+  return { ...b, klucz: `${domId}:plaza:${o.nazwa ?? ""}`, pojemnosc: poj, zadaszenie: "brak", konstrukcja: "modulowa", plaza: { morze: o.morze }, noc: undefined };
 }
 
 /** Dźwięki jednej minuty meczu (wołać po krokMinuty). `czasMs` — ile trwa minuta na ekranie. */

@@ -25,6 +25,8 @@ export interface OsobaTwarzy {
   rola?: RolaOsoby;
   /** portret bez tła (przezroczysty, z obciętą szyją) — np. do zdjęcia drużyny */
   przezroczyste?: boolean;
+  /** z `przezroczyste`: popiersie W STROJU (ramiona, koszulka, kadr portretu) na przezroczystym tle — karta strzelca na grafice TV */
+  popiersie?: boolean;
   /** płeć; brak → zawodnicy „M”, pozostali z imienia (plecZImienia) */
   plec?: "M" | "K";
   /** nastrój −1 (zły/smutny) … 0 … +1 (zadowolony) — mina na portrecie */
@@ -508,11 +510,11 @@ export function dnaTwarzy(o: OsobaTwarzy): number { return o.dna != null ? o.dna
 export function kluczPortretu(o: OsobaTwarzy): string {
   const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
-  const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}${o.stroj.kolnierz ?? ""}` : "";
+  const st = o.stroj && (!o.przezroczyste || o.popiersie) ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}${o.stroj.kolnierz ?? ""}` : "";
   const pz = o.cechy?.wlosy != null && postarzanieZdjec() ? "|pz" : ""; // wygląd ze zdjęcia postarzany (ustawienie gracza)
   const zn = cechyRealne(o), wz = twarzWzoru({ seed: o.seed, realna: o.realna, dna: dnaTwarzy(o) });
   const rz = (zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : "") + (wz ? `|p${hash32(JSON.stringify(wz)).toString(36)}` : ""); // cechy realnej osoby i (P8) twarz z wzoru — zmiana danych = nowy portret tylko tej osoby
   const wh = `${kluczWygladu(o.dna != null ? o.dna : undefined)}${kluczHistorii(o.dna)}`; // 2.0.0: edytor wyglądu, stres i ślady kariery
   const mo = (() => { const r = o.rola ?? "zawodnik"; if (r !== "zawodnik" && r !== "junior" && r !== "bramkarz") return ""; try { const w = opaskaWlosowOsoby(dnaTwarzy(o)); return w?.marka ? `|mo${w.marka}` : ""; } catch { return ""; } })(); // 2.1.14: logo marki butów na opasce
-  return `v${WERSJA}${pz}${rz}${wh}${mo}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  return `v${WERSJA}${pz}${rz}${wh}${mo}|${st}|${o.przezroczyste ? (o.popiersie ? "tp" : "t") : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }

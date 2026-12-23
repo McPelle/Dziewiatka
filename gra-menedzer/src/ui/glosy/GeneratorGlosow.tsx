@@ -91,7 +91,7 @@ export function GeneratorGlosow({ s, odswiez }: { s: StanGry; odswiez: () => voi
         <Text style={st.maly}>Naturalne polskie głosy dla wszystkich postaci: komentatora, spikera, dziennikarzy, zawodników, trenerów, prezesów, sztabu i kibiców. Każda osoba ma własny, stały głos. Po pobraniu działają bez internetu.</Text>
         {!obsl && <Text style={[st.maly, { marginTop: 8, color: K.czerwony ?? "#ff6b6b" }]}>Ta przeglądarka nie obsługuje głosów gry — postacie mówią głosem systemowym (też z indywidualną wysokością i tempem).</Text>}
         {obsl && !man && !postep && (
-          <Pressable onPress={pobierz} style={[st.przyciskMaly, { marginTop: 10, alignSelf: "flex-start" }]}><TekstZIkona tekst="⬇ Pobierz głosy gry — 32 MB" styl={st.przyciskMalyTekst} /></Pressable>
+          <Pressable onPress={pobierz} style={[st.przyciskMaly, { marginTop: 10, alignSelf: "flex-start" }]}><TekstZIkona tekst="⬇ Pobierz głosy gry — 45 MB" styl={st.przyciskMalyTekst} /></Pressable>
         )}
         {postep && (
           <View style={{ marginTop: 10 }}>

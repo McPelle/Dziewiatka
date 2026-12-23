@@ -227,5 +227,8 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   const imL = new THREE.InstancedMesh(geoK, new THREE.MeshPhysicalMaterial({ color: 0x23272b, roughness: 0.4, clearcoat: 0.3 }), pozL.length); pozL.forEach((m, i) => imL.setMatrixAt(i, m)); g.add(imL);
   const blat = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.04, 0.8, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 })); blat.position.set(0, 0.75, S / 2 + 2.1); g.add(blat);
   for (const [dx, dz] of [[-1.1, -0.35], [1.1, -0.35], [-1.1, 0.35], [1.1, 0.35]]) { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.73, 10), mStal); n2.position.set(dx, 0.365, S / 2 + 2.1 + dz); g.add(n2); }
+  // 2.1.20: akustyka dla dźwięku meczu (sesja 7, dzwiek/relacja.startZHali → akustykaHali, Sabine): wnętrze hali tak, jak je zbudowano —
+  // długość i szerokość między ścianami, wysokość pod poszycie, sufit z blachy / dźwigarów (bez płyt akustycznych w modelu budynku)
+  g.userData.akustyka = { hala: { dl: Math.round(2 * X * 10) / 10, sz: Math.round((Zn + Zs) * 10) / 10, wys: Math.round((H + 1.6) * 10) / 10, sufitAkustyczny: false }, pojemnosc: nK, nazwaHali: o.nazwa };
   return { grupa: g, wariant: W, wymiary: { X, Zn, Zs, H }, miejsca: nK, lampy };
 }

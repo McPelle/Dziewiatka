@@ -1,4 +1,5 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
+import { zapewnijImiona } from "./strazImion";
 import { zastosujPaczkiSwiata } from "./aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { ZPN_MLODZIEZOWIEC_SZKOLONY } from "./lista2Reszta/mlodziezowiec";
@@ -884,7 +885,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
   uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
-  zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
+  zapewnijDna(s); zapewnijImiona(s); yield etap("Twarze"); // sesja 7: każda osoba z własnym imieniem i nazwiskiem (strazImion) // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób
     for (let i = 0; i < wszyscy.length; i += 400) { zapewnijUmiejetnosci(s, wszyscy.slice(i, i + 400)); if (i + 400 < wszyscy.length) yield { krok, razem, opis: "Umiejętności" }; } }

@@ -198,6 +198,15 @@ function kandydaci(m: MigawkaSedziow, z: ZespolSedziow3D, g: Geom, k: number): M
   }
   if (m.doliczony && m.doliczony.t <= m.t && z.techniczny)
     dodaj("T", { od: m.doliczony.t, cel: [0, z.stronaLawek * (g.W2 + 1.5)], patrz: [0, 0], zadanie: "tablica doliczonego czasu", gest: gest("technicznyTablica", m.doliczony.t, CZASY.tablica, { tablica: `+${m.doliczony.min}` }) });
+  // IFAB Przepis 12.3: bramkarz kontroluje piłkę rękami — sędzia „will visually count down the last five seconds with a raised hand”
+  // (8 s, potem rzut rożny — decyzja silnika); Przepis 15.2 / 16.2: przy celowym opóźnianiu wrzutu / rzutu od bramki gwizdek
+  // i odliczanie 5 s uniesioną ręką. Licznik palców 5 → 1 co sekundę.
+  const odlicz = (od: number, zadanie: string, gw: boolean) => {
+    const n = 5 - Math.floor(m.t - od); if (m.t < od || n < 1) return;
+    dodaj("S", { od, stoi: true, zadanie, ...(gw ? { gwizdek: { t: od, rodzaj: "krotki" as const } } : {}), gest: gest("sedziaOdliczanie", od, 5.2, { licznik: n }) });
+  };
+  if (m.bramkarzZPilka) odlicz(m.bramkarzZPilka.od + 3, "odlicza ostatnie 5 s bramkarza (Przepis 12.3)", false);
+  if (m.opoznienie) odlicz(m.opoznienie.od, m.opoznienie.rodzaj === "wrzut" ? "odlicza 5 s przy wrzucie (Przepis 15.2)" : "odlicza 5 s przy rzucie od bramki (Przepis 16.2)", true);
   return out;
 }
 

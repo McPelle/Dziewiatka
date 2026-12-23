@@ -3,6 +3,7 @@
 // zawodnika” menedżera). Wynik idzie do protokołu tą samą drogą co mecz na żywo menedżera: s.meczLive / s.meczLivePuchar →
 // dalejDzien → meczZeScenariusza → statystykiLigowe. Raport dnia (nota, gole, minuty) liczy dalejDzienZawodnika z protokołu —
 // jedno źródło prawdy; tu dokładamy tylko podsumowanie decyzji i rozmowy po meczu (generator rozmów).
+import { statyZawodnikaWMeczu } from "../statystykiMeczu";
 import type { StanGry } from "../types";
 import { dzisiaj } from "../dzien";
 import { meczPucharuGracza } from "../puchar";
@@ -137,6 +138,8 @@ export function startMeczuZawodnika(s: StanGry): MeczLive | null {
   const d0 = meczNaZywoDnia(s); if (!d0) return null;
   const d = przygotujMeczZawodnika(s, d0); if (!d) return null;
   const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje);
+  if (d.rodzaj === "junior" && d.jun) { const lj = s.juniorRozgrywki?.ligi.find((l) => l.kat === d.jun!.kat && l.kluby.includes(s.mojKlub)); // sesja 7: oprawa juniorska
+    m.juniorzy = { liga: lj?.nazwa ?? `Liga juniorów ${d.jun.kat}`, poziom: lj?.poziom ?? 6, ...(d.jun.puchar ? { puchar: d.jun.puchar } : {}) }; }
   if (d.puchar) { m.puchar = { nazwa: d.puchar.nazwa, dogrywka: d.puchar.dogrywka, transmisja: d.puchar.oprawa?.transmisja, obiekt: d.puchar.oprawa?.obiekt, ...(d.puchar.remis ? { remis: true } : {}), ...(d.puchar.bilans ? { bilans: d.puchar.bilans } : {}) }; if (d.puchar.neutralny) m.atut = 1; }
   return oczyZawodnika(s, m);
 }
@@ -178,6 +181,7 @@ export function poMeczuNaZywoZawodnika(s: StanGry, m: MeczLive): RaportDnia {
   const tenMecz = (r.mecze ?? (r.mecz ? [r.mecz] : [])).find((x) => x.rywal === rywalN && (x.rozgrywki === "Liga") === !m.puchar) ?? r.mecz;
   if (tenMecz && tenMecz.rola === "pozaKadra" && (m.dom.lawka.includes(zid) || m.gosc.lawka.includes(zid))) tenMecz.rola = "lawka"; // ławka z protokołu meczu
   const mz = tenMecz && tenMecz.rola !== "lawka" && tenMecz.rola !== "pozaKadra" && tenMecz.rola !== "niedostepny" ? tenMecz : undefined;
+  if (mz && m.stP?.zaw[zid]) mz.staty = statyZawodnikaWMeczu(m, zid); // 2.1.19: statystyki zawodnika z toru piłki (engine/statystykiMeczu)
   if (oczy && tenMecz) {
     const h = oczy.historia;
     tenMecz.zOczu = { decyzje: h.length, udane: h.filter((x) => x.sukces).length, auto: h.filter((x) => x.auto).length, lista: h.slice(-40).map((x) => ({ min: x.minTxt, rodzaj: x.rodzaj, szansa: x.szansa, sukces: x.sukces, efekt: x.efekt })) };

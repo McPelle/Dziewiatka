@@ -1,0 +1,55 @@
+// Harness zrzutów nowego meczu 3D (sesja 4): prawdziwy komponent MeczGrany3D na świecie gry (Ekstraklasa), bez reszty aplikacji.
+// #hash: profil=iphone17promax|slaby|komputer, tempo=N, noc=1, minuta=M (szybka symulacja do minuty M przed startem sceny).
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { nowaGra, PAUZA } from "../../src/engine/swiat";
+import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika } from "../../src/engine/meczNaZywo";
+import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
+import { wczytajDaneGry } from "../../src/ui/zapis";
+import * as THREE from "three";
+import { zrodloProbneFP } from "./zrodloProbneFP";
+import type { ProfilSceny } from "../../src/ui/mecz3d/dyscyplinaSceny";
+
+/** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
+function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
+  const fut = d === "futsal", dl = fut ? 40 : 37, sz = fut ? 20 : 28;
+  return { dyscyplina: d, boisko: { dl, sz }, bramka: fut ? { szer: 3, wys: 2, glebokosc: 1, slupek: 0.08 } : { szer: 5.5, wys: 2.2, glebokosc: 1.5, slupek: 0.1 }, naStrone: 5,
+    pilka: fut ? { r: 0.1, masa: 0.42, e: 0.535, mu: 0.5, crr: 0.02 } : { r: 0.11, masa: 0.42, e: 0.3, mu: 0.8, crr: 0.15 }, sedziowie: [],
+    kamera: { wys: 9, odl: 22, fovPoz: 34, wysPrzyBramce: 6, odlPrzyBramce: 14, fovPrzyBramce: 30 },
+    obiekt: () => { const g = new THREE.Group();
+      const pod = new THREE.Mesh(new THREE.PlaneGeometry(dl + 8, sz + 8), new THREE.MeshStandardMaterial({ color: fut ? "#b9824e" : "#d9c08a", roughness: fut ? 0.45 : 0.95 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; g.add(pod);
+      const lin = new THREE.LineBasicMaterial({ color: fut ? "#ffffff" : "#1d4ed8" }), pts = [[-dl / 2, -sz / 2], [dl / 2, -sz / 2], [dl / 2, sz / 2], [-dl / 2, sz / 2], [-dl / 2, -sz / 2]];
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x, 0.01, z))), lin));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.01, -sz / 2), new THREE.Vector3(0, 0.01, sz / 2)]), lin));
+      return { grupa: g, kibiceBaza: new Float32Array(0), reflektory: [], siatki: [], aktualizuj: () => {} }; } };
+}
+
+const q = new URLSearchParams(location.hash.slice(1));
+let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+async function start() {
+const s: any = nowaGra("Zrzuty 3D");
+const hala = q.get("hala") as "futsal" | "plaza" | null;
+if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
+  createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
+    <MeczGrany3D s={s} hala={{ zrodlo: z, nazwy: ["Rekord Bielsko-Biała", "Piast Gliwice"], zawodnik: (id) => ({ numer: +id.slice(-1) + 1 }) }} dyscyplina={profilTestowy(hala)} noc={false} profil={(q.get("profil") as any) ?? undefined}
+      tempo={+(q.get("tempo") ?? "1")} czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} /></div>);
+  return; }
+const liga = s.ligi[0];
+const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań") as any;
+// mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
+const gosp = lech?.id ?? liga.kluby[0];
+s.mojKlub = s.ligi[1].kluby[0];
+const para = liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
+const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
+const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
+sledzZawodnika(m, ster, "zawodnik", true);
+(window as any).__mecz = { s, m };
+createRoot(document.getElementById("root")!).render(
+  <div style={{ position: "absolute", inset: 0 }}>
+    <MeczGrany3D s={s} m={m} sterowany={ster} widzowie={q.get("widzowie") ? +q.get("widzowie")! : undefined} noc={q.get("noc") === "1" ? true : q.get("noc") === "auto" ? undefined : false} godz={q.get("godz") ?? undefined} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")} aiSesji6={q.get("ai6") !== "0"} regulatorStaly={q.get("staly") === "1"} czasNaKlatke={() => (window as any).__klatka ?? 0.05}
+      onGotowe={(u) => { (window as any).__rdzen = u; }} />
+  </div>,
+);
+}
+void wczytajDaneGry().then(start);

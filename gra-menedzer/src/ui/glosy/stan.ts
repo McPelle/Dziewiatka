@@ -63,6 +63,12 @@ let silnik: Promise<typeof import("./silnik")> | null = null;
 /** Leniwe wczytanie silnika (osobny kawałek JS: worker, odtwarzanie, pobieranie). */
 export function silnikGlosow() { silnik ??= import("./silnik"); return silnik; }
 
+// pkt 42 (sesja 7): odpowiedź impulsowa obiektu meczu (stadion / hala) dla spikera — dźwięk meczu ma własny AudioContext,
+// więc oddaje surowe próbki IR, a silnik głosów składa z nich własny ConvolverNode. null = brak meczu (spiker na sucho).
+export interface PoglosObiektu { l: Float32Array; r: Float32Array; sr: number; rt60: number; /** komentator przy boisku (hala, plaża), nie w kabinie */ otwarte?: boolean }
+let poglosObiektu: PoglosObiektu | null = null; const sluchaczePoglosu = new Set<(p: PoglosObiektu | null) => void>();
+export function ustawPoglosObiektu(p: PoglosObiektu | null) { poglosObiektu = p; for (const f of sluchaczePoglosu) f(p); }
+export function sluchajPoglosuObiektu(f: (p: PoglosObiektu | null) => void) { sluchaczePoglosu.add(f); f(poglosObiektu); return () => sluchaczePoglosu.delete(f); }
 // Web Audio głosów: wspólny kontekst tworzony synchronicznie (iPhone pozwala go uruchomić tylko w geście użytkownika)
 let ctxAudio: AudioContext | null = null;
 export function kontekstAudio(): AudioContext | null {
@@ -78,3 +84,10 @@ if (typeof window !== "undefined" && glosyAktywne()) {
   const odblokuj = () => { kontekstAudio(); void silnikGlosow().then((m) => m.rozgrzej()).catch(() => undefined); };
   for (const ev of ["touchend", "click", "keydown"]) window.addEventListener(ev, odblokuj, { once: true, passive: true });
 }
+
+// ——— pkt 50 (sesja 7): głośność głosów (komentarz, spiker, rozmowy) — osobno od muzyki, trybun i efektów ———
+const sluchGl = new Set<(v: number) => void>();
+/** Głośność głosów 0..1 (domyślnie 1). */
+export function glosnoscGlosow(): number { const v = Number(czytaj("dz_glosnoscGlosow") ?? "1"); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; }
+export function ustawGlosnoscGlosow(v: number): void { const x = Math.max(0, Math.min(1, v)); pisz("dz_glosnoscGlosow", String(x)); sluchGl.forEach((f) => { try { f(x); } catch { /* */ } }); }
+export const sluchajGlosnosciGlosow = (f: (v: number) => void) => { sluchGl.add(f); return () => { sluchGl.delete(f); }; };
