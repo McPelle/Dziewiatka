@@ -27,7 +27,9 @@ import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { scalStatyczne } from "./scalanieSiatek";
 import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
-import { meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
+import { opaskaKapitana3D } from "../three/wyglad3d2110";
+import { opaskaNaBoisku } from "../../engine/kapitanowie";
+import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
 import { krokTkaninSceny, podepnijTkaniny, przywrocTkaniny, stanTkanin, type SiatkaSceny } from "../three/siatkaTkanina";
@@ -288,7 +290,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
       HALA?.start(); // hala: mecz od pierwszej minuty przy każdej budowie sceny (ten sam przebieg z klucza)
-      const od = HALA ? odgrywaczFP(HALA.h.zrodlo, { pogoda: {}, ...(dys ? { podloze: podlozeZProfilu(dys) } : {}) }) : odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
+      const od = HALA ? odgrywaczFP(HALA.h.zrodlo, { pogoda: {}, aiSedziow: aiSedziowFP(HALA.h.zrodlo.dyscyplina), ...(dys ? { podloze: podlozeZProfilu(dys) } : {}) }) : odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
         ...(dys ? { dyscyplina: dys.dyscyplina, podloze: podlozeZProfilu(dys) } : {}) });
       if (ster) od.sterowany = ster;
       const rez = new Rezyser(1, dys?.kamera); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
@@ -296,6 +298,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
       // —— postacie ——
       const postacie = new Map<string, Postac>();
+      const kapitanowie: [string | null, string | null] = HALA ? [0, 1].map((sd) => HALA.h.kapitanowie?.[sd] ?? HALA.h.zrodlo.sklady[sd][1] ?? null) as [string | null, string | null]
+        : [m.dom, m.gosc].map((z) => { try { return opaskaNaBoisku(s, z.klubId, z.naBoisku); } catch { return null; } }) as [string | null, string | null];
       const dodajPostac = (id: string) => {
         if (postacie.has(id)) return;
         const c = od.ciala.get(id); if (!c) return;
@@ -306,6 +310,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
         const zh = HALA?.h.zawodnik?.(id); // hala: numer i nazwisko z protokołu sesji 3
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, ...(dys?.modelPostaci?.korki === "IC" ? { korki: ((RODZAJE_KORKOW as string[]).includes("IC") ? "IC" : "TF") as RodzajKorkow } : {}) /* futsal: gumowa podeszwa halowa IC (Przepis 4; sesja 5 — null zostawia but nad parkietem); do czasu IC w korki3d — TF */, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
+        // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
+        if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, { kolor: "#f2c418", napis: "C" }, lekka, kos); } catch { /* model bez rig */ } }
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska

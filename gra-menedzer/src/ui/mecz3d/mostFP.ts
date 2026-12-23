@@ -93,6 +93,7 @@ export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
 export interface HalaSceny {
   zrodlo: ZrodloFP; nazwy: [string, string];
   /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
+  /** kapitanowie z protokołu [dom, gość] (Przepis 4: opaska obowiązkowa); brak → pierwszy zawodnik z pola */ kapitanowie?: [string | undefined, string | undefined];
 }
 
 /** Stan meczu w kształcie pól MeczLive, których scena używa (strona gracza, połowa → zmiana stron, wynik, minuta, koniec).
@@ -120,3 +121,20 @@ export function meczHali(h: HalaSceny) {
   };
 }
 export type MeczHali = ReturnType<typeof meczHali>;
+
+/** Zespół sędziowski hali / plaży dla rdzenia (do czasu AI sędziów hali sesji 6, G6-69): Przepisy Gry w Futsal FIFA 2025/26
+ *  Przepis 5–6 — sędzia i drugi sędzia przy PRZECIWNYCH liniach bocznych, każdy na wysokości akcji po swojej stronie
+ *  (diagonalnie: sędzia z lewej strony akcji, drugi z prawej), trzeci sędzia i mierzący czas przy stoliku; plaża (Beach Law 5–6)
+ *  tak samo, trzeci sędzia przy stoliku. MODEL: odstęp od linii 0,6 m, wyprzedzenie akcji 3 m, tempo jak akcja. */
+export function aiSedziowFP(dysc: "futsal" | "plaza") {
+  return (m: import("../../engine/aiSedziow3d").MigawkaSedziow): import("../../engine/aiSedziow3d").DecyzjeSedziow => {
+    const hx = (m.boisko?.dl ?? 40) / 2, hz = (m.boisko?.sz ?? 20) / 2, [bx, , bz] = m.pilka.p, cel = (id: string) => m.sedziowie.find((s) => s.id === id)?.p;
+    const linia = (id: "S" | "S2", z: number, dx: number) => {
+      const x = Math.max(-hx + 1, Math.min(hx - 1, bx + dx)), p = cel(id) ?? [x, z], d = Math.hypot(x - p[0], z - p[1]);
+      return { id, ruch: { cel: [x, z] as [number, number], v: Math.min(6.5, d * 1.4), patrz: [bx, bz] as [number, number], chod: (d > 6 ? "bieg" : d > 1.5 ? "trucht" : "bokiem") as "bieg" | "trucht" | "bokiem" }, zadanie: "linia boczna, na wysokości akcji" };
+    };
+    const przyStoliku = (id: "T3" | "CZ", x: number) => ({ id, ruch: { cel: [x, hz + 2.1] as [number, number], v: 0, patrz: [bx, bz] as [number, number], chod: "stoi" as const }, zadanie: "stolik sędziego mierzącego czas" });
+    const intencje = [linia("S", -(hz + 0.6), -3), linia("S2", hz + 0.6, 3), przyStoliku("T3", -1.2), ...(dysc === "futsal" ? [przyStoliku("CZ", 1.2)] : [])];
+    return { intencje: intencje as import("../../engine/aiSedziow3d").DecyzjeSedziow["intencje"] };
+  };
+}
