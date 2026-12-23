@@ -7,3 +7,4 @@ Aktualizacja świata: zmiany z prawdziwego futbolu trafiają do gry tylko z ofic
 Bandy reklamowe w jakości 4K: reklamy sponsorów i napis gola na bandach są wyraźnie ostrzejsze
 Herby klubów na grafikach transmisji stoją same, bez kolorowego tła
 Trybuny jak na prawdziwym stadionie: osobne krzesełka, schody między sektorami, wyjścia z trybun, poręcze i kratownica pod dachem
+Ławki rezerwowych jak na prawdziwym stadionie: przeszklona wiata, fotele w barwach klubu i stolik sędziego technicznego

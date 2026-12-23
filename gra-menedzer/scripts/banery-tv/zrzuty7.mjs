@@ -41,10 +41,12 @@ for (const [id, par] of SCEN.filter(([id]) => !wyb || wyb.includes(id))) {
   if (!(await p.evaluate(() => !!window.__dzScena3D))) { console.log(`${id}: brak sceny — ${bledy.join(" | ")} ${await p.evaluate(() => String(window.__dzAwaria3D ?? ""))}`); zle++; await ctx.close(); continue; }
   await p.waitForTimeout(4000);
   if (MURAWA || TRYBUNY) {
-    for (const u of MURAWA ? ["tv", "przyBramce", "murawa"] : ["tv", "szeroko", "trybuna", "trybunaBlisko", "dach"]) {
+    for (const u of MURAWA ? ["tv", "przyBramce", "murawa"] : ["tv", "szeroko", "trybuna", "trybunaBlisko", "dach", "lawka", "lawkaTyl"]) {
       await p.evaluate((u) => window.__dzKameraMeczu(u), u); await p.waitForTimeout(1500);
       const png = path.join(H, `${id}_${u}.png`), jpg = path.join(WY, MURAWA ? `murawa_${id}_${u}_${MURAWA}.jpg` : `trybuny_${id}_${u}_${TRYBUNY}.jpg`); await p.screenshot({ path: png });
       execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=90, optimize=True)", png, jpg]); const inf = await p.evaluate(() => { const r = window.__dzScena3D.renderer; return r.info.render; });
+      if (process.env.PUNKT) for (const pz of process.env.PUNKT.split(";")) console.log("PUNKT", pz, JSON.stringify(await p.evaluate((pt) => { const { scena } = window.__dzScena3D, o = [], B = new window.__dzScena3D.cam.position.constructor(...pt);
+        scena.traverse((m) => { if (!m.isMesh || m.isInstancedMesh) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.containsPoint(B)) o.push([m.name, m.parent?.name, m.material?.name, b.min.toArray().map((x) => +x.toFixed(2)), b.max.toArray().map((x) => +x.toFixed(2))]); }); return o; }, pz.split(",").map(Number))));
       if (process.env.ROZKLAD) console.log("bez krzesełek:", await p.evaluate(() => { const { scena, renderer, cam } = window.__dzScena3D, g = []; scena.traverse((o) => { if (o.name.startsWith("trybuna:krzesla")) g.push(o); });
         g.forEach((o) => (o.visible = false)); renderer.render(scena, cam); const n = renderer.info.render.triangles; g.forEach((o) => (o.visible = true)); return n; }));
       if (process.env.ROZKLAD) console.log("LOD:", JSON.stringify(await p.evaluate(() => { const { scena, cam } = window.__dzScena3D, o = {}; 

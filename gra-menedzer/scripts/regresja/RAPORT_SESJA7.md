@@ -128,7 +128,12 @@ Tabela źródeł jest w `engine/realizmMeczu/README.md`, sekcja „KROK 0: źró
 - **Audyt 3D** (`scripts/audyt3d/tester.ts`, pełny i skrót) wykrył dwa przenikania w pasie bezpieczeństwa, oba poprawione:
   - przejście w wierzchołku narożnika (promień frontu 0,8 m): prosta bryła przecinała łuk; przejścia zaczynają się od promienia 6 m, nakładka 10 cm za krawędzią stopnia;
   - flaga na drzewcu kibica z pierwszego rzędu młyna powiewała nad pasem (San Siro, wieczór, śnieg). Wyszło po zmianie trybun, bo przesunęło się losowanie młyna; drzewca są teraz losowane od drugiego rzędu.
-- Nie zrobione w tym etapie: ławki rezerwowych z daszkiem, maszty, otoczenie bez brył, trawa z głębią, ekran startowy.
+- **Ławki rezerwowych** (`ui/three/lawkaRezerwowych3d.ts`, od 5. ligi w górę; niżej zostaje wiata z Blendera): wiata z poliwęglanu na stalowych żebrach (dach wspornikowy, bez słupów od boiska), przeszklone boki, podest, 9 foteli sportowych w barwach klubu dokładnie w miejscach rezerwowych z Mecz3D (materiał „krzeslo”: w meczu Mecz3D chowa je i stawia swoje siedziska). Pas sponsora ławki trafia na tylną ścianę.
+  - Stanowisko sędziego technicznego (stolik i krzesło) między ławkami w Ekstraklasie, 1. i 2. Lidze.
+  - Źródło: UEFA Stadium Infrastructure Regulations (od 1.06.2025), art. 8.01 i 8.04 (https://documents.uefa.com/r/PxVtjcYr9Ntgwd0wYgq2xw/qUg6tKO~koDuCKMAf~2k4w).
+  - **Rozbieżność do decyzji (Mecz3D, sesja 4):** art. 8.01 wymaga co najmniej 20 zadaszonych miejsc na ławkę i ustawienia co najmniej 4 m od linii bocznej. W grze rezerwowi siedzą 2,66 m od linii, 9 miejsc. Wiaty nie przesuwam sam, bo musi się zgadzać z siedziskami z Mecz3D.
+- Harness `banery-tv` wczytuje teraz modele z Blendera jak gra (maszty, domy, detale). Stąd wyższe liczby trójkątów na zrzutach niższych lig (otoczenie), np. 3. Liga 628 tys.
+- Nie zrobione w tym etapie: maszty (zostają z Blendera), otoczenie bez brył, trawa z głębią, ekran startowy.
 
 ## Testy
 - Parytet `scripts/parytet-trybow/tester.ts`, sekcje 200, 201, 202, 203, 210, 211, 215. Wszystkie zielone.

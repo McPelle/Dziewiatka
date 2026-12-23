@@ -117,7 +117,7 @@ function bryla(g: Geo, s: Sciezka, t: number, w: number, u0: number, u1: number,
   g.quad(a(y1), b(y1), c(y1), d(y1), gora);
 }
 /** belka między dwoma punktami (kratownice dachu, poręcze) — przekrój kwadratowy w × w, bez denek */
-function belka(g: Geo, A: V3, B: V3, w: number, k: THREE.Color) {
+export function belka(g: Geo, A: V3, B: V3, w: number, k: THREE.Color) {
   const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize();
   const bok = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(w / 2);
   const gora = new THREE.Vector3().crossVectors(bok, d).normalize().multiplyScalar(w / 2);

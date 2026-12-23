@@ -25,6 +25,7 @@ import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBr
 import { IFAB, planLinii, szerLiniiPx, zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import { PAS_ZA_BRAMKA } from "../../engine/ukladTrybun";
 import { dodajMiniMiasto } from "./miniMiasto/scena3d";
+import { zbudujLawkeRezerwowych, zbudujStanowiskoCzwartego } from "./lawkaRezerwowych3d";
 import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand } from "./sponsorzyStadionu3d";
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
@@ -455,11 +456,12 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
       const w = new THREE.Group(), bw = new THREE.Box3(); for (const c of wiata) { c.geo.computeBoundingBox(); bw.union(c.geo.boundingBox!); }
       for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; m.position.set(-(bw.min.x + bw.max.x) / 2, 0, -(bw.min.z + bw.max.z) / 2); w.add(m); }
       w.position.set(sx * 9, 0, SZ / 2 + 2.6 - (bw.min.z + bw.max.z) / 2); w.rotation.y = Math.PI; oznaczWyposazenie(w, "lawka"); grupa.add(w); lawki.push(w); continue; }
-    const lb = obiekt("lawka"); // ławka z Blendera: wiata z pleksi i krzesełka kubełkowe
-    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); oznaczWyposazenie(lb, "lawka"); grupa.add(lb); lawki.push(lb); continue; }
-    const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
-    lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; oznaczWyposazenie(lawka, "lawka"); grupa.add(lawka); lawki.push(lawka);
+    // sesja 7: wiata proceduralna (poliwęglan na stalowych żebrach, fotele w barwach klubu) — UEFA SIR 2025 art. 8.01;
+    // fotele w miejscach rezerwowych z Mecz3D (gospodarze od x = −12, goście od x = 6), materiał „krzeslo”
+    const lb = zbudujLawkeRezerwowych(sx * 9, sx < 0 ? -12 : 6, kol1, !!o.lekka);
+    oznaczWyposazenie(lb, "lawka"); grupa.add(lb); lawki.push(lb);
   }
+  if (klub.poziom <= 3) { const st4 = zbudujStanowiskoCzwartego(!!o.lekka); oznaczWyposazenie(st4, "lawka"); grupa.add(st4); } // sędzia techniczny (Ekstraklasa, 1. i 2. Liga)
   // strefa ławek (obrys brył): bandy, barierka i banery na niej obchodzą ławki od tyłu (audyt 3D: barierka/banda przez wiatę)
   const strefa: StrefaLawek[] = lawki.map((l) => { l.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(l); return { x0: b.min.x, x1: b.max.x, zTyl: b.max.z }; });
   grupa.userData.strefaLawek = strefa;

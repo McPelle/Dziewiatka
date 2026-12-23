@@ -2,6 +2,7 @@
 // tablica wyników z oprawy szczebla (oprawaSzczebla.tablica) z wynikiem i minutą, bandy LED w ruchu, kamera TV jak w Mecz3D.
 // Parametry w #hash: sz=ekstraklasa|1liga|…|A|B|C, mecz=liga|lm|kadra|pp, lekka=1, sponsorzy=1 (umowy gracza), min=37,
 // oprawa=1 (łatka 1.11: oprawa stadionu wg rozgrywek — engine/oprawaStadionu), wyj=9.5 (chwila wyjścia drużyn: łuk, postument, koło), j=0..3 (poziom jakości)
+import { ladujZasobyOtoczenia } from "../../src/ui/three/zasobyBlender";
 import * as THREE from "three";
 import { zbudujStadion, swiatla } from "../../src/ui/three/stadion3d";
 import { ustawMeczReklam, planBand } from "../../src/ui/three/sponsorzyStadionu3d";
@@ -68,6 +69,8 @@ function start() {
     else if (r === "przyBramce") { cam.fov = 30; cam.position.set(DL / 2 - 30, 9, SZ / 2 - 6); cam.lookAt(DL / 2, 0.8, 0); cam.updateProjectionMatrix(); return; }
     else if (r === "trybuna") { cam.fov = 46; cam.position.set(12, 5, 2); cam.lookAt(-12, 9, -SZ / 2 - 14); cam.updateProjectionMatrix(); return; } // sesja 7: trybuna naprzeciw z boiska
     else if (r === "trybunaBlisko") { cam.fov = 40; cam.position.set(DL / 4, 2.2, -SZ / 2 + 3); cam.lookAt(DL / 4 - 12, 5.5, -SZ / 2 - 14); cam.updateProjectionMatrix(); return; } // krzesełka, schody, barierki
+    else if (r === "lawka") { cam.fov = 44; cam.position.set(-1, 1.9, SZ / 2 - 7); cam.lookAt(-9, 1.1, SZ / 2 + 2.4); cam.updateProjectionMatrix(); return; } // ławka rezerwowych gospodarzy
+    else if (r === "lawkaTyl") { cam.fov = 40; cam.position.set(-3, 3.2, SZ / 2 + 8.5); cam.lookAt(-8, 1.2, SZ / 2 + 2.2); cam.updateProjectionMatrix(); return; } // z trybuny: tył wiaty, pas sponsora
     else if (r === "dach") { cam.fov = 50; cam.position.set(-8, 3, -SZ / 2 + 8); cam.lookAt(-14, 22, -SZ / 2 - 12); cam.updateProjectionMatrix(); return; } // spód dachu (kratownica)
     else if (r === "tunel") { cam.fov = 50; cam.position.set(-6, 7, SZ / 2 - 22); cam.lookAt(1, 1.5, SZ / 2 - 2); cam.updateProjectionMatrix(); return; }
     else if (r === "zblizenie") { cam.fov = 16; cam.position.set(0, 24, SZ / 2 + 50); cam.lookAt(18, 0, -SZ / 2); cam.updateProjectionMatrix(); return; }
@@ -85,4 +88,4 @@ function start() {
   const petla = () => { const t = performance.now(); stad.ledy?.aktualizuj((t - t0) / 1000); opSt?.aktualizuj(t / 1000, wyj, (t - t0) / 1000); t0 = t; stad.aktualizuj(t / 1000, 0.3); renderer.render(scena, cam); requestAnimationFrame(petla); };
   try { petla(); } catch (e) { (window as any).__dzAwaria3D = String(e); }
 }
-Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow(), przygotujUefa(), wczytajDaneRynkuUefa(), wczytajDaneLeniwe()]).catch((e) => { (window as any).__dzAwaria3D = String(e); }).then(() => { try { start(); } catch (e) { (window as any).__dzAwaria3D = String((e as Error)?.stack ?? e); } });
+Promise.all([ladujZasobyOtoczenia().catch(() => undefined) /* modele z Blendera jak w grze (maszty, detale) */, wczytajPrzynaleznosc(), wczytajFlagiKibicow(), przygotujUefa(), wczytajDaneRynkuUefa(), wczytajDaneLeniwe()]).catch((e) => { (window as any).__dzAwaria3D = String(e); }).then(() => { try { start(); } catch (e) { (window as any).__dzAwaria3D = String((e as Error)?.stack ?? e); } });
