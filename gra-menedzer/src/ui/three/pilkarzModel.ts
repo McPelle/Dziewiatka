@@ -14,7 +14,8 @@ import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
-import { korekZeSkarpeta, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k"; // 2.1.20: postać 4K — dwa rodzaje korków
+import { korekZeSkarpeta, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k";
+import { nalozMikrostruktureSkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
 import { PAS_NOGI, SZORSTKOSC_SKORY, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
@@ -679,6 +680,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const zr = zrodlo as GLTF & { _mapaSkory?: THREE.Texture | null };
     if (zr._mapaSkory === undefined) { zr._mapaSkory = null; zr.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) { zr._mapaSkory = mm.map; mm.map.anisotropy = 8; } }); } // anizotropia: skóra ostra pod kątem kamery TV (audyt silnika)
     matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); if ("roughness" in matSkory) (matSkory as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
+    if (!lekka) nalozMikrostruktureSkory(matSkory); // 2.1.20 (sesja 5, E2): skóra 4K — pory i mikrorelief (postac4k/skora4k)
     matSkory.userData.skoraPostaci = true; return matSkory; // skoraJednolita: źródło koloru skóry całego ciała
   }
   // korki (korki3d): jeden wariant kołków wg nawierzchni/roli, reszta usuwana z klonu; cholewka z rysunkiem (kolor, akcent, rant)
@@ -709,7 +711,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
     else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? materialTermo(o.termo, lekka, o.termoMarka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? materialRekawic({ kolor: o.rekawiczki, bramkarskie: !!o.rekawiceBr, kroj: o.rekawiceBr ? KOD_KROJU_REKAWIC[krojRekawicOsoby({ id: o.osoba ?? `seed:${o.seed}`, dna: o.dna })] : 0, akcent: o.rekawiceBr?.akcent, dlon: o.rekawiceBr?.dlon, napis: o.rekawiceBr?.napis, marka: o.rekawiceMarka }, lekka) : skora(); // 1.6.3: kształt i detale rękawic (bielizna3d)
-    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.rekawice && !mm.userData.kolnierzButa && !mm.userData.oczy4k && !mm.userData.sznurowki) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
+    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.rekawice && !mm.userData.kolnierzButa && !mm.userData.oczy4k && !mm.userData.sznurowki && !mm.userData.skora4k) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
   });
   for (const z of zbedneKorki) z.parent?.remove(z); // inne warianty kołków — poza klonem (LOD nie może ich pokazać)
   if (o.cywil && !o.rekawiczki) mankietCywila(korzen, o.koszulka, skora() as THREE.MeshStandardMaterial);

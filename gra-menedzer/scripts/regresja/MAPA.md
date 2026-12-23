@@ -86,6 +86,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 5 | Opuszczone getry odsłaniają tę samą skórę co ręce i twarz — jeden odcień skóry na całym ciele. | `parytet-trybow (162)` [łańcuch] |
 | 6 | Masywni zawodnicy trzymają ręce przy boku, nie wchodzą nimi w koszulkę. | `parytet-trybow (162)` [łańcuch]; wizualne — bramka zrzutów |
 | 7 | Korki niskie albo z dzianinowym kołnierzem na kostce (z DNA zawodnika), skarpeta antypoślizgowa wchodzi do buta. | `parytet-trybow (161)` [łańcuch]; wizualne — bramka zrzutów |
+| 10 | Skóra jak prawdziwa: pory i drobny relief naskórka widoczne z bliska (twarz, ręce, nogi). | `parytet-trybow (165)` [łańcuch]; wizualne — bramka zrzutów |
 | 9 | Strój nie przenika ciała w ruchu: strażnik 13 póz × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju). | `parytet-trybow (164)` [łańcuch] |
 | 8 | Korki jak prawdziwe: cholewka zakrywa podbicie aż do języka, sznurówki z kokardką, język, cienka podeszwa z lankami… | `parytet-trybow (163)` [łańcuch]; wizualne — bramka zrzutów |
 

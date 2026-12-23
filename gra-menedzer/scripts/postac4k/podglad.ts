@@ -5,8 +5,9 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { przebudujButy } from "../../src/ui/three/korki3d";
+import { nalozMikrostruktureSkory } from "../../src/ui/three/postac4k/skora4k";
 
-type Osoba = { bezKolnierza?: boolean; morfy?: Record<string, number>; kolory?: Record<string, string>; x?: number; obrot?: number; klip?: string; czas?: number; skora?: string; korki?: string };
+type Osoba = { bezPorow?: boolean; bezKolnierza?: boolean; morfy?: Record<string, number>; kolory?: Record<string, string>; x?: number; obrot?: number; klip?: string; czas?: number; skora?: string; korki?: string };
 type Zlecenie = { skala?: number; bezCieni?: boolean; ujecie: string; osoby: Osoba[]; tlo?: string; w?: number; h?: number; cel?: [number, number, number]; kamera?: [number, number, number]; fov?: number; siatka?: boolean };
 
 const KOLORY: Record<string, string> = { Koszulka: "#c8102e", Spodenki: "#ffffff", Getry: "#c8102e", Skarpety: "#ffffff", Buty: "#151515", KolnierzButa: "#1d1d1d", Sznurowki: "#f0f0f0", Wlosy: "#2b1d12" };
@@ -41,6 +42,7 @@ function postac(o: Osoba): THREE.Object3D {
     if (nm === "Oczy") { const om = new THREE.MeshPhysicalMaterial({ map: stary.map, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 }); m.material = om; return; }
     const mat = new THREE.MeshStandardMaterial({ name: nm, color: skora ? new THREE.Color(o.skora ?? "#f2d2bd") : new THREE.Color(o.kolory?.[nm] ?? KOLORY[nm] ?? "#888"), map: skora ? mapaSkory : null, roughness: skora ? 0.55 : nm === "Buty" ? 0.35 : 0.8, envMapIntensity: 0.7, side: THREE.FrontSide });
     m.material = mat;
+    if (skora && !o.bezPorow) nalozMikrostruktureSkory(mat); // jak w grze (pilkarzModel.skora)
     if (m.morphTargetDictionary && o.morfy) for (const [k, v] of Object.entries(o.morfy)) { const i = m.morphTargetDictionary[k]; if (i != null) m.morphTargetInfluences![i] = v; }
   });
   if (o.klip) {

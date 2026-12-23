@@ -100,3 +100,15 @@ szpary przy brzegach (rękaw, dół koszulki, nogawka, getr, skarpeta) — **0**
 lub spodenek) — bez korekty do 39,5 mm (dłonie w spodenkach w pozie „stoi”), po wprowadzeniu `ODWIEDZENIE_4K = 0,1 rad`:
 2082 wierzch. / 65 pomiarów, najgłębiej 29,1 mm (sprint, zamach ręki przy biodrze) — próg regresji ≤ 30 mm, **docelowo 0**:
 potrzebna korekta IK dłoni/przedramion względem bioder w Mecz3D (sesja 4) — zgłoszone. LOD: jedyny poziom siatki LOD0 (LOD1–3 = E6).
+
+## Etap E2 — skóra 4K, krok 1: mikrostruktura (23.12)
+`src/ui/three/postac4k/skora4k.ts`: deterministyczna (bez plików, offline) kafelkowana mapa normalnych i szorstkości 1024² ×16
+na atlasie UV skóry (≈ 16 tys. px na szerokość ciała): pory 0,1–0,4 mm (gęstość ~ kilkaset/cm²), relief naskórka (siatka bruzd),
+szum naskórka; szorstkość wyższa w porach i bruzdach. Nałożona na jeden materiał skóry (twarz, szyja, ręce, nogi) w pełnym
+profilu; słaby profil — bez map (automatyczne obniżenie). Wzór: proporcje z dermatologii, bez zdjęć/skanów osób.
+K5 (pory/mikrostruktura w zbliżeniu, brak „plastiku”) — spełnione na zbliżeniach; K6/K7 (zakres jasności, światło 2:1) — do
+sprawdzenia w scenie gry ze światłem sesji 3. Dalej w E2: podpowierzchniowe rozpraszanie (ciepła poświata w cieniu), pot/połysk wg
+wysiłku i pogody, maska bez porów na ustach i powiekach, albedo 4K (piegi, naczynka, zmiany wg wieku).
+**Zrzuty:** `e2_skora_{twarz,blisko}_{przed,po}.jpg`, `e2_skora_ciemna_po.jpg`, `e2_skora_ramie_po.jpg` (podgląd bez shadera twarzy
+gry — oczy/włosy w podglądzie uproszczone). **Znalezione u siebie:** wzór dzianiny koszulki na przodzie rozciągnięty/poszarpany
+(UV powłoki koszulki z atlasu ciała) — do poprawy (dopasowanie stroju, sesja 5).
