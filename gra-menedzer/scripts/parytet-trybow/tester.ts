@@ -5509,6 +5509,11 @@ async function sekcja188Api3D() {
       const progi = zz.map((z) => TR.progAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` })), rundy = zz.map((z) => TR.rundyAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` }));
       ok(TR.progAgenta(w, bez) === TH.progZawodnika(w) && TR.rundyAgenta(w, bez) === TH.rundyZawodnika(w) && progi.every((p) => Math.abs(p - TH.progZawodnika(w)) <= 0.0300001) && new Set(progi.map((p) => p.toFixed(3))).size > 20 && new Set(rundy).size >= 2,
         "charakter agenta (DNA) w negocjacjach: próg ±0,03 i cierpliwość ±1 runda od bazy poziomu trudności; bez agenta — baza"); }
+    { const PM = await import("../../src/engine/generatorRozmow/przemowy"), TZo = await import("../../src/engine/taktykaZespolu/odprawa"); const w = klonS6(ms0) as any; w.taktyka.sklad = [];
+      const ryw2 = w.ligi.find((l: any) => l.kluby.includes(w.mojKlub)).kluby.find((k: string) => k !== w.mojKlub); const o = TZo.odprawaPrzedmeczowa(w, { klubId: ryw2, uSiebie: true, puchar: false })!;
+      const txt = Array.from({ length: 6 }, (_, i) => PM.przemowaTrenera(w, { rodzaj: "przed", typ: "taktyka", rywalId: ryw2, uSiebie: true, ziarno: `t${i}` })).join(" ");
+      const znak = [o.gwiazda?.nazwisko, o.slabe[0]?.slice(1, 25)].filter(Boolean) as string[];
+      ok(Math.abs(o.silaWzgl) < 30 && znak.length > 0 && znak.some((t) => txt.includes(t)), `przemowa przed meczem zgodna z odprawą (groźny zawodnik / słaba strona rywala); odprawa przy pustym składzie: różnica sił ${o.silaWzgl.toFixed(1)} pkt`); }
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
