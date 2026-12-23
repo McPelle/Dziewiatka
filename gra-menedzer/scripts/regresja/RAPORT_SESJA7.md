@@ -348,3 +348,8 @@ Stan: dźwięk jest proceduralny (`src/ui/dzwiek`, bez plików, deterministyczny
 - Źródło: szyna `zdarzenia3d` w `ubiorStadionuMeczu`: faul → wślizg i upadek, obrona → odcisk bramkarza, mocny strzał i wybicie → darń przy nodze zakrocznej. Ślady zostają do końca meczu.
 - Koszt: po zdarzeniu wysyłka ~0,39 MB tekstury (rzadko), w klatce 1 próbka tekstury w shaderze murawy.
 - Zrzut było/jest (pole karne, ślady namalowane w drzewie próbnym): `zrzuty_sesja7/slady_na_murawie.jpg`.
+
+## Punkt 45: tłum reaguje na akcję (nowa scena)
+Nowa scena wołała `stad.aktualizuj(czas, 0,3)`, czyli stałą emocję, bez „och”, gwizdów i dopingu. `three/reakcjeTrybun3d.ts` słucha szyny `zdarzenia3d` i liczy to, co stara scena liczyła sama: gol (kibice strzelców skaczą, drugi sektor milknie), obrona, słupek i strzał obok („och”, trybuna się podrywa), faul na gospodarzu (gwizdy), napięcie akcji w ostatnich 30 m (wstaje strona atakująca), doping falujący co ~45 s (mocniejszy po golu). Ruch liczy istniejący shader kibiców. `ubiorStadionuMeczu.klatka` podaje wynik do `stad.aktualizuj` po wywołaniu sceny.
+- Symulacja (zdarzenia → wartości): spoczynek emD 0,15 / doping 0,37; strzał gospodarzy emD 0,55; gol +0,5 s emD 0,99 / doping 0,94; gol +10 s emD 0,22; obrona: och 0,93; faul na gospodarzu: gwizdy 1,0; po 6 s powrót do spoczynku.
+- Hak dla sesji 4: stałe `stad.aktualizuj(…, 0,3)` w scenie może zostać (nadpisuje je ubiór), ale lepiej je usunąć, żeby nie liczyć dwa razy. Koszt: kilka działań na klatkę.

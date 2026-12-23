@@ -36,6 +36,7 @@ import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
 import { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 import { malujSladMurawy } from "./zasoby/murawa";
 import { sluchajZdarzen3D } from "./zdarzenia3d";
+import { reakcjeTrybun } from "./reakcjeTrybun3d";
 import { zbudujOpady, type Opady } from "./pogodaSwiatlo/opady";
 
 type Oprawa = ReturnType<typeof oprawaRozgrywek>;
@@ -127,6 +128,8 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
           else if (z.typ === "odcinek" && z.zd === "obrona") slad(z.x, z.z, "bramkarz", Math.PI / 2);
           else if (z.typ === "kopniecie" && ((z.rodzaj === "strzal" && z.sila > 0.7) || z.rodzaj === "wybicie")) slad(z.x - 0.25, z.z + 0.2, "darn");
         } catch { /* bez śladu */ } }); }
+      // pkt 45: tłum reaguje na akcję (gol, „och”, gwizdy, napięcie akcji, doping) — wartości dla stad.aktualizuj co klatkę
+      const tlumR = reakcjeTrybun({ dlugosc: DL });
       const _kamD: [number, number, number] = [0, 0, 0], _celD: [number, number, number] = [0, 0, 0]; let nrD = 0;
       const _kier = new THREE.Vector3(), _cel = new THREE.Vector3();
       const krokOpadow = (czas: number) => { if (!kamOp) return;
@@ -144,6 +147,7 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
         ustawJakosc: (j, l) => { opSt?.ustawJakosc(j, l); opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4); const rb = opady?.grupa.getObjectByName("rozbryzgiStudia"); if (rb) rb.visible = j >= 2; sezon?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.6 : 0.35); para?.ustawGestosc(j >= 1 ? 1 : 0.5); },
         klatka: (czas, wyjscie, dt, mm, golTab) => {
           opSt?.aktualizuj(czas, wyjscie, dt); krokOpadow(czas);
+          { const tr = tlumR.klatka(czas); stad.aktualizuj(czas, tr.emocje, tr.rk); } // po stad.aktualizuj sceny — reakcje zastępują stałą 0,3
           // LED ligi w doliczonym czasie — raz na połowę, gdy plan oprawy tak mówi (engine/oprawaStadionu)
           if (opSt?.plan.ledDoliczonyLigi && oprR && ledDolPol !== mm.polowa && ((mm.polowa === 1 && mm.min >= 45) || (mm.polowa === 2 && mm.min >= 90))) { ledDolPol = mm.polowa; stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka, 50); }
           if (!stad.tablica) return;
