@@ -8,6 +8,7 @@ import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-na
 import type { StanGry } from "../../engine/types";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { zmienTaktyke } from "../../engine/meczNaZywo";
+import { statystykiNaZywo, wierszeStatystyk } from "../../engine/statystykiMeczu"; // P44
 import { FORMACJE, przydzielSloty } from "../../engine/mecz";
 import { SLOT, siatkaFormacji } from "../../engine/taktyka";
 import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "../Boisko";
@@ -80,8 +81,7 @@ export function MenuPauzy({ s, m, decyduje, onWznow, odswiez }: { s: StanGry; m:
   const moj = m.moja === "gosc" ? m.gosc : m.dom;
   const [wybrana, setWybrana] = useState(moj.formacja);
   const [, setV] = useState(0); const odsw = () => setV((x) => x + 1);
-  const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId], st_ = m.staty;
-  const pos = st_.posD + st_.posN > 0 ? Math.round((st_.posD / (st_.posD + st_.posN)) * 100) : 50;
+  const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   const z = (id: string) => s.zawodnicy[id];
   // rozstawienie wg slotów formacji (wspólne API: taktyka.ts siatkaFormacji + mecz.ts przydzielSloty — jak ekran „Ustaw skład”)
   // szerokość boiska z wymiarów okna: miejsce między „PAUZA” (u góry) a paskiem zakładek (u dołu) — ok. 150 px
@@ -98,12 +98,7 @@ export function MenuPauzy({ s, m, decyduje, onWznow, odswiez }: { s: StanGry; m:
 
   const tresc = zakl === "staty" ? (
     <View style={{ paddingHorizontal: 16, width: "100%", maxWidth: poziomo ? 760 : 620, alignSelf: "center" }}>
-      <Pasek et="OCZEKIWANE BRAMKI (xG)" l={st_.xg[0].toFixed(2).replace(".", ",")} p={st_.xg[1].toFixed(2).replace(".", ",")} wl={st_.xg[0]} wp={st_.xg[1]} />
-      <Pasek et="STRZAŁY (NA BRAMKĘ)" l={`${st_.strz[0]} (${st_.celne[0]})`} p={`${st_.strz[1]} (${st_.celne[1]})`} wl={st_.strz[0]} wp={st_.strz[1]} />
-      <Pasek et="POSIADANIE %" l={`${pos}`} p={`${100 - pos}`} wl={pos} wp={100 - pos} />
-      <Pasek et="RZUTY ROŻNE" l={`${st_.rozne[0]}`} p={`${st_.rozne[1]}`} wl={st_.rozne[0]} wp={st_.rozne[1]} />
-      <Pasek et="FAULE" l={`${st_.faule[0]}`} p={`${st_.faule[1]}`} wl={st_.faule[0]} wp={st_.faule[1]} />
-      <Pasek et="SPALONE" l={`${st_.spalone[0]}`} p={`${st_.spalone[1]}`} wl={st_.spalone[0]} wp={st_.spalone[1]} />
+      {wierszeStatystyk(statystykiNaZywo(m)).map((w) => <Pasek key={w.klucz} et={w.et.toUpperCase().replace("(XG)", "(xG)")} l={w.a} p={w.b} wl={w.wa} wp={w.wb} />) /* P44: wspólne pełne statystyki (engine/statystykiMeczu) */}
     </View>
   ) : zakl === "sklad" ? (
     <View style={{ flex: 1, alignItems: "center", padding: 8 }}>

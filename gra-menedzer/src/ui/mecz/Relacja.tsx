@@ -22,6 +22,8 @@ import { KOL, PROM } from "../ds/tokeny";
 import { Pressable } from "react-native";
 import { useState } from "react";
 import { RozbicieNoty } from "./RozbicieNoty"; // P46: plusy i minusy noty
+import { StatystykiMeczu } from "./StatystykiMeczu"; // P44
+import { statystykiWyniku } from "../../engine/statystykiMeczu";
 import { rozbicieZWyniku } from "../../engine/rozbicieNoty";
 import { kaskada } from "../ds/ruch";
 
@@ -117,24 +119,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
           {(() => { let t: string | undefined; try { t = kartaObserwatora(s, w); } catch { t = undefined; } return t ? <Text style={[st.maly, { textAlign: "center", color: K.szary, marginTop: 2 }]}>{t}</Text> : null; })() /* studio sędziów: historia ocen obserwatora */}
         </View>
       )}
-      {w.staty && (
-        <View style={{ marginTop: 6 }}>
-          <TytulSekcji wKarcie tytul="Statystyki meczu" />
-          {([
-            ["Posiadanie", `${w.staty.pos[0]}%`, `${w.staty.pos[1]}%`],
-            ...(w.staty.xg ? [["xG (oczek. gole)", dec(w.staty.xg[0], 1), dec(w.staty.xg[1], 1)] as const] : []),
-            ["Strzały", w.staty.strz[0], w.staty.strz[1]],
-            ["Celne", w.staty.celne[0], w.staty.celne[1]],
-            ...(w.staty.obronione ? [["Obrony bramkarza", w.staty.obronione[0], w.staty.obronione[1]] as const] : []),
-            ...(w.staty.slupki && (w.staty.slupki[0] || w.staty.slupki[1]) ? [["Słupki/poprzeczki", w.staty.slupki[0], w.staty.slupki[1]] as const] : []),
-            ["Rożne", w.staty.rozne[0], w.staty.rozne[1]],
-            ...(w.staty.spalone ? [["Spalone", w.staty.spalone[0], w.staty.spalone[1]] as const] : []),
-            ...(w.staty.faule ? [["Faule", w.staty.faule[0], w.staty.faule[1]] as const] : []),
-          ] as const).map(([et, a, b], i) => (
-            <PasekStatystyki key={i} et={et} a={a} b={b} />
-          ))}
-        </View>
-      )}
+      {(() => { const sm = statystykiWyniku(w); return sm ? <View style={{ marginTop: 6 }}><TytulSekcji wKarcie tytul="Statystyki meczu" /><StatystykiMeczu st={sm} /></View> : null; })() /* P44: wspólne pełne statystyki (engine/statystykiMeczu) */}
       <OcenyMeczu s={s} w={w} />
       <AnalizaPoMeczu s={s} a={analizaDlaWyniku(s, w)} /* realizm meczu: heatmapy, xG, skróty (mecze obejrzane na żywo) */ />
     </View>
@@ -142,24 +127,6 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
 }
 
 /** Statystyka meczu jak w grach konsolowych: wartości po bokach, etykieta pośrodku, pod spodem dwustronny pasek proporcji. */
-function PasekStatystyki({ et, a, b }: { et: string; a: string | number; b: string | number }) {
-  const na = parseFloat(String(a).replace(",", ".")) || 0, nb = parseFloat(String(b).replace(",", ".")) || 0;
-  const suma = na + nb; const pa = suma > 0 ? (na / suma) * 100 : 50;
-  return (
-    <View style={{ paddingVertical: 4 }}>
-      <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-        <Text style={[st.tekst, { width: 44, fontWeight: "800", color: na > nb ? K.tekst : K.szary }]}>{a}</Text>
-        <Text style={[st.maly, { flex: 1, textAlign: "center", fontSize: 12.5 }]} numberOfLines={1}>{et}</Text>
-        <Text style={[st.tekst, { width: 44, textAlign: "right", fontWeight: "800", color: nb > na ? K.tekst : K.szary }]}>{b}</Text>
-      </View>
-      <View style={{ flexDirection: "row", height: 5, marginTop: 3, gap: 3 }}>
-        <View style={{ flex: 1, alignItems: "flex-end", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${pa}%`, height: 5, backgroundColor: na >= nb ? M.akcent : "#8a9bb0", borderRadius: 3 }} /></View>
-        <View style={{ flex: 1, backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${100 - pa}%`, height: 5, backgroundColor: nb >= na ? K.niebieski : "#8a9bb0", borderRadius: 3 }} /></View>
-      </View>
-    </View>
-  );
-}
-
 /** Oceny Twoich zawodników z ostatniego meczu (1–10) + zawodnik meczu. */
 function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
   const [otwarty, setOtwarty] = useState<string | null>(null); // P46: rozbicie noty po dotknięciu wiersza

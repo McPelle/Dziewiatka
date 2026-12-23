@@ -67,6 +67,8 @@ export interface MeczZawodnika {
   nota: number | null;         // 1–10 (null = nie zagrał)
   opisNoty?: string;
   /** 2.0.3: mecz rozegrany „z oczu zawodnika” — podsumowanie decyzji (rozliczonych przez silnik meczu na żywo) */
+  /** P44 (2.1.22): pełne statystyki meczu obu drużyn [gospodarz, gość] — z silnika (symulacja i mecz na żywo) */
+  staty?: import("../statystykiMeczu").StatyMeczu;
   zOczu?: { decyzje: number; udane: number; auto: number; lista: { min: string; rodzaj: string; szansa: number; sukces: boolean; efekt: string }[] };
 }
 

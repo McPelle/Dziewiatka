@@ -2,6 +2,7 @@
 // puchary, mecze klubu zawodnika symulowane silnikiem meczu), plus warstwa zawodnika: zajęcia 1:1, decyzja trenera, rejestr
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
 import { poMeczuJuniorow } from "../zywySwiat";
+import { statystykiNaZywo, statystykiWyniku } from "../statystykiMeczu"; // P44
 import { PREFIKS_KRONIKI } from "../kronikaSwiata";
 import { meczeKadryZawodnika, usunKadreNaZywo } from "../generatorReprezentacji/naZywo"; // łatka 1.13: mecze kadry w dzienniku meczów
 import type { StanGry, Wiadomosc, Zawodnik, Zdarzenie } from "../types";
@@ -91,7 +92,7 @@ const wynikMeczu = (s: StanGry, w: { dom: string; gosc: string; gd: number; gg: 
   return { dom, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "rywal", wynik: `${my}:${oni}`, rezultat, ...(k ? { karne: `k. ${dom ? k[0] : k[1]}:${dom ? k[1] : k[0]}` } : {}) };
 };
 
-type W = { dom: string; gosc: string; gd: number; gg: number; zdarzenia?: Zdarzenie[]; oceny?: { id: string; ocena: number }[] };
+type W = { dom: string; gosc: string; gd: number; gg: number; zdarzenia?: Zdarzenie[]; oceny?: { id: string; ocena: number }[]; staty?: import("../types").Wynik["staty"] };
 
 /** Udział zawodnika w jednym meczu z protokołu zdarzeń (zmiany, gole, kartki) — gdy jednego dnia były dwa mecze
  *  (runda pucharu podokręgowego rozegrana w ramach kolejki ligowej), liczniki sezonu dają tylko sumę. */
@@ -141,7 +142,8 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
     const rola: MeczZawodnika["rola"] = zagral ? (xi ? "XI" : "zLawki") : lawka0 ? "lawka" : niedostepny ? "niedostepny" : "pozaKadra";
     const oc = w.oceny?.find((o) => o.id === z.id)?.ocena ?? z.ocenaMeczu ?? 6;
     const nota = zagral ? Math.max(1, Math.min(10, Math.round(oc * 10) / 10)) : null;
-    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
+    const sm = statystykiWyniku(w); // P44: pełne statystyki meczu drużyny (te same co w relacji menedżera)
+    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), ...(sm ? { staty: sm } : {}), rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
   };
   if (lista.length === 1) {
     const { w, rozgrywki } = lista[0];
@@ -442,7 +444,7 @@ export function zapiszMeczNaZywoZawodnika(s: StanGry, m: MeczLive, rozgrywki: st
     dom, rywal: s.kluby[dom ? m.gosc.klubId : m.dom.klubId]?.nazwa ?? "rywal", wynik: `${my}:${oni}`, rezultat: my > oni ? "W" : my < oni ? "P" : "R",
     rola: zagral ? (ja.start.includes(z.id) ? "XI" : "zLawki") : ja.lawka.includes(z.id) ? "lawka" : z.kontuzja > 0 ? "niedostepny" : "pozaKadra", minuty,
     gole: m.gole.filter((g) => g.strzelec === z.id && g.typ !== "samoboj").length, asysty: m.gole.filter((g) => g.asysta === z.id).length,
-    kartki: m.kartki.filter((k) => k.id === z.id).length, nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
+    kartki: m.kartki.filter((k) => k.id === z.id).length, nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}), staty: statystykiNaZywo(m) /* P44 */ };
   zapiszMecz(s, mecz); poMeczu(s, z, mecz); wpisMeczuDoDziennika(s, mecz); wpisUrazu(s, mojZawodnik(s));
   return mecz;
 }

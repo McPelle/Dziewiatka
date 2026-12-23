@@ -7,14 +7,14 @@
 // Jedna funkcja dla kariery menedżera i zawodnika (tryb nie jest sprawdzany).
 import type { StanGry, Zawodnik } from "./types";
 import { ETYKIETA_ATRYB, SKILL } from "./atrybuty";
-import { statySezonu } from "./statystykiLigowe/odczyt";
+import { kartkiRazem, na90, statySezonu } from "./statystykiLigowe/odczyt";
 import { LZ } from "./statystykiLigowe/typy";
 import { wartosc } from "./swiat";
 import { przyNowejGrze } from "./resetModulow";
 
 export const MAKS_POROWNANIA = 3;
 /** Minimum minut, od którego liczymy statystyki na 90 minut (mniej — próbka za mała, „—”). */
-export const MIN_MINUT_NA_90 = 90;
+export { MIN_MINUT_NA_90 } from "./statystykiLigowe/odczyt"; // P49: jedno źródło progu
 
 export type Wiedza = "pelna" | "raport" | "brak";
 export interface KolumnaPorownania {
@@ -41,13 +41,13 @@ export function kolumnaPorownania(s: StanGry, z: Zawodnik): KolumnaPorownania {
   const atrybuty: Record<string, number | null> = {};
   for (const k of [...SKILL, "prz" as const]) atrybuty[k] = profil ? Math.round((z.atrybuty?.[k] ?? 0) * 10) / 10 : null;
   const st = statySezonu(s, z).razem; const min = st[LZ.min];
-  const na90 = (x: number) => (min >= MIN_MINUT_NA_90 ? r2((x / min) * 90) : null);
+  const n90 = (x: number) => na90(x, min); // P49: wspólny wskaźnik (statystykiLigowe/odczyt)
   return {
     id: z.id, nazwa: `${z.imie} ${z.nazwisko}`.trim(), klub: z.klubId ? s.kluby[z.klubId]?.nazwa ?? "—" : "bez klubu", wiek: z.wiek, poz: z.pozS ?? z.poz, wiedza: w,
     ovr: w === "pelna" ? [Math.floor(z.umiej), Math.floor(z.umiej)] : r ? [r.ovrMin, r.ovrMax] : null,
     potencjal: w === "pelna" ? null : r ? [r.potMin, r.potMax] : null, // potencjał własnego zawodnika — jak w karcie (osobny opis), tu bez liczby
     atrybuty, mecze: st[LZ.mecze], minuty: min,
-    gole90: na90(st[LZ.gole]), asysty90: na90(st[LZ.asysty]), kartki90: na90(st[LZ.zolte] + st[LZ.czerwone]),
+    gole90: n90(st[LZ.gole]), asysty90: n90(st[LZ.asysty]), kartki90: n90(kartkiRazem(st)),
     srOcena: st[LZ.ileOcen] > 0 ? Math.round(st[LZ.sumaOcen] / st[LZ.ileOcen]) / 10 : null,
     kontraktDo: z.klubId ? z.kontraktDo ?? null : null,
     pensja: w === "pelna" ? z.pensja : r ? r.pensja : null, pensjaSzacunek: w !== "pelna",

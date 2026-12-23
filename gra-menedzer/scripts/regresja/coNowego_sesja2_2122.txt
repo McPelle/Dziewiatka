@@ -11,3 +11,4 @@ Mecz na żywo: przycisk ☰ otwiera menu pauzy — statystyki meczu, skład z no
 Płynniejsza gra na słabszych telefonach: rysowanie strojów, portretów i obrazów 3D odbywa się w wolnych chwilach, po jednym naraz, a na słabych urządzeniach tylko dla tego, co widać na ekranie.
 Przed wejściem do kariery i przed meczem krótki ekran wczytywania (najwyżej 1 s) przygotowuje portrety i scenę 3D; w menu pauzy scena meczu stoi, więc telefon nie zwalnia.
 Mecz na żywo zapisuje się także w środku akcji i przy schowaniu karty — po powrocie gra toczy się dalej od tego samego momentu.
+Pełne statystyki meczu obu drużyn (strzały celne i niecelne, obrony, rożne, spalone, faule, kartki) — te same w menu pauzy, relacji i raporcie meczu zawodnika; w profilu i raporcie skauta wskaźniki na 90 minut (gole, asysty, kartki, czyste konta).
