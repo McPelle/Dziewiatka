@@ -25,6 +25,8 @@ Budżet: łącznie ≤ 3 MB (obecnie ok. 1,05 MB) — `generuj.py` wypisuje rozm
 | `reklamy.py` | `reklamyDane.ts` (~345 KB) | atlas 4×20 tablic 512×64 dla wszystkich `SPONSORZY_NAZWY` z `src/engine/sezon.ts` (nazwy czytane automatycznie): paleta, układ, oryginalny znak branży, krój, hasło |
 | `flagi.py` | `flagiDane.ts` (~147 KB) | maski do barwienia barwami klubu: flagi na drzewcach (4 wzory × 4 klatki łopotania) i flagi na płot (8 wzorów) |
 
+| `niebaHdri.py` | `niebaHdriDane.ts` (~683 KB, ładowany leniwie) | niebo HDRI Poly Haven (CC0, `LICENCJE/MAPA.md`): dzień, pochmurno, zmierzch, noc — 256×128 RGBE, znormalizowane; jedyny generator, który POBIERA (oficjalne API, MD5, ≥1,1 s między zapytaniami; `ZRODLA_HDRI=katalog` — z pobranych plików) |
+
 `wspolne.py` — szum kafelkowalny (synteza widmowa FFT), rozmycie z zawijaniem, mapy normalnych (konwencja OpenGL / three.js),
 kodowanie WebP, zapis modułów TS, podglądy.
 

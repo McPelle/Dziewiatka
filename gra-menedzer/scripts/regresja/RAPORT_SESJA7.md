@@ -270,3 +270,10 @@ Nie znalazłem źródła, które pokazywałoby, czy i gdzie polskie stadiony maj
 - Koszt map_fragment (statycznie): pełny ma 8 fbm (po 3 szumy) + 8 szumów i 9 próbek tekstury (z mapą normalnych), tani 13 szumów i 3 próbki (jedna tylko na łysinach).
 - Wygląd (W1, ta sama klatka, dzień/noc): pełna pasy 9,3% / 9,7%, L 0,52 / 0,48; tania pasy 8,5% / 10,4%, L 0,51 / 0,48, nasycenie 0,73 / 0,63 (pełna 0,72 / 0,65). Zrzut: `zrzuty_sesja7/murawa_tania_vs_pelna_W1.jpg`.
 - Wydajność: emulator (SwiftShader, rAF 250 ms) nie odróżnia nawet „murawa wyłączona” od „włączona”, więc zysku w klatkach nie da się tu zmierzyć. Mierzyć na urządzeniu (`?fps=1`).
+
+## Punkt 6 (Poly Haven, CC0): niebo HDRI zamiast pokoju studyjnego w odbiciach — cz. 1
+Dotąd mapa otoczenia sceny meczu (odbicia i światło otoczenia PBR strojów, piłki, band) pochodziła z `RoomEnvironment`, czyli pokoju studyjnego z białymi panelami, choć stadion jest pod gołym niebem. Teraz źródłem jest prawdziwe niebo HDRI Poly Haven (CC0): dzień, pochmurno, zmierzch i noc, wybierane przez `nieboDlaMeczu(noc, wieczor, pogoda)` w `zasoby/niebaHdri.ts`. Ładowanie jest leniwe i asynchroniczne (683 KB), mapa PMREM jest pamiętana per renderer, a do czasu jej wczytania zostaje dotychczasowa.
+- Niebo jest znormalizowane w generatorze; `SILA_HDRI = 1,4` daje tę samą jasność murawy co dotąd. W1: dzień L 0,52 / nas. 0,72 / pasy 8,9% (było 0,51 / 0,72 / 9,1%), noc 0,46 / 0,66 / 10,0% (było 0,47 / 0,65 / 10,1%).
+- A/B na nieruchomym zbliżeniu (`zrzuty_sesja7/odbicia_hdri_vs_room_zblizenie.jpg`): w dzień stroje i skóra są cieniowane światłem nieba z góry (bryła zamiast płaskiej barwy), w nocy bez różnicy. Murawa, trybuny i bandy bez zmian.
+- Słaby szczebel: bez zmian. Mapa otoczenia działa tylko przy `reg.jakosc.bloom` (szczeble ≥ średnia).
+- Tekstury murawy, betonu i metalu z Poly Haven: przegląd katalogu (877 tekstur) nie daje koszonej murawy boiska, są tylko łąki, ścieżki i błoto. Darń zostaje z naszego generatora 4K. Do sprawdzenia w części 2: beton (trybuny) i metal (konstrukcje).
