@@ -269,6 +269,8 @@ Gra 11-osobowa bez zmian: domyślna geometria to `GEO_11`; parytet 190–196 zie
   wydań (23.12; jedyny trafiony plik digitalhub to regulamin turnieju Beach Soccer World Cup 2021). Kopie federacji AIFF:
   the-aiff.com/media/uploads/2024/11/Beach-Soccer-Laws-of-the-Game-2024-25.pdf,
   the-aiff.com/media/uploads/2025/09/Futsal-Laws-of-the-Game-2025-2026_EN.pdf (tekst sprawdzony pdftotext).
+- **Zawodnicy spoza `s.zawodnicy` (G6-69):** w hali zawodnicy pochodzą z protokołu futsalPlaza. Bramkarza AI rozpoznaje z flagi
+  migawki `bramkarz` (rdzeń: `z.c.bramkarz`), a umiejętności bez danych przyjmują wartość 40 (model.ts `A`). Test: sekcja 199.
 - **Bramkarz sterowany przez gracza (G6-58):** gra 5 na 4 tylko wtedy, gdy gracz sam wyjdzie bramkarzem na połowę rywala. Dopóki stoi
   w bramce, drużyna gra zwykłym systemem (**MODEL**). Test: sekcja 199.
 

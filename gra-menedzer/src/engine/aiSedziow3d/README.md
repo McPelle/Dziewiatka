@@ -204,3 +204,10 @@ Intencja niesie dla nich klip zastępczy (lista dla studia ruchu sesji 4).
 **Laboratorium:**
 - próba na odgrywaczu to 4 mecze (34 s na mecz) — do powtórzenia na 200 meczach razem z laboratorium sesji 4;
 - przyspieszenie sędziego powyżej 26 m i przyrost 0,4 m/s na metr dobrano na odgrywaczu (MODEL).
+
+## Sędziowie hali dla rdzenia bez MeczLive (G6-69)
+
+`aiSedziowHaliDlaRdzenia(dyscyplina, { obsada, stronaStolika })` buduje zespół z obsady meczu (`futsalPlaza/sedziowie.obsadaFP`:
+trzeci sędzia i mierzący czas, gdy są) i zwraca funkcję migawka → intencje (`decyzjeHali`). Bez obsady na boisku jest dwóch
+sędziów. Źródła: Przepisy Gry w Futsal FIFA 2025/26 i Piłki Nożnej Plażowej FIFA 2024/25, Przepis 5 („The Referees”, s. 43)
+i 6 („The Other Match Officials”, s. 50). Test: sekcja 199.

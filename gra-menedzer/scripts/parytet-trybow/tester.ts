@@ -5713,6 +5713,11 @@ async function sekcja199SedziowieSygnaly() {
     const g0 = SD.decyzjeHali(hala("futsal", 8, 3), zf as never);
     ok(C(g0, "S2").ruch.cel[1] === W2f + 1 && C(g0, "S").ruch.cel[1] === -(W2f + 1) && C(g0, "S").ruch.patrz[1] === 0 && C(g0, "CZ").ruch.v === 0,
       "futsal w grze: sędzia i drugi sędzia na przeciwnych liniach bocznych, poza boiskiem, przodem do boiska (przekątna); mierzący czas przy stoliku");
+    // G6-69 (prośba sesji 4): sędziowie hali dla rdzenia bez MeczLive — zespół z obsady (obsadaFP); te same intencje co decyzjeHali
+    { const f = SD.aiSedziowHaliDlaRdzenia("futsal", { obsada: { trzeci: "x", czas: "y" } }), f2 = SD.aiSedziowHaliDlaRdzenia("plaza");
+      const mg = hala("futsal", 8, 3), mp = hala("plaza", 8, 3);
+      ok(JSON.stringify(f(mg)) === JSON.stringify(SD.decyzjeHali(mg, zf as never)) && JSON.stringify(f2(mp)) === JSON.stringify(SD.decyzjeHali(mp, { ...zp, trzeci: false, czasowy: false } as never)) && C(f(mg), "S") && C(f(mg), "S2"),
+        "sędziowie hali dla rdzenia z obsady meczu (bez MeczLive): futsal i plaża — Przepisy 5–6 FIFA (futsal 2025/26, plaża 2024/25)"); }
     const roz = SD.decyzjeHali(hala("futsal", L2f, W2f, { przepis: { rodzaj: "rozny", sd: 0, miejsce: [L2f, W2f] } }), zf as never);
     const rozP = SD.decyzjeHali(hala("plaza", 18, 13.5, { przepis: { rodzaj: "rozny", sd: 0, miejsce: [18, 13.5] } }), zp as never);
     ok(blisko(C(roz, "S2").ruch.cel, [L2f - 5, W2f + 1]) && blisko(C(roz, "S").ruch.cel, [L2f, -(W2f + 1)]) && blisko(C(rozP, "S2").ruch.cel, [18 - 7, 14.5]),
@@ -5773,6 +5778,12 @@ async function sekcja199SedziowieSygnaly() {
       const gkW = AI.decyzjeTicku(st, strata as never).find((q) => q.id === pa[0])!;
       ok(cele.every((q) => k0 * q.ruch.cel[0] > 0) && k0 * o.find((q) => q.id === pa[0])!.ruch.cel[0] >= 1 && gkW.ruch.v > 6 && k0 * gkW.ruch.cel[0] < -15,
         "lotny bramkarz (5 na 4): cała piątka na połowie rywala, bramkarz na szczycie „U” poza własną połową (Przepis 12: 4 s / ponowne dotknięcie); po stracie bramkarz sprintem do bramki");
+      // G6-69: zawodnicy hali spoza s.zawodnicy (protokół futsalPlaza) — bramkarz z flagi migawki, intencje jak dla znanych
+      { const mapa = new Map<string, string>(); b0.druzyny.forEach((d, i) => d.zawodnicy.forEach((z, k) => mapa.set(z.id, `fp|${i}|${k}`)));
+        const q = { ...b0, lotnyBramkarz: undefined, pilka: { ...b0.pilka, wlasciciel: b0.pilka.wlasciciel ? mapa.get(b0.pilka.wlasciciel) : undefined }, druzyny: b0.druzyny.map((d) => ({ ...d, zawodnicy: d.zawodnicy.map((z) => ({ ...z, id: mapa.get(z.id)!, bramkarz: st.zawodnicy[z.id]?.poz === "BR" })) })) };
+        const o = AI.decyzjeTicku(st, q as never), brI = o.filter((x) => /\|0$/.test(x.id));
+        ok(o.length === 10 && brI.length === 2 && brI.every((x) => x.zadanie === "bramka" || x.zadanie === "pozycja") && o.every((x) => Number.isFinite(x.ruch.cel[0]) && Number.isFinite(x.ruch.v)),
+          "AI 5 na 5 dla zawodników spoza s.zawodnicy (protokół hali): bramkarz z flagi migawki, 10 skończonych intencji (G6-69)"); }
       // G6-58: bramkarz gracza w bramce — drużyna gra zwykłym systemem (jak bez 5 na 4); wyszedł na połowę rywala — gra 5 na 4
       const L2f = SD.BOISKO_HALI.futsal.dl / 2, ster = (p: [number, number], lot: boolean) => { const q = { ...b0, druzyny: b0.druzyny.map((d, i) => i === 0 ? { ...d, zawodnicy: d.zawodnicy.map((z) => z.id === pa[0] ? { ...z, p, sterowany: true } : z) } : d) } as Record<string, unknown>; if (!lot) delete q.lotnyBramkarz;
         return JSON.stringify(AI.decyzjeTicku(st, q as never).filter((q2) => nasi.has(q2.id) && q2.id !== pa[0]).map((q2) => q2.ruch.cel)); };

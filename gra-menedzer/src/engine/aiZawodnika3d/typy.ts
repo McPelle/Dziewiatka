@@ -9,6 +9,7 @@ export interface ZawodnikMigawki {
   id: string; p: V2; v: V2;
   /** kondycja 0–100 (ten sam stan co silnik meczu) */ kondycja: number;
   /** sterowany przez gracza (gałka) — AI go nie prowadzi */ sterowany?: boolean;
+  /** bramkarz — gdy zawodnika nie ma w s.zawodnicy (hala / plaża: zawodnicy z protokołu futsalPlaza); rdzeń: z.c.bramkarz */ bramkarz?: boolean;
   zolta?: boolean;
 }
 export interface DruzynaMigawki {
