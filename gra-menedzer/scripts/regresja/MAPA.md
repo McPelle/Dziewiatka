@@ -742,6 +742,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 12 | Koszulka wysokopoligonowa blisko kamery (podział Loopa z wagami skóry, wygładzony bark, LOD < 14 m z histerezą 18 m) i kołnierz 3D na ciele 4K: wypełnienie leży na materiale, prążek wstaje przy szyi, nadruk pasów od szwu w górę, bez skóry pod ściągaczem z przodu; maska opaski także przy pasze [łańcuch] | `parytet-trybow (79, 83)`, `kolnierze/tester.ts` [łańcuch] |
+| 11 | Fałdy koszulki tylko w strefach ciała (pacha, pas, rękaw) — gładki tors bez „bąbli”; nadruk sponsora matowy (05e4b366) [łańcuch] | `parytet-trybow (79)` [łańcuch] |
 | 10 | Koszulka z gładkiego poliestru sublimowanego (splot niewidoczny z dystansu, satyna 0,45–0,55); opaska kapitana jako gładka taśma z płaskim „C”, przylega w 8 pozach ruchu (maska pod opaską bez fałd); pasy nadruku dochodzą do szwu ściągacza. **Barki: niezgodne z Grą B — wstrzymane do wydania** (siatka koszulki 2235 trójkątów; w toku: koszulka wysokopoligonowa) [łańcuch] | `parytet-trybow (79)` ruch opaski, `parytet-trybow (83)` [łańcuch] |
 | 9 | Opaska kapitana maksymalnie dociśnięta: promień z rzeczywistej powierzchni rękawa (wierzch 1 mm nad materiałem), wagi kości rękawu w każdym kierunku — idzie za ramieniem w biegu i cieszynce; ściągacz kołnierza 1,4 cm [łańcuch] | `parytet-trybow (79)` [łańcuch] |
 | 8 | Lajkry nigdy spod spodenek (każda długość z DNA, sędzia też; do kostki tylko spodnie bramkarza); jedna definicja długości stroju `DLUGOSCI_STROJU` (IFAB P4 — tylko kolory, długości = model gry) [łańcuch] | `parytet-trybow (83)` [łańcuch] |

@@ -33,6 +33,7 @@ import { GLSL_OPASKA_MASKA, uniformOpaski, hakKoszulki, hakSpodenek, materialTer
 import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
 import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
+import { przygotujKoszulke } from "./koszulkaHD"; // 2.1.18: koszulka wysokopoligonowa (barki gładkie, Gra B)
 
 let gltf: GLTF | null = null;
 let gltfCywil: GLTF | null = null;
@@ -86,7 +87,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } dopasujKrojStroju(g.scene); gltf = g; ok(true); // 2.1.11: współczesna długość spodenek (krojStroju)
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } dopasujKrojStroju(g.scene); przygotujKoszulke(g.scene); gltf = g; ok(true); // 2.1.11: współczesna długość spodenek (krojStroju)
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
@@ -125,7 +126,7 @@ export interface Rig {
   /** stan pomocniczy lokomocji: poprzednia pozycja/obrót/prędkość, wygładzone wagi kroku bocznego, biegu łukiem, postawy bramkarza, automatyczny start/hamowanie */
   pozPop?: THREE.Vector3; rotPop?: number; vPop?: number; wBok?: number; wLuk?: number; wGk?: number; auto?: { n: string; t: number; dl: number };
   /** ograniczenie prędkości kątowej korekt po mikserze (gesty, IK, postawa) — bez skoków kości */ korPrev?: THREE.Quaternion[];
-  /** LOD: części postaci (siatki) i stan „daleko” */ czesci?: THREE.Mesh[]; lodDal?: boolean;
+  /** LOD: części postaci (siatki) i stan „daleko” */ czesci?: THREE.Mesh[]; lodDal?: boolean; /** koszulka HD (blisko kamery) */ lodHD?: boolean;
   /** Ruch wtórny (studio obrazu): wysiłek 0..1 (średnia prędkości z ~10 s), faza oddechu, licznik wydechów (para z ust),
    *  falowanie koszulki (x — czas, y — amplituda [m]) jako uniform shadera. */
   /** Sylwetka z budowy ciała (sylwetka3d.ts): skala, bezwładność (ciężsi wolniej ruszają), wyskok do główki. */ syl?: Sylwetka;
@@ -440,6 +441,9 @@ const CIEN_DALEKO = new Set(["Koszulka", "Spodenki"]);
 /** LOD postaci: dalej niż ~55 m drobne części (dłonie, skarpety, lajkry) nie są rysowane, a cień rzucają tylko koszulka i spodenki
  *  (mniej wywołań rysowania w przebiegu głównym i cieni); bliżej — pełna postać. Histereza 50/58 m. */
 function lodPostaci(r: Rig, d2: number) {
+  // 2.1.18: koszulka HD tylko blisko kamery (zbliżenia, powtórki, sceny) — histereza 14/18 m; dalej siatka bazowa (ta sama sylwetka)
+  const hd = r.lodHD ? d2 < 18 * 18 : d2 < 14 * 14;
+  if (hd !== r.lodHD) { r.lodHD = hd; for (const m of r.czesci ?? []) if (m.userData.geoHD) m.geometry = hd ? m.userData.geoHD : m.userData.geoBaza; }
   const dal = r.lodDal ? d2 > 50 * 50 : d2 > 58 * 58; if (dal === !!r.lodDal) return; r.lodDal = dal;
   for (const m of r.czesci ?? []) {
     const cz = m.userData.czesc as string;
@@ -691,7 +695,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     // odrzucanie poza kadrem: sfera z zapasem na pozy (parada, leżenie, ręce w górze) zamiast frustumCulled = false
     sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
     const nazwa = (sm.material as THREE.Material).name; sm.userData.czesc = nazwa; // część ciała/stroju — materiały są podmieniane (twarzModelu.ts rozpoznaje skórę i włosy)
-    if (nazwa === "Koszulka") sm.material = matKosz;
+    if (nazwa === "Koszulka") { sm.material = matKosz; const hd = sm.geometry.userData.hdGeo as THREE.BufferGeometry | undefined; if (!lekka && hd) { sm.userData.geoBaza = sm.geometry; sm.geometry = hd; sm.userData.geoHD = hd; } } // 2.1.18: koszulka HD (koszulkaHD) — LOD: baza daleko
     else if (nazwa === "Spodenki") sm.material = matSpod ??= new M({ color: o.spodenki });
     else if (nazwa === "Getry") sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaTeksturySkory(zrodlo.scene, PAS_NOGI)); // część zawodników z getrami opuszczonymi
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") ? materialButa(kolB, lekka) : new M({ color: kolB.gorna });

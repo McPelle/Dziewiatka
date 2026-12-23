@@ -872,8 +872,12 @@ function maskaOpaski(sm: THREE.SkinnedMesh, zn: 1 | -1, os: OsRamienia, t0: numb
   let A = G.getAttribute("aOpaska") as THREE.BufferAttribute | undefined; if (!A) { A = new THREE.Float32BufferAttribute(new Float32Array(P.count * 2), 2); G.setAttribute("aOpaska", A); }
   const ud = G.userData as { maskaOp?: Record<string, boolean> }, kl = `${zn}|${t0}|${t1}`; if ((ud.maskaOp ??= {})[kl]) return; ud.maskaOp[kl] = true;
   const kosci = new Set(sm.skeleton.bones.map((b, i) => (new RegExp(`(upper|lower)arm.*_${zn > 0 ? "l" : "r"}$`, "i").test(b.name) ? i : -1)).filter((i) => i >= 0)), d = new THREE.Vector3();
-  for (let i = 0; i < P.count; i++) { if (P.getX(i) * zn <= 0) continue; let bm = -1, wm = 0; for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (w > wm) { wm = w; bm = SI.getComponent(i, c); } } if (!kosci.has(bm)) continue;
-    d.set(Math.abs(P.getX(i)), P.getY(i), P.getZ(i)).sub(os.O); const tt = d.dot(os.A), poza = Math.max(t0 - 0.004 - tt, tt - t1 - 0.004, 0), w = 1 - Math.min(1, poza / 0.006);
+  for (let i = 0; i < P.count; i++) { if (P.getX(i) * zn <= 0) continue; let bm = -1, wm = 0; for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (w > wm) { wm = w; bm = SI.getComponent(i, c); } } 
+    d.set(Math.abs(P.getX(i)), P.getY(i), P.getZ(i)).sub(os.O); const tt = d.dot(os.A);
+    // 2.1.18 (ciało 4K: „rozdarty” tył opaski): wierzchołki tyłu rękawa przy pasze mają dominującą kość barku/tułowia — liczy się
+    // odległość od osi ramienia (≤ 11 cm jak bzRamie w shaderze), nie tylko kość ramienia
+    if (!kosci.has(bm) && d.clone().addScaledVector(os.A, -tt).length() > 0.11) continue;
+    const poza = Math.max(t0 - 0.004 - tt, tt - t1 - 0.004, 0), w = 1 - Math.min(1, poza / 0.006);
     if (w > 0) A.setComponent(i, zn > 0 ? 0 : 1, Math.max(A.getComponent(i, zn > 0 ? 0 : 1), w)); }
   A.needsUpdate = true;
 }
