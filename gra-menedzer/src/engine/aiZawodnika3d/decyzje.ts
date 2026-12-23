@@ -125,6 +125,11 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         // wybieg za linię obrony: instrukcja „za plecy”, rola wysunięta lub napastnik przy wolnej przestrzeni — w linii spalonego, póki piłka u nosiciela
         const zaPlecy = ci.instrukcje.includes("zaPlecy") || (x.z?.poz === "NAP" && liniaSp < dl - 20);
         if (zaPlecy && nosiciel && pil[0] > dl * 0.3) { c = [Math.min(liniaSp - 0.6, c[0] + 6), c[1]]; zad = "wybieg"; akcja = { typ: "wybieg", cel: doRdzenia([liniaSp + 10, c[1]]) }; }
+        // podaj i biegnij (1-2): podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce za odbiorcą — 8 m przed nim,
+        // 6 m w bok od jego linii, w linii spalonego — pod podanie zwrotne (MODEL); wymaga `wLocie.od` z rdzenia
+        const lot = m.pilka.wLocie;
+        if (lot?.od === x.id && lot.odbiorca && lot.odbiorca !== x.id) { const odb = g.find((y) => y.id === lot.odbiorca);
+          if (odb && odb.p[0] > x.p[0] - 5 && odb.p[0] < dl - 12) { c = [Math.min(liniaSp - 0.6, odb.p[0] + 8), zakres(odb.p[1] + (x.p[1] <= odb.p[1] ? -6 : 6), 3, sz - 3)]; zad = "wybieg"; pilne = true; akcja = { typ: "wybieg", cel: doRdzenia([Math.min(liniaSp - 0.6, odb.p[0] + 12), c[1]]) }; } }
         // zakładka bocznego obrońcy (instrukcja „podłączaj”) przy piłce u skrzydłowego na tej samej stronie
         if (ci.instrukcje.includes("podlaczaj") && nosiciel && Math.abs(nosiciel.p[1] - x.p[1]) < 15 && nosiciel.p[0] > x.p[0]) { c = [nosiciel.p[0] + 7, x.p[1] < sz / 2 ? 4 : sz - 4]; zad = "naklad"; pilne = true; }
         if (ci.instrukcje.includes("trzymajSzerokosc")) { c = [c[0], x.p[1] < sz / 2 ? 3 : sz - 3]; zad = "szerokosc"; }

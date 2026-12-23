@@ -143,6 +143,12 @@ Linia obrony stosuje zasadę „piłka kryta — wychodzimy, piłka wolna — co
 
 Wielkości to MODEL. Na odgrywaczu sesji 4 (40 meczów) ruch zostaje w normie: 10,53 km, > 20 km/h 850 m, sprinty 51,6. Kształt bez zmian: linia 34,9 m przy piłce w środkowej tercji. Liczbę spalonych (3,3 na mecz) ustala szybki silnik, a nie ustawienie w 3D.
 
+## Podaj i biegnij (1-2)
+
+Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miejsce: 8 m przed odbiorcę i 6 m w bok od jego linii, najdalej do linii spalonego. Ustawia się pod podanie zwrotne (sprint, akcja `wybieg`). Wielkości to MODEL.
+
+Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
+
 ## Kariera zawodnika — koledzy reagują na zawodnika gracza
 
 Gdy zawodnik gracza (`sterowany`) ma piłkę, woła o nią najlepiej ustawiony kolega bez innej akcji: nowa akcja `wolaPilke` (`naKogo` = zawodnik gracza), wybierana według iloczynu szansy podania i wartości miejsca, 8–35 m od gracza. Wybiegający za obrońców „woła” samym biegiem. Wszyscy koledzy trzymają się co najmniej 6 m od zawodnika gracza, żeby nie zabierać mu miejsca. Wielkości to MODEL. Gest albo okrzyk przy `wolaPilke` wykonuje rdzeń sesji 4 (zgłoszone). Parytet 192.

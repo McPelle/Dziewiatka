@@ -28,7 +28,7 @@ export interface MigawkaSwiata {
   t: number; min: number; polowa: number;
   /** klucz deterministyczny (np. mecz|połowa|minuta) — szum decyzji z hasza, bez Math.random */ ziarno: string;
   boisko?: { dl: number; sz: number };
-  pilka: { p: V3; v: V3; wlasciciel?: string; wLocie?: { odbiorca?: string; czas?: number } };
+  pilka: { p: V3; v: V3; wlasciciel?: string; /** od — kto zagrał (rdzeń: lot.kopnal) — gra „podaj i biegnij” */ wLocie?: { odbiorca?: string; czas?: number; od?: string } };
   posiada: 0 | 1 | null;
   druzyny: [DruzynaMigawki, DruzynaMigawki];
   przepis?: PrzepisMigawki;

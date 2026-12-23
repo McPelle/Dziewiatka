@@ -4088,6 +4088,16 @@ async function sekcja192AiBezPilki() {
   }
   ok(wolOk >= prob * 0.9 && wol <= prob, `kariera zawodnika: przy piłce u gracza jeden kolega woła o piłkę (${wolOk}/${prob})`);
   ok(blisko === 0, "koledzy nie wchodzą bliżej niż 6 m w miejsce zawodnika gracza");
+  // podaj i biegnij (1-2): podający wybiega za odbiorcę pod podanie zwrotne (wymaga wLocie.od z rdzenia)
+  let p12 = 0, p12ok = 0;
+  for (const x of ms.slice(0, 60)) {
+    const nos = x.m.druzyny[0].zawodnicy.find((z) => z.id === x.nos)!;
+    const odb = x.m.druzyny[0].zawodnicy.filter((z) => z.id !== x.nos && m.zawodnicy[z.id].poz !== "BR" && z.p[0] > nos.p[0] + 3 && z.p[0] < 52.5 - 15).sort((a, b) => a.p[0] - b.p[0])[0]; if (!odb) continue;
+    const out = AI.decyzjeTicku(m, { ...x.m, pilka: { ...x.m.pilka, wlasciciel: undefined, wLocie: { odbiorca: odb.id, czas: 0.8, od: x.nos } } } as never).find((o) => o.id === x.nos); p12++;
+    const lSp = x.m.druzyny[1].zawodnicy.map((z) => 105 - MD.doDruzyny(z.p, -1, 105, 68)[0]).sort((a, b) => b - a)[1] - 52.5;
+    if (out?.zadanie === "wybieg" && out.ruch.cel[0] > Math.min(odb.p[0], lSp - 0.7)) p12ok++;
+  }
+  ok(p12 > 10 && p12ok === p12, `podaj i biegnij: podający wybiega za odbiorcę pod podanie zwrotne, najdalej do linii spalonego (${p12ok}/${p12})`);
 }
 
 async function sekcja193AiObrona() {
