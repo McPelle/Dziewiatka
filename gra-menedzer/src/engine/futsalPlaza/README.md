@@ -602,6 +602,13 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Widok dyscypliny (`umowy`) i jedna linia w panelu: producent, sponsorzy, Twoje buty.
 - MODEL: szczebel finansowy drużyny hali i plaży = szczebel ligi + 3 (Futsal Ekstraklasa i Ekstraklasa plażowa ≈ III liga w budżecie; brak publicznych danych o umowach lig halowych i plażowych).
 
+### Nadruki na strojach w scenie 3D (2.1.19)
+- `umowy.reklamyStrojuFP(s, L, nazwa)`: rozmieszczenie reklam na stroju (`generatorReklamStroju.rozmiescUmowy` + `zasadyReklam` ligi), czyli te same miejsca i producent na piersi co w 11 × 11.
+- `scenaMeczuFP` → `HalaSceny.projekt(sd)` (sponsorzy); `Mecz3DFP` dokłada herb klubu futsalowego (HERBY_FUTSAL; plaża — brak oficjalnych herbów, więc bez herbu).
+- `MeczGrany3D` (ścieżka hali) maluje komplet tym samym malarzem co 11 × 11 (`wzorStroju.projektZOpcji` → `malujProjekt`).
+- Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_*_nadruki.jpg`.
+- Bez nazwisk na plecach: drużyny hali grają składem zastępczym (bez osób). Naszywka rozgrywek hali: brak w `naszywkiProjektu` dla lig hali i plaży — luka.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
