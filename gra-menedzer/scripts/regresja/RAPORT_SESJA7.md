@@ -613,3 +613,9 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   plażowej nie ma — brak napisu. Realizacja bez plansz (planszaSkladu „brak”) — bez napisów.
 - KONTROLA `zrzuty_sesja7/most3d_hala_plaza.jpg` (MeczGrany3D, źródło próbne hali sesji 4): futsal — belka z faulami 3/5, karny,
   time-out (znacznik T); plaża — belka tercji bez fauli, karny. Podpięcie w Mecz3DFP — sesja 3 (wiadomość z sygnaturą). tsc czysto.
+
+## Audyt unikalności głosów (23.12)
+- `rozsunGlos`: tożsamość po DNA + roli (wcześniej po kluczu — ta sama osoba pod id i pod „Imię Nazwisko” była rozsuwana względem samej siebie i dostawała inny głos); ziarno rozsuwania z DNA; do 12 prób, po 4 kierunek losowy + rytm/intonacja (przy ścianie zakresu formantu stały kierunek wracał na tę samą kolizję).
+- `Rozmowa.tsx`: zawodnik mówi z DNA (`r.dna`, wiek) i kluczem „Imię Nazwisko” — ten sam głos co w Wywiad3D/szatni. `Konferencja.tsx`: dziennikarz z DNA.
+- `scripts/glosy/unikalnosc10.ts`: 10 sezonów, oba tryby — 5304 / 5667 osób z DNA: 0 identycznych wektorów, 0 rozjazdów jednej osoby pod 2 kluczami, po rozsunGlos 0 par < 1 JND (surowo ~0,01% par < 1 JND, min 0,5 JND). Komentatorzy — obszar sesji 3.
+- Zwiad TTS: obecne głosy Piper pl_PL (gosia, darkman, mc_speech) — dane CC0, ale dostrojone z checkpointu lessac (en_US); w dyskusji rhasspy/piper-voices #94 zgłoszono, że korpus Lessac ma warunki Blizzard Challenge (badania, niekomercyjnie) — nie rozstrzygnięte oficjalnie, do decyzji. Kokoro (Apache 2.0) — brak polskiego. XTTS (CPML) i F5-TTS (wagi CC-BY-NC) odrzucone (NC). Chatterbox (MIT) to klonowanie — poza zakresem.

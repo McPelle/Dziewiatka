@@ -148,19 +148,26 @@ export const podobienstwoGlosow = (a: ProfilGlosu, b: ProfilGlosu) => Math.exp(-
  *  jest deterministycznie rozsuwany (ziarno z klucza; kolejność nie ma znaczenia — przesuwa się osoba o większym DNA). */
 const REJESTR = new Map<string, ProfilGlosu>();
 export function rozsunGlos(p: ProfilGlosu): ProfilGlosu {
-  const ist = REJESTR.get(p.klucz + "|" + p.rola);
+  // sesja 7: tożsamość = DNA (+ rola, + własny głos) — ta sama osoba wołana pod różnym kluczem (id, „Imię Nazwisko”) to jeden głos,
+  // a nie „kolizja” z samą sobą (wcześniej porównanie po kluczu rozsuwało osobę względem niej samej)
+  const kl = `${p.dna}|${p.rola}|${p.f0.toFixed(3)}`; // f0 rozróżnia osobę z „własnym” głosem gracza
+  const ist = REJESTR.get(kl);
   if (ist) return ist;
   let q = p;
-  for (let proba = 0; proba < 6; proba++) {
+  for (let proba = 0; proba < 12; proba++) {
     let kolizja: ProfilGlosu | null = null;
-    for (const x of REJESTR.values()) if (x.klucz !== q.klucz && odlegloscGlosow(x, q) < 1) { kolizja = x; break; }
+    for (const x of REJESTR.values()) if (x.dna !== q.dna && odlegloscGlosow(x, q) < 1) { kolizja = x; break; }
     if (!kolizja) break;
-    const r = losDna(haszDna(`rozsun:${p.klucz}:${proba}`));
-    const k = kolizja.dna < q.dna ? 1 : -1;
-    q = { ...q, f0: q.f0 * Math.pow(2, (k * (1.3 + r()) * 1.2) / 12), formant: zakres(q.formant * (1 + k * 0.04 * (1 + r())), 0.86, 1.16), tempo: zakres(q.tempo * (1 - k * 0.05), 0.8, 1.25) };
+    // ziarno z DNA (nie z klucza): ta sama osoba rozsuwa się tak samo, jakkolwiek ją wołamy
+    const r = losDna(haszDna(`rozsun:${p.dna}:${proba}`));
+    // po kilku próbach kierunek losowy (przy ścianie zakresu stały kierunek wracał na tę samą kolizję) i ruch w rytmie / intonacji
+    const k = proba < 4 ? (kolizja.dna < q.dna ? 1 : -1) : (r() < 0.5 ? 1 : -1);
+    const d = proba < 4 ? 0 : 1;
+    q = { ...q, f0: q.f0 * Math.pow(2, (k * (1.3 + r()) * 1.2) / 12), formant: zakres(q.formant * (1 + k * 0.04 * (1 + r())), 0.86, 1.16), tempo: zakres(q.tempo * (1 - k * 0.05), 0.8, 1.25),
+      rytm: zakres(q.rytm + d * k * 0.25, 0.15, 0.9), intonacja: zakres(q.intonacja - d * k * 0.2, 0.65, 1.5) };
   }
   if (REJESTR.size > 4000) REJESTR.clear();
-  REJESTR.set(p.klucz + "|" + p.rola, q);
+  REJESTR.set(kl, q);
   return q;
 }
 
