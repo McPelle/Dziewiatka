@@ -735,3 +735,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** kody minut dopisane na końcu NA_MECZ (wcześniejsze zdarzenia bez zmian); Relacja.tsx (UI) — kilka linii z portu
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## G3.24e — port P17 (druga żółta → czerwona w meczu symulowanym) i P15 (wstrząśnienie = uraz) z agent-ifab-2117 4b7ae724e
+- **Zrobione:** cherry-pick -n 4b7ae724e: mecz.ts (kartkaProcedury, P15 nadajUraz), doliczony.ts, przebieg.ts, README, test 74 M; pominięta korekta II ligi (modelWyniku NA_ZYWO.korekta[2] — kalibracja szczebli na moim silniku: G3.26); test P15 liczy doliczony tylko z wpisu urazu
+- **Źródło:** IFAB Laws of the Game, Przepis 12.3; protokół urazów głowy (autor portowanego kodu: sesja agent-ifab-2117)
+- **Model gry:** 7–15 dni urazu — MODEL (ten sam zakres co na żywo)
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

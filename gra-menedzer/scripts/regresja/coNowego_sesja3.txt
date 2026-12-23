@@ -93,3 +93,4 @@ VAR działa według prawdziwego protokołu IFAB i tylko tam, gdzie jest w rozgry
 Raport dnia i relacja meczu pokazują przepisy, decyzje VAR i powody kartek — tak samo w każdej karierze.
 Doliczony czas wynika z przerw w meczu (zmiany, urazy, kartki, VAR, gole) — tak samo w meczu oglądanym i symulowanym.
 W meczach działają kolejne przepisy IFAB: seria karnych po czerwonych kartkach, korzyść z powrotem do faulu, kartki dla trenerów, zagranie ręką, przypadki spalonego, przerwa na schłodzenie w upale, kontrola boiska i osoby z zewnątrz.
+Zawodnik z podejrzeniem wstrząśnienia mózgu pauzuje tak samo w meczu symulowanym, jak w meczu oglądanym.

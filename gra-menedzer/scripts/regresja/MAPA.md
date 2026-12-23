@@ -852,6 +852,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 94 | P108 (port z agent-ifab-2117 cfdf4f776): przepisy gry, wpisy VAR i powody kartek w raporcie dnia i relacji — jeden generator (przepisyIfab/raport.ts) dla 4 karier | `parytet-trybow (74)` [łańcuch] |
 | 95 | Przepis 7.3 (port z agent-ifab-2117 b445ca120): doliczony czas z tych samych zdarzeń i jednej tabeli w obu silnikach (przepisyIfab/doliczony: gol, zmiana, uraz, kartki, gra na czas, opieka, krew, powtórka karnego, VAR), wspólny plan zmian trenera AI (silnikSymulacja/planZmian), przepisy meczu tła wg ligi meczu | `parytet-trybow (74)` [łańcuch] |
 | 96 | P5–P18, P21–P22 (port z agent-ifab-2117 b8efb4e9f, 68e3b8554): seria karnych z wyrównaniem wykonawców (10.3), korzyść z powrotem (5.3), kartki sztabu, ręka (12), spalony: bramkarz / celowe zagranie / stały fragment (11), ogłoszenie doliczonego (7.3), przerwa na schłodzenie, urazy głowy, kontrola boiska (1), osoba z zewnątrz i wejście bez zgody (3.9), numer przepisu przy wpisach; profil i skład obsady sędziowskiej — oba silniki, na moim ziarnie meczu | `parytet-trybow (74)` [łańcuch] |
+| 97 | P17 / Przepis 12.3 i P15 (port z agent-ifab-2117 4b7ae724e): w meczu symulowanym druga żółta za napomnienie proceduralne = czerwona, wykluczony nie dostaje kartki; podejrzenie wstrząśnienia = prawdziwy uraz 7–15 dni (jak na żywo), doliczony bez podwójnego liczenia | `parytet-trybow (74)` [łańcuch] |
 
 ## 2.1.18
 

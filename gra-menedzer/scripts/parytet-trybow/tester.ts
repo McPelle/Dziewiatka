@@ -3327,6 +3327,26 @@ async function sekcja74PrzepisyIfab() {
       ok(kl > 0 && bezAs === kl && !!ek.techniczny && ek.wynik.asystenci.length === 2 && !ek.wynik.klubowi && /Asystenci klubowi/.test(czytaj("src/ui/mecz/Relacja.tsx")),
         `P22: skład obsady wg szczebla — Ekstraklasa: główny, 2 asystentów, techniczny${ek.varSedzia ? ", VAR" : ""}; klasa C: ${kl}/${n} meczów z klubowymi asystentami (pokazani w relacji)`); }
   }
+  // M) 2.1.22: P17 druga żółta za napomnienie proceduralne → czerwona (jak na żywo); P15 wstrząśnienie = prawdziwy uraz
+  {
+    const PB = await import("../../src/engine/przepisyIfab/przebieg");
+    const DL = await import("../../src/engine/przepisyIfab/doliczony");
+    const bk = (f: string) => czytaj(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const kp = bk("src/engine/mecz.ts"); const i0 = kp.indexOf("const kartkaProcedury"), f = kp.slice(i0, kp.indexOf("};", i0));
+    ok(i0 > 0 && /e\.typ === "czerwona"\)\) return/.test(f) && /const druga = wczesniej\.some\(\(e\) => e\.typ === "zolta"\)/.test(f) && /typ: "czerwona", zawodnikId: z\.id, opis: "druga żółta — pauza 1 kol\."/.test(f) && /z\.zawieszenie \+= 1/.test(f),
+      "P17 / Przepis 12.3: druga żółta za napomnienie proceduralne (np. wejście bez zgody) w meczu symulowanym → czerwona i pauza, wykluczony nie dostaje kolejnej kartki (jak dajKartke na żywo)");
+    const lg = s.ligi[0]; const [d, g] = lg.terminarz[0][0]; const kol0 = s.kolejka; let kk = -1;
+    for (let k = 0; k < 5000 && kk < 0; k++) { const o = PB.ocenaGlowySym(`${s.sezon}:${k}:${d}:${g}`); if (o && !o.wraca) kk = k; }
+    s.kolejka = kk; const KOP = JSON.stringify(s.zawodnicy), KK = JSON.stringify(s.kluby);
+    const Dd = { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, Gg = { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+    const w = cisza(() => zagrajMecz(s, Dd, Gg, true, { domAtut: 1.1 }));
+    const og = PB.ocenaGlowySym(`${s.sezon}:${kk}:${d}:${g}`)!; const ev = (w.zdarzenia ?? []).find((e) => e.typ === "kontuzja" && /^wstrząśnienie mózgu/.test(e.opis));
+    const z = ev ? s.zawodnicy[ev.zawodnikId] : undefined; const ur = z?.uraz;
+    const dol = DL.minutyZZdarzen((w.zdarzenia ?? []).filter((e) => e.zawodnikId === ev?.zawodnikId && e.min === ev?.min && (e.typ === "kontuzja" || e.typ === "przepis")))[og.min <= 45 ? 0 : 1];
+    s.zawodnicy = JSON.parse(KOP); s.kluby = JSON.parse(KK); s.kolejka = kol0;
+    ok(kk >= 0 && !!ev && ur?.typ === "wstrząśnienie mózgu" && (ur.do - ur.od) === og.dni && og.dni >= 7 && og.dni <= 15 && (z?.kontuzja ?? 0) >= 1 && dol === 2.5 && /tekstOcenyGlowy\(wraca, m\.poziom\)/.test(bk("src/engine/lista2Reszta/naZywo.ts")),
+      `P15: podejrzenie wstrząśnienia w meczu symulowanym = prawdziwy uraz (${og.dni} dni, zakres 7–15 jak na żywo, fazy powrotu z urazy.nadajUraz), czas doliczony 2,5 min bez podwójnego liczenia`);
+  }
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {
