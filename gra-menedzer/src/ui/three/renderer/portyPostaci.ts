@@ -320,6 +320,9 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const wUst = ex( ax, 0.029 ).mul( ex( p.y.add( 0.072 ), 0.012 ) ).mul( smoothstep( 0.0, 0.02, p.z ) );
   		const lUs = dot( alb, vec3( 0.3, 0.55, 0.15 ) );
   		alb.assign( mix( alb, mix( vec3( lUs ), alb, 0.72 ).mul( vec3( 0.96, 0.88, 0.83 ) ), wUst.mul( 0.8 ) ) );
+  		const wLin = ex( ax, 0.022 ).mul( ex( p.y.add( 0.0712 ), 0.0012 ) ).mul( smoothstep( 0.0, 0.02, p.z ) ); // bryła ust (lustro GLSL)
+  		const wPdW = ex( ax, 0.019 ).mul( ex( p.y.add( 0.0885 ), 0.0035 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) );
+  		alb.mulAssign( sub( 1.0, wLin.mul( 0.32 ) ).mul( sub( 1.0, wPdW.mul( 0.2 ) ) ) );
   		// okluzja wnęk twarzy 4K — lustro GLSL
   		const wOcz = ex( ax.sub( 0.03 ), 0.017 ).mul( ex( p.y.sub( 0.0055 ), 0.005 ) ).mul( smoothstep( - 0.015, 0.01, p.z ) )
 			.add( ex( ax.sub( 0.016 ), 0.007 ).mul( ex( p.y.sub( 0.001 ), 0.008 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) ).mul( 0.8 ) );
@@ -473,6 +476,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
     return clamp(smoothstep(0.0, 0.04, p.y).mul(smoothstep(0.075, 0.05, p.y)).mul(smoothstep(0.06, 0.03, ax))
       .add(exp(pow(ax.div(0.008), 2.0).negate().sub(pow(p.y.add(0.02).div(0.022), 2.0))))
       .add(exp(pow(ax.sub(0.045).div(0.014), 2.0).negate().sub(pow(p.y.add(0.03).div(0.01), 2.0))).mul(0.7))
+      .add(exp(pow(ax.div(0.012), 2.0).negate().sub(pow(p.y.add(0.078).div(0.003), 2.0))).mul(0.9)) // 2.1.20: połysk środka dolnej wargi
       .mul(smoothstep(-0.01, 0.02, p.z)), 0.0, 1.0); });
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.45).mul(uOczy3d))))();
   return n;
