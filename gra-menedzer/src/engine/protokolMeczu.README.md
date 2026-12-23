@@ -6,6 +6,8 @@ KROK 0 — źródła (organ: PZPN; układ protokołu, nie liczby):
 - PZPN Extranet — zestawienie zawodników uprawnionych do rozgrywek „wraz z wydarzeniami z boiska: kartki, bramki, liczba minut
   w spotkaniu” (instrukcja systemu Extranet; ZPN — np. instrukcja dla obserwatorów, Małopolski ZPN 2025).
 - WMZPN, „Nadawanie uprawnień do składu meczowego” (2024): skład meczowy generowany w Kluby24 / mPZPN24 (kierownik drużyny).
+- PZPN, Regulamin rozgrywek 1. Ligi, 2. Ligi i 3. Ligi 2025/26: art. 14 ust. 14 (Sprawozdanie Sędziego z zawodów w systemie
+  Extranet w ciągu 12 godzin od meczu), art. 15 ust. 2 (gospodarz wskazuje w Extranecie datę, godzinę i miejsce meczu).
 - PZPN, Uchwała nr IX/140 (organizacja rozgrywek w piłkę nożną, t.j.): sprawozdanie sędziego z zawodów w systemie Extranet.
 
 Co pokazujemy (tylko z silnika): składy obu drużyn z numerami (XI + rezerwowi), minuty gry od–do, bramki (w tym z karnego

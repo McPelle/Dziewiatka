@@ -5,8 +5,8 @@ import { K, st } from "../styl";
 import { M } from "../motyw";
 import { wierszeStatystyk, type StatyMeczu } from "../../engine/statystykiMeczu";
 
-export function StatystykiMeczu({ st: sm }: { st: StatyMeczu }) {
-  return <View accessibilityLabel="Statystyki meczu">{wierszeStatystyk(sm).map((w) => <PasekStatystyki key={w.klucz} et={w.et} a={w.a} b={w.b} />)}</View>;
+export function StatystykiMeczu({ st: sm, klucze }: { st: StatyMeczu; /** tylko te wiersze (np. skrót na przerwie) */ klucze?: string[] }) {
+  return <View accessibilityLabel="Statystyki meczu">{wierszeStatystyk(sm).filter((w) => !klucze || klucze.includes(w.klucz)).map((w) => <PasekStatystyki key={w.klucz} et={w.et} a={w.a} b={w.b} />)}</View>;
 }
 
 export function PasekStatystyki({ et, a, b }: { et: string; a: string | number; b: string | number }) {

@@ -46,6 +46,7 @@ import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
 import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
 import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka";
+import { AnalizaPrzerwy } from "./mecz/AnalizaPrzerwy"; // P48
 import { kluczSceny, przygotujWznowienie, przySchowaniuKarty, usunZapisSceny, zapiszScene } from "./magazyn/zapisMeczuKrok"; // 2.1.22 (sesja 2) // 2.1.22 (sesja 2)
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
@@ -526,6 +527,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {przerwa(m) && Platform.OS === "web" && grafika3D() && !bez3D && <View style={{ marginVertical: 8 }}><Szatnia3D s={s} klub={s.kluby[s.mojKlub]} zawodnicy={[...moj.naBoisku, ...moj.lawka]} kit={m.moja === "dom" ? stroje.dom.pole : stroje.gosc.pole} kitBr={m.moja === "dom" ? stroje.dom.br : stroje.gosc.br} nastroj={m.mowa ? (m.motMoj - 1) * 18 : (m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd) * 0.3} mowi={!!m.mowa} przerwa mowa={m.mowa ?? null} /></View>}
           {przerwa(m) && opr?.elementy.planszaWyniku && <PlanszaWynikuTV s={s} m={m} o={opr} etap="przerwa" />}
           {przerwa(m) && opr?.elementy.tabelaNaZywo && <TabelaNaZywoTV s={s} m={m} o={opr} />}
+          {przerwa(m) ? <AnalizaPrzerwy s={s} m={m} decyduje={!trenerAI && !kz} bezStatystyk={!!opr?.elementy.planszaWyniku} /> : null /* P48: analiza 1. połowy i zalecenie asystenta (obie kariery) */}
           {przerwa(m) && !m.mowa && !trenerAI && !kz && (
             <View style={[st.karta, { marginHorizontal: 0, borderColor: M.akcent, borderWidth: 1 }]}>
               <Text style={st.naglowek}>🗣 Szatnia — przerwa ({m.gd}:{m.gg})</Text>

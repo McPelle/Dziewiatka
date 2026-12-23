@@ -31,5 +31,11 @@ const W = require('./wspolne'); const ms = require('./men_start');
   for (const [z, n] of [['STATYSTYKI', 'staty'], ['SKŁAD', 'sklad'], ['FORMACJA', 'formacja'], ['DŹWIĘK', 'dzwiek']]) { await p.getByText(z, { exact: true }).last().click(); await p.waitForTimeout(500); if (n === 'sklad') { const t0 = Date.now(); await p.getByText('Wczytuję portrety…').waitFor({ state: 'hidden', timeout: 90000 }); console.log('portrety gotowe po', Date.now() - t0, 'ms'); await p.waitForTimeout(800); } await p.screenshot({ path: path.join(kat, `poziom_${n}.png`) }); }
   await p.getByText('WZNÓW', { exact: true }).last().click(); await p.waitForTimeout(800);
   const wznowiono = !(await p.getByText('WZNÓW', { exact: true }).first().isVisible().catch(() => false));
+  if (process.env.DZ_PRZERWA === '1') { // P48: ekran przerwy (analiza 1. połowy) — zrzut
+    await p.setViewportSize({ width: PR.w, height: PR.h }); await p.waitForTimeout(500);
+    await p.getByText(/^⏭ Do przerwy$/).first().click().catch(() => {}); await p.waitForTimeout(2500);
+    const a = p.getByText('📋 Analiza 1. połowy').first(); await a.scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(600);
+    console.log('analiza przerwy widoczna:', await a.isVisible().catch(() => false)); await p.screenshot({ path: path.join(kat, 'przerwa.png') });
+  }
   console.log('wznowiono:', wznowiono, 'BŁĘDY JS:', bledy.slice(0, 5)); await b.close();
 })();

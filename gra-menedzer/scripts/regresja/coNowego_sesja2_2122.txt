@@ -13,3 +13,4 @@ Przed wejściem do kariery i przed meczem krótki ekran wczytywania (najwyżej 1
 Mecz na żywo zapisuje się także w środku akcji i przy schowaniu karty — po powrocie gra toczy się dalej od tego samego momentu.
 Pełne statystyki meczu obu drużyn (strzały celne i niecelne, obrony, rożne, spalone, faule, kartki) — te same w menu pauzy, relacji i raporcie meczu zawodnika; w profilu i raporcie skauta wskaźniki na 90 minut (gole, asysty, kartki, czyste konta).
 Relacja meczu ma rozwijany protokół jak w Extranecie: składy obu drużyn z numerami, minuty gry, bramki, kartki i zmiany, stadion i widzowie.
+Na przerwie meczu analiza 1. połowy: statystyki (gdy nie ma planszy TV), najlepsi i najsłabsi zawodnicy, a asystent podpowiada mowę w szatni i ryzyka (kartki, kondycja, urazy).
