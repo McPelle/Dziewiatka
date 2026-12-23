@@ -115,7 +115,7 @@ export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { r
 /** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
  *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
  *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.6, noc: 0.95 }, NASYCENIE = { dzien: 0.92, noc: 0.98 };
+const EKSPOZYCJA = { dzien: 1.6, noc: 0.88 }, NASYCENIE = { dzien: 0.92, noc: 0.9 };
 /** Noc jak N4 (cały kadr, nie tylko murawa): misa ×misa, tłum ×tlum, winieta kadru (brzegi murawy ciemniej, jasno pod jupiterami),
  *  blask jupiterów (bloom). Cel: L całego kadru i pasa trybun/nieba ±0,05 od N4 (scripts/mecz3d/jasnosc_kadru.py). MODEL. */
 const NOC_TV = { misa: 0.28, tlum: 0.25, winieta: 0.58, bloom: 0.45 }, WINIETA_DZIEN = 0.12;

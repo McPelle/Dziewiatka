@@ -318,3 +318,20 @@ Pomiar: `node scripts/mecz3d/zrzuty.mjs --wydajnosc` (B_wydajnosc.json), `DLAW=4
 `node scripts/mecz3d/zrzuty.mjs --kalibracja [--noc]` + `python3 -I scripts/mecz3d/kontrast_murawy.py`.
 Luki: puste krzesełka trybun (wzór krzesełek sesji 7) z bliska tworzą kanciaste białe pola (zbliżenie, powtórka); LOD 1/2 traci
 wzór koszulki z tekstury drużyny (sesja 5, znane ograniczenie); prawdziwy GPU Mali/A12 niezmierzony.
+
+## Zwrot 2 przełączenia (23.12, popołudnie)
+
+Cały kadr (L, nasycenie — `scripts/mecz3d/jasnosc_kadru.py`) vs wzorzec Gra B; arkusz `zrzuty_sesja4/B_zwrot2_bylo_jest.jpg`:
+
+| ujęcie | było 738cc937b | jest | wzorzec |
+|---|---|---|---|
+| dzień W1 | 0,531 / 0,486 | 0,501 / 0,674 | N1 0:06 0,501 / 0,687 |
+| noc W2 | 0,434 / 0,598 | 0,389 / 0,575 | N4 2:06 0,347 / 0,550 |
+| noc W1 | 0,516 / 0,617 | 0,420 / 0,636 | N4 1:52 0,456 / 0,582 |
+| dzień W2 akcja | 0,502 / 0,499 | 0,425 / 0,536 | N1 0:48 0,473 / 0,680 |
+| zbliżenie po golu | — | 0,504 / 0,480 | N1 0:54 0,426 / 0,562 |
+| powtórka gola | 0,484 / 0,373 | 0,503 / 0,361 | N1 1:06 0,517 / 0,614 |
+
+Noc: misa ×0,28 (`misaNocaTV`), tłum ×0,25, winieta 0,58, bloom 0,45; ekspozycja dzień 1,6 / noc 0,88, nasycenie 0,92 / 0,9 —
+przekalibrowane po murawie sesji 7 (6a644abc9). Pasy (W1, bez winiety): dzień 7,0–7,3%, noc 9,2–9,7% (N1 8,7–11%).
+GRAJ → 1. klatka 413 ms, jedyne długie zadanie po GRAJ 196 ms (strona meczu montowana 450 ms później, osobnym zadaniem).

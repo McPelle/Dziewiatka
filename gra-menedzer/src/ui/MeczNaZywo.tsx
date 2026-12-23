@@ -226,6 +226,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   // nowa scena meczu (mecz3d/MeczGrany3D) — domyślna; stara three/Mecz3D tylko jako zapas po błędzie WebGL / utracie kontekstu
   const [staraScena, setStaraScena] = useState(() => { try { return localStorage.getItem("dz_scena_meczu") === "stara"; } catch { return false; } });
   const [panelMeczu, setPanelMeczu] = useState(false);
+  // strona meczu (komentarz, statystyki, zmiany — pod nową sceną, widoczna w „☰”) montowana chwilę po GRAJ: osobne zadanie,
+  // nie w tej samej klatce co zdjęcie ekranu przedmeczowego (długie zadanie po GRAJ na słabym telefonie)
+  const [stronaGotowa, setStronaGotowa] = useState(false);
   // zapis krok po kroku (sesja 2, magazyn/zapisMeczuKrok): scena podpina migawkę rdzenia i siatek; zapis i wznowienie wywołuje zapis silnika
   const odpnijScene = useRef<(() => void) | null>(null); useEffect(() => () => odpnijScene.current?.(), []);
   const [schodzi, setSchodzi] = useState<string | null>(null);
@@ -241,6 +244,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     return () => { zyje = false; stop?.(); };
   }, [startTxt]);
   const [przed, setPrzed] = useState(() => !zawodnikId && m.min === 0 && !m.przedmecz?.gotowe); // kariera zawodnika: odprawę robi trener AI
+  useEffect(() => { if (przed || stronaGotowa) return; const t = setTimeout(() => setStronaGotowa(true), 450); return () => clearTimeout(t); }, [przed, stronaGotowa]);
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
   const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
   // klucz budowy sceny 3D: składy i stroje z chwili montażu; po odprawie (GRAJ) — raz, jeśli się zmieniły (zmiany w meczu nie przebudowują)
@@ -433,7 +437,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             <PrzedMeczem s={s} m={m} stroje={stroje} ust={ust} onGotowe={() => { setPrzed(false); zapiszMecz(s, para, m); odswiez(); }}
               wyborStrojow={<WyborStrojow s={s} m={m} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />
             <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 12, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
-          </>) : (<>
+          </>) : !stronaGotowa && !staraScena && !bez3D ? null : (<>
           {/* obraz meczu — na szerokim ekranie (komputer, tablet poziomo) boisko 16:10 mieści się w wysokości okna: pełny ekran bez przewijania */}
           <View style={uk.typ !== "telefon" && uk.poziomo ? { width: "100%", maxWidth: Math.max(480, Math.round((uk.wys - 150) * 1.6)), alignSelf: "center" } : undefined}>
             {!bez3D && !staraScena ? null : !bez3D ? (
