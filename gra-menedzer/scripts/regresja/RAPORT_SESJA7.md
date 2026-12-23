@@ -190,3 +190,10 @@ Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: brak (hak w `Mecz3D.tsx`, sesja 4
 - Jest: `src/ui/three/ubiorStadionuMeczu.ts` — `przygotujUbiorStadionu(s, m)` → `zaloz(scena, stad)` → `klatka(…)`; te same źródła co Mecz3D (engine/reklamyStadionu, engine/oprawaStadionu, realizmMeczu, engine/pilki). Hak w MeczGrany3D: 3 linie (STADION_API.md), do wpięcia przez sesję 4.
 - Sprawdzone na próbnym scaleniu z `claude/sesja4-mecz` (738cc937b), harness `scripts/mecz3d/zrzuty.mjs`, profil iPhone 17 Pro Max: liga — LED „PKO BP EKSTRAKLASA · 1. KOLEJKA”; LM faza ligowa — LED w barwach LM, plan: czysty stadion, flagi UEFA/RESPECT, owijki; finał PP — owijki czół trybun z logo, postument z trofeum. Zrzuty `zrzuty_sesja7/ubior_meczgrany_*.jpg`. Błędy konsoli: 0.
 - Luka: koło środkowe pokazuje się tylko przy wyjściu drużyn — MeczGrany3D nie ma jeszcze wyjścia (podaje `wyjscie = 0`).
+
+## Potok aktualizacji świata: transfery w sezonie i sezon 2027/28 (G7.10)
+
+- Było: zmiana z `odSezonu` (np. nazwa ligi od 2027/28) była pomijana, a numer paczki i tak się zapisywał — gdy gra dochodziła do 2027/28, zmiana już nigdy nie wchodziła. Transfer z prawdziwą datą (np. zimowy, potwierdzony w oknie 1–25 II) wchodził w nowej grze od razu, w lecie.
+- Jest: zmiany czekające na sezon albo dzień leżą w `aktualizacjaSwiata.oczekujace` i wchodzą przy wczytaniu zapisu, w haku tygodnia i na przełomie sezonu (`zmianySwiataNaDzis`, 2 haki w `sezon.ts`). Raport ma listę `odlozone`. Gracz dostaje wiadomość, gdy zmiana wejdzie.
+- Dane: stan 23.12.2026 bez zmian — okno zimowe lig zawodowych otwiera się 1.02.2027 (uchwała PZPN VIII/124), oficjalnych potwierdzeń transferów zimowych jeszcze nie ma; skład i przepisy 2027/28 nieopublikowane (luki paczki 1).
+- Testy: parytet 215 — transfer w dniu potwierdzenia (dzień wcześniej jeszcze w starym klubie), nazwa ligi od nowego sezonu, oba tryby kariery.
