@@ -149,6 +149,17 @@ Podający do przodu (do kolegi nie dalej niż 5 m za sobą) wybiega w wolne miej
 
 Wymaga pola `pilka.wLocie.od` (kto zagrał), które rdzeń sesji 4 zna jako `lot.kopnal` — prośba o jedną linię w migawce. Parytet 192.
 
+## Obrona przy dośrodkowaniu (G6-37/38)
+
+Gdy rywal z piłką jest w bocznej strefie przy naszym polu karnym (bliżej niż 32 m od bramki, poza szerokością pola karnego − 4 m), drużyna ustawia się tak:
+- stoperzy wg kolejności id zajmują bliższy słupek (5,5 m, 2,5 m od osi w stronę piłki), środek (8,5 m) i dalszy słupek (7 m);
+- boczny obrońca z dalszej strony staje na dalszym słupku (7 m, 6 m od osi);
+- defensywny albo środkowy pomocnik pilnuje strefy wycofania (12,5 m);
+- na dośrodkowującego naciska najbliższy zawodnik bez tych ról, czyli boczny, a nie stoper wyciągnięty z pola karnego;
+- krycie indywidualne z planu ma pierwszeństwo.
+
+Miejsca to MODEL: strefa między polem bramkowym a punktem karnym. Parytet 193.
+
 ## Wycofanie spod linii końcowej (cutback)
 
 Gdy nosiciel jest przy linii końcowej (mniej niż 7 m od niej, w szerokości pola karnego + 6 m), dostaje opcję podania po ziemi do kolegi 8–16 m od bramki (w osi ±12 m). Użyteczność to szansa podania × xG strzału nogą. Model wybiera ją zamiast dośrodkowania, gdy kolega jest wolny.
