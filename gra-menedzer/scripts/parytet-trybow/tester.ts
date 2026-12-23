@@ -4685,6 +4685,9 @@ async function sekcja2120Lod() {
   ok(/export function ustawLod\(g: THREE\.Object3D, n: 0 \| 1 \| 2\)/.test(pm) && /widocznyL0/.test(pm) && /ustawLod\(md\.g, o\.lod \?\? 0\)/.test(z3) && /lod\?: 0 \| 1 \| 2/.test(z3),
     "ustawLod(g, n): przełączanie poziomu w locie (bez klonu), widoczność części pełnej postaci zapamiętywana; stworzPostac({ lod })");
   ok(/ściągacz kołnierza/.test(pm) && /lamówka rękawa/.test(pm) && /function kolorujLod/.test(tw) && /WlosyKarty/.test(pm), "bez przeskoku przy zmianie poziomu: kołnierz, lamówka rękawa, wzór koszulki, linia włosów i oczy osoby w kolorach wierzchołków; karty długich włosów także na LOD 1");
+  const pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), Zg2 = await import("../../src/ui/three/renderer/zgodnosc");
+  ok(/function wzorStrojuLod\(/.test(pm) && /oznaczTSL\(m, "strojLod"/.test(pm) && /geo\.setAttribute\("aWzorL"/.test(pm) && pp.includes('PORTY.set("strojLod"') && Zg2.PORTY_ZNANE.has("strojLod"),
+    "wzór koszulki na LOD 1/2 na piksel (pasy, rękawy, projekt kompletu z tekstury — ten sam rzut), WebGL i WebGPU (port strojLod) — bez plam z rzadkich wierzchołków");
 }
 async function sekcja2120Kibic4k() {
   console.log("\n168. Łatka 2.1.20 (postać 4K) — kibic z bliska z modelu postaci 4K (ta sama anatomia co zawodnik, 3 pozy z klipów gry) zamiast brył-pudełek");
