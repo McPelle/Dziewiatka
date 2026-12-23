@@ -278,6 +278,17 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       w.sfg.wariant = dlugi ? "dlugi" : "krotki";
       if (dlugi) plan.sfg.rozne.naGlowki.filter((id) => id !== wyk).slice(0, 4).forEach((id, i) => ustaw(id, { x: gl - 6 - i * 2.5, y: srodek + (i - 1.5) * 3.5 }, "naGlowki"));
     } else {
+      // G6-44: wrzut rywala blisko naszego pola karnego (< 30 m od bramki) — obrona strefowa jak przy dośrodkowaniu: stoperzy na
+      // bliższym słupku (5,5 m), w środku (8,5 m) i na dalszym (7 m), jeden zawodnik w strefie zgrania (12,5 m) — MODEL
+      if (M.x < 30) {
+        const bok = M.y < srodek ? -1 : 1;
+        const so = zaw.filter((z) => z.slot === "SO" && z.zadanie !== "kryje").sort((a, b) => (a.id < b.id ? -1 : 1));
+        const miejsca: Punkt[] = [{ x: 5.5, y: srodek + bok * 2.5 }, { x: 8.5, y: srodek }, { x: 7, y: srodek - bok * 3 }];
+        so.slice(0, 3).forEach((z, i) => { z.cel = miejsca[i]; z.zadanie = "pozycja"; });
+        const dp = zaw.filter((z) => (z.slot === "DP" || z.slot === "SP") && z.zadanie !== "kryje").sort((a, b) => odl(a.cel, { x: 12.5, y: srodek }) - odl(b.cel, { x: 12.5, y: srodek }) || (a.id < b.id ? -1 : 1))[0];
+        if (dp) dp.cel = { x: 12.5, y: srodek + bok * 3 };
+        w.sfg.wariant = "obrona wrzutu w polu karnym";
+      }
       // Przepis 15.2: przeciwnicy ≥ 2 m od miejsca wrzutu
       for (const z of zaw) {
         const d = odl(z.cel, M); if (d >= WRZUT_ODLEGLOSC_M + 0.2) continue;

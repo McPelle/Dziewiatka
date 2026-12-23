@@ -155,3 +155,16 @@ Odgrywacz sesji 4 (`scripts/mecz3d-ai/sfg.ts`, 10 meczów): 8% z 61 rożnych zac
 - karne w Ekstraklasie: 0,23 gola na mecz [E], czyli ~8% goli.
 
 Rząd wielkości się zgadza. Danych dla Ekstraklasy brak, więc kalibracji nie zmieniam.
+
+
+## Wrzut rywala przy polu karnym (G6-44)
+
+Wrzut rywala bliżej niż 30 m od naszej bramki ustawia obronę strefowo, jak przy dośrodkowaniu:
+- stoperzy na bliższym słupku (5,5 m), w środku (8,5 m) i na dalszym słupku (7 m);
+- defensywny albo środkowy pomocnik w strefie zgrania (12,5 m);
+- krycie indywidualne z planu ma pierwszeństwo;
+- wszyscy przeciwnicy co najmniej 2 m od miejsca wrzutu (Przepis 15.2).
+
+Miejsca to MODEL. Parytet 194.
+
+**Luka (G6-43):** rzut wolny pośredni w polu karnym bliżej niż 9,15 m od bramki. Przepis 13.2 pozwala wtedy obrońcom stać na linii bramkowej między słupkami. Wymaga rozróżnienia wolnego pośredniego w migawce (`PrzepisMigawki.posredni`) — do sesji 1 i 4.

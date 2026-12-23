@@ -5946,6 +5946,13 @@ async function sekcja194AiSfg() {
   ok(mur.length >= 3, `rzut wolny: mur rywala ~9,15 m od piłki (${mur.length} zawodników)`);
   const rd = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "rozny", sd: 0, miejsce: MD.zDruzyny([105, 0], 1, 105, 68) } });
   ok(rd.filter((o) => o.zadanie === "sfg").length >= 20, "rożny: wszyscy z pola dostają miejsca z planu SFG (zadanie sfg)");
+  // wrzut rywala blisko naszego pola karnego (G6-44): stoperzy w strefie 5,5–8,5 m przed bramką, rywale ≥ 2 m od miejsca wrzutu (Przepis 15.2)
+  { const ME2 = await import("../../src/engine/mecz"); const M: [number, number] = [52.5 - 20, 34];
+    const wr = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "aut", sd: 0, miejsce: M } }), d1 = x.m.druzyny[1];
+    const sl = new Map(ME2.przydzielSloty(m, d1.zawodnicy.map((z) => z.id), d1.formacja, false).filter((r) => r.id).map((r) => [r.id!, r.slot]));
+    const so = wr.filter((o) => sl.get(o.id) === "SO"), d1ids = new Set(d1.zawodnicy.map((z) => z.id));
+    ok(so.length >= 2 && so.every((o) => 52.5 - o.ruch.cel[0] >= 4.5 && 52.5 - o.ruch.cel[0] <= 9.5 && Math.abs(o.ruch.cel[1]) <= 9) && wr.filter((o) => d1ids.has(o.id)).every((o) => Math.hypot(o.ruch.cel[0] - M[0], o.ruch.cel[1] - M[1]) >= 1.99),
+      `wrzut rywala przy polu karnym: stoperzy w strefie 5,5–8,5 m przed bramką (${so.length}), wszyscy ≥ 2 m od miejsca wrzutu (Przepis 15.2)`); }
   // rzut od bramki (Przepis 16): przeciwnicy poza polem karnym; wariant krótki / długi z instrukcji „wznowienie” (T3 — API taktyki)
   const T3 = await import("../../src/engine/taktykaZespolu/mecz3d");
   const rb = AI.decyzjeTicku(m, { ...x.m, przepis: { rodzaj: "rzutOdBramki", sd: 0, miejsce: MD.zDruzyny([5.5, 30], 1, 105, 68) } });
