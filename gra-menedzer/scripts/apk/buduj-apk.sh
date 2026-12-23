@@ -9,8 +9,7 @@
 #   KS      klucz podpisu (domyślnie ~/.dziewiatka-apk/dziewiatka.jks) — tworzony przy pierwszym budowaniu, NIGDY nie trafia do repo;
 #           zrób kopię zapasową (klucz + hasło): każda aktualizacja APK musi być podpisana tym samym kluczem
 #   KS_PASS hasło klucza (wymagane)
-#   MAVEN_MIRROR=1 — tylko gdy Maven Central jest niedostępny (np. awaria): oficjalny mirror Google Maven Central. Domyślnie WYŁĄCZONE
-#           (nie służy do omijania limitów — przy HTTP 429 odczekaj i spróbuj ponownie).
+# Zależności Gradle wyłącznie z Maven Central i Google Maven; przy HTTP 429 (limit zapytań) — odczekaj i uruchom ponownie.
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 W=${W:-$HOME/dziewiatka-apk}; mkdir -p "$W"
@@ -26,7 +25,6 @@ if [ ! -x "$SDKM" ]; then
   yes | "$SDKM" --licenses >/dev/null || true
   "$SDKM" "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
 fi
-if [ "${MAVEN_MIRROR:-0}" = 1 ]; then mkdir -p "$GRADLE_USER_HOME/init.d"; cp "$REPO/scripts/apk/mirror-maven.gradle" "$GRADLE_USER_HOME/init.d/"; else rm -f "$GRADLE_USER_HOME/init.d/mirror-maven.gradle"; fi
 
 # 2) Kopia gry poza repozytorium (expo export zapisuje .expo/ i pamięci podręczne) → ta sama strona co PWA (sw.js, manifest, 3d/…)
 mkdir -p "$W/gra"; tar -C "$REPO" --exclude=./node_modules --exclude=./.git --exclude=./dist -cf - . | tar -C "$W/gra" -xf -

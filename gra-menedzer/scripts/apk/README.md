@@ -22,8 +22,8 @@ przeglądarki, przeniesienie byłoby osobnym projektem.
 - **Prawdziwa gra:** `expo export --platform web` (≈ 5 min) → `build-strona.mjs` → powłoka → `assembleRelease` → zipalign → apksigner:
   **APK 271 MB, podpis zweryfikowany**. NIE uruchomiony na telefonie ani emulatorze (brak urządzenia w kontenerze) — wydajność WebGL,
   pamięć i dźwięk w WebView niesprawdzone.
-- Maven Central zwrócił w kontenerze HTTP 429 — budowę dokończono oficjalnym mirrorem Google Maven Central. W skrypcie mirror jest
-  **domyślnie wyłączony** (`MAVEN_MIRROR=1` tylko przy awarii Maven Central; nie do omijania limitów).
+- Zależności Gradle: wyłącznie Maven Central i Google Maven. Przy HTTP 429 z Maven Central — odczekać i ponowić (bez obchodzenia limitu).
+- Plik APK nie trafia do repozytorium (artefakt budowy w katalogu roboczym `W`).
 
 ## Do podpięcia przy scaleniu (poza obszarem sesji 3)
 - Mecz (Mecz3D, sesja 4): `orientacjaMeczu()` na starcie meczu, `orientacjaMenu()` po meczu.
