@@ -261,3 +261,13 @@ Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5
   w UV tych trójkątów (884) jasne detale obcięte do lokalnej średniej, ciemne pory zostają (raz; obraz „skora_e2czolo”).
 * Zrzut `e2_czolo_linia_przed_po.jpg` (osoby 0/4/5, światło meczu). Testy: tsc, parytet 20+150–169, jakosc4k 46 OK.
 * **Werdykt własny:** linia LEPIEJ (zniknęła), ślad na skroni LEPIEJ (prawie zero, bardzo słaby u jednej osoby).
+
+### E2 POWRÓT 1 — (2) spodenki, rękawy, barki
+* **Spodenki („pielucha”, wybrzuszenie w kroku):** wypukłość to bryła ciała MakeHuman pod spodenkami (niewidoczna) — skóra przodu
+  krocza spłaszczona do płaszczyzny przodu ud (dołek między udami wypełniony), a przód spodenek wisi prosto z bioder/podbrzusza
+  (z ≥ najbardziej wysunięty punkt powyżej − 0,15·dy, jak opadanie koszulki). Bez zmiany pasa i zakładki koszulki (y < 0,95).
+  Zrzut `e2_spodenki_krocze_przed_po.jpg`. Werdykt: LEPIEJ (bez wybrzuszenia; zostaje lekki cień w rozwidleniu nóg).
+* **Rękawy:** pomiar w generatorze — odstęp rękawa od ramienia: mediana 10,7 mm, p90 14,6 mm (≤ 1,5 cm jak N3). Ciaśniejszy rękaw
+  (7–11 mm) łamał strażnika 164 (parada z ręką w górze: skóra barku wychodzi ponad rękaw) — zostaje obecny krój. Werdykt: RÓWNO.
+* **Barki:** odstęp 11 mm (mediana); kształt barku to bryła ciała (mięśnie naramienne typu „umięśniony”) — bez zmian w tym kroku.
+* Testy: tsc, parytet 20+150–169 (strażnik 164: 0 przebić), jakosc4k 46.

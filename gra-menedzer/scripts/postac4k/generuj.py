@@ -926,6 +926,20 @@ def main():
         return m
     # wcięcie między pośladkami: dla powłok stroju zastępujemy je „mostem” (wierzchołki wyciągnięte na obwiednię i rozłożone
     # równomiernie relaksacją) — bez zagiętych trójkątów na środku pleców i spodenek
+    # 2.1.20 (E2 POWRÓT 1, pkt 2): przód krocza — spodenki jak „pielucha” z wybrzuszeniem: wypukłość to bryła ciała MakeHuman
+    # (pod spodenkami niewidoczna), więc spłaszczona sama skóra: płasko na wysokości przodu ud, dołek między udami wypełniony,
+    # relaksacja; powłoki strojów idą za nią (warunek ≥ 4 mm od skóry nie odtwarza już wybrzuszenia)
+    przod_k = (Vg[:, 2] > 0.0) & (np.abs(Vg[:, 0]) < 0.065) & (Vg[:, 1] > 0.76) & (Vg[:, 1] < 0.95)
+    uda_i = np.nonzero((Vg[:, 2] > -0.02) & (np.abs(Vg[:, 0]) > 0.065) & (np.abs(Vg[:, 0]) < 0.13) & (Vg[:, 1] > 0.74) & (Vg[:, 1] < 1.01))[0]
+    zcel = Vg[:, 2].copy()
+    for i_ in np.nonzero(przod_k)[0]:
+        ok = np.abs(Vg[uda_i, 1] - Vg[i_, 1]) < 0.01
+        if ok.any():
+            zb = Vg[uda_i[ok], 2].max() - 0.003
+            zcel[i_] = zb if Vg[i_, 1] < 0.91 else min(Vg[i_, 2], zb + 0.1 * abs(Vg[i_, 0]))
+    Vg[przod_k, 2] = zcel[przod_k]
+    for _ in range(40): Vg = wygladz(Vg, kr, przod_k, 1, 0.5)
+    Nn_ = normalne(Vg, tri_all); Nall[przod_k] = Nn_[przod_k]
     Vmost = Vg.copy()
     lata = (Vg[:, 2] < -0.02) & (np.abs(Vg[:, 0]) < 0.06) & (Vg[:, 1] > 0.74) & (Vg[:, 1] < 1.12)
     tyl_i = np.nonzero((Vg[:, 2] < -0.02) & (Vg[:, 1] > 0.72) & (Vg[:, 1] < 1.14) & (np.abs(Vg[:, 0]) < 0.2))[0]
@@ -974,6 +988,11 @@ def main():
     for _ in range(20):
         S_ = np.zeros_like(Pk); np.add.at(S_, kb_[:, 0], Pk[kb_[:, 1]]); dg = np.bincount(kb_[:, 0], minlength=n)
         m_ = hem & (dg > 0); Pk[m_] = Pk[m_] * 0.5 + 0.5 * (S_[m_] / dg[m_][:, None]); Pk[m_, 1] = Vg[m_, 1] + (Pk[m_, 1] - Vg[m_, 1]) * 0  # linia na stałej wysokości
+    # (pkt 2) pomiar odstępu rękawa i barków od skóry (Gra B N3: rękaw ≤ 1,5 cm). Ograniczanie odstępu łamało strażnika 164
+    # (parada z ręką w górze: skóra barku/ramienia wychodzi ponad ciaśniejszy rękaw) — zostaje pomiar
+    dK = np.einsum("ij,ij->i", Pk - Vg, Nall); mKo = wierzch(["Koszulka", "KS"])
+    for opis_, mm_ in (("rękaw", mKo & np.isin(np.arange(n), np.unique(tri_all[Z == "reka"]))), ("barki y>1.38", mKo & (Vg[:, 1] > 1.38))):
+        if mm_.any(): log(f"  odstęp {opis_}: mediana {np.median(dK[mm_])*1000:.1f} mm, p90 {np.percentile(dK[mm_], 90)*1000:.1f}, maks {dK[mm_].max()*1000:.1f}")
     Ps = powloka(["Spodenki", "KS"], OFF["Spodenki"], 30, luzS)
     # spodenki: tył przerzucony nad wcięciem między pośladkami (poziomo, z obu pośladków), krok bez wcinania
     mSp = wierzch(["Spodenki"]) & ~brzeg(["Spodenki", "KS"]) & (np.abs(Vg[:, 0]) < 0.07) & (Vg[:, 2] < 0.0)
@@ -982,6 +1001,17 @@ def main():
         ok = (np.abs(S[:, 1] - Ps[i, 1]) < 0.012) & (np.abs(S[:, 0]) < 0.09)
         if ok.any(): Ps[i, 2] = min(Ps[i, 2], S[ok, 2].min() + 0.004 * (np.abs(Ps[i, 0]) / 0.07))
     Ps = wygladz_taubin(Ps, kr, mSp, 8)
+    # (pkt 2) przód spodenek wisi prosto z bioder i podbrzusza (Gra B N3), nie wchodzi łukiem w krocze („pielucha”):
+    # z ≥ najbardziej wysunięty punkt powyżej − 0,15·dy (okno gaussowskie w x), potem wygładzenie
+    mPr = wierzch(["Spodenki"]) & ~brzeg(["Spodenki", "KS"]) & (Vg[:, 2] > 0.0) & (np.abs(Vg[:, 0]) < 0.13) & (Vg[:, 1] < 0.95)
+    Sp_ = Ps[wierzch(["Spodenki", "KS"]) & (Vg[:, 2] > 0.0)]; iP = np.nonzero(mPr)[0]
+    for i0 in range(0, len(iP), 400):
+        ii = iP[i0:i0 + 400]; P = Ps[ii]
+        dy = Sp_[None, :, 1] - P[:, None, 1]; dx = np.abs(Sp_[None, :, 0] - P[:, None, 0])
+        wx = np.exp(-(dx / 0.02) ** 2); gor = (dy > 0) & (dy < 0.2)
+        zp = np.where(gor, Sp_[None, :, 2] - 0.15 * dy - (1 - wx) * 0.05, -9).max(1)
+        Ps[ii, 2] = np.maximum(P[:, 2], np.minimum(zp, P[:, 2] + 0.03))
+    Ps = wygladz_taubin(Ps, kr, mPr, 10)
     # zakładka koszulki na spodenkach: spodenki pod koszulką tuż przy skórze (nigdy nie przebijają koszulki)
     mKS = wierzch(["KS"])
     Ps[mKS] = Vg[mKS] + Nall[mKS] * 0.003
