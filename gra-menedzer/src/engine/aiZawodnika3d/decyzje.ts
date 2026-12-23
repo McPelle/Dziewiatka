@@ -21,9 +21,14 @@ const KOSZT_STRZALU = 0.009;
 const OKNO_PRZEJSCIA = 5, PROG_SPRINTU = 35, NACH = 0.04;
 /** Dojście na pozycję przy stałym fragmencie: najwyżej 5 m/s (18 km/h, poniżej progu 19,8 km/h szybkiego biegu) — MODEL. */
 const TEMPO_SFG = 5;
+/** Tempo dojścia bez zadania pilnego: nachylenie 1,5–6 m i 6–15 m (MODEL; kalibracja biegu > 14,4 km/h do Bradley i in. 2009:
+ *  średnio 2549 m na zawodnika z pola — przegląd 0,35/0,1 → 3,9 km, 0,3/0,07 → 2,7 km). */
+const T_SR: [number, number] = [0.3, 0.07];
+/** Mnożnik tempa pozycji (MODEL; proporcje Bradley i in. 2009 — przegląd skal 0 / 0,3 / 0,5 / 1 na odgrywaczu sesji 4). */
+const WSP_POZYCJI: Partial<Record<string, number>> = { SO: 0.979, LO: 1.02, PO: 1.02, LWA: 1.02, PWA: 1.02, LP: 1.018, PP: 1.018, LS: 1.018, PS: 1.018, DP: 0.985, SP: 0.985, OP: 0.985, NAP: 0.997, DN: 0.997 };
 /** Premia użyteczności długiego podania bramkarza do przodu (MODEL, kalibracja na odgrywaczu sesji 4 do 47% podań ≥ 32 m — Opta Analyst, PL 2024/25:
  *  przegląd 0 / 0,01 / 0,015 / 0,02 / 0,025 / 0,04 → 39 / 40 / 44 / 46 / 48 / 57% w laboratorium kształtu; 0,022 → 42,5% w laboratorium 40 meczów). */
-const PREMIA_DLUGIE_BR = 0.026;
+const PREMIA_DLUGIE_BR = 0.03, BAZA_DLUGIE_BR = -0.01;
 interface Pamiec { przydz: Map<string, ReturnType<typeof przydzielSloty>>; plan: Map<string, PlanZespolu> }
 const PAM = new WeakMap<StanGry, Pamiec>();
 const pam = (s: StanGry): Pamiec => { let p = PAM.get(s); if (!p) { p = { przydz: new Map(), plan: new Map() }; PAM.set(s, p); } return p; };
@@ -75,10 +80,14 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
     // laboratorium: dystans zawodnika z pola ~10,4 km, > 20 km/h ~900 m, ~48 sprintów > 25 km/h. Zasada: marsz i trucht przy korekcie
     // pozycji, bieg przy dłuższym dojściu (poniżej 20 km/h), szybki bieg dopiero przy dużej stracie, sprint tylko przy zadaniu pilnym
     // (pressing, podłączenie, faul, odbiór podania w locie). Przy celu < 1,5 m — mikroruch (cel drga ±2 m co 2,5 s), nie stanie w miejscu.
+    // współczynnik pozycji (bez zadania pilnego): proporcje biegu > 14,4 km/h wg Bradley i in. 2009 (J Sports Sci 27) — boczni pomocnicy
+    // ×1,23, środkowi ×1,11, boczni obrońcy ×1,02, napastnicy ×0,92, środkowi obrońcy ×0,72 średniej; mnożniki tempa — MODEL kalibracji
+    const wspPoz = new Map((przydz ?? []).filter((r) => r.id).map((r) => [r.id!, WSP_POZYCJI[r.slot] ?? 1]));
     const tempo = (x: Gracz, c: V2, pilne = false) => {
       const dd = odl(x.p, c), vm = vMax(x.z, x.kond);
       if (pilne) return dd < 3 ? Math.min(vm, 3 + dd) : vm;
-      return dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * 0.35 : dd < 15 ? 3.9 + (dd - 6) * 0.1 : Math.min(vm * 0.95, 4.8 + (dd - 15) * NACH);
+      const w = wspPoz.get(x.id) ?? 1;
+      return w * (dd < 1.5 ? 1.5 : dd < 6 ? 1.8 + dd * T_SR[0] : dd < 15 ? 1.8 + 6 * T_SR[0] + (dd - 6) * T_SR[1] : Math.min(vm * 0.95 / w, 1.8 + 6 * T_SR[0] + 9 * T_SR[1] + (dd - 15) * NACH));
     };
     const mikro = (x: Gracz, c: V2): V2 => { const o = Math.floor(m.t / 2.5); return [c[0] + (h01(`${m.ziarno}|${x.id}|mx|${o}`) - 0.5) * 4, c[1] + (h01(`${m.ziarno}|${x.id}|mz|${o}`) - 0.5) * 4]; };
     const naciskNa = (p: V2) => Math.max(0, ...R.map((r) => 1 - zakres((odl(r, p) - 1) / 4, 0, 1))); // 0–1: rywal w promieniu ~5 m
@@ -213,7 +222,7 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
     // podanie do przodu, krótkie — bezpieczne krótkie (MODEL małych premii)
     const styl = it.rozegranie === "dlugie" || it.rozegranie === "bezposrednie" ? (d > 28 && o.p[0] > x.p[0] ? 0.006 : 0) : it.rozegranie === "krotkie" ? (d > 28 ? -0.006 : d < 15 ? 0.002 : 0) : 0;
     // bramkarz: długie wprowadzenie do przodu (≥ 32 m) — premia wg stylu rozegrania (Opta: 47% podań bramkarzy PL 2024/25 ≥ 32 m) — MODEL
-    const brDl = jestBR && gora && o.p[0] > x.p[0] + 25 ? PREMIA_DLUGIE_BR * (it.rozegranie === "krotkie" ? 0.5 : it.rozegranie === "dlugie" || it.rozegranie === "bezposrednie" ? 1.6 : 1) : 0;
+    const brDl = jestBR && gora && o.p[0] > x.p[0] + 25 ? PREMIA_DLUGIE_BR * (it.rozegranie === "krotkie" ? -0.5 : it.rozegranie === "dlugie" || it.rozegranie === "bezposrednie" ? 0.6 : 0) + BAZA_DLUGIE_BR : 0;
     const u = p * wartosc(o.p, dl, sz, GE) - (1 - p) * (strata(o.p) + w0) + styl + brDl + k.szum(`p${o.id}`);
     opcje.push({ typ: "podanie", cel: o.p, doKogo: o.id, sila: zakres(d / 45, 0.2, 1), tor: gora ? (d > 32 ? "gora" : "lob") : "ziemia", p, uzytecznosc: u });
     // prostopadłe: kolega blisko linii spalonego i szybszy — piłka za linię obrony

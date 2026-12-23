@@ -350,6 +350,23 @@ Lab sesji 4 (40 meczów, `DLUGIE_BRAMKARZA` = 0):
 - podania bramkarza ≥ 32 m 44,4%;
 - parytet 3D = silnik.
 
+## G6-31: bieg wg pozycji (Bradley i in. 2009) i odliczanie 5 s sędziego
+
+**Bieg > 14,4 km/h na 90 min** (przed → po, Bradley 2009):
+- boczni pomocnicy: 4156 → 3136 m (3138);
+- środkowi pomocnicy: 4224 → 3125 m (2825);
+- boczni obrońcy: 3478 → 2538 m (2605);
+- napastnicy: 3538 → 2386 m (2341);
+- środkowi obrońcy: 3076 → 1939 m (1834).
+
+Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9,82 km, > 20 km/h 713 m, sprinty 43,5, podania bramkarza ≥ 32 m 50,6%, wszystko w normie.
+
+**Odliczanie 5 s** (e14b17fbe), klip `sedziaOdliczanie` z licznikiem 5 → 1:
+- bramkarz z piłką w rękach od 3. do 8. s (IFAB 12.3);
+- celowe opóźnianie wrzutu i rzutu od bramki, z gwizdkiem (IFAB 15.2 / 16.2).
+
+**Regresja świeżości w karierze zawodnika** (e4322c6fe): plan asystenta działa tylko w karierze menedżera. latka203 G: 57,4% wobec 67,6% (limit 15 pp).
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).
