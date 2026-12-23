@@ -1227,7 +1227,8 @@ export function zagrajKolejke(s: StanGry) {
       // Przepis PZPN: za mało młodzieżowców w jedenastce = walkower 0:3 (I liga 1, II/III liga 2, IV+ 1).
       const pM = s.kluby[s.mojKlub].poziom; const wymogM = moj ? wymogMlodziezowca(pM, s.sciezka, s.ligi[pM - 1]?.nazwa) : 0;
       const maM = skladMoj.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pM, s.sciezka)).length;
-      if (wymogM > 0 && maM < wymogM) {
+      // mecz rozegrany na żywo nie zamienia się później w walkower: skład z transmisji sprawdzono przy wyjściu na boisko (jak losowanie wyżej)
+      if (!live && wymogM > 0 && maM < wymogM) {
         const uSiebie = dom === s.mojKlub;
         const w = { dom, gosc, gd: uSiebie ? 0 : 3, gg: uSiebie ? 3 : 0, zdarzenia: [], walkower: true };
         s.ostatnieOceny = [];
@@ -1236,7 +1237,7 @@ export function zagrajKolejke(s: StanGry) {
         return w;
       }
       // Przepis PZPN o cudzoziemcach: za dużo zawodników spoza UE w jedenastce = walkower 0:3.
-      if (moj) {
+      if (moj && !live) {
         const limit = limitSpozaUE(pM, s.sciezka, s.ligi[pM - 1]?.nazwa);
         if (ileSpozaUE(s, skladMoj, pM) > limit) {
           const uSiebie = dom === s.mojKlub;
