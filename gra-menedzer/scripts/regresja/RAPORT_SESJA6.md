@@ -376,6 +376,13 @@ Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9
 | G6-54 sprinty 75–90′ | 324975b1f | pomiar −5% (dane −15…−30%); poprawki AI w szumie → nie wprowadzone, przekazane sesji 4 (vMax rdzenia) | Bradley 2009 |
 | G6-55 kondycja z silnika w 3D | bff60ee8e | zmęczony w silniku (40) wolniej w 3D 0/111 → 111/111 | kondycja silnika |
 
+| G6-57 wybór wznowienia bramkarza gracza | e860bd49b | wykop → koledzy pod wykop 0/30 → 30/30 (pole `zamiarBramkarza`, wypełnia rdzeń sesji 4) | IFAB Przepis 11; MODEL |
+| G6-58 lotny bramkarz gracza (futsal) | b93929a7c | w bramce: system 5 na 4 → zwykły | MODEL |
+| G6-60 poprawka G6-52/57 w hali | 95252eab6 | cele 11-osobowe na boisku 40 × 20 → system hali | IFAB Przepis 1 |
+| G6-62 wprowadzenie ręką, plaża bez wykopu z rąk | 86d80ee3d, 225f59268 | rzut od bramki w hali: kopnięcie → wyrzut; plaża ≥ 30 m: wykop → wyrzut | Piłka Plażowa FIFA 2024/25 P16 s. 104, P12 s. 75; Futsal FIFA 2025/26 P16 s. 111 |
+| G6-63 wydajność A/B | — | ten sam stan.json, 3 przebiegi: mediana iPhone ×4 1,20 → 0,79, Android ×6 0,93 → 0,98 ms/tick (rozrzut) | pomiar |
+| G6-64 bramkarz hali 4 s | b5f4664df | test 6/6 (AI już zgodne, bez zmiany kodu) | P12 plaży s. 75, futsalu s. 76 |
+
 * **Uzgodnienie BR ≥ 32 m z sesją 4:** czysty aac74d69d 29,9%, po scaleniu z tą gałęzią 45,5% (norma 47 ± 5). Różnica tylko w
   `BAZA_DLUGIE_BR` (−0,01 na stanie sesji 4, +0,03 tutaj).
 * **Zmiany w autogrze (zgłoszenie sesji 3):** `dograjDoKonca` ustawia `m.asystent` na czas autogry. Pomiar (EK, 300 par, gracz − ta sama
