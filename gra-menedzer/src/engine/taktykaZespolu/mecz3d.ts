@@ -12,7 +12,6 @@
 // UKŁAD WSPÓŁRZĘDNYCH (metry, w ramce DRUŻYNY): x — od własnej linii bramkowej (0) do linii bramkowej rywala (boisko.dl);
 // y — od lewej linii bocznej (0) do prawej (boisko.sz), patrząc w stronę bramki rywala. Rdzeń 3D przelicza na swoją scenę
 // (druga drużyna: x' = dl − x, y' = sz − y). Liczby przepisów: przepisyIfab/wymiary (Przepis 1) i przepisyIfab/odleglosci (13–17).
-import { decydujeGracz } from "../meczNaZywo";
 import { przydzielSloty } from "../mecz";
 import { SLOT, siatkaFormacji } from "../taktyka";
 import { PRZEPIS_1 } from "../przepisyIfab/wymiary";
@@ -326,6 +325,6 @@ export function miejsceZaslony(plan: PlanZespolu, mur: Punkt[]): Punkt | null {
 export function intencjaZMeczuNaZywo(s: StanGry, m: { dom: { klubId: string; naBoisku: string[]; formacja: string; nastawienie: Nastawienie }; gosc: { klubId: string; naBoisku: string[]; formacja: string; nastawienie: Nastawienie } },
   sd: "dom" | "gosc", pilka: Punkt, faza: FazaGry, o: { wyzwalacz?: Wyzwalacz; sfg?: StalyFragment; boisko?: Boisko } = {}): IntencjaZespolu3D {
   const z = sd === "dom" ? m.dom : m.gosc, r = sd === "dom" ? m.gosc : m.dom;
-  const reczne = decydujeGracz(s, z.klubId) && !!s.taktyka?.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja; // jak `sila` w meczNaZywo
+  const reczne = z.klubId === s.mojKlub && !!s.taktyka?.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja; // jak `sila` w meczNaZywo
   return intencjaTaktyczna3D(s, { klubId: z.klubId, rywalId: r.klubId, naBoisku: z.naBoisku, naBoiskuRywala: r.naBoisku, formacja: z.formacja, nastawienie: z.nastawienie, pilka, faza, reczne, ...o });
 }

@@ -7,7 +7,6 @@
 import type { StanGry, Taktyka } from "../types";
 import type { ZgranieInstrukcji } from "./typy";
 import { tozsamoscTrenera } from "../karuzelaTrenerska/tozsamosc";
-import { decydujeGracz } from "../meczNaZywo"; // kto prowadzi klub: jedna definicja silnika (moduł nie zna trybu kariery)
 
 export const ZGRANIE_MAX = 10;
 export const ZGRANIE_START = 6;     // klub bez historii (stary zapis, nowy świat): zna swój system „średnio”
@@ -25,8 +24,7 @@ export function kluczTaktyki(t: Taktyka): string {
 export function kluczAI(s: StanGry, klubId: string): string {
   try { const t = tozsamoscTrenera(s, klubId); return h32(`${t.styl}|${t.pressing}|${t.linia}|${t.ulubiona}`); } catch { return "ai"; }
 }
-/** G6-75: taktyka gracza tylko dla klubu, o którym decyduje gracz (decydujeGracz silnika); inaczej plan trenera AI. */
-export const kluczKlubu = (s: StanGry, klubId: string) => (decydujeGracz(s, klubId) && s.taktyka ? kluczTaktyki(s.taktyka) : kluczAI(s, klubId));
+export const kluczKlubu = (s: StanGry, klubId: string) => (klubId === s.mojKlub && s.taktyka ? kluczTaktyki(s.taktyka) : kluczAI(s, klubId));
 
 /** Zgranie instrukcji 0–1 przy obecnym kluczu (przed meczem: zmieniony zestaw = poziom już po spadku). */
 export function zgranieInstrukcji(s: StanGry, klubId: string, klucz = kluczKlubu(s, klubId)): number {

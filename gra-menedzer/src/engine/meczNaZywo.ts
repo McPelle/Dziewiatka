@@ -312,7 +312,7 @@ const NAST: Record<Nastawienie, { swoje: number; rywala: number }> = {
 // siła z bieżącą kondycją liczona co minutę; wcześniej przydział (macierz dopasowań) liczono od nowa w każdej minucie.
 const PRZYDZ = new WeakMap<ZespolLive, { k: string; p: ReturnType<typeof przydzielSloty> }>();
 function sila(s: StanGry, z: ZespolLive) {
-  const reczne = decydujeGracz(s, z.klubId) && !!s.taktyka.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja; // sesja 6 (G6-75): w karierze zawodnika klub prowadzi trener AI
+  const reczne = z.klubId === s.mojKlub && !!s.taktyka.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja;
   const f = FORMACJE[z.formacja] ? z.formacja : "4-4-2", k = `${f}|${reczne ? 1 : 0}|${z.naBoisku.join(",")}`;
   let c = PRZYDZ.get(z); if (!c || c.k !== k) { c = { k, p: przydzielSloty(s, z.naBoisku, f, reczne) }; PRZYDZ.set(z, c); }
   return silaSkladu(s, z.naBoisku, f, reczne, c.p);
