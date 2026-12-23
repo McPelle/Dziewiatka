@@ -88,7 +88,7 @@ void main() {
   vec3 q = abs((p - uSrodek) / (uRozmiar * 0.5));
   vA = smoothstep(2.0, 6.0, d) * (1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)))) * step(aLos, uGest);
   float px = (0.02 + aLos * 0.025) * uSkala / max(d, 0.1); // płatek ~2–4,5 cm (poprawka S4 w obszarze S7: bliskie większe)
-  gl_PointSize = clamp(px, 2.2, 9.0); // dalekie płatki: min. 1,6 px, za to bledsze (jasność ∝ powierzchnia) — gęsta „zasłona” jak w TV
+  gl_PointSize = clamp(px, 2.2, 14.0); // poprawka S4: bliskie płatki do 14 px (kamera TV wysoko) // dalekie płatki: min. 1,6 px, za to bledsze (jasność ∝ powierzchnia) — gęsta „zasłona” jak w TV
   vA *= clamp(px * px / 2.56, 0.6, 1.0); // poprawka S4: dalekie płatki wyraźniejsze (śnieżyca widoczna w kamerze TV)
   gl_Position = projectionMatrix * mv;
 }`,
@@ -120,7 +120,7 @@ export function zbudujOpady(scena: THREE.Scene, p: PlanPogodySwiatla, o: { jasno
   if (U2) grupa.add(snieg({ ...p, dna: p.dna ^ 0x1d2 }, Math.round(n * (p.profil.nazwa === "komputer" ? 0.6 : 0.35)), U2));
   // warstwa bliska (poprawka S4): duże, rozmyte płatki kilka metrów przed obiektywem — w kamerze TV widać, że pada (12 × 9 × 12 m, 7 m przed kamerą)
   const U3: Record<string, THREE.IUniform> | null = sniezy ? { ...U, uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: new THREE.Vector3(12, 9, 12) }, uSkala: { value: 600 } } : null;
-  if (U3) grupa.add(snieg({ ...p, dna: p.dna ^ 0x3c4 }, Math.round((p.profil.nazwa === "komputer" ? 700 : 260) * (0.55 + 0.45 * nat)), U3));
+  if (U3) grupa.add(snieg({ ...p, dna: p.dna ^ 0x3c4 }, Math.round((p.profil.nazwa === "komputer" ? 1100 : 420) * (0.55 + 0.45 * nat)), U3));
   let rb: THREE.Mesh | undefined;
   if (!sniezy && p.profil.rozbryzgi > 0) { rb = rozbryzgi(p, Math.round(p.profil.rozbryzgi * (0.4 + 0.6 * nat)), { ...U, uKolor: { value: kol.clone().multiplyScalar(1.2) } }); grupa.add(rb); }
   scena.add(grupa);

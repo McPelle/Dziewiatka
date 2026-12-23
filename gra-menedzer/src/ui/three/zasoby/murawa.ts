@@ -194,6 +194,8 @@ if (uLinie > 0.5) {
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
   farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
   farba *= 1.0 - woda * 0.7;
+  // poprawka S4 w obszarze S7: linie odśnieżone — pas trawy (~3 szerokości linii) wolny od śniegu pod linią, jak odśnieżają gospodarze
+  if (snieg > 0.0) { float pas = 1.0 - smoothstep(hw * 3.0, hw * 3.0 + max(aa, 0.08), dL); kol = mix(kol, vec3(0.13, 0.2, 0.1) * (0.85 + 0.15 * tA.g), pas * snieg * 0.9); }
   vec3 kolL = uSnieg > 0.5 ? vec3(0.9, 0.22, 0.04) : vec3(0.86, 0.87, 0.85) * (0.9 + 0.1 * tA.r);
   kol = mix(kol, kolL, farba);
 }
