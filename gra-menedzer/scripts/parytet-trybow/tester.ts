@@ -4850,6 +4850,12 @@ async function sekcja258OdmianaMorfeusz() {
   ok(O.osobaZNapisuP("Piotr Plewnia", "B") === "Piotra Plewnię" && O.osobaP("Maksymilian", "Soja", "D") === "Maksymiliana Soi" && O.zZe("Śląska") === "ze" && O.zZe("Stali") === "ze" && O.zZe("Sokoła") === "z" && O.zZe("Wisły") === "z" && O.zZe("Wrocławia") === "ze" && O.nazwiskoP("Suleja", "C") === "Sulei"
     && /\$\{zZe\(od\)\} \$\{od\} do \$\{dd\}/.test(kr) && /zastępuje \$\{osobaZNapisuP\(t\.stary, "B"\)\}/.test(kr) && /Warto zacząć od \$\{mlodzi\.map\(\(z\) => `\$\{osobaP\(/.test(pl),
     "po przyimkach właściwy przypadek (LanguageTool PREP_CASUS 63 → 11 w 120 dniach gry): „ze Śląska Wrocław do Lecha Poznań”, „zastępuje Piotra Plewnię”, „od Maksymiliana Soi”");
+  ok(O.klubP("Hetman Zamość", "Zamość", "D", false) === "Hetmana Zamość" && O.klubP("Przebój Wolbrom", "Wolbrom", "D", false) === "Przeboju Wolbrom" && O.klubP("Bruk-Bet Termalica Nieciecza", "Nieciecza", "D", false) === "Bruk-Betu Termaliki Nieciecza"
+    && /spierają się o \$\{o\}/.test(czytaj("src/engine/generatorSztabu/zycieRozbudowa.ts")) && /klubP: klubP\(k\.nazwa, k\.miasto, "Ms", false\)/.test(czytaj("src/engine/smaczki/rekordy.ts")),
+    "bramka LanguageTool znalazła i poprawiono: „z Hetman Zamość”, „do Przebój Wolbrom”, „do Bruk-Bet Termaliki”, „w Hutnik Kraków”, „co do kto zamawia” (13 rdzeni klubów z Morfeusza 2)");
+  const pr = JSON.parse(czytaj("scripts/jezyk/progi.json")) as { suma: number; reguly: Record<string, number>; ostre: Record<string, string[]> };
+  ok(fs.existsSync(path.join(GRA, "scripts/jezyk/bramka.sh")) && pr.suma <= 63 && pr.reguly.PREP_CASUS <= 5 && pr.ostre.PREP_CASUS.length <= 3 && Array.isArray(pr.ostre.Z_ZE),
+    `bramka polszczyzny (scripts/jezyk/bramka.sh, LanguageTool lokalnie): suma ≤ ${pr.suma}, reguły ostre — każde trafienie spoza listy (${pr.ostre.PREP_CASUS.join(", ")}) oblewa`);
   ok(fs.existsSync(path.join(GRA, "scripts/jezyk/sprawdzOdmiane.py")) && /morfeusz\.sgjp\.pl\/doc\/license/.test(czytaj("scripts/jezyk/sprawdzOdmiane.py")),
     "pełny sprawdzian (6193 formy świata gry) — scripts/jezyk: zrzutOdmiany.ts + sprawdzOdmiane.py (Morfeusz 2, BSD-2, poza grą)");
 }

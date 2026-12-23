@@ -1,0 +1,20 @@
+{
+ "_opis": "Progi bramki LanguageTool (pkt 47, sesja 2): stan po poprawkach na 120 dniach kariery menedżera (ziarno 47) — nowe szablony nie mogą ich podnieść.",
+ "suma": 63,
+ "reguly": {
+  "PREP_CASUS": 5,
+  "Z_ZE": 0,
+  "SKLADNIA_LICZEBNIKA": 0,
+  "ZAIMKI_DLUZSZE": 0,
+  "DOUBLE_PUNCTUATION": 0
+ },
+ "ostre": {
+  "PREP_CASUS": [
+   "PZPN",
+   "ZUS",
+   "Bruk"
+  ],
+  "Z_ZE": []
+ },
+ "_ostre": "Reguły ostre: każde trafienie spoza listy (sprawdzone fałszywe alarmy: skrótowce PZPN/ZUS w dopełniaczu, człon „Bruk” z Bruk-Betu) oblewa bramkę."
+}

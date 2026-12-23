@@ -31,3 +31,4 @@ Czytelniej na małym telefonie: żaden napis nie jest mniejszy niż 10 px, nagł
 Głosy: prezes, lekarz, kierownik, skaut, sędzia czy dziennikarz mówią w rozmowach własnym głosem, dopasowanym do wieku i wyglądu, a rozmowę bez grafiki 3D można odsłuchać przyciskiem „🔊 Odsłuchaj”.
 Polszczyzna w rozmowach i wiadomościach: poprawna odmiana imion, nazwisk, klubów i miejscowości („Cezarego”, „Wróbla”, „w Bochni”), a w kronice świata „ze Śląska Wrocław do Lecha Poznań” zamiast nazw w mianowniku.
 Rozmowy mniej się powtarzają: trener akademii, rodzic sponsora, trenerzy rywali i Ty na spotkaniach z zarządem mówicie za każdym razem innymi słowami.
+Kolejne poprawki polszczyzny: „z Hetmana Zamość”, „do Bruk-Betu Termaliki Nieciecza”, „w Hutniku Kraków”, a sztab „spiera się o to, kto zamawia busa”; zniknęła też podwójna kropka w raporcie asystenta.

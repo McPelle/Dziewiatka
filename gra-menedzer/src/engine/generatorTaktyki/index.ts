@@ -305,7 +305,7 @@ function raportPlanu(s: StanGry, p: PlanAsystenta, c: { obecna: string; ment: st
   const r = p.rywal;
   const top = p.rankingFormacji[0];
   const mecz = r ? `Na mecz ${zZe(narzKlubu(r.nazwa))} (${r.puchar ? "puchar, " : ""}${r.uSiebie ? "u siebie" : "na wyjeździe"})` : "Na najbliższy mecz";
-  out.push(`${mecz} ustawiam ${p.formacja}${p.formacja !== c.obecna ? ` zamiast ${c.obecna}` : ""}${top?.powod ? ` — ${top.powod}` : ""}.`);
+  out.push(`${mecz} ustawiam ${p.formacja}${p.formacja !== c.obecna ? ` zamiast ${c.obecna}` : ""}${top?.powod ? ` — ${top.powod.replace(/\.$/, "")}` : ""}.`);
   const drugi = p.rankingFormacji[1];
   if (drugi && top && top.wynik - drugi.wynik < 0.6) out.push(`Rozważałem też ${drugi.nazwa}, ale różnica jest niewielka — ${p.formacja} daje odrobinę więcej.`);
   out.push(`Nastawienie ${NAST_TXT[p.nastawienie]}: ${c.ment}.`);

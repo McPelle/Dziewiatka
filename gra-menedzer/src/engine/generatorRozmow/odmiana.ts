@@ -223,7 +223,15 @@ const KLUBY: Record<string, Formy> = {
   Unia: ["Unii", "Unii", "Unię", "Unią", "Unii"], Warta: ["Warty", "Warcie", "Wartę", "Wartą", "Warcie"], Podbeskidzie: ["Podbeskidzia", "Podbeskidziu", "Podbeskidzie", "Podbeskidziem", "Podbeskidziu"],
   Olimpia: ["Olimpii", "Olimpii", "Olimpię", "Olimpią", "Olimpii"], Sandecja: ["Sandecji", "Sandecji", "Sandecję", "Sandecją", "Sandecji"], Podhale: ["Podhala", "Podhalu", "Podhale", "Podhalem", "Podhalu"],
   Chojniczanka: ["Chojniczanki", "Chojniczance", "Chojniczankę", "Chojniczanką", "Chojniczance"], Rekord: ["Rekordu", "Rekordowi", "Rekord", "Rekordem", "Rekordzie"],
-  Hutnik: ["Hutnika", "Hutnikowi", "Hutnika", "Hutnikiem", "Hutniku"], Świt: ["Świtu", "Świtowi", "Świt", "Świtem", "Świcie"], Resovia: ["Resovii", "Resovii", "Resovię", "Resovią", "Resovii"],
+  Hutnik: ["Hutnika", "Hutnikowi", "Hutnika", "Hutnikiem", "Hutniku"],
+  // pkt 47 (bramka LanguageTool „z Hetman Zamość”): formy wygenerowane słownikiem Morfeusz 2 (SGJP), dwuznaczny biernik rozstrzygnięty ręcznie
+  Hetman: ["Hetmana", "Hetmanowi", "Hetmana", "Hetmanem", "Hetmanie"], Przebój: ["Przeboju", "Przebojowi", "Przebój", "Przebojem", "Przeboju"],
+  Podlasie: ["Podlasia", "Podlasiu", "Podlasie", "Podlasiem", "Podlasiu"], Glinik: ["Glinika", "Glinikowi", "Glinik", "Glinikiem", "Gliniku"],
+  Lubań: ["Lubania", "Lubaniowi", "Lubań", "Lubaniem", "Lubaniu"], Poprad: ["Popradu", "Popradowi", "Poprad", "Popradem", "Popradzie"],
+  Tempo: ["Tempa", "Tempu", "Tempo", "Tempem", "Tempie"], Sportowiec: ["Sportowca", "Sportowcowi", "Sportowca", "Sportowcem", "Sportowcu"],
+  Partyzant: ["Partyzanta", "Partyzantowi", "Partyzanta", "Partyzantem", "Partyzancie"], Jastrzębiec: ["Jastrzębca", "Jastrzębcowi", "Jastrzębiec", "Jastrzębcem", "Jastrzębcu"],
+  Podgórze: ["Podgórza", "Podgórzu", "Podgórze", "Podgórzem", "Podgórzu"], Milenium: ["Milenium", "Milenium", "Milenium", "Milenium", "Milenium"],
+  Lesisko: ["Lesiska", "Lesisku", "Lesisko", "Lesiskiem", "Lesisku"], Kabel: ["Kabla", "Kablowi", "Kabel", "Kablem", "Kablu"], Ekler: ["Eklera", "Eklerowi", "Ekler", "Eklerem", "Eklerze"], Świt: ["Świtu", "Świtowi", "Świt", "Świtem", "Świcie"], Resovia: ["Resovii", "Resovii", "Resovię", "Resovią", "Resovii"],
   Sokół: ["Sokoła", "Sokołowi", "Sokoła", "Sokołem", "Sokole"], Znicz: ["Znicza", "Zniczowi", "Znicz", "Zniczem", "Zniczu"], Zawisza: ["Zawiszy", "Zawiszy", "Zawiszę", "Zawiszą", "Zawiszy"],
   Avia: ["Avii", "Avii", "Avię", "Avią", "Avii"], Tęcza: ["Tęczy", "Tęczy", "Tęczę", "Tęczą", "Tęczy"], Granit: ["Granitu", "Granitowi", "Granit", "Granitem", "Granicie"],
   Naprzód: ["Naprzodu", "Naprzodowi", "Naprzód", "Naprzodem", "Naprzodzie"], Iskra: ["Iskry", "Iskrze", "Iskrę", "Iskrą", "Iskrze"],
@@ -287,8 +295,12 @@ export function klubP(nazwa: string, miasto: string | undefined, p: Przyp, krotk
   if (p === "M") return nazwa;
   if (!r) return k.akronim ? nazwa : null;
   if (k.akronim && k.akronim !== k.rdzen) return nazwa; // „LKS Tęcza Toporzysko” — w pełnej formie zostaje mianownik
-  return nazwa.replace(k.rdzen, r);
+  // człon sponsora przed rdzeniem też się odmienia (prasa: „do Bruk-Betu Termaliki Nieciecza”, „z Bruk-Betem Termaliką”)
+  let out = nazwa.replace(k.rdzen, r);
+  if (p !== "W") for (const [pre, f] of Object.entries(PRZED_RDZENIEM)) if (out.startsWith(pre + " ")) out = f[IDX[p]] + out.slice(pre.length);
+  return out;
 }
+const PRZED_RDZENIEM: Record<string, Formy> = { "Bruk-Bet": ["Bruk-Betu", "Bruk-Betowi", "Bruk-Bet", "Bruk-Betem", "Bruk-Becie"] };
 
 // ——— miejscowości: miejscownik („w Krakowie”) ———
 const MIASTA_MS: Record<string, string> = {
