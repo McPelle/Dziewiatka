@@ -713,6 +713,28 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
 
 // ——— 2.1.20 (sesja 5, E2): OCZY POSTACI 4K (twarzModelu.oczyPostaci4k) — tęczówka z DNA z tekstury kodowanej (R jasność zrębu,
 // B = 1 − promień, A maska ze źrenicą), białko cieplejsze, cień powieki i kącików z położenia w spoczynku. Lustro GLSL 1:1.
+// ——— STRÓJ LOD 1/2 (pilkarzModel.wzorStrojuLod): wzór koszulki na piksel na scalonej siatce — lustro GLSL ———
+function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
+  const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; rzut?: [number, number, number] }) | undefined;
+  if (!d?.uWzor) return n;
+  const uWzor = zU(d.uWzor), uDod = zU(d.uDod), uKosz = zU(d.uKosz), p: W = varying(positionGeometry), wzL: W = varying(attribute("aWzorL", "float"));
+  const proj = d.projekt ? { tex: d.projekt.tex, uProj: zU(d.projekt.gotowe), r: d.rzut ?? [0, 0, 1] } : null;
+  n.colorNode = FnL(() => {
+    const c: W = vec3(1.0).toVar(); // kolor wierzchołka mnoży wynik (korpus koszulki — biały)
+    If(wzL.greaterThan(0.5), () => {
+      const ax: W = abs(p.x); c.assign(uKosz);
+      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21))), () => { c.assign(uDod); });
+      if (proj) If(proj.uProj.greaterThan(0.5), () => {
+        const [x0, y1, s0] = proj.r; const przod: W = smoothstep(-0.12, 0.12, p.z.sub(0.02).mul(3.0));
+        const uP: W = clamp(vec2(p.x.sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998), uT: W = clamp(vec2(p.x.negate().sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998);
+        c.assign(mix(texture(proj.tex as never, vec2(add(0.5, uT.x.mul(0.5)), sub(1.0, uT.y.mul(0.5)))).rgb, texture(proj.tex as never, vec2(uP.x.mul(0.5), sub(1.0, uP.y.mul(0.5)))).rgb, przod));
+      });
+    });
+    return vec4(c.mul(materialColor.rgb), materialColor.a);
+  })();
+  return n;
+}
+
 function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined; const mapa = (m as THREE.MeshStandardMaterial).map;
   if (!d?.uTecz || !mapa) return n;
@@ -735,6 +757,6 @@ function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
 export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => f(daneTSL(m), m);
   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); // 2.1.14; 2.1.20 oczy 4K
+  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
   PORTY.set("tkanina", (_d, m) => wezlowy(m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
 }
