@@ -15,3 +15,4 @@ Pełne statystyki meczu obu drużyn (strzały celne i niecelne, obrony, rożne, 
 Relacja meczu ma rozwijany protokół jak w Extranecie: składy obu drużyn z numerami, minuty gry, bramki, kartki i zmiany, stadion i widzowie.
 Na przerwie meczu analiza 1. połowy: statystyki (gdy nie ma planszy TV), najlepsi i najsłabsi zawodnicy, a asystent podpowiada mowę w szatni i ryzyka (kartki, kondycja, urazy).
 Po obejrzanym meczu w relacji jest powtórka: oś czasu z wyróżnionymi akcjami i tor piłki na boisku 2D w wybranej minucie; ustawienie meczów tła pokazuje zmierzone różnice modelu szybkiego.
+Ligi centralne: część meczów ma termin wyznaczony z nadawcą TV (też piątkowy), ta sama godzina w kalendarzu i relacji; ekran biletów pokazuje prognozę widzów i wpływu na najbliższy mecz u siebie przy każdej cenie (derby i słaba forma zmieniają wrażliwość na cenę).

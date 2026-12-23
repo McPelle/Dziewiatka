@@ -757,6 +757,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` + `e2e4/pauza.js DZ_PRZERWA=1` [łańcuch] |
 | 15 | P50: powtórka meczu z zapisu toru piłki (mecze oglądane, obie kariery); P52: zmierzone różnice modelu szybkiego w ustawieniu meczów tła | `parytet-trybow (242)` + `scripts/statystyki-meczu/pomiar-modeli.ts` [łańcuch] |
+| 16 | P87: termin meczu z nadawcą TV (art. 16 ust. 3 Regulaminu 1.–3. Ligi; Ekstraklasa SA) w kalendarzu, godzinie i frekwencji; P86: popyt na bilety wg meczu i prognoza na ekranie biletów | `parytet-trybow (243)` + `e2e4/bilety.js` [łańcuch] |
 
 ## 2.1.21 (sesja 2 — w przygotowaniu)
 
