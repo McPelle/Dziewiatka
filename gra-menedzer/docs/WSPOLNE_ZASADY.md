@@ -36,6 +36,28 @@ Uzupełnienie gracza 23.12 (te same zasady, od A do Z i 1:1 także w hali i na p
 24. Stały pomiar wydajności (stats-gl / Spector.js) przy każdym zgłoszeniu — wszyscy.
 25. Dźwięk przestrzenny stadionu (Resonance Audio, Apache-2.0; dźwięki CC0) — sesja 7.
 AUTOMAT (gracz 23.12, na zawsze): każda sesja i agent, który znajdzie kolejne darmowe narzędzie lub sposób, żeby grafika, fizyka, mechanika albo silnik były ładniejsze, lepsze i bardziej żywe — dodaje to SAM, bez pytania gracza ani koordynatora o zgodę (zgłasza tylko jedną linią „dodaję X, bo Y”). Wzorzec zawsze ten sam: filmy Gry B N1–N14, a ponad nimi zapadka jakości. Warunki bez zmian: licencja darmowa/otwarta, nic płatnego, bez logowania, gałąź próbna, N1–N14 klatka po klatce, słaby tier ≥34 fps zmierzone, gorzej = nie wchodzi.
+⛔ NADRZĘDNE: STAŁY ZWIAD NARZĘDZI W INTERNECIE (gracz 23.12, na zawsze). Każda sesja i agent przy KAŻDYM nowym punkcie/obszarze najpierw szuka w internecie (oficjalne strony, GitHub, dokumentacja; darmowe i otwarte, bez logowania), czy jest nowsze lub lepsze narzędzie, biblioteka albo technika niż to, czego używamy. Jeśli obecne narzędzie nie daje poziomu filmów N1–N14 (albo wyższego pułapu z zapadki) — przechodzimy na lepsze. Wynik zwiadu jedną linią w zgłoszeniu („zwiad: X lepsze od Y, bo …” albo „zwiad: nic lepszego”). Koordynator co 4 h robi przegląd zwiadu dla całej gry.
+Pakiet 26–45 (gracz 23.12):
+26. Skalowanie rozdzielczości (FSR1, MIT) + dynamiczna rozdzielczość — ostrzej na słabych telefonach — sesja 4.
+27. Cienie kaskadowe (CSM) + miękkie cienie — sesja 4.
+28. Odbicia SSR: mokra murawa, szyby lóż — sesja 7.
+29. Źdźbła trawy 3D w zbliżeniach (instancing, jak N1) — sesja 7.
+30. Ślady na murawie: korki, wyrwana darń, błoto (decale) — sesja 7.
+31. Pot, brud, mokre stroje w trakcie meczu — sesja 5.
+32. Kamera TV: rozmycie ruchu, głębia ostrości w powtórkach, drganie kamery ręcznej (jak N) — sesja 4.
+33. Powtórki z wielu kamer + zwolnione tempo — sesja 4 z sesją 7.
+34. Wiatr: flagi, chorągiewki, siatka i lot piłki — sesja 4.
+35. Kontakt piłki z ciałem: klatka, udo, głowa, rykoszety — sesja 4.
+36. Murawa wpływa na piłkę: długość trawy, wilgotność, toczenie i odbicie — sesja 4 (dane z generatora murawy sesji 7).
+37. Animacje proceduralne: oddech, rozglądanie się, gesty (wskazywanie, klaskanie, dyskusje) — sesja 5 z sesją 4.
+38. Sędzia: gesty i ustawienie wg metodyki FIFA/UEFA — sesja 6.
+39. Render w OffscreenCanvas w workerze (gdzie przeglądarka pozwala) — sesja 4.
+40. Ładowanie strumieniowe stadionu i postaci w tle (meshopt/KTX2) — sesja 5 z sesją 7.
+41. Automatyczne testy wizualne: zrzuty Playwright + narzędzie z punktu 13 przy każdym zgłoszeniu — agent porównania.
+42. Pogłos dźwięku zależny od obiektu (stadion otwarty/zamknięty, hala) — sesja 7 z sesją 3.
+43. Kolory TV: kalibracja LUT pod filmy N (dzień/noc osobno) — sesja 4.
+44. Twarze: pory, zarost, blizny, mikrodetal z wypiekania + starzenie — sesja 5.
+45. Tłum reaguje na akcję (wstaje przy strzale, gwiżdże przy faulu, flagi i szaliki) — sesja 7.
 
 ## NADRZĘDNE: SESJE PRACUJĄ 24/7 — ZERO BEZCZYNNOŚCI (decyzja gracza 23.12, bezterminowo)
 - Every session 2–7 and every agent works non-stop, 24/7. Not a single idle minute, regardless of what the coordinator has handed out.
