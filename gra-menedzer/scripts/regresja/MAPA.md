@@ -930,6 +930,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 120 | Dźwięk meczu 3D w hali i na plaży: trybuny wg szczebla, pogłos prawdziwej hali, komentator i spiker z relacji meczu [łańcuch: stadionFP.akustyka → startDzwiekuFP → dzwiekMeczu; minutaFP → wypowiedziMinutyFP → mow] | `parytet-trybow (100)` [łańcuch] |
 | 121 | Ekstraklasa: mecz na żywo strzelał 3,09 gola wobec 2,82 w symulacji — korekta modelu minutowego wyrównana (2,75 / 2,76 na żywo, sim 2,76) [łańcuch: modelWyniku.NA_ZYWO.korekta → meczNaZywo.tempoGoli] | `parytet-trybow (74)` [łańcuch] |
 | 122 | Stroje hali i plaży: tabela przepis → stan w grze z zbliżeniami (zawodnicy, bramkarz, sędzia; przód i plecy) [łańcuch: zrzutHali.mjs --zblizenia] | `parytet-trybow (100)` [łańcuch] |
+| 123 | Hala i plaża: producent strojów, sponsorzy drużyny i umowa butów zawodnika ze wspólnego kodu 11 × 11 [łańcuch: umowyDruzynyFP → umowyKlubu; umowaButowFP → umowaButowOsoby → widokFP → PanelHaliPlazy] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

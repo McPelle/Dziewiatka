@@ -595,6 +595,13 @@ Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z 
 
 Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
 
+### Kontrakty strojowe i sponsorzy (2.1.20, wspólny kod 11 × 11)
+- `engine/futsalPlaza/umowy.ts`:
+  - `umowyDruzynyFP(s, L, nazwa)` woła `generatorReklamStroju/sponsorzyKlubu.umowyKlubu`, tę samą funkcję co dla klubów AI: sponsorzy według szczebla, producent strojów z przetargiem co 3–5 sezonów, katalog marek własnych gry;
+  - `umowaButowFP(s, zid)` woła `kompletMeczowy/getry.umowaButowOsoby`, więc ta sama osoba ma tę samą markę butów, skarpet, frotek i opaski w 11 × 11, w hali i na plaży.
+- Widok dyscypliny (`umowy`) i jedna linia w panelu: producent, sponsorzy, Twoje buty.
+- MODEL: szczebel finansowy drużyny hali i plaży = szczebel ligi + 3 (Futsal Ekstraklasa i Ekstraklasa plażowa ≈ III liga w budżecie; brak publicznych danych o umowach lig halowych i plażowych).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

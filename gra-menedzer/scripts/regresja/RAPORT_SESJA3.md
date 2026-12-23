@@ -935,3 +935,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Opaska kapitana i sędziowie nie występują w scenie hali — sesja 4 / 5.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kontrakty strojowe i sponsorzy hali i plaży ze wspólnego kodu piłki 11-osobowej (2.1.20, KONTROLA 123)
+- **Zrobione:** umowy.ts (bez kopii — tylko wywołania wspólnych funkcji), widok i linia w panelu, kontrola w sekcji 100 (te same umowy co umowyKlubu, ta sama marka butów co 11 × 11).
+- **Źródło:** —
+- **Model gry:** szczebel finansowy = liga + 3.
+- **Ryzyka:** Przychody z tych umów nie zasilają jeszcze budzet.ts (następny krok wyrównania). Sponsor i producent nie są jeszcze nadrukowane na strojach w scenie 3D hali — scena sesji 4 bierze barwy drużyn.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
