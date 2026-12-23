@@ -12,6 +12,12 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.21 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Komentarz meczów reprezentacji: rozgrywki i faza, tabela grupy, stawka wg regulaminów UEFA, ranking FIFA, debiutanci, jubileusze występów, kapitan, nowi powołani, dwumecz baraży — z kalendarza kadr… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+
 ## 2.1.20 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

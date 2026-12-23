@@ -6,7 +6,7 @@ import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { SCIEZKI } from "../../src/data/sciezki";
-import { duetMeczu, faktyMeczu, type FaktMeczu } from "../../src/ui/komentarz3d/duet";
+import { duetMeczu, faktyKadry, faktyMeczu, jubileusz, stawkaRozgrywek, type FaktMeczu } from "../../src/ui/komentarz3d/duet";
 import { Komentator, type Wypowiedz } from "../../src/ui/komentarz3d/komentator";
 import { ZDANIA_DUETU } from "../../src/ui/komentarz3d/frazyOdmiana";
 import { ZRODLA_ZDAN, TWIERDZENIE_O_PRZEPISIE } from "../../src/ui/komentarz3d/zrodla";
@@ -242,6 +242,47 @@ console.log("• K14: hala i plaża — duety, faule akumulowane (futsal), remis
   ok(p.some((x) => x.kat === "plRemis") && !p.some((x) => /^koniecRemis|^eKoniecRemis/.test(x.kat)) && !p2.some((x) => x.kat === "plRemis") && !mecz({}).some((x) => x.kat === "plRemis"), "plaża: remis po czasie — dogrywka 3 min i karne; nie przy wygranej, nie w 11-osobowej");
   const df = duetMeczu({ dom: "A", gosc: "B", poziom: 1, rozgrywki: "liga", dyscyplina: "futsal" }), dp = duetMeczu({ dom: "A", gosc: "B", poziom: 1, rozgrywki: "liga", dyscyplina: "plaza" });
   ok(df.profil.id === "futsal" && dp.profil.id === "plaza" && df.profil.oprawa.streszczony && dp.profil.oprawa.streszczony && df.sprawozdawca.grupa === "futsal" && dp.sprawozdawca.grupa === "plaza", "osobne duety hali i plaży, komentarz streszczony");
+}
+
+console.log("• Reprezentacje: rozgrywki, tabela grupy, stawka (zasady UEFA w grze), ranking, debiut, jubileusz, kapitan, dwumecz");
+{
+  const zas = ["Dywizja B, grupa czterozespołowa, mecz i rewanż (6 kolejek, wrzesień–listopad 2026).", "1. miejsce — awans do Dywizji A; 2. — baraż o Dywizję A (marzec 2027); 3. — utrzymanie; 4. — baraż o utrzymanie z wiceliderem Dywizji C."];
+  const zaw = (id: string, nazwisko: string, mecze?: number) => ({ id, imie: "Jan", nazwisko, kadry: mecze == null ? undefined : [{ druzyna: "Polska", do: null, mecze, gole: 0 }] });
+  const st = {
+    wersja: 1, sezon: 2026, dzien: 0, archiwum: [], n: 0, zadania: [], poza: { "rz:obcy": { id: "rz:obcy", dna: 1, imie: "Adam", nazwisko: "Zagraniczny", dataUr: "01.01.2000", poz: "POM", klub: "X", umiej: 70, realny: false, czapki: { A: [49, 3] } } },
+    ranking: { pkt: 1506, miejsce: 38, data: "2026-11-18", hist: [] }, kapitan: "z9",
+    rozgrywki: { ln: { id: "ln", kat: "A", typ: "liga-narodow", nazwa: "Liga Narodów UEFA 2026/27 — Dywizja B", skrot: "Liga Narodów", sezon: 2026, grupy: [{ nazwa: "B4", druzyny: ["Szwecja", "Bośnia i Hercegowina", "Polska", "Rumunia"] }], mecze: ["m1", "m2", "m3"], zasady: zas, stan: "trwa", rodzaj: "LN", rok: 2027 } },
+    mecze: {
+      m1: { id: "m1", kat: "A", roz: "ln", faza: "Liga Narodów B4 — 1. kolejka", data: "2026-09-25", dom: "Polska", gosc: "Rumunia", gd: 2, gg: 0 },
+      m2: { id: "m2", kat: "A", roz: "ln", faza: "Liga Narodów B4 — 2. kolejka", data: "2026-09-28", dom: "Szwecja", gosc: "Polska", gd: 1, gg: 1 },
+      m3: { id: "m3", kat: "A", roz: "ln", faza: "Liga Narodów B4 — 3. kolejka", data: "2026-10-09", dom: "Polska", gosc: "Szwecja" },
+    },
+    zgrupowania: [{ id: "zg2", kat: "A", od: "2026-10-05", do: "2026-10-14", ogloszenie: "2026-10-01", mecze: ["m3"], obowiazkowe: true, powolani: [{ id: "z1", poz: "POM", klub: "A" }, { id: "z2", poz: "NAP", klub: "A" }, { id: "rz:obcy", poz: "POM", klub: "X" }, { id: "z9", poz: "OBR", klub: "A" }, { id: "z5", poz: "BR", klub: "A", rez: true }] }],
+  };
+  const s = { okres: { start: "2026-10-09T12:00:00", dzien: 0 }, kluby: {}, ligi: [], zawodnicy: { z1: zaw("z1", "Nowak"), z2: zaw("z2", "Kowal", 9), z9: zaw("z9", "Wiśniewski", 70), z5: zaw("z5", "Rezerwowy") }, reprezentacjePZPN: st } as never;
+  const fk = faktyKadry(s, "Szwecja", "dom")!;
+  const kat = (k: string) => fk.fakty.find((x) => x.kat === k);
+  ok(!!kat("kKadraLN") && kat("kKadraLN")!.pola.f === "Liga Narodów B4 — 3. kolejka", "rozgrywki i faza z meczu kadry w grze");
+  ok(kat("kKadraTabela")?.pola.m === "1" && kat("kKadraTabela")?.pola.n === "4", `tabela grupy przed meczem: Polska 1., 4 pkt (${JSON.stringify(kat("kKadraTabela")?.pola)})`);
+  ok(kat("kKadraStawka")?.pola.f === "1. miejsce — awans do Dywizji A" && /UEFA Nations League/.test(ZRODLA_ZDAN.kKadraStawka!.zrodlo), `stawka z zasad rozgrywek (UEFA) ze źródłem (${kat("kKadraStawka")?.pola.f})`);
+  ok(kat("kKadraRanking")?.pola.m === "38", "ranking FIFA ze stanu kadry");
+  const deb = fk.fakty.filter((x) => x.kat === "kDebiut").map((x) => x.osoba), jub = fk.fakty.filter((x) => x.kat === "kJubileusz");
+  ok(deb.length === 1 && deb[0] === "z1" && !deb.includes("z5"), "debiutant: zawodnik bez występu (rezerwowa lista pominięta)");
+  ok(jub.length === 2 && jub.some((x) => x.osoba === "z2" && x.pola.n === "10") && jub.some((x) => x.osoba === "rz:obcy" && x.pola.n === "50"), "jubileusze: 10. i 50. występ (kadrowicz spoza ligi — czapki)");
+  ok(kat("kKapitan")?.osoba === "z9" && jubileusz(100) && jubileusz(25) && !jubileusz(30), "kapitan ostatniego meczu; jubileusze 10/25/50/75/100");
+  ok(!fk.dwumecz, "mecz grupy — bez dwumeczu (nie „pierwszy mecz dwumeczu”)");
+  // rewanż baraży
+  const st2 = JSON.parse(JSON.stringify(st)); st2.rozgrywki.ln.typ = "baraze"; st2.mecze.m2 = { ...st2.mecze.m2, faza: "baraż — 1. mecz", gd: 2, gg: 1, pucharowy: true }; st2.mecze.m3 = { ...st2.mecze.m3, faza: "baraż — rewanż", pucharowy: true, rewanzZa: "m2" };
+  const fk2 = faktyKadry({ ...(s as object), reprezentacjePZPN: st2 } as never, "Szwecja", "dom")!;
+  ok(fk2.dwumecz?.bilans?.d === 1 && fk2.dwumecz.bilans.g === 2 && fk2.fakty.some((x) => x.kat === "kKadraBaraz"), "rewanż: bilans 1. meczu z perspektywy gospodarza rewanżu (Polska 1:2)");
+  ok(stawkaRozgrywek({ zasady: ["Awans: zwycięzcy grup i 8 najlepszych drużyn z 2. miejsc; baraże (marzec 2028)."] } as never) === "awans: zwycięzcy grup i 8 najlepszych drużyn z 2. miejsc", "stawka eliminacji EURO z zasad");
+  // komentarz: debiut dopiero, gdy zawodnik zagra
+  const fakty = fk.fakty;
+  const bezGry = mecz({ fakty, rozgrywki: "kadra", osoby: { z1: "dom", z2: "dom", z9: "dom" } });
+  const zd: Record<number, Zdarzenie3D[]> = { 30: [{ typ: "kopniecie", rodzaj: "podanie", kto: "z1", strona: "dom", x: 0, z: 0, sila: 0.5 }] };
+  const zGra = mecz({ fakty, rozgrywki: "kadra", zd, osoby: { z1: "dom", z2: "dom", z9: "dom" } });
+  ok(!bezGry.some((x) => x.kat === "kDebiut") && zGra.some((x) => x.kat === "kDebiut" && /Nowak/.test(x.tekst)), "debiut mówiony dopiero po pojawieniu się zawodnika na boisku");
+  ok(zGra.some((x) => x.kat === "kKadraLN"), "zapowiedź rozgrywek kadry w komentarzu");
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);

@@ -24,6 +24,7 @@ export const ZRODLA_ZDAN: Record<string, ZrodloZdania> = {
   fFaul5: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 13 (faule akumulowane: od 6. faulu drużyny w połowie rzut wolny bezpośredni z punktu 10 m) i Przepis 1 (punkt 10 m)" },
   fFaul6: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 13 (od 6. faulu akumulowanego rzut wolny z punktu 10 m, bez muru; bramkarz 5 m od piłki)" },
   plRemis: { organ: "FIFA / BSWW", zrodlo: "Beach Soccer Laws of the Game 2025/26, Przepis 10 (dogrywka nie dłuższa niż 3 min, potem rzuty karne: po 5, dalej do rozstrzygnięcia); BSWW „Laws of the game”: 3 × 12 min, bez remisów" },
+  kKadraStawka: { organ: "UEFA", zrodlo: "zasady rozgrywek w grze (generatorReprezentacji/etapy: ZASADY_LN, ZASADY_EURO) zgodne z: Regulations of the UEFA Nations League 2026/27 (art. 16, awanse, baraże, spadki) i Regulations of the UEFA European Football Championship 2026–28 (art. 16, 23: zwycięzcy grup + 8 najlepszych drugich, baraże)" },
   cisza_futsal: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26: Przepis 7 (czas gry zatrzymywany), Przepis 13 (faule akumulowane, drugi punkt karny 10 m), Przepisy 15–17 (4 sekundy)" },
   cisza_plaza: { organ: "FIFA / BSWW", zrodlo: "Beach Soccer Laws of the Game 2025/26, Przepis 10 (dogrywka do 3 min, potem rzuty karne: po 5, dalej do rozstrzygnięcia); BSWW „Laws of the game” (bez remisów, 3 × 12 min)" },
 };

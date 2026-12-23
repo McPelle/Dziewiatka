@@ -15,7 +15,7 @@ import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
 import { rundaPP, skladObsady } from "../../engine/generatorSedziow/zasady";
 import { szczebelLigi } from "../../engine/obsadaSedziowska";
-import { duetMeczu, duetMeczuSwiata, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
+import { duetMeczu, duetMeczuSwiata, faktyKadry, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { tabelaLigi } from "../../engine/swiat";
 import { wojKlubu } from "../../engine/regiony";
 
@@ -54,7 +54,17 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
     } : undefined;
     const sezonMeczu = s.sezon;
     // K7: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka) — stan przed meczem
-    const fakty = (() => { try { return faktyMeczu(s, m.dom.klubId, m.gosc.klubId, { puchar: !!m.puchar || !!o.uefa }); } catch { return undefined; } })();
+    // reprezentacje: fakty ze stanu kadr (rozgrywki, tabela grupy, stawka, debiuty, jubileusze, kapitan, dwumecz)
+    const kadra = (() => { try {
+      if (rodzaj.rozgrywki !== "kadra") return undefined;
+      const pl = m.dom.klubId === "kadra-pl" ? "dom" as const : "gosc" as const, ryw = s.kluby[pl === "dom" ? m.gosc.klubId : m.dom.klubId]?.nazwa;
+      return ryw ? faktyKadry(s, ryw, pl) : undefined;
+    } catch { return undefined; } })();
+    const fakty = rodzaj.rozgrywki === "kadra" ? kadra?.fakty : (() => { try { return faktyMeczu(s, m.dom.klubId, m.gosc.klubId, { puchar: !!m.puchar || !!o.uefa }); } catch { return undefined; } })();
+    // kadra: runda i rozgrywki mówią fakty kadry; z pucharu zostaje tylko dwumecz (1. mecz / rewanż z bilansem z kalendarza kadr)
+    const pucharK = rodzaj.rozgrywki === "kadra"
+      ? (kadra?.dwumecz && m.puchar ? { nazwa: m.puchar.nazwa, dogrywka: m.puchar.dogrywka, remis: kadra.dwumecz.pierwszy, bilans: kadra.dwumecz.bilans ?? m.puchar.bilans } : undefined)
+      : m.puchar ? { nazwa: m.puchar.nazwa, dogrywka: m.puchar.dogrywka, remis: m.puchar.remis, bilans: m.puchar.bilans } : undefined;
     // K8/K9: VAR wg składu obsady (generatorSedziow/zasady — Konwencja Sędziowska PZPN zał. 6): liga wg szczebla, Puchar Polski wg rundy
     const varMeczu = (() => { try {
       if (o.uefa || rodzaj.rozgrywki === "kadra") return undefined; // UEFA i kadra: bez twierdzeń (brak źródła w danych gry)
@@ -62,7 +72,7 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
       if (pn && !pp) return undefined;
       return skladObsady(szczebelLigi(ligaD?.nazwa ?? "", m.poziom ?? 5), pp, pp === "polski" ? rundaPP(pn) : undefined).var;
     } catch { return undefined; } })();
-    const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: m.puchar ? { nazwa: m.puchar.nazwa, dogrywka: m.puchar.dogrywka, remis: m.puchar.remis, bilans: m.puchar.bilans } : undefined,
+    const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: pucharK,
       naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),

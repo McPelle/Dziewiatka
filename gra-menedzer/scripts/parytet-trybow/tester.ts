@@ -2969,7 +2969,7 @@ async function sekcjaK1DuetKomentatorow() {
   const [k1, k2] = lg.kluby;
   const bezGracza = (f: { kat: string }[]) => JSON.stringify(f.filter((x) => x.kat !== "kTaktyka" && x.kat !== "kStyl" && x.kat !== "kGracz"));
   ok(bezGracza(K.faktyMeczu(m, k1, k2)) === bezGracza(K.faktyMeczu(z, k1, k2)), "K7: menedżer i zawodnik (ten sam świat): te same fakty z tabeli, wyników i transferów");
-  ok(!/Math\.random|Date\.now/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /fakty = \(\(\) => \{ try \{ return faktyMeczu\(s, m\.dom\.klubId, m\.gosc\.klubId/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K7: fakty deterministyczne, liczone w napisach meczu granego (wspólny Mecz3D)");
+  ok(!/Math\.random|Date\.now/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /fakty = .*\(\(\) => \{ try \{ return faktyMeczu\(s, m\.dom\.klubId, m\.gosc\.klubId/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K7: fakty deterministyczne, liczone w napisach meczu granego (wspólny Mecz3D)");
   ok(/kGracz/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")) && /kTaktyka/.test(czytaj("src/ui/komentarz3d/duet/kontekst.ts")), "K7: kariera zawodnika — bilans piłkarza gracza; kariera menedżera — ustawienie i plan gry z taktyki");
   // K8: przepisy ze źródłem (KROK 0), te same w obu karierach (kod komentatora bez trybu)
   const Zr = await import("../../src/ui/komentarz3d/zrodla");
@@ -2978,13 +2978,14 @@ async function sekcjaK1DuetKomentatorow() {
   ok(!/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /this\.przepis\("ePrzepisSpalony"/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K8: wyjaśnienia przepisów po zdarzeniach silnika — ten sam komentator w 4 karierach");
   // K9: puchary i kadry — dane pucharu z meczu silnika (oba tryby grają ten sam MeczLive), VAR ze składu obsady PZPN
   const nap = czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx");
-  ok(/puchar: m\.puchar \? \{ nazwa: m\.puchar\.nazwa/.test(nap) && /skladObsady\(szczebelLigi/.test(nap), "K9: runda, dwumecz i VAR z danych meczu i Konwencji PZPN (wspólne napisy 4 karier)");
+  ok(/m\.puchar \? \{ nazwa: m\.puchar\.nazwa/.test(nap) && /skladObsady\(szczebelLigi/.test(nap), "K9: runda, dwumecz i VAR z danych meczu i Konwencji PZPN (wspólne napisy 4 karier)");
   ok(!!Zr.ZRODLA_ZDAN.pSuperpuchar && /PZPN/.test(Zr.ZRODLA_ZDAN.pSuperpuchar.organ) && !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj("src/ui/komentarz3d/wymowa.ts")), "K9: Superpuchar ze źródłem PZPN; słownik wymowy bez trybu i losowania");
   ok(/studioPoMeczu\(/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /oprawa\.studio/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K10: studio z policzonych zdarzeń meczu — ten sam komentator w 4 karierach");
   ok(/glosDlaOsoby\(/.test(czytaj("src/ui/komentarz3d/glosKomentatora.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/wyborGlosu.ts")), "K11: głos osoby z urządzenia i profilu osoby — bez zależności od trybu kariery");
   ok(!/karieraZawodnika|mojKlub|tryb\.|zawodnik/.test(czytaj("src/ui/komentarz3d/etapGlosuB.ts")), "K12: tryb głosu B zależy tylko od urządzenia — identyczny w 4 karierach");
   ok(/reakcjaNaAkcje/.test(czytaj("src/ui/komentarz3d/trybuny.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/trybuny.ts")), "K13: trybuny w komentarzu z tego samego scenariusza co dźwięk (szyna zdarzeń 3D wspólna dla 4 karier)");
   ok(!!Zr.ZRODLA_ZDAN.fFaul6 && !!Zr.ZRODLA_ZDAN.plRemis && /faulAkumulowany\(przeciwna\(z\.strona\)/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K14: przepisy hali i plaży ze źródłem FIFA/BSWW, liczone ze zdarzeń meczu (4 kariery 1:1)");
+  ok(/faktyKadry\(s, ryw, pl\)/.test(nap) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/duet/kadra.ts")) && !!Zr.ZRODLA_ZDAN.kKadraStawka, "kadra: fakty ze stanu reprezentacji (wspólny kalendarz kadr), stawka ze źródłem UEFA — bez zależności od trybu kariery");
 }
 
 async function sekcja2114UmowaButow() {

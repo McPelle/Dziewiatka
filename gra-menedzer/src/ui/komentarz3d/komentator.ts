@@ -113,6 +113,8 @@ export class Komentator {
   private trybuny?: Trybuny & { t: number };
   /** K10: statystyki z policzonych zdarzeń silnika (strzały, celne, rożne, kartki) i gole (minuta, strona, strzelec) — studio */
   private staty = { dom: { s: 0, c: 0, r: 0, k: 0 }, gosc: { s: 0, c: 0, r: 0, k: 0 } }; private goleMeczu: { strona: Strona; min: number; kto?: string }[] = [];
+  /** zawodnicy widziani na boisku (zdarzenia 3D) — fakty „naBoisku” (debiut, jubileusz w kadrze) dopiero po pojawieniu się */
+  private widziani = new Set<string>();
   private faktyUzyte = new Set<number>(); private przepisy = new Set<string>(); private zolte = new Map<string, number>();
 
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
@@ -199,6 +201,7 @@ export class Komentator {
   przyjmij(z: Zdarzenie3D, t: number) {
     this.tik(t);
     this.reakcjaTrybun(z, t); // K13
+    this.zobacz(z, t);
     switch (z.typ) {
       case "minuta": {
         const nowaPolowa = z.polowa !== this.polowa; const stara = this.polowa;
@@ -445,11 +448,27 @@ export class Komentator {
       const x = f[i];
       const pola: Pola = { ...this.druzynaPola(x.strona), ...(x.osoba ? this.osobaPola("k", x.osoba) : {}), ...x.pola };
       if (x.osoba && !pola.k) { this.faktyUzyte.add(i); continue; }
-      const mowca: RolaKomentatora = x.kat === "kTaktyka" || x.kat === "kStyl" || x.kat === "kFormaDobra" || x.kat === "kFormaZla" ? "ekspert" : "sprawozdawca";
+      if (x.naBoisku && !this.widziani.has(x.osoba ?? "")) continue; // debiut / jubileusz: dopiero gdy zawodnik gra
+      const mowca: RolaKomentatora = x.kat === "kTaktyka" || x.kat === "kStyl" || x.kat === "kFormaDobra" || x.kat === "kFormaZla" || x.kat === "kKadraStawka" || x.kat === "kKadraNowi" ? "ekspert" : "sprawozdawca";
       if (this.powiedz(x.kat, 0.5, 0.25, t, pola, wymus, { mowca })) { this.faktyUzyte.add(i); return true; }
       if (!wymus) return false;
     }
     return false;
+  }
+  /** Zawodnik pojawia się na boisku (kopnięcie, akcja, wejście z ławki): jego fakt „naBoisku” (debiut, jubileusz) chwilę później. */
+  private zobacz(z: Zdarzenie3D, t: number) {
+    const ids = z.typ === "kopniecie" ? [z.kto] : z.typ === "odcinek" ? [z.kto, z.poprzedni] : z.typ === "zmiana" ? [z.wchodzi] : z.typ === "gol" ? [z.kto, z.asysta] : [];
+    for (const id of ids) {
+      if (!id || this.widziani.has(id)) continue;
+      this.widziani.add(id);
+      const f = this.k.fakty; if (!f) continue;
+      const i = f.findIndex((x, j) => x.naBoisku && x.osoba === id && !this.faktyUzyte.has(j)); if (i < 0) continue;
+      this.pozniej(t, z.typ === "zmiana" ? 2600 : 1800, () => {
+        if (this.faktyUzyte.has(i)) return;
+        const x = f[i], pola: Pola = { ...this.druzynaPola(x.strona), ...this.osobaPola("k", x.osoba), ...x.pola };
+        if (pola.k && this.powiedz(x.kat, 6, 0.45, t + 1800, pola, true, { wazna: 5000 })) this.faktyUzyte.add(i);
+      });
+    }
   }
   /** Typ eksperta w przerwie: trafność rośnie z wiedzą taktyczną i dokładnością (dobry ekspert częściej trafia). */
   private typujWPrzerwie(t: number) {

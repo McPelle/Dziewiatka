@@ -12,3 +12,4 @@ export { hitMeczu, czolowka } from "./wazne";
 export type { WagaMeczu } from "./typy";
 export { osobySwiata, zarejestrujOsobySwiata } from "./pula";
 export { faktyMeczu, type FaktMeczu, type KategoriaKontekstu } from "./kontekst";
+export { faktyKadry, meczKadryNaZywo, wystepyWKadrze, stawkaRozgrywek, jubileusz, type MeczKadryKomentarza } from "./kadra";

@@ -10,7 +10,10 @@ import { wpisyTransferow } from "../../../engine/rejestrTransferow";
 export type Strona = "dom" | "gosc";
 export type KategoriaKontekstu =
   | "kLider" | "kOstatni" | "kTabela" | "kFormaDobra" | "kFormaZla" | "kSeriaW" | "kSeriaBez" | "kSeriaP" | "kSeriaBezW"
-  | "kRewanz" | "kRewanzRemis" | "kNowy" | "kGracz" | "kTaktyka" | "kStyl";
+  | "kRewanz" | "kRewanzRemis" | "kNowy" | "kGracz" | "kTaktyka" | "kStyl"
+  // reprezentacje (duet/kadra.ts)
+  | "kKadraLN" | "kKadraEl" | "kKadraBaraz" | "kKadraTurniej" | "kKadraTow" | "kKadraMlodziez" | "kKadraTabela" | "kKadraStawka"
+  | "kKadraRanking" | "kDebiut" | "kJubileusz" | "kKadraNowi" | "kKapitan";
 export interface FaktMeczu {
   kat: KategoriaKontekstu;
   /** drużyna, której fakt dotyczy (pola {d}, {dD}… w komentatorze) */
@@ -20,6 +23,8 @@ export interface FaktMeczu {
   /** liczby i teksty z silnika: {m} miejsce, {n}/{t} liczby, {wp} wynik, {f} ustawienie lub styl */
   pola: Record<string, string>;
   waga: number;
+  /** tylko gdy zawodnik pojawił się już na boisku (debiut, jubileusz — inaczej twierdzenie byłoby nieprawdziwe) */
+  naBoisku?: boolean;
 }
 
 type Wynik = { dom: string; gosc: string; gd: number; gg: number; anulowany?: boolean };
