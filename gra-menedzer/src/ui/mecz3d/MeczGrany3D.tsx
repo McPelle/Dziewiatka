@@ -85,6 +85,7 @@ import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud
 import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
 import { PowlokaPozioma } from "./PowlokaPozioma";
 import { klinKameryTV } from "../three/klinKameryTV";
+import { cienSlonca } from "./cienSlonca";
 import { tanaMurawa, ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
 import { widokMurawy } from "../../engine/murawa";
 
@@ -289,14 +290,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // kilka miękkich cieni zawodników (po jednym od masztu); słaba poświata kierunkowa tylko jako cień główny
         sw.hemi.intensity *= 0.1;
         sw.slonce.intensity = 0.55; sw.slonce.color.set(0xfff3e2); // ciepła biel jak jupitery (N4: murawa żółtawa, nie niebieska)
-        const cieniSpotow = reg.jakosc.nazwa === "4K" ? 4 : reg.jakosc.cienie > 1 ? 2 : 0;
+        // scena wzorcowa 26.12: nocą stadion nie rzuca cienia (jupitery na masztach / pod dachem — bez ostrych klinów trybun i dachu na murawie),
+        // więc przebiegi cieni rysują tylko postacie i piłkę — cztery miękkie cienie od czterech masztów na każdym szczeblu z cieniami postaci
+        const cieniSpotow = reg.jakosc.cienie > 1 ? 4 : 0;
         sw.spoty.forEach((sp, i) => {
           sp.intensity *= JUPITERY_NOC.moc; sp.color.set(JUPITERY_NOC.barwa); /* ok. 5600 K — w zakresie UEFA 4200–6200 K; N4:9 R−Y, H */ sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
           sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
           if (i < cieniSpotow) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230; }
         });
       }
-      if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
+      if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają 4 jupitery
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
       const ubP = dys ? null : przygotujUbiorStadionu(s, m);
       const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
@@ -355,8 +358,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (nisko) stad.grupa.traverse((x) => { const ms = x as THREE.Mesh; if (ms.isMesh && !Array.isArray(ms.material) && (ms.material as THREE.Material)?.userData?.murawa) ms.material = tanaMurawa(ms.material as THREE.Material) ?? ms.material; });
       // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
       const klinTV = stad.otoczenie ? klinKameryTV(stad.otoczenie, stad.grupa, 34) : null; if (klinTV) u.renderer.localClippingEnabled = true;
-      const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
+      if (noc) stad.grupa.traverse((x) => { (x as THREE.Mesh).castShadow = false; }); // noc: trybuny, dach, bandy, ławki, tunel i reklamy bez cienia (wyżej: jupitery)
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
+      // pudło cienia słońca wg kadru (cienSlonca): bez trójkątnych klinów cienia dachu na krawędzi stałego pudła ±38 m
+      const cienS = slonce ? cienSlonca(slonce, { misa: [BOISKO.dl / 2 + 45, BOISKO.sz / 2 + 45] }) : null;
       // —— rdzeń meczu ——
       HALA?.start(); // hala: mecz od pierwszej minuty przy każdej budowie sceny (ten sam przebieg z klucza)
       const od = HALA ? odgrywaczFP(HALA.h.zrodlo, { pogoda: {}, aiSedziow: aiSedziowFP(HALA.h.zrodlo.dyscyplina), ...(dys ? { podloze: podlozeZProfilu(dys) } : {}) }) : odgrywaczMeczu(s, m, { tryb: "skrot", aiSesji6: o.aiSesji6 ?? true, sedziowie: true, graczSd: o.sterowany ? (m.dom.naBoisku.includes(o.sterowany) ? 0 : 1) : undefined, pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" },
@@ -764,7 +769,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (sc && !powt && rez.teraz.rodzaj === "tv") { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;
         const zn = znacznik.current as unknown as HTMLElement | null;
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
-        if (slonce && offSlonca) { slonce.target.position.set(uj.cel[0], 0, uj.cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); }
+        cienS?.klatka(kamera);
         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
         lodyPostaci();
         // zbliżenia i powtórki (kamera inna niż TV): pełniejsze barwy skóry i strojów (N1 0:54: nasycenie kadru ~0,56) — MODEL

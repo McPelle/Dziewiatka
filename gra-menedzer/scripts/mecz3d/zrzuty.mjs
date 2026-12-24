@@ -409,6 +409,37 @@ if (process.argv.includes("--sekwencja")) {
   }
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --cienie: cienie słońca i jupiterów (scena wzorcowa 26.12, Lech – Cracovia). STAN=przed|po — sufiks plików. Ujęcia TV z piłką
+// postawioną w trybie narz.samaPilka (noc: przed tunelem; dzień: prawa połowa, przed ławkami) i szeroki plan (narz.kamera) dzień i noc;
+// potem czas klatki CPU (narz.pomiar: logika + wysłanie poleceń) i rAF na profilach „slaby” i „iphone17promax”, 12 s przy dt = 1/60.
+if (process.argv.includes("--cienie")) {
+  const STAN = process.env.STAN ?? "po", D = "&data=2026-12-26&staly=1";
+  const SZEROKI = { poz: [0, 44, 104], cel: [0, 0, -6], fov: 46 }, NISKI = { poz: [0, 22, 58], cel: [0, 0, 2], fov: 62 }; // NISKI: jak zrzuty sesji 7 (pas przed trybuną S i tunel w dole kadru)
+  const ujecia = { 0: [["dzien_prawa_polowa", [34, 8]], ["dzien_przed_lawkami", [9, 31]], ["dzien_szeroki", [0, 0], SZEROKI], ["dzien_niski_jak_s7", [0, 0], NISKI]], 1: [["noc_przed_tunelem", [0, 31]], ["noc_szeroki", [0, 0], SZEROKI], ["noc_niski_jak_s7", [0, 0], NISKI]] };
+  for (const noc of (process.env.PORY ?? "0,1").split(",").map(Number)) {
+    const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${noc}${D}`, UA17, noc ? { width: 640, height: 293 } : { width: 960, height: 440 }); // noc: mniejsze okno (SwiftShader + 4 mapy jupiterów)
+    await p.waitForTimeout(5000);
+    for (const [nazwa, [x, z], kam] of ujecia[noc].filter(([n]) => !process.env.UJECIA || process.env.UJECIA.split(",").includes(n))) {
+      await p.evaluate(({ x, z, kam }) => { window.__klatka = 0; const r = window.__rdzen; r.narz.samaPilka = true; r.narz.kamera = kam ?? null; r.o.przy = null;
+        const b = r.o.pilka; b.p = [x, 0.11, z]; b.v = [0, 0, 0]; b.w = [0, 0, 0]; b.ziemia = true; r.narz.t = 0; window.__klatka = 0.5; }, { x, z, kam }); // duży krok: SwiftShader na szczeblu 4K (noc: 4 mapy jupiterów) ≈ 0,2–3 klatki/s
+      await p.waitForFunction(() => window.__rdzen.narz.t >= 4, null, { timeout: 900000, polling: 100 }); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(600);
+      const f = path.join(WYJ, `cien_${STAN}_${nazwa}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 80, timeout: 600000 }); console.log("zrzut", f, (fs.statSync(f).size / 1024).toFixed(0) + " kB");
+    }
+    await c.close();
+  }
+  const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+  const czasy = []; if (process.env.CZASY === "0") { await b.close(); srv.close(); process.exit(0); }
+  for (const [profil, ua, vp, dl] of [["slaby", UA_AND, { width: 800, height: 360 }, 4], ["iphone17promax", UA17, { width: 956, height: 440 }, 1]]) for (const noc of [0, 1]) {
+    const { p, c } = await strona(`tempo=1&profil=${profil}&noc=${noc}${D}`, ua, vp); const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: dl });
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(12000);
+    const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < 70) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
+    kl.sort((a, b) => a - b); const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar }));
+    czasy.push({ stan: STAN, profil, noc, szczebel: w.szczebel, msCPU: +(w.msLogiki + w.msRysowania).toFixed(2), msRysowania: +w.msRysowania.toFixed(2), wywolania: w.wywolania, trojkaty: w.trojkaty, rafMed: +kl[kl.length >> 1].toFixed(1), rafP95: +kl[Math.floor(kl.length * 0.95)].toFixed(1) });
+    await c.close();
+  }
+  console.table(czasy); fs.writeFileSync(path.join(WYJ, `cien_${STAN}_czasy.json`), JSON.stringify(czasy, null, 1));
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
 if (process.argv.includes("--siatka")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
