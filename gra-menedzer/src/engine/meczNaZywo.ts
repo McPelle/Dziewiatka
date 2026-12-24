@@ -327,7 +327,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
     return m;
   }
   const kd = s.kluby[domId], kg = s.kluby[goscId];
-  m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion ${wMiejscowosci(kd.miasto)}`}. ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
+  m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion ${wMiejscowosci(kd.miasto)}`}. Dziś grają ${kd.nazwa} i ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
   if (!m.var && bledySpalonegoMeczu(s, m)) m.komentarz.unshift({ min: "0'", typ: "info", tekst: "🚩 ZPN delegował tylko sędziego głównego — przy liniach asystenci społeczni z obu klubów (sygnalizują wyłącznie auty, spalone ocenia sam arbiter)." });
   // R093 (Przepisy Gry, Przepis 4): kontrola sprzętu — biżuteria zabroniona, ochraniacze obowiązkowe; zawodnik dołącza po poprawie
   if (rnd() < 0.04) {

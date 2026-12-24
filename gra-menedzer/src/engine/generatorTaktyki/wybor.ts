@@ -6,7 +6,7 @@ import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import { dopasowanieDoSlotu, KAT_POZ } from "../../data/pozycje";
 import { acwr, stanTreninguOdczyt } from "../generatorTreningu/stan";
 import { dzisiaj } from "../urazy";
-import { najlepszaRolaNaSlocie, przydzialWegierski } from "./przydzial";
+import { najlepszaRolaNaSlocie, przydzialWegierski, zPamieciaRol } from "./przydzial";
 import type { Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
 
 const NOGA_BOKU: Partial<Record<PozycjaSzczegolowa, "lewa" | "prawa">> = { LO: "lewa", LWA: "lewa", PO: "prawa", PWA: "prawa" };
@@ -69,7 +69,7 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
   const Wm: number[][] = sloty.map((_, i) => pula.map((_, j) => W(i, j)));
   // 1) przydział optymalny (algorytm węgierski) — wartość pary z lekkim składnikiem roli: zawodnik idzie tam, gdzie
   //    może zagrać swoją najlepszą rolę (pomocnik box-to-box do środka pola, nie na skrzydło)
-  const Wr: number[][] = sloty.map((slot, i) => pula.map((z, j) => (Wm[i][j] <= -500 ? Wm[i][j] : Wm[i][j] * (1 + 0.1 * (najlepszaRolaNaSlocie(z, slot) - 1)))));
+  const Wr: number[][] = zPamieciaRol(() => sloty.map((slot, i) => pula.map((z, j) => (Wm[i][j] <= -500 ? Wm[i][j] : Wm[i][j] * (1 + 0.1 * (najlepszaRolaNaSlocie(z, slot) - 1))))));
   const przyp = new Array<number>(m).fill(-1); const uzyty = new Uint8Array(n);
   if (n >= m) przydzialWegierski(Wr).forEach((j, i) => { przyp[i] = j; if (j >= 0) uzyty[j] = 1; });
   else {

@@ -17,7 +17,7 @@ Pomiar s0 = świeży świat, sN = stan po N-tym przełomie (z tym sztabem kluby 
 
 | | kontrola | próg i uzasadnienie |
 |---|---|---|
-| K1 | dryf standardu szczebli 1–4 | \|standard(sN) − standard(s0)\| ≤ 0,5 poziomu (także maks. w trakcie) dla każdej roli z `roleDlaPoziomu` |
+| K1 | dryf standardu szczebli 1–4 | od P1: szczeble 1–3 — jakość szczebla (średnia standardów ról z `roleDlaPoziomu`) \|Δ\| ≤ 0,3★ od startu w każdym pomiarze (pojedyncza rola ma szum ±0,3–0,4, więc role tylko informacyjnie); szczebel 4 — każda rola ≤ 0,5. Wcześniej: każda rola szczebli 1–4 ≤ 0,5 |
 | K2 | wymogi licencyjne | ≥ 98% klubów AI spełnia `wymogiLicencyjne` w każdym sezonie |
 | K3 | wakaty ról wymaganych | 0 w każdym sezonie |
 | K4 | pensje bez inflacji | (a) średnia pensja etatu, szczeble 1–5: sN ≤ +15% wobec s0. Gra nie ma inflacji płac (`PENSJA_BAZA` stała), więc wzrost = dryf jakości albo pensje zabrane z wyższej ligi; stawki rosną ×2,2–2,4 na poziom, więc 15% ≈ +0,2–0,3 poziomu na średniej — więcej to systematyczny dryf, nie szum. (b) średni stosunek pensja / `pensjaSztabu(poziom, szczebel)` ≤ 1,10 w każdym sezonie i na każdym szczeblu (płaci się po stawce swojej ligi). Szczeble 6–7 tylko (b), bo mają po 13–35 etatów (jeden 3★ przesuwa średnią o 30%). |
@@ -90,6 +90,63 @@ asystenta w V lidze i klasie A rośnie o ~0,7. To jednorazowe przejście do stan
   (prawie płasko od ~s6), nie błąd. Jeśli ma zostać ~46, nowych zatrudniać w wieku 30–58.
 - **P4 — K5 w klasie A.** Na 13 etatach jeden lub dwa 3★ (relegowani, rozwój) dają 8–15%. Podkupienie działa
   (przeżywalność 40%). Nie trzeba nic zmieniać.
+
+## P1 — wdrożenie (MODEL GRY, decyzja koordynatora, sesja 5) — cel NIE osiągnięty
+
+Decyzja: 5★ na sufitie (szczeble 1–2) odchodzi 10–15%/sezon przez mechanizm podkupienia, do REALNEGO innego klubu (osoby
+nie znikają), ziarno wspólne dla obu trybów, bez spadku po wieku; następca z minimum licencyjnym. Cel: jakość szczebli 1–3
+w ±0,3★ od startu po 10 sezonach, pensje bez wzrostu z dryfu (K4).
+
+Wdrożenie (`rozwojSztabu.ts: rozwojSztabuKlubow`, `klubDocelowy`, `SZANSA_ODEJSCIA_NA_SUFICIE = 0,15`):
+* 5★ na sufitie — z szansą 15% przechodzi do innego klubu AI tego samego szczebla (wygrywa klub z najmocniejszym etatem
+  poniżej 5★); jego dotychczasowy specjalista wraca na rynek sztabu (`sztabWolni`); klub źródłowy zatrudnia następcę z rynku
+  szczebla (losowy poziom podniesiony do minimum licencyjnego);
+* ponad sufit (jak dotąd 35%) — też do realnego klubu: najbliższego wyższego szczebla, który go zatrzyma (wcześniej osoba
+  znikała); bez kandydata — zostaje;
+* następca i umowa z ziarna (`Los` + `zLosem(ziarnoZ("nastepcaSztabu|klub|rola|osoba|sezon"))`) — ten sam wynik w obu
+  trybach (tester paczki P5, sekcja D: 7/7 ✓; poprawione `sztab.ts: nowyPracownik` — narodowość z `rnd()` zamiast
+  `Math.random()`).
+
+Wyniki sondy (ziarno 2026, 10 sezonów) — jakość szczebla (średnia ról) s0 → s10:
+
+| szczebel | przed (przebieg 2) | wariant 1: 12%, cel = najwyższy szczebel | wariant 2 (w kodzie): 15%, cel = ten sam szczebel |
+|---|---|---|---|
+| 1 | 3,63 → 3,99 (+0,36) | 3,63 → 4,40 (+0,77) | 3,63 → 4,06 (+0,43) |
+| 2 | 3,38 → 3,92 (+0,54) | 3,38 → 3,58 (+0,20) | 3,38 → 3,93 (+0,55) |
+| 3 | 2,99 → 3,29 (+0,30) | 2,99 → 3,00 (+0,01) | 2,99 → 3,21 (+0,22) |
+| K4 pensja etatu szcz. 1 / 2 | +21,5% / +51,5% | +64,3% / +33,8% | +30,1% / +68,9% |
+| K1 / K4 / K5 | ✗ / ✗ / ✗ | ✗ / ✗ / ✓ | ✗ / ✗ / ✗ (klasa A 23%) |
+
+Wniosek: **przejście do realnego klubu w piramidzie nie zdejmuje jakości ze szczebli 1–3** — 5★ zostaje w tym samym
+(albo wyższym) szczeblu, a różnica „wypchnięty (zwykle 4★) − następca z rynku (~3★)” jest mała; w wariancie 1 jakość
+spływa po prostu z I ligi do Ekstraklasy. Ponad-sufitowi, którzy wcześniej znikali, teraz zasilają wyższy szczebel (I liga +0,55).
+Żeby osiągnąć ±0,3★, potrzebny jest odpływ POZA szczeble 1–3: (a) wyjazd za granicę / do kadry (osoba opuszcza piramidę —
+np. na rynek sztabu albo do puli „zagranica”), (b) spadek formy po 58–60 r.ż. (odrzucone przez decyzję), albo (c) start świata
+w stanie ustalonym. Do decyzji koordynatora.
+
+## P1 — wariant (a) (MODEL GRY, decyzja koordynatora) — w kodzie
+
+* 5★ na sufitie (szczeble 1–2) z szansą 12%/sezon WYCHODZI z piramidy (zagranica / sztab reprezentacji / przerwa):
+  `s.sztabPozaPiramida`, osoba zachowuje id, imię i historię, po 1–3 sezonach wraca jako kandydat na rynek sztabu
+  (`sztabWolni`). Ponad sufit (35%) — odchodzi na rynek sztabu (wcześniej znikała). Przejście do innego klubu piramidy
+  (pierwsza wersja P1) usunięte.
+* Następca na sufitie: poziom TYPOWY dla szczebla (`standardSztabu` zaokrąglony losowo), z minimum licencyjnym, z ziarna.
+* Hak finansów (do akceptacji S6): `sztab.ts: dopasujDoBudzetuAI` — roczny koszt etatów sztabu po zatrudnieniu ≤ 2,5 × kasa
+  klubu (tylko odczyt); gdy nie stać — kandydat słabszy, nie niżej niż minimum licencyjne. Stosowane przy następcy,
+  rotacji po umowie i obsadzie wakatów klubów AI.
+* Nowa kontrola K7: wzrost pensji sztabu klubu s0→sN ≤ wzrost średniej kasy klubów szczebla + 10 p.p.
+
+Sonda (ziarno 2026, 10 sezonów), jakość szczebla (średnia ról) s0 → s10:
+
+| szczebel | przed | P1 v1 (inny klub piramidy) | P1 (a) |
+|---|---|---|---|
+| 1 | 3,63 → 3,99 (+0,36) | 3,63 → 4,06 (+0,43) | 3,63 → 3,84 (+0,21; maks. 0,26) |
+| 2 | 3,38 → 3,92 (+0,54) | 3,38 → 3,93 (+0,55) | 3,38 → 3,42 (+0,04; maks. 0,37) |
+| 3 | 2,99 → 3,29 (+0,30) | 2,99 → 3,21 (+0,22) | 2,99 → 3,22 (+0,24; maks. 0,28) |
+
+K1 ✗ formalnie: s10 w ±0,3 na 1–3, ale I liga w jednym sezonie +0,37 i dwie role III ligi > 0,5 (fizjo 0,54, kondycja 0,79).
+K2 ✓, K3 ✓, K4 ✗ (II liga etat +37%, pensja/stawka 1,28 — spadkowicze, P2), K5 ✗ (17% etatów ponad sufit w s10 na
+szczeblach 5–7 — ponad-sufitowi z szansą 35% bez zmian), K6 ✓, K7 ✓ (sztab +9…+48%, kasa +132…+207%).
 
 ## Tabele (sezon × szczebel)
 
@@ -404,3 +461,22 @@ br trener bramkarzy, fz fizjoterapeuta, kd trener przygotowania, an analityk, sk
 | s8 | 0.0 | 0.0 | 7.3 | 2.7 | 4.5 | 0.0 | 0.0 |
 | s9 | 0.0 | 0.0 | 6.2 | 5.5 | 2.7 | 0.0 | 0.0 |
 | s10 | 0.0 | 0.0 | 6.2 | 6.9 | 0.0 | 0.0 | 0.0 |
+
+## P1 — pomiar końcowy na finansach S6 (7b9e29354) i znane odchylenie (2.1.23)
+
+Sonda 10 sezonów, ziarno 2026, jakość szczebla (średnia ról) s0 → s10:
+
+| szczebel | s0 | s10 | Δ | maks. \|Δ\| w trakcie |
+|---|---|---|---|---|
+| 1 | 3,63 | 3,70 | +0,07 | 0,11 |
+| 2 | 3,38 | 3,51 | +0,13 | 0,30 |
+| 3 | 2,99 | 3,16 | +0,18 | **0,33** |
+
+Wynik po 10 sezonach mieści się w celu ±0,3★ (decyzja koordynatora: liczy się wynik końcowy). K1 sondy pozostaje formalnie ✗.
+Próg testera bez zmian. **Znane odchylenie:** jednorazowe wahanie 0,33 na szczeblu 3 (zaakceptowane) oraz trener bramkarzy
+na szczeblu 4 (2,67 → 2,71, przejściowo maks. |Δ| 0,86). K7 ✓: pensje sztabu +0,6 / +21 / +33% przy kasie klubów +69 / +161 / +154%.
+
+### Do 2.1.24
+- K4: pensja etatu szczebli 2–4 +18–23% (próg +15%), pensja/stawka maks. 1,22.
+- K5: specjaliści ponad sufit na szczeblach 5–7 (ostatni sezon do 15% etatów, przeżywalność 50%).
+- Trener bramkarzy na szczeblu 4: przejściowe odchylenie do 0,86★.

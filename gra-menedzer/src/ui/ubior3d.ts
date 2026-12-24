@@ -400,6 +400,34 @@ export function czapkaBramkarza(rig: Rig, kolor: string | null) {
   g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
 }
 
+// ——— 2.1.23 (S3, za zgodą S5): miękkie ochraniacze kolan bramkarza hali i plaży (FIFA Futsal Laws 2025/26 / Beach Soccer Laws 2024/25,
+// Przepis 4: „soft, lightweight padded” ochraniacze dozwolone, w kolorze spodenek/spodni albo czarne/białe). Półrękaw z przodu kolana,
+// przypięty do kości łydki (kolano = początek kości calf); kierunek liczony w świecie (kolano → stopa), więc nie zależy od osi kości. ———
+const matOchrKolan = new Map<string, THREE.MeshStandardMaterial>();
+let geoOchrKolan: THREE.BufferGeometry | undefined;
+export function ochraniaczeKolan(rig: Rig, kolor: string | null) {
+  for (const st of ["l", "r"] as const) {
+    const ca = rig.kosci["calf_" + st], fo = rig.kosci["foot_" + st]; if (!ca || !fo) continue;
+    const stary = ca.getObjectByName("ochraniaczKolana"); if (stary) ca.remove(stary);
+    if (!kolor) continue;
+    let m = matOchrKolan.get(kolor); if (!m) { m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.85, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true; matOchrKolan.set(kolor, m); }
+    // półcylinder 0,11 m wysokości wokół kolana (promień łydki przy kolanie + grubość wyściółki), przód = +Z
+    geoOchrKolan ??= new THREE.CylinderGeometry(PROMIEN_LYDKI_KOLANO + 0.016, PROMIEN_LYDKI_KOLANO + 0.014, 0.11, 14, 1, true, -Math.PI * 0.55, Math.PI * 1.1);
+    const g = new THREE.Mesh(geoOchrKolan, m); g.name = "ochraniaczKolana"; g.castShadow = true;
+    rig.korzen.updateMatrixWorld(true);
+    const pK = new THREE.Vector3().setFromMatrixPosition(ca.matrixWorld), pS = new THREE.Vector3().setFromMatrixPosition(fo.matrixWorld);
+    const sK = rig.korzen.getWorldScale(new THREE.Vector3()).y || 1;
+    const y = pK.clone().sub(pS).normalize(); // oś półrękawa wzdłuż łydki (w górę)
+    const przod = new THREE.Vector3(0, 0, 1).applyQuaternion(rig.korzen.getWorldQuaternion(new THREE.Quaternion()));
+    const z = przod.sub(y.clone().multiplyScalar(przod.dot(y))).normalize(), x = new THREE.Vector3().crossVectors(y, z).normalize();
+    const qW = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    const cel = pK.clone().add(y.clone().multiplyScalar(-0.012 * sK)); // środek odrobinę pod osią stawu
+    ca.add(g); g.position.copy(ca.worldToLocal(cel));
+    g.quaternion.copy(ca.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qW));
+    const sC = ca.getWorldScale(new THREE.Vector3()).y || 1; g.scale.setScalar(sK / sC);
+  }
+}
+
 // ——— 1.19 C: czapka zimowa zawodnika (dzianina, wywinięty otok) — mróz + nawyk z generatora ubioru; przypięta do kości głowy ———
 const geoCzZ = new Map<string, THREE.BufferGeometry>();
 function geometriaCzapkiZimowej(): { kopula: THREE.BufferGeometry; otok: THREE.BufferGeometry } {

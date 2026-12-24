@@ -378,6 +378,17 @@ function Historia({ w, styl, s, zid, akcja }: { w: WidokFP; styl?: object; s: St
       <Sekcja tytul={`Nagrody indywidualne${h.nagrody.length ? ` · ${h.nagrody.length}` : ""}`} ikona="🏅" styl={styl}>
         {h.nagrody.length ? h.nagrody.map((n, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${n.znak} ${n.nazwa}`} wart={`${n.opis}${n.wart ? ` · ${n.wart}` : ""}`} />) : <Text style={st.maly}>Król strzelców, najlepszy zawodnik rozgrywek i drużyna sezonu — przyznawane po zakończonych rozgrywkach (trzeba zagrać co najmniej połowę meczów).</Text>}
       </Sekcja>
+      {/* 2.1.23 (c): historia mistrzów, królowie strzelców, najlepsi zawodnicy rozgrywek (wspólny kod statystyk) */}
+      <Sekcja tytul={`Mistrzowie i strzelcy${w.kronika.length ? ` · ${w.kronika.length}` : ""}`} ikona="📚" styl={styl}>
+        {w.kronika.length ? w.kronika.slice(0, 24).map((k, i) => (
+          <View key={i} style={{ paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: "#ffffff22" }}>
+            <WierszDanych pierwszy etyk={`${k.dysc === "futsal" ? "🏟" : "🏖"} ${k.tytul}`} wart={`🏆 ${k.mistrz}`} />
+            {k.podium.length > 1 ? <Text style={st.maly}>Podium: {k.podium.map((p, j) => `${j + 1}. ${p}`).join(" · ")}</Text> : null}
+            <Text style={[st.maly, k.moja ? { color: "#3fd47f" } : null]}>Król strzelców: {k.krol}</Text>
+            {k.strzelcy ? <Text style={st.maly}>Gole obserwowanych zawodników: {k.strzelcy}</Text> : null}
+            <Text style={st.maly}>Najlepszy zawodnik: {k.najlepszy}</Text>
+          </View>)) : <Text style={st.maly}>Po zakończonych ligach, pucharach i turniejach pojawią się tu mistrzowie, królowie strzelców i najlepsi zawodnicy.</Text>}
+      </Sekcja>
       <Sekcja tytul={`Prasa${w.prasa.artykuly ? ` · ${w.prasa.artykuly} artykułów` : ""}`} ikona="📰" styl={styl}>
         <WierszDanych pierwszy etyk="Rozpoznawalność w środowisku" wart={String(w.prasa.rozglos)} />
         {w.prasa.wywiad ? <View style={{ marginTop: 4 }}>
