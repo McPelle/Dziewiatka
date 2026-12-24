@@ -28,8 +28,11 @@ export function startRundy(rok: number, m: number, d: number, wiosna: boolean): 
 /** Surowa data danej kolejki (do okien transferowych i wyświetlania). */
 /** [rozgrywki] Podział kolejek na rundy: liczba kolejek jesieni z danych szczebla (Ekstraklasa 2026/27: 18 — terminarz PZPN/ESA),
  *  inaczej połowa. Zapis sprzed zmiany (wersjaKalendarza < 3) zostaje w trwającym sezonie przy starym podziale (połowa). */
-let staryPodzialSezon: number | null = null;
-export function kalendarzGry(s: StanGry) { staryPodzialSezon = (s as { kalStaryPodzial?: number }).kalStaryPodzial ?? null; }
+let staryPodzialSezon: number | null = null, stareWartosciSezon: number | null = null, rokGry: number | null = null;
+export function kalendarzGry(s: StanGry) {
+  const x = s as { kalStaryPodzial?: number; kalStareWartosci?: number };
+  staryPodzialSezon = x.kalStaryPodzial ?? null; stareWartosciSezon = x.kalStareWartosci ?? null; rokGry = s.sezon != null ? rokJesieni(s.sezon) : null;
+}
 export function kolejekJesieni(sezon: number, liczbaKolejek: number, kal?: KalSzczebla): number {
   const pol = Math.ceil(liczbaKolejek / 2);
   if (!kal?.jesienKolejek || staryPodzialSezon === rokJesieni(sezon) || staryKalendarz) return pol;
@@ -40,7 +43,7 @@ export function dateKolejki(sezon: number, liczbaKolejek: number, kolejka: numbe
   const rJ = rokJesieni(sezon), rW = rJ + 1;
   const [mJ, dJ] = kal?.startJesien ?? [8, 2], [mW, dW] = kal?.startWiosna ?? [3, 1];
   const jesien = kolejka < half;
-  const d = jesien ? startRundy(rJ, mJ, dJ, false) : startRundy(rW, mW, dW, true);
+  const d = jesien ? startRundy(rJ, mJ, dJ, false) : poczatekWiosny(rW, mW, dW, liczbaKolejek - half, kal);
   const ile = jesien ? kolejka : kolejka - half;
   if (!kal?.przerwyFifa) { d.setDate(d.getDate() + ile * 7); return d; }
   // R044: przerwy reprezentacyjne — weekend w oknie FIFA jest wolny od ligi, kolejne kolejki przesuwają się o tydzień
@@ -48,6 +51,16 @@ export function dateKolejki(sezon: number, liczbaKolejek: number, kolejka: numbe
   const wOknie = (x: Date) => okna.some(([a, b]) => x >= a && x <= b);
   while (wOknie(d)) d.setDate(d.getDate() + 7);
   for (let i = 0; i < ile; i++) { d.setDate(d.getDate() + 7); while (wOknie(d)) d.setDate(d.getDate() + 7); }
+  return d;
+}
+/** [rozgrywki] Start rundy wiosennej. Wersja 4 (MODEL): silnik gra jedną kolejkę na tydzień, a ZPN-y przy licznych grupach
+ *  (IV liga 18 drużyn, grupy 17-zespołowe z pauzami) dokładają kolejki w środy, by skończyć w czerwcu — gdy ostatnia kolejka
+ *  wypadłaby po 30 czerwca, start wiosny cofa się o pełne tygodnie. Trwający sezon starego zapisu — bez przesunięcia. */
+export function poczatekWiosny(rW: number, mW: number, dW: number, kolejekWiosna: number, kal?: KalSzczebla): Date {
+  const d = startRundy(rW, mW, dW, true);
+  if (kal?.przerwyFifa || staryKalendarz || (stareWartosciSezon !== null && stareWartosciSezon === rW - 1)) return d;
+  const limit = new Date(rW, 5, 30, 23, 59);
+  for (let i = 0; i < 6; i++) { const ost = new Date(d); ost.setDate(ost.getDate() + (kolejekWiosna - 1) * 7); if (ost <= limit) break; d.setDate(d.getDate() - 7); }
   return d;
 }
 /** Okna FIFA dla reprezentacji (mężczyźni) w sezonie zaczynającym się w roku `rJ` — kalendarz FIFA 2026–2030:
@@ -140,7 +153,7 @@ export function koniecPrzerwyZimowej(s: StanGry, liczbaKolejek: number): boolean
 // ——— Kalendarz szczebli: start rund i okresy przygotowawcze (lato / zima) ———
 // Wartości wg typowych terminarzy PZPN/ZPN (Ekstraklasa startuje pod koniec lipca, klasy A/B pod koniec sierpnia;
 // runda wiosenna: Ekstraklasa koniec stycznia/luty, niższe ligi marzec–kwiecień). Urlop i przygotowania liczone w dniach.
-export interface KalSzczebla { startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number; /** liga pauzuje w oknach FIFA (Ekstraklasa) */ przerwyFifa?: boolean; /** kolejek w rundzie jesiennej (gdy nie połowa) — terminarz ramowy */ jesienKolejek?: number }
+export interface KalSzczebla { /** [rozgrywki] wartości sprzed wersji 4 kalendarza — trwający sezon starego zapisu */ stary?: Partial<KalSzczebla>; startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number; /** liga pauzuje w oknach FIFA (Ekstraklasa) */ przerwyFifa?: boolean; /** kolejek w rundzie jesiennej (gdy nie połowa) — terminarz ramowy */ jesienKolejek?: number }
 // Realne terminarze 2026/27 (PZPN B1L/B2L/B3L, ekstraklasa.org, ramowe terminarze ZPN i terminarze grup z regiowyniki.pl —
 // gdy wiosna 2027 nie jest jeszcze opublikowana, przyjęty typowy rytm szczebla). Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką danej rundy.
 const KAL: { re: RegExp; k: KalSzczebla }[] = [
@@ -157,12 +170,15 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   // Małopolski ZPN — terminarze 2026/27 z regiowyniki.pl (scripts/audyt-wojewodztw/kalendarz_regio.py): IV liga 6.08 → 14.11, wiosna 13.03;
   // V liga 8.08, wiosna 13.03; okręgówki 14–15.08 → 7.11, wiosna 20.03 (Kraków I–III); klasy A od 15.08 (wiosna 20.03 — Wieliczka),
   // klasy B od 15–22.08 (wiosna 20.03–3.04 — Wieliczka, Myślenice, Limanowa; przyjęto 27.03).
-  { re: /iv liga .*małopolska/i, k: { startJesien: [8, 6], startWiosna: [3, 13], urlopLato: 10, urlopZima: 56, przygLato: 23, przygZima: 50 } },
+  // [rozgrywki] wersja 4: koniec sezonu do końca czerwca. IV liga (18 drużyn, 34 kolejki) realnie gra 1–2 kolejki w środy (np. ramowy
+  // terminarz Mazowieckiego ZPN wiosna 2026: 7.03 → 13–14.06, środy 6.05 i 13.05); silnik gra kolejkę co tydzień — MODEL: wiosna
+  // od 6.03 (zamiast 13.03), ostatnia kolejka 26–27.06. Klasy B: wiosna od 20.03 (realny start części grup MZPN, np. Wieliczka).
+  { re: /iv liga .*małopolska/i, k: { startJesien: [8, 6], startWiosna: [3, 6], urlopLato: 10, urlopZima: 49, przygLato: 23, przygZima: 50, stary: { startWiosna: [3, 13], urlopZima: 56 } } },
   { re: /^v liga \((wschód|zachód)\)/i, k: { startJesien: [8, 8], startWiosna: [3, 13], urlopLato: 19, urlopZima: 68, przygLato: 30, przygZima: 50 } },
   { re: /^klasa okręgowa \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 19, urlopZima: 70, przygLato: 30, przygZima: 48 } },
   { re: /^klasa a \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 35, urlopZima: 87, przygLato: 28, przygZima: 45 } },
   // klasy B: audyt 4.12.2026 (scripts/audyt-wojewodztw/zgodnosc.ts) — 1. kolejka w 19 grupach 8–22.08, mediana 15.08 (było 22.08)
-  { re: /^klasa b \(/i, k: { startJesien: [8, 15], startWiosna: [3, 27], urlopLato: 7, urlopZima: 69, przygLato: 21, przygZima: 42 } },
+  { re: /^klasa b \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 7, urlopZima: 62, przygLato: 21, przygZima: 42, stary: { startWiosna: [3, 27], urlopZima: 69 } } },
   // Pomorski ZPN — jesień 2026 z terminarzy regiowyniki.pl: IV liga 8.08 → 21.11, V liga (okręgowa) 21–22.08, klasa A 22.08, klasa B 29.08
   // (wiosna 2027 jeszcze nieopublikowana — typowy rytm szczebla).
   { re: /^iv liga pomorska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 11, urlopZima: 48, przygLato: 30, przygZima: 50 } },
@@ -225,15 +241,23 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
  *  (wcześniej KAL[poziom-1] wskazywał przypadkowy kalendarz regionalny z początku tablicy). */
 const KAL_SZCZEBLE = KAL.slice(KAL.findIndex((x) => x.re.source === "ekstraklasa"));
 export function kalendarzSzczebla(nazwaLigi: string, poziom: number): KalSzczebla {
-  return (KAL.find((x) => x.re.test(nazwaLigi)) ?? KAL_SZCZEBLE[Math.min(KAL_SZCZEBLE.length - 1, Math.max(0, poziom - 1))]).k;
+  const k = (KAL.find((x) => x.re.test(nazwaLigi)) ?? KAL_SZCZEBLE[Math.min(KAL_SZCZEBLE.length - 1, Math.max(0, poziom - 1))]).k;
+  return k.stary && stareWartosciSezon !== null && stareWartosciSezon === rokGry ? { ...k, ...k.stary } : k;
 }
 /** Okres (lato/zima) dla poziomu: data startu urlopu, długość urlopu i przygotowań — tak, by kończyły się ze startem rundy. */
 export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "zima"): { start: Date; urlop: number; przygotowania: number } {
+  kalendarzGry(s); // sezon mógł się właśnie zmienić (nowySezon) — stare wartości tylko w trwającym sezonie starego zapisu
   const k = kalendarzSzczebla(s.ligi[poziom - 1]?.nazwa ?? "", poziom);
   const rok = rodzaj === "lato" ? rokJesieni(s.sezon) : rokJesieni(s.sezon) + 1;
   const [m, d] = rodzaj === "lato" ? k.startJesien : k.startWiosna;
-  const poczatek = startRundy(rok, m, d, rodzaj === "zima");
-  const urlop = rodzaj === "lato" ? k.urlopLato : k.urlopZima, przyg = rodzaj === "lato" ? k.przygLato : k.przygZima;
+  const nK = s.ligi[poziom - 1]?.terminarz.length ?? 0;
+  const poczatek = rodzaj === "zima" && nK ? poczatekWiosny(rok, m, d, nK - kolejekJesieni(s.sezon, nK, k), k) : startRundy(rok, m, d, rodzaj === "zima");
+  let urlop = rodzaj === "lato" ? k.urlopLato : k.urlopZima; const przyg = rodzaj === "lato" ? k.przygLato : k.przygZima;
+  if (rodzaj === "zima" && nK > 1) { // wiosna cofnięta (poczatekWiosny): przerwa nie może zacząć się przed ostatnią kolejką jesieni — krótszy urlop
+    const ostJ = dateKolejki(s.sezon, nK, kolejekJesieni(s.sezon, nK, k) - 1, k); ostJ.setDate(ostJ.getDate() + 2);
+    const brak = Math.ceil((ostJ.getTime() - (poczatek.getTime() - (urlop + przyg) * 864e5)) / 864e5);
+    if (brak > 0) urlop = Math.max(7, urlop - brak);
+  }
   const start = new Date(poczatek); start.setDate(start.getDate() - urlop - przyg);
   return { start, urlop, przygotowania: przyg };
 }
@@ -290,9 +314,11 @@ export function migrujKalendarz(s: StanGry): string | null {
   // [rozgrywki] wersja 3: jesień Ekstraklasy 18 kolejek (terminarz ESA/PZPN 2026/27) — trwający sezon starego zapisu zostaje
   // przy starym podziale (bez przeskoku dat w połowie sezonu), od następnego sezonu nowy
   if ((x.wersjaKalendarza ?? 1) < 3) { if (rokJesieni(s.sezon) <= 2026 && !s.koniecSezonu) (s as { kalStaryPodzial?: number }).kalStaryPodzial = rokJesieni(s.sezon); }
+  // [rozgrywki] wersja 4: IV liga małopolska i klasy B MZPN kończą do końca czerwca — trwający sezon starego zapisu na starych datach
+  if ((x.wersjaKalendarza ?? 1) < 4 && !s.koniecSezonu && s.sezon != null) (s as { kalStareWartosci?: number }).kalStareWartosci = rokJesieni(s.sezon);
   kalendarzGry(s);
-  if ((x.wersjaKalendarza ?? 1) >= 2) { x.wersjaKalendarza = 3; return null; }
-  x.wersjaKalendarza = 2;
+  if ((x.wersjaKalendarza ?? 1) >= 2) { x.wersjaKalendarza = 4; return null; }
+  x.wersjaKalendarza = 4; // dalsza część: migracja z wersji 1 (flagi wersji 3–4 ustawione wyżej)
   if (s.okres || !s.ligi?.length || !s.kluby?.[s.mojKlub]) return null;
   const lg = s.ligi[(s.kluby[s.mojKlub].poziom ?? 1) - 1]; if (!lg) return null;
   const n = Math.max(1, lg.terminarz.length); const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); const kol = Math.min(s.kolejka, n - 1);
