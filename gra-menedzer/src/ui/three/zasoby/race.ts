@@ -52,12 +52,15 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean): Race {
     mP.size = 0.45 + 0.2 * mig; mP.color.setRGB(1, 0.55 + 0.25 * mig, 0.4 + 0.2 * mig);
     const pp = gm.getAttribute("position") as THREE.BufferAttribute, pa = gd.getAttribute("position") as THREE.BufferAttribute;
     let sx = 0, sy = 0, sz = 0;
+    for (let r = 0; r < n; r++) { sx += pp.getX(r); sy += pp.getY(r); sz += pp.getZ(r); }
+    // dym znosi od boiska — w górę trybuny (od środka boiska ku sektorowi rac). Dawniej zawsze w +x: z młyna za bramką (x < 0)
+    // kłęby 6–9 m płynęły nad pole karne i w ujęciu „szeroko” zasłaniały boisko (rozmyte kule po lewej)
+    const dl = Math.hypot(sx, sz), ox = dl > 1 ? sx / dl : 1, oz = dl > 1 ? sz / dl : 0;
     for (let i = 0; i < nd; i++) {
       const r = Math.floor(i / K); wiek[i] += dt / 7; if (wiek[i] > 1) wiek[i] -= 1;
-      const w = wiek[i], wiatr = w * w * 6;
-      pa.setXYZ(i, pp.getX(r) + wiatr + Math.sin(i * 1.7 + t * 0.4) * w * 1.2, pp.getY(r) + 0.3 + w * 7, pp.getZ(r) + Math.cos(i * 2.3) * w * 1.5);
+      const w = wiek[i], wiatr = w * w * 6, bok = Math.sin(i * 1.7 + t * 0.4) * w * 1.2 + Math.cos(i * 2.3) * w * 1.5;
+      pa.setXYZ(i, pp.getX(r) + ox * wiatr - oz * bok, pp.getY(r) + 0.3 + w * 7, pp.getZ(r) + oz * wiatr + ox * bok);
     }
-    for (let r = 0; r < n; r++) { sx += pp.getX(r); sy += pp.getY(r); sz += pp.getZ(r); }
     pa.needsUpdate = true;
     mD.opacity = 0.26 * gestosc; mD.size = 6 + gestosc * 3.5; // duże, rzadkie kłęby zlewają się w chmurę (nie „śnieżki”)
     if (swiatlo) { swiatlo.position.set(sx / Math.max(1, n), sy / Math.max(1, n) + 1, sz / Math.max(1, n)); swiatlo.intensity = aktywne ? 60 * mig : 0; }
