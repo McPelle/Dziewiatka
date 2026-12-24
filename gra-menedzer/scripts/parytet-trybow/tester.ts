@@ -5658,6 +5658,33 @@ async function sekcja100HalaSesja3() {
       B.s.okres = { start: B.L.terminy[1], dzien: 0 }; FP.futsalPlazaDnia(B.s); const po = stare.map((a) => os(sp(B.s, B.L, a)));
       const okB = stare.length > 0 && przed.join() === po.join() && stare.every((a) => B.s.spikerzy.profile[`fp:futsal|${B.L.druzyny[a].nazwa}`]?.n === 0);
       ok(okA && okB, `rejestr spikerów hali i plaży (s.spikerzy.profile, jak 11 × 11): ${PA.length} spikerów po 1. obsadzie obiektów, imiennik zawodnika ominięty (${leg.imie} ${leg.nazwisko} → ${spH.imie} ${spH.nazwisko}), imiona w indeksie świata, charaktery różne; stary zapis — ${stare.length} spikerów bez zmian (imię, głos), profil dopisany`); }
+    // 2.1.23 (miasta ZPN): III liga futsalu (fZPN) — drużyny tylko z miejscowości własnego województwa (najpierw miasta MIASTA[woj], potem mniejsze
+    //   miejscowości z danych gry), osobny los „miastaZPN2”, nazwy unikalne względem klubów 11 × 11 i lig hali i plaży; próg — sezony utworzone po zmianie
+    //   (nowa gra: bieżący sezon, stary zapis z ligami: następny), ligi starego zapisu bez zmian nazw; ten sam wynik w obu światach
+    { const LG = await import("../../src/engine/futsalPlaza/liga"), PU = await import("../../src/engine/futsalPlaza/puchar"), ZG = await import("../../src/engine/futsalPlaza/zgoda"), SB = await import("../../src/engine/smaczkiB/stan");
+      const WOJ16 = Object.keys(PU.MIASTA).sort(); const wy: string[] = []; const opis: string[] = [];
+      for (const sw of [swiatMenedzera(), swiatZawodnika()]) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; const biez = ZG.sezonDaty(SB.dataB(s));
+        const inne = [FP.ligaFP(s, "fEkstra", biez, undefined), FP.ligaFP(s, "fI", biez, "mazowieckie"), FP.ligaFP(s, "fII", biez, "śląskie"), FP.ligaFP(s, "pEkstra", biez + 1, undefined), FP.ligaFP(s, "pI", biez + 1, undefined)];
+        const prog = s.futsalPlaza.miastaZPNOd; let spoza = 0, dupl = 0; const nz: string[] = []; const obce = new Set<string>([...Object.values(s.kluby).map((k: any) => k.nazwa), ...inne.flatMap((L) => L.druzyny.map((d) => d.nazwa))]);
+        for (const rok of [biez, biez + 1]) for (const w of WOJ16) { const L = FP.ligaFP(s, "fZPN", rok, w); const mj = LG.miejscowosciWoj(s, w); const dozw = new Set([...mj.miasta, ...mj.mniejsze]);
+          for (const d of L.druzyny) { if (!dozw.has(d.miasto)) spoza++; if (obce.has(d.nazwa) || nz.includes(d.nazwa)) dupl++; nz.push(d.nazwa); }
+          if (L.druzyny.length !== 8) dupl++; }
+        // stary zapis: stan z ligami i bez pola progu — trwający sezon starą regułą (jak przy progu poza zasięgiem), liga już utworzona bez zmian nazw
+        const s2 = JSON.parse(JSON.stringify(sw)) as any; delete s2.futsalPlaza; FP.ligaFP(s2, "fEkstra", biez, undefined); delete s2.futsalPlaza.miastaZPNOd;
+        const Ls = FP.ligaFP(s2, "fZPN", biez, "warmińsko-mazurskie"); const prog2 = s2.futsalPlaza.miastaZPNOd; const przed = Ls.druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
+        const s3 = JSON.parse(JSON.stringify(sw)) as any; delete s3.futsalPlaza; FP.ligaFP(s3, "fEkstra", biez, undefined); s3.futsalPlaza.miastaZPNOd = 9999;
+        const stara = FP.ligaFP(s3, "fZPN", biez, "warmińsko-mazurskie").druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
+        const s4 = JSON.parse(JSON.stringify(s2)) as any; s4.futsalPlaza.miastaZPNOd = biez; const po = FP.ligaFP(s4, "fZPN", biez, "warmińsko-mazurskie").druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
+        const mjWM = LG.miejscowosciWoj(s4, "warmińsko-mazurskie"); const nast = FP.ligaFP(s4, "fZPN", biez + 1, "warmińsko-mazurskie").druzyny.filter((d) => !mjWM.miasta.includes(d.miasto) && !mjWM.mniejsze.includes(d.miasto)).length;
+        const os = FP.ligaFP(s4, "fZPN", biez + 2, "podlaskie", { nazwa: "Drużyna Osoby", miasto: "Łomża" }).druzyny.at(-1)!.nazwa;
+        const okStary = prog2 === biez + 1 && przed === stara && po === przed && nast === 0 && os === "Drużyna Osoby";
+        wy.push(`${prog}|${spoza}|${dupl}|${okStary}|${nz.length}`); opis.push(`próg ${prog === biez ? "bieżący" : prog} sezon, ${WOJ16.length} woj. × 2 sezony, spoza ${spoza}, powtórzeń ${dupl}, stary zapis: próg ${prog2 === biez + 1 ? "następny sezon" : prog2}, nazwy ${po === przed && przed === stara ? "bez zmian" : "ZMIENIONE"}`);
+      }
+      // parytet: ten sam kod i ten sam wynik reguły w obu światach (konkretne nazwy zależą od ziarna świata — jak los „liga” przed zmianą)
+      const [a] = wy.map((x) => x.split("|"));
+      ok(WOJ16.length === 16 && a[1] === "0" && a[2] === "0" && a[3] === "true" && a[4] === String(16 * 2 * 8) && wy[0] === wy[1],
+        `III liga futsalu ZPN — miasta drużyn z własnego województwa (16 województw, najpierw miasta, potem mniejsze miejscowości z danych gry), nazwy unikalne globalnie, osobny los, stary zapis bez zmian, parytet obu światów (${opis[0]}${wy[0] === wy[1] ? "; świat zawodnika — ten sam wynik" : `; świat zawodnika: ${wy[1]}`})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
