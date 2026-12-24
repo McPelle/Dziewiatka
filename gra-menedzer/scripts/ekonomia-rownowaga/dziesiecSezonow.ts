@@ -17,6 +17,8 @@ async function main() {
   const KZ = await import("../../src/engine/karieraZawodnika");
   const { budzetKlubu } = await import("../../src/engine/generatorFinansow");
   const NF = await import("../../src/engine/nadzorFinansowy");
+  const { placeWyplacane, kolejekKlubu } = await import("../../src/engine/generatorFinansow/budzet");
+  const { wpisyTransferow } = await import("../../src/engine/rejestrTransferow");
   const N = Number(arg("--sezony", "10")), ziarno = Number(arg("--ziarno", "2026"));
   const sc = SCIEZKI.find((x) => x.id === arg("--sciezka", "krakow-i"))!;
   const bledy: string[] = [];
@@ -52,6 +54,25 @@ async function main() {
         const fr = L1.map((k) => Math.min(k.pojemnosc, widzowiePoziomu(s, 2) * (0.5 + k.renoma * 0.7) * 0.9));
         const mln = (x: number) => (x / 1e6).toFixed(1);
         console.log(`    I liga: przychody planu min ${mln(pr[0])} · mediana ${mln(pr[Math.floor(pr.length / 2)])} · średnio ${mln(pr.reduce((a, b) => a + b, 0) / pr.length)} · max ${mln(pr[pr.length - 1])} mln zł · frekwencja modelu ${Math.round(fr.reduce((a, b) => a + b, 0) / fr.length)}`);
+      }
+      // 2.1.21 (--poziomy): skala ekonomii szczebli vs raporty Grant Thornton 2025/26 („Ekstraklasa Piłkarskiej Ligi”, „Finansowa
+      // pierwsza liga”): przychody planu na klub, fundusz płac zawodników na sezon, płace/przychody, wpływy z transferów szczebla
+      // (sprzedaże do innych klubów gry + za granicę) — GT: Ekstraklasa ~88 mln / ~46 mln / ~0,5 / 301 mln; I liga ~20 mln / ~16 mln / ~0,8 / 19 mln
+      if (process.argv.includes("--poziomy")) {
+        const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k]));
+        const w = wpisyTransferow(s).filter((x) => x.s === s.sezon && (x.k ?? 0) > 0);
+        const mln = (x: number) => (x / 1e6).toFixed(1);
+        for (const p of [1, 2, 3, 4]) {
+          const L = (s.ligi[p - 1]?.kluby ?? []).map((id) => s.kluby[id]).filter(Boolean);
+          if (!L.length) continue;
+          const pr = L.map((k) => budzetKlubu(s, k).przychodyRazem), pl = L.map((k) => placeWyplacane(s, k) * kolejekKlubu(s, k));
+          const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+          const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+          const sprz = w.filter((x) => x.od && poNazwie.get(x.od)?.poziom === p && !poNazwie.get(x.od)?.rezerwaDla);
+          const zagr = sprz.filter((x) => x.do && !poNazwie.has(x.do));
+          const kasa = L.map((k) => k.kasa);
+          console.log(`    szczebel ${p}: przychody planu śr. ${mln(sr(pr))} (mediana ${mln(med(pr))}) · płace śr. ${mln(sr(pl))} (mediana ${mln(med(pl))}) · płace/przychody ${(sr(pl) / sr(pr)).toFixed(2)} · sprzedaże ${mln(sprz.reduce((a, x) => a + x.k!, 0))} (za granicę ${zagr.length} za ${mln(zagr.reduce((a, x) => a + x.k!, 0))}) · kasa śr. ${mln(sr(kasa))} mln zł`);
+        }
       }
       if (nowiUp.length > ai.length * 0.01) bledy.push(`${kariera}/${s.sezon}: masowe upadłości (${nowiUp.length})`);
       if (pod > 0.3) bledy.push(`${kariera}/${s.sezon}: ${(pod * 100).toFixed(0)}% klubów AI pod kreską`);
