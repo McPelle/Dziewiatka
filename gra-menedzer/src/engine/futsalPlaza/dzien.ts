@@ -2,7 +2,6 @@
 // rozgrywanie kolejek (symulacja, statystyki, tabela), rozwój, powołania. Osoby — te same co w smaczkach B.
 import type { StanGry, Zawodnik } from "../types";
 import { dataB, decydujeGracz, dzienB, isoB, logB, osobaB, osobyB, pelne } from "../smaczkiB/stan";
-import { um } from "../umiejetnosci";
 import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
@@ -34,6 +33,8 @@ import { raportTygodniaDnia } from "./raportTygodnia";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 import { spikerHaliPlazy } from "../spiker/hala";
+import { ocenaDyscypliny } from "./kategorieMMP";
+export { ocenaDyscypliny } from "./kategorieMMP";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
 export const ZMECZENIE_TURNIEJU = { ocena: 0.2, kondycja: 4 };
@@ -43,11 +44,6 @@ const dniMiedzy = (a: string, b: string) => { const [y1, m1, d1] = a.split("-").
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
 const scisly = () => !!(globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle;
 
-/** Ocena „halowa/plażowa” z umiejętności (0–100) — podstawa ofert. */
-export function ocenaDyscypliny(z: Zawodnik, d: Dyscyplina): number {
-  const k = d === "futsal" ? (["tech", "dryb", "przyj", "dec", "zwin"] as const) : (["rown", "skocz", "sila", "tech", "wyk"] as const);
-  return Math.round(k.reduce((a, x) => a + um(z, x), 0) / k.length);
-}
 /** Kody rozgrywek dostępne w ofertach dla zawodnika (szczebel z umiejętności i ligi klubu macierzystego). */
 function kodOferty(s: StanGry, z: Zawodnik, d: Dyscyplina, lato: boolean, r: ReturnType<typeof losFP>): string {
   const sc = ocenaDyscypliny(z, d); const p = s.kluby[z.klubId!]?.poziom ?? 6;
