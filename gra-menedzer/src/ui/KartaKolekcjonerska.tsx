@@ -61,7 +61,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* numer na koszulce (prawy górny róg) */}
       <View style={{ position: "absolute", right: 10 * f, top: 14 * f, alignItems: "center" }}>
-        <Text style={[tekst, { fontSize: 9 * f, fontWeight: "700", opacity: 0.75 }]}>NR</Text>
+        <Text style={[tekst, { fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ * f, fontWeight: "700", opacity: 0.75 }]}>NR</Text>
         <Text style={[tekst, { fontSize: 16 * f, fontWeight: "900" }]}>{numerNaKoszulce(s, z) ?? "—"}</Text>
         {typ && <Text style={{ fontSize: 14 * f, marginTop: 2 * f }}>{INFO_SPECJALNEJ[typ].ikona}</Text>}
       </View>
@@ -75,7 +75,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* nazwisko */}
       <View style={{ position: "absolute", left: 6 * f, right: 6 * f, top: H * 0.585, alignItems: "center" }}>
-        <Text numberOfLines={1} style={[tekst, { fontSize: rozmiarNazwy(z.nazwisko.toUpperCase(), W - 14 * f, 13.5 * f, 7 * f).fontSize, fontWeight: "900", letterSpacing: 0.3, textTransform: "uppercase" }]}>{z.nazwisko}</Text>
+        <Text numberOfLines={1} style={[tekst, { fontSize: rozmiarNazwy(z.nazwisko.toUpperCase(), (W - 14 * f - 0.3 * z.nazwisko.length) / 1.1, 13.5 * f, 7 * f).fontSize, fontWeight: "900", letterSpacing: 0.3, textTransform: "uppercase" }]}>{z.nazwisko}</Text>
         <View style={{ height: 1, alignSelf: "stretch", marginHorizontal: 12 * f, backgroundColor: kol.akcent, opacity: 0.45, marginTop: 2 * f }} />
       </View>
 
@@ -95,7 +95,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* stopka: typ karty */}
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 5 * f, alignItems: "center" }}>
-        <Text numberOfLines={1} style={[tekst, { fontSize: 8.5 * f, fontWeight: "800", letterSpacing: 1, opacity: 0.8, textTransform: "uppercase" }]}>
+        <Text numberOfLines={1} style={[tekst, { fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ * f, fontWeight: "800", letterSpacing: 1, opacity: 0.8, textTransform: "uppercase" }]}>
           {etykieta}{specjalna ? ` · ${specjalna.sezon}` : ""}
         </Text>
       </View>

@@ -203,7 +203,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
               const p = naObraz(x.x, x.y), r = Math.round(kartaW * 0.62 * skalaPerspektywy(x.y)), tu = cel === x.id;
               return (
                 <Pressable key={x.id} onPress={() => klikWolny(x.id)} style={{ position: "absolute", left: p.x * boiskoW - r / 2, top: p.y * boiskoH - r / 2, width: r, height: r, borderRadius: r / 2, borderWidth: 2, borderStyle: tu ? "solid" : "dashed", borderColor: tu ? "#fff" : "rgba(255,255,255,0.55)", backgroundColor: tu ? M.akcentPoswiata : "rgba(0,0,0,0.25)", alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ color: "#fff", fontSize: 8.5, fontWeight: "900", fontFamily: CZCIONKA }}>{x.etykieta}</Text>
+                  <Text style={{ color: "#fff", fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", fontFamily: CZCIONKA }}>{x.etykieta}</Text>
                 </Pressable>
               );
             })}
@@ -293,7 +293,7 @@ function Ikony({ z }: { z: Zawodnik }) {
   if (z.zawieszenie > 0) ik.push("🟥");
   else if (z.kartki > 0) ik.push(z.kartki > 1 ? `🟨${z.kartki}` : "🟨");
   if (!ik.length) return null;
-  return <Text style={{ position: "absolute", left: -3, bottom: -2, fontSize: 9, ...web({ textShadow: "0 1px 2px #000" }) }}>{ik.join("")}</Text>;
+  return <Text style={{ position: "absolute", left: -3, bottom: -2, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, ...web({ textShadow: "0 1px 2px #000" }) }}>{ik.join("")}</Text>;
 }
 
 /** Karta zawodnika na boisku: OVR (w kolorze skali) i numer nad twarzą, nazwisko na pasku w barwach klubu, kondycja. */
@@ -314,7 +314,7 @@ export function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPre
           <Text style={{ position: "absolute", left: 2, top: 0, color: kol, fontSize: Math.max(10, w * (xi ? 0.21 : 0.24)), fontWeight: "900", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px #000, 0 0 4px #000" }) }}>{xi ? ocena!.toFixed(1).replace(".", ",") : ovr}</Text>
           {klub ? <View style={{ position: "absolute", right: 1, top: 1 }}><Herb klub={klub} rozmiar={Math.round(w * 0.26)} /></View>
             : <Text style={{ position: "absolute", right: 2, top: 1, color: "#fff", fontSize: Math.max(8.5, w * 0.17), fontWeight: "900", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px #000" }) }}>{z.numer || ""}</Text>}
-          {!xi && jestMlodziezowcem(z) ? <Text style={{ position: "absolute", right: 2, bottom: 2, color: "#0b1a10", backgroundColor: K.zielony, borderRadius: 3, paddingHorizontal: 2, fontSize: 7.5, fontWeight: "900", overflow: "hidden" }}>M</Text> : null}
+          {!xi && jestMlodziezowcem(z) ? <Text style={{ position: "absolute", right: 2, bottom: 2, color: "#0b1a10", backgroundColor: K.zielony, borderRadius: 3, paddingHorizontal: 2, fontSize: 7.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", overflow: "hidden" }}>M</Text> : null}
           {!xi && <Ikony z={z} />}
         </View>
         <View style={{ backgroundColor: M.tloKlubu, borderTopWidth: 1.5, borderTopColor: M.akcent, paddingHorizontal: 2, paddingVertical: 1 }}>
@@ -324,7 +324,7 @@ export function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPre
       </View>
       {poza ? (
         <View style={{ marginTop: 1, backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 5, paddingHorizontal: 3, minWidth: w * 0.9, alignItems: "center" }}>
-          <Text numberOfLines={1} style={{ color: d < 0.8 ? "#ff6470" : "#ff9f43", fontSize: 8.5, fontWeight: "900", fontFamily: CZCIONKA }}>⚠{etykieta} −{ovrInt(z.umiej) - ovrInt(ovr)}</Text>
+          <Text numberOfLines={1} style={{ color: d < 0.8 ? "#ff6470" : "#ff9f43", fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", fontFamily: CZCIONKA }}>⚠{etykieta} −{ovrInt(z.umiej) - ovrInt(ovr)}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -349,8 +349,8 @@ function KartaLawka({ s, z, wybrany, onPress }: { s: StanGry; z: Zawodnik; wybra
         <Text numberOfLines={1} style={{ color: "#fff", fontSize: 10, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{z.nazwisko}</Text>
       </View>
       <View style={[st.wiersz, { justifyContent: "center", paddingVertical: 1 }]}>
-        <Text style={{ color: KOLOR_POZ[z.poz] ?? K.szary, fontSize: 9.5, fontWeight: "900", fontFamily: CZCIONKA }}>{poz}</Text>
-        {jestMlodziezowcem(z) ? <Text style={{ color: K.zielony, fontSize: 9, fontWeight: "900", marginLeft: 3 }}>M</Text> : null}
+        <Text style={{ color: KOLOR_POZ[z.poz] ?? K.szary, fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", fontFamily: CZCIONKA }}>{poz}</Text>
+        {jestMlodziezowcem(z) ? <Text style={{ color: K.zielony, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", marginLeft: 3 }}>M</Text> : null}
       </View>
       <View style={{ height: 3, backgroundColor: "rgba(0,0,0,0.6)" }}><View style={{ width: `${Math.max(3, Math.min(100, z.kondycja))}%`, height: 3, backgroundColor: KOL_KOND(z.kondycja) }} /></View>
     </Pressable>

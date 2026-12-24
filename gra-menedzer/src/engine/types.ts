@@ -414,6 +414,8 @@ export interface Historia {
   wynik: "awans" | "spadek" | "utrzymanie" | "mistrz";
   puchar?: "region" | "glowny"; // zdobyty puchar w tym sezonie
   wyroznienia?: string[]; // indywidualne nagrody Twoich zawodników (król strzelców, jedenastka itd.)
+  pozycje?: number[]; // punkt 194: miejsce w tabeli po każdej kolejce (engine/pozycjeSezonu)
+  druzyn?: number; // liczba drużyn w lidze (skala wykresu przebiegu)
 }
 
 /** Trofeum zespołowe w historii klubu / gablocie trenera (engine/nagrody.ts; katalog i źródła: data/nagrodyCentralne.ts, data/nagrodyZpn.ts). */
@@ -618,6 +620,9 @@ export interface StanGry {
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
   murawa?: import("./murawa/typy").StanMurawy; // murawa jako gałąź klubu gracza (engine/murawa): nawierzchnia, wzrost i stan trawy, zużycie, zabiegi, podgrzewanie, licencja, greenkeeper
   osrodek?: import("./osrodek/stan").StanOsrodka; // engine/osrodek: wybór siatek bramkowych klubu gracza (wzór, kolor, napięcie) i historia zakupów
+  czasSprzetu?: { sezon: number; data?: string }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
+  formacjeAI?: { klucz: string; m: Record<string, string> }; // rownowaga/formacjaAI: formacje trenerów AI w bieżącej kolejce (para klub>rywal)
+  budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz
@@ -717,6 +722,9 @@ export interface StanGry {
   wiadomosciWazne?: Wiadomosc[]; // archiwum ważnych wiadomości (engine/skrzynka.ts) — przypinane na Pulpicie
   oferty: Oferta[];
   historia: Historia[];
+  migracjaAgentow?: number; // G2-B: jednorazowe uzupełnienie agentów starego zapisu (ui/zapis) — wykonane
+  migracjaMarek?: number; // czas wczytania: migracja dawnych nazw marek (1.6.3) przejście całego stanu — raz na zapis (ui/zapis)
+  pozycjeSezonu?: import("./pozycjeSezonu").PozycjeSezonu; // punkt 194: przebieg bieżącego sezonu (miejsce po kolejkach)
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)
   karieryWersja?: number; // wersja bazy prawdziwych karier, z którą zsynchronizowano zapis
   xiKolejki?: XIKolejki; // najlepsza jedenastka ostatniej kolejki (Twoja liga)

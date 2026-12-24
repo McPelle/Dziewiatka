@@ -82,6 +82,9 @@ function rejestrujWpisy(s: StanGry, out: string[]): () => void {
  *  dniu — różnica dopuszczalna tylko w dniu, w którym oba tryby zużyły inną liczbę losowań (`innyLos`, krokWKrok: losZgodny), bo
  *  drużyna gracza trenuje w obu trybach inaczej (plan menedżera / trener AI + trening 1:1) i dalsze mecze świata (kary innych
  *  klubów, transfery AI) dostają inny los. `stanZgodny`: stan końcowy równy albo różnica wyłącznie z innego strumienia losowań. */
+/** Stan relacji kibiców bez listy transferów (rynek AI — patrz kolejkaZRelacja). */
+const bezTransferow = (x: StanGry) => JSON.stringify(x.kibiceRelacje ? { ...x.kibiceRelacje, transfery: undefined } : null);
+
 export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wynik; z: Wynik; rozne: number; dni: number; innyLos: number; stanZgodny: boolean } {
   const s = swiatKariery(ziarno, "zawodnik");
   const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub))!;
@@ -95,14 +98,16 @@ export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wyni
   const tm: string[] = [], tz: string[] = []; let ostatniM: StanGry = s;
   let nm: string[] = [], nz: string[] = [], zdejmij: (() => void)[] = [];
   const w = krokWKrok(s, (x, i) => (i < 200 && x.kolejka === k0 && !x.koniecSezonu ? "dzien" : null), ziarno * 10,
-    (x) => JSON.stringify(x.kibiceRelacje),
+    // 2.1.20 (G6-77): transfery do klubów z relacją pochodzą z rynku AI, który w karierze zawodnika obejmuje też jego klub
+    // (sezon.ts, rynek AI) — łańcuch transferów różni się z założenia: porównujemy stan bez listy, różnicę listy liczymy jako innyLos
+    bezTransferow,
     { losZgodny: true,
       przedKrokiem: (m, z) => { nm = []; nz = []; zdejmij = [rejestrujWpisy(m, nm), rejestrujWpisy(z, nz)]; },
       poKroku: (m) => { for (const f of zdejmij) f(); ostatniM = m; tm.push(...nm.filter((t) => WPISY.test(t))); tz.push(...nz.filter((t) => WPISY.test(t))); } });
   return {
     m: { teksty: tm, stan: JSON.stringify(ostatniM.kibiceRelacje), kat, zagrany: ostatniM.kolejka > k0 },
     z: { teksty: tz, stan: JSON.stringify(s.kibiceRelacje), kat, zagrany: s.kolejka > k0 },
-    rozne: w.rozne, dni: w.kroki, innyLos: w.innyLos,
-    stanZgodny: JSON.stringify(ostatniM.kibiceRelacje) === JSON.stringify(s.kibiceRelacje) || w.innyLos > 0,
+    rozne: w.rozne, dni: w.kroki, innyLos: w.innyLos + (JSON.stringify(ostatniM.kibiceRelacje?.transfery ?? []) === JSON.stringify(s.kibiceRelacje?.transfery ?? []) ? 0 : 1),
+    stanZgodny: bezTransferow(ostatniM) === bezTransferow(s) || w.innyLos > 0,
   };
 }

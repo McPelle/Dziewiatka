@@ -106,12 +106,12 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
   const varChip = e.varSygnal && b.varTeraz && !pTV.var; // przy pełnym VAR stan pokazuje VarTV (warstwa oprawy TV)
   const dodatki = (b.karne || b.dwumecz || varChip || o.faza || jubileusz) ? (
     <View style={{ flexDirection: "row", alignSelf: "center", marginTop: 2, gap: 3 }}>
-      {o.faza && st.uklad !== "minimalny" && o.rodzaj !== "liga" && <View style={{ backgroundColor: rgba(P.tlo, 0.9), paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2, borderLeftWidth: 2, borderLeftColor: P.akcent }}><Text style={T(o, { color: P.tekst, fontSize: 8.5 })}>{o.faza}</Text></View>}
-      {b.karne && <View style={{ backgroundColor: P.akcent, paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: P.zegarTekst === P.tlo ? P.tlo : "#000", fontSize: 9 })}>KARNE {b.karne[0]}:{b.karne[1]}</Text></View>}
+      {o.faza && st.uklad !== "minimalny" && o.rodzaj !== "liga" && <View style={{ backgroundColor: rgba(P.tlo, 0.9), paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2, borderLeftWidth: 2, borderLeftColor: P.akcent }}><Text style={T(o, { color: P.tekst, fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{o.faza}</Text></View>}
+      {b.karne && <View style={{ backgroundColor: P.akcent, paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: P.zegarTekst === P.tlo ? P.tlo : "#000", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>KARNE {b.karne[0]}:{b.karne[1]}</Text></View>}
       {kolkaKarnych && <KarneTV m={m} o={o} wBelce />}
-      {jubileusz && <View style={[{ backgroundColor: "#c9a54a", paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }, web({ backgroundImage: ZLOTO })]}><Text style={T(o, { color: "#1a1406", fontSize: 8.5 })}>{jubileusz}</Text></View>}
-      {b.dwumecz && <View style={{ backgroundColor: rgba(P.tlo2, 0.95), paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: P.tekst, fontSize: 9 })}>DWUMECZ {b.dwumecz[0]}:{b.dwumecz[1]}</Text></View>}
-      {varChip && <View style={{ backgroundColor: "#ffffff", paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: "#111", fontSize: 9 })}>VAR · SPRAWDZANIE</Text></View>}
+      {jubileusz && <View style={[{ backgroundColor: "#c9a54a", paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }, web({ backgroundImage: ZLOTO })]}><Text style={T(o, { color: "#1a1406", fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{jubileusz}</Text></View>}
+      {b.dwumecz && <View style={{ backgroundColor: rgba(P.tlo2, 0.95), paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: P.tekst, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>DWUMECZ {b.dwumecz[0]}:{b.dwumecz[1]}</Text></View>}
+      {varChip && <View style={{ backgroundColor: "#ffffff", paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: "#111", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>VAR · SPRAWDZANIE</Text></View>}
     </View>) : null;
   // ——— tabliczka (stream klubu / ZPN, IV–V liga, okręgówka, puchary ZPN) ———
   if (st.ksztalt === "tabliczka") return (
@@ -124,9 +124,9 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
           {druzyna(kg, bg, b.czerwone[1], true)}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: rgba("#000000", 0.35), paddingHorizontal: 5, paddingVertical: 1.5, gap: 5 }}>
-          {e.zegar && <View style={{ flexDirection: "row" }}>{zegarTxt(T(o, { color: P.tekst, fontSize: 9.5, fontVariant: ["tabular-nums"] }))}{b.dolicz && e.doliczony ? <Text style={T(o, { color: P.tekst, fontSize: 9.5 })}> {b.dolicz}</Text> : null}</View>}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#ff3b30" }} /><Text style={{ color: "#fff", fontSize: 8, fontWeight: "900" }}>LIVE</Text></View>
-          <Text style={{ color: rgba("#ffffff", 0.75), fontSize: 8, fontWeight: "700", maxWidth: 150 }} numberOfLines={1}>{o.znak ?? o.krotka}</Text>
+          {e.zegar && <View style={{ flexDirection: "row" }}>{zegarTxt(T(o, { color: P.tekst, fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontVariant: ["tabular-nums"] }))}{b.dolicz && e.doliczony ? <Text style={T(o, { color: P.tekst, fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}> {b.dolicz}</Text> : null}</View>}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#ff3b30" }} /><Text style={{ color: "#fff", fontSize: 8 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>LIVE</Text></View>
+          <Text style={{ color: rgba("#ffffff", 0.75), fontSize: 8 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "700", maxWidth: 150 }} numberOfLines={1}>{o.znak ?? o.krotka}</Text>
         </View>
       </View>
       {dodatki}
@@ -172,7 +172,7 @@ export function PlanszaOtwarciaTV({ s, m, o, sedzia }: { s: StanGry; m: MeczLive
             <Text style={T(o, { color: P.akcent, fontSize: 11 })} numberOfLines={1}>{[p.faza, o.znak && o.rodzaj === "liga" ? o.znak : ""].filter(Boolean).join(" · ")}</Text>
           </View>
         </View>
-        {p.jubileusz && <View style={[{ marginHorizontal: 10, marginBottom: 4, paddingVertical: 2, alignItems: "center", borderRadius: 3 }, { backgroundColor: "#c9a54a" }, web({ backgroundImage: ZLOTO })]}><Text style={T(o, { color: "#1a1406", fontSize: 9.5 })}>{p.jubileusz}</Text></View>}
+        {p.jubileusz && <View style={[{ marginHorizontal: 10, marginBottom: 4, paddingVertical: 2, alignItems: "center", borderRadius: 3 }, { backgroundColor: "#c9a54a" }, web({ backgroundImage: ZLOTO })]}><Text style={T(o, { color: "#1a1406", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{p.jubileusz}</Text></View>}
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingVertical: 6 }}>
           {zespol(kd)}
           <Text style={T(o, { color: P.akcent, fontSize: 16, paddingHorizontal: 6 })}>{tel ? "vs" : "—"}</Text>
@@ -211,7 +211,7 @@ export function PlanszaWynikuTV({ s, m, o, etap, wynik }: { s: StanGry; m: MeczL
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: rgba("#000000", 0.28) }}>
           {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={20} maxSzer={70} plakietka cien={false} />}
           <Text style={T(o, { color: P.akcent, fontSize: 12, flex: 1 })}>{etap === "przerwa" ? "PRZERWA" : "KONIEC MECZU"}</Text>
-          <Text style={T(o, { color: rgba("#ffffff", 0.8), fontSize: 9.5 })} numberOfLines={1}>{o.faza}</Text>
+          <Text style={T(o, { color: rgba("#ffffff", 0.8), fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })} numberOfLines={1}>{o.faza}</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", padding: 10, gap: 8 }}>
           <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kd && <HerbTV klub={kd} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kd?.nazwa}</Text></View>
@@ -244,12 +244,12 @@ export function TabelaNaZywoTV({ s, m, o, wynik, wierszy = 8 }: { s: StanGry; m:
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: rgba("#000000", 0.28) }}>
         {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={18} maxSzer={60} plakietka cien={false} />}
         <Text style={T(o, { color: P.akcent, fontSize: 11.5, flex: 1 })}>TABELA NA ŻYWO</Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#ff3b30" }} /><Text style={{ color: "#fff", fontSize: 8.5, fontWeight: "900" }}>LIVE</Text></View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#ff3b30" }} /><Text style={{ color: "#fff", fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>LIVE</Text></View>
       </View>
       {pokaz.map((w, i) => { const k = s.kluby[w.klubId]; const przerwa = i > 0 && w.poz - pokaz[i - 1].poz > 1; return (
         <View key={w.klubId} style={[{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 3, gap: 6, backgroundColor: w.gra ? rgba(P.akcent, 0.2) : "transparent" }, przerwa ? { borderTopWidth: 1, borderTopColor: rgba("#ffffff", 0.2), borderStyle: "dashed" as const } : null]}>
           <Text style={T(o, { color: P.tekst, fontSize: 11, width: 18, textAlign: "right" })}>{w.poz}</Text>
-          <Text style={{ width: 10, fontSize: 9, color: w.zmiana > 0 ? "#3fd47f" : w.zmiana < 0 ? "#ff6470" : "transparent" }}>{w.zmiana > 0 ? "▲" : w.zmiana < 0 ? "▼" : "•"}</Text>
+          <Text style={{ width: 10, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, color: w.zmiana > 0 ? "#3fd47f" : w.zmiana < 0 ? "#ff6470" : "transparent" }}>{w.zmiana > 0 ? "▲" : w.zmiana < 0 ? "▼" : "•"}</Text>
           {k && <HerbTV klub={k} rozmiar={14} />}
           <Text style={{ flex: 1, color: P.tekst, fontSize: 11, fontFamily: CZCIONKA, fontWeight: w.gra ? "800" : "500" }} numberOfLines={1}>{k?.nazwa}</Text>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 22, textAlign: "right" }}>{w.m}</Text>

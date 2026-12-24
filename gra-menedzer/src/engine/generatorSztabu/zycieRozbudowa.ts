@@ -122,9 +122,9 @@ function tydzienRozbudowy(s: StanGry, st: StanPersonelu, los: Los): void {
   if (sport.length >= 4 && los.szansa(0.06)) {
     const x = los.z(sport), y = los.z(sport.filter((o) => o !== x));
     if (y) {
-      const o = los.z(["kto zamawia busa na sparing", "godzinę odprawy w dniu meczu", "kolejność zajęć na siłowni", "to, czy pokazać zawodnikom klipy po porażce", "ustawienie pachołków na rozgrzewce", "temperaturę wody w wannach z lodem", "kto ma klucze do sali odpraw"]);
+      const o = los.z(["to, kto zamawia busa na sparing", "godzinę odprawy w dniu meczu", "kolejność zajęć na siłowni", "to, czy pokazać zawodnikom klipy po porażce", "ustawienie pachołków na rozgrzewce", "temperaturę wody w wannach z lodem", "to, kto ma klucze do sali odpraw"]);
       x.relacjaTrener = Math.max(0, x.relacjaTrener - 1); y.relacjaTrener = Math.max(0, y.relacjaTrener - 1);
-      wpis(s, st, `Nieporozumienie w sztabie: ${kto(x)} (${roli(x)}) i ${kto(y)} (${roli(y)}) nie zgadzają się co do ${o.replace(/^to, /, "tego, ")}. Skończyło się na wspólnej kawie — ale chłodnej.`);
+      wpis(s, st, `Nieporozumienie w sztabie: ${kto(x)} (${roli(x)}) i ${kto(y)} (${roli(y)}) spierają się o ${o}. Skończyło się na wspólnej kawie — ale chłodnej.`);
     }
   }
   // 6) zaproszenie na staż

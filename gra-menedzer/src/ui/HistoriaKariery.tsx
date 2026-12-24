@@ -10,9 +10,6 @@ import { sumyKariery, tenSamKlub } from "../engine/generatorKarier/sciezka";
 import { klubyJuniorskie, sezonyEtapu } from "../engine/generatorKarier/realne";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { FlagaKraju } from "./reprezentacje/FlagaKraju";
-import { klubPoNazwie, pierwszaDruzyna } from "./strojOsoby";
-import { kity } from "./strojeDane";
-import { StrojSvg } from "./StrojSvg";
 import { K, st } from "./styl";
 import { odczytFP } from "../engine/futsalPlaza/stan";
 import { statystykiKadry } from "../engine/futsalPlaza/kadry";
@@ -26,25 +23,18 @@ const LIGA: Record<string, string> = { E: "Ekstraklasa", "1L": "I liga", "2L": "
 
 function Statystyki({ m, g, ck, br, nieznane, czesc, mocno }: { m: number; g: number; ck?: number; br: boolean; nieznane?: boolean; czesc?: boolean; mocno?: boolean }) {
   const kolor = mocno ? K.tekst : K.szary;
-  if (nieznane) return <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>– mecz.</Text>;
+  if (nieznane) return <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>– mecz.{br ? " · – cz.k." : ""}</Text>;
   return (
     <Text style={[st.tekst, { fontSize: 13, color: kolor, fontWeight: mocno ? "700" : "400" }]}>
-      {m}{czesc ? "+" : ""} {odmM(m)}{br ? (ck !== undefined ? ` · ${ck} cz.k.` : "") : ` · ${g}${czesc ? "+" : ""} gol.`}
+      {m}{czesc ? "+" : ""} {odmM(m)}{br ? ` · ${ck ?? "–"} cz.k.` : ` · ${g}${czesc ? "+" : ""} gol.`}
     </Text>
   );
 }
 
-function Miniatura({ s, z, klub, i }: { s: StanGry; z: Zawodnik; klub: string; i: number }) {
-  // herb (resolver po nazwie) + koszulka klubu z numerem noszonym w klubie (pamięć koszulek zawodnika)
-  const kl = klubPoNazwie(s, klub);
-  const kp = kl ? pierwszaDruzyna(s, kl) : undefined;
-  const nr = kl ? z.koszulka?.numery?.[kl.id] : undefined;
-  return (
-    <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}>
-      <HerbKlubuNazwa s={s} nazwa={klub} rozmiar={18} />
-      {kp && i < 10 ? (() => { const kt = kity(kp); return <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} podglad360={{ nazwisko: z.nazwisko, zawodnik: z, poziom: kp.poziom, tryb: "postac", tytul: `${z.nazwisko} — ${kp.nazwa}${nr ? ` (nr ${nr})` : ""}` }} />; })() : null}
-    </View>
-  );
+function Miniatura({ s, klub }: { s: StanGry; klub: string }) {
+  // 2.1.22: w historii kariery tylko herb (bez koszulki przy każdym klubie) — jeden wiersz dla wszystkich profili
+  // (obie kariery, podgląd klubu, skauting, transfery); klub bez herbu → neutralny zastępnik z HerbKlubuNazwa
+  return <View style={{ width: 26, marginRight: 8, alignItems: "center" }}><HerbKlubuNazwa s={s} nazwa={klub} rozmiar={22} /></View>;
 }
 
 function Sezony({ z, w, obecny, sezonGry }: { z: Zawodnik; w: WpisKariery; obecny: boolean; sezonGry?: number }) {
@@ -64,14 +54,14 @@ function Sezony({ z, w, obecny, sezonGry }: { z: Zawodnik; w: WpisKariery; obecn
       {wiersze.map((x, i) => (
         <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 1 }]}>
           <Text style={st.maly}>{x.r < 0 ? x.opis : `${sezonTxt(x.r)}${x.opis ? ` · ${x.opis}` : ""}`}{x.rm ? ` · rezerwy ${x.rm} m.` : ""}</Text>
-          <Text style={st.maly}>{x.m} {odmM(x.m)}{br ? (x.ck !== undefined ? ` · ${x.ck} cz.k.` : "") : ` · ${x.g} gol.`}</Text>
+          <Text style={st.maly}>{x.m} {odmM(x.m)}{br ? ` · ${x.ck ?? "–"} cz.k.` : ` · ${x.g} gol.`}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-function WierszEtapu({ s, z, w, i, wcieta, obecny }: { s: StanGry; z: Zawodnik; w: WpisKariery; i: number; wcieta?: boolean; obecny: boolean }) {
+function WierszEtapu({ s, z, w, wcieta, obecny }: { s: StanGry; z: Zawodnik; w: WpisKariery; i?: number; wcieta?: boolean; obecny: boolean }) {
   const [otw, setOtw] = useState(false);
   const br = z.poz === "BR";
   const m = w.mecze + (obecny ? z.mecze : 0), g = w.gole + (obecny ? z.gole : 0);
@@ -83,7 +73,7 @@ function WierszEtapu({ s, z, w, i, wcieta, obecny }: { s: StanGry; z: Zawodnik; 
     <View style={{ borderTopWidth: wcieta ? 0 : 1, borderTopColor: K.linia }}>
       <Pressable onPress={() => setOtw(!otw)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, paddingLeft: wcieta ? 18 : 0 }]}>
         {wcieta ? <Text style={[st.maly, { width: 14, marginLeft: -14 }]}>↳</Text> : null}
-        <Miniatura s={s} z={z} klub={w.klub} i={i} />
+        <Miniatura s={s} klub={w.klub} />
         <View style={{ flex: 1, marginRight: 8 }}>
           <Text style={[st.tekst, { fontSize: wcieta ? 13 : 14, fontWeight: obecny ? "700" : "400", color: obecny ? K.tekst : K.szary }]} numberOfLines={1}>
             {obecny ? "▸ " : ""}{w.klub}

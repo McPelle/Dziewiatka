@@ -91,7 +91,7 @@ function Komorka({ et, v, kluczowy, opis, zm, tren, wybrany, onPress }: { et: st
     <Opak onPress={onPress} style={{ width: "50%", paddingHorizontal: 4, paddingVertical: 3, borderRadius: 6, backgroundColor: wybrany ? "rgba(255,255,255,0.08)" : "transparent" }} accessibilityLabel={`${et} ${Math.round(v)}${zm ? `, zmiana ${zm > 0 ? "+" : ""}${zm.toFixed(1).replace(".", ",")}` : ""}${tren ? ", trenowane teraz" : ""}${opis ? ` — ${opis}` : ""}`}>
       <View style={[st.wiersz, { justifyContent: "space-between", gap: 4 }]}>
         {tren ? <Ikona nazwa="hantel" rozmiar={11} kolor={M.akcent} /> : null}
-        <Text style={{ flex: 1, color: kluczowy ? K.tekst : K.szary, fontSize: 12.5, fontWeight: kluczowy ? "800" : "500", fontFamily: CZCIONKA }} numberOfLines={1}>{kluczowy ? "★ " : ""}{et}</Text>
+        <Text style={{ flex: 1, color: kluczowy ? K.tekst : K.szary, fontSize: 12.5, fontWeight: kluczowy ? "800" : "500", fontFamily: CZCIONKA }} numberOfLines={2}>{kluczowy ? "★ " : ""}{et}</Text>
         {zm ? <Text style={{ color: zm > 0 ? K.zielony : K.czerwony, fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>{zm > 0 ? "▲" : "▼"}{Math.abs(zm).toFixed(1).replace(".", ",")}</Text> : null}
         <Text style={{ color: kol, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA, minWidth: 22, textAlign: "right" }}>{Math.round(v)}</Text>
       </View>
@@ -259,7 +259,8 @@ function WykresRozwoju({ z, s }: { z: Zawodnik; s: StanGry }) {
       <View style={{ height: H, flexDirection: "row", alignItems: "flex-end", gap: 3, position: "relative", marginTop: 4 }}>
         {/* linia potencjału */}
         <View style={{ position: "absolute", left: 0, right: 0, top: Math.max(0, linPot), height: 1, backgroundColor: M.akcent, opacity: 0.55 }} />
-        {dane.map((v, i) => {
+        {/* 2.1.22: jeden pomiar (start = teraz) — jeden punkt, nie słupek na całą szerokość wykresu („żółty prostokąt”) */}
+        {dane.length < 2 ? <View accessibilityLabel={`Umiejętności teraz ${Math.floor(teraz)}`} style={{ position: "absolute", left: 6, bottom: wys(teraz) - 5, width: 10, height: 10, borderRadius: 5, backgroundColor: K.akcent }} /> : dane.map((v, i) => {
           const ostatni = i === dane.length - 1;
           const kolor = ostatni ? K.akcent : v >= start ? K.zielony : K.szary;
           return <View key={i} style={{ flex: 1, height: wys(v), backgroundColor: kolor, borderTopLeftRadius: 3, borderTopRightRadius: 3, opacity: ostatni ? 1 : 0.8 }} />;

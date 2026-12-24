@@ -138,7 +138,7 @@ export function NaglowekDziennika({ wszystkie, filtr, setFiltr }: { wszystkie: M
           <View key={et} style={[{ alignItems: "center", flex: 1, paddingVertical: 10, borderLeftWidth: i ? 1 : 0, borderLeftColor: K.linia }, kaskada(i, 45)]}>
             <IkonaLubEmoji znak={ik} rozmiar={17} kolor={n ? kol : K.szary} />
             <Text style={{ color: n ? K.tekst : K.szary, fontSize: 19, fontWeight: "900", marginTop: 2 }}>{n}</Text>
-            <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase" }} numberOfLines={1}>{et}</Text>
+            <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase" }} numberOfLines={1}>{et}</Text>
           </View>
         ))}
       </View>

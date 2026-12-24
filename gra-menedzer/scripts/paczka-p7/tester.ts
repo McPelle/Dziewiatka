@@ -19,7 +19,7 @@ async function main() {
   // ——— punkt 35: start na iPhonie ———
   console.log("35. Start aplikacji — dane leniwe, obrazy w tablicy, 3D menu po spokoju");
   const DL = await import("../../src/engine/daneLeniwe");
-  ok(DL.DANE_LENIWE.map((d) => d.nazwa).join(",") === "noweKluby,karieryRealne,karieryStare", "trzy zestawy danych poza paczką startową (noweKluby, karieryRealne, karieryStare)");
+  ok(DL.DANE_LENIWE.map((d) => d.nazwa).join(",") === "noweKluby,karieryRealne,karieryStare,otoczenieOsm", "cztery zestawy danych poza paczką startową (noweKluby, karieryRealne, karieryStare, otoczenieOsm — sesja 2: 12,3 MB z paczki startowej)");
   const nk = DL.NOWE_KLUBY.dane();
   ok(Object.keys(nk.PULA_MIEJSCOWOSCI ?? {}).length > 10 && !!nk.OSM_BOISK_NOWYCH && !!nk.OTOCZENIE_NOWYCH, "node: dane wczytują się synchronicznie przy pierwszym użyciu (generator nowych klubów działa w testach)");
   await DL.wczytajDaneLeniwe();

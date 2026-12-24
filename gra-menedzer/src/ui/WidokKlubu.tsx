@@ -142,7 +142,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     ] as const).map(([e, v], i) => (
                       <View key={e} style={[{ flex: 1, alignItems: "center", paddingVertical: 9, borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.08)" }, kaskada(i + 1, 50)]}>
                         <Text style={{ color: i === 0 ? M.akcent : K.tekst, fontSize: 16, fontWeight: "900" }} numberOfLines={1}>{v}</Text>
-                        <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }} numberOfLines={1}>{e}</Text>
+                        <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }} numberOfLines={1}>{e}</Text>
                       </View>
                     ))}
                   </View>
