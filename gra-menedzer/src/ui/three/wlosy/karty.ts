@@ -183,12 +183,13 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   const B = g.base, N = g.nBaza;
   const szerL = 1 / Math.sqrt(lod); // mniej kart w LOD — szersze
   // sesja 5 (24.12, B2): postać 4K — każda karta inna (szerokość ×0,7…1,3, skręt wzdłuż pasma do ±0,6 rad), koniec zwężony w szpic
-  // (bez płaskiego, prostokątnego końca płytki)
-  const wariant = !!o.czaszka4k;
+  // (bez płaskiego, prostokątnego końca płytki); dredy w zbliżeniu (lod ≥ 0,9) jako trójkątna tuba zamiast dwóch kart na krzyż
+  const wariant = !!o.czaszka4k, tubaDred = !!o.czaszka4k && styl === "dredy" && lod >= 0.9;
   const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false, odlMin = 0, szpicK = 0) => {
     const n = pts.length; if (n < 2) return; const uc = !!(pts as V[] & { uciete?: boolean }).uciete;
     const u0 = (kol + 0.08 + r() * 0.42) / KOLUMNY, u1 = u0 + 0.42 / KOLUMNY;
     const wSz = wariant ? 0.7 + r() * 0.6 : 1, skr = wariant ? (r() - 0.5) * 1.2 : 0;
+    if (tubaDred && krzyz) { tuba(pts, szer * wSz, skv, u0, u1, v0); return; }
     for (const obrot of krzyz ? [0, 1] : [0]) {
       const start = pos.length / 3;
       for (let i = 0; i < n; i++) {
@@ -204,6 +205,19 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       }
       for (let i = 0; i < n - 1; i++) { const a = start + i * 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
+  };
+  // dred jako tuba o przekroju trójkąta (3 ściany + szew UV: 4 wierzchołki na pierścień, 6 trójkątów na segment — przy 5 segmentach
+  // 30 trójkątów wobec 32 dwóch kart na krzyż przy 8): objętość i cieniowanie walca zamiast płaskich wstążek; koniec zwężony
+  const tuba = (pts: V[], szer: number, skv: number, u0: number, u1: number, v0: number) => {
+    const n = pts.length, start = pos.length / 3; let s0: V | null = null;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], d = norm(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])), t = i / (n - 1);
+      let s: V = s0 ? norm(stycz(s0, d)) : norm(cross(d, norm(sub(p, C)))); if (!Number.isFinite(s[0]) || len(s) < 0.5) s = norm(cross(d, GORA)); s0 = s;
+      const b2 = cross(d, s), w = szer * 0.5 * (1 - 0.7 * Math.pow(t, 2.2)), odl = Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C)));
+      for (let k = 0; k <= 3; k++) { const a = k / 3 * 6.2832 + t * 2.5, q = add(add(p, s, Math.cos(a) * w), b2, Math.sin(a) * w);
+        pos.push(q[0], q[1], q[2]); uv.push(u0 + (u1 - u0) * k / 3, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); tt.push(t); }
+    }
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < 3; k++) { const a = start + i * 4 + k, b = a + 4; ind.push(a, b, a + 1, a + 1, b, b + 1); }
   };
   const sciezka = (start: V, u: V, ps: Pasmo, dlMn: number, cel?: V): V[] => {
     const pts: V[] = [start]; let p = start; const q0 = sub(start, C), r0 = len(q0);
@@ -269,7 +283,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const dlEf = ps.dl * (0.45 + 0.55 * brzeg);
       if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (dlEf < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
-      const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
+      const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: tubaDred ? 5 : Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
       pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz, 0, o.czaszka4k && !o.kosmyki && styl !== "krotkie" ? 0.4 + 0.6 * (1 - ss(0.35, 0.8, m)) : 0);
       // 2.1.20 (E2): przedziałek zamknięty — pasma zaczesane na boki odsłaniały pas skóry (jasna kreska od czoła w górę; Gra B N10:
       // równa masa). Korzeń w pasie środka głowy (przód i czubek): dodatkowe pasmo płasko po skórze wzdłuż przedziałka, do tyłu

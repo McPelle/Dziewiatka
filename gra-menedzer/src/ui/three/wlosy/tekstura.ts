@@ -44,6 +44,14 @@ export function atlasWlosow(skala = 1): HTMLCanvasElement | null {
       }
       g.putImageData(im, Math.round(x0), 0);
     }
+    if (S > 1 && kol === 5) { // 4K: dred jako sznur (tuba w zbliżeniu, karty na krzyż dalej): pełny rdzeń, skośne zwoje, puszek na brzegu, koniec zaokrąglony
+      const im = g.createImageData(Math.ceil(W), H), nx = Math.ceil(W);
+      for (let y = 0; y < H; y++) for (let x = 0; x < nx; x++) { const t = y / H, xu = (x + 0.5) / nx, xc = Math.abs(xu - 0.5) * 2;
+        const kon = t < 0.92 ? 1 : Math.max(0, 1 - (t - 0.92) / 0.08), szer = 0.9 * Math.sqrt(kon);
+        const zw = 0.5 + 0.5 * Math.sin((xu * 2.2 + t * 38) * 6.283), al = xc < szer ? 1 : Math.max(0, 1 - (xc - szer) / 0.08) * (r() < 0.5 ? 1 : 0);
+        if (al <= 0) continue; const k = (y * nx + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(115 + 70 * zw * zw + r() * 30); im.data[k + 3] = Math.round(al * 255); }
+      g.putImageData(im, Math.round(x0), 0); continue;
+    }
     if (kol === 4) { // warkocz: zachodzące na siebie „ogniwa” splotu z pasmami
       for (let s = 0; s < 9; s++) { const yc = (s + 0.5) * H / 9, strona = s % 2 ? 1 : -1;
         for (let k = 0; k < 26; k++) { const o = (r() - 0.5) * 6, j = Math.round(120 + r() * 135);
