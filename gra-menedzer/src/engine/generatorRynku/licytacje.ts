@@ -23,7 +23,6 @@ import type { Licytacja, OfertaLic, StanRynku } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
 import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
-import { blokadaOdejsciaPolaka } from "../mecz"; // B3
 
 const aktywnyKlub = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla;
 const wMojejLidze = (s: StanGry, k?: Klub) => !!k && k.poziom === s.kluby[s.mojKlub]?.poziom;
@@ -75,7 +74,7 @@ export function noweLicytacjeDnia(s: StanGry): void {
     if (!kluby.length) continue;
     const sprz = r.wybierz(kluby);
     const gr = sprz.id === s.mojKlub;
-    const kand = sprz.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !z.przyszlyKlub && !zajeci.has(z.id) && (gr || (!chron.has(z.id) && !pozyskanyWTymSezonie(s, z) && !blokadaOdejsciaPolaka(s, sprz.id, z) /* B3 */)));
+    const kand = sprz.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !z.przyszlyKlub && !zajeci.has(z.id) && (gr || (!chron.has(z.id) && !pozyskanyWTymSezonie(s, z))));
     const z = r.wazone(kand, (x) => wyrozniaSie(s, x, sprz));
     if (!z) continue;
     if (gr && (s.oferty.some((o) => o.zawodnikId === z.id) || r.szansa(0.5))) continue; // gracz i tak dostaje oferty tygodniowo
@@ -136,8 +135,7 @@ function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng)
   l.faza = "koniec";
   // B5: klub AI nie oddaje jednego z dwóch ostatnich bramkarzy — dwie licytacje tego samego dnia (Orlęta Kielce, ziarno 2120)
   // zabierały mu obu bramkarzy naraz
-  // B3: klub AI nie sprzedaje Polaka, gdy w zespole zostałoby mniej niż 8 Polaków (VIII/124 § 35 ust. 8; mecz.ts brakPolakow)
-  if (chronionyBramkarzAI(s, sprz, z) || blokadaOdejsciaPolaka(s, sprz.id, z)) { l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false); return; }
+  if (chronionyBramkarzAI(s, sprz, z)) { l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false); return; }
   const ask = kwotaAI(s, z, sprz, sprz) * (z.umiej >= zakresUmiej(sprz.poziom)[1] - 3 && (z.kontraktDo ?? 0) > s.sezon + 1 ? 1.2 : 1);
   const akcept = l.of.filter((o) => { const k = s.kluby[o.k]; return k && !!oknoSzczebla(s, k.poziom) && !!oknoSzczebla(s, sprz.poziom) /* #78: rejestracja tylko w oknie obu szczebli */ && k.kasa >= o.kw / Math.max(1, o.raty ?? 1) && (jestAmatorem(z) || wartoscOferty(s, z, o) >= ask * 0.9); })
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));
