@@ -41,7 +41,7 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
   const okna = kalendarzOkien(s.sezon, poziom);
 
   const odznaka = okno.otwarte
-    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`
+    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.biezace && !okno.ostatniTydzien ? `do ${dataTxt(okno.biezace.do)}: ` : ""}${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`
     : "okno zamknięte";
 
   return (
