@@ -14,6 +14,7 @@ import { zapewnijUmiejetnosci } from "./umiejetnosci";
 import { synchronizujUrazy } from "./urazy";
 import { zakonczMisjeJesliCzas } from "./skauting";
 import { dzienPoprawek } from "./poprawkiGracza";
+import { skladBezOdeszlych } from "./poprawkiGracza/sklad";
 import { zarejestrujFormacjeWlasne } from "./taktyka";
 import { ofertyRynkuGracza } from "./rynekGracza";
 import { uzupelnijNumery } from "./swiat";
@@ -234,7 +235,7 @@ export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
   try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
-  finally { try { if (ujednolicOsoby(s, "dzien", { bezIndeksu: true }).zmienionych) zapewnijDna(s as any); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata); po przemianowaniu od razu strażnik DNA jak rano (determinizm: zapewnijDna po dniu bez zmian) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+  finally { try { if (ujednolicOsoby(s, "dzien", { bezIndeksu: true }).zmienionych) zapewnijDna(s as any); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata); po przemianowaniu od razu strażnik DNA jak rano (determinizm: zapewnijDna po dniu bez zmian) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } try { skladBezOdeszlych(s); } catch { /* łowca B6: odeszli z klubu gracza znikają ze składu, ławki i planu najpóźniej na koniec dnia (oba tryby) */ } }
 }
 /** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
  *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */
