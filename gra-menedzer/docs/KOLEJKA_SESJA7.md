@@ -1,0 +1,42 @@
+# Kolejka sesji 7 — punkty WSTRZYMANE (decyzja gracza 23/24.12.2026)
+
+Nic nie jest skasowane: kod i zrzuty zostają na gałęzi `claude/sesja7-oprawa` (szczegóły każdego punktu: `scripts/regresja/RAPORT_SESJA7.md`).
+Grafikę meczu, stadiony, murawę, fizykę, animacje, kamery oraz dźwięk, komentarz, dialogi, głosy, spikera i muzykę przejmuje inny program.
+Niedokończonych zmian (WIP) w chwili wstrzymania: brak — drzewo czyste, wszystko wypchnięte (`docs/wip/` niepotrzebne).
+
+## A. Scena 3D stadionu i oprawa w 3D — wstrzymane
+
+| Punkt | Stan | Ostatni commit / miejsce | Co zostało |
+|---|---|---|---|
+| #75 trybuny 4K (krzesełka, dach, mozaika, „mipmapa”) | cz. 1 gotowa, cz. 2 robocza | RAPORT: „Trybuny, część 2 (stan roboczy)” | dokończyć cz. 2 (nie zgłoszona do oceny) |
+| #75 bandy LED po golu wg zasad oprawy | cz. 1 gotowa | RAPORT: „#75 (cz. 1)” | dalsze rozgrywki, animacje LED |
+| G7.9 listwy LED na balustradach | luka źródłowa — nie zrobione | RAPORT: „G7.9” | potrzebne źródło (zdjęcia/regulamin) |
+| G7.15 stadion w tle menu | cz. 1–2 gotowe | RAPORT: „G7.15” | — |
+| G7.19 otoczenie boiska (sprzęt realizacji TV) | cz. 1 gotowa | RAPORT: „Otoczenie boiska (G7.19, cz. 1)” | cz. 2 |
+| Punkt 6 (Poly Haven CC0: HDRI, beton, blacha) | cz. 1–2 gotowe | RAPORT: „Punkt 6” | dalsze materiały |
+| Punkt 7 nocny tłum, światło jupiterów | cz. 1 gotowa | RAPORT: „Nocny tłum” | cz. 2 |
+| Punkt 14 wypiekane światło nieba trybun | gotowe | RAPORT: „Punkt 14” | — |
+| Punkt 17 pogoda / pory roku w nowej scenie | cz. 1–2 gotowe | RAPORT: „Punkt 17” | — |
+| Punkt 18 smugi jupiterów | gotowe | RAPORT: „Punkt 18” | — |
+| Punkt 29 źdźbła 3D, 30 ślady meczu, 45 tłum reaguje | gotowe | RAPORT | — |
+| Murawa: kalibracja, pasy koszenia, tania murawa, śnieg (uSnieg/uSzron, zaspy) | gotowe | 0f0d3e285 i RAPORT „Murawa…” | uwaga sesji 4: koszenie w kręgi u Rakowa (przekazane) |
+| Tablica wyników 3D 1024×512 | gotowe | cbccb7585, a90625a06 | — |
+| #74 most oprawy TV w 3D (`ui/transmisja/most3d.tsx`), plansze, belki, flagi kadr | gotowe; podpięte przez sesję 4 (9e10e71c7) i sesję 3 (488ba265e) | 807952951, fbc1e2c7a, 59bfdea31 | EURO 2028 na polskim stadionie (uwaga dla sesji 4) |
+| Lokalny harness zrzutów 3D (worktree sesji 4) | tylko lokalnie, nie w repo | — | przy wznowieniu: odtworzyć z `scripts/mecz3d/` |
+
+## B. Dźwięk, głosy, spiker, dialogi, muzyka — wstrzymane (do przejęcia)
+
+| Punkt | Stan | Commit | Testy |
+|---|---|---|---|
+| Akustyka hali / plaży, pogłos obiektu, spiker i komentator w pogłosie | gotowe | 11551b8b2, 12d7940ca, ff0230731 | tester dźwięku OK |
+| Spiker przez nagłośnienie obiektu (barwa wg szczebla, echo z geometrii, megafon) | gotowe | 177ea8d8d | `scripts/glosy/spiker_obiekty.ts` ✓ |
+| Hak `naglosnienie` dla spikera hali i plaży | do podpięcia przez sesję 3 po scaleniu 2.1.19 | — | — |
+| Unikalność głosów (rozsuwanie po DNA, Rozmowa/Konferencja z DNA) | gotowe | 415afe6fe | `scripts/glosy/unikalnosc10.ts` ✓ |
+| Zwiad TTS (licencje Piper / RHVoice / Coqui) | gotowe, decyzja: zostają 3 głosy Piper | a8d3a5a90 | — |
+| Muzyka: 50 utworów (FluidSynth + FluidR3_GM, −16 LUFS) | gotowe | 6588d992b, 46104c2a5 | — |
+| Dialogi: idiolekt i pamięć fraz z DNA, repertuar spikera, warianty; audyt 10 sezonów | gotowe (do przejęcia) | 9b33e0378 | parytet 17/18 OK, latka201 ✓, `scripts/dialogi/dialogi10.ts` |
+| Dialogi — nie ruszone: stałe opcje odpowiedzi trenera (engine/konferencje.ts), wspólne frazy zawodników (~220) | wstrzymane — obszar przejmującego | — | pomiar: RAPORT „Unikalność dialogów” |
+
+## C. Zakres sesji 7 od 24.12 — dane i aktualizacja świata
+
+Aktualizacja świata (rocznik, paczki 2026/27 i 2027/28), transfery w sezonie, luki danych (osobno), zgodność ze starszymi karierami; hale sportowe OSM dla futsalu (luka danych dla sesji 3).
