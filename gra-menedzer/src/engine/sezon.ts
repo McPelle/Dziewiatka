@@ -3773,7 +3773,7 @@ function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
   if (buyer.id !== s.mojKlub && buyer.poziom === 4 && (wypozyczeniDoKlubu(s).get(buyer.id) ?? 0) >= LIMIT_WYP_AI_3LIGA) return;
   seller.zawodnicy = seller.zawodnicy.filter((x) => x !== z.id);
   z.klubId = buyer.id; buyer.zawodnicy.push(z.id);
-  z.macierzysty = seller.id; z.wypozyczenieDo = s.sezon;
+  z.macierzysty = seller.id; z.wypozyczenieDo = s.sezon; z.wypZwolniony = z.wiek <= 21; // limit wypożyczeń: status z dnia zawarcia umowy (VIII/124 § 26)
   z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, buyer.poziom, s)); // resztę dopłaca klub macierzysty
   { const lw = wypozyczeniDoKlubu(s); lw.set(buyer.id, (lw.get(buyer.id) ?? 0) + 1); }
   zapiszTransfer(s, z, seller.nazwa, buyer.nazwa, "wypozyczenie");
@@ -4644,7 +4644,7 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   z.doplataMacierzystego = Math.round((z.pensja * proc) / 10) * 10;
   z.pensja = Math.max(0, z.pensja - z.doplataMacierzystego); // płacisz tylko swoją część
   moj.kasa -= oplata;
-  z.macierzysty = parent.id;
+  z.macierzysty = parent.id; z.wypZwolniony = z.wiek <= 21; // limit wypożyczeń: status z dnia zawarcia umowy (VIII/124 § 26)
   z.wypozyczenieDo = s.sezon;
   parent.zawodnicy = parent.zawodnicy.filter((x) => x !== z.id);
   z.klubId = moj.id;
@@ -4688,7 +4688,7 @@ export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, p
   z.pensjaPelna = z.pensja;
   z.doplataMacierzystego = Math.round((z.pensja * proc) / 10) * 10;
   z.pensja = Math.max(0, z.pensja - z.doplataMacierzystego); // tyle płaci klub goszczący
-  z.macierzysty = moj.id;
+  z.macierzysty = moj.id; z.wypZwolniony = z.wiek <= 21; // limit wypożyczeń: status z dnia zawarcia umowy (VIII/124 § 26)
   z.wypozyczenieDo = s.sezon;
   moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
   s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);

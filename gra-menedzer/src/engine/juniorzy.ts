@@ -180,7 +180,7 @@ export function wypozyczJuniora(s: StanGry, id: string): string | null {
   if (!cel) return "Żaden klub nie szuka teraz wypożyczenia juniora.";
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   z.juniorMacierzysty = true;
-  z.macierzysty = k.id;
+  z.macierzysty = k.id; z.wypZwolniony = z.wiek <= 21; // limit wypożyczeń: status z dnia zawarcia umowy
   z.wypozyczenieDo = s.sezon;
   z.kontraktTyp = cel.poziom <= 3 ? "polprofesjonalny" : "amator";
   z.pensjaPelna = z.pensja;

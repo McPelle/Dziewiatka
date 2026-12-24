@@ -73,7 +73,7 @@ function wypozycz(s: StanGry, z: Zawodnik, k: Klub, r: Rng): Klub | null {
   if (c.id === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🔁 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) dołącza do Was na wypożyczenie ${zKlubu(k.nazwa)} do końca sezonu — umowę dopiął jeszcze poprzedni sztab. Macierzysty klub chce, żeby grał.` });
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = c.id; c.zawodnicy.push(z.id);
-  z.macierzysty = k.id; z.wypozyczenieDo = s.koniecSezonu ? s.sezon + 1 : s.sezon;
+  z.macierzysty = k.id; z.wypZwolniony = z.wiek <= 21; z.wypozyczenieDo = s.koniecSezonu ? s.sezon + 1 : s.sezon;
   z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, c.poziom, s));
   zapiszTransfer(s, z, k.nazwa, c.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, c, z);
