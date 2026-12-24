@@ -185,7 +185,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   z.klubId = moj.id;
   z.kontraktTyp = doAkademii ? "amator" : moj.poziom <= 3 ? "polprofesjonalny" : "amator";
   z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
-  z.pensja = doAkademii ? 0 : Math.round(pensjaDla(z.umiej, moj.poziom) * 0.5);
+  z.pensja = doAkademii ? 0 : Math.round(pensjaDla(z.umiej, moj.poziom, s) * 0.5);
   if (doAkademii) moj.juniorzy = [...(moj.juniorzy ?? []), z.id]; else moj.zawodnicy.push(z.id);
   { const skad = ostatniKlub(z); z.kariera = generujKariere(s, z, moj.nazwa); zapiszTransfer(s, z, skad, moj.nazwa, "skauting"); }
   przejscieDoKlubu(s, z, moj.nazwa);
@@ -361,7 +361,7 @@ export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, 
     ovrMin: kl(o - w), ovrMax: kl(o + w), potMin: kl(Math.max(o, p - wp)), potMax: kl(Math.max(o + w, p + wp)),
     ocena, mocne, slabe, uwagi,
     cena: z.klubId ? Math.round(wycenaTransferowa(s, z) / 1000) * 1000 : 0, // rynekTransferowy/wycena
-    pensja: pensjaDla(z.umiej, moj.poziom),
+    pensja: pensjaDla(z.umiej, moj.poziom, s),
   };
 }
 

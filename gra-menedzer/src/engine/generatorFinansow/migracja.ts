@@ -6,7 +6,8 @@
 // budżetu zarządu jak pensje.
 import type { StanGry } from "../types";
 import { pensjaDla } from "../swiat";
-import { KASA_START, KASA_START_STARA, PENSJA_BAZA, PENSJA_BAZA_STARA, SPONSOR_SEZON, SPONSOR_SEZON_STARY, zPoziomu } from "./stawki";
+import { KASA_START, KASA_START_STARA, PENSJA_BAZA, PENSJA_BAZA_STARA, SPONSOR_SEZON, SPONSOR_SEZON_STARY, skalaGT, zPoziomu } from "./stawki";
+import type { FinanseKlubuR } from "../finanseRealia/finansowanie";
 import { odswiezBudzety } from "./budzet";
 
 const ratio = (nowe: readonly number[], stare: readonly number[], poziom: number) => zPoziomu(nowe, poziom) / Math.max(1, zPoziomu(stare, poziom));
@@ -16,7 +17,7 @@ export function starePensje(s: StanGry): boolean {
   const r: number[] = [];
   for (const k of Object.values(s.kluby ?? {})) {
     if (!k || k.poziom < 3 || k.poziom > 9) continue;
-    for (const id of k.zawodnicy ?? []) { const z = s.zawodnicy?.[id]; if (z && z.pensja > 0 && z.umiej > 0) r.push(z.pensja / Math.max(1, pensjaDla(z.umiej, k.poziom))); }
+    for (const id of k.zawodnicy ?? []) { const z = s.zawodnicy?.[id]; if (z && z.pensja > 0 && z.umiej > 0) r.push(z.pensja / Math.max(1, pensjaDla(z.umiej, k.poziom, s))); }
     if (r.length > 400) break;
   }
   if (r.length < 20) return false;
@@ -50,4 +51,44 @@ export function migrujEkonomie(s: StanGry): boolean {
   }
   odswiezBudzety(s);
   return true;
+}
+
+/** 2.1.21 — stary zapis przechodzi na skalę ekonomii GT 2025/26 (stawki.skalaGT) na przełomie sezonu (nowySezon, przed
+ *  awansami i spadkami). Jednorazowo, wg szczebla klubu w kończącym się sezonie: pensje (i pensje pełne wypożyczonych,
+ *  dopłaty macierzystych) × mnożnik pensji szczebla; kasa, kredyt, pożyczka właściciela i kapitał własny netto × mnożnik
+ *  kosztów — dług i poduszka zostają w tej samej proporcji do budżetu (gracz nie dostaje nagle ×2 kasy ani ×2 długu).
+ *  Raty transferowe bez zmian (krajowy cennik transferów się nie zmienia). Limit płac zarządu gracza jak pensje.
+ *  Zwraca true, gdy przeliczono (potem flaga s.skalaGT = 1 — idempotentna). */
+export function migrujSkaleGT(s: StanGry): boolean {
+  if (s.skalaGT) return false;
+  const nowe = { skalaGT: 1 };
+  for (const k of Object.values(s.kluby)) {
+    const fP = skalaGT(nowe, k.poziom, "pensje"), fK = skalaGT(nowe, k.poziom, "koszty");
+    if (fP !== 1) for (const id of k.zawodnicy) {
+      const z = s.zawodnicy[id]; if (!z) continue;
+      z.pensja = Math.round(z.pensja * fP / 10) * 10;
+      if (z.pensjaPelna) z.pensjaPelna = Math.round(z.pensjaPelna * fP / 10) * 10;
+      if (z.doplataMacierzystego) z.doplataMacierzystego = Math.round(z.doplataMacierzystego * fP / 10) * 10;
+    }
+    if (fK !== 1) {
+      k.kasa = Math.round(k.kasa * fK);
+      const f = (k as typeof k & { finR?: FinanseKlubuR }).finR;
+      if (f?.kredyt) { f.kredyt.saldo = Math.round(f.kredyt.saldo * fK); f.kredyt.rata = Math.round(f.kredyt.rata * fK); }
+      if (f?.pozyczka) { f.pozyczka.saldo = Math.round(f.pozyczka.saldo * fK); f.pozyczka.rata = Math.round(f.pozyczka.rata * fK); }
+      if (f?.kwnPoprz != null) f.kwnPoprz = Math.round(f.kwnPoprz * fK);
+    }
+  }
+  const moj = s.kluby[s.mojKlub];
+  if (moj && s.budzetSezonu) {
+    s.budzetSezonu.limitPlac = Math.round(s.budzetSezonu.limitPlac * skalaGT(nowe, moj.poziom, "pensje"));
+    s.budzetSezonu.transfery = Math.round(s.budzetSezonu.transfery * skalaGT(nowe, moj.poziom, "koszty"));
+    s.budzetSezonu.kasaStart = moj.kasa;
+  }
+  s.skalaGT = 1;
+  odswiezBudzety(s);
+  return true;
+}
+/** Komunikat dla gracza po migrujSkaleGT (na końcu przełomu sezonu — po przycięciu skrzynki). */
+export function komunikatSkaliGT(s: StanGry): void {
+  s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: "📒 Nowa skala finansów Ekstraklasy i I ligi (raporty Grant Thornton 2025/26): budżety, pensje i koszty klubów tych lig rosną od nowego sezonu. Pensje kontraktów i stan kasy przeliczono w tej samej proporcji (Finanse → Struktura budżetu)." } as StanGry["wiadomosci"][number]);
 }

@@ -216,9 +216,9 @@ function ofertyZagrDnia(s: StanGry, d: number): void {
   // zawodnik jest w s.zawodnicy (nowyZawodnik wpisał go do świata), bez klubu — do decyzji
   k.z.klubId = null;
   const proc = r.wybierz([0, 25, 50, 50, 75, 100]);
-  const oplata = k.z.wiek <= 21 ? 0 : r100(pensjaDla(k.z.umiej, m.poziom) * r.int(2, 8));
+  const oplata = k.z.wiek <= 21 ? 0 : r100(pensjaDla(k.z.umiej, m.poziom, s) * r.int(2, 8));
   const minMinut = r.wybierz([900, 1200, 1350, 1500, 1800]);
-  const karaMin = r100(Math.max(500, pensjaDla(k.z.umiej, m.poziom) * r.f() * 2));
+  const karaMin = r100(Math.max(500, pensjaDla(k.z.umiej, m.poziom, s) * r.f() * 2));
   const wykup = r.szansa(0.45) ? r100(Math.max(20000, k.z.umiej * k.z.umiej * (5 - Math.min(4, m.poziom)) * 12)) : undefined;
   const o: OfertaZagr = { id: `oz${(st.n = (st.n ?? 0) + 1)}`, z: k.z.id, klub: k.klub, kraj: k.kraj, dzien: d, waznaDo: d + 5, proc, oplata, minMinut, karaMin, ...(wykup ? { wykup } : {}), st: "czeka" };
   if (k.real) o.real = k.real;
@@ -240,7 +240,7 @@ export function przyjmijOferteZagr(s: StanGry, id: string): string | null {
   const real = o.real;
   m.kasa -= o.oplata;
   z.klubId = m.id; m.zawodnicy.push(z.id);
-  const pelna = pensjaDla(z.umiej, m.poziom);
+  const pelna = pensjaDla(z.umiej, m.poziom, s);
   z.pensjaPelna = pelna; z.pensja = Math.round((pelna * o.proc) / 100 / 10) * 10;
   z.kontraktTyp = kontraktTyp(m.poziom); z.kontraktDo = s.sezon + 1; // umowę ma z klubem zagranicznym; wraca po sezonie
   przejscieDoKlubu(s, z, m.nazwa); nadajNumerNowemu(s, m, z);

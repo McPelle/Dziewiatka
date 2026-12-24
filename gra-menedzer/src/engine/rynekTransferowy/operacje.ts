@@ -331,7 +331,7 @@ function wykonajWymiane(s: StanGry, p: Propozycja, doplata: number): string | nu
   m.zawodnicy = m.zawodnicy.filter((x) => x !== mz.id); k.zawodnicy = k.zawodnicy.filter((x) => x !== tz.id);
   zapiszTransfer(s, mz, m.nazwa, k.nazwa, "wymiana", bw.dlaNich || undefined);
   mz.klubId = k.id; k.zawodnicy.push(mz.id); przejscieDoKlubu(s, mz, k.nazwa);
-  mz.pensja = Math.max(mz.pensja, pensjaDla(mz.umiej, k.poziom)); mz.kontraktTyp = kontraktTyp(k.poziom);
+  mz.pensja = Math.max(mz.pensja, pensjaDla(mz.umiej, k.poziom, s)); mz.kontraktTyp = kontraktTyp(k.poziom);
   mz.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, mz.wiek), mz.wiek); delete mz.wystawiony; mz.wystawionyWyp = false; delete mz.klauzula;
   nadajNumerNowemu(s, k, mz);
   // zawodnik partnera → do Ciebie

@@ -557,6 +557,7 @@ export interface Europa {
 
 export interface StanGry {
   frekwencjaL1?: number; // sesja 6 (2.1.20): 1 = frekwencja I ligi wg raportu GT 2025/26 (swiat.widzowiePoziomu); stare zapisy — od kolejnego sezonu
+  skalaGT?: number; // 2.1.21: 1 = skala ekonomii Ekstraklasy i I ligi wg raportów Grant Thornton 2025/26 (generatorFinansow/stawki.skalaGT); stare zapisy — od kolejnego sezonu (migrujSkaleGT)
   aktualizacjaSwiata?: import("./aktualizacjaSwiata/rocznik/typy").StanAktualizacji; // sesja 7 (P119/#78): ostatnia zastosowana paczka zmian prawdziwego świata + krótkie raporty (engine/aktualizacjaSwiata/rocznik)
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)

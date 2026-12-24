@@ -16,7 +16,7 @@ import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
 import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
-import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, klasaAmatorska, zPoziomu } from "./stawki";
+import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, klasaAmatorska, skalaGT, zPoziomu } from "./stawki";
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
 import { ochronaAI, sponsorzyRynkowi } from "./rownowaga";
 import { imieINazwisko } from "../odmiana";
@@ -169,8 +169,10 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const zamoznosc = ogr((0.82 + 0.36 * relR) * trwala * wahanie * hojnyInwestor, 0.6, 1.6);
 
   // — typowy budżet szczebla —
-  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * kolejek * (p >= POZIOM_DIET ? UDZIAL_DIET : 1);
-  const kTyp = zPoziomu(KOSZTY_TYP, p);
+  // 2.1.21: skala GT 2025/26 (stawki.skalaGT, MODEL) — pensje zawodników i koszty pozapłacowe Ekstraklasy i I ligi
+  const skP = skalaGT(s, p, "pensje"), skK = skalaGT(s, p, "koszty");
+  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * skP * kolejek * (p >= POZIOM_DIET ? UDZIAL_DIET : 1);
+  const kTyp = zPoziomu(KOSZTY_TYP, p).map((x) => x * skK);
   const skalaNizej = p > KOSZTY_TYP.length ? Math.pow(0.85, p - KOSZTY_TYP.length) : 1;
   const kosztyTyp = kTyp.reduce((a, x) => a + x, 0) * skalaNizej;
   // równowaga gracz–AI (tester ekonomia-rownowaga, klasa A/B): gracz płaci w wydarzeniach gry ~12 tys. zł drobnych kosztów
@@ -286,5 +288,5 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
 /** Fundusz płac typowego klubu szczebla na sezon (do progów i korekt płac AI). */
 export function placeTypowe(s: StanGry, k: Klub): number {
-  return zPoziomu(KADRA_TYP, k.poziom) * zPoziomu(PENSJA_BAZA, k.poziom) * kolejekKlubu(s, k);
+  return zPoziomu(KADRA_TYP, k.poziom) * zPoziomu(PENSJA_BAZA, k.poziom) * skalaGT(s, k.poziom, "pensje") * kolejekKlubu(s, k);
 }
