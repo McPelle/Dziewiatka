@@ -4,7 +4,7 @@
 //  (b) „Śledź zawodnika” włączone w trakcie meczu od razu steruje (synchronizacja o.sterowany), menedżer bez śledzenia po
 //      pierwszym ruchu gałką/przycisku steruje zawodnikiem najbliżej piłki (z histerezą, nie bramkarzem);
 //  (c) kariera zawodnika: ZMIANA nie przełącza na kolegę („z oczu zawodnika”);
-//  (d) przy oprawie rozgrywek (most sesji 7) scena dalej podpisuje AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI, POWTÓRKA.
+//  (d) przy oprawie rozgrywek (most sesji 7) scena dalej podpisuje AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI (PRZERWA, KONIEC, POWTÓRKA, SPALONY, KARNY — oprawa sesji 7).
 //   npx tsx scripts/mecz3d/straznikSterowania.ts
 import fs from "node:fs"; import path from "node:path";
 const GRA = path.resolve(__dirname, "../..");
@@ -18,7 +18,7 @@ ok(/autoSter\.current && !oRef\.current\.sterowany && !s\.karieraZawodnika/.test
 ok(/if \(a === "zmiana" && s\.karieraZawodnika\) return;/.test(mg), "(c) kariera zawodnika — ZMIANA nie przełącza na kolegę");
 const hud = czytaj("src/ui/mecz3d/hud/Hud.tsx"), rz = czytaj("src/ui/mecz3d/rdzen/rezyser.ts");
 ok(/<Tabelka t=\{tab\} tylkoNapis=\{mostOprawyAktywny\(\)\}/.test(mg) && /if \(tylkoNapis\) return t\.napis && !NAPISY_MOSTU\.has\(t\.napis\)/.test(hud)
-  && ["AUT", "RZUT ROŻNY", "RZUT WOLNY", "RZUT OD BRAMKI"].every((n) => rz.includes(`"${n}"`)) && /napis = "POWTÓRKA"/.test(mg), "(d) napisy AUT / ROŻNY / WOLNY / OD BRAMKI / POWTÓRKA także przy oprawie rozgrywek (bez dublowania SPALONY i RZUT KARNY z mostu sesji 7)");
+  && ["AUT", "RZUT ROŻNY", "RZUT WOLNY", "RZUT OD BRAMKI"].every((n) => rz.includes(`"${n}"`)) && ["SPALONY", "RZUT KARNY", "PRZERWA", "KONIEC MECZU", "POWTÓRKA"].every((n) => new RegExp(`NAPISY_MOSTU = new Set\\(\\[[^\\]]*"${n}"`).test(hud)), "(d) napisy AUT / ROŻNY / WOLNY / OD BRAMKI także przy oprawie rozgrywek (bez dublowania tego, co daje oprawa sesji 7)");
 ok(!/rnd\(|szansa\(|Math\.random\(/.test(mg.slice(mg.indexOf("const akcja = "), mg.indexOf("const mojeSd"))), "sterowanie bez losowania (wynik i strumień losów bez zmian)");
 console.log(bledy ? `\n✗ ${bledy}` : "\n✓ strażnik sterowania MeczGrany3D");
 process.exit(bledy ? 1 : 0);

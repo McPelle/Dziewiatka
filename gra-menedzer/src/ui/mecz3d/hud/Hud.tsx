@@ -21,11 +21,12 @@ export function skrotKlubu(nazwa: string): string {
   return w.slice(0, 3).toUpperCase().padEnd(3, "X");
 }
 
-/** Napisy, które przy oprawie rozgrywek daje już most sesji 7 (napis sytuacji) — bez dublowania. */
-export const NAPISY_MOSTU = new Set(["SPALONY", "RZUT KARNY"]);
+/** Napisy, które przy oprawie rozgrywek daje już oprawa sesji 7 — bez dublowania: SPALONY i RZUT KARNY (most), PRZERWA
+ *  i KONIEC MECZU (WarstwaPlanszTV przy zmianie okresu), POWTÓRKA (przejście powtórki z logo rozgrywek w moście). */
+export const NAPISY_MOSTU = new Set(["SPALONY", "RZUT KARNY", "PRZERWA", "KONIEC MECZU", "POWTÓRKA"]);
 
 /** `tylkoNapis` — przy oprawie rozgrywek (mostOprawyAktywny): belkę wyniku rysuje most sesji 7, scena daje tylko napis
- *  sytuacji (AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI, POWTÓRKA, PRZERWA, KONIEC MECZU) pod belką rozgrywek. */
+ *  sytuacji (AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI) pod belką rozgrywek. */
 export function Tabelka({ t, tylkoNapis }: { t: StanTabelki; tylkoNapis?: boolean }) {
   const uk = useUkladPoziomy();
   const [blysk, setBlysk] = useState(0); const ost = useRef(t.wynik.join(":"));
