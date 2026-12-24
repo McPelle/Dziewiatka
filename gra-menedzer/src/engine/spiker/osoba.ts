@@ -6,7 +6,8 @@
 import type { StanGry } from "../types";
 import { haszDna, losDna } from "../dna";
 import { osobaSwiata, zapewnijLudziKlubu, type OsobaSwiata } from "../ludzieSwiata";
-import { osobaZKlucza, imieZSzerokiejPuli } from "../generatorRozmow/osobowosc";
+import { imieZSzerokiejPuli, osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { indeksImion } from "../osobyGenerowane/indeks";
 import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { OBSERWATORZY_ZPN, REALNI_ZPN } from "../../data/sedziowieZpnRealni";
@@ -78,6 +79,18 @@ interface ProfilSpikera { cechy: CechySpikera; n: number; imie: string; nazwisko
 const profile = (s: StanGry): Record<string, ProfilSpikera> => (((s as StanGry & { spikerzy?: { profile: Record<string, ProfilSpikera> } }).spikerzy ??= { profile: {} }).profile);
 const cechyZ = (dna: number, n: number): CechySpikera => { const r = losDna(haszDna(`spiker-charakter:${dna}${n ? `#${n}` : ""}`)); return { temperament: cecha(r), humor: cecha(r), gadatliwosc: cecha(r), dokladnosc: cecha(r), patos: cecha(r), lokalnosc: cecha(r) }; };
 
+/** Wspólna ścieżka imienia NOWEGO spikera (11×11, hala, plaża — sesja 7 + S3, 2.1.23): wąska pula zastępców (osobaZKlucza) →
+ *  szeroka pula (imieZSzerokiejPuli) → wolneImieWSwiecie. Spiker, któremu wystarczy wąska pula, ma imię jak dotąd; `tylkoWaska` —
+ *  dopisywany profil starego zapisu (bez szerokiej puli, imię jak wcześniej). */
+function wolneImieSpikera(s: StanGry, baza: string, start: { imie: string; nazwisko: string; plec: "M" | "K" }, zajete: (i: string, n: string) => boolean, kluczWolnego: string, tylkoWaska = false): { imie: string; nazwisko: string } {
+  let imie = start.imie, nazwisko = start.nazwisko;
+  for (let n = 1; n < 200 && zajete(imie, nazwisko); n++) { const z = osobaZKlucza(`${baza}:zastepca:${n}`, start.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+  if (tylkoWaska || !zajete(imie, nazwisko)) return { imie, nazwisko };
+  for (let n = 1; n < 400 && zajete(imie, nazwisko); n++) { const z = imieZSzerokiejPuli(`${baza}:szer:${n}`, start.plec); imie = z.imie; nazwisko = z.nazwisko; }
+  if (zajete(imie, nazwisko)) { const w = wolneImieWSwiecie(s, kluczWolnego, { imie, nazwisko, plec: start.plec }); if (w && !zajete(w.imie, w.nazwisko)) { imie = w.imie; nazwisko = w.nazwisko; } }
+  return { imie, nazwisko };
+}
+
 /** Spiker stadionu klubu — ta sama osoba przy każdym meczu u siebie (oba tryby gry). Imię i nazwisko oraz charakter unikalne
  *  w całym świecie: nowy spiker dostaje profil różny od wszystkich już przydzielonych (nazwisko: także od prawdziwych osób). */
 export function spikerKlubu(s: StanGry, klubId: string, poziom?: number): SpikerKlubu {
@@ -92,7 +105,12 @@ export function spikerKlubu(s: StanGry, klubId: string, poziom?: number): Spiker
     const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x);
     const nazwy = new Set(inni.map((x) => norm(x.imie, x.nazwisko)));
     let imie = o.imie, nazwisko = o.nazwisko;
-    for (let n = 1; n < 200 && (nazwiskoPrawdziwe(s, imie, nazwisko) || nazwy.has(norm(imie, nazwisko))); n++) { const z = osobaZKlucza(`spiker:${klubId}:zastepca:${n}`, o.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+    // sesja 7 (2.1.23, zgłoszenie S3): imię jedyne w CAŁYM świecie (indeks osobyGenerowane), nie tylko wśród spikerów i osób
+    // prawdziwych — siebie poznaje po DNA; wąska pula zastępców → szeroka pula (imieZSzerokiejPuli) → wolneImieWSwiecie. Tylko przy
+    // narodzinach profilu (stare kariery: profil już jest — bez zmian imion).
+    const ind = indeksImion(s), ja = `d:${o.dna >>> 0}`, wSwiecie = (im: string, na: string) => { if (os && im === os.imie && na === os.nazwisko) return false; const kto = ind.get(`${im} ${na}`); return kto !== undefined && kto !== ja; }; // osoba z rejestru ludzi świata ma imię już jedyne (zajmijL)
+    const zajete = (im: string, na: string) => nazwiskoPrawdziwe(s, im, na) || nazwy.has(norm(im, na)) || wSwiecie(im, na);
+    ({ imie, nazwisko } = wolneImieSpikera(s, `spiker:${klubId}`, { imie, nazwisko, plec: o.plec }, zajete, `spiker:${klubId}`));
     let n = 0, cechy = cechyZ(o.dna, 0);
     while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(o.dna, ++n);
     pr = P[pid] = { cechy, n, imie, nazwisko };
@@ -192,15 +210,8 @@ export function zarejestrujSpikeraFP(s: StanGry, klucz: string, o: { dopisz?: bo
   const b = osobaZKlucza(`spiker:fp:${klucz}`, 0.15), dna = b.dna >>> 0;
   const nazwyFP = new Set(o.dopisz ? [] : Object.entries(P).filter(([id]) => id.startsWith(PREF_FP)).map(([, x]) => norm(x.imie, x.nazwisko)));
   const zajete = (i: string, n: string) => nazwiskoPrawdziwe(s, i, n) || (!o.dopisz && (nazwyFP.has(norm(i, n)) || zajetaWSwiecie(s, i, n)));
-  let imie = b.imie, nazwisko = b.nazwisko;
-  for (let n = 1; n < 200 && zajete(imie, nazwisko); n++) { const z = osobaZKlucza(`spiker:fp:${klucz}:zastepca:${n}`, b.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
-  // 2.1.23 (pełny parytet, sekcja 100): w świecie z tysiącami osób wąska pula osobaZKlucza (~1800 par) potrafi się wyczerpać — nowy spiker
-  // dostałby wtedy imię kogoś ze świata. Dalej szeroka pula (imieZSzerokiejPuli, sesja 7), na końcu wolne imię z indeksu świata.
-  // Spiker, któremu wystarczyła wąska pula, ma imię jak dotąd (bez zmian w zapisach); dopisywany profil starego zapisu — bez zmian.
-  if (!o.dopisz && zajete(imie, nazwisko)) {
-    for (let n = 1; n < 400 && zajete(imie, nazwisko); n++) { const z = imieZSzerokiejPuli(`spiker:fp:${klucz}:szer:${n}`, b.plec); imie = z.imie; nazwisko = z.nazwisko; }
-    if (zajete(imie, nazwisko)) { const w = wolneImieWSwiecie(s, `spiker-fp:${klucz}`, { imie, nazwisko, plec: b.plec }); if (w && !zajete(w.imie, w.nazwisko)) { imie = w.imie; nazwisko = w.nazwisko; } }
-  }
+  // 2.1.23 (pełny parytet, sekcja 100): w gęstym świecie wąska pula się wyczerpuje — wspólna ścieżka wolneImieSpikera (jak 11×11)
+  const { imie, nazwisko } = wolneImieSpikera(s, `spiker:fp:${klucz}`, { imie: b.imie, nazwisko: b.nazwisko, plec: b.plec }, zajete, `spiker-fp:${klucz}`, !!o.dopisz);
   let n = 0, cechy = cechyZ(dna, 0);
   if (!o.dopisz) { const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x); while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(dna, ++n); }
   P[pid] = { cechy, n, imie, nazwisko };

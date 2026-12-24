@@ -51,6 +51,11 @@ export function krokOperatora(st: StanOperatora, dt: number, bx: number, bz: num
   const dx = cx - st.x, mz = Math.min(1, Math.abs(dx) / 2.2);
   const stoi = 1 - Math.min(1, Math.max(0, (Math.abs(st.vx) - 0.6) / 1.4)); // kadr stoi → strefa martwa działa (płynne przejście, bez progu)
   cx = st.x + dx * (1 - stoi * (0.4 - 0.4 * mz * mz));
+  // Drobne dotknięcia na boki nie powinny zmieniać kadru. Gdy piłka
+  // odjeżdża o metr w osi celu lub operator już ją śledzi, wraca pełna reakcja.
+  const dz = cz - st.z;
+  const podazaj = Math.min(1, Math.max(Math.abs(dz) / 1.0, Math.abs(st.vz) / 1.2));
+  cz = st.z + dz * (0.38 + 0.62 * podazaj * podazaj);
   [st.x, st.vx] = tlumienie(st.x, st.vx, cx, 0.45, dt, 28);
   [st.z, st.vz] = tlumienie(st.z, st.vz, cz, 0.7, dt, 12);
   [st.fov, st.vf] = tlumienie(st.fov, st.vf, fovBazowy(bx, Math.hypot(st.bvx, st.bvz), o), 0.9, dt, 12);
@@ -62,4 +67,37 @@ export function fovBazowy(bx: number, vPilki: number, o: OpcjeOperatora = {}): n
   const szybko = Math.min(o.rusztowanie ? 5 : 6, Math.max(0, vPilki - 8) * 0.45);
   if (o.rusztowanie) return 30 + Math.min(12, Math.abs(bx) * 0.12) + szybko;
   return (o.tv ? 19 : 22) + Math.min(o.tv ? 10 : 12, Math.abs(bx) * 0.08) + szybko;
+}
+
+/** Stała szerokość obrazu na środku w głównej kamerze poziomej.
+ * Na wąskim ekranie pozostaje standardowa kamera. Odległość mierzymy po osi optycznej. */
+export function kadrTransmisji(x: number, z: number, aspekt: number, dl: number, szer: number, vx = 0, vz = 0, wysokoscPilki = 0) {
+  const d = szer / 2 + 46;
+  const y = d * Math.tan(Math.PI / 9);
+  const odBramki = Math.min(10, dl * 0.13);
+  const limit = dl / 2 - odBramki;
+  // Prowadzenie przy długich podaniach (kontra, wybicie) — mniej szarpnięć niż stara kamera z trybuny w każdej fazie
+  // (pomiar: suma zmian prędkości kątowej kierunku kamery, 60 kl./s), bramka w ataku w kadrze jak dotąd:
+  // • wyprzedzenie celu z położenia piłki (gładkie, ×1/0,815 zamiast ×1/0,92 — kadr „przed piłką” w stronę bramki tej połowy),
+  //   bez progu, więc nie dokłada zrywów przy zmianie kierunku lotu;
+  // • dodatek z prędkości tylko w ostatnich ~40 m przed bramką, w kierunku lotu piłki: miękki (softplus zamiast max(0, v),
+  //   tanh o dłuższej skali) — przy nawrocie piłki (kontra, wybicie) schodzi płynnie, bez cofnięcia kadru;
+  // • hamowanie przed linią: miękkie minimum (softplus, ~4,9 m) zamiast krzywej z przegięciem — kadr nie „uderza” w ogranicznik.
+  const atak = Math.max(0, Math.min(1, (Math.abs(x) / 0.92 - (dl / 2 - 40.4)) / 18.4));
+  const vAtak = vx * Math.sign(x), vMiekko = 4 * Math.log1p(Math.exp(vAtak / 4));
+  const zapas = 9 * Math.tanh(vMiekko / 39);
+  const a = Math.abs(x) / 0.815 + zapas * atak * atak * (3 - 2 * atak);
+  const doKonca = limit - a, miekko = 4.9;
+  const celX = Math.sign(x) * (doKonca > 12 * miekko ? a : doKonca > 0 ? a - miekko * Math.log1p(Math.exp(-doKonca / miekko)) : limit - miekko * Math.log1p(Math.exp(doKonca / miekko)));
+  // Kompensacja opóźnienia panoramy przy przerzucie na drugie skrzydło (drobne ruchy w poprzek — zygzak dryblingu — bez dodatku).
+  const vzMiekko = 5.2 * Math.tanh(vz / 9) * vz * vz / (vz * vz + 0.64);
+  const celZ = Math.max(-szer * 0.43, Math.min(szer * 0.43, z * 1.75 + vzMiekko));
+  const odleglosc = Math.hypot(d, y);
+  const pole = Math.min(40, dl * 0.48);
+  // Minimalna wysokość kadru chroni lot piłki na panoramicznych telefonach.
+  // Płynny odjazd przy wysokim wybiciu. Bez zmian zoomu przy kozłach i płaskich podaniach.
+  const lot = Math.max(0, Math.min(1, (wysokoscPilki - 3) / 7));
+  const szerzej = 1 + 0.21 * lot * lot * (3 - 2 * lot);
+  const fov = 360 / Math.PI * Math.atan(pole * szerzej / (2 * odleglosc * Math.max(1.3, Math.min(1.98, aspekt))));
+  return { x: celX * 0.93, y, z: d + celZ, celX, celZ, fov };
 }

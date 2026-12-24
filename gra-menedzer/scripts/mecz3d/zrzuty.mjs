@@ -128,7 +128,12 @@ if (process.argv.includes("--pogoda")) {
   for (const pg of (process.env.WARIANTY || "slonce,deszcz,snieg").split(",")) { // np. WARIANTY=snieg,snieg@4 (IV liga)
     const [pgN, poz] = pg.split("@");
     const { p, c } = await strona(`tempo=1&profil=android&pogoda=${pgN}${pgN === "snieg" ? "&data=2027-01-16T15:00:00" : ""}${poz ? "&poziom=" + poz : ""}`, UA17, { width: 667, height: 375 });
-    await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, "pogoda_" + pg.replace("@", "_liga")); await c.close();
+    await p.waitForTimeout(9000);
+    if (process.env.SONDA_PLATKI) console.log(JSON.stringify(await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const out = [];
+      sc.traverse((x) => { if (x.name === "sniegStudia") { const m = x.material; out.push({ typ: m.type, vis: x.visible, kol: m.uniforms?.uKolor?.value, blend: m.blending, sh: (m.fragmentShader || "").slice(0, 80), n: x.geometry.attributes.position.count, ro: x.renderOrder }); } });
+      return { out, override: !!sc.overrideMaterial, tone: r.narz?.pora }; })));
+    if (process.env.UKRYJ) await p.evaluate((nazwy) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const n = nazwy.split(","); sc.traverse((x) => { if (n.includes(x.name)) x.visible = false; }); }, process.env.UKRYJ);
+    await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, "pogoda_" + pg.replace("@", "_liga") + (process.env.UKRYJ ? "_bez_" + process.env.UKRYJ.replace(/,/g, "_") : "")); await c.close();
   }
   await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
