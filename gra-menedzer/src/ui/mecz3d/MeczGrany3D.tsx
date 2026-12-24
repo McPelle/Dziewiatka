@@ -45,7 +45,7 @@ export interface MigawkaSceny { wersja: 1; rdzen: MigawkaGrafu; tkaniny: ReturnT
 import { korygujRece } from "./ruch/korektaRak";
 import { poraMeczu } from "./poraMeczu";
 import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
-import { BuforPowtorki, kameraPowtorki, type Powtorka } from "./powtorka";
+import { BuforPowtorki, kameraPowtorki, nowaKlatka, type Powtorka } from "./powtorka";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
@@ -88,6 +88,8 @@ import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+  /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
+  /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number;
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
   /** diagnostyka: ostatnia cieszynka strzelca (klip studia, czy gest się ustawił) */ cieszynka?: Record<string, unknown>;
@@ -450,7 +452,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let zmianNadanych = m.zmianyLog?.length ?? 0;
       const glowyPary: import("../three/pogodaSwiatlo/paraZUst").GlowaOddechu[] = [];
       // powtórki (D11): bufor 10 s, po golu odtworzenie w zwolnionym tempie (0,45×) z dwóch ujęć; dotknięcie — pominięcie
-      const bufor = new BuforPowtorki(600); let powt: Powtorka | null = null, golZa = -1, golX = 0;
+      const bufor = new BuforPowtorki(600), klBuf = nowaKlatka(bufor); let powt: Powtorka | null = null, golZa = -1, golX = 0; narz.buforPowtorkiB = bufor.bajty;
       const pomin = () => { if (powt) powt.koniec = true; }; window.addEventListener("pointerdown", pomin);
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
@@ -510,13 +512,12 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           for (const c of od.ciala.values()) { if (c.sd !== sd || c.bramkarz) continue; const dd = Math.hypot(c.p[0] - od.pilka.p[0], c.p[1] - od.pilka.p[2]); if (dd < nd) { nd = dd; naj = c.id; } if (c.id === st.id) dObecny = dd; }
           if (naj && naj !== st.id && nd + 2 < dObecny) { st.id = naj; setSter(naj); } }
         od.sterowany = st.id ?? null; od.joy = [st.joy[0] * flip(), st.joy[1] * flip()]; od.sprint = st.sprint;
-        acc += powt ? 0 : dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) {
+        acc += powt ? 0 : dt; let n = 0; const nrKl0 = bufor.licznik; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) {
           if (narz.samaPilka) { krokPilki(od.pilka, 1 / 60, warNarz); narz.t += 1 / 60; } else od.krok(1 / 60);
           acc -= 1 / 60; n++;
           const fs = flip(), bpp = od.pilka.p; _pil.set(bpp[0] * fs, bpp[1], bpp[2] * fs);
-          { const cm = new Map<string, [number, number, number, number, number]>(); for (const c of od.ciala.values()) cm.set(c.id, [c.p[0] * fs, c.y, c.p[1] * fs, Math.atan2(c.h[0] * fs, c.h[1] * fs), Math.hypot(c.v[0], c.v[1])]);
-            bufor.zapisz({ pilka: [bpp[0] * fs, bpp[1], bpp[2] * fs], ciala: cm }); }
-          if (golZa > 0 && --golZa === 0) { const kl = bufor.ostatnie(Math.min(bufor.dlugosc, 60 * 7)); if (kl.length > 60) powt = { klatki: kl, t: 0, tempo: 0.45, xBramki: golX, koniec: false }; }
+          bufor.zacznij(bpp[0] * fs, bpp[1], bpp[2] * fs, od.t); for (const c of od.ciala.values()) bufor.cialo(c.id, c.p[0] * fs, c.y, c.p[1] * fs, Math.atan2(c.h[0] * fs, c.h[1] * fs), Math.hypot(c.v[0], c.v[1]));
+          if (golZa > 0 && --golZa === 0) { const nk = Math.min(bufor.dlugosc, 60 * 7); if (nk > 60) powt = { od: bufor.licznik - nk, n: nk, t: 0, tempo: 0.45, xBramki: golX, koniec: false }; }
           let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
           _zaw.length = iz;
           krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
@@ -550,20 +551,20 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
         // powtórka: klatka z bufora (zwolnione tempo), siatki liczone z odtwarzanej piłki; koniec — powrót do gry
-        let kl: import("./powtorka").KlatkaPowtorki | null = null;
+        let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1;
         if (powt) {
           const dtR = ck ?? Math.min(0.05, msK / 1000); powt.t += dtR;
           const i = Math.floor(powt.t * 60 * powt.tempo);
-          if (powt.koniec || i >= powt.klatki.length) { powt = null; napis = null; napisT = 0; }
+          if (powt.koniec || i >= powt.n) { powt = null; napis = null; napisT = 0; }
           else {
-            kl = powt.klatki[i]; napis = "POWTÓRKA"; napisT = 0.5;
+            nrOdtw = powt.od + i; kl = bufor.odczyt(nrOdtw, klBuf); napis = "POWTÓRKA"; napisT = 0.5;
             const bp0 = kl.pilka; _pil.set(bp0[0], bp0[1], bp0[2]); krokTkaninSceny(siatki, dtR * powt.tempo, od.t + powt.t, _pil, R_PILKI, [], wiatrSiatki);
           }
         }
         // postacie i piłka (układ wyświetlania)
         const f = flip();
         for (const [id, p] of postacie) {
-          if (kl) { const q = kl.ciala.get(id); if (!q) { p.g.visible = false; continue; } p.g.visible = !bezPostaci; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3]; animuj(p, q[4], dt * (powt?.tempo ?? 1)); continue; }
+          if (kl) { const q = kl.cialo(id); if (!q) { p.g.visible = false; continue; } p.g.visible = !bezPostaci; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3]; animuj(p, q[4], dt * (powt?.tempo ?? 1)); continue; }
           const c = od.ciala.get(id);
           if (!c) { p.g.visible = false; continue; }
           p.g.visible = !bezPostaci; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
@@ -621,7 +622,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
           animuj(p, vs, dt);
         }
-        const bp = od.pilka.p; if (kl) pilka.position.set(kl.pilka[0], kl.pilka[1] + R_PILKI * 0.6, kl.pilka[2]); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
+        const bp = od.pilka.p; if (kl) pilka.position.set(kl.pilka[0] + kl.osl[0], kl.pilka[1] + R_PILKI * 0.6, kl.pilka[2] + kl.osl[1]); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
         // po główce: rdzeń trzyma piłkę od razu przy nodze zwycięzcy — w obrazie opada z czoła (spadek swobodny) do nogi
         { const og = od.ostGlowka; const tg = og ? od.t - og.t : 9;
           if (!kl && og && tg >= 0 && tg < 0.8) { const yv = og.p[1] - 4.905 * tg * tg;
@@ -637,16 +638,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
               const at = s.zawodnicy[cp.id]?.atrybuty, skret = Math.max(0, 1 - (cp.h[0] * kx + cp.h[1] * kz));
               const cel = oslonaPilki(sp, skret, Math.sqrt(dd), bokR, at?.dry, at?.fiz), dp = cel.przod - (0.45 + 0.06 * sp); // tylko różnica względem swobodnego wypuszczenia
               ox = cp.h[0] * dp - kz * cel.bok; oz = cp.h[1] * dp + kx * cel.bok; } }
-          const ko = 1 - Math.exp(-dt * 10); oslP[0] += (ox - oslP[0]) * ko; oslP[1] += (oz - oslP[1]) * ko;
-          if (!kl) { pilka.position.x += oslP[0] * f; pilka.position.z += oslP[1] * f; } }
+          // w powtórce przesunięcie z bufora (wyżej), a wygładzenie stoi — po powrocie do gry ciągnie się dalej bez skoku
+          if (!kl) { const ko = 1 - Math.exp(-dt * 10); oslP[0] += (ox - oslP[0]) * ko; oslP[1] += (oz - oslP[1]) * ko;
+            pilka.position.x += oslP[0] * f; pilka.position.z += oslP[1] * f; bufor.przesuniecie(Math.min(nrKl0, bufor.licznik - 1), oslP[0] * f, oslP[1] * f); } } // także bez kroku: klatka trzyma ostatni obraz
+        if (narz.diagPilki) narz.diagPilki.push([kl ? nrOdtw : bufor.licznik - 1, pilka.position.x, pilka.position.y, pilka.position.z, kl ? 1 : 0, kl ? Math.hypot(kl.osl[0], kl.osl[1]) : Math.hypot(oslP[0], oslP[1])]); // pomiar: piłka powtórki = piłka na żywo
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
         const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
         const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
-        narz.powtorka = kl && powt ? ((powt.t * 60 * powt.tempo) / powt.klatki.length < 0.5 ? "zaBramka" : "zBoku") : null;
-        const ujK = narz.kamera ?? (kl && powt ? kameraPowtorki(powt, kl.pilka, Math.min(1, (powt.t * 60 * powt.tempo) / powt.klatki.length), rez.bok) : uj);
+        narz.powtorka = kl && powt ? ((powt.t * 60 * powt.tempo) / powt.n < 0.5 ? "zaBramka" : "zBoku") : null;
+        const ujK = narz.kamera ?? (kl && powt ? kameraPowtorki(powt, kl.pilka, Math.min(1, (powt.t * 60 * powt.tempo) / powt.n), rez.bok) : uj);
         kamera.position.set(...ujK.poz); kamera.lookAt(...ujK.cel); if (Math.abs(kamera.fov - ujK.fov) > 0.01) { kamera.fov = ujK.fov; kamera.updateProjectionMatrix(); }
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
         stad.ledy?.aktualizuj(dt);
