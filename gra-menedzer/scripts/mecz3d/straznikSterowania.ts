@@ -1,0 +1,20 @@
+// [mecz3d] 2.1.24 — strażnik sterowania w nowej scenie meczu (MeczGrany3D) i jej montażu (MeczNaZywo):
+//  (a) przycisk akcji w kluczowym momencie idzie tą samą ścieżką co panel decyzji (decyduj: wybierzDecyzje + wznowienie tempa),
+//      a przy tempie 0 scena pokazuje wyraźne „Wznów grę” (pauza przy decyzji nie zawiesza meczu);
+//  (b) „Śledź zawodnika” włączone w trakcie meczu od razu steruje (synchronizacja o.sterowany), menedżer bez śledzenia po
+//      pierwszym ruchu gałką/przycisku steruje zawodnikiem najbliżej piłki (z histerezą, nie bramkarzem);
+//  (c) kariera zawodnika: ZMIANA nie przełącza na kolegę („z oczu zawodnika”).
+//   npx tsx scripts/mecz3d/straznikSterowania.ts
+import fs from "node:fs"; import path from "node:path";
+const GRA = path.resolve(__dirname, "../..");
+const czytaj = (p: string) => fs.readFileSync(path.join(GRA, p), "utf8");
+const mg = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), mz = czytaj("src/ui/MeczNaZywo.tsx");
+let bledy = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "✗"} ${t}`); if (!w) bledy++; };
+ok(/onDecyzja=\{decyduj\}/.test(mz) && /if \(o\.onDecyzja\) o\.onDecyzja\(d\); else wybierzDecyzje\(m, d\)/.test(mg), "(a) przycisk sceny w kluczowym momencie = panel decyzji (decyduj: wybierzDecyzje + wznowienie)");
+ok(/onWznow=\{\(\) => graj\(ostatniaPr \|\| 1\)\}/.test(mz) && /testID="wznow-gre-3d"/.test(mg) && /\(o\.tempo \?\? 1\) === 0/.test(mg), "(a) tempo 0 → wyraźne „Wznów grę” w scenie (MeczNaZywo.graj)");
+ok(/useEffect\(\(\) => \{ if \(o\.sterowany\) setSter\(o\.sterowany\); \}, \[o\.sterowany\]\)/.test(mg), "(b) „Śledź zawodnika” w trakcie meczu — sterowanie od razu (synchronizacja o.sterowany)");
+ok(/autoSter\.current && !oRef\.current\.sterowany && !s\.karieraZawodnika/.test(mg) && /c\.bramkarz\) continue; const dd = Math\.hypot/.test(mg) && /nd \+ 2 < dObecny/.test(mg), "(b) menedżer bez śledzenia — najbliższy przy piłce (bez bramkarza, histereza 2 m) po pierwszym ruchu");
+ok(/if \(a === "zmiana" && s\.karieraZawodnika\) return;/.test(mg), "(c) kariera zawodnika — ZMIANA nie przełącza na kolegę");
+ok(!/rnd\(|szansa\(|Math\.random\(/.test(mg.slice(mg.indexOf("const akcja = "), mg.indexOf("const mojeSd"))), "sterowanie bez losowania (wynik i strumień losów bez zmian)");
+console.log(bledy ? `\n✗ ${bledy}` : "\n✓ strażnik sterowania MeczGrany3D");
+process.exit(bledy ? 1 : 0);

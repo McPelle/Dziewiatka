@@ -7,7 +7,7 @@
 //  • fabryka renderera WebGPU → WebGL2 i regulator jakości (ui/mecz3d/wydajnosc) z dopiskiem w liczniku klatek.
 // Przycisk = decyzja silnika („mecz z oczu zawodnika”: wybierzDecyzje) — rozstrzygnięcie zostaje w silniku (jeden organizm).
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import * as THREE from "three";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { wybierzDecyzje } from "../../engine/meczNaZywo";
@@ -101,6 +101,8 @@ export interface OpcjeMeczuGranego {
   /** futsal / plaża: minuty z silnika hali sesji 3 (engine/futsalPlaza/minutaFP przez mostFP) — razem z `dyscyplina`; zamiast `m` */
   hala?: HalaSceny;
   /** sterowany zawodnik (kariera zawodnika: postać gracza; menedżer: zawodnik najbliżej piłki — zmiana przyciskiem) */ sterowany?: string;
+  /** [mecz3d] 2.1.24: decyzja z przycisku sceny — ta sama ścieżka co panel decyzji (MeczNaZywo.decyduj: wybierzDecyzje + wznowienie tempa) */ onDecyzja?: (r: Parameters<typeof wybierzDecyzje>[1]) => void;
+  /** [mecz3d] 2.1.24: wznowienie gry przyciskiem w scenie, gdy tempo 0 (pauza przy decyzji) — bez szukania przycisku pod sceną */ onWznow?: () => void;
   /** wymuszenie nocy / dnia (narzędzia); bez — pora z daty gry, godziny meczu i miasta (poraMeczu) */ noc?: boolean;
   /** data i godzina meczu (terminarz, oprawa pucharu); bez — dzień gry i godzina z terminarza */ data?: Date; godz?: string;
   pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
@@ -173,6 +175,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const oRef = useRef(o); oRef.current = o; // aktualne właściwości (tempo, pauza) w pętli renderowania
   const sterRef = useRef<{ joy: [number, number]; sprint: boolean; akcja: Akcja | null; id?: string }>({ joy: [0, 0], sprint: false, akcja: null, id: o.sterowany });
   sterRef.current.id = ster;
+  // [mecz3d] 2.1.24: „Śledź zawodnika” włączone w trakcie meczu — sterowanie od razu (dotąd useState brał tylko wartość startową)
+  useEffect(() => { if (o.sterowany) setSter(o.sterowany); }, [o.sterowany]);
+  // menedżer bez śledzenia: po pierwszym ruchu gałką / przycisku steruje zawodnikiem własnej drużyny najbliżej piłki (z histerezą)
+  const autoSter = useRef(false);
 
   useEffect(() => {
     const el = host.current; if (!el) return;
@@ -423,7 +429,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
-      let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
+      let klatek = 0, autoT = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       const KLIP_Z_MIEJSCA = 0.46; // studio ruchu: przyjecieGlowa — kontakt 0,46 s (RUCH_STUDIO_KONTAKT)
       const oslP: [number, number] = [0, 0]; // Astra test-7: przesunięcie piłki w obrazie (osłona przy prowadzeniu), układ rdzenia
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
@@ -469,6 +475,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         minutaGotowa = true;
         // sterowanie
         const st = sterRef.current;
+        if (autoSter.current && !oRef.current.sterowany && !s.karieraZawodnika && (autoT -= dt) <= 0) { autoT = 0.3; // menedżer: najbliższy przy piłce (histereza 2 m)
+          const sd = m.moja === "dom" ? 0 : 1; let naj: string | undefined, nd = 1e9, dObecny = 1e9;
+          for (const c of od.ciala.values()) { if (c.sd !== sd || c.bramkarz) continue; const dd = Math.hypot(c.p[0] - od.pilka.p[0], c.p[1] - od.pilka.p[2]); if (dd < nd) { nd = dd; naj = c.id; } if (c.id === st.id) dObecny = dd; }
+          if (naj && naj !== st.id && nd + 2 < dObecny) { st.id = naj; setSter(naj); } }
         od.sterowany = st.id ?? null; od.joy = [st.joy[0] * flip(), st.joy[1] * flip()]; od.sprint = st.sprint;
         acc += powt ? 0 : dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) {
           if (narz.samaPilka) { krokPilki(od.pilka, 1 / 60, warNarz); narz.t += 1 / 60; } else od.krok(1 / 60);
@@ -708,12 +718,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
 
   const akcja = (a: Akcja, sila: number) => {
     const od = odRef.current;
+    if (a === "zmiana" && s.karieraZawodnika) return; // 2.1.24: kariera zawodnika — gra się tylko swoją postacią („z oczu zawodnika”), bez przełączania na kolegę
+    if (!o.sterowany && !s.karieraZawodnika) autoSter.current = true;
     if (a === "zmiana" && od) { // przejmij zawodnika własnej drużyny najbliżej piłki (tylko sterowanie ciałem w 3D)
       const sd = m.moja === "dom" ? 0 : 1; let naj: string | undefined, nd = 1e9;
       for (const c of od.ciala.values()) { if (c.sd !== sd || c.bramkarz) continue; const d = Math.hypot(c.p[0] - od.pilka.p[0], c.p[1] - od.pilka.p[2]); if (d < nd) { nd = d; naj = c.id; } }
       if (naj) setSter(naj); return;
     }
-    const d = DEC[a]; if (d && m.oczy?.moment) wybierzDecyzje(m, d);
+    const d = DEC[a]; if (d && m.oczy?.moment) { if (o.onDecyzja) o.onDecyzja(d); else wybierzDecyzje(m, d); } // 2.1.24: z wznowieniem tempa (MeczNaZywo.decyduj)
     if (od) od.akcjaGracza(a, sila);
     sterRef.current.akcja = a;
   };
@@ -729,7 +741,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {wPowtorce || o.powtorkaAkcji || mapa.ukryj ? null : <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={HALA ? "1-2-1" : stylOpis(s, m)} boisko={o.dyscyplina?.boisko} />}
       {sterZ && !wPowtorce ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
       {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
-      {wPowtorce || o.powtorkaAkcji ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}
+      {wPowtorce || o.powtorkaAkcji ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; if (Math.abs(x) + Math.abs(y) > 0.15 && !o.sterowany && !s.karieraZawodnika) autoSter.current = true; }} />}
+      {/* [mecz3d] 2.1.24: gra stoi (pauza przy decyzji / pauza) — wyraźne wznowienie w scenie */}
+      {o.onWznow && (o.tempo ?? 1) === 0 && !wPowtorce && !o.powtorkaAkcji && !o.wstrzymajRender ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: "38%", alignItems: "center" }}>
+        <Pressable testID="wznow-gre-3d" accessibilityRole="button" accessibilityLabel="Wznów grę" onPress={() => o.onWznow?.()} style={{ backgroundColor: "rgba(11,22,34,0.82)", borderRadius: 24, paddingHorizontal: 22, paddingVertical: 12, borderWidth: 1, borderColor: "#cfd8e3" }}>
+          <Text style={{ color: "#ffffff", fontWeight: "800", fontSize: 16, letterSpacing: 0.5 }}>{m.oczy?.moment ? "▶ Wznów grę · albo wybierz akcję przyciskiem" : "▶ Wznów grę"}</Text></Pressable></View> : null}
       {wPowtorce || o.powtorkaAkcji ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />}
       {/* kurtyna: do pierwszej klatki (porcje budowy i shadery za nią — bez widoku półgotowej sceny) */}
       {gotowa ? null : <View testID="kurtyna-meczu" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", alignItems: "center", justifyContent: "center" }}>
