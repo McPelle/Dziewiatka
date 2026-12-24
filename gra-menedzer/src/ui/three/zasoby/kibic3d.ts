@@ -112,7 +112,7 @@ const U_LOD = { value: 0 };
  */
 /** `noc` (stadion, sesja 7): nocne rozproszone światło jupiterów na trybunie — te same uniformy co sylwetki z atlasu (stadion3d:
  *  U_NOC_WYS, U_ROZBLASK), żeby bliski kibic 3D i daleka sylwetka tej samej osoby miały nocą tę samą jasność. */
-export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff"), noc?: { uNocWys: { value: number }; uRozbl: { value: number } }): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
+export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff"), noc?: { uNocWys: { value: number }; uRozbl: { value: number }; realny?: boolean }): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (sh) => {
     for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
@@ -134,6 +134,11 @@ vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
 vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aCzL.yz;`)
       .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
 vYl = transformed.y;
+${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atlasu sprzed poprawki) — na krzesełku czubek głowy 0,57 m nad siedziskiem,
+// barki poniżej oparcia (0,85 m); dorosły 1,79 m: siedzący ~0,75–0,9 m od siedziska do czubka głowy, barki ~0,5 m. Skala od siedziska
+// (siedzi) / od stóp (stoi), żeby nie zapadał się w krzesełko ani stopień.
+{ float pv = mix(-0.02, -0.56, wstal); vec3 skR = mix(vec3(1.08, 1.28, 1.08), vec3(1.06, 1.19, 1.06), wstal);
+  transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
 transformed.x += kol * (transformed.y + 0.5);
 transformed.y += skok;
 #ifdef USE_INSTANCING
@@ -188,6 +193,6 @@ diffuseColor.rgb = c;`)
         // sesja 7: nocne światło trybuny jak u sylwetek z atlasu (stadion3d: dolne rzędy jaśniej, górny poziom ok. 0,45)
         "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl3 * uNocWys3 * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYw3));");
   };
-  m.customProgramCacheKey = () => "kibic3d";
+  m.customProgramCacheKey = () => "kibic3d" + (noc?.realny ? "R" : "");
   return { mat: m, lod: U_LOD };
 }
