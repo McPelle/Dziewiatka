@@ -459,7 +459,7 @@ export function rozpocznijRozmowe(s: StanGry, r: Rozmowca, o: OpcjeRozmowy = {})
     if (!ses) break;
     const kszt = ksztalt(ses.ksztaltCz);
     const otw = ses.wezel.kwestie.filter((k) => k.kto !== "narrator").map((k) => k.tlumaczenie ?? k.tekst).join(" ");
-    const pelny = ses.wezel.kwestie.map((k) => k.tlumaczenie ?? k.tekst).join("\n");
+    const pelny = ses.wezel.kwestie.map((k) => k.tekst).join("\n"); // tekst widoczny (u cudzoziemca łamany — tłumaczenie bywa różne przy tej samej kwestii)
     const swiezy = czyKsztaltSwiezy(s, r.klucz, kszt) && !otwarcieZbytPodobne(r.klucz, otw) && !tekstZnany(s, pelny); // łatka 2.0.1: pełny tekst nowy w zapisie
     najlepsza = ses;
     if (swiezy) break;
@@ -468,7 +468,7 @@ export function rozpocznijRozmowe(s: StanGry, r: Rozmowca, o: OpcjeRozmowy = {})
   if (!najlepsza) throw new Error("Brak tematu rozmowy");
   // łatka 2.0.1: strażnik unikalności (rejestr rozmów) — otwarcie, a więc i cała rozmowa, nie powtarza się w zapisie;
   // gdy wszystkie próby już padły, rama kontekstowa (miejsce, pora, tabela) trafia do pierwszej kwestii
-  if (o.zapisz !== false) { const kw = najlepsza.wezel.kwestie; const nowe = linieRozmowy(s, systemRoli(r.rola), `${ziarno}|${r.klucz}`, kw.map((k) => ({ ...k, tekst: k.tlumaczenie ?? k.tekst }))); if (nowe[0] && nowe[0].tekst !== (kw[0].tlumaczenie ?? kw[0].tekst)) kw[0] = { ...kw[0], tekst: nowe[0].tekst, tlumaczenie: undefined }; }
+  if (o.zapisz !== false) { const kw = najlepsza.wezel.kwestie; const nowe = linieRozmowy(s, systemRoli(r.rola), `${ziarno}|${r.klucz}`, kw.map((k) => ({ ...k }))); if (nowe[0] && nowe[0].tekst !== kw[0].tekst) kw[0] = { ...kw[0], tekst: nowe[0].tekst, tlumaczenie: undefined }; } // klucz = tekst widoczny dla gracza (łamana polszczyzna cudzoziemca: różne tłumaczenia → ta sama kwestia)
   zapiszOtwarcie(r.klucz, najlepsza.wezel.kwestie.filter((k) => k.kto !== "narrator").map((k) => k.tlumaczenie ?? k.tekst).join(" "));
   if (o.zapisz !== false) zapiszKsztalt(s, r.klucz, ksztalt(najlepsza.ksztaltCz));
   return najlepsza;

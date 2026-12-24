@@ -5,7 +5,6 @@ import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
 import { anizotropia4k, dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { cechyUrzadzenia, mapaCieni, parametryAktywne, tlumProfilu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
-import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
 import { BETON_TEX, BLACHA_TEX } from "./zasoby/konstrukcje";
@@ -13,7 +12,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
-import { DL, SZ, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
+import { DL, SZ, DL as DL_SC, SZ as SZ_SC, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
@@ -26,7 +25,11 @@ import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBr
 import { IFAB, planLinii, szerLiniiPx, zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import { PAS_ZA_BRAMKA } from "../../engine/ukladTrybun";
 import { dodajMiniMiasto } from "./miniMiasto/scena3d";
-import { dodajSponsorowStadionu, ledBand, planBand, sponsorzyBand } from "./sponsorzyStadionu3d";
+import { zbudujMaszt } from "./maszt3d";
+import { UKLAD_MECZ3D, zbudujLawkeRezerwowych, zbudujStanowiskoCzwartego } from "./lawkaRezerwowych3d";
+// układ ławek: po scaleniu sesji 4 — lawkiSzczebla(klub.poziom) z src/ui/mecz3d/lawki.ts (miejsca, odLinii, naOsobe, srodekLawki)
+const UKLAD_LAWEK = UKLAD_MECZ3D;
+import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand } from "./sponsorzyStadionu3d";
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
@@ -178,75 +181,107 @@ export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,2
 
 /** Sterowanie bandami LED (szczebel centralny): przewijanie reklam i animacja „GOOOL!” w barwach strzelców. */
 export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, akcent: string, napis?: string) => void;
-  /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void }
+  /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void;
+  /** sesja 7: stadion „czysty” (UEFA / PP od 1/4 / kadry) — treść gola w barwach rozgrywek (engine/reklamyStadionu/ledTresc) */ czysty?: boolean }
 
-function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = []): { g: THREE.Group; ledy?: Ledy } {
+/** Bandy reklamowe wokół pola gry (LED z rotacją z umów / drukowane). Eksport dla hali i plaży (sesja 3): `pole` — wymiary pola
+ *  (domyślnie boisko sceny DL × SZ), bandy w odległości `odl` od linii. */
+export function zbudujBandy(sponsorzy: string[], led: boolean, odl = 4, paleta?: string[], czasy?: number[], pole?: { dl: number; sz: number }, strefa: StrefaLawek[] = []): { g: THREE.Group; ledy?: Ledy } {
+  return bandy(sponsorzy, led, odl, paleta, strefa, czasy, pole); /* sesja 3: `strefa` — ławki hali/plaży (bandy za wiatami, wolna strefa zmian) */
+}
+function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = [], czasy?: number[], pole?: { dl: number; sz: number }): { g: THREE.Group; ledy?: Ledy } {
+  const DL = pole?.dl ?? DL_SC, SZ = pole?.sz ?? SZ_SC; // lokalnie: wymiary pola (hala/plaża) albo boiska sceny
   const g = new THREE.Group();
-  const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: pas ≤ 8 × 512 px (limit tekstur telefonu 4096)
-  // LED: jeden długi pas ze wszystkimi reklamami (siatka pikseli), przewijany w zsynchronizowanym rytmie na wszystkich bandach
+  const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: ≤ 8 plansz w rotacji
+  // LED (sesja 7, 4K): plansze 1024×128 px w siatce 4 × 2 (tekstura 4096×256 — limit tekstur telefonu); przewijanie planszy A → B
+  // liczone w shaderze (uvLed): wszystkie bandy w jednym rytmie. Mipmapy z ciągłych pochodnych (bez szwu na granicy komórek).
   let pas: THREE.CanvasTexture | undefined, golTex: THREE.CanvasTexture | undefined, golCanvas: HTMLCanvasElement | undefined;
   const matyLed: THREE.MeshStandardMaterial[] = [];
+  const LW = 1024, LH = 128, LKOL = 4;
+  const nLed = Math.max(4, lista.length), lWier = Math.ceil(nLed / LKOL);
+  const uLed = { uSlotA: { value: 0 }, uSlotB: { value: 1 }, uE: { value: 0 }, uKol: { value: LKOL }, uWier: { value: lWier }, uPas: { value: 1 } };
   if (led) {
-    const n = Math.max(4, lista.length), c = canvas(512 * n, 64), x = c.getContext("2d")!;
-    // projekty marek (atlas / w locie); gdy atlas jeszcze się wczytuje — przerysowanie po wczytaniu
-    const rysujPas = () => { let wszystkie = true; for (let i = 0; i < n; i++) wszystkie = rysujReklame(x, lista[i % lista.length], i * 512, 0, 512, 64) && wszystkie; return wszystkie; };
-    if (!rysujPas()) void zaladujReklamy().then(() => { rysujPas(); x.fillStyle = "rgba(0,0,0,0.35)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, 64); for (let py = 0; py < 64; py += 4) x.fillRect(0, py, c.width, 1); if (pas) pas.needsUpdate = true; });
-    // siatka diod (ciemne linie co 4 px) — efekt prawdziwego ekranu LED
-    x.fillStyle = "rgba(0,0,0,0.35)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, 64); for (let py = 0; py < 64; py += 4) x.fillRect(0, py, c.width, 1);
-    pas = new THREE.CanvasTexture(c); pas.colorSpace = THREE.SRGBColorSpace; pas.wrapS = THREE.RepeatWrapping; pas.repeat.x = 1 / n;
-    golCanvas = canvas(512, 64); golTex = new THREE.CanvasTexture(golCanvas); golTex.colorSpace = THREE.SRGBColorSpace;
+    const c = canvas(LW * LKOL, LH * lWier), x = c.getContext("2d")!;
+    const siatka = () => { x.fillStyle = "rgba(0,0,0,0.32)"; for (let px = 0; px < c.width; px += 4) x.fillRect(px, 0, 1, c.height); for (let py = 0; py < c.height; py += 4) x.fillRect(0, py, c.width, 1); }; // diody ekranu LED
+    // projekty marek (atlas 1024×128 / w locie); gdy atlas jeszcze się wczytuje — przerysowanie po wczytaniu
+    const rysujPas = () => { let wszystkie = true; for (let i = 0; i < nLed; i++) wszystkie = rysujReklame(x, lista[i % lista.length], (i % LKOL) * LW, Math.floor(i / LKOL) * LH, LW, LH) && wszystkie; return wszystkie; };
+    if (!rysujPas()) void zaladujReklamy().then(() => { rysujPas(); siatka(); if (pas) pas.needsUpdate = true; });
+    siatka();
+    pas = new THREE.CanvasTexture(c); pas.colorSpace = THREE.SRGBColorSpace; pas.anisotropy = 8;
+    golCanvas = canvas(LW, LH); golTex = new THREE.CanvasTexture(golCanvas); golTex.colorSpace = THREE.SRGBColorSpace; golTex.anisotropy = 8;
   }
   // wszystkie segmenty jako JEDNA siatka (bandyScalone: 1 wywołanie rysowania); drukowane — wspólny atlas canvas
   let i = 0; const segs: SegmentBandy[] = [];
   const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
   for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, zZaLawkami(strefa, x, SZ / 2 + odl, (W - 0.2) / 2), Math.PI, W - 0.2); }
-  for (const sx of [-1, 1]) for (const z of [-24, -14, 14, 24]) segment(sx * (DL / 2 + 4.5), z, sx * Math.PI / 2, W - 0.2);
+  const zKonca = SZ >= 50 ? [-24, -14, 14, 24] : [-SZ / 4, SZ / 4]; // za bramkami: po dwie bandy z każdej strony bramki (hala: po jednej)
+  for (const sx of [-1, 1]) for (const z of zKonca) segment(sx * (DL / 2 + (pole ? odl : 4.5)), z, sx * Math.PI / 2, Math.min(W - 0.2, SZ / 4));
   if (typeof document !== "undefined") {
     const at = led ? null : atlasBand(lista);
     const mat = led ? new THREE.MeshStandardMaterial({ map: pas, emissive: new THREE.Color(0xffffff), emissiveMap: pas, emissiveIntensity: 0.55, roughness: 0.5 }) : new THREE.MeshStandardMaterial({ map: at!.tex, roughness: 0.6 });
-    if (led) { matyLed.push(mat); mat.userData.tekstury = [pas, golTex]; } // plansza „GOOOL!” podmieniana w locie — zwalniana z materiałem
+    if (led) {
+      matyLed.push(mat); mat.userData.tekstury = [pas, golTex]; // plansza „GOL!” podmieniana w locie — zwalniana z materiałem
+      mat.onBeforeCompile = (sh) => { // sesja 7: rotacja w siatce plansz (uvLed); tryb planszy pojedynczej (gol, rozgrywki): uPas = 0
+        Object.assign(sh.uniforms, uLed);
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+uniform float uSlotA, uSlotB, uE, uKol, uWier, uPas;
+vec2 uvLed(vec2 uv) {
+  if (uPas < 0.5) return uv;
+  float u = uv.x + uE; float s = u < 1.0 ? uSlotA : uSlotB; u = clamp(u < 1.0 ? u : u - 1.0, 0.001, 0.999);
+  float kol = mod(s, uKol), wier = floor(s / uKol);
+  return vec2((kol + u) / uKol, 1.0 - (wier + 1.0 - uv.y) / uWier);
+}
+vec4 probkaLed(sampler2D t, vec2 uv) { vec2 b = uPas < 0.5 ? uv : vec2(uv.x / uKol, uv.y / uWier); return textureGrad(t, uvLed(uv), dFdx(b), dFdy(b)); }`)
+          .replace("#include <map_fragment>", THREE.ShaderChunk.map_fragment.replace("texture2D( map, vMapUv )", "probkaLed( map, vMapUv )"))
+          .replace("#include <emissivemap_fragment>", THREE.ShaderChunk.emissivemap_fragment.replace("texture2D( emissiveMap, vEmissiveMapUv )", "probkaLed( emissiveMap, vEmissiveMapUv )"));
+      };
+      mat.customProgramCacheKey = () => "bandy-led-4k";
+    }
     const m = new THREE.Mesh(geometriaBand(segs, at?.uv), mat); m.name = "bandy"; m.castShadow = true; g.add(m);
   }
   if (!led || !pas || !golTex || !golCanvas) return { g };
   // rytm: reklama stoi ~5 s, potem płynnie przesuwa się na następną (0,6 s)
   let tPas = 0, golT = 0, golKolor = "#c8102e", golAkcent = "#ffffff", golNapis = "GOOOL!", plansza = false;
-  const nSlot = 1 / pas.repeat.x;
   const rysujPlansze = () => { // tło z delikatnym gradientem, pasek akcentu, nazwa rozgrywek — przewijana w pętli wzdłuż bandy
-    const x = golCanvas!.getContext("2d")!; const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, golKolor); gr.addColorStop(1, "#000000");
+    const x = golCanvas!.getContext("2d")!; x.setTransform(LW / 512, 0, 0, LH / 64, 0, 0); // sesja 7: rysunek w układzie 512×64, tekstura 1024×128 (4K)
+    const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, golKolor); gr.addColorStop(1, "#000000");
     x.fillStyle = golKolor; x.fillRect(0, 0, 512, 64); x.globalAlpha = 0.35; x.fillStyle = gr; x.fillRect(0, 0, 512, 64); x.globalAlpha = 1;
     x.fillStyle = golAkcent; x.fillRect(0, 56, 512, 8); x.fillRect(0, 0, 10, 64); x.fillRect(502, 0, 10, 64);
     x.font = "900 34px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(golNapis, 256, 30, 470);
-    x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < 512; px += 4) x.fillRect(px, 0, 1, 64);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < LW; px += 4) x.fillRect(px, 0, 1, LH);
     golTex!.needsUpdate = true;
   };
   const rysujGol = (faza: number) => {
     if (plansza) return;
-    const x = golCanvas!.getContext("2d")!; const miga = Math.floor(faza * 6) % 2 === 0;
+    const x = golCanvas!.getContext("2d")!; const miga = Math.floor(faza * 6) % 2 === 0; x.setTransform(LW / 512, 0, 0, LH / 64, 0, 0);
     x.fillStyle = miga ? golKolor : golAkcent; x.fillRect(0, 0, 512, 64);
-    x.fillStyle = miga ? golAkcent : golKolor; x.font = "900 46px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
-    const przes = ((faza * 260) % 700) - 100; x.fillText(golNapis, 256 + (przes - 256) * 0.0, 34); x.fillText("★", przes, 34);
-    x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < 512; px += 4) x.fillRect(px, 0, 1, 64);
+    x.fillStyle = miga ? golAkcent : golKolor; x.font = `900 ${golNapis.length > 10 ? 38 : 46}px Arial`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(golNapis, 256, 34, 400); x.fillText("★", 30, 34); x.fillText("★", 482, 34); // sesja 7: „GOL! NAZWISKO” mieści się między gwiazdami (bez nachodzenia)
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < LW; px += 4) x.fillRect(px, 0, 1, LH);
     golTex!.needsUpdate = true;
   };
   const ledy: Ledy = {
     aktualizuj: (dt) => {
       if (golT > 0) {
         golT -= dt; rysujGol(4.5 - golT);
-        if (golT <= 0) { plansza = false; for (const m of matyLed) { m.map = pas!; m.emissiveMap = pas!; m.needsUpdate = true; } }
+        if (golT <= 0) { plansza = false; uLed.uPas.value = 1; for (const m of matyLed) { m.map = pas!; m.emissiveMap = pas!; m.needsUpdate = true; } }
         return;
       }
-      tPas += dt; const cykl = 5.6, slot = Math.floor(tPas / cykl), w = tPas % cykl;
-      const przejscie = w > 5 ? (w - 5) / 0.6 : 0, e = przejscie * przejscie * (3 - 2 * przejscie);
-      pas!.offset.x = ((slot + e) % nSlot) / nSlot;
+      // sesja 7: czas ekspozycji planszy z rotacji LED (engine/reklamyStadionu/ledTresc — wartość umowy); brak — 5 s każda
+      tPas += dt; const T = (j: number) => czasy?.[j % lista.length] ?? 5;
+      let cyklT = 0; for (let j = 0; j < nLed; j++) cyklT += T(j) + 0.6;
+      let w = tPas % cyklT, slot = 0; while (slot < nLed - 1 && w >= T(slot) + 0.6) { w -= T(slot) + 0.6; slot++; }
+      const przejscie = w > T(slot) ? (w - T(slot)) / 0.6 : 0, e = przejscie * przejscie * (3 - 2 * przejscie);
+      uLed.uSlotA.value = slot; uLed.uSlotB.value = (slot + 1) % nLed; uLed.uE.value = e; // sesja 7: przewijanie w shaderze (uvLed)
     },
     gol: (kolor, akcent, napis = "GOOOL!") => {
-      plansza = false; golKolor = kolor; golAkcent = akcent; golNapis = napis; golT = 4.5; rysujGol(0);
+      plansza = false; golKolor = kolor; golAkcent = akcent; golNapis = napis; golT = 4.5; rysujGol(0); uLed.uPas.value = 0;
       for (const m of matyLed) { m.map = golTex!; m.emissiveMap = golTex!; m.needsUpdate = true; }
     },
     plansza: (tlo, akcent, napis, czas = 8) => {
       if (golT > 0 && !plansza) return; // nie przerywa animacji gola
-      plansza = true; golKolor = tlo; golAkcent = akcent; golNapis = napis; golT = czas; rysujPlansze();
+      plansza = true; golKolor = tlo; golAkcent = akcent; golNapis = napis; golT = czas; rysujPlansze(); uLed.uPas.value = 0;
       for (const m of matyLed) { m.map = golTex!; m.emissiveMap = golTex!; m.needsUpdate = true; }
     },
   };
@@ -283,11 +318,44 @@ function teksturaKibica(): THREE.Texture {
  *  (barwy klubu, szaliki, koszulki), spodnie ciemne, twarz i włosy bez zmian. aKafel = numer osoby w atlasie. */
 /** próg LOD sprite'ów (m): bliżej kamery rysuje kibic 3D; 0 = wszyscy jako sprite (ustawiane w onBeforeRender siatki) */
 const U_LOD_SPRITE = { value: 0 };
+/** sesja 7: pasy koszenia w świetle jupiterów (wzorzec N4 @2:20 — wyraźne pasy): mocniejszy połysk nocą */
+function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined;
+  if (U && k !== 1) U.uSheen.value *= k;
+  if (U && kol !== 1) (U.uKol.value as THREE.Color).multiplyScalar(kol); // nocą jupitery (~1500–2000 lx) wypalały jaśniejszą darń: wzorzec N4 L ≈ 0,51
+  return m; }
+/** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
+const U_NOC_WYS = { value: 0 };
+function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uNocWys = U_NOC_WYS;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYw;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wpK = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwpK = instanceMatrix * wpK;\n#endif\nvYw = (modelMatrix * wpK).y;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYw; uniform float uNocWys;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vYw) * uNocWys);");
+  };
+  m.customProgramCacheKey = () => "krzesla-nocWys"; m.needsUpdate = true;
+}
 /** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
 const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
 let _texKib: [THREE.Texture, THREE.Texture] | null = null;
 /** Materiał sylwetek z atlasu — osobny na trybunę (własny próg LOD `lodS`) i stadion (barwy klubu i gości: `barwy`
  *  z zasoby/ubiorKibicow.uniformyBarw), program wspólny (ten sam klucz). */
+/** Sylwetka kibica z atlasu (impostor tłumu) — eksport dla hali i areny (sesja 3), ten sam materiał co na stadionie.
+ *  Geometria: `geometriaSylwetkiKibica()`, atrybuty instancji: `atrybutyKibicow()`. `lodS.value` — promień LOD kibiców 3D
+ *  (bliżej sylwetka się zwija, bo rysuje się kibic3d); 0 = zawsze sylwetka. */
+export { materialKibica };
+/** Wspólne uniformy animacji tłumu (uCzas, uEmocje, uFala, uDoping, uGwizdy…) — scena hali ustawia je co klatkę jak stadion. */
+export const uniformyTlumu = () => U_KIB;
+export const geometriaSylwetkiKibica = () => new THREE.PlaneGeometry(0.6, 1.2);
+/** Atrybuty instancji sylwetek (n osób): aKafel (osoba w atlasie, +1000 = odbicie), aProg (próg wstawania; ujemny = młyn),
+ *  aGosc (1 = sektor gości), aDna (ruch: faza, tempo, nerwowość, styl), aKurtka (kolor kurtki RGB 0..1). */
+export function atrybutyKibicow(g: THREE.BufferGeometry, d: { kafel: Float32Array; prog: Float32Array; gosc?: Float32Array; dna: Float32Array; kurtka: Float32Array }): THREE.BufferGeometry {
+  const n = d.kafel.length;
+  g.setAttribute("aKafel", new THREE.InstancedBufferAttribute(d.kafel, 1)); g.setAttribute("aProg", new THREE.InstancedBufferAttribute(d.prog, 1));
+  g.setAttribute("aGosc", new THREE.InstancedBufferAttribute(d.gosc ?? new Float32Array(n), 1)); g.setAttribute("aDna", new THREE.InstancedBufferAttribute(d.dna, 4));
+  g.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(d.kurtka, 3));
+  return g;
+}
 function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff")): THREE.MeshLambertMaterial {
   if (!_texKib) { const ld = new THREE.TextureLoader(); const mp = ld.load(KIBICE_ATLAS); mp.colorSpace = THREE.SRGBColorSpace; mp.magFilter = THREE.LinearFilter; _texKib = [mp, ld.load(KIBICE_MASKA)]; }
   const [mapa, maska] = _texKib;
@@ -407,9 +475,9 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
   const opMur = o.lekka ? null : { poziom: klub.poziom, ...wariantKoszenia(klub.nazwa, klub.poziom), zuzycie, mokro: o.deszcz ? 1 : 0, kaluze: wariantMurawy(klub, o.deszcz).kaluze,
     snieg: o.snieg, szron: !o.snieg && (o.noc || o.wieczor) && [11, 12, 1, 2].includes(miesiacGry(s)) ? 0.55 : 0, sztuczna: klub.murawa === "sztuczna", ziarno: dnaStadionu("murawa-pbr:" + klub.nazwa)() * 1000 };
-  murawa.material = opMur ? materialMurawy({ ...opMur, linie: false }) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
+  murawa.material = opMur ? nocnePasy(materialMurawy({ ...opMur, linie: false }), 1, o.noc ? 0.38 : o.wieczor ? 0.7 : 1) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
   podklad(murawa.material as THREE.Material, 1);
-  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
+  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? nocnePasy(materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }), o.noc ? 1.3 : o.wieczor ? 1.15 : 1, o.noc ? 0.38 : o.wieczor ? 0.7 : 1) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
   pole.rotation.x = -Math.PI / 2; pole.position.y = 0.01; pole.receiveShadow = true; grupa.add(pole);
   const siatki: THREE.Mesh[] = [];
   const dnaS = dnaStadionu(klub.nazwa);
@@ -427,17 +495,19 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   }
   // ławki rezerwowych + strefa techniczna
   const lawki: THREE.Object3D[] = [];
+  grupa.userData.ukladLawek = UKLAD_LAWEK; // jedno źródło dla pasa sponsora ławki (sponsorzyStadionu3d)
   for (const sx of [-1, 1]) {
     const wiata = klub.poziom >= 6 ? czesciDetalu("wiata") : null; // niższe ligi: rama z rur, poliwęglan, drewniana ławka
     if (wiata) { // model ma początek w narożniku — wyśrodkowany na ±9 m (rezerwowi Mecz3D siedzą wokół ±9 m), przód jak dotąd
       const w = new THREE.Group(), bw = new THREE.Box3(); for (const c of wiata) { c.geo.computeBoundingBox(); bw.union(c.geo.boundingBox!); }
       for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; m.position.set(-(bw.min.x + bw.max.x) / 2, 0, -(bw.min.z + bw.max.z) / 2); w.add(m); }
       w.position.set(sx * 9, 0, SZ / 2 + 2.6 - (bw.min.z + bw.max.z) / 2); w.rotation.y = Math.PI; oznaczWyposazenie(w, "lawka"); grupa.add(w); lawki.push(w); continue; }
-    const lb = obiekt("lawka"); // ławka z Blendera: wiata z pleksi i krzesełka kubełkowe
-    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); oznaczWyposazenie(lb, "lawka"); grupa.add(lb); lawki.push(lb); continue; }
-    const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
-    lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; oznaczWyposazenie(lawka, "lawka"); grupa.add(lawka); lawki.push(lawka);
+    // sesja 7: wiata proceduralna (poliwęglan na stalowych żebrach, fotele w barwach klubu) — UEFA SIR 2025 art. 8.01;
+    // fotele w miejscach rezerwowych z Mecz3D (gospodarze od x = −12, goście od x = 6), materiał „krzeslo”
+    const lb = zbudujLawkeRezerwowych(sx as -1 | 1, UKLAD_LAWEK, kol1, !!o.lekka);
+    oznaczWyposazenie(lb, "lawka"); grupa.add(lb); lawki.push(lb);
   }
+  if (klub.poziom <= 3) { const st4 = zbudujStanowiskoCzwartego(!!o.lekka, UKLAD_LAWEK); oznaczWyposazenie(st4, "lawka"); grupa.add(st4); } // sędzia techniczny (Ekstraklasa, 1. i 2. Liga)
   // strefa ławek (obrys brył): bandy, barierka i banery na niej obchodzą ławki od tyłu (audyt 3D: barierka/banda przez wiatę)
   const strefa: StrefaLawek[] = lawki.map((l) => { l.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(l); return { x0: b.min.x, x1: b.max.x, zTyl: b.max.z }; });
   grupa.userData.strefaLawek = strefa;
@@ -447,7 +517,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   const barierka = (() => { try { return planBand(s, klub).rodzaj === "banery"; } catch { return nisko; } })();
   let ledy: Ledy | undefined;
-  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2), strefa); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
+  if (!barierka) { const rot = rotacjaBand(s, klub); const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2), strefa, rot.czasy); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; if (ledy) ledy.czysty = rot.czysty; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
@@ -472,13 +542,25 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     const tm = new THREE.TextureLoader().load(BLACHA_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping;
     matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uKrz = { value: tk }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
-        .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal);");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
+      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
+      // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
+        .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
         .replace("#include <color_fragment>", `#include <color_fragment>
-float ny = abs(vNorW.y);
-if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
+float ny = abs(vNorW.y); float odbicieDach = 0.0;
+if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
+  float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
+  vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
+  float odc = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
+  float fuga = max(step(0.965, fr.x), step(0.95, fr.y));
+  diffuseColor.rgb *= (0.9 + 0.12 * odc) * (1.0 - 0.26 * fuga) * (0.86 + texture2D(uBet, vec2(u3 / 9.0, vPosW.y / 9.0)).r * 0.22);
+} else if (vRodzaj > 1.5) { // stopnie trybun: beton (krzesełka są osobnymi modelami)
+  diffuseColor.rgb *= 0.78 + texture2D(uBet, vPosW.xz / 4.0).r * 0.36;
+} else if (vRodzaj > 0.5) { // dach: blacha na poszyciu, płatwie gładkie; spód — światło odbite od murawy i trybun
+  if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
+  if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) odbicieDach = uOdbicie; // dzień 0,32; nocą prawie brak (ciemna misa — wzorzec N4)
+} else if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   float u = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   float krz = texture2D(uKrz, vec2(u / 4.0, vPosW.y / 0.8)).r;
   diffuseColor.rgb *= 0.45 + krz * 1.1;
@@ -487,7 +569,9 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   diffuseColor.rgb *= 0.7 + texture2D(uBet, vec2(u2 / 6.0, vPosW.y / 6.0)).r * 0.5;
 } else if (ny >= 0.935 && vPosW.y > 5.0) { // dachy trybun — blacha falista (rzut z góry)
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
-}`);
+}
+// sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
+if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
     };
     matTryb.customProgramCacheKey = () => "trybuna-krzesla"; matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
@@ -508,6 +592,13 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   } else {
     tryb = zbudujTrybuny(ks, poj, matTryb, { lekka: !!o.lekka, snieg: o.snieg, kol1, kol2, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9, dachZamkniety: o.deszcz || o.snieg || !!o.mroz }, Math.floor(r() * 1e6));
     grupa.add(tryb.grupa); zrodla.push(...tryb.miejsca);
+    // sesja 7 (wzorzec Gra B N4): nocą misa ciemna — trybuny dostają ułamek natężenia murawy (Ekstraklasa ~1500–2000 lx na
+    // płycie, trybuny wielokrotnie mniej), a stożki jupiterów w scenie świecą na nie prawie jak na boisko; ściemniamy albedo
+    // konstrukcji i krzesełek (kibice, LED, światła zostają jasne)
+    const zmrok = o.noc ? 0.55 : o.wieczor ? 0.75 : 1;
+    U_NOC_WYS.value = o.noc ? 1 : o.wieczor ? 0.5 : 0;
+    tryb.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && /^krzeslaTrybun/.test(mm.name ?? "") && !mm.userData.nocWys) { mm.userData.nocWys = true; nocWysKrzesel(mm); } });
+    if (zmrok < 1) { matTryb.color.setScalar(zmrok); tryb.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && /^krzeslaTrybun/.test(mm.name ?? "")) mm.color.setScalar(zmrok); }); }
     grupa.userData.wysokoscTrybun = tryb.gora; // kamery orbitalne podglądu (Stadion3DWidok/Menu): wyżej nad wysoką misą
   }
   const strony = tryb?.strony ?? {};
@@ -695,12 +786,14 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
       if (mlyn && !o.lekka && n > 12) {
         const pf: number[] = [], ileF = Math.min(28, Math.max(3, Math.round(n * 0.06)));
-        for (let k = 0; k < ileF; k++) { const b = Math.floor(r() * n); pf.push(baza[b * 3] + (r() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
         let yMin = Infinity; for (let i = 0; i < n; i++) yMin = Math.min(yMin, baza[i * 3 + 1]);
+        // drzewca od drugiego rzędu: płachta (0,8 m) z pierwszego rzędu powiewała nad pasem bezpieczeństwa (audyt 3D, przenikanie)
+        for (let k = 0; k < ileF; k++) { let b = Math.floor(r() * n); for (let p = 0; p < 8 && baza[b * 3 + 1] < yMin + 0.3; p++) b = Math.floor(r() * n);
+          if (baza[b * 3 + 1] < yMin + 0.3) continue; pf.push(baza[b * 3] + (r() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
         const rzad = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3 + 1] < yMin + 0.3).sort((a, b) => Math.abs(baza[a * 3 + 2]) - Math.abs(baza[b * 3 + 2])); // od środka trybuny
         const pp: number[] = [], ob: number[] = [], zajete: number[] = [];
         for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zajete.some((q) => Math.abs(q - zz) < 3.4) || ob.length >= 6) continue; zajete.push(zz); const kier = Math.sign(-baza[i * 3]) || 1; pp.push(-kier * Math.max(Math.abs(baza[i * 3] + kier * 0.85), DL / 2 + PAS_ZA_BRAMKA + 0.05), baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
-        for (const rk of [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) }), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
+        for (const rk of [...(pf.length ? [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) })] : []), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
           const im2 = rk.obiekt, nn = im2.count;
           if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; }; // trybuna przy kamerze schowana
           grupa.add(im2); rekwizyty.push(rk);
@@ -725,8 +818,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   const oswietlenie = klub.oswietlenie ?? klub.poziom <= 3;
   if (tryb?.swiatlaDach) {
     const m = tryb.swiatlaDach.material as THREE.MeshStandardMaterial;
-    if (oswietlenie && (o.noc || o.wieczor)) { m.emissive.set(0xfff6d8); m.emissiveIntensity = o.noc ? 3 : 2; }
-    reflektory.push(tryb.swiatlaDach);
+    if (oswietlenie && (o.noc || o.wieczor)) { m.emissive.set(0xfff6d8); m.emissiveIntensity = o.noc ? 8 : 4; } // sesja 7: jasny pierścień lamp z bloomem (wzorzec N4)
+    reflektory.push(...(tryb.swiatlaDachWsz?.length ? tryb.swiatlaDachWsz : [tryb.swiatlaDach]), ...(tryb.glowiceDachu ?? [])); // znaczniki: położenia głowic dla oswietlenieTV
   } else if (oswietlenie) {
     let maszty: { x: number; z: number; h: number; boczny?: boolean }[] = tryb?.maszty.length ? tryb.maszty : [-1, 1].flatMap((x) => [-1, 1].map((z) => ({ x: x * (DL / 2 + 16), z: z * (SZ / 2 + 16), h: 26 })));
     { // układ masztów z DNA obiektu: 4 narożne (typowo), 6 albo 8 niższych wzdłuż boków (częste na mniejszych stadionach)
@@ -740,10 +833,12 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const matPanel = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(o.noc || o.wieczor ? 0xfff6d8 : 0x000000), emissiveIntensity: o.noc ? 3 : o.wieczor ? 2 : 0 });
     for (const mp of maszty) {
       const h = mp.boczny ? mp.h : Math.max(mp.h, klub.poziom <= 2 ? 40 : 26);
-      const mb = obiekt("maszt"); // maszt z Blendera: stożkowa rura, drabina, rama z 12 naświetlaczami skierowanymi na boisko
+      // sesja 7: maszt proceduralny (słup stożkowy, drabina z koszem, podest, rama z osobnymi naświetlaczami) zamiast modelu z Blendera
+      const [rz, kol] = mp.boczny ? [2, 4] : klub.poziom <= 1 ? [4, 8] : klub.poziom <= 3 ? [3, 7] : klub.poziom <= 5 ? [3, 5] : [2, 4];
+      const mb = zbudujMaszt(h, rz, kol, !!o.lekka);
       if (mb) {
-        mb.scale.setScalar(h / 30); mb.position.set(mp.x, 0, mp.z); mb.rotation.y = Math.atan2(mp.x, mp.z); grupa.add(mb); // naświetlacze (lokalne -Z) skierowane na środek boiska
-        mb.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "lampa") { mm.emissiveIntensity = o.noc ? 3 : o.wieczor ? 2 : 0.15; } });
+        mb.position.set(mp.x, 0, mp.z); mb.rotation.y = Math.atan2(mp.x, mp.z); grupa.add(mb); // naświetlacze (lokalne -Z) skierowane na środek boiska
+        mb.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "lampa") { mm.emissiveIntensity = o.noc ? 8 : o.wieczor ? 4 : 0.15; } });
         const glowa = new THREE.Object3D(); glowa.position.set(mp.x, h + 1, mp.z); grupa.add(glowa); reflektory.push(glowa); continue;
       }
       const maszt = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, h), matMaszt);

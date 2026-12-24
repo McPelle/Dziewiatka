@@ -3,6 +3,7 @@
 // → kibice: wycofują się, stawiają opór albo przenoszą zadymę pod stadion. O przebiegu decydują: derby/kosa, wynik,
 // prowokacje (oprawy), liczebność kibiców vs służb, jakość firmy ochroniarskiej, taktyka policji i Twoje reakcje.
 import type { MeczLive } from "./meczNaZywo";
+import { rnd } from "./losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 
 export type FazaZadymy = "napiecie" | "prowokacje" | "przepychanki" | "starcie" | "stewardzi" | "policja" | "wycofanie" | "opor" | "miasto" | "spokoj";
 export interface Zadyma {
@@ -23,16 +24,16 @@ export function skalaZadymy(m: MeczLive): "mala" | "srednia" | "duza" {
   return "duza";
 }
 
-const los = (a: number, b: number) => a + Math.random() * (b - a);
+const los = (a: number, b: number) => a + rnd() * (b - a);
 const int = (a: number, b: number) => Math.floor(los(a, b + 1));
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
 /** Czy zaczyna się zadyma w tej minucie (zależnie od napięcia meczu). */
 export function moznaZadyma(m: MeczLive): boolean {
   if (!m.bezp || m.bezp.widzowie <= 0 || m.zadyma || m.koniec || m.karne) return false;
   const pocz = (m.bezp.derby ? 0.0022 : 0.0003) * (1 + (m.oprawyPlan?.some((p) => p.o.obrazliwa) ? 1 : 0) + Math.abs(m.gd - m.gg) * 0.3 + (m.min > 75 ? 0.5 : 0));
   const sk = skalaZadymy(m); const mnSkali = sk === "mala" ? 0.25 : sk === "srednia" ? 0.6 : 1; // mniej ludzi — rzadziej i mniej groźnie
-  return Math.random() < pocz * mnSkali * (1.4 - (m.bezp.plan?.jakosc ?? 0.5));
+  return rnd() < pocz * mnSkali * (1.4 - (m.bezp.plan?.jakosc ?? 0.5));
 }
 
 export function startZadymy(m: MeczLive): Zadyma {
@@ -40,7 +41,7 @@ export function startZadymy(m: MeczLive): Zadyma {
   const z: Zadyma = {
     faza: "napiecie", napiecie: m.bezp?.derby ? 45 : 30, sektor: pick(["gospodarzy", "gosci", "oba"] as const), start: m.min,
     kibice: 0, stewardzi: plan?.ochroniarze ?? int(20, 80), policja: plan?.policja ?? (m.bezp?.derby ? 120 : 20),
-    jakosc: plan?.jakosc ?? 0.5, taktyka: Math.random() < 0.55 ? "deeskalacja" : "sila", zatrzymani: 0, ranni: 0, przerwaMin: 0, armatka: false, reakcje: [],
+    jakosc: plan?.jakosc ?? 0.5, taktyka: rnd() < 0.55 ? "deeskalacja" : "sila", zatrzymani: 0, ranni: 0, przerwaMin: 0, armatka: false, reakcje: [],
   };
   const sk = skalaZadymy(m); z.skala = sk;
   const w = Math.max(10, m.bezp?.widzowie ?? 100);
@@ -58,7 +59,7 @@ export function reakcjaKlubu(m: MeczLive, r: "spiker" | "kapitan" | "przerwa"): 
   if (z.reakcje.includes(r)) return "Już to zrobiłeś.";
   z.reakcje.push(r);
   if (r === "spiker") { z.napiecie -= 8; return "📢 Spiker apeluje o spokój i przypomina o karach dla klubu — część kibiców odpuszcza."; }
-  if (r === "kapitan") { const ok = Math.random() < 0.65; z.napiecie -= ok ? 18 : 3; return ok ? "🧢 Kapitan podchodzi pod sektor, rozmawia z gniazdowym — młyn bije brawo, emocje opadają." : "🧢 Kapitan próbuje rozmawiać, ale kibice go nie słuchają."; }
+  if (r === "kapitan") { const ok = rnd() < 0.65; z.napiecie -= ok ? 18 : 3; return ok ? "🧢 Kapitan podchodzi pod sektor, rozmawia z gniazdowym — młyn bije brawo, emocje opadają." : "🧢 Kapitan próbuje rozmawiać, ale kibice go nie słuchają."; }
   z.napiecie -= 10; z.przerwaMin += 3; m.dolicz[m.polowa === 1 ? 0 : 1] = Math.min(10, m.dolicz[m.polowa === 1 ? 0 : 1] + 3);
   return "⏸ Prosisz sędziego o przerwę — drużyny schodzą do linii, delegat i policja mają czas na uspokojenie trybun.";
 }
@@ -87,7 +88,7 @@ export function krokZadymy(m: MeczLive): string | null {
       else if (z.jakosc > 0.6 || sila < 0.7) { z.faza = "stewardzi"; t = `🦺 Grupa interwencyjna stewardów (${Math.round(z.stewardzi * 0.15)} os.) wchodzi między strony i rozdziela kibiców.`; }
       break;
     case "starcie":
-      z.faza = "policja"; z.armatka = z.skala !== "srednia" && !!m.bezp?.derby && z.taktyka === "sila" && Math.random() < 0.5;
+      z.faza = "policja"; z.armatka = z.skala !== "srednia" && !!m.bezp?.derby && z.taktyka === "sila" && rnd() < 0.5;
       t = z.taktyka === "sila" ? `🚔 Policja wkracza tyralierą: pododdział prewencji w kaskach i z tarczami, użyty gaz pieprzowy${z.armatka ? ", za stadionem rusza armatka wodna" : ""}.` : "🚔 Policja ustawia kordon i negocjatora — próba wygaszenia bez użycia siły.";
       break;
     case "stewardzi":
@@ -96,17 +97,17 @@ export function krokZadymy(m: MeczLive): string | null {
       break;
     case "policja": {
       // kibice: wycofanie (gdy policja silniejsza / deeskalacja) albo opór (gdy liczni i nakręceni)
-      const opor = sila > 0.55 && z.napiecie > 60 && Math.random() < 0.55;
+      const opor = sila > 0.55 && z.napiecie > 60 && rnd() < 0.55;
       if (opor) { z.faza = "opor"; z.ranni += int(1, 5); z.zatrzymani += int(2, 10); t = `🔥 Kibice stawiają opór — race w stronę policji, szarpanina na schodach. Policja używa pałek${z.armatka ? " i armatki wodnej pod bramą" : ""}. Ranni: ${z.ranni}, zatrzymani: ${z.zatrzymani}.`; }
       else { z.faza = "wycofanie"; z.zatrzymani += int(0, 6); t = `↩️ Kibice wycofują się w głąb sektora, zasłaniają się flagami. Policja zostaje w kordonie przy płocie${z.zatrzymani ? `, zatrzymani: ${z.zatrzymani}` : ""}.`; }
       break;
     }
     case "opor":
-      if (z.skala !== "srednia" && Math.random() < 0.45) { z.faza = "miasto"; t = "🏙 Część grupy opuszcza stadion i przenosi zadymę na ulice — policja blokuje skrzyżowania przy dworcu, latają kamienie."; }
+      if (z.skala !== "srednia" && rnd() < 0.45) { z.faza = "miasto"; t = "🏙 Część grupy opuszcza stadion i przenosi zadymę na ulice — policja blokuje skrzyżowania przy dworcu, latają kamienie."; }
       else { z.faza = "wycofanie"; z.zatrzymani += int(1, 6); t = `↩️ Policja wypycha grupę z przejścia, kibice wycofują się. Łącznie zatrzymanych: ${z.zatrzymani}.`; }
       break;
     case "wycofanie":
-      if (z.napiecie < 55 || Math.random() < 0.5) { z.faza = "spokoj"; m.zadymaPrzerwa = false; t = `🟢 Sytuacja opanowana po ${m.min - z.start} min. Sędzia wznawia grę. Bilans: zatrzymani — ${z.zatrzymani}, ranni — ${z.ranni}.`; }
+      if (z.napiecie < 55 || rnd() < 0.5) { z.faza = "spokoj"; m.zadymaPrzerwa = false; t = `🟢 Sytuacja opanowana po ${m.min - z.start} min. Sędzia wznawia grę. Bilans: zatrzymani — ${z.zatrzymani}, ranni — ${z.ranni}.`; }
       break;
     case "miasto":
       z.faza = "spokoj"; m.zadymaPrzerwa = false; z.zatrzymani += int(3, 15);

@@ -3,7 +3,7 @@
 // potem komunikatywnie, w końcu płynnie. Na tempo nauki wpływa wiek, pokrewieństwo języka (słowiańskie szybciej),
 // kurs językowy opłacany przez klub, liczba rodaków w szatni („bańka") i charakter. Tłumacz klubowy pomaga
 // w szatni, na konferencjach i w rozmowach; bez niego mowa trenera trafia do obcokrajowców słabiej.
-import { szansa } from "./losuj";
+import { szansa, rnd } from "./losuj";
 import type { StanGry, Tlumacz, Zawodnik } from "./types";
 import { losInt, wybierz } from "./losuj";
 import { imieINazwisko } from "./odmiana";
@@ -177,7 +177,7 @@ export function tydzienJezykow(s: StanGry): string[] {
     const lj = jezykiTrenera(s), przed = lj[nj] ?? 0;
     const kontakt = kadra.filter((z) => jezykZawodnika(z) === nj).length;
     k.kasa -= kosztKursuTrenera(k.poziom);
-    lj[nj] = Math.min(100, przed + 0.8 + Math.min(0.6, kontakt * 0.2) + Math.random() * 0.5); // ok. 35–50 pkt na sezon
+    lj[nj] = Math.min(100, przed + 0.8 + Math.min(0.6, kontakt * 0.2) + rnd() * 0.5); // ok. 35–50 pkt na sezon
     for (const prog of [30, 60, 85]) if (przed < prog && lj[nj]! >= prog) wp.push(`🎓 Trener: ${NAZWA_JEZYKA[nj]} — poziom ${POZIOM_TR(lj[nj]!)}. ${prog === 30 ? "Pierwsze rozmowy z zawodnikami bez pomocy!" : prog === 60 ? "Możesz prowadzić odprawy w tym języku." : "Swobodnie — udzielasz wywiadów zagranicznym mediom."}`);
     if (lj[nj]! >= 100) { s.naukaJezykaTrenera = undefined; wp.push(`🎓 Kurs zakończony — ${NAZWA_JEZYKA[nj]} opanowany.`); }
   }
@@ -194,7 +194,7 @@ export function tydzienJezykow(s: StanGry): string[] {
     if (rodacy >= 2) tempo *= 0.7; // „bańka" rodaków — mniej okazji do polskiego
     if (z.cechy?.includes("profesjonalista")) tempo *= 1.25;
     if (tlumaczDla(s, j)) tempo *= 0.9; // z tłumaczem mniej musi
-    z.polski = Math.min(100, przed + tempo * (0.7 + Math.random() * 0.6));
+    z.polski = Math.min(100, przed + tempo * (0.7 + rnd() * 0.6));
     const po = z.polski;
     if (przed < 25 && po >= 25) wp.push(`🗣 ${imieINazwisko(z)} (${NAZWA_JEZYKA[j]}) zaczyna mówić pierwsze zdania po polsku — łamanym, ale szatnia docenia!`);
     if (przed < 55 && po >= 55) wp.push(`🗣 ${imieINazwisko(z)} dogada się już po polsku — na odprawach nie potrzebuje tłumaczenia.`);
@@ -247,8 +247,8 @@ export function rynekTlumaczy(s: StanGry, odswiez = false): Tlumacz[] {
     const zestaw = new Set<Jezyk>([glowny]);
     // typowe pary: fr+en, es+pt, uk+ru, cs+sk, hr+sr
     const para: Partial<Record<Jezyk, Jezyk>> = { fr: "en", es: "pt", pt: "es", uk: "ru", ru: "uk", cs: "sk", sk: "cs", hr: "sr", sr: "hr", de: "en", it: "es", en: "de" };
-    if (para[glowny] && Math.random() < 0.6) zestaw.add(para[glowny]!);
-    if (Math.random() < 0.25) zestaw.add(wybierz(inne)!);
+    if (para[glowny] && rnd() < 0.6) zestaw.add(para[glowny]!);
+    if (rnd() < 0.25) zestaw.add(wybierz(inne)!);
     out.push(nowyTlumacz(s, [...zestaw]));
   }
   s.rynekTlumaczy = out;

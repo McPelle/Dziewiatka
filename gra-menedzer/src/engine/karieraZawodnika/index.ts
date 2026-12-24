@@ -13,3 +13,4 @@ export * from "./selektory";
 export { migrujKarieraZawodnika } from "./migracja";
 export { rynekPoDniu, legalnaZmiana } from "./rynek";
 export { meczNaZywoDnia, przygotujMeczZawodnika, anulujMeczZawodnika, startMeczuZawodnika, oczyZawodnika, zakonczMeczZawodnika, poMeczuNaZywoZawodnika, zapiszMeczJunNaZywo, dzienMeczuZawodnika, doMeczuZawodnika, type MeczDniaZawodnika } from "./mecz"; // 2.0.3: mecz z oczu zawodnika
+export { raportyTygodnia, linijkaTygodnia, kluczTygodnia, type RaportTygodniaZawodnika } from "./tydzien"; // P113: „Mój tydzień”

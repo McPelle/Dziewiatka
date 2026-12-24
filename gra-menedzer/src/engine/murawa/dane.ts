@@ -179,6 +179,18 @@ export const SKALA_SZCZEBLA = [1, 0.95, 0.85, 0.72, 0.62, 0.55, 0.48, 0.42, 0.4]
 export const BUDZET_SZCZEBLA: [number, number][] = [
   [700_000, 1_800_000], [350_000, 800_000], [180_000, 450_000], [80_000, 220_000], [25_000, 90_000], [12_000, 50_000], [6_000, 25_000], [3_000, 15_000], [2_000, 10_000],
 ];
+/** Roczny budżet murawy klubu (zł): widełki szczebla wg renomy — limit w panelu murawy gracza i część „murawa” planu
+ *  obiektu klubu AI (generatorFinansow/budzet, 2.1.24: jeden mechanizm — ta sama kwota po obu stronach). */
+export function budzetMurawy(poziom: number, renoma: number | undefined): number {
+  const [a, b] = BUDZET_SZCZEBLA[Math.max(0, Math.min(8, poziom - 1))];
+  return Math.round((a + (b - a) * Math.max(0, Math.min(1, renoma ?? 0.4))) / 1000) * 1000;
+}
+/** Część planu obiektu klubu AI, która jest murawą (2.1.24): budżet murawy tam, gdzie moduł murawy zatrudnia płatnych
+ *  ludzi (etat/pół etatu greenkeepera — szczeble 1–6); niżej murawę kosi gospodarz społecznie, a materiały mieści typowy
+ *  koszt obiektu planu (stawki KOSZTY_TYP, ~6–7 tys. zł). */
+export function budzetMurawyPlanu(poziom: number, renoma: number | undefined): number {
+  return PENSJA_GREENKEEPERA[Math.max(0, Math.min(8, poziom - 1))][1] > 0 ? budzetMurawy(poziom, renoma) : 0;
+}
 /** Pensja greenkeepera (zł/mies.) wg szczebla. Niżej — gospodarz obiektu z gminy albo społecznie. */
 export const PENSJA_GREENKEEPERA: [number, number][] = [
   [9_000, 16_000], [7_000, 11_000], [6_000, 9_000], [4_800, 7_000], [0, 4_800], [0, 3_200], [0, 0], [0, 0], [0, 0],

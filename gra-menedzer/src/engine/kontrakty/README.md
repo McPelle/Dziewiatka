@@ -49,3 +49,31 @@ pensji — średnia pensja kadry klubu. Zapis o hali i plaży na start oferty kl
 zapis z haszu (wyżej częściej zakaz); ustępstwo o jeden stopień (Ekstraklasa i I liga: nie dla kluczowych). Umowy sprzed
 2.1.9 (brak `Zawodnik.zapisy`) zachowują dotychczasowy zapis z haszu. Luki: AI–AI transfery nie negocjują zapisów;
 świadczenia klubów AI (poza klubem gracza) nie obciążają ich kasy.
+
+## 2.1.19 — premie (P76), forma umowy i wizerunek (P77)
+
+KROK 0 (sprawdzone 22.12.2026):
+* Uchwała Zarządu PZPN VI/90 z 16.06.2023 (minimalne wymagania kontraktów, od 1.01.2024): art. 7 ust. 1 lit. b — wynagrodzenie
+  dodatkowe, w tym zależne od wyniku sportowego; art. 7 ust. 4 lit. f — zasady korzystania z wizerunku zawodnika w kontrakcie;
+  lit. l — informacja o ubezpieczeniach i rozliczaniu podatku. Uchwała nie narzuca formy umowy.
+* Ustawa o PIT (t.j. Dz.U. 2026 poz. 592): art. 27 ust. 1 — skala 12% (kwota zmniejszająca 3600 zł) i 32% ponad 120 000 zł;
+  art. 30c ust. 1 — 19% od dochodu z działalności.
+* Ustawa o systemie ubezpieczeń społecznych (t.j. Dz.U. 2026 poz. 1474): art. 22 ust. 1 (emerytalne 19,52%, rentowe 8%,
+  chorobowe 2,45%), art. 16 — część zawodnika: 9,76% + 1,5% + 2,45% = 13,71% (pracownik); zleceniobiorca 11,26% — chorobowe
+  dobrowolne (art. 11 ust. 2), gra go nie liczy.
+
+W grze:
+* **P76** — zapis `premiaPunkt` (zł za każdy punkt klubu w meczu ligowym z udziałem zawodnika), obok premii za gola i występ
+  (`bonusy`), awans, utrzymanie, występy w sezonie i lojalność. Wszystko płaci **każdy klub** (gracz i AI) i księguje jako
+  „premie” (`premiePunktoweKolejki`, `rozliczPremieKontraktowe`, `rozliczZapisySezonu`). Widełki (10% pensji za punkt) — model.
+* **P77** — zapisy `formaUmowy` (umowa o pracę / zlecenie / działalność) i `wizerunekProc` (część wynagrodzenia jako licencja
+  na wizerunek; do 20% w Ekstraklasie i 1. Lidze, 10% w 2. Lidze — model). `rozbicieWynagrodzenia` liczy roczne brutto, ZUS,
+  składkę zdrowotną, PIT i netto (uproszczenie: bez kosztów uzyskania i stałego ZUS przedsiębiorcy; wizerunek opodatkowany
+  tak samo jak reszta — brak źródła na odmienne traktowanie). Karta umowy pokazuje rozbicie w obu karierach.
+
+### 2.1.20 — składka zdrowotna
+
+Ustawa o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (t.j. Dz.U. 2025 poz. 1461; nowelizacja Dz.U. 2026
+poz. 1713 nie zmienia art. 79): art. 79 ust. 1 — 9% podstawy; art. 81 ust. 6 — podstawa pomniejszona o składki ZUS
+finansowane przez ubezpieczonego; art. 79a ust. 1 — 4,9% przy działalności opodatkowanej 19% (minimalnej składki gra nie liczy).
+Składka nie jest odliczana od podatku. Netto w karcie umowy uwzględnia ją we wszystkich formach umowy.

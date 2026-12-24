@@ -10,6 +10,7 @@ import { seedGalerii } from "./galeria";
 import { dodajWiadomosc } from "../skrzynka";
 import type { OsobaS } from "./typy";
 import "./moduly";
+import { dopiszZmeczenieTreningu } from "../rownowaga";
 
 /** Nowa osoba: wartości domyślne + inicjalizacja każdego modułu (kolejność punktów). */
 export function nowaOsobaS(s: StanGry, z: Zawodnik): OsobaS {
@@ -81,7 +82,11 @@ function jedenDzien(s: StanGry) {
     if (z.klubId && o.klub !== z.klubId) o.klub = z.klubId;
     const k = { mecz: meczOsobyDzis(s, z, o), poziom: poziomOsoby(s, z), amator: amatorOsoby(s, z), gracz: decydujeGracz(s, id) };
     przeterminowane(s, z, o);
-    for (const m of modulySmaczkow()) { if (!m.dzien) continue; try { m.dzien(s, z, o, c, k); } catch (e) { console.warn(`smaczki/${m.kod}:`, e); } }
+    // codzienne zmęczenie z życia (praca, dojazdy, trener prywatny, wyjazdy…) zawodników klubu gracza trafia do rejestru mikrocyklu
+    // (engine/rownowaga) — sztab odrabia je przed meczem tak jak zajęcia (zasada 2.0.3; bez tego zawodnik kariery wychodził na mecz
+    // z ~35–45% kondycji, koledzy ~80%). Choroby (P63) zostają — infekcji odnowa nie leczy.
+    for (const m of modulySmaczkow()) { if (!m.dzien) continue; const k0 = z.kondycja; try { m.dzien(s, z, o, c, k); } catch (e) { console.warn(`smaczki/${m.kod}:`, e); }
+      if (z.klubId === s.mojKlub && m.kod !== "choroby" && z.kondycja < k0) dopiszZmeczenieTreningu(s, z.id, k0 - z.kondycja); }
     if (!kz) for (const w of o.log.slice(0, o.nowe)) if (w.waga >= 3 && doSkrzynki < 3) { dodajWiadomosc(s, `${w.ikona} ${z.imie} ${z.nazwisko}: ${w.tekst}`); doSkrzynki++; }
     if (!kz) o.nowe = 0;
   }

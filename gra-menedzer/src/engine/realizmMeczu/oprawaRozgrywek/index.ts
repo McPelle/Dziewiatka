@@ -103,7 +103,14 @@ export function realizacjaMeczu(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Re
     default: {
       const sz = szczebelLigi(t.klucz.replace(/^(liga|baraz):/, ""), t.poziom);
       if (sz === "ekstraklasa") return "tv";
-      if (sz === "1liga" || sz === "2liga") return "tv_lekka";
+      if (sz === "1liga") return "tv_lekka"; // każdy mecz na żywo (TVP Sport / sport.tvp.pl — HDTVPolska 24.07.2026, README KROK 0)
+      if (sz === "2liga") { // TVP: 5 wybranych meczów w każdy weekend (HDTVPolska 24.07.2026); pozostałe — stream klubu (niepotwierdzone, raport sesji 7)
+        const liga = s.ligi.find((l) => l.kluby.includes(m.dom.klubId)); const pary = liga?.terminarz[s.kolejka] ?? [];
+        const i = pary.findIndex(([a, b]) => a === m.dom.klubId && b === m.gosc.klubId);
+        if (i < 0 || !pary.length) return "tv_lekka";
+        const wybrane = new Set(pary.map((_, j) => j).sort((a, b) => haszDna(`tvp-2liga:${liga?.nazwa}:${s.sezon}:${s.kolejka}:${a}`) - haszDna(`tvp-2liga:${liga?.nazwa}:${s.sezon}:${s.kolejka}:${b}`)).slice(0, 5));
+        return wybrane.has(i) ? "tv_lekka" : "stream_klub";
+      }
       if (sz === "3liga") return "stream_klub";
       if (sz === "4liga") { // „mecz kolejki” na kanale związku — jedna para kolejki (z ziarna ligi i kolejki), reszta: streamy klubów
         const liga = s.ligi.find((l) => l.kluby.includes(m.dom.klubId)); const pary = liga?.terminarz[s.kolejka] ?? [];

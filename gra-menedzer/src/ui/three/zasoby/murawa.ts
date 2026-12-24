@@ -27,18 +27,20 @@ export interface OpcjeMurawy {
   /** tańsza ścieżka shadera (auto-jakość przy niskim FPS): jedna skala darni, mniej szumu */ proste?: boolean;
 }
 
-/** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). */
+/** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). Sesja 7: kolory jaśniejsze i cieplejsze (wzorzec Gra B N1/N2 —
+ *  ciemna darń w ACES traciła czerwień i niebieski: pomiar w meczu RGB 7/84/9, nasycenie 0,92, pasy 25%); połysk pasów o połowę — w obrazie TV ACES go wzmacnia
+ *  (cel z wzorca: kontrast pasów ~9–11%, luminancja ~0,5). */
 const POZIOMY = [
   // kolor darni (sRGB), połysk pasów, zeschnięcie, plamistość, mnożnik łysin, koniczyna/chwasty, krzywizna linii, wytarcie farby
-  { kol: "#2d6523", sheen: 0.18, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
-  { kol: "#306625", sheen: 0.16, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
-  { kol: "#356a27", sheen: 0.14, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
-  { kol: "#386b29", sheen: 0.12, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
-  { kol: "#3f712c", sheen: 0.1, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
-  { kol: "#44722e", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
-  { kol: "#4a7330", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
-  { kol: "#4f7231", sheen: 0.04, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
-  { kol: "#537132", sheen: 0.03, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
+  { kol: "#598f39", sheen: 0.09, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
+  { kol: "#5e903b", sheen: 0.08, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
+  { kol: "#67973e", sheen: 0.07, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
+  { kol: "#6d9841", sheen: 0.06, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
+  { kol: "#79a047", sheen: 0.05, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
+  { kol: "#81a149", sheen: 0.04, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
+  { kol: "#8ca34c", sheen: 0.03, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
+  { kol: "#94a14d", sheen: 0.02, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
+  { kol: "#9ca04e", sheen: 0.015, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
 ];
 export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
 
@@ -64,7 +66,7 @@ function tekstury() {
   const ld = new THREE.TextureLoader();
   const t = (url: string, srgb = false, powt = true) => {
     const x = ld.load(url); x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = Math.max(8, anizotropia4k()); }
+    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = Math.max(16, anizotropia4k()); // sesja 7: 16 (renderer przycina do maksimum urządzenia) }
     x.userData.wspolna = true; zarejestrujTeksture(x, { nazwa: "murawa", scena: "wspolne" }); return x;
   };
   _tex = { ta: t(MUR_TRAWA_A), tn: t(MUR_TRAWA_N), za: t(MUR_ZIEMIA_A, true), zn: t(MUR_ZIEMIA_N), mapa: t(MUR_MAPA, false, false) };
@@ -136,6 +138,8 @@ float makro = mFbm(pp * 0.09), makro2 = mSzum(pp * 0.023 + 11.0), plamki = mSzum
 float jedn = 0.6 + 0.4 * clamp(uPlamy * 2.0 + uSucho * 1.5, 0.0, 1.0);
 vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (1.0 + (makro - 0.5) * 0.28 * jedn) * (1.0 + (makro2 - 0.5) * 0.16 * jedn) * (1.0 + (plamki - 0.5) * 0.16 * jedn);
 kol *= mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (makro - 0.5) * 1.2); // odcień: miejscami cieplejszy, miejscami chłodniejszy
+// sesja 7: ziarno darni w skali ~0,5 m (wzorzec Gra B N1/N2 — z kamery TV darń jest drobno plamista, nie gładka)
+kol *= 1.0 + (mSzum(pp * 1.9 + 7.3) - 0.5) * 0.14;
 float sucho = clamp(tA.g * uSucho * 2.2 + (makro2 - 0.55) * uSucho * 1.5, 0.0, 1.0);
 kol = mix(kol, vec3(0.22, 0.17, 0.06) * (0.7 + 0.5 * tA.r), sucho * 0.7); // słoma (wartości liniowe)
 // koniczyna / chwasty (niższe ligi): jaśniejsze, sinawe kępy

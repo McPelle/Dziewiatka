@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
-import { importujZPliku, wklejZapisZeSchowka, listaZapisow, powodOdmowyWczytania, usunSlot, wczytaj as wczytajAuto, wczytajSlot, listaZapisowZawodnika, wczytajKarieraZawodnika, wczytajSlotZawodnika, usunSlotZawodnika, type MetaZapisu } from "./zapis";
+import { importujZPliku, wklejZapisZeSchowka, listaZapisow, powodOdmowyWczytania, usunSlot, wczytaj as wczytajAuto, wczytajSlot, listaZapisowZawodnika, wczytajKarieraZawodnika, wczytajSlotZawodnika, usunSlotZawodnika, listaAutozapisowGry, wczytajAutozapis, eksportujSlot, type MetaZapisu } from "./zapis";
+import type { MetaAutozapisu } from "./zapisOdporny"; // P117: autozapisy z rotacją
 import { CZCIONKA, K, st } from "./styl";
 import { KartaWyboru } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
@@ -28,8 +29,9 @@ export function WczytajGre({ onWczytaj, onWstecz, tryb = "menedzer" }: { onWczyt
   const kz = tryb === "zawodnik";
   const [lista, setLista] = useState<MetaZapisu[] | null>(null);
   const [auto, setAuto] = useState<StanGry | null>(null);
+  const [pierscien, setPierscien] = useState<MetaAutozapisu[]>([]);
   const odswiez = () => (kz ? listaZapisowZawodnika() : listaZapisow()).then(setLista);
-  useEffect(() => { odswiez(); (kz ? wczytajKarieraZawodnika() : wczytajAuto()).then(setAuto, () => setAuto(null)); }, [kz]);
+  useEffect(() => { odswiez(); listaAutozapisowGry(kz).then(setPierscien, () => setPierscien([])); (kz ? wczytajKarieraZawodnika() : wczytajAuto()).then(setAuto, () => setAuto(null)); }, [kz]);
   const importuj = () => importujZPliku().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd importu."));
   const wklej = () => wklejZapisZeSchowka().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd wklejania."));
 
@@ -40,6 +42,12 @@ export function WczytajGre({ onWczytaj, onWstecz, tryb = "menedzer" }: { onWczyt
     else komunikat(powodOdmowyWczytania() ?? `Nie udało się wczytać zapisu „${m.nazwa}” — plik zapisu jest uszkodzony albo niekompletny.`);
   };
 
+  const wczytajAuto2 = async (a: MetaAutozapisu) => {
+    const s = await wczytajAutozapis(a.nr, kz).catch(() => null);
+    if (s) onWczytaj(s); else komunikat(powodOdmowyWczytania() ?? "Nie udało się wczytać tego autozapisu.");
+  };
+  const eksport = async (m: MetaZapisu) => { const e = await eksportujSlot(m.id, kz).catch(() => "Eksport nieudany."); if (e) komunikat(e); };
+
   return (
     <View style={st.ekran}>
       <BelkaEkranu tytul={kz ? "Wczytaj zawodnika" : "Wczytaj grę"} nadtytul={kz ? "Kariera zawodnika" : "Kariera menedżera"} ikona="💾" podtytul="Autozapis, zapisy w slotach i import z pliku" onWstecz={onWstecz} />
@@ -49,6 +57,13 @@ export function WczytajGre({ onWczytaj, onWstecz, tryb = "menedzer" }: { onWczyt
           <TytulSekcji tytul="Ostatnia gra" />
           <KartaWyboru wyrozniona znak={<Herb klub={auto.kluby[auto.mojKlub]} rozmiar={42} />} tytul={kz ? nazwaKZ(auto) : auto.kluby[auto.mojKlub].nazwa} podtytul={`${kz ? `${auto.kluby[auto.mojKlub].nazwa} · ` : ""}Autozapis · sezon ${auto.sezon}`}
             akcja="Kontynuuj ›" etykieta={`Kontynuuj autozapis: ${auto.kluby[auto.mojKlub].nazwa}`} onPress={() => onWczytaj(auto)} />
+        </>) : null}
+        {pierscien.length ? (<>
+          <TytulSekcji tytul="Wcześniejsze autozapisy" licznik={pierscien.length} />
+          {pierscien.map((a, i) => (
+            <KartaWyboru key={a.nr} ikona="dyskietka" indeks={i} tytul={a.nazwa} podtytul={`${a.liga ? `${a.liga} · ` : ""}sezon ${a.sezon}${a.dzien ? ` · dzień gry ${a.dzien}` : ""} · zapisano ${kiedyTekst(a.kiedy)}`}
+              akcja="Wczytaj ›" etykieta={`Wczytaj autozapis z ${kiedyTekst(a.kiedy)}`} onPress={() => wczytajAuto2(a)} />
+          ))}
         </>) : null}
         {Platform.OS === "web" && (<>
           <TytulSekcji tytul="Z innego urządzenia" />
@@ -75,6 +90,10 @@ export function WczytajGre({ onWczytaj, onWstecz, tryb = "menedzer" }: { onWczyt
               <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, minHeight: 44, justifyContent: "center", marginLeft: 8, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
                 <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>Wczytaj</Text>
               </Pressable>
+              {Platform.OS === "web" ? (
+                <Pressable onPress={() => eksport(m)} accessibilityRole="button" accessibilityLabel={`Eksportuj zapis ${m.nazwa} do pliku`} style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", marginLeft: 8, borderWidth: 1, borderColor: KOL.linia, opacity: pressed ? 0.6 : 1 }]}>
+                  <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900" }}>⤓</Text>
+                </Pressable>) : null}
               <Pressable onPress={() => usun(m)} accessibilityLabel={`Usuń zapis ${m.nazwa}`} style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", marginLeft: 8, borderWidth: 1, borderColor: "rgba(255,100,112,0.45)", opacity: pressed ? 0.6 : 1 }]}>
                 <Text style={{ color: K.czerwony, fontSize: 16, fontWeight: "900" }}>✕</Text>
               </Pressable>

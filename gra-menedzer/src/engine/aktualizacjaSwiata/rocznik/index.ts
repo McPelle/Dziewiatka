@@ -1,0 +1,79 @@
+// Roczna aktualizacja świata (sesja 7, P119 + #78): dane PRAWDZIWEGO świata (transfery w trakcie sezonu, nazwy lig i klubów,
+// przepisy nowego sezonu) w paczkach z KAŻDĄ zmianą przypisaną do oficjalnego źródła — bez źródła zmiany nie ma (luka w raporcie).
+// Ta sama funkcja działa dla nowej gry i przy wczytaniu zapisu (ui/zapis.ts: krok „aktualizacja świata”) — stare zapisy dostają
+// zaległe paczki raz, idempotentnie; zapis z paczką wczytuje się bez zmian (round-trip — tester parytetu 215).
+// Zasady (KROK 0 — README.md obok): źródła tylko oficjalne lub dozwolone (komunikaty klubów i związków, uchwały PZPN, regulaminy
+// UEFA, IFAB); NIC NIE ZMYŚLAMY. Klubu gracza paczka nie zmienia (jego kadrę prowadzi gracz) — taka zmiana trafia do raportu.
+import type { StanGry } from "../../types";
+import { PACZKI_SWIATA } from "./paczki";
+import type { PaczkaSwiata, RaportAktualizacji, StanAktualizacji, ZmianaSwiata } from "./typy";
+
+export * from "./typy";
+export { PACZKI_SWIATA } from "./paczki";
+
+/** Numer najnowszej paczki w grze. */
+export const NUMER_PACZKI = (): number => PACZKI_SWIATA.reduce((a, p) => Math.max(a, p.numer), 0);
+
+const znajdzKlub = (s: StanGry, nazwa: string) => Object.values(s.kluby ?? {}).find((k) => k.nazwa === nazwa);
+
+/** Jedna zmiana na stanie (true — zastosowana, string — powód pominięcia). */
+function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
+  if (z.odSezonu != null && (s.sezon ?? 0) < z.odSezonu) return `od sezonu ${z.odSezonu}/${String((z.odSezonu + 1) % 100).padStart(2, "0")}`;
+  switch (z.typ) {
+    case "nazwaLigi": {
+      const l = (s.ligi ?? []).filter((x) => x.nazwa === z.stara); if (!l.length) return "liga nie występuje w tym świecie";
+      for (const x of l) x.nazwa = z.nowa; return true;
+    }
+    case "nazwaKlubu": {
+      const k = znajdzKlub(s, z.stara); if (!k) return "klub nie występuje w tym świecie";
+      if (k.id === s.mojKlub) return "klub gracza — nazwę zmienia gracz (edytor klubu)";
+      k.nazwa = z.nowa; return true;
+    }
+    case "transfer": {
+      const z0 = znajdzKlub(s, z.z), d = znajdzKlub(s, z.do); if (!z0 || !d) return "klub nie występuje w tym świecie";
+      if (z0.id === s.mojKlub || d.id === s.mojKlub) return "dotyczy klubu gracza — decyduje gracz";
+      const id = z0.zawodnicy.find((x) => { const p = s.zawodnicy[x]; return p && `${p.imie} ${p.nazwisko}` === z.zawodnik; });
+      if (!id) return "zawodnika nie ma już w klubie (świat gry poszedł inną drogą)";
+      z0.zawodnicy = z0.zawodnicy.filter((x) => x !== id); if (!d.zawodnicy.includes(id)) d.zawodnicy.push(id);
+      s.zawodnicy[id].klubId = d.id;
+      return true;
+    }
+    case "przepis": return true; // przepis działa przez moduł przepisów (klucz) — paczka tylko go ogłasza
+  }
+}
+
+/** Stosuje zaległe paczki (numer > s.aktualizacjaSwiata.paczka). Idempotentne. Zwraca raport ostatniego przebiegu. */
+export function zastosujPaczkiSwiata(s: StanGry, paczki: readonly PaczkaSwiata[] = PACZKI_SWIATA): RaportAktualizacji {
+  const st: StanAktualizacji = s.aktualizacjaSwiata ?? { paczka: 0, raporty: [] };
+  const zalegle = [...paczki].filter((p) => p.numer > st.paczka).sort((a, b) => a.numer - b.numer);
+  const raport: RaportAktualizacji = { paczki: [], zastosowane: [], pominiete: [], luki: [] };
+  for (const p of zalegle) {
+    raport.paczki.push(p.numer);
+    for (const z of p.zmiany) {
+      if (!p.zrodla.some((x) => x.id === z.zrodlo)) { raport.pominiete.push({ zmiana: opisZmiany(z), powod: "zmiana spoza tej paczki" }); continue; }
+      const w = zastosuj(s, z);
+      if (w === true) raport.zastosowane.push(opisZmiany(z)); else raport.pominiete.push({ zmiana: opisZmiany(z), powod: w });
+    }
+    raport.luki.push(...p.luki);
+    st.paczka = p.numer;
+  }
+  if (zalegle.length) st.raporty = [...st.raporty, { paczki: raport.paczki, zastosowane: raport.zastosowane.length, pominiete: raport.pominiete.length, sezon: s.sezon }].slice(-10);
+  s.aktualizacjaSwiata = st;
+  return raport;
+}
+
+export function opisZmiany(z: ZmianaSwiata): string {
+  switch (z.typ) {
+    case "transfer": return `${z.zawodnik}: ${z.z} → ${z.do}`;
+    case "nazwaLigi": return `liga: ${z.stara} → ${z.nowa}`;
+    case "nazwaKlubu": return `klub: ${z.stara} → ${z.nowa}`;
+    case "przepis": return `przepis: ${z.opis}`;
+  }
+}
+
+/** Wiadomość dla gracza (zwykłym językiem) — tylko gdy coś się zmieniło w jego świecie. */
+export function wiadomoscAktualizacji(r: RaportAktualizacji): string | null {
+  if (!r.zastosowane.length) return null;
+  const n = r.zastosowane.length;
+  return `🌍 Aktualizacja świata: ${n} ${n === 1 ? "zmiana" : n < 5 ? "zmiany" : "zmian"} z prawdziwego futbolu (${r.zastosowane.slice(0, 3).join("; ")}${n > 3 ? "…" : ""}).`;
+}

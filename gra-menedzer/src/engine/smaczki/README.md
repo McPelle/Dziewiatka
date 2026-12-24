@@ -63,3 +63,20 @@ Jeden moduł dla obu trybów. Kariera menedżera liczy kadrę i akademię klubu 
 - Netto: uproszczone współczynniki (bez progów podatkowych i kosztów uzyskania przychodu).
 - Termin wyników matury (3 lipca) i ferie zimowe (wspólny model dla województw) — model.
 - Plebiscyty, gazety, radio, portale, pracodawcy — nazwy fikcyjne (bez odpowiedników w rzeczywistości).
+
+## P64 (2.1.20) — dieta, sen i regeneracja między meczami
+
+KROK 0 — źródła: zalecenia snu wg wieku — jak w `dieta.ts`/`zasady.ts` (SEN); bez nowych liczb (plany diety i formuła
+regeneracji — istniejący model). Nowe: `ustawZrodloSnu` — sen faktyczny z planu zawodnika (`dieta.senOst`) zasila ankietę
+wellness monitoringu obciążeń (`generatorTreningu/obciazenia.ts`; wellness → ryzyko urazu P53); `regeneracjaZawodnika` —
+plan, nawyki, sen, dług snu i dzienny wpływ na kondycję (ta sama formuła co `dzienDiety`). UI: panel szatni (obie kariery);
+decyzje — jak dotąd w zakładce Życie (dieta i sen). Parytet 127.
+
+## P63 (2.1.20) — choroby i infekcje sezonowe (`choroby.ts`)
+
+KROK 0 — źródła: CDC (Centers for Disease Control and Prevention) — „Common Colds”: dorośli średnio 2–3 przeziębienia rocznie
+(w grze 2,5); „Key Facts About Influenza”: grypa sezonowa obejmuje ok. 3–11% dorosłych w sezonie (w grze 7%). Rozkład w roku —
+wagi przeziębienia z `generatorTreningu/frekwencja.ts` (miesiące 10–2 ×1,2, reszta ×0,4), znormalizowane do 2,5/rok.
+Skutki — istniejące opcje decyzji „Choroba i lek” (`badania.ts`): przeziębienie kondycja −6; grypa kondycja −12 i forma −0,2.
+Raz w tygodniu dla osoby smaczków (zawodnik gracza i kadra klubu gracza — obie kariery). Praca, dojazdy, nauka — przez sen
+(`dieta.ts`, P64), bez dubli. Luka: zmęczenie podróżą w pucharach UEFA (krajowe wyjazdy męczą już w meczu — `sezon.ts`). Parytet 132.

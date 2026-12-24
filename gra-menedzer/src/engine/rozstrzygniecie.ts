@@ -17,7 +17,9 @@ export function lambdy(silaD: number, silaG: number, atutGospodarza = true): [nu
 }
 
 /** Seria rzutów karnych (IFAB): 5 + nagła śmierć. Skuteczność ~75%, lekko zależna od siły (lepsi wykonawcy i bramkarze). */
-export function seriaKarnych(silaD = 50, silaG = 50): { d: boolean[]; g: boolean[]; zwyciezca: "dom" | "gosc" } {
+/** Seria rzutów karnych (5 + nagła śmierć). `pierwszy` — kto strzela pierwszy po losowaniu (Przepis 10.2; 2.1.21 P23). */
+export function seriaKarnych(silaD = 50, silaG = 50, pierwszy: "dom" | "gosc" = "dom"): { d: boolean[]; g: boolean[]; zwyciezca: "dom" | "gosc" } {
+  if (pierwszy === "gosc") { const r = seriaKarnych(silaG, silaD); return { d: r.g, g: r.d, zwyciezca: r.zwyciezca === "dom" ? "gosc" : "dom" }; }
   const pD = Math.max(0.6, Math.min(0.88, 0.75 + (silaD - silaG) / 400)), pG = Math.max(0.6, Math.min(0.88, 0.75 + (silaG - silaD) / 400));
   const d: boolean[] = [], g: boolean[] = [];
   const suma = (a: boolean[]) => a.filter(Boolean).length;

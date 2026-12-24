@@ -76,6 +76,14 @@ w komentarzach plików.
   - współczynnik klubu = maks(5 sezonów, 20% współczynnika federacji).
   Ranking z końca sezonu N−2 wyznacza listę dostępu sezonu N. Sezon 2026/27 korzysta z rankingu UEFA 2025, 2027/28
   z rankingu 2026, a od 2028/29 ranking liczy się z wyników gry (ostatnie 5 sezonów, w tym historyczne z danych).
+  - P97 (2.1.18, KROK 0 — Annex D regulaminu LM 2026/27, D.3–D.8, `ANNEX_D`): wartości liczone do tysięcznych i **obcinane**
+    (D.7, `doTysiecznych`); przy równym współczynniku klubu (rozstawienia w losowaniach eliminacji i koszykach fazy ligowej,
+    wolny los, tabela fazy ligowej) decyduje współczynnik najnowszego sezonu, potem kolejnych, potem federacji (D.8,
+    `kryteriaRownegoWsp`, pole `tb` uczestnika); przy równym współczynniku federacji — sezony od najnowszego (D.8). Ostatnie
+    kryterium klubowe D.8 (miejsce w lidze krajowej) gra pomija — ligi zagraniczne nie mają tej historii; dalej decyduje klucz.
+  - Przesunięcia listy dostępu: gdy same przepływy (nieparzysty etap bez drużyn bezpośrednich) dają fazie ligowej 35 albo 37
+    drużyn, awaryjnie przesuwa się 1–4 drużyny bezpośrednie o etap (najniżej notowane wstecz, najwyżej naprzód), aż każda faza
+    ligowa ma 36 (UEFA: decyzje administracji, D.9 / zasady przesunięć listy dostępu — model gry).
 
 ## Polska — miejsce / Puchar Polski → puchar i runda
 
@@ -202,3 +210,19 @@ liczba klubów i zawodników, brak klubów-gości po sezonie, premie klubu gracz
 - Losowania rund pucharowych odbywają się w dniu, w którym znani są wszyscy uczestnicy, a nie w realnych datach losowań.
 - Mecze zagraniczne eliminacji i fazy ligowej są usuwane z zapisu po rozstrzygnięciu. Zostają wyniki par, tabela 1–36
   i klasyfikacja strzelców. Sezon zajmuje w zapisie ok. 180 KB.
+
+## 2.1.20 — listy A/B (P105) i KMŚ (P98)
+
+Regulamin LM 2026/27 (REG_LM), art. 31–32:
+* „szkolony w klubie” (31.06) / „w federacji” (31.07): 3 pełne sezony albo 36 miesięcy zarejestrowania w wieku 15–21 lat
+  w obecnym klubie / w klubach tej samej federacji, **bez względu na obywatelstwo**. Gra liczy to z historii kariery
+  (`sezonyWWieku15do21`); bez historii — wychowanek klubu jest szkolony w klubie. Polak bez szkolenia w Polsce nie jest już
+  liczony jako „szkolony w federacji”.
+* lista B (31.12): urodzeni 1.01.2005 lub później **i** od 15. urodzin 2 lata nieprzerwanie uprawnieni do gry w klubie.
+* min. 2 bramkarzy na liście A i 3 łącznie (31.13) — ostrzeżenie w zgłoszeniu.
+* po fazie ligowej maks. 3 nowe nazwiska (32.01) — zimowe zgłoszenie bierze poprzednie.
+* te same zgłoszenia robią polskie kluby AI (`sz.kadryPL`); siła i skład polskich klubów w meczach UEFA — tylko zgłoszeni.
+
+KMŚ FIFA (`engine/klubowyMs.ts`): co 4 lata (od 2025), w czerwcu wiadomość z 12 klubami UEFA wg zasad edycji 2025
+(inside.fifa.com: 4 zwycięzców LM z czterech sezonów + ranking czterech sezonów — w grze punkty współczynnika z archiwum).
+Format edycji 2029 i limit klubów z jednej federacji nie są potwierdzone w oficjalnym źródle — gra turnieju nie rozgrywa.

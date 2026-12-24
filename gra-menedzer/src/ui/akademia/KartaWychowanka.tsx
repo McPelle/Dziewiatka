@@ -1,4 +1,5 @@
 // Karta wychowanka akademii: nagłówek, ścieżka rozwoju, wiek biologiczny, testy motoryczne (centyle wobec rocznika
+import { potencjalWidoczny, tekstPotencjalu } from "../../engine/potencjalWidoczny"; // P62
 // akademii), szkoła, rodzina, umowa / agent i składniki rozwoju. Wszystko liczone z silnika (engine/akademia).
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -48,7 +49,7 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
                 <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={2}>{k.naglowek}</Text>
                 <Text style={st.maly}>{odm(z.wiek, "rok", "lata", "lat")} · urodzony w {["I", "II", "III", "IV"][k.kwartal - 1]} kwartale{z.wychowanek ? ` · wychowanek: ${z.wychowanek}` : ""}</Text>
               </View>
-              <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
+              <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${tekstPotencjalu(s, z)}`} />
             </View>
             {k.status.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 4 }]}>{t}</Text>)}
             {wzrost && <Text style={[st.maly, { marginTop: 6, color: K.czerwony }]}>Uraz przeciążeniowy okresu wzrostu: {wzrost[0]} — trening ograniczony, rozwój wolniejszy.</Text>}
