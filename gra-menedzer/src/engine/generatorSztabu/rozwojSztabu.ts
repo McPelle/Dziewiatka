@@ -11,9 +11,11 @@
 // prowadzonego w grze; rownowaga/ (względem standardu szczebla) dla każdego klubu, w tym urazy meczowe rywali (P5).
 // Liczby rozwoju to model gry (bez źródła — brak oficjalnych danych o tempie rozwoju pracowników sztabu; patrz docs/LUKI_P5.txt).
 import { Los } from "../generatorSwiata/los";
-import { nowyPracownik, pensjaSztabu, wymogiLicencyjne } from "../sztab";
+import { dopasujDoBudzetuAI, nowyPracownik, oddajNaRynek, pensjaSztabu, wymogiLicencyjne } from "../sztab";
+import { standardSztabu } from "../rownowaga";
 import type { Klub, Pracownik, RolaSztabu, StanGry } from "../types";
 import { imieINazwisko } from "../odmiana";
+import { zLosem, ziarnoZ } from "../losuj";
 import { kursDla, wyslijNaKurs } from "./zarzadzanie";
 import { personelAktywny, personelOdczyt, przelicz, synchronizuj } from "./stan";
 import { nazwaRoli } from "./role";
@@ -30,10 +32,42 @@ export function szansaRozwojuAI(p: Pick<Pracownik, "wiek" | "lata" | "poziom">):
   return p.poziom >= 5 ? 0 : baza * ((p.lata ?? 5) <= 3 ? 1.2 : 1);
 }
 
+/** MODEL GRY (sesja 5, P1 — decyzja koordynatora, wariant a): szansa w sezonie, że specjalista 5★ NA sufitie klubu (szczeble
+ *  1–2, sufit 5★) WYJDZIE z piramidy — do klubu za granicą, do sztabu reprezentacji albo na przerwę bez klubu (rynek).
+ *  Bez tego rozwój AI (szansaRozwojuAI, +1★) nie miał przeciwwagi tam, gdzie nikt nie przerasta sufitu: standard
+ *  Ekstraklasy/I ligi rósł o +0,4–0,6★ w 10 sezonów, a przejście do innego klubu piramidy (pierwsza wersja P1) niczego nie
+ *  zmieniało — jakość zostawała w szczeblu. 12% — decyzja (10–15%); liczba modelowa, bez źródła. */
+export const SZANSA_ODEJSCIA_NA_SUFICIE = 0.12;
+/** Szansa podkupienia specjalisty ponad sufit klubu (przerósł klub). */
+export const SZANSA_PODKUPIENIA_PONAD_SUFIT = 0.35;
+
+/** Poziom następcy TYPOWY dla szczebla: standard szczebla (średnia AI, rownowaga/standardSztabu) zaokrąglony losowo
+ *  (część ułamkowa = szansa na wyższy), w granicach 1–sufit, nie niżej niż minimum licencyjne. */
+function poziomTypowy(s: StanGry, k: Klub, rola: RolaSztabu, los: Los): number {
+  const st = standardSztabu(s, k.poziom, rola) || 1;
+  const p = Math.floor(st) + (los.f() < st - Math.floor(st) ? 1 : 0);
+  const min = wymogiLicencyjne(k.poziom).find((w) => w.rola === rola)?.minPoziom ?? 1;
+  return Math.max(min, Math.max(1, Math.min(sufitKlubu(k.poziom), p)));
+}
+
+/** Specjaliści poza piramidą, których czas minął, wracają jako kandydaci na rynek sztabu (ta sama osoba: id, imię, historia). */
+function powrotyZPozaPiramidy(s: StanGry): void {
+  const lista = s.sztabPozaPiramida; if (!lista?.length) return;
+  const zostaja: Pracownik[] = [];
+  for (const p of lista) {
+    if ((p.poza?.powrot ?? 0) > s.sezon) { zostaja.push(p); continue; }
+    if ((p.wiek ?? 0) >= 64) continue; // w międzyczasie zakończył karierę (jak emerytura w sztabNowySezon)
+    oddajNaRynek(s, { ...p, poza: undefined }, false);
+  }
+  s.sztabPozaPiramida = zostaja;
+}
+
 /** Kluby AI (i klub zawodnika w karierze zawodnika — decyduje klub): rozwój i rotacja etatów `Klub.sztab`. Zwraca kronikę. */
 export function rozwojSztabuKlubow(s: StanGry): string[] {
   const kron: string[] = [];
   const personelGracza = personelAktywny() && !!personelOdczyt(s);
+  for (const p of s.sztabPozaPiramida ?? []) if (p.wiek != null && (p.poza?.od ?? 0) < s.sezon) p.wiek++;
+  powrotyZPozaPiramidy(s);
   for (const k of Object.values(s.kluby)) {
     if (!aktywny(k) || !k.sztab) continue;
     const prowadzony = k.id === s.mojKlub;
@@ -42,14 +76,29 @@ export function rozwojSztabuKlubow(s: StanGry): string[] {
     const sufit = sufitKlubu(k.poziom);
     for (const rola of Object.keys(k.sztab) as RolaSztabu[]) {
       const p = k.sztab[rola]; if (!p) continue;
-      const los = new Los("rozwojSztabu", k.id, rola, p.id ?? `${p.imie}${p.nazwisko}`, s.sezon);
-      // podkupienie: kto przerósł klub, odchodzi do mocniejszego (klub zatrudnia następcę z rynku szczebla)
-      if (p.poziom > sufit && los.szansa(0.35)) {
+      const idP = p.id ?? `${p.imie}${p.nazwisko}`;
+      const los = new Los("rozwojSztabu", k.id, rola, idP, s.sezon);
+      // podkupienie: kto przerósł klub, odchodzi do mocniejszego (wraca na rynek sztabu — nie znika); MODEL GRY (P1): 5★ na
+      // sufitie (szczeble 1–2) z szansą 12% wychodzi z piramidy (zagranica / reprezentacja / przerwa) i wraca po 1–3 sezonach
+      const ponad = p.poziom > sufit, naSuficie = p.poziom >= 5 && p.poziom === sufit;
+      if (ponad ? los.szansa(SZANSA_PODKUPIENIA_PONAD_SUFIT) : naSuficie && los.szansa(SZANSA_ODEJSCIA_NA_SUFICIE)) {
         // 2.1.21 [sztab] W6: następca etatu wymaganego licencją z co najmniej wymaganym minimum (po dopelnijWymogiAI na przełomie
         // nikt inny by tego nie sprawdził do następnego sezonu — klub AI obsadza w terminie od razu)
         const min = wymogiLicencyjne(k.poziom).find((w) => w.rola === rola)?.minPoziom;
-        k.sztab[rola] = nowyPracownik(s, rola, k.poziom, min ? { poziom: Math.max(min, Math.min(sufit, p.poziom - 1)) } : {});
-        if (prowadzony) kron.push(`👔 ${imieINazwisko(p)} (${rola}) odchodzi do mocniejszego klubu — ${k.nazwa} zatrudnia następcę: ${imieINazwisko(k.sztab[rola]!)}.`);
+        // następca z ziarna (klub, rola, odchodzący, sezon) — ten sam w obu trybach i przy powtórce przełomu; na sufitie (P1)
+        // poziom TYPOWY dla szczebla (standard szczebla), ponad sufit — jak dotąd (o stopień niżej, w roli wymaganej)
+        const poz = naSuficie ? poziomTypowy(s, k, rola, los) : min ? Math.max(min, Math.min(sufit, p.poziom - 1)) : undefined;
+        const nast = zLosem({ ziarno: ziarnoZ(`nastepcaSztabu|${k.id}|${rola}|${idP}|${s.sezon}`) },
+          () => nowyPracownik(s, rola, k.poziom, poz != null ? { poziom: poz } : {}));
+        if (min && nast.poziom < min) { nast.poziom = min; nast.pensja = pensjaSztabu(min, k.poziom); }
+        k.sztab[rola] = dopasujDoBudzetuAI(s, k, rola, nast); // hak finansów (S6): klub nie podpisuje umowy ponad stan kasy
+        let dokad = "do mocniejszego klubu";
+        if (naSuficie) {
+          const d = los.z(["zagranica", "reprezentacja", "rynek"] as const);
+          (s.sztabPozaPiramida ??= []).push({ ...p, kontraktTyp: undefined, kontraktDo: undefined, poza: { dokad: d, od: s.sezon, powrot: s.sezon + los.int(1, 3) } });
+          dokad = d === "zagranica" ? "do klubu za granicą" : d === "reprezentacja" ? "do sztabu reprezentacji" : "na przerwę od pracy w klubie";
+        } else oddajNaRynek(s, p, false);
+        if (prowadzony) kron.push(`👔 ${imieINazwisko(p)} (${rola}) odchodzi ${dokad} — ${k.nazwa} zatrudnia następcę: ${imieINazwisko(k.sztab[rola]!)}.`);
         continue;
       }
       if (los.szansa(szansaRozwojuAI(p))) {
