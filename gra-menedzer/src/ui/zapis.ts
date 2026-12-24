@@ -66,7 +66,7 @@ import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trud
 import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
 import { migrujKoniecKariery } from "../engine/koniecKariery/swiat";
 import { dataBiezaca } from "../engine/dzien";
-import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
+import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, sumaKontrolna, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
@@ -79,7 +79,8 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 // Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
 // Dlatego na webie używamy IndexedDB (setki MB). Na telefonach (natywnie) zostaje AsyncStorage.
 import { kolnierzePrzyWczytaniu } from "./zapisKolnierze"; // czas wczytania: kołnierze z zapisu
-import { rozpakuj, spakuj } from "./zapisGzip"; // G2-F: kompresja zapisu
+import { rozpakuj, spakuj, strumienGzip, type WartoscGzip } from "./zapisGzip"; // G2-F: kompresja zapisu
+import { tekstWKawalkach, zglosZmianeStanu, zmianyStanu } from "./zapisWKawalkach"; // autozapis w tle bez zacięć
 const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
 let _db: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
@@ -142,9 +143,14 @@ async function pobierz(k: string): Promise<string | null> {
   const v = await idb<unknown>("readonly", (st) => st.get(k));
   return rozpakuj(v); // G2-F: gzip (gz1) albo zwykły napis (stare zapisy)
 }
+/** Autozapis: tekst spakowany RAZ (w workerze) — klucz roboczy, główny, kopia i pierścień dostają tę samą wartość gz1
+ *  (wcześniej każdy wstaw kompresował od nowa: 2–4 kopiowania 9 MB napisu do workera i 2–4 kompresje na jeden zapis). */
+let _spakowany: { tekst: string; w: string | WartoscGzip } | null = null;
 async function wstaw(k: string, v: string): Promise<void> {
   if (!WEB) return AsyncStorage.setItem(k, v);
   await migrujZLocalStorage();
+  const gotowy = _spakowany && _spakowany.tekst === v ? _spakowany.w : null; // ten sam napis: porównanie wskaźników, bez przejścia tekstu
+  if (gotowy !== null) { await idb("readwrite", (st) => st.put(gotowy, k)); return; }
   const w = await spakuj(v); // G2-F: duże wartości jako gzip; bez CompressionStream — napis jak dotąd
   await idb("readwrite", (st) => st.put(w, k));
 }
@@ -251,14 +257,51 @@ export function doZapisu(st: StanGry): StanGry {
   try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}) }; } catch { /* zapis bez zegara — jak dotąd */ }
   return st;
 }
+/** Pomiar (scripts/testy-gry/e2e4/zapisWTle.js ustawia globalThis.__dzCzasyZapisu = []): początek, koniec, ścieżka zapisu. */
+type PomiarZapisu = { od: number; do?: number; sciezka?: string; proby?: number };
+const pomiarZapisu = () => (globalThis as { __dzCzasyZapisu?: PomiarZapisu[] }).__dzCzasyZapisu;
+const ukryta = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+let _wejscie = false, _sumaSprawdzona = false, _bezStrumienia = false;
+/** Kliknięcia i klawisze w trakcie zapisu po kawałku = możliwa zmiana stanu (obok planujAutozapis) — kawałki porzucane. */
+function podepnijWejscie() {
+  if (_wejscie || typeof window === "undefined" || !window.addEventListener) return; _wejscie = true;
+  for (const ev of ["pointerup", "click", "keydown", "input", "change"]) window.addEventListener(ev, zglosZmianeStanu, { capture: true, passive: true });
+}
+/**
+ * Tekst zapisu bez zacięć: JSON stanu po kawałku (~8 ms pracy, potem oddanie wątku — zapisWKawalkach.ts), kawałki od razu do
+ * workera, który liczy sumę kontrolną i kompresuje; tekst identyczny z JSON.stringify (ten sam format zapisu). Gdy stan
+ * zmieni się w trakcie (planujAutozapis, klik) — od nowa; po drugiej zmianie albo gdy strona idzie w tło — jednym kawałkiem,
+ * jak dotąd (ostatni stan zawsze trafia do zapisu; w tle przeglądarka dławi zegary, a iOS może zaraz zamrozić kartę).
+ */
+async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string; w?: string | WartoscGzip; suma?: string }> {
+  for (let proba = 1; proba <= 2 && !ukryta(); proba++) {
+    podepnijWejscie();
+    const start = zmianyStanu.n, sg = WEB && !_bezStrumienia ? strumienGzip() : null;
+    const czesci = await tekstWKawalkach(st, { przed: () => doZapisu(st), naKawalek: sg ? (k) => sg.dopisz(k) : undefined, przerwij: () => zmianyStanu.n !== start || ukryta() });
+    if (!czesci) { sg?.porzuc(); continue; }
+    // złączenie bez kopiowania: `+=` składa napis-linę (V8 ConsString), a czesci.join("") kopiował 9 MB w jednym zadaniu
+    // (~90 ms, CPU ×4). Lina jest zwykłym napisem: przy autozapisie przez worker nikt jej nie czyta (magazyn bierze gotowe gz1),
+    // na innych ścieżkach (AsyncStorage, spakuj) przeglądarka spłaszcza ją przy pierwszym odczycie.
+    let t = ""; for (const c of czesci) t += c;
+    const g = sg ? await sg.zakoncz(t.length) : null;
+    if (pm) { pm.sciezka = g ? "kawałki+worker" : "kawałki"; pm.proby = proba; }
+    // raz na sesję: suma z workera = suma z wątku (gdyby nie — do końca sesji suma w wątku; znacznik musi się zgadzać)
+    if (g && !_sumaSprawdzona) { _sumaSprawdzona = true; if (g.suma !== sumaKontrolna(t)) { _bezStrumienia = true; return { t, w: g.w }; } }
+    return g ? { t, w: g.w, suma: g.suma } : { t };
+  }
+  if (pm) pm.sciezka = "całość";
+  return { t: JSON.stringify(doZapisu(st)) };
+}
 export function zapisz(s: StanGry): Promise<void> {
-  if (_wToku) { _nastepny = s; return _wToku; }
+  if (_wToku) { _nastepny = s; zglosZmianeStanu(); return _wToku; } // nowszy stan: trwający zapis po kawałku zaczyna od nowa
   const jeden = async (st: StanGry) => {
+    const pm: PomiarZapisu | undefined = pomiarZapisu() ? { od: performance.now() } : undefined;
     try {
       const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
       try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
-      const t = JSON.stringify(doZapisu(st));
-      await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
+      const { t, w, suma } = await tekstZapisu(st, pm);
+      if (WEB) _spakowany = { tekst: t, w: w ?? (await spakuj(t)) }; // jedna kompresja na zapis (roboczy, główny, kopia, pierścień)
+      await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t, suma); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
       if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
       if (stanAutozapisu.zapisow++ % CO_ILE === 0) {
         await wstaw(kz ? KLUCZ_KZ_KOPII : KLUCZ_KOPII, t).catch(() => {});
@@ -270,6 +313,9 @@ export function zapisz(s: StanGry): Promise<void> {
       // autozapis nieudany — gra działa dalej; ręczny zapis zgłosi błąd
       stanAutozapisu.bledyZRzedu++; stanAutozapisu.ostatniBlad = String((e as Error)?.name || e);
       console.warn("Autozapis kariery nieudany:", e);
+    } finally {
+      _spakowany = null;
+      if (pm) { pm.do = performance.now(); pomiarZapisu()?.push(pm); }
     }
   };
   _wToku = (async () => {
