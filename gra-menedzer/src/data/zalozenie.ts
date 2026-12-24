@@ -2354,6 +2354,8 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Wieliczanka Wieliczka": 1927, /* sesja 7, 24.12: https://www.wieliczka.eu/pl/201201/0/index.html (Miasto i Gmina Wieliczka) */
   "Nadwiślanka Nowe Brzesko": 1921, /* sesja 7, 24.12: https://nowe-brzesko.pl/jubileusz-105-lecia-lks-nadwislanka-nowe-brzesko/ (Gmina Nowe Brzesko) */
   "Zaskawianka Zaskawie (Wadowice)": 1981, /* sesja 7, 24.12: http://zaskawianka.pl/historia (klub — „przyjmuje się, że rok założenia klubu to 1981”) */
+  "KS Przybyszówka": 1947, /* sesja 7, 24.12: https://podkarpackizpn.pl/majowka-wylonila-pierwszych-beniaminkow-przybyszowka-i-glowaczowa-pewne-awansu-kto-kolejny/ (Podkarpacki ZPN — „Klub powstał w 1947 roku”) */
+  "DAP Dębica": 2010, /* sesja 7, 24.12: https://podkarpackizpn.pl/szkolki-i-akademie-z-gwiazdka-w-dap-debica-kazdemu-chcemy-stworzyc-miejsce/ (Podkarpacki ZPN — „w 2010 roku założył DAP w Dębicy”) */
 };
 
 /** Rok założenia klubu (jeśli znany). */
