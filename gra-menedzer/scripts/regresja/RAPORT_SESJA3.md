@@ -1159,3 +1159,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kalendarz zawodnika w kilku sekcjach naraz: 0 kolizji przez 2 sezony; pełny parytet po scaleniu 2.1.19 (2.1.20, KONTROLA 151)
+- **Zrobione:** Po scaleniu claude/zrodla-gry (2.1.19, eb728f55d): pełny parytet OK (wszystkie sekcje, także 18), latka19 61/61, latka167 54/54. Kalendarz sekcji: 730 dni, 9 meczów FP + 31 meczów 11 × 11, 0 dni z dwoma meczami (skrypt scripts/futsalPlaza3d/kalendarzSekcji.ts, kod wyjścia 1 przy kolizji).
+- **Źródło:** uchwała PZPN VII/104 (łączenie dyscyplin).
+- **Model gry:** —
+- **Ryzyka:** Wielu meczów FP zawodnik łączący nie gra (pierwszeństwo 11 × 11 w weekendy) — zgodnie z zasadą, ale mało meczów hali przy klubie z wyższej ligi.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

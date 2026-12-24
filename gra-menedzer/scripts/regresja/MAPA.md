@@ -187,6 +187,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 6 | Raport transferowy sezonu: wydatki, wpływy, saldo, porównanie z ligą, zwrot z inwestycji, odsprzedaż wychowanków (każdy klub, obie kariery)… | `parytet-trybow (85)` [łańcuch] |
 | 7 | Tester ekonomii (ekonomia-rownowaga/tester.ts): po zwolnieniu przejmuje klub poprawnie (lista id klubów)… | `parytet-trybow (85)` [łańcuch] |
 | 8 | Ekstraklasa plażowa (3 sezony): 10 drużyn, 3 zjazdy pt–nd po 3 kolejki, bez remisów (dogrywka, karne), punkty 3/2/1 (II/29 art. 8), turniej MP 8 drużyn z punktami startowymi 2/2/1/1 (art. 2 ust. 3) [łańcuch: rozgrywki.terminy → liga.symulujMecz/punktyFP → finaly.turniejMP] | `parytet-trybow (100)` [łańcuch] |
+| 9 | Kalendarz: zawodnik klubu 11 × 11 grający też w III lidze futsalu ZPN i w 1 Lidze plażowej — 730 dni bez dnia z dwoma meczami (mecz 11 × 11 ma pierwszeństwo) [łańcuch: scripts/futsalPlaza3d/kalendarzSekcji.ts → dzien.rozegrajLigi (zagrali, meczLigowyKlubuWDniu, naKadrze, naZgrupowaniu)] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
