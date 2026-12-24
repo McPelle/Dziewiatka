@@ -27,7 +27,9 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null, duck: GainNode | null = null, pogl: GainNode | null = null;
 let echoIn: GainNode | null = null, pogIn: GainNode | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
-let idx = Number(LS("muzykaUtwor", "0")) || 0;
+// Astra (test-7): numer utworu zawsze w zakresie listy (zapisany numer spoza listy albo NaN → 0; ujemne zawijane)
+const numer = (i: number) => Number.isSafeInteger(i) ? ((i % UTWORY.length) + UTWORY.length) % UTWORY.length : 0;
+let idx = numer(Number(LS("muzykaUtwor", "0")));
 let krok = 0, nastepnyCzas = 0, plan: Plan | null = null, startCzas = 0;
 const sluchacze = new Set<() => void>();
 const powiadom = () => sluchacze.forEach((f) => { try { f(); } catch { /* */ } });
@@ -202,7 +204,7 @@ function grajPlik(u: Utwor, gen: number): boolean {
 }
 let generacja = 0;
 function uruchomUtwor(i: number) {
-  idx = ((i % UTWORY.length) + UTWORY.length) % UTWORY.length; zapisz("muzykaUtwor", String(idx));
+  idx = numer(i); zapisz("muzykaUtwor", String(idx));
   const gen = ++generacja; plan = null; krok = 0;
   const c = ctx!; nastepnyCzas = c.currentTime + 0.12; startCzas = nastepnyCzas;
   if (!grajPlik(UTWORY[idx], gen)) { zatrzymajPlik(); plan = zbudujPlan(UTWORY[idx]); }
@@ -301,10 +303,10 @@ export function nastepny(auto = false) {
   void auto; uruchomUtwor(n);
 }
 export function poprzedni() { if (!ctx || !timer) { idx = (idx - 1 + UTWORY.length) % UTWORY.length; powiadom(); return; } uruchomUtwor(idx - 1); }
-export function grajUtwor(i: number) { if (!timer) { idx = i; zapisz("muzykaUtwor", String(i)); zapisz("muzyka", "1"); startMuzyki(); } else uruchomUtwor(i); }
+export function grajUtwor(i: number) { if (!timer) { idx = numer(i); zapisz("muzykaUtwor", String(idx)); zapisz("muzyka", "1"); startMuzyki(); } else uruchomUtwor(i); }
 /** Aktualny utwór + postęp 0–1. */
 export function aktualny(): { i: number; u: Utwor; postep: number } {
-  const u = UTWORY[idx]; const p = plan && ctx ? Math.min(1, (ctx.currentTime - startCzas) / ((plan.taktyRazem * 16 * 60) / u.bpm / 4))
+  const u = UTWORY[idx]; const p = plan && ctx ? Math.min(1, Math.max(0, ctx.currentTime - startCzas) / ((plan.taktyRazem * 16 * 60) / u.bpm / 4))
     : plikEl && timer && plikEl.duration > 0 ? Math.min(1, plikEl.currentTime / plikEl.duration) : 0;
   return { i: idx, u, postep: p };
 }

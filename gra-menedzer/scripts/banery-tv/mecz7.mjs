@@ -28,7 +28,7 @@ await p.goto(srv.url, { timeout: 180000 });
 await p.evaluate((g) => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true, godz: g[0], ...(g[1] ? { data: g[1] } : {}), jakosc: 3 }));
   localStorage.setItem("dz_zrzuty_warunki", JSON.stringify({ pogoda: g[2], noc: g[3] === "1" })); }, [GODZ, DATA, arg("--pogoda", "slonce"), arg("--noc", "0")]);
 await p.reload({ timeout: 180000 });
-if (!(await szybkiMecz(p, { dom: DOM, gosc: GOSC }))) { console.log("brak meczu", bledy.join(" | ")); process.exit(1); }
+if (!(await szybkiMecz(p, { dom: DOM, gosc: GOSC, liga: arg("--liga", "") }))) { console.log("brak meczu", bledy.join(" | ")); process.exit(1); }
 await p.waitForTimeout(12000); // mecz trwa: kibice, światło, reżyser
 const zapisz = async (n) => { const png = path.join(WY, `${n}.png`); await zrzutPlotna(p, png); const jpg = path.join(WY, `mecz_${n}_${ETYK}.jpg`);
   execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]); fs.rmSync(png); console.log(jpg); };

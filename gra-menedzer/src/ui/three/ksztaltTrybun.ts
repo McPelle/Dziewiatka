@@ -31,6 +31,11 @@ export function ksztaltZDachami(ks: KsztaltStadionu, klub: Klub): KsztaltStadion
   const zadaszone: Strona[] = zad >= 3 ? ["S", "N", "W", "E"] : zad === 2 ? ["S", "N"] : zad === 1 ? ["S"] : [];
   const trybuny: Partial<Record<Strona, TrybunaKsztalt>> = {};
   for (const st of Object.keys(ks.trybuny) as Strona[]) trybuny[st] = { ...ks.trybuny[st]!, dach: !!ks.trybuny[st]!.dach || zadaszone.includes(st) };
-  return { ...ks, trybuny };
+  // Wyłącznie lokalny profil renderowania. Dane wejściowe klubu i obiektu są tylko odczytywane.
+  const gdansk = klub.nazwa === "Lechia Gdańsk" || klub.stadion === "Polsat Plus Arena Gdańsk";
+  const gdynia = klub.nazwa === "Arka Gdynia" || klub.stadion === "Stadion Miejski w Gdyni";
+  const profil = { ...ks, trybuny, bursztyn: gdansk, detaleSiedzen: gdansk || gdynia };
+  if (gdynia) profil.wzor = "mozaika";
+  return profil;
 }
 
