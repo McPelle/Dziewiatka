@@ -1,0 +1,54 @@
+# Plan paczek aktualizacji świata na przełom 2026/27 → 2027/28 i przegląd luk danych (sesja 7, 24.12.2026)
+
+Zasada bez zmian (`src/engine/aktualizacjaSwiata/rocznik/README.md`): każda zmiana ma źródło **oficjalne** (komunikat klubu,
+PZPN / ZPN, Ekstraklasa S.A., UEFA, IFAB); bez źródła — nic nie zmieniamy, wpis do `luki`. Nowych typów źródeł nie dodajemy.
+Paczka wchodzi przy nowej grze i przy wczytaniu zapisu (idempotentnie, `aktualizacjaSwiata.paczka`), zmiana czeka na swój dzień
+(`data`) albo sezon (`odSezonu`), klub gracza jest pomijany.
+
+## 1. Harmonogram paczek (zależny od kalendarza publikacji, nie od nas)
+
+| Paczka | Kiedy (najwcześniej) | Zawartość | Źródło oficjalne | Narzędzie |
+|---|---|---|---|---|
+| 2 | po 25.02.2027 (koniec okna zimowego lig zawodowych, 1–25.02.2027) | transfery zimowe Ekstraklasy, I i II ligi z datą potwierdzenia; zmiany trenerów I–II 2027 | komunikaty klubów, ekstraklasa.org, 1liga.org/2liga (gdy dostępne bez zapory) | `scripts/transfery-roszady` (migawki w oknie → scalenie po zamknięciu) |
+| 2a | po 10.04.2027 (koniec okna amatorskiego) | ewentualne zmiany w III lidze i niżej — tylko gdy jest komunikat ZPN / klubu | komunikaty ZPN, klubów | ręcznie, `reczne/2026-27/*.csv` (wzór `_wzor`) |
+| 3 | po zgromadzeniu IFAB (AGM, zwykle marzec 2027) | zmiany Laws of the Game 2027/28 (`odSezonu: 2027`) | theifab.com — „Laws of the Game 2027/28” | ręcznie do paczki + `przepisyPzpn` |
+| 4 | po ostatnich kolejkach i barażach 2026/27 (maj–czerwiec 2027) | skład lig 2027/28 wszystkich szczebli: awanse, spadki, baraże, nowe kluby (pełne dane), wycofania | PZPN (centralne), 16 ZPN (komunikaty WG / uchwały o składach grup) | `scripts/nowy-sezon` (`tryby/sezon.ts`, `kompletnosc.ts`), herby nowych `py/herby_nowych.py` |
+| 5 | czerwiec–lipiec 2027 | nazwy lig i sponsorzy tytularni 2027/28, uchwały PZPN (młodzieżowiec, limity kadr, lista A/B, licencje), regulaminy UEFA (LM/LE/LK 2027/28), terminy okien 2027/28 | Ekstraklasa S.A., PZPN (uchwały Zarządu), UEFA (regulations) | `konfig/sezony/2027-28.json` (pola „doPotwierdzenia”) → paczka `odSezonu: 2027` |
+| 6 | po 08.09.2027 (koniec okna letniego lig zawodowych) | transfery letnie 2027 E/I/II, trenerzy na start 2027/28 | jak paczka 2 | `scripts/transfery-roszady` |
+
+Do potwierdzenia w `konfig/sezony/2027-28.json` (dziś szablon z 2026/27, daty +1 rok): id sezonu 90minut, slugi lig TM, okna
+PZPN, nazwy sponsorów, liczebność lig i grup III ligi, młodzieżowiec (rocznik, liczba), limity kadr / lista A / lista B, kalendarz.
+
+## 2. Zgodność ze starszymi karierami
+
+* Zapis z dowolną starszą paczką (albo bez `aktualizacjaSwiata`) dostaje zaległe paczki raz, przy wczytaniu (krok migracji
+  w `ui/zapis.ts`; błąd migracji nie gubi zapisu — SIL-004).
+* Kariera, która już przeszła do 2027/28 zanim paczka 4 powstała: skład lig gry jest już rozegrany przez silnik (awanse z tabel
+  gry) — paczka 4 **nie przestawia** lig w trakcie, tylko pomija z powodem „świat gry poszedł inną drogą” (jak dziś transfery).
+  Do decyzji: czy kluby nowe w prawdziwym świecie mają wejść do puli klubów od kolejnego sezonu gry (propozycja: tak, przez
+  `tryby/kompletnosc.ts` — pełne dane albo wcale).
+* Testy na każdą paczkę: parytet sekcja 215 (`--tylko 215`), `scripts/aktualizacja-swiata/e2e.ts` (dziś 13/13 na paczce testowej
+  nr 900), `tester-zywy-swiat.ts` (W1–W8), `nowy-sezon/tester.ts` przy paczce 4.
+
+## 3. Przegląd luk danych (stan dokumentów `docs/LUKI_*.txt` i paczki 1)
+
+| Luka | Gdzie opisana | Stan / co może ją zamknąć |
+|---|---|---|
+| Transfery zimowe 2026/27, trenerzy XII 2026 | paczka 1 `luki` | paczka 2 (po 25.02.2027); trenerzy XII sprawdzeni 23.12 — brak zmian |
+| Skład lig 2027/28 | paczka 1 | paczka 4 |
+| Nazwy lig / sponsorzy 2027/28, uchwały PZPN 2027/28, regulaminy UEFA 2027/28, IFAB 2027/28 | paczka 1 | paczki 3 i 5 |
+| Twarze prawdziwych osób bez legalnego zdjęcia (Ekstraklasa: 370 z 532) | `LUKI_P11.txt`, `LUKI_P8.txt` | tylko wolne licencje z Commons/Wikidanych; limit 429 — bez obchodzenia |
+| Wikimedia API 429 (16–17.12) | `LUKI_P4.txt` | ponawiać z przerwami, maks. 1 zapytanie/s |
+| Doszkalanie trenerów, podręcznik licencyjny III ligi | `LUKI_119.txt`, `LUKI_P13.txt` | częściowo zamknięte (Konwencja Trenerska PZPN 2025) |
+| Superpuchar UEFA od 2027 (termin, stadion) | `LUKI_P3.txt` | regulamin UEFA 2027/28 (paczka 5) |
+| Oprawa: listwy LED na balustradach (G7.9) | `RAPORT_SESJA7.md` | wstrzymane (3D przejęte) |
+| **Hale sportowe do futsalu (OSM)** — nowa | ten dokument, pkt 4 | patrz niżej |
+
+## 4. Luka: hale sportowe OSM dla futsalu (zlecenie dla sesji 3)
+
+Zakres: `leisure=sports_hall` i `building=sports_hall`, 16 województw; pola nazwa, miasto, województwo, lat, lon, pojemność
+(`capacity`, gdy jest); licencja OSM ODbL do `LICENCJE/MAPA.md`. Zasady: jedno zapytanie naraz, przerwy, przy zerwaniu / 429 —
+czekamy i ponawiamy później; bez innych serwerów lustrzanych i bez obchodzenia.
+
+Stan 24.12.2026 ok. 00:45 UTC: `https://overpass-api.de/api/status` zrywa połączenie (TLS „connection reset by peer”, dwie
+próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka otwarta — ponowienie później (co ok. godzinę, bez innych serwerów).**
