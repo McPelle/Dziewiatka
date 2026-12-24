@@ -3714,13 +3714,16 @@ async function sekcja74PrzepisyIfab() {
     // P114: te same ustawienia taktyczne klubu gracza → ten sam kierunek i podobna siła efektu w meczu symulowanym (MS) i na żywo (MG)
     const lg = s.ligi[0], ja = lg.kluby[5]; s.mojKlub = ja; const tk0 = JSON.parse(JSON.stringify(s.taktyka));
     const T: Record<string, any> = { T0: { formacja: "4-4-2", nastawienie: "zrownowazone", pressing: "sredni", tempo: "normalne" }, T1: { formacja: "4-3-3", nastawienie: "ofensywne", pressing: "wysoki", tempo: "szybkie" }, T2: { formacja: "5-3-2", nastawienie: "obronne", pressing: "niski", tempo: "wolne" } };
-    const E: Record<string, [number, number, number, number]> = {}; const NT = 60; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
-    for (const [nm, tt] of Object.entries(T)) { const e: [number, number, number, number] = [0, 0, 0, 0];
-      for (let i = 0; i < NT; i++) { const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
+    // sesja 6 (2.1.21, jak S4 05e12d7ae w VAR): pierwsze 60 meczów na komórkę jak dotąd (ten sam strumień RNG dla dalszych kontroli),
+    // dodatkowe 120 na odizolowanym strumieniu i z migawką stanu — mniejszy szum przy tych samych kryteriach
+    const E: Record<string, [number, number, number, number]> = {}; const NT0 = 60, NT = 180; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
+    for (const [ti, [nm, tt]] of Object.entries(T).entries()) { const e: [number, number, number, number] = [0, 0, 0, 0]; let r0 = Math.random, t0 = Date.now, stan0 = "";
+      for (let i = 0; i < NT; i++) { if (i === NT0) { r0 = Math.random; t0 = Date.now; stan0 = JSON.stringify(s); ustawZiarno(11414 + 1000 * ti); } const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
         resetW(); const sk = autoSklad(s, ja, tt.formacja); Object.assign(s.taktyka, tt, { sklad: sk, auto: false });
         const w = cisza(() => zagrajMecz(s, { klubId: ja, sklad: sk, formacja: tt.formacja, nastawienie: tt.nastawienie }, { klubId: ryw, sklad: autoSklad(s, ryw, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true, { mojaStrona: "dom" }));
         resetW(); Object.assign(s.taktyka, tt, { sklad: sk }); const m = cisza(() => rozpocznijMeczNaZywo(s, ja, ryw)); cisza(() => dograjDoKonca(s, m));
         e[0] += w.gd / NT; e[1] += w.gg / NT; e[2] += m.gd / NT; e[3] += m.gg / NT; }
+      { Math.random = r0; Date.now = t0; const st = JSON.parse(stan0); for (const k of Object.keys(s)) if (!(k in st)) delete (s as any)[k]; Object.assign(s, st); } // stan i strumień sprzed dodatkowych meczów
       E[nm] = e; }
     s.taktyka = tk0; s.kolejka = kol0J; s.mojKlub = moj0;
     const dl = (a: string, j: number) => E[a][j] - E.T0[j];
