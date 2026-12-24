@@ -499,3 +499,33 @@ PSV Łódź 2018, UMKS Korab Łask 2017, Jutrzenka Bychlew 1946; Stal Pleszew 19
 * Kluczevia Stargard (kluczevia.pl/i/historia-klubu/6): „oficjalna data powstania 10 maja 1948” — w grze już jest rok (inne województwo, nie zmieniałem).
 * **Przegląd S7 (24.12):** Stal Pleszew — NIE wpisane: oficjalna strona podaje dwie daty (1927 w herbie, nawiązanie do PKS;
   KS Stal działa od 21.12.1953) — luka do decyzji, jak LZS Justynów / Stoczniowiec Płock.
+## 20. Kadry klubów UEFA 2026/27 (24.12.2026)
+
+Wszystkie **232 kluby zagraniczne** LM/LE/LK 2026/27 (z eliminacjami) sprawdzone z aktualnymi zgłoszeniami UEFA:
+partie LM 79 klubów (2753 zgłoszonych), LE 44 (1313), LK 109 (2514) — klub liczony w pierwszym pucharze, w którym gra.
+Mechanizm: `scripts/kluby-europejskie/kadry_uefa.py` → `dopelnienia_kadry.json` (na klub: URL listy UEFA z clubId i data
+pobrania) → `dopelnij.py` (kadry.ts; źródło z datą w `uzupelnienia.ts` „zrodla”). Idempotentne; przebudowa od zera:
+buduj.py → kadry_uefa.py → dopelnij.py.
+
+* **Źródło:** comp.uefa.com/v2/players?competitionId=1/14/2019&seasonYear=2027 — publiczne API, z którego uefa.com buduje
+  strony „Squad” klubów w edycji (zwykłe GET, ≈1 zapytanie/s, bez blokad). Strony klubów nie były potrzebne: każdy uczestnik
+  ma kadrę (≥ 23 zawodników) i listę UEFA.
+* **Stan przed:** kadry były już prawdziwe (Wikipedia „Current squad” + zgłoszenia UEFA z pierwszej budowy) — luk „brak kadry”
+  wśród uczestników 0. Błąd: **Inter** miał clubId AC Milan (50058) → w kadrze 31 zawodników Milanu (Maignan, Tomori, Modrić,
+  Pulišić…). Poprawione: usunięci, dopisanych 6 zgłoszonych przez Inter (clubId 50138), źródło poprawione.
+* **Zmiany:** 22 kluby; 16 dopisanych zgłoszonych (Inter 6, Man United 2, Getafe 2, Union SG, Sparta, Lyon, Kairat, Thun,
+  Brann), 18 wierszy uzupełnionych pustymi polami z UEFA (głównie pozycja szczegółowa; data ur., waga, numer), 31 usuniętych
+  (tylko Inter). Niczego nie nadpisano. Nowe gry i kolejne wczytania kadry gościa (mechanizm leniwy, jak dotąd); zapisy, w których
+  gość już powstał, bez zmian. Nowi prawdziwi nie kolidują z generowanymi (świat menedżera/zawodnika na starcie i po 12 sezonach).
+* **Luki:**
+  - 39 wierszy „doSprawdzenia” — zawodnik w kadrze klubu A, a w UEFA wyłącznie pod clubId B (np. Echeverri: Man City / Benfica,
+    Ethan Mbappé: Lille / PSG, Ismaheel: Qarabağ / Górnik Zabrze, Bushchan: Dynamo / Polissya). NIE usunięte: przy
+    wypożyczeniach UEFA podaje klub macierzysty (Bushchan, Azo, Gjini mają w kadrze „on loan from” B), więc rekord nie
+    rozstrzyga — do sprawdzenia na stronach klubów (lista w dopelnienia_kadry.json).
+  - 610 wierszy uczestników bez daty urodzenia (141 klubów; najwięcej Debreceni VSC 25, Connah's Quay 17, Zimbru, Auda 14) —
+    zawodnicy spoza list UEFA (eliminacje: listy niepełne); źródło nie podaje daty → pole puste.
+  - ok. 420 zawodników klubów fazy ligowej spoza list UEFA (z Wikipedii, np. Torreense 19) — nie zgłoszeni do UEFA albo
+    nieaktualni; bez oficjalnej strony klubu nie rozstrzygamy, zostają.
+  - Kluby spoza 2026/27 w danych (196, na kolejne sezony) — poza zakresem; bez kadry: Sant Julià, Tuzla City, Sfântul Gheorghe,
+    Domžale, Dnipro-1.
+  - Kadry z pierwszej budowy pochodzą częściowo z en.wikipedii (README katalogu) — nie zmieniane tą partią.
