@@ -674,6 +674,8 @@ export class Odgrywacz {
     }
   }
 
+  /** Rodzaj bieżącego stałego fragmentu (scena: napis „RZUT Z 10 M” przy „dfksaf” w futsalu) — tylko odczyt. */
+  get rodzajSfgTeraz(): string | null { return this.sfgAkt?.rodzaj ?? null; }
   /** Rodzaj stałego fragmentu do migawki: futsal od 6. faulu akumulowanego drużyny faulującej → „dfksaf” (bez muru). */
   private rodzajSfg(typ: string, wyk: Strona | undefined): string {
     const fa = this.wejscie?.fauleAkum;

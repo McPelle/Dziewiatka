@@ -547,6 +547,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // i odległość w metrach pod wynikiem („RZUT WOLNY · 22 m”); dalej — ujęcie TV (dośrodkowanie / rozegranie)
           const dWolny = z.typ === "wolny" && z.sd !== undefined ? odlegloscWolnego(z.x, z.z, z.sd) : Infinity;
           if (z.typ === "wolny" && dWolny <= ZASIEG_WOLNEGO) { napis = `RZUT WOLNY · ${Math.round(dWolny)} m`; napisT = 3.4; }
+          if (z.typ === "wolny" && od.rodzajSfgTeraz === "dfksaf") { napis = "RZUT Z 10 M"; napisT = 3.4; } // futsal: rzut wolny od 6. faulu akumulowanego (Przepis 13, sesja 3)
           // [mecz3d] 2.1.24 (d, decyzja koordynatora): przy oprawie rozgrywek AUT / RZUT ROŻNY / RZUT WOLNY / RZUT OD BRAMKI idą
           // kolejką plansz sesji 7 (miejsce „góra” pod belką rozgrywek, w jej barwach i kroju) — nigdy nie nakładają się na jej plansze
           if (napis && NAPISY_SCENY_PRZY_OPRAWIE.has(z.typ) && mostOprawyAktywny() && warstwaPlanszAktywna()) {
