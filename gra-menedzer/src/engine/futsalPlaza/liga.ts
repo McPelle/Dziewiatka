@@ -12,6 +12,7 @@ import { losTabeli } from "../tabelaLosowanie";
 import { MIASTA_WOJ } from "../../data/miastaWoj";
 import { dataB } from "../smaczkiB/stan";
 import { sezonDaty } from "./zgoda";
+import { ustawUjemneLicencji } from "./licencja";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
 
@@ -62,7 +63,7 @@ function okrezny(n: number, rewanz: boolean): [number, number][][] {
 export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undefined, druzynaOsoby?: { nazwa: string; miasto: string }): LigaFP {
   // 2.1.18: I i II liga futsalu w grupach wg ZPN (regulamin PZPN II/25 z 11.08.2025) — klucz i miasta grupy; reszta bez zmian
   const r0 = rozgrywki(kod); const reg = regionLigi(kod, r0.poziom, woj); const key = `${kod}|${rok}|${reg.id}`;
-  const st = stanFP(s); progMiastZPN(s, st); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
+  const st = stanFP(s); progMiastZPN(s, st); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) { L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; ustawUjemneLicencji(s, L); } else if (L.ujemne === undefined) ustawUjemneLicencji(s, L); return L; }
   const r = losFP(s, "liga", key);
   const miasta = reg.woj ? losFP(s, "miasta", key).tasuj(reg.woj.flatMap((w) => MIASTA[w] ?? [])).slice(0, r0.druzyn) : miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
   const uzyte = new Set<string>();
@@ -86,6 +87,7 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   if (druzynaOsoby && !druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
   const terminarz = realne ? TERMINARZ_FE_2026.map((k) => k.map(([a, b]) => [a, b] as [number, number])) : okrezny(druzyny.length, r0.format === "liga");
   const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: reg.nazwa ? `${r0.nazwa}, ${reg.nazwa}` : r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: realne ? [...TERMINY_FE_2026] : terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
+  ustawUjemneLicencji(s, L); // 2.1.26 (H29): sankcja punktowa licencji odejmowana w tabeli
   st.ligi[key] = L; return L;
 }
 
@@ -163,6 +165,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   // 2.1.17 (futsal, przepisy FIFA): faule akumulowane — od 6. faulu drużyny w połowie rywal wykonuje rzut z drugiego punktu karnego (10 m);
   // przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala. Osobny los, podstawowe wyniki bez zmian (model).
   const akum: [number, number] = [0, 0]; const fa: [[number, number], [number, number]] = [[0, 0], [0, 0]]; // fa: faule drużyny w połowach (minutaFP — faule akumulowane)
+  const c4: [number, number] = [0, 0]; // 2.1.26 (H25): przekroczenia 4 sekund drużyn (te same losowania — tylko zapis; scena 3D je pokazuje)
   const akumG: [number, number] = [0, 0]; // 2.1.24: gole z tych rzutów z 10 m (te same losowania — tylko zapis wyniku; scena 3D gra je jako DFKSAF)
   if (L.dysc === "futsal") {
     const rf = losFP(s, "faule", L.key, kol, a, b);
@@ -170,7 +173,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
       let szanse = 0;
       for (let pol = 0; pol < 2; pol++) { const f = poisson(FAULE_FP.srednioNaPolowe * Math.exp((ps - sil) / 90)); fa[i][pol] = f; szanse += Math.max(0, f - FAULE_FP.limitBezKary); }
       let ex = 0; for (let k = 0; k < szanse; k++) if (rf.szansa(FAULE_FP.skutecznosc10m)) ex++; akumG[i] = ex;
-      const cztery = poisson(FAULE_FP.czterySekundy); for (let k = 0; k < cztery; k++) if (rf.szansa(FAULE_FP.golZPosredniego)) ex++;
+      const cztery = poisson(FAULE_FP.czterySekundy); c4[i] = cztery; for (let k = 0; k < cztery; k++) if (rf.szansa(FAULE_FP.golZPosredniego)) ex++;
       akum[i] = szanse; if (i === 0) gb += ex; else ga += ex;
     }
   }
@@ -178,7 +181,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   const zolte: [number, number] = [0, 0];
   if (L.dysc === "futsal") { const rz = losFP(s, "zolteFE", L.key, kol, a, b); const pz = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= rz.f(); } while (p > e); return k - 1; };
     zolte[0] = pz(ZOLTE_FUTSAL / 2 * Math.exp((sb - sa) / 90)); zolte[1] = pz(ZOLTE_FUTSAL / 2 * Math.exp((sa - sb) / 90)); }
-  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(zolte[0] || zolte[1] ? { zolte } : {}), ...(akum[0] || akum[1] ? { z10m: akum, z10mG: akumG } : {}), ...(L.dysc === "futsal" ? { fa } : {}) };
+  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(zolte[0] || zolte[1] ? { zolte } : {}), ...(akum[0] || akum[1] ? { z10m: akum, z10mG: akumG } : {}), ...(L.dysc === "futsal" ? { fa } : {}), ...(c4[0] || c4[1] ? { c4 } : {}) };
   // P136 — plaża: remis po czasie gry rozstrzyga dogrywka (3 min, przepisy gry w beach soccer), a po niej rzuty karne (seria po 3,
   // dalej do skutku); punkty za zwycięstwo zależą od sposobu (regulamin PZPN 2026 art. 8 ust. 1). Osobny los — wyniki bez remisu bez zmian.
   if (L.dysc === "plaza" && ga === gb) {
@@ -211,7 +214,7 @@ export function walkowerMeczuFP(L: LigaFP, kol: number, a: number, b: number, wi
   return { ...pole, a, b, ga: wynik.ga, gb: wynik.gb, data, wo: { winna, powod, ...(kara ? { kara } : {}), ...(boisko ? { boisko: (({ wo: _w, ...x }) => x)(boisko) } : {}) } };
 }
 
-export interface WierszFP { i: number; nazwa: string; m: number; w: number; r: number; p: number; bz: number; bs: number; pkt: number; wWyj: number; wDogr: number; wKarne: number }
+export interface WierszFP { i: number; nazwa: string; m: number; w: number; r: number; p: number; bz: number; bs: number; pkt: number; wWyj: number; wDogr: number; wKarne: number; /** 2.1.26 (H29): punkty ujemne (licencja), już odjęte w pkt */ ujemne?: number }
 /** Tabela (P121 futsal, P136 plaża) — kryteria przy równej liczbie punktów wg regulaminów, nie z piłki 11-osobowej:
  *  futsal — regulamin Futsal Ekstraklasy 2024/25 i lata następne, art. 5.2–5.4: mecze bezpośrednie (punkty, bilans, przy >2 także
  *  bramki) tylko po rozegraniu wszystkich meczów między drużynami, potem bilans i bramki całego cyklu, zwycięstwa, zwycięstwa na
@@ -230,6 +233,8 @@ export function tabelaFP(L: LigaFP): WierszFP[] {
     if (z === 1) W.wWyj++;
     if (m.roz === "dogr") W.wDogr++; else if (m.roz === "karne") W.wKarne++;
   }
+  // 2.1.26 (H29): sankcja punktowa z decyzji licencyjnej (PZPN V/85; licencja.ts) — odjęta od punktów drużyny przed ustaleniem kolejności
+  for (const w of t) { const u = L.ujemne?.[w.nazwa]; if (u) { w.pkt -= u; w.ujemne = u; } }
   const los = (w: WierszFP) => losTabeli(L.sezon, L.key, w.nazwa);
   const bil = (w: WierszFP) => w.bz - w.bs;
   const ogolne = (x: WierszFP, y: WierszFP) => bil(y) - bil(x) || y.bz - x.bz;

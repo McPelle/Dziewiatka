@@ -12,7 +12,7 @@ export { odczytFP, osobaFPOdczyt } from "./stan";
 export type { Dyscyplina, OsobaFP, LigaFP } from "./typy";
 export { nagrodySezonuFP, krolRywaliFP, udzialLideraFP, NAGRODY_PROGI, type NagrodaFP } from "./nagrody";
 export { pucharyDnia, postepPucharu, widokPucharu, zdobywcyZPN, nazwaPucharuZPN, meczPP, tabelaGrupyPP, rundyFutsalu, rundyPlazy, MAKROREGIONY, NAZWA_PP, type PucharPP } from "./puchar";
-export { finalyDnia, postepFinalu, wygrany as wygranyF, rozliczLige, superpuchar, playoffFutsal, turniejMP, startMP, tabelaGrupyMP, dwumecz, meczF, widokFinalu, finalyOsoby, TERMINY_F, NAZWA_SP, NAZWA_MP, type FinalFP, type NastepnyFP } from "./finaly";
+export { finalyDnia, postepFinalu, wygrany as wygranyF, rozliczLige, ksiegujSekcje, superpuchar, playoffFutsal, turniejMP, startMP, tabelaGrupyMP, dwumecz, meczF, widokFinalu, finalyOsoby, TERMINY_F, NAZWA_SP, NAZWA_MP, type FinalFP, type NastepnyFP } from "./finaly";
 export { PIRAMIDA, GRUPY_I_LIGI, GRUPY_II_LIGI, PARY_ZPN, paraZPN, regionLigi, strefa, piramidaDoUI } from "./piramida";
 export { KLUBY_FE_2026, TERMINY_FE_2026, TERMINARZ_FE_2026, realneFE } from "./kluby2026";
 export { mlodziezDnia, ligaCLJ, edycjaMMP, tabelaCLJ, tabelaM, meczM, wygranyM, kategoriaOsoby, widokMlodziezy, KATEGORIE_MMP, WIEK_MMP, MMP_ZASADY, CLJ_ZASADY, GRUPY_CLJ, TERMINY_MLODZIEZ, NAZWA_CLJ, nazwaMMP, type EdycjaMMP, type LigaCLJ, type KatMMP } from "./mlodziez";
@@ -30,7 +30,7 @@ export { UEFA_FUTSAL, KANDYDACI_EURO_2030, HISTORIA_REPREZENTACJI, gospodarzEuro
 export { progKadry, edycjaU19Futsal, rocznikU19Futsal } from "./kadry";
 export { tabelaRankingu, silaRank, punkty as punktyRankingu, aktualizujRanking, WAGI_RANKINGU } from "./ranking";
 export { sedziowieFP, obsadaFP, sedziowieDoUI, SEDZIOWIE_FP, type SedziaFP, type ObsadaFP } from "./sedziowie";
-export { licencjaDruzyny, licencjaLigi, KRYTERIA_LICENCJI, TERMINY_LICENCJI, type LicencjaFP } from "./licencja";
+export { licencjaDruzyny, licencjaLigi, ujemneLicencji, KRYTERIA_LICENCJI, TERMINY_LICENCJI, type LicencjaFP } from "./licencja";
 export { obiektDruzyny, zgodnyZPrzepisem1, arenaStoi, PRZEPIS_1, type ObiektFP } from "./obiekty";
 export { budzetDruzyny, NAGRODY_REGULAMINOWE, type BudzetFP } from "./budzet";
 export { oknaLigi, uprawnionyOd, oknoOtwarte, type OknoFP } from "./okna";
@@ -46,8 +46,8 @@ export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa
 export { relacjaMeczu, type WpisRelacji } from "./relacja";
 export { tablicaTV, planszaTabeliTV, skrotTV, type TablicaTV } from "./grafikaTV";
 export { oprawaRozgrywekFP, profilOprawyFP, realizacjaFP, zasadyFP, GESTY_SEDZIEGO_FP, zdarzenieSedziegoFP, type MeczOprawyFP, type FazaFP, type ProfilOprawyFP } from "./oprawaTV";
-export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP } from "./stroje";
-export { walkowerPlaza, ZGLOSZENIA_PLAZY, terminZgloszeniaPlazy, KADRA_PLAZY, kadraPlazyOk, czerwonePlaza, uzupelnienie, poGoluWOslabieniu, kolejnoscKarnych, KARY_SEKCJI, karaSekcji, ROZSTRZYGNIECIE, czasDogrywki, UBEZPIECZENIE, dopuszczenieNaPlaze, IMPREZA_MASOWA, imprezaMasowa, FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
+export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP, KOLORY_FP_HEX, strojSceny3dFP } from "./stroje";
+export { walkowerPlaza, ZGLOSZENIA_PLAZY, terminZgloszeniaPlazy, KADRA_PLAZY, kadraPlazyOk, czerwonePlaza, uzupelnienie, poGoluWOslabieniu, kolejnoscKarnych, KARY_SEKCJI, karaSekcji, WYKONAWCA_RZUTU_PLAZA, wykonawcaRzutu, ROZSTRZYGNIECIE, czasDogrywki, UBEZPIECZENIE, dopuszczenieNaPlaze, IMPREZA_MASOWA, imprezaMasowa, FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
 export { profilFP } from "./profil";
 export { pogodaPlazy, POGODA_PLAZY, type PogodaPlazy } from "./nawierzchnia";
 export { graWOkresiePrzygotowawczym, wyborOboz, zakazOboz, okresPrzygotowawczy, OKRES_PRZYGOTOWAWCZY, obozDoUI } from "./oboz";

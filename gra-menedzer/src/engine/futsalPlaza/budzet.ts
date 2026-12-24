@@ -1,5 +1,5 @@
-// H32 (sesja 3) — budżet sekcji / drużyny futsalu i piłki plażowej: sponsorzy, nagrody, premie, koszty (wersja streszczona, tylko widok —
-// finanse klubu 11-osobowego bez zmian). Los: losFP "budzetFP".
+// H32 (sesja 3) — budżet sekcji / drużyny futsalu i piłki plażowej: sponsorzy, nagrody, premie, koszty (wersja streszczona; od 2.1.26 saldo
+// sekcji futsalu klubu 11-osobowego trafia po sezonie do kasy klubu — finaly.ksiegujSekcje). Los: losFP "budzetFP".
 // Źródła (kwoty z regulaminów): Superpuchar Polski w futsalu — 10 000 zł zwycięzca / 5 000 zł finalista (uchwała PZPN II/24 z 11.08.2025, art. 4);
 // MMP U-19 w futsalu — 6 / 5 / 3 / 2 tys. zł za miejsca 1–4 (II/28 z 11.08.2025, art. 9); piłka plażowa 2026 — wpisowe Ekstraklasa M 1000 zł,
 // I liga 500 zł (II/29 z 19.02.2026, art. 5 ust. 3), nagrody kobiet: mistrz Polski 13 000 zł, zdobywca Pucharu 12 000 zł (art. 15); kary za

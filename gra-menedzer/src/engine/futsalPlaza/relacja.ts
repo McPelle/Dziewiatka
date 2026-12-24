@@ -71,7 +71,7 @@ export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, na
     const pg = pogodaPlazy(s, L.terminy[kol]); out.push({ t: 1, tekst: `Pogoda: ${pg.temp} °C, wiatr ${pg.wiatr} km/h${pg.wiatr >= 35 ? " — piłka w powietrzu znosi na bok" : ""}.` });
     if (pg.napoj) for (const p of [0, 1, 2]) out.push({ t: p * okres + 360, tekst: `Upał — przerwa na napój (1 minuta).` });
     // P145: sędziowie plażowi w komentarzu — decyzje dwóch sędziów, trzeci sędzia i mierzący czas (Przepisy 5–6)
-    out.push({ t: r.int(60, okres - 60), tekst: `${ob.sedzia} odgwizduje faul przy próbie przewrotki — rzut wolny bez muru dla drużyny poszkodowanej.` });
+    out.push({ t: r.int(60, okres - 60), tekst: `${ob.sedzia} odgwizduje faul przy próbie przewrotki — rzut wolny bez muru dla drużyny poszkodowanej; wykonuje go sfaulowany zawodnik.` }); // 2.1.26 (H26): Beach Soccer Laws 2024/25, Przepis 13.2
     out.push({ t: r.int(okres + 60, 2 * okres - 60), tekst: `${ob.drugi} z drugiej strony boiska sygnalizuje wyrzut z autu — po konsultacji z kolegą gra toczy się dalej.` });
     if (ob.trzeci) out.push({ t: r.int(2 * okres + 30, 3 * okres - 60), tekst: `Trzeci sędzia ${ob.trzeci} pilnuje strefy zmian${ob.czas ? `, czas zatrzymuje ${ob.czas}` : ""}.` });
     if (pg.burza) out.push({ t: r.int(okres, 2 * okres), tekst: `Burza nad plażą — sędziowie przerywają mecz na ${pg.przerwaMin} minut; po przejściu chmur gra zostaje wznowiona.` });

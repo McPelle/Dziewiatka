@@ -33,3 +33,15 @@ export function ustawStroj(s: StanGry, zid: string, d: Dyscyplina, obuwie: strin
 export const strojOsoby = (o: OsobaFP | undefined): Required<StrojFP> => {
   const x = (o as Os | undefined)?.stroj; return { futsal: x?.futsal ?? { obuwie: "halowki", kolor: "biały" }, plaza: x?.plaza ?? { obuwie: "boso", kolor: "żółty fluo" } };
 };
+
+/** 2.1.26 (H49): kolory z kreatora jako barwy modelu 3D (MODEL — odcienie nazwanych kolorów). */
+export const KOLORY_FP_HEX: Record<string, string> = { "biały": "#f4f4f4", "czarny": "#151515", "czerwony": "#c8102e", "niebieski": "#1f4fbf", "żółty fluo": "#d9f425", "pomarańczowy": "#f07a1a" };
+/** 2.1.26 (H49): wybrany strój osoby jako opcje postaci 3D (pilkarzModel.OpcjeModelu: `buty` — kolor obuwia, `korki: null` — podeszwa bez
+ *  kołków; plaża — `boso`, opaski na stopy jako kolor `buty` przy `opaski`). Czysty odczyt — dla sceny meczu i widoku 360° (hak sesji 4/5:
+ *  scena łączy go z `modelPostaci` profilu dyscypliny dla zawodnika z protokołu). Osoba bez wyboru — domyślny strój (strojOsoby). */
+export function strojSceny3dFP(s: StanGry, zid: string, d: Dyscyplina): { buty?: string; korki?: null; boso?: true; opaski?: string } {
+  const o = (s as StanGry & { futsalPlaza?: { osoby: Record<string, OsobaFP> } }).futsalPlaza?.osoby[zid]; const w = strojOsoby(o)[d];
+  const hex = KOLORY_FP_HEX[w.kolor] ?? "#f4f4f4";
+  if (d === "futsal") return { buty: hex, korki: null };
+  return w.obuwie === "opaski" ? { boso: true, opaski: hex } : { boso: true };
+}
