@@ -1,12 +1,13 @@
 // Reżyser realizacji TV nowego meczu 3D (czysty TS: scena + testy). Wybiera ujęcie i prowadzi kamerę płynnie:
 //  • „tv”       — kamera główna wysoko z boku boiska (jak transmisja: widać ~1/3 boiska), podąża za piłką z wyprzedzeniem
-//                 (prędkość piłki), strefą martwą i tłumieniem krytycznym (bez drgań i przestrzeleń),
+//                 (punkty toru piłki: po ziemi za 0,5 s, w locie wierzchołek i lądowanie), kaskadą sprężyn krytycznie tłumionych
+//                 (bez skoków przy kopnięciu, drgań i przestrzeleń) i chwilowo szerszym kadrem przy długim locie,
 //  • „bramka”   — ujęcie zza bramki (3–4 m nad ziemią, 6–10 m za linią) — tylko wymuszone (rzut od bramki, powtórki);
 //                 w otwartej grze kamera główna zostaje z boku i przy polu karnym przestaje gonić piłkę (Gra B, FILMY_ANALIZA §1.1),
 //  • „zblizenie”— po zdarzeniu (gol, strzał, kartka, kontuzja): kamera „z ręki” blisko zawodnika,
 //  • „staly”    — stałe fragmenty: rzut wolny nisko za wykonawcą, rożny wysoko od narożnika, karny za strzelcem.
 // Przejścia między ujęciami: mieszanie pozycji i celu z tłumieniem krytycznym (ω), a przy dużej zmianie — cięcie.
-import { BOISKO, zmianaBoiska } from "./stale";
+import { BOISKO, G, zmianaBoiska } from "./stale";
 import type { V3 } from "./pilka";
 
 export type RodzajUjecia = "tv" | "bramka" | "zblizenie" | "wolny" | "rozny" | "karny";
@@ -32,11 +33,15 @@ export function sprezyna(x: number, v: number, cel: number, omega: number, dt: n
 export class Rezyser {
   /** aktualne ujęcie (to, co widzi gracz) */ teraz: Ujecie = { rodzaj: "tv", poz: [0, 24, -HZ - 30], cel: [0, 0, 0], fov: 30 };
   private v = { poz: [0, 0, 0] as V3, cel: [0, 0, 0] as V3, fov: 0 };
+  /** filtr wstępny celu kamery głównej (pierwszy stopień kaskady) */ private f: Ujecie = { rodzaj: "tv", poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 };
+  private vf = { poz: [0, 0, 0] as V3, cel: [0, 0, 0] as V3, fov: 0 };
+  private byPop: number | null = null; private vyEst = 0; private vyOk = false;
+  /** pierwsza klatka sceny — cięcie od razu na ujęcie (bez dojazdu z położenia startowego) */ private pierwszy = true;
   private fx = 0; private wymusT = 0; private wymusR: RodzajUjecia | null = null; private ostR: RodzajUjecia = "tv";
   /** kamera główna stoi po stronie trybuny głównej (−z); `bok` = +1 odwraca (np. stadion z kamerą po drugiej stronie) */
   /** `mala` — kamera TV małego boiska z profilu dyscypliny (futsal / plaża, sesja 3: profilDyscypliny3d.kamera): wysokość i odległość od
    *  osi boiska [m], pionowy FOV [°] w środku i przy bramce — ten sam reżyser, inne liczby; brak = kamera 11 × 11 (FILMY_ANALIZA §1.1) */
-  constructor(readonly bok: 1 | -1 = -1, readonly mala?: { wys: number; odl: number; fovPoz: number; wysPrzyBramce: number; odlPrzyBramce: number; fovPrzyBramce: number }) { this.teraz = { rodzaj: "tv", poz: [0, 40, bok * (HZ + 95)], cel: [0, 0, 0], fov: 7.5 }; }
+  constructor(readonly bok: 1 | -1 = -1, readonly mala?: { wys: number; odl: number; fovPoz: number; wysPrzyBramce: number; odlPrzyBramce: number; fovPrzyBramce: number }) { this.teraz = { rodzaj: "tv", poz: [0, 40, bok * (HZ + 95)], cel: [0, 0, 0], fov: 7.5 }; this.f = { ...this.teraz, poz: [...this.teraz.poz], cel: [0, 0, 0] }; }
 
   /** proporcje kadru (szer./wys.) — scena ustawia przy każdej zmianie rozmiaru; poziomy kadr telefonu ≈ 2,18 */
   aspekt = 2.18;
@@ -63,9 +68,33 @@ export class Rezyser {
       return { rodzaj: "tv", poz: [cx, H, this.bok * D], cel: [cx, 0, -this.bok * 1.5 + kl(bz * 0.25, -3, 3)], fov };
     }
     // N2 @0:24: kamera bliżej i niżej, szerszy obiektyw (perspektywa pola karnego, daleka linia i trybuna w kadrze), nachylenie ok. 25°
-    const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H = 15.5 + 18.5 * b;
-    const polSzer = Math.tan((FOV_H * Math.PI) / 360) * Math.hypot(D, H); // połowa szerokości kadru na wysokości celu
-    const tx = bx + kl(s.vPilki[0] * 0.25, -4, 4); // lekkie wyprzedzenie; opóźnienie daje sprężyna (τ ≈ 0,35 s)
+    const H = 40 - 12 * b, D = HZ + 95 - 63 * b, FOV_H0 = 15.5 + 18.5 * b, camZ = this.bok * D;
+    // WYPRZEDZENIE ZGODNE Z LOTEM (piłka zawsze w kadrze): punkty toru piłki teraz i za τ s (rzut ukośny, do lądowania) — po ziemi
+    // τ = 0,5 s (środek odcinka = dawne wyprzedzenie 0,25·v), w locie do 1,1 s z wierzchołkiem lotu; kadr obejmuje wszystkie punkty
+    // z marginesem, a przy długim locie (przerzut, dośrodkowanie, wybicie) chwilowo się poszerza. Skoki celu przy kopnięciu wygładza
+    // filtr wstępny w krok() (kaskada sprężyn — bez nowych szarpnięć).
+    const [vx, vy0, vz] = s.vPilki, by = s.pilka[1];
+    const vy = vy0 !== 0 || !this.vyOk ? vy0 : this.vyEst; // stan bez pionowej prędkości (np. pomiar): prędkość pionowa z różnicy klatek
+    const wLocie = by > 0.45 || vy > 1.5;
+    const tl = wLocie ? (vy + Math.sqrt(Math.max(0, vy * vy + 2 * G * Math.max(0, by - 0.11)))) / G : Infinity; // czas do lądowania
+    const tor = (t: number): V3 => { const u = Math.min(t, tl); return [bx + vx * u, wLocie ? Math.max(0.11, by + vy * u - 0.5 * G * u * u) : by, bz + vz * u]; };
+    const tMax = wLocie ? Math.min(1.1, tl) : 0.5, pkt: V3[] = [s.pilka, tor(tMax * 0.5), tor(tMax)];
+    let xMin = bx, xMax = bx; for (const q of pkt) { xMin = Math.min(xMin, q[0]); xMax = Math.max(xMax, q[0]); }
+    // pion (nachylenie) obejmuje cały pozostały lot do T_PION s: wierzchołek i miejsce lądowania znane od kopnięcia, więc cel nachylenia
+    // ustala się raz na lot (bez rampy i opóźnienia filtru), a kurczy się płynnie, gdy piłka leci
+    if (wLocie) { const tk = Math.min(tl, T_PION); for (const u of [0.25, 0.5, 0.75, 1]) pkt.push(tor(tk * u)); if (vy > 0 && vy / G < tk) pkt.push(tor(vy / G)); }
+    const tx = bx + kl((xMin + xMax) / 2 - bx, -14, 14);
+    // chwilowo szerszy kadr przy długim lub wysokim locie (W2 / Gra B: realizator „odjeżdża” przy przerzucie i wybiciu)
+    const lot = wLocie ? gladko((Math.min(tl, 3) - 0.6) / 1.4) * gladko((by + (vy > 0 ? (vy * vy) / (2 * G) : 0) - 1.2) / 4) : 0;
+    const tanH0 = Math.tan((FOV_H0 * Math.PI) / 360), dist = Math.hypot(D, H);
+    let k = 1 + LOT * lot; // mnożnik tangensa połowy poziomego FOV
+    k = Math.max(k, ((xMax - xMin) / 2 + 5) / (tanH0 * dist * 0.82)); // punkty toru w 82% szerokości kadru
+    // pion: kąty depresji punktów z miejsca kamery (większy = niżej w kadrze); wszystkie w środkowych 76% wysokości kadru
+    const M = 0.76; let aMin = 9, aMax = -9; for (const q of pkt) { const a = Math.atan2(H - q[1], Math.abs(q[2] - camZ)); aMin = Math.min(aMin, a); aMax = Math.max(aMax, a); }
+    const pV = (kk: number) => Math.atan((kk * tanH0) / this.aspekt); // połowa pionowego FOV [rad] dla mnożnika kk
+    if (aMax - aMin > 2 * M * pV(k)) k = Math.max(k, (Math.tan((aMax - aMin) / (2 * M)) * this.aspekt) / tanH0);
+    k = Math.min(k, 1.45);
+    const FOV_H = (360 / Math.PI) * Math.atan(k * tanH0), polSzer = k * tanH0 * dist; // połowa szerokości kadru na wysokości celu
     // położenie linii bramkowej w kadrze (ułamek połowy szerokości od środka): w otwartej grze 0,5 (75% kadru); przy polu karnym
     // bramka po stronie przycisków → 0,24 (ok. 62% kadru), po stronie gałki → 0,4 (ok. 30% kadru). Prawa strona ekranu = +x·bok.
     const fP = 0.5 - 0.4 * b, fL = 0.5 - 0.08 * b; // zmierzone na zrzutach: strona przycisków — linia bramkowa ok. 62–68% kadru
@@ -74,8 +103,14 @@ export class Rezyser {
     this.fx = cx;
     // czysta panorama wzdłuż linii bocznej (kamera równoległa do linii, bez obrotu w poziomie — FILMY_ANALIZA §1.1 / W2);
     // cel przesunięty ku dalszej linii: u góry kadru widać daleką linię boczną z bandami; przy polu karnym — środek pola karnego
-    const cz = (1 - b) * (-this.bok * 6 + kl(bz * 0.25, -8, 8)) + b * (-this.bok * 4 + kl(bz * 0.3, -8, 8));
-    return { rodzaj: "tv", poz: [cx, H, this.bok * D], cel: [cx, 0, cz], fov: this.fovPion(FOV_H) };
+    const cz0 = (1 - b) * (-this.bok * 6 + kl(bz * 0.25, -8, 8)) + b * (-this.bok * 4 + kl(bz * 0.3, -8, 8));
+    // nachylenie: nominalne, przesunięte tylko tyle, ile trzeba, by punkty toru zmieściły się w pionie (piłka przy bliższej linii,
+    // wysoka piłka przy przerzucie / wybiciu)
+    const pv = pV(k) * M, a0 = Math.atan2(H, Math.abs(cz0 - camZ));
+    const aB = Math.atan2(H - by, Math.abs(bz - camZ)); // piłka teraz ma pierwszeństwo, gdy cały tor się nie mieści
+    const ac = aMax - aMin > 2 * pv ? kl((aMax + aMin) / 2, aB - pv, aB + pv) : kl(a0, aMax - pv, aMin + pv);
+    const cz = camZ - this.bok * (H / Math.tan(ac));
+    return { rodzaj: "tv", poz: [cx, H, camZ], cel: [cx, 0, cz], fov: this.fovPion(FOV_H) };
   }
 
   private wymuszone(r: RodzajUjecia, s: StanSceny): Ujecie {
@@ -103,14 +138,29 @@ export class Rezyser {
   /** Ujęcie zza bramki trzyma się jeszcze chwilę po wyjściu piłki ze strefy (bez „ping-ponga” między ujęciami). */
   krok(s: StanSceny, dt: number): Ujecie {
     if (this.wymusT > 0) { this.wymusT -= dt; if (this.wymusT <= 0) this.wymusR = null; }
-    const d = this.docelowe(s);
+    if (dt > 0) { this.vyOk = this.byPop !== null; if (this.byPop !== null) this.vyEst = (s.pilka[1] - this.byPop) / dt; this.byPop = s.pilka[1]; }
+    let d = this.docelowe(s);
     // każda zmiana ujęcia poza kamerą główną to cięcie (powrót z rogu/wolnego do kamery głównej ≈ 0,5 s — FILMY_ANALIZA §7.8),
     // bez przelotu kamery przez boisko
-    const ciecie = d.rodzaj !== this.ostR || dyst(d.poz, this.teraz.poz) > 45;
-    this.ostR = d.rodzaj;
-    if (ciecie) { this.teraz = { ...d, poz: [...d.poz], cel: [...d.cel] }; this.v = { poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 }; return this.teraz; }
+    // (kamera główna: tylko skok wzdłuż linii — dojazd do pola karnego zmienia odległość kamery płynnie, bez cięcia)
+    const ciecie = this.pierwszy || d.rodzaj !== this.ostR || (d.rodzaj === "tv" && !this.mala ? Math.abs(d.poz[0] - this.teraz.poz[0]) : dyst(d.poz, this.teraz.poz)) > 45;
+    this.ostR = d.rodzaj; this.pierwszy = false;
+    if (ciecie) { this.teraz = { ...d, poz: [...d.poz], cel: [...d.cel] }; this.v = { poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 };
+      this.f = { ...d, poz: [...d.poz], cel: [...d.cel] }; this.vf = { poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 }; return this.teraz; }
     const om = d.rodzaj === "tv" ? 1 / 0.35 : 2.0; // τ = 0,35 s dla panoramy kamery głównej (FILMY_ANALIZA §1.1)
     const t = this.teraz;
+    if (d.rodzaj === "tv" && !this.mala) { // filtr wstępny kamery głównej: skok celu (kopnięcie, start lotu) → płynne przyspieszenie
+      const f = this.f;
+      for (let i = 0; i < 3; i++) {
+        const o = i === 0 ? OM_F : OM_FZ;
+        [f.poz[i], this.vf.poz[i]] = sprezyna(f.poz[i], this.vf.poz[i], d.poz[i], o, dt);
+        [f.cel[i], this.vf.cel[i]] = sprezyna(f.cel[i], this.vf.cel[i], d.cel[i], o, dt);
+      }
+      [f.fov, this.vf.fov] = sprezyna(f.fov, this.vf.fov, d.fov, OM_FV, dt);
+      // drugi stopień dostaje cel filtru z jego prędkością (c/ω): opóźnienie na rampie mniejsze, cel wciąż ciągły (bez skoku)
+      const ff = (x: V3, v: V3): V3 => [x[0] + (FF / OM_F) * v[0], x[1] + (FF / OM_FZ) * v[1], x[2] + (FF / OM_FZ) * v[2]];
+      d = { rodzaj: "tv", poz: ff(f.poz, this.vf.poz), cel: ff(f.cel, this.vf.cel), fov: f.fov + (FF / OM_FV) * this.vf.fov };
+    } else { this.f = { ...d, poz: [...d.poz], cel: [...d.cel] }; this.vf = { poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 }; }
     for (let i = 0; i < 3; i++) {
       [t.poz[i], this.v.poz[i]] = sprezyna(t.poz[i], this.v.poz[i], d.poz[i], om, dt);
       [t.cel[i], this.v.cel[i]] = sprezyna(t.cel[i], this.v.cel[i], d.cel[i], om * 1.6, dt);
@@ -120,6 +170,9 @@ export class Rezyser {
     return t;
   }
 }
+// kamera główna (dobrane pomiarem faz: piłka w kadrze z marginesem, jerk kadru nie większy niż przed zmianą): horyzont toru w pionie [s],
+// ω filtra wstępnego [1/s] — panorama wzdłuż linii / nachylenie i odległość / zoom, poszerzenie kadru w długim locie, wyprzedzenie c filtru
+const T_PION = 3, OM_F = 4, OM_FZ = 2.3, OM_FV = 2.5, LOT = 0.22, FF = 0.3;
 const gladko = (u: number) => { const x = u < 0 ? 0 : u > 1 ? 1 : u; return x * x * (3 - 2 * x); };
 const dyst = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
