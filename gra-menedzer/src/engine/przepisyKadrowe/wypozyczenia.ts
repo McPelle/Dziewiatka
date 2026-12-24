@@ -5,7 +5,7 @@
 // • FIFA RSTP art. 10 (wersja od 1.07.2024; komunikat FIFA „FIFA to introduce new loan regulations”, noty objaśniające
 //   FIFA do przepisów o wypożyczeniach): w dowolnym momencie najwyżej 6 zawodników wypożyczonych DO klubu i 6 OD klubu
 //   (okres przejściowy 8 → 7 → 6), z jednym klubem najwyżej 3 w każdą stronę; z limitu wyłączeni zawodnicy do 21 lat
-//   i wychowankowie klubu (club-trained); umowa na piśmie; minimalny czas — do następnego okresu rejestracyjnego,
+//   będący wychowankami klubu (club-trained; warunek łączny wg ECA — zwolnionyZagr); umowa na piśmie; minimalny czas — do następnego okresu rejestracyjnego,
 //   maksymalny — 1 rok; podwypożyczenie (sub-loan) zakazane. Limity dotyczą wypożyczeń MIĘDZYNARODOWYCH,
 //   federacje miały je wprowadzić także krajowo.
 // • PZPN, Uchwała III/42 z 31.03.2025 (zmiana VIII/124, od 1.07.2025) — limity krajowe; odczytano tylko fragment
@@ -47,11 +47,16 @@ export const jestZagr = (wl: string) => wl.startsWith(ZAGR);
 const r100 = (n: number) => Math.round(n / 100) * 100;
 
 // ——— Limity FIFA z wypożyczeniami międzynarodowymi ———
-/** Wypożyczenia międzynarodowe DO klubu (zawodnicy z zagranicy), liczone do limitu FIFA (bez zwolnionych do 21 lat). */
+/** FIFA RSTP art. 10 (wyjątek od limitów 6/6 i 3): zawodnik do 21 lat, który jest wychowankiem klubu wypożyczającego
+ *  (club-trained: 3 pełne sezony / 36 mies. w klubie w wieku 15–21 — noty objaśniające FIFA). Warunek łączny wg ECA
+ *  „A snapshot to the new FIFA loan rules” — tak samo jak zwolnionyZLimitu117 (rynekTransferowy/przepisy.ts) dla ruchów
+ *  międzynarodowych. Wychowanek klubu zagranicznego: z.wychowanek = nazwa tego klubu. */
+export const zwolnionyZagr = (z: Pick<Zawodnik, "wiek" | "wychowanek">, klubZagr: string) => z.wiek <= 21 && !!z.wychowanek && z.wychowanek === klubZagr;
+/** Wypożyczenia międzynarodowe DO klubu (zawodnicy z zagranicy), liczone do limitu FIFA (bez zwolnionych — zwolnionyZagr). */
 export function zagrDoKlubu(s: StanGry, klubId: string, tylkoKlub?: string): number {
   const st = stanPKJesli(s); if (!st) return 0;
   return st.umowy.filter((u) => !u.koniec && u.zagr && u.pl === klubId && (!tylkoKlub || u.wl === tylkoKlub)
-    && (s.zawodnicy[u.z]?.wiek ?? 0) > 21).length;
+    && !(s.zawodnicy[u.z] && zwolnionyZagr(s.zawodnicy[u.z], u.wl.slice(ZAGR.length)))).length;
 }
 export interface LimitFIFA { doMnie: number; odeMnie: number; limit: number; zagr: number }
 /** Pełny licznik limitu (krajowe zawodowe + międzynarodowe). */
@@ -66,11 +71,11 @@ export function licznikFIFA(s: StanGry, klubId = s.mojKlub): LimitFIFA {
   return { doMnie: doMnie + zagr, odeMnie, limit: limitFIFA(s.sezon), zagr };
 }
 /** Czy klub `klubId` (gracza albo AI — ten sam przepis) może przyjąć zawodnika z zagranicy na wypożyczenie (null = OK). */
-export function blokadaZagr(s: StanGry, z: Pick<Zawodnik, "wiek">, klubZagr: string, klubId = s.mojKlub): string | null {
+export function blokadaZagr(s: StanGry, z: Pick<Zawodnik, "wiek" | "wychowanek">, klubZagr: string, klubId = s.mojKlub): string | null {
   if (z.wiek < 18) return "Zawodnik niepełnoletni — przepisy FIFA co do zasady nie pozwalają na taki ruch międzynarodowy.";
-  if (z.wiek <= 21) return null; // zwolniony z limitu
+  if (zwolnionyZagr(z, klubZagr)) return null; // wychowanek klubu wypożyczającego do 21 lat — poza limitem
   const l = licznikFIFA(s, klubId);
-  if (l.doMnie >= l.limit) return `Limit FIFA: masz już ${l.limit} wypożyczonych zawodników powyżej 21 lat (krajowo i z zagranicy).`;
+  if (l.doMnie >= l.limit) return `Limit FIFA: masz już ${l.limit} wypożyczonych zawodników liczonych do limitu (krajowo i z zagranicy; poza limitem tylko wychowankowie klubu wypożyczającego do 21 lat).`;
   if (zagrDoKlubu(s, klubId, `${ZAGR}${klubZagr}`) >= LIMIT_FIFA_JEDEN_KLUB) return `Limit FIFA: z jednym klubem najwyżej ${LIMIT_FIFA_JEDEN_KLUB} wypożyczenia w jedną stronę.`;
   return null;
 }

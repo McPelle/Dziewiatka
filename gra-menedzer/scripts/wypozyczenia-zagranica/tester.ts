@@ -1,6 +1,6 @@
 // Wypożyczenia Z ZAGRANICY (FIFA RSTP art. 10) — kluby AI Ekstraklasy i I ligi biorą zawodników z klubów zagranicznych
 // tym samym kodem co klub gracza (przepisyKadrowe/wypozyczenia: kandydat, warunki, limity, wykonanie, powrót, wykup).
-// Sprawdza: AI bierze wypożyczenia w sezonie (tylko w oknie), przestrzega limitów FIFA (6 powyżej 21 lat, 3 z jednym klubem)
+// Sprawdza: AI bierze wypożyczenia w sezonie (tylko w oknie), przestrzega limitów FIFA (6 i 3 z jednym klubem; poza limitem wychowankowie klubu wypożyczającego do 21 lat)
 // i kadry, zawodnik nie odchodzi w trakcie umowy (zakaz podwypożyczenia), po sezonie wraca za granicę albo zostaje wykupiony,
 // rejestr transferów i kronika widzą ruch, gracz może sam szukać wypożyczenia, kariera zawodnika = ten sam kod, determinizm.
 //   npx tsx scripts/wypozyczenia-zagranica/tester.ts
@@ -19,7 +19,7 @@ import { przepisyKadry } from "../../src/engine/kadryLimity";
 import { rng } from "../../src/engine/generatorWydarzen/los";
 import { stanPK, stanPKJesli, wypozyczeniZZagr, type UmowaWypozyczenia } from "../../src/engine/przepisyKadrowe/stan";
 import {
-  blokadaZagr, koniecWypozyczenZZagr, licznikFIFA, ofertyZagr, przyjmijOferteZagr, szukajWypozyczeniaZagr, wypozyczenieZZagrAI, zagrDoKlubu,
+  blokadaZagr, zwolnionyZagr, koniecWypozyczenZZagr, licznikFIFA, ofertyZagr, przyjmijOferteZagr, szukajWypozyczeniaZagr, wypozyczenieZZagrAI, zagrDoKlubu,
 } from "../../src/engine/przepisyKadrowe/wypozyczenia";
 import { limitFIFA, LIMIT_FIFA_JEDEN_KLUB } from "../../src/engine/rynekTransferowy/przepisy";
 import { dataGry, nrDnia } from "../../src/engine/extranet";
@@ -74,7 +74,7 @@ ok(ai >= 4, `kluby AI biorą zawodników z zagranicy na wypożyczenie w sezonie 
 ok(nowe.every((x) => x.poziom <= 2), "tylko kluby Ekstraklasy i I ligi");
 ok(nowe.every((x) => x.okno), "każde wypożyczenie zarejestrowane w oknie transferowym szczebla klubu");
 ok(nowe.every((x) => x.wiek >= 18), "tylko pełnoletni (RSTP art. 19 — ruch międzynarodowy)");
-ok(nowe.every((x) => x.fifa <= limitFIFA(s.sezon) && x.zJednego <= LIMIT_FIFA_JEDEN_KLUB), `limit FIFA: najwyżej ${limitFIFA(s.sezon)} wypożyczonych z zagranicy powyżej 21 lat, z jednym klubem najwyżej ${LIMIT_FIFA_JEDEN_KLUB}`);
+ok(nowe.every((x) => x.fifa <= limitFIFA(s.sezon) && x.zJednego <= LIMIT_FIFA_JEDEN_KLUB), `limit FIFA: najwyżej ${limitFIFA(s.sezon)} wypożyczonych z zagranicy liczonych do limitu, z jednym klubem najwyżej ${LIMIT_FIFA_JEDEN_KLUB}`);
 ok(nowe.every((x) => x.kadra <= x.limitKadry), "limit kadry szczebla (kadryLimity) po przyjęciu zachowany");
 ok(odeszlyWTrakcie === 0, `w trakcie umowy zawodnik nie odchodzi z klubu wypożyczającego — bez sprzedaży i podwypożyczenia (${odeszlyWTrakcie})`);
 const wpisy = wpisyTransferow(s).filter((w) => w.s === s.sezon && w.t === "wypozyczenie" && nowe.some((x) => x.u.z === w.z));
@@ -109,7 +109,7 @@ ok(czasy.every((d) => d > 0 && d <= 366), "czas trwania umowy najwyżej 1 rok (R
 ok(s.sezon === sezonPrzed + 1 && !stanPK(s).umowy.some((u) => u.zagr && !u.koniec && u.sezon < s.sezon), "w nowym sezonie żadna umowa z poprzedniego nie jest aktywna");
 ok(!!ug && !!ug.koniec && !s.zawodnicy[ug.z], "zawodnik wypożyczony przez gracza też wraca za granicę (gracz nie wykupił)");
 
-// ——— 3. Limity FIFA wymuszone: klub na limicie bierze tylko zwolnionych (do 21 lat) ———
+// ——— 3. Limity FIFA wymuszone: klub na limicie bierze tylko zwolnionych (do 21 lat i wychowanek klubu wypożyczającego) ———
 console.log("\n3. Limit FIFA wymuszony (każdy klub Ekstraklasy i I ligi ma już 6 wypożyczonych z zagranicy powyżej 21 lat)");
 {
   const t = karieraMenedzera(77);
@@ -122,9 +122,11 @@ console.log("\n3. Limit FIFA wymuszony (każdy klub Ekstraklasy i I ligi ma już
   const przed = new Set(Object.keys(t.zawodnicy));
   const wzieci = [];
   for (let i = 0; i < 400; i++) { const z = wypozyczenieZZagrAI(t, rng(`limit|${i}`)); if (z) wzieci.push(z); }
-  ok(wzieci.every((z) => z.wiek <= 21), `na limicie FIFA klub AI bierze tylko zawodników do 21 lat (zwolnieni): przyjętych ${wzieci.length}, starszych ${wzieci.filter((z) => z.wiek > 21).length}`);
+  const zwol = (z: { id: string; wiek: number; wychowanek?: string }) => { const u = st.umowy.find((x) => x.z === z.id && x.zagr); return !!u && zwolnionyZagr(z, u.wl.slice(5)); };
+  ok(wzieci.every(zwol), `na limicie FIFA klub AI bierze tylko zwolnionych (do 21 lat i wychowanek klubu wypożyczającego, RSTP art. 10): przyjętych ${wzieci.length}, niezwolnionych ${wzieci.filter((z) => !zwol(z)).length}`);
   const k1 = Object.values(t.kluby).find((x) => x.poziom === 1)!;
-  ok(!!blokadaZagr(t, { wiek: 25 }, "Inny", k1.id) && !blokadaZagr(t, { wiek: 20 }, "Inny", k1.id) && !!blokadaZagr(t, { wiek: 17 }, "Inny", k1.id), "blokadaZagr dla klubu AI: 25-latek zablokowany limitem, 20-latek zwolniony, 17-latek — niepełnoletni");
+  ok(!!blokadaZagr(t, { wiek: 25, wychowanek: "Inny" }, "Inny", k1.id) && !!blokadaZagr(t, { wiek: 20 }, "Inny", k1.id) && !blokadaZagr(t, { wiek: 20, wychowanek: "Inny" }, "Inny", k1.id) && !!blokadaZagr(t, { wiek: 17, wychowanek: "Inny" }, "Inny", k1.id),
+    "blokadaZagr dla klubu AI: 25-letni wychowanek i 20-latek spoza akademii — limit; 20-letni wychowanek klubu wypożyczającego — zwolniony; 17-latek — niepełnoletni");
   ok(licznikFIFA(t, k1.id).zagr === limitFIFA(t.sezon), "licznikFIFA liczy wypożyczenia międzynarodowe dowolnego klubu (nie tylko gracza)");
   const duchy = Object.keys(t.zawodnicy).filter((id) => !przed.has(id) && !t.zawodnicy[id].klubId);
   ok(duchy.length === 0, `odrzuceni kandydaci nie zostają w świecie gry (${duchy.length})`);
