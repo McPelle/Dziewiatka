@@ -20,6 +20,7 @@ import { swiatDnia } from "./rejestrSwiata";
 import { obsadaFP, sedziowieFP } from "./sedziowie";
 import { uprawnionyOd } from "./okna";
 import { meczLigowyKlubuWDniu } from "../kalendarz";
+import { naKadrze } from "../generatorReprezentacji/powolaniaApi";
 import { profilAgenta } from "../generatorRynku/agenci";
 import { KOLEJEK_W_ROKU, rozliczenieAgenta } from "../generatorRynku/agenciFifa";
 import { glowna, glownaDnia } from "./glowna";
@@ -214,6 +215,8 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (!up.moze || g.z.uraz || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; }
           { const ob = graWOkresiePrzygotowawczym(s, g.z, g.o, L.terminy[k]); if (!ob.moze) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "⛺", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna}: ${ob.powod}.`, 1); return false; } } // 2.1.19 (P144)
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
+          // 2.1.20: powołanie do reprezentacji 11 × 11 w dniu meczu (wspólne API klubów: generatorReprezentacji.naKadrze) — mecz hali opuszcza
+          if (naKadrze(s, g.z.id, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji Polski.`, 1); return false; }
           if (naZgrupowaniu(g.o, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji w oknie FIFA.`, 1); return false; } // 2.1.20: FIFA Futsal IMC 2025–2028
           // 2.1.20 (VII/104 — łączenie dyscyplin): mecz ligowy 11 × 11 tego samego dnia ma pierwszeństwo — klub gracza z planu tygodnia,
           // pozostali (kluby AI) z kalendarza ich szczebla (kalendarz.meczLigowyKlubuWDniu); wcześniej kolizja tylko u zawodników klubu gracza

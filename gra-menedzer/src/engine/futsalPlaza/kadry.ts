@@ -7,6 +7,7 @@ import { odm } from "../losuj";
 import { tekstFP } from "./rozmowy";
 import { KADRY_FP } from "./rozgrywki";
 import type { Dyscyplina, OsobaFP } from "./typy";
+import { kwalifikujeSieDoPolski } from "../generatorReprezentacji/powolaniaApi";
 
 /** 2.1.20: FIFA Futsal International Match Calendar 2025–2028 (FIFA, wersja ostateczna 28.08.2025) — okna reprezentacji A:
  *  Type I — zwolnienie zawodników od poniedziałku rano do środy wieczorem następnego tygodnia, najwyżej 4 mecze; Type II — od niedzieli
@@ -40,7 +41,8 @@ const PROGI: Record<string, { min: number; poziomMax: number; wiekMax?: number; 
 export function progKadry(s: StanGry, z: Zawodnik, o: OsobaFP, kod: string): boolean {
   const pr = PROGI[kod]; if (!pr) return false; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc); if (!u || z.uraz) return false;
   const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
-  return poziom <= pr.poziomMax && !(pr.wiekMax && z.wiek > pr.wiekMax) && !(pr.wiekMin && z.wiek < pr.wiekMin) && o.rating[pr.dysc] >= pr.min;
+  // 2.1.20: prawo gry dla Polski — wspólna reguła powołań 11 × 11 (generatorReprezentacji/powolaniaApi.kwalifikujeSieDoPolski)
+  return kwalifikujeSieDoPolski(z) && poziom <= pr.poziomMax && !(pr.wiekMax && z.wiek > pr.wiekMax) && !(pr.wiekMin && z.wiek < pr.wiekMin) && o.rating[pr.dysc] >= pr.min;
 }
 export const nazwaKadry = (kod: string) => [...KADRY_FP.futsal, ...KADRY_FP.plaza].find((k) => k.kod === kod)?.nazwa ?? kod;
 
@@ -51,11 +53,8 @@ export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
     const okna: [number, number][] = kod === "fA" ? fifa.map((w) => [Number(w.od.slice(5, 7)), Number(w.od.slice(8, 10))]) : okna0;
     const ok = okna.findIndex(([mm, d]) => terminDzis(o, dt, mm, d, kod)); if (ok < 0) continue;
     const okno = kod === "fA" ? fifa[ok] : undefined;
-    const pr = PROGI[kod]; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc);
-    if (!u) continue;
-    const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
-    if (poziom > pr.poziomMax || (pr.wiekMax && z.wiek > pr.wiekMax) || (pr.wiekMin && z.wiek < pr.wiekMin)) continue;
-    if (o.rating[pr.dysc] < pr.min || z.uraz) continue;
+    const pr = PROGI[kod];
+    if (!progKadry(s, z, o, kod)) continue; // ten sam próg co turnieje reprezentacji (+ prawo gry dla Polski)
     const r = losFP(s, "kadraFP", z.id, kod, dzienB(s));
     if (!r.szansa(0.55 + (o.rating[pr.dysc] - pr.min) / 40)) continue;
     const rywal = r.wybierz(RYWALE); const kadra = nazwaKadry(kod);

@@ -1055,3 +1055,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Wyniki lig hali u osób z klubów AI mogą się zmienić (osoba opuszcza mecz w dniu meczu 11 × 11) — losowania bez zmian (losFP z ziarna).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kadry hali i plaży wspólnym kodem powołań 11 × 11: prawo gry dla Polski, zgrupowanie 11 × 11 blokuje mecz hali (2.1.20, KONTROLA 138)
+- **Zrobione:** progKadry + kwalifikujeSieDoPolski; kadryFPDnia woła progKadry (te same warunki, bez dubla); naKadrze w filtrze meczu hali. Test w sekcji 100; 66–69 ✓.
+- **Źródło:** wspólne API powołań (generatorReprezentacji/powolaniaApi: zał. 1 RSTP FIFA — obowiązek zwolnienia).
+- **Model gry:** —
+- **Ryzyka:** Wcześniej kadry hali mogły powołać obcokrajowca — teraz nie.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

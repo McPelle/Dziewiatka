@@ -4323,6 +4323,13 @@ async function sekcja100HalaSesja3() {
       ok(graWDni.length === 1 && ["5", "6"].includes(String((new Date(graWDni[0]).getDay() + 6) % 7)) && o26.length === 4 && o26[0].od === "2026-04-06" && o26[3].typ === "II" && o30.length === 5 && KD.naZgrupowaniu(os, "2026-10-17") && !KD.naZgrupowaniu(os, "2026-10-22")
         && /meczLigowyKlubuWDniu\(s, g\.z\.klubId/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /naZgrupowaniu\(g\.o/.test(czytaj("src/engine/futsalPlaza/dzien.ts")),
         `kalendarz hali: klub AI gra mecz ligowy w ${graWDni[0]} (sobota/niedziela tygodnia kolejki) — zawodnik łączący opuszcza mecz hali tego dnia; okna FIFA futsalu 2026: ${o26.map((w) => w.od.slice(5)).join(", ")}; po 2028 — jak 2027 (MODEL); zgrupowanie blokuje mecz klubowy`); }
+    // 2.1.20 (kadry FP wspólnym kodem 11 × 11): prawo gry dla Polski (kwalifikujeSieDoPolski) w progu powołań hali i plaży; powołanie 11 × 11 (naKadrze) blokuje mecz hali
+    { const KD = await import("../../src/engine/futsalPlaza/kadry"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.wiek >= 22 && x.wiek <= 30 && (!x.kraj || x.kraj === "Polska")); const o: any = FS.osobaFP(s, z.id);
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); o.udzial.futsal = { dysc: "futsal", druzyna: E.druzyny[0].nazwa, ligaKey: E.key }; o.rating.futsal = 90; z.uraz = null;
+      const pl = KD.progKadry(s, z, o, "fA"); z.kraj = "Brazylia"; const br = KD.progKadry(s, z, o, "fA");
+      ok(pl && !br && /naKadrze\(s, g\.z\.id, L\.terminy\[k\]\)/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /progKadry\(s, z, o, kod\)/.test(czytaj("src/engine/futsalPlaza/kadry.ts")),
+        "kadry hali i plaży: powołanie tylko z prawem gry dla Polski (wspólna reguła 11 × 11), zgrupowanie reprezentacji 11 × 11 blokuje mecz hali (naKadrze)"); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
