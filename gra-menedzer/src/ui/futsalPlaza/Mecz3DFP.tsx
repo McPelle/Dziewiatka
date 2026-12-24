@@ -8,7 +8,8 @@ import { Pressable, Text, View } from "react-native";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import { MeczGrany3D } from "../leniwe/trojwymiar";
 import type { StanGry } from "../../engine/types";
-import { scenaMeczuFP } from "./scenaMeczuFP";
+import { aiSedziowMeczuFP, scenaMeczuFP } from "./scenaMeczuFP";
+import { frekwencjaMeczu } from "../../engine/futsalPlaza/frekwencja";
 export { scenaMeczuFP };
 import type { Obiekt } from "./obiekt3dBudowa";
 import type { StadionFP } from "./stadionFP";
@@ -75,8 +76,12 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
   const stanPowt = useMemo(() => new StanPowtorkiFP(), []); const [powt, setPowt] = useState(false); const [gotowa, setGotowa] = useState(false);
   useEffect(() => { const od = stanPowt.sluchaj((trwa) => setPowt(trwa)); return () => { od(); stanPowt.odepnij(); }; }, [stanPowt]);
   const sc = useMemo(() => {
-    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, mecz.obiekt, mecz.nazwy);
-    const widzow = Math.round(mecz.obiekt.pojemnosc * 0.6); // MODEL: zapełnienie trybun w relacji 3D (frekwencja ligi hali nie jest liczona per mecz)
+    // 2.1.26: widzowie z frekwencji meczu silnika hali (engine/futsalPlaza/frekwencja — ta sama liczba co bilety w budżecie, H35):
+    // tłum na trybunach (zapełnienie obiektu 3D), spiker (frekwencja), dźwięk trybun i komentarz — jedna liczba; brak → 60% (MODEL)
+    const fr = (() => { try { return frekwencjaMeczu(s, mecz.L, mecz.kol, mecz.m.a, mecz.m.b); } catch { return null; } })();
+    const zapelnienie = fr && fr.pojemnosc > 0 ? Math.min(1, fr.widzowie / fr.pojemnosc) : 0.6;
+    const widzow = Math.round(mecz.obiekt.pojemnosc * zapelnienie);
+    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, { ...mecz.obiekt, zapelnienie }, mecz.nazwy);
     // 2.1.23: spiker zawodów — wspólny moduł spikera 11 × 11 (engine/spiker/meczFP + ui/spiker: głos z nagłośnieniem w pogłosie obiektu, napisy)
     const zr = b.hala.zrodlo; const kadry = zr.lawka ? ([0, 1] as const).map((j) => ({ piatka: zr.sklady[j], lawka: zr.lawka![j] })) as [{ piatka: string[]; lawka: string[] }, { piatka: string[]; lawka: string[] }] : undefined;
     const spiker = spikerScenyFP(s, { L: mecz.L, kol: mecz.kol, m: mecz.m, nazwy: mecz.nazwy, obiekt: mecz.obiekt.nazwa, widzow, kadry }, { wolno: () => aktywna.current });
@@ -100,7 +105,8 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
       return w; };
     const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) ?? herbSekcji(s, mecz.nazwy[sd]),
       naszywki: (() => { try { return naszywkiProjektu(naszywkiFP(s, mecz.L, mecz.nazwy[sd])); } catch { return undefined; } })() });
-    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker, tr, komentarz, widzow };
+    // 2.1.26: zespół sędziowski z modułu AI sędziów hali (aiSedziowMeczuFP — obsada meczu); scena S4 czyta pole `aiSedziow` po dopisaniu haka
+    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta }, aiSedziow: aiSedziowMeczuFP(s, mecz.L, mecz.kol, mecz.m) }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker, tr, komentarz, widzow };
   }, [s, mecz, tv]);
   useEffect(() => { aktywna.current = true; sc.spiker.start(); return () => { aktywna.current = false; sc.spiker.stop(); }; }, [sc]);
   useEffect(() => sluchajZdarzen3D((z) => { if (z.typ === "gol") setWersjaTv((x) => x + 1); }), []); // belka: wynik odsłonięty golem w 3D (TransmisjaFP.gol)
