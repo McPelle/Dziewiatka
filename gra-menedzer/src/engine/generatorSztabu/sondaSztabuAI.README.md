@@ -461,3 +461,22 @@ br trener bramkarzy, fz fizjoterapeuta, kd trener przygotowania, an analityk, sk
 | s8 | 0.0 | 0.0 | 7.3 | 2.7 | 4.5 | 0.0 | 0.0 |
 | s9 | 0.0 | 0.0 | 6.2 | 5.5 | 2.7 | 0.0 | 0.0 |
 | s10 | 0.0 | 0.0 | 6.2 | 6.9 | 0.0 | 0.0 | 0.0 |
+
+## P1 — pomiar końcowy na finansach S6 (7b9e29354) i znane odchylenie (2.1.23)
+
+Sonda 10 sezonów, ziarno 2026, jakość szczebla (średnia ról) s0 → s10:
+
+| szczebel | s0 | s10 | Δ | maks. \|Δ\| w trakcie |
+|---|---|---|---|---|
+| 1 | 3,63 | 3,70 | +0,07 | 0,11 |
+| 2 | 3,38 | 3,51 | +0,13 | 0,30 |
+| 3 | 2,99 | 3,16 | +0,18 | **0,33** |
+
+Wynik po 10 sezonach mieści się w celu ±0,3★ (decyzja koordynatora: liczy się wynik końcowy). K1 sondy pozostaje formalnie ✗.
+Próg testera bez zmian. **Znane odchylenie:** jednorazowe wahanie 0,33 na szczeblu 3 (zaakceptowane) oraz trener bramkarzy
+na szczeblu 4 (2,67 → 2,71, przejściowo maks. |Δ| 0,86). K7 ✓: pensje sztabu +0,6 / +21 / +33% przy kasie klubów +69 / +161 / +154%.
+
+### Do 2.1.24
+- K4: pensja etatu szczebli 2–4 +18–23% (próg +15%), pensja/stawka maks. 1,22.
+- K5: specjaliści ponad sufit na szczeblach 5–7 (ostatni sezon do 15% etatów, przeżywalność 50%).
+- Trener bramkarzy na szczeblu 4: przejściowe odchylenie do 0,86★.
