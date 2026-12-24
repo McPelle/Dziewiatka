@@ -130,7 +130,7 @@ Ocena wg kodu na claude/sesja4-mecz. ✅ gotowe, 🟡 częściowo, ⬜ brak. Nat
 - ✅ (b) „Śledź zawodnika” w trakcie meczu od razu steruje; menedżer bez śledzenia — po pierwszym ruchu najbliższy przy piłce (3624f8a43).
 - ✅ (c) kariera zawodnika: ZMIANA nie przełącza na kolegę (3624f8a43).
 - ✅ (d) napisy przy oprawie rozgrywek (decyzja koordynatora): AUT, ROŻNY, WOLNY, OD BRAMKI ze sceny przez kolejkę plansz sesji 7 (wygląd oprawy, bez nakładania); PRZERWA, KONIEC, POWTÓRKA, SPALONY, KARNY daje oprawa sesji 7.
-- ✅ (e) „Powtórka gola” i „Skróty” w nowej scenie: powtórka gola z 3–4 ujęć z planszą (af5c58cff), przyciski w meczu / analizie / po meczu odtwarzają akcję w MeczGrany3D (gotowy tryb powtorkaAkcji, jak PowtorkaSkrotu3D).
+- 🟡 (e) „Powtórka gola” i „Skróty” w nowej scenie — agent B w toku.
 
 ### Audyt koordynatora 2.1.24 — regresje nowej sceny wobec starej
 - ✅ Opaska kapitana w barwach klubu / wg rozgrywek (strojMeczu, jak stara scena) i przejęcie po zmianie / czerwonej / urazie (268a176c0).
