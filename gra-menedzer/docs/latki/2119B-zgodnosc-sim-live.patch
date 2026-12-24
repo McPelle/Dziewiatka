@@ -1,7 +1,7 @@
 From 79498153a047a9029a4335a70142a3f2a8680950 Mon Sep 17 00:00:00 2001
 From: McPelle <McPelle@users.noreply.github.com>
 Date: Wed, 23 Dec 2026 19:34:32 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?G6-77=20(i):=20plan=20zmian=20asystenta=20A?=
+Subject: [PATCH 1/5] =?UTF-8?q?G6-77=20(i):=20plan=20zmian=20asystenta=20A?=
  =?UTF-8?q?UTO=20tak=C5=BCe=20w=20karierze=20zawodnika=20=E2=80=94=20symul?=
  =?UTF-8?q?acja=20i=20na=20=C5=BCywo=20(cofni=C4=99cie=20ga=C5=82=C4=99zi?=
  =?UTF-8?q?=20z=20732b395d5)?=
@@ -88,7 +88,7 @@ index e2d7e9e8d..4a1bd022e 100644
 From 39e49c022adfe61f38744bf770891705c30d02c4 Mon Sep 17 00:00:00 2001
 From: McPelle <McPelle@users.noreply.github.com>
 Date: Thu, 24 Dec 2026 01:54:33 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?2.1.19=20B:=20zgodno=C5=9B=C4=87=20sim/live?=
+Subject: [PATCH 2/5] =?UTF-8?q?2.1.19=20B:=20zgodno=C5=9B=C4=87=20sim/live?=
  =?UTF-8?q?=20po=20scaleniu=20S3+S6=20=E2=80=94=20kosa=20(18,=20latka19),?=
  =?UTF-8?q?=20protok=C3=B3=C5=82=20(240),=20krok=20w=20krok=20(249)?=
 MIME-Version: 1.0
@@ -238,7 +238,7 @@ index 4a1bd022e..4d5d904f8 100644
 From edc17f91aff523a16fa695885fa667f59322bafd Mon Sep 17 00:00:00 2001
 From: McPelle <McPelle@users.noreply.github.com>
 Date: Thu, 24 Dec 2026 02:33:00 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?2.1.19=20B:=20tester=20=E2=80=94=20oczekiwa?=
+Subject: [PATCH 3/5] =?UTF-8?q?2.1.19=20B:=20tester=20=E2=80=94=20oczekiwa?=
  =?UTF-8?q?nia=2092=20(P36=20gra=20na=20czas)=20i=20183=20(kontrtaktyka)?=
  =?UTF-8?q?=20po=20prowadziGracz?=
 MIME-Version: 1.0
@@ -276,6 +276,105 @@ index 20ed5a4c0..acd651849 100644
    ok(!/\(o\.formacja \|\| o\.nastawienie\) && Math\.random/.test(czytaj("src/engine/meczNaZywo.ts")), "dawna losowa reakcja na formację zastąpiona kontrtaktyką (nastawienie — bez zmian)");
    const z = klonS6(swiatZ6());
    ok(r6(K6.kontraNaUstawienie(m, b, "3-4-3", "4-4-2", 0, false, "x")) === r6(K6.kontraNaUstawienie(z, b, "3-4-3", "4-4-2", 0, false, "x")) && r6(K6.opoznienieReakcji(m, b, false, "x")) === r6(K6.opoznienieReakcji(z, b, false, "x")), "ta sama odpowiedź i minuta w świecie menedżera i zawodnika");
+-- 
+2.43.0
+
+
+From e718f08c48286bca738d394c1652f42bf1cf0edb Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 21:48:33 +0000
+Subject: [PATCH 4/5] =?UTF-8?q?#76=20rotacja:=20przy=20mocno=20zm=C4=99czo?=
+ =?UTF-8?q?nym=20zawodniku=20(kondycja=20<=2065)=20asystent=20zgadza=20si?=
+ =?UTF-8?q?=C4=99=20na=20s=C5=82abszego=20zmiennika=20(=E2=89=A5=2040%=20o?=
+ =?UTF-8?q?ceny=20zamiast=2055%)=20=E2=80=94=20MODEL?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Pusty plan zmian w trybie rotacji przy równo zmęczonej kadrze (asystent-auto: XI 58,2%, niższa liga). Test w sekcji 187
+(Ekstraklasa: plan 4 zmiany — test nie odróżnia od stanu przed, bo ławka mocna; przypadek niższej ligi w testerze asystenta).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GSN321RRZoSTXkWzv8
+(cherry picked from commit 7430d2d7c444e030bb45a4e55996fe095e8b2186)
+---
+ gra-menedzer/scripts/parytet-trybow/tester.ts     | 5 +++++
+ gra-menedzer/src/engine/generatorTaktyki/index.ts | 5 ++++-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
+index acd651849..1fc323f3b 100644
+--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
+@@ -5658,6 +5658,11 @@ async function sekcja187AutoAZ() {
+       const zl = m.zmianyLog.filter((z) => z.klubId === lv.mojKlub).map((z) => [z.schodzi, z.wchodzi] as [string, string]);
+       console.log(`   zmęczony skład: plan ${plan.length} zmian; wykonane — symulacja ${zgodne(zs, plan)}, mecz na żywo ${zgodne(zl, plan)}`);
+       ok(plan.length >= 2 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1, "zmęczony skład: AUTO planuje zmiany i wykonuje je tak samo w meczu symulowanym i granym"); }
++    // rotacja przy RÓWNO zmęczonej kadrze (cała kadra 58%): asystent oszczędza najbardziej zmęczonych także słabszym zmiennikiem (MODEL)
++    { const pl = (tryb: string) => { const st = klonS6(baza); st.trenerLicencja = "PRO"; st.taktyka.auto = true; for (const id of st.kluby[st.mojKlub].zawodnicy) { const z = st.zawodnicy[id]; if (z) z.kondycja = 58; }
++        const ryw = l1.kluby.filter((k) => k !== st.mojKlub)[0]; GT.ustawDruzyneAZ(st, { rywalId: ryw, uSiebie: true, zastosuj: true, tryb } as never); return st.taktyka.asystent?.planZmian ?? []; };
++      const r = pl("rotacja"), a2 = pl("auto");
++      ok(r.length >= 1 && r.length >= a2.length, `rotacja przy równo zmęczonej kadrze (58%): plan ${r.length} zmian (auto ${a2.length}) — oszczędza najbardziej zmęczonych`); }
+     // kluby AI: ten sam rdzeń oceny co AUTO gracza (ocena tygodnia, przydział węgierski, młodzieżowiec, limit spoza UE) — tania ścieżka
+     { const W = await import("../../src/engine/generatorTaktyki/wybor"); const SZ = await import("../../src/engine/sezon");
+       const st = klonS6(baza); const kluby = st.ligi.flatMap((l) => l.kluby).filter((k) => k !== st.mojKlub);
+diff --git a/gra-menedzer/src/engine/generatorTaktyki/index.ts b/gra-menedzer/src/engine/generatorTaktyki/index.ts
+index 787ad2bac..cf73db5af 100644
+--- a/gra-menedzer/src/engine/generatorTaktyki/index.ts
++++ b/gra-menedzer/src/engine/generatorTaktyki/index.ts
+@@ -287,7 +287,10 @@ function zaplanujZmiany(s: StanGry, xi: MiejsceXI[], lawka: string[], oceny: Map
+     const musiMlody = wym > 0 && mlody(k.m.id) && aktM <= wym;
+     const best = wolni.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR" && (!musiMlody || mlody(id)))
+       .map((id) => ({ id, w: (oceny.get(id) ?? 0) * dopas(s.zawodnicy[id], k.m.slot) })).sort((a, b) => b.w - a.w || (a.id < b.id ? -1 : 1))[0];
+-    if (!best || best.w < (oceny.get(k.m.id) ?? 0) * 0.55) continue;
++    // rotacja (zgoda koordynatora 23.12): przy mocno zmęczonym zawodniku (kondycja < 65) asystent zgadza się na słabszego
++    // zmiennika (≥ 40% zamiast 55% oceny) — oszczędza siły nawet przy równo zmęczonej kadrze (MODEL)
++    const progJakosci = c.tryb === "rotacja" && (s.zawodnicy[k.m.id]?.kondycja ?? 100) < 65 ? 0.4 : 0.55;
++    if (!best || best.w < (oceny.get(k.m.id) ?? 0) * progJakosci) continue;
+     wolni.splice(wolni.indexOf(best.id), 1);
+     wybrane.push({ schodzi: k.m.id, wchodzi: best.id, powod: k.powod });
+     aktM += (mlody(best.id) ? 1 : 0) - (mlody(k.m.id) ? 1 : 0);
+-- 
+2.43.0
+
+
+From 32db7d4ac1128e28783213fdaad7cd34dbbb2c86 Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 05:08:02 +0000
+Subject: [PATCH 5/5] =?UTF-8?q?Asystent,=20tryb=20rotacji:=20rotuje=20tylk?=
+ =?UTF-8?q?o=20zawodnik=C3=B3w,=20kt=C3=B3rzy=20po=20meczu=20nie=20odzyska?=
+ =?UTF-8?q?li=20si=C5=82=20(kondycja=20<=2097)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Wcześniej ×0,86–0,92 za grę w ostatnim meczu i ×1,04 za niegranie przy kondycji 99–100 — świeży zawodnik siadał za równie
+świeżego i średnia kondycja XI rotacji spadała poniżej trybu auto. asystent-auto: rotacja świeższa lub równa 173/190 (91,1%)
+→ 187/190 (98,4%) razem z 7430d2d7c; role optymalne 366/366, tryby z ≥3 planami 187/190, 0 ✗. Parytet 187, 188: 0 ✗. MODEL.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GSN321RRZoSTXkWzv8
+---
+ gra-menedzer/src/engine/generatorTaktyki/tryby.ts | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/gra-menedzer/src/engine/generatorTaktyki/tryby.ts b/gra-menedzer/src/engine/generatorTaktyki/tryby.ts
+index 2afdf06c3..d3040e75b 100644
+--- a/gra-menedzer/src/engine/generatorTaktyki/tryby.ts
++++ b/gra-menedzer/src/engine/generatorTaktyki/tryby.ts
+@@ -72,8 +72,10 @@ export function ocenaWTrybie(s: StanGry, z: Zawodnik, baza: number, kt: Kontekst
+     case "rotacja": {
+       const swiez = Math.pow(Math.max(0.3, k / 100), 2.2);
+       o = baza * (0.45 + 0.55 * swiez / Math.pow(0.95, 2.2));
+-      if (grał) { o *= bliskoNast ? 0.86 : 0.92; }
+-      else { o *= 1.04; }
++      // sesja 6 (2.1.20): rotujemy tylko tych, którzy po meczu nie odzyskali sił (kondycja < 97) — w pełni wypoczęty po meczu nie
++      // musi siadać na ławce za równie świeżego (wcześniej ×0,86–0,92 za grę i ×1,04 za niegranie przy kondycji 99–100: średnia
++      // świeżość XI rotacji spadała poniżej trybu auto). MODEL.
++      if (grał && k < 97) { o *= bliskoNast ? 0.86 : 0.92; }
+       if (acw > 1.3) { o *= 0.85; powod = "obciążenia powyżej normy"; }
+       if (ryzykoUrazu > 1.35) { o *= 0.9; powod = powod ?? "podwyższone ryzyko urazu"; }
+       if (!grał && k >= 90) powod = powod ?? "świeży — dostaje szansę w rotacji";
 -- 
 2.43.0
 
