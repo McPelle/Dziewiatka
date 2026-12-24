@@ -39,9 +39,10 @@ export function poprawnyZapis(t: string | null | undefined): boolean {
   try { const s = JSON.parse(t) as { kluby?: unknown; ligi?: unknown; mojKlub?: unknown }; return !!s && !!s.kluby && !!s.ligi && s.mojKlub != null; } catch { return false; }
 }
 
-/** Zapis z potwierdzeniem: roboczy → główny → znacznik → sprzątnięcie roboczego. Rzuca, gdy magazyn odmówi. */
-export async function zapiszBezpiecznie(m: Magazyn, klucz: string, tekst: string): Promise<void> {
-  const zn: Znacznik = { dl: tekst.length, suma: sumaKontrolna(tekst), kiedy: Date.now() };
+/** Zapis z potwierdzeniem: roboczy → główny → znacznik → sprzątnięcie roboczego. Rzuca, gdy magazyn odmówi.
+ *  `suma` — gotowa suma kontrolna tego tekstu (autozapis w tle: policzona w workerze kompresji, ten sam FNV-1a). */
+export async function zapiszBezpiecznie(m: Magazyn, klucz: string, tekst: string, suma?: string): Promise<void> {
+  const zn: Znacznik = { dl: tekst.length, suma: suma ?? sumaKontrolna(tekst), kiedy: Date.now() };
   await m.wstaw(kRob(klucz), tekst);
   await m.wstaw(klucz, tekst);
   await m.wstaw(kZn(klucz), JSON.stringify(zn));

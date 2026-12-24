@@ -10,6 +10,7 @@
 // Bez react-native — testowalne w Node (scripts/stabilnosc).
 
 import { oznaczZakladke } from "./czarnaSkrzynka";
+import { zglosZmianeStanu } from "../zapisWKawalkach";
 
 const KLUCZ = "dz_wznow";
 const STABILNIE_MS = 15000; // tyle gry bez awarii = wznowienie udane (licznik prób zerowany)
@@ -47,6 +48,7 @@ let biezacy: Zapis | null = null, czekaT: ReturnType<typeof setTimeout> | null =
 const SPOKOJ_MS = 1500, MAX_CZEKANIA_MS = 8000;
 /** Zmiana stanu gry → autozapis po 1,5 s spokoju, ale najpóźniej 8 s od pierwszej niezapisanej zmiany. */
 export function planujAutozapis(zapis: Zapis) {
+  zglosZmianeStanu(); // stan gry się zmienił — trwający autozapis po kawałku (ui/zapisWKawalkach.ts) zaczyna od nowa
   biezacy = zapis;
   const t = Date.now(); if (!pierwszaZmiana) pierwszaZmiana = t;
   if (czekaT) clearTimeout(czekaT);
