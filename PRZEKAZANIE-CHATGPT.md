@@ -222,7 +222,17 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 - Zawiera: S2 (statystyki nowej kariery, zapis, szybki start, autozapis na Androidzie), S4 (urazy, kartki, karne, walkower, 1. Liga 18 kolejek jesienią), S6 (zmiany trenerów, asystent), S7 (unikalność osób), S3 (sędziowie, urazy i finanse hali i plaży).
 - Testy: tsc ✓; pełny parytet 2849 ✓ / 0 ✗ i latka19 61/61, latka167 54/54, asystent 0 błędów (rotacja 188/192) na 0d625287; po nich doszły tylko opis łatki i tekst w paczki.ts; na b6be4ebe: tsc ✓, bramka ×2 KOD 0, pelny.sh ZIELONY (krok „grafika” niedokończony w limicie 300 s).
 
-## 2.1.22 — skład końcowy (24.12, w testach wydania)
+## Łatka 2.1.22 — WYDANA (24.12 ok. 17:23 PL)
+- claude/zrodla-gry @ 7f92a2662, źródło 1be1f77f (claude/latka-next), gh-pages @ e7bcfa51d. Baza dla dalszych prac: claude/latka-next @ 7f92a2662.
+- Testy przed wydaniem: tsc, parytet (3 części; sekcje 92 i 187 powtórzone osobno), latka19, latka167, asystent, bramka ×2, pelny.sh zielone. Próba grafiki nie zmieściła się w limicie i była kończona osobno po wydaniu.
+- Doszło po f96bce25: e65a0ffc (puchar i liga jednego dnia, S4 035f30c68), 1be1f77f (tester, sekcja 92).
+
+### Kolejka 2.1.23 (stan 24.12 17:25 PL)
+- S2: 020a87a6d, 9cb3b6c5f, 894981817, 48ca8be40, 6fc84f4c1, ad2c9cae4; w toku start kariery nie wolniejszy niż w wydanej wersji, reguła 48 h, czerwona kartka w dzienniku meczów.
+- S3: ff5234637 (lokalnie). S4: a05e32172, 33e2d18b7, 0a030dce8, 232294eeb. S5: 2133611d5 (zielone) i 1e64c0822. S6: 5d9fc2469 (pełny parytet w toku). S7: 0c5212f0a.
+- Astra (ChatGPT), gałąź astra-praca @ 996cf531, baza 188738b4: NIE scalać gałęzi wprost, tylko plik po pliku trójstronnie (git merge-file). Mecz → S4, stadiony i muzyka → S7, reszta → S2. przemowy.ts zostaje nasze.
+
+## 2.1.22 — skład (notatka sprzed wydania)
 Gałąź claude/latka-next, commit f96bce25. Zawiera: S4 (3cc41fdc6, 837520f01, c484df2f5 — ostatni bramkarz nie odchodzi przy wycofaniu drużyny), S5 c5fa7a8f3, S2 0fdcd3a75,
 widok 360° (mniej pamięci, przełączanie „z zawodnikiem / bez” bez ponownego wczytywania), frekwencja liczona z aktualnej tabeli (ta sama w obu trybach).
 Znane, do 2.1.23: wolne pierwsze otwarcie widoku 360°; sekcja 261 (wygląd kołnierza zależny od zestawu klubów po przełomie sezonu).
