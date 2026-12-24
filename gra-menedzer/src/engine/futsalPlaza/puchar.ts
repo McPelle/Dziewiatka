@@ -7,6 +7,9 @@
 // → 1/4 (bez podziału) → 1/2 i finał w dwumeczach (punkty, bilans bramek, dogrywka 2×5, karne); finał 1 i 3 maja.
 // Puchar plażowy — formułę ustala co sezon Komisja ds. Futsalu i Piłki Plażowej PZPN (regulamin 2026, uchwała II/29 z 19.02.2026);
 // gra stosuje model (README): turniej 16 drużyn, 4 grupy, ćwierćfinały, półfinały, mecz o 3. miejsce i finał; punktacja z art. 8.
+// 2.1.23 (b) audyt: istnienie ✓ (II/29 art. 1 ust. 1 c „Pucharu Polski w Piłce Nożnej Plażowej Mężczyzn”, art. 2 ust. 3 pkt 4), faza grupowa
+// i kolejne fazy ✓ (art. 10 ust. 3), termin i Gdańsk ✓ (Pomorski ZPN, 22.07.2026 — rundyPlazy); uczestnicy — kluby zgłoszone do 18.05
+// (art. 5 ust. 2, 4 b; wpisowe 500 zł), więc 10 drużyn Ekstraklasy + 6 z 1 Ligi i 16 drużyn — MODEL (liczby drużyn źródła 2026 nie podają).
 // Osobny los (losFP „pucharFP”) — ligi i mecze ligowe (liga.ts) bez zmian.
 import type { StanGry, Zawodnik } from "../types";
 import { dataB, isoB, logB, osobaB, pelne, dzienB } from "../smaczkiB/stan";
@@ -75,15 +78,20 @@ export function rundyFutsalu(R: number): RundaPP[] {
   ];
 }
 /** Puchar plażowy (rok R): turniej 16 drużyn w lipcu (model gry — formułę co sezon ustala Komisja PZPN). */
+// 2.1.23 (b): termin i miejsce — Pomorski ZPN (pomorski-zpn.pl, „Ekstraklasa beach soccera w Gdańsku-Brzeźnie…”, 22.07.2026):
+//   „Puchar Polski mężczyzn, który zostanie rozegrany w Gdańsku w dniach 23-26 lipca” (czwartek–niedziela, tydzień po drugim
+//   turnieju Ekstraklasy: „W ubiegły weekend w Gdańsku rozegraliśmy drugi turniej Ekstraklasy”). Wcześniej: czwartek od 9.07, 5 dni.
+//   MODEL: kolejne lata — czwartek od 23.07 (zawsze pierwszy czwartek po drugim turnieju Ekstraklasy z rozgrywki.terminy, przed MP),
+//   podział na dni (3. kolejka grup i ćwierćfinał w sobotę, półfinały i finał w niedzielę — do 2 meczów dziennie, II/29 art. 10 ust. 7).
 export function rundyPlazy(R: number): RundaPP[] {
-  const czw = (plus: number) => dzienTyg(R, 7, 9, 4, plus);
+  const czw = (plus: number) => dzienTyg(R, 7, 23, 4, plus);
   return [
     { kod: "g1", nazwa: "faza grupowa — 1. kolejka", daty: [czw(0)], losowanie: "grupy", wchodza: [1, 2] },
     { kod: "g2", nazwa: "faza grupowa — 2. kolejka", daty: [czw(1)], losowanie: "grupy" },
     { kod: "g3", nazwa: "faza grupowa — 3. kolejka", daty: [czw(2)], losowanie: "grupy" },
-    { kod: "qf", nazwa: "ćwierćfinał", daty: [czw(3)], losowanie: "drabinka" },
-    { kod: "sf", nazwa: "półfinał", daty: [czw(4)], losowanie: "drabinka" },
-    { kod: "f", nazwa: "finał i mecz o 3. miejsce", daty: [czw(4)], losowanie: "drabinka" },
+    { kod: "qf", nazwa: "ćwierćfinał", daty: [czw(2)], losowanie: "drabinka" },
+    { kod: "sf", nazwa: "półfinał", daty: [czw(3)], losowanie: "drabinka" },
+    { kod: "f", nazwa: "finał i mecz o 3. miejsce", daty: [czw(3)], losowanie: "drabinka" },
   ];
 }
 
