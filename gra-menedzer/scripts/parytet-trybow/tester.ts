@@ -4188,6 +4188,9 @@ async function sekcja2120Osoby4k() {
       "G5.16: zęby i język 4K (MakeHuman CC0) w ustach — kość słoniowa z wiekiem z DNA, wnętrze ust zamiast płaskiej plamy; tylko LOD0");
     ok(/#include <normal_fragment_maps>\n  if \(uOczy3d > 0\.5 && uZSkora\.x > 0\.5\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /pory \(~1 mm\) i ziarno skóry/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /n\.normalNode = FnL/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "skóra 4K w zbliżeniu: pory i ziarno skóry (zaburzenie normalnej, wygaszone poniżej piksela) — WebGL i WebGPU");
+    ok(/etyk="Nabór prowadzę sam"[^\n]*na=\{\(v\) => ustaw\(\{ naborDyrektor: !v \}\)\}/.test(czytaj("src/ui/akademia/Widoki.tsx")) && /zmiana\.naborDyrektor != null/.test(czytaj("src/engine/akademia/index.ts"))
+      && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = !s\.kadrySam/.test(czytaj("src/ui/Sztab.tsx")) && /!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")),
+      "przełączniki gracza: „Prowadzę sztab sam” (kadrySam) w Sztabie i „Nabór prowadzę sam” (naborDyrektor) w Akademii — bez nich dyrektorzy");
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),

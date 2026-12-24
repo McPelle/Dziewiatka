@@ -72,6 +72,17 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               ))}
             </View>
             <TytulSekcji wKarcie tytul="Specjaliści" licznik={ROLE_SZTABU.length} />
+            {/* 2.1.20 [sztab]: kto przedłuża umowy i obsadza wakaty — gracz albo dyrektor sportowy (sztab.ts, generatorSztabu/nowySezon.ts) */}
+            <Pressable accessibilityRole="switch" accessibilityState={{ checked: !!s.kadrySam }} onPress={() => { s.kadrySam = !s.kadrySam; odswiez(); }}
+              style={[st.wiersz, { gap: 10, paddingVertical: 8, marginBottom: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]}>Prowadzę sztab sam</Text>
+                <Text style={[st.maly, { fontSize: 12 }]}>{s.kadrySam ? "przedłużenia i wakaty są po Twojej stronie — wygasła umowa oznacza odejście" : "wyłączone: dyrektor sportowy przedłuża umowy albo znajduje następców i obsadza wakaty na przełomie sezonu"}</Text>
+              </View>
+              <View style={{ width: 46, height: 26, borderRadius: 13, backgroundColor: s.kadrySam ? K.zielony : "rgba(255,255,255,0.12)", justifyContent: "center", paddingHorizontal: 3 }}>
+                <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: s.kadrySam ? "flex-end" : "flex-start" }} />
+              </View>
+            </Pressable>
             {(() => { const br = brakiLicencyjne(s); const w = wymogiLicencyjne(klub.poziom); if (!w.length) return <Text style={[st.maly, { marginBottom: 8 }]}>📑 Na tym szczeblu ZPN nie wymaga etatowego sztabu (licencja: tylko trener z uprawnieniami). Specjaliści dają przewagę sportową.</Text>; return (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10, borderColor: br.length ? K.czerwony : K.zielony, borderWidth: 1 }]}>
                 <Text style={st.naglowek}>📑 Kryteria personalne licencji (PZPN)</Text>
