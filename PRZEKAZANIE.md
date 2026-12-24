@@ -111,6 +111,7 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - 2.1.25–2.2.0 (do domknięcia po tunelu): budżet sekcji — dziś tylko widok; kara licencyjna nie odejmuje punktów; time-out i zasada 4 sekund nieobecne w silniku minutowym; wybór obuwia nie trafia do 3D; gala nagród; drobne luki H26 i H28.
 - Z audytu listy 150 (po tunelu, 26.12) — NAJPIERW podłączyć do silnika gotowe funkcje z futsalPlaza/przepisyMeczu.ts, których nikt nie woła (2.1.25): P123 walkower w futsalu, P124 limity obcokrajowców i młodzieżowców, P127 protesty, P135 kolejność karnych, P143 walkower na plaży.
 - Dalej (2.2.0): P122 i P140 protokoły; P126 wyjątek dla 15-latka; P128 Fair Play drużyn; P130 gole z 10 m; P132 NNW tylko w tekście; P134 zaległości i wpis w raporcie; P139 burza nie przekłada meczu; P147 kontrola zawsze ujemna; P148 wyniki, kartki, najbliższe mecze; P149 rozgłos; P150 kadra i kolizje w „dlaczego nie gra”.
+- 2.2.0: AI taktyczne sesji 6 w hali na cały mecz (wspólny kod z 11×11; warunki S4: bez rnd(), wynik 1:1 z silnika hali, zmierzony koszt klatki). Dziś AI włącza się tylko przed rzutem z 10 m. Do 26.12 pierwszeństwo: scena wzorcowa Lech – Cracovia.
 - Znana luka danych: I i II liga futsalu — drużyny fikcyjne (brak oficjalnych składów i wyników: pzpn.pl / laczynaspilka.pl 403).
 
 ## CO JEST W TOKU
