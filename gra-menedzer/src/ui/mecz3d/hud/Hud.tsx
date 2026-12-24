@@ -80,7 +80,7 @@ export function Znacznik({ nazwisko, kolor, refEl }: { nazwisko: string; kolor: 
   return (
     <View ref={refEl as never} pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, alignItems: "center" }} testID="znacznik">
       <View style={{ backgroundColor: "rgba(10,20,34,0.62)", borderRadius: 2, paddingHorizontal: 3, paddingVertical: 0 }}>
-        <Text style={{ color: "#fff", fontSize: 7.5, fontWeight: "700", letterSpacing: 0.2 }}>{nazwisko}</Text>
+        <Text style={{ color: "#fff", fontSize: 7.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "700", letterSpacing: 0.2 }}>{nazwisko}</Text>
       </View>
       <View style={{ width: 0, height: 0, borderLeftWidth: 4, borderRightWidth: 4, borderTopWidth: 5, borderLeftColor: "transparent", borderRightColor: "transparent", borderTopColor: kolor, marginTop: 1 }} />
     </View>
