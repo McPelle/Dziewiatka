@@ -42,7 +42,7 @@ function relacjaDyn(s: StanGry, a: string, b: string) {
   return undefined;
 }
 import { los } from "./losuj";
-import { tabelaLigi, WIDZOWIE } from "./swiat";
+import { tabelaLigi, widzowiePoziomu } from "./swiat";
 
 /** Czy dwaj patroni (np. Arka vs Lechia) to wrogie obozy kibicowskie. */
 function wrogiePatrony(x: string, y: string): boolean {
@@ -121,7 +121,7 @@ export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0,
   // Atrakcyjność rywala: słynny (wysoka renoma) albo z wyższej ligi gość ściąga więcej kibiców.
   const g = s.kluby[goscId];
   const przeciwnikF = g ? g.renoma * 0.3 + Math.max(0, k.poziom - g.poziom) * 0.18 : 0;
-  const base = WIDZOWIE[k.poziom - 1] * (0.5 + k.renoma * 0.7);
+  const base = widzowiePoziomu(s, k.poziom) * (0.5 + k.renoma * 0.7);
   const trybF = (k.trybuny ?? []).reduce((a, t) => a + wplywProjektu(t).frek * Math.min(1, t.miejsca / Math.max(1, k.pojemnosc)) * 2, 0); // zadaszenie, sektor rodzinny, komfort
   const mult = 0.55 + posF * 0.35 + ppg * 0.35 + bonus + przeciwnikF + Math.min(0.08, trybF);
   // B3 (tylko klub gracza): cena biletu wpływa na frekwencję „z bramki" (elastyczność), karnety dają próg obecności.
