@@ -9,6 +9,7 @@ import type { DoWorkeraGlosu, ZWorkeraGlosu } from "./worker";
 import { CACHE_GLOSOW, bazaGlosow, glosyAktywne, kontekstAudio, manifestPobranych, powiadom, zapiszManifest, zglosAwarie, type ZapisanyManifest } from "./stan";
 import { parametryWypowiedzi, type Emocje, type ModelGlosu, type ProfilGlosu, type RolaGlosu, type Wypowiedz } from "./generator";
 import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 
 // ———————————————————————— pobieranie ————————————————————————
 export interface PlikManifestu { nazwa: string; rozmiar: number; sha256: string }
@@ -204,6 +205,7 @@ export function odblokujDzwiek() { kontekstAudio(); }
 export function mowNeuronowo(tekst: string, rola: RolaGlosu, profil: ProfilGlosu, o: Emocje & { przerwij?: boolean; prio?: number } = {}): boolean {
   const m = manifestPobranych();
   if (!m || !glosyAktywne()) return false;
+  tekst = tekstZAliasami(tekst); // aliasy nazw klubów — ta sama kwestia co w mow() (klucz pamięci zgodny z przygotuj)
   const ctx = kontekstAudio(); if (!ctx) return false;
   if (o.przerwij) zatrzymaj();
   // komentarz nie może się wlec za meczem: kwestia, która zabrzmiałaby za > 4 s, jest pomijana (chyba że ważna)
@@ -233,11 +235,12 @@ export function przygotuj(teksty: { tekst: string; rola: RolaGlosu; profil: Prof
   zapewnijWorker(m);
   for (const t of teksty) {
     const w = parametryWypowiedzi(t.profil, t.rola, zObiektem(t.rola, t.e ?? {}));
-    const klucz = kluczWypowiedzi(t.tekst, w);
+    const tekst = tekstZAliasami(t.tekst); // aliasy nazw klubów (jak mowNeuronowo)
+    const klucz = kluczWypowiedzi(tekst, w);
     if (PAMIEC.has(klucz)) continue;
     const id = nastId++;
     const z: Zadanie = { id, klucz, rola: t.rola, frazy: [], koniec: false, anulowane: false, cichy: true, t0: performance.now() };
     oczekujace.set(id, z);
-    wyslij({ typ: "mow", id, tekst: t.tekst, w, prio: 0 });
+    wyslij({ typ: "mow", id, tekst, w, prio: 0 });
   }
 }

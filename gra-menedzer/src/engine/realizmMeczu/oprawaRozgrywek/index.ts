@@ -14,6 +14,7 @@
 // • Remisy: STS PP — dogrywka 2×15 i karne; STS Superpuchar — od razu karne; PP ZPN — wg regulaminu związku (dogrywka w
 //   rundzie albo od razu karne); UEFA — dwumecz bez goli wyjazdowych, przy remisie w dwumeczu dogrywka i karne; faza ligowa — remis.
 import { haszDna } from "../../dna";
+import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { MECZ_TOWARZYSKI_A } from "../../generatorTaktyki/przepisy";
 import type { MeczLive } from "../../meczNaZywo";
 import { przerwa, tekstMinuty, wynikKarnych } from "../../meczNaZywo";
@@ -184,7 +185,7 @@ function realizator(s: StanGry, m: MeczO & Partial<Pick<MeczLive, "transmisja">>
   if ((r === "tv" || r === "tv_lekka") && ek && (ek.medium === "tv" || ek.medium === "region")) return ek.stacja;
   if (r === "tv" || r === "tv_lekka") return m.puchar?.transmisja && !/platforma/i.test(m.puchar.transmisja) ? m.puchar.transmisja : "Kanał Stadion";
   if (r === "stream_zpn") return t.rodzaj === "pucharPolski" ? "platforma wideo związku" : `kanał wideo ${(z ?? zpnWoj(kd?.woj))?.dop ?? "związku"}`;
-  if (r === "stream_klub") return `stream klubowy ${kd?.nazwa ?? ""}`.trim();
+  if (r === "stream_klub") return `stream klubowy ${nazwaWyswietlana(kd?.nazwa) ?? ""}`.trim(); // napis realizatora na ekranie: nazwa wyświetlana
   return `nagranie kibica (${kd?.miasto ?? "trybuna"})`;
 }
 

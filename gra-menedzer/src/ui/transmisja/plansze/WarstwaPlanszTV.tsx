@@ -19,6 +19,7 @@ import {
   type KompletPlansz, type OsobaPlanszy,
 } from "../../../engine/realizmMeczu/planszeTV";
 import { barwyKlubu } from "../../../data/barwy";
+import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { HerbTV } from "../HerbTV"; // herb na grafice TV — zawsze bez tła
 import { TwarzZawodnika } from "../../Twarz"; // popiersie 3D strzelca (decyzja gracza 23.12)
 import { NATYWNIE, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
@@ -166,7 +167,7 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
             {k ? <HerbTV klub={k} rozmiar={Math.round(fs * 3.6)} /> : null}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })} numberOfLines={1}>{k?.nazwa ?? ""}</Text>
+            <Text style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })} numberOfLines={1}>{nazwaWyswietlana(k?.nazwa) ?? ""}</Text>
             <Text style={tekstTV(st.p, { color: st.tekst, fontSize: fs * 1.25 })} numberOfLines={1}>{osoba.nr != null ? `${osoba.nr}  ` : ""}{nazwiskoNaPlansze(osoba.imie, osoba.nazwisko.toUpperCase(), 20)}</Text>
             {dop ? <Text style={tekstTV(st.p, { color: st.akcent, fontSize: fs * 0.8 })}>{dop}</Text> : null}
           </View>
@@ -255,7 +256,7 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
         </Animated.View>
         {/* plakietka klubu tuż nad pasem: herb bez tła i nazwa */}
         {k ? <Animated.View style={{ position: "absolute", left: mX + cw + hb * 0.12, top: yPas - hb * 0.5, height: hb * 0.44, maxWidth: W - (mX + cw + hb * 0.12) - mX, opacity: kartaOp, flexDirection: "row", alignItems: "center", backgroundColor: "#ffffff", paddingHorizontal: hb * 0.14, gap: hb * 0.1 }}>
-          <Text style={tekstTV(st.p, { color: "#111418", fontSize: Math.round(hb * 0.22) })} numberOfLines={1}>{k.nazwa}</Text>
+          <Text style={tekstTV(st.p, { color: "#111418", fontSize: Math.round(hb * 0.22) })} numberOfLines={1}>{nazwaWyswietlana(k.nazwa)}</Text>
           <HerbTV klub={k} rozmiar={Math.round(hb * 0.32)} />
           {wynik ? <Text style={tekstTV(st.p, { color: "#111418", fontSize: Math.round(hb * 0.22), marginLeft: hb * 0.06 })}>{wynik[0]}:{wynik[1]}</Text> : null}
         </Animated.View> : null}
