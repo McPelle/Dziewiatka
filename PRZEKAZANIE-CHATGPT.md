@@ -194,3 +194,9 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 ## Luki (24.12 08:25 PL)
 - **Wypożyczenia z zagranicy (luka modelu, S6):** kluby Ekstraklasy mają 0 wypożyczeń na sezon przez 10 sezonów. W grze wypożycza się tylko od klubu wyższego szczebla, a zagranicznych klubów wypożyczających nie ma. Status: do przejęcia (2.1.21+).
 - **Przychody transferowe Ekstraklasy za niskie (S6):** ~70–100 mln zł/sezon vs 220–301 mln zł (GT/ESA). Status: w toku (kalibracja po zielonym parytecie, osobny commit).
+
+## Łatka 2.1.20 — WYDANA (24.12 ~10:25 PL)
+- Status: **gotowe**. Gałąź claude/zrodla-gry @ 955e4f562 (źródło c40762f0 z claude/latka-next), strona gh-pages @ e43f99a6, wersja-gry.json = 2.1.20.
+- Zawiera: S3 (hala/plaża: hale FE, PP futsalu, juniorzy, kariera zawodnika w FP, finanse FP wg PZPN), S2 (szybszy start i wczytanie, pewniejszy zapis), HUD drobny druk, poprawka testera 263, napis budżetu FP bez przypisu.
+- Testy: tsc ✓; pełny parytet 2785 ✓ / 0 ✗ (po poprawce 263); latka19 61/61; latka167 54/54; asystent 90,5%; bramka ×2 KOD 0; pelny.sh przed wydaniem ZIELONY (strażnik 0 błędów); po wydaniu ×3 — w toku.
+- Kandydat 2.1.21 (w toku, claude/latka-next): S2 B1 70a3be9f8, S7 426e7e224, S4 b0a0fe01f, S6 816b12766, S3 d1c2f4a4e, S5 6a1937aa5 (jeśli zielony).
