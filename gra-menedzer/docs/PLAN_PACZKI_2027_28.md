@@ -316,3 +316,6 @@ Pozostałe luki (powód):
 * **Rok:** Zawisza Sulechów — brak oficjalnego źródła (wyniki wyszukiwania dotyczą innego klubu, z Sulechowa w lubuskim).
 * **Do sprawdzenia (rozbieżności z oficjalnymi stronami, wartości w grze NIE zmienione):** JKS 1909 Jarosław 2074 w grze vs MOSiR
   650 + 724 = 1374; Hetman Zamość 1760 vs OSiR 1749; BKS Bochnia 2000 vs MOSiR „w sumie ok. 400”.
+  **Decyzja 24.12 (sesja główna): wygrywa strona operatora obiektu** — w `src/data/pojemnosci.ts`: Jarosław 1374, Zamość 1749,
+  Bochnia 400. Pojemność wchodzi do `klub.pojemnosc` przy tworzeniu świata — zmiana w nowych grach; stare zapisy bez zmian
+  (jak Motor/Piast/I–II liga, pkt 10–11; zapis2119 nietknięty).

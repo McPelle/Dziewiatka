@@ -38,7 +38,7 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Unia Tarnów": 14790,
   "Sandecja Nowy Sącz": 8111,
   "Beskid Andrychów": 2500,
-  "BKS Bochnia": 2000,
+  "BKS Bochnia": 400, /* sesja 7, 24.12 (decyzja: strona operatora obiektu): https://mosir.bochnia.pl/obiekty/stadion-miejski-im-dr-w-krupy/ (MOSiR — „w sumie ok. 400”); było 2000 */
   "Puszcza Niepołomice": 2000,
   "Dalin Myślenice": 2000,
   "Hutnik Kraków": 1669,
@@ -83,8 +83,8 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Chojniczanka Chojnice": 3000,
   "Dunajec Nowy Sącz": 1200,
   "Górnik Łęczna": 7456, /* sesja 7, 24.12: https://gksgornik.leczna.pl/gks/stadion/ (klub — właściciel obiektu) */
-  "Hetman Zamość": 1760,
-  "JKS 1909 Jarosław": 2074,
+  "Hetman Zamość": 1749, /* sesja 7, 24.12: https://osir.zamosc.pl//page/12-stadion (OSiR — operator); było 1760 */
+  "JKS 1909 Jarosław": 1374, /* sesja 7, 24.12: https://mosir.jaroslaw.pl/obiekty/stadion-pilkarski (MOSiR — 650 + 724); było 2074 */
   "KSZO Ostrowiec Świętokrzyski": 7430,
   "Karpaty Siepraw": 200,
   "Lechia Zielona Góra": 1084,
