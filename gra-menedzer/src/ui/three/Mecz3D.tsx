@@ -110,7 +110,7 @@ import type { OprawaGen } from "../../engine/generatorKibicow/typy";
 import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
 import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
 import { krokPedu, nowyPed, type Ped } from "./ruch3d/pedCiala"; // 1.7: pęd całego ciała we wślizgu i upadku
-import { czasToczenia } from "./mechanika/kontaktPrzyPilce"; // Astra test-7: kontakt przy piłce (toczenie przy prowadzeniu)
+import { czasToczenia, oslonaPilki } from "./mechanika/kontaktPrzyPilce"; // Astra test-7: kontakt przy piłce (toczenie przy prowadzeniu, osłona piłki)
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 // łatka 1.11.1 — mechanika gry 3D: plan minuty z symulacji (strzały, faule, pojedynki, bramkarz), ustawienie bez piłki wg taktyki
 import { SLOT_XY } from "./mechanika/formacja";
@@ -1590,8 +1590,18 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 const kx = vP > 0.5 ? velN!.x / vP : Math.sin(ry), kz = vP > 0.5 ? velN!.z / vP : Math.cos(ry);
                 const L = (n0.rig?.Lkroku ?? 2.2) * (n0.g.scale.y || 1), T = vP > 0.5 ? Math.min(1.2, L / vP) : 0.6;
                 const przed = (pilka.position.x - n0.g.position.x) * kx + (pilka.position.z - n0.g.position.z) * kz;
-                const u = Math.max(0.5, vP + 0.5 * AR * T + (0.45 + vP * 0.06 - przed) / T * 0.9);
-                dryb.vx = kx * u; dryb.vz = kz * u;
+                // osłona piłki (Astra test-7): pod naciskiem rywala (< 2,3 m) i w skręcie piłka bliżej stopy, po stronie z dala od rywala
+                const id = sg.kopiacy, sd = id ? strona.get(id) : undefined, atr = id ? s.zawodnicy[id]?.atrybuty : undefined;
+                let dd = 2.3 * 2.3, bokRywala = 0;
+                for (const zw of ukladCache) if (sd && zw.sd !== sd) {
+                  const rywal = postacie.get(zw.id); if (!rywal || !rywal.g.visible || lezyT.has(rywal)) continue;
+                  const dx = rywal.g.position.x - n0.g.position.x, dz = rywal.g.position.z - n0.g.position.z, d2 = dx * dx + dz * dz;
+                  if (d2 < dd) { dd = d2; bokRywala = dz * kx - dx * kz; } }
+                const v0 = Math.hypot(dryb.vx, dryb.vz), skret = dryb.dotyki < 2 || v0 < 0.2 ? 0 : 1 - (dryb.vx * kx + dryb.vz * kz) / v0;
+                const cel = oslonaPilki(vP, skret, Math.sqrt(dd), bokRywala, atr?.dry, atr?.fiz);
+                const u = Math.max(0.5, vP + 0.5 * AR * T + (cel.przod - przed) / T * 0.9);
+                const bok = (pilka.position.z - n0.g.position.z) * kx - (pilka.position.x - n0.g.position.x) * kz, wb = Math.max(-1.3, Math.min(1.3, (cel.bok - bok) / T));
+                dryb.vx = kx * u - kz * wb; dryb.vz = kz * u + kx * wb;
               }
               if (dtg > 0) { // droga z prędkości na początku kroku (jednostajny opór, z zatrzymaniem w trakcie klatki), potem hamowanie
                 const v0 = Math.hypot(dryb.vx, dryb.vz), t = czasToczenia(v0, AR, dtg);
