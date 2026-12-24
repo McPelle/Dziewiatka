@@ -2534,7 +2534,7 @@ async function sekcja2111Rytualy() {
     ["src/engine/mecz.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(z\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/]],
     ["src/engine/meczNaZywo.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(p\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/, /wplywStylu\(st\)\.drybling/, /tekstRytualuTunel\(/]],
     ["src/engine/zmeczenieMeczu.ts", [/wplywStylu\(z\)\.zmeczenie/]], /* jedno zmęczenie sym = na żywo — oba silniki wołają zmeczenieMeczu */
-    ["src/engine/karieraZawodnika/dzien.ts", [/tekstRytualuDnia\(z\)/, /tekstStyluMeczu\(z/]], ["src/ui/mecz/Relacja.tsx", [/rytualyPrzedMeczem\(/]], ["src/ui/three/Mecz3D.tsx", [/gestRytualu3d\(zR\)/, /wychodziOstatni\(/]],
+    ["src/engine/karieraZawodnika/dzien.ts", [/tekstRytualuDnia\(z\)/, /tekstStyluMeczu\(z/]], ["src/ui/mecz/Relacja.tsx", [/rytualyPrzedMeczem\(/]], ["src/ui/three/realizm3d/wyjscieDruzyn.ts", [/gestRytualu3d\(zR\)/, /wychodziOstatni\(/]], ["src/ui/three/Mecz3D.tsx", [/from "\.\/realizm3d\/wyjscieDruzyn"/, /kolejnoscWyjscia\(ids0, kap/, /rytualPrzyLinii\(p, s\.zawodnicy\[id\]/]], /* 2.1.25: wyjście z tunelu wydzielone do wspólnego modułu (stara i nowa scena) */
     ["src/ui/zawodnik/EdytorTozsamosci.tsx", [/etyk="Styl gry"/, /etyk="Rytuał przedmeczowy"/]]];
   const brak = HAKI.filter(([f, re]) => !re.every((r) => r.test(czytaj(f)))).map(([f]) => f);
   ok(!brak.length, `rytuał i styl podpięte: mecz w tle i z raportem (mecz.ts), na żywo (meczNaZywo.ts), raport dnia, relacja, wyjście z tunelu 3D, profil${brak.length ? ": brak w " + brak.join(", ") : ""}`);
@@ -3230,8 +3230,8 @@ async function sekcja2122Spikerzy() {
       wyniki.push(JSON.stringify([rep.slice(0, 50), SP.kwestieDerby(st, md2), repM]));
     }
     ok(wyniki[0] === wyniki[1], "ten sam rejestr → ten sam repertuar i te same kwestie S5/S6 w świecie menedżera i zawodnika (1:1)");
-    const M3 = czytaj("src/ui/three/Mecz3D.tsx");
-    ok(/kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePrzerwy\(s, m\)/.test(M3) && /kwestieOprawy\(s, m, p\)/.test(M3) && /minutaDopingu\(s, m\)/.test(M3) && /kwestieZbiorki\(s, m, 2\)/.test(M3), "hak: scena 3D (przed meczem, przerwa, oprawy, doping, koniec) — ta sama w karierze menedżera i zawodnika");
+    const M3 = czytaj("src/ui/three/Mecz3D.tsx") + czytaj("src/ui/three/realizm3d/powitanieSpikera.ts"); // 2.1.25: powitanie wydzielone (stara i nowa scena)
+    ok(/from "\.\/realizm3d\/powitanieSpikera"/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /powitanieSpikera\(s, m,/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePrzerwy\(s, m\)/.test(M3) && /kwestieOprawy\(s, m, p\)/.test(M3) && /minutaDopingu\(s, m\)/.test(M3) && /kwestieZbiorki\(s, m, 2\)/.test(M3), "hak: scena 3D (przed meczem, przerwa, oprawy, doping, koniec) — ta sama w karierze menedżera i zawodnika");
   }
   { // S7 (za granicą: miejscowy spiker w języku kraju, polskie napisy), S8 (kadry: hymny; młodzież: spokojny ton; hala i plaża), głos wg szczebla
     const J = SP.JEZYKI as Record<string, any>;
@@ -3316,8 +3316,8 @@ async function sekcja2122Spikerzy() {
   ok(podpisy.length === 2 && rozne.length === 0, `ten sam rejestr ludzi świata → ci sami spikerzy w świecie menedżera i zawodnika (1:1, ${wsp.length} klubów)`);
   UST.ustawNapisySpikera(false); const wyl = !UST.napisySpikera(); UST.ustawNapisySpikera(true);
   ok(wyl && UST.napisySpikera() && !/komentarz3d/.test(czytaj("src/ui/spiker/ustawienia.ts")), "przełącznik napisów spikera działa i jest niezależny od komentarza");
-  const M3 = czytaj("src/ui/three/Mecz3D.tsx"), MN = czytaj("src/ui/MeczNaZywo.tsx"), GS = czytaj("src/ui/spiker/glosSpikera.ts"), UD = czytaj("src/ui/dzwiek/UstawieniaDzwieku.tsx");
-  ok(/kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePozegnania\(s, m/.test(M3) && /<NapisySpikera/.test(M3) && /kwestieGola\(s, m, g\)/.test(MN), "hak: Mecz3D (przed meczem, zmiany, doliczony, frekwencja, koniec, napisy) i MeczNaZywo (gol) — te same komponenty w karierze menedżera i zawodnika");
+  const M3 = czytaj("src/ui/three/Mecz3D.tsx") + czytaj("src/ui/three/realizm3d/powitanieSpikera.ts") /* 2.1.25: powitanie wydzielone */, M3w = /powitanieSpikera\(s, m,/.test(czytaj("src/ui/three/Mecz3D.tsx")), MN = czytaj("src/ui/MeczNaZywo.tsx"), GS = czytaj("src/ui/spiker/glosSpikera.ts"), UD = czytaj("src/ui/dzwiek/UstawieniaDzwieku.tsx");
+  ok(M3w && /kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePozegnania\(s, m/.test(M3) && /<NapisySpikera/.test(M3) && /kwestieGola\(s, m, g\)/.test(MN), "hak: Mecz3D (przed meczem, zmiany, doliczony, frekwencja, koniec, napisy) i MeczNaZywo (gol) — te same komponenty w karierze menedżera i zawodnika");
   ok(/MeczNaZywo/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /MeczNaZywo/.test(czytaj("src/ui/PanelDnia.tsx")), "mecz na żywo z tym samym spikerem w obu trybach");
   ok(/mow\(k\.tekst, "spiker"/.test(GS) && !/komentarz3d/.test(GS) && /ustawNapisySpikera/.test(UD), "głos roli „spiker” (pogłos stadionu, inny niż studio komentatora) przez istniejące API mowy; przełącznik w Ustawieniach dźwięku");
 }
