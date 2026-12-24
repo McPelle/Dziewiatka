@@ -176,7 +176,7 @@ export const SMALLTALK: Gramatyka = {
   smalltalk: [
     "[Ale dziś [zimno|wieje|leje|parno], {zwrot}.|[@Widział pan, co się dzieje z pogodą?|Widział pan, co się wyprawia z pogodą?|Widzi pan, co ta pogoda wyprawia?|Widział pan tę pogodę?]] [[@Na treningu aż mnie przewiało.|Na treningu mnie przewiało.|Na zajęciach aż mnie przewiało.|Na treningu porządnie mnie przewiało.]|Murawa jak gąbka.|Człowiek nie wie, co założyć.]",
     "[Widział pan wczoraj skróty?|Oglądał pan ligę w weekend?] [Co tam się działo w końcówce…|Ten gol z przewrotki to coś.|Sędzia znowu bohaterem.]",
-    "[Kawa z automatu znowu|Woda w prysznicach znowu|Wi-fi w klubie znowu] [nie działa|ledwo zipie|jest zimna]. [Ale nie o tym chciałem.|Ale dobra, nie o tym.|Mniejsza z tym.]",
+    "[Kawa z automatu znowu jest zimna|Ekspres do kawy znowu nie działa|Woda w prysznicach znowu jest zimna|Wi-fi w klubie znowu nie działa|Wi-fi w klubie znowu ledwo zipie]. [Ale nie o tym chciałem.|Ale dobra, nie o tym.|Mniejsza z tym.]",
     "{nastRywal} w sobotę, co? [Już czuję ten mecz.|Chłopaki już o tym gadają.|Będzie gorąco.]",
     "[Słyszał pan, że {klub} ma dostać nowe [bramki|piłki|dresy]?|Podobno w końcu naprawią [ogrzewanie w szatni|oświetlenie|bojler].] [Zobaczymy.|Oby.|[@Nie wierzę, dopóki nie zobaczę.|Uwierzę, jak zobaczę.|Póki nie zobaczę, nie uwierzę.|Zobaczę, to uwierzę.]]",
   ],
