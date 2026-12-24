@@ -163,6 +163,8 @@ function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: s
       // osoba przejęta z innej struktury mogła już trafić do rejestru jako inna funkcja (np. działacz = spiker) — wtedy nowa z generatora
       if (t && Object.values(L.osoby).some((x) => x.dna === t!.dna || x.klucz === t!.klucz)) t = undefined;
       if (t && zajeteJuz.has(t.klucz)) t = undefined;
+      // osoba z życia klubu starzeje się tam bez emerytury — po odejściu z funkcji (emerytura) nie wraca przy ponownym obsadzaniu (latka167: spiker 80)
+      if (t && t.wiek != null && t.wiek >= op.emerytura) t = undefined;
       const o2 = nowaOsoba(s, L, zakres, f, nr, t);
       // staż: przejęta osoba pełni funkcję od lat; nowa z generatora — od kilku sezonów wstecz (świat istniał przed grą)
       o2.od = s.sezon - Math.floor(los(`${o2.klucz}|od`)() * Math.max(1, Math.min(15, o2.wiek - 16)));
