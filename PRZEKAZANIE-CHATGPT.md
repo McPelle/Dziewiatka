@@ -202,7 +202,7 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 - Kandydat 2.1.21 (w toku, claude/latka-next): S2 B1 70a3be9f8, S7 426e7e224, S4 b0a0fe01f, S6 816b12766, S3 d1c2f4a4e, S5 6a1937aa5 (jeśli zielony).
 
 ## Łatka 2.1.21 — WYDANA (24.12 ~14:38 PL)
-- Status: **gotowe**, test po wydaniu w toku. Gałąź claude/zrodla-gry @ 22a1e56d8 (źródło b6be4ebe z claude/latka-next), strona gh-pages @ 5f1889e84, wersja-gry.json = 2.1.21.
+- Status: **gotowe**, test po wydaniu: 3 osobne przebiegi zielone (iPhone i Android). Gałąź claude/zrodla-gry @ 22a1e56d8 (źródło b6be4ebe z claude/latka-next), strona gh-pages @ 5f1889e84, wersja-gry.json = 2.1.21.
 - Zawiera: S2 (statystyki nowej kariery, zapis, szybki start, autozapis na Androidzie), S4 (urazy, kartki, karne, walkower, 1. Liga 18 kolejek jesienią), S6 (zmiany trenerów, asystent), S7 (unikalność osób), S3 (sędziowie, urazy i finanse hali i plaży).
 - Testy: tsc ✓; pełny parytet 2849 ✓ / 0 ✗ i latka19 61/61, latka167 54/54, asystent 0 błędów (rotacja 188/192) na 0d625287; po nich doszły tylko opis łatki i tekst w paczki.ts; na b6be4ebe: tsc ✓, bramka ×2 KOD 0, pelny.sh ZIELONY (krok „grafika” niedokończony w limicie 300 s).
 
