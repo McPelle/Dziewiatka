@@ -90,10 +90,12 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
 
 /** Czerwona kartka drużyny w meczu (2.1.16, model): szansa na mecz, minuty osłabienia z przepisów FIFA, długość meczu (futsal 2×20, plaża 3×12), mnożnik tempa goli w przewadze. */
 /** 2.1.20 (kalibracja z oficjalnymi sprawozdaniami Futsal Ekstraklasy 2025/26 — futsalekstraklasa.pl, terminarz sezonu, 240 meczów):
- *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę; remisy 15% (Poisson niezależny daje ok. 10%) → REMIS_FUTSAL. Plaża — brak
+ *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę. Remisy (2.1.24, decyzja koordynatora): norma 12,5% z 837 meczów fazy zasadniczej
+ *  FE 2023/24–2026/27 (futsalekstraklasa.pl, terminarze; scripts/futsalPlaza3d/daneWynikowFE.json) zamiast 15% z samego 2025/26 —
+ *  REMIS_FUTSAL 0,145 (z 0,24) daje w grze 12–13% (rozkladWynikow.ts, 20 sezonów). Plaża — brak
  *  opublikowanych statystyk Ekstraklasy plażowej 2026: bez zmian (MODEL). */
 export const CZERWONA_SZANSA: Record<string, number> = { futsal: 0.09, plaza: 0.06 };
-export const REMIS_FUTSAL = 0.24;
+export const REMIS_FUTSAL = 0.145;
 /** 2.1.20: żółte kartki w futsalu — norma 1,63 na mecz (391 w 240 sprawozdaniach FE 2025/26); drużyna słabsza fauluje częściej (MODEL rozkładu). */
 export const ZOLTE_FUTSAL = 1.63;
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
