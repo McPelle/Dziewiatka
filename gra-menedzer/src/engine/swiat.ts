@@ -25,7 +25,7 @@ import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
 import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import { KARIERY_STARE_DANE } from "./daneLeniwe"; // dawna baza (assets/kariery-realne.json) — tylko do migracji starych zapisów (odjęcie jej liczb); punkt 35: poza paczką startową
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
-import { karieraZDanych, kadryZDanych, wersjaKarierRealnych } from "./generatorKarier/realne";
+import { karieraZDanych, kadryZDanych, wersjaKarierRealnych, karieraRealnaDane, kadraDoWpisu } from "./generatorKarier/realne";
 import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
 import { wyczyscPamiecSesjiRozmow } from "./generatorRozmow/pamiec";
 import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
@@ -354,6 +354,7 @@ export const karieryWersja = (): number => wersjaKarierRealnych();
 export function odswiezKarieryRealne(s: StanGry): void {
   if (s.karieryWersja === karieryWersja()) return;
   const start = Math.min(s.sezon, ...(s.historia ?? []).map((h) => h.sezon));
+  const wersjaZapisu = s.karieryWersja; // undefined = zapis sprzed karier realnych (zbudowany na dawnej bazie)
   const stareKadry = KADRY_REALNE as unknown as Record<string, { druzyna: string; mecze: number; gole?: number }[]>;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z.realny || !z.dataUr) continue;
@@ -374,8 +375,15 @@ export function odswiezKarieryRealne(s: StanGry): void {
     // reprezentacje: prawdziwe dane + dorobek dopisany w grze (różnica względem dawnej bazy)
     const wGrzeK = new Map<string, { mecze: number; gole: number; od?: number }>();
     const dawne = stareKadry[`${z.imie} ${z.nazwisko}|${z.dataUr}`] ?? [];
+    const noweK = (karieraRealnaDane(z.imie, z.nazwisko, z.dataUr)?.n ?? []).map(kadraDoWpisu);
     for (const k of z.kadry ?? []) {
-      const d = dawne.find((x) => x.druzyna === k.druzyna);
+      let d: { mecze: number; gole?: number } | undefined = dawne.find((x) => x.druzyna === k.druzyna);
+      // 2.1.22 (wzór B1): zapis z wersją karier (podbicie wersji danych) był zbudowany na danych nowszych niż dawna baza —
+      // bazą jest większa z dawnej bazy i bieżących danych (nigdy podwójne liczenie; najwyżej nowe prawdziwe mecze
+      // pochłaniają tyle samo meczów z gry). Drużyna bez bazy — dorobek z gry tylko we wpisie założonym w grze (od ≥ start).
+      const n = noweK.find((x) => x.druzyna === k.druzyna);
+      if (wersjaZapisu != null && n && (!d || n.mecze > d.mecze)) d = n;
+      if (!d && !((k.od ?? 0) >= start)) d = { mecze: k.mecze, gole: k.gole };
       const m = k.mecze - (d?.mecze ?? 0), g = k.gole - (d?.gole ?? 0);
       if (m > 0) wGrzeK.set(k.druzyna, { mecze: m, gole: Math.max(0, g), od: k.od });
     }
