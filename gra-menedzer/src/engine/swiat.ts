@@ -893,9 +893,35 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   korygujSileRezerw(s); yield etap("Siła rezerw"); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
   for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   yield etap("Stroje");
+  dopelnijPolakow(s); // sesja 7 (2.1.22): polskie kluby z generowaną kadrą — co najmniej 8 Polaków (PZPN, mecz.ts MIN_POLAKOW) od startu
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   return s;
+}
+
+/**
+ * Sesja 7 (2.1.22, zgłoszenie łowcy: Victoria Września 6 Polaków na 18 przy ziarnie 31): przepisy PZPN wymagają co najmniej 8 zawodników
+ * z polskim obywatelstwem w kadrze (mecz.ts: MIN_POLAKOW), a losowanie narodowości generowanych zawodników (nowyZawodnik) tego nie
+ * pilnowało. Przy narodzinach świata (nowa gra, przed pierwszym przejściem unikalności — nikt ich jeszcze nie widział): jeśli polski
+ * klub ma mniej niż MIN_POLAKOW + 2 Polaków, generowani cudzoziemcy (nigdy prawdziwi), od końca kadry, stają się Polakami
+ * z regionalnym imieniem i nazwiskiem. Prawdziwe kadry (realny) bez zmian; stare zapisy nie przechodzą przez nową grę.
+ */
+const POLAKOW_START = 8 + 2; // MIN_POLAKOW (mecz.ts) + zapas na kontuzje i transfery
+function dopelnijPolakow(s: StanGry): number {
+  let n = 0;
+  for (const k of Object.values(s.kluby)) {
+    if (!k?.zawodnicy?.length || ((k as { kraj?: string }).kraj && (k as { kraj?: string }).kraj !== "Polska")) continue;
+    const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+    let pol = kadra.filter((z) => maObywatelstwoPolskie(z)).length;
+    if (pol >= POLAKOW_START) continue;
+    for (const z of kadra.filter((x) => !x.realny && !maObywatelstwoPolskie(x)).reverse()) {
+      if (pol >= POLAKOW_START) break;
+      delete z.kraj; delete (z as { obywatelstwo2?: string }).obywatelstwo2;
+      ({ imie: z.imie, nazwisko: z.nazwisko } = bezImiennika(wybierz(IMIONA), nazwiskoRegionalne(s.sciezka), () => wybierz(IMIONA), () => nazwiskoRegionalne(s.sciezka)));
+      if (maObywatelstwoPolskie(z)) { pol++; n++; }
+    }
+  }
+  return n;
 }
 
 /** Łączy zespoły rezerw („X II") z pierwszym zespołem („X") w wyższej lidze tego świata (przepisy PZPN). */
