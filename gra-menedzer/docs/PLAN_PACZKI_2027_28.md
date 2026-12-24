@@ -129,3 +129,12 @@ Rozbieżności / niepewne (II liga):
 * Luka: poprzedni trener po zmianie nie trafia do puli trenerów bez klubu (karuzela) — znika ze świata gry.
 * Test na danych PRÓBNYCH (`test.invalid`, paczka nr 901, nie do gry): `npx tsx scripts/aktualizacja-swiata/test-komunikaty.ts` — obie
   kariery ✓; e2e #78 OK; parytet 215 OK.
+
+## 9. Kadry reprezentacji Polski (A, U-21, kobiety) — porównanie z ostatnimi powołaniami (24.12.2026)
+* Gra: `src/engine/generatorReprezentacji/kadrowiczeRealne.ts` — 144 prawdziwych kadrowiczów (A, U-21, U-20, U-17; stan 17.11.2026,
+  lista PZPN „Kadra” A z listopada 2026; znacznik ostatniego zgrupowania). Ostatnie okno FIFA 2026 to listopad; następne powołania
+  dopiero na okno marcowe 2027 — **nowszych oficjalnych powołań nie ma**, stan gry = stan ostatniego zgrupowania (bez zmian).
+* Porównanie z oficjalną listą **niemożliwe dziś:** pzpn.pl i laczynaspilka.pl (cały serwis) odpowiadają naszemu klientowi 403 —
+  bez obchodzenia; komunikaty klubów to tylko pojedyncze nazwiska (niepełna lista) — nie zastępują listy PZPN.
+* **Reprezentacja kobiet: luka modelu** — gra nie ma kadr kobiecych (`KATEGORIE`: A, U-21 … U-15 mężczyzn). Do decyzji, czy dodać.
+* Paczka na marzec 2027: powołania na okno marcowe (A, U-21) — przez narzędzie paczek, gdy źródło PZPN będzie dostępne.
