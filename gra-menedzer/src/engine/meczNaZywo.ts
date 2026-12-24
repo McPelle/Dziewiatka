@@ -332,12 +332,6 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
   for (const k of [kd, kg]) if (k.trenerKraj && k.id !== s.mojKlub && (k.trenerPolski ?? 0) < 55) {
     m.komentarz.unshift({ min: "0'", typ: "info", tekst: `🌍 Na ławce ${k.nazwa} trener ${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""} (${k.trenerKraj}) — wskazówki z ławki płyną ${PO_JEZYKU[jezykKraju(k.trenerKraj)]}, asystent tłumaczy zawodnikom.` });
   }
-  // IFAB Przepis 3 (B2): drużyna z mniej niż 7 zawodnikami — sędzia nie rozpoczyna zawodów (weryfikacja walkowerem 0:3 w kolejce)
-  for (const [z, strona] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) if (z.naBoisku.length < 7 && m.min === 0) {
-    if (strona === "dom") { m.gd = 0; m.gg = 3; } else { m.gd = 3; m.gg = 0; }
-    m.komentarz.unshift({ min: "0'", typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma do dyspozycji mniej niż 7 zawodników — sędzia nie rozpoczyna zawodów (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
-    m.polowa = 2; m.min = 90;
-  }
   return m;
 }
 

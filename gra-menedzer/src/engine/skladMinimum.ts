@@ -1,7 +1,7 @@
 // B2 (IFAB Przepisy Gry, Przepis 3): drużyna rozpoczyna mecz w co najwyżej 11, a w co najmniej 7 zawodników — jeden z nich
 // w bramce. Dopełnienie składu Twojego zespołu przy braku ludzi (przygotujKolejke, ostatnia kontrola pzpnPrzedKolejka).
 import { dostepny, przydzielSloty } from "./mecz";
-import { kartaWychowanka, powodNieuprawnienia } from "./extranet";
+import { powodNieuprawnienia } from "./extranet";
 import { promujJuniora } from "./juniorzy";
 import { powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { imieINazwisko } from "./odmiana";
@@ -34,8 +34,9 @@ export function dopelnijSklad(s: StanGry): void {
   };
   // 1) pierwszy zespół (także odpoczywający z rotacji — przy braku ludzi nikt nie odpoczywa)
   bierz(mk.zawodnicy.map((id) => s.zawodnicy[id]).filter(wolny).filter(uprawniony), () => true);
-  // 2) akademia: juniorzy 16+ zgłoszeni do seniorów (kadryLimity, blokady przyjęcia — promujJuniora)
-  if (brak() > 0) bierz((mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(wolny).filter((z) => z.wiek >= 16 && uprawniony(z)), (z) => { if (promujJuniora(s, z.id)) return false; kartaWychowanka(s, z); return true; });
+  // 2) akademia: juniorzy 16+ zgłoszeni do seniorów (kadryLimity, blokady przyjęcia — promujJuniora). MODEL: wychowanek z własnej
+  //    akademii (16+) jest już zarejestrowany w klubie, więc gra od razu — bez osobnej karty (brak dokładnego źródła PZPN co do wieku)
+  if (brak() > 0) bierz((mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(wolny).filter((z) => z.wiek >= 16 && uprawniony(z)), (z) => !promujJuniora(s, z.id));
   // 3) inne zespoły klubu (rezerwy): nie ci, którzy grają w swoim zespole; przepisy powołań (powolajZZespolu)
   if (brak() > 0) {
     const zajeci = new Set(zespolyKlubu(s, s.mojKlub).filter((k) => k.id !== s.mojKlub).flatMap((k) => s.ostatnieSklady?.[k.id] ?? []));
