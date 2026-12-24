@@ -1,4 +1,5 @@
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
+import { przedDniem } from "./przedDniem"; // B5
 import { zapewnijDna } from "./dna";
 import { wpisyPrzepisowMeczu, wynikMojejKolejki } from "./przepisyIfab/raport"; // P108: przepisy gry i VAR w raporcie dnia
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
@@ -233,6 +234,7 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  przedDniem(); // B5: odroczone przygotowanie nowej kariery (ui/zapis) — przed pierwszym dniem
   if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);

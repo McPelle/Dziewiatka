@@ -1,6 +1,7 @@
 // Dzień po dniu w karierze zawodnika: ten sam kalendarz i silnik co kariera menedżera (dzien.ts: dalejDzien — świat, ligi,
 // puchary, mecze klubu zawodnika symulowane silnikiem meczu), plus warstwa zawodnika: zajęcia 1:1, decyzja trenera, rejestr
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
+import { przedDniem } from "../przedDniem"; // B5
 import { wpisyPrzepisowMeczu } from "../przepisyIfab/raport"; // P108
 import { protokolMeczu } from "./selektory";
 import { poMeczuJuniorow } from "../zywySwiat";
@@ -252,6 +253,7 @@ function poMeczu(s: StanGry, z: Zawodnik, m: MeczZawodnika) {
 
 /** Przejdź do następnego dnia kariery zawodnika. Zwraca raport dnia (UI pokazuje trening / mecz / decyzję trenera). */
 export function dalejDzienZawodnika(s: StanGry): RaportDnia {
+  przedDniem(); // B5: odroczone przygotowanie nowej kariery (ui/zapis) — przed pierwszym dniem
   const kz = kzStan(s);
   if (kz.koniec) throw new Error("Kariera zawodnika zakończona — " + kz.koniec.opis);
   usunGosciJun(s); // kadra meczowa rywala z meczu juniorów na żywo (rywalJun) nie zostaje w świecie

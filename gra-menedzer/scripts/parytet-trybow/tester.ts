@@ -8578,7 +8578,12 @@ async function sekcja273NowaGraJakWczytana() {
   ok(rBez.length > 0 && r.length === 0, `menedżer: bez kroków wczytania przy starcie pierwsze wczytanie zmienia ${rBez.length} pól stanu (${rBez.slice(0, 5).join(", ")}…), z nimi — ${r.length}${r.length ? ` (${r.slice(0, 8).join(", ")})` : ""}`);
   const kz = swiatKariery(2732, "zawodnik"); cicho(() => Z.przygotujNowaGre(kz)); const rz = roznice(kz, cicho(() => Z.zapisZTekstu(JSON.stringify(kz))));
   ok(rz.length === 0, `kariera zawodnika: po starcie pierwsze wczytanie zmienia ${rz.length} pól${rz.length ? ` (${rz.slice(0, 8).join(", ")})` : ""}`);
-  const app = czytaj("App.tsx"); ok((app.match(/przygotujNowaGre\(s\)/g) ?? []).length === 3, "App.tsx: start nowej gry, wyzwania i kreatora zawodnika — przygotujNowaGre przed pierwszym zapisem");
+  // odroczone (po pierwszym obrazie): przed pierwszym dniem wykonuje się samo — ten sam stan co przygotowanie od razu
+  const { dalejDzien: dd } = await import("../../src/engine/dzien");
+  const sb = nowyM(); (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = () => 0; Z.przygotujNowaGrePozniej(sb); cicho(() => dd(sb)); delete (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame;
+  const rd = roznice(sb, cicho(() => Z.zapisZTekstu(JSON.stringify(sb)))); ok(rd.length === 0, `odroczone przygotowanie (po pierwszym obrazie): wykonane przed pierwszym dniem — po dniu wczytanie zmienia ${rd.length} pól${rd.length ? ` (${rd.slice(0, 6).join(", ")})` : ""}`);
+  const app = czytaj("App.tsx"), zp = czytaj("src/ui/zapis.ts"); ok((app.match(/przygotujNowaGrePozniej\(s\)/g) ?? []).length === 3 && /export function zapisz\(s: StanGry\): Promise<void> \{\n\s*dokonczPrzygotowanieNowejGry\(\)/.test(zp) && /przedDniem\(\);/.test(czytaj("src/engine/dzien.ts")) && /przedDniem\(\);/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")),
+    "App.tsx: start nowej gry, wyzwania i kreatora — przygotowanie po pierwszym obrazie, najpóźniej przed pierwszym dniem (oba tryby) i zapisem");
 }
 async function sekcja271NaprawaB1() {
   console.log("\n271. 2.1.20 — B1: zapisy zepsute dawnym pierwszym wczytaniem (podwojony dorobek prawdziwych zawodników) naprawiane przy wczytaniu w 1. sezonie; poprawne bez zmian");
