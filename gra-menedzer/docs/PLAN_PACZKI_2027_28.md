@@ -116,3 +116,16 @@ Rozbieżności / niepewne (II liga):
   starego zapisu się nie zmienia — podmiana od kolejnego sezonu gry.
 * Test: `npx tsx scripts/aktualizacja-swiata/test-clj.ts` — obie kariery, 17/17 (bez danych = model, z danymi = grupa, klub gracza
   poza listą = model, stary zapis bez zmian).
+
+## 8. Paczka 2 (transfery zimowe) — narzędzie gotowe (24.12.2026)
+* Po 25.02.2027: oficjalne komunikaty (klubów, Ekstraklasy S.A., PZPN, ZPN) wklejamy wierszami do
+  `scripts/aktualizacja-swiata/reczne/2026-27-zima/komunikaty.csv` (wzór z opisem kolumn: `reczne/_wzor/komunikaty.csv`), potem
+  `npx tsx scripts/aktualizacja-swiata/komunikaty.ts scripts/aktualizacja-swiata/reczne/2026-27-zima --numer 2 --sezon 2026 --okno zima`
+  (na sucho: błędy, ostrzeżenia, wpis paczki) i z `--zastosuj` (dopisanie do `paczki.ts`, kopia `.bak`); dalej parytet 215 i e2e.
+* Typy zmian: transfer, wypożyczenie (klub macierzysty, powrót po sezonie), powrót z wypożyczenia, odejście poza świat gry (do wolnych),
+  nowy pierwszy trener (prawdziwa osoba, DNA nada strażnik). Walidacja: źródło https, daty, okno zimowe z `konfig/sezony` (E–II: zawodowe,
+  niżej: amatorskie), powtórki; ostrzeżenia, gdy klubu / zawodnika nie ma w danych gry (gra pominie z powodem).
+* Poprawka silnika przy okazji: dopasowanie zawodnika bez nadmiarowych spacji (zawodnicy z jednym członem nazwy, np. „Josema”).
+* Luka: poprzedni trener po zmianie nie trafia do puli trenerów bez klubu (karuzela) — znika ze świata gry.
+* Test na danych PRÓBNYCH (`test.invalid`, paczka nr 901, nie do gry): `npx tsx scripts/aktualizacja-swiata/test-komunikaty.ts` — obie
+  kariery ✓; e2e #78 OK; parytet 215 OK.

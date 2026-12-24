@@ -1,0 +1,9 @@
+# Wzór paczki z oficjalnych komunikatów (sesja 7) — skopiuj do reczne/<RRRR-RR>-<okno>/komunikaty.csv (np. reczne/2026-27-zima/).
+# Separator „;”, UTF-8, linie od # pomijane. KAŻDY wiersz = jeden oficjalny komunikat (klub, Ekstraklasa S.A., PZPN, ZPN).
+# typ: transfer | wypozyczenie | powrot | odejscie | trener
+#   transfer / wypozyczenie / powrot: osoba = zawodnik, z = klub oddający, do = klub przyjmujący (nazwy jak w grze)
+#   odejscie: osoba = zawodnik, z = klub, do = dokąd (np. „za granicę (Bundesliga)”, „bez klubu”, „koniec kariery”)
+#   trener: osoba = nowy pierwszy trener, z = (puste), do = klub; kraj = narodowość (puste = Polska)
+# data = dzień oficjalnego potwierdzenia (komunikat / rejestracja); organ, tytul, url (https), opublikowano = źródło
+data;typ;osoba;z;do;kraj;organ;tytul;url;opublikowano
+#2027-02-10;transfer;Jan Kowalski;Wisła Płock;Lech Poznań;;Lech Poznań;Jan Kowalski nowym zawodnikiem Lecha;https://www.lechpoznan.pl/...;2027-02-10

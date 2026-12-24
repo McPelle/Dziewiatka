@@ -15,6 +15,8 @@ export { PACZKI_SWIATA } from "./paczki";
 /** Numer najnowszej paczki w grze. */
 export const NUMER_PACZKI = (): number => PACZKI_SWIATA.reduce((a, p) => Math.max(a, p.numer), 0);
 
+/** Ta sama osoba: imię i nazwisko bez nadmiarowych spacji (zawodnik z jednym członem, np. „Josema”, ma puste nazwisko). */
+const tenSam = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
 const znajdzKlub = (s: StanGry, nazwa: string) => Object.values(s.kluby ?? {}).find((k) => k.nazwa === nazwa);
 
 const dzien = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -22,7 +24,7 @@ const dzien = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSta
  *  (potwierdzenie w oknie PZPN — zawodnik nie zmienia klubu w grze wcześniej niż naprawdę). */
 function czeka(s: StanGry, z: ZmianaSwiata, dzis: string): string | null {
   if (z.odSezonu != null && (s.sezon ?? 0) < z.odSezonu) return `od sezonu ${z.odSezonu}/${String((z.odSezonu + 1) % 100).padStart(2, "0")}`;
-  if (z.typ === "transfer" && dzis && z.data > dzis) return `od ${z.data}`;
+  if ((z.typ === "transfer" || z.typ === "odejscie" || z.typ === "trener") && dzis && z.data > dzis) return `od ${z.data}`;
   return null;
 }
 /** Dzień gry (RRRR-MM-DD); świat bez kalendarza — pusty (czeka tylko na sezon). */
@@ -43,7 +45,7 @@ function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
     case "transfer": {
       const z0 = znajdzKlub(s, z.z), d = znajdzKlub(s, z.do); if (!z0 || !d) return "klub nie występuje w tym świecie";
       if (z0.id === s.mojKlub || d.id === s.mojKlub) return "dotyczy klubu gracza — decyduje gracz";
-      const id = z0.zawodnicy.find((x) => { const p = s.zawodnicy[x]; return p && `${p.imie} ${p.nazwisko}` === z.zawodnik; });
+      const id = z0.zawodnicy.find((x) => { const p = s.zawodnicy[x]; return p && tenSam(`${p.imie} ${p.nazwisko}`, z.zawodnik); });
       if (!id) return "zawodnika nie ma już w klubie (świat gry poszedł inną drogą)";
       z0.zawodnicy = z0.zawodnicy.filter((x) => x !== id); if (!d.zawodnicy.includes(id)) d.zawodnicy.push(id);
       const p = s.zawodnicy[id]; p.klubId = d.id;
@@ -51,6 +53,28 @@ function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
       // — prawdziwy numer po transferze poda dopiero oficjalny komunikat klubu (wtedy osobna zmiana w paczce)
       const zajete = new Set<number>([...(d.numeryZastrzezone ?? []), ...d.zawodnicy.filter((x) => x !== id).map((x) => s.zawodnicy[x]?.numer).filter((n): n is number => typeof n === "number" && n > 0)]);
       if (!(p.numer > 0) || zajete.has(p.numer)) { let n = p.poz === "BR" ? 12 : 2; while (zajete.has(n)) n++; p.numer = n; }
+      // sesja 7: wypożyczenie — klub macierzysty i powrót po sezonie (jak wypożyczenia silnika); powrót / transfer — bez wypożyczenia
+      if (z.rodzaj === "wypozyczenie") { p.macierzysty = z0.id; p.wypozyczenieDo = s.sezon; } else { p.macierzysty = undefined; p.wypozyczenieDo = undefined; }
+      return true;
+    }
+    case "odejscie": {
+      const z0 = znajdzKlub(s, z.z); if (!z0) return "klub nie występuje w tym świecie";
+      if (z0.id === s.mojKlub) return "dotyczy klubu gracza — decyduje gracz";
+      const id = z0.zawodnicy.find((x) => { const p = s.zawodnicy[x]; return p && tenSam(`${p.imie} ${p.nazwisko}`, z.zawodnik); });
+      if (!id) return "zawodnika nie ma już w klubie (świat gry poszedł inną drogą)";
+      z0.zawodnicy = z0.zawodnicy.filter((x) => x !== id);
+      const p = s.zawodnicy[id]; p.klubId = null; p.macierzysty = undefined; p.wypozyczenieDo = undefined;
+      if (!(s.wolni ?? []).includes(id)) (s.wolni ??= []).push(id);
+      return true;
+    }
+    case "trener": {
+      const k = znajdzKlub(s, z.klub); if (!k) return "klub nie występuje w tym świecie";
+      if (k.id === s.mojKlub) return "klub gracza — trenerem jest gracz";
+      if (k.trenerImie === z.imie && k.trenerNazwisko === z.nazwisko) return "ten trener już prowadzi klub";
+      // prawdziwa osoba z komunikatu klubu: imię i nazwisko z paczki, DNA i wygląd nada strażnik osób (bez starego trenerId/DNA)
+      k.trenerImie = z.imie; k.trenerNazwisko = z.nazwisko; k.trenerReal = true; k.trenerOd = s.sezon;
+      if (z.kraj) k.trenerKraj = z.kraj; else delete k.trenerKraj;
+      delete k.trenerDna; delete (k as { trenerId?: string }).trenerId;
       return true;
     }
     case "przepis": return true; // przepis działa przez moduł przepisów (klucz) — paczka tylko go ogłasza
@@ -88,7 +112,9 @@ export function zastosujPaczkiSwiata(s: StanGry, paczki: readonly PaczkaSwiata[]
 
 export function opisZmiany(z: ZmianaSwiata): string {
   switch (z.typ) {
-    case "transfer": return `${z.zawodnik}: ${z.z} → ${z.do}`;
+    case "transfer": return `${z.zawodnik}: ${z.z} → ${z.do}${z.rodzaj === "wypozyczenie" ? " (wypożyczenie)" : z.rodzaj === "powrot" ? " (powrót z wypożyczenia)" : ""}`;
+    case "odejscie": return `${z.zawodnik}: ${z.z} → ${z.dokad}`;
+    case "trener": return `trener: ${z.klub} — ${z.imie} ${z.nazwisko}`;
     case "nazwaLigi": return `liga: ${z.stara} → ${z.nowa}`;
     case "nazwaKlubu": return `klub: ${z.stara} → ${z.nowa}`;
     case "przepis": return `przepis: ${z.opis}`;
