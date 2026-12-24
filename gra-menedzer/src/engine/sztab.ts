@@ -107,12 +107,20 @@ export function obsadzSztabKlubu(s: StanGry, klub: Klub): void {
   }
   // Klub przystępuje do sezonu z przyznaną licencją — sztab startowy spełnia kryteria personalne swojego szczebla
   // (Podręcznik Licencyjny PZPN): brakująca rola jest obsadzana, a za niskie kwalifikacje podnoszone do minimum.
-  for (const w of wymogiLicencyjne(klub.poziom)) {
+  klub.sztab = sz;
+  dopelnijWymogiAI(s, klub);
+}
+/** Klub AI spełnia kryteria personalne swojego szczebla (licencja przyznana): brakująca rola obsadzana, za niskie kwalifikacje
+ *  podnoszone do minimum (start klubu; 2.1.20 [sztab] także na przełomie sezonu — następcy po rotacji, awans do wyższej ligi). */
+function dopelnijWymogiAI(s: StanGry, klub: Klub): void {
+  const wym = wymogiLicencyjne(klub.poziom); if (!wym.length) return;
+  const sz = (klub.sztab ??= {});
+  for (const w of wym) {
     const p = sz[w.rola] ?? (sz[w.rola] = nowyPracownik(s, w.rola, klub.poziom, { poziom: w.minPoziom }));
     if (p.poziom < w.minPoziom) { p.poziom = w.minPoziom; p.pensja = pensjaSztabu(p.poziom, klub.poziom); }
   }
-  klub.sztab = sz;
 }
+const minimumRoli = (klub: Klub, rola: RolaSztabu) => wymogiLicencyjne(klub.poziom).find((w) => w.rola === rola)?.minPoziom;
 
 /** Poziom specjalisty w danej roli (0 = wakat). Tylko klub gracza. */
 export function poziomSztabu(s: StanGry, rola: RolaSztabu): number {
@@ -237,8 +245,18 @@ export function sztabNowySezon(s: StanGry): void {
       if (p.lata != null) p.lata++;
       const wygasl = p.kontraktTyp !== "amator" && p.kontraktDo != null && p.kontraktDo < s.sezon;
       const emerytura = (p.wiek ?? 0) >= 64;
+      if (klub.id === s.mojKlub && !s.karieraZawodnika && !s.kadrySam && (wygasl || emerytura)) {
+        // 2.1.20 [sztab]: gracz nie prowadzi kadr sam — dyrektor sportowy stosuje regułę klubów AI (niżej): przedłużenie albo rotacja
+        const nowy = emerytura || szansa(0.3);
+        if (nowy) { if (!emerytura) oddajNaRynek(s, p, false); const min = minimumRoli(klub, rola); sz[rola] = nowyPracownik(s, rola, klub.poziom, min ? { poziom: Math.max(min, Math.min(5, p.poziom)) } : {}); }
+        else { p.kontraktDo = koniecUmowy(s, dlugoscKontraktu(klub.poziom)); p.kontraktTyp = kontraktTyp(klub.poziom); }
+        wiad(s, nowy
+          ? `🗂 Dyrektor sportowy: ${imieINazwisko(p)} (${NAZWA_ROLI[rola]}) ${emerytura ? "kończy karierę" : "odchodzi po wygaśnięciu umowy"} — następca: ${imieINazwisko(sz[rola]!)}. (Kadry możesz prowadzić sam: Sztab.)`
+          : `🗂 Dyrektor sportowy przedłużył umowę: ${imieINazwisko(p)} (${NAZWA_ROLI[rola]}) do ${p.kontraktDo}/${String((p.kontraktDo! + 1) % 100).padStart(2, "0")}.`);
+        continue;
+      }
       if (klub.id === s.mojKlub && !s.karieraZawodnika) { // P5: w karierze zawodnika o sztabie decyduje klub (jak każdy klub AI)
-        // Klub gracza: wygasła umowa bez przedłużenia = specjalista odchodzi (wraca na rynek). Gracz zatrudnia nowego.
+        // Klub gracza (kadry prowadzi sam): wygasła umowa bez przedłużenia = specjalista odchodzi (wraca na rynek). Gracz zatrudnia nowego.
         if (wygasl || emerytura) {
           const powod = emerytura ? "zakończył karierę" : "wygasł kontrakt — bez przedłużenia odszedł";
           if (!emerytura) oddajNaRynek(s, p, false); // SIL-073: emeryt nie wraca na rynek specjalistów
@@ -256,10 +274,33 @@ export function sztabNowySezon(s: StanGry): void {
       }
     }
   }
+  // 2.1.20 [sztab]: gracz nie prowadzi kadr sam — dyrektor sportowy obsadza wakaty etatów szczebla (odejścia w trakcie sezonu:
+  // podkupienie, konflikt, rezygnacja), a za niskie kwalifikacje wobec wymogów licencyjnych zastępuje (jak start klubu AI)
+  const mk = s.kluby[s.mojKlub];
+  if (mk && !s.karieraZawodnika && !s.kadrySam) dyrektorObsadzaEtaty(s, mk, roleDlaPoziomu(mk.poziom));
+  // 2.1.20 [sztab]: kluby AI przystępują do sezonu z licencją — po rotacji i awansach kryteria personalne szczebla spełnione
+  // (audyt licencjeSztabu.ts W9: następcy w Ekstraklasie poniżej UEFA A, beniaminkowie bez wymaganych ról)
+  for (const klub of Object.values(s.kluby)) if ((klub.id !== s.mojKlub || s.karieraZawodnika) && !klub.pozaLiga && !klub.pozaPiramida && !klub.wycofany) dopelnijWymogiAI(s, klub);
   odswiezRynekSztabu(s); // kara licencyjna za braki w sztabie sprawdzana dopiero w trakcie sezonu (czas na zatrudnienie)
 }
 
 function wiad(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); }
+
+/** Dyrektor sportowy (kadrySam = false) obsadza wakaty podanych etatów, a specjalistę z kwalifikacjami poniżej wymogu
+ *  licencyjnego zastępuje (rozwiązanie umowy z odprawą); następca ma co najmniej wymagane minimum. Przełom sezonu
+ *  (wszystkie etaty szczebla) i — 2.1.21 [sztab] W6 — w trakcie sezonu przed upływem terminu (dzienWakatowSztabu). */
+function dyrektorObsadzaEtaty(s: StanGry, mk: Klub, role: RolaSztabu[]): void {
+  mk.sztab ??= {}; const nowi: string[] = [];
+  const wym = new Map(wymogiLicencyjne(mk.poziom).map((w) => [w.rola, w.minPoziom]));
+  for (const rola of role) {
+    const ob = mk.sztab[rola], min = wym.get(rola) ?? 0;
+    if (ob && ob.poziom >= min) continue;
+    if (ob) oddajNaRynek(s, ob, true); // za niskie kwalifikacje wobec wymogu (np. po awansie) — rozwiązanie umowy z odprawą
+    const p = nowyPracownik(s, rola, mk.poziom, min ? { poziom: min } : {}); mk.sztab[rola] = p;
+    nowi.push(`${NAZWA_ROLI[rola]}: ${imieINazwisko(p)}${ob ? ` (za ${imieINazwisko(ob)} — kwalifikacje poniżej wymogu licencyjnego)` : ""}`);
+  }
+  if (nowi.length) wiad(s, `🗂 Dyrektor sportowy obsadził wakaty sztabu: ${nowi.join(", ")}. (Kadry możesz prowadzić sam: Sztab.)`);
+}
 
 /** Specjaliści klubu gracza z wygasającą umową (kontrakt kończy się w tym sezonie). */
 export function sztabWygasajacy(s: StanGry): { rola: RolaSztabu; p: Pracownik }[] {
@@ -281,8 +322,7 @@ export const modZmeczenie = (s: StanGry) => 1 - (poziomSztabu(s, "kondycja") * 0
 export const bonusRegeneracji = (s: StanGry) => poziomSztabu(s, "kondycja") * 2 + poziomSztabu(s, "fizjo") * 1.5;
 /** Mnożnik rozwoju zawodników (asystent). */
 export const modRozwoj = (s: StanGry) => 1 + poziomSztabu(s, "asystent") * 0.06;
-/** Mnożnik rozwoju bramkarzy (trener bramkarzy — dokładany do asystenta). */
-export const modRozwojBR = (s: StanGry) => poziomSztabu(s, "bramkarzy") * 0.08 * ((s.kluby[s.mojKlub]?.poziom ?? 1) >= 6 ? 0.5 : 1); // w niższych ligach trener bramkarzy dojeżdża raz w tygodniu
+// Trener bramkarzy (rozwój BR i gole tracone): rownowaga/index.ts — czynnikTreneraBR, mnoznikObronySztabu (każdy klub).
 /** Skrócenie kontuzji o tyle kolejek (fizjo), min efekt 0. */
 export const skrocenieKontuzji = (s: StanGry) => (poziomSztabu(s, "fizjo") >= 3 ? 1 : 0);
 
@@ -319,14 +359,86 @@ export function brakiLicencyjne(s: StanGry): (WymogLicencyjny & { obecny: number
   const k = s.kluby[s.mojKlub];
   return wymogiLicencyjne(k.poziom).map((w) => ({ ...w, obecny: k.sztab?.[w.rola]?.poziom ?? 0 })).filter((w) => w.obecny < w.minPoziom);
 }
-/** Kara Komisji ds. Licencji za braki kadrowe (wołane na starcie sezonu — klub gracza). */
+/** Kara Komisji ds. Licencji za jeden brak w kryteriach personalnych (MODEL: kwoty bez źródła). */
+export const stawkaKaryLicencyjnej = (poziomKlubu: number): number => [40000, 15000, 6000, 2000][Math.min(3, Math.max(0, poziomKlubu - 1))] ?? 0;
+/** Kara Komisji ds. Licencji za braki kadrowe — kontrola coroczna w 3. kolejce (klub gracza). Braki powstałe po tej kontroli
+ *  mają termin 60 dni (dzienWakatowSztabu) — kontrola ich nie karze, dopóki termin biegnie. */
 export function karaLicencyjnaSztabu(s: StanGry): void {
-  const braki = brakiLicencyjne(s);
-  if (!braki.length) return;
+  if (s.karieraZawodnika) return; // kariera zawodnika: klub zawodnika = klub AI (bez kar dla gracza)
   const k = s.kluby[s.mojKlub];
-  const stawka = [40000, 15000, 6000, 2000][Math.min(3, k.poziom - 1)] ?? 0;
-  const kara = stawka * braki.length;
+  const wak = s.wakatySztabu?.klub === k.id ? s.wakatySztabu.role : undefined;
+  const braki = brakiLicencyjne(s).filter((b) => { const e = wak?.[b.rola]; return !e || e.zastany; });
+  if (!braki.length) return;
+  const kara = stawkaKaryLicencyjnej(k.poziom) * braki.length;
   if (!kara) return;
   k.kasa -= kara;
-  wiad(s, `📑 Komisja ds. Licencji: braki w kryteriach personalnych (${braki.map((b) => b.opis).join(", ")}) — kara ${kara.toLocaleString("pl")} zł. Uzupełnij sztab przed kolejnym sezonem.`);
+  // brak zastany po kontroli = termin minął: kolejna kara co 4 tygodnie do uzupełnienia (dzienWakatowSztabu)
+  const dz = s.licznikDni ?? 0; const w = (s.wakatySztabu = wak ? s.wakatySztabu! : { klub: k.id, role: {} });
+  for (const b of braki) w.role[b.rola] = { od: dz - DNI_NA_ZASTEPSTWO_SZTABU, kara: dz };
+  wiad(s, `📑 Komisja ds. Licencji: braki w kryteriach personalnych (${braki.map((b) => b.opis).join(", ")}) — kara ${kara.toLocaleString("pl")} zł. Uzupełnij sztab — do tego czasu kolejna kara co 4 tygodnie.`);
+}
+
+// ——— 2.1.21 [sztab] W6: termin na obsadzenie etatu wymaganego licencją w trakcie sezonu ———
+/** UEFA Club Licensing and Financial Sustainability Regulations, Edition 2025, art. 58.01 („Duty of replacement during the
+ *  season”): funkcja, która zwolni się w trakcie sezonu licencyjnego, ma być w ciągu maksymalnie 60 dni objęta przez osobę
+ *  z wymaganymi kwalifikacjami (art. 58.02: przedłużenie przy chorobie/wypadku; art. 18.02: niespełnienie = sankcja z katalogu
+ *  licencjodawcy, nie odmowa licencji). Podręcznik licencyjny PZPN 2026/27 nieodczytany (pzpn.pl: 403) — 60 dni na szczeblach
+ *  krajowych to przeniesienie reguły UEFA (README licencjeSztabu, W6). */
+export const DNI_NA_ZASTEPSTWO_SZTABU = 60;
+/** Kara po terminie powtarzana co 4 tygodnie do uzupełnienia (jak P.21 personelu — karaPersonelu). MODEL. */
+export const DNI_POWTORNEJ_KARY_SZTABU = 28;
+/** Dyrektor sportowy (kadrySam = false) znajduje następcę w 3 tygodnie — przed terminem. MODEL. */
+export const DNI_DYREKTORA_SZTABU = 21;
+
+/** Kto pełni obowiązki na wakacie etatu (tekst wiadomości). */
+function pelniacyObowiazki(k: Klub, rola: RolaSztabu): string {
+  const sz = k.sztab ?? {};
+  const ob = sz[rola];
+  if (ob) return `${imieINazwisko(ob)} — ${kwalifikacjaSztabu(ob)}, poniżej wymogu`;
+  const kto = (r: RolaSztabu, opis: string) => (sz[r] ? `${imieINazwisko(sz[r]!)} (${opis})` : undefined);
+  if (rola === "asystent") return kto("bramkarzy", "trener bramkarzy") ?? kto("kondycja", "trener przygotowania motorycznego") ?? "pierwszy trener sam prowadzi zajęcia";
+  if (rola === "bramkarzy") return kto("asystent", "I asystent") ?? "pierwszy trener";
+  return kto("kondycja", "trener przygotowania motorycznego") ?? "lekarz klubowy z masażystą na umowę zlecenia";
+}
+
+/** Hak dzienny (dzien.ts): wakaty etatów wymaganych licencją w klubie gracza. Brak powstały po kontroli w 3. kolejce (albo
+ *  wykryty po wczytaniu zapisu bez pola) → wiadomość o terminie 60 dni; po terminie kara (stawkaKaryLicencyjnej) i kolejna co
+ *  4 tygodnie; uzupełnienie kasuje licznik. Dyrektor sportowy obsadza wakat po 3 tygodniach. Braki z okresu letniego
+ *  i kolejek do kontroli (`zastany`) rozlicza kontrola coroczna. Kariera zawodnika: klub zawodnika jak klub AI — obsadza sam, bez kar. */
+export function dzienWakatowSztabu(s: StanGry): void {
+  const k = s.kluby[s.mojKlub];
+  if (!k || s.zwolniony) { s.wakatySztabu = undefined; return; }
+  if (s.karieraZawodnika) {
+    s.wakatySztabu = undefined;
+    if (!k.pozaLiga && !k.pozaPiramida && !k.wycofany && brakiLicencyjne(s).length) dopelnijWymogiAI(s, k);
+    return;
+  }
+  const braki = brakiLicencyjne(s);
+  if (!braki.length) { s.wakatySztabu = undefined; return; }
+  const dz = s.licznikDni ?? 0;
+  if (!s.wakatySztabu || s.wakatySztabu.klub !== k.id) s.wakatySztabu = { klub: k.id, role: {} };
+  const w = s.wakatySztabu;
+  for (const r of Object.keys(w.role) as RolaSztabu[]) if (!braki.some((b) => b.rola === r)) delete w.role[r];
+  const przedKontrola = s.okres?.rodzaj === "lato" || s.kolejka <= 3; // kontrola coroczna: realia.ts, mecz kolejki r === 3 (s.kolejka przed zwiększeniem)
+  // dyrektor sportowy: następca z wymaganym minimum przed upływem terminu
+  if (!s.kadrySam) {
+    const role = braki.filter((b) => { const e = w.role[b.rola]; return e && dz - e.od >= (e.zastany ? 7 : DNI_DYREKTORA_SZTABU); }).map((b) => b.rola); // brak sprzed kontroli w 3. kolejce: tydzień
+    if (role.length) { dyrektorObsadzaEtaty(s, k, role); for (const r of role) delete w.role[r]; }
+  }
+  for (const b of brakiLicencyjne(s)) {
+    let e = w.role[b.rola];
+    if (przedKontrola) { if (!e || !e.zastany) w.role[b.rola] = { od: e?.od ?? dz, zastany: true }; continue; }
+    if (!e || e.zastany) {
+      e = w.role[b.rola] = { od: dz };
+      wiad(s, `⏳ Wymóg licencyjny: ${b.opis} — ${b.obecny ? "kwalifikacje poniżej wymogu" : "wakat"}. ${DNI_NA_ZASTEPSTWO_SZTABU} dni na uzupełnienie (pełniący obowiązki: ${pelniacyObowiazki(k, b.rola)}). ` +
+        (s.kadrySam ? "Zatrudnij następcę: Sztab → Rynek." : "Dyrektor sportowy szuka następcy.") + " (przepisy licencyjne UEFA)");
+      continue;
+    }
+    const dni = dz - e.od;
+    if (dni <= DNI_NA_ZASTEPSTWO_SZTABU || (e.kara != null && dz - e.kara < DNI_POWTORNEJ_KARY_SZTABU)) continue;
+    const kara = stawkaKaryLicencyjnej(k.poziom); if (!kara) continue;
+    e.kara = dz; k.kasa -= kara;
+    wiad(s, `📑 Komisja ds. Licencji: ${b.opis} — brak od ${dni} dni (termin ${DNI_NA_ZASTEPSTWO_SZTABU} dni minął) — kara ${kara.toLocaleString("pl")} zł. Kolejna co 4 tygodnie do uzupełnienia.`);
+  }
+  if (!Object.keys(w.role).length) s.wakatySztabu = undefined;
 }

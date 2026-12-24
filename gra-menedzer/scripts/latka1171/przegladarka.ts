@@ -4,7 +4,7 @@ import http from "node:http"; import fs from "node:fs"; import path from "node:p
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const GRA = path.resolve(__dirname, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 export const TMP = process.env.L1171_TMP || (fs.existsSync(SCR) ? path.join(SCR, "l1171") : path.join(os.tmpdir(), "l1171"));
 
 export interface Przegladarka {

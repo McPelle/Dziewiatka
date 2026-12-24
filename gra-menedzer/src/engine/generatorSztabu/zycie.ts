@@ -64,6 +64,14 @@ export function dzienSztabu(s: StanGry, data: Date, mecz = false): void {
   sprzatnijPamiec(st, dz);
   // decyzje bez odpowiedzi → domyślna
   for (const d of [...st.decyzje]) if (dz >= d.doDnia) odpowiedzSztabu(s, d.id, d.domyslna);
+  // 2.1.20 [sztab]: 30 dni przed końcem umów (30.06) — lista wygasających i kto o nich zdecyduje
+  if (data.getMonth() === 5 && st.pamiec[`wyg30:${s.sezon}`] == null && !s.karieraZawodnika) {
+    st.pamiec[`wyg30:${s.sezon}`] = s.sezon;
+    const etaty = Object.values(k.sztab ?? {}).filter((p) => p && p.kontraktDo != null && p.kontraktDo <= s.sezon).map((p) => imieINazwisko(p!));
+    const osoby = st.osoby.filter((c) => !c.rdzen && c.umowaDo != null && c.umowaDo <= s.sezon).map((c) => kto(c));
+    const lista = [...etaty, ...osoby];
+    if (lista.length) wpis(s, st, `📄 Za 30 dni (30.06) wygasają umowy: ${lista.join(", ")}. ${s.kadrySam ? "Kadry prowadzisz sam — przedłuż albo zatrudnij następców (Sztab)." : "Dyrektor sportowy przedłuży je albo znajdzie następców; możesz przejąć kadry (Sztab → prowadzę kadry sam)."}`, true);
+  }
   // urodziny
   const dzis = dd(data);
   for (const c of st.osoby) if (c.urodziny === dzis && st.pamiec[`ur:${c.id}`] !== s.sezon) {

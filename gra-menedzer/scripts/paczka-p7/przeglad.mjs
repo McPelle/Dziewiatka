@@ -21,7 +21,7 @@ const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[
 const WARTOSCI = new Set(["--urzadzenia", "--tylko", "--wyjscie", "--zapisy"]);
 const ZAPISY = arg("zapisy");
 const [katalog, etykieta = "po"] = argv.filter((a, i) => !a.startsWith("--") && !WARTOSCI.has(argv[i - 1]));
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const WYJ = path.resolve(arg("wyjscie", fs.existsSync(SCR) ? path.join(SCR, "p7_zrzuty") : "/tmp/p7_zrzuty"));
 const URZ = arg("urzadzenia", "iphone,android").split(",");
 const TYLKO = arg("tylko") ? new Set(arg("tylko").split(",")) : null;

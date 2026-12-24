@@ -46,7 +46,7 @@ export function Terminarz({ s }: { s: StanGry }) {
           { e: "Zdobyte pkt", v: bil.w * 3 + bil.r, kolor: M.akcent },
         ]} />
       <KolumnyUkladu maks={2}>
-      {s.relacjaPuchar && s.relacjaPuchar.sezon === s.sezon && (s.licznikDni ?? 0) - s.relacjaPuchar.licznik <= 4 && <Relacja s={s} w={s.relacjaPuchar.w} tytul={`🏆 ${s.relacjaPuchar.nazwa}`} />}
+      {s.relacjaPuchar && s.relacjaPuchar.sezon === s.sezon && (s.licznikDni ?? 0) - s.relacjaPuchar.licznik <= 4 && <Relacja s={s} w={s.relacjaPuchar.w} tytul={`${/^Zaległy/.test(s.relacjaPuchar.nazwa) ? "📋" : "🏆"} ${s.relacjaPuchar.nazwa}`} />}
       {ostatni && <Relacja s={s} w={ostatni} />}
       {/* „Twoje mecze” — ta sama lista co w zakładce Mecze kariery zawodnika (mecz/ListaTwoichMeczow) */}
       <ListaTwoichMeczow pozycje={pozycje.map((p) => ({ ...p, onPress: p.pauza ? undefined : () => setKarta({ dom: p.dom!.id, gosc: p.gosc!.id, wynik: liga.wyniki[p.r]?.find((w) => w.dom === s.mojKlub || w.gosc === s.mojKlub) ?? null, liga, kolejka: p.r, rozgrywki: nazwaLigi(liga.nazwa), data: dataKolejki(s.sezon, liga.terminarz.length, p.r, kal).tekst }) }))}

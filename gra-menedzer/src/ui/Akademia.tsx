@@ -6,7 +6,7 @@ import { kwotaSkrot } from "./ds/ekrany";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
-import { LIMIT_JUNIOROW, promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
+import { LIMIT_JUNIOROW, promujJuniora, promujJunioraDoRezerw, rezerwyDlaJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
 import { oknoOtwarte } from "../engine/sezon";
 import { mojPucharJun, mojaLigaJun, mojeWynikiJun, najblizszeMeczeJun, raportAkademii, tabelaJun, wPucharzeJun } from "../engine/ligaJuniorow";
 import type { KatJun, StanGry } from "../engine/types";
@@ -159,6 +159,12 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
               onPress={() => { const b = promujJuniora(s, z.id); odswiez(); if (b) komunikat(b); }}>
               <Text style={[st.przyciskMalyTekst, { color: pelno ? K.szary : K.zielony }]}>Powołaj ›</Text>
             </Pressable>
+            {z.wiek >= 15 && rezerwyDlaJuniora(s) && (
+              <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]}
+                onPress={() => { const b = promujJunioraDoRezerw(s, z.id); odswiez(); if (b) komunikat(b); }}>
+                <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Do rezerw</Text>
+              </Pressable>
+            )}
             {z.wiek >= 16 && oknoOtwarte(s) && (
               <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]}
                 onPress={() => { const b = wypozyczJuniora(s, z.id); odswiez(); if (b) komunikat(b); }}>

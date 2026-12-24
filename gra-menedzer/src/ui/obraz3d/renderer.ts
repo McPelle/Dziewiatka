@@ -9,6 +9,7 @@
 //  • moduły z zasobami związanymi z kontekstem (mapa otoczenia PMREM, płótna tekstur) rejestrują sprzątanie (poZwolnieniu).
 import * as THREE from "three";
 import { zarejestrujDiag } from "./diag";
+import { czekajNaObrazy3D, obrazyWstrzymane } from "./wstrzymanie";
 
 const CZAS_ZYCIA = 2500;
 const BLEDY_MAX = 5;
@@ -55,6 +56,8 @@ function zwolnij() {
   wlasneZwolnienie = true; try { x.forceContextLoss(); } catch { /* */ } wlasneZwolnienie = false;
   try { x.domElement.width = x.domElement.height = 1; } catch { /* */ }
 }
+/** Oddaje kontekst offscreen od razu, jeśli nie rysuje (otwiera się pełna scena 3D — telefon nie trzyma obu naraz). */
+export function zwolnijObrazy3D() { zwolnij(); }
 function planujZwolnienie() { if (zwolnienie) clearTimeout(zwolnienie); zwolnienie = setTimeout(zwolnij, CZAS_ZYCIA); }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") zwolnij(); });
 
@@ -62,6 +65,7 @@ if (typeof document !== "undefined") document.addEventListener("visibilitychange
  *  przezroczyste tło, sRGB, NeutralToneMapping, bez cieni (praca włącza je sama), piksele 1:1. null — brak WebGL / błąd. */
 export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) => Promise<T> | T): Promise<T | null> {
   const zad = lancuch.then(async () => {
+    await czekajNaObrazy3D(); // okno 360° otwarte — prace w tle czekają
     if (zwolnienie) { clearTimeout(zwolnienie); zwolnienie = null; }
     const x = zbuduj(); if (!x) return null;
     x.setPixelRatio(1); x.outputColorSpace = THREE.SRGBColorSpace; x.toneMapping = THREE.NeutralToneMapping; x.toneMappingExposure = 1.05;
@@ -73,7 +77,7 @@ export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) =>
       const ms = Math.round(teraz() - t0);
       Object.assign(diagRenderera, { prace: diagRenderera.prace + 1, msOstatniej: ms, msSuma: diagRenderera.msSuma + ms, msMaks: Math.max(diagRenderera.msMaks, ms), ostatnia: nazwa });
       try { x.renderLists.dispose(); } catch { /* */ }
-      if (typeof document !== "undefined" && document.visibilityState === "hidden") zwolnij(); else planujZwolnienie();
+      if (typeof document !== "undefined" && (document.visibilityState === "hidden" || obrazyWstrzymane())) zwolnij(); else planujZwolnienie();
     }
   });
   lancuch = zad.catch(() => undefined);

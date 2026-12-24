@@ -18,7 +18,7 @@ const ZIARNA = zakres.includes("-") ? (([a, b]) => Array.from({ length: b - a + 
 const AKCJE = Number(arg("akcje", "60"));
 const Z3D = argv.includes("--z-3d"), ZRZUTY = argv.includes("--zrzuty");
 const ZAPISY = arg("zapisy");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const WYJ = path.resolve(arg("wyjscie", fs.existsSync(SCR) ? path.join(SCR, "p7_zrzuty", "fuzzer") : "/tmp/p7_fuzzer"));
 const SZUM = /favicon|play\(\) (request|failed)|NotAllowedError|user didn't interact|AudioContext|GPU stall|GL_CLOSE_PATH_NV|WebGL: too many errors|Automatic fallback to software WebGL|React DevTools|status of 50[234]|Autozapis kariery nieudany/i;
 const PROFILE = {

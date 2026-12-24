@@ -14,7 +14,7 @@ import { PROFILE, kontekstProfilu, wybierzProfile } from "../studio-grafiki/prof
 import { wykryj, znajdzPodzakladki } from "./wykrywacz.mjs";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : d; };
 const KATALOG = path.resolve(arg("--katalog", path.join(SCR, "przewijanie", "build")));
 const WY = path.resolve(arg("--wyjscie", path.join(SCR, "przewijanie", "wynik"))); fs.mkdirSync(WY, { recursive: true });

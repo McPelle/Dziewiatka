@@ -1,19 +1,36 @@
 {
-  "numer": "2.1.21",
+  "numer": "2.1.22",
   "data": "24.12.2026",
   "wydana": true,
   "coNowego": [
-    "Nowa kariera bez podwójnych statystyk: prawdziwi zawodnicy mają przy starcie poprawny dorobek (wcześniej część była liczona dwa razy).",
-    "1. Liga: jesień ma 18 kolejek z przerwami na okna FIFA; trwający sezon w starym zapisie kończy się po staremu.",
-    "Mecz: urazy liczone jednym wzorem we wszystkich trybach, czerwone kartki zależne od poziomu ligi, rzuty karne na żywo jak w symulacji, walkower przy mniej niż 7 zawodnikach.",
-    "Szybszy „Kontynuuj karierę” (na iPhonie poniżej 1 s), mniejsza paczka startowa, autozapis bez przycinania gry na Androidzie.",
-    "Zapis gry: przełom sezonu i ekrany sponsorów i sprzętu nie zmieniają już gry zależnie od klikania; historia karier nie jest podmieniana przy wczytaniu.",
-    "Puchar wojewódzki gra się w swój dzień także w okresie przygotowawczym; zawodnik, który odszedł, znika ze składu i ławki.",
-    "Ludzie świata: osoby z życia klubu zachowują imię przez kolejne sezony, każda osoba jest jedna na cały świat; mniejszy zapis.",
-    "Kluby komputera częściej zmieniają trenera po słabych wynikach; asystent mocniej dopasowuje ustawienie do rywala.",
-    "Hala i plaża: urazy, sędziowie i kartki oraz finanse sekcji przez wiele sezonów."
+    "Podgląd stroju 360° na iPhonie: naprawione zamykanie gry przy przełączaniu „Z zawodnikiem” i „Sam strój”, powrót do zawodnika jest natychmiastowy, a sam strój jest bez oczu i zębów w powietrzu.",
+    "Pogoda przekłada mecze: odwołany mecz ligowy wraca w terminie zastępczym, także w środku tygodnia.",
+    "Obozy i okres przygotowawczy budują kondycję i chronią przed urazami mięśniowymi; tak samo działa to u klubów komputera.",
+    "Trener bramkarzy, trener przygotowania fizycznego i analityk mają realny wpływ na drużynę; licencje w sztabie wg wymogów szczebla, z czasem na obsadzenie wakatu.",
+    "Skauting młodzieży zależy od poziomu skauta, a wychowankowie częściej trafiają do kadr.",
+    "Puchary europejskie: kadry 232 klubów na sezon 2026/27 i siła polskich klubów bliższa prawdziwym wynikom.",
+    "Baraże o Ekstraklasę, 1. i 2. Ligę: licencje sprawdzane przed barażami, poprawione terminy.",
+    "Nowe gry: prawdziwi prezesi klubów Ekstraklasy, 1. i 2. Ligi oraz uzupełnione dane klubów z niższych lig.",
+    "Hala i plaża: wypożyczenia w futsalu, puchary europejskie i kalendarz plaży wg regulaminów.",
+    "Zapis gry: naprawa dawnych karier z podwojonymi statystykami; nowa kariera i jej wczytanie dają ten sam świat."
   ],
   "historia": [
+    {
+      "numer": "2.1.22",
+      "data": "24.12.2026",
+      "coNowego": [
+        "Podgląd stroju 360° na iPhonie: naprawione zamykanie gry przy przełączaniu „Z zawodnikiem” i „Sam strój”, powrót do zawodnika jest natychmiastowy, a sam strój jest bez oczu i zębów w powietrzu.",
+        "Pogoda przekłada mecze: odwołany mecz ligowy wraca w terminie zastępczym, także w środku tygodnia.",
+        "Obozy i okres przygotowawczy budują kondycję i chronią przed urazami mięśniowymi; tak samo działa to u klubów komputera.",
+        "Trener bramkarzy, trener przygotowania fizycznego i analityk mają realny wpływ na drużynę; licencje w sztabie wg wymogów szczebla, z czasem na obsadzenie wakatu.",
+        "Skauting młodzieży zależy od poziomu skauta, a wychowankowie częściej trafiają do kadr.",
+        "Puchary europejskie: kadry 232 klubów na sezon 2026/27 i siła polskich klubów bliższa prawdziwym wynikom.",
+        "Baraże o Ekstraklasę, 1. i 2. Ligę: licencje sprawdzane przed barażami, poprawione terminy.",
+        "Nowe gry: prawdziwi prezesi klubów Ekstraklasy, 1. i 2. Ligi oraz uzupełnione dane klubów z niższych lig.",
+        "Hala i plaża: wypożyczenia w futsalu, puchary europejskie i kalendarz plaży wg regulaminów.",
+        "Zapis gry: naprawa dawnych karier z podwojonymi statystykami; nowa kariera i jej wczytanie dają ten sam świat."
+      ]
+    },
     {
       "numer": "2.1.21",
       "data": "24.12.2026",

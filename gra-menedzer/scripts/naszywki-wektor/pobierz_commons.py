@@ -8,7 +8,7 @@ Pliki → <scratchpad>/naszywki_puchary/commons/ (+ opis licencji .json). Nie ob
 """
 import hashlib, json, os, sys, time, urllib.parse, urllib.request
 
-KAT = os.environ.get("COMMONS_KAT", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/naszywki_puchary/commons")
+KAT = os.environ.get("COMMONS_KAT", os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/naszywki_puchary/commons")
 UA = "Dziewiatka-gra/1.0 (gra-menedzer, badania naszywek; skrypt scripts/naszywki-wektor/pobierz_commons.py)"
 API = "https://commons.wikimedia.org/w/api.php"
 os.makedirs(KAT, exist_ok=True)

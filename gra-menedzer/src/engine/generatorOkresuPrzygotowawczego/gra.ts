@@ -24,6 +24,7 @@ import { NAZWY_FAZ, OBC, dzienTygodnia, faza, trescDnia, type DzienPlanu, type T
 import { dniZablokowane, datyUefaKlubu, klubWEuropie, terminyOkresu } from "./terminy";
 import { odwolaniePogoda, propozycjeSparingow, temperatura, upal } from "./sparingi";
 import { efektPrzygotowanAI, planyAI, zajetyAI } from "./ai";
+import { mnKondycjiDnia, szansaUrazuPrzygotowan, zaliczDzienPrzygotowan, zapiszPrzygotowanieKlubu } from "./przygotowanie";
 import type { ArchiwumOkresu, OfertaObozu, PropozycjaSparingu, StanOkresuGen, WpisDziennika, WynikTestow } from "./typy";
 import { dataKrotko, dataSlownie, iso, nrDnia, plusDni, rng, tasuj, ziarnoKariery, zIso } from "./los";
 import { odm } from "../losuj";
@@ -335,12 +336,12 @@ export function dzienPrzygotowanGen(s: StanGry, kadraWszyscy: Zawodnik[]): { wpi
   // zmęczenie i urazy przeciążeniowe
   const obc = OBC[pl.typ] * mn.kondycja;
   g.zmeczenie = Math.round((g.zmeczenie * 0.82 + obc) * 100) / 100;
+  zaliczDzienPrzygotowan(s, kadra, OBC[pl.typ], mn.kondycja); // sesja 5 (L1): udział w pracy okresu → przygotowanie na rundę
   if (obc > 0 && pl.typ !== "sparing") {
     const rr = rng(ziarnoKariery(s), "uraz", s.sezon, o.rodzaj, o.dzien);
-    const swiezo = o.dzien - o.dniUrlopu < 6 ? 1.35 : 1;
     for (const z of kadra) {
       if (z.kontuzja > 0) continue;
-      const p = 0.0016 * obc * mn.uraz * swiezo * (1 + Math.max(0, g.zmeczenie - 6) * 0.2) * (z.podatnosc ?? 1) * (upl ? 1.15 : 1) * (snieg && k.poziom >= 4 ? 1.2 : 1) * (z.wiek >= 31 ? 1.2 : 1);
+      const p = szansaUrazuPrzygotowan(z, { obc, planUraz: mn.uraz, dzienPrzyg: o.dzien - o.dniUrlopu, zmeczenie: g.zmeczenie, upal: !!upl, snieg: snieg && k.poziom >= 4 }); // wspólne z klubami AI (przygotowanie.ts)
       if (rr() < p) {
         const u = losujUraz(s, z, { lekki: rr() < 0.7, murawa: snieg || g.rodzaj === "zima" ? "sztuczna" : undefined });
         nadajUraz(s, z, u.typ, u.dni, u.ciezki);
@@ -359,7 +360,7 @@ export function dzienPrzygotowanGen(s: StanGry, kadraWszyscy: Zawodnik[]): { wpi
   const p = profil(k.poziom);
   return {
     wpisy: w, trening, nieobecni, pozaObozem,
-    mnKondycja: pl.typ === "wolne" ? 1.5 : pl.typ === "regeneracja" ? 1.4 : pl.typ === "badania" ? 0.3 : faza(o.dzien - o.dniUrlopu, o.dniPrzygotowan) === 4 ? 2 * mn.kondycja : (pl.typ === "dwaTreningi" ? 1.35 : 1) * mn.kondycja,
+    mnKondycja: mnKondycjiDnia(pl.typ, faza(o.dzien - o.dniUrlopu, o.dniPrzygotowan), mn.kondycja), // wspólne z klubami AI (przygotowanie.ts)
     mnRozwoj: !trening ? 0 : (pl.typ === "dwaTreningi" ? 1.35 : pl.typ === "badania" ? 0.3 : 1) * (p.zawodowy ? 1 : 1.5) * mn.rozwoj,
   };
 }
@@ -420,6 +421,7 @@ export function zakonczOkresGen(s: StanGry): string[] {
   (x.okresyArchiwum ??= []).push({ sezon: s.sezon, rodzaj: o.rodzaj as Rodzaj, klub: k.nazwa, oboz: g?.oboz?.dni ? g.oboz.nazwa : undefined, obciazenie: g?.obciazenie ?? "umiarkowane",
     sparingi: o.sparingi.map((sp) => ({ data: iso(dataDniaOkresu(o, sp.dzien)), rywal: sp.rywal, wynik: sp.wynik, odwolany: sp.odwolany, format: sp.format })), kondycja: sr((z) => z.kondycja), zgranie: sr((z) => z.zgranie ?? 70), urazy, koszt });
   if (x.okresyArchiwum.length > 30) x.okresyArchiwum.splice(0, x.okresyArchiwum.length - 30);
+  zapiszPrzygotowanieKlubu(s, kadra); // sesja 5 (L1–L2): przygotowanie kadry na rundę
   try { efektPrzygotowanAI(s, o.rodzaj as Rodzaj); } catch { /* AI — tło */ }
   return [tekst];
 }

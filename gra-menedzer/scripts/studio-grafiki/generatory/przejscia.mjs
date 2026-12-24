@@ -14,7 +14,7 @@ let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromiu
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const WY = process.argv[2]; if (!WY || WY.startsWith("--")) { console.error("użycie: przejscia.mjs <wyjście> [--profil iphone|android|oba] [--cpu 4] [--ogranicz-ruch]"); process.exit(2); }
 fs.mkdirSync(WY, { recursive: true });
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const kat = arg("--katalog", path.join(process.env.STUDIO_TMP || path.join(SCR, "studio_grafiki"), "szybki"));
 const CPU = +arg("--cpu", "1"), WOLNIEJ = +arg("--wolniej", "1"), OGR = process.argv.includes("--ogranicz-ruch"), TLO2D = process.argv.includes("--tlo-2d");
 const KLUB = arg("--klub", "Lech Poznań"), LIGA = arg("--liga", "PKO BP Ekstraklasa");

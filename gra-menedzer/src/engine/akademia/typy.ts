@@ -30,6 +30,8 @@ export interface PolitykaAkademii {
   internat: boolean;        // klub opłaca internat dla dojeżdżających z daleka
   sms: boolean;             // współpraca ze szkołą mistrzostwa sportowego (klasy sportowe, plan pod treningi)
   uksPartnerzy: number;     // liczba UKS-ów / szkółek partnerskich (umowy o współpracy)
+  /** 2.1.20: false — gracz prowadzi nabór sam; inaczej dyrektor akademii uzupełnia grupy U-17/U-19 do minimum (juniorzy.ts) */
+  naborDyrektor?: boolean;
 }
 
 /** Rozliczenie akademii w sezonie (zł). Tylko przepływy DODATKOWE wobec planu budżetu klubu (generatorFinansow). */

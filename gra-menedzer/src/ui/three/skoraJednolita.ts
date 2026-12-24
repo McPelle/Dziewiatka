@@ -35,6 +35,10 @@ export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
 /** Jasność karnacji dla ożywienia (z płaskiej karnacji twarzModelu: skoraPlaska). */
 export const jasnoscKarnacji = (plaska: THREE.Color) => plaska.r * 0.3 + plaska.g * 0.55 + plaska.b * 0.15;
 
+/** 2.1.20 (sesja 5, pkt 31): wilgoć skóry 0..1 — deszcz (ustawia ją ustawStanStroju razem z przemoczeniem stroju; w meczu pogoda
+ *  jest wspólna dla wszystkich postaci, więc jeden uniform). Mokra skóra: niższa szorstkość (połysk wody), lekko ciemniejsza. */
+export const WILGOC_SKORY = { value: 0 };
+
 /** Stan skóry postaci zapisany na korzeniu (userData.skoraJednolita) przez ustawTwarz. */
 export interface StanSkory { jas: { value: number } }
 export function stanSkory(korzen: THREE.Object3D): StanSkory {
@@ -49,15 +53,16 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
   if (doklejone.has(m) || (m as THREE.MeshStandardMaterial).userData?.twarz) return; // materiał twarzy ma funkcję w swoim shaderze
   doklejone.add(m);
   { const t = m.userData.tsl, d = daneTSL(m) as { jas?: unknown } | undefined; // P16: port WebGPU
-    if (t === "mankiet" && d) d.jas = st.jas; else if (!t || t === "tkanina" || t === "skora") oznaczTSL(m, "skora", { jas: st.jas }); }
+    if (t === "mankiet" && d) d.jas = st.jas; else if (!t || t === "tkanina" || t === "skora") oznaczTSL(m, "skora", { jas: st.jas, mokro: WILGOC_SKORY }); }
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r);
-    sh.uniforms.uSkJas = st.jas;
-    sh.fragmentShader = GLSL_SKORA_JEDNOLITA.replace("vec3 skoraJednolita", "uniform float uSkJas;\nvec3 skoraJednolita") + sh.fragmentShader
-      .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = skoraJednolita(diffuseColor.rgb, uSkJas);");
+    sh.uniforms.uSkJas = st.jas; sh.uniforms.uSkMokro = WILGOC_SKORY;
+    sh.fragmentShader = GLSL_SKORA_JEDNOLITA.replace("vec3 skoraJednolita", "uniform float uSkJas; uniform float uSkMokro;\nvec3 skoraJednolita") + sh.fragmentShader
+      .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = skoraJednolita(diffuseColor.rgb, uSkJas) * (1.0 - 0.08 * uSkMokro);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; // mokra skóra (deszcz)");
   };
-  m.customProgramCacheKey = () => klucz() + "|skj";
+  m.customProgramCacheKey = () => klucz() + "|skj2";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }

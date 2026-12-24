@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const OUT = arg("--wyjscie", fs.existsSync(SCR) ? path.join(SCR, "twarze_podobienstwo") : path.join(os.tmpdir(), "twarze_podobienstwo"));
 fs.mkdirSync(OUT, { recursive: true });
 const MECZ = process.argv.includes("--mecz"), TATUAZE = process.argv.includes("--tatuaze");
