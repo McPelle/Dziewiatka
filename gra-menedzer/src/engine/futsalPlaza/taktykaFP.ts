@@ -7,7 +7,7 @@
 // zmiany lotne bez limitu). Dane o lotnym bramkarzu: FIFA TSG Futsal World Cup 2024 (4,2% akcji 5 na 4 kończy się golem,
 // 6,5% golem straconym — aiZawodnika3d/hala.ts uzyjLotnegoBramkarza).
 // MODEL GRY: skutki wyborów (punkty siły w symulacji), reguła wyboru asystenta. Wybór asystenta daje 0 — wyniki bez zmian;
-// wybór ręczny gorzej dopasowany do rywala kosztuje do kilku punktów siły (exp(Δ/45) w symulujMecz ≈ 2% goli na punkt).
+// wybór ręczny dobrze dopasowany do rywala daje do +1,5 pkt, źle — do −3 pkt (exp(Δ/45) w symulujMecz ≈ 2% goli na punkt).
 import type { StanGry } from "../types";
 import { stanFP } from "./stan";
 
@@ -53,17 +53,19 @@ export function autoTaktykaFP(d: DyscFP, roznica: number): Omit<TaktykaFP, "auto
 
 const KROK_N: Record<NastawienieFP, number> = { obronne: 0, zrownowazone: 1, ofensywne: 2 };
 const KROK_P: Record<PressingFP, number> = { niski: 0, sredni: 1, wysoki: 2 };
-/** Skutek wyboru w punktach siły (dodatek do bonusu drużyny w symulujMecz). Asystent = 0; ręcznie: koszt odejścia od wyboru
- *  dopasowanego do rywala (nastawienie 1 pkt/krok, pressing 0,5 pkt/krok, system spoza podstawowego 0,5–1 pkt — drużyna gra
- *  nim rzadziej; lotny bramkarz „często” 0,5 pkt — więcej goli traconych niż strzelonych w 5 na 4, FIFA TSG 2024). MODEL. */
+/** Skutek wyboru w punktach siły (dodatek do bonusu drużyny w symulujMecz). Asystent = 0 (wszystkie drużyny AI i gracz w AUTO —
+ *  wyniki lig bez zmian). Ręcznie, symetrycznie jak dopasowanie do rywala w 11-osobowej: nastawienie trafione w siłę rywala +1,
+ *  każdy krok obok −1; pressing (futsal) +0,5 / −0,5 za krok; system spoza podstawowego −0,5 (2-2: −1) — drużyna gra nim rzadziej;
+ *  lotny bramkarz „często” −0,5 (w 5 na 4 więcej goli traconych niż strzelonych, FIFA TSG 2024). Wynik w granicach −3…+1,5. MODEL. */
 export function efektTaktykiFP(t: TaktykaFP, d: DyscFP, roznica: number): number {
   if (t.auto) return 0;
   const a = autoTaktykaFP(d, roznica);
-  let e = -Math.abs(KROK_N[t.nastawienie] - KROK_N[a.nastawienie]);
-  if (d === "futsal") e -= 0.5 * Math.abs(KROK_P[t.pressing] - KROK_P[a.pressing]);
+  const kn = Math.abs(KROK_N[t.nastawienie] - KROK_N[a.nastawienie]);
+  let e = kn === 0 ? 1 : -kn;
+  if (d === "futsal") { const kp = Math.abs(KROK_P[t.pressing] - KROK_P[a.pressing]); e += kp === 0 ? 0.5 : -0.5 * kp; }
   if (t.system !== a.system && t.system !== (d === "futsal" ? "1-2-1" : "")) e -= t.system === "2-2" ? 1 : 0.5; // futsal: diament 1-2-1 = 3-1
   if (d === "futsal" && t.lotny === "czesto") e -= 0.5;
-  return e;
+  return Math.max(-3, Math.min(1.5, e));
 }
 
 /** Przepisy do ekranu: skład i zmiany (Futsal LotG 2025/26 P3, Beach Soccer LotG 2024/25 P3). */

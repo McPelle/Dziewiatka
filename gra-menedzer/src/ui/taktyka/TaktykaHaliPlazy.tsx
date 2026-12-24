@@ -25,7 +25,7 @@ export function TaktykaHaliPlazy({ s, d, druzyna, odswiez, styl }: { s: StanGry;
       <Wybor tytul="Nastawienie" wartosc={t.nastawienie} opcje={NAST} na={(v) => ust({ nastawienie: v })} blokada={blok && "Ustawia asystent."} opis="Obronne przeciw silniejszym, ofensywne przeciw słabszym." />
       {d === "futsal" ? <Wybor tytul="Pressing" wartosc={t.pressing} opcje={PRESS} na={(v) => ust({ pressing: v })} blokada={blok && "Ustawia asystent."} opis="Wysoki odbiera piłkę pod bramką rywala, ale męczy — zmiany lotne pomagają." /> : null}
       {d === "futsal" ? <Wybor tytul="Lotny bramkarz (gra 5 na 4)" wartosc={t.lotny} opcje={LOTNY} na={(v) => ust({ lotny: v })} blokada={blok && "Ustawia asystent."} opis="Bramkarz wychodzi w pole jako piąty — w 5 na 4 drużyny częściej tracą gola (6,5% akcji), niż strzelają (4,2%) — FIFA, MŚ 2024." /> : null}
-      {!t.auto ? (() => { const e = efektTaktykiFP(t, d, nr?.roznica ?? 0); return <Text style={[st.maly, { marginTop: 8 }]}>Wobec wyboru asystenta{nr ? ` na najbliższy mecz (rywal: ${nr.rywal})` : ""}: {e === 0 ? "bez różnicy" : `${String(e).replace("-", "−").replace(".", ",")} pkt siły w meczu`} (model gry).</Text>; })() : null}
+      {!t.auto ? (() => { const e = efektTaktykiFP(t, d, nr?.roznica ?? 0); return <Text style={[st.maly, { marginTop: 8 }]}>Wobec wyboru asystenta{nr ? ` na najbliższy mecz (rywal: ${nr.rywal})` : ""}: {e === 0 ? "bez różnicy" : `${e > 0 ? "+" : ""}${String(e).replace("-", "−").replace(".", ",")} pkt siły w meczu`} (model gry).</Text>; })() : null}
       <Text style={[st.maly, { marginTop: 8 }]}>{przepisyTaktykiFP(d, PROTOKOL[d])}</Text>
     </Sekcja>
   );
