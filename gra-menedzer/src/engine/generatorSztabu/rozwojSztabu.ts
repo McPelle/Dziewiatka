@@ -11,7 +11,7 @@
 // prowadzonego w grze; rownowaga/ (względem standardu szczebla) dla każdego klubu, w tym urazy meczowe rywali (P5).
 // Liczby rozwoju to model gry (bez źródła — brak oficjalnych danych o tempie rozwoju pracowników sztabu; patrz docs/LUKI_P5.txt).
 import { Los } from "../generatorSwiata/los";
-import { nowyPracownik, pensjaSztabu } from "../sztab";
+import { nowyPracownik, pensjaSztabu, wymogiLicencyjne } from "../sztab";
 import type { Klub, Pracownik, RolaSztabu, StanGry } from "../types";
 import { imieINazwisko } from "../odmiana";
 import { kursDla, wyslijNaKurs } from "./zarzadzanie";
@@ -45,7 +45,10 @@ export function rozwojSztabuKlubow(s: StanGry): string[] {
       const los = new Los("rozwojSztabu", k.id, rola, p.id ?? `${p.imie}${p.nazwisko}`, s.sezon);
       // podkupienie: kto przerósł klub, odchodzi do mocniejszego (klub zatrudnia następcę z rynku szczebla)
       if (p.poziom > sufit && los.szansa(0.35)) {
-        k.sztab[rola] = nowyPracownik(s, rola, k.poziom);
+        // następca spełnia kryteria personalne licencji szczebla (jak dopelnijWymogiAI w sztab.ts) — sonda sztabu AI: bez tego
+        // podkupiony asystent/fizjo II ligi (sufit 4★, wymóg UEFA A = 4★) dawał następcę 1–4★ i klub grał sezon bez licencji
+        const min = wymogiLicencyjne(k.poziom).find((w) => w.rola === rola)?.minPoziom;
+        k.sztab[rola] = nowyPracownik(s, rola, k.poziom, min ? { poziom: min } : {});
         if (prowadzony) kron.push(`👔 ${imieINazwisko(p)} (${rola}) odchodzi do mocniejszego klubu — ${k.nazwa} zatrudnia następcę: ${imieINazwisko(k.sztab[rola]!)}.`);
         continue;
       }
