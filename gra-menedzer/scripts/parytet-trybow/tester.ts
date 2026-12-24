@@ -9530,7 +9530,7 @@ async function sekcja261KolnierzeZZapisu() {
   // 2.1.23: kołnierz klubu stały mimo zmiany zestawu klubów (przełom sezonu: wycofania, goście PP). Szukamy klubu X z kolizją
   // (niepuste rozwiązanie) i klubu A, którego zniknięcie zmienia kołnierz X przy liczeniu od nowa (dawny mechanizm) — wtedy
   // rozstrzygnięcie z zachowanymi rozwiązaniami musi zostawić kołnierze wszystkich pozostałych klubów bez zmian.
-  { const zrodlo = czytajGz(P10) ?? swiatKariery(2611, "menedzer"); const W = structuredClone(zrodlo.kluby); KS.rozstrzygnijKolnierzeSwiata(W as never);
+  { const zrodlo = czytajGz(path.join(GRA, "scripts/parytet-trybow/dane/kolnierze-swiat10.json.gz"))!; /* stały świat z taką parą klubów: wynik nie zależy od przebiegu bieżącej kariery */ const W = structuredClone(zrodlo.kluby); KS.rozstrzygnijKolnierzeSwiata(W as never);
     const nr = (id: string) => Number(/\d+/.exec(id)?.[0] ?? 0); const ids = Object.keys(W).filter((id) => W[id]?.nazwa).sort((a, b) => nr(a) - nr(b));
     const zKolizja = ids.filter((id) => Object.keys(W[id]?.kolnierzSol ?? {}).some((g) => !g.startsWith("^")));
     let przypadek: [string, string] | null = null;
