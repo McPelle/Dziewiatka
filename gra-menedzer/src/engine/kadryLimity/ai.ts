@@ -9,7 +9,7 @@
 // Deterministycznie: los z klucza (klub, sezon, dzień). Liczniki STAT_KADR — dla testera (nie są zapisywane).
 import { szlifStyluAkademii } from "../aiKlubu/stylKlubu";
 import { wolnoRejestrowac } from "../nadzorFinansowy";
-import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, naPolaka, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
+import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
 import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
 import { zespolyKlubu, nrZespolu } from "../rezerwy";
 import { koncowkaOkna, oknoSzczebla } from "../generatorRynku/okna";
@@ -29,7 +29,6 @@ import { klubGenerowany } from "../osobyGenerowane/osoby";
 import { CENNIK } from "../rynekTransferowy/wycena";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
-import { blokadaOdejsciaPolaka, brakujePolakow, premiaPolakaAI } from "../mecz"; // B3: co najmniej 8 Polaków w zespole (VIII/124 § 35 ust. 8)
 import type { Rng } from "../generatorWydarzen/los";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
@@ -171,7 +170,6 @@ function* porzadkujKadreAIEtapami(s: StanGry, k: Klub, cel: number, okno: boolea
   // wypożyczeni do klubu, którzy nie mieszczą się na liście — wracają wcześniej do klubu macierzystego
   for (const z of kadra().filter((x) => x.macierzysty && poza.has(x.id))) {
     if (drogi.length >= nadmiar) break;
-    if (blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3
     const m = skrocWypozyczenie(s, z, k);
     if (m) { STAT_KADR.powrot++; drogi.push("powrot"); smaczek(s, k, `↩️ ${imieINazwisko(z)} wraca przedwcześnie z wypożyczenia do ${dopKlubu(m.nazwa)} — w kadrze ${dopKlubu(k.nazwa)} zabrakło dla niego miejsca na liście zgłoszeń.`, r); }
   }
@@ -180,7 +178,6 @@ function* porzadkujKadreAIEtapami(s: StanGry, k: Klub, cel: number, okno: boolea
   for (const z of kand) {
     if (drogi.length >= nadmiar) break;
     const teraz = kadra();
-    if (blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3: Polak nie odchodzi (wypożyczenie, rezerwy, sprzedaż, rozwiązanie), gdy w zespole zostałoby < 8 Polaków
     if (z.poz === "BR" && teraz.filter((x) => x.poz === "BR").length <= MIN_POZ.BR) continue; // #78: drugi bramkarz zostaje zawsze (inaczej co tydzień podpisywany i skreślany na nowo)
     if (!poza.has(z.id)) {
       if (teraz.filter((x) => x.poz === z.poz).length <= MIN_POZ[z.poz]) continue;
@@ -223,11 +220,10 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
   // (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze — 34 zwycięstwa w 34 meczach)
   const medRez = k.rezerwaDla ? medianaLigi(s, k.poziom) : null, sufitRez = medRez != null ? medRez + POLITYKA_KLUBU.progPonadLige : Infinity;
   let best: Zawodnik | undefined; let bw = -Infinity;
-  const pp = premiaPolakaAI(s, k.id); // B3 (MODEL): przy < 8 (+ zapas) Polakach klub woli wolnego Polaka
   for (const id of s.wolni) {
     const z = s.zawodnicy[id];
     if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo || z.umiej > sufitRez) continue;
-    const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2 + pp(z);
+    const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2;
     if (w > bw && wolnyPodpisze(s, z, k)) { bw = w; best = z; }
   }
   if (!best) {
@@ -235,7 +231,6 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
     if (k.poziom > 2 || kadra.filter((x) => x.wiek <= 21).length >= 8) return false;
     const poz = brak ?? (["OBR", "POM", "POM", "NAP"] as Pozycja[])[k.zawodnicy.length % 4];
     const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
-    if (brakujePolakow(s, k.id)) naPolaka(s, m); // B3: klub poniżej 8 Polaków — wychowanek z polskim obywatelstwem (jak dopelnijPolakow)
     m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id); szlifStyluAkademii(s, k, m); // 2.1.22 P40
     m.pensja = pensjaDla(m.umiej, k.poziom, s); m.kontraktTyp = kontraktTyp(k.poziom);
     m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
