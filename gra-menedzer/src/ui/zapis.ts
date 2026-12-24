@@ -377,7 +377,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("spójność karier", () => { uporzadkujKariery(s); }); // generatorKarier/sciezka.ts: bez nakładania etapów, wypożyczenia tylko do innych klubów, rezerwy w ramach klubu, jeden otwarty etap
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
-  krok("kontrakty", () => aktualizujTypyKontraktow(s));
+  krok("kontrakty", () => { if (Object.values(s.zawodnicy ?? {}).some((z) => z && !z.kontraktTyp)) aktualizujTypyKontraktow(s); }); // stare zapisy bez typu umowy; gra bez przerwy wyrównuje typy na przełomie sezonu (sezon.ts) — wczytanie nie robi tego w trakcie sezonu
   krok("umiejetnosci", () => { { const wsz = Object.values(s.zawodnicy ?? {}); zapewnijUmiejetnosci(s, wsz.some((z) => z?.at) ? wsz.filter((z) => z?.at) : wsz, { stabilnie: true }); } }); // osoby bez kodu (urodzone w ostatnim dniu przed zapisem) — jak w grze bez przerwy: następny dzień (dzien.ts), widok wyprowadza je w locie // wczytanie idempotentne: kodowanie bez losowego zaokrąglenia // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
   krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
   krok("nazwy klubów", () => migrujNazwyKlubow(s as any)); // nazwy drużyn jak w tabelach ZPN 2026/27 (słowniki kluczowane nazwą)
