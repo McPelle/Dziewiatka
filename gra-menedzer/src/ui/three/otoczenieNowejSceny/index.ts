@@ -55,7 +55,9 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
   // więc relacja minutowa gra wtedy samo tło (relacja.ts: zdarzenia3DZywe) — bez tego mostu reakcji trybun nie było słychać.
   // Dźwięki reżysera trybun (kartki, koniec) nie idą osobno: te same reakcje daje scenariusz mostu (przestrzen/reakcje) — bez dublowania.
-  const odpDzwiek = podlaczDzwiek3D({ derby });
+  // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
+  // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
+  const odpDzwiek = (k as { powtorkaAkcji?: boolean }).powtorkaAkcji ? () => {} : podlaczDzwiek3D({ derby, bezGwizdka: true });
   try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie.wymusRozgrzewke() : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
 
   return {
