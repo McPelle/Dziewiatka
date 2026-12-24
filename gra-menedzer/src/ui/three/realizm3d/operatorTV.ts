@@ -76,15 +76,22 @@ export function kadrTransmisji(x: number, z: number, aspekt: number, dl: number,
   const y = d * Math.tan(Math.PI / 9);
   const odBramki = Math.min(10, dl * 0.13);
   const limit = dl / 2 - odBramki;
-  // Minimum szarpnięć w chwili zatrzymania panoramy i przy odejściu od bramki.
-  // Zostaw miejsce przed szybką akcją, wyłącznie w kierunku atakowanej bramki.
-  const atak = Math.max(0, Math.min(1, (Math.abs(x) / 0.92 - (dl / 2 - 38)) / 12));
-  const zapas = 9 * Math.tanh(Math.max(0, vx * Math.sign(x)) / 22);
-  const a = Math.abs(x) / 0.92 + zapas * atak * atak * (3 - 2 * atak);
-  const doKonca = Math.max(0, limit - a);
-  const celX = Math.sign(x) * (doKonca >= 4 ? a : limit - doKonca * doKonca * (8 - doKonca) / 16);
-  // Kompensacja opóźnienia panoramy przy przerzucie na drugie skrzydło.
-  const celZ = Math.max(-szer * 0.43, Math.min(szer * 0.43, z * 1.85 + 6 * Math.tanh(vz / 9)));
+  // Prowadzenie przy długich podaniach (kontra, wybicie) — mniej szarpnięć niż stara kamera z trybuny w każdej fazie
+  // (pomiar: suma zmian prędkości kątowej kierunku kamery, 60 kl./s), bramka w ataku w kadrze jak dotąd:
+  // • wyprzedzenie celu z położenia piłki (gładkie, ×1/0,815 zamiast ×1/0,92 — kadr „przed piłką” w stronę bramki tej połowy),
+  //   bez progu, więc nie dokłada zrywów przy zmianie kierunku lotu;
+  // • dodatek z prędkości tylko w ostatnich ~40 m przed bramką, w kierunku lotu piłki: miękki (softplus zamiast max(0, v),
+  //   tanh o dłuższej skali) — przy nawrocie piłki (kontra, wybicie) schodzi płynnie, bez cofnięcia kadru;
+  // • hamowanie przed linią: miękkie minimum (softplus, ~4,9 m) zamiast krzywej z przegięciem — kadr nie „uderza” w ogranicznik.
+  const atak = Math.max(0, Math.min(1, (Math.abs(x) / 0.92 - (dl / 2 - 40.4)) / 18.4));
+  const vAtak = vx * Math.sign(x), vMiekko = 4 * Math.log1p(Math.exp(vAtak / 4));
+  const zapas = 9 * Math.tanh(vMiekko / 39);
+  const a = Math.abs(x) / 0.815 + zapas * atak * atak * (3 - 2 * atak);
+  const doKonca = limit - a, miekko = 4.9;
+  const celX = Math.sign(x) * (doKonca > 12 * miekko ? a : doKonca > 0 ? a - miekko * Math.log1p(Math.exp(-doKonca / miekko)) : limit - miekko * Math.log1p(Math.exp(doKonca / miekko)));
+  // Kompensacja opóźnienia panoramy przy przerzucie na drugie skrzydło (drobne ruchy w poprzek — zygzak dryblingu — bez dodatku).
+  const vzMiekko = 5.2 * Math.tanh(vz / 9) * vz * vz / (vz * vz + 0.64);
+  const celZ = Math.max(-szer * 0.43, Math.min(szer * 0.43, z * 1.75 + vzMiekko));
   const odleglosc = Math.hypot(d, y);
   const pole = Math.min(40, dl * 0.48);
   // Minimalna wysokość kadru chroni lot piłki na panoramicznych telefonach.
@@ -92,5 +99,5 @@ export function kadrTransmisji(x: number, z: number, aspekt: number, dl: number,
   const lot = Math.max(0, Math.min(1, (wysokoscPilki - 3) / 7));
   const szerzej = 1 + 0.21 * lot * lot * (3 - 2 * lot);
   const fov = 360 / Math.PI * Math.atan(pole * szerzej / (2 * odleglosc * Math.max(1.3, Math.min(1.98, aspekt))));
-  return { x: celX * 0.90, y, z: d + celZ, celX, celZ, fov };
+  return { x: celX * 0.93, y, z: d + celZ, celX, celZ, fov };
 }

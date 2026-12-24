@@ -179,6 +179,8 @@ class Uchwyt implements UchwytRenderera {
   czasStartuMs: number; pierwszaKlatkaMs: number | null = null; zgodnosc: RaportZgodnosci | null = null;
   /** ustawiane asynchronicznie przez webgpuModul (utrata urządzenia, błąd WGSL) — obsłużone przy następnej klatce */
   awaria: string | null = null;
+  /** scena niezgodna z WebGPU, a przejście na WebGL się nie udało — nic nie rysujemy do udanej kolejnej próby */
+  private niezgodna = false;
   private sceny = new Set<THREE.Object3D>(); private ostPrzeglad = new WeakMap<THREE.Object3D, number>();
   private klatki = 0; private zwolniony = false; private wpis: WpisDiag;
   constructor(private o: OpcjeRenderera, tryb: TrybRenderera, powod: string, r: THREE.WebGLRenderer, private t0: number, private modul: ModulWebGPU | null) {
@@ -202,11 +204,14 @@ class Uchwyt implements UchwytRenderera {
           this.ostPrzeglad.set(scena, t); this.sceny.add(scena);
           const z = ocenZgodnosc(scena, this.modul!.maPort); this.zgodnosc = z; this.wpis.zgodnosc = opisZgodnosci(z);
           if (!z.zgodna) this.wpis.blokujace = z.blokujace.slice(0, 40).map((b) => `${b.obiekt}: ${b.opis ?? b.material}`);
-          if (!z.zgodna) { zapamietajNiezgodna(this.nazwa, this.wpis.zgodnosc); this.przelaczNaWebGL(this.wpis.zgodnosc, false); }
-          else this.modul!.zastosujWebGPU(scena);
+          if (!z.zgodna) { zapamietajNiezgodna(this.nazwa, this.wpis.zgodnosc); this.przelaczNaWebGL(this.wpis.zgodnosc, false); this.niezgodna = this.tryb === "webgpu"; }
+          else { this.niezgodna = false; this.modul!.zastosujWebGPU(scena); }
         }
       }
     }
+    // 2.1.23: telefon odmówił kontekstu WebGL (limit kontekstów na iPhonie) — sceny z shaderami GLSL nie wolno rysować przez WebGPU:
+    // pomija on onBeforeCompile i np. murawa wychodziła jako gładka biała płyta. Zostaje zapamiętany kadr, przejście ponawiane co ~1 s.
+    if (this.tryb === "webgpu" && this.niezgodna) return;
     try {
       this.renderer.render(scena as THREE.Scene, kamera);
     } catch (e) {

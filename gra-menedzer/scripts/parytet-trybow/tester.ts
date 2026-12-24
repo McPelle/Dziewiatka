@@ -1649,6 +1649,10 @@ async function sekcjaP9() {
   // w karierze menedżera i zawodnika (ceremonie i gablota są wspólne); szatnia (przed meczem — menedżer i kapitan, przerwa) żyje tak jak rozmowy
   const R2 = ["src/ui/three/Trofea3D.tsx", "src/ui/three/CeremoniaMistrzostwa3D.tsx", "src/ui/CeremoniaPucharu3D.tsx", "src/ui/three/LosowanieUefa3D.tsx", "src/ui/three/osrodek/Osrodek3D.tsx",
     "src/ui/three/BazaTreningowa3D.tsx", "src/ui/three/Cwiczenia3D.tsx", "src/ui/three/Biuro3D.tsx", "src/ui/three/Stadion3DMenu.tsx", "src/ui/menu/Mapa3D.tsx", "src/ui/murawa/PodgladMurawy3D.tsx"];
+  // 2.1.23 (zgłoszenie gracza: biała płyta zamiast murawy w menu): scena niezgodna z WebGPU nigdy nie jest rysowana przez WebGPU
+  const fabR = czytaj("src/ui/three/renderer/utworzRenderer.ts"), iStop = fabR.indexOf('if (this.tryb === "webgpu" && this.niezgodna) return;'), iRys = fabR.indexOf("this.renderer.render(scena as THREE.Scene, kamera);");
+  ok(iStop > 0 && iStop < iRys && /this\.niezgodna = this\.tryb === "webgpu"/.test(fabR), "fabryka 3D: odmowa WebGL nie kończy się rysowaniem sceny bez shaderów (murawa jako biała płyta)");
+  ok(/nazwa: "menu-stadion"[^\n]*tylkoWebGL: true/.test(czytaj("src/ui/three/Stadion3DMenu.tsx")), "tło menu: murawa, niebo i kibice od razu w WebGL");
   const wlasneR2 = R2.filter((f) => /new THREE\.WebGLRenderer\(/.test(czytaj(f)) || !/startujScene\(/.test(czytaj(f)));
   ok(!wlasneR2.length, `ceremonie, gablota, losowanie, ośrodek, baza, ćwiczenia, mapa, murawa, tło menu: ta sama fabryka (startujScene)${wlasneR2.length ? ` — własny: ${wlasneR2.join(", ")}` : ""}`);
   ok(/from "\.\/zywePostacie\/rozmowaZywa"/.test(czytaj("src/ui/three/Szatnia3D.tsx")) && !/naMowe\(/.test(czytaj("src/ui/three/Szatnia3D.tsx")), "szatnia: głos→usta i mimika z tego samego modułu co konferencje i rozmowy");

@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] }); const wyn = { menu: [], ekran: [] }; const bledy = [];
   for (let i = 0; i < N; i++) {
     const ctx = await b.newContext({ viewport: { width: PR.w, height: PR.h }, isMobile: true, hasTouch: true, locale: 'pl-PL', serviceWorkers: 'block' });
-    await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); localStorage.setItem('dz_jakosc3d_ustalona', '0'); } catch {} globalThis.__dzCzasyWczytania = {}; globalThis.__dzCzasyMigracji = {}; });
+    await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); localStorage.setItem('dz_jakosc3d_ustalona', '0'); } catch {} globalThis.__dzCzasyWczytania = {}; globalThis.__dzDlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) globalThis.__dzDlugie.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch {} globalThis.__dzCzasyMigracji = {}; });
     const p = await ctx.newPage(); p.on('pageerror', (e) => bledy.push(e.message.slice(0, 160)));
     await p.goto(URL); await p.waitForTimeout(4000); // baza gry istnieje
     await p.evaluate(async ({ tekst, meta }) => {
@@ -23,8 +23,16 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
     const kont = p.getByText(/Kontynuuj karierę/i).first(), nagl = p.getByText(/kolejka \d+\/\d+ · sezon/).first();
     const ktore = await Promise.race([kont.waitFor({ timeout: 120000 }).then(() => 'menu'), nagl.waitFor({ timeout: 120000 }).then(() => 'gra')]);
     const t1 = Date.now(); wyn.menu.push(t1 - t0);
-    if (ktore === 'menu') { await kont.click(); await nagl.waitFor({ timeout: 120000 }); wyn.ekran.push(Date.now() - t1); } else wyn.ekran.push(0);
+    if (ktore === 'menu' && process.env.DZ_CZEKAJ_MS) { await p.waitForTimeout(Number(process.env.DZ_CZEKAJ_MS)); } // gracz nie klika od razu: silnik wczytuje się w tle po pokazaniu menu
+    const tKlik = await p.evaluate(() => performance.now()).catch(() => 0);
+    if (process.env.DZ_PROFIL_CPU) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
+    const t1k = Date.now(); if (ktore === 'menu') { await kont.click(); await nagl.waitFor({ timeout: 120000 }); wyn.ekran.push(Date.now() - t1k); } else wyn.ekran.push(0);
     const fz = await p.evaluate(() => ({ f: globalThis.__dzCzasyWczytania, m: Object.entries(globalThis.__dzCzasyMigracji || {}).sort((a, b) => b[1] - a[1]).slice(0, 6) }));
+    if (process.env.DZ_PROFIL_CPU) { const { profile } = await cdp.send('Profiler.stop'); const byId = new Map(profile.nodes.map((n) => [n.id, n])); const dt = profile.timeDeltas; const self = new Map(); const pliki = new Map();
+      profile.samples.forEach((id, i) => { const n = byId.get(id); const f = n.callFrame; const k = `${f.functionName || "(anon)"} ${(f.url || "").split("/").pop().slice(0, 18)}:${f.lineNumber}:${f.columnNumber}`; const d = (dt[i] || 0) / 1000; self.set(k, (self.get(k) || 0) + d); const u = (f.url || f.functionName || '?').split('/').pop().slice(0, 40); pliki.set(u, (pliki.get(u) || 0) + d); });
+      console.log('PLIKI ' + [...pliki].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${k} ${Math.round(v)}`).join(' | '));
+      console.log('FUNKCJE ' + [...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${k} ${Math.round(v)}`).join(' | ')); }
+    if (process.env.DZ_DLUGIE) { const d = await p.evaluate(() => globalThis.__dzDlugie); console.log(`DLUGIE klik@${Math.round(tKlik)}: ` + d.filter(([, ms]) => ms >= 100).map(([t, ms]) => `${t}+${ms}`).join(' ')); }
     (wyn.fazy ??= []).push(`fazy ${JSON.stringify(fz.f)} · migracje ${fz.m.map(([k, v]) => `${k} ${v}`).join(', ')}`);
     await ctx.close();
   }
