@@ -192,3 +192,14 @@ bez kontroli zajętości (ciągłość starych zapisów), a jego zakres był obs
 Hak: `ludzieSwiata/index.ts: klubyWCentrum` obsadza klub gracza jako pierwszy. Po haku: pełny parytet 2115 ✓ / 0 ✗,
 latka19 61/61, latka167 54/54. Do właściciela ludzi świata: przy przejęciu NOWEGO klubu w późniejszym sezonie zwolnienie
 prezesa z kontroli może nadal dać imiennika osoby świata (przypadek brzegowy, poza tym przebiegiem).
+
+## 10. Dyrektorzy a stare kariery (migracja zapisu)
+
+Zapis sprzed 2.1.20 nie ma `kadrySam` ani `naborDyrektor`, a gracz prowadził w nim sztab i nabór sam. Migracja
+(`src/engine/dyrektorzy.ts`, krok „dyrektorzy” w `ui/zapis.ts`) ustawia tryb „sam” (`kadrySam = true`,
+`naborDyrektor = false`) i zostawia w skrzynce jedną wiadomość, gdzie włączyć dyrektorów. Nowa gra ustawia automaty jawnie:
+`rozpocznijKariere` daje `kadrySam = false`, a nowa akademia `naborDyrektor = !kadrySam`. Nabór dyrektora akademii nie działa
+w karierze zawodnika, bo tam klub gracza to klub AI. Test `scripts/audyt-szkolenia/migracjaDyrektorow.ts` na zapisach
+wzorcowych 2.1.19 (sesja 7): 4/4 ✓.
+
+Ludzie świata: mój hak w `klubyWCentrum` usunięty. Właściciel (S7, 426e7e224) rezerwuje imię prezesa klubu gracza u źródła.

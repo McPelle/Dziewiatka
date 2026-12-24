@@ -193,7 +193,7 @@ class DzwiekMeczu {
     if (!this.p) return;
     const zap = this.widzow / this.p.pojemnosc;
     let p = this.p; try { p = this.hak?.profilIR?.(this.p, zap) ?? this.p; } catch { /* */ }
-    this.zlec({ r: "ir", p, zap, sr: SR_TLUM }, (w) => { if (this.poglos) this.poglos.buffer = this.bufor(w); try { ustawPoglosObiektu({ l: w.l.slice(), r: w.r.slice(), sr: w.sr, rt60: rt60Przy(p, zap), otwarte: !!p.stanowiskoOtwarte }); } catch { /* */ } }, 0, true);
+    this.zlec({ r: "ir", p, zap, sr: SR_TLUM }, (w) => { if (this.poglos) this.poglos.buffer = this.bufor(w); try { ustawPoglosObiektu({ l: w.l.slice(), r: w.r.slice(), sr: w.sr, rt60: rt60Przy(p, zap), otwarte: !!p.stanowiskoOtwarte, odleglosc: p.odleglosc, pojemnosc: p.pojemnosc, hala: !!p.hala }); } catch { /* */ } }, 0, true);
   }
   /** Synteza w workerze dla modułów zewnętrznych (doping rytmiczny, otoczenie). */
   zlecSynteze(z: Zlecenie, gotowe: (w: Wynik) => void, prio = 6) { if (this.dziala) this.zlec(z, gotowe, prio); }

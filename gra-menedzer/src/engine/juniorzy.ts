@@ -259,7 +259,7 @@ export function minimumGrupyJuniorow(cert?: PoziomCertyfikatu): number { return 
  *  `naborDyrektor` ≠ false), akademia uzupełnia grupy U-17 i U-19 do minimum tym samym generatorem adeptów co start akademii
  *  (jak w klubach AI: nabór bez decyzji gracza). Limit akademii bez zmian. */
 export function naborDyrektoraAkademii(s: StanGry): number {
-  const k = s.kluby[s.mojKlub]; if (!k) return 0;
+  const k = s.kluby[s.mojKlub]; if (!k || s.karieraZawodnika) return 0; // kariera zawodnika: s.mojKlub to klub AI — bez dopisywania mu juniorów
   const st = stanAkademii(s); if (st?.polityka.naborDyrektor === false) return 0;
   k.juniorzy ??= [];
   const min = minimumGrupyJuniorow(st?.cert.poziom);

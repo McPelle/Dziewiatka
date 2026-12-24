@@ -26,11 +26,12 @@ export { zarejestrujZrodloOsob, zajetaWSwiecie, zajmijWSwiecie, type OsobaDoKont
 const uniq = (...a: readonly string[][]) => [...new Set(a.flat())];
 const IM_ZAW = uniq(IMIONA, IMIONA_M_MLODE), IM_DOR = uniq(IMIONA, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE), IM_K = uniq(IMIONA_K_MLODE, IMIONA_K_STARE);
 const NAZW = uniq(NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE);
-/** Kategoria unikalności imienia i nazwiska (decyzja 23.12, parytet 17): ZAWODNICY (zawodnicy, juniorzy, akademia), LUDZIE ŚWIATA
- *  (rejestr engine/ludzieSwiata — ten sam w obu trybach kariery, unikalny już przy tworzeniu) i OSOBY (sztaby, trenerzy, sędziowie,
- *  komentatorzy, personel…). Imiennik z innej kategorii jest dozwolony (jak w życiu — inne DNA i twarz); w obrębie kategorii — nigdy.
- *  DNA unikalne globalnie (engine/dna). Kadry i trenerzy różnią się między trybami, ludzie świata — nie. */
-export const kategoriaOsoby = (gdzie: string) => (gdzie === "zawodnik" || gdzie === "junior" || gdzie === "akademia" ? "Z" : gdzie === "ludzie" ? "L" : "O");
+/** Kategoria unikalności imienia i nazwiska. DECYZJA (23.12 wieczór, zasada gracza „każda osoba unikalna”, zastępuje decyzję
+ *  „w kategorii” z rana): JEDNA kategoria — wśród osób generowanych nie ma dwóch o tym samym imieniu i nazwisku w CAŁYM świecie
+ *  (zawodnik, junior, sztab, trener, sędzia, komentator, człowiek świata…). Wyjątek: prawdziwe osoby z oficjalnych źródeł zostają,
+ *  jak są (np. dwóch piłkarzy Michał Nalepa). Unikalność nadawana przy NARODZINACH osoby (granica licznika / start) — osoby
+ *  istniejącej nigdy się nie przemianowuje. DNA unikalne globalnie (engine/dna). Parametr zostaje dla zgodności wywołań. */
+export const kategoriaOsoby = (_gdzie: string) => "G";
 const kk = (w: Wpis, imieNazwisko: string) => `${kategoriaOsoby(w.gdzie)}|${imieNazwisko}`;
 /** Nowe imię (i w razie potrzeby nazwisko) z puli narodowości osoby, które nie jest zajęte (w kategorii osoby) ani prawdziwe. */
 function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>, bezKategorii = false): { imie: string; nazwisko: string } | null {
@@ -61,13 +62,26 @@ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty
  * przejścia). Zwraca liczbę zmian i pozostałych duplikatów (np. dwie osoby stałe — prawdziwi imiennicy albo stary zapis).
  */
 export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: { bezIndeksu?: boolean } = {}): WynikUnikalnosci {
-  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number } };
+  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] } };
   const licznik = typeof st.licznikId === "number" ? st.licznikId : 0;
   let granica: number | null;
   if (tryb === "start") granica = null;
   else if (!st.unikalneOsoby || typeof st.unikalneOsoby.licznik !== "number") { st.unikalneOsoby = { licznik }; granica = licznik; } // stary zapis: istniejący bez zmian
   else granica = st.unikalneOsoby.licznik;
   const wpisy = zbierz(st, granica);
+  // sesja 7 (decyzja 23.12 wieczór — unikalność przy NARODZINACH): osoby bez licznika id (personel, wolni trenerzy, sędziowie,
+  // akademia, juniorzy, komentatorzy) są nowe, gdy ich DNA nie było przy poprzednim przejściu (s.unikalneOsoby.znane) — przy
+  // kolizji z kimś starszym to one ustępują; już widziane — nigdy. Stary zapis bez listy: wszyscy obecni uznani za znanych.
+  // Życie klubu (generowane co sezon z klucza) pilnuje swój generator; ludzie świata — rejestr.
+  const poprzZnane = tryb === "start" ? null : st.unikalneOsoby?.znane ? new Set(st.unikalneOsoby.znane) : undefined;
+  if (poprzZnane) for (const w of wpisy) {
+    const gosc = w.gdzie === "zycie" && /:gosc:/.test(String((w.o as { id?: unknown }).id ?? "")); // goście zdarzeń życia klubu (zapisani w st.goscie)
+    // trener klubu AI zatrudniony w przełomie (przed zmianą numeru sezonu) — nowy, gdy jego DNA nie było przy poprzednim przejściu
+    if (w.gdzie === "trener" && !w.zmien && w.ustaw && !(w.o as { staly?: boolean }).staly && typeof w.o.dna === "number" && !poprzZnane.has(w.o.dna >>> 0)) { w.zmien = true; continue; }
+    if (!(gosc || w.gdzie === "personel" || w.gdzie === "trenerWolny" || w.gdzie === "sedzia" || w.gdzie === "akademia" || w.gdzie === "junior" || w.gdzie === "komentator")) continue;
+    const d = w.o.dna; if (typeof d !== "number" || poprzZnane.has(d >>> 0) || (w.o as { realny?: boolean }).realny) continue;
+    w.zmien = true; w.kopia = false;
+  }
   // tożsamości (ta sama osoba w kilku strukturach = jedna grupa): zmienialna, gdy ktoś z grupy wolno zmienić, a nikt nie jest stały
   const grupy = new Map<string, Wpis[]>();
   for (const w of wpisy) { const g = grupy.get(w.id); if (g) g.push(w); else grupy.set(w.id, [w]); }
@@ -90,8 +104,8 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: 
     duplikaty++;
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
-  st.unikalneOsoby = { licznik };
-  if (!o.bezIndeksu) { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // przejście na koniec dnia (dzien.ts) indeksu generatorów nie przestawia // indeks generatorów: imię i nazwisko bez kategorii
+  st.unikalneOsoby = { licznik, znane: [...new Set(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number").map((d) => d >>> 0))] };
+  if (!o.bezIndeksu) { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // przejście na koniec dnia (dzien.ts, 2.1.19) indeksu generatorów nie przestawia
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }
 
@@ -102,7 +116,7 @@ export function duplikatyOsob(s: object): { osob: number; duplikaty: number; prz
   const dna = new Map<number, string>(); let dnaDuplikaty = 0;
   const realny = (w: Wpis) => (w.o as { realny?: boolean }).realny === true;
   for (const w of wpisy) {
-    const k = klucz(w.o), jest = zajete.get(kk(w, k)); // duplikat — tylko w kategorii (imiennik osoby świata wśród zawodników dozwolony)
+    const k = klucz(w.o), jest = zajete.get(kk(w, k)); // duplikat — globalnie wśród osób generowanych (decyzja 23.12 wieczór)
     if (!jest) zajete.set(kk(w, k), { id: w.id, real: realny(w) });
     else if (jest.id !== w.id && !(jest.real && realny(w))) { duplikaty++; if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie})`); } // dwaj prawdziwi imiennicy — zostają
     if (typeof w.o.dna === "number") { const d = dna.get(w.o.dna); if (d === undefined) dna.set(w.o.dna, k); else if (d !== k) dnaDuplikaty++; }

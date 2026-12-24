@@ -5,7 +5,12 @@ export interface ZrodloAktualizacji { id: string; organ: string; tytul: string; 
 
 interface Baza { zrodlo: string; /** zmiana obowiązuje od sezonu (rok początku), np. 2027 = 2027/28 */ odSezonu?: number }
 export type ZmianaSwiata =
-  | (Baza & { typ: "transfer"; zawodnik: string; z: string; do: string; data: string })
+  | (Baza & { typ: "transfer"; zawodnik: string; z: string; do: string; data: string;
+      /** sesja 7 (paczka 2): rodzaj ruchu — wypożyczenie (powrót do `z` po sezonie), powrót z wypożyczenia; brak = transfer definitywny */ rodzaj?: "transfer" | "wypozyczenie" | "powrot" })
+  /** sesja 7: odejście poza świat gry (zagranica spoza gry, bez klubu, koniec kariery) — zawodnik trafia do wolnych */
+  | (Baza & { typ: "odejscie"; zawodnik: string; z: string; dokad: string; data: string })
+  /** sesja 7: nowy pierwszy trener klubu (komunikat klubu) */
+  | (Baza & { typ: "trener"; klub: string; imie: string; nazwisko: string; kraj?: string; data: string })
   | (Baza & { typ: "nazwaLigi"; stara: string; nowa: string })
   | (Baza & { typ: "nazwaKlubu"; stara: string; nowa: string })
   | (Baza & { typ: "przepis"; klucz: string; opis: string });

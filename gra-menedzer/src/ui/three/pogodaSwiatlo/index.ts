@@ -38,10 +38,12 @@ function zaspy(p: PlanPogodySwiatla, n: number): THREE.InstancedMesh {
   for (let i = 0; i < n; i++) {
     const r = (k: number) => losDnia(p.dna, 3000 + i * 7 + k);
     const bok = i < n * 0.72; // większość wzdłuż linii bocznych, reszta za bramkami
-    if (bok) { const sz = i % 2 ? 1 : -1; poz.set((r(0) - 0.5) * (DL + 4), 0, sz * (SZ / 2 + 2.2 + r(1) * 1.6)); }
-    else { const sd = i % 2 ? 1 : -1; poz.set(sd * (DL / 2 + 2.6 + r(1) * 1.4), 0, (r(0) - 0.5) * (SZ - 6)); if (Math.abs(poz.z) < 5) poz.z += Math.sign(poz.z || 1) * 5; }
-    q.setFromAxisAngle(os, r(2) * Math.PI);
     s.set(1.4 + r(3) * 2.6, 0.28 + r(4) * 0.45 + Math.min(0.4, p.murawa.pokrywaCm / 60), 0.7 + r(5) * 0.8);
+    // sesja 7: zaspa (obrócona losowo) cała poza liniami — odstęp od linii = jej najdłuższa półoś + 0,5 m (śnieg zgarnięty z płyty)
+    const R = Math.max(s.x, s.z) + 0.5;
+    if (bok) { const sz = i % 2 ? 1 : -1; poz.set((r(0) - 0.5) * (DL + 4), 0, sz * (SZ / 2 + R + r(1) * 1.6)); }
+    else { const sd = i % 2 ? 1 : -1; poz.set(sd * (DL / 2 + R + r(1) * 1.4), 0, (r(0) - 0.5) * (SZ - 6)); if (Math.abs(poz.z) < 5) poz.z += Math.sign(poz.z || 1) * 5; }
+    q.setFromAxisAngle(os, r(2) * Math.PI);
     im.setMatrixAt(i, m.compose(poz, q, s));
   }
   return im;

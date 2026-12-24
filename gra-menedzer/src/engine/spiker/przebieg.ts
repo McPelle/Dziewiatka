@@ -12,7 +12,7 @@ import { odm } from "../losuj";
 import { haszDna, losDna } from "../dna";
 import { bilansZRywalem } from "../zywySwiat";
 import { sedziaNaZywo } from "../generatorSedziow/obsada";
-import { spikerKlubu, spikerObcy, warunkiNaglosnienia, type SpikerKlubu } from "./osoba";
+import { spikerKlubu, spikerObcy, warunkiNaglosnienia, type SpikerKlubu, type StylSpikera } from "./osoba";
 import { gospodarzZaGranica, jezykGosci, kwestieHymnow, mlodziezowy, obceDoliczony, obceFrekwencja, obceGol, obcePowitanie, obcePozegnanie, obceSklady, obceZmiana } from "./zagranica";
 import { JEZYKI } from "./jezyki";
 
@@ -23,6 +23,45 @@ const idMeczu = (s: StanGry, m: MeczLive) => `${s.sezon}|${s.kolejka}|${m.dom.kl
 const los = (s: StanGry, m: MeczLive, sp: SpikerKlubu, t: string) => losDna(haszDna(`spiker-kw:${sp.dna}|${idMeczu(s, m)}|${t}`));
 const cz = <T,>(r: () => number, t: readonly T[]) => t[Math.floor(r() * t.length) % t.length];
 const imieNaz = (z?: Zawodnik) => (z ? `${z.imie} ${z.nazwisko}`.trim() : "");
+// Sesja 7: repertuar spikera z DNA — własny zwrot z osoba.ts zostaje (pierwszy), do tego 2–3 inne z puli stylu wybrane z DNA;
+// na meczu jeden z nich (ziarno meczu). Okrzyk przy golu zostaje stałym znakiem rozpoznawczym spikera.
+const PULA: Record<"doping" | "pozegnanie" | "brawa", Record<StylSpikera, string[]>> = {
+  doping: {
+    showman: ["Niech ten stadion zadrży!", "Chcę was usłyszeć — wszyscy!", "Pokażmy, kto tu gra u siebie!", "Głośno, głośniej, najgłośniej!", "Głośniej! Niech nas słychać w całym mieście!"],
+    klasyczny: ["Gorąco zachęcamy do dopingu.", "Szanowni Państwo, wspierajmy naszych zawodników.", "Prosimy o głośny, sportowy doping.", "Pomóżmy drużynie z trybun.", "Wspierajmy naszą drużynę!"],
+    rzeczowy: ["Zachęcamy do kulturalnego dopingu.", "Prosimy o wsparcie drużyny.", "Wspierajmy zespół.", "Zachęcamy do dopingu."],
+    ludowy: ["No to co, ludzie — pokrzyczymy?", "Gardła w górę, panie i panowie!", "Kto żyw — dopinguje!", "Dalej, dalej, nie śpimy na ławkach!", "No, kochani, pomóżmy chłopakom!"],
+    kibic: ["Razem do końca — śpiewamy!", "Ręce w górę, gramy u siebie!", "Słychać was? Głośniej!", "Wszyscy razem: {kd}!", "Nie siadamy, śpiewamy!"],
+  },
+  pozegnanie: {
+    showman: ["To był wieczór! Do zobaczenia!", "Dziękuję wam, jesteście najlepsi!", "Wracajcie na kolejny mecz — czekamy!", "Dziękuję, byliście wspaniali!"],
+    klasyczny: ["Dziękujemy za obecność i zapraszamy ponownie.", "Szanowni Państwo, dziękujemy i do zobaczenia.", "Zapraszamy na kolejny mecz na naszym stadionie.", "Dziękujemy i zapraszamy na kolejne spotkanie."],
+    rzeczowy: ["Dziękujemy za uwagę.", "Prosimy o bezpieczny powrót do domu.", "Do zobaczenia na kolejnym meczu.", "Dziękujemy. Do zobaczenia."],
+    ludowy: ["No to do domu, ostrożnie na drodze!", "Dzięki, żeście byli — do następnego!", "Zdrowia i do zobaczenia przy następnym meczu!", "Bezpiecznego powrotu, do następnego!"],
+    kibic: ["Dzięki, że jesteście z nami — do następnego!", "Zawsze razem z {kd}!", "Do zobaczenia na trybunach!", "Do następnego meczu — jak zawsze razem!"],
+  },
+  brawa: {
+    showman: ["Oklaski, Proszę Państwa!", "Wielkie oklaski!", "Wielkie brawa!"],
+    klasyczny: ["Podziękujmy brawami.", "Brawa dla zawodnika.", "Podziękujmy oklaskami."],
+    rzeczowy: ["Dziękujemy.", "Oklaski.", ""],
+    ludowy: ["Klaśnijmy porządnie!", "Brawa, brawa!", "No to brawka dla niego!"],
+    kibic: ["Oklaski dla naszego!", "Brawa, zasłużył!", "Brawa dla naszego!"],
+  },
+};
+const PODPIS = ["Przy mikrofonie był{a} {kto}.", "Mówił{a} do Państwa {kto}.", "Z Państwem był{a} {kto}.", "Spikerem zawodów był{a} {kto}."];
+function repertuar(sp: SpikerKlubu, rodzaj: keyof typeof PULA): string[] {
+  const rr = losDna(haszDna(`spiker-rep:${sp.dna}|${rodzaj}`)), pula = PULA[rodzaj][sp.styl] ?? [];
+  const wlasny = sp.zwroty[rodzaj], reszta = pula.filter((x) => x !== wlasny).map((x) => ({ x, w: rr() })).sort((a, b) => a.w - b.w).map((o) => o.x);
+  return [wlasny, ...reszta.slice(0, 2 + Math.floor(rr() * 2))];
+}
+/** Zwrot z repertuaru: rotacja wg numeru meczu domowego w sezonie (kolejne mecze — kolejne zwroty, bez powtórki pod rząd);
+ *  bez licznika frekwencji — z ziarna meczu. */
+const zwrot = (s: StanGry, m: MeczLive, sp: SpikerKlubu, rodzaj: keyof typeof PULA, r: () => number) => {
+  const rep = repertuar(sp, rodzaj), f = s.frekwencjaSezonu, nr = f && f.klubId === m.dom.klubId ? f.mecze : -1;
+  const t = nr >= 0 ? rep[(nr + (sp.dna % rep.length)) % rep.length] : cz(r, rep);
+  return t.replace("{kd}", s.kluby[m.dom.klubId]?.nazwa ?? "");
+};
+const podpis = (sp: SpikerKlubu) => { const rr = losDna(haszDna(`spiker-podpis:${sp.dna}`)); return PODPIS[Math.floor(rr() * PODPIS.length)].replace("{a}", sp.plec === "K" ? "a" : "").replace("{kto}", `${sp.imie} ${sp.nazwisko}`); };
 
 /** Spiker meczu = spiker stadionu gospodarza (S1); za granicą — miejscowy w języku kraju (S7). Nagłośnienie tego meczu
  *  (filtr głosu) i ton meczu młodzieżowego (S8). */
@@ -83,7 +122,7 @@ export function kwestieSedziow(s: StanGry, m: MeczLive): KwestiaSpikera[] {
 export function kwestieWyjscia(s: StanGry, m: MeczLive): KwestiaSpikera[] {
   const sp = spikerMeczu(s, m), r = los(s, m, sp, "wyjscie");
   if (sp.jezyk) return [];
-  return [K(`${cz(r, ["Proszę Państwa — drużyny wychodzą na boisko!", "Na murawę wychodzą obie drużyny!", "Powitajmy zawodników!"])} ${sp.zwroty.doping}`, 0.8, 300)];
+  return [K(`${cz(r, ["Proszę Państwa — drużyny wychodzą na boisko!", "Na murawę wychodzą obie drużyny!", "Powitajmy zawodników!", "Proszę Państwa, na boisko wychodzą zespoły!", "Zawodnicy wchodzą na murawę!", "Oto drużyny!"])} ${zwrot(s, m, sp, "doping", r)}`, 0.8, 300)];
 }
 
 /** Gol: gospodarze — numer i imię, trybuny nazwisko (showman powtarza); goście — rzeczowo; zawsze stan meczu. */
@@ -113,9 +152,9 @@ export function kwestieZmiany(s: StanGry, m: MeczLive, klubId: string, schodzi: 
   const sp = spikerMeczu(s, m), r = los(s, m, sp, `zmiana|${licznik}`);
   if (sp.jezyk) return obceZmiana(s, m, sp, klubId, schodzi, wchodzi);
   const gosp = klubId === m.dom.klubId, kl = s.kluby[klubId], zs = s.zawodnicy[schodzi], zw = s.zawodnicy[wchodzi]; if (!zs || !zw || !kl) return [];
-  const wst = cz(r, [`Zmiana w drużynie ${gosp ? "gospodarzy" : "gości"}.`, `Zmiana w zespole ${dopKlubu(kl.nazwa)}.`]);
+  const wst = cz(r, [`Zmiana w drużynie ${gosp ? "gospodarzy" : "gości"}.`, `Zmiana w zespole ${dopKlubu(kl.nazwa)}.`, `${gosp ? "Gospodarze" : "Goście"} dokonują zmiany.`, `Uwaga, zmiana w ${gosp ? "naszej drużynie" : "drużynie gości"}.`, `Zmiana zawodnika w zespole ${dopKlubu(kl.nazwa)}.`]);
   if (!gosp) return [K(`${wst} Schodzi ${imieNaz(zs)}, wchodzi ${imieNaz(zw)}.`, 0, 0)];
-  return [K(`${wst} Boisko opuszcza zawodnik z numerem ${zs.numer ?? ""}, ${imieNaz(zs)}. ${sp.zwroty.brawa}`, 0.4, 0), K(`W jego miejsce — z numerem ${zw.numer ?? ""}… ${zw.imie}…`, 0.6, 500), C(`${zw.nazwisko}!`)];
+  return [K(`${wst} Boisko opuszcza zawodnik z numerem ${zs.numer ?? ""}, ${imieNaz(zs)}. ${zwrot(s, m, sp, "brawa", r)}`, 0.4, 0), K(`W jego miejsce — z numerem ${zw.numer ?? ""}… ${zw.imie}…`, 0.6, 500), C(`${zw.nazwisko}!`)];
 }
 
 /** Doliczony czas (z silnika). */
@@ -133,7 +172,7 @@ export function kwestieFrekwencji(s: StanGry, m: MeczLive, widzowie: number): Kw
   if (sp.jezyk) return obceFrekwencja(sp, widzowie);
   const liczba = String(Math.round(widzowie)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const f = s.frekwencjaSezonu; const sr = f && f.klubId === m.dom.klubId && f.mecze >= 2 ? f.suma / f.mecze : 0;
-  const por = sr && widzowie > sr * 1.15 ? " To więcej niż średnio w tym sezonie — dziękujemy!" : "";
+  const por = sr && widzowie > sr * 1.15 ? " " + cz(r, ["To więcej niż średnio w tym sezonie — dziękujemy!", "Dziękujemy, że jest Was dziś więcej niż zwykle!", "Takiej frekwencji dawno nie było — brawo, kibice!", "Więcej niż średnia sezonu — dziękujemy za obecność!"]) : "";
   return [K(`${cz(r, [`Dzisiejsze spotkanie ogląda ${liczba} widzów.`, `Oficjalna frekwencja: ${liczba} widzów.`, `Na trybunach zasiadło dziś ${liczba} widzów.`])}${por}`, 0.3, 0)];
 }
 
@@ -160,7 +199,8 @@ export function kwestiePozegnania(s: StanGry, m: MeczLive, o: { sektorGosci: boo
   if (o.sektorGosci) out.push(K(cz(r, ["Kibiców gości prosimy o pozostanie w sektorze do czasu komunikatu służb porządkowych.", "Sektor gości zostanie otwarty po opuszczeniu stadionu przez kibiców gospodarzy."]), 0, 800));
   const jg = jezykGosci(s, m); // S7: goście z zagranicy — ten sam komunikat w ich języku (UEFA SSR art. 46)
   if (o.sektorGosci && jg !== "pl" && JEZYKI[jg]) out.push({ kto: "spiker", tekst: JEZYKI[jg].zostan, jezyk: JEZYKI[jg].kod, pl: JEZYKI.pl.zostan, emocje: 0, po: 600 });
-  out.push(K(`${sp.zwroty.pozegnanie} ${sp.wolontariusz ? "" : `Przy mikrofonie był${sp.plec === "K" ? "a" : ""} ${sp.imie} ${sp.nazwisko}.`}`, 0.3, 800));
+  // pożegnanie: własny zwrot spikera (znak rozpoznawczy, jak okrzyk gola) — bez rotacji; podpis w jego stałej wersji
+  out.push(K(`${sp.zwroty.pozegnanie} ${sp.wolontariusz ? "" : podpis(sp)}`, 0.3, 800));
   return out;
 }
 
