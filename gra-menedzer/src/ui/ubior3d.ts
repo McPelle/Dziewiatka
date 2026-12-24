@@ -492,6 +492,7 @@ export function czapkaZimowa3d(rig: Rig, kolor: string | null) {
   const wl = rig.korzen.getObjectByName("wlosyKarty") as THREE.Mesh | undefined;
   const oryg = wl?.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined;
   if (wl && oryg) { wl.geometry = oryg; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = oryg; delete wl.userData.geoPrzedCzapka; }
+  if (wl) delete wl.userData.podCzapke;
   if (!kolor) return;
   const kk = `zim|${kolor}`; let m = matCzapki.get(kk); if (!m) { m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true; matCzapki.set(kk, m); }
   const ko = `zimO|${kolor}`; let mo = matCzapki.get(ko); if (!mo) { mo = new THREE.MeshStandardMaterial({ color: new THREE.Color(kolor).multiplyScalar(0.8), roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); mo.userData.wspolny = true; matCzapki.set(ko, mo); }
@@ -499,7 +500,9 @@ export function czapkaZimowa3d(rig: Rig, kolor: string | null) {
   const { cz, geo } = czapkaNaGlowie(g, wl?.geometry, lekka);
   const mesh = new THREE.Mesh(geo, [m, mo]); mesh.name = "czapkaZimowa"; mesh.userData.czesc = "CzapkaZimowa"; mesh.userData.wszystkieLod = true; mesh.castShadow = true;
   if (!przyczepDoGlowy(rig.korzen, skora, mesh, DOPAS_S, DOPAS_T)) return;
-  if (wl) { const pod = wlosyPodCzapke(wl.geometry, cz); wl.userData.geoPrzedCzapka = wl.geometry; wl.geometry = pod; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = pod; }
+  if (wl) { const pod = wlosyPodCzapke(wl.geometry, cz); wl.userData.geoPrzedCzapka = wl.geometry; wl.geometry = pod; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = pod;
+    // sesja 5 (25.12): zmiana gęstości kart z odległości kamery (twarzModelu naLod: zbliżenie — gęstość portretu) też pod czapką
+    wl.userData.podCzapke = (g: THREE.BufferGeometry) => wlosyPodCzapke(g, cz); }
 }
 
 // ——— 1.19 C: kamizelka GPS (silnik: generatorUbioru/gps) — moduł między łopatkami pod koszulką (wybrzuszenie w materiale koszulki)
