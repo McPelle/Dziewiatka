@@ -940,6 +940,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 130 | Mecz 3D hali i plaży: belka ligi halowej/plażowej (wynik, połowa/tercja, czas, faule akumulowane, time-out) i napisy (rzut karny, time-out) nad sceną; wynik narasta z relacją do bieżącej minuty; bez drugiej tabelki HUD [łańcuch: Mecz3DFP → tablicaTV(relacjaMeczu, n) → MostOprawyFP; MeczGrany3D: mostOprawyAktywny] | `parytet-trybow (100)` [łańcuch] |
 | 131 | Profil dyscypliny: bramkarz hali i plaży — długie spodnie, rękawice i miękkie ochraniacze kolan dozwolone (kolor spodenek/spodni albo czarne/białe); czapka bramkarza tylko na plaży [łańcuch: profilDyscypliny3d.stroj.bramkarz → modelPostaci (sesja 5)] | `parytet-trybow (100)` [łańcuch] |
 | 132 | Hala i plaża: przejście do innej drużyny tej samej dyscypliny w otwartym oknie (dyscyplina główna), agent przy ofercie — negocjuje zwrot, wynagrodzenie w limitach regulaminu agentów [łańcuch: dzien.ofertyDnia → przejdz / agentOferty → generatorRynku.profilAgenta, agenciFifa.rozliczenieAgenta] | `parytet-trybow (100)` [łańcuch] |
+| 133 | Hala i plaża: cel zarządu sekcji (awans, czołowa czwórka, górna połowa, utrzymanie, miejsce w pierwszych ~60%) i ocena w trakcie i po sezonie [łańcuch: zarzad.celZarzaduFP → widokFP.zarzad → PanelHaliPlazy] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

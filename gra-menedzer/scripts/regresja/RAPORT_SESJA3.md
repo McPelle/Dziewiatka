@@ -1015,3 +1015,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Losowania ofert bez zmian (losFP z ziarna osoby i dnia); nowe oferty przejścia pojawiają się tylko u osób z dyscypliną główną.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Zarząd sekcji hali i plaży: cel sezonu i jego ocena — zasada zarządu 11 × 11 (2.1.20, KONTROLA 133)
+- **Zrobione:** zarzad.ts (czyste funkcje), widok + linia w panelu; test w sekcji 100.
+- **Źródło:** strefy tabeli z regulaminów (piramida.ts); zasada celu — swiat.celSezonu 11 × 11.
+- **Model gry:** ranga = siła drużyny (bez renomy); czołówka = 3 najsilniejsze; cel czołówki w lidze z play-off — czołowa czwórka.
+- **Ryzyka:** Brak konsekwencji niespełnienia (zwolnienie, budżet) — poziom podstawowy.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

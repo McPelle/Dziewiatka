@@ -4291,6 +4291,14 @@ async function sekcja100HalaSesja3() {
         sg.push(`${przed}|${po.moze}`);
       }
       ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
+    // 2.1.20 (poziom podstawowy): zarząd sekcji — cel sezonu wg rangi drużyny i stref regulaminu (zasada zarządu 11 × 11, wspólne celMiejsca)
+    { const ZR = await import("../../src/engine/futsalPlaza/zarzad"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const cel = (L: any, naj: boolean) => { const d = L.druzyny.slice().sort((a: any, b: any) => (naj ? b.sila - a.sila : a.sila - b.sila))[0]; return ZR.celZarzaduFP(L, d.nazwa)!; };
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), II = FP.ligaFP(s, "fII", 2026, "mazowieckie"), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie");
+      const e1 = cel(E, true), e2 = cel(E, false), i1 = cel(II, true), z2 = cel(Z, false);
+      E.wyniki = E.terminarz.map((_: any, k: number) => E.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, E, k, a, b))); const ek = cel(E, true);
+      ok(e1.cel === "Miejsce w pierwszej czwórce" && e1.prog === 4 && e2.cel === "Utrzymanie" && e2.prog === 13 && i1.cel === "Awans" && i1.prog === 1 && /^Miejsce w pierwszej/.test(z2.cel) && z2.prog < Z.druzyny.length && ["spełniony", "niespełniony"].includes(ek.stan) && !!ek.miejsce,
+        `zarząd sekcji: FE — czołówka „pierwsza czwórka”, najsłabszy — utrzymanie (13.), II liga — awans, III liga bez spadku — ${z2.cel.toLowerCase()}; po sezonie ocena (${ek.stan}, ${ek.miejsce}. miejsce)`); }
     // 2.1.20 (poziom podstawowy): przejścia między drużynami hali w otwartym oknie (H33) i agent przy ofercie (wspólny profilAgenta + limity agenciFifa)
     { const DZ = await import("../../src/engine/futsalPlaza/dzien"); const wy: string[] = [];
       for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {

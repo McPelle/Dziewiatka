@@ -104,6 +104,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         </Sekcja>
       ) : null}
       {x.obiekt ? <Obiekt3D obiekt={x.obiekt} styl={styl} /> : null}
+      {x.zarzad ? <Text style={[st.maly, { marginVertical: 4 }]}>🏛 Cel zarządu sekcji: {x.zarzad.cel.toLowerCase()} (miejsce {x.zarzad.prog}. lub wyżej){x.zarzad.miejsce ? ` · teraz ${x.zarzad.miejsce}. miejsce` : ""} · {x.zarzad.stan}</Text> : null}
       {x.umowy ? <Text style={[st.maly, { marginVertical: 4 }]}>👕 Stroje: {x.umowy.producent ?? "—"}{x.umowy.sponsorzy.length ? ` · sponsorzy: ${x.umowy.sponsorzy.slice(0, 3).map((q) => q.nazwa).join(", ")}` : ""}{x.umowy.buty ? ` · Twoje buty: ${x.umowy.buty}` : ""}</Text> : null}
       {x.relacja ? <Mecz3DFP s={s} mecz={ostatniMeczFP(s, zid, d)} /> : null /* 2.1.20: mecz w nowej scenie 3D w prawdziwej hali / na arenie */}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} prof={x.liga ? profilOprawyFP({ dysc: d, poziom: x.liga.poziom ?? 1, nazwa: x.liga.nazwa, faza: "liga" }) : undefined} /> : null}

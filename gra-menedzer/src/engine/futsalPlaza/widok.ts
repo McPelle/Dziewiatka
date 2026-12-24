@@ -32,6 +32,7 @@ import { przeniesienieNa11 } from "./przeniesienie";
 import { prasaDoUI } from "./prasa";
 import { relacjaMeczu } from "./relacja";
 import { planszaTabeliTV, tablicaTV } from "./grafikaTV";
+import { celZarzaduFP } from "./zarzad";
 import { STROJ_FP, KOLORY_FP, strojOsoby } from "./stroje";
 import { PRZEPISY_MECZU, imprezaMasowa } from "./przepisyMeczu";
 import { profilFP } from "./profil";
@@ -74,6 +75,7 @@ export function widokFP(s: StanGry, zid: string) {
       tv: L && u?.ostatni ? { tabela: planszaTabeliTV(L), tablica: (n: number, w: ReturnType<typeof relacjaMeczu>) => tablicaTV(L, u.ostatni!.a, u.ostatni!.b, w, n) } : undefined, // H47
       relacja: L && u?.ostatni ? (() => { const m = L.wyniki[u.ostatni!.kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); return m ? relacjaMeczu(s, L, u.ostatni!.kol, m, idx, `${z.imie} ${z.nazwisko}`) : undefined; })() : undefined, // H46
       // 2.1.20: kontrakty strojowe i sponsorzy drużyny + umowa butów osoby — wspólny kod piłki 11-osobowej (umowy.ts)
+      zarzad: L && u ? celZarzaduFP(L, u.druzyna) : undefined, // 2.1.20: cel zarządu sekcji (zarzad.ts, zasada zarządu 11 × 11)
       umowy: L && u ? { ...umowyDruzynyFP(s, L, u.druzyna), buty: umowaButowFP(s, zid)?.marka } : undefined,
       nawyki: NAWYKI[d].map((n) => ({ ...n, ma: !!o?.nawyki.includes(n.nazwa), licz: o?.licz[d] ?? 0 })),
     };
