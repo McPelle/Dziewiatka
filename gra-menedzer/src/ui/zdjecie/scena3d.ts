@@ -18,7 +18,7 @@ import { nogiZawodnika } from "../../engine/kompletMeczowy";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { kolorNapisow, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, ukladPiersi, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
-import { ustawRozmiar, zRendererem } from "../obraz3d/renderer";
+import { nowyTakt, ustawRozmiar, zRendererem } from "../obraz3d/renderer";
 import { poGpu } from "../obraz3d/gpu";
 import { rysujTloStadionu } from "./tloStadionu";
 export { odciskProjektu } from "../obraz3d/odcisk";
@@ -224,7 +224,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
       p.g.traverse((x) => { const mm = x as THREE.Mesh; if (!mm.isMesh) return; if (mm.geometry instanceof THREE.CircleGeometry && !mm.userData?.czesc) { mm.visible = false; return; } mm.castShadow = true; mm.receiveShadow = true; }); // prawdziwy cień zamiast plamy
       scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
-      if (++n % 6 === 0) await klatka();
+      if (++n % 6 === 0) await klatka(); else await nowyTakt(); // 2.1.24 (sesja 2): oddech po każdej postaci (jedno zadanie = jedna postać, nie 6: było ok. 5 s na słabym telefonie); klatki co 6 jak dotąd
     }
     odc("postacie");
 
