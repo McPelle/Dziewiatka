@@ -84,7 +84,10 @@ export function decydujeGracz(s: StanGry, klubId: string): boolean {
   return klubId === s.mojKlub && !s.karieraZawodnika;
 }
 /** Zmiany w drużynie gracza w meczu symulowanym modelem na żywo (m.asystent): robi je asystent jak trener AI; plany na wynik gracza zostają. */
-const zmieniaGracz = (s: StanGry, m: MeczLive, klubId: string) => decydujeGracz(s, klubId) && !(m.asystent && (m.asystent === "dom" ? m.dom : m.gosc).klubId === klubId);
+/** Sesja 6 (G6-77, 2.1.20): w logice meczu klub gracza prowadzi gracz albo jego asystent AUTO (s.taktyka) — w karierze menedżera
+ *  i zawodnika tak samo (jedna ścieżka sim = na żywo = krok w krok). `decydujeGracz` zostaje dla interfejsu (kto klika). */
+export function prowadziGracz(s: StanGry, klubId: string): boolean { return klubId === s.mojKlub; }
+const zmieniaGracz = (s: StanGry, m: MeczLive, klubId: string) => prowadziGracz(s, klubId) && !(m.asystent && (m.asystent === "dom" ? m.dom : m.gosc).klubId === klubId);
 /** `kto` — klub meczu (P52: mecz tła — przepisy ligi tego meczu) albo wprost szczebel; domyślnie klub gracza. */
 export function zasadyZmian(s: StanGry, kto: string | number = s.mojKlub): ZasadyZmian {
   const uefa = zasadyZmianUefa(s); if (uefa) return uefa; // mecz LM/LE/LK na żywo: 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin UEFA)
@@ -357,7 +360,7 @@ function efektLive(s: StanGry, m: MeczLive, z: ZespolLive) {
   const xi = z.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean);
   const roz = z === m.dom ? m.gd - m.gg : m.gg - m.gd;
   const e = efektTaktyki(s, z.klubId, xi, { prowadzimy: roz > 0 && !!s.taktyka.graNaCzas, koncowka: m.min >= 75 });
-  if (decydujeGracz(s, z.klubId) || !graNaCzasAI(charakterTrenera(s, z.klubId), roz, m.min)) return e; // P36 (2.1.22): trener AI gra na czas wg charakteru
+  if (prowadziGracz(s, z.klubId) || !graNaCzasAI(charakterTrenera(s, z.klubId), roz, m.min)) return e; // P36 (2.1.22): trener AI gra na czas wg charakteru
   const g = EFEKT_GRY_NA_CZAS; return { ...e, tempo: e.tempo * g.tempo, kartki: e.kartki * g.kartki, atak: e.atak * g.atak, przeciek: e.przeciek * g.przeciek };
 }
 const okrz = (m: MeczLive) => (m.okrzyk && m.okrzyk.do >= m.min ? m.okrzyk.typ : undefined);
@@ -393,7 +396,7 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   // Kalibracja (engine/kalibracja.ts): tempo goli narasta w trakcie meczu; drużyna AI prowadząca cofa się, goniąca ryzykuje.
   const tm = tempoWMinucie(m.min);
   // stan gry (modelWyniku.stanGry): prowadzący AI zwalnia i rotuje, przegrywający ryzykuje, wysoko przegrywający się poddaje
-  { const aiD = !decydujeGracz(s, m.dom.klubId), aiG = !decydujeGracz(s, m.gosc.klubId), mm = Math.min(90, m.min);
+  { const aiD = !prowadziGracz(s, m.dom.klubId), aiG = !prowadziGracz(s, m.gosc.klubId), mm = Math.min(90, m.min);
     lamD *= stanGry(m.gd - m.gg, mm, aiD, aiG); lamG *= stanGry(m.gg - m.gd, mm, aiG, aiD); }
   { const [rD, rG] = mnoznikRealizmu(s, m); lamD *= rD; lamG *= rG; } // pogoda (gole/atut jak w zagrajMecz, wiatr wg połowy)
   { const kg = korektaNaZywo(pozModelu); lamD *= kg; lamG *= kg; }
@@ -787,7 +790,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
       const sp = sytuacjaSporna(kSedz(s, m, G), atk ? formy(atk) : { M: "napastnik", D: "napastnika", N: "napastnikiem" }, dopKlubu(s.kluby[atak.klubId].nazwa));
       m.komentarz.unshift({ min: minTxt, typ: sp.typ, strona, tekst: sp.tekst });
       if (sp.typ === "var") { const odw = /monitorze/.test(sp.tekst); zapiszVar(m, decyzjaVar({ kategoria: "karny", powod: odw ? "karnyOdwolany" : "faulWPolu", zmiana: odw, skutek: odw ? "karny odwołany" : undefined }), minZap, atak.klubId, atk?.id ?? ""); } // P19: sytuacja sporna — sprawdzenie / OFR
-      if (!decydujeGracz(s, atak.klubId) && G.szansa(0.4)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, charakterTrenera(s, atak.klubId), "decyzja", G) });
+      if (!prowadziGracz(s, atak.klubId) && G.szansa(0.4)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, charakterTrenera(s, atak.klubId), "decyzja", G) });
     }
     if (szansa(0.04)) m.komentarz.unshift({ min: minTxt, typ: "kibice", tekst: wybierz([
       `📣 Kibice ${dopKlubu(s.kluby[m.dom.klubId].nazwa)} niosą drużynę dopingiem.`, "🎵 Z trybun słychać przyśpiewki.", `Spokojniejszy fragment — ${s.kluby[atak.klubId].nazwa} rozgrywa piłkę w środku pola.`,
@@ -832,7 +835,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     const faulTeraz = szansa(0.13 * mn * sL.faule * fRyw); let kartkaZaFaul = false;
     if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId, `${m.polowa}|${m.min}`); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
     if (!z.naBoisku.length) continue;
-    const czasMn = decydujeGracz(s, z.klubId) ? (okr === "czas" ? KARTKI_GRY_NA_CZAS : 1) : graNaCzasAI(charakterTrenera(s, z.klubId), z === m.dom ? m.gd - m.gg : m.gg - m.gd, m.min) ? KARTKI_GRY_NA_CZAS : 1; // P36: Przepis 12.3 — AI tak samo jak okrzyk gracza
+    const czasMn = prowadziGracz(s, z.klubId) ? (okr === "czas" ? KARTKI_GRY_NA_CZAS : 1) : graNaCzasAI(charakterTrenera(s, z.klubId), z === m.dom ? m.gd - m.gg : m.gg - m.gd, m.min) ? KARTKI_GRY_NA_CZAS : 1; // P36: Przepis 12.3 — AI tak samo jak okrzyk gracza
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
     // 2.1.10: charakter — średni mnożnik zawodników na boisku (jak suma szans indywidualnych w meczu w tle) i waga wyboru ukaranego
     const chMn = z.naBoisku.reduce((a, id) => a + (s.zawodnicy[id] ? mnoznikKartekCharakteru(s.zawodnicy[id]) * wplywStylu(s.zawodnicy[id]).kartki : 1), 0) / z.naBoisku.length * fRyw; // 2.1.11: + styl gry i faule wymuszane przez rywala
@@ -882,16 +885,16 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     if (minutaRegulaminowa(m.polowa, m.min)) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.max(25, p.kondycja - spadekNaMinute(los(12, 22), mnoznikZmeczenia(s, p, z.klubId, s.kluby[m.dom.klubId]?.murawa, intens))); } // 2.1.11: styl (box-to-box szybciej, lis wolniej)
   }
   // sesja 6 P37: kontrtaktyka — trener AI odpowiada na zmianę ustawienia rywala po kilku minutach (bystrość, kształt)
-  kontrTaktykaLive(s, m, (k) => !decydujeGracz(s, k), (k) => k !== s.mojKlub && (m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub), `${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`, minTxt);
+  kontrTaktykaLive(s, m, (k) => !prowadziGracz(s, k), (k) => k !== s.mojKlub && (m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub), `${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`, minTxt);
   // AI: nastawienie, ustawienie i zmiany — trener KAŻDEJ drużyny AI (w meczu tła obu), z charakterem z DNA
   for (const ai of [m.dom, m.gosc]) {
     // sesja 3 + sesja 6 (2.1.19): drużynę gracza prowadzi tu trener AI tylko w zmianach — gdy ma AUTO (plan asystenta: najpierw
     // zmianyAsystentaLive, potem zmęczenie i forma) albo gdy mecz prowadzi asystent (m.asystent: mecz w tle, autogra); taktyka i nastawienie
     // zostają decyzją gracza (plany na wynik)
-    const autoGracza = decydujeGracz(s, ai.klubId) && (!!s.taktyka?.auto || !zmieniaGracz(s, m, ai.klubId));
+    const autoGracza = prowadziGracz(s, ai.klubId) && (!!s.taktyka?.auto || !zmieniaGracz(s, m, ai.klubId));
     const planG = ai.klubId === s.mojKlub && s.taktyka?.auto ? s.taktyka.asystent?.planZmian ?? [] : []; // G6-77: plan asystenta także w karierze zawodnika (jak symulacja)
     const poPlanie = !planG.length || m.min > Math.max(...planG.map((z) => z.minuta)); // plan asystenta ma pierwszeństwo
-    if (decydujeGracz(s, ai.klubId) && !autoGracza) continue;
+    if (prowadziGracz(s, ai.klubId) && !autoGracza) continue;
     const roznicaAI = ai === m.dom ? m.gd - m.gg : m.gg - m.gd;
     if (!autoGracza && m.reakcjaAI != null && m.min >= m.reakcjaAI) { // reakcja trenera AI na Twoją zmianę taktyki
       m.reakcjaAI = undefined;
@@ -1013,7 +1016,7 @@ function ocenyKoncowe(s: StanGry, m: MeczLive) {
 function planyLive(s: StanGry, m: MeczLive, minTxt: string) {
   if (m.polowa < 2 && m.min < 60) return;
   const ja = m.moja === "dom" ? m.dom : m.gosc;
-  if (!decydujeGracz(s, ja.klubId)) return; // plany na wynik należą do drużyny gracza (mecz tła / dwie drużyny AI — bez planów)
+  if (!prowadziGracz(s, ja.klubId)) return; // plany na wynik należą do drużyny gracza (mecz tła / dwie drużyny AI — bez planów)
   const roz = m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd;
   const p = planNaWynik(s, roz, m.min);
   const klucz = p ? (roz > 0 ? "prow" : "przeg") : "";
@@ -1136,7 +1139,7 @@ function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc
     dajKartke(s, m, z, sid, min, minTxt, "zolta", POWOD_KOSZULKA);
   // reakcja trenera AI przy linii (charakter z DNA): wściekłość, spokój, notes, tablet…
   { const L = losAkcji(s, m, `gol${m.gole.length}`);
-    for (const [zz, strz] of [[z, true], [obr, false]] as [ZespolLive, boolean][]) if (!decydujeGracz(s, zz.klubId) && L.szansa(0.22))
+    for (const [zz, strz] of [[z, true], [obr, false]] as [ZespolLive, boolean][]) if (!prowadziGracz(s, zz.klubId) && L.szansa(0.22))
       m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, charakterTrenera(s, zz.klubId), strz ? "gol_strzelony" : "gol_stracony", L) }); }
 }
 /** Łatka 1.17 — Przepisy Gry IFAB 2026/27 w każdej minucie meczu (hasz zamiast losowania — strumień RNG meczu bez zmian):
@@ -1307,7 +1310,7 @@ function zmienAI(s: StanGry, m: MeczLive, z: ZespolLive, schodzi: string, powod:
   const poz = s.zawodnicy[schodzi]?.poz;
   const kand = z.lawka.map((x) => s.zawodnicy[x]).filter((p) => p && (poz === "BR" ? p.poz === "BR" : p.poz !== "BR") && !m.zmianyLog.some((l) => l.schodzi === p.id && !m.zasady.powrotne));
   // sesja 6 (E): drużyna gracza (AUTO) — zmiana przez zmianaGracza: te same przepisy co ręczna (młodzieżowiec, limit spoza UE)
-  if (decydujeGracz(s, z.klubId)) { for (const p of [...kand.filter((q) => q.poz === poz), ...kand.filter((q) => q.poz !== poz)]) if (zmianaGracza(s, m, schodzi, p.id) === null) return; return; }
+  if (prowadziGracz(s, z.klubId)) { for (const p of [...kand.filter((q) => q.poz === poz), ...kand.filter((q) => q.poz !== poz)]) if (zmianaGracza(s, m, schodzi, p.id) === null) return; return; }
   const wch = kand.find((p) => p.poz === poz) ?? kand[0];
   if (!wch) return;
   wykonajZmiane(s, m, z, schodzi, wch.id, powod);
@@ -1421,7 +1424,7 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
  *  jak trener AI (m.asystent → zmieniaGracz: planZmian, okienka minutyZmian, zmiany po urazie); taktyka zostaje z planów gracza. */
 export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {
   const bylo = m.asystent, moj = m.moja ? (m.moja === "dom" ? m.dom : m.gosc).klubId : null;
-  if (!bylo && m.moja && moj && decydujeGracz(s, moj)) m.asystent = m.moja;
+  if (!bylo && m.moja && moj && prowadziGracz(s, moj)) m.asystent = m.moja;
   try { let n = 0; while (!m.koniec && n++ < 400) { krokMinuty(s, m); if (doPrzerwy && przerwa(m)) break; } } finally { m.asystent = bylo; }
 }
 
