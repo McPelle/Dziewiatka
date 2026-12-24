@@ -5500,6 +5500,15 @@ async function sekcja100HalaSesja3() {
       ok(okK && FP.startMP(2026, FP.terminy("pEkstra", 2026, 9)[8]) === "2026-08-06" && FP.startMP(2027, "2027-08-01") === "2027-08-15" && FP.terminy("pI", 2027, 7)[1] === "2027-06-05"
         && /zagrali\.get\(kz\) !== L\.key/.test(kodD) && /meczLigowyKlubuWDniu\(s, g\.z\.klubId, L\.terminy\[k\]\)/.test(kodD) && !/losFP\(/.test(czytaj("src/engine/futsalPlaza/rozgrywki.ts")),
         `kalendarz plaży: ${wy.join("; ")}; maj–sierpień, bez dni lig hali i Pucharu plażowego; MP przed startem FE; zapis sprzed 2.1.22 — MP 14 dni po lidze; 1 Liga bez zmian (zjazdy, MODEL); klub 11 × 11 poz. ${kl.poziom}: ${kol11} dni turnieju z meczem ligowym — mecz plaży opuszczony (pierwszeństwo 11 × 11); terminy bez losowań`); }
+    // 2.1.22 (b, poprawka przeglądu): mistrz Polski jako obrońca tytułu UFCL — miejsce mistrza Polski (16) przechodzi na kolejną
+    //   federację rankingu z jednym zgłoszeniem, bez fikcyjnej „Polska — 2. drużyna” w UI
+    { const EU = await import("../../src/engine/futsalPlaza/europa"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const st: any = FS.stanFP(s); st.swiat = { ...(st.swiat ?? {}), "ufcl|2026": { druzyny: [{ nazwa: EU.mistrzPolskiFutsal(s, 2027), kraj: "Polska", sila: 80 }], klasyfikacja: [0] } };
+      const Z = EU.zgloszeniaUFCL(s, 2027), m16 = Z[EU.MIEJSCE_POLSKI_UFCL], fed = EU.federacjaZaObronceUFCL();
+      const polskich = Z.filter((d: any) => d.kraj === "Polska").length, bezFikcji = !Z.some((d: any) => /Polska — 2/.test(d.nazwa)) && !/Polska — 2/.test(czytaj("src/engine/futsalPlaza/europa.ts"));
+      const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s2.futsalPlaza; const Z2 = EU.zgloszeniaUFCL(s2, 2027);
+      ok(Z.length === 56 && Z[0].kraj === "Polska" && polskich === 1 && m16.kraj === fed && fed !== "Polska" && bezFikcji && Z2[EU.MIEJSCE_POLSKI_UFCL].kraj === "Polska",
+        `UFCL: mistrz Polski obrońcą tytułu → 1 klub z Polski (pozycja 0), miejsce 16 dla federacji ${fed} (${m16.nazwa}); bez obrońcy z Polski miejsce 16 = ${Z2[EU.MIEJSCE_POLSKI_UFCL].nazwa}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

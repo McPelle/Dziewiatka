@@ -81,6 +81,15 @@ export const ZAKAZANE_UFCL: [string, string][] = [["Armenia", "Azerbejdżan"], [
 /** Indeks miejsca mistrza Polski (Path B, pozycja 1 — rankingi 12–15; 2026/27 Piast Gliwice). */
 export const MIEJSCE_POLSKI_UFCL = 16;
 
+/** Mistrz Polski jest obrońcą tytułu (gra z pozycji 0): jego miejsce mistrza kraju nie przepada na „drugą drużynę Polski”, tylko
+ *  przechodzi na kolejną federację rankingu (kolejność `FEDERACJE_FUTSAL`) — pierwszą, która ma jedno zgłoszenie (cztery najwyższe
+ *  mają już po dwa). MODEL według zasady UEFA o wolnym miejscu z listy dostępu (rebalancing); dokładny ranking współczynników
+ *  nieznany — patrz luki w README. */
+export function federacjaZaObronceUFCL(): string {
+  const n: Record<string, number> = {}; for (const x of ZGLOSZENIA_UFCL_2026) n[x.kraj] = (n[x.kraj] ?? 0) + 1;
+  return FEDERACJE_FUTSAL.find((k) => k !== "Polska" && n[k] === 1) ?? "Chorwacja";
+}
+
 /** Zgłoszenia do edycji R/R+1 — jedna funkcja dla wszystkich klubów (AI i klub gracza): mistrz Polski z `mistrzPolskiFutsal`. Los „ufclFormat”. */
 export function zgloszeniaUFCL(s: StanGry, R: number): DruzynaT[] {
   const r = losFP(s, "ufclFormat", R, "sila"); const licz: Record<string, number> = {}; const mp = mistrzPolskiFutsal(s, R);
@@ -89,7 +98,10 @@ export function zgloszeniaUFCL(s: StanGry, R: number): DruzynaT[] {
     const [lo, hi] = PRZEDZIALY[x.poz]; const ranga = lo + (i % (hi - lo + 1)); const sila = Math.round(88 - ranga * 0.7 + (r.f() - 0.5) * 8);
     if (R === 2026) return { nazwa: x.nazwa, kraj: x.kraj, sila, polska: x.kraj === "Polska" || undefined };
     if (i === 0 && obronca) return { nazwa: obronca.nazwa, kraj: obronca.kraj, sila: obronca.sila, polska: obronca.kraj === "Polska" || undefined };
-    if (i === MIEJSCE_POLSKI_UFCL) { const ten = obronca?.nazwa === mp; return { nazwa: ten ? "Polska — 2. drużyna" : mp, kraj: "Polska", sila, polska: true }; }
+    if (i === MIEJSCE_POLSKI_UFCL) {
+      if (obronca?.nazwa !== mp) return { nazwa: mp, kraj: "Polska", sila, polska: true };
+      const kraj = federacjaZaObronceUFCL(); return { nazwa: `${kraj} — 2. drużyna`, kraj, sila };
+    }
     const n = (licz[x.kraj] = (licz[x.kraj] ?? 0) + 1); return { nazwa: i === 0 ? "obrońca tytułu" : `${x.kraj} — ${n > 1 ? "2. drużyna" : "mistrz"}`, kraj: x.kraj, sila };
   });
 }
