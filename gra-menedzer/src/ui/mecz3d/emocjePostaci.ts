@@ -2,7 +2,7 @@
 // (mecz3d/haki.ts: hak postaci → mapa id → postać, hak zdarzeń → emocja), bez edycji sceny. Zasada gracza: podłączamy gotowe —
 // ta sama funkcja co stara scena (zawodnik3d.emocja → twarzModelu.ustawEmocje → przebieg emocji gol / pudło / kontuzja,
 // twarzMeczu/przebiegEmocji) i te same reakcje co three/Mecz3D (strzelec „gol”, koledzy „radość”, rywale „porażka”, kontuzja „ból”).
-// Zdarzenia tylko na żywo (w powtórce szyna sceny nie wysyła). Bez rnd() silnika; błąd nie zatrzymuje meczu. Koszt: tylko przy
+// W powtórce (z.powtorka) reakcji nie ma. Bez rnd() silnika; błąd nie zatrzymuje meczu. Koszt: tylko przy
 // zdarzeniu (kilkanaście postaci), nic co klatkę — przebieg i wygaszenie robi twarz.
 import { zarejestrujHakPostaci, zarejestrujHakZdarzen, type ZdarzenieHaka } from "./haki";
 import { emocja, type Postac } from "../three/zawodnik3d";
@@ -52,6 +52,6 @@ export function zarejestrujEmocjePostaci(): void {
     let mapa = postacieMeczu.get(k.m); if (!mapa) { mapa = new Map(); postacieMeczu.set(k.m, mapa); }
     mapa.set(k.id, { p, sd: k.sd, bramkarz: k.bramkarz }); // wchodzący z ławki — nowa postać pod tym samym id zastępuje starą
   });
-  zarejestrujHakZdarzen((z) => { const mapa = postacieMeczu.get(z.m); if (mapa) emocjaZdarzenia(z, mapa); });
+  zarejestrujHakZdarzen((z) => { if (z.powtorka) return; /* powtórka gola — bez drugiej reakcji twarzy (pole S4 cd7a47eac) */ const mapa = postacieMeczu.get(z.m); if (mapa) emocjaZdarzenia(z, mapa); });
 }
 zarejestrujEmocjePostaci();
