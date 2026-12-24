@@ -5122,7 +5122,7 @@ async function sekcja100HalaSesja3() {
       const R = FS.stanFP(s) as any; const zmiana = T.druzyny.reduce((a: number, d: any) => a + (R.ranking.futsal[d.kraj] - FP.punktyRankingu({ futsalPlaza: undefined } as any, "futsal", d.kraj)), 0);
       ok(p1 !== p0 && Math.abs(zmiana) < 0.5 && (bil > 0 ? p1 > p0 - 10 : true) && FP.tabelaRankingu(s, "futsal")[0].pkt >= 1550, `${tryb}: H24 — ranking: po turnieju towarzyskim Polska ${Math.round(p0)} → ${Math.round(p1)} pkt (suma zmian ≈ 0 — Elo), czołówka ${FP.tabelaRankingu(s, "futsal")[0].kraj}`);
       const E0 = FP.edycjaSwiata(s, "euroFutsal", 2030, "2027-10-01")!; const zgodne = E0.druzyny.every((d: any) => Math.abs(d.sila - FP.silaRank(s, "futsal", d.kraj, 0.5)) <= 3);
-      const E = FP.edycjaSwiata(s, "euroFutsal", 2030, "2028-01-31")!; const wst = E.etapy[0]; const sila = (g: number[]) => g.map((i) => E.druzyny[i].sila);
+      const E = FP.edycjaSwiata(s, "euroFutsal", 2030, "2028-04-30")!; /* 2.1.23 (a): runda wstępna w oknie FIFA 10–19.04.2028 */ const wst = E.etapy[0]; const sila = (g: number[]) => g.map((i) => E.druzyny[i].sila);
       const pot1 = wst.grupy!.map((g: number[]) => g[0]);
       ok(zgodne && Math.min(...sila(pot1)) >= Math.max(...sila(wst.grupy!.map((g: number[]) => g[1]))), `${tryb}: H24 — siła z punktów rankingu, rozstawienie do koszyków (koszyk 1 silniejszy od koszyka 2)`);
       sg24.push(`${Object.keys(R.ranking.futsal).length}|${R.ranking.przetworzone.length > 0}`); void suma;
@@ -5522,6 +5522,31 @@ async function sekcja100HalaSesja3() {
       ok(okP && FP.rundyPlazy(2026)[0].daty[0] === "2026-07-23" && FP.rundyPlazy(2026)[5].daty[0] === "2026-07-26" && FP.NAZWA_PP.plaza === "Puchar Polski w piłce nożnej plażowej"
         && /II\/29 art\. 1 ust\. 1 c|art\. 1 ust\. 1 c/.test(kodPP) && (kodPP.match(/losFP\(/g) ?? []).length === 4,
         `Puchar plażowy (II/29 art. 1 ust. 1 c; Pomorski ZPN 22.07.2026 — Gdańsk 23–26.07): ${wy.join("; ")} — czwartek–niedziela po drugim turnieju Ekstraklasy, przed MP, do 2 rund dziennie; losowania bez nowych strumieni`); }
+    // 2.1.23 (a): reprezentacje hali i plaży wg UEFA / FIFA / BSWW — terminy eliminacji EURO 2030 w oknach FIFA Futsal IMC, kwalifikacje MŚ plażowych 2027
+    //   po 16.12.2026 (beachsoccer.com: 4 miejsca UEFA nierozstrzygnięte), rocznik U-19 z regulaminu UEFA (wspólny z kadrą U-19 11 × 11),
+    //   zwolnienie z meczu klubowego na mecze turniejów reprezentacji (IMC), pierwszeństwo powołania 11 × 11 — bez nowych losowań
+    { const KD = await import("../../src/engine/futsalPlaza/kadry"); const sg: string[] = [];
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+        const E = FP.edycjaSwiata(s, "euroFutsal", 2030, "2030-02-28")!; const el = E.etapy.filter((x: any) => ["wst", "gl", "po"].includes(x.kod)).flatMap((x: any) => x.mecze);
+        const wOknie = (d: string) => KD.oknaFifaFutsal(Number(d.slice(0, 4))).some((w) => w.od <= d && d <= w.do);
+        const zle = el.filter((m: any) => !wOknie(m.data)).map((m: any) => m.data);
+        const P = FP.edycjaSwiata(s, "msPlaza", 2027, "2027-12-31")!; const kw = P.etapy.filter((x: any) => ["kg", "k16", "kf"].includes(x.kod)).flatMap((x: any) => x.mecze.map((m: any) => m.data));
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && (!x.kraj || x.kraj === "Polska")); z.uraz = undefined; const o: any = FS.osobaFP(s, z.id);
+        const L = FP.ligaFP(s, "fEkstra", 2027, undefined); o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[0].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2027, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 }; o.rating.futsal = 90;
+        z.wiek = 18; z.dataUr = "15.03.2008"; const u08 = KD.progKadry(s, z, o, "fU19", FP.rocznikU19Futsal(2027)); z.dataUr = "15.11.2007"; const u07 = KD.progKadry(s, z, o, "fU19", FP.rocznikU19Futsal(2027));
+        z.wiek = 26; delete z.dataUr;
+        const M = FP.edycjaSwiata(s, "msFutsal", 2028, "2026-10-13", [{ z, o }])!; const wO = FP.zwolnienieReprFP(s, z.id, "2026-10-15"), poza = FP.zwolnienieReprFP(s, z.id, "2026-10-25");
+        ok(E.koniec && el.length > 0 && !zle.length && E.etapy.find((x: any) => x.kod === "wst")!.mecze[0].data.startsWith("2028-04") && kw.length > 0 && kw.every((d: string) => d.startsWith("2027-0")) && P.koniec
+          && FP.rocznikU19Futsal(2027) === 2008 && FP.edycjaU19Futsal("2027-09-30") === 2027 && FP.edycjaU19Futsal("2027-10-04") === 2029 && u08 && !u07
+          && M.osoby[z.id] !== undefined && wO === M.nazwa && poza === undefined,
+          `${tryb}: 2.1.23 (a) — EURO 2030: ${el.length} meczów eliminacji w oknach FIFA (wstępna ${E.etapy[0].mecze[0].data}); MŚ plażowe 2027: kwalifikacje ${kw[0]}–${kw[kw.length - 1]} (nie w 2026); U-19: rocznik 2008 (2008 ✓, 2007 ✗); MŚ 2028: mecz rundy głównej w oknie 12–21.10.2026 zwalnia z klubu (15.10 ✓, 25.10 ✗)${zle.length ? ` ✗ poza oknami: ${zle.slice(0, 3).join(", ")}` : ""}`);
+        sg.push(`${el.length}|${kw.join()}|${!!wO}`);
+      }
+      const kodD = czytaj("src/engine/futsalPlaza/dzien.ts"), kodK = czytaj("src/engine/futsalPlaza/kadry.ts"), kodR = czytaj("src/engine/futsalPlaza/reprezentacje.ts");
+      const fnZ = kodR.slice(kodR.indexOf("export function zwolnienieReprFP"));
+      ok(sg[0] === sg[1] && /zwolnienieReprFP\(s, g\.z\.id, L\.terminy\[k\]\)/.test(kodD) && /naKadrze\(s, z\.id, iso\)/.test(kodK) && /KADRY\.U19\.rocznik/.test(kodK) && !/losFP\(/.test(fnZ) && !/EURO 21\.01–8\.02\.2026 i 24\.01/.test(kodK),
+        "2.1.23 (a): ten sam wynik w obu światach (1:1); dzień hali sprawdza zwolnienie na mecze reprezentacji; próg kadr — pierwszeństwo powołania 11 × 11 i rocznik U-19 wspólny z 11 × 11; zwolnienie bez losowania"); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
