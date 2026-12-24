@@ -702,6 +702,7 @@ export interface StanGry {
   akademiaKlubu?: import("./akademia/typy").StanAkademii; // akademia klubu gracza (engine/akademia): certyfikacja PZPN, umowy, agenci, szkoła, finanse, kronika
   talenty?: import("./generatorTalentow/typy").StanTalentow; // generator talentów: liczniki wirtualnych roczników akademii (engine/generatorTalentow)
   odkryci?: string[]; // id odkrytych talentów (bezklubowi, obserwowani — watchlista skauta)
+  perelkiSkauta?: Record<string, number>; // „odkrycie życia” skautów gracza: kraj talentu → sezon ostatniego (maks. 1 na kraj na sezon; engine/skauting)
   sciezka: string; // nazwa ścieżki (region)
   wymiana: number[]; // [i] = ile drużyn awansuje z poziomu i+2 do i+1 (= ile spada)
   sezon: number;

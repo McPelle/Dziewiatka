@@ -61,7 +61,9 @@ export function planMisji(s: StanGry, region: RegionSkaut, f?: FiltrSkauta): { d
   const sp = s.kluby[s.mojKlub]?.sztab?.skaut?.specjalizacja;
   if ((sp === "region" && region === "Moje województwo") || (sp === "zagranica" && !["Moje województwo", "Polska"].includes(region))) dni *= 0.85;
   dni = Math.max(3, Math.round(dni));
-  const mecze = Math.max(1, Math.round(dni / (region === "Moje województwo" ? 3 : region === "Polska" ? 4 : 5)));
+  // obejrzane mecze z BAZOWEGO czasu misji (2.1.22): lepszy/wyspecjalizowany skaut wraca szybciej, ale ogląda tyle samo
+  // meczów (sprawniej organizuje wyjazdy) — nigdy mniej niż słabszy (wcześniej liczone ze skróconych dni)
+  const mecze = Math.max(1, Math.round(dniBazoweMisji(region, f) / (region === "Moje województwo" ? 3 : region === "Polska" ? 4 : 5)));
   return { dni, mecze };
 }
 /** Czy misja się skończyła (dni wg kalendarza; stare misje — kolejki). */
@@ -94,8 +96,12 @@ export function wyslijSkauta(s: StanGry, region: RegionSkaut): string | null {
   return null;
 }
 
-/** Generuje jeden ukryty talent z regionu (bezklubowy, młody, wysoki potencjał). */
-function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
+/** „Odmłodzenie” atrybutów do wieku: −2,2 OVR za każdy rok poniżej 17 (młodszy = surowszy). */
+const odmlodzenie = (wiek: number) => -Math.max(0, 17 - wiek) * 2.2;
+
+/** Generuje jeden ukryty talent z regionu (bezklubowy, młody, wysoki potencjał). `wiekCel` (misja z filtrem): widełki
+ *  wieku — wiek jest docelowy PRZED dopasowaniem atrybutów, więc OVR i potencjał odpowiadają wiekowi (2.1.22). */
+function talent(s: StanGry, region: RegionSkaut, lvl: number, wiekCel?: { od: number; do: number }): Zawodnik {
   const poz = wybierz(KADRA);
   const z = nowyZawodnik(s, losInt(4, 6), poz, { mlody: true }); // surowy młodzik
   // narodowość wg regionu (nadpisuje wygenerowaną)
@@ -105,9 +111,9 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
   // Skauting regionalny (C4): lokalny chłopak z miasta w województwie klubu — zawsze Polak, z „pochodzeniem".
   if (region === "Moje województwo") { const pula = miastaRegionu(s); if (pula.length) z.pochodzenie = wybierz(pula); }
   // wiek: wielu bardzo młodych (wypatrzeni od 10 r.ż.) + nastolatkowie; lokalni raczej nastolatkowie
-  const wiek = region === "Moje województwo" ? losInt(15, 18) : szansa(0.35) ? losInt(10, 14) : losInt(15, 18);
-  const roznica = Math.max(0, 17 - wiek);
-  if (roznica > 0) rozwinAtrybuty(z, -roznica * 2.2); // młodszy = surowszy overall
+  let wiek = region === "Moje województwo" ? losInt(15, 18) : szansa(0.35) ? losInt(10, 14) : losInt(15, 18);
+  if (wiekCel) wiek = Math.max(Math.max(10, wiekCel.od), Math.min(wiekCel.do, wiek)); // widełki filtra misji
+  if (odmlodzenie(wiek) < 0) rozwinAtrybuty(z, odmlodzenie(wiek)); // młodszy = surowszy overall
   z.wiek = wiek;
   // potencjał talentu — wysoki sufit, rośnie z poziomem skauta
   z.potencjal = Math.min(94, Math.max(z.potencjal, Math.round(z.umiej + los(14, 26) + lvl * 2)));
@@ -117,36 +123,26 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
   return z;
 }
 
-/** Jeśli misja dobiegła końca — generuje odkrycia (wołane co kolejkę). */
+/** Jeśli misja dobiegła końca — generuje odkrycia (wołane co kolejkę). Stara pojedyncza misja (`s.skauting`) jest
+ *  przenoszona przez `misje()` do listy, więc wszystko (raporty, „odkrycie życia”) dzieje się w `zakonczMisjeFiltr`. */
 export function zakonczMisjeJesliCzas(s: StanGry): void {
   zakonczMisjeFiltr(s);
-  if (!s.skauting || !misjaGotowa(s, s.skauting)) return;
-  const region = s.skauting.region as RegionSkaut;
-  const lvl = poziomSztabu(s, "skaut") || 1;
-  const regionalny = region === "Moje województwo";
-  const ile = 1 + Math.round(lvl * 0.8) + (regionalny ? 2 : region !== "Polska" ? 1 : 0); // lokalna sieć skautów = większy przerób
-  s.odkryci ??= [];
-  const nowi: string[] = [];
-  for (let i = 0; i < ile; i++) { const t = talent(s, region, lvl); s.odkryci.push(t.id); nowi.push(t.id); }
-  // „Odkrycie życia": lokalna sieć skautów czasem wypatrzy wyjątkowy talent z regionu (podbity potencjał).
-  if (regionalny && nowi.length && szansa(0.4)) {
-    const gem = nowi.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.potencjal - a.potencjal)[0];
-    if (gem) {
-      gem.potencjal = Math.min(99, gem.potencjal + losInt(4, 8));
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! Lokalny skaut wypatrzył wyjątkowy talent z regionu: ${imieINazwisko(gem)} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
-    }
-  }
-  s.skauting = undefined;
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: regionalny
-    ? `🔎 Lokalni skauci przejrzeli boiska województwa — ${ile} młodych talentów z regionu na liście. Zobacz Sztab → Talenty.`
-    : `🔎 Skaut wrócił z regionu „${region}” — odkryto ${ile} talentów. Zobacz Sztab → Talenty.` });
-  // sprzątanie watchlisty (trzymaj najlepsze 30 wg potencjału)
-  s.odkryci = s.odkryci.filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId); // podpisani (u nas lub gdzie indziej) schodzą z listy
-  if (s.odkryci.length > 30) {
-    s.odkryci.sort((a, b) => (s.zawodnicy[b]?.potencjal ?? 0) - (s.zawodnicy[a]?.potencjal ?? 0));
-    for (const id of s.odkryci.slice(30)) if (!s.zawodnicy[id]?.klubId && !Object.values(s.raportySkauta ?? {}).some((r) => r.zId === id)) delete s.zawodnicy[id];
-    s.odkryci = s.odkryci.slice(0, 30);
-  }
+}
+
+/** Bazowy czas misji w dniach — środek widełek regionu (+ mecze ligowe dla celu „kluby”), BEZ skrócenia za poziom skauta
+ *  i specjalizację. Z niego liczą się obejrzane mecze i szansa „odkrycia życia” (czas pracy w terenie). */
+function dniBazoweMisji(region: RegionSkaut, f?: FiltrSkauta): number {
+  const [a, b] = region === "Moje województwo" ? [5, 9] : region === "Polska" ? [12, 20] : region.startsWith("Europa") ? [16, 26] : [24, 38];
+  return (a + b) / 2 + (f?.cel === "kluby" ? (region === "Moje województwo" ? 4 : 7) : 0);
+}
+
+/** „Odkrycie życia” (MODEL GRY, 2.1.22): ~1 na sezon na kraj przy skaucie poziomu 5 pracującym w nim cały sezon,
+ *  proporcjonalnie mniej przy słabszym (× lvl/5), 0 bez skauta. Szansa na misję = lvl/5 × dni bazowe / DNI_SEZONU_SKAUTA;
+ *  lepszy skaut wraca szybciej (×(1,18 − 0,06·lvl)), więc w ciągłej pracy wychodzi ≈ 1,1 (lvl 5) … 0,18 (lvl 1) na sezon.
+ *  Limit: najwyżej jedno odkrycie życia na kraj talentu na sezon (`s.perelkiSkauta`). */
+export const DNI_SEZONU_SKAUTA = 300;
+export function szansaOdkryciaZycia(lvl: number, dniBazowe: number): number {
+  return lvl > 0 ? Math.min(1, (Math.min(5, lvl) / 5) * dniBazowe / DNI_SEZONU_SKAUTA) : 0;
 }
 
 /** Dojrzewanie obserwowanych talentów co sezon (starzeją się i rozwijają). */
@@ -289,9 +285,10 @@ function generujPasujacego(s: StanGry, region: RegionSkaut, m: MisjaSkauta, lvl:
   const moj = s.kluby[s.mojKlub];
   let z: Zawodnik;
   if (f.cel === "talenty") {
-    z = talent(s, region, lvl);
-    if (z.poz !== kat) { const nz = nowyZawodnik(s, losInt(4, 6), kat, { mlody: true }); Object.assign(nz, { imie: z.imie, nazwisko: z.nazwisko, kraj: z.kraj, pochodzenie: z.pochodzenie, wiek: z.wiek, klubId: null, kontraktTyp: "amator", pensja: 0, kariera: [], numer: 0, kontuzja: 0, zawieszenie: 0 }); delete s.zawodnicy[z.id]; z = nz; z.potencjal = Math.min(94, Math.round(z.umiej + los(14, 26) + lvl * 2)); }
-    z.wiek = Math.max(Math.max(10, f.wiekOd), Math.min(f.wiekDo, z.wiek));
+    // 2.1.22: wiek z widełek filtra idzie do talent() — atrybuty i potencjał liczą się już dla wieku docelowego (wcześniej
+    // wiek przycinano PO „odmłodzeniu”: 15-latek z atrybutami 10-latka); zamiana kategorii pozycji też odmładza do tego wieku
+    z = talent(s, region, lvl, { od: f.wiekOd, do: f.wiekDo });
+    if (z.poz !== kat) { const nz = nowyZawodnik(s, losInt(4, 6), kat, { mlody: true }); Object.assign(nz, { imie: z.imie, nazwisko: z.nazwisko, kraj: z.kraj, pochodzenie: z.pochodzenie, wiek: z.wiek, klubId: null, kontraktTyp: "amator", pensja: 0, kariera: [], numer: 0, kontuzja: 0, zawieszenie: 0 }); delete s.zawodnicy[z.id]; z = nz; if (odmlodzenie(z.wiek) < 0) rozwinAtrybuty(z, odmlodzenie(z.wiek)); z.potencjal = Math.min(94, Math.round(z.umiej + los(14, 26) + lvl * 2)); }
   } else {
     // wolny zawodnik (bez kontraktu): poziom wokół szczebla klubu
     const pz = Math.max(1, Math.min(9, moj.poziom + (szansa(0.3) ? -1 : szansa(0.3) ? 1 : 0)));
@@ -421,6 +418,21 @@ function zakonczMisjeFiltr(s: StanGry): void {
     } else {
       if (f.cel === "wolni") znalezieni.push(...s.wolni.map((id) => s.zawodnicy[id]).filter((z) => z && pasuje(s, z, f) && !z.test).slice(0, Math.ceil(ile / 2)));
       while (znalezieni.length < ile) { const z = generujPasujacego(s, region, m, lvl); znalezieni.push(z); if (f.cel === "talenty") { s.odkryci ??= []; if (!s.odkryci.includes(z.id)) s.odkryci.push(z.id); } }
+    }
+    // „Odkrycie życia” (poprawka 2.1.22 — wcześniej martwy kod w zakonczMisjeJesliCzas): najlepszy z nowych talentów dostaje
+    // +4–8 potencjału (w widełkach filtra, maks. 99), raport już z podbitym potencjałem. Poziom: skaut sieci albo etat (0 = brak).
+    if (f.cel === "talenty" && znalezieni.length) {
+      const lvlP = sk ? lvl : poziomSztabu(s, "skaut");
+      if (szansa(szansaOdkryciaZycia(lvlP, dniBazoweMisji(region, f)))) {
+        const gem = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
+        const kraj = gem.kraj ?? "Polska", sufit = Math.min(99, (f.maxPot ?? 0) > 0 ? f.maxPot! : 99);
+        s.perelkiSkauta ??= {};
+        if (s.perelkiSkauta[kraj] !== s.sezon && gem.potencjal < sufit) {
+          s.perelkiSkauta[kraj] = s.sezon;
+          gem.potencjal = Math.min(sufit, Math.round(gem.potencjal) + losInt(4, 8));
+          s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! ${region === "Moje województwo" ? "Lokalny skaut wypatrzył wyjątkowy talent z regionu" : `Skaut wypatrzył wyjątkowy talent (${region})`}: ${imieINazwisko(gem)} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
+        }
+      }
     }
     s.raportySkauta ??= {};
     for (const z of znalezieni) { const r = dopasujDoFiltra(sporzadzRaport(s, z, lvl, bonus, Math.min(4, Math.max(1, Math.round((m.mecze ?? 1) / 2)))), f); dopiszDodatek(s, z, r, lvl, m.mecze ?? 1); s.raportySkauta[z.id] = r; } // więcej obejrzanych meczów = węższy przedział; dodatek: skautingZlecenia
