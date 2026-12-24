@@ -1,6 +1,7 @@
 // [mecz3d] 2.1.24 — haki nowej sceny meczu (MeczGrany3D, właściciel: sesja 4) dla innych sesji, bez edycji samej sceny:
 //  • postać (sesja 5, generator ubioru / model postaci): wołany przy tworzeniu KAŻDEJ postaci zawodnika (11 × 11, hala, plaża),
-//    po stworzPostac i opasce, przed dodaniem do sceny — tu idą opcjeModeluUbioru / warstwyPoUtworzeniu (spodnie i czapka bramkarza…);
+//    po stworzPostac i opasce, przed dodaniem do sceny — warstwyPoUtworzeniu (getry, czapka, lajkry w skórze); opcjeModeluUbioru —
+//    hak opcji PRZED stworzPostac (zarejestrujHakOpcjiPostaci), żeby nie budować postaci drugi raz;
 //  • otoczenie (sesja 7, ludzie poza boiskiem, flagi, oprawy): zaloz(…) raz po zbudowaniu stadionu, klatka(…) co klatkę rysowania
 //    (nie w powtórce — wtedy `powtorka: true`), zwolnij() przy zamknięciu sceny (geometrie, materiały, tekstury — po stronie haka).
 // Rejestracja przy imporcie modułu sesji (jak haki silnika), zwraca funkcję wyrejestrowania. Hak nie woła rnd() silnika (wynik i
@@ -10,10 +11,16 @@
 import type * as THREE from "three";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry, Zawodnik } from "../../engine/types";
-import type { Postac } from "../three/zawodnik3d";
+import type { Postac, stworzPostac } from "../three/zawodnik3d";
 
-export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zawodnik?: Zawodnik; s: StanGry; m: MeczLive; lekka: boolean; hala: boolean }
+export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zawodnik?: Zawodnik; s: StanGry; m: MeczLive; lekka: boolean; hala: boolean;
+  /** pogoda meczu (jak w scenie), data i godzina meczu, pora (noc / wieczór z poraMeczu) */ pogoda?: string; data?: Date; godz?: string; noc: boolean; wieczor: boolean;
+  /** komplet drużyny w tym meczu (dobór strojów MeczNaZywo albo barwy klubu) — pole albo bramkarz wg `bramkarz` */
+  kit: { baza: string; dodatek: string; wzor?: string; spodenki: string; getry: string } }
 export type HakPostaci = (p: Postac, k: KontekstPostaci) => void;
+/** Opcje tworzenia postaci (stworzPostac) — dla haka PRZED budową (dlugiRekaw, termo, lajkry, skarpety, buty, korki, nazwisko…). */
+export type OpcjePostaci = Partial<Parameters<typeof stworzPostac>[0]>;
+export type HakOpcjiPostaci = (k: KontekstPostaci) => OpcjePostaci | undefined;
 
 export interface KontekstOtoczenia {
   scena: THREE.Scene; s: StanGry; m: MeczLive; /** grupa stadionu (trybuny, dach, otoczenie) */ stadion: THREE.Object3D;
@@ -23,7 +30,17 @@ export interface KontekstOtoczenia {
 export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
 
-const hakiPostaci = new Set<HakPostaci>(), hakiOtoczenia = new Set<HakOtoczenia>();
+const hakiPostaci = new Set<HakPostaci>(), hakiOtoczenia = new Set<HakOtoczenia>(), hakiOpcji = new Set<HakOpcjiPostaci>();
+/** Hak PRZED stworzPostac (sesja 5 — opcjeModeluUbioru): wynik scalany po wyglądzie (wyglad3D), a PRZED regułami dyscypliny
+ *  (plaża boso, podeszwa halowa), rękawicami bramkarza, projektem, kolorami kompletu i numerem — tych nie nadpisze.
+ *  Wyjątek: `nazwisko` z haka (napis na koszulce wg rozgrywek) ma pierwszeństwo przed nazwiskiem z kartoteki. */
+export function zarejestrujHakOpcjiPostaci(f: HakOpcjiPostaci): () => void { hakiOpcji.add(f); return () => { hakiOpcji.delete(f); }; }
+/** Scena: opcje z haków przed budową postaci (kolejne haki nadpisują wcześniejsze). */
+export function opcjeZHakow(k: KontekstPostaci): OpcjePostaci {
+  let w: OpcjePostaci = {};
+  for (const f of hakiOpcji) { try { const o = f(k); if (o) w = { ...w, ...o }; } catch (e) { console.warn("[mecz3d] hak opcji postaci:", e); } }
+  return w;
+}
 export function zarejestrujHakPostaci(f: HakPostaci): () => void { hakiPostaci.add(f); return () => { hakiPostaci.delete(f); }; }
 export function zarejestrujHakOtoczenia(f: HakOtoczenia): () => void { hakiOtoczenia.add(f); return () => { hakiOtoczenia.delete(f); }; }
 
