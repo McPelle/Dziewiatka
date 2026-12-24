@@ -423,3 +423,13 @@ Cofnięte (błędne założenie, kariera zawodnika = asystent AUTO na s.taktyka)
 Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: haki w cudzych modułach (mecz.ts, meczNaZywo.ts, przepisyIfab — sesja 1; KarieraZawodnika.tsx —
 sesja 2; tozsamosc.ts) jako minimalne, opisane hooki — do zatwierdzenia przez główny wątek; liczby IFAB dopisane do modułu przepisyIfab
 (jedno miejsce, import), nie przepisane.
+
+## 2.1.20 (24.12) — luki modelu i kalibracje rynku / taktyki
+
+* **Luka modelu (do PRZEKAZANIE):** brak wypożyczeń z zagranicy — kluby Ekstraklasy nie dostają wypożyczeń (0 na sezon
+  przez 10 sezonów, `scripts/ekonomia-rownowaga/rynekDziesiec.ts`), bo w grze wypożycza się tylko od klubu wyższego szczebla,
+  a klubów zagranicznych wypożyczających nie ma. W rzeczywistości Ekstraklasa przyjmuje wypożyczenia z lig zagranicznych.
+* **Za nisko:** przychody transferowe Ekstraklasy w grze ~70–100 mln zł/sezon (krajowo 61–68 mln + za granicę 9–31 mln) wobec
+  220–301 mln zł w raportach Grant Thornton / Ekstraklasa SA (2024/25–2025/26) — kalibracja sprzedaży za granicę do decyzji.
+* Zrobione: limit 4 wypożyczeń na sezon w klubach AI III ligi, rzadkie wykupy klauzul przez AI w Ekstraklasie, waga kształtu ×2
+  (efekt dobrego dopasowania ≈ +0,1 bramki/mecz, średnia bramek w ligach bez zmian), rotacja asystenta 97,9–98,4%.
