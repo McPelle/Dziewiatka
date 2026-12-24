@@ -9935,6 +9935,8 @@ async function sekcja283ObrazyWOsobnychZadaniach() {
   const praca = po.slice(po.indexOf('zRendererem("postac"'), po.indexOf("return await kopiaKlatki"));
   ok(!/Math\.random|Date\.now|performance\.now\(\)\s*[-+*/]/.test(praca.replace(/odc\("[^"]+"\)/g, "")), "praca postaci bez losu i czasu (oddech nie zmienia obrazu)");
   ok(fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/mojKlub3d.js")) && /DZ_OBRAZY/.test(czytaj("scripts/testy-gry/e2e4/mojKlub3d.js")), "pomiar w przeglądarce: mojKlub3d.js (długie zadania, profil, DZ_OBRAZY — skróty pikseli obrazów 3D)");
+  const zd = czytaj("src/ui/zdjecie/scena3d.ts");
+  ok(/if \(\+\+n % 6 === 0\) await klatka\(\); else await nowyTakt\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
 }
 async function sekcja282MechanizmUrazuTegoDnia() {
   console.log("\n282. 2.1.23 — mechanizm urazu (P55) tylko z losowania tego samego dnia — uraz nadany później taki sam z zapisem i bez");

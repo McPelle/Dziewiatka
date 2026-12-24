@@ -1136,7 +1136,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 48 | Start nowej kariery: przygotowanie świata w małych kawałkach w wolnych chwilach po pokazaniu kariery (najdłuższe zacięcie przy SE2 ×4 ok. 0,7 s zamiast 2 s), wynik co do bitu ten sam | `parytet-trybow (280)` [łańcuch] |
 | 49 | „Kontynuuj karierę”: odczyt i rozpakowanie zapisu ruszają razem z wczytywaniem silnika gry (wcześniej po nim) — szybsze wejście do kariery na słabych telefonach | `parytet-trybow (281, 260)` [łańcuch] |
 | 50 | Mechanizm urazu (P55) tylko z losowania tego samego dnia — uraz z okresu przygotowawczego nadany przy starcie rundy taki sam z zapisem i bez (zapis = gra bez przerwy) | `parytet-trybow (282)` [łańcuch] |
-| 51 | (2.1.24) „Mój klub”: obrazy 3D postaci i strojów rysowane po jednym na zadanie, z oddechami między krokami — krótsze zacięcia przy wejściu, obrazy te same | `parytet-trybow (283)` [łańcuch] |
+| 51 | (2.1.24) „Mój klub”: obrazy 3D postaci i strojów rysowane po jednym na zadanie, z oddechami między krokami; zdjęcie drużynowe w tle — postać po postaci (nie 6 naraz) — krótsze zacięcia, obrazy te same | `parytet-trybow (283)` [łańcuch] |
 | 52 | (2.1.24) Czytelne napisy: przycisk „Obniż” (i inne czerwone przyciski potwierdzenia) oraz wybrane „Auto” w jakości obrazu 3D — kontrast WCAG AA | `parytet-trybow (284)` [łańcuch] |
 | 53 | Puchar Polski: strzelcy meczów sezonu, którego puchar policzono zawczasu (w poprzednim sezonie), tacy sami z zapisem i bez — kadry ze składów bieżącego sezonu | `parytet-trybow (285)` [łańcuch] |
 | 54 | (2.1.24) Stadion 3D w „Mój klub” (i tło menu) buduje się w trzech krokach — po przewinięciu do podglądu bez jednego długiego zacięcia, obraz ten sam | `parytet-trybow (286, 45, 76)` [łańcuch] |
