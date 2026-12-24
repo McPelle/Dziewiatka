@@ -49,7 +49,8 @@ const PULA: Record<"doping" | "pozegnanie" | "brawa", Record<StylSpikera, string
   },
 };
 const PODPIS = ["Przy mikrofonie był{a} {kto}.", "Mówił{a} do Państwa {kto}.", "Z Państwem był{a} {kto}.", "Spikerem zawodów był{a} {kto}."];
-function repertuar(sp: SpikerKlubu, rodzaj: keyof typeof PULA): string[] {
+/** 2.1.23: eksport dla spikera hali i plaży (meczFP.ts) — bez zmian dla 11 × 11. */
+export function repertuar(sp: SpikerKlubu, rodzaj: keyof typeof PULA): string[] {
   const rr = losDna(haszDna(`spiker-rep:${sp.dna}|${rodzaj}`)), pula = PULA[rodzaj][sp.styl] ?? [];
   const wlasny = sp.zwroty[rodzaj], reszta = pula.filter((x) => x !== wlasny).map((x) => ({ x, w: rr() })).sort((a, b) => a.w - b.w).map((o) => o.x);
   return [wlasny, ...reszta.slice(0, 2 + Math.floor(rr() * 2))];
@@ -61,7 +62,7 @@ const zwrot = (s: StanGry, m: MeczLive, sp: SpikerKlubu, rodzaj: keyof typeof PU
   const t = nr >= 0 ? rep[(nr + (sp.dna % rep.length)) % rep.length] : cz(r, rep);
   return t.replace("{kd}", s.kluby[m.dom.klubId]?.nazwa ?? "");
 };
-const podpis = (sp: SpikerKlubu) => { const rr = losDna(haszDna(`spiker-podpis:${sp.dna}`)); return PODPIS[Math.floor(rr() * PODPIS.length)].replace("{a}", sp.plec === "K" ? "a" : "").replace("{kto}", `${sp.imie} ${sp.nazwisko}`); };
+export const podpis = (sp: SpikerKlubu) => { const rr = losDna(haszDna(`spiker-podpis:${sp.dna}`)); return PODPIS[Math.floor(rr() * PODPIS.length)].replace("{a}", sp.plec === "K" ? "a" : "").replace("{kto}", `${sp.imie} ${sp.nazwisko}`); };
 
 /** Spiker meczu = spiker stadionu gospodarza (S1); za granicą — miejscowy w języku kraju (S7). Nagłośnienie tego meczu
  *  (filtr głosu) i ton meczu młodzieżowego (S8). */

@@ -107,3 +107,5 @@ export { gospodarzZaGranica, jezykGosci, mlodziezowy, meczKadr, kwestieHymnow, o
 export { JEZYKI, JEZYK_KRAJU, jezykKraju, type ZestawJezyka } from "./jezyki";
 export { spikerObcy } from "./osoba";
 export { spikerHaliPlazy } from "./hala";
+export { spikerMeczuFP, kwestiePrzedmeczoweFP, kwestieMinutyFP, kwestieKoncaFP, type MeczSpikeraFP, type MinutaSpikeraFP } from "./meczFP"; // 2.1.23: spiker hali i plaży w meczu 3D
+export { spikerObiektuFP } from "./osoba";
