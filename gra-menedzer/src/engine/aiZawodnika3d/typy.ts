@@ -9,6 +9,7 @@ export interface ZawodnikMigawki {
   id: string; p: V2; v: V2;
   /** kondycja 0–100 (ten sam stan co silnik meczu) */ kondycja: number;
   /** sterowany przez gracza (gałka) — AI go nie prowadzi */ sterowany?: boolean;
+  /** bramkarz — gdy zawodnika nie ma w s.zawodnicy (hala / plaża: zawodnicy z protokołu futsalPlaza); rdzeń: z.c.bramkarz */ bramkarz?: boolean;
   zolta?: boolean;
 }
 export interface DruzynaMigawki {
@@ -22,12 +23,13 @@ export interface WymogSilnika {
   kto?: string; doKogo?: string;
   /** za ile sekund ma nastąpić */ za: number;
 }
-export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie"; sd: 0 | 1; miejsce: V2 }
+/** rodzaj „dfksaf” — futsal: rzut wolny od 6. faulu akumulowanego (z punktu 10 m albo z miejsca faulu), bez muru */
+export interface PrzepisMigawki { rodzaj: "rozny" | "wolny" | "karny" | "aut" | "rzutOdBramki" | "wznowienie" | "dfksaf"; sd: 0 | 1; miejsce: V2; /** rożny: rozegranie z silnika (taktykaZespolu/sfg → rozegranieRoznego) */ krotko?: boolean }
 export interface MigawkaSwiata {
   t: number; min: number; polowa: number;
   /** klucz deterministyczny (np. mecz|połowa|minuta) — szum decyzji z hasza, bez Math.random */ ziarno: string;
   boisko?: { dl: number; sz: number };
-  pilka: { p: V3; v: V3; wlasciciel?: string; wLocie?: { odbiorca?: string; czas?: number } };
+  pilka: { p: V3; v: V3; wlasciciel?: string; /** od — kto zagrał (rdzeń: lot.kopnal) — gra „podaj i biegnij” */ wLocie?: { odbiorca?: string; czas?: number; od?: string } };
   posiada: 0 | 1 | null;
   druzyny: [DruzynaMigawki, DruzynaMigawki];
   przepis?: PrzepisMigawki;
@@ -38,6 +40,8 @@ export interface MigawkaSwiata {
   dyscyplina?: "futsal" | "plaza";
   /** drużyna grająca z lotnym bramkarzem (bramkarz w polu jako piąty zawodnik przy posiadaniu) */ lotnyBramkarz?: 0 | 1;
   /** wynik [drużyna 0, drużyna 1] — kontekst decyzji (ryzyko przy wyniku i czasie) */ wynik?: [number, number];
+  /** G6-57: bramkarz gracza z piłką — wybrane wznowienie (rdzeń sesji 4 z wejścia gracza): krótko (ręką / po ziemi do stopera) albo
+   *  długo (wykop / wyrzut daleko); brak = krótko. Koledzy ustawiają się pod wybrany typ. */ zamiarBramkarza?: "krotko" | "dlugo";
   /** tryb laboratorium bez sekwencji silnika: AI może samo oddać strzał (inaczej strzały, faule i gole tylko z `wymog`) */ swobodnie?: boolean;
 }
 
@@ -48,6 +52,9 @@ export interface AkcjaZPilka {
   typ: RodzajAkcjiZPilka; cel: V2; doKogo?: string;
   /** 0–1 (siła kopnięcia względem maksimum zawodnika) */ sila: number;
   tor: "ziemia" | "lob" | "gora";
+  /** technika (klipy studia sesji 4): strzał — strzalPrzewrotka / strzalWolej; bramkarz z piłką w polu karnym — bramkarzWyrzutDolny
+   *  (< 15 m, po ziemi), bramkarzWyrzut (15–30 m), bramkarzWykop (≥ 30 m); brak = zwykłe zagranie */
+  technika?: "przewrotka" | "wolej" | "wyrzutDolny" | "wyrzut" | "wykop";
   /** szansa powodzenia (podanie, drybling) albo xG (strzał) wg modelu */ p: number;
   uzytecznosc: number;
 }

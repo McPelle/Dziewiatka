@@ -51,11 +51,26 @@ export function pasSpodenekWyzej(p: THREE.Vector3) { const t = ss(0.97, PAS_SPOD
 /** Spodenki pod koszulką na wierzchu: pas zwężony o 9% i obniżony o 1 cm — chowa się pod opadającą koszulką (bez prześwitów). */
 export function pasSpodenekPodKoszulka(p: THREE.Vector3) { const t = ss(0.93, PAS_SPODENEK, p.y); if (t <= 0) return; p.y -= 0.01 * t; const s = 1 - 0.09 * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
 
+/** 2.1.20: postać 4K — pas spodenek (górny brzeg siatki „Spodenki”, generuj.py) i koszulka wpuszczona: dół koszulki (poniżej pasa)
+ *  zwężony do środka spodenek, tuż nad pasem lekko bufiasta; spodenki — pas o 1,5 cm wyżej i o 3% szerszy (nachodzi na koszulkę). */
+export const PAS_SPODENEK_4K = 1.046;
+export function koszulkaWpuszczona4k(p: THREE.Vector3) {
+  // nad pasem lekko bufiasta; od pasa w dół schowana pod spodenkami — zwężona do wnętrza ciała (pod pasem niewidoczna, bez przebić)
+  const b = Math.max(0, 1 - Math.abs(p.y - (PAS_SPODENEK_4K + 0.025)) / 0.025), t = ss(PAS_SPODENEK_4K + 0.012, PAS_SPODENEK_4K - 0.01, p.y), s = (1 + 0.02 * b) * (1 - 0.2 * t);
+  if (s !== 1) { p.x *= s; p.z = 0.02 + (p.z - 0.02) * s; }
+  if (t > 0) p.y = Math.max(p.y, PAS_SPODENEK_4K - 0.05 * t); // dół nie zwisa pod pasem
+}
+export function pasSpodenekWyzej4k(p: THREE.Vector3) { const t = ss(PAS_SPODENEK_4K - 0.08, PAS_SPODENEK_4K, p.y); if (t <= 0) return; p.y += 0.02 * t; const s = 1 + 0.035 * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
 function ustawKoszulke(rig: Rig, wpuszczona: boolean) {
   rig.korzen.traverse((o) => {
     const sm = o as THREE.SkinnedMesh; if (!sm.isMesh) return; const cz = sm.userData.czesc;
     if (cz !== "Koszulka" && cz !== "Spodenki") return;
     const zr = (sm.geometry.userData.zrodloP21 as THREE.BufferGeometry | undefined) ?? sm.geometry;
+    if (zr.userData.postac4k) { // 2.1.20 (sesja 5): postać 4K — strój dopasowany w generatorze (koszulka NA spodenkach; pas spodenek 1,046 m)
+      if (cz === "Koszulka") sm.geometry = wpuszczona ? przeksztalc(zr, "wpuszczona4k", koszulkaWpuszczona4k) : zr;
+      else sm.geometry = wpuszczona ? przeksztalc(zr, "pasWyzej4k", pasSpodenekWyzej4k) : zr;
+      return;
+    }
     if (cz === "Koszulka") sm.geometry = wpuszczona ? przeksztalc(zr, "wpuszczona", koszulkaWpuszczonaGeo) : przeksztalc(zr, "naWierzchu", koszulkaNaWierzchu);
     else sm.geometry = wpuszczona ? przeksztalc(zr, "pasWyzej", pasSpodenekWyzej) : przeksztalc(zr, "pasNizej", pasSpodenekPodKoszulka);
   });
@@ -246,8 +261,9 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   // getry nad kolano z wyboru (sceny bez pełnego ubioru meczowego; z ubiorem robi to warstwyPoUtworzeniu tym samym silnikiem)
   const g = wariantGetrow(id, o.dna, { temp: 15 }, o.rola === "bramkarz", o.wiek);
   // 2.1.11: do kolana — kolor getra na skórze tuż pod rzepkę (nad siatką getra 0,506 m); nad kolano — także rękaw getra (geometria, WebGPU)
-  if (g.wariant !== "zrolowane" && g.gora > WYSOKOSC_GETRA.siatka + 0.001) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
-  if (g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
+  const boso = !!rig.korzen.userData.boso; // 2.1.20: plaża (Przepis 4 BSWW) — bez getrów i ochraniaczy
+  if (!boso && g.wariant !== "zrolowane" && g.gora > WYSOKOSC_GETRA.siatka + 0.001) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
+  if (!boso && g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
   // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
   if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);
   return { wpuszczona: wp, tejpy: tj, opaska: op, fryzura: fm, plaster: c.plasterNos, tatuaz: c.tatuazMiejsce } as ReturnType<typeof nalozSprzetOsoby>;

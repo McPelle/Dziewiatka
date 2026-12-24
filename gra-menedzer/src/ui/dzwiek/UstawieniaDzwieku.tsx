@@ -6,9 +6,9 @@ import { Ikona, TekstZIkona } from "../Ikona";
 import { WARSTWY_OPCJI, glosnoscWarstwy, przestrzenWlaczona, przyciszanie, subskrybujPrzestrzen, trybPrzestrzeni, ustawGlosnoscWarstwy, ustawPrzestrzen, ustawPrzyciszanie, ustawTrybPrzestrzeni, type TrybUstawien } from "./przestrzen/ustawienia";
 import { NAZWY_TRYBOW, subskrybujKomentarz, tempoKomentarza, trybKomentarza, ustawTempoKomentarza, ustawTrybKomentarza, komentarzGlos } from "../komentarz3d/ustawienia";
 import { glosMeczu, opisGlosu } from "../komentarz3d/glosKomentatora";
+import { napisySpikera, subskrybujSpikera, tlumaczenieSpikera, ustawNapisySpikera, ustawTlumaczenieSpikera } from "../spiker/ustawienia";
 import { glosnoscGlosow, ustawGlosnoscGlosow } from "../glosy/stan";
 import { dzwiekiWlaczone as dzwiekiUI, glosnosc as glosnoscMuzyki, ustawDzwieki as ustawDzwiekiUI, ustawGlosnosc as ustawGlosnoscMuzyki } from "../muzyka";
-import { napisySpikera, subskrybujSpikera, tlumaczenieSpikera, ustawNapisySpikera, ustawTlumaczenieSpikera } from "../spiker/ustawienia";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
 
 const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];

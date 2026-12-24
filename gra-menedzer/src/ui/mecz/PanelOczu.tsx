@@ -44,7 +44,7 @@ export function HudOczu({ s, m }: { s: StanGry; m: MeczLive }) {
 
 /** Tytuł karty decyzji: sytuacja z silnika (gdzie jest piłka / kto ją ma) — podtytuł jej nie powtarza. */
 export function tytulMomentu(mo: { typ: string; opis: string }): string {
-  return mo.typ === "karny" ? `🎯 ${mo.opis}` : mo.typ === "atak" ? `⚡ ${mo.opis} — co robisz?` : `🛡 ${mo.opis}`;
+  return mo.typ === "karny" ? `🎯 ${mo.opis}` : mo.typ === "sedzia" ? `🟨 ${mo.opis}` : mo.typ === "atak" ? `⚡ ${mo.opis} — co robisz?` : `🛡 ${mo.opis}`;
 }
 
 /** Kluczowy moment: opcje z szansami (z silnika) — wybór gracza rozgrywa następna minuta meczu. */
@@ -60,7 +60,7 @@ export function DecyzjaOczu({ s, m, onWybor }: { s: StanGry; m: MeczLive; onWybo
         {mo.opcje.map((op) => (
           <Pressable key={op.rodzaj} testID={`decyzja-${op.rodzaj}`} onPress={() => onWybor(op.rodzaj)} style={{ flexGrow: 1, minWidth: 96, minHeight: 44, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: kolorSzansy(op.szansa, op.rodzaj, mo.typ) }}>
             <Text style={{ color: K.tekst, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>{IKONA_DECYZJI[op.rodzaj]} {op.nazwa}</Text>
-            <Text style={{ color: kolorSzansy(op.szansa, op.rodzaj, mo.typ), fontWeight: "800", fontSize: 12 }}>{op.rodzaj === "strzal" || mo.typ === "karny" ? "gol" : "udane"} {proc(op.szansa)}</Text>
+            <Text style={{ color: kolorSzansy(op.szansa, op.rodzaj, mo.typ), fontWeight: "800", fontSize: 12 }}>{op.rodzaj === "strzal" || mo.typ === "karny" ? "gol" : op.rodzaj === "symulacja" ? "karny" : mo.typ === "sedzia" ? "bez kartki" : "udane"} {proc(op.szansa)}</Text>
             <Text style={[st.maly, { fontSize: 10 }]} numberOfLines={2}>{op.opis}</Text>
           </Pressable>
         ))}

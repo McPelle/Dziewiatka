@@ -61,7 +61,7 @@ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty
  * Przejście unikalności. `tryb` „start” (nowa gra: wolno zmienić każdą osobę generowaną) albo „dzien” (tylko nowe od ostatniego
  * przejścia). Zwraca liczbę zmian i pozostałych duplikatów (np. dwie osoby stałe — prawdziwi imiennicy albo stary zapis).
  */
-export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien"): WynikUnikalnosci {
+export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: { bezIndeksu?: boolean } = {}): WynikUnikalnosci {
   const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] } };
   const licznik = typeof st.licznikId === "number" ? st.licznikId : 0;
   let granica: number | null;
@@ -105,7 +105,7 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien"): Wy
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
   st.unikalneOsoby = { licznik, znane: [...new Set(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number").map((d) => d >>> 0))] };
-  { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // indeks generatorów: imię i nazwisko bez kategorii
+  if (!o.bezIndeksu) { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // przejście na koniec dnia (dzien.ts, 2.1.19) indeksu generatorów nie przestawia
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }
 

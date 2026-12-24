@@ -57,7 +57,7 @@ export function kompletMeczowy(s: StanKompletu, mecz: MeczOpis, klubId: string, 
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
   rejestrujNadruki(k?.zawodnicy, nadruki);
   try { rejestrujKlubSprzetu(s as never, klubId, o.data); } catch { /* generatorKorkow: rejestr unikalności butów w drużynie */ }
-  const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.barwy });
+  const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.barwy, druzyna: k ? { id: klubId, nazwa: k.nazwa } : undefined }); // 2.1.18: opaska klubowa
   const uwagi: string[] = [nadruki.opis];
   const zaw: UbiorKompletu[] = [];
   if (o.zawodnicy && o.warunki && o.stroj) {

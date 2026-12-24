@@ -17,7 +17,7 @@ export * from "./ochraniacze";
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
 /** 2.1.11: wysokości górnej krawędzi getra (m modelu 3D; kolano — staw 0,544, rzepka ≈ 0,52–0,60, dół spodenek 0,705): siatka getra
  *  kończy się na 0,506 — wyżej kolor getra rysuje skóra (bielizna3d) / rękaw getra (wyglad3d2110). nadKolano: od tej wysokości +0–2 cm. */
-export const WYSOKOSC_GETRA = { siatka: 0.506, doKolana: 0.53, nadKolano: 0.64, zrolowaneOd: 0.36, zrolowaneDo: 0.47 } as const;
+export const WYSOKOSC_GETRA = { siatka: 0.506, doKolana: 0.53, nadKolano: 0.62, zrolowaneOd: 0.36, zrolowaneDo: 0.47 } as const; // 2.1.20: nad kolano 0,62–0,64 m — ≥ 3 cm pod dłuższymi spodenkami (brzeg 0,67 m, krojStroju)
 export type Korki = "FG" | "SG" | "AG" | "TF";
 export interface NogiZawodnika {
   getry: { wariant: WariantGetrow; /** wysokość górnej krawędzi getra w metrach modelu 3D (kolano ≈ 0,50) */ gora: number };

@@ -55,9 +55,9 @@ vec4 kolnierz3dPE(vec3 p, float typ, vec4 P, float el) {
   float dE = el > 0.5 ? (e - 1.0) * 0.072 : -1.0; // poziomo od elipsy otworu
   float yEdge = 1.586 + 0.036 * smoothstep(0.0, 1.5, ak) - 0.010 * smoothstep(1.8, 3.1, ak); // krawędź: przód niżej, bok/tył wyżej
   float dist = max(dE, yEdge - p.y);
-  float ax = abs(p.x), w = P.x, gl = P.y, det = 0.0, list = 0.0, guz = 0.0;
+  float ax = abs(p.x), w = P.x, gl = 0.0 * P.y, det = 0.0, list = 0.0, guz = 0.0; // 2.1.18 (wymóg gracza): ZAWSZE zapięty pod szyję — bez serka, rozcięcia i listwy
   if (p.z >= 0.03 && ax < 0.075) {
-    if ((typ > 0.5 && typ < 1.5) || (typ > 4.5 && typ < 5.5) || (typ > 7.5 && typ < 9.5)) { // rodzina V
+    if (gl > 0.0 && ((typ > 0.5 && typ < 1.5) || (typ > 4.5 && typ < 5.5) || (typ > 7.5 && typ < 9.5))) { // rodzina V (2.1.18: gl = 0 — wyłączona, kołnierz zamknięty)
       float vE = 1.586 - gl * (1.0 - ax / 0.075), dV = (vE - p.y) * 0.8;
       if (typ > 8.5) { // trójkątna wstawka w dole szpica (ściągacz idzie poziomo nad nią)
         float dH = 1.586 - gl * 0.55 - p.y;
@@ -74,18 +74,18 @@ vec4 kolnierz3dPE(vec3 p, float typ, vec4 P, float el) {
         }
       }
     }
-    if (typ > 9.5 && typ < 10.5 && ax < 0.012) dist = min(dist, (1.586 - gl * (1.0 - ax / 0.012) - p.y) * 0.7); // wycięcie
-    if (typ > 5.5 && typ < 6.5 && ax < 0.0035 && dist >= 0.0 && dist < w) dist = -0.001; // mandaryn: rozcięcie z przodu
+    if (gl > 0.0 && typ > 9.5 && typ < 10.5 && ax < 0.012) dist = min(dist, (1.586 - gl * (1.0 - ax / 0.012) - p.y) * 0.7); // wycięcie
+    // 2.1.18: mandaryn bez rozcięcia z przodu (dawniej szczelina 0.0035 m) — kołnierz zamknięty
     if (typ > 6.5 && typ < 7.5 && dist > 0.0 && dist < w && ax < w * 1.3 && abs(p.x - (dist - w * 0.5) * 1.2) < 0.0008) det = 5.0; // koperta
     if (typ > 1.5 && typ < 4.5 && dist > 0.0) { // listwa (polo, guzik, stójka) i guziki
       float dol = 1.586 - gl;
-      list = step(ax, 0.013) * step(dol, p.y);
+      list = 0.0 * step(ax, 0.013) * step(dol, p.y); // 2.1.18: bez listwy
       if (P.z > 0.5) {
         float top = typ < 2.5 ? 1.562 : 1.556, sp = min(0.026, (top - dol - 0.008) / max(P.z - 1.0, 1.0));
         float d = length(vec2(p.x, p.y - top));
         if (P.z > 1.5) d = min(d, length(vec2(p.x, p.y - top + sp)));
         if (P.z > 2.5) d = min(d, length(vec2(p.x, p.y - top + 2.0 * sp)));
-        guz = 1.0 - smoothstep(0.0034, 0.0046, d);
+        guz = 0.0 * (1.0 - smoothstep(0.0034, 0.0046, d)); // 2.1.18: bez guzików (kołnierz zamknięty)
       }
     }
   }

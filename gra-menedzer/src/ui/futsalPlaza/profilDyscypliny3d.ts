@@ -32,9 +32,25 @@ export interface SzczegolyDyscypliny3D {
   /** czas gry: okresy czystej gry (zegar zatrzymywany), time-outy, dogrywka, faule akumulowane */ czas: { okresy: number; minut: number; czystyCzas: true; timeoutNaPolowe: number; dogrywka: number[]; fauleAkumulowane: number | null };
   /** piłka (Przepis 2) */ pilka: { obwod: [number, number]; masa: [number, number]; cisnienieAtm: [number, number]; odbicieZ2m?: [number, number] };
   /** podłoże do fizyki piłki: współczynnik odbicia (e = √(h₂ / h₁) z badania odbicia z Przepisu 2 — futsal; plaża MODEL), toczenie (MODEL) */ podloze: { rodzaj: "parkiet" | "piasek"; odbicie: number; toczenie: number };
+  /** strój wg Przepisu 4 i regulaminów (audyt strojów 2.1.20 — README „Stroje wg dyscypliny”); `model` — opcje dla stworzModel (sesja 5) */
+  stroj: StrojDyscypliny;
   /** ustawienia kamer (kadry jak Gra B: N4 01:38 — niska przy linii środkowej; TV — operator Mecz3D, wariant małego boiska) */ kamery: { tv: UstawienieKamery; niska: UstawienieKamery };
 }
 
+/** Strój zawodnika wg dyscypliny (Przepis 4 FIFA + regulaminy PZPN / UEFA). Pola „MODEL” — wybór gry tam, gdzie przepisy milczą. */
+export interface StrojDyscypliny {
+  /** futsal: obuwie obowiązkowe („Footwear”, rodzaj nieokreślony — podeszwa halowa bez kołków: MODEL); plaża: „Footwear is not permitted” */ obuwie: "halowe" | "boso";
+  /** opcje modelu postaci (pilkarzModel.OpcjeModelu): plaża — bose stopy; futsal — podeszwa IC (bez kołków) */ model: { boso?: true; korki?: "IC" };
+  /** getry i ochraniacze: futsal obowiązkowe (ochraniacze zakryte getrami; taśma w kolorze getra), plaża — brak */ getry: boolean; ochraniacze: boolean;
+  /** plaża: elastyczne opaski na stopach dozwolone, jeśli nie zakrywają całej pięty ani palców (PZPN: „boso lub w miękkich ściągaczach”) */ opaskiStop: boolean;
+  /** koszulka z rękawem, spodenki (plaża: nie podwijane) */ koszulkaZRekawem: true;
+  /** warstwy termo: podkoszulek w kolorze rękawa (albo dokładnie jego wzór), spodenki/legginsy w kolorze spodenek — jeden kolor w drużynie */ termo: { podkoszulek: "kolor rękawa"; spodenki: "kolor spodenek" };
+  /** bramkarz: barwy różne od zawodników i sędziów; dozwolone długie spodnie; plaża — czapka bramkarza */ bramkarz: { inneBarwy: true; dlugieSpodnie: true; czapka: boolean };
+  /** opaska kapitana: wydana przez organizatora albo jednokolorowa (może mieć „C”) */ kapitan: "opaska";
+  /** numery: stałe na sezon/turniej, 1–99 (Futsal Ekstraklasa art. 32.2; UEFA Futsal CL art. 37.01 — „1” tylko bramkarz); zgodne z protokołem */ numery: { od: 1; do: 99; jedynkaBramkarz: boolean };
+  /** rezerwowi w znacznikach (bib) innego koloru niż obie drużyny */ znacznikRezerwowych: true;
+  /** biżuteria zakazana (taśma na biżuterii też); miękkie ochraniacze kolan i łokci dozwolone (w kolorze rękawa/spodenek albo czarne/białe) */ bizuteria: false; ochraniaczeMiekkie: true;
+}
 /** Profil dyscypliny dla obiektu meczu (wymiary pola z obiektu: obiektDruzyny / Obiekt 3D). */
 export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number): SzczegolyDyscypliny3D {
   const fut = dysc === "futsal"; const L = dl, S = szer;
@@ -54,7 +70,10 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
       czas: { okresy: 2, minut: 20, czystyCzas: true, timeoutNaPolowe: 1, dogrywka: ROZSTRZYGNIECIE.futsal.dogrywka, fauleAkumulowane: 5 },
       pilka: { obwod: [0.62, 0.64], masa: [0.4, 0.44], cisnienieAtm: [0.6, 0.9], odbicieZ2m: [0.5, 0.65] },
       podloze: { rodzaj: "parkiet", odbicie: Math.round(((odb[0] + odb[1]) / 2) * 1000) / 1000, toczenie: 0.02 },
-      kamery: { tv: { poz: [0, 7, S / 2 + 6.5], cel: [0, 0, 0], fov: 30, opis: "TV — galeria nad trybuną po stronie ławek (wewnątrz hali)" }, niska: { poz: [0, 3.2, S / 2 + 3.6], cel: [0, 2.2, -S / 2], fov: 42, opis: "niska przy linii środkowej (N4 01:38)" } },
+      // Przepis 4 Futsal FIFA 2025/26: koszulka z rękawem, spodenki, getry, ochraniacze (zakryte getrami), obuwie; PZPN — Regulamin Futsal Ekstraklasy art. 32
+    stroj: { obuwie: "halowe", model: { korki: "IC" }, getry: true, ochraniacze: true, opaskiStop: false, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },
+      bramkarz: { inneBarwy: true, dlugieSpodnie: true, czapka: false }, kapitan: "opaska", numery: { od: 1, do: 99, jedynkaBramkarz: true }, znacznikRezerwowych: true, bizuteria: false, ochraniaczeMiekkie: true },
+    kamery: { tv: { poz: [0, 7, S / 2 + 6.5], cel: [0, 0, 0], fov: 30, opis: "TV — galeria nad trybuną po stronie ławek (wewnątrz hali)" }, niska: { poz: [0, 3.2, S / 2 + 3.6], cel: [0, 2.2, -S / 2], fov: 42, opis: "niska przy linii środkowej (N4 01:38)" } },
     };
   }
   const P = PRZEPIS_1.plaza, Z = P.znaki;
@@ -72,6 +91,9 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
     czas: { okresy: 3, minut: 12, czystyCzas: true, timeoutNaPolowe: 0, dogrywka: ROZSTRZYGNIECIE.plaza.dogrywka, fauleAkumulowane: null },
     pilka: { obwod: [0.68, 0.7], masa: [0.4, 0.44], cisnienieAtm: [0.375, 0.6] },
     podloze: { rodzaj: "piasek", odbicie: 0.2, toczenie: 0.35 }, // MODEL: piasek ≥ 40 cm wytraca odbicie i toczenie (brak liczb w przepisach)
+    // Przepis 4 Beach Soccer FIFA 2024/25: „Footwear is not permitted”, opaski elastyczne bez pełnego zakrycia pięty i palców; PZPN — Regulamin Rozgrywek Piłki Plażowej 2026 (boso lub w miękkich ściągaczach)
+    stroj: { obuwie: "boso", model: { boso: true }, getry: false, ochraniacze: false, opaskiStop: true, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },
+      bramkarz: { inneBarwy: true, dlugieSpodnie: true, czapka: true }, kapitan: "opaska", numery: { od: 1, do: 99, jedynkaBramkarz: false }, znacznikRezerwowych: true, bizuteria: false, ochraniaczeMiekkie: true },
     kamery: { tv: { poz: [0, 9, S / 2 + 13], cel: [0, 0, 0], fov: 30, opis: "TV — podest nad trybuną po stronie ławek (operatorTV, małe boisko)" }, niska: { poz: [0, 3.2, S / 2 + 3.6], cel: [0, 2.2, -S / 2], fov: 42, opis: "niska przy linii środkowej (N4 01:38)" } },
   };
 }
@@ -91,6 +113,7 @@ export interface ProfilDyscypliny3D {
   kamera: { wys: number; odl: number; fovPoz: number; wysPrzyBramce: number; odlPrzyBramce: number; fovPrzyBramce: number };
   /** przepis i artykuł dla każdej liczby */ zrodla: string;
   /** sesja 3: strefy zmian, ławki, stolik, skład, czas, piłka i podłoże ze źródłami */ szczegoly?: SzczegolyDyscypliny3D;
+  /** 2.1.20: opcje postaci dla stworzModel / pilkarzModel (Przepis 4): plaża { boso: true }, futsal { korki: "IC" } — scena łączy je z opcjami zawodnika */ modelPostaci?: StrojDyscypliny["model"];
 }
 /** Profil meczu hali / plaży dla rdzenia meczu sesji 4. „11x11” wypełnia rdzeń sesji 4 swoimi stałymi (PRZEPIS_1, BRAMKA, kamera) — tu go nie ma. */
 export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt }): ProfilDyscypliny3D {
@@ -109,6 +132,6 @@ export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt
     zrodla: fut
       ? "boisko, bramka, słupek: Futsal LotG 2025/26 P1; głębokość siatki: P1 (≥ 1 m przy ziemi); naStrone: P3; piłka r, masa: P2 (obwód 62–64 cm, 400–440 g); e: P2 (odbicie z 2 m 50–65 cm → √(h₂/h₁)); mu, crr: MODEL; sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia"
       : "boisko, bramka, słupek: Beach Soccer LotG 2024/25 P1; głębokość siatki: producent (MODEL); naStrone: P3; piłka r, masa: P2 (obwód 68–70 cm, 400–440 g); e, mu, crr: MODEL (piasek); sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia",
-    szczegoly: d,
+    szczegoly: d, modelPostaci: d.stroj.model,
   };
 }
