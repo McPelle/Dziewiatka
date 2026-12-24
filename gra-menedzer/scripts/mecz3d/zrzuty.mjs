@@ -317,8 +317,8 @@ if (process.argv.includes("--kalibracja")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0.0; });
   for (const u of (process.env.KAL || "1.6,0.85").split(";")) {
-    const [e, n, j, wn] = u.split(",").map(Number);
-    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}) });
+    const [e, n, j, wn, tr, tg, tb, bj] = u.split(",").map(Number); // tr,tg,tb — mnożnik barw korekty; bj — barwa jupiterów (0xRRGGBB)
+    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}), ...(Number.isFinite(tb) ? { ton: [tr, tg, tb] } : {}), ...(Number.isFinite(bj) ? { barwaJupiterow: bj } : {}) });
     await p.waitForTimeout(1500); const f = path.join(wyj, `kal_${NOC ? "noc" : "dzien"}_${u.replace(/,/g, "_")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 });
     console.log("KAL", u, JSON.stringify(w), f);
   }
