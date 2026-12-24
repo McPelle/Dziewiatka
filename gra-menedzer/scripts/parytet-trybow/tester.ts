@@ -3647,7 +3647,7 @@ async function sekcja74PrzepisyIfab() {
       if (!li) { czasA += (w.zdarzenia ?? []).some((e) => e.typ === "var" && /OFR/.test(e.opis)) ? 1 : 0; czasB += (m.varZd ?? []).some((e) => /OFR/.test(e.opis)) ? 1 : 0; }
     } }
     s.kolejka = kol0; s.mojKlub = moj0;
-    const klucze = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort(), zg = klucze.filter((k) => { const a = (A[k] ?? 0) / N, b = (B[k] ?? 0) / N; return (a > 0 && b > 0 || Math.max(a, b) <= 0.02) && Math.abs(a - b) <= 0.05 + 0.4 * Math.max(a, b); }); // 2.1.19: zdarzenie rzadkie (≤ 1 na 50 meczów, np. czerwona bezpośrednia 0,27% — kalibracja sesji 3) może w 120 meczach jednego silnika nie wypaść
+    const klucze = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort(), zg = klucze.filter((k) => { const a = (A[k] ?? 0) / N, b = (B[k] ?? 0) / N; return a > 0 && b > 0 && Math.abs(a - b) <= 0.05 + 0.4 * Math.max(a, b); });
     ok(klucze.length >= 6 && zg.length === klucze.length && var2 === 0,
       `oba silniki (${N} meczów Ekstraklasy): te same rodzaje wpisów VAR i podobne częstości (${zg.length}/${klucze.length}: ${klucze.map((k) => `${k.replace(/\|.*/, "").split(" ")[0]} ${((A[k] ?? 0) / N).toFixed(2)}/${((B[k] ?? 0) / N).toFixed(2)}`).join(", ")}); II liga — 0 wpisów VAR`);
     ok(czasA > 0 && czasB > 0, `przegląd przy monitorze (OFR) w obu silnikach: mecze z OFR ${czasA}/${czasB} z ${N}`);
@@ -7534,7 +7534,7 @@ async function sekcja231PoprawkiE2E() {
   const strz = oc.find((o) => o.id === graja[10])!.ocena, sr = oc.filter((o) => o.id !== graja[10]).reduce((a, o) => a + o.ocena, 0) / (oc.length - 1);
   ok(strz > sr, `strzelec dwóch goli wyżej niż średnia drużyny (${strz} vs ${sr.toFixed(2)})`);
   ok(/WAGI_SYM/.test(czytaj("src/engine/sparingRelacja.ts")) && !/6\.2 \+ \(z\.forma/.test(czytaj("src/engine/sparingRelacja.ts")), "nota w sparingu z wag meczu symulowanego (rozbicieNoty: WAGI_SYM = mecz.ts, parytet 92)");
-  ok(/z\.typ === "przepis" \? \(zaw && \/\^opatrywany\/\.test\(z\.opis\) \? `\$\{nazw\} — \$\{z\.opis\}`/.test(czytaj("src/ui/mecz/Relacja.tsx")), "przebieg meczu: „opatrywany na boisku…” z nazwiskiem zawodnika");
+  ok(/z\.typ === "przepis"(?: \? \(| && )zaw && \/\^opatrywany\/\.test\(z\.opis\) \? `\$\{nazw\} — \$\{z\.opis\}`/.test(czytaj("src/ui/mecz/Relacja.tsx")), "przebieg meczu: „opatrywany na boisku…” z nazwiskiem zawodnika");
   ok(/Rozegrane kolejki: \{d\.liga\.kolejka\} z \{d\.liga\.kolejek\}/.test(czytaj("src/ui/KafelkiPulpitu.tsx")), "kafelek Liga: „Rozegrane kolejki: X z Y” (nagłówek pokazuje następną kolejkę)");
   ok(/Math\.round\(p\.waga\)/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /Math\.round\(z\.waga\)/.test(czytaj("src/ui/PodgladKlubuEuro.tsx")), "waga w kg zaokrąglona (było „78.59 kg” z kropką)");
 }
