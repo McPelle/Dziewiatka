@@ -370,7 +370,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
   krok("kontrakty", () => aktualizujTypyKontraktow(s));
-  krok("umiejetnosci", () => { zapewnijUmiejetnosci(s); }); // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
+  krok("umiejetnosci", () => { zapewnijUmiejetnosci(s, undefined, { stabilnie: true }); }); // wczytanie idempotentne: kodowanie bez losowego zaokrąglenia // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
   krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
   krok("nazwy klubów", () => migrujNazwyKlubow(s as any)); // nazwy drużyn jak w tabelach ZPN 2026/27 (słowniki kluczowane nazwą)
   krok("przynależność", () => { zapewnijPrzynaleznosc(s); }); // generatorPrzynaleznosci: stała przynależność klubów (ZPN / podokręg / gmina) — PO „nazwy klubów”
