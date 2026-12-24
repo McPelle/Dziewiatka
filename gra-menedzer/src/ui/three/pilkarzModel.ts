@@ -987,6 +987,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   let przodGlowy: THREE.Vector3 | undefined;
   if (kosci.head) { g.updateMatrixWorld(true); const qh = kosci.head.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion()); przodGlowy = new THREE.Vector3(0, 0, 1).applyQuaternion(qg).applyQuaternion(qh.invert()).normalize(); }
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
+  albedoTkanin(matKosz, matSpod, matGetry); // 2.1.24: biel tkaniny ≤ 0,8 liniowo (~90% sRGB) — prawdziwa biała dzianina, bez poświaty w zbliżeniach
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   // P9 r2: ubrania cywilne — wełna garnituru, dzianina swetra, dres sztabu (proceduralne mapy, bez zmian shadera; tylko pełna grafika)
@@ -1209,12 +1210,23 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
 }
 
 /** Zmiana stroju postaci w locie (kolory, dodatek, wzór) — bez nowych materiałów i bez przebudowy sceny. */
+/** 2.1.24 (sesja 5): albedo tkaniny stroju jak w realu — biała dzianina poliestrowa odbija ok. 80% światła (liniowo), nie 100%.
+ * Kolor = 1,0 w ACES z ekspozycją sceny dawał biel ponad progiem bloomu (poświata spodenek w zbliżeniach). Odcień zostaje, skaluje
+ * się tylko jasność koloru powyżej progu (kolor podstawowy i kolor dodatku wzoru). Koszt: zero (raz przy budowie / zmianie kompletu). */
+const MAKS_ALBEDO_TKANINY = 0.8;
+function albedoTkanin(...mm: (THREE.Material | null | undefined)[]) {
+  for (const m of mm) {
+    const s = m as THREE.MeshStandardMaterial | undefined; if (!s?.color) continue;
+    for (const c of [s.color, s.userData?.uDod as THREE.Color | undefined]) { if (!c || !(c as THREE.Color).isColor) continue; const mx = Math.max(c.r, c.g, c.b); if (mx > MAKS_ALBEDO_TKANINY) c.multiplyScalar(MAKS_ALBEDO_TKANINY / mx); }
+  }
+}
 export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string }) {
   if (!r?.stroj) return;
   const kz = r.stroj.kosz as THREE.MeshStandardMaterial; kz.color.set(k.koszulka); (kz.userData.uDod as THREE.Color | undefined)?.set(k.dodatek);
   const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = k.wzor === "pasy" ? 1 : k.wzor === "rekaw" ? 2 : 0;
   const up = kz.userData.uProj as { value: number } | undefined; if (up) up.value = 0; // zmiana kompletu: wzór z kolorów (projekt dotyczył poprzedniego)
   (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
+  albedoTkanin(r.stroj.kosz, r.stroj.spod, r.stroj.getry);
   if (r.stroj.skarpetyWKolorGetra) kolorSkarpety3d(r.stroj.skarpety, k.getry); // skarpeta antypoślizgowa w kolorze getra — razem z kompletem
   // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa tekstura tylko przy zmianie koloru)
   const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor) { n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol, n.kroj); n.mat.needsUpdate = true; n.kolor = kol; } }
