@@ -28,10 +28,10 @@ export function startRundy(rok: number, m: number, d: number, wiosna: boolean): 
 /** Surowa data danej kolejki (do okien transferowych i wyświetlania). */
 /** [rozgrywki] Podział kolejek na rundy: liczba kolejek jesieni z danych szczebla (Ekstraklasa 2026/27: 18 — terminarz PZPN/ESA),
  *  inaczej połowa. Zapis sprzed zmiany (wersjaKalendarza < 3) zostaje w trwającym sezonie przy starym podziale (połowa). */
-let staryPodzialSezon: number | null = null, stareWartosciSezon: number | null = null, rokGry: number | null = null;
+let staryPodzialSezon: number | null = null, stareWartosciSezon: number | null = null, stareOknaSezon: number | null = null, rokGry: number | null = null;
 export function kalendarzGry(s: StanGry) {
-  const x = s as { kalStaryPodzial?: number; kalStareWartosci?: number };
-  staryPodzialSezon = x.kalStaryPodzial ?? null; stareWartosciSezon = x.kalStareWartosci ?? null; rokGry = s.sezon != null ? rokJesieni(s.sezon) : null;
+  const x = s as { kalStaryPodzial?: number; kalStareWartosci?: number; kalStareOknaFifa?: number };
+  staryPodzialSezon = x.kalStaryPodzial ?? null; stareWartosciSezon = x.kalStareWartosci ?? null; stareOknaSezon = x.kalStareOknaFifa ?? null; rokGry = s.sezon != null ? rokJesieni(s.sezon) : null;
 }
 export function kolejekJesieni(sezon: number, liczbaKolejek: number, kal?: KalSzczebla): number {
   const pol = Math.ceil(liczbaKolejek / 2);
@@ -71,8 +71,19 @@ export function oknaFifa(rJ: number): [Date, Date][] {
     const a = new Date(r, m - 1, d0); while (a.getDay() !== 1) a.setDate(a.getDate() + 1);
     const b = new Date(a); b.setDate(b.getDate() + dni - 1); b.setHours(23, 59); return [a, b];
   };
+  // [rozgrywki] wersja 5: okna z kalendarza FIFA (Men's International Match Calendar 2023-2030, digitalhub.fifa.com) — wzór
+  // wyżej dawał w marcu 2028–2030 i we wrześniu 2028 tydzień za późno; po 2029/30 — wzór. Trwający sezon starego zapisu — wzór.
+  const T = OKNA_FIFA[rJ];
+  if (T && !(stareOknaSezon !== null && stareOknaSezon === rJ)) return T.map(([a, b]) => { const x = new Date(a[0], a[1] - 1, a[2]); const y = new Date(b[0], b[1] - 1, b[2]); y.setHours(23, 59); return [x, y] as [Date, Date]; });
   return [odPon(rJ, 9, 20, 16), odPon(rJ, 11, 8, 9), odPon(rJ + 1, 3, 22, 9)];
 }
+type D3 = [number, number, number];
+const OKNA_FIFA: Record<number, [D3, D3][]> = {
+  2026: [[[2026, 9, 21], [2026, 10, 6]], [[2026, 11, 9], [2026, 11, 17]], [[2027, 3, 22], [2027, 3, 30]]],
+  2027: [[[2027, 9, 20], [2027, 10, 5]], [[2027, 11, 8], [2027, 11, 16]], [[2028, 3, 20], [2028, 3, 28]]],
+  2028: [[[2028, 9, 18], [2028, 10, 3]], [[2028, 11, 13], [2028, 11, 21]], [[2029, 3, 19], [2029, 3, 27]]],
+  2029: [[[2029, 9, 24], [2029, 10, 9]], [[2029, 11, 12], [2029, 11, 20]], [[2030, 3, 18], [2030, 3, 26]]],
+};
 
 /** Data (tekst) danej kolejki wg rytmu jesień/wiosna. */
 export function dataKolejki(sezon: number, liczbaKolejek: number, kolejka: number, kal?: KalSzczebla): { tekst: string; runda: "jesienna" | "wiosenna"; pierwszaWiosenna: boolean } {
@@ -316,9 +327,11 @@ export function migrujKalendarz(s: StanGry): string | null {
   if ((x.wersjaKalendarza ?? 1) < 3) { if (rokJesieni(s.sezon) <= 2026 && !s.koniecSezonu) (s as { kalStaryPodzial?: number }).kalStaryPodzial = rokJesieni(s.sezon); }
   // [rozgrywki] wersja 4: IV liga małopolska i klasy B MZPN kończą do końca czerwca — trwający sezon starego zapisu na starych datach
   if ((x.wersjaKalendarza ?? 1) < 4 && !s.koniecSezonu && s.sezon != null) (s as { kalStareWartosci?: number }).kalStareWartosci = rokJesieni(s.sezon);
+  // wersja 5: okna FIFA z kalendarza FIFA 2023-2030 — zapis sprzed wersji 5 kończy trwający sezon na oknach ze wzoru
+  if ((x.wersjaKalendarza ?? 1) < 5 && !s.koniecSezonu && s.sezon != null) (s as { kalStareOknaFifa?: number }).kalStareOknaFifa = rokJesieni(s.sezon);
   kalendarzGry(s);
-  if ((x.wersjaKalendarza ?? 1) >= 2) { x.wersjaKalendarza = 4; return null; }
-  x.wersjaKalendarza = 4; // dalsza część: migracja z wersji 1 (flagi wersji 3–4 ustawione wyżej)
+  if ((x.wersjaKalendarza ?? 1) >= 2) { x.wersjaKalendarza = 5; return null; }
+  x.wersjaKalendarza = 5; // dalsza część: migracja z wersji 1 (flagi wersji 3–4 ustawione wyżej)
   if (s.okres || !s.ligi?.length || !s.kluby?.[s.mojKlub]) return null;
   const lg = s.ligi[(s.kluby[s.mojKlub].poziom ?? 1) - 1]; if (!lg) return null;
   const n = Math.max(1, lg.terminarz.length); const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); const kol = Math.min(s.kolejka, n - 1);
