@@ -354,11 +354,11 @@ export function dociskOpaski(g: GlowaKart, p: [number, number, number]): [number
   return r > lim ? add(C, mul(q, lim / r)) : p;
 }
 export interface SiatkaOpaskiGlowy { nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array; sk: Uint16Array; /** promień skóry pod wierzchołkiem (test) */ skora: Float32Array }
-const pamOpaski = new Map<string, SiatkaOpaskiGlowy>();
+const pamOpaski = new WeakMap<Float32Array, Map<string, SiatkaOpaskiGlowy>>(); // sesja 5: osobno dla każdej głowy (portret, postać 4K)
 /** Siatka opaski na włosy: pas materiału opinający czaszkę (promień z mapy skóry + docisk włosów + grubość materiału), brzegi
  *  zaokrąglone. Wierzchołki z najbliższym wierzchołkiem skóry (podąża za morfami jak karty włosów). Rodzaj: frotka szersza i grubsza. */
 export function siatkaOpaskiGlowy(g: GlowaKart, rodzaj: "frotka" | "opaska" = "opaska", lod = 1): SiatkaOpaskiGlowy {
-  const k = `${rodzaj}|${lod}`, z = pamOpaski.get(k); if (z && mapaZ === g.base) return z;
+  const k = `${rodzaj}|${lod}`; let pg = pamOpaski.get(g.base); if (!pg) { pg = new Map(); pamOpaski.set(g.base, pg); } const z = pg.get(k); if (z) return z;
   const R = mapaPromieni(g), NAZ = lod < 0.6 ? 48 : 96, rzedy = [-1, -0.8, -0.4, 0, 0.4, 0.8, 1];
   const pol = OPASKA_GLOWY.pol * (rodzaj === "frotka" ? 1 : 0.7), grub = OPASKA_GLOWY.grub * (rodzaj === "frotka" ? 1.3 : 0.8);
   const pos: number[] = [], uv: number[] = [], sk: number[] = [], skora: number[] = [], ind: number[] = [];
@@ -374,7 +374,7 @@ export function siatkaOpaskiGlowy(g: GlowaKart, rodzaj: "frotka" | "opaska" = "o
   const W = NAZ + 1;
   for (let w = 0; w < rzedy.length - 1; w++) for (let a = 0; a < NAZ; a++) { const i = w * W + a; ind.push(i, i + W, i + 1, i + 1, i + W, i + W + 1); }
   const s: SiatkaOpaskiGlowy = { nV: pos.length / 3, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: Uint16Array.from(ind), sk: Uint16Array.from(sk), skora: Float32Array.from(skora) };
-  pamOpaski.set(k, s); return s;
+  pg.set(k, s); return s;
 }
 
 // ——— sesja 5 (25.12): czapka zimowa (dzianina z wywiniętym otokiem) — JEDNA kopuła w układzie głowy portretu, z mapy czaszki
