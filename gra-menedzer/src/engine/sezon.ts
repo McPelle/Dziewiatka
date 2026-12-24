@@ -1648,8 +1648,10 @@ export function zagrajKolejke(s: StanGry) {
 export function trenerzyWTrakcie(s: StanGry) {
   try { tydzienTymczasowych(s); tydzienTozsamosci(s); } catch (e) { if (typeof console !== "undefined") console.warn("karuzelaTrenerska:", e); } // punkt 43: tymczasowi (licencje, 60 dni) i zmiany stylu rywali
   const mL = mojaLiga(s);
-  let zwolnien = 0; // limit na kolejkę, by nie zasypać wiadomości
+  // sesja 6 (2.1.21, MODEL): limit 2 zwolnień na kolejkę liczony na ligę (wcześniej na cały świat — Ekstraklasa ~6 zmian/sezon wobec
+  // ~14 w rzeczywistości; scripts/ekonomia-rownowaga/trenerzyDziesiec.ts), strefa dolne 35% tabeli, rozczarowanie ≥ 3 miejsca
   for (const liga of s.ligi) {
+    let zwolnien = 0; // limit na kolejkę w lidze, by nie zasypać wiadomości
     const total = liga.terminarz.length || 30;
     const frac = s.kolejka / total;
     if (frac < 0.34 || frac > 0.95) continue; // nie na starcie i nie tuż przed końcem
@@ -1659,7 +1661,7 @@ export function trenerzyWTrakcie(s: StanGry) {
     // oczekiwana pozycja wg renomy (najmocniejszy = 1.)
     const wgRenomy = [...liga.kluby].sort((a, b) => (s.kluby[b]?.renoma ?? 0) - (s.kluby[a]?.renoma ?? 0));
     const oczek = new Map(wgRenomy.map((id, i) => [id, i + 1]));
-    const strefaSpadku = Math.max(2, Math.round(n * 0.17)); // ~dolne 17%
+    const strefaSpadku = Math.max(2, Math.round(n * 0.35)); // dolne 35% (MODEL, sesja 6)
     for (let pos = n - strefaSpadku; pos < n; pos++) {
       const kid = tab[pos]?.klubId;
       if (!kid || kid === s.mojKlub || jestKlubemCzekajacegoCzlowieka(s, kid)) continue; // hot-seat: człowieka nie zwalnia AI
@@ -1667,7 +1669,7 @@ export function trenerzyWTrakcie(s: StanGry) {
       if (!klub) continue;
       const rank = pos + 1;
       const rozczarowanie = rank - (oczek.get(kid) ?? rank); // dodatnie = gorzej niż oczekiwano
-      if (rozczarowanie < 4) continue; // słaby, ale mniej-więcej zgodnie z rangą — trener zostaje
+      if (rozczarowanie < 3) continue; // słaby, ale mniej-więcej zgodnie z rangą — trener zostaje (MODEL, sesja 6: próg 3)
       // świeżo zatrudniony dostaje czas
       if (klub.trenerOd != null && klub.trenerOd >= s.sezon && frac < 0.6) continue;
       const szansaZwol = (0.04 + Math.min(0.12, rozczarowanie * 0.02)) * mnoznikZwolnieniaStylu(s, klub.id); // im większe rozczarowanie, tym bardziej gorąca posada; P40: trener wbrew stylowi klubu — krótsza cierpliwość
@@ -1677,7 +1679,7 @@ export function trenerzyWTrakcie(s: StanGry) {
       zwolnien++;
       // wiadomość tylko dla Twojej ligi i czołowych szczebli (reszta cicho, by nie spamować)
       if (liga === mL || klub.poziom <= 2) wiadomosc(s, tekst);
-      if (zwolnien >= 2) return; // maks. 2 zwolnienia na kolejkę w całym świecie
+      if (zwolnien >= 2) break; // maks. 2 zwolnienia na kolejkę w lidze
     }
   }
 }
