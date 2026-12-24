@@ -108,7 +108,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
     zolteSzczebla: [1.145, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,35 → ~4,7) — ta sama norma co mecz na żywo
     czerwonaBezposrednia: 0.0027, // 2.1.19 (P52 — parytet z meczem na żywo): było 0,0045 → bezpośrednie 0,115 / 0,172 na mecz (EK / IV liga) wobec 0,07 / 0,08 na żywo
     drugaZolta: 0.016, // 2.1.19 (P52): było 0,03 → druga żółta 0,13 / 0,16 wobec 0,07 / 0,06 na żywo; czerwone razem EK 0,14 (norma 0,14 ± 0,08 [EK])
-    czerwoneSzczebla: [1, 1, 1, 1, 1, 1, 1, 1, 1], // sesja 6 (23.12): brak oficjalnych danych ZPN/PZPN o czerwonych kartkach niższych lig → MODEL: jak Ekstraklasa (0,14/mecz, ekstraklasa.org 2025/26); wcześniej szacunek 1,1–1,5
+    czerwoneSzczebla: [1, 1.6, 1.3, 1, 1, 1, 1, 1, 1], // 2.1.21: I liga — norma 0,219 czerwonej/mecz (pl.wikipedia: I liga 2024/25, 306 meczów; gra było 0,12 sym / 0,18 na żywo); II liga — MODEL (między I ligą a 3. Ligą); niżej brak oficjalnych danych ZPN/PZPN → MODEL: jak Ekstraklasa (0,15–0,17/mecz, pl.wikipedia 2024/25–2025/26)
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {

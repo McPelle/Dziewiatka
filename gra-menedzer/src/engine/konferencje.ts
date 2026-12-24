@@ -137,7 +137,7 @@ export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, p
       { tekst: "Potrzebujemy ich jeszcze bardziej.", morale: 0, zarzad: 0, kibice: 1, odzew: "Apel o wsparcie." } ] },
     { kontekst: "Następny mecz", pytanie: "Co dalej? Za tydzień kolejne wyzwanie.", opcje: [
       { tekst: "Regeneracja i pełna koncentracja na następnym rywalu.", morale: 1, zarzad: 1, motywacja: 0.01, odzew: "Profesjonalizm." },
-      { tekst: "Najpierw chwila radości / oddechu — potem praca.", morale: 2, zarzad: 0, odzew: "Szatnia złapała oddech." } ] },
+      { tekst: "Najpierw chwila oddechu — potem praca.", morale: 2, zarzad: 0, odzew: "Szatnia złapała oddech." } ] },
   ] as PytanieKonf[]));
   const [pierwsze, ...reszta] = pyt;
   return pakiet(s, "po", [pierwsze, ...mieszajWatki(s, reszta, watki(s, "po", { rywalId: w.dom === s.mojKlub ? w.gosc : w.dom }), s.kluby[s.mojKlub]?.poziom ?? 6, 1)], { rywalId: w.dom === s.mojKlub ? w.gosc : w.dom });

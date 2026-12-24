@@ -31,6 +31,7 @@ export const SCENARIUSZE: Scen[] = [
   { id: "4liga", tytul: "IV liga — mecz kolejki na kanale ZPN", sciezka: /^Śląskie/, liga: 5, kolejka: 5, paraKolejki: true },
   { id: "okregowka", tytul: "Klasa okręgowa", sciezka: /^Małopolska/, liga: /okręgow/i, kolejka: 4 },
   { id: "klasaB", tytul: "Klasa B", sciezka: /^Śląskie.*Tychy/, liga: /^Klasa B/, kolejka: 3 },
+  { id: "klasaC", tytul: "Klasa C (podokręg Zabrze)", sciezka: /^Śląskie — Zabrze$/, liga: /^Klasa C/, kolejka: 3 }, // sesja 7: most oprawy 3D — najniższy szczebel
   { id: "pp_116", tytul: "STS Puchar Polski — 1/16 finału", liga: 1, dom: "Legia Warszawa", gosc: "Lech Poznań", puchar: { nazwa: "STS Puchar Polski — 1/16 STS Pucharu Polski", dogrywka: true } },
   { id: "pp_final", tytul: "STS Puchar Polski — finał", liga: 1, dom: "Raków Częstochowa", gosc: "Górnik Zabrze", puchar: { nazwa: "STS Puchar Polski — Finał STS Pucharu Polski", dogrywka: true, obiekt: "PGE Narodowy, Warszawa" } },
   { id: "superpuchar", tytul: "STS Superpuchar Polski", liga: 1, dom: "Lech Poznań", gosc: "Górnik Zabrze", puchar: { nazwa: "Superpuchar Polski", dogrywka: false } },

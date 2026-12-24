@@ -514,3 +514,128 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
   T60 pusta 5,35 s, przy 800 widzach 4,24 s; plaża 0,36 / 0,31 s.
 - `muzyka.ts` `przerwaMeczuFP(dysc, trwa)`: przerwa futsalu / tercji plażowej — z nagłośnienia utwór „hala” / „plaża”, po
   wznowieniu cisza (wyciszenie meczu jak dotąd).
+
+## Pogłos hali — typowy sufit hali sportowej przy braku danych (uwaga koordynatora: 4,2 s to za dużo)
+- `akustykaHali`: sufit `true` 0,70 (płyty akustyczne), `false` 0,10 (goła blacha / żelbet), brak danych — 0,55 (MODEL: typowy sufit
+  hali sportowej, blacha trapezowa perforowana z wełną); doszło pochłanianie powietrza 4mV (m ≈ 0,0006 1/m, 500 Hz). Echo
+  trzepoczące i barwa stopniowane tak samo (miękkość 1 / 0,5 / 0).
+- Hala 49×46×13,5 m, 1389 miejsc: brak danych o suficie 2,45 s pusta / 2,18 s przy 800 widzach / 2,02 s komplet (zakres
+  typowej hali 1,5–2,5 s); sufit akustyczny 2,09 / 1,90 / 1,78; goły sufit 4,96 / 3,99 / 3,49. Mała hala 30×18×7: 0,96 / 0,70.
+
+## Unikalność osób — jedna droga po scaleniu latka-2118 (2.1.20): zielono
+- Narodziny w pozostałych generatorach (`osobyGenerowane/unikalnosc`): personel, wolni trenerzy, sędziowie, akademia, juniorzy,
+  komentatorzy, goście zdarzeń życia klubu i trener klubu AI zatrudniony w przełomie są nowi, gdy ich DNA nie było przy poprzednim
+  przejściu (`s.unikalneOsoby.znane`) — przy kolizji ustępują; osoby już widziane — nigdy (stary zapis: obecni = znani).
+- Przełom „krok w krok”: `zamrozStalych` na początku `nowySezon` — narodziny ludzi świata w przełomie omijają imiona świata
+  z chwili, gdy stan jest wspólny dla obu trybów (dalej gałęzie trybu rozchodzą losowania: umowy kolegów, trenerzy AI).
+- Ludzie świata: omijają rejestr i cały świat gry (zbierz); życie klubu sprawdza świat tylko w klubie gracza (inne — czysta
+  funkcja klucza, przejmowane przez rejestr); zapas wolnego imienia — z nowym kluczem (inna osoba, nie ta sama z innym imieniem).
+- Rocznik aktualizacji świata: przywrócona wersja z odkładaniem zmian (2d5c4bac0) + tekst „zmiana spoza tej paczki” (61d86da9a).
+- Testy: 10 sezonów menedżer 0/0 (5312 wpisów), zawodnik 0/0 (5680); wszystkie kluby naraz 0/0 (8292); parytet 17: (1) ✓ (2) ✓
+  (3) ✓ krok w krok ✓; pełny parytet — jedyne błędy (sekcja 215, rocznik) naprawione, 215 ✓; latka167 54/54; latka19 61/61; tsc.
+
+## #74 w meczu 3D 11 × 11: most oprawy TV (`ui/transmisja/most3d.tsx`)
+- Nad `MeczGrany3D` MeczNaZywo montuje już warstwy zdarzeń (WarstwaOprawyTV) i plansz (WarstwaPlanszTV). Most dokłada:
+  belkę wyniku w stylu rozgrywek (`BelkaRozgrywek` wg profilOprawyTV: pakiet ligi, UEFA, skórka kadr, stream, telefon) zamiast
+  tabelki HUD (`mostOprawyAktywny()` → HUD jej nie rysuje) i grafiki ze zdarzeń szyny 3D: SPALONY, RZUT KARNY (napis pod belką,
+  ten sam nie częściej niż co 20 s), belka strzału po celnym strzale (strzały / celne / gole zawodnika w meczu, ten sam zawodnik
+  co 60 s). Rożnych i autów TV nie podpisuje — most też nie. Czy realizacja ma daną grafikę — katalog plansz (kompletPlansz).
+- Z HUD-em gry (domyślnie) plansze prawego dołu idą w prawy górny róg pod belką (dolne rogi i dół środka zajmują joystick,
+  przyciski i minimapa); `hudGry={false}` — tryb samego oglądania.
+- Podpięcie (sesja 4, jedna linia + warunek HUD): `<MostOprawy3D s={s} m={m} o={opr} wynik={wynik} powt={powt} />` nad Canvasem,
+  `{!mostOprawyAktywny() && <Tabelka … />}`. Scenariusz `klasaC` (podokręg Zabrze) dodany do scripts/oprawa-tv/scenariusze.
+- KONTROLA: `zrzuty_sesja7/most3d_oprawa_4rozgrywki.jpg` — prawdziwa scena MeczGrany3D (harness w drzewie próbnym) z oprawą:
+  Ekstraklasa (belka ligi, SPALONY, belka strzału), IV liga (stream ZPN: belka LIVE, SPALONY, bez belki strzału), klasa C
+  (telefon: REC, bez napisów), LM faza ligowa (belka UEFA z fazą, SPALONY, belka strzału). Tabelka HUD znika; plansze nie
+  zachodzą na przyciski. Parytet 200–204 OK, tsc czysto.
+- Tablica wyników na stadionie 3D (`three/detaleStadionu.ts`): treść już szła z profilu rozgrywek (barwy, napis rozgrywek i fazy,
+  zegar ze stanBelki — ubiorStadionuMeczu); teraz płótno 1024×512 zamiast 256×128 (4K: ostre cyfry z bliska, anizotropia 4)
+  i poprawka tablicy ręcznej: napisy GOSPODARZE / GOŚCIE nachodziły na siebie (za szerokie) — teraz mieszczą się w połowach.
+  KONTROLA: `zrzuty_sesja7/tablica_reczna_4liga_4k.jpg` (IV liga, wynik 2:1 = belka) i `tablica_led_ekstraklasa_4k.jpg`
+  (tablica zawieszona pod dachem trybuny W: pasek „PKO BP EKSTRAKLASA · 2. KOLEJKA”, GÓR 3:1 JAG = belka, 64′ — ostra).
+  Belka TV: tylko logo rozgrywek (LogoOprawy/LogoLigi), bez znaczka nadawcy (granica koordynatora 23.12).
+
+## #78 w meczu 11 × 11: test e2e na paczce testowej (nie do gry)
+- `scripts/aktualizacja-swiata/e2e.ts` + `paczkaTestowa.ts` (paczka nr 900, źródło test.invalid — tylko test): 13/13 ✓ —
+  dzień przed datą transfer odłożony; w dniu daty zawodnik w nowym klubie (kadra, klubId), numer wolny i jedyny, napis na
+  koszulce, kadra meczu na żywo nowego klubu (nie ma go w starym); nazwy klubu i ligi czekają na sezon 2027/28; po przełomie
+  w stanie, w oprawie (krotka → belka, LED, tablica) i w meczu; bez logo „100” po sezonie stulecia; idempotencja.
+- Poprawki znalezione testem:
+  - `rocznik`: transfer nadaje wolny numer w nowym klubie, gdy dotychczasowy jest zajęty albo zastrzeżony (wcześniej dubel);
+  - `oprawaRozgrywek/tozsamosc`: partner tytularny 2026/27 („PKO BP”, „Betclic”) dopisywany tylko do nazwy generycznej i tylko
+    w sezonie 2026/27 — nazwa ligi zmieniona paczką nie jest już nadpisywana; logo jubileuszowe „100” i motyw „sezon stulecia”
+    tylko w 2026/27 (dalej emblemat ligi). Oprawa TV 1029/1029, parytet 33, 200–204, 215 OK, tsc.
+- KONTROLA: `zrzuty_sesja7/aktualizacja_swiata_przed_po.jpg` — scena MeczGrany3D (harness lokalnie), u góry tablica LED,
+  u dołu bandy: przed „PKO BP EKSTRAKLASA · 2. KOLEJKA”, po przełomie „TEST EKSTRAKLASA · 2. KOLEJKA”. Zawodnik po transferze
+  w kadrze meczu — sprawdzony testem (w tym przebiegu harnessu nie wyszedł w jedenastce, więc bez ujęcia z podpisem).
+- Zmiany, które już zaszły od stanu danych (koordynator 23.12): trenerzy PKO BP Ekstraklasy i Betclic 1. Ligi w grudniu 2026 —
+  sprawdzone raz w oficjalnych serwisach (ekstraklasa.org, 1liga.org; wyszukiwanie ograniczone do tych domen, bez obchodzenia
+  blokad): brak potwierdzonej zmiany po stanie danych gry; ostatnie zmiany (listopad: Wieczysta — J. Zieliński, Korona —
+  R. Kolendowicz; jesień: Miedź — D. Kroczek, Arka — T. Grzegorczyk) są już w `data/trenerzy.ts`. Paczka 1 bez zmian; wpis w lukach.
+
+## Śnieg w IV lidze (zgłoszenie sesji 4): ciemne kropki i linie
+- Rozpoznanie na scenie MeczGrany3D z gałęzi sesja4-mecz (worktree lokalnie, IV liga, 16.01.2027, śnieg): płyta jest według planu
+  pogody ODŚNIEŻONA (plan.murawa.sniegPole = false → uSnieg murawy 0; śnieg tylko wokół: zaspy, otoczenie), biel płyty to szron.
+  Dlatego pas odśnieżony pod liniami sesji 4 (5d0100562, warunek snieg > 0) się nie pokazał — działa, gdy płyta jest pod śniegiem.
+- Ciemne kropki: (1) szron zależał od drobnej faktury darni (tA.b) — część punktów zostawała zielona; teraz równiejszy (podstawa
+  0,6, faktura 0,15, plamy z dużej skali); (2) z bliska źdźbła 3D (zdzbla3d) były zielone na siwej murawie — teraz szron siwieje
+  ku czubkom, pod śniegiem biel (uniformy uSzron/uSnieg murawy).
+- Zaspy (`pogodaSwiatlo/index.ts`): obrócone losowo do 4 m mogły wejść na linię boczną/bramkową — teraz odstęp od linii = najdłuższa
+  półoś + 0,5 m. KONTROLA: `zrzuty_sesja7/snieg_4liga_przed_po.jpg` (wiersz 1: ujęcie TV przed/po, wiersz 2: przy linii przed/po —
+  kropki prawie znikły, wiersz 3: klasa C po).
+
+## #75 w 3D (MeczGrany3D z gałęzi sesja4-mecz, harness lokalnie): czysty stadion UEFA, bandy i LED wg rozgrywek
+- KONTROLA `zrzuty_sesja7/stadion_reklamy_6rozgrywek.jpg` (ujęcie TV i zza bramki; na dole zbliżenia trybuny głównej):
+  LM faza ligowa i LE 1/8 — czysty stadion: bandy LED w barwach rozgrywek, flagi UEFA / RESPECT przy linii, brak nośników klubu
+  i namingu; LK runda play-off (Raków) — naming obiektu i nośniki klubu zostają (zgodnie z regulaminem, niżej); Ekstraklasa —
+  LED ligi i naming „Ciskan Arena” (marka fikcyjna); IV liga — bandy drukowane i banery; klasa C — banery z plandeki/brak.
+- Luka LK zamknięta: Regulamin LK 2026/27 art. 70.01 (prawa komercyjne eliminacji i play-off — kluby) i art. 72.01 (clean
+  stadium w meczach LK) — źródła w `engine/reklamyStadionu/README.md`; logika gry była już zgodna (play-off LK = nośniki klubu).
+  Zmian w kodzie 3D nie było potrzeby — tylko opis zasady i źródło.
+
+## #74 w 3D: mecze reprezentacji (eliminacje MŚ, EURO, towarzyski) — belka, plansze, LED, flagi
+- Belka i plansze (most3d + skórka turnieju kadr): el. MŚ (Polska–Holandia), EURO 2028 (Polska–Hiszpania), towarzyski (Polska–
+  Japonia) — skórka rozgrywek, SPALONY, belka strzału z flagą; LED z napisem rozgrywek i fazy. `zrzuty_sesja7/kadry_3d_oprawa.jpg`.
+- Flagi na masztach (`engine/oprawaStadionu`): wg Regulaminu Ligi Narodów UEFA 2026/27 art. 50.01 — na każdym meczu flagi UEFA,
+  FIFA, rozgrywek, Respect i flagi państwowe obu drużyn (https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27/Article-50-Match-protocol-Online);
+  dotąd brakowało FIFA i flag państw. Flagi państw — prawdziwe (data/reprezentacje-zagraniczne/flagi: SVG z Wikimedia Commons,
+  domena publiczna), wczytywane leniwie do atlasu (`oprawaStadionu3d`). Mecz towarzyski: organizuje związek gospodarza — bez flag
+  UEFA/RESPECT (wcześniej domyślny organizator „UEFA” je wieszał). Hymnów nie dodano (limit 50 utworów).
+- KONTROLA `zrzuty_sesja7/kadry_3d_flagi_przed_po.jpg`: el. MŚ przed (UEFA, RESPECT, rozgrywki) / po (UEFA, FIFA, rozgrywki,
+  RESPECT, Polska, Holandia); towarzyski po (bez flag organizatora); EURO po (… Polska, Hiszpania). Oprawa TV 1029/1029, P3 76/76, tsc.
+- Uwaga (nie mój obszar): EURO 2028 w scenariuszu gra się na stadionie klubu z Polski, a gospodarzami są Wielka Brytania i Irlandia
+  (obiekt meczu kadr wybiera scena).
+
+## #74 hala i plaża w 3D (poziom podstawowy): `MostOprawyFP` w ui/transmisja/most3d.tsx
+- Ten sam most co 11 × 11: belka ligi halowej / plażowej (`BelkaHalowaTV` — wynik, okres, czas czystej gry, faule akumulowane,
+  time-out wg `profilOprawyFP` sesji 3) w barwach `oprawaRozgrywekFP`, zamiast tabelki HUD (`mostOprawyAktywny()`); napisy pod belką:
+  RZUT KARNY (zdarzenie 3D, co najmniej co 20 s) i TIME-OUT · DRUŻYNA (zmiana znacznika w tablicy). Spalonego w futsalu i piłce
+  plażowej nie ma — brak napisu. Realizacja bez plansz (planszaSkladu „brak”) — bez napisów.
+- KONTROLA `zrzuty_sesja7/most3d_hala_plaza.jpg` (MeczGrany3D, źródło próbne hali sesji 4): futsal — belka z faulami 3/5, karny,
+  time-out (znacznik T); plaża — belka tercji bez fauli, karny. Podpięcie w Mecz3DFP — sesja 3 (wiadomość z sygnaturą). tsc czysto.
+
+## Audyt unikalności głosów (23.12)
+- `rozsunGlos`: tożsamość po DNA + roli (wcześniej po kluczu — ta sama osoba pod id i pod „Imię Nazwisko” była rozsuwana względem samej siebie i dostawała inny głos); ziarno rozsuwania z DNA; do 12 prób, po 4 kierunek losowy + rytm/intonacja (przy ścianie zakresu formantu stały kierunek wracał na tę samą kolizję).
+- `Rozmowa.tsx`: zawodnik mówi z DNA (`r.dna`, wiek) i kluczem „Imię Nazwisko” — ten sam głos co w Wywiad3D/szatni. `Konferencja.tsx`: dziennikarz z DNA.
+- `scripts/glosy/unikalnosc10.ts`: 10 sezonów, oba tryby — 5304 / 5667 osób z DNA: 0 identycznych wektorów, 0 rozjazdów jednej osoby pod 2 kluczami, po rozsunGlos 0 par < 1 JND (surowo ~0,01% par < 1 JND, min 0,5 JND). Komentatorzy — obszar sesji 3.
+- Zwiad TTS (poprawione 23.12 noc): głosy w grze to wersje przetrenowane — karty modeli: gosia ← baza hifi_tts_92 (Hi-Fi TTS, CC BY 4.0, uznanie autorstwa), darkman i mc_speech ← baza rdh nl_BE (CC0); nagrania CC0 / domena publiczna. Zarzut „Lessac/Blizzard” z dyskusji rhasspy/piper-voices #94 dotyczy STARYCH wersji (opiekun: „Models are being retrained on a CC0 base”); nasze rewizje (9642c3d…, mc 97f2183…) już tego nie mają — przygotuj_modele.py odrzuca bass (lessac) i mls_6892 (ryan, NC). Alternatywy: RHVoice natan-pol CC0, magda-pol i alicja-pol CC BY 4.0, cezary-pol CC BY-NC-ND (odrzucony), silnik RHVoice GPL-2.0; Coqui pl/mai_female vits — licencja w .models.json „bsd-3-clause” (M-AILABS, nagrania PD); XTTS (CPML) i F5-TTS (NC) odrzucone; Kokoro bez polskiego.
+
+## Spiker przez nagłośnienie obiektu (24.12)
+- Było: filtr „stadion” ze stałym pogłosem 2,2 s i echem 0,21/0,47 s **plus** splot z IR obiektu (pogłos podwójnie, niezależny od stadionu); megafon wysyłany w pogłos trybun; „skromne” = tylko ciszej.
+- Jest: `paSpikera()` (generator.ts) — barwa wg rodzaju (pełne ~120 Hz–9 kHz; tuby na słupach ~400 Hz–4,5 kHz z rezonansem; megafon ~500 Hz–3,2 kHz z przesterem — MODEL typowych przetworników) i opóźnione kopie z dalszych głośników z geometrii obiektu (343 m/s: trybuna naprzeciw 2 × odległość widza, słupy 40…95 m + odległość); pogłos tylko ze splotu z IR obiektu (ten sam most co hala, pkt 42). Megafon: bez echa i bez wysyłki w trybuny. Hala: echo robi IR hali. Plaża / plener: bez trybuny naprzeciw. Bez obiektu (menu, test) — dawny tor.
+- Geometria z dźwięku meczu: `PoglosObiektu` + odległość, pojemność, hala (dzwiekMeczu → stan.ts → silnik `zObiektem`). Worker przebudowany.
+- `scripts/glosy/spiker_obiekty.ts`: 6 obiektów (Ekstraklasa 31 tys. — echo 300 ms; II liga 5 tys. — 200 ms; IV liga, słupy — 190/350 ms; klasa C megafon; hala; plaża) ✓, pasmo < 250 Hz: pełne 35,7%, tuby 10,9%, megafon 7,3% ✓; próbki: `podglad/spiker/*.mp3` (PODGLĄD — nie do gry). Tester głosów OK, tsc czysty.
+
+## Unikalność dialogów: konferencje, rozmowy 1:1, spiker (24.12)
+- Pomiar: `scripts/dialogi/dialogi10.ts` — kariera menedżera botem przez 10 sezonów (konferencje — pytania i odpowiedzi, rozmowa 1:1 z zawodnikiem co tydzień, spiker na meczach domowych, cały rejestr rozmów przez podsłuch `sluchajTekstowRozmow`); miara jak audyt komentarza sesji 3 (zdania ≥ 30 zn.): powtórzenia w sezonie dosłownie, frazy „ozdobne” (bez liczb i nazw własnych — fakty nie są powtórką) i ta sama fraza u ≥ 2 osób; bramka językowa (lowca-bledow/korektor) na wszystkich zdaniach.
+- Zmiana silnika: `Generator` (generatorRozmow/gramatyka) dostaje `osoba` (DNA mówiącego) — lekki idiolekt (upodobanie 0,7–1,3 z DNA) i pamięć własnych fraz osoby (kara wg nadwyżki nad najrzadziej użytym wariantem; bez ucięcia licznika i bez ścisłej rotacji, która synchronizowała zagnieżdżone wybory). Losowań tyle samo — parytet trybów bez zmian. Podpięte: dziennikarz (konferencja), rozmówca i trener (silnik rozmów), narracja sceny po DNA trenera (to gracz widzi scenę).
+- Spiker: repertuar z DNA (własny zwrot + 2–3 z puli stylu) dla dopingu, brawa i pożegnania, rotacja wg numeru meczu domowego w sezonie; okrzyk przy golu zostaje znakiem spikera; nowe warianty wyjścia drużyn, zmian i frekwencji; podpis „Przy mikrofonie był…” w 4 wersjach (jedna na spikera).
+- Dopisane warianty: wstępy stylów dziennikarzy, dopytania, odpowiedzi trenera na dopytania, opisy miejsc (siłownia, gabinet fizjo, boisko treningowe, linia boczna, szatnia), zamknięcia rozmów; poprawka „chwila radości / oddechu” → „chwila oddechu”.
+- Wynik (10 sezonów, % zdań będących powtórką w sezonie; przed → po): pytania dziennikarzy 30,9 → 25,0 (ozdobne 40,1 → 26,4); odpowiedzi trenera na konferencji 27,5 → 25,5; narracja rozmów 47,4 → 30,5; trener w rozmowach 12,9 → 12,5; zawodnik w rozmowach 10,2 → 10,0; spiker ozdobne 91,8 → 85,2 (formuły spikera powtarzają się z natury — jak na prawdziwym stadionie). Bramka językowa: 5252 zdania, 2 uwagi (zamierzone „Hobby hobby, ale…”, „Granie granie, ale…”).
+- Testy: parytet 17 i 18 OK, latka201 test_rozmowy ✓ (0 identycznych pełnych tekstów, determinizm, zapis), tsc czysty.
+
+## Zgodność zapisów 2.1.19 — sekcja parytetu 217 (24.12)
+Zapis z 2.1.19 (menedżer i zawodnik) → wczytanie → 10 dni → przełom sezonu: 0 zmian id i imion osób świata, 0 osieroconych slotów,
+0 przemianowanych osób chronionych, DNA bez powtórzeń ✓. Zapisy wzorcowe: `scripts/parytet-trybow/dane/zapis2119_*.json.gz`.
+**Luka (także na czystej 2.1.19, nie regresja):** życie klubu — przy nowym sezonie slot roli może dać osobę o tym samym DNA i innym
+imieniu (1 przypadek). Próba poprawki (znana osoba zachowuje imię) dała duplikat imion w sekcji 17(2), więc ją wycofano. Do 2.1.21+.

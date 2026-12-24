@@ -5,6 +5,7 @@
 // • policja działa z urzędu (bez opłat) — przy meczach podwyższonego ryzyka pododdziały prewencji,
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
+import { polowaLigi } from "./kalendarz";
 import { karaZaDyskryminacje } from "./generatorDyscypliny/przepisy";
 import { opisProcedury, przebiegProcedury } from "./spiker/bezpieczenstwo";
 import { los, losInt, szansa, wybierz, zl, odm, losInt as losIntG, szansa as szansaG, wybierz as wybierzG } from "./losuj";
@@ -332,7 +333,7 @@ export function opisSankcji(k: Klub): string[] {
  *  Brak zezwolenia = mecz bez publiczności (w grze: kara wojewody / kontrola służby porządkowej). Komunikat na start rundy. */
 export function zezwolenieNaImprezy(s: StanGry, r: number, n: number): string | null {
   const k = s.kluby[s.mojKlub]; if (!k || (k.pojemnosc ?? 0) < 1000) return null; // impreza masowa: stadion od 1000 miejsc
-  const pol = Math.ceil(n / 2); if (r !== 0 && r !== pol) return null;
+  const pol = polowaLigi(s, undefined, n); if (r !== 0 && r !== pol) return null;
   // organ wg rodzaju gminy, w której leży stadion (TERYT/TERC; art. 25 ust. 1 ustawy z 20.03.2009 o bezpieczeństwie imprez masowych:
   // „wójt, burmistrz lub prezydent miasta właściwy ze względu na miejsce przeprowadzenia imprezy masowej”)
   const g = samorzadKlubu(k);

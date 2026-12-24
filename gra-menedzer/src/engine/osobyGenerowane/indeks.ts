@@ -43,7 +43,7 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
     if (k?.trenerNazwisko && !wSztabie.has(`${k.trenerImie} ${k.trenerNazwisko}`)) {
       // trener AI zatrudniony w tym sezonie (nie prawdziwy, nie klub gracza) — przy kolizji nowe imię; DNA i id osoby od nowa (zapewnijDna)
       const nowy = granica === null || (granica !== Infinity && !k.trenerReal && !kluby.has(k.id) && k.trenerOd === s.sezon);
-      out.push({ o: { imie: k.trenerImie, nazwisko: k.trenerNazwisko, dna: k.trenerDna }, id: toz({ dna: k.trenerDna }, `tr:${k.id}`), zmien: nowy && !k.trenerReal, nr: -1, kraj: k.trenerKraj, gdzie: "trener",
+      out.push({ o: { imie: k.trenerImie, nazwisko: k.trenerNazwisko, dna: k.trenerDna, staly: !!k.trenerReal || kluby.has(k.id) } as OsobaDoKontroli, id: toz({ dna: k.trenerDna }, `tr:${k.id}`), zmien: nowy && !k.trenerReal, nr: -1, kraj: k.trenerKraj, gdzie: "trener",
         ustaw: (imie, nazwisko) => { k.trenerImie = imie; k.trenerNazwisko = nazwisko; delete k.trenerDna; delete (k as { trenerId?: string }).trenerId; } });
     }
   }

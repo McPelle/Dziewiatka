@@ -66,7 +66,7 @@ export const GRAM_OSOBISTE: Gramatyka = {
   // ——— sprawy prywatne ———
   gratulacje: ["[Gratulacje!|Wszystkiego najlepszego!|No to wielkie gratulacje!|Brawo, {zdrob}!] [Cała drużyna się cieszy.|To najważniejsze rzeczy w życiu.|Z serca.]"],
   wsparcieOgolne: ["[Jestem z tobą.|Jak czegoś potrzebujesz — mów.|Klub to też rodzina. Pomożemy.] [Nie zostaniesz z tym sam.|Drzwi mam otwarte.]"],
-  stanowczoPryw: ["[Rozumiem, ale w sobotę potrzebuję cię na sto procent.|Sprawy domowe zostaw za bramą stadionu, dobra?|Życie życiem, ale drużyna liczy na ciebie.]"],
+  stanowczoPryw: ["[Rozumiem, ale w sobotę potrzebuję cię na sto procent.|Sprawy domowe zostaw za bramą stadionu, dobra?|Życie życiem, ale drużyna liczy na ciebie.|Wiem, że jest ciężko, ale na boisku musisz być skupiony.|Prywatne sprawy są ważne, ale trening też.|Pomogę, jak mogę, ale od ciebie wymagam pełnego zaangażowania.]"],
   zartPryw: ["[Tylko nie przychodź na trening z pieluchą zamiast ręcznika 😄|Prezent od klubu: koszulka z numerem i twoim nazwiskiem… dla malucha 😄|Teraz to już nie wymigasz się od odpowiedzialności 😄]"],
   dziekujePryw: ["[Dzięki, {zwrot}.|Dziękuję, naprawdę.|To dużo znaczy.] [Nie spodziewałem się.|Lżej mi.|Chłopaki też dużo pomagają.]"],
   chlodPryw: ["[No… jasne.|Wiem.|Rozumiem.] [Postaram się.|Będę gotowy.]"],

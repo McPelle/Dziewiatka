@@ -80,8 +80,8 @@ export function tozsamoscMeczu(s: StanGry, m: MeczO): TozsamoscRozgrywek {
       const logo = kr?.logo ?? logoOprawyReprezentacji(s, r, kr?.edycja);
       return tozsamoscReprezentacji(r, logo);
     }
-    case "baraz": return tozsamoscLigi(r.nazwaLigi ?? "", r.poziom, true, zpnMeczu(s, m));
-    default: return tozsamoscLigi(r.nazwaLigi ?? s.ligi[m.poziom - 1]?.nazwa ?? "", r.poziom, false, zpnMeczu(s, m));
+    case "baraz": return tozsamoscLigi(r.nazwaLigi ?? "", r.poziom, true, zpnMeczu(s, m), s.sezon);
+    default: return tozsamoscLigi(r.nazwaLigi ?? s.ligi[m.poziom - 1]?.nazwa ?? "", r.poziom, false, zpnMeczu(s, m), s.sezon);
   }
 }
 

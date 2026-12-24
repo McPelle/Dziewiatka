@@ -16,6 +16,7 @@ import { odm } from "../losuj";
 import { DEF } from "./role";
 import type { CzlonekSztabu, FormaUmowy, RolaPersonelu, Smaczek } from "./typy";
 import { bezImiennika } from "../osobyGenerowane/bariera";
+import { zajetaWSwiecie } from "../osobyGenerowane/indeks";
 import { smaczkiRozbudowy } from "./smaczki";
 
 const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -171,6 +172,8 @@ export function nowyCzlonek(s: StanGry, ctx: KontekstKlubu, rola: RolaPersonelu,
   const wiek = los.int(d.wiek[0], d.wiek[1]);
   const plec: "M" | "K" = los.szansa(d.kobiety) ? "K" : "M";
   let os = nowaOsoba(los, `sztab:${klucz}`, { rokUr: s.sezon - wiek, plec, woj: ctx.woj, miasto: ctx.miasto });
+  // sesja 7 (decyzja 23.12 wieczór): przy zatrudnieniu (narodziny osoby w grze) imię i nazwisko jedyne w świecie gry
+  for (let p = 0; p < 16 && zajetaWSwiecie(s, os.imie, os.nazwisko); p++) os = nowaOsoba(new Los("sztab-wolne", klucz, p), `sztab:${klucz}#w${p}`, { rokUr: s.sezon - wiek, plec, woj: ctx.woj, miasto: ctx.miasto });
   let kraj: string | undefined, polski: number | undefined;
   const obcy = [0.16, 0.12, 0.07, 0.04, 0.02, 0.01, 0.01, 0, 0][cl(ctx.poziom - 1, 0, 8)] * (["kondycja", "analityk", "asystent", "asystent2", "bramkarzy", "skaut", "szefSkautingu"].includes(rola) ? 1.6 : 0.3);
   if (los.szansa(obcy)) {
