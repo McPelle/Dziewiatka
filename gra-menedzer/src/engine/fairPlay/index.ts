@@ -14,6 +14,7 @@
 // Gdy któryś ZPN wprowadzi kryterium — dopisz nazwę ligi (fragment) do FAIR_PLAY_KRYTERIUM_ZPN.
 import type { Liga, StanGry, Wynik } from "../types";
 import { rozkodujZdarzenia } from "../zdarzeniaKompakt";
+import { podpisWynikow } from "../podpisKlubow";
 
 export interface WierszFairPlay { klubId: string; m: number; zolte: number; zoltoCzerwone: number; czerwone: number; pkt: number; naMecz: number }
 
@@ -47,10 +48,10 @@ export function kartkiMeczu(w: Wynik): Record<string, { z: number; zc: number; c
   return out;
 }
 
-const cache = new WeakMap<Wynik[][], { n: number; t: Map<string, WierszFairPlay> }>();
+const cache = new WeakMap<Wynik[][], { n: string; t: Map<string, WierszFairPlay> }>(); // n: podpis wyników (sesja 2: walkower zmienia zapisany wynik)
 /** Klasyfikacja fair play ligi (posortowana: mniej punktów karnych wyżej; przy równych — mniej na mecz, więcej meczów). */
 export function klasyfikacjaFairPlay(s: StanGry, liga: Liga): WierszFairPlay[] {
-  const n = liga.wyniki.reduce((a, k) => a + (k?.length ?? 0), 0);
+  const n = podpisWynikow(liga.wyniki);
   let c = cache.get(liga.wyniki);
   if (!c || c.n !== n) {
     const t = new Map<string, WierszFairPlay>();
