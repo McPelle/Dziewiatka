@@ -1210,7 +1210,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
       zdarzenia.push({ min: u.min, klubId: zesp.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${u.opis} — ok. ${dni} dni`, ...czasZ(u) });
     }
     for (const x of m.zmianyLog.filter((x) => x.klubId === zesp.klubId))
-      zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana", ...czasZ(x) });
+      zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, za: x.schodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana", ...czasZ(x) }); // za: kto schodzi (protokół meczu P47 liczy zmienników tylko ze zmian z „za”)
     if (zesp.klubId === s.mojKlub) { const kl = s.kluby[zesp.klubId]; kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; const kz = kluczZnajomosci(s, zesp.formacja); kl.znajomoscFormacji[kz] = (kl.znajomoscFormacji[kz] ?? 0) + 1; } // 2.1.19: ten sam klucz co mecz symulowany (własne formacje)
   }
   karaMoja += karaZaKartkiDruzyny(s, zdarzenia, m.dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, m.gosc.klubId);

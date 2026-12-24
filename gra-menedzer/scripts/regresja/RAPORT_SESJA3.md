@@ -1071,3 +1071,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Wyniki lig futsalu się zmieniają (remisy, czerwone) — losowania bez zmian.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Mecz z modelu na żywo: zdarzenie zmiany z zawodnikiem schodzącym (protokół meczu) (2.1.20, KONTROLA 140)
+- **Zrobione:** meczZeScenariusza: `za: x.schodzi` w zdarzeniu zmiany (wcześniej brak — protokół P47 gubił zmienników: na wariancie B 2.1.19 sekcja 240 „bramki w protokole = wynik” 2/4). Diagnoza wariantu B dla sesji 6: 18/74/139 — zapasowe ziarnoPogody (S6), 249 — ziarno meczu gracza w tle (85415e6e1) przy logice asystenta zależnej od trybu.
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Brak — dodatkowe pole zdarzenia (opcjonalne w typie).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
