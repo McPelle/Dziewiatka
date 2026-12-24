@@ -51,6 +51,11 @@ export function krokOperatora(st: StanOperatora, dt: number, bx: number, bz: num
   const dx = cx - st.x, mz = Math.min(1, Math.abs(dx) / 2.2);
   const stoi = 1 - Math.min(1, Math.max(0, (Math.abs(st.vx) - 0.6) / 1.4)); // kadr stoi → strefa martwa działa (płynne przejście, bez progu)
   cx = st.x + dx * (1 - stoi * (0.4 - 0.4 * mz * mz));
+  // Drobne dotknięcia na boki nie powinny zmieniać kadru. Gdy piłka
+  // odjeżdża o metr w osi celu lub operator już ją śledzi, wraca pełna reakcja.
+  const dz = cz - st.z;
+  const podazaj = Math.min(1, Math.max(Math.abs(dz) / 1.0, Math.abs(st.vz) / 1.2));
+  cz = st.z + dz * (0.38 + 0.62 * podazaj * podazaj);
   [st.x, st.vx] = tlumienie(st.x, st.vx, cx, 0.45, dt, 28);
   [st.z, st.vz] = tlumienie(st.z, st.vz, cz, 0.7, dt, 12);
   [st.fov, st.vf] = tlumienie(st.fov, st.vf, fovBazowy(bx, Math.hypot(st.bvx, st.bvz), o), 0.9, dt, 12);
