@@ -102,7 +102,7 @@ import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { zapiszWidzow, stanStatystyk } from "./statystykiLigowe/rejestr";
 import { zapewnijKibiceRelacji } from "./kibiceRelacje/stan"; // sesja 2: koniec przełomu — nowy sezon relacji kibiców od razu (jak przy wczytaniu)
-import { FORMACJE_SLOTY, autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpozaUE, zagrajMecz, blokadaOdejsciaPolaka, brakujePolakow, premiaPolakaAI } from "./mecz";
+import { FORMACJE_SLOTY, autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna taktyka przed kolejką
 import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
@@ -152,7 +152,7 @@ import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, o
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
-import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, widzowiePoziomu, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu, naPolaka, type EtapSwiata } from "./swiat";
+import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, widzowiePoziomu, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu, type EtapSwiata } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -3653,7 +3653,6 @@ function exodusPoSpadku(s: StanGry, k: Klub) {
   for (const id of [...k.zawodnicy]) {
     const z = s.zawodnicy[id];
     if (!z || z.macierzysty || zZagr.has(id) || z.umiej <= hi || !szansa(KALIBRACJA.exodusPoSpadku)) continue;
-    if (blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3: w zespole zostaje co najmniej 8 Polaków (VIII/124 § 35 ust. 8)
     k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
     z.klubId = null; if (!s.wolni.includes(id)) s.wolni.push(id);
@@ -3667,7 +3666,6 @@ function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik
   const o = glebokoscNaboru(s, k.poziom, zSzczebla(KALIBRACJA.naborAIOszczebel, k.poziom)), oc = Math.floor(o); // rownowaga/szczeble: korekta dryfu szczebla
   const pr = k.poziom + oc + (Math.random() < o - oc ? 1 : 0);
   const z = nowyZawodnik(s, pr, poz);
-  if (brakujePolakow(s, k.id)) naPolaka(s, z); // B3: klub poniżej 8 Polaków bierze Polaka (jak dopelnijPolakow)
   { const d = przesuniecieRekruta(pr); if (d < 0) { rozwinAtrybuty(z, d); z.potencjal = Math.max(z.umiej, z.potencjal + d); } } // dół piramidy: „głębiej” niż klasa C = słabszy rekrut
   z.klubId = k.id;
   z.pensja = pensjaDla(z.umiej, k.poziom, s); z.kontraktTyp = kontraktTyp(k.poziom);
@@ -3684,7 +3682,6 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !zZagr.has(z.id)).sort((a, b) => a.umiej - b.umiej);
   const usun = zs.slice(0, Math.max(0, k.zawodnicy.length - docel) + 3);
   for (const z of usun) {
-    if (blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3: Polak zostaje, gdy w zespole byłoby < 8 Polaków (VIII/124 § 35 ust. 8)
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
     z.klubId = null; z.klauzula = undefined; // koniec umowy = koniec klauzuli odstępnego
@@ -3754,14 +3751,13 @@ export function rynekAI(s: StanGry, skala = 1) {
     if (!seller) continue;
     const prog = zakresUmiej(buyer.poziom)[0] - 4;
     const potrz = potrzebyKlubu(s, buyer.id, FORMACJE_SLOTY[formacjaAI(buyer.id, s)] ?? FORMACJE_SLOTY["4-4-2"]); // P41 (aiKlubu/potrzeby)
-    const ppK = premiaPolakaAI(s, buyer.id);
     // Realizm (engine/rynekRealia.ts): kandydaci pasujący do szczebla kupca; młodzi z wyższych lig — tylko wypożyczenie,
     // zawodnik w sile wieku nie schodzi o kilka lig (chyba że bogaty klub), weterani — jak najbardziej.
     const kandydaci = seller.zawodnicy.map((id) => s.zawodnicy[id])
-      .filter((z) => z && z.id !== postac && !z.macierzysty && !juniorSet.has(z.id) && !(z.realny && klubGenerowany(buyer)) /* prawdziwi tylko w ligach z danych (E–II liga) — osobyGenerowane */ && z.umiej >= prog && !z.przyszlyKlub && !pozyskanyWTymSezonie(s, z) /* #78: bez odsprzedaży w tym samym sezonie */ && !maPrawoGracza(s, z.id) && !chronionyBramkarzAI(s, seller, z) /* B5: dwóch bramkarzy zostaje */ && !blokadaOdejsciaPolaka(s, seller.id, z) /* B3: sprzedający zostaje z 8 Polakami */) // prawo pierwokupu/odkupu gracza — tylko przez licytację
-      .sort((a, b) => wartoscDlaKupca(b, potrz) + ppK(b) - wartoscDlaKupca(a, potrz) - ppK(a) || b.umiej - a.umiej); // B3 (MODEL): kupiec z < 8 (+ zapas) Polakami woli Polaka // P41: brakująca rola w formacji trenera, nie tylko „najlepszy dostępny”
+      .filter((z) => z && z.id !== postac && !z.macierzysty && !juniorSet.has(z.id) && !(z.realny && klubGenerowany(buyer)) /* prawdziwi tylko w ligach z danych (E–II liga) — osobyGenerowane */ && z.umiej >= prog && !z.przyszlyKlub && !pozyskanyWTymSezonie(s, z) /* #78: bez odsprzedaży w tym samym sezonie */ && !maPrawoGracza(s, z.id) && !chronionyBramkarzAI(s, seller, z) /* B5: dwóch bramkarzy zostaje */) // prawo pierwokupu/odkupu gracza — tylko przez licytację
+      .sort((a, b) => wartoscDlaKupca(b, potrz) - wartoscDlaKupca(a, potrz) || b.umiej - a.umiej); // P41: brakująca rola w formacji trenera, nie tylko „najlepszy dostępny”
     let kand: Zawodnik | undefined; let forma: "kupno" | "wypozyczenie" | null = null;
-    for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma && blokadaZgloszenia(s, buyer.id, z)) forma = null; /* kadryLimity: lista A Ekstraklasy; B3: miejsce dla 8 Polaków — każdy szczebel (MIN_POLAKOW) */ if (forma) { kand = z; break; } }
+    for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma && buyer.poziom <= 1 && blokadaZgloszenia(s, buyer.id, z)) forma = null; /* kadryLimity: lista A Ekstraklasy */ if (forma) { kand = z; break; } }
     if (!kand || !forma) continue;
     if (forma === "wypozyczenie") { wypozyczenieAI(s, kand, seller, buyer); continue; }
     // generatorRynku: kwota wg kalibracji i długości kontraktu (efekt Bosmana), klauzule (sell-on, raty, bonusy, odstępne),
@@ -3803,8 +3799,7 @@ function wypozyczeniDoKlubu(s: StanGry): Map<string, number> {
   return c.m;
 }
 function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
-  if (!wolnoWypozyczycAI(s, z, seller, buyer) || !wolnoRejestrowac(s, buyer.id, z)) return;
-  if (blokadaOdejsciaPolaka(s, seller.id, z) || blokadaZgloszenia(s, buyer.id, z)) return; // B3: wypożyczający zostaje z 8 Polakami; biorący — miejsce dla 8 Polaków (VIII/124 § 35 ust. 8) // 2.1.19: zakaz rejestracji (nadzorFinansowy) // rynekTransferowy: limity wypożyczeń FIFA/PZPN także dla klubów AI
+  if (!wolnoWypozyczycAI(s, z, seller, buyer) || !wolnoRejestrowac(s, buyer.id, z)) return; // 2.1.19: zakaz rejestracji (nadzorFinansowy) // rynekTransferowy: limity wypożyczeń FIFA/PZPN także dla klubów AI
   // sesja 6 (2.1.20): klub AI III ligi przyjmuje w sezonie najwyżej LIMIT_WYP_AI_3LIGA zawodników z wypożyczenia — bez limitu
   // w 10-sezonowej grze rosło to do 8–11 na klub (rynekDziesiec). MODEL (przepis PZPN dopuszcza 8 krajowych — rynekTransferowy).
   if (buyer.id !== s.mojKlub && buyer.poziom === 4 && (wypozyczeniDoKlubu(s).get(buyer.id) ?? 0) >= LIMIT_WYP_AI_3LIGA) return;
@@ -3836,7 +3831,7 @@ function powrotyWeteranow(s: StanGry, kluby: Klub[]) {
   for (const z of Object.values(s.zawodnicy)) {
     if (z.wiek < 33 || !z.wychowanek || !z.klubId || z.klubId === s.mojKlub || z.macierzysty || !szansa(0.15)) continue;
     const obecny = s.kluby[z.klubId]; const dom = kluby.find((k) => k.nazwa === z.wychowanek);
-    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1 || !wolnoRejestrowac(s, dom.id, z) || chronionyBramkarzAI(s, obecny, z) || blokadaOdejsciaPolaka(s, obecny.id, z)) continue; // B3: 8 Polaków; B5: ostatni bramkarze zostają
+    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1 || !wolnoRejestrowac(s, dom.id, z) || chronionyBramkarzAI(s, obecny, z)) continue; // B5: ostatni bramkarze zostają
     obecny.zawodnicy = obecny.zawodnicy.filter((x) => x !== z.id);
     z.klubId = dom.id; dom.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, dom.poziom, s);
     z.kontraktTyp = kontraktTyp(dom.poziom); z.kontraktDo = koniecUmowy(s, 1, z.wiek); premieUmowyAI(s, z, dom); // 2.1.25
@@ -4668,7 +4663,6 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   if (!z.klubId || z.klubId === moj.id) return "Nie możesz wypożyczyć tego zawodnika.";
   if (z.macierzysty) return `${z.nazwisko} jest już na wypożyczeniu.`;
   const parent = s.kluby[z.klubId];
-  { const bp = blokadaOdejsciaPolaka(s, parent.id, z); if (bp) return `${parent.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}`; } // B3: klub AI zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
   { const l = limitWypozyczen(s, moj.id, parent.id, z, "do"); if (l) return l; }
   if (parent.zawodnicy.length <= 16) return `${parent.nazwa} nie wypożyczy — ma za małą kadrę.`;
   if (moj.poziom + 1 < parent.poziom) return `${imieINazwisko(z)} gra za wysoko, żeby zejść do Was na wypożyczenie.`;
@@ -4718,7 +4712,6 @@ export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, p
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
   if (moj.zawodnicy.length <= 15) return "Za mała kadra, żeby wypożyczać (min 15).";
   { const zr = zakazRejestracji(s, cel.id, z); if (zr) return `${cel.nazwa}: ${zr}`; } // 2.1.19
-  { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
   { const l = limitWypozyczen(s, moj.id, cel.id, z, "z"); if (l) return l; }
   // Dopłata: gdy wypożyczasz do niższej (biedniejszej) ligi, pokrywasz część pensji.
   const proc = procKlubu != null ? Math.max(0, Math.min(1, 1 - procKlubu / 100)) : doplataProc(moj.poziom, cel.poziom);
@@ -4887,7 +4880,6 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   const raty = Math.max(1, Math.min(4, o.ratySezony ?? 1));
 
   if (z.macierzysty) return { ok: false, etap: "klub", powod: `${imieINazwisko(z)} jest tylko wypożyczony — negocjuj z klubem macierzystym po powrocie.` };
-  if (z.klubId && z.klubId !== moj.id) { const st = s.kluby[z.klubId]; const bp = st && blokadaOdejsciaPolaka(s, st.id, z); if (bp) return { ok: false, etap: "klub", powod: `${st.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}` }; } // B3: klub zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
   // ——— Etap 1: klub sprzedający (tylko gdy zawodnik ma klub i nie jest amatorem; pominięty, gdy kwota już uzgodniona) ———
   if (z.klubId && z.kontraktTyp !== "amator" && !opc.uzgodnione) {
     const stary = s.kluby[z.klubId];
@@ -5042,7 +5034,6 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
   if (z.klubId) {
     const stary = s.kluby[z.klubId];
     if (stary.zawodnicy.length <= 16) return `${stary.nazwa} nie sprzeda — ma za małą kadrę.`;
-    { const bp = blokadaOdejsciaPolaka(s, stary.id, z); if (bp) return `${stary.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}`; } // B3: klub AI zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
     // Klub broni ważnego gracza z długim kontraktem, chyba że oferta sowita.
     const wazny = z.umiej >= silaKlubu(s, stary.id) - 2 && latDoKonca(s, z) >= 2;
     if (wazny && !szansa(0.25)) return `${stary.nazwa} nie chce sprzedać ${z.nazwisko} — to ważny zawodnik.`;
@@ -5137,7 +5128,6 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   if (!z || z.klubId !== moj.id || !moj.zawodnicy.includes(z.id)) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — zawodnik nie jest już w Twoim klubie."; }
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — nie możesz go sprzedać.`;
-  { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
   const ulubiony = ulubieniecTrybun(s, z, moj.id); // wychowanek-ulubieniec → sprzedaż rozgniewa trybuny
   const kupiec = s.kluby[o.klubId];
   if (!kupiec) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — klub kupujący nie istnieje (oferty zagraniczne obsługuje rynek)."; }
@@ -5184,7 +5174,6 @@ export function zwolnijZawodnika(s: StanGry, zawodnikId: string): string | null 
   if (moj.zawodnicy.length <= 14) return "Za mała kadra (min 14).";
   const z = s.zawodnicy[zawodnikId];
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — wraca do klubu macierzystego po sezonie.`;
-  { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
   if (s.kapitan === zawodnikId) s.kapitan = null;
   // Odprawa = pozostała część kontraktu (realnie trzeba wypłacić resztę umowy); amator bez odprawy.
   const odprawa = z.kontraktTyp === "amator" ? 0 : z.pensja * (4 + latDoKonca(s, z) * 6);

@@ -9,7 +9,6 @@
 //   zagranica.ts  — wyjazdy za granicę, cudzoziemcy, emigracja zarobkowa amatorów i powroty
 //   okna.ts       — okna transferowe wg daty kalendarza dla każdego szczebla
 //   stan.ts       — stan w zapisie, budżet wiadomości (bez spamu), migracja starych zapisów
-import { blokadaOdejsciaPolaka } from "../mecz"; // B3
 import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
@@ -188,7 +187,6 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     if (!z || z.klubId !== moj.id) { s.oferty.splice(idx, 1); return "Oferta nieaktualna."; }
     if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
     if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
-    { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
     wyplacOdsprzedaz(s, z, o.kwota, moj.id);
     moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
