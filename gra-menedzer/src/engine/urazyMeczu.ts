@@ -9,7 +9,8 @@ import { KALIBRACJA } from "./kalibracja";
 import { modKontuzja } from "./sztab";
 import { mnoznikUrazowSztabuAI } from "./rownowaga";
 import { hakMurawyMeczu } from "./murawa/hak";
-import { ryzykoNawrotu, mnoznikUrazuWarunkow } from "./urazy";
+import { ryzykoNawrotu, mnoznikUrazuWarunkow, losujUraz } from "./urazy";
+import { szansa, losInt } from "./losuj";
 import { ryzykoUrazuBudowy } from "./budowaGra";
 import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw";
 import { detale, IDX } from "./umiejetnosci";
@@ -27,9 +28,17 @@ export function mnoznikUrazowMeczu(s: StanGry, domId: string, goscId: string, po
   return murH.urazy * szczebel * mnoznikUrazuWarunkow(pogoda, boisko);
 }
 
+// 2.1.20 (sesja 4): rozkład długości przerw wg badań — udział urazów drobnych (1–3 dni) i ciężkich wg szczebla. Przegląd
+// systematyczny (J Clin Med 2023;12(19):6293, „Epidemiology of Injuries in Men's Professional and Amateur Football”, cz. II):
+// zawodowcy 1–3 dni 27,9%, 4–7 24,5%, 8–28 33,6%, >28 13,3%; amatorzy 10,2% / 25,2% / 41,4% / 22,9%. Dotąd w grze 1–3 dni
+// 1–4%, >28 dni 30–35%. Drobne urazy dochodzą do puli (szansa na mecz rośnie o ich udział), ciężkie rzadsze — dni absencji
+// na mecz bez wzrostu. Częstość ok. 14–15 / 1000 h meczu (norma 27,5 — UEFA ECIS; pełna norma podwoiłaby urazy z absencją).
+export const UDZIAL_LEKKICH = (poziom: number) => (poziom <= 3 ? 0.28 : 0.1);
+const CIEZKI_BAZA = (poziom: number) => (poziom <= 3 ? 0.06 : 0.1);
+
 /** Szansa urazu drużyny w meczu (symulacja: jedno losowanie; na żywo: rozłożona na minuty). */
 export function szansaUrazuDruzyny(s: StanGry, klubId: string, mnMeczu: number): number {
-  return KALIBRACJA.urazy.meczBaza * mnMeczu * (klubId === s.mojKlub ? modKontuzja(s) : mnoznikUrazowSztabuAI(s, klubId));
+  return KALIBRACJA.urazy.meczBaza * mnMeczu * (klubId === s.mojKlub ? modKontuzja(s) : mnoznikUrazowSztabuAI(s, klubId)) / (1 - UDZIAL_LEKKICH(s.kluby[klubId]?.poziom ?? 9));
 }
 
 /** Zderzenie głowami na żywo (lista2Reszta/naZywo.ts: urazyGlowy) — szansa na minutę i odsetek kończący się wstrząśnieniem
@@ -50,5 +59,15 @@ export function wagaPoszkodowanego(s: StanGry, p: Zawodnik, domId: string): numb
     * ryzykoNawrotu(s, p) * (1.15 - detale(p)[IDX.spraw] / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, domId);
 }
 
-/** Szansa, że uraz jest ciężki (podatni częściej). */
-export const szansaCiezkiegoUrazu = (p: Zawodnik) => 0.15 * Math.min(1.6, p.podatnosc ?? 1);
+/** Szansa, że uraz jest ciężki (podatni częściej); zawodowcy (szczeble 1–3) rzadziej — 2.1.20. */
+export const szansaCiezkiegoUrazu = (p: Zawodnik, poziom = 9) => CIEZKI_BAZA(poziom) * Math.min(1.6, p.podatnosc ?? 1);
+
+/** 2.1.20: uraz meczowy — jedna funkcja dla meczu symulowanego i na żywo: drobny uraz 1–3 dni (udział wg szczebla) albo
+ *  uraz z puli (losujUraz) z ciężkością wg szczebla. */
+export function urazMeczowy(s: StanGry, z: Zawodnik, klubId: string, murawa?: "podgrzewana" | "naturalna" | "sztuczna"): { typ: string; dni: number; ciezki: boolean } {
+  const poziom = s.kluby[klubId]?.poziom ?? 9;
+  // losowanie silnika (losuj.ts: rnd) — w meczu na żywo strumień meczu z ziarnem (zLosem), nie Math.random
+  if (szansa(UDZIAL_LEKKICH(poziom))) return { typ: szansa(0.5) ? "stłuczenie" : "przeciążenie mięśnia", dni: losInt(1, 3), ciezki: false };
+  const ciezki = szansa(szansaCiezkiegoUrazu(z, poziom));
+  return { ...losujUraz(s, z, { ciezki, murawa }), ciezki };
+}

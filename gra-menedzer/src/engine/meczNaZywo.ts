@@ -50,7 +50,7 @@ import { kartkiLive, kolejkaSerii, kontrTaktykaLive, krotkiRoznyLive, mnoznikiLi
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
-import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
+import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, urazMeczowy } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
@@ -866,14 +866,15 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     // 2.1.22 (sesja 2): jedna ścieżka urazów z zagrajMecz (urazyMeczu.ts) — ta sama szansa na mecz (meczBaza × aura × boisko ×
     // szczebel × sztab medyczny) rozłożona na 90 minut, ten sam wybór poszkodowanego i ta sama szansa ciężkiego urazu
     if (z.naBoisku.length && minutaRegulaminowa(m.polowa, m.min) && szansa(szansaUrazuNaMinute(szansaUrazuDruzyny(s, z.klubId, mnoznikUrazowMeczu(s, m.dom.klubId, m.gosc.klubId, m.realizm?.pogoda?.gole ?? 1, m.realizm?.pogoda?.kontuzje ?? 1))))) {
-      const id = wybierzZ(s, z.naBoisku, (p) => wagaPoszkodowanego(s, p, m.dom.klubId))!.id, ciezka = szansa(szansaCiezkiegoUrazu(s.zawodnicy[id]));
-      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka, murawa: s.kluby[m.dom.klubId]?.murawa }); // 2.1.21: murawa gospodarza jak w zagrajMecz
+      const id = wybierzZ(s, z.naBoisku, (p) => wagaPoszkodowanego(s, p, m.dom.klubId))!.id;
+      const ur = urazMeczowy(s, s.zawodnicy[id], z.klubId, s.kluby[m.dom.klubId]?.murawa); // 2.1.20: jedna funkcja z zagrajMecz (drobne 1–3 dni, ciężkość wg szczebla; murawa gospodarza)
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis, ...czasMinuty(m.polowa, m.min) });
-      m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });
+      const gra = ur.dni <= 3; // 2.1.20: drobny uraz (1–3 dni) — dogrywa mecz po opatrzeniu (jak w zagrajMecz), pauza po meczu
+      m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${gra ? " Po opatrzeniu wraca do gry." : moje ? " Trzeba zrobić zmianę!" : ""}` });
       rzutPoUrazieLive(s, m, z, id, minZap, minTxt); // P1 (Przepis 8.2): uraz bez przewinienia → rzut sędziowski
       dolicz(m, DOLICZ.uraz);
-      if (!zmieniaGracz(s, m, z.klubId)) (m.zmianyAIPo ??= []).push({ sd: j ? "gosc" : "dom", id, min: m.min + 1 }); // zmiana po opatrzeniu (minutę później)
+      if (gra) { /* gra dalej */ } else if (!zmieniaGracz(s, m, z.klubId)) (m.zmianyAIPo ??= []).push({ sd: j ? "gosc" : "dom", id, min: m.min + 1 }); // zmiana po opatrzeniu (minutę później)
       else { const zz = s.zawodnicy[id]; if (zz) zz.kondycja = Math.min(zz.kondycja, 35); m.wazne = { typ: "uraz", strona: j ? "gosc" : "dom", id, tekst: `${nz(s, id)} kontuzjowany — zrób zmianę` }; }
     }
   }
@@ -1407,7 +1408,7 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
   const r = m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd;
   for (const id of z.naBoisku) {
     const p = s.zawodnicy[id]; if (!p) continue;
-    if (m.urazy.some((u) => u.id === id)) out.push(`🚑 ${nz(s, id)} gra z urazem — zmień go.`);
+    if (m.urazy.some((u) => u.id === id && (u.dni ?? 99) > 3)) out.push(`🚑 ${nz(s, id)} gra z urazem — zmień go.`);
     else if (p.kondycja < 55) out.push(`🔋 ${nz(s, id)} opada z sił (${Math.round(p.kondycja)}%).`);
     if (z.zolte.includes(id) && m.min > 30) out.push(`🟨 ${nz(s, id)} „jedzie na kartce” — uważaj na drugą żółtą.`);
   }
