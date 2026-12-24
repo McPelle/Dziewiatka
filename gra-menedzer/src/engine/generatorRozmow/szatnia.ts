@@ -9,6 +9,7 @@
 // Części są gramatyką generatora (gramatyka.ts: alternatywy, symbole, sloty, zgodność płci mówiącego i adresata),
 // odmiana nazwisk i klubów z engine/odmiana i generatorRozmow/odmiana. Ziarno = zapis gry (klub, zawodnik, dzień, temat),
 // a pełny tekst przechodzi przez strażnika unikalności (unikat.ts) — kolizja = deterministyczny nowy wariant.
+import { dnaTreneraKlubu } from "../generatorAkcji/trenerAI";
 import type { StanGry, Zawodnik } from "../types";
 import { Generator, PamiecFraz, popraw, type Gramatyka, type WartoscSlotu } from "./gramatyka";
 import { losZ, wez, type Los } from "./los";
@@ -131,7 +132,7 @@ const STYL_KLASA: Record<string, string> = {
   "elastyczny, dogaduje się z każdym": "elast", "pracoholik — pierwszy na obiekcie, ostatni wychodzi": "prac",
 };
 export function profilTrenera(s: StanGry): { temp: string; styl: string; opis: string } {
-  const o = osobaTrenera(s); const ch = charakterOsoby(o);
+  const o = osobaTrenera(s); const ch = charakterOsoby({ ...o, dna: dnaTreneraKlubu(s, s.mojKlub) });
   return { temp: TEMP_KLASA[ch.temperament] ?? "spok", styl: STYL_KLASA[ch.styl] ?? "prak", opis: `${ch.temperament}, ${ch.styl}` };
 }
 

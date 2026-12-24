@@ -15,6 +15,7 @@ export interface Uczestnik {
   kraj: string;         // kod UEFA federacji
   sila: number;         // siła w sezonie (skala gry)
   wsp: number;          // współczynnik klubowy (5 sezonów / 20% federacji) — rozstawienia
+  tb?: number[];        // Annex D.8 — kryteria przy równym współczynniku (sezony od najnowszego, współczynnik federacji)
   idGry?: string;       // id w s.kluby (polskie kluby i goście przy meczach gracza)
   opis: string;         // „mistrz kraju”, „3. miejsce”, „zdobywca pucharu”, „obrońca tytułu”…
   mistrz?: boolean;
@@ -93,6 +94,7 @@ export interface SezonUefa {
   wyslano?: number;                    // ile wpisów dziennika przekazano do wiadomości gry
   pozno?: boolean;                     // sezon utworzony po starcie eliminacji (stary zapis) — klub gracza grany przez model, bez premii
   kadraGracza?: import("./kadra").KadraUefa; // zgłoszenie UEFA (lista A/B) klubu gracza
+  kadryPL?: Record<string, import("./kadra").KadraUefa>; // 2.1.20 P105: zgłoszenia polskich klubów AI (id klubu → listy A/B)
   kartki?: { zolte: Record<string, number>; pauza: Record<string, number>; z?: string[] }; // osobna ewidencja kartek UEFA (zawodnicy gracza); z — wykonane zerowania
   goscie?: Record<string, string>;     // klucz klubu zagranicznego → id klubu-gościa w s.kluby (rywale klubu gracza)
   przelozeniaOgl?: string[];           // przełożenia ogłoszone w wiadomościach
@@ -106,6 +108,7 @@ export interface HistoriaUefa {
   kraje: Record<string, Record<number, number>>;   // kod → rok → współczynnik sezonowy
   kluby: Record<string, Record<number, number>>;   // klucz klubu → rok → punkty
   zwyciezcy: Record<number, { LM?: string; LE?: string; LK?: string }>;
+  nazwy?: Record<string, string>;                  // 2.1.20: klucz klubu → nazwa (ranking KMŚ)
   polska: Record<number, { miejsce: number; wsp: number; druzyny: { nazwa: string; r: Rozg; e: Etap; doszedl: string }[] }>;
   finaly?: Record<number, Partial<Record<Rozg, { zw: string; fin: string; wynik: string; miejsce: string }>>>; // finały (nazwy) — archiwum
 }

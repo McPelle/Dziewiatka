@@ -2,7 +2,6 @@
 // tablica taktyczna, półka z pucharami (liczba wg tytułów i awansów), szalik w barwach klubu, kalendarz, kubek kawy,
 // okno z widokiem na stadion — za oknem pora dnia według zegara w telefonie. Kamera powoli „oddycha”.
 import { useEffect, useRef, useState } from "react";
-import { lekkaGrafika } from "../leniwe/grafika";
 import { View } from "react-native";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
@@ -27,7 +26,7 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
-    return startujScene(el, { nazwa: "biuro", kadr: klKadru, antialias: true, tylkoWebGL: lekkaGrafika() }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    return startujScene(el, { nazwa: "biuro", kadr: klKadru, antialias: true, tylkoWebGL: true /* ShaderMaterial w scenie — WebGPU nie rysuje (zgłoszenie S5); WebGL bez zmiany kosztu */ }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
     const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 300;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());

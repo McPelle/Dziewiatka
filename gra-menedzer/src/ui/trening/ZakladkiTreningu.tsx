@@ -1,4 +1,5 @@
 // Centrum treningowe — rozbudowa: plan tygodnia (jednostki dni, szablony, auto-plan, mezocykl, prewencja, psycholog,
+import { potencjalWidoczny, tekstPotencjalu } from "../../engine/potencjalWidoczny"; // P62
 // otwarty trening), monitoring obciążeń (ACWR, wellness, sen, wykresy), raporty asystenta, indywidualizacja (plany na
 // umiejętność, mentorzy) i podgląd zawodnika, metodyka szkolenia młodzieży PZPN.
 import { ovrTxt } from "../format";
@@ -285,7 +286,7 @@ export function PanelIndywidualny({ s, otworz, odswiez }: { s: StanGry; otworz: 
   const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const plany = kadra.filter((z) => stT?.indyw[z.id]);
   const pary = Object.entries(stT?.mentor ?? {}).map(([m, w]) => [s.zawodnicy[m], s.zawodnicy[w]] as const).filter(([a, b]) => a && b);
-  const mlodzi = kadra.filter((z) => z.wiek <= 23).sort((a, b) => (b.potencjal - b.umiej) - (a.potencjal - a.umiej));
+  const mlodzi = kadra.filter((z) => z.wiek <= 23).sort((a, b) => ((potencjalWidoczny(s, b)?.srodek ?? b.umiej) - b.umiej) - ((potencjalWidoczny(s, a)?.srodek ?? a.umiej) - a.umiej));
   return (
     <View>
       <Sekcja tytul={`Plany indywidualne (${ilePlanow(s)}/${limitPlanow(s)})`} ikona="🎯">
@@ -369,7 +370,7 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
               <TwarzZawodnika s={s} z={z} rozmiar={52} />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
-                <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR {ovrTxt(z.umiej)} / pot. {ovrTxt(z.potencjal)}{e ? ` · ${e.kat.toLowerCase()}` : ""}</Text>
+                <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR {ovrTxt(z.umiej)} / pot. {tekstPotencjalu(s, z)}{e ? ` · ${e.kat.toLowerCase()}` : ""}</Text>
               </View>
             </View>
             {r ? (

@@ -170,3 +170,13 @@ export function decyzjeHali(m: MigawkaSedziow, z: ZespolHali): DecyzjeSedziow {
   }
   return { intencje: out };
 }
+
+/** G6-69 (prośba sesji 4): sędziowie hali / plaży dla rdzenia bez MeczLive — zespół z profilu dyscypliny i obsady meczu
+ *  (futsalPlaza/sedziowie.obsadaFP: sedzia, drugi, trzeci?, czas?). Futsal: Przepisy Gry w Futsal FIFA 2025/26, Przepis 5–6
+ *  (sędzia i drugi sędzia na boisku; trzeci sędzia i mierzący czas przy stoliku). Plaża: Przepisy Gry w Piłkę Nożną Plażową FIFA
+ *  2024/25, Przepis 5–6 (dwóch sędziów, trzeci sędzia, mierzący czas). Bez obsady — dwóch sędziów na boisku. Wyjątek nie zatrzymuje
+ *  meczu (pusta lista). */
+export function aiSedziowHaliDlaRdzenia(dyscyplina: DyscyplinaHali, opcje: { obsada?: { trzeci?: string; czas?: string }; stronaStolika?: 1 | -1 } = {}): (mr: MigawkaSedziow) => DecyzjeSedziow {
+  const z: ZespolHali = { dyscyplina, stronaStolika: opcje.stronaStolika ?? 1, trzeci: !!opcje.obsada?.trzeci, czasowy: !!opcje.obsada?.czas };
+  return (mr) => { try { return decyzjeHali(mr, z); } catch { return { intencje: [] }; } };
+}

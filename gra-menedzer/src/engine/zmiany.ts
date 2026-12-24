@@ -18,7 +18,7 @@
 // • Opolski ZPN 2026/27 (Regulamin Rozgrywek, uchwała 14/2026, § 22 — odczytany przez agenta województwa, zpn.ts): IV liga i okręgowa 6,
 //   klasa A 7, klasa B — zmiany powrotne.
 import { typLigi } from "./regulyZpn";
-import { zpnSciezki } from "./zpn";
+import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import type { StanGry } from "./types";
 
 import { ZMIANY_GEN, ZMIANY_PUCHAR_GEN } from "../data/wojewodztwaGen";
@@ -97,3 +97,17 @@ export function regulaZmian(s: StanGry, poziom: number, puchar = false, dogrywka
   const okienka = kod === "DOL" && t === "IV" ? 3 : r.okienka ?? 3;
   return { limit: v, okienka, powrotne: false, rezerwowi: rez, maxIIpol, opis: `${v} zmian${maxIIpol ? `, w II połowie maks. ${maxIIpol}` : ""}${okienka < 99 ? `, przerwa + maks. ${okienka} przerwy w grze` : ""}`, zrodlo: r.zrodlo };
 }
+
+/** 2.1.22: liczba zmian i rezerwowych w protokole wg SZCZEBLA (bez zależności od klubu gracza) — przepisy PZPN dla lig
+ *  centralnych (rezerwowiPzpn), wojewódzkie ZPN niżej (zpnSciezki). Ta sama reguła co zasady meczu na żywo (meczNaZywo:
+ *  zasadyZmian deleguje tutaj) i minimum kadr AI (kadra musi wypełnić protokół: 11 + rezerwowi). */
+export function zmianySzczebla(s: StanGry, p: number): { limit: number; okna: number | null; powrotne: boolean; lawka: number; zpn?: string } {
+  if (p <= 4) return { limit: 5, okna: 3, powrotne: false, lawka: rezerwowiPzpn(p) };
+  const nazwa = s.ligi[p - 1]?.nazwa ?? "";
+  const zpn = zpnSciezki(s.sciezka ?? "");
+  const limit = zpn.zmiany[szczebelRegionalny(nazwa, p)];
+  if (limit >= 99) return { limit: 99, okna: null, powrotne: true, lawka: 7, zpn: zpn.mian };
+  return { limit, okna: null, powrotne: false, lawka: Math.min(Math.max(7, limit), 9), zpn: zpn.mian };
+}
+/** Najmniejsza kadra, która wypełnia protokół meczowy szczebla (11 + rezerwowi z przepisu). */
+export const kadraProtokolu = (s: StanGry, poziom: number) => 11 + zmianySzczebla(s, poziom).lawka;

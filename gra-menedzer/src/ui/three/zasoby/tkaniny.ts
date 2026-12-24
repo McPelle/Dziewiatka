@@ -6,6 +6,8 @@
 // Tylko MeshStandardMaterial (pełna grafika) — w trybie „lekkim” (Lambert) funkcja nic nie robi.
 import * as THREE from "three";
 import { dodatekTSL } from "../renderer/zgodnosc"; // P16
+import { profilAktywny } from "../../jakosc4k/profil";
+import { ladujTeksture } from "../../jakosc4k/ktx2"; // 2.1.18: tkaniny wysoki/4K z pliku (KTX2 lub WebP)
 import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
 
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
@@ -13,18 +15,38 @@ export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
 /** Powtórzenia kafla na UV modelu (UV MakeHuman: cały człowiek w kwadracie 0..1, tułów ≈ 0,5 UV ≈ 1 m obwodu). */
 const POWTORZENIA: Record<RodzajTkaniny, number> = { koszulka: 32, spodenki: 30, getry: 34 };
 /** Siła mapy normalnych (dzianina wyraźniejsza niż gładki poliester spodenek). */
-const SILA: Record<RodzajTkaniny, number> = { koszulka: 0.55, spodenki: 0.4, getry: 0.7 };
+/** 2.1.18: koszulka = gładki poliester sublimowany (FILMY_ANALIZA §10.5: faktura niewidoczna; gracz: „nie sweter”) — 0,3. */
+const SILA: Record<RodzajTkaniny, number> = { koszulka: 0.3, spodenki: 0.4, getry: 0.7 };
 const ZRODLA: Record<RodzajTkaniny, [string, string]> = {
   koszulka: [TK_KOSZULKA_N, TK_KOSZULKA_ORM], spodenki: [TK_SPODENKI_N, TK_SPODENKI_ORM], getry: [TK_GETRY_N, TK_GETRY_ORM],
 };
 
 const _tex = new Map<string, THREE.Texture>();
-function tekstura(klucz: string, url: string, powt: number): THREE.Texture {
+/** 2.1.18: tkaniny z Blendera wg tieru — średni: 512 px wbudowane (tkaninyDane.ts); wysoki i 4K: 1024 px z pliku (public3d → 3d/):
+ *  KTX2 (ASTC/BC7/ETC w GPU, ui/jakosc4k/ktx2.ts) albo WebP, wczytane leniwie przy pierwszej kompilacji materiału (renderer z onBeforeCompile)
+ *  w miejsce wbudowanych; brak pliku (aplikacja bez serwera) → zostaje 512 px. Getry bez zmian (256 px). */
+const PLIK_TIERU: Partial<Record<string, string>> = { "koszulka:n": "koszulka-n", "koszulka:orm": "koszulka-orm", "spodenki:n": "spodenki-n", "spodenki:orm": "spodenki-orm" };
+const _uzycia = new Map<string, Set<THREE.MeshStandardMaterial>>();
+let _ulepszone = false;
+function ulepszTier(r: THREE.WebGLRenderer): void {
+  const prof = profilAktywny().profil;
+  if (_ulepszone || !r || (prof !== "wysoki" && prof !== "ultra") || typeof location === "undefined" || !/^https?:/.test(location.protocol)) return;
+  _ulepszone = true;
+  for (const [klucz, pl] of Object.entries(PLIK_TIERU)) {
+    const stara = _tex.get(klucz); if (!stara || !pl) continue;
+    void ladujTeksture({ ktx2: `3d/tekstury/tkaniny/${pl}-1024.ktx2`, zapas: `3d/tekstury/tkaniny/${pl}-1024.webp` }, r, { srgb: false, scena: "stroj", nazwa: pl }).then((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.copy(stara.repeat); t.needsUpdate = true; _tex.set(klucz, t);
+      for (const m of _uzycia.get(klucz) ?? []) { if (m.normalMap === stara) m.normalMap = t; if (m.roughnessMap === stara) m.roughnessMap = t; if (m.aoMap === stara) m.aoMap = t; }
+    }).catch(() => { /* zostaje 512 px */ });
+  }
+}
+function tekstura(klucz: string, url: string, powt: number, m?: THREE.MeshStandardMaterial): THREE.Texture {
   let t = _tex.get(klucz);
   if (!t) {
-    t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.anisotropy = 4;
+    t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(powt, powt); t.anisotropy = 8;
     t.colorSpace = THREE.NoColorSpace; _tex.set(klucz, t);
   }
+  if (m && PLIK_TIERU[klucz]) { let z = _uzycia.get(klucz); if (!z) _uzycia.set(klucz, (z = new Set())); z.add(m); m.addEventListener("dispose", () => z!.delete(m)); }
   return t;
 }
 
@@ -53,11 +75,12 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   const ud = m.userData as { tkanina?: StanTkaniny };
   if (ud.tkanina) { ustawSponsora(m, o.sponsor); return; }
   const [srcN, srcO] = ZRODLA[rodzaj], powt = POWTORZENIA[rodzaj];
-  m.normalMap = tekstura(rodzaj + ":n", srcN, powt);
+  m.userData.rodzajTkaniny = rodzaj; // 2.1.20: port WebGPU (portyPostaci.tkaninaZOdlegloscia) — próg szorstkości koszulki i spodenek jak w GLSL
+  m.normalMap = tekstura(rodzaj + ":n", srcN, powt, m);
   m.normalScale = new THREE.Vector2(SILA[rodzaj], SILA[rodzaj]);
-  const orm = tekstura(rodzaj + ":orm", srcO, powt);
+  const orm = tekstura(rodzaj + ":orm", srcO, powt, m);
   m.roughnessMap = orm; m.roughness = 1; m.metalness = 0;
-  m.aoMap = orm; m.aoMapIntensity = 0.8;
+  m.aoMap = orm; m.aoMapIntensity = rodzaj === "koszulka" ? 0.35 : 0.8;
   const faldy = tekstura("faldy", TK_FALDY_N, 1);
   const napis = { value: null as THREE.Texture | null }, napisOn = { value: 0 };
   const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 } };
@@ -68,7 +91,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   dodatekTSL(m); // P16: w WebGPU bez fałd, szwów i nadruku tkaniny
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
-    poprz(sh, r);
+    poprz(sh, r); ulepszTier(r);
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
     sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro;
     sh.vertexShader = sh.vertexShader
@@ -78,6 +101,12 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
       .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
+// 2.1.20 (E2, mora): dzianina (oczko ~2 mm) wygaszana z odległością — gdy na piksel przypada ≥ ~1 teksel mapy (256 px na kafel),
+// splot aliasował w „mapę poziomicową” na całej koszulce i spodenkach; z daleka materiał gładki (średnia ORM), z bliska oczka
+float tkBlisko = 1.0;
+#ifdef USE_NORMALMAP
+{ vec2 tkG = max(abs(dFdx(vNormalMapUv)), abs(dFdy(vNormalMapUv))) * 256.0; tkBlisko = 1.0 - smoothstep(1.5, 3.0, max(tkG.x, tkG.y)); }
+#endif
 float tkSzew = 0.0, tkNadr = 0.0, tkTors = step(abs(vTkPoz.x), 0.24) * step(vTkPoz.y, 1.47);
 if (${kosz + spod}.0 > 0.5) {
   vec3 nm = normalize(vTkNrm);
@@ -106,28 +135,42 @@ float tkBl = 0.0;
   // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
 }`)
-      // szorstkość: nadruk (folia) gładszy, ze spękaniami z kanału B mapy ORM
+      // szorstkość: nadruk sponsora MATOWY (FILMY_ANALIZA_zblizenia: „płaski, matowy, ostre krawędzie”, 2.1.18) — bez połysku folii,
+      // lekka zmienność z kanału B mapy ORM (spękania druku widoczne tylko z bliska)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 #ifdef USE_ROUGHNESSMAP
-roughnessFactor = mix(roughnessFactor, 0.38 + 0.4 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
+roughnessFactor = mix(textureLod(roughnessMap, vRoughnessMapUv, 9.0).g, roughnessFactor, tkBlisko); // z daleka średnia szorstkość splotu
+roughnessFactor = mix(roughnessFactor, 0.8 + 0.12 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
 #endif
 roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
 if (${spod}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.72); // 2.1.11: matowy poliester meczowy spodenek (bez satynowego połysku)
+if (${kosz}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.68); // 2.1.20 (sesja 5, wg N10): dżersej matowy — ciemny komplet nie świeci jak plastik (połysk miękki, szeroki)
 roughnessFactor *= mix(1.0, 0.58, uTkMokro); // mokry poliester lśni
 roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błoto: matowe suche, lśniące mokre`)
       // normalne: nadruk przykrywa splot; fałdy rzutowane z przodu/boku modelu (ciągłe UV — bez szwu rzutu)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+normal = normalize(mix(nonPerturbedNormal, normal, tkBlisko)); // mora: splot tylko z bliska
 normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7)));
 {
   float ax = smoothstep(0.35, 0.85, abs(normalize(vTkNrm).x));
   vec2 fUv = vec2(mix(vTkPoz.x, vTkPoz.z, ax) * 2.6, vTkPoz.y * 2.1);
-  float w = uTkSila * (${kosz}.0 > 0.5 ? 0.55 + 0.75 * smoothstep(1.22, 1.04, vTkPoz.y) : 0.8);
+  // 2.1.18 (sesja 5: „bąble” na całym torsie ciała 4K): na koszulce fałdy TYLKO tam, gdzie robi je ciało (N1/N5/N9) —
+  // pacha i boki (|x| 0,12–0,2, y 1,2–1,44), pas/dół wyłożony na spodenki (y < 1,16), wszycie rękawa i rękaw; płaski tors = gładki
+  float ftAx = abs(vTkPoz.x);
+  float ftPacha = smoothstep(0.12, 0.17, ftAx) * smoothstep(1.18, 1.26, vTkPoz.y) * (1.0 - smoothstep(1.40, 1.46, vTkPoz.y));
+  float ftPas = smoothstep(1.16, 1.04, vTkPoz.y) * 0.35; // POWRÓT 1: dół koszulki gładszy (N3: bez marszczenia przy pasie)
+  float ftRek = smoothstep(0.2, 0.235, ftAx) * smoothstep(1.2, 1.3, vTkPoz.y) * 0.6;
+  float ftMaska = max(max(ftPacha * 0.75, ftPas), ftRek);
+  float w = uTkSila * (${kosz}.0 > 0.5 ? ftMaska : 0.8);
+  { vec2 fG = max(abs(dFdx(fUv)), abs(dFdy(fUv))) * vec2(textureSize(uTkFaldy, 0)); w *= 1.0 - smoothstep(1.5, 3.0, max(fG.x, fG.y)); } // POWRÓT 1: drobne fałdy (bark, wszycie rękawa) też wygaszane z odległością — resztki mory
   mat3 tbnF = getTangentFrame(-vViewPosition, normal, fUv);
   vec3 fN = texture2D(uTkFaldy, fUv).xyz * 2.0 - 1.0; fN.xy *= w;
   normal = normalize(tbnF * fN);
 }`);
+    // mora: okluzja splotu (ORM.r) też wygaszana z odległością
+    sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)"));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk4-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

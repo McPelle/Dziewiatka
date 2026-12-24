@@ -9,6 +9,7 @@
 //   zagranica.ts  — wyjazdy za granicę, cudzoziemcy, emigracja zarobkowa amatorów i powroty
 //   okna.ts       — okna transferowe wg daty kalendarza dla każdego szczebla
 //   stan.ts       — stan w zapisie, budżet wiadomości (bez spamu), migracja starych zapisów
+import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { oknoOtwarte, przyjmijOferte, wiadomosc, wyplacOdsprzedaz } from "../sezon";
@@ -105,7 +106,7 @@ function zagranicaDnia(s: StanGry): void {
   // 2) przyjazdy cudzoziemców (szczebel centralny)
   if (r.szansa(0.12)) {
     const kl = Object.values(s.kluby).filter((k) => k.poziom <= 3 && k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany
-      && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0);
+      && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0 && wolnoRejestrowac(s, k.id)); // 2.1.19: zakaz rejestracji
     const k = r.wazone(kl, (x) => 4 - x.poziom);
     if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} ${czTer(k.nazwa, "sprowadza", "sprowadzają")} ${bierOsoby(z)} (${z.kraj}, ${z.wiek} l.) — ${(z.realny ? stanRynku(s).zagr.find((x) => x.z === z.id)?.od : z.kariera[z.kariera.length - 2]?.klub) ?? "z zagranicy"}.`); } // audyt r7: klub, z którego przychodzi (dotąd z.kariera[0] — u realnych zawodników klub juniorski)
   }
@@ -223,6 +224,7 @@ export function klauzuleOferty(o: { odsprzedazProc?: number; bonus?: { kwota: nu
 /** Hak dla sezon.ts → rynekAI: warunki + wykonanie transferu AI (zwraca kwotę albo null, gdy do transferu nie dochodzi). */
 export function transferRynkuAI(s: StanGry, z: Zawodnik, sprzedajacy: import("../types").Klub, kupiec: import("../types").Klub): number | null {
   const r = losAI(s, "rynekAI");
+  if (!wolnoRejestrowac(s, kupiec.id, z)) return null; // 2.1.19: zakaz rejestracji (nadzorFinansowy)
   const w = warunkiAI(s, z, sprzedajacy, kupiec, r);
   if (!w) return null;
   if (kupiec.kasa < w.kwota / Math.max(1, w.raty ?? 1)) return null;

@@ -13,7 +13,11 @@ import { glosMeczu } from "./glosKomentatora";
 import { Komentator, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
-import { duetZMeczu } from "./duetZMeczu";
+import { rundaPP, skladObsady } from "../../engine/generatorSedziow/zasady";
+import { szczebelLigi } from "../../engine/obsadaSedziowska";
+import { duetMeczu, duetMeczuSwiata, faktyKadry, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
+import { tabelaLigi } from "../../engine/swiat";
+import { wojKlubu } from "../../engine/regiony";
 
 /** Kolor oznaczenia mówiącego: sprawozdawca złoty, ekspert błękitny (napis i lewa krawędź). */
 const KOLOR_MOWCY = { sprawozdawca: "#f2c14e", ekspert: "#7cc7ff" } as const;
@@ -30,8 +34,46 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
   useEffect(() => {
     if (!wlaczony || tryb === "wyl") return;
     const strona = (id: string): Strona | undefined => ([...m.dom.naBoisku, ...m.dom.lawka, ...m.dom.zagrali].includes(id) ? "dom" : [...m.gosc.naBoisku, ...m.gosc.lawka, ...m.gosc.zagrali].includes(id) ? "gosc" : undefined);
-    const duet = duetZMeczu(s, m, o);
-    const k = new Komentator({ duet,
+    const kD = s.kluby[m.dom.klubId];
+    // K2: rodzaj meczu z danych meczu (kadra, UEFA, puchar centralny/wojewódzki, młodzież, sparing) i szczebel z nazwy ligi gospodarza
+    const rodzaj = rodzajZMeczu({ dom: m.dom.klubId, gosc: m.gosc.klubId, puchar: m.puchar?.nazwa, uefa: o.uefa, nazwyDruzyn: [kD?.nazwa ?? "", s.kluby[m.gosc.klubId]?.nazwa ?? ""] });
+    const ligaD = s.ligi.find((l) => l.kluby.includes(m.dom.klubId));
+    // K5: hit kolejki z tabeli silnika (mecz ligowy dwóch drużyn tej samej ligi), derby z danych meczu (jak oprawa 3D)
+    const hit = (() => { try { return !m.puchar && !o.uefa && !!ligaD && ligaD.kluby.includes(m.gosc.klubId) && hitMeczu(tabelaLigi(s, ligaD), m.dom.klubId, m.gosc.klubId); } catch { return false; } })();
+    const mp = {
+      dom: m.dom.klubId, gosc: m.gosc.klubId, poziom: m.poziom ?? 5, ...rodzaj, derby: !!o.derby, hit,
+      liga: ligaD?.nazwa, rezerwy: !!kD?.rezerwaDla, woj: kD ? wojKlubu(kD) : undefined,
+    };
+    // K3/K4: duet z puli świata zapisanej w stanie gry (s.komentatorzy); awaryjnie (uszkodzony stan) — osoby z klucza meczu
+    let duet; try { duet = duetMeczuSwiata(s, mp); } catch { duet = duetMeczu(mp); }
+    const pm = (() => { try { return pamiecDuetu(s, duet, m.dom.klubId, m.gosc.klubId); } catch { return undefined; } })();
+    const bk = duet.ekspert.byly?.klubId;
+    const pamiec = pm ? {
+      poprzedni: pm.poprzedni && (() => { const [a, b] = pm.poprzedni.w.split(":").map(Number); return pm.poprzedni.d === m.dom.klubId ? { gd: a, gg: b } : { gd: b, gg: a }; })(),
+      meczeGospodarza: pm.meczeGospodarza, typy: pm.typy, bylyKlub: bk === m.dom.klubId ? ("dom" as const) : bk === m.gosc.klubId ? ("gosc" as const) : undefined,
+    } : undefined;
+    const sezonMeczu = s.sezon;
+    // K7: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka) — stan przed meczem
+    // reprezentacje: fakty ze stanu kadr (rozgrywki, tabela grupy, stawka, debiuty, jubileusze, kapitan, dwumecz)
+    const kadra = (() => { try {
+      if (rodzaj.rozgrywki !== "kadra") return undefined;
+      const pl = m.dom.klubId === "kadra-pl" ? "dom" as const : "gosc" as const, ryw = s.kluby[pl === "dom" ? m.gosc.klubId : m.dom.klubId]?.nazwa;
+      return ryw ? faktyKadry(s, ryw, pl) : undefined;
+    } catch { return undefined; } })();
+    const fakty = rodzaj.rozgrywki === "kadra" ? kadra?.fakty : (() => { try { return faktyMeczu(s, m.dom.klubId, m.gosc.klubId, { puchar: !!m.puchar || !!o.uefa }); } catch { return undefined; } })();
+    // kadra: runda i rozgrywki mówią fakty kadry; z pucharu zostaje tylko dwumecz (1. mecz / rewanż z bilansem z kalendarza kadr)
+    const pucharK = rodzaj.rozgrywki === "kadra"
+      ? (kadra?.dwumecz && m.puchar ? { nazwa: m.puchar.nazwa, dogrywka: m.puchar.dogrywka, remis: kadra.dwumecz.pierwszy, bilans: kadra.dwumecz.bilans ?? m.puchar.bilans } : undefined)
+      : m.puchar ? { nazwa: m.puchar.nazwa, dogrywka: m.puchar.dogrywka, remis: m.puchar.remis, bilans: m.puchar.bilans } : undefined;
+    // K8/K9: VAR wg składu obsady (generatorSedziow/zasady — Konwencja Sędziowska PZPN zał. 6): liga wg szczebla, Puchar Polski wg rundy
+    const varMeczu = (() => { try {
+      if (o.uefa || rodzaj.rozgrywki === "kadra") return undefined; // UEFA i kadra: bez twierdzeń (brak źródła w danych gry)
+      const pn = m.puchar?.nazwa, pp = pn ? (/STS Puchar Polski|Superpuchar Polski/i.test(pn) ? "polski" as const : /Puchar Polski \(ZPN\)|wojewódzk/i.test(pn) ? "woj" as const : undefined) : undefined;
+      if (pn && !pp) return undefined;
+      return skladObsady(szczebelLigi(ligaD?.nazwa ?? "", m.poziom ?? 5), pp, pp === "polski" ? rundaPP(pn) : undefined).var;
+    } catch { return undefined; } })();
+    const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: pucharK,
+      naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),
       druzyny: { dom: s.kluby[m.dom.klubId]?.nazwa ?? "Gospodarze", gosc: s.kluby[m.gosc.klubId]?.nazwa ?? "Goście" },
@@ -44,6 +86,7 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
     });
     const diag = { zdarzenia: 0, wypowiedzi: [] as string[], statystyka: k.statystyka, duet: [k.duet.sprawozdawca, k.duet.ekspert].map((x) => `${x.rola}: ${x.imie} ${x.nazwisko}`) }; // diagnostyka (testery na buildzie): window.__komentarz3d
     try { const w = window as unknown as { __komentarz3d?: { instancje: number } & typeof diag }; w.__komentarz3d = { ...diag, instancje: (w.__komentarz3d?.instancje ?? 0) + 1 }; } catch { /* */ }
+    if (komentarzGlos()) glosMeczu.przygotujMecz(); // K12: rozgrzanie głosów gry i tryb wg szybkości urządzenia
     const odp = sluchajZdarzen3D((z, t) => { k.przyjmij(z, t); try { const d = (window as unknown as { __komentarz3d: typeof diag }).__komentarz3d; d.zdarzenia++; } catch { /* */ } });
     const zegar = setInterval(() => { const t = performance.now(); k.tik(t); setLinie((l) => (l.some((x) => x.do < t) ? l.filter((x) => x.do >= t) : l)); }, 250);
     return () => { odp(); clearInterval(zegar); glosMeczu.zatrzymaj(); };

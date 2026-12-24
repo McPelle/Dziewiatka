@@ -13,6 +13,8 @@ import { DLUGOSC, KOMPLETY_SPRZETU, UDZIAL_SPRZETU_DOMYSLNY, WIDELKI_GLOWNY, cen
 import { dzienGry, mojKlub, osobaSponsora, stanSponsoringu, szczebelKlubu, zaokr } from "./stan";
 import type { Barter, KodBranzy, OfertaSponsora, RodzajBarteru, SzczebelSponsorski, WarunkiUmowy, WymogiUmowy, ZrodloOferty } from "./typy";
 import { imieINazwisko } from "../odmiana";
+import { wlascicielKlubu } from "../generatorFinansow/budzet";
+import { mnoznikGranicyUlgi, opisUlgi, podatekSponsora, podstawaUlgi, ulgaSponsora } from "../finanseRealia/ulga";
 
 const MAPA_LOKALNYCH: Record<string, KodBranzy> = {
   piekarnia: "piekarnia", transport: "logistyka", stolarstwo: "meble", budowlanka: "budownictwo", motoryzacja: "motoryzacja", rolnictwo: "rolnictwo",
@@ -211,11 +213,14 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   if (premie.awans) sponsor.premia = { cel: "awans", kwota: premie.awans };
   else if (premie.utrzymanie) sponsor.premia = { cel: "utrzymanie", kwota: premie.utrzymanie };
   else if (premie.puchar) sponsor.premia = { cel: "puchar", kwota: premie.puchar };
+  // 2.1.19 P81: ulga sponsoringowa (CIT art. 18ee / PIT art. 26ha) — realny koszt sponsora niższy, więc może dołożyć więcej
+  const ulga = ulgaSponsora(kwota, podatekSponsora(umowa.wielkosc, branza === "samorzad"), podstawaUlgi(k, wlascicielKlubu(k)));
+  umowa.ulga = { pkt: ulga.pkt, podatek: ulga.podatek, oszczednosc: ulga.oszczednosc };
   const prawo = ocenaPrawna(branza, { typ, licencjaMF });
   const agencjaTxt = agencja ? `oferta przez agencję ${agencja.nazwa} (prowizja ${Math.round(agencja.prowizja * 100)}%)` : "";
   return {
-    id, sponsor, opis: [agencjaTxt, opis].filter(Boolean).join(" · "), wazna: dzienGry(s) + (o.konkurencja ? 10 : los.int(10, 21)), runda: 0,
-    cierpliwosc: zrodlo === "agencja" ? 3 : lokalny ? 1 + (los.szansa(0.5) ? 1 : 0) : 2, granica: 1 + (0.05 + atr.f * 0.3) * (0.6 + los.f() * 0.8),
+    id, sponsor, opis: [agencjaTxt, opis, kwota > 0 ? opisUlgi(ulga, kwota) : ""].filter(Boolean).join(" · "), wazna: dzienGry(s) + (o.konkurencja ? 10 : los.int(10, 21)), runda: 0,
+    cierpliwosc: zrodlo === "agencja" ? 3 : lokalny ? 1 + (los.szansa(0.5) ? 1 : 0) : 2, granica: (1 + (0.05 + atr.f * 0.3) * (0.6 + los.f() * 0.8)) * mnoznikGranicyUlgi(ulga),
     kwotaWyjsciowa: kwota, status: "otwarta", blokada: prawo.zakaz ?? undefined, konkurencja: o.konkurencja,
   };
 }

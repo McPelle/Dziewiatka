@@ -1,4 +1,5 @@
 // Koniec kariery (łatka 2.0.5) — ekrany kariery zawodnika: propozycja zarządu (przed końcem), podsumowanie kariery
+import { DrabinaLicencji } from "../trener/DrabinaLicencji"; // P111: droga UEFA C → Pro
 // (statystyki, trofea, rekordy, oś czasu, galeria portretów z DNA, miejsce w historii klubu) i życie po karierze
 // (ścieżki, kursy PZPN, uprawnienia, oferty pracy trenera → kariera menedżera tą samą osobą). Dane wyłącznie z silnika
 // (engine/koniecKariery, engine/karieraZawodnika); teksty dla gracza bez źródeł (bezZrodel).
@@ -109,6 +110,7 @@ export function PoKarierze({ s, odswiez, onKarieraTrenera }: { s: StanGry; odswi
             {x.warunek ? <Text style={[st.maly, { color: K.szary }]}>{bezZrodel(x.warunek)}</Text> : null}
           </Pressable>
         ))}
+        {pk.sciezka === "trener" ? <DrabinaLicencji s={s} /> : null}
         {pk.sciezka === "trener" && !pk.kurs ? <Pressable onPress={() => { komunikat(zapiszNaKurs(s) ?? "Masz najwyższą licencję."); odswiez(); }} accessibilityRole="button" style={[st.przyciskDrugi, { marginHorizontal: 0 }]}><Text style={st.przyciskDrugiTekst}>Zapisz się na kolejny kurs</Text></Pressable> : null}
       </Sekcja>
       {oferty.length ? (

@@ -78,6 +78,18 @@ export function StatystykiZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
             <MalyKafel e="Kartki" v={`${r[LZ.zolte]} / ${r[LZ.czerwone] + r[LZ.zoltoCzerwone]}`} pod="żółte / czerwone" />
             {r[LZ.karne] ? <MalyKafel e="Z karnych" v={r[LZ.karne]} /> : null}
           </SiatkaKafli>
+          {w.goleNa90 != null ? ( // P49: wskaźniki „na 90 minut” (jedno źródło: statystykiLigowe/odczyt — też porównanie i skauting)
+            <View style={{ marginTop: ODST.m }} accessibilityLabel="Na 90 minut">
+              <Text style={[TYP.etykieta, { color: KOL.tekst3, marginBottom: ODST.xs }]}>Na 90 minut</Text>
+              <SiatkaKafli>
+                {z.poz === "BR" && w.czysteKontaNa90 != null ? <MalyKafel e="Cz. konta / 90'" v={liczbaPL(w.czysteKontaNa90, 2)} /> : null}
+                <MalyKafel e="Gole / 90'" v={liczbaPL(w.goleNa90, 2)} />
+                <MalyKafel e="Asysty / 90'" v={liczbaPL(w.asystyNa90 ?? 0, 2)} />
+                <MalyKafel e="G + A / 90'" v={liczbaPL(w.kanadyjkaNa90 ?? 0, 2)} />
+                <MalyKafel e="Kartki / 90'" v={liczbaPL(w.kartkiNa90 ?? 0, 2)} />
+              </SiatkaKafli>
+            </View>
+          ) : null}
           {kody.length ? (
             <View style={{ marginTop: ODST.m }}>
               <Naglowek pierwsza="ROZGRYWKI" />

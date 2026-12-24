@@ -120,10 +120,15 @@ def generuj():
     wyniki = {}
     podgl = []
     r = rng('tkaniny')
-    # koszulka: 16 kolumn × 20 rzędów oczek w kaflu, mikroperforacja
-    hk, dk = dzianina(r, 16, 20, perforacja=0.33)
-    nk = normalne(hk, 2.6)
-    ok = orm(hk, dk, 0.66, 0.92, nadruk(r))
+    # koszulka (2.1.18, wzorzec FILMY_ANALIZA §10.5 „faktura dzianiny niewidoczna”, gracz: „nie sweter”): gładki poliester
+    # sublimowany — drobne oczka ≈ 1 mm (48 × 60 w kaflu 512 px, 3× gęściej niż dawniej) o małej amplitudzie (siła 0,9 zamiast
+    # 2,6), rzadka mikroperforacja; szorstkość 0,45–0,55 (lekki satynowy połysk), łagodna okluzja. Z dala mipmapy → gładko.
+    dzianina(r, 16, 20, perforacja=0.33); nadruk(r)  # dawne losowania — kolejne mapy (spodenki, getry, brud) bez zmian bajtów
+    rk = rng('tkaniny-koszulka-2118')
+    hk, dk = dzianina(rk, 48, 60, nachyl=0.3, perforacja=0.22, n=2 * N)
+    nk = normalne(hk, 0.9)
+    ok = orm(hk, dk * 0.6, 0.45, 0.55, nadruk(rk, n=2 * N))
+    ok[..., 0] = 0.75 + 0.25 * ok[..., 0]  # okluzja w splocie ledwo widoczna
     # spodenki: splot skośny, gładszy poliester
     hs = splot_skosny(r, 64)
     ns = normalne(hs, 1.6)

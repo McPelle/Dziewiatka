@@ -13,8 +13,9 @@ import * as THREE from "three";
 import { teksturaLogo } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 
-export type RodzajKorkow = "FG" | "SG" | "AG" | "TF";
-export const RODZAJE_KORKOW: RodzajKorkow[] = ["FG", "SG", "AG", "TF"];
+/** IC (2.1.20, futsal — Przepisy Futsalu FIFA, Przepis 4): płaska podeszwa halowa bez kołków (guma niebrudząca), sięga podłoża */
+export type RodzajKorkow = "FG" | "SG" | "AG" | "TF" | "IC";
+export const RODZAJE_KORKOW: RodzajKorkow[] = ["FG", "SG", "AG", "TF", "IC"];
 
 const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -117,6 +118,7 @@ function cholewka(g: THREE.BufferGeometry): Record<1 | -1, ProfilStopy> {
 /** Kołki w (t, lat) — t od pięty do noska, lat −1…1 (od boku do boku), r1/r2 promień u nasady/na końcu, h wysokość, seg ścianki. */
 type Kolek = [number, number]; interface Uklad { kolki: Kolek[]; r1: number; r2: number; h: number; seg: number }
 function uklad(rodzaj: RodzajKorkow): Uklad {
+  if (rodzaj === "IC") return { kolki: [], r1: 0, r2: 0, h: 0, seg: 4 }; // hala: bez kołków
   if (rodzaj === "SG") return { kolki: [[0.6, -0.6], [0.6, 0.6], [0.82, -0.5], [0.82, 0.5], [0.12, -0.5], [0.12, 0.5]], r1: 0.0068, r2: 0.0056, h: 0.012, seg: 10 };
   if (rodzaj === "AG") { const k: Kolek[] = []; for (const t of [0.56, 0.66, 0.76, 0.86]) for (const l of [-0.62, 0, 0.62]) k.push([t, l * (t > 0.8 ? 0.8 : 1)]); k.push([0.1, -0.5], [0.1, 0.5], [0.2, -0.55], [0.2, 0.55], [0.15, 0]); return { kolki: k, r1: 0.0045, r2: 0.0036, h: 0.0075, seg: 8 }; }
   if (rodzaj === "TF") { const k: Kolek[] = []; for (let t = 0.05; t < 0.96; t += 0.068) { if (t > 0.3 && t < 0.46) continue; const sz = t > 0.86 ? 0.45 : 0.72; for (let l = -sz; l <= sz + 1e-6; l += 0.24) k.push([t, l]); } return { kolki: k, r1: 0.0028, r2: 0.0022, h: 0.0035, seg: 4 }; }
@@ -132,7 +134,7 @@ function podeszwa(prof: Record<1 | -1, ProfilStopy>, kosci: Record<string, numbe
   };
   const N = cienka ? 72 : 18;
   for (const s of [1, -1] as const) {
-    const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + (cienka ? 0.003 : 0.012), yD = pr.yMin - (cienka ? 0.0035 : 0.0055); // postać 4K: cienka płyta jak w korkach FG (~1 cm z rantem)
+    const pr = prof[s], L = pr.zMax - pr.zMin, yG = pr.yMin + (cienka ? 0.003 : 0.012), yD = pr.yMin - (rodzaj === "IC" ? 0.0158 : cienka ? 0.0035 : 0.0055); // postać 4K: cienka płyta jak w korkach FG (~1 cm z rantem)
     // obrys: N przekrojów (zaokrąglone końce), krawędź górna 1,5 mm, dolna 2,5 mm poza cholewką (widoczny rant)
     const obrys = (wyp: number) => { const lewa: [number, number][] = [], prawa: [number, number][] = [];
       for (let k = 0; k <= N; k++) { const t = k / N, z = pr.zMin + 0.004 + t * (L - 0.008), kon = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 6))), pw = cienka ? pr.pol(z) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t - 0.5) * 2, 8)), 0.25) + wyp : pr.pol(z) * (0.25 + 0.75 * kon) + wyp; // 4K: obrys z kopyta, końce zaokrąglone
@@ -317,7 +319,7 @@ export function materialyPodeszwy(k: KolorButow, rodzaj: RodzajKorkow, lekka: bo
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const p = new M({ color: k.podeszwa }) as THREE.MeshStandardMaterial, kk = new M({ color: k.kolki }) as THREE.MeshStandardMaterial;
   p.side = THREE.DoubleSide; kk.side = THREE.DoubleSide; // spód widoczny z obu stron (kolejność wierzchołków po lustrze)
-  if ("roughness" in p) { p.roughness = 0.55; p.metalness = 0; kk.roughness = rodzaj === "SG" ? 0.3 : 0.6; kk.metalness = rodzaj === "SG" ? 0.85 : 0; }
+  if ("roughness" in p) { p.roughness = 0.55; p.metalness = 0; kk.roughness = rodzaj === "SG" ? 0.3 : 0.6; if (rodzaj === "IC") p.roughness = 0.85; /* guma halowa — matowa */ kk.metalness = rodzaj === "SG" ? 0.85 : 0; }
   p.name = "Podeszwa"; kk.name = "Kolki"; p.userData.wspolny = kk.userData.wspolny = true;
   const para: [THREE.Material, THREE.Material] = [p, kk]; matCache.set(klucz, para as unknown as THREE.Material); return para;
 }

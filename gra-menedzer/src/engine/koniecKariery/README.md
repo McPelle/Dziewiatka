@@ -55,3 +55,17 @@ II–III liga — 38; IV liga / okręgówka — 40; klasy A–C — 42 (p90 46, 
 * Brak oficjalnej statystyki wieku zakończenia kariery w ligach PZPN — progi wieku to model (zgodny z obserwacją, że
   w klasach A–C gra się po czterdziestce).
 * Ścieżki inne niż trener to epilog (praca, awanse, uprawnienia, wiadomości) — bez osobnej rozgrywki.
+
+## P111 (2.1.18) — droga trenerska UEFA C → Pro i płynne przejście do kariery menedżera
+
+KROK 0 — źródła: uchwała PZPN V/75 (tekst jednolity, 02.2025 — jak wyżej: § 30 UEFA B po roku od dyplomu C albo po 5 latach
+gry na III lidze lub wyżej, § 14–15 UEFA A, § 5–7 UEFA Pro w Szkole Trenerów, § 17–20 kurs B+A dla byłych zawodników);
+kolejność stopni C → B → A → Pro — UEFA Coaching Convention (UEFA, wydanie 2020).
+
+* `drabina.ts: drabinaLicencji(s)` — stopnie z ich stanem (posiadana / kurs w toku / dostępna / później / dalej) i ligami, w których
+  są wymagane (`licencje.ts: wymaganaLicencja`) — jeden widok „Po karierze” i w profilu trenera (`ui/trener/DrabinaLicencji.tsx`).
+* `przejscie.ts`: kurs licencyjny w toku przechodzi jako `s.kursLicencji` (pozostałe tygodnie, bez drugiej opłaty); dyplomy
+  (`s.trenerDyplomy`) i staż zawodniczy (`s.trenerStaz`) przechodzą do profilu trenera.
+* `licencje.ts: warunekKursu` — te same zasady co `nastepnyKurs`: rok po dyplomie (`ODSTEP_KURSOW`), skrót UEFA B dla byłego
+  zawodnika (`STAZ_B`); stałe w `staleKursow.ts` (bez cyklu importów). Stare zapisy bez dat dyplomów — bez blokady odstępu.
+* Ścieżki „działacz” i „dyrektor” (urzędnik klubu/związku) były już w 2.0.5 (`sciezki.ts`) — bez zmian. Parytet 98.

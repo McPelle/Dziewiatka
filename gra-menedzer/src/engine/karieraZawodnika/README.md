@@ -163,3 +163,16 @@ każdym sezonie, inwarianty zawodnika, korektor tekstów, selektory co tydzień.
 `test_statystyki.ts` — liczby z `statystykiLigowe` vs dziennik meczów; `test_starzenie.ts --start amator --sezony 27` —
 starzenie 23→50 l. bez przymusowej emerytury i bez odtworzeń; `scripts/parytet-trybow/tester.ts` — jeden silnik w obu trybach.
 `scripts/latka205/tester.ts` — koniec kariery (rozkład wieku wg szczebla, oba tryby, ceremonia, ścieżki, przejście w trenera).
+
+## „Mój tydzień” (P113, 2.1.18) — `tydzien.ts`
+
+KROK 0 — źródła: brak nowych przepisów; moduł nie wprowadza mechaniki, tylko opisuje to, co silnik już policzył
+(dziennik meczów `kz.mecze`, raport tygodnia generatora treningów klubu `generatorTreningu/tydzien.ts`, rekord obciążeń
+`st.obc` — ACWR, wellness, sen — oraz migawka OVR/umiejętności na początku tygodnia, jak w raporcie asystenta menedżera).
+
+* `dalejDzienZawodnika`: pierwszy dzień nowego tygodnia (poniedziałek) zamyka licznik `kz.tydz` → `kz.raportyTyg` (max 8),
+  `RaportDnia.tydzien` i linijka „📋 Mój tydzień …” na początku raportu dnia. Licznik dnia: `dopiszDzien` (zajęcia z drużyną,
+  1:1 z fokusem i przyrostem, odpoczynek, nowy uraz).
+* Mecz symulowany („Dalej”) i grany na żywo przechodzą przez `dalejDzienZawodnika` i ten sam `kz.mecze` → identyczny raport
+  (parytet 90). Stare zapisy bez pól: raport od następnego pełnego tygodnia.
+* UI: `ui/zawodnik/MojTydzien.tsx` (Profil, przewijanie poprzednich tygodni).

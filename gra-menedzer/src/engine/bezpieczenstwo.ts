@@ -6,6 +6,7 @@
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
 import { karaZaDyskryminacje } from "./generatorDyscypliny/przepisy";
+import { opisProcedury, przebiegProcedury } from "./spiker/bezpieczenstwo";
 import { los, losInt, szansa, wybierz, zl, odm, losInt as losIntG, szansa as szansaG, wybierz as wybierzG } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
@@ -14,6 +15,7 @@ import { wMiejscowosci } from "./audyt2026/miejsce";
 import { sluzbyMeczu } from "./kibiceRelacje/mecz";
 import { mnoznikRecydywy, zapiszKareKibicow } from "./kibiceRelacje/stan";
 import { Los } from "./generatorKibicow/los";
+import { losZ, zLosem } from "./generatorTreningu/los";
 import { zarejestrujKare, zarejestrujZdarzenie } from "./trybunyKibicow/stan";
 import type { TypZdarzenia } from "./trybunyKibicow/typy";
 
@@ -127,7 +129,11 @@ export function zdarzenieIncydentu(s: StanGry, kd: Klub, kg: Klub, i: Incydent, 
  *  łatka 1.9: recydywa kibiców klubu w sezonie podnosi karę (+25% za każde wcześniejsze zdarzenie, najwyżej ×2). */
 function kara(s: StanGry, kd: Klub, kg: Klub, i: Incydent, winny: Klub): number {
   const zid = zdarzenieIncydentu(s, kd, kg, i, winny); if (!zid) return 0; // bez zdarzenia nie ma kary
-  const k = karaBazowa(kd, i) * mnoznikRecydywy(s, winny.id);
+  // 2.1.18: kwota bazowa z ziarna zdarzenia (mecz, winny, typ, minuta), nie z globalnego strumienia losowań — w meczu klubu gracza
+  // kariera zawodnika i menedżer zużywają losowania w innej kolejności (trening 1:1, asystent), a kara ma wyjść ta sama (latka110).
+  // Jedno losowanie ze strumienia zużyte jak dotąd (dawny los(0.8, 1.25)) — reszta gry losuje dalej bez przesunięcia.
+  Math.random();
+  const k = zLosem(losZ("kara", s.sezon, s.kolejka, kd.id, kg.id, winny.id, i.typ, i.min), () => karaBazowa(kd, i)) * mnoznikRecydywy(s, winny.id);
   const r = Math.round(k / 100) * 100; zapiszKareKibicow(s, winny.id, r);
   zarejestrujKare(s, { zdarzenie: zid, klubId: winny.id, organ: organDyscyplinarny(kd.poziom), sankcja: "grzywna", kwota: r });
   return r;
@@ -166,6 +172,8 @@ export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: 
     wp.push(`🚨 ${i.min}' ${i.opis} ${i.opanowany ? "Ochrona szybko opanowała sytuację." : kd.poziom >= 7 ? "Gospodarz zawodów i porządkowi rozdzielili awanturników, sędzia opisał zajście w sprawozdaniu." : derby && i.typ === "bojka" && kd.poziom <= 4 ? "Ochrona nie dała rady — policja użyła armatki wodnej, są zatrzymani." : "Ochrona nie dała rady — interweniowała policja."} Kara dla ${i.sektor === "gosci" ? `${kg.nazwa} (i dla nas jako organizatora — ${zl(Math.round(k * 0.4 / 100) * 100)})` : "naszego klubu"}: ${zl(k)}.`);
   }
   if (suma) kd.kasa = Math.max(0, kd.kasa - suma);
+  // 2.1.18 (S4): procedura przeciw rasizmowi — ten sam opis dla meczu symulowanego i rozegranego na żywo (spiker/bezpieczenstwo)
+  for (const p of przebiegProcedury(s, { poziom: kd.poziom, dom: kd.id, gosc: kg.id }, inc)) wp.push(opisProcedury(p)); // spiker/bezpieczenstwo: kroki procedury po kolei (liga: najwyżej krok 2)
   // zniszczenia i sankcje: osobno dla kibiców gospodarzy i gości (każdy odpowiada za swoich)
   const powazne = inc.filter((i) => !i.opanowany && (i.typ === "bojka" || i.typ === "race" || i.typ === "przedmioty")).length;
   wp.push(...nalozSankcje(s, kd, kd, inc.filter((i) => i.sektor === "gospodarzy"), derby));

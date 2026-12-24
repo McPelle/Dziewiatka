@@ -44,7 +44,8 @@ function initSzkola(s: StanGry, z: Zawodnik, o: OsobaS) {
     srednia: Math.round((2.8 + prof * 1.8 + r.f() * 0.9) * 100) / 100, frekwencja: Math.round(80 + r.f() * 16), nauka: Math.round(30 + prof * 40 + r.f() * 15),
     rozszerzenie: r.wybierz(ROZSZERZENIA), zwolnienia: 0, ukonczona: gotowy || undefined,
   };
-  if (gotowy) sz.matura = { rok: s.sezon, wyniki: {}, zdana: true };
+  // szkoła branżowa I stopnia nie kończy się egzaminem maturalnym (ustawa Prawo oświatowe) — absolwent bez wpisu matury
+  if (gotowy && typ !== "branzowa") sz.matura = { rok: s.sezon, wyniki: {}, zdana: true };
   o.szkola = sz;
 }
 

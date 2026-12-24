@@ -13,3 +13,4 @@ import "./dojazdy";
 import "./pieniadze";
 import "./media";
 import "./lokalnie";
+import "./choroby"; // P63 (2.1.20): choroby i infekcje sezonowe

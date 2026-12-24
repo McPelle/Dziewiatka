@@ -1,5 +1,4 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
-import { zapewnijImiona } from "./strazImion";
 import { zastosujPaczkiSwiata } from "./aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { ZPN_MLODZIEZOWIEC_SZKOLONY } from "./lista2Reszta/mlodziezowiec";
@@ -18,6 +17,7 @@ import { klubDoKariery } from "./generatorKarier/klubyKariery";
 import { POZIOM_REALNYCH, wiekWgKlasy } from "./osobyGenerowane/osoby";
 import { odrealnijKluby } from "./osobyGenerowane/straz";
 import { bezImiennika, imiennikRealnej } from "./osobyGenerowane/realne";
+import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { miastoMs } from "./generatorRozmow/odmiana"; // tylko odczyt (miejscownik miejscowości) — bez importów, bez cykli
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GORALSKIE, PRZEDROSTKI, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../data/nazwy";
 import ROSTERY_JSON from "../../assets/rostery.json";
@@ -884,7 +884,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
   uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
-  zapewnijDna(s); zapewnijImiona(s); yield etap("Twarze"); // sesja 7: każda osoba z własnym imieniem i nazwiskiem (strazImion) // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
+  zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób
     for (let i = 0; i < wszyscy.length; i += 400) { zapewnijUmiejetnosci(s, wszyscy.slice(i, i + 400)); if (i + 400 < wszyscy.length) yield { krok, razem, opis: "Umiejętności" }; } }
@@ -893,6 +893,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   yield etap("Stroje");
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
+  if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   return s;
 }
 

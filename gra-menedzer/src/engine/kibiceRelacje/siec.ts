@@ -1,16 +1,19 @@
 // Łatka 1.9 — sieć relacji kibiców PIERWSZYCH drużyn: zgody, układy (pary z danych oraz sojusze trójstronne i dalsze —
 // kliki ≥3 klubów wzajemnie w zgodzie/układzie) i kosy. Tylko dane: RELACJE_KIBICOW (scripts/kibice — karty ekip i sekcje
 // „Kibice” pl.wikipedii, stan 2026; źródła w scripts/kibice/zrodla.json, w grze NIE pokazywane). Relacja nieznana = brak
-// relacji (nic nie dopowiadamy). Rezerwy nie mają relacji. Bez importów silnika (kibice, mecz, transfery, życie klubu czytają).
+// relacji (nic nie dopowiadamy). Rezerwy (II, III) mają relacje pierwszej drużyny 1:1 (./druzyna.ts — przywrócone sprzed łatki 1.9).
+// Bez importów silnika (kibice, mecz, transfery, życie klubu czytają).
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
 import { REZERWY_SIECI } from "../../data/relacjeKibicowSiec";
 import { GRUPY_KIBICOW } from "../../data/grupyKibicow";
 import { trescDozwolona, maWulgaryzm, powodOdrzucenia } from "../generatorKibicow/tekst";
 import type { Klub, StanGry } from "../types";
 import type { RelacjaPary, TypRelacji } from "./typy";
+import { druzynaKibicow, nazwaPierwszejDruzyny } from "./druzyna";
 
 export const paraKibicow = (a: string, b: string) => (a < b ? a + "\n" + b : b + "\n" + a);
-/** Nazwa drużyny rezerw (z list gry albo „II”/„III” w nazwie) — rezerwy nie mają relacji kibicowskich. */
+/** Nazwa drużyny rezerw (z list gry albo „II”/„III” w nazwie) — w danych sieci pary mają tylko pierwsze drużyny; rezerwy
+ *  dziedziczą je przez druzynaKibicow / nazwaPierwszejDruzyny. */
 export const toRezerwy = (n: string) => n in REZERWY_SIECI || /(^|\s)(II|III)(\s|$)/.test(n) || /\brezerw/i.test(n);
 
 interface Indeks { n: number; typ: Map<string, TypRelacji>; sasiedzi: Map<string, Set<string>>; sojusze: string[][]; wSojuszu: Map<string, string[][]>; sprzeczne: string[] }
@@ -49,8 +52,9 @@ function indeks(): Indeks {
   return (_ix = { n: RELACJE_KIBICOW.length, typ, sasiedzi, sojusze: sj, wSojuszu, sprzeczne });
 }
 
-/** Relacja z danych dla nazw pierwszych drużyn (bez relacji zmienionych w grze). */
-export function relacjaDanych(a: string, b: string): TypRelacji | null {
+/** Relacja z danych (bez relacji zmienionych w grze); nazwy rezerw → pierwsza drużyna. */
+export function relacjaDanych(a0: string, b0: string): TypRelacji | null {
+  const a = nazwaPierwszejDruzyny(a0), b = nazwaPierwszejDruzyny(b0);
   if (a === b || toRezerwy(a) || toRezerwy(b)) return null;
   return indeks().typ.get(paraKibicow(a, b)) ?? null;
 }
@@ -59,10 +63,12 @@ export function sojuszPary(a: string, b: string): string[] | undefined {
   return (indeks().wSojuszu.get(a) ?? []).find((s) => s.includes(b));
 }
 
-/** Relacja kibiców dwóch klubów gry (pierwsze drużyny): relacja zmieniona w grze (s.relacjeDyn) > dane. Brak = null. */
+/** Relacja kibiców dwóch klubów gry: relacja zmieniona w grze (s.relacjeDyn) > dane. Rezerwy = pierwsza drużyna; ten sam klub
+ *  (rezerwy z własną pierwszą drużyną) albo brak = null. */
 export function relacjaKlubow(s: StanGry, aId: string, bId: string): RelacjaPary | null {
-  const ka = s.kluby[aId], kb = s.kluby[bId];
-  if (!ka || !kb || aId === bId || ka.rezerwaDla || kb.rezerwaDla || toRezerwy(ka.nazwa) || toRezerwy(kb.nazwa)) return null;
+  const a0 = s.kluby[aId], b0 = s.kluby[bId]; if (!a0 || !b0) return null;
+  const ka = druzynaKibicow(s, a0), kb = druzynaKibicow(s, b0);
+  if (ka.id === kb.id || toRezerwy(ka.nazwa) || toRezerwy(kb.nazwa)) return null;
   let typ: TypRelacji | null = null, dyn = false;
   const t = s.relacjeDyn;
   if (t) for (let i = t.length - 1; i >= 0; i--) { const r = t[i]; if ((r.a === ka.nazwa && r.b === kb.nazwa) || (r.a === kb.nazwa && r.b === ka.nazwa)) { typ = r.typ; dyn = true; break; } }
@@ -72,11 +78,12 @@ export function relacjaKlubow(s: StanGry, aId: string, bId: string): RelacjaPary
   return { typ, sojusz, dynamiczna: dyn };
 }
 
-/** Relacje klubu z innymi klubami świata gry (pierwsze drużyny) — do opisów i wydarzeń. */
-export function relacjeKlubuWSwiecie(s: StanGry, k: Klub): { zgody: Klub[]; kosy: Klub[] } {
+/** Relacje klubu z innymi klubami świata gry (pierwsze drużyny; rezerwy — te same co ich pierwsza drużyna) — do opisów i wydarzeń. */
+export function relacjeKlubuWSwiecie(s: StanGry, k0: Klub): { zgody: Klub[]; kosy: Klub[] } {
   const zgody: Klub[] = [], kosy: Klub[] = [];
-  if (k.rezerwaDla || toRezerwy(k.nazwa)) return { zgody, kosy };
-  for (const o of Object.values(s.kluby)) { if (!o || o.id === k.id) continue; const r = relacjaKlubow(s, k.id, o.id); if (r) (r.typ === "kosa" ? kosy : zgody).push(o); }
+  const k = druzynaKibicow(s, k0);
+  if (toRezerwy(k.nazwa)) return { zgody, kosy };
+  for (const o of Object.values(s.kluby)) { if (!o || o.id === k.id || druzynaKibicow(s, o) !== o) continue; const r = relacjaKlubow(s, k.id, o.id); if (r) (r.typ === "kosa" ? kosy : zgody).push(o); }
   return { zgody, kosy };
 }
 
@@ -93,7 +100,8 @@ export const paryDanych = (): [string, string, TypRelacji][] => [...indeks().typ
 const ZAKAZANE = /hool|terror|banit|chulig|firma|bojów|bojow|fight|army|armia|wojown|nienawi|krew|śmier|smier|zabij|wróg|wrog|kurw|jeb|chuj|pierd|88|14|white|power|pride|honor|ojczyzn|narod|nacjo|kibole|szalikowc|sprawc|psy|zyd|żyd|cyga|ruski|sz\*|\*/i;
 /** Prawdziwa, neutralna nazwa grupy kibiców klubu (ultras/fanklub/flaga z danych; nigdy grupy chuligańskie) albo undefined. */
 export function nazwaGrupyNaFlage(nazwaKlubu: string): string | undefined {
-  const g = GRUPY_KIBICOW[nazwaKlubu]; if (!g || toRezerwy(nazwaKlubu)) return undefined;
+  const n = nazwaPierwszejDruzyny(nazwaKlubu); // rezerwy: grupy pierwszej drużyny
+  const g = GRUPY_KIBICOW[n]; if (!g || toRezerwy(n)) return undefined;
   const kand = [...(g.ultras ?? []), ...(g.flagi ?? []), ...(g.fanklub ?? [])];
   const chul = new Set(g.chuligani ?? []); // nazwa, która w danych figuruje też jako grupa chuligańska — nigdy na flagę
   return kand.find((n) => n.length >= 3 && n.length <= 32 && !chul.has(n) && !ZAKAZANE.test(n) && napisFlagiDozwolony(n));

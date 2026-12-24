@@ -20,6 +20,8 @@ import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
 import { ochronaAI, sponsorzyRynkowi } from "./rownowaga";
 import { imieINazwisko } from "../odmiana";
+import { budzetMurawyPlanu } from "../murawa/dane";
+import { prawaMedialneKlubu } from "../finanseRealia/prawaMedialne";
 
 const u01 = (klucz: string) => (haszDna(klucz) % 100000) / 100000;
 const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -58,16 +60,8 @@ const CATERING_WIDZ = [9, 7, 6, 5, 4.5, 4, 3.5, 3, 3];
 // zysk netto sklepu na widza (po VAT, towarze i obsłudze) — jak sklep kibica gracza przy „Dalej” (scripts/ekonomia-rownowaga)
 const SKLEPIK_WIDZ = [7, 4, 1.5, 0.3, 0.15, 0.1, 0.05, 0.02, 0.02];
 
-const PULA_TV_ESA = 301_000_000;
-/** Prawa TV na sezon: Ekstraklasa wg zasad podziału ESA (jak sezon.ts), wyżej ryczałt PZPN, niżej brak. */
-export function prawaTV(s: StanGry, k: Klub): number {
-  if (k.poziom !== 1) return zPoziomu(PRAWA_TV, k.poziom);
-  const liga = s.ligi[0]; if (!liga?.kluby.includes(k.id)) return PRAWA_TV[0];
-  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
-  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
-  const msc = Math.max(1, tab.findIndex((w) => w.klubId === k.id) + 1 || n);
-  return PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / ((n * (n + 1)) / 2) + PULA_TV_ESA * 0.14 * Math.max(0.05, k.renoma) / sumR;
-}
+/** Prawa TV na sezon — podział puli szczebla (finanseRealia/prawaMedialne.ts, ta sama funkcja co w sezon.ts). */
+export function prawaTV(s: StanGry, k: Klub): number { return prawaMedialneKlubu(s, k.id); }
 
 /** Fundusz płac (zł/sezon) z bieżącej kadry. */
 export const placeKlubu = (s: StanGry, k: Klub) => k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0);
@@ -225,6 +219,11 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
     let x = kTyp[i] * skalaNizej * fK * (0.9 + 0.2 * new Los("koszt", k.id, kod, s.sezon).f());
     if (kod === "obiekt" && wl === "samorzad") x *= 0.65;                          // obiekt gminny/MOSiR — symboliczna dzierżawa
     if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, zPoziomu(WIDZOWIE, p) * 3), 0.2), 0.8, 1.3);
+    // 2.1.24 (jeden mechanizm): plan obiektu nie schodzi poniżej budżetu murawy szczebla (murawa/dane.budzetMurawyPlanu —
+    // ta sama kwota, którą klub gracza wydaje w module murawy: etatowy greenkeeper, pomocnicy, nawozy, woda). Murawa nie
+    // tanieje ani na obiekcie gminnym, ani przy małych trybunach: wcześniej Siarka (gminny ×0,65) i Moravia (800 miejsc ×0,8)
+    // miały w planie 93–120 tys. zł, a murawa w grze kosztowała je 165–185 tys. — gracz tracił do AI 5–6% budżetu.
+    if (kod === "obiekt") x = Math.max(x, budzetMurawyPlanu(p, k.renoma));
     if (kod === "mlodziez") x *= 0.6 + 0.15 * (k.akademia ?? 2);
     if (kod === "sedziowie") x += ochrona;
     if (kod === "administracja") x += drobne * zamoznosc; // służby porządkowe i medyczne meczów u siebie (u gracza: moduł bezpieczeństwa)

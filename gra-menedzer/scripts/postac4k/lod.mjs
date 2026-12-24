@@ -16,7 +16,7 @@ const [wej, wyj] = process.argv.slice(2);
 export const CELE = {
   Skora: [1700, 800], Koszulka: [900, 420], Spodenki: [400, 260], Getry: [420, 260], Buty: [560, 240], Wlosy: [300, 140],
   Lajkry: [150, 80], Skarpety: [250, 150], Przedramie: [300, 140], Dlonie: [450, 180], Oczy: [200, 60], Spodnie: [420, 220],
-  Rogowka: [null, null], KolnierzButa: [null, null], Sznurowki: [null, null], Rzesy: [null, null],
+  Rogowka: [null, null], KolnierzButa: [null, null], Sznurowki: [null, null], Rzesy: [null, null], Stopy: [null, null],
 };
 
 const b = fs.readFileSync(wej);

@@ -22,6 +22,8 @@ export interface Uraz {
   indyw?: number; // od tego dnia trening indywidualny
   pelny?: number; // od tego dnia pełny trening z drużyną
   ciezki?: boolean;
+  decyzja?: "pelna" | "szybka" | "operacja" | "zachowawcza"; spec?: boolean; // P56: decyzja o rehabilitacji, konsultacja u specjalisty
+  mech?: string;  // P55 (2.1.20): mechanizm urazu (zderzenie głową, wślizg, sprint, zmęczenie, przeciążenie)
   kol?: number;   // ostatnio zsynchronizowana wartość z.kontuzja (zmiany z innych modułów przesuwają datę powrotu o 7 dni/kolejkę)
 }
 
@@ -57,14 +59,51 @@ export function dzisiaj(s: StanGry): number {
   return memo.v;
 }
 
+// P53 (2.1.18 / 2.1.20): obciążenia → rodzaj urazu. Skoki obciążeń (ACWR) wiążą się z urazami bezkontaktowymi tkanek miękkich
+// (Gabbett T.J., „The training–injury prevention paradox”, Br J Sports Med 2016;50:273–280: strefa 0,8–1,3, ryzyko > 1,5).
+// Mnożnik = ten sam, którym obciążenia podnoszą ryzyko urazu na treningu (generatorTreningu/obciazenia: ryzykoObciazen —
+// rejestruje się sam, bez cyklu importów); działa w każdym losowaniu urazu (mecz symulowany, na żywo, trening), obie kariery.
+let wplywObciazen: ((s: StanGry, z: Zawodnik) => number) | null = null;
+export function ustawWplywObciazen(f: ((s: StanGry, z: Zawodnik) => number) | null) { wplywObciazen = f; }
+/** Urazy bezkontaktowe tkanek miękkich (mięśnie, ścięgna, pachwina) — na nie działa przeciążenie. */
+export const URAZ_PRZECIAZENIOWY = /mięśnia|pachwiny|ścięgna|dwugłowego|Achillesa/;
+export const mnoznikPrzeciazenia = (s: StanGry, z: Zawodnik) => Math.max(1, wplywObciazen?.(s, z) ?? 1);
+
+// P55 (2.1.20): rodzaj urazu zależy od mechanizmu — gra głową (zderzenia głową), odbiór (wślizgi → staw skokowy, kolano),
+// szybkość (sprinty → mięśnie dwugłowe, Achilles), zmęczenie (kondycja < 75 — ten sam próg i spadek 1,2%/pkt co ocena na mecz
+// w mecz.ts: ocenaNaMecz) i przeciążenie (P53). Waga typu × (0,5 + umiejętność/100) — przy przeciętnej umiejętności (50)
+// bez zmian, więc łączna częstość urazów się nie zmienia, tylko ich rodzaj. Źródła jakościowe (README): UEFA Elite Club Injury
+// Study — Ekstrand J., Hägglund M., Waldén M., Br J Sports Med 2011;45:553–558 (urazy mięśniowe ~1/3, najczęściej mięśnie
+// dwugłowe uda; więcej urazów pod koniec połów meczu — zmęczenie). Pogoda w meczu: luka (wymaga haka w mecz.ts).
+const MECHANIZMY: { mech: string; re: RegExp; um: "glow" | "odb" | "szyb" }[] = [
+  { mech: "zderzenie głową", re: /wstrząśnienie/, um: "glow" },
+  { mech: "wślizg / starcie", re: /stawu skokowego|więzadła|łąkotki/, um: "odb" },
+  { mech: "sprint", re: /dwugłowego|naciągnięcie|Achillesa/, um: "szyb" },
+];
+const ostatniMech = new Map<string, string>();
+przyNowejGrze(() => ostatniMech.clear());
+const mnZmeczenia = (z: Zawodnik) => (z.kondycja < 75 ? 1 + (75 - z.kondycja) * 0.012 : 1);
+
 /** Losuje typ i długość urazu (dni) — ciężkość, podatność, wiek, naturalna sprawność; sztab medyczny i baza skracają (klub gracza). */
+/** 2.1.21 (sesja 2): wpływ aury i stanu boiska na CZĘSTOŚĆ urazów w meczu — ta sama formuła co w zagrajMecz (mecz.ts:
+ *  `kontuzjaMn` = pogoda < 1 → 1 + (1 − pogoda)·2,2; boisko → 1 + (boisko − 1)·0,6), teraz również w meczu na żywo
+ *  (kariery grane = symulowane). Przy normalnej aurze i boisku = 1 (kalibracja bez zmian). */
+export function mnoznikUrazuWarunkow(pogodaGole = 1, boisko = 1): number {
+  return (pogodaGole < 1 ? 1 + (1 - pogodaGole) * 2.2 : 1) * (1 + (boisko - 1) * 0.6);
+}
+
 export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?: boolean; murawa?: "podgrzewana" | "naturalna" | "sztuczna" } = {}): { typ: string; dni: number; ciezki: boolean } {
   const pula = TYPY_URAZOW.filter((t) => (o.ciezki ? t.ciezki || t.dni[1] >= 42 : o.lekki ? t.lekki : true) && (!t.tylkoSztuczna || o.murawa === "sztuczna"));
   const pod = z.podatnosc ?? 1;
   // R161: sztuczna murawa — więcej skręceń stawu skokowego i urazów kolan (większa przyczepność korków), otarcia skóry
   const sztuczna = (x: TypUrazu) => (o.murawa !== "sztuczna" ? 1 : /stawu skokowego|kolana|krzyżowego/.test(x.typ) ? 1.5 : 1);
   const moj = z.klubId === s.mojKlub;
-  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) * (moj ? wagaCiezkiegoUrazu(s) : 1) : 1) * sztuczna(x)); // trudnosc: ciężkie urazy rzadziej na Łatwym
+  const prz = mnoznikPrzeciazenia(s, z); // P53: przeciążenie → więcej urazów mięśniowych i ścięgien
+  const d = detale(z);
+  const mech = (x: TypUrazu) => { const m = MECHANIZMY.find((q) => q.re.test(x.typ)); return m ? 0.5 + d[IDX[m.um]] / 100 : 1; };
+  const zm = mnZmeczenia(z);
+  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) * (moj ? wagaCiezkiegoUrazu(s) : 1) : 1) * sztuczna(x) * (URAZ_PRZECIAZENIOWY.test(x.typ) ? prz * zm : 1) * mech(x));
+  ostatniMech.set(z.id, MECHANIZMY.find((q) => q.re.test(t.typ))?.mech ?? (URAZ_PRZECIAZENIOWY.test(t.typ) ? (zm > 1 ? "zmęczenie" : prz > 1 ? "przeciążenie" : "bez kontaktu") : o.murawa === "sztuczna" && t.tylkoSztuczna ? "sztuczna murawa" : "starcie")); // trudnosc: ciężkie urazy rzadziej na Łatwym
   let dni = los(t.dni[0], t.dni[1]);
   const spraw = detale(z)[IDX.spraw];
   dni *= (1.15 - spraw / 330) * (z.wiek >= 31 ? 1.1 : 1) * (pod >= 1.2 ? 1.1 : 1);
@@ -81,6 +120,8 @@ export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?
 export function nadajUraz(s: StanGry, z: Zawodnik, typ: string, dni: number, ciezki = dni >= 42): void {
   const od = dzisiaj(s);
   const u: Uraz = { typ, od, do: od + dni, ciezki };
+  const mech = ostatniMech.get(z.id); if (mech) { u.mech = mech; ostatniMech.delete(z.id); } // P55: mechanizm z losowania urazu
+  z.skrotRehab = 0; // P56: nowy uraz — nowa decyzja o rehabilitacji
   if (dni >= 10) { u.indyw = od + Math.round(dni * 0.6); u.pelny = od + Math.round(dni * 0.85); }
   z.kontuzja = Math.max(1, Math.ceil(dni / 7));
   u.kol = z.kontuzja;
@@ -124,7 +165,7 @@ export function ryzykoNawrotu(s: StanGry, z: Zawodnik): number {
   const ile = dzisiaj(s) - z.powrotPoUrazie;
   if (ile > 21 || ile < 0) return 1;
   const fizjo = z.klubId === s.mojKlub ? poziomSztabu(s, "fizjo") : 2;
-  return 1 + (1.2 - fizjo * 0.15) * (1 - ile / 21);
+  return 1 + (1.2 - fizjo * 0.15) * (1 - ile / 21) * (1 + (z.skrotRehab ?? 0) / 21); // P56: skrócona rehabilitacja — wyższe ryzyko w tym samym oknie
 }
 
 /** Etap powrotu po urazie (do UI). */
@@ -138,7 +179,7 @@ export function etapUrazu(s: StanGry, z: Zawodnik): { etap: "leczenie" | "trenin
 export function opisPowrotu(s: StanGry, z: Zawodnik): string {
   const e = etapUrazu(s, z);
   if (!e) return z.kontuzja > 0 ? `${z.kontuzja} kol.` : "zdrowy";
-  return `${z.uraz!.typ} — ${e.dni <= 0 ? "wraca dziś" : `wróci za ok. ${e.dni} ${e.dni === 1 ? "dzień" : "dni"} (${e.data})`} · etap: ${e.etap}`;
+  return `${z.uraz!.typ}${z.uraz!.mech ? ` (${z.uraz!.mech})` : ""} — ${e.dni <= 0 ? "wraca dziś" : `wróci za ok. ${e.dni} ${e.dni === 1 ? "dzień" : "dni"} (${e.data})`} · etap: ${e.etap}`;
 }
 /** Szansa (rzadko), że lekki uraz przedłuży się przy pośpiechu — wołane, gdy zawodnik gra krótko po powrocie. */
 export function czyNawrot(s: StanGry, z: Zawodnik): boolean { return szansa(0.02 * (ryzykoNawrotu(s, z) - 1)); }

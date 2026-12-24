@@ -23,7 +23,7 @@ MIEDNICA_Y = 1.0290  # wysokość stawu biodrowego starego modelu (klipy przesuw
 
 # grubość warstw [m] — strój leży NA ciele, skóra pod nim jest usuwana (bez przenikania), z zakładką przy brzegach
 # głębokość podwinięcia obrąbka [m] (od brzegu powłoki w stronę skóry)
-OBRABEK = {"Koszulka": 0.006, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
+OBRABEK = {"Koszulka": 0.003, "Spodenki": 0.0058, "Getry": 0.0015, "Spodnie": 0.008}
 BRZEG_SPODENEK = 0.67  # = krojStroju.KROJ_SPODENEK.brzeg — ~9 cm nad środkiem rzepki (FILMY_ANALIZA §10, K11)
 CIECIE_SPODENEK = BRZEG_SPODENEK + 0.006  # cięcie tkaniny: podwinięty obrąbek kończy się dokładnie na BRZEG_SPODENEK
 OFF = {"Spodnie": 0.016, "Koszulka": 0.0105, "Spodenki": 0.0085, "Buty": 0.0045, "Getry": 0.006, "Skarpety": 0.0045, "Wlosy": 0.016}
@@ -656,6 +656,9 @@ def kolnierz_dzianinowy(Sk, y0=0.052, y1=0.118, NH=14, NK=48, luz=0.0025):
 
 
 # ———————————————————————————— główna procedura ————————————————————————————
+BRZEG_CZAPKI = []  # wierzchołki brzegu czapki włosów (normalne skóry na styku)
+
+
 def main():
     arg = sys.argv[1:]
     wyj = arg[0]
@@ -734,6 +737,22 @@ def main():
     u = mim.pop("_usm") * 0.1 * s; x = Vg[:, 0]; wl = np.clip(0.5 + x / 0.02, 0, 1)
     morfy["e_usmL"] = u * wl[:, None]; morfy["e_usmP"] = u * (1 - wl)[:, None]
     for k, D in mim.items(): morfy[k] = D * 0.1 * s
+    # 2.1.20 (E2, twarz wg N10 przez bryłę): „rzezba” — cele MakeHuman twarzy przesuwają ≤ 5–9 mm przy pełnej wadze, a DNA daje
+    # z nich miękką, chłopięcą bryłę. Własny morf (pola gaussowskie przy punktach twarzy zmierzonych na tej siatce: oko 1,770 m,
+    # czubek nosa 1,725 m): łuk brwiowy do przodu, kości policzkowe na zewnątrz, zapadnięcie pod nimi, szerszy kąt żuchwy (~2–2,5 mm
+    # przy wadze 1 — po ×2: 4–5 mm). Waga z DNA (twarzModelu: dorośli mężczyźni mocniej) — bryła jak twarze zawodników Gry B (N10), bez skanów
+    def _pole(c, r, d):
+        out = np.zeros((n, 3))
+        for zn in (1, -1):
+            cc = np.array([c[0] * zn, c[1], c[2]]); q = (Vg[:n] - cc) / np.array(r); w = np.exp(-(q ** 2).sum(1))
+            out += w[:, None] * np.array([d[0] * zn, d[1], d[2]])[None]
+        return out
+    rz = (_pole((0.03, 1.792, 0.165), (0.024, 0.009, 0.03), (0.0, 0.0006, 0.0022))
+          + _pole((0.056, 1.748, 0.128), (0.02, 0.013, 0.03), (0.0018, 0.0, 0.0012))
+          + _pole((0.05, 1.703, 0.118), (0.016, 0.014, 0.03), (-0.0016, 0.0, -0.0012))
+          + _pole((0.058, 1.655, 0.06), (0.02, 0.018, 0.035), (0.0025, 0.0, 0.0005)))
+    rz *= 2.0 * ((Vg[:n, 1] > 1.6) & (Vg[:n, 2] > -0.02))[:, None]  # ×2: ~4–5 mm przy wadze 1
+    morfy["rzezba"] = rz
     morfy["grzywka"] = np.zeros((n, 3)); morfy["lysy"] = np.zeros((n, 3))  # czapka włosów (niżej)
     stare = [k for k in J["meshes"][0]["extras"]["targetNames"] if k in morfy]
     nazwy = [k for k in stare] + [k for k in morfy if k not in stare]
@@ -849,6 +868,29 @@ def main():
     tri_all, tri_uv = T, TU
     log("po cięciach:", len(T), "trójkątów,", n, "wierzchołków")
     Nall = normalne(Vg, tri_all)
+    # 2.1.20 (E2 POWRÓT 1, pkt 3): cięcia (linia włosów przez czoło, y ≈ 1,83) zostawiają zawinięte, cienkie trójkąty — normalne
+    # wierzchołków na linii cięcia odwrócone o 90–180° (jasna pozioma linia przez czoło i ślad na skroni w świetle meczu).
+    # Normalna skierowana do wnętrza głowy → średnia dobrych sąsiadów (w ostateczności kierunek promieniowy)
+    Ek = np.concatenate([tri_all[:, [0, 1]], tri_all[:, [1, 2]], tri_all[:, [2, 0]]]); Ek = np.concatenate([Ek, Ek[:, ::-1]])
+    przyCieciu = np.abs(f_wlosy(np.arange(n))) < 0.03  # tylko pas przy linii cięcia włosów (uszy, wargi, powieki, palce mają ostre krawędzie celowo)
+    srG = jp["head"] + np.array([0, 0.035, -0.02]); rad = Vg - srG; rad /= np.maximum(1e-9, np.linalg.norm(rad, axis=1))[:, None]
+    Nn = Nall / np.maximum(1e-14, np.linalg.norm(Nall, axis=1))[:, None]
+    zle = przyCieciu & ((Nn * rad).sum(1) < 0.2)  # normalna do wnętrza głowy (zawinięte trójkąty na linii cięcia)
+    zle0 = int(zle.sum())
+    for _ in range(4):
+        if not zle.any(): break
+        dobre = ~zle; Sn = np.zeros_like(Nn); np.add.at(Sn, Ek[:, 0], Nn[Ek[:, 1]] * dobre[Ek[:, 1]][:, None])
+        ma = np.linalg.norm(Sn, axis=1) > 1e-9; nap = zle & ma
+        Nn[nap] = Sn[nap] / np.linalg.norm(Sn[nap], axis=1)[:, None]; zle = zle & ~ma
+    Nn[zle] = rad[zle]
+    # cienkie trójkąty po obu stronach cięcia: normalne ważone polem skaczą o ~15° na 1,5 mm (grzbiet światła przez całe czoło) —
+    # wygładzenie normalnych w pasie cięcia (Laplace w przestrzeni normalnych, sąsiedzi z całej siatki)
+    pas = np.abs(f_wlosy(np.arange(n))) < 0.06
+    for _ in range(6):
+        Sn = np.zeros_like(Nn); np.add.at(Sn, Ek[:, 0], Nn[Ek[:, 1]]); Sn /= np.maximum(1e-14, np.linalg.norm(Sn, axis=1))[:, None]
+        Nn[pas] = Nn[pas] * 0.4 + Sn[pas] * 0.6; Nn /= np.maximum(1e-14, np.linalg.norm(Nn, axis=1))[:, None]
+    Nall = Nn
+    log("normalne odwrócone na linii cięcia włosów:", zle0, "poprawione; wygładzony pas cięcia:", int(pas.sum()), "wierzchołków")
     # ——— regiony: strefa + wartości pól w środku trójkąta (linie cięć są gładkie, więc i brzegi części) ———
     C = Vg[T].mean(1); kb = kosc_tr(T); sgn = np.where(C[:, 0] > 0, "l", "r")
     def tc(c, a, b, s_): return float(t_os(c[None], a + "_" + s_, b + "_" + s_)[0])
@@ -900,6 +942,20 @@ def main():
         return m
     # wcięcie między pośladkami: dla powłok stroju zastępujemy je „mostem” (wierzchołki wyciągnięte na obwiednię i rozłożone
     # równomiernie relaksacją) — bez zagiętych trójkątów na środku pleców i spodenek
+    # 2.1.20 (E2 POWRÓT 1, pkt 2): przód krocza — spodenki jak „pielucha” z wybrzuszeniem: wypukłość to bryła ciała MakeHuman
+    # (pod spodenkami niewidoczna), więc spłaszczona sama skóra: płasko na wysokości przodu ud, dołek między udami wypełniony,
+    # relaksacja; powłoki strojów idą za nią (warunek ≥ 4 mm od skóry nie odtwarza już wybrzuszenia)
+    przod_k = (Vg[:, 2] > 0.0) & (np.abs(Vg[:, 0]) < 0.065) & (Vg[:, 1] > 0.76) & (Vg[:, 1] < 0.95)
+    uda_i = np.nonzero((Vg[:, 2] > -0.02) & (np.abs(Vg[:, 0]) > 0.065) & (np.abs(Vg[:, 0]) < 0.13) & (Vg[:, 1] > 0.74) & (Vg[:, 1] < 1.01))[0]
+    zcel = Vg[:, 2].copy()
+    for i_ in np.nonzero(przod_k)[0]:
+        ok = np.abs(Vg[uda_i, 1] - Vg[i_, 1]) < 0.01
+        if ok.any():
+            zb = Vg[uda_i[ok], 2].max() - 0.003
+            zcel[i_] = zb if Vg[i_, 1] < 0.91 else min(Vg[i_, 2], zb + 0.1 * abs(Vg[i_, 0]))
+    Vg[przod_k, 2] = zcel[przod_k]
+    for _ in range(40): Vg = wygladz(Vg, kr, przod_k, 1, 0.5)
+    Nn_ = normalne(Vg, tri_all); Nall[przod_k] = Nn_[przod_k]
     Vmost = Vg.copy()
     lata = (Vg[:, 2] < -0.02) & (np.abs(Vg[:, 0]) < 0.06) & (Vg[:, 1] > 0.74) & (Vg[:, 1] < 1.12)
     tyl_i = np.nonzero((Vg[:, 2] < -0.02) & (Vg[:, 1] > 0.72) & (Vg[:, 1] < 1.14) & (np.abs(Vg[:, 0]) < 0.2))[0]
@@ -948,6 +1004,11 @@ def main():
     for _ in range(20):
         S_ = np.zeros_like(Pk); np.add.at(S_, kb_[:, 0], Pk[kb_[:, 1]]); dg = np.bincount(kb_[:, 0], minlength=n)
         m_ = hem & (dg > 0); Pk[m_] = Pk[m_] * 0.5 + 0.5 * (S_[m_] / dg[m_][:, None]); Pk[m_, 1] = Vg[m_, 1] + (Pk[m_, 1] - Vg[m_, 1]) * 0  # linia na stałej wysokości
+    # (pkt 2) pomiar odstępu rękawa i barków od skóry (Gra B N3: rękaw ≤ 1,5 cm). Ograniczanie odstępu łamało strażnika 164
+    # (parada z ręką w górze: skóra barku/ramienia wychodzi ponad ciaśniejszy rękaw) — zostaje pomiar
+    dK = np.einsum("ij,ij->i", Pk - Vg, Nall); mKo = wierzch(["Koszulka", "KS"])
+    for opis_, mm_ in (("rękaw", mKo & np.isin(np.arange(n), np.unique(tri_all[Z == "reka"]))), ("barki y>1.38", mKo & (Vg[:, 1] > 1.38))):
+        if mm_.any(): log(f"  odstęp {opis_}: mediana {np.median(dK[mm_])*1000:.1f} mm, p90 {np.percentile(dK[mm_], 90)*1000:.1f}, maks {dK[mm_].max()*1000:.1f}")
     Ps = powloka(["Spodenki", "KS"], OFF["Spodenki"], 30, luzS)
     # spodenki: tył przerzucony nad wcięciem między pośladkami (poziomo, z obu pośladków), krok bez wcinania
     mSp = wierzch(["Spodenki"]) & ~brzeg(["Spodenki", "KS"]) & (np.abs(Vg[:, 0]) < 0.07) & (Vg[:, 2] < 0.0)
@@ -956,6 +1017,17 @@ def main():
         ok = (np.abs(S[:, 1] - Ps[i, 1]) < 0.012) & (np.abs(S[:, 0]) < 0.09)
         if ok.any(): Ps[i, 2] = min(Ps[i, 2], S[ok, 2].min() + 0.004 * (np.abs(Ps[i, 0]) / 0.07))
     Ps = wygladz_taubin(Ps, kr, mSp, 8)
+    # (pkt 2) przód spodenek wisi prosto z bioder i podbrzusza (Gra B N3), nie wchodzi łukiem w krocze („pielucha”):
+    # z ≥ najbardziej wysunięty punkt powyżej − 0,15·dy (okno gaussowskie w x), potem wygładzenie
+    mPr = wierzch(["Spodenki"]) & ~brzeg(["Spodenki", "KS"]) & (Vg[:, 2] > 0.0) & (np.abs(Vg[:, 0]) < 0.13) & (Vg[:, 1] < 0.95)
+    Sp_ = Ps[wierzch(["Spodenki", "KS"]) & (Vg[:, 2] > 0.0)]; iP = np.nonzero(mPr)[0]
+    for i0 in range(0, len(iP), 400):
+        ii = iP[i0:i0 + 400]; P = Ps[ii]
+        dy = Sp_[None, :, 1] - P[:, None, 1]; dx = np.abs(Sp_[None, :, 0] - P[:, None, 0])
+        wx = np.exp(-(dx / 0.02) ** 2); gor = (dy > 0) & (dy < 0.2)
+        zp = np.where(gor, Sp_[None, :, 2] - 0.15 * dy - (1 - wx) * 0.05, -9).max(1)
+        Ps[ii, 2] = np.maximum(P[:, 2], np.minimum(zp, P[:, 2] + 0.03))
+    Ps = wygladz_taubin(Ps, kr, mPr, 10)
     # zakładka koszulki na spodenkach: spodenki pod koszulką tuż przy skórze (nigdy nie przebijają koszulki)
     mKS = wierzch(["KS"])
     Ps[mKS] = Vg[mKS] + Nall[mKS] * 0.003
@@ -980,14 +1052,16 @@ def main():
     # nie przebija tkaniny (strażnik parytetu 164); wierzchołki wspólne z widoczną skórą zostają na miejscu (bez stopnia)
     widoczna = np.isin(reg, skora_reg) & ~pod_
     v_pod = np.setdiff1d(np.unique(tri_all[pod_]), np.unique(tri_all[widoczna]))
+    Vb_ = Vg.copy()  # 2.1.20: pozycje sprzed wciśnięcia zakładki — bose stopy (plaża) bez stopnia przy kolanie i kostce
     Vg[v_pod] -= Nall[v_pod] * 0.0025
     # skóra pod getrem (cała łydka): getr to osobna warstwa tkaniny — opuszczony odsłania TĘ SAMĄ skórę co kolano, ręce i twarz
     # (jeden materiał skóry; bez malowania „skóry” kolorem w shaderze getra — wymóg gracza: jednolita skóra)
-    plan.append(("Skora", np.nonzero(reg == "Getry")[0], Vg))
     plan.append(("Koszulka", np.nonzero(np.isin(reg, ["Koszulka", "KS"]))[0], Pk))
     plan.append(("Spodenki", np.nonzero(np.isin(reg, ["Spodenki", "KS"]))[0], Ps))
     plan.append(("Getry", np.nonzero(reg == "Getry")[0], Pg))
     plan.append(("Skarpety", np.nonzero(reg == "Skarpety")[0], Pg))
+    # 2.1.20 (sesja 5): bose stopy (plaża — FIFA Beach Soccer Laws, Przepis 4: bez obuwia) — skóra stopy z palcami MakeHuman pod
+    # skarpetą i butem (te same wierzchołki, wagi i morfy), widoczna tylko przy opcji „boso” (pilkarzModel)
     # G5.19 (2.1.20): długie spodnie osób spoza drużyn (sztab, ochrona, policja, dziennikarze…) — ta sama postać 4K co zawodnik.
     # Trójkąty nóg od pasa do kostki (spodenki, zakładka pod koszulką, lajkry, kolano, getr, skarpeta) jako WŁASNE kopie
     # (osobne UV), powłoka 12 mm nad skórą wygładzona (tkanina nad kolanem i łydką), dół schowany przy cholewce buta.
@@ -1002,11 +1076,24 @@ def main():
     t_spodni = np.arange(len(tri_all), len(tri_all) + len(sp_t))
     tri_all = np.concatenate([tri_all, tri_all[sp_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[sp_t]])
     plan.append(("Spodnie", t_spodni, Pn_))
+    # 2.1.20: WŁASNE kopie trójkątów (osobne UV) — wspólne z getrem dostawały UV walca dzianiny getra (pętla UV tkanin) i skóra łydki
+    # miała rozciągniętą teksturę w prążki (widoczne przy opuszczonym getrze i boso na plaży)
+    sg_t = np.nonzero(reg == "Getry")[0]; t_sg = np.arange(len(tri_all), len(tri_all) + len(sg_t))
+    tri_all = np.concatenate([tri_all, tri_all[sg_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[sg_t]])
+    plan.append(("Skora", t_sg, Vg))
+    st_t = np.nonzero(np.isin(reg, ["Skarpety", "Buty", "Getry"]))[0]; t_st = np.arange(len(tri_all), len(tri_all) + len(st_t))
+    tri_all = np.concatenate([tri_all, tri_all[st_t]]); tri_uv = np.concatenate([tri_uv, tri_uv[st_t]])
+    # bose stopy (plaża): łydka + stopa, własne kopie z UV skóry (UV skarpety/buta/getra nadpisuje pętla tkanin), na pozycjach sprzed
+    # wciśnięcia zakładki (Vb_) z normalnymi skóry — przykrywa wciśniętą łydkę siatki „Skora”; styk z kolanem bez stopnia
+    plan.append(("Stopy", t_st, Vb_))
+    # kostka: rzadka siatka łydki styka się z gęstą stopą — normalne skakały (ostra linia światła nad kostką); wygładzenie w pasie
+    NallB = Nall.copy(); pasB = np.zeros(len(NallB), bool); vB = np.unique(tri_all[st_t]); pasB[vB[(Vb_[vB, 1] > 0.06) & (Vb_[vB, 1] < 0.22)]] = True
+    for _ in range(8):
+        Sn = np.zeros_like(NallB); np.add.at(Sn, Ek[:, 0], NallB[Ek[:, 1]]); Sn /= np.maximum(1e-14, np.linalg.norm(Sn, axis=1))[:, None]
+        NallB[pasB] = NallB[pasB] * 0.4 + Sn[pasB] * 0.6; NallB /= np.maximum(1e-14, np.linalg.norm(NallB, axis=1))[:, None]
     # czapka włosów: skóra głowy nad linią włosów (pole f_wlosy > 0), odsunięta; morf „lysy” dociąga ją do czaszki
     czapka_t = np.nonzero((reg == "Skora") & (kb == "head") & (f_wlosy(np.arange(n))[T].mean(1) > 0))[0]
     mC = np.zeros(n, bool); mC[np.unique(tri_all[czapka_t])] = True
-    Pc0 = wygladz(Vg, kr, mC, 3)
-    Nc = normalne(Pc0, tri_all)
     from collections import Counter
     ek = Counter()
     for t in czapka_t:
@@ -1015,6 +1102,10 @@ def main():
     mb = np.zeros(n, bool)
     for (a, b), k in ek.items():
         if k == 1: mb[a] = mb[b] = True
+    # 2.1.20 (E2): brzeg czapki bez wygładzania (dokładnie na krawędzi skóry czoła) — szew na czole i skroniach
+    Pc0 = wygladz(Vg, kr, mC & ~mb, 3)
+    Nc = normalne(Pc0, tri_all)
+    BRZEG_CZAPKI[:] = []; BRZEG_CZAPKI.extend(np.nonzero(mb)[0].tolist())
     dcz = np.full(n, 1e9); dcz[mb] = 0
     for _ in range(30):
         nd_ = np.full(n, 1e9); np.minimum.at(nd_, a_, dcz[b_] + dl); dcz = np.minimum(dcz, nd_)
@@ -1158,17 +1249,23 @@ def main():
     nowe_plan = []
     for nm_, ti_, P_ in plan:
         if nm_ not in POWT or not len(ti_): nowe_plan.append((nm_, ti_, P_)); continue
-        pw = POWT[nm_]; C3 = P_[tri_all[ti_]]; Cm = C3.mean(1); UVc = np.zeros(C3.shape[:2] + (2,))
+        pw = POWT[nm_]; C3 = P_[tri_all[ti_]]; Cm = C3.mean(1); UVc = np.zeros(C3.shape[:2] + (2,)); ramie_all = np.zeros(len(ti_), bool)
         for st_, zn in (("l", 1), ("r", -1)):
             if nm_ == "Koszulka":
                 ramie = (Cm[:, 0] * zn > 0.17) & (Cm[:, 1] > 1.1)
-                for k in range(3): UVc[ramie, k] = _walec(C3[ramie, k], jp["upperarm_" + st_], jp["lowerarm_" + st_], 12, pw)
+                # POWRÓT 1: szczyt barku daleko od osi ramienia — walec ramienia rozciągał tam dzianinę (widoczne plamy ze schodkowym
+                # brzegiem po trójkątach na barkach); takie trójkąty zostają w UV tułowia
+                A_r, B_r = jp["upperarm_" + st_], jp["lowerarm_" + st_]; d_r = B_r - A_r; t_r = (Cm - A_r) @ d_r / (d_r @ d_r)
+                rad_r = np.linalg.norm(Cm - (A_r + t_r[:, None] * d_r), axis=1)
+                ramie &= (rad_r < 0.075) & (t_r > -0.05)
+                ramie_all |= ramie
+                for k in range(3): UVc[ramie, k] = _walec(C3[ramie, k], A_r, B_r, 12, pw)
             else:
                 kos = ("thigh_", "calf_") if nm_ == "Spodenki" else ("thigh_", "foot_") if nm_ == "Spodnie" else ("calf_", "foot_")
                 noga = (Cm[:, 0] * zn > 0) & (Cm[:, 1] < (0.86 if nm_ in ("Spodenki", "Spodnie") else 9))
                 for k in range(3): UVc[noga, k] = _walec(C3[noga, k], jp[kos[0] + st_], jp[kos[1] + st_], 18 if nm_ in ("Spodenki", "Spodnie") else 12, pw)
         tul = np.ones(len(ti_), bool)
-        if nm_ == "Koszulka": tul = ~(np.abs(Cm[:, 0]) > 0.17) | ~(Cm[:, 1] > 1.1)
+        if nm_ == "Koszulka": tul = ~ramie_all
         else: tul = Cm[:, 1] >= (0.86 if nm_ in ("Spodenki", "Spodnie") else 9)
         osT0, osT1 = np.array([0, 0.8, 0.02]), np.array([0, 1.8, 0.02])
         for k in range(3): UVc[tul, k] = _walec(C3[tul, k], osT0, osT1, 30 if nm_ == "Koszulka" else 28, pw)
@@ -1196,13 +1293,31 @@ def main():
         nowe_plan.append((nm_, ti_, P_))
     plan = nowe_plan
     # ——— budowa prymitywów ———
-    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie"]
+    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie", "Stopy"]
     prym = {}
     for nm, ti, P in plan:
         prym.setdefault(nm, []).append((ti, P))
     pis = glb.Pisarz()
     # obraz skóry (E1: tekstura MakeHuman ze starego modelu — ten sam układ UV MakeHuman; E2 podmienia na 4K)
     img_dane, _ = st.widok(J["images"][0]["bufferView"])
+    # 2.1.20 (E2 POWRÓT 1, pkt 3): jasna kreska na skroni / linia przez czoło w świetle meczu — w teksturze MakeHuman (dawny model)
+    # jasne smugi w obszarze czoła i skroni. W UV tych trójkątów jasne detale obcięte do lokalnej średniej (ciemne pory zostają);
+    # raz — obraz po obróbce ma nazwę „skora_e2czolo” (szablon szkieletu to bieżący model gry)
+    if J["images"][0].get("name") != "skora_e2czolo":
+        import io as _io
+        from PIL import Image as _Im, ImageDraw as _Dr, ImageFilter as _Fl
+        imS = _Im.open(_io.BytesIO(img_dane)).convert("RGB"); W_, H_ = imS.size
+        maska = _Im.new("L", (W_, H_), 0); dr = _Dr.Draw(maska)
+        t_sk = np.concatenate([ti_ for nm_, ti_, _ in plan if nm_ == "Skora"])
+        Cs = Vg[tri_all[t_sk]].mean(1)
+        czolo = t_sk[(Cs[:, 1] > 1.78) & (Cs[:, 1] < 1.89) & (Cs[:, 2] > 0.03) & (np.abs(Cs[:, 0]) < 0.085)]
+        for t_ in czolo: dr.polygon([(float(VT[tri_uv[t_, k], 0] * W_), float(VT[tri_uv[t_, k], 1] * H_)) for k in range(3)], fill=255)
+        maska = maska.filter(_Fl.MaxFilter(9)).filter(_Fl.GaussianBlur(6))
+        A0 = np.asarray(imS, np.float32); Bl = np.asarray(imS.filter(_Fl.GaussianBlur(10)), np.float32)
+        M_ = np.asarray(maska, np.float32)[..., None] / 255.0
+        A1 = A0 * (1 - M_) + np.minimum(A0, Bl * 1.025) * M_
+        bo_ = _io.BytesIO(); _Im.fromarray(np.clip(A1, 0, 255).astype(np.uint8)).save(bo_, "WEBP", quality=90, method=6); img_dane = bo_.getvalue()
+        log("tekstura skóry: czoło i skronie bez jasnych smug —", len(czolo), "trójkątów UV")
     img_bv = pis.surowe(img_dane)
     prims = []
     # materiały: stare 10 (kontrakt strojów) + nowe części postaci 4K
@@ -1218,6 +1333,7 @@ def main():
     nj_mat.append({"name": "Sznurowki", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.92, 0.92, 1], "metallicFactor": 0, "roughnessFactor": 0.7}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rzesy", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.03, 0.025, 0.02, 1], "metallicFactor": 0, "roughnessFactor": 0.55}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Spodnie", "pbrMetallicRoughness": {"baseColorFactor": [0.1, 0.12, 0.18, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Stopy", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 0.6}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image
@@ -1229,7 +1345,10 @@ def main():
         listy = prym[nm]
         kl = {}; pos = []; nor = []; uv = []; jo = []; we = []; src = []; idx = []
         for ti, P in listy:
-            Np = Nall if P is Vg else normalne(P, tri_all[ti])
+            Np = Nall if P is Vg else NallB if P is Vb_ else normalne(P, tri_all[ti])
+            # 2.1.20 (E2): cała czapka z normalnymi skóry pod nią — rampa odsunięcia (35 mm od brzegu) miała normalne ku górze
+            # i świeciła jaśniejszym pasem nad czołem („kask” w świetle meczu); czapka to powłoka skóry, światło ma być jak na skórze
+            if nm == "Wlosy" and BRZEG_CZAPKI: Np = Nall
             for t in ti:
                 for k in range(3):
                     v = int(tri_all[t, k]); vt = int(tri_uv[t, k]); key = (v, vt, id(P))
@@ -1299,7 +1418,7 @@ def main():
     for an in nj["animations"]:
         for sm in an["samplers"]:
             sm["input"] = przepisz(sm["input"]); sm["output"] = przepisz(sm["output"])
-    nj["images"] = [{"bufferView": img_bv, "mimeType": "image/webp", "name": "skora_e1"}, {"bufferView": oko_bv, "mimeType": "image/webp", "name": "oko"}]
+    nj["images"] = [{"bufferView": img_bv, "mimeType": "image/webp", "name": "skora_e2czolo"}, {"bufferView": oko_bv, "mimeType": "image/webp", "name": "oko"}]
     nj["textures"] = [{"extensions": {"EXT_texture_webp": {"source": 0}}, "sampler": 0}, {"extensions": {"EXT_texture_webp": {"source": 1}}, "sampler": 0}]
     nj["materials"] = nj_mat
     nj["extensionsUsed"] = sorted(set(nj.get("extensionsUsed", [])) | {"KHR_mesh_quantization"})
