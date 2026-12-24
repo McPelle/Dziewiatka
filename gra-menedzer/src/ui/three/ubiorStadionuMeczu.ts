@@ -104,8 +104,10 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
         opady = zbudujOpady(scena, pl, oOp);
         // nowa scena ma w dzień ekspozycję ACES 1,6 (plan starej ~0,9–1,1): smugi (mieszanie addytywne) przyciemnione — z kamery TV
         // deszcz w dzień tylko lekko widoczny, nocą pod jupiterami bez zmian (A/B: zrzuty_sesja7/opady_nowa_scena.jpg)
-        if (!nocJup) { const k = Math.max(0.25, (pl.ekspozycja / 1.6) * 0.45);
-          opady?.grupa.traverse((x) => { const u = ((x as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms?.uKolor; if (u) (u.value as THREE.Color).multiplyScalar(k); }); }
+        // [mecz3d] 2.1.23 (kolejka S4 pkt 3): tylko deszcz (mieszanie addytywne) i każdy kolor raz — śnieg ma zwykłe mieszanie, a trzy
+        // warstwy płatków dzielą jeden obiekt koloru: mnożenie ×k³ dawało płatki ≈ 0,05 (ciemne kropki w kadrze TV zamiast bieli)
+        if (!nocJup && o.pogoda === "deszcz") { const k = Math.max(0.25, (pl.ekspozycja / 1.6) * 0.45); const raz = new Set<THREE.Color>();
+          opady?.grupa.traverse((x) => { const u = ((x as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms?.uKolor; const c = u?.value as THREE.Color | undefined; if (c && !raz.has(c)) { raz.add(c); c.multiplyScalar(k); } }); }
         lapKamere(opady?.grupa);
       } catch { opady = null; }
       // pkt 17 cz. 2: pora roku ze studia pogody (engine/pogoda → sezonSceny) — szron i śnieg na trybunach, liście jesienią, grad,
