@@ -6,7 +6,7 @@ import type { StanGry } from "../../engine/types";
 import {
   kartaWychowanka, maKontraktAkademii, podpiszPierwszyKontrakt, podpiszUmoweSzkoleniowa, rozmowaZRodzicami, skladnikiRozwoju, stanAkademii,
 } from "../../engine/akademia";
-import { promujJuniora } from "../../engine/juniorzy";
+import { promujJuniora, promujJunioraDoRezerw, rezerwyDlaJuniora } from "../../engine/juniorzy";
 import { dataGry } from "../../engine/extranet";
 import { K, st } from "../styl";
 import { M } from "../motyw";
@@ -150,6 +150,11 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
               {wAkademii && (
                 <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => akcja(() => promujJuniora(s, z.id))}>
                   <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>Powołaj do pierwszej drużyny</Text>
+                </Pressable>
+              )}
+              {wAkademii && rezerwyDlaJuniora(s) && (
+                <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => akcja(() => promujJunioraDoRezerw(s, z.id))}>
+                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Do rezerw</Text>
                 </Pressable>
               )}
               <Pressable style={st.przyciskMaly} onPress={() => onProfil(z.id)}>

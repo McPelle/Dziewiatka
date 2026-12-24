@@ -103,3 +103,32 @@ Decyzja (24.12.2026) i wdrożenie: `StanGry.kadrySam` (brak = dyrektor, także s
 Sesja 3 podpięła trening (aa2ba0100: `rozwinCel`, `fokusDotyczy`) i akademię futsalu na juniorach 11 × 11. Licencje futsalu
 (V/85 P.04: „ważna licencja” bez poziomu) zostają w `futsalPlaza/trener.ts`. Typ `Licencja` w `licencje.ts` można rozszerzyć,
 gdy futsal zacznie wymagać poziomu; wtedy `trener.ts` przepina się na `wystarcza`.
+
+## 5. Przełączniki gracza (324977822)
+
+- **Sztab → „Prowadzę sztab sam”** (`StanGry.kadrySam`): włączony — przedłużenia i wakaty po stronie gracza; wyłączony
+  (domyślnie) — dyrektor sportowy.
+- **Akademia → Nabór → „Nabór prowadzę sam”** (`polityka.naborDyrektor = false`): dyrektor akademii nie uzupełnia U-17/U-19.
+
+## 6. Odnowa — fizjoterapeuta i sztab medyczny (`odnowa.ts`, 6b9de5d30)
+
+| kontrola | wynik | szczegóły |
+|---|---|---|
+| O1 przerwa maleje z poziomem | ✓ | fizjo 0 → 5: 25,7 → 19,9 dnia (4,5% na poziom) |
+| O2 granice | ✓ | poziom 5: −22,5%, min. 2 dni |
+| O3 nawrót | ✓ | mnożnik 5 dni po powrocie: 1,91 / 1,57 / 1,34 (fizjo 0 / 3 / 5) |
+| O4 kluby AI | ✓ | bez wpływu sztabu gracza |
+
+MODEL opisany w `src/engine/rehabilitacja.README.md` (lekarz, drugi fizjoterapeuta, ortopeda, masażysta i dietetyk — premia do poziomu fizjoterapii).
+
+## 7. Juniorzy: pierwsza drużyna, rezerwy, kontrakt (`juniorzy.ts`)
+
+| kontrola | wynik | szczegóły |
+|---|---|---|
+| J1 awans do pierwszej drużyny | ✓ | poprawka: 14-latek odrzucony (gra w seniorach od 16 lat, od 15 za zgodami); 17-latek — umowa wg szczebla ≤ 3 lata |
+| J2 do rezerw | ✓ | nowe `promujJunioraDoRezerw`: ten sam klub, bez transferu i ekwiwalentu, umowa wg szczebla rezerw ≤ 3 lata; bez rezerw — odmowa |
+| J3 pierwszy kontrakt zawodowy | ✓ | od 16 lat; prośba o 5 lat u 16-latka → 3 lata (RSTP FIFA art. 18 ust. 2) |
+| J4 absolwent do rezerw | ✓ | poprawka: absolwent bliski poziomu rezerw (próg rezerw − 6) przechodzi do rezerw zamiast odchodzić |
+
+UI: przycisk „Do rezerw” w karcie wychowanka i na liście akademii (tylko gdy klub ma rezerwy). Ekwiwalent przy odejściu do
+innego klubu — V/88 (sekcja 2, E4).

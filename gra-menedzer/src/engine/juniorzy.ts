@@ -16,6 +16,7 @@ import type { Klub, StanGry, Zawodnik } from "./types";
 import { komunikatOdkrycia, mnoznikRozwojuTalentu, profilujTalent, tydzienTalentow } from "./generatorTalentow";
 import { GWIAZDKI_CERT, mnoznikNaboru, mnoznikRozwojuAkademii, poNaborzeAkademii, stanAkademii, tydzienAkademii, type PoziomCertyfikatu } from "./akademia";
 import { dataGry } from "./extranet";
+import { rezerwyGracza } from "./rezerwyKlubu/gracz"; // 2.1.20 [akademia]: junior do rezerw klubu
 
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
 
@@ -125,6 +126,7 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   const k = s.kluby[s.mojKlub];
   if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
   const z = s.zawodnicy[id];
+  if (!mozeGracWSeniorach(z)) return "Za młody na grę w seniorach (od 16 lat; od 15 — za zgodą rodziców i lekarza)."; // 2.1.20: jak wypożyczenie i rezerwy
   { const bl = blokadaZgloszenia(s, k.id, z); if (bl) return `⛔ ${bl}`; } // kadryLimity
   { const bl = blokadaPowolania(s, id); if (bl) return `⛔ ${bl}`; } // punkt 43 (#24): junior w trakcie przyjęcia do akademii
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
@@ -136,6 +138,31 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
   // Lista 2 #153: pierwszy kontrakt zawodowy wychowanka (szczebel centralny) — wydarzenie medialne
   if (z.kontraktTyp === "zawodowy") { z.wychowanek ??= k.nazwa; wiadomosc(s, `✍️ ${imieINazwisko(z)} podpisał pierwszy profesjonalny kontrakt w karierze — zdjęcie z rodzicami w klubowej koszulce obiegło media społecznościowe.`); }
+  return null;
+}
+
+/** 2.1.20 [akademia]: rezerwy klubu dla juniora (pierwszy niższy zespół gracza) — brak: undefined. */
+export const rezerwyDlaJuniora = (s: StanGry): Klub | undefined => { try { return rezerwyGracza(s); } catch { return undefined; } };
+
+/** 2.1.20 [akademia]: junior z akademii do rezerw klubu (ten sam klub — bez transferu i ekwiwalentu). Gra w seniorach od 16 lat
+ *  (od 15 za zgodą rodziców i lekarza), lista zgłoszeń i blokady jak przy awansie do pierwszej drużyny; umowa wg szczebla rezerw
+ *  (zawodowa / półzawodowa / amatorska — kontraktTyp), niepełnoletni najwyżej na 3 lata (RSTP FIFA art. 18 ust. 2). */
+export function promujJunioraDoRezerw(s: StanGry, id: string): string | null {
+  const k = s.kluby[s.mojKlub]; const rez = rezerwyDlaJuniora(s);
+  if (!rez) return "Klub nie ma drużyny rezerw.";
+  if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
+  const z = s.zawodnicy[id];
+  if (!mozeGracWSeniorach(z)) return "Za młody na grę w seniorach (od 16 lat; od 15 — za zgodą rodziców i lekarza).";
+  { const bl = blokadaZgloszenia(s, rez.id, z); if (bl) return `⛔ ${bl}`; }
+  { const bl = blokadaPowolania(s, id); if (bl) return `⛔ ${bl}`; }
+  k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
+  rez.zawodnicy.push(id); z.klubId = rez.id; zapiszTransfer(s, z, undefined, rez.nazwa, "akademia");
+  z.wychowanek ??= k.nazwa;
+  z.kontraktTyp = kontraktTyp(rez.poziom);
+  z.kontraktDo = koniecUmowy(s, 2, z.wiek); // 2 lata ≤ 3 (limit dla niepełnoletnich)
+  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom) * 0.6);
+  z.numer = numerWolny(s, rez, z);
+  wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) przechodzi z akademii do rezerw (${rez.nazwa}) — ${z.kontraktTyp === "amator" ? "deklaracja amatorska" : "pierwsza umowa"} do ${z.kontraktDo}.`);
   return null;
 }
 
@@ -194,6 +221,16 @@ export function juniorzyNowySezon(s: StanGry): void {
         z.numer = numerWolny(s, k, z);
         wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i zostaje w pierwszym zespole.`);
       } else {
+        // 2.1.20 [akademia]: klub z rezerwami — absolwent bliski poziomu przechodzi do rezerw (minuty w seniorach) zamiast odchodzić
+        const rez = rezerwyDlaJuniora(s);
+        if (rez && z.umiej >= zakresUmiej(rez.poziom)[0] - 6 && !blokadaZgloszenia(s, rez.id, z)) {
+          rez.zawodnicy.push(id); z.klubId = rez.id; zapiszTransfer(s, z, undefined, rez.nazwa, "akademia");
+          z.kontraktTyp = kontraktTyp(rez.poziom); z.kontraktDo = s.sezon + 1;
+          z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom) * 0.6);
+          z.numer = numerWolny(s, rez, z);
+          wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i przechodzi do rezerw (${rez.nazwa}).`);
+          continue;
+        }
         wiadomosc(s, `${imieINazwisko(z)} kończy wiek juniora i opuszcza akademię.`);
         delete s.zawodnicy[id];
       }

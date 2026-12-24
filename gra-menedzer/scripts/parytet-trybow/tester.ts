@@ -4191,6 +4191,9 @@ async function sekcja2120Osoby4k() {
     ok(/etyk="Nabór prowadzę sam"[^\n]*na=\{\(v\) => ustaw\(\{ naborDyrektor: !v \}\)\}/.test(czytaj("src/ui/akademia/Widoki.tsx")) && /zmiana\.naborDyrektor != null/.test(czytaj("src/engine/akademia/index.ts"))
       && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = !s\.kadrySam/.test(czytaj("src/ui/Sztab.tsx")) && /!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")),
       "przełączniki gracza: „Prowadzę sztab sam” (kadrySam) w Sztabie i „Nabór prowadzę sam” (naborDyrektor) w Akademii — bez nich dyrektorzy");
+    { const ju = czytaj("src/engine/juniorzy.ts");
+      ok(/export function promujJunioraDoRezerw/.test(ju) && /if \(!mozeGracWSeniorach\(z\)\) return "Za młody na grę w seniorach/.test(ju) && /przechodzi do rezerw \(\$\{rez\.nazwa\}\)/.test(ju) && /promujJunioraDoRezerw\(s, z\.id\)/.test(czytaj("src/ui/Akademia.tsx")),
+        "juniorzy: awans do pierwszej drużyny od wieku seniora, przejście do rezerw (bez transferu i ekwiwalentu), absolwent do rezerw"); }
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
