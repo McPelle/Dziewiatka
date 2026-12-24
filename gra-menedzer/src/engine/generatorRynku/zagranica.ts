@@ -5,6 +5,8 @@
 //  • przyjazdy: kluby szczebla centralnego biorą cudzoziemców (wolnych albo za niewielkie kwoty),
 //  • emigracja zarobkowa w niższych ligach: amator wyjeżdża do pracy (Niemcy, Holandia, Anglia…) i gra tam w okręgówce;
 //    po roku–dwóch część wraca i szuka klubu (lista wolnych).
+import { blokadaOdejsciaPolaka } from "../mecz";
+import { brakMiejscaDlaPolakow } from "../kadryLimity/zgloszenie";
 import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/europa-kluby";
 import { losujNarodowosc } from "../../data/narodowosci";
@@ -120,6 +122,7 @@ export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
       const z = s.zawodnicy[id];
       if (!z || z.macierzysty || zZagr.has(id) || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
       if (chronionyBramkarzAI(s, k, z)) continue; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
+      if (k.id !== s.mojKlub && blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3: klub AI zostaje z 8 Polakami (klub gracza — blokada przy przyjęciu oferty)
       if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
       out.push(z);
     }
@@ -203,6 +206,7 @@ const POZ_MIN: Record<Pozycja, number> = { BR: 2, OBR: 6, POM: 6, NAP: 3 };
 /** Przyjazd cudzoziemca do klubu szczebla centralnego (wolny albo za niewielką kwotę). */
 export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null {
   if (!wolnoRejestrowac(s, k.id)) return null; // 2.1.19: zakaz rejestracji (nadzorFinansowy)
+  if (brakMiejscaDlaPolakow(s, k.id)) return null; // B3 / łatka 1.17: cudzoziemiec nie zajmuje miejsca potrzebnego 8 Polakom
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const brak = (Object.keys(POZ_MIN) as Pozycja[]).find((p) => kadra.filter((z) => z.poz === p).length < POZ_MIN[p]) ?? r.wybierz(KADRA);
   const z = nowyZawodnik(s, k.poziom, brak);
