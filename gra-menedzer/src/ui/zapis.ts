@@ -1,5 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
-import { bezNakladki, zdejmijKalibracjeRywala } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
+import { bezNakladki, nakladkaAktywna, zdejmijKalibracjeRywala } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
@@ -275,6 +275,8 @@ function podepnijWejscie() {
  * jak dotąd (ostatni stan zawsze trafia do zapisu; w tle przeglądarka dławi zegary, a iOS może zaraz zamrozić kartę).
  */
 async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string; w?: string | WartoscGzip; suma?: string }> {
+  // kalibracja UEFA (2.1.22): mecz z nakładką — zapis jednym kawałkiem, z oryginalnymi umiejętnościami gości (bezNakladki)
+  if (nakladkaAktywna(st)) { if (pm) pm.sciezka = "całość"; return { t: bezNakladki(st, () => JSON.stringify(doZapisu(st))) }; }
   for (let proba = 1; proba <= 2 && !ukryta(); proba++) {
     podepnijWejscie();
     const start = zmianyStanu.n, sg = WEB && !_bezStrumienia ? strumienGzip() : null;

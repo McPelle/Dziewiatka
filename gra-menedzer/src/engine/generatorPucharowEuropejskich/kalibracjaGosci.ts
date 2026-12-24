@@ -43,6 +43,8 @@ export function zdejmijKalibracjeRywala(s: StanGry): void {
   }
   delete x._kalibracjaUefa;
 }
+/** Czy trwa mecz z nakładką (zapis po kawałku nie może jej zdjąć na czas asynchronicznej serializacji). */
+export const nakladkaAktywna = (s: StanGry) => !!stan(s)._kalibracjaUefa;
 /** Zapis gry w trakcie meczu z nakładką: do zapisu trafiają oryginalne umiejętności rywala (nakładka zdjęta na czas `f`,
  *  potem nałożona ponownie z tym samym δ) — w kadrach gości nic z nakładki nie zostaje zapisane (decyzja koordynatora 24.12). */
 export function bezNakladki<T>(s: StanGry, f: () => T): T {
