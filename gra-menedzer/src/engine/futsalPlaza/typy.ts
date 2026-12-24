@@ -7,13 +7,18 @@ export type StatusZgody = "niepotrzebna" | "wniosek" | "udzielona" | "odmowa" | 
 export interface Zgoda { dysc: Dyscyplina; status: StatusZgody; d: number; klubId: string; sezon: number; doDnia?: number /* cofnięcie: utrata prawa gry po 7 dniach */; powod?: string }
 export interface OfertaFP { id: string; dysc: Dyscyplina; druzyna: string; miasto: string; ligaKod: string; ligaNazwa: string; poziom: number; zwrot: number /* zł za mecz (zwrot kosztów) */; d: number; wlasnaSekcja?: boolean;
   /** 2.1.20: agent zawodnika negocjował zwrot (wspólny profilAgenta 11 × 11) i jego wynagrodzenie za sezon (zł; limity regulaminu agentów PZPN — agenciFifa) */ agent?: string; prowizja?: number;
-  /** 2.1.20: przejście z obecnej drużyny tej dyscypliny (zawodnik z dyscypliną główną, bez klubu 11-osobowego) — tylko w otwartym oknie */ przejscie?: string }
+  /** 2.1.20: przejście z obecnej drużyny tej dyscypliny (zawodnik z dyscypliną główną, bez klubu 11-osobowego) — tylko w otwartym oknie */ przejscie?: string;
+  /** 2.1.22 (d): oferta wypożyczenia (uprawnienie czasowe, FE art. 9.9): na rundę albo do końca sezonu — wypozyczeniaFP.ts */ wypozyczenie?: { naRunde: boolean } }
 export interface UdzialFP {
   dysc: Dyscyplina; druzyna: string; ligaKey: string; ligaNazwa: string; sezon: number; od: number; do?: number;
   mecze: number; gole: number; asysty: number; zolte: number; czerwone: number; minuty: number; oceny: number; opuszczone: number; zwrot: number; zarobek: number; mvp: number; pauza?: number; miejsce?: number;
   uprawnionyOd?: string;
   ostatni?: { kol: number; a: number; b: number; gole: number };
   seria?: { data: string; n: number };
+  /** 2.1.22 (d): gra na wypożyczeniu (uprawnienie czasowe) — drużyna macierzysta, jej liga i zwrot; powrót po dacie `do` (ISO) */
+  wypozyczenie?: { z: string; ligaKey: string; ligaNazwa: string; zwrot: number; do: string };
+  /** 2.1.22 (d): plaża — zawodnik dopisany w trakcie sezonu (po terminie list; II/29 art. 6 ust. 4: najwyżej 3 spoza klubu) */
+  dopisany?: boolean;
   przewrotki?: number;                   // 2.1.19 (P142): gole z przewrotki i nożyc (plaża) // 2.1.19 (P138): kolejne mecze turnieju plażowego dzień po dniu // 2.1.19 (H46): ostatni mecz osoby (relacja tekstowa)                  // 2.1.19 (H33): uprawnienie w Extranecie od otwarcia okna (dołączenie poza oknem)
 }
 export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean; turniej?: string /* 2.1.19: mecz turnieju reprezentacji (swiat.ts) */; /** 2.1.20: okno FIFA zgrupowania (zwolnienie z klubu od–do, ISO) */ od?: string; do?: string }

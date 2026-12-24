@@ -34,6 +34,7 @@ export { licencjaDruzyny, licencjaLigi, KRYTERIA_LICENCJI, TERMINY_LICENCJI, typ
 export { obiektDruzyny, zgodnyZPrzepisem1, arenaStoi, PRZEPIS_1, type ObiektFP } from "./obiekty";
 export { budzetDruzyny, NAGRODY_REGULAMINOWE, type BudzetFP } from "./budzet";
 export { oknaLigi, uprawnionyOd, oknoOtwarte, type OknoFP } from "./okna";
+export { WYPOZYCZENIA_FP, ligaZWypozyczeniami, koniecWypozyczenia, limitWypozyczenFP, wypozyczenieDozwolone, poTerminieList, dopisaniePlazy } from "./wypozyczeniaFP";
 export { frekwencjaMeczu, frekwencjaDruzyny, BILET, type FrekwencjaFP } from "./frekwencja";
 export { przejdzDoDyscypliny, glowna, glownaDnia, GLOWNA } from "./glowna";
 export { zapiszNaKurs, warunkiKursu, trenerDnia, trenerFP, widokTrenera, KURSY_FUTSAL, type LicencjaTr } from "./trener";

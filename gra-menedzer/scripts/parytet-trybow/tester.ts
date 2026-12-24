@@ -5388,6 +5388,44 @@ async function sekcja100HalaSesja3() {
       const poB = (BI.klasyfikacja[0] === 0) === (kod(oPN, 1) === "fEkstra") && (BZ.klasyfikacja[0] === 0) === (kod(oZM, 0) === "fII");
       const zrd = czytaj("src/engine/futsalPlaza/piramida.ts"); const zrodla = /art\. 7\.1/.test(zrd) && /II\/25/.test(zrd) && /MODEL|Model gry/.test(zrd);
       ok(bilans && okE && okPN && okG && okB && poB && zrodla, `awanse i spadki po sezonie 2026/27: FE 14–16 → I liga (3) = 2 zwycięzców grup I ligi + zwycięzca baraży 2. drużyn (${BI.druzyny.map((d: any) => d.nazwa).join(" — ")}: ${BI.druzyny[BI.klasyfikacja[0]].nazwa}); I liga 11–12 w 2 grupach (4) = zwycięzcy 4 grup II ligi; II liga 7–8 (8) = zwycięzcy 8 baraży mistrzów III lig (mazowieckie — warmińsko-mazurskie: ${BZ.druzyny[BZ.klasyfikacja[0]].nazwa}); plaża 9–10 ↔ 1–2 1 Ligi`); }
+    // 2.1.22 (d): wypożyczenia w hali (FE art. 9.9 — uprawnienie czasowe przerywa uprawnienie w poprzednim klubie) tylko w oknie (FE art. 9.3,
+    //   II/25 art. 10), limity ze wspólnego kodu rynku 11 × 11 (rynekTransferowy/przepisy: 8 / 8, para 4, do 21 lat poza limitem), bez podwypożyczeń,
+    //   powrót po rundzie; łączący grę z 11 × 11 — bez wypożyczeń (VII/104 art. 4 ust. 3); plaża — najwyżej 3 dopisanych w sezonie (II/29 art. 6 ust. 4)
+    { const DZ = await import("../../src/engine/futsalPlaza/dzien"), RP = await import("../../src/engine/rynekTransferowy/przepisy"); const wy: string[] = [];
+      const Wz = czytaj("src/engine/futsalPlaza/wypozyczeniaFP.ts"), Dz = czytaj("src/engine/futsalPlaza/dzien.ts");
+      const wspolny = /LIMIT_KRAJOWY, LIMIT_KRAJOWY_PARA, zwolnionyZLimitu117 \} from "\.\.\/rynekTransferowy\/przepisy"/.test(Wz) && /art\. 9\.9/.test(Wz) && /kadraPlazyOk\(/.test(Wz)
+        && /losFP\(s, "wypozyczenieFP"/.test(Dz) && !/= 8, LIMIT|LIMIT_KRAJOWY = /.test(Wz);
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-10", dzien: 0 };
+        const wolni = Object.values(s.zawodnicy).filter((x: any) => x.klubId && x.wiek >= 23 && x.wiek <= 30).slice(0, 14) as any[];
+        const z = wolni[0]; z.klubId = null; z.kontraktTyp = "zawodowy"; FP.przejdzDoDyscypliny(s, z.id, "futsal");
+        const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const o: any = FS.osobaFP(s, z.id); const okna = FP.oknaLigi(E);
+        const of = (id: string, i: number, naRunde?: boolean) => ({ id, dysc: "futsal", druzyna: E.druzyny[i].nazwa, miasto: E.druzyny[i].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0, przejscie: "x", ...(naRunde === undefined ? {} : { wypozyczenie: { naRunde } }) });
+        o.oferty = [of("a", 2)]; FP.przyjmijOferteFP(s, z.id, "a"); o.oferty = [of("b", 3, true)]; const tb = FP.przyjmijOferteFP(s, z.id, "b");
+        const u = o.udzial.futsal; const okW = u?.druzyna === E.druzyny[3].nazwa && u.wypozyczenie?.z === E.druzyny[2].nazwa && u.wypozyczenie.do === okna[1].od;
+        o.oferty = [of("c", 4, false)]; const tc = FP.przyjmijOferteFP(s, z.id, "c"); o.oferty = [of("d", 5)]; const td = FP.przyjmijOferteFP(s, z.id, "d");
+        const okPod = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && /dalsze wypożyczenie/.test(tc) && /po powrocie/.test(td);
+        s.okres = { start: "2026-12-15", dzien: 0 }; DZ.powrotZWypozyczenia(s, z, o); const okPowrot = o.udzial.futsal?.druzyna === E.druzyny[2].nazwa && !o.udzial.futsal.wypozyczenie;
+        // limity: 8 wypożyczonych (> 21 lat) do drużyny 6 → dziewiąty nie; 20-latek poza limitem; 4 z tej samej pary → piąty nie, także 20-latek
+        s.okres = { start: "2026-08-10", dzien: 0 }; const fejk = (x: any, i: number, zD: number) => { x.kontraktTyp = "zawodowy"; FS.osobaFP(s, x.id).udzial.futsal = { dysc: "futsal", druzyna: E.druzyny[6].nazwa, ligaKey: E.key, ligaNazwa: E.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, wypozyczenie: { z: E.druzyny[zD].nazwa, ligaKey: E.key, ligaNazwa: E.nazwa, zwrot: 0, do: "2027-04-24" } }; };
+        wolni.slice(1, 9).forEach((x, i) => fejk(x, i, 7 + (i % 4)));
+        const l9 = FP.limitWypozyczenFP(s, z, E.druzyny[6].nazwa, E.druzyny[1].nazwa), m21 = FP.limitWypozyczenFP(s, { ...z, wiek: 20 }, E.druzyny[6].nazwa, E.druzyny[1].nazwa);
+        wolni.slice(9, 13).forEach((x, i) => fejk(x, i, 1)); wolni.slice(1, 5).forEach((x) => { delete FS.osobaFP(s, x.id).udzial.futsal; });
+        const lp = FP.limitWypozyczenFP(s, { ...z, wiek: 20 }, E.druzyny[6].nazwa, E.druzyny[1].nazwa), am = FP.limitWypozyczenFP(s, { ...z, kontraktTyp: "amator" }, E.druzyny[6].nazwa, E.druzyny[1].nazwa);
+        const okLim = new RegExp(`ma już ${RP.LIMIT_KRAJOWY} `).test(l9 ?? "") && m21 === null && new RegExp(`najwyżej ${RP.LIMIT_KRAJOWY_PARA} `).test(lp ?? "") && am === null;
+        // poza oknem (5.10) — odmowa; łączący grę z 11 × 11 — bez wypożyczeń (VII/104 art. 4 ust. 3)
+        const z2 = wolni[13]; z2.klubId = null; FP.przejdzDoDyscypliny(s, z2.id, "futsal"); const o2: any = FS.osobaFP(s, z2.id); o2.oferty = [of("e", 8)]; FP.przyjmijOferteFP(s, z2.id, "e");
+        s.okres = { start: "2026-10-05", dzien: 0 }; const poza = FP.wypozyczenieDozwolone(s, z2, o2, of("f", 9, true) as any, E, "2026-10-05");
+        const k11: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && s.kluby[x.klubId]); const l11 = FP.wypozyczenieDozwolone(s, k11, { ...o2 }, of("g", 9, true) as any, E, "2026-08-10");
+        const okReg = /otwartym oknie/.test(poza ?? "") && /klubem macierzystym jest drużyna futsalu/.test(l11 ?? "");
+        // plaża: po terminie list (7 dni przed 1. zjazdem) najwyżej 3 dopisanych w drużynie; przed terminem — bez limitu
+        const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const po = B.terminy[1], przed = FP.oknaLigi(B)[0].do;
+        wolni.slice(9, 12).forEach((x) => { FS.osobaFP(s, x.id).udzial.plaza = { dysc: "plaza", druzyna: B.druzyny[0].nazwa, ligaKey: B.key, ligaNazwa: B.nazwa, sezon: 2027, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, dopisany: true }; });
+        const p4 = FP.dopisaniePlazy(s, z.id, B, B.druzyny[0].nazwa, po), p0 = FP.dopisaniePlazy(s, z.id, B, B.druzyny[0].nazwa, przed), pInna = FP.dopisaniePlazy(s, z.id, B, B.druzyny[1].nazwa, po);
+        const okPl = /najwyżej 3/.test(p4 ?? "") && p0 === null && pInna === null && FP.poTerminieList(B, po) && !FP.poTerminieList(B, przed);
+        ok(okW && okPod && okPowrot && okLim && okReg && okPl, `${tryb}: wypożyczenie w hali w oknie letnim na rundę (${tb.slice(0, 48)}…), bez podwypożyczenia i przejścia w trakcie, powrót ${okna[1].od} → drużyna macierzysta; limity 11 × 11 (${l9?.slice(0, 40)}…; para: ${lp?.slice(0, 30)}…), poza oknem i łączący grę — nie; plaża: 4. dopisany — nie`);
+        wy.push(`${okW}|${okPod}|${okPowrot}|${okLim}|${okReg}|${okPl}`); }
+      ok(wspolny && wy[0] === wy[1], `wypożyczenia hali — wspólny kod limitów 11 × 11, osobny strumień „wypozyczenieFP”, to samo w obu światach (${wy.join(" / ")})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
