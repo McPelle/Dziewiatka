@@ -90,6 +90,7 @@ async function czescB() {
   const { dalejDzien } = await import("../../src/engine/dzien");
   const { zaladujUefa } = await import("../../src/engine/generatorPucharowEuropejskich/most");
   const { miejscaLigowe: ml, miejscePucharu: mp } = await import("../../src/engine/generatorPucharowEuropejskich/dostep");
+  const { federacjeEPS } = await import("../../src/engine/generatorPucharowEuropejskich/wspolczynniki");
   const { skladBiezacy } = await import("../../src/engine/generatorPucharow/silnik");
   const { sezonPucharow, zdobywcaPP, finalistaPP, zdobywcyZpnDoSts } = await import("../../src/engine/generatorPucharow/kraj");
   const { tabelePoprzednie } = await import("../../src/engine/generatorPucharow/centralny");
@@ -119,7 +120,10 @@ async function czescB() {
     const pl = sz.przydzialPL;
     log(`  ${tag}: Polska ${n}. · ${pl.map((p) => `${p.nazwa} ${p.r}-${p.e}`).join(" · ")} · PP ${rok - 1}/${String(rok % 100).padStart(2, "0")}: ${ppZw?.nazwa}`);
     // liczba i rundy = lista dostępu (bez obrońców tytułów z Polski)
-    const oczek = [...ml(n), mp(n)].map((m) => `${m.r}-${m.e}`).sort();
+    // UEFA 2024–27: dwie federacje z najlepszym współczynnikiem poprzedniego sezonu dostają dodatkowe miejsce w fazie ligowej LM
+    // (European Performance Spot) — wtedy lista dostępu Polski ma o jedno miejsce więcej
+    const eps = federacjeEPS(s.uefaHist, rok).includes("POL");
+    const oczek = [...ml(n, eps), mp(n)].map((m) => `${m.r}-${m.e}`).sort();
     const obroncy = Object.values(sz.obroncy).some((k) => !!k && k.startsWith("pl:")) || sz.przesuniecia.some((x) => /Polsk|POL/.test(x));
     if (!obroncy) sprawdz(JSON.stringify(pl.map((p) => `${p.r}-${p.e}`).sort()) === JSON.stringify(oczek), `${tag}: rundy polskich drużyn = lista dostępu dla ${n}. miejsca`, { jest: pl.map((p) => `${p.r}-${p.e}`), oczek });
     sprawdz(!dubel(pl.map((p) => p.nazwa)).length, `${tag}: żaden polski klub dwa razy w pucharach UEFA`, pl.map((p) => p.nazwa));

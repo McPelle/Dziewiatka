@@ -85,3 +85,48 @@ Wiersz „OVR ligi po kolejnych sezonach” pokazuje średnią „szesnastki” 
   zmiany przychodów (`SPONSOR_SEZON`, `PRAWA_TV`, bilety) wpędziłoby kluby AI w długi i kary punktowe PZPN
   (`karyFinansowe`) — to zadanie na osobną kalibrację ekonomii.
 - Krótkie przebiegi (1–2 sezony) mają duży szum w metrykach tabel — porównuj średnie z kilku ziaren (`--ziarno`).
+
+## Kartki w Ekstraklasie — jeden wzorzec (sesja 6, 23.12)
+
+Decyzja koordynatora: jeden wzorzec dla laboratorium silnika i laboratorium 3D. Jest nim najnowszy pełny sezon ze sprawdzalnym źródłem.
+
+**Źródło:** PKO BP Ekstraklasa 2025/26, ekstraklasa.org, statystyki drużynowe (`?tab=team&season=2025-2026&ranking=druzynowe-zolte-kartki` i `...czerwone-kartki`).
+
+| Sezon | Żółte (18 klubów) | Na mecz (306) | Czerwone | Na mecz |
+|---|---|---|---|---|
+| 2025/26 | 1215 | 3,97 | 44 | 0,14 |
+| 2024/25 | 1175 | 3,84 | 53 | 0,17 |
+
+**Kalibracja** `engine/kalibracja.ts`, tylko indeks Ekstraklasy:
+- `kartki.zolteSzczebla[0]`: 1,35 → 1,13;
+- `kartkiNaZywo.zolteSzczebla[0]`: 1,42 → 1,20.
+
+**Wynik** (3000 meczów symulacji i 600 na żywo, ziarno 7):
+
+| Miara | Symulacja | Na żywo |
+|---|---|---|
+| żółte | 3,88 | 3,99 |
+| czerwone | 0,20 | 0,19 |
+| gole | 2,78 | 2,75 |
+| karne | — | 0,27 |
+
+Strażnik w parytecie (kolejki z terminarza na świeżym świecie, bez kumulacji sezonu): symulacja 3,90, na żywo 3,60 — oba w paśmie.
+
+Mecz 3D odgrywa sekwencje meczu na żywo, więc ma te same kartki.
+
+**Strażnik:** parytet 197 — symulacja i na żywo w paśmie 3,97 ± 0,4 i zgodne ze sobą (±15%).
+
+**Niższe szczeble:** brak oficjalnego źródła ZPN/PZPN o kartkach. Decyzja koordynatora 23.12: wzorzec jak Ekstraklasa, oznaczony `[EK]+MODEL`
+(żółte 3,97 ± 0,9, czerwone 0,14 ± 0,12).
+
+**Kalibracja:** `kartki.czerwoneSzczebla` 1,1–1,5 → 1 na wszystkich szczeblach. Wcześniej był to szacunek bez źródła, a symulacja dawała na niższych
+szczeblach 0,26–0,34 czerwonej, przy 0,14–0,22 w meczu na żywo.
+
+**Wynik** (1500 + 300 meczów na szczebel, ziarno 7):
+- żółte 3,39–4,75;
+- czerwone 0,20–0,23 w symulacji i 0,13–0,21 na żywo;
+- gole bez zmian.
+
+Wszystko w normie.
+
+**Do sesji 1:** na niższych szczeblach symulacja daje więcej goli niż mecz na żywo (np. klasa C 4,46 wobec 3,71). Ten rozjazd istniał wcześniej i nie jest częścią tej zmiany.

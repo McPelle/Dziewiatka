@@ -24,12 +24,16 @@ export function wypelnij(szablon: string, p: Pola): string | null {
   const t = szablon.replace(TOKEN, (_, k: string) => { const v = p[k]; if (!v) { brak = true; return ""; } return v; });
   return brak ? null : t.replace(/\s+/g, " ").replace(/\s([!?.,…])/g, "$1").trim();
 }
+/** Części zdania (zdania składowe po „. ! ? …”): złożenia „rdzeń + dopowiedzenie” — żadna część nie wraca za szybko (K6). */
+export const czesci = (t: string) => t.split(/(?<=[.!?…])\s+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
 const pierwszeSlowo = (t: string) => (t.toLowerCase().match(/[a-ząćęłńóśźż]+/)?.[0] ?? "");
 
 export class BezPowtorzen {
   private los: () => number;
   private worki = new Map<string, number[]>();
-  private ostatnie: string[] = []; private ostSlowo = "";
+  private ostatnie: string[] = []; private ostSlowo = ""; private czesciOst: string[] = [];
+  /** K6: zdania już powiedziane w tym meczu — drobiazgi (bez trybu „luzno”) nigdy się nie powtarzają; ważne chwile mogą wrócić dopiero, gdy nic innego nie pasuje. */
+  private uzyte = new Set<string>();
   constructor(ziarno: number, private okno = 40) { this.los = losZ(ziarno); }
   /** Liczba 0–1 z generatora meczu (szanse w komentatorze — ten sam determinizm). */
   f() { return this.los(); }
@@ -37,7 +41,7 @@ export class BezPowtorzen {
 
   /** Zdanie z kategorii: pierwszy szablon z worka, który da się wypełnić i nie był użyty niedawno. null = nic pasującego.
    *  `luzno` (ważne chwile: gol, czerwona): gdy wszystko było niedawno, i tak coś powie; drobiazg wtedy milczy. */
-  wybierz(kat: string, pula: readonly string[], p: Pola, luzno = true): string | null {
+  wybierz(kat: string, pula: readonly string[], p: Pola, luzno = true, maks = Infinity): string | null {
     if (!pula.length) return null;
     let worek = this.worki.get(kat);
     const nowyWorek = () => { const w = pula.map((_, i) => i); for (let i = w.length - 1; i > 0; i--) { const j = Math.floor(this.los() * (i + 1)); [w[i], w[j]] = [w[j], w[i]]; } return w; };
@@ -46,10 +50,14 @@ export class BezPowtorzen {
     for (const scisle of luzno ? [true, false] : [true]) {
       for (let k = 0; k < worek.length; k++) {
         const idx = worek[k], szablon = pula[idx], id = `${kat}#${idx}`;
-        const t = wypelnij(szablon, p); if (!t) continue;
-        if (scisle && (this.ostatnie.includes(id) || this.ostatnie.includes(t) || (this.ostSlowo && pierwszeSlowo(t) === this.ostSlowo))) continue;
+        const t = wypelnij(szablon, p); if (!t || t.length > maks) continue;
+        const cz = czesci(t);
+        if ((scisle || !luzno) && this.uzyte.has(t)) continue;
+        if (scisle && (this.ostatnie.includes(id) || this.ostatnie.includes(t) || (cz.length > 1 && cz.some((c) => this.czesciOst.includes(c))) || (this.ostSlowo && pierwszeSlowo(t) === this.ostSlowo))) continue;
         worek.splice(k, 1);
         this.ostatnie.push(id, t); while (this.ostatnie.length > this.okno * 2) this.ostatnie.shift();
+        this.uzyte.add(t);
+        this.czesciOst.push(...cz); while (this.czesciOst.length > this.okno) this.czesciOst.shift();
         this.ostSlowo = pierwszeSlowo(t);
         return t;
       }

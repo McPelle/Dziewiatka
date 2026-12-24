@@ -25,7 +25,11 @@ export function zasadyReklam(r: Rozgrywki): ZasadyReklam {
   const z25 = zrodlo("pmBetclic2526");
   switch (r.rodzaj) {
     case "uefa": {
-      const czysty = r.fazaUefa === "eliminacje" || r.fazaUefa === "playoff" ? undefined : "faza ligowa i dalej: bandy, ścianki i tunel w dyspozycji UEFA (partnerzy rozgrywek)";
+      // „clean stadium” (sesja 7, KROK 0 — engine/reklamyStadionu/README.md): LM — mecze LM i RUNDA PLAY-OFF (Regulamin LM 2026/27
+      // art. 73.01 „as of the play-offs”); LE — mecze Ligi Europy (Regulamin LE 2026/27 art. 72.01, faza ligowa i dalej);
+      // LK — regulaminu nie udało się odczytać: jak LE (luka w scripts/regresja/RAPORT_SESJA7.md); eliminacje — bandy klubu.
+      const czysty = r.fazaUefa === "eliminacje" || (r.fazaUefa === "playoff" && r.uefa !== "LM") ? undefined
+        : r.fazaUefa === "playoff" ? "runda play-off LM: bandy, ścianki i tunel w dyspozycji UEFA (partnerzy rozgrywek)" : "faza ligowa i dalej: bandy, ścianki i tunel w dyspozycji UEFA (partnerzy rozgrywek)";
       return { miejsca: ["piers", "rekaw"], limity: { piers: 200, rekaw: 100 }, maxPrzod: 1, maxTyl: 0, stadion: { bandy: !czysty, scianka: !czysty, czysty }, tylkoKrajowi: true,
         opis: "UEFA: najwyżej 2 sponsorów — pierś (≤200 cm²) i lewy rękaw (≤100 cm², wys. ≤12 cm); bez reklam na plecach, spodenkach i getrach; zakaz tytoniu i alkoholu >15%; sponsor musi występować na koszulce w lidze krajowej",
         zrodla: [zrodlo("uefaEq2026"), zrodlo("uefaArt28")], pewnosc: "V" };

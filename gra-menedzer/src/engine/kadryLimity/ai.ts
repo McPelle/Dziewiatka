@@ -7,6 +7,8 @@
 // Chronieni: bramkarze i minimum pozycji (2 BR, 5 OBR, 5 POM, 3 NAP), młodzieżowcy potrzebni do wymogu szczebla, zawodnicy
 // wypożyczeni do klubu, zawodnicy z prawami gracza (pierwokup/odkup) i ci, z którymi gracz negocjuje.
 // Deterministycznie: los z klucza (klub, sezon, dzień). Liczniki STAT_KADR — dla testera (nie są zapisywane).
+import { szlifStyluAkademii } from "../aiKlubu/stylKlubu";
+import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
 import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
 import { zespolyKlubu, nrZespolu } from "../rezerwy";
@@ -23,6 +25,7 @@ import { zl } from "../losuj";
 import { przepisyKadry } from "./przepisy";
 import { medianaLigi } from "../rezerwyKlubu/silaRezerw";
 import { POLITYKA_KLUBU, przepisyRezerw } from "../rezerwyKlubu/przepisy";
+import { klubGenerowany } from "../osobyGenerowane/osoby";
 import { CENNIK } from "../rynekTransferowy/wycena";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
@@ -51,8 +54,10 @@ function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number, zKlubem
     const gracz = c.id === s.mojKlub;
     if (!aktywny(c) || c.id === k.id || c.rezerwaDla || (!gracz && mojeZespoly.has(c.id)) || (gracz && !zKlubemGracza)) continue;
     if (c.poziom < k.poziom + od || c.poziom > k.poziom + doP) continue;
+    if (z.realny && klubGenerowany(c)) continue; // prawdziwi zawodnicy tylko w ligach z danych (E–II liga) — osobyGenerowane: POZIOM_REALNYCH
     if (c.poziom >= 4 && (c.woj ?? "") !== (k.woj ?? "")) continue;
     if (wolne(s, c) < 2) continue;
+    if (!wolnoRejestrowac(s, c.id, z)) continue; // 2.1.19: zakaz rejestracji (nadzorFinansowy) — wypożyczenie i sprzedaż AI
     if (c.zawodnicy.length >= przepisyKadry(s, c.poziom).celAI && c.poziom >= 4) continue;
     out.push(c);
   }
@@ -205,16 +210,19 @@ function* porzadkujKadreAIEtapami(s: StanGry, k: Klub, cel: number, okno: boolea
 /** Klub AI z za wąską kadrą dobiera wolnego zawodnika pasującego do szczebla (najpierw brakująca pozycja). */
 function dobierzWolnego(s: StanGry, k: Klub): boolean {
   const p = przepisyKadry(s, k.poziom);
-  if (k.zawodnicy.length >= p.celAI || (k.kasa ?? 0) <= 0) return false;
+  if (k.zawodnicy.length >= p.celAI || (k.kasa ?? 0) <= 0 || !wolnoRejestrowac(s, k.id)) return false; // 2.1.19: klub z zakazem nie bierze wolnych
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const brak = (Object.keys(MIN_POZ) as Pozycja[]).find((poz) => kadra.filter((x) => x.poz === poz).length < MIN_POZ[poz] + 1);
   const lo = zakresUmiej(k.poziom)[0] - 3;
   const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
   const chron = chronieniZawodnicy(s);
+  // drużyna rezerw nie dobiera wolnego „klasy ponad ligę” (jak doRezerw): grałby każdy mecz rezerw poza limitem zejść
+  // (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze — 34 zwycięstwa w 34 meczach)
+  const medRez = k.rezerwaDla ? medianaLigi(s, k.poziom) : null, sufitRez = medRez != null ? medRez + POLITYKA_KLUBU.progPonadLige : Infinity;
   let best: Zawodnik | undefined; let bw = -Infinity;
   for (const id of s.wolni) {
     const z = s.zawodnicy[id];
-    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo) continue;
+    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo || z.umiej > sufitRez) continue;
     const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2;
     if (w > bw && wolnyPodpisze(s, z, k)) { bw = w; best = z; }
   }
@@ -223,7 +231,7 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
     if (k.poziom > 2 || kadra.filter((x) => x.wiek <= 21).length >= 8) return false;
     const poz = brak ?? (["OBR", "POM", "POM", "NAP"] as Pozycja[])[k.zawodnicy.length % 4];
     const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
-    m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id);
+    m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id); szlifStyluAkademii(s, k, m); // 2.1.22 P40
     m.pensja = pensjaDla(m.umiej, k.poziom); m.kontraktTyp = kontraktTyp(k.poziom);
     m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
     przejscieDoKlubu(s, m, k.nazwa); zapiszTransfer(s, m, undefined, k.nazwa, "akademia"); nadajNumerNowemu(s, k, m);

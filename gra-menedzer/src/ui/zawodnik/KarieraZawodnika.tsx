@@ -1,6 +1,7 @@
 // Ekran kariery zawodnika (łatka 2.0.0; obudowa 1:1 z karierą menedżera od 2.1.9): nagłówek kariery (ds/naglowekKariery),
 // dolny/boczny pasek zakładek, „Więcej” z zapisem (ds/zapisKariery), „Twoje mecze” (mecz/ListaTwoichMeczow), dzień w kalendarzu (PanelDnia).
 // Dane wyłącznie z selektorów silnika (src/engine/karieraZawodnika — README.md); akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis.
+import { OdprawaRywala } from "../taktyka/OdprawaRywala"; // sesja 6: P39 (wspólny komponent z Taktyką menedżera)
 import { PanelPrzelozen } from "../mecz/PanelPrzelozen"; // P95
 import { ZmianaNapisu } from "./KartaNapisu";
 import { napisZawodnika } from "../../engine/napisKoszulki";
@@ -531,6 +532,8 @@ function KalendarzZawodnika({ s, odswiez, zawodnik, dalejSezon }: { s: StanGry; 
       {/* 2.1.13: kafle pulpitu jak u menedżera (forma, najbliższy mecz, liga, tabela wokół Ciebie) — drużyna zawodnika, także juniorzy;
           bez finansów klubu (decyzje klubu) */}
       <KafelkiPulpitu s={s} juniorzy={kzStan(s).druzyna !== "seniorzy" ? (kzStan(s).druzyna as KatJun) : undefined} finanse={false} />
+      {/* sesja 6 (P39): ta sama odprawa przedmeczowa co w Taktyce menedżera — przygotowuje ją trener klubu zawodnika */}
+      {kzStan(s).druzyna === "seniorzy" && !s.koniecSezonu ? <Sekcja tytul="Odprawa trenera przed meczem" ikona="📋"><OdprawaRywala s={s} /></Sekcja> : null}
       {/* baraże — ten sam panel co na pulpicie menedżera; mecz w dzienniku meczów zawodnika */}
       <PanelBarazy s={s} odswiez={odswiez} zawodnikId={zawodnik.zawodnikId} onMecz={zawodnik.zapiszMecz} />
       {s.okres ? <SekcjeOkresuOdczyt s={s} /> : null}

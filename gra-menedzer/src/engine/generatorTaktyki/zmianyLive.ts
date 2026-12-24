@@ -8,7 +8,7 @@ import { zmianaGracza, type MeczLive } from "../meczNaZywo";
 const wykonane = new WeakMap<MeczLive, Set<string>>();
 
 export function zmianyAsystentaLive(s: StanGry, m: MeczLive): void {
-  if (!s.taktyka?.auto || m.koniec) return;
+  if (!s.taktyka?.auto || m.koniec || s.karieraZawodnika) return; // kariera zawodnika: zmiany robi trener AI klubu, nie asystent gracza
   const plan = s.taktyka.asystent?.planZmian; if (!plan?.length) return;
   let zrob = wykonane.get(m); if (!zrob) { zrob = new Set(); wykonane.set(m, zrob); }
   for (const z of plan) {

@@ -253,6 +253,7 @@ export interface Klub {
   rezerwaDla?: string; // id pierwszego zespołu (dla rezerw)
   /** kołnierze klubu spoza rejestru: numery rozwiązań kolizji nadane w świecie gry (ui/kolnierzeSwiata.ts) */
   kolnierzSol?: Record<string, number>;
+  zgranieInstrukcji?: import("./taktykaZespolu/typy").ZgranieInstrukcji; // sesja 6 (P38): zgranie zestawu instrukcji (każdy klub)
   znajomoscFormacji?: Record<string, number>; // zgranie z ustawieniem: ile meczów rozegrano w danej formacji (rośnie znajomość)
   karaPunktowa?: number; // ujemne punkty nałożone przez PZPN w TYM sezonie (zadłużenie/licencja) — odejmowane w tabeli
   wycofanaZRozgrywek?: number; // 2.1.11: sezon wycofania / skreślenia drużyny — w tabeli na ostatnim miejscu (spadek), bez sztucznych −999 pkt na ekranach
@@ -266,6 +267,7 @@ export interface Klub {
   numeryZastrzezone?: number[]; // numery zastrzeżone po legendach klubu (nie nadawane nowym zawodnikom)
   trybuny?: import("./projektTrybuny").Trybuna[]; // zaprojektowane i zbudowane trybuny (lokalizacja, krzesełka, kolory, wzór)
   trybunaImienia?: string; // trybuna/stadion nazwany po zasłużonej legendzie (duma, atmosfera)
+  stylKlubu?: Partial<Record<import("./generatorAkcji/trenerAI").StylTrenera, number>>; // 2.1.22 P40: pamięć stylu trenerów (średnia krocząca po sezonach) — aiKlubu/stylKlubu
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu
   oswietlenieLx?: number; // łatka 1.17: zmierzone natężenie oświetlenia (lx) — kryterium licencyjne
@@ -371,6 +373,7 @@ export interface Taktyka {
   instrukcjeZaw?: Record<string, string[]>; // instrukcje indywidualne: id zawodnika → kody (engine/taktyka.ts INSTRUKCJE_ZAW)
   lawka?: string[]; // generatorTaktyki: ławka rezerwowych wybrana przez asystenta (mecz na żywo bierze ją przy auto)
   asystent?: import("./generatorTaktyki/typy").StanAsystenta; // generatorTaktyki: zakres AUTO, raport, SFG, analiza rywala, plan zmian
+  zespol?: import("./taktykaZespolu/typy").TaktykaZespoluStan; // sesja 6 (taktykaZespolu): krycie wskazanego rywala, plan stałych fragmentów
 }
 /** Plan taktyczny na sytuację meczową (prowadzimy / przegrywamy) — włącza się automatycznie od minuty `odMinuty`. */
 export interface PlanTaktyczny { nastawienie?: Nastawienie; formacja?: string; tempo?: "wolne" | "normalne" | "szybkie"; graNaCzas?: boolean; odMinuty?: number }
@@ -547,6 +550,7 @@ export interface Europa {
 }
 
 export interface StanGry {
+  aktualizacjaSwiata?: import("./aktualizacjaSwiata/rocznik/typy").StanAktualizacji; // sesja 7 (P119/#78): ostatnia zastosowana paczka zmian prawdziwego świata + krótkie raporty (engine/aktualizacjaSwiata/rocznik)
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
   emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
@@ -602,6 +606,9 @@ export interface StanGry {
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   frekwencjaSezonu?: { sezon: number; klubId: string; suma: number; mecze: number }; // średnia frekwencja ligowa u siebie (klub gracza, bieżący sezon) — popyt sklepu kibica
   ksiega?: import("./ksiegaFinansow/typy").StanKsiegi; // księga operacji finansowych: sumy kategorii sezonu (gracz + kluby jego ligi), kasa co tydzień, historia sezonów (engine/ksiegaFinansow)
+  kmsOgloszono?: number; // 2.1.20 P98: rok ostatniego ogłoszenia uczestników KMŚ
+  zmianyWlascicieli?: import("./zmianaWlasciciela").ZmianaWlasciciela[]; // 2.1.20 P85: sprzedaże klubów (gracz i AI)
+  uefaKal?: import("./ksiegaFinansow/uefaKosztyKadry").StanUefaKal; // 2.1.20 P90: stan „na 31 grudnia” do roku kalendarzowego wskaźnika
   uefaKoszty?: import("./ksiegaFinansow/uefaKosztyKadry").WpisUefaKoszty[]; // wskaźnik kosztów kadry UEFA (70%): ostrzeżenia, kary, ograniczenie listy A
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
@@ -753,6 +760,7 @@ export interface StanGry {
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean; dna?: number }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
+  komentatorzy?: import("../ui/komentarz3d/duet/pula").StanKomentatorow; // łatka 2.1.18 (K3–K6): pula ~400 komentatorów świata (osoby, kariery, pamięć meczów, typy) — tworzona leniwie, stare zapisy bez pola działają
   trybunyKibicow?: import("./trybunyKibicow/typy").StanTrybun; // łatka 1.10: hasze projektów opraw (unikalność w całej grze), rejestr zdarzeń i kar, sankcje UEFA, ostatnie oprawy
   kibiceRelacje?: import("./kibiceRelacje/typy").StanKibiceRelacji; // łatka 1.9: relacje kibiców pierwszych drużyn — recydywa kar w sezonie, transfery do klubów z kosą, liczniki meczów
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)

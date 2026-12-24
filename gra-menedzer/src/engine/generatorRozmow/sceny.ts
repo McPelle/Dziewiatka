@@ -99,11 +99,14 @@ const zd = (g: Generator, sym: string) => popraw(g.symbol(sym) ?? "");
 /** Wynik sceny: linie (do widoku rozmowy) i pełny tekst (do wiadomości). */
 export interface Scena { linie: LiniaRozmowy[]; tekst: string }
 
+/** Klucz strażnika powtórzeń: sama treść linii, bez nazwisk mówców — ta sama rozmowa z innym zawodnikiem to dla gracza powtórka
+ *  (test latka201 test_systemy: „szybka rozmowa” — identyczne rozmowy różnych zawodników przechodziły jako nowe). */
+const kluczScen = (l: LiniaRozmowy[]) => l.map((x) => x.tekst).join("\n");
 function scena(s: StanGry, system: SystemRozmowy, ziarno: string, budowa: (proba: number) => LiniaRozmowy[], zapisz?: boolean): Scena {
   let linie: LiniaRozmowy[] = [];
-  const w = tekstRozmowy(s, system, ziarno, (p) => { linie = budowa(p); return zlacz(linie); }, { zapisz, max: 12 });
-  if (w.rama) linie = [{ kto: "narracja", tekst: w.tekst.slice(0, w.tekst.length - zlacz(budowa(0)).length).trim() }, ...budowa(0)];
-  return { linie, tekst: w.rama ? w.tekst : zlacz(linie) };
+  const w = tekstRozmowy(s, system, ziarno, (p) => { linie = budowa(p); return kluczScen(linie); }, { zapisz, max: 12 });
+  if (w.rama) linie = [{ kto: "narracja", tekst: w.tekst.slice(0, w.tekst.length - kluczScen(budowa(0)).length).trim() }, ...budowa(0)];
+  return { linie, tekst: zlacz(linie) };
 }
 
 // ——— zarząd ———

@@ -25,7 +25,7 @@ let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromiu
 const SCEN = [
   ["ekstraklasa", { sz: "ekstraklasa" }], ["ekstraklasa_gracz", { sz: "ekstraklasa", sponsorzy: 1, nr: 3 }], ["2liga", { sz: "2liga" }],
   ["3liga", { sz: "3liga" }], ["1liga", { sz: "1liga" }], ["4liga", { sz: "4liga" }], ["okregowa", { sz: "okregowa" }], ["klasaA", { sz: "A" }], ["klasaB", { sz: "B" }], ["klasaC", { sz: "C" }],
-  ["LM", { sz: "ekstraklasa", mecz: "lm" }], ["PP_1_4", { sz: "1liga", mecz: "pp" }], ["kadra", { sz: "ekstraklasa", mecz: "kadra" }],
+  ["LM", { sz: "ekstraklasa", mecz: "lm" }], ["LM_playoff", { sz: "ekstraklasa", mecz: "lmpo" }], ["PP_1_4", { sz: "1liga", mecz: "pp" }], ["kadra", { sz: "ekstraklasa", mecz: "kadra" }],
 ];
 const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split(",");
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });

@@ -10,6 +10,7 @@
 //    rundy, często pod warunkiem zapisu na kurs); bez uprawnień — kary finansowe za każdy mecz (taryfikator związku);
 //  • po okresie: zarząd zatrudnia następcę z rynku albo — gdy wyniki się poprawiły — „z tymczasowego na stałe”.
 // Hak: sezon.ts → trenerzyWTrakcie (zwolnienie AI i tydzień tymczasowych). Osoby: wygenerowane (DNA z trwałego id — dna.ts).
+import { zajmijWSwiecie } from "../osobyGenerowane/indeks";
 import { obsadzWakat, osobaTreneraZajeta, uwolnijTrenera } from "../../data/trenerzy";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { bezImiennika } from "../osobyGenerowane/bariera";
@@ -19,6 +20,7 @@ import { losInt, szansa, wybierz } from "../losuj";
 import type { Klub, StanGry } from "../types";
 import { wLidze } from "../audyt2026/ligi"; // odmiana nazwy ligi (miejscownik)
 import { RANGA_LIC, stanKaruzeli, wiad, wariant } from "./stan";
+import { dopLigi } from "../generatorAwansowSpadkow/tekst"; // dopełniacz nazwy ligi („dla Betclic 1. Ligi”)
 import { notujZmianeTrenera } from "../kronikaSwiata/stan"; // punkt 43: kronika żywego świata (1.13) widzi też trenerów tymczasowych
 import type { RolaTymczasowego, TrenerTymczasowy, ZgodaLicencyjna } from "./typy";
 
@@ -83,6 +85,7 @@ export function przydzielTymczasowego(s: StanGry, klub: Klub, poprzednik: string
     ppgPoprzednika: b.m ? b.pkt / b.m : 1, poprzednik,
   };
   K.tymczasowi[klub.id] = t;
+  zajmijWSwiecie(s, t.imie, t.nazwisko); // 2.1.18: indeks świata (osobyGenerowane/indeks)
   klub.trenerImie = t.imie; klub.trenerNazwisko = t.nazwisko; klub.trenerLicencja = lic; klub.trenerWiek = t.wiek;
   klub.trenerOd = s.sezon; klub.trenerReal = false; delete klub.trenerKraj; delete klub.trenerPolski;
   klub.trenerKontraktDo = s.sezon; klub.trenerHistoria = [{ klub: `${klub.nazwa} (${ROLA_TXT[rola]})`, od: s.sezon - losInt(0, 4), do: null }];
@@ -207,7 +210,7 @@ export function kontrolaLicencjiAI(s: StanGry): string[] {
     K.zmiany.push({ klubId: k.id, sezon: s.sezon, kolejka: s.kolejka, kto: nowy, powod: "nastepca" });
     if (K.zmiany.length > 400) K.zmiany.splice(0, K.zmiany.length - 400);
     delete B[id];
-    const t = `⚖️ ${k.nazwa}: ${stary} (UEFA ${ma}) nie spełnia wymogu UEFA ${wym === "PRO" ? "Pro" : wym} ${wLidze(liga.nazwa)} — ${z === "60dni" ? `po ${TYMCZASOWY_TRENER_DNI} dniach` : z === "warunkowa" ? "po zgodzie warunkowej do końca rundy" : "związek nie dopuszcza takiej różnicy"} nowym trenerem zostaje ${nowy} (UEFA ${k.trenerLicencja === "PRO" ? "Pro" : k.trenerLicencja ?? "—"}).${r.kary ? ` Kary: ${r.kary.toLocaleString("pl")} zł.` : ""}`;
+    const t = `⚖️ ${k.nazwa}: ${stary} (UEFA ${ma}) nie spełnia wymogu UEFA ${wym === "PRO" ? "Pro" : wym} dla ${dopLigi(liga.nazwa)} — ${z === "60dni" ? `po ${TYMCZASOWY_TRENER_DNI} dniach nowym trenerem zostaje` : z === "warunkowa" ? "po zgodzie warunkowej do końca rundy nowym trenerem zostaje" : "związek nie dopuszcza takiej różnicy, więc nowym trenerem zostaje"} ${nowy} (UEFA ${k.trenerLicencja === "PRO" ? "Pro" : k.trenerLicencja ?? "—"}).${r.kary ? ` Kary: ${r.kary.toLocaleString("pl")} zł.` : ""}`;
     out.push(t);
     if (moj && (k.poziom === moj.poziom || k.poziom <= 2)) wiad(s, t);
   }

@@ -239,7 +239,7 @@ function meczSparingu(s: StanGry, z: Zawodnik, data: Date, kolejka0: number): Me
 
 /** Morale i forma zawodnika po meczu (drobne, ponad to, co robi silnik). */
 function poMeczu(s: StanGry, z: Zawodnik, m: MeczZawodnika) {
-  if (m.nota != null) { z.morale = Math.max(0, Math.min(100, z.morale + (m.nota >= 7.5 ? 3 : m.nota >= 6.5 ? 1 : m.nota < 5.5 ? -2 : 0))); }
+  if (m.nota != null) { z.morale = Math.max(0, Math.min(100, z.morale + (m.nota >= 7.5 ? 2 : m.nota >= 6.5 ? 0.5 : m.nota < 5.5 ? -2 : 0))); }
   else if (m.rola === "pozaKadra") z.morale = Math.max(0, z.morale - 1);
   const kz = kzStan(s);
   if (m.druzyna === "seniorzy" && m.minuty > 0 && !kz.debiutSeniorzy && !/Sparing/.test(m.rozgrywki)) { // sparing to nie debiut w rozgrywkach

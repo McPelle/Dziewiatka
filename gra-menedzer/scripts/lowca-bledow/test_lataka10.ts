@@ -86,7 +86,8 @@ async function main() {
 
   // (2) statystyki ligowe
   const ll = ST.ligaWLiczbach(s, eks);
-  const wyn = eks.wyniki.flat().filter((w) => w && !w.anulowany);
+  // walkower nie jest rozegranym meczem — „liga w liczbach” pomija go (ligaWLiczbach.ts, od 1.0); test liczy tak samo
+  const wyn = eks.wyniki.flat().filter((w) => w && !w.anulowany && !w.walkower);
   const gole = wyn.reduce((a, w) => a + w.gd + w.gg, 0);
   ok(ll.mecze === wyn.length && ll.gole === gole && ll.mecze > 0 && ll.strzelcy.length > 0 && Math.abs(ll.procDom + ll.procRemis + ll.procWyjazd - 100) <= 2,
     `liga w liczbach: ${ll.mecze} meczów, ${ll.gole} goli (z wyników ${wyn.length}/${gole}), śr. ${ll.sredniaGoli.toFixed(2)}, dom/remis/wyjazd ${ll.procDom}/${ll.procRemis}/${ll.procWyjazd}%`);

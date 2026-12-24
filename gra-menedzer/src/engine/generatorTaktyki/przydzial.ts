@@ -95,8 +95,11 @@ const ROLE_BOCZNE = new Set(["skrzydlowy", "odwr_skrzydl", "odwrocony", "boczny_
 const ROLE_SRODKOWE = new Set(["stoper", "libero", "kotwica", "niszczyciel", "regista", "slup", "falszywa9"]);
 /** Rola sprzeczna z miejscem na boisku: boczna na środku, środkowa na boku, ofensywna na defensywnym slocie
  *  (i odwrotnie — przewaga ataku/obrony roli > 0,25). Bramkarz ma własne role. */
+/** Role, których definicja przypisuje je do tego miejsca (data/role.ts: „Ofensywny boczny obrońca”, „Cofnięty rozgrywający”) —
+ *  nie są „sprzeczne z miejscem”, choć są ofensywne (sesja 6, obszar E: ROLE_SLOTU je dopuszczało, a strażnik odrzucał). */
+const ROLE_MIEJSCA: Partial<Record<PozycjaSzczegolowa, Set<string>>> = { LO: new Set(["boczny_of"]), PO: new Set(["boczny_of"]), DP: new Set(["regista"]) };
 export function rolaSprzecznaZeSlotem(r: { kod: string; atak: number; obrona: number }, slot: PozycjaSzczegolowa): boolean {
-  if (slot === "BR") return false;
+  if (slot === "BR" || ROLE_MIEJSCA[slot]?.has(r.kod)) return false;
   if (SLOT_SRODEK.has(slot) ? ROLE_BOCZNE.has(r.kod) : ROLE_SRODKOWE.has(r.kod) || (r.kod === "kryjacy" && ["LP", "PP", "LS", "PS"].includes(slot))) return true;
   const ch = CHARAKTER_SLOTU[slot] ?? 0;
   return ch < 0 ? r.atak - r.obrona > 0.25 : ch > 0 ? r.obrona - r.atak > 0.25 : false;

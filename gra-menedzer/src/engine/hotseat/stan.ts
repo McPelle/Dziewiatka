@@ -74,7 +74,7 @@ export const PROFIL_KLUCZE = [
   "kwalifikacjaPP", "barazeGracza", "statyLigowe", "xiKolejki", "xiHistoria", "kartyKolekcja", "poprawki", "lista2Reszta",
   "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy",
   // łatka 1.14 (audyt 45, pkt 40): księga finansów i wskaźnik kosztów kadry UEFA dotyczą klubu menedżera — każdy ma własne
-  "ksiega", "uefaKoszty",
+  "ksiega", "uefaKoszty", "uefaKal", "zmianyWlascicieli", "kmsOgloszono",
 ] as const;
 // kontrola kompilatora: każda nazwa z listy jest polem StanGry (literówka = błąd tsc)
 const _kontrolaKluczy: readonly (keyof StanGry)[] = PROFIL_KLUCZE; void _kontrolaKluczy;

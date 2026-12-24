@@ -34,8 +34,9 @@ import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
 import { finalSezonu, finalyGeneratora } from "./terminy";
-import { kibiceUefa, rejestrujPirotechnikeUefa, zakazWyjazduUefa } from "../trybunyKibicow/uefa"; // łatka 1.10: kary UEFA, zamknięte trybuny, zakaz wyjazdów
+import { karaDyskryminacjiUefa, kibiceUefa, rejestrujPirotechnikeUefa, sankcjeUefa, zakazWyjazduUefa } from "../trybunyKibicow/uefa"; // łatka 1.10: kary UEFA, zamknięte trybuny, zakaz wyjazdów
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
+import { kalendarzKMS } from "../klubowyMs";
 import { przedMeczemUefa } from "./przedmeczowe";
 import { asystentMeczu } from "../generatorTaktyki"; // asystent AUTO na mecz UEFA
 import { imieINazwisko } from "../odmiana";
@@ -44,6 +45,7 @@ import { odmSlowo } from "../losuj";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { przytnijSkrzynke } from "../skrzynka";
 import { DEBIUT_LM_OD, wystapili, zapiszWystepyLM } from "../debiutLM";
+import { zakonczenieKrokiem3 } from "../spiker/bezpieczenstwo";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -93,12 +95,14 @@ export function dzienUefa(s: StanGry, data: Date) {
   if (!s.kluby[s.mojKlub]) return;
   const dzis = iso(data);
   zalozSezon(s, data);
+  kalendarzKMS(s, data); // 2.1.20 P98: Klubowe Mistrzostwa Świata FIFA (co 4 lata) — uczestnicy z Europy
   void wczytajKadryEuro();
   const sz = s.uefa; if (!sz) return;
   sz.finaly ??= finalyGeneratora(s, sz.rok); // gospodarze finałów po 2029 (stare zapisy: uzupełniane tutaj)
   const mk = KLUCZ(s.mojKlub);
   sz.mojKlub = !sz.pozno && sz.uczestnicy[mk] ? mk : undefined;
   if (sz.mojKlub) zgloszenia(s, sz, dzis);
+  zgloszeniaPL(s, sz, dzis); // 2.1.20 P105: te same listy A/B dla polskich klubów AI
   przetworzDo(sz, dzis, silnikGry(s));
   if (sz.mojKlub) { przygotujGosci(s, sz, dzis); ogloszPrzelozenie(s, sz); przedMeczemUefa(s, sz, dzis, (t) => wiad(s, t)); }
   ksieguj(s, sz); doWiadomosci(s, sz); synchronizujEuropa(s, sz);
@@ -138,7 +142,7 @@ export function domknijSezon(s: StanGry, sz: SezonUefa) {
 export function archiwizuj(h: HistoriaUefa, sz: SezonUefa) {
   const r = sz.rok;
   for (const kraj of Object.keys(sz.klubyKraju)) (h.kraje[kraj] ??= {})[r] = wspSezonuKraju(sz, kraj);
-  for (const k of Object.keys(sz.uczestnicy)) { const x = (h.kluby[k] ??= {}); x[r] = sz.pktKlub[k] ?? 0; for (const y of Object.keys(x)) if (Number(y) < r - 5) delete x[Number(y)]; }
+  for (const k of Object.keys(sz.uczestnicy)) { (h.nazwy ??= {})[k] = sz.uczestnicy[k].nazwa; const x = (h.kluby[k] ??= {}); x[r] = sz.pktKlub[k] ?? 0; for (const y of Object.keys(x)) if (Number(y) < r - 5) delete x[Number(y)]; }
   h.zwyciezcy[r] = { LM: sz.rozg.LM.mistrz, LE: sz.rozg.LE.mistrz, LK: sz.rozg.LK.mistrz };
   const f: NonNullable<HistoriaUefa["finaly"]>[number] = {};
   for (const x of ROZG) { const st = sz.rozg[x]; const p = st.pary.F?.[0]; if (st.mistrz && p) { const fs = finalSezonu(x, r, sz.finaly); f[x] = { zw: sz.uczestnicy[st.mistrz]?.nazwa ?? st.mistrz, fin: sz.uczestnicy[st.finalista!]?.nazwa ?? "", wynik: wynikPary(sz, p), miejsce: `${fs.stadion}, ${fs.miasto}` }; } }
@@ -151,7 +155,7 @@ export function archiwizuj(h: HistoriaUefa, sz: SezonUefa) {
 function silnikGry(s: StanGry): Silnik {
   return {
     graj: (m, sz, k) => (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub) && s.kluby[s.mojKlub] ? grajGracza(s, sz, m, k) : undefined),
-    sila: (k) => { const id = idGry(k); return id && s.kluby[id] ? silaKlubu(s, id) : undefined; },
+    sila: (k, sz) => { const id = idGry(k); return id && s.kluby[id] ? (sz ? silaUefa(s, sz, id) : silaKlubu(s, id)) : undefined; },
     poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) { otoczenie(s, sz, m);
       for (const t of kibiceUefa(s, { id: m.id, dom: idGry(m.d), gosc: idGry(m.g), domNazwa: sz.uczestnicy[m.d]?.nazwa ?? m.d, goscNazwa: sz.uczestnicy[m.g]?.nazwa ?? m.g, final: m.e === "F" })) wiad(s, t); /* łatka 1.10: kibice w pucharach (kary UEFA, sankcje) */ m20MeczUefaTla(s, [idGry(m.d), idGry(m.g)], m.r, ETAPY_ELIM.includes(m.e), m.id); } }, // mlodziezowiec20: minuty polskich klubów AI
     kadra: (k, sz) => kadraDoSkladu(s, sz, k),
@@ -161,7 +165,7 @@ const imieN = (imie: string | undefined, nazwisko: string) => (imie ? `${imie[0]
 /** Kadra do składu i strzelców: polskie kluby i kluby-goście — zawodnicy świata gry; zagraniczne — prawdziwe kadry (leniwie). */
 function kadraDoSkladu(s: StanGry, sz: SezonUefa, k: string): ZawodnikSkladu[] | undefined {
   const id = idGry(k) ?? sz.goscie?.[k];
-  if (id && s.kluby[id]) return s.kluby[id].zawodnicy.map((x) => s.zawodnicy[x]).filter((z) => z && !(z.kontuzja > 0))
+  if (id && s.kluby[id]) return s.kluby[id].zawodnicy.filter((x) => zgloszony(kadraUefaKlubu(s, sz, id), x)).map((x) => s.zawodnicy[x]).filter((z) => z && !(z.kontuzja > 0))
     .sort((a, b) => (b.umiej ?? 0) - (a.umiej ?? 0)).map((z) => ({ n: imieN(z.imie, z.nazwisko), poz: z.poz as ZawodnikSkladu["poz"], ...(z.numer ? { nr: z.numer } : {}) }));
   const w = kadryWszystkie?.[k] ?? kadryWszystkie?.[ALIASY_DANYCH[k]];
   if (w?.length) return w.map(([imie, nazwisko, , , poz, , nr]) => ({ n: imieN(imie, nazwisko), poz, ...(nr ? { nr } : {}) }));
@@ -188,6 +192,7 @@ function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
     if (kategoriaStadionu(poj) < wym) { const z = znajdzStadionZastepczy(s, kDom, MIN_MIEJSC[wym]); if (z) { m.obiekt = `${z.stadion} (${z.miasto}) — obiekt zastępczy, kat. ${wym} UEFA`; poj = z.pojemnosc ?? poj; } }
     const etap = m.e === "LP" ? 0.3 : ["KPO", "R16", "QF", "SF"].includes(m.e) ? 0.4 : 0.15;
     m.widzowie ??= Math.round(Math.min(poj, poj * (0.55 + etap + R() * 0.2)));
+    if ((sankcjeUefa(s, dom!).bez ?? 0) > 0) m.widzowie = 0; // 2.1.21 (P27): kara UEFA — mecz bez publiczności
   } else {
     const kl = klubPoId(m.d); const kraj = sz.uczestnicy[m.d]?.kraj;
     if (kraj && NEUTRALNE[kraj]) m.obiekt ??= `teren neutralny (${NEUTRALNE[kraj]}) — decyzja UEFA`;
@@ -324,9 +329,28 @@ function zgloszenia(s: StanGry, sz: SezonUefa, dzis: string) {
   const ost = terminy[terminy.length - 1] ?? terminyZgloszen(sz.rok)[0];
   if (sz.kadraGracza && sz.kadraGracza.data === ost) return;
   if (!sz.kadraGracza && dzis < dodajDni(terminyZgloszen(sz.rok)[0], -14)) return;
-  sz.kadraGracza = zglosKadre(s, s.mojKlub, sz.rok, ost);
+  sz.kadraGracza = zglosKadre(s, s.mojKlub, sz.rok, ost, sz.kadraGracza);
   const kd = sz.kadraGracza;
   wiad(s, `📝 Zgłoszenie UEFA (termin ${ost.split("-").reverse().join(".")}): lista A — ${kd.A.length}/25 (szkoleni w klubie: ${kd.klubowo}, w federacji: ${kd.federacyjnie}), lista B — ${kd.B.length}.${kd.uwagi.length ? " " + kd.uwagi.join(" ") : ""}`);
+}
+
+/** 2.1.20 P105: zgłoszenia list A/B polskich klubów AI w tych samych terminach i według tych samych reguł co klub gracza. */
+function zgloszeniaPL(s: StanGry, sz: SezonUefa, dzis: string) {
+  const terminy = terminyZgloszen(sz.rok); const ost = terminy.filter((d) => d <= dzis).pop();
+  if (!ost && dzis < dodajDni(terminy[0], -14)) return;
+  const data = ost ?? terminy[0]; const kd = (sz.kadryPL ??= {});
+  for (const klucz of Object.keys(sz.uczestnicy)) {
+    const id = idGry(klucz); if (!id || id === s.mojKlub || !s.kluby[id]) continue;
+    if (kd[id]?.data !== data) kd[id] = zglosKadre(s, id, sz.rok, data, kd[id]);
+  }
+}
+/** Zgłoszenie UEFA klubu (gracz lub AI). */
+export const kadraUefaKlubu = (s: StanGry, sz: SezonUefa, id: string) => (id === s.mojKlub ? sz.kadraGracza : sz.kadryPL?.[id]);
+/** Siła polskiego klubu w meczu UEFA — jedenastka tylko ze zgłoszonych (lista A/B), jak skład klubu gracza. */
+function silaUefa(s: StanGry, sz: SezonUefa, id: string): number {
+  const kd = kadraUefaKlubu(s, sz, id); if (!kd) return silaKlubu(s, id);
+  const zs = s.kluby[id].zawodnicy.filter((x) => zgloszony(kd, x)).map((x) => s.zawodnicy[x]?.umiej ?? 0).sort((a, b) => b - a).slice(0, 11);
+  return zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : silaKlubu(s, id);
 }
 
 /** Mecz klubu gracza w europejskich pucharach — silnik meczu gry (albo zapis meczu na żywo). */
@@ -351,13 +375,18 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const odpAs = s.taktyka.auto && !s.meczLiveUefa ? asystentMeczu(s, { rywalId: rywId, uSiebie, rodzaj: "uefa" }) : null; // generatorTaktyki: AUTO układa całą drużynę wg przepisów UEFA
   if (odpAs?.length) wiad(s, `🧑‍🏫 ${NAZWA_R[m.r]} — odprawa asystenta: ${odpAs.join(" ")}`);
   const zle = s.taktyka.sklad.filter((id) => s.niedostepni[id] || !s.zawodnicy[id] || s.zawodnicy[id].kontuzja > 0);
-  const mojSklad = zle.length ? autoSklad(s, moj, s.taktyka.formacja) : s.taktyka.sklad;
+  const mojSklad = zle.length ? autoSklad(s, moj, s.taktyka.formacja, undefined, "uefa") : s.taktyka.sklad;
   if (zle.length) wiad(s, `📋 ${NAZWA_R[m.r]}: poza składem ${zle.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean).join(", ")} (${zle.map((id) => s.niedostepni[id] ?? "uraz").filter((x, i, t) => t.indexOf(x) === i).join("; ")}) — asystent uzupełnił skład.`);
   const mojD = { klubId: moj, sklad: mojSklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   const rywD = { klubId: rywId, sklad: autoSklad(s, rywId, "4-3-3"), formacja: "4-3-3", nastawienie: "zrownowazone" as const };
   const live = s.meczLiveUefa; s.meczLiveUefa = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === domId && live.gosc.klubId === goscId;
   let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
+  { const k3 = liveOk ? zakonczenieKrokiem3(s, live!) : undefined; if (k3) { w = { ...w, gd: k3.gd, gg: k3.gg }; wiad(s, k3.tekst); } }
+  if (liveOk) for (const sd of ["gospodarzy", "gosci"] as const) { // 2.1.21 (P27): kary po meczu za dyskryminację (UEFA DR art. 14) — klub, którego sektor
+    const i = (live!.incydenty ?? []).find((x) => x.dyskryminacja && x.sektor === sd); if (!i) continue;
+    const t = karaDyskryminacjiUefa(s, sd === "gospodarzy" ? domId : goscId, sd === "gospodarzy", `${domId}|${goscId}`, i.min); if (t) wiad(s, t);
+  } // 2.1.18: krok 3 procedury przeciw rasizmowi — UEFA DR art. 27 (spiker/bezpieczenstwo)
   s.niedostepni = nied;
   for (const [id, [k0, zw0]] of snap) { const z = s.zawodnicy[id]; if (z) { z.kartki = k0; z.zawieszenie = zw0; } }
   // dogrywka i karne (dwumecz: suma bramek; finał: jeden mecz) — bez goli na wyjeździe

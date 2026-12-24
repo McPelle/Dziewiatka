@@ -2,13 +2,14 @@
 // i animacja wejścia wg ligi/rundy/fazy), plansza otwierająca, składy, przerwa/koniec ze strzelcami, tabela na żywo, pasek
 // kolejki i przerywnik powtórki. Emblematy rozgrywek — oryginalne z assets/ligi przez <LogoLigi>; barwy — z identyfikacji ligi;
 // stacje — wymyślone (generatorTransmisji). Bez logo prawdziwych nadawców i bez zdjęć.
+import { POZ_BELKI_TV, podBelka } from "../transmisja/ukladTV"; // mecz poziomy: belka na górze pośrodku (§9)
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Text, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { przerwa, type MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import { pasekKolejki, planszaOtwarcia, rgba, stanBelki, strzelcyPlanszy, tabelaNaZywo, type OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { barwyKlubu } from "../../data/barwy";
-import { Herb } from "../Herb";
+import { HerbTV } from "../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA, web } from "../styl";
 import { planszaSkladuTV, profilOprawyTV, statystykiTV, zegarMMSS, type ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV"; // grafiki TV wg spec. oprawy (zegar MM:SS, stinger, statystyki)
 import { KarneTV, StatystykiTVKarta, StingerTV } from "./oprawaTV/ElementyTV";
@@ -87,7 +88,7 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
   const zegarTxt = (styl: object) => pTV.zegar === "mmss" && biegnie ? <ZegarMMSS m={m} cap={cap} styl={styl} /> : <Text style={styl}>{b.zegar}</Text>;
   const kolkaKarnych = !!b.karne && pTV.planszaSkladu !== "brak" && !!m.karne; // spec. 3.5: kółka serii pod belką (TV i streamy)
   const jubileusz = pTV.jubileusz && ((m.polowa === 1 && m.min <= 3) || (m.polowa === 2 && m.min >= 46 && m.min <= 48) || przerwa(m)) ? pTV.jubileusz : undefined;
-  const herb = (k: typeof kd) => e.herby && k ? <Herb klub={k} rozmiar={Math.round(rz * 1.35)} bezPoswiaty /> : null;
+  const herb = (k: typeof kd) => e.herby && k ? <HerbTV klub={k} rozmiar={Math.round(rz * 1.35)} /> : null;
   const pasek = (kol: string) => st.paskiBarw ? <View style={{ width: 3, alignSelf: "stretch", backgroundColor: kol }} /> : null;
   const logo = (o.logo || o.logoObraz) && st.logo !== "brak" ? <LogoOprawy o={o} rozmiar={st.logo === "duze" ? rz * 1.9 : rz * 1.5} maxSzer={st.logo === "duze" ? 64 : 44} plakietka cien={false} znak={o.poziom === 1 && o.rodzaj === "liga"} /> : null;
   const druzyna = (k: typeof kd, kol: string, cz: number, prawa: boolean) => (
@@ -104,7 +105,7 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
     </View>);
   const varChip = e.varSygnal && b.varTeraz && !pTV.var; // przy pełnym VAR stan pokazuje VarTV (warstwa oprawy TV)
   const dodatki = (b.karne || b.dwumecz || varChip || o.faza || jubileusz) ? (
-    <View style={{ flexDirection: "row", alignSelf: "flex-start", marginTop: 2, gap: 3 }}>
+    <View style={{ flexDirection: "row", alignSelf: "center", marginTop: 2, gap: 3 }}>
       {o.faza && st.uklad !== "minimalny" && o.rodzaj !== "liga" && <View style={{ backgroundColor: rgba(P.tlo, 0.9), paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2, borderLeftWidth: 2, borderLeftColor: P.akcent }}><Text style={T(o, { color: P.tekst, fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>{o.faza}</Text></View>}
       {b.karne && <View style={{ backgroundColor: P.akcent, paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 2 }}><Text style={T(o, { color: P.zegarTekst === P.tlo ? P.tlo : "#000", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })}>KARNE {b.karne[0]}:{b.karne[1]}</Text></View>}
       {kolkaKarnych && <KarneTV m={m} o={o} wBelce />}
@@ -114,7 +115,7 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
     </View>) : null;
   // ——— tabliczka (stream klubu / ZPN, IV–V liga, okręgówka, puchary ZPN) ———
   if (st.ksztalt === "tabliczka") return (
-    <Wejscie o={o} style={{ position: "absolute", top: 8, left: 8 }}>
+    <Wejscie o={o} style={POZ_BELKI_TV}>
       <View style={[{ borderRadius: st.promien, overflow: "hidden", borderWidth: 1, borderColor: P.linia }, tloFaktury(o, P.tlo, P.tlo2), web({ boxShadow: "0 2px 8px rgba(0,0,0,0.45)" })]}>
         <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: 4, paddingVertical: 2 }}>
           {logo && <View style={{ marginRight: 3 }}>{logo}</View>}
@@ -133,7 +134,7 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
   // ——— skos / kapsuła / prosty (TV i transmisje lig centralnych, pucharów i UEFA) ———
   const kaps = st.ksztalt === "kapsula", skos = st.ksztalt === "skos";
   return (
-    <Wejscie o={o} style={{ position: "absolute", top: 8, left: 8 }}>
+    <Wejscie o={o} style={POZ_BELKI_TV}>
       <View style={[{ flexDirection: "row", alignItems: "stretch", borderRadius: kaps ? st.promien : st.promien, overflow: "hidden", height: Math.round(rz * 2.1) },
         st.faktura === "zloto" ? web({ border: "1.5px solid transparent", backgroundImage: `linear-gradient(${P.tlo}, ${P.tlo}), ${ZLOTO}`, backgroundOrigin: "border-box", backgroundClip: "padding-box, border-box" }) : null,
         web({ boxShadow: "0 3px 10px rgba(0,0,0,0.55)" })]}>
@@ -158,7 +159,7 @@ export function PlanszaOtwarciaTV({ s, m, o, sedzia }: { s: StanGry; m: MeczLive
   const tel = o.realizacja === "telefon";
   const zespol = (k: typeof kd) => (
     <View style={{ flex: 1, alignItems: "center", gap: 4 }}>
-      {k && <Herb klub={k} rozmiar={tel ? 34 : 46} />}
+      {k && <HerbTV klub={k} rozmiar={tel ? 34 : 46} />}
       <Text style={T(o, { color: P.tekst, fontSize: 12, textAlign: "center" })} numberOfLines={2}>{k?.nazwa}</Text>
     </View>);
   return (
@@ -213,9 +214,9 @@ export function PlanszaWynikuTV({ s, m, o, etap, wynik }: { s: StanGry; m: MeczL
           <Text style={T(o, { color: rgba("#ffffff", 0.8), fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })} numberOfLines={1}>{o.faza}</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", padding: 10, gap: 8 }}>
-          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kd && <Herb klub={kd} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kd?.nazwa}</Text></View>
+          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kd && <HerbTV klub={kd} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kd?.nazwa}</Text></View>
           <View style={{ backgroundColor: P.wynikTlo, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 4 }}><Text style={T(o, { color: P.wynikTekst, fontSize: 24 })}>{b.wynik[0]}:{b.wynik[1]}</Text></View>
-          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kg && <Herb klub={kg} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kg?.nazwa}</Text></View>
+          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kg && <HerbTV klub={kg} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kg?.nazwa}</Text></View>
         </View>
         {(sd.length > 0 || sg.length > 0) && <View style={{ flexDirection: "row", paddingHorizontal: 10, paddingBottom: 6, gap: 8 }}>{lista(sd, false)}{lista(sg, true)}</View>}
         {(b.karne || b.dwumecz) && <Text style={T(o, { color: P.akcent, fontSize: 11, textAlign: "center", paddingBottom: 6 })}>{b.karne ? `rzuty karne ${b.karne[0]}:${b.karne[1]}` : ""}{b.karne && b.dwumecz ? " · " : ""}{b.dwumecz ? `dwumecz ${b.dwumecz[0]}:${b.dwumecz[1]}` : ""}</Text>}
@@ -249,7 +250,7 @@ export function TabelaNaZywoTV({ s, m, o, wynik, wierszy = 8 }: { s: StanGry; m:
         <View key={w.klubId} style={[{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 3, gap: 6, backgroundColor: w.gra ? rgba(P.akcent, 0.2) : "transparent" }, przerwa ? { borderTopWidth: 1, borderTopColor: rgba("#ffffff", 0.2), borderStyle: "dashed" as const } : null]}>
           <Text style={T(o, { color: P.tekst, fontSize: 11, width: 18, textAlign: "right" })}>{w.poz}</Text>
           <Text style={{ width: 10, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, color: w.zmiana > 0 ? "#3fd47f" : w.zmiana < 0 ? "#ff6470" : "transparent" }}>{w.zmiana > 0 ? "▲" : w.zmiana < 0 ? "▼" : "•"}</Text>
-          {k && <Herb klub={k} rozmiar={14} bezPoswiaty />}
+          {k && <HerbTV klub={k} rozmiar={14} />}
           <Text style={{ flex: 1, color: P.tekst, fontSize: 11, fontFamily: CZCIONKA, fontWeight: w.gra ? "800" : "500" }} numberOfLines={1}>{k?.nazwa}</Text>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 22, textAlign: "right" }}>{w.m}</Text>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 38, textAlign: "right" }}>{w.bramki}</Text>
@@ -287,7 +288,7 @@ export function PrzerywnikPowtorki({ o, s }: { o: OprawaRozgrywek; s?: Pick<Stan
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
       {rozm && !poStingerze && <StingerTV o={o} p={p} W={rozm.w} H={rozm.h} onKoniec={() => setPo(true)} />}
-      {poStingerze && p.napisPowtorki && <Animated.View style={[{ position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: o.stylBelki.promien, borderLeftWidth: 3, borderLeftColor: P.akcent, opacity: a, transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }) }] }, tloFaktury(o, P.tlo, P.tlo2)]}>
+      {poStingerze && p.napisPowtorki && <Animated.View style={[{ position: "absolute", top: 8, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: o.stylBelki.promien, borderLeftWidth: 3, borderLeftColor: P.akcent, opacity: a, transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }) }] }, tloFaktury(o, P.tlo, P.tlo2)]}>
         {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={16} maxSzer={56} plakietka cien={false} znak />}
         <Text style={T(o, { color: P.tekst, fontSize: 11 })}>⟲ POWTÓRKA</Text>
       </Animated.View>}

@@ -28,7 +28,14 @@ export function WydzialDyscypliny({ s, odswiez }: { s: StanGry; odswiez: () => v
         <View key={o.id} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: K.linia }}>
           <Text style={st.tekst}>{o.nrUchwaly} · {o.osoba ?? ""}</Text>
           <Text style={st.maly}>{o.tresc}{o.odwolanie ? ` · ${STATUS[o.odwolanie.status]}` : ""}</Text>
-          {o.odwolanie?.status === "mozliwe" && s.kolejka <= o.odwolanie.termin && (
+          {!!o.odwolanie && o.odwolanie.status !== "mozliwe" && o.odwolanie.status !== "prawomocne" && (
+            <Text style={[st.maly, { marginTop: 2 }]}>{[
+              o.odwolanie.decydent === "klub" ? "odwołanie wniósł zarząd klubu" : "",
+              o.odwolanie.rygor ? "rygor natychmiastowej wykonalności — kara wykonywana mimo odwołania" : o.odwolanie.wstrzymane ? `wykonanie wstrzymane (${o.odwolanie.wstrzymane} ${o.odwolanie.wstrzymane === 1 ? "mecz" : "mecze"}) do decyzji` : "",
+              o.odwolanie.sklad ? `skład II instancji: ${o.odwolanie.sklad}` : "",
+              o.odwolanie.uzasadnienie ? `uzasadnienie: ${o.odwolanie.uzasadnienie}` : "",
+            ].filter(Boolean).join(" · ")}</Text>)}
+          {o.odwolanie?.status === "mozliwe" && s.kolejka <= o.odwolanie.termin && !s.karieraZawodnika && (
             <Pressable onPress={() => { setInfo(zlozOdwolanie(s, o.id)); odswiez(); }} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}>
               <TekstZIkona tekst={`⚖️ Odwołaj się (${zl(o.odwolanie.oplata)})`} styl={st.przyciskMalyTekst} />
             </Pressable>)}

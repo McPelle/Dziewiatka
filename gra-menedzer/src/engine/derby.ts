@@ -1,4 +1,5 @@
 import { wplywProjektu } from "./projektTrybuny";
+import { elastycznosc, mnoznikPopytu, type KontekstPopytu } from "./finanseRealia/bilety";
 import { AFILIACJE, DERBY, PRZYJAZNIE, RYWALE_PATRONOW } from "../data/derby";
 import type { StanGry } from "./types";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
@@ -108,7 +109,7 @@ function tabelaZPamieci(s: StanGry, liga: StanGry["ligi"][number] | undefined): 
 }
 /** Frekwencja na meczu domowym: im lepiej drużyna gra i wyżej jest, tym więcej kibiców; derby/przyjaźń = komplet.
  * `bonus` dolicza się do mnożnika (derby ~0.45, mecz przyjaźni ~0.4). */
-export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0): number {
+export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0, kont: KontekstPopytu = {}): number {
   const k = s.kluby[domId];
   const liga = s.ligi[k.poziom - 1];
   const tab = tabelaZPamieci(s, liga);
@@ -126,7 +127,7 @@ export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0)
   // B3 (tylko klub gracza): cena biletu wpływa na frekwencję „z bramki" (elastyczność), karnety dają próg obecności.
   const moj = domId === s.mojKlub;
   const cena = moj ? (s.cenaBiletu ?? 1) : 1;
-  const elast = moj ? Math.max(0.55, Math.min(1.25, 1 - (cena - 1) * 0.4)) : 1; // drożej → mniej kibiców
+  const elast = moj ? mnoznikPopytu(cena, elastycznosc({ forma: ppg, ...kont })) : 1; // drożej → mniej kibiców; 2.1.19 P86: elastyczność wg meczu (derby, forma, pogoda, pora)
   const w = Math.round(base * mult * los(0.9, 1.12) * elast);
   const karnF = moj ? Math.round((s.karnety ?? 0) * k.pojemnosc) : 0; // posiadacze karnetów przychodzą zawsze
   return Math.min(k.pojemnosc, Math.max(karnF, Math.max(30, w)));

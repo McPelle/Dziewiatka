@@ -26,7 +26,7 @@
 //    zmian). Dlatego PROTOKOL_WSTRZASNIEN jest pusty dla rozgrywek, które gra rozgrywa na żywo — mechanizm działa, gdy
 //    organizator go przyjmie (dopisanie kodu rozgrywek).
 import { ZDERZENIE_GLOW } from "../urazyMeczu"; // 2.1.22
-import { los, szansa, wybierz } from "../losuj";
+import { los, szansa, wybierz, rnd } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
 import { czKlubu } from "../audyt2026/rodzaj";
@@ -189,7 +189,7 @@ function rezerwowi(s: StanGry, m: MeczLive, p: PamL2R, z: ZespolLive, minZap: nu
   const kartka = 0.00009 * (p.upom?.[sd] ? 2.2 : 1) * (z.zmiany >= m.zasady.limit ? 1.6 : 1);
   if (!szansa(kartka) || (p.ileKartek ?? 0) >= 2) return;
   const powody = POWODY_KARTKI.filter((x) => x.w(z, m) > 0);
-  let r = Math.random() * powody.reduce((a, x) => a + x.w(z, m), 0); let powod = powody[0].t;
+  let r = rnd() * powody.reduce((a, x) => a + x.w(z, m), 0); let powod = powody[0].t;
   for (const x of powody) { r -= x.w(z, m); if (r <= 0) { powod = x.t; break; } }
   const kand = z.lawka.filter((id) => s.zawodnicy[id] && !z.czerwoni.includes(id) && s.zawodnicy[id].poz !== "BR");
   if (!kand.length) return;

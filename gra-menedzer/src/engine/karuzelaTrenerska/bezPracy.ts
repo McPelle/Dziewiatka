@@ -26,6 +26,7 @@ import { RANGA_LIC, stanKaruzeli, wariant, wiad } from "./stan";
 import { najwyzszySzczebel, renomaTrenera } from "./reputacja";
 import { wakatPoGraczu } from "./tymczasowi";
 import type { AktywnoscBezPracy, OfertaBezPracy, StanBezPracy } from "./typy";
+import { ustawHakBezPracy } from "../nadzorFinansowy/trener";
 
 export const AKTYWNOSCI: Record<AktywnoscBezPracy, { ikona: string; nazwa: string; opis: string }> = {
   odpoczynek: { ikona: "🏡", nazwa: "Odpoczynek", opis: "Rodzina, urlop, głowa z dala od piłki — świeżość wraca najszybciej." },
@@ -323,3 +324,5 @@ export function odrzucOferteBezPracy(s: StanGry, idx: number): string | null {
   wpis(s, bp, "🙅", `Odmówiłeś ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")}.`);
   return null;
 }
+
+ustawHakBezPracy(zapewnijBezPracy); // 2.1.19: trener po upadłości klubu (nadzorFinansowy/trener.ts)

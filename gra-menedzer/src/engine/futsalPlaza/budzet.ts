@@ -1,0 +1,51 @@
+// H32 (sesja 3) — budżet sekcji / drużyny futsalu i piłki plażowej: sponsorzy, nagrody, premie, koszty (wersja streszczona, tylko widok —
+// finanse klubu 11-osobowego bez zmian). Los: losFP "budzetFP".
+// Źródła (kwoty z regulaminów): Superpuchar Polski w futsalu — 10 000 zł zwycięzca / 5 000 zł finalista (uchwała PZPN II/24 z 11.08.2025, art. 4);
+// MMP U-19 w futsalu — 6 / 5 / 3 / 2 tys. zł za miejsca 1–4 (II/28 z 11.08.2025, art. 9); piłka plażowa 2026 — wpisowe Ekstraklasa M 1000 zł,
+// I liga 500 zł (II/29 z 19.02.2026, art. 5 ust. 3), nagrody kobiet: mistrz Polski 13 000 zł, zdobywca Pucharu 12 000 zł (art. 15); kary za
+// niestawienie: I liga futsalu 5000 zł, II liga 2000 zł (II/25 z 11.08.2025, art. 9 ust. 4), plaża 1000 zł (II/29 art. 12 ust. 1);
+// koszty sędziów Futsal Ekstraklasy pokrywa PZPN (Regulamin Futsal Ekstraklasy art. 3.7 i 25.1).
+// MODEL GRY (README): sponsor tytularny i lokalni (kwoty wg szczebla), dotacja miasta, premie dla zawodników za zwycięstwo, koszty podróży
+// i sędziów niższych lig, zwrot kosztów zawodników (z umów w grze), wynajem hali / areny (obiekty.ts).
+import type { StanGry } from "../types";
+import { losFP, stanFP } from "./stan";
+import { obiektDruzyny } from "./obiekty";
+import { frekwencjaDruzyny } from "./frekwencja";
+import { licencjaLigi } from "./licencja";
+import type { Dyscyplina, LigaFP } from "./typy";
+
+export const NAGRODY_REGULAMINOWE = { superpuchar: [10000, 5000], mmpU19: [6000, 5000, 3000, 2000], plazaKobiety: { mp: 13000, pp: 12000 }, wpisowePlaza: { pEkstra: 1000, pI: 500 }, karyNiestawienie: { fI: 5000, fII: 2000, plaza: 1000 } };
+const SPONSOR: Record<number, [number, number]> = { 1: [150000, 600000], 2: [40000, 150000], 3: [10000, 40000], 4: [2000, 10000], 5: [0, 3000] };
+export interface PozycjaBudzetu { tytul: string; kwota: number; model?: boolean }
+export interface BudzetFP { druzyna: string; sezon: number; przychody: PozycjaBudzetu[]; koszty: PozycjaBudzetu[]; saldo: number }
+
+export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMecz = 0): BudzetFP {
+  const r = losFP(s, "budzetFP", L.key, druzyna); const p = Math.max(1, Math.min(5, L.poziom + (L.dysc === "plaza" ? 1 : 0)));
+  const [sMin, sMax] = SPONSOR[p]; const idx = L.druzyny.findIndex((d) => d.nazwa === druzyna); const dr = L.druzyny[idx];
+  const mecze = L.terminarz.filter((k) => k.some(([a, b]) => a === idx || b === idx)).length; const domowe = L.dysc === "plaza" ? 0 : Math.ceil(mecze / 2);
+  const ob = obiektDruzyny(s, druzyna, dr?.miasto ?? "", L.dysc as Dyscyplina, L.poziom);
+  const zaokr = (x: number) => Math.round(x / 100) * 100;
+  const przychody: PozycjaBudzetu[] = [
+    { tytul: "sponsor tytularny", kwota: zaokr(sMin + r.f() * (sMax - sMin)), model: true },
+    { tytul: "sponsorzy lokalni", kwota: zaokr((sMin + r.f() * (sMax - sMin)) * 0.3), model: true },
+    { tytul: "dotacja miasta", kwota: zaokr((sMin + r.f() * (sMax - sMin)) * 0.4), model: true },
+  ];
+  const fr = frekwencjaDruzyny(s, L, druzyna); if (fr?.mecze) przychody.push({ tytul: `bilety (${fr.mecze} meczów, śr. ${fr.srednia} widzów)`, kwota: fr.przychod, model: true }); // H35
+  // premie z regulaminów: Superpuchar (futsal) — gdy drużyna w nim grała
+  const SP = Object.values(stanFP(s).finaly ?? {}).find((f) => f.typ === "superpuchar" && f.sezon === L.sezon && f.druzyny.some((d) => d.nazwa === druzyna));
+  if (SP && SP.klasyfikacja.length) { const m = SP.klasyfikacja.indexOf(SP.druzyny.findIndex((d) => d.nazwa === druzyna)); if (m >= 0 && m <= 1) przychody.push({ tytul: `nagroda — ${SP.nazwa}`, kwota: NAGRODY_REGULAMINOWE.superpuchar[m] }); }
+  const wyg = L.wyniki.flatMap((k) => k ?? []).filter((m) => (m.a === idx && m.ga > m.gb) || (m.b === idx && m.gb > m.ga)).length;
+  const premia = zaokr((p <= 2 ? 500 : p <= 3 ? 200 : 50) * 14);
+  const koszty: PozycjaBudzetu[] = [
+    { tytul: L.dysc === "plaza" ? "arena plażowa (sezon)" : `wynajem hali (${domowe} meczów u siebie)`, kwota: L.dysc === "plaza" ? ob.koszt : ob.koszt * domowe, model: true },
+    { tytul: "zwrot kosztów zawodników (14 w protokole)", kwota: zaokr(zwrotZaMecz * 14 * mecze), model: true },
+    { tytul: "podróże", kwota: zaokr((p <= 2 ? 2500 : 800) * Math.max(0, mecze - domowe)), model: true },
+    { tytul: L.kod === "fEkstra" ? "sędziowie (pokrywa PZPN)" : "sędziowie", kwota: L.kod === "fEkstra" ? 0 : zaokr((p <= 3 ? 600 : 300) * domowe), model: L.kod !== "fEkstra" },
+    { tytul: `premie za zwycięstwa (${wyg})`, kwota: premia * wyg, model: true },
+  ];
+  if (L.dysc === "plaza" && (L.kod === "pEkstra" || L.kod === "pI")) koszty.push({ tytul: "wpisowe", kwota: NAGRODY_REGULAMINOWE.wpisowePlaza[L.kod] });
+  // P134: kara licencyjna (zł) w kosztach sezonu
+  const lic = licencjaLigi(s, L, druzyna); if (lic?.sankcja && /zł/.test(lic.sankcja)) koszty.push({ tytul: "kara licencyjna (Komisja ds. Licencji Klubowych)", kwota: Number(lic.sankcja.split(" ")[0]) });
+  const sum = (x: PozycjaBudzetu[]) => x.reduce((a, y) => a + y.kwota, 0);
+  return { druzyna, sezon: L.sezon, przychody, koszty, saldo: sum(przychody) - sum(koszty) };
+}

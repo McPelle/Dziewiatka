@@ -13,6 +13,7 @@
 // Kalibracja: scripts/model-wyniku/symulator.ts (N sezonów wszystkich szczebli, oba silniki) vs realne normy
 // (scripts/model-wyniku/normy.ts). Parametry niżej są wynikiem tej kalibracji.
 import type { StanGry, Liga } from "../types";
+import { rnd } from "../losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 
 export interface ParametrySzczebla {
   /** Oczekiwane gole drużyny przy równych siłach, przed atutem boiska i taktyką. */
@@ -82,7 +83,7 @@ export interface KontekstMeczu {
 /** Log-normalny los dnia drużyny (średnia 1). */
 function dzienDruzyny(sigma: number): number {
   // Box–Muller
-  const u = Math.max(1e-9, Math.random()), v = Math.random();
+  const u = Math.max(1e-9, rnd()), v = rnd();
   const n = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   return Math.exp(sigma * Math.max(-2.5, Math.min(2.5, n)) - (sigma * sigma) / 2);
 }
@@ -174,8 +175,8 @@ export function przebiegGoli(lamD: number, lamG: number, od: number, doMin: numb
   for (let t = od; t <= doMin; t++) {
     const g = o.gestosc(t) / 90;
     const pD = lamD * g * stanGry(gd - gg, t, o.aiD, o.aiG), pG = lamG * g * stanGry(gg - gd, t, o.aiG, o.aiD);
-    if (gd < maks && Math.random() < 1 - Math.exp(-pD)) { gd++; minD.push(t); }
-    if (gg < maks && Math.random() < 1 - Math.exp(-pG)) { gg++; minG.push(t); }
+    if (gd < maks && rnd() < 1 - Math.exp(-pD)) { gd++; minD.push(t); }
+    if (gg < maks && rnd() < 1 - Math.exp(-pG)) { gg++; minG.push(t); }
   }
   return { gd, gg, minD, minG };
 }
@@ -186,10 +187,10 @@ export function przebiegGoli(lamD: number, lamG: number, od: number, doMin: numb
  *  Niżej w piramidzie częściej (składy na styk, brak ochrony). Zwraca zweryfikowany wynik albo null. */
 export function przerwanieMeczu(poziom: number, gd: number, gg: number): { gd: number; gg: number; powod: string } | null {
   const p = [0.0004, 0.0005, 0.0008, 0.001, 0.0015, 0.002, 0.003, 0.004, 0.005][Math.max(0, Math.min(8, Math.round(poziom) - 1))];
-  if (Math.random() >= p) return null;
+  if (rnd() >= p) return null;
   // winny: częściej przegrywający (schodzi przy wysokiej porażce, kończą mu się zawodnicy)
-  const winnyDom = gd < gg ? Math.random() < 0.8 : gd > gg ? Math.random() < 0.2 : Math.random() < 0.5;
-  const powod = poziom >= 6 ? (Math.random() < 0.6 ? "drużyna została z mniej niż 7 zawodnikami" : "drużyna zeszła z boiska") : (Math.random() < 0.5 ? "zachowanie kibiców" : "drużyna zeszła z boiska");
+  const winnyDom = gd < gg ? rnd() < 0.8 : gd > gg ? rnd() < 0.2 : rnd() < 0.5;
+  const powod = poziom >= 6 ? (rnd() < 0.6 ? "drużyna została z mniej niż 7 zawodnikami" : "drużyna zeszła z boiska") : (rnd() < 0.5 ? "zachowanie kibiców" : "drużyna zeszła z boiska");
   if (winnyDom) return gg - gd >= 3 ? { gd, gg, powod } : { gd: 0, gg: 3, powod };
   return gd - gg >= 3 ? { gd, gg, powod } : { gd: 3, gg: 0, powod };
 }

@@ -8,6 +8,7 @@ import { przepisyKadry, type PrzepisyKadry } from "./przepisy";
 import { nrZespolu, zespolyKlubu } from "../rezerwy";
 import { nadajNumerNowemu } from "../swiat";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { zakazRejestracji } from "../nadzorFinansowy";
 import { imieINazwisko } from "../odmiana";
 import { przytnijSkrzynke } from "../skrzynka";
 
@@ -121,6 +122,7 @@ export function listaZgloszen(s: StanGry, klubId: string, dodatkowy?: Zawodnik, 
 export function blokadaZgloszenia(s: StanGry, klubId: string, z: Zawodnik): string | null {
   const k = s.kluby[klubId]; if (!k || !z) return null;
   if (k.zawodnicy.includes(z.id)) return null;
+  { const zr = zakazRejestracji(s, klubId, z); if (zr) return zr; } // 2.1.18 (P24/P83): zakaz rejestracji za długi — gracz i AI
   const p = przepisyKadry(s, k.poziom);
   const n = k.zawodnicy.length;
   if (n >= p.limit) return p.listaA

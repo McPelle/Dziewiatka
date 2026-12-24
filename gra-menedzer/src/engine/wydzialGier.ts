@@ -1,4 +1,5 @@
 import { nowePrzegraneKlubu, zlozSpor } from "./kontrakty/spory";
+import { tydzienNadzoru, zakazRejestracji } from "./nadzorFinansowy";
 import { rozmowaKontraktowa, sygnaturaIzby } from "./generatorRozmow/kontrakty";
 // Wydział Gier, Kolegium Sędziów i Izba ds. Rozwiązywania Sporów Sportowych PZPN — sprawy „przy zielonym stoliku”:
 //  • #82 protesty: po meczu klub może złożyć protest (np. rywal wystawił nieuprawnionego zawodnika); opłata protestowa,
@@ -27,7 +28,7 @@ export const wydzial = (s: StanGry): StanWydzialu => ((s as unknown as { wydzial
 export const oplataProtestu = (poziom: number) => (poziom <= 1 ? 5000 : poziom <= 4 ? 1000 : poziom <= 6 ? 500 : 300);
 export const oplataSkargi = (poziom: number) => (poziom <= 2 ? 2000 : poziom <= 4 ? 800 : 200);
 /** Czy klub ma zakaz transferów (Izba PZPN — zaległości wobec zawodników). */
-export const zakazTransferow = (s: StanGry) => !!wydzial(s).zakazTransferow;
+export const zakazTransferow = (s: StanGry) => !!wydzial(s).zakazTransferow || !!zakazRejestracji(s, s.mojKlub); // 2.1.18: nadzorFinansowy — RSTP art. 24 / PLE 6.2.4 b, te same reguły co dla AI
 
 const POWODY = [
   { p: "zagrał mimo pauzy za cztery żółte kartki", pr: 0.8 },
@@ -129,6 +130,7 @@ export function tydzienWydzialu(s: StanGry) {
     if (o.ocena < 7.4 || (o.ocena < 7.8 && los() < 0.5)) { o.skarga = "uznana"; const ile = 1 + Math.floor(los() * 3); o.odsunietyDo = s.kolejka + ile; o.sezonKary = s.sezon; msg(s, `🧑‍⚖️ Kolegium Sędziów przyznało rację: ${o.sedzia} (ocena obserwatora ${o.ocena.toFixed(1).replace(".", ",")}) odsunięty od prowadzenia meczów na ${ile} ${ile === 1 ? "kolejkę" : "kolejki"} — w tym czasie nie dostanie obsady.`); }
     else { o.skarga = "oddalona"; const kara = Math.round(oplataSkargi(mk.poziom) / 2); mk.kasa -= kara; msg(s, `🧑‍⚖️ Kolegium oddaliło skargę na ${o.sedzia} — ocena obserwatora ${o.ocena.toFixed(1).replace(".", ",")}. Komisja Dyscyplinarna: upomnienie i ${zl(kara)} kary za publiczną krytykę sędziów.`); }
   }
+  tydzienNadzoru(s); // 2.1.18 (P24/P83/P82): wezwanie → decyzja → 45 dni → zakaz rejestracji; kontrola licencyjna; niewypłacalność — wszystkie kluby
   // zaległości płacowe (kasa pod kreską = pensje nie są wypłacane na czas)
   // pensje nie są wypłacane, gdy dług przekracza ~2 tygodnie płac (mały minus to bieżąca płynność, nie zaległość)
   const place = mk.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0);
@@ -154,7 +156,7 @@ export function tydzienWydzialu(s: StanGry) {
   }
   for (const sp of nowePrzegraneKlubu(s, mk.id)) { // 2.0.2: decyzje izby ze wspólnego modułu (kontrakty/spory.ts)
     const z = s.zawodnicy[sp.zid]; if (!z || z.klubId !== s.mojKlub) continue;
-    if (!W.zakazTransferow) { W.zakazTransferow = true; msg(s, `⛔ ${rozmowaKontraktowa(s, "izbaZakaz", { z, klub: mk, sygn: sygnaturaIzby(sp.id, s.sezon), sluchacz: "menedzer" })}`); }
+    // 2.1.18: zakaz rejestracji nie od razu — 45 dni na zapłatę od decyzji (RSTP art. 24 ust. 4), wspólnie dla wszystkich klubów (nadzorFinansowy)
     if (z.id !== s.karieraZawodnika?.zawodnikId && los() < 0.5) { odejdz(s, z); msg(s, `📄 ${rozmowaKontraktowa(s, "izbaOdejscie", { z, klub: mk, sygn: sygnaturaIzby(sp.id, s.sezon), sluchacz: "menedzer" })}`); }
   }
 }
