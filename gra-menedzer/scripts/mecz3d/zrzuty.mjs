@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Zrzuty etapów nowego meczu 3D (sesja 4): harness.tsx (esbuild) + Chromium (Playwright, SwiftShader).
 //   node scripts/mecz3d/zrzuty.mjs [--etap B] [--wyj scripts/regresja/zrzuty_sesja4]
+//   SEKWENCJA=dosrodkowanie,przerzut STAN=po node scripts/mecz3d/zrzuty.mjs --sekwencja --wyj scripts/regresja/zrzuty_sesja4/kadr_dosr
 // Każdy zrzut: 1600×1600 JPG (okno 800×800 przy DPR 2), plus sekwencja klatek jako jeden arkusz JPG (< 1 MB).
 import fs from "node:fs"; import path from "node:path"; import http from "node:http";
 import * as esbuild from "esbuild";
@@ -197,6 +198,48 @@ if (process.argv.includes("--sedziowie")) {
   }
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --sekwencja: kadr kamery TV w locie piłki (SEKWENCJA=dosrodkowanie,przerzut; STAN=przed|po — sufiks pliku). Mikro-scenariusz bez meczu:
+// tryb narz.samaPilka (sama fizyka piłki, AI stoi), teleport piłki i dwóch zawodników, rozgrzewka reżysera 3 s, potem kopnięcie po torze
+// z pomiarów faz kadru (dośrodkowanie spod bliższej linii (40, 34) → (47, −4), przerzut (−8, 32) → (14, −30)); prędkości dobrane fizyką
+// rdzenia (opór, bez rotacji) tak, by piłka spadła w punkcie celu. Klatki w stałych odstępach od kopnięcia; czerwony okrąg = piłka,
+// podpis: t od kopnięcia i położenie piłki w kadrze (0% środek, 100% krawędź).
+if (process.argv.includes("--sekwencja")) {
+  const STAN = process.env.STAN ?? "po";
+  const FAZY = { dosrodkowanie: { z: [40, 33.6], v: [31.2, 7.1], cel: [47, -4], czasy: [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1] },
+    przerzut: { z: [-8, 32], v: [44.0, 13.1], cel: [14, -30], czasy: [0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8] } };
+  const VW = 800, VH = 367;
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: VW, height: VH });
+  await p.waitForTimeout(5000);
+  for (const faza of (process.env.SEKWENCJA ?? "dosrodkowanie,przerzut").split(",")) { const F = FAZY[faza]; if (!F) { console.log("  nieznana faza", faza); continue; }
+    await p.evaluate((F) => { window.__klatka = 0; const r = window.__rdzen, o = r.o; r.narz.samaPilka = true; r.narz.kamera = null; o.ostSd = 0; o.przy = null;
+      const dx = F.cel[0] - F.z[0], dz = F.cel[1] - F.z[1], d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
+      const naj = (x, z, bez) => { let b = null, bd = 1e9; for (const ci of o.ciala.values()) if (ci.sd === 0 && !ci.bramkarz && ci !== bez) { const q = Math.hypot(ci.p[0] - x, ci.p[1] - z); if (q < bd) { bd = q; b = ci; } } return b; };
+      const k = naj(F.z[0], F.z[1]); k.p = [F.z[0] - ux * 0.7, F.z[1] - uz * 0.7]; k.v = [0, 0]; k.cel = [...k.p]; k.h = [ux, uz];
+      const pr = naj(F.cel[0], F.cel[1], k); pr.p = [F.cel[0] + ux * 0.8, F.cel[1] + uz * 0.8]; pr.v = [0, 0]; pr.cel = [...pr.p]; pr.h = [-ux, -uz];
+      const b = o.pilka; b.p = [F.z[0], 0.11, F.z[1]]; b.v = [0, 0, 0]; b.w = [0, 0, 0]; b.ziemia = true; b.wBramce = 0; r.narz.t = 0; window.__F = { ux, uz }; }, F);
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForFunction(() => window.__rdzen.narz.t >= 3, null, { timeout: 180000, polling: 100 });
+    const t0 = await p.evaluate((F) => { const r = window.__rdzen, b = r.o.pilka, { ux, uz } = window.__F; b.v = [ux * F.v[0], F.v[1], uz * F.v[0]]; b.ziemia = false; return r.narz.t; }, F);
+    const kl = [];
+    for (const tc of F.czasy) {
+      await p.evaluate(() => { window.__klatka = 1 / 60; });
+      await p.waitForFunction((tdo) => { if (window.__rdzen.narz.t >= tdo) { window.__klatka = 0; return true; } return false; }, t0 + tc - 1e-6, { timeout: 180000, polling: "raf" });
+      await p.waitForTimeout(350);
+      const st = await p.evaluate(() => { const r = window.__rdzen, b = r.o.pilka.p, v = r.kamera.position.clone().set(b[0], b[1], b[2]).project(r.kamera);
+        return { t: r.narz.t, x: v.x, y: v.y, wys: b[1], uj: r.rezyser.teraz.rodzaj, fov: r.kamera.fov }; });
+      const m = Math.max(Math.abs(st.x), Math.abs(st.y));
+      console.log(`  ${faza}/${STAN} t=${(st.t - t0).toFixed(2)} piłka NDC (${st.x.toFixed(2)}, ${st.y.toFixed(2)}) ${(100 * m).toFixed(0)}% wys ${st.wys.toFixed(1)} m ujęcie ${st.uj} fov ${st.fov.toFixed(1)}`);
+      kl.push({ img: (await p.screenshot({ type: "jpeg", quality: 70 })).toString("base64"), t: st.t - t0, x: st.x, y: st.y, m });
+    }
+    const SZ = 400, WY = Math.round(SZ * VH / VW), naz = { dosrodkowanie: "dośrodkowanie", przerzut: "przerzut" }[faza];
+    const ark = await c.newPage(); await ark.setViewportSize({ width: 4 * SZ + 10, height: 400 });
+    await ark.setContent(`<body style="margin:0;background:#111;font:13px sans-serif;color:#fff"><div style="padding:4px 6px;font-size:15px">${naz} — kamera TV „${STAN}” (${STAN === "przed" ? "rezyser.ts sprzed bbc4ef150" : "441bf45e1, dostrojenie"}) · czerwony okrąg = piłka · ramka = obrys kadru</div>
+      <div style="display:grid;grid-template-columns:repeat(4,${SZ}px);gap:2px;padding:0 2px 2px">${kl.map((k) => `<div><div style="padding:2px 4px;background:#222">t=${k.t.toFixed(2)} s · piłka ${(100 * k.m).toFixed(0)}% od środka${k.m > 1 ? " — POZA KADREM" : k.m > 0.9 ? " — przy krawędzi" : ""}</div>
+        <div style="position:relative;width:${SZ - 4}px;height:${WY - 4}px;border:2px solid #ffd400;overflow:hidden"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k.img}">
+        <div style="position:absolute;left:${((k.x + 1) / 2) * (SZ - 4) - 9}px;top:${((1 - k.y) / 2) * (WY - 4) - 9}px;width:14px;height:14px;border:2px solid #ff2a2a;border-radius:50%"></div></div></div>`).join("")}</div></body>`);
+    const f = path.join(WYJ, `${faza}_${STAN}.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 74, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); await ark.close();
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
 if (process.argv.includes("--siatka")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
@@ -232,8 +275,8 @@ if (process.argv.includes("--kalibracja")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0.0; });
   for (const u of (process.env.KAL || "1.6,0.85").split(";")) {
-    const [e, n, j, wn] = u.split(",").map(Number);
-    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}) });
+    const [e, n, j, wn, tr, tg, tb, bj] = u.split(",").map(Number); // tr,tg,tb — mnożnik barw korekty; bj — barwa jupiterów (0xRRGGBB)
+    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}), ...(Number.isFinite(tb) ? { ton: [tr, tg, tb] } : {}), ...(Number.isFinite(bj) ? { barwaJupiterow: bj } : {}) });
     await p.waitForTimeout(1500); const f = path.join(wyj, `kal_${NOC ? "noc" : "dzien"}_${u.replace(/,/g, "_")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 });
     console.log("KAL", u, JSON.stringify(w), f);
   }
