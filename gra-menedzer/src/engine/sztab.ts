@@ -271,6 +271,9 @@ export function sztabNowySezon(s: StanGry): void {
       } else if (wygasl) {
         p.kontraktDo = koniecUmowy(s, dlugoscKontraktu(klub.poziom));
         p.kontraktTyp = kontraktTyp(klub.poziom);
+        // nowa umowa — stawka szczebla, na którym klub jest teraz (sonda sztabu AI: po spadku etaty zostawały z pensją wyższej
+        // ligi na zawsze — I liga +50%, III liga +40% średniej pensji etatu w 10 sezonów, 15–24% etatów „przepłaconych”)
+        p.pensja = pensjaSztabu(p.poziom, klub.poziom);
       }
     }
   }
@@ -280,7 +283,15 @@ export function sztabNowySezon(s: StanGry): void {
   if (mk && !s.karieraZawodnika && !s.kadrySam) dyrektorObsadzaEtaty(s, mk, roleDlaPoziomu(mk.poziom));
   // 2.1.20 [sztab]: kluby AI przystępują do sezonu z licencją — po rotacji i awansach kryteria personalne szczebla spełnione
   // (audyt licencjeSztabu.ts W9: następcy w Ekstraklasie poniżej UEFA A, beniaminkowie bez wymaganych ról)
-  for (const klub of Object.values(s.kluby)) if ((klub.id !== s.mojKlub || s.karieraZawodnika) && !klub.pozaLiga && !klub.pozaPiramida && !klub.wycofany) dopelnijWymogiAI(s, klub);
+  // Sonda sztabu AI: wakaty ról szczebla też się obsadza — beniaminek przychodził bez ról wyższej ligi (analityk II ligi, skaut
+  // I ligi, trener przygotowania III ligi) i nikt ich nie obsadzał: wakaty klasy A 38% → 86%, IV ligi 0% → 27% w 10 sezonów,
+  // a standard szczebla (rownowaga/standardSztabu) spadał. Do V ligi — zawsze (jak start świata); niżej klub amatorski
+  // znajduje specjalistę z szansą 30% na sezon (start: 30% wakatów, obsadzSztabKlubu) — wakaty nie kumulują się.
+  for (const klub of Object.values(s.kluby)) if ((klub.id !== s.mojKlub || s.karieraZawodnika) && !klub.pozaLiga && !klub.pozaPiramida && !klub.wycofany) {
+    const sz = (klub.sztab ??= {});
+    for (const rola of roleDlaPoziomu(klub.poziom)) if (!sz[rola] && (klub.poziom < 6 || szansa(0.3))) sz[rola] = nowyPracownik(s, rola, klub.poziom);
+    dopelnijWymogiAI(s, klub);
+  }
   odswiezRynekSztabu(s); // kara licencyjna za braki w sztabie sprawdzana dopiero w trakcie sezonu (czas na zatrudnienie)
 }
 
