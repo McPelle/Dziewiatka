@@ -486,7 +486,7 @@ export function czapkaZimowa3d(rig: Rig, kolor: string | null) {
   const ko = `zimO|${kolor}`; let mo = matCzapki.get(ko); if (!mo) { mo = new THREE.MeshStandardMaterial({ color: new THREE.Color(kolor).multiplyScalar(0.8), roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); mo.userData.wspolny = true; matCzapki.set(ko, mo); }
   const { g, skora } = glowaPostaci(rig), lekka = (skora?.material as THREE.Material | undefined)?.type === "MeshLambertMaterial";
   const { cz, geo } = czapkaNaGlowie(g, wl?.geometry, lekka);
-  const mesh = new THREE.Mesh(geo, [m, mo]); mesh.name = "czapkaZimowa"; mesh.userData.czesc = "CzapkaZimowa"; mesh.castShadow = true;
+  const mesh = new THREE.Mesh(geo, [m, mo]); mesh.name = "czapkaZimowa"; mesh.userData.czesc = "CzapkaZimowa"; mesh.userData.wszystkieLod = true; mesh.castShadow = true;
   if (!przyczepDoGlowy(rig.korzen, skora, mesh, DOPAS_S, DOPAS_T)) return;
   if (wl) { const pod = wlosyPodCzapke(wl.geometry, cz); wl.userData.geoPrzedCzapka = wl.geometry; wl.geometry = pod; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = pod; }
 }

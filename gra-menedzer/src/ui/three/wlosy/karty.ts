@@ -378,10 +378,10 @@ export function siatkaOpaskiGlowy(g: GlowaKart, rodzaj: "frotka" | "opaska" = "o
 }
 
 // ——— sesja 5 (25.12): czapka zimowa (dzianina z wywiniętym otokiem) — JEDNA kopuła w układzie głowy portretu, z mapy czaszki
-// (jak opaska), przyczepiana do kości głowy przez wlosyModelu.przyczepDoGlowy. Dolny brzeg: z przodu nad brwiami (elewacja 0,27 rad
-// od środka czaszki ≈ 2 cm nad łukiem brwiowym), nad uszami, z tyłu nisko na potylicy. Fryzura objętościowa (dredy, afro, długie)
+// (jak opaska), przyczepiana do kości głowy przez wlosyModelu.przyczepDoGlowy. Dolny brzeg: z przodu nad brwiami (elewacja
+// 0,2 rad od środka czaszki ≈ 1,5 cm nad łukiem brwiowym), na górze uszu, z tyłu nisko na potylicy. Fryzura objętościowa (dredy, afro, długie)
 // powiększa kopułę (część objętości włosów zostaje pod dzianiną, reszta dociśnięta), pasma spod brzegu wychodzą swobodnie. ———
-export const CZAPKA_ZIMOWA = { przod: 0.27, tyl: -0.12, otok: 0.2, grub: 0.0045, otokGrub: 0.0085, luz: 0.006, wlosyK: 0.55, wlosyMax: 0.045, rampa: 0.14 } as const;
+export const CZAPKA_ZIMOWA = { przod: 0.2, tyl: -0.3, otok: 0.2, grub: 0.0045, otokGrub: 0.0085, luz: 0.006, wlosyK: 0.55, wlosyMax: 0.045, rampa: 0.14 } as const;
 /** Elewacja dolnego brzegu czapki (rad, od środka czaszki) dla azymutu (0 — przód). */
 export function brzegCzapki(az: number): number { return CZAPKA_ZIMOWA.przod + (CZAPKA_ZIMOWA.tyl - CZAPKA_ZIMOWA.przod) * ss(0, Math.PI, Math.abs(az)); }
 export interface CzapkaZimowaGlowy { base: Float32Array; idx: Uint16Array; /** liczba indeksów otoku (pierwsza grupa), reszta — kopuła */ nOtok: number; /** mapa promienia kopuły (NE × NA, od środka czaszki) */ promienie: Float32Array }
