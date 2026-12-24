@@ -497,3 +497,5 @@ PSV Łódź 2018, UMKS Korab Łask 2017, Jutrzenka Bychlew 1946; Stal Pleszew 19
 * Stoczniowiec Płock (stoczniowiecplock.pl/historia-klubu/): koło „Stal” faktycznie powołane w 1950, ale tradycyjnie podaje się 1949.
 * Mszczonowianka (mszczonowianka.pl/historia.html): „dzieje sięgają czasów przedwojennych”, 1957 to zmiana nazwy — bez roku założenia.
 * Kluczevia Stargard (kluczevia.pl/i/historia-klubu/6): „oficjalna data powstania 10 maja 1948” — w grze już jest rok (inne województwo, nie zmieniałem).
+* **Przegląd S7 (24.12):** Stal Pleszew — NIE wpisane: oficjalna strona podaje dwie daty (1927 w herbie, nawiązanie do PKS;
+  KS Stal działa od 21.12.1953) — luka do decyzji, jak LZS Justynów / Stoczniowiec Płock.
