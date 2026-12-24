@@ -26,7 +26,7 @@ export function UstawieniaProfilu({ poZmianie }: { poZmianie?: () => void }) {
         {OPCJE.map((o) => (
           <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: ust === o.v }} onPress={() => { ustawUstawienieProfilu(o.v); setUst(o.v); odswiez((n) => n + 1); poZmianie?.(); }}
             style={{ flexGrow: 1, minWidth: 58, minHeight: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, backgroundColor: ust === o.v ? K.zielony : K.karta2 }}>
-            <Text style={[st.tekst, { fontSize: 13, color: ust === o.v ? "#fff" : undefined }]}>{o.t}</Text>
+            <Text style={[st.tekst, { fontSize: 13, color: ust === o.v ? "#0b1a10" : undefined /* 2.1.24: jak UstawieniaRenderera — ciemny napis na zieleni (biały 1,92:1, ten 9,6:1, WCAG AA) */ }]}>{o.t}</Text>
           </Pressable>
         ))}
       </View>

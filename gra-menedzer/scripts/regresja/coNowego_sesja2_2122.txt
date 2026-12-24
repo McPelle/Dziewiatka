@@ -42,3 +42,10 @@ Wyjście z meczu na żywo zawsze zapisuje grę (przy błędzie zapisu pojawia si
 Czerwona kartka trafia do dziennika meczów zawodnika i do rozpisu jego noty.
 Ten sam zapis daje ten sam przebieg gry bez względu na to, czy wchodzisz przez „Kontynuuj”, nową karierę, kreator zawodnika czy wczytanie z pliku.
 Nowa kariera startuje szybciej i bez długiego zacięcia ekranu na słabszych telefonach.
+„Kontynuuj karierę” szybciej otwiera zapisaną grę na słabszych telefonach.
+Opis urazu (np. „bez kontaktu”) nie zależy już od tego, czy grę zapisano i wczytano w trakcie okresu przygotowawczego.
+Wejście w „Mój klub” mniej zacina ekran na słabszych telefonach.
+Czerwone przyciski potwierdzenia (np. „Obniż”) i wybrana opcja „Auto” w ustawieniach grafiki mają czytelniejszy napis.
+Strzelcy w relacjach z Pucharu Polski są tacy sami bez względu na to, czy gra była w międzyczasie zapisywana.
+Podgląd stadionu w „Mój klub” pojawia się bez długiego zacięcia ekranu.
+Kluby komputera zwalniają i dobierają zawodników tak samo bez względu na to, czy grę zapisywano i wczytywano.

@@ -56,8 +56,8 @@ export function OknaGry() {
             {o.przyciski.map((p, i) => (
               <Pressable key={i} testID={`okno-${p.rodzaj}`} onPress={() => zamknij(p)} accessibilityRole="button" accessibilityLabel={p.tekst}
                 style={({ pressed }) => [p.rodzaj === "drugi" ? st.przyciskDrugi : st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 48, justifyContent: "center", opacity: pressed ? 0.85 : 1 },
-                  p.rodzaj === "zniszcz" ? { backgroundColor: K.czerwony, ...web({ backgroundImage: "none", boxShadow: "none" }) } : null]}>
-                <Text style={[p.rodzaj === "drugi" ? st.przyciskDrugiTekst : st.przyciskTekst, p.rodzaj === "zniszcz" ? { color: "#fff" } : null]} numberOfLines={1}>{p.tekst}</Text>
+                  p.rodzaj === "zniszcz" ? { backgroundColor: K.czerwony, ...web({ backgroundImage: "none", boxShadow: "none" }) } : null]}>{/* 2.1.24: napis jak na przyciskach głównych (K.naZlocie): na czerwieni 6,3:1 zamiast białego 2,87:1 (WCAG AA) */}
+                <Text style={[p.rodzaj === "drugi" ? st.przyciskDrugiTekst : st.przyciskTekst, p.rodzaj === "zniszcz" ? { color: K.naZlocie } : null]} numberOfLines={1}>{p.tekst}</Text>
               </Pressable>
             ))}
           </View>
