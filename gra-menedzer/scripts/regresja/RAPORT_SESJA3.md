@@ -1151,3 +1151,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Pojemność hal z źródłem zmienia frekwencję i bilety tych drużyn.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Plaża: format turniejowy Ekstraklasy wg regulaminu II/29 — tester na 3 sezony (2.1.20, KONTROLA 150)
+- **Zrobione:** Tester sekcji 100 na 3 sezony plaży (2027–2029). Po scaleniu 2.1.19 (eb728f55d) format i punktacja zgodne z regulaminem; tekstu II/29 nie dało się pobrać ponownie (pzpn.pl: 403) — cytaty z README (wcześniej ze źródła).
+- **Źródło:** uchwała PZPN II/29 z 19.02.2026 art. 2 ust. 3, art. 8.
+- **Model gry:** terminy zjazdów (co 4 tygodnie od czerwca).
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

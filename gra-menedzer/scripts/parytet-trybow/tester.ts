@@ -5271,6 +5271,19 @@ async function sekcja100HalaSesja3() {
       const ob = L.druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 1) as any); const bo = ob[L.druzyny.findIndex((d: any) => d.nazwa === "BSF ABJ Bochnia")];
       const realne = ob.filter((o: any, i: number) => HF.HALE_FUTSAL_EKSTRAKLASY_2026.some((h) => h.klub === L.druzyny[i].nazwa && h.hala === o.nazwa)).length;
       ok(realne === HF.HALE_FUTSAL_EKSTRAKLASY_2026.length && bo?.pojemnosc === 698 && /Poniatowskiego/.test(bo?.adres ?? ""), `obiekty FE 2026/27: ${realne} prawdziwych hal (nazwa, adres, pojemność ze źródła; TEXOM Przemyśl — luka, hala z modelu)`); }
+    // 2.1.20 (plaża, format turniejowy — regulamin PZPN II/29 z 19.02.2026, 3 sezony): zjazdy piątek–niedziela po 3 kolejki, każdy z każdym,
+    //   bez remisów (dogrywka 3 min, karne — P136), punkty 3 / 2 po dogrywce / 1 po karnych (art. 8), turniej MP: miejsca 1–8, punkty startowe 2/2/1/1 (art. 2 ust. 3)
+    { const FN = await import("../../src/engine/futsalPlaza/finaly"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okB = true;
+      for (const rok of [2027, 2028, 2029]) { const L = FP.ligaFP(s, "pEkstra", rok, undefined); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
+        const dni = L.terminy.map((d: string) => new Date(d).getDay()); const zjazdy = new Set(L.terminy.map((d: string, i: number) => Math.floor(i / 3))).size;
+        const weekend = L.terminy.every((d: string, i: number) => i % 3 === 0 || (new Date(d).getTime() - new Date(L.terminy[i - 1]).getTime()) === 864e5) && dni.every((x: number) => x === 5 || x === 6 || x === 0);
+        const mecze = L.wyniki.flat() as any[]; const bezRemisu = mecze.every((m) => FP.zwyciezcaFP(m) !== null);
+        const pk = mecze.map((m) => FP.punktyFP("plaza", m)); const okPkt = mecze.every((m, i) => { const w = Math.max(...pk[i]); return w === (m.roz === "karne" ? 1 : m.roz === "dogr" ? 2 : 3) && Math.min(...pk[i]) === 0; });
+        const tab = FP.tabelaFP(L); const M: any = { key: "t", typ: "mp", dysc: "plaza", sezon: rok, nazwa: "MP", druzyny: tab.slice(0, 8).map((w: any) => ({ nazwa: w.nazwa, miasto: "", sila: L.druzyny[w.i].sila })), mecze: [], pokazane: 0, klasyfikacja: [], koniec: "" };
+        FN.turniejMP(s, M, "2027-08-20"); const start = M.druzyny.map((d: any) => d.start).join(",");
+        okB &&= L.druzyny.length === 10 && L.terminarz.length === 9 && zjazdy === 3 && weekend && bezRemisu && okPkt && start === "2,2,1,1,0,0,0,0" && M.klasyfikacja.length === 8;
+        wy.push(`${rok}: ${mecze.filter((m) => m.roz === "dogr").length} po dogrywce, ${mecze.filter((m) => m.roz === "karne").length} po karnych`); }
+      ok(okB, `plaża — format turniejowy (3 sezony): 10 drużyn, 3 zjazdy po 3 kolejki (pt–nd), bez remisów, punkty 3/2/1, MP 8 drużyn z punktami startowymi (${wy.join("; ")})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
