@@ -34,6 +34,7 @@ import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejk
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { strojMeczu } from "../naszywkiObraz";
+import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
 import { opcjeZHakow, saHakiZdarzen, wywolajHakiFazy, type FazaMeczu, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, BRAMKA, ustawDyscypline } from "./rdzen/stale";
@@ -310,7 +311,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ...((o.widzowie ?? 1) > 0 && (kD.pojemnosc ?? 0) >= 3000 && (m.sektorGosci ?? 0) > 0
           // kibice noszą barwy KLUBU (szaliki, koszulki klubowe), nie strój meczowy dnia: komplet wyjazdowy (np. czarny Cracovii)
           // ubierał sektor gości na czarno — barwy klubu z data/barwy, strój meczu tylko gdy klub nie ma barw
-          ? { goscie: { kolory: (() => { const bk = barwyKlubu(kG.nazwa); return [bk[0] ?? o.stroje?.gosc.pole.baza ?? barwy[1], bk[1] ?? o.stroje?.gosc.pole.dodatek ?? "#ffffff"] as [string, string]; })(), ile: Math.min(900, m.sektorGosci ?? 300) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
+          ? { goscie: { kolory: barwyKibicowGosci(kG.nazwa, o.stroje?.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
       // ubiór stadionu wg rozgrywek (reklamy, tablica, oprawa) — tylko stadion 11 × 11; hala / arena ma własną oprawę (sesja 3)
       const ubior = ubP ? ubP.zaloz(scena, stad, { lekka, pogoda: pogodaW, noc, data: dataSceny }) : { plansza: (_c: number) => undefined, klatka: (..._a: unknown[]) => undefined, ustawJakosc: (..._a: unknown[]) => undefined };
@@ -513,7 +514,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // powtórki (D11, PLAN_MECZ3D pkt 25–26): bufor 10 s, po golu 3–4 ujęcia (powtorkaKamery.ts) z cięciami i zwolnieniem
       // w kluczowej chwili, wejście i wyjście przez planszę z logo gry; dotknięcie — pominięcie
       const bufor = new BuforPowtorki(600), klBuf = nowaKlatka(bufor); narz.buforPowtorkiB = bufor.bajty;
-      narz.goscie = { sektory: (stad as { goscieDiag?: string[] }).goscieDiag ?? [], mecz: m.sektorGosci ?? 0, kolory: [barwyKlubu(kG.nazwa)[0], barwyKlubu(kG.nazwa)[1]] };
+      narz.goscie = { sektory: (stad as { goscieDiag?: string[] }).goscieDiag ?? [], mecz: m.sektorGosci ?? 0, kolory: barwyKibicowGosci(kG.nazwa, o.stroje?.gosc.pole) };
       // piłka w obrazie z klatki bufora (rdzeń + przesunięcie osłony) — jedna funkcja dla powtórki i pomiaru zgodności z grą
       const obrazPilki = (k: import("./powtorka").KlatkaPowtorki, out: THREE.Vector3) => out.set(k.pilka[0] + k.osl[0], k.pilka[1] + R_PILKI * 0.6, k.pilka[2] + k.osl[1]);
       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }
