@@ -4579,7 +4579,12 @@ function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
   const dom = z.macierzysty ? s.kluby[z.macierzysty] : undefined;
   { const gdzie = z.klubId ? s.kluby[z.klubId]?.nazwa : undefined; const wraca = (dom ?? s.kluby[s.mojKlub])?.nazwa; if (gdzie && wraca && gdzie !== wraca) zapiszTransfer(s, z, gdzie, wraca, "powrot"); }
   if (z.klubId && s.kluby[z.klubId]) s.kluby[z.klubId].zawodnicy = s.kluby[z.klubId].zawodnicy.filter((x) => x !== z.id);
-  if (z.wiek <= 23 && z.umiej < z.potencjal) rozwinAtrybuty(z, los(0.5, 1.5)); // ogranie (SIL-016: przez atrybuty)
+  // ogranie (SIL-016: przez atrybuty) — tylko gdy na wypożyczeniu naprawdę grał (audyt szkolenia b, engine/wypozyczeniaRozwoj.README.md):
+  // udział w meczach klubu wypożyczającego jak w regule minut końca sezonu (≥ 50%); dawniej premia należała się każdemu wracającemu
+  { const w = wpisKarieryOtwarty(z); const kl = z.klubId ? s.kluby[z.klubId] : undefined;
+    const kol = Math.max(1, s.kolejka > 0 ? s.kolejka : s.ligi[(kl?.poziom ?? 1) - 1]?.terminarz.length ?? 30); // w trakcie sezonu — rozegrane kolejki
+    const udzialWyp = w?.wypozyczenie ? (w.mecze + (w.rez?.mecze ?? 0) + (z.mecze ?? 0) + (z.meczeRezerwy ?? 0)) / kol : 0;
+    if (z.wiek <= 23 && z.umiej < z.potencjal && udzialWyp >= 0.5) rozwinAtrybuty(z, los(0.5, 1.5)); }
   const wrocDo = dom ?? s.kluby[s.mojKlub];
   if (z.pensjaPelna != null) z.pensja = z.pensjaPelna; // przywróć pełną pensję
   z.pensjaPelna = undefined;
