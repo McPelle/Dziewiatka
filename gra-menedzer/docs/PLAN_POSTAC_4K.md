@@ -164,3 +164,23 @@ i rozrzut nasad nad czołem, (4) uśmiech bez zaciskania oczu, (5) brwi bez jasn
 - **Słabe telefony**: twarde progi profilu; nowa postać nie może obniżyć kl./s względem obecnej w profilu słabym.
 - **Licencje**: każdy asset z zewnątrz trafia do pliku atrybucji przed commitem. Bez wpisu nie ma go w grze.
 - **Przeniesienie strojów** na nowe UV: wszystkie warstwy (kołnierz, rękawy, opaska 3D, naszywki, numery) trzeba przetestować na nowej siatce. Tester parytetu i audyt strojów muszą przejść przed wydaniem E1.
+
+## Wersje docelowe (decyzja koordynatora i gracza, 24.12)
+
+Zasada gracza (nadrzędna): nie budujemy od nowa tego, co już jest. Najpierw szukamy gotowego modułu i go **podłączamy**.
+Nowe zastępuje stare dopiero wtedy, gdy ma wszystko, co stare.
+
+| kolejność | zakres | wersja |
+|---|---|---|
+| 1 | kształt głowy (owal, zwężenie ku brodzie, czoło ~1/3, kości policzkowe) + skóra jasna na poziomie ciemnej | 2.1.24 |
+| 2 | ubiór w nowej scenie meczu (MeczGrany3D): podłączenie `opcjeModeluUbioru` i `warstwyPoUtworzeniu` z kodu Mecz3D — sponsorzy, herby, naszywki, długi rękaw, termo, lajkry, ochraniacze z opaską lub taśmą, opuszczone getry, korki z umowy, brudzenie, koszulka zapasowa; ubiór zależny od pogody i nawyków; hala i plaża: opaski na stopy, lajkry, obuwie z S3. Hak w scenie przygotowuje S4, my podłączamy. Koszt: 22 postacie na telefonie, tekstury wspólne dla drużyny, detale tylko w LOD 0/1 | 2.1.24 |
+| 3 | włosy (miękkie końce, nasady, przejście na bokach) + brwi neutralne | 2.1.24 |
+| 4 | emocje twarzy ze starej sceny podłączone w MeczGrany3D, uśmiech z górnymi zębami | scena wzorcowa 26.12 / 2.1.24 |
+| 5 | oczy z bliska (wilgoć, odblask, menisk, cień powieki) | 2.1.25 |
+| 6 | E4 ruch (główki, strzały, wślizgi, ciężar) — **S4**; sesja 5 udostępnia szkielet i morfy | wg S4 |
+| 7 | W3 (kontuzja z bliska), W7 (zmiana przy linii), W8 (powtórka dynamiczna) | 2.2.0–2.6.0 |
+| 8 | E6 (dłonie z palcami, sędziowie i sztab na nowej postaci, tłum) i E7 (domknięcie, profil słaby, wszystkie W obok siebie) | 2.2.0–2.6.0 |
+| 9 | z listy 150: P55 uraz wynikający ze zdarzenia meczu, P65 wykres testów, P63 podróże UEFA (zmęczenie) | 2.2.0 |
+
+Arkusze porównawcze po każdej turze: scripts/regresja/zrzuty_sesja5/ (te same osoby, przodem / 3/4 / profil, światło stadionowe
+w dzień i w nocy). Koordynator porównuje je z klatkami N1–N14 u siebie; klatek nie ma w repo, bo to obrazy z cudzej gry.
