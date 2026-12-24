@@ -56,6 +56,7 @@ import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawLod, ustawOszczednosc } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
+import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
 import { materialPilki } from "../three/pilkaTekstura";
 import { pilkaDlaMeczu } from "../../engine/pilki";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -377,6 +378,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: o.pogoda === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
       const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 32, 22), matP);
       pilka.castShadow = reg.jakosc.cienie > 0; scena.add(pilka);
+      // Astra test-7 → MeczGrany3D: miękki cień kontaktowy piłki (detaleBoiska — ten sam moduł co stara scena); bez niego piłka „wisi”
+      // nad murawą (szczebel bez mapy cieni: brak cienia, z mapą: cień słońca odsunięty i rozmyty w kilku tekselach)
+      const cienP = cienKontaktu(); cienP.renderOrder = 1; scena.add(cienP);
       // znacznik sterowanego pod stopami: gładki pierścień (64 segmenty, bez kanciastości) z kreską kierunku, w barwie drużyny
       const pierscien = new THREE.Group();
       { const kol = new THREE.Color(m.moja === "dom" ? barwy[0] : barwy[1]).lerp(new THREE.Color("#ffffff"), 0.25);
@@ -539,6 +543,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           animuj(p, vs, dt);
         }
         const bp = od.pilka.p; if (kl) pilka.position.set(kl.pilka[0], kl.pilka[1] + R_PILKI * 0.6, kl.pilka[2]); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
+        ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
         const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
