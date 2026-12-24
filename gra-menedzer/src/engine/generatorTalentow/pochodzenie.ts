@@ -9,6 +9,7 @@ import { IMIONA, NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZ
 import { wojKlubu } from "../regiony";
 import type { Klub, StanGry } from "../types";
 import type { KanalTalentu } from "./typy";
+import { podpisKlubow } from "../podpisKlubow";
 
 export type R = () => number;
 /** Deterministyczny los z ziarna i klucza. */
@@ -46,7 +47,7 @@ export function nazwiskoRegionu(sciezka: string | undefined, woj: string | undef
 // ——— Indeks miejscowości (pamięć podręczna na stan gry i sezon) ———
 const _ix = new WeakMap<object, { klucz: string; ix: IndeksMiejsc }>();
 export function indeksTalentow(s: StanGry): IndeksMiejsc {
-  const klucz = `${s.sezon}|${Object.keys(s.kluby).length}`;
+  const klucz = `${s.sezon}|${podpisKlubow(s.kluby)}`; // sesja 2: podpis klubów (szczeble, nazwy, miasta) zamiast ich liczby
   const c = _ix.get(s);
   if (c && c.klucz === klucz) return c.ix;
   const ix = indeksMiejsc(s);

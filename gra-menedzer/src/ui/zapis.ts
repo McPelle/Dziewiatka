@@ -407,23 +407,47 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 /** B5 (2.1.22, sesja 2): nowa kariera przechodzi przez te same kroki co wczytanie zapisu (znaczniki jednorazowych migracji,
  *  stany modułów, agenci, przynależność…) — inaczej pierwsze wczytanie zmieniało świat (gra bez przerwy ≠ zapis). Wołane raz,
  *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
-export function przygotujNowaGre(s: StanGry): StanGry {
+export function przygotujNowaGre(s: StanGry, kolejka?: KrokiPrzygotowania): StanGry {
   s.naprawaB1 = 1; // nowy świat ma aktualne kariery realne (B1) — sprawdzanie każdego prawdziwego zawodnika zbędne
-  return przygotuj(s, { nowaGra: true }); // bez czyszczenia pamięci modułów: zbudowana razem z tym światem (czyszczenie kazało UI liczyć od nowa m.in. stroje — kilka sekund na słabym telefonie)
+  s.migracjaMarek = 1; // nowy świat nie ma dawnych nazw marek
+  s.biografieZDnia = 1; // biografie nowych osób nadaje pierwszy dzień gry (dzien.ts), jak bez przerwy — przy starcie 0,6 s mniej na SE2
+  return przygotuj(s, { nowaGra: true, kolejka }); // bez czyszczenia pamięci modułów: zbudowana razem z tym światem (czyszczenie kazało UI liczyć od nowa m.in. stroje — kilka sekund na słabym telefonie)
 }
 
-let _oczekujacaNowaGra: StanGry | null = null;
-/** B5: jak przygotujNowaGre, ale po pierwszym obrazie kariery (na słabym telefonie kroki wczytania to kilka sekund) —
- *  najpóźniej przed pierwszym dniem gry (engine/przedDniem) i przed każdym zapisem. Wynik ten sam co od razu. */
-export function przygotujNowaGrePozniej(s: StanGry): void {
-  _oczekujacaNowaGra = s; ustawPrzedDniem(dokonczPrzygotowanieNowejGry);
-  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(dokonczPrzygotowanieNowejGry, 30)); else dokonczPrzygotowanieNowejGry();
+/** Kroki przygotowania do wykonania później, w kolejności (przygotuj z `kolejka` tylko je zbiera). */
+type KrokiPrzygotowania = Array<() => void>;
+let _oczekujace: KrokiPrzygotowania | null = null;
+/** B5: jak przygotujNowaGre, ale po pierwszym obrazie kariery i w kawałkach (2.1.23: najwyżej ~8 ms pracy na raz, między
+ *  kawałkami przeglądarka rysuje i obsługuje dotyk — wcześniej jedno zadanie ok. 0,5 s przy procesorze ×4). Te same kroki
+ *  w tej samej kolejności, każdy raz, więc wynik co do bitu jak przygotujNowaGre od razu (tester, sekcja 280). Reszta
+ *  kroków wykonuje się od razu najpóźniej przed pierwszym dniem gry (engine/przedDniem) i przed każdym zapisem. */
+export function przygotujNowaGrePozniej(s: StanGry, o: { budzetMs?: number; planuj?: (f: () => void) => void } = {}): void {
+  dokonczPrzygotowanieNowejGry(); // poprzednia kariera (jeśli jeszcze w kawałkach) najpierw do końca
+  const q: KrokiPrzygotowania = []; przygotujNowaGre(s, q);
+  _oczekujace = q; ustawPrzedDniem(dokonczPrzygotowanieNowejGry);
+  const budzet = o.budzetMs ?? 8, teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  // wolne chwile: requestIdleCallback (przeglądarka woła go, gdy nie rysuje i nie wczytuje ekranu kariery; najpóźniej po 1 s),
+  // bez niego (Safari) — co klatkę z odstępem, żeby ekran kariery narysował się pierwszy
+  const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  const planuj = o.planuj ?? (ric ? (f: () => void) => { ric(f, { timeout: 1000 }); } : (f: () => void) => { setTimeout(f, 16); });
+  const kawalek = () => {
+    if (_oczekujace !== q) return; // dokończone wcześniej (dzień, zapis) albo nowa kariera — nic do zrobienia
+    const t0 = teraz();
+    do { q.shift()!(); } while (q.length && teraz() - t0 < budzet);
+    if (q.length) planuj(kawalek); else { _oczekujace = null; ustawPrzedDniem(null); }
+  };
+  if (o.planuj) planuj(kawalek);
+  else if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(() => planuj(kawalek), 30)); else dokonczPrzygotowanieNowejGry();
 }
+/** Reszta odroczonego przygotowania — od razu, bez podwójnej pracy (kroki zdejmowane z kolejki). */
 export function dokonczPrzygotowanieNowejGry(): void {
-  const s = _oczekujacaNowaGra; if (!s) return; _oczekujacaNowaGra = null; ustawPrzedDniem(null); przygotujNowaGre(s);
+  const q = _oczekujace; if (!q) return; _oczekujace = null; ustawPrzedDniem(null);
+  while (q.length) q.shift()!();
 }
+/** Czy przygotowanie nowej kariery jeszcze trwa (testy, pomiar). */
+export const przygotowanieNowejGryTrwa = () => !!_oczekujace;
 
-function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
+function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowania } = {}): StanGry {
   if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
@@ -431,7 +455,9 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
   // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)
   const czasy = (globalThis as { __dzCzasyMigracji?: Record<string, number> }).__dzCzasyMigracji;
   const krok = (nazwa: string, f: () => void) => {
+    if (o.kolejka) { const q = o.kolejka; q.push(() => { o.kolejka = undefined; krok(nazwa, f); o.kolejka = q; }); return; } // B5 2.1.23: zbierz na później (ten sam krok, ten sam pomiar)
     const t0 = czasy ? Date.now() : 0;
+    const licz = (globalThis as { __dzLicznikKrokow?: Record<string, number> }).__dzLicznikKrokow; if (licz) licz[nazwa] = (licz[nazwa] ?? 0) + 1; // tester (sekcja 280): każdy krok raz
     try { f(); } catch (e) { console.warn(`Migracja zapisu „${nazwa}” nieudana — pomijam.`, e); }
     if (czasy) czasy[nazwa] = (czasy[nazwa] ?? 0) + Date.now() - t0;
   };
@@ -472,7 +498,7 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
   krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { if (s.budowaWersja == null) zapewnijBudowe(s); }); // wzrost i waga każdej osoby (pierwsza migracja); osoby z ostatniego dnia przed zapisem (zawodnicy, trenerzy, sztaby) — jak w grze bez przerwy: następny dzień (dzien.ts, umiejętności → budowa)
   krok("talenty", () => { if (!s.talenty) zapewnijTalenty(s); }); // tylko pierwsza migracja (gra bez przerwy nie dopisuje kotwic juniorom spoza naboru — wczytanie też nie) // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
-  krok("biografie", () => { if (!Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
+  krok("biografie", () => { if (!s.biografieZDnia && !Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { if (!s.karieryRegionalne) { uregulujKarieryFikcyjne(s); s.karieryRegionalne = 1; } }); // raz na zapis (sesja 2): każde wczytanie przepisywało historię — klub, który wypadł z gry (np. na przełomie), stawał się „fikcyjny” i dostawał zamiennik; gra bez przerwy reguluje tylko nowych zawodników (biografie) // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
   krok("kronika świata", () => { zapewnijKronikeSwiata(s); });
   krok("rynek", () => { migrujRynek(s); }); // generatorRynku: stan rynku (licytacje, plotki, bonusy) + wymyśleni agenci zamiast prawdziwych // generator świata: ziarno historii klubów + kronika (stare zapisy)

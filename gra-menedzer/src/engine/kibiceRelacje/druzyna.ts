@@ -7,14 +7,15 @@
 // Bez importów silnika — czytają derby.ts, flagi.ts, kibice.ts, kibiceRelacje/*, trybunyKibicow/*.
 import { REZERWY_SIECI } from "../../data/relacjeKibicowSiec";
 import type { Klub, StanGry } from "../types";
+import { podpisKlubow } from "../podpisKlubow";
 
 const RE_REZ = /\s+(II|III)(?=\s|$)/;
 /** Nazwa pierwszej drużyny z samej nazwy (lista sieci albo nazwa bez „II/III”) — gdy klubu nie ma w świecie. */
 export const nazwaPierwszejDruzyny = (n: string): string => REZERWY_SIECI[n] ?? (RE_REZ.test(n) ? n.replace(RE_REZ, "").trim() : n);
 
-const _poNazwie = new WeakMap<object, { n: number; m: Map<string, Klub> }>();
+const _poNazwie = new WeakMap<object, { n: string; m: Map<string, Klub> }>(); // n: podpis klubów (sesja 2: zmiana nazwy = nowa mapa)
 function pierwszaPoNazwie(s: StanGry, n: string): Klub | undefined {
-  const ile = Object.keys(s.kluby).length; let c = _poNazwie.get(s.kluby);
+  const ile = podpisKlubow(s.kluby); let c = _poNazwie.get(s.kluby);
   if (!c || c.n !== ile) { const m = new Map<string, Klub>(); for (const k of Object.values(s.kluby)) if (k && !k.rezerwaDla && !m.has(k.nazwa)) m.set(k.nazwa, k); c = { n: ile, m }; _poNazwie.set(s.kluby, c); }
   return c.m.get(n);
 }

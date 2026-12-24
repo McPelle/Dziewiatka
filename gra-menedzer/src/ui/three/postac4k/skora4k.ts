@@ -18,13 +18,18 @@ let pamiec: { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture } | nul
 function los(z: number) { return () => { z |= 0; z = (z + 0x6d2b79f5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Pole wysokości kafla (zawijane na brzegach): pory (dołki), bruzdy naskórka (siatka komórek), szum drobny. */
-export function poleWysokosci(n = N, ziarno = 20120): Float32Array {
+export function poleWysokosci(n = N, ziarno = 20120): Float32Array { return doKonca(poleWysokosciKroki(n, ziarno)); }
+/** Wykonanie generatora kroków od razu (ten sam wynik co w kawałkach — kroki nie zmieniają kolejności obliczeń ani losowań). */
+function doKonca<T>(g: Generator<void, T, undefined>): T { for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** 2.1.23: pole wysokości w krokach (yield co 4–16 wierszy / 512 porów) — do rozgrzania w kawałkach ≤ ~50 ms (rozgrzejMapySkory). */
+function* poleWysokosciKroki(n: number, ziarno: number): Generator<void, Float32Array, undefined> {
   const H = new Float32Array(n * n), r = los(ziarno), wrap = (i: number) => ((i % n) + n) % n;
   // bruzdy: komórki Woronoja (odległość do 2. najbliższego punktu − 1.) → linie siatki naskórka
   const K = 520, pts: [number, number][] = Array.from({ length: K }, () => [r() * n, r() * n]);
   const siatka = 16, kom = n / siatka, kosze: number[][] = Array.from({ length: siatka * siatka }, () => []);
   pts.forEach(([x, y], i) => kosze[Math.floor(y / kom) * siatka + Math.floor(x / kom)].push(i));
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (x === 0 && (y & 3) === 3) yield;
     let d1 = 1e9, d2 = 1e9; const kx = Math.floor(x / kom), ky = Math.floor(y / kom);
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
       const cx = (kx + a + siatka) % siatka, cy = (ky + b + siatka) % siatka;
@@ -35,6 +40,7 @@ export function poleWysokosci(n = N, ziarno = 20120): Float32Array {
   // pory: małe dołki (Gauss), gęsto, losowa głębokość i promień
   const pory = Math.round(n * n / 170);
   for (let k = 0; k < pory; k++) {
+    if ((k & 511) === 511) yield;
     const px = r() * n, py = r() * n, rad = 0.9 + r() * 1.1, gl = 0.35 + r() * 0.35, R = Math.ceil(rad * 2.5);
     for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const d2 = a * a + b * b; if (d2 > R * R) continue; const i = wrap(Math.round(py) + b) * n + wrap(Math.round(px) + a); H[i] -= gl * Math.exp(-d2 / (rad * rad)); }
   }
@@ -42,6 +48,7 @@ export function poleWysokosci(n = N, ziarno = 20120): Float32Array {
   for (const [skala, amp] of [[16, 0.18], [4, 0.08]] as const) {
     const g = n / skala, w = new Float32Array(g * g).map(() => r() * 2 - 1);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (x === 0 && (y & 7) === 7) yield;
       const fx = x / skala, fy = y / skala, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, s = (t: number) => t * t * (3 - 2 * t);
       const v = (i: number, j: number) => w[((j % g) + g) % g * g + ((i % g) + g) % g];
       const a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * s(tx), b = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * s(tx);
@@ -54,8 +61,23 @@ export function poleWysokosci(n = N, ziarno = 20120): Float32Array {
 /** Mapy mikrostruktury skóry (współdzielone przez wszystkie postacie): normalne (tangent space) i szorstkość (kanał G). */
 export function mapySkory(): { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture } {
   if (pamiec) return pamiec;
-  const H = poleWysokosci(), n = N, nor = new Uint8Array(new ArrayBuffer(n * n * 4)), sz = new Uint8Array(new ArrayBuffer(n * n * 4)), wrap = (i: number) => ((i % n) + n) % n;
+  return doKonca(mapySkoryKroki());
+}
+/** 2.1.23 (pomiar S2: ~1,9 s jednym zadaniem na słabym telefonie): rozgrzanie mapy skóry w kawałkach ≤ `budzetMs` (domyślnie 40 ms)
+ *  w bezczynności — wynik bit w bit ten sam co mapySkory() (ten sam generator kroków). Wołane z ekranu zawodnika (pilkarzModel). */
+export function rozgrzejMapySkory(budzetMs = 40, gotowe?: () => void): void {
+  if (pamiec) { gotowe?.(); return; }
+  const g = mapySkoryKroki();
+  const ric = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  let krok = 0; // czas ostatniego kroku — następny krok zaczynamy tylko, gdy zmieści się w budżecie kawałka
+  const dalej = () => { const t0 = Date.now(); for (;;) { if (pamiec) { gotowe?.(); return; } const k0 = Date.now(); const r = g.next(); krok = Date.now() - k0; if (r.done) { gotowe?.(); return; } if (Date.now() - t0 + krok >= budzetMs) break; }
+    if (ric) ric(dalej, { timeout: 1000 }); else setTimeout(dalej, 0); };
+  if (ric) ric(dalej, { timeout: 1000 }); else setTimeout(dalej, 0);
+}
+function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture }, undefined> {
+  const H = yield* poleWysokosciKroki(N, 20120), n = N, nor = new Uint8Array(new ArrayBuffer(n * n * 4)), sz = new Uint8Array(new ArrayBuffer(n * n * 4)), wrap = (i: number) => ((i % n) + n) % n;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (x === 0 && (y & 15) === 15) yield;
     const dx = H[y * n + wrap(x + 1)] - H[y * n + wrap(x - 1)], dy = H[wrap(y + 1) * n + x] - H[wrap(y - 1) * n + x];
     let nx = -dx * 1.6, ny = -dy * 1.6, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
     const i = (y * n + x) * 4; nor[i] = Math.round((nx * 0.5 + 0.5) * 255); nor[i + 1] = Math.round((ny * 0.5 + 0.5) * 255); nor[i + 2] = Math.round((nz * 0.5 + 0.5) * 255); nor[i + 3] = 255;
@@ -64,6 +86,7 @@ export function mapySkory(): { normalne: THREE.DataTexture; szorstkosc: THREE.Da
   }
   const tex = (d: Uint8Array<ArrayBuffer>, kolor: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(REPEAT_SKORY, REPEAT_SKORY);
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = kolor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
+  if (pamiec) return pamiec; // policzone w międzyczasie synchronicznie (pierwsza postać) — ten sam wynik, bez drugiej kopii
   pamiec = { normalne: tex(nor, false), szorstkosc: tex(sz, false) };
   return pamiec;
 }

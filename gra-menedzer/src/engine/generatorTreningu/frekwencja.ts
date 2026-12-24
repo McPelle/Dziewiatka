@@ -9,11 +9,12 @@ import type { StanGry, Zawodnik } from "../types";
 import { losZ, wazone, wez, type Los } from "./los";
 import type { PogodaDnia, Szczebel } from "./typy";
 import { przyNowejGrze } from "../resetModulow";
+import { podpisKlubow } from "../podpisKlubow";
 
 export interface ProfilPoza { praca: boolean; zmiany: boolean; student: boolean; uczen: boolean; rolnik: boolean; osp: boolean; dziecko: boolean; budowa: boolean; fach?: string }
 
 const cache = new Map<string, ProfilPoza>();
-let ixCache: { s: StanGry; ix: IndeksMiejsc } | null = null;
+let ixCache: { s: StanGry; p: string; ix: IndeksMiejsc } | null = null; // p: podpis klubów (indeks z bieżącego stanu — także po awansach)
 przyNowejGrze(() => { cache.clear(); ixCache = null; }); // paczka 1.14: id zawodnika z poprzedniej gry to inna osoba
 
 const dniOd = (data: Date, d: string) => { const [y, m, dd] = d.split("-").map(Number); return (data.getTime() - new Date(y, (m || 1) - 1, dd || 1).getTime()) / 86400000; };
@@ -26,7 +27,7 @@ export function profilPoza(s: StanGry, z: Zawodnik, data: Date): ProfilPoza {
   const p: ProfilPoza = { praca: false, zmiany: false, student: false, uczen: z.wiek <= 18, rolnik: false, osp: false, dziecko: false, budowa: false };
   if (z.kontraktTyp !== "zawodowy" && !z.realny) {
     try {
-      if (!ixCache || ixCache.s !== s) ixCache = { s, ix: indeksMiejsc(s) };
+      { const pk = podpisKlubow(s.kluby); if (!ixCache || ixCache.s !== s || ixCache.p !== pk) ixCache = { s, p: pk, ix: indeksMiejsc(s) }; }
       const bio = biografiaZawodnika(s, z, ixCache.ix);
       const t = (bio.sekcje.find((x) => x.klucz === "poza")?.tekst ?? []).join(" ");
       p.praca = /pracuje|na etacie|dorabia/.test(t);

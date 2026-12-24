@@ -707,7 +707,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (anul) return; faza("shadery"); await porcja(); if (anul) return;
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): uchwyt studia zrzutów (window.__studio) — tylko przy localStorage dz_studio,
       // inaczej no-op (bez kosztu w grze). ujecie() przejmuje kamerę narzędzi (narz.kamera) na t sekund; zrzut() — następna klatka.
-      zapisStu7 = podlaczStudio({ renderer: u.renderer, perf: () => ({ ...(narz.pomiar ?? {}) }), pomiar: () => ({}), kamera: () => undefined,
+      zapisStu7 = podlaczStudio({ renderer: u.renderer, perf: () => { const pm = narz.pomiar; const jn = reg.jakosc.nazwa; // pola jak Mecz3D (scripts/studio-meczu/plynnosc.mjs)
+          return { ...(pm ?? {}), logika: pm?.msLogiki ?? 0, rysowanie: pm?.msRysowania ?? 0, jakosc: jn === "minimalna" ? 0 : jn === "niska" ? 1 : jn === "średnia" ? 2 : 3, dpr: u!.renderer.getPixelRatio() }; }, pomiar: () => ({}), kamera: () => undefined,
         zrzut: () => new Promise<string>((ok) => { zrzutStu7 = ok; }), jakosc: (j: number) => j, powtorka: () => false,
         ujecie: (p: number[], c: number[], t = 6, fov = 50) => { narz.kamera = { poz: [p[0], p[1], p[2]], cel: [c[0], c[1], c[2]], fov }; // ujęcia studia: obiektyw 50° (TV 31°)
           clearTimeout(ujecieStu7); ujecieStu7 = setTimeout(() => { narz.kamera = null; }, t * 1000); } });

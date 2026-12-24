@@ -14,6 +14,7 @@
 // (scripts/model-wyniku/normy.ts). Parametry niżej są wynikiem tej kalibracji.
 import type { StanGry, Liga } from "../types";
 import { rnd } from "../losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
+import { podpisWynikow } from "../podpisKlubow";
 
 export interface ParametrySzczebla {
   /** Oczekiwane gole drużyny przy równych siłach, przed atutem boiska i taktyką. */
@@ -90,9 +91,9 @@ function dzienDruzyny(sigma: number): number {
 }
 
 interface WierszM { pkt: number; m: number }
-const CACHE = new WeakMap<Liga, { n: number; t: Map<string, WierszM> }>();
+const CACHE = new WeakMap<Liga, { n: string; t: Map<string, WierszM> }>(); // n: podpis wyników (sesja 2: walkower/anulowanie zmienia zapisany wynik)
 function tabelaProsta(l: Liga): Map<string, WierszM> {
-  let n = 0; for (const k of l.wyniki) n += k?.length ?? 0;
+  const n = podpisWynikow(l.wyniki);
   const c = CACHE.get(l); if (c && c.n === n) return c.t;
   const t = new Map<string, WierszM>(); for (const id of l.kluby) t.set(id, { pkt: 0, m: 0 });
   for (const k of l.wyniki) for (const w of k ?? []) {

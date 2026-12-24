@@ -85,8 +85,8 @@ export function rozbijNote(d: DaneNoty): RozbicieNoty {
 export function rozbicieMeczuZawodnika(z: Zawodnik, m: MeczZawodnika): RozbicieNoty | null {
   if (m.nota == null || m.minuty <= 0) return null;
   const [moje, ich] = m.wynik.split(":").map(Number);
-  return rozbijNote({ poz: z.poz, umiej: z.umiej, forma: z.forma, gole: m.gole, asysty: m.asysty, zolta: m.kartki > 0, czerwona: false, strzelone: moje || 0, stracone: ich || 0, nota: m.nota,
-    model: m.zOczu ? "naZywo" : "symulacja", decyzje: m.zOczu?.lista, braki: ["czerwona kartka (dziennik meczu zawodnika zapisuje tylko nowe żółte)"] });
+  return rozbijNote({ poz: z.poz, umiej: z.umiej, forma: z.forma, gole: m.gole, asysty: m.asysty, zolta: m.kartki > 0, czerwona: !!m.czerwona, strzelone: moje || 0, stracone: ich || 0, nota: m.nota,
+    model: m.zOczu ? "naZywo" : "symulacja", decyzje: m.zOczu?.lista, braki: m.czerwona === undefined ? ["czerwona kartka (stary zapis: dziennik meczu zawodnika miał tylko nowe żółte)"] : [] }); // 2.1.23: pole czerwona z protokołu
 }
 
 /** Kariera menedżera: rozbicie noty zawodnika z protokołu meczu (Wynik: zdarzenia + oceny). */

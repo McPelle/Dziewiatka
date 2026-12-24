@@ -7,7 +7,8 @@
 // odsetek wakatów ról z roleDlaPoziomu (wszystkie / wymagane licencją), odsetek klubów spełniających wymogiLicencyjne,
 // średnia pensja etatu i sztabu klubu, rotacja (odsetek etatów z nową osobą), średni wiek, etaty ponad sufit szczebla.
 // Kontrole (✓/✗):
-//  K1 dryf standardu: |standard(s_N) − standard(s0)| ≤ 0,5 poziomu dla każdej roli z roleDlaPoziomu na szczeblach 1–4.
+//  K1 dryf standardu: szczeble 1–3 — jakość szczebla (średnia standardów ról z roleDlaPoziomu) |Δ| ≤ 0,3★ od startu w każdym
+//     pomiarze (MODEL GRY P1: 5★ na sufitie wychodzi z piramidy 12%/sezon); szczebel 4 — każda rola |Δ| ≤ 0,5 (role 1–3 informacyjnie).
 //  K2 wymogi licencyjne spełnione przez ≥ 98% klubów AI w każdym sezonie (bez pozaPiramida/pozaLiga/wycofany/rezerw).
 //  K3 wakaty ról WYMAGANYCH licencją: 0 w każdym sezonie.
 //  K4 pensje bez inflacji: (a) średnia pensja etatu na szczeblach 1–5 w s_N ≤ +15% względem s0 — gra nie ma inflacji płac
@@ -19,6 +20,7 @@
 //     wynieść specjalistę ponad sufit, a wtedy co sezon 35% szans na podkupienie. Kontrola: przeżywalność „ponad sufit”
 //     (ta sama osoba, ten sam klub, wciąż ponad sufit w następnym pomiarze) ≤ 70% (oczekiwane ≈ 65% minus rotacja umów
 //     i emerytury) i ≤ 15% etatów ponad sufit w ostatnim sezonie (szczeble 1–7) — bez tego „na stałe” = mechanizm nie działa.
+//  K7 pensje sztabu klubu (s_N wobec s0) rosną najwyżej tyle, co średnia kasa klubów AI szczebla + 10 p.p. (szczeble 1–5).
 //  K6 (informacyjnie) wakaty ról niewymaganych z roleDlaPoziomu (szczeble 1–5): ≤ 10% — kluby AI nie pustoszeją.
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -60,6 +62,7 @@ type Wiersz = {
   wskPensji: number;                  // średnia pensja / stawka pensjaSztabu(poziom, szczebel) — 1 = płaci się po stawce ligi
   etaty: number;
   nadplata: number;                   // % etatów z pensją > 105% stawki (poziom, szczebel) — np. pensja zabrana z wyższej ligi
+  kasa: number;                       // średnia kasa klubu AI (budżet — tylko odczyt, K7)
 };
 const wiersze: Wiersz[] = [];
 let poprzednie = new Map<string, string>(); // klub|rola → id osoby
@@ -105,7 +108,7 @@ function pomiar(sezonNr: number): void {
       wakatyRol: pct(wRol, nRol), wakatyWym: pct(wW, nW), wakatyNiewym: pct(wN, nN), licencja: pct(lic, kluby.length),
       pensjaEtatu: nEt ? pens / nEt : 0, pensjaSztabu: kluby.length ? pens / kluby.length : 0,
       pensjaRoli: Object.fromEntries(Object.entries(pensR).map(([r, [a, n]]) => [r, a / n])),
-      rotacja: pct(rot, nRot), wiek: nWiek ? wiek / nWiek : 0, ponadSufit: pct(ponad, nEt), pozaRolami: kluby.length ? poza / kluby.length : 0, nadplata: pct(nadpl, nEt), wskPensji: nEt ? wsk / nEt : 0, etaty: nEt,
+      kasa: kluby.length ? kluby.reduce((a, k) => a + k.kasa, 0) / kluby.length : 0, rotacja: pct(rot, nRot), wiek: nWiek ? wiek / nWiek : 0, ponadSufit: pct(ponad, nEt), pozaRolami: kluby.length ? poza / kluby.length : 0, nadplata: pct(nadpl, nEt), wskPensji: nEt ? wsk / nEt : 0, etaty: nEt,
     });
   }
   // seria ponad sufit: kto zszedł poniżej (albo odszedł), traci serię; przeżywalność = ilu z poprzedniego pomiaru wciąż ponad sufit
@@ -144,14 +147,24 @@ for (const w of wiersze) log(`${w.szczebel} | s${w.sezon} | ${w.kluby} | ${f1(w.
 // ——— kontrole ———
 const W = (sez: number, p: number) => wiersze.find((w) => w.sezon === sez && w.szczebel === p)!;
 {
-  const zle: string[] = []; const opis: string[] = [];
+  // Szczeble 1–3 (MODEL GRY P1, decyzja koordynatora): jakość szczebla = średnia standardów ról z roleDlaPoziomu, |Δ| ≤ 0,3★
+  // względem startu w KAŻDYM pomiarze. Pojedyncza rola (16–18 etatów, ~70% osób wymienia się w 10 lat) ma szum ±0,3–0,4,
+  // więc dla ról zostaje luźniejsze ±0,5 (informacyjnie). Szczebel 4: jak wcześniej — każda rola ±0,5.
+  const zle: string[] = []; const opis: string[] = [], opisR: string[] = [];
+  const srednia = (w: Wiersz) => { const r = roleDlaPoziomu(w.szczebel); return r.reduce((a, x) => a + w.standard[x], 0) / r.length; };
+  for (const p of [1, 2, 3]) {
+    const s0 = srednia(W(0, p)), d = srednia(W(SEZONY, p)) - s0;
+    const maxD = Math.max(...wiersze.filter((w) => w.szczebel === p).map((w) => Math.abs(srednia(w) - s0)));
+    opis.push(`${p}: ${s0.toFixed(2)}→${srednia(W(SEZONY, p)).toFixed(2)} (${d >= 0 ? "+" : ""}${d.toFixed(2)}, maks. |Δ| ${maxD.toFixed(2)})`);
+    if (maxD > 0.3) zle.push(`szczebel ${p} średnio ${d >= 0 ? "+" : ""}${d.toFixed(2)} (maks. |Δ| ${maxD.toFixed(2)})`);
+  }
   for (const p of [1, 2, 3, 4]) for (const r of roleDlaPoziomu(p)) {
     const d = W(SEZONY, p).standard[r] - W(0, p).standard[r];
     const maxD = Math.max(...wiersze.filter((w) => w.szczebel === p).map((w) => Math.abs(w.standard[r] - W(0, p).standard[r])));
-    opis.push(`${p}${SKR[r]} ${d >= 0 ? "+" : ""}${d.toFixed(2)}`);
-    if (Math.abs(d) > 0.5 || maxD > 0.5) zle.push(`${p}/${r} ${W(0, p).standard[r].toFixed(2)}→${W(SEZONY, p).standard[r].toFixed(2)} (maks. |Δ| ${maxD.toFixed(2)})`);
+    opisR.push(`${p}${SKR[r]} ${d >= 0 ? "+" : ""}${d.toFixed(2)}`);
+    if (p === 4 && (Math.abs(d) > 0.5 || maxD > 0.5)) zle.push(`${p}/${r} ${W(0, p).standard[r].toFixed(2)}→${W(SEZONY, p).standard[r].toFixed(2)} (maks. |Δ| ${maxD.toFixed(2)})`);
   }
-  ok("K1 dryf standardu szczebli 1–4 ≤ ±0,5", !zle.length, zle.length ? zle.join("; ") : opis.join(", "));
+  ok("K1 dryf: jakość szczebli 1–3 ≤ ±0,3★, role szczebla 4 ≤ ±0,5", !zle.length, (zle.length ? zle.join("; ") + " | " : "") + opis.join(", ") + `; role: ${opisR.join(", ")}`);
 }
 {
   const min = Math.min(...wiersze.filter((w) => w.kluby && wymogiLicencyjne(w.szczebel).length).map((w) => w.licencja));
@@ -180,6 +193,17 @@ const W = (sez: number, p: number) => wiersze.find((w) => w.sezon === sez && w.s
 {
   const zle = wiersze.filter((w) => w.szczebel <= 5 && w.wakatyNiewym > 10);
   ok("K6 wakaty ról niewymaganych (szczeble 1–5) ≤ 10%", !zle.length, zle.length ? zle.slice(0, 8).map((w) => `s${w.sezon}/szcz.${w.szczebel} ${w.wakatyNiewym.toFixed(1)}%`).join(", ") : "w normie");
+}
+{
+  // K7 (P1): pensje sztabu klubu rosną najwyżej tyle, co pieniądze klubów (średnia kasa AI szczebla) + 10 p.p. (szum), szczeble 1–5
+  const zle: string[] = [], opis: string[] = [];
+  for (const p of [1, 2, 3, 4, 5]) {
+    const a = W(0, p), b = W(SEZONY, p); if (!a.pensjaSztabu || !a.kasa) continue;
+    const dp = (100 * (b.pensjaSztabu - a.pensjaSztabu)) / a.pensjaSztabu, dk = (100 * (b.kasa - a.kasa)) / Math.abs(a.kasa);
+    opis.push(`${p}: sztab ${dp >= 0 ? "+" : ""}${dp.toFixed(1)}% / kasa ${dk >= 0 ? "+" : ""}${dk.toFixed(1)}%`);
+    if (dp > Math.max(0, dk) + 10) zle.push(`szcz. ${p} sztab +${dp.toFixed(1)}% > kasa ${dk.toFixed(1)}% + 10`);
+  }
+  ok("K7 pensje sztabu rosną najwyżej jak kasa klubów (+10 p.p.)", !zle.length, (zle.length ? zle.join("; ") + " | " : "") + opis.join(", "));
 }
 log(wyn.every(Boolean) ? "OK — sonda sztabu AI" : `BŁĘDY: ${wyn.filter((x) => !x).length}`);
 log(`czas: ${Math.round((performance.now() - t0) / 1000)} s`);
