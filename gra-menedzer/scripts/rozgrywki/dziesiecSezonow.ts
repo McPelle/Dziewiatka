@@ -23,13 +23,13 @@ async function main() {
   const kl = Object.values(s.kluby).find((k) => k.poziom === 6 && !k.rezerwaDla && !k.pozaPiramida)!; rozpocznijKariere(s, kl.id);
   const rozmiar0 = s.ligi.map((l) => l.kluby.length), wojSc = s.kluby[s.ligi[s.ligi.length - 1].kluby[0]]?.woj;
   const wiersze: { sezon: number; poziom: number; nazwa: string; n: number; awans: string; spadek: string; woj: string; ok: boolean }[] = [];
-  const bledy: string[] = []; const puchary: string[] = [];
+  const bledy: string[] = []; const puchary: string[] = []; const kaskady: string[] = [];
   for (let sez = 0; sez < N; sez++) {
     for (let d = 0; d < 700 && !s.koniecSezonu; d++) { if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else break; } dalejDzien(s); }
     if (!s.koniecSezonu) { bledy.push(`sezon ${s.sezon}: nie doszedł do końca w 700 dniach`); break; }
     const przed = s.ligi.map((l) => ({ poziom: l.poziom, nazwa: l.nazwa, tab: tabelaLigi(s, l).map((w) => w.klubId), n: l.kluby.length }));
     const str = przed.map((l) => strefyTabeli(s, l.poziom, l.n));
-    const pp = s.puchar; puchary.push(`${s.sezon}: ${pp ? `PP region: ${pp.zdobywcaRegion ? s.kluby[pp.zdobywcaRegion]?.nazwa ?? pp.zdobywcaRegion : "—"}, PP: ${pp.zdobywcaGlowny ? s.kluby[pp.zdobywcaGlowny]?.nazwa ?? pp.zdobywcaGlowny : "—"}` : "brak stanu pucharu"}`);
+    const pp = s.puchar; puchary.push(`${s.sezon} (klub gracza: poziom ${s.kluby[s.mojKlub]?.poziom}, faza ${pp?.faza ?? "—"}): ${pp ? `PP region: ${pp.zdobywcaRegion ? s.kluby[pp.zdobywcaRegion]?.nazwa ?? pp.zdobywcaRegion : "—"}, PP: ${pp.zdobywcaGlowny ? s.kluby[pp.zdobywcaGlowny]?.nazwa ?? pp.zdobywcaGlowny : "—"}` : "brak stanu pucharu"}`);
     const sezonStary = s.sezon;
     nowySezon(s);
     const po = s.ligi.map((l) => new Set(l.kluby));
@@ -42,7 +42,9 @@ async function main() {
       let awOk = true, awTxt = "—";
       if (nizej && st) { const weszli = nizej.tab.filter((id) => po[i].has(id)).length, poz = nizej.tab.slice(0, st.awans).filter((id) => po[i].has(id)).length;
         const max = st.awans + (st.barazA ? st.barazA[1] - st.barazA[0] + 1 : 0) + (st.dodatkoweAwanse ?? 0);
-        awOk = weszli >= Math.max(0, st.awans - (st.barazA ? 1 : 0) - 1) && weszli <= max; awTxt = `${weszli} (strefa ${st.awans}${st.barazA ? `+baraż ${st.barazA.join("–")}` : ""}, z top ${poz})`; }
+        // ponad strefę przy stałej liczebności ligi = kaskada uzupełnień (z ligi wyżej spadło więcej / mniej klubów z okręgu,
+        // uchwały ZPN o uzupełnieniu lig) — ostrzeżenie, nie błąd; poniżej strefy (minus baraż) — błąd
+        awOk = weszli >= Math.max(0, st.awans - (st.barazA ? 1 : 0) - 1) && (weszli <= max || n === rozmiar0[i]); if (weszli > max) kaskady.push(`${sezonStary} poziom ${l.poziom + 1} → ${l.poziom}: ${weszli} > strefa ${max}`); awTxt = `${weszli} (strefa ${st.awans}${st.barazA ? `+baraż ${st.barazA.join("–")}` : ""}, z top ${poz})`; }
       let spOk = true, spTxt = "—";
       const sti = str[i]; if (sti && i < s.ligi.length - 1) { const spadli = l.tab.filter((id) => !po[i].has(id) && !(i > 0 && po[i - 1].has(id))).length; // w dół: do ligi ścieżki albo do sąsiedniej grupy / ligi swojego województwa (poza ścieżką)
         const max = sti.spadek + (sti.barazU ? sti.barazU[1] - sti.barazU[0] + 1 : 0) + 1; spOk = spadli <= max && spadli >= Math.max(0, sti.spadek - 2); spTxt = `${spadli} (strefa ${sti.spadek}${sti.barazU ? `+baraż ${sti.barazU.join("–")}` : ""})`; }
@@ -54,6 +56,7 @@ async function main() {
   }
   console.table(wiersze.map((w) => ({ ...w, ok: w.ok ? "✓" : "✗" })));
   console.log("PUCHARY:\n  " + puchary.join("\n  "));
+  if (kaskady.length) console.log(`⚠ awanse ponad strefę przy stałej liczebności (kaskada uzupełnień, ${kaskady.length}):\n  ` + kaskady.join("\n  "));
   if (bledy.length) { console.log(`\n✗ ${bledy.length}:\n  ` + bledy.join("\n  ")); process.exit(1); }
   console.log(`\n✓ rozgrywki: ${N} sezonów, ${wiersze.length} wierszy bez błędów`);
 }
