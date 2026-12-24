@@ -87,6 +87,15 @@ export function zasadyZmian(s: StanGry, poziom?: number): ZasadyZmian {
   return { limit: zs.limit, okna: null, powrotne: false, lawka: zs.lawka, opis: `${nz}: ${zs.limit} zmian w meczu` };
 }
 
+/** Sparing (mecz towarzyski klubu): IFAB Przepis 3.2 „Other matches” — więcej zmian tylko przy porozumieniu drużyn zgłoszonym
+ *  sędziemu przed meczem, inaczej najwyżej 6; bez limitu przerw na zmiany (ten dotyczy rozgrywek oficjalnych); zmiany powrotne
+ *  tylko w piłce młodzieżowej, weteranów i amatorskiej za zgodą związku — tu nie. Ławka jak w lidze szczebla. */
+export const ZMIANY_SPARINGU = 6;
+export function zasadySparingu(s: StanGry): ZasadyZmian {
+  const l = zasadyZmian(s);
+  return { limit: ZMIANY_SPARINGU, okna: null, powrotne: false, lawka: l.lawka, opis: `Sparing: do ${ZMIANY_SPARINGU} zmian (więcej tylko po porozumieniu drużyn zgłoszonym sędziemu przed meczem) — przepisy gry IFAB` };
+}
+
 export interface ZespolLive { klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
 export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "taktyka" | "var" | "karny" | "stały" | "kibice";
 export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc"; /** linia „🔁”: rodzaj budowy akcji (generatorAkcji, Budowa) — czyta transmisja */ akcja?: string }

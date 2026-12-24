@@ -4,7 +4,7 @@
 // szczebla, limit spoza UE, zagrożeni pauzą. Same teksty; liczby z istniejących źródeł prawdy (zmiany.ts, meczNaZywo.ts,
 // swiat.ts, mecz.ts, przepisyPzpn/kartki.ts) — tu nic nie liczymy od nowa.
 import { regulaZmian } from "../zmiany";
-import { zasadyZmian } from "../meczNaZywo";
+import { zasadySparingu, zasadyZmian } from "../meczNaZywo";
 import { czyUE, dostepny, limitSpozaUE, liczySieDoLimituUE } from "../mecz";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import { zagrozeniPauza } from "../przepisyPzpn/kartki";
@@ -31,6 +31,7 @@ export function regulyZmianMeczu(s: StanGry, rodzaj: string = "liga", towarzyski
   if (rodzaj === "reprezentacja") return towarzyski
     ? { limit: zgodaObu ? MECZ_TOWARZYSKI_A.zmianyZaZgoda : MECZ_TOWARZYSKI_A.zmiany, okienka: MECZ_TOWARZYSKI_A.okienka, powrotne: false, rezerwowi: MECZ_TOWARZYSKI_A.rezerwowi, opis: `mecz towarzyski reprezentacji: do ${zgodaObu ? MECZ_TOWARZYSKI_A.zmianyZaZgoda : `${MECZ_TOWARZYSKI_A.zmiany} zmian (${MECZ_TOWARZYSKI_A.zmianyZaZgoda} za zgodą obu drużyn)`}${zgodaObu ? " zmian" : ""}, maks. 3 przerwy w grze, do 15 rezerwowych` }
     : { limit: 5, okienka: 3, powrotne: false, rezerwowi: 12, opis: "mecz o punkty reprezentacji: 5 zmian w maks. 3 przerwach w grze, 23 zawodników w protokole", dogrywka: "w dogrywce szósta zmiana" };
+  if (rodzaj === "sparing") { const z = zasadySparingu(s); return { limit: z.limit, okienka: null, powrotne: false, rezerwowi: z.lawka, opis: z.opis }; } // IFAB 3.2 „Other matches”
   const p = s.kluby[s.mojKlub]?.poziom ?? 1;
   const r = regulaZmian(s, p, rodzaj === "puchar", false);
   const z = zasadyZmian(s);
