@@ -199,7 +199,8 @@ export function kwestiePozegnania(s: StanGry, m: MeczLive, o: { sektorGosci: boo
   if (o.sektorGosci) out.push(K(cz(r, ["Kibiców gości prosimy o pozostanie w sektorze do czasu komunikatu służb porządkowych.", "Sektor gości zostanie otwarty po opuszczeniu stadionu przez kibiców gospodarzy."]), 0, 800));
   const jg = jezykGosci(s, m); // S7: goście z zagranicy — ten sam komunikat w ich języku (UEFA SSR art. 46)
   if (o.sektorGosci && jg !== "pl" && JEZYKI[jg]) out.push({ kto: "spiker", tekst: JEZYKI[jg].zostan, jezyk: JEZYKI[jg].kod, pl: JEZYKI.pl.zostan, emocje: 0, po: 600 });
-  out.push(K(`${zwrot(s, m, sp, "pozegnanie", r)} ${sp.wolontariusz ? "" : podpis(sp)}`, 0.3, 800));
+  // pożegnanie: własny zwrot spikera (znak rozpoznawczy, jak okrzyk gola) — bez rotacji; podpis w jego stałej wersji
+  out.push(K(`${sp.zwroty.pozegnanie} ${sp.wolontariusz ? "" : podpis(sp)}`, 0.3, 800));
   return out;
 }
 
