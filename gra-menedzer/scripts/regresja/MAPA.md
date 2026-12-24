@@ -950,6 +950,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 140 | Mecz rozegrany modelem na żywo (także mecz gracza w tle): zdarzenie „zmiana” zapisuje, kto schodzi — protokół meczu pokazuje zmienników z ich golami i kartkami [łańcuch: mecz.meczZeScenariusza → Wynik.zdarzenia → protokolMeczu] | `parytet-trybow (100)` [łańcuch] |
 | 141 | Futsal: żółte kartki drużyn w meczu ligi (norma 1,63 na mecz z 240 sprawozdań FE 2025/26), osobny los — pozostałe losowania bez zmian [łańcuch: liga.symulujMecz → MeczFP.zolte] | `parytet-trybow (100)` [łańcuch] |
 | 142 | Trening hali i plaży: rozwój przez wspólne rozwinCel (wagi pozycji, cechy ukryte, pułap potencjału) i fokusDotyczy (bramkarz bez celów technicznych z pola) — jak trening w piłce 11-osobowej [łańcuch: futsalPlaza/trening.treningDnia → generatorTreningu/katalogUm] | `parytet-trybow (100)` [łańcuch] |
+| 143 | Finanse sekcji hali i plaży: plan budżetu jak w klubach 11 × 11 (fundusz zawodników z przychodów, margines szczebla, ochrona, premie amatorów), kara FE art. 14.2; bez deficytów ponad normę w 3 sezonach [łańcuch: budzet.budzetDruzyny → generatorFinansow.stawki (MARGINES, PREMIA_ZWYCIESTWA_AMATOROW), rownowaga.ochronaAI] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

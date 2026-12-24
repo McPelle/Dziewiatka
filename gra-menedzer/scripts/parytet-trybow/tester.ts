@@ -4343,6 +4343,14 @@ async function sekcja100HalaSesja3() {
       const tr = czytaj("src/engine/futsalPlaza/trening.ts"); const br: any = { poz: "BR", wiek: 24 } as any;
       const techF = TR.PROGRAMY.futsal.flatMap((p: any) => p.cechy).filter((c: string) => !KU.fokusDotyczy(br, c as any));
       ok(/rozwinCel\(z, k, dd\)/.test(tr) && /fokusDotyczy\(z, c\)/.test(tr) && !/rozwinUmiejetnosc/.test(tr), `trening hali i plaży: rozwój przez wspólne rozwinCel i fokusDotyczy (bramkarz pomija cele techniczne z pola: ${[...new Set(techF)].join(", ") || "—"})`); }
+    // 2.1.20 (finanse sekcji FP, 3 sezony): plan budżetu jak kluby 11 × 11 (fundusz zawodników z przychodów − koszty − MARGINES; amatorzy — gmina i składki),
+    //   ochrona (ochronaAI), premie amatorów (PREMIA_ZWYCIESTWA_AMATOROW), kara FE art. 14.2; deficyt ≤ 10% drużyn w każdej lidze
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okF = true;
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fII", "mazowieckie"], ["fZPN", "mazowieckie"], ["pEkstra", undefined], ["pI", undefined]] as const) { const sal: number[] = [];
+        for (const sez of [2026, 2027, 2028]) { const L = FP.ligaFP(s, kod, kod.startsWith("p") ? sez + 1 : sez, woj); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
+          for (const d of L.druzyny) { const b = FP.budzetDruzyny(s, L, d.nazwa, kod === "fEkstra" ? 150 : 60); sal.push(b.saldo); if (kod === "fEkstra") okF &&= b.koszty.some((x: any) => x.tytul.startsWith("wynagrodzenia") && x.kwota > 0) && b.koszty.some((x: any) => /bezpieczeństwo/.test(x.tytul)); } }
+        const minus = sal.filter((x) => x < -1000).length / sal.length; okF &&= minus <= 0.1; wy.push(`${kod} ${Math.round(minus * 100)}%`); }
+      ok(okF, `finanse sekcji hali i plaży (3 sezony): plan budżetu jak w 11 × 11, drużyny z deficytem ponad 1000 zł: ${wy.join(", ")}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

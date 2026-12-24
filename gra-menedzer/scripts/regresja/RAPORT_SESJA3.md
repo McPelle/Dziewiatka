@@ -1095,3 +1095,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Bramkarze w hali rozwijają inne cechy niż wcześniej.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Finanse sekcji hali i plaży: plan budżetu jak kluby 11 × 11, wynagrodzenia, ochrona, kary regulaminowe (2.1.20, KONTROLA 143)
+- **Zrobione:** budzetDruzyny: fundusz zawodników z planu budżetu, ochrona, premie amatorów, pokrycie gminy/składek u amatorów, kara art. 14.2; szczebelFinansowyFP plaża +5. Test w sekcji 100 (3 sezony, 6 lig).
+- **Źródło:** Regulamin Futsal Ekstraklasy (tekst jednolity 28.08.2024) art. 14.2; uchwały II/24, II/25, II/29 (kwoty w H32).
+- **Model gry:** plan budżetu, szczebel finansowy, bilety.
+- **Ryzyka:** Kwoty sponsorów plaży w panelu spadają (szczebel +5).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

@@ -14,7 +14,8 @@ import { zasadyReklam } from "../generatorReklamStroju/zasady";
 import { naszywkiDlaRozgrywek } from "../generatorNaszywek/naszywki";
 
 /** Szczebel finansowy (skala 1–9 piłki 11-osobowej) drużyny ligi hali / plaży — MODEL. */
-export const szczebelFinansowyFP = (L: Pick<LigaFP, "poziom">) => Math.min(9, Math.max(1, (L.poziom ?? 3) + 3));
+/** 2.1.20: plaża — rozgrywki amatorskie (turnieje sezonowe) → szczebel liga + 5 (Ekstraklasa plażowa ≈ IV liga ZPN w budżecie), futsal — liga + 3. */
+export const szczebelFinansowyFP = (L: Pick<LigaFP, "poziom"> & { dysc?: string }) => Math.min(9, Math.max(1, (L.poziom ?? 3) + (L.dysc === "plaza" ? 5 : 3)));
 
 /** Umowy sponsorskie i sprzętowe drużyny `nazwa` ligi `L` — wspólny kod klubów AI. */
 export function umowyDruzynyFP(s: StanGry, L: LigaFP, nazwa: string): { producent?: string; sponsorzy: UmowaSponsora[] } {
