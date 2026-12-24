@@ -256,3 +256,8 @@ Kolejka 2.1.23: S2 sekcja 261 i szybszy start kariery; S3 hala i plaża; S4 33ab
 - 2.1.25: powtórka gola i skróty w nowej scenie, tunel i szpaler z hymnem i losowaniem, ubiór i emocje w scenie, przepisy P123/P124/P127/P135/P143.
 - Od następnej łatki: 4 długie kariery (gra ciągła = gra z zapisem) jako pierwszy test, warunek 0 różnic; strażnik scripts/mecz3d/nicNieGinie.ts w kontroli wydania.
 - Scena wzorcowa 26.12: Lech Poznań – Cracovia, dzień 15:00 i noc 20:30.
+
+## Stan 24.12.2026 22:10 (czas polski)
+- Na stronie: 2.1.22. Kandydat 2.1.23 czeka na dwie rzeczy: (1) różnica zapis kontra gra ciągła w karierze zawodnika, maj 2027 (umowa zawodnika i kasa klubu AI) — szuka sesja 2; (2) ostatni ekran z przycięciem ponad 1,5 s („Album kart”) — przyczyna w `src/ui/three/stroj3d.ts`, poprawka w pomiarze.
+- 2.1.24 zgłoszone: S7 27a3a4a95 (otoczenie nowej sceny, zawiera sesję 4), S5 c173ce099 (bluzy przedmeczowe, stroje, emocje), S6 e4c0b6a0d (klauzule, rotacja), S4 26854152c (powtórka gola; warunek: obie drużyny w powtórce akcji).
+- 2.1.25: S3 2821ae33f (przepisy hali; pełny parytet w toku).
