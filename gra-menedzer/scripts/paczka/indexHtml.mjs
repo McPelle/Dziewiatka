@@ -91,6 +91,7 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
     function pokazPostep() {
       if (L.gotowe || !start.isConnected) return;
       var el = Date.now() - L.t0; if (el < 1200) return;
+      if (L.bezPostepu) { if (Date.now() - L.ostatni > 25000) pokazNaprawe(); return; } // skrypty z pamięci przeglądarki — bez paska
       document.getElementById("postep").style.display = "block";
       document.getElementById("postepPasek").style.width = Math.min(100, 100 * L.bajty / RAZEM).toFixed(1) + "%";
       document.getElementById("startNapis").textContent = (aktualizacja ? "Pobieranie aktualizacji " : "Pobieranie gry ") + MB(L.bajty) + " / " + MB(RAZEM) + " MB";
@@ -100,6 +101,15 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
       if (Date.now() - L.ostatni > 25000) pokazNaprawe();
     }
     function tykaj() { var tik = setInterval(function () { pokazPostep(); if (L.gotowe || !start.isConnected) clearInterval(tik); else if (Date.now() - L.t0 > 4000) znacznik(true); }, 1000); }
+    // 2.1.22 (c): powracający gracz BEZ service workera (pierwsze wejścia, karta przeglądarki, SW zablokowany): te same skrypty
+    // (ta sama wersja) wczytały się już raz w całości — znacznik dz_skrypty → od razu <script src> (pamięć HTTP przeglądarki), bez
+    // pobierania z postępem. Dawniej plik szedł DWA razy: fetch() całego skryptu do bloba (tylko dla paska), potem <script src>
+    // (ok. 0,5–1 s przed menu z „Kontynuuj karierę” na iPhonie SE; pamięć karty prywatnej/małej w ogóle nie trzyma 15 MB, więc
+    // sprawdzanie pamięci bez sieci nic tu nie daje). Nowa wersja (inne nazwy plików), pierwsze wejście, „Napraw” — jak dotąd,
+    // z paskiem postępu. Gdy start mimo to stoi (np. przeglądarka wyczyściła pamięć na wolnym łączu), po 25 s jest „Napraw”
+    // (ponowne pobieranie z postępem).
+    var ZNACZNIK = "dz_skrypty", lista = L.skrypty.map(function (s) { return s[0]; }).join("|");
+    var wPamieci = (function () { try { return localStorage.getItem(ZNACZNIK) === lista; } catch (e) { return false; } })();
     function pobierz(u, ponow) { // już w pamięci (zwykły start) — bez czytania 18 MB do pamięci strony
       var bez = function () { return pobierzSiec(u, ponow); };
       if (ponow || !window.caches || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return bez();
@@ -117,11 +127,17 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
         return (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller ? caches.open("dz-pliki").then(function (c) { return c.put(new URL(u, location.href).href, new Response(b, { headers: { "Content-Type": "application/javascript" } })); }).catch(function () {}) : Promise.resolve());
       }, function (e) { L.bajty -= mam; throw e; });
     }
+    // 2.1.22 (c): wszystkie skrypty startowe (runtime + części skryptu gry) wstawiane naraz z async = false — przeglądarka pobiera
+    // je równolegle, a uruchamia w kolejności wstawienia (jak dawniej po kolei, ale bez czekania na pobranie następnej części)
     function wstaw(i) {
-      if (i >= L.skrypty.length) { L.gotowe = true; znacznik(false); document.getElementById("postep").style.display = "none"; document.getElementById("wolno").style.display = "none"; document.getElementById("startNapis").textContent = "Uruchamianie gry…"; setTimeout(pokazNaprawe, 20000); return; }
-      var s = document.createElement("script"); s.src = L.skrypty[i][0]; s.async = false;
-      s.onload = function () { wstaw(i + 1); }; s.onerror = function () { pokazBlad("nie wczytano " + L.skrypty[i][0].split("/").pop()); };
-      document.body.appendChild(s);
+      var zostalo = L.skrypty.length - i;
+      var gotowe = function () { L.gotowe = true; znacznik(false); try { localStorage.setItem(ZNACZNIK, lista); } catch (e) { /* */ } document.getElementById("postep").style.display = "none"; document.getElementById("wolno").style.display = "none"; document.getElementById("startNapis").textContent = "Uruchamianie gry…"; setTimeout(pokazNaprawe, 20000); };
+      if (zostalo <= 0) return gotowe();
+      L.skrypty.slice(i).forEach(function (sk) {
+        var s = document.createElement("script"); s.src = sk[0]; s.async = false;
+        s.onload = function () { if (--zostalo === 0) gotowe(); }; s.onerror = function () { pokazBlad("nie wczytano " + sk[0].split("/").pop()); };
+        document.body.appendChild(s);
+      });
     }
     function laduj(ponow) {
       L.bajty = 0; L.ostatni = Date.now(); L.t0 = Date.now() - (ponow ? 1200 : 0);
@@ -134,15 +150,15 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
     L.laduj = laduj;
     // punkt 44: zanim gra wystartuje, scripts/paczka/aktualizacja.js sprawdza (maks. 3,5 s), czy na serwerze nie ma nowszej wersji —
     // jeśli jest, najpierw ją pobiera (ekran z postępem) i uruchamia już nową; inaczej (także offline) start od razu
-    function startuj() { L.t0 = Date.now(); tykaj(); if (window.fetch && window.Promise && window.Blob) laduj(false); else wstaw(0); }
+    function startuj() { L.t0 = Date.now(); tykaj(); if (wPamieci && !(navigator.serviceWorker && navigator.serviceWorker.controller)) { L.bezPostepu = true; wstaw(0); } else if (window.fetch && window.Promise && window.Blob) laduj(false); else wstaw(0); }
     if (window.__dzAktualizacja && window.__dzAktualizacja.start) window.__dzAktualizacja.start(startuj); else startuj();
     // NAPRAW (1.6.4): nie wyrzuca działającej pamięci gry. 1) pobieranie stoi → ponów je od razu (bez przeładowania, z postępem);
     // 2) skrypty są, a gra nie startuje → usuń z pamięci tylko skrypty startowe tej wersji (mogły się uszkodzić), wyrejestruj service
     //    workera (strona pójdzie prosto do sieci) i przeładuj; 3) dopiero trzecia próba w tej sesji czyści całą pamięć jak dawniej.
     document.getElementById("napraw").onclick = function () {
-      var n = 0; try { n = +(sessionStorage.getItem("dzNaprawa") || 0); sessionStorage.setItem("dzNaprawa", String(n + 1)); } catch (e) { /* */ }
+      var n = 0; try { n = +(sessionStorage.getItem("dzNaprawa") || 0); sessionStorage.setItem("dzNaprawa", String(n + 1)); localStorage.removeItem(ZNACZNIK); } catch (e) { /* */ }
       document.getElementById("napraw").style.display = "none"; document.getElementById("naprawOpis").style.display = "none"; document.getElementById("blad").style.display = "none";
-      if (!L.gotowe && n < 2) { try { L.ab && L.ab.abort(); } catch (e) { /* */ } laduj(true); return; }
+      if (!L.gotowe && n < 2) { try { L.ab && L.ab.abort(); } catch (e) { /* */ } L.bezPostepu = false; laduj(true); return; }
       var p = [], pelna = n >= 2;
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
       if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) {
