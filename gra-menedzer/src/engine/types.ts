@@ -625,10 +625,14 @@ export interface StanGry {
   murawa?: import("./murawa/typy").StanMurawy; // murawa jako gałąź klubu gracza (engine/murawa): nawierzchnia, wzrost i stan trawy, zużycie, zabiegi, podgrzewanie, licencja, greenkeeper
   osrodek?: import("./osrodek/stan").StanOsrodka; // engine/osrodek: wybór siatek bramkowych klubu gracza (wzór, kolor, napięcie) i historia zakupów
   okresAIWe?: Record<string, { b: string[]; u: Record<string, string[]> }>; // generatorOkresuPrzygotowawczego/ai: wejścia planów klubów AI (kasa, UEFA) z chwili pierwszego planu
+  biografieZDnia?: 1; // ui/zapis przygotujNowaGre: biografie nowej gry nadaje dzień gry, nie wczytanie
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
   czasSprzetu?: { sezon: number; data?: string }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
   formacjeAI?: { klucz: string; m: Record<string, string> }; // rownowaga/formacjaAI: formacje trenerów AI w bieżącej kolejce (para klub>rywal)
   budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number, number?, WlasnoscKlubu?]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
+  standardySezonu?: { sezon: number; sztab: Record<number, Record<RolaSztabu, number>>; rozwoj: Record<number, { akademia: number; baza: number }> }; // rownowaga: standardy szczebla sezonu (średni sztab, akademia i baza klubów AI) z chwili pierwszego użycia w sezonie (zapis = gra bez przerwy)
+  weteraniKolejki?: { klucz: string; m: Record<string, 0 | 1> }; // rownowaga/rozwoj: czy klub ma weterana (mentoring młodych) — z chwili pierwszego użycia w kolejce
+  kadryPPWe?: { sezon: number; k: Record<string, 0 | [string, "BR" | "OBR" | "POM" | "NAP", number, number][]> }; // generatorPucharow/kadry: kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (id, poz, nr, q); 0 = bez własnej kadry (zapis = gra bez przerwy)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz

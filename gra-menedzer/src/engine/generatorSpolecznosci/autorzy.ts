@@ -101,7 +101,10 @@ przyNowejGrze(() => _pula.clear()); // łatka 1.19 (pkt 21): bez pamięci poprze
 /** Autor nr `n` z puli kibiców klubu (stały dla kariery: klucz = ziarno świata + klub + n). */
 export function autorKibic(s: StanGry, ziarno: number, k: Klub, n: number, wymus?: Archetyp, lokalnaGrupa = false): Autor {
   const klucz = `spol:${ziarno}:${k.id}:${n}${wymus ? ":" + wymus : ""}${lokalnaGrupa ? ":L" : ""}`;
-  const c = _pula.get(klucz); if (c) return c;
+  // sesja 2: pamięć z kluczem ze wszystkich wejść (szczebel → archetyp i osobowość, miasto/województwo → osoba i gwara); ziarno
+  // autora bez zmian (klucz) — dawniej autor policzony przed awansem zostawał w pamięci, a po wczytaniu liczył się od nowa
+  const kPam = `${klucz}|${k.poziom}|${k.miasto}|${k.woj ?? ""}`;
+  const c = _pula.get(kPam); if (c) return c;
   const los = new Los(klucz);
   const archetyp: Archetyp = wymus ?? los.wazone(wagiArchetypow(k.poziom), (x) => x[1])[0];
   const wiekBaza = archetyp === "mlody" || archetyp === "memiarz" ? [15, 28] : archetyp === "weteran" ? [58, 84] : archetyp === "bufet" || archetyp === "rodzina" ? [38, 75] : [20, 70];
@@ -117,7 +120,7 @@ export function autorKibic(s: StanGry, ziarno: number, k: Klub, n: number, wymus
     archetyp, os, styl: stylZ(los, wiek, archetyp, os.temperament), awatar: los.z(AWATARY[archetyp]), klubId: k.id,
   };
   if (_pula.size > 5000) _pula.clear();
-  _pula.set(klucz, a);
+  _pula.set(kPam, a);
   return a;
 }
 

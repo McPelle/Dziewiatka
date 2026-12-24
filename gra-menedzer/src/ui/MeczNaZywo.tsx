@@ -128,11 +128,19 @@ export function zapisanyMecz(s: StanGry, para: [string, string]): { m: MeczLive;
     return { m: z.m, kond: z.kond };
   } catch { return null; }
 }
-export const usunZapisMeczu = () => { try { window.localStorage.removeItem(KLUCZ_LIVE); } catch { /* */ } usunZapisSceny(); };
 let zapisT: ReturnType<typeof setTimeout> | undefined;
+function anulujOdroczenie() {
+  if (zapisT !== undefined) clearTimeout(zapisT);
+  zapisT = undefined;
+}
+export const usunZapisMeczu = () => {
+  anulujOdroczenie();
+  try { window.localStorage.removeItem(KLUCZ_LIVE); } catch { /* brak magazynu */ }
+  usunZapisSceny();
+};
 /** Zapis meczu w trakcie: okrojony (ostatnie 40 komentarzy, tylko skróty z golami) i odroczony — bez przycięcia obrazu po golu. */
 function zapiszMecz(s: StanGry, para: [string, string], m: MeczLive) {
-  if (zapisT) clearTimeout(zapisT);
+  anulujOdroczenie();
   zapisT = setTimeout(() => { zapisT = undefined; zapiszTeraz(s, para, m); }, 400);
 }
 function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
@@ -142,7 +150,16 @@ function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
     for (const id of [...m.dom.zagrali, ...m.dom.lawka, ...m.gosc.zagrali, ...m.gosc.lawka]) kond[id] = s.zawodnicy[id]?.kondycja ?? 0;
     window.localStorage.setItem(KLUCZ_LIVE, JSON.stringify({ kariera: s.slotId ?? s.mojKlub, sezon: s.sezon, kolejka: s.kolejka, para, m, kond }));
     zapiszScene(kluczSceny(s, m0), m0.min); // 2.1.22 (sesja 2): stan sceny 3D w środku minuty (magazyn/zapisMeczuKrok)
-  } catch { /* brak miejsca — mecz i tak trwa */ }
+    return true;
+  } catch { return false; }
+}
+
+/** Przywracamy kondycję poza meczem dopiero po zapisaniu stanu na boisku. */
+function zapiszPrzedWyjsciem(s: StanGry, para: [string, string], m: MeczLive) {
+  anulujOdroczenie();
+  if (!zapiszTeraz(s, para, m)) return false;
+  for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k;
+  return true;
 }
 
 /** Mecz spoza świata klubowego (reprezentacje świata, „Obejrzyj”): pora i pogoda z miejsca meczu, obsada sędziowska (neutralna),
@@ -224,7 +241,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
-  useEffect(() => przySchowaniuKarty(() => { if (!m.koniec) { if (zapisT) { clearTimeout(zapisT); zapisT = undefined; } zapiszTeraz(s, para, m); } }), []); // eslint-disable-line react-hooks/exhaustive-deps -- 2.1.22: iOS ubija karty w tle — zapis od razu
+  useEffect(() => przySchowaniuKarty(() => { if (!m.koniec) { anulujOdroczenie(); zapiszTeraz(s, para, m); } }), []); // eslint-disable-line react-hooks/exhaustive-deps -- 2.1.22: iOS ubija karty w tle — zapis od razu
   const [rozgrzany, setRozgrzany] = useState(false); // 2.1.22 (sesja 2): ekran wczytywania przed obrazem meczu (scena 3D + portrety, maks. 1 s)
   useEffect(() => { if (!bez3D) void Mecz3D.wczytaj().catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- kawałek sceny 3D pobierany już w przedmeczu
   const [menuPauzy, setMenuPauzy] = useState(false); // 2.1.22: menu pauzy (statystyki, skład, formacja, dźwięk) — mecz/MenuPauzy
@@ -679,8 +696,16 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {m.koniec ? (
             <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) { try { zapiszPowtorke(s, m); } catch { /* P50: powtórka nie blokuje końca meczu */ } } if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><TekstZIkona tekst={`✅ Zakończ i zapisz wynik (${m.gd}:${m.gg})`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
           ) : m.min > 0 ? (
-            <Pressable onPress={() => { zapiszMecz(s, para, m); for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); onAnuluj(); }} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.niebieski }]}>
-              <Text style={[st.przyciskMalyTekst, { color: K.niebieski, fontSize: 13 }]}>⏏ Wyjdź — mecz zapisany, dokończysz później („▶ Wznów”)</Text>
+            <Pressable onPress={() => {
+              if (!zapiszPrzedWyjsciem(s, para, m)) {
+                potwierdz("Nie udało się zapisać meczu. Możesz zostać i spróbować ponownie albo wyjść bez zapisu ostatnich minut.", () => {
+                  for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k;
+                  stopDzwieku(); dzwiekMeczu.stop(); onAnuluj();
+                }, "Wyjdź bez zapisu", { zniszcz: true });
+                return;
+              }
+              stopDzwieku(); dzwiekMeczu.stop(); onAnuluj(); }} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.niebieski }]}>
+              <Text style={[st.przyciskMalyTekst, { color: K.niebieski, fontSize: 13 }]}>⏏ Zapisz mecz i wyjdź</Text>
             </Pressable>
           ) : m.min === 0 ? (
             <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>

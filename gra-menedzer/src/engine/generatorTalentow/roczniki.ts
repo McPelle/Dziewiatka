@@ -10,6 +10,7 @@ import { gauss01, imieRocznika, miejscowoscBlisko, indeksTalentow, losT, losujKa
 import type { DzieckoRocznika, ProfilRozwoju, StanTalentow } from "./typy";
 import { uRocznika } from "./kategorie";
 import { czyRealnaOsoba } from "../osobyGenerowane/realne";
+import { podpisKlubow } from "../podpisKlubow";
 
 /** Poziom akademii 1–5 (lokalnie — bez importu z sezon.ts). */
 export function poziomAkad(k: Klub): number { return k.akademia ?? Math.max(1, Math.min(5, Math.round(k.renoma * 5) || 1)); }
@@ -37,7 +38,9 @@ const _cache = new WeakMap<object, Map<string, DzieckoRocznika[]>>();
 /** Cały wirtualny rocznik klubu (deterministycznie; z pamięcią podręczną na stan gry). */
 export function rocznikKlubu(s: StanGry, k: Klub, rocznik: number): DzieckoRocznika[] {
   let mapa = _cache.get(s); if (!mapa) { mapa = new Map(); _cache.set(s, mapa); }
-  const klucz = `${k.id}|${rocznik}|${licznoscRocznika(k)}|${s.sezon}`;
+  // sesja 2: klucz ze wszystkich wejść — nazwa i miasto (ziarno), szczebel i akademia (perełki) i podpis klubów (indeks miejscowości);
+  // dawniej rocznik policzony wcześniej w sezonie zostawał w pamięci po zmianach w świecie, a po wczytaniu liczył się od nowa
+  const klucz = `${k.id}|${k.nazwa}|${k.miasto}|${k.poziom}|${poziomAkad(k)}|${rocznik}|${licznoscRocznika(k)}|${s.sezon}|${podpisKlubow(s.kluby)}`;
   const juz = mapa.get(klucz); if (juz) return juz;
   const ziarno = haszDna(`rocznik|${k.nazwa}|${k.miasto}|${rocznik}`); // z nazwy i miasta — ten sam klub w każdej grze, różne kluby różnie
   const n = licznoscRocznika(k);

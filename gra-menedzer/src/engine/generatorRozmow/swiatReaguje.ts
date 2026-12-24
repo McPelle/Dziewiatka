@@ -6,7 +6,7 @@ import { dziennikarzeKlubu } from "./konferencja";
 import { czy, losZ, wez } from "./los";
 import { klubP, nazwiskoP, imieP } from "./odmiana";
 import { kolNr, zapewnijPamiecRozmow, type Echo } from "./pamiec";
-import { Generator, pamiecGlobalna } from "./gramatyka";
+import { Generator, PamiecFraz } from "./gramatyka";
 
 const TYTULY: Record<string, string[]> = {
   awantura: ["[Gorąco w szatni {klubD}?|Iskrzy w {klubMs}?] [Ostra wymiana zdań trenera {zImN}|Trener i {im} — cisza po burzy?]", "„[Poleciały wióry|Było głośno]” — [nieoficjalnie o kłótni w {klubMs}|kulisy spięcia trenera {zImN}]"],
@@ -60,7 +60,9 @@ function artykul(s: StanGry, e: Echo, r: () => number) {
   const klub = s.kluby[s.mojKlub];
   const os = (pp: "D" | "N") => { const a = imieP(z?.imie ?? imie, pp), b = nazwiskoP(z?.nazwisko ?? nazwisko, pp); return a && b ? `${a} ${b}` : null; };
   const zZ = (x: string | null) => (x ? ((/^(s|z|ś|ż|ź)[^aeiouyąęó]/i.test(x) ? "ze " : "z ") + x) : null);
-  const g = new Generator({ r, gram: {}, sloty: { im: e.im, imD: () => os("D"), imN: () => os("N"), zImN: () => zZ(os("N")), klub: klub?.nazwa, klubD: klub ? klubP(klub.nazwa, klub.miasto, "D") : null, klubMs: klub ? klubP(klub.nazwa, klub.miasto, "Ms") : null }, pamiec: pamiecGlobalna });
+  const g = new Generator({ r, gram: {}, sloty: { im: e.im, imD: () => os("D"), imN: () => os("N"), zImN: () => zZ(os("N")), klub: klub?.nazwa, klubD: klub ? klubP(klub.nazwa, klub.miasto, "D") : null, klubMs: klub ? klubP(klub.nazwa, klub.miasto, "Ms") : null }, pamiec: new PamiecFraz(40) });
+  // pamięć fraz własna dla artykułu (nie globalna pamięć sesji): tytuł w s.prasa nie zależy od tego, co padło w rozmowach od
+  // uruchomienia gry — po wczytaniu zapisu (pamięć sesji pusta) ten sam artykuł co w grze bez przerwy
   const tytul = g.jedno(TYTULY[e.t] ?? TYTULY.awantura);
   if (!tytul) return null;
   const lead = g.jedno(LEADY[e.t] ?? LEADY.default) ?? "";

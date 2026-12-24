@@ -37,3 +37,7 @@ Pierwsze wczytanie nowej kariery nie zmienia już świata gry — kariera po zap
 Kariery rozpoczęte przed tą poprawką, a wciąż w pierwszym sezonie, same się naprawiają przy wczytaniu: mecze i gole prawdziwych zawodników w klubach i reprezentacjach wracają do prawdziwych liczb (z doliczonym tym, co zagrali w Twojej karierze).
 Po aktualizacji danych gry występy prawdziwych zawodników w reprezentacjach liczą się raz, a mecze zagrane w Twojej karierze zostają.
 Kołnierze koszulek klubów nie zmieniają się już po przełomie sezonu.
+Występy z bieżącej kolejki w klubach z rezerwami (zasada 48 godzin) nie giną już przy zapisie gry między meczami.
+Wyjście z meczu na żywo zawsze zapisuje grę (przy błędzie zapisu pojawia się pytanie), a szybki mecz można wznowić.
+Czerwona kartka trafia do dziennika meczów zawodnika i do rozpisu jego noty.
+Ten sam zapis daje ten sam przebieg gry bez względu na to, czy wchodzisz przez „Kontynuuj”, nową karierę, kreator zawodnika czy wczytanie z pliku.
