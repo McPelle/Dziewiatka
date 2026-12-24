@@ -4351,6 +4351,10 @@ async function sekcja100HalaSesja3() {
           for (const d of L.druzyny) { const b = FP.budzetDruzyny(s, L, d.nazwa, kod === "fEkstra" ? 150 : 60); sal.push(b.saldo); if (kod === "fEkstra") okF &&= b.koszty.some((x: any) => x.tytul.startsWith("wynagrodzenia") && x.kwota > 0) && b.koszty.some((x: any) => /bezpieczeństwo/.test(x.tytul)); } }
         const minus = sal.filter((x) => x < -1000).length / sal.length; okF &&= minus <= 0.1; wy.push(`${kod} ${Math.round(minus * 100)}%`); }
       ok(okF, `finanse sekcji hali i plaży (3 sezony): plan budżetu jak w 11 × 11, drużyny z deficytem ponad 1000 zł: ${wy.join(", ")}`); }
+    // 2.1.20: statystyki hali i plaży w historii kariery (wspólny komponent profilu menedżera i kariery zawodnika)
+    { const hk = czytaj("src/ui/HistoriaKariery.tsx"), pz = czytaj("src/ui/ProfilZawodnika.tsx"), kz = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
+      ok(/<HalaIPlaza s=\{s\} z=\{z\} \/>/.test(hk) && /statystykiKadry\(o\)/.test(hk) && /odczytFP\(s\)/.test(hk) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(pz) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(kz),
+        "historia kariery: sezony w hali i na plaży (mecze, gole, kartki), sumy i reprezentacje futsalu i plaży — ten sam komponent w profilu (menedżer) i karierze zawodnika"); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

@@ -1103,3 +1103,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Kwoty sponsorów plaży w panelu spadają (szczebel +5).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Statystyki hali i plaży w historii kariery zawodnika (2.1.20, KONTROLA 144)
+- **Zrobione:** HistoriaKariery: blok „Futsal i piłka plażowa” pod etapami klubowymi (te same wiersze, sumy, flaga), odczyt stanu bez zapisu; ten sam komponent w ProfilZawodnika i KarieraZawodnika — układ menu bez zmian. Test w sekcji 100 (statyczny).
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Nie sprawdzone zrzutem ekranu (tylko tsc i test statyczny).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
