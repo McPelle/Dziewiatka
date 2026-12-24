@@ -38,7 +38,7 @@ async function main() {
         const K = await import("../../src/engine/kalendarz");
         const d0 = lg ? K.dateKolejki(s.sezon, lg.terminarz.length, z.kolejka, K.kalendarzSzczebla(lg.nazwa, lg.poziom)) : new Date(z.data);
         e.ile++; const m = MIES[d0.getMonth()]; e.mies[m] = (e.mies[m] ?? 0) + 1;
-        { const pw = `${m} ${z.powod.replace(/\(.*$/, "").slice(0, 70)}`; powody[pw] = (powody[pw] ?? 0) + 1; }
+        { const pw = `${m} ${(/niezdatną do gry \((.*)\)/.exec(z.powod)?.[1] ?? z.powod).slice(0, 60)}`; powody[pw] = (powody[pw] ?? 0) + 1; }
         if (z.data <= `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`) bledy.push(`${sezon}: termin zastępczy ${z.data} nie po kolejce (${z.liga}, ${z.kolejka + 1}.)`);
       }
     }

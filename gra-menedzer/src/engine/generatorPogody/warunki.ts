@@ -114,13 +114,17 @@ export function warunkiMeczu(p: ParametryMeczu): WarunkiMeczu {
   const sur = p.sedzia ? (hashTekstu(p.sedzia) % 1000) / 1000 : u01(zm, 41);
   const prog = 0.36 + (sur - 0.5) * 0.14 + (poziom <= 3 ? 0.04 : 0); // zawodowe ligi ostrożniej (zdrowie piłkarzy, transmisja)
   let decyzja: DecyzjaMeczu = { odbywa: true };
-  const nieDoGry = boisko.grywalnosc < prog;
+  // [rozgrywki] 2.1.22 (d2): odwołania — zimowe stany płyty (śnieg, lód, zmrożony / rozmarzający grunt) cięższe, deszczowe (kałuże,
+  // błoto) lżejsze: letnia ulewa zwykle tylko opóźnia mecz, boisko pod wodą — nadal odwołanie. MODEL (brak oficjalnych statystyk przełożeń).
+  const ZIMA_B = ["zasniezona", "oblodzona", "zmrozona", "rozmarzajaca"], DESZCZ_B = ["kaluze", "blotnista", "ciezka"];
+  const progB = prog + (ZIMA_B.includes(boisko.kod) ? 0.1 : DESZCZ_B.includes(boisko.kod) ? -0.1 : 0);
+  const nieDoGry = boisko.grywalnosc < progB;
   if (nieDoGry) {
     // niższe ligi: wniosek o zmianę obiektu na sztuczną nawierzchnię (zgoda wydziału gier i rywala) zamiast przekładania
     const sztuczneOk = profil.zastepczeSztuczne && boisko.kod !== "zasniezona" && poziom >= 4 && u01(zm, 42) < 0.55;
     if (sztuczneOk) decyzja = { odbywa: true, naSztucznej: true, powod: boisko.nazwa, tekst: `Murawa nie nadaje się do gry (${boisko.nazwa}) — za zgodą wydziału gier i rywala mecz przeniesiono na pobliskie boisko ze sztuczną nawierzchnią.` };
     else decyzja = { odbywa: false, powod: boisko.nazwa, tekst: `Sędzia po komisyjnej kontroli boiska z kierownikami drużyn uznał płytę za niezdatną do gry (${boisko.opis}).` };
-  } else if (kl.mglaMecz === 2 && d.mglaCalyDzien && u01(zm, 43) < 0.55) {
+  } else if (kl.mglaMecz === 2 && d.mglaCalyDzien && u01(zm, 43) < 0.75) {
     decyzja = { odbywa: false, powod: "gęsta mgła", tekst: "Gęsta mgła — ze środka boiska nie widać żadnej z bramek. Sędzia odczekał 45 minut, po czym odwołał zawody." };
   } else if (kl.mglaMecz === 2) {
     decyzja = { odbywa: true, opoznienie: 15 + Math.round(u01(zm, 44) * 3) * 10, tekst: "Mgła opóźniła rozpoczęcie — sędzia czekał, aż ze środka będą widoczne obie bramki." };
