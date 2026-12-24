@@ -4594,7 +4594,7 @@ function uzupelnijSkladPoOdejsciu(s: StanGry) {
 }
 
 /** Powrót jednego zawodnika z wypożyczenia do klubu macierzystego (przywraca pensję, numer, rozwój). */
-function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
+export function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
   const dom = z.macierzysty ? s.kluby[z.macierzysty] : undefined;
   { const gdzie = z.klubId ? s.kluby[z.klubId]?.nazwa : undefined; const wraca = (dom ?? s.kluby[s.mojKlub])?.nazwa; if (gdzie && wraca && gdzie !== wraca) zapiszTransfer(s, z, gdzie, wraca, "powrot"); }
   if (z.klubId && s.kluby[z.klubId]) s.kluby[z.klubId].zawodnicy = s.kluby[z.klubId].zawodnicy.filter((x) => x !== z.id);
