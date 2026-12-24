@@ -358,8 +358,12 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( mix( 0.035, 0.012, uOczy3d ) ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
   		If( uOczy3d.greaterThan( 0.5 ), () => { // 2.1.20 (E2): miękka linia włosów postaci 4K — lustro GLSL
+  			// ——— [B2 skroń] sesja 5 (24.12): linia na skroni niżej i nieregularna, fade na bokach (lustro GLSL twarzModelu.ts) ———
+  			const aS = float( degrees( az ) ).toVar(), bokL = float( smoothstep( 40.0, 62.0, aS ) ).toVar(), skrN = float( szumT( p.mul( vec3( 70.0, 28.0, 70.0 ) ) ) ).toVar();
+  			pole.addAssign( exp( aS.sub( 63.0 ).div( 11.0 ).pow( 2.0 ).negate() ).mul( add( 0.06, skrN.sub( 0.5 ).mul( 0.08 ) ) ).add( bokL.mul( skrN.sub( 0.5 ) ).mul( 0.045 ) ) );
+  			// ——— [/B2 skroń] ———
   			const wlM = smoothstep( - 0.05, 0.016, pole ), wlos = smoothstep( 0.4, 0.62, szumT( p.mul( vec3( 900.0, 260.0, 900.0 ) ) ) );
-  			wl.assign( smoothstep( - 0.06, 0.03, pole.add( wlos.sub( 0.5 ).mul( 0.012 ) ) ).mul( mix( add( 0.75, wlos.mul( 0.25 ) ), 1.0, smoothstep( - 0.004, 0.02, pole ) ) ) ); // POWRÓT 1 (pkt 12): lustro GLSL
+  			wl.assign( smoothstep( float( - 0.06 ).sub( bokL.mul( 0.07 ) ), 0.03, pole.add( wlos.sub( 0.5 ).mul( add( 0.012, bokL.mul( 0.03 ) ) ) ) ).mul( mix( add( 0.75, wlos.mul( 0.25 ) ), 1.0, smoothstep( - 0.004, 0.02, pole ) ) ) ); // POWRÓT 1 (pkt 12): lustro GLSL
   		} );
   		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
   		const uszy = float( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).toVar();

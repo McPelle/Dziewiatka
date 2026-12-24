@@ -174,9 +174,15 @@ vec3 twarzKolor(vec3 alb){
     if (uOczy3d > 0.5) { // 2.1.20 (E2): postać 4K — miękka linia włosów: szersze przejście ku czołu z pojedynczymi włoskami (jak Gra B N10), bez twardej krawędzi farby
       // E2 (sesja główna: „bez widocznej linii, włosy przechodzą w skórę ciemniejszym, przerzedzonym brzegiem”): gęsta farba
       // na ~3 mm zamiast 1,5 mm (koniec ząbkowanej krawędzi), rzadkie włoski dalej w czoło
+      // ——— [B2 skroń] sesja 5 (24.12, koordynator: linia „jak od linijki” od skroni do ucha, goły trójkąt skóry na skroni w profilu):
+      // na skroni (azymut ~63°) linia niżej o 2–5° w nieregularnych kępkach, na bokach i za uchem falista (szum niskiej częstości);
+      // przejście w skórę szersze na bokach (fade ~6 mm z pionowymi pasmami włosków zamiast ostrej krawędzi farby)
+      float aS = degrees(az), bokL = smoothstep(40.0, 62.0, aS), skrN = szumT(p * vec3(70.0, 28.0, 70.0));
+      pole += exp(-pow((aS - 63.0) / 11.0, 2.0)) * (0.06 + (skrN - 0.5) * 0.08) + bokL * (skrN - 0.5) * 0.045;
+      // ——— [/B2 skroń]
       float wlM = smoothstep(-0.05, 0.016, pole), wlos = smoothstep(0.4, 0.62, szumT(p * vec3(900.0, 260.0, 900.0)));
       // POWRÓT 1 (pkt 12): ciągłe gęstnienie włosów ku górze (szum przesuwa linię, nie robi binarnych włosków) — bez ząbków i jasnej obwódki
-      wl = smoothstep(-0.06, 0.03, pole + (wlos - 0.5) * 0.012) * mix(0.75 + 0.25 * wlos, 1.0, smoothstep(-0.004, 0.02, pole));
+      wl = smoothstep(-0.06 - 0.07 * bokL, 0.03, pole + (wlos - 0.5) * (0.012 + 0.03 * bokL)) * mix(0.75 + 0.25 * wlos, 1.0, smoothstep(-0.004, 0.02, pole)); // B2: fade na bokach
     }
     // uszy (bez włosów na małżowinie); 2.1.20: ucho głowy 4K wyżej i większe (pomiar siatki: x 0,074–0,095, y 1,72–1,80, z 0,018–0,080 m)
     vec3 uC = mix(vec3(0.0753, -0.0192, -0.0801), vec3(0.077, -0.011, -0.080), uOczy3d), uR = mix(vec3(0.017, 0.032, 0.024), vec3(0.021, 0.042, 0.031), uOczy3d);
