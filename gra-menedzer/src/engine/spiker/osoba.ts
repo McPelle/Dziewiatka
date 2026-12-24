@@ -6,7 +6,9 @@
 import type { StanGry } from "../types";
 import { haszDna, losDna } from "../dna";
 import { osobaSwiata, zapewnijLudziKlubu, type OsobaSwiata } from "../ludzieSwiata";
-import { osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { imieZSzerokiejPuli, osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { indeksImion } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { OBSERWATORZY_ZPN, REALNI_ZPN } from "../../data/sedziowieZpnRealni";
 import { NARODOWOSCI } from "../../data/narodowosci";
@@ -90,7 +92,14 @@ export function spikerKlubu(s: StanGry, klubId: string, poziom?: number): Spiker
     const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x);
     const nazwy = new Set(inni.map((x) => norm(x.imie, x.nazwisko)));
     let imie = o.imie, nazwisko = o.nazwisko;
-    for (let n = 1; n < 200 && (nazwiskoPrawdziwe(s, imie, nazwisko) || nazwy.has(norm(imie, nazwisko))); n++) { const z = osobaZKlucza(`spiker:${klubId}:zastepca:${n}`, o.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+    // sesja 7 (2.1.23, zgłoszenie S3): imię jedyne w CAŁYM świecie (indeks osobyGenerowane), nie tylko wśród spikerów i osób
+    // prawdziwych — siebie poznaje po DNA; wąska pula zastępców → szeroka pula (imieZSzerokiejPuli) → wolneImieWSwiecie. Tylko przy
+    // narodzinach profilu (stare kariery: profil już jest — bez zmian imion).
+    const ind = indeksImion(s), ja = `d:${o.dna >>> 0}`, wSwiecie = (im: string, na: string) => { if (os && im === os.imie && na === os.nazwisko) return false; const kto = ind.get(`${im} ${na}`); return kto !== undefined && kto !== ja; }; // osoba z rejestru ludzi świata ma imię już jedyne (zajmijL)
+    const zajete = (im: string, na: string) => nazwiskoPrawdziwe(s, im, na) || nazwy.has(norm(im, na)) || wSwiecie(im, na);
+    for (let n = 1; n < 200 && zajete(imie, nazwisko); n++) { const z = osobaZKlucza(`spiker:${klubId}:zastepca:${n}`, o.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+    for (let n = 0; n < 40 && zajete(imie, nazwisko); n++) ({ imie, nazwisko } = imieZSzerokiejPuli(`spiker:${klubId}:szeroka:${n}`, o.plec));
+    if (zajete(imie, nazwisko)) { const w = wolneImieWSwiecie(s, `spiker:${klubId}`, { imie, nazwisko, plec: o.plec }); if (w) ({ imie, nazwisko } = w); }
     let n = 0, cechy = cechyZ(o.dna, 0);
     while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(o.dna, ++n);
     pr = P[pid] = { cechy, n, imie, nazwisko };
