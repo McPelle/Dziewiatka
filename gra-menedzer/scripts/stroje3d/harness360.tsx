@@ -1,6 +1,6 @@
 // Studio strojów 3D — harness okna 360° (pełny podgląd Stroj360 jak w Okno360) na stanie scripts/zdjecie-druzyny/podglad/stan.json.
 // Parametry w adresie: ?br=1 (bramkarz), &kol=okragly|V|polo|guzik, &baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw, &zaw=<indeks zawodnika>,
-// &tryb=postac|stroj, &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
+// &tryb=postac|stroj, &prod=<marka producenta> (fikcyjna, znak na prawej piersi), &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
 import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
@@ -9,6 +9,7 @@ import { uriNaszywkiLigi, uriSliniakaBetclic } from "../../src/ui/naszywkiWektor
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "../../src/ui/odznakaRekawa";
 import { uriZnakuOficjalnego } from "../../src/ui/odznakiOficjalne";
 import { zrodloZasobuLigi } from "../../src/ui/LogoLigi";
+import { ustawWygladOsoby, wygladOsoby } from "../../src/engine/wygladOsoby";
 import EK_BIALY from "../../assets/ligi/ekstraklasa_rekaw_bialy.png";
 import EK_GRANAT from "../../assets/ligi/ekstraklasa_rekaw_granat.png";
 import EK100_BIALY from "../../assets/ligi/ekstraklasa100_rekaw_bialy.png";
@@ -24,7 +25,10 @@ const zaw0 = lista[+(q.get("zaw") ?? "0") % Math.max(1, lista.length)];
 // &sk=0..7 — karnacja zawodnika (cechy twarzy: 0 jasna … 7 bardzo ciemna) — pomiar jednolitej skóry (skora360.mjs)
 const zaw1 = q.get("sk") != null && zaw0 ? { ...zaw0, twarz: { ...(zaw0.twarz ?? {}), skora: +q.get("sk")! } } : zaw0;
 // &waga=98&wzrost=178 — budowa zawodnika (1.6.4: masywni gracze niższych lig — dłonie przy szerokich biodrach, dlonie360.mjs)
-const zaw = zaw1 && (q.get("waga") || q.get("wzrost")) ? { ...zaw1, ...(q.get("waga") ? { waga: +q.get("waga")! } : {}), ...(q.get("wzrost") ? { wzrost: +q.get("wzrost")! } : {}) } : zaw1;
+const zaw2 = zaw1 && (q.get("waga") || q.get("wzrost")) ? { ...zaw1, ...(q.get("waga") ? { waga: +q.get("waga")! } : {}), ...(q.get("wzrost") ? { wzrost: +q.get("wzrost")! } : {}) } : zaw1;
+// &kraj=Japonia&dna=123&opw=1|2 — kraj i DNA zawodnika, opaska na włosy z kreatora (1 frotka, 2 opaska; zgłoszenie: Kobayashi, kropki na skroni)
+const zaw = zaw2 && (q.get("kraj") || q.get("dna")) ? { ...zaw2, ...(q.get("kraj") ? { kraj: q.get("kraj") } : {}), ...(q.get("dna") ? { dna: +q.get("dna")! } : {}) } : zaw2;
+if (zaw && q.get("opw")) ustawWygladOsoby(zaw.dna, { wersja: 1, ...(wygladOsoby(zaw.dna) ?? {}), v: { ...(wygladOsoby(zaw.dna)?.v ?? {}), opaskaWlosy: +q.get("opw")! } } as any);
 const kit = { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
 const H = window.innerHeight, W = window.innerWidth;
 // Betclic 3. Liga (zgłoszenie: Wikęd Luzino, komplet wyjazdowy): śliniak + naszywka ligi + herb + producent + sponsorzy (fikcyjni)
@@ -43,7 +47,7 @@ const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : ue
   : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }]
   : liga === "ekstra100" ? [{ uri: EK100_BIALY, prop: 1.675, ...bez, warianty: [{ kolor: "#ffffff", uri: EK100_BIALY }, { kolor: "#0e1d45", uri: EK100_GRANAT }] }] // 1.6.6: 100. sezon (2026/27)
   : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
-const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: "Zefirek Sport", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
+const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: q.get("prod") ?? "Zefirek Sport", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
   naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
     piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
 
@@ -56,4 +60,6 @@ function Strona() {
     </View>
   );
 }
-createRoot(document.getElementById("root")!).render(<Strona />);
+// &zwloka=6000 — okno 360° otwierane po chwili (jak w grze: model i pamięci podręczne postaci wczytane w tle po starcie) — pomiar pierwszego otwarcia
+if (q.get("zwloka")) import("../../src/ui/three/pilkarzModel"); // moduł z wczytaniem w tle (w grze ładuje go paczka startowa)
+setTimeout(() => createRoot(document.getElementById("root")!).render(<Strona />), +(q.get("zwloka") ?? 0));
