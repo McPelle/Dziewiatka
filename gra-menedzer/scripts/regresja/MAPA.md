@@ -1085,6 +1085,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 35 | Finanse (realia): gracz spłaca pożyczkę właściciela — podporządkowaną dopiero po sezonie udzielenia, na odsetkach od razu, gdy kasa wystarcza | `parytet-trybow (262)` [łańcuch] |
 | 36 | Paczka startowa 37,3 → 24,9 MB: otoczenie stadionów z OSM (12,3 MB) ładowane dopiero przy scenie stadionu; menu SE2 1677 → 1362 ms | `paczka-p7 (36)` [łańcuch]; `scripts/paczka/rozbicie.mjs` (raport paczki) |
 | 37 | Zapis i wczytanie nie zmieniają gry: plan budżetu klubów, formacje trenerów AI w kolejce, plan treningu, umiejętności i budowa osób z ostatniego dnia, kotwice talentów — po wczytaniu tak samo jak bez przerwy (4 kariery × 2 sezony ze startu z zapisu 2.1.18) | `parytet-trybow (263)` [łańcuch]; pełny: `scripts/zapis-migracje/czteryKariery.ts` + `porownajKariery.mjs` |
+| 38 | Nowa gra: pierwsze wczytanie nie podwaja meczów i goli prawdziwych zawodników (kariera klubowa i reprezentacja; wcześniej ok. 350–480 osób) | `parytet-trybow (266)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 | 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
 
