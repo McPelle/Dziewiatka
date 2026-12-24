@@ -8736,6 +8736,20 @@ async function sekcja261KolnierzeZZapisu() {
   const s0 = swiatKariery(261, "menedzer"); KS.rozstrzygnijKolnierzeSwiata(s0.kluby as never); const wzor = stroje(s0.kluby);
   const stary = structuredClone(s0.kluby); for (const k of Object.values(stary)) if (k) delete k.kolnierzSol;
   ok(ZK.kolnierzePrzyWczytaniu(stary) === "pelna" && stroje(stary) === wzor, "stary zapis bez kolnierzSol → pełne rozstrzygnięcie (te same stroje)");
+  // 2.1.23: kołnierz klubu stały mimo zmiany zestawu klubów (przełom sezonu: wycofania, goście PP). Szukamy klubu X z kolizją
+  // (niepuste rozwiązanie) i klubu A, którego zniknięcie zmienia kołnierz X przy liczeniu od nowa (dawny mechanizm) — wtedy
+  // rozstrzygnięcie z zachowanymi rozwiązaniami musi zostawić kołnierze wszystkich pozostałych klubów bez zmian.
+  { const zrodlo = czytajGz(P10) ?? swiatKariery(2611, "menedzer"); const W = structuredClone(zrodlo.kluby); KS.rozstrzygnijKolnierzeSwiata(W as never);
+    const nr = (id: string) => Number(/\d+/.exec(id)?.[0] ?? 0); const ids = Object.keys(W).filter((id) => W[id]?.nazwa).sort((a, b) => nr(a) - nr(b));
+    const zKolizja = ids.filter((id) => Object.keys(W[id]?.kolnierzSol ?? {}).some((g) => !g.startsWith("^")));
+    let przypadek: [string, string] | null = null;
+    for (const x of zKolizja.slice(0, 6)) { for (const a of ids.filter((id) => id !== x)) {
+      const bez = structuredClone(W); delete bez[a]; for (const k of Object.values(bez)) if (k) delete k.kolnierzSol; KS.rozstrzygnijKolnierzeSwiata(bez as never); // od nowa (dawny mechanizm)
+      if (JSON.stringify(bez[x]?.kolnierzSol ?? {}) !== JSON.stringify(W[x]?.kolnierzSol ?? {})) { przypadek = [x, a]; break; } } if (przypadek) break; }
+    if (!przypadek) ok(false, "nie znaleziono klubu, którego kołnierz zależy od innego klubu (test bez przypadku)");
+    else { const [x, a] = przypadek; KS.rozstrzygnijKolnierzeSwiata(W as never); const reszta = ids.filter((id) => id !== a); const obraz = (kl: StanGry["kluby"]) => JSON.stringify(reszta.map((id) => [id, kl[id]?.kolnierzSol ?? null]));
+      const przed = obraz(W); const bez = structuredClone(W); delete bez[a]; KS.rozstrzygnijKolnierzeSwiata(bez as never);
+      ok(obraz(bez) === przed, `zniknięcie klubu ${W[a]!.nazwa} zmieniało od nowa kołnierz ${W[x]!.nazwa} — z zachowanymi rozwiązaniami kołnierze ${reszta.length} klubów bez zmian`); } }
   ok(/krok\("kołnierze świata", \(\) => \{ kolnierzePrzyWczytaniu\(s\.kluby\); \}\)/.test(czytaj("src/ui/zapis.ts")), "ui/zapis.ts przygotuj: kołnierze przez szybką ścieżkę");
 }
 
