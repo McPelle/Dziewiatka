@@ -303,7 +303,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       ubior.plansza(12);
       // [mecz3d] 2.1.24: hak otoczenia (sesja 7 — ludzie poza boiskiem, flagi, oprawy; mecz3d/haki.ts): raz po stadionie, klatka niżej
       const otoczenie = zalozOtoczenie({ scena, s, m, stadion: stad.grupa, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, profil: lekka ? "lekki" : "pelny",
-        jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA });
+        jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA, powtorkaAkcji: !!o.powtorkaAkcji });
       // daleki tłum jak w transmisji (bez mozaiki prostokątów), nocą ciemna misa (N4) — mecz3d/tlumTV
       const misa = noc ? misaNocaTV(stad.grupa, NOC_TV.misa) : null; void misa;
       const tlum = tlumTV(stad.grupa, { dal: 1, jasnosc: noc ? NOC_TV.tlum : 1, ton: new THREE.Color(barwy[0]).lerp(new THREE.Color("#2b2e35"), 0.6) });
@@ -726,7 +726,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if ((klatek & 15) === 0) aktualizujOpaski(); // opaska kapitana przechodzi po zmianie / czerwonej / urazie (silnik: m[sd].opaska)
         // para z ust (sesja 7, 2bf82057a): usta ~1,62 m nad ciałem rdzenia, kierunek patrzenia, wysiłek z prędkości (sprint ≈ 7 m/s)
         const para = (ubior as { paraZUst?: (t: number, g: typeof glowyPary) => void }).paraZUst;
-        if (para) { glowyPary.length = 0; for (const c of [...od.ciala.values(), ...od.sedziowie.values()]) { if (glowyPary.length >= 30) break;
+        // 26.12 (koordynator): para z ust tylko w zbliżeniach — w szerokim planie bez głów (para zanika), zamiast białych kulek przy głowach
+        if (para) { glowyPary.length = 0; if (bliskosc > 0.5) for (const c of [...od.ciala.values(), ...od.sedziowie.values()]) { if (glowyPary.length >= 30) break;
             glowyPary.push({ p: new THREE.Vector3(c.p[0] * f, 1.62, c.p[1] * f), kier: new THREE.Vector3(c.h[0] * f, 0, c.h[1] * f), wysilek: Math.min(1, Math.hypot(c.v[0], c.v[1]) / 7) }); }
           para(teraz / 1000, glowyPary); }
         if (m.polowa !== polUbioru) { if (polUbioru !== 0 && m.polowa === 2) ubior.plansza(7); polUbioru = m.polowa; }
