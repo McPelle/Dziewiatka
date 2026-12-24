@@ -95,8 +95,15 @@ export function ustawRozmiar(x: THREE.WebGLRenderer, w: number, h: number) { x.s
  *  i shadery cieni i czekało na nie synchronicznie (0,6–2 s jednego zadania: zacięcie „Kariera trenera” i „Album kart”). Tu: tekstury po
  *  jednej, shadery (compileAsync), potem siatki porcjami w wycinku 1×1 px, a między krokami płot GPU. Właściwy render zaraz po tym czyści
  *  płótno i rysuje całość z gotowych zasobów, więc obraz jest ten sam. */
-export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, porcja = 3, porcjaMaterialow = 4) {
+/** Opcje przygotujRender (2.1.25, prośby S4 — mecz po „GRAJ”): budżet czasu porcji zamiast stałej liczby, przejścia kompozytora,
+ *  obiekty odsłaniane tylko na czas rozgrzania (np. poziomy LOD, które pokażą się dopiero z bliska). */
+export interface OpcjePrzygotowania { budzetMs?: number; kompozytor?: { render: () => void }; odslon?: THREE.Object3D[] }
+export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, porcja = 3, porcjaMaterialow = 4, opcje: OpcjePrzygotowania = {}) {
   const gl = x.getContext(), siatki: THREE.Object3D[] = [], tekstury = new Set<THREE.Texture>();
+  const odsl = (opcje.odslon ?? []).map((o) => [o, o.visible] as const); for (const [o] of odsl) o.visible = true; // LOD itp. — tylko na czas rozgrzania
+  // budżet: porcja rośnie (×2, do 64), gdy krok trwał < połowy budżetu, maleje (÷2, od 1), gdy przekroczył — mniej płotów GPU przy setkach siatek
+  const B = opcje.budzetMs ?? 0, dopasuj = (n: number, ms: number) => (!B ? n : ms < B / 2 ? Math.min(64, n * 2) : ms > B ? Math.max(1, Math.floor(n / 2)) : n);
+  try {
   scena.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; siatki.push(m);
     for (const mt of Array.isArray(m.material) ? m.material : [m.material]) for (const v of Object.values(mt ?? {})) if ((v as THREE.Texture | null)?.isTexture) tekstury.add(v as THREE.Texture);
@@ -111,11 +118,12 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
     const grupy = new Map<string, THREE.Object3D[]>(); for (const o of siatki) { const m = (o as THREE.Mesh).material; const k = (Array.isArray(m) ? m : [m]).map((q) => q?.uuid ?? "").join("+"); (grupy.get(k) ?? grupy.set(k, []).get(k)!).push(o); }
     const widocz = siatki.map((o) => o.visible), lista = [...grupy.values()];
     try {
-      for (let i = 0; i < lista.length; i += porcjaMaterialow) {
+      for (let i = 0, n = porcjaMaterialow; i < lista.length; ) {
         if (gl.isContextLost()) return;
-        const teraz = new Set(lista.slice(i, i + porcjaMaterialow).flat()); siatki.forEach((o, k) => { o.visible = widocz[k] && teraz.has(o); });
-        try { x.compile(scena, kam); } catch { /* skompiluje się niżej / przy renderze */ }
+        const juz = new Set(lista.slice(i, i + n).flat()); siatki.forEach((o, k) => { o.visible = widocz[k] && juz.has(o); });
+        const t0 = teraz(); try { x.compile(scena, kam); } catch { /* skompiluje się niżej / przy renderze */ } const ms = teraz() - t0;
         siatki.forEach((o, k) => { o.visible = widocz[k]; }); await poGpu(gl); await nowyTakt();
+        i += n; n = dopasuj(n, ms);
       }
     } finally { siatki.forEach((o, k) => { o.visible = widocz[k]; }); }
   }
@@ -126,10 +134,14 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
   try {
     siatki.forEach((o, k) => { if (haki[k]) o.onBeforeRender = () => { /* rozgrzewka */ }; });
     x.setScissorTest(true); x.setScissor(0, 0, 1, 1);
-    for (let i = 0; i < siatki.length; i += porcja) {
+    for (let i = 0, n = porcja; i < siatki.length; ) {
       if (gl.isContextLost()) return;
-      siatki.forEach((o, k) => { o.layers.mask = k >= i && k < i + porcja ? maski[k] : 0; });
-      x.render(scena, kam); await poGpu(gl);
+      siatki.forEach((o, k) => { o.layers.mask = k >= i && k < i + n ? maski[k] : 0; });
+      const t0 = teraz(); x.render(scena, kam); const ms = teraz() - t0; await poGpu(gl);
+      i += n; n = dopasuj(n, ms);
     }
   } catch { /* wyśle właściwy render */ } finally { siatki.forEach((o, k) => { o.layers.mask = maski[k]; if (haki[k]) o.onBeforeRender = haki[k]!; }); x.setScissorTest(false); }
+  // przejścia kompozytora (poświata, korekta, wyjście): ich programy kompilują się przy pierwszym render() kompozytora — raz tutaj
+  if (opcje.kompozytor && !gl.isContextLost()) { await nowyTakt(); try { opcje.kompozytor.render(); } catch { /* skompiluje pierwsza klatka */ } await poGpu(gl); }
+  } finally { for (const [o, v] of odsl) o.visible = v; }
 }
