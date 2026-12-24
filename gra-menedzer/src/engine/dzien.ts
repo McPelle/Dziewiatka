@@ -43,7 +43,7 @@ import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia, polowaLigi } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
-import { zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
+import { przesunZaleglyGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
 import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle } from "./sezon";
 import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
@@ -241,6 +241,10 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
   try { rozegrajZalegle(s, s.okres ? dataOkresu(s) : dzisiaj(s).data); } catch (e) { console.warn("zaległe mecze", e); } // [rozgrywki] 2.1.22: zaległe mecze AI w terminie zastępczym
+  try { if (!s.okres && (s.dzien ?? 0) === 0) { // początek tygodnia: zaległy mecz gracza bez wolnego dnia — tydzień później (nie po cichu w tle)
+    const pt = planTygodnia(s), pon = pt[0].data, z = zaleglyGraczaWTygodniu(s, pon);
+    if (z && !pt.some((d) => d.typ === "zalegly")) { const t = przesunZaleglyGracza(s, z, s.ligi.find((l) => l.nazwa === z.liga)); if (t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }
+  } } catch (e) { console.warn("zaległy mecz gracza", e); }
   kalendarzGry(s); // [rozgrywki] podział rund kalendarza wg zapisu (stary sezon 2026/27 starego zapisu — stary podział)
   if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }

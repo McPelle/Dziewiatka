@@ -11,7 +11,7 @@ import type { SezonUefa } from "./typy";
 import { przesunUmiejetnosci } from "../umiejetnosci";
 
 interface Nakladka { klub: string; d: number; z: Record<string, [string | undefined, unknown, number]> }
-const stan = (s: StanGry) => s as StanGry & { _kalibracjaUefa?: Nakladka };
+const stan = (s: StanGry) => s as StanGry & { _kalibracjaUefa?: Nakladka; _kalibracjaUefaZapis?: { klub: string; d: number }; _uefaNaZywo?: boolean };
 
 /** Klucz UEFA klubu-gościa (zagranicznego) o id w s.kluby — undefined dla polskich klubów i klubów spoza sezonu. */
 function kluczGoscia(sz: SezonUefa, id: string): string | undefined {
@@ -50,9 +50,22 @@ export const nakladkaAktywna = (s: StanGry) => !!stan(s)._kalibracjaUefa;
 export function bezNakladki<T>(s: StanGry, f: () => T): T {
   const n = stan(s)._kalibracjaUefa; if (!n) return f();
   zdejmijKalibracjeRywala(s);
+  stan(s)._kalibracjaUefaZapis = { klub: n.klub, d: n.d }; // w zapisie: którą nakładkę nałożyć po wczytaniu (mecz na żywo trwa)
   try { return f(); } finally {
+    delete stan(s)._kalibracjaUefaZapis;
     const m: Nakladka = { klub: n.klub, d: n.d, z: {} };
     for (const id of Object.keys(n.z)) { const z = s.zawodnicy[id]; if (!z) continue; m.z[id] = [z.at, z.atrybuty ? { ...z.atrybuty } : undefined, z.umiej]; przesunUmiejetnosci(z, n.d); }
     stan(s)._kalibracjaUefa = m;
   }
+}
+
+/** Po wczytaniu zapisu (ui/zapis): pozostałość nakładki zdjęta; zapis z trwającego meczu UEFA na żywo (_uefaNaZywo) — nakładka
+ *  rywala nałożona ponownie z tym samym δ (zapis trzyma oryginalne umiejętności i {klub, d}). */
+export function nakladkaPoWczytaniu(s: StanGry): void {
+  zdejmijKalibracjeRywala(s);
+  const x = stan(s), z = x._kalibracjaUefaZapis; delete x._kalibracjaUefaZapis;
+  if (!z || !x._uefaNaZywo || !s.kluby[z.klub] || !z.d) return;
+  const n: Nakladka = { klub: z.klub, d: z.d, z: {} };
+  for (const id of s.kluby[z.klub].zawodnicy) { const zw = s.zawodnicy[id]; if (!zw) continue; n.z[id] = [zw.at, zw.atrybuty ? { ...zw.atrybuty } : undefined, zw.umiej]; przesunUmiejetnosci(zw, z.d); }
+  x._kalibracjaUefa = n;
 }

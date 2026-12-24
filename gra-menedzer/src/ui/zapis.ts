@@ -1,5 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
-import { bezNakladki, nakladkaAktywna, zdejmijKalibracjeRywala } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
+import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
@@ -438,7 +438,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
   krok("kluby UEFA", () => { stanKlubowUefa(s); }); // engine/klubyUefa: prawdziwi zawodnicy LM/LE/LK na rynku (odeszli, propozycje) — stare zapisy: pusty stan
-  krok("kalibracja-uefa", () => zdejmijKalibracjeRywala(s)); // pozostałość nakładki z meczu UEFA (starszy zapis w trakcie meczu)
+  krok("kalibracja-uefa", () => nakladkaPoWczytaniu(s)); // pozostałość nakładki zdjęta; zapis z meczu UEFA na żywo — nakładka wraca
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
   krok("kibice — relacje", () => { zapewnijKibiceRelacji(s); });

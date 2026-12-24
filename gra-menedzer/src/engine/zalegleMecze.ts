@@ -17,12 +17,16 @@ export const przelozeniaAktywne = (s: StanGry) => ((s as StanZ).przelozeniaWersj
 export const wlaczPrzelozenia = (s: StanGry) => { (s as StanZ).przelozeniaWersja = 1; };
 export const zalegle = (s: StanGry): ZaleglyMecz[] => ((s as StanZ).zalegle ??= []);
 
-/** Termin zastępczy meczu kolejki `r`: środa tygodnia po kolejce; ostatnia kolejka jesieni — środa przed pierwszą kolejką wiosny. */
-export function terminZastepczy(s: StanGry, liga: Liga, r: number): Date {
+/** Termin zastępczy meczu kolejki `r`: środa tygodnia po kolejce; ostatnia kolejka jesieni — środa przed pierwszą kolejką wiosny.
+ *  Klub w grze w Pucharze Polski, którego runda wypada w tym tygodniu (harmonogram pucharu = tydzień kolejki) — tydzień później,
+ *  najpóźniej przed ostatnią kolejką. */
+export function terminZastepczy(s: StanGry, liga: Liga, r: number, kluby: string[] = []): Date {
   const n = liga.terminarz.length, kal = kalendarzSzczebla(liga.nazwa, liga.poziom), pol = kolejekJesieni(s.sezon, n, kal);
-  const pon = poniedzialekTygodnia(dateKolejki(s.sezon, n, r, kal));
   if (r === pol - 1 && r + 1 < n) { const w = poniedzialekTygodnia(dateKolejki(s.sezon, n, r + 1, kal)); w.setDate(w.getDate() - 5); return w; } // środa przed wiosną
-  pon.setDate(pon.getDate() + 9); return pon; // środa następnego tygodnia
+  const p = s.puchar, wPucharze = (k: number) => !!p && p.harmonogram.includes(k) && kluby.some((id) => p.pole?.includes(id) || p.przeciwnik === id || (id === s.mojKlub && (p.faza === "regionalny" || p.faza === "glowny")));
+  let k = r + 1; while (k < n - 1 && wPucharze(k)) k++;
+  const pon = poniedzialekTygodnia(dateKolejki(s.sezon, n, r, kal));
+  pon.setDate(pon.getDate() + 9 + 7 * (k - r - 1)); return pon; // środa następnego wolnego tygodnia
 }
 /** Termin zastępczy meczu klubu gracza: środa tygodnia następnej kolejki (dzień w planie tygodnia — planTygodnia). */
 export function terminZastepczyGracza(s: StanGry, liga: Liga, r: number): Date {
@@ -32,7 +36,7 @@ export function terminZastepczyGracza(s: StanGry, liga: Liga, r: number): Date {
 /** Zapisuje mecz jako zaległy (bez wyniku w kolejce). */
 export function zaplanujZalegly(s: StanGry, liga: Liga, r: number, dom: string, gosc: string, powod: string): ZaleglyMecz {
   const gracz = dom === s.mojKlub || gosc === s.mojKlub;
-  const z: ZaleglyMecz = { liga: liga.nazwa, kolejka: r, dom, gosc, data: iso(gracz ? terminZastepczyGracza(s, liga, r) : terminZastepczy(s, liga, r)), powod, sezon: s.sezon };
+  const z: ZaleglyMecz = { liga: liga.nazwa, kolejka: r, dom, gosc, data: iso(gracz ? terminZastepczyGracza(s, liga, r) : terminZastepczy(s, liga, r, [dom, gosc])), powod, sezon: s.sezon };
   zalegle(s).push(z); return z;
 }
 export const meczGracza = (s: StanGry, z: ZaleglyMecz) => z.dom === s.mojKlub || z.gosc === s.mojKlub;
@@ -42,6 +46,15 @@ export function zalegleDo(s: StanGry, dzis: Date | null): ZaleglyMecz[] {
   const d = dzis ? iso(dzis) : "9999";
   const poTygodniu = (z: ZaleglyMecz) => { if (!dzis) return true; const t = new Date(`${z.data}T12:00:00`); t.setDate(t.getDate() + 4); return iso(t) <= d; };
   return zalegle(s).filter((z) => z.sezon === s.sezon && z.data <= d && (!meczGracza(s, z) || poTygodniu(z)));
+}
+/** Zaległy mecz gracza bez wolnego dnia w tygodniu (puchary, mecz kolejki w środku tygodnia) — termin tydzień później, z wiadomością.
+ *  Zwraca tekst wiadomości albo null. */
+export function przesunZaleglyGracza(s: StanGry, z: ZaleglyMecz, liga: Liga | undefined): string | null {
+  const t = new Date(`${z.data}T12:00:00`); t.setDate(t.getDate() + 7);
+  const n = liga?.terminarz.length ?? 0, kal = liga ? kalendarzSzczebla(liga.nazwa, liga.poziom) : undefined;
+  if (liga && kal && iso(t) >= iso(dateKolejki(s.sezon, n, n - 1, kal))) return null; // za późno — rozegra się przed ostatnią kolejką
+  z.data = iso(t);
+  return `📅 Zaległy mecz ${z.kolejka + 1}. kolejki: w tym tygodniu brak wolnego terminu — organ prowadzący rozgrywki przesunął go na ${t.getDate()}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} (środa).`;
 }
 /** Zaległy mecz klubu gracza z terminem w tygodniu od poniedziałku `pon`. */
 export function zaleglyGraczaWTygodniu(s: StanGry, pon: Date): ZaleglyMecz | undefined {
