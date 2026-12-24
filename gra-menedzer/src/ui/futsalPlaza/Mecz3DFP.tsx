@@ -3,7 +3,7 @@
 // arena plażowa z piaskiem i trybunami), z profilem dyscypliny (profilDyscypliny3d: wymiary z Przepisu 1, piłka z Przepisu 2, podłoże,
 // kamery, stroje wg Przepisu 4 — modelPostaci) i minutami z silnika hali (minutaFP: gole w minutach relacji, faule akumulowane, czerwona
 // kartka) — wynik sceny = wynik ligi (jeden organizm). Mostem jest mecz3d/mostFP (sesja 4): ZrodloFP + HalaSceny.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import { MeczGrany3D } from "../leniwe/trojwymiar";
@@ -28,6 +28,8 @@ import { oprawaRozgrywekFP, profilOprawyFP, type MeczOprawyFP } from "../../engi
 import { tablicaTV } from "../../engine/futsalPlaza/grafikaTV";
 import { relacjaMeczu } from "../../engine/futsalPlaza/relacja";
 import { herbBelki } from "./HerbFP";
+import { NapisySpikera } from "../spiker";
+import { spikerScenyFP } from "./spikerFP";
 /** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
 /** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
 const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
@@ -51,10 +53,14 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
   const tv = useMemo(() => { const mo: MeczOprawyFP = { dysc: mecz.L.dysc, poziom: mecz.L.poziom ?? 1, nazwa: mecz.L.nazwa, faza: "liga", etap: `${mecz.kol + 1}. KOLEJKA`, sezon: s.sezon };
     try { return { o: oprawaRozgrywekFP(mo), prof: profilOprawyFP(mo), wpisy: relacjaMeczu(s, mecz.L, mecz.kol, mecz.m) }; } catch { return null; } }, [s, mecz]);
   const [nTv, setNTv] = useState(1);
+  const aktywna = useRef(true);
   const sc = useMemo(() => {
     const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, mecz.obiekt, mecz.nazwy);
     const widzow = Math.round(mecz.obiekt.pojemnosc * 0.6); // MODEL: zapełnienie trybun w relacji 3D (frekwencja ligi hali nie jest liczona per mecz)
     const mowy = wypowiedziMinutyFP(s, mecz.L, mecz.kol, mecz.m, mecz.nazwy);
+    // 2.1.23: spiker zawodów — wspólny moduł spikera 11 × 11 (engine/spiker/meczFP + ui/spiker: głos z nagłośnieniem w pogłosie obiektu, napisy)
+    const zr = b.hala.zrodlo; const kadry = zr.lawka ? ([0, 1] as const).map((j) => ({ piatka: zr.sklady[j], lawka: zr.lawka![j] })) as [{ piatka: string[]; lawka: string[] }, { piatka: string[]; lawka: string[] }] : undefined;
+    const spiker = spikerScenyFP(s, { L: mecz.L, kol: mecz.kol, m: mecz.m, nazwy: mecz.nazwy, obiekt: mecz.obiekt.nazwa, widzow, kadry }, { wolno: () => aktywna.current });
     // dźwięk: start po zbudowaniu obiektu (hala — pogłos z jej wymiarów); scena 3D nie nadpisuje działającego dźwięku (zgodnosc.startDzwieku)
     const obiekt = (lekka: boolean) => { const st = (b.dyscyplina.obiekt as (l: boolean) => StadionFP)(lekka);
       try { if (!dzwiekMeczu.aktywny) dzwiekMeczu.start(startDzwiekuFP(mecz.L, mecz.nazwy, widzow, mecz.obiekt.pojemnosc, st.akustyka)); } catch { /* bez dźwięku */ }
@@ -62,19 +68,21 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
     // komentator i spiker w minucie, którą scena właśnie pobiera z silnika hali (ten sam tekst co relacja w panelu)
     const minuta = (min: number) => { const w = b.hala.zrodlo.minuta(min);
       if (tv) setNTv(Math.max(1, tv.wpisy.filter((x) => Number(x.min.split(":")[0]) <= min).length));
-      if (glosWlaczony()) { const t = mowy(min); t.komentator.forEach((x, k) => setTimeout(() => mow(x, "komentator", { kto: "komentator-hali" }), 1200 + k * 2500));
-        t.spiker.forEach((x) => setTimeout(() => mow(x, "spiker", { kto: `spiker-${mecz.nazwy[0]}`, plec: "M", emocje: 0.9 }), 4000)); }
+      if (glosWlaczony()) { const t = mowy(min); t.komentator.forEach((x, k) => setTimeout(() => mow(x, "komentator", { kto: "komentator-hali" }), 1200 + k * 2500)); }
+      spiker.minuta(min, w); // spiker: gole gospodarzy, time-out, faule akumulowane, przerwa, ostatnia minuta, frekwencja (napisy także bez głosu)
       return w; };
     const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) ?? herbSekcji(s, mecz.nazwy[sd]),
       naszywki: (() => { try { return naszywkiProjektu(naszywkiFP(s, mecz.L, mecz.nazwy[sd])); } catch { return undefined; } })() });
-    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina };
+    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker };
   }, [s, mecz, tv]);
+  useEffect(() => { aktywna.current = true; sc.spiker.start(); return () => { aktywna.current = false; sc.spiker.stop(); }; }, [sc]);
   useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
   return (
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: "#000" }}>
-      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} onKoniec={() => setTimeout(zamknij, 4000)} />
+      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} onKoniec={() => setTimeout(zamknij, Math.max(4000, sc.spiker.koniec() + 1500))} />
       {tv ? (() => { const tb = tablicaTV(mecz.L, mecz.m.a, mecz.m.b, tv.wpisy, nTv) as TablicaHalowa;
         return <MostOprawyFP o={tv.o} prof={tv.prof} tablica={tb} herb={herbBelki(tb)} />; })() : null}
+      <NapisySpikera />
       <Pressable onPress={zamknij} style={{ position: "absolute", top: 12, right: 12, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 }}>
         <Text style={{ color: "#fff", fontWeight: "800" }}>✕ Zamknij</Text>
       </Pressable>

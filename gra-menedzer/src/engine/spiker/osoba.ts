@@ -148,3 +148,22 @@ export function spikerObcy(s: StanGry, klucz: string, kraj: string, jezyk: strin
     jezyk, kraj,
   };
 }
+
+/** 2.1.23 (spiker FP): spiker obiektu drużyny hali / plaży — drużyny hali nie są klubami świata gry, więc osoba powstaje z klucza
+ *  obiektu (dyscyplina + drużyna gospodarzy) tym samym generatorem co spiker klubu (DNA → cechy, styl, własne zwroty, głos), z filtrem
+ *  prawdziwych nazwisk. MODEL: bez wpisu do zapisu gry (`spikerzy.profile`) — czysty odczyt, więc unikalność charakteru względem
+ *  spikerów 11 × 11 nie jest wymuszana; ta sama osoba przy każdym meczu drużyny u siebie. Nagłośnienie: hala — pełne w dwóch
+ *  najwyższych ligach, niżej skromne; plaża — skromne nagłośnienie areny w plenerze (MODEL szczebla). */
+export function spikerObiektuFP(s: StanGry, klucz: string, o: { nazwa: string; dysc: "futsal" | "plaza"; poziom?: number }): SpikerKlubu {
+  const b = osobaZKlucza(`spiker:fp:${klucz}`, 0.15);
+  let imie = b.imie, nazwisko = b.nazwisko;
+  for (let n = 1; n < 200 && nazwiskoPrawdziwe(s, imie, nazwisko); n++) { const z = osobaZKlucza(`spiker:fp:${klucz}:zastepca:${n}`, b.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+  const dna = b.dna >>> 0, cechy = cechyZ(dna, 0), r = losDna(haszDna(`spiker-styl:${dna}#0`));
+  const styl: StylSpikera = cechy.temperament >= 15 && cechy.humor >= 8 ? "showman" : cechy.patos >= 15 ? "klasyczny" : cechy.lokalnosc >= 15 ? "kibic" : cechy.humor >= 13 ? "ludowy" : cechy.gadatliwosc <= 7 ? "rzeczowy" : STYLE[Math.floor(r() * STYLE.length) % STYLE.length];
+  return {
+    klubId: `fp:${klucz}`, kto: `spiker-fp:${klucz}:${dna}`, imie, nazwisko, plec: b.plec, wiek: b.wiek, dna, cechy, styl,
+    zwroty: zwrotySpikera(r, styl, o.nazwa), wolontariusz: false,
+    glos: { ton: Math.round(((cechy.temperament - 10.5) / 9.5) * 0.25 * 100) / 100, tempo: Math.round(((cechy.gadatliwosc - 10.5) / 9.5) * 0.08 * 100) / 100 },
+    naglosnienie: o.dysc === "futsal" && (o.poziom ?? 1) <= 2 ? "pelne" : "skromne",
+  };
+}
