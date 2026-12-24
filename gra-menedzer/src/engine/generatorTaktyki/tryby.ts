@@ -75,7 +75,9 @@ export function ocenaWTrybie(s: StanGry, z: Zawodnik, baza: number, kt: Kontekst
       // sesja 6 (2.1.20): rotujemy tylko tych, którzy po meczu nie odzyskali sił (kondycja < 97) — w pełni wypoczęty po meczu nie
       // musi siadać na ławce za równie świeżego (wcześniej ×0,86–0,92 za grę i ×1,04 za niegranie przy kondycji 99–100: średnia
       // świeżość XI rotacji spadała poniżej trybu auto). MODEL.
-      if (grał && k < 97) { o *= bliskoNast ? 0.86 : 0.92; }
+      // 2.1.23 (sesja 6): kara rośnie ze zmęczeniem (pełna od 87%), a nie skokiem od 96% — przy 95–96% grający siadał za
+      // mniej świeżego zmiennika i XI rotacji była minimalnie mniej świeża niż auto (asystent-auto: 172/186). MODEL.
+      if (grał && k < 97) { o *= 1 - (bliskoNast ? 0.14 : 0.08) * Math.min(1, (97 - k) / 10); }
       // 2.1.22 (sesja 5, hak): rotacja nie wstawia zawodnika bez sił (kondycja < 65, jak próg trybu „najmocniejszy”) za
       // świeższego — przy wąskiej kadrze (klasa B, 13 zdolnych) mocniejszy, ale zmęczony 17-latek (51%) wypierał grającego
       // (74%) i XI rotacji była mniej świeża niż auto (asystent-auto: 69,6 < 71,6). Bramkarz — próg 45 (biega najmniej). MODEL.
