@@ -14,6 +14,7 @@ import type * as THREE from "three";
 import { utworzRenderer, type OpcjeRenderera, type UchwytRenderera } from "./utworzRenderer";
 import { odczytajKadr, zapiszKadrSceny } from "../../leniwe/kadrTla";
 import { kompilujWTle } from "../../stabilnosc/kompilacja";
+import { startSceny3D } from "../../obraz3d/wstrzymanie";
 
 export interface OpcjeScenyZywej extends Omit<OpcjeRenderera, "naZmianePlotna"> {
   /** klucz kadru (kluczKadruSceny) — prerender sceny; brak = bez prerenderu */
@@ -81,10 +82,11 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   let zwolniona = false;
   const styl = (c: HTMLCanvasElement, widac: boolean) => Object.assign(c.style, { width: "100%", height: "100%", display: "block", ...(o.styl ?? {}), ...(kadr ? { opacity: widac ? "1" : "0", transition: "opacity 0.4s ease-out" } : {}) });
   let pokazana = false;
+  const wystartowala = startSceny3D(); // obrazy 3D w tle czekają na pierwsze klatki tej sceny
   const u = await utworzRenderer({
     ...o,
     naZmianePlotna: (nowe, stare) => { styl(nowe, pokazana); try { o.naZmianePlotna?.(nowe, stare); } catch { /* */ } },
-  });
+  }).catch((e) => { wystartowala(); throw e; });
   styl(u.domElement, false);
   host.appendChild(u.domElement);
   // widoczność: karta w tle (document.hidden) i ramka poza ekranem (IntersectionObserver)
@@ -120,14 +122,14 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
     },
     poKlatce() {
       if (zwolniona) return;
-      klatki++;
+      klatki++; if (klatki === 3) wystartowala();
       if (!pokazana && klatki >= 2) { pokazana = true; u.domElement.style.opacity = "1"; }
       // kadr: zaraz po narysowaniu (bufor płótna jeszcze ważny); ponawiany co ~1 s (do 8 prób), gdy klatka wyszła za ciemna/pusta
       const teraz = performance.now(); if (klatki === 1) t1 = teraz;
       if (!zapisany && klatki >= 20 && teraz - t1 >= progKadru && teraz - ostProba > 1000 && proby < 8) { proby++; ostProba = teraz; zapisany = zapiszKadrSceny(u.domElement, o.kadr!); }
     },
     zwolnij(scena, composer) {
-      if (zwolniona) return; zwolniona = true;
+      if (zwolniona) return; zwolniona = true; wystartowala();
       obs?.disconnect();
       try { u.zwolnij(scena, composer); } catch { /* */ }
       try { u.domElement.remove(); } catch { /* */ }

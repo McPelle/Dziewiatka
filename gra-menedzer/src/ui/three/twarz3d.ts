@@ -3,6 +3,7 @@
 // włosy/zarost/brwi malowane proceduralnie na podstawie położenia spoczynkowego (fryzury, zakola, łysina, siwienie).
 // Jeden współdzielony WebGLRenderer (offscreen, 256 px) tylko na portrety; kolejka renderów (kilka na klatkę),
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
+import { scenaStartuje } from "../obraz3d/wstrzymanie";
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
 import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
@@ -1023,6 +1024,7 @@ let pracuje = false, zajety: Promise<void> | null = null;
 async function petla() {
   zaplanowane = false;
   if (wstrzymanoRecznie) { setTimeout(planuj, 800); return; }
+  if (scenaStartuje()) { setTimeout(planuj, 250); return; } // 2.1.23: scena 3D na ekranie dopiero startuje — portrety po jej pierwszych klatkach
   // obok sceny 3D (rozmowa, konferencja, szatnia) portrety renderują się powoli, po jednym — zamiast czekać do zamknięcia sceny
   // (wcześniej przy rozmowie zostawał portret zastępczy z puli, niepodobny do postaci 3D)
   const wolno = wstrzymane();
