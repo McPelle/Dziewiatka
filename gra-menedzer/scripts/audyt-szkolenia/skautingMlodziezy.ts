@@ -16,6 +16,8 @@
 //  G1 granice: wiek 15–19 (filtr domyślny), potencjał ≤ 99, OVR ≤ potencjał; region krajowy → Polak, zagranica → kraj regionu.
 //  P1 personel: premia skautów rośnie z liczbą skautów z malejącymi zwrotami, ≤ +2; bez etatu poziom ≤ 1.
 //  A1 kluby AI: misje skautów gracza nie zmieniają ich kadr ani akademii.
+//  O1 (2.1.22) „odkrycie życia” zachodzi: szansa lvl/5 × dni bazowe / 300 (≈ 1 na sezon na kraj przy lvl 5, 0 bez skauta),
+//        najwyżej 1 na kraj na sezon, podbity potencjał już w raporcie.
 //  S1–S3 (N sezonów): talenty i ich potencjał rosną z poziomem; podpisani do akademii mają wyższy potencjał; nabór
 //        „z ulicy” bez zmian (skaut go nie dotyczy — ℹ); kluby AI: średni potencjał kadr w granicach szumu.
 import { ustawZiarno } from "../testy-gry/srodowisko";
@@ -24,7 +26,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { nowySezon, przejmijKlub, rozpocznijKariere, wolneKlubyDlaZwolnionego } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { nowyPracownik, poziomSztabu } from "../../src/engine/sztab";
-import { FILTR_DOMYSLNY, limitMisji, planMisji, REGIONY_SKAUT, sciagnijTalent, wiekMinimalny, wyslijMisje, zakonczMisjeJesliCzas, type RegionSkaut } from "../../src/engine/skauting";
+import { DNI_SEZONU_SKAUTA, FILTR_DOMYSLNY, limitMisji, szansaOdkryciaZycia, planMisji, REGIONY_SKAUT, sciagnijTalent, wiekMinimalny, wyslijMisje, zakonczMisjeJesliCzas, type RegionSkaut } from "../../src/engine/skauting";
 import { premieEtatow } from "../../src/engine/generatorSztabu/wplyw";
 import { stanPersonelu } from "../../src/engine/generatorSztabu/stan";
 import { kontekstKlubu, nowyCzlonek } from "../../src/engine/generatorSztabu/osoby";
@@ -143,6 +145,40 @@ const zleG = POM.flatMap((p) => p.zle), krajZ = POM.reduce((a, p) => a + p.krajZ
 ok("G1 granice: wiek 15–19, pot ≤ 99, OVR ≤ pot, kraj wg regionu", !zleG.length && !krajZ && Math.max(...POM.map((p) => p.potMax)) <= 99,
   `${POM.reduce((a, p) => a + p.pot.length, 0)} talentów; poza granicami ${zleG.length}${zleG.length ? ` (np. ${zleG.slice(0, 3).join(", ")})` : ""}; zły kraj ${krajZ}; maks. potencjał ${f1(Math.max(...POM.map((p) => p.potMax)))}; ułamkowy potencjał u ${POM.reduce((a, p) => a + p.pot.filter((x) => x % 1).length, 0)}`);
 ok("A1 kluby AI niezależne od misji gracza", ai0 === aiPo, `${Object.keys(s.kluby).length - 1} klubów: kadry i akademie ${ai0 === aiPo ? "bez zmian" : "ZMIENIONE"}`);
+
+// O1 — „odkrycie życia” (poprawka 2.1.22: wcześniej martwy kod — zakonczMisjeFiltr przenosił s.skauting, więc nigdy nie zachodziło)
+{
+  const M = 200, RO: RegionSkaut = "Polska";
+  const perly = (l: number, opcje: { reset: boolean; bezEtatu?: boolean }) => {
+    ustawSkauta(s, l); s.perelkiSkauta = {}; let n = 0, wRaporcie = 0;
+    for (let i = 0; i < M; i++) {
+      ustawZiarno(ZIARNO + 7000 + i);
+      s.misjeSkautow = []; s.raportySkauta = {}; s.odkryci = []; k.kasa += 1e6; if (opcje.reset) s.perelkiSkauta = {};
+      if (wyslijMisje(s, RO, { ...FILTR_DOMYSLNY })) continue;
+      s.misjeSkautow![0].dzienDo = dzisiaj(s);
+      if (opcje.bezEtatu) ustawSkauta(s, 0); // skaut odszedł w trakcie misji
+      const w0 = s.wiadomosci.length;
+      zakonczMisjeJesliCzas(s);
+      const nowe = s.wiadomosci.slice(0, s.wiadomosci.length - w0).filter((w) => w.tekst.startsWith("💎"));
+      n += nowe.length;
+      for (const w of nowe) { const z = Object.keys(s.raportySkauta ?? {}).map((id) => s.zawodnicy[id]).find((x) => x && w.tekst.includes(`pot. ${Math.floor(x.potencjal)}`)); if (z) wRaporcie++; }
+      for (const id of Object.keys(s.raportySkauta ?? {})) if (!s.zawodnicy[id]?.klubId) delete s.zawodnicy[id];
+      s.raportySkauta = {}; s.odkryci = [];
+      if (opcje.bezEtatu) ustawSkauta(s, l);
+    }
+    return { n, wRaporcie };
+  };
+  const p5 = szansaOdkryciaZycia(5, 16), p1 = szansaOdkryciaZycia(1, 16);
+  const r5 = perly(5, { reset: true }), r1 = perly(1, { reset: true }), lim = perly(5, { reset: false }), bez = perly(5, { reset: true, bezEtatu: true });
+  const e5 = M * p5, sd5 = Math.sqrt(M * p5 * (1 - p5)), e1 = M * p1, sd1 = Math.sqrt(M * p1 * (1 - p1));
+  const naSezon = LV.map((l) => { ustawSkauta(s, l); return (DNI_SEZONU_SKAUTA / planMisji(s, RO).dni) * szansaOdkryciaZycia(l, 16); });
+  ok("O1 „odkrycie życia” zachodzi: lvl/5 × dni/300, 0 bez skauta, ≤ 1 na kraj na sezon",
+    szansaOdkryciaZycia(0, 16) === 0 && Math.abs(p5 - 5 * p1) < 1e-9 && Math.abs(r5.n - e5) <= 3 * sd5 + 1 && Math.abs(r1.n - e1) <= 3 * sd1 + 1 && r5.n > r1.n
+      && lim.n <= 1 && bez.n === 0 && r5.wRaporcie === r5.n && naSezon[4] >= 0.8 && naSezon[4] <= 1.3 && Math.abs(naSezon[0] / naSezon[4] - 0.2) < 0.05,
+    `${M} misji „Polska”: lvl 5 → ${r5.n} (oczek. ${f1(e5)}), lvl 1 → ${r1.n} (oczek. ${f1(e1)}); bez resetu sezonu ${lim.n} (limit 1); skaut odszedł w trakcie → ${bez.n}; `
+    + `w raporcie z podbitym potencjałem ${r5.wRaporcie}/${r5.n}; ciągła praca w Polsce — na sezon: ${naSezon.map((x) => x.toFixed(2).replace(".", ",")).join(" / ")} (lvl 1–5)`);
+  s.perelkiSkauta = {};
+}
 
 // P1 — liczba skautów w personelu (premieEtatow → b.skaut)
 {

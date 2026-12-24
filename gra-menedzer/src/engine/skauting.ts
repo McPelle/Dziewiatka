@@ -117,36 +117,26 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
   return z;
 }
 
-/** Jeśli misja dobiegła końca — generuje odkrycia (wołane co kolejkę). */
+/** Jeśli misja dobiegła końca — generuje odkrycia (wołane co kolejkę). Stara pojedyncza misja (`s.skauting`) jest
+ *  przenoszona przez `misje()` do listy, więc wszystko (raporty, „odkrycie życia”) dzieje się w `zakonczMisjeFiltr`. */
 export function zakonczMisjeJesliCzas(s: StanGry): void {
   zakonczMisjeFiltr(s);
-  if (!s.skauting || !misjaGotowa(s, s.skauting)) return;
-  const region = s.skauting.region as RegionSkaut;
-  const lvl = poziomSztabu(s, "skaut") || 1;
-  const regionalny = region === "Moje województwo";
-  const ile = 1 + Math.round(lvl * 0.8) + (regionalny ? 2 : region !== "Polska" ? 1 : 0); // lokalna sieć skautów = większy przerób
-  s.odkryci ??= [];
-  const nowi: string[] = [];
-  for (let i = 0; i < ile; i++) { const t = talent(s, region, lvl); s.odkryci.push(t.id); nowi.push(t.id); }
-  // „Odkrycie życia": lokalna sieć skautów czasem wypatrzy wyjątkowy talent z regionu (podbity potencjał).
-  if (regionalny && nowi.length && szansa(0.4)) {
-    const gem = nowi.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.potencjal - a.potencjal)[0];
-    if (gem) {
-      gem.potencjal = Math.min(99, gem.potencjal + losInt(4, 8));
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! Lokalny skaut wypatrzył wyjątkowy talent z regionu: ${imieINazwisko(gem)} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
-    }
-  }
-  s.skauting = undefined;
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: regionalny
-    ? `🔎 Lokalni skauci przejrzeli boiska województwa — ${ile} młodych talentów z regionu na liście. Zobacz Sztab → Talenty.`
-    : `🔎 Skaut wrócił z regionu „${region}” — odkryto ${ile} talentów. Zobacz Sztab → Talenty.` });
-  // sprzątanie watchlisty (trzymaj najlepsze 30 wg potencjału)
-  s.odkryci = s.odkryci.filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId); // podpisani (u nas lub gdzie indziej) schodzą z listy
-  if (s.odkryci.length > 30) {
-    s.odkryci.sort((a, b) => (s.zawodnicy[b]?.potencjal ?? 0) - (s.zawodnicy[a]?.potencjal ?? 0));
-    for (const id of s.odkryci.slice(30)) if (!s.zawodnicy[id]?.klubId && !Object.values(s.raportySkauta ?? {}).some((r) => r.zId === id)) delete s.zawodnicy[id];
-    s.odkryci = s.odkryci.slice(0, 30);
-  }
+}
+
+/** Bazowy czas misji w dniach — środek widełek regionu (+ mecze ligowe dla celu „kluby”), BEZ skrócenia za poziom skauta
+ *  i specjalizację. Z niego liczą się obejrzane mecze i szansa „odkrycia życia” (czas pracy w terenie). */
+function dniBazoweMisji(region: RegionSkaut, f?: FiltrSkauta): number {
+  const [a, b] = region === "Moje województwo" ? [5, 9] : region === "Polska" ? [12, 20] : region.startsWith("Europa") ? [16, 26] : [24, 38];
+  return (a + b) / 2 + (f?.cel === "kluby" ? (region === "Moje województwo" ? 4 : 7) : 0);
+}
+
+/** „Odkrycie życia” (MODEL GRY, 2.1.22): ~1 na sezon na kraj przy skaucie poziomu 5 pracującym w nim cały sezon,
+ *  proporcjonalnie mniej przy słabszym (× lvl/5), 0 bez skauta. Szansa na misję = lvl/5 × dni bazowe / DNI_SEZONU_SKAUTA;
+ *  lepszy skaut wraca szybciej (×(1,18 − 0,06·lvl)), więc w ciągłej pracy wychodzi ≈ 1,1 (lvl 5) … 0,18 (lvl 1) na sezon.
+ *  Limit: najwyżej jedno odkrycie życia na kraj talentu na sezon (`s.perelkiSkauta`). */
+export const DNI_SEZONU_SKAUTA = 300;
+export function szansaOdkryciaZycia(lvl: number, dniBazowe: number): number {
+  return lvl > 0 ? Math.min(1, (Math.min(5, lvl) / 5) * dniBazowe / DNI_SEZONU_SKAUTA) : 0;
 }
 
 /** Dojrzewanie obserwowanych talentów co sezon (starzeją się i rozwijają). */
@@ -421,6 +411,21 @@ function zakonczMisjeFiltr(s: StanGry): void {
     } else {
       if (f.cel === "wolni") znalezieni.push(...s.wolni.map((id) => s.zawodnicy[id]).filter((z) => z && pasuje(s, z, f) && !z.test).slice(0, Math.ceil(ile / 2)));
       while (znalezieni.length < ile) { const z = generujPasujacego(s, region, m, lvl); znalezieni.push(z); if (f.cel === "talenty") { s.odkryci ??= []; if (!s.odkryci.includes(z.id)) s.odkryci.push(z.id); } }
+    }
+    // „Odkrycie życia” (poprawka 2.1.22 — wcześniej martwy kod w zakonczMisjeJesliCzas): najlepszy z nowych talentów dostaje
+    // +4–8 potencjału (w widełkach filtra, maks. 99), raport już z podbitym potencjałem. Poziom: skaut sieci albo etat (0 = brak).
+    if (f.cel === "talenty" && znalezieni.length) {
+      const lvlP = sk ? lvl : poziomSztabu(s, "skaut");
+      if (szansa(szansaOdkryciaZycia(lvlP, dniBazoweMisji(region, f)))) {
+        const gem = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
+        const kraj = gem.kraj ?? "Polska", sufit = Math.min(99, (f.maxPot ?? 0) > 0 ? f.maxPot! : 99);
+        s.perelkiSkauta ??= {};
+        if (s.perelkiSkauta[kraj] !== s.sezon && gem.potencjal < sufit) {
+          s.perelkiSkauta[kraj] = s.sezon;
+          gem.potencjal = Math.min(sufit, Math.round(gem.potencjal) + losInt(4, 8));
+          s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! ${region === "Moje województwo" ? "Lokalny skaut wypatrzył wyjątkowy talent z regionu" : `Skaut wypatrzył wyjątkowy talent (${region})`}: ${imieINazwisko(gem)} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
+        }
+      }
     }
     s.raportySkauta ??= {};
     for (const z of znalezieni) { const r = dopasujDoFiltra(sporzadzRaport(s, z, lvl, bonus, Math.min(4, Math.max(1, Math.round((m.mecze ?? 1) / 2)))), f); dopiszDodatek(s, z, r, lvl, m.mecze ?? 1); s.raportySkauta[z.id] = r; } // więcej obejrzanych meczów = węższy przedział; dodatek: skautingZlecenia

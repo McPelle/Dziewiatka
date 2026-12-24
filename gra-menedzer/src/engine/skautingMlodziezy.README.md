@@ -32,6 +32,7 @@ pochodzą z istniejącego silnika (bez nowych liczb). Tester: `scripts/audyt-szk
 | sparingi | 1–2 raporty o zawodnikach rywala z `lvl = max(1, skaut)`, premia jak specjalizacja (+1) | `planDnia.ts` |
 | koszt misji | `max(500, baza × mnożnik szczebla × 1000)`, baza woj. 0,45 / Polska 1 / Europa 2,2 / dalej 4; mnożnik 40 / 14 / 4 / 1,2 (Ekstraklasa … niższe) | `kosztMisji` |
 | akademia | nabór „z ulicy” i nabór dyrektora akademii **nie zależą od skauta** (poziom akademii, składka, UKS-y, certyfikat); talent ze skautingu trafia do akademii tylko przez `sciagnijTalent` | `juniorzy.ts: naborUlicy`, `akademia/index.ts: mnoznikNaboru` |
+| „odkrycie życia” (2.1.22) | misja „talenty”: szansa `lvl/5 × dni bazowe / 300` (dni bazowe = środek widełek regionu), najlepszy z nowych +4–8 pot. (≤ 99, w widełkach filtra); maks. 1 na kraj talentu na sezon (`s.perelkiSkauta`); lvl = skaut sieci albo etat (0 = brak) | `zakonczMisjeFiltr`, `szansaOdkryciaZycia` |
 | kluby AI | `poziomSztabu` czyta tylko klub gracza; misje generują bezklubowych — kadry AI bez zmian | `sztab.ts`, `skauting.ts` |
 
 ## MODEL GRY — podsumowanie
@@ -80,9 +81,9 @@ kontrola statyczna A1. Kontrola S3 (talenty z misji podpisane przez kluby AI) �
 też raporty ze sparingów (zawodnicy klubów AI: 25 / 23 / 17, najwięcej w wariancie bez misji); poprawione w testerze:
 `flock …/ciezkie.lock timeout 5000 npx tsx scripts/audyt-szkolenia/skautingMlodziezy.ts --sezony 5 --poziomy 0,3,5`.
 
-## Propozycje poprawek (niezastosowane)
+## Propozycje poprawek (audyt 2.1.20; zastosowane oznaczone ✅)
 
-1. **„Odkrycie życia” nigdy nie zachodzi** — `skauting.ts:121–149`: `zakonczMisjeFiltr` (l. 122) przez `misje()` (l. 216)
+1. ✅ (zastosowane w 2.1.22 — zob. niżej) **„Odkrycie życia” nigdy nie zachodzi** — `skauting.ts:121–149`: `zakonczMisjeFiltr` (l. 122) przez `misje()` (l. 216)
    przenosi `s.skauting` do `s.misjeSkautow`, więc l. 123 zawsze kończy funkcję; cała stara ścieżka (perełka z województwa,
    +4–8 potencjału, 40%) jest martwa. Propozycja: w `zakonczMisjeFiltr` po l. 424:
    `if (f.cel === "talenty" && region === "Moje województwo" && znalezieni.length && szansa(0.4)) { const gem = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0]; gem.potencjal = Math.min(99, gem.potencjal + losInt(4, 8)); /* wiadomość jak l. 136 */ }`.
@@ -106,3 +107,13 @@ też raporty ze sparingów (zawodnicy klubów AI: 25 / 23 / 17, najwięcej w war
 7. (MODEL GRY, do decyzji) jakość bazowa talentu `nowyZawodnik(s, losInt(4, 6))` (`skauting.ts:100`) nie zależy od szczebla
    klubu — klub Ekstraklasy i klasy B dostają tych samych 15–19-latków; skaut nie wpływa też na nabór akademii
    (`juniorzy.ts:98`).
+
+## Poprawki 2.1.22 (zgoda koordynatora)
+
+1. **„Odkrycie życia” realnie zachodzi** (propozycja 1). Logika przeniesiona do `zakonczMisjeFiltr` (stara ścieżka
+   w `zakonczMisjeJesliCzas` usunięta — `misje()` zawsze przenosiła `s.skauting` do listy, więc była martwa). MODEL GRY:
+   ~1 na sezon na kraj przy skaucie poziomu 5, × lvl/5 przy słabszym, 0 bez skauta (etat odszedł w trakcie misji → 0).
+   Szansa na misję `min(1, lvl/5 × dni bazowe / 300)`; w ciągłej pracy w Polsce wychodzi na sezon 0,18 / 0,38 / 0,60 /
+   0,85 / 1,14 (lvl 1–5), bo lepszy skaut częściej wraca. Limit 1 na kraj talentu (Polak = „Polska”) na sezon. Losowanie
+   `szansa`/`losInt` z `losuj.ts` (jak cały moduł). Kluby AI nie prowadzą misji (bez zmian). Kontrola **O1** w testerze.
+
