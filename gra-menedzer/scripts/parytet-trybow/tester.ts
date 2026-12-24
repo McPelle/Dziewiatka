@@ -2013,7 +2013,7 @@ async function sekcjaP19Portrety() {
   ok(/from "\.\.\/Twarz"/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && !KZ.some((f) => /portret3d\(|renderujBezBlokady|poGpu\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika: ten sam komponent Twarz, bez własnej ścieżki portretów");
   // zapis nowej kariery po pokazaniu pulpitu (autozapis w wolnej chwili) — menedżer i zawodnik tak samo
   const app = czytaj("App.tsx");
-  ok(/<NowaGra[^\n]*onStart=\{\(s\) => \{ setStan\(s\); planujAutozapis\(\(\) => zapisz\(s\)\); wejdzDoGry\(s\)/.test(app) && /<KreatorZawodnika[^\n]*onStart=\{\(s\) => \{ planujAutozapis\(\(\) => zapisz\(s\)\); wejdzDoKZ\(s\)/.test(app),
+  ok(/<NowaGra[^\n]*onStart=\{\(s\) => \{ (?:przygotujNowaGre\(s\); )?setStan\(s\); planujAutozapis\(\(\) => zapisz\(s\)\); wejdzDoGry\(s\)/.test(app) && /<KreatorZawodnika[^\n]*onStart=\{\(s\) => \{ (?:przygotujNowaGre\(s\); )?planujAutozapis\(\(\) => zapisz\(s\)\); wejdzDoKZ\(s\)/.test(app), // S2 B5: przygotujNowaGre (kroki wczytania) przed zapisem
     "start kariery (menedżer i zawodnik): zapis w osobnym zadaniu po pokazaniu pulpitu");
 }
 
