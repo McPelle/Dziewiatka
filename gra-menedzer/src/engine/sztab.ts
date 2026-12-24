@@ -266,6 +266,17 @@ export function sztabNowySezon(s: StanGry): void {
       }
     }
   }
+  // 2.1.20 [sztab]: gracz nie prowadzi kadr sam — dyrektor sportowy obsadza wakaty etatów szczebla (odejścia w trakcie sezonu:
+  // podkupienie, konflikt, rezygnacja), a za niskie kwalifikacje wobec wymogów licencyjnych zastępuje (jak start klubu AI)
+  const mk = s.kluby[s.mojKlub];
+  if (mk && !s.karieraZawodnika && !s.kadrySam) {
+    mk.sztab ??= {}; const nowi: string[] = [];
+    const wym = new Map(wymogiLicencyjne(mk.poziom).map((w) => [w.rola, w.minPoziom]));
+    for (const rola of roleDlaPoziomu(mk.poziom)) if (!mk.sztab[rola]) {
+      const p = nowyPracownik(s, rola, mk.poziom, wym.has(rola) ? { poziom: wym.get(rola) } : {}); mk.sztab[rola] = p; nowi.push(`${NAZWA_ROLI[rola]}: ${imieINazwisko(p)}`);
+    }
+    if (nowi.length) wiad(s, `🗂 Dyrektor sportowy obsadził wakaty sztabu: ${nowi.join(", ")}. (Kadry możesz prowadzić sam: Sztab.)`);
+  }
   odswiezRynekSztabu(s); // kara licencyjna za braki w sztabie sprawdzana dopiero w trakcie sezonu (czas na zatrudnienie)
 }
 
