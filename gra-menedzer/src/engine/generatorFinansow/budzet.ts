@@ -121,12 +121,13 @@ export function odswiezBudzety(s: StanGry) { PAMIEC.delete(s); delete s.budzetyW
 /** Sesja 2 (zapis = gra bez przerwy): plan sezonu liczony jest raz, przy pierwszym użyciu, z wartości klubu z tej chwili
  *  (renoma, pojemność, akademia, płace, prawa TV, kluby w mieście) — te wejścia idą do zapisu (s.budzetyWe), żeby plan
  *  po wczytaniu był ten sam co w grze bez przerwy (wcześniej po wczytaniu liczył się od nowa z bieżących wartości). */
-type WejsciePlanu = [renoma: number, pojemnosc: number | null, akademia: number | null, place: number, tv: number, klubowMiasta: number];
+type WejsciePlanu = [renoma: number, pojemnosc: number | null, akademia: number | null, place: number, tv: number, klubowMiasta: number, kolejek?: number, wlasciciel?: WlasnoscKlubu];
 function wejsciePlanu(s: StanGry, k: Klub, klucz: string): WejsciePlanu {
   const pm = s.budzetyWe; const juz = pm?.k[klucz]; if (juz) return juz;
   const p = Math.max(1, k.poziom);
   const w: WejsciePlanu = [k.renoma, k.pojemnosc ?? null, k.akademia ?? null, placeWyplacane(s, k), prawaTV(s, k),
-    Object.values(s.kluby).filter((x) => x.miasto === k.miasto && !x.rezerwaDla && !x.pozaLiga && x.poziom <= p + 2).length || 1];
+    Object.values(s.kluby).filter((x) => x.miasto === k.miasto && !x.rezerwaDla && !x.pozaLiga && x.poziom <= p + 2).length || 1,
+    kolejekKlubu(s, k), wlascicielKlubu(k)]; // liczba kolejek (terminarz nowego sezonu powstaje w trakcie przełomu) i forma własności z chwili planu
   if (pm) pm.k[klucz] = w;
   return w;
 }
@@ -155,8 +156,8 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const juz = pm.plany.get(klucz); if (juz) return juz;
   const we = wejsciePlanu(s, k, klucz);
   k = { ...k, renoma: we[0], pojemnosc: we[1] ?? undefined, akademia: we[2] ?? undefined } as Klub; // wejścia z chwili pierwszego planu
-  const p = Math.max(1, k.poziom), kolejek = kolejekKlubu(s, k), dom = kolejek / 2;
-  const wl = wlascicielKlubu(k);
+  const p = Math.max(1, k.poziom), kolejek = we[6] ?? kolejekKlubu(s, k), dom = kolejek / 2;
+  const wl = we[7] ?? wlascicielKlubu(k);
   const gmina = gminaKlubu(k.miasto);
   const los = new Los("finanse", k.id, s.sezon);
 
