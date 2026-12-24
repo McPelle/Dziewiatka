@@ -163,7 +163,7 @@ export class Rezyser {
     } else { this.f = { ...d, poz: [...d.poz], cel: [...d.cel] }; this.vf = { poz: [0, 0, 0], cel: [0, 0, 0], fov: 0 }; }
     for (let i = 0; i < 3; i++) {
       [t.poz[i], this.v.poz[i]] = sprezyna(t.poz[i], this.v.poz[i], d.poz[i], om, dt);
-      [t.cel[i], this.v.cel[i]] = sprezyna(t.cel[i], this.v.cel[i], d.cel[i], om * 1.6, dt);
+      [t.cel[i], this.v.cel[i]] = sprezyna(t.cel[i], this.v.cel[i], d.cel[i], om * (d.rodzaj === "tv" && !this.mala ? C2 : 1.6), dt);
     }
     [t.fov, this.v.fov] = sprezyna(t.fov, this.v.fov, d.fov, om, dt);
     t.rodzaj = d.rodzaj;
@@ -172,7 +172,11 @@ export class Rezyser {
 }
 // kamera główna (dobrane pomiarem faz: piłka w kadrze z marginesem, jerk kadru nie większy niż przed zmianą): horyzont toru w pionie [s],
 // ω filtra wstępnego [1/s] — panorama wzdłuż linii / nachylenie i odległość / zoom, poszerzenie kadru w długim locie, wyprzedzenie c filtru
-const T_PION = 3, OM_F = 4, OM_FZ = 2.3, OM_FV = 2.5, LOT = 0.22, FF = 0.3;
+// C2 — ω drugiego stopnia celu względem pozycji: w kamerze głównej cel ma już filtr wstępny, więc drugi stopień nie musi być
+// szybszy (1,3 zamiast 1,6: mniej przyspieszenia i jerku przy przerzucie/dośrodkowaniu); zoom wolniej (OM_FV 1,8) — skok FOV przy
+// starcie lotu nie szarpie krawędziami kadru. Dolna granica (QP: min Σa² przy piłce w 90% kadru, kamera w spoczynku przed kopnięciem
+// i na końcu) dla dośrodkowania spod bliższej linii: σ a_z ≥ 6,4 m/s² — poziomu sprzed wyprzedzenia (piłka poza kadrem) nie da się osiągnąć.
+const T_PION = 3, OM_F = 4, OM_FZ = 2.3, OM_FV = 1.8, LOT = 0.22, FF = 0.3, C2 = 1.3;
 const gladko = (u: number) => { const x = u < 0 ? 0 : u > 1 ? 1 : u; return x * x * (3 - 2 * x); };
 const dyst = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
