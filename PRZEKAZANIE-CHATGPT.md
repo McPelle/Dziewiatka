@@ -1,6 +1,8 @@
 # Dziewiątka — przekazanie pracy ChatGPT
 
-Stan na: 24.12.2026, około 00:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
+Stan na: 24.12.2026, około 23:05 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
+
+**Teraz:** wydana jest 2.1.22. Kandydat 2.1.23: `68549b40` na `claude/latka-next` (4 długie kariery bez różnic, parytet zielony, trwa kontrola w przeglądarce i grafiki). Składana 2.1.24: `claude/latka-2124`. Na `claude/sesja3-hala`, `claude/sesja4-mecz` i `claude/sesja7-oprawa` czekają rzeczy na 2.1.25. `astra-praca`: bez zmian od `996cf531`, czekamy na Test 7.
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
