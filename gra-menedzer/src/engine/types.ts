@@ -151,6 +151,7 @@ export interface Zawodnik {
   testyHist?: { s: number; r: string; yoyo: number; sprint30: number; cmj: number; tluszcz: number; beep: string }[]; // P65 (2.1.20): wyniki testów okresu przygotowawczego (max 8, najnowszy na końcu)
   rozwoj?: number[]; // historia umiejętności (próbka co sezon) — do wykresu rozwoju
   macierzysty?: string; // klub właściciel, gdy zawodnik jest na wypożyczeniu (klubId)
+  wypZwolniony?: boolean; // sesja 6 (2.1.23): wypożyczenie zawarte przed końcem sezonu, w którym kończy 21 lat — poza limitem do końca tej umowy (VIII/124 § 26)
   wypozyczenieDo?: number; // sezon, po którym wraca do klubu macierzystego
   pensjaPelna?: number; // pełna pensja na czas wypożyczenia (do przywrócenia po powrocie)
   doplataMacierzystego?: number; // zł/kolejkę, które klub macierzysty dopłaca za wypożyczonego (gdy biedniejszy nie daje rady)
@@ -632,7 +633,7 @@ export interface StanGry {
   budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number, number?, WlasnoscKlubu?]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
   standardySezonu?: { sezon: number; sztab: Record<number, Record<RolaSztabu, number>>; rozwoj: Record<number, { akademia: number; baza: number }> }; // rownowaga: standardy szczebla sezonu (średni sztab, akademia i baza klubów AI) z chwili pierwszego użycia w sezonie (zapis = gra bez przerwy)
   weteraniKolejki?: { klucz: string; m: Record<string, 0 | 1> }; // rownowaga/rozwoj: czy klub ma weterana (mentoring młodych) — z chwili pierwszego użycia w kolejce
-  kadryPPWe?: { sezon: number; k: Record<string, 0 | [string, "BR" | "OBR" | "POM" | "NAP", number, number][]> }; // generatorPucharow/kadry: kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (id, poz, nr, q); 0 = bez własnej kadry (zapis = gra bez przerwy)
+  kadryPPWe?: { sezon: number; k: Record<string, 0 | ([string, "BR" | "OBR" | "POM" | "NAP", number, number] | [string, "BR" | "OBR" | "POM" | "NAP", number, number, string, string, number, 0 | 1])[]> }; // 2.1.23: + imię, nazwisko, DNA, realny (kadra niezależna od tego, kto później odszedł ze świata) // generatorPucharow/kadry: kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (id, poz, nr, q); 0 = bez własnej kadry (zapis = gra bez przerwy)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz

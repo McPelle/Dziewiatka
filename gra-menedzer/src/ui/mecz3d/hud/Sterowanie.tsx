@@ -94,7 +94,7 @@ export function Galka({ onZmiana }: { onZmiana: (x: number, y: number, sprint: b
   );
 }
 
-function Przycisk({ d, x, y, D, glowny, akcent, przygas, onAkcja }: { d: DefPrzycisku; x: number; y: number; D: number; glowny: boolean; akcent: string; przygas: boolean; onAkcja: (a: Akcja, sila: number) => void }) {
+function Przycisk({ d, x, y, D, glowny, akcent, przygas, onAkcja, nieaktywny }: { d: DefPrzycisku; x: number; y: number; D: number; glowny: boolean; akcent: string; przygas: boolean; onAkcja: (a: Akcja, sila: number) => void; /** bez działania w tej chwili — przygaszony, nie reaguje */ nieaktywny?: boolean }) {
   const [sila, setSila] = useState(0); const [wcis, setWcis] = useState(false); const t0 = useRef(0); const raf = useRef(0);
   const skala = useRef(new Animated.Value(1)).current;
   const nd = Platform.OS !== "web";
@@ -111,8 +111,8 @@ function Przycisk({ d, x, y, D, glowny, akcent, przygas, onAkcja }: { d: DefPrzy
   const r = D / 2, obw = 2 * Math.PI * (r - 2);
   const fs = Math.max(5.2, Math.min(glowny ? 8.5 : 7.5, (D - 8) / (d.podpis.length * 0.76))); // szerokość pogrubionych wersalików ≈ 0,76 em
   return (
-    <Animated.View testID={`przycisk-${d.akcja}`} onStartShouldSetResponder={() => true} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}
-      style={{ position: "absolute", left: x - r, top: y - r, width: D, height: D, opacity: przygas && !wcis ? 0.25 : 1, transform: [{ scale: skala }] }}>
+    <Animated.View testID={`przycisk-${d.akcja}`} accessibilityState={{ disabled: !!nieaktywny }} onStartShouldSetResponder={() => !nieaktywny} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}
+      style={{ position: "absolute", left: x - r, top: y - r, width: D, height: D, opacity: nieaktywny ? 0.3 : przygas && !wcis ? 0.25 : 1, transform: [{ scale: skala }] }}>
       <Svg width={D} height={D} style={{ position: "absolute", left: 0, top: 0 }}>
         {wcis ? <Circle cx={r} cy={r} r={r - 1} fill="none" stroke={akcent} strokeWidth={4} opacity={0.45} /> : null}
         <Circle cx={r} cy={r} r={r - 2} fill={`rgba(10,14,22,${D >= 50 ? (glowny ? 0.62 : 0.58) : 0.45})`} stroke={`rgba(255,255,255,${D >= 50 ? 0.55 : 0.4})`} strokeWidth={1.1} />
@@ -129,7 +129,7 @@ function Przycisk({ d, x, y, D, glowny, akcent, przygas, onAkcja }: { d: DefPrzy
 
 /** Przyciski kontekstowe: romb (2×2) w prawym dolnym rogu + 2 akcje dodatkowe; płynne przejście atak / obrona.
  *  `zaslona` — punkty ekranu (układ poziomy) piłki i zawodnika z piłką: przycisk nad nimi przygasa do 0,25. */
-export function PrzyciskiMeczu({ tryb, onAkcja, zaslona = [] }: { tryb: "atak" | "obrona"; onAkcja: (a: Akcja, sila: number) => void; zaslona?: [number, number][] }) {
+export function PrzyciskiMeczu({ tryb, onAkcja, zaslona = [], nieaktywne }: { tryb: "atak" | "obrona"; onAkcja: (a: Akcja, sila: number) => void; zaslona?: [number, number][]; /** akcje bez działania w tej chwili */ nieaktywne?: ReadonlySet<Akcja> }) {
   const uk = useUkladPoziomy();
   const zanik = useRef(new Animated.Value(1)).current; const [widoczny, setWidoczny] = useState(tryb);
   useEffect(() => {
@@ -147,7 +147,7 @@ export function PrzyciskiMeczu({ tryb, onAkcja, zaslona = [] }: { tryb: "atak" |
     <Animated.View pointerEvents="box-none" testID={`przyciski-${widoczny}`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, opacity: zanik }}>
       {ZESTAWY[widoczny].map((d, i) => {
         const [x, y, dd] = poz[i]; const przygas = zaslona.some(([px, py]) => Math.hypot(px - x, py - y) < dd / 2 + 10);
-        return <Przycisk key={d.akcja} d={d} x={x} y={y} D={dd} glowny={i === 0} akcent={AKCENT[widoczny]} przygas={przygas} onAkcja={onAkcja} />;
+        return <Przycisk key={d.akcja} d={d} x={x} y={y} D={dd} glowny={i === 0} akcent={AKCENT[widoczny]} przygas={przygas} onAkcja={onAkcja} nieaktywny={!!nieaktywne?.has(d.akcja)} />;
       })}
     </Animated.View>
   );

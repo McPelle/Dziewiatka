@@ -128,13 +128,30 @@ export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.Buf
 // ——— przekrój getra płaszczyzną y = const ———
 interface PunktPrzekroju { x: number; z: number; nz: number; w: Wagi }
 type Odcinek = [PunktPrzekroju, PunktPrzekroju];
+// 2.1.24 (sesja 2, płynność „Klub”): zakres y każdego trójkąta liczony raz na geometrię — trójkąt, który nie sięga poziomu y, nie
+// daje odcinka (krawędź przecina y tylko, gdy min < y ≤ max), więc pomijamy go bez liczenia; kolejność i wartości odcinków te same
+// (bit w bit). Do tego pamięć przekrojów dla DOKŁADNEJ wartości y (ta sama siatka getra u wielu postaci — SkeletonUtils dzieli geometrie).
+const zakresyTrojkatow = new WeakMap<THREE.BufferGeometry, { mn: Float64Array; mx: Float64Array; wersja: number }>();
+const przekroje = new WeakMap<THREE.BufferGeometry, { wersja: number; m: Map<number, Odcinek[]> }>();
+function wersjaSiatki(geo: THREE.BufferGeometry): number { const P = geo.getAttribute("position") as THREE.BufferAttribute; return (P.version ?? 0) * 1e6 + (geo.index?.version ?? 0) * 1e3 + P.count; }
 function przekroj(geo: THREE.BufferGeometry, y: number): Odcinek[] {
+  const wer = wersjaSiatki(geo); let pm = przekroje.get(geo); if (!pm || pm.wersja !== wer) { pm = { wersja: wer, m: new Map() }; przekroje.set(geo, pm); }
+  const gotowy = pm.m.get(y); if (gotowy) return gotowy;
+  const wynik = przekrojLicz(geo, y, wer); if (pm.m.size > 400) pm.m.clear(); pm.m.set(y, wynik); return wynik;
+}
+function przekrojLicz(geo: THREE.BufferGeometry, y: number, wer: number): Odcinek[] {
   const P = geo.getAttribute("position"), Nn = geo.getAttribute("normal"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
   const ind = geo.index ? (geo.index.array as ArrayLike<number>) : null, nT = (ind ? ind.length : P.count) / 3, out: Odcinek[] = [];
+  let zk = zakresyTrojkatow.get(geo);
+  if (!zk || zk.wersja !== wer) { const mn = new Float64Array(nT), mx = new Float64Array(nT);
+    for (let f = 0; f < nT; f++) { const a = P.getY(ind ? ind[f * 3] : f * 3), b = P.getY(ind ? ind[f * 3 + 1] : f * 3 + 1), c = P.getY(ind ? ind[f * 3 + 2] : f * 3 + 2); mn[f] = Math.min(a, b, c); mx[f] = Math.max(a, b, c); }
+    zk = { mn, mx, wersja: wer }; zakresyTrojkatow.set(geo, zk); }
+  const { mn, mx } = zk;
   const pkt = (i: number, j: number): PunktPrzekroju => { const yi = P.getY(i), yj = P.getY(j), t = (y - yi) / (yj - yi);
     const w: Wagi = new Map(); for (const [k, s] of [[i, 1 - t], [j, t]] as const) for (const [b, x] of wagiWierzcholka(SI, SW, k)) w.set(b, (w.get(b) ?? 0) + x * s);
     return { x: P.getX(i) + (P.getX(j) - P.getX(i)) * t, z: P.getZ(i) + (P.getZ(j) - P.getZ(i)) * t, nz: Nn.getZ(i) + (Nn.getZ(j) - Nn.getZ(i)) * t, w }; };
   for (let f = 0; f < nT; f++) {
+    if (!(mn[f] < y && mx[f] >= y)) continue; // żadna krawędź nie przecina y (bez zmiany wyniku)
     const v = [0, 1, 2].map((k) => (ind ? ind[f * 3 + k] : f * 3 + k)); const pts: PunktPrzekroju[] = [];
     for (let k = 0; k < 3; k++) { const i = v[k], j = v[(k + 1) % 3], yi = P.getY(i), yj = P.getY(j); if ((yi < y) !== (yj < y)) pts.push(pkt(i, j)); }
     if (pts.length === 2) out.push([pts[0], pts[1]]);

@@ -7,7 +7,7 @@ import * as THREE from "three";
 export interface GlowaOddechu { p: THREE.Vector3; kier: THREE.Vector3; /** 0 — stoi, 1 — sprint */ wysilek: number }
 export interface ParaZUst { obiekt: THREE.Points; klatka: (czas: number, glowy: GlowaOddechu[]) => void; ustawGestosc: (x: number) => void }
 
-const NA_GLOWE = 2, MAKS_GLOW = 30, ZYCIE = 1.3;
+const NA_GLOWE = 2, MAKS_GLOW = 30, ZYCIE = 1.0; // 2.1.24 (koordynator, scena 26.12): obłoczek zanika w ~1 s
 
 /** Siła widoczności pary 0..1 z temperatury [°C] i wilgotności 0..1 (0 — para niewidoczna). */
 export function silaPary(temp: number, wilg = 0.75): number {
@@ -28,14 +28,14 @@ export function zbudujPareZUst(scena: THREE.Scene, o: { temp: number; wilg?: num
     vertexShader: /* glsl */ `attribute float aWiek; uniform float uZycie, uSkala; varying float vA;
 #include <fog_pars_vertex>
 void main() { float t = clamp(aWiek / uZycie, 0.0, 1.0); vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-  // obłoczek rośnie (0,1 → 0,6 m) i blednie; na początku gęsty
-  float r = mix(0.1, 0.6, sqrt(t)); vA = aWiek < uZycie ? (1.0 - t) * smoothstep(0.0, 0.08, t) : 0.0;
+  // obłoczek rośnie (0,04 → 0,2 m — ok. 1/3 dawnego, uwaga koordynatora 26.12) i blednie; na początku gęsty
+  float r = mix(0.04, 0.2, sqrt(t)); vA = aWiek < uZycie ? (1.0 - t) * smoothstep(0.0, 0.08, t) : 0.0;
   gl_PointSize = r * uSkala / max(0.5, -mvPosition.z); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
     fragmentShader: /* glsl */ `uniform float uSila; varying float vA;
 #include <fog_pars_fragment>
-void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.2, 1.0, d)) * vA * 0.5 * uSila; if (a < 0.004) discard;
+void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.2, 1.0, d)) * vA * 0.42 * uSila; if (a < 0.004) discard;
   gl_FragColor = vec4(vec3(0.9, 0.93, 0.97), a);
 #include <fog_fragment>
 }`,
@@ -58,6 +58,7 @@ void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoo
         const gl = glowy[i], okres = 2.6 - 1.2 * Math.max(0, Math.min(1, gl.wysilek)); // oddech: stoi ~2,6 s, sprint ~1,4 s
         const cykl = Math.floor(czas / okres + faza(i));
         if (cykl === okresy[i]) continue; okresy[i] = cykl;
+        if ((cykl + i) % 2) continue; // rzadziej: widoczny co drugi wydech (2.1.24, koordynator — para była za gęsta)
         const k = i * NA_GLOWE + (cykl & 1); // dwa obłoczki na głowę na zmianę
         wiek[k] = 0; poz.set([gl.p.x, gl.p.y, gl.p.z], k * 3);
         const s = 0.55 + 0.5 * gl.wysilek; pred.set([gl.kier.x * s, gl.kier.y * s - 0.05, gl.kier.z * s], k * 3);

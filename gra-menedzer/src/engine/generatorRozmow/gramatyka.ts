@@ -2,6 +2,10 @@
 //
 // Składnia szablonu:
 //   [a|b|c]        — wybór jednej z alternatyw (zagnieżdżalne; pusta alternatywa = element opcjonalny: [|, szczerze mówiąc])
+//   [@a|b|c]       — wariant osoby (sesja 7, 2.1.24): to samo zdanie innymi słowami, wybór STAŁY z DNA mówiącego (idiolekt —
+//                    ta sama osoba zawsze tak samo, różne osoby zwykle różnie); bez losowania i bez pamięci fraz (generator
+//                    zużywa tyle samo losów co bez wariantów), w stanie gry nic nowego. Bez DNA albo przy wyłączonych wariantach —
+//                    pierwszy wariant, czyli dawny tekst.
 //   #symbol#       — rozwinięcie symbolu nieterminalnego z gramatyki (rekurencja: zdania podrzędne, wtrącenia, modyfikatory)
 //   {slot}         — wartość z kontekstu (fakty z gry, odmienione nazwy). Brak/niepewna odmiana → ta alternatywa odpada
 //   <m:on|ona>     — zgodność z płcią MÓWIĄCEGO („byłem|byłam”)
@@ -48,6 +52,19 @@ export interface OpcjeGen {
 }
 /** Upodobanie osoby do wariantu: stałe z DNA, 0,35–1,65 (każdy ma „swoje” zwroty, różni ludzie — różne). */
 const upodobanie = (dna: number, k: string) => { let h = (dna ^ 0x9e3779b9) >>> 0; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15; return 0.35 + 1.3 * (h / 4294967296); };
+
+/** Sesja 7 (2.1.24): przełącznik wariantów osoby „[@a|b|c]” — false = zawsze pierwszy wariant (dawny tekst; testy porównawcze). */
+let wariantyOsob = true;
+export function ustawWariantyOsob(w: boolean): boolean { const p = wariantyOsob; wariantyOsob = w; return p; }
+/** Kolejność prób wariantów osoby: najbardziej „lubiany” przez DNA najpierw (klucz = pierwszy wariant, więc to samo zdanie
+ *  w różnych szablonach osoba mówi tak samo); bez DNA — kolejność zapisu. Czyste: bez losowania. */
+export function kolejnoscWariantow(dna: number | undefined, alt: readonly string[]): number[] {
+  const ix = alt.map((_, i) => i);
+  if (dna == null || !wariantyOsob || alt.length < 2) return ix;
+  const k = "@" + hasz(alt[0]);
+  const u = ix.map((i) => upodobanie(dna >>> 0, k + ":" + i));
+  return ix.sort((a, b) => u[b] - u[a] || a - b);
+}
 
 export class Generator {
   r: Los; gram: Gramatyka; sloty: Record<string, WartoscSlotu>; pm: "M" | "K"; pa: "M" | "K"; pamiec: PamiecFraz; osoba?: number;
@@ -122,7 +139,8 @@ export class Generator {
       const c = t[i];
       if (stop.includes(c)) return { tekst: out, i };
       if (c === "[") {
-        const alt: string[] = []; let j = i + 1, start = j, glb = 0;
+        const idio = t[i + 1] === "@"; // [@a|b|c] — wariant osoby z DNA (bez losowania)
+        const alt: string[] = []; let j = i + (idio ? 2 : 1), start = j, glb = 0;
         for (; j < t.length; j++) {
           const d = t[j];
           if (d === "[" || d === "<") glb++;
@@ -130,7 +148,9 @@ export class Generator {
           else if (d === "|" && glb === 0) { alt.push(t.slice(start, j)); start = j + 1; }
         }
         alt.push(t.slice(start, j));
-        const w = this.wybierzIRozwin(alt, "[" + hasz(t.slice(i, j)));
+        let w: string | null = null;
+        if (idio) { for (const k of kolejnoscWariantow(this.osoba, alt)) { w = this.rozwin(alt[k]); if (w != null) break; } }
+        else w = this.wybierzIRozwin(alt, "[" + hasz(t.slice(i, j)));
         if (w == null) return null;
         out += w; i = j + 1; continue;
       }
@@ -180,8 +200,8 @@ export function popraw(t: string): string {
   s = s.replace(/^(\(?[„"]?)([a-ząćęłńóśźż])/, (_, a, b) => a + b.toUpperCase());
   // …ale nie po liczebniku porządkowym („po 9. kolejce”, „1. kwartał”, „6. miejsce”)
   s = s.replace(/((?<!\d)[.!?]\s+[„"(]?|(?<=\d)[!?]\s+[„"(]?)([a-ząćęłńóśźż])/g, (_, a, b) => a + b.toUpperCase());
-  // powtórzone słowo obok siebie (np. „no no” zostaje, ale „że że” nie)
-  s = s.replace(/(?<!\p{L})(że|i|a|to|w|z|na|się|nie|pan|pani)\s+\1(?!\p{L})/giu, "$1");
+  // powtórzone słowo obok siebie (np. „no no” zostaje, ale „że że” nie; „Jeszcze jeszcze w poprzednim sezonie” — z {kiedy})
+  s = s.replace(/(?<!\p{L})(że|i|a|to|w|z|na|się|nie|pan|pani|jeszcze)\s+\1(?!\p{L})/giu, "$1");
   return s;
 }
 

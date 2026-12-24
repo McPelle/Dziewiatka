@@ -7,7 +7,8 @@
 //      belka strzału po celnym strzale (liczba strzałów i celnych zawodnika w meczu). Czy dana realizacja je ma — rozstrzyga
 //      katalog plansz (kompletPlansz w WarstwaPlanszTV: „brak” → pominięte, np. nagranie telefonem).
 // Realia (które grafiki, kiedy): engine/realizmMeczu/oprawaTV/profil.ts i oprawaRozgrywek (źródła tam). Rożnych i autów TV
-// nie podpisuje — most ich nie pokazuje. Ten sam napis nie wraca częściej niż co 20 s (spalony przy powtórzonych sygnałach).
+// nie podpisuje — most ich sam nie pokazuje; AUT / RZUT ROŻNY / RZUT WOLNY (± m) / RZUT OD BRAMKI daje scena MeczGrany3D
+// (sesja 4, decyzja gracza: PLAN_MECZ3D pkt 10) przez pokazPlansze("napisSytuacji") — styl, miejsce i kolejka z WarstwaPlanszTV. Ten sam napis nie wraca częściej niż co 20 s (spalony przy powtórzonych sygnałach).
 //
 // Podpięcie w scenie (jedna linia nad Canvasem, sesja 4):  <MostOprawy3D s={s} m={m} o={opr} wynik={wynik} powt={powt} />
 // a w HUD:  {!mostOprawyAktywny() && <Tabelka … />}. Z HUD-em gry (joystick, przyciski, minimapa w dolnych rogach i na dole)
@@ -25,6 +26,9 @@ import { BelkaHalowaTV, type TablicaHalowa } from "./hala/BelkaHalowaTV";
 import { NapisSytuacjiTV, type StylPlansz } from "./plansze/WarstwaPlanszTV";
 import type { ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV";
 import type { Klub } from "../../engine/types";
+import { useSpikerZawodow, type OpcjeSpikeraZawodow } from "../spiker/spikerZawodow";
+import { NapisySpikera } from "../spiker";
+const BEZ_SPIKERA: OpcjeSpikeraZawodow = { wlaczony: false, widzowie: 0, tempo: () => 1 };
 
 let zamontowane = 0, zHudem = 0;
 /** Czy most oprawy TV jest na ekranie — wtedy HUD sceny 3D nie rysuje własnej tabelki wyniku (bez dublowania). */
@@ -50,7 +54,9 @@ export function grafikiZeZdarzenia3D(st: { strzaly: Map<string, { s: number; c: 
 }
 
 /** Belka wyniku w stylu rozgrywek + grafiki ze zdarzeń sceny 3D. `wynik` — wynik widoczny w scenie (odsłonięty po golu). */
-export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; wynik?: [number, number]; powt?: boolean; /** sterowanie zawodnikiem na ekranie (domyślnie tak) */ hudGry?: boolean }) {
+export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true, spiker }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; wynik?: [number, number]; powt?: boolean; /** sterowanie zawodnikiem na ekranie (domyślnie tak) */ hudGry?: boolean;
+  /** 2.1.24: spiker zawodów S1–S8 nad nową sceną (ten sam moduł co Mecz3D: ui/spiker/spikerZawodow); brak → bez spikera */ spiker?: OpcjeSpikeraZawodow }) {
+  useSpikerZawodow(s, m, spiker ?? BEZ_SPIKERA);
   const stan = useRef({ strzaly: new Map<string, { s: number; c: number }>(), ostatni: new Map<string, number>() });
   const powtRef = useRef(!!powt); powtRef.current = !!powt;
   const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
@@ -67,6 +73,7 @@ export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanG
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>
       {!powt && !cisza && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
+      {spiker?.wlaczony && !cisza ? <NapisySpikera wlaczony={!powt} /> : null}
     </View>);
 }
 

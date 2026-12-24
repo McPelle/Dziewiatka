@@ -16,8 +16,9 @@ import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
 import {
   bilansWymiany, chetniNaZawodnika, klubyDoWypozyczenia, licznikWypozyczen, limitFIFA, naListeTransferowa, prawoGracza, przyjmijKontre,
   rozwiazZaPorozumieniem, skorzystajZPierwokupu, stanKadryPrzepisy, stanOkna, stanRynkuTr, warunkiRozwiazania, wykonajOdkup,
-  zaproponujSprzedaz, zaproponujWymiane, zaproponujWypozyczenie, zaproponujWypozyczenieDoSiebie, zwolnionyZLimitu, kalendarzOkien, dataTxt,
+  zaproponujSprzedaz, zaproponujWymiane, zaproponujWypozyczenie, zaproponujWypozyczenieDoSiebie, kalendarzOkien, dataTxt,
 } from "../../src/engine/rynekTransferowy";
+import { LIMIT_FIFA_JEDEN_KLUB, LIMIT_KRAJOWY, LIMIT_KRAJOWY_PARA, wypozyczenieMiedzynarodowe, zwolnionyZLimitu117 } from "../../src/engine/rynekTransferowy/przepisy";
 import type { StanGry, Zawodnik } from "../../src/engine/types";
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
@@ -51,13 +52,16 @@ function niezmienniki(s: StanGry, start: Set<string>, kontekst: string): string[
   const lim = limitFIFA(s.sezon);
   const doK = new Map<string, number>(), odK = new Map<string, number>(), para = new Map<string, number>();
   for (const z of Object.values(s.zawodnicy)) {
-    if (!z.macierzysty || !z.klubId || start.has(z.id) || zwolnionyZLimitu(s, z, z.macierzysty)) continue;
-    const am = z.kontraktTyp === "amator" ? "A" : "P";
+    // Poprawka S6 (obszar transferów): limity jak w grze (łatka 1.17, rynekTransferowy/przepisy.ts) — krajowo PZPN VIII/124 § 26:
+    // 8 / 8 (zwolnieni do 21 lat), międzynarodowo FIFA RSTP art. 10: limitFIFA (zwolnieni do 21 lat I wychowankowie); amatorzy 8
+    const mn = wypozyczenieMiedzynarodowe(s, z.macierzysty ?? "", z.klubId ?? "");
+    if (!z.macierzysty || !z.klubId || start.has(z.id) || zwolnionyZLimitu117(s, z, z.macierzysty, mn)) continue;
+    const am = z.kontraktTyp === "amator" ? "A" : mn ? "F" : "P";
     doK.set(z.klubId + am, (doK.get(z.klubId + am) ?? 0) + 1); odK.set(z.macierzysty + am, (odK.get(z.macierzysty + am) ?? 0) + 1);
     const kl = `${z.macierzysty}>${z.klubId}${am}`; para.set(kl, (para.get(kl) ?? 0) + 1);
   }
-  for (const [k, n] of [...doK, ...odK]) if (n > (k.endsWith("A") ? 8 : lim)) b.push(`${kontekst}: limit wypożyczeń przekroczony (${s.kluby[k.slice(0, -1)]?.nazwa}: ${n})`);
-  for (const [k, n] of para) if (n > (k.endsWith("A") ? 4 : 3)) b.push(`${kontekst}: limit wypożyczeń z jednym klubem przekroczony (${k}: ${n})`);
+  for (const [k, n] of [...doK, ...odK]) if (n > (k.endsWith("F") ? lim : LIMIT_KRAJOWY)) b.push(`${kontekst}: limit wypożyczeń przekroczony (${s.kluby[k.slice(0, -1)]?.nazwa}: ${n})`);
+  for (const [k, n] of para) if (n > (k.endsWith("F") ? LIMIT_FIFA_JEDEN_KLUB : LIMIT_KRAJOWY_PARA)) b.push(`${kontekst}: limit wypożyczeń z jednym klubem przekroczony (${k}: ${n})`);
   return b;
 }
 

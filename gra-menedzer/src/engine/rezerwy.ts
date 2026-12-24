@@ -25,7 +25,7 @@ const numerZespolu = (n: string) => { const m = n.match(RE); return !m ? 1 : m[1
 // wyrażeniami regularnymi przy każdym wywołaniu, także dla każdego kandydata do powołania).
 const _indeks = new WeakMap<object, { klucz: string; mapa: Map<string, string[]> }>();
 function indeksZespolow(s: StanGry): Map<string, string[]> {
-  const klucz = `${s.sezon}|${s.kolejka}|${s.koniecSezonu ? 1 : 0}`;
+  const klucz = `${s.sezon}|${s.kolejka}|${s.koniecSezonu ? 1 : 0}|${s.licznikDni ?? 0}|${Object.keys(s.kluby).length}`; // 2.1.24: + dzień gry i liczba klubów (nowe kluby, zmiany nazw w trakcie kolejki — po wczytaniu indeks byłby świeży)
   const c = _indeks.get(s.kluby);
   if (c && c.klucz === klucz) return c.mapa;
   const mapa = new Map<string, string[]>();

@@ -12,6 +12,7 @@
  *  6. martwy kod: nieużywane eksporty, pliki nieosiągalne ze startu, nieużywane zasoby,
  *  7. zbyt duże pliki i zasoby,
  *  8. „bez-zrodel”: żadnych źródeł danych widocznych dla gracza (URL-e, serwisy, „źródło”, przypisy art./§) — scripts/bez-zrodel/.
+ * 10. „nic-nie-ginie”: nowa scena meczu woła wszystko, co stara (albo jawny brak z wersją) — scripts/mecz3d/nicNieGinie.ts.
  *  9. „herb-tlo”: herby i emblematy bez tła — żadnego kafelka za <Herb>/<LogoLigi>/…, PNG z przezroczystym tłem — scripts/herby-audyt-tla/.
  * Kod wyjścia: 0 = brak błędów (ostrzeżenia dozwolone), 1 = są błędy.
  */
@@ -23,6 +24,7 @@ import { katalogRoboczy, testStartuApp, testStartuModulow, WynikStartu } from ".
 import { sprawdzHerbyNazw } from "../herby-transferow/regula";
 import { SAMOTEST_MIN, sprawdzBezZrodel } from "../bez-zrodel/tester";
 import { SAMOTEST_TLA_MIN, samotestTla, sprawdzTlaHerbow } from "../herby-audyt-tla/regula";
+import { sprawdzNicNieGinie } from "../mecz3d/nicNieGinie";
 
 const arg = process.argv.slice(2);
 const opcja = (n: string) => arg.includes(n);
@@ -378,6 +380,14 @@ async function main() {
     if (!bz.trafienia.length && bz.samotest >= SAMOTEST_MIN) dodaj("INFO", "bez-zrodel", "brak źródeł widocznych dla gracza (samotest " + bz.samotest + "/" + SAMOTEST_MIN + ")");
   }
 
+  // „nic nie ginie” (zasada gracza): nowa scena meczu MeczGrany3D woła każdą funkcję starej Mecz3D albo brak jest na jawnej liście
+  // z wersją i właścicielem; brak po terminie, brak bez wersji albo działająca pozycja z listy braków → BŁĄD (scripts/mecz3d/nicNieGinie.ts)
+  {
+    const nn = sprawdzNicNieGinie();
+    for (const x of nn.bledy) dodaj("BŁĄD", "nic-nie-ginie", x);
+    if (!nn.bledy.length) dodaj("INFO", "nic-nie-ginie", `scena meczu: ${nn.obecne.length} funkcji starej sceny obecnych, ${nn.braki.length} znanych braków z wersją`, nn.braki);
+  }
+
   // herby i emblematy BEZ TŁA (decyzja gracza): kafelek/plakietka za <Herb>/<LogoLigi>/… w UI albo PNG z tłem → BŁĄD
   // (scripts/herby-audyt-tla/regula.ts; pełny audyt z arkuszami: scripts/herby-audyt-tla/audyt.py)
   {
@@ -409,7 +419,7 @@ async function main() {
 
   // ───── raport ─────
   const kolejnosc: Poziom[] = ["BŁĄD", "UWAGA", "INFO"];
-  const kat = ["start", "cykl-start", "cykl", "warstwy", "brak", "duplikat", "konflikt", "herb-nazwy", "herb-tlo", "bez-zrodel", "równoległe", "rozmiar", "martwy"];
+  const kat = ["start", "cykl-start", "cykl", "warstwy", "brak", "duplikat", "konflikt", "herb-nazwy", "herb-tlo", "bez-zrodel", "nic-nie-ginie", "równoległe", "rozmiar", "martwy"];
   wpisy.sort((a, b) => kolejnosc.indexOf(a.poziom) - kolejnosc.indexOf(b.poziom) || kat.indexOf(a.kategoria) - kat.indexOf(b.kategoria));
   const ile = (p: Poziom) => wpisy.filter(w => w.poziom === p).length;
   const linie: string[] = [];

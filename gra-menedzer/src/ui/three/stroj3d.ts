@@ -20,7 +20,7 @@ import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 // obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
-import { obrazy3dMozliwe, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
+import { nowyTakt, obrazy3dMozliwe, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
 import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
@@ -58,9 +58,9 @@ function ladujCzesci(): Promise<Model | null> {
   czesci ??= new Promise((done) => {
     try {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      new GLTFLoader().parse(buf.buffer, "", (g) => {
+      new GLTFLoader().parse(buf.buffer, "", (g) => { void (async () => { try { // 2.1.23: kroki w osobnych zadaniach — ekran (Album kart) nie stoi na czas przygotowania modelu
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
-        dopasujKrojStroju(g.scene); przygotujKoszulke(g.scene); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
+        await nowyTakt(); dopasujKrojStroju(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;
@@ -69,7 +69,7 @@ function ladujCzesci(): Promise<Model | null> {
           lista.push({ nazwa: m.userData.rodzajKorkow ? "Korki" : mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone(), skora: m.isSkinnedMesh ? { szkielet: m.skeleton, bind: m.bindMatrix.clone() } : undefined });
         });
         done({ czesci: lista, korzen: g.scene, kosci });
-      }, () => done(null));
+      } catch { done(null); } })(); }, () => done(null));
     } catch { done(null); }
   });
   return czesci;
@@ -292,8 +292,11 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
     const kier = new THREE.Vector3(sx * 0.8, 0.25, 0.75).normalize();
     s.kamera.position.copy(cel).addScaledVector(kier, 1.3); s.kamera.lookAt(cel); s.kamera.updateProjectionMatrix();
   } else { s.kamera.position.set(Math.sin(kat) * odl, yC + dyK, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix(); }
-  s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
   s.grupa.updateMatrixWorld(true);
+  // 2.1.23: wgranie tekstur, kompilacja shaderów i rysowanie w osobnych zadaniach (razem 0,5 s jednym ciągiem przy pierwszym komplecie)
+  await nowyTakt(); s.renderer.initTexture(s.tex); await nowyTakt(); s.renderer.initTexture(s.texR); await nowyTakt();
+  await Promise.race([s.renderer.compileAsync(s.scena, s.kamera).catch(() => undefined), new Promise((ok) => setTimeout(ok, 3000))]); await nowyTakt();
+  s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
   s.renderer.render(s.scena, s.kamera);
   przywroc();
   return kopiaKlatki(s.renderer.domElement, s.renderer.getContext()); // odczyt po płocie GPU (P19: bez długiego zadania na drawImage) // kodowanie poza pracą renderera (stroj3d → kolejka)

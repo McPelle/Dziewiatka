@@ -88,11 +88,11 @@ void main() {
   vec3 q = abs((p - uSrodek) / (uRozmiar * 0.5));
   vA = smoothstep(2.0, 6.0, d) * (1.0 - smoothstep(0.75, 1.0, max(q.x, max(q.y, q.z)))) * step(aLos, uGest);
   float px = (0.02 + aLos * 0.025) * uSkala / max(d, 0.1); // płatek ~2–4,5 cm (poprawka S4 w obszarze S7: bliskie większe)
-  gl_PointSize = clamp(px, 2.2, 14.0); // poprawka S4: bliskie płatki do 14 px (kamera TV wysoko) // dalekie płatki: min. 1,6 px, za to bledsze (jasność ∝ powierzchnia) — gęsta „zasłona” jak w TV
+  gl_PointSize = clamp(px, 2.2, 9.0); // 2.1.24 (koordynator 26.12): bliskie płatki mniejsze — do 9 px (było 14, poprawka S4) (kamera TV wysoko) // dalekie płatki: min. 1,6 px, za to bledsze (jasność ∝ powierzchnia) — gęsta „zasłona” jak w TV
   vA *= clamp(px * px / 2.56, 0.6, 1.0); // poprawka S4: dalekie płatki wyraźniejsze (śnieżyca widoczna w kamerze TV)
   gl_Position = projectionMatrix * mv;
 }`,
-    fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.1, 1.0, d)) * vA * 0.9; /* poprawka S4: miękka, rozmyta krawędź płatka */ if (a < 0.01) discard; gl_FragColor = vec4(uKolor, a); }`,
+    fragmentShader: /* glsl */ `uniform vec3 uKolor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.0, 1.0, d)) * vA * 0.8; /* miękka, rozmyta krawędź płatka (2.1.24: miększa) */ if (a < 0.01) discard; gl_FragColor = vec4(uKolor, a); }`,
   });
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; pts.renderOrder = 5; pts.name = "sniegStudia"; return pts;
 }

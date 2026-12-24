@@ -1135,6 +1135,15 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 46 | Dziennik meczu zawodnika: czerwona kartka (także po drugiej żółtej) zapisana w meczu i liczona w rozpisce noty; stare zapisy bez zmian | `parytet-trybow (277, 92)` [łańcuch] |
 | 47 | Każda droga startu (Kontynuuj, nowa kariera, kreator zawodnika, wczytanie z pliku) wczytuje komplet modułów silnika z hakami przed pierwszym dniem — ten sam zapis i ziarno dają ten sam wynik | `parytet-trybow (279)` [łańcuch] |
 | 48 | Start nowej kariery: przygotowanie świata w małych kawałkach w wolnych chwilach po pokazaniu kariery (najdłuższe zacięcie przy SE2 ×4 ok. 0,7 s zamiast 2 s), wynik co do bitu ten sam | `parytet-trybow (280)` [łańcuch] |
+| 49 | „Kontynuuj karierę”: odczyt i rozpakowanie zapisu ruszają razem z wczytywaniem silnika gry (wcześniej po nim) — szybsze wejście do kariery na słabych telefonach | `parytet-trybow (281, 260)` [łańcuch] |
+| 50 | Mechanizm urazu (P55) tylko z losowania tego samego dnia — uraz z okresu przygotowawczego nadany przy starcie rundy taki sam z zapisem i bez (zapis = gra bez przerwy) | `parytet-trybow (282)` [łańcuch] |
+| 51 | (2.1.24) „Mój klub”: obrazy 3D postaci i strojów rysowane po jednym na zadanie, z oddechami między krokami; zdjęcie drużynowe w tle — postać po postaci (nie 6 naraz) — krótsze zacięcia, obrazy te same | `parytet-trybow (283)` [łańcuch] |
+| 52 | (2.1.24) Czytelne napisy: przycisk „Obniż” (i inne czerwone przyciski potwierdzenia) oraz wybrane „Auto” w jakości obrazu 3D — kontrast WCAG AA | `parytet-trybow (284)` [łańcuch] |
+| 53 | Puchar Polski: strzelcy meczów sezonu, którego puchar policzono zawczasu (w poprzednim sezonie), tacy sami z zapisem i bez — kadry ze składów bieżącego sezonu | `parytet-trybow (285)` [łańcuch] |
+| 54 | (2.1.24) Stadion 3D w „Mój klub” (i tło menu) buduje się w trzech krokach — po przewinięciu do podglądu bez jednego długiego zacięcia, obraz ten sam | `parytet-trybow (286, 45, 76)` [łańcuch] |
+| 55 | Kadry klubów AI (lista A): „szkolony w federacji” z aktualnych nazw klubów — zwolnienia i dobór zawodników AI takie same z zapisem i bez | `parytet-trybow (287)` [łańcuch] |
+| 56 | (2.1.24) Urodziny, rezerwy i konferencje liczone z bieżącego świata (pamięć podręczna z dnia gry) — zapis = gra bez przerwy | `parytet-trybow (288)` [łańcuch] |
+| 57 | (2.1.24) Płynność ekranów z postaciami i piłką: opaski na ochraniaczach, tekstury zdjęcia drużynowego, wzór piłki liczony szybciej — te same obrazy | `parytet-trybow (288, 283, 289)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 | 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
 

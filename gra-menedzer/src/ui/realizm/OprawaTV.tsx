@@ -15,7 +15,7 @@ import { CZCIONKA, web } from "../styl";
 import { planszaSkladuTV, profilOprawyTV, statystykiTV, zegarMMSS, type ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV"; // grafiki TV wg spec. oprawy (zegar MM:SS, stinger, statystyki)
 import { KarneTV, StatystykiTVKarta, StingerTV } from "./oprawaTV/ElementyTV";
 import { PlanszaListySkladowTV } from "./oprawaTV/PlanszaSkladuTV";
-import { NATYWNIE } from "./oprawaTV/wspolne";
+import { NATYWNIE, NapisDopasowany } from "./oprawaTV/wspolne";
 import { czyKadry } from "../transmisja/kadry/dane";
 import { BelkaKadr, StatystykiKadr } from "../transmisja/kadry/KadryTV";
 
@@ -253,7 +253,7 @@ export function TabelaNaZywoTV({ s, m, o, wynik, wierszy = 8 }: { s: StanGry; m:
           <Text style={T(o, { color: P.tekst, fontSize: 11, width: 18, textAlign: "right" })}>{w.poz}</Text>
           <Text style={{ width: 10, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, color: w.zmiana > 0 ? "#3fd47f" : w.zmiana < 0 ? "#ff6470" : "transparent" }}>{w.zmiana > 0 ? "▲" : w.zmiana < 0 ? "▼" : "•"}</Text>
           {k && <HerbTV klub={k} rozmiar={14} />}
-          <Text style={{ flex: 1, color: P.tekst, fontSize: 11, fontFamily: CZCIONKA, fontWeight: w.gra ? "800" : "500" }} numberOfLines={1}>{nazwaWyswietlana(k?.nazwa)}</Text>
+          <NapisDopasowany min={0.75} style={{ flex: 1, color: P.tekst, fontSize: 11, fontFamily: CZCIONKA, fontWeight: w.gra ? "800" : "500" }}>{nazwaWyswietlana(k?.nazwa) ?? ""}</NapisDopasowany>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 22, textAlign: "right" }}>{w.m}</Text>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 38, textAlign: "right" }}>{w.bramki}</Text>
           <Text style={T(o, { color: P.tekst, fontSize: 11.5, width: 26, textAlign: "right" })}>{w.pkt}</Text>

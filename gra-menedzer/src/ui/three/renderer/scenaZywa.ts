@@ -14,6 +14,8 @@ import type * as THREE from "three";
 import { utworzRenderer, type OpcjeRenderera, type UchwytRenderera } from "./utworzRenderer";
 import { odczytajKadr, zapiszKadrSceny } from "../../leniwe/kadrTla";
 import { kompilujWTle } from "../../stabilnosc/kompilacja";
+import { startSceny3D } from "../../obraz3d/wstrzymanie";
+import { poGpu } from "../../obraz3d/gpu";
 
 export interface OpcjeScenyZywej extends Omit<OpcjeRenderera, "naZmianePlotna"> {
   /** klucz kadru (kluczKadruSceny) — prerender sceny; brak = bez prerenderu */
@@ -81,10 +83,11 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   let zwolniona = false;
   const styl = (c: HTMLCanvasElement, widac: boolean) => Object.assign(c.style, { width: "100%", height: "100%", display: "block", ...(o.styl ?? {}), ...(kadr ? { opacity: widac ? "1" : "0", transition: "opacity 0.4s ease-out" } : {}) });
   let pokazana = false;
+  const wystartowala = startSceny3D(); // obrazy 3D w tle czekają na pierwsze klatki tej sceny
   const u = await utworzRenderer({
     ...o,
     naZmianePlotna: (nowe, stare) => { styl(nowe, pokazana); try { o.naZmianePlotna?.(nowe, stare); } catch { /* */ } },
-  });
+  }).catch((e) => { wystartowala(); throw e; });
   styl(u.domElement, false);
   host.appendChild(u.domElement);
   // widoczność: karta w tle (document.hidden) i ramka poza ekranem (IntersectionObserver)
@@ -94,17 +97,26 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   const widoczna = () => naEkranie && !(typeof document !== "undefined" && document.hidden);
   let klatki = 0, zapisany = !o.kadr, ostRys = 0, t1 = 0, proby = 0, ostProba = 0;
   const progKadru = o.czasKadru ?? 2500;
+  // 2.1.23: pierwsza klatka (wgrywanie tekstur, cienie) trwa na GPU najdłużej — płótno pokazuje się dopiero, gdy GPU ją skończy
+  // (płot), a do tego czasu nie wysyłamy kolejnych klatek; ekran i dotyk nie czekają na kartę graficzną, w ramce widać kadr/tło
+  let czekaGpu = false;
+  const pierwszaKlatka = () => {
+    if (u.tryb !== "webgl") { wystartowala(); return; }
+    const c = u.domElement, koniec = () => { czekaGpu = false; c.style.visibility = ""; wystartowala(); };
+    czekaGpu = true; c.style.visibility = "hidden";
+    try { poGpu((u.renderer as THREE.WebGLRenderer).getContext()).then(koniec, koniec); } catch { koniec(); }
+  };
   const renderer = zywyRenderer(u);
   const gotoweSceny = new WeakSet<object>(), wToku = new WeakSet<object>();
   const sz: ScenaZywa = {
     u, renderer, plotno: () => u.domElement, bateria: oszczedzanieBaterii, widoczna,
     czyRysowac(teraz: number) {
-      if (zwolniona || !widoczna()) return false;
+      if (zwolniona || czekaGpu || !widoczna()) return false;
       if (oszczedzanieBaterii() && teraz - ostRys < 1000 / 20) return false;
       ostRys = teraz; return true;
     },
     klatka(scena, kamera) {
-      if (zwolniona) return;
+      if (zwolniona || czekaGpu) return;
       // 2.1.8: pierwsza klatka sceny WebGL dopiero po łączeniu shaderów rozłożonym na krótkie zadania (kompilujWTle) — wcześniej
       // wszystkie programy sceny łączyły się w pierwszym renderze w JEDNYM zadaniu (menu: ~1,6 s zacięcia na słabym telefonie);
       // do tego czasu w ramce widać prerender (kadr) albo tło ramki
@@ -120,14 +132,14 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
     },
     poKlatce() {
       if (zwolniona) return;
-      klatki++;
+      klatki++; if (klatki === 1) pierwszaKlatka();
       if (!pokazana && klatki >= 2) { pokazana = true; u.domElement.style.opacity = "1"; }
       // kadr: zaraz po narysowaniu (bufor płótna jeszcze ważny); ponawiany co ~1 s (do 8 prób), gdy klatka wyszła za ciemna/pusta
       const teraz = performance.now(); if (klatki === 1) t1 = teraz;
       if (!zapisany && klatki >= 20 && teraz - t1 >= progKadru && teraz - ostProba > 1000 && proby < 8) { proby++; ostProba = teraz; zapisany = zapiszKadrSceny(u.domElement, o.kadr!); }
     },
     zwolnij(scena, composer) {
-      if (zwolniona) return; zwolniona = true;
+      if (zwolniona) return; zwolniona = true; wystartowala();
       obs?.disconnect();
       try { u.zwolnij(scena, composer); } catch { /* */ }
       try { u.domElement.remove(); } catch { /* */ }
