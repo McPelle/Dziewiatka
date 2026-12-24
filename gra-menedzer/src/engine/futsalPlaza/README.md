@@ -23,7 +23,7 @@ jedna drużyna w sezonie (inaczej walkower 0:5); kartki: 2. i 4.+ żółta = pau
 ### Kalendarz plaży (2.1.22 (e))
 - Źródła: Regulamin Rozgrywek Piłki Plażowej 2026 (uchwała II/29 z 19.02.2026, PDF komunikatu na cdn.laczynaspilka.pl): art. 2 ust. 1 — „Wszystkie rozgrywki w sezonie prowadzone są systemem jednorundowym”; art. 2 ust. 3 pkt 2 — punkty startowe MP „po turniejach eliminacyjnych”; art. 3 ust. 3–4 — terminy, miejsca i harmonogramy turniejów ustala Komisja ds. Futsalu i Piłki Plażowej PZPN; art. 10 ust. 7 — drużyna może grać „więcej niż jeden mecz w ciągu dnia”. Kujawsko-Pomorski ZPN (kpzpn.pl, 18.08.2026): „Droga do podium rozpoczęła się od dwóch turniejów Ekstraklasy w sezonie 2026”, finały MP „w dniach 6–8 sierpnia na Stadionie Letnim w Gdańsku”.
 - Gra: Ekstraklasa plażowa — 2 turnieje eliminacyjne piątek–niedziela (9 kolejek: 2+2+1 i 1+2+1, do 2 meczów dziennie); MP od pierwszego czwartku sierpnia (3 dni), nie wcześniej niż 7 dni po lidze (2026: 6–8.08 jak w źródle). Mecz 11 × 11 tego samego dnia ma pierwszeństwo, ligi hali (od końca sierpnia) i Puchar plażowy (lipiec) nie mają wspólnych dni z turniejami. Zapisy sprzed 2.1.22 zachowują terminy ligi (MP 14 dni po ostatniej kolejce).
-- MODEL: daty turniejów (pierwszy od 12.06, drugi od 17.07 — po Pucharze plażowym z gry), podział kolejek na dni, reguła MP w kolejnych latach; 1 Liga i turnieje amatorskie — bez zmian (formułę 1 Ligi ustala Komisja wg liczby zgłoszeń, art. 2 ust. 3 pkt 3).
+- MODEL: daty turniejów (pierwszy od 12.06, drugi od 17.07 — przed Pucharem plażowym, od 2.1.23 czwartek od 23.07 jak w 2026 wg Pomorskiego ZPN), podział kolejek na dni, reguła MP w kolejnych latach; 1 Liga i turnieje amatorskie — bez zmian (formułę 1 Ligi ustala Komisja wg liczby zgłoszeń, art. 2 ust. 3 pkt 3).
 - Luki: oficjalny terminarz turniejów 2026 (miejsca, daty eliminacji) — w dostępnych źródłach brak (pzpn.pl i artykuły laczynaspilka.pl odpowiadają 403); format MP w źródle KPZPN obejmuje półfinał (Zgoda Chodecz: 3 mecze grupowe, półfinał, mecz o 3. miejsce), w grze po grupach od razu finał i mecz o 3. miejsce — do weryfikacji regulaminem MP.
 
 ## Futsal 2026/27
@@ -79,6 +79,16 @@ Ekstraklasy do 18 maja.
 Model gry (brak formuły w regulaminie): turniej 16 drużyn w lipcu (10 z Ekstraklasy, 6 z 1 Ligi), 4 grupy po 4
 (koszyk 1 — 4 najsilniejsze), dwie najlepsze do ćwierćfinałów (1. A — 2. B itd.), półfinały, finał i mecz o 3. miejsce
 tego samego dnia; dogrywka 3 min, potem karne; mecze na neutralnym obiekcie.
+- Audyt 2.1.23 (b): ✓ istnienie — Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała II/29 z 19.02.2026, PDF komunikatu na
+  cdn.laczynaspilka.pl), art. 1 ust. 1 c: „Pucharu Polski w Piłce Nożnej Plażowej Mężczyzn”; art. 2 ust. 3 pkt 4: „Formułę na dany sezon ustala
+  Komisja ds. Futsalu i Piłki Plażowej PZPN, w zależności od liczby zgłoszonych drużyn”; nagroda za zdobycie 12 000 zł (art. 14 ust. 5 d).
+  ✓ grupy, potem faza pucharowa — art. 10 ust. 3: kartki „otrzymane w fazie grupowej są anulowane […] wykonywane w kolejnych fazach rozgrywek”
+  (m.in. w Pucharze Polski mężczyzn). ✓ kto startuje — kluby zgłoszone (art. 5 ust. 2, ankieta i wpisowe 500 zł, termin 18.05.2026 — art. 5
+  ust. 3 c, 4 b); skład 10 + 6 i 16 drużyn — MODEL. ✗ → poprawione: termin i miejsce — Pomorski ZPN (pomorski-zpn.pl, 22.07.2026): „Puchar Polski
+  mężczyzn, który zostanie rozegrany w Gdańsku w dniach 23-26 lipca” (było: czwartek od 9.07, 5 dni). Gra: czwartek od 23.07, 4 dni
+  (czwartek — 1. kolejka, piątek — 2., sobota — 3. kolejka i ćwierćfinały, niedziela — półfinały, mecz o 3. miejsce i finał; podział — MODEL);
+  zawsze tydzień po drugim turnieju Ekstraklasy i przed MP. Puchary zapisane wcześniej grają w zapisanych terminach. Luka: brak oficjalnej
+  liczby drużyn i drabinki edycji 2026 (strona laczynaspilka.pl z tym samym tekstem — 403, nieużyta).
 
 ## Mistrzostwa, Superpuchar, piramida z awansami i barażami (2.1.18, wersja streszczona — H2, H4, H5)
 Moduły `piramida.ts` (dane i strefy, bez losu) i `finaly.ts` (rozgrywki), wołane codziennie z `futsalPlazaDnia` po ligach i pucharach

@@ -5500,6 +5500,19 @@ async function sekcja100HalaSesja3() {
       ok(okK && FP.startMP(2026, FP.terminy("pEkstra", 2026, 9)[8]) === "2026-08-06" && FP.startMP(2027, "2027-08-01") === "2027-08-15" && FP.terminy("pI", 2027, 7)[1] === "2027-06-05"
         && /zagrali\.get\(kz\) !== L\.key/.test(kodD) && /meczLigowyKlubuWDniu\(s, g\.z\.klubId, L\.terminy\[k\]\)/.test(kodD) && !/losFP\(/.test(czytaj("src/engine/futsalPlaza/rozgrywki.ts")),
         `kalendarz plaży: ${wy.join("; ")}; maj–sierpień, bez dni lig hali i Pucharu plażowego; MP przed startem FE; zapis sprzed 2.1.22 — MP 14 dni po lidze; 1 Liga bez zmian (zjazdy, MODEL); klub 11 × 11 poz. ${kl.poziom}: ${kol11} dni turnieju z meczem ligowym — mecz plaży opuszczony (pierwszeństwo 11 × 11); terminy bez losowań`); }
+    // 2.1.23 (b): Puchar Polski w piłce plażowej — istnieje w regulaminie II/29 z 19.02.2026 (art. 1 ust. 1 c); termin i miejsce 2026 — Pomorski ZPN
+    //   (22.07.2026): „rozegrany w Gdańsku w dniach 23-26 lipca” → czwartek od 23.07, 4 dni; tydzień po drugim turnieju Ekstraklasy, przed MP; format 16 drużyn — MODEL
+    { const wy: string[] = []; let okP = true;
+      for (const rok of [2026, 2027, 2028, 2029, 2030, 2031, 2032]) {
+        const R = FP.rundyPlazy(rok); const dni = [...new Set(R.flatMap((r: any) => r.daty))].sort(); const T = FP.terminy("pEkstra", rok, 9); const mp = FP.startMP(rok, T[8]);
+        const naDzien = new Map<string, number>(); for (const r of R) for (const d of r.daty) naDzien.set(d, (naDzien.get(d) ?? 0) + 1);
+        const ok1 = dni.length === 4 && new Date(`${dni[0]}T12:00:00`).getDay() === 4 && dni[0] >= `${rok}-07-23` && dni[0] <= `${rok}-07-29` && dni[0] > T[8] && dni[3] < mp
+          && Math.max(...naDzien.values()) <= 2 && R.map((r: any) => r.kod).join() === "g1,g2,g3,qf,sf,f";
+        okP &&= ok1; wy.push(`${rok}: ${dni[0].slice(5)}–${dni[3].slice(5)}${ok1 ? "" : " ✗"}`); }
+      const kodPP = czytaj("src/engine/futsalPlaza/puchar.ts");
+      ok(okP && FP.rundyPlazy(2026)[0].daty[0] === "2026-07-23" && FP.rundyPlazy(2026)[5].daty[0] === "2026-07-26" && FP.NAZWA_PP.plaza === "Puchar Polski w piłce nożnej plażowej"
+        && /II\/29 art\. 1 ust\. 1 c|art\. 1 ust\. 1 c/.test(kodPP) && (kodPP.match(/losFP\(/g) ?? []).length === 4,
+        `Puchar plażowy (II/29 art. 1 ust. 1 c; Pomorski ZPN 22.07.2026 — Gdańsk 23–26.07): ${wy.join("; ")} — czwartek–niedziela po drugim turnieju Ekstraklasy, przed MP, do 2 rund dziennie; losowania bez nowych strumieni`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
