@@ -1031,3 +1031,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** zmieniajacyStrojFP — dane do doboru kompletów w scenie (wygląd po stronie ChatGPT).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Licencja hali w panelu (Przepisy Licencyjne futsalu V/85 I.04) (2.1.20, KONTROLA 135)
+- **Zrobione:** wiersz w panelu z istniejącego licencjaOK; po awansie obiekt liczony dla nowego szczebla (hala licencjonowana). Rozbudowa obiektu — pytanie do koordynatora (hale wynajmowane, nie budowane).
+- **Źródło:** PZPN V/85 z 25.05.2021, I.04; FIFA Futsal Laws 2025/26, Przepis 1.
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
