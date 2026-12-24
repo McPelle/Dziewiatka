@@ -89,3 +89,17 @@ export function korygujSileRezerw(s: StanGry, o: { bezGracza?: boolean } = {}): 
   stanRezerw(s).silaSezon = s.sezon;
   return n;
 }
+
+/** Poprawka S6 w obszarze rezerw (zgoda koordynatora 23.12; Cracovia II 30-2-2 w IV lidze, seria 22): awans „klasy ponad ligę”
+ *  także W TRAKCIE sezonu. Młodzież rezerw klubu zawodowego rośnie przez sezon o kilka punktów (pomiar: najlepsza jedenastka
+ *  Cracovii II 45,6 → 50,3 przy medianie ligi 45; 7 zawodników ponad progiem, w tym 6 z listy B, przy 4 wolnych miejscach
+ *  w kadrze matki), a awansujPonadLige działał tylko na przełomie sezonu. Realnie klub wciąga takiego zawodnika do pierwszego
+ *  zespołu w trakcie sezonu. Co 4 kolejki (ok. raz w miesiącu — MODEL), tylko rezerwy AI (rodzina klubu gracza bez zmian),
+ *  bez obniżania umiejętności w trakcie sezonu. */
+export function awansujPonadLigeWSezonie(s: StanGry): number {
+  if ((s.kolejka ?? 0) % 4 !== 0 || (s.kolejka ?? 0) === 0) return 0;
+  const moj = s.kluby[s.mojKlub]; const glowny = moj?.rezerwaDla ? s.kluby[moj.rezerwaDla] ?? moj : moj;
+  let n = 0;
+  for (const k of Object.values(s.kluby)) if (k.rezerwaDla && k.rezerwaDla !== glowny?.id && k.id !== moj?.id && !k.pozaLiga && !k.wycofany) n += awansujPonadLige(s, k);
+  return n;
+}

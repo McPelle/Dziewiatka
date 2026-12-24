@@ -29,6 +29,13 @@ import { WIEK_KONTRAKTU, walidujWarunki } from "./kontrakty/przepisy";
 import { klauzulaKwota } from "./rynekTransferowy/wycena";
 import { przytnijSkrzynke } from "./skrzynka";
 import { cenaKlubuAI, progKontryAI, progZawodnika, rundyKlubuAI, rundyZawodnika, szansaKonkurencji, zadaniaZawodnika } from "./trudnosc/haki";
+import { rozmowcaAgent } from "./generatorRozmow/osobowosc";
+// poprawka S6 w obszarze transferów (zgoda koordynatora 23.12): charakter agenta z DNA w negocjacjach — poziom trudności zostaje
+// bazą; ego agenta podnosi / obniża próg akceptacji o najwyżej 0,03, temperament skraca (wybuchowy) albo wydłuża (spokojny)
+// cierpliwość o 1 rundę (MODEL). Zawodnik bez agenta — sama baza.
+const osAgenta = (s: StanGry, z: Zawodnik) => (z.agent ? rozmowcaAgent(s, z).os : undefined);
+export const progAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return progZawodnika(s) + (o ? (o.ego - 0.5) * 0.06 : 0); };
+export const rundyAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return Math.max(1, rundyZawodnika(s) + (!o ? 0 : o.temperament > 0.7 ? -1 : o.temperament < 0.3 ? 1 : 0)); };
 import { premieUmowy } from "./aiKlubu/premieUmowy";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -308,7 +315,7 @@ export function przetworzNegocjacje(s: StanGry) {
         rozmowaNeg(s, n, "🤝", "zawodnikAkceptuje", { ...faktyNeg(s, z, p), klub: s.kluby[s.mojKlub] }, false);
         n.dziennik.push(n.wstepna ? "📝 Umowa wstępna podpisana." : "🩺 Jutro badania medyczne.");
         if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
-      } else if (ocena >= progZawodnika(s) && n.rundyZaw < rundyZawodnika(s)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
+      } else if (ocena >= progAgenta(s, z) && n.rundyZaw < rundyAgenta(s, z)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
         rozmowaNeg(s, n, "↩", "zawodnikKontra", { ...faktyNeg(s, z, w), klub: s.kluby[s.mojKlub], runda: n.rundyZaw, rundyMax: 3 });
       } else {

@@ -868,7 +868,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Wisła Rząska": { stadion: "Boisko w Rząsce", adres: "Oświecenia, 30-199, Rząska" },
   "Wisła Strzelce Górne": { stadion: "Boisko sportowe" },
   "Wisła Szczucin": { stadion: "Stadion LKS Wisła", adres: "Witosa 5, Szczucin" },
-  "Wisłoka Dębica": { stadion: "Stadion Wisłoki Dębica", adres: "ul. Parkowa 1, 39-200 Dębica" },
+  "Wisłoka Dębica": { stadion: "Park Arena", adres: "ul. Parkowa 1, 39-200 Dębica" }, /* sesja 7, 24.12: stadion — https://www.wislokadebica.pl/wisloka-debica/stadion/ (strona klubu) */
   "Witniczanka Witnica": { stadion: "Boisko LUKS Witniczanka", adres: "Moryńska 15 (nowszy; starszy: Chojeńska 8/2), 74-503 Witnica (gm. Moryń, poczta Moryń)" }, // stadion: https://regiowyniki.pl/mecz/303170/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Witów Mszana Górna": { stadion: "Stadion Sportowy w Mszanie Górnej", adres: "Mszana Górna 491" },
   "Wiślanie Skawina": { adres: "Skawińska 32, 32-050 Skawina" },
@@ -1053,7 +1053,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Tylko Lechia Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
   "Tylko Lechia II Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
   // uzupełnienia potwierdzone — grudzień 2026 (scripts/stadiony-dane: 90minut.pl / Wikidane; źródło przy wpisie)
-  "KSZO Ostrowiec Świętokrzyski": { stadion: "Stadion KSZO Ostrowiec Świętokrzyski" }, // https://www.openstreetmap.org/way/296050342
+  "KSZO Ostrowiec Świętokrzyski": { stadion: "Miejski Stadion Sportowy KSZO", adres: "Świętokrzyska 11, 27-400 Ostrowiec Świętokrzyski" }, // https://www.openstreetmap.org/way/296050342 // sesja 7, 24.12: adres — https://kszo1929.pl/kontakt (strona klubu, adres klubu) /* sesja 7, 24.12: stadion — https://kszo1929.pl/stadion (strona klubu) */
   "Pychowianka Kraków": { stadion: "Uczelniane Centrum Sportowo - Rekreacyjne UJ", adres: "ul. Gronostajowa 12, 30-387 Kraków" }, // https://www.openstreetmap.org/way/590333692
   "Victoria Porąbka Uszewska": { stadion: "Stadion LKS Victoria Porąbka Uszewska" }, // https://www.openstreetmap.org/way/174698932
   "Westovia Tarnów": { stadion: "Stadion żużlowo-piłkarski \"Jaskółcze Gniazdo\"", adres: "ul. Zbylitowska 7, 33-110 Tarnów" }, // https://www.openstreetmap.org/way/663165731
@@ -1275,7 +1275,19 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Victoria Nidek": { stadion: "Boisko LKS Victoria" }, // https://regiowyniki.pl/mecz/299719/Pilka_Nozna/Malopolskie/Klasa_B/
   "Znicz Sułkowice Bolęcina": { stadion: "Stadion LKS Znicz Sułkowice", adres: "Os. Kierczaki 25, Rzyki" }, // https://regiowyniki.pl/mecz/300441/Pilka_Nozna/Malopolskie/Klasa_A/
   "Świt Osielec": { stadion: "Boisko GKS Świt", adres: "Osielec 500" }, // https://regiowyniki.pl/mecz/296502/Pilka_Nozna/Malopolskie/Klasa_B/
-  "Naprzód Jędrzejów": { stadion: "Stadion Naprzód Jędrzejów" }, // https://www.wikidata.org/wiki/Q6965131
+  "Naprzód Jędrzejów": { stadion: "Stadion im. Pawła Świerkowskiego", adres: "Sportowa 1, 28-300 Jędrzejów" }, // https://www.wikidata.org/wiki/Q6965131 // sesja 7, 24.12: adres — https://www.naprzodjedrzejow.pl/ (strona klubu, stopka) /* sesja 7, 24.12: stadion — https://naprzodjedrzejow.pl/stadion/ (strona klubu) */
+  "Chełmianka Chełm": { stadion: "Stadion Miejski", adres: "I Pułku Szwoleżerów 15a, Chełm" }, // sesja 7, 24.12: https://mosir.chelm.pl/stadion-miejski (MOSiR Chełm, stadion miejski)
+  "Podlasie Biała Podlaska": { adres: "Piłsudskiego 38, 21-500 Biała Podlaska" }, // sesja 7, 24.12: https://mkspodlasie1957.pl/ (strona klubu, stopka)
+  "Star Starachowice": { adres: "Szkolna 14, 27-200 Starachowice" }, // sesja 7, 24.12: http://star1926.pl/ (strona klubu, stopka)
+  "Glinik Gorlice": { stadion: "Stadion Sportowy OSiR", adres: "Sportowa 9, 38-300 Gorlice" }, // sesja 7, 24.12: https://osir.gorlice.pl/obiekty/stadion-sportowy (OSiR Gorlice — stadion GKS Glinik)
+  "Limanovia Limanowa": { adres: "Józefa Marka 34, 34-600 Limanowa" }, // sesja 7, 24.12: http://www.limanovia.net/klub/stadion.html (strona klubu)
+  "Unia Tarnów": { adres: "Traugutta 5a, 33-100 Tarnów" }, // sesja 7, 24.12: https://zksuniatarnow.pl/kontakt/ (strona klubu, siedziba)
+  "Hetman Zamość": { adres: "ul. Królowej Jadwigi 8, 22-400 Zamość" }, // sesja 7, 24.12: https://osir.zamosc.pl//page/12-stadion (OSiR Zamość — operator stadionu)
+  "JKS 1909 Jarosław": { adres: "ul. Bandurskiego 2, 37-500 Jarosław" }, // sesja 7, 24.12: https://mosir.jaroslaw.pl/obiekty/stadion-pilkarski (MOSiR Jarosław — stadion piłkarski)
+  "BKS Bochnia": { adres: "ul. Kazimierza Wielkiego, Bochnia" }, // sesja 7, 24.12: https://mosir.bochnia.pl/obiekty/stadion-miejski-im-dr-w-krupy/ (MOSiR Bochnia — Stadion Miejski im. dr. W. Krupy; strona nie podaje numeru)
+  "Garbarnia Kraków": { adres: "ul. Rydlówka 23, Kraków" }, // sesja 7, 24.12: https://garbarnia.krakow.pl/stadion (strona klubu)
+  "KS Chełmek": { adres: "ul. Krakowska 22, Chełmek" }, // sesja 7, 24.12: https://moksir.chelmek.pl/centrum-sportowe/ (MOKSiR Chełmek — Centrum Sportowe)
+  "Kabel Kraków": { stadion: "Centrum Sportu Parkowa", adres: "ul. Parkowa 12a, 30-538 Kraków" }, // sesja 7, 24.12: https://zis.krakow.pl/centrum-sportu-parkowa?parent=baza-obiektow-sportowych (ZIS Kraków; dzierżawca: KS Kabel Kraków)
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

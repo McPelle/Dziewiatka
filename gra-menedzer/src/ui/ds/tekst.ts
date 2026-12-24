@@ -52,4 +52,5 @@ export function rozmiarWLiniach(t: string, szer: number, baza: number, min: numb
 /** Tytuł belki ekranu: do 20 znaków TYP.h2 w jednej linii; dłuższy — do 2 linii, 17 px, a gdy i to za mało (np. nazwisko
  *  z łącznikiem „Konstantopoulos-Wiśniewski”) — mniejsza czcionka dobrana do szerokości `szer` (bez „…” na iPhonie 390 px). */
 export const stylTytuluBelki = (t: string, szer?: number): { linie: number; styl: { fontSize: number; lineHeight: number } | null } =>
-  (t.length <= 20 ? { linie: 1, styl: null } : { linie: 2, styl: szer ? rozmiarWLiniach(t, szer, 17, 12) : { fontSize: 17, lineHeight: 21 } });
+  // przegląd SE2 (G2-A): krótki tytuł też może się nie zmieścić („PKO BP Ekstraklasa” obok logo i przycisku) — krój 900 ≈ +10% szerokości
+  (t.length <= 20 && (!szer || miesciSie(t, szer / 1.1, 19)) ? { linie: 1, styl: null } : { linie: 2, styl: szer ? rozmiarWLiniach(t, szer, 17, 12) : { fontSize: 17, lineHeight: 21 } });

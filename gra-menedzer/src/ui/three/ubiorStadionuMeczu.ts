@@ -77,7 +77,8 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       const opSt: OprawaStadionu3D | undefined = (() => { try {
         if (!oprR || !obiekt) return undefined;
         const pb = planBandTV(s, obiekt, m);
-        const plan = planOprawyStadionu({ t: { ...oprR, realizacja: oprR.realizacja }, czysty: pb.czysty, led: pb.led });
+        const plan = planOprawyStadionu({ t: { ...oprR, realizacja: oprR.realizacja }, czysty: pb.czysty, led: pb.led,
+          ...(oprR.rodzaj === "reprezentacja" ? { kraje: [s.kluby[m.dom.klubId]?.nazwa ?? "", s.kluby[m.gosc.klubId]?.nazwa ?? ""] as [string, string] } : {}) });
         const bandy = stad.grupa.getObjectByName("bandy") as THREE.Mesh | undefined; let odl: number | undefined;
         if (bandy) { bandy.geometry.computeBoundingBox(); odl = Math.max(1.5, -(bandy.geometry.boundingBox!.min.z) - SZ / 2 - 0.075); }
         const o3 = zbudujOpraweStadionu(plan, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: o.jakosc ?? (lekka ? 0 : 2), lekka, barierka: pb.rodzaj === "banery", logoUri: uriLogoOprawy(plan.logo), pilka: pm, zima });

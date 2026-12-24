@@ -27,7 +27,9 @@ export function zasadyReklam(r: Rozgrywki): ZasadyReklam {
     case "uefa": {
       // „clean stadium” (sesja 7, KROK 0 — engine/reklamyStadionu/README.md): LM — mecze LM i RUNDA PLAY-OFF (Regulamin LM 2026/27
       // art. 73.01 „as of the play-offs”); LE — mecze Ligi Europy (Regulamin LE 2026/27 art. 72.01, faza ligowa i dalej);
-      // LK — regulaminu nie udało się odczytać: jak LE (luka w scripts/regresja/RAPORT_SESJA7.md); eliminacje — bandy klubu.
+      // LK — Regulamin LK 2026/27 art. 70.01: prawa komercyjne meczów eliminacji i RUNDY PLAY-OFF należą do związków i klubów
+      // („qualifying rights”), art. 72.01: „clean stadium” w meczach LK (faza ligowa i dalej) — jak LE (sesja 7, 23.12: luka zamknięta,
+      // https://documents.uefa.com/r/Regulations-of-the-UEFA-Conference-League-2026/27/Article-70-Commercial-rights-qualifying-phase-and-play-offs-Online); eliminacje — bandy klubu.
       const czysty = r.fazaUefa === "eliminacje" || (r.fazaUefa === "playoff" && r.uefa !== "LM") ? undefined
         : r.fazaUefa === "playoff" ? "runda play-off LM: bandy, ścianki i tunel w dyspozycji UEFA (partnerzy rozgrywek)" : "faza ligowa i dalej: bandy, ścianki i tunel w dyspozycji UEFA (partnerzy rozgrywek)";
       return { miejsca: ["piers", "rekaw"], limity: { piers: 200, rekaw: 100 }, maxPrzod: 1, maxTyl: 0, stadion: { bandy: !czysty, scianka: !czysty, czysty }, tylkoKrajowi: true,

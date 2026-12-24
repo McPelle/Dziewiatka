@@ -16,6 +16,7 @@ export function ProsbaDoMenedzera({ s, zid, odswiez }: { s: StanGry; zid: string
   const z = s.zawodnicy[zid];
   const oc = p ? ocenProsbe(s, zid, p, "spokojnie") : null;
   const kto = { zawodnik: `${z.imie} ${z.nazwisko}`, trener: s.trener || "Trener" };
+  const glosy = { zawodnik: { dna: z.dna, wiek: z.wiek } }; // pkt 46: ten sam głos co w scenie 3D
   const decyduj = (zgoda: boolean) => {
     if (!p || !oc) return;
     // słowa trenera (gracza) układa wspólny generator rozmów — ten sam co u trenera AI w karierze zawodnika
@@ -27,10 +28,10 @@ export function ProsbaDoMenedzera({ s, zid, odswiez }: { s: StanGry; zid: string
       {wynik ? (<>
         <Text style={[st.tekst, { fontWeight: "800", color: wynik.decyzja === "odmowa" ? "#ff6470" : "#3fd47f" }]}>{wynik.decyzja === "odmowa" ? "Odmówiłeś" : "Zgodziłeś się"}</Text>
         <Rozmowa3DScena s={s} zid={zid} linie={wynik.rozmowa ?? []} decyzja={wynik.decyzja} trenerNazwa={s.trener} />
-        <RozmowaWidok linie={wynik.rozmowa ?? []} kto={kto} />
+        <RozmowaWidok linie={wynik.rozmowa ?? []} kto={kto} glosy={glosy} />
         {wynik.skutki.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
       </>) : p && oc ? (<>
-        <RozmowaWidok linie={slowaProsby(s, zid, p, "spokojnie")} kto={kto} />
+        <RozmowaWidok linie={slowaProsby(s, zid, p, "spokojnie")} kto={kto} glosy={glosy} />
         <Text style={[st.maly, { marginTop: 6, color: K.tekst }]}>Asystent radzi: {oc.zalecenie === "odmowa" ? "odmówić" : "zgodzić się"}.</Text>
         {oc.argumenty.map((a, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>{a}</Text>)}
         <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>

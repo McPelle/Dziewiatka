@@ -6,6 +6,7 @@
 //  • asystent: przypomnienia (licencja, wygasające kontrakty, zmęczenie) wg poziomu podpowiedzi;
 //  • licencja: przy odmowie zarząd reaguje dodatkowo (tolerancja wg poziomu; przepisy PZPN bez zmian);
 //  • licznik sezonów na poziomie, etap kariery z poziomem, wpis w dzienniku kariery.
+import { polowaLigi } from "../kalendarz";
 import { wplac } from "../ksiegaFinansow/ksiega";
 import { minPojemnoscLicencji } from "../licencjaKlubu";
 import { zapiszMoment } from "../dziennik";
@@ -153,7 +154,7 @@ function poKolejce(s: StanGry, st: StanTrudnosci): void {
 function przypomnienia(s: StanGry, st: StanTrudnosci): void {
   const P = PARAMETRY[poziomTrudnosci(s)]; if (P.podpowiedzi === 0) return;
   const k = s.kluby[s.mojKlub]; const liga = s.ligi[k.poziom - 1]; if (!liga) return;
-  const n = liga.terminarz.length, pol = Math.ceil(n / 2);
+  const n = liga.terminarz.length, pol = polowaLigi(s, k.poziom, n);
   const juz = (st.przypomnienia ??= []);
   const raz = (klucz: string, t: string) => { if (!juz.includes(klucz)) { juz.push(klucz); wiad(s, t); } };
   // licencja na wyższy szczebel (centralny) — przed złożeniem wniosku

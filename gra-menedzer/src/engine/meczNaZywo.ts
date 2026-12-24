@@ -33,7 +33,7 @@ import { czyKrwawiacaRana, zmianaKoszulki, tekstZejsciaKrew, tekstPowrotuKrew } 
 import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory"; // podeszwa niedopasowana do nawierzchni (#1156)
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
-import { los, losInt, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
+import { los, losInt, odm, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
 import { autoSklad, czynnikiModelu, skladnikiSily, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
@@ -50,6 +50,7 @@ import { kartkiLive, kolejkaSerii, kontrTaktykaLive, krotkiRoznyLive, mnoznikiLi
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
+import { zapiszMinutePowtorki } from "./powtorkaMeczu"; // 2.1.22 (sesja 2, P50): hak powtórki
 import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, urazMeczowy } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
@@ -122,6 +123,15 @@ export function zasadyZmian(s: StanGry, kto: string | number = s.mojKlub): Zasad
   return { limit: zs.limit, okna: null, powrotne: false, lawka: zs.lawka, opis: `${nz}: ${zs.limit} zmian w meczu` };
 }
 
+/** Sparing (mecz towarzyski klubu): IFAB Przepis 3.2 „Other matches” — więcej zmian tylko przy porozumieniu drużyn zgłoszonym
+ *  sędziemu przed meczem, inaczej najwyżej 6; bez limitu przerw na zmiany (ten dotyczy rozgrywek oficjalnych); zmiany powrotne
+ *  tylko w piłce młodzieżowej, weteranów i amatorskiej za zgodą związku — tu nie. Ławka jak w lidze szczebla. */
+export const ZMIANY_SPARINGU = 6;
+export function zasadySparingu(s: StanGry): ZasadyZmian {
+  const l = zasadyZmian(s);
+  return { limit: ZMIANY_SPARINGU, okna: null, powrotne: false, lawka: l.lawka, opis: `Sparing: do ${ZMIANY_SPARINGU} zmian (więcej tylko po porozumieniu drużyn zgłoszonym sędziemu przed meczem) — przepisy gry IFAB` };
+}
+
 export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
 export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "taktyka" | "var" | "karny" | "stały" | "kibice";
 export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc"; /** linia „🔁”: rodzaj budowy akcji (generatorAkcji, Budowa) — czyta transmisja */ akcja?: string }
@@ -144,6 +154,7 @@ export interface MeczLive {
   posStyl?: number;
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
   min: number; polowa: 1 | 2 | 3 | 4; dolicz: [number, number]; gd: number; gg: number; koniec: boolean;
+  /** B2: walkower — drużyna z mniej niż 7 zawodnikami na boisku (Przepis 3) */ walkower7?: "dom" | "gosc";
   gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   urazy: { min: number; klubId: string; id: string; tyg: number; dni?: number; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string; powod: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
@@ -452,6 +463,8 @@ const wykonawca = (s: StanGry, z: ZespolLive, r: "karne" | "wolne" | "rozne") =>
   return z.naBoisku.map((id) => s.zawodnicy[id]).filter((p) => p && p.poz !== "BR").sort((a, b) => ocen(b) - ocen(a))[0];
 };
 
+/** 2.1.21: współczynnik częstości rzutów karnych na żywo (było 0,09) — parytet z meczem symulowanym (karne z udziału goli + niewykorzystane). */
+const KARNE_NA_ZYWO = 0.099;
 /** Szansa gola z rzutu karnego w trakcie meczu (umiejętność, opanowanie, presja vs bramkarz) — wspólna dla decyzji zawodnika. */
 function pGolKarnego(m: MeczLive, wyk: Zawodnik, gk: Zawodnik | undefined): number {
   const presjaMn = m.min >= 80 || m.puchar ? (u(wyk, "presja") - 50) / 300 : 0;
@@ -479,6 +492,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
   if (m.sekwencjaKonca) m.sekwencjaKonca = undefined;
+  for (const zz of [m.dom, m.gosc]) walkowerSiedmiu(s, m, zz, `${m.min}'`); // B2: także po urazach bez wolnej zmiany
   m.min++;
   if (m.karne) { m.min--; krokKarnych(s, m); if (m.oczy) sledzOczu(s, m, "karne"); return false; }
   // doliczony czas z przebiegu połowy (gole, zmiany, kontuzje, VAR, incydenty, gra na czas) — ogłaszany w 45./90./105./120. minucie
@@ -608,7 +622,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     if (rnd() < 0.6) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: `⚡ ${G.wez([`${s.kluby[atak.klubId].nazwa} wychodzi spod pressingu jednym podaniem — za plecami obrońców pełno miejsca!`, `Pressing ${dopKlubu(s.kluby[obr.klubId].nazwa)} przełamany — długie podanie za linię i jest przestrzeń!`, `${s.kluby[atak.klubId].nazwa} rozgrywa na jeden kontakt pod presją i ucieka z pułapki!`])}` });
   }
   // ——— rzut karny (faul w polu karnym) ———
-  if (!przerwana && rnd() < lamP * 0.09 / 0.78 * sedziaNaZywo(s, m).karne) { // karne: profil sędziego (średnio ×1)
+  if (!przerwana && rnd() < lamP * KARNE_NA_ZYWO / 0.78 * sedziaNaZywo(s, m).karne) { // 2.1.21: częstość = mecz symulowany (pomiar: przy 0,09 EK ok. 0,27 vs 0,29 sym, I liga 0,28 vs 0,33; przy 0,1125 EK 0,34 — za dużo) // karne: profil sędziego (średnio ×1)
     const faulujacy = wybierzZ(s, obr.naBoisku, (z) => (z.poz === "OBR" ? 3 : 1));
     const wyk = wykonawca(s, atak, "karne"), gk = bramkarz(s, obr);
     sek.push({ x: X(86), y: los(40, 60), nosnik: nosnik(["NAP"]), zdarzenie: "faul" });
@@ -1024,6 +1038,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   // trybuny: reakcje na gole, przerwa, końcówka, protest, doping (dane/szablony), po ostatnim gwizdku — engine/generatorKibicow
   if (m.oczy) sledzOczu(s, m, minTxt); // 2.0.3: nota na żywo i kluczowe momenty śledzonego zawodnika
   if (m.tlo) return gol; // mecz tła: bez relacji pogody, ławki i trybun
+  try { zapiszMinutePowtorki(m, m.sekwencja); } catch { /* 2.1.22 (sesja 2, P50): tor piłki do powtórki — nie zatrzymuje meczu */ }
   for (const k of realizmMinuty(s, m, m.koniec ? "FT" : tekstMinuty(m))) m.komentarz.unshift(k); // pogoda, sędziowie, ławka (engine/realizmMeczu)
   for (const w of kibiceNaMinute(s, m)) m.komentarz.unshift({ min: m.koniec ? "FT" : tekstMinuty(m), typ: "kibice", tekst: w.tekst });
   return gol;
@@ -1318,13 +1333,19 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
   { const t = przekazanieOpaski(s, z, id, "czerwona", `${m.min}`); if (t) m.komentarz.unshift({ min: minTxt, typ: "info", strona, tekst: t }); }
   m.momentum += (strona === "dom" ? -1 : 1) * 0.25;
   m.wazne = { typ: "czerwona", strona, id, tekst: `Czerwona: ${nz(s, id)}` };
-  // IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem
-  if (z.naBoisku.length < 7 && !m.koniec) {
-    if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
-    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
-    if (m.polowa > 2) m.polowa = 2;
-    m.min = 90 + (m.dolicz?.[1] ?? 0);
-  }
+  walkowerSiedmiu(s, m, z, minTxt);
+}
+/** IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników (czerwone kartki, urazy bez wolnej zmiany)
+ *  — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem 0:3 (wynik korzystniejszy dla rywala zostaje). B2 (2.1.21): ta sama
+ *  reguła co mecz symulowany (mecz.ts: zagrajMecz). */
+function walkowerSiedmiu(s: StanGry, m: MeczLive, z: ZespolLive, minTxt: string) {
+  if (z.naBoisku.length >= 7 || m.koniec || m.walkower7) return;
+  const strona = z === m.dom ? "dom" : "gosc";
+  if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
+  m.walkower7 = strona;
+  m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
+  if (m.polowa > 2) m.polowa = 2;
+  m.min = 90 + (m.dolicz?.[1] ?? 0);
 }
 
 /** Kartka jako scena: przed kartką w akcji pojawia się faul (upadek rywala, gwizdek), o ile akcja nie skończyła się strzałem/golem. */
@@ -1366,7 +1387,7 @@ function zmianaGraczaWew(s: StanGry, m: MeczLive, schodzi: string, wchodzi: stri
   if (!z.naBoisku.includes(schodzi)) return "Tego zawodnika nie ma na boisku.";
   if (!z.lawka.includes(wchodzi)) return "Tego zawodnika nie ma na ławce.";
   if (z.zmiany >= m.zasady.limit + dodatkoweZmianyL2R(m)) return `Wykorzystano limit zmian (${m.zasady.limit}).`;
-  if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${m.zasady.okna} przerwy w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
+  if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${odm(m.zasady.okna, "przerwę", "przerwy", "przerw")} w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
   if (!m.zasady.powrotne && m.zmianyLog.some((x) => x.schodzi === wchodzi && x.klubId === z.klubId)) return "Zawodnik zmieniony nie może wrócić na boisko (w tej klasie nie ma zmian powrotnych).";
   { // przepis o młodzieżowcu: musi grać cały mecz — zejść może tylko za innego młodzieżowca
     const k = s.kluby[z.klubId]; const pz = k.poziom; const wym = m.puchar ? 0 : wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
@@ -1442,11 +1463,15 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
   const pos = m.staty.posN ? m.staty.posD / m.staty.posN : 0.5;
   const naszePos = m.moja === "dom" ? pos : 1 - pos;
   if (naszePos < 0.4 && m.min > 20) out.push("📊 Rywal dominuje w posiadaniu — rozważ zmianę ustawienia albo pressing.");
-  if (r < 0 && m.min >= 65 && z.nastawienie !== "ofensywne") out.push("⚔️ Przegrywamy — czas przejść na ofensywne i wpuścić napastnika.");
-  if (r > 0 && m.min >= 80 && z.nastawienie !== "obronne" && z.nastawienie !== "autobus") out.push("🛡 Prowadzimy — można zagęścić obronę i grać na czas.");
-  if (m.zasady.okna !== null) out.push(`🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}, przerwy na zmiany: ${z.oknaZmian.length}/${m.zasady.okna}.`);
-  else out.push(m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`);
-  return out.slice(0, 6);
+  // sesja 6: minuty z planu na wynik (odprawa: „Gdy przegrywamy / prowadzimy — od minuty”), domyślnie 65 / 80; „wpuść napastnika”
+  // tylko, gdy zostały zmiany i przerwy na nie; licznik zmian zawsze widoczny (nie wypada przy wielu podpowiedziach o zawodnikach)
+  const odP = s.taktyka?.plany?.przegrywamy?.odMinuty ?? 65, odW = s.taktyka?.plany?.prowadzimy?.odMinuty ?? 80;
+  const zmianyZostaly = z.zmiany < m.zasady.limit && (m.zasady.okna === null || z.oknaZmian.length < m.zasady.okna || przerwa(m));
+  if (r < 0 && m.min >= odP && z.nastawienie !== "ofensywne") out.push(zmianyZostaly ? "⚔️ Przegrywamy — czas przejść na ofensywne i wpuścić napastnika." : "⚔️ Przegrywamy — czas przejść na ofensywne (zmiany wykorzystane).");
+  if (r > 0 && m.min >= odW && z.nastawienie !== "obronne" && z.nastawienie !== "autobus") out.push("🛡 Prowadzimy — można zagęścić obronę i grać na czas.");
+  const licznik = m.zasady.okna !== null ? `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}, przerwy na zmiany: ${z.oknaZmian.length}/${m.zasady.okna}.`
+    : m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`;
+  return [...out.slice(0, 5), licznik];
 }
 /** Dograj do końca bez oglądania (albo do przerwy), bez decyzji gracza. Sesja 6 (zgłoszenie sesji 3, 2.1.19): na czas autogry zmiany w drużynie gracza robi asystent
  *  jak trener AI (m.asystent → zmieniaGracz: planZmian, okienka minutyZmian, zmiany po urazie); taktyka zostaje z planów gracza. */

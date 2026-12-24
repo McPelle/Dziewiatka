@@ -5,6 +5,7 @@
 //  • sztab — prawdziwi pracownicy klubu gracza (k.sztab), w klubach AI — wirtualni wg szczebla (sztab.ts: roleDlaPoziomu),
 //  • właściciel-inwestor — z generatora finansów (osobaWlasciciela).
 // Reszta (wiceprezes, skarbnik, sekretarz, działacze, wolontariusze, trenerzy dzieci…) — z regionalnych pul imion i nazwisk.
+import { indeksImion } from "../osobyGenerowane/indeks";
 import { dnaOsoby, haszDna, losDna } from "../dna";
 import { osobaWlasciciela, wlascicielKlubu } from "../generatorFinansow";
 import { osobaZKlucza, osobowoscOsoby } from "../generatorRozmow/osobowosc";
@@ -283,6 +284,16 @@ function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia
   const plec = los.szansa(KOBIETY[rola] ?? 0.08) ? "K" : "M";
   let o = nowaOsoba(los, id, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });
   for (let p = 0; p < 4 && uzyteNazwiska?.has(rdzenNazw(o.nazwisko)); p++) o = nowaOsoba(los, `${id}#${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });
+  // sesja 7 (decyzja 23.12 wieczór): imię i nazwisko jedyne w świecie gry — omija osoby już obecne w indeksie świata (sama siebie
+  // poznaje po DNA z trwałego klucza; generowana co sezon na nowo daje to samo, bo zajęte przez nią imię jest jej)
+  if (k.id === s.mojKlub) { const ja = `d:${haszDna(`swiat:${id}`) >>> 0}`, ind = indeksImion(s); // tylko klub gracza: tam życie klubu jest zapisane i widoczne; inne kluby — czysta funkcja klucza (ludzie świata przejmują je przez rejestr)
+    // sesja 7 (24.12, ciągłość): osoba już zapisana w życiu klubu (s.zycieKlubu.osoby, ten sam id) zachowuje imię, o ile indeks
+    // świata nie przypisuje go nikomu innemu — bez tego łańcuch omijania zależał od bieżącego indeksu i po zmianie świata ta sama
+    // osoba (to samo DNA) dostawała inne imię (zapis 2.1.19, kariera zawodnika: wolontariusz w 48. dniu sezonu)
+    const zyc = (s as { zycieKlubu?: StanZyciaKlubu }).zycieKlubu, byl = zyc?.klubId === k.id ? zyc.osoby?.find((x) => x.id === id) : undefined;
+    const kBył = byl ? ind.get(`${byl.imie} ${byl.nazwisko}`) : undefined;
+    if (byl && byl.imie && byl.nazwisko && (kBył === undefined || kBył === ja || kBył === `d:${byl.dna >>> 0}`)) o = { ...o, imie: byl.imie, nazwisko: byl.nazwisko };
+    else for (let p = 0; p < 16; p++) { const kto = ind.get(`${o.imie} ${o.nazwisko}`); if (kto === undefined || kto === ja) break; o = nowaOsoba(new Los("zycie-wolne", id, p), `${id}#w${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto }); } }
   uzyteNazwiska?.add(rdzenNazw(o.nazwisko));
   o = { ...o, dna: haszDna(`swiat:${id}`) }; // DNA zawsze z trwałego klucza osoby
   const gm = sz === "gminny" || sz === "regionalny" || sz === "trzecia";

@@ -60,7 +60,7 @@ export const zajetoMB = () => (manifestPobranych()?.rozmiar ?? 0) / 1048576;
 let worker: Worker | null = null, gotowy = false, nastId = 1;
 const oczekujace = new Map<number, Zadanie>();
 interface Fraza { buf: AudioBuffer; sucha: number; pauza: number }
-interface Zadanie { id: number; klucz: string; rola: RolaGlosu; frazy: Fraza[]; koniec: boolean; anulowane: boolean; cichy?: boolean; start?: number; zakonczone?: () => void; t0: number; msPierwszej?: number }
+interface Zadanie { id: number; klucz: string; rola: RolaGlosu; /** sesja 7: megafon — bez pogłosu trybun */ megafon?: boolean; frazy: Fraza[]; koniec: boolean; anulowane: boolean; cichy?: boolean; start?: number; zakonczone?: () => void; t0: number; msPierwszej?: number }
 export const pomiary: { pierwszaFrazaMs: number[]; trafieniaCache: number; pominiete: number; bledy: string[] } = { pierwszaFrazaMs: [], trafieniaCache: 0, pominiete: 0, bledy: [] };
 
 function zapewnijWorker(m: ZapisanyManifest): Worker {
@@ -125,7 +125,7 @@ function zagraj(z: Zadanie, f: Fraza) {
   const t = Math.max(ctx.currentTime + 0.03, kursor);
   z.start ??= t;
   const s = ctx.createBufferSource(); s.buffer = f.buf; s.connect(wyjscie); s.start(t);
-  if (z.rola === "spiker") { const w = wysylkaSpikera(ctx, wyjscie); if (w) s.connect(w); }
+  if (z.rola === "spiker") { const w = wysylkaSpikera(ctx, wyjscie); if (w && !z.megafon) s.connect(w); } // megafon: jedna tuba przy linii, nie głośniki trybun
   // sesja 7: komentator przy boisku (hala, plaża — stolik przy linii, nie kabina) — mikrofon łapie trochę akustyki obiektu
   else if (z.rola === "komentator") { const w = wysylkaKomentatora(ctx, wyjscie); if (w) s.connect(w); }
   zrodla.add(s); s.onended = () => { zrodla.delete(s); };
@@ -136,6 +136,13 @@ function zagraj(z: Zadanie, f: Fraza) {
 }
 // pkt 42: spiker mówi przez nagłośnienie obiektu — jego głos wraca pogłosem stadionu albo hali (IR z dźwięku meczu).
 // Poziom wysyłki rośnie z RT60 (w hali z gołym sufitem ~3 s spiker „pływa”, na otwartym boisku prawie sucho).
+/** Sesja 7: spiker na meczu dostaje geometrię obiektu (rt60, odległość trybun, pojemność) — DSP liczy z niej barwę i echo głośników. */
+function zObiektem<T extends Emocje>(rola: RolaGlosu, o: T): T {
+  if (rola !== "spiker") return o;
+  if (!sluchaPoglosu) { sluchaPoglosu = true; sluchajPoglosuObiektu((p) => { irSpikera = p; if (splotSpikera) ustawIrSpikera(); }); }
+  const p = irSpikera; if (!p || o.obiekt) return o;
+  return { ...o, obiekt: { rt60: Math.round(p.rt60 * 10) / 10, odleglosc: p.odleglosc != null ? Math.round(p.odleglosc) : undefined, pojemnosc: p.pojemnosc, hala: p.hala, otwarte: p.otwarte } };
+}
 let splotSpikera: { ctx: BaseAudioContext; wej: GainNode; spl: ConvolverNode } | null = null, irSpikera: Parameters<Parameters<typeof sluchajPoglosuObiektu>[0]>[0] = null, sluchaPoglosu = false;
 function wysylkaSpikera(ctx: AudioContext, wyj: AudioNode): GainNode | null {
   if (!sluchaPoglosu) { sluchaPoglosu = true; sluchajPoglosuObiektu((p) => { irSpikera = p; if (splotSpikera) ustawIrSpikera(); }); }
@@ -202,19 +209,19 @@ export function mowNeuronowo(tekst: string, rola: RolaGlosu, profil: ProfilGlosu
   // komentarz nie może się wlec za meczem: kwestia, która zabrzmiałaby za > 4 s, jest pomijana (chyba że ważna)
   const zaleglosc = kursor - ctx.currentTime;
   if (rola === "komentator" && !o.przerwij && (o.emocje ?? 0) < 0.8 && zaleglosc > 4) { pomiary.pominiete++; return true; }
-  const w = parametryWypowiedzi(profil, rola, o);
-  const klucz = kluczWypowiedzi(tekst, w);
+  const w = parametryWypowiedzi(profil, rola, zObiektem(rola, o));
+  const klucz = kluczWypowiedzi(tekst, w), megafon = w.dsp.pa?.rodzaj === "megafon";
   const zap = PAMIEC.get(klucz);
   if (zap) {
     pomiary.trafieniaCache++;
     PAMIEC.delete(klucz); PAMIEC.set(klucz, zap);
-    const z: Zadanie = { id: -1, klucz, rola, frazy: zap, koniec: true, anulowane: false, t0: performance.now() };
+    const z: Zadanie = { id: -1, klucz, rola, megafon, frazy: zap, koniec: true, anulowane: false, t0: performance.now() };
     for (const f of zap) zagraj(z, f);
     return true;
   }
   zapewnijWorker(m);
   const id = nastId++;
-  const z: Zadanie = { id, klucz, rola, frazy: [], koniec: false, anulowane: false, t0: performance.now() };
+  const z: Zadanie = { id, klucz, rola, megafon, frazy: [], koniec: false, anulowane: false, t0: performance.now() };
   oczekujace.set(id, z);
   wyslij({ typ: "mow", id, tekst, w, prio: o.prio ?? (o.przerwij ? 2 : rola === "komentator" || rola === "spiker" ? 1 : 1) });
   return true;
@@ -225,7 +232,7 @@ export function przygotuj(teksty: { tekst: string; rola: RolaGlosu; profil: Prof
   const m = manifestPobranych(); if (!m || !glosyAktywne()) return;
   zapewnijWorker(m);
   for (const t of teksty) {
-    const w = parametryWypowiedzi(t.profil, t.rola, t.e);
+    const w = parametryWypowiedzi(t.profil, t.rola, zObiektem(t.rola, t.e ?? {}));
     const klucz = kluczWypowiedzi(t.tekst, w);
     if (PAMIEC.has(klucz)) continue;
     const id = nastId++;

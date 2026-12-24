@@ -169,7 +169,7 @@ export function WykresSlupki({ dane, wys = 90, kolor = KOL.akcent as string, pod
           </View>
         ))}
       </View>
-      {podpisy ? <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }}>{dane.map((d, i) => <Text key={i} style={[TYP.mikro, { flex: 1, color: KOL.tekst3, textAlign: "center", fontSize: 9.5 }]} numberOfLines={1}>{d.e}</Text>)}</View> : null}
+      {podpisy ? <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }}>{dane.map((d, i) => <Text key={i} style={[TYP.mikro, { flex: 1, color: KOL.tekst3, textAlign: "center", fontSize: 10 }]} numberOfLines={1}>{d.e}</Text>)}</View> : null}
     </View>
   );
 }

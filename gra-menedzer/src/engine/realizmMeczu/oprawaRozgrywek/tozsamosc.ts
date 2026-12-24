@@ -152,7 +152,10 @@ const wers = (t: string) => t.toUpperCase().replace(/\s+/g, " ").trim();
 // ——— tożsamości ————————————————————————————————————————————————————————————————————————————————————
 /** Liga (każda grupa każdego szczebla każdego województwa — osobna tożsamość). */
 /** zKontekst — związek z meczu (klubów), gdy nazwa ligi nie mówi, czyja jest (ogólne „IV liga”, „Klasa A” w grze bez ścieżki). */
-export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false, zKontekst?: DaneZpn): TozsamoscRozgrywek {
+/** Sezon 2026/27 (rok początku) — sezon stulecia Ekstraklasy i partnerów tytularnych lig centralnych znanych z oficjalnych źródeł. */
+const SEZON_STULECIA = 2026;
+export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false, zKontekst?: DaneZpn, sezon?: number): TozsamoscRozgrywek {
+  const tenSezon = sezon == null || sezon === SEZON_STULECIA; // brak sezonu (stare wywołania, testy) — stan 2026/27
   const nazwa = nazwaLigi(nazwaWewn);
   const sz = szczebelLigi(nazwaWewn, poziom);
   const centr = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga";
@@ -170,13 +173,16 @@ export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false, 
   // nazwa handlowa bez regionu („Klasa Okręgowa”, „KEEZA Klasa A”) — dopisz związek, żeby belka mówiła, czyje to rozgrywki
   if (z && !centr && !znak.includes("·") && !z.wzorLigi.test(nazwa) && !new RegExp(z.przymiotnik.slice(0, 5), "i").test(nazwa)) znak = `${znak} · ${z.skrot.toUpperCase()}`;
   const org = sz === "ekstraklasa" ? "Ekstraklasa S.A." : centr ? "PZPN" : z ? z.mian : "ZPN";
-  const motyw = sz === "ekstraklasa" ? "sezon stulecia ligi" : sz === "1liga" ? "zaplecze Ekstraklasy" : sz === "2liga" ? "szczebel centralny" : sz === "3liga" ? "szczebel centralny, grupy międzywojewódzkie" : z ? `rozgrywki ${z.dop}` : undefined;
+  const motyw = sz === "ekstraklasa" ? (tenSezon ? "sezon stulecia ligi" : "najwyższa klasa rozgrywkowa") : sz === "1liga" ? "zaplecze Ekstraklasy" : sz === "2liga" ? "szczebel centralny" : sz === "3liga" ? "szczebel centralny, grupy międzywojewódzkie" : z ? `rozgrywki ${z.dop}` : undefined;
   const br = centr ? BARWY_ID[sz === "ekstraklasa" ? "ekstraklasa" : sz === "1liga" ? "l1" : sz === "2liga" ? "l2" : "l3"] : barwyRegionalne(plik, z);
-  const plikOprawy = sz === "ekstraklasa" ? "ekstraklasa_100" : plik; // sezon 2026/27: logo jubileuszowe 100-lecia (assets/ligi/ekstraklasa_100.png)
+  const plikOprawy = sz === "ekstraklasa" && tenSezon ? "ekstraklasa_100" : plik; // tylko sezon 2026/27: logo jubileuszowe 100-lecia (assets/ligi/ekstraklasa_100.png); dalej — emblemat ligi
   // szczebel centralny: na nośnikach ZAWSZE pełna nazwa z partnerem tytularnym 2026/27 (także gdy ścieżka nazywa ligę „III liga”)
   const OFICJALNA: Partial<Record<string, string>> = { ekstraklasa: "PKO BP Ekstraklasa", "1liga": "Betclic 1. Liga", "2liga": "Betclic 2. Liga", "3liga": "Betclic 3. Liga" };
   const grupa = sz === "3liga" ? (nazwa.match(/,?\s*gr(?:\.|upa)\s*[IV]+/i)?.[0] ?? "") : "";
-  const nazwaStad = centr && !/PKO|Betclic/i.test(nazwa) ? `${OFICJALNA[sz]}${grupa}` : nazwa;
+  // sesja 7 (#78): partner tytularny 2026/27 dopisywany tylko do nazwy GENERYCZNEJ ligi w tym sezonie; nazwa zmieniona przez roczną
+  // aktualizację świata (nowy partner ze źródła) zostaje, jak jest; w innym sezonie bez źródła — nazwa ligi bez partnera
+  const generyczna = /^(ekstraklasa|i{1,3}\s*liga|[123]\.\s*liga)\b/i.test(nazwa.trim()) && !/PKO|Betclic/i.test(nazwa);
+  const nazwaStad = centr && generyczna && tenSezon ? `${OFICJALNA[sz]}${grupa}` : nazwa;
   return {
     barwyZrodla: br.barwy, zrodloDanych: br.zrodlo, nazwaStadion: wers(nazwaStad),
     klucz: `${baraz ? "baraz" : "liga"}:${nazwaWewn}${zZnaku ? `@${zZnaku.kod}` : ""}`, rodzaj: baraz ? "baraz" : "liga", nazwa, krotka: wers(nazwaStad), znak: znak || undefined, organizator: org,

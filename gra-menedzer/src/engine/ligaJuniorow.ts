@@ -12,6 +12,16 @@ import { zpnGracza } from "./zpn";
 import { rozwinAtrybuty } from "./atrybuty";
 import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
+import { CLJ_SKLADY, type GrupaClj, type SkladClj } from "../data/cljSklad";
+import { kwestiaOsoby } from "./generatorRozmow/kwestiaOsoby"; // pkt 47: trener akademii nie powtarza oceny co miesiąc
+
+/** Słowa trenera akademii o juniorze miesiąca (pkt 47 cz. 2: bez powtórek tej samej osoby w sezonie). */
+const SLOWA_TALENT = ["To materiał na pierwszy zespół.", "Za rok może pukać do seniorów.", "Takiego chłopaka nie wolno nam przegapić.", "Ma coś, czego nie nauczysz — czuje grę.",
+  "Jeśli utrzyma głowę, zagra wyżej niż my wszyscy.", "Trzeba mu dać minuty z rezerwami.", "Widzę w nim przyszłego zawodnika pierwszej drużyny.", "Rzadko trafia się taki talent w jednym roczniku.",
+  "Na treningach z seniorami nie odstawał ani trochę.", "Za kilka lat będziemy o nim mówić z dumą."] as const;
+const SLOWA_ROZWOJ = ["Solidnie się rozwija.", "Pracuje, nie odpuszcza — to procentuje.", "Krok po kroku idzie do przodu.", "Najbardziej cieszy mnie jego regularność.",
+  "Zasłużył, był najrówniejszy w tym miesiącu.", "Jeszcze dużo pracy, ale kierunek jest dobry.", "Trening po treningu robi postępy.", "Dał drużynie więcej, niż widać w statystykach.",
+  "Słucha uwag i od razu je wprowadza.", "Takich chłopaków potrzebuje każda szatnia."] as const;
 
 const KAT: KatJun[] = ["U19", "U17"];
 const MIN_LIGI_JUN = 6; // najmniejsza liga juniorów szczebla (mniej klubów regionu — schodzą do niższej ligi)
@@ -113,9 +123,42 @@ export function inicjujRozgrywkiJun(s: StanGry): void {
     for (const kat of KAT) ligi.push({ kat, poziom: p, nazwa: nazwaLigi(s, kat, p), kluby: [...grupa], terminarz: terminarzJun(grupa), wyniki: [] });
   }
   // Puchar wojewódzki juniorów — kluby juniorskich szczebli wojewódzkich i wyżej (poziom ≤ 5).
+  for (const kat of KAT) prawdziwaClj(s, ligi, kat); // sesja 7: prawdziwy skład CLJ z paczki danych (gdy jest); brak danych — model
   const pucharKluby = kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) <= 5);
   const puchary: PucharJun[] = KAT.map((kat) => ({ kat, nazwa: nazwaPucharu(s, kat), runda: 0, pary: losujPary(pucharKluby) }));
   s.juniorRozgrywki = { ligi, puchary };
+}
+
+// ——— sesja 7: prawdziwy skład CLJ (paczka danych, src/data/cljSklad.ts) ———
+let sklTest: readonly SkladClj[] | null = null;
+/** Tylko testy: podstawia składy CLJ (null = dane z paczki). */
+export function ustawSkladyCljTestowe(x: readonly SkladClj[] | null) { sklTest = x; }
+/** Ostatni raport podmiany (testy, raport paczki): kluby z listy PZPN, których nie ma w świecie gry. */
+export const raportClj: { sezon?: number; kat?: KatJun; grupa?: string; uczestnicy: number; brak: string[] }[] = [];
+/** Grupa CLJ z klubem gracza w tym sezonie i kategorii — albo nic (wtedy zostaje model). */
+export function grupaCljGracza(s: StanGry, kat: KatJun): GrupaClj | undefined {
+  const sk = (sklTest ?? CLJ_SKLADY).find((x) => x.sezon === s.sezon)?.[kat];
+  const moja = s.kluby[s.mojKlub]?.nazwa;
+  return moja ? sk?.find((g) => g.kluby.includes(moja)) : undefined;
+}
+/** Podmienia ligę juniorów klubu gracza (kategoria `kat`) na prawdziwą grupę CLJ — gdy paczka ma skład na ten sezon i klub gracza
+ *  jest w jednej z grup. Kluby grupy wypadają z innych lig tej kategorii; kluby spoza świata gry pomijane (raport). Liga powstaje
+ *  na starcie sezonu, więc trwająca liga starego zapisu się nie zmienia (podmiana od kolejnego sezonu gry). */
+function prawdziwaClj(s: StanGry, ligi: LigaJun[], kat: KatJun): void {
+  const g = grupaCljGracza(s, kat); if (!g) return;
+  const poNazwie = new Map<string, string>(); for (const [id, k] of Object.entries(s.kluby)) if (k && !poNazwie.has(k.nazwa)) poNazwie.set(k.nazwa, id);
+  const ids = g.kluby.map((n) => poNazwie.get(n)).filter((x): x is string => !!x);
+  const brak = g.kluby.filter((n) => !poNazwie.has(n));
+  raportClj.push({ sezon: s.sezon, kat, grupa: g.nazwa, uczestnicy: ids.length, brak });
+  if (ids.length < 3 || !ids.includes(s.mojKlub)) return;
+  const zbior = new Set(ids);
+  for (let i = ligi.length - 1; i >= 0; i--) {
+    const l = ligi[i]; if (l.kat !== kat) continue;
+    const przed = l.kluby.length; l.kluby = l.kluby.filter((id) => !zbior.has(id));
+    if (l.kluby.length < 3) ligi.splice(i, 1); else if (l.kluby.length !== przed) l.terminarz = terminarzJun(l.kluby);
+  }
+  const nazwa = `${nazwaLigi(s, kat, 1)}${g.nazwa ? ` — ${g.nazwa}` : ""}`;
+  ligi.push({ kat, poziom: 1, nazwa, kluby: ids, terminarz: terminarzJun(ids), wyniki: [] });
 }
 
 /** Awanse i spadki w piramidzie juniorskiej wg wyników (PZPN): mistrz ligi w górę, ostatni w dół.
@@ -341,7 +384,7 @@ function juniorMiesiaca(s: StanGry, kat: KatJun) {
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1).replace(".", ",")}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1).replace(".", ",")}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${kwestiaOsoby(s, `trenerAkademii|${kat}`, z.potencjal - z.umiej >= 15 ? SLOWA_TALENT : SLOWA_ROZWOJ)}”` });
 }
 /** Raport trenera akademii: najwięksi talenci kategorii z oceną perspektyw. */
 export function raportAkademii(s: StanGry, kat: KatJun): { id: string; tekst: string }[] {

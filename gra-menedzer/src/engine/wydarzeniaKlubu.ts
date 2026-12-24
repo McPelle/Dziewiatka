@@ -2,6 +2,7 @@
 //  • #75 sezonowe wydarzenia: opłatek klubowy przed przerwą zimową, plebiscyt lokalnej gazety na najlepszego sportowca
 //    regionu (styczeń), gala podsumowania sezonu w wojewódzkim ZPN (koniec sezonu);
 //  • #51 dni klubu organizowane przez Ciebie: festyn, dzień otwarty, turniej dla dzieci — koszt, przychód, zaufanie kibiców.
+import { polowaLigi } from "./kalendarz";
 import type { StanGry, Zawodnik } from "./types";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { mediaRegionu } from "./region";
@@ -16,7 +17,7 @@ const gwiazda = (s: StanGry) => [...kadra(s)].sort((a, b) => (b.gole * 3 + b.asy
 
 /** Co kolejkę (r = numer rozgrywanej kolejki od 0, n = liczba kolejek). Zwraca komunikaty. */
 export function wydarzeniaSezonowe(s: StanGry, r: number, n: number): string[] {
-  const out: string[] = []; const pol = Math.ceil(n / 2);
+  const out: string[] = []; const pol = polowaLigi(s, undefined, n);
   if (r === pol - 1 && !zrobione(s, "oplatek")) { // ostatnia kolejka jesieni: w grudniu — opłatek od razu; w listopadzie (ligi regionalne) — kolacja na zakończenie rundy, opłatek w połowie grudnia (dzienWydarzenKlubu)
     let dz: Date | null = null; try { dz = dataGry(s); } catch { /* */ }
     if (dz && dz.getMonth() !== 11) { out.push(zakonczenieRundy(s)); return out; }
@@ -72,7 +73,7 @@ const ileRazy = (s: StanGry) => ((s as unknown as { dniKlubu?: Record<string, nu
 
 /** Czy można zorganizować dzień klubu (raz na rundę: jesień / wiosna). */
 export function moznaDzienKlubu(s: StanGry, n: number): boolean {
-  const runda = `${s.sezon}-${s.kolejka < Math.ceil(n / 2) ? "J" : "W"}`; return !ileRazy(s)[runda];
+  const runda = `${s.sezon}-${s.kolejka < polowaLigi(s, undefined, n) ? "J" : "W"}`; return !ileRazy(s)[runda];
 }
 export function organizujDzienKlubu(s: StanGry, typ: DzienKlubu, n: number): string {
   if (!moznaDzienKlubu(s, n)) return "W tej rundzie klub już zorganizował dzień klubu.";
@@ -81,7 +82,7 @@ export function organizujDzienKlubu(s: StanGry, typ: DzienKlubu, n: number): str
   const koszt = Math.round((typ === "festyn" ? 1800 : typ === "otwarty" ? 500 : 1100) * skala / 100) * 100;
   const przychod = Math.round(ludzie * (typ === "festyn" ? 28 : typ === "otwarty" ? 6 : 12) / 100) * 100;
   k.kasa += przychod - koszt; kibice(s, typ === "otwarty" ? 4 : 3);
-  ileRazy(s)[`${s.sezon}-${s.kolejka < Math.ceil(n / 2) ? "J" : "W"}`] = 1;
+  ileRazy(s)[`${s.sezon}-${s.kolejka < polowaLigi(s, undefined, n) ? "J" : "W"}`] = 1;
   const extra = typ === "turniej" && Math.random() < 0.35 ? " Trener akademii wypatrzył dwóch zdolnych chłopaków — zaproszeni na testy do juniorów." : typ === "festyn" && Math.random() < 0.3 ? " Mecz oldbojów skończył się remisem i dogrywką przy grillu." : "";
   return `${DNI_KLUBU[typ].ikona} ${DNI_KLUBU[typ].nazwa}: przyszło ok. ${ludzie.toLocaleString("pl-PL")} osób${pogoda < 0.2 ? " (deszcz przerzedził frekwencję)" : ""}. Koszt ${zl(koszt)}, przychód ${zl(przychod)} — bilans ${zl(przychod - koszt)}. Zaufanie kibiców w górę.${extra}`;
 }

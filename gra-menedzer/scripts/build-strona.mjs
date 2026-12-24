@@ -103,7 +103,27 @@ for (let [f, js] of tresci) {
   for (const [a, b] of nazwy) if (a !== b && js.includes(JS_URL + a)) js = js.split(JS_URL + a).join(JS_URL + b);
   writeFileSync(join(OUT, JS_URL, nazwy.get(f)), js);
 }
-const startoweN = startowe.map((f) => nazwy.get(f)), leniweN = leniwe.map((f) => nazwy.get(f));
+// 2.1.22 (c): skrypt startowy (ok. 15 MB) w częściach do 6 MB na granicach modułów (`\n__d(`) — ładowane po kolei jak jeden plik
+// (definicje modułów są globalne, uruchomienie gry `__r(…)` jest na końcu ostatniej części). Pamięć podręczna przeglądarki bez
+// dysku (karta prywatna, WebView / przeglądarka testów z pamięcią w RAM) nie przyjmuje pliku większego niż 1/8 swojej pojemności
+// (ok. 10 MB): jeden plik szedł przy KAŻDYM starcie od nowa z serwera, a kod nie trafiał do pamięci skompilowanego kodu (V8
+// kompilował go i zapisywał co start: ok. 1 s wątku na iPhonie SE przed menu z „Kontynuuj karierę”). Części trafiają do niej.
+const CZESC_STARTU = 6 * 1048576;
+const czesciStartu = new Map(); // nazwa skryptu startowego → nazwy jego części (w kolejności)
+for (const f of startowe) {
+  const n = nazwy.get(f), p = join(OUT, JS_URL, n), js = readFileSync(p, "utf8");
+  if (js.length <= CZESC_STARTU) continue;
+  const ile = Math.ceil(js.length / CZESC_STARTU), czesci = [];
+  let od = 0;
+  for (let k = 1; k < ile; k++) { const i = js.indexOf("\n__d(", Math.max(od, Math.round((js.length / ile) * k))); if (i < 0) break; czesci.push(js.slice(od, i + 1)); od = i + 1; }
+  czesci.push(js.slice(od));
+  if (czesci.join("") !== js) throw new Error(`podział ${n}: części nie składają się w całość`);
+  rmSync(p);
+  const nn = czesci.map((c, k) => { const x = f.replace(/-[0-9a-f]{16,}\.js$/, "") + `-${k + 1}-` + sha(c) + ".js"; writeFileSync(join(OUT, JS_URL, x), c); return x; });
+  czesciStartu.set(n, nn);
+}
+const startoweN = startowe.flatMap((f) => czesciStartu.get(nazwy.get(f)) ?? [nazwy.get(f)]), leniweN = leniwe.map((f) => nazwy.get(f));
+if (czesciStartu.size) console.error(`Skrypt startowy w częściach: ${[...czesciStartu.values()].map((x) => x.length).join(", ")} (do ${CZESC_STARTU / 1048576} MB, pamięć podręczna bez dysku)`);
 const hash = sha(startoweN.join("|") + leniweN.join("|"), 10);
 console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB), części leniwe ${leniweN.length} (${(leniweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB); obrazy wyjęte z JS: ${osadzone} (${(osadzoneB / 1048576).toFixed(1)} MB base64); moduły obrazów zebrane w tablice: ${modulyObrazow}`);
 

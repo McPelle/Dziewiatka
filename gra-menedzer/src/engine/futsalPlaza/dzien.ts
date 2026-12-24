@@ -1,5 +1,6 @@
 // Futsal i piłka plażowa — dzień (wspólny dla obu trybów, wołany z silnika dnia): zgody, oferty, dołączenie,
 // rozgrywanie kolejek (symulacja, statystyki, tabela), rozwój, powołania. Osoby — te same co w smaczkach B.
+import { efektTaktykiFP, taktykaFP } from "./taktykaFP";
 import type { StanGry, Zawodnik } from "../types";
 import { dataB, decydujeGracz, dzienB, isoB, logB, osobaB, osobyB, pelne } from "../smaczkiB/stan";
 import { odm } from "../losuj";
@@ -264,7 +265,9 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           return true;
         });
         const bon = (i: number) => ok.filter((g) => g.idx === i).reduce((x, g) => x + Math.max(0, (g.z.umiej ?? 50) - 45) / 6, 0);
-        const m = symulujMecz(s, L, k, a, b, bon(a), bon(b));
+        // sesja 6: taktyka drużyny hali/plaży (taktykaFP — asystent = 0, wybór ręczny gorzej dopasowany = minus)
+        const tak = (i: number, r: number) => efektTaktykiFP(taktykaFP(s, L.dysc, L.druzyny[i].nazwa), L.dysc, L.druzyny[i].sila - L.druzyny[r].sila);
+        const m = symulujMecz(s, L, k, a, b, bon(a) + tak(a, b), bon(b) + tak(b, a));
         for (const g of ok) { zagrali.set(`${g.z.id}|${L.terminy[k]}`, L.key); graOsoby(s, g.z, g.o, g.u, L, k, m, g.idx, flagi); }
         return m;
       });

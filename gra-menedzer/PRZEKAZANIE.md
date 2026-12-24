@@ -104,6 +104,7 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - Kalendarz plaży 2026: oficjalny terminarz turniejów Ekstraklasy niedostępny (pzpn.pl, laczynaspilka.pl 403) — daty turniejów MODEL; format MP z półfinałem (KPZPN) do weryfikacji regulaminem MP.
 
 ## CO JEST W TOKU
+- **Do sprawdzenia (sesja 2, 24.12.2026): uchwała PZPN o statusie zawodnika.** Zawodnik przesunięty z rezerw do pierwszego zespołu na szczeblu z umowami zawodowymi zostaje na dotychczasowym typie umowy do przełomu sezonu (`aktualizujTypyKontraktow` w `sezon.ts`); wczytanie zapisu robi to samo. Bez źródła PZPN reguły nie zmieniamy.
 Nic otwartego — użytkownik ma listę kolejnych poprawek, zapytać o nie.
 
 ## Następne drobne pomysły (po realnych składach)

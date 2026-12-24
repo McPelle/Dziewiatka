@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { OSIAGNIECIA, TRUDNOSCI, trudnosc, type Osiagniecie } from "../engine/osiagniecia";
 import type { StanGry } from "../engine/types";
 import { NAZWA_TRYBU_TLA, trybTla, ustawTrybTla, type TrybTla } from "../engine/silnikSymulacja/hakTla";
+import { ostrzezenieModelu } from "../engine/modeleMeczu"; // P52
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
@@ -26,6 +27,7 @@ export function Osiagniecia({ s, odswiez, baza = OSIAGNIECIA, ustawienia = true 
         {(Object.keys(NAZWA_TRYBU_TLA) as TrybTla[]).map((t) => <Pressable key={t} onPress={() => { ustawTrybTla(s, t); odswiez(); }} style={[st.chip, { marginBottom: 0 }, trybTla(s) === t && st.chipAktywny]}><Text style={{ color: trybTla(s) === t ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{NAZWA_TRYBU_TLA[t].nazwa}</Text></Pressable>)}
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>{NAZWA_TRYBU_TLA[trybTla(s)].opis}</Text>
+      {trybTla(s) !== "wszystko" ? (() => { const o = ostrzezenieModelu(s.kluby[s.mojKlub]?.poziom ?? 1); return o ? <Text style={[st.maly, { marginTop: 4, color: K.szary }]}>{o}</Text> : null; })() : null /* P52: zmierzone różnice modelu szybkiego (engine/modeleMeczu) */}
       <Pressable accessibilityRole="button" onPress={() => { s.samouczekZrobiony = false; odswiez(); }} style={{ marginTop: 6, minHeight: 44, justifyContent: "center" }}><TekstZIkona tekst="📖 Pokaż samouczek ponownie" styl={[st.maly, { color: K.niebieski }]} kolorIkony={K.niebieski} /></Pressable>
       </> : null}
       {otw && baza.map((o) => (

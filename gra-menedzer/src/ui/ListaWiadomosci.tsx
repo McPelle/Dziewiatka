@@ -20,7 +20,7 @@ export function ListaWiadomosci({ s, lista, przypiete = true }: { s: StanGry; li
         {/* ważne wiadomości (nagroda, zarząd, trofea, awanse) przypięte, gdy zasłania je natłok nowych (engine/skrzynka.ts) */}
         {(przypiete ? przypieteWiadomosci(s, wszystkieWiad ? 12 : 5) : []).map((w, i) => (
           <View key={`p${i}`} style={[st.wiersz, { alignItems: "flex-start", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
-            <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginTop: 3 }}>WAŻNE</Text>
+            <Text style={{ color: M.akcent, fontSize: 10, fontWeight: "900", letterSpacing: 1.2, marginTop: 3 }}>WAŻNE</Text>
             <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{ujednolicNazwyLig(w.tekst, s.ligi).replace(/ {2,}/g, " ")}</Text>
           </View>
         ))}
@@ -33,7 +33,7 @@ export function ListaWiadomosci({ s, lista, przypiete = true }: { s: StanGry; li
                 <IkonaLubEmoji znak={ik} rozmiar={16} kolor={i === 0 ? M.akcent : "#b9c8da"} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                {i === 0 ? <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginBottom: 1 }}>NAJNOWSZA</Text> : null}
+                {i === 0 ? <Text style={{ color: M.akcent, fontSize: 10, fontWeight: "900", letterSpacing: 1.2, marginBottom: 1 }}>NAJNOWSZA</Text> : null}
                 <Text style={[st.maly, { color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18, fontWeight: i === 0 ? "600" : "400" }]}>{tekst}</Text>
               </View>
             </View>

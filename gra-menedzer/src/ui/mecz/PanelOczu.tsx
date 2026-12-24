@@ -31,11 +31,11 @@ export function HudOczu({ s, m }: { s: StanGry; m: MeczLive }) {
         <Text style={[st.maly, { fontSize: 10.5 }]} numberOfLines={1}>{status} · {min}′ · ⚡ {udane}/{o.historia.length}</Text>
       </View>
       <View style={{ alignItems: "center", minWidth: 54 }}>
-        <Text style={[st.maly, { fontSize: 9.5 }]}>NOTA</Text>
+        <Text style={[st.maly, { fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ }]}>NOTA</Text>
         <Text testID="nota-na-zywo" style={{ color: nota == null ? K.szary : nota >= 7.5 ? K.zielony : nota < 5.5 ? K.czerwony : KOLOR_OCENY.srednia, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }}>{nota == null ? "–" : dec(nota, 1)}<Text style={{ fontSize: 11, color: trend > 0.05 ? K.zielony : trend < -0.05 ? K.czerwony : K.szary }}>{trend > 0.05 ? " ▲" : trend < -0.05 ? " ▼" : ""}</Text></Text>
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={[st.maly, { fontSize: 9.5 }]}>KONDYCJA {kond}%</Text>
+        <Text style={[st.maly, { fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ }]}>KONDYCJA {kond}%</Text>
         <View style={{ height: 6, borderRadius: 3, backgroundColor: K.karta2, marginTop: 2 }}><View style={{ width: `${kond}%`, height: 6, borderRadius: 3, backgroundColor: kond < 55 ? K.czerwony : kond < 70 ? KOLOR_OCENY.srednia : K.zielony }} /></View>
       </View>
     </View>

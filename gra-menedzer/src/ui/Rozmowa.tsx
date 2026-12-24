@@ -1,6 +1,7 @@
 // Rozmowa — okno dialogowe generatora rozmów (engine/generatorRozmow): zawodnicy, sztab, prezes, agenci.
 // Każda kwestia ma emocję (mimika 3D, intonacja głosu, etykieta), mowę ciała (didaskalia), pauzy, przerwania;
 // rozmowa ma scenę (miejsce, kto zaczyna), wątki poboczne, eskalację i dopytania, a na końcu bilans skutków.
+import { ROLA_GLOSU_ROZMOWCY } from "./glosy/rolaRozmowcy"; // pkt 46: barwa głosu z roli rozmówcy
 import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { useEffect, useRef, useState } from "react";
 import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
@@ -61,7 +62,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
         const e = infoEmocji(k.emocja);
         setMowi(k.kto === "trener" ? "trener" : "zawodnik");
         if (k.kto === "trener") mow(k.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecTrenera, dna: dnaTreneraGracza(s), wiek: wiekTreneraGracza(s), intonacja: { ton: e.ton, tempo: e.tempo } }); // P6: głos spójny z wyglądem
-        else mow(k.tekst, "zawodnik", { przerwij: !!k.przerywa || i === 0, kto: r.imie + r.nazwisko, plec: r.plec, jezyk: k.glos, intonacja: { ton: e.ton, tempo: e.tempo } });
+        else mow(k.tekst, ROLA_GLOSU_ROZMOWCY[r.rola] ?? "zawodnik", { przerwij: !!k.przerywa || i === 0, kto: `${r.imie} ${r.nazwisko}`, dna: r.dna, wiek: r.wiek, plec: r.plec, jezyk: k.glos, /* sesja 7: głos z DNA osoby — ten sam co w wywiadzie i szatni 3D */ intonacja: { ton: e.ton, tempo: e.tempo } });
       }, t));
     });
     timery.current.push(setTimeout(() => { setCzeka(false); setMowi(null); }, t + 900));

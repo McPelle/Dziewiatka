@@ -9,6 +9,7 @@ import type { StanGry } from "../../engine/types";
 import { Herb, nazwaPierwszejDruzyny } from "../Herb";
 import { LogoLigi } from "../LogoLigi";
 import { TekstJednaLinia } from "../TekstJednaLinia";
+import { TEKST_MIN } from "./tokeny";
 import { AnimLiczba } from "../KafelkiPulpitu";
 import { koloryMotywu, M, motywKlubu } from "../motyw";
 import { przydomek } from "../../data/przydomki";
@@ -87,7 +88,7 @@ export function NaglowekKariery({ s, zakladka, u, onMenu, onNowa, rozgrywki, kaf
       <View style={{ alignItems: "center" }}>
         {/* herb bez tła (zasada gry: herby i emblematy bez kafelka/obrysu) — czytelność daje ciemny gradient nagłówka po lewej */}
         <Herb klub={klub} rozmiar={Math.round(40 * f)} />
-        {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: fs(8.5), fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
+        {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: Math.max(TEKST_MIN, fs(8.5)), fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
       </View>
       <View style={{ flex: 1, marginLeft: 12 * f }}>
         <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "900", fontSize: fs(dl > 24 ? 13 : dl > 16 ? 15 : 17), lineHeight: fs(dl > 24 ? 16 : dl > 16 ? 18 : 21), letterSpacing: 0.2 * f, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
@@ -102,12 +103,12 @@ export function NaglowekKariery({ s, zakladka, u, onMenu, onNowa, rozgrywki, kaf
         {/* emblemat ligi jako plakietka z generatora kontrastu (scripts/loga-lig/kontrast.py) — nigdy nie zlewa się z tłem, nie zasłania herbu */}
         {liga?.nazwa ? <LogoLigi nazwa={liga.nazwa} poziom={rozgrywki ? rozgrywki.poziom : klub.poziom} rozmiar={Math.round(22 * f)} maxSzer={Math.round(44 * f)} znak plakietka /> : null}
         <View style={{ flex: 1 }}>
-          <TekstJednaLinia rozmiar={fs(11.5)} min={fs(8.5)} style={{ color: "rgba(255,255,255,0.85)", fontWeight: "800", fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</TekstJednaLinia>
+          <TekstJednaLinia rozmiar={fs(11.5)} min={Math.max(TEKST_MIN, fs(8.5))} style={{ color: "rgba(255,255,255,0.85)", fontWeight: "800", fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</TekstJednaLinia>
           <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.6)", fontSize: fs(10.5), fontWeight: "700", fontFamily: CZCIONKA }}>kolejka {kol}/{ile} · sezon {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}</Text>
         </View>
         <View style={{ alignItems: "flex-end", paddingHorizontal: 10 * f, paddingVertical: 3 * f, borderRadius: 10 * f, backgroundColor: "rgba(255,206,71,0.10)", borderWidth: 1, borderColor: "rgba(255,206,71,0.35)" }}>
           <AnimLiczba wartosc={kaf.wartosc} format={kaf.format} style={{ color: kaf.kolor ?? K.akcent, fontSize: fs(14), fontWeight: "900", fontFamily: CZCIONKA }} />
-          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: fs(9), fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>{kaf.etykieta}</Text>
+          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: Math.max(TEKST_MIN, fs(9)), fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>{kaf.etykieta}</Text>
         </View>
       </View>
     </View>

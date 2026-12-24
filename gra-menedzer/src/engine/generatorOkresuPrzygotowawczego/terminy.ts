@@ -2,7 +2,7 @@
 // okna transferowe (engine/generatorRynku/okna.ts — te same zasady PZPN), mecze UEFA (eliminacje w lipcu skracają
 // przygotowania — s.uefa), Superpuchar (generatorPucharow/terminy.ts), STS PP i 1. runda PP ZPN (środy od połowy sierpnia).
 // Terminy „blokujące” to mecze o punkty / pucharowe — sparing w tym dniu i dzień przed nim jest niedozwolony.
-import { dateKolejki, kalendarzSzczebla, okresyDlaPoziomu, rokJesieni } from "../kalendarz";
+import { dateKolejki, kalendarzSzczebla, okresyDlaPoziomu, rokJesieni, kolejekJesieni } from "../kalendarz";
 import { oknoWDniu } from "../generatorRynku/okna";
 import { dataSuperpucharu, datyRundZpn, oknaSts } from "../generatorPucharow/terminy";
 import { zpnSciezki } from "../zpn";
@@ -22,7 +22,7 @@ export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj): RamyOkre
   const lg = s.ligi[poziom - 1];
   let koniecRundy: Date | undefined;
   if (lg && rodzaj === "zima") {
-    const n = lg.terminarz.length; const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); koniecRundy = dateKolejki(s.sezon, n, Math.ceil(n / 2) - 1, kal);
+    const n = lg.terminarz.length; const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); koniecRundy = dateKolejki(s.sezon, n, kolejekJesieni(s.sezon, n, kal) - 1, kal);
     // jak engine/dzien.ts dla gracza: runda jesienna skończyła się później niż typowy start przerwy → urlop od dnia po ostatnim
     // meczu, krótszy (min. 3 dni), potem przygotowania (min. 7 dni); dłuższa przerwa → dłuższy urlop. Koniec okresu bez zmian.
     const nast = plusDni(koniecRundy, 1); const luka = Math.round((start.getTime() - nast.getTime()) / 864e5);

@@ -30,6 +30,9 @@ export class PamiecFraz {
 }
 /** Globalna pamięć fraz (cała sesja gry) — współdzielona przez wszystkie rozmowy. */
 export const pamiecGlobalna = new PamiecFraz(2500);
+/** Sesja 7: pamięć fraz osób (klucz: DNA mówiącego + fraza) — ta sama osoba nie powtarza własnego zwrotu, póki ma inne. */
+export const pamiecOsob = new PamiecFraz(20000);
+przyNowejGrze(() => pamiecOsob.wyczysc());
 przyNowejGrze(() => pamiecGlobalna.wyczysc()); // łatka 1.14: frazy poprzedniej gry nie zmieniają tekstów nowej (ten sam start = ten sam świat)
 
 export interface OpcjeGen {
@@ -40,20 +43,24 @@ export interface OpcjeGen {
   plecAdresata?: "M" | "K";
   pamiec?: PamiecFraz;
   glebokosc?: number;
+  /** Sesja 7: DNA mówiącego — idiolekt (stałe upodobanie do wariantów) i pamięć jego własnych fraz */
+  osoba?: number;
 }
+/** Upodobanie osoby do wariantu: stałe z DNA, 0,35–1,65 (każdy ma „swoje” zwroty, różni ludzie — różne). */
+const upodobanie = (dna: number, k: string) => { let h = (dna ^ 0x9e3779b9) >>> 0; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15; return 0.35 + 1.3 * (h / 4294967296); };
 
 export class Generator {
-  r: Los; gram: Gramatyka; sloty: Record<string, WartoscSlotu>; pm: "M" | "K"; pa: "M" | "K"; pamiec: PamiecFraz;
+  r: Los; gram: Gramatyka; sloty: Record<string, WartoscSlotu>; pm: "M" | "K"; pa: "M" | "K"; pamiec: PamiecFraz; osoba?: number;
   private gl = 0; private maxGl: number;
   /** Frazy (klucze) użyte w tej wypowiedzi — do kształtu rozmowy i testów unikalności. */
   uzyte: string[] = [];
   constructor(o: OpcjeGen) {
     this.r = o.r; this.gram = o.gram; this.sloty = o.sloty ?? {}; this.pm = o.plecMowiacego ?? "M"; this.pa = o.plecAdresata ?? "M";
-    this.pamiec = o.pamiec ?? pamiecGlobalna; this.maxGl = o.glebokosc ?? 14;
+    this.pamiec = o.pamiec ?? pamiecGlobalna; this.maxGl = o.glebokosc ?? 14; this.osoba = o.osoba == null ? undefined : o.osoba >>> 0;
   }
   /** Kopia z innymi płciami / slotami (ten sam los i pamięć). */
-  dla(o: { pm?: "M" | "K"; pa?: "M" | "K"; sloty?: Record<string, WartoscSlotu> }): Generator {
-    const g = new Generator({ r: this.r, gram: this.gram, sloty: { ...this.sloty, ...(o.sloty ?? {}) }, plecMowiacego: o.pm ?? this.pm, plecAdresata: o.pa ?? this.pa, pamiec: this.pamiec, glebokosc: this.maxGl });
+  dla(o: { pm?: "M" | "K"; pa?: "M" | "K"; sloty?: Record<string, WartoscSlotu>; osoba?: number }): Generator {
+    const g = new Generator({ r: this.r, gram: this.gram, sloty: { ...this.sloty, ...(o.sloty ?? {}) }, plecMowiacego: o.pm ?? this.pm, plecAdresata: o.pa ?? this.pa, pamiec: this.pamiec, glebokosc: this.maxGl, osoba: "osoba" in o ? o.osoba : this.osoba });
     return g;
   }
   slot(n: string): string | null {
@@ -86,11 +93,23 @@ export class Generator {
     this.glebokosc++;
     try {
       // kolejność prób: losowa, z karą za niedawno użyte frazy
-      const oceny = alt.map((a, i) => { const k = klucz + ":" + hasz(a); const n = this.pamiec.ile(k); return { a, i, k, w: this.r() * (n ? Math.pow(0.18, Math.min(n, 4)) : 1) }; });
+      // sesja 7: z DNA mówiącego — upodobanie (idiolekt) i silna kara za jego własną powtórkę; losowań tyle samo co wcześniej
+      // kara osoby: ile razy TA osoba użyła wariantu ponad najrzadziej użyty (bez ucięcia licznika ulubiony wariant wracałby po
+      // wyczerpaniu puli); umiarkowana i z losem — ścisła rotacja synchronizuje zagnieżdżone wybory ([A|B] [C|D] → tylko AC, BD);
+      // upodobanie z DNA (0,7–1,3) — lekki idiolekt
+      const os = alt.length > 1 ? this.osoba : undefined;
+      const kl = alt.map((a) => klucz + ":" + hasz(a));
+      const nOs = os != null ? kl.map((k) => pamiecOsob.ile(os + "|" + k)) : null, minOs = nOs ? Math.min(...nOs) : 0;
+      const oceny = alt.map((a, i) => {
+        const k = kl[i]; const n = this.pamiec.ile(k);
+        let w = this.r() * (n ? Math.pow(0.18, Math.min(n, 4)) : 1);
+        if (os != null && nOs) w *= (0.7 + 0.6 * (upodobanie(os, k) - 0.35) / 1.3) * Math.pow(0.3, Math.min(nOs[i] - minOs, 6));
+        return { a, i, k, w };
+      });
       oceny.sort((x, y) => y.w - x.w);
       for (const o of oceny) {
         const w = this.rozwin(o.a);
-        if (w != null) { this.pamiec.uzyj(o.k); if (alt.length > 1) this.uzyte.push(o.k); return w; }
+        if (w != null) { this.pamiec.uzyj(o.k); if (os != null) pamiecOsob.uzyj(os + "|" + o.k); if (alt.length > 1) this.uzyte.push(o.k); return w; }
       }
       return null;
     } finally { this.glebokosc--; }

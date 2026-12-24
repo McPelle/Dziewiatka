@@ -688,3 +688,7 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Terminy zgrupowań kadr futsalu i plaży, rywale — model; drużyny fikcyjne.
 - Kary za żółte kartki w futsalu — uproszczone (co 3. żółta).
 - Puchar Polski: regulaminy pucharów wojewódzkich ZPN i formuła pucharu plażowego — model (wyżej); śledzona tylko drużyna osoby, statystyki indywidualne w pucharze — nie.
+
+### Taktyka hali i plaży (sesja 6, 2.1.20) — MODEL GRY
+- Opcje: futsal 3-1 / 4-0 / 2-2 / 1-2-1 (FIFA Futsal Coaching Manual, rozdz. 11.3.1), lotny bramkarz (Futsal LotG 2025/26, P3), nastawienie, pressing; plaża 1-2-1 / 2-1-1 / 1-1-2 i nastawienie (Beach Soccer LotG 2024/25, P3). Kod: `taktykaFP.ts`, ekran `ui/taktyka/TaktykaHaliPlazy.tsx` (wspólny `Wybor` z 11-osobową).
+- MODEL GRY: asystent dobiera nastawienie i pressing z różnicy sił z rywalem (≤ −6 obronne / niski, ≥ +6 ofensywne / wysoki). Skutek w punktach siły (`efektTaktykiFP`, hak `bonusA/bonusB` w `symulujMecz`, `dzien.ts`): AUTO = 0 dla wszystkich drużyn (wyniki lig bez zmian); ręcznie — nastawienie trafione +1, krok obok −1; pressing +0,5 / −0,5 za krok; system spoza podstawowego −0,5 (2-2 −1); lotny bramkarz „często” −0,5 (FIFA TSG 2024: 4,2% akcji 5 na 4 z golem, 6,5% z golem straconym). Suma w granicach −3…+1,5.

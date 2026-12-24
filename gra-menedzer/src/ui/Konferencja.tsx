@@ -30,7 +30,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   // dziennikarz zadaje pytanie swoim głosem (stały dla osoby; dopytanie — szybciej, z naciskiem)
   // intonacja z charakteru dziennikarza (prowokator szybciej i wyżej, weteran wolniej) i dopytania (z naciskiem)
   const INT: Record<string, { ton: number; tempo: number }> = { prowokator: { ton: 0.05, tempo: 0.07 }, dociekliwy: { ton: 0.02, tempo: 0.04 }, zyczliwy: { ton: 0.01, tempo: -0.03 }, weteran: { ton: -0.04, tempo: -0.05 }, analityk: { ton: -0.01, tempo: 0 }, mlody: { ton: 0.04, tempo: 0.06 } };
-  useEffect(() => { if (k) { const b = INT[k.dziennikarz?.styl ?? ""] ?? { ton: 0, tempo: 0 }; mow(k.pytanie, "dziennikarz", { przerwij: true, kto: k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : `${k.media ?? "media"}-${k.nr ?? 0}`, plec: k.dziennikarz?.plec, intonacja: k.dopytanieNr ? { ton: b.ton + 0.04, tempo: b.tempo + 0.08 } : b }); } }, [k?.pytanie]);
+  useEffect(() => { if (k) { const b = INT[k.dziennikarz?.styl ?? ""] ?? { ton: 0, tempo: 0 }; mow(k.pytanie, "dziennikarz", { przerwij: true, kto: k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : `${k.media ?? "media"}-${k.nr ?? 0}`, dna: k.dziennikarz?.dna, plec: k.dziennikarz?.plec, intonacja: k.dopytanieNr ? { ton: b.ton + 0.04, tempo: b.tempo + 0.08 } : b }); } }, [k?.pytanie]);
   useEffect(() => () => zamilknij(), []);
   useEffect(() => (k ? oznaczEkran("konferencja") : undefined), [!!k]); // czarna skrzynka + pasek nowej wersji czeka
   const mojKlub = s.kluby[s.mojKlub];
@@ -74,7 +74,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 prawy={k.ile ? (
                   <View accessibilityLabel={`pytanie ${k.nr} z ${k.ile}`} style={{ alignItems: "center", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: akcentA(0.5), backgroundColor: akcentA(0.12) }}>
                     <Text style={{ color: M.akcent, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>{k.nr}/{k.ile}</Text>
-                    <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "800", letterSpacing: 1 }}>PYTANIE</Text>
+                    <Text style={{ color: K.szary, fontSize: 10, fontWeight: "800", letterSpacing: 1 }}>PYTANIE</Text>
                   </View>
                 ) : undefined} />
               {k.scena ? <Text style={[st.maly, { marginTop: 4, fontStyle: "italic", color: K.szary }]}>🎬 {k.scena}</Text> : null}

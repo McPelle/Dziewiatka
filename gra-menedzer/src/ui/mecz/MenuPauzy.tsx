@@ -136,7 +136,7 @@ export function MenuPauzy({ s, m, decyduje, onWznow, odswiez }: { s: StanGry; m:
           <Pressable key={f} disabled={!decyduje} onPress={() => setWybrana(f)} accessibilityRole="button" accessibilityState={{ selected: wybrana === f }} style={{ padding: 6, borderRadius: 8, borderWidth: 1.5, borderColor: wybrana === f ? ZIELONY : "rgba(255,255,255,0.18)", backgroundColor: "rgba(10,16,30,0.6)", alignItems: "center", minWidth: 104 }}>
             <MiniBoisko f={f} />
             <Text style={T("", { fontSize: 12, fontWeight: "800", marginTop: 4 })}>{f}</Text>
-            {moj.formacja === f ? <Text style={T("", { fontSize: 9, fontWeight: "900", color: "#0a0f1c", backgroundColor: "#fff", paddingHorizontal: 4, borderRadius: 3, marginTop: 2 })}>AKTUALNA</Text> : null}
+            {moj.formacja === f ? <Text style={T("", { fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", color: "#0a0f1c", backgroundColor: "#fff", paddingHorizontal: 4, borderRadius: 3, marginTop: 2 })}>AKTUALNA</Text> : null}
           </Pressable>
         ))}
       </View>

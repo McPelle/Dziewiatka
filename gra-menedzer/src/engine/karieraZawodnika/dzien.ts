@@ -304,7 +304,10 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   // P113: raport minionego tygodnia (po dalejDzien — raport treningu klubu za ten tydzień już zamknięty przez generator treningów)
   if (tydzDoZamkniecia && m1Tyg) { const rt = zamknijTydzien(s, kz, z, tydzDoZamkniecia, m1Tyg); if (rt) { raport.tydzien = rt; wpisy.unshift(linijkaTygodnia(rt)); } }
   // mecz drużyny zawodnika
-  const mecze: MeczZawodnika[] = !meczowy ? meczSparingu(s, z, data, kolejka0) : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? meczeJuniorow(s, z, m0, data, kolejka0, decyzja) : []);
+  // B3: runda pucharu kraju rozegrana w swoim dniu pucharowym jeszcze w okresie przygotowawczym (dzien.ts: dzienPucharuWOkresie)
+  // — mecz o stawkę, nie sparing: rejestr seniorów jak w dniu pucharowym tygodnia
+  const pucharWOkresie = !meczowy && !!s.relacjaPuchar && s.relacjaPuchar.licznik === s.licznikDni && !!s.puchar && s.relacjaPuchar.w === s.puchar.ostatniMecz;
+  const mecze: MeczZawodnika[] = pucharWOkresie ? (kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, "puchar", kolejka0, xi0, lawka0, data) : []) : !meczowy ? meczSparingu(s, z, data, kolejka0) : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? meczeJuniorow(s, z, m0, data, kolejka0, decyzja) : []);
   // raport.mecz = mecz drużyny z największym udziałem zawodnika (dwa mecze jednego dnia: liga + runda pucharu w ramach kolejki)
   if (mecze.length) { raport.mecz = [...mecze].sort((a, b) => b.minuty - a.minuty)[0]; raport.typ = "mecz"; if (mecze.length > 1) raport.mecze = mecze; }
   // P108: zdarzenia z przepisów gry i protokół VAR z protokołu meczu — te same wpisy co w raporcie dnia menedżera

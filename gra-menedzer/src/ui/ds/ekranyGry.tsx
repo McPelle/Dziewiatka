@@ -112,7 +112,7 @@ export const PrzyciskMenu = memo(function PrzyciskMenu({ tytul, podpis, nadtytul
           : <KafelIkony nazwa={ikona} rozmiar={46} kolor={KOL.zloto} />) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: glowny ? tekst : KOL.zloto, fontSize: 10.5, letterSpacing: 1.6 }]}>{nadtytul}</Text> : null}
-        <Text numberOfLines={1} style={[TYP.h3, { color: tekst, fontSize: 17, fontWeight: "900" }]}>{tytul}</Text>
+        <Text numberOfLines={2} style={[TYP.h3, { color: tekst, fontSize: 17, fontWeight: "900" }]}>{tytul}</Text>
         {podpis ? <Text numberOfLines={2} style={[TYP.maly, { color: tekst2, fontSize: 12, fontWeight: "700", marginTop: 1 }]}>{podpis}</Text> : null}
       </View>
       <Text style={{ color: glowny ? tekst : KOL.zloto, fontSize: prawy ? 20 : 24, fontWeight: "900" }}>{prawy ?? "›"}</Text>
@@ -147,7 +147,7 @@ export const TablicaMeczu = memo(function TablicaMeczu({ dom, gosc, wynik, wynik
           <View style={{ alignItems: "center", paddingHorizontal: duzy ? 18 : 14, paddingVertical: 6, borderRadius: PROM.m, backgroundColor: "rgba(0,0,0,0.45)", borderWidth: 1, borderColor: KOL.liniaMocna,
             ...web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "inset 0 2px 6px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.08)" }), ...anim("skala", { czas: RUCH.wolny, opoznienie: 120 }) }}>
             <Text style={[TYP.wyswietlacz, { color: "#fff", fontSize: duzy ? 38 : 32, lineHeight: duzy ? 42 : 36, letterSpacing: 1 }]}>{wynik[0]}<Text style={{ color: KOL.tekst3 }}>:</Text>{wynik[1]}</Text>
-            {wynikPodpis ? <Text style={[TYP.etykieta, { color: KOL.tekst3, fontSize: 9.5, letterSpacing: 1.6 }]}>{wynikPodpis}</Text> : null}
+            {wynikPodpis ? <Text style={[TYP.etykieta, { color: KOL.tekst3, fontSize: 10, letterSpacing: 1.6 }]}>{wynikPodpis}</Text> : null}
           </View>
         ) : (
           <View style={{ alignItems: "center", justifyContent: "center", width: duzy ? 64 : 54, ...anim("skala", { czas: RUCH.wolny, opoznienie: 120 }) }}>

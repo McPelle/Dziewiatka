@@ -1,0 +1,318 @@
+# Plan paczek aktualizacji świata na przełom 2026/27 → 2027/28 i przegląd luk danych (sesja 7, 24.12.2026)
+
+Zasada bez zmian (`src/engine/aktualizacjaSwiata/rocznik/README.md`): każda zmiana ma źródło **oficjalne** (komunikat klubu,
+PZPN / ZPN, Ekstraklasa S.A., UEFA, IFAB); bez źródła — nic nie zmieniamy, wpis do `luki`. Nowych typów źródeł nie dodajemy.
+Paczka wchodzi przy nowej grze i przy wczytaniu zapisu (idempotentnie, `aktualizacjaSwiata.paczka`), zmiana czeka na swój dzień
+(`data`) albo sezon (`odSezonu`), klub gracza jest pomijany.
+
+## 1. Harmonogram paczek (zależny od kalendarza publikacji, nie od nas)
+
+| Paczka | Kiedy (najwcześniej) | Zawartość | Źródło oficjalne | Narzędzie |
+|---|---|---|---|---|
+| 2 | po 25.02.2027 (koniec okna zimowego lig zawodowych, 1–25.02.2027) | transfery zimowe Ekstraklasy, I i II ligi z datą potwierdzenia; zmiany trenerów I–II 2027 | komunikaty klubów, ekstraklasa.org, 1liga.org/2liga (gdy dostępne bez zapory) | `scripts/transfery-roszady` (migawki w oknie → scalenie po zamknięciu) |
+| 2a | po 10.04.2027 (koniec okna amatorskiego) | ewentualne zmiany w III lidze i niżej — tylko gdy jest komunikat ZPN / klubu | komunikaty ZPN, klubów | ręcznie, `reczne/2026-27/*.csv` (wzór `_wzor`) |
+| 3 | po zgromadzeniu IFAB (AGM, zwykle marzec 2027) | zmiany Laws of the Game 2027/28 (`odSezonu: 2027`) | theifab.com — „Laws of the Game 2027/28” | ręcznie do paczki + `przepisyPzpn` |
+| 4 | po ostatnich kolejkach i barażach 2026/27 (maj–czerwiec 2027) | skład lig 2027/28 wszystkich szczebli: awanse, spadki, baraże, nowe kluby (pełne dane), wycofania | PZPN (centralne), 16 ZPN (komunikaty WG / uchwały o składach grup) | `scripts/nowy-sezon` (`tryby/sezon.ts`, `kompletnosc.ts`), herby nowych `py/herby_nowych.py` |
+| 5 | czerwiec–lipiec 2027 | nazwy lig i sponsorzy tytularni 2027/28, uchwały PZPN (młodzieżowiec, limity kadr, lista A/B, licencje), regulaminy UEFA (LM/LE/LK 2027/28), terminy okien 2027/28 | Ekstraklasa S.A., PZPN (uchwały Zarządu), UEFA (regulations) | `konfig/sezony/2027-28.json` (pola „doPotwierdzenia”) → paczka `odSezonu: 2027` |
+| 6 | po 08.09.2027 (koniec okna letniego lig zawodowych) | transfery letnie 2027 E/I/II, trenerzy na start 2027/28 | jak paczka 2 | `scripts/transfery-roszady` |
+
+Do potwierdzenia w `konfig/sezony/2027-28.json` (dziś szablon z 2026/27, daty +1 rok): id sezonu 90minut, slugi lig TM, okna
+PZPN, nazwy sponsorów, liczebność lig i grup III ligi, młodzieżowiec (rocznik, liczba), limity kadr / lista A / lista B, kalendarz.
+
+## 2. Zgodność ze starszymi karierami
+
+* Zapis z dowolną starszą paczką (albo bez `aktualizacjaSwiata`) dostaje zaległe paczki raz, przy wczytaniu (krok migracji
+  w `ui/zapis.ts`; błąd migracji nie gubi zapisu — SIL-004).
+* Kariera, która już przeszła do 2027/28 zanim paczka 4 powstała: skład lig gry jest już rozegrany przez silnik (awanse z tabel
+  gry) — paczka 4 **nie przestawia** lig w trakcie, tylko pomija z powodem „świat gry poszedł inną drogą” (jak dziś transfery).
+  Do decyzji: czy kluby nowe w prawdziwym świecie mają wejść do puli klubów od kolejnego sezonu gry (propozycja: tak, przez
+  `tryby/kompletnosc.ts` — pełne dane albo wcale).
+* Testy na każdą paczkę: parytet sekcja 215 (`--tylko 215`), `scripts/aktualizacja-swiata/e2e.ts` (dziś 13/13 na paczce testowej
+  nr 900), `tester-zywy-swiat.ts` (W1–W8), `nowy-sezon/tester.ts` przy paczce 4.
+
+## 3. Przegląd luk danych (stan dokumentów `docs/LUKI_*.txt` i paczki 1)
+
+| Luka | Gdzie opisana | Stan / co może ją zamknąć |
+|---|---|---|
+| Transfery zimowe 2026/27, trenerzy XII 2026 | paczka 1 `luki` | paczka 2 (po 25.02.2027); trenerzy XII sprawdzeni 23.12 — brak zmian |
+| Skład lig 2027/28 | paczka 1 | paczka 4 |
+| Nazwy lig / sponsorzy 2027/28, uchwały PZPN 2027/28, regulaminy UEFA 2027/28, IFAB 2027/28 | paczka 1 | paczki 3 i 5 |
+| Twarze prawdziwych osób bez legalnego zdjęcia (Ekstraklasa: 370 z 532) | `LUKI_P11.txt`, `LUKI_P8.txt` | tylko wolne licencje z Commons/Wikidanych; limit 429 — bez obchodzenia |
+| Wikimedia API 429 (16–17.12) | `LUKI_P4.txt` | ponawiać z przerwami, maks. 1 zapytanie/s |
+| Doszkalanie trenerów, podręcznik licencyjny III ligi | `LUKI_119.txt`, `LUKI_P13.txt` | częściowo zamknięte (Konwencja Trenerska PZPN 2025) |
+| Superpuchar UEFA od 2027 (termin, stadion) | `LUKI_P3.txt` | regulamin UEFA 2027/28 (paczka 5) |
+| Oprawa: listwy LED na balustradach (G7.9) | `RAPORT_SESJA7.md` | wstrzymane (3D przejęte) |
+| **Hale sportowe do futsalu (OSM)** — nowa | ten dokument, pkt 4 | patrz niżej |
+
+## 4. Luka: hale sportowe OSM dla futsalu (zlecenie dla sesji 3)
+
+Zakres: `leisure=sports_hall` i `building=sports_hall`, 16 województw; pola nazwa, miasto, województwo, lat, lon, pojemność
+(`capacity`, gdy jest); licencja OSM ODbL do `LICENCJE/MAPA.md`. Zasady: jedno zapytanie naraz, przerwy, przy zerwaniu / 429 —
+czekamy i ponawiamy później; bez innych serwerów lustrzanych i bez obchodzenia.
+
+Stan 24.12.2026 ok. 00:45 UTC: `https://overpass-api.de/api/status` zrywa połączenie (TLS „connection reset by peer”, dwie
+próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka — patrz ostatnia próba niżej.**
+
+Próby: 24.12 ok. 00:45 UTC (3×: reset / 502), 24.12 01:39 UTC (reset), 24.12 03:41 UTC (reset). Stałe zerwanie przez 3 h — prawdopodobnie serwer odrzuca nasz adres. Następna próba ok. 09:45 UTC; decyzja 24.12: bez Geofabrik (odpuszczamy — luka na kolejną paczkę danych); jedna próba Overpass o 09:42 UTC, przy niepowodzeniu luka zostaje.
+**Ostatnia próba 24.12 09:42 UTC: reset połączenia (curl 35, „Connection reset by peer”). Luka ZAMKNIĘTA dla tej paczki — przechodzi
+do kolejnej paczki danych; bez Geofabrik, bez kolejnych ponowień.** Hale futsalu z oficjalnych stron klubów są już w
+`src/data/haleFutsalu.ts` (15/16, pkt 13).
+
+## 5. Luki w danych klubów: rok założenia, pojemność, adres (24.12.2026)
+
+Pomiar: `npx tsx scripts/dane-klubow/luki.ts [--lista N]` — świat nowej gry (ścieżka domyślna, 150 polskich klubów, poziomy 1–9).
+
+| | przed | po |
+|---|---|---|
+| bez roku założenia | 1 | 1 |
+| bez prawdziwej pojemności | 14 | 14 |
+| bez prawdziwego adresu | 22 | 14 (IV–V liga: 12 → 4) |
+
+Dopisane adresy (`src/data/regionalne-adresy.ts`, źródło przy wpisie — tylko strony klubów i OSiR/MOSiR): Chełmianka Chełm
+(MOSiR; uwaga: stadion w przebudowie 2025–2026 — adres może się zmienić), KSZO Ostrowiec Św., Naprzód Jędrzejów, Podlasie Biała
+Podlaska, Star Starachowice, Glinik Gorlice (OSiR), Limanovia Limanowa, Unia Tarnów (siedziba klubu).
+
+Zostają luki:
+* Hetman Zamość, JKS 1909 Jarosław — strony OSiR/MOSiR podają adres stadionu, ale nie wymieniają klubu (nie łączymy bez źródła);
+* BKS Bochnia — strona klubu bez adresu (/kontakt 404); Beskid Andrychów — weryfikacja antybotowa (pominięta, bez obchodzenia);
+* poziomy 6–9 (A–C): pojemność 14 klubów wiejskich — kluby i gminy nie publikują pojemności boisk; gra zostaje przy pojemności
+  generowanej (model „gminne boisko”); adresy 10 klubów A–C i rok założenia Zawiszy Sulechów — do kolejnej rundy (strony gmin).
+
+## 6. Sędziowie szczebla centralnego i CLJ 2026/27 — luki źródłowe (24.12.2026)
+
+* **Sędziowie centralni:** gra ma 320 prawdziwych sędziów (`src/data/sedziowieKs.ts`: Ekstraklasa, I i II liga — główni, asystenci,
+  techniczni, VAR) z „Listy sędziów 2026/2027” KS PZPN i komunikatów obsad (`src/engine/generatorSedziow/zrodla.ts`). Ponowne
+  porównanie z listą (`https://pzpn.pl/public/system/files/site_content/1013/7426-Listy_s%C4%99dzi%C3%B3w_20262027.pdf`) **niemożliwe:**
+  pzpn.pl (cały serwis, także strona główna) odpowiada naszemu klientowi 403 Forbidden (24.12 ok. 01:50 UTC). Bez obchodzenia —
+  luka, ponowienie później; stan gry bez zmian.
+* **CLJ U-19 / U-17:** gra nie ma prawdziwego składu grup CLJ — liga juniorów jest budowana z klubów szczebla gracza
+  (`src/engine/ligaJuniorow.ts`: poziom ≤ 2 → „Centralna Liga Juniorów”, ≤ 4 → makroregionalna). Skład grup 2026/27 publikuje PZPN
+  (pzpn.pl / Łączy Nas Piłka) — pzpn.pl 403, Łączy Nas Piłka wymaga JavaScriptu (niedostępne legalnie dla naszego klienta).
+  Luka źródłowa i luka modelu (do decyzji: czy CLJ ma mieć prawdziwy skład z paczki danych).
+
+## 7. Trenerzy Ekstraklasy, I i II ligi — stan 24.12.2026 (zadanie 1)
+
+Źródła tylko oficjalne: strony klubów (2liga.pl i pzpn.pl niedostępne: reset / 503 / 403). Ekstraklasa i I liga sprawdzone 23.12
+(ekstraklasa.org, 1liga.org — paczka 1, `luki`). Wynik: **54 kluby, 0 potwierdzonych zmian → paczka bez zmian (stare kariery bez zmian).**
+
+| Szczebel | sprawdzone | zgodne z grą | niepewne | bez źródła |
+|---|---|---|---|---|
+| Ekstraklasa | 18 | 18 | 0 | 0 |
+| I liga | 18 | 18 | 0 | 0 |
+| II liga | 18 | 16 | 1 | 1 |
+
+Rozbieżności / niepewne (II liga):
+* **Stal Stalowa Wola** — gra: Mariusz Arczewski = strona klubu „Kadra sezon 2026/2027 jesień” (https://stal1938.pl/sezon-2026-2027-jesien/);
+  komunikat klubu z 17.07.2026 ogłaszał Jarosława Skrobacza (https://stal1938.pl/aktualnosci/jaroslaw-skrobacz-trenerem-stali/);
+  komunikatu o Arczewskim brak. Nowsza strona kadry = gra → bez zmiany, do potwierdzenia przy paczce 2.
+* **Avia Świdnik** — strona klubu z weryfikacją antybotową (pominięta) → bez źródła, gra bez zmian.
+* Znicz Pruszków, Świt Szczecin — potwierdzone tylko przez opis strony klubu w indeksie wyszukiwarki (strony 403 / brak odpowiedzi
+  bezpośrednio) — zgodne z grą, słabsze potwierdzenie.
+
+### 6a. Mechanizm prawdziwego składu CLJ (decyzja: tak, gdy będzie oficjalne źródło)
+* Format: pole `clj` w `scripts/aktualizacja-swiata/konfig/sezony/RRRR-RR.json` —
+  `{ "potwierdzone": true, "zrodlo": { "tytul", "url": "https://…", "data": "RRRR-MM-DD" }, "U19": [ { "nazwa": "Grupa A", "kluby": [ … ] } ], "U17": [ … ] }`
+  (nazwy klubów jak w danych gry). Generator: `npx tsx scripts/aktualizacja-swiata/clj.ts` → `src/data/cljSklad.ts` (bierze tylko
+  potwierdzone, ze źródłem https; dziś 0 sezonów → wszędzie model).
+* Gra (`ligaJuniorow.ts`, `prawdziwaClj`): na starcie sezonu, gdy jest skład na ten sezon i kategorię, a klub gracza jest w grupie —
+  liga juniorów gracza = ta grupa (kluby spoza świata gry pomijane i raportowane, nikt w dwóch ligach); inaczej model. Trwająca liga
+  starego zapisu się nie zmienia — podmiana od kolejnego sezonu gry.
+* Test: `npx tsx scripts/aktualizacja-swiata/test-clj.ts` — obie kariery, 17/17 (bez danych = model, z danymi = grupa, klub gracza
+  poza listą = model, stary zapis bez zmian).
+
+## 8. Paczka 2 (transfery zimowe) — narzędzie gotowe (24.12.2026)
+* Po 25.02.2027: oficjalne komunikaty (klubów, Ekstraklasy S.A., PZPN, ZPN) wklejamy wierszami do
+  `scripts/aktualizacja-swiata/reczne/2026-27-zima/komunikaty.csv` (wzór z opisem kolumn: `reczne/_wzor/komunikaty.csv`), potem
+  `npx tsx scripts/aktualizacja-swiata/komunikaty.ts scripts/aktualizacja-swiata/reczne/2026-27-zima --numer 2 --sezon 2026 --okno zima`
+  (na sucho: błędy, ostrzeżenia, wpis paczki) i z `--zastosuj` (dopisanie do `paczki.ts`, kopia `.bak`); dalej parytet 215 i e2e.
+* Typy zmian: transfer, wypożyczenie (klub macierzysty, powrót po sezonie), powrót z wypożyczenia, odejście poza świat gry (do wolnych),
+  nowy pierwszy trener (prawdziwa osoba, DNA nada strażnik). Walidacja: źródło https, daty, okno zimowe z `konfig/sezony` (E–II: zawodowe,
+  niżej: amatorskie), powtórki; ostrzeżenia, gdy klubu / zawodnika nie ma w danych gry (gra pominie z powodem).
+* Poprawka silnika przy okazji: dopasowanie zawodnika bez nadmiarowych spacji (zawodnicy z jednym członem nazwy, np. „Josema”).
+* Poprzedni trener po zmianie trafia do rynku wolnych trenerów (`uwolnijTrenera`: historia, licencja, DNA) — może objąć inny klub; nowy trener z rynku zabiera swoją historię i DNA.
+* Test na danych PRÓBNYCH (`test.invalid`, paczka nr 901, nie do gry): `npx tsx scripts/aktualizacja-swiata/test-komunikaty.ts` — obie
+  kariery ✓; e2e #78 OK; parytet 215 OK.
+
+## 9. Kadry reprezentacji Polski (A, U-21, kobiety) — porównanie z ostatnimi powołaniami (24.12.2026)
+* Gra: `src/engine/generatorReprezentacji/kadrowiczeRealne.ts` — 144 prawdziwych kadrowiczów (A, U-21, U-20, U-17; stan 17.11.2026,
+  lista PZPN „Kadra” A z listopada 2026; znacznik ostatniego zgrupowania). Ostatnie okno FIFA 2026 to listopad; następne powołania
+  dopiero na okno marcowe 2027 — **nowszych oficjalnych powołań nie ma**, stan gry = stan ostatniego zgrupowania (bez zmian).
+* Porównanie z oficjalną listą **niemożliwe dziś:** pzpn.pl i laczynaspilka.pl (cały serwis) odpowiadają naszemu klientowi 403 —
+  bez obchodzenia; komunikaty klubów to tylko pojedyncze nazwiska (niepełna lista) — nie zastępują listy PZPN.
+* **Reprezentacja kobiet: luka modelu — do decyzji gracza** (24.12: nie dodajemy teraz) — gra nie ma kadr kobiecych (`KATEGORIE`: A, U-21 … U-15 mężczyzn).
+* Paczka na marzec 2027: powołania na okno marcowe (A, U-21) — przez narzędzie paczek, gdy źródło PZPN będzie dostępne.
+
+## 10. Pojemności stadionów Ekstraklasy wg źródeł oficjalnych (24.12.2026; I i II liga — kolejna runda)
+Tylko strony klubów i operatorów stadionów (pzpn.pl / laczynaspilka.pl — 403; Wikipedia, stadiumdb, portale — nie). Przed → po:
+**zgodne 10 → 12, rozbieżne 2 → 0, niepotwierdzone 6** (gra bez zmian).
+
+| Klub | gra przed | oficjalnie | po | źródło |
+|---|---|---|---|---|
+| Motor Lublin | 15 247 | 15 243 (MOSiR) | **15 243** | https://mosir.lublin.pl/obiekty/arena-lublin/dla-kibica/ |
+| Piast Gliwice | 9 913 | 9 736 (strona stadionu klubu) | **9 736** | https://piast-gliwice.eu/stadion-1/stadion-miejski-im-piotra-wieczorka-w-gliwicach |
+| Korona Kielce | 15 550 | 15 550 całkowita (MOSiR); klub: 13 823 + 777 gości na mecze ligowe | 15 550 | mosir.kielce.eu — decyzja 24.12: zostaje pojemność całkowita |
+
+Zgodne: Lech, Górnik (28 236; trybuna zachodnia w budowie), Śląsk, Jagiellonia, Pogoń, Cracovia, Widzew, Zagłębie, Wisła Płock, Radomiak.
+Niepotwierdzone (brak dokładnej liczby w źródle oficjalnym albo strona 403/JS): Legia („ok. 31 tys.”), Wisła Kraków i Wieczysta (wspólny
+stadion; strona w JS), GKS Katowice („15 tysięcy”), Raków („ponad 5000”; rakow.com 403).
+
+## 11. Pojemności stadionów I i II ligi wg źródeł oficjalnych (24.12.2026)
+36 klubów (strony klubów, operatorów, miast; blokady pominięte). Przed → po: **zgodne 10 → 16, rozbieżne 14 → 8 (niepewne źródła), bez
+źródła 6 + niepewne 6.** Zmienione (jednoznaczna, aktualna liczba w źródle oficjalnym):
+
+| Klub | przed | po | źródło |
+|---|---|---|---|
+| Warta Poznań | 1 700 | 2 000 | wartapoznan.pl (po rozbudowie na 2026/27) |
+| Stal Rzeszów | 7 000 | 11 547 | stalrzeszow.pl/stadion |
+| Miedź Legnica | 6 864 | 6 187 | osir.legnica.eu (łącznie; klub: 6 156 siedzących) |
+| Stal Mielec | 6 864 | 6 849 | mosir.mielec.pl |
+| Górnik Łęczna | 7 464 | 7 456 | gksgornik.leczna.pl |
+| Świt Szczecin | 974 | 909 | wiadomosci.szczecin.eu (trybuna pod II ligę) |
+
+Bez zmian, bo źródło przybliżone / nieaktualne / suma liczona przez nas: Polonia Bytom („ponad 2000”), Termalica (tylko sektory, suma 4 653
+z mediami / 4 604 bez — gra 4 595), Ruch Chorzów (MORiS do 2023), Lechia Zielona Góra (trybuna modularna, limit 999 — impreza niemasowa),
+Rekord (960 po planowanej trybunie), Resovia (od 20.02.2027 PCLA „około 8 tysięcy” — gra 8 030), Polonia Warszawa i Zawisza (antybot).
+Bez źródła: Lechia Gdańsk, Chrobry, Avia, Sandecja (nowy stadion bez liczby), Hutnik, Legia II, Śląsk II.
+
+## 12. Puchary, sędziowie E/I, regulaminy licencyjne 2026/27 — przegląd (24.12.2026)
+* **STS Puchar Polski i Superpuchar:** gra zgodna z regulaminem PP 2026/27 (uchwała PZPN VI/79, przeczytany 03.12.2026 — runda wstępna
+  2. liga + 15.–18. 1. ligi, I runda, 5 drużyn UEFA od 1/16, finał 2.05.2027 PGE Narodowy) i terminarzem PZPN 2026/27 (wstępna 4–6.08,
+  I runda 1–3.09, 1/16 27–29.10, 1/8 1–3.12, 1/4 2–4.03, 1/2 6–8.04; Superpuchar 16.07.2026 Lech – Górnik 3:1 — w grze jako wynik
+  rzeczywisty) — `src/engine/generatorPucharow/zrodla.ts`, `terminy.ts`. **Rozbieżności: 0, bez zmian.** Prawdziwe pary rund nie są
+  narzucane: nowa gra zaczyna sezon w lipcu i losuje własne pary (świat gry idzie swoją drogą — jak transfery w paczkach).
+  Ponowna weryfikacja dokumentów PZPN dziś niemożliwa (pzpn.pl 403).
+* **Sędziowie Ekstraklasy i I ligi:** jak pkt 6 — listy kolegium PZPN na pzpn.pl (403); gra ma 320 sędziów z listy 2026/27. Luka.
+* **Regulaminy licencyjne:** gra (`licencjaKlubu.ts` LIC_POJEMNOSC, `przepisyPzpn/licencjaCykl.ts` LUKSY_LICENCJI, `murawa/dane.ts`):
+  miejsca siedzące E 4500 (1000 zadaszonych) / I 2000 / II 900 / III 500; oświetlenie 1600 lx (awaryjne 800) / 1400 / 800 / 500 —
+  z podręczników 2026/27 (łatka 1.17); podgrzewanie: E obowiązkowe 1.11–30.03, I liga obowiązkowe 15.11–31.03, II liga zalecenie (C)
+  — **wg podręczników I i II ligi 2025/26** (do aktualizacji na 2026/27). Podręczniki 2026/27 są na pzpn.pl (403) — porównanie i
+  aktualizacja murawy I/II ligi: **luka**, przy dostępie wpis przez `konfig/sezony/2026-27.json` (`przepisy`) i paczkę z `odSezonu`.
+
+## 13. Futsal i piłka plażowa — dane (24.12.2026)
+* **Futsal Ekstraklasa 2026/27:** kluby (16), terminarz (30 kolejek) — w grze z oficjalnego terminarza futsalekstraklasa.pl (2.1.18,
+  `futsalPlaza/kluby2026.ts`) — zgodne, bez zmian. **Hale:** gra ma model z nazwy (`futsalPlaza/obiekty.ts`); nowy plik
+  `src/data/haleFutsalu.ts` — prawdziwe hale 15 z 16 klubów (nazwa, adres, pojemność gdy podana; źródło przy wpisie), luka: Przemyśl;
+  Toruń i Śląsk bez adresu (Śląsk: rozbieżność na stronie klubu). Do podpięcia przez sesję 3.
+* **I liga futsalu 2026/27:** grupy i terminarz tylko na pzpn.pl (403) i w serwisach nieoficjalnych — zostaje model (luka).
+* **Ekstraklasa plażowa 2026:** 6 z 10 drużyn (KPZPN, 18.08.2026) — bez zmian; brakujące 4 i daty dwóch turniejów ligowych — brak
+  w źródłach oficjalnych (lzpn.pl 403) — luka. Finały MP 6–8.08.2026 Gdańsk, Stadion Letni (KPZPN) — zgodne z grą.
+* **Trenerzy I i II ligi (grudzień 2026):** pkt 7 (af100f6fb) — 0 potwierdzonych zmian.
+
+## 14. Puchar Polski na szczeblu ZPN 2025/26 — zdobywcy (awans do STS PP 2026/27), weryfikacja 24.12.2026
+Gra (`src/data/archiwum`, źródło 90minut.pl) porównana ze stronami ZPN i klubów: **16 regionów, 0 rozbieżności, bez zmian.**
+Potwierdzone oficjalnie (zwycięzca, finalista, wynik): dolnośląskie (dzpn.pl), kujawsko-pomorskie (kpzpn.pl), lubuskie (lubuskizpn.pl),
+łódzkie (lzpn.org; karne 4:3), mazowieckie (mzpn.pl), opolskie (mkskluczbork.pl — strona klubu), podkarpackie (podkarpackizpn.pl),
+pomorskie (pomorski-zpn.pl), śląskie (slzpn.pl; 6:5 w regulaminowym czasie), świętokrzyskie (szpnkielce.pl), wielkopolskie
+(wielkopolskizpn.pl), zachodniopomorskie (zzpn.pl; karne 4:2). Tylko zwycięzca oficjalnie: małopolskie (malopolskizpn.pl 403 — tytuł),
+warmińsko-mazurskie (wmzpn.pl — „obrońca trofeum”). Bez źródła oficjalnego: podlaskie (antybot), lubelskie (lzpn.pl — tylko półfinały).
+II i III liga (nazwy, miasta, stadiony) — następna runda (II liga: pojemności sprawdzone w pkt 11).
+
+## 15. Kluby UEFA 2026/27 i II/III liga — nazwy, stadiony (24.12.2026, agenci równolegle)
+* **UEFA (fazy ligowe LM/LE/LK, 106 klubów spoza Polski, uefa.com):** skład faz zgodny 100%. Poprawione przez
+  `scripts/kluby-europejskie/dopelnienia.json` (+ `dopelnij.py` obsługuje trenera): trenerzy Rennes (S. Tambouret), Kajrat (Zh. Arutyunyan),
+  Pafos (R. Hake), Inter Escaldes (J. Martínez); stadiony Napoli (Stadio Diego Armando Maradona), Slovan (Národný futbalový štadión),
+  Lugano (Lugano Arena), Lincoln (Europa Point Stadium). Bez zmian: obiekty tymczasowe na puchary (Szachtar, Betis, Sabah, Hapoel, Union,
+  Egnatia, Lewski, AGF, Mjällby, Pafos, Panathinaikos, Torreense, Ararat) — pole „stadion” trzyma obiekt ligowy; różnice zapisu nazwisk (8).
+* **II i III liga (90 klubów, strony klubów):** zmienione 9 nazw stadionów potwierdzonych na stronie TEGO klubu (Znicz, GKS Tychy, Olimpia,
+  Pelikan, Błękitni, Barycz, Naprzód, Wisłoka — Park Arena, KSZO); nazwy klubów bez zmian (KSZO 1929, KS Panattoni Goczałkowice — do
+  decyzji: nazwa ze sponsorem); stadiony rywali z cudzych terminarzy — nie nanoszone; BRAK: 51 klubów (strony bez nazwy obiektu / 403).
+
+## 16. Klasa okręgowa 2026/27 — liczba grup i drużyn vs ZPN (24.12.2026)
+Zgodne (grupy i drużyny): dolnośląskie (4×16), kujawsko-pomorskie (2×16), lubelskie (16/14/14/16), opolskie (2×16), śląskie
+(17/16/16/16/16/14), świętokrzyskie (1×16), warmińsko-mazurskie (2×16), zachodniopomorskie (4×16) — regulaminy / komunikaty ZPN.
+Zgodna liczba grup, liczba drużyn nieustalona: lubuskie, podkarpackie (5 grup), podlaskie (1), wielkopolskie (gr. VI w grze 15), pomorskie.
+BRAK: małopolskie (403), mazowieckie (regulamin bez grup LO). **Do decyzji (bez zmian w danych):**
+* łódzkie, grupa Łódź — w grze 15, aneks nr 1 ŁZPN (lipiec 2026) — 16; brakującej drużyny źródło nie wskazuje;
+* pomorskie — poziom 6 w grze nazwany „V liga pomorska”, Pomorski ZPN: Klasa okręgowa (3 grupy, uchwała 267/Z/2026) — zmiana nazwy
+  wpływa na piramidę i oprawę (pomorski ZPN zniósł V ligę?) — do weryfikacji z sesją piramidy.
+Źródła: pkt 16 raportu agenta (adresy dzpn.pl, kpzpn.pl, lzpn.pl, lzpn.org, pilkaopolska.pl, slzpn.pl, szpnkielce.pl, wmzpn.pl, zzpn.pl,
+podkarpackizpn.pl, podlaskizpn.org, pomorski-zpn.pl, wielkopolskizpn.pl, lubuskizpn.pl).
+
+### 16a. Decyzje 24.12 (sesja główna) i IV liga 2026/27 vs ZPN
+* **Łódź (klasa okręgowa, grupa Łódź):** zostaje 15 drużyn — **luka:** 16. drużyna według aneksu nr 1 ŁZPN nieznana w źródle.
+* **Pomorskie:** bez zmiany danych — poziom 6 już JEST klasą okręgową w grze: wyświetlana nazwa oficjalna z `nazwyLigOficjalne.ts`
+  („Gdańsk: Klasa okręgowa "R-GOL.com" Grupa 1” …), reguły ZPN (`regulyZpn.ts`: „V liga pomorska” = OKR) i teksty (`nazwaLigiTekst.ts`);
+  „V liga pomorska (…)” to tylko wewnętrzny klucz (id ligi i stare zapisy bez zmian); 3 grupy = uchwała 267/Z/2026.
+* **Nazwy klubów ze sponsorem:** zasada — nazwa rejestrowa bez marki sponsora. KSZO (gra: „KSZO Ostrowiec Świętokrzyski”, bez sponsora —
+  OK), Goczałkowice (gra: „LKS Goczałkowice-Zdrój”, oficjalnie „KS Panattoni Goczałkowice-Zdrój” — gra bez członu sponsora, OK).
+* **IV liga 2026/27 (agent, strony ZPN):** zgodne składy: kujawsko-pomorskie (18), mazowieckie (18), opolskie (14), śląskie (18), warmińsko-
+  mazurskie (16), wielkopolskie (18), zachodniopomorskie (16); częściowo: łódzkie (8/18 potwierdzonych), podlaskie (11/16), pomorskie (17/18);
+  BRAK (403 / antybot): dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie. Luki do decyzji: podlaskie —
+  „Dąb Dąbrowa Białostocka” na liście PodZPN, brak w grze (nie wiadomo, kogo zastępuje); kujawsko-pomorskie — „Tłuchovia” w grze,
+  „Tłuchowia” w obsadach KPZPN (nazwa używana też w herbach/barwach — bez zmiany do potwierdzenia na stronie klubu).
+
+### 16b. Zgodność starych zapisów (2.1.21)
+`npx tsx scripts/latka19/zapis2119.ts <zapisy z 2.1.19>` — zapis z 2.1.19 (drzewo origin/claude/zrodla-gry, symuluj 2 sezony) → wczytanie →
+10 dni → przełom, obie kariery: 0 zmienionych id / imion osób świata, 0 osieroconych slotów, 0 przemianowanych osób chronionych (widzianych,
+realnych, stałych), DNA bez powtórzeń ✓. Imiennicy z dawnych kategorii (602 / 667) ustępują jako „niewidoczni” (polityka 2.1.19, sekcja 86).
+**Naprawione 24.12 (2.1.21):** życie klubu gracza — osoba zapisana w s.zycieKlubu.osoby zachowuje imię (o ile indeks świata nie
+przypisuje go nikomu innemu); goście zdarzeń omijają zajęte imiona przy narodzinach i trzymają imię z migawki strażnika.
+Przypadek z 2.1.19: wolontariusz k2pu:zycie:wolontariusz:2 „Roman Adamczyk” → „Radosław Mazur” (48. dzień sezonu, kariera zawodnika).
+Test: `npx tsx scripts/latka19/test-zycie-ciaglosc.ts` — 3 przełomy, oba zapisy 2.1.19 i nowa gra: 0 zmian imion (przed: 0 / 11 / 7).
+Stałe w parytecie: sekcja **217** (`--tylko 217`) na zapisach wzorcowych `scripts/parytet-trybow/dane/zapis2119_{menedzer,zawodnik}.json.gz`
+(wygenerowane, ok. 1,5 MB każdy; nie trafiają do paczki gry). Imię prezesa klubu gracza zarezerwowane w puli ludzi świata (przypadek S4,
+sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po przełomie).
+
+### 16c. Luki IV ligi do 2.1.21 (decyzje sesji głównej 24.12)
+* **Kujawsko-pomorskie, „Tłuchovia” → „Tłuchowia” (KPZPN):** LUKA techniczna. Polecenie: zmienić tylko nazwę wyświetlaną, id bez zmian.
+  W grze nazwa klubu jest jednocześnie kluczem (herbyNazwy, barwy, stadiony, archiwum, adresy — 15+ plików danych), a warstwa nazwy
+  wyświetlanej nie istnieje (`NAZWY_KLUBOW_OFICJALNE` nie jest używane w UI). Zmiana samej nazwy zerwałaby herb, barwy i stadion klubu
+  i rozjechała stare zapisy. Do zrobienia: warstwa aliasów wyświetlanych (klucz → nazwa ekranowa), potem jedna linia danych.
+  **Zadanie na później (decyzja sesji głównej 24.12, nie teraz):** warstwa aliasów nazw klubów — nazwa wyświetlana ≠ klucz danych
+  (klucz zostaje w herbach/barwach/stadionach/archiwum/zapisach; ekran, tabele, komentarz i oprawa TV biorą alias). Pierwsze wpisy:
+  Tłuchovia → Tłuchowia (KPZPN).
+* **Podlaskie, „Dąb Dąbrowa Białostocka”:** LUKA — klub jest na liście PodZPN, nie ma go w grze, a lista PodZPN jest niepełna (11/16
+  potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych. **Zamknięte 24.12 — Dąb to Klasa A gr. 2, patrz niżej.**
+* **BRAK źródła (403 / antybot, bez obchodzenia):** dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie —
+  składy IV ligi 2026/27 niezweryfikowane; dane gry bez zmian.
+* **Łódź / Dąb — sprawdzenie 24.12** (agent, tylko strony ZPN; dane gry bez zmian):
+  * **Łódź, klasa okręgowa gr. 1 (Łódź):** 16. drużyna USTALONA — **GLKS Andrespolia (Wiśniowa Góra)**. Źródła oficjalne ŁZPN (200):
+    komunikat „Klasy okręgowe: Podział na grupy” z 01.07.2026 https://lzpn.org/aktualno%C5%9Bci/klasy-okr%C4%99gowe-podzia%C5%82-na-grupy/
+    i skan https://lzpn.org/documents/1922/Klasy_Okr%C4%99gowe_na_sezon_2026-2027_Grupa_1_i_3.pdf — gr. 1: 15 drużyn z gry + „GLKS
+    Andrespolia” (to inny klub niż „SAP Andrespolia Wiśniowa Góra” z gr. 4 / Skierniewice, który gra ma). Mimo to **bez dopisania**:
+    rundę jesienną gr. 1 rozegrało 15 drużyn (każda po 14 meczów — tabela regiowyniki.pl, źródło danych gry, nieoficjalne), więc
+    GLKS Andrespolia najpewniej wycofała się po 01.07 — oficjalnego komunikatu o wycofaniu nie znalazłem (analogiczny jest tylko dla
+    gr. 3: „Zawisza Pajęczno za MLKS Konopnica”, 06.07.2026, https://lzpn.org/aktualno%C5%9Bci/zawisza-paj%C4%99czno-za-mlks-konopnica/).
+    Dopisanie klubu, który nie gra, rozjechałoby terminarz z rzeczywistością; 15 w grze = stan faktyczny. **Luka (zawężona):** brak
+    komunikatu ŁZPN o wycofaniu GLKS Andrespolia. Sprawdzone też (200): aneks nr 1 https://storage.sbmsvc.com/lodzki-zpn/documents/Aneks_nr_1_do_RR_26_27.pdf
+    (tylko „po 16 zespołów”, bez listy), aneks nr 3 (Łódź) …/Aneks_nr_3_do_RR_26_27_%C5%81%C3%B3d%C5%BA.pdf (wyłącznie młodzież),
+    https://lzpn.org/terminarze-i-tabele/ (tabela ładowana z bazy PZPN: „brak możliwości pobrania danych”), https://lzpn.org/tags/?tags=Komunikat.
+    Uwaga: lzpn.pl to Lubelski ZPN, Łódzki ZPN = lzpn.org.
+  * **Podlaskie, „Dąb Dąbrowa Białostocka”:** luka ZAMKNIĘTA — fałszywy alarm. Dąb nie jest w IV lidze: komunikat WGiE PodZPN z 08.07.2026
+    „A klasa – podział na grupy w sezonie 2026-27” (https://podlaskizpn.org/index.php/2026/07/08/a-klasa-podzial-na-grupy-w-sezonie-2026-27/,
+    PDF https://podlaskizpn.org/wp-content/uploads/2026/07/KOMUNIKAT-WGiE-Podzial-grup-w-Klasie-A.pdf) — „LKS Dąb Dąbrowa Białostocka”
+    w **Klasie A gr. 2**; gra ma go w `POD_A_2` (src/data/podlaskie.ts). Wcześniejsza „lista PodZPN” to najpewniej komunikat PP z 08.07.2026
+    (https://podlaskizpn.org/index.php/2026/07/08/komunikat-wydzialu-gier-i-ewidencji-7/), gdzie Dąb figuruje w sekcji KLASA A.
+    Przy okazji Klasa A wg PodZPN 14/14/12: gr. 2 i gr. 3 zgodne z grą; gr. 1 — w grze 13, brak **KS Verta Suwałki** (jest
+    w komunikacie z 08.07 i w kalendarzu „14 zespołów”); niesprawdzone, czy się wycofał — nowa luka, dane bez zmian. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
+    (https://podlaskizpn.org/wp-content/uploads/2026/07/Kalendarz-rozgrywek-seniorskich-runda-jesienna-2026-27.pdf), imiennej obsady
+    PodZPN nie publikuje ani w kalendarzu, ani w regulaminie (…/Regulamin-Rozgrywek-26-27-zatwierdzony.pdf) — IV liga w grze (16) bez zmian.
+    podlaskizpn.pl nie rozwiązuje się (DNS); oficjalna domena to podlaskizpn.org (200 przez curl; WebFetch trafia na stronę weryfikacji).
+
+## 17. Braki danych klubów (24.12.2026)
+
+Licznik `npx tsx scripts/dane-klubow/luki.ts` (150 klubów, poziomy 1–9, świat nowej gry):
+
+| luka | przed | po | ubyło |
+|---|---|---|---|
+| bez roku założenia | 1 | 1 | 0 |
+| bez pojemności | 14 | 14 | 0 |
+| bez adresu | 14 | 8 | 6 |
+
+Dopisane adresy (`src/data/regionalne-adresy.ts`, URL przy wpisie; tylko strona klubu / operatora obiektu / gminy):
+Hetman Zamość (OSiR Zamość), JKS 1909 Jarosław (MOSiR Jarosław), BKS Bochnia (MOSiR Bochnia — bez numeru, strona go nie podaje),
+Garbarnia Kraków (strona klubu), KS Chełmek (MOKSiR Chełmek), Kabel Kraków (ZIS Kraków). Michałowianka Michałowice + II —
+NIE wpisane (sesja 7, przegląd): strona gminy podaje siedzibę klubu (ul. Akacjowa), nie adres boiska — zostaje luka.
+
+Pozostałe luki (powód):
+* **Adres (8):** Michałowianka Michałowice i Michałowianka II (tylko siedziba klubu na stronie gminy), Beskid Andrychów (aksbeskid.pl — ekran weryfikacji antybot; andrychow.eu — SiteGuarding), MKS Trzebinia (brak strony
+  klubu, trzebinia.pl nie podaje adresu stadionu), JKS Zelków (osrzabierzow.pl — antybot; zabierzow.org.pl bez danych),
+  Novi Narama (iwanowice.pl — 403), Olimpia Czaple Wielkie (golcza.pl/index.php/sport — rok 1999 zgodny, adresu brak),
+  Wierzbowianka Wierzbno (koniusza.pl — brak danych o klubie).
+* **Pojemność:** Kabel Kraków (ZIS i kskabel.pl — brak liczby miejsc), Ekler Baranówka, JKS Zelków, Jastrzębiec Książ Wielki
+  (ksiazwielki.eu — brak), Juvenia Prandocin (slomniki.pl — brak), Kosynierzy Łuczyce, Partyzant Dojazdów, Zawisza Sulechów,
+  Lesisko Kraków, Milenium Radziemice (radziemice.pl — 503), Novi Narama, Olimpia Czaple Wielkie, Sparta Skrzeszowice,
+  Trątnowianka Trątnowice — wiejskie boiska, żadna oficjalna strona nie podaje liczby miejsc; malopolskizpn.pl — 403.
+* **Rok:** Zawisza Sulechów — brak oficjalnego źródła (wyniki wyszukiwania dotyczą innego klubu, z Sulechowa w lubuskim).
+* **Do sprawdzenia (rozbieżności z oficjalnymi stronami, wartości w grze NIE zmienione):** JKS 1909 Jarosław 2074 w grze vs MOSiR
+  650 + 724 = 1374; Hetman Zamość 1760 vs OSiR 1749; BKS Bochnia 2000 vs MOSiR „w sumie ok. 400”.

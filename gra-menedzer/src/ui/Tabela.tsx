@@ -1,4 +1,5 @@
 import { strefyTabeli } from "../engine/sezon";
+import { nazwaWyswietlana } from "../data/aliasyNazwKlubow";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -175,14 +176,14 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                 const moj = w.klubId === s.mojKlub;
                 const kolor = kolorStrefy(i);
                 return (
-                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${k.nazwa}, ${w.pkt} pkt`} style={[wierszWirtualny(44), st.wiersz, { paddingVertical: wys, minHeight: 40, marginVertical: 1.5, borderRadius: 10, borderLeftWidth: 3, borderLeftColor: kolor, paddingLeft: 2, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
+                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${nazwaWyswietlana(k.nazwa)}, ${w.pkt} pkt`} style={[wierszWirtualny(44), st.wiersz, { paddingVertical: wys, minHeight: 40, marginVertical: 1.5, borderRadius: 10, borderLeftWidth: 3, borderLeftColor: kolor, paddingLeft: 2, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
                     web(moj ? { backgroundImage: ("linear-gradient(90deg, " + akcentA(0.28) + ", " + akcentA(0.06) + ")"), boxShadow: ("inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px " + akcentA(0.25)) } : { boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)" })]}>
                     <View style={[{ width: KOL.nr - 6, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", marginRight: 6, backgroundColor: kolor === "transparent" ? "rgba(255,255,255,0.06)" : kolor },
                       web({ backgroundImage: kolor === "transparent" ? "linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))" : `linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%), linear-gradient(180deg, ${kolor}, ${kolor})`, boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" })]}>
                       <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>
                     </View>
                     <Herb klub={k} rozmiar={herbW} />
-                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}{k.wycofanaZRozgrywek != null ? " (wycofana)" : ""}</Text>
+                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{nazwaWyswietlana(k.nazwa)}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}{k.wycofanaZRozgrywek != null ? " (wycofana)" : ""}</Text>
                     {pelna ? <>
                       <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
                       {[w.m, w.w, w.r, w.p].map((x, j) => (
@@ -215,7 +216,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                 <View key={w.klubId} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                   <Text style={[st.maly, { width: 18, fontWeight: "800" }]}>{i + 1}.</Text>
                   <Herb klub={s.kluby[w.klubId]} rozmiar={22} />
-                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{s.kluby[w.klubId].nazwa}</Text>
+                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{nazwaWyswietlana(s.kluby[w.klubId].nazwa)}</Text>
                   <Text style={{ color: K.zielony, fontWeight: "900", fontSize: 15 }}>{w.bs}</Text>
                   <Text style={[st.maly, { fontSize: 11 }]}>str.</Text>
                 </View>
@@ -240,7 +241,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                     <View style={[st.wiersz, { gap: 5, marginTop: 2 }]}>
                       <PlakietkaPoz poz={z.poz} maly />
                       {z.klubId && s.kluby[z.klubId] ? <Herb klub={s.kluby[z.klubId]} rozmiar={14} /> : null}
-                      <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{z.klubId ? s.kluby[z.klubId]?.nazwa ?? "" : ""}</Text>
+                      <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{z.klubId ? nazwaWyswietlana(s.kluby[z.klubId]?.nazwa) ?? "" : ""}</Text>
                     </View>
                   </View>
                   <Text style={{ color: M.akcent, fontSize: 18, fontWeight: "900", width: 36, textAlign: "right" }}>
