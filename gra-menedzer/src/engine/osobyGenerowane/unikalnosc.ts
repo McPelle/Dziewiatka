@@ -55,6 +55,22 @@ export function wolneImieWSwiecie(s: object, id: string, o: { imie: string; nazw
   return wolneImie({ o: { ...o }, id, zmien: true, nr: -1, kraj: o.kraj, gdzie: mlody ? "zawodnik" : "osoba", plec: o.plec }, m, undefined, true);
 }
 
+/**
+ * Skrót listy znanych DNA w zapisie (sesja 7, przegląd kodu): lista i tak zawiera tylko osoby obecne w świecie przy ostatnim
+ * przejściu (ok. 5 tys. — nie rośnie z sezonami), ale jako tablica liczb ważyła ok. 54 KB. Zapis: DNA bez znaku, posortowane,
+ * różnice kolejnych w base36 rozdzielone przecinkami (ok. połowa). Ten sam zbiór — wyniki bez zmian; stary zapis (tablica) czytany jak dotąd.
+ */
+export function spakujZnane(dna: Iterable<number>): string {
+  const t = [...new Set([...dna].map((d) => d >>> 0))].sort((a, b) => a - b);
+  let p = 0; return t.map((d) => { const r = (d - p).toString(36); p = d; return r; }).join(",");
+}
+export function rozpakujZnane(z: number[] | string): Set<number> {
+  if (Array.isArray(z)) return new Set(z);
+  const w = new Set<number>(); if (!z) return w; let p = 0;
+  for (const r of z.split(",")) { p += parseInt(r, 36); w.add(p); }
+  return w;
+}
+
 export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty: number; przyklady: string[] }
 
 /**
@@ -62,7 +78,7 @@ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty
  * przejścia). Zwraca liczbę zmian i pozostałych duplikatów (np. dwie osoby stałe — prawdziwi imiennicy albo stary zapis).
  */
 export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: { bezIndeksu?: boolean } = {}): WynikUnikalnosci {
-  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] } };
+  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] | string } };
   const licznik = typeof st.licznikId === "number" ? st.licznikId : 0;
   let granica: number | null;
   if (tryb === "start") granica = null;
@@ -73,7 +89,7 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: 
   // akademia, juniorzy, komentatorzy) są nowe, gdy ich DNA nie było przy poprzednim przejściu (s.unikalneOsoby.znane) — przy
   // kolizji z kimś starszym to one ustępują; już widziane — nigdy. Stary zapis bez listy: wszyscy obecni uznani za znanych.
   // Życie klubu (generowane co sezon z klucza) pilnuje swój generator; ludzie świata — rejestr.
-  const poprzZnane = tryb === "start" ? null : st.unikalneOsoby?.znane ? new Set(st.unikalneOsoby.znane) : undefined;
+  const poprzZnane = tryb === "start" ? null : st.unikalneOsoby?.znane ? rozpakujZnane(st.unikalneOsoby.znane) : undefined;
   if (poprzZnane) for (const w of wpisy) {
     const gosc = w.gdzie === "zycie" && /:gosc:/.test(String((w.o as { id?: unknown }).id ?? "")); // goście zdarzeń życia klubu (zapisani w st.goscie)
     // trener klubu AI zatrudniony w przełomie (przed zmianą numeru sezonu) — nowy, gdy jego DNA nie było przy poprzednim przejściu
@@ -104,7 +120,7 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: 
     duplikaty++;
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
-  st.unikalneOsoby = { licznik, znane: [...new Set(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number").map((d) => d >>> 0))] };
+  st.unikalneOsoby = { licznik, znane: spakujZnane(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number")) };
   if (!o.bezIndeksu) { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // przejście na koniec dnia (dzien.ts, 2.1.19) indeksu generatorów nie przestawia
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }
