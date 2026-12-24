@@ -52,3 +52,23 @@ czekamy i ponawiamy później; bez innych serwerów lustrzanych i bez obchodzeni
 
 Stan 24.12.2026 ok. 00:45 UTC: `https://overpass-api.de/api/status` zrywa połączenie (TLS „connection reset by peer”, dwie
 próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka otwarta — ponowienie później (co ok. godzinę, bez innych serwerów).**
+
+## 5. Luki w danych klubów: rok założenia, pojemność, adres (24.12.2026)
+
+Pomiar: `npx tsx scripts/dane-klubow/luki.ts [--lista N]` — świat nowej gry (ścieżka domyślna, 150 polskich klubów, poziomy 1–9).
+
+| | przed | po |
+|---|---|---|
+| bez roku założenia | 1 | 1 |
+| bez prawdziwej pojemności | 14 | 14 |
+| bez prawdziwego adresu | 22 | 14 (IV–V liga: 12 → 4) |
+
+Dopisane adresy (`src/data/regionalne-adresy.ts`, źródło przy wpisie — tylko strony klubów i OSiR/MOSiR): Chełmianka Chełm
+(MOSiR; uwaga: stadion w przebudowie 2025–2026 — adres może się zmienić), KSZO Ostrowiec Św., Naprzód Jędrzejów, Podlasie Biała
+Podlaska, Star Starachowice, Glinik Gorlice (OSiR), Limanovia Limanowa, Unia Tarnów (siedziba klubu).
+
+Zostają luki:
+* Hetman Zamość, JKS 1909 Jarosław — strony OSiR/MOSiR podają adres stadionu, ale nie wymieniają klubu (nie łączymy bez źródła);
+* BKS Bochnia — strona klubu bez adresu (/kontakt 404); Beskid Andrychów — weryfikacja antybotowa (pominięta, bez obchodzenia);
+* poziomy 6–9 (A–C): pojemność 14 klubów wiejskich — kluby i gminy nie publikują pojemności boisk; gra zostaje przy pojemności
+  generowanej (model „gminne boisko”); adresy 10 klubów A–C i rok założenia Zawiszy Sulechów — do kolejnej rundy (strony gmin).

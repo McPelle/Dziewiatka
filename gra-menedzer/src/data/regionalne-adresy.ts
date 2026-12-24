@@ -1053,7 +1053,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Tylko Lechia Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
   "Tylko Lechia II Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
   // uzupełnienia potwierdzone — grudzień 2026 (scripts/stadiony-dane: 90minut.pl / Wikidane; źródło przy wpisie)
-  "KSZO Ostrowiec Świętokrzyski": { stadion: "Stadion KSZO Ostrowiec Świętokrzyski" }, // https://www.openstreetmap.org/way/296050342
+  "KSZO Ostrowiec Świętokrzyski": { stadion: "Stadion KSZO Ostrowiec Świętokrzyski", adres: "Świętokrzyska 11, 27-400 Ostrowiec Świętokrzyski" }, // https://www.openstreetmap.org/way/296050342 // sesja 7, 24.12: adres — https://kszo1929.pl/kontakt (strona klubu, adres klubu)
   "Pychowianka Kraków": { stadion: "Uczelniane Centrum Sportowo - Rekreacyjne UJ", adres: "ul. Gronostajowa 12, 30-387 Kraków" }, // https://www.openstreetmap.org/way/590333692
   "Victoria Porąbka Uszewska": { stadion: "Stadion LKS Victoria Porąbka Uszewska" }, // https://www.openstreetmap.org/way/174698932
   "Westovia Tarnów": { stadion: "Stadion żużlowo-piłkarski \"Jaskółcze Gniazdo\"", adres: "ul. Zbylitowska 7, 33-110 Tarnów" }, // https://www.openstreetmap.org/way/663165731
@@ -1275,7 +1275,13 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Victoria Nidek": { stadion: "Boisko LKS Victoria" }, // https://regiowyniki.pl/mecz/299719/Pilka_Nozna/Malopolskie/Klasa_B/
   "Znicz Sułkowice Bolęcina": { stadion: "Stadion LKS Znicz Sułkowice", adres: "Os. Kierczaki 25, Rzyki" }, // https://regiowyniki.pl/mecz/300441/Pilka_Nozna/Malopolskie/Klasa_A/
   "Świt Osielec": { stadion: "Boisko GKS Świt", adres: "Osielec 500" }, // https://regiowyniki.pl/mecz/296502/Pilka_Nozna/Malopolskie/Klasa_B/
-  "Naprzód Jędrzejów": { stadion: "Stadion Naprzód Jędrzejów" }, // https://www.wikidata.org/wiki/Q6965131
+  "Naprzód Jędrzejów": { stadion: "Stadion Naprzód Jędrzejów", adres: "Sportowa 1, 28-300 Jędrzejów" }, // https://www.wikidata.org/wiki/Q6965131 // sesja 7, 24.12: adres — https://www.naprzodjedrzejow.pl/ (strona klubu, stopka)
+  "Chełmianka Chełm": { stadion: "Stadion Miejski", adres: "I Pułku Szwoleżerów 15a, Chełm" }, // sesja 7, 24.12: https://mosir.chelm.pl/stadion-miejski (MOSiR Chełm, stadion miejski)
+  "Podlasie Biała Podlaska": { adres: "Piłsudskiego 38, 21-500 Biała Podlaska" }, // sesja 7, 24.12: https://mkspodlasie1957.pl/ (strona klubu, stopka)
+  "Star Starachowice": { adres: "Szkolna 14, 27-200 Starachowice" }, // sesja 7, 24.12: http://star1926.pl/ (strona klubu, stopka)
+  "Glinik Gorlice": { stadion: "Stadion Sportowy OSiR", adres: "Sportowa 9, 38-300 Gorlice" }, // sesja 7, 24.12: https://osir.gorlice.pl/obiekty/stadion-sportowy (OSiR Gorlice — stadion GKS Glinik)
+  "Limanovia Limanowa": { adres: "Józefa Marka 34, 34-600 Limanowa" }, // sesja 7, 24.12: http://www.limanovia.net/klub/stadion.html (strona klubu)
+  "Unia Tarnów": { adres: "Traugutta 5a, 33-100 Tarnów" }, // sesja 7, 24.12: https://zksuniatarnow.pl/kontakt/ (strona klubu, siedziba)
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {
