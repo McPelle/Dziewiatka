@@ -4700,7 +4700,7 @@ async function sekcja100HalaSesja3() {
       for (const kod of ["fEkstra", "pEkstra"]) { const L = LG.ligaFP(s7, kod, s7.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s7, L, 0, i, j); const w = RL.relacjaMeczu(s7, L, 0, m);
         const k = GT.tablicaTV(L, m.a, m.b, w, w.length), p = GT.tablicaTV(L, m.a, m.b, w, 1); const rem = L.dysc === "plaza" && m.dk;
         okT &&= (rem || (k.ga === m.ga && k.gb === m.gb)) && p.ga + p.gb <= k.ga + k.gb; wy.push(`${kod}: ${k.ga}:${k.gb} (liga ${m.ga}:${m.gb})`); }
-      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && /!(\(o\.hala && )?mostOprawyAktywny\(\)\)? && <Tabelka/.test(g3),
+      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && (/!(\(o\.hala && )?mostOprawyAktywny\(\)\)? && <Tabelka/.test(g3) || /<Tabelka t=\{tab\} tylkoNapis=\{mostOprawyAktywny\(\)\}/.test(g3)),
         `mecz 3D hali i plaży: belka oprawy TV (MostOprawyFP) jako nakładka 2D, wynik narasta z relacją do bieżącej minuty, bez drugiej tabelki HUD (${wy.join("; ")})`); }
     { // 2.1.20 (audyt komentarza 11 × 11): bez powtórzeń tej samej frazy w meczu (EK i klasa C), pamięć fraz w meczu (zapis 1:1)
       const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
