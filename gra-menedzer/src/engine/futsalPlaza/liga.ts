@@ -57,6 +57,8 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
  *  opublikowanych statystyk Ekstraklasy plażowej 2026: bez zmian (MODEL). */
 export const CZERWONA_SZANSA: Record<string, number> = { futsal: 0.09, plaza: 0.06 };
 export const REMIS_FUTSAL = 0.24;
+/** 2.1.20: żółte kartki w futsalu — norma 1,63 na mecz (391 w 240 sprawozdaniach FE 2025/26); drużyna słabsza fauluje częściej (MODEL rozkładu). */
+export const ZOLTE_FUTSAL = 1.63;
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
 
 /** Futsal (2.1.17, model): faule drużyny na połowę, limit bez kary (5 — od 6. rzut z 10 m, przepisy FIFA), skuteczność rzutu z 10 m, przekroczenia 4 sekund na mecz i szansa gola z rzutu pośredniego. */
@@ -96,7 +98,11 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
       akum[i] = szanse; if (i === 0) gb += ex; else ga += ex;
     }
   }
-  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(akum[0] || akum[1] ? { z10m: akum } : {}), ...(L.dysc === "futsal" ? { fa } : {}) };
+  // 2.1.20: żółte kartki drużyn (futsal) — osobny los „zolteFE”, pozostałe losowania meczu bez zmian
+  const zolte: [number, number] = [0, 0];
+  if (L.dysc === "futsal") { const rz = losFP(s, "zolteFE", L.key, kol, a, b); const pz = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= rz.f(); } while (p > e); return k - 1; };
+    zolte[0] = pz(ZOLTE_FUTSAL / 2 * Math.exp((sb - sa) / 90)); zolte[1] = pz(ZOLTE_FUTSAL / 2 * Math.exp((sa - sb) / 90)); }
+  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(zolte[0] || zolte[1] ? { zolte } : {}), ...(akum[0] || akum[1] ? { z10m: akum } : {}), ...(L.dysc === "futsal" ? { fa } : {}) };
   // plaża: remis rozstrzyga dogrywka i rzuty karne — tu: gol w dogrywce/karnych dla lepszej drużyny
   if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol], ...cz };
   // 2.1.20: futsal — część meczów wygranych jednym golem kończy się remisem (wyrównanie w końcówce; gole niezależne zaniżają remisy).

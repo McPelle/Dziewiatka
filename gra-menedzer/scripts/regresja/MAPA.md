@@ -948,6 +948,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 138 | Kadry FP: próg powołania z prawem gry dla Polski (generatorReprezentacji.kwalifikujeSieDoPolski), jeden próg dla zgrupowań i turniejów (progKadry); zawodnik na zgrupowaniu reprezentacji 11 × 11 (naKadrze) opuszcza mecz hali [łańcuch: kadry.progKadry → kadryFPDnia, reprezentacje; dzien.rozegrajLigi → powolaniaApi.naKadrze] | `parytet-trybow (100)` [łańcuch] |
 | 139 | Futsal: kalibracja z oficjalnymi sprawozdaniami FE 2025/26 — remisy 15%, czerwone kartki 0,18 na mecz, gole ok. 7 [łańcuch: liga.symulujMecz → CZERWONA_SZANSA, REMIS_FUTSAL (los remisFE)] | `parytet-trybow (100)` [łańcuch] |
 | 140 | Mecz rozegrany modelem na żywo (także mecz gracza w tle): zdarzenie „zmiana” zapisuje, kto schodzi — protokół meczu pokazuje zmienników z ich golami i kartkami [łańcuch: mecz.meczZeScenariusza → Wynik.zdarzenia → protokolMeczu] | `parytet-trybow (100)` [łańcuch] |
+| 141 | Futsal: żółte kartki drużyn w meczu ligi (norma 1,63 na mecz z 240 sprawozdań FE 2025/26), osobny los — pozostałe losowania bez zmian [łańcuch: liga.symulujMecz → MeczFP.zolte] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

@@ -1079,3 +1079,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Brak — dodatkowe pole zdarzenia (opcjonalne w typie).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Żółte kartki w lidze futsalu wg normy FE 2025/26 (2.1.20, KONTROLA 141)
+- **Zrobione:** MeczFP.zolte (opcjonalne), ZOLTE_FUTSAL 1,63, los „zolteFE”; w kalibracji: 1,62 na mecz (960 meczów). Plaża — brak norm (luka).
+- **Źródło:** futsalekstraklasa.pl — sprawozdania sezonu 2025/26 (391 żółtych w 240 meczach).
+- **Model gry:** rozkład między drużynami (słabsza częściej).
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

@@ -133,3 +133,4 @@ Kadra futsalu zbiera się w prawdziwych oknach FIFA, a zawodnik na zgrupowaniu n
 Do kadr futsalu i plażówki powoływani są tylko zawodnicy z prawem gry dla Polski; powołany do reprezentacji opuszcza mecz w hali.
 Mecze w hali częściej kończą się remisem, a czerwone kartki padają tak często jak w prawdziwej Futsal Ekstraklasie.
 Protokół meczu pokazuje zmienników razem z ich golami i kartkami także w meczu symulowanym.
+W meczach ligi futsalu liczą się żółte kartki drużyn — tyle, ile w prawdziwej Futsal Ekstraklasie.
