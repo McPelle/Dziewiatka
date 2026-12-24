@@ -5,6 +5,7 @@
 // • „pełny ekran” (Ekstraklasa, LM/LE/LK, kadry): boisko na całą szerokość (poziomo albo pionowo wg ekranu), koszulki z numerem
 //   i nazwiskiem pod spodem, „C” kapitana w kółku, rezerwowi w kolumnie, trener na dole.
 // Wejście: kaskada wierszy (~50 ms), koszulki pojawiają się po kolei — jedna oś animacji (transform/opacity).
+import type { ReactNode } from "react";
 import { Animated, Text, View } from "react-native";
 import type { StanGry } from "../../../engine/types";
 import type { KoszulkaTV, PlanszaSkladuTV, ProfilOprawyTV, ZawodnikPlanszy } from "../../../engine/realizmMeczu/oprawaTV";
@@ -161,7 +162,9 @@ export function PlanszaSkladuTV(props: Props) {
 }
 
 /** Statyczna plansza „SKŁADY” streamu (związek, klub): dwie kolumny tekstu z herbami — jak szablon w OBS. */
-export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; pl: [PlanszaSkladuTV, PlanszaSkladuTV]; szer: number; animuj?: boolean }) {
+/** 2.1.23 (hala i plaża): `herb` — herb drużyny spoza klubów świata gry (sam, bez tła) po stronie planszy; pusty `trener` — bez wiersza
+ *  trenera (dane drużyny go nie mają). Bez tych pól — jak dotąd. */
+export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true, herb }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; pl: [PlanszaSkladuTV, PlanszaSkladuTV]; szer: number; animuj?: boolean; herb?: (strona: "dom" | "gosc", rozmiar: number) => ReactNode }) {
   const a = useOs(700, animuj);
   const P = o.paleta; const W = Math.min(szer, 560); const fs = Math.max(10.5, Math.min(14, W / 34));
   return (
@@ -175,7 +178,7 @@ export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true }: { s:
         {pl.map((x) => { const k = s.kluby[x.klubId]; return (
           <View key={x.strona} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4, paddingBottom: 3, borderBottomWidth: 2, borderBottomColor: x.barwy[0] }}>
-              {k && <HerbTV klub={k} rozmiar={20} />}
+              {k ? <HerbTV klub={k} rozmiar={20} /> : herb?.(x.strona, 20) ?? null}
               <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
             </View>
             {x.xi.map((z) => (
@@ -185,7 +188,7 @@ export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true }: { s:
                 <Oznaczenia z={z} p={p} kolor={P.akcent} fs={fs * 0.92} />
               </View>))}
             {x.rezerwowi.length > 0 && <Text style={{ color: rgba("#ffffff", 0.6), fontSize: fs * 0.78, marginTop: 4, fontFamily: CZCIONKA }} numberOfLines={3}>Rezerwowi: {x.rezerwowi.map((z) => `${z.nr} ${z.nazwisko}`).join(", ")}</Text>}
-            <Text style={{ color: rgba("#ffffff", 0.7), fontSize: fs * 0.8, marginTop: 3, fontFamily: CZCIONKA }} numberOfLines={1}>{p.trener === "TRENER" ? "Trener" : "Selekcjoner"}: {x.trener}</Text>
+            {x.trener ? <Text style={{ color: rgba("#ffffff", 0.7), fontSize: fs * 0.8, marginTop: 3, fontFamily: CZCIONKA }} numberOfLines={1}>{p.trener === "TRENER" ? "Trener" : "Selekcjoner"}: {x.trener}</Text> : null}
           </View>); })}
       </View>
     </Animated.View>

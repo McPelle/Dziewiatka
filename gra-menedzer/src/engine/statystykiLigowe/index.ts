@@ -8,3 +8,4 @@ export { propozycjeCelow, ustalPlan, usunPlan, planZawodnika, postepPlanu, stanC
 export { terminy, zaIle, type Termin } from "./terminy";
 export { raportDyrektora, type RaportDS, type Miara } from "./raportDS";
 export { dzienStatystykLigowych, migrujStatystykiLigowe } from "./codzienne";
+export { klasyfikacjaStrzelcow, krolStrzelcow, dopiszDoHistorii, type StrzelecKlasyfikacji, type KrolStrzelcow } from "./klasyfikacje";
