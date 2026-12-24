@@ -3691,7 +3691,10 @@ async function sekcja74PrzepisyIfab() {
     const kol0J = s.kolejka; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
     const sr = (x: number[]) => x.reduce((a, b) => a + b, 0) / Math.max(1, x.length);
     const D: Record<string, number[]> = {}; const dop = (k: string, v: number) => (D[k] ??= []).push(v);
-    for (const li of [0, 4]) { const lg = s.ligi[li]; for (let i = 0; i < 60; i++) {
+    // sesja 6 (2.1.21, jak S4 05e12d7ae): 60 meczów na szczebel jak dotąd + 120 na odizolowanym strumieniu RNG z migawką stanu
+    // (dalsze kontrole dostają ten sam strumień); kryteria bez zmian — mniej szumu przy tolerancjach ≈ 2σ dla 60 meczów
+    for (const li of [0, 4]) { const lg = s.ligi[li]; let r0 = Math.random, t0 = Date.now, stan0 = ""; for (let i = 0; i < 180; i++) {
+      if (i === 60) { r0 = Math.random; t0 = Date.now; stan0 = JSON.stringify(s); ustawZiarno(15252 + 100 * li); }
       s.kolejka = 900 + i; const d = lg.kluby[i % lg.kluby.length], g = lg.kluby[(i + 1 + Math.floor(i / lg.kluby.length)) % lg.kluby.length]; if (d === g) continue;
       const Dd = () => ({ klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }), Gg = () => ({ klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
       resetW(); const w = cisza(() => zagrajMecz(s, Dd(), Gg(), true));
@@ -3701,7 +3704,7 @@ async function sekcja74PrzepisyIfab() {
       dop(`${li}d1S`, w.doliczony![0]); dop(`${li}d2S`, w.doliczony![1]); dop(`${li}d1L`, m.dolicz[0]); dop(`${li}d2L`, m.dolicz[1]);
       dop(`${li}zmS`, ile(w, "zmiana")); dop(`${li}zmL`, ile(w2, "zmiana"));
       for (const [k, x] of [["S", w], ["L", w2], ["F", wf]] as const) { dop(`${li}g${k}`, x.gd + x.gg); dop(`${li}c${k}`, ile(x, "czerwona")); dop(`${li}z${k}`, ile(x, "zolta")); dop(`${li}w${k}`, x.gd > x.gg ? 1 : 0); }
-    } }
+    } if (stan0) { Math.random = r0; Date.now = t0; const st = JSON.parse(stan0); for (const k of Object.keys(s)) if (!(k in st)) delete (s as any)[k]; Object.assign(s, st); } }
     s.kolejka = kol0J;
     const f2 = (k: string) => sr(D[k] ?? []).toFixed(2), roz = (a: string, b: string) => Math.abs(sr(D[a]) - sr(D[b]));
     ok([0, 4].every((li) => roz(`${li}d1S`, `${li}d1L`) <= 0.8 && roz(`${li}d2S`, `${li}d2L`) <= 1.0 && roz(`${li}zmS`, `${li}zmL`) <= 1.5),
