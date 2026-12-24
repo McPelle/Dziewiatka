@@ -91,9 +91,12 @@ const zajetaRej = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!
 // oferta) albo start kariery: prezes RODZI SIĘ w rejestrze teraz — przy zajętym imieniu wariant klucza jak u innych prezesów
 // (rozmowy i życie klubu czytają prezesa z rejestru). Wcześniej zwolniony gracz przejmował klub, którego prezes był imiennikiem
 // istniejącego stewarda („Michał Kaczmarek”), a przejście unikalności ludzi świata nie zmienia.
-const prezesWidziany = (s: StanGry, kl: string) => kl === `prezes:${s.mojKlub}` && (s as { zycieKlubu?: { klubId?: string } }).zycieKlubu?.klubId === s.mojKlub;
-/** Sprawdzenie zajętości tożsamości przejętej: klub gracza (dziennikarze) — tylko rejestr; prezes klubu gracza — bez rezerwacji samego siebie. */
-const sprawdzTz = (s: StanGry, kl: string) => kl === `prezes:${s.mojKlub}` ? zajetaBezPrezesa : kl.includes(`:${s.mojKlub}:`) ? zajetaRej : zajetaL;
+const klubWidziany = (s: StanGry) => (s as { zycieKlubu?: { klubId?: string } }).zycieKlubu?.klubId === s.mojKlub;
+const prezesWidziany = (s: StanGry, kl: string) => kl === `prezes:${s.mojKlub}` && klubWidziany(s);
+/** Sprawdzenie zajętości tożsamości przejętej: dziennikarze klubu gracza — tylko rejestr, gdy gracz mógł ich już widzieć (życie klubu
+ *  w stanie); po przejęciu klubu / na starcie rodzą się teraz — pełne sprawdzenie świata (audyt 10 sezonów: dziennikarz nowego klubu
+ *  „Bartosz Wieczorek” = trener AI od startu gry). Prezes klubu gracza — bez rezerwacji samego siebie. */
+const sprawdzTz = (s: StanGry, kl: string) => kl === `prezes:${s.mojKlub}` ? zajetaBezPrezesa : kl.includes(`:${s.mojKlub}:`) && klubWidziany(s) ? zajetaRej : zajetaL;
 const zajetaBezPrezesa = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`) || (!!s.prezesiRealni && imionaPrezesowRealnych(s).has(`${imie} ${nazwisko}`)));
 const zajmijL = (s: StanGry, imie?: string, nazwisko?: string) => { if (imie && nazwisko) { imionaLudzi(s).add(`${imie} ${nazwisko}`); zajmijWSwiecie(s, imie, nazwisko); } };
 
@@ -170,7 +173,7 @@ function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: s
   // losowaniem reszty zakresu: wylosowani je omijają (latka167 — bez przemianowania osoby już widzianej)
   // Imię już noszone w świecie (starsza osoba, którą gracz mógł widzieć, zostaje przy swoim) — wtedy nowa osoba z generatora.
   const zajeteJuz = new Set<string>();
-  for (const x of [...(prz.dzialacz ?? []), ...(prz.spiker ?? [])]) { if ((klubId === s.mojKlub ? zajetaRej : zajetaL)(s, x.imie, x.nazwisko)) zajeteJuz.add(x.klucz); else zajmijL(s, x.imie, x.nazwisko); }
+  for (const x of [...(prz.dzialacz ?? []), ...(prz.spiker ?? [])]) { if ((klubId === s.mojKlub && klubWidziany(s) ? zajetaRej : zajetaL)(s, x.imie, x.nazwisko)) zajeteJuz.add(x.klucz); else zajmijL(s, x.imie, x.nazwisko); }
   // sesja 7 (audyt 10 sezonów): klub gracza, którego życie nie jest jeszcze zapisane w stanie (przejęcie klubu, start kariery) — osoby
   // życia klubu (zarząd, wolontariusze, media…) urodziły się w generatorze życia przed tą partią; wylosowani ludzie świata je omijają.
   // Wcześniej indeks świata ich nie znał (s.zycieKlubu — jeszcze poprzedni klub), więc ultras dostawał imię sekretarza nowego klubu.
