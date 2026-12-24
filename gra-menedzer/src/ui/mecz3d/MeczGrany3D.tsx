@@ -154,7 +154,10 @@ export function MeczGrany3D(o: OpcjeMeczuGranego & { bezPowloki?: boolean }) { r
 /** Obraz (właściciel jasności sceny meczu, sesja 4): ekspozycja ACES i nasycenie korekty barwnej dobrane pomiarem murawy W1
  *  (scripts/mecz3d/kontrast_murawy.py, mediana zielonych pikseli 30–55% × 20–70% kadru) do Gry B: dzień N1/N2 L ≈ 0,50,
  *  nasycenie ≈ 0,69; noc N4 L ≈ 0,51, nasycenie ≈ 0,68 — na darni sesji 7 o fizycznym albedo (b8b07d340, a1498d384). MODEL. */
-const EKSPOZYCJA = { dzien: 1.6, noc: 1.5 }, EKSPOZYCJA_DYSC = { futsal: 1.0, plaza: 1.1 }, NASYCENIE = { dzien: 0.88, noc: 0.92 };
+const EKSPOZYCJA = { dzien: 1.5, noc: 1.5 }, EKSPOZYCJA_DYSC = { futsal: 1.0, plaza: 1.1 }, NASYCENIE = { dzien: 0.9, noc: 0.92 };
+/** Śnieg w dzień (poprawki 33e2d18b7 / 0a030dce8): ekspozycja i nasycenie przypięte (deszcz też) do wartości sprzed kalibracji szerokiego planu
+ *  26.12 (1,6 × 0,92; 0,88 × 0,82) — szary, pochmurny dzień bez zmian. Dzień W1 ↔ N1:2/N5: ekspozycja 1,6 → 1,5, nasycenie 0,88 → 0,9. MODEL. */
+const NASYCENIE_DYSC = 0.88, SNIEG_DZIEN = { ekspozycja: 1.6 * 0.92, nasycenie: 0.88 * 0.82 }, DESZCZ_DZIEN = { ekspozycja: 1.6, nasycenie: 0.88 };
 /** Szeroki plan TV nocą (26.12, porownanie-klatek: murawa W1 ↔ N4:9, dolne 60% kadru): ekspozycja 1,5 i jupitery ×3,9 (było 1,75 i ×5 —
  *  murawa +18 jasności, p95 +14), barwa jupiterów ok. 5600 K i neutralniejszy ton kadru (było R−Y +9: za ciepło, H 89° zamiast 96°). MODEL. */
 const JUPITERY_NOC = { moc: 3.9, barwa: 0xfff4ea };
@@ -250,7 +253,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // hala / plaża: obiekt ma własne światło (stadionFP.reflektory — oprawy LED nad parkietem, słońce nad plażą); ekspozycja ACES
       // stadionu 11 × 11 (1,6 dzień) prześwietlała parkiet i piasek (zrzut sesji 3) — MODEL: futsal 0,8, plaża 1,1
       if (dys) u.renderer.toneMappingExposure = EKSPOZYCJA_DYSC[dys.dyscyplina];
-      else if (o.pogoda === "snieg" && !noc) u.renderer.toneMappingExposure = EKSPOZYCJA.dzien * 0.92; // pochmurny dzień: niższy kontrast
+      else if (o.pogoda === "snieg" && !noc) u.renderer.toneMappingExposure = SNIEG_DZIEN.ekspozycja; // pochmurny dzień: niższy kontrast
+      else if (o.pogoda === "deszcz" && !noc) u.renderer.toneMappingExposure = DESZCZ_DZIEN.ekspozycja; // mokra, ciemniejsza murawa — bez zmian
       ustawWymiaryBoiska(dys ? dys.boisko.dl : 105, dys ? dys.boisko.sz : 68);
       const lekka = reg.jakosc.tlum < 9000;
       const sw = swiatla(scena, noc, o.pogoda === "mgla", lekka, wieczor, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
@@ -441,13 +445,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
       try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
       // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
-      let composer: EffectComposer | null = null, korekta: ShaderPass | null = null, nasBaza = (noc ? NASYCENIE.noc : NASYCENIE.dzien) * (o.pogoda === "snieg" && !noc ? 0.82 : 1); // śnieg: szary, mniej nasycony dzień
+      let composer: EffectComposer | null = null, korekta: ShaderPass | null = null, nasBaza = dys ? (noc ? NASYCENIE.noc : NASYCENIE_DYSC) : o.pogoda === "snieg" && !noc ? SNIEG_DZIEN.nasycenie : o.pogoda === "deszcz" && !noc ? DESZCZ_DZIEN.nasycenie : noc ? NASYCENIE.noc : NASYCENIE.dzien; // hala / plaża: bez zmian (sesja 3) // śnieg: szary, mniej nasycony dzień
       if (u.tryb === "webgl" && reg.jakosc.bloom) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
         // próg bloomu nocą ponad bielą strojów w świetle jupiterów (tylko lampy i odblaski świecą — N4 1:52 bez halo na postaciach), mały promień
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), noc ? NOC_TV.bloom : wieczor ? 0.18 : 0.14, noc ? NOC_TV.promien : 0.5, noc ? NOC_TV.prog : 0.9));
         // korekta barwna kadru: nasycenie 0,85 — naturalna, lekko żółta zieleń zamiast „neonu” ACES (W1: #4f8a26–#609c3a)
-        composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: noc ? NASYCENIE.noc : NASYCENIE.dzien }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN }, gora: { value: noc ? NOC_TV.gora : 0 }, ton: { value: new THREE.Vector3(...(noc ? TON_KADRU_NOC : TON_KADRU)) } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        composer.addPass(korekta = new ShaderPass({ uniforms: { tDiffuse: { value: null }, nas: { value: nasBaza }, win: { value: noc ? NOC_TV.winieta : WINIETA_DZIEN }, gora: { value: noc ? NOC_TV.gora : 0 }, ton: { value: new THREE.Vector3(...(noc ? TON_KADRU_NOC : TON_KADRU)) } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
           fragmentShader: "uniform sampler2D tDiffuse; uniform float nas; uniform float win; uniform float gora; uniform vec3 ton; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = mix(vec3(l), c.rgb, nas) * ton; vec2 d = (vUv - 0.5) * vec2(1.0, 1.25); c.rgb *= 1.0 - win * smoothstep(0.3, 0.85, length(d)); c.rgb *= 1.0 - gora * smoothstep(0.6, 1.0, vUv.y); gl_FragColor = c; }" }));
         composer.addPass(new OutputPass());
         // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
