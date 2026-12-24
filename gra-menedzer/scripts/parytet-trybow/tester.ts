@@ -8585,7 +8585,7 @@ async function sekcja2120Osoby4k() {
     ok(/#include <normal_fragment_maps>\n  if \(uOczy3d > 0\.5 && uZSkora\.x > 0\.5\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /pory \(~1 mm\) i ziarno skóry/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /n\.normalNode = FnL/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "skóra 4K w zbliżeniu: pory i ziarno skóry (zaburzenie normalnej, wygaszone poniżej piksela) — WebGL i WebGPU");
     ok(/etyk="Nabór prowadzę sam"[^\n]*na=\{\(v\) => ustaw\(\{ naborDyrektor: !v \}\)\}/.test(czytaj("src/ui/akademia/Widoki.tsx")) && /zmiana\.naborDyrektor != null/.test(czytaj("src/engine/akademia/index.ts"))
-      && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = !s\.kadrySam/.test(czytaj("src/ui/Sztab.tsx")) && /!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")),
+      && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = s\.kadrySam === false/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam === false\) dyrektorObsadzaEtaty/.test(czytaj("src/engine/sztab.ts")) && !/!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")) && /naborDyrektor !== true\) return 0/.test(czytaj("src/engine/juniorzy.ts")),
       "przełączniki gracza: „Prowadzę sztab sam” (kadrySam) w Sztabie i „Nabór prowadzę sam” (naborDyrektor) w Akademii — bez nich dyrektorzy");
     { const ju = czytaj("src/engine/juniorzy.ts");
       ok(/export function promujJunioraDoRezerw/.test(ju) && /if \(!mozeGracWSeniorach\(z\)\) return "Za młody na grę w seniorach/.test(ju) && /przechodzi do rezerw \(\$\{rez\.nazwa\}\)/.test(ju) && /promujJunioraDoRezerw\(s, z\.id\)/.test(czytaj("src/ui/Akademia.tsx")),
