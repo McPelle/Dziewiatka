@@ -109,7 +109,7 @@ export function zaslonyUefa(s: StanGry): { kraj: string; sponsorzy: string[]; op
 
 /** Podsumowanie do UI. */
 export function podsumowanieSponsorow(s: StanGry) {
-  zapewnijWarunki(s);
+  // sesja 2: ekran tylko czyta — warunki umów nadaje logika dnia (dzien.ts, koniec dnia; nowySezon), nie otwarcie ekranu
   const st = stanSponsoringu(s); const lista = aktywniS(s); const sz = szczebelKlubu(s);
   const gotowka = lista.reduce((a, x) => a + x.wartosc, 0);
   const barter = lista.reduce((a, x) => a + (umowaS(s, x).barter?.wartoscRoczna ?? 0) + (umowaS(s, x).sprzet?.wartoscRoczna ?? 0), 0);

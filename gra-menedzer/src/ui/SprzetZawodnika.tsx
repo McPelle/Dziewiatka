@@ -7,7 +7,6 @@ import { rejestrujKlubSprzetu, sprzetZRejestru, rekawiceZRejestru, akcesoriaZawo
 import { NAZWA_KROJU_REKAWIC } from "../engine/generatorKorkow/akcesoria";
 import { opisSprzetu } from "../engine/generatorKorkow/smaczki";
 import { nawierzchniaDomyslna } from "../engine/generatorPogody/boisko";
-import { dataGry } from "../engine/extranet";
 import { Sekcja } from "./komponenty";
 import { Ikona } from "./Ikona";
 import { CZCIONKA, K, st } from "./styl";
@@ -29,8 +28,9 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
   const dane = useMemo(() => {
     try {
       const k = z.klubId ? s.kluby[z.klubId] : undefined;
-      let data: Date | undefined; try { data = dataGry(s); } catch { data = undefined; }
-      if (k) rejestrujKlubSprzetu(s as never, k.id, data);
+      // sesja 2: ekran tylko czyta — zegar sprzętu (zużycie butów → ryzyko urazu) przestawia logika dnia, nie otwarcie ekranu
+      const data: Date | undefined = undefined;
+      if (k) rejestrujKlubSprzetu(s as never, k.id);
       const os = { id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8, klubId: z.klubId };
       const b = sprzetZRejestru(os, { sezon: s.sezon, data });
       const naw = ((k?.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k?.poziom ?? 8)) as NawierzchniaMeczu;
