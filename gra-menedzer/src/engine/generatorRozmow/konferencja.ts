@@ -316,10 +316,12 @@ export function zapamietajOdpowiedzKonf(s: StanGry, k: { kontekst: string; opcje
 }
 
 /** Czy tekst zaczyna się od nazwy własnej (imię zawodnika, nazwa klubu lub miasta)? Wtedy nie zmniejszamy pierwszej litery. */
-const cacheNazw = new WeakMap<object, Set<string>>();
+// 2.1.24 (sesja 2, zapis = gra bez przerwy): zbiór ważny w dniu gry (nowi zawodnicy, nowe kluby i zmiany nazw — po wczytaniu byłby świeży)
+const cacheNazw = new WeakMap<object, { dzien: number; n: number; m: number; z: Set<string> }>();
 function wlasna(s: StanGry, t: string): boolean {
-  let z = cacheNazw.get(s.zawodnicy);
-  if (!z) { z = new Set<string>(); for (const x of Object.values(s.zawodnicy)) z.add(x.imie); for (const k of Object.values(s.kluby)) { z.add(k.nazwa.split(" ")[0]); z.add(k.miasto); } cacheNazw.set(s.zawodnicy, z); }
+  const dzien = s.licznikDni ?? 0, n = Object.keys(s.zawodnicy).length, m = Object.keys(s.kluby).length;
+  const c = cacheNazw.get(s.zawodnicy); let z = c && c.dzien === dzien && c.n === n && c.m === m ? c.z : undefined;
+  if (!z) { z = new Set<string>(); for (const x of Object.values(s.zawodnicy)) z.add(x.imie); for (const k of Object.values(s.kluby)) { z.add(k.nazwa.split(" ")[0]); z.add(k.miasto); } cacheNazw.set(s.zawodnicy, { dzien, n, m, z }); }
   const w = t.match(/^[\p{L}-]+/u)?.[0];
   return !!w && /^\p{Lu}/u.test(w) && z.has(w);
 }
