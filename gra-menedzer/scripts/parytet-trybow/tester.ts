@@ -5547,6 +5547,43 @@ async function sekcja100HalaSesja3() {
       const fnZ = kodR.slice(kodR.indexOf("export function zwolnienieReprFP"));
       ok(sg[0] === sg[1] && /zwolnienieReprFP\(s, g\.z\.id, L\.terminy\[k\]\)/.test(kodD) && /naKadrze\(s, z\.id, iso\)/.test(kodK) && /KADRY\.U19\.rocznik/.test(kodK) && !/losFP\(/.test(fnZ) && !/EURO 21\.01–8\.02\.2026 i 24\.01/.test(kodK),
         "2.1.23 (a): ten sam wynik w obu światach (1:1); dzień hali sprawdza zwolnienie na mecze reprezentacji; próg kadr — pierwszeństwo powołania 11 × 11 i rocznik U-19 wspólny z 11 × 11; zwolnienie bez losowania"); }
+    // 2.1.23 (c): statystyki sezonu i historii w hali i na plaży — królowie strzelców, najlepsi zawodnicy, historia mistrzów; wspólny kod
+    //   statystykiLigowe/klasyfikacje.ts; strzelcy tylko z zapisu meczów osób (liga, kadra), mecze w tle — MODEL bez nazwisk; bez nowych losowań
+    { const SF = await import("../../src/engine/futsalPlaza/statystykiFP"), KL = await import("../../src/engine/statystykiLigowe/klasyfikacje"); const wy: string[] = [];
+      const kodS = czytaj("src/engine/futsalPlaza/statystykiFP.ts"), kodD = czytaj("src/engine/futsalPlaza/dzien.ts");
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.imie && x.nazwisko && x.poz !== "BR"); const kto = `${z.imie} ${z.nazwisko}`.trim();
+        const L = FP.ligaFP(s, "fEkstra", 2026, undefined); L.terminarz.forEach((k: any, i: number) => { L.wyniki[i] = k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, i, a, b)); });
+        const odcisk = JSON.stringify(L.wyniki); const model = FP.krolRywaliFP(L, FP.udzialLideraFP(s, L));
+        const o: any = FS.osobaFP(s, z.id); const u = (gole: number) => ({ dysc: "futsal", druzyna: L.druzyny[0].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, do: 1, mecze: 20, gole, asysty: 0, zolte: 0, czerwone: 0, minuty: 600, oceny: 140, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 });
+        o.historia = [u(model + 1)]; o.nagrody = [{ d: 1, nazwa: "Najlepszy zawodnik rozgrywek", dysc: "futsal", sezon: "2026/27", liga: L.nazwa }];
+        const wOs = SF.wpisLigiFP(s, L); o.historia = [u(Math.max(0, model - 1))]; o.nagrody = []; const wMod = SF.wpisLigiFP(s, L);
+        const okLiga = wOs.krol?.kto === kto && wOs.krol.gole === model + 1 && wOs.naj?.kto === kto && wOs.podium[0] === FP.tabelaFP(L)[0].nazwa && /faza zasadnicza/.test(wOs.nazwa)
+          && !wMod.krol?.kto && wMod.krol?.gole === model && !wMod.naj && (model <= 1 || wMod.st?.[0]?.kto === kto) && JSON.stringify(L.wyniki) === odcisk;
+        // mecze w tle: Puchar Polski, play-off — podium, bez nazwisk strzelców; reprezentacja — gole osoby z zapisu meczów kadry
+        const st: any = FS.stanFP(s); st.ligi = {}; o.historia = [];
+        st.puchary = { "pp|plaza|2027": { key: "pp|plaza|2027", dysc: "plaza", sezon: 2027, nazwa: "Puchar Polski w piłce nożnej plażowej", druzyny: [{ nazwa: "A" }, { nazwa: "B" }, { nazwa: "C" }], rundy: [], zwyciezca: 1, finalista: 0, trzeci: 2 } };
+        st.finaly = { "po|x|2026": { key: "po|x|2026", typ: "playoff", dysc: "futsal", sezon: 2026, nazwa: "Mistrzostwa Polski w futsalu 2026/27 — play-off", druzyny: [{ nazwa: "P" }, { nazwa: "Q" }, { nazwa: "R" }], mecze: [], pokazane: 0, klasyfikacja: [2, 0, 1], koniec: "2027-06-01", rozliczone: true },
+          "bz|x|2026": { key: "bz|x|2026", typ: "baraz", dysc: "futsal", sezon: 2026, nazwa: "Baraż", druzyny: [{ nazwa: "X" }, { nazwa: "Y" }], mecze: [], pokazane: 0, klasyfikacja: [0, 1], koniec: "2027-06-01", rozliczone: true } };
+        const K = FP.katalogSwiata().find((k: any) => k.kadra)!; const nE = K.nazwa(2027);
+        st.swiat = { [`${K.kod}|2027`]: { key: `${K.kod}|2027`, kod: K.kod, nazwa: nE, dysc: K.dysc, sezon: 2027, tag: K.tag, druzyny: [{ nazwa: "Hiszpania" }, { nazwa: "Polska", polska: true }, { nazwa: "Włochy" }], etapy: [], klasyfikacja: [0, 1, 2], koniec: true, osoby: {} },
+          "ewc|2027": { key: "ewc|2027", kod: "ewc", nazwa: "Euro Winners Cup 2027", dysc: "plaza", sezon: 2027, tag: "europaFP", druzyny: [{ nazwa: "E1" }, { nazwa: "E2" }], etapy: [], klasyfikacja: [1, 0], koniec: true, osoby: {} } };
+        o.kadry = [{ d: 1, data: "2027-01-20", kadra: K.kadra, dysc: K.dysc, rywal: "Włochy", gole: 2, zagral: true, turniej: nE }, { d: 1, data: "2027-01-22", kadra: K.kadra, dysc: K.dysc, rywal: "Hiszpania", gole: 1, zagral: true, turniej: nE }];
+        FP.kronikaFPDnia(s); FP.kronikaFPDnia(s); const kr = st.kronika as any[]; const w = (k: string) => kr.find((x) => x.k === k);
+        const okTlo = kr.length === 4 && !w("final|bz|x|2026") && w("puchar|pp|plaza|2027")?.podium.join() === "B,A,C" && !w("puchar|pp|plaza|2027").krol && !w("puchar|pp|plaza|2027").st
+          && w("final|po|x|2026")?.podium.join() === "R,P,Q" && w(`turniej|${K.kod}|2027`)?.st?.[0]?.kto === kto && w(`turniej|${K.kod}|2027`).st[0].gole === 3 && !w(`turniej|${K.kod}|2027`).krol && !w("turniej|ewc|2027").st;
+        const ui = SF.kronikaFPDoUI(s, z.id); const tekst = JSON.stringify(ui);
+        const okUI = ui.length === 4 && ui.some((x) => x.moja) && /model gry/.test(tekst) && !/\bMVP\b|\bTop\b|http|źródł/i.test(tekst) && Array.isArray(FP.widokFP(s, z.id)?.kronika);
+        // rozmiar zapisu: ostatnie sezony, najwyżej LIMIT_KRONIKI.wpisy
+        for (let r = 2010; r < 2030; r++) for (let i = 0; i < 5; i++) KL.dopiszDoHistorii(kr, { k: `t|${r}|${i}`, r, dysc: "futsal", nazwa: "T", sezon: "", rodz: "turniej", podium: ["A"] } as any, SF.LIMIT_KRONIKI.wpisy);
+        st.puchary["pp|futsal|2029"] = { key: "pp|futsal|2029", dysc: "futsal", sezon: 2029, nazwa: "PP", druzyny: [{ nazwa: "A" }], rundy: [], zwyciezca: 0 }; FP.kronikaFPDnia(s);
+        const okRozm = st.kronika.length <= SF.LIMIT_KRONIKI.wpisy && st.kronika.every((x: any) => x.r >= 2029 - SF.LIMIT_KRONIKI.sezony + 1) && st.kronika[0].r === 2029;
+        const okKod = !/losFP\(|\.f\(\)|Math\.random/.test(kodS) && /udzialLideraFP\(s, L\)/.test(kodD) && /kronikaFPDnia\(s\)/.test(kodD) && /from "\.\.\/statystykiLigowe\/klasyfikacje"/.test(kodS);
+        ok(okLiga && okTlo && okUI && okRozm && okKod, `${tryb}: kronika hali i plaży — liga: korona osoby (${model + 1} goli) / lidera spoza zapisu (${model} goli, bez nazwiska — MODEL), najlepszy zawodnik z nagrody osoby; puchar, play-off, EWC — podium bez strzelców (MODEL); ${K.kod}: gole osoby z meczów kadry (3); baraż poza kroniką; bez powtórek, ostatnie ${SF.LIMIT_KRONIKI.sezony} sezonów / ${SF.LIMIT_KRONIKI.wpisy} wpisów; bez losowań, wyniki ligi bez zmian`);
+        wy.push(`${kr.length}|${wOs.podium.join()}|${model}`);
+      }
+      ok(wy[0].split("|")[0] === wy[1].split("|")[0], `kronika hali i plaży — ten sam kod w obu światach (${wy.join(" / ")})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

@@ -42,6 +42,18 @@ Po zakończonych rozgrywkach (≥ 50% meczów): król strzelców, najlepszy zawo
 meczu), drużyna sezonu (≥ 7,3) albo najlepszy zawodnik drużyny (≥ 7,0). Statystyki rywali nie są śledzone — najlepszy strzelec
 reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „Historia”, wpis w raporcie dnia.
 
+## Statystyki sezonu i historii (2.1.23 c)
+`statystykiFP.ts` — kronika rozstrzygniętych edycji (ligi, play-off i MP, Superpuchar, Puchary Polski, rozgrywki w tle: UFCL,
+Euro Winners Cup, turnieje zimowe, kobiet, reprezentacji, MMP) liczona wspólnym kodem `statystykiLigowe/klasyfikacje.ts`
+(klasyfikacjaStrzelcow, krolStrzelcow, dopiszDoHistorii — te same reguły co klasyfikacje 11 × 11, bez losowania).
+- Strzelcy: tylko z rzeczywistych zdarzeń meczów osób gry — gole w lidze (graOsoby → udział sezonu) i w meczach kadry (o.kadry).
+- Korona w lidze: osoba gry, jeśli ma co najmniej tyle goli, co lider spoza obserwowanych drużyn (krolRywaliFP, udzialLideraFP —
+  ten sam los „krol” co nagroda sezonu, odtwarzany, nie zużywany); inaczej — MODEL: liczba goli bez nazwiska.
+- Puchary, play-off, MP, Superpuchar, turnieje w tle: mecze bez strzelców i ocen — korona i najlepszy zawodnik turnieju: MODEL,
+  bez nazwisk (nie zmyślamy). Najlepszy zawodnik rozgrywek ligi — tylko z nagrody sezonu osoby (progi nagród — MODEL).
+- Definicji nagród „najlepszy zawodnik turnieju” (Final Four UFCL, Euro Winners Cup, MP) z regulaminów nie przyjęto — MODEL.
+- Zapis: opcjonalne `kronika` w stanie hali i plaży — ostatnie 5 sezonów, najwyżej 60 wpisów (LIMIT_KRONIKI). Stare zapisy: brak pola = pusta kronika.
+
 ## Czerwona kartka drużyny (2.1.16, model gry)
 - Przepisy FIFA: w futsalu drużyna gra w osłabieniu 2 minuty albo do straconego gola; w piłce plażowej zawodnik wykluczony może być zastąpiony po 2 minutach.
 - Model: szansa na czerwoną drużyny w meczu (CZERWONA_FP.szansa), tempo goli rywala w przewadze ×2,5 przez 2 minuty meczu (futsal 40 min, plaża 36 min); w futsalu najwyżej 1 gol w przewadze.

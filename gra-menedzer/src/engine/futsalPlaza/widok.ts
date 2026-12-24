@@ -44,6 +44,7 @@ import { dlaczegoNieGra } from "./dlaczego";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 import { umowaButowFP, umowyDruzynyFP } from "./umowy";
+import { kronikaFPDoUI } from "./statystykiFP";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -112,6 +113,8 @@ export function widokFP(s: StanGry, zid: string) {
     mlodziez: widokMlodziezy(st?.mlodziez, zid),
     // 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, puchary europejskie, turnieje reprezentacji
     swiat: widokSwiata(s, zid),
+    // 2.1.23 (c): historia mistrzów, królowie strzelców i najlepsi zawodnicy rozgrywek (wspólny kod statystyk)
+    kronika: kronikaFPDoUI(s, zid),
     // 2.1.19 (H15): sekcja futsalu juniorów klubu zawodnika (kategorie MMP, kadra 14, kryterium licencyjne S.01)
     akademia: sekcjaJuniorowFutsalu(s, z.klubId),
     // 2.1.19 (H24): ranking reprezentacji (model Elo jak ranking FIFA) — czołówka i Polska

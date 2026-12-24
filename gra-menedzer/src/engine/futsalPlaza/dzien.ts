@@ -14,7 +14,8 @@ import { poMeczuRozwoj } from "./rozwoj";
 import { kadryFPDnia, naZgrupowaniu } from "./kadry";
 import { zwolnienieReprFP } from "./reprezentacje";
 import { tekstFP } from "./rozmowy";
-import { nagrodySezonuFP } from "./nagrody";
+import { nagrodySezonuFP, udzialLideraFP } from "./nagrody";
+import { kronikaFPDnia } from "./statystykiFP";
 import { pucharyDnia } from "./puchar";
 import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
@@ -290,7 +291,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
         }
         // 2.1.15: nagrody indywidualne po sezonie (te same w obu trybach)
-        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, 0.35 + losFP(s, "krol", L.key).f() * 0.2);
+        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, udzialLideraFP(s, L));
         if (nag.length) {
           g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
           for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);
@@ -337,4 +338,5 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
   try { finalyDnia(s, osoby); } catch (e) { if (scisly()) throw e; }
   try { mlodziezDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.18: CLJ U-19 i MMP w futsalu (w tle) // 2.1.18: play-off, Superpuchar, MP plażowe, awanse/spadki/baraże (w tle)
   try { swiatDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.19 (sesja 3): turnieje zimowe, kobiety, puchary europejskie, reprezentacje (w tle)
+  try { kronikaFPDnia(s); } catch (e) { if (scisly()) throw e; } // 2.1.23 (c): historia mistrzów i strzelców (bez losowania)
 }

@@ -136,7 +136,8 @@ function HalaIPlaza({ s, z }: { s: StanGry; z: Zawodnik }) {
   const br = z.poz === "BR";
   const wpisy: UdzialFP[] = [...Object.values(o.udzial ?? {}).filter(Boolean) as UdzialFP[], ...(o.historia ?? [])].filter((u) => u.mecze > 0 || !u.do).sort((a, b) => b.sezon - a.sezon || b.od - a.od);
   const kadry = statystykiKadry(o).filter((x) => x.powolania > 0);
-  if (!wpisy.length && !kadry.length) return null;
+  const nagrody = o.nagrody ?? []; // 2.1.23 (c): korony i nagrody sezonu w hali i na plaży (z tych samych statystyk)
+  if (!wpisy.length && !kadry.length && !nagrody.length) return null;
   const suma = (d: string) => wpisy.filter((u) => u.dysc === d).reduce((a, u) => ({ m: a.m + u.mecze, g: a.g + u.gole }), { m: 0, g: 0 });
   return (
     <>
@@ -152,6 +153,12 @@ function HalaIPlaza({ s, z }: { s: StanGry; z: Zawodnik }) {
           <Text style={[st.tekst, { fontWeight: "800" }]}>Łącznie — {d === "futsal" ? "futsal" : "piłka plażowa"}</Text>
           <Text style={[st.tekst, { fontWeight: "800" }]}>{x.m} mecz.{br ? "" : ` · ${x.g} gol.`}</Text>
         </View>); })}
+      {nagrody.slice(0, 10).map((n, i) => (
+        <View key={`n${i}`} style={[st.wiersz, { justifyContent: "space-between", gap: 8, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]} numberOfLines={1}>🏅 {n.nazwa} <Text style={st.maly}>{n.liga} {n.sezon}</Text></Text>
+          {n.wart ? <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>{n.wart}</Text> : null}
+        </View>
+      ))}
       {kadry.map((k) => (
         <View key={k.kadra} style={[st.wiersz, { justifyContent: "space-between", gap: 8, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
           <FlagaKraju kraj="Polska" wys={14} />
