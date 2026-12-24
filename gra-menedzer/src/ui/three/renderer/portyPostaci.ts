@@ -358,12 +358,8 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( mix( 0.035, 0.012, uOczy3d ) ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
   		If( uOczy3d.greaterThan( 0.5 ), () => { // 2.1.20 (E2): miękka linia włosów postaci 4K — lustro GLSL
-  			// ——— [B2 skroń] sesja 5 (24.12): linia na skroni niżej i nieregularna, fade na bokach (lustro GLSL twarzModelu.ts) ———
-  			const aS = float( degrees( az ) ).toVar(), bokL = float( smoothstep( 40.0, 62.0, aS ) ).toVar(), skrN = float( szumT( p.mul( vec3( 70.0, 28.0, 70.0 ) ) ) ).toVar();
-  			pole.addAssign( exp( aS.sub( 63.0 ).div( 11.0 ).pow( 2.0 ).negate() ).mul( add( 0.06, skrN.sub( 0.5 ).mul( 0.08 ) ) ).add( bokL.mul( skrN.sub( 0.5 ) ).mul( 0.045 ) ) );
-  			// ——— [/B2 skroń] ———
   			const wlM = smoothstep( - 0.05, 0.016, pole ), wlos = smoothstep( 0.4, 0.62, szumT( p.mul( vec3( 900.0, 260.0, 900.0 ) ) ) );
-  			wl.assign( smoothstep( float( - 0.06 ).sub( bokL.mul( 0.07 ) ), 0.03, pole.add( wlos.sub( 0.5 ).mul( add( 0.012, bokL.mul( 0.03 ) ) ) ) ).mul( mix( add( 0.75, wlos.mul( 0.25 ) ), 1.0, smoothstep( - 0.004, 0.02, pole ) ) ) ); // POWRÓT 1 (pkt 12): lustro GLSL
+  			wl.assign( smoothstep( - 0.06, 0.03, pole.add( wlos.sub( 0.5 ).mul( 0.012 ) ) ).mul( mix( add( 0.75, wlos.mul( 0.25 ) ), 1.0, smoothstep( - 0.004, 0.02, pole ) ) ) ); // POWRÓT 1 (pkt 12): lustro GLSL
   		} );
   		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
   		const uszy = float( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).toVar();
@@ -410,19 +406,14 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
 
   	} );
 
-  	// ——— [B2 brwi] sesja 5 (24.12): kształt neutralny, włoski na podkładzie (lustro GLSL twarzModelu.ts) ———
   	const u = float( ax.sub( 0.0075 ).sub( uBrwiT.w ).div( 0.046 ) ).toVar();
-  	const yb = float( add( 0.0124, mul( 0.0034, sin( clamp( u.mul( 0.8 ).add( 0.3 ), 0.0, 1.3 ).mul( 2.4 ) ) ).mul( add( 1.0, uBrwiT.y.mul( 0.6 ) ) ) ).add( uBrwiT.z.mul( 0.0025 ).mul( u.sub( 0.4 ) ) ).sub( smoothstep( 0.8, 1.15, u ).mul( 0.003 ) ) ).toVar();
-  	const gr = float( add( 0.0030, mul( 0.0022, uBrwiT.x ) ).mul( sub( 1.08, mul( 0.42, clamp( u, 0.0, 1.0 ) ) ) ) ).toVar();
+  	const yb = float( add( 0.0108, mul( 0.0055, sin( clamp( u, 0.0, 1.2 ).mul( 2.5 ) ) ).mul( add( 1.0, uBrwiT.y ) ) ).add( uBrwiT.z.mul( 0.006 ).mul( u.sub( 0.4 ) ).sub( smoothstep( 0.75, 1.15, u ).mul( 0.004 ) ) ) ).toVar();
+  	const gr = float( add( 0.0032, mul( 0.0026, uBrwiT.x ) ).mul( sub( 1.15, mul( 0.55, clamp( u, 0.0, 1.0 ) ) ) ) ).toVar();
   	const zasB = float( smoothstep( - 0.08, 0.06, u ).mul( smoothstep( 0.98, 0.78, u ) ).mul( smoothstep( - 0.03, - 0.005, p.z ) ).mul( smoothstep( 0.062, 0.05, ax ) ) ).toVar();
-  	const dyB = float( abs( p.y.sub( yb ) ) ).toVar(), kierB = float( mix( 0.9, 0.25, smoothstep( 0.0, 0.35, u ) ) ).toVar();
-  	const wlB = float( smoothstep( 0.3, 0.8, szumT( vec3( ax.sub( p.y.sub( yb ).mul( kierB ).mul( 1.6 ) ).mul( 1100.0 ), p.y.sub( yb ).mul( 220.0 ).add( u.mul( 3.0 ) ), p.z.mul( 300.0 ) ) ) ) ).toVar();
-  	const br = float( smoothstep( gr.mul( 1.2 ), gr.mul( 0.3 ), dyB.mul( add( 0.8, mul( 0.4, szumT( p.mul( 700.0 ) ) ) ) ) ).mul( zasB ).mul( mix( 0.72, 1.0, wlB ) ) ).toVar();
-  	const brMiek = float( smoothstep( gr.mul( 2.2 ), gr.mul( 0.5 ), dyB ).mul( zasB ) ).toVar();
-  	const kBr = vec3( mix( min( uWlosyT.mul( uWlosyT ).mul( 0.65 ), alb.mul( 0.4 ) ), vec3( 0.3 ), uSiwT.mul( 0.45 ) ) ).toVar();
-  	alb.assign( mix( alb, kBr, brMiek.mul( 0.28 ) ) );
-  	alb.assign( mix( alb, kBr, br.mul( 0.85 ) ) );
-  	// ——— [/B2 brwi] ———
+  	const br = float( smoothstep( gr.mul( 1.15 ), gr.mul( 0.2 ), abs( p.y.sub( yb ) ) ).mul( zasB ).mul( smoothstep( 0.2, 0.6, szumT( vec3( p.x.mul( 700.0 ).sub( p.y.mul( 300.0 ).mul( sign( p.x ) ) ), p.y.mul( 260.0 ), p.z.mul( 200.0 ) ) ).add( 0.3 ) ) ) ).toVar();
+  	const brMiek = float( smoothstep( gr.mul( 2.4 ), gr.mul( 0.6 ), abs( p.y.sub( yb ) ) ).mul( zasB ) ).toVar();
+  	alb.mulAssign( sub( 1.0, brMiek.mul( 0.1 ) ) );
+  	alb.assign( mix( alb, mix( min( uWlosyT.mul( uWlosyT ).mul( 0.7 ), alb.mul( 0.42 ) ), vec3( 0.3 ), uSiwT.mul( 0.45 ) ), br.mul( 0.8 ) ) );
   	const qo = vec2( ax.sub( 0.0293 ), p.y.add( 0.0032 ) ).toVar();
 
   	If( uSkoraP.r.greaterThan( 0.0 ).and( p.z.greaterThan( - 0.03 ) ), () => { // tylko przód głowy (lustro GLSL)
@@ -466,22 +457,13 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	brodka.mulAssign( przodZ );
   	const z = float( select( zs.lessThan( 0.5 ), 0.0, select( zs.lessThan( 3.5 ), region, select( zs.lessThan( 4.5 ), max( brodka, wasy ), select( zs.lessThan( 5.5 ), max( region.mul( 0.45 ), wasy ), wasy ) ) ) ) ).toVar();
   	const g = float( select( zs.lessThan( 1.5 ), 0.6, select( zs.lessThan( 2.5 ), 0.75, 0.9 ) ) ).toVar();
-  	// ——— [B2 zarost] sesja 5 (24.12): cień zarostu, ziarno włosków w komórkach ~0,65 mm, ciemniejszy kolor kropek (lustro GLSL twarzModelu.ts) ———
   	const szB = float( szumT( p.mul( 380.0 ) ) ).toVar();
   	const kropki = float( mix( 0.55, 1.0, szumT( p.mul( 420.0 ).add( 7.0 ) ) ).mul( mix( 0.7, 1.0, szumT( p.mul( 140.0 ) ) ) ) ).toVar();
   	const pokrZ = float( z.mul( mix( kropki.mul( g ), kropki, smoothstep( 0.75, 0.95, g ) ) ).mul( mix( 0.75, 0.95, smoothstep( 0.5, 0.9, g ) ) ) ).toVar();
-  	const cZ = vec3( p.mul( 1550.0 ) ).toVar(), hZ = float( h13t( floor( cZ ) ) ).toVar();
-  	const kZ = float( smoothstep( 0.3, 0.14, length( fract( cZ ).sub( 0.5 ).sub( fract( vec3( hZ.mul( 13.1 ), hZ.mul( 71.7 ), hZ.mul( 37.3 ) ) ).sub( 0.5 ).mul( 0.45 ) ) ) ).mul( step( hZ, mix( 0.6, 0.85, uZarT.y ) ) ) ).toVar();
-  	const ziarno = float( mix( kZ, mul( 0.17, mix( 0.6, 0.85, uZarT.y ) ), smoothstep( 0.5, 1.1, fwidth( cZ.x ).add( fwidth( cZ.y ) ) ) ) ).toVar();
-  	const zarZ = float( select( zs.greaterThan( 0.5 ).and( zs.lessThan( 1.5 ) ), region, select( zs.greaterThan( 4.5 ).and( zs.lessThan( 5.5 ) ), region.mul( 0.6 ), 0.0 ) ) ).toVar();
-  	alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.91, 0.93 ), region.mul( uZarT.z ).mul( 0.45 ).mul( select( zs.lessThan( 0.5 ), 1.0, 0.0 ) ) ) );
-  	alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.8, 0.82, 0.86 ), max( zarZ, z.mul( 0.6 ) ).mul( add( 0.35, mul( 0.4, uZarT.z ) ) ) ) );
+  	alb.mulAssign( mix( vec3( 1.0 ), vec3( 0.9, 0.91, 0.93 ), region.mul( uZarT.z ).mul( 0.45 ) ) );
   	const kz = vec3( mix( alb.mul( vec3( 0.55, 0.56, 0.6 ) ), kW, smoothstep( 0.35, 0.9, g ) ).mul( add( 0.75, mul( 0.5, szB ) ) ) ).toVar();
   	kz.assign( max( kz, alb.mul( 0.12 ).add( kW.mul( 1.2 ) ) ) );
-  	const kZw = vec3( mix( alb.mul( 0.38 ), min( kW, alb.mul( 0.75 ) ), 0.45 ) ).toVar();
-  	alb.assign( mix( alb, kz, pokrZ.mul( mix( 0.55, 1.0, step( 1.5, zs ) ) ) ) );
-  	alb.assign( mix( alb, kZw, max( zarZ, z.mul( 0.5 ) ).mul( ziarno ).mul( 0.85 ) ) );
-  	// ——— [/B2 zarost] ———
+  	alb.assign( mix( alb, kz, pokrZ ) );
   	const wn = float( max( smoothstep( 1.25, 0.9, length( vec2( ax.div( 0.026 ), p.y.add( 0.071 ).div( 0.013 ) ) ) ).mul( smoothstep( 0.0, - 0.4, vTwN.z ) ).mul( step( - 0.04, p.z ) ), zUsta( p, ax ) ) ).toVar();
 
   	alb.assign( mix( alb, vec3( 0.09, 0.03, 0.03 ), wn.mul( 0.85 ) ) );

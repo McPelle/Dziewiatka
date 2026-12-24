@@ -151,9 +151,7 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
     if (g4k) { // 2.1.20 (E2): fryzura cieniowana jak jedna objętość — normalna promieniowa od środka czaszki (×0,75) + normalna karty;
       // same normalne cienkich kart dawały przypadkowe błyski pasm („słoma”), w Grze B (N10) włosy mają miękki gradient bryły
       const N = geo.getAttribute("normal") as THREE.BufferAttribute, v = new THREE.Vector3(), q = new THREE.Vector3();
-      // sesja 5 (24.12, B2 pkt 3): krótkie — normalna czysto promieniowa (jak farba pod spodem): płatki przy karku nie ciemnieją od spodu
-      const kr4k = p.fryzura3d === "krotkie";
-      for (let i = 0; i < w.nV; i++) { q.set(B[i * 3], B[i * 3 + 1] - 0.012, B[i * 3 + 2] + 0.072).normalize(); v.set(N.getX(i), N.getY(i), N.getZ(i)); if (v.dot(q) < 0) v.negate(); v.multiplyScalar(kr4k ? 0 : 0.25).addScaledVector(q, 0.75).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
+      for (let i = 0; i < w.nV; i++) { q.set(B[i * 3], B[i * 3 + 1] - 0.012, B[i * 3 + 2] + 0.072).normalize(); v.set(N.getX(i), N.getY(i), N.getZ(i)); if (v.dot(q) < 0) v.negate(); v.multiplyScalar(0.25).addScaledVector(q, 0.75).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
     }
     if (g4k && w.tan) { const T = new Float32Array(w.nV * 4); for (let i = 0; i < w.nV; i++) { T[i * 4] = w.tan[i * 3]; T[i * 4 + 1] = w.tan[i * 3 + 1]; T[i * 4 + 2] = w.tan[i * 3 + 2]; T[i * 4 + 3] = 1; } geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4)); } // 2.1.20: połysk anizotropowy wzdłuż pasma
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
