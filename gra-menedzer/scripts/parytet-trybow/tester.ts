@@ -3647,7 +3647,7 @@ async function sekcja74PrzepisyIfab() {
       if (!li) { czasA += (w.zdarzenia ?? []).some((e) => e.typ === "var" && /OFR/.test(e.opis)) ? 1 : 0; czasB += (m.varZd ?? []).some((e) => /OFR/.test(e.opis)) ? 1 : 0; }
     } }
     s.kolejka = kol0; s.mojKlub = moj0;
-    const klucze = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort(), zg = klucze.filter((k) => { const a = (A[k] ?? 0) / N, b = (B[k] ?? 0) / N; return a > 0 && b > 0 && Math.abs(a - b) <= 0.05 + 0.4 * Math.max(a, b); });
+    const klucze = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort(), zg = klucze.filter((k) => { const a = (A[k] ?? 0) / N, b = (B[k] ?? 0) / N; return (a > 0 && b > 0 || Math.max(a, b) <= 0.02) && Math.abs(a - b) <= 0.05 + 0.4 * Math.max(a, b); }); // 2.1.19: zdarzenie rzadkie (≤ 1 na 50 meczów, np. czerwona bezpośrednia 0,27% — kalibracja sesji 3) może w 120 meczach jednego silnika nie wypaść
     ok(klucze.length >= 6 && zg.length === klucze.length && var2 === 0,
       `oba silniki (${N} meczów Ekstraklasy): te same rodzaje wpisów VAR i podobne częstości (${zg.length}/${klucze.length}: ${klucze.map((k) => `${k.replace(/\|.*/, "").split(" ")[0]} ${((A[k] ?? 0) / N).toFixed(2)}/${((B[k] ?? 0) / N).toFixed(2)}`).join(", ")}); II liga — 0 wpisów VAR`);
     ok(czasA > 0 && czasB > 0, `przegląd przy monitorze (OFR) w obu silnikach: mecze z OFR ${czasA}/${czasB} z ${N}`);
@@ -6760,7 +6760,8 @@ async function sekcja91ZapisOdporny() {
 async function sekcja92RozbicieNoty() {
   console.log("\n92. P46 — rozbicie noty meczowej: składniki = wagi silnika (bez zmian w mecz.ts), reszta = to, czego silnik nie zapisuje");
   const R = await import("../../src/engine/rozbicieNoty");
-  const MS = czytaj("src/engine/mecz.ts"), MZ = czytaj("src/engine/meczNaZywo.ts");
+  const MS = czytaj("src/engine/mecz.ts"), MZ = czytaj("src/engine/meczNaZywo.ts") // 2.1.19: ocena(m, id, waga, powód) — powód do ocenyLog (sesja 4) nie zmienia wagi
+    .replace(/(ocena\(m, [^;]*?-?\d+(?:\.\d+)?), [^,;]*?\? "[^"]*" : "[^"]*"\)/g, "$1)").replace(/(ocena\(m, [^;]*?-?\d+(?:\.\d+)?), "[^"]*"\)/g, "$1)");
   // strażnik wag: rozbicie używa liczb, które są w silniku (zmiana silnika = czerwono, trzeba poprawić rozbicie)
   const sym: [RegExp, string][] = [[/let o = 6\.0 \+ \(z\.umiej - 50\) \/ 100 \* 0\.8;/, "baza 6,0 + OVR × 0,8"], [/g \* \(z\.poz === "OBR" \|\| z\.poz === "BR" \? 1\.8 : z\.poz === "POM" \? 1\.4 : 1\.1\)/, "gole 1,8/1,4/1,1"], [/o \+= a \* 0\.8;/, "asysta 0,8"],
     [/if \(stracone === 0\) o \+= z\.poz === "BR" \? 1\.6 : 0\.8;/, "czyste konto 1,6/0,8"], [/Math\.min\(1\.8, stracone \* \(z\.poz === "BR" \? 0\.5 : 0\.35\)\)/, "stracone 0,5/0,35 (maks. 1,8)"], [/wynik === 1 \? 0\.5 : wynik === -1 \? -0\.4/, "wynik +0,5/−0,4"], [/o \+= z\.forma \* 0\.06;/, "forma × 0,06"], [/if \(k === "czerwona"\) o -= 2\.6; else if \(k === "zolta"\) o -= 0\.3;/, "kartki −2,6/−0,3"]];
