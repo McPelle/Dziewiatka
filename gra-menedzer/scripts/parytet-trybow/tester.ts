@@ -5813,6 +5813,49 @@ async function sekcja100HalaSesja3() {
       const okZr = !/\brnd\(|Math\.random|engine\/los|silnikSymulacja|\.minuta\(|\.krok\(/.test(zrodla) && g3.split('import("./przedmecz")').length === 2 && studio > 0 && hak > studio && petla > hak && petla - hak < 3000
         && /dyscyplina: dz, boisko: dys \? dys\.boisko/.test(g3) && kopie.length === 0 && PI.czyPrzedmecz({ min: 0, koniec: false, narzedzia: false }) && !PI.czyPrzedmecz({ min: 0, koniec: false, narzedzia: true }) && !PI.czyPrzedmecz({ min: 30, koniec: false, narzedzia: false });
       ok(bledyP.length === 0 && losowan === 0 && okZr && okWsp, `przedmecz nowej sceny 3D (tunel i szpaler): kolejność wyjścia — sędziowie (główny w środku), kapitanowie na czele kolumn (kolumna, rytuały przy linii i eskorta wspólnym kodem ze starą sceną: realizm3d/wyjscieDruzyn, eskorta3d — bez kopii), dzieci z eskortą przy zawodnikach (11 × 11; hala i plaża bez), szereg twarzą do kamery głównej (sędziowie w środku, gospodarze po lewej), przejazd kamery wzdłuż szeregu, ujęcia tunel → wyjście → przejście → szpaler → składy (plaża bez tunelu); jeden moduł dla 11 × 11, hali i plaży, jeden hak w MeczGrany3D przed pętlą meczu, bez rnd() i Math.random (losowań: ${losowan}), plan deterministyczny${bledyP.length ? " — " + bledyP.join("; ") : ""}${okZr ? "" : " — źródła / hak"}${okWsp ? "" : " — wspólny kod ze starą sceną"}`); }
+    // 2.1.25 (przedmecz: hymn, spiker, kapitanowie): sekwencja przedmeczowa nowej sceny podłączona do gotowych modułów starej sceny —
+    //   losowanie stron w kole środkowym (realizm3d/losowanie3d: moneta, proporczyki, choreografia, kadr — wydzielone z Mecz3D), powitanie
+    //   spikera (realizm3d/powitanieSpikera — wydzielone z Mecz3D), motyw przedmeczowy (ui/hymnPrzedmeczu — wydzielone z MeczNaZywo);
+    //   JEDNA flaga „trwa przedmecz” (przedmecz/flaga) — nakładki oprawy TV i komentarza milczą; dzieci z eskorty z modelu podającego
+    //   piłki (bez twarzy), zapasowa sylwetka (walec + kula) schowana w ujęciach bliskich; bez rnd() i Math.random
+    { const PL = await import("../../src/ui/mecz3d/przedmecz/plan"), PI = await import("../../src/ui/mecz3d/przedmecz/index"), FL = await import("../../src/ui/mecz3d/przedmecz/flaga");
+      const LS = await import("../../src/ui/three/realizm3d/losowanie3d");
+      const bl: string[] = []; const losy = Math.random; let losowan = 0; Math.random = () => { losowan++; return losy(); };
+      try {
+        const los = { wywoluje: "gosc", moneta: "orzeł", wygral: "dom", wybor: "bramka", rozpoczyna: "gosc", domAtakuje: "lewo", kapitanDom: "d3", kapitanGosc: "spoza", proporczyki: true, teksty: [] } as const;
+        for (const [d, bo, n] of [["11", { dl: 105, sz: 68 }, 11], ["futsal", { dl: 40, sz: 20 }, 5], ["plaza", { dl: 37, sz: 28 }, 5]] as const) {
+          const A = Array.from({ length: n }, (_, i) => `d${i}`), B = Array.from({ length: n }, (_, i) => `g${i}`), sedz = d === "11" ? ["A1", "S", "A2", "T"] : ["S", "S2", "S3", "CZ"];
+          const k = { dyscyplina: d, boisko: bo, druzyny: [A, B] as [string[], string[]], kapitanowie: [A[0], B[1]] as [string, string], zawodnik: () => undefined, sedziowie: sedz,
+            eskorta: PI.eskortaMeczu(d === "11", 1, false, 20000, ["#ffffff", "#1d4ed8"]), losowanie: { los: { ...los }, stroje: [{ baza: "#fff", dodatek: "#000" }, { baza: "#00f", dodatek: "#fff" }] as [{ baza: string; dodatek: string }, { baza: string; dodatek: string }] } };
+          const p = PI.planKontekstu(k), bez = PI.planKontekstu({ ...k, losowanie: null }), kl = PI.kapitanowieLosowania(k);
+          const uj = (r: string) => p.ujecia.find((u) => u.rodzaj === r)!;
+          const okLos = p.ujecia.at(-1)!.rodzaj === "losowanie" && !!p.losowanie && Math.abs(p.losowanie[1] - p.losowanie[0] - PL.CZAS_LOSOWANIA) < 1e-9 && PL.CZAS_LOSOWANIA === LS.LOS_KONIEC_CEREMONII && p.T === p.losowanie[1]
+            && bez.losowanie === null && !bez.ujecia.some((u) => u.rodzaj === "losowanie") && kl?.dom === "d3" && kl?.gosc === B[1] && kl?.S === "S" // kapitan spoza boiska → z opaski (jak w starej scenie)
+            && PL.kameraPrzedmeczu(p, p.losowanie[0] + 0.5, () => [0, 0]).uj === "losowanie";
+          const okDzw = p.powitanie >= uj("wyjscie").od && p.powitanie < uj("wyjscie").do && p.hymn[0] === uj("szpaler").od && p.hymn[1] === uj("sklad").do && p.hymn[1] <= p.losowanie![0];
+          // nikt nie znika: każdy uczestnik w każdej chwili ma skończone położenie, na końcu — na miejscu w szeregu
+          let okPoz = true; for (let t = 0; t <= p.T; t += 0.25) for (const u of p.uczestnicy) { const q = PL.polozenie(u, p.ob.v, t); if (!Number.isFinite(q.x) || !Number.isFinite(q.z)) okPoz = false; }
+          okPoz = okPoz && p.uczestnicy.every((u) => PL.polozenie(u, p.ob.v, p.T).naMiejscu) && [...A, ...B, ...sedz].every((id) => p.uczestnicy.some((u) => u.id === id));
+          if (!(okLos && okDzw && okPoz)) bl.push(`${d}: ${[okLos, okDzw, okPoz].map((x, i) => (x ? "" : `#${i + 1}`)).join("")}`);
+        }
+      } finally { Math.random = losy; }
+      // flaga: jedna, idempotentne zakończenie; nakładki oprawy TV (sesja 7) i komentarz ją sprawdzają; przedmecz ją zapala i gasi
+      const z1 = FL.trwaPrzedmecz(), kon = FL.zacznijPrzedmecz(), z2 = PI.trwaPrzedmecz(); kon(); kon(); const okFl = !z1 && z2 && !FL.trwaPrzedmecz();
+      const nakl = ["src/ui/transmisja/most3d.tsx", "src/ui/realizm/oprawaTV/WarstwaOprawyTV.tsx", "src/ui/transmisja/plansze/WarstwaPlanszTV.tsx", "src/ui/realizm/GrafikaTV.tsx", "src/ui/realizm/OprawaTV.tsx", "src/ui/komentarz3d/NapisyKomentarza.tsx"].filter((f) => !/useTrwaPrzedmecz\(\)/.test(czytaj(f)) || !/mecz3d\/przedmecz\/flaga/.test(czytaj(f)));
+      const bk = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+      const ix = bk(czytaj("src/ui/mecz3d/przedmecz/index.ts")), sz = bk(czytaj("src/ui/mecz3d/przedmecz/szpaler.ts")), m3 = bk(czytaj("src/ui/three/Mecz3D.tsx")), g3 = bk(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")), mz = bk(czytaj("src/ui/MeczNaZywo.tsx"));
+      const nowe = ["src/ui/three/realizm3d/losowanie3d.ts", "src/ui/three/realizm3d/powitanieSpikera.ts", "src/ui/hymnPrzedmeczu.ts", "src/ui/mecz3d/przedmecz/flaga.ts", "src/ui/mecz3d/przedmecz/plan.ts"].map((f) => bk(czytaj(f))).join("\n") + ix + sz;
+      const okFlU = /zacznijPrzedmecz\(\)/.test(ix) && /koniecFlagi\(\)/.test(ix) && nakl.length === 0;
+      // wspólne moduły: stara scena woła wydzielone funkcje (bez własnych kopii), nowa — te same
+      const okWsp = /scenaLosowania3D\(\{/.test(m3) && /monetaLosowania\(scena\)/.test(m3) && /proporczykiLosowania\(/.test(m3) && /kadrLosowania\(/.test(m3) && /idzDoCelu\(/.test(m3) && /powitanieSpikera\(s, m, /.test(m3)
+        && !/losStart|CylinderGeometry\(0\.03, 0\.03, 0\.004|kwestiePrzedmeczoweZycie\(/.test(m3)
+        && /scenaLosowania3D\(\{/.test(ix) && /monetaLosowania\(/.test(ix) && /kadrLosowania\(/.test(ix) && /powitanieSpikera\(s, m, /.test(g3) && /grajMotywPrzedmeczu\(/.test(g3) && /grajMotywPrzedmeczu\(puchar\.nazwa\)/.test(mz) && !/import\("\.\/hymnUefa"\)/.test(mz)
+        && !/CylinderGeometry\(0\.03|kwestiePrzedmeczoweZycie|hymnUefa"|zagrajMotyw/.test(ix + sz);
+      // dzieci: gotowy model podającego piłki (ubiorOsoby „podajacy” → postacZUbioru), BEZ twarzy; zapas (walec + kula) tylko w planie dalekim
+      const okDz = /ubiorOsoby\("podajacy"/.test(sz) && /postacZUbioru\(/.test(sz) && /bezTwarzy: true/.test(sz) && /stworzEskorte\(/.test(sz)
+        && JSON.stringify([...(await import("../../src/ui/mecz3d/przedmecz/szpaler")).UJECIA_BLISKIE]) === JSON.stringify(["tunel", "wyjscie", "szpaler"]) && /eskorta\.widoczne\(!UJECIA_BLISKIE\.includes\(kam\.uj\)\)/.test(ix);
+      const okZr = !/\brnd\(|Math\.random|engine\/los\b|silnikSymulacja/.test(nowe);
+      ok(bl.length === 0 && losowan === 0 && okFl && okFlU && okWsp && okDz && okZr, `przedmecz nowej sceny 3D (hymn, spiker, kapitanowie): losowanie stron w kole środkowym po szpalerze (moneta, proporczyki, choreografia i kadr — realizm3d/losowanie3d, wydzielone z Mecz3D; kapitan spoza boiska → z opaski), powitanie spikera przy wyjściu (realizm3d/powitanieSpikera — wspólne z Mecz3D), motyw przedmeczowy w szeregu (ui/hymnPrzedmeczu — wspólny z ekranem „Rozpocznij mecz”), jedna flaga „trwa przedmecz” (nakładki oprawy TV i komentarza milczą: ${nakl.length ? "brak w " + nakl.join(", ") : "6 nakładek"}), dzieci z eskorty z modelu podającego piłki bez twarzy (zapas walec + kula tylko w planie dalekim), nikt nie znika, bez rnd() i Math.random (losowań: ${losowan})${bl.length ? " — " + bl.join("; ") : ""}${okFl && okFlU ? "" : " — flaga"}${okWsp ? "" : " — wspólne moduły"}${okDz ? "" : " — dzieci"}${okZr ? "" : " — źródła"}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
