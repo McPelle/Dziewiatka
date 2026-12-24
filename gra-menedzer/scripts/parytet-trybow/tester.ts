@@ -8566,194 +8566,20 @@ async function sekcja269EkranyTylkoOdczyt() {
     "ekrany bez zapisu do stanu; warunki umów na koniec dnia; kołnierze nowych klubów na koniec przełomu (jak przy wczytaniu)");
 }
 
-async function sekcja273NowaGraJakWczytana() {
-  console.log("\n273. 2.1.22 — B5: nowa kariera przechodzi przez kroki wczytania — pierwsze wczytanie niczego nie zmienia");
-  const Z = await import("../../src/ui/zapis"), SZ = await import("../../src/engine/sezon"), { swiatKariery } = await import("../latka19/scenariusz");
-  const kanon = (x: unknown) => JSON.stringify(x, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+async function sekcja275Zasada48hPoWczytaniu() {
+  console.log("\n275. 2.1.23 — zasada 48 h: występy bieżącej kolejki klubów z rezerwami przetrwają zapis i wczytanie");
+  const Z = await import("../../src/ui/zapis"), M = await import("../../src/engine/rezerwyKlubu/minuty"), { swiatKariery } = await import("../latka19/scenariusz");
   const cicho = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-  const roznice = (a: StanGry, b: StanGry) => { const A = JSON.parse(kanon(a)), B = JSON.parse(kanon(b)); return Object.keys({ ...A, ...B }).filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k])); };
-  const nowyM = () => { ustawZiarno(2731); const s = cicho(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!)); cicho(() => SZ.rozpocznijKariere(s, s.ligi[0].kluby[0])); return s; };
-  const bez = nowyM(); const rBez = roznice(bez, cicho(() => Z.zapisZTekstu(JSON.stringify(bez))));
-  const s = nowyM(); cicho(() => Z.przygotujNowaGre(s)); const r = roznice(s, cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
-  ok(rBez.length > 0 && r.length === 0, `menedżer: bez kroków wczytania przy starcie pierwsze wczytanie zmienia ${rBez.length} pól stanu (${rBez.slice(0, 5).join(", ")}…), z nimi — ${r.length}${r.length ? ` (${r.slice(0, 8).join(", ")})` : ""}`);
-  const kz = swiatKariery(2732, "zawodnik"); cicho(() => Z.przygotujNowaGre(kz)); const rz = roznice(kz, cicho(() => Z.zapisZTekstu(JSON.stringify(kz))));
-  ok(rz.length === 0, `kariera zawodnika: po starcie pierwsze wczytanie zmienia ${rz.length} pól${rz.length ? ` (${rz.slice(0, 8).join(", ")})` : ""}`);
-  // odroczone (po pierwszym obrazie): przed pierwszym dniem wykonuje się samo — ten sam stan co przygotowanie od razu
-  const { dalejDzien: dd } = await import("../../src/engine/dzien");
-  const sb = nowyM(); (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = () => 0; Z.przygotujNowaGrePozniej(sb); cicho(() => dd(sb)); delete (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame;
-  const rd = roznice(sb, cicho(() => Z.zapisZTekstu(JSON.stringify(sb)))); ok(rd.length === 0, `odroczone przygotowanie (po pierwszym obrazie): wykonane przed pierwszym dniem — po dniu wczytanie zmienia ${rd.length} pól${rd.length ? ` (${rd.slice(0, 6).join(", ")})` : ""}`);
-  const app = czytaj("App.tsx"), zp = czytaj("src/ui/zapis.ts"); ok((app.match(/przygotujNowaGrePozniej\(s\)/g) ?? []).length === 3 && /export function zapisz\(s: StanGry\): Promise<void> \{\n\s*dokonczPrzygotowanieNowejGry\(\)/.test(zp) && /przedDniem\(\);/.test(czytaj("src/engine/dzien.ts")) && /przedDniem\(\);/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")),
-    "App.tsx: start nowej gry, wyzwania i kreatora — przygotowanie po pierwszym obrazie, najpóźniej przed pierwszym dniem (oba tryby) i zapisem");
+  const s = swiatKariery(275, "menedzer");
+  const wielo = () => Object.values(s.kluby).filter((k) => k && (k.rezerwaId || k.rezerwaDla)).flatMap((k) => k.zawodnicy);
+  const obraz = (x: StanGry) => JSON.stringify(wielo().map((id) => [id, M.wystepyWKolejce(x, id)]).filter(([, w]) => (w as unknown[]).length));
+  let dni = 0; for (; dni < 80 && obraz(s) === "[]"; dni++) cicho(() => dalejDzien(s));
+  const przed = obraz(s); const po = obraz(cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
+  const n = (JSON.parse(przed) as unknown[]).length;
+  ok(n > 0 && po === przed, `po ${dni} dniach: występy w bieżącej kolejce ${n} zawodników klubów z rezerwami — po zapisie i wczytaniu ${po === przed ? "te same" : "inne (zasada 48 h nie widzi meczu sprzed zapisu)"}`);
+  ok(!/przyNowejGrze|new Map<string, \{ klubId/.test(czytaj("src/engine/rezerwyKlubu/minuty.ts")) && /kol\?: \{ t: string/.test(czytaj("src/engine/rezerwyKlubu/typy.ts")), "minuty kolejki w stanie gry (s.rezerwyKlubu.kol), nie w pamięci modułu");
 }
-async function sekcja271NaprawaB1() {
-  console.log("\n271. 2.1.20 — B1: zapisy zepsute dawnym pierwszym wczytaniem (podwojony dorobek prawdziwych zawodników) naprawiane przy wczytaniu w 1. sezonie; poprawne bez zmian");
-  const zlib = await import("node:zlib"); const os = await import("node:os"); const { execFileSync } = await import("node:child_process");
-  const Z = await import("../../src/ui/zapis"), N = await import("../../src/engine/generatorKarier/naprawaB1"), SW = await import("../../src/engine/swiat");
-  const { swiatKariery } = await import("../latka19/scenariusz");
-  // zepsuty zapis odtworzony KODEM SPRZED POPRAWKI (git worktree: swiat.ts sprzed 70a3be9f8), ziarno 2120, kariera menedżera
-  const KAT = process.env.DZ_B1_ZAPISY || path.join(os.tmpdir(), "dz-b1-zapisy");
-  const pliki = ["przed", "zepsuty", "zepsutyD"].map((n) => path.join(KAT, `b1-menedzer-${n}.json.gz`));
-  if (pliki.some((f) => !fs.existsSync(f))) try { execFileSync("node", [path.join(GRA, "scripts/zapis-migracje/generujB1.mjs"), KAT, "60", "menedzer"], { stdio: "ignore", timeout: 1500000 }); } catch { /* sprawdzenie niżej */ }
-  const brak = pliki.filter((f) => !fs.existsSync(f));
-  ok(!brak.length, `zapisy B1 wygenerowane kodem sprzed poprawki (scripts/zapis-migracje/generujB1.mjs → ${KAT})${brak.length ? ` — brak: ${brak.map((f) => path.basename(f)).join(", ")}` : ""}`);
-  if (brak.length) return;
-  const [tPrzed, tZeps, tZepsD] = pliki.map((f) => zlib.gunzipSync(fs.readFileSync(f)).toString("utf8"));
-  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-  const wczytaj = (t: string) => cisza(() => Z.zapisZTekstu(t));
-  const przed = JSON.parse(tPrzed) as StanGry;
-  const realni = Object.values(przed.zawodnicy).filter((z) => z.realny && z.dataUr).map((z) => z.id);
-  const obraz = (x: StanGry) => realni.map((id) => JSON.stringify([x.zawodnicy[id]?.kariera, x.zawodnicy[id]?.kadry, x.zawodnicy[id]?.kadraStat]));
-  const rozne = (a: string[], b: string[]) => a.filter((x, i) => x !== b[i]).length;
-  const wzor = obraz(przed);
 
-  // 1) zepsuty zapis (tuż po pierwszym wczytaniu dawnym kodem) → po wczytaniu jak świeża gra z tego samego ziarna
-  const zeps = JSON.parse(tZeps) as StanGry, przedNaprawa = rozne(wzor, obraz(zeps));
-  const r = N.naprawB1(JSON.parse(tZeps) as StanGry);
-  const s1 = wczytaj(tZeps), poNaprawie = rozne(wzor, obraz(s1));
-  ok(zeps.karieryWersja === SW.karieryWersja() && przedNaprawa > 300 && poNaprawie === 0 && s1.naprawaB1 === 1, `zepsuty zapis: ${realni.length} prawdziwych, różnych od świeżej gry ${przedNaprawa} → po wczytaniu ${poNaprawie} (znacznik naprawaB1 = ${s1.naprawaB1})`);
-  ok(r.zepsuty && r.naprawionych === przedNaprawa && r.pominietych === 0 && r.kadryBezDanych === 0, `wykrycie: zapis zepsuty (${r.zepsuty}), naprawionych ${r.naprawionych}, pominiętych bez pewności ${r.pominietych}, kadr spoza danych ${r.kadryBezDanych}`);
-  ok(!!s1.wiadomosci?.some((w) => /Poprawiono historię \d+ prawdziwych zawodników/.test(w.tekst)), "gracz dostaje wiadomość o poprawionej historii zawodników");
-
-  // 2) drugie wczytanie naprawionego zapisu niczego nie zmienia (znacznik), a ponowne sprawdzenie bez znacznika — też nie
-  const t1 = JSON.stringify(s1), s3 = wczytaj(t1), bezZn = JSON.parse(t1) as StanGry; delete bezZn.naprawaB1;
-  const r2 = N.naprawB1(bezZn);
-  ok(rozne(obraz(s1), obraz(s3)) === 0 && s3.wiadomosci.length === s1.wiadomosci.length && N.naprawB1(JSON.parse(t1) as StanGry).powod === "już sprawdzony" && !r2.zepsuty && r2.naprawionych === 0 && rozne(obraz(s1), obraz(bezZn)) === 0, `drugie wczytanie: 0 zmian (bez znacznika: zapis uznany za poprawny, naprawionych ${r2.naprawionych})`);
-
-  // 3) poprawne zapisy: świeża gra kodu sprzed poprawki z ustawioną wersją (= nowa gra po poprawce) i nowa gra bieżącym kodem
-  const p0 = JSON.parse(tPrzed) as StanGry; p0.karieryWersja = SW.karieryWersja();
-  const rP = N.naprawB1(JSON.parse(JSON.stringify(p0)) as StanGry);
-  ok(rozne(wzor, obraz(wczytaj(JSON.stringify(p0)))) === 0 && !rP.zepsuty && rP.naprawionych === 0, `poprawny zapis (świeża gra, ta sama budowa świata): 0 zmian (rozpoznanych jako poprawne ${rP.poprawnych}, pominiętych ${rP.pominietych})`);
-  const sw = cisza(() => swiatKariery(2120, "menedzer"));
-  console.log(`  ℹ nowa gra bieżącym kodem z ziarna 2120 = świat zapisu sprzed poprawki: różnych prawdziwych ${rozne(wzor, obraz(sw))}`);
-  const obSw = obraz(sw); for (let d = 0; d < 20; d++) cisza(() => dalejDzien(sw));
-  const obSwD = obraz(sw), tSwD = JSON.stringify(sw), sD0 = JSON.parse(tSwD) as StanGry; delete sD0.naprawaB1; // zapis sprzed tej łatki (bez znacznika)
-  const rSw = N.naprawB1(JSON.parse(JSON.stringify(sD0)) as StanGry);
-  ok(sw.naprawaB1 === undefined && rozne(obSwD, obraz(wczytaj(JSON.stringify(sD0)))) === 0 && !rSw.zepsuty && rSw.naprawionych === 0, `poprawny zapis bieżącym kodem po 20 dniach gry (bez znacznika): 0 zmian (zmienionych w grze ${rozne(obSw, obSwD)}, pominiętych bez pewności ${rSw.pominietych})`);
-
-  // 4) zepsuty zapis + 60 dni gry dawnym kodem (transfery, wypożyczenia, mecze): każdy prawdziwy zawodnik = świeża gra + dorobek z gry
-  const rD = N.naprawB1(JSON.parse(tZepsD) as StanGry), sD = wczytaj(tZepsD), zD = JSON.parse(tZepsD) as StanGry;
-  const zGry = (w: WpisKarieryT, j: 1 | 2) => (w.sez ?? []).filter((x) => x[0] >= przed.sezon).reduce((a, x) => a + (x[j] as number), 0);
-  const zgodny = (x: StanGry, id: string) => {
-    const F = przed.zawodnicy[id].kariera ?? [], C = x.zawodnicy[id]?.kariera ?? [], FK = przed.zawodnicy[id].kadry ?? [], CK = x.zawodnicy[id]?.kadry ?? [];
-    return C.length >= F.length && F.every((f, i) => C[i].klub === f.klub && C[i].od === f.od && C[i].mecze - f.mecze === zGry(C[i], 1) - zGry(f, 1) && C[i].gole - f.gole === zGry(C[i], 2) - zGry(f, 2))
-      && CK.length >= FK.length && FK.every((f, i) => CK[i].druzyna === f.druzyna && CK[i].mecze >= f.mecze && (CK[i].mecze > f.mecze ? CK[i].do === null : CK[i].do === f.do || CK[i].do === null) && CK[i].mecze - f.mecze <= 10);
-  };
-  const obecni = realni.filter((id) => sD.zawodnicy[id] && zD.zawodnicy[id]);
-  const zleDo = obecni.filter((id) => !zgodny(zD, id)).length, zlePo = obecni.filter((id) => !zgodny(sD, id)).length;
-  ok(zleDo > 200 && zlePo === 0 && rD.zZmianamiGry > 0 && rD.pominietych === 0, `zepsuty zapis po 60 dniach gry (kolejka ${zD.kolejka}): niezgodnych ze świeżą grą + dorobkiem z gry ${zleDo} → ${zlePo} (naprawionych ${rD.naprawionych}, w tym ze zmianami z gry ${rD.zZmianamiGry}; pominiętych ${rD.pominietych})`);
-
-  // 5) zapis po 1. sezonie: bez pewności — tylko znacznik, nic nie zmienia
-  const po = JSON.parse(tZeps) as StanGry; po.historia = [{ ...(po.historia?.[0] ?? {}), sezon: po.sezon - 1 } as StanGry["historia"][number]];
-  const obPo = obraz(po), rPo = N.naprawB1(po);
-  ok(rozne(obPo, obraz(po)) === 0 && rPo.naprawionych === 0 && /po 1\. sezonie/.test(rPo.powod ?? ""), `zapis z historią sezonów: bez naprawy (${rPo.powod})`);
-}
-type WpisKarieryT = import("../../src/engine/types").WpisKariery;
-
-async function sekcja274KadryPrzyNowychDanych() {
-  console.log("\n274. 2.1.22 — kadry prawdziwych zawodników przy podbiciu wersji danych karier: bez podwójnego liczenia (wzór B1)");
-  const Z = await import("../../src/ui/zapis"), SZ = await import("../../src/engine/sezon");
-  const cicho = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
-  ustawZiarno(2741); const s = cicho(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!)); cicho(() => SZ.rozpocznijKariere(s, s.ligi[0].kluby[0])); cicho(() => Z.przygotujNowaGre(s));
-  const realni = Object.values(s.zawodnicy).filter((z) => z.realny && z.dataUr && z.kadry?.length);
-  // dorobek z gry: 2 mecze w istniejącej drużynie jednego zawodnika i nowa drużyna (debiut w grze) drugiego
-  const [a, b] = realni; const ka = a.kadry![0]; ka.mecze += 2; ka.do = null; b.kadry!.push({ druzyna: "Polska U-23", od: s.sezon, do: null, mecze: 1, gole: 0 });
-  const obraz = (x: StanGry) => JSON.stringify(realni.map((z) => [z.id, x.zawodnicy[z.id]?.kadry]));
-  const przed = obraz(s); const kopia = JSON.parse(JSON.stringify(s)) as StanGry; kopia.karieryWersja = 1; // podbicie wersji danych: zapis z innej (starszej) wersji → odświeżenie karier przy wczytaniu
-  const po = cicho(() => Z.zapisZTekstu(JSON.stringify(kopia)));
-  const A = JSON.parse(przed) as unknown[][], B = JSON.parse(obraz(po)) as unknown[][]; const rozne = A.filter((x, i) => JSON.stringify(x) !== JSON.stringify(B[i])).map((x) => x[0]);
-  ok(realni.length > 200 && rozne.length === 0, `${realni.length} prawdziwych reprezentantów: kadry po odświeżeniu danych bez zmian, z dorobkiem z gry (różnych: ${rozne.length}${rozne.length ? ` — ${rozne.slice(0, 4).join(", ")}` : ""})`);
-async function sekcja270PamiecModulow() {
-  console.log("\n270. 2.1.20 — pamięć modułów a zapis: wynik po wczytaniu (JSON + wyczyszczona pamięć modułów) = gra bez przerwy");
-  const { swiatKariery } = await import("../latka19/scenariusz"), RM = await import("../../src/engine/resetModulow");
-  const L = await import("../../src/engine/generatorEpoki/ligi"), E = await import("../../src/engine/generatorEpoki"), N = await import("../../src/data/nazwyLigOficjalne");
-  const R = await import("../../src/engine/rownowaga"), RR = await import("../../src/engine/rownowaga/rozwoj");
-  const wczytaj = (x: StanGry) => { const y = JSON.parse(JSON.stringify(x)) as StanGry; RM.wyczyscPamiecModulow(); return y; };
-  // 1) nazwy lig epoki: umowa rodziny „pierwszego zobaczenia” bez sponsora (przedstawiciel bez sponsora w danych) nie zdejmuje
-  //    sponsora z danych pozostałym ligom rodziny — rejestr nazw przebudowany przy wczytaniu daje to samo co bez przebudowy
-  const s = swiatKariery(270, "zawodnik"); E.zapewnijEpoke(s); const e = (s as StanGry & { epoka?: { startSezon: number; ligi: Record<string, { sponsor: string | null; od: number; do: number }> } }).epoka;
-  const i = s.ligi.findIndex((l, j) => j >= 5 && /Keeza|KEEZA/.test(N.nazwaLigi(l.nazwa)));
-  if (!e || i < 0) ok(false, "nazwy lig: brak epoki albo ligi ze sponsorem z danych w świecie testu");
-  else {
-    const rodz = L.rodzinaSponsorska(s, i); const n = s.ligi[i].nazwa;
-    L.odtworzNazwyLig(s); const zDanych = N.nazwaLigi(n);
-    e.ligi[rodz] = { sponsor: null, od: e.startSezon, do: e.startSezon + 3 }; // pierwsze zobaczenie (sponsorzyLig) — bez przebudowy rejestru
-    const ciagla = N.nazwaLigi(n);
-    const s2 = wczytaj(s); E.zapewnijEpoke(s2); const poWczytaniu = N.nazwaLigi(n);
-    const e2 = (s2 as unknown as { epoka: typeof e }).epoka; e2.ligi[rodz] = { sponsor: null, od: e2.startSezon + 1, do: e2.startSezon + 3 }; L.odtworzNazwyLig(s2);
-    const poZmianie = N.nazwaLigi(n); E.zapewnijEpoke(s);
-    ok(ciagla === zDanych && poWczytaniu === ciagla && poZmianie !== zDanych && !/Keeza/.test(poZmianie),
-      `nazwy lig epoki: „${ciagla}” bez przerwy = „${poWczytaniu}” po wczytaniu; prawdziwa zmiana umowy (bez sponsora) → „${poZmianie}”`);
-  }
-  // 2) standardy szczebla sezonu (średni sztab, akademia, baza klubów AI): z chwili pierwszego użycia, w zapisie
-  const t = swiatKariery(2701, "menedzer"); const poz = [...new Set(Object.values(t.kluby).map((k) => k.poziom))].filter((p) => p >= 1 && p <= 9).sort();
-  const ROLE = ["asystent", "bramkarzy", "fizjo", "kondycja", "skaut", "analityk"] as const;
-  const std = (x: StanGry) => JSON.stringify(poz.map((p) => [ROLE.map((r) => R.standardSztabu(x, p, r)), RR.standardRozwoju(x, p)]));
-  const p0 = std(t);
-  for (const k of Object.values(t.kluby)) { if (!k || k.id === t.mojKlub) continue; k.renoma = Math.min(1, k.renoma + 0.21); delete k.akademia; for (const r of ROLE) { const o = k.sztab?.[r]; if (o) o.poziom = Math.min(20, o.poziom + 3); } }
-  const t2 = wczytaj(t); const p1 = std(t2), pc = std(t);
-  ok(p0 === pc && p1 === p0 && !!t2.standardySezonu && Object.keys(t2.standardySezonu.sztab).length >= poz.length,
-    `standardy szczebla (${poz.length} poziomów: sztab, akademia, baza AI) po wczytaniu te same co bez przerwy mimo zmiany sztabów i renomy w trakcie sezonu`);
-  t2.sezon += 1; ok(std(t2) !== p0, "nowy sezon — standardy liczone od nowa (ze stanu z chwili pierwszego użycia)");
-  // 3) weteran w kadrze (mentoring młodych): z chwili pierwszego użycia w kolejce, w zapisie
-  const kl = Object.values(t.kluby).filter((k) => k && k.zawodnicy.length > 5).slice(0, 30);
-  for (const k of kl.slice(0, 15)) { const z = t.zawodnicy[k.zawodnicy[0]]; if (z) z.cechy = [...(z.cechy ?? []).filter((c) => c !== "weteran"), "weteran"]; }
-  const w0 = kl.map((k) => RR.maWeteranaKlub(t, k.id)).join();
-  for (const k of kl) for (const id of k.zawodnicy) { const z = t.zawodnicy[id]; if (z?.cechy) z.cechy = z.cechy.filter((c) => c !== "weteran"); }
-  const t3 = wczytaj(t);
-  ok(w0.includes("true") && kl.map((k) => RR.maWeteranaKlub(t3, k.id)).join() === w0 && kl.map((k) => RR.maWeteranaKlub(t, k.id)).join() === w0,
-    `weteran w kadrze ${kl.length} klubów (kolejka): po wczytaniu ten sam co bez przerwy mimo zmiany kadr w trakcie kolejki`);
-  // 4) indeksy budowane z klubów świata (miejscowości talentów, kluby po nazwie, duże miasta): klucz = podpis klubów (nazwy,
-  //    szczeble, miasta), nie ich liczba — po awansie i zmianie nazwy bez przerwy to samo co po wczytaniu
-  const PO = await import("../../src/engine/generatorTalentow/pochodzenie"), ZK = await import("../../src/engine/zaufanieKibicow/model"), FK = await import("../../src/engine/generatorSwiata/fakty");
-  const u = swiatKariery(2702, "menedzer"); const kx = Object.values(u.kluby).find((k) => k && k.poziom >= 6 && !k.rezerwaDla && !k.pozaLiga && k.pojemnosc < 1500 && Object.values(u.kluby).every((x) => x === k || x?.miasto !== k.miasto));
-  if (!kx) ok(false, "indeksy z klubów: brak klubu niższej ligi w świecie testu");
-  else {
-    const wyn = (x: StanGry) => { const k = x.kluby[kx.id]; return JSON.stringify([PO.indeksTalentow(x).poNazwie.get(k.miasto)?.klubPoziom ?? null, ZK.idKlubu(x, k.nazwa) ?? null, FK.typMiejscowosci(x, k)]); };
-    const w0 = wyn(u); kx.poziom = 2; kx.nazwa = `${kx.nazwa} Nowa`; // przełom sezonu: awans o kilka szczebli i nowa nazwa
-    const wc = wyn(u), ww = wyn(wczytaj(u));
-    ok(wc === ww && wc !== w0, `indeksy z klubów po awansie i zmianie nazwy klubu: bez przerwy ${wc} = po wczytaniu ${ww} (przed: ${w0})`);
-  }
-  // 4a) rocznik akademii (juniorzy klubu gracza): pamięć z kluczem z nazwy, miasta, akademii i podpisu klubów
-  const RK = await import("../../src/engine/generatorTalentow/roczniki");
-  const q = swiatKariery(2704, "menedzer"); const kq = q.kluby[q.mojKlub]; const rocz = q.sezon - 12;
-  const rk = (x: StanGry) => JSON.stringify(RK.rocznikKlubu(x, x.kluby[kq.id], rocz).map((d) => [d.m, d.sz, d.pr]));
-  const r0 = rk(q); kq.akademia = 5; for (const k of Object.values(q.kluby)) if (k && k.id !== kq.id && k.poziom >= 4) k.poziom = Math.max(1, k.poziom - 3); // rozbudowa akademii, zmiany szczebli w okolicy
-  const rc = rk(q), rw = rk(wczytaj(q));
-  ok(rc === rw && rc !== r0, `rocznik ${rocz} akademii klubu gracza po zmianach w świecie: bez przerwy = po wczytaniu (${JSON.parse(rc).length} dzieci)`);
-  const zi = ["generatorTalentow/pochodzenie", "generatorTalentow/roczniki", "generatorTreningu/frekwencja", "generatorKarier/klubyKariery", "zaufanieKibicow/model", "kibiceRelacje/druzyna", "kibiceRelacje/transfer", "trybunyKibicow/zgody", "generatorSwiata/fakty"].filter((f) => !/podpisKlubow\(/.test(czytaj(`src/engine/${f}.ts`)));
-  ok(!zi.length, `indeksy z klubów z kluczem podpisKlubow (9 modułów)${zi.length ? " — brak: " + zi.join(", ") : ""}`);
-  // 4b) tabele z wyników ligi (model wyniku: motywacja z tabeli; klasyfikacja fair play): klucz = podpis wyników — werdykt
-  //     (walkower) zmienia wynik już zapisany, liczba meczów zostaje ta sama
-  const FP = await import("../../src/engine/fairPlay"), PK = await import("../../src/engine/podpisKlubow");
-  const v = swiatKariery(2703, "menedzer"); const lg = v.ligi[0];
-  lg.wyniki = [lg.terminarz[0].map(([dom, gosc]) => ({ dom, gosc, gd: 1, gg: 1 })), lg.terminarz[1].map(([dom, gosc]) => ({ dom, gosc, gd: 0, gg: 2 }))];
-  const fp = (x: StanGry) => JSON.stringify(FP.klasyfikacjaFairPlay(x, x.ligi[0]).map((r) => [r.klubId, r.m]));
-  const pw0 = PK.podpisWynikow(lg.wyniki); fp(v); lg.wyniki[1][0].walkower = true; lg.wyniki[1][0].gd = 3; lg.wyniki[1][0].gg = 0; // werdykt Wydziału Gier
-  const fc = fp(v), fw = fp(wczytaj(v));
-  ok(fc === fw && PK.podpisWynikow(lg.wyniki) !== pw0 && /\b1\]/.test(fc), "klasyfikacja fair play po walkowerze (ten sam mecz, ta sama liczba wyników): bez przerwy = po wczytaniu");
-  ok(/podpisWynikow\(l\.wyniki\)/.test(czytaj("src/engine/modelWyniku/index.ts")) && /podpisWynikow\(liga\.wyniki\)/.test(czytaj("src/engine/fairPlay/index.ts")), "model wyniku (motywacja z tabeli) i fair play: pamięć tabeli z kluczem z podpisu wyników");
-  // 4c) media klubu w życiu klubu: klucz ze szczebla, nazwy i miasta (po awansie — media nowego szczebla bez przerwy i po wczytaniu)
-  ok(/const kl = `\$\{x\.k\.id\}\|\$\{x\.k\.poziom\}\|\$\{x\.k\.nazwa\}\|\$\{x\.k\.miasto\}`/.test(czytaj("src/engine/generatorZyciaKlubu/zdarzenia/pomoc.ts")), "życie klubu: pamięć mediów klubu z kluczem szczebel|nazwa|miasto");
-  // 4d) przynależność klubu dodanego w ciągu dnia (gość pucharu spoza piramidy, rezerwy): od razu na koniec dnia — jak przy
-  //     wczytaniu (ui/zapis: zapewnijPrzynaleznosc), nie dopiero na przełomie sezonu
-  const { dalejDzien } = await import("../../src/engine/dzien"), GP = await import("../../src/engine/generatorPrzynaleznosci");
-  const g = swiatKariery(2705, "menedzer"); const wz = Object.values(g.kluby).find((k) => k && k.poziom >= 7 && !k.rezerwaDla && k.id !== g.mojKlub)!;
-  const gid = `${wz.id}gp`; g.kluby[gid] = { ...structuredClone(wz), id: gid, nazwa: `Orzeł ${wz.miasto}`, zawodnicy: [], pozaPiramida: true, przynaleznosc: undefined } as never;
-  const gw = wczytaj(g); GP.zapewnijPrzynaleznosc(gw); const cisza = console.log; console.log = () => {}; try { dalejDzien(g); } finally { console.log = cisza; }
-  ok(!!g.kluby[gid].przynaleznosc && JSON.stringify(g.kluby[gid].przynaleznosc) === JSON.stringify(gw.kluby[gid].przynaleznosc), `klub dodany w ciągu dnia: przynależność na koniec dnia (${g.kluby[gid].przynaleznosc?.jednostka ?? "brak"}) = jak po wczytaniu`);
-  // 4e) kadry klubów świata w pucharach (strzelcy meczów symulowanych ze składami): z chwili pierwszego użycia w sezonie, w zapisie
-  const KP = await import("../../src/engine/generatorPucharow/kadry");
-  const h = swiatKariery(2706, "menedzer"); const kh = Object.values(h.kluby).find((k) => k && k.id !== h.mojKlub && k.poziom >= 4 && k.zawodnicy.length >= 16)!;
-  const dh = { klucz: kh.id, id: kh.id, nazwa: kh.nazwa, miasto: kh.miasto, poziom: kh.poziom, klasa: "ligowa" } as never;
-  const kad = (x: StanGry) => JSON.stringify(KP.kadraDruzyny(x, dh));
-  const k0 = kad(h); for (const id of kh.zawodnicy.slice(0, 4)) { const z = h.zawodnicy[id]; if (z) z.umiej = Math.min(99, z.umiej + 25); } kh.zawodnicy = kh.zawodnicy.slice(3); // transfery i rozwój w trakcie sezonu
-  const hw = wczytaj(h);
-  ok(kad(h) === k0 && kad(hw) === k0 && !!hw.kadryPPWe?.k[`${kh.id}|${hw.sezon}`], `kadra pucharowa klubu ze świata (${JSON.parse(k0).length} zawodników): po wczytaniu ta sama co bez przerwy mimo transferów i rozwoju`);
-  // 5) artykuł prasowy z echa rozmowy (tydzienRozmow → s.prasa): własna pamięć fraz, nie pamięć sesji
-  ok(!/pamiecGlobalna/.test(czytaj("src/engine/generatorRozmow/swiatReaguje.ts")), "przecieki do prasy (s.prasa): pamięć fraz artykułu, nie globalna pamięć sesji rozmów");
-  const zr = czytaj("src/engine/rownowaga/rozwoj.ts") + czytaj("src/engine/rownowaga/index.ts");
-  ok(!/new WeakMap/.test(zr) && /s\.standardySezonu = \{/.test(zr) && /s\.weteraniKolejki = \{/.test(zr), "rownowaga: pamięć standardów i weteranów w stanie gry, nie w pamięci modułu");
-}
 
 async function sekcja263ZapisJakGraCiagla() {
   console.log("\n263. 2.1.20 — zapis i wczytanie = gra bez przerwy (plan budżetu, formacje AI, trening, nowe osoby); test 4 karier");
@@ -9209,6 +9035,197 @@ async function sekcja272AudytEkranowStarychZapisow() {
   }
 }
 
+async function sekcja270PamiecModulow() {
+  console.log("\n270. 2.1.20 — pamięć modułów a zapis: wynik po wczytaniu (JSON + wyczyszczona pamięć modułów) = gra bez przerwy");
+  const { swiatKariery } = await import("../latka19/scenariusz"), RM = await import("../../src/engine/resetModulow");
+  const L = await import("../../src/engine/generatorEpoki/ligi"), E = await import("../../src/engine/generatorEpoki"), N = await import("../../src/data/nazwyLigOficjalne");
+  const R = await import("../../src/engine/rownowaga"), RR = await import("../../src/engine/rownowaga/rozwoj");
+  const wczytaj = (x: StanGry) => { const y = JSON.parse(JSON.stringify(x)) as StanGry; RM.wyczyscPamiecModulow(); return y; };
+  // 1) nazwy lig epoki: umowa rodziny „pierwszego zobaczenia” bez sponsora (przedstawiciel bez sponsora w danych) nie zdejmuje
+  //    sponsora z danych pozostałym ligom rodziny — rejestr nazw przebudowany przy wczytaniu daje to samo co bez przebudowy
+  const s = swiatKariery(270, "zawodnik"); E.zapewnijEpoke(s); const e = (s as StanGry & { epoka?: { startSezon: number; ligi: Record<string, { sponsor: string | null; od: number; do: number }> } }).epoka;
+  const i = s.ligi.findIndex((l, j) => j >= 5 && /Keeza|KEEZA/.test(N.nazwaLigi(l.nazwa)));
+  if (!e || i < 0) ok(false, "nazwy lig: brak epoki albo ligi ze sponsorem z danych w świecie testu");
+  else {
+    const rodz = L.rodzinaSponsorska(s, i); const n = s.ligi[i].nazwa;
+    L.odtworzNazwyLig(s); const zDanych = N.nazwaLigi(n);
+    e.ligi[rodz] = { sponsor: null, od: e.startSezon, do: e.startSezon + 3 }; // pierwsze zobaczenie (sponsorzyLig) — bez przebudowy rejestru
+    const ciagla = N.nazwaLigi(n);
+    const s2 = wczytaj(s); E.zapewnijEpoke(s2); const poWczytaniu = N.nazwaLigi(n);
+    const e2 = (s2 as unknown as { epoka: typeof e }).epoka; e2.ligi[rodz] = { sponsor: null, od: e2.startSezon + 1, do: e2.startSezon + 3 }; L.odtworzNazwyLig(s2);
+    const poZmianie = N.nazwaLigi(n); E.zapewnijEpoke(s);
+    ok(ciagla === zDanych && poWczytaniu === ciagla && poZmianie !== zDanych && !/Keeza/.test(poZmianie),
+      `nazwy lig epoki: „${ciagla}” bez przerwy = „${poWczytaniu}” po wczytaniu; prawdziwa zmiana umowy (bez sponsora) → „${poZmianie}”`);
+  }
+  // 2) standardy szczebla sezonu (średni sztab, akademia, baza klubów AI): z chwili pierwszego użycia, w zapisie
+  const t = swiatKariery(2701, "menedzer"); const poz = [...new Set(Object.values(t.kluby).map((k) => k.poziom))].filter((p) => p >= 1 && p <= 9).sort();
+  const ROLE = ["asystent", "bramkarzy", "fizjo", "kondycja", "skaut", "analityk"] as const;
+  const std = (x: StanGry) => JSON.stringify(poz.map((p) => [ROLE.map((r) => R.standardSztabu(x, p, r)), RR.standardRozwoju(x, p)]));
+  const p0 = std(t);
+  for (const k of Object.values(t.kluby)) { if (!k || k.id === t.mojKlub) continue; k.renoma = Math.min(1, k.renoma + 0.21); delete k.akademia; for (const r of ROLE) { const o = k.sztab?.[r]; if (o) o.poziom = Math.min(20, o.poziom + 3); } }
+  const t2 = wczytaj(t); const p1 = std(t2), pc = std(t);
+  ok(p0 === pc && p1 === p0 && !!t2.standardySezonu && Object.keys(t2.standardySezonu.sztab).length >= poz.length,
+    `standardy szczebla (${poz.length} poziomów: sztab, akademia, baza AI) po wczytaniu te same co bez przerwy mimo zmiany sztabów i renomy w trakcie sezonu`);
+  t2.sezon += 1; ok(std(t2) !== p0, "nowy sezon — standardy liczone od nowa (ze stanu z chwili pierwszego użycia)");
+  // 3) weteran w kadrze (mentoring młodych): z chwili pierwszego użycia w kolejce, w zapisie
+  const kl = Object.values(t.kluby).filter((k) => k && k.zawodnicy.length > 5).slice(0, 30);
+  for (const k of kl.slice(0, 15)) { const z = t.zawodnicy[k.zawodnicy[0]]; if (z) z.cechy = [...(z.cechy ?? []).filter((c) => c !== "weteran"), "weteran"]; }
+  const w0 = kl.map((k) => RR.maWeteranaKlub(t, k.id)).join();
+  for (const k of kl) for (const id of k.zawodnicy) { const z = t.zawodnicy[id]; if (z?.cechy) z.cechy = z.cechy.filter((c) => c !== "weteran"); }
+  const t3 = wczytaj(t);
+  ok(w0.includes("true") && kl.map((k) => RR.maWeteranaKlub(t3, k.id)).join() === w0 && kl.map((k) => RR.maWeteranaKlub(t, k.id)).join() === w0,
+    `weteran w kadrze ${kl.length} klubów (kolejka): po wczytaniu ten sam co bez przerwy mimo zmiany kadr w trakcie kolejki`);
+  // 4) indeksy budowane z klubów świata (miejscowości talentów, kluby po nazwie, duże miasta): klucz = podpis klubów (nazwy,
+  //    szczeble, miasta), nie ich liczba — po awansie i zmianie nazwy bez przerwy to samo co po wczytaniu
+  const PO = await import("../../src/engine/generatorTalentow/pochodzenie"), ZK = await import("../../src/engine/zaufanieKibicow/model"), FK = await import("../../src/engine/generatorSwiata/fakty");
+  const u = swiatKariery(2702, "menedzer"); const kx = Object.values(u.kluby).find((k) => k && k.poziom >= 6 && !k.rezerwaDla && !k.pozaLiga && k.pojemnosc < 1500 && Object.values(u.kluby).every((x) => x === k || x?.miasto !== k.miasto));
+  if (!kx) ok(false, "indeksy z klubów: brak klubu niższej ligi w świecie testu");
+  else {
+    const wyn = (x: StanGry) => { const k = x.kluby[kx.id]; return JSON.stringify([PO.indeksTalentow(x).poNazwie.get(k.miasto)?.klubPoziom ?? null, ZK.idKlubu(x, k.nazwa) ?? null, FK.typMiejscowosci(x, k)]); };
+    const w0 = wyn(u); kx.poziom = 2; kx.nazwa = `${kx.nazwa} Nowa`; // przełom sezonu: awans o kilka szczebli i nowa nazwa
+    const wc = wyn(u), ww = wyn(wczytaj(u));
+    ok(wc === ww && wc !== w0, `indeksy z klubów po awansie i zmianie nazwy klubu: bez przerwy ${wc} = po wczytaniu ${ww} (przed: ${w0})`);
+  }
+  // 4a) rocznik akademii (juniorzy klubu gracza): pamięć z kluczem z nazwy, miasta, akademii i podpisu klubów
+  const RK = await import("../../src/engine/generatorTalentow/roczniki");
+  const q = swiatKariery(2704, "menedzer"); const kq = q.kluby[q.mojKlub]; const rocz = q.sezon - 12;
+  const rk = (x: StanGry) => JSON.stringify(RK.rocznikKlubu(x, x.kluby[kq.id], rocz).map((d) => [d.m, d.sz, d.pr]));
+  const r0 = rk(q); kq.akademia = 5; for (const k of Object.values(q.kluby)) if (k && k.id !== kq.id && k.poziom >= 4) k.poziom = Math.max(1, k.poziom - 3); // rozbudowa akademii, zmiany szczebli w okolicy
+  const rc = rk(q), rw = rk(wczytaj(q));
+  ok(rc === rw && rc !== r0, `rocznik ${rocz} akademii klubu gracza po zmianach w świecie: bez przerwy = po wczytaniu (${JSON.parse(rc).length} dzieci)`);
+  const zi = ["generatorTalentow/pochodzenie", "generatorTalentow/roczniki", "generatorTreningu/frekwencja", "generatorKarier/klubyKariery", "zaufanieKibicow/model", "kibiceRelacje/druzyna", "kibiceRelacje/transfer", "trybunyKibicow/zgody", "generatorSwiata/fakty"].filter((f) => !/podpisKlubow\(/.test(czytaj(`src/engine/${f}.ts`)));
+  ok(!zi.length, `indeksy z klubów z kluczem podpisKlubow (9 modułów)${zi.length ? " — brak: " + zi.join(", ") : ""}`);
+  // 4b) tabele z wyników ligi (model wyniku: motywacja z tabeli; klasyfikacja fair play): klucz = podpis wyników — werdykt
+  //     (walkower) zmienia wynik już zapisany, liczba meczów zostaje ta sama
+  const FP = await import("../../src/engine/fairPlay"), PK = await import("../../src/engine/podpisKlubow");
+  const v = swiatKariery(2703, "menedzer"); const lg = v.ligi[0];
+  lg.wyniki = [lg.terminarz[0].map(([dom, gosc]) => ({ dom, gosc, gd: 1, gg: 1 })), lg.terminarz[1].map(([dom, gosc]) => ({ dom, gosc, gd: 0, gg: 2 }))];
+  const fp = (x: StanGry) => JSON.stringify(FP.klasyfikacjaFairPlay(x, x.ligi[0]).map((r) => [r.klubId, r.m]));
+  const pw0 = PK.podpisWynikow(lg.wyniki); fp(v); lg.wyniki[1][0].walkower = true; lg.wyniki[1][0].gd = 3; lg.wyniki[1][0].gg = 0; // werdykt Wydziału Gier
+  const fc = fp(v), fw = fp(wczytaj(v));
+  ok(fc === fw && PK.podpisWynikow(lg.wyniki) !== pw0 && /\b1\]/.test(fc), "klasyfikacja fair play po walkowerze (ten sam mecz, ta sama liczba wyników): bez przerwy = po wczytaniu");
+  ok(/podpisWynikow\(l\.wyniki\)/.test(czytaj("src/engine/modelWyniku/index.ts")) && /podpisWynikow\(liga\.wyniki\)/.test(czytaj("src/engine/fairPlay/index.ts")), "model wyniku (motywacja z tabeli) i fair play: pamięć tabeli z kluczem z podpisu wyników");
+  // 4c) media klubu w życiu klubu: klucz ze szczebla, nazwy i miasta (po awansie — media nowego szczebla bez przerwy i po wczytaniu)
+  ok(/const kl = `\$\{x\.k\.id\}\|\$\{x\.k\.poziom\}\|\$\{x\.k\.nazwa\}\|\$\{x\.k\.miasto\}`/.test(czytaj("src/engine/generatorZyciaKlubu/zdarzenia/pomoc.ts")), "życie klubu: pamięć mediów klubu z kluczem szczebel|nazwa|miasto");
+  // 4d) przynależność klubu dodanego w ciągu dnia (gość pucharu spoza piramidy, rezerwy): od razu na koniec dnia — jak przy
+  //     wczytaniu (ui/zapis: zapewnijPrzynaleznosc), nie dopiero na przełomie sezonu
+  const { dalejDzien } = await import("../../src/engine/dzien"), GP = await import("../../src/engine/generatorPrzynaleznosci");
+  const g = swiatKariery(2705, "menedzer"); const wz = Object.values(g.kluby).find((k) => k && k.poziom >= 7 && !k.rezerwaDla && k.id !== g.mojKlub)!;
+  const gid = `${wz.id}gp`; g.kluby[gid] = { ...structuredClone(wz), id: gid, nazwa: `Orzeł ${wz.miasto}`, zawodnicy: [], pozaPiramida: true, przynaleznosc: undefined } as never;
+  const gw = wczytaj(g); GP.zapewnijPrzynaleznosc(gw); const cisza = console.log; console.log = () => {}; try { dalejDzien(g); } finally { console.log = cisza; }
+  ok(!!g.kluby[gid].przynaleznosc && JSON.stringify(g.kluby[gid].przynaleznosc) === JSON.stringify(gw.kluby[gid].przynaleznosc), `klub dodany w ciągu dnia: przynależność na koniec dnia (${g.kluby[gid].przynaleznosc?.jednostka ?? "brak"}) = jak po wczytaniu`);
+  // 4e) kadry klubów świata w pucharach (strzelcy meczów symulowanych ze składami): z chwili pierwszego użycia w sezonie, w zapisie
+  const KP = await import("../../src/engine/generatorPucharow/kadry");
+  const h = swiatKariery(2706, "menedzer"); const kh = Object.values(h.kluby).find((k) => k && k.id !== h.mojKlub && k.poziom >= 4 && k.zawodnicy.length >= 16)!;
+  const dh = { klucz: kh.id, id: kh.id, nazwa: kh.nazwa, miasto: kh.miasto, poziom: kh.poziom, klasa: "ligowa" } as never;
+  const kad = (x: StanGry) => JSON.stringify(KP.kadraDruzyny(x, dh));
+  const k0 = kad(h); for (const id of kh.zawodnicy.slice(0, 4)) { const z = h.zawodnicy[id]; if (z) z.umiej = Math.min(99, z.umiej + 25); } kh.zawodnicy = kh.zawodnicy.slice(3); // transfery i rozwój w trakcie sezonu
+  const hw = wczytaj(h);
+  ok(kad(h) === k0 && kad(hw) === k0 && !!hw.kadryPPWe?.k[`${kh.id}|${hw.sezon}`], `kadra pucharowa klubu ze świata (${JSON.parse(k0).length} zawodników): po wczytaniu ta sama co bez przerwy mimo transferów i rozwoju`);
+  // 5) artykuł prasowy z echa rozmowy (tydzienRozmow → s.prasa): własna pamięć fraz, nie pamięć sesji
+  ok(!/pamiecGlobalna/.test(czytaj("src/engine/generatorRozmow/swiatReaguje.ts")), "przecieki do prasy (s.prasa): pamięć fraz artykułu, nie globalna pamięć sesji rozmów");
+  const zr = czytaj("src/engine/rownowaga/rozwoj.ts") + czytaj("src/engine/rownowaga/index.ts");
+  ok(!/new WeakMap/.test(zr) && /s\.standardySezonu = \{/.test(zr) && /s\.weteraniKolejki = \{/.test(zr), "rownowaga: pamięć standardów i weteranów w stanie gry, nie w pamięci modułu");
+}
+
+async function sekcja273NowaGraJakWczytana() {
+  console.log("\n273. 2.1.22 — B5: nowa kariera przechodzi przez kroki wczytania — pierwsze wczytanie niczego nie zmienia");
+  const Z = await import("../../src/ui/zapis"), SZ = await import("../../src/engine/sezon"), { swiatKariery } = await import("../latka19/scenariusz");
+  const kanon = (x: unknown) => JSON.stringify(x, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+  const cicho = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const roznice = (a: StanGry, b: StanGry) => { const A = JSON.parse(kanon(a)), B = JSON.parse(kanon(b)); return Object.keys({ ...A, ...B }).filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k])); };
+  const nowyM = () => { ustawZiarno(2731); const s = cicho(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!)); cicho(() => SZ.rozpocznijKariere(s, s.ligi[0].kluby[0])); return s; };
+  const bez = nowyM(); const rBez = roznice(bez, cicho(() => Z.zapisZTekstu(JSON.stringify(bez))));
+  const s = nowyM(); cicho(() => Z.przygotujNowaGre(s)); const r = roznice(s, cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
+  ok(rBez.length > 0 && r.length === 0, `menedżer: bez kroków wczytania przy starcie pierwsze wczytanie zmienia ${rBez.length} pól stanu (${rBez.slice(0, 5).join(", ")}…), z nimi — ${r.length}${r.length ? ` (${r.slice(0, 8).join(", ")})` : ""}`);
+  const kz = swiatKariery(2732, "zawodnik"); cicho(() => Z.przygotujNowaGre(kz)); const rz = roznice(kz, cicho(() => Z.zapisZTekstu(JSON.stringify(kz))));
+  ok(rz.length === 0, `kariera zawodnika: po starcie pierwsze wczytanie zmienia ${rz.length} pól${rz.length ? ` (${rz.slice(0, 8).join(", ")})` : ""}`);
+  // odroczone (po pierwszym obrazie): przed pierwszym dniem wykonuje się samo — ten sam stan co przygotowanie od razu
+  const { dalejDzien: dd } = await import("../../src/engine/dzien");
+  const sb = nowyM(); (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = () => 0; Z.przygotujNowaGrePozniej(sb); cicho(() => dd(sb)); delete (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame;
+  const rd = roznice(sb, cicho(() => Z.zapisZTekstu(JSON.stringify(sb)))); ok(rd.length === 0, `odroczone przygotowanie (po pierwszym obrazie): wykonane przed pierwszym dniem — po dniu wczytanie zmienia ${rd.length} pól${rd.length ? ` (${rd.slice(0, 6).join(", ")})` : ""}`);
+  const app = czytaj("App.tsx"), zp = czytaj("src/ui/zapis.ts"); ok((app.match(/przygotujNowaGrePozniej\(s\)/g) ?? []).length === 3 && /export function zapisz\(s: StanGry\): Promise<void> \{\n\s*dokonczPrzygotowanieNowejGry\(\)/.test(zp) && /przedDniem\(\);/.test(czytaj("src/engine/dzien.ts")) && /przedDniem\(\);/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")),
+    "App.tsx: start nowej gry, wyzwania i kreatora — przygotowanie po pierwszym obrazie, najpóźniej przed pierwszym dniem (oba tryby) i zapisem");
+}
+async function sekcja271NaprawaB1() {
+  console.log("\n271. 2.1.20 — B1: zapisy zepsute dawnym pierwszym wczytaniem (podwojony dorobek prawdziwych zawodników) naprawiane przy wczytaniu w 1. sezonie; poprawne bez zmian");
+  const zlib = await import("node:zlib"); const os = await import("node:os"); const { execFileSync } = await import("node:child_process");
+  const Z = await import("../../src/ui/zapis"), N = await import("../../src/engine/generatorKarier/naprawaB1"), SW = await import("../../src/engine/swiat");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  // zepsuty zapis odtworzony KODEM SPRZED POPRAWKI (git worktree: swiat.ts sprzed 70a3be9f8), ziarno 2120, kariera menedżera
+  const KAT = process.env.DZ_B1_ZAPISY || path.join(os.tmpdir(), "dz-b1-zapisy");
+  const pliki = ["przed", "zepsuty", "zepsutyD"].map((n) => path.join(KAT, `b1-menedzer-${n}.json.gz`));
+  if (pliki.some((f) => !fs.existsSync(f))) try { execFileSync("node", [path.join(GRA, "scripts/zapis-migracje/generujB1.mjs"), KAT, "60", "menedzer"], { stdio: "ignore", timeout: 1500000 }); } catch { /* sprawdzenie niżej */ }
+  const brak = pliki.filter((f) => !fs.existsSync(f));
+  ok(!brak.length, `zapisy B1 wygenerowane kodem sprzed poprawki (scripts/zapis-migracje/generujB1.mjs → ${KAT})${brak.length ? ` — brak: ${brak.map((f) => path.basename(f)).join(", ")}` : ""}`);
+  if (brak.length) return;
+  const [tPrzed, tZeps, tZepsD] = pliki.map((f) => zlib.gunzipSync(fs.readFileSync(f)).toString("utf8"));
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const wczytaj = (t: string) => cisza(() => Z.zapisZTekstu(t));
+  const przed = JSON.parse(tPrzed) as StanGry;
+  const realni = Object.values(przed.zawodnicy).filter((z) => z.realny && z.dataUr).map((z) => z.id);
+  const obraz = (x: StanGry) => realni.map((id) => JSON.stringify([x.zawodnicy[id]?.kariera, x.zawodnicy[id]?.kadry, x.zawodnicy[id]?.kadraStat]));
+  const rozne = (a: string[], b: string[]) => a.filter((x, i) => x !== b[i]).length;
+  const wzor = obraz(przed);
+
+  // 1) zepsuty zapis (tuż po pierwszym wczytaniu dawnym kodem) → po wczytaniu jak świeża gra z tego samego ziarna
+  const zeps = JSON.parse(tZeps) as StanGry, przedNaprawa = rozne(wzor, obraz(zeps));
+  const r = N.naprawB1(JSON.parse(tZeps) as StanGry);
+  const s1 = wczytaj(tZeps), poNaprawie = rozne(wzor, obraz(s1));
+  ok(zeps.karieryWersja === SW.karieryWersja() && przedNaprawa > 300 && poNaprawie === 0 && s1.naprawaB1 === 1, `zepsuty zapis: ${realni.length} prawdziwych, różnych od świeżej gry ${przedNaprawa} → po wczytaniu ${poNaprawie} (znacznik naprawaB1 = ${s1.naprawaB1})`);
+  ok(r.zepsuty && r.naprawionych === przedNaprawa && r.pominietych === 0 && r.kadryBezDanych === 0, `wykrycie: zapis zepsuty (${r.zepsuty}), naprawionych ${r.naprawionych}, pominiętych bez pewności ${r.pominietych}, kadr spoza danych ${r.kadryBezDanych}`);
+  ok(!!s1.wiadomosci?.some((w) => /Poprawiono historię \d+ prawdziwych zawodników/.test(w.tekst)), "gracz dostaje wiadomość o poprawionej historii zawodników");
+
+  // 2) drugie wczytanie naprawionego zapisu niczego nie zmienia (znacznik), a ponowne sprawdzenie bez znacznika — też nie
+  const t1 = JSON.stringify(s1), s3 = wczytaj(t1), bezZn = JSON.parse(t1) as StanGry; delete bezZn.naprawaB1;
+  const r2 = N.naprawB1(bezZn);
+  ok(rozne(obraz(s1), obraz(s3)) === 0 && s3.wiadomosci.length === s1.wiadomosci.length && N.naprawB1(JSON.parse(t1) as StanGry).powod === "już sprawdzony" && !r2.zepsuty && r2.naprawionych === 0 && rozne(obraz(s1), obraz(bezZn)) === 0, `drugie wczytanie: 0 zmian (bez znacznika: zapis uznany za poprawny, naprawionych ${r2.naprawionych})`);
+
+  // 3) poprawne zapisy: świeża gra kodu sprzed poprawki z ustawioną wersją (= nowa gra po poprawce) i nowa gra bieżącym kodem
+  const p0 = JSON.parse(tPrzed) as StanGry; p0.karieryWersja = SW.karieryWersja();
+  const rP = N.naprawB1(JSON.parse(JSON.stringify(p0)) as StanGry);
+  ok(rozne(wzor, obraz(wczytaj(JSON.stringify(p0)))) === 0 && !rP.zepsuty && rP.naprawionych === 0, `poprawny zapis (świeża gra, ta sama budowa świata): 0 zmian (rozpoznanych jako poprawne ${rP.poprawnych}, pominiętych ${rP.pominietych})`);
+  const sw = cisza(() => swiatKariery(2120, "menedzer"));
+  console.log(`  ℹ nowa gra bieżącym kodem z ziarna 2120 = świat zapisu sprzed poprawki: różnych prawdziwych ${rozne(wzor, obraz(sw))}`);
+  const obSw = obraz(sw); for (let d = 0; d < 20; d++) cisza(() => dalejDzien(sw));
+  const obSwD = obraz(sw), tSwD = JSON.stringify(sw), sD0 = JSON.parse(tSwD) as StanGry; delete sD0.naprawaB1; // zapis sprzed tej łatki (bez znacznika)
+  const rSw = N.naprawB1(JSON.parse(JSON.stringify(sD0)) as StanGry);
+  ok(sw.naprawaB1 === undefined && rozne(obSwD, obraz(wczytaj(JSON.stringify(sD0)))) === 0 && !rSw.zepsuty && rSw.naprawionych === 0, `poprawny zapis bieżącym kodem po 20 dniach gry (bez znacznika): 0 zmian (zmienionych w grze ${rozne(obSw, obSwD)}, pominiętych bez pewności ${rSw.pominietych})`);
+
+  // 4) zepsuty zapis + 60 dni gry dawnym kodem (transfery, wypożyczenia, mecze): każdy prawdziwy zawodnik = świeża gra + dorobek z gry
+  const rD = N.naprawB1(JSON.parse(tZepsD) as StanGry), sD = wczytaj(tZepsD), zD = JSON.parse(tZepsD) as StanGry;
+  const zGry = (w: WpisKarieryT, j: 1 | 2) => (w.sez ?? []).filter((x) => x[0] >= przed.sezon).reduce((a, x) => a + (x[j] as number), 0);
+  const zgodny = (x: StanGry, id: string) => {
+    const F = przed.zawodnicy[id].kariera ?? [], C = x.zawodnicy[id]?.kariera ?? [], FK = przed.zawodnicy[id].kadry ?? [], CK = x.zawodnicy[id]?.kadry ?? [];
+    return C.length >= F.length && F.every((f, i) => C[i].klub === f.klub && C[i].od === f.od && C[i].mecze - f.mecze === zGry(C[i], 1) - zGry(f, 1) && C[i].gole - f.gole === zGry(C[i], 2) - zGry(f, 2))
+      && CK.length >= FK.length && FK.every((f, i) => CK[i].druzyna === f.druzyna && CK[i].mecze >= f.mecze && (CK[i].mecze > f.mecze ? CK[i].do === null : CK[i].do === f.do || CK[i].do === null) && CK[i].mecze - f.mecze <= 10);
+  };
+  const obecni = realni.filter((id) => sD.zawodnicy[id] && zD.zawodnicy[id]);
+  const zleDo = obecni.filter((id) => !zgodny(zD, id)).length, zlePo = obecni.filter((id) => !zgodny(sD, id)).length;
+  ok(zleDo > 200 && zlePo === 0 && rD.zZmianamiGry > 0 && rD.pominietych === 0, `zepsuty zapis po 60 dniach gry (kolejka ${zD.kolejka}): niezgodnych ze świeżą grą + dorobkiem z gry ${zleDo} → ${zlePo} (naprawionych ${rD.naprawionych}, w tym ze zmianami z gry ${rD.zZmianamiGry}; pominiętych ${rD.pominietych})`);
+
+  // 5) zapis po 1. sezonie: bez pewności — tylko znacznik, nic nie zmienia
+  const po = JSON.parse(tZeps) as StanGry; po.historia = [{ ...(po.historia?.[0] ?? {}), sezon: po.sezon - 1 } as StanGry["historia"][number]];
+  const obPo = obraz(po), rPo = N.naprawB1(po);
+  ok(rozne(obPo, obraz(po)) === 0 && rPo.naprawionych === 0 && /po 1\. sezonie/.test(rPo.powod ?? ""), `zapis z historią sezonów: bez naprawy (${rPo.powod})`);
+}
+type WpisKarieryT = import("../../src/engine/types").WpisKariery;
+
+async function sekcja274KadryPrzyNowychDanych() {
+  console.log("\n274. 2.1.22 — kadry prawdziwych zawodników przy podbiciu wersji danych karier: bez podwójnego liczenia (wzór B1)");
+  const Z = await import("../../src/ui/zapis"), SZ = await import("../../src/engine/sezon");
+  const cicho = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(2741); const s = cicho(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!)); cicho(() => SZ.rozpocznijKariere(s, s.ligi[0].kluby[0])); cicho(() => Z.przygotujNowaGre(s));
+  const realni = Object.values(s.zawodnicy).filter((z) => z.realny && z.dataUr && z.kadry?.length);
+  // dorobek z gry: 2 mecze w istniejącej drużynie jednego zawodnika i nowa drużyna (debiut w grze) drugiego
+  const [a, b] = realni; const ka = a.kadry![0]; ka.mecze += 2; ka.do = null; b.kadry!.push({ druzyna: "Polska U-23", od: s.sezon, do: null, mecze: 1, gole: 0 });
+  const obraz = (x: StanGry) => JSON.stringify(realni.map((z) => [z.id, x.zawodnicy[z.id]?.kadry]));
+  const przed = obraz(s); const kopia = JSON.parse(JSON.stringify(s)) as StanGry; kopia.karieryWersja = 1; // podbicie wersji danych: zapis z innej (starszej) wersji → odświeżenie karier przy wczytaniu
+  const po = cicho(() => Z.zapisZTekstu(JSON.stringify(kopia)));
+  const A = JSON.parse(przed) as unknown[][], B = JSON.parse(obraz(po)) as unknown[][]; const rozne = A.filter((x, i) => JSON.stringify(x) !== JSON.stringify(B[i])).map((x) => x[0]);
+  ok(realni.length > 200 && rozne.length === 0, `${realni.length} prawdziwych reprezentantów: kadry po odświeżeniu danych bez zmian, z dorobkiem z gry (różnych: ${rozne.length}${rozne.length ? ` — ${rozne.slice(0, 4).join(", ")}` : ""})`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -9217,7 +9234,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [265, sekcja265KontynuujPonizejSekundy], [271, sekcja271NaprawaB1], [270, sekcja270PamiecModulow], [272, sekcja272AudytEkranowStarychZapisow]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [271, sekcja271NaprawaB1], [275, sekcja275Zasada48hPoWczytaniu]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
