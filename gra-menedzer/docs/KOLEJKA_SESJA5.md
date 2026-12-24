@@ -1,28 +1,36 @@
-# Kolejka sesji 5 (postać 4K) — WSTRZYMANA
+# Kolejka sesji 5 (postać 4K) — PRZEKAZANA
 
-Stan na 23.12.2026, gałąź `claude/sesja5-postac`. Grafika 3D jest wstrzymana decyzją gracza: robi ją teraz inny program
-na osobnej, prywatnej wersji. Poniższe punkty czekają, nic z nich nie jest w toku.
+Stan na 24.12.2026, gałąź `claude/sesja5-postac`. Decyzja gracza: grafikę i dźwięk, w tym postacie, twarze i stroje,
+przejmuje inny program. Sesja 5 nie robi już grafiki postaci; w kodzie nic nie zostało usunięte.
 
-## Wstrzymane
+## Zrobione (przyjęte do 2.1.20)
 
-1. **Grzywka: prześwit skóry** (osoba 1 w `scripts/twarze-mecz`). Po zmianie mapy promieni czaszki (cf4f0a51f) karty przy
-   czole są rzadsze i widać między nimi skórę. Do sprawdzenia: gęstość kart przy linii włosów dla stylów z kart
-   (`wlosy/karty.ts`, `minMaska` i `brzeg`).
-2. **Postrzępiona linia włosów** (osoba 2: afro z opaską, `scripts/twarze-mecz`). Brzeg kart nad czołem i skroniami jest
-   nierówny. Docelowo powinien miękko przechodzić w farbę, jak przy fade.
-3. **Strój bramkarza w hali i na plaży (3D).** Jest tylko zrzut stanu obecnego (e3c513db7,
-   `scripts/regresja/zrzuty_sesja5/e2_bramkarz_hala_plaza.jpg`), bez zmian kodu. Do decyzji razem z profilami dyscyplin
-   (sesja 3):
-   - rękawice i lajkry „kolano” bramkarza na plaży;
-   - spodnie bramkarza w futsalu (dziś z temperatury i losu, jak na trawie).
-4. Dalsze punkty z planu: 40 (ładowanie strumieniowe), 44 (pory, zarost, blizny, starzenie), G5.16 (zęby; WIP lokalnie
-   na `wip/g516-zeby`, niewypchnięty).
+| zadanie | commit | pliki | testy |
+|---|---|---|---|
+| usta: cień pod wargą, refleks | 7219393d6 | twarzModelu.ts, renderer/portyPostaci.ts | parytet 169 ✓ |
+| pot, brud, błoto, mokry strój (też WebGPU), mokra skóra | 39bd23805 | zasoby/tkaniny.ts, portyPostaci.ts, skoraJednolita.ts, twarzModelu.ts | parytet pełny ✓ (po poprawce 16) |
+| port getrów w WebGPU | add427ec2 | portyPostaci.ts | parytet 169 ✓ |
+| skanowanie boiska (głowa, oczy) | 6ed764e36 | pilkarzModel.ts, twarzMeczu/twarzZywa.ts | parytet 169 ✓ |
+| mapa promieni czaszki ze skóry, krótkie włosy z kart | cf4f0a51f | wlosy/wlosyModelu.ts, wlosy/karty.ts | parytet 169 ✓ |
+| skrypty: `DZ_SCRATCH` | ba20ec81f | 87 skryptów | składnia ✓, tsc ✓ |
+| zrzut bramkarza hala/plaża (bez kodu) | e3c513db7 | zrzuty_sesja5 | — |
+| linia włosów bez „piły”, strzępków | b82a20f3b | wlosy/karty.ts, twarzModelu.ts, portyPostaci.ts | parytet 169 ✓, jakosc4k 46/46 ✓ |
+| zęby i język (G5.16) | 03b1f2b88 | postac4k/generuj.py, lod.mjs, modelPilkarza.ts, twarzModelu.ts | parytet 169 ✓, jakosc4k 46/46 ✓ |
+| pory i ziarno skóry (pkt 44) | 59e5f2e4e | twarzModelu.ts, portyPostaci.ts | parytet 169 ✓, jakosc4k 46/46 ✓ |
 
-## Zrobione w tej serii (przyjęte do 2.1.20)
+## Do przejęcia (nierozpoczęte)
 
-- 7219393d6 usta (cień pod wargą, refleks)
-- 39bd23805 pot, brud, błoto i mokry strój także w WebGPU; mokra skóra w deszczu
-- add427ec2 port getrów w WebGPU (`vec4(materialColor)`)
-- 6ed764e36 skanowanie boiska (spojrzenie przez ramię)
-- cf4f0a51f mapa promieni czaszki ze skóry głowy (bez kasku), krótkie włosy z kart
-- ba20ec81f skrypty: `DZ_SCRATCH` zamiast twardej ścieżki `/tmp/claude-0`
+1. **Ładowanie modelu (pkt 40).** Pomiar: wczytanie ok. 0,7 s (atob 25 ms, parse 165 ms, przebudujButy 105 ms,
+   przygotujKoszulke 409 ms, synchronicznie). Warianty:
+   - (a) zapiec przygotujKoszulke/przebudujButy w generatorze;
+   - (b) kroki z przerwą na klatkę;
+   - (c) osobny lekki GLB z LOD1/2.
+2. **Strój bramkarza w hali i na plaży (3D).** Rękawice i lajkry na plaży, spodnie w futsalu: decyzja przy profilach
+   dyscyplin (sesja 3).
+3. **Drobne:**
+   - jaśniejsze, oświetlone końce kart przy czole (zaczes, z bliska);
+   - zęby jako jednolity pas (bez podziału na zęby).
+
+## Archiwum
+
+- `docs/wip/g516-zeby.patch` — pierwotna łatka WIP zębów. Jest już nałożona w 03b1f2b88; plik zostaje tylko jako zapis.
