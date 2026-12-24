@@ -229,6 +229,8 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 
 ### Kolejka 2.1.23 (stan 24.12 17:25 PL)
 - Stan 18:05: claude/latka-next @ 4a2bf5fa = 2.1.22 + S5 1e64c0822 + S7 15e6cd900 + S4 a05e32172 + S2 9cb3b6c5f; pełne testy w toku. Reszta commitów z listy jeszcze nie weszła.
+- Stan 19:05: claude/latka-next @ 2cd60c7c = 2.1.22 + S2 6d7cd9dea + S3 1cf7fad28 + S4 81cfa9172 + S5 5c34f0418 + S6 cf661927e + S7 15e6cd900. Poprzedni zestaw (6328537c): 2930 ✓ / 0 ✗, latka19, latka167, asystent KOD 0; pełne testy 2cd60c7c w toku. Czekają: S5 (sztab w długiej karierze 7b9e29354, „Sam strój”), S7 eb0d9e47c (stadiony i herby z test-7, spiker 11×11; 2 konflikty, mozaika Gdyni z daleka).
+- Astra (test-7): przejęte pewny zapis i wznowienie meczu, nazwy nowych klubów, osłona i cień piłki, dach i trybuny; bez limitu 60 kl./s, źdźbeł murawy i syntetycznej muzyki. Gałąź astra-praca bez zmian od 996cf531.
 - S2: 020a87a6d, 9cb3b6c5f, 894981817, 48ca8be40, 6fc84f4c1, ad2c9cae4; w toku start kariery nie wolniejszy niż w wydanej wersji, reguła 48 h, czerwona kartka w dzienniku meczów.
 - S3: ff5234637 (lokalnie). S4: a05e32172, 33e2d18b7, 0a030dce8, 232294eeb. S5: 2133611d5 (zielone) i 1e64c0822. S6: 5d9fc2469 (pełny parytet w toku). S7: 0c5212f0a.
 - Astra (ChatGPT), gałąź astra-praca @ 996cf531, baza 188738b4: NIE scalać gałęzi wprost, tylko plik po pliku trójstronnie (git merge-file). Mecz → S4, stadiony i muzyka → S7, reszta → S2. przemowy.ts zostaje nasze.
