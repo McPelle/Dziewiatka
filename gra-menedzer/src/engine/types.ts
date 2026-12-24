@@ -637,6 +637,8 @@ export interface StanGry {
   goscieJun?: { klubId: string; kat: KatJun; ids: string[] };
   meczLiveJun?: { kat: KatJun; sezon: number; kolejka: number; dom: string; gosc: string; gd: number; gg: number; xi: string[]; strzelcy: string[]; asysty: string[]; oceny: Record<string, number>; /** łatka 1.13: mecz pucharu juniorów (nazwa) */ puchar?: string; /** zwycięzca serii rzutów karnych (puchar) */ karne?: "dom" | "gosc" };
   meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
+  przelozeniaWersja?: number; // 2.1.22: zaległe mecze w terminie zastępczym (zalegleMecze.ts) — 1 od nowej gry / nowego sezonu
+  zalegle?: import("./zalegleMecze").ZaleglyMecz[]; // 2.1.22: zaległe mecze ligowe (bez wyniku w kolejce do terminu zastępczego)
   wersjaKalendarza?: number; // 2 — tydzień kolejki od poniedziałku, stałe dni od 2027/28, przełożenia z powodu pucharów (kalendarz.ts: migrujKalendarz)
   uefa?: import("./generatorPucharowEuropejskich/typy").SezonUefa; // bieżący sezon LM/LE/LK (generatorPucharowEuropejskich)
   uefaHist?: import("./generatorPucharowEuropejskich/typy").HistoriaUefa; // współczynniki, zwycięzcy, polskie kluby w Europie
