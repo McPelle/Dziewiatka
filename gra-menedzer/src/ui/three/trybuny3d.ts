@@ -167,6 +167,9 @@ export function paletaMiejsc(paleta: string[], gorne: string[] | undefined, wzor
     if (wzor === "pasy") return p[Math.floor(nr / 6) % p.length];
     // mozaika: jak w prawdziwych obiektach — każde krzesełko osobno (losowo z palety, proporcje kolorów z palety); bez numeru
     // krzesełka (stopnie, podgląd) — bloki 1 sektor × 3 rzędy jak dotąd. Bloki dawały na ekranie prostokątne łaty (kanciastość).
+    // drobna mozaika (profil obiektu, np. Gdynia — Astra test-7): jednobarwne plamki 6 krzesełek × 3 rzędy (bez numeru krzesełka — sektor × 6 rzędów) — z bliska mozaika,
+    // z daleka czyste plamy kolorów palety (pojedyncze krzesełka zlewały się od połowy trybuny w brudny brąz i fiolet — uwaga 24.12)
+    if (drobna) return p[Math.floor(hash((i != null ? Math.floor(i / 6) : 0) * 31 + k * 7919 + poziom * 1000, Math.floor(nr / (i != null ? 3 : 6))) * p.length)];
     if (i != null) return p[Math.floor(hash(i * 31 + k * 7919 + poziom * 1000, nr) * p.length)];
     return p[Math.floor(hash(k + poziom * 1000, Math.floor(nr / 3)) * p.length)];
   };
