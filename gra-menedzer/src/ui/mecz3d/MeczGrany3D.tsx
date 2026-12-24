@@ -57,6 +57,7 @@ import { ladujModele, statRigow, ustawLod, ustawOszczednosc } from "../three/pil
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
+import { oslonaPilki } from "../three/mechanika/kontaktPrzyPilce"; // Astra test-7: osłona piłki przy prowadzeniu (wspólna ze starą sceną)
 import { materialPilki } from "../three/pilkaTekstura";
 import { pilkaDlaMeczu } from "../../engine/pilki";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -422,6 +423,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
       let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
+      const oslP: [number, number] = [0, 0]; // Astra test-7: przesunięcie piłki w obrazie (osłona przy prowadzeniu), układ rdzenia
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
       // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
       // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
@@ -543,6 +545,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           animuj(p, vs, dt);
         }
         const bp = od.pilka.p; if (kl) pilka.position.set(kl.pilka[0], kl.pilka[1] + R_PILKI * 0.6, kl.pilka[2]); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
+        // Astra test-7 → MeczGrany3D: osłona piłki przy prowadzeniu (kontaktPrzyPilce.oslonaPilki — ten sam moduł co stara scena). Rdzeń trzyma
+        // piłkę stale 0,6 m przed zawodnikiem; w obrazie najbliższy rywal (< 2,3 m, nie w wślizgu/upadku) skraca wypuszczenie i odsuwa piłkę
+        // na bok od siebie. Tylko przesunięcie w obrazie (wygładzone) — rdzeń, zdarzenia, wynik i losowania bez zmian.
+        { let ox = 0, oz = 0; const cp = !kl && od.przy ? od.ciala.get(od.przy) : undefined;
+          if (cp && !cp.bramkarz && bp[1] < 0.3) { const sp = Math.hypot(cp.v[0], cp.v[1]);
+            if (sp > 0.2) { const kx = cp.v[0] / sp, kz = cp.v[1] / sp; let dd = 2.3 * 2.3, bokR = 0;
+              for (const r of od.ciala.values()) if (r.sd !== cp.sd && r.blok <= 0) { const dx = r.p[0] - cp.p[0], dz = r.p[1] - cp.p[1], d2 = dx * dx + dz * dz; if (d2 < dd) { dd = d2; bokR = dz * kx - dx * kz; } }
+              const at = s.zawodnicy[cp.id]?.atrybuty, skret = Math.max(0, 1 - (cp.h[0] * kx + cp.h[1] * kz));
+              const cel = oslonaPilki(sp, skret, Math.sqrt(dd), bokR, at?.dry, at?.fiz), dp = cel.przod - (0.45 + 0.06 * sp); // tylko różnica względem swobodnego wypuszczenia
+              ox = cp.h[0] * dp - kz * cel.bok; oz = cp.h[1] * dp + kx * cel.bok; } }
+          const ko = 1 - Math.exp(-dt * 10); oslP[0] += (ox - oslP[0]) * ko; oslP[1] += (oz - oslP[1]) * ko;
+          if (!kl) { pilka.position.x += oslP[0] * f; pilka.position.z += oslP[1] * f; } }
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
