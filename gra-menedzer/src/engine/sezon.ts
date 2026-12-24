@@ -3610,15 +3610,24 @@ export function rynekAI(s: StanGry, skala = 1) {
 /** Wypożyczenie AI→AI „na ogranie”: zawodnik zostaje własnością klubu macierzystego, wraca po sezonie. */
 /** Sesja 6 (2.1.20): limit przyjęć z wypożyczenia w sezonie dla klubów AI III ligi (MODEL). */
 export const LIMIT_WYP_AI_3LIGA = 4;
+/** Licznik przyjęć z wypożyczenia w bieżącym sezonie na klub — budowany raz na dzień gry (przegląd kodu: zamiast filtrowania
+ *  wszystkich zawodników przy każdej próbie), aktualizowany przy każdym wypożyczeniu AI. */
+const LICZNIK_WYP = new WeakMap<StanGry, { klucz: string; m: Map<string, number> }>();
+function wypozyczeniDoKlubu(s: StanGry): Map<string, number> {
+  const klucz = `${s.sezon}|${s.licznikDni ?? 0}|${s.kolejka}|${s.dzien ?? 0}`; let c = LICZNIK_WYP.get(s);
+  if (!c || c.klucz !== klucz) { const m = new Map<string, number>(); for (const x of Object.values(s.zawodnicy)) if (x.klubId && x.macierzysty && x.wypozyczenieDo === s.sezon) m.set(x.klubId, (m.get(x.klubId) ?? 0) + 1); c = { klucz, m }; LICZNIK_WYP.set(s, c); }
+  return c.m;
+}
 function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
   if (!wolnoWypozyczycAI(s, z, seller, buyer) || !wolnoRejestrowac(s, buyer.id, z)) return; // 2.1.19: zakaz rejestracji (nadzorFinansowy) // rynekTransferowy: limity wypożyczeń FIFA/PZPN także dla klubów AI
   // sesja 6 (2.1.20): klub AI III ligi przyjmuje w sezonie najwyżej LIMIT_WYP_AI_3LIGA zawodników z wypożyczenia — bez limitu
   // w 10-sezonowej grze rosło to do 8–11 na klub (rynekDziesiec). MODEL (przepis PZPN dopuszcza 8 krajowych — rynekTransferowy).
-  if (buyer.id !== s.mojKlub && buyer.poziom === 4 && Object.values(s.zawodnicy).filter((x) => x.klubId === buyer.id && x.macierzysty && x.wypozyczenieDo === s.sezon).length >= LIMIT_WYP_AI_3LIGA) return;
+  if (buyer.id !== s.mojKlub && buyer.poziom === 4 && (wypozyczeniDoKlubu(s).get(buyer.id) ?? 0) >= LIMIT_WYP_AI_3LIGA) return;
   seller.zawodnicy = seller.zawodnicy.filter((x) => x !== z.id);
   z.klubId = buyer.id; buyer.zawodnicy.push(z.id);
   z.macierzysty = seller.id; z.wypozyczenieDo = s.sezon;
   z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, buyer.poziom)); // resztę dopłaca klub macierzysty
+  { const lw = wypozyczeniDoKlubu(s); lw.set(buyer.id, (lw.get(buyer.id) ?? 0) + 1); }
   zapiszTransfer(s, z, seller.nazwa, buyer.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, buyer, z);
   wypozyczenieRynkuAI(s, z, seller, buyer); // generatorRynku: część wypożyczeń z opcją / obowiązkiem wykupu

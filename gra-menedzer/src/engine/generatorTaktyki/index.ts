@@ -11,7 +11,7 @@
 //   bledySkladu(s, klubId, xi, lawka)                               — kontrola przepisów (tester)
 import { zastosujAutoZespolu } from "../taktykaZespolu/auto"; // sesja 6: #76
 import { autoSklad, FORMACJE, FORMACJE_SLOTY, silaSkladu } from "../mecz";
-import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, zgranieTaktyczne } from "../taktyka";
+import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, WAGA_KSZTALTU, zgranieTaktyczne } from "../taktyka";
 import { hierarchiaKapitanow, opaskaNaBoisku, utrwalKapitanow } from "../kapitanowie";
 import { hakMurawyMeczu } from "../murawa/hak";
 import { bierOsoby, imieINazwisko, narzKlubu, zZe } from "../odmiana";
@@ -111,7 +111,7 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
     let wynik = rm ? mdl : sila.atak * wA + sila.obrona * wO + zg / 100 * 2;
     const sk = rm ? 0.15 : 1;
     const czesci: string[] = [];
-    if (rywal) { const st = starcieKsztaltow(f, rywal.formacja); if (!rm) wynik += (st.atak - 1) * 60 * wA - (st.przeciek - 1) * 60 * wO; if (st.atak > 1.01) czesci.push("dobrze wypada na tle ustawienia rywala"); }
+    if (rywal) { const st = starcieKsztaltow(f, rywal.formacja); if (!rm) wynik += (st.atak - 1) * 60 * wA - (st.przeciek - 1) * 60 * wO; if (st.atak > 1 + 0.01 * WAGA_KSZTALTU) czesci.push("dobrze wypada na tle ustawienia rywala"); /* sesja 6: próg skalowany z wagą kształtu — ta sama treść odprawy przy ×1 i ×2 */ }
     const op = opisFormacji(f);
     const obronny = nast === "obronne" || nast === "autobus";
     if (obronny && op.styl.includes("obrona")) { wynik += 0.6 * sk; czesci.push("zwarta w obronie"); }
