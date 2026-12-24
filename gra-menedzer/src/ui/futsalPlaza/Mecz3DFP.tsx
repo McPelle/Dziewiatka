@@ -1,0 +1,59 @@
+// 2.1.20 (sesja 3) — mecz hali i plaży w nowej scenie meczu 3D (MeczGrany3D sesji 4: ten sam rdzeń, kamera, światło i fizyka co 11 × 11).
+// Montaż w PRAWDZIWYM obiekcie drużyny gospodarzy (obiektDruzyny → stadionFP: hala z trybunami, oświetleniem, bandami LED i tablicą,
+// arena plażowa z piaskiem i trybunami), z profilem dyscypliny (profilDyscypliny3d: wymiary z Przepisu 1, piłka z Przepisu 2, podłoże,
+// kamery, stroje wg Przepisu 4 — modelPostaci) i minutami z silnika hali (minutaFP: gole w minutach relacji, faule akumulowane, czerwona
+// kartka) — wynik sceny = wynik ligi (jeden organizm). Mostem jest mecz3d/mostFP (sesja 4): ZrodloFP + HalaSceny.
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
+import { MeczGrany3D } from "../leniwe/trojwymiar";
+import type { StanGry } from "../../engine/types";
+import { scenaMeczuFP } from "./scenaMeczuFP";
+export { scenaMeczuFP };
+import type { Obiekt } from "./obiekt3dBudowa";
+import type { StadionFP } from "./stadionFP";
+import { startDzwiekuFP, wypowiedziMinutyFP } from "./dzwiekFP";
+import { dzwiekMeczu } from "../dzwiek/dzwiekMeczu";
+import { glosWlaczony, mow, zamilknij } from "../three/glos";
+import { wycisz as wyciszMuzyke } from "../muzyka";
+import { HERBY_FUTSAL } from "../../data/herbyFutsal";
+/** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
+const herbUri = (n: string): string | null => { const a = HERBY_FUTSAL[n.trim()] as unknown; return typeof a === "string" ? a : (a as { uri?: string; default?: string } | undefined)?.uri ?? (a as { default?: string } | undefined)?.default ?? null; };
+
+/** Przycisk „Obejrzyj mecz w 3D” i scena na pełnym ekranie (zamknięcie po meczu albo przyciskiem). */
+export function Mecz3DFP({ s, mecz }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] } | null }) {
+  const [gra, setGra] = useState(false);
+  if (!mecz) return null;
+  if (!gra) return (
+    <Pressable onPress={() => setGra(true)} style={{ backgroundColor: "#1e3a8a", padding: 10, borderRadius: 8, marginVertical: 6 }}>
+      <Text style={{ color: "#fff", fontWeight: "800", textAlign: "center" }}>🎬 Obejrzyj mecz w 3D — {mecz.nazwy[0]} {mecz.m.ga}:{mecz.m.gb} {mecz.nazwy[1]}</Text>
+    </Pressable>);
+  return <ScenaFP s={s} mecz={mecz} zamknij={() => setGra(false)} />;
+}
+
+function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] }; zamknij: () => void }) {
+  const sc = useMemo(() => {
+    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, mecz.obiekt, mecz.nazwy);
+    const widzow = Math.round(mecz.obiekt.pojemnosc * 0.6); // MODEL: zapełnienie trybun w relacji 3D (frekwencja ligi hali nie jest liczona per mecz)
+    const mowy = wypowiedziMinutyFP(s, mecz.L, mecz.kol, mecz.m, mecz.nazwy);
+    // dźwięk: start po zbudowaniu obiektu (hala — pogłos z jej wymiarów); scena 3D nie nadpisuje działającego dźwięku (zgodnosc.startDzwieku)
+    const obiekt = (lekka: boolean) => { const st = (b.dyscyplina.obiekt as (l: boolean) => StadionFP)(lekka);
+      try { if (!dzwiekMeczu.aktywny) dzwiekMeczu.start(startDzwiekuFP(mecz.L, mecz.nazwy, widzow, mecz.obiekt.pojemnosc, st.akustyka)); } catch { /* bez dźwięku */ }
+      return st; };
+    // komentator i spiker w minucie, którą scena właśnie pobiera z silnika hali (ten sam tekst co relacja w panelu)
+    const minuta = (min: number) => { const w = b.hala.zrodlo.minuta(min);
+      if (glosWlaczony()) { const t = mowy(min); t.komentator.forEach((x, k) => setTimeout(() => mow(x, "komentator", { kto: "komentator-hali" }), 1200 + k * 2500));
+        t.spiker.forEach((x) => setTimeout(() => mow(x, "spiker", { kto: `spiker-${mecz.nazwy[0]}`, plec: "M", emocje: 0.9 }), 4000)); }
+      return w; };
+    const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) });
+    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina };
+  }, [s, mecz]);
+  useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
+  return (
+    <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: "#000" }}>
+      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} onKoniec={() => setTimeout(zamknij, 4000)} />
+      <Pressable onPress={zamknij} style={{ position: "absolute", top: 12, right: 12, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 }}>
+        <Text style={{ color: "#fff", fontWeight: "800" }}>✕ Zamknij</Text>
+      </Pressable>
+    </View>);
+}

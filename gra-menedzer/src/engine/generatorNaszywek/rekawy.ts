@@ -40,14 +40,23 @@ export function kontrast(a: string, b: string): number { const x = luminancja(a)
 export const napisNa = (tlo: string) => ["#ffffff", "#141414", "#000000"].reduce((a, b) => (kontrast(b, tlo) > kontrast(a, tlo) ? b : a));
 
 // ——— opaska kapitana ———
-export interface OpaskaWejscie { kolor: string; napis: string; obwodka?: string }
-export interface OpaskaNaRekaw { kolor: string; obwodka: string; napis: string; kolorNapisu: string; kontrast: number; zmieniona: boolean }
+export interface OpaskaWejscie { kolor: string; napis: string; obwodka?: string; /** 2.1.18: opaska klubowa (ze znakiem wodnym) — zostaje w barwach klubu */ znak?: unknown }
+export interface OpaskaNaRekaw { kolor: string; obwodka: string; napis: string; kolorNapisu: string; kontrast: number; zmieniona: boolean;
+  /** 2.1.18: cienka kontrastowa krawędź (obwódka) — opaska klubowa w barwach, gdy żadna barwa klubu nie odcina się od rękawu */ krawedz?: boolean; kontrastKrawedzi?: number }
 /** Generator opaski na rękaw: kolor z rozgrywek (liga/UEFA/reprezentacja/klub), ale ZAWSZE widoczny na danym rękawie
  *  (kontrast ≥ 3:1 do koloru rękawa — jeśli nie, obwódka/żółć kapitańska/czerń/biel, co daje najwyższy kontrast);
  *  napis „C” (albo KAPITAN/CAPTAIN) w kontrze do opaski. */
 export function opaskaNaRekaw(o: OpaskaWejscie, kolorRekawa: string): OpaskaNaRekaw {
   const kand = [o.kolor, o.obwodka, "#ffd200", "#111111", "#ffffff", "#c8102e", "#0b1e5b"].filter((k): k is string => !!k);
   let kolor = o.kolor, zm = false;
+  // 2.1.18: opaska klubowa zostaje KLUBOWA — najpierw druga barwa klubu; gdy żadna nie odcina się od rękawu, barwa klubu
+  // (najbardziej kontrastowa) z cienką białą/czarną krawędzią zamiast żółci kapitańskiej
+  if (o.znak && kontrast(kolor, kolorRekawa) < 3) {
+    const kl = [o.kolor, o.obwodka].filter((k): k is string => !!k), ok = kl.find((k) => kontrast(k, kolorRekawa) >= 3);
+    if (ok) kolor = ok, zm = ok !== o.kolor;
+    else { kolor = kl.reduce((a, b) => (kontrast(b, kolorRekawa) > kontrast(a, kolorRekawa) ? b : a)); const kr = kontrast("#ffffff", kolorRekawa) >= kontrast("#111111", kolorRekawa) ? "#ffffff" : "#111111"; // krawędź odcina opaskę od rękawu
+      return { kolor, obwodka: kr, napis: o.napis || "C", kolorNapisu: napisNa(kolor), kontrast: kontrast(kolor, kolorRekawa), zmieniona: kolor !== o.kolor, krawedz: true, kontrastKrawedzi: kontrast(kr, kolorRekawa) }; }
+  }
   if (kontrast(kolor, kolorRekawa) < 3) { kolor = kand.find((k) => kontrast(k, kolorRekawa) >= 3) ?? kand.reduce((a, b) => (kontrast(b, kolorRekawa) > kontrast(a, kolorRekawa) ? b : a)); zm = true; }
   // obwódka: z danych, jeśli odróżnia się od opaski; inaczej kontrastowa do opaski
   const obw = o.obwodka && kontrast(o.obwodka, kolor) >= 1.6 ? o.obwodka : napisNa(kolor);

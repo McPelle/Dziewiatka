@@ -58,3 +58,16 @@ zamiast uproszczonych własnych. Wszystko poniżej jest w `src/ui/three/`, buduj
   - `t` ma kształt `TablicaTV` sesji 3: `dysc`, skróty, wynik, `okres`, `czas`, `faule?`, `timeout?`.
   - Faule akumulowane to 5 kropek, od 6. faulu pasek „10 M”. Do tego znacznik „T” przy time-oucie i okres pod czasem; `prof` to pola `faule` i `timeout` z `profilOprawyFP` sesji 3 (Futsal FIFA 2025/26, 7.1, 7.3, 13.4–13.5; plaża FIFA 2024/25, 7.1).
   - Podgląd: `scripts/oprawa-tv/zrzuty7.mjs --poziom=ekstraklasa:hala,ekstraklasa:plaza`.
+
+## Ubiór stadionu meczu (`ubiorStadionuMeczu.ts`) — dla sesji 4 (MeczGrany3D)
+
+Jedna funkcja zamiast kodu rozsianego w starym Mecz3D: reklamy z umów i „czysty stadion” (UEFA SIR 2025 art. 8.01/8.04, PP od 1/4),
+rodzaj tablicy wg szczebla, oprawa rozgrywek (postument, owijki, flagi, kubiki, akredytacje), plansza LED rozgrywek, treść tablicy.
+
+```ts
+const ubP = przygotujUbiorStadionu(s, m);
+const stad = zbudujStadion(s, ubP.obiekt(kD), { ...opcje, tablica: ubP.tablica });
+const ubior = ubP.zaloz(scena, stad, { lekka, pogoda: o.pogoda }); ubior.plansza(12);
+// pętla: ubior.klatka(teraz / 1000, 0, dt, m);   zmiana połowy: ubior.plansza(7);   auto-jakość: ubior.ustawJakosc(j, lekka)
+```
+`klatka(…, golTab)` — opcjonalnie wynik pokazany przez scenę (gol na tablicy dopiero po animacji gola).

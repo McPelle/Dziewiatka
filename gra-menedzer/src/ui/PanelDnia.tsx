@@ -1,7 +1,7 @@
 import { PrzyciskPrzewijania } from "./Przewijanie";
 import { TekstZIkona } from "./Ikona";
 import { PrzejscieDnia, type DzienKarty } from "./PrzejscieDnia";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { dalejDzien, doMeczu, dzisiaj, fmtData, planTygodnia } from "../engine/dzien";
 import type { StanGry } from "../engine/types";
@@ -17,7 +17,7 @@ import { TreningNaZywo } from "./TreningNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
 import { PrzyciskSuperpucharu } from "./PrzyciskSuperpucharu";
 import { PrzyciskSuperpucharuUefa } from "./PrzyciskSuperpucharuUefa";
-import { dzwiekUI } from "./muzyka";
+import { dzwiekUI, ustawNastroj } from "./muzyka";
 import { hotseatCzekaNaTure } from "../engine/hotseat/stan";
 import { TuraHotseat } from "./TuraHotseat";
 import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
@@ -28,6 +28,10 @@ import type { MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
  *  zawodnika: „Dalej” liczy dzień kariery zawodnika, mecz na żywo ogląda się jego oczami, karta dnia planuje jego zajęcia. */
 export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; odswiez: () => void; pokazMecz: () => void; zawodnik?: PerspektywaZawodnika }) {
   const [rozwin, setRozwin] = useState(true);
+  // pkt 49: nastrój kariery dla muzyki — punkty na mecz z ostatnich 5 meczów sezonu (0–3 → −1…1)
+  const nMeczow = s.archiwumMeczow?.length ?? 0;
+  useEffect(() => { const ost = (s.archiwumMeczow ?? []).filter((m) => m.sezon === s.sezon).slice(-5); if (!ost.length) { ustawNastroj(0); return; }
+    ustawNastroj((ost.reduce((a, m) => a + (m.my > m.oni ? 3 : m.my === m.oni ? 1 : 0), 0) / ost.length - 1.5) / 1.5); }, [nMeczow, s.sezon]);
   const [naZywo, setNaZywo] = useState<[string, string] | null>(null);
   const [pucharLive, setPucharLive] = useState<ReturnType<typeof meczPucharuGracza>>(null);
   const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);

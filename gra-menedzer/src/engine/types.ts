@@ -311,7 +311,7 @@ export interface Wynik {
   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
   karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)
   staty?: { pos: [number, number]; strz: [number, number]; celne: [number, number]; rozne: [number, number]; xg?: [number, number]; faule?: [number, number]; spalone?: [number, number]; slupki?: [number, number]; obronione?: [number, number] }; // statystyki meczu (posiadanie %, strzały, celne, rożne, xG, faule, spalone, słupki, obrony)
-  sedzia?: { glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
+  sedzia?: { /** 2.1.19: delegat meczowy (PZPN: 1.–3. Liga i Ekstraklasa; ZPN: mecz podwyższonego ryzyka) — przepisyPzpn/delegat */ delegat?: { nazwisko: string; organ: "PZPN" | "ZPN"; profil: string }; glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string; /** P22: chorągiewki u klubowych asystentów gospodarzy i gości (klasy A–C) */ klubowi?: true }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
   /** P47 (2.1.22): składy meczu gracza obu drużyn do protokołu (XI z protokołu meczu; ławka — w meczu na żywo cała, w symulacji z rezerwowych, którzy weszli) */
@@ -328,6 +328,8 @@ export interface Zdarzenie {
   zawodnikId: string;
   za?: string; // przy zmianie: zawodnik schodzący z boiska
   opis: string;
+  /** 2.1.19: połowa (1–4) i minuta doliczona — „45+1” ≠ „46” (engine/czasZdarzen; brak — stary zapis, połowa z minuty) */
+  pol?: 1 | 2 | 3 | 4; dol?: number;
   /** Gol meczu tła: krótki kod akcji (engine/generatorAkcji/tla.ts) — pełny opis składany leniwie. */
   akcja?: string;
 }
@@ -364,6 +366,10 @@ export interface Taktyka {
   kanal?: "skrzydla" | "mieszany" | "srodek"; // którędy atakujemy
   kontry?: boolean; // nastawienie na kontrataki (oddajemy piłkę, wychodzimy szybko)
   przejscie?: "kontra" | "mieszane" | "utrzymanie"; // zachowanie po odbiorze
+  // P29: fazy gry — kształt z piłką i bez piłki (na bazie formacji) i przejście po stracie (engine/taktyka.ts: efektTaktyki)
+  ksztaltZPilka?: "formacja" | "boczni_wysoko" | "trojka_z_tylu"; // z piłką: jak formacja / boczni obrońcy wysoko (2-3-5) / boczny do środka, trójka z tyłu (3-2-5)
+  ksztaltBezPilki?: "formacja" | "kompaktowy" | "piatka" | "wysoki"; // bez piłki: jak formacja / blok 4-5-1 / obrona piątką / napastnicy zostają z przodu
+  poStracie?: "kontrpressing" | "mieszane" | "powrot"; // przejście po stracie: natychmiastowy odbiór / zależnie od sytuacji / szybki powrót za linię piłki
   graNaCzas?: boolean; // gra na czas przy prowadzeniu (końcówka)
   pulapka?: boolean; // pułapka ofsajdowa
   wznowienie?: "krotko" | "mieszane" | "dlugo" | "szybko"; // zachowanie bramkarza przy wznowieniu

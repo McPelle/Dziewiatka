@@ -5,6 +5,7 @@ import { dnaOsoby, haszDna, losDna, plecZImienia, profilWygladu } from "../dna";
 import { polski as polskiZawodnika } from "../jezyki";
 import { zpnGracza } from "../zpn";
 import { bezImiennika } from "../osobyGenerowane/bariera";
+import { IMIONA, NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../../data/nazwy";
 import type { Pracownik, StanGry, Zawodnik } from "../types";
 import { osobaSwiata } from "../ludzieSwiata/odczyt"; // łatka 1.6.7: trwały prezes klubu
 import type { Gwara, Osobowosc, Rejestr, RolaRozmowcy, Rozmowca } from "./typy";
@@ -143,6 +144,18 @@ export function osobaZKlucza(klucz: string, kobietaSzansa = 0.2): { imie: string
   const { imie, nazwisko } = bezImiennika(imie0, nazw0, () => IM[Math.floor(r2() * IM.length)],
     () => { const n = NAZW_M[Math.floor(r2() * NAZW_M.length)]; return k ? NAZW_K(n) : n; });
   return { imie, nazwisko, plec: k ? "K" : "M", wiek, dna };
+}
+// Sesja 7: szeroka pula imion i nazwisk dla osób, które muszą być unikalne w całym świecie (ludzie świata: tysiące osób
+// przy wszystkich klubach). Wąska pula osobaZKlucza (~1800 par) zostaje bez zmian — z niej żyją klucze rozmów w starych zapisach.
+// Imiona żeńskie: popularne imiona w Polsce (rejestr PESEL, dane.gov.pl — wykaz imion), nazwiska z list gry (także regionalne).
+const IMIONA_K_SZER = [...IMIONA_K, "Małgorzata", "Barbara", "Krystyna", "Elżbieta", "Teresa", "Danuta", "Zofia", "Grażyna", "Iwona", "Renata", "Urszula", "Halina", "Jolanta", "Bożena", "Alicja", "Izabela", "Sylwia", "Patrycja", "Kinga", "Emilia", "Julia", "Zuzanna", "Dominika", "Wiktoria", "Martyna", "Ewelina", "Edyta", "Marzena", "Hanna", "Maria", "Lidia", "Wanda"];
+const IMIONA_M_SZER = [...new Set([...IMIONA_M, ...IMIONA])];
+export const NAZW_SZER = [...new Set([...NAZW_M, ...NAZWISKA, ...NAZWISKA_SLASKIE, ...NAZWISKA_GORALSKIE, ...NAZWISKA_KASZUBSKIE, ...NAZWISKA_PODLASKIE, ...NAZWISKA_MAZURSKIE])];
+/** Imię i nazwisko z szerokiej puli (deterministycznie z klucza, płeć zadana; bez imienników prawdziwych osób). */
+export function imieZSzerokiejPuli(klucz: string, plec: "M" | "K"): { imie: string; nazwisko: string } {
+  const r = losDna(haszDna(`${klucz}#szer`)), k = plec === "K", IM = k ? IMIONA_K_SZER : IMIONA_M_SZER;
+  const n = () => { const x = NAZW_SZER[Math.floor(r() * NAZW_SZER.length)]; return k ? NAZW_K(x) : x; };
+  return bezImiennika(IM[Math.floor(r() * IM.length)], n(), () => IM[Math.floor(r() * IM.length)], n);
 }
 export function rozmowcaWirtualny(s: StanGry, rola: RolaRozmowcy, klucz: string, opis?: string, kobietaSzansa = 0.2): Rozmowca {
   const o = osobaZKlucza(`${rola}:${klucz}`, kobietaSzansa);

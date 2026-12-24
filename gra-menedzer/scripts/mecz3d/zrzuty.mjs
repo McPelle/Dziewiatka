@@ -1,0 +1,283 @@
+#!/usr/bin/env node
+// Zrzuty etapów nowego meczu 3D (sesja 4): harness.tsx (esbuild) + Chromium (Playwright, SwiftShader).
+//   node scripts/mecz3d/zrzuty.mjs [--etap B] [--wyj scripts/regresja/zrzuty_sesja4]
+// Każdy zrzut: 1600×1600 JPG (okno 800×800 przy DPR 2), plus sekwencja klatek jako jeden arkusz JPG (< 1 MB).
+import fs from "node:fs"; import path from "node:path"; import http from "node:http";
+import * as esbuild from "esbuild";
+import { playwright, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
+const TU = path.dirname(new URL(import.meta.url).pathname), GRA = path.resolve(TU, "../..");
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const ETAP = arg("--etap", "B"), WYJ = path.resolve(GRA, arg("--wyj", "scripts/regresja/zrzuty_sesja4"));
+fs.mkdirSync(WYJ, { recursive: true });
+const H = path.join(process.env.TMPDIR || "/tmp", "mecz3d-harness"); fs.mkdirSync(H, { recursive: true });
+const stub = { name: "stub", setup(b) {
+  b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));
+  b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
+  b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" }));
+} };
+await esbuild.build({ entryPoints: [path.join(TU, "harness.tsx")], bundle: true, outfile: H + "/harness.js", format: "iife", plugins: [stub], nodePaths: [GRA + "/node_modules"],
+  loader: { ".png": "file", ".webp": "file", ".jpg": "file", ".ttf": "file", ".glb": "file", ".mp3": "file", ".ogg": "file" }, assetNames: "a/[name]-[hash]",
+  define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: !process.env.PROFIL, jsx: "automatic", charset: "utf8", logLevel: "error",
+  resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
+fs.writeFileSync(H + "/index.html", '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0;background:#0b1622;overflow:hidden"><div id="root" style="position:absolute;inset:0"></div><script src="harness.js"></script></body></html>');
+if (fs.existsSync(GRA + "/public3d")) fs.cpSync(GRA + "/public3d", H + "/3d", { recursive: true });
+const typy = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".ttf": "font/ttf" };
+const srv = http.createServer((q, r) => { const p = path.join(H, decodeURIComponent(q.url.split("?")[0].split("#")[0])); const f = fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(H, "index.html"); r.writeHead(200, { "content-type": typy[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const URL0 = `http://127.0.0.1:${srv.address().port}/index.html`;
+const pw = playwright();
+const b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
+const bledy = [];
+async function strona(hash, ua, vp = { width: 956, height: 440 }) {
+  const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, userAgent: ua, hasTouch: true });
+  const p = await c.newPage(); p.on("pageerror", (e) => { bledy.push(String(e).slice(0, 200)); if (process.env.GLOSNO) console.log("  [stos]", (e.stack ?? "").slice(0, 900)); }); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
+  await p.addInitScript((fps) => { localStorage.setItem("dz_fps", fps ? "1" : "0"); localStorage.setItem("dz_renderer", "webgl"); }, hash.includes("fps=1"));
+  p.on("console", (m) => { if (process.env.GLOSNO) console.log("  [konsola]", m.type(), m.text().slice(0, 300)); });
+  await p.goto(URL0 + "#" + hash);
+  try { await p.waitForFunction(() => !!window.__rdzen, null, { timeout: Number(process.env.START_MS || 150000) }); }
+  catch (e) { await p.screenshot({ path: path.join(H, "blad.png") }); console.log("BŁĘDY:", bledy); throw e; }
+  return { p, c };
+}
+/** D10: żaden element HUD poza kadrem (prostokąty testID w oknie przeglądarki). */
+async function wKadrze(p, opis) {
+  const w = await p.evaluate(() => { const ids = ["tabelka-wyniku", "minimapa", "galka", "przyciski-atak", "przyciski-obrona", "znacznik"]; const out = [];
+    for (const id of ids) for (const el of document.querySelectorAll(`[data-testid="${id}"]`)) { const r = el.getBoundingClientRect(); if (!r.width) continue; out.push({ id, ok: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, r: [r.left, r.top, r.right, r.bottom].map(Math.round) }); }
+    return out; });
+  const zle = w.filter((x) => !x.ok && x.id !== "znacznik");
+  console.log(`  kontrola kadru (${opis}): ${zle.length ? "BŁĄD " + JSON.stringify(zle) : "OK — " + w.length + " elementów w kadrze"}`);
+  if (zle.length) bledy.push(`element poza kadrem (${opis})`);
+}
+const zapisz = async (p, nazwa) => { const f = path.join(WYJ, `${ETAP}_${nazwa}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 72 }); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); };
+/** czeka aż warunek na rdzeniu (string JS z `r` = __rdzen) będzie prawdziwy */
+const czekaj = (p, war, ms = 240000) => p.waitForFunction(new Function("return (function(r){ return " + war + "; })(window.__rdzen)"), null, { timeout: ms, polling: 100 }).catch(() => console.log("  (nie doczekano:", war, ")"));
+const ua17 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+const UA17 = ua17;
+// --wydajnosc: profile urządzeń (iPhone 17 Pro Max, najsłabszy iPhone SE/XR, najsłabszy Android Mali-G52): szczebel, trójkąty,
+// wywołania, pamięć GPU (geometrie/tekstury), sterta JS, czas logiki i wysyłania poleceń na CPU. Czas GPU na SwiftShaderze
+// nie odpowiada telefonom — w raporcie tylko CPU i obciążenie sceny; klatki/s mierzy się na urządzeniu (licznik ?fps=1).
+if (process.argv.includes("--wydajnosc")) {
+  // jak bramka scen (studio-meczu/sceny.mjs): dławienie CPU przez CDP ×4 na słabych profilach (telefon ≈ 4× wolniejszy rdzeń),
+  // rozdzielczość i szczebel z profilu urządzenia; czasy klatek rAF (mediana, p95), długie zadania (PerformanceObserver „longtask”),
+  // fazy startu sceny (__startSceny: montaż → pierwsza klatka), CPU klatki (logika, wysłanie poleceń, szkielety), wywołania rysowania.
+  // Uwaga: GPU to SwiftShader (rasteryzacja na CPU) — rAF jest tu górną granicą kosztu; budżet CPU wątku głównego jest miarodajny.
+  const UA_SE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+  const wyniki = [];
+  for (const [nazwa, ua, vp, dpr, profil, dl] of [["iPhone 17 Pro Max", UA17, { width: 956, height: 440 }, 3, "iphone17promax", 1], ["iPhone SE 2 (A13, 3 GB)", UA_SE, { width: 667, height: 375 }, 2, "iphoneSlaby", 4], ["iPhone XR (A12, 3 GB)", UA_SE, { width: 896, height: 414 }, 2, "iphoneSlaby", 4], ["Android Mali-G52, 4 GB", UA_AND, { width: 800, height: 360 }, 2, "slaby", 4]].filter(([n]) => !process.env.TYLKO || n.includes(process.env.TYLKO))) {
+    const c = await b.newContext({ viewport: vp, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }); const p = await c.newPage();
+    await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push(Math.round(e.duration)); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
+    const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: dl });
+    await p.goto(URL0 + "#tempo=1&staly=1&profil=" + profil + (process.env.HASH ?? "")); await p.waitForFunction(() => !!window.__startSceny?.pierwszaKlatka, null, { timeout: 600000 });
+    const start = await p.evaluate(() => ({ ...window.__startSceny })), dlugieStart = await p.evaluate(() => window.__dlugie.splice(0));
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(12000);
+    if (process.env.PROFIL) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); await p.waitForTimeout(6000); const { profile: pr } = await cdp.send("Profiler.stop");
+      const self = new Map(), byId = new Map(pr.nodes.map((n) => [n.id, n])); pr.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}:${n.callFrame.columnNumber}`; self.set(k, (self.get(k) || 0) + (pr.timeDeltas[i] || 0) / 1000); });
+      console.log(nazwa, "PROFIL 6 s (ms własne):", [...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${v.toFixed(0)} ${k}`).join(" | ")); }
+    const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < 90) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
+    kl.sort((a, b) => a - b); const med = kl[kl.length >> 1], p95 = kl[Math.floor(kl.length * 0.95)];
+    const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, bufor: `${window.__rdzen.kamera ? document.querySelector("canvas")?.width + "×" + document.querySelector("canvas")?.height : ""}`, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
+    const dlugieGra = await p.evaluate(() => window.__dlugie.splice(0));
+    // ROZKLAD=1: koszt CPU klatki wg składników (różnica po wyłączeniu): murawa (i prosta zastępcza), postacie, trybuny z kibicami, cienie
+    if (process.env.ROZKLAD) { const miar = async () => { await p.waitForTimeout(9000); return p.evaluate(() => { const m = window.__rdzen.narz.pomiar; return { cpu: +(m.msLogiki + m.msRysowania).toFixed(2), log: +m.msLogiki.toFixed(2), rys: +m.msRysowania.toFixed(2), szk: +m.msSzkieletow.toFixed(2), wyw: m.wywolania, tr: m.trojkaty }; }); };
+      const tab = [{ wariant: "całość", ...(await miar()) }];
+      for (const [n, wl] of [["murawaProsta", true], ["murawa", false], ["postacie", false], ["trybuny", false], ["cienie", false]]) {
+        await p.evaluate(([n2, w2]) => window.__rdzen.narz.skladnik(n2, w2), [n, wl]); tab.push({ wariant: `${n} ${wl ? "wł." : "wył."}`, ...(await miar()) });
+        await p.evaluate(([n2, w2]) => window.__rdzen.narz.skladnik(n2, !w2), [n, wl]);
+      }
+      console.log(nazwa, "ROZKŁAD:"); console.table(tab); }
+    if (process.env.ROZBICIE) { const r = await p.evaluate(() => window.__rdzen.narz.rozbicie()); console.log(nazwa); console.table(r.slice(0, 14)); }
+    const cpu = w.msLogiki + w.msRysowania;
+    wyniki.push({ urzadzenie: nazwa, dlawienie: dl, szczebel: w.szczebel, bufor: w.bufor, wywolania: w.wywolania, trojkaty: w.trojkaty, msCPU: +cpu.toFixed(2), msSzkieletow: +w.msSzkieletow.toFixed(2), klCPU: Math.round(1000 / Math.max(cpu, 1e-3)), rafMed: +med.toFixed(1), rafP95: +p95.toFixed(1),
+      startMs: start.pierwszaKlatka, fazy: start, dlugieStartMaks: Math.max(0, ...dlugieStart), dlugieStartN: dlugieStart.length, dlugieGraMaks: Math.max(0, ...dlugieGra), stertaMB: w.stertaMB });
+    await c.close();
+  }
+  console.table(wyniki.map(({ fazy, ...x }) => x)); for (const x of wyniki) console.log(x.urzadzenie, "fazy:", JSON.stringify(x.fazy));
+  fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
+  await b.close(); srv.close(); process.exit(0);
+}
+// --powtorka: mecz do pierwszego gola (przyspieszony), potem klatki powtórki (zza bramki i z boku) — arkusz
+if (process.argv.includes("--powtorka")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0.3; });
+  // zbliżenie po golu (reżyser: rez.wymus("zblizenie")) — osobny zrzut do porównania z Gra B (zbliżenia N2/N4)
+  await p.waitForFunction(() => window.__rdzen.rezyser.teraz?.rodzaj === "zblizenie", null, { timeout: 1500000, polling: 100 });
+  await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(1200); await zapisz(p, "zblizenie_po_golu"); console.log("  cieszynka:", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.cieszynka))); await p.evaluate(() => { window.__klatka = 0.3; });
+  await p.waitForFunction(() => !!window.__rdzen.narz.powtorka, null, { timeout: 1500000, polling: 200 });
+  await p.evaluate(() => { window.__klatka = 1 / 30; });
+  const kl = [];
+  for (let i = 0; i < 6; i++) { await p.waitForTimeout(i ? 2500 : 300); const uj = await p.evaluate(() => window.__rdzen.narz.powtorka); if (!uj) break; kl.push([(await p.screenshot({ type: "jpeg", quality: 70 })).toString("base64"), `powtórka · ${uj}`]); }
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1600, height: 400 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">${kl.map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:13px sans-serif;background:#0009;padding:1px 5px">${o}</span></div>`).join("")}</body>`);
+  { const f = path.join(WYJ, `${ETAP}_powtorka_gola.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 72, fullPage: true }); console.log("arkusz", path.relative(GRA, f), kl.length, "klatek"); }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --sedziowie: zbliżenia na sędziego i asystenta (rekwizyty: chorągiewka, kartka, tablica) w prawdziwej scenie
+// --skoki: przeskoki wag animacji (debugSilnika: zmiana wagi akcji > 0,35 w jednej klatce) w 60 s gry — miara płynności przejść (G4.25)
+if (process.argv.includes("--skoki")) {
+  // G4.25: szarpnięcia pozy (kość obraca się > 0,35 rad między aktualizacjami miksera) w 25 s gry — bez i z wygładzaniem inercyjnym
+  for (const wyl of [true, false]) {
+    const { p, c } = await strona("tempo=1&profil=komputer&staly=1&widzowie=0", UA17, { width: 640, height: 300 });
+    await p.evaluate((w) => { const s = window.__rdzen.narz.inercja; s.wylaczona = w; window.__klatka = 1 / 30; }, wyl);
+    const t0 = await p.evaluate(() => window.__rdzen.o.t); await p.evaluate(() => { const s = window.__rdzen.narz.inercja; s.skokow = 0; s.skokiWyjscia = 0; s.aktualizacji = 0; });
+    await p.waitForFunction((t) => window.__rdzen.o.t > t + 12, t0, { timeout: 1700000, polling: 1000 });
+    console.log(wyl ? "BEZ wygładzania:" : "Z wygładzaniem:", JSON.stringify(await p.evaluate(() => ({ ...window.__rdzen.narz.inercja })))); await c.close();
+  }
+  await b.close(); srv.close(); process.exit(0);
+}
+// --pogoda: podgląd pogody (słońce / deszcz / śnieg) w kamerze TV, telefon poziomo 667×375 @2, domyślni kibice — pliki do arkusza
+if (process.argv.includes("--pogoda")) {
+  for (const pg of ["slonce", "deszcz", "snieg"]) {
+    const { p, c } = await strona(`tempo=1&profil=android&pogoda=${pg}${pg === "snieg" ? "&data=2027-01-16T15:00:00" : ""}`, UA17, { width: 667, height: 375 });
+    await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, "pogoda_" + pg); await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --wywolania: widoczne siatki (≈ wywołania rysowania) wg grup sceny na szczeblu słabego telefonu — szukanie przyrostu wywołań
+if (process.argv.includes("--wywolania")) {
+  const { p, c } = await strona("tempo=1&staly=1&profil=iphoneSlaby", UA17, { width: 667, height: 375 });
+  await p.waitForTimeout(6000);
+  const w = await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const licz = {};
+    sc.traverseVisible((x) => { if (!(x.isMesh || x.isPoints || x.isLine || x.isSprite)) return; const sciezka = []; let q = x; while (q && q !== sc) { sciezka.unshift(q.name || q.type); q = q.parent; }
+      const k = sciezka.slice(0, 2).join("/"); licz[k] = (licz[k] ?? 0) + 1; }); return Object.entries(licz).sort((a, b) => b[1] - a[1]); });
+  console.log(JSON.stringify(w)); console.log("scalone (przed → po):", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.scalone))); await zapisz(p, "niska_W1"); await c.close(); await b.close(); srv.close(); process.exit(0);
+}
+// --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
+if (process.argv.includes("--noc-blisko")) {
+  const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
+  const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${DZ ? 0 : 1}${process.env.POGODA ? "&pogoda=" + process.env.POGODA : ""}`, UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400); await zapisz(p, pre + "_W1");
+  await p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
+    r.narz.kamera = { poz: [c.p[0] * f + 3.2, 1.7, c.p[1] * f + 3.2], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 34 }; });
+  await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await zapisz(p, pre + "_zblizenie");
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --sfg: stałe fragmenty (etap C) — po zdarzeniu wolny / rożny / karny zwolnienie czasu i zrzut ujęcia reżysera (kamera, mur, napis)
+if (process.argv.includes("--sfg")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  for (const typ of (process.env.SFG || "wolny,rozny").split(",")) {
+    const n0 = await p.evaluate(() => window.__rdzen.o.zdarzenia.length);
+    // karny rzadki (~0,3 / mecz): po skończonej minucie wstrzyknięcie minuty z karnym (faul w polu karnym → 11 m → gol)
+    if (typ === "karny") { await czekaj(p, "r.o.gotowa", 120000); await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
+      r.o.minuta({ sek: [{ x: 74, y: 46, nosnik: a }, { x: 88, y: 50, nosnik: a, zdarzenie: "karny" }, { x: 100, y: 47, h: 0.5, nosnik: a, zdarzenie: "gol" }], klucz: "zrzut|karny", delta: { strz: [1, 0], faule: [0, 1], gole: [1, 0] }, kartki: [] }); }); }
+    await czekaj(p, `r.o.zdarzenia.slice(${n0}).some((z) => z.typ === "${typ}")`, 600000);
+    await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(2500);
+    const st = await p.evaluate(() => { const r = window.__rdzen, z = r.o.zdarzenia.filter((e) => e.typ !== "podanie").slice(-3).map((e) => e.typ); return { zd: z, uj: r.rezyser.ost?.rodzaj ?? r.rezyser.rodzaj, przepis: r.o.migawka?.()?.przepis }; });
+    console.log("  " + typ + ":", JSON.stringify(st).slice(0, 300)); await zapisz(p, "sfg_" + typ);
+    await p.waitForTimeout(2500); await zapisz(p, "sfg_" + typ + "_2"); await p.evaluate(() => { window.__klatka = 0.2; });
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --hala: ścieżka hali / plaży (mostFP: minuty silnika hali) na obiekcie testowym — gra, wynik ze źródła, osłabienie
+if (process.argv.includes("--hala")) {
+  for (const d of ["futsal", "plaza"]) {
+    const { p, c } = await strona(`hala=${d}&tempo=4&profil=komputer`, UA17, { width: 800, height: 367 });
+    await czekaj(p, "r.o.ciala.size >= 10 && r.o.zdarzenia.length > 8", 200000); await zapisz(p, "hala_" + d + "_tv");
+    await czekaj(p, "r.o.ciala.size >= 10 && r.o.zdarzenia.length > 30", 200000);
+    const st = await p.evaluate(() => { const r = window.__rdzen; return { ciala: r.o.ciala.size, zd: r.o.zdarzenia.length, gole: r.o.zdarzenia.filter((z) => z.typ === "gol").length, pilka: r.o.pilka.p.map((v) => +v.toFixed(1)) }; });
+    console.log(`  ${d}:`, JSON.stringify(st)); await zapisz(p, "hala_" + d); await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+if (process.argv.includes("--sedziowie")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+  for (const rola of ["A1", "S"]) {
+    const ok = await p.evaluate((rola) => { const r = window.__rdzen, c = r.o.sedziowie.get(rola); if (!c) return false; const f = r.o.__f ?? 1;
+      r.narz.kamera = { poz: [c.p[0] * f + 2.6, 1.6, c.p[1] * f + (c.p[1] > 0 ? -2.6 : 2.6)], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 38 }; return true; }, rola);
+    if (!ok) { console.log("  brak sędziego", rola); continue; }
+    await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+    await zapisz(p, "sedzia_" + rola);
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
+if (process.argv.includes("--siatka")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(5000);
+  console.log("  siatek-tkanin:", await p.evaluate(() => window.__rdzen.narz.siatki));
+  const XB = 52.5, czasy = [0.18, 0.3, 0.55, 1.4];
+  const rzedy = [];
+  for (const [v, nazwa, tv] of [[30, "mocny 30 m/s", false], [9, "lekki 9 m/s", false], [30, "TV: mocny 30 m/s", true], [9, "TV: lekki 9 m/s", true]]) {
+    await p.evaluate(({ XB, v, tv }) => { window.__klatka = 0; const r = window.__rdzen; r.narz.samaPilka = true; r.narz.kamera = tv ? null : { poz: [XB + 2.3, 1.7, 7.8], cel: [XB + 2.3, 1.0, 0], fov: 44 };
+      for (const ci of r.o.ciala.values()) if (Math.abs(ci.p[0]) > 40) { ci.p[0] = Math.sign(ci.p[0]) * 30; ci.cel = [ci.p[0], ci.p[1]]; } // pusta bramka (tylko ujęcie)
+      const b = r.o.pilka; b.p = [XB - 4.5, 1.05, 0.7]; b.v = [v, v > 20 ? 0.9 : 2.2, -0.15]; b.w = [0, 0, 0]; b.ziemia = false; b.wBramce = 0; r.narz.t = 0; }, { XB, v, tv });
+    // rozbieg: czas do linii bramkowej, potem klatki w stałych odstępach od wejścia piłki w siatkę
+    const kl = [];
+    for (const tc of czasy) {
+      const tdo = 4.5 / v + tc;
+      await p.evaluate(() => { window.__klatka = 1 / 60; });
+      await p.waitForFunction((tdo) => window.__rdzen.narz.t >= tdo, tdo, { timeout: 120000, polling: 50 });
+      await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+      kl.push([(await p.screenshot({ type: "jpeg", quality: 70 })).toString("base64"), `${nazwa} · ${tc.toFixed(2)} s po wejściu`]);
+    }
+    rzedy.push(kl);
+  }
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1600, height: 800 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(4,1fr);gap:2px">${rzedy.flat().map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:13px sans-serif;background:#0009;padding:1px 5px">${o}</span></div>`).join("")}</body>`);
+  { const f = path.join(WYJ, `${ETAP}_siatka_mocny_i_lekki.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 72, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --w: tylko odpowiedniki ujęć W1/W2 (FILMY_ANALIZA §8) w proporcjach nagrań 2,18:1 (1600×734) — do porównania obok siebie
+// --kalibracja [--noc]: pomiar murawy W1 dla listy ustawień obrazu KAL="ekspozycja,nasycenie[,jupitery];…" (narz.obraz) —
+// zrzuty do scratchpadu, metryki: python3 -I scripts/mecz3d/kontrast_murawy.py (jasność, nasycenie, pasy)
+if (process.argv.includes("--kalibracja")) {
+  const NOC = process.argv.includes("--noc"), wyj = process.env.KAL_WYJ || H;
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0.0; });
+  for (const u of (process.env.KAL || "1.6,0.85").split(";")) {
+    const [e, n, j, wn] = u.split(",").map(Number);
+    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}) });
+    await p.waitForTimeout(1500); const f = path.join(wyj, `kal_${NOC ? "noc" : "dzien"}_${u.replace(/,/g, "_")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 });
+    console.log("KAL", u, JSON.stringify(w), f);
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+if (process.argv.includes("--w")) {
+  // ujęcia porównawcze bez kibiców (tłum — sesja 5, trybuny — sesja 7; nie pokazujemy tymczasowego tłumu)
+  const NOC = process.argv.includes("--noc"), sfx = NOC ? "_noc" : "";
+  // noc: z kibicami (misa stadionu nocą — Gra B N4); dzień: bez tłumu (tłum — sesja 5)
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.argv.includes("--ai-rdzen") ? "&ai6=0" : ""), UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await zapisz(p, "W1_gra_srodek_boiska" + sfx);
+  await p.evaluate(() => { window.__klatka = 0.25; });
+  // W2: chwila strzału w prawdziwym ataku, kamera główna
+  await czekaj(p, "!!(r.o.lot && r.o.lot.strzal) && Math.abs(r.o.pilka.p[0]) > 34 && r.rezyser.teraz.rodzaj === 'tv'", 600000); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(1200); await zapisz(p, "W2_akcja_pod_polem_karnym" + sfx);
+  console.log("  W2: zawodników w kadrze:", await p.evaluate(() => { const r = window.__rdzen; let n = 0; for (const c of r.o.ciala.values()) { const v = { x: c.p[0], z: c.p[1] }; const cam = r.kamera; const V = new cam.position.constructor(v.x * (r.o.__f ?? 1), 1, v.z); V.project(cam); if (Math.abs(V.x) < 1 && Math.abs(V.y) < 1) n++; } return n; }));
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// 1) iPhone 17 Pro Max POZIOMO (956×440 pt): kamera główna Gry B + HUD, pod polem karnym, napis, sekwencja, gałka, przycisk
+{ const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17); await p.waitForTimeout(8000); await zapisz(p, "01_poziomo_kamera_glowna"); await wKadrze(p, "poziomo");
+  await p.evaluate(() => { window.__klatka = 0.3; });
+  await czekaj(p, "Math.abs(r.o.pilka.p[0]) > 34 && r.rezyser.teraz.rodzaj === 'tv'"); await p.evaluate(() => { window.__klatka = 0.05; }); await p.waitForTimeout(3000); await zapisz(p, "02_poziomo_pod_polem_karnym");
+  await p.evaluate(() => { window.__klatka = 0.3; });
+  await czekaj(p, "!!document.querySelector('[data-testid=napis-meczu]')"); await p.evaluate(() => { window.__klatka = 0.02; }); await zapisz(p, "03_poziomo_napis");
+  await p.evaluate(() => { window.__klatka = 0.05; });
+  const kl = []; for (let i = 0; i < 6; i++) { kl.push([(await p.screenshot({ type: "jpeg", quality: 55 })).toString("base64"), await p.evaluate(() => window.__rdzen.o.t)]); await p.waitForTimeout(1500); }
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 956, height: 700 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr;gap:2px">${kl.map(([k, tg]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:2px;color:#fff;font:11px sans-serif;background:#0008;padding:1px 4px">czas gry ${tg.toFixed(2)} s</span></div>`).join("")}</body>`);
+  { const f = path.join(WYJ, `${ETAP}_04_sekwencja_klatek.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 60, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
+  // zestawy przycisków: atak i obrona (poziomo)
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  await czekaj(p, "!!document.querySelector('[data-testid=przyciski-atak]')"); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(600); await zapisz(p, "10_poziomo_przyciski_atak");
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  await czekaj(p, "!!document.querySelector('[data-testid=przyciski-obrona]')"); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(600); await zapisz(p, "11_poziomo_przyciski_obrona");
+  await p.evaluate(() => { window.__klatka = 0.02; });
+  await p.mouse.move(150, 330); await p.mouse.down(); await p.mouse.move(185, 315, { steps: 3 }); await p.mouse.move(214, 300, { steps: 3 });
+  await p.waitForTimeout(1500); await zapisz(p, "05_poziomo_galka_sprint"); await p.mouse.up();
+  await p.mouse.move(956 - 33 - 26 - 45, 440 - 12 - 34 - 45); await p.mouse.down(); await p.waitForTimeout(2500); await zapisz(p, "06_poziomo_przycisk_sila"); await p.mouse.up();
+  await c.close(); }
+// 2) iPhone 17 Pro Max PIONOWO → układ poziomy obrócony o 90° (podpowiedź „Obróć telefon” przy pierwszym meczu)
+{ const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 440, height: 956 }); await p.waitForTimeout(2500); await zapisz(p, "07_pion_obrocony_podpowiedz"); await wKadrze(p, "pion obrócony");
+  await p.waitForTimeout(6000);
+  // gałka w obróconym układzie: lewy dół układu = lewa-górna część ekranu w pionie → przeciągnięcie w „prawo” układu = w dół ekranu
+  await p.evaluate(() => { window.__klatka = 0.2; });
+  await czekaj(p, "!!document.querySelector('[data-testid=przyciski-obrona]')"); await p.evaluate(() => { window.__klatka = 0.0; }); await p.waitForTimeout(600); await zapisz(p, "12_pion_obrocony_przyciski_obrona");
+  await p.evaluate(() => { window.__klatka = 0.02; });
+  await p.mouse.move(440 - 330, 150); await p.mouse.down(); await p.mouse.move(440 - 315, 185, { steps: 3 }); await p.mouse.move(440 - 300, 214, { steps: 3 });
+  await p.waitForTimeout(1500); await zapisz(p, "08_pion_obrocony_galka"); await p.mouse.up();
+  await c.close(); }
+// 3) noc, słaby telefon (regulator jakości, licznik klatek)
+{ const { p, c } = await strona("tempo=1&fps=1&profil=slaby&noc=1&minuta=30&widzowie=0", "Mozilla/5.0 (Linux; Android 11; SM-A105F) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36", { width: 800, height: 360 }); await p.waitForTimeout(9000); await zapisz(p, "09_noc_slaby_telefon"); await wKadrze(p, "słaby telefon poziomo");
+  console.log("licznik:", await p.evaluate(() => document.querySelector("[data-dz-fps]")?.textContent ?? "")); await c.close(); }
+await b.close(); srv.close();
+if (bledy.length) { console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); }

@@ -6,5 +6,9 @@ Głosy gry „Dziewiątka” — licencje składników (pliki w tym folderze)
    Model bazowy darkman: rdh (nl_BE) — CC0. Model bazowy gosia: hifi_tts_92 (Hi-Fi TTS, czytała Cori Samuel) — CC BY 4.0,
    https://www.openslr.org/109/ — Bakhturina E., Lavrukhin V., Ginsburg B., Zhang Y., „Hi-Fi Multi-Speaker English TTS Dataset”, 2021.
    Zmiany: kwantyzacja wag do int8 (na kanał) i kompresja gzip; brak innych zmian.
-2. onnxruntime-web 1.31.1 — Microsoft Corporation, licencja MIT (plik ort/LICENSE).
-3. Fonetyzacja, generator głosów i przetwarzanie dźwięku — kod gry (src/ui/glosy/), bez espeak-ng.
+2. Model głosu pl_PL-mc_speech-medium (Piper, VITS; w grze: „mc”, męski)
+   Źródło: https://huggingface.co/rhasspy/piper-voices (rewizja 97f2183611472245675bc257b5849a85ad0e853e), licencja repozytorium: MIT.
+   Nagrania: „The MC Speech Dataset” (czyzi0, https://github.com/czyzi0/the-mc-speech-dataset) — domena publiczna (teksty i nagrania).
+   Model bazowy: rdh (nl_BE) — CC0 (karta modelu). Zmiany: kwantyzacja wag do int8 (na kanał) i kompresja gzip.
+3. onnxruntime-web 1.31.1 — Microsoft Corporation, licencja MIT (plik ort/LICENSE).
+4. Fonetyzacja, generator głosów i przetwarzanie dźwięku — kod gry (src/ui/glosy/), bez espeak-ng.

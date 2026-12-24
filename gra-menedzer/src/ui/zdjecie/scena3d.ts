@@ -8,6 +8,7 @@ import { producentOdziezy } from "../../engine/generatorUbioru";
 import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki"; // rękawice bramkarza zawsze inne niż rękaw (łatka 1.4)
 import { ubiorZawodnika } from "../../engine/generatorUbioru";
 import { warstwyPoUtworzeniu } from "../ubior3d";
+import { rozmiar4k, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K
 import { opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import * as THREE from "three";
 import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
@@ -111,7 +112,7 @@ function obraz(uri: string | null): Promise<HTMLImageElement | null> {
 }
 function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz: number, wy: number, banerDo: number): THREE.CanvasTexture {
   // tło 2048 px na szerokość przy dużym zdjęciu (DPR 3), inaczej 1536 — krzesełka trybuny bez rozmycia
-  const c = document.createElement("canvas"); c.width = we.szer > 1400 ? 2048 : 1536; c.height = Math.round(c.width * wy / sz); const g = c.getContext("2d")!;
+  const c = document.createElement("canvas"); c.width = Math.max(rozmiar4k(we.szer > 1400 ? 2048 : 1536, wy / sz), zrodlo4k(wy / sz)); /* 2.1.18: 4K — do 4096 px */ c.height = Math.round(c.width * wy / sz); const g = c.getContext("2d")!;
   const W = c.width, H = c.height, [k1, k2] = we.kolory;
   let tloStadionu = false;
   if (we.stadion) { try { rysujTloStadionu(g, W, H, W / sz, we.stadion, we.kolory); tloStadionu = true; } catch { tloStadionu = false; } }

@@ -152,7 +152,7 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const naszywki = naszywkaMeczu(s, mecz, klubId, o);
   const r = naszywki.rozgrywki;
   const edycja = o.bezEdycji ? null : edycjaMeczu(s as never, r, klubId, { derby: o.derby, data: o.data, u_siebie: o.uSiebie, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, wzor: o.kit?.wzor });
-  const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined });
+  const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, druzyna: s.kluby[klubId] ? { id: klubId, nazwa: s.kluby[klubId].nazwa } : undefined }); // 2.1.18: opaska klubowa ze znakiem wodnym
   const zaloba = opaskaZalobna(o.zaloba);
   const k = s.kluby[klubId], lg = s.ligi.find((l) => l.kluby.includes(klubId));
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
@@ -160,6 +160,6 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   return {
     nadruki, sliniak: sliniakMeczu(naszywki),
     naszywki, projekt: naszywkiProjektu(naszywki), reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
-    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka } : undefined, zaloba: !!zaloba } : undefined),
+    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka, znak: kapitan.znak } : undefined, zaloba: !!zaloba } : undefined),
   };
 }

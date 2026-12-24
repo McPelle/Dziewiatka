@@ -6,11 +6,13 @@
 // Jeden współdzielony WebGLRenderer (offscreen), kolejka renderów, pamięć RAM + IndexedDB — lista wielu strojów nie
 // renderuje się co klatkę, tylko raz na komplet. Bez WebGL — stroj3d() zwraca null i UI zostaje przy StrojSvg.
 import * as THREE from "three";
+import { zrodlo4k } from "../jakosc4k/tekstury3d"; import { profilAktywny } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — atlas stroju wg profilu (4K 2048–4096)
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
 import { dopasujKrojStroju } from "./krojStroju";
+import { przygotujKoszulke } from "./koszulkaHD";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
@@ -30,7 +32,7 @@ export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
   return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "", o.krojNapisu ?? "",
-    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : "", o.teksturaR || o.rekawyR ? `t${o.teksturaR ?? ""}r${o.rekawyR ?? ""}` : "", `w${szerRenderu(o)}`].join("|");
+    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : "", o.teksturaR || o.rekawyR ? `t${o.teksturaR ?? ""}r${o.rekawyR ?? ""}` : "", `w${szerRenderu(o)}${profilAktywny().profil === "ultra" ? "u" : ""}`].join("|"); // 2.1.18: obraz 4K (atlas ×2) osobno w pamięci obrazów
 }
 /** Szerokość renderu: docelowe piksele urządzenia (szerokość CSS × DPR) zaokrąglone w górę do progu — obraz nigdy nie jest
  *  powiększany przez przeglądarkę (dawniej stałe 320 px: miniatura 320 pt na iPhonie DPR 3 = 3× rozmycie). */
@@ -58,7 +60,7 @@ function ladujCzesci(): Promise<Model | null> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
-        dopasujKrojStroju(g.scene); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju)
+        dopasujKrojStroju(g.scene); przygotujKoszulke(g.scene); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;
@@ -232,8 +234,8 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   // WebGL2 (three: texStorage2D) — pamięć tekstury ma stały rozmiar: inny rozmiar płótna niż przy poprzednim renderze = zwolnić
   // teksturę (nowa alokacja), inaczej nowy obraz wpada w stary prostokąt (ucięte plecy i spodenki)
   const rozm = (c: HTMLCanvasElement) => `${c.width}x${c.height}`, r0 = rozm(s.plotno), rR0 = rozm(s.plotnoR);
-  await malujProjekt(p, o.teksturaR ?? (duzy ? 1024 : 768), s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
-  await malujRekawy(p, o.rekawyR ?? (duzy ? 768 : 512), s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
+  await malujProjekt(p, o.teksturaR ?? zrodlo4k() / 2, s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
+  await malujRekawy(p, o.rekawyR ?? zrodlo4k(0.5) / 2, s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const mm of Array.isArray(m) ? m : [m]) mm?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
