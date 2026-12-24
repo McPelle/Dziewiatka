@@ -5351,6 +5351,34 @@ async function sekcja100HalaSesja3() {
       let ciezkie = 0, n = 0; { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.podatnosc = 400;
         for (let k = 0; k < 300; k++) { z.uraz = undefined; z.kontuzja = 0; const u = UM.urazMeczowyOsoby(s, z, { minuty: 40, ziarno: 7919 * k + 13 }); if (u) { n++; if (u.ciezki) ciezkie++; } } }
       ok(wspolny && okMin && okOsoba && okPauza && n > 100 && ciezkie > 0, `kontuzje w hali i na plaży = model 11 × 11 (urazyMeczu.urazMeczowyOsoby): szansa na minutę jak w 11 × 11 (pełny mecz futsalu ${(pF * 100).toFixed(2)}%, plaży ${(pP * 100).toFixed(2)}% przy wadze 1), ciężkie urazy możliwe (${ciezkie}/${n}), uraz z hali (${A.z.uraz?.typ}, ${A.z.uraz ? A.z.uraz.do - A.z.uraz.od : 0} dni) i z plaży (${C.z.uraz?.typ}) = wspólne z.uraz / z.kontuzja (pauza w 11 × 11), osobny strumień „urazMeczuFP” (powtarzalny), uraz 11 × 11 w kolejkach wyklucza z meczu hali`); }
+    // 2.1.22 (c): audyt awansów i spadków po zakończonym sezonie (FE art. 7.1–7.2; PZPN II/25 z 11.08.2025, art. 1 i 8; plaża II/29 z 19.02.2026 + MODEL 9–10):
+    //   bilans piramidy (spadki = awanse na każdym styku), osoby na wszystkich miejscach FE, grupy północnej I ligi i grupy I II ligi; baraż I ligi
+    //   z prawdziwą 2. drużyną drugiej grupy, baraż mistrzów III lig (mazowieckie — warmińsko-mazurskie 2026/27); bez nowych losowań
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const Zs: any[] = Object.values(s.zawodnicy); let nr = 0;
+      const graj = (L: any) => { L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b))); return FP.tabelaFP(L); };
+      const osobyLigi = (L: any, t: any[]) => t.map((w: any, i: number) => { const z = Zs[nr++]; const o: any = FS.osobaFP(s, z.id);
+        o.historia.unshift({ dysc: L.dysc, druzyna: w.nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: L.sezon, od: 0, mecze: 10, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 70, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, miejsce: i + 1 }); return { z, o }; });
+      const ile = (k: string, n: number, r: string) => Array.from({ length: n }, (_, i) => FP.strefa(k, i + 1, n)).filter((x) => x === r).length;
+      const nI = FP.GRUPY_I_LIGI.length, nII = FP.GRUPY_II_LIGI.length, nZPN = FP.PARY_ZPN[2026].length;
+      const bilans = ile("fEkstra", 16, "spadek") === 3 && 3 === nI * ile("fI", 12, "awans") + 1 && nI * ile("fI", 12, "spadek") === 4 && 4 === nII * ile("fII", 8, "awans")
+        && nII * ile("fII", 8, "spadek") === 8 && 8 === nZPN && ile("fI", 12, "baraz") === 1 && ile("fZPN", 8, "baraz") === 1 && ile("pEkstra", 10, "spadek") === 2 && ile("pI", 8, "awans") === 2;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), PD = FP.ligaFP(s, "fI", 2026, "lubuskie"), PN = FP.ligaFP(s, "fI", 2026, "mazowieckie"), G1 = FP.ligaFP(s, "fII", 2026, "mazowieckie");
+      const ZW = FP.ligaFP(s, "fZPN", 2026, "warmińsko-mazurskie"), ZM = FP.ligaFP(s, "fZPN", 2026, "mazowieckie");
+      const tE = graj(E), tPD = graj(PD), tPN = graj(PN), tG = graj(G1), tZW = graj(ZW), tZM = graj(ZM);
+      const oE = osobyLigi(E, tE), oPN = osobyLigi(PN, tPN), oG = osobyLigi(G1, tG), oZM = osobyLigi(ZM, tZM.slice(0, 1));
+      for (const [L, os] of [[E, oE], [PN, oPN], [G1, oG], [ZM, oZM]] as const) FP.rozliczLige(s, L, os as any, L.terminy[L.terminy.length - 1]);
+      const ruch = (os: any[], r: string) => os.filter((x) => x.o.nastepny?.futsal?.ruch === r).length;
+      const kod = (os: any[], i: number) => os[i].o.nastepny?.futsal?.kod;
+      const okE = ruch(oE, "spadek") === 3 && ruch(oE, "awans") === 0 && [13, 14, 15].every((i) => kod(oE, i) === "fI") && kod(oE, 12) === "fEkstra";
+      const okPN = ruch(oPN, "awans") === 1 && kod(oPN, 0) === "fEkstra" && ruch(oPN, "spadek") === 2 && [10, 11].every((i) => kod(oPN, i) === "fII") && kod(oPN, 1) === "fI";
+      const okG = ruch(oG, "awans") === 1 && kod(oG, 0) === "fI" && ruch(oG, "spadek") === 2 && [6, 7].every((i) => kod(oG, i) === "fZPN");
+      const BI = FS.stanFP(s).finaly!["bar|fI|2026"], BZ = FS.stanFP(s).finaly!["bar|fZPN|2026|mazowieckie-warmińsko-mazurskie"];
+      const okB = !!BI && BI.druzyny.map((d: any) => d.nazwa).join("|") === `${tPN[1].nazwa}|${tPD[1].nazwa}` && BI.awansKod === "fEkstra"
+        && !!BZ && BZ.druzyny.map((d: any) => d.nazwa).join("|") === `${tZM[0].nazwa}|${tZW[0].nazwa}` && BZ.awansKod === "fII" && BI.mecze.length === 2 && BZ.mecze.length === 2;
+      FP.postepFinalu(s, BI, oPN as any, "2027-12-31"); FP.postepFinalu(s, BZ, oZM as any, "2027-12-31");
+      const poB = (BI.klasyfikacja[0] === 0) === (kod(oPN, 1) === "fEkstra") && (BZ.klasyfikacja[0] === 0) === (kod(oZM, 0) === "fII");
+      const zrd = czytaj("src/engine/futsalPlaza/piramida.ts"); const zrodla = /art\. 7\.1/.test(zrd) && /II\/25/.test(zrd) && /MODEL|Model gry/.test(zrd);
+      ok(bilans && okE && okPN && okG && okB && poB && zrodla, `awanse i spadki po sezonie 2026/27: FE 14–16 → I liga (3) = 2 zwycięzców grup I ligi + zwycięzca baraży 2. drużyn (${BI.druzyny.map((d: any) => d.nazwa).join(" — ")}: ${BI.druzyny[BI.klasyfikacja[0]].nazwa}); I liga 11–12 w 2 grupach (4) = zwycięzcy 4 grup II ligi; II liga 7–8 (8) = zwycięzcy 8 baraży mistrzów III lig (mazowieckie — warmińsko-mazurskie: ${BZ.druzyny[BZ.klasyfikacja[0]].nazwa}); plaża 9–10 ↔ 1–2 1 Ligi`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

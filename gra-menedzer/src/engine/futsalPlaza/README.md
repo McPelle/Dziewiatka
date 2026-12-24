@@ -118,6 +118,14 @@ Model gry (brak w regulaminach — w README, w UI neutralnie):
 - mistrz Polski do Superpucharu, gdy w grze nie toczyła się Futsal Ekstraklasa — najsilniejsza drużyna Ekstraklasy z pucharu (poza zdobywcą);
 - rywale w barażach spoza lig gry — drużyny fikcyjne z miast województw grupy; siła meczu jak w pucharze (Poisson).
 
+Audyt 2.1.22 (c) — awanse i spadki względem regulaminów (bez zmian w kodzie gry; test w sekcji 100 testera parytetu):
+- ✓ Futsal Ekstraklasa: 16 klubów (art. 1.1), spadek 14–16 „po rundzie zasadniczej” (art. 7.1), awans zwycięzców I PLF grupa północ
+  i południe oraz zwycięzcy baraży drużyn z 2. miejsc (art. 7.2) — sprawdzone z tekstem regulaminu (tekst jednolity 28.08.2024);
+- ✓ I/II Liga (II/25 z 11.08.2025, „na sezon 2025/2026 i następne” — obejmuje 2026/27): grupy, liczebność, 1. miejsca, baraż 2. miejsc I Ligi,
+  spadki 11–12 i 7–8, pary ZPN — wg zapisu z 2.1.18; w 2.1.22 tekstu nie dało się ponownie odczytać (pzpn.pl odpowiada 403, kopii regulaminu
+  na stronach ZPN nie znaleziono) — luka weryfikacji, nie zmiana; bilans piramidy się zgadza: 3 = 2 + 1, 2 × 2 = 4 × 1, 4 × 2 = 8 par;
+- ✓ plaża: 1 Liga 1–2 awans (II/29 z 19.02.2026), spadek 9–10 — MODEL (bilans 2 ↔ 2); regulaminu 2026 nie dało się ponownie odczytać (pzpn.pl 403).
+
 ## Prawdziwe kluby i terminarz (2.1.18 — H6, H7)
 - **Futsal Ekstraklasa 2026/27** — oficjalny terminarz fazy zasadniczej (futsalekstraklasa.pl → Terminarz, Futsal Ekstraklasa sp. z o.o.;
   zapowiedź „Terminarz fazy zasadniczej sezonu 2026/27”): 16 klubów, 30 kolejek po 8 meczów, pary gospodarz–gość i daty kolejek (data z
