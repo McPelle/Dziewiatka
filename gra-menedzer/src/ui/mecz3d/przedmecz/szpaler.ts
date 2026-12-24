@@ -2,32 +2,67 @@
 // dzieci z eskorty — i szereg twarzą do kamery głównej. Postacie meczu (te same ciała i rigi co w grze: zawodnik3d.animuj — tylko
 // odczyt API) i dzieci jako jedna siatka instancjonowana (realizm3d/eskorta3d: sylwetka bez twarzy, juniorzy < 18). Bez losowania:
 // rytuały w szeregu wspólne ze starą sceną (realizm3d/wyjscieDruzyn: gest z tożsamości zawodnika, okno z zegara sceny).
-import type * as THREE from "three";
+import * as THREE from "three";
 import { animuj, type Postac } from "../../three/zawodnik3d";
-import { stworzEskorte, type Eskorta3D } from "../../three/realizm3d/eskorta3d";
+import { stworzEskorte } from "../../three/realizm3d/eskorta3d";
+import { postacZUbioru } from "../../three/osoby3d";
+import { ubiorOsoby, type WarunkiOsoby } from "../../ubiorOsob";
 import { rytualPrzyLinii } from "../../three/realizm3d/wyjscieDruzyn";
 import type { Zawodnik } from "../../../engine/types";
 import { polozenie, type PlanPrzedmeczu } from "./plan";
 
 export interface UczestnicyScena {
   postacie: Map<string, Postac>; sedziowie: Map<string, Postac>;
-  /** dzieci z eskorty (null — bez eskorty) */ eskorta: Eskorta3D | null;
+  /** dzieci z eskorty (null — bez eskorty) */ eskorta: EskortaPrzedmeczu | null;
   /** zawodnik silnika (rytuał przedmeczowy); hala — brak */ zawodnik: (id: string) => Zawodnik | undefined;
 }
 
-/** Eskorta dla planu: tyle dzieci, ile zawodników ją ma; koszulki akademii gospodarzy (barwa, dodatek). */
-export function eskortaPlanu(p: PlanPrzedmeczu, barwy: [string, string], scena: THREE.Scene): Eskorta3D | null {
-  const n = p.uczestnicy.filter((u) => u.rola === "dziecko").length; if (!n) return null;
-  const e = stworzEskorte(n, barwy); e.obiekt.name = "przedmecz:eskorta"; scena.add(e.obiekt); return e;
+/** Dzieci z eskorty w scenie przedmeczu: `model` — postacie z gotowego modelu podającego piłki (otoczenie meczu: ubiorOsoby
+ *  „podajacy” → osoby3d.postacZUbioru, komplet treningowy akademii, BEZ twarzy — juniorzy < 18); inaczej zapas: jedna siatka
+ *  instancjonowana realizm3d/eskorta3d (walec + kula — tylko w planie dalekim, w ujęciach bliskich ukryta: ustawWidoczne). */
+export interface EskortaPrzedmeczu {
+  obiekt: THREE.Object3D; ile: number; model: boolean;
+  ustaw: (i: number, x: number, z: number, ry: number, v: number, dt: number) => void;
+  /** ujęcie bliskie bez modelu — sylwetki zapasowe chowane (nie pokazujemy walca i kuli z bliska) */ widoczne: (tak: boolean) => void;
+  zwolnij: () => void;
 }
 
+/** 2.1.25: wzrost dziecka z eskorty (≈ 6–10 lat) względem modelu dorosłego; podający piłki (starsi) mają w ubiorze 0,8. */
+export const SKALA_ESKORTY = 0.72;
+
+/** Eskorta dla planu: tyle dzieci, ile zawodników ją ma; koszulki akademii gospodarzy (barwa, dodatek). */
+export function eskortaPlanu(p: PlanPrzedmeczu, barwy: [string, string], scena: THREE.Scene, o: { lekka?: boolean; warunki?: WarunkiOsoby; model?: boolean } = {}): EskortaPrzedmeczu | null {
+  const n = p.uczestnicy.filter((u) => u.rola === "dziecko").length; if (!n) return null;
+  if (o.model !== false) try {
+    const g = new THREE.Group(); g.name = "przedmecz:eskorta"; const dzieci: Postac[] = [];
+    for (let i = 0; i < n; i++) {
+      const id = `eskorta-${i}`, u = ubiorOsoby("podajacy", id, { ...o.warunki, barwy });
+      u.skala = SKALA_ESKORTY; u.akcesoria = u.akcesoria.filter((a) => a !== "pilka"); // za rękę z zawodnikiem — bez zapasowej piłki
+      const pc = postacZUbioru(u, { osoba: id, seed: 2500 + i, lekka: o.lekka, bezTwarzy: true } as Parameters<typeof postacZUbioru>[1], false);
+      pc.g.traverse((x) => { x.castShadow = false; }); pc.g.position.set(0, -50, 0); g.add(pc.g); dzieci.push(pc);
+    }
+    scena.add(g);
+    return { obiekt: g, ile: n, model: true, widoczne: () => undefined,
+      ustaw: (i, x, z, ry, v, dt) => { const pc = dzieci[i]; if (!pc) return; pc.g.position.set(x, 0, z); pc.g.rotation.y = ry; animuj(pc, v, dt); },
+      zwolnij: () => { scena.remove(g); } };
+  } catch { /* model niedostępny — zapas niżej */ }
+  const e = stworzEskorte(n, barwy); e.obiekt.name = "przedmecz:eskorta"; scena.add(e.obiekt);
+  return { obiekt: e.obiekt, ile: n, model: false, widoczne: (tak) => { e.obiekt.visible = tak; },
+    ustaw: (i, x, z, ry) => e.ustaw(i, x, z, ry, 0),
+    zwolnij: () => { scena.remove(e.obiekt); e.obiekt.geometry.dispose(); (e.obiekt.material as THREE.Material).dispose(); e.obiekt.dispose(); } };
+}
+
+/** 2.1.25: ujęcia bliskie przedmeczu — dzieci bez modelu (zapasowa sylwetka) nie mogą być w nich w kadrze. */
+export const UJECIA_BLISKIE: readonly string[] = ["tunel", "wyjscie", "szpaler"];
+
 /** Klatka: położenie i animacja wszystkich uczestników w chwili t; poza planem (rezerwowi itp.) — ukryci do startu meczu. */
-export function klatkaUczestnikow(p: PlanPrzedmeczu, sc: UczestnicyScena, t: number, czas: number, dt: number, szpaler: boolean) {
+export function klatkaUczestnikow(p: PlanPrzedmeczu, sc: UczestnicyScena, t: number, czas: number, dt: number, szpaler: boolean, /** 2.1.25: prowadzone osobno (losowanie) */ pomin?: ReadonlySet<string>) {
   const v = p.ob.v, nrKol = new Map<string, number>(), ile = [0, 0]; // miejsce w kolumnie drużyny (jak `i` w starej scenie)
   for (const u of p.uczestnicy) if (u.kol !== -1 && u.rola !== "dziecko") nrKol.set(u.id, ile[u.kol]++);
   for (const u of p.uczestnicy) {
     const q = polozenie(u, v, t);
-    if (u.rola === "dziecko") { sc.eskorta?.ustaw(u.esk ?? 0, q.x, q.z, q.naMiejscu ? 0 : q.ry, 0); continue; }
+    if (u.rola === "dziecko") { sc.eskorta?.ustaw(u.esk ?? 0, q.x, q.z, q.naMiejscu ? 0 : q.ry, q.v, dt); continue; }
+    if (pomin?.has(u.id)) continue;
     const pc = u.kol === -1 ? sc.sedziowie.get(u.id) : sc.postacie.get(u.id); if (!pc) continue;
     pc.g.visible = true; pc.g.position.set(q.x, 0, q.z); pc.g.rotation.y = q.ry;
     animuj(pc, q.v, dt);

@@ -50,7 +50,7 @@ import type { StrojeMeczu } from "../strojeDane";
 import { klinKameryTV } from "./klinKameryTV";
 import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
-import { komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczoweZycie, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
+import { komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
 import { NapisySpikera, powiedzSpiker } from "../spiker";
 import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { mow } from "./glos";
@@ -69,6 +69,8 @@ import { zbudujOpraweStadionu, type OprawaStadionu3D } from "./oprawaStadionu3d"
 import { krokSiatek, trafienieSiatki } from "./siatkaReakcja"; // łatka 1.11: siatka reaguje lokalnie na gol
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
 import { tozsamoscReprezentacji } from "../../engine/realizmMeczu/oprawaRozgrywek/reprezentacje";
+import { LOS_CZAS, LOS_KONIEC_CEREMONII, S_KAP, S_REF, dlonPostaci, gestDoPunktu, idzDoCelu, kadrLosowania, monetaLosowania, proporczykiLosowania, scenaLosowania3D } from "./realizm3d/losowanie3d";
+import { powitanieSpikera } from "./realizm3d/powitanieSpikera";
 import { kolejnoscWyjscia, rytualPrzyLinii } from "./realizm3d/wyjscieDruzyn"; // 2.1.11: rytuał przedmeczowy przy wyjściu z tunelu (wspólny z mecz3d/przedmecz)
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
@@ -580,36 +582,13 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // ——— losowanie stron przed meczem (Przepis 8.1 IFAB; engine/kapitanowie.losowanieKapitanow → m.losowanie): kapitanowie z opaską
     // i sędzia w kole środkowym, wymiana proporczyków (puchary, wyższe ligi), rzut monetą, wybór bramki/rozpoczęcia, uścisk dłoni ———
     const los = m.min === 0 && !m.koniec ? m.losowanie : undefined;
-    const LOS_CZAS = 8.2; let losT = 0, losStart: THREE.Vector3 | null = null, losCiecie = false;
+    let losT = 0, losCiecie = false; // 2.1.25: stałe, moneta, proporczyki i choreografia — wspólne z nową sceną (realizm3d/losowanie3d)
     const kapLos = { dom: los?.kapitanDom && m.dom.naBoisku.includes(los.kapitanDom) ? los.kapitanDom : kapitanSd.dom, gosc: los?.kapitanGosc && m.gosc.naBoisku.includes(los.kapitanGosc) ? los.kapitanGosc : kapitanSd.gosc };
-    const moneta = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 24), new THREE.MeshStandardMaterial({ color: 0xd9b45a, metalness: 0.85, roughness: 0.3, emissive: 0x2b1d05 }));
-    moneta.visible = false; scena.add(moneta);
-    const proporczyki = los?.proporczyki ? (["dom", "gosc"] as const).map((sd) => { // proporczyk klubowy: trójkąt w barwach stroju z obszyciem
-      const k = stroje[sd].pole, c = document.createElement("canvas"); c.width = 64; c.height = 96; const g = c.getContext("2d")!;
-      g.fillStyle = k.dodatek; g.fillRect(0, 0, 64, 96); g.fillStyle = k.baza; g.beginPath(); g.moveTo(6, 4); g.lineTo(58, 4); g.lineTo(32, 86); g.closePath(); g.fill();
-      g.fillStyle = k.dodatek; g.beginPath(); g.arc(32, 30, 11, 0, 7); g.fill();
-      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
-      const ksz = new THREE.Shape(); ksz.moveTo(-0.11, 0); ksz.lineTo(0.11, 0); ksz.lineTo(0, -0.3); ksz.closePath();
-      const geo = new THREE.ShapeGeometry(ksz); const uv = geo.getAttribute("position"); const uvA = new Float32Array(uv.count * 2);
-      for (let i = 0; i < uv.count; i++) { uvA[i * 2] = (uv.getX(i) + 0.11) / 0.22; uvA[i * 2 + 1] = 1 + uv.getY(i) / 0.3; } geo.setAttribute("uv", new THREE.BufferAttribute(uvA, 2));
-      const ms = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.8 })); ms.visible = false; scena.add(ms); return ms;
-    }) : null;
-    const _dlon = new THREE.Vector3();
-    /** pozycja dłoni w świecie (kość hand_r/hand_l; bez szkieletu — przy biodrze) */
-    const dlon = (p: Postac, reka: 0 | 1, out: THREE.Vector3) => { const k = p.rig?.kosci[reka === 0 ? "hand_r" : "hand_l"]; if (k) { p.g.updateMatrixWorld(); return k.getWorldPosition(out); } return out.set(p.g.position.x, 1.0, p.g.position.z); };
-    /** gest w kierunku punktu świata (kierunek przeliczony do układu postaci) */
-    const gestDo = (p: Postac, reka: 0 | 1, wx: number, wy: number, wz: number, w = 1) => {
-      const r = p.g.rotation.y, dx = wx - p.g.position.x, dz = wz - p.g.position.z, c = Math.cos(r), sn = Math.sin(r);
-      gest(p, reka, [dx * c - dz * sn, wy, dx * sn + dz * c], w);
-    };
+    const moneta = monetaLosowania(scena);
+    const proporczyki = los?.proporczyki ? proporczykiLosowania([stroje.dom.pole, stroje.gosc.pole], scena) : null;
+    const dlon = dlonPostaci, gestDo = gestDoPunktu; // pozycja dłoni w świecie, gest w kierunku punktu (realizm3d/losowanie3d)
     /** chód/bieg do celu ze stałą prędkością i animacją zgodną z przemieszczeniem (bez ślizgania), hamowanie przed celem */
-    const idzDo = (p: Postac, cel: THREE.Vector3, vMax: number, dtL: number, patrz?: number) => {
-      const dx = cel.x - p.g.position.x, dz = cel.z - p.g.position.z, d = Math.hypot(dx, dz);
-      const v = d > 0.06 ? Math.min(vMax, d * 2.4) : 0;
-      if (v > 0) { const k = Math.min(d, v * dtL) / d; p.g.position.x += dx * k; p.g.position.z += dz * k; }
-      obrocDo(p.g, v > 0.6 ? Math.atan2(dx, dz) : patrz ?? p.g.rotation.y, dtL, 7);
-      anim(p, v, dtL); return d;
-    };
+    const idzDo = (p: Postac, cel: THREE.Vector3, vMax: number, dtL: number, patrz?: number) => idzDoCelu(p, cel, vMax, dtL, patrz, anim); // realizm3d/losowanie3d (wspólne z przedmeczem)
     // ławki rezerwowych: rezerwowi siedzą, trenerzy stoją w strefie technicznej
     const lawkowiSet = new Set<Postac>();
     // siedziska ławki: krzesełka wiaty z Blendera stały oparciami do boiska i w innym rozstawie — zasłaniały siedzących rezerwowych;
@@ -1243,39 +1222,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       idzDo(p, tmp.set(PX(x), 0, PZ(y)), vMax, dtL, Math.atan2(-p.g.position.x, -p.g.position.z));
     };
     // scena losowania: sędzia twarzą do kamery głównej, kapitanowie po bokach twarzami do siebie; czas od startu sceny (ujemny — dochodzą)
-    const S_REF = new THREE.Vector3(0, 0, -0.55), S_KAP = { dom: new THREE.Vector3(-0.75, 0, -0.05), gosc: new THREE.Vector3(0.75, 0, -0.05) }, _losC = new THREE.Vector3();
+    const losChoreo = los ? scenaLosowania3D({ los, moneta, proporczyki, dl: DL, kapitan: (sd) => postacie.get(kapLos[sd]), idzDo, naPozycje }) : null;
     const scenaLosowania = (p: Postac, sd: "dom" | "gosc" | null, dtL: number, id?: string) => {
-      if (!los) { anim(p, 0, dtL); return; }
-      const tL = losT > 0 ? LOS_CZAS - losT : -Math.max(0, wyjscie);
-      if (sd === null) { // sędzia: pokazuje monetę, podrzuca kciukiem, moneta spada na murawę; potem uścisk dłoni z kapitanami
-        idzDo(p, S_REF, 3.2, dtL, 0);
-        if (tL >= 3.3 && tL < 4.05) gestZgiety(p, 0, [-0.15, -0.3, 1], [0, 0.6, 1]);
-        else if (tL >= 4.05 && tL < 4.6) gest(p, 0, [-0.1, 0.8, 0.6]);
-        else if (tL >= 5.15 && tL < 6.0) pochyl(p, 0.3);
-        else if (tL >= 6.9 && tL < 7.6) gest(p, 0, [0.05, -0.3, 1]);
-        if (tL >= 3.3 && tL < 4.05) { moneta.visible = true; dlon(p, 0, moneta.position); moneta.position.y += 0.04; moneta.rotation.set(0, 0, 0); losStart = null; }
-        else if (tL >= 4.05 && tL < 5.15) { // lot: łuk ~1,1 m nad dłonią, obroty w locie, upadek przed sędzią
-          if (!losStart) losStart = moneta.position.clone();
-          const u = Math.min(1, (tL - 4.05) / 1.1);
-          moneta.position.set(losStart.x * (1 - u), losStart.y + (0.003 - losStart.y) * u + 1.1 * 4 * u * (1 - u), losStart.z + (-0.2 - losStart.z) * u); moneta.rotation.x += dtL * 34;
-        } else if (tL >= 5.15) { moneta.position.set(0, 0.003, -0.2); moneta.rotation.set(los.moneta === "orzeł" ? 0 : Math.PI, 0.6, 0); }
-        return;
-      }
-      const inny = sd === "dom" ? "gosc" : "dom", kp = S_KAP[sd], ki = S_KAP[inny];
-      if (tL >= 7.6 && id) { naPozycje(p, id, 5, dtL); return; } // po losowaniu — truchtem na pozycję
-      const usc = tL >= 6.8; // uścisk dłoni: krok do rywala
-      const patrz = tL >= 3.3 && tL < 6.0 ? Math.atan2(S_REF.x - kp.x, S_REF.z - kp.z) : Math.atan2(ki.x - kp.x, 0);
-      idzDo(p, usc ? _losC.set(kp.x * 0.52, 0, kp.z) : kp, 3.4, dtL, patrz);
-      if (tL >= 2.0 && tL < 3.3) { if (proporczyki) gestDo(p, 1, ki.x * 0.2, 0.05, ki.z); else gestDo(p, 0, S_REF.x, -0.25, S_REF.z); } // proporczyki albo powitanie sędziego
-      else if (tL >= 3.3 && tL < 4.05 && los.wywoluje === sd) gest(p, 0, [0.05, 0.75, 0.6]); // wywołuje stronę monety
-      else if (tL >= 5.15 && tL < 6.0) pochyl(p, 0.3); // patrzą na monetę
-      else if (tL >= 6.0 && tL < 6.8 && los.wygral === sd) { // wybór: bramka (wskazuje stronę ataku w 1. połowie) albo rozpoczęcie (piłka)
-        if (los.wybor === "bramka") gestDo(p, 0, sd === "dom" ? DL / 2 : -DL / 2, 0.15, 0); else gestDo(p, 0, 0, -0.7, 0);
-      } else if (usc && tL < 7.6) gestDo(p, 0, 0, -0.3, kp.z); // uścisk dłoni kapitanów
-      if (proporczyki && tL >= 0 && tL < 7.6) { // proporczyk w lewej dłoni; od połowy wymiany — u rywala
-        const pr = proporczyki[sd === "dom" ? 0 : 1], uKogo = tL < 2.65 ? sd : inny, q = postacie.get(kapLos[uKogo]);
-        if (q) { pr.visible = true; dlon(q, 1, pr.position); pr.position.y += 0.03; pr.rotation.set(0, q.g.rotation.y, 0); }
-      } else if (proporczyki && tL >= 7.6) proporczyki[sd === "dom" ? 0 : 1].visible = false;
+      if (!los || !losChoreo) { anim(p, 0, dtL); return; }
+      losChoreo.klatka(p, sd, losT > 0 ? LOS_CZAS - losT : -Math.max(0, wyjscie), dtL, id);
     };
     for (const x of trenerzy) x.t.g.userData.sd = x.sd;
     { const tnt = m.realizm?.trenerNaTrybunach, sdM: "dom" | "gosc" | null = s.mojKlub === m.dom.klubId ? "dom" : s.mojKlub === m.gosc.klubId ? "gosc" : null;
@@ -1464,7 +1414,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         // ——— wyjście z tunelu: sędziowie na czele, drużyny parami (kapitan z opaską prowadzi), ustawienie przy linii środkowej,
         // potem rozbiegnięcie na pozycje; kapitanowie idą do sędziego w kole środkowym na losowanie ———
         wyjscie -= dt; emD = Math.max(emD, 0.45); emG = Math.max(emG, 0.45);
-        if (!spk.powitanie && wyjscie < 9.6) { spk.powitanie = true; mowKw(kwestiePrzedmeczoweZycie(s, m, { odzew: ust.widzowie > 0 })); }
+        if (!spk.powitanie && wyjscie < 9.6) { spk.powitanie = true; if (spikerJest) powitanieSpikera(s, m, { odzew: ust.widzowie > 0, os: spikerOs, wolno: wolnoSpiker, timery }); } // 2.1.25: wspólne z przedmeczem nowej sceny (realizm3d/powitanieSpikera)
         const fazaW = wyjscie > 6 ? 0 : wyjscie > 2.4 ? 1 : 2;
         const druz = [[m.dom.naBoisku, -1, "dom"], [m.gosc.naBoisku, 1, "gosc"]] as const;
         for (const [ids0, str, sdW] of druz) {
@@ -2320,8 +2270,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         tryb = "trybunaTV"; kadrTrybuny(stan.current.kamera === "trybuna" ? "dom" : trybunaSd, stan.current.kamera === "trybuna" ? (Math.sin(czas * 0.25) + 1) / 2 : 1 - Math.max(0, trybunaT) / TRYBUNA_CZAS);
       }
       else if (losT > 0 && (autoKam || !tvObraz)) { // losowanie: zbliżenie z boku koła środkowego (sędzia przodem, kapitanowie z profilu); w locie monety — lekko w górę
-        const tL = LOS_CZAS - losT, lot = tL > 4.05 && tL < 5.15 ? Math.max(0, moneta.position.y - 1.2) * 0.5 : 0;
-        if (tL < 7.6) { camPoz.set(0.9, 1.7, 4.6); camCel.set(0, 1.05 + lot, -0.35); } else { if (tL - dt < 7.6) losCiecie = true; camPoz.set(0, 9, SZ / 2 + 16); camCel.set(0, 1, 0); } }
+        const tL = LOS_CZAS - losT, kl = kadrLosowania(tL, moneta.position.y, SZ);
+        if (!kl.blisko && tL - dt < LOS_KONIEC_CEREMONII) losCiecie = true; camPoz.set(...kl.poz); camCel.set(...kl.cel); }
       else if (wyjscie > 0 && (autoKam || !tvObraz)) { if (tvObraz) { camPoz.set(wyjscie > 6 ? 1 : 0, wyjscie > 6 ? 6.5 : 12, SZ / 2 + (wyjscie > 6 ? 12 : 18)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 3); } else { camPoz.set(wyjscie > 6 ? 6 : 0, wyjscie > 6 ? 5 : 7, SZ / 2 + (wyjscie > 6 ? 12 : 20)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 4); } }
       else if (m.karne && !m.koniec && powtorka <= 0 && autoKam) { camPoz.set(WX(80), 3.2, 2.5); camCel.set(WX(100), 1, 0); }
       else if (m.koniec && celebracja <= 0 && autoKam && !powtAkcji) { camPoz.set(-4, 9, SZ / 2 + 22); camCel.set(0, 1, SZ / 2 - 6); }
@@ -2431,7 +2381,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       },
       losTest: (t = 0) => { // powtórka sceny losowania od chwili t (s); kapitanowie i sędzia od razu w kole środkowym
         if (!los) return null;
-        wyjscie = 0; for (const id of wWierzchu) zdejmijWierzch(postacie.get(id)?.rig); wWierzchu.clear(); losT = LOS_CZAS - t; losStart = null; losCiecie = true;
+        wyjscie = 0; for (const id of wWierzchu) zdejmijWierzch(postacie.get(id)?.rig); wWierzchu.clear(); losT = LOS_CZAS - t; losChoreo?.reset(); losCiecie = true;
         sedzia.g.position.copy(S_REF); for (const sd of ["dom", "gosc"] as const) { const p = postacie.get(kapLos[sd]); if (p) p.g.position.copy(S_KAP[sd]); }
         return { czas: LOS_CZAS, kapitanowie: kapLos };
       },
