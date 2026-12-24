@@ -10,7 +10,9 @@ import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
 import { zainstalujMuzyke } from "./src/ui/muzyka";
 import { poprosOTrwalosc, strazMagazynu } from "./src/ui/magazyn/magazyn"; // 2.1.22
-import { EkranRozgrzewki, portretyStartu } from "./src/ui/magazyn/Rozgrzewka"; // 2.1.22 (sesja 2)
+import type { EkranRozgrzewki as EkranRozgrzewkiT } from "./src/ui/magazyn/Rozgrzewka"; // 2.1.22 (sesja 2)
+import { portretyStartu } from "./src/ui/magazyn/rozgrzewkaDane";
+import { ZaslonaRozgrzewki } from "./src/ui/magazyn/ZaslonaRozgrzewki";
 import type { SzybkiMecz as SzybkiMeczT } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
@@ -49,8 +51,8 @@ import { NaglowekKariery, GoraPaska, DolPaska } from "./src/ui/ds/naglowekKarier
 import { OknaGry, komunikat, potwierdz } from "./src/ui/okna"; // komunikaty w stylu gry (bez systemowych okienek)
 import { zapiszWstecz } from "./src/ui/stabilnosc/czarnaSkrzynka"; // 2.1.22: diagnostyka „wstecz” do menu
 import { oknoDoPrzywrocenia, zapomnijOkna } from "./src/ui/stabilnosc/oknoPrzywrocenia"; // 2.1.22: powrót do otwartego okna po restarcie
-import { WidokKlubu } from "./src/ui/WidokKlubu";
-import { ProfilZawodnika } from "./src/ui/ProfilZawodnika";
+import type { WidokKlubu as WidokKlubuT } from "./src/ui/WidokKlubu";
+import type { ProfilZawodnika as ProfilZawodnikaT } from "./src/ui/ProfilZawodnika";
 import { PasekDolny } from "./src/ui/ds/pasekDolny"; // dolny pasek nawigacji — ten sam w karierze zawodnika
 import { MENU_MENEDZERA, KLUCZ_IKONY_MENEDZERA, type ZakMenedzera } from "./src/ui/ds/menuKariery";
 import { ToastAktualizacji } from "./src/ui/wersja"; // „Zaktualizowano do wersji X — co nowego” (raz po łatce)
@@ -81,6 +83,13 @@ const Sklad = leniwy<PropsEkranu<typeof SkladT>>(() => import("./src/ui/Sklad").
 const Tabela = leniwy<PropsEkranu<typeof TabelaT>>(() => import("./src/ui/Tabela").then((m) => m.Tabela), { zastepczy: WczytywanieEkranu });
 const Terminarz = leniwy<PropsEkranu<typeof TerminarzT>>(() => import("./src/ui/Terminarz").then((m) => m.Terminarz), { zastepczy: WczytywanieEkranu });
 const Transfery = leniwy<PropsEkranu<typeof TransferyT>>(() => import("./src/ui/Transfery").then((m) => m.Transfery), { zastepczy: WczytywanieEkranu });
+// 2.1.22 (c): okna przywracane po restarcie (podgląd klubu, profil zawodnika) — tylko w karierze, więc osobno: statyczny import
+// wciągał do paczki startowej silnik 3D (ProfilZawodnika → PanelZycia → hala futsalu → stadion3d → model piłkarza, three.js:
+// ok. 25 MB JS) i opóźniał menu z „Kontynuuj karierę”. Te same komponenty, wczytywane przy pierwszym otwarciu okna.
+// ekran rozgrzewki przed wejściem do kariery: silnik portretów (Twarz, pula portretów) osobno; do wczytania ten sam ekran bez portretów
+const EkranRozgrzewki = leniwy<PropsEkranu<typeof EkranRozgrzewkiT>>(() => import("./src/ui/magazyn/Rozgrzewka").then((m) => m.EkranRozgrzewki), { zastepczy: (p) => <ZaslonaRozgrzewki postep={0} opis={p.opis ?? "Przygotowuję grę…"} /> });
+const WidokKlubu = leniwy<PropsEkranu<typeof WidokKlubuT>>(() => import("./src/ui/WidokKlubu").then((m) => m.WidokKlubu));
+const ProfilZawodnika = leniwy<PropsEkranu<typeof ProfilZawodnikaT>>(() => import("./src/ui/ProfilZawodnika").then((m) => m.ProfilZawodnika));
 /** Zakładki kariery dociągane w tle po wejściu do gry (Pulpit wczytuje się od razu — jest pierwszym ekranem). W menu nic się
  *  nie doczytuje: praca w tle zajęłaby wątek akurat wtedy, gdy gracz dotyka „Kontynuuj” albo „Nowa kariera”. */
 const EKRANY_W_TLE = [Pulpit, Sklad, Tabela, Terminarz, Transfery];
