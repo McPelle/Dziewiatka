@@ -242,8 +242,11 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       // głowa 4K (zgłoszenie: Kobayashi, widok z boku): krótkie końcówki na brzegu dłuższej góry (undercut, boki) — z bliska
       // pojedyncze, postrzępione ciemne „kropki” na malowanej skroni; pod opaską dociśnięte płasko do skóry. Tam wystarczą włosy
       // malowane; pod opaską zostają tylko pasma dość długie, by wyjść spod materiału
-      if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (ps.dl < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
+      // sesja 5 (24.12, zgłoszenie koordynatora: resztki kropek przy brzegu masy): próg na długości RZECZYWISTEJ karty — na brzegu maski
+      // ścieżka jest skracana (×0,45…1 z `brzeg`), więc pasmo 3 cm na granicy undercutu dawało 1,4 cm wąski strzępek za uchem i na potylicy
       const brzeg = ss(0.12, 0.75, m); // linia włosów: krótsze, cieńsze, przejrzyste karty
+      const dlEf = ps.dl * (0.45 + 0.55 * brzeg);
+      if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (dlEf < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
       pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz, 0, o.czaszka4k && !o.kosmyki && styl !== "krotkie" ? 0.4 + 0.6 * (1 - ss(0.35, 0.8, m)) : 0);

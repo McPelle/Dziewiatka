@@ -128,6 +128,36 @@ Twarz (skóra, pory, oczy, zęby) · włosy i zarost · ciało (skóra, mięśni
 
 Kolejność E2 przed E4 jest celowa: zbliżenia twarzy (W1) gracz zauważa najpierw, a ruch wymaga gotowej siatki i wag. Po każdym etapie: duże zrzuty 1600×1600 (jak stroje) i tabela „poziom z filmu: osiągnięty / częściowo / jeszcze nie” dla ujęć danego etapu.
 
+## Stan W1/W4 24.12 (sesja 5, po wznowieniu)
+
+Zrzuty 1600×1600 (okno stroju 360°, prawdziwa ścieżka gry: twarz z DNA, oczy, włosy, kołnierz), WebGL/SwiftShader, przed
+(625e65b14) i po (80e7bee04). Cztery DNA z kadry stanu podglądu: jasna karnacja + „boki” bez zarostu (Henriksson), jasna +
+zaczes + kilkudniowy (Marchwiński), jasna + krótkie rude (Bogacz), ciemna + dredy (Burlet). Kadry: twarz frontalnie (W1),
+popiersie (W4), czoło z bliska, ucho, bok, uśmiech/zęby. WebGPU nie zrzucone: okno 360° nie idzie przez fabrykę renderera,
+a SwiftShader bez sprzętowego adaptera wybiera WebGL; tor TSL sprawdza parytet 169 (statycznie). Zrzuty poza repo.
+
+Poprawki tej tury: ucho bez farby włosów (034f9ecd8), zęby z teksturą łuku (653cba671), jaśniejsze pasma i końce nad
+czołem (feeb3cb8f), próg kart brzegu na długości rzeczywistej (80e7bee04). Po żadnej nie jest gorzej niż przed.
+
+| element (W1/W4) | poziom z opisu filmów | co konkretnie odstaje |
+|---|---|---|
+| ucho | osiągnięty (po 034f9ecd8) | wcześniej górna połowa małżowiny w farbie włosów; teraz skóra, włosy do nasady. Obrys ucha kanciasty (mało wierzchołków) |
+| skóra: pory, połysk, SSS | częściowo | pory i ziarno widać z bliska; ciemna karnacja ma twardy, „plastikowy” blik na czole i nosie; światło studia płaskie — mało modelowania policzków |
+| bryła twarzy | częściowo | obrys żuchwy i policzków łamany na fasetki w kadrze W1 (siatka L0 za rzadka na 40% ekranu) |
+| oczy | częściowo | gałki 3D, tęczówka, rzęsy, wilgotny blik są; szpara powiek wąska, spojrzenie „martwe” (słaby odblask), dolne rzęsy rzadkie |
+| brwi | częściowo | malowany pas; w zbliżeniu jasne kreski (pojedyncze „włoski” jaśniejsze od skóry) w środku brwi |
+| zęby | częściowo (po 653cba671) | zęby mają już podział (szczeliny, brzeg sieczny); przy otwarciu żuchwy (e_szczeka) dolny łuk niewidoczny — widać język i różowe dziąsło; u ciemnej karnacji widoczne tylko kły jako dwa białe szpice |
+| mimika (uśmiech) | jeszcze nie | e_usmL/P mocno zamyka oczy (zaczes: oczy zaciśnięte przy uśmiechu); otwarcie ust bez zębów górnych |
+| włosy: zaczes, boki | częściowo (po feeb3cb8f, 80e7bee04) | pasma nad czołem jaśniejsze, mniej strzępków na brzegu; karty nadal czytelne jako płaskie prostokąty z twardą alfą, nasady nad czołem tworzą równy „grzebień” |
+| włosy: krótkie | częściowo | farba + płatki kart; na karku i za uchem płatki odstają od sylwetki (to nie brzeg maski — pełna maska; do osobnej poprawki kształtu kart „krótkie”) |
+| włosy: dredy | jeszcze nie | pasma jak płaskie wstążki, czapka farby nad czołem gładka (bez struktury dredów) |
+| zarost | częściowo | kilkudniowy ledwo widoczny w W1; pełnej brody nie było w próbce DNA (do sprawdzenia osobnym DNA) |
+| kołnierz, szyja | osiągnięty | bez szpar i beżowego pasa |
+
+Następne (kolejność wg tego, co gracz zobaczy najpierw w W1): (1) zęby przy otwartych ustach — dolny łuk za żuchwą i
+górne siekacze spod wargi, (2) gęstsza siatka L0 twarzy w obrysie (żuchwa, policzki, ucho), (3) karty włosów: miękka alfa
+i rozrzut nasad nad czołem, (4) uśmiech bez zaciskania oczu, (5) brwi bez jasnych kresek, (6) blik ciemnej skóry.
+
 ## 9. Ryzyka
 
 - **Rozmiar paczki**: siatka L0 i atlasy 4K mogą dodać kilkadziesiąt MB, więc trzeba je ładować leniwie (zbliżenia) i kompresować (KTX2/Basis, jeśli WebGL2 na to pozwala).
