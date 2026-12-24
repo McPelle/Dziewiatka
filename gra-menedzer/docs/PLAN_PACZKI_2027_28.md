@@ -370,3 +370,92 @@ Typowe powody luk:
   Żmigród (https://nowyzmigrod.eu/archiwum/index.php/pl/kluby-sportowe/576-ludowy-klub-sportowy-tempo-nienaszow): drużyna
   „powstała w roku 1968”, reaktywacja 1978; pojemność Tempo — gmina (archiwum,
   2005): 200 miejsc siedzących, prasa (nowa trybuna): 240 — nie wpisano (dane nieaktualne).
+
+## 21. Trenerzy i prezesi E/I/II ligi — 24.12 (popołudnie)
+
+Źródła tylko oficjalne (strony i komunikaty klubów, ekstraklasa.org). 1liga.org dziś — 403 (rano działała), pzpn.pl / laczynaspilka.pl
+pominięte (403). Strony z 403 / 503 / ekranem weryfikacji — bez obchodzenia; przy nich tylko opis tej samej strony klubu w indeksie
+wyszukiwarki (oznaczone „indeks”, słabsze potwierdzenie — jak Znicz/Świt w pkt 7).
+
+### Trenerzy — 0 zmian (stan z pkt 7 bez zmian)
+* ekstraklasa.org (strona główna, 24.12): w grudniu tylko nominacje „Asysta/Obrona Grudnia” i InPost (22.12) — żadnego komunikatu
+  o trenerze. Przegląd wyszukiwarki (kluby E, I, II ligi, grudzień 2026) — brak zmiany pierwszego trenera po stanie danych gry
+  (najpóźniejsze: Rekord — A. Kosznicki 19.11, Wieczysta — J. Zieliński, Korona — R. Kolendowicz, listopad — już w grze).
+* Stal Stalowa Wola: komunikat 22.12 „Pożegnanie trenera Sławomira Adamusa” (https://stal1938.pl/aktualnosci/pozegnanie-trenera-slawomira-adamusa/)
+  — 38 lat pracy w klubie i Akademii, wychowanie pokoleń zawodników; NIE pierwszy trener → bez zmiany (M. Arczewski zostaje).
+* Luki: 1liga.org — 403; radomiak.pl — 503 (stan z pkt 7: J. Carver, bez zmian).
+* **Mechanizm na przyszłą zmianę w trakcie sezonu: paczka aktualizacji świata** (`src/engine/aktualizacjaSwiata/rocznik/paczki.ts`,
+  zmiana `{ typ: "trener", klub, imie, nazwisko, kraj?, data: "RRRR-MM-DD", zrodlo }` + źródło w `zrodla`), NIE sam
+  `src/data/trenerzy.ts`. Powód: paczka wchodzi i w nowej grze (koniec `nowaGraEtapami`), i w starym zapisie (migracja), czeka na
+  swoją datę (`oczekujace`), omija klub gracza, a poprzedniego trenera oddaje na rynek wolnych (`uwolnijTrenera`). Wpis tylko
+  w `trenerzy.ts` zmieniłby wyłącznie nowe gry (tak szły zmiany do listopada — przed powstaniem paczek 22.12). `trenerzy.ts`
+  dopisać dopiero przy paczce na nowy sezon (stan startowy), żeby nowa gra nie dostawała zmiany dwa razy. Dziś nic do wpisania →
+  paczka 1 bez zmian, sekcja 215 nieruszana.
+
+### Prezesi — nowy plik `src/data/prezesiKlubow.ts` (NIEPODPIĘTY do silnika)
+54 kluby: **48 z prezesem ze źródłem** (35 — strona pobrana i przeczytana, 13 — „indeks”), **6 luk**. Płeć: tylko Bruk-Bet
+(„Pani Prezes”); wiek — żadne źródło go nie podaje.
+
+Ekstraklasa:
+* Lech Poznań — Piotr Rutkowski i Karol Klimczak, obaj Prezes Zarządu (https://www.lechpoznan.pl/ludzie,16.html)
+* Legia Warszawa — Dariusz Mioduski, Prezes Zarządu; bieżące kierowanie: Marcin Herra (legia.com, 21.09.2026)
+* Górnik Zabrze — Michał Siara (https://www.gornikzabrze.pl/klub/zarzad)
+* Jagiellonia Białystok — Ziemowit Deptuła (jagiellonia.pl, 10.12.2025; powołanie od 1.01.2025)
+* Raków Częstochowa — Wojciech Cygan (rakow.com — indeks, 403)
+* GKS Katowice — Sławomir Witek (https://www.gkskatowice.eu/ludzie-gieksy)
+* Zagłębie Lubin — Jacek Bednarz (https://www.zaglebie.com/Klub)
+* Wisła Płock — Maciej Wiącek (komunikat 08.10.2026, wisla-plock.pl)
+* Pogoń Szczecin — Alex Haditaghi (pogonszczecin.pl/struktura — indeks, 403)
+* Radomiak Radom — Sławomir Stempniewski (radomiak.pl „O klubie” — indeks, 503; strona bez daty — do potwierdzenia)
+* Korona Kielce — Leszek Czarny (korona-kielce.pl/zarząd — indeks, 403)
+* Motor Lublin — Zbigniew Jakubas, „Właściciel i Prezes” (komunikat 18.11.2026 — indeks, 403)
+* Cracovia — Murat Çolak (komunikat 15.07.2026, cracovia.pl)
+* Widzew Łódź — Robert Dobrzycki, p.o./Chairman of the Board od 3.06.2026 (widzew.com — indeks, 403)
+* Piast Gliwice — Mariusz Siewierski (komunikat 31.07, piast-gliwice.eu)
+* Wisła Kraków — Jarosław Królewski (wislakrakow.com — strona skryptowa, indeks)
+* **Śląsk Wrocław — Przemysław Nowicki, delegowany przez RN do pełnienia funkcji prezesa od 21.12.2026** (R. Jezierski odszedł;
+  slaskwroclaw.pl — indeks, 403) — zmiana z tego tygodnia
+* Wieczysta Kraków — Andrzej Turecki, Prezes Zarządu Wieczysta Kraków S.A. (kswieczysta.com)
+
+I liga:
+* Lechia Gdańsk — Paolo Urfer (lechia.pl, 24.07.2026) · Arka Gdynia — Wojciech Pertkiewicz (arka.gdynia.pl/wladze-klubu)
+* Bruk-Bet Termalica — Danuta Witkowska, Prezes Klubu (brukbet.com) · Chrobry Głogów — Dariusz Kubiak (chrobry-glogow.pl)
+* ŁKS Łódź — Marcin Janicki (lkslodz.pl — indeks, 403) · Miedź Legnica — Tomasz Brusiło (miedzlegnica.eu/wladze-50)
+* Odra Opole — Tomasz Lisiński (odraopole.pl — indeks, 403) · Podbeskidzie — Krzysztof Sałajczyk (tspodbeskidzie.pl)
+* Pogoń Grodzisk Maz. — Jakub Dębiec (pogongrodzisk.pl/kontakt) · Polonia Bytom — Sławomir Kamiński (bs.poloniabytom.com.pl)
+* Polonia Warszawa — Gregoire Nitot (kspolonia.pl) · Puszcza Niepołomice — Jarosław Pieprzyca (puszcza-niepolomice.pl)
+* Ruch Chorzów — Seweryn Siemianowski (raport III kw. 2026, ksruch.com — indeks, 403) · Stal Rzeszów — Rafał Kalisz (stalrzeszow.pl)
+* Stal Mielec — Paweł Mrozik (komunikat 07.11.2026, stalmielec.com) · Pogoń Siedlce — Łukasz Firus (mkppogonsiedlce.pl, 12.01.2026)
+* Warta Poznań — Artur Meissner (wartapoznan.pl, 01.07.2026)
+* **Luka: Unia Skierniewice** — lista zarządu na stronie ładowana skryptem, nigdzie w oficjalnym źródle
+
+II liga:
+* Górnik Łęczna — Grzegorz Szkutnik (od 1.01.2026; gornik.leczna.pl — ekran weryfikacji, tylko indeks)
+* Znicz Pruszków — Tomasz Matuszewski · Rekord — Janusz Szymura · Sandecja — Grzegorz Stawiarski (17.03.2026)
+* Hutnik Kraków — Artur Trębacz (hutnikkrakow.com, 07.05.2026) · Podhale Nowy Targ — Michał Rubiś (nkp.podhale.pl/zarzad)
+* Olimpia Grudziądz — Tomasz Asensky (BIP) · Chojniczanka — Jarosław Klauzo · Stal Stalowa Wola — Marcin Łopatka (stal1938.pl)
+* Sokół Kleczew — Grzegorz Dobski · Lechia Zielona Góra — Maciej Murawski (lechia-zg.pl, 21.06.2025 — najnowsze; do potwierdzenia)
+* Legia II / Śląsk II — prezes klubu macierzystego (pole `rezerwyKlubu`)
+* **Luki:** GKS Tychy (strona podaje tylko 2 wiceprezesów KP GKS Tychy S.A.), Zawisza Bydgoszcz (ekran weryfikacji; w indeksie tylko
+  prezes stowarzyszenia, nie spółki), Avia Świdnik (antybot), Świt Szczecin (strona nie podaje zarządu), Resovia (strona podaje
+  zarząd stowarzyszenia wielosekcyjnego, nie spółki piłkarskiej)
+
+### Podpięcie prezesów — propozycja dla właściciela obszaru osób (sekcje 17/86); dziś NIE zrobione
+1. Jedno miejsce tożsamości: nowa funkcja `prezesRealny(s, klubId)` (np. w `src/engine/osobyGenerowane/`) — `PREZESI_KLUBOW[nazwa]`
+   tylko dla `s.kluby[klubId].poziom <= 3` (zasada „prawdziwi tylko E–II liga”) i tylko w sezonie startowym 2026/27 (dalej osoba żyje
+   w świecie gry). Rezerwy → wpis klubu z `rezerwyKlubu`.
+2. Trzy miejsca, które dziś biorą `osobaZKlucza(\`prezes:${klubId}\`)`, mają najpierw pytać `prezesRealny`:
+   `ludzieSwiata/index.ts` → `przejete()` (out.prezes) i `prezesGracza()`; `generatorZyciaKlubu/ludzie.ts` → `osobaZRozmow(…, "prezes")`;
+   `generatorRozmow/osobowosc.ts` → `rozmowcaWirtualny` dla roli prezes (fallback `rozmowcaPrezes`). Klucz zostaje `prezes:<klubId>`
+   (rozmowy starych zapisów), zmienia się tylko imię/nazwisko.
+3. Oznaczenie prawdziwej osoby: `OsobaSwiata` i `OsobaKlubu` dostają `realny?: true` (jak `Zawodnik.realny`, `Klub.trenerReal`).
+   W `nowaOsoba()` gałąź z `tz.realny` pomija warianty klucza `~uN` i `wolneImieWSwiecie` (prawdziwego człowieka się nie przemianowuje);
+   kolizję rozstrzyga się po stronie generowanej osoby. Prezesi trafiają do `realneOsoby()` / `realneWyzsze()`
+   (`osobyGenerowane/realne.ts`), więc `bezImiennika` nie wygeneruje ich imienników od III ligi w dół.
+4. Rotacja: osoba z `realny` w `ludzieNowySezonRdzen` — bez emerytury i bez losowego odejścia w sezonie startowym; zmiana prezesa
+   tylko przez paczkę świata (nowy typ zmiany „prezes” z datą i źródłem, jak „trener”).
+5. Płeć: z pola `plec`, gdy źródło je podaje; inaczej z formy rodzajowej funkcji w źródle (np. „prezeska”, „powołana”), a gdy jej
+   nie ma — z imienia wg list imion gry (`IMIONA_K`), z oznaczeniem „płeć ustalona z imienia”. Wiek: źródła nie podają — zostaje
+   wiek z generatora (`osobaZKlucza` → `Math.max(wiek, 42)`), z oznaczeniem „wiek szacunkowy”, bez udawania faktu. DNA/twarz: z klucza jak dziś.
+6. Stare zapisy: prezes widziany w rozmowach zmieniłby imię — decyzja właściciela: albo tylko nowe gry, albo migracja z wiadomością
+   „zmiana na stanowisku prezesa” (wtedy przez paczkę). Parytet: tester 17 i 86 po podpięciu, oba tryby kariery.
