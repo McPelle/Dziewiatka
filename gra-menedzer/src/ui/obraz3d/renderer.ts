@@ -95,7 +95,7 @@ export function ustawRozmiar(x: THREE.WebGLRenderer, w: number, h: number) { x.s
  *  i shadery cieni i czekało na nie synchronicznie (0,6–2 s jednego zadania: zacięcie „Kariera trenera” i „Album kart”). Tu: tekstury po
  *  jednej, shadery (compileAsync), potem siatki porcjami w wycinku 1×1 px, a między krokami płot GPU. Właściwy render zaraz po tym czyści
  *  płótno i rysuje całość z gotowych zasobów, więc obraz jest ten sam. */
-export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, porcja = 3) {
+export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, porcja = 3, porcjaMaterialow = 4) {
   const gl = x.getContext(), siatki: THREE.Object3D[] = [], tekstury = new Set<THREE.Texture>();
   scena.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; siatki.push(m);
@@ -103,6 +103,22 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
   });
   for (const t of tekstury) { if (gl.isContextLost()) return; try { x.initTexture(t); } catch { /* wyśle render */ } await nowyTakt(); }
   await poGpu(gl);
+  // 2.1.25 (sesja 2, wspólne z S4 — mecz po „GRAJ”): shadery PORCJAMI materiałów. Bez KHR_parallel_shader_compile (headless, część
+  // telefonów) compileAsync całej sceny kompiluje wszystkie programy w jednym zadaniu (stadion meczu: kilka sekund). compile() chodzi
+  // po widocznych obiektach (traverseVisible): na czas porcji reszta siatek ma visible = false, światła zostają — te same klucze
+  // programów co przy kompilacji całości; potem visible wraca, a końcowe compileAsync niczego już nie kompiluje (z KHR — jak dotąd).
+  if (porcjaMaterialow > 0) {
+    const grupy = new Map<string, THREE.Object3D[]>(); for (const o of siatki) { const m = (o as THREE.Mesh).material; const k = (Array.isArray(m) ? m : [m]).map((q) => q?.uuid ?? "").join("+"); (grupy.get(k) ?? grupy.set(k, []).get(k)!).push(o); }
+    const widocz = siatki.map((o) => o.visible), lista = [...grupy.values()];
+    try {
+      for (let i = 0; i < lista.length; i += porcjaMaterialow) {
+        if (gl.isContextLost()) return;
+        const teraz = new Set(lista.slice(i, i + porcjaMaterialow).flat()); siatki.forEach((o, k) => { o.visible = widocz[k] && teraz.has(o); });
+        try { x.compile(scena, kam); } catch { /* skompiluje się niżej / przy renderze */ }
+        siatki.forEach((o, k) => { o.visible = widocz[k]; }); await poGpu(gl); await nowyTakt();
+      }
+    } finally { siatki.forEach((o, k) => { o.visible = widocz[k]; }); }
+  }
   try { if (x.compileAsync) await Promise.race([x.compileAsync(scena, kam), new Promise((ok) => setTimeout(ok, 4000))]); else x.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
   await poGpu(gl);
   // haczyki klatki (mikser szkieletu, mimika) wyłączone na czas porcji: poza postaci idzie dalej tylko przy właściwym renderze, jak dotąd
