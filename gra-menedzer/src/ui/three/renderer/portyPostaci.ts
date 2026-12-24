@@ -139,6 +139,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   { const uO = zU(U.uOczy3d, 0); (n as unknown as { setupLightingModel: () => unknown }).setupLightingModel = () => new SkoraLM(uO); }
   const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT), uOczy3d = zU(U.uOczy3d, 0); // 2.1.20: prawdziwe oczy postaci 4K
   const uSkoraP = zU(U.uSkoraP), uLinT = zU(U.uLinT), uTwS = zU(U.uTwS), uTwT = zU(U.uTwT);
+  const tLiniaW = (U.tLiniaW?.value as THREE.Texture | undefined) ?? null, uLiniaW = zU(U.uLiniaW, 0); // sesja 5: maska linii włosów (postac4k/liniaWlosow4k)
   const uZOko = zU(U.uZOko, new THREE.Vector4(1, 1, 0, 0)), uZMim = zU(U.uZMim, new THREE.Vector4()), uZSkora = zU(U.uZSkora, new THREE.Vector4()), uZStarz = zU(U.uZStarz, new THREE.Vector4());
   const uZDet = zU(U.uZDet, new THREE.Vector4()), uZPiep0 = zU(U.uZPiep0, new THREE.Vector4()), uZPiep1 = zU(U.uZPiep1, new THREE.Vector4()), uZPiep2 = zU(U.uZPiep2, new THREE.Vector4()), uZPiep3 = zU(U.uZPiep3, new THREE.Vector4());
   const uZBlizna = zU(U.uZBlizna, new THREE.Vector4()), uZUsta = zU(U.uZUsta, new THREE.Vector4());
@@ -354,6 +355,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const q = vec3( p.sub( vec3( 0.0, 0.012, - 0.072 ) ) ).toVar();
   		const r = float( length( q ) ).toVar();
   		const el = float( asin( clamp( q.y.div( r ), - 1.0, 1.0 ) ) ).toVar(), az = float( abs( atan2( q.x, q.z ) ) ).toVar();
+  		const stara = (): void => { // dawna farba włosów (lustro GLSL)
   		const nW = float( szumT( p.mul( 150.0 ) ).mul( 0.6 ).add( szumT( p.mul( 420.0 ) ).mul( 0.4 ) ) ).toVar();
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( mix( 0.035, 0.012, uOczy3d ) ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
@@ -403,6 +405,26 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		If( uOczy3d.greaterThan( 0.5 ), () => { alb.assign( mix( alb, alb.mul( 0.7 ).add( kG.mul( 0.2 ) ), smoothstep( - 0.022, 0.01, pole ).mul( uszyM ) ) ); } );
   		alb.mulAssign( sub( 1.0, exp( pow( pole.add( 0.01 ).div( 0.014 ), 2.0 ).negate() ).mul( 0.22 ).mul( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( - 0.11, - 0.085, p.y ) ).mul( uOczy3d ) ) );
   		alb.assign( mix( alb, kG, pokrycie ) );
+  		};
+  		if ( tLiniaW ) { // sesja 5: maska linii włosów wypalona w Blenderze (lustro GLSL #ifdef LINIA_W; tylko skóra 4K w pełnej grafice)
+  			If( uLiniaW.greaterThan( 0.5 ), () => {
+  				const uCM = vec3( 0.077, - 0.011, - 0.080 ), uRM = vec3( 0.021, 0.042, 0.031 ); // małżowina 4K (lustro GLSL)
+  				const uszyM = float( sub( 1.0, sub( 1.0, smoothstep( 1.0, 1.2, length( vec3( ax, p.y, p.z ).sub( uCM ).div( uRM ) ) ) ).mul( smoothstep( 0.0725, 0.0755, ax ) ) ) ).toVar();
+  				const bok = smoothstep( 50.0, 75.0, degrees( az ) ).mul( sub( 1.0, smoothstep( 0.05, 0.4, el ) ) ), krotkie = sub( 1.0, smoothstep( 0.3, 1.6, uFrT.y ) );
+  				const kG = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.42, 0.41, 0.4 ), clamp( uSiwT.mul( add( 1.0, bok.mul( 0.9 ) ) ), 0.0, 1.0 ).mul( 0.9 ) ) ).toVar();
+  				kG.mulAssign( mul( 1.3, add( 0.75, mul( 0.45, szumT( p.mul( vec3( 380.0, 380.0, 120.0 ) ) ) ).mul( mix( 1.0, 0.6, krotkie ) ) ) ) ); // jeden szum zamiast pięciu
+  				const azD = degrees( az ), przM = sub( 1.0, smoothstep( 28.0, 50.0, azD ) ); // tylko łuk czoła (lustro GLSL)
+  				const elM = degrees( el.sub( uLinT.x.mul( przM ) ).sub( uLinT.y.mul( 0.26 ).mul( exp( pow( azD.sub( 40.0 ).div( 16.0 ), 2.0 ).negate() ) ) ).sub( uLinT.y.mul( 0.05 ).mul( przM ) ) ).toVar();
+  				const uvW = vec2( az.mul( 0.31830989 ), elM.add( 56.0 ).div( 108.0 ) );
+  				const aW = texture( tLiniaW, uvW ).r.toVar(), cW = texture( tLiniaW, uvW ).bias( 2.5 ).r;
+  				const kartW = smoothstep( 17.0, 27.0, elM ).mul( sub( 1.0, smoothstep( 0.56, 0.7, cos( el ).mul( sin( az ) ) ) ) );
+  				const lysW = float( uszyM ).toVar();
+  				If( uLinT.z.greaterThan( 0.0 ), () => { lysW.mulAssign( smoothstep( uLinT.z.sub( 0.1 ), uLinT.z.add( 0.08 ), acos( clamp( q.y.mul( 0.97 ).sub( q.z.mul( 0.24 ) ).div( r ), - 1.0, 1.0 ) ) ) ); } );
+  				const kM = kG.mul( mix( 1.0, 0.62, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
+  				alb.assign( mix( alb, mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.45 ).mul( 0.66 ).add( kM.mul( 0.1 ) ), cW.mul( lysW ) ) );
+  				alb.assign( mix( alb, kM, aW.mul( lysW ) ) );
+  			} ).Else( stara );
+  		} else stara();
 
   	} );
 

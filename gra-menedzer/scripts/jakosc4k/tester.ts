@@ -115,6 +115,15 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
     const wu: Record<string, number> = { e_szczeka: 0.18, e_usmL: 1, e_usmP: 0.6 }; warstwaZywa(wu, { radosc: 1 });
     ok(wb.e_szczeka <= 0.1 && wb.e_wargaGora > 0.6 && wb.e_mruzL > 0.5 && wu.e_szczeka < 0.05 && wu.e_wargaGora >= 0.7 && Math.abs(wu.e_usmL - wu.e_usmP) < 0.15,
       "warstwa 4K: ból — zaciśnięte zęby i powieki; uśmiech — górne zęby (warga), bez opuszczonej żuchwy, kąciki prawie symetrycznie"); }
+  // sesja 5: linia włosów 4K — maska wypalona w Blenderze (scripts/postac4k/liniaWlosow): lekka, ta sama mapa w GLSL i TSL, bez profilu słabego
+  { const D = fs.readFileSync("src/ui/three/zasoby/liniaWlosowDane.ts", "utf8"), L = fs.readFileSync("src/ui/three/postac4k/liniaWlosow4k.ts", "utf8");
+    const G = fs.readFileSync("src/ui/three/twarzModelu.ts", "utf8"), T = fs.readFileSync("src/ui/three/renderer/portyPostaci.ts", "utf8");
+    const el = /LINIA_WLOSOW_EL = \[(-?[\d.]+), (-?[\d.]+)\]/.exec(D), el2 = /EL_LINII_WLOSOW: readonly \[number, number\] = \[(-?[\d.]+), (-?[\d.]+)\]/.exec(L);
+    ok(!!el && !!el2 && +el[1] === +el2[1] && +el[2] === +el2[2] && G.includes(`(elM + ${-+el[1]}.0) / ${+el[2] - +el[1]}.0`) && T.includes(`elM.add( ${-+el[1]}.0 ).div( ${+el[2] - +el[1]}.0 )`),
+      `linia włosów 4K: zakres elewacji mapy ${el?.[1]}…${el?.[2]}° zgodny w danych, module i obu shaderach (GLSL, TSL)`);
+    const kb = Buffer.from((/base64,([^"]+)"/.exec(D) ?? ["", ""])[1], "base64").length / 1024;
+    ok(kb > 20 && kb < 300 && /import\("\.\.\/zasoby\/liniaWlosowDane"\)/.test(L), `linia włosów 4K: maska ${kb.toFixed(0)} KB (< 300 KB), ładowana leniwie; GPU R8 1024×512 + mipmapy ≈ 0,7 MB`);
+    ok(/isMeshLambertMaterial \? maskaLiniiWlosow|!\(m as THREE\.MeshLambertMaterial\)\.isMeshLambertMaterial \? maskaLiniiWlosow/.test(G) && /#ifdef LINIA_W/.test(G), "linia włosów 4K: profil słaby (Lambert) bez maski i bez jej kodu w shaderze (#ifdef LINIA_W)"); }
   return w;
 }
 
