@@ -161,7 +161,7 @@ import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from
 import { uefaZaladowany, zalozSezonUefa } from "./generatorPucharowEuropejskich/most";
 import { zapisKraju } from "./generatorPucharow/kraj"; // łatka 1.6.5: zdobywca/finalista STS PP do Superpucharu
 import { druzynaZNazwy } from "./generatorPucharow/centralny";
-import { klubDlaDruzyny } from "./generatorPucharow/silnik"; // puchary europejskie: silnik leniwy, tu tylko flaga
+import { klubDlaDruzyny, zdejmijGosciWLigach } from "./generatorPucharow/silnik"; // puchary europejskie: silnik leniwy, tu tylko flaga
 import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
@@ -2449,6 +2449,7 @@ function wprowadzKlub(s: StanGry, d: { nazwa: string; skrot: string; miasto: str
   const stary = Object.values(s.kluby).find((k) => k.nazwa === d.nazwa && k.pozaPiramida);
   if (stary) {
     stary.pozaPiramida = false; stary.poziom = poziom; if (!stary.woj && wojDocel) stary.woj = wojDocel;
+    delete (stary as Klub & { goscPP?: number }).goscPP; // B2 (2.1.22): klub w piramidzie nie jest już gościem PP
     if (stary.zawodnicy.length < 15) { for (const poz of KADRA) { const z = nowyZawodnik(s, poziom, poz); z.klubId = stary.id; stary.zawodnicy.push(z.id); } nadajNumery(s, stary); }
     return stary.id;
   }
@@ -3509,6 +3510,7 @@ function nowySezonWlasciwy(s: StanGry) {
   s.cel = celSezonuZgodny(s, celSezonu(s, s.mojKlub)); // po spadku z celem „natychmiastowy powrót” — cel sezonu: awans
   (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
   zalozSezonUefa(s, s.okres ? dataOkresu(s) : dataGry(s)); // łatka 1.6.5: lista dostępu UEFA przed drabinką STS PP (drużyny UEFA od 1/16)
+  try { zdejmijGosciWLigach(s); } catch { /* B2 */ } // B2 (2.1.22): kluby nowych lig nie są gośćmi PP (sprzatnijGosci)
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
   try { sezonAkademii(s, { ekwiwalent: ekwiwalentPZPN, tabelaJun }); } catch (e) { console.warn("Akademia — przełom sezonu", e); } // engine/akademia: mistrzostwa juniorów, agenci, certyfikat, obóz, zdjęcie roczników, złoty rocznik
