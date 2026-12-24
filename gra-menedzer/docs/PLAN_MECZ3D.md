@@ -142,3 +142,15 @@ Ocena wg kodu na claude/sesja4-mecz. ✅ gotowe, 🟡 częściowo, ⬜ brak. Nat
   3. Rozstrzygnięcie trafia do silnika jednym wejściem, np. `zdarzenieGracza(m, { typ, kto, wynik, minuta })`, które dopisuje zdarzenie do relacji i statystyk BEZ losowania i bez przesuwania strumienia `rnd()`; bieżący odcinek silnika (minuta) jest wtedy zastępowany tym zdarzeniem, następne liczą się od nowego stanu (kto przy piłce, wynik).
   4. Wynik meczu granego może się więc różnić od symulacji tylko o to, co gracz zrobił sam — reszta kariery (tabela, inne mecze, RNG) bez rozjazdu. Strażnik: ten sam mecz bez dotknięcia przycisków = wynik identyczny z symulacją; z kopnięciem — różnica tylko w zdarzeniach gracza.
   5. Menedżer grany bez śledzenia: to samo dla zawodnika najbliżej piłki (autoSter).
+
+### Strażnik „nic nie ginie” — `npx tsx scripts/mecz3d/nicNieGinie.ts [--braki]`
+Zasada gracza: nie budujemy na nowo, nowa scena zastępuje starą dopiero, gdy ma wszystko, co stara. Strażnik ma listę funkcji
+starej sceny (Mecz3D.tsx — wywołania gotowych modułów) i sprawdza, że nowa scena (mecz3d/**, ubiór stadionu sesji 7, moduły
+podpięte hakami, nakładki MeczNaZywo) każdą woła. Brak = ✗, chyba że jest na jawnej liście braków z wersją i właścicielem;
+pozycja z listy braków, która już działa = ✗ „zdejmij z listy”. Stan 2.1.24: 19 obecnych, 30 znanych braków (lista: `--braki`).
+
+### Kolejność prac nowej sceny z wersjami (koordynator, audyt 24.12)
+- **2.1.24:** ✅ błędy sterowania (a)–(d); ✅ zbliżenie po golu (5c9ad1514); ✅ opaska kapitana i haki S5 / S7 (268a176c0, 421c5b565); ✅ przyciski kopnięcia nieaktywne poza momentem; 🟡 „Powtórka gola” i „Skróty” uruchamiające powtórkę w MeczGrany3D (MeczNaZywo.tsx — przyciski przy wyniku, panel pauzy, ekran po meczu) z przerywnikiem — agent B; 🟡 ubiór zawodnika (S5), ławki, sztab, służby, flagi, oprawy, race (S7) przez haki; ⬜ napisy spikera na ekranie.
+- **26.12:** 3–4 ujęcia powtórki (zestawUjec), linia spalonego, IK stóp (mecz3d/ruch/{ik,dopasowanie}.ts — podłączyć albo zapisać powód), szeroki plan TV i kadr transmisji vs N1/N4/N5, tunel i szpaler (S3).
+- **2.2.0:** zmiana i czerwona kartka z zejściem zamiast znikania, kontuzja w 3D (z opatrunkiem), karne w 3D (seria), celowanie przy wolnym i karnym, powtórki spalonego / pudła / faulu, prędkość strzału, zejście na przerwę, reakcje po meczu, cieszynki zawodnika, emocje i zbliżenia twarzy przy kartkach, rękawy z naszywką, zasłony UEFA, stan stroju, zużycie murawy, charakter bramkarza, okazje meczu na strojach, debiut LM.
+- **2.3.0:** strzał i podanie naprawdę kopią piłkę (propozycja wyżej).

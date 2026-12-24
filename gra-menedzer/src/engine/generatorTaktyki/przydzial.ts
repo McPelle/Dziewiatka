@@ -116,6 +116,20 @@ const maBocznegoPrzed = (sloty: PozycjaSzczegolowa[], slot: PozycjaSzczegolowa) 
 /** Linia slotu (kategoria ról) — bramkarz awaryjnie w polu dostaje rolę linii, w której gra (audyt P7: „klasyczny” na LP). */
 const LINIA_SLOTU: Partial<Record<PozycjaSzczegolowa, "OBR" | "POM" | "NAP">> = { LO: "OBR", SO: "OBR", PO: "OBR", LWA: "OBR", PWA: "OBR", DP: "POM", SP: "POM", LP: "POM", PP: "POM", OP: "POM", LS: "NAP", PS: "NAP", NAP: "NAP", DN: "NAP" };
 
+/** Sesja 6 (próg sekcji 187, ≤ 1,5 ms na klub): dopasowanie zawodnika do roli nie zależy od slotu — w jednym wyborze
+ *  jedenastki liczone raz na parę (zawodnik, rola), nie raz na każdy slot formacji. Pamięć żyje tylko w obrębie zPamieciaRol
+ *  (stan zawodników w tym czasie się nie zmienia), więc wynik jest identyczny jak bez niej. */
+let pamiecRol: WeakMap<Zawodnik, Map<string, number>> | null = null;
+export function zPamieciaRol<T>(f: () => T): T {
+  const poprz = pamiecRol; pamiecRol = poprz ?? new WeakMap();
+  try { return f(); } finally { pamiecRol = poprz; }
+}
+function dopRoli(z: Zawodnik, r: Parameters<typeof dopasowanieRoli>[1]): number {
+  if (!pamiecRol) return dopasowanieRoli(z, r);
+  let m = pamiecRol.get(z); if (!m) pamiecRol.set(z, (m = new Map()));
+  let v = m.get(r.kod); if (v === undefined) { v = dopasowanieRoli(z, r); m.set(r.kod, v); }
+  return v;
+}
 export function kandydaciRol(z: Zawodnik, slot: PozycjaSzczegolowa, k: KontekstRol, slotIdx = -1): { kod: string; w: number }[] {
   const lista = ROLE_POZYCJI[slot === "BR" ? "BR" : z.poz === "BR" ? LINIA_SLOTU[slot] ?? z.poz : z.poz] ?? [];
   const pref = ROLE_SLOTU[slot] ?? [];
@@ -129,7 +143,7 @@ export function kandydaciRol(z: Zawodnik, slot: PozycjaSzczegolowa, k: KontekstR
     // rola spoza listy slotu: zwykle lekka kara (0,3 — np. rozgrywający na skrzydle to realny wariant), ale rola SPRZECZNA
     // z miejscem na boisku jest praktycznie zakazana (łatka 1.5, #76 — audyt trybów znalazł „niszczyciela” na skrzydle,
     // „odwróconego skrzydłowego” na środku ataku i na „szóstce”, skrzydłowego na stoperze, „wysuniętego napastnika” na DP)
-    let w = dopasowanieRoli(z, r) - (idx >= 0 ? idx * 0.005 : rolaSprzecznaZeSlotem(r, slot) ? KARA_SPOZA_SLOTU : maPref ? 0.3 : 0);
+    let w = dopRoli(z, r) - (idx >= 0 ? idx * 0.005 : rolaSprzecznaZeSlotem(r, slot) ? KARA_SPOZA_SLOTU : maPref ? 0.3 : 0);
     if (r.kod === "rozgrywajacy" && !k.wysokaLinia) w -= 0.4;            // bramkarz-libero tylko przy wysokiej linii
     if (r.kod === "falszywa9" && (!maSkrzydla || ileNap > 1)) w -= 0.6;  // fałszywa 9 potrzebuje skrzydłowych, nie gra w parze
     if (slot === "SO" && r.kod === "stoper") w += 0.04;
@@ -148,7 +162,11 @@ export function kandydaciRol(z: Zawodnik, slot: PozycjaSzczegolowa, k: KontekstR
 /** Najwyższa waga roli zawodnika na slocie (bez ograniczeń drużyny) — składnik wyboru jedenastki i ustawienia. */
 export function najlepszaRolaNaSlocie(z: Zawodnik, slot: PozycjaSzczegolowa, k?: KontekstRol): number {
   const kk: KontekstRol = k ?? { formacja: "", sloty: [slot], nastawienie: "zrownowazone", wysokaLinia: false };
+  // bez kontekstu drużyny wynik zależy tylko od zawodnika i slotu — w zPamieciaRol liczony raz na parę (sloty formacji się powtarzają)
+  const m = !k && pamiecRol ? (pamiecRol.get(z) ?? (pamiecRol.set(z, new Map()), pamiecRol.get(z)!)) : null;
+  const klucz = `@${slot}`; const byl = m?.get(klucz); if (byl !== undefined) return byl;
   let best = 0; for (const c of kandydaciRol(z, slot, kk)) if (c.w > best) best = c.w;
+  m?.set(klucz, best);
   return best;
 }
 

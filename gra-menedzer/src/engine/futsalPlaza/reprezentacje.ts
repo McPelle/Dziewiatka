@@ -14,10 +14,10 @@
 import type { StanGry } from "../types";
 import { losFP } from "./stan";
 import { FEDERACJE_FUTSAL } from "./europa";
-import { progKadry, nazwaKadry } from "./kadry";
+import { progKadry, nazwaKadry, oknaFifaFutsal, rocznikU19Futsal } from "./kadry";
 import { silaRank, ustawStartRankingu } from "./ranking";
-import { zarejestruj } from "./swiat";
-import { odczytSwiata, wygranyT, type DruzynaT } from "./turniej";
+import { katalogSwiata, zarejestruj } from "./swiat";
+import { dodajDni, odczytSwiata, uczestnicy, wygranyT, type DefEtapu, type DruzynaT, type EdycjaT } from "./turniej";
 import type { Dyscyplina } from "./typy";
 
 export const UEFA_FUTSAL = [...FEDERACJE_FUTSAL, "Cypr", "Izrael", "Grecja", "Kosowo", "Estonia", "Turcja", "Islandia", "Malta", "Andora", "San Marino", "Gibraltar", "Walia", "Białoruś", "Irlandia Północna"]; // 2.1.19: Białoruś i Irlandia Północna — uczestnicy eliminacji UEFA w futsalu (uefa.com, losowania 2026); na końcu listy, wycinki bez zmian
@@ -39,10 +39,20 @@ zarejestruj({
     const el = UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 46);
     return [...el, gosp].map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "futsal", k, r.f()), polska: k === "Polska" || undefined }));
   },
-  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
-    { kod: "wst", nazwa: "eliminacje — runda wstępna", data: `${R - 2}-01-25`, typ: "grupy", wchodza: N(12, 34), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
-    { kod: "gl", nazwa: "eliminacje — runda główna", data: `${R - 2}-04-03`, typ: "grupy", wchodza: N(34, 0), grupa: 4, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 9 }, dni: [0, 3, 182, 185, 364, 367] },
-    { kod: "po", nazwa: "baraże", data: `${R - 1}-09-15`, typ: "dwumecz", zEtapu: ["gl"], wycinek: { gl: [11, 19] }, dni: [0, 4] },
+  etapy: (R, E) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i);
+    // 2.1.23 (a): terminy eliminacji w oknach FIFA Futsal IMC 2025–2028 (FIFA, 28.08.2025) jak w cyklu EURO 2026 (uefa.com „Futsal EURO 2026:
+    // Entries, format, calendar”: runda wstępna 8–17.04.2024, główna w 4 oknach 9–18.12.2024, 27.01–5.02, 3–12.03, 7–16.04.2025, baraże 18/19 i
+    // 23/24.09.2025). Wstępna — okno 10–19.04 roku R−2, główna — okno 10–13.12 roku R−2 (Type II, 2 mecze) i okna roku R−1, baraże — wrzesień R−1.
+    // MODEL: okna roku R−1 (2029) jak w 2027 (oknaFifaFutsal — kalendarz po 2028 nieopublikowany), dni meczów w oknach. Dawne terminy
+    // (24.01 / 3.04 / 2.10 — poza oknami IMC 2028, październik w czasie MŚ) zostają tylko w edycjach z już rozegraną rundą wstępną.
+    const stare = !!E?.etapy.some((x) => x.kod === "wst" && x.mecze[0]?.data.slice(5, 7) === "01");
+    return [
+    stare ? { kod: "wst", nazwa: "eliminacje — runda wstępna", data: `${R - 2}-01-25`, typ: "grupy", wchodza: N(12, 34), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] }
+      : { kod: "wst", nazwa: "eliminacje — runda wstępna", data: `${R - 2}-04-10`, typ: "grupy", wchodza: N(12, 34), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
+    stare ? { kod: "gl", nazwa: "eliminacje — runda główna", data: `${R - 2}-04-03`, typ: "grupy", wchodza: N(34, 0), grupa: 4, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 9 }, dni: [0, 3, 182, 185, 364, 367] }
+      : { kod: "gl", nazwa: "eliminacje — runda główna", data: `${R - 2}-12-10`, typ: "grupy", wchodza: N(34, 0), grupa: 4, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 9 }, dni: [0, 3, 77, 80, 125, 128] },
+    stare ? { kod: "po", nazwa: "baraże", data: `${R - 1}-09-15`, typ: "dwumecz", zEtapu: ["gl"], wycinek: { gl: [11, 19] }, dni: [0, 4] }
+      : { kod: "po", nazwa: "baraże", data: `${R - 1}-09-08`, typ: "dwumecz", zEtapu: ["gl"], wycinek: { gl: [11, 19] }, dni: [0, 4] },
     { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-01-21`, typ: "grupy", zEtapu: ["gl", "po"], wycinek: { gl: [0, 11] }, wchodza: [46], grupa: 4, awans: 2, neutralny: true, dni: [0, 3, 6] },
     { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-01-30`, typ: "ko", neutralny: true },
     { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-02-03`, typ: "final4", neutralny: true, dni: [0, 3] },
@@ -81,7 +91,8 @@ zarejestruj({
     { kod: "pf", nazwa: "półfinał", data: `${R}-10-01`, typ: "ko", neutralny: true },
     { kod: "f", nazwa: "finał", data: `${R}-10-03`, typ: "ko", neutralny: true },
   ]; },
-  osoba: polskaKadra("fU19"),
+  // 2.1.23 (a): rocznik edycji z regulaminu UEFA (2027: urodzeni 1.01.2008 i później) — także w turnieju finałowym (wrzesień), gdy dzień gry jest już w nowym roku szkolnym
+  osoba: (s, z, o, E) => (progKadry(s, z, o, "fU19", rocznikU19Futsal(E.sezon)) ? E.druzyny.findIndex((d) => d.polska) : undefined),
 });
 
 //  • H20 — Mistrzostwa Europy kobiet w futsalu (katalog, w tle; postacie gry to mężczyźni — bez osób): uefa.com „UEFA Women's Futsal EURO
@@ -184,10 +195,16 @@ zarejestruj({
     return [...EUROPA_PLAZA.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()), polska: k === "Polska" || undefined })),
       ...POZA_UEFA_PLAZA.map((k) => ({ nazwa: k, kraj: k, sila: silaRank(s, "plaza", k, r.f()) })), { nazwa: gosp, kraj: gosp, sila: silaRank(s, "plaza", gosp, r.f()) }];
   },
-  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
-    { kod: "kg", nazwa: "kwalifikacje europejskie — faza grupowa", data: `${R - 1}-10-04`, typ: "grupy", wchodza: N(24, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 1, 2] },
-    { kod: "k16", nazwa: "kwalifikacje europejskie — 1/8 finału", data: `${R - 1}-10-08`, typ: "ko", neutralny: true },
-    { kod: "kf", nazwa: "kwalifikacje europejskie — grupy finałowe", data: `${R - 1}-10-10`, typ: "grupy", grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
+  etapy: (R, E) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i);
+    // 2.1.23 (a): MŚ 2027 — beachsoccer.com „El Salvador appointed host nation for the FIFA Beach Soccer World Cup 2027” (16.12.2026): turniej
+    // „w drugiej połowie 2027”, 4 miejsca UEFA jeszcze nierozstrzygnięte — kwalifikacje europejskie NIE odbyły się w październiku 2026.
+    // MODEL: kwalifikacje 2027 — 28.06–6.07.2027 (lipcowy termin jak w Baku 2–9.07.2023, beachsoccer.com; poza turniejami EBSL), format jak 2025.
+    // Edycja z kwalifikacjami rozegranymi już w październiku 2026 (zapis sprzed 2.1.23) zostaje w dawnym terminie.
+    const kw = R === MS.plaza.edycja && !E?.etapy.some((x) => x.kod === "kg" && x.mecze[0]?.data.slice(0, 7) === `${R - 1}-10`) ? [`${R}-06-28`, `${R}-07-01`, `${R}-07-03`] : [`${R - 1}-10-04`, `${R - 1}-10-08`, `${R - 1}-10-10`];
+    return [
+    { kod: "kg", nazwa: "kwalifikacje europejskie — faza grupowa", data: kw[0], typ: "grupy", wchodza: N(24, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 1, 2] },
+    { kod: "k16", nazwa: "kwalifikacje europejskie — 1/8 finału", data: kw[1], typ: "ko", neutralny: true },
+    { kod: "kf", nazwa: "kwalifikacje europejskie — grupy finałowe", data: kw[2], typ: "grupy", grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
     { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-${R === MS.plaza.edycja ? "11-05" : "05-01"}`, typ: "grupy", zEtapu: ["kf"], wchodza: N(POZA_UEFA_PLAZA.length + 1, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
     { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-${R === MS.plaza.edycja ? "11-11" : "05-07"}`, typ: "ko", neutralny: true },
     { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-${R === MS.plaza.edycja ? "11-13" : "05-09"}`, typ: "final4", neutralny: true, dni: [0, 2] },
@@ -283,3 +300,30 @@ zarejestruj({
 // H24: punkty startowe rankingu (model) — listy federacji z tego modułu
 ustawStartRankingu({ uefa: [...UEFA_FUTSAL, "Wyspy Owcze"], inne: POZA_UEFA_FUTSAL }, { europa: [...EBSL.dywizjaA2027, ...EBSL.dywizjaB2027, ...EUROPA_PLAZA], inne: POZA_UEFA_PLAZA });
 export const RANKING_SENIORZY = ["euroFutsal", "msFutsal", "towFutsal", "msPlaza", "ebsl"];
+
+/** 2.1.23 (a): zwolnienie z klubu na mecze reprezentacji Polski w turniejach w tle (EURO, MŚ, U-19 EURO, EBSL, turniej towarzyski) — dotąd
+ *  mecz turnieju nie zwalniał z meczu klubowego hali (tylko zgrupowania z `kadryFPDnia`). Kadra A futsalu — FIFA Futsal International Match
+ *  Calendar 2025–2028 (FIFA, 28.08.2025): mecz w oknie Type I / II → zwolnienie na całe okno; turniej finałowy (poza oknami) — MŚ od rana
+ *  12 dni przed startem, EURO (mistrzostwa konfederacji) od rana 10 dni przed startem, do dnia ostatniego meczu Polski w etapie.
+ *  MODEL: pozostałe kadry (U-19 futsalu, plaża — kalendarza zwolnień FIFA dla plaży w źródłach brak) i mecze poza oknami — tylko dni meczów.
+ *  Tylko odczyt (bez losowania): zwraca nazwę rozgrywek albo undefined. */
+export function zwolnienieReprFP(s: StanGry, zid: string, iso: string): string | undefined {
+  const W = odczytSwiata(s); if (!W) return undefined; const kadraA = nazwaKadry("fA");
+  for (const E of Object.values(W) as EdycjaT[]) {
+    const P = E.osoby?.[zid]; if (E.koniec || P === undefined) continue;
+    const K = katalogSwiata().find((k) => k.kod === E.kod); if (!K?.kadra) continue;
+    const defs = K.etapy(E.sezon, E); const i = defs.findIndex((d) => !E.etapy.some((x) => x.kod === d.kod)); if (i < 0) continue;
+    const d: DefEtapu = defs[i]; const ucz = uczestnicy(E, defs, i); if (!ucz?.includes(P)) continue;
+    const dni = d.typ === "dwumecz" ? [d.dni?.[0] ?? 0, d.dni?.[1] ?? 7] : d.typ === "final4" ? [d.dni?.[0] ?? 0, d.dni?.[1] ?? 2] : (d.dni ?? [0]);
+    const daty = dni.map((x) => dodajDni(d.data, x));
+    if (daty.includes(iso)) return E.nazwa;
+    if (K.kadra !== kadraA) continue;
+    if (daty.some((dm) => oknaFifaFutsal(Number(dm.slice(0, 4))).some((w) => w.od <= dm && dm <= w.do && w.od <= iso && iso <= w.do))) return E.nazwa;
+    const iG = defs.findIndex((x) => x.kod === "g");
+    if ((E.kod === "euroFutsal" || E.kod === "msFutsal") && iG >= 0 && i >= iG) {
+      const od = dodajDni(defs[iG].data, E.kod === "msFutsal" ? -12 : -10); const doD = daty.reduce((a, b) => (b > a ? b : a));
+      if (od <= iso && iso <= doD) return E.nazwa;
+    }
+  }
+  return undefined;
+}

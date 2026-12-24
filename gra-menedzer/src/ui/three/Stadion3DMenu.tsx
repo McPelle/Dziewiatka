@@ -29,7 +29,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     // i wokół stały zastępcze klocki z płaskim dachem. Teraz scena startuje po wczytaniu modeli (najwyżej 2,5 s; do tego czasu
     // widać zapamiętany kadr tła), a przy błędzie — od razu jak dotąd.
     let stop: (() => void) | null = null, anulowano = false;
-    const uruchom = () => { if (!anulowano && !stop) stop = startujScene(el, { nazwa: "menu-stadion", antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => {
+    const uruchom = () => { if (!anulowano && !stop) stop = startujScene(el, { nazwa: "menu-stadion", antialias: !lekka, tylkoWebGL: true /* murawa, niebo i kibice to shadery GLSL — WebGPU i tak zawsze oddawało scenę do WebGL, a przy odmowie zostawała biała płyta */, styl: { touchAction: "none" } }, (sz) => {
     const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : tlo ? 1.5 : 2)); renderer.setSize(W(), H());

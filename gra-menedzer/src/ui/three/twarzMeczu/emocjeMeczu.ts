@@ -169,7 +169,7 @@ export const wzmocnienieLod = (lod: LodTwarzy) => (lod === 1 ? 1.3 : 1.15);
 export function skoraWysilku(e: EmocjaZywa, wysilek: number, zmeczenie: number, ciemna: number): { rumieniec: number; pot: number; bladosc: number } {
   const rum = cl((e.rumieniec ?? 0) * 0.8 + wysilek * 0.45 + zmeczenie * 0.25) * (1 - ciemna * 0.6);
   const pot = cl(0.12 + wysilek * 0.45 + zmeczenie * 0.55);
-  const blad = cl((e.bol ?? 0) * 0.6);
+  const blad = cl((e.bol ?? 0) * 0.25); // 2.1.24 (uwaga koordynatora): przy kontuzji lekkie blednięcie — było ×0,6 (skóra „biała jak papier”)
   return { rumieniec: rum, pot, bladosc: blad };
 }
 /** Oddech ustami przy zadyszce: otwarcie szczęki w rytmie oddechu (faza z rig.oddechF). */

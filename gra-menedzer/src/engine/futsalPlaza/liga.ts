@@ -3,11 +3,14 @@
 import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
 import { rozgrywki, terminy } from "./rozgrywki";
-import { regionLigi } from "./piramida";
+import { normWoj, regionLigi } from "./piramida";
 import { MIASTA } from "./puchar";
 import { KLUBY_FE_2026, KLUBY_PE_2026, TERMINARZ_FE_2026, TERMINY_FE_2026, realneFE, realnePE } from "./kluby2026";
 import type { LigaFP, MeczFP } from "./typy";
 import { losTabeli } from "../tabelaLosowanie";
+import { MIASTA_WOJ } from "../../data/miastaWoj";
+import { dataB } from "../smaczkiB/stan";
+import { sezonDaty } from "./zgoda";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
 
@@ -18,6 +21,32 @@ function miastaRegionu(s: StanGry, woj: string | undefined, dysc: "futsal" | "pl
   const morze = ["Gdańsk", "Gdynia", "Sopot", "Kołobrzeg", "Ustka", "Władysławowo", "Łeba", "Międzyzdroje", "Darłowo", "Hel", "Łódź", "Warszawa", "Poznań", "Wrocław", "Szczecin", "Białystok"];
   const baza = dysc === "plaza" ? morze : wszystkie.length >= ile ? wszystkie : [...new Set([...wszystkie, ...Object.values(s.kluby).map((k) => k.miasto)])].sort();
   return r.tasuj([...baza]).slice(0, ile);
+}
+/** 2.1.23 (miasta ZPN): próg nowej reguły nazw III ligi futsalu — pierwszy sezon (futsalowy, 1.07–30.06), którego ligi fZPN biorą miasta
+ *  z własnego województwa. Ustalany raz, przy pierwszym wywołaniu ligaFP po wejściu zmiany: stan bez lig (nowa gra) — bieżący sezon;
+ *  stary zapis z ligami — dopiero następny sezon (trwający sezon i ligi już utworzone bez zmian). Pole zapisu opcjonalne. */
+function progMiastZPN(s: StanGry, st: ReturnType<typeof stanFP>): number {
+  if (st.miastaZPNOd === undefined) { const biez = sezonDaty(dataB(s)); st.miastaZPNOd = Object.keys(st.ligi).length ? biez + 1 : biez; }
+  return st.miastaZPNOd;
+}
+/** 2.1.23 (miasta ZPN): miejscowości województwa z danych gry — najpierw miasta (MIASTA[woj]), potem mniejsze miejscowości
+ *  (MIASTA_WOJ „województwo|miejscowość” i miejscowości klubów 11-osobowych z tym województwem), bez powtórzeń. */
+export function miejscowosciWoj(s: StanGry, woj: string): { miasta: string[]; mniejsze: string[] } {
+  const miasta = [...(MIASTA[woj] ?? [])]; const juz = new Set(miasta);
+  const mniejsze = [...new Set([...Object.keys(MIASTA_WOJ).filter((k) => k.startsWith(`${woj}|`)).map((k) => k.slice(woj.length + 1)),
+    ...Object.values(s.kluby).filter((k) => normWoj(k.woj) === woj && !!k.miasto).map((k) => k.miasto)])].filter((m) => !juz.has(m)).sort();
+  return { miasta, mniejsze };
+}
+/** 2.1.23 (miasta ZPN): nazwy drużyn III ligi futsalu w województwie — osobny strumień „miastaZPN2” (strumienie „miasta” i „liga” bez zmian);
+ *  każda drużyna z innej miejscowości województwa (miasta, potem mniejsze), nazwa unikalna względem klubów 11-osobowych i drużyn
+ *  wszystkich lig oraz pucharów hali i plaży w stanie gry. */
+function nazwyZPN(s: StanGry, woj: string, ile: number, klucz: string, zajete: Set<string>): { nazwa: string; miasto: string }[] {
+  const r = losFP(s, "miastaZPN2", klucz); const { miasta, mniejsze } = miejscowosciWoj(s, woj);
+  const lista = [...r.tasuj(miasta), ...r.tasuj(mniejsze)]; const out: { nazwa: string; miasto: string }[] = []; let p = 0;
+  const wolna = (m: string) => r.tasuj([...RDZEN.futsal]).map((x) => `${x} ${m}`).find((n) => !zajete.has(n));
+  while (out.length < ile && p < lista.length) { const m = lista[p++]; const n = wolna(m); if (n) { zajete.add(n); out.push({ nazwa: n, miasto: m }); } }
+  for (let i = 0; out.length < ile && i < lista.length * 2; i++) { const m = lista[i % lista.length]; const n = wolna(m); if (n) { zajete.add(n); out.push({ nazwa: n, miasto: m }); } } // zapas: druga drużyna z miejscowości
+  return out;
 }
 function okrezny(n: number, rewanz: boolean): [number, number][][] {
   const ids = Array.from({ length: n % 2 ? n + 1 : n }, (_, i) => i); const N = ids.length; const out: [number, number][][] = [];
@@ -32,7 +61,7 @@ function okrezny(n: number, rewanz: boolean): [number, number][][] {
 export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undefined, druzynaOsoby?: { nazwa: string; miasto: string }): LigaFP {
   // 2.1.18: I i II liga futsalu w grupach wg ZPN (regulamin PZPN II/25 z 11.08.2025) — klucz i miasta grupy; reszta bez zmian
   const r0 = rozgrywki(kod); const reg = regionLigi(kod, r0.poziom, woj); const key = `${kod}|${rok}|${reg.id}`;
-  const st = stanFP(s); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
+  const st = stanFP(s); progMiastZPN(s, st); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
   const r = losFP(s, "liga", key);
   const miasta = reg.woj ? losFP(s, "miasta", key).tasuj(reg.woj.flatMap((w) => MIASTA[w] ?? [])).slice(0, r0.druzyn) : miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
   const uzyte = new Set<string>();
@@ -46,6 +75,13 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   });
   // 2.1.19 (H6): Ekstraklasa plażowa 2026 — 6 klubów ze źródła związkowego na pierwszych miejscach listy; nazwy po losowaniu (los „liga” bez zmian)
   if (realnePE(kod, rok)) KLUBY_PE_2026.forEach((k, i) => { if (i < druzyny.length) druzyny[i] = { nazwa: k.nazwa, miasto: k.miasto, sila: druzyny[i].sila }; });
+  // 2.1.23 (miasta ZPN): III liga futsalu w województwie od sezonu progu — nazwy i miasta z województwa (osobny los; siła z losu „liga” bez zmian)
+  const wZ = normWoj(reg.id);
+  if (kod === "fZPN" && MIASTA[wZ] && rok >= progMiastZPN(s, st)) {
+    const zajete = new Set<string>([...Object.values(s.kluby).map((k) => k.nazwa), ...Object.values(st.ligi).flatMap((x) => x.druzyny.map((d) => d.nazwa)),
+      ...Object.values(st.puchary ?? {}).flatMap((x) => x.druzyny.map((d) => d.nazwa)), ...(druzynaOsoby ? [druzynaOsoby.nazwa] : [])]);
+    nazwyZPN(s, wZ, druzyny.length, key, zajete).forEach((n, i) => { druzyny[i] = { ...n, sila: druzyny[i].sila }; });
+  }
   if (druzynaOsoby && !druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
   const terminarz = realne ? TERMINARZ_FE_2026.map((k) => k.map(([a, b]) => [a, b] as [number, number])) : okrezny(druzyny.length, r0.format === "liga");
   const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: reg.nazwa ? `${r0.nazwa}, ${reg.nazwa}` : r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: realne ? [...TERMINY_FE_2026] : terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };

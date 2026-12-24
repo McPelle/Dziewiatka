@@ -55,8 +55,8 @@ export const Mecz3D = leniwy<Props<typeof Mecz.Mecz3D>>(() => Promise.all([impor
   naBlad: (p) => p.onBlad?.(), // brak kawałka (offline bez pamięci) → mecz w 2D, jak przy awarii WebGL
 });
 // Nowa scena meczu (sesja 4, mecz3d/MeczGrany3D): pełny ekran poziomo; błąd ładowania → stara scena (zapas)
-// 2.1.24 (sesja 5, hak): ubiór z generatora ubioru rejestruje haki postaci nowej sceny (mecz3d/ubiorPostaci) — ładowany razem ze sceną
-export const MeczGrany3D = leniwy<Props<typeof MeczG.MeczGrany3D>>(() => Promise.all([import("../mecz3d/MeczGrany3D"), import("../mecz3d/ubiorPostaci")]).then(([m]) => m.MeczGrany3D), {
+// 2.1.24 (sesja 5, hak): ubiór (mecz3d/ubiorPostaci) i emocje twarzy (mecz3d/emocjePostaci) rejestrują haki nowej sceny — ładowane razem ze sceną
+export const MeczGrany3D = leniwy<Props<typeof MeczG.MeczGrany3D>>(() => Promise.all([import("../mecz3d/MeczGrany3D"), import("../mecz3d/ubiorPostaci"), import("../mecz3d/emocjePostaci")]).then(([m]) => m.MeczGrany3D), {
   zastepczy: () => <Wczytywanie wysokosc={260} napis="Wczytywanie stadionu 3D…" />,
   naBlad: (p) => p.onBlad?.(),
 });

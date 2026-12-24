@@ -25,12 +25,22 @@ export function ksztaltOgolny(klub: Klub, kol1: string, kol2: string): KsztaltSt
   }
   return { trybuny, narozniki: narozniki > 0, krzeselka: [kol1, kol2], wzor: "pasy", opis: "typowy stadion wg pojemności" };
 }
+/** Sesja 7: drobna mozaika krzesełek w Gdyni (Astra test-7) — wyłączona do 2.1.24. */
+export const MOZAIKA_GDYNI = false;
 /** Dachy: z kształtu stadionu + rozbudowa zadaszenia w obiektach klubu (1 = główna, 2 = wzdłuż boiska, 3+ = wszystkie). */
 export function ksztaltZDachami(ks: KsztaltStadionu, klub: Klub): KsztaltStadionu {
   const zad = klub.obiekty?.zadaszenie ?? 0;
   const zadaszone: Strona[] = zad >= 3 ? ["S", "N", "W", "E"] : zad === 2 ? ["S", "N"] : zad === 1 ? ["S"] : [];
   const trybuny: Partial<Record<Strona, TrybunaKsztalt>> = {};
   for (const st of Object.keys(ks.trybuny) as Strona[]) trybuny[st] = { ...ks.trybuny[st]!, dach: !!ks.trybuny[st]!.dach || zadaszone.includes(st) };
-  return { ...ks, trybuny };
+  // Wyłącznie lokalny profil renderowania. Dane wejściowe klubu i obiektu są tylko odczytywane.
+  const gdansk = klub.nazwa === "Lechia Gdańsk" || klub.stadion === "Polsat Plus Arena Gdańsk";
+  const gdynia = klub.nazwa === "Arka Gdynia" || klub.stadion === "Stadion Miejski w Gdyni";
+  // Mozaika Gdyni wyłączona w 2.1.23 (z kamery TV sektory wychodziły brunatne zamiast żółto-niebieskich); wraca w 2.1.24,
+  // gdy z daleka średni kolor sektora zgodzi się z dawnym układem (uśredniać gotowy kolor sektora, nie mieszać barw).
+  const mozaikaGdyni = MOZAIKA_GDYNI && gdynia;
+  const profil = { ...ks, trybuny, bursztyn: gdansk, detaleSiedzen: gdansk || mozaikaGdyni };
+  if (mozaikaGdyni) profil.wzor = "mozaika";
+  return profil;
 }
 
