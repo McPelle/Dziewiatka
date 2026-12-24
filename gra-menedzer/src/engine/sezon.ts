@@ -111,7 +111,7 @@ import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga g
 import { graWRezerwachAI, kompensataPrzygotowan, mnoznikRozwojuKlubu, tygodniePrzygotowanAI } from "./rownowaga/rozwoj"; // rozwój: te same mnożniki dla wszystkich
 import { poMeczuAI } from "./rownowaga/morale";
 import { atmosferaMeczuAI } from "./rownowaga/kalendarzAI";
-import { przelozeniaAktywne, zaplanujZalegly, zalegleDo, usunZalegly, wlaczPrzelozenia } from "./zalegleMecze";
+import { meczGracza, przelozeniaAktywne, zaplanujZalegly, zalegleDo, usunZalegly, wlaczPrzelozenia, type ZaleglyMecz } from "./zalegleMecze";
 import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja";
 import { planPodRywala } from "./karuzelaTrenerska/planMeczu"; // P33: plan trenera AI na rywala // N33 + punkt 43: formacja AI (tożsamość trenera, pod rywala, poziom trudności)
 import { dopisekStylu, raportSkautaTrenera, tydzienTozsamosci } from "./karuzelaTrenerska/tozsamosc"; // punkt 43: tożsamość taktyczna trenerów AI
@@ -1397,7 +1397,15 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
     const profK = profilKibicowMeczu(s, dom, gosc); // łatka 1.9: relacja kibiców pierwszych drużyn (frekwencja, sektory, służby, kategoria)
     let pog = moj ? pogodaWDniuMeczu(s, kd.miasto, s.kolejka, liga.terminarz.length) : pogodaMeczuKlubu(s, dom); // generator pogody: klimat miejsca + data + boisko (Twój mecz: ta sama aura co w prognozie/na żywo)
     // [rozgrywki] 2.1.22 (d2, etap 1): mecz klubów AI odwołany przez sędziego — zaległy, rozgrywany w terminie zastępczym (zalegleMecze.ts)
-    if (!moj && !opcje?.zalegly && pog.odbywa === false && przelozeniaAktywne(s) && r < liga.terminarz.length - 1) { zaplanujZalegly(s, liga, r, dom, gosc, pog.decyzja ?? pog.nazwa); return null; }
+    if (!opcje?.zalegly && pog.odbywa === false && przelozeniaAktywne(s) && r < liga.terminarz.length - 1) {
+      const z = zaplanujZalegly(s, liga, r, dom, gosc, pog.decyzja ?? pog.nazwa);
+      if (moj) { // etap 1B: mecz klubu gracza — osobny dzień meczowy w tygodniu następnej kolejki (planTygodnia)
+        const [rr, mm, dd] = z.data.split("-").map(Number);
+        wiadomosc(s, `${/mgła/.test(pog.decyzja ?? "") ? "🌫" : /wiatr|Burza/i.test(pog.decyzja ?? "") ? "🌪" : /śnieg|zmroż|lód|oblodz/i.test(pog.decyzja ?? "") ? "❄️" : "🌧"} Mecz ${wMiejscowosci(kd.miasto)} nie odbył się w terminie. ${pog.decyzja ?? ""} Termin zastępczy: ${dd}.${String(mm).padStart(2, "0")}.${rr} (w tygodniu następnej kolejki) — do tego czasu mecz zaległy w tabeli.`);
+        zapiszPrzelozenie(s, { powod: "aura", organ: "sędzia i organ prowadzący rozgrywki", opis: "boisko nie nadaje się do gry — mecz zaległy w terminie zastępczym w środku tygodnia", zgoda: true }); // P95
+      }
+      return null;
+    }
     if (moj && s.prognoza?.zmiana) wiadomosc(s, `🌦 Prognoza się nie sprawdziła: zamiast „${s.prognoza.p.nazwa}” ${wMiejscowosci(kd.miasto)} — ${pog.nazwa}.`);
     // Rodzaj murawy gospodarza (fallback wg szczebla dla starszych zapisów).
     const murawa = kd.murawa ?? (kd.poziom <= 2 ? "podgrzewana" : kd.poziom <= 4 ? "naturalna" : "sztuczna");
@@ -2534,15 +2542,30 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 
 /** [rozgrywki] 2.1.22: rozgrywa zaległe mecze z terminem do `dzis` (null — wszystkie; `ligaNazwa` — tylko tej ligi), tą samą ścieżką
  *  co mecz kolejki; wynik trafia do liga.wyniki[kolejka]. Mecz klubu gracza w etapie 1 nie jest przekładany. */
-export function rozegrajZalegle(s: StanGry, dzis: Date | null, ligaNazwa?: string) {
-  for (const z of zalegleDo(s, dzis)) {
+export function rozegrajZalegle(s: StanGry, dzis: Date | null, ligaNazwa?: string, tylko?: ZaleglyMecz): Wynik[] {
+  const out: Wynik[] = [];
+  for (const z of tylko ? [tylko] : zalegleDo(s, dzis)) {
     if (ligaNazwa && z.liga !== ligaNazwa) continue;
     usunZalegly(s, z);
     const liga = s.ligi.find((l) => l.nazwa === z.liga); if (!liga || !liga.kluby.includes(z.dom) || !liga.kluby.includes(z.gosc)) continue;
     const w = meczKolejki(s, liga, z.kolejka, z.dom, z.gosc, { zalegly: true }); if (!w) continue;
-    (liga.wyniki[z.kolejka] ??= []).push(w);
-    if (liga === mojaLiga(s)) wiadomosc(s, `📋 Zaległy mecz ${z.kolejka + 1}. kolejki (${z.powod.replace(/\.$/, "")}): ${s.kluby[z.dom]?.nazwa} – ${s.kluby[z.gosc]?.nazwa} ${w.gd}:${w.gg}.`);
+    (liga.wyniki[z.kolejka] ??= []).push(w); out.push(w);
+    poZaleglym(s, liga, z.kolejka, w);
+    if (liga === mojaLiga(s) && !meczGracza(s, z)) wiadomosc(s, `📋 Zaległy mecz ${z.kolejka + 1}. kolejki (${z.powod.replace(/\.$/, "")}): ${s.kluby[z.dom]?.nazwa} – ${s.kluby[z.gosc]?.nazwa} ${w.gd}:${w.gg}.`);
   }
+  return out;
+}
+/** Po meczu zaległym — to, co po meczu kolejki liczy się per mecz: premie za punkty i zwycięstwa, passa, wydział gier i szatnia. */
+function poZaleglym(s: StanGry, liga: Liga, r: number, w: Wynik) {
+  const moj = w.dom === s.mojKlub || w.gosc === s.mojKlub;
+  { const pp = premiePunktoweKolejki(s, [w]); if (pp > 0 && moj) wiadomosc(s, `💵 Premie za punkty z umów zawodników: ${zl(pp)}.`); }
+  premieZwyciestwAmatorow(s, liga, [w]);
+  if (moj && !w.walkower) poMeczuWydzial(s, w, s.ligi.indexOf(liga), r);
+  if (moj) { try { poKolejceSzatni(s, w); } catch { /* relacje w szatni */ } }
+  const kd = s.kluby[w.dom], kg = s.kluby[w.gosc]; if (!kd || !kg) return;
+  if (w.gd > w.gg) { kd.seria = (kd.seria ?? 0) > 0 ? (kd.seria ?? 0) + 1 : 1; kg.seria = (kg.seria ?? 0) < 0 ? (kg.seria ?? 0) - 1 : -1; }
+  else if (w.gd < w.gg) { kg.seria = (kg.seria ?? 0) > 0 ? (kg.seria ?? 0) + 1 : 1; kd.seria = (kd.seria ?? 0) < 0 ? (kd.seria ?? 0) - 1 : -1; }
+  else { kd.seria = 0; kg.seria = 0; }
 }
 
 export function nowySezon(s: StanGry) {

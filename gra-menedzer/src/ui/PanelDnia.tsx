@@ -47,7 +47,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
   // kariera zawodnika: mecz dnia jego drużyny (liga, puchar, sparing, liga juniorów) — to samo wejście „na żywo”
   const md: MeczDniaZawodnika | null = zawodnik ? zawodnik.meczDnia : null;
   // policzone raz na render (zapisanyMecz czyta i parsuje zapis z localStorage)
-  const paraLigi = zawodnik ? (md && (md.rodzaj === "liga" || md.rodzaj === "junior") ? md.para : null) : d.typ === "mecz" ? paraMojegoMeczu(s) : null;
+  const paraLigi = zawodnik ? (md && (md.rodzaj === "liga" || md.rodzaj === "junior") ? md.para : null) : d.typ === "mecz" ? paraMojegoMeczu(s) : d.typ === "zalegly" && d.zalegly ? [d.zalegly.dom, d.zalegly.gosc] as [string, string] : null;
   const zapisLigi = paraLigi ? zapisanyMecz(s, paraLigi) : null;
   const meczPucharu = zawodnik ? (md?.rodzaj === "puchar" ? meczPucharuGracza(s) : null) : d.typ === "puchar" ? meczPucharuGracza(s) : null;
   const zapisPucharu = meczPucharu && !s.meczLivePuchar ? zapisanyMecz(s, meczPucharu.para) : null;
@@ -62,7 +62,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
     };
     // dzień meczowy: jak dawniej (mecz rozgrywa się od razu i przechodzimy do relacji); zwykły dzień: kartka kalendarza
     // pojawia się NATYCHMIAST po dotknięciu, a silnik liczy dzień w tle jej animacji (bez zamrożonego przycisku)
-    if (d.typ === "mecz" || d.typ === "europa" || meczPucharu) { policz(); return; }
+    if (d.typ === "mecz" || d.typ === "zalegly" || d.typ === "europa" || meczPucharu) { policz(); return; }
     setPrzejscie({ stary, licz: policz });
   };
   return (
@@ -98,8 +98,8 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
       <PrzyciskSuperpucharu s={s} data={d.data} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
       <PrzyciskSuperpucharuUefa s={s} data={d.data} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
       {/* główny przycisk na całą szerokość, poboczne akcje pod nim (zawijane) — na 375 px nic się nie ściska */}
-      <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || d.typ === "europa" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
-        <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "europa" ? (s.meczLiveUefa ? "⭐ Zatwierdź wynik meczu UEFA ›" : "⭐ Rozegraj mecz europejski ›") : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
+      <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || d.typ === "zalegly" || d.typ === "europa" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
+        <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "zalegly" ? (s.meczLive ? "📋 Zatwierdź wynik zaległego meczu ›" : "📋 Rozegraj zaległy mecz ›") : d.typ === "europa" ? (s.meczLiveUefa ? "⭐ Zatwierdź wynik meczu UEFA ›" : "⭐ Rozegraj mecz europejski ›") : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
       </Pressable>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {paraLigi && (
@@ -141,7 +141,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
       <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} zawodnik={zawodnik} />
       {karta !== null && <KartaDnia s={s} data={plan[karta]?.data ?? null} dzis={d.data} odswiez={odswiez} zawodnik={zawodnik}
         wydarzenia={plan[karta] ? [{ ikona: plan[karta].ikona, tekst: plan[karta].tytul }] : []}
-        zablokowany={plan[karta]?.typ === "mecz" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : plan[karta]?.typ === "europa" ? "Mecz w europejskich pucharach." : karta < d.idx ? "Ten dzień już minął." : null}
+        zablokowany={plan[karta]?.typ === "mecz" || plan[karta]?.typ === "zalegly" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : plan[karta]?.typ === "europa" ? "Mecz w europejskich pucharach." : karta < d.idx ? "Ten dzień już minął." : null}
         onClose={() => setKarta(null)} />}
       {!zawodnik && treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
       {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { setPucharLive(null); s.meczLivePuchar = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}

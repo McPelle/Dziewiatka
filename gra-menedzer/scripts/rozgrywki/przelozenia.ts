@@ -11,22 +11,29 @@ async function main() {
   const { nowaGra, tabelaLigi } = await import("../../src/engine/swiat");
   const { SCIEZKI } = await import("../../src/data/sciezki");
   const { rozpocznijKariere, nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego } = await import("../../src/engine/sezon");
-  const { dalejDzien } = await import("../../src/engine/dzien");
+  const { dalejDzien, dzisiaj } = await import("../../src/engine/dzien");
   const N = Number(arg("--sezony", "3"));
   ustawZiarno(Number(arg("--ziarno", "2026")));
   const s = nowaGra("Przełożenia", SCIEZKI.find((x) => x.id === arg("--sciezka", "krakow-i"))!);
-  const kl = Object.values(s.kluby).find((k) => k.poziom === 6 && !k.rezerwaDla && !k.pozaPiramida)!; rozpocznijKariere(s, kl.id);
+  const kl = Object.values(s.kluby).find((k) => k.poziom === Number(arg("--poziom", "6")) && !k.rezerwaDla && !k.pozaPiramida)!; rozpocznijKariere(s, kl.id);
   const bledy: string[] = []; const wiersze: Record<string, string | number>[] = [];
-  const powody: Record<string, number> = {};
+  const powody: Record<string, number> = {}; const gracza = { ile: 0, dzien: 0 };
   const MIES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
   for (let n = 0; n < N; n++) {
     const sezon = s.sezon; const widziane = new Set<string>(); const naPoziom: Record<number, { ile: number; mies: Record<string, number> }> = {};
     const klucz = (z: { liga: string; kolejka: number; dom: string; gosc: string }) => `${z.liga}|${z.kolejka}|${z.dom}|${z.gosc}`;
     for (let i = 0; i < 800 && !s.koniecSezonu; i++) {
       if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else break; }
+      const dz = s.okres ? null : dzisiaj(s);
+      if (dz?.typ === "zalegly" && dz.zalegly) { const z = dz.zalegly, lg = s.ligi.find((l) => l.nazwa === z.liga)!; const przed = lg.wyniki[z.kolejka]?.length ?? 0;
+        dalejDzien(s); gracza.dzien++;
+        void przed; if (!(lg.wyniki[z.kolejka] ?? []).some((w) => w.dom === z.dom && w.gosc === z.gosc) || (s.zalegle ?? []).includes(z)) bledy.push(`${sezon}: zaległy mecz gracza (${z.kolejka + 1}.) w dniu ${dz.nazwa} bez wyniku: przed ${przed}, po ${lg.wyniki[z.kolejka]?.length}, wciąż na liście ${(s.zalegle ?? []).includes(z)}, kolejka gry ${s.kolejka}, terminarz ${lg.terminarz.length}, klub gracza ${s.mojKlub} ${z.dom}-${z.gosc} ${z.data}, w lidze ${lg.kluby.includes(z.dom)}/${lg.kluby.includes(z.gosc)}`);
+        if (![1, 2, 3].includes(dz.idx)) bledy.push(`${sezon}: zaległy mecz gracza w dniu ${dz.nazwa}`);
+        continue; }
       dalejDzien(s);
       for (const z of s.zalegle ?? []) {
         if (z.sezon !== sezon || widziane.has(klucz(z))) continue; widziane.add(klucz(z));
+        if (z.dom === s.mojKlub || z.gosc === s.mojKlub) gracza.ile++;
         const lg = s.ligi.find((l) => l.nazwa === z.liga); const p = lg?.poziom ?? 0; const e = (naPoziom[p] ??= { ile: 0, mies: {} });
         const K = await import("../../src/engine/kalendarz");
         const d0 = lg ? K.dateKolejki(s.sezon, lg.terminarz.length, z.kolejka, K.kalendarzSzczebla(lg.nazwa, lg.poziom)) : new Date(z.data);
@@ -49,6 +56,7 @@ async function main() {
     if (n < N - 1) nowySezon(s);
   }
   console.table(wiersze);
+  console.log(`Mecze klubu gracza przełożone: ${gracza.ile}, rozegrane w dniu zaległego meczu: ${gracza.dzien} (reszta — w tle po zmianie klubu / bez wolnego dnia)`);
   if (process.argv.includes("--powody")) console.log(Object.entries(powody).sort((a, b) => b[1] - a[1]).map(([k, v]) => `  ${v}× ${k}`).join("\n"));
   if (bledy.length) { console.log(`\n✗ ${bledy.length}:\n  ` + bledy.slice(0, 20).join("\n  ")); process.exit(1); }
   console.log(`\n✓ przełożenia: ${N} sezonów — zaległe mecze rozegrane w terminach zastępczych, kolejki i tabele kompletne`);
