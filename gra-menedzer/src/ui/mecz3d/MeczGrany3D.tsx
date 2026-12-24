@@ -318,7 +318,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const cv = document.createElement("canvas"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
         const pt: ProjektTekstura = { tex, gotowe: { value: 0 } }; projektyHali.set(kl, pt);
         const n = HALA.h.projekt(sd);
-        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, herb: n.herb ?? null, naszywki: n.naszywki });
+        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, herb: n.herb ?? null });
         void malujProjekt(pr, 1024, cv).then(() => { tex.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };

@@ -40,6 +40,7 @@ reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „H
 - Przepisy FIFA: w futsalu drużyna gra w osłabieniu 2 minuty albo do straconego gola; w piłce plażowej zawodnik wykluczony może być zastąpiony po 2 minutach.
 - Model: szansa na czerwoną drużyny w meczu (CZERWONA_FP.szansa), tempo goli rywala w przewadze ×2,5 przez 2 minuty meczu (futsal 40 min, plaża 36 min); w futsalu najwyżej 1 gol w przewadze.
 - Osobny los (losFP "czerwona") — podstawowe wyniki bez zmian; na plaży dalej bez remisów (dogrywka / karne — P136).
+- 2.1.20 — audyt wg FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25: Przepis 3.8 w obu tekstach — osłabienie 2 min albo do gola rywala w przewadze, więc **także na plaży najwyżej 1 gol w przewadze** (wcześniej bez limitu); dwie jednoczesne czerwone na plaży — część wspólna bez przewagi (osobny los „czerwonaMinPlaza”). Przepis 12.3 (oba teksty): tylko żółta i czerwona kartka — **niebieskiej kartki nie ma** (`KARTKI_FP`). Obsada: Przepis 5.1 — dwóch sędziów, Przepis 6.1 — trzeci, czwarty i mierzący czas „may be appointed” (obowiązkowi tylko w meczach międzynarodowych, 6.3) — obsada wg szczebla zgodna; czwarty sędzia — nie modelowany. Test: parytet 100.
 
 ## Faule akumulowane i 4 sekundy — futsal (2.1.17, model gry)
 - Przepisy FIFA (futsal): 5 fauli drużyny na połowę bez kary; od 6. faulu rywal wykonuje rzut z drugiego punktu karnego (10 m) bez muru. Przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala.

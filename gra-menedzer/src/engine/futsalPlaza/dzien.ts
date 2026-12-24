@@ -216,7 +216,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           const up = uprawnienie(s, g.z, L.dysc, g.u.druzyna);
           if (g.u.uprawnionyOd && L.terminy[k] < g.u.uprawnionyOd) return false; // 2.1.19 (H33): jeszcze bez uprawnienia (okno)
           const kz = `${g.z.id}|${L.terminy[k]}`; if (zagrali.has(kz) && zagrali.get(kz) !== L.key) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "📅", tekstFP(s, "kolizja", `kolfp|${g.z.id}|${L.key}|${k}`, { imie: pelne(g.z), druzyna: g.u.druzyna, dysc: NAZWA_DYSC[L.dysc] }), 1); return false; }
-          if (!up.moze || g.z.uraz || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; }
+          if (!up.moze || g.z.uraz || (g.z.kontuzja ?? 0) > 0 || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; } // 2.1.20: także uraz 11 × 11 zapisany jeszcze w kolejkach (z.kontuzja przed synchronizacją urazów)
           { const ob = graWOkresiePrzygotowawczym(s, g.z, g.o, L.terminy[k]); if (!ob.moze) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "⛺", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna}: ${ob.powod}.`, 1); return false; } } // 2.1.19 (P144)
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
           // 2.1.20: powołanie do reprezentacji 11 × 11 w dniu meczu (wspólne API klubów: generatorReprezentacji.naKadrze) — mecz hali opuszcza

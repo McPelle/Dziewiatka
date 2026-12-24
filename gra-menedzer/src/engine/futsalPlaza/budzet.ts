@@ -70,7 +70,9 @@ export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMec
   if (!amator) { // fundusz zawodników (wynagrodzenia + premie za zwycięstwa) z przychodów minus pozostałe koszty, minus margines; premie najwyżej 30% funduszu
     const w = koszty.find((x) => x.tytul.startsWith("wynagrodzenia")), pr = koszty.find((x) => x.tytul.startsWith("premie"));
     const reszta = sum(przychody) - (sum(koszty) - (w?.kwota ?? 0) - (pr?.kwota ?? 0)); const fundusz = Math.max(w?.kwota ?? 0, zaokr(reszta * (1 - zPoziomu(MARGINES, szF))));
-    if (pr) pr.kwota = Math.min(pr.kwota, zaokr(fundusz * 0.3)); if (w) w.kwota = Math.max(w.kwota, fundusz - (pr?.kwota ?? 0)); }
+    // KONTROLA 154 (finanse 10 sezonów): premie mieszczą się w funduszu — gdy fundusz = zwroty z umów (dolna granica), premia nie dochodzi
+    // ponad plan (dawniej dopisywana na wierzch dawała 15% drużyn II ligi z deficytem). MODEL: plan budżetu jak generatorFinansow.
+    if (pr) pr.kwota = Math.min(pr.kwota, zaokr(fundusz * 0.3), Math.max(0, fundusz - (w?.kwota ?? 0))); if (w) w.kwota = Math.max(w.kwota, fundusz - (pr?.kwota ?? 0)); }
   else { const brak = sum(koszty) - sum(przychody); if (brak > 0) przychody.push({ tytul: "gmina i składki członków (pokrycie kosztów sezonu)", kwota: Math.ceil(brak / 100) * 100, model: true }); }
   return { druzyna, sezon: L.sezon, przychody, koszty, saldo: sum(przychody) - sum(koszty) };
 }
