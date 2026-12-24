@@ -13,7 +13,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 // rejestracja w Extranecie PZPN → zawodnik w klubie. Dodatkowo: ekwiwalent za wyszkolenie (U-23), umowa wstępna
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
+import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wyplacOdsprzedaz, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { koniecUmowy, przejscieDoKlubu } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
@@ -404,6 +404,7 @@ export function wykupZWypozyczenia(s: StanGry, zId: string): string | null {
   if (!z?.wykup) return "Brak opcji wykupu.";
   if (moj.kasa < z.wykup.kwota) return `Brakuje ${zl(z.wykup.kwota - moj.kasa)}.`;
   moj.kasa -= z.wykup.kwota; const par = s.kluby[z.wykup.klubId]; if (par) par.kasa += z.wykup.kwota;
+  wyplacOdsprzedaz(s, z, z.wykup.kwota, z.wykup.klubId, moj.id); // sell-on od kwoty wykupu (jak rozliczWykupyAI)
   z.macierzysty = undefined; z.wypozyczenieDo = undefined;
   przejscieDoKlubu(s, z, moj.nazwa); // ścieżka klubowa: wypożyczenie → etap własny od tego sezonu
   if (z.pensjaPelna) { z.pensja = z.pensjaPelna; z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }

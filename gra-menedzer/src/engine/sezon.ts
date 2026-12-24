@@ -2046,7 +2046,7 @@ function tydzien(s: StanGry) {
           moj.zawodnicy = moj.zawodnicy.filter((x) => x !== zz.id);
           kupiec.zawodnicy.push(zz.id);
           moj.kasa += kwota; kupiec.kasa -= kwota; ksieguj(s, moj.id, kwota, "transfery"); ksieguj(s, kupiec.id, -kwota, "transfery");
-          wyplacOdsprzedaz(s, zz, kwota, moj.id);
+          wyplacOdsprzedaz(s, zz, kwota, moj.id, kupiec.id);
           if (s.kapitan === zz.id) s.kapitan = null;
           s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== zz.id);
           przejscieDoKlubu(s, zz, kupiec.nazwa); zapiszTransfer(s, zz, moj.nazwa, kupiec.nazwa, "klauzula", kwota);
@@ -4885,6 +4885,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
     const stary = s.kluby[z.klubId];
     stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
     stary.kasa += o.kwota; // sprzedający dostaje całość od razu (resztę rat finansuje nabywca w kolejnych sezonach)
+    wyplacOdsprzedaz(s, z, o.kwota, stary.id, moj.id); // stara klauzula sell-on (np. dla klubu-wychowawcy) — jak w transferach AI (generatorRynku/umowy)
     if ((o.odsprzedazProc ?? 0) > 0) z.odsprzedaz = { klubId: stary.id, proc: Math.min(50, o.odsprzedazProc!) };
     if (raty > 1) {
       const reszta = o.kwota - terazKwota;
@@ -4926,18 +4927,30 @@ export function rozliczRaty(s: StanGry) {
   }
 }
 
-/** Wypłaca klauzulę odsprzedaży przy sprzedaży zawodnika: beneficjent dostaje %, sprzedający resztę. Zwraca wypłatę. */
-export function wyplacOdsprzedaz(s: StanGry, z: Zawodnik, cena: number, sprzedajacyId: string): number {
-  if (!z.odsprzedaz || cena <= 0) return 0;
-  const benef = s.kluby[z.odsprzedaz.klubId];
-  const payout = Math.round((cena * z.odsprzedaz.proc) / 100 / 100) * 100;
-  if (benef && benef.id !== sprzedajacyId && payout > 0) {
-    benef.kasa += payout;
-    const sprz = s.kluby[sprzedajacyId];
-    if (sprz) sprz.kasa -= payout;
-    if (sprzedajacyId === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${zl(payout)} (${z.odsprzedaz.proc}%) trafia do ${dopKlubu(benef.nazwa)} z transferu ${imieINazwisko(z)}.`);
-  }
+/** Wypłaca klauzulę odsprzedaży (sell-on) przy sprzedaży zawodnika: beneficjent dostaje % kwoty, sprzedający resztę.
+ *  Jeden kod dla każdego transferu definitywnego (gracz i AI, kupno, klauzula odstępnego, wykup z wypożyczenia, odkup,
+ *  pierwokup, wyjazd za granicę). Praktyka umów transferowych: „sell-on clause” — % kwoty NASTĘPNEGO transferu dla klubu,
+ *  który sprzedał zawodnika (zwykle 10–30%; FIFA RSTP art. 18ter zakazuje udziału w przyszłych kwotach tylko OSOBOM TRZECIM,
+ *  a definicja „osoby trzeciej” w RSTP wyłącza z niej poprzednie kluby zawodnika). Wpis w księdze (kategoria „transfery”) po obu stronach i wiadomość, gdy dotyczy klubu gracza.
+ *  `sprzedajacyId` = null — sprzedający spoza świata gry (dalszy transfer za granicą, generatorRynku/zagranica).
+ *  `kupujacyId` — gdy zawodnik wraca do klubu-beneficjenta (odkup, wykup, kupno), klauzula wygasa bez wypłaty: udział dotyczy
+ *  transferu do klubu trzeciego (MODEL — kupujący nie płaci sam sobie; cena odkupu jest z góry ustalona). Zwraca wypłatę. */
+export function wyplacOdsprzedaz(s: StanGry, z: Zawodnik, cena: number, sprzedajacyId: string | null, kupujacyId: string | null): number {
+  if (!z.odsprzedaz || cena <= 0) return 0; // bez kwoty (wolny, zgoda amatora) — klauzula czeka na płatny transfer
+  const payout = z.odsprzedaz.klubId !== kupujacyId ? wyplacUdzialOdsprzedazy(s, z.odsprzedaz, cena, sprzedajacyId, imieINazwisko(z)) : 0;
   delete z.odsprzedaz; // jednorazowa — dotyczy najbliższej sprzedaży
+  return payout;
+}
+/** Sama wypłata udziału sell-on (także dla zawodnika, który opuścił już świat gry — zapis w generatorRynku/zagranica). */
+export function wyplacUdzialOdsprzedazy(s: StanGry, ods: { klubId: string; proc: number }, cena: number, sprzedajacyId: string | null, kto: string, gdzie = ""): number {
+  const benef = s.kluby[ods.klubId];
+  const payout = Math.round((cena * ods.proc) / 100 / 100) * 100;
+  if (!benef || benef.id === sprzedajacyId || payout <= 0) return 0;
+  benef.kasa += payout; ksieguj(s, benef.id, payout, "transfery");
+  const sprz = sprzedajacyId ? s.kluby[sprzedajacyId] : undefined;
+  if (sprz) { sprz.kasa -= payout; ksieguj(s, sprz.id, -payout, "transfery"); }
+  if (sprz && sprz.id === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${zl(payout)} (${ods.proc}%) trafia do ${dopKlubu(benef.nazwa)} z transferu ${kto}.`);
+  if (benef.id === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${kto} zmienia klub${gdzie ? ` ${gdzie}` : sprz ? ` (sprzedaje ${sprz.nazwa})` : ""} za ${zl(cena)} — ${ods.proc}% kwoty, ${zl(payout)}, wpływa do Waszej kasy.`);
   return payout;
 }
 
@@ -5006,6 +5019,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
     if (wazny && !szansa(0.25)) return `${stary.nazwa} nie chce sprzedać ${z.nazwisko} — to ważny zawodnik.`;
     stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
     stary.kasa += cena;
+    wyplacOdsprzedaz(s, z, cena, stary.id, moj.id); // stara klauzula sell-on — jak przy każdym transferze definitywnym
     zapiszTransfer(s, z, stary.nazwa, moj.nazwa, cena > 0 ? "kupno" : "wolny", cena);
   } else {
     s.wolni = s.wolni.filter((x) => x !== z.id);
@@ -5048,6 +5062,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, stary.nazwa, moj.nazwa, "klauzula", z.klauzula);
   stary.kasa += z.klauzula;
+  wyplacOdsprzedaz(s, z, z.klauzula, stary.id, moj.id); // sell-on liczy się także od kwoty odstępnego
   moj.kasa -= koszt;
   z.klubId = moj.id; z.pensja = pensja; z.kontraktTyp = kontraktTyp(moj.poziom); z.kontraktDo = koniecUmowy(s, dlug, z.wiek);
   const kwota = z.klauzula; delete z.klauzula; // nowy klub negocjuje własne warunki — stara klauzula znika
@@ -5109,7 +5124,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   z.pensja = Math.max(z.pensja, pensjaDla(z.umiej, kupiec.poziom, s)); delete z.wystawiony; // SIL-033: pensja na szczebel kupca
   moj.kasa += o.kwota;
   kupiec.kasa -= o.kwota;
-  wyplacOdsprzedaz(s, z, o.kwota, moj.id); // klauzula odsprzedaży dla poprzedniego klubu, jeśli była
+  wyplacOdsprzedaz(s, z, o.kwota, moj.id, kupiec.id); // klauzula odsprzedaży dla poprzedniego klubu, jeśli była
   // Sprzedając wychowanka, klub zostawia sobie 15% z jego PRZYSZŁEJ odsprzedaży — wraca do kasy, gdy zabłyśnie gdzie indziej.
   if (z.wychowanek === moj.nazwa && !z.odsprzedaz) {
     z.odsprzedaz = { klubId: moj.id, proc: 15 };

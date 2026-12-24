@@ -30,6 +30,15 @@ stanu gry). Rozbudowuje istniejące moduły (`transfery.ts`, `rynekRealia.ts`, `
   + `ui/GieldaPlotek.tsx` (plotki, zagranica, zasady amatora).
 - `ui/zapis.ts`: `krok("rynek", migrujRynek)` — stan rynku + zamiana prawdziwych agentów ze starych zapisów na wymyślonych.
 
+## Klauzula sell-on (% od następnego transferu)
+Jedna wypłata dla wszystkich transferów definitywnych — `sezon.wyplacOdsprzedaz` (AI↔AI, gracz kupuje / sprzedaje, odstępne,
+wykup z wypożyczenia, odkup, pierwokup, wyjazd za granicę) i `zagranica.dalszeTransferyZagranica` (dalszy transfer zawodnika,
+który wyjechał: `RuchZagr.ods`). Wpis w księdze (kategoria „transfery”) po obu stronach, wiadomość, gdy dotyczy klubu gracza.
+Jednorazowa; transfer bez kwoty jej nie zużywa; powrót do klubu-beneficjenta ją wygasza bez wypłaty (MODEL). Kiedy klub
+zastrzega sell-on: `umowy.odsprzedazAI` (szanse i stawki 5–25% — MODEL; praktyka umów: zwykle 10–30%). Źródło dopuszczalności:
+FIFA RSTP art. 18ter zakazuje udziału w przyszłych kwotach transferowych osobom trzecim, a definicja „osoby trzeciej” w RSTP
+wyłącza z niej poprzednie kluby zawodnika — udział klubu w następnym transferze jest więc dozwolony. Tester: `npx tsx scripts/klauzule-kontraktow/tester.ts`.
+
 ## Tester
 ```
 npx tsx scripts/rynek/tester.ts [szczebel=1] [sezony=1] [probka=14]     # SCIEZKA=<indeks> — inny region

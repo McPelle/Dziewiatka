@@ -13,7 +13,7 @@ import { oknoSzczebla } from "../generatorRynku/okna";
 import { stanRynku } from "../generatorRynku/stan";
 import { jestAmatorem } from "../generatorRynku/amatorzy";
 import { bogatyKlub, miejsceWKadrze, realnyPozaCentralnym, realnyTransfer } from "../rynekRealia";
-import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, oknoOtwarte, oplataWypozyczenia, wiadomosc, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
+import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, oknoOtwarte, oplataWypozyczenia, wiadomosc, wyplacOdsprzedaz, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc, zakresUmiej } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { autoSklad } from "../mecz";
@@ -389,11 +389,12 @@ export function wykonajOdkup(s: StanGry, zId: string): string | null {
   if (z.macierzysty) return "Zawodnik jest teraz na wypożyczeniu — odkup po jego powrocie.";
   { const bp = blokadaOdejsciaPolaka(s, u.id, z); if (bp) return `${u.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}`; } // B3: klub zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
   m.kasa -= pr.kw ?? 0; u.kasa += pr.kw ?? 0;
+  wyplacOdsprzedaz(s, z, pr.kw ?? 0, u.id, m.id); // sell-on (np. klubu-wychowawcy) także od kwoty odkupu
   u.zawodnicy = u.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, u.nazwa, m.nazwa, "odkup", pr.kw);
   z.klubId = m.id; m.zawodnicy.push(z.id); przejscieDoKlubu(s, z, m.nazwa);
   z.pensja = Math.max(z.pensja, zadaniePlacowe(s, z, m.poziom)); z.kontraktTyp = kontraktTyp(m.poziom);
-  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, z.wiek), z.wiek); delete z.klauzula; delete z.wystawiony; delete z.odsprzedaz;
+  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, z.wiek), z.wiek); delete z.klauzula; delete z.wystawiony;
   nadajNumerNowemu(s, m, z);
   stanRynkuTr(s).prawa = stanRynkuTr(s).prawa.filter((p) => p.z !== zId);
   wiadomosc(s, `↩️ Klauzula odkupu: ${imieINazwisko(z)} wraca do klubu — zapłaciliście ${dopKlubu(u.nazwa)} ${zl(pr.kw ?? 0)}.`);
@@ -410,6 +411,7 @@ export function skorzystajZPierwokupu(s: StanGry, propId: string): string | null
   if (m.kasa < p.kw) return `Brakuje ${zl(p.kw - m.kasa)}.`;
   { const bp = blokadaOdejsciaPolaka(s, u.id, z); if (bp) return `${u.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}`; } // B3: klub zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
   m.kasa -= p.kw; u.kasa += p.kw;
+  wyplacOdsprzedaz(s, z, p.kw, u.id, m.id); // sell-on od kwoty wyrównanej oferty
   u.zawodnicy = u.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, u.nazwa, m.nazwa, "kupno", p.kw);
   z.klubId = m.id; m.zawodnicy.push(z.id); przejscieDoKlubu(s, z, m.nazwa);
