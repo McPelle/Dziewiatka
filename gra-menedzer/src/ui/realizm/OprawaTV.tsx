@@ -20,6 +20,7 @@ import { czyKadry } from "../transmisja/kadry/dane";
 import { BelkaKadr, StatystykiKadr } from "../transmisja/kadry/KadryTV";
 
 import { LogoOprawy } from "./oprawaTV/LogoOprawy";
+import { useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 export { LogoOprawy };
 
 const ZLOTO = "linear-gradient(135deg, #f6e27a 0%, #d4a72c 45%, #fff2b0 60%, #b8860b 100%)";
@@ -263,8 +264,9 @@ export function TabelaNaZywoTV({ s, m, o, wynik, wierszy = 8 }: { s: StanGry; m:
 
 /** Pasek informacyjny na dole obrazu: pozostałe mecze kolejki i wyniki poprzedniej (przesuwany jak w telewizji). */
 export function PasekKolejkiTV({ s, m, o }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek }) {
-  const p = pasekKolejki(s, m); const a = useRef(new Animated.Value(0)).current;
+  const p = pasekKolejki(s, m); const a = useRef(new Animated.Value(0)).current; const cisza = useTrwaPrzedmecz();
   useEffect(() => { const l = Animated.loop(Animated.timing(a, { toValue: 1, duration: 26000, easing: Easing.linear, useNativeDriver: false })); l.start(); return () => l.stop(); }, []);
+  if (cisza) return null; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   if (!p || (!p.teraz.length && !p.poprzednia.length)) return null; const P = o.paleta;
   const tekst = [p.teraz.length ? `${o.faza}: ${p.teraz.join("  ·  ")}` : "", p.poprzednia.length ? `POPRZEDNIA KOLEJKA: ${p.poprzednia.join("  ·  ")}` : "", p.lider ? `LIDER: ${p.lider}` : ""].filter(Boolean).join("     ▸     ");
   return (
