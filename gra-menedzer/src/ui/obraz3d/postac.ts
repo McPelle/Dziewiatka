@@ -14,7 +14,7 @@ import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { zwolnijScene } from "../three/sprzatanie";
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { rozluznijRece } from "../stroj360/poza360";
-import { nowyTakt, poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
+import { nowyTakt, poZwolnieniu, przygotujRender, ustawRozmiar, zRendererem } from "./renderer";
 import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import { poGpu } from "./gpu";
 import type { OpcjePostaci3D } from "./typy";
@@ -96,8 +96,8 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       kam.position.set(0, cy + d * 0.06, d); kam.lookAt(0, cy, 0); kam.updateProjectionMatrix();
       ustawRozmiar(r, W, H);
       // twarz i mimika dochodzą przez kilka klatek (tekstury twarzy, wizerunek gracza)
-      try { if (r.compileAsync) await r.compileAsync(scena, kam); else r.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
       await klatka(); await klatka();
+      await przygotujRender(r, scena, kam); await nowyTakt(); // 2.1.23: tekstury, shadery i siatki w krótkich zadaniach (dotąd do 2 s naraz)
       // utrata kontekstu w trakcie pracy (iOS zabiera kontekst przy braku pamięci) — render nic nie narysował: bez obrazu
       // (inaczej pusta klatka trafiłaby do pamięci obrazów i IndexedDB na stałe — zgłoszenie 1.4: pusty strój wyjazdowy KSZO)
       if (r.getContext().isContextLost()) throw new Error("kontekst WebGL utracony");
