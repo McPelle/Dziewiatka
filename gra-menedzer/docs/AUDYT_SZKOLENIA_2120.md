@@ -155,3 +155,40 @@ Ograniczenia pomiaru:
 - bierny gracz bywa zwalniany i przejmuje inny klub (oba warianty), więc próby są małe.
 
 Wielkość efektu jest zgodna z modelem (`trening.ts: mnoznikFokus`, poziomy etatów). Silnik bez zmian.
+
+## 9. Wychowankowie w kadrach — 10 sezonów (`wychowankowie.ts`)
+
+**Odniesienie.** Oficjalnego raportu Ekstraklasy ani PZPN (Pro Junior System, od 2024/25 „Młodzieżowiec 2.0”) z odsetkiem
+wychowanków w kadrach nie znalazłem. PJS mierzy minuty młodzieżowców, nie wychowanków. Dlatego pasmo jest **MODELEM** na
+podstawie CIES Football Observatory: „club-trained” to co najmniej 3 lata w klubie w wieku 15–21. Średnia europejska wynosi
+ok. 13% minut; udział w kadrze bywa wyższy. Pasmo gry dla kadr Ekstraklasy: **8–25%**. Miara to pole `z.wychowanek`, czyli
+reguła silnika R015 (ta sama definicja co UEFA i CIES). Gracz prowadzi klub III ligi, więc Ekstraklasa i I liga to kluby AI.
+
+**Pierwszy pomiar był artefaktem miary.** Liczył „pierwszy etap kariery w obecnym klubie”. Rekruci AI (`sezon.ts:
+rekrutAI` — nowy zawodnik bez historii) mają pierwszy etap w klubie, który ich dobrał, choć nie są wychowankami. Stąd
+20% → 54% w 10 sezonów. Ta miara jest w raporcie skryptu jako „pierwszy klub”, tylko informacyjnie.
+
+**Poza normą był start świata.** Reguła R015 działała dopiero na przełomie sezonu i tylko na bieżący etap kariery, a
+wygenerowana prehistoria startowych kadr była pomijana. Świat startował więc z 0% wychowanków i przez 4 sezony był poniżej
+pasma (0 → 7,9 → 6,9 → 6,7%). Stan ustalony (12–15%) mieścił się w paśmie.
+
+**Korekta:** `src/engine/akademia/wychowankowieStartu.ts`, hak w `swiat.ts` po `uporzadkujKariery`. To ta sama reguła 3 sezonów
+w wieku 15–21 zastosowana do prehistorii, jak przy liście A (`kadryLimity/zgloszenie.ts: lataSzkolenia`). Bez losowania,
+więc oba tryby mają ten sam świat.
+
+| sezon | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ekstraklasa przed korektą | 0,0 | 7,9 | 6,9 | 6,7 | 9,0 | 14,1 | 14,3 | 14,6 | 15,3 | 13,3 | 12,4 |
+| Ekstraklasa po korekcie | **11,6** | 10,6 | 9,3 | 10,0 | 11,8 | 10,1 | 12,2 | 10,9 | 12,9 | 12,4 | **14,6** |
+| I liga po korekcie | 9,4 | 11,8 | 14,3 | 15,9 | 22,1 | 27,4 | 18,9 | 26,9 | 26,0 | 26,3 | 23,9 |
+
+Po korekcie: W1 ✓ (średnio 11,5%, po 10 sezonach 14,6%), W2 ✓ (dryf +3,0 pp). Mediana klubu Ekstraklasy wynosi 7–11%, a
+rozrzut 0–45%, co odpowiada CIES, gdzie są kluby z 0% i kluby z ponad 30%. I liga ma 20–27%, więcej niż Ekstraklasa, co jest
+zgodne z kierunkiem w danych CIES: niższe ligi mają więcej wychowanków. Pasmo stosuję tylko do Ekstraklasy.
+
+**Skutek uboczny (parytet 86) i hak w ludziach świata.** Ze zmienioną trajektorią świata w ludziach świata pojawił się na 9
+sezonów duplikat „Grzegorz Kołodziej”: policjant z Lublina oraz prezes klubu gracza. Prezes klubu gracza zachowuje imię
+bez kontroli zajętości (ciągłość starych zapisów), a jego zakres był obsadzany po innych zakresach z tej samej rotacji.
+Hak: `ludzieSwiata/index.ts: klubyWCentrum` obsadza klub gracza jako pierwszy. Po haku: pełny parytet 2115 ✓ / 0 ✗,
+latka19 61/61, latka167 54/54. Do właściciela ludzi świata: przy przejęciu NOWEGO klubu w późniejszym sezonie zwolnienie
+prezesa z kontroli może nadal dać imiennika osoby świata (przypadek brzegowy, poza tym przebiegiem).

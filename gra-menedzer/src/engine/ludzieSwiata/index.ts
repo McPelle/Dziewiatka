@@ -156,8 +156,10 @@ function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: s
 function klubyWCentrum(s: StanGry): string[] {
   const moj = s.mojKlub; if (!moj || !s.kluby?.[moj]) return [];
   const liga = (s.ligi ?? []).find((l) => l.kluby?.includes(moj));
-  const ids = liga ? [...liga.kluby] : [moj];
-  if (!ids.includes(moj)) ids.unshift(moj);
+  // 2.1.20 (sesja 5, hak): klub gracza PIERWSZY — prezes klubu gracza zachowuje imię bez kontroli zajętości (ciągłość starych
+  // zapisów, nowaOsoba), więc jego zakres musi być obsadzony przed innymi z tej samej rotacji (parytet 86: policjant z Lublina
+  // dostał „Grzegorza Kołodzieja” chwilę przed prezesem klubu gracza obsadzanym później w tym samym przejściu)
+  const ids = liga ? [moj, ...liga.kluby.filter((id) => id !== moj)] : [moj];
   return ids.filter((id) => s.kluby[id]);
 }
 
