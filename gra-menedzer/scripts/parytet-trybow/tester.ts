@@ -4359,6 +4359,12 @@ async function sekcja100HalaSesja3() {
     { const MM = await import("../../src/engine/futsalPlaza/mlodziez"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-09-01", dzien: 0 };
       const ile = (["U-19", "U-17"] as const).map((kat) => { const E = MM.edycjaMMP(s, kat, 2026); const n = E.druzyny.map((d: any) => d.nazwa); return { ak: E.druzyny.filter((d: any) => d.nazwa.endsWith(` Futsal ${kat}`)).length, dup: n.length - new Set(n).size, n: E.druzyny.length }; });
       ok(ile.every((x) => x.ak > 0 && x.dup === 0 && x.n === 66), `MMP U-19 i U-17: drużyny akademii klubów z sekcją futsalu w eliminacjach (${ile.map((x) => x.ak).join(" / ")}), bez duplikatów, 66 drużyn`); }
+    // 2.1.20 (rynek FP): jedna liga preferowana na zawodnika i dyscyplinę — bez duplikatów między ligami futsalu, bez pustych kadr, bramkarz
+    { const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const c = new Map<string, number>(); let puste = 0, bezBR = 0, n = 0;
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fI", "śląskie"], ["fII", "mazowieckie"], ["fII", "małopolskie"], ["fZPN", "małopolskie"]] as const) {
+        const L = FP.ligaFP(s, kod, s.sezon, woj); for (const k of SK.kadryLigiFP(s, L)) { n++; if (!k.length) puste++; if (!k.some((id: string) => s.zawodnicy[id]?.poz === "BR")) bezBR++; for (const id of k) c.set(id, (c.get(id) ?? 0) + 1); } }
+      const dup = [...c.values()].filter((v) => v > 1).length;
+      ok(dup === 0 && puste === 0 && bezBR === 0, `kadry lig futsalu (${n} drużyn, ${c.size} zawodników): duplikaty ${dup}, puste ${puste}, bez bramkarza ${bezBR} — jedna drużyna futsalu na zawodnika w sezonie (VII/104 art. 4)`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

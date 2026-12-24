@@ -953,6 +953,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 143 | Finanse sekcji hali i plaży: plan budżetu jak w klubach 11 × 11 (fundusz zawodników z przychodów, margines szczebla, ochrona, premie amatorów), kara FE art. 14.2; bez deficytów ponad normę w 3 sezonach [łańcuch: budzet.budzetDruzyny → generatorFinansow.stawki (MARGINES, PREMIA_ZWYCIESTWA_AMATOROW), rownowaga.ochronaAI] | `parytet-trybow (100)` [łańcuch] |
 | 144 | Historia kariery (profil zawodnika u menedżera i kariera zawodnika): sezony w hali i na plaży — drużyna, liga, mecze, gole, kartki; sumy; reprezentacje futsalu i plaży (powołania, mecze, gole, debiut) [łańcuch: ui/HistoriaKariery.HalaIPlaza → futsalPlaza odczytFP + statystykiKadry] | `parytet-trybow (100)` [łańcuch] |
 | 145 | MMP U-19 i U-17 w futsalu: drużyny akademii klubów z sekcją futsalu (nazwa „<klub> Futsal U-19”) w eliminacjach swojego ZPN; siła z prawdziwych juniorów albo z ligi juniorów 11 × 11 (silaJun) [łańcuch: mlodziez.edycjaMMP → druzynyAkademii → ligaJuniorow.silaJun / akademia.nazwaSekcjiJuniorow] | `parytet-trybow (100)` [łańcuch] |
+| 146 | Kadry FP: każdy pełnoletni zawodnik klubu 11 × 11 ma jedną ligę preferowaną w dyscyplinie (szczebel i województwo klubu; kluby centralne — hasz), kolejność bez sezonu (ci sami zawodnicy zostają — przedłużenia), uzupełnienie z puli III ligi ZPN grupy i bramkarz zawsze [łańcuch: skladyFP.kadryLigiFP → ligaPreferowana] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

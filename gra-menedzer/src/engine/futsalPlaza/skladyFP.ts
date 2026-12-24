@@ -7,6 +7,20 @@
 import type { StanGry } from "../types";
 import type { Dyscyplina, LigaFP } from "./typy";
 import { odczytFP } from "./stan";
+import { wojKlubu } from "../regiony";
+import { GRUPY_I_LIGI, GRUPY_II_LIGI, normWoj, regionLigi } from "./piramida";
+
+/** 2.1.20 (rynek FP bez duplikatów): każdy pełnoletni zawodnik klubu 11 × 11 ma JEDNĄ ligę preferowaną w danej dyscyplinie, więc w sezonie gra
+ *  w jednej drużynie tej dyscypliny (VII/104 art. 4). Futsal: kluby regionalne wg szczebla (IV liga → I liga futsalu, V → II liga, niżej → III liga
+ *  ZPN) i województwa (grupa ligi); kluby szczebla centralnego (Ekstraklasa–III liga, bez pełnej piramidy regionu) — hasz osoby rozdziela je
+ *  między FE i ligi swojego województwa. Plaża: niższe kluby → 1 Liga, centralne — hasz (co trzeci do Ekstraklasy). MODEL doboru. */
+function ligaPreferowana(s: StanGry, id: string, d: Dyscyplina): string | undefined {
+  const z = s.zawodnicy[id]; const k = z?.klubId ? s.kluby[z.klubId] : undefined; if (!k) return undefined;
+  const p = k.poziom ?? 9, w = normWoj(wojKlubu(k) ?? k.woj), h = h32(`pref|${d}|${id}`);
+  if (d === "plaza") return p >= 7 || h % 3 ? `pI|${normWoj("PL")}` : `pEkstra|${normWoj("PL")}`;
+  const lvl = p >= 5 ? Math.min(4, p - 3) : 1 + (h % 4); const kod = ["fEkstra", "fI", "fII", "fZPN"][lvl - 1];
+  return `${kod}|${normWoj(regionLigi(kod, lvl, w).id)}`;
+}
 
 const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const CACHE = new WeakMap<object, Map<string, string[][]>>();
@@ -21,6 +35,8 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   const osoby = Object.entries(odczytFP(s)?.osoby ?? {}) as [string, { udzial?: Partial<Record<Dyscyplina, { druzyna?: string }>> }][];
   const wojMiasta = new Map<string, string | undefined>(); for (const k of Object.values(s.kluby)) if (k.miasto && !wojMiasta.has(k.miasto)) wojMiasta.set(k.miasto, k.woj);
   const doroslyZ = (k: { zawodnicy: string[] }) => k.zawodnicy.filter((id) => { const z = s.zawodnicy[id]; return z && (z.wiek ?? 0) >= 18 && !uzyte.has(id); });
+  const mojaPref = `${L.kod}|${normWoj(L.key.split("|")[2] ?? "")}`; const zajeci = new Set(osoby.filter(([, o]) => !!o.udzial?.[d]?.druzyna && !L.druzyny.some((x) => x.nazwa === o.udzial![d]!.druzyna)).map(([id]) => id));
+  const kk = `${L.kod}|${L.key.split("|")[2] ?? ""}`; // klucz kolejności bez sezonu: ci sami zawodnicy zostają w drużynie, dopóki są w puli (przedłużenia)
   const out = L.druzyny.map((dr, i) => {
     const kadra: string[] = []; const numery = new Set<number>();
     const dodaj = (id: string) => { const z = s.zawodnicy[id]; if (!z || uzyte.has(id) || kadra.length >= KADRA_FP) return; const nr = z.numer ?? 0; if (nr && numery.has(nr)) return; uzyte.add(id); kadra.push(id); if (nr) numery.add(nr); };
@@ -28,8 +44,19 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
     const woj = wojMiasta.get(dr.miasto);
     for (const krok of [(k: { miasto: string }) => k.miasto === dr.miasto, (k: { woj?: string }) => !!woj && k.woj === woj, () => true]) {
       if (kadra.length >= KADRA_FP) break;
-      const kand = Object.values(s.kluby).filter((k) => (k.poziom ?? 9) >= 4 && krok(k as never)).flatMap(doroslyZ).sort((a, b) => h32(`${kl}|${i}|${a}`) - h32(`${kl}|${i}|${b}`));
+      const kand = Object.values(s.kluby).filter((k) => krok(k as never)).flatMap(doroslyZ).filter((id) => !zajeci.has(id) && ligaPreferowana(s, id, d) === mojaPref)
+        .sort((a, b) => h32(`${kk}|${dr.nazwa}|${a}`) - h32(`${kk}|${dr.nazwa}|${b}`));
       const br = kand.find((id) => s.zawodnicy[id].poz === "BR"); if (br && !kadra.some((x) => s.zawodnicy[x].poz === "BR")) dodaj(br);
+      for (const id of kand) { if (kadra.length >= KADRA_FP) break; if (s.zawodnicy[id].poz !== "BR") dodaj(id); }
+    }
+    // pula wyczerpana (grupa regionu bez pełnej piramidy w świecie gry): uzupełnienie zawodnikami, których ligą preferowaną jest III liga ZPN
+    // województw tej grupy — tam drużyny powstają tylko z udziałem osób, więc kolizja jest rzadka (MODEL)
+    const bezBR = () => !kadra.some((x) => s.zawodnicy[x].poz === "BR");
+    if ((kadra.length < KADRA_FP || bezBR()) && (L.kod === "fI" || L.kod === "fII")) {
+      const zpn = new Set((regionLigi(L.kod, L.poziom, L.key.split("|")[2]).woj ?? []).map((w) => `fZPN|${normWoj(w)}`));
+      const g = L.kod === "fI" ? GRUPY_I_LIGI.find((x) => x.id === L.key.split("|")[2]) : GRUPY_II_LIGI.find((x) => x.id === L.key.split("|")[2]); for (const w of g?.woj ?? []) zpn.add(`fZPN|${normWoj(w)}`);
+      const kand = Object.values(s.kluby).flatMap(doroslyZ).filter((id) => !zajeci.has(id) && zpn.has(ligaPreferowana(s, id, d) ?? "")).sort((a, b) => h32(`${kk}|${dr.nazwa}|${a}`) - h32(`${kk}|${dr.nazwa}|${b}`));
+      const br = kand.find((id) => s.zawodnicy[id].poz === "BR"); if (br && bezBR()) { if (kadra.length >= KADRA_FP) { const x = kadra.pop()!; uzyte.delete(x); numery.delete(s.zawodnicy[x].numer ?? 0); } dodaj(br); }
       for (const id of kand) { if (kadra.length >= KADRA_FP) break; if (s.zawodnicy[id].poz !== "BR") dodaj(id); }
     }
     const b = kadra.findIndex((x) => s.zawodnicy[x].poz === "BR"); if (b > 0) kadra.unshift(...kadra.splice(b, 1));

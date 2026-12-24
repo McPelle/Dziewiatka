@@ -1119,3 +1119,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Nowe edycje MMP (sezony od teraz) — zapisane edycje bez zmian.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Rynek hali i plaży: jedna liga preferowana na zawodnika, ciągłość kadr, bez duplikatów i pustych kadr (2.1.20, KONTROLA 146)
+- **Zrobione:** 3 sezony (2026–2028): duplikaty między ligami futsalu 93 → 0, puste kadry 0, emeryci i zawodnicy bez klubu 0, ciągłość kadr rok do roku 67% / 38% (emerytury, awanse i spadki klubów 11 × 11 — naturalna rotacja); bramkarz w każdej drużynie. Test w sekcji 100 (64 drużyny, 768 zawodników).
+- **Źródło:** uchwała PZPN VII/104 art. 4 (jeden klub drugiej dyscypliny w sezonie).
+- **Model gry:** dobór lig preferowanych (szczebel, województwo, hasz); uzupełnienie z puli ZPN.
+- **Ryzyka:** Kadry drużyn FP w istniejących zapisach zmienią się od razu (liczone z puli, nie zapisane).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
