@@ -53,3 +53,22 @@ Ziarno 2026, 1 sezon:
 Kontrole (po): minuty → przyrost monotonicznie ✓, wypożyczenie z grą ≥ ławka ✓, brak przyrostu ponad potencjał ✓ (0/568),
 wypożyczenie zamknięte po sezonie ✓ (35/36 wraca do macierzystego; 1 po powrocie bez klubu — `wygasanieKontraktow` działa już po `zakonczWypozyczenia`), brak premii
 „ogranie” bez gry ✓.
+
+Ziarno 7, 2 sezony (po poprawce, przebieg pod blokadą):
+
+| grupa | n | Δ/rok | w tym koniec sezonu | zapas | Δ/zapas |
+|---|---|---|---|---|---|
+| A — ławka w E/I lidze | 140 | +2,40 | −0,02 | 8,1 | 0,294 |
+| A bez minut (< 15%) | 68 | +2,13 | −0,10 | 7,9 | 0,269 |
+| B — wypożyczeni niżej, gra ≥ 50% | 37 | +4,49 | +1,84 | 12,5 | 0,358 |
+| A / B przy zapasie 6–10 | 70 / 16 | +2,42 / +4,35 | +0,01 / +1,86 | 8,0 / 8,0 | 0,304 / 0,544 |
+| udział < 15% / 15–50% / ≥ 50% | 132 / 134 / 704 | +2,00 / +2,09 / +3,08 | −0,10 / +0,01 / +0,94 | | |
+| świat AI: wypożyczeni, gra ≥ 50% / < 50% | 18 / 9 | +3,58 / +2,05 | +1,39 / −0,07 | | |
+| świat AI: niewypożyczeni, gra ≥ 50% / < 50% | 624 / 148 | +2,91 / +1,87 | +0,85 / −0,03 | | |
+
+Kontrole: monotonia ✓, wypożyczenie z grą ≥ ławka ✓, ponad potencjał 0/1009 ✓, wypożyczenia zamknięte 97/97 ✓ (82 do
+macierzystego, 13 wykup / transfer, 2 wolni po wygaśnięciu umowy), premia bez gry 0/27 ✓.
+
+Uwagi: przedział 15–50% udziału jest prawie płaski względem < 15% (różnica tylko z tygodniowego `mnoznikMinut`; reguła końca
+sezonu nie nagradza ani nie karze) — zgodne z zasadą, ale schodek jest dopiero przy 50%. Kluby AI wypożyczają niewielu
+młodych (ok. 10–15 na sezon w świecie, `wypozyczeniaMlodziezowcowAI`: 50% szans, 1 zawodnik na klub E/I z kadrą > 22).
