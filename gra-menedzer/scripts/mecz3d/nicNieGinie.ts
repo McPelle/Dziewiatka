@@ -49,7 +49,7 @@ const stara = kodPliku(STARA);
 // ——— lista funkcji starej sceny (obszar → symbole gotowych modułów) ———
 // IK stóp: moduły nowej sceny niepodpięte (audyt koordynatora) — eksporty czytane z plików, żeby lista nie kłamała
 const IK_SYMBOLE = ["ruch/ik.ts", "ruch/dopasowanie.ts"].flatMap((f) => { const p = path.join(SRC, "ui/mecz3d", f); return fs.existsSync(p) ? [...czytaj(p).matchAll(/export\s+(?:function|const|class)\s+(\w+)/g)].map((m) => m[1]) : []; });
-type Poz = { nazwa: string; symbole: string[]; /** użycia w tym katalogu (moduł sam w sobie) się nie liczą */ poza?: string; /** znany brak: wersja docelowa i kto */ brak?: { wersja: string; kto: string; uwaga?: string } };
+type Poz = { nazwa: string; symbole: string[]; /** użycia w tym katalogu (moduł sam w sobie) się nie liczą */ poza?: string; /** pozycja z planu (audyt), nie ze starej sceny */ zPlanu?: true; /** znany brak: wersja docelowa i kto */ brak?: { wersja: string; kto: string; uwaga?: string } };
 const B = (wersja: string, kto: string, uwaga?: string) => ({ wersja, kto, uwaga });
 const LISTA: Poz[] = [
   // ubiór i stroje
@@ -105,22 +105,48 @@ const LISTA: Poz[] = [
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
   { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"], brak: B("2.2.0", "S4") },
-  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", brak: B("26.12", "S4", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód") },
+  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, brak: B("26.12", "S4", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód") },
   { nazwa: "okazje meczu (żałoba, jubileusz) na strojach", symbole: ["okazjeMeczu"], brak: B("2.2.0", "S4") },
 ];
 
-let bledy = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "✗"} ${t}`); if (!w) bledy++; };
-const pokazBraki = process.argv.includes("--braki"); let znane = 0;
-for (const p of LISTA) {
-  // symbole, które są w starej scenie (lista ma odpowiadać Mecz3D); symbol tylko nowej sceny (np. aktualizujOpaski) — pomijany
-  const wStarej = p.symbole.filter((s) => uzywa(stara, s));
-  if (!wStarej.length && !p.symbole.some((s) => wNowej(s))) { ok(false, `lista nieaktualna: ${p.nazwa} — żadnego z symboli (${p.symbole.join(", ")}) nie ma w Mecz3D ani w nowej scenie`); continue; }
-  const gdzieP = (s: string) => gdzie(s).filter((g) => !p.poza || !g.startsWith(p.poza));
-  const jest = p.symbole.some((s) => gdzieP(s).length > 0);
-  if (jest && p.brak) { ok(false, `${p.nazwa}: JEST już w nowej scenie (${[...new Set(p.symbole.flatMap(gdzieP))].join(", ")}) — zdejmij z listy braków (${p.brak.wersja})`); continue; }
-  if (jest) { ok(true, p.nazwa); continue; }
-  if (p.brak) { znane++; if (pokazBraki) console.log(`⏳ ${p.nazwa} — ${p.brak.wersja}, ${p.brak.kto}${p.brak.uwaga ? ` (${p.brak.uwaga})` : ""}`); continue; }
-  ok(false, `${p.nazwa}: BRAK w nowej scenie (${p.symbole.join(", ")}) i nie ma na liście znanych braków`);
+// ——— wersja docelowa braku: „X.Y.Z” (minęła, gdy wydana wersja gry ≥ X.Y.Z — src/data/wersja.json) albo „DD.MM” (termin
+// dzienny, minął po końcu tego dnia w Polsce; rok z daty wydanej wersji). Brak po terminie = ✗ (koordynator 24.12).
+const WERSJA = JSON.parse(czytaj(path.join(SRC, "data/wersja.json"))) as { numer: string; data?: string; wydana?: boolean };
+const sem = (v: string) => v.split(".").map((x) => +x);
+const nieMniejsza = (a: string, b: string) => { const x = sem(a), y = sem(b); for (let k = 0; k < 3; k++) { if ((x[k] ?? 0) !== (y[k] ?? 0)) return (x[k] ?? 0) > (y[k] ?? 0); } return true; };
+export function terminMinal(wersja: string, teraz = new Date()): boolean | null {
+  if (/^\d+\.\d+\.\d+$/.test(wersja)) return WERSJA.wydana !== false && nieMniejsza(WERSJA.numer, wersja);
+  const d = /^(\d{1,2})\.(\d{1,2})$/.exec(wersja); if (!d) return null;
+  const rok = +(WERSJA.data?.split(".")[2] ?? teraz.getUTCFullYear());
+  return teraz.getTime() > Date.UTC(rok, +d[2] - 1, +d[1], 23, 0, 0); // koniec dnia w Polsce (CET = UTC+1)
 }
-console.log(`\n${bledy ? `✗ ${bledy}` : "✓ nic nie ginie"} — ${LISTA.length - znane} obecnych, ${znane} znanych braków z wersją (${kod.size} plików nowej sceny, ${rejestrujace.length} modułów z hakami)`);
-process.exit(bledy ? 1 : 0);
+
+export interface WynikNicNieGinie { bledy: string[]; obecne: string[]; braki: string[] }
+/** Strażnik „nic nie ginie” (także w strażniku wydania scripts/straznik/sprawdz.ts). */
+export function sprawdzNicNieGinie(teraz = new Date()): WynikNicNieGinie {
+  const w: WynikNicNieGinie = { bledy: [], obecne: [], braki: [] };
+  for (const p of LISTA) {
+    // symbole, które są w starej scenie (lista ma odpowiadać Mecz3D); symbol tylko nowej sceny (np. aktualizujOpaski) — pomijany
+    const wStarej = p.symbole.filter((s) => uzywa(stara, s));
+    const gdzieP = (s: string) => gdzie(s).filter((g) => !p.poza || !g.startsWith(p.poza));
+    const jest = p.symbole.some((s) => gdzieP(s).length > 0);
+    if (!wStarej.length && !jest && !(p.zPlanu && p.symbole.length)) { w.bledy.push(`lista nieaktualna: ${p.nazwa} — żadnego z symboli (${p.symbole.join(", ") || "—"}) nie ma w Mecz3D ani w nowej scenie`); continue; }
+    if (jest && p.brak) { w.bledy.push(`${p.nazwa}: JEST już w nowej scenie (${[...new Set(p.symbole.flatMap(gdzieP))].join(", ")}) — zdejmij z listy braków (${p.brak.wersja})`); continue; }
+    if (jest) { w.obecne.push(p.nazwa); continue; }
+    if (!p.brak) { w.bledy.push(`${p.nazwa}: BRAK w nowej scenie (${p.symbole.join(", ")}) i nie ma na liście znanych braków`); continue; }
+    const t = terminMinal(p.brak.wersja, teraz);
+    if (t === null || !p.brak.kto.trim()) { w.bledy.push(`${p.nazwa}: brak bez poprawnej wersji docelowej („X.Y.Z” albo „DD.MM”) i właściciela (${p.brak.wersja || "—"}, ${p.brak.kto || "—"})`); continue; }
+    if (t) { w.bledy.push(`${p.nazwa}: termin braku minął (${p.brak.wersja}, ${p.brak.kto}) — podłączyć gotowy moduł albo przesunąć wersję za zgodą koordynatora`); continue; }
+    w.braki.push(`${p.nazwa} — ${p.brak.wersja}, ${p.brak.kto}${p.brak.uwaga ? ` (${p.brak.uwaga})` : ""}`);
+  }
+  return w;
+}
+
+if (/nicNieGinie\.ts$/.test(process.argv[1] ?? "")) {
+  const w = sprawdzNicNieGinie();
+  for (const n of w.obecne) console.log(`✓ ${n}`);
+  for (const b of w.bledy) console.log(`✗ ${b}`);
+  if (process.argv.includes("--braki")) for (const b of w.braki) console.log(`⏳ ${b}`);
+  console.log(`\n${w.bledy.length ? `✗ ${w.bledy.length}` : "✓ nic nie ginie"} — ${w.obecne.length} obecnych, ${w.braki.length} znanych braków z wersją (${kod.size} plików nowej sceny, ${rejestrujace.length} modułów z hakami)`);
+  process.exit(w.bledy.length ? 1 : 0);
+}
