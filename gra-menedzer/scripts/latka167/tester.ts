@@ -163,7 +163,7 @@ async function main() {
   for (const w of wolania) { const [f, fn] = w.split(":"); ok(fs.readFileSync(path.resolve(__dirname, "../..", f), "utf8").includes(fn), `podpięcie: ${f} woła ${fn}`); }
   // dane do zrzutu przed/po
   if (argv.includes("--zrzut")) {
-    const out = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/zrzuty_167"; fs.mkdirSync(out, { recursive: true });
+    const out = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/zrzuty_167"; fs.mkdirSync(out, { recursive: true });
     const wybor: FunkcjaSwiata[] = ["gniazdowy", "kibic", "steward", "kierownikOchrony", "rzecznikPolicji", "policjant", "dziennikarz", "prezes", "dzialacz", "spiker"];
     const M0 = m.migawki[0], M5 = m.migawki[Math.min(4, m.migawki.length - 1)]; // sezon 1 (start) i sezon 5 (po 4 przełomach)
     const osoby: object[] = [];

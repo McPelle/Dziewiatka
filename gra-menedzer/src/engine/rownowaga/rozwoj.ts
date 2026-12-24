@@ -9,7 +9,7 @@
 // klub o sztabie/akademii/bazie jak średnia AI jego ligi = ×1. Przewagę dają decyzje: lepszy specjalista niż u rywali,
 // rozbudowana akademia i baza, minuty dla młodych, rezerwy, fokus i intensywność, liczba treningów, trening indywidualny.
 import type { Klub, StanGry, Zawodnik } from "../types";
-import { poziomSztabuKlubu, standardSztabu } from "./index";
+import { czynnikTreneraBR, poziomSztabuKlubu, standardSztabu } from "./index";
 
 const aktywny = (k?: Klub) => !!k && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany;
 /** Poziom akademii klubu (jak sezon.poziomAkademii — bez importu sezon.ts, żeby nie robić cyklu). */
@@ -83,7 +83,7 @@ export function mnoznikRozwojuKlubu(s: StanGry, z: Zawodnik, c: { graWRezerwach?
   if (z.wiek <= 23) mn *= Math.max(0.9, 1 + 0.03 * (baza(k) - std.baza));
   // asystent trenera i trener bramkarzy — względem standardu szczebla (jak analityk/trener bramkarzy w meczu)
   mn *= (1 + poziomSztabuKlubu(s, k.id, "asystent") * 0.06) / (1 + standardSztabu(s, p, "asystent") * 0.06);
-  if (z.poz === "BR") mn *= Math.max(0.85, 1 + (poziomSztabuKlubu(s, k.id, "bramkarzy") - standardSztabu(s, p, "bramkarzy")) * 0.08 * (p >= 6 ? 0.5 : 1));
+  if (z.poz === "BR") mn *= czynnikTreneraBR(s, k.id); // jeden wzór (rownowaga/index.ts) — wakat 0,80 < poziom 1 0,85 …
   // rezerwy: rezerwowy pierwszego zespołu gra mecze w drużynie rezerw (dawniej ×1,4 tylko u gracza)
   if (c.graWRezerwach) mn *= 1.15;
   return mn;

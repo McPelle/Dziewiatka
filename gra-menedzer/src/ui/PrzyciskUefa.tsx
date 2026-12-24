@@ -24,7 +24,7 @@ export function PrzyciskUefa({ s, data, odswiez, pokazMecz, zawodnik }: { s: Sta
       {mu.puchar.bilans ? <Text style={st.maly}>Pierwszy mecz: {mu.puchar.bilans.g}:{mu.puchar.bilans.d} (z perspektywy gości rewanżu) · przy remisie w dwumeczu dogrywka i karne, bez goli na wyjeździe.</Text> : null}
       {s.meczLiveUefa ? <Text style={[st.maly, { color: K.zielony, marginTop: 4 }]}>Mecz obejrzany na żywo — wynik zostanie zaliczony po „Dalej”.</Text>
         : mu.para ? (
-          <Pressable style={[st.przyciskMaly, { marginTop: 8, minHeight: 44, justifyContent: "center", alignItems: "center", borderColor: M.akcent }]} onPress={() => { ustawMeczUefaNaZywo(s, true); setLive(true); }}>
+          <Pressable style={[st.przyciskMaly, { marginTop: 8, minHeight: 44, justifyContent: "center", alignItems: "center", borderColor: M.akcent }]} onPress={() => { ustawMeczUefaNaZywo(s, true, mu.para); setLive(true); }}>
             <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{zapis ? "▶ Wznów mecz UEFA" : "📺 Mecz UEFA na żywo"}</Text>
           </Pressable>
         ) : <Text style={[st.maly, { marginTop: 4 }]}>Mecz zostanie rozegrany po „Dalej”.</Text>}

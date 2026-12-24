@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build strony PRZEZ KOLEJKĘ build.lock (jak bramka) + zrzuty ekranu Murawa z przygotowanych zapisów.
 # Użycie: bash zrzuty.sh KATALOG_WYJŚCIA ZAPIS1.json [ZAPIS2.json …]   (zapisy: scripts/murawa/przygotujZapis.ts)
-S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+S=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 WY=${1:-$S/murawa}; shift
 exec 9>$S/build.lock
 echo "czekam na kolejkę buildów…" >&2

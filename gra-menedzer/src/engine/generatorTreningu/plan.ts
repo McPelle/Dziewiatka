@@ -40,7 +40,7 @@ export interface SlotTyg { idx: number; data: Date; md: number | null; mdPo: num
 
 /** Dni meczowe tygodnia (liga + puchar) i odległości dnia od meczów. */
 function odlegloscOdMeczu(tydzien: Dzien[], idx: number): { md: number | null; mdPo: number | null } {
-  const mecze = tydzien.filter((d) => d.typ === "mecz" || d.typ === "puchar").map((d) => d.idx);
+  const mecze = tydzien.filter((d) => d.typ === "mecz" || d.typ === "zalegly" || d.typ === "puchar").map((d) => d.idx); // 2.1.22: zaległy mecz ligowy w środku tygodnia
   const przed = mecze.filter((m) => m > idx), po = mecze.filter((m) => m < idx);
   const ligowy = tydzien.find((d) => d.typ === "mecz")?.idx ?? 5;
   return { md: przed.length ? Math.min(...przed) - idx : null, mdPo: po.length ? idx - Math.max(...po) : idx + 7 - ligowy };

@@ -76,6 +76,10 @@ export function ocenaWTrybie(s: StanGry, z: Zawodnik, baza: number, kt: Kontekst
       // musi siadać na ławce za równie świeżego (wcześniej ×0,86–0,92 za grę i ×1,04 za niegranie przy kondycji 99–100: średnia
       // świeżość XI rotacji spadała poniżej trybu auto). MODEL.
       if (grał && k < 97) { o *= bliskoNast ? 0.86 : 0.92; }
+      // 2.1.22 (sesja 5, hak): rotacja nie wstawia zawodnika bez sił (kondycja < 65, jak próg trybu „najmocniejszy”) za
+      // świeższego — przy wąskiej kadrze (klasa B, 13 zdolnych) mocniejszy, ale zmęczony 17-latek (51%) wypierał grającego
+      // (74%) i XI rotacji była mniej świeża niż auto (asystent-auto: 69,6 < 71,6). Bramkarz — próg 45 (biega najmniej). MODEL.
+      if (k < (z.poz === "BR" ? 45 : 65)) { o *= 0.75; powod = "za mało sił na grę w rotacji"; }
       if (acw > 1.3) { o *= 0.85; powod = "obciążenia powyżej normy"; }
       if (ryzykoUrazu > 1.35) { o *= 0.9; powod = powod ?? "podwyższone ryzyko urazu"; }
       if (!grał && k >= 90) powod = powod ?? "świeży — dostaje szansę w rotacji";

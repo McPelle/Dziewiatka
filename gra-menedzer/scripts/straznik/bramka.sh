@@ -8,7 +8,7 @@
 # Kod wyjścia: 0 = wszystko OK, 1 = co najmniej jeden krok nie przeszedł.
 set -u
 cd "$(dirname "$0")/../.." || exit 1
-S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+S=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 STRONA="${BRAMKA_STRONA:-$S/bin/bramka_strona.sh}"
 PELNY=""; BUDOWANIE=1
 for a in "$@"; do

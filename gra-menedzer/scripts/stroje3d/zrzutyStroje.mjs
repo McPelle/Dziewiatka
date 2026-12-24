@@ -11,7 +11,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 const require = createRequire(import.meta.url);
 let pw; try { pw = require("playwright"); } catch { pw = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright")); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = process.env.ZRZUTY_DIR || path.join(GRA, "scripts/regresja/robocze"); // katalog roboczy (poza repo — .gitignore)
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "teraz";
 const ZR = path.resolve(arg("--zrodla", GRA));

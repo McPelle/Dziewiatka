@@ -25,7 +25,7 @@ import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
 import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import { KARIERY_STARE_DANE } from "./daneLeniwe"; // dawna baza (assets/kariery-realne.json) — tylko do migracji starych zapisów (odjęcie jej liczb); punkt 35: poza paczką startową
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
-import { karieraZDanych, kadryZDanych, wersjaKarierRealnych } from "./generatorKarier/realne";
+import { karieraZDanych, kadryZDanych, wersjaKarierRealnych, karieraRealnaDane, kadraDoWpisu } from "./generatorKarier/realne";
 import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
 import { wyczyscPamiecSesjiRozmow } from "./generatorRozmow/pamiec";
 import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
@@ -364,6 +364,7 @@ export const karieryWersja = (): number => wersjaKarierRealnych();
 export function odswiezKarieryRealne(s: StanGry): void {
   if (s.karieryWersja === karieryWersja()) return;
   const start = Math.min(s.sezon, ...(s.historia ?? []).map((h) => h.sezon));
+  const wersjaZapisu = s.karieryWersja; // undefined = zapis sprzed karier realnych (zbudowany na dawnej bazie)
   const stareKadry = KADRY_REALNE as unknown as Record<string, { druzyna: string; mecze: number; gole?: number }[]>;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z.realny || !z.dataUr) continue;
@@ -384,8 +385,15 @@ export function odswiezKarieryRealne(s: StanGry): void {
     // reprezentacje: prawdziwe dane + dorobek dopisany w grze (różnica względem dawnej bazy)
     const wGrzeK = new Map<string, { mecze: number; gole: number; od?: number }>();
     const dawne = stareKadry[`${z.imie} ${z.nazwisko}|${z.dataUr}`] ?? [];
+    const noweK = (karieraRealnaDane(z.imie, z.nazwisko, z.dataUr)?.n ?? []).map(kadraDoWpisu);
     for (const k of z.kadry ?? []) {
-      const d = dawne.find((x) => x.druzyna === k.druzyna);
+      let d: { mecze: number; gole?: number } | undefined = dawne.find((x) => x.druzyna === k.druzyna);
+      // 2.1.22 (wzór B1): zapis z wersją karier (podbicie wersji danych) był zbudowany na danych nowszych niż dawna baza —
+      // bazą jest większa z dawnej bazy i bieżących danych (nigdy podwójne liczenie; najwyżej nowe prawdziwe mecze
+      // pochłaniają tyle samo meczów z gry). Drużyna bez bazy — dorobek z gry tylko we wpisie założonym w grze (od ≥ start).
+      const n = noweK.find((x) => x.druzyna === k.druzyna);
+      if (wersjaZapisu != null && n && (!d || n.mecze > d.mecze)) d = n;
+      if (!d && !((k.od ?? 0) >= start)) d = { mecze: k.mecze, gole: k.gole };
       const m = k.mecze - (d?.mecze ?? 0), g = k.gole - (d?.gole ?? 0);
       if (m > 0) wGrzeK.set(k.druzyna, { mecze: m, gole: Math.max(0, g), od: k.od });
     }
@@ -685,6 +693,7 @@ import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
 import { losTabeli, zapiszLosowania } from "./tabelaLosowanie";
+import { wychowankowieStartu } from "./akademia/wychowankowieStartu"; // 2.1.20 [akademia]: hak — reguła wychowanka na prehistorii kariery
 import { rozstrzygnijKolnierzeSwiataEtapami } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
@@ -721,7 +730,9 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   const s: StanGry = {
     wersja: 1,
     skalaGT: 1, // 2.1.21: skala ekonomii Ekstraklasy i I ligi wg raportów GT 2025/26 od startu nowej gry (stawki.skalaGT)
+    przelozeniaWersja: 1, // 2.1.22: zaległe mecze w terminie zastępczym (zalegleMecze.ts)
     wersjaKalendarza: 6, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu (3: jesień EK 18 kolejek; 4: IV liga i klasy B MZPN do końca czerwca; 5: okna FIFA 2026–2030 z kalendarza FIFA; 6: 1. Liga jesień 18 kolejek)
+    prezesiRealni: 1, // sesja 7 (2.1.22): prawdziwi prezesi E/I/II (generatorRozmow/osobowosc: prezesZKlucza) — tylko nowe gry
     trener,
     sciezka: sciezka.nazwa,
     wymiana: [...wymianaSciezki(sciezka)], // kopia — reorganizacje/reforma zmieniają s.wymiana, nie dane ścieżki
@@ -895,7 +906,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   generujPuleSedziow(s); yield etap("Sędziowie"); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
-  uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
+  uporzadkujKariery(s); wychowankowieStartu(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig; 2.1.20 [akademia]: wychowankowie z prehistorii (reguła R015)
   zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób
@@ -904,11 +915,37 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   korygujSileRezerw(s); yield etap("Siła rezerw"); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
   for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   yield etap("Stroje");
+  dopelnijPolakow(s); // sesja 7 (2.1.22): polskie kluby z generowaną kadrą — co najmniej 8 Polaków (PZPN, mecz.ts MIN_POLAKOW) od startu
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   try { s.karieryWersja = karieryWersja(); } catch { /* dane karier niewczytane — jak dotąd */ } // B1 (2.1.20): nowy świat ma już aktualne kariery realne — pierwsze wczytanie nie liczy ich drugi raz
   s.frekwencjaL1 = 1; // sesja 6: frekwencja I ligi wg raportu GT 2025/26 od startu nowej gry
   return s;
+}
+
+/**
+ * Sesja 7 (2.1.22, zgłoszenie łowcy: Victoria Września 6 Polaków na 18 przy ziarnie 31): przepisy PZPN wymagają co najmniej 8 zawodników
+ * z polskim obywatelstwem w kadrze (mecz.ts: MIN_POLAKOW), a losowanie narodowości generowanych zawodników (nowyZawodnik) tego nie
+ * pilnowało. Przy narodzinach świata (nowa gra, przed pierwszym przejściem unikalności — nikt ich jeszcze nie widział): jeśli polski
+ * klub ma mniej niż MIN_POLAKOW + 2 Polaków, generowani cudzoziemcy (nigdy prawdziwi), od końca kadry, stają się Polakami
+ * z regionalnym imieniem i nazwiskiem. Prawdziwe kadry (realny) bez zmian; stare zapisy nie przechodzą przez nową grę.
+ */
+const POLAKOW_START = 8 + 2; // MIN_POLAKOW (mecz.ts) + zapas na kontuzje i transfery
+function dopelnijPolakow(s: StanGry): number {
+  let n = 0;
+  for (const k of Object.values(s.kluby)) {
+    if (!k?.zawodnicy?.length || ((k as { kraj?: string }).kraj && (k as { kraj?: string }).kraj !== "Polska")) continue;
+    const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+    let pol = kadra.filter((z) => maObywatelstwoPolskie(z)).length;
+    if (pol >= POLAKOW_START) continue;
+    for (const z of kadra.filter((x) => !x.realny && !maObywatelstwoPolskie(x)).reverse()) {
+      if (pol >= POLAKOW_START) break;
+      delete z.kraj; delete (z as { obywatelstwo2?: string }).obywatelstwo2;
+      ({ imie: z.imie, nazwisko: z.nazwisko } = bezImiennika(wybierz(IMIONA), nazwiskoRegionalne(s.sciezka), () => wybierz(IMIONA), () => nazwiskoRegionalne(s.sciezka)));
+      if (maObywatelstwoPolskie(z)) { pol++; n++; }
+    }
+  }
+  return n;
 }
 
 /** Łączy zespoły rezerw („X II") z pierwszym zespołem („X") w wyższej lidze tego świata (przepisy PZPN). */

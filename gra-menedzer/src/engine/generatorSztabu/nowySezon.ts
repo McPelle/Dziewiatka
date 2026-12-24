@@ -26,7 +26,12 @@ export function personelNowySezon(s: StanGry): void {
     c.wiek++;
     const lat = s.sezon - c.od;
     const emeryt = c.wiek >= (c.rola === "kierownik" || c.rola === "kitman" || c.rola === "greenkeeper" ? 74 : 67) && new Los("emer", c.id, s.sezon).szansa(0.5);
-    const wygasla = c.umowaDo != null && c.umowaDo < s.sezon;
+    let wygasla = c.umowaDo != null && c.umowaDo < s.sezon;
+    // 2.1.20 [sztab]: gracz nie prowadzi kadr sam — dyrektor sportowy przedłuża wygasłą umowę (reguła klubów AI: 70%), inaczej następca niżej
+    if (wygasla && !emeryt && !s.karieraZawodnika && !s.kadrySam && new Los("przedl", c.id, s.sezon).szansa(0.7)) {
+      c.umowaDo = s.sezon + new Los("przedlL", c.id, s.sezon).int(0, 2); wygasla = false;
+      msg.push(`🗂 Dyrektor sportowy przedłużył umowę: ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) do ${c.umowaDo}/${String((c.umowaDo + 1) % 100).padStart(2, "0")}.`);
+    }
     const odchodzi = c.zadowolenie < 20 && new Los("odch", c.id, s.sezon).szansa(0.6);
     if (emeryt) { odeszli.push(c); st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; msg.push(`🎉 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) przechodzi na emeryturę po ${lat} latach w klubie — pożegnanie przed pierwszym meczem, kwiaty i pamiątkowa patera.`); continue; }
     if (wygasla) { odeszli.push(c); st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; msg.push(`👔 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}): umowa wygasła bez przedłużenia — odchodzi.${s.karieraZawodnika ? "" : " Następca: Sztab → Rynek."}`); continue; }
@@ -35,7 +40,7 @@ export function personelNowySezon(s: StanGry): void {
   }
   // P5 (punkt 25): kariera zawodnika — klub (AI) zatrudnia następców na zwolnione funkcje (ta sama obsada szczebla co przy
   // budowie personelu); w karierze menedżera wakat obsadza gracz z rynku
-  if (s.karieraZawodnika && odeszli.length) {
+  if ((s.karieraZawodnika || !s.kadrySam) && odeszli.length) { // 2.1.20 [sztab]: także dyrektor sportowy, gdy gracz nie prowadzi kadr sam
     const ctx = kontekstKlubu(k); const obs = obsadaSzczebla(k.poziom);
     for (const c of odeszli) {
       const m = obs.find((x) => x.rola === c.rola);

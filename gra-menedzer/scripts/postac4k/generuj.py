@@ -220,6 +220,67 @@ def trojkaty(F):
     return T
 
 
+def podzial_cc(Q, nV):
+    """Jeden krok Catmulla–Clarka na czworokątach (z brzegiem): macierz wag M (nowe × stare wierzchołki) i nowe czworokąty.
+    Ta sama macierz przenosi położenia, wagi kości i morfy (podział liniowy w danych wierzchołka) — bez kanciastych brył."""
+    from collections import defaultdict
+    Q = np.asarray(Q); nF = len(Q)
+    ef = defaultdict(list)
+    for fi, q in enumerate(Q):
+        for k in range(4): a, b = int(q[k]), int(q[(k + 1) % 4]); ef[(min(a, b), max(a, b))].append(fi)
+    ed = {e: i for i, e in enumerate(ef)}; nE = len(ed)
+    M = np.zeros((nV + nE + nF, nV))
+    Fm = np.zeros((nF, nV))
+    for fi, q in enumerate(Q): Fm[fi, q] += 0.25
+    M[nV + nE:] = Fm
+    sas = defaultdict(set); fv = defaultdict(list); brz = defaultdict(list)
+    for (a, b), fs in ef.items():
+        r = np.zeros(nV); r[a] += 0.5; r[b] += 0.5
+        if len(fs) == 2: r = 0.5 * r + 0.5 * Fm[fs].mean(0)
+        else: brz[a].append(b); brz[b].append(a)
+        M[nV + ed[(a, b)]] = r; sas[a].add(b); sas[b].add(a)
+    for fi, q in enumerate(Q):
+        for v in q: fv[int(v)].append(fi)
+    for v in range(nV):
+        if not sas[v]: M[v, v] = 1; continue
+        if v in brz:
+            M[v, v] += 0.75
+            for u in brz[v][:2]: M[v, u] += 0.125
+            continue
+        nv = len(sas[v]); Fv = Fm[fv[v]].mean(0); R = np.zeros(nV)
+        for u in sas[v]: R[v] += 0.5 / nv; R[u] += 0.5 / nv
+        M[v] = (Fv + 2 * R) / nv; M[v, v] += (nv - 3) / nv
+    Qn = []
+    for fi, q in enumerate(Q):
+        for k in range(4):
+            a, b, c = int(q[(k - 1) % 4]), int(q[k]), int(q[(k + 1) % 4])
+            Qn.append([b, nV + ed[(min(b, c), max(b, c))], nV + nE + fi, nV + ed[(min(a, b), max(a, b))]])
+    return M, np.array(Qn)
+
+
+def tekstura_zebow(W_=1024, H_=256):
+    """Łuk zębowy (u: od tylnego trzonowca przez siekacze do drugiego trzonowca, v: 0 brzeg sieczny → 1 dziąsło):
+    16 zębów o szerokościach anatomicznych (siekacz przyśrodkowy 8,5 mm … trzonowce 10 mm), szkliwo lekko kremowe,
+    półprzezroczysty brzeg sieczny, ciemne przestrzenie międzyzębowe, dziąsło z brodawkami; głębiej w jamie ust ciemniej."""
+    szer = [10, 10, 9, 7, 7, 7.5, 6.5, 8.5]; szer = szer + szer[::-1]
+    gr = np.cumsum([0] + szer) / sum(szer)
+    u = (np.arange(W_) + 0.5) / W_; v = (np.arange(H_) + 0.5) / H_
+    k = np.clip(np.searchsorted(gr, u) - 1, 0, 15); t = (u - gr[k]) / (gr[k + 1] - gr[k])
+    U, V_ = np.meshgrid(t, v); K = np.tile(k, (H_, 1)); Uu = np.tile(u, (H_, 1))
+    linia = 0.84 - 0.1 * (1 - (2 * U - 1) ** 2)  # brzeg dziąsła: łuk nad koroną, brodawka między zębami niżej
+    zab = V_ < linia
+    przod = np.clip(1 - np.abs(2 * Uu - 1), 0, 1)  # 1 — siekacze, 0 — trzonowce (tył jamy ust)
+    szkl = np.array([0.88, 0.8, 0.66])
+    c = np.where(zab[..., None], szkl, np.array([0.72, 0.36, 0.36]))
+    brzegZ = np.abs(2 * U - 1)
+    c = c * np.where(zab, (1 - 0.3 * brzegZ ** 2) * (1 - 0.75 * np.clip((brzegZ - 0.7) / 0.3, 0, 1) ** 1.3), 1)[..., None]  # wypukła korona, szczeliny między zębami
+    c = np.where(zab[..., None], c * (1 - 0.12 * np.clip((V_ - linia + 0.12) / 0.12, 0, 1))[..., None], c)  # szyjka zęba
+    sie = np.clip(1 - V_ / 0.1, 0, 1) * zab
+    c = c * (1 - sie[..., None] * 0.25) + sie[..., None] * 0.25 * np.array([0.62, 0.62, 0.62])  # brzeg sieczny przezierny
+    c = c * 0.85 * (0.18 + 0.82 * przod ** 1.5)[..., None]  # okluzja jamy ust: trzonowce w cieniu
+    return (np.clip(c, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
+
+
 def oczy_mhclo(Vmh, sciezka=None):
     """Gałki oczne MakeHuman „high-poly eyes” (CC0) dopasowane do siatki (plik .mhclo: 3 wierzchołki bazy + wagi + przesunięcie
     w skali bazy). Zwraca: pozycje (układ MH), UV, trójkąty z UV, odniesienia (indeksy, wagi) — morfy i wagi skóry idą za bazą."""
@@ -1193,6 +1254,49 @@ def main():
             n = len(Vg); Nall = np.concatenate([Nall, normalne(Vg, tri_all)[n_r:]])
             plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
             plan.append((nm_cz, r_t, Vg))
+    # ——— G5.16: zęby i język z geometrii pomocniczej MakeHuman (CC0: helper-upper/lower-teeth, helper-tongue) — wagi kości
+    # (szczęka) i wszystkie morfy (mimika: otwarcie ust, uśmiech, krzyk) z bazy; podział Catmulla–Clarka ×2 / ×1 (bez brył);
+    # UV wzdłuż łuku → tekstura zębów (tekstura_zebow); tylko LOD 0 (zbliżenie)
+    def _czworokaty(gn):
+        Qs = [F[k] for k, g_ in enumerate(G) if g_ == gn and len(F[k]) == 4]
+        iv = np.unique(np.array(Qs).ravel()); mapa = {int(v): i for i, v in enumerate(iv)}
+        return iv, np.array([[mapa[int(v)] for v in q] for q in Qs])
+    dolne = None
+    for nm_cz, grupy_cz, it_cz in (("Zeby", ("helper-upper-teeth", "helper-lower-teeth"), 2), ("Jezyk", ("helper-tongue",), 1)):
+        for gn in grupy_cz:
+            iv, Q = _czworokaty(gn); M = np.eye(len(iv))
+            for _ in range(it_cz):
+                M1, Q = podzial_cc(Q, M.shape[0]); M = M1 @ M
+            Pz = M @ Vg[iv]; Wz = M @ W[iv]
+            if gn == "helper-upper-teeth": Pz = Pz + np.array([0, -0.0045, 0.0008])  # siekacze 1–2 mm spod wargi przy otwartych ustach (pomocnik MH siedzi wysoko); Wz = np.clip(Wz, 0, None); Wz /= np.maximum(1e-9, Wz.sum(1, keepdims=True))
+            Tz = np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]]])
+            if nm_cz == "Zeby":  # UV: kąt na łuku (środek łuku z tyłu jamy ust) i wysokość korony; dolny łuk odwrócony (dziąsło na dole)
+                zc = Pz[:, 2].min() - 0.25 * (Pz[:, 2].max() - Pz[:, 2].min())
+                fi = np.arctan2(Pz[:, 0], Pz[:, 2] - zc); u_ = 0.5 + fi / (2 * np.abs(fi).max() + 1e-9)
+                y0, y1 = Pz[:, 1].min(), Pz[:, 1].max(); vv = (Pz[:, 1] - y0) / max(1e-9, y1 - y0)
+                if gn == "helper-lower-teeth": vv = 1 - vv
+                UVz = np.c_[u_, vv]  # wiersz obrazu = v: 0 brzeg sieczny … 1 dziąsło
+            else:
+                UVz = np.full((len(Pz), 2), 0.5)
+            n_z = len(Vg); vt_z = len(VT)
+            Vg = np.concatenate([Vg, Pz]); W = np.concatenate([W, Wz])
+            for k in nazwy:
+                Dz = M @ morfy[k][iv]
+                if nm_cz == "Jezyk" and dolne is not None:  # język leży na dnie jamy ust — idzie za żuchwą (dolny łuk zębów)
+                    Dd = morfy[k][dolne].mean(0)
+                    if np.linalg.norm(Dd) > 1e-4: Dz = Dz * 0.2 + Dd * 0.8
+                morfy[k] = np.concatenate([morfy[k], Dz])
+            if gn == "helper-lower-teeth": dolne = np.arange(len(Vg) - len(Pz), len(Vg))
+            VT = np.concatenate([VT, UVz]); z_t = np.arange(len(tri_all), len(tri_all) + len(Tz))
+            tri_all = np.concatenate([tri_all, Tz + n_z]); tri_uv = np.concatenate([tri_uv, Tz + vt_z])
+            n = len(Vg); Nz = normalne(Vg, tri_all)[n_z:]
+            if np.mean(np.sum(Nz * (Pz - Pz.mean(0)), 1)) < 0:  # zwrot ścian na zewnątrz bryły
+                tri_all[z_t] = tri_all[z_t][:, ::-1]; tri_uv[z_t] = tri_uv[z_t][:, ::-1]; Nz = normalne(Vg, tri_all)[n_z:]
+            Nall = np.concatenate([Nall, Nz])
+            plan = [(nm_, ti_, (Vg if P_ is plan[0][2] else P_)) for nm_, ti_, P_ in plan]
+            plan.append((nm_cz, z_t, Vg))
+            log(f"{nm_cz} ({gn}): {len(Pz)} wierzchołków, {len(Tz)} trójkątów, kość: {kn[int(np.argmax(Wz.sum(0)))]}, "
+                f"otwarcie szczęki: {np.abs(morfy['e_szczeka'][n_z:]).max() * 1000 if 'e_szczeka' in morfy else -1:.1f} mm")
     # ——— buty (loft): wierzchołki dopisane do tablic, wagi i morfy z najbliższej skóry stopy ———
     kosci_stopy = [i for i, nm_ in enumerate(kn) if nm_.startswith(("foot", "ball"))]
     stopa_v = np.isin(np.argmax(W, 1), kosci_stopy)
@@ -1293,7 +1397,7 @@ def main():
         nowe_plan.append((nm_, ti_, P_))
     plan = nowe_plan
     # ——— budowa prymitywów ———
-    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie", "Stopy"]
+    porz = ["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy", "Spodnie", "Stopy", "Zeby", "Jezyk"]
     prym = {}
     for nm, ti, P in plan:
         prym.setdefault(nm, []).append((ti, P))
@@ -1334,11 +1438,14 @@ def main():
     nj_mat.append({"name": "Rzesy", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.03, 0.025, 0.02, 1], "metallicFactor": 0, "roughnessFactor": 0.55}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Spodnie", "pbrMetallicRoughness": {"baseColorFactor": [0.1, 0.12, 0.18, 1], "metallicFactor": 0, "roughnessFactor": 0.85}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Stopy", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 0.6}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Zeby", "pbrMetallicRoughness": {"baseColorTexture": {"index": 2}, "metallicFactor": 0, "roughnessFactor": 0.45}, "extras": {"postac4k": 1}})
+    nj_mat.append({"name": "Jezyk", "pbrMetallicRoughness": {"baseColorFactor": [0.14, 0.045, 0.045, 1], "metallicFactor": 0, "roughnessFactor": 0.5}, "extras": {"postac4k": 1}})
     nj_mat.append({"name": "Rogowka", "alphaMode": "BLEND", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.06], "metallicFactor": 0, "roughnessFactor": 0.02}, "extras": {"postac4k": 1}})
     import io
     from PIL import Image
     bo = io.BytesIO(); Image.open(os.path.join(os.environ.get("POSTAC4K_TMP", "/tmp/postac4k"), "tex/oko_2048.png")).save(bo, "WEBP", quality=85, method=6, exact=True)  # exact: RGB pod alfą 0 (białko) bez zmian — inaczej poziome smugi
     oko_bv = pis.surowe(bo.getvalue())
+    bo = io.BytesIO(); Image.fromarray(tekstura_zebow()).save(bo, "WEBP", quality=88, method=6); zeby_bv = pis.surowe(bo.getvalue())
     raport = {"czesci": {}, "morfy": len(nazwy), "korona": float(korona), "skala": float(s)}
     for nm in porz:
         if nm not in prym: continue
@@ -1418,8 +1525,8 @@ def main():
     for an in nj["animations"]:
         for sm in an["samplers"]:
             sm["input"] = przepisz(sm["input"]); sm["output"] = przepisz(sm["output"])
-    nj["images"] = [{"bufferView": img_bv, "mimeType": "image/webp", "name": "skora_e2czolo"}, {"bufferView": oko_bv, "mimeType": "image/webp", "name": "oko"}]
-    nj["textures"] = [{"extensions": {"EXT_texture_webp": {"source": 0}}, "sampler": 0}, {"extensions": {"EXT_texture_webp": {"source": 1}}, "sampler": 0}]
+    nj["images"] = [{"bufferView": img_bv, "mimeType": "image/webp", "name": "skora_e2czolo"}, {"bufferView": oko_bv, "mimeType": "image/webp", "name": "oko"}, {"bufferView": zeby_bv, "mimeType": "image/webp", "name": "zeby"}]
+    nj["textures"] = [{"extensions": {"EXT_texture_webp": {"source": 0}}, "sampler": 0}, {"extensions": {"EXT_texture_webp": {"source": 1}}, "sampler": 0}, {"extensions": {"EXT_texture_webp": {"source": 2}}, "sampler": 0}]
     nj["materials"] = nj_mat
     nj["extensionsUsed"] = sorted(set(nj.get("extensionsUsed", [])) | {"KHR_mesh_quantization"})
     nj["extensionsRequired"] = sorted(set(nj.get("extensionsRequired", [])) | {"KHR_mesh_quantization"})

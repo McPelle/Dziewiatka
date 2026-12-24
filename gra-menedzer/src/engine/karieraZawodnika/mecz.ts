@@ -84,6 +84,7 @@ export function meczNaZywoDnia(s: StanGry): MeczDniaZawodnika | null {
   if (mk) return { para: mk.plDom ? ["kadra-pl", "kadra-rywal"] : ["kadra-rywal", "kadra-pl"], rola: "XI", rodzaj: "kadra", kadra: mk, puchar: { nazwa: mk.nazwa, dogrywka: false, neutralny: false } };
   const d = dzisiaj(s); if (!d) return null;
   if (kz.druzyna !== "seniorzy") return d.typ === "mecz" ? meczJuniorowDnia(s, kz.druzyna as KatJun, z.id) : null;
+  if (d.typ === "zalegly" && d.zalegly) { if (s.meczLive) return null; return { para: [d.zalegly.dom, d.zalegly.gosc], rola: rolaSeniora(), rodzaj: "liga" }; } // 2.1.22: zaległy mecz ligowy
   if (d.typ === "mecz") { if (s.meczLive) return null; const p = paraMojegoMeczu(s); return p ? { para: p, rola: rolaSeniora(), rodzaj: "liga" } : null; }
   if (d.typ === "puchar") { if (s.meczLivePuchar) return null; const p = meczPucharuGracza(s); return p ? { para: p.para, puchar: { nazwa: p.nazwa, dogrywka: p.dogrywka, neutralny: p.neutralny, oprawa: p.oprawa }, rola: rolaSeniora(), rodzaj: "puchar" } : null; }
   if (d.akt?.rodzaj === "sparing" && d.akt.rywalId && s.kluby[d.akt.rywalId] && !s.meczLiveSparing) {
@@ -100,6 +101,7 @@ export function dzienMeczuZawodnika(s: StanGry): boolean {
   const d = dzisiaj(s); if (!d) return false;
   if (d.typ === "europa") return true;
   if (d.typ === "puchar") return !!meczPucharuGracza(s);
+  if (d.typ === "zalegly") return kzStan(s).druzyna === "seniorzy";
   return d.typ === "mecz" && (kzStan(s).druzyna === "seniorzy" ? !!paraMojegoMeczu(s) : true);
 }
 

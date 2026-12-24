@@ -27,7 +27,7 @@ const TU = path.dirname(fileURLToPath(import.meta.url));
 const GRA = path.resolve(TU, "../..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const flaga = (n) => process.argv.includes(n);
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.WYDAJNOSC_TMP || (fs.existsSync(SCR) ? SCR : path.join(os.tmpdir(), "dziewiatka-wydajnosc"));
 const WY = path.resolve(arg("--wyjscie", path.join(TMP, "wydajnosc")));
 const HIST = path.join(WY, "historia.json");
