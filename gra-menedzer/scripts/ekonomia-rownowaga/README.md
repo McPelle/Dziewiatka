@@ -87,3 +87,31 @@ III liga (szczebel 4) średnia +9,2% (2026: +16,4%, bez poprawki +11,6%) — w p
 (m i z) bez zmian względem 2.1.19. Pozostaje asymetria: zdarzenie „sponsor chce zerwać umowę” (generatorWydarzen,
 domyślnie „rozstanie za porozumieniem”) i upadłości sponsorów dotyczą tylko klubu gracza (ok. 1–3 mln zł w Ekstraklasie).
 Czas `rozliczPremieKontraktowe` (2.1.19, wszystkie kluby): ok. 1,4 ms na kolejkę przy 3263 zawodnikach.
+
+## 2.1.21 — skala GT Ekstraklasy i I ligi (`dziesiecSezonow.ts --poziomy`, `skalaGT.ts`)
+
+`--poziomy` wypisuje na koniec sezonu dla szczebli 1–4: przychody planu na klub, fundusz płac zawodników, płace/przychody,
+sprzedaże zawodników szczebla (w tym za granicę) i średnią kasę. Mnożniki skali i źródła: `generatorFinansow/README.md`.
+`skalaGT.ts` (~2 min) sprawdza przejście starego zapisu (`migrujSkaleGT`) i podaje medianę pensji szczebla.
+
+Kariera menedżera, ziarno 2026, średnie z 10 sezonów (mln zł; GT 2025/26 bez transferów — plan nie zawiera transferów):
+
+| szczebel | przychody planu / klub | płace zawodników / klub | płace/przychody | sprzedaże szczebla / sezon (za granicę) |
+|---|---|---|---|---|
+| Ekstraklasa przed | 48,0 | 14,2 | 0,30 | 55 (13 wyjazdów, 20) |
+| Ekstraklasa po | 74,8 | 33,7 | 0,45 (+ sztab ≈ 0,6) | 107 (11 wyjazdów, 66) |
+| GT Ekstraklasa | ≈ 71 | ≈ 33–36 (z ~46 mln płac) | ≈ 0,61 wszystkie płace | 301 |
+| I liga przed | 12,0 | 4,5 | 0,37 | 18 |
+| I liga po | 20,8 | 12,4 | 0,60 (+ sztab ≈ 0,7) | 16 |
+| GT I liga | ≈ 18,9 | ≈ 16,6 wszystkie płace | ≈ 0,87 | 19 |
+
+Długa gra (ziarno 2026, kariery m i z): 0 upadłości przed i po; AI pod kreską przed 0,7–4,9%, po 2,2–13,4% (próg 30%);
+restrukturyzacje 1 → 3 (w 20 sezonach-karierach). II liga: płace/przychody 0,41 → 0,52 (spadkowicze z I ligi z wyższymi
+kontraktami; klauzule spadkowe tną pensje do −35% na sezon). Luka: transfery Ekstraklasy ~1/3 GT — gra ma ~11 wyjazdów za granicę
+na sezon (częstość bez zmian, żeby nie zmieniać kadr świata), średnio ~6 mln zł.
+
+Otwarte (próg „klub gracza ≤ max(1, 2× p90 AI)”, nie upadłości): ziarno 2026 z/2026 — klub postaci w klasie B (plan 66 tys. zł)
+dostaje ~90 tys. zł z „transferów” bez wpisu w rejestrze (wkład solidarnościowy za wychowanka — przy sprzedażach za granicę ×4
+kwoty są większe); hamulec nadwyżki zbija saldo w 2–3 sezony (1,41 → 0,90 → 0,41). Ziarno 7: to samo w karierze zawodnika
+(1,90) i w karierze menedżera po dwóch spadkach z I ligi z kasą ~7,5 mln zł zebraną w I lidze (3,81× przychodów III ligi;
+asystent przy „Dalej” nie wydaje nadwyżki, kariera menedżera nie ma hamulca). Przed zmianą ziarno 7 (kariera z) — OK.
