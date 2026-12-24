@@ -938,7 +938,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     x.beginPath(); x.moveTo(0, 16); x.lineTo(16, 0); x.lineTo(32, 16); x.lineTo(16, 32); x.closePath(); x.stroke();
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(siatkaPos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(siatkaUv, 2)); sg.computeVertexNormals();
-    grupa.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false })));
+    const siatka = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false })); siatka.name = "siatkaOgrodzenia"; grupa.add(siatka);
   }
   // ——— otoczenie: metropolia / miasto / wieś (#32) ———
   const typ = typOtoczenia(klub, s, ksReal); let otoczenieGr: THREE.Group | undefined;
