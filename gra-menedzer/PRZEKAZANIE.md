@@ -95,6 +95,7 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - iPhone: aplikacja z ekranu ma osobną pamięć niż Safari → zapisy przenosi się eksportem/importem.
 
 ## CO JEST W TOKU
+- **Luka do 2.1.23 (sesja 4, 24.12.2026): mecz na żywo odwołany przez sędziego.** Przełożenia (d2, `zalegleMecze.ts`): gdy sędzia odwoła mecz ligowy klubu gracza (boisko, mgła, wichura, burza), a gracz obejrzał go już na żywo, wynik transmisji przepada („Mecz obejrzany na żywo nie został zaliczony”) i mecz staje się zaległy. Do zrobienia: przed meczem na żywo sprawdzić decyzję sędziego (`pogodaWDniuMeczu` — uwaga na akcję odśnieżania tego dnia) i zamiast transmisji pokazać odwołanie z terminem zastępczym. Etap 2 przełożeń: koszty i walkower za nieprzygotowane boisko.
 - **Do sprawdzenia (sesja 2, 24.12.2026): uchwała PZPN o statusie zawodnika.** Zawodnik przesunięty z rezerw do pierwszego zespołu na szczeblu z umowami zawodowymi zostaje na dotychczasowym typie umowy do przełomu sezonu (`aktualizujTypyKontraktow` w `sezon.ts`); wczytanie zapisu robi to samo. Bez źródła PZPN reguły nie zmieniamy.
 Nic otwartego — użytkownik ma listę kolejnych poprawek, zapytać o nie.
 
