@@ -1,8 +1,8 @@
 // Klocki grafiki TV (src/ui/realizm/oprawaTV): kroje pisma wg rozgrywek (stosy czcionek systemowych — bez pobierania fontów),
 // koszulka wektorowa z numerem (lekka, bez filtrów — 22 sztuki na planszy), jedna oś animacji (kaskada wierszy i koszulek na
 // opacity/transform), nagłówek w barwach klubu, znak realizatora. Animacje TYLKO transform/opacity (płynnie na iPhonie).
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Animated, Easing, Platform, Text, View, type TextStyle, type ViewStyle } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Animated, Easing, Platform, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import Svg, { ClipPath, Defs, G, Path, Rect } from "react-native-svg";
 import type { KrojTV, KoszulkaTV, ProfilOprawyTV } from "../../../engine/realizmMeczu/oprawaTV";
 import { kontrast, miesz, rgba } from "../../../engine/realizmMeczu/oprawaRozgrywek";
@@ -123,6 +123,45 @@ export function ZnakRealizatora({ nazwa, akcent, styl }: { nazwa: string; akcent
   );
 }
 
+// ——— 2.1.24: napis dopasowany do ramki (nazwy klubów i krajów na planszach) ———
+// Realizacje TV pokazują pełną nazwę klubu („BRUK-BET TERMALICA NIECIECZA”) — krój zwęża się/zmniejsza, nie ucina wielokropkiem.
+// Szerokość napisu: web — canvas measureText w tym samym kroju, wadze i rozstawie; natywnie — przybliżenie (i adjustsFontSizeToFit).
+let _miara: CanvasRenderingContext2D | null | undefined;
+export function szerokoscNapisu(t: string, st: TextStyle): number {
+  const fs = st.fontSize ?? 14, ls = typeof st.letterSpacing === "number" ? st.letterSpacing : 0;
+  const tx = st.textTransform === "uppercase" ? t.toUpperCase() : t;
+  if (Platform.OS === "web" && typeof document !== "undefined") {
+    if (_miara === undefined) { try { _miara = document.createElement("canvas").getContext("2d"); } catch { _miara = null; } }
+    if (_miara) { _miara.font = `${st.fontStyle === "italic" ? "italic " : ""}${st.fontWeight ?? "400"} ${fs}px ${st.fontFamily ?? "sans-serif"}`; return _miara.measureText(tx).width + ls * tx.length; }
+  }
+  return tx.length * fs * (st.textTransform === "uppercase" ? 0.68 : 0.58) + ls * tx.length;
+}
+/** Rozmiar kroju, przy którym `t` mieści się w `szer` px (nie mniej niż `min` × rozmiar wyjściowy). */
+export function rozmiarDoSzerokosci(t: string, st: TextStyle, szer: number, min = 0.62): number {
+  const fs = st.fontSize ?? 14; if (!(szer > 0)) return fs;
+  const w = szerokoscNapisu(t, st) * 1.04; // zapas na zaokrąglenia i cień
+  return w <= szer ? fs : Math.max(fs * min, (fs * szer) / w);
+}
+/** Napis, który zmniejsza krój do szerokości swojej ramki (Text musi mieć szerokość z układu: flex: 1, width albo
+ *  alignSelf: "stretch"). `dwaWiersze` — gdy nawet przy `min` rozmiaru się nie mieści, łamie się na dwa wiersze (nagłówki plansz).
+ *  Wielokropek dopiero, gdy i to nie wystarczy — ostatnia deska ratunku. */
+export function NapisDopasowany({ style, children, min = 0.62, dwaWiersze, warianty }: { style: StyleProp<TextStyle>; children: string; min?: number; dwaWiersze?: boolean;
+  /** krótsze formy napisu (np. „K. Johnsson”, „Johnsson”) — pierwsza mieszcząca się w pełnym rozmiarze, inaczej ostatnia zmniejszona */ warianty?: string[] }) {
+  const [szer, setSzer] = useState(0); const st = (StyleSheet.flatten(style) ?? {}) as TextStyle; const fs0 = st.fontSize ?? 14;
+  if (warianty?.length && szer > 0 && szerokoscNapisu(children, st) * 1.04 > szer) children = warianty.find((w) => szerokoscNapisu(w, st) * 1.04 <= szer) ?? warianty[warianty.length - 1];
+  let fs = rozmiarDoSzerokosci(children, st, szer, min), wiersze = 1;
+  if (dwaWiersze && szer > 0 && / /.test(children.trim()) && szerokoscNapisu(children, { ...st, fontSize: fs }) * 1.04 > szer) {
+    wiersze = 2; fs = Math.min(fs0, Math.max(fs0 * min * 0.9, (fs0 * szer * 2) / (szerokoscNapisu(children, st) * 1.18)));
+  }
+  return <Text style={[style, { fontSize: fs }, wiersze > 1 ? { lineHeight: Math.round(fs * 1.08) } : null]} numberOfLines={wiersze} adjustsFontSizeToFit={wiersze === 1} minimumFontScale={min} onLayout={(e) => { const w = e.nativeEvent.layout.width; if (Math.abs(w - szer) > 0.5) setSzer(w); }}>{children}</Text>;
+}
+/** Krótsze formy imienia i nazwiska dla NapisDopasowany: inicjał imienia → samo nazwisko. */
+export const krotszeNazwiska = (imie: string, nazwisko: string): string[] => (imie ? [`${imie[0]}. ${nazwisko}`, nazwisko] : []);
+/** Imię i nazwisko mieszczące się w `szer` px (zmierzone w kroju `st`): pełne → inicjał imienia → samo nazwisko. */
+export function nazwiskoDoSzerokosci(imie: string, nazwisko: string, st: TextStyle, szer: number): string {
+  const w = [[imie, nazwisko].filter(Boolean).join(" "), ...krotszeNazwiska(imie, nazwisko)];
+  return w.find((t) => szerokoscNapisu(t, st) * 1.03 <= szer) ?? nazwisko;
+}
 /** Imię i nazwisko mieszczące się w `znakow` znakach: pełne → inicjał imienia → samo nazwisko. */
 export function nazwiskoNaPlansze(imie: string, nazwisko: string, znakow: number): string {
   const pelne = [imie, nazwisko].filter(Boolean).join(" ");

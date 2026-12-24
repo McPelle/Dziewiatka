@@ -65,7 +65,7 @@ export function limitFIFA(sezon: number): number { return sezon <= 2022 ? 8 : se
 export const LIMIT_FIFA_JEDEN_KLUB = 3;
 /** Czy zawodnik jest zwolniony z limitu wypożyczeń (do 21 lat albo wychowanek klubu, który go wypożycza). */
 export function zwolnionyZLimitu(s: StanGry, z: Zawodnik, wlascicielId: string): boolean {
-  if (z.wiek <= 21) return true;
+  if (z.macierzysty && z.wypZwolniony !== undefined ? z.wypZwolniony : z.wiek <= 21) return true; // status z dnia zawarcia umowy (jak zwolnionyZLimitu117)
   const w = s.kluby[wlascicielId]; return !!w && !!z.wychowanek && z.wychowanek === w.nazwa;
 }
 const amatorska = (z: Zawodnik) => z.kontraktTyp === "amator";
@@ -94,8 +94,11 @@ export const LIMIT_KRAJOWY = 8, LIMIT_KRAJOWY_PARA = 4;
 export const wypozyczenieMiedzynarodowe = (s: StanGry, a: string, b: string) => !s.kluby[a] || !s.kluby[b];
 /** Zwolnienie z limitu liczbowego: krajowo — sam wiek (do 21 lat); międzynarodowo — wiek do 21 lat I wychowanek właściciela. */
 export function zwolnionyZLimitu117(s: StanGry, z: Zawodnik, wlascicielId: string, miedzynarodowe: boolean): boolean {
-  if (!miedzynarodowe) return z.wiek <= 21;
-  const w = s.kluby[wlascicielId]; return z.wiek <= 21 && !!w && !!z.wychowanek && z.wychowanek === w.nazwa;
+  // sesja 6 (2.1.23): trwające wypożyczenie — status z dnia zawarcia umowy (zawodnik, który w trakcie umowy skończył 22 lata,
+  // nie wpada nagle do limitu i nie łamie go wstecz); nowe wypożyczenie i stare zapisy bez znacznika — wiek dziś
+  const mlody = z.macierzysty && z.wypZwolniony !== undefined ? z.wypZwolniony : z.wiek <= 21;
+  if (!miedzynarodowe) return mlody;
+  const w = s.kluby[wlascicielId]; return mlody && !!w && !!z.wychowanek && z.wychowanek === w.nazwa;
 }
 /** Sprawdzenie limitów wypożyczeń dla wypożyczenia `z` między klubami (kierunek z perspektywy klubu `mojId`). null = OK. */
 /** Wypożyczeni zawodowcy świata (jedyni, których liczą limity) — raz na serię sprawdzeń (paczka P17: przegląd kadr AI na starcie

@@ -14,6 +14,7 @@ import { maksLat, mlodziezowiecWKlubie } from "./przepisy";
 import { wplywAgenta } from "./agent";
 import { r10, r100 } from "./stan";
 import { ocenaZapisow, zapisyKlubu } from "./zapisy";
+import { klauzulaKwota } from "../rynekTransferowy/wycena";
 
 /** Pola zapisów wyzerowane (start oferty nie dziedziczy limitu klubu). */
 const BEZ_ZAPISOW = { premiaAwans: undefined, premiaUtrzymanie: undefined, wystepyProg: undefined, wystepyKwota: undefined, premiaLojalnosc: undefined, obnizkaPoSpadku: undefined, odejsciePoSpadku: undefined, swiadczenia: undefined, szkola: undefined } as const;
@@ -48,7 +49,9 @@ export function warunkiKlubu(s: StanGry, z: Zawodnik, klubId: string, typ: TypKo
   const mlodz = mlodziezowiecWKlubie(s, z, klubId).liczySie ? 1.08 : 1;
   const mnMax = Math.max(0.85, Math.min(1.45, (0.98 + r.f() * 0.18) * potrzeba * mlodz * (ag.pensja > 1 ? 1.03 : 1)));
   const pensjaMax = Math.max(typ === "kontraktowy" ? 50 : 300, r10(oczek.pensja * mnMax));
-  const klauzula = typ === "zawodowy" && k.poziom <= 3 ? oczek.klauzula || (z.umiej >= 45 ? r100(Math.max(50_000, pensjaMax * 400)) : 0) : 0;
+  // odstępne: ta sama kwota co w umowach gracza i AI (rynekTransferowy/wycena → klauzulaKwota: 1,6–2,8× wyceny, minimum szczebla — MODEL);
+  // wcześniej osobny wzór (400 × pensja, min. 50 tys. zł) niezależny od wyceny szczebla
+  const klauzula = typ === "zawodowy" && k.poziom <= 3 ? oczek.klauzula || (z.umiej >= 45 ? klauzulaKwota(s, z, k.poziom) : 0) : 0;
   const max: WarunkiOferty = { pensja: pensjaMax, lata, premia: r100(oczek.premia * mnMax), bonusGol: oczek.bonusGol, bonusMecz: oczek.bonusMecz, klauzula, rola: oczek.rola, udzial: typ === "zawodowy" && z.wiek <= 25 ? 10 : 0 };
   const zp = zapisyKlubu(s, z, klubId, pensjaMax, false, oczek.rola === "kluczowy"); // 2.1.9: zapisy umowy (start i limit klubu)
   Object.assign(max, zp.max);

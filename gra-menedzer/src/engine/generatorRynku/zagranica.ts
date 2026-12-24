@@ -5,6 +5,8 @@
 //  • przyjazdy: kluby szczebla centralnego biorą cudzoziemców (wolnych albo za niewielkie kwoty),
 //  • emigracja zarobkowa w niższych ligach: amator wyjeżdża do pracy (Niemcy, Holandia, Anglia…) i gra tam w okręgówce;
 //    po roku–dwóch część wraca i szuka klubu (lista wolnych).
+import { blokadaOdejsciaPolaka } from "../mecz";
+import { brakMiejscaDlaPolakow } from "../kadryLimity/zgloszenie";
 import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/europa-kluby";
 import { losujNarodowosc } from "../../data/narodowosci";
@@ -14,7 +16,6 @@ import { cenaKupna } from "../sezon";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
-import type { Rng } from "./los";
 import { kandydatUefa, kierunekUefa, nadajTozsamoscUefa, oznaczOdejscieUefa, etykietaUefa } from "../klubyUefa/rynek";
 import { stanRynku } from "./stan";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
@@ -26,7 +27,9 @@ import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 import { SKALA_GT_ZAGRANICA } from "../generatorFinansow/stawki";
 import { rozliczenieSzkoleniowe } from "../kontrakty/przepisy";
 import { ksieguj } from "../ksiegaFinansow/ksiega";
-import { wiadomosc } from "../sezon";
+import { wiadomosc, wyplacOdsprzedaz, wyplacUdzialOdsprzedazy } from "../sezon";
+import { odsprzedazAI } from "./umowy";
+import { losStaly, type Rng } from "./los";
 import type { RuchZagr } from "./typy";
 import { wypozyczeniZZagr } from "../przepisyKadrowe/stan";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
@@ -119,6 +122,7 @@ export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
       const z = s.zawodnicy[id];
       if (!z || z.macierzysty || zZagr.has(id) || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
       if (chronionyBramkarzAI(s, k, z)) continue; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
+      if (k.id !== s.mojKlub && blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3: klub AI zostaje z 8 Polakami (klub gracza — blokada przy przyjęciu oferty)
       if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
       out.push(z);
     }
@@ -126,11 +130,23 @@ export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
   return out;
 }
 
+/** Klauzula sell-on w umowie sprzedaży za granicę (ta sama reguła co między klubami gry — umowy.odsprzedazAI; kupiec
+ *  zagraniczny = „wyżej”). Los stały dla zawodnika i sezonu: oferta dla gracza i wyjazd z klubu AI liczą to samo. MODEL. */
+export function odsprzedazZagr(s: StanGry, z: Zawodnik, poziomSprzedawcy: number): number | undefined {
+  return odsprzedazAI(z.wiek, poziomSprzedawcy, 0, losStaly(`ods-zagr|${z.id}|${s.sezon}`));
+}
+/** Zapis wyjazdu do rejestru rynku (dalsze transfery: solidarność FIFA i sell-on) — wspólny dla klubu gracza i AI. */
+export function ruchWyjazdu(s: StanGry, z: Zawodnik, od: Klub, dokad: string, kraj: string, kwota: number, ods?: number): RuchZagr {
+  const sol = udzialySolidarnosci(s, z);
+  return { z: z.id, n: `${imieINazwisko(z)}`, od: od.nazwa, do: dokad, kraj, s: s.sezon, kw: kwota, t: "wyjazd", ...sol, ...(ods && kwota > 0 ? { ods: [od.id, ods] as [string, number], w: z.wiek } : {}) };
+}
+
 /** Wykonanie sprzedaży za granicę (klub AI): kasa, rejestr, wkład solidarnościowy, zawodnik opuszcza świat gry. */
 export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: number): string {
   const klub = z.klubId ? s.kluby[z.klubId] : undefined;
   if (!klub) return "";
   klub.kasa += kwota;
+  if (kwota > 0) wyplacOdsprzedaz(s, z, kwota, klub.id, null); // stara klauzula sell-on — także przy transferze za granicę
   klub.zawodnicy = klub.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, klub.nazwa, etykietaZagr(k), "kupno", kwota || undefined);
   if (s.kapitan === z.id) s.kapitan = null;
@@ -141,7 +157,7 @@ export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: num
     const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
     if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
   }
-  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd", ...udzialySolidarnosci(s, z) });
+  stanRynku(s).zagr.push(ruchWyjazdu(s, z, klub, etykietaZagr(k), k.kraj, kwota, kwota > 0 ? odsprzedazZagr(s, z, klub.poziom) : undefined));
   przytnijZagr(s);
   z.klubId = null; s.wolni = s.wolni.filter((x) => x !== z.id);
   delete s.zawodnicy[z.id]; // poza światem gry (jak zakończenie kariery) — historia zostaje w rejestrze transferów
@@ -169,12 +185,13 @@ const DALSZY_MIN = 0.5, DALSZY_ROZRZUT = 1, WIEK_KONCA = 33;
 export function dalszeTransferyZagranica(s: StanGry, r: Rng): void {
   const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k] as const));
   for (const x of stanRynku(s).zagr) {
-    if (x.t !== "wyjazd" || !x.sol?.length || x.w == null || x.s >= s.sezon) continue;
+    if (x.t !== "wyjazd" || (!x.sol?.length && !x.ods) || x.w == null || x.s >= s.sezon) continue;
     if (x.w + (s.sezon - x.s) > WIEK_KONCA || !r.szansa(SZANSA_DALSZEGO)) continue;
     const kw = Math.round((x.dal?.kw ?? x.kw) * (DALSZY_MIN + r.f() * DALSZY_ROZRZUT) / 10_000) * 10_000;
     if (kw <= 0) continue;
     x.dal = { s: s.sezon, kw };
-    for (const [nazwa, proc] of x.sol) {
+    if (x.ods) { wyplacUdzialOdsprzedazy(s, { klubId: x.ods[0], proc: x.ods[1] }, kw, null, x.n, `za granicą (${x.kraj || "zagranica"})`); delete x.ods; } // sell-on: jednorazowy, przy pierwszym dalszym transferze
+    for (const [nazwa, proc] of x.sol ?? []) {
       const k = poNazwie.get(nazwa); if (!k || k.wycofany) continue;
       const wplyw = Math.round(kw * proc / 100 / 100) * 100; if (wplyw <= 0) continue;
       k.kasa += wplyw; ksieguj(s, k.id, wplyw, "transfery");
@@ -189,6 +206,7 @@ const POZ_MIN: Record<Pozycja, number> = { BR: 2, OBR: 6, POM: 6, NAP: 3 };
 /** Przyjazd cudzoziemca do klubu szczebla centralnego (wolny albo za niewielką kwotę). */
 export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null {
   if (!wolnoRejestrowac(s, k.id)) return null; // 2.1.19: zakaz rejestracji (nadzorFinansowy)
+  if (brakMiejscaDlaPolakow(s, k.id)) return null; // B3 / łatka 1.17: cudzoziemiec nie zajmuje miejsca potrzebnego 8 Polakom
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const brak = (Object.keys(POZ_MIN) as Pozycja[]).find((p) => kadra.filter((z) => z.poz === p).length < POZ_MIN[p]) ?? r.wybierz(KADRA);
   const z = nowyZawodnik(s, k.poziom, brak);

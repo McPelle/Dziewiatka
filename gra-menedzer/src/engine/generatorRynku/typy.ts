@@ -62,6 +62,9 @@ export interface RuchZagr {
   sol?: [string, number][];
   /** Wiek zawodnika w chwili wyjazdu (dalsze transfery za granicą). */
   w?: number;
+  /** Wyjazd: klauzula sell-on klubu gry, który sprzedał zawodnika za granicę — [id klubu, % kwoty]; wypłacana przy
+   *  pierwszym dalszym transferze (jednorazowa, jak Zawodnik.odsprzedaz). */
+  ods?: [string, number];
   /** Ostatni dalszy transfer za granicą: sezon i kwota (zł). */
   dal?: { s: number; kw: number };
 }

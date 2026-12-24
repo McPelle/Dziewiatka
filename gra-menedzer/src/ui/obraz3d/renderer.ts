@@ -19,6 +19,8 @@ let zwolnienie: ReturnType<typeof setTimeout> | null = null;
 let zajety = false, wlasneZwolnienie = false, bledy = 0, budowaPo = 0, wylaczony = false;
 const sprzatacze = new Set<() => void>();
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+/** Oddanie wątku (nowe zadanie): przeglądarka rysuje i obsługuje dotyk między obrazami 3D. Wynik obrazów bez zmian. */
+export const nowyTakt = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 /** Diagnostyka (window.__dzObraz3d.renderer): ile kontekstów powstało/zwolniono, czasy prac. */
 export const diagRenderera = { utworzone: 0, zwolnione: 0, utraty: 0, prace: 0, msOstatniej: 0, msSuma: 0, msMaks: 0, zywy: false, ostatnia: "" };
@@ -65,6 +67,7 @@ if (typeof document !== "undefined") document.addEventListener("visibilitychange
  *  przezroczyste tło, sRGB, NeutralToneMapping, bez cieni (praca włącza je sama), piksele 1:1. null — brak WebGL / błąd. */
 export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) => Promise<T> | T): Promise<T | null> {
   const zad = lancuch.then(async () => {
+    await nowyTakt(); // 2.1.23 (sesja 2): każda praca w nowym zadaniu — koniec poprzedniego obrazu i początek następnego nie składają się w jedno długie zadanie (zacięcie „Mój klub”)
     await czekajNaObrazy3D(); // okno 360° otwarte — prace w tle czekają
     if (zwolnienie) { clearTimeout(zwolnienie); zwolnienie = null; }
     const x = zbuduj(); if (!x) return null;

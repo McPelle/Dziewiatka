@@ -16,6 +16,7 @@
 // (człon proporcjonalny + całkujący, w ułamkach szczebla; pod klasą C — przesunięcie OVR rekruta);
 // (3) spadkowicz do ligi, która odpłynęła w górę, traci więcej zawodników ponad poziom (niższy próg exodusu).
 // Zmiany są łagodne, więc różnice między klubami i sezonami zostają; mierzy scripts/rownowaga-szczebli/tester.ts.
+import { premiaPolakaAI } from "../mecz";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { zakresUmiej } from "../zakresUmiej";
 
@@ -105,12 +106,13 @@ export function indeksWolnegoAI(s: StanGry, k: Klub, pasuje: (z: Zawodnik) => bo
   const [lo, hi] = zakresUmiej(k.poziom);
   const cel = lo + (hi - lo) * 0.45 - Math.max(0, Math.min(4, dryfSzczebla(s, k.poziom) * 1.5));
   let best = -1, bestV = Infinity;
+  const pp = premiaPolakaAI(s, k.id); // B3 (MODEL): klub z < 8 (+ zapas) Polakami woli wolnego Polaka (VIII/124 § 35 ust. 8)
   for (let i = 0; i < s.wolni.length; i++) {
     const z = s.zawodnicy[s.wolni[i]];
     // postać gracza w karierze zawodnika (wolny po wygaśnięciu umowy na przełomie sezonu) wybiera klub sama —
     // karieraZawodnika/rynek.ts; klub AI nie podpisuje jej z puli wolnych (dotąd cofał to dopiero strażnik)
     if (!z || z.id === s.karieraZawodnika?.zawodnikId || !pasuje(z)) continue;
-    const v = Math.abs(z.umiej - cel) + los() * 4 - (premia ? premia(z) : 0); // 2.1.22 P41: premia za brakującą rolę (aiKlubu/potrzeby)
+    const v = Math.abs(z.umiej - cel) + los() * 4 - (premia ? premia(z) : 0) - pp(z); // 2.1.22 P41: premia za brakującą rolę (aiKlubu/potrzeby)
     if (v < bestV) { bestV = v; best = i; }
   }
   return best;

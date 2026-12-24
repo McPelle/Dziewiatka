@@ -155,8 +155,8 @@ export function rysujTabliceWLocie(g: CanvasRenderingContext2D, nazwa: string, x
   while (g.measureText(tekst).width > szer && px > h * 0.25) { px -= 1; g.font = kroj.replace("{px}", String(px)); }
   const tw = g.measureText(tekst).width, jestHaslo = (styl === 1 || styl === 2 || styl === 3) && px > h * 0.42 && tw < (x1 - x0) * 0.75;
   g.fillStyle = kolT; g.textBaseline = "middle"; g.textAlign = "left";
-  const tx = jestHaslo ? x0 + h * 0.08 : x0 + (x1 - x0 - tw) / 2;
-  g.fillText(tekst, tx, h * (jestHaslo ? 0.38 : 0.5));
+  const tx = jestHaslo ? x0 + h * 0.08 : x0 + Math.max(0, (x1 - x0 - tw) / 2);
+  g.fillText(tekst, tx, h * (jestHaslo ? 0.38 : 0.5), szer); // 2.1.24: bardzo długa nazwa — zwężenie zamiast ucięcia na krawędzi tablicy
   if (jestHaslo) { g.font = `600 ${Math.round(h * 0.15)}px Arial, sans-serif`; g.fillStyle = styl === 2 ? akcent : kolT; g.globalAlpha = styl === 2 ? 1 : 0.8; g.fillText(haslo.toUpperCase(), tx + 2, h * 0.74); }
   g.restore();
 }
@@ -204,6 +204,6 @@ function rysujBranze(g: CanvasRenderingContext2D, r: keyof typeof HASLA_BRANZ, n
   const kroj = r === "sprzet" ? "italic 900 {px}px 'Arial Black', Arial, sans-serif" : r === "bank" ? "bold {px}px Georgia, 'DejaVu Serif', serif" : "900 {px}px 'Arial Black', Arial, sans-serif";
   let px = Math.round(h * 0.5); g.font = kroj.replace("{px}", String(px));
   while (g.measureText(tekst).width > (x1 - x0) && px > h * 0.22) { px -= 1; g.font = kroj.replace("{px}", String(px)); }
-  g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = kolT; g.fillText(tekst, x0, h * 0.4);
+  g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = kolT; g.fillText(tekst, x0, h * 0.4, x1 - x0);
   g.font = `700 ${Math.round(h * 0.15)}px Arial, sans-serif`; g.fillStyle = kolH; g.fillText(haslo.toUpperCase(), x0 + 2, h * 0.76, x1 - x0);
 }

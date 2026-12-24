@@ -216,7 +216,16 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   let i = 0; const segs: SegmentBandy[] = [];
   const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
-  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, zZaLawkami(strefa, x, SZ / 2 + odl, (W - 0.2) / 2), Math.PI, W - 0.2); }
+  // 2.1.24 (sesja 3, wyjście drużyn): przy wylocie tunelu (środek linii bocznej od strony ławek, x = 0) przerwa w bandach jak na
+  // prawdziwych stadionach — kolumny drużyn i rękaw tunelu nie przechodzą przez bandy (tylko boisko 11 × 11; hala/plaża — `pole`)
+  const TUNEL = pole ? 0 : 2.2;
+  const bliska = (x: number, w: number) => {
+    const a = x - w / 2, b = x + w / 2; const z = (xx: number, ww: number) => zZaLawkami(strefa, xx, SZ / 2 + odl, ww / 2);
+    if (!TUNEL || b <= -TUNEL || a >= TUNEL) { segment(x, z(x, w), Math.PI, w); return; }
+    if (-TUNEL - a > 0.5) { const ww = -TUNEL - a, xx = a + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+    if (b - TUNEL > 0.5) { const ww = b - TUNEL, xx = TUNEL + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+  };
+  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); bliska(x, W - 0.2); }
   const zKonca = SZ >= 50 ? [-24, -14, 14, 24] : [-SZ / 4, SZ / 4]; // za bramkami: po dwie bandy z każdej strony bramki (hala: po jednej)
   for (const sx of [-1, 1]) for (const z of zKonca) segment(sx * (DL / 2 + (pole ? odl : 4.5)), z, sx * Math.PI / 2, Math.min(W - 0.2, SZ / 4));
   if (typeof document !== "undefined") {
@@ -952,6 +961,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   fala(0); latarki(false);
   try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); const gs = grupa.getObjectByName("sponsorzyStadionu"); if (gs) oznaczWyposazenie(gs, "reklamy"); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
   if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
+  grupa.userData.trybuny = { fala, latarki, kibiceWychodza }; // 2.1.24: reżyser trybun nowej sceny (hak otoczenia) — fala, latarki, wychodzenie
+  grupa.userData.obrysy = obrysy; // 2.1.24: obrysy trybun dla haka otoczenia nowej sceny (mecz3d/haki — kontekst daje samą grupę): młyn, race, oprawy
   return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr };
 }
 

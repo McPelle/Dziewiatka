@@ -9,6 +9,7 @@
 //   zagranica.ts  — wyjazdy za granicę, cudzoziemcy, emigracja zarobkowa amatorów i powroty
 //   okna.ts       — okna transferowe wg daty kalendarza dla każdego szczebla
 //   stan.ts       — stan w zapisie, budżet wiadomości (bez spamu), migracja starych zapisów
+import { blokadaOdejsciaPolaka } from "../mecz"; // B3
 import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
@@ -22,7 +23,7 @@ import { migrujRynek, stanRynku, wiesc } from "./stan";
 import { typAgenta, WPLYW_AGENTA } from "../tozsamosc/rdzen"; // 2.1.10
 import { noweLicytacjeDnia, postepLicytacji } from "./licytacje";
 import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, tekstWyjazdu, zrodloPlotki } from "./plotki";
-import { dalszeTransferyZagranica, doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, udzialySolidarnosci, wyjazdZaGranice } from "./zagranica";
+import { dalszeTransferyZagranica, doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, odsprzedazZagr, powrotZEmigracji, przyjazdZZagranicy, ruchWyjazdu, wyjazdZaGranice } from "./zagranica";
 import { koncowkaOkna, oknoSzczebla } from "./okna";
 import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransferAI } from "./umowy";
 import { profilAgenta } from "./agenci";
@@ -93,7 +94,8 @@ function zagranicaDnia(s: StanGry): void {
       const kw = kwotaZagraniczna(s, z, k, r);
       if (z.klubId === s.mojKlub) {
         if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
-          s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
+          const ods = odsprzedazZagr(s, z, s.kluby[z.klubId]!.poziom); // sell-on w ofercie zagranicznej — ta sama reguła co przy wyjeździe z klubu AI
+          s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni, ...(ods ? { odsprzedazProc: ods } : {}) });
           (z.tozsamosc ??= {}).zainteresowanieZagr = true; // etap celu kariery „Kariera międzynarodowa”
           wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${bierOsoby(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.${notaMaloletniego(z, mozeWyjechac(z, k.kraj))}`, true);
         }
@@ -187,11 +189,13 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     if (!z || z.klubId !== moj.id) { s.oferty.splice(idx, 1); return "Oferta nieaktualna."; }
     if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
     if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
-    wyplacOdsprzedaz(s, z, o.kwota, moj.id);
+    { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
+    wyplacOdsprzedaz(s, z, o.kwota, moj.id, null);
     moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
     zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
-    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd", ...udzialySolidarnosci(s, z) }); // dalsze transfery za granicą: solidarność FIFA
+    stanRynku(s).zagr.push(ruchWyjazdu(s, z, moj, o.zagr, o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", o.kwota, o.odsprzedazProc)); // dalsze transfery za granicą: solidarność FIFA i sell-on
+    if (o.odsprzedazProc && o.kwota > 0) wiadomosc(s, `📄 W umowie: ${o.odsprzedazProc}% od następnego transferu ${imieINazwisko(z)} (za granicą) trafi do Was.`);
     s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
     wiadomosc(s, `🌍 Sprzedano ${imieINazwisko(z)} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
     z.klubId = null; delete s.zawodnicy[z.id];

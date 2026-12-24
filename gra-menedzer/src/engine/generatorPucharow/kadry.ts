@@ -29,7 +29,7 @@ const pamiec = new Map<string, ZawodnikPP[]>();
 przyNowejGrze(() => pamiec.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 /** Kadra drużyny w sezonie (deterministyczna). */
 export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikPP[] {
-  const klucz = `${d.klucz}|${sezon}`; const c = pamiec.get(klucz); if (c) return c;
+  const klucz = `${d.klucz}|${sezon}`; const kp = `${klucz}|${sezon === s.sezon ? "biez" : "inny"}`; const c = pamiec.get(kp); if (c) return c; // 2.1.23: kadra bieżącego sezonu (ze składów) ≠ liczona zawczasu (z danych)
   let out: ZawodnikPP[] = [];
   const k = d.id ? s.kluby[d.id] : undefined;
   const centralny = (k?.poziom ?? d.poziom) <= 3; // prawdziwe osoby tylko w Ekstraklasie, 1. i 2. Lidze; III liga i niżej — generowani (z DNA)
@@ -39,7 +39,11 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
   // (bieżący sezon; imię, nazwisko i DNA z osoby — stałe; zawodnik, którego już nie ma w świecie, wypada z kadry)
   const we = k && sezon === s.sezon ? kadryWe(s) : undefined, zap = we?.[klucz];
   if (zap === 0) { /* kadra z danych/DNA (niżej) */ }
-  else if (zap) out = zap.flatMap(([id, poz, nr, q]) => { const z = s.zawodnicy[id]; return z ? [{ imie: z.imie, nazwisko: z.nazwisko, poz, nr, dna: z.dna ?? haszDna(`zawodnik:${z.id}`), q, id: z.id, realny: !!z.realny }] : []; });
+  // 2.1.23 (sesja 2): wpis z tożsamością (imię, nazwisko, DNA, realny) — kadra ta sama także wtedy, gdy zawodnik później odszedł ze
+  // świata (koniec kariery): baza sezonu policzona po wczytaniu = policzona w grze bez przerwy na początku sezonu. Stary wpis (4 pola)
+  // — jak dawniej (osoba ze świata; nieobecna wypada z kadry).
+  else if (zap) out = zap.flatMap((w) => { const [id, poz, nr, q] = w; if (w.length >= 8) return [{ imie: w[4]!, nazwisko: w[5]!, poz, nr, dna: w[6]!, q, id, realny: !!w[7] }];
+    const z = s.zawodnicy[id]; return z ? [{ imie: z.imie, nazwisko: z.nazwisko, poz, nr, dna: z.dna ?? haszDna(`zawodnik:${z.id}`), q, id: z.id, realny: !!z.realny }] : []; });
   const wlasni = k && zap == null ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && (centralny || !z.realny)) : [];
   if (out.length) { /* kadra z zapisu */ }
   else if (k && wlasni.length >= 11) {
@@ -61,8 +65,8 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
       return { imie, nazwisko, poz, nr: i < 11 ? i + 1 : 12 + i - 11, dna, q: 0.8 + losDna(dna ^ 0x5bd1e995)() * 0.4 };
     });
   }
-  if (we && zap == null) we[klucz] = wlasni.length >= 11 ? out.map((z) => [z.id ?? "", z.poz, z.nr, z.q]) : 0;
-  pamiec.set(klucz, out); if (pamiec.size > 600) pamiec.delete(pamiec.keys().next().value!);
+  if (we && zap == null) we[klucz] = wlasni.length >= 11 ? out.map((z) => [z.id ?? "", z.poz, z.nr, z.q, z.imie, z.nazwisko, z.dna, z.realny ? 1 : 0] as const).map((x) => [...x]) as NonNullable<StanGry["kadryPPWe"]>["k"][string] : 0;
+  pamiec.set(kp, out); if (pamiec.size > 600) pamiec.delete(pamiec.keys().next().value!);
   return out;
 }
 /** Kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (s.kadryPPWe — nowy sezon zaczyna od zera). */

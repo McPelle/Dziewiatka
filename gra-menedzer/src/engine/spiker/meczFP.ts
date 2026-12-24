@@ -31,7 +31,8 @@ export interface MeczSpikeraFP {
 }
 
 /** Pola minuty silnika hali, które czyta spiker (MinutaFP i jej wejście sceny — mecz3d/mostFP). */
-export interface MinutaSpikeraFP { sek: readonly MinutaFP["sek"][number][]; fauleAkum: [number, number]; okres: number }
+export interface MinutaSpikeraFP { sek: readonly MinutaFP["sek"][number][]; fauleAkum: [number, number]; okres: number;
+  /** 2.1.24 (sesja 3: planRzutow10mFP): rzuty z 10 m tej minuty — spiker ogłasza tylko rzut grany w scenie (widoczny) */ rzuty10m?: readonly { sd: 0 | 1; widoczny: boolean }[] }
 const K = (tekst: string, emocje = 0.3, po = 400): KwestiaSpikera => ({ kto: "spiker", tekst: tekst.replace(/\s+/g, " ").trim(), emocje, po });
 const C = (tekst: string, po = 250): KwestiaSpikera => ({ kto: "kibice", tekst, emocje: 1, po });
 const cz = <T,>(r: () => number, t: readonly T[]) => t[Math.floor(r() * t.length) % t.length];
@@ -110,13 +111,15 @@ export function kwestieMinutyFP(s: StanGry, M: MeczSpikeraFP, min: number, w: Mi
   if (h) {
     // time-out (Przepis 7 — z planu relacji, te same minuty co w relacji i komentarzu)
     for (const x of P.wpisy) { const mm = x.t >= t0 && x.t < t1 ? /^Time-out: (.+) \(1 minuta\)\.$/.exec(x.tekst) : null;
-      if (mm) out.push(K(`Time-out — przerwa na żądanie drużyny ${mm[1]}. Jedna minuta.`, 0.2, out.length ? 700 : 0)); }
+      if (mm) out.push(K(`Przerwa na żądanie drużyny ${mm[1]}. Jedna minuta.`, 0.2, out.length ? 700 : 0)); }
     // faule akumulowane (Przepis 13) — progi 5. i 6. faulu drużyny w połowie, z MinutaFP
     for (const j of [0, 1] as const) {
       const pop = przed && przed.okres === w.okres ? przed.fauleAkum[j] : 0, teraz = w.fauleAkum[j], kto = M.nazwy[j], rywal = M.nazwy[1 - j];
-      if (pop < 6 && teraz >= 6) out.push(K(`Szósty faul akumulowany drużyny ${kto} w tej połowie. Przedłużony rzut karny dla drużyny ${rywal} — rzut wolny bez muru.`, 0.4, out.length ? 700 : 0));
+      // 6. faul: od teraz każdy kolejny to przedłużony rzut karny (DFKSAF); sam rzut — dopiero gdy scena go gra (rzuty10m, widoczny)
+      if (pop < 6 && teraz >= 6) out.push(K(`Szósty faul akumulowany drużyny ${kto} w tej połowie. Za każdy kolejny faul — przedłużony rzut karny dla drużyny ${rywal}.`, 0.4, out.length ? 700 : 0));
       else if (pop < 5 && teraz === 5) out.push(K(`Piąty faul akumulowany drużyny ${kto} w tej połowie.`, 0.2, out.length ? 700 : 0));
     }
+    for (const r of w.rzuty10m ?? []) if (r.widoczny) out.push(K(`Przedłużony rzut karny dla drużyny ${M.nazwy[r.sd]} — rzut wolny z dziesięciu metrów, bez muru.`, 0.45, out.length ? 700 : 0));
   }
   // czas czystej gry: futsal i plaża nie mają doliczonego czasu — ostatnia minuta części (MODEL)
   if ((min + 1) % om === 0) out.push(K(`Ostatnia minuta ${czesc(M, (min + 1) / om)}.`, 0.4, out.length ? 700 : 0));

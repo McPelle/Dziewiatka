@@ -80,7 +80,12 @@ const MECHANIZMY: { mech: string; re: RegExp; um: "glow" | "odb" | "szyb" }[] = 
   { mech: "wślizg / starcie", re: /stawu skokowego|więzadła|łąkotki/, um: "odb" },
   { mech: "sprint", re: /dwugłowego|naciągnięcie|Achillesa/, um: "szyb" },
 ];
-const ostatniMech = new Map<string, string>();
+// P55: mechanizm z losowania urazu → nadajUraz TEGO SAMEGO dnia. 2.1.23 (sesja 2): wpis z dniem losowania — uraz nadany innego
+// dnia (np. okres przygotowawczy AI: losowanie w obozie, nadanie przy starcie rundy) nie dostaje mechanizmu z pamięci modułu,
+// bo po wczytaniu zapisu tej pamięci już nie ma (gra z zapisem ≠ gra bez przerwy); wpisy z innych dni usuwane przy losowaniu.
+const ostatniMech = new Map<string, { dzien: string; mech: string }>();
+/** Dzień gry (zmienia się każdego dnia, także w okresie przygotowawczym — tam dzisiaj() stoi na dniu startu rundy). */
+const dzienGry = (s: StanGry) => `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}`;
 przyNowejGrze(() => ostatniMech.clear());
 const mnZmeczenia = (z: Zawodnik) => (z.kondycja < 75 ? 1 + (75 - z.kondycja) * 0.012 : 1);
 
@@ -103,7 +108,8 @@ export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?
   const mech = (x: TypUrazu) => { const m = MECHANIZMY.find((q) => q.re.test(x.typ)); return m ? 0.5 + d[IDX[m.um]] / 100 : 1; };
   const zm = mnZmeczenia(z);
   const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) * (moj ? wagaCiezkiegoUrazu(s) : 1) : 1) * sztuczna(x) * (URAZ_PRZECIAZENIOWY.test(x.typ) ? prz * zm : 1) * mech(x));
-  ostatniMech.set(z.id, MECHANIZMY.find((q) => q.re.test(t.typ))?.mech ?? (URAZ_PRZECIAZENIOWY.test(t.typ) ? (zm > 1 ? "zmęczenie" : prz > 1 ? "przeciążenie" : "bez kontaktu") : o.murawa === "sztuczna" && t.tylkoSztuczna ? "sztuczna murawa" : "starcie")); // trudnosc: ciężkie urazy rzadziej na Łatwym
+  const dz = dzienGry(s); for (const [k, v] of ostatniMech) if (v.dzien !== dz) ostatniMech.delete(k);
+  ostatniMech.set(z.id, { dzien: dz, mech: MECHANIZMY.find((q) => q.re.test(t.typ))?.mech ?? (URAZ_PRZECIAZENIOWY.test(t.typ) ? (zm > 1 ? "zmęczenie" : prz > 1 ? "przeciążenie" : "bez kontaktu") : o.murawa === "sztuczna" && t.tylkoSztuczna ? "sztuczna murawa" : "starcie") }); // trudnosc: ciężkie urazy rzadziej na Łatwym
   let dni = los(t.dni[0], t.dni[1]);
   const spraw = detale(z)[IDX.spraw];
   dni *= (1.15 - spraw / 330) * (z.wiek >= 31 ? 1.1 : 1) * (pod >= 1.2 ? 1.1 : 1);
@@ -120,7 +126,7 @@ export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?
 export function nadajUraz(s: StanGry, z: Zawodnik, typ: string, dni: number, ciezki = dni >= 42): void {
   const od = dzisiaj(s);
   const u: Uraz = { typ, od, do: od + dni, ciezki };
-  const mech = ostatniMech.get(z.id); if (mech) { u.mech = mech; ostatniMech.delete(z.id); } // P55: mechanizm z losowania urazu
+  const mech = ostatniMech.get(z.id); if (mech) { if (mech.dzien === dzienGry(s)) u.mech = mech.mech; ostatniMech.delete(z.id); } // P55: mechanizm z losowania urazu (tego samego dnia)
   z.skrotRehab = 0; // P56: nowy uraz — nowa decyzja o rehabilitacji
   if (dni >= 10) { u.indyw = od + Math.round(dni * 0.6); u.pelny = od + Math.round(dni * 0.85); }
   z.kontuzja = Math.max(1, Math.ceil(dni / 7));

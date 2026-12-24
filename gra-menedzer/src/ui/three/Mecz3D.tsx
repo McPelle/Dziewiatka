@@ -104,8 +104,9 @@ import { ustawMurawe } from "./zasoby/murawa";
 import { planMeczu, studioPogodySwiatla } from "./pogodaSwiatlo";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
 import { czytelnaZObuStron, ulozNaTrybunie } from "./zasoby/naTrybunie";
-import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
-import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../flagaRysunek"; // prawdziwe flagi kibiców (napis, barwy, układ pól, symbol)
+import { flagaKibicow, oflagujTrybuny } from "./otoczenieMeczu/flagiKibicow"; // prawdziwe flagi kibiców (napis, barwy, układ pól, symbol) — wspólne z nową sceną
+import { krokOpraw, oprawyMeczu } from "./otoczenieMeczu/oprawyKibicow"; // oprawy kibiców — wspólne z nową sceną
+import { brylySylwetki } from "./otoczenieMeczu/sylwetkiOsob";
 import type { Flaga } from "../../engine/flagi";
 import type { OprawaGen } from "../../engine/generatorKibicow/typy";
 import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
@@ -764,7 +765,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // d — odległość od kamery (m), od której postać rysowana jest jako sylwetka (mnożnik jakości w pętli)
     const sylwetka = (p: Postac, gora: string, dol: string, nogi?: string, d = 52) => {
       const czesci: [THREE.BufferGeometry, string][] = nogi
-        ? [[new THREE.CylinderGeometry(0.2, 0.17, 0.62, 7).translate(0, 1.2, 0), gora], [new THREE.CylinderGeometry(0.17, 0.15, 0.3, 7).translate(0, 0.78, 0), dol], [new THREE.CylinderGeometry(0.15, 0.1, 0.64, 7).translate(0, 0.32, 0), nogi], [new THREE.SphereGeometry(0.12, 7, 5).translate(0, 1.65, 0), "#c99a78"]]
+        ? (() => { const b = brylySylwetki(); return [[b.tulow, gora], [b.biodra, dol], [b.nogi, nogi], [b.glowa, "#c99a78"]] as [THREE.BufferGeometry, string][]; })() // otoczenieMeczu/sylwetkiOsob — te same bryły co sylwetki w instancjach nowej sceny
         : [[new THREE.CylinderGeometry(0.2, 0.17, 0.62, 7).translate(0, 1.2, 0), gora], [new THREE.CylinderGeometry(0.16, 0.12, 0.86, 7).translate(0, 0.45, 0), dol], [new THREE.SphereGeometry(0.12, 7, 5).translate(0, 1.65, 0), "#c99a78"]];
       const geos = czesci.map(([g, k]) => { const c = new THREE.Color(k), n = g.getAttribute("position").count, kol = new Float32Array(n * 3); for (let j = 0; j < n; j++) c.toArray(kol, j * 3); g.setAttribute("color", new THREE.BufferAttribute(kol, 3)); return g.toNonIndexed(); });
       const pos: number[] = [], kol: number[] = [], nor: number[] = [];
@@ -822,59 +823,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // oflagowanie: flagi dzielnic, fanklubów i grup — gospodarze za bramką i wzdłuż trybuny głównej, goście na płocie klatki
     const uFlagi = { value: 0 };
     const herbDom = (kd.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kd) ?? ""])), herbGosc = (kg.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kg) ?? ""]));
-    const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string], f?: Flaga, herbUri?: string) => {
-      const prop = f ? Math.min(6, Math.max(1.5, proporcjaFlagi(f))) : 4; // płot 4:1, transparent 6:1, sektorówka / flaga na kiju 1,5:1
-      const c = document.createElement("canvas"); c.width = 384; c.height = Math.round(384 / prop); const g = c.getContext("2d")!;
-      if (f) rysujFlage(g, f, 384, c.height); else {
-      g.fillStyle = k1; g.fillRect(0, 0, 384, 96); g.fillStyle = k2; g.fillRect(0, 0, 384, 16); g.fillRect(0, 80, 384, 16);
-      if (druga) { g.fillStyle = druga[0]; g.fillRect(192, 0, 192, 96); g.fillStyle = druga[1]; g.fillRect(192, 0, 192, 16); g.fillRect(192, 80, 192, 16); g.fillStyle = "#ffffff"; g.fillRect(189, 0, 6, 96); } // flaga zgody — pół na pół
-      const jasny = new THREE.Color(k1); g.fillStyle = jasny.r * 0.3 + jasny.g * 0.59 + jasny.b * 0.11 > 0.55 ? "#111" : "#fff";
-      g.font = `bold ${tekst.length > 16 ? 28 : 38}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekstZAliasami(tekst).slice(0, 24), 192, 50); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      let herbIm: HTMLImageElement | null = null;
-      if (f) naFontyFlag(f, () => { rysujFlage(g, f, 384, c.height, herbIm); t.needsUpdate = true; });
-      if (f) naHerbFlagi(f, herbUri, (im) => { herbIm = im; rysujFlage(g, f, 384, c.height, im); t.needsUpdate = true; }); // herb klubu z assets zamiast tarczy // krój gotyk/pędzel: odrysuj po wczytaniu fontu
-      // flaga falująca na wietrze / przy dopingu (wierzchołki przesuwane w shaderze, wspólny czas)
-      const mf = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide });
-      mf.onBeforeCompile = (sh) => { sh.uniforms.uCzasF = uFlagi; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uCzasF;").replace("#include <begin_vertex>", `#include <begin_vertex>
-float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3.1 + position.x * 2.2 + position.y * 1.5) * 0.09 * fw + sin(uCzasF * 5.3 + position.x * 4.0) * 0.03 * fw; transformed.y += sin(uCzasF * 2.0 + position.x) * 0.03 * fw;`); };
-      mf.customProgramCacheKey = () => "flaga" + w.toFixed(2);
-      czytelnaZObuStron(mf); // napis czytelny także od tyłu (kamera TV za barierką trybuny głównej)
-      return new THREE.Mesh(new THREE.PlaneGeometry(w, w / prop, 10, 2), mf);
-    };
-    if (!ust.pusto && ust.widzowie > 0 && m.kultura) {
-      const fd = m.kultura.dom.flagi;
-      // płot młyna za bramką (2 rzędy po 15) + barierka trybuny głównej (2 rzędy po 20)
-      fd.forEach((f, i) => {
-        const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3.6, f.kolory2, f.wyglad?.ks === "kij" || f.wyglad?.ks === "sektorowka" ? { ...f, wyglad: { ...f.wyglad, ks: "plot" } } : f, herbDom); // na płocie: wygląd prawdziwej flagi w proporcji płotu
-        const zaBramka = i % 3 !== 2, nr = zaBramka ? Math.floor(i / 3) * 2 + (i % 3) : Math.floor(i / 3);
-        if (zaBramka) { const rz = Math.floor(nr / 15), poz = nr % 15; fl.position.set(-DL / 2 - 6.6 - rz * 0.6, 1.2 + rz * 1.15, -28 + poz * 4); fl.rotation.y = Math.PI / 2; }
-        else { const rz = Math.floor(nr / 20), poz = nr % 20; fl.position.set(-42 + poz * 4.4, 1.15 + rz * 1.15, SZ / 2 + 6.3 + rz * 0.6); fl.rotation.y = Math.PI; }
-        scena.add(fl);
-      });
-      // flagi zgód / układów obok flag klubów (klatka gości: na drugim rzędzie płotu; gospodarze: na barierce za bramką)
-      (m.wsparcie?.gosc ?? []).slice(0, 4).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3); fl.position.set(DL / 2 - 12.5 + i * 3.3, 2.6, -SZ / 2 - 5.5); scena.add(fl); });
-      (m.wsparcie?.dom ?? []).slice(0, 8).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3.4); fl.position.set(-DL / 2 - 6.9, 3.6, -14 + i * 4); fl.rotation.y = Math.PI / 2; scena.add(fl); });
-      if (sektorGosci) [...m.kultura.gosc.flagi.filter((f) => f.typ === "ekipa"), ...m.kultura.gosc.flagi.filter((f) => f.typ !== "ekipa")].slice(0, 4).forEach((f, i) => {
-        const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); scena.add(fl);
-      });
-      // flagi na kijach: prawdziwe flagi (najpierw te odczytane jako „na kiju”, potem ekipy i grupy) w młynie i w klatce gości
-      const naKij = (fl: Flaga[], ile: number) => [...fl.filter((f) => f.wyglad?.ks === "kij"), ...fl.filter((f) => f.wyglad?.ks !== "kij" && f.typ !== "zgoda")].slice(0, ile)
-        .map((f) => ({ ...f, wyglad: { u: f.wyglad?.u ?? "obszycie", k: f.wyglad?.k ?? [f.kolory[0], f.kolory[1]], n: f.wyglad?.n, sym: f.wyglad?.sym, font: f.wyglad?.font, ks: "kij" as const } }));
-      const kijMat = new THREE.MeshLambertMaterial({ color: 0x2a2a2a });
-      const flagaNaKiju = (f: Flaga, x: number, y: number, z: number, rotY: number, herbUri?: string) => {
-        const g = new THREE.Group(), kij = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.6, 6), kijMat); kij.position.y = 1.3; g.add(kij);
-        const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 1.5, f.kolory2, f, herbUri); fl.position.set(0.77, 2.15, 0); g.add(fl);
-        g.position.set(x, y, z); g.rotation.y = rotY; scena.add(g);
-      };
-      const obM = obrysMlyna();
-      naKij(fd, m.kultura.dom.realne ? 8 : 4).forEach((f, i) => {
-        const t = 0.25 + (i % 2) * 0.3; // dwa „piętra” młyna
-        if (obM && Math.abs(obM.srX) > DL / 2) flagaNaKiju(f, obM.max.x - t * (obM.max.x - obM.min.x), obM.min.y + t * (obM.max.y - obM.min.y) + 0.4, obM.min.z + ((i + 0.5) / 8) * (obM.max.z - obM.min.z), Math.PI / 2, herbDom);
-        else flagaNaKiju(f, -DL / 2 - 9 - (i % 2) * 2, 2 + (i % 2) * 1.2, -14 + i * 4, Math.PI / 2, herbDom);
-      });
-      if (sektorGosci) naKij(m.kultura.gosc.flagi, 2).forEach((f, i) => flagaNaKiju(f, DL / 2 - 11 + i * 6, 2.2, -SZ / 2 - 7, 0, herbGosc));
-    }
+    const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string], f?: Flaga, herbUri?: string) => flagaKibicow(uFlagi, tekst, k1, k2, w, druga, f, herbUri); // otoczenieMeczu/flagiKibicow (wspólne z nową sceną)
+    if (!ust.pusto && ust.widzowie > 0 && m.kultura) oflagujTrybuny(scena, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci }); // oflagowanie trybun — otoczenieMeczu/flagiKibicow
     // gniazdowi (prowadzący doping): na podeście przodem do młyna, plecami do boiska, z megafonem; drugi w klatce gości
     const gniazdowi: { p: Postac; baza: THREE.Vector3; gosc: boolean }[] = [];
     const megafon = () => { const g = new THREE.Group(); const lej = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); lej.rotation.x = Math.PI / 2; lej.position.z = 0.2; g.add(lej); return g; };
@@ -935,7 +885,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (transparent) { scena.remove(transparent); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); }
       const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
       g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = sektor === "gosci" ? stroje.gosc.pole.baza : stroje.dom.pole.baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-      g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekstZAliasami(tekst).slice(0, 32), 512, 66); // aliasy nazw klubów: napis na płótnie, tekst w m.kultura bez zmian
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.24: transparent bez ucinania po 32 znakach (krój do szerokości płótna)
+      { const tt = tekstZAliasami(tekst); let px = 58; g.font = `bold ${px}px Arial`; while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = `bold ${px}px Arial`; }
+        g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); } // aliasy nazw klubów: napis na płótnie, tekst w m.kultura bez zmian
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
       czytelnaZObuStron(transparent.material as THREE.Material);
@@ -991,58 +943,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let intruzT = 0, ostInc = (m.incydenty ?? []).length, interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
     // sektorówka (oprawa) nad trybuną główną — na wyjście drużyn i pierwsze minuty
     // oprawa (każda inna) — sektorówka / kartoniada / folie… nad trybuną gospodarzy; oprawa gości na klatce
-    const rysujOprawe = (o: Oprawa, klubO: typeof kd, w: number, h: number) => {
-      const rg = (o as Partial<OprawaGen>).render; if (rg) return meshOprawy(rg, w, h, uriHerbuKlubu(klubO)); // oprawa z generatora kibiców (warstwy)
-      const c = document.createElement("canvas"); c.width = 1024; c.height = Math.round(1024 * h / w); const g = c.getContext("2d")!; const W2 = c.width, H2 = c.height;
-      const [a, b] = o.kolory;
-      const tlo = () => {
-        if (o.uklad === "pasy_pion") for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * W2 / 16, 0, W2 / 16 + 1, H2); }
-        else if (o.uklad === "pasy_poziom") for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(0, i * H2 / 6, W2, H2 / 6 + 1); }
-        else if (o.uklad === "szachownica") for (let x = 0; x < 16; x++) for (let y = 0; y < 4; y++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * W2 / 16, y * H2 / 4, W2 / 16 + 1, H2 / 4 + 1); }
-        else if (o.uklad === "ukos") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; for (let i = -4; i < 20; i += 2) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64 + 64, 0); g.lineTo(i * 64 + 64 - H2, H2); g.lineTo(i * 64 - H2, H2); g.fill(); } }
-        else if (o.uklad === "promienie") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; for (let i = 0; i < 24; i += 2) { g.beginPath(); g.moveTo(W2 / 2, H2 / 2); g.arc(W2 / 2, H2 / 2, W2, (i / 24) * Math.PI * 2, ((i + 1) / 24) * Math.PI * 2); g.fill(); } }
-        else if (o.uklad === "polowy") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; g.fillRect(0, H2 / 2, W2, H2 / 2); }
-        else if (o.uklad === "fale") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; for (let y = 0; y < H2; y += 40) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W2; x += 32) g.lineTo(x, y + Math.sin(x / 60) * 12); g.lineTo(W2, y + 18); g.lineTo(0, y + 18); g.fill(); } }
-        else { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; g.fillRect(0, H2 * 0.25, W2, H2 * 0.5); }
-      };
-      tlo();
-      // (łatka 1.10: wędrująca oprawa „Do boju Polsko” ma własny projekt z generatora — rysowana z warstw `render` powyżej)
-      // motyw (obrazek) — przy prowokacji w barwach rywala
-      const emoji = o.motyw.split(" ")[0];
-      if (o.obrazliwa && o.rywalKolory) { g.fillStyle = o.rywalKolory[0]; g.beginPath(); g.arc(W2 * 0.15, H2 * 0.5, H2 * 0.42, 0, 7); g.fill(); g.strokeStyle = o.rywalKolory[1]; g.lineWidth = 10; g.stroke(); }
-      g.font = `${Math.round(H2 * 0.6)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(emoji, W2 * 0.15, H2 * 0.52);
-      if (o.rodzaj !== "kartoniada") { g.fillText(emoji, W2 * 0.85, H2 * 0.52); }
-      // hasło — wulgaryzmy zamazane czarnym paskiem
-      const czesci = o.haslo.toUpperCase().split(/(\{[^}]*\})/).filter(Boolean);
-      let rozm = Math.round(H2 * 0.2); g.font = `bold ${rozm}px Arial`;
-      const szer = () => czesci.reduce((acc, t) => acc + g.measureText(t.replace(/[{}]/g, "")).width, 0);
-      while (szer() > W2 * 0.62 && rozm > 18) { rozm -= 2; g.font = `bold ${rozm}px Arial`; }
-      let x = W2 / 2 - szer() / 2; const y = H2 * 0.5;
-      g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(W2 * 0.18, y - rozm * 0.8, W2 * 0.64, rozm * 1.6);
-      g.textAlign = "left";
-      for (const t of czesci) { const czysty = t.replace(/[{}]/g, ""), wdt = g.measureText(czysty).width;
-        g.fillStyle = "#ffffff"; g.fillText(czysty, x, y);
-        if (t.startsWith("{")) { g.fillStyle = "#000"; g.fillRect(x - 3, y - rozm * 0.55, wdt + 6, rozm * 1.1); for (let k2 = 0; k2 < 14; k2++) { g.fillStyle = `rgba(60,60,60,${Math.random() * 0.8})`; g.fillRect(x + Math.random() * wdt, y - rozm * 0.5 + Math.random() * rozm, 8, 8); } }
-        x += wdt; }
-      if (o.rodzaj === "kartoniada" || o.rodzaj === "dwupoziomowa") { g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 1; for (let xx = 0; xx < W2; xx += 16) { g.beginPath(); g.moveTo(xx, 0); g.lineTo(xx, H2); g.stroke(); } for (let yy = 0; yy < H2; yy += 16) { g.beginPath(); g.moveTo(0, yy); g.lineTo(W2, yy); g.stroke(); } }
-      if (o.rodzaj === "folie") { g.fillStyle = "rgba(255,255,255,0.18)"; for (let k2 = 0; k2 < 60; k2++) g.fillRect(Math.random() * W2, Math.random() * H2, 30, 4); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      // herb klubu na środku sektorówki (gdy motyw = herb)
-      if (o.herb) { const uri = uriHerbuKlubu(klubO); if (uri) { const im = new Image(); im.onload = () => { const r = H2 * 0.8; g.drawImage(im, W2 / 2 - r / 2, H2 / 2 - r / 2, r, r); t.needsUpdate = true; }; im.src = uri; } }
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-      return mesh;
-    };
-    // wszystkie oprawy meczu (derby / zgody: kilka) — każda pokazywana w swojej minucie
-    const oprawy3D = (ust.pusto ? [] : (m.oprawyPlan ?? [])).map((p) => {
-      const mesh = p.sektor === "gospodarzy" ? rysujOprawe(p.o, kd, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9) : rysujOprawe(p.o, kg, 14, 3.2);
-      // gospodarze: sektorówka NA kibicach młyna (wzdłuż nachylenia trybuny, przodem do boiska) — nie między kamerą TV a boiskiem
-      let normalna = new THREE.Vector3(0, 0, 1); const ob = p.sektor === "gospodarzy" ? obrysMlyna() : undefined;
-      if (p.sektor === "gospodarzy" && ob) normalna = ulozNaTrybunie(mesh, ob, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9, DL, SZ, 0.12);
-      else if (p.sektor === "gospodarzy") { mesh.position.set(0, 8.5, -SZ / 2 - 15); mesh.rotation.x = -0.45; } else mesh.position.set(DL / 2 - 7, 3.4, -SZ / 2 - 5.6);
-      czytelnaZObuStron(mesh.material as THREE.Material);
-      const rg = (p.o as Partial<OprawaGen>).render, rk = ob && rg ? flagiOprawy(rg, ob) : null; if (rk) { rk.obiekt.visible = false; scena.add(rk.obiekt); } // flagi na kijach w młynie
-      mesh.visible = false; scena.add(mesh); return { p, mesh, pokazana: false, normalna, rk };
-    });
+    // wszystkie oprawy meczu (derby / zgody: kilka) — każda pokazywana w swojej minucie (otoczenieMeczu/oprawyKibicow — wspólne z nową sceną)
+    const oprawy3D = oprawyMeczu(scena, ust.pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom: uriHerbuKlubu(kd), herbGosc: uriHerbuKlubu(kg), obrysMlyna });
     let radoscTrenera: "dom" | "gosc" | null = null, radoscT = 0, falaT = 0, doping = 0, dopingG = 0, ochT = 0, gwizdyT = 0, ostPrzysp = m.komentarz.length;
     // ——— zmiana stron: w 2. połowie i 2. części dogrywki drużyny atakują w przeciwną stronę (obrót boiska o 180°) ———
     /** łatka 1.11.1: połowa widoku — ostatnia akcja połowy (m.sekwencjaKonca) dogrywana jest jeszcze po starej stronie boiska */
@@ -2087,7 +1989,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             const d = x.p.g.position.distanceTo(t2); if (d > 0.15) { x.p.g.position.add(tmp2.subVectors(t2, x.p.g.position).normalize().multiplyScalar(Math.min(d, 4.5 * dt))); obrocDo(x.p.g, Math.atan2(t2.x - x.p.g.position.x, t2.z - x.p.g.position.z), dt, 6); anim(x.p, 4.5, dt); }
             else { obrocDo(x.p.g, interwencja!.z < 0 ? Math.PI : 0, dt, 4); anim(x.p, 0, dt); } });
         } else policja.forEach((x) => { const d = x.p.g.position.distanceTo(x.baza); if (d > 0.2) { x.p.g.position.lerp(x.baza, Math.min(1, dt * 0.8)); anim(x.p, 3, dt); } });
-        for (const x of oprawy3D) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; if (x.rk) { x.rk.obiekt.visible = w; if (w) x.rk.aktualizuj(dt, 1); } x.mesh.visible = w && cam.position.clone().sub(x.mesh.position).dot(x.normalna) > 0; /* kamera za płótnem — nie zasłaniamy kadru */ if (w && !x.pokazana) { x.pokazana = true; if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; } }
+        krokOpraw(oprawy3D, m, dt, cam.position, (x) => { if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; }); // otoczenieMeczu/oprawyKibicow
         if (m.transparentTeraz && m.transparentTeraz.tekst + m.transparentTeraz.min !== ostTrans) { ostTrans = m.transparentTeraz.tekst + m.transparentTeraz.min; pokazTransparent(m.transparentTeraz.tekst, m.transparentTeraz.sektor); }
         if (transparent) { transT -= dt; transparent.visible = transT > 0; }
         if (m.wizualTeraz && m.wizualTeraz.typ + m.wizualTeraz.min !== ostWiz) { ostWiz = m.wizualTeraz.typ + m.wizualTeraz.min; pokazWizual(m.wizualTeraz.typ, m.wizualTeraz.sektor); }
