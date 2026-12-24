@@ -70,6 +70,7 @@ export interface StanPK {
   ryzykoUE?: { kolejka: number; sezon: number; ile: number; limit: number; rywal: string; dom: boolean }[];
   pamiec?: string[];       // ostatnio użyte warianty tekstów (bez powtórek)
   n?: number;              // licznik id
+  szukZagr?: number;       // dzień ostatniego zapytania gracza o wypożyczenie z zagranicy (szukajWypozyczeniaZagr)
   dzienRap?: number;       // ostatni dzień przetworzenia
 }
 type SP = StanGry & { przepisyKadrowe?: StanPK };
@@ -81,6 +82,14 @@ export function stanPK(s: StanGry): StanPK {
 }
 /** Odczyt bez tworzenia (gorące ścieżki). */
 export const stanPKJesli = (s: StanGry): StanPK | undefined => (s as SP).przepisyKadrowe;
+/** Zawodnicy wypożyczeni Z ZAGRANICY (aktywne umowy, dowolny klub gry). Ich właścicielem jest klub zagraniczny — klub
+ *  wypożyczający nie może ich sprzedać, zwolnić ani wypożyczyć dalej (FIFA RSTP art. 10: zakaz podwypożyczenia).
+ *  Filtry rynku AI (sezon.ts, generatorRynku) i rynku gracza używają tej samej listy. */
+export function wypozyczeniZZagr(s: StanGry): Set<string> {
+  const out = new Set<string>();
+  for (const u of stanPKJesli(s)?.umowy ?? []) if (u.zagr && !u.koniec && s.zawodnicy[u.z]?.klubId === u.pl) out.add(u.z);
+  return out;
+}
 
 /** Dzień gry (nr) bez importu kalendarza: Extranet trzyma „dziś” w stanie (aktualizowany codziennie). */
 export const dzisSzybko = (s: StanGry): number => ((s as unknown as { extranet?: { dzis?: number } }).extranet?.dzis ?? 0);

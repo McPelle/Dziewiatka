@@ -37,7 +37,7 @@ efektów (bez przenoszenia liczb):
 | start okresu | kondycja +10 (maks. 100) | `okres.ts: rozpocznijOkres` |
 | dzień urlopu | kondycja −0,8 (min. 55), forma × 0,97, morale +0,3 | `okres.ts: dzienOkresu` |
 | powrót z urlopu (1. dzień przygotowań) | kondycja = min(kondycja, 72) | `okres.ts: dzienOkresu` |
-| sufit kondycji w przygotowaniach (L1) | przyrost kondycji (trening, wolne, plan dnia, dieta, odnowa) do **85 + 15 × P** liczonego z dotychczasowej pracy okresu; spadek i wartość już ponad sufitem bez zmian | `przygotowanie.ts: kondycjaWOkresie` |
+| sufit kondycji w przygotowaniach (L1) | przyrost kondycji (trening, wolne, plan dnia, dieta, odnowa) do **sufitu z P** (łamana: P = 0 → 88, P = ⅓ → 95, P = 1 → 100; patrz „Sufit L1 — korekta”) liczonego z dotychczasowej pracy okresu; spadek i wartość już ponad sufitem bez zmian | `przygotowanie.ts: kondycjaWOkresie` |
 | zwykły dzień treningowy | kondycja += (1,5 + **b.kondycja**) × mnK × styl trenera; zgranie += **b.zgranie** × 0,3; morale += **b.morale** × 0,2; rozwój: `rozwojTreningowy(0,1 + **b.rozwoj** × 0,1) × mnR` (b = efekty obozu w dniu obozu, inaczej 0) | `okres.ts: dzienOkresu` |
 | dzień wolny / regeneracja (poza obozem) | kondycja += 1,5 × mnK (mnK = 1,5 / 1,4), morale +0,2 | `okres.ts: dzienOkresu` |
 | mnK (mnożnik kondycji dnia) | wolne 1,5; regeneracja 1,4; badania 0,3; mikrocykl startowy (ostatnie ~12% okresu) 2 × plan; dwa treningi 1,35 × plan; inaczej 1 × plan | `gra.ts: dzienPrzygotowanGen` |
@@ -49,7 +49,7 @@ efektów (bez przenoszenia liczb):
 | zmęczenie drużyny (ostre:przewlekłe) | zm = zm × 0,82 + OBC[typ dnia] × plan.kondycja; OBC: trening 1, dwa treningi 1,75, sparing 1,35, regeneracja 0,3, badania 0,4, wolne 0 | `gra.ts: dzienPrzygotowanGen`, `fazy.ts: OBC` |
 | uraz przeciążeniowy na treningu (na zawodnika, dzień) — wspólny z AI | p = 0,0016 × OBC × plan.uraz × (1,35 w pierwszych 6 dniach) × (1 + max(0, zm − 6) × 0,2) × podatność × (1,15 upał) × (1,2 śnieg, od IV ligi) × (1,2 wiek ≥ 31); 70% lekkie; zimą murawa sztuczna | `przygotowanie.ts: szansaUrazuPrzygotowan` (wołane z `gra.ts` i `ai.ts`) |
 | przygotowanie P (koniec okresu, na zawodnika) | P = ⅓ × u + ⅔ × o; u = obciążenie dni, w których trenował zdrowy i obecny (OBC × plan), / obciążenie planu zrównoważonego całego okresu (maks. 1; plan lekki ≈ 0,75); o = Σ premii kondycji obozu z dni obozu (efekty.kondycja × mnożnik dnia) / 16 (maks. 1). Bez przygotowań 0, pełny okres bez obozu ⅓, z pełnym obozem 1. Zapis `z.przygotowanie = { p, k0 (kolejka startu rundy), sez }` | `przygotowanie.ts`, `gra.ts: zakonczOkresGen` |
-| sufit w rundzie (L1) | regeneracja tygodnia (i dieta, odnowa przed meczem) do sufitu: 85 + 15 × P po 1. kolejce, potem liniowo do 100 po 5. kolejce (6. mecz rundy bez różnicy) | `przygotowanie.ts: kondycjaPoRegeneracji`, `sezon.ts: tydzien` |
+| sufit w rundzie (L1) | regeneracja tygodnia (i dieta, odnowa przed meczem) do sufitu z P (88 / 95 / 100) po 1. kolejce, potem liniowo do 100 po 5. kolejce (6. mecz rundy bez różnicy) | `przygotowanie.ts: kondycjaPoRegeneracji`, `sezon.ts: tydzien` |
 | ochrona w meczu (L2) | urazy mięśniowe (`urazy.ts: URAZ_PRZECIAZENIOWY` — mięśnie, ścięgna, pachwina) × (1 − f), f = 0,18 × P przez kolejki 1–6 rundy, potem liniowo do 0 w 13.; pozostałe urazy bez zmian (szansa drużyny × (1 − f̄ × m), m ≈ 0,5 — udział mięśniowych; uraz mięśniowy zostaje z p = (1 − f)/(1 − f × m), inaczej losowany niemięśniowy) | `urazyMeczu.ts: szansaUrazuDruzyny, urazMeczowy` |
 | obóz a forma | **brak bezpośredniego efektu** (forma tylko z urlopu i sparingów) | — |
 | obóz a urazy | w okresie pośrednio (więcej dni z dwoma treningami → wyższe OBC i zmęczenie); w rundzie ochrona L2 przez P | — |
@@ -62,13 +62,41 @@ efektów (bez przenoszenia liczb):
 | decyzja o obozie | szansa zagranicy/kraju wg szczebla (`PROFILE.zagr/kraj`) × 1,15 (kasa powyżej mediany) lub × 0,85; latem w eliminacjach UEFA bez zagranicy | `ai.ts: budujPlany` |
 | dni przygotowań (L3) | ten sam rytm tygodnia szczebla co gracz (`fazy.ts: dzienTygodnia`, obóz, sparingi z planu AI, dzień przylotu), plan zrównoważony, zmęczenie drużyny jak u gracza | `ai.ts: efektPrzygotowanAI` |
 | urazy treningowe w okresie (L3) | ta sama szansa co u gracza (`szansaUrazuPrzygotowan`, bez pogody dnia), los z ziarna kariery (`rng(ziarno, "uraz-ai", sezon, rodzaj, id)`, typ urazu w osobnym strumieniu `zLosem`); uraz trwający na start rundy — `nadajUraz` na resztę dni; dni urazu obniżają u | `ai.ts: efektPrzygotowanAI` |
-| kondycja na start rundy (L1) | sufit 85 + 15 × P − 0…3 (zdrowi); P jak u gracza (u z dni zdrowia, o z premii obozu — `oboz.ts: efektKondycjiMiejsca`) | `ai.ts: efektPrzygotowanAI` |
+| kondycja na start rundy (L1) | sufit z P (88 / 95 / 100, ta sama funkcja `sufitZPrzygotowania`) − 0…3 (zdrowi); P jak u gracza (u z dni zdrowia, o z premii obozu — `oboz.ts: efektKondycjiMiejsca`) | `ai.ts: efektPrzygotowanAI` |
 | sufit w rundzie i ochrona (L1, L2) | te same funkcje co u gracza (`z.przygotowanie`) | `sezon.ts`, `urazyMeczu.ts` |
 | zgranie | +2 + 2 × ob + min(4, 0,6 × sparingi) | `ai.ts: efektPrzygotowanAI` |
 | forma | forma × 0,5 + szum (−0,36…+0,44) | `ai.ts: efektPrzygotowanAI` |
 | morale | urlop +0,3/dzień, wolne +0,2, dzień medialny, prezentacja, chemia sztabu | `rownowaga/kalendarzAI.ts: moralePrzygotowanAI` |
 
-## Pomiar po wdrożeniu L1–L3 (ziarno 2026, 1. Liga, 7 tygodni sezonu) — 13/13 ✓
+## Sufit L1 — korekta (sesja 5, decyzja koordynatora, MODEL GRY)
+
+Klub bez obozu też trenuje cały okres u siebie, więc kara za brak obozu była za duża (85 + 15 × P: pełny okres bez obozu 90,
+z obozem 100 — 10 pkt różnicy na start ligi). Teraz `sufitZPrzygotowania(P)` to łamana z punktami
+**P = 0 → 88** (bez przygotowań: uraz przez cały okres, dołączył po okresie), **P = ⅓ → 95** (pełny okres bez obozu)
+i **P = 1 → 100** (pełny okres z dobrym obozem); pomiędzy liniowo (88 + 21 × P do ⅓, potem 95 + 7,5 × (P − ⅓)). Plan lekki
+bez obozu (P ≈ 0,25) daje ok. 93. Parametry: `PRZYGOTOWANIE.sufitMin / sufitBezObozu / sufitMaks`. Wyrównanie w rundzie bez
+zmian (do 100 po 5. kolejce), ochrona L2 bez zmian (zależy od P, nie od sufitu). Kluby AI — ta sama funkcja.
+Kontrola L4 testera: ten sam świat i ziarno z modelem sprzed korekty i po — wyniki i urazy lig w kolejkach 1–6 (wyniki niżej).
+
+Pomiar (ziarno 2026, 1. Liga, `obozy.ts`, 14/14 ✓, 135 s):
+
+| Miara | przed (85 / 90 / 100) | po (88 / 95 / 100) |
+|---|---|---|
+| A bez obozu (pełny okres): kondycja na start | 89,9 | 94,8 |
+| B obóz (Wysokie Tatry, 11 dni): kondycja na start | 98,4 | 98,8 |
+| B − A na start → po 6 kolejkach | 8,5 → ~0 | 4,0 → 0,0 |
+| kluby AI bez obozu / kraj / zagranica | 88,5 / 96,4 / 97,0 | 93,5 / 97,4 / 97,7 |
+| L4: wszystkie ligi, kolejki 1–6 — mecze | 445 | 447 |
+| L4: gole na mecz | 3,00 | 3,10 |
+| L4: remisy | 26,5% | 26,0% |
+| L4: zwycięstwa gospodarzy | 43,6% | 43,2% |
+| L4: nowe urazy (zawodnicy lig) | 791 | 731 (−7,6%) |
+| L4: średnia kondycja zawodników lig na start rundy | 91,6 | 95,1 |
+
+Rozkład wyników bez zmian w granicach szumu dwóch przebiegów; urazów nieco mniej (wyższa kondycja w pierwszych kolejkach
+— próg zmęczenia rzadziej przekraczany), w progu ±20%.
+
+## Pomiar po wdrożeniu L1–L3 (ziarno 2026, 1. Liga, 7 tygodni sezonu, model sufitu 85 + 15 × P sprzed korekty) — 13/13 ✓
 
 | Miara | A bez obozu | B obóz (Wysokie Tatry, 11 dni) | C obóz + plan wysoki |
 |---|---|---|---|

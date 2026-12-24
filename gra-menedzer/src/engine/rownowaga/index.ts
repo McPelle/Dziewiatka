@@ -27,13 +27,17 @@ export function poziomSztabuKlubu(s: StanGry, klubId: string, rola: RolaSztabu):
 }
 
 const ROLE: RolaSztabu[] = ["asystent", "bramkarzy", "fizjo", "kondycja", "skaut", "analityk"];
-const cache = new WeakMap<StanGry, { klucz: string; sr: Map<number, Record<RolaSztabu, number>> }>();
-/** Standard szczebla: średni poziom specjalisty w klubach AI danego poziomu (cache na sezon). */
+/** Sesja 2 (zapis = gra bez przerwy): standardy szczebla sezonu w stanie gry (s.standardySezonu), nie w pamięci modułu.
+ *  Standard liczy się przy pierwszym użyciu w sezonie ze sztabów klubów AI z tej chwili — sztaby i renoma zmieniają się
+ *  w trakcie sezonu, więc po wczytaniu (pamięć modułu pusta) wychodził inny standard niż w grze bez przerwy. */
+export function standardySezonu(s: StanGry): NonNullable<StanGry["standardySezonu"]> {
+  if (!s.standardySezonu || s.standardySezonu.sezon !== s.sezon) s.standardySezonu = { sezon: s.sezon, sztab: {}, rozwoj: {} };
+  return s.standardySezonu;
+}
+/** Standard szczebla: średni poziom specjalisty w klubach AI danego poziomu (raz na sezon — pierwsze użycie). */
 export function standardSztabu(s: StanGry, poziom: number, rola: RolaSztabu): number {
-  const klucz = `${s.sezon}`;
-  let c = cache.get(s);
-  if (!c || c.klucz !== klucz) { c = { klucz, sr: new Map() }; cache.set(s, c); }
-  let sr = c.sr.get(poziom);
+  const c = standardySezonu(s);
+  let sr = c.sztab[poziom];
   if (!sr) {
     const suma = Object.fromEntries(ROLE.map((r) => [r, 0])) as Record<RolaSztabu, number>; let n = 0;
     for (const k of Object.values(s.kluby)) {
@@ -41,7 +45,7 @@ export function standardSztabu(s: StanGry, poziom: number, rola: RolaSztabu): nu
       n++; for (const r of ROLE) suma[r] += poziomSztabuKlubu(s, k.id, r);
     }
     sr = Object.fromEntries(ROLE.map((r) => [r, n ? suma[r] / n : 0])) as Record<RolaSztabu, number>;
-    c.sr.set(poziom, sr);
+    c.sztab[poziom] = sr;
   }
   return sr[rola];
 }

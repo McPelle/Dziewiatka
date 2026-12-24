@@ -9,9 +9,11 @@ import { KALIBRACJA } from "./kalibracja";
 import { los } from "./losuj";
 import type { Zawodnik } from "./types";
 
-/** Roczny ułamek OVR tracony w wieku `wiek` (średnia; bramkarze — o 2 lata później). */
+/** O ile lat później zaczyna się (i rośnie) spadek u bramkarzy — szczyt BR ok. 30–33 l. (spadekWiekowy.README.md). */
+export const OPOZNIENIE_BR = 3;
+/** Roczny ułamek OVR tracony w wieku `wiek` (średnia; bramkarze — o OPOZNIENIE_BR lata później). */
 export function udzialSpadku(wiek: number, bramkarz = false): number {
-  const w = bramkarz ? wiek - 2 : wiek;
+  const w = bramkarz ? wiek - OPOZNIENIE_BR : wiek;
   let u = 0;
   for (const [od, proc] of KALIBRACJA.spadekWiekowyProc) if (w >= od) u = proc / 100;
   return u;

@@ -17,6 +17,8 @@ export interface StanRezerwKlubu {
   mWyzLiga?: Record<string, number>;
   /** sezon, którego dotyczą liczniki meczów */
   sezonLicz?: number;
+  /** 2.1.23: występy bieżącej kolejki (zasada 48 h) — w zapisie, tylko jedna kolejka */
+  kol?: { t: string; z: Record<string, { klubId: string; min: number; br: boolean }[]> };
   /** plan gracza na najbliższą kolejkę: kto z kadry pierwszego zespołu gra w rezerwach */
   plan?: { sezon: number; kolejka: number; doRezerw: string[] };
   /** kto decyduje o zejściach do rezerw: asystent (zasady klubu) albo gracz */

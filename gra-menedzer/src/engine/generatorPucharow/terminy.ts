@@ -2,7 +2,7 @@
 // STS Puchar Polski: terminarz PZPN 2026/27 (zrodla.ts TERMINARZ_PZPN) — okna wt–czw, finał 2 maja na PGE Narodowym.
 // PP na szczeblu ZPN: etap I (podokręgi/strefy) w środy jesienią, etap II w środy wiosną, finał w terminie z regulaminu/finału
 // 2025/26 danego ZPN (końcówka maja / czerwiec). Okna FIFA (kalendarz.ts) są omijane we wszystkich pucharach.
-import { oknaFifa, rokJesieni } from "../kalendarz";
+import { dateKolejki, kalendarzSzczebla, oknaFifa, rokJesieni } from "../kalendarz";
 
 export type Okno = [Date, Date];
 const D = (r: number, m: number, d: number) => new Date(r, m - 1, d);
@@ -23,16 +23,23 @@ export function oknaSts(sezon: number): Okno[] {
   return baza.map(([a, b], i) => {
     if (i === 6) return [D(r + 1, 5, 2), D(r + 1, 5, 2)] as Okno; // finał zawsze 2 maja (regulaminy PP od 2010)
     const a2 = new Date(a); a2.setFullYear(a.getFullYear() + (r - 2026));
-    while (a2.getDay() !== a.getDay()) a2.setDate(a2.getDate() + 1); // ten sam dzień tygodnia (wtorek)
+    // [rozgrywki] MODEL (terminarz PZPN znany tylko dla 2026/27): ten sam dzień tygodnia (wtorek) NAJBLIŻEJ daty z 2026/27 (±3 dni) —
+    // jak kolejki lig (kalendarz.ts startRundy). Wcześniej zawsze naprzód (do +6 dni): 1/8 2027/28 wypadała 7–9.12, tydzień po
+    // ostatniej jesiennej kolejce Ekstraklasy, i klub gracza grał ją tydzień przed oknem (1.12).
+    let roz = (a.getDay() - a2.getDay() + 7) % 7; if (roz > 3) roz -= 7; a2.setDate(a2.getDate() + roz);
     return [a2, plus(a2, dniMiedzy(a, b))] as Okno;
   });
 }
-/** Superpuchar Polski rozgrywany PRZED sezonem `sezon` (2026: 16.07.2026; kolejne — szacunkowo czwartek w połowie lipca). */
+/** Superpuchar Polski rozgrywany PRZED sezonem `sezon` (2026: 16.07.2026; kolejne — szacunkowo czwartek ≥ tydzień przed 1. kolejką Ekstraklasy). */
 export function dataSuperpucharu(sezon: number): { data: Date; szacunek: boolean } {
   const r = rokJesieni(sezon);
   if (r === 2026) return { data: D(2026, 7, 16), szacunek: false };
-  const d = D(r, 7, 14); while (d.getDay() !== 4) d.setDate(d.getDate() + 1); // czwartek przed startem Ekstraklasy
-  return { data: d, szacunek: true };
+  // MODEL (PZPN nie ogłosił terminu 2027 — stan 12.2026): czwartek co najmniej tydzień przed 1. kolejką Ekstraklasy, jak w 2026
+  // (16.07, 1. kolejka 24–27.07). Dawniej „czwartek od 14.07” — w latach, gdy liga rusza wcześnie (2028: 22.07), wypadał 2 dni
+  // przed 1. kolejką, a zaległy Superpuchar gracza (superpucharNaZywo.ts, +2 dni) rozstrzygał się już po starcie ligi.
+  const d = dateKolejki(r, 34, 0, kalendarzSzczebla("PKO BP Ekstraklasa", 1)); d.setDate(d.getDate() - 7);
+  while (d.getDay() !== 4) d.setDate(d.getDate() - 1);
+  return { data: new Date(d.getFullYear(), d.getMonth(), d.getDate()), szacunek: true };
 }
 
 export function wOknieFifa(x: Date): boolean {

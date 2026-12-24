@@ -6,13 +6,14 @@ import { wspolrzedneMiasta } from "../../data/miasta";
 import { MIEJSCOWOSCI } from "../../data/nazwy";
 import { haszDna, losDna } from "../dna";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { podpisKlubow } from "../podpisKlubow";
 
 interface KK { nazwa: string; poziom: number; lat: number; lon: number }
-const PAMIEC = new WeakMap<object, { n: number; lista: KK[]; nazwy: Set<string>; maxP: number; poziomy: Set<number> }>();
+const PAMIEC = new WeakMap<object, { n: string; lista: KK[]; nazwy: Set<string>; maxP: number; poziomy: Set<number> }>();
 
 function lista(s: StanGry) {
   const kl = s.kluby ?? {};
-  const n = Object.keys(kl).length;
+  const n = podpisKlubow(kl); // sesja 2: podpis (nazwy, szczeble) zamiast liczby klubów — po awansach i zmianach nazw lista od nowa
   const c = PAMIEC.get(kl);
   if (c && c.n === n) return c;
   const out: KK[] = []; const nazwy = new Set<string>();

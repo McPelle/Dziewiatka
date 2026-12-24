@@ -7,6 +7,7 @@ import { druzynaKibicow } from "../kibiceRelacje/druzyna";
 import type { ProfilKibicowMeczu } from "../kibiceRelacje/typy";
 import { dopKlubu } from "../odmiana";
 import type { Klub, StanGry } from "../types";
+import { podpisKlubow } from "../podpisKlubow";
 
 export interface MeczRelacji {
   /** kluby (nazwy), których kibice wspierają gości w sektorze gości */
@@ -27,9 +28,9 @@ function indeks(): Map<string, { zgoda: string[]; uklad: string[] }> {
   for (const e of m.values()) { e.zgoda.sort(); e.uklad.sort(); }
   return (_ix = { n: pary.length, m }).m;
 }
-const _nazwy = new WeakMap<object, { n: number; m: Map<string, Klub> }>();
+const _nazwy = new WeakMap<object, { n: string; m: Map<string, Klub> }>(); // n: podpis klubów (sesja 2: zmiana nazwy = nowa mapa)
 function klubPoNazwie(s: StanGry, n: string): Klub | undefined {
-  const ile = Object.keys(s.kluby).length; let c = _nazwy.get(s.kluby);
+  const ile = podpisKlubow(s.kluby); let c = _nazwy.get(s.kluby);
   if (!c || c.n !== ile) { const m = new Map<string, Klub>(); for (const k of Object.values(s.kluby)) if (k && !k.rezerwaDla && !m.has(k.nazwa)) m.set(k.nazwa, k); c = { n: ile, m }; _nazwy.set(s.kluby, c); }
   return c.m.get(n);
 }

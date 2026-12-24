@@ -16,7 +16,7 @@ import { haszDna } from "../dna";
 import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, placeWyplacane, zaokrPlan } from "./budzet";
 import { narzutGracza, pokrycieSystemu } from "./rownowaga";
 import { kosztSztabuNaKolejke } from "../sztab";
-import { KADRA_MECZOWA_PREMII, PREMIA_ZWYCIESTWA_AMATOROW, klasaAmatorska } from "./stawki";
+import { KADRA_MECZOWA_PREMII, PREMIA_ZWYCIESTWA_AMATOROW, klasaAmatorska, skalaGT } from "./stawki";
 import type { KodKosztu, StanEkonomii } from "./typy";
 import { ksieguj, wplac } from "../ksiegaFinansow/ksiega";
 import type { KategoriaKsiegi } from "../ksiegaFinansow/typy";
@@ -115,7 +115,8 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   // 2.1.24 (jeden mechanizm): sztab jak pensje — właściciel widzi RZECZYWISTY rachunek etatów z gry (sztab.ts: rdzeń, personel,
   // sieć skautów), nie tylko plan. Obsada szczebla losuje się niezależnie od planu, więc u gracza bywała o 20–35% droższa niż
   // „pokrycie × plan” (3. Liga: Moravia 276 tys. przy planie 212) i ta nadwyżka szła wyłącznie z kasy gracza; u AI plan = rachunek.
-  const sztabPlan = b.koszty.find((x) => x.kod === "sztab")?.kwota ?? 0;
+  // skala GT 2.1.21: plan sztabu w Ekstraklasie i I lidze rośnie ×SKALA_GT, a etaty z gry nie — pokrycie liczone od planu bez skali
+  const sztabPlan = (b.koszty.find((x) => x.kod === "sztab")?.kwota ?? 0) / Math.max(1, skalaGT(s, k.poziom, "koszty"));
   const sztabPonadPlan = Math.max(0, kosztSztabuNaKolejke(s) * kolejek - pokrycieSystemu("sztab", sztabPlan, k.poziom));
   const potrzeby = placeWyplacane(s, k) * kolejek + b.kosztyPozaplacowe + sztabPonadPlan;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
@@ -157,14 +158,14 @@ export function wplywyKolejkiGraczaKsiega(s: StanGry, kolejek: number, tv: numbe
   const b = budzetKlubu(s, s.kluby[id]);
   for (const x of b.koszty) {
     const plan = x.kod === "sedziowie" ? Math.max(0, x.kwota - (b.ochrona ?? 0)) : x.kod === "administracja" ? Math.max(0, x.kwota - (b.drobne ?? 0)) : x.kwota;
-    const nz = narzutGracza(x.kod, plan, b.poziom);
+    const nz = narzutGracza(x.kod, plan, b.poziom, skalaGT(s, b.poziom, "koszty"));
     if (nz > 0) wplac(s, id, -nz / n, KAT_KOSZTU[x.kod]);
   }
 }
 /** Narzut kosztów stałych gracza na sezon (do UI i bilansu kolejki). */
 export function narzutSezonuGracza(s: StanGry): number {
   const b = budzetKlubu(s, s.kluby[s.mojKlub]);
-  return b.koszty.reduce((a, x) => a + narzutGracza(x.kod, x.kod === "sedziowie" ? Math.max(0, x.kwota - (b.ochrona ?? 0)) : x.kod === "administracja" ? Math.max(0, x.kwota - (b.drobne ?? 0)) : x.kwota, b.poziom), 0);
+  return b.koszty.reduce((a, x) => a + narzutGracza(x.kod, x.kod === "sedziowie" ? Math.max(0, x.kwota - (b.ochrona ?? 0)) : x.kod === "administracja" ? Math.max(0, x.kwota - (b.drobne ?? 0)) : x.kwota, b.poziom, skalaGT(s, b.poziom, "koszty")), 0);
 }
 
 /** Próg zadłużenia, od którego PZPN/ZPN karze punktami: 3 pkt (< −20% rocznego budżetu), 6 (< −40%), 9 (< −70%). */
@@ -202,7 +203,7 @@ export function przelomSezonuFinanse(s: StanGry): number {
     if (!gracz && place > typ * 1.45) {
       for (const id of k.zawodnicy) {
         const z = s.zawodnicy[id]; if (!z) continue;
-        const docel = pensjaDla(z.umiej, k.poziom) * 1.15;
+        const docel = pensjaDla(z.umiej, k.poziom, s) * 1.15;
         if (z.pensja > docel) z.pensja = Math.max(Math.round(docel), Math.round(z.pensja * 0.65));
       }
     }
