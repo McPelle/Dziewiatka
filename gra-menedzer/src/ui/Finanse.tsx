@@ -16,7 +16,6 @@ import { PustyStan, Sekcja, WierszDanych } from "./komponenty";
 import { PULA_ESA, UDZIALY_ESA, ZRODLO_ESA, podzialEsa } from "../engine/prawaMedialne"; // P84
 import { PRAWA_TV } from "../engine/generatorFinansow/stawki";
 import { FinansowanieKlubu } from "./FinansowanieKlubu"; // P88
-import { CELE_ART28, ODLICZENIE_18EE, STAWKA_CIT, STAWKA_CIT_MALY, stanDotacji } from "../engine/dotacjeIUlgi"; // P81, P91
 
 /** Centrum finansów klubu (R1): kasa, przychody/koszty na kolejkę, sponsorzy, bilety/karnety, kara PZPN, prognoza sezonu. */
 export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
@@ -46,7 +45,6 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             <RachunekSezonu s={s} />
             <PrawaMedialne s={s} /* P84 */ />
             <FinansowanieKlubu s={s} onZmiana={() => setOdsw((x) => x + 1)} /* P88 */ />
-            <DotacjaGminy s={s} /* P81, P91 */ />
             <PodatekNieruchomosci s={s} /* punkt 108 */ />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
             {wiersz("Sponsorzy i stałe wpływy (plan)", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
@@ -111,7 +109,6 @@ function PrawaMedialne({ s }: { s: StanGry }) {
   );
 }
 
-/** P91 + P81: dotacja celowa gminy (ustawa o sporcie art. 27–28, rozliczenie: finanse publiczne art. 252) i ulga sponsoringowa (CIT art. 18ee). */
 function PodatekNieruchomosci({ s }: { s: StanGry }) {
   const k = s.kluby[s.mojKlub]; if (!k || s.karieraZawodnika || k.zakladanie?.obiekt !== "budowa") return null; // tylko własny obiekt klubu
   const p = podatekKlubu(k);
@@ -128,20 +125,3 @@ function PodatekNieruchomosci({ s }: { s: StanGry }) {
   );
 }
 
-function DotacjaGminy({ s }: { s: StanGry }) {
-  const d = stanDotacji(s); const k = s.kluby[s.mojKlub]; if (!d || !k || s.karieraZawodnika) return null;
-  if (!d.uprawniony) return (
-    <Sekcja tytul="Dotacja gminy i ulga sponsoringowa" ikona="🏛" styl={{ marginHorizontal: 0 }}>
-      <Text style={st.maly}>Klub nie może dostać dotacji celowej na sport ani dać sponsorom ulgi sponsoringowej: {d.powod}. Dotacja i ulga dotyczą klubu niedziałającego w celu osiągnięcia zysku (art. 28 ust. 1 ustawy o sporcie, art. 18ee ust. 2 pkt 1 ustawy o CIT).</Text>
-    </Sekcja>);
-  return (
-    <Sekcja tytul="Dotacja gminy i ulga sponsoringowa" ikona="🏛" styl={{ marginHorizontal: 0 }}>
-      <WierszDanych etyk="Dotacja otrzymana w sezonie" wart={zl(Math.round(d.otrzymano))} pierwszy />
-      <WierszDanych etyk="Wydatki na cele dotacji" wart={zl(Math.round(d.kwalifikowane))} />
-      <WierszDanych etyk="Do zwrotu przy rozliczeniu (prognoza)" wart={zl(Math.round(d.nadwyzka))} kolor={d.nadwyzka > 0 ? K.czerwony : K.zielony} />
-      <Text style={[st.maly, { marginTop: 4 }]}>Cele dotacji (art. 28 ust. 2 ustawy o sporcie): {CELE_ART28.join(", ")}. Niewydana część wraca do gminy z odsetkami w ciągu 15 dni (art. 252 ustawy o finansach publicznych) — rozliczenie po sezonie.</Text>
-      <Text style={[st.maly, { marginTop: 4 }]}>Ulga sponsoringowa: sponsor odliczy {ODLICZENIE_18EE * 100}% kosztu umowy od podstawy podatku (art. 18ee CIT) — realnie zaoszczędzi ok. {Math.round(ODLICZENIE_18EE * STAWKA_CIT_MALY * 100 * 10) / 10}% (mała firma) – {Math.round(ODLICZENIE_18EE * STAWKA_CIT * 100 * 10) / 10}% (duża) kwoty. To argument w negocjacjach.</Text>
-      <Text style={[st.maly, { fontSize: 10.5, color: K.szary }]}>Model gry: status „niedziałający dla zysku” wg formy klubu (stowarzyszenie), kategorie wydatków liczone jako cele dotacji, rok rozliczenia = sezon.</Text>
-    </Sekcja>
-  );
-}

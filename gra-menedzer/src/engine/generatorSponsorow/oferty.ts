@@ -13,7 +13,6 @@ import { DLUGOSC, WIDELKI_GLOWNY, centralny, wagiZrodel, widelki } from "./szcze
 import { dzienGry, mojKlub, osobaSponsora, stanSponsoringu, szczebelKlubu, zaokr } from "./stan";
 import type { Barter, KodBranzy, OfertaSponsora, RodzajBarteru, SzczebelSponsorski, WarunkiUmowy, WymogiUmowy, ZrodloOferty } from "./typy";
 import { imieINazwisko } from "../odmiana";
-import { korzyscUlgiSponsoringowej, niedzialaDlaZysku } from "../dotacjeIUlgi"; // P81, P91
 
 const MAPA_LOKALNYCH: Record<string, KodBranzy> = {
   piekarnia: "piekarnia", transport: "logistyka", stolarstwo: "meble", budowlanka: "budownictwo", motoryzacja: "motoryzacja", rolnictwo: "rolnictwo",
@@ -126,8 +125,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   let opis = "";
   if (zrodlo === "gmina") {
     nazwa = `Gmina ${k.miasto}`; firma = `Urząd Gminy ${k.miasto}`; branza = "samorzad";
-    opis = niedzialaDlaZysku(k) ? "dotacja celowa z otwartego konkursu ofert na rozwój sportu (logo gminy na koszulce, rozliczenie dotacji po sezonie)"
-      : "umowa promocyjna miasta (zakup usług reklamowych) — dotację celową gmina daje tylko klubowi niedziałającemu dla zysku (art. 28 ust. 1 ustawy o sporcie)"; // P91
+    opis = "dotacja celowa z otwartego konkursu ofert na rozwój sportu (logo gminy na koszulce, rozliczenie dotacji po sezonie)";
   } else if (lokalny && typ !== "producent" && typ !== "techniczny" && !["bukmacher", "medialny", "napoje", "medyczny", "finansowy", "akademia"].includes(typ)) {
     const f = firmaLokalna(s.mojKlub, typ, klucz);
     if (zrodlo === "bylyZawodnik") {
@@ -215,13 +213,9 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   else if (premie.puchar) sponsor.premia = { cel: "puchar", kwota: premie.puchar };
   const prawo = ocenaPrawna(branza, { typ, licencjaMF });
   const agencjaTxt = agencja ? `oferta przez agencję ${agencja.nazwa} (prowizja ${Math.round(agencja.prowizja * 100)}%)` : "";
-  // P81: ulga sponsoringowa (art. 18ee CIT) — przy klubie z art. 28 ust. 1 ustawy o sporcie sponsor odliczy 50% kosztu;
-  // MODEL: korzyść podatkowa podnosi granicę negocjacji (mała firma 9% CIT, duża 19%)
-  const ulga = zrodlo === "gmina" || czystyBarter ? 0 : korzyscUlgiSponsoringowej(k, lokalny);
-  if (ulga > 0) opis = [opis, `ulga sponsoringowa: firma odliczy 50% kosztu od podstawy podatku (art. 18ee CIT) — realny koszt ok. ${Math.round(ulga * 100)}% niższy`].filter(Boolean).join(" · ");
   return {
     id, sponsor, opis: [agencjaTxt, opis].filter(Boolean).join(" · "), wazna: dzienGry(s) + (o.konkurencja ? 10 : los.int(10, 21)), runda: 0,
-    cierpliwosc: zrodlo === "agencja" ? 3 : lokalny ? 1 + (los.szansa(0.5) ? 1 : 0) : 2, granica: (1 + (0.05 + atr.f * 0.3) * (0.6 + los.f() * 0.8)) * (1 + ulga),
+    cierpliwosc: zrodlo === "agencja" ? 3 : lokalny ? 1 + (los.szansa(0.5) ? 1 : 0) : 2, granica: 1 + (0.05 + atr.f * 0.3) * (0.6 + los.f() * 0.8),
     kwotaWyjsciowa: kwota, status: "otwarta", blokada: prawo.zakaz ?? undefined, konkurencja: o.konkurencja,
   };
 }
