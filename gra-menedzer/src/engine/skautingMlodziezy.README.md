@@ -93,7 +93,7 @@ też raporty ze sparingów (zawodnicy klubów AI: 25 / 23 / 17, najwięcej w war
 3. ✅ (zastosowane w 2.1.22) **Lepszy skaut ogląda mniej meczów** — `planMisji` (l. 64): `mecze` liczone z dni już skróconych poziomem, więc `obs`
    spada (Polska: 5 meczów/obs 3 na poziomie 1, 4/obs 2 na poziomie 5) i dokładność rośnie wolniej. Propozycja:
    `const mecze = Math.max(1, Math.round(((a + b) / 2 + (f?.cel === "kluby" ? (region === "Moje województwo" ? 4 : 7) : 0)) / (region === "Moje województwo" ? 3 : region === "Polska" ? 4 : 5)));`.
-4. **Wiek przycinany po „odmłodzeniu” atrybutów** — `generujPasujacego` l. 294: talent 10–14 l. (35%) dostaje −2,2 OVR za rok
+4. ✅ (zastosowane w 2.1.22) **Wiek przycinany po „odmłodzeniu” atrybutów** — `generujPasujacego` l. 294: talent 10–14 l. (35%) dostaje −2,2 OVR za rok
    (l. 110) i potencjał od tego OVR, a potem filtr 15–19 robi z niego 15-latka z atrybutami 10-latka. Propozycja:
    `const w0 = z.wiek; z.wiek = Math.max(...); if (z.wiek > w0) rozwinAtrybuty(z, (Math.min(17, z.wiek) - w0) * 2.2);` (albo
    losować wiek z filtra przed `talent`).
@@ -122,4 +122,13 @@ też raporty ze sparingów (zawodnicy klubów AI: 25 / 23 / 17, najwięcej w war
    Ameryka/Afryka 6 (cel „kluby”: 3 / 6) na każdym poziomie; dawniej Polska 5 (lvl 1) → 4 (lvl 5), Afryka 7 → 5.
    Skaut 1–2 (misja dłuższa od bazowej) traci 1 mecz względem dawnego wzoru — świadomie, żeby obserwacje nie malały
    z poziomem. Misje wysłane przed poprawką zachowują zapisane `m.mecze`. Kontrola **Z4** w testerze.
+3. **Wiek docelowy, atrybuty do wieku** (propozycja 4). `generujPasujacego` przekazuje widełki wieku filtra do `talent()`:
+   wiek jest przycinany do filtra PRZED „odmłodzeniem” (−2,2 OVR za rok poniżej 17) i przed wyliczeniem potencjału, więc
+   15-latek ma atrybuty 15-latka. Gałąź zamiany kategorii pozycji (talent wylosowany na inną pozycję niż w filtrze — około
+   ¾ przypadków) wcześniej w ogóle nie odmładzała nowego zawodnika; teraz odmładza do tego samego wieku. Rozkład wieku
+   bez zmian (te same losowania). Pomiar (ziarno 2026, poziom 3): filtr 15–19 — OVR 15/16/17 l. 27,5 / 29,4 / 31,0
+   (dawniej 30,0 / 31,8 / 31,8); filtr 10–12 — śr. OVR 20,8 (dawniej 30,1, jak 17-latek). Średni potencjał talentów
+   (część statyczna) 52,7 → 59,8 (lvl 1 → 5), dawniej 53,9 → 61,2 — niższy, bo potencjał liczy się od uczciwego OVR.
+   Kontrola **G2** w testerze. Uwaga (bez zmiany): w gałęzi zamiany pozycji nowy zawodnik nie przechodzi
+   `profilujTalent` (miejscowość, szkółka, profil, perełka generatora) — do decyzji.
 

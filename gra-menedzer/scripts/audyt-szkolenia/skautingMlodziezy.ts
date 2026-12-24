@@ -14,6 +14,8 @@
 //  L1 liczba talentów z misji rośnie z poziomem (2 + round(0,9·lvl) + 1 w województwie).
 //  J1 średni potencjał talentów rośnie z poziomem (≈ +2 pkt/poziom), 0 → 5 / 1 → 5: +6–14 pkt.
 //  D1 dokładność: szerokość przedziału potencjału w raporcie i błąd środka maleją z poziomem.
+//  G2 (2.1.22) wiek docelowy z filtra, atrybuty dopasowane do wieku: OVR rośnie ≈ 2,2 pkt/rok do 17 l. (15-latek nie ma
+//        atrybutów 10-latka), wąskie widełki (10–12, 15–15) trzymane, pozycja wg filtra.
 //  G1 granice: wiek 15–19 (filtr domyślny), potencjał ≤ 99, OVR ≤ potencjał; region krajowy → Polak, zagranica → kraj regionu.
 //  P1 personel: premia skautów rośnie z liczbą skautów z malejącymi zwrotami, ≤ +2; bez etatu poziom ≤ 1.
 //  A1 kluby AI: misje skautów gracza nie zmieniają ich kadr ani akademii.
@@ -192,6 +194,37 @@ ok("A1 kluby AI niezależne od misji gracza", ai0 === aiPo, `${Object.keys(s.klu
       && lim.n <= 1 && bez.n === 0 && r5.wRaporcie === r5.n && naSezon[4] >= 0.8 && naSezon[4] <= 1.3 && Math.abs(naSezon[0] / naSezon[4] - 0.2) < 0.05,
     `${M} misji „Polska”: lvl 5 → ${r5.n} (oczek. ${f1(e5)}), lvl 1 → ${r1.n} (oczek. ${f1(e1)}); bez resetu sezonu ${lim.n} (limit 1); skaut odszedł w trakcie → ${bez.n}; `
     + `w raporcie z podbitym potencjałem ${r5.wRaporcie}/${r5.n}; ciągła praca w Polsce — na sezon: ${naSezon.map((x) => x.toFixed(2).replace(".", ",")).join(" / ")} (lvl 1–5)`);
+  s.perelkiSkauta = {};
+}
+
+// G2 — wiek docelowy i atrybuty do wieku (poprawka 2.1.22: wcześniej wiek przycinano po „odmłodzeniu” atrybutów)
+{
+  ustawSkauta(s, 3);
+  const zbierz = (f: typeof FILTR_DOMYSLNY, n: number) => {
+    const out: Zawodnik[] = [];
+    for (let i = 0; i < n; i++) for (const [j, r] of (["Polska", "Afryka", "Europa Zachodnia"] as RegionSkaut[]).entries()) {
+      ustawZiarno(ZIARNO + 9000 + 10 * i + j);
+      s.misjeSkautow = []; s.raportySkauta = {}; s.odkryci = []; s.perelkiSkauta = {}; k.kasa += 1e6;
+      if (wyslijMisje(s, r, { ...f })) continue;
+      s.misjeSkautow![0].dzienDo = dzisiaj(s);
+      zakonczMisjeJesliCzas(s);
+      for (const id of Object.keys(s.raportySkauta ?? {})) { const z = s.zawodnicy[id]; if (z && !z.klubId) { out.push({ ...z }); delete s.zawodnicy[id]; } }
+      s.raportySkauta = {}; s.odkryci = [];
+    }
+    return out;
+  };
+  const T = zbierz({ ...FILTR_DOMYSLNY }, MISJE);
+  const ovrW = (w: number) => sr(T.filter((z) => z.wiek === w).map((z) => z.umiej));
+  const d1516 = ovrW(16) - ovrW(15), d1617 = ovrW(17) - ovrW(16);
+  const mlodzi = zbierz({ ...FILTR_DOMYSLNY, wiekOd: 10, wiekDo: 12 }, Math.ceil(MISJE / 4));
+  const rowno15 = zbierz({ ...FILTR_DOMYSLNY, wiekOd: 15, wiekDo: 15, pozycja: "BR" }, Math.ceil(MISJE / 4));
+  const zleWiek = [...mlodzi.filter((z) => z.wiek < 10 || z.wiek > 12), ...rowno15.filter((z) => z.wiek !== 15)].length;
+  const zlaPoz = rowno15.filter((z) => z.poz !== "BR").length;
+  const ovr10_12 = sr(mlodzi.map((z) => z.umiej)), ovr15 = sr(rowno15.map((z) => z.umiej));
+  ok("G2 wiek z filtra docelowy, atrybuty dopasowane do wieku (≈ +2,2 OVR/rok do 17 l.)",
+    d1516 > 0.8 && d1516 < 4 && d1617 > 0.8 && d1617 < 4 && !zleWiek && !zlaPoz && ovr10_12 < ovr15 - 4,
+    `filtr 15–19 (${T.length} talentów): OVR 15/16/17 l. ${f1(ovrW(15))} / ${f1(ovrW(16))} / ${f1(ovrW(17))} (Δ ${f1(d1516)}, ${f1(d1617)}); `
+    + `filtr 10–12: ${mlodzi.length}, śr. OVR ${f1(ovr10_12)}; filtr 15–15 BR: ${rowno15.length}, śr. OVR ${f1(ovr15)}; zły wiek ${zleWiek}, zła pozycja ${zlaPoz}`);
   s.perelkiSkauta = {};
 }
 

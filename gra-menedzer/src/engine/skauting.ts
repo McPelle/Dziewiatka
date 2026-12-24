@@ -96,8 +96,12 @@ export function wyslijSkauta(s: StanGry, region: RegionSkaut): string | null {
   return null;
 }
 
-/** Generuje jeden ukryty talent z regionu (bezklubowy, młody, wysoki potencjał). */
-function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
+/** „Odmłodzenie” atrybutów do wieku: −2,2 OVR za każdy rok poniżej 17 (młodszy = surowszy). */
+const odmlodzenie = (wiek: number) => -Math.max(0, 17 - wiek) * 2.2;
+
+/** Generuje jeden ukryty talent z regionu (bezklubowy, młody, wysoki potencjał). `wiekCel` (misja z filtrem): widełki
+ *  wieku — wiek jest docelowy PRZED dopasowaniem atrybutów, więc OVR i potencjał odpowiadają wiekowi (2.1.22). */
+function talent(s: StanGry, region: RegionSkaut, lvl: number, wiekCel?: { od: number; do: number }): Zawodnik {
   const poz = wybierz(KADRA);
   const z = nowyZawodnik(s, losInt(4, 6), poz, { mlody: true }); // surowy młodzik
   // narodowość wg regionu (nadpisuje wygenerowaną)
@@ -107,9 +111,9 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
   // Skauting regionalny (C4): lokalny chłopak z miasta w województwie klubu — zawsze Polak, z „pochodzeniem".
   if (region === "Moje województwo") { const pula = miastaRegionu(s); if (pula.length) z.pochodzenie = wybierz(pula); }
   // wiek: wielu bardzo młodych (wypatrzeni od 10 r.ż.) + nastolatkowie; lokalni raczej nastolatkowie
-  const wiek = region === "Moje województwo" ? losInt(15, 18) : szansa(0.35) ? losInt(10, 14) : losInt(15, 18);
-  const roznica = Math.max(0, 17 - wiek);
-  if (roznica > 0) rozwinAtrybuty(z, -roznica * 2.2); // młodszy = surowszy overall
+  let wiek = region === "Moje województwo" ? losInt(15, 18) : szansa(0.35) ? losInt(10, 14) : losInt(15, 18);
+  if (wiekCel) wiek = Math.max(Math.max(10, wiekCel.od), Math.min(wiekCel.do, wiek)); // widełki filtra misji
+  if (odmlodzenie(wiek) < 0) rozwinAtrybuty(z, odmlodzenie(wiek)); // młodszy = surowszy overall
   z.wiek = wiek;
   // potencjał talentu — wysoki sufit, rośnie z poziomem skauta
   z.potencjal = Math.min(94, Math.max(z.potencjal, Math.round(z.umiej + los(14, 26) + lvl * 2)));
@@ -281,9 +285,10 @@ function generujPasujacego(s: StanGry, region: RegionSkaut, m: MisjaSkauta, lvl:
   const moj = s.kluby[s.mojKlub];
   let z: Zawodnik;
   if (f.cel === "talenty") {
-    z = talent(s, region, lvl);
-    if (z.poz !== kat) { const nz = nowyZawodnik(s, losInt(4, 6), kat, { mlody: true }); Object.assign(nz, { imie: z.imie, nazwisko: z.nazwisko, kraj: z.kraj, pochodzenie: z.pochodzenie, wiek: z.wiek, klubId: null, kontraktTyp: "amator", pensja: 0, kariera: [], numer: 0, kontuzja: 0, zawieszenie: 0 }); delete s.zawodnicy[z.id]; z = nz; z.potencjal = Math.min(94, Math.round(z.umiej + los(14, 26) + lvl * 2)); }
-    z.wiek = Math.max(Math.max(10, f.wiekOd), Math.min(f.wiekDo, z.wiek));
+    // 2.1.22: wiek z widełek filtra idzie do talent() — atrybuty i potencjał liczą się już dla wieku docelowego (wcześniej
+    // wiek przycinano PO „odmłodzeniu”: 15-latek z atrybutami 10-latka); zamiana kategorii pozycji też odmładza do tego wieku
+    z = talent(s, region, lvl, { od: f.wiekOd, do: f.wiekDo });
+    if (z.poz !== kat) { const nz = nowyZawodnik(s, losInt(4, 6), kat, { mlody: true }); Object.assign(nz, { imie: z.imie, nazwisko: z.nazwisko, kraj: z.kraj, pochodzenie: z.pochodzenie, wiek: z.wiek, klubId: null, kontraktTyp: "amator", pensja: 0, kariera: [], numer: 0, kontuzja: 0, zawieszenie: 0 }); delete s.zawodnicy[z.id]; z = nz; if (odmlodzenie(z.wiek) < 0) rozwinAtrybuty(z, odmlodzenie(z.wiek)); z.potencjal = Math.min(94, Math.round(z.umiej + los(14, 26) + lvl * 2)); }
   } else {
     // wolny zawodnik (bez kontraktu): poziom wokół szczebla klubu
     const pz = Math.max(1, Math.min(9, moj.poziom + (szansa(0.3) ? -1 : szansa(0.3) ? 1 : 0)));
