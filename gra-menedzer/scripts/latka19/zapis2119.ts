@@ -34,7 +34,7 @@ for (const f of pliki) {
     const d = duplikatyOsob(s); dup0 ??= d.duplikaty;
     // imiona wszystkich osób z DNA (zawodnicy, sztaby, sędziowie…) z zapisu — bez zmian (nikt istniejący nie jest przemianowany)
     // życie klubu: slot roli przy nowym sezonie tworzy osobę z tym samym DNA (stan także na czystej 2.1.19 — luka osobna, raportowana)
-    let przem = 0, przemZycie = 0; for (const w of zbierz(s as unknown as Record<string, unknown>, null)) { const n0 = imiona0.get((w.o.dna ?? -1) >>> 0); if (n0 && chronieni.has((w.o.dna ?? -1) >>> 0) && n0 !== `${w.o.imie} ${w.o.nazwisko}`) { if (w.gdzie === "zycie") { przemZycie++; continue; } przem++; if (process.env.DBG) console.log("   przem:", w.gdzie, n0, "→", `${w.o.imie} ${w.o.nazwisko}`); } }
+    let przem = 0, przemZycie = 0; for (const w of zbierz(s as unknown as Record<string, unknown>, null)) { const n0 = imiona0.get((w.o.dna ?? -1) >>> 0); if (n0 && chronieni.has((w.o.dna ?? -1) >>> 0) && n0 !== `${w.o.imie} ${w.o.nazwisko}`) { if (w.gdzie === "zycie") { przemZycie++; if (process.env.DBG) console.log("   zycie:", String((w.o as { id?: unknown }).id), n0, "→", `${w.o.imie} ${w.o.nazwisko}`, w.o.dna); continue; } przem++; if (process.env.DBG) console.log("   przem:", w.gdzie, n0, "→", `${w.o.imie} ${w.o.nazwisko}`); } }
     ok(zmien === 0 && brak === 0 && nowe === 0 && sier === 0 && przem === 0 && d.dnaDuplikaty === 0,
       `${f.split("/").pop()} ${etap}: osoby z zapisu — zmienione ${zmien}, ta sama osoba pod nowym id ${brak + nowe}; osierocone sloty ${sier}; przemianowani chronieni (widziani, realni, stali) ${przem}; życie klubu (jak w 2.1.19, luka) ${przemZycie}; imiennicy ${d.duplikaty} (po wczytaniu ${dup0}), DNA ${d.dnaDuplikaty} (${Object.keys(L1.osoby).length} osób)`);
   };

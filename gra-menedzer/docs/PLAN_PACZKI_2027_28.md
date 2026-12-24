@@ -245,7 +245,10 @@ podkarpackizpn.pl, podlaskizpn.org, pomorski-zpn.pl, wielkopolskizpn.pl, lubuski
 `npx tsx scripts/latka19/zapis2119.ts <zapisy z 2.1.19>` — zapis z 2.1.19 (drzewo origin/claude/zrodla-gry, symuluj 2 sezony) → wczytanie →
 10 dni → przełom, obie kariery: 0 zmienionych id / imion osób świata, 0 osieroconych slotów, 0 przemianowanych osób chronionych (widzianych,
 realnych, stałych), DNA bez powtórzeń ✓. Imiennicy z dawnych kategorii (602 / 667) ustępują jako „niewidoczni” (polityka 2.1.19, sekcja 86).
-Luka (także na czystej 2.1.19): życie klubu — slot roli przy nowym sezonie daje osobę z tym samym DNA i innym imieniem (1 przypadek).
+**Naprawione 24.12 (2.1.21):** życie klubu gracza — osoba zapisana w s.zycieKlubu.osoby zachowuje imię (o ile indeks świata nie
+przypisuje go nikomu innemu); goście zdarzeń omijają zajęte imiona przy narodzinach i trzymają imię z migawki strażnika.
+Przypadek z 2.1.19: wolontariusz k2pu:zycie:wolontariusz:2 „Roman Adamczyk” → „Radosław Mazur” (48. dzień sezonu, kariera zawodnika).
+Test: `npx tsx scripts/latka19/test-zycie-ciaglosc.ts` — 3 przełomy, oba zapisy 2.1.19 i nowa gra: 0 zmian imion (przed: 0 / 11 / 7).
 Stałe w parytecie: sekcja **217** (`--tylko 217`) na zapisach wzorcowych `scripts/parytet-trybow/dane/zapis2119_{menedzer,zawodnik}.json.gz`
 (wygenerowane, ok. 1,5 MB każdy; nie trafiają do paczki gry). Imię prezesa klubu gracza zarezerwowane w puli ludzi świata (przypadek S4,
 sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po przełomie).
