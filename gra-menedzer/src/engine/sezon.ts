@@ -138,7 +138,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna } from "./kalendarz";
+import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -627,7 +627,7 @@ export function przygotujKolejke(s: StanGry) {
 function* przygotujKolejkeEtapami(s: StanGry): Generator<void, void, undefined> {
   { const mk = s.kluby[s.mojKlub]; if (mk) uzupelnijNumery(s, mk); }
   // Liczniki do zasad gry w rezerwach (PZPN IX/140 §4): mecze w rezerwach, stan meczów po rundzie jesiennej.
-  if (s.kolejka === Math.ceil(ileKolejek(s) / 2) && s.jesienZapisana !== s.sezon) {
+  if (s.kolejka === polowaLigi(s, undefined, ileKolejek(s)) && s.jesienZapisana !== s.sezon) {
     s.jesienZapisana = s.sezon;
     for (const z of Object.values(s.zawodnicy)) z.meczeJesien = z.mecze;
   }
@@ -1553,7 +1553,7 @@ export function zagrajKolejke(s: StanGry) {
   juniorKolejka(s, r); // liga i puchar juniorów (U-19, U-17)
   uzgodnij(s, "akademia", "juniorzy");
   // Mecz charytatywny / towarzyski w przerwie zimowej (raz w sezonie): dla miasta i kibiców — wpływy, dobra wola, lekki rozruch.
-  { const half = Math.ceil(ileKolejek(s) / 2);
+  { const half = polowaLigi(s, undefined, ileKolejek(s));
     if (r === half && !s.zwolniony) {
       const mk = s.kluby[s.mojKlub];
       const wplyw = Math.round((NAGRODA_LIGA[Math.max(0, mk.poziom - 1)] * 0.06) / 100) * 100;
@@ -1569,12 +1569,12 @@ export function zagrajKolejke(s: StanGry) {
     else if (czasNaKadre(s, dk)) przerwaNaKadre(s, dk);
   }
   uzgodnij(s, "inne", "kadry-charytatywny");
-  etap(s, "transfery", () => { const half = Math.ceil(ileKolejek(s) / 2); if (r === 1 || r === half + 1) rynekAI(s); else if (oknoKtoregokolwiek(s)) rynekAI(s, 0.35); }, "rynekAI"); // żywy rynek AI przez całe okno (lato/zima)
+  etap(s, "transfery", () => { const half = polowaLigi(s, undefined, ileKolejek(s)); if (r === 1 || r === half + 1) rynekAI(s); else if (oknoKtoregokolwiek(s)) rynekAI(s, 0.35); }, "rynekAI"); // żywy rynek AI przez całe okno (lato/zima)
   if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc (wyróżnienie klubowe)
-  if (r === Math.ceil(ileKolejek(s) / 2) + 1) plebiscytPilkiNoznej(s); // łowca B3: plebiscyt „Piłki Nożnej” w styczniu (wydarzeniaKlubu.dzienWydarzenKlubu); tu tylko rezerwa (s.plebiscytRok chroni przed dublem)
+  if (r === polowaLigi(s, undefined, ileKolejek(s)) + 1) plebiscytPilkiNoznej(s); // łowca B3: plebiscyt „Piłki Nożnej” w styczniu (wydarzeniaKlubu.dzienWydarzenKlubu); tu tylko rezerwa (s.plebiscytRok chroni przed dublem)
   nagrodyMiesieczne(s, r, ileKolejek(s)); // Piłkarz/Młodzieżowiec Miesiąca Ekstraklasy, Piłkarz Miesiąca 1. Ligi — wg miesięcy kalendarza
   if (r > 0 && r % 5 === 4) szatnia(s); // wydarzenia w szatni
-  { const half = Math.ceil(ileKolejek(s) / 2); if (r === half - 1) dynamiczneCele(s); } // zarząd podnosi cel po 1. części sezonu
+  { const half = polowaLigi(s, undefined, ileKolejek(s)); if (r === half - 1) dynamiczneCele(s); } // zarząd podnosi cel po 1. części sezonu
   { const gralem = mojaL.terminarz[r]?.some(([a, b]) => a === s.mojKlub || b === s.mojKlub); // licznik występów młodzieżowca
     if (gralem && s.taktyka.sklad.some((id) => s.zawodnicy[id] && jestMlodziezowcem(s.zawodnicy[id]))) s.mlodziezoweWystepy = (s.mlodziezoweWystepy ?? 0) + 1; }
   liczXIKolejki(s, mojaL, przedMecze, r + 1);
@@ -1626,7 +1626,7 @@ export function zagrajKolejke(s: StanGry) {
   uzgodnij(s, "inne", "tydzien-koniec");
   s.kolejka++;
   trenerzyWTrakcie(s); // karuzela trenerska: zwolnienia rywali za słabe wyniki w trakcie sezonu
-  { const h = Math.ceil(ileKolejek(s) / 2); serwisKolejki(s, s.kolejka - 1, s.kolejka - 1 === 1 || s.kolejka - 1 === h); } // wiadomości z kraju
+  { const h = polowaLigi(s, undefined, ileKolejek(s)); serwisKolejki(s, s.kolejka - 1, s.kolejka - 1 === 1 || s.kolejka - 1 === h); } // wiadomości z kraju
   zakonczMisjeJesliCzas(s); // skaut mógł właśnie wrócić z misji
   if (s.kolejka >= ileKolejek(s)) {
     s.koniecSezonu = true;
@@ -4163,7 +4163,7 @@ export function cenaKupna(s: StanGry, zawodnikId: string): number {
   if (z.kontraktTyp === "amator") return 0; // amatorzy zmieniają kluby bez kwot
   const lata = latDoKonca(s, z);
   // ostatni rok umowy: latem (cały sezon przed nim) ~20% wartości, zimą ~10% — za darmo dopiero po wygaśnięciu (Bosman)
-  const wsp = lata < 0 ? 0 : lata === 0 ? (s.kolejka >= Math.ceil(ileKolejek(s) / 2) ? 0.1 : 0.2) : lata === 1 ? 0.35 : lata === 2 ? 0.7 : lata === 3 ? 1.05 : 1.3;
+  const wsp = lata < 0 ? 0 : lata === 0 ? (s.kolejka >= polowaLigi(s, undefined, ileKolejek(s)) ? 0.1 : 0.2) : lata === 1 ? 0.35 : lata === 2 ? 0.7 : lata === 3 ? 1.05 : 1.3;
   return Math.round((wycenaTransferowa(s, z) * wsp) / 100) * 100; // rynekTransferowy/wycena: cennik polskich lig
 }
 

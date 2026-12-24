@@ -1,6 +1,7 @@
 // Realia polskiej piłki — partia urealnień (lista 100 propozycji): przepisy ZPN, życie niższych lig, kalendarz
 // wiejski i szkolny, zebrania stowarzyszeń, bufet meczowy, kierownik ds. bezpieczeństwa, prąd przy oświetleniu,
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
+import { polowaLigi } from "./kalendarz";
 import { nagrodyZpnGracza, trofeumPucharu } from "./nagrody";
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko, bierOsoby } from "./odmiana";
@@ -33,7 +34,7 @@ const wiejski = (s: StanGry) => { const k = moj(s); return klasaAC(s) || (k.poje
 const zasiegSkrotu = (s: StanGry) => { const p = s.kluby[s.mojKlub]?.poziom ?? 9; return p <= 2 ? "kilkaset tysięcy" : p <= 4 ? "kilkadziesiąt tysięcy" : p <= 6 ? "kilkanaście tysięcy" : "kilka tysięcy"; };
 export function sezonoweNieobecnosci(s: StanGry, n: number): void {
   const k = moj(s); if (!k || k.poziom < 6) return;
-  const r = s.kolejka, pol = Math.ceil(n / 2);
+  const r = s.kolejka, pol = polowaLigi(s, undefined, n);
   const z = kadra(s).filter((x) => !s.niedostepni[x.id]);
   const dodaj = (lista: Zawodnik[], ile: number, powod: string) => { for (const x of lista.sort(() => Math.random() - 0.5).slice(0, ile)) s.niedostepni[x.id] = powod; };
   // żniwa (sierpień — pierwsze kolejki jesieni) i wykopki (koniec września) w klubach wiejskich
@@ -52,7 +53,7 @@ export function sezonoweNieobecnosci(s: StanGry, n: number): void {
 export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = moj(s); if (!k) return out;
-  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === k.id || b === k.id);
   const uSiebie = !!para && para[0] === k.id;
@@ -136,7 +137,7 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
 export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = moj(s); if (!k) return out;
-  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[s.kolejka]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const uSiebie = !!wynik && wynik.dom === k.id;
@@ -236,7 +237,7 @@ const GWARA: Record<string, string[]> = {
 export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = moj(s); if (!k) return out;
-  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[s.kolejka]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const moje = wynik ? (wynik.dom === k.id ? wynik.gd : wynik.gg) : 0, ich = wynik ? (wynik.dom === k.id ? wynik.gg : wynik.gd) : 0;
@@ -265,7 +266,7 @@ export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
 export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = moj(s); if (!k) return out;
-  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[s.kolejka]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const uSiebie = !!wynik && wynik.dom === k.id;

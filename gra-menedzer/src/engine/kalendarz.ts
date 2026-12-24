@@ -33,6 +33,14 @@ export function kalendarzGry(s: StanGry) {
   const x = s as { kalStaryPodzial?: number; kalStareWartosci?: number; kalStareOknaFifa?: number };
   staryPodzialSezon = x.kalStaryPodzial ?? null; stareWartosciSezon = x.kalStareWartosci ?? null; stareOknaSezon = x.kalStareOknaFifa ?? null; rokGry = s.sezon != null ? rokJesieni(s.sezon) : null;
 }
+/** [rozgrywki] Liczba kolejek rundy jesiennej ligi szczebla `poziom` (domyślnie ligi klubu gracza) w stanie gry — podział rund
+ *  wg kalendarza szczebla (Ekstraklasa 2026/27: 18), nie połowa terminarza. Ustawia flagi kalendarza z tego stanu (stary zapis,
+ *  nowa gra, hotseat — bez czekania na dalejDzien). */
+export function polowaLigi(s: StanGry, poziom?: number, n?: number): number {
+  kalendarzGry(s);
+  const p = poziom ?? s.kluby[s.mojKlub]?.poziom ?? 1, lg = s.ligi[p - 1];
+  return kolejekJesieni(s.sezon, n ?? lg?.terminarz.length ?? 0, lg ? kalendarzSzczebla(lg.nazwa, lg.poziom) : undefined);
+}
 export function kolejekJesieni(sezon: number, liczbaKolejek: number, kal?: KalSzczebla): number {
   const pol = Math.ceil(liczbaKolejek / 2);
   if (!kal?.jesienKolejek || staryPodzialSezon === rokJesieni(sezon) || staryKalendarz) return pol;
@@ -151,12 +159,14 @@ export function oknoTransferowe(
 
 /** Pomocniczo ze stanu gry: data najbliższej kolejki mojej ligi. */
 export function dataNajblizszej(s: StanGry, liczbaKolejek: number): { tekst: string; runda: "jesienna" | "wiosenna"; pierwszaWiosenna: boolean } {
+  kalendarzGry(s);
   const p = s.kluby[s.mojKlub]?.poziom ?? 1;
   return dataKolejki(s.sezon, liczbaKolejek, s.kolejka, kalendarzSzczebla(s.ligi[p - 1]?.nazwa ?? "", p));
 }
 
 /** Czy właśnie zaczyna się runda wiosenna (po przerwie zimowej). */
 export function koniecPrzerwyZimowej(s: StanGry, liczbaKolejek: number): boolean {
+  kalendarzGry(s);
   const l = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
   return s.kolejka === kolejekJesieni(s.sezon, liczbaKolejek, l ? kalendarzSzczebla(l.nazwa, l.poziom) : undefined);
 }

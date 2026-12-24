@@ -37,7 +37,7 @@ import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; 
 import { superpucharUefaDzien } from "./superpucharUefa"; // paczka P3: Superpuchar UEFA
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
-import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia, polowaLigi } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
@@ -89,13 +89,14 @@ export function tygodniePrzerwyPrzedKolejka(s: StanGry): number {
   if (s.okres || s.koniecSezonu) return 0;
   const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]; if (!lg) return 0;
   const n = ileKolejek(s), k = s.kolejka;
-  if (k <= 0 || k >= n || k === Math.ceil(n / 2)) return 0; // start rundy — przerwy letnia/zimowa to okresy przygotowawcze
+  if (k <= 0 || k >= n || k === polowaLigi(s, undefined, n)) return 0; // start rundy — przerwy letnia/zimowa to okresy przygotowawcze
   const kal = kalendarzSzczebla(lg.nazwa, lg.poziom);
   const a = poniedzialekTygodnia(dateKolejki(s.sezon, n, k - 1, kal)), b = poniedzialekTygodnia(dateKolejki(s.sezon, n, k, kal));
   return Math.max(0, Math.min(4, Math.round((b.getTime() - a.getTime()) / (7 * 864e5)) - 1));
 }
 /** Plan bieżącego tygodnia (7 dni). W tygodniu przerwy reprezentacyjnej — treningi bez meczu ligowego. */
 export function planTygodnia(s: StanGry): Dzien[] {
+  kalendarzGry(s); // [rozgrywki] flagi kalendarza z TEGO stanu (wczytany stary zapis, nowa gra, hotseat)
   const przerwa = Math.max(0, s.tydzienPrzerwy ?? 0);
   const mecz = przerwa ? 99 : dzienMeczu(s);
   const lg = s.ligi[s.kluby[s.mojKlub].poziom - 1];
@@ -274,7 +275,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   try { przepisyKadroweDnia(s); } catch (e) { console.warn("przepisyKadrowe:", e); } // punkt 43: zgody 14/15-latków, przyjęcia do akademii, wypożyczenia (gwarancja minut, raporty), pensje miesięczne
   uzgodnij(s, "transfery", "przepisy-kadrowe");
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
-  const pol = Math.ceil(ileKolejek(s) / 2);
+  const pol = polowaLigi(s, undefined, ileKolejek(s));
   if (!s.okres && s.kolejka === pol && (s.dzien ?? 0) === 0 && s.zimaSezon !== s.sezon) { s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima"); }
   uzgodnij(s, "inne", "swiat-repr");
   if (s.okres) {
@@ -340,7 +341,7 @@ function poMeczuLigowym(s: StanGry, d: Dzien) {
   s.dzien = 0; // nowy tydzień zaczyna się od poniedziałku (kolejna kolejka)
   // Ostatni mecz rundy jesiennej → przerwa zimowa zaczyna się od razu (urlop od następnego dnia). Wcześniej kalendarz
   // pokazywał najpierw tydzień wiosennej kolejki (marzec), a dni między ostatnim meczem a startem okresu znikały.
-  if (!s.okres && !s.koniecSezonu && s.kolejka === Math.ceil(ileKolejek(s) / 2) && s.zimaSezon !== s.sezon) {
+  if (!s.okres && !s.koniecSezonu && s.kolejka === polowaLigi(s, undefined, ileKolejek(s)) && s.zimaSezon !== s.sezon) {
     s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima");
     const o = s.okres as { start: string; dniUrlopu: number } | undefined;
     if (o) { const nast = new Date(d.data); nast.setDate(nast.getDate() + 1); const luka = nrDnia(new Date(o.start)) - nrDnia(nast);
@@ -387,7 +388,7 @@ export function wyrownajKalendarzPoZmianieKlubu(s: StanGry, nrPrzed: number): vo
     }
     s.dzien = 0;
     const roz = nrPrzed - nrDnia(dataGry(s)); // dni od poniedziałku tygodnia kolejki (z ew. tygodniami przerwy) do „dziś”
-    if (roz < 0 && -roz > 21 && !s.tydzienPrzerwy && s.kolejka >= Math.ceil(ileKolejek(s) / 2) && s.zimaSezon !== s.sezon) {
+    if (roz < 0 && -roz > 21 && !s.tydzienPrzerwy && s.kolejka >= polowaLigi(s, undefined, ileKolejek(s)) && s.zimaSezon !== s.sezon) {
       // liga nowego klubu jest już po przerwie zimowej w swoim terminarzu, a Ty jeszcze nie — przerwa zimowa z nowym klubem od dziś
       // do tygodnia jego najbliższej kolejki (urlop + przygotowania, min. 2 tygodnie przygotowań), zamiast kilkunastu „pustych” tygodni
       const st = dataGry(s); st.setDate(st.getDate() + roz); // „dziś” — liczone przed startem okresu (potem dataGry zwraca datę okresu)
