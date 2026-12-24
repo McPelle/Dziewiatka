@@ -194,3 +194,12 @@ Bez źródła: Lechia Gdańsk, Chrobry, Avia, Sandecja (nowy stadion bez liczby)
 * **Ekstraklasa plażowa 2026:** 6 z 10 drużyn (KPZPN, 18.08.2026) — bez zmian; brakujące 4 i daty dwóch turniejów ligowych — brak
   w źródłach oficjalnych (lzpn.pl 403) — luka. Finały MP 6–8.08.2026 Gdańsk, Stadion Letni (KPZPN) — zgodne z grą.
 * **Trenerzy I i II ligi (grudzień 2026):** pkt 7 (af100f6fb) — 0 potwierdzonych zmian.
+
+## 14. Puchar Polski na szczeblu ZPN 2025/26 — zdobywcy (awans do STS PP 2026/27), weryfikacja 24.12.2026
+Gra (`src/data/archiwum`, źródło 90minut.pl) porównana ze stronami ZPN i klubów: **16 regionów, 0 rozbieżności, bez zmian.**
+Potwierdzone oficjalnie (zwycięzca, finalista, wynik): dolnośląskie (dzpn.pl), kujawsko-pomorskie (kpzpn.pl), lubuskie (lubuskizpn.pl),
+łódzkie (lzpn.org; karne 4:3), mazowieckie (mzpn.pl), opolskie (mkskluczbork.pl — strona klubu), podkarpackie (podkarpackizpn.pl),
+pomorskie (pomorski-zpn.pl), śląskie (slzpn.pl; 6:5 w regulaminowym czasie), świętokrzyskie (szpnkielce.pl), wielkopolskie
+(wielkopolskizpn.pl), zachodniopomorskie (zzpn.pl; karne 4:2). Tylko zwycięzca oficjalnie: małopolskie (malopolskizpn.pl 403 — tytuł),
+warmińsko-mazurskie (wmzpn.pl — „obrońca trofeum”). Bez źródła oficjalnego: podlaskie (antybot), lubelskie (lzpn.pl — tylko półfinały).
+II i III liga (nazwy, miasta, stadiony) — następna runda (II liga: pojemności sprawdzone w pkt 11).
