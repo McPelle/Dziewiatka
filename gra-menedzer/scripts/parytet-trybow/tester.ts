@@ -757,15 +757,20 @@ async function sekcjaLudzieSwiata() {
     // świata (skład lig, trenerzy klubów AI) mogą się rozejść. Osoby obsadzane w tym przełomie zależą od stanu klubu (szczebel —
     // klucz dziennikarzy, trener — unikalne nazwiska życia klubu), więc przy przełomie porównujemy zakresy obsadzone już przed
     // krokiem (wiek, rotacja, następcy — muszą być identyczne); w zwykłe dni — wszystkie wspólne zakresy (klub gracza zawsze)
-    const zakresy = (x: StanGry) => { const L = (x as { ludzieSwiata?: { osoby: Record<string, { zakres: string }> } }).ludzieSwiata; const o: Record<string, string[]> = {}; for (const [id, p] of Object.entries(L?.osoby ?? {})) (o[p.zakres] ??= []).push(r6([id, p])); for (const k of Object.keys(o)) o[k].sort(); return JSON.stringify(o); };
-    let porownan = 0;
+    const zakresy = (x: StanGry) => { const L = (x as { ludzieSwiata?: { osoby: Record<string, { zakres: string }> } }).ludzieSwiata; const o: Record<string, string[]> = {}; for (const [id, p] of Object.entries(L?.osoby ?? {})) (o[p.zakres] ??= []).push(r6([id, p])); for (const k of Object.keys(o)) o[k].sort(); (o as Record<string, unknown>)["_moj"] = x.mojKlub as never; return JSON.stringify(o); };
+    let porownan = 0, przelomyZmianyKlubu = 0;
     const rowneZakresy = (a: string, b: string, przed: string, k: Krok) => {
       const A = JSON.parse(a) as Record<string, string[]>, B = JSON.parse(b) as Record<string, string[]>, P = JSON.parse(przed) as Record<string, string[]>;
-      if (!A[`k:${s.mojKlub}`] || !B[`k:${s.mojKlub}`]) return false;
-      return Object.keys(A).filter((x) => B[x] && (k !== "przelom" || P[x])).every((x) => (porownan++, r6(A[x]) === r6(B[x])));
+      // przełom: gałęzie trybu dla klubu gracza mogą zmienić klub tylko w jednym trybie (kariera zawodnika: odejście za darmo po
+      // wygaśnięciu kontraktu; kariera menedżera: kontrakt trenera wygasł — bez klubu, oferty) — wtedy klub gracza nie jest wspólny
+      // i porównujemy tylko zakresy obsadzone przed krokiem (ich wiek, rotacja, następcy muszą być identyczne); w zwykły dzień — zawsze
+      const rozneKluby = k === "przelom" && (A["_moj"] as unknown) !== (B["_moj"] as unknown);
+      if (rozneKluby) przelomyZmianyKlubu++;
+      if (!rozneKluby && (!A[`k:${s.mojKlub}`] || !B[`k:${s.mojKlub}`])) return false;
+      return Object.keys(A).filter((x) => !x.startsWith("_") && B[x] && (k !== "przelom" || P[x])).every((x) => (porownan++, r6(A[x]) === r6(B[x])));
     };
     const w = krokWKrok(s, kroki, 9100, zakresy, { rowne: rowneZakresy });
-    ok(w.rozne === 0 && s.sezon === sezon0 + SEZONY && w.zmian >= SEZONY, `krok w krok przez ${SEZONY} przełomów sezonu (${w.kroki} kroków, ${w.zmian} ze zmianą rejestru, ${porownan} porównań zakresów): identyczni ludzie świata w obu trybach${w.gdzie.length ? `; różnice: ${w.gdzie.join(", ")}` : ""}`);
+    ok(w.rozne === 0 && s.sezon === sezon0 + SEZONY && w.zmian >= SEZONY, `krok w krok przez ${SEZONY} przełomów sezonu (${w.kroki} kroków, ${w.zmian} ze zmianą rejestru, ${porownan} porównań zakresów${przelomyZmianyKlubu ? `, ${przelomyZmianyKlubu} przełom(y) ze zmianą klubu gracza tylko w jednym trybie — porównane zakresy sprzed kroku` : ""}): identyczni ludzie świata w obu trybach${w.gdzie.length ? `; różnice: ${w.gdzie.join(", ")}` : ""}`);
   }
   const M = z.migawki; const a = M[0], b = M[M.length - 1];
   const wsp = Object.keys(a.ludzie).filter((id) => b.ludzie[id]);
