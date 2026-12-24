@@ -7,7 +7,8 @@
 // odsetek wakatów ról z roleDlaPoziomu (wszystkie / wymagane licencją), odsetek klubów spełniających wymogiLicencyjne,
 // średnia pensja etatu i sztabu klubu, rotacja (odsetek etatów z nową osobą), średni wiek, etaty ponad sufit szczebla.
 // Kontrole (✓/✗):
-//  K1 dryf standardu: |standard(s_N) − standard(s0)| ≤ 0,5 poziomu dla każdej roli z roleDlaPoziomu na szczeblach 1–4.
+//  K1 dryf standardu: szczeble 1–3 — jakość szczebla (średnia standardów ról z roleDlaPoziomu) |Δ| ≤ 0,3★ od startu w każdym
+//     pomiarze (MODEL GRY P1: 5★ na sufitie odchodzi 15%/sezon); szczebel 4 — każda rola |Δ| ≤ 0,5 (role 1–3 informacyjnie).
 //  K2 wymogi licencyjne spełnione przez ≥ 98% klubów AI w każdym sezonie (bez pozaPiramida/pozaLiga/wycofany/rezerw).
 //  K3 wakaty ról WYMAGANYCH licencją: 0 w każdym sezonie.
 //  K4 pensje bez inflacji: (a) średnia pensja etatu na szczeblach 1–5 w s_N ≤ +15% względem s0 — gra nie ma inflacji płac
@@ -144,14 +145,24 @@ for (const w of wiersze) log(`${w.szczebel} | s${w.sezon} | ${w.kluby} | ${f1(w.
 // ——— kontrole ———
 const W = (sez: number, p: number) => wiersze.find((w) => w.sezon === sez && w.szczebel === p)!;
 {
-  const zle: string[] = []; const opis: string[] = [];
+  // Szczeble 1–3 (MODEL GRY P1, decyzja koordynatora): jakość szczebla = średnia standardów ról z roleDlaPoziomu, |Δ| ≤ 0,3★
+  // względem startu w KAŻDYM pomiarze. Pojedyncza rola (16–18 etatów, ~70% osób wymienia się w 10 lat) ma szum ±0,3–0,4,
+  // więc dla ról zostaje luźniejsze ±0,5 (informacyjnie). Szczebel 4: jak wcześniej — każda rola ±0,5.
+  const zle: string[] = []; const opis: string[] = [], opisR: string[] = [];
+  const srednia = (w: Wiersz) => { const r = roleDlaPoziomu(w.szczebel); return r.reduce((a, x) => a + w.standard[x], 0) / r.length; };
+  for (const p of [1, 2, 3]) {
+    const s0 = srednia(W(0, p)), d = srednia(W(SEZONY, p)) - s0;
+    const maxD = Math.max(...wiersze.filter((w) => w.szczebel === p).map((w) => Math.abs(srednia(w) - s0)));
+    opis.push(`${p}: ${s0.toFixed(2)}→${srednia(W(SEZONY, p)).toFixed(2)} (${d >= 0 ? "+" : ""}${d.toFixed(2)}, maks. |Δ| ${maxD.toFixed(2)})`);
+    if (maxD > 0.3) zle.push(`szczebel ${p} średnio ${d >= 0 ? "+" : ""}${d.toFixed(2)} (maks. |Δ| ${maxD.toFixed(2)})`);
+  }
   for (const p of [1, 2, 3, 4]) for (const r of roleDlaPoziomu(p)) {
     const d = W(SEZONY, p).standard[r] - W(0, p).standard[r];
     const maxD = Math.max(...wiersze.filter((w) => w.szczebel === p).map((w) => Math.abs(w.standard[r] - W(0, p).standard[r])));
-    opis.push(`${p}${SKR[r]} ${d >= 0 ? "+" : ""}${d.toFixed(2)}`);
-    if (Math.abs(d) > 0.5 || maxD > 0.5) zle.push(`${p}/${r} ${W(0, p).standard[r].toFixed(2)}→${W(SEZONY, p).standard[r].toFixed(2)} (maks. |Δ| ${maxD.toFixed(2)})`);
+    opisR.push(`${p}${SKR[r]} ${d >= 0 ? "+" : ""}${d.toFixed(2)}`);
+    if (p === 4 && (Math.abs(d) > 0.5 || maxD > 0.5)) zle.push(`${p}/${r} ${W(0, p).standard[r].toFixed(2)}→${W(SEZONY, p).standard[r].toFixed(2)} (maks. |Δ| ${maxD.toFixed(2)})`);
   }
-  ok("K1 dryf standardu szczebli 1–4 ≤ ±0,5", !zle.length, zle.length ? zle.join("; ") : opis.join(", "));
+  ok("K1 dryf: jakość szczebli 1–3 ≤ ±0,3★, role szczebla 4 ≤ ±0,5", !zle.length, (zle.length ? zle.join("; ") + " | " : "") + opis.join(", ") + `; role: ${opisR.join(", ")}`);
 }
 {
   const min = Math.min(...wiersze.filter((w) => w.kluby && wymogiLicencyjne(w.szczebel).length).map((w) => w.licencja));

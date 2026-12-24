@@ -1,7 +1,7 @@
 // Sztab szkoleniowy KAŻDEGO klubu (Ekstraklasa→B klasa, oba województwa) — specjaliści działają jak piłkarze:
 // mają kontrakt (zawodowy/półprofesjonalny/amator wg szczebla), wiek, wygasającą umowę i rynek wolnych.
 // Po wygaśnięciu bez przedłużenia odchodzą (wracają na rynek), a klub zatrudnia kogoś nowego.
-import { los, losInt, szansa, wybierz } from "./losuj";
+import { los, losInt, rnd, szansa, wybierz } from "./losuj";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import { NARODOWOSCI } from "../data/narodowosci";
 import { jezykKraju } from "./jezyki";
@@ -81,7 +81,7 @@ export function nowyPracownik(s: StanGry, rola: RolaSztabu, poziomKlubu: number,
   if (szansa(szObcy)) {
     const nisko = poziomKlubu >= 6;
     const pula = NARODOWOSCI.filter((x) => x.kraj !== "Polska" && (!nisko || ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(x.kraj)));
-    const n = pula[Math.floor(Math.random() * pula.length)] ?? NARODOWOSCI[0];
+    const n = pula[Math.floor(rnd() * pula.length)] ?? NARODOWOSCI[0];
     p.imie = wybierz(n.imiona); p.nazwisko = wybierz(n.nazwiska); p.kraj = n.kraj;
     Object.assign(p, bezImiennika(p.imie, p.nazwisko, () => wybierz(n.imiona), () => wybierz(n.nazwiska))); // nie imiennik prawdziwej osoby
     p.polski = nisko ? losInt(50, 95) : ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(n.kraj) ? losInt(25, 85) : losInt(0, 45);
@@ -221,7 +221,7 @@ export function zwolnijSztab(s: StanGry, rola: RolaSztabu) {
 }
 
 /** Specjalista wraca na rynek wolnych (kończy kontrakt). `odprawa` = wypłata odprawy przez klub gracza. */
-function oddajNaRynek(s: StanGry, p: Pracownik, odprawa: boolean) {
+export function oddajNaRynek(s: StanGry, p: Pracownik, odprawa: boolean) {
   const klub = s.kluby[s.mojKlub];
   if (odprawa && p.kontraktTyp !== "amator") {
     const latDoKonca = Math.max(0, (p.kontraktDo ?? s.sezon) - s.sezon);

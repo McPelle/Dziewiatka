@@ -17,7 +17,7 @@ Pomiar s0 = świeży świat, sN = stan po N-tym przełomie (z tym sztabem kluby 
 
 | | kontrola | próg i uzasadnienie |
 |---|---|---|
-| K1 | dryf standardu szczebli 1–4 | \|standard(sN) − standard(s0)\| ≤ 0,5 poziomu (także maks. w trakcie) dla każdej roli z `roleDlaPoziomu` |
+| K1 | dryf standardu szczebli 1–4 | od P1: szczeble 1–3 — jakość szczebla (średnia standardów ról z `roleDlaPoziomu`) \|Δ\| ≤ 0,3★ od startu w każdym pomiarze (pojedyncza rola ma szum ±0,3–0,4, więc role tylko informacyjnie); szczebel 4 — każda rola ≤ 0,5. Wcześniej: każda rola szczebli 1–4 ≤ 0,5 |
 | K2 | wymogi licencyjne | ≥ 98% klubów AI spełnia `wymogiLicencyjne` w każdym sezonie |
 | K3 | wakaty ról wymaganych | 0 w każdym sezonie |
 | K4 | pensje bez inflacji | (a) średnia pensja etatu, szczeble 1–5: sN ≤ +15% wobec s0. Gra nie ma inflacji płac (`PENSJA_BAZA` stała), więc wzrost = dryf jakości albo pensje zabrane z wyższej ligi; stawki rosną ×2,2–2,4 na poziom, więc 15% ≈ +0,2–0,3 poziomu na średniej — więcej to systematyczny dryf, nie szum. (b) średni stosunek pensja / `pensjaSztabu(poziom, szczebel)` ≤ 1,10 w każdym sezonie i na każdym szczeblu (płaci się po stawce swojej ligi). Szczeble 6–7 tylko (b), bo mają po 13–35 etatów (jeden 3★ przesuwa średnią o 30%). |
@@ -90,6 +90,39 @@ asystenta w V lidze i klasie A rośnie o ~0,7. To jednorazowe przejście do stan
   (prawie płasko od ~s6), nie błąd. Jeśli ma zostać ~46, nowych zatrudniać w wieku 30–58.
 - **P4 — K5 w klasie A.** Na 13 etatach jeden lub dwa 3★ (relegowani, rozwój) dają 8–15%. Podkupienie działa
   (przeżywalność 40%). Nie trzeba nic zmieniać.
+
+## P1 — wdrożenie (MODEL GRY, decyzja koordynatora, sesja 5) — cel NIE osiągnięty
+
+Decyzja: 5★ na sufitie (szczeble 1–2) odchodzi 10–15%/sezon przez mechanizm podkupienia, do REALNEGO innego klubu (osoby
+nie znikają), ziarno wspólne dla obu trybów, bez spadku po wieku; następca z minimum licencyjnym. Cel: jakość szczebli 1–3
+w ±0,3★ od startu po 10 sezonach, pensje bez wzrostu z dryfu (K4).
+
+Wdrożenie (`rozwojSztabu.ts: rozwojSztabuKlubow`, `klubDocelowy`, `SZANSA_ODEJSCIA_NA_SUFICIE = 0,15`):
+* 5★ na sufitie — z szansą 15% przechodzi do innego klubu AI tego samego szczebla (wygrywa klub z najmocniejszym etatem
+  poniżej 5★); jego dotychczasowy specjalista wraca na rynek sztabu (`sztabWolni`); klub źródłowy zatrudnia następcę z rynku
+  szczebla (losowy poziom podniesiony do minimum licencyjnego);
+* ponad sufit (jak dotąd 35%) — też do realnego klubu: najbliższego wyższego szczebla, który go zatrzyma (wcześniej osoba
+  znikała); bez kandydata — zostaje;
+* następca i umowa z ziarna (`Los` + `zLosem(ziarnoZ("nastepcaSztabu|klub|rola|osoba|sezon"))`) — ten sam wynik w obu
+  trybach (tester paczki P5, sekcja D: 7/7 ✓; poprawione `sztab.ts: nowyPracownik` — narodowość z `rnd()` zamiast
+  `Math.random()`).
+
+Wyniki sondy (ziarno 2026, 10 sezonów) — jakość szczebla (średnia ról) s0 → s10:
+
+| szczebel | przed (przebieg 2) | wariant 1: 12%, cel = najwyższy szczebel | wariant 2 (w kodzie): 15%, cel = ten sam szczebel |
+|---|---|---|---|
+| 1 | 3,63 → 3,99 (+0,36) | 3,63 → 4,40 (+0,77) | 3,63 → 4,06 (+0,43) |
+| 2 | 3,38 → 3,92 (+0,54) | 3,38 → 3,58 (+0,20) | 3,38 → 3,93 (+0,55) |
+| 3 | 2,99 → 3,29 (+0,30) | 2,99 → 3,00 (+0,01) | 2,99 → 3,21 (+0,22) |
+| K4 pensja etatu szcz. 1 / 2 | +21,5% / +51,5% | +64,3% / +33,8% | +30,1% / +68,9% |
+| K1 / K4 / K5 | ✗ / ✗ / ✗ | ✗ / ✗ / ✓ | ✗ / ✗ / ✗ (klasa A 23%) |
+
+Wniosek: **przejście do realnego klubu w piramidzie nie zdejmuje jakości ze szczebli 1–3** — 5★ zostaje w tym samym
+(albo wyższym) szczeblu, a różnica „wypchnięty (zwykle 4★) − następca z rynku (~3★)” jest mała; w wariancie 1 jakość
+spływa po prostu z I ligi do Ekstraklasy. Ponad-sufitowi, którzy wcześniej znikali, teraz zasilają wyższy szczebel (I liga +0,55).
+Żeby osiągnąć ±0,3★, potrzebny jest odpływ POZA szczeble 1–3: (a) wyjazd za granicę / do kadry (osoba opuszcza piramidę —
+np. na rynek sztabu albo do puli „zagranica”), (b) spadek formy po 58–60 r.ż. (odrzucone przez decyzję), albo (c) start świata
+w stanie ustalonym. Do decyzji koordynatora.
 
 ## Tabele (sezon × szczebel)
 

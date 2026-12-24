@@ -193,6 +193,25 @@ function sekcjaD() {
   ustawZiarno(2501);
   const a = cisza(() => { const g = nowaGra("Tester P5", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(g, g.ligi[3].kluby[0]); return g; });
   const b = JSON.parse(JSON.stringify(a)) as StanGry;
+  // MODEL GRY (sonda sztabu AI, P1): 5★ na sufitie (szczeble 1–2) odchodzi ~15%/sezon do REALNEGO innego klubu tego szczebla; osoby nie
+  // znikają (wypchnięty z klubu docelowego trafia na rynek sztabu). 10 niezależnych sezonów na kopii świata startowego.
+  {
+    let n5 = 0, odeszli = 0, wKlubie = 0, samSzczebel = true; const zgubieni: string[] = [];
+    for (let sez = 0; sez < 10; sez++) {
+      const c = JSON.parse(JSON.stringify(a)) as StanGry; c.sezon += sez;
+      const gdzie = (g: StanGry) => { const m = new Map<string, string>(); for (const k of Object.values(g.kluby)) for (const p of Object.values(k.sztab ?? {})) if (p?.id) m.set(p.id, k.id); return m; };
+      const przedM = gdzie(c);
+      const piatki = Object.values(c.kluby).filter((k) => k.poziom <= 2 && k.id !== c.mojKlub && !k.rezerwaDla && k.sztab).flatMap((k) => Object.values(k.sztab!).filter((p) => p?.poziom === 5).map((p) => ({ id: p!.id!, klub: k.id })));
+      const wszyscy = [...przedM.keys()];
+      cisza(() => rozwojSztabuKlubow(c));
+      const poM = gdzie(c), wolni = new Set((c.sztabWolni ?? []).map((p) => p.id));
+      for (const x of piatki) { n5++; const teraz = poM.get(x.id); if (teraz !== x.klub) { odeszli++; if (teraz) wKlubie++; if (teraz && c.kluby[teraz].poziom !== c.kluby[x.klub].poziom) samSzczebel = false; } }
+      for (const id of wszyscy) if (!poM.has(id) && !wolni.has(id)) zgubieni.push(id);
+    }
+    const pct = n5 ? (100 * odeszli) / n5 : 0;
+    ok(n5 > 0 && pct >= 8 && pct <= 22 && wKlubie === odeszli && samSzczebel, `5★ na sufitie (szczeble 1–2): odchodzi ${pct.toFixed(1)}%/sezon (${odeszli}/${n5}; model 15%), wszyscy do innego klubu tego szczebla (${wKlubie}/${odeszli})`);
+    ok(!zgubieni.length, `podkupieni i wypchnięci nie znikają — są w klubie albo na rynku sztabu${zgubieni.length ? ` (zgubieni: ${zgubieni.length})` : ""}`);
+  }
   const ka = cisza(() => rozwojSztabuKlubow(a)), kb = cisza(() => rozwojSztabuKlubow(b));
   const sztaby = (s: StanGry) => JSON.stringify(Object.values(s.kluby).map((k) => k.sztab ?? null));
   ok(sztaby(a) === sztaby(b) && ka.length === kb.length, "rozwój sztabów AI deterministyczny (ten sam świat → ten sam wynik)");
