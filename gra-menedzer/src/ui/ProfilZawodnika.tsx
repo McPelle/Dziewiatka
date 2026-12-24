@@ -6,7 +6,7 @@ import { TestyPrzygotowan } from "./zawodnik/TestyPrzygotowan"; // P65
 import { PasekPorownania, PrzyciskPorownania } from "./PorownanieZawodnikow"; // P115
 import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery
 import { KartaZapisow } from "./umowa/ZapisyUmowy";
-import { bilansSezonu } from "../engine/sezonZawodnika";
+import { bilansSezonu, sezonyJuniorskie } from "../engine/sezonZawodnika"; // 2.1.25 (G23): sezony juniorskie jak w kalendarzu
 import { ZycieIHala } from "./smaczki/PanelZycia"; // 2.0.6: „Życie” (A+B) i „Hala i plaża” — te same panele co w karierze zawodnika
 import { RozglosZawodnika } from "./rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor — te same panele co w karierze zawodnika
 import { ZmianaNapisu } from "./zawodnik/KartaNapisu";
@@ -487,7 +487,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 {z.kadraStat?.debiut && <Wiersz etyk="Debiut w kadrze" wart={z.kadraStat.debiut} />}
                 {(() => { const zg = zgrupowanieTeraz(s, z); return zg ? <Wiersz etyk="Na zgrupowaniu" wart={`🛫 ${zg}`} kolor={K.akcent} /> : null; })()}
                 {z.jun && z.jun.sezon === s.sezon && z.jun.m > 0 && <Wiersz etyk={`Liga juniorów ${z.jun.kat} (sezon)`} wart={`${z.jun.m} m. · ${z.jun.g} g. · ${z.jun.a} as. · śr. ${dec(z.jun.oc / z.jun.m, 1)}${z.jun.wyr ? ` · ⭐×${z.jun.wyr}` : ""}`} kolor={K.zielony} />}
-                {(z.junKariera ?? []).map((j, i) => <Wiersz key={i} etyk={`Juniorzy ${j.kat} ${sezonTxt(j.sezon)}`} wart={`${j.m} m. · ${j.g} g. · ${j.a} as. · śr. ${j.sr}`} />)}
+                {sezonyJuniorskie(z, s.sezon).map((j, i) => <Wiersz key={i} etyk={`Juniorzy ${j.kat} ${sezonTxt(j.sezon)}`} wart={`${j.m} m. · ${j.g} g. · ${j.a} as. · śr. ${j.sr}`} />)}
                 <Wiersz etyk="Morale" wart={`${Math.round(z.morale)}%${z.prosiOTransfer ? " — chce odejść" : ""}`} kolor={moraleKolor} />
                 <Wiersz etyk="Kondycja" wart={`${Math.round(z.kondycja)}%`} />
                 {z.klubId === s.mojKlub && <Wiersz etyk="Zgranie z drużyną" wart={`${Math.round(z.zgranie ?? 80)}%${(z.zgranie ?? 80) < 55 ? "  — wciąż się wgrywa" : (z.zgranie ?? 80) >= 90 ? "  — w pełni zgrany" : ""}`} kolor={(z.zgranie ?? 80) >= 75 ? K.zielony : (z.zgranie ?? 80) >= 50 ? K.akcent : K.czerwony} />}
