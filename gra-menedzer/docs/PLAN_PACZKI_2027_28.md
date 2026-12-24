@@ -51,9 +51,12 @@ Zakres: `leisure=sports_hall` i `building=sports_hall`, 16 województw; pola naz
 czekamy i ponawiamy później; bez innych serwerów lustrzanych i bez obchodzenia.
 
 Stan 24.12.2026 ok. 00:45 UTC: `https://overpass-api.de/api/status` zrywa połączenie (TLS „connection reset by peer”, dwie
-próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka otwarta — ponowienie później (co ok. godzinę, bez innych serwerów).**
+próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka — patrz ostatnia próba niżej.**
 
 Próby: 24.12 ok. 00:45 UTC (3×: reset / 502), 24.12 01:39 UTC (reset), 24.12 03:41 UTC (reset). Stałe zerwanie przez 3 h — prawdopodobnie serwer odrzuca nasz adres. Następna próba ok. 09:45 UTC; decyzja 24.12: bez Geofabrik (odpuszczamy — luka na kolejną paczkę danych); jedna próba Overpass o 09:42 UTC, przy niepowodzeniu luka zostaje.
+**Ostatnia próba 24.12 09:42 UTC: reset połączenia (curl 35, „Connection reset by peer”). Luka ZAMKNIĘTA dla tej paczki — przechodzi
+do kolejnej paczki danych; bez Geofabrik, bez kolejnych ponowień.** Hale futsalu z oficjalnych stron klubów są już w
+`src/data/haleFutsalu.ts` (15/16, pkt 13).
 
 ## 5. Luki w danych klubów: rok założenia, pojemność, adres (24.12.2026)
 
