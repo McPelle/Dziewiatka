@@ -941,6 +941,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 131 | Profil dyscypliny: bramkarz hali i plaży — długie spodnie, rękawice i miękkie ochraniacze kolan dozwolone (kolor spodenek/spodni albo czarne/białe); czapka bramkarza tylko na plaży [łańcuch: profilDyscypliny3d.stroj.bramkarz → modelPostaci (sesja 5)] | `parytet-trybow (100)` [łańcuch] |
 | 132 | Hala i plaża: przejście do innej drużyny tej samej dyscypliny w otwartym oknie (dyscyplina główna), agent przy ofercie — negocjuje zwrot, wynagrodzenie w limitach regulaminu agentów [łańcuch: dzien.ofertyDnia → przejdz / agentOferty → generatorRynku.profilAgenta, agenciFifa.rozliczenieAgenta] | `parytet-trybow (100)` [łańcuch] |
 | 133 | Hala i plaża: cel zarządu sekcji (awans, czołowa czwórka, górna połowa, utrzymanie, miejsce w pierwszych ~60%) i ocena w trakcie i po sezonie [łańcuch: zarzad.celZarzaduFP → widokFP.zarzad → PanelHaliPlazy] | `parytet-trybow (100)` [łańcuch] |
+| 134 | Hala i plaża: komplety (2 z pola + 2 bramkarskie), kto zmienia strój przy kolizji barw (futsal — gospodarz, FE art. 32.1 b), zgłoszenie kolorów (FE art. 10.8), umowa sprzętowa: liczba kompletów i wartość sprzętu wg szczebla [łańcuch: komplety.kompletyDruzynyFP → umowyDruzynyFP + generatorSponsorow.KOMPLETY_SPRZETU → widokFP.komplety] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

@@ -127,3 +127,4 @@ Mecz 3D w hali i na plaży ma belkę telewizyjną ligi: wynik, czas, faule i tim
 Bramkarz w hali i na plaży może grać w długich spodniach, rękawicach i ochraniaczach kolan — tak jak pozwalają przepisy FIFA.
 Halówka i plażówka: można zmienić drużynę w otwartym oknie, a agent negocjuje zwrot kosztów i bierze swoją część.
 Drużyna hali i plaży ma cel od zarządu sekcji — widać, czy jest na kursie.
+W hali gospodarz zmienia strój, gdy barwy są podobne — jak w regulaminie Futsal Ekstraklasy; panel pokazuje komplety i dostawę od producenta.

@@ -4299,6 +4299,12 @@ async function sekcja100HalaSesja3() {
       E.wyniki = E.terminarz.map((_: any, k: number) => E.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, E, k, a, b))); const ek = cel(E, true);
       ok(e1.cel === "Miejsce w pierwszej czwórce" && e1.prog === 4 && e2.cel === "Utrzymanie" && e2.prog === 13 && i1.cel === "Awans" && i1.prog === 1 && /^Miejsce w pierwszej/.test(z2.cel) && z2.prog < Z.druzyny.length && ["spełniony", "niespełniony"].includes(ek.stan) && !!ek.miejsce,
         `zarząd sekcji: FE — czołówka „pierwsza czwórka”, najsłabszy — utrzymanie (13.), II liga — awans, III liga bez spadku — ${z2.cel.toLowerCase()}; po sezonie ocena (${ek.stan}, ${ek.miejsce}. miejsce)`); }
+    // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
+    { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
+      const kE = KP.kompletyDruzynyFP(s, E, E.druzyny[0].nazwa), kZ = KP.kompletyDruzynyFP(s, Z, Z.druzyny[0].nazwa), kB = KP.kompletyDruzynyFP(s, B, B.druzyny[0].nazwa);
+      ok(kE.pole === 2 && kE.zmienia === "gospodarz" && !!kE.zgloszenie && kE.przepis && kB.zmienia === "goscie" && !kZ.zgloszenie && !!kE.sprzet && kE.sprzet.komplety === SZ.KOMPLETY_SPRZETU[SZ.szczebelSponsorski(4)] && kE.sprzet.komplety > (kZ.sprzet?.komplety ?? 0) && kE.sprzet.wartosc > (kZ.sprzet?.wartosc ?? 0),
+        `komplety: FE — 2 z pola + 2 bramkarskie, przy kolizji zmienia gospodarz, kolory w Extranecie 10 dni przed meczem; plaża — zmieniają goście (MODEL); sprzęt ${kE.sprzet?.producent}: ${kE.sprzet?.komplety} kompletów (${kE.sprzet?.wartosc} zł) > III liga ${kZ.sprzet?.komplety}`); }
     // 2.1.20 (poziom podstawowy): przejścia między drużynami hali w otwartym oknie (H33) i agent przy ofercie (wspólny profilAgenta + limity agenciFifa)
     { const DZ = await import("../../src/engine/futsalPlaza/dzien"); const wy: string[] = [];
       for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {

@@ -1023,3 +1023,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Brak konsekwencji niespełnienia (zwolnienie, budżet) — poziom podstawowy.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Komplety hali i plaży jako dane i ekonomia: liczba kompletów, kolizja barw, zgłoszenie kolorów, umowa sprzętowa (2.1.20, KONTROLA 134)
+- **Zrobione:** komplety.ts, stałe KOMPLETY_SPRZETU i UDZIAL_SPRZETU_DOMYSLNY wyjęte do generatorSponsorow/szczebel (osobny commit 999c5b437, wartości bez zmian), widok + panel; test w sekcji 100.
+- **Źródło:** Regulamin Futsal Ekstraklasy 2024/25 i kolejne (tekst jednolity 28.08.2024), art. 32.5, 32.1, 10.8; FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 4 pkt 3.
+- **Model gry:** niższe ligi futsalu jak FE; plaża — goście zmieniają; 2 komplety bramkarskie.
+- **Ryzyka:** zmieniajacyStrojFP — dane do doboru kompletów w scenie (wygląd po stronie ChatGPT).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
