@@ -229,7 +229,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
       dopasuj(); el.appendChild(u.domElement); u.domElement.style.display = "block";
       // utrata kontekstu WebGL (słaby telefon, przełączenie aplikacji) — zapasowa scena po stronie MeczNaZywo
-      u.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); try { oRef.current.onBlad?.(); } catch { /* */ } }, { once: true });
+      u.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); if (anul) return; try { oRef.current.onBlad?.(); } catch { /* */ } }, { once: true }); // własne zwolnienie (forceContextLoss przy odmontowaniu) to nie błąd — inaczej „↻ Jeszcze raz” (nowy klucz sceny powtórki) zamykał nową powtórkę
       // —— obraz: tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie ——
       // najniższe szczeble (SE2/XR/Mali): bez mapy cieni — cienie kontaktowe postaci (ulepszObraz) zostają; mapa cieni rysowała
       // każdą postać drugi raz (pomiar CPU ×4: przebieg cieni ~1/3 wysyłania poleceń). Decyzja przy budowie (bez rekompilacji w grze)
@@ -807,7 +807,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); otoczenie.zwolnij(); u?.zwolnij(scena); };
-    })().catch((e) => { console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
+    })().catch((e) => { if (anul) return; console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
     return () => { anul = true; ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
 
