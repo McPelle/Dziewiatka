@@ -1,21 +1,32 @@
 {
-  "numer": "2.1.19",
+  "numer": "2.1.20",
   "data": "24.12.2026",
   "wydana": true,
   "coNowego": [
-    "Muzyka: 50 nowych, własnych utworów zamiast dawnych syntezowanych — motyw menu na start, fanfara po trofeum, inne nuty po awansie i spadku, a playlista dobiera nastrój do serii wyników.",
-    "Nowy mecz 3D: wynik liczy ten sam silnik co w symulacji, a piłka i zawodnicy ruszają się według fizyki — piłka hamuje, skręca i odbija się inaczej na trawie, sztucznej murawie, w deszczu i na mrozie.",
-    "Mecz 3D jak w telewizji: kamera transmisyjna i ujęcie zza bramki, rzut karny z rozbiegiem i kamerą za strzelcem, rzut wolny z murem i odległością do bramki, cieszynka strzelca z kolegami.",
-    "Pogoda w meczu 3D: wyraźniejsza śnieżyca, odśnieżone boisko, mokra murawa i mgiełka w deszczu, para z ust na mrozie; nocą jasne boisko i ciemne trybuny.",
-    "Zawodnicy w 3D biegają jak na swoich pozycjach i pokonują ok. 10 km, pod koniec meczu zwalniają; bramkarz wybija daleko albo rozgrywa krótko według taktyki i skraca kąt w sytuacji sam na sam.",
-    "Nowa postać piłkarza: każdy ma inną twarz i budowę ciała, żywe oczy z błyskiem, skórę z porami, stroje leżące jak tkanina i korki jak prawdziwe.",
-    "Hala i plaża w 3D: ostatni mecz drużyny obejrzysz w prawdziwej hali albo na arenie plażowej, z tym samym wynikiem co w tabeli, z pogłosem hali, komentatorem i spikerem; asystent dobiera ustawienie 5 na 5 do składu.",
-    "Hala i plaża zgodnie z przepisami: na plaży gra się boso, w hali w butach halowych; przegrywająca drużyna futsalu gra z lotnym bramkarzem, a bramkarz wprowadza piłkę ręką.",
-    "Mecz według przepisów: losowanie stron w raporcie meczu, VAR tylko tam, gdzie jest w rozgrywkach, doliczony czas z przerw w grze, powody kartek i decyzje sędziego w relacji — tak samo w meczu oglądanym i symulowanym.",
-    "Każdy zawodnik ma statystyki meczu: strzały, celne, xG, podania, kluczowe podania, przechwyty i pojedynki.",
-    "Każda osoba ma charakter z własnego DNA — inne cechy i opis, a dziennikarz pyta we własnym stylu."
+    "Nowa kariera bez podwójnych statystyk: prawdziwi zawodnicy mają przy starcie poprawny dorobek (wcześniej część była liczona dwa razy).",
+    "1. Liga: jesień ma 18 kolejek z przerwami na okna FIFA; trwający sezon w starym zapisie kończy się po staremu.",
+    "Mecz: urazy liczone jednym wzorem we wszystkich trybach, czerwone kartki zależne od poziomu ligi, rzuty karne na żywo jak w symulacji, walkower przy mniej niż 7 zawodnikach.",
+    "Szybszy „Kontynuuj karierę” (na iPhonie poniżej 1 s), mniejsza paczka startowa, autozapis bez przycinania gry na Androidzie.",
+    "Zapis gry: przełom sezonu i ekrany sponsorów i sprzętu nie zmieniają już gry zależnie od klikania; historia karier nie jest podmieniana przy wczytaniu.",
+    "Puchar wojewódzki gra się w swój dzień także w okresie przygotowawczym; zawodnik, który odszedł, znika ze składu i ławki.",
+    "Ludzie świata: osoby z życia klubu zachowują imię przez kolejne sezony, każda osoba jest jedna na cały świat; mniejszy zapis.",
+    "Kluby komputera częściej zmieniają trenera po słabych wynikach; asystent mocniej dopasowuje ustawienie do rywala.",
+    "Hala i plaża: urazy, sędziowie i kartki oraz finanse sekcji przez wiele sezonów."
   ],
   "historia": [
+    {
+      "numer": "2.1.20",
+      "data": "24.12.2026",
+      "coNowego": [
+        "Szybszy start i wczytanie: gra startuje z mniejszej paczki, a zapis wczytuje się nawet 2 razy szybciej, także na słabszych telefonach.",
+        "Zapis gry pewniejszy: po wczytaniu gra toczy się tak samo jak bez przerwy (trening, budżety klubów, ustawienia drużyn komputera, zużycie sprzętu); starsze zapisy dalej działają.",
+        "Hala i plaża: prawdziwe hale Futsal Ekstraklasy, Puchar Polski w futsalu wg regulaminu 2026/27, juniorzy futsalu w akademiach, kariera zawodnika w hali i na plaży przez kolejne sezony.",
+        "Hala i plaża jak 11 na 11: finanse sekcji, zarząd z celem sezonu, trening, rynek i przejścia zawodników wg przepisów PZPN, stroje bramkarza wg przepisów, licencja hali.",
+        "Finanse: spłata pożyczki właściciela przez gracza, podatek od nieruchomości za własny stadion.",
+        "Czytelność na telefonie: rozmiar tekstu z ustawień telefonu i suwak, lepsze zawijanie tytułów na małych ekranach, mapa meczu w barwach koszulek z wersją dla daltonistów.",
+        "Komentarz i rozmowy: bez powtarzania tych samych zdań w meczu i w sezonie, poprawiona odmiana nazw klubów."
+      ]
+    },
     {
       "numer": "2.1.19",
       "data": "24.12.2026",

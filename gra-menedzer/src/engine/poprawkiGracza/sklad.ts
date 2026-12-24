@@ -5,7 +5,7 @@
 // • odejście w trakcie tygodnia — skład dopełniany z planu, nie od nowa automatem;
 // • bramkarz tylko w bramce: zawodnik z pola w bramce tylko, gdy gracz świadomie go tam postawił (taktyka.awaryjnyBR)
 //   albo nie ma żadnego dostępnego bramkarza; drugi bramkarz w XI nie gra w polu.
-import { dostepny, FORMACJE_SLOTY, ocenaNaMecz, skladZPlanu } from "../mecz";
+import { autoSklad, dostepny, FORMACJE_SLOTY, ocenaNaMecz, skladZPlanu } from "../mecz";
 import { dopasowanieDoSlotu } from "../../data/pozycje";
 import type { PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
 import { wiadomoscP } from "./stan";
@@ -53,6 +53,27 @@ export function uzupelnijZPlanu(s: StanGry): boolean {
   if (sklad.length !== 11) return false;
   t.formacja = t.plan.formacja; t.sklad = sklad; t.reczneSloty = !!t.plan.reczneSloty;
   return true;
+}
+
+/** Łowca B6: strażnik końca dnia (dzien.ts → dalejDzien, oba tryby). Odejścia z klubu gracza idą wieloma ścieżkami
+ *  (zwolnienie, rozwiązanie umowy, klauzula, spór, wygaśnięcie umowy, transfer, wypożyczenie) i nie wszystkie sprzątały skład —
+ *  id zostawało w taktyce do najbliższej kolejki (sezon.ts: przygotowanie kolejki), w przerwie letniej nawet ok. 8 tygodni.
+ *  Tu jedno miejsce dla wszystkich: zawodnik spoza kadry klubu (i spoza powołanych z innych zespołów klubu) znika z XI, ławki
+ *  i zapisanego planu. Ręczny plan dostaje trwałe zastępstwo jak przed kolejką (straznikPlanu); XI dopełniany jak po
+ *  odejściu w trakcie tygodnia (sezon.ts: uzupelnijSkladPoOdejsciu — z planu gracza, inaczej asystent). */
+export function skladBezOdeszlych(s: StanGry): void {
+  const t = s.taktyka; const k = s.kluby[s.mojKlub];
+  if (!t || !k) return;
+  const wKlubie = new Set([...k.zawodnicy, ...(s.powolaniKlubowi ?? [])]);
+  if (t.plan?.sklad?.some((id) => !wKlubie.has(id))) {
+    straznikPlanu(s); // ręczny plan: zastępstwo na tej samej pozycji (przy automacie plan tylko czyszczony)
+    if (t.plan.sklad.some((id) => !wKlubie.has(id))) { t.plan.sklad = t.plan.sklad.filter((id) => wKlubie.has(id)); if (t.plan.sklad.length !== 11) t.plan.reczneSloty = false; }
+  }
+  if (t.lawka?.some((id) => !wKlubie.has(id))) t.lawka = t.lawka.filter((id) => wKlubie.has(id));
+  if (!t.sklad.some((id) => !wKlubie.has(id))) return;
+  t.sklad = t.sklad.filter((id) => wKlubie.has(id));
+  if (t.awaryjnyBR && !wKlubie.has(t.awaryjnyBR)) t.awaryjnyBR = undefined;
+  if (t.sklad.length !== 11 && !uzupelnijZPlanu(s)) { t.sklad = autoSklad(s, s.mojKlub, t.formacja); t.reczneSloty = false; }
 }
 
 /** Po ustaleniu składu na mecz: bramkarz w bramce, zawodnik z pola w bramce tylko świadomie, maks. jeden bramkarz w XI. */

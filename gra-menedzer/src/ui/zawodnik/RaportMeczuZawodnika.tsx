@@ -45,7 +45,7 @@ export function BlokMeczu({ s, m }: { s: StanGry; m: MeczZawodnika }) {
         <View accessibilityLabel={m.nota != null ? `Nota ${PL(m.nota)}` : "Bez noty"}
           style={{ width: 78, height: 78, borderRadius: 39, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: kolorNoty(m.nota), backgroundColor: "rgba(0,0,0,0.3)", ...web({ boxShadow: `0 0 18px ${kolorNoty(m.nota)}55` }) }}>
           <Text style={{ color: kolorNoty(m.nota), fontSize: m.nota != null ? 28 : 18, fontWeight: "900", fontFamily: CZCIONKA }}>{m.nota != null ? PL(m.nota) : "—"}</Text>
-          <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>NOTA</Text>
+          <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>NOTA</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>{ROLA_MECZU[m.rola]}</Text>

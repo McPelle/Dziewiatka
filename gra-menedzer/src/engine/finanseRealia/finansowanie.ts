@@ -84,6 +84,19 @@ export function faktoringTV(s: StanGry, k: Klub, tvRoczne: number): { ok: boolea
   wplac(s, k.id, o.zaliczka, "tv");
   return { ok: true, tekst: `📄 Faktoring praw medialnych: ${o.zaliczka.toLocaleString("pl-PL")} zł od razu (dyskonto ${o.dyskonto.toLocaleString("pl-PL")} zł). Do końca sezonu raty praw TV trafiają do faktora.` };
 }
+/** Spłata pożyczki właściciela przez klub gracza (całe saldo naraz). Podporządkowana — najwcześniej po sezonie od udzielenia
+ *  (jak spłata na przełomie: s.sezon > od; Podręcznik Licencyjny PZPN — pożyczka podporządkowana co najmniej 12 miesięcy);
+ *  na odsetkach — w każdej chwili. Warunek: kasa wystarcza na całe saldo. */
+export function splacPozyczkeWlasciciela(s: StanGry, k: Klub): { ok: boolean; tekst: string } {
+  const p = odczyt(k).pozyczka;
+  if (!p || p.saldo <= 1) return { ok: false, tekst: "🤝 Klub nie ma pożyczki właściciela do spłaty." };
+  if (p.podporzadkowana && !(s.sezon > p.od)) return { ok: false, tekst: "🤝 Pożyczka podporządkowana — spłata najwcześniej po sezonie od udzielenia (co najmniej 12 miesięcy)." };
+  const kw = Math.round(p.saldo);
+  if (k.kasa < kw) return { ok: false, tekst: `🤝 Za mało pieniędzy na spłatę pożyczki (${kw.toLocaleString("pl-PL")} zł).` };
+  wplac(s, k.id, -kw, "wlasciciel"); p.saldo = 0; p.zostalo = 0; p.rata = 0;
+  return { ok: true, tekst: `🤝 Spłacono pożyczkę właściciela (${kw.toLocaleString("pl-PL")} zł).` };
+}
+
 /** Co kolejkę (każdy klub): raty kredytu i pożyczki, potrącenie praw TV przez faktora. `tvRoczne` — prawa TV klubu. */
 export function obslugaFinansowania(s: StanGry, k: Klub, kolejek: number, tvRoczne: number): void {
   const f = (k as Klub & { finR?: FinanseKlubuR }).finR; if (!f) return;

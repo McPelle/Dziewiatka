@@ -3,6 +3,7 @@ import { znacznikMeczu } from "./znacznikLosu"; // 2.1.18: testy parytetu krok w
 import { zapewnijDna } from "./dna";
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { wplywStylu } from "./kreatorMenedzera";
+import { przebiegDoHistorii, zapiszPozycjeKolejki } from "./pozycjeSezonu"; // punkt 194
 import { kadraProtokolu } from "./zmiany"; // 2.1.22: minimum kadry AI = pełny protokół
 import { zapiszPrzelozenie } from "./przelozeniaMeczow"; // P95
 import { opisRaportu, raportTransferowy } from "./raportTransferowy";
@@ -33,6 +34,7 @@ import { nowaNazwaSponsora, rozliczRatySponsorow, wzbogacOferty, zaliczkaPrzyPod
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
+import { rozliczPodatekNieruchomosci } from "./podatekNieruchomosci"; // punkt 108
 import { oknoWDniu } from "./generatorRynku/okna";
 import { wolnoRejestrowac, zakazRejestracji } from "./nadzorFinansowy";
 import { sezonKontraktow } from "./kontrakty";
@@ -53,6 +55,8 @@ import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
 import { tydzienSklepu } from "./sklep";
 import { meczSklepuKibica, poDerbach } from "./sklepKibica";
+import { kolnierzePrzyWczytaniu } from "../ui/zapisKolnierze"; // sesja 2: kołnierze nowych klubów na koniec przełomu (jak przy wczytaniu; precedens: swiat.ts → ui/kolnierzeSwiata)
+import { zapewnijWarunki } from "./generatorSponsorow/obsluga"; // sesja 2: koniec przełomu — umowy nowych sponsorów od razu (jak przy wczytaniu)
 import { meczDomowySponsorow, przelomSezonuSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: frekwencja/TV dla sponsorów, przełom sezonu (premie, klauzule, przedłużenia) // sklep kibica: stoisko w dniu meczu u siebie
 import { tydzienKart } from "./karty";
 import { wydarzeniaSezonowe } from "./wydarzeniaKlubu";
@@ -97,7 +101,8 @@ import { dopelnijSklad } from "./skladMinimum"; // B2: dopełnienie do 11 (akade
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
 import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
-import { zapiszWidzow } from "./statystykiLigowe/rejestr";
+import { zapiszWidzow, stanStatystyk } from "./statystykiLigowe/rejestr";
+import { zapewnijKibiceRelacji } from "./kibiceRelacje/stan"; // sesja 2: koniec przełomu — nowy sezon relacji kibiców od razu (jak przy wczytaniu)
 import { FORMACJE_SLOTY, autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna taktyka przed kolejką
 import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
@@ -1632,6 +1637,7 @@ export function zagrajKolejke(s: StanGry) {
   tydzien(s);
   uzgodnij(s, "inne", "tydzien-koniec");
   s.kolejka++;
+  zapiszPozycjeKolejki(s); // punkt 194: miejsce klubu gracza po kolejce (wykres przebiegu sezonu w historii kariery)
   trenerzyWTrakcie(s); // karuzela trenerska: zwolnienia rywali za słabe wyniki w trakcie sezonu
   { const h = polowaLigi(s, undefined, ileKolejek(s)); serwisKolejki(s, s.kolejka - 1, s.kolejka - 1 === 1 || s.kolejka - 1 === h); } // wiadomości z kraju
   zakonczMisjeJesliCzas(s); // skaut mógł właśnie wrócić z misji
@@ -1818,6 +1824,7 @@ function tydzien(s: StanGry) {
     { const tvK = k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0); obslugaFinansowania(s, k, kolejek, tvK); umowaDotacji(s, k); }
     if (k.id !== s.mojKlub) continue;
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
+    try { for (const w of rozliczPodatekNieruchomosci(s)) wiadomosc(s, w); } catch { /* punkt 108: podatek od nieruchomości za własny obiekt */ }
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     k.kasa -= kosztZapisowKolejki(s, k); // 2.1.9: świadczenia z umów (mieszkanie, samochód, praca u sponsora) i umowy szkoleniowe — razem z pensjami
@@ -2554,6 +2561,11 @@ export function nowySezon(s: StanGry) {
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
   try { kronikaSezonu(s); } catch { /* łatka 1.13: kronika żywego świata — końce karier, rozwój młodych, karuzela trenerska */ }
   try { for (let i = 0; i < 3 && ujednolicOsoby(s).zmienionych; i++) zapewnijDna(s); } catch { /* unikalność imion i nazwisk nowych osób (nabory, kadry AI, nowi trenerzy) — osobyGenerowane/unikalnosc; strażnik DNA po zmianach może odtworzyć kolizję — bariera aż do braku zmian (parytet 86: po każdym przełomie 0 duplikatów) */ }
+  // sesja 2 (zapis = gra bez przerwy): strażnicy, których wczytanie zapisu używa — od razu na koniec przełomu, a nie
+  // dopiero przy pierwszym użyciu (zapis tuż po przełomie wczytywał się z przynależnością nowych klubów spoza lig,
+  // nowym sezonem trybun i umową nowego sponsora, a gra bez przerwy dostawała je później). Wartości te same.
+  try { zapewnijPrzynaleznosc(s); zapewnijTrybuny(s); zapewnijKibiceRelacji(s); stanStatystyk(s); zapewnijWarunki(s); } catch { /* strażnicy nie zatrzymują przełomu */ }
+  try { kolnierzePrzyWczytaniu(s.kluby); } catch { /* strażnicy nie zatrzymują przełomu */ }
   przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
@@ -3046,7 +3058,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const pucharWynik = s.puchar?.zdobywcaGlowny === s.mojKlub || s.puchar?.zdobywcaGlowny === mojaNazwa ? "glowny" : s.puchar?.zdobywcaRegion === s.mojKlub || s.puchar?.zdobywcaRegion === mojaNazwa ? "region" : undefined;
   const moiLaury: string[] = [];
   { const mojeTrofea = trofeaKoncaSezonu(s, tabele); for (const t of mojeTrofea) if (!s.zwolniony) wiadomosc(s, `🏆 Do gabloty: ${t.nazwa} (${t.rozgrywki}, ${sezonNagrody(s.sezon)})${t.medal ? ` — ${t.medal === "zloty" ? "złote" : t.medal === "srebrny" ? "srebrne" : "brązowe"} medale dla zawodników` : ""}.`); }
-  const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury };
+  const wpisHist: Historia = { sezon: s.sezon, liga: stara, miejsce: mojeMiejsce, wynik, puchar: pucharWynik, wyroznienia: moiLaury, ...przebiegDoHistorii(s, stara) };
   if (!s.zwolniony) s.historia.push(wpisHist); // SIL-043: zwolniony trener nie dopisuje sezonu klubu do swojej historii
   { const tw = trenerOtwarty(s); if (tw) { if (mojeMiejsce === 1) tw.tytuly++; if (nowyPoziom < mojPoziom) tw.awanse++; if (nowyPoziom > mojPoziom) tw.spadki++; } }
   // Dotacja samorządu po awansie: miasto/gmina świętuje sukces jednorazowym zastrzykiem do budżetu (realne w PL).

@@ -53,7 +53,13 @@ export function zainstalujAutoJakosc() {
     } catch { /* bez auto-jakości */ }
   };
   const ric = (window as { requestIdleCallback?: (f: () => void, o?: object) => void }).requestIdleCallback;
-  if (ric) ric(profil, { timeout: 4000 }); else setTimeout(profil, 1500);
+  // 2.1.22 (c): dopiero PO pierwszym obrazie gry (#root ma treść — menu z „Kontynuuj karierę”). Sama bezczynność nie wystarczała:
+  // między uruchomieniem skryptu gry a pierwszym renderem React wątek bywa chwilę wolny i próba WebGL (nowy kontekst) + test
+  // procesora wchodziły przed menu (ok. 0,1 s na słabym Androidzie). Tło 3D menu i tak rusza później (dane gry + spokój wątku).
+  const poBezczynnosci = () => { if (ric) ric(profil, { timeout: 4000 }); else setTimeout(profil, 1500); };
+  const korzen = document.getElementById("root");
+  if (!korzen || korzen.childElementCount || typeof MutationObserver === "undefined") poBezczynnosci();
+  else { const obs = new MutationObserver(() => { if (korzen.childElementCount) { obs.disconnect(); setTimeout(poBezczynnosci, 0); } }); obs.observe(korzen, { childList: true }); }
   // czuwanie nad płynnością scen 3D: próbkowanie co 10 s, 6 s pomiaru tylko gdy na ekranie jest duże płótno WebGL
   const straz = setInterval(() => {
     if (!wolnoZmieniac() || ls()?.getItem("dz_lekka") === "1") { clearInterval(straz); return; }

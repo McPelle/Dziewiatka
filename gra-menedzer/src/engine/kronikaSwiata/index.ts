@@ -11,6 +11,7 @@
 import type { StanGry } from "../types";
 import { wpisyTransferow, type TypTransferu, type WpisTransferu } from "../rejestrTransferow";
 import { stanKroniki } from "./stan";
+import { klubP, osobaZNapisuP, zZe } from "../generatorRozmow/odmiana"; // pkt 47: przypadki po przyimkach (LanguageTool)
 
 export { stanKroniki, notujZmianeTrenera, notujEmeryture, type StanKroniki, type ZmianaTreneraK, type EmeryturaK } from "./stan";
 
@@ -63,12 +64,14 @@ export function kronikaDnia(s: StanGry): string | null {
   k.tr = wszystkie.length; k.dzien = dzis; k.urazy = czol.filter((z) => z.kontuzja > 0).map((z) => z.id);
   if (!nowe.length && !trenerzy.length && !ranni.length) return null;
   const czesci: string[] = [];
+  const miasto = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k.miasto]));
+  const klubD = (n: string) => klubP(n, miasto.get(n), "D", false) ?? n; // „z Górnika Łęczna do Sokoła Kleczew”
   if (nowe.length) {
     const wyp = nowe.filter((w) => w.t === "wypozyczenie").length, tr = nowe.length - wyp;
     const glosne = [...nowe].sort((a, b) => poziomKlubu(s, a.do) - poziomKlubu(s, b.do) || (b.k ?? 0) - (a.k ?? 0) || b.u - a.u || a.z.localeCompare(b.z)).slice(0, 3);
-    czesci.push(`${[tr ? ile(tr, "transfer", "transfery", "transferów") : "", wyp ? ile(wyp, "wypożyczenie", "wypożyczenia", "wypożyczeń") : ""].filter(Boolean).join(" i ")} między klubami. ${glosne.map((w) => `${w.n} (${w.p}, ${w.w} l.) z ${w.od} do ${w.do}${w.t === "wypozyczenie" ? " — wypożyczenie" : kwota(w.k)}`).join("; ")}.`);
+    czesci.push(`${[tr ? ile(tr, "transfer", "transfery", "transferów") : "", wyp ? ile(wyp, "wypożyczenie", "wypożyczenia", "wypożyczeń") : ""].filter(Boolean).join(" i ")} między klubami. ${glosne.map((w) => { const od = klubD(w.od!), dd = klubD(w.do!); return `${w.n} (${w.p}, ${w.w} l.) ${zZe(od)} ${od} do ${dd}${w.t === "wypozyczenie" ? " — wypożyczenie" : kwota(w.k)}`; }).join("; ")}.`);
   }
-  if (trenerzy.length) czesci.push(`Ławki trenerskie: ${trenerzy.slice(0, 3).map((t) => `${t.klub} — ${t.nowy} zastępuje ${t.stary} (${POWOD[t.powod] ?? "zmiana"})`).join("; ")}.`);
+  if (trenerzy.length) czesci.push(`Ławki trenerskie: ${trenerzy.slice(0, 3).map((t) => `${t.klub} — ${t.nowy} zastępuje ${osobaZNapisuP(t.stary, "B")} (${POWOD[t.powod] ?? "zmiana"})`).join("; ")}.`);
   if (ranni.length) czesci.push(`Urazy: ${ranni.slice(0, 3).map((z) => `${z.imie} ${z.nazwisko} (${s.kluby[z.klubId!]?.nazwa ?? "—"}) — przerwa ok. ${ile(Math.max(1, z.kontuzja), "tydzień", "tygodnie", "tygodni")}`).join("; ")}.`);
   const tekst = `${PREFIKS_KRONIKI} — przegląd tygodnia: ${czesci.join(" ")}`;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });

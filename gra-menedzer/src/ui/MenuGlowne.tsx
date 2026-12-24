@@ -40,7 +40,7 @@ function WyborTrybu({ tryb, na }: { tryb: TrybMenu; na: (t: TrybMenu) => void })
               ...web(akt ? { backgroundImage: "linear-gradient(180deg, #fff0a6 0%, #ffd54a 28%, #f2b322 62%, #d6930f 100%)", boxShadow: "0 3px 0 #9c6a07, 0 0 14px rgba(255,206,71,0.35), inset 0 1px 0 rgba(255,255,255,0.7)" } : {}) })}>
             <Ikona nazwa={ik} rozmiar={18} kolor={akt ? K.naZlocie : K.szary} />
             <View style={{ flexShrink: 1 }}>
-              <Text numberOfLines={1} style={{ color: akt ? "rgba(29,20,5,0.72)" : K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.4, fontFamily: CZCIONKA }}>KARIERA</Text>
+              <Text numberOfLines={1} style={{ color: akt ? "rgba(29,20,5,0.72)" : K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1.4, fontFamily: CZCIONKA }}>KARIERA</Text>
               <Text numberOfLines={1} style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>{krotka}</Text>
             </View>
           </Pressable>

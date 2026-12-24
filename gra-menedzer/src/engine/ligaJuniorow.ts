@@ -13,6 +13,15 @@ import { rozwinAtrybuty } from "./atrybuty";
 import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
 import { CLJ_SKLADY, type GrupaClj, type SkladClj } from "../data/cljSklad";
+import { kwestiaOsoby } from "./generatorRozmow/kwestiaOsoby"; // pkt 47: trener akademii nie powtarza oceny co miesiąc
+
+/** Słowa trenera akademii o juniorze miesiąca (pkt 47 cz. 2: bez powtórek tej samej osoby w sezonie). */
+const SLOWA_TALENT = ["To materiał na pierwszy zespół.", "Za rok może pukać do seniorów.", "Takiego chłopaka nie wolno nam przegapić.", "Ma coś, czego nie nauczysz — czuje grę.",
+  "Jeśli utrzyma głowę, zagra wyżej niż my wszyscy.", "Trzeba mu dać minuty z rezerwami.", "Widzę w nim przyszłego zawodnika pierwszej drużyny.", "Rzadko trafia się taki talent w jednym roczniku.",
+  "Na treningach z seniorami nie odstawał ani trochę.", "Za kilka lat będziemy o nim mówić z dumą."] as const;
+const SLOWA_ROZWOJ = ["Solidnie się rozwija.", "Pracuje, nie odpuszcza — to procentuje.", "Krok po kroku idzie do przodu.", "Najbardziej cieszy mnie jego regularność.",
+  "Zasłużył, był najrówniejszy w tym miesiącu.", "Jeszcze dużo pracy, ale kierunek jest dobry.", "Trening po treningu robi postępy.", "Dał drużynie więcej, niż widać w statystykach.",
+  "Słucha uwag i od razu je wprowadza.", "Takich chłopaków potrzebuje każda szatnia."] as const;
 
 const KAT: KatJun[] = ["U19", "U17"];
 const MIN_LIGI_JUN = 6; // najmniejsza liga juniorów szczebla (mniej klubów regionu — schodzą do niższej ligi)
@@ -375,7 +384,7 @@ function juniorMiesiaca(s: StanGry, kat: KatJun) {
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1).replace(".", ",")}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1).replace(".", ",")}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${kwestiaOsoby(s, `trenerAkademii|${kat}`, z.potencjal - z.umiej >= 15 ? SLOWA_TALENT : SLOWA_ROZWOJ)}”` });
 }
 /** Raport trenera akademii: najwięksi talenci kategorii z oceną perspektyw. */
 export function raportAkademii(s: StanGry, kat: KatJun): { id: string; tekst: string }[] {

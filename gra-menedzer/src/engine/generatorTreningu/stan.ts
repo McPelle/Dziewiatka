@@ -98,7 +98,8 @@ export function migrujTrening(s: StanGry): void {
   st.v = 1;
   const tydz = st.tydz as LicznikTygodnia;
   for (const k of Object.keys(n.tydz) as (keyof LicznikTygodnia)[]) if ((tydz as unknown as Record<string, unknown>)[k] === undefined) (tydz as unknown as Record<string, unknown>)[k] = n.tydz[k] as unknown;
-  sprzatnijTrening(s);
+  // sprzątanie wpisów zawodników spoza kadry — tylko co tydzień (tydzien.ts), nie przy wczytaniu: wczytanie w środku tygodnia
+  // usuwało plan wcześniej niż gra bez przerwy (zapis i wczytanie zmieniały stan — test 4 karier, scripts/zapis-migracje)
   // dawny trening indywidualny na grupę atrybutów → plan na najważniejszą umiejętność tej grupy (dowolna umiejętność z karty)
   for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) {
     const z = s.zawodnicy[id]; const g = z?.treningIndywidualny;

@@ -30,11 +30,17 @@ const PREMIA_ZNANEJ = 0.05;
 /** Dopuszczalna zmiana łącznej liczby oczekiwanych goli meczu względem ulubionego ustawienia (neutralność kalibracji). */
 const TOLERANCJA_GOLI = 0.03;
 
-const pamiec = new WeakMap<StanGry, { klucz: string; m: Map<string, string> }>();
+// Sesja 2 (zapis = gra bez przerwy): pamięć kolejki w stanie gry (s.formacjeAI), nie w pamięci modułu — wybór trenera
+// z dnia przed zapisem obowiązuje po wczytaniu (wcześniej po wczytaniu formacja liczyła się od nowa z innego stanu kadry)
+const pamiec = (s: StanGry): { klucz: string; m: Record<string, string> } => {
+  const klucz = `${s.sezon}|${s.kolejka}`;
+  if (!s.formacjeAI || s.formacjeAI.klucz !== klucz) s.formacjeAI = { klucz, m: {} };
+  return s.formacjeAI;
+};
 /** Kopia pamięci kolejki na kopię stanu (structuredClone gubi WeakMap): kopia stanu gra tą samą formacją AI, którą trener
  *  rywala już wybrał w tej kolejce w oryginale (testy „krok w krok”, scripts/parytet-trybow/krokWKrok.ts). */
 export function kopiujPamiecFormacji(z: StanGry, kopia: StanGry): void {
-  const p = pamiec.get(z); if (p) pamiec.set(kopia, { klucz: p.klucz, m: new Map(p.m) });
+  const p = z.formacjeAI; if (p) kopia.formacjeAI = { klucz: p.klucz, m: { ...p.m } };
 }
 
 /** Formacja klubu AI na mecz z rywalem (liczona raz na kolejkę dla pary klub–rywal). */
@@ -42,15 +48,13 @@ export function formacjaAIPodRywala(s: StanGry, klubId: string, rywalId: string,
   const baza = bazaTrenera ?? formacjaBazowaAI(klubId); // punkt 43: ulubione ustawienie z tożsamości trenera (karuzelaTrenerska)
   const k = s.kluby[klubId], r = s.kluby[rywalId];
   if (!k || !r || klubId === s.mojKlub || !k.zawodnicy?.length || !r.zawodnicy?.length) return baza;
-  const klucz = `${s.sezon}|${s.kolejka}`;
-  let p = pamiec.get(s);
-  if (!p || p.klucz !== klucz) { p = { klucz, m: new Map() }; pamiec.set(s, p); }
+  const p = pamiec(s);
   const id = `${klubId}>${rywalId}`;
-  const zap = p.m.get(id);
+  const zap = p.m[id];
   if (zap) return zap;
   let wynik = baza;
   try { wynik = wybierz(s, klubId, rywalId, baza); } catch { /* awaryjnie: stała formacja */ }
-  p.m.set(id, wynik);
+  p.m[id] = wynik;
   return wynik;
 }
 

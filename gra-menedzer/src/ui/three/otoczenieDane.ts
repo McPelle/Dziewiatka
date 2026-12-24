@@ -2,7 +2,7 @@
 // Dane: src/data/otoczenieOsm.ts — base64 zwięzłego formatu binarnego (varint/zigzag, delty, kwantyzacja; opis w skrypcie
 // koduj.py). Dekodujemy LENIWIE tylko klub, którego stadion budujemy (pamięć: ostatnie 2 kluby).
 // Układ współrzędnych = układ gry: środek boiska w (0,0), x wzdłuż boiska, z poprzecznie (z>0 = strona trybuny głównej S).
-import { OTOCZENIE_OSM } from "../../data/otoczenieOsm";
+import { OTOCZENIE_OSM_DANE } from "../../engine/daneLeniwe"; // 12,3 MB poza paczką startową — wczytywane z danymi gry (wczytajDaneGry)
 import { NOWE_KLUBY } from "../../engine/daneLeniwe"; // punkt 35: dane nowych klubów poza paczką startową
 import { otoczenieZagraniczne } from "./otoczenieZagraniczne";
 
@@ -73,6 +73,8 @@ export function otoczenieKlubu(nazwa: string): OtoczenieOsm | null {
   if (_cache.has(nazwa)) return _cache.get(nazwa)!;
   // rezerwy („Hutnik II Kraków”, „Cracovia II”) bez własnych danych grają zwykle na obiekcie klubu macierzystego
   // rywale z pucharów / reprezentacje zagraniczne: otoczenieZagraniczne.ts (wczytane przed sceną; brak → nie zapamiętujemy)
+  let OTOCZENIE_OSM: Record<string, string> = {}; // przed wczytaniem w przeglądarce: brak (bez zapamiętania); w node — synchronicznie
+  try { OTOCZENIE_OSM = OTOCZENIE_OSM_DANE.dane().OTOCZENIE_OSM; } catch { /* jeszcze niewczytane (wczytajDaneGry) */ }
   const s = OTOCZENIE_OSM[nazwa] ?? OTOCZENIE_OSM[nazwa.replace(/\s+(II|III)(?=\s|$)/, "")] ?? (NOWE_KLUBY.wczytane() ? NOWE_KLUBY.dane().OTOCZENIE_NOWYCH[nazwa] : undefined) ?? otoczenieZagraniczne(nazwa);
   let d: OtoczenieOsm | null = null;
   if (s) { try { d = dekodujOtoczenie(s); } catch { d = null; } }

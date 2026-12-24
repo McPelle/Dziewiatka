@@ -8,15 +8,19 @@ import type { ProfilSceny } from "../mecz3d/dyscyplinaSceny";
 import { profilDyscypliny3d } from "./profilDyscypliny3d";
 import type { Obiekt } from "./obiekt3dBudowa";
 import { reklamyStrojuFP } from "../../engine/futsalPlaza/umowy";
+import { skladMeczowyFP } from "../../engine/futsalPlaza/skladyFP";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 
 /** Źródło sceny dla meczu `m` kolejki `kol` ligi `L` w obiekcie gospodarza: minuty silnika hali + profil dyscypliny z obiektem. */
 export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string]): { hala: HalaSceny; dyscyplina: ProfilSceny } {
-  const sklady: [string[], string[]] = [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // protokół hali: bramkarz pierwszy (stałe id z ligi)
+  // 2.1.20: kadry z prawdziwych osób świata (skladyFP — ta sama osoba co w 11 × 11: twarz, nazwisko, numer); niepełna kadra → skład zastępczy
+  const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
+  const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
+  const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
   const hala: HalaSceny = {
-    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, minuta: (min) => minutaFP(s, L, kol, m, min, sklady) },
+    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined) },
     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
-    projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }),
+    projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }), // naszywki rozgrywek i herb dokłada widok (Mecz3DFP — moduły obrazów tylko w przeglądarce)
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
   };
   return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc } };

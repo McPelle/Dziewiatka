@@ -13,7 +13,7 @@ import { komunikat, potwierdz } from "../okna";
 import { Obiekt3DFP } from "./Obiekt3DFP";
 import { Mecz3DFP } from "./Mecz3DFP";
 import { ostatniMeczFP } from "../../engine/futsalPlaza";
-import { HerbFP } from "./HerbFP";
+import { HerbFP, herbBelki } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
@@ -79,6 +79,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
           <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
           <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""} · Fair Play ${punktyFairPlay(u.zolte, u.czerwone)} pkt karnych`} />
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
+          {x.obiekt && x.obiekt.dysc === "futsal" ? <WierszDanych etyk="Licencja hali" wart={(x.obiekt as { poziom?: number }).poziom !== undefined && ((x.obiekt as { poziom?: number }).poziom ?? 9) <= 2 ? (x.obiekt.licencjaOK ? "boisko co najmniej 38 × 18 m — wymóg licencyjny Futsal Ekstraklasy i I ligi spełniony" : "boisko poniżej 38 × 18 m — hala nie spełnia wymogu licencyjnego") : "wymóg 38 × 18 m dotyczy Futsal Ekstraklasy i I ligi — tu boisko wg Przepisu 1 (25–42 × 16–25 m)"} /> : null}
           {x.obiekt ? <WierszDanych etyk="Bezpieczeństwo" wart={x.obiekt.impreza.masowa ? "masowa impreza sportowa — wymogi ustawy (służby, zezwolenie)" : "poniżej progu imprezy masowej"} /> : null}
           {x.frekwencja?.mecze ? <WierszDanych etyk="Frekwencja u siebie" wart={`śr. ${x.frekwencja.srednia} · rekord ${x.frekwencja.rekord} · ${x.frekwencja.mecze} meczów · transmisje ${x.frekwencja.transmisje}`} /> : null}
           {u.uprawnionyOd ? <WierszDanych etyk="Uprawnienie w Extranecie" wart={`od ${u.uprawnionyOd} (okno rejestracyjne)`} kolor="#ffd166" /> : null}
@@ -106,6 +107,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
         </Sekcja>
       ) : null}
       {x.obiekt ? <Obiekt3D obiekt={x.obiekt} styl={styl} /> : null}
+      {x.zarzad ? <Text style={[st.maly, { marginVertical: 4 }]}>🏛 Cel zarządu sekcji: {x.zarzad.cel.toLowerCase()} (miejsce {x.zarzad.prog}. lub wyżej){x.zarzad.miejsce ? ` · teraz ${x.zarzad.miejsce}. miejsce` : ""} · {x.zarzad.stan}</Text> : null}
+      {x.komplety ? <Text style={[st.maly, { marginVertical: 4 }]}>🎽 Komplety: {x.komplety.pole} z pola + {x.komplety.bramkarz} bramkarskie na mecz · przy podobnych barwach zmienia {x.komplety.zmienia === "gospodarz" ? "gospodarz" : "drużyna gości"}{x.komplety.zgloszenie ? ` · ${x.komplety.zgloszenie}` : ""}{x.komplety.sprzet ? ` · ${x.komplety.sprzet.producent}: ${x.komplety.sprzet.komplety} kompletów w sezonie (sprzęt ${zl(x.komplety.sprzet.wartosc)})` : ""}</Text> : null}
       {x.umowy ? <Text style={[st.maly, { marginVertical: 4 }]}>👕 Stroje: {x.umowy.producent ?? "—"}{x.umowy.sponsorzy.length ? ` · sponsorzy: ${x.umowy.sponsorzy.slice(0, 3).map((q) => q.nazwa).join(", ")}` : ""}{x.umowy.buty ? ` · Twoje buty: ${x.umowy.buty}` : ""}</Text> : null}
       {x.relacja ? <Mecz3DFP s={s} mecz={ostatniMeczFP(s, zid, d)} /> : null /* 2.1.20: mecz w nowej scenie 3D w prawdziwej hali / na arenie */}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} prof={x.liga ? profilOprawyFP({ dysc: d, poziom: x.liga.poziom ?? 1, nazwa: x.liga.nazwa, faza: "liga" }) : undefined} /> : null}
@@ -173,7 +176,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
         {oferty.length ? oferty.map((o) => (
           <View key={o.id} style={{ marginTop: 6 }}>
             <Text style={st.tekst}>{o.druzyna} ({o.miasto}) · {o.ligaNazwa}{o.wlasnaSekcja ? " · sekcja Twojego klubu" : ""}</Text>
-            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz</Text>
+            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz{o.przejscie ? ` · przejście z drużyny ${o.przejscie} (tylko w otwartym oknie)` : ""}</Text>
+            {o.agent ? <Text style={st.maly}>🕴 Negocjował agent {o.agent}{o.prowizja ? ` · wynagrodzenie agenta ${zl(o.prowizja)} za sezon` : " · bez wynagrodzenia agenta"}</Text> : null}
             {gracz ? <View style={{ flexDirection: "row", gap: 8 }}><Przycisk t="Przyjmij" na={() => akcja(przyjmijOferteFP(s, zid, o.id))} /><Przycisk t="Odrzuć" na={() => akcja(odrzucOferteFP(s, zid, o.id))} /></View> : null}
           </View>
         )) : <PustyStan maly ikona={d === "futsal" ? "🏟" : "🏖"} tytul="Brak propozycji" podpowiedz={d === "futsal" ? "Drużyny halowe szukają zawodników w sierpniu i wrześniu, letnie turnieje — w czerwcu." : "Drużyny plażowe szukają zawodników od kwietnia do lipca."} />}
@@ -228,12 +232,6 @@ function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot
         <HerbFP nazwa={w.nazwa} rozmiar={16} /><Text style={{ color: "#fff", flex: 1, marginLeft: 4 }} numberOfLines={1}>{w.nazwa}</Text><Text style={{ color: w.strefa ? "#3fd47f" : "#fff", fontWeight: "800" }}>{w.pkt}</Text></View>)}
     </Sekcja>
   );
-}
-/** Herb na belce TV (BelkaHalowaTV, parametr sesji 7): belka podaje skrót z tablicy, herb szukamy po pełnej nazwie z tabeli ligi
- *  (prawdziwy herb klubu futsalowego albo zastępczy w barwach — decyzja gracza 23.12). Drużyna A jest rysowana pierwsza. */
-function herbBelki(t: { a: string; b: string; nazwaA?: string; nazwaB?: string }) {
-  let i = 0;
-  return (skr: string, r: number) => { const nz = t.a === t.b ? (i++ === 0 ? t.nazwaA : t.nazwaB) : skr === t.a ? t.nazwaA : t.nazwaB; return <HerbFP nazwa={nz ?? skr} rozmiar={r} />; };
 }
 function Relacja({ wpisy, styl, tablica, prof }: { wpisy: { min: string; tekst: string; gol?: boolean }[]; styl?: object; tablica?: (n: number, w: { min: string; tekst: string; gol?: boolean }[]) => TablicaUI; prof?: { faule?: boolean; timeout?: boolean } }) {
   const [n, setN] = useState(0); const [gra, setGra] = useState(false);

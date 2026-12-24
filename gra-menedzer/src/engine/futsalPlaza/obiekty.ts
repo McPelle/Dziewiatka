@@ -10,6 +10,8 @@
 import type { StanGry } from "../types";
 import { losFP } from "./stan";
 import type { Dyscyplina } from "./typy";
+import { HALE_FUTSAL_EKSTRAKLASY_2026 } from "../../data/haleFutsalu";
+const HALA_FE = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h]));
 
 export const PRZEPIS_1 = {
   futsal: { miedzynarodowe: { dl: [38, 42], szer: [20, 25] }, krajowe: { dl: [25, 42], szer: [16, 25] }, bramka: [3, 2], linie: 0.08, licencja: { dl: 38, szer: 18 }, koloSrodkowe: 3, poleKarneR: 6, punktyKarne: [6, 10],
@@ -24,7 +26,7 @@ export const PRZEPIS_1 = {
 };
 const POJEMNOSC: Record<number, [number, number]> = { 1: [500, 3000], 2: [200, 1000], 3: [100, 500], 4: [50, 300], 5: [30, 200] };
 const WYNAJEM: Record<number, [number, number]> = { 1: [2500, 6000], 2: [1200, 3000], 3: [500, 1500], 4: [300, 900], 5: [150, 500] };
-export interface ObiektFP { nazwa: string; dysc: Dyscyplina; dl: number; szer: number; pojemnosc: number; sektorGosci: number; koszt: number; kosztOpis: string; sezonowy?: { od: string; do: string }; piasekCm?: number; licencjaOK?: boolean; /** ziarno wyglądu 3D (drużyna + miasto + dyscyplina) i poziom rozgrywek — generator obiektów 3D */ ziarno?: string; poziom?: number }
+export interface ObiektFP { /** 2.1.20: adres prawdziwej hali (data/haleFutsalu) */ adres?: string; nazwa: string; dysc: Dyscyplina; dl: number; szer: number; pojemnosc: number; sektorGosci: number; koszt: number; kosztOpis: string; sezonowy?: { od: string; do: string }; piasekCm?: number; licencjaOK?: boolean; /** ziarno wyglądu 3D (drużyna + miasto + dyscyplina) i poziom rozgrywek — generator obiektów 3D */ ziarno?: string; poziom?: number }
 
 export function obiektDruzyny(s: StanGry, druzyna: string, miasto: string, dysc: Dyscyplina, poziom: number): ObiektFP {
   const r = losFP(s, "obiektyFP", dysc, druzyna); const p = Math.max(1, Math.min(5, poziom));
@@ -33,7 +35,10 @@ export function obiektDruzyny(s: StanGry, druzyna: string, miasto: string, dysc:
     const P = PRZEPIS_1.futsal; const wysoko = p <= 2;
     const dl = wysoko ? r.int(P.licencja.dl, P.krajowe.dl[1]) : r.int(P.krajowe.dl[0] + 7, P.krajowe.dl[1]); const szer = wysoko ? r.int(Math.max(P.licencja.szer, 20), P.krajowe.szer[1]) : r.int(P.krajowe.szer[0], 22);
     const [wMin, wMax] = WYNAJEM[p];
-    return { nazwa: `Hala sportowa w ${miasto}`, ziarno: `${druzyna}|${miasto}|${dysc}`, poziom: p, dysc, dl, szer, pojemnosc, sektorGosci: Math.max(15, Math.ceil(pojemnosc * 0.05)), koszt: Math.round((wMin + r.f() * (wMax - wMin)) / 50) * 50, kosztOpis: "wynajem hali za mecz",
+    // 2.1.20: prawdziwa hala klubu Futsal Ekstraklasy 2026/27 (data/haleFutsalu — sesja 7, źródła przy wpisach): nazwa i pojemność, gdy źródło
+    // ją podaje; wymiary, wynajem — model (losowania jak dotąd)
+    const real = HALA_FE.get(druzyna); const poj = real?.pojemnosc ?? pojemnosc;
+    return { nazwa: real?.hala ?? `Hala sportowa w ${miasto}`, ziarno: `${druzyna}|${miasto}|${dysc}`, poziom: p, dysc, dl, szer, pojemnosc: poj, sektorGosci: Math.max(15, Math.ceil(poj * 0.05)), koszt: Math.round((wMin + r.f() * (wMax - wMin)) / 50) * 50, kosztOpis: "wynajem hali za mecz", ...(real?.adres ? { adres: real.adres } : {}),
       licencjaOK: dl >= P.licencja.dl && szer >= P.licencja.szer };
   }
   const P = PRZEPIS_1.plaza; const [wMin, wMax] = WYNAJEM[Math.min(5, p + 1)];

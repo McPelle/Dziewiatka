@@ -531,7 +531,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, ...web({ backgroundImage: "radial-gradient(130% 105% at 50% 48%, rgba(4,9,18,0) 58%, rgba(4,9,18,0.6) 100%)", boxShadow: "inset 0 0 24px rgba(0,0,0,0.55)" }) }} />
         {/* kompas i skala */}
         <View pointerEvents="none" style={{ position: "absolute", left: 10, top: 10, width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(8,15,28,0.8)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" }}>
-          <Text style={{ color: akcent, fontSize: 9, fontWeight: "900", marginBottom: -2 }}>▲</Text>
+          <Text style={{ color: akcent, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", marginBottom: -2 }}>▲</Text>
           <Text style={{ color: K.tekst, fontSize: 10, fontWeight: "900", fontFamily: CZCIONKA }}>N</Text>
         </View>
         {!wybrany && <View pointerEvents="none" style={{ position: "absolute", left: 10, bottom: 10, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(8,15,28,0.72)" }}>
@@ -580,7 +580,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8, padding: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: K.linia }}>
         <Legenda znak={<View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: barwa1, borderWidth: 2, borderColor: barwa2 }} />} t="Twój klub" />
         <Legenda znak={<View style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: akcent }} />} t="rywal z Twojej ligi" />
-        <Legenda znak={<View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: "#9fb3c8", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#fff", fontSize: 8, fontWeight: "900" }}>5</Text></View>} t="grupa klubów" />
+        <Legenda znak={<View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: "#9fb3c8", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#fff", fontSize: 8 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>5</Text></View>} t="grupa klubów" />
         <Legenda znak={<Kreska kolor="#ff4d4d" dash />} t="derby" />
         <Legenda znak={<Kreska kolor="#d8e6ff" kropki />} t="rezerwy ↔ klub" />
         <Legenda znak={<Kreska kolor="#f2a33a" gruba />} t="autostrada" />

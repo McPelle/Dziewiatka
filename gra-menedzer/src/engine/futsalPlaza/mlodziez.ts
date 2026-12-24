@@ -18,7 +18,11 @@ import { tekstFP } from "./rozmowy";
 import { MIASTA, MAKROREGIONY } from "./puchar";
 import { GRUPY_II_LIGI, normWoj } from "./piramida";
 import type { OsobaFP } from "./typy";
-import { druzynaAkademii } from "./akademia";
+import { druzynaAkademii, nazwaSekcjiJuniorow } from "./akademia";
+import { sekcjaFutsalu } from "./zgoda";
+import { wojKlubu } from "../regiony";
+import { ocenaDyscypliny } from "./dzien";
+import { silaJun } from "../ligaJuniorow";
 
 export type KatMMP = "U-19" | "U-17" | "U-15" | "U-13";
 export const KATEGORIE_MMP: KatMMP[] = ["U-19", "U-17", "U-15", "U-13"];
@@ -128,11 +132,31 @@ function postepCLJ(s: StanGry, L: LigaCLJ, dzis: string) {
   if (L.grupy.every((G) => G.wyniki.every(Boolean))) L.koniec = true;
 }
 
+/** 2.1.20 (poziom podstawowy, akademia klubu 11 × 11): drużyny juniorów klubów z sekcją futsalu w kategorii `kat` (sezon R), wg województwa —
+ *  nazwa „<klub> Futsal <kat>” (akademia.nazwaSekcjiJuniorow), siła z ocen halowych najlepszych juniorów kategorii (kadra turniejowa 14). */
+function druzynyAkademii(s: StanGry, kat: KatMMP, R: number): Map<string, DruzynaM[]> {
+  const out = new Map<string, DruzynaM[]>();
+  for (const k of Object.values(s.kluby)) {
+    if (!sekcjaFutsalu(s, k.id)) continue; const w = normWoj(wojKlubu(k) ?? (k as { woj?: string }).woj); if (!WOJ.includes(w)) continue;
+    const kadra = [...new Set([...(k.juniorzy ?? []), ...k.zawodnicy])].map((id) => s.zawodnicy[id]).filter((z) => z && kategoriaOsoby(s, z, R) === kat)
+      .map((z) => ocenaDyscypliny(z, "futsal")).sort((a, b) => b - a).slice(0, MMP_ZASADY.kadra);
+    // prawdziwi juniorzy (klub gracza, akademia w stanie) — ocena halowa; kluby AI bez zapisanej akademii — siła drużyny juniorów z ligi
+    // juniorów 11 × 11 (ligaJuniorow.silaJun, U-19 / U-17 — ta sama co w symulacji ligi juniorów); U-15 i U-13 tylko z prawdziwych juniorów
+    const zLigi = kadra.length < 8 && (kat === "U-19" || kat === "U-17") ? silaJun(s, k.id, kat === "U-19" ? "U19" : "U17") : undefined;
+    if (kadra.length < 8 && zLigi === undefined) continue; // pełny skład na turniej — inaczej klub nie zgłasza drużyny w tej kategorii (MODEL)
+    const sila = Math.round(Math.max(25, Math.min(85, zLigi ?? kadra.reduce((a, b) => a + b, 0) / kadra.length)));
+    const L = out.get(w) ?? []; L.push({ nazwa: nazwaSekcjiJuniorow(k.nazwa, kat), miasto: k.miasto ?? "", woj: w, sila }); out.set(w, L);
+  }
+  return out;
+}
+
 /** MMP (H11): drużyny eliminacji z 16 ZPN (po 4 — turnieje I fazy), gospodarz finału i obrońca tytułu (poza eliminacjami). */
 export function edycjaMMP(s: StanGry, kat: KatMMP, R: number): EdycjaMMP {
   const M = stanMlodziezy(s); const key = `mmp|${kat}|${R}`; if (M.mmp[key]) return M.mmp[key];
   const r = losFP(s, "mmpFP", key, "druzyny"); const uzyte = new Set<string>(); const druzyny: DruzynaM[] = [];
-  for (const w of WOJ) for (let i = 0; i < 4; i++) druzyny.push(nowaDruzyna(r, w, uzyte));
+  // 2.1.20: najpierw drużyny akademii klubów z sekcją futsalu w ZPN; losowanie drużyny z modelu zużywane jak dotąd (te same dalsze losy)
+  const akad = druzynyAkademii(s, kat, R);
+  for (const w of WOJ) for (let i = 0; i < 4; i++) { const d = nowaDruzyna(r, w, uzyte); const a = akad.get(w)?.[i]; if (a && !uzyte.has(a.nazwa)) { uzyte.add(a.nazwa); druzyny.push(a); } else druzyny.push(d); }
   const gospodarz = druzyny.push(nowaDruzyna(r, r.wybierz(WOJ), uzyte)) - 1;
   const prev = M.mmp[`mmp|${kat}|${R - 1}`]; const pw = prev?.final.klasyfikacja?.[0];
   const obronca = druzyny.push(pw !== undefined && !uzyte.has(prev!.druzyny[pw].nazwa) ? { ...prev!.druzyny[pw] } : nowaDruzyna(r, r.wybierz(WOJ), uzyte, 70)) - 1;
@@ -205,7 +229,7 @@ function wstawOsoby(s: StanGry, E: EdycjaMMP, osoby: { z: Zawodnik; o: OsobaFP }
     const ist = E.druzyny.findIndex((d) => d.nazwa === nazwa); if (ist >= 0) { E.osoby[z.id] = ist; continue; }
     const k = z.klubId ? s.kluby[z.klubId] : undefined; const woj = WOJ.includes(normWoj(k?.woj)) ? normWoj(k?.woj) : "mazowieckie";
     const w = WOJ.indexOf(woj); const wolne = [0, 1, 2, 3].map((i) => w * 4 + i).filter((i) => !Object.values(E.osoby).includes(i));
-    if (!wolne.length) continue; const i = wolne[wolne.length - 1];
+    if (!wolne.length) continue; const zModelu = wolne.filter((i) => !E.druzyny[i].nazwa.endsWith(` Futsal ${E.kat}`)); const i = (zModelu.length ? zModelu : wolne)[(zModelu.length ? zModelu : wolne).length - 1]; // 2.1.20: nie wypieraj drużyny akademii innego klubu
     E.druzyny[i] = { nazwa, miasto: E.druzyny[i].miasto, woj, sila: E.druzyny[i].sila }; E.osoby[z.id] = i;
   }
 }

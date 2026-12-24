@@ -6,6 +6,7 @@ import { faktyKlubu, mediaKlubu, type MediaKlubu } from "../../generatorSwiata/f
 import type { Los } from "../../generatorSwiata/los";
 import { Los as LosK } from "../../generatorSwiata/los";
 import { nowaOsoba, potocznie as potSw } from "../../generatorSwiata/osoby";
+import { indeksImion } from "../../osobyGenerowane/indeks";
 import type { Zawodnik } from "../../types";
 import { kwota, skalaKwot, zl } from "../kontekst";
 import type { OsobaKlubu, RolaZycia } from "../typy";
@@ -54,9 +55,21 @@ export function gosc(x: XZ, rolaG: string, nr: string | number = 0, o: { plec?: 
   const los = new LosK("gosc", id);
   const [a, b] = o.wiek ?? [32, 66];
   const plec = o.plec ?? (los.szansa(rolaG === "soltys" || rolaG === "radny" ? 0.35 : 0.25) ? "K" : "M");
-  const os = nowaOsoba(los, id, { rokUr: x.s.sezon - los.int(a, b), plec, woj: x.c.woj, miasto: x.c.miasto });
-  const g: Gosc = { id, imie: os.imie, nazwisko: os.nazwisko, plec: os.plec, pelne: `${os.imie} ${os.nazwisko}`, potocznie: potSw(os), dna: os.dna };
+  const rokUr = x.s.sezon - los.int(a, b);
+  let os = nowaOsoba(los, id, { rokUr, plec, woj: x.c.woj, miasto: x.c.miasto });
   const st = x.st; st.goscie ??= [];
+  // sesja 7 (24.12, unikalność przy narodzinach): gość już zapisany (st.goscie) — to samo imię co w zapisie (także gdy strażnik je
+  // poprawił); nowy gość omija imiona zajęte w indeksie świata, zanim trafi do wiadomości (wcześniej przejście unikalności na koniec
+  // dnia przemianowywało go po tym, jak gracz już przeczytał jego imię)
+  // st.osoby (migawka pod strażnikiem) ma pierwszeństwo: tam przejście unikalności zapisuje imię, gdy gość ustąpił osobie stałej
+  // urodzonej tego samego dnia — st.goscie dostaje to samo imię (jedna osoba w obu listach)
+  const wGosciach = st.goscie.find((q) => q.id === id), wOsobach = st.osoby?.find((q) => q.id === id);
+  const byl = wOsobach ?? wGosciach;
+  if (wGosciach && wOsobach && (wGosciach.imie !== wOsobach.imie || wGosciach.nazwisko !== wOsobach.nazwisko || wGosciach.dna !== wOsobach.dna)) { wGosciach.imie = wOsobach.imie; wGosciach.nazwisko = wOsobach.nazwisko; wGosciach.dna = wOsobach.dna; }
+  if (byl) os = { ...os, imie: byl.imie, nazwisko: byl.nazwisko, dna: byl.dna };
+  else { const ind = indeksImion(x.s), ja = `d:${os.dna >>> 0}`, dna = os.dna;
+    for (let p = 0; p < 16; p++) { const kto = ind.get(`${os.imie} ${os.nazwisko}`); if (kto === undefined || kto === ja) break; os = { ...nowaOsoba(new LosK("gosc-wolne", id, p), `${id}#w${p}`, { rokUr, plec, woj: x.c.woj, miasto: x.c.miasto }), dna }; } }
+  const g: Gosc = { id, imie: os.imie, nazwisko: os.nazwisko, plec: os.plec, pelne: `${os.imie} ${os.nazwisko}`, potocznie: potSw(os), dna: os.dna };
   if (!st.goscie.some((q) => q.id === id)) { st.goscie.unshift({ id, imie: g.imie, nazwisko: g.nazwisko, rola: rolaG, dna: g.dna }); if (st.goscie.length > 60) st.goscie.length = 60; }
   return g;
 }

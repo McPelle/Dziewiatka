@@ -56,7 +56,7 @@ export function odprawaAsystenta(s: StanGry, p: PlanAsystenta, o: { tryb: TrybAs
   sekcje.push({ naglowek: "Odprawa", zdania: otw });
   // ——— ustawienie ———
   const top = p.rankingFormacji[0];
-  const ust: string[] = [`Formacja ${p.formacja}${top?.powod ? ` — ${top.powod}` : ""}.`, `Nastawienie ${NAST[p.nastawienie]}, pressing ${PRESS[p.instrukcje.pressing]}, rozegranie: ${ROZ[p.instrukcje.rozegranie]}.`];
+  const ust: string[] = [`Formacja ${p.formacja}${top?.powod ? ` — ${top.powod.replace(/\.$/, "")}` : ""}.`, `Nastawienie ${NAST[p.nastawienie]}, pressing ${PRESS[p.instrukcje.pressing]}, rozegranie: ${ROZ[p.instrukcje.rozegranie]}.`];
   const drugi = p.rankingFormacji[1];
   if (drugi && top && top.wynik - drugi.wynik < 0.6) ust.push(wez(h, [`Rozważałem ${drugi.nazwa}, ale ${p.formacja} daje odrobinę więcej.`, `Druga opcja to ${drugi.nazwa} — trzymam ją na drugą połowę, gdyby coś nie szło.`, `${drugi.nazwa} było blisko; zostajemy przy ${p.formacja}.`], 1));
   sekcje.push({ naglowek: "Dlaczego tak", zdania: ust });

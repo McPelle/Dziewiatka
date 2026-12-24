@@ -50,6 +50,7 @@ import { kartkiLive, kolejkaSerii, kontrTaktykaLive, krotkiRoznyLive, mnoznikiLi
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
+import { zapiszMinutePowtorki } from "./powtorkaMeczu"; // 2.1.22 (sesja 2, P50): hak powtórki
 import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, urazMeczowy } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
@@ -80,6 +81,29 @@ export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boo
 /** Kto prowadzi drużynę w meczu na żywo: gracz-menedżer (zmiany, taktyka, mowa) czy trener AI. W karierze zawodnika klub
  *  gracza prowadzi trener AI — ten sam silnik meczu, te same decyzje AI co u każdego rywala (PARYTET_TRYBOW.md: jedyna różnica
  *  trybów to KTO decyduje). */
+/** 2.1.20: frazy komentarza użyte w meczu — w samym meczu (m.frazy, opcjonalne w zapisie), więc zapis w trakcie i kopia stanu odtwarzają
+ *  ten sam komentarz 1:1. Zbiór jest widokiem tablicy: add() dopisuje też do m.frazy. */
+const PAMIEC_FRAZ = new WeakMap<object, { arr: string[]; set: Set<string> }>();
+const pamiecFraz = (m: object): Set<string> => {
+  const mm = m as { frazy?: string[] }; const arr = (mm.frazy ??= []); let p = PAMIEC_FRAZ.get(m);
+  if (!p || p.arr !== arr) { const set = new Set(arr); const add = set.add.bind(set); set.add = (x: string) => { if (!set.has(x)) arr.push(x); return add(x); }; p = { arr, set }; PAMIEC_FRAZ.set(m, p); }
+  return p.set;
+};
+/** 2.1.20 (audyt komentarza): nowa linia opisowa (akcja, kibice, informacja, taktyka), która powtarza frazę już powiedzianą w meczu
+ *  (te same słowa, inne liczby), nie trafia do relacji. Gole, karne, kartki, VAR, urazy, przerwy i doliczony czas — zawsze. */
+const OPISOWE = new Set(["akcja", "kibice", "info", "taktyka"]);
+/** 2.1.20 (bramka LanguageTool, audyt komentarza): „Jr..” → „Jr.”, wielka litera po „!”/„?” w środku linii (nowe zdanie). Tylko tekst — bez losowań. */
+const interpunkcja = (t: string) => t.replace(/(?<!\.)\.\.(?!\.)/g, ".").replace(/([!?]) (\p{Ll})/gu, (_, z: string, l: string) => `${z} ${l.toUpperCase()}`);
+function bezPowtorzen(m: MeczLive, ile: number) {
+  if (ile <= 0) return; const P = pamiecFraz(m), k = (x: string) => "L|" + x.replace(/\d+/g, "#");
+  const nowe = m.komentarz.slice(0, ile), reszta = m.komentarz.slice(ile), zostaja: typeof nowe = [];
+  for (let i = nowe.length - 1; i >= 0; i--) { const c = nowe[i]; if (typeof c.tekst === "string") c.tekst = interpunkcja(c.tekst); const t = String(c.tekst ?? ""); // od najstarszej w tej minucie
+    if (OPISOWE.has(c.typ) && !/dolicz/i.test(t)) { if (P.has(k(t))) continue; P.add(k(t)); } zostaja.unshift(c); }
+  if (zostaja.length !== nowe.length) m.komentarz = [...zostaja, ...reszta];
+}
+/** wybierz() z pominięciem fraz użytych w meczu — jedno losowanie strumienia meczu, jak wybierz() (losowania bez zmian). */
+function wybierzFraze(m: object, t: readonly string[]): string { const i = Math.floor(rnd() * t.length), P = pamiecFraz(m), k = (x: string) => x.replace(/\d+/g, "#");
+  for (let j = 0; j < t.length; j++) { const x = t[(i + j) % t.length]; if (!P.has(k(x))) { P.add(k(x)); return x; } } return t[i]; }
 export function decydujeGracz(s: StanGry, klubId: string): boolean {
   return klubId === s.mojKlub && !s.karieraZawodnika;
 }
@@ -142,6 +166,7 @@ export interface MeczLive {
   modelWyniku?: import("./modelWyniku").KontekstMeczu; derby?: boolean;
   /** statystyki zawodników zbierane z toru piłki (engine/statystykiMeczu; opcjonalne w zapisie) */ stP?: import("./statystykiMeczu/typy").StanStatyZawodnikow;
   oceny: Record<string, number>; /** ślad zmian ocen: kto, minuta, o ile (faktyczna zmiana po obcięciu do 1–10, 4 miejsca po przecinku), powód (zapis opcjonalny) */ ocenyLog?: { id: string; min: number; d: number; powod: string }[]; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
+  /** 2.1.20: frazy komentarza użyte w meczu (bez powtórzeń; opcjonalne w zapisie) */ frazy?: string[];
   okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; /** łatka 2.0.1: słowa trenera w przerwie (generator rozmów) */ mowaTekst?: string; motMoj: number; var: boolean; /** VAR przeliczony dla pucharu */ varPuchar?: boolean; poziom: number;
   dotkniecia: Record<string, number>; // ile razy był przy piłce (heatmapa / aktywność)
   cieplo?: { dom: number[]; gosc: number[] }; // heatmapa: siatka 12×8 (gdzie toczyła się gra każdej drużyny)
@@ -454,7 +479,9 @@ function pGolSerii(wyk: Zawodnik | undefined, gk: Zawodnik | undefined, nr: numb
 /** Jedna minuta meczu. Zwraca true, gdy padł gol. W `m.wazne` zostaje ważne zdarzenie (gol, czerwona, uraz, VAR…) do auto-pauzy. */
 /** Minuta meczu; z ziarnem meczu (P43), gdy mecz je ma (stare zapisy — Math.random jak dotąd). */
 export function krokMinuty(s: StanGry, m: MeczLive): boolean {
+  const n0 = m.komentarz.length;
   const r = m.los ? zLosem(m.los, () => krokMinutyWew(s, m)) : krokMinutyWew(s, m);
+  bezPowtorzen(m, m.komentarz.length - n0);
   try { zbierzMinute(m, s); } catch { /* statystyki zawodników (engine/statystykiMeczu) nie zatrzymują meczu */ }
   return r;
 }
@@ -479,6 +506,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   const minZap = m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 2 ? m.min : m.polowa === 3 ? Math.min(105, m.min) : Math.min(120, m.min);
   const minTxt = tekstMinuty(m);
   const G = losAkcji(s, m); // generator akcji (opisy, warianty, charakter trenerów) — własny strumień losowania
+  G.pamiec = pamiecFraz(m); // 2.1.20: bez powtórzeń tej samej frazy w meczu (wybór wariantu pomija użyte — losowania bez zmian)
   if ((m.min === 46 && m.polowa === 1) || (m.min === 91 && m.polowa === 2)) { // P11 (Przepis 7.3): ogłoszenie — sędzia techniczny wg obsady (generatorSedziow/zasady), inaczej główny
     let tech = !!zasadyZmianUefa(s); try { tech ||= !!sedziaNaZywo(s, m).obsada.techniczny; } catch { tech ||= ["ekstraklasa", "1liga", "2liga"].includes(szczebelPoziomu(s, m.poziom)); }
     const pol = m.polowa as 1 | 2, t = tekstDoliczonego(m.dolicz[pol - 1], pol, tech);
@@ -730,7 +758,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
       else if (slupek) { m.staty.slupki[i]++; { const go = szansa(0.3); sek.push({ x: X(100), y: go ? los(46, 54) : szansa(0.5) ? SLUPKI_Y[0] - 0.2 : SLUPKI_Y[1] + 0.2, h: 0.5, hk: go ? 2.44 : los(0.3, 2.2), zdarzenie: "slupek" }); } }
       else { const nad = szansa(0.4); sek.push({ x: X(100), y: nad ? los(42, 58) : szansa(0.5) ? los(30, 43.5) : los(56.5, 70), h: los(0, 1.5), hk: nad ? los(2.7, 4.5) : los(0.2, 2), zdarzenie: "strzal" }); }
       m.staty.strzaly.push({ x: X(sx), y: sy, strona, gol: false, xg: xgB, kto: st.id, celny });
-      if (xgB >= 0.3 || slupek || szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: slupek ? `🥅 SŁUPEK! ${nz(s, st.id)} obija obramowanie bramki!` : celny
+      if (xgB >= 0.3 || slupek || szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "akcja", strona, tekst: slupek ? G.wez([`🥅 SŁUPEK! ${nz(s, st.id)} obija obramowanie bramki!`, `🥅 Słupek! ${nz(s, st.id)} był o centymetry od gola!`, `🥅 Piłka po strzale ${nz(s, st.id)} odbija się od słupka i wraca w pole!`, `🥅 Obramowanie ratuje bramkarza — ${nz(s, st.id)} trafia w słupek!`, `🥅 Aluminium! ${nz(s, st.id)} uderza, piłka dzwoni o słupek!`]) : celny
         ? wybierz([`${nz(s, st.id)} — ${nazwaSyt}… ${gk ? nz(s, gk.id) : "bramkarz"} broni!`, `Groźnie! ${nz(s, st.id)} — ${nazwaSyt}, piłkę paruje ${gk ? nz(s, gk.id) : "bramkarz"}.`, `${gk ? nz(s, gk.id) : "Bramkarz"} na posterunku po strzale ${nzD(s, st.id)}.`])
         : wybierz([`${nz(s, st.id)} — ${nazwaSyt}, ale niecelnie.`, `Uderzenie ${nzD(s, st.id)} nad poprzeczką.`, `${nz(s, st.id)} strzela obok bramki — było blisko!`]) });
       if (xgB >= 0.3 && !celny) ocena(m, st.id, -0.2, "zmarnowana sytuacja");
@@ -805,7 +833,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
       if (sp.typ === "var") { const odw = /monitorze/.test(sp.tekst); zapiszVar(m, decyzjaVar({ kategoria: "karny", powod: odw ? "karnyOdwolany" : "faulWPolu", zmiana: odw, skutek: odw ? "karny odwołany" : undefined }), minZap, atak.klubId, atk?.id ?? ""); } // P19: sytuacja sporna — sprawdzenie / OFR
       if (!prowadziGracz(s, atak.klubId) && G.szansa(0.4)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, charakterTrenera(s, atak.klubId), "decyzja", G) });
     }
-    if (szansa(0.04)) m.komentarz.unshift({ min: minTxt, typ: "kibice", tekst: wybierz([
+    if (szansa(0.04)) m.komentarz.unshift({ min: minTxt, typ: "kibice", tekst: wybierzFraze(m, [
       `📣 Kibice ${dopKlubu(s.kluby[m.dom.klubId].nazwa)} niosą drużynę dopingiem.`, "🎵 Z trybun słychać przyśpiewki.", `Spokojniejszy fragment — ${s.kluby[atak.klubId].nazwa} rozgrywa piłkę w środku pola.`,
       "Gwizdy trybun po decyzji sędziego.", m.poziom >= 7 ? "Piłka wylądowała za płotem — chwila przerwy, zanim ktoś ją odrzuci." : "Kamera pokazuje ławkę rezerwowych — trener daje wskazówki."]) });
   }
@@ -1010,6 +1038,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   // trybuny: reakcje na gole, przerwa, końcówka, protest, doping (dane/szablony), po ostatnim gwizdku — engine/generatorKibicow
   if (m.oczy) sledzOczu(s, m, minTxt); // 2.0.3: nota na żywo i kluczowe momenty śledzonego zawodnika
   if (m.tlo) return gol; // mecz tła: bez relacji pogody, ławki i trybun
+  try { zapiszMinutePowtorki(m, m.sekwencja); } catch { /* 2.1.22 (sesja 2, P50): tor piłki do powtórki — nie zatrzymuje meczu */ }
   for (const k of realizmMinuty(s, m, m.koniec ? "FT" : tekstMinuty(m))) m.komentarz.unshift(k); // pogoda, sędziowie, ławka (engine/realizmMeczu)
   for (const w of kibiceNaMinute(s, m)) m.komentarz.unshift({ min: m.koniec ? "FT" : tekstMinuty(m), typ: "kibice", tekst: w.tekst });
   return gol;
