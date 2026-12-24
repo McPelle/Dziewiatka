@@ -66,9 +66,10 @@ export const katalogRoboczy = (pod) => {
 };
 
 /** Wejście w „Szybki mecz” (gospodarz – gość z Ekstraklasy) aż do sceny 3D z uchwytem __studio. */
-export async function szybkiMecz(p, { dom = "Lech Poznań", gosc = "Legia Warszawa", log = console.log } = {}) {
+export async function szybkiMecz(p, { dom = "Lech Poznań", gosc = "Legia Warszawa", liga = "", log = console.log } = {}) {
   const klik = async (t, limit = 8000) => { try { await p.getByText(t).first().click({ timeout: limit }); await p.waitForTimeout(1500); return true; } catch { return false; } };
   await p.getByText("Szybki mecz").first().waitFor({ timeout: 180000 }); await klik("Szybki mecz");
+  if (liga) { await p.getByText(liga).first().waitFor({ timeout: 180000 }).catch(() => {}); await klik(liga); } // drużyny spoza Ekstraklasy: najpierw liga
   await p.getByText(dom).first().waitFor({ timeout: 180000 }); await klik(dom); await klik(gosc); (await klik("Graj mecz", 3000)) || (await klik("▶ Graj mecz")); await p.waitForTimeout(6000); // przycisk menu: tytuł „Graj mecz”, strzałka osobno
   // obciążona maszyna (kilka buildów i przeglądarek naraz): przycisk bywa gotowy dopiero po kilkudziesięciu sekundach
   await p.getByText("Zasymuluj przedmecz").first().waitFor({ timeout: 120000 }).catch(() => {});
