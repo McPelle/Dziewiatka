@@ -782,6 +782,7 @@ export interface StanGry {
   rekordy?: Rekordy; // rekordy klubu (najlepsze miejsce, punkty, król strzelców, największa wygrana)
   testRynek?: string[]; // pula kandydatów na testy (niższe ligi) — do przeglądania w oknie transferowym
   sztabWolni?: Pracownik[]; // rynek wolnych specjalistów sztabu (bez klubu) — zatrudniasz stąd, odchodzący tu wracają
+  sztabPozaPiramida?: Pracownik[]; // P1 (sesja 5): specjaliści sztabu poza piramidą (za granicą, w reprezentacji, przerwa) — zachowują id i historię; po 1–3 sezonach wracają na rynek (sztabWolni)
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean; dna?: number }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
@@ -877,6 +878,7 @@ export interface Pracownik {
   kraj?: string; // narodowość (brak = Polska)
   polski?: number; // znajomość polskiego 0–100 (cudzoziemiec w sztabie)
   specjalizacja?: string; // specjalizacja (skaut: młodzież / seniorzy / bramkarze / zagranica / region)
+  poza?: { dokad: "zagranica" | "reprezentacja" | "rynek"; od: number; powrot: number }; // P1 (sesja 5): specjalista, który wyszedł z piramidy (klub zagraniczny, sztab reprezentacji, bez klubu) — wraca na rynek sztabu w sezonie `powrot`
   wzrost?: number; // cm (engine/budowaGra.ts)
   waga?: number; // kg
 }

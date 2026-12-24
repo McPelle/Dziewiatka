@@ -124,6 +124,30 @@ spływa po prostu z I ligi do Ekstraklasy. Ponad-sufitowi, którzy wcześniej zn
 np. na rynek sztabu albo do puli „zagranica”), (b) spadek formy po 58–60 r.ż. (odrzucone przez decyzję), albo (c) start świata
 w stanie ustalonym. Do decyzji koordynatora.
 
+## P1 — wariant (a) (MODEL GRY, decyzja koordynatora) — w kodzie
+
+* 5★ na sufitie (szczeble 1–2) z szansą 12%/sezon WYCHODZI z piramidy (zagranica / sztab reprezentacji / przerwa):
+  `s.sztabPozaPiramida`, osoba zachowuje id, imię i historię, po 1–3 sezonach wraca jako kandydat na rynek sztabu
+  (`sztabWolni`). Ponad sufit (35%) — odchodzi na rynek sztabu (wcześniej znikała). Przejście do innego klubu piramidy
+  (pierwsza wersja P1) usunięte.
+* Następca na sufitie: poziom TYPOWY dla szczebla (`standardSztabu` zaokrąglony losowo), z minimum licencyjnym, z ziarna.
+* Hak finansów (do akceptacji S6): `sztab.ts: dopasujDoBudzetuAI` — roczny koszt etatów sztabu po zatrudnieniu ≤ 2,5 × kasa
+  klubu (tylko odczyt); gdy nie stać — kandydat słabszy, nie niżej niż minimum licencyjne. Stosowane przy następcy,
+  rotacji po umowie i obsadzie wakatów klubów AI.
+* Nowa kontrola K7: wzrost pensji sztabu klubu s0→sN ≤ wzrost średniej kasy klubów szczebla + 10 p.p.
+
+Sonda (ziarno 2026, 10 sezonów), jakość szczebla (średnia ról) s0 → s10:
+
+| szczebel | przed | P1 v1 (inny klub piramidy) | P1 (a) |
+|---|---|---|---|
+| 1 | 3,63 → 3,99 (+0,36) | 3,63 → 4,06 (+0,43) | 3,63 → 3,84 (+0,21; maks. 0,26) |
+| 2 | 3,38 → 3,92 (+0,54) | 3,38 → 3,93 (+0,55) | 3,38 → 3,42 (+0,04; maks. 0,37) |
+| 3 | 2,99 → 3,29 (+0,30) | 2,99 → 3,21 (+0,22) | 2,99 → 3,22 (+0,24; maks. 0,28) |
+
+K1 ✗ formalnie: s10 w ±0,3 na 1–3, ale I liga w jednym sezonie +0,37 i dwie role III ligi > 0,5 (fizjo 0,54, kondycja 0,79).
+K2 ✓, K3 ✓, K4 ✗ (II liga etat +37%, pensja/stawka 1,28 — spadkowicze, P2), K5 ✗ (17% etatów ponad sufit w s10 na
+szczeblach 5–7 — ponad-sufitowi z szansą 35% bez zmian), K6 ✓, K7 ✓ (sztab +9…+48%, kasa +132…+207%).
+
 ## Tabele (sezon × szczebel)
 
 Szczeble: 1 Ekstraklasa, 2 I liga, 3 II liga, 4 III liga, 5 IV liga, 6 V liga/okręgówka, 7 klasa A. Role: as asystent,

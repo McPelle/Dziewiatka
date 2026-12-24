@@ -121,6 +121,20 @@ function dopelnijWymogiAI(s: StanGry, klub: Klub): void {
   }
 }
 const minimumRoli = (klub: Klub, rola: RolaSztabu) => wymogiLicencyjne(klub.poziom).find((w) => w.rola === rola)?.minPoziom;
+/** MODEL GRY (sesja 5, P1) — HAK W OBSZARZE FINANSÓW (do akceptacji sesji S6): klub AI nie podpisuje umowy sztabu, na którą
+ *  go nie stać. Roczny koszt etatów sztabu (pensje × kolejki szczebla) po zatrudnieniu ≤ BUDZET_SZTABU_AI_KASA × kasa klubu
+ *  (kasa tylko do ODCZYTU). Start świata: koszt etatów ≈ 0,2–2,4 × kasa (mediana ~1), więc limit 2,5 rzadko tnie na starcie, ale
+ *  pensje nie rosną szybciej niż pieniądze klubu. Gdy nie stać — kandydat słabszy (niższy poziom), nie niżej niż minimum
+ *  licencyjne roli. Zmienia `p` w miejscu (poziom, pensja). */
+export const BUDZET_SZTABU_AI_KASA = 2.5;
+export function dopasujDoBudzetuAI(s: StanGry, klub: Klub, rola: RolaSztabu, p: Pracownik): Pracownik {
+  const kol = s.ligi[klub.poziom - 1]?.terminarz.length || 30;
+  const inni = Object.entries(klub.sztab ?? {}).reduce((a, [r, x]) => a + (r !== rola && x ? x.pensja : 0), 0);
+  const limit = BUDZET_SZTABU_AI_KASA * Math.max(0, klub.kasa) / kol;
+  const min = Math.max(1, minimumRoli(klub, rola) ?? 1);
+  while (p.poziom > min && inni + p.pensja > limit) { p.poziom--; p.pensja = pensjaSztabu(p.poziom, klub.poziom); }
+  return p;
+}
 
 /** Poziom specjalisty w danej roli (0 = wakat). Tylko klub gracza. */
 export function poziomSztabu(s: StanGry, rola: RolaSztabu): number {
@@ -267,7 +281,7 @@ export function sztabNowySezon(s: StanGry): void {
       }
       // Kluby AI: wygasła umowa → zwykle przedłużenie, czasem rotacja (nowy specjalista).
       if (emerytura || (wygasl && szansa(0.3))) {
-        sz[rola] = nowyPracownik(s, rola, klub.poziom);
+        sz[rola] = dopasujDoBudzetuAI(s, klub, rola, nowyPracownik(s, rola, klub.poziom));
       } else if (wygasl) {
         p.kontraktDo = koniecUmowy(s, dlugoscKontraktu(klub.poziom));
         p.kontraktTyp = kontraktTyp(klub.poziom);
@@ -289,7 +303,7 @@ export function sztabNowySezon(s: StanGry): void {
   // znajduje specjalistę z szansą 30% na sezon (start: 30% wakatów, obsadzSztabKlubu) — wakaty nie kumulują się.
   for (const klub of Object.values(s.kluby)) if ((klub.id !== s.mojKlub || s.karieraZawodnika) && !klub.pozaLiga && !klub.pozaPiramida && !klub.wycofany) {
     const sz = (klub.sztab ??= {});
-    for (const rola of roleDlaPoziomu(klub.poziom)) if (!sz[rola] && (klub.poziom < 6 || szansa(0.3))) sz[rola] = nowyPracownik(s, rola, klub.poziom);
+    for (const rola of roleDlaPoziomu(klub.poziom)) if (!sz[rola] && (klub.poziom < 6 || szansa(0.3))) sz[rola] = dopasujDoBudzetuAI(s, klub, rola, nowyPracownik(s, rola, klub.poziom));
     dopelnijWymogiAI(s, klub);
   }
   odswiezRynekSztabu(s); // kara licencyjna za braki w sztabie sprawdzana dopiero w trakcie sezonu (czas na zatrudnienie)

@@ -23,6 +23,8 @@ import { ROLE_POZYCJI } from "../../src/data/role";
 import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
 import { oknoKlubu } from "../../src/engine/aktualizacjaSwiata";
 import { rozwojSztabuKlubow, szansaRozwojuAI } from "../../src/engine/generatorSztabu/rozwojSztabu";
+import { dopasujDoBudzetuAI, pensjaSztabu, wymogiLicencyjne } from "../../src/engine/sztab";
+import { standardSztabu } from "../../src/engine/rownowaga";
 import { mnoznikUrazowSztabuAI } from "../../src/engine/rownowaga";
 import { oknoU15, oknaSezonuU15, skladU15, statystykiU15, KADRA_U15, type TurniejU15 } from "../../src/engine/generatorSwiataReprezentacji/u15";
 import { KRAJE_SWIATA } from "../../src/engine/generatorSwiataReprezentacji/kraje";
@@ -33,7 +35,7 @@ import { SEDZIOWIE_FIFA_MS2026 } from "../../src/data/sedziowieFifa";
 import { stanReprezentacji, reprezentacjeDnia } from "../../src/engine/generatorReprezentacji/studio";
 import { obsadyDniaR } from "../../src/engine/generatorReprezentacji/sedziowie";
 import { wczytajDaneGry } from "../../src/ui/zapis";
-import type { StanGry } from "../../src/engine/types";
+import type { Pracownik, RolaSztabu, StanGry } from "../../src/engine/types";
 
 const argv = process.argv.slice(2);
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -193,24 +195,45 @@ function sekcjaD() {
   ustawZiarno(2501);
   const a = cisza(() => { const g = nowaGra("Tester P5", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(g, g.ligi[3].kluby[0]); return g; });
   const b = JSON.parse(JSON.stringify(a)) as StanGry;
-  // MODEL GRY (sonda sztabu AI, P1): 5★ na sufitie (szczeble 1–2) odchodzi ~15%/sezon do REALNEGO innego klubu tego szczebla; osoby nie
-  // znikają (wypchnięty z klubu docelowego trafia na rynek sztabu). 10 niezależnych sezonów na kopii świata startowego.
+  // MODEL GRY (sonda sztabu AI, P1, wariant a): 5★ na sufitie (szczeble 1–2) ~12%/sezon WYCHODZI z piramidy (zagranica,
+  // reprezentacja, przerwa — s.sztabPozaPiramida) i po 1–3 sezonach wraca na rynek sztabu; nikt nie znika; następca typowy dla
+  // szczebla, z minimum licencyjnym; klub bez kasy nie podpisuje drogiej umowy. 10 niezależnych sezonów na kopii świata.
   {
-    let n5 = 0, odeszli = 0, wKlubie = 0, samSzczebel = true; const zgubieni: string[] = [];
+    let n5 = 0, odeszli = 0, poza = 0, wPiramidzie = 0, nastSuma = 0, stdSuma = 0, lic = true; const zgubieni: string[] = [];
+    let wrocili = 0, dowrotu = 0;
     for (let sez = 0; sez < 10; sez++) {
       const c = JSON.parse(JSON.stringify(a)) as StanGry; c.sezon += sez;
       const gdzie = (g: StanGry) => { const m = new Map<string, string>(); for (const k of Object.values(g.kluby)) for (const p of Object.values(k.sztab ?? {})) if (p?.id) m.set(p.id, k.id); return m; };
       const przedM = gdzie(c);
-      const piatki = Object.values(c.kluby).filter((k) => k.poziom <= 2 && k.id !== c.mojKlub && !k.rezerwaDla && k.sztab).flatMap((k) => Object.values(k.sztab!).filter((p) => p?.poziom === 5).map((p) => ({ id: p!.id!, klub: k.id })));
+      const piatki = Object.values(c.kluby).filter((k) => k.poziom <= 2 && k.id !== c.mojKlub && !k.rezerwaDla && k.sztab).flatMap((k) => (Object.entries(k.sztab!) as [RolaSztabu, Pracownik | undefined][]).filter(([, p]) => p?.poziom === 5).map(([r, p]) => ({ id: p!.id!, klub: k.id, rola: r, std: standardSztabu(c, k.poziom, r) })));
       const wszyscy = [...przedM.keys()];
       cisza(() => rozwojSztabuKlubow(c));
-      const poM = gdzie(c), wolni = new Set((c.sztabWolni ?? []).map((p) => p.id));
-      for (const x of piatki) { n5++; const teraz = poM.get(x.id); if (teraz !== x.klub) { odeszli++; if (teraz) wKlubie++; if (teraz && c.kluby[teraz].poziom !== c.kluby[x.klub].poziom) samSzczebel = false; } }
-      for (const id of wszyscy) if (!poM.has(id) && !wolni.has(id)) zgubieni.push(id);
+      const poM = gdzie(c), wolni = new Set((c.sztabWolni ?? []).map((p) => p.id)), pozaS = new Set((c.sztabPozaPiramida ?? []).map((p) => p.id));
+      for (const x of piatki) {
+        n5++; const teraz = poM.get(x.id); if (teraz === x.klub) continue;
+        odeszli++; if (pozaS.has(x.id)) poza++; if (teraz) wPiramidzie++;
+        const k = c.kluby[x.klub], n = k.sztab![x.rola]!; nastSuma += n.poziom; stdSuma += x.std;
+        const min = wymogiLicencyjne(k.poziom).find((w) => w.rola === x.rola)?.minPoziom ?? 0; if (n.poziom < min) lic = false;
+      }
+      for (const id of wszyscy) if (!poM.has(id) && !wolni.has(id) && !pozaS.has(id)) zgubieni.push(id);
+      // powrót: po 3 sezonach wszyscy wyjechani (bez emerytów) są na rynku sztabu — ta sama osoba (id)
+      const wyj = [...(c.sztabPozaPiramida ?? [])]; c.sezon += 3; cisza(() => rozwojSztabuKlubow(c));
+      const wolni2 = new Set((c.sztabWolni ?? []).map((p) => p.id));
+      for (const p of wyj) if ((p.wiek ?? 0) + 3 < 64) { dowrotu++; if (wolni2.has(p.id) || gdzie(c).has(p.id!)) wrocili++; }
     }
     const pct = n5 ? (100 * odeszli) / n5 : 0;
-    ok(n5 > 0 && pct >= 8 && pct <= 22 && wKlubie === odeszli && samSzczebel, `5★ na sufitie (szczeble 1–2): odchodzi ${pct.toFixed(1)}%/sezon (${odeszli}/${n5}; model 15%), wszyscy do innego klubu tego szczebla (${wKlubie}/${odeszli})`);
-    ok(!zgubieni.length, `podkupieni i wypchnięci nie znikają — są w klubie albo na rynku sztabu${zgubieni.length ? ` (zgubieni: ${zgubieni.length})` : ""}`);
+    ok(n5 > 0 && pct >= 6 && pct <= 18 && poza === odeszli && !wPiramidzie, `5★ na sufitie (szczeble 1–2): wychodzi z piramidy ${pct.toFixed(1)}%/sezon (${odeszli}/${n5}; model 12%), poza piramidą ${poza}/${odeszli}, w innym klubie piramidy ${wPiramidzie}`);
+    ok(odeszli > 0 && lic && Math.abs(nastSuma / odeszli - stdSuma / odeszli) <= 0.6, `następca typowy dla szczebla: średnio ${(nastSuma / Math.max(1, odeszli)).toFixed(2)}★ wobec standardu ${(stdSuma / Math.max(1, odeszli)).toFixed(2)}★, minimum licencyjne ${lic ? "zachowane" : "ZŁAMANE"}`);
+    ok(!zgubieni.length && dowrotu > 0 && wrocili >= dowrotu * 0.5, `nikt nie znika (klub / rynek / poza piramidą${zgubieni.length ? `; zgubieni: ${zgubieni.length}` : ""}); po 3 sezonach na rynku sztabu ${wrocili}/${dowrotu} wyjechanych (rynek ma limit 30 — najstarsze oferty odpadają)`);
+  }
+  {
+    // hak finansów (S6): klub bez kasy nie podpisuje droższej umowy — następca na minimum licencyjnym
+    const c = JSON.parse(JSON.stringify(a)) as StanGry;
+    const k = Object.values(c.kluby).find((x) => x.poziom === 1 && x.id !== c.mojKlub && x.sztab?.asystent)!;
+    k.kasa = 0; const p = dopasujDoBudzetuAI(c, k, "kondycja", { ...k.sztab!.asystent!, rola: "kondycja", poziom: 5, pensja: pensjaSztabu(5, 1) });
+    k.kasa = 1e12; const q = dopasujDoBudzetuAI(c, k, "kondycja", { ...k.sztab!.asystent!, rola: "kondycja", poziom: 5, pensja: pensjaSztabu(5, 1) });
+    const r = dopasujDoBudzetuAI(c, { ...k, kasa: 0 }, "asystent", { ...k.sztab!.asystent!, poziom: 5, pensja: pensjaSztabu(5, 1) });
+    ok(p.poziom === 1 && q.poziom === 5 && r.poziom === 4, `limit budżetu sztabu AI: bez kasy kandydat 5★ → ${p.poziom}★ (rola bez wymogu) / ${r.poziom}★ (asystent, minimum UEFA A), z kasą zostaje ${q.poziom}★`);
   }
   const ka = cisza(() => rozwojSztabuKlubow(a)), kb = cisza(() => rozwojSztabuKlubow(b));
   const sztaby = (s: StanGry) => JSON.stringify(Object.values(s.kluby).map((k) => k.sztab ?? null));
