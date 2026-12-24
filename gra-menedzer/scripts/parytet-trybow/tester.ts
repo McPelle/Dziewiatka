@@ -5758,6 +5758,33 @@ async function sekcja100HalaSesja3() {
         && ["DolnaBelkaTV", "StatystykiTVKarta", "PlanszaListySkladowTV", "PlanszaSedziowTVKarta", "NapisSytuacjiTV", "PrzerywnikPowtorki", "StingerTV"].every((x) => new RegExp(`<${x} `).test(oz))
         && /if \(wlasny\) return uruchom\(new Komentator\(wlasny\.kontekst, wyjscie\), wlasny\.podlacz\);/.test(nk) && /duet = duetMeczuSwiata\(s, mp\)/.test(nk) && /<NapisyKomentarza s=\{o\.s\} m=\{m\}/.test(g3);
       ok(okW && okK, `mecz 3D hali i plaży — komentarz duetu i oprawa TV wspólnym kodem 11 × 11: minuty i gwizdki z silnika hali na szynę 3D, plaża w tercjach (bez „połowy” i dogrywki 2 × 15), przerwa na żądanie i faule akumulowane z silnika hali, osłabienie po czerwonej, belka bez doliczonego czasu i bez zdradzania gola, grafiki zdarzeń, składy i sędziowie; silnik i losy bez zmian (${wy.join("; ")})${bledy.length ? ` BŁĘDY: ${bledy.join(" || ")}` : ""}${okK ? "" : " [źródła UI]"}`); }
+    // 2.1.24 (rzut z 10 m / przerwa na żądanie): DFKSAF w scenie 3D z minut silnika hali (Futsal Laws 2025/26, Przepis 13 — drugi punkt karny
+    //   10 m, bez muru), wynik rzutu = gol relacji (bez nowych losowań, wynik ligi i relacja bez zmian), komentarz bez zapowiedzi niewidocznego
+    //   rzutu, stan powtórki wystawiany przez halę (bez odpytywania), belka: „PRZERWA NA ŻĄDANIE” i znak z polskim opisem dostępności
+    { const MF = await import("../../src/engine/futsalPlaza/minutaFP"), LG = await import("../../src/engine/futsalPlaza/liga"), RL = await import("../../src/engine/futsalPlaza/relacja"), SP = await import("../../src/ui/futsalPlaza/stanPowtorkiFP");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const L: any = { key: "r10-2124", kod: "fEkstra", dysc: "futsal", nazwa: "T", poziom: 1, sezon: 2026, druzyny: [{ nazwa: "D0", miasto: "M", sila: 40 }, { nazwa: "D1", miasto: "M", sila: 60 }], terminy: Array.from({ length: 300 }, () => "2026-09-01"), terminarz: [], wyniki: [] };
+      let N = 0, zg = 0, rz = 0, wid = 0, golR = 0, golS = 0, mPrzed = true; const xp = 100 * (1 - 10 / 40);
+      for (let k = 0; k < 300; k++) { const m = LG.symulujMecz(s, L, k, 0, 1); if (!m.z10m) continue; N++;
+        const ref = JSON.stringify(m), P = RL.planRelacjiFP(s, L, k, m), M = Array.from({ length: 40 }, (_, mi) => MF.minutaFP(s, L, k, m, mi, undefined, undefined, { dl: 40 }));
+        const R = MF.planRzutow10mFP(L, k, m, P); rz += R.rzuty.length; wid += R.rzuty.filter((r) => r.widoczny).length; golR += R.rzuty.filter((r) => r.gol).length; golS += (m.z10mG?.[0] ?? 0) + (m.z10mG?.[1] ?? 0);
+        const sG = M.reduce((a: number[], x) => [a[0] + x.delta.gole[0], a[1] + x.delta.gole[1]], [0, 0]), fa = m.fa!;
+        const okW = sG[0] === m.ga && sG[1] === m.gb && M[19].fauleAkum.join() === `${fa[0][0]},${fa[1][0]}` && M[39].fauleAkum.join() === `${fa[0][1]},${fa[1][1]}` && R.rzuty.length === m.z10m[0] + m.z10m[1];
+        const okS = M.every((x) => { const r = x.rzuty10m?.find((q) => q.widoczny); if (!r) return !x.sek.some((p) => p.zdarzenie === "wolny"); const n = x.sek.length, w = x.sek[n - 2], st = x.sek[n - 1];
+          return w.zdarzenie === "wolny" && w.nosnik === r.kto && Math.abs(w.x - (r.sd === 0 ? xp : 100 - xp)) < 1e-9 && w.y === 50 && (r.gol ? st.zdarzenie === "gol" && x.delta.gole[r.sd] > 0 : st.zdarzenie !== "gol" && !x.delta.gole[0] && !x.delta.gole[1]) && x.fauleAkum[1 - r.sd] >= 6 && x.delta.faule[1 - r.sd] >= 1; });
+        const okG = R.rzuty.filter((r) => r.gol).length <= (m.z10mG![0] + m.z10mG![1]) && R.rzuty.filter((r) => r.gol).every((r) => P.gole.some((g) => Math.floor(g.t / 60) === Math.floor(r.t / 60) && (g.kto === m.a ? 0 : 1) === r.sd));
+        if (okW && okS && okG) zg++; mPrzed &&= JSON.stringify(m) === ref; }
+      // komentarz: faul od 6. bez widocznego rzutu — zdanie bez zapowiedzi rzutu z 10 m (fFaul6Bez); stan powtórki: pole + zdarzenie zmiany
+      const FD = (await import("../../src/ui/komentarz3d/frazyDuetu")) as any, ZR = await import("../../src/ui/komentarz3d/zrodla");
+      const fr = (FD.FRAZY_DUETU ?? FD.FRAZY ?? FD.default ?? Object.values(FD).find((v: any) => v && v.fFaul6)) as Record<string, string[]>;
+      const okK = !!fr?.fFaul6Bez?.length && fr.fFaul6Bez.every((t) => !/10 m|metr|rzut/i.test(t)) && !!(ZR.ZRODLA_ZDAN as any).fFaul6Bez && /bezRzutu \? "fFaul6Bez" : "fFaul6"/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /fauleAkumulowane\(w\.fauleAkum\[0\], w\.fauleAkum\[1\], t, bezRzutu10m\(/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"));
+      const st = new SP.StanPowtorkiFP(), narz: any = { powtorka: null }, zm: string[] = []; st.sluchaj((t, u) => zm.push(`${t}:${u}`)); st.podepnij(narz);
+      for (const v of [null, "zaBramka", "zaBramka", "zBoku", null, null]) narz.powtorka = v; const odczyt = narz.powtorka; st.odepnij(); narz.powtorka = "x";
+      const okP = zm.join() === "true:zaBramka,true:zBoku,false:null" && odczyt === null && st.trwa === false && !/setInterval\([^)]*powtorka/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx")) && !/narz\.current/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"));
+      const b = czytaj("src/ui/transmisja/hala/BelkaHalowaTV.tsx"), mo = czytaj("src/ui/transmisja/most3d.tsx");
+      const okB = /PRZERWA NA ŻĄDANIE · /.test(mo) && !/TIME-OUT ·/.test(mo) && /accessibilityLabel="Przerwa na żądanie[^"]*"/.test(b) && !/>T<\/Text>/.test(b);
+      ok(N > 50 && zg === N && mPrzed && wid > 0 && golR > 0 && golR <= golS && okK && okP && okB,
+        `2.1.24 rzut z 10 m w scenie hali: ${N} meczów z DFKSAF — ${rz} rzutów (= MeczFP.z10m), ${wid} granych w 3D (punkt 10 m, „wolny” → dfksaf przy ≥ 6 faulach), goli z rzutów ${golR} z ${golS} wg silnika (gol tylko w minucie gola relacji; wynik ligi, minuty goli i faule akumulowane w połowach bez zmian) ${zg}/${N}; komentarz bez zapowiedzi niegranego rzutu ${okK}; stan powtórki z hali (pole + zdarzenie, bez odpytywania) ${okP}; belka „PRZERWA NA ŻĄDANIE” i znak z opisem dostępności ${okB}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

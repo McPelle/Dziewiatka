@@ -151,12 +151,13 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   // 2.1.17 (futsal, przepisy FIFA): faule akumulowane — od 6. faulu drużyny w połowie rywal wykonuje rzut z drugiego punktu karnego (10 m);
   // przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala. Osobny los, podstawowe wyniki bez zmian (model).
   const akum: [number, number] = [0, 0]; const fa: [[number, number], [number, number]] = [[0, 0], [0, 0]]; // fa: faule drużyny w połowach (minutaFP — faule akumulowane)
+  const akumG: [number, number] = [0, 0]; // 2.1.24: gole z tych rzutów z 10 m (te same losowania — tylko zapis wyniku; scena 3D gra je jako DFKSAF)
   if (L.dysc === "futsal") {
     const rf = losFP(s, "faule", L.key, kol, a, b);
     for (const [i, sil, ps] of [[0, sa, sb], [1, sb, sa]] as const) {
       let szanse = 0;
       for (let pol = 0; pol < 2; pol++) { const f = poisson(FAULE_FP.srednioNaPolowe * Math.exp((ps - sil) / 90)); fa[i][pol] = f; szanse += Math.max(0, f - FAULE_FP.limitBezKary); }
-      let ex = 0; for (let k = 0; k < szanse; k++) if (rf.szansa(FAULE_FP.skutecznosc10m)) ex++;
+      let ex = 0; for (let k = 0; k < szanse; k++) if (rf.szansa(FAULE_FP.skutecznosc10m)) ex++; akumG[i] = ex;
       const cztery = poisson(FAULE_FP.czterySekundy); for (let k = 0; k < cztery; k++) if (rf.szansa(FAULE_FP.golZPosredniego)) ex++;
       akum[i] = szanse; if (i === 0) gb += ex; else ga += ex;
     }
@@ -165,7 +166,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   const zolte: [number, number] = [0, 0];
   if (L.dysc === "futsal") { const rz = losFP(s, "zolteFE", L.key, kol, a, b); const pz = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= rz.f(); } while (p > e); return k - 1; };
     zolte[0] = pz(ZOLTE_FUTSAL / 2 * Math.exp((sb - sa) / 90)); zolte[1] = pz(ZOLTE_FUTSAL / 2 * Math.exp((sa - sb) / 90)); }
-  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(zolte[0] || zolte[1] ? { zolte } : {}), ...(akum[0] || akum[1] ? { z10m: akum } : {}), ...(L.dysc === "futsal" ? { fa } : {}) };
+  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(zolte[0] || zolte[1] ? { zolte } : {}), ...(akum[0] || akum[1] ? { z10m: akum, z10mG: akumG } : {}), ...(L.dysc === "futsal" ? { fa } : {}) };
   // P136 — plaża: remis po czasie gry rozstrzyga dogrywka (3 min, przepisy gry w beach soccer), a po niej rzuty karne (seria po 3,
   // dalej do skutku); punkty za zwycięstwo zależą od sposobu (regulamin PZPN 2026 art. 8 ust. 1). Osobny los — wyniki bez remisu bez zmian.
   if (L.dysc === "plaza" && ga === gb) {
