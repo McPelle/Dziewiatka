@@ -93,7 +93,7 @@ import { widokMurawy } from "../../engine/murawa";
 const PROBKI_MSAA = 4;
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
-  /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number;
+  /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number; /** cel z MSAA niekompletny na tym sprzęcie — MSAA wyłączone na stałe */ msaaZepsute?: boolean;
   /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number; /** pomiar: piłka w obrazie z klatki bufora `n` (jak w powtórce) */ obrazBufora?: (n: number) => number[] | null; /** postęp ujęcia powtórki / planszy 0..1 */ powtorkaU?: number; /** pomiar: piłka w obrazie powtórki (x, y, z), x bramki, klatka dobiegu (−1 — nagranie) */ powtorkaPilka?: number[];
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
@@ -481,10 +481,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Zmiana gęstości przez regulator: nowa liczba próbek, cel odtwarzany przy następnym rysowaniu. Pomiar: zrzuty.mjs --msaa.
       // cel kompozytora to HalfFloat: wielopróbkowy bufor RGBA16F wymaga EXT_color_buffer_(half_)float — bez niego bez MSAA (czarny kadr)
       const msaaMozliwe = (() => { try { const e = u.renderer.extensions; return e.has("EXT_color_buffer_float") || e.has("EXT_color_buffer_half_float"); } catch { return false; } })();
-      const probkiMsaa = (r: number) => (!msaaMozliwe ? 0 : narz.msaa ?? (r < 2.5 ? PROBKI_MSAA : 0));
+      // bezpiecznik (koordynator): po (od)tworzeniu celu z MSAA — checkFramebufferStatus; niekompletny bufor (sterownik bez RGBA16F
+      // wielopróbkowego) → na stałe 0 próbek, żeby na żadnym telefonie nie wyszedł czarny kadr
+      let msaaZepsute = false, sprawdzMsaa = false;
+      const probkiMsaa = (r: number) => (!msaaMozliwe || msaaZepsute ? 0 : narz.msaa ?? (r < 2.5 ? PROBKI_MSAA : 0));
+      const celMsaaKompletny = (rt: THREE.WebGLRenderTarget): boolean => { try { const gl = u!.renderer.getContext(), pop = u!.renderer.getRenderTarget();
+          u!.renderer.setRenderTarget(rt); const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); u!.renderer.setRenderTarget(pop); return st === gl.FRAMEBUFFER_COMPLETE; } catch { return false; } };
       const rysuj = () => { if (composer) { const r = u!.renderer.getPixelRatio(), n = probkiMsaa(r);
-          for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt.samples !== n) { rt.samples = n; rt.dispose(); }
-          narz.probkiMsaa = n; composer.setPixelRatio(r); composer.setSize(W(), H()); composer.render(); } else { narz.probkiMsaa = -1; u!.render(scena, kamera); } };
+          for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt.samples !== n) { rt.samples = n; rt.dispose(); if (n > 0) sprawdzMsaa = true; }
+          narz.probkiMsaa = n; composer.setPixelRatio(r); composer.setSize(W(), H()); composer.render();
+          if (sprawdzMsaa) { sprawdzMsaa = false; if (![composer.renderTarget1, composer.renderTarget2].every(celMsaaKompletny)) { msaaZepsute = true; narz.msaaZepsute = true;
+            for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.samples = 0; rt.dispose(); } composer.render(); } } }
+        else { narz.probkiMsaa = -1; u!.render(scena, kamera); } };
       // —— pętla ——
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
