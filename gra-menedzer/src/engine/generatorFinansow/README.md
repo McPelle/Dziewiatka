@@ -232,11 +232,37 @@ i awans przechodzi na kolejną drużynę.
   Wypłata bez zmian (`rozliczPremieKontraktowe`, każdy klub).
 - Wynik `ekonomia-rownowaga`: Ekstraklasa −7,3% → +0,8% (ziarna +0,4 / +2,4 / −0,5). 3. Liga +3,4% (+7,2 / +0,4 / +2,5).
 
+## Skala GT Ekstraklasy i I ligi (2.1.21) — `stawki.ts: SKALA_GT_*`, `migracja.ts: migrujSkaleGT`
+
+Decyzja koordynatora (kalibracja etapowa): gra trafia w **średnie** z raportów Grant Thornton 2025/26, nie w mediany z sekcji
+niżej. Plan budżetu nie zawiera transferów, więc cel bez transferów: Ekstraklasa (1 587 − 301) / 18 ≈ 71 mln zł na klub,
+I liga (360,2 − 19,3) / 18 ≈ 18,9 mln. Wszystkie mnożniki to MODEL:
+
+| | pensje zawodników | koszty pozapłacowe planu, kasa startowa | sprzedaż za granicę |
+|---|---|---|---|
+| Ekstraklasa | ×2,3 (~33 mln zł/klub; GT ~46 mln płac, ~78% pierwsza drużyna ze sztabem) | ×1,4 | ×4 względem krajowej wyceny |
+| I liga | ×2,9 (~11,5 mln zł/klub; GT > 298 mln / 18 ≈ 16,6 mln wszystkich pracowników) | ×1,15 | ×4 (rzadkie) |
+
+- Oficjalne stałe bez zmian: `PULA_TV_ESA` 301 mln, `PRAWA_TV[1]` 2,69 mln, frekwencja I ligi 5 300, `BILET`, podział ESA,
+  krajowy `CENNIK` transferów. II liga i niżej — bez zmian (brak raportu).
+- Sponsorzy, właściciel, umowa z miastem i „inne” rosną jako reszta planu (plan = koszty + margines). `SPONSOR_SEZON`
+  (umowy gracza) bez zmian — nadwyżka puli planu nad umowami to „partnerzy poza umowami”, tak jak dotąd.
+- Równowaga gracz–AI: systemy gry gracza (sztab, murawa, ochrona, przejazdy) kosztują tyle co przed skalą, więc
+  `pokrycieSystemu` / `narzutGracza` dzielą pokrycie przez mnożnik kosztów szczebla — cała różnica planu to narzut gracza.
+- `pensjaDla(umiej, poziom, s)` wymaga stanu gry (skala z flagi `s.skalaGT`); `kasaStartu(s, poziom)` zamiast `KASA_START`.
+- Stary zapis: do końca bieżącego sezonu stara skala. `nowySezon` (pierwszy krok) woła `migrujSkaleGT`: wg szczebla klubu
+  w kończącym się sezonie pensje (pełne, dopłaty macierzystych) × mnożnik pensji, kasa, kredyt, pożyczka właściciela
+  i kapitał własny netto × mnożnik kosztów, limit płac zarządu gracza × mnożnik pensji; raty transferowe bez zmian.
+  Dług i poduszka zostają w tej samej proporcji do budżetu. Flaga idempotentna; komunikat w skrzynce gracza.
+- Pomiar: `scripts/ekonomia-rownowaga/dziesiecSezonow.ts --poziomy` (wynik w README testera).
+- Luka: rozrzut budżetów w grze węższy niż w źródle (Legia/Lech ponad 200 mln przy medianie 47 mln), więc kluby ze środka
+  Ekstraklasy są bogatsze niż realna mediana. Kluby I ligi w źródle pokrywają straty dokapitalizowaniem — plan się bilansuje.
+
 ## Kalibracja wobec źródeł publicznych (2.1.25 — pełne raporty Grant Thornton 2025/26, mediany)
 
 Źródło: Grant Thornton, „Finansowa Ekstraklasa 2025/26” (wersja angielska PDF) i „Finansowa pierwsza liga 2025/26”. Przychody
 bez transferów, mediana 18 klubów:
-- Ekstraklasa: mediana ≈ 47,0 mln zł (Lechia 47,8 / Motor 46,2). Gra: średni plan 46,7 mln, czyli **zgodnie z medianą**. Struktura
+- Ekstraklasa: mediana ≈ 47,0 mln zł (Lechia 47,8 / Motor 46,2). Gra (do 2.1.21): średni plan 46,7 mln, czyli **zgodnie z medianą**; od 2.1.21 gra trafia w średnią (sekcja wyżej). Struktura
   ligi wg źródła: komercyjne 41%, prawa centralne 37%, dzień meczowy 22%. Gra: komercyjne ok. 35%, TV ok. 35%, dzień meczowy
   ok. 30%. Dzień meczowy w źródle to suma ligi zawyżana przez Lecha i Legię, a podziału na klub dla mediany nie ma, więc
   bez korekty (luka).
