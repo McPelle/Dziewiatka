@@ -58,3 +58,23 @@ jest wymóg dla asystenta i trenerów juniorów.
 - licencje sztabu: `engine/licencje.ts` (`wymaganaLicencja`, `tydzienLicencji`), `engine/uprawnieniaTrenera.ts` (`wystarcza`, `terminP21`);
 - akademia i juniorzy: `engine/juniorzy.ts` (`naborUlicy`, `rozwojJuniorow`, `juniorzyNowySezon`, `zwolnijJuniora`, `eligibleJun`),
   `engine/akademia/umowy.ts` (`podpiszUmoweSzkoleniowa`, `podpiszPierwszyKontrakt`), ekwiwalent `engine/sezon.ts: ekwiwalentPZPN`.
+
+## Decyzje po audycie (24.12.2026)
+
+- **Akademia biernego gracza:** `juniorzy.ts: naborDyrektoraAkademii` działa na przełomie sezonu, po odejściach.
+  Gdy gracz nie prowadzi naboru sam (polityka `naborDyrektor` ≠ false), dyrektor akademii uzupełnia U-17 i U-19 do
+  `minimumGrupyJuniorow(cert)` = 11 + gwiazdki certyfikatu (11–14). Uzupełnia tym samym generatorem adeptów co start
+  akademii, a limit 30 zostaje. To MODEL: Program Certyfikacji PZPN obejmuje drużyny do U-13 i nie podaje liczebności
+  U-17/U-19. Audyt E5 ✓: 3 sezony, skład 26–29 juniorów (wcześniej 17 → 11).
+- **Spadek 34+:** bez liczbowego źródła zostaje model. Opis i źródła jakościowe: `src/engine/spadekWiekowy.README.md`.
+
+## Luki do sprawdzenia ręcznie (gracz albo później)
+
+| luka | dlaczego otwarta | co sprawdzić |
+|---|---|---|
+| Podręcznik licencyjny Ekstraklasy 2026/27 (zał. do uchwały VI/133 z 10.12.2025) | pzpn.pl: 403 dla automatu | kryteria personelu P.08/P.09: licencja trenera, asystenta, trenerów juniorów |
+| Podręcznik licencyjny II ligi 2025/26 i następne | pzpn.pl: 403 dla automatu | czy pierwszy trener II ligi musi mieć UEFA A (gra: A) |
+| Wymogi III ligi | nie znaleziono podręcznika (tylko terminarz) | licencja pierwszego trenera (gra: A) |
+| Uchwała PZPN III/42 z 31.03.2025 (zmiana VIII/124, od 1.07.2025) | treść zmian nieodczytana | czy zmienia zasady ekwiwalentu za wyszkolenie |
+| Uchwała PZPN VII/104 z 30.07.2024 (łączenie piłki nożnej i futsalu) | obszar sesji 3 | ekwiwalent za okres łączenia — tylko klub macierzysty |
+| Załącznik 2A K-PZPN 2025/26 i 2026 (ryczałtowy ekwiwalent wolnego zawodnika) | treść nieodczytana | czy ryczałt ZPN różni się od tabeli V/88 |
