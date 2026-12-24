@@ -1063,3 +1063,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Wcześniej kadry hali mogły powołać obcokrajowca — teraz nie.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kalibracja silnika futsalu z oficjalnymi sprawozdaniami Futsal Ekstraklasy 2025/26 (2.1.20, KONTROLA 139)
+- **Zrobione:** Norma z 240 sprawozdań FE 2025/26; poprawki tylko poza normą (remisy, czerwone); test w sekcji 100 (960 meczów w normie). Zgodność zapisów 2.1.18 (188738b48): III liga po 120 dniach i IV liga na koniec sezonu — wczytanie, 365 dni gry, 0 błędów i ostrzeżeń (scripts/zgodnosc-zapisow); widok hali i plaży (agent, cel zarządu, komplety, obiekt, kadry) na tych zapisach przed i po roku gry — 0 wyjątków, bez undefined/NaN.
+- **Źródło:** futsalekstraklasa.pl — terminarz i sprawozdania sezonu 2025/26.
+- **Model gry:** sposób uzyskania remisów (osobny los); plaża bez kalibracji.
+- **Ryzyka:** Wyniki lig futsalu się zmieniają (remisy, czerwone) — losowania bez zmian.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

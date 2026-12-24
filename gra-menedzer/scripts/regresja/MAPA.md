@@ -946,6 +946,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 136 | Rozgrywki hali i plaży 2026–2028: liczba drużyn, mecz i rewanż, strefy, bilans awansów i spadków między szczeblami (FE art. 4.2, 4.2.1, 7.1–7.2) [łańcuch: ligaFP → piramida.strefa → finaly.rozliczLige] | `parytet-trybow (100)` [łańcuch] |
 | 137 | Hala i plaża: kolizja z meczem ligowym 11 × 11 u zawodników klubów AI, okna FIFA kadry A futsalu (IMC 2025–2028), zgrupowanie blokuje mecz klubowy [łańcuch: kalendarz.meczLigowyKlubuWDniu → dzien.rozegrajLigi; kadry.OKNA_FIFA_FUTSAL → kadryFPDnia → naZgrupowaniu] | `parytet-trybow (100)` [łańcuch] |
 | 138 | Kadry FP: próg powołania z prawem gry dla Polski (generatorReprezentacji.kwalifikujeSieDoPolski), jeden próg dla zgrupowań i turniejów (progKadry); zawodnik na zgrupowaniu reprezentacji 11 × 11 (naKadrze) opuszcza mecz hali [łańcuch: kadry.progKadry → kadryFPDnia, reprezentacje; dzien.rozegrajLigi → powolaniaApi.naKadrze] | `parytet-trybow (100)` [łańcuch] |
+| 139 | Futsal: kalibracja z oficjalnymi sprawozdaniami FE 2025/26 — remisy 15%, czerwone kartki 0,18 na mecz, gole ok. 7 [łańcuch: liga.symulujMecz → CZERWONA_SZANSA, REMIS_FUTSAL (los remisFE)] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

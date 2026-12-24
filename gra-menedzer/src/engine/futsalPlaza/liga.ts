@@ -52,6 +52,11 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
 }
 
 /** Czerwona kartka drużyny w meczu (2.1.16, model): szansa na mecz, minuty osłabienia z przepisów FIFA, długość meczu (futsal 2×20, plaża 3×12), mnożnik tempa goli w przewadze. */
+/** 2.1.20 (kalibracja z oficjalnymi sprawozdaniami Futsal Ekstraklasy 2025/26 — futsalekstraklasa.pl, terminarz sezonu, 240 meczów):
+ *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę; remisy 15% (Poisson niezależny daje ok. 10%) → REMIS_FUTSAL. Plaża — brak
+ *  opublikowanych statystyk Ekstraklasy plażowej 2026: bez zmian (MODEL). */
+export const CZERWONA_SZANSA: Record<string, number> = { futsal: 0.09, plaza: 0.06 };
+export const REMIS_FUTSAL = 0.24;
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
 
 /** Futsal (2.1.17, model): faule drużyny na połowę, limit bez kary (5 — od 6. rzut z 10 m, przepisy FIFA), skuteczność rzutu z 10 m, przekroczenia 4 sekund na mecz i szansa gola z rzutu pośredniego. */
@@ -66,7 +71,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal — do 2 min albo do straconego gola; plaża — zastępca po 2 min).
   // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
   const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];
-  const maCz = [0, 1].map(() => rc.szansa(CZERWONA_FP.szansa)); // te same losowania co przed P129 (kolejność bez zmian)
+  const maCz = [0, 1].map(() => rc.szansa(CZERWONA_SZANSA[L.dysc] ?? CZERWONA_FP.szansa)); // te same losowania co przed P129 (kolejność bez zmian)
   // P129 (futsal, FIFA Law 3): obie drużyny wykluczone w tym samym czasie — w części wspólnej 4 na 4: brak przewagi, gol nie zmienia liczebności.
   // Minuty kartek z osobnego losu („czerwonaMin”) — tylko przy dwóch czerwonych, więc pozostałe mecze bez zmian.
   let wspolne = 0;
@@ -94,6 +99,9 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(akum[0] || akum[1] ? { z10m: akum } : {}), ...(L.dysc === "futsal" ? { fa } : {}) };
   // plaża: remis rozstrzyga dogrywka i rzuty karne — tu: gol w dogrywce/karnych dla lepszej drużyny
   if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol], ...cz };
+  // 2.1.20: futsal — część meczów wygranych jednym golem kończy się remisem (wyrównanie w końcówce; gole niezależne zaniżają remisy).
+  // Osobny los „remisFE” — losowania wyniku, kartek i fauli bez zmian; zwycięzcy ubywa jednego gola (średnia goli bliżej normy 6,96).
+  if (L.dysc === "futsal" && Math.abs(ga - gb) === 1 && losFP(s, "remisFE", L.key, kol, a, b).szansa(REMIS_FUTSAL)) { if (ga > gb) ga--; else gb--; }
   return { a, b, ga, gb, data: L.terminy[kol], ...cz };
 }
 
