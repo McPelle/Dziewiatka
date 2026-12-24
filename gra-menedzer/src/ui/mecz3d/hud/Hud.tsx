@@ -21,13 +21,25 @@ export function skrotKlubu(nazwa: string): string {
   return w.slice(0, 3).toUpperCase().padEnd(3, "X");
 }
 
-export function Tabelka({ t }: { t: StanTabelki }) {
+/** Napisy, które przy oprawie rozgrywek daje już oprawa sesji 7 — bez dublowania: SPALONY i RZUT KARNY (most), PRZERWA
+ *  i KONIEC MECZU (WarstwaPlanszTV przy zmianie okresu), POWTÓRKA (przejście powtórki z logo rozgrywek w moście). */
+export const NAPISY_MOSTU = new Set(["SPALONY", "RZUT KARNY", "PRZERWA", "KONIEC MECZU", "POWTÓRKA"]);
+
+/** `tylkoNapis` — przy oprawie rozgrywek (mostOprawyAktywny): belkę wyniku rysuje most sesji 7, scena daje tylko napis
+ *  sytuacji (AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI) pod belką rozgrywek. */
+export function Tabelka({ t, tylkoNapis }: { t: StanTabelki; tylkoNapis?: boolean }) {
   const uk = useUkladPoziomy();
   const [blysk, setBlysk] = useState(0); const ost = useRef(t.wynik.join(":"));
   useEffect(() => { const k = t.wynik.join(":"); if (k !== ost.current) { ost.current = k; setBlysk(1); const id = setTimeout(() => setBlysk(0), 1400); return () => clearTimeout(id); } }, [t.wynik[0], t.wynik[1]]);
   const herb = (i: 0 | 1) => t.herby[i]
     ? <Image source={{ uri: t.herby[i] }} style={{ width: 20, height: 20, marginHorizontal: 4 }} resizeMode="contain" />
     : <View style={{ width: 10, height: 20, backgroundColor: t.barwy[i], marginHorizontal: 4, borderRadius: 2 }} />;
+  if (tylkoNapis) return t.napis && !NAPISY_MOSTU.has(t.napis) ? (
+    <View pointerEvents="none" style={{ position: "absolute", top: uk.strefy.t + 58, alignSelf: "center", alignItems: "center", transform: [{ scale: 0.75 }] }} testID="napis-pod-oprawa">
+      <View style={{ backgroundColor: "rgba(10,20,34,0.82)", borderRadius: 4, paddingHorizontal: 12, paddingVertical: 3, borderBottomWidth: 2, borderBottomColor: "#f4c430" }} testID="napis-meczu">
+        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, letterSpacing: 1.5 }}>{t.napis}</Text>
+      </View>
+    </View>) : null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: uk.strefy.t + 6, alignSelf: "center", alignItems: "center", transform: [{ scale: 0.75 }] }} testID="tabelka-wyniku">
       <View style={{ flexDirection: "row", alignItems: "stretch", borderRadius: 6, overflow: "hidden", backgroundColor: "rgba(10,20,34,0.88)" }}>
