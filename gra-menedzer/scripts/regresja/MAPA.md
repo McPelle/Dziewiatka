@@ -178,6 +178,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 9 | Kalendarz: zawodnik klubu 11 × 11 grający też w III lidze futsalu ZPN i w 1 Lidze plażowej — 730 dni bez dnia z dwoma meczami (mecz 11 × 11 ma pierwszeństwo) [łańcuch: scripts/futsalPlaza3d/kalendarzSekcji.ts → dzien.rozegrajLigi (zagrali, meczLigowyKlubuWDniu, naKadrze, naZgrupowaniu)] | `parytet-trybow (100)` [łańcuch] |
 | 10 | Kariera zawodnika (gracz) w hali i na plaży przez 3 sezony: oferty, wnioski o zgodę klubu (także po wygaśnięciu zgody z nowym sezonem), odmowy, dołączenie, mecze, gole, historia — ta sama ścieżka dnia co w 11 × 11 [łańcuch: scripts/futsalPlaza3d/karieraZawodnikaFP.ts → dalejDzienZawodnika → futsalPlazaDnia] | `parytet-trybow (100)` [łańcuch] |
 | 11 | Puchar Polski w futsalu 2026/27: etap ZPN, I runda 24 mecze (32 z II ligi + 16 zdobywców ZPN), 1/32 — 32 mecze (16 z FE, 24 z I ligi), jeden mecz u niżej sklasyfikowanego do 1/4, 1/2 i finał w dwumeczu (1 i 3 maja) [łańcuch: puchar.rundyFutsalu → postepPucharu] | `parytet-trybow (100)` [łańcuch] |
+| 12 | Transfer w 11 × 11 a hala: zgoda wygasa przy zmianie klubu macierzystego, klub z sekcją futsalu — tylko własna sekcja (VII/104 art. 3), jeden klub drugiej dyscypliny w sezonie (art. 4), nowy sezon bez blokady [łańcuch: zgoda.zgodyDnia, uprawnienie] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.19
 
