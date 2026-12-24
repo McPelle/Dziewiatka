@@ -103,6 +103,8 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - Euro Winners Cup: BSWW nie publikuje zasad zgłoszeń (ile klubów z kraju, czy jedzie mistrz) ani formatu baraży — MODEL.
 - Kalendarz plaży 2026: oficjalny terminarz turniejów Ekstraklasy niedostępny (pzpn.pl, laczynaspilka.pl 403) — daty turniejów MODEL; format MP z półfinałem (KPZPN) do weryfikacji regulaminem MP.
 
+- Wyniki I/II/III ligi futsalu (do kalibracji rozkładu goli, 2.1.24): niedostępne — laczynaspilka.pl i pzpn.pl 403, Wikipedia 429; kalibracja tylko na 837 meczach Futsal Ekstraklasy 2023–2026 (futsalekstraklasa.pl). Plaża: brak opublikowanych wyników (MODEL).
+
 ## CO JEST W TOKU
 - **Luka do 2.1.23 (sesja 4, 24.12.2026): mecz na żywo odwołany przez sędziego.** Przełożenia (d2, `zalegleMecze.ts`): gdy sędzia odwoła mecz ligowy klubu gracza (boisko, mgła, wichura, burza), a gracz obejrzał go już na żywo, wynik transmisji przepada („Mecz obejrzany na żywo nie został zaliczony”) i mecz staje się zaległy. Do zrobienia: przed meczem na żywo sprawdzić decyzję sędziego (`pogodaWDniuMeczu` — uwaga na akcję odśnieżania tego dnia) i zamiast transmisji pokazać odwołanie z terminem zastępczym. Etap 2 przełożeń: koszty i walkower za nieprzygotowane boisko.
 - **Do sprawdzenia (sesja 2, 24.12.2026): uchwała PZPN o statusie zawodnika.** Zawodnik przesunięty z rezerw do pierwszego zespołu na szczeblu z umowami zawodowymi zostaje na dotychczasowym typie umowy do przełomu sezonu (`aktualizujTypyKontraktow` w `sezon.ts`); wczytanie zapisu robi to samo. Bez źródła PZPN reguły nie zmieniamy.
