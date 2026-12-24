@@ -487,6 +487,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const krok = (r?: THREE.WebGLRenderer, s?: THREE.Object3D, c?: THREE.Camera) => {
     const t = performance.now(), dt = Math.min(0.1, (t - ost) / 1000); ost = t;
     if (zywa && r && c && zywa.sprawdzLod(r, c) === 0) return; // plan ogólny: bez mimiki (twarzZywa)
+    const eP = zywa?.krokPrzebiegu(dt); if (eP) cel = morfyMimiki(p.mimika, eP); // E5: przebieg emocji w czasie (twarzMeczu/przebiegEmocji — narastanie, szczyt, wygaszenie)
     const a = 1 - Math.exp(-tempo * dt);
     for (const k of MIMIKA_PELNA) akt[k] = (akt[k] ?? 0) + ((cel[k] ?? 0) - (akt[k] ?? 0)) * a;
     if (!zywa || !r) { doMrug -= dt; if (doMrug <= 0) { mrug = 0.16; doMrug = (60 / p.mimika.mruganie) * (0.5 + Math.random()); } }
