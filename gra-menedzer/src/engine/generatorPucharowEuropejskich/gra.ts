@@ -66,6 +66,28 @@ function kandydat(s: StanGry, id: string): PolskiKandydat {
   return { k: KLUCZ(id), nazwa: s.kluby[id].nazwa, sila: Math.round(silaKlubu(s, id) * 10) / 10, idGry: id, licencja: licencjaUefa(s, id) };
 }
 
+/** MODEL (zrodla KALIBRACJA_PL): siła polskiego klubu na skali `sila` klubów zagranicznych.
+ *  Siła polskich klubów to średnia top 11 kadry gry (skala umiejętności świata gry), a siła klubów zagranicznych — model z punktów
+ *  UEFA (scripts/puchary-europejskie/buduj_kluby.py); bez kalibracji Lech (81) = Club Brugge (81), a Slavia 74, Celtic 75 —
+ *  współczynnik Polski ok. 13–16 pkt/sezon, Polska 8.–9. w rankingu (realnie 4,625 / 7,75 / 6,875 / 11,75 / 15,75 w 2021/22–2025/26,
+ *  API UEFA comp.uefa.com/v2/coefficients; ranking 2026: 12.). Kalibracja: przesunięcie δ liczone przy tworzeniu sezonu UEFA tak,
+ *  by średnia siła 5 najlepszych drużyn poprzedniej tabeli Ekstraklasy = KOTWICA_PL — średnia top 5 federacji z okolic 12.–15. miejsca
+ *  rankingu w danych gry 2026/27 (Czechy 70,4, Grecja 71,6, Dania ok. 70, Austria 69,2, Szkocja 67,6); mistrz Polski ok. 72–73
+ *  (mistrzowie tych federacji: Slavia 74, Celtic 75, Salzburg 74, Bodø/Glimt 73). Kotwica dobrana testerem
+ *  (scripts/rozgrywki/uefaPolska.ts, ziarna 2026 i 7): 69 → 7,5 pkt i spadek PL na 19., 70,5 → 10,2–10,7 pkt i PL 10.–12., 70 — środek.
+ *  δ liczone co sezon od bieżącego poziomu ligi, więc wzrost/spadek siły kadr świata gry nie dryfuje współczynnika; różnice między
+ *  polskimi klubami zostają bez zmian. Dotyczy tylko symulacji modelem (mecze polskich klubów AI: λ w symulacja.lambdy, karne) i pola
+ *  Uczestnik.sila; mecz klubu gracza (symulowany i na żywo) to ten sam silnik meczu gry na kadrach (grajGracza → zagrajMecz /
+ *  meczZeScenariusza, rywal — klub-gość z siłą z modelu) — bez zmian, więc sim = live dla klubu gracza zachowane. Otwarte: klub gracza
+ *  gra dalej na skali bez kalibracji (umiejętności gości ≈ sila UEFA) — ujednolicenie wymagałoby gości z umiejętnościami + δ. */
+export const KOTWICA_PL = 70;
+export function kalibracjaPL(tabela: PolskiKandydat[]): number {
+  const top = tabela.slice(0, 5).map((x) => x.sila); if (!top.length) return 0;
+  return Math.round((top.reduce((a, b) => a + b, 0) / top.length - KOTWICA_PL) * 10) / 10;
+}
+/** Siła polskiego klubu w skali UEFA (sezony utworzone przed kalibracją — bez przesunięcia: sz.kalibracjaPL brak). */
+export const silaPLwUefa = (sz: SezonUefa, x: number) => Math.round((x - (sz.kalibracjaPL ?? 0)) * 10) / 10;
+
 /** Nowy sezon UEFA dla świata gry. */
 export function nowySezonGry(s: StanGry, rok: number, dzis: string): SezonUefa {
   const h = historia(s);
@@ -78,6 +100,8 @@ export function nowySezonGry(s: StanGry, rok: number, dzis: string): SezonUefa {
   const { wejscie, przydzialPL } = obsadaSezonu(rok, ziarno, h, { tabela, zdobywcaPP: pp });
   const sz = utworzSezon(wejscie);
   sz.przydzialPL = przydzialPL;
+  sz.kalibracjaPL = kalibracjaPL(tabela); // kalibracja od nowego sezonu UEFA (sezon trwający w starym zapisie — bez flagi, bez zmiany)
+  for (const u of Object.values(sz.uczestnicy)) if (u.kraj === "POL") u.sila = silaPLwUefa(sz, u.sila);
   sz.pozno = dzis > `${rok}-07-06` && !!s.europa && !s.europa.zGeneratora; // stary zapis w trakcie eliminacji — ten sezon gra stary moduł
   const miejsce = sz.ranking.indexOf("POL") + 1;
   const bez = tabela.slice(0, 6).filter((x) => x.licencja === false).map((x) => x.nazwa);
@@ -155,7 +179,7 @@ export function archiwizuj(h: HistoriaUefa, sz: SezonUefa) {
 function silnikGry(s: StanGry): Silnik {
   return {
     graj: (m, sz, k) => (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub) && s.kluby[s.mojKlub] ? grajGracza(s, sz, m, k) : undefined),
-    sila: (k, sz) => { const id = idGry(k); return id && s.kluby[id] ? (sz ? silaUefa(s, sz, id) : silaKlubu(s, id)) : undefined; },
+    sila: (k, sz) => { const id = idGry(k); return id && s.kluby[id] ? (sz ? silaPLwUefa(sz, silaUefa(s, sz, id)) : silaKlubu(s, id)) : undefined; }, // kalibracja do skali UEFA (MODEL, kalibracjaPL)
     poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) { otoczenie(s, sz, m);
       for (const t of kibiceUefa(s, { id: m.id, dom: idGry(m.d), gosc: idGry(m.g), domNazwa: sz.uczestnicy[m.d]?.nazwa ?? m.d, goscNazwa: sz.uczestnicy[m.g]?.nazwa ?? m.g, final: m.e === "F" })) wiad(s, t); /* łatka 1.10: kibice w pucharach (kary UEFA, sankcje) */ m20MeczUefaTla(s, [idGry(m.d), idGry(m.g)], m.r, ETAPY_ELIM.includes(m.e), m.id); } }, // mlodziezowiec20: minuty polskich klubów AI
     kadra: (k, sz) => kadraDoSkladu(s, sz, k),
