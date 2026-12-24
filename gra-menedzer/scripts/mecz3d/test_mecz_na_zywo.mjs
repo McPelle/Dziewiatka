@@ -61,4 +61,5 @@ console.log("minuta na tabelce:", await p.evaluate(() => [...document.querySelec
 console.log("pora sceny:", await p.evaluate(() => { const c = [...document.querySelectorAll("*")]; return (window).__poraSceny ?? null; }));
 console.log("komentarz3d:", await p.evaluate(() => JSON.stringify(window.__komentarz3d ?? null).slice(0, 300)));
 console.log("canvas:", await p.evaluate(() => document.querySelectorAll("canvas").length), "błędy:", [...new Set(bl)].slice(0, 6));
+console.log("fazy sceny (programy, materiały):", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
 await b.close(); srv.close(); process.exit(0);
