@@ -8472,9 +8472,14 @@ async function sekcja263ZapisJakGraCiagla() {
   const s2 = JSON.parse(JSON.stringify(s)) as StanGry; // wczytanie: nowy obiekt stanu = pusta pamięć modułu
   const po = JSON.stringify(Object.values(s2.kluby).filter((k) => k && !k.pozaLiga).slice(0, 40).map((k) => B.budzetKlubu(s2, k)));
   ok(przed === po && !!s2.budzetyWe?.k && Object.keys(s2.budzetyWe.k).length >= 40, `plan budżetu ${kl.length} klubów po zapisie identyczny mimo zmian renomy i pojemności (wejścia planu w zapisie: ${Object.keys(s2.budzetyWe?.k ?? {}).length})`);
+  // plany okresu przygotowawczego klubów AI: liczone raz (kasa klubów, terminy UEFA z tej chwili) — po zapisie te same
+  const OP = await import("../../src/engine/generatorOkresuPrzygotowawczego/ai"), RM = await import("../../src/engine/resetModulow");
+  const p0 = JSON.stringify(OP.planyAI(s2, "zima")); for (const k of Object.values(s2.kluby)) if (k) k.kasa = k.kasa * 3 + 1e6;
+  const s3 = JSON.parse(JSON.stringify(s2)) as StanGry; RM.wyczyscPamiecModulow(); const p1 = JSON.stringify(OP.planyAI(s3, "zima"));
+  ok(p0 === p1 && Object.keys(s3.okresAIWe ?? {}).length >= 1, "plany okresu przygotowawczego klubów AI po zapisie i wyczyszczeniu pamięci modułów te same mimo zmiany kasy (wejścia planów w zapisie)");
   const fa = czytaj("src/engine/rownowaga/formacjaAI.ts"), zp = czytaj("src/ui/zapis.ts"), tr = czytaj("src/engine/generatorTreningu/stan.ts");
   ok(/s\.formacjeAI = \{ klucz, m: \{\} \}/.test(fa) && !/new WeakMap/.test(fa), "formacje trenerów AI w kolejce: w stanie gry (s.formacjeAI), nie w pamięci modułu");
-  ok(/filter\(\(z\) => z\?\.at\)/.test(zp) && /if \(!s\.talenty\) zapewnijTalenty/.test(zp) && /if \(s\.budowaWersja == null\) zapewnijBudowe\(s\)/.test(zp) && /some\(\(z\) => z\?\.bio\)\)\) zapewnijBiografie/.test(zp) && !/^\s*sprzatnijTrening\(s\);/m.test(tr.split("export function migrujTrening")[1] ?? ""),
+  ok(/filter\(\(z\) => z\?\.at\)/.test(zp) && /if \(!s\.talenty\) zapewnijTalenty/.test(zp) && /if \(s\.budowaWersja == null\) zapewnijBudowe\(s\)/.test(zp) && /some\(\(z\) => z\?\.bio\)\) zapewnijBiografie/.test(zp) && !/^\s*sprzatnijTrening\(s\);/m.test(tr.split("export function migrujTrening")[1] ?? ""),
     "wczytanie: osoby z ostatniego dnia — umiejętności, budowa i biografia następnego dnia (jak bez przerwy); kotwice talentów tylko przy 1. migracji; sprzątanie treningu tylko co tydzień");
   // krótki przebieg: 110 dni kariery menedżera ze startu z zapisu 2.1.18, w trybie „zapisy” zapis i wczytanie co miesiąc
   const KAT = process.env.DZ_STARE_ZAPISY || path.join(os.tmpdir(), "dz-stare-zapisy");
