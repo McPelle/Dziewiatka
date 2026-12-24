@@ -62,6 +62,11 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
       if (await przeladowano()) { przeladO++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
       if (await wMenu()) { resetyO++; await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
       if (i === 1 || i % 20 === 0) await pomiar(i);
+      // DZ_PROBKI_STERTY: próbkowanie alokacji od 20. do 40. obrotu — po odśmiecaniu zostają obiekty żywe (miejsca alokacji bez limitu)
+      if (process.env.DZ_PROBKI_STERTY && i === 20) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }).catch(() => {});
+      if (process.env.DZ_PROBKI_STERTY && i === 40) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const { profile } = await cdp.send('HeapProfiler.getSamplingProfile'); await cdp.send('HeapProfiler.stopSampling').catch(() => {});
+        const agg = new Map(); const idz = (n, sciezka) => { const f = n.callFrame; const nm = `${f.functionName || 'anon'}@${(f.url || '').split('/').pop().replace(/-[0-9a-f]{16}\.js$/, '').slice(0, 20)}:${f.lineNumber}`; const sc = [...sciezka, nm]; if (n.selfSize) { const k = sc.slice(-4).join(' < '); agg.set(k, (agg.get(k) || 0) + n.selfSize); } for (const c of n.children || []) idz(c, sc); };
+        idz(profile.head, []); console.log('STERTA 20→40 (żywe po GC, MB): ' + [...agg].sort((a, c) => c[1] - a[1]).slice(0, 15).map(([k, v]) => `${(v / 1048576).toFixed(1)} ${k}`).join('\n')); }
     }
     console.log(`OBROTY ${NO}: resety do menu ${resetyO}, przeładowania ${przeladO}`);
   }
