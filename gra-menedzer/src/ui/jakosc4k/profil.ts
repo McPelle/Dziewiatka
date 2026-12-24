@@ -44,9 +44,9 @@ export interface ParametryProfilu {
 
 export const PARAMETRY: Record<ProfilGrafiki, ParametryProfilu> = {
   slaby: { profil: "slaby", etykieta: "Słaby", dprMaks: 1.5, pikseleMaks: 1.3e6, teksturaMaks: 1024, skalaTekstur: 0.5, anizotropia: 2, cienie: 0, cienieMiekkie: false, antyaliasing: false, tlum: { maks: 9000, pelneDo: 0, budzet3d: 0 }, fpsCel: 30, budzetMB: 96, lekka: true },
-  // tłum 32 000 sylwetek także na średnim i wysokim (sesja 7, Lech–Cracovia: 22 000 przy 34 tys. widzów rysowało co trzecie
+  // tłum 32 000 sylwetek także na wysokim; średni zostaje 22 000 do pomiaru na telefonie (koordynator 24.12) (sesja 7, Lech–Cracovia: 22 000 przy 34 tys. widzów rysowało co trzecie
   // zajęte miejsce puste; sylwetka = 2 trójkąty bez cienia — płynność iPhone w studiu bez zmian)
-  sredni: { profil: "sredni", etykieta: "Średni", dprMaks: 2, pikseleMaks: 3.7e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 4, cienie: 1024, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 32000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 192, lekka: false },
+  sredni: { profil: "sredni", etykieta: "Średni", dprMaks: 2, pikseleMaks: 3.7e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 4, cienie: 1024, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 22000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 192, lekka: false },
   wysoki: { profil: "wysoki", etykieta: "Wysoki", dprMaks: 2, pikseleMaks: 5.9e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 8, cienie: 2048, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 32000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 384, lekka: false },
   ultra: { profil: "ultra", etykieta: "4K", dprMaks: 3, pikseleMaks: 8.3e6, teksturaMaks: 4096, skalaTekstur: 2, anizotropia: 16, cienie: 4096, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 32000, pelneDo: 60, budzet3d: 1400 }, fpsCel: 60, budzetMB: 768, lekka: false },
 };
