@@ -10033,6 +10033,8 @@ async function sekcja283ObrazyWOsobnychZadaniach() {
   ok(/if \(\+\+n % 6 === 0\) await klatka\(\); else await nowyTakt\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
   const rdP = czytaj("src/ui/obraz3d/renderer.ts"); // 2.1.23: wspólne przygotujRender (tekstury po jednej na zadanie, siatki porcjami, haczyki klatki wyłączone)
   ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*await nowyTakt\(\); \}/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
+  // 2.1.25: porcje materiałów (to samo rdP)
+  ok(/porcja = 3, porcjaMaterialow = 4\) \{/.test(rdP) && /o\.visible = widocz\[k\] && teraz\.has\(o\);/.test(rdP) && /\} finally \{ siatki\.forEach\(\(o, k\) => \{ o\.visible = widocz\[k\]; \}\); \}/.test(rdP), "przygotujRender: shadery porcjami materiałów (reszta siatek niewidoczna tylko na czas compile, potem przywrócona) przed compileAsync — wspólne miejsce dla obrazów 3D i meczu (S4)");
 }
 async function sekcja282MechanizmUrazuTegoDnia() {
   console.log("\n282. 2.1.23 — mechanizm urazu (P55) tylko z losowania tego samego dnia — uraz nadany później taki sam z zapisem i bez");
