@@ -27,7 +27,9 @@ async function main() {
       const typ = (t: string) => ws.filter((x) => x.t === t).length;
       const kw = ws.filter((x) => (x.t === "kupno" || x.t === "klauzula" || x.t === "transfer") && (x.k ?? 0) > 0).map((x) => x.k!).sort((a, b) => a - b);
       const zagr = w.filter((x) => x.od && poNazwie.get(x.od)?.poziom === p && !x.do).length;
-      console.log(`   szczebel ${p}: przyjścia ${ws.length} (${(ws.length / kluby).toFixed(1)}/klub) · kupno ${typ("kupno") + typ("transfer")} · wolny ${typ("wolny") + typ("bosman") + typ("umowaWstepna")} · wypoż. ${typ("wypozyczenie")} · klauzula ${typ("klauzula")} · kwoty: mediana ${kw.length ? f(kw[Math.floor(kw.length / 2)]) : "—"} p90 ${kw.length ? f(kw[Math.floor(kw.length * 0.9)]) : "—"} max ${kw.length ? f(kw[kw.length - 1]) : "—"} suma ${f(kw.reduce((a, b) => a + b, 0))} zł · odejścia bez klubu ${zagr}`);
+      const zagranica = w.filter((x) => x.od && poNazwie.get(x.od)?.poziom === p && x.do && !poNazwie.has(x.do) && (x.k ?? 0) > 0); // sprzedaż do klubu spoza gry (generatorRynku/zagranica)
+      const zgS = zagranica.reduce((a, x) => a + (x.k ?? 0), 0);
+      console.log(`   szczebel ${p}: przyjścia ${ws.length} (${(ws.length / kluby).toFixed(1)}/klub) · kupno ${typ("kupno") + typ("transfer")} · wolny ${typ("wolny") + typ("bosman") + typ("umowaWstepna")} · wypoż. ${typ("wypozyczenie")} · klauzula ${typ("klauzula")} · kwoty: mediana ${kw.length ? f(kw[Math.floor(kw.length / 2)]) : "—"} p90 ${kw.length ? f(kw[Math.floor(kw.length * 0.9)]) : "—"} max ${kw.length ? f(kw[kw.length - 1]) : "—"} suma ${f(kw.reduce((a, b) => a + b, 0))} zł · odejścia bez klubu ${zagr} · za granicę ${zagranica.length} za ${f(zgS)} zł`);
     }
     if (s.koniecSezonu) nowySezon(s); else break;
   }
