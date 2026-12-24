@@ -782,8 +782,11 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         }
       }
       if (o.goscie) goscieDiag.push(`${z.klucz}:${aGosc.reduce((a, b) => a + b, 0)}/${n}`);
-      const ileSz = Math.round(n * (mlyn ? 0.6 : 0.12)), szalIdx = new Int32Array(ileSz); // poza młynem szalik ma co ósmy kibic
-      for (let i = 0; i < ileSz; i++) szalIdx[i] = Math.floor(r() * n);
+      // szalik tylko u zajętego, widocznego kibica (uwaga koordynatora, zrzuty sesji 3: szaliki „nad pustymi miejscami”): indeksy
+      // bez powtórzeń i rosnąco — liczba rysowanych = szaliki osób o indeksie < bieżącej liczby kibiców (wychodzenie, schowany górny poziom)
+      const ileSz0 = Math.round(n * (mlyn ? 0.6 : 0.12)); // poza młynem szalik ma co ósmy kibic
+      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
+      const ileSz = szalIdx.length;
       let szal: THREE.InstancedMesh | undefined;
       if (ileSz && !o.lekka) {
         // szalik: gruby (17 cm), oświetlony, w pasy barw klubu z frędzlami na końcach
@@ -808,7 +811,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         for (let i = 0; i < ileSz; i++) { const b = szalIdx[i]; szal.setColorAt(i, col.set(aGosc[b] && o.goscie ? o.goscie.kolory[0] : kol1));
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
-        szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { sz0.count = (!ukryj || ukryj(cam) === 0) && obrysK.distanceToPoint(cam.position) < 110 ? ileSz : 0; }; } // trybuna przy kamerze schowana → bez „latających” szalików; LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
+        szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
+          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) while (c < ileSz && szalIdx[c] < wid) c++; sz0.count = c; }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
         grupa.add(szal);
       }
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
