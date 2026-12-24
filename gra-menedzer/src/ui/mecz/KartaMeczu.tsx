@@ -3,6 +3,7 @@
 // Mecz przyszły → zapowiedź (forma, tabela, bezpośrednie mecze, kontuzje i pauzy, przewidywane składy, stadion, sędzia).
 // Dane zapowiedzi: engine/kartaMeczu.ts; krótki zapis meczów tła: engine/zdarzeniaKompakt.ts.
 import { useMemo, useState, type ReactNode } from "react";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { Liga, StanGry, Wynik } from "../../engine/types";
 import { zapowiedzMeczu, type ZnakFormy } from "../../engine/kartaMeczu";
@@ -77,7 +78,7 @@ function Naglowek({ s, m, srodek }: { s: StanGry; m: MeczKarty; srodek: ReactNod
   const Strona = ({ k, nazwa }: { k?: typeof d; nazwa?: string }) => (
     <View style={{ flex: 1, alignItems: "center" }}>
       {k ? <Herb klub={k} rozmiar={52} /> : nazwa ? <HerbKlubuNazwa s={s} nazwa={nazwa.replace(/\s+(U-\d+|II|III)$/, "")} rozmiar={52} brak="zagranica" /> : null}
-      <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13.5, fontWeight: k?.id === s.mojKlub ? "900" : "700", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{k?.nazwa ?? nazwa ?? "?"}</Text>
+      <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13.5, fontWeight: k?.id === s.mojKlub ? "900" : "700", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{nazwaWyswietlana(k?.nazwa ?? nazwa) ?? "?"}</Text>
     </View>
   );
   return (
@@ -92,7 +93,7 @@ function Naglowek({ s, m, srodek }: { s: StanGry; m: MeczKarty; srodek: ReactNod
 /** Zapowiedź meczu przyszłego. */
 function Zapowiedz({ s, m, profil }: { s: StanGry; m: MeczKarty; profil: (id: string) => void }) {
   const z = useMemo(() => zapowiedzMeczu(s, m.dom, m.gosc, { liga: m.liga, kolejka: m.kolejka }), [s, m.dom, m.gosc, m.kolejka, m.liga]);
-  const nazwa = (id: string) => s.kluby[id]?.nazwa ?? "?";
+  const nazwa = (id: string) => nazwaWyswietlana(s.kluby[id]?.nazwa) ?? "?";
   const zaw = (id: string) => s.zawodnicy[id];
   const Dwie = ({ tytul, a, b }: { tytul: string; a: ReactNode; b: ReactNode }) => (
     <View style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }}>

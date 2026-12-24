@@ -1,6 +1,7 @@
 // Relacja z rozegranego meczu (wynik, przebieg minuta po minucie, sędziowie, statystyki, oceny, analiza) — wspólna dla
 // terminarza klubu, pucharu i karty meczu (src/ui/mecz/KartaMeczu.tsx). Wydzielona z Terminarz.tsx (bez cyklu importów).
 import { numerPrzepisu, powodKartkiZOpisu } from "../../engine/przepisyIfab/raport";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 import { Text, View } from "react-native";
 import { mojaLiga } from "../../engine/sezon";
 import type { StanGry, Wynik } from "../../engine/types";
@@ -54,8 +55,8 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
     <View style={st.karta}>
       {/* wynik jak grafika TV (ds/ekranyGry TablicaMeczu) + plakietka W/R/P z perspektywy Twojego klubu (ds/ekrany ZnakWyniku) */}
       <TablicaMeczu wKarcie styl={{ marginTop: 0 }} nadtytul={tytul ?? "Ostatni mecz"} wynik={[w.gd, w.gg]} wynikPodpis="KONIEC"
-        dom={{ znak: <Herb klub={dom} rozmiar={50} />, nazwa: dom.nazwa, moj: dom.id === s.mojKlub }}
-        gosc={{ znak: <Herb klub={gosc} rozmiar={50} />, nazwa: gosc.nazwa, moj: gosc.id === s.mojKlub }}
+        dom={{ znak: <Herb klub={dom} rozmiar={50} />, nazwa: nazwaWyswietlana(dom.nazwa), moj: dom.id === s.mojKlub }}
+        gosc={{ znak: <Herb klub={gosc} rozmiar={50} />, nazwa: nazwaWyswietlana(gosc.nazwa), moj: gosc.id === s.mojKlub }}
         dodatek={(dom.id === s.mojKlub || gosc.id === s.mojKlub) ? (() => { const moje = dom.id === s.mojKlub ? w.gd : w.gg, ich = dom.id === s.mojKlub ? w.gg : w.gd; const r = rodzajWyniku(moje, ich); return (
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingBottom: 10 }}>
             <ZnakWyniku tekst={r === "W" ? "WYGRANA" : r === "P" ? "PORAŻKA" : "REMIS"} rodzaj={r} szer={92} />
@@ -111,7 +112,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
           {(() => { const [i0, ...r] = w.sedzia!.glowny.split(" "); const d = daneKs(i0, r.join(" ")); return d ? <Text style={[st.maly, { textAlign: "center", color: K.szary }]}>{[d.zpn, d.miasto, d.kat?.toLowerCase(), d.fifa].filter(Boolean).join(" · ")}</Text> : null; })()}
           {w.sedzia.klasa && <Text style={[st.maly, { textAlign: "center", color: w.sedzia.real ? K.zielony : K.szary }]}>{w.sedzia.klasa}</Text>}
           {w.sedzia.asystenci.length > 0 && <Text style={[st.maly, { textAlign: "center" }]}>Asystenci: {w.sedzia.asystenci.join(", ")}</Text>}
-          {w.sedzia.klubowi && w.sedzia.asystenci.length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Asystenci klubowi: {[s.kluby[w.dom]?.nazwa ?? "gospodarze", s.kluby[w.gosc]?.nazwa ?? "goście"].join(" i ")} (kolegium delegowało tylko sędziego głównego)</Text> /* P22 */}
+          {w.sedzia.klubowi && w.sedzia.asystenci.length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Asystenci klubowi: {[nazwaWyswietlana(s.kluby[w.dom]?.nazwa) ?? "gospodarze", nazwaWyswietlana(s.kluby[w.gosc]?.nazwa) ?? "goście"].join(" i ")} (kolegium delegowało tylko sędziego głównego)</Text> /* P22 */}
           {w.sedzia.techniczny && <Text style={[st.maly, { textAlign: "center" }]}>Techniczny (4.): {w.sedzia.techniczny}</Text>}
           {w.sedzia.var && (
             <Text style={[st.maly, { textAlign: "center" }]}>
