@@ -30,7 +30,8 @@ Niedokończonych zmian (WIP) w chwili wstrzymania: brak — drzewo czyste, wszys
 |---|---|---|---|
 | Akustyka hali / plaży, pogłos obiektu, spiker i komentator w pogłosie | gotowe | 11551b8b2, 12d7940ca, ff0230731 | tester dźwięku OK |
 | Spiker przez nagłośnienie obiektu (barwa wg szczebla, echo z geometrii, megafon) | gotowe | 177ea8d8d | `scripts/glosy/spiker_obiekty.ts` ✓ |
-| Hak `naglosnienie` dla spikera hali i plaży | do podpięcia przez sesję 3 po scaleniu 2.1.19 | — | — |
+| Hak `naglosnienie` dla spikera hali i plaży | gotowe — podpięte w 2.1.23 (spikerObiektuFP → spikerFP → powiedzSpiker; pogłos z dzwiekFP); 2.1.24: obiektZPoglosu wspólne dla silnika i testu | bf53f6405, e9ba7b31e | `scripts/glosy/spiker_fp_naglosnienie.ts` ✓ |
+| Unikalne głosy nowych osób (spikerzy hali i plaży, trenerzy tymczasowi, prawdziwi prezesi, goście życia klubu) | gotowe — bez zmian u źródła (każda grupa ma własne DNA) | — | `scripts/glosy/unikalnosc_nowe_osoby.ts` ✓ |
 | Unikalność głosów (rozsuwanie po DNA, Rozmowa/Konferencja z DNA) | gotowe | 415afe6fe | `scripts/glosy/unikalnosc10.ts` ✓ |
 | Zwiad TTS (licencje Piper / RHVoice / Coqui) | gotowe, decyzja: zostają 3 głosy Piper | a8d3a5a90 | — |
 | Muzyka: 50 utworów (FluidSynth + FluidR3_GM, −16 LUFS) | gotowe | 6588d992b, 46104c2a5 | — |
