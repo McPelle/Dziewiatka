@@ -121,7 +121,7 @@ import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacj
 import { planPodRywala } from "./karuzelaTrenerska/planMeczu"; // P33: plan trenera AI na rywala // N33 + punkt 43: formacja AI (tożsamość trenera, pod rywala, poziom trudności)
 import { dopisekStylu, raportSkautaTrenera, tydzienTozsamosci } from "./karuzelaTrenerska/tozsamosc"; // punkt 43: tożsamość taktyczna trenerów AI
 import { zwolnienieAI, tydzienTymczasowych } from "./karuzelaTrenerska/tymczasowi";
-import { przegladTrenerowLigi } from "./karuzelaTrenerska/przeglad"; // sesja 6: przegląd trenerów AI zimą i latem // punkt 43: trenerzy tymczasowi klubów AI
+import { mnoznikPoziomuZwolnien, przegladTrenerowLigi } from "./karuzelaTrenerska/przeglad"; // sesja 6: przegląd trenerów AI zimą i latem // punkt 43: trenerzy tymczasowi klubów AI
 import { egzekwujLimitUE } from "./przepisyKadrowe/limitSpozaUe";
 import { wykonajDegradacje } from "./przepisyKadrowe/wycofanie";
 import { warunkiPrzerwania, poPrzerwaniu } from "./przepisyKadrowe/wypozyczenia"; // punkt 43 (#29): umowa wypożyczenia // punkt 43: degradacja po wycofaniu drużyny // punkt 43: egzekwowanie limitu spoza UE wg szczebla
@@ -1686,7 +1686,7 @@ export function trenerzyWTrakcie(s: StanGry) {
       if (rozczarowanie < 4) continue; // słaby, ale mniej-więcej zgodnie z rangą — trener zostaje (MODEL, sesja 6: próg 4 — ~7 zmian w trakcie rundy)
       // świeżo zatrudniony dostaje czas
       if (klub.trenerOd != null && klub.trenerOd >= s.sezon && frac < 0.6) continue;
-      const szansaZwol = (0.04 + Math.min(0.12, rozczarowanie * 0.02)) * mnoznikZwolnieniaStylu(s, klub.id); // im większe rozczarowanie, tym bardziej gorąca posada; P40: trener wbrew stylowi klubu — krótsza cierpliwość
+      const szansaZwol = (0.04 + Math.min(0.12, rozczarowanie * 0.02)) * mnoznikZwolnieniaStylu(s, klub.id) * mnoznikPoziomuZwolnien(klub.poziom); // im większe rozczarowanie, tym bardziej gorąca posada; P40: trener wbrew stylowi klubu — krótsza cierpliwość
       if (!szansa(szansaZwol)) continue;
       // punkt 43 (#18): okres tymczasowy (asystent, trener rezerw / U-19…) z realiami licencyjnymi albo od razu następca
       const tekst = zwolnienieAI(s, klub, rank);

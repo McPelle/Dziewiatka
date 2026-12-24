@@ -20,7 +20,7 @@ async function main() {
     for (let d = 0; d < 600 && !s.koniecSezonu; d++) { if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else break; } dalejDzien(s); zbierz(); }
     const sez = s.sezon; if (s.koniecSezonu) { nowySezon(s); zbierz(); }
     const na = (p: number) => sezonowe.filter((x) => x.poziom === p); const pow = (t: { powod: string }[]) => Object.entries(t.reduce((a, x) => ({ ...a, [x.powod]: (a[x.powod] ?? 0) + 1 }), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");
-    console.log(`sezon ${sez}: Ekstraklasa ${na(1).length} (${pow(na(1))}) · I liga ${na(2).length} · II liga ${na(3).length} · III liga ${na(4).length}`);
+    console.log(`sezon ${sez}: Ekstraklasa ${na(1).length} (${pow(na(1))}) · I liga ${na(2).length} · II liga ${na(3).length} · III liga ${na(4).length} · poziom 5–9: ${[5, 6, 7, 8, 9].map((p) => `${p}:${na(p).length}/${s.ligi.filter((l) => l.poziom === p).length}`).join(" ")} (zmian/lig)`);
     sezonowe = [];
   }
 }

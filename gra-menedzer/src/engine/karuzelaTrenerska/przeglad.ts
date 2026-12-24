@@ -10,6 +10,9 @@ import { notujZmianeTrenera } from "../kronikaSwiata/stan";
 import { stanKaruzeli, wiad } from "./stan";
 
 type Okno = "zima" | "lato";
+/** Przegląd kodu 2.1.22 (MODEL): od poziomu 5 (IV liga, klasy okręgowa–C) renoma klubów jest prawie równa, a „oczekiwane miejsce”
+ *  mało mówi — trener amatorskiej drużyny rzadziej traci pracę za tabelę (często społecznik, trudno o następcę). Szansa ×0,4. */
+export const mnoznikPoziomuZwolnien = (poziom: number) => (poziom >= 5 ? 0.4 : 1);
 /** Szansa zmiany trenera w przerwie (MODEL): rozczarowanie = miejsce w tabeli minus oczekiwane wg renomy. */
 export function szansaPrzegladu(okno: Okno, rozczarowanie: number): number {
   if (okno === "zima") return rozczarowanie >= 4 ? Math.min(0.25, 0.08 + (rozczarowanie - 4) * 0.03) : 0;
@@ -30,7 +33,7 @@ export function przegladTrenerowLigi(s: StanGry, liga: Liga, tabela: string[], o
     if (!k || kid === s.mojKlub || k.wlasny || pomin(kid) || K.tymczasowi[kid]) continue;
     if (k.trenerOd != null && k.trenerOd >= s.sezon && okno === "zima") continue; // zatrudniony w tym sezonie — dostaje wiosnę
     const rozcz = pos + 1 - (oczek.get(kid) ?? pos + 1);
-    if (!szansa(szansaPrzegladu(okno, rozcz))) continue;
+    if (!szansa(szansaPrzegladu(okno, rozcz) * mnoznikPoziomuZwolnien(k.poziom))) continue;
     const stary = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim() || "trener";
     uwolnijTrenera(s, k); obsadzWakat(s, k);
     const nowy = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim();
