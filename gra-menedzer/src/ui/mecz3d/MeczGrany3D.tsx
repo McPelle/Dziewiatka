@@ -47,7 +47,7 @@ import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
 import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
 import { dobierzStroje } from "../strojeDane";
 import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
-import { ladujRuchStudio } from "../three/ruchStudio";
+import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
@@ -496,7 +496,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (z.typ === "wolny" && dWolny <= ZASIEG_WOLNEGO) { napis = `RZUT WOLNY · ${Math.round(dWolny)} m`; napisT = 3.4; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ] && (z.typ !== "wolny" || dWolny <= ZASIEG_WOLNEGO)) rez.wymus(uj[z.typ]!, z.typ === "wolny" ? 3.2 : 2.2);
           const p = z.kto ? postacie.get(z.kto) : undefined;
-          if (p && (z.typ === "strzal" || z.typ === "podanie")) { p.poza = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = 0.45; }
+          if (p && (z.typ === "strzal" || z.typ === "podanie")) { const pz = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = p.poza === pz ? Math.max(p.pozaT, 0.4) : 0.45; p.poza = pz; } // zamach zaczęty wcześniej (od.zamach) — bez restartu klipu
           if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
@@ -522,6 +522,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // pojedynek główkowy (rdzen/glowka): klip „glowka” (wyskok) albo przyjęcie głową z miejsca ze studia ruchu, puszczony tak,
           // by szczyt / kontakt klipu wypadł w przewidzianej chwili kontaktu z piłką; doskok rywala i wychylenie zwycięzcy — w obrazie
           let tauG = -1, skokG = false;
+          // zamach strzału / podania przed kontaktem (rdzeń: odgrywacz.zamach — kopnięcie po stałym przygotowaniu): klip rusza wcześniej,
+          // tak by kontakt stopy z klipu (KONTAKT klipu studia / generatora) wypadł w chwili, gdy rdzeń wypuszcza piłkę
+          const zam = od.zamach, zamT = zam && zam.kto === id ? zam : null;
+          if (zamT) { p.poza = zamT.strzal ? "strzal" : "podanie"; p.pozaT = Math.max(p.pozaT, 0.45); }
           { const gl = od.glowka;
             if (gl && (id === gl.zw || id === gl.rw)) {
               const h = od.wyskokGlowki(id); skokG = h > 0;
@@ -542,6 +546,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (p.rig) {
             const r = p.rig, a = tauG >= 0 && skokG && r.jednorazowa && /^glowka/.test(r.jednorazowa) ? r.akcje[r.jednorazowa] : undefined;
             if (a) { a.timeScale = 1; a.time = Math.min(tauG, a.getClip().duration - 0.01); }
+            const j = zamT && r.jednorazowa ? r.jednorazowa : undefined, az = j ? r.akcje[j] : undefined;
+            if (az && j) { const kc = kontaktKlipu(j) ?? (/^strzal/.test(j) ? 0.43 : 0.4); az.timeScale = 1; az.time = Math.max(0, kc - zamT!.za); }
             p.g.position.y = Math.max(-0.25, c.y - (a ? lotKlipuGlowki(tauG, r.syl?.skok ?? 0) : 0));
           } else p.g.position.y = c.y;
           if (tauG < 0 && p.g.userData.przyjecie === "glowa") delete p.g.userData.przyjecie;

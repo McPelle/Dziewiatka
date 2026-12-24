@@ -459,6 +459,13 @@ export class Odgrywacz {
     this.ostSd = sd;
   }
 
+  /** Zbliżające się kopnięcie (strzał / podanie) zawodnika z piłką: za ile sekund padnie kontakt (koniec przygotowania w wykonaj —
+   *  czas stały, bez losowania). Tylko odczyt — scena zaczyna zamach klipu tak, by kontakt stopy wypadł w chwili kopnięcia. */
+  get zamach(): { kto: string; strzal: boolean; za: number } | null {
+    const z = this.zadania[0]; if (this.lot || this.stoi > 0 || !z || z.r !== "kopnij" || !this.przy) return null;
+    const kto = z.kto === "?" ? this.przy : z.kto; if (kto !== this.przy) return null;
+    return { kto, strzal: !!z.strzal, za: Math.max(0, (z.strzal ? 0.32 : 0.18) - this.przygot) };
+  }
   /** Planowana wysokość wyskoku [m] uczestnika bieżącego pojedynku (0 — główka z miejsca / nie uczestniczy) — scena wybiera klip. */
   wyskokGlowki(id: string): number {
     const g = this.glowka, pr = this.profilGlowki.get(id); if (!g || !pr || (id !== g.zw && id !== g.rw)) return 0;
