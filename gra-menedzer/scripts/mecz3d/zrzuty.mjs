@@ -28,8 +28,8 @@ await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const URL0 = `http://
 const pw = playwright();
 const b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
 const bledy = [];
-async function strona(hash, ua, vp = { width: 956, height: 440 }) {
-  const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, userAgent: ua, hasTouch: true });
+async function strona(hash, ua, vp = { width: 956, height: 440 }, dpr = 2) {
+  const c = await b.newContext({ viewport: vp, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true });
   const p = await c.newPage(); p.on("pageerror", (e) => { bledy.push(String(e).slice(0, 200)); if (process.env.GLOSNO) console.log("  [stos]", (e.stack ?? "").slice(0, 900)); }); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
   await p.addInitScript((fps) => { localStorage.setItem("dz_fps", fps ? "1" : "0"); localStorage.setItem("dz_renderer", "webgl"); }, hash.includes("fps=1"));
   p.on("console", (m) => { if (process.env.GLOSNO) console.log("  [konsola]", m.type(), m.text().slice(0, 300)); });
@@ -94,6 +94,48 @@ if (process.argv.includes("--wydajnosc")) {
   console.table(wyniki.map(({ fazy, ...x }) => x)); for (const x of wyniki) console.log(x.urzadzenie, "fazy:", JSON.stringify(x.fazy));
   fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
   await b.close(); srv.close(); process.exit(0);
+}
+// --zgodnosc-pilki: naturalna gra (bez wstrzykiwania), piłka w obrazie na żywo vs ta sama klatka z bufora powtórki (narz.obrazBufora —
+// ta sama funkcja co odtwarzanie), aż w buforze będzie ≥ 30 klatek z przesunięciem osłony > 2 cm (prowadzenie przy rywalu)
+if (process.argv.includes("--zgodnosc-pilki")) {
+  const { p, c } = await strona("tempo=1&profil=" + (process.env.PROFIL_URZ || "slaby") + "&widzowie=0", UA17, { width: 640, height: 300 }, 1);
+  await p.evaluate(() => { window.__rdzen.narz.diagPilki = []; window.__klatka = 1 / 60; });
+  let w = null; const t0 = Date.now();
+  while (Date.now() - t0 < Number(process.env.ZG_MS || 600000)) { await p.waitForTimeout(5000);
+    w = await p.evaluate(() => { const r = window.__rdzen.narz, d = r.diagPilki, zyw = new Map(); for (const e of d) zyw.set(e[0], e);
+      let n = 0, maks = 0, osl = 0, oslMaks = 0; for (const [nr, e] of zyw) { const b = r.obrazBufora(nr); if (!b) continue; n++; maks = Math.max(maks, Math.hypot(b[0] - e[1], b[1] - e[2], b[2] - e[3])); if (e[5] > 0.02) osl++; oslMaks = Math.max(oslMaks, e[5]); }
+      if (d.length > 4000) d.splice(0, d.length - 2000); return { porownane: n, maksM: maks, klatekZOslona: osl, oslonaMaksM: +oslMaks.toFixed(3), t: +window.__rdzen.o.t.toFixed(1) }; });
+    console.log("  ", JSON.stringify(w)); if (w.klatekZOslona >= 30) break; }
+  console.log("  ZGODNOŚĆ PIŁKI (bufor vs na żywo):", JSON.stringify(w));
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --powtorka-ujecia: gol wstrzyknięty minutą (rajd + strzał), potem powtórka gola: zrzut każdego ujęcia (DPR 1, małe JPG) i pomiar
+// zgodności piłki: obraz piłki w powtórce vs na żywo dla tych samych klatek bufora (narz.diagPilki). POMIN=1 — test pominięcia.
+if (process.argv.includes("--powtorka-ujecia")) {
+  const { p, c } = await strona("tempo=1&profil=" + (process.env.PROFIL_URZ || "iphone17promax") + "&widzowie=" + (process.env.WIDZOWIE ?? "0"), UA17, { width: 800, height: 367 }, 1);
+  await p.waitForTimeout(3000); // minuta wstrzyknięta w trakcie bieżącej (odgrywacz zaczyna ją od razu; tylko test)
+  await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9], b2 = m.dom.naBoisku[10] ?? a; r.narz.diagPilki = [];
+    r.o.minuta({ sek: [{ x: 58, y: 50, nosnik: a }, { x: 72, y: 50, nosnik: a }, { x: 80, y: 49, nosnik: a }, { x: 85, y: 52, nosnik: a }, { x: 100, y: 46, h: 1.4, nosnik: a, zdarzenie: "gol" }], klucz: "zrzut|gol", delta: { strz: [1, 0], faule: [0, 0], gole: [1, 0] }, kartki: [] });
+    window.__klatka = 1 / 60; });
+  await p.waitForFunction(() => !!window.__rdzen.narz.powtorka, null, { timeout: 1500000, polling: 100 });
+  const t0 = Date.now(); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  const wyj = path.join(WYJ, "powtorka_mg3d"); fs.mkdirSync(wyj, { recursive: true });
+  const byly = new Set(), kol = []; let pominieto = false;
+  for (;;) {
+    const st = await p.evaluate(() => ({ uj: window.__rdzen.narz.powtorka, u: window.__rdzen.narz.powtorkaU ?? 0.5 }));
+    if (!st.uj) break;
+    if (process.env.POMIN && !pominieto && byly.size >= 2) { pominieto = true; await p.mouse.click(400, 180); console.log("  pominięcie w ujęciu", st.uj); }
+    const klucz = st.uj; if (!byly.has(klucz) && st.u >= (st.uj === "plansza" ? 0.45 : 0.5)) { byly.add(klucz); const f = path.join(wyj, `${String(byly.size).padStart(2, "0")}_${st.uj}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 70 }); kol.push(st.uj); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
+    await p.waitForTimeout(150);
+  }
+  console.log("  powtórka: ujęcia", kol.join(" → "), "· czas ściany", ((Date.now() - t0) / 1000).toFixed(0), "s");
+  await p.waitForTimeout(800);
+  const w = await p.evaluate(() => { const d = window.__rdzen.narz.diagPilki, zyw = new Map(), odt = []; for (const e of d) { if (e[4]) odt.push(e); else zyw.set(e[0], e); }
+    let n = 0, maks = 0, sr = 0, oslMaks = 0, oslN = 0; for (const e of odt) { const z = zyw.get(e[0]); if (!z) continue; const dd = Math.hypot(e[1] - z[1], e[2] - z[2], e[3] - z[3]); n++; sr += dd; maks = Math.max(maks, dd); oslMaks = Math.max(oslMaks, e[5]); if (e[5] > 0.01) oslN++; }
+    return { porownane: n, odtworzonych: odt.length, maksM: maks, srM: n ? sr / n : 0, oslonaMaksM: oslMaks, klatekZOslona: oslN, buforKB: Math.round((window.__rdzen.narz.buforPowtorkiB ?? 0) / 1024) }; });
+  console.log("  ZGODNOŚĆ PIŁKI powtórka vs na żywo:", JSON.stringify(w));
+  console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4]).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --powtorka: mecz do pierwszego gola (przyspieszony), potem klatki powtórki (zza bramki i z boku) — arkusz
 if (process.argv.includes("--powtorka")) {
