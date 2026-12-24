@@ -578,6 +578,10 @@ export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator
   }
   if (nrDniaPrzed != null) hakKalendarzaZmianyKlubu?.(s, nrDniaPrzed); // wyrównanie kalendarza do terminarza ligi nowego klubu (dzien.ts)
   try { zapewnijLudziSwiata(s); } catch (e) { console.warn("ludzie świata — start", e); } // łatka 1.6.7: ludzie ligi klubu (oba tryby)
+  // sesja 7 (audyt 10 sezonów): osoby urodzone przy starcie kariery (kluby Pucharu Polski, akademia, kadry rywali) — unikalne
+  // od razu, zanim gracz je zobaczy; wcześniej dopiero przejście pierwszego dnia zmieniało imiona już pokazanych osób (71–189
+  // imienników po starcie). Tylko nowe od przejścia nowej gry (granica licznika / znane DNA) — jak bariera przełomu sezonu.
+  try { for (let i = 0; i < 3 && ujednolicOsoby(s).zmienionych; i++) zapewnijDna(s); } catch { /* unikalność nowych osób startu kariery */ }
 }
 
 /** Skład Twojego zespołu bez dostępnego bramkarza w kadrze: asystent powołuje zmiennika-bramkarza z innego zespołu klubu
