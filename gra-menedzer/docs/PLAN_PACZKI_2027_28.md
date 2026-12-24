@@ -74,3 +74,15 @@ Zostają luki:
 * BKS Bochnia — strona klubu bez adresu (/kontakt 404); Beskid Andrychów — weryfikacja antybotowa (pominięta, bez obchodzenia);
 * poziomy 6–9 (A–C): pojemność 14 klubów wiejskich — kluby i gminy nie publikują pojemności boisk; gra zostaje przy pojemności
   generowanej (model „gminne boisko”); adresy 10 klubów A–C i rok założenia Zawiszy Sulechów — do kolejnej rundy (strony gmin).
+
+## 6. Sędziowie szczebla centralnego i CLJ 2026/27 — luki źródłowe (24.12.2026)
+
+* **Sędziowie centralni:** gra ma 320 prawdziwych sędziów (`src/data/sedziowieKs.ts`: Ekstraklasa, I i II liga — główni, asystenci,
+  techniczni, VAR) z „Listy sędziów 2026/2027” KS PZPN i komunikatów obsad (`src/engine/generatorSedziow/zrodla.ts`). Ponowne
+  porównanie z listą (`https://pzpn.pl/public/system/files/site_content/1013/7426-Listy_s%C4%99dzi%C3%B3w_20262027.pdf`) **niemożliwe:**
+  pzpn.pl (cały serwis, także strona główna) odpowiada naszemu klientowi 403 Forbidden (24.12 ok. 01:50 UTC). Bez obchodzenia —
+  luka, ponowienie później; stan gry bez zmian.
+* **CLJ U-19 / U-17:** gra nie ma prawdziwego składu grup CLJ — liga juniorów jest budowana z klubów szczebla gracza
+  (`src/engine/ligaJuniorow.ts`: poziom ≤ 2 → „Centralna Liga Juniorów”, ≤ 4 → makroregionalna). Skład grup 2026/27 publikuje PZPN
+  (pzpn.pl / Łączy Nas Piłka) — pzpn.pl 403, Łączy Nas Piłka wymaga JavaScriptu (niedostępne legalnie dla naszego klienta).
+  Luka źródłowa i luka modelu (do decyzji: czy CLJ ma mieć prawdziwy skład z paczki danych).
