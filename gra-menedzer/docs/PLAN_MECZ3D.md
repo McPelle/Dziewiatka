@@ -112,3 +112,22 @@ Plan powstał na podstawie 9 filmów gracza. Zasada: ta sama mechanika, płynno�
 - na końcu H.
 
 Każdy etap wychodzi jako osobna łatka, żeby od razu było co testować.
+
+---
+
+## Stan punktów w nowej scenie (MeczGrany3D) — aktualizowany na bieżąco (sesja 4, 2.1.24)
+Ocena wg kodu na claude/sesja4-mecz. ✅ gotowe, 🟡 częściowo, ⬜ brak. Natywnie (Android/iOS) mecz jest dziś 2D — punkt 41a.
+
+- ✅ **GOTOWE:** 9 (kamera TV), 11 (sterowanie dotykowe), 12 (znacznik), 13 (mini-mapa), 14 (murawa), 15 (bandy LED), 22 (gol), 23 (plansza gola, oprawa sesji 7), 35 (bez reklam), 36 (KONIEC MECZU).
+- 🟡 **CZĘŚCIOWO:** 1, 2, 7, 10, 17–21, 24–26, 28–34a, 40–44, T.
+  - 10 — napisy AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI, POWTÓRKA także przy oprawie rozgrywek ✅ (d365bedbd); belka „+3” i reszta bez zmian.
+  - 24 — zbliżenie po golu działa znowu ✅ (5c9ad1514); brakuje cieszynek z ławką.
+  - 25 — powtórka z kilku kamer w nowej scenie: w toku (agent B, 2.1.24 e).
+- ⬜ **BRAK:** 2a, 3 (tunel — sesja 3 w toku), 4, 5 (szpaler — sesja 3 w toku), 6, 8, 16, 25a, 26a, 27, 34b, 37, 38, 39, 41a.
+
+### Błędy odczuwalne przez gracza (2.1.24) — strażnik: scripts/mecz3d/straznikSterowania.ts
+- ✅ (a) zawodnik grany: przycisk akcji w kluczowym momencie = panel decyzji (wybór + wznowienie), przy pauzie wyraźne „▶ Wznów grę” w scenie (3624f8a43).
+- ✅ (b) „Śledź zawodnika” w trakcie meczu od razu steruje; menedżer bez śledzenia — po pierwszym ruchu najbliższy przy piłce (3624f8a43).
+- ✅ (c) kariera zawodnika: ZMIANA nie przełącza na kolegę (3624f8a43).
+- ✅ (d) napisy przy oprawie rozgrywek (d365bedbd, uzgodnione z sesją 7).
+- 🟡 (e) „Powtórka gola” i „Skróty” w nowej scenie — agent B w toku.
