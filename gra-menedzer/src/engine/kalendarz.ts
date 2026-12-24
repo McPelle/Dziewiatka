@@ -235,10 +235,27 @@ export function dzienMeczuTygodnia(s: StanGry, kolejka: number = s.kolejka): num
   const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
   const para = liga?.terminarz[kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
   if (!para) return 5;
-  let h = 0; for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const baza = (h + (liga.poziom <= 3 ? kolejka : 0)) % 2 === 0 ? 5 : 6;
+  const baza = bazaDniaMeczu(para[0], liga.poziom, kolejka);
   if (kolejka !== s.kolejka) return s.uefa?.przelozenia?.[`${s.sezon}:${kolejka}`] ?? baza; // inna kolejka: zapisana decyzja albo termin bazowy
   return przelozenieZPowoduPucharow(s, liga, baza);
+}
+/** Dzień bazowy meczu (5 = sobota, 6 = niedziela) z gospodarza pary: wyższe ligi — naprzemiennie wg kolejki, niższe — stały termin gospodarza. */
+function bazaDniaMeczu(gospodarz: string, poziom: number, kolejka: number): 5 | 6 {
+  let h = 0; for (const c of gospodarz) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (h + (poziom <= 3 ? kolejka : 0)) % 2 === 0 ? 5 : 6;
+}
+/** 2.1.20 (hala i plaża, VII/104): czy klub `klubId` gra mecz ligowy 11 × 11 w dniu `iso` — tydzień kolejki z kalendarza jego szczebla
+ *  i dzień z tej samej reguły co dzienMeczuTygodnia (bez przełożeń UEFA — te dotyczą tylko klubu gracza, liczonego w planie tygodnia). */
+export function meczLigowyKlubuWDniu(s: StanGry, klubId: string, iso: string): boolean {
+  const k = s.kluby[klubId]; const liga = k ? s.ligi[(k.poziom ?? 0) - 1] : undefined; if (!liga?.terminarz?.length) return false;
+  const kal = kalendarzSzczebla(liga.nazwa, liga.poziom), n = liga.terminarz.length;
+  for (let r = 0; r < n; r++) {
+    const pon = poniedzialekTygodnia(dateKolejki(s.sezon, n, r, kal)); const p = isoD(pon); if (p > iso) break;
+    const kon = new Date(pon); kon.setDate(kon.getDate() + 6); if (isoD(kon) < iso) continue;
+    const para = liga.terminarz[r]?.find(([a, b]) => a === klubId || b === klubId); if (!para) return false;
+    const d = new Date(pon); d.setDate(d.getDate() + bazaDniaMeczu(para[0], liga.poziom, r)); return isoD(d) === iso;
+  }
+  return false;
 }
 /** 2.1.12: data meczu kolejki `kolejka` drużyny gracza — ta sama, w której mecz się rozgrywa (poniedziałek tygodnia kolejki
  *  + dzienMeczuTygodnia: sobota albo niedziela). Terminarz (ListaTwoichMeczow) i raport meczu muszą pokazywać jedną datę;
