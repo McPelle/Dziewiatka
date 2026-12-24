@@ -10,7 +10,7 @@ export { ZASADY_FP, LACZENIE, PLAZA_2026 } from "./przepisy";
 export { BOOST, NAWYKI, LIMIT_SEZON } from "./rozwoj";
 export { odczytFP, osobaFPOdczyt } from "./stan";
 export type { Dyscyplina, OsobaFP, LigaFP } from "./typy";
-export { nagrodySezonuFP, krolRywaliFP, NAGRODY_PROGI, type NagrodaFP } from "./nagrody";
+export { nagrodySezonuFP, krolRywaliFP, udzialLideraFP, NAGRODY_PROGI, type NagrodaFP } from "./nagrody";
 export { pucharyDnia, postepPucharu, widokPucharu, zdobywcyZPN, nazwaPucharuZPN, meczPP, tabelaGrupyPP, rundyFutsalu, rundyPlazy, MAKROREGIONY, NAZWA_PP, type PucharPP } from "./puchar";
 export { finalyDnia, postepFinalu, wygrany as wygranyF, rozliczLige, superpuchar, playoffFutsal, turniejMP, startMP, tabelaGrupyMP, dwumecz, meczF, widokFinalu, finalyOsoby, TERMINY_F, NAZWA_SP, NAZWA_MP, type FinalFP, type NastepnyFP } from "./finaly";
 export { PIRAMIDA, GRUPY_I_LIGI, GRUPY_II_LIGI, PARY_ZPN, paraZPN, regionLigi, strefa, piramidaDoUI } from "./piramida";
@@ -55,3 +55,4 @@ export { kontrolaPoMeczu, KONTROLE_FP } from "./antydopingFP";
 export { raportTygodniaFP, raportTygodniaDnia } from "./raportTygodnia";
 export { wplywNaWycene, PREMIA_WYCENY } from "./wycena";
 export { dlaczegoNieGra, type PowodFP } from "./dlaczego";
+export { kronikaFPDnia, kronikaFPDoUI, wpisLigiFP, LIMIT_KRONIKI, type WpisKronikiFP } from "./statystykiFP"; // 2.1.23 (c): historia mistrzów i strzelców
