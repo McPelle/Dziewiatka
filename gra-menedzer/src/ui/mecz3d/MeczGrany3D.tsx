@@ -95,6 +95,7 @@ const PROBKI_MSAA = 4;
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
   /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number; /** cel z MSAA niekompletny na tym sprzęcie — MSAA wyłączone na stałe */ msaaZepsute?: boolean;
+  /** diagnostyka: kibice gości w sektorach stadionu („W:ile/n”) i liczba z meczu (m.sektorGosci) */ goscie?: { sektory: string[]; mecz: number; kolory?: [string, string] };
   /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number; /** pomiar: piłka w obrazie z klatki bufora `n` (jak w powtórce) */ obrazBufora?: (n: number) => number[] | null; /** postęp ujęcia powtórki / planszy 0..1 */ powtorkaU?: number; /** pomiar: piłka w obrazie powtórki (x, y, z), x bramki, klatka dobiegu (−1 — nagranie) */ powtorkaPilka?: number[];
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
@@ -307,7 +308,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ...(KIBICE_3D[reg.jakosc.nazwa] ? { kibice3d: KIBICE_3D[reg.jakosc.nazwa] } : {}),
         // sektor gości w barwach gości (S7: ranking widowni rezerwuje sektor i pas buforowy) — ta sama reguła co stara scena Mecz3D
         ...((o.widzowie ?? 1) > 0 && (kD.pojemnosc ?? 0) >= 3000 && (m.sektorGosci ?? 0) > 0
-          ? { goscie: { kolory: [o.stroje?.gosc.pole.baza ?? barwy[1], o.stroje?.gosc.pole.dodatek ?? barwyKlubu(kG.nazwa)[1]] as [string, string], ile: Math.min(900, m.sektorGosci ?? 300) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
+          // kibice noszą barwy KLUBU (szaliki, koszulki klubowe), nie strój meczowy dnia: komplet wyjazdowy (np. czarny Cracovii)
+          // ubierał sektor gości na czarno — barwy klubu z data/barwy, strój meczu tylko gdy klub nie ma barw
+          ? { goscie: { kolory: (() => { const bk = barwyKlubu(kG.nazwa); return [bk[0] ?? o.stroje?.gosc.pole.baza ?? barwy[1], bk[1] ?? o.stroje?.gosc.pole.dodatek ?? "#ffffff"] as [string, string]; })(), ile: Math.min(900, m.sektorGosci ?? 300) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
       // ubiór stadionu wg rozgrywek (reklamy, tablica, oprawa) — tylko stadion 11 × 11; hala / arena ma własną oprawę (sesja 3)
       const ubior = ubP ? ubP.zaloz(scena, stad, { lekka, pogoda: pogodaW, noc, data: dataSceny }) : { plansza: (_c: number) => undefined, klatka: (..._a: unknown[]) => undefined, ustawJakosc: (..._a: unknown[]) => undefined };
@@ -510,6 +513,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // powtórki (D11, PLAN_MECZ3D pkt 25–26): bufor 10 s, po golu 3–4 ujęcia (powtorkaKamery.ts) z cięciami i zwolnieniem
       // w kluczowej chwili, wejście i wyjście przez planszę z logo gry; dotknięcie — pominięcie
       const bufor = new BuforPowtorki(600), klBuf = nowaKlatka(bufor); narz.buforPowtorkiB = bufor.bajty;
+      narz.goscie = { sektory: (stad as { goscieDiag?: string[] }).goscieDiag ?? [], mecz: m.sektorGosci ?? 0, kolory: [barwyKlubu(kG.nazwa)[0], barwyKlubu(kG.nazwa)[1]] };
       // piłka w obrazie z klatki bufora (rdzeń + przesunięcie osłony) — jedna funkcja dla powtórki i pomiaru zgodności z grą
       const obrazPilki = (k: import("./powtorka").KlatkaPowtorki, out: THREE.Vector3) => out.set(k.pilka[0] + k.osl[0], k.pilka[1] + R_PILKI * 0.6, k.pilka[2] + k.osl[1]);
       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }

@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { zrodloProbneFP } from "./zrodloProbneFP";
 import type { ProfilSceny } from "../../src/ui/mecz3d/dyscyplinaSceny";
 import { dobierzStroje } from "../../src/ui/strojeDane";
+import { sektorGosci } from "../../src/engine/kibice";
 import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 
 /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
@@ -48,6 +49,10 @@ const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
 const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
 const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
 sledzZawodnika(m, ster, "zawodnik", true);
+// sektor gości jak w grze (MeczNaZywo: kibice gości z engine/kibice.sektorGosci, mecz bez derby) — bez tego m.sektorGosci = 0
+// i scena nie sadza kibiców gości w ich barwach (warunek goscie w MeczGrany3D)
+{ const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
+  if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
 (window as any).__mecz = { s, m };
 // stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów
 const stroje = zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom);
