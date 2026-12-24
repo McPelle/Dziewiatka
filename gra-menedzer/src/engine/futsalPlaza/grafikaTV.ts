@@ -4,7 +4,7 @@
 // Plażową FIFA 2024/25, 7.1). Plansza rozgrywek: tabela ligi ze strefami, drabinka (pary i wyniki ostatniego etapu) z rozgrywek w tle.
 // MODEL GRY: wygląd (kolory, układ), skróty drużyn (pierwsze 3 litery nazwy, wielkie).
 import type { LigaFP } from "./typy";
-import type { WpisRelacji } from "./relacja";
+import { RE_PRZERWY_NA_ZADANIE, type WpisRelacji } from "./relacja";
 import { tabelaFP } from "./liga";
 import { strefa, NAZWA_STREFY } from "./piramida";
 
@@ -18,7 +18,7 @@ export function tablicaTV(L: LigaFP, a: number, b: number, wpisy: WpisRelacji[],
   const wOkresie = W.filter((w) => Math.min(fut ? 2 : 3, Math.floor(Number(w.min.split(":")[0]) / dl) + 1) === okresNr);
   const faule: [number, number] = [wOkresie.filter((w) => w.tekst.startsWith(`${A}:`) && /faul akumulowany/.test(w.tekst)).length ? 5 : 0, wOkresie.filter((w) => w.tekst.startsWith(`${B}:`) && /faul akumulowany/.test(w.tekst)).length ? 5 : 0];
   return { dysc: L.dysc, a: skrotTV(A), b: skrotTV(B), nazwaA: A, nazwaB: B, ga, gb, okres: fut ? `${okresNr}. połowa` : `${okresNr}. tercja`, czas: ost.min,
-    ...(fut ? { faule, timeout: [wOkresie.some((w) => w.tekst === `Time-out: ${A} (1 minuta).`), wOkresie.some((w) => w.tekst === `Time-out: ${B} (1 minuta).`)] as [boolean, boolean] } : {}) };
+    ...(fut ? { faule, timeout: [wOkresie.some((w) => RE_PRZERWY_NA_ZADANIE.exec(w.tekst)?.[1] === A), wOkresie.some((w) => RE_PRZERWY_NA_ZADANIE.exec(w.tekst)?.[1] === B)] as [boolean, boolean] } : {}) };
 }
 /** Plansza tabeli ligi (TV): pozycja, skrót, punkty, strefa. */
 export function planszaTabeliTV(L: LigaFP) {

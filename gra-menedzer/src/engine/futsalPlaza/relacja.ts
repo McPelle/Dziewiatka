@@ -6,6 +6,11 @@
 // remisu: dogrywka 3 min, potem karne (10.2–10.3), przewrotki i nożyce — chronione (12), czerwona kartka — uzupełnienie po 2 min (3.8);
 // sędziowie: dwóch na boisku + trzeci i mierzący czas (Przepisy 5–6) — obsada z sedziowie.ts (P145).
 // MODEL GRY (README): minuty goli i fauli (rozkład równomierny), autorzy goli (drużyna — bez nazwisk rywali), teksty komentatora.
+/** Przerwa na żądanie (time-out, Przepis 7 FIFA Futsal Laws) we wpisie relacji — 2.1.24: po polsku, jak na belce TV. */
+export const tekstPrzerwyNaZadanie = (druzyna: string) => `Przerwa na żądanie: ${druzyna} (1 minuta).`;
+/** Rozpoznaje wpis przerwy na żądanie (także dawny zapis „Time-out: …” ze starych relacji); grupa 1 — drużyna. */
+export const RE_PRZERWY_NA_ZADANIE = /^(?:Przerwa na żądanie|Time-out): (.+) \(1 minuta\)\.$/;
+
 import type { StanGry } from "../types";
 import { losFP } from "./stan";
 import { obsadaFP } from "./sedziowie";
@@ -46,7 +51,7 @@ export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nas
         const fr = Math.max(0, Math.round(FAULE_FP.srednioNaPolowe + (r.f() - 0.5) * 4)); // losowanie zostaje (kolejność losów relacji)
         const faule = m.fa ? m.fa[j][p] : fr; // 2.1.19: faule z wyniku ligi (te same co w 3D — minutaFP)
         if (faule >= FAULE_FP.limitBezKary) out.push({ t: p * okres + r.int(okres - 300, okres - 30), tekst: `${n}: ${FAULE_FP.limitBezKary}. faul akumulowany w tej połowie — kolejny oznacza rzut z 10 metrów bez muru.` });
-        if (r.szansa(0.6)) out.push({ t: p * okres + r.int(300, okres - 60), tekst: `Time-out: ${n} (1 minuta).` });
+        if (r.szansa(0.6)) out.push({ t: p * okres + r.int(300, okres - 60), tekst: tekstPrzerwyNaZadanie(n) });
       }
     }
     out.push({ t: okres, tekst: `Koniec pierwszej połowy — ${gole.filter((g) => g.t <= okres && g.kto === m.a).length}:${gole.filter((g) => g.t <= okres && g.kto === m.b).length}.` });

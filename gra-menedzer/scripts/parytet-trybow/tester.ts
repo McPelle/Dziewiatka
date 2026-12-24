@@ -4916,7 +4916,7 @@ async function sekcja100HalaSesja3() {
       "grafika wg przepisów (bez jubileuszu Ekstraklasy 11-os.): futsal 2 × 20 min, faule akumulowane i time-out, bez VAR i doliczonego; plaża 3 × 12 min");
     ok(OT.zasadyFP({ dysc: "plaza", poziom: 1, nazwa: "", faza: "liga" }).dogrywka && !OT.zasadyFP({ dysc: "futsal", poziom: 1, nazwa: "", faza: "liga" }).dogrywka && /2 × 5 min/.test(OT.zasadyFP({ dysc: "futsal", poziom: 1, nazwa: "", faza: "playoff" }).remis),
       "remis: plaża nigdy (dogrywka 3 min i karne, także w lidze); futsal — remis w lidze, w meczu pucharowym dogrywka 2 × 5 min i karne");
-    ok(OT.GESTY_SEDZIEGO_FP[OT.zdarzenieSedziegoFP("Time-out: KS Gliwice (1 minuta).")!] === "futsalCzas" && OT.zdarzenieSedziegoFP("Rzut z autu dla gości.") === "wznowienie" && /gestSedziego/.test(czytaj("src/ui/futsalPlaza/stadionFP.ts")),
+    ok(OT.GESTY_SEDZIEGO_FP[OT.zdarzenieSedziegoFP("Time-out: KS Gliwice (1 minuta).")!] === "futsalCzas" && OT.GESTY_SEDZIEGO_FP[OT.zdarzenieSedziegoFP("Przerwa na żądanie: KS Gliwice (1 minuta).")!] === "futsalCzas" && OT.zdarzenieSedziegoFP("Rzut z autu dla gości.") === "wznowienie" && /gestSedziego/.test(czytaj("src/ui/futsalPlaza/stadionFP.ts")),
       "gesty sędziego futsalu: time-out → futsalCzas, wznowienie → futsalOdliczanie (4 s); w stadionFP dla sceny meczu"); }
   { // maszty areny poza kadrem kamery TV (operatorTV Mecz3D, wariant małego boiska, panorama po całej długości) i kamery niskiej przy linii środkowej
     const THREE = await import("three"); const { fovBazowy } = await import("../../src/ui/three/realizm3d/operatorTV"); const { POZ_MASZTOW } = await import("../../src/ui/futsalPlaza/arena3d");
@@ -5625,12 +5625,12 @@ async function sekcja100HalaSesja3() {
         const min: any[] = []; let p: any; let szosty = 0; for (let t = 0; t < z.dlugosc; t++) { const w = z.minuta(t); min.push(...SPK.kwestieMinutyFP(s, M, t, w, p));
           for (const k of [0, 1]) if (fut && w.fauleAkum[k] >= 6 && (!p || p.okres !== w.okres ? 0 : p.fauleAkum[k]) < 6) szosty++; p = w; }
         const kon = SPK.kwestieKoncaFP(s, M), wsz = [...pm, ...min, ...kon].map((k) => k.tekst).join(" | ");
-        const timeOuty = RL.planRelacjiFP(s, L, 0, m).wpisy.filter((x) => x.tekst.startsWith("Time-out")).length;
-        const ileT = min.filter((k) => /^Time-out/.test(k.tekst)).length, gole = min.filter((k) => /^Stan meczu/.test(k.tekst)).length, ile6 = min.filter((k) => /^Szósty faul akumulowany/.test(k.tekst)).length;
+        const timeOuty = RL.planRelacjiFP(s, L, 0, m).wpisy.filter((x) => RL.RE_PRZERWY_NA_ZADANIE.test(x.tekst)).length;
+        const ileT = min.filter((k) => /^Przerwa na żądanie/.test(k.tekst)).length, gole = min.filter((k) => /^Stan meczu/.test(k.tekst)).length, ile6 = min.filter((k) => /^Szósty faul akumulowany/.test(k.tekst)).length;
         okS &&= !/doliczon/i.test(wsz) && gole === m.ga && /Koniec meczu!/.test(kon.map((k) => k.tekst).join()) && !/FIFA|IFAB|Przepis|Laws|http/.test(wsz)
           && (!kadry || pm.filter((k) => k.kto === "kibice").length === 5 && /Rezerwowi: /.test(wsz))
           && (fut ? /czystej gry/.test(wsz) && ileT === timeOuty && ile6 === szosty && /Ostatnia minuta drugiej połowy/.test(wsz)
-            : !/połow|Time-out/.test(min.map((k) => k.tekst).join()) && /Koniec drugiej tercji/.test(wsz) && /nie może skończyć się remisem/.test(wsz) && (m.ga !== m.gb || /dogrywka/.test(kon[0].tekst)))
+            : !/połow|Przerwa na żądanie|Time-out/.test(min.map((k) => k.tekst).join()) && /Koniec drugiej tercji/.test(wsz) && /nie może skończyć się remisem/.test(wsz) && (m.ga !== m.gb || /dogrywka/.test(kon[0].tekst)))
           && JSON.stringify(SPK.kwestieMinutyFP(s, M, 20, z.minuta(20), z.minuta(19))) === JSON.stringify(SPK.kwestieMinutyFP(s, M, 20, z.minuta(20), z.minuta(19)));
         wy.push(`${kod}: ${m.ga}:${m.gb}, gole gosp. ${gole}, time-out ${ileT}/${timeOuty}, 6. faul ${ile6}/${szosty}`); }
       const kSp = czytaj("src/ui/futsalPlaza/spikerFP.ts"), k3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), kE = czytaj("src/engine/spiker/meczFP.ts");

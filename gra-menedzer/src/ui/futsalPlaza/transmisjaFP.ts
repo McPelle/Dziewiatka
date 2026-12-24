@@ -16,7 +16,7 @@
 import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
-import type { WpisRelacji } from "../../engine/futsalPlaza/relacja";
+import { RE_PRZERWY_NA_ZADANIE, type WpisRelacji } from "../../engine/futsalPlaza/relacja";
 import type { TablicaTV } from "../../engine/futsalPlaza/grafikaTV";
 import { skrotTV } from "../../engine/futsalPlaza/grafikaTV";
 import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
@@ -105,8 +105,8 @@ export class TransmisjaFP {
     for (const j of [0, 1] as const) { this.staty.strz[j] += w.delta.strz[j]; this.staty.faule[j] += w.delta.faule[j]; this.przed[j] += w.delta.gole[j]; }
     for (const k of w.kartki) this.staty.czerw[k.kto]++;
     // przerwa na żądanie (futsal, Przepis 7) — wpis relacji meczu w tej minucie (ten sam tekst co w panelu i na tablicy)
-    const timeouty = this.t.L.dysc !== "futsal" ? [] : this.wpisy.filter((x) => Number(x.min.split(":")[0]) === min && /^Time-out: /.test(x.tekst))
-      .map((x) => (x.tekst.startsWith(`Time-out: ${this.t.L.druzyny[this.t.m.a].nazwa} `) ? "dom" : "gosc") as Strona);
+    const timeouty = this.t.L.dysc !== "futsal" ? [] : this.wpisy.filter((x) => Number(x.min.split(":")[0]) === min && RE_PRZERWY_NA_ZADANIE.test(x.tekst))
+      .map((x) => (RE_PRZERWY_NA_ZADANIE.exec(x.tekst)?.[1] === this.t.L.druzyny[this.t.m.a].nazwa ? "dom" : "gosc") as Strona);
     this.synchronizuj();
     return { szyna, timeouty, grafiki };
   }
