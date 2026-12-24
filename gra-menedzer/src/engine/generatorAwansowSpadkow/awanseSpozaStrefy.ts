@@ -13,7 +13,7 @@ import type { StanGry } from "../types";
 import { dopLigi } from "./tekst";
 import { czKlubu, czTer } from "../audyt2026/rodzaj"; // audyt r7: zgodność czasownika z nazwą (Czarni wywalczyli, dwie drużyny awansują)
 
-export type PowodAwansuSpozaStrefy = "rezerwy" | "uzupelnienie" | "wycofanie" | "licencja";
+export type PowodAwansuSpozaStrefy = "rezerwy" | "uzupelnienie" | "wycofanie" | "licencja" | "degradacja"; // degradacja: łańcuch uzupełnień po degradacji o dwie klasy (przepisyKadrowe/wycofanie.ts)
 
 export interface AwansSpozaStrefy {
   sezon: number;

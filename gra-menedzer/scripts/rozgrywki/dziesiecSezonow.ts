@@ -16,6 +16,7 @@ async function main() {
   const { SCIEZKI } = await import("../../src/data/sciezki");
   const { rozpocznijKariere, nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego, strefyTabeli } = await import("../../src/engine/sezon");
   const { dalejDzien } = await import("../../src/engine/dzien");
+  const { AWANSE_SPOZA_STREFY } = await import("../../src/engine/generatorAwansowSpadkow/awanseSpozaStrefy");
   const N = Number(arg("--sezony", "10")), ziarno = Number(arg("--ziarno", "2026"));
   const sc = SCIEZKI.find((x) => x.id === arg("--sciezka", "krakow-i"))!;
   ustawZiarno(ziarno);
@@ -29,7 +30,10 @@ async function main() {
     if (!s.koniecSezonu) { bledy.push(`sezon ${s.sezon}: nie doszedł do końca w 700 dniach`); break; }
     const przed = s.ligi.map((l) => ({ poziom: l.poziom, nazwa: l.nazwa, tab: tabelaLigi(s, l).map((w) => w.klubId), n: l.kluby.length }));
     const str = przed.map((l) => strefyTabeli(s, l.poziom, l.n));
-    const pp = s.puchar; puchary.push(`${s.sezon} (klub gracza: poziom ${s.kluby[s.mojKlub]?.poziom}, faza ${pp?.faza ?? "—"}): ${pp ? `PP region: ${pp.zdobywcaRegion ? s.kluby[pp.zdobywcaRegion]?.nazwa ?? pp.zdobywcaRegion : "—"}, PP: ${pp.zdobywcaGlowny ? s.kluby[pp.zdobywcaGlowny]?.nazwa ?? pp.zdobywcaGlowny : "—"}` : "brak stanu pucharu"}`);
+    const pp = s.puchar;
+    if (!pp?.zdobywcaRegion) bledy.push(`sezon ${s.sezon}: brak zdobywcy PP ZPN (regionalny puchar musi być rozegrany zawsze)`);
+    if (!pp?.zdobywcaGlowny) bledy.push(`sezon ${s.sezon}: brak zdobywcy STS PP`);
+    puchary.push(`${s.sezon} (klub gracza: poziom ${s.kluby[s.mojKlub]?.poziom}, faza ${pp?.faza ?? "—"}): ${pp ? `PP region: ${pp.zdobywcaRegion ? s.kluby[pp.zdobywcaRegion]?.nazwa ?? pp.zdobywcaRegion : "—"}, PP: ${pp.zdobywcaGlowny ? s.kluby[pp.zdobywcaGlowny]?.nazwa ?? pp.zdobywcaGlowny : "—"}` : "brak stanu pucharu"}`);
     const sezonStary = s.sezon;
     nowySezon(s);
     const po = s.ligi.map((l) => new Set(l.kluby));
@@ -44,7 +48,16 @@ async function main() {
         const max = st.awans + (st.barazA ? st.barazA[1] - st.barazA[0] + 1 : 0) + (st.dodatkoweAwanse ?? 0);
         // ponad strefę przy stałej liczebności ligi = kaskada uzupełnień (z ligi wyżej spadło więcej / mniej klubów z okręgu,
         // uchwały ZPN o uzupełnieniu lig) — ostrzeżenie, nie błąd; poniżej strefy (minus baraż) — błąd
-        awOk = weszli >= Math.max(0, st.awans - (st.barazA ? 1 : 0) - 1) && (weszli <= max || n === rozmiar0[i]); if (weszli > max) kaskady.push(`${sezonStary} poziom ${l.poziom + 1} → ${l.poziom}: ${weszli} > strefa ${max}`); awTxt = `${weszli} (strefa ${st.awans}${st.barazA ? `+baraż ${st.barazA.join("–")}` : ""}, z top ${poz})`; }
+        awOk = weszli >= Math.max(0, st.awans - (st.barazA ? 1 : 0) - 1) && (weszli <= max || n === rozmiar0[i]); if (weszli > max) {
+          // każdy awans ponad strefę musi mieć przyczynę z regulaminu w rejestrze silnika (wycofanie/fuzja, licencja, spadki
+          // zależne — uzupełnienie, degradacja, pominięte rezerwy); bez niej — błąd kaskady
+          const rej = AWANSE_SPOZA_STREFY.wpisy.filter((w) => w.sezon === sezonStary && w.i === i && (w.powod !== "rezerwy" || w.pominieteRezerwy.length));
+          const ponad = nizej.tab.filter((id) => po[i].has(id)).slice(max);
+          const bez = ponad.filter((id) => !rej.some((w) => w.id === id));
+          const pow = ponad.map((id) => `${s.kluby[id]?.nazwa ?? id} (${nizej.tab.indexOf(id) + 1}.: ${rej.find((w) => w.id === id)?.powod ?? "BRAK PRZYCZYNY"})`).join(", ");
+          kaskady.push(`${sezonStary} poziom ${l.poziom + 1} → ${l.poziom}: ${weszli} > strefa ${max} — ${pow}`);
+          if (bez.length) { awOk = false; }
+        } awTxt = `${weszli} (strefa ${st.awans}${st.barazA ? `+baraż ${st.barazA.join("–")}` : ""}, z top ${poz})`; }
       let spOk = true, spTxt = "—";
       const sti = str[i]; if (sti && i < s.ligi.length - 1) { const spadli = l.tab.filter((id) => !po[i].has(id) && !(i > 0 && po[i - 1].has(id))).length; // w dół: do ligi ścieżki albo do sąsiedniej grupy / ligi swojego województwa (poza ścieżką)
         const max = sti.spadek + (sti.barazU ? sti.barazU[1] - sti.barazU[0] + 1 : 0) + 1; spOk = spadli <= max && spadli >= Math.max(0, sti.spadek - 2); spTxt = `${spadli} (strefa ${sti.spadek}${sti.barazU ? `+baraż ${sti.barazU.join("–")}` : ""})`; }
