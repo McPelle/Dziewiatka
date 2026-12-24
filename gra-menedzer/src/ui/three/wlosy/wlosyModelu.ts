@@ -11,15 +11,19 @@ import type { ParametryTwarzy } from "../twarzParametry";
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
 export const DOPAS_S = 0.9, DOPAS_T = new THREE.Vector3(0, 1.7736, 0.1379); // 2.1.20: głowa postaci 4K (oczy, nasada nosa); dawniej 0,8568 / (0,0005; 1,7764; 0,1336)
-const geoOpaski = new Map<string, THREE.BufferGeometry>();
+const geoOpaski = new WeakMap<Float32Array, Map<string, THREE.BufferGeometry>>();
 /** 2.1.13: opaska na włosy modelu — TA SAMA siatka co na portrecie (wlosy/karty.siatkaOpaskiGlowy, ten sam pas co docisk kart włosów),
- *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy. */
-export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false, marka: string | null = null): THREE.Mesh {
-  let geo = geoOpaski.get(rodzaj);
+ *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy.
+ *  `g` — sesja 5 (25.12): głowa postaci 4K (glowaKart4k), na której rosną karty włosów i która dociska je pod opaskę. Pas
+ *  z głowy portretu (inna czaszka: wyższa, węższa) odstawał od głowy 4K jak obręcz z logo nad czołem. */
+export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false, marka: string | null = null, g?: GlowaKart | null): THREE.Mesh {
+  const d = g ? null : daneGlowy(), gl: GlowaKart = g ?? { base: d!.base, nBaza: d!.nBaza, idx: d!.idx, nSk: d!.grupy[0][1] };
+  let mg = geoOpaski.get(gl.base); if (!mg) { mg = new Map(); geoOpaski.set(gl.base, mg); }
+  let geo = mg.get(rodzaj);
   if (!geo) {
-    const d = daneGlowy(), so = siatkaOpaskiGlowy({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, rodzaj, 1);
+    const so = siatkaOpaskiGlowy(gl, rodzaj, 1);
     geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(so.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(so.uv, 2));
-    geo.setIndex(new THREE.BufferAttribute(so.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.userData.wspolna = true; geoOpaski.set(rodzaj, geo);
+    geo.setIndex(new THREE.BufferAttribute(so.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.userData.wspolna = true; mg.set(rodzaj, geo);
   }
   const m = new THREE.Mesh(geo, materialOpaskiGlowy(rodzaj, lekka)); (m.material as THREE.MeshStandardMaterial).color.set(kolor);
   ustawLogoOpaskiGlowy(m.material as THREE.Material, marka); // 2.1.14: logo marki butów (umowa osobista) — jak na portrecie
