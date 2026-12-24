@@ -69,7 +69,9 @@ export function zwolnijPoWycofaniu(s: StanGry, klubId: string): string[] {
       continue;
     }
     if (klubId === s.mojKlub) continue; // Twoich zawodników nie zwalniamy automatycznie (decyzja o nich — w Kadrze)
-    if (amatorzy && z.kontraktTyp === "amator" && doZwolnienia > 0 && h01(`wolny|${id}|${s.sezon}`) < 0.6) {
+    // [rozgrywki] 2.1.22: klub zostaje w strukturach — ostatni bramkarz nie odchodzi (przegląd pól: Widok Lublin bez bramkarza)
+    const ostatniBR = z.poz === "BR" && k.zawodnicy.filter((x) => s.zawodnicy[x]?.poz === "BR").length <= 1;
+    if (amatorzy && !ostatniBR && z.kontraktTyp === "amator" && doZwolnienia > 0 && h01(`wolny|${id}|${s.sezon}`) < 0.6) {
       doZwolnienia--;
       k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
       z.klubId = null; if (!s.wolni.includes(id)) s.wolni.push(id);

@@ -193,7 +193,7 @@ export const INWARIANTY: Inwariant[] = [
             const m = w.find((x) => x.dom === a && x.gosc === b);
             // 2.1.22: mecz odwołany przez sędziego (zaległy, s.zalegle) nie ma wyniku do terminu zastępczego — nie jest błędem
             const zal = (s as { zalegle?: { liga: string; kolejka: number; dom: string; gosc: string; sezon: number }[] }).zalegle?.some((z) => z.sezon === s.sezon && z.liga === l.nazwa && z.kolejka === r && z.dom === a && z.gosc === b);
-            if (!m && !zal) out.push(`${l.nazwa} kolejka ${r + 1}: brak wyniku ${nazwaK(s, a)} – ${nazwaK(s, b)}`);
+            if (!m) { if (!zal) out.push(`${l.nazwa} kolejka ${r + 1}: brak wyniku ${nazwaK(s, a)} – ${nazwaK(s, b)}`); }
             else if (!Number.isInteger(m.gd) || !Number.isInteger(m.gg) || m.gd < 0 || m.gg < 0) out.push(`${l.nazwa} kolejka ${r + 1}: wynik ${m.gd}:${m.gg} (${nazwaK(s, a)} – ${nazwaK(s, b)})`);
           }
         }
