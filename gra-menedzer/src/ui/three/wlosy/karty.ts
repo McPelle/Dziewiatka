@@ -242,8 +242,11 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       // głowa 4K (zgłoszenie: Kobayashi, widok z boku): krótkie końcówki na brzegu dłuższej góry (undercut, boki) — z bliska
       // pojedyncze, postrzępione ciemne „kropki” na malowanej skroni; pod opaską dociśnięte płasko do skóry. Tam wystarczą włosy
       // malowane; pod opaską zostają tylko pasma dość długie, by wyjść spod materiału
-      if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (ps.dl < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
+      // sesja 5 (24.12, zgłoszenie koordynatora: resztki kropek przy brzegu masy): próg na długości RZECZYWISTEJ karty — na brzegu maski
+      // ścieżka jest skracana (×0,45…1 z `brzeg`), więc pasmo 3 cm na granicy undercutu dawało 1,4 cm wąski strzępek za uchem i na potylicy
       const brzeg = ss(0.12, 0.75, m); // linia włosów: krótsze, cieńsze, przejrzyste karty
+      const dlEf = ps.dl * (0.45 + 0.55 * brzeg);
+      if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (dlEf < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
       pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz, 0, o.czaszka4k && !o.kosmyki && styl !== "krotkie" ? 0.4 + 0.6 * (1 - ss(0.35, 0.8, m)) : 0);
@@ -330,7 +333,11 @@ function promienOpaski(R: Float32Array, q: V): number {
   if (mapaOpZ !== R) { const D = new Float32Array(NE * NA);
     for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let m = 0; for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const ee = e + de; if (ee < 0 || ee >= NE) continue; m = Math.max(m, R[ee * NA + (a + da + NA) % NA]); } D[e * NA + a] = m; }
     mapaOp = D; mapaOpZ = R; }
-  const D = mapaOp!, r = len(q) || 1, el = Math.asin(Math.max(-1, Math.min(1, q[1] / r))), az = Math.atan2(q[0], q[2]);
+  return probkaMapy(mapaOp!, q);
+}
+/** Odczyt mapy (elewacja × azymut) w kierunku q — interpolacja dwuliniowa (ciągła, bez schodków koszy). */
+function probkaMapy(D: Float32Array, q: V): number {
+  const r = len(q) || 1, el = Math.asin(Math.max(-1, Math.min(1, q[1] / r))), az = Math.atan2(q[0], q[2]);
   const fe = Math.max(0, Math.min(NE - 1.001, (el + Math.PI / 2) / Math.PI * NE - 0.5)), fa = (az + Math.PI) / (2 * Math.PI) * NA - 0.5;
   const e0 = Math.floor(fe), te = fe - e0, a0 = Math.floor(fa), ta = fa - a0, A0 = (a0 + NA) % NA, A1 = (a0 + 1 + NA) % NA, e1 = Math.min(NE - 1, e0 + 1);
   return (D[e0 * NA + A0] * (1 - ta) + D[e0 * NA + A1] * ta) * (1 - te) + (D[e1 * NA + A0] * (1 - ta) + D[e1 * NA + A1] * ta) * te;
@@ -369,6 +376,62 @@ export function siatkaOpaskiGlowy(g: GlowaKart, rodzaj: "frotka" | "opaska" = "o
   const s: SiatkaOpaskiGlowy = { nV: pos.length / 3, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: Uint16Array.from(ind), sk: Uint16Array.from(sk), skora: Float32Array.from(skora) };
   pamOpaski.set(k, s); return s;
 }
+
+// ——— sesja 5 (25.12): czapka zimowa (dzianina z wywiniętym otokiem) — JEDNA kopuła w układzie głowy portretu, z mapy czaszki
+// (jak opaska), przyczepiana do kości głowy przez wlosyModelu.przyczepDoGlowy. Dolny brzeg: z przodu nad brwiami (elewacja
+// 0,2 rad od środka czaszki ≈ 1,5 cm nad łukiem brwiowym), na górze uszu, z tyłu nisko na potylicy. Fryzura objętościowa (dredy, afro, długie)
+// powiększa kopułę (część objętości włosów zostaje pod dzianiną, reszta dociśnięta), pasma spod brzegu wychodzą swobodnie. ———
+export const CZAPKA_ZIMOWA = { przod: 0.2, tyl: -0.3, otok: 0.2, grub: 0.0045, otokGrub: 0.0085, luz: 0.006, wlosyK: 0.55, wlosyMax: 0.045, rampa: 0.14 } as const;
+/** Elewacja dolnego brzegu czapki (rad, od środka czaszki) dla azymutu (0 — przód). */
+export function brzegCzapki(az: number): number { return CZAPKA_ZIMOWA.przod + (CZAPKA_ZIMOWA.tyl - CZAPKA_ZIMOWA.przod) * ss(0, Math.PI, Math.abs(az)); }
+export interface CzapkaZimowaGlowy { base: Float32Array; idx: Uint16Array; /** liczba indeksów otoku (pierwsza grupa), reszta — kopuła */ nOtok: number; /** mapa promienia kopuły (NE × NA, od środka czaszki) */ promienie: Float32Array }
+function rozmyjMape(R: Float32Array, n: number): void {
+  for (let it = 0; it < n; it++) { const S = R.slice();
+    for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let s = 0, k = 0; for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const ee = e + de; if (ee < 0 || ee >= NE) continue; s += S[ee * NA + (a + da + NA) % NA]; k++; } R[e * NA + a] = s / k; } }
+}
+/** Kopuła czapki zimowej na głowie `g` (współrzędne portretu). `wlosy` — pozycje wierzchołków kart włosów osoby (te same
+ *  współrzędne) albo null (łysy, fryzura malowana): kopuła obejmuje część objętości fryzury. */
+export function czapkaZimowaGlowy(g: GlowaKart, wlosy: ArrayLike<number> | null, lod = 1): CzapkaZimowaGlowy {
+  const R = mapaPromieni(g); promienOpaski(R, [0, 1, 0]); const Ds = mapaOp!; // mapa skóry poszerzona 3×3 (jak pod opaską)
+  const Rh = new Float32Array(NE * NA);
+  if (wlosy) for (let i = 0; i + 2 < wlosy.length; i += 3) { const q: V = [wlosy[i] - C[0], wlosy[i + 1] - C[1], wlosy[i + 2] - C[2]], r = len(q), k = kosz(q, r); if (r > Rh[k]) Rh[k] = r; }
+  const Rc = new Float32Array(NE * NA);
+  for (let k = 0; k < NE * NA; k++) Rc[k] = Ds[k] + CZAPKA_ZIMOWA.luz + Math.min(CZAPKA_ZIMOWA.wlosyMax, Math.max(0, (Rh[k] - Ds[k]) * CZAPKA_ZIMOWA.wlosyK));
+  rozmyjMape(Rc, 5); // gładka bryła dzianiny (bez guzów po pojedynczych pasmach)
+  for (let k = 0; k < NE * NA; k++) Rc[k] = Math.max(Rc[k], Ds[k] + CZAPKA_ZIMOWA.luz);
+  const NAZ = lod < 0.6 ? 48 : 112, PR = 28; // prążki otoku
+  const pos: number[] = [], ind: number[] = [];
+  const kier = (az: number, e: number): V => [Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)];
+  // rzędy: [elewacja względem brzegu (0 — brzeg, 1 — czubek), dodatek promienia, otok?]
+  const rzedy: [number, number, boolean][] = [];
+  const o = CZAPKA_ZIMOWA, wR = 12;
+  rzedy.push([0, o.grub - 0.004, true], [0, o.otokGrub, true]); // brzeg podwinięty pod spód (bez szczeliny przy czole) i dolna krawędź otoku
+  for (const t of [0.35, 0.7, 1]) rzedy.push([t * o.otok, o.otokGrub, true]);
+  rzedy.push([o.otok, o.grub, false]); // stopień nad otokiem
+  for (let w = 1; w <= wR; w++) { const t = w / wR; rzedy.push([o.otok + t, o.grub, false]); } // >= otok: kopuła aż po czubek (ułamek drogi do bieguna)
+  let nOtok = 0;
+  for (const [ri, [dt, dr, ot]] of rzedy.entries()) {
+    for (let a = 0; a < NAZ; a++) {
+      const az = -Math.PI + (a / NAZ) * 2 * Math.PI, e0 = brzegCzapki(az);
+      const e = dt <= o.otok ? e0 + dt : e0 + o.otok + (Math.PI / 2 - 0.035 - e0 - o.otok) * (dt - o.otok);
+      const d = kier(az, e), r = probkaMapy(Rc, d) + dr + (ot && ri > 0 ? 0.0011 * (0.5 + 0.5 * Math.cos(az * PR)) : 0);
+      const p = add(C, d, r); pos.push(p[0], p[1], p[2]);
+    }
+    if (ri > 0) for (let a = 0; a < NAZ; a++) { const i0 = (ri - 1) * NAZ + a, i1 = (ri - 1) * NAZ + (a + 1) % NAZ; ind.push(i0, i1, i0 + NAZ, i1, i1 + NAZ, i0 + NAZ); }
+    if (ot) nOtok = ind.length;
+  }
+  const top = pos.length / 3, pk = add(C, [0, 1, 0], probkaMapy(Rc, [0, 1, 0]) + o.grub); pos.push(pk[0], pk[1], pk[2]); // czubek
+  const ost = (rzedy.length - 1) * NAZ; for (let a = 0; a < NAZ; a++) ind.push(ost + a, ost + (a + 1) % NAZ, top);
+  return { base: Float32Array.from(pos), idx: Uint16Array.from(ind), nOtok, promienie: Rc };
+}
+/** Docisk kart włosów pod czapkę: maks. promień (od środka czaszki) w kierunku q; Infinity — pasmo poniżej brzegu (wychodzi spod czapki). */
+export function limitPodCzapka(cz: CzapkaZimowaGlowy, p: ArrayLike<number>): number {
+  const q: V = [p[0] - C[0], p[1] - C[1], p[2] - C[2]], r = len(q) || 1, e = Math.asin(Math.max(-1, Math.min(1, q[1] / r))), az = Math.atan2(q[0], q[2]);
+  const d = brzegCzapki(az) - e; if (d > CZAPKA_ZIMOWA.rampa) return Infinity;
+  return probkaMapy(cz.promienie, q) - 0.0025 + Math.max(0, d) / CZAPKA_ZIMOWA.rampa * 0.035;
+}
+/** Środek czaszki w układzie portretu (dla docisku). */
+export const SRODEK_CZASZKI: readonly [number, number, number] = C;
 
 /** Czy styl ma długie elementy (w scenach 3D z daleka krótkie fryzury wystarczą malowane). */
 export function stylObjetosciowy(s: string | null | undefined): s is StylKart { return !!s && s in STYLE_KART && s !== "krotkie"; }

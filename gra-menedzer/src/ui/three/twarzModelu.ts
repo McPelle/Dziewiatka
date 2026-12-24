@@ -180,7 +180,11 @@ vec3 twarzKolor(vec3 alb){
     }
     // uszy (bez włosów na małżowinie); 2.1.20: ucho głowy 4K wyżej i większe (pomiar siatki: x 0,074–0,095, y 1,72–1,80, z 0,018–0,080 m)
     vec3 uC = mix(vec3(0.0753, -0.0192, -0.0801), vec3(0.077, -0.011, -0.080), uOczy3d), uR = mix(vec3(0.017, 0.032, 0.024), vec3(0.021, 0.042, 0.031), uOczy3d);
-    wl *= smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)); // uszy
+    float uszy = smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)); // uszy
+    // 4K: z pełnej farby „czapki” zdejmujemy tylko małżowinę odstającą od czaszki (ax za skórą głowy) — elipsa ucha sama w sobie
+    // wycinała łysy owal nad uchem (włosy rosną tuż przy nasadzie ucha)
+    float uszyM = 1.0 - (1.0 - smoothstep(1.0, 1.2, length((vec3(ax, p.y, p.z) - uC) / uR))) * smoothstep(0.0725, 0.0755, ax); // próg ax: strojenie na zrzutach z boku (0,064 — łysy owal, 0,078 — farba na muszli)
+    wl *= mix(uszy, uszyM, uOczy3d);
     if (uLinT.z > 0.0) { float d = acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)); wl *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, d + (nW - 0.5) * 0.12); }
     wl *= smoothstep(-0.11, -0.085, p.y);
     float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el));
@@ -190,6 +194,7 @@ vec3 twarzKolor(vec3 alb){
     float pokrycie = wl * mix(1.0, (0.6 + 0.4 * szumT(p * 450.0)) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
     if (uLinT.w > 1.5) pokrycie = 1.0; // czapka dłuższej fryzury — cała we włosach (styk ze skórą zamalowany włosami)
     if (uLinT.w > 1.2 && uLinT.w < 1.5) pokrycie = max(max(pokrycie, wl), smoothstep(0.0, 0.012, pole)); // 2.1.20 (sesja 5): za brzegiem pełna farba (nasady kart zaczynają się dalej) // 2.1.20 (E2): skóra głowy 4K pod kartami fryzury z objętością — pełna farba w linii włosów (bez skóry na przedziałku)
+    if (uOczy3d > 0.5) pokrycie *= uszyM; // sesja 5 (24.12, zgłoszenie koordynatora): czubek ucha 4K bez farby włosów — pełna farba „czapki” (tryby 1,25/≥1,5) omijała maskę małżowiny
     float siw = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0);
     vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siw * 0.9);
     kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie));
@@ -198,7 +203,7 @@ vec3 twarzKolor(vec3 alb){
     // 2.1.20 (E2): cień linii włosów — skóra tuż pod brzegiem nieco ciemniejsza (meszek, cień nasad), jak w Gra B N10
     // POWRÓT 1 (pkt 12): skóra głowy pod włosami = ciemniejsza skóra + kolor nasad (jasna skóra skalpu z tekstury MakeHuman
     // prześwitywała przez rzadszą farbę jako jasna obwódka na linii włosów)
-    if (uOczy3d > 0.5) alb = mix(alb, alb * 0.7 + kG * 0.2, smoothstep(-0.022, 0.01, pole));
+    if (uOczy3d > 0.5) alb = mix(alb, alb * 0.7 + kG * 0.2, smoothstep(-0.022, 0.01, pole) * uszyM); // małżowina bez przyciemnienia skóry głowy
     if (uOczy3d > 0.5) alb *= 1.0 - 0.22 * exp(-pow((pole + 0.01) / 0.014, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
     alb = mix(alb, kG, pokrycie);
   }
@@ -487,6 +492,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const krok = (r?: THREE.WebGLRenderer, s?: THREE.Object3D, c?: THREE.Camera) => {
     const t = performance.now(), dt = Math.min(0.1, (t - ost) / 1000); ost = t;
     if (zywa && r && c && zywa.sprawdzLod(r, c) === 0) return; // plan ogólny: bez mimiki (twarzZywa)
+    const eP = zywa?.krokPrzebiegu(dt); if (eP) cel = morfyMimiki(p.mimika, eP); // E5: przebieg emocji w czasie (twarzMeczu/przebiegEmocji — narastanie, szczyt, wygaszenie)
     const a = 1 - Math.exp(-tempo * dt);
     for (const k of MIMIKA_PELNA) akt[k] = (akt[k] ?? 0) + ((cel[k] ?? 0) - (akt[k] ?? 0)) * a;
     if (!zywa || !r) { doMrug -= dt; if (doMrug <= 0) { mrug = 0.16; doMrug = (60 / p.mimika.mruganie) * (0.5 + Math.random()); } }
@@ -609,7 +615,10 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
       // cieplejsze i żółtsze; przygaszone, bo wnętrze ust jest w cieniu (bez „świecących” zębów). Język: ciemnoróżowy, wilgotny
       const wiek = Math.max(16, Math.min(80, p.wiek ?? 28)), st = Math.max(0, Math.min(1, (wiek - 25) / 45));
       const mat = c === "Zeby"
-        ? new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.35, metalness: 0, envMapIntensity: 0.25 })
+        // sesja 5 (24.12): z teksturą łuku z generatora (tekstura_zebow: 16 zębów, szczeliny, dziąsło, brzeg sieczny) — bez niej
+        // zęby były jednolitym pasem; kolor = mnożnik wieku na teksturze (szkliwo w teksturze już kremowe)
+        ? new THREE.MeshStandardMaterial({ map: zr.map ?? null, color: zr.map ? new THREE.Color().setRGB(1.0 - 0.03 * st, 1.0 - 0.06 * st, 1.0 - 0.12 * st, THREE.SRGBColorSpace)
+          : new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.35, metalness: 0, envMapIntensity: 0.25 })
         : new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.5, 0.25, 0.25, THREE.SRGBColorSpace), roughness: 0.42, metalness: 0, envMapIntensity: 0.3 });
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.castShadow = false;
     }
