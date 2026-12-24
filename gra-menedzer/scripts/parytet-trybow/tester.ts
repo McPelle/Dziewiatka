@@ -7183,8 +7183,12 @@ async function sekcja200KompletPlansz() {
     ok(!zleV.length, `plansza VAR tam, gdzie regulamin przewiduje VAR i jest realizacja TV (oprawaRozgrywek.zasady.var)${zleV.length ? ` — ZŁE: ${zleV.join(", ")}` : ""}`); }
   ok(out.every((d) => { const k = PT.kompletPlansz(d.o, d.s.sezon); return k.tablicaSedziego !== "pelna" || d.o.zasady.tablicaZmian === "elektroniczna"; }), "grafika tablicy sędziego technicznego tylko przy tablicy elektronicznej");
   ok(Object.values(PT.NAPISY_SYTUACJI).every((t) => /^[A-ZĄĆĘŁŃÓŚŹŻ .]+$/.test(t)) && PT.NAPISY_SYTUACJI.spalony === "SPALONY" && PT.NAPISY_SYTUACJI.koniec === "KONIEC MECZU", "napisy sytuacji po polsku wersalikami (SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY, PRZERWA, KONIEC MECZU …)");
-  const kody = new Set(out.map((d) => d.o.klucz));
-  ok(kody.size >= out.length - 2, `różne rozgrywki = różne oprawy (${kody.size} kluczy oprawy)`);
+  // mecze kontrolne długich nazw klubów (te same rozgrywki co scenariusz podstawowy) mają mieć tę samą oprawę; reszta — każda swoją
+  const kontrolne: Record<string, string> = { "1liga_dlugie": "1liga", "2liga_leczna": "2liga", le_dlugie: "le_puchar" };
+  const rozne = out.filter((d) => !(d.sc.id in kontrolne)); const kody = new Set(rozne.map((d) => d.o.klucz));
+  ok(kody.size === rozne.length && rozne.length >= 24, `różne rozgrywki = różne oprawy (${kody.size} kluczy oprawy na ${rozne.length} rozgrywek)`);
+  const inne = Object.entries(kontrolne).filter(([k, p]) => !po(k) || po(k)?.o.klucz !== po(p)?.o.klucz).map(([k]) => k);
+  ok(!inne.length, `te same rozgrywki = ta sama oprawa mimo innych klubów (${Object.keys(kontrolne).length} mecze kontrolne)${inne.length ? ` — INNE: ${inne.join(", ")}` : ""}`);
 }
 
 async function sekcja201PlanszeCzteryKariery() {
