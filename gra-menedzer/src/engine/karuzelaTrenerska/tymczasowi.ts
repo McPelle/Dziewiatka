@@ -13,7 +13,8 @@
 import { zajmijWSwiecie } from "../osobyGenerowane/indeks";
 import { obsadzWakat, osobaTreneraZajeta, uwolnijTrenera } from "../../data/trenerzy";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
-import { bezImiennika } from "../osobyGenerowane/bariera";
+import { bezImiennika, imiennikRealnej } from "../osobyGenerowane/bariera";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { wymaganaLicencja, type Licencja } from "../licencje";
 import { TYMCZASOWY_TRENER_DNI, kolejkiZDni } from "../uprawnieniaTrenera"; // P112
 import { losInt, szansa, wybierz } from "../losuj";
@@ -59,12 +60,17 @@ function zgodaDla(poziom: number, ma: Licencja, wym: Licencja): ZgodaLicencyjna 
 /** Kara związku za mecz bez trenera z uprawnieniami (taryfikator — od Ekstraklasy do klasy B). */
 const KARA_MECZ = [25000, 12000, 5000, 2500, 1200, 600, 400, 250, 150];
 
-function noweNazwisko(s: StanGry): { imie: string; nazwisko: string } {
+function noweNazwisko(s: StanGry, klubId: string): { imie: string; nazwisko: string } {
+  let o = { imie: "", nazwisko: "" };
   for (let p = 0; p < 30; p++) {
-    const o = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA));
+    o = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA));
     if (!osobaTreneraZajeta(s, o.imie, o.nazwisko)) return o; // także nie imiennik trenera z rynku (zatrudniony później = dwa kluby)
   }
-  return { imie: wybierz(IMIONA), nazwisko: wybierz(NAZWISKA) };
+  // sesja 7 (B4, 2.1.22): pule wyczerpane — wolne imię z szerszych pul gry (jak data/trenerzy.ts), deterministycznie z klucza; nigdy
+  // imiennik prawdziwej osoby ani zajęte w świecie (dawniej: losowe imię bez kontroli — po wczytaniu straż zmieniała imię, id i DNA)
+  const wolne = (w: { imie: string; nazwisko: string } | null | undefined) => !!w && !imiennikRealnej(w.imie, w.nazwisko) && !osobaTreneraZajeta(s, w.imie, w.nazwisko);
+  for (let p = 0; p < 20; p++) { const w = wolneImieWSwiecie(s, `tymczasowy:${klubId}:${s.sezon}:${s.kolejka}${p ? `#${p}` : ""}`, o); if (wolne(w)) return w!; }
+  return o; // praktycznie nieosiągalne (szerokie pule wyczerpane) — imię z bariery (bez imiennika prawdziwej osoby)
 }
 
 /** Nadaje klubowi trenera tymczasowego (po zwolnieniu albo odejściu trenera). Zwraca rekord. */
@@ -74,7 +80,7 @@ export function przydzielTymczasowego(s: StanGry, klub: Klub, poprzednik: string
   const rola = rolaDla(klub);
   // licencja: asystenci szczebla centralnego zwykle mają UEFA A (czasem Pro), niżej — o stopień poniżej wymogu
   const lic: Licencja = szansa(rola === "asystent" ? 0.3 : 0.15) ? wym : szansa(0.85) ? nizej(wym) : nizej(wym, 2);
-  const os = noweNazwisko(s);
+  const os = noweNazwisko(s, klub.id);
   const n = ileKolejekLigi(s, klub);
   const ile = kolejekMax ?? (s.kolejka / n > 0.78 ? n - s.kolejka : losInt(1, 6));
   const b = bilansKlubu(s, klub.id);
