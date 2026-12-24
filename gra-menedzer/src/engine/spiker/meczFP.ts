@@ -110,7 +110,7 @@ export function kwestieMinutyFP(s: StanGry, M: MeczSpikeraFP, min: number, w: Mi
   if (h) {
     // time-out (Przepis 7 — z planu relacji, te same minuty co w relacji i komentarzu)
     for (const x of P.wpisy) { const mm = x.t >= t0 && x.t < t1 ? /^Time-out: (.+) \(1 minuta\)\.$/.exec(x.tekst) : null;
-      if (mm) out.push(K(`Time-out — przerwa na żądanie drużyny ${mm[1]}. Jedna minuta.`, 0.2, out.length ? 700 : 0)); }
+      if (mm) out.push(K(`Przerwa na żądanie drużyny ${mm[1]}. Jedna minuta.`, 0.2, out.length ? 700 : 0)); }
     // faule akumulowane (Przepis 13) — progi 5. i 6. faulu drużyny w połowie, z MinutaFP
     for (const j of [0, 1] as const) {
       const pop = przed && przed.okres === w.okres ? przed.fauleAkum[j] : 0, teraz = w.fauleAkum[j], kto = M.nazwy[j], rywal = M.nazwy[1 - j];
