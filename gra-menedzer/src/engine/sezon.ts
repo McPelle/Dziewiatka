@@ -125,6 +125,7 @@ import { mnoznikPoziomuZwolnien, przegladTrenerowLigi } from "./karuzelaTrenersk
 import { egzekwujLimitUE } from "./przepisyKadrowe/limitSpozaUe";
 import { wykonajDegradacje } from "./przepisyKadrowe/wycofanie";
 import { warunkiPrzerwania, poPrzerwaniu } from "./przepisyKadrowe/wypozyczenia"; // punkt 43 (#29): umowa wypożyczenia // punkt 43: degradacja po wycofaniu drużyny // punkt 43: egzekwowanie limitu spoza UE wg szczebla
+import { wypozyczeniZZagr } from "./przepisyKadrowe/stan"; // wypożyczeni z zagranicy — bez sprzedaży, zwolnienia i podwypożyczenia (RSTP art. 10)
 import { kibiceKolejka, rozliczSezonKibicow } from "./zaufanieKibicow/model"; // punkt 43: zaufanie kibiców z punktem równowagi
 import { poZmianieKlubuGracza } from "./karuzelaTrenerska/zmianaKlubu"; // punkt 43: wakat w starym klubie, koniec przerwy
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
@@ -3512,9 +3513,10 @@ function exodusPoSpadku(s: StanGry, k: Klub) {
   if (!k || k.id === s.mojKlub || k.rezerwaDla) return;
   const [lo, gora] = zakresUmiej(k.poziom);
   const hi = lo + (gora - lo) * zSzczebla(KALIBRACJA.exodusProg, k.poziom) + korektaProguExodusu(s, k.poziom); // od III ligi w dół próg niżej niż górna granica ligi; rownowaga/szczeble: niżej, gdy liga odpłynęła w górę
+  const zZagr = wypozyczeniZZagr(s);
   for (const id of [...k.zawodnicy]) {
     const z = s.zawodnicy[id];
-    if (!z || z.macierzysty || z.umiej <= hi || !szansa(KALIBRACJA.exodusPoSpadku)) continue;
+    if (!z || z.macierzysty || zZagr.has(id) || z.umiej <= hi || !szansa(KALIBRACJA.exodusPoSpadku)) continue;
     k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
     z.klubId = null; if (!s.wolni.includes(id)) s.wolni.push(id);
@@ -3540,7 +3542,8 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const docel = zSzczebla(KALIBRACJA.kadraAI, k.poziom);
   // Łatka 21.22 (B6): wypożyczonych (z.macierzysty) klub AI nie zwalnia ani nie usuwa ze świata — nie jest ich właścicielem
   // (tak jak exodusPoSpadku); wracają do klubu macierzystego w zakonczWypozyczenia (wywoływane po tej przebudowie).
-  const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty).sort((a, b) => a.umiej - b.umiej);
+  const zZagr = wypozyczeniZZagr(s); // wypożyczeni z zagranicy wracają za granicę (przepisyKadrowe: koniecWypozyczenZZagr) — nie zwalniamy
+  const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !zZagr.has(z.id)).sort((a, b) => a.umiej - b.umiej);
   const usun = zs.slice(0, Math.max(0, k.zawodnicy.length - docel) + 3);
   for (const z of usun) {
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
@@ -3598,6 +3601,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   const kluby = Object.values(s.kluby).filter((k) => (k.id !== s.mojKlub || !!s.karieraZawodnika) && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany); // SIL-002: tylko kluby z symulowanych lig; 2.1.22 P41: klub postaci w karierze zawodnika — jak klub AI (decyduje trener AI)
   const postac = s.karieraZawodnika?.zawodnikId; // postać gracza nie jest towarem rynku AI (sama wybiera klub — karieraZawodnika/rynek.ts)
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
+  for (const id of wypozyczeniZZagr(s)) juniorSet.add(id); // wypożyczeni z zagranicy: bez odsprzedaży i podwypożyczenia (FIFA RSTP art. 10)
   const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
     const kupcy = kluby.filter((k) => oknoKlubu(s, k) && k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom) && !zakazRejestracji(s, k.id)); // 2.1.18: zakaz rejestracji za długi (nadzorFinansowy) // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)

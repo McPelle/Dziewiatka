@@ -4,6 +4,7 @@
 //   liczone częściowo), zawodnik/agent wybiera spośród akceptowalnych (agent „wyżej” — wyższa liga, „region” — blisko domu).
 // Amator: zamiast licytacji kwot — zgoda klubu (deklaracja gry) i ekwiwalent; licytacja „o zawodnika” dotyczy wtedy tylko
 // tego, do którego klubu pójdzie. O zawodnika GRACZA licytacja kończy się serią ofert w zakładce Transfery (decyzja gracza).
+import { wypozyczeniZZagr } from "../przepisyKadrowe/stan";
 import { ligaKlubuZawodnika } from "../sezon";
 import { realnyTransfer } from "../rynekRealia";
 import { blokadaZgloszenia } from "../kadryLimity/zgloszenie";
@@ -67,6 +68,7 @@ export function noweLicytacjeDnia(s: StanGry): void {
   const ile = r.int(0, 2) + (poziomy.some((p) => koncowkaOkna(s, p)) ? 1 : 0);
   const chron = chronieniZawodnicy(s);
   const zajeci = new Set(st.lic.filter((l) => l.faza !== "koniec").map((l) => l.z));
+  for (const id of wypozyczeniZZagr(s)) zajeci.add(id); // wypożyczeni z zagranicy — własność klubu zagranicznego (RSTP art. 10)
   for (let i = 0; i < ile; i++) {
     const p = r.wazone(poziomy, (x) => [6, 5, 4, 3, 2.5, 2, 1.5, 1, 1][x - 1] ?? 1)!;
     const kluby = (s.ligi[p - 1]?.kluby ?? []).map((id) => s.kluby[id]).filter((k) => aktywnyKlub(k) && k.zawodnicy.length > 17);

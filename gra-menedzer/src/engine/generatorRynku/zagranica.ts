@@ -28,6 +28,7 @@ import { rozliczenieSzkoleniowe } from "../kontrakty/przepisy";
 import { ksieguj } from "../ksiegaFinansow/ksiega";
 import { wiadomosc } from "../sezon";
 import type { RuchZagr } from "./typy";
+import { wypozyczeniZZagr } from "../przepisyKadrowe/stan";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -109,13 +110,14 @@ export function kwotaZagraniczna(s: StanGry, z: Zawodnik, k: Kierunek, r: Rng): 
 /** Kandydaci do wyjazdu: szczebel centralny, czołówka ligi (bez wypożyczonych i chronionych). */
 export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
   const chron = chronieniZawodnicy(s);
+  const zZagr = wypozyczeniZZagr(s); // wypożyczeni z zagranicy: klub w Polsce nie jest właścicielem (RSTP art. 10)
   const out: Zawodnik[] = [];
   for (const k of Object.values(s.kluby)) {
     if (k.poziom > 2 || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla || k.zawodnicy.length <= 18) continue;
     const prog = k.poziom === 1 ? zakresUmiej(1)[1] - 7 : zakresUmiej(2)[1] - 1;
     for (const id of k.zawodnicy) {
       const z = s.zawodnicy[id];
-      if (!z || z.macierzysty || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
+      if (!z || z.macierzysty || zZagr.has(id) || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
       if (chronionyBramkarzAI(s, k, z)) continue; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
       if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
       out.push(z);

@@ -34,6 +34,8 @@ import { propozycjeZagrDnia } from "../klubyUefa/propozycje";
 import { mozeWyjechac, notaMaloletniego } from "../przepisyPzpn/maloletni";
 import { czTer } from "../audyt2026/rodzaj";
 import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
+import { koniecWypozyczenZZagr, umowaZawodnika, wypozyczenieZZagrAI } from "../przepisyKadrowe/wypozyczenia";
+import { etykietaUefa } from "../klubyUefa/rynek";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -69,6 +71,7 @@ export function koniecSezonuRynku(s: StanGry): void {
   const st = stanRynku(s);
   for (const t of rozliczWykupyAI(s, losRynku(s, st, "wykupy")).slice(0, 2)) wiesc(s, "sw", t);
   rozliczBonusy(s, true);
+  koniecWypozyczenZZagr(s); // FIFA RSTP art. 10: wypożyczenia z zagranicy (kluby AI i gracza) kończą się z sezonem — powrót albo wykup
   dalszeTransferyZagranica(s, losRynku(s, st, "zagr-dalej")); // RSTP zał. 5: solidarność z dalszych transferów wychowanków za granicą
   st.pl = st.pl.filter((p) => p.s >= s.sezon - 1);
   for (const l of st.lic) if (l.faza !== "koniec") { l.faza = "koniec"; l.wyn = "zostaje"; }
@@ -111,6 +114,12 @@ function zagranicaDnia(s: StanGry): void {
       && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0 && wolnoRejestrowac(s, k.id)); // 2.1.19: zakaz rejestracji
     const k = r.wazone(kl, (x) => 4 - x.poziom);
     if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} ${czTer(k.nazwa, "sprowadza", "sprowadzają")} ${bierOsoby(z)} (${z.kraj}, ${z.wiek} l.) — ${(z.realny ? stanRynku(s).zagr.find((x) => x.z === z.id)?.od : z.kariera[z.kariera.length - 2]?.klub) ?? "z zagranicy"}.`); } // audyt r7: klub, z którego przychodzi (dotąd z.kariera[0] — u realnych zawodników klub juniorski)
+  }
+  // 2b) wypożyczenia Z zagranicy do klubów AI Ekstraklasy / I ligi (przepisyKadrowe/wypozyczenia — ten sam kod co klub gracza)
+  {
+    const z = wypozyczenieZZagrAI(s, losRynku(s, st, "wypZagrAI"));
+    const k = z?.klubId ? s.kluby[z.klubId] : undefined; const u = z ? umowaZawodnika(s, z.id)?.zagr : undefined;
+    if (z && k && u) wiesc(s, k.poziom === PRZEDZIAL_MOJA(s) ? "l" : "sw", `🔁 ${k.nazwa} ${czTer(k.nazwa, "wypożycza", "wypożyczają")} ${bierOsoby(z)} (${z.kraj ?? "zagranica"}, ${z.wiek} l.) z ${etykietaUefa(u)} — do końca sezonu.`);
   }
   // 3) emigracja zarobkowa (okręgówka i niżej, okna amatorskie) i powroty
   if (oknoSzczebla(s, 6) && r.szansa(0.18)) {
