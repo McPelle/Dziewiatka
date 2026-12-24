@@ -600,7 +600,7 @@ function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string,
   // 2.1.10: krój napisu (krojNapisu.ts — ten sam rysunek co tekstura projektu stroju); 256 px — litery czytelne z bliska
   if (nazwisko) tekstKrojem(g, nazwisko.toLocaleUpperCase("pl-PL").slice(0, 14), 128, 46, 34, kroj, kolor, { maxW: 236 });
   tekstKrojem(g, String(nr), 128, 158, 148, kroj, kolor, { maxW: 236 });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = c.width > 0 && c.height > 0; return t;
 }
 /** 1.19 C: numer z taśmy na czystej zapasowej koszulce (krwawiąca rana) — cyfry sklejone z pasków taśmy (układ 7 odcinków,
  *  lekko krzywe końce i półprzezroczysty połysk), bez nazwiska. Deterministyczne z numeru. */
@@ -613,7 +613,7 @@ function teksturaNumeruZTasmy(nr: number, kolor: string): THREE.CanvasTexture {
     g.fillStyle = kolor; g.globalAlpha = 0.93; g.fillRect(-2, -gr / 2, l + 4, gr); g.globalAlpha = 0.18; g.fillStyle = "#ffffff"; g.fillRect(-2, -gr / 2, l + 4, 2); g.globalAlpha = 1; g.restore(); };
   cyfry.forEach((d, i) => { const x = x0 + i * (w + 10), y = y0, m = y + h / 2, b = y + h;
     for (const sg of SEG[d] ?? "") { if (sg === "a") pasek(x, y, x + w, y); if (sg === "b") pasek(x + w, y, x + w, m); if (sg === "c") pasek(x + w, m, x + w, b); if (sg === "d") pasek(x, b, x + w, b); if (sg === "e") pasek(x, m, x, b); if (sg === "f") pasek(x, y, x, m); if (sg === "g") pasek(x, m, x + w, m); } });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = true; return t;
 }
 /** 1.19 C: zapasowa koszulka po krwawiącej ranie (engine/generatorUbioru/krew): „pelna” — bez zmian, „bezNazwiska” — sam numer,
  *  „numerTasma” — numer z taśmy (kolor taśmy z silnika). Podmienia tylko teksturę pleców (te same materiały). */
@@ -667,6 +667,7 @@ export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
     const m = x as THREE.Mesh; if (!m.isMesh) return;
     const l = m.userData.lod as number | undefined;
     if (l === 1 || l === 2) { m.visible = l === n; return; }
+    if (m.userData.wszystkieLod) return; // sesja 5 (25.12): czapka zimowa — ta sama bryła na każdym planie (kilka tys. trójkątów; w kadrze TV nie znika)
     if (n === 1 && m.userData.czesc === "WlosyKarty") { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } return; } // długie włosy: karty także na planie średnim (sylwetka fryzury)
     if (m.userData.czesc === undefined && !(m as THREE.SkinnedMesh).isSkinnedMesh && m.parent === g) return; // cień pod postacią, rekwizyty sceny — bez zmian
     if (n === 0) { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } }
@@ -949,7 +950,10 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       // 2.1.20 (sesja 5): numer nadrukowany w projekcie kompletu (wzorStroju: dataset.numer) — płaski numer znika (podwójny „110”
       // pod kątem 3/4 z tyłu); projekt maluje się asynchronicznie, więc sprawdzenie przy każdym rysowaniu
       const ds = (!lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined);
-      if (ds) pl.onBeforeRender = () => { (pl.material as THREE.Material).visible = !ds.dataset?.numer; };
+      // sesja 5 (25.12): płaszczyzna tylko z narysowanym nadrukiem — tekstura bez danych (pusta / zwolniona kanwa po zmianie
+      // kontrastu, zanim się wgra) próbkowana jest jako czarny nieprzezroczysty kwadrat 0,3 m na plecach (zbliżenia: „czarny prostokąt”)
+      const mP = pl.material as THREE.MeshBasicMaterial;
+      pl.onBeforeRender = () => { const mp = mP.map, im = mp?.image as { width?: number } | undefined; mP.visible = !!mp && !!mp.userData.narysowany && !!im?.width && !(ds && ds.dataset?.numer); };
     }
   }
   // jeden szkielet na postać: części (koszulka, spodenki, skóra…) po klonowaniu miały osobne kopie Skeleton → macierze kości
