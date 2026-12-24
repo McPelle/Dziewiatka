@@ -632,6 +632,22 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         zrzut: () => new Promise<string>((ok) => { zrzutStu7 = ok; }), jakosc: (j: number) => j, powtorka: () => false,
         ujecie: (p: number[], c: number[], t = 6, fov = 50) => { narz.kamera = { poz: [p[0], p[1], p[2]], cel: [c[0], c[1], c[2]], fov }; // ujęcia studia: obiektyw 50° (TV 31°)
           clearTimeout(ujecieStu7); ujecieStu7 = setTimeout(() => { narz.kamera = null; }, t * 1000); } });
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4): hak sekwencji przedmeczowej — 2.1.24 (tunel i szpaler, PLAN_MECZ3D pkt 3 i 5):
+      // mecz3d/przedmecz (jedna wersja 11 × 11 / hala / plaża) z własną mini-pętlą i kamerą PRZED pętlą meczu, potem kamera wraca do
+      // reżysera; odgrywacz i silnik nietknięte (bez rnd()); pominięcie dotknięciem; narzędzia na stałym kroku czasu — bez przedmeczu
+      if (!o.powtorkaAkcji) { const PM = await import("./przedmecz"); const dz = dys ? dys.dyscyplina : "11";
+        if (PM.czyPrzedmecz({ min: m.min, koniec: m.koniec, narzedzia: o.czasNaKlatke !== undefined || o.stopMinuta !== undefined })) {
+          const ids = (sd: 0 | 1) => [...od.ciala.values()].filter((c) => c.sd === sd).map((c) => c.id);
+          // zespół sędziowski: z rdzenia, a przed pierwszą minutą (AI sędziów jeszcze nie ruszyło) — role z profilu / 11 × 11 (S, A1, A2, T)
+          const sedz = od.sedziowie.size ? [...od.sedziowie.keys()] : dys ? dys.sedziowie.map((x) => x.id) : ["S", "A1", "A2", "T"]; for (const id of sedz) if (!sedziowie3d.has(id)) dodajSedziego(id);
+          await PM.odegrajPrzedmecz({ host: el, scena, kamera, rysuj, W, H, dyscyplina: dz, boisko: dys ? dys.boisko : { dl: 105, sz: 68 }, druzyny: [ids(0), ids(1)], kapitanowie,
+            zawodnik: (id) => s.zawodnicy[id], sedziowie: sedz, postacie, sedziowie3d,
+            eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
+            belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
+            klatkaSceny: (cz, wy, dtP, cel) => { ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (slonce && offSlonca) { slonce.target.position.set(cel[0], 0, cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); } },
+            hud: (w) => setWPowtorce(!w), gotowa: () => setGotowa(true), czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
+            stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul });
+          if (anul) return; } }
       raf = requestAnimationFrame(petla);
       { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
         narz.obraz = (k) => {

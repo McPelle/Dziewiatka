@@ -5770,6 +5770,49 @@ async function sekcja100HalaSesja3() {
       const okG = G.gole > 6.7 && G.gole < 7.3 && G.remisy > 0.11 && G.remisy < 0.17 && G.ge10 > 0.018 && G.ge10 < 0.046 && G.ge12 < 0.013 && G.ge8 > 0.06 && G.ge8 < 0.098;
       const okT = Math.abs(t(0.2) - 0.2) < 0.002 && Math.abs(t(-0.4) + 0.4) < 0.01 && t(1.2) < 1.06 && t(1.2) > 0.95 && t(-1.2) === -t(1.2);
       ok(okD && okG && okT, `rozkład wyników futsalu — dane FE ${D.n} meczów: gole ${D.gole.toFixed(2)}, remisy ${(D.remisy * 100).toFixed(1)}%, ≥10 ${(D.ge10 * 100).toFixed(1)}%, ≥12 ${(D.ge12 * 100).toFixed(1)}%, maks. ${D.maxWynik}; gra ${G.n} meczów (4 szczeble, 5 sezonów): gole ${G.gole.toFixed(2)}, remisy ${(G.remisy * 100).toFixed(1)}%, ≥8 ${(G.ge8 * 100).toFixed(1)}%, ≥10 ${(G.ge10 * 100).toFixed(1)}%, ≥12 ${(G.ge12 * 100).toFixed(1)}%, maks. ${G.maxWynik}; tłumienie x=1,2 → ${t(1.2).toFixed(2)}`); }
+    // 2.1.24 (tunel i szpaler): sekwencja przedmeczowa nowej sceny (mecz3d/przedmecz, PLAN_MECZ3D pkt 3 i 5) — kolejność wyjścia (sędziowie, kapitanowie,
+    //   dzieci z eskortą przy zawodnikach, drużyny), szereg twarzą do kamery głównej i przejazd kamery wzdłuż niego; jeden moduł dla 11 × 11, hali i plaży
+    //   (różnice tylko z obiektu), bez rnd() i Math.random (wynik meczu nietknięty), jeden hak w MeczGrany3D przed pętlą meczu
+    { const PL = await import("../../src/ui/mecz3d/przedmecz/plan"), PI = await import("../../src/ui/mecz3d/przedmecz/index");
+      const bledyP: string[] = []; const losy = Math.random; let losowan = 0; Math.random = () => { losowan++; return losy(); };
+      const plany: Record<string, string> = {};
+      try {
+        for (const [d, bo, n] of [["11", { dl: 105, sz: 68 }, 11], ["futsal", { dl: 40, sz: 20 }, 5], ["plaza", { dl: 37, sz: 28 }, 5]] as const) {
+          const A = Array.from({ length: n }, (_, i) => `d${i}`), B = Array.from({ length: n }, (_, i) => `g${i}`), kap: [string, string] = [A[n - 1], B[2]], sedz = d === "11" ? ["A1", "S", "A2", "T"] : ["S", "S2", "S3", "CZ"];
+          const esk = PI.eskortaMeczu(d === "11", 1, false, 20000, ["#ffffff", "#1d4ed8"]);
+          const p = PI.planKontekstu({ dyscyplina: d, boisko: bo, druzyny: [A, B], kapitanowie: kap, zawodnik: () => undefined, sedziowie: sedz, eskorta: esk });
+          plany[d] = JSON.stringify(p);
+          const kol = [...p.uczestnicy].sort((a, b) => a.nr - b.nr), v = p.ob.v;
+          const wyjdz = (u: (typeof kol)[number]) => u.start + Math.hypot(u.droga[1][0] - u.droga[0][0], u.droga[1][1] - u.droga[0][1]) / v; // chwila w wylocie
+          const sedzK = kol.filter((u) => u.rola === "sedzia"), zaw = kol.filter((u) => u.rola !== "sedzia" && u.rola !== "dziecko"), dzieci = kol.filter((u) => u.rola === "dziecko");
+          const okKol = sedzK.length === 4 && kol.slice(0, 4).every((u) => u.rola === "sedzia") && sedzK[0].id === "S"
+            && ([0, 1] as const).every((sd) => { const t = zaw.filter((u) => u.kol === sd); return t[0].id === kap[sd] && t[0].rola === "kapitan" && t[1].id === (sd ? B[0] : A[0]) && t.length === n; })
+            && Math.max(...sedzK.map(wyjdz)) < Math.min(...zaw.filter((u) => u.rola === "kapitan").map(wyjdz)) && Math.max(...zaw.filter((u) => u.rola === "kapitan").map(wyjdz)) <= Math.min(...zaw.filter((u) => u.rola === "zawodnik").map(wyjdz)) + 1e-9;
+          const okEsk = d === "11" ? dzieci.length === 2 * n && dzieci.every((u) => zaw.some((z) => z.id === u.prowadzi && z.start === u.start)) : dzieci.length === 0;
+          // szereg: wszyscy na linii zSzeregu twarzą do kamery (+z), sędziowie w środku, kapitanowie przy nich, gospodarze po lewej
+          const kon = (u: (typeof kol)[number]) => PL.polozenie(u, v, 1e4), xS = sedzK.map((u) => Math.abs(kon(u).x));
+          const okSz = zaw.every((u) => { const q = kon(u); return q.naMiejscu && Math.abs(q.z - p.ob.zSzeregu) < 1e-6 && q.ry === 0 && Math.sign(q.x) === (u.kol ? 1 : -1) && Math.abs(q.x) > Math.max(...xS); })
+            && ([0, 1] as const).every((sd) => { const t = zaw.filter((u) => u.kol === sd).map((u) => Math.abs(kon(u).x)); return t.every((x, i) => i === 0 || x > t[i - 1]); })
+            && dzieci.every((u) => kon(u).z > p.ob.zSzeregu);
+          const rodz = p.ujecia.map((u) => u.rodzaj).join(","), okUj = rodz === (d === "plaza" ? "wyjscie,przejscie,szpaler,sklad" : "tunel,wyjscie,przejscie,szpaler,sklad")
+            && p.ujecia.every((u, i) => i === 0 || u.od === p.ujecia[i - 1].do) && p.belka[0] >= p.ujecia[d === "plaza" ? 0 : 1].od && p.T === p.ujecia.at(-1)!.do
+            && Math.max(...kol.map((u) => u.start + u.droga.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - u.droga[i][0], q[1] - u.droga[i][1]), 0) / v)) <= p.ujecia.find((u) => u.rodzaj === "szpaler")!.od;
+          const sp = p.ujecia.find((u) => u.rodzaj === "szpaler")!, xs = Array.from({ length: 11 }, (_, i) => PL.kameraPrzedmeczu(p, sp.od + ((sp.do - sp.od) * i) / 10.001, () => [0, 0]).poz[0]);
+          const okKam = xs.every((x, i) => i === 0 || x > xs[i - 1]) && xs[0] < p.szereg.xMin && xs[10] > p.szereg.xMax - 1.5 && PL.kameraPrzedmeczu(p, 0.1, () => p.ob.wylot).uj === (d === "plaza" ? "wyjscie" : "tunel");
+          if (!(okKol && okEsk && okSz && okUj && okKam)) bledyP.push(`${d}: ${[okKol, okEsk, okSz, okUj, okKam].map((x, i) => (x ? "" : `#${i + 1}`)).join("")} ujęcia=${rodz}`);
+          if (PI.planKontekstu({ dyscyplina: d, boisko: bo, druzyny: [A, B], kapitanowie: kap, zawodnik: () => undefined, sedziowie: sedz, eskorta: esk }) && JSON.stringify(PI.planKontekstu({ dyscyplina: d, boisko: bo, druzyny: [A, B], kapitanowie: kap, zawodnik: () => undefined, sedziowie: sedz, eskorta: esk })) !== plany[d]) bledyP.push(`${d}: plan niedeterministyczny`);
+        }
+      } finally { Math.random = losy; }
+      const zrodla = ["plan.ts", "index.ts", "szpaler.ts", "tunel.ts", "belka.ts"].map((f) => czytaj(`src/ui/mecz3d/przedmecz/${f}`)).join("\n").replace(/\/\/.*$/gm, "");
+      const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), hak = g3.indexOf('await import("./przedmecz")'), petla = g3.indexOf("raf = requestAnimationFrame(petla);", hak), studio = g3.indexOf("zapisStu7 = podlaczStudio(");
+      const m3s = czytaj("src/ui/three/Mecz3D.tsx"), wsp = czytaj("src/ui/three/realizm3d/wyjscieDruzyn.ts");
+      const okWsp = /kolejnoscWyjscia\(ids0, kap, \(x\) => s\.zawodnicy\[x\]\)/.test(m3s) && /rytualPrzyLinii\(p, s\.zawodnicy\[id\], i, czas, wyjscie < 5\.5\)/.test(m3s) && !/gestRytualu3d|wychodziOstatni/.test(m3s)
+        && /export function kolejnoscWyjscia/.test(wsp) && /export function rytualPrzyLinii/.test(wsp) && /kolejnoscWyjscia\(ids, kap, k\.zawodnik\)/.test(zrodla) && /rytualPrzyLinii\(pc, /.test(zrodla) && /stworzEskorte\(/.test(zrodla)
+        && !/gestRytualu3d|wychodziOstatni|geometriaDziecka/.test(zrodla);
+      const kopie = ["src/ui/futsalPlaza/Mecz3DFP.tsx", "src/ui/futsalPlaza/scenaMeczuFP.ts", "src/ui/futsalPlaza/OprawaZdarzenFP.tsx"].filter((f) => /przedmecz\/|planPrzedmeczu|szpaler/i.test(czytaj(f)));
+      const okZr = !/\brnd\(|Math\.random|engine\/los|silnikSymulacja|\.minuta\(|\.krok\(/.test(zrodla) && g3.split('import("./przedmecz")').length === 2 && studio > 0 && hak > studio && petla > hak && petla - hak < 3000
+        && /dyscyplina: dz, boisko: dys \? dys\.boisko/.test(g3) && kopie.length === 0 && PI.czyPrzedmecz({ min: 0, koniec: false, narzedzia: false }) && !PI.czyPrzedmecz({ min: 0, koniec: false, narzedzia: true }) && !PI.czyPrzedmecz({ min: 30, koniec: false, narzedzia: false });
+      ok(bledyP.length === 0 && losowan === 0 && okZr && okWsp, `przedmecz nowej sceny 3D (tunel i szpaler): kolejność wyjścia — sędziowie (główny w środku), kapitanowie na czele kolumn (kolumna, rytuały przy linii i eskorta wspólnym kodem ze starą sceną: realizm3d/wyjscieDruzyn, eskorta3d — bez kopii), dzieci z eskortą przy zawodnikach (11 × 11; hala i plaża bez), szereg twarzą do kamery głównej (sędziowie w środku, gospodarze po lewej), przejazd kamery wzdłuż szeregu, ujęcia tunel → wyjście → przejście → szpaler → składy (plaża bez tunelu); jeden moduł dla 11 × 11, hali i plaży, jeden hak w MeczGrany3D przed pętlą meczu, bez rnd() i Math.random (losowań: ${losowan}), plan deterministyczny${bledyP.length ? " — " + bledyP.join("; ") : ""}${okZr ? "" : " — źródła / hak"}${okWsp ? "" : " — wspólny kod ze starą sceną"}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
