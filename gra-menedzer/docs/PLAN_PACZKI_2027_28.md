@@ -170,3 +170,17 @@ Bez zmian, bo źródło przybliżone / nieaktualne / suma liczona przez nas: Pol
 z mediami / 4 604 bez — gra 4 595), Ruch Chorzów (MORiS do 2023), Lechia Zielona Góra (trybuna modularna, limit 999 — impreza niemasowa),
 Rekord (960 po planowanej trybunie), Resovia (od 20.02.2027 PCLA „około 8 tysięcy” — gra 8 030), Polonia Warszawa i Zawisza (antybot).
 Bez źródła: Lechia Gdańsk, Chrobry, Avia, Sandecja (nowy stadion bez liczby), Hutnik, Legia II, Śląsk II.
+
+## 12. Puchary, sędziowie E/I, regulaminy licencyjne 2026/27 — przegląd (24.12.2026)
+* **STS Puchar Polski i Superpuchar:** gra zgodna z regulaminem PP 2026/27 (uchwała PZPN VI/79, przeczytany 03.12.2026 — runda wstępna
+  2. liga + 15.–18. 1. ligi, I runda, 5 drużyn UEFA od 1/16, finał 2.05.2027 PGE Narodowy) i terminarzem PZPN 2026/27 (wstępna 4–6.08,
+  I runda 1–3.09, 1/16 27–29.10, 1/8 1–3.12, 1/4 2–4.03, 1/2 6–8.04; Superpuchar 16.07.2026 Lech – Górnik 3:1 — w grze jako wynik
+  rzeczywisty) — `src/engine/generatorPucharow/zrodla.ts`, `terminy.ts`. **Rozbieżności: 0, bez zmian.** Prawdziwe pary rund nie są
+  narzucane: nowa gra zaczyna sezon w lipcu i losuje własne pary (świat gry idzie swoją drogą — jak transfery w paczkach).
+  Ponowna weryfikacja dokumentów PZPN dziś niemożliwa (pzpn.pl 403).
+* **Sędziowie Ekstraklasy i I ligi:** jak pkt 6 — listy kolegium PZPN na pzpn.pl (403); gra ma 320 sędziów z listy 2026/27. Luka.
+* **Regulaminy licencyjne:** gra (`licencjaKlubu.ts` LIC_POJEMNOSC, `przepisyPzpn/licencjaCykl.ts` LUKSY_LICENCJI, `murawa/dane.ts`):
+  miejsca siedzące E 4500 (1000 zadaszonych) / I 2000 / II 900 / III 500; oświetlenie 1600 lx (awaryjne 800) / 1400 / 800 / 500 —
+  z podręczników 2026/27 (łatka 1.17); podgrzewanie: E obowiązkowe 1.11–30.03, I liga obowiązkowe 15.11–31.03, II liga zalecenie (C)
+  — **wg podręczników I i II ligi 2025/26** (do aktualizacji na 2026/27). Podręczniki 2026/27 są na pzpn.pl (403) — porównanie i
+  aktualizacja murawy I/II ligi: **luka**, przy dostępie wpis przez `konfig/sezony/2026-27.json` (`przepisy`) i paczkę z `odSezonu`.
