@@ -1059,7 +1059,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Westovia Tarnów": { stadion: "Stadion żużlowo-piłkarski \"Jaskółcze Gniazdo\"", adres: "ul. Zbylitowska 7, 33-110 Tarnów" }, // https://www.openstreetmap.org/way/663165731
   "Bieżanowianka Kraków": { stadion: "Centrum Sportu Bieżanowianka", adres: "ul. Wojciecha Lipowskiego 5, 30-898 Kraków" }, // https://www.openstreetmap.org/way/124811265 // stadion: https://regiowyniki.pl/mecz/300297/Pilka_Nozna/Malopolskie/Klasa_A/
   "Jedność Nowy Sącz": { stadion: "Boisko LKS Jedność", adres: "ul. Lwowska, 33-300 Nowy Sącz" }, // https://www.openstreetmap.org/way/329172758 // stadion: https://regiowyniki.pl/mecz/300337/Pilka_Nozna/Malopolskie/Klasa_A/
-  "Skawinka Skawina": { stadion: "Stadion Miejski w Skawinie", adres: "ul. Torowa, 32-050 Skawina" }, // https://www.openstreetmap.org/way/400605352 // stadion: http://www.90minut.pl/skarb.php?id_klub=1564&id_sezon=109
+  "Skawinka Skawina": { stadion: "Stadion Miejski w Skawinie", adres: "ul. Mickiewicza, 32-050 Skawina" }, /* sesja 7, 24.12 (decyzja: klub wygrywa z wartością bez oficjalnego źródła): https://skawinka.pl/ (klub — „Stadion przy ul. Mickiewicza”); było „ul. Torowa” (OSM) */
   "Sokół Frydrychowice": { adres: "ul. Centralna, 34-108 Frydrychowice" }, // https://www.openstreetmap.org/way/304468143
   "Soła Łęki": { stadion: "Boisko Sportowe w Łękach", adres: "ul. Sportowa 22, 32-651 Łęki" }, // https://www.openstreetmap.org/way/244347219 // stadion: http://www.90minut.pl/skarb.php?id_klub=6659&id_sezon=109
   "Albertus Kraków": { stadion: "Stadion Philip Morris", adres: "Śniadeckich 12b" }, // http://www.90minut.pl/skarb.php?id_klub=10125&id_sezon=109

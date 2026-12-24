@@ -370,6 +370,8 @@ Typowe powody luk:
   Żmigród (https://nowyzmigrod.eu/archiwum/index.php/pl/kluby-sportowe/576-ludowy-klub-sportowy-tempo-nienaszow): drużyna
   „powstała w roku 1968”, reaktywacja 1978; pojemność Tempo — gmina (archiwum,
   2005): 200 miejsc siedzących, prasa (nowa trybuna): 240 — nie wpisano (dane nieaktualne).
+  **Decyzja 24.12:** Skawinka → „ul. Mickiewicza, 32-050 Skawina” (strona klubu; Torowa była z OSM), Tempo Nienaszów → 1968 (gmina) —
+  nowe gry (adres i rok wchodzą do stanu przy tworzeniu klubu; stare zapisy bez zmian).
 
 ## 21. Trenerzy i prezesi E/I/II ligi — 24.12 (popołudnie)
 
@@ -497,6 +499,8 @@ PSV Łódź 2018, UMKS Korab Łask 2017, Jutrzenka Bychlew 1946; Stal Pleszew 19
 * Stoczniowiec Płock (stoczniowiecplock.pl/historia-klubu/): koło „Stal” faktycznie powołane w 1950, ale tradycyjnie podaje się 1949.
 * Mszczonowianka (mszczonowianka.pl/historia.html): „dzieje sięgają czasów przedwojennych”, 1957 to zmiana nazwy — bez roku założenia.
 * Kluczevia Stargard (kluczevia.pl/i/historia-klubu/6): „oficjalna data powstania 10 maja 1948” — w grze już jest rok (inne województwo, nie zmieniałem).
+* **Decyzja 24.12 — LUKI z obiema datami (dane bez zmian):** LZS Justynów 1953 (koło LZS, sekcja) / 1998 (klub); Stoczniowiec
+  Płock 1950 (koło „Stal”) / 1949 (data tradycyjna); Stal Pleszew 1927 (herb, PKS) / 1953 (KS Stal od 21.12.1953).
 * **Przegląd S7 (24.12):** Stal Pleszew — NIE wpisane: oficjalna strona podaje dwie daty (1927 w herbie, nawiązanie do PKS;
   KS Stal działa od 21.12.1953) — luka do decyzji, jak LZS Justynów / Stoczniowiec Płock.
 ## 20. Kadry klubów UEFA 2026/27 (24.12.2026)

@@ -2347,6 +2347,7 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "UKS Warszowice": 2010, // http://www.90minut.pl/skarb.php?id_klub=19980&id_sezon=109
   "Prokocim Kraków": 1921, /* sesja 7, 24.12: https://kskolejarzprokocim.pl/o-klubie-kolejarz-prokocim/ (klub — „początki sięgają już 1921 roku”) */
   "Skawinka Skawina": 1922, /* sesja 7, 24.12: https://skawinka.pl/ (klub — „W 1922 roku klub zostaje oficjalnie zarejestrowany”) */
+  "Tempo Nienaszów": 1968, /* sesja 7, 24.12 (decyzja: gmina wygrywa z wartością generatora): https://nowyzmigrod.eu/archiwum/index.php/pl/kluby-sportowe/576-ludowy-klub-sportowy-tempo-nienaszow (Gmina Nowy Żmigród — drużyna „powstała w roku 1968”, reaktywacja 1978); było 1955 */
   "Nadwiślan Kraków": 1923, /* sesja 7, 24.12: http://www.krakow.pl/aktualnosci/225957,202,komunikat,jubileusz_95-lecia_klubu_sportowego_nadwislan_.html (UM Kraków) */
   "Bieżanowianka Kraków": 1925, /* sesja 7, 24.12: https://zis.krakow.pl/-klub-sportowy-biezanowianka?parent=baza-klubow-sportowych (ZIS Kraków — „1925-rozpoczęcie działalności klubu”) */
   "Dragoons Kraków": 2018, /* sesja 7, 24.12: https://zis.krakow.pl/klub-sportowy-dragoons?parent=baza-klubow-sportowych (ZIS Kraków — „klub powstał w 2018 roku”) */
