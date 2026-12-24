@@ -124,4 +124,9 @@ function Podglad() {
 }
 (window as unknown as { __SCEN: string[] }).__SCEN = SCENARIUSZE.map((x) => x.id);
 import { wczytajPrzynaleznosc } from "../../src/data/przynaleznosc";
-wczytajPrzynaleznosc().catch(() => {}).finally(() => createRoot(document.getElementById("root")!).render(<Podglad />));
+import { wczytajDaneLeniwe } from "../../src/engine/daneLeniwe";
+import { wczytajFlagiKibicow } from "../../src/engine/flagiRealne";
+import { przygotujUefa } from "../../src/engine/generatorPucharowEuropejskich/most";
+import { wczytajDaneRynkuUefa } from "../../src/engine/klubyUefa/rynek";
+// dane gry jak ui/zapis.ts → wczytajDaneGry (2.1.24: bez danych leniwych arkusz kończył się błędem „karieryStare nie są wczytane”)
+Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow(), przygotujUefa(), wczytajDaneRynkuUefa(), wczytajDaneLeniwe()]).catch((e) => console.error(e)).finally(() => createRoot(document.getElementById("root")!).render(<Podglad />));

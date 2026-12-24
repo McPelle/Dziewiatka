@@ -13,7 +13,7 @@ import { miesz, rgba, type OprawaRozgrywek } from "../../../engine/realizmMeczu/
 import { HerbTV } from "../../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA } from "../../styl";
 import { LogoOprawy } from "./LogoOprawy";
-import { KolkoKapitana, KoszulkaWektor, MurawaTV, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs } from "./wspolne";
+import { KolkoKapitana, KoszulkaWektor, MurawaTV, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs, NapisDopasowany, krotszeNazwiska } from "./wspolne";
 
 export interface KomplecikTV { pole: KoszulkaTV; br: KoszulkaTV }
 interface Props { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; pl: PlanszaSkladuTV; szer: number; wys: number; kit?: KomplecikTV; animuj?: boolean }
@@ -31,7 +31,7 @@ function Naglowek({ s, o, p, pl, wys, a }: { s: StanGry; o: OprawaRozgrywek; p: 
     <Animated.View style={{ opacity: op, transform: [{ translateX: tx }] }}>
       <View style={{ height: wys, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, backgroundColor: b1 }}>
         {k && <HerbTV klub={k} rozmiar={Math.round(wys * 0.74)} />}
-        <Text style={tekstTV(p, { flex: 1, color: nap, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{pl.nazwa}</Text>
+        <NapisDopasowany dwaWiersze style={tekstTV(p, { flex: 1, color: nap, fontSize: fs, textTransform: "uppercase" })}>{pl.nazwa}</NapisDopasowany>
         <Text style={tekstTV(p, { color: rgba(nap, 0.8), fontSize: fs * 0.62 })}>{pl.formacjaKrotka}</Text>
       </View>
       <View style={{ height: 4, backgroundColor: b2 === b1 ? miesz(b1, "#ffffff", 0.5) : b2 }} />
@@ -72,11 +72,12 @@ function Koszulki({ p, pl, kit, w, h, pionowo, a, podpis, fs }: { p: ProfilOpraw
   const kol = [...pl.xi].sort((x, y) => x.y - y.y);
   return <>{kol.map((z, i) => {
     const pos = pionowo ? naPionowym(z, w, h) : naPoziomym(z, w, h); const k = kaskada(a, i, kol.length, 0.3, 1);
+    const przes = Math.max(0, r * 1.4 - pos.left) - Math.max(0, pos.left + r * 1.4 - w); // 2.1.24: koszulka przy krawędzi murawy — podpis w ramce
     return (
       <Animated.View key={z.id} style={{ position: "absolute", left: pos.left - r * 1.4, top: pos.top - r / 2, width: r * 2.8, alignItems: "center", opacity: k.opacity, transform: [{ scale: k.sk }] }}>
         <KoszulkaWektor kit={z.br ? kit.br : kit.pole} nr={z.nr} rozmiar={r} />
         {z.k && p.oznaczenia.kolkoKapitana && <View style={{ position: "absolute", top: -2, left: r * 1.4 + r * 0.32 }}><KolkoKapitana rozmiar={Math.max(11, r * 0.36)} /></View>}
-        {podpis && <Text style={tekstTV(p, { color: "#fff", fontSize: fs, textAlign: "center", marginTop: -1, textTransform: "uppercase", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } })} numberOfLines={1}>{z.nazwisko}</Text>}
+        {podpis && <NapisDopasowany min={0.6} style={tekstTV(p, { alignSelf: "stretch", color: "#fff", fontSize: fs, textAlign: "center", marginTop: -1, textTransform: "uppercase", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 }, ...(przes ? { transform: [{ translateX: przes }] } : {}) })}>{z.nazwisko}</NapisDopasowany>}
       </Animated.View>);
   })}</>;
 }
@@ -135,7 +136,7 @@ export function PlanszaPelnyEkranTV({ s, o, p, pl, szer, wys, kit, animuj = true
         {rez.map((z, i) => { const k = kaskada(a, i, rez.length, 0.5, 1); return (
           <Animated.View key={z.id} style={{ width: `${100 / kolumny}%` as `${number}%`, flexDirection: "row", alignItems: "center", paddingVertical: 1.5, opacity: k.opacity }}>
             <Text style={tekstTV(p, { width: fs * 1.9, textAlign: "right", color: P.akcent, fontSize: fs * 0.92, marginRight: 5 })}>{z.nr}</Text>
-            <Text style={tekstTV(p, { color: P.tekst, fontSize: fs * 0.92, fontWeight: "700", flexShrink: 1 })} numberOfLines={1}>{nazwiskoNaPlansze(z.imie, z.nazwisko, kolumny > 1 ? 16 : 22)}</Text>
+            <NapisDopasowany min={0.85} warianty={krotszeNazwiska(z.imie, z.nazwisko)} style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 0.92, fontWeight: "700" })}>{nazwiskoNaPlansze(z.imie, z.nazwisko, kolumny > 1 ? 16 : 22)}</NapisDopasowany>
           </Animated.View>); })}
       </View>
     </View>);
@@ -179,7 +180,7 @@ export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true, herb }
           <View key={x.strona} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4, paddingBottom: 3, borderBottomWidth: 2, borderBottomColor: x.barwy[0] }}>
               {k ? <HerbTV klub={k} rozmiar={20} /> : herb?.(x.strona, 20) ?? null}
-              <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
+              <NapisDopasowany style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })}>{x.nazwa}</NapisDopasowany>
             </View>
             {x.xi.map((z) => (
               <View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 1 }}>

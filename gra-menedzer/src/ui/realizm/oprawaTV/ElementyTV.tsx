@@ -14,7 +14,7 @@ import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { HerbTV } from "../../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA } from "../../styl";
 import { LogoOprawy } from "./LogoOprawy";
-import { NATYWNIE, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs } from "./wspolne";
+import { NATYWNIE, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs, NapisDopasowany, krotszeNazwiska, nazwiskoDoSzerokosci, szerokoscNapisu } from "./wspolne";
 
 // ——— animacja „wejdź → trzymaj → wyjdź” ———
 function useCykl(czas: number, onKoniec?: () => void, zamroz?: boolean) {
@@ -66,7 +66,7 @@ export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz, 
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       {znak}
       <Text style={tekstTV(p, { color: kol ?? P.akcent, fontSize: fs * 1.15, minWidth: fs * 1.6, textAlign: "right" })}>{nr ?? ""}</Text>
-      <Text style={tekstTV(p, { color: P.tekst, fontSize: fs * 1.15, flexShrink: 1 })} numberOfLines={1}>{nazwiskoNaPlansze(imie, nazwisko.toUpperCase(), 24)}</Text>
+      <NapisDopasowany min={0.85} warianty={krotszeNazwiska(imie, nazwisko.toUpperCase())} style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.15 })}>{nazwiskoNaPlansze(imie, nazwisko.toUpperCase(), 24)}</NapisDopasowany>
     </View>);
   const strzalka = (gora: boolean) => <Svg width={fs} height={fs}><Path d={gora ? `M${fs / 2} 1 L${fs - 1} ${fs - 2} L1 ${fs - 2} Z` : `M1 2 L${fs - 1} 2 L${fs / 2} ${fs - 1} Z`} fill={gora ? "#2fd36b" : "#ff4b55"} /></Svg>;
   const dopisek = g.typ === "gol" ? [g.wSezonie ? `${g.wSezonie}. gol w sezonie` : g.wMeczu > 1 ? `${g.wMeczu}. gol w meczu` : "", g.asysta ? `asysta: ${g.asysta}` : ""].filter(Boolean).join(" · ")
@@ -192,8 +192,8 @@ export function ZapowiedzMeczuTV({ s, m, o, p, szer, sedzia }: { s: StanGry; m: 
         {druzyna(kg, k2)}
       </View>
       <View style={{ paddingHorizontal: 12, paddingVertical: 7, backgroundColor: rgba("#000000", 0.3) }}>
-        <Text style={tekstTV(p, { color: "#fff", fontSize: Math.max(11, W / 44), fontWeight: "700" })} numberOfLines={1}>{pl.stadion.toUpperCase()}</Text>
-        {pl.sedzia ? <Text style={tekstTV(p, { color: rgba("#ffffff", 0.75), fontSize: Math.max(10, W / 50), marginTop: 2 })} numberOfLines={1}>SĘDZIA: {pl.sedzia.toUpperCase()}</Text> : null}
+        <NapisDopasowany dwaWiersze min={0.8} style={tekstTV(p, { color: "#fff", fontSize: Math.max(11, W / 44), fontWeight: "700" })}>{pl.stadion.toUpperCase()}</NapisDopasowany>
+        {pl.sedzia ? <NapisDopasowany style={tekstTV(p, { color: rgba("#ffffff", 0.75), fontSize: Math.max(10, W / 50), marginTop: 2 })}>{`SĘDZIA: ${pl.sedzia.toUpperCase()}`}</NapisDopasowany> : null}
       </View>
     </View>);
 }
@@ -211,12 +211,15 @@ export function PlanszaRezerwowychTV({ s, o, p, pl, szer }: { s: StanGry; o: Opr
         {pl.map((x, j) => { const k = s.kluby[x.klubId]; return (
           <View key={j} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 4, marginBottom: 4, borderBottomWidth: 3, borderBottomColor: x.barwy[0] }}>
-              {k && <HerbTV klub={k} rozmiar={22} />}<Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
+              {k && <HerbTV klub={k} rozmiar={22} />}<NapisDopasowany style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })}>{x.nazwa}</NapisDopasowany>
             </View>
             {x.rezerwowi.map((z, i) => { const kk = kaskada(a, i + j * 2, x.rezerwowi.length + 2); return (
               <Animated.View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 1.5, opacity: kk.opacity, transform: [{ translateX: kk.tx }] }}>
                 <Text style={tekstTV(p, { width: fs * 1.9, textAlign: "right", color: P.akcent, fontSize: fs, marginRight: 5 })}>{z.nr}</Text>
-                <Text style={tekstTV(p, { color: P.tekst, fontSize: fs, fontWeight: "700", flexShrink: 1 })} numberOfLines={1}>{nazwiskoNaPlansze(z.imie, z.nazwisko, 19)}</Text>
+                {(() => { const stN = tekstTV(p, { color: P.tekst, fontSize: fs, fontWeight: "700", flexShrink: 1 }), stO = tekstTV(p, { fontSize: fs * 0.85 });
+                  const dop = (z.br && p.oznaczenia.br ? szerokoscNapisu(`(${p.oznaczenia.br})`, stO) + 4 : 0) + (z.m && p.oznaczenia.m ? szerokoscNapisu(`(${p.oznaczenia.m})`, stO) + 4 : 0);
+                  // 2.1.24: forma nazwiska do szerokości kolumny (pełne → inicjał → nazwisko), bez wielokropka przy dopisku (BR)/(M)
+                  return <Text style={stN} numberOfLines={1}>{nazwiskoDoSzerokosci(z.imie, z.nazwisko, stN, (W - 26) / 2 - fs * 1.9 - 5 - dop)}</Text>; })()}
                 {z.br && p.oznaczenia.br ? <Text style={tekstTV(p, { color: P.akcent, fontSize: fs * 0.85, marginLeft: 4 })}>({p.oznaczenia.br})</Text> : null}
                 {z.m && p.oznaczenia.m ? <Text style={tekstTV(p, { color: P.akcent, fontSize: fs * 0.85, marginLeft: 4 })}>({p.oznaczenia.m})</Text> : null}
               </Animated.View>); })}
@@ -242,7 +245,7 @@ export function PlanszaSedziowTVKarta({ o, p, sd, szer }: { o: OprawaRozgrywek; 
         {sd.osoby.map((x, i) => { const kk = kaskada(a, i, sd.osoby.length); return (
           <Animated.View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8, opacity: kk.opacity, transform: [{ translateX: kk.tx }] }}>
             <Text style={tekstTV(p, { width: W * 0.36, color: P.akcent, fontSize: fs * 0.8 })} numberOfLines={1}>{x.rola}</Text>
-            <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, fontWeight: "700" })} numberOfLines={1}>{[x.imie, x.nazwisko].filter(Boolean).join(" ")}{x.skad ? ` (${x.skad})` : ""}</Text>
+            <NapisDopasowany style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, fontWeight: "700" })}>{`${[x.imie, x.nazwisko].filter(Boolean).join(" ")}${x.skad ? ` (${x.skad})` : ""}`}</NapisDopasowany>
           </Animated.View>); })}
         {sd.uwaga && <Text style={{ color: rgba("#ffffff", 0.6), fontSize: fs * 0.75, marginTop: 3, fontFamily: CZCIONKA }}>{sd.uwaga}</Text>}
       </View>
