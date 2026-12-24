@@ -603,7 +603,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // inaczej no-op (bez kosztu w grze). ujecie() przejmuje kamerę narzędzi (narz.kamera) na t sekund; zrzut() — następna klatka.
       zapisStu7 = podlaczStudio({ renderer: u.renderer, perf: () => ({ ...(narz.pomiar ?? {}) }), pomiar: () => ({}), kamera: () => undefined,
         zrzut: () => new Promise<string>((ok) => { zrzutStu7 = ok; }), jakosc: (j: number) => j, powtorka: () => false,
-        ujecie: (p: number[], c: number[], t = 6) => { narz.kamera = { poz: [p[0], p[1], p[2]], cel: [c[0], c[1], c[2]], fov: kamera.fov };
+        ujecie: (p: number[], c: number[], t = 6, fov = 50) => { narz.kamera = { poz: [p[0], p[1], p[2]], cel: [c[0], c[1], c[2]], fov }; // ujęcia studia: obiektyw 50° (TV 31°)
           clearTimeout(ujecieStu7); ujecieStu7 = setTimeout(() => { narz.kamera = null; }, t * 1000); } });
       raf = requestAnimationFrame(petla);
       { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
