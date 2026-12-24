@@ -71,6 +71,7 @@ const LISTA: Poz[] = [
   { nazwa: "sztab na ławce: ubiór, akcesoria, osoby sztabu", symbole: ["ubiorSztabuKlubu", "dodajAkcesoriaSztabu", "osobaSztabuMeczu"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "otoczenie meczu wg szczebla (służby, media, podający)", symbole: ["planOtoczeniaMeczu"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "reżyser trybun (fala, latarki, wychodzenie po meczu)", symbole: ["nowyRezyserTrybun"] },
+  { nazwa: "dźwięk boiska i reakcje trybun ze zdarzeń 3D (most dźwięku)", symbole: ["podlaczDzwiek3D"] },
   { nazwa: "rozgrzewka rezerwowych", symbole: ["celRozgrzewki"] },
   // 2.1.24 (S7, otoczenie nowej sceny przez hak): elementy starej sceny jeszcze nieprzeniesione — z wersją docelową (koordynator 24.12)
   { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"], brak: B("2.2.0", "S7") },

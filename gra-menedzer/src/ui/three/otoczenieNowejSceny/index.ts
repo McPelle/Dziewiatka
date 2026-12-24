@@ -20,6 +20,7 @@ import { zarejestrujHakOtoczenia, type KontekstOtoczenia, type OtoczenieSceny } 
 import { przerwa as przerwaMeczu, type MeczLive } from "../../../engine/meczNaZywo";
 import { dnaTla } from "../../../engine/dna";
 import { nowyRezyserTrybun } from "../otoczenieMeczu/rezyserTrybun";
+import { podlaczDzwiek3D } from "../../dzwiek/most3d";
 import { oflagujTrybuny } from "../otoczenieMeczu/flagiKibicow";
 import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
@@ -51,6 +52,10 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
   const rezTryb = pusto || !trybuny ? null : nowyRezyserTrybun(d.otoP, dnaTla("inna", d.idM, 7));
   let nrKlatki = 0;
+  // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
+  // więc relacja minutowa gra wtedy samo tło (relacja.ts: zdarzenia3DZywe) — bez tego mostu reakcji trybun nie było słychać.
+  // Dźwięki reżysera trybun (kartki, koniec) nie idą osobno: te same reakcje daje scenariusz mostu (przestrzen/reakcje) — bez dublowania.
+  const odpDzwiek = podlaczDzwiek3D({ derby });
   try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie.wymusRozgrzewke() : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
 
   return {
@@ -82,6 +87,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     },
     ustawJakosc(j, l) { ludzie.ustawJakosc(j, l); const lk = l || j <= 0; flagi.forEach((f, i) => { f.visible = !lk || i < FLAG_LEKKO; }); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
     zwolnij() {
+      try { odpDzwiek(); } catch { /* — */ }
       ludzie.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
       try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ }
     },
