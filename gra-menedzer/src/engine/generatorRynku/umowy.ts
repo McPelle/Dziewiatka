@@ -50,6 +50,16 @@ export function sufitAmatorski(kupiec: Klub): number {
   return Infinity;
 }
 
+/** Klauzula sell-on, której zażąda sprzedający (klub AI albo — przy wyjeździe za granicę — klub gracza dostaje ją w ofercie):
+ *  klub niższy/równy sprzedaje młodego (≤ 23 l.) wyżej → zastrzega sobie część przyszłego zysku. Praktyka umów transferowych
+ *  (sell-on clause, zwykle 10–30% kwoty następnego transferu). Szanse i stawki: MODEL. `poziomKupca` 0 = klub zagraniczny.
+ *  Zwraca % albo undefined. Kolejność losowań jak w dawnym warunkiAI (determinizm zapisów). */
+export function odsprzedazAI(wiek: number, poziomSprzedawcy: number, poziomKupca: number, r: Rng): number | undefined {
+  if (wiek <= 23 && poziomSprzedawcy >= poziomKupca && r.szansa(0.45)) return r.wybierz([10, 10, 15, 15, 20, 25]);
+  if (r.szansa(0.08)) return r.wybierz([5, 10]);
+  return undefined;
+}
+
 /** Pełne warunki umowy AI↔AI (null = klub amatora nie zgodził się na odejście). `presja` > 1 — licytacja podbiła cenę. */
 export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub, r: Rng, presja = 1): WarunkiAI | null {
   if (jestAmatorem(z)) {
@@ -65,9 +75,7 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
   const kwota = Math.min(sufitAmatorski(kupiec), sufitKupca(s, kupiec.poziom), Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100); // wycena: licytacja nie przebija sufitu szczebla
   const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };
   if (kwota <= 0) return w;
-  // sell-on: klub niższy/równy sprzedaje młodego wyżej — zastrzega sobie część przyszłego zysku
-  if (z.wiek <= 23 && sprzedajacy.poziom >= kupiec.poziom && r.szansa(0.45)) w.ods = r.wybierz([10, 10, 15, 15, 20, 25]);
-  else if (r.szansa(0.08)) w.ods = r.wybierz([5, 10]);
+  { const ods = odsprzedazAI(z.wiek, sprzedajacy.poziom, kupiec.poziom, r); if (ods) w.ods = ods; }
   // raty: większe kwoty na szczeblu centralnym
   if (kwota >= 250_000 && kupiec.poziom <= 2 && r.szansa(0.5)) w.raty = r.int(2, 3);
   // bonus warunkowy (występy / awans kupującego)
@@ -84,7 +92,7 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   const teraz = raty > 1 ? Math.ceil(w.kwota / raty / 100) * 100 : w.kwota;
   kupiec.kasa -= teraz; sprzedajacy.kasa += w.kwota;
   if (raty > 1) kupiec.raty = [...(kupiec.raty ?? []), { kwota: Math.round((w.kwota - teraz) / (raty - 1) / 100) * 100, sezonow: raty - 1 }];
-  if (w.kwota > 0) wyplacOdsprzedaz(s, z, w.kwota, sprzedajacy.id); // stara klauzula sell-on (np. dla klubu-wychowawcy)
+  if (w.kwota > 0) wyplacOdsprzedaz(s, z, w.kwota, sprzedajacy.id, kupiec.id); // stara klauzula sell-on (np. dla klubu-wychowawcy)
   if (w.ods) z.odsprzedaz = { klubId: sprzedajacy.id, proc: w.ods };
   // agencja pracuje też na zlecenie klubu sprzedającego (osobna umowa, nie jako przedstawiciel zawodnika) — maks. 10% kwoty (agenciFifa.ts)
   if (z.agent && w.kwota > 0) { const p = profilAgenta(z.agent).prowizjaKlub; if (p > 0) sprzedajacy.kasa -= prowizjaZwalniajacego(w.kwota, p); }
@@ -123,6 +131,7 @@ export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
     const kw = z.wykup.kwota;
     if (!chce || kupiec.kasa < kw) { z.wykup = undefined; continue; }
     kupiec.kasa -= kw; wlasciciel.kasa += kw;
+    wyplacOdsprzedaz(s, z, kw, wlasciciel.id, kupiec.id); // sell-on od kwoty wykupu (jak transfery.wykupZWypozyczenia)
     z.macierzysty = undefined; z.wypozyczenieDo = undefined; z.juniorMacierzysty = undefined;
     if (z.pensjaPelna) { z.pensja = Math.max(pensjaDla(z.umiej, kupiec.poziom, s), Math.min(z.pensjaPelna, z.pensja * 1.3)); z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
     z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek); premieUmowyAI(s, z, kupiec); // 2.1.25

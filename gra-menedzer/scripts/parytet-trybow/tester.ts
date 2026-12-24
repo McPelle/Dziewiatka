@@ -6320,6 +6320,22 @@ async function sekcja187AutoAZ() {
       const zl = m.zmianyLog.filter((z) => z.klubId === lv.mojKlub).map((z) => [z.schodzi, z.wchodzi] as [string, string]);
       console.log(`   zmęczony skład: plan ${plan.length} zmian; wykonane — symulacja ${zgodne(zs, plan)}, mecz na żywo ${zgodne(zl, plan)}`);
       ok(plan.length >= 2 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1, "zmęczony skład: AUTO planuje zmiany i wykonuje je tak samo w meczu symulowanym i granym"); }
+    // (c) każdy tryb asystenta: zmęczony skład — plan zmian wykonany tak samo w meczu symulowanym i granym, bramkarz tylko za bramkarza,
+    // a tryb „oszczędzanie”/„rotacja” planuje co najmniej tyle zmian co „najmocniejszy” (sesja 6, kolejka koordynatora pkt c)
+    { const wyn: string[] = []; let zle = 0; const ile: Record<string, number> = {};
+      for (const tryb of GT.TRYBY_LISTA) {
+        const st = klonS6(baza); st.trenerLicencja = "PRO"; st.taktyka.auto = true; for (const id of st.kluby[st.mojKlub].zawodnicy) { const z = st.zawodnicy[id]; if (z) z.kondycja = 74 + (id.length % 7); }
+        const ryw = l1.kluby.filter((k) => k !== st.mojKlub)[1]; GT.ustawDruzyneAZ(st, { rywalId: ryw, uSiebie: true, zastosuj: true, tryb } as never); const plan = st.taktyka.asystent?.planZmian ?? []; ile[tryb] = plan.length;
+        const sy = klonS6(st); const w = ME.zagrajMecz(sy, { klubId: sy.mojKlub, sklad: sy.taktyka.sklad, formacja: sy.taktyka.formacja, nastawienie: sy.taktyka.nastawienie }, { klubId: ryw, sklad: ME.autoSklad(sy, ryw, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true);
+        const zs = (w.zdarzenia ?? []).filter((z) => z.typ === "zmiana" && z.klubId === sy.mojKlub && z.za).map((z) => [z.za!, z.zawodnikId] as [string, string]);
+        const lv = klonS6(st); const m = ML.rozpocznijMeczNaZywo(lv, lv.mojKlub, ryw); m.tlo = true; let k = 0; while (!m.koniec && k++ < 200) ML.krokMinuty(lv, m);
+        const zl = m.zmianyLog.filter((z) => z.klubId === lv.mojKlub).map((z) => [z.schodzi, z.wchodzi] as [string, string]);
+        const br = plan.every((z) => (st.zawodnicy[z.schodzi]?.poz === "BR") === (st.zawodnicy[z.wchodzi]?.poz === "BR"));
+        const okT = plan.length >= 1 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1 && br; if (!okT) zle++;
+        wyn.push(`${tryb} ${plan.length}/${zgodne(zs, plan)}/${zgodne(zl, plan)}${br ? "" : " BR!"}`);
+      }
+      console.log(`   każdy tryb (plan/symulacja/na żywo): ${wyn.join(" · ")}`);
+      ok(zle === 0 && ile.oszczedzanie >= ile.najmocniejszy && ile.rotacja >= ile.najmocniejszy, "każdy tryb asystenta: zmęczony skład — plan zmian wykonany tak samo w meczu symulowanym i na żywo, bramkarz tylko za bramkarza; oszczędzanie i rotacja ≥ najmocniejszy"); }
     // rotacja przy RÓWNO zmęczonej kadrze (cała kadra 58%): asystent oszczędza najbardziej zmęczonych także słabszym zmiennikiem (MODEL)
     { const pl = (tryb: string) => { const st = klonS6(baza); st.trenerLicencja = "PRO"; st.taktyka.auto = true; for (const id of st.kluby[st.mojKlub].zawodnicy) { const z = st.zawodnicy[id]; if (z) z.kondycja = 58; }
         const ryw = l1.kluby.filter((k) => k !== st.mojKlub)[0]; GT.ustawDruzyneAZ(st, { rywalId: ryw, uSiebie: true, zastosuj: true, tryb } as never); return st.taktyka.asystent?.planZmian ?? []; };
