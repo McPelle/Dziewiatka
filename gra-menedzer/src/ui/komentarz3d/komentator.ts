@@ -62,6 +62,10 @@ export interface KontekstKomentarza {
   puchar?: { nazwa: string; dogrywka?: boolean; remis?: boolean; bilans?: { d: number; g: number } };
   /** K8/K9: VAR w tym meczu (generatorSedziow/zasady: skladObsady — Konwencja Sędziowska PZPN zał. 6); brak = liga szczebla 1 */
   var?: boolean;
+  /** 2.1.23 (hala): faule akumulowane podaje oprawa z licznika silnika hali (Komentator.fauleAkumulowane), nie ze zdarzeń „faul” */
+  fauleZZewnatrz?: boolean;
+  /** 2.1.23 (hala): faule akumulowane drużyn w bieżącej połowie na starcie widoku (wznowienie po powtórce) */
+  fauleAkum?: { dom: number; gosc: number };
   /** stan meczu na starcie widoku (wznowienie) */
   gd?: number; gg?: number; min?: number; polowa?: number;
 }
@@ -120,7 +124,7 @@ export class Komentator {
 
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
     this.los = new BezPowtorzen(k.ziarno);
-    this.gd = k.gd ?? 0; this.gg = k.gg ?? 0; this.min = k.min ?? 0; this.polowa = k.polowa ?? 1;
+    this.gd = k.gd ?? 0; this.gg = k.gg ?? 0; this.min = k.min ?? 0; this.polowa = k.polowa ?? 1; if (k.fauleAkum) this.fauleF = { ...k.fauleAkum };
     // aliasy nazw klubów: komentarz 3D powstaje na bieżąco (nie trafia do stanu ani zapisu) — zdania od razu z nazwą wyświetlaną
     const nd = nazwaWyswietlana(k.druzyny.dom), ng = nazwaWyswietlana(k.druzyny.gosc);
     this.krotkie = { dom: krotkaNazwa(nd, ng), gosc: krotkaNazwa(ng, nd) };
@@ -213,6 +217,7 @@ export class Komentator {
         this.min = z.min; this.polowa = z.polowa; if (z.min >= 1 && this.ruszyl < -1e8) this.ruszyl = t - 12000; // wznowienie w trakcie meczu
         // wynik z minuty dopiero, gdy 3D nie pokazało gola (B18: gol w silniku wyprzedza animację) — dwie minuty z rzędu
         if (z.gd + z.gg > this.gd + this.gg) { if (++this.nadmiar >= 2) { this.gd = z.gd; this.gg = z.gg; this.nadmiar = 0; } } else { this.gd = z.gd; this.gg = z.gg; this.nadmiar = 0; }
+        if (this.duet.profil.id === "plaza") { this.tercja(z, nowaPolowa, t); return; } // 2.1.23: plaża — 3 tercje (polowa = tercja), bez „połowy” i dogrywki 2 × 15
         if (z.wazne === "przerwa" && t - this.ostPrzerwa > 60000) {
           this.ostPrzerwa = t; this.gd = z.gd; this.gg = z.gg; this.powiedz("przerwa", 9, 0.4, t, {}, true);
           const pw = this.przewaga(true); // analiza eksperta w przerwie: wynik z silnika, przewaga z policzonych akcji połowy
@@ -272,7 +277,9 @@ export class Komentator {
         if (this.powiedz(cz ? "czerwona" : "zolta", cz ? 9 : 6, cz ? 0.75 : 0.4, t, pola, cz)) {
           if (druga) { this.przepis("eDrugaZolta", t, 3000, pola, 1); return; }
           // ekspert ocenia kartkę: odważny i w słabo zgranym duecie częściej się nie zgadza (opinia postaci, nie przepis)
-          if (cz) this.ekspert(t, 3000, ["eCzerwona"], pola, 0.8, 0.5);
+          // 2.1.23: hala i plaża — osłabienie 2 minuty (futsal: albo do straconego gola) zamiast oceny eksperta
+          if (cz && (this.duet.profil.id === "futsal" || this.duet.profil.id === "plaza")) { const kat = this.duet.profil.id === "futsal" ? "fOslabienie" : "plOslabienie"; this.pozniej(t, 2600, () => { this.powiedz(kat, 8, 0.5, t + 2600, this.druzynaPola(s), true, { wazna: 6000 }); }); }
+          else if (cz) this.ekspert(t, 3000, ["eCzerwona"], pola, 0.8, 0.5);
           else this.ekspert(t, 2400, [this.eks.odwaga >= 14 && this.los.szansa(0.3) && "eKartkaSpor", "eKartka"], pola, 0.28);
         }
         return;
@@ -305,7 +312,7 @@ export class Komentator {
       case "slupek": // słupek z fizyki (kontakt) zwykle pierwszy; gdy kontaktu nie było (piłka po torze) — po chwili z odcinka
         this.pozniej(t, 450, () => { if (t - this.ostSlupek > 3000) { this.ostSlupek = t; this.powiedz("slupek", 7, 0.85, t + 450, { ...this.osobaPola("k", strzelec.id), ...this.druzynaPola(sAtak) }); } });
         return;
-      case "faul": { if (this.duet.profil.id === "futsal" && z.strona) this.faulAkumulowany(przeciwna(z.strona), t);
+      case "faul": { if (this.duet.profil.id === "futsal" && z.strona && !this.k.fauleZZewnatrz) this.faulAkumulowany(przeciwna(z.strona), t);
         const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(z.strona) }; if (this.powiedz("faul", 4, 0.4, t, pola)) this.ekspert(t, 2000, ["eFaul"], pola, 0.07); return; }
       case "wolny": {
         const blisko = (z.dystans ?? 99) < 30;
@@ -402,6 +409,34 @@ export class Komentator {
     const n = ++this.fauleF[s];
     if (n === 5) this.pozniej(t, 1600, () => { this.powiedz("fFaul5", 7, 0.5, t + 1600, { ...this.druzynaPola(s), n: "5" }, true, { wazna: 5000 }); });
     else if (n >= 6) this.pozniej(t, 1600, () => { this.powiedz("fFaul6", 8, 0.6, t + 1600, { ...this.druzynaPola(s), n: String(n) }, true, { wazna: 5000 }); });
+  }
+  /** 2.1.23: plaża — minuta w tercji (Beach Soccer Laws, Przepis 7: 3 × 12 min). `z.polowa` = numer tercji (1–3). Koniec 1. i 2. tercji
+   *  — wynik i krótka ocena eksperta (bez typu 1X2 — na piasku nie ma remisów); start 2. i 3. tercji; koniec meczu jak w 11 × 11 (remis → plRemis, K14). */
+  private tercja(z: Extract<Zdarzenie3D, { typ: "minuta" }>, nowa: boolean, t: number) {
+    const ORD = ["pierwszej", "drugiej", "trzeciej"], ORDB = ["pierwszą", "drugą", "trzecią"];
+    if (z.wazne === "przerwa" && t - this.ostPrzerwa > 30000) {
+      this.ostPrzerwa = t; this.gd = z.gd; this.gg = z.gg;
+      this.powiedz("plKoniecTercji", 9, 0.4, t, { t: ORD[Math.min(2, z.polowa - 1)] }, true);
+      const pw = this.przewaga(true);
+      this.ekspert(t, 3200, [pw && "ePlPrzewaga", "ePlTercja"], { ...this.druzynaPola(pw), t: ORD[Math.min(2, z.polowa - 1)] }, 1, 0.3);
+      this.akcjePol = { dom: 0, gosc: 0 };
+    } else if (z.wazne === "koniec") { this.gd = z.gd; this.gg = z.gg; this.koniec(t); }
+    else if (nowa && z.polowa >= 2 && z.polowa <= 3) { this.akcjePol = { dom: 0, gosc: 0 }; this.powiedz("plTercja", 8, 0.4, t, { t: ORDB[z.polowa - 1] }, true); }
+  }
+  /** 2.1.23: futsal — przerwa na żądanie drużyny (Futsal Laws, Przepis 7: jedna 1-minutowa w każdej połowie). Wołane z oprawy hali
+   *  (wpis relacji meczu), nie ze zdarzeń 3D. */
+  czasNaZadanie(s: Strona, t: number) {
+    if (this.duet.profil.id !== "futsal") return;
+    if (this.powiedz("fTimeout", 8, 0.4, t, this.druzynaPola(s), true, { wazna: 6000 })) this.ekspert(t, 2600, ["eTimeout"], this.druzynaPola(s), 0.7, 0.3);
+  }
+  /** 2.1.23: futsal — faule akumulowane z licznika silnika hali (ten sam, który pokazuje belka TV), gdy kontekst ma `fauleZZewnatrz`.
+   *  Zdanie przy 5. i każdym kolejnym faulu (K14: od 6. — rzut z 10 m). */
+  fauleAkumulowane(dom: number, gosc: number, t: number) {
+    if (this.duet.profil.id !== "futsal") return;
+    for (const [s, n] of [["dom", dom], ["gosc", gosc]] as [Strona, number][]) {
+      if (n < this.fauleF[s]) { this.fauleF[s] = n; continue; } // nowa połowa — licznik od zera
+      while (this.fauleF[s] < n) this.faulAkumulowany(s, t);
+    }
   }
   /** K10: pola statystyk (strzały, celne, rożne) z policzonych zdarzeń silnika. */
   private polaStatystyk(): Pola {

@@ -33,6 +33,8 @@ const sterow = czytaj("src/ui/mecz3d/hud/Sterowanie.tsx");
 ok(/const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>\(\["strzal", "podanieZiemia", "prostopadle", "podanieGora"\]\)/.test(mg) && /setKopniecie\(!!m\.oczy\?\.moment \|\| /.test(mg)
   && /nieaktywne=\{kopniecie \? undefined : KOPNIECIA\}/.test(mg) && /onStartShouldSetResponder=\{\(\) => !nieaktywny\}/.test(sterow),
   "2.1.x: strzał i podania poza momentem silnika (i poza wznowieniem bramkarza) — przycisk nieaktywny, nie udaje");
+ok(/export function zarejestrujHakZdarzen/.test(hk) && /wywolajHakiZdarzen\(\{ rodzaj: rz, id: z\.kto/.test(mg) && /rodzaj: "kontuzja"/.test(mg) && /rodzaj: "koniec"/.test(mg) && /rodzaj: "kartka"/.test(mg),
+  "hak zdarzeń (sesja 5 — emocje): gol, strzał obok, obrona, faul, kartka z szyny rdzenia; kontuzja i koniec z silnika");
 ok(!/rnd\(|szansa\(|Math\.random\(/.test(mg.slice(mg.indexOf("const akcja = "), mg.indexOf("const mojeSd"))), "sterowanie bez losowania (wynik i strumień losów bez zmian)");
 console.log(bledy ? `\n✗ ${bledy}` : "\n✓ strażnik sterowania MeczGrany3D");
 process.exit(bledy ? 1 : 0);

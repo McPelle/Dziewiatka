@@ -12,8 +12,10 @@ import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonD
 import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
 import { kadryFPDnia, naZgrupowaniu } from "./kadry";
+import { zwolnienieReprFP } from "./reprezentacje";
 import { tekstFP } from "./rozmowy";
-import { nagrodySezonuFP } from "./nagrody";
+import { nagrodySezonuFP, udzialLideraFP } from "./nagrody";
+import { kronikaFPDnia } from "./statystykiFP";
 import { pucharyDnia } from "./puchar";
 import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
@@ -35,6 +37,7 @@ import { raportTygodniaDnia } from "./raportTygodnia";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 import { spikerHaliPlazy } from "../spiker/hala";
+import { zarejestrujSpikeraFP } from "../spiker/osoba";
 import { ocenaDyscypliny } from "./kategorieMMP";
 export { ocenaDyscypliny } from "./kategorieMMP";
 
@@ -238,6 +241,12 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
   const zagrali = new Map<string, string>(); // 2.1.19 (H43): zid|data → dyscyplina (kalendarz bez kolizji: jeden mecz dziennie)
   const st = stanFP(s); const dzis = isoB(dataB(s)); const wczoraj = (() => { const d = dataB(s); d.setDate(d.getDate() - 1); return isoB(d); })();
   const aktywne = new Set(osoby.flatMap(({ o }) => Object.values(o.udzial).map((u) => u!.ligaKey)));
+  // 2.1.23 (rejestr spikerów FP): stary zapis — spikerzy obiektów, którzy już występowali (mecz u siebie w zapisanych ligach), dostają profil
+  // w rejestrze spikerów z dotychczasowym imieniem i głosem (raz; potem każdy nowy spiker rodzi się przy pierwszym meczu u siebie, niżej)
+  try { const sp = (s as StanGry & { spikerzy?: { profile: Record<string, unknown>; fpDopisane?: true } }).spikerzy;
+    if (!sp?.fpDopisane) { for (const key of Object.keys(st.ligi).sort()) { const L = st.ligi[key]; L.wyniki.forEach((w, k) => { if (w) for (const [a] of L.terminarz[k]) { const d = L.druzyny[a]; if (d) zarejestrujSpikeraFP(s, `${L.dysc}|${d.nazwa}`, { dopisz: true }); } }); }
+      ((s as StanGry & { spikerzy?: { profile: Record<string, unknown>; fpDopisane?: true } }).spikerzy ??= { profile: {} }).fpDopisane = true; }
+  } catch (e) { if (scisly()) throw e; }
   for (const key of [...aktywne].sort()) {
     const L = st.ligi[key]; if (!L) continue;
     const gracze = osoby.flatMap(({ z, o }) => { const u = o.udzial[L.dysc]; return u && u.ligaKey === key ? [{ z, o, u, idx: L.druzyny.findIndex((d) => d.nazwa === u.druzyna) }] : []; });
@@ -255,6 +264,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           // 2.1.20: powołanie do reprezentacji 11 × 11 w dniu meczu (wspólne API klubów: generatorReprezentacji.naKadrze) — mecz hali opuszcza
           if (naKadrze(s, g.z.id, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji Polski.`, 1); return false; }
           if (naZgrupowaniu(g.o, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji w oknie FIFA.`, 1); return false; } // 2.1.20: FIFA Futsal IMC 2025–2028
+          { const rz = zwolnienieReprFP(s, g.z.id, L.terminy[k]); if (rz) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — mecze reprezentacji Polski (${rz}).`, 1); return false; } } // 2.1.23 (a): FIFA Futsal IMC — mecze turniejów reprezentacji
           // 2.1.20 (VII/104 — łączenie dyscyplin): mecz ligowy 11 × 11 tego samego dnia ma pierwszeństwo — klub gracza z planu tygodnia,
           // pozostali (kluby AI) z kalendarza ich szczebla (kalendarz.meczLigowyKlubuWDniu); wcześniej kolizja tylko u zawodników klubu gracza
           if (g.z.klubId === s.mojKlub ? flagi.mecz11 : !!g.z.klubId && meczLigowyKlubuWDniu(s, g.z.klubId, L.terminy[k])) {
@@ -272,6 +282,8 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         return m;
       });
       L.wyniki[k] = wynikiK;
+      // 2.1.23 (rejestr spikerów FP): narodziny spikera obiektu przy pierwszym meczu drużyny u siebie (bez losowania — hasz jak 11 × 11)
+      try { for (const [a] of L.terminarz[k]) { const d = L.druzyny[a]; if (d) zarejestrujSpikeraFP(s, `${L.dysc}|${d.nazwa}`); } } catch (e) { if (scisly()) throw e; }
       // 2.1.19 (H27): obsada sędziowska meczów kolejki — licznik meczów sędziów (osobny los „sedziowieFP”, wyniki bez zmian)
       try { const S = sedziowieFP(s, L.sezon); for (const [a, b] of L.terminarz[k]) { const ob = obsadaFP(s, L, k, a, b); for (const x of [...S.futsal, ...S.plaza]) if (`${x.imie} ${x.nazwisko}` === ob.sedzia || `${x.imie} ${x.nazwisko}` === ob.drugi) { x.mecze++; if (L.kod === "fEkstra") x.meczeE++; } } } catch (e) { if (scisly()) throw e; }
     }
@@ -288,7 +300,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
         }
         // 2.1.15: nagrody indywidualne po sezonie (te same w obu trybach)
-        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, 0.35 + losFP(s, "krol", L.key).f() * 0.2);
+        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, udzialLideraFP(s, L));
         if (nag.length) {
           g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
           for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);
@@ -335,4 +347,5 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
   try { finalyDnia(s, osoby); } catch (e) { if (scisly()) throw e; }
   try { mlodziezDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.18: CLJ U-19 i MMP w futsalu (w tle) // 2.1.18: play-off, Superpuchar, MP plażowe, awanse/spadki/baraże (w tle)
   try { swiatDnia(s, osoby); } catch (e) { if (scisly()) throw e; } // 2.1.19 (sesja 3): turnieje zimowe, kobiety, puchary europejskie, reprezentacje (w tle)
+  try { kronikaFPDnia(s); } catch (e) { if (scisly()) throw e; } // 2.1.23 (c): historia mistrzów i strzelców (bez losowania)
 }

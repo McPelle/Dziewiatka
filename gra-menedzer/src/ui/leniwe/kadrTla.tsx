@@ -5,7 +5,9 @@
 import { ActivityIndicator, Image, Text, View } from "react-native";
 import { TloStadion } from "../TloStadion";
 
-export const KLUCZ_KADRU_MENU = "dz_kadr_menu";
+// 2.1.23: nowy klucz — stary mógł przechować kadr z białą płytą zamiast murawy (stary wpis jest usuwany, to tylko obrazek)
+export const KLUCZ_KADRU_MENU = "dz_kadr_menu2";
+try { if (typeof window !== "undefined") window.localStorage?.removeItem("dz_kadr_menu"); } catch { /* */ }
 
 export function odczytajKadr(klucz = KLUCZ_KADRU_MENU): string | null {
   try { const v = typeof window !== "undefined" ? window.localStorage?.getItem(klucz) : null; return v && v.startsWith("data:image/") ? v : null; } catch { return null; }
