@@ -11,6 +11,7 @@ import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { OBSERWATORZY_ZPN, REALNI_ZPN } from "../../data/sedziowieZpnRealni";
 import { NARODOWOSCI } from "../../data/narodowosci";
 import { JEZYK_KRAJU as JEZYK_KRAJU_OS } from "./jezyki";
+import { zajetaWSwiecie, zajmijWSwiecie, zarejestrujZrodloOsob } from "../osobyGenerowane/indeks";
 
 export type StylSpikera = "showman" | "klasyczny" | "rzeczowy" | "ludowy" | "kibic";
 export type Naglosnienie = "pelne" | "skromne" | "megafon";
@@ -158,7 +159,8 @@ export function spikerObiektuFP(s: StanGry, klucz: string, o: { nazwa: string; d
   const b = osobaZKlucza(`spiker:fp:${klucz}`, 0.15);
   let imie = b.imie, nazwisko = b.nazwisko;
   for (let n = 1; n < 200 && nazwiskoPrawdziwe(s, imie, nazwisko); n++) { const z = osobaZKlucza(`spiker:fp:${klucz}:zastepca:${n}`, b.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
-  const dna = b.dna >>> 0, cechy = cechyZ(dna, 0), r = losDna(haszDna(`spiker-styl:${dna}#0`));
+  const pr = profilSpikeraFP(s, klucz); if (pr) { imie = pr.imie; nazwisko = pr.nazwisko; } // 2.1.23 (rejestr spikerów FP): osoba z rejestru (zarejestrujSpikeraFP)
+  const dna = b.dna >>> 0, cechy = pr?.cechy ?? cechyZ(dna, 0), r = losDna(haszDna(`spiker-styl:${dna}#${pr?.n ?? 0}`));
   const styl: StylSpikera = cechy.temperament >= 15 && cechy.humor >= 8 ? "showman" : cechy.patos >= 15 ? "klasyczny" : cechy.lokalnosc >= 15 ? "kibic" : cechy.humor >= 13 ? "ludowy" : cechy.gadatliwosc <= 7 ? "rzeczowy" : STYLE[Math.floor(r() * STYLE.length) % STYLE.length];
   return {
     klubId: `fp:${klucz}`, kto: `spiker-fp:${klucz}:${dna}`, imie, nazwisko, plec: b.plec, wiek: b.wiek, dna, cechy, styl,
@@ -167,3 +169,39 @@ export function spikerObiektuFP(s: StanGry, klucz: string, o: { nazwa: string; d
     naglosnienie: o.dysc === "futsal" && (o.poziom ?? 1) <= 2 ? "pelne" : "skromne",
   };
 }
+
+// 2.1.23 (rejestr spikerów FP) — spiker hali i plaży we wspólnym rejestrze spikerów (`spikerzy.profile`, klucz „fp:<dyscyplina>|<drużyna>”),
+// jak spiker stadionu 11 × 11: narodziny przy pierwszej obsadzie obiektu (pierwszy mecz drużyny u siebie rozegrany przez silnik hali —
+// futsalPlaza/dzien.ts, ten sam w każdym trybie gry), imię i nazwisko w indeksie osób świata (zajmijWSwiecie; źródło osób poniżej —
+// indeks po wczytaniu zapisu też je zna). Nowy spiker: imię bez prawdziwej osoby, bez osoby świata (zajetaWSwiecie) i bez innego spikera
+// hali / plaży (pętla zastępców tego samego generatora co spikerObiektuFP — imię bez kolizji zostaje to samo), charakter (a z nim
+// głos: ton i tempo z cech) w odległości ≥ ODLEGLOSC_CHARAKTERU od każdego profilu w rejestrze (jak spikerKlubu). Stary zapis (`dopisz`):
+// spiker, który już występował (mecz drużyny u siebie w zapisie sprzed rejestru), dostaje profil z tym samym imieniem, nazwiskiem
+// i charakterem, które liczył spikerObiektuFP — nic się nie zmienia, profil jest tylko dopisany. Bez losowania (hasz DNA jak 11 × 11).
+// MODEL: unikalność imienia liczona względem danych niezależnych od trybu (indeks świata, prawdziwe osoby, spikerzy hali i plaży) —
+// profile 11 × 11 powstają przy oglądaniu meczu, więc imię spikera FP (wchodzi do indeksu świata) od nich nie zależy; spikerzy
+// stadionów 11 × 11 są w indeksie jako ludzie świata.
+const PREF_FP = "fp:";
+/** Profil spikera obiektu hali / plaży z rejestru (undefined — jeszcze nie zarejestrowany: spikerObiektuFP liczy go jak dotąd). */
+export const profilSpikeraFP = (s: StanGry, klucz: string): ProfilSpikera | undefined => (s as StanGry & { spikerzy?: { profile?: Record<string, ProfilSpikera> } }).spikerzy?.profile?.[PREF_FP + klucz];
+/** Rejestracja spikera obiektu hali / plaży (`klucz` jak w spikerMeczuFP: „<dyscyplina>|<drużyna gospodarzy>”). `dopisz` — stary zapis:
+ *  spiker już występował, profil = dotychczasowy spikerObiektuFP. Zwraca true, gdy profil dopisano. */
+export function zarejestrujSpikeraFP(s: StanGry, klucz: string, o: { dopisz?: boolean } = {}): boolean {
+  const P = profile(s), pid = PREF_FP + klucz; if (P[pid]) return false;
+  const b = osobaZKlucza(`spiker:fp:${klucz}`, 0.15), dna = b.dna >>> 0;
+  const nazwyFP = new Set(o.dopisz ? [] : Object.entries(P).filter(([id]) => id.startsWith(PREF_FP)).map(([, x]) => norm(x.imie, x.nazwisko)));
+  const zajete = (i: string, n: string) => nazwiskoPrawdziwe(s, i, n) || (!o.dopisz && (nazwyFP.has(norm(i, n)) || zajetaWSwiecie(s, i, n)));
+  let imie = b.imie, nazwisko = b.nazwisko;
+  for (let n = 1; n < 200 && zajete(imie, nazwisko); n++) { const z = osobaZKlucza(`spiker:fp:${klucz}:zastepca:${n}`, b.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+  let n = 0, cechy = cechyZ(dna, 0);
+  if (!o.dopisz) { const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x); while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(dna, ++n); }
+  P[pid] = { cechy, n, imie, nazwisko };
+  zajmijWSwiecie(s, imie, nazwisko, `spiker-fp:${klucz}`);
+  return true;
+}
+/** Spikerzy hali i plaży jako osoby świata (indeks unikalności osobyGenerowane/indeks — stałe, nie przemianowywane). */
+export function osobySpikerowFP(s: object): { imie: string; nazwisko: string }[] {
+  const P = (s as { spikerzy?: { profile?: Record<string, ProfilSpikera> } }).spikerzy?.profile ?? {};
+  return Object.entries(P).filter(([id]) => id.startsWith(PREF_FP)).map(([, x]) => ({ imie: x.imie, nazwisko: x.nazwisko }));
+}
+zarejestrujZrodloOsob(osobySpikerowFP);
