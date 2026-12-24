@@ -2972,6 +2972,8 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "LKS Bulowice": 400, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/382/informacje/Stadion_LKS_Bulowice/
   "Orlik Szczurowa": 100, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/2263/informacje/Boisko_GLKS_Orlik/
   "Przełęcz Łopuszna": 500, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/1745/informacje/Stadion_LKS_Przelecz/
+  // sesja 7, partia B (24.12): braki danych klubów — mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie (tylko źródła oficjalne)
+  "Kotwica Kórnik": 500, /* sesja 7, 24.12: https://kotwicakornik.pl/klub/stadion/ (klub: „Pojemność – 500 miejsc (470 siedzących)”) */
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

@@ -2365,6 +2365,7 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "PSV Łódź": 2018, /* sesja 7, 24.12: https://psvlodz.pl/o-klubie (klub: „W sierpniu 2018 roku … klub PSV Łódź został założony”; poprzednik — stowarzyszenie „Viking”, 2017) */
   "UMKS Korab Łask": 2017, /* sesja 7, 24.12: https://korab-lask.pl/klub/ (klub: „Klub powstał w 2017 roku”) */
   "Jutrzenka Bychlew": 1946, /* sesja 7, 24.12: https://jutrzenkabychlew.pl/o-klubie/ (klub: „bogatą historią sięgającą 1946 roku”) */
+  "Stal Pleszew": 1927, /* sesja 7, 24.12: https://stalpleszew.pl/historia-stali-pleszew/ (klub: herb z „rokiem założenia klubu – 1927”; nawiązuje do PKS z 1927 r.) */
 };
 
 /** Rok założenia klubu (jeśli znany). */
