@@ -51,7 +51,7 @@ function wychowanekDoKadry(s: StanGry, k: Klub, tylkoZPola = false): boolean {
     const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
     if (!liczySieJakoMlodziezowiec(m, k.poziom, s.sciezka) || (m.kraj && m.kraj !== "Polska")) { delete s.zawodnicy[m.id]; continue; } // wychowanek z polskim obywatelstwem: młodzieżowiec i lista B Ekstraklasy
     m.klubId = k.id; m.wychowanek = k.nazwa; m.szkolonyPZPN = true; k.zawodnicy.push(m.id); szlifStyluAkademii(s, k, m); // 2.1.22 P40
-    m.pensja = pensjaDla(m.umiej, k.poziom); m.kontraktTyp = kontraktTyp(k.poziom);
+    m.pensja = pensjaDla(m.umiej, k.poziom, s); m.kontraktTyp = kontraktTyp(k.poziom);
     m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
     przejscieDoKlubu(s, m, k.nazwa); zapiszTransfer(s, m, undefined, k.nazwa, "akademia"); nadajNumerNowemu(s, k, m);
     return true;

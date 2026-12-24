@@ -14,9 +14,11 @@ import type { Klub, StanGry, WlasnoscKlubu } from "../types";
 import { BILET, tabelaLigi, widzowiePoziomu } from "../swiat";
 import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
+import { indeksImion } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
 import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
-import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, klasaAmatorska, zPoziomu } from "./stawki";
+import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, klasaAmatorska, skalaGT, zPoziomu } from "./stawki";
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
 import { ochronaAI, sponsorzyRynkowi } from "./rownowaga";
 import { imieINazwisko } from "../odmiana";
@@ -135,10 +137,28 @@ function wejsciePlanu(s: StanGry, k: Klub, klucz: string): WejsciePlanu {
 const IMIONA_WL = ["Andrzej", "Krzysztof", "Tomasz", "Marek", "Paweł", "Grzegorz", "Jacek", "Dariusz", "Rafał", "Zbigniew", "Mariusz", "Robert", "Janusz", "Wojciech"];
 const NAZW_WL = ["Wilk", "Sobczak", "Ryba", "Gajewski", "Kubacki", "Lewandowicz", "Pasternak", "Zalewski", "Borowiec", "Nawrot", "Grabowiecki", "Kmita", "Piątek", "Stachura"];
 
-/** Właściciel-inwestor klubu jako osoba: trwałe id (klub) → unikalne DNA wyglądu (dna.ts, rola „prezes”). */
-export function osobaWlasciciela(k: Klub): { id: string; imie: string; nazwisko: string; dna: number } {
+/** Właściciel-inwestor klubu jako osoba: trwałe id (klub) → unikalne DNA wyglądu (dna.ts, rola „prezes”).
+ *  Sesja 7 (audyt 10 sezonów): w klubie gracza (życie klubu — zapisane i widoczne) imię i nazwisko jedyne w świecie, jak
+ *  w generatorZyciaKlubu/ludzie.ts nowa(): omija osoby już obecne w indeksie świata (siebie poznaje po DNA). Wcześniej czysta
+ *  funkcja klubu (14 imion × 14 nazwisk) — po przejęciu klubu przez gracza właściciel bywał imiennikiem człowieka świata
+ *  (policjant „Andrzej Wilk”, menedżer, 5. sezon), a przejście unikalności życia klubu nie zmienia. Raz zapisany w życiu
+ *  klubu właściciel zachowuje imię (o ile indeks nie przypisuje go nikomu innemu); inne kluby — jak dotąd. */
+export function osobaWlasciciela(k: Klub, s?: StanGry): { id: string; imie: string; nazwisko: string; dna: number } {
   const id = `${k.id}:wlasciciel`; const los = new Los("wlasciciel", k.id);
-  return { id, imie: los.z(IMIONA_WL), nazwisko: los.z(NAZW_WL), dna: dnaOsoby("prezes", id) };
+  const dna = dnaOsoby("prezes", id);
+  let imie = los.z(IMIONA_WL), nazwisko = los.z(NAZW_WL);
+  if (s && k.id === s.mojKlub) {
+    const ja = `d:${dna >>> 0}`, ind = indeksImion(s), wolne = (n: string) => { const kto = ind.get(n); return kto === undefined || kto === ja; };
+    const zyc = (s as { zycieKlubu?: { klubId?: string; osoby?: { id: string; imie: string; nazwisko: string; dna?: number }[] } }).zycieKlubu;
+    const byl = zyc?.klubId === k.id ? zyc.osoby?.find((x) => x.id === id) : undefined;
+    // DNA zapisane w życiu klubu mogło poprawić strażnik unikalności DNA — to wciąż ta sama osoba
+    if (byl?.imie && byl.nazwisko && (wolne(`${byl.imie} ${byl.nazwisko}`) || (typeof byl.dna === "number" && ind.get(`${byl.imie} ${byl.nazwisko}`) === `d:${byl.dna >>> 0}`))) { imie = byl.imie; nazwisko = byl.nazwisko; }
+    else {
+      for (let p = 0; p < 40 && !wolne(`${imie} ${nazwisko}`); p++) { const L = new Los("wlasciciel-wolne", k.id, p); imie = L.z(IMIONA_WL); nazwisko = L.z(NAZW_WL); }
+      if (!wolne(`${imie} ${nazwisko}`)) { const w = wolneImieWSwiecie(s, id, { imie, nazwisko, plec: "M" }); if (w) ({ imie, nazwisko } = w); } // pula 14 × 14 wyczerpana
+    }
+  }
+  return { id, imie, nazwisko, dna };
 }
 
 /** Nazwa i opis wpływu od samorządu wg modelu własności (ustawa o sporcie art. 27–28: dotacja celowa tylko dla klubu
@@ -170,8 +190,10 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const zamoznosc = ogr((0.82 + 0.36 * relR) * trwala * wahanie * hojnyInwestor, 0.6, 1.6);
 
   // — typowy budżet szczebla —
-  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * kolejek * (p >= POZIOM_DIET ? UDZIAL_DIET : 1);
-  const kTyp = zPoziomu(KOSZTY_TYP, p);
+  // 2.1.21: skala GT 2025/26 (stawki.skalaGT, MODEL) — pensje zawodników i koszty pozapłacowe Ekstraklasy i I ligi
+  const skP = skalaGT(s, p, "pensje"), skK = skalaGT(s, p, "koszty");
+  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * skP * kolejek * (p >= POZIOM_DIET ? UDZIAL_DIET : 1);
+  const kTyp = zPoziomu(KOSZTY_TYP, p).map((x) => x * skK);
   const skalaNizej = p > KOSZTY_TYP.length ? Math.pow(0.85, p - KOSZTY_TYP.length) : 1;
   const kosztyTyp = kTyp.reduce((a, x) => a + x, 0) * skalaNizej;
   // równowaga gracz–AI (tester ekonomia-rownowaga, klasa A/B): gracz płaci w wydarzeniach gry ~12 tys. zł drobnych kosztów
@@ -253,7 +275,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
   // — przychody (pozycje planu) —
   const sam = samorzadNazwa(gmina);
-  const wlOsoba = osobaWlasciciela(k);
+  const wlOsoba = osobaWlasciciela(k, s);
   const opisWlasciciela = wl === "inwestor" ? `właściciel: ${imieINazwisko(wlOsoba)} (${firmaDuza(k.id, "wlasciciel").branza})`
     : wl === "spolka" ? `spółka akcyjna (akcjonariusze: ${p <= 3 ? "inwestorzy prywatni i miasto" : "lokalni przedsiębiorcy"})`
     : wl === "samorzad" ? `${p <= 4 ? "spółka miejska" : "klub gminny"} — ${sam}`
@@ -287,5 +309,5 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
 /** Fundusz płac typowego klubu szczebla na sezon (do progów i korekt płac AI). */
 export function placeTypowe(s: StanGry, k: Klub): number {
-  return zPoziomu(KADRA_TYP, k.poziom) * zPoziomu(PENSJA_BAZA, k.poziom) * kolejekKlubu(s, k);
+  return zPoziomu(KADRA_TYP, k.poziom) * zPoziomu(PENSJA_BAZA, k.poziom) * skalaGT(s, k.poziom, "pensje") * kolejekKlubu(s, k);
 }

@@ -33,8 +33,16 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
   let out: ZawodnikPP[] = [];
   const k = d.id ? s.kluby[d.id] : undefined;
   const centralny = (k?.poziom ?? d.poziom) <= 3; // prawdziwe osoby tylko w Ekstraklasie, 1. i 2. Lidze; III liga i niżej — generowani (z DNA)
-  const wlasni = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && (centralny || !z.realny)) : [];
-  if (k && wlasni.length >= 11) {
+  // sesja 2 (zapis = gra bez przerwy): kadra klubu ze świata gry to jego zawodnicy z chwili pierwszego użycia w sezonie (składy
+  // i umiejętności zmieniają się w trakcie sezonu) — zapisana w stanie (s.kadryPPWe), więc po wczytaniu ta sama kadra (strzelcy
+  // meczów pucharowych symulowanych ze składami); 0 = klub bez własnej kadry (≥ 11) w tej chwili — kadra z danych/DNA
+  // (bieżący sezon; imię, nazwisko i DNA z osoby — stałe; zawodnik, którego już nie ma w świecie, wypada z kadry)
+  const we = k && sezon === s.sezon ? kadryWe(s) : undefined, zap = we?.[klucz];
+  if (zap === 0) { /* kadra z danych/DNA (niżej) */ }
+  else if (zap) out = zap.flatMap(([id, poz, nr, q]) => { const z = s.zawodnicy[id]; return z ? [{ imie: z.imie, nazwisko: z.nazwisko, poz, nr, dna: z.dna ?? haszDna(`zawodnik:${z.id}`), q, id: z.id, realny: !!z.realny }] : []; });
+  const wlasni = k && zap == null ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && (centralny || !z.realny)) : [];
+  if (out.length) { /* kadra z zapisu */ }
+  else if (k && wlasni.length >= 11) {
     const zz = wlasni; const sr = zz.reduce((a, z) => a + (z.umiej || 50), 0) / Math.max(1, zz.length);
     out = ulozXI(zz.map((z) => ({ imie: z.imie, nazwisko: z.nazwisko, poz: z.poz, nr: z.numer ?? 0, dna: z.dna ?? haszDna(`zawodnik:${z.id}`), q: Math.max(0.6, Math.min(1.5, (z.umiej || sr) / sr)), id: z.id, realny: !!z.realny })));
   } else if (centralny && ROSTERY_PELNE[d.nazwa]?.length >= 11) {
@@ -53,8 +61,14 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
       return { imie, nazwisko, poz, nr: i < 11 ? i + 1 : 12 + i - 11, dna, q: 0.8 + losDna(dna ^ 0x5bd1e995)() * 0.4 };
     });
   }
+  if (we && zap == null) we[klucz] = wlasni.length >= 11 ? out.map((z) => [z.id ?? "", z.poz, z.nr, z.q]) : 0;
   pamiec.set(klucz, out); if (pamiec.size > 600) pamiec.delete(pamiec.keys().next().value!);
   return out;
+}
+/** Kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (s.kadryPPWe — nowy sezon zaczyna od zera). */
+function kadryWe(s: StanGry): NonNullable<StanGry["kadryPPWe"]>["k"] {
+  if (!s.kadryPPWe || s.kadryPPWe.sezon !== s.sezon) s.kadryPPWe = { sezon: s.sezon, k: {} };
+  return s.kadryPPWe.k;
 }
 
 /** Strzelcy meczu — wynik symulacji ze składami (model.ts zagraj → m.gole). Mecze z kariery: zapis silnika gry (brak tu). */

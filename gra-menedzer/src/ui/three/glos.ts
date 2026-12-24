@@ -11,6 +11,7 @@
 // (komentator, spiker z pogłosem stadionu, dziennikarz, chór kibiców), emocje i intonacja zmieniają wykonanie.
 // Bez pobranych modeli / bez WASM: głos systemowy jak dotąd, ale wysokość i tempo z tego samego generatora.
 import { czyWyciszony } from "./dzwiek";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { nadajMowe } from "./zywePostacie/sygnalMowy";
 import { parametryWebSpeech, profilGlosu, rozsunGlos, type RolaGlosu } from "../glosy/generator";
 import { glosyAktywne, osobaGlosu, silnikGlosow, wlasnyGlos, glosnoscGlosow } from "../glosy/stan";
@@ -55,7 +56,8 @@ const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.im
  * `plec` — płeć mówiącego (domyślnie wg roli: dziennikarz losowo wg `kto`, reszta męska).
  */
 export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; /** 2.1.18: nagłośnienie spikera (filtr głosu) */ naglosnienie?: "pelne" | "skromne" | "megafon"; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number }; /** DNA osoby (engine/dna) — głos spójny z wyglądem */ dna?: number; wiek?: number; /** województwo/okręg — akcent regionalny */ region?: string } = {}) {
-  const czysty = tekst.replace(/[„"”]/g, "").replace(/[⚽🟨🟥🔄🚑📺🗣📋⏱🏁⏸❗🧤😱🥅📣🎵👕⚠⚖️▶🚩]/gu, "").replace(/\s+/g, " ").trim();
+  // aliasy nazw klubów (data/aliasyNazwKlubow): głos czyta nazwę wyświetlaną (Tłuchowia), nie klucz z danych
+  const czysty = tekstZAliasami(tekst).replace(/[„"”]/g, "").replace(/[⚽🟨🟥🔄🚑📺🗣📋⏱🏁⏸❗🧤😱🥅📣🎵👕⚠⚖️▶🚩]/gu, "").replace(/\s+/g, " ").trim();
   if (!czysty) return;
   // sceny 3D (zywePostacie/sygnalMowy): usta postaci w rytm wypowiedzi — także przy wyłączonym głosie (tempo tekstu)
   const tempoM = 1 + (o.intonacja?.tempo ?? 0) * 2;

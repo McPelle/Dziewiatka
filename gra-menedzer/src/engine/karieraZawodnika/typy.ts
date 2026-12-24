@@ -64,6 +64,8 @@ export interface MeczZawodnika {
   gole: number;
   asysty: number;
   kartki: number;              // nowe żółte w meczu
+  /** 2.1.23: czerwona kartka zawodnika w meczu (także za drugą żółtą) — z protokołu meczu; brak pola = stary zapis / mecz bez protokołu */
+  czerwona?: boolean;
   nota: number | null;         // 1–10 (null = nie zagrał)
   opisNoty?: string;
   /** 2.0.3: mecz rozegrany „z oczu zawodnika” — podsumowanie decyzji (rozliczonych przez silnik meczu na żywo) */

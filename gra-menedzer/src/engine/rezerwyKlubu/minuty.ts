@@ -8,7 +8,6 @@ import { sluchaczeMeczu } from "./sluchacze";
 import { dateKolejki, kalendarzSzczebla } from "../kalendarz";
 import type { StanGry, Zdarzenie } from "../types";
 import type { StanRezerwKlubu } from "./typy";
-import { przyNowejGrze } from "../resetModulow";
 
 export function stanRezerw(s: StanGry): StanRezerwKlubu {
   const st = (s.rezerwyKlubu ??= { pol: "", min: {} });
@@ -37,19 +36,19 @@ export function odswiezLiczniki(s: StanGry, poziom = 1): StanRezerwKlubu {
   return st;
 }
 
-// ——— bieżąca kolejka (w pamięci, nie w zapisie): kto ile minut zagrał w której drużynie ———
-let tokenKolejki = "";
-const kolejkaMin = new Map<string, { klubId: string; min: number; br: boolean }[]>();
-przyNowejGrze(() => { kolejkaMin.clear(); tokenKolejki = ""; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (token sezon:kolejka powtarza się w nowej grze)
+// ——— bieżąca kolejka: kto ile minut zagrał w której drużynie (2.1.23, sesja 2: W STANIE GRY — s.rezerwyKlubu.kol) ———
+// Dawniej w pamięci modułu: zapis i wczytanie między meczem pierwszej drużyny a rezerw gubiły minuty, więc zasada 48 h po
+// wczytaniu nie działała (gra bez przerwy ≠ zapis). Teraz tylko bieżąca kolejka (token sezon:kolejka); stary zapis bez pola —
+// pusta lista, jak dotąd po wczytaniu.
 const token = (s: StanGry) => `${s.sezon}:${s.kolejka}`;
-function kolejkaStanu(s: StanGry) {
-  const t = token(s);
-  if (t !== tokenKolejki) { tokenKolejki = t; kolejkaMin.clear(); }
-  return kolejkaMin;
+function kolejkaStanu(s: StanGry): Record<string, { klubId: string; min: number; br: boolean }[]> {
+  const st = stanRezerw(s); const t = token(s);
+  if (!st.kol || st.kol.t !== t) st.kol = { t, z: {} };
+  return st.kol.z;
 }
 /** Występy zawodnika w bieżącej kolejce (drużyna, minuty, czy w bramce) — do zasady 48 h. */
 export function wystepyWKolejce(s: StanGry, zId: string): { klubId: string; min: number; br: boolean }[] {
-  return kolejkaStanu(s).get(zId) ?? [];
+  const k = s.rezerwyKlubu?.kol; return k && k.t === token(s) ? k.z[zId] ?? [] : []; // tylko odczyt (ekrany nie zmieniają stanu)
 }
 
 /** Minuty każdego zawodnika z meczu: wyjściowi 90 (lub do zejścia / czerwonej kartki), wchodzący od minuty zmiany. */
@@ -83,8 +82,8 @@ function poMeczu(m: Parameters<(typeof sluchaczeMeczu)[number]>[0]) {
     const st = wyzsza(s, klubId) ? odswiezLiczniki(s, k.poziom) : undefined;
     for (const [id, min] of minuty) {
       const z = s.zawodnicy[id]; if (!z) continue;
-      const l = kol.get(id); const wpis = { klubId, min, br: z.poz === "BR" };
-      if (l) l.push(wpis); else kol.set(id, [wpis]);
+      const l = kol[id]; const wpis = { klubId, min, br: z.poz === "BR" };
+      if (l) l.push(wpis); else kol[id] = [wpis];
       if (!st) continue;
       st.min[id] = (st.min[id] ?? 0) + min; // minuty w drużynie wyższej (półrocze)
       if (z.klubId !== klubId) { // powołany „w górę” z niższej drużyny — mecze w drużynie wyższej liczymy osobno (z.mecze ich nie ma)

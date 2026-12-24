@@ -3,7 +3,7 @@
 // Te same nazwy i właściwości co oryginały w src/ui/three/* — w ekranach zmienia się tylko ścieżka importu.
 import { ActivityIndicator, Text, View } from "react-native";
 import { poSpokoju } from "./spokoj";
-import { wczytajDaneGry } from "../zapis"; // punkt 35: tło 3D menu po danych gry (te same obietnice co App)
+import { wczytajDaneGry } from "../zapisMenu"; // punkt 35: tło 3D menu po danych gry (te same obietnice co App; bez silnika w paczce startowej)
 import type * as Mecz from "../three/Mecz3D";
 import type * as MeczG from "../mecz3d/MeczGrany3D";
 import type * as Szatnia from "../three/Szatnia3D";

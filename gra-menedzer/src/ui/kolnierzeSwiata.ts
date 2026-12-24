@@ -44,6 +44,16 @@ export function* rozstrzygnijKolnierzeSwiataEtapami(kluby: Record<string, KlubK 
     .sort((a, b) => Number(!!a.rezerwaDla) - Number(!!b.rezerwaDla) || nrId(a.id) - nrId(b.id) || a.nazwa.localeCompare(b.nazwa, "pl"));
   const wynik = new Map<string, SolKolnierza>();
   let zmian = 0;
+  // 2.1.23 (sesja 2): kołnierz klubu jest STAŁY — klub, który ma już rozwiązanie (kolnierzSol z zapisu albo z przełomu sezonu),
+  // zachowuje je i zajmuje swoje kołnierze jako pierwszy; od nowa liczone są tylko kluby bez rozwiązania (nowe w świecie).
+  // Dawniej całość liczyła się od nowa ze składu świata, więc po przełomie (goście PP, wycofania) ten sam klub mógł dostać inny
+  // kołnierz niż w zapisie (sekcja 261: po 10 sezonach). Świat bez rozwiązań (nowa gra, stary zapis) — wynik bez zmian.
+  const maSol = (k: KlubK) => !!k.kolnierzSol && typeof k.kolnierzSol === "object";
+  const stale = poza.filter(maSol);
+  for (let i = 0; i < stale.length; i += co) {
+    zRozstrzyganiem(() => { for (const k of stale.slice(i, i + co)) { if (wynik.has(k.nazwa)) continue; const sol = k.kolnierzSol as SolKolnierza; for (const x of kompletyZGrupa(k, sol)) if (!zajete.has(x.kod)) zajete.set(x.kod, k.nazwa); wynik.set(k.nazwa, sol); } });
+    yield;
+  }
   const jeden = (k: KlubK) => {
     if (wynik.has(k.nazwa)) return; // ta sama nazwa drugi raz (nie powinno się zdarzyć) — jeden zestaw kompletów
     const sol: Record<string, number> = {};
@@ -63,8 +73,9 @@ export function* rozstrzygnijKolnierzeSwiataEtapami(kluby: Record<string, KlubK 
     wynik.set(k.nazwa, sol);
     k.kolnierzSol = sol;
   };
-  for (let i = 0; i < poza.length; i += co) {
-    zRozstrzyganiem(() => { for (const k of poza.slice(i, i + co)) jeden(k); });
+  const nowe = poza.filter((k) => !maSol(k));
+  for (let i = 0; i < nowe.length; i += co) {
+    zRozstrzyganiem(() => { for (const k of nowe.slice(i, i + co)) jeden(k); });
     yield;
   }
   ustawAktywnySwiat(kluby, wynik);

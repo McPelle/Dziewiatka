@@ -22,7 +22,7 @@ import { migrujRynek, stanRynku, wiesc } from "./stan";
 import { typAgenta, WPLYW_AGENTA } from "../tozsamosc/rdzen"; // 2.1.10
 import { noweLicytacjeDnia, postepLicytacji } from "./licytacje";
 import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, tekstWyjazdu, zrodloPlotki } from "./plotki";
-import { doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, wyjazdZaGranice } from "./zagranica";
+import { dalszeTransferyZagranica, doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, udzialySolidarnosci, wyjazdZaGranice } from "./zagranica";
 import { koncowkaOkna, oknoSzczebla } from "./okna";
 import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransferAI } from "./umowy";
 import { profilAgenta } from "./agenci";
@@ -33,6 +33,9 @@ import { wczytajDaneRynkuUefa } from "../klubyUefa/rynek";
 import { propozycjeZagrDnia } from "../klubyUefa/propozycje";
 import { mozeWyjechac, notaMaloletniego } from "../przepisyPzpn/maloletni";
 import { czTer } from "../audyt2026/rodzaj";
+import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
+import { koniecWypozyczenZZagr, umowaZawodnika, wypozyczenieZZagrAI } from "../przepisyKadrowe/wypozyczenia";
+import { etykietaUefa } from "../klubyUefa/rynek";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -68,6 +71,8 @@ export function koniecSezonuRynku(s: StanGry): void {
   const st = stanRynku(s);
   for (const t of rozliczWykupyAI(s, losRynku(s, st, "wykupy")).slice(0, 2)) wiesc(s, "sw", t);
   rozliczBonusy(s, true);
+  koniecWypozyczenZZagr(s); // FIFA RSTP art. 10: wypożyczenia z zagranicy (kluby AI i gracza) kończą się z sezonem — powrót albo wykup
+  dalszeTransferyZagranica(s, losRynku(s, st, "zagr-dalej")); // RSTP zał. 5: solidarność z dalszych transferów wychowanków za granicą
   st.pl = st.pl.filter((p) => p.s >= s.sezon - 1);
   for (const l of st.lic) if (l.faza !== "koniec") { l.faza = "koniec"; l.wyn = "zostaje"; }
 }
@@ -110,12 +115,18 @@ function zagranicaDnia(s: StanGry): void {
     const k = r.wazone(kl, (x) => 4 - x.poziom);
     if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} ${czTer(k.nazwa, "sprowadza", "sprowadzają")} ${bierOsoby(z)} (${z.kraj}, ${z.wiek} l.) — ${(z.realny ? stanRynku(s).zagr.find((x) => x.z === z.id)?.od : z.kariera[z.kariera.length - 2]?.klub) ?? "z zagranicy"}.`); } // audyt r7: klub, z którego przychodzi (dotąd z.kariera[0] — u realnych zawodników klub juniorski)
   }
+  // 2b) wypożyczenia Z zagranicy do klubów AI Ekstraklasy / I ligi (przepisyKadrowe/wypozyczenia — ten sam kod co klub gracza)
+  {
+    const z = wypozyczenieZZagrAI(s, losRynku(s, st, "wypZagrAI"));
+    const k = z?.klubId ? s.kluby[z.klubId] : undefined; const u = z ? umowaZawodnika(s, z.id)?.zagr : undefined;
+    if (z && k && u) wiesc(s, k.poziom === PRZEDZIAL_MOJA(s) ? "l" : "sw", `🔁 ${k.nazwa} ${czTer(k.nazwa, "wypożycza", "wypożyczają")} ${bierOsoby(z)} (${z.kraj ?? "zagranica"}, ${z.wiek} l.) z ${etykietaUefa(u)} — do końca sezonu.`);
+  }
   // 3) emigracja zarobkowa (okręgówka i niżej, okna amatorskie) i powroty
   if (oknoSzczebla(s, 6) && r.szansa(0.18)) {
     const chron = chronieniZawodnicy(s);
     const kl = Object.values(s.kluby).filter((k) => k.poziom >= 6 && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && k.zawodnicy.length >= 17);
     const k = r.wazone(kl, (x) => (x.id === s.mojKlub ? 0.3 : 1));
-    const kand = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek >= 20 && z.wiek <= 32 && !z.macierzysty && !chron.has(z.id) && s.kapitan !== z.id) : [];
+    const kand = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek >= 20 && z.wiek <= 32 && !z.macierzysty && !chron.has(z.id) && s.kapitan !== z.id && !chronionyBramkarzAI(s, k, z) /* B5 */) : [];
     const z = r.wazone(kand, (x) => (x.prosiOTransfer ? 2 : 1) * (x.morale < 50 ? 1.5 : 1));
     if (z && k) {
       const t = emigracja(s, z, r);
@@ -180,7 +191,7 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
     zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
-    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
+    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd", ...udzialySolidarnosci(s, z) }); // dalsze transfery za granicą: solidarność FIFA
     s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
     wiadomosc(s, `🌍 Sprzedano ${imieINazwisko(z)} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
     z.klubId = null; delete s.zawodnicy[z.id];

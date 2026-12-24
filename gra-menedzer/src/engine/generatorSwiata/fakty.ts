@@ -12,6 +12,7 @@ import { ZPN } from "../zpn";
 import { Los } from "./los";
 import { stanSwiata } from "./stan";
 import { BRANZE_OGOLNE, GAZETY_LOKALNE, MEDIA_KRAJOWE, MEDIA_REGIONALNE, PORTALE_LOKALNE, RADIA_LOKALNE } from "./slowniki";
+import { podpisKlubow } from "../podpisKlubow";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; pelna?: string; rok?: number }>;
 
@@ -49,11 +50,11 @@ export function rokZalozeniaKlubu(k: Klub, sezon: number): number | undefined {
   return r && r >= 1870 && r <= sezon + 1 ? r : undefined;
 }
 
-const _duzeMiasta = new WeakMap<object, Set<string>>();
+const _duzeMiasta = new WeakMap<object, { p: string; m: Set<string> }>(); // p: podpis klubów (sesja 2: awans/spadek = nowy zbiór)
 function duzeMiasta(s: StanGry): Set<string> {
-  let z = _duzeMiasta.get(s.kluby);
-  if (!z) { z = new Set(Object.values(s.kluby).filter((k) => k.poziom <= 3 && !k.wlasny).map((k) => k.miasto)); _duzeMiasta.set(s.kluby, z); }
-  return z;
+  const p = podpisKlubow(s.kluby); let z = _duzeMiasta.get(s.kluby);
+  if (!z || z.p !== p) { z = { p, m: new Set(Object.values(s.kluby).filter((k) => k.poziom <= 3 && !k.wlasny).map((k) => k.miasto)) }; _duzeMiasta.set(s.kluby, z); }
+  return z.m;
 }
 
 export function typMiejscowosci(s: StanGry, k: Klub): TypMiejscowosci {

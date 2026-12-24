@@ -23,6 +23,18 @@ export function korektaWplywu(s: StanGry, klubId: string, kwota: number, kat: st
 // ——— zarząd (sezon.ts) ———
 /** Przesunięcie „zasłużonego” zaufania zarządu (oczekiwania wg poziomu). */
 export const oczekiwaniaZarzadu = (s: StanGry, zasluzone: number) => kl(zasluzone + parametryTrudnosci(s).oczekiwania, 0, 100);
+/** Właściciel-założyciel (sesja 6, MODEL): kariera menedżera we własnym klubie założonym jako spółka (sp. z o.o. / S.A.,
+ *  engine/zakladanieKlubu) — gracz jest wspólnikiem i prezesem, więc zarząd, który sam powołał, nie może go zwolnić
+ *  (KSH: zarząd spółki powołują wspólnicy). Zostają nacisk i wiadomości; z pracy odchodzi tylko sam (rozstanie) albo
+ *  gdy klub wypada z piramidy / upada. Stowarzyszenie i UKS — zarząd wybierają członkowie, zwolnienie możliwe. */
+export function wlascicielZalozyciel(s: StanGry): boolean {
+  if (s.karieraZawodnika) return false;
+  const k = s.kluby[s.mojKlub]; if (!k?.wlasny) return false;
+  const f = k.zakladanie?.forma;
+  return f ? f === "spzoo" || f === "sa" : k.wlasciciel === "spolka" || k.wlasciciel === "inwestor";
+}
+/** Wiadomość o nacisku wspólników najwyżej raz na 4 kolejki (deterministycznie, bez losowania). */
+export const naciskWspolnikow = (s: StanGry) => s.kolejka % 4 === 0;
 /** Zwolnienie w trakcie sezonu: próg zaufania i najwcześniejsza kolejka. */
 export function zwolnienieWSezonie(s: StanGry, kolejek: number): boolean {
   const P = parametryTrudnosci(s);
