@@ -554,6 +554,7 @@ export interface Europa {
 }
 
 export interface StanGry {
+  prezesiRealni?: number; // sesja 7 (2.1.22): prawdziwi prezesi klubów E/I/II (data/prezesiKlubow) — tylko nowe gry (znacznik przy tworzeniu świata); stary zapis bez znacznika = prezes generowany jak dotąd
   aktualizacjaSwiata?: import("./aktualizacjaSwiata/rocznik/typy").StanAktualizacji; // sesja 7 (P119/#78): ostatnia zastosowana paczka zmian prawdziwego świata + krótkie raporty (engine/aktualizacjaSwiata/rocznik)
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)

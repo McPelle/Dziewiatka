@@ -710,6 +710,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   const s: StanGry = {
     wersja: 1,
     wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
+    prezesiRealni: 1, // sesja 7 (2.1.22): prawdziwi prezesi E/I/II (generatorRozmow/osobowosc: prezesZKlucza) — tylko nowe gry
     trener,
     sciezka: sciezka.nazwa,
     wymiana: [...wymianaSciezki(sciezka)], // kopia — reorganizacje/reforma zmieniają s.wymiana, nie dane ścieżki
