@@ -290,9 +290,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;
       // dłuższe koszenie (34 mm) — pasy o kontraście ok. 6–9% w kadrze głównym, jak w nowszych filmach (FILMY_ANALIZA §5)
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) mats.push(mm); });
-        // szron przy mrozie i opadzie śniegu (biały nalot na trawie i liniach); murawa podgrzewana zostaje zielona (dane klubu) — MODEL 0,85
-        const szronMurawy = o.pogoda === "snieg" && (kD as { murawa?: string }).murawa !== "podgrzewana" ? 0.85 : 0;
         let wm: ReturnType<typeof widokMurawy> | null = null; try { wm = widokMurawy(s, kD.id, { mokro: o.pogoda === "deszcz", wielki: false }); } catch { wm = null; }
+        // [mecz3d] 2.1.23 (kolejka S4 pkt 2): szron przy opadzie śniegu zgodny z planem pogody S7 — płyta odśnieżona przed meczem
+        // (śnieg na płycie z modułu murawy: wm.snieg) ma tylko lekki nalot świeżego opadu, linie i zieleń czytelne; płyta pod śniegiem —
+        // mocniejszy szron między płatami pokrywy. Murawa podgrzewana — zielona. MODEL: 0,3 / 0,6 (było 0,85 zawsze — siwa płyta, słabe linie).
+        const szronMurawy = o.pogoda === "snieg" && (kD as { murawa?: string }).murawa !== "podgrzewana" ? ((wm?.snieg ?? 0) > 0.3 ? 0.6 : 0.3) : 0;
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
         for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: o.pogoda === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false, mokro: o.pogoda === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
         // słaby szczebel (niska / minimalna): tani wariant materiału murawy sesji 7 (47b8e6a5e) o wspólnych uniformach — pomiar SE2/Mali CPU ×4
