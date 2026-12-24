@@ -39,7 +39,6 @@ import { zapewnijUmiejetnosci } from "../engine/umiejetnosci";
 import { zapewnijBudowe } from "../engine/budowaGra";
 import { migrujTaktyke } from "../engine/taktyka";
 import { zasiejRejestr } from "../engine/rejestrTransferow";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sezon";
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
@@ -85,92 +84,7 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 import { kolnierzePrzyWczytaniu } from "./zapisKolnierze"; // czas wczytania: kołnierze z zapisu
 import { rozpakuj, spakuj, strumienGzip, type WartoscGzip } from "./zapisGzip"; // G2-F: kompresja zapisu
 import { tekstWKawalkach, zglosZmianeStanu, zmianyStanu } from "./zapisWKawalkach"; // autozapis w tle bez zacięć
-const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
-let _db: Promise<IDBDatabase> | null = null;
-function db(): Promise<IDBDatabase> {
-  if (!_db) _db = new Promise((ok, zle) => {
-    const r = indexedDB.open("dziewiatka", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("kv");
-    r.onsuccess = () => {
-      const d = r.result;
-      // iOS zamyka połączenie z bazą po dłuższym pobycie aplikacji w tle („Connection to Indexed Database server lost”):
-      // zamknięte połączenie odrzucamy, następna operacja otworzy nowe (inaczej każdy autozapis cicho by się nie udawał)
-      const porzuc = () => { if (_dbGotowa === d) { _db = null; _dbGotowa = null; } };
-      d.onclose = porzuc; d.onversionchange = () => { porzuc(); try { d.close(); } catch { /* */ } };
-      _dbGotowa = d; ok(d);
-    };
-    r.onerror = () => zle(r.error);
-  });
-  _db.catch(() => { _db = null; }); // SIL-026: chwilowy błąd otwarcia bazy — następna próba otworzy ją od nowa
-  return _db;
-}
-let _dbGotowa: IDBDatabase | null = null;
-function idbRaz<T>(d: IDBDatabase, tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((ok, zle) => {
-    const tx = d.transaction("kv", tryb);
-    const req = f(tx.objectStore("kv"));
-    tx.oncomplete = () => ok(req.result);
-    tx.onerror = () => zle(tx.error);
-    tx.onabort = () => zle(tx.error);
-  });
-}
-async function idb<T>(tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  try { return await idbRaz(await db(), tryb, f); }
-  catch (e) {
-    // zerwane połączenie (iOS w tle, InvalidStateError, UnknownError) — jedno ponowienie na świeżym połączeniu
-    if ((e as DOMException | null)?.name === "QuotaExceededError") throw e;
-    try { _dbGotowa?.close(); } catch { /* */ }
-    _db = null; _dbGotowa = null;
-    return idbRaz(await db(), tryb, f);
-  }
-}
-let _migracja: Promise<void> | null = null;
-/** Jednorazowo przenosi stare zapisy z localStorage do IndexedDB (i zwalnia localStorage). */
-function migrujZLocalStorage(): Promise<void> {
-  if (!_migracja) _migracja = (async () => {
-    try {
-      const klucze: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("menedzer-")) klucze.push(k); }
-      for (const k of klucze) {
-        const v = localStorage.getItem(k);
-        if (v != null) await idb("readwrite", (st) => st.put(v, k));
-        localStorage.removeItem(k);
-      }
-    } catch { /* brak localStorage — pomijamy */ }
-  })();
-  _migracja.catch(() => { _migracja = null; }); // SIL-026
-  return _migracja;
-}
-async function pobierz(k: string): Promise<string | null> {
-  if (!WEB) return AsyncStorage.getItem(k);
-  await migrujZLocalStorage();
-  const v = await idb<unknown>("readonly", (st) => st.get(k));
-  return rozpakuj(v); // G2-F: gzip (gz1) albo zwykły napis (stare zapisy)
-}
-/** Autozapis: tekst spakowany RAZ (w workerze) — klucz roboczy, główny, kopia i pierścień dostają tę samą wartość gz1
- *  (wcześniej każdy wstaw kompresował od nowa: 2–4 kopiowania 9 MB napisu do workera i 2–4 kompresje na jeden zapis). */
-let _spakowany: { tekst: string; w: string | WartoscGzip } | null = null;
-async function wstaw(k: string, v: string): Promise<void> {
-  if (!WEB) return AsyncStorage.setItem(k, v);
-  await migrujZLocalStorage();
-  const gotowy = _spakowany && _spakowany.tekst === v ? _spakowany.w : null; // ten sam napis: porównanie wskaźników, bez przejścia tekstu
-  if (gotowy !== null) { await idb("readwrite", (st) => st.put(gotowy, k)); return; }
-  const w = await spakuj(v); // G2-F: duże wartości jako gzip; bez CompressionStream — napis jak dotąd
-  await idb("readwrite", (st) => st.put(w, k));
-}
-async function usun(k: string): Promise<void> {
-  if (!WEB) return AsyncStorage.removeItem(k);
-  await migrujZLocalStorage();
-  await idb("readwrite", (st) => st.delete(k));
-}
-
-async function klucze(): Promise<string[]> {
-  if (!WEB) return [...(await AsyncStorage.getAllKeys())];
-  await migrujZLocalStorage();
-  return ((await idb<IDBValidKey[]>("readonly", (st) => st.getAllKeys())) ?? []).map(String);
-}
-/** P117: magazyn dla odpornego zapisu (zapisOdporny.ts) — ten sam dla kariery menedżera i zawodnika. */
-const MAG: Magazyn = { pobierz, wstaw, usun, klucze };
+import { MAG, WEB, klucze, pobierz, usun, ustawSpakowany, wezOdczytWTle, wstaw } from "./zapisMagazyn"; // magazyn (IndexedDB / AsyncStorage) — 2.1.23 osobny lekki moduł
 const PIERSCIEN = (kz: boolean) => (kz ? "zawodnik" : "menedzer");
 const dzienZapisu = (s: StanGry): string | undefined => { try { const d = dataBiezaca(s); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; } catch { return undefined; } };
 
@@ -189,12 +103,14 @@ export async function wczytaj(): Promise<StanGry | null> {
   // fazy wczytania (ms) tylko pod pomiarem: e2e4/czasWczytania.js ustawia globalThis.__dzCzasyWczytania = {}
   const fz = (globalThis as { __dzCzasyWczytania?: Record<string, number> }).__dzCzasyWczytania;
   let t0 = fz ? performance.now() : 0; const faza = (n: string) => { if (fz) { const t = performance.now(); fz[n] = Math.round(t - t0); t0 = t; } };
-  await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
-  faza("dane gry");
+  // 2.1.23: odczyt i rozpakowanie zapisu równolegle z danymi gry (często już trwa od otwarcia bramy startu — zapisMagazyn)
   // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
   // P117: główny (z kontrolą znacznika) → roboczy (przerwany zapis) → pierścień autozapisów → dawna kopia
+  const odczyt = wezOdczytWTle(KLUCZ) ?? odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); odczyt.catch(() => { /* niżej */ });
+  await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
+  faza("dane gry");
   try {
-    const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); faza("odczyt i rozpakowanie");
+    const o = await odczyt; faza("odczyt i rozpakowanie");
     if (o) { const st = JSON.parse(o.tekst) as StanGry; faza("parse"); const w = poOdzysku(przygotuj(st), o.zrodlo); faza("przygotuj"); return w; }
   } catch { /* uszkodzony */ }
   return null;
@@ -307,7 +223,7 @@ export function zapisz(s: StanGry): Promise<void> {
       const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
       try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
       const { t, w, suma } = await tekstZapisu(st, pm);
-      if (WEB) _spakowany = { tekst: t, w: w ?? (await spakuj(t)) }; // jedna kompresja na zapis (roboczy, główny, kopia, pierścień)
+      if (WEB) ustawSpakowany({ tekst: t, w: w ?? (await spakuj(t)) }); // jedna kompresja na zapis (roboczy, główny, kopia, pierścień)
       await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t, suma); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
       if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
       if (stanAutozapisu.zapisow++ % CO_ILE === 0) {
@@ -321,7 +237,7 @@ export function zapisz(s: StanGry): Promise<void> {
       stanAutozapisu.bledyZRzedu++; stanAutozapisu.ostatniBlad = String((e as Error)?.name || e);
       console.warn("Autozapis kariery nieudany:", e);
     } finally {
-      _spakowany = null;
+      ustawSpakowany(null);
       if (pm) { pm.do = performance.now(); pomiarZapisu()?.push(pm); }
     }
   };

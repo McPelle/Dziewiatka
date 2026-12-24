@@ -35,7 +35,14 @@ export const silnikGry = (): SilnikGry | null => _silnik;
 let _otworz: () => void = () => {};
 const _brama = new Promise<void>((ok) => { _otworz = ok; });
 /** App.tsx: silnik może się wczytywać (wywołanie wielokrotne — bez skutku). */
-export function startujSilnik(): void { _otworz(); zaladujSilnik().catch(() => { /* offline: następna próba przy wywołaniu */ }); }
+export function startujSilnik(): void { if (!_otwarta) odczytZapisuWTle(); _otworz(); zaladujSilnik().catch(() => { /* offline: następna próba przy wywołaniu */ }); }
+let _otwarta = false;
+/** 2.1.23: przy otwarciu bramy odczyt i rozpakowanie autozapisu menedżera (IndexedDB) ruszają od razu — równolegle z wczytywaniem
+ *  silnika, a nie po nim. Lekki moduł magazynu (ui/zapisMagazyn.ts, bez silnika); ui/zapis.ts → wczytaj bierze ten odczyt. */
+function odczytZapisuWTle(): void {
+  _otwarta = true; if (!jestZapis()) return;
+  import("./zapisMagazyn").then((m) => { const a = m.AUTOZAPIS_MENEDZERA; m.odczytajWTle(a.klucz, a.pierscien, [...a.zapasowe]); }, () => { /* offline: wczytaj przeczyta sam */ });
+}
 /** Silnik po otwarciu bramy startu (prace w tle po menu — nie wcześniej). */
 export const poStarcieSilnika = (): Promise<SilnikGry> => _brama.then(zaladujSilnik);
 /** Po wczytaniu silnika — od razu (synchronicznie, jak dawny import statyczny), wcześniej — po wczytaniu. */
