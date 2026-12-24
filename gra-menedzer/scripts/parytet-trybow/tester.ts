@@ -5781,10 +5781,27 @@ async function sekcja100HalaSesja3() {
       const st = new SP.StanPowtorkiFP(), narz: any = { powtorka: null }, zm: string[] = []; st.sluchaj((t, u) => zm.push(`${t}:${u}`)); st.podepnij(narz);
       for (const v of [null, "zaBramka", "zaBramka", "zBoku", null, null]) narz.powtorka = v; const odczyt = narz.powtorka; st.odepnij(); narz.powtorka = "x";
       const okP = zm.join() === "true:zaBramka,true:zBoku,false:null" && odczyt === null && st.trwa === false && !/setInterval\([^)]*powtorka/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx")) && !/narz\.current/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"));
+      // ustawienie w 3D: gotowy moduł AI hali (ustawSfgHali „dfksaf”) przez hak `ai` źródła hali — tylko w przerwie przed rzutem
+      let okU = false, uOpis = "";
+      { const SC = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), MO = await import("../../src/ui/mecz3d/mostFP"), ST = await import("../../src/ui/mecz3d/rdzen/stale"), DS = await import("../../src/ui/mecz3d/dyscyplinaSceny");
+        const LF = FP.ligaFP(s, "fEkstra", 2026, undefined); let mm: any = null, kMin = -1;
+        for (const [x, y] of LF.terminarz[0]) { const q = LG.symulujMecz(s, LF, 0, x, y); if (!q.z10m) continue; for (let mi = 0; mi < 40 && kMin < 0; mi++) if (MF.minutaFP(s, LF, 0, q, mi).rzuty10m?.some((r) => r.widoczny)) kMin = mi; if (kMin >= 0) { mm = q; break; } }
+        if (mm) { const ob: any = { nazwa: "H", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 1000 }, sc = SC.scenaMeczuFP(s, LF, 0, mm, ob, [LF.druzyny[mm.a].nazwa, LF.druzyny[mm.b].nazwa]);
+          try { ST.ustawDyscypline(DS.wymiaryZProfilu(sc.dyscyplina as any));
+            const z = { ...sc.hala.zrodlo, minuta: (mi: number) => sc.hala.zrodlo.minuta(mi === 0 ? kMin : mi) }, mh = MO.meczHali({ ...sc.hala, zrodlo: z }); mh.start();
+            const od = MO.odgrywaczFP(z), w = mh.nastepna(), r = MF.minutaFP(s, LF, 0, mm, kMin, sc.hala.zrodlo.sklady).rzuty10m!.find((q) => q.widoczny)!; od.minuta(w);
+            const sx = r.sd === 0 ? 1 : -1, xp = sx * (20 - 10);
+            for (let i = 0; i < 60 * 40 && !od.gotowa; i++) { od.krok(1 / 60);
+              if (!okU && od.zdarzenia.some((q) => q.typ === "wolny") && (od as any).stoi > 0 && (od as any).stoi < 0.4) {
+                const pole = [...od.ciala.values()].filter((c) => !c.bramkarz && c.id !== r.kto), br = [...od.ciala.values()].find((c) => c.bramkarz && c.sd !== r.sd)!;
+                okU = pole.every((c) => sx * (xp - c.p[0]) >= 0.5 && Math.hypot(c.p[0] - xp, c.p[1]) >= 5) && Math.hypot(br.p[0] - xp, br.p[1]) >= 5;
+                uOpis = `piłka ${od.pilka.p[0].toFixed(1)}, pole ${pole.map((c) => c.p[0].toFixed(1)).join("/")}, bramkarz ${br.p[0].toFixed(1)}`; } }
+          } finally { ST.ustawDyscypline(null); } }
+        okU &&= SC.aiRzutu10mFP(s)({ dyscyplina: "futsal" } as any).length === 0 && /ai\?: import\("\.\/rdzen\/hakAI"\)\.AiZewnetrzne/.test(czytaj("src/ui/mecz3d/mostFP.ts")); }
       const b = czytaj("src/ui/transmisja/hala/BelkaHalowaTV.tsx"), mo = czytaj("src/ui/transmisja/most3d.tsx");
       const okB = /PRZERWA NA ŻĄDANIE · /.test(mo) && !/TIME-OUT ·/.test(mo) && /accessibilityLabel="Przerwa na żądanie[^"]*"/.test(b) && !/>T<\/Text>/.test(b);
-      ok(N > 50 && zg === N && mPrzed && wid > 0 && golR > 0 && golR <= golS && okK && okP && okB,
-        `2.1.24 rzut z 10 m w scenie hali: ${N} meczów z DFKSAF — ${rz} rzutów (= MeczFP.z10m), ${wid} granych w 3D (punkt 10 m, „wolny” → dfksaf przy ≥ 6 faulach), goli z rzutów ${golR} z ${golS} wg silnika (gol tylko w minucie gola relacji; wynik ligi, minuty goli i faule akumulowane w połowach bez zmian) ${zg}/${N}; komentarz bez zapowiedzi niegranego rzutu ${okK}; stan powtórki z hali (pole + zdarzenie, bez odpytywania) ${okP}; belka „PRZERWA NA ŻĄDANIE” i znak z opisem dostępności ${okB}`); }
+      ok(N > 50 && zg === N && mPrzed && wid > 0 && golR > 0 && golR <= golS && okK && okP && okB && okU,
+        `2.1.24 rzut z 10 m w scenie hali: ${N} meczów z DFKSAF — ${rz} rzutów (= MeczFP.z10m), ${wid} granych w 3D (punkt 10 m, „wolny” → dfksaf przy ≥ 6 faulach), goli z rzutów ${golR} z ${golS} wg silnika (gol tylko w minucie gola relacji; wynik ligi, minuty goli i faule akumulowane w połowach bez zmian) ${zg}/${N}; komentarz bez zapowiedzi niegranego rzutu ${okK}; stan powtórki z hali (pole + zdarzenie, bez odpytywania) ${okP}; belka „PRZERWA NA ŻĄDANIE” i znak z opisem dostępności ${okB}; ustawienie w 3D wg Przepisu 13 (za linią piłki ≥ 5 m, bramkarz ≥ 5 m; AI hali tylko przy rzucie) ${okU} (${uOpis})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
