@@ -769,7 +769,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (sc && !powt && rez.teraz.rodzaj === "tv") { pierscien.visible = true; pierscien.position.x = sc.p[0] * f; pierscien.position.z = sc.p[1] * f; pierscien.rotation.y = Math.atan2(sc.h[0] * f, sc.h[1] * f); } else pierscien.visible = false;
         const zn = znacznik.current as unknown as HTMLElement | null;
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
-        cienS?.klatka(kamera);
+        if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); // bez mapy cieni (szczebel „niska”, słaby telefon) — pudła nie liczymy
         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
         lodyPostaci();
         // zbliżenia i powtórki (kamera inna niż TV): pełniejsze barwy skóry i strojów (N1 0:54: nasycenie kadru ~0,56) — MODEL

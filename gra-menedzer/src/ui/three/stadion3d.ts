@@ -980,6 +980,8 @@ export interface SwiatlaSceny { slonce: THREE.DirectionalLight; hemi: THREE.Hemi
 /** `opad`: przy śniegu/deszczu niebo zaciągnięte — słońce przygaszone, cień słaby i rozmyty (pokrywaSniegu.swiatloOpadu). */
 /** Kamera cienia słońca obejmuje całe boisko z pasem 6 m i postaciami do 3 m — liczone w układzie światła (nocą „słońce”
  *  stoi prawie pionowo i obrócony prostokąt ±75 × ±55 m ucinał cień w narożnikach; audyt 3D). Tylko poszerza. */
+/** UWAGA (jedno miejsce na pudło cienia słońca): scena meczu MeczGrany3D liczy pudło z kadru w mecz3d/cienSlonca.ts (ruchoma
+ *  kamera, pas przed trybunami — tu za mały zasięg dawał trójkątne kliny). Nie dodawać trzeciej — rozszerzać jedną z tych dwóch. */
 export function objmijCieniemBoisko(sl: THREE.DirectionalLight, zapas = 6): void {
   const c = sl.shadow.camera as THREE.OrthographicCamera, k = new THREE.OrthographicCamera(), v = new THREE.Vector3();
   k.position.copy(sl.position); k.lookAt(sl.target.position); k.updateMatrixWorld(true); const odw = k.matrixWorld.clone().invert();

@@ -3,6 +3,9 @@
 // obróconej względem boiska (kierunek słońca) → duże trójkątne kliny cienia na murawie. Tu: pudło obejmuje to, co kamera widzi
 // na ziemi i dolnych trybunach (przycięte do misy stadionu), z zapasem; w ciasnym kadrze TV zostaje ciasne (ostre cienie
 // zawodników), rozmiar kwantowany z histerezą, środek przyciągany do teksela mapy (bez migotania krawędzi cieni przy panoramie).
+// UWAGA (jedno miejsce na pudło cienia słońca): stara scena i stadiony poza meczem używają stadion3d.objmijCieniemBoisko
+// (stałe pudło: boisko + 6 m); ta funkcja jest dla sceny meczu z ruchomą kamerą i pasem przed trybunami. Nie dodawać trzeciej —
+// rozszerzać jedną z tych dwóch.
 import * as THREE from "three";
 
 export interface CienSlonca { /** wywołać po ustawieniu kamery kadru, przed renderem */ klatka: (kam: THREE.PerspectiveCamera) => void; /** półwymiary pudła [m] */ pol: () => [number, number] }
