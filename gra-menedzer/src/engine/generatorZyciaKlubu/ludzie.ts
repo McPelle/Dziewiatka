@@ -6,6 +6,7 @@
 //  • właściciel-inwestor — z generatora finansów (osobaWlasciciela).
 // Reszta (wiceprezes, skarbnik, sekretarz, działacze, wolontariusze, trenerzy dzieci…) — z regionalnych pul imion i nazwisk.
 import { indeksImion } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { dnaOsoby, haszDna, losDna } from "../dna";
 import { osobaWlasciciela, wlascicielKlubu } from "../generatorFinansow";
 import { osobaZKlucza, osobowoscOsoby, prezesZKlucza } from "../generatorRozmow/osobowosc";
@@ -297,7 +298,11 @@ function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia
     const zyc = (s as { zycieKlubu?: StanZyciaKlubu }).zycieKlubu, byl = zyc?.klubId === k.id ? zyc.osoby?.find((x) => x.id === id) : undefined;
     const kBył = byl ? ind.get(`${byl.imie} ${byl.nazwisko}`) : undefined;
     if (byl && byl.imie && byl.nazwisko && (kBył === undefined || kBył === ja || kBył === `d:${byl.dna >>> 0}`)) o = { ...o, imie: byl.imie, nazwisko: byl.nazwisko };
-    else for (let p = 0; p < 16; p++) { const kto = ind.get(`${o.imie} ${o.nazwisko}`), wKlubie = budowane?.some((x) => x.id !== id && x.imie === o.imie && x.nazwisko === o.nazwisko); if ((kto === undefined || kto === ja) && !wKlubie) break; o = nowaOsoba(new Los("zycie-wolne", id, p), `${id}#w${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto }); } }
+    else { for (let p = 0; p < 16; p++) { const kto = ind.get(`${o.imie} ${o.nazwisko}`), wKlubie = budowane?.some((x) => x.id !== id && x.imie === o.imie && x.nazwisko === o.nazwisko); if ((kto === undefined || kto === ja) && !wKlubie) break; o = nowaOsoba(new Los("zycie-wolne", id, p), `${id}#w${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto }); }
+      // sesja 7 (audyt 10 sezonów): ostatni wariant pętli nie był sprawdzany — przy wąskiej puli regionu (imiona pokolenia ×
+      // nazwiska regionalne) i tysiącach osób świata zostawał zajęty (członek zarządu „Rafał Borkowski” = trener AI); wtedy wolne
+      // imię z pul świata (ta sama funkcja co ludzie świata i sędziowie)
+      { const kto = ind.get(`${o.imie} ${o.nazwisko}`); if (kto !== undefined && kto !== ja) { const w = wolneImieWSwiecie(s, id, { imie: o.imie, nazwisko: o.nazwisko, plec }); if (w) o = { ...o, ...w }; } } } }
   uzyteNazwiska?.add(rdzenNazw(o.nazwisko));
   o = { ...o, dna: haszDna(`swiat:${id}`) }; // DNA zawsze z trwałego klucza osoby
   const gm = sz === "gminny" || sz === "regionalny" || sz === "trzecia";

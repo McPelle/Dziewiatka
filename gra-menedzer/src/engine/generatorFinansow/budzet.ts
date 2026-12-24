@@ -15,6 +15,7 @@ import { BILET, tabelaLigi, widzowiePoziomu } from "../swiat";
 import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { indeksImion } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
 import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
 import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, klasaAmatorska, zPoziomu } from "./stawki";
@@ -152,7 +153,10 @@ export function osobaWlasciciela(k: Klub, s?: StanGry): { id: string; imie: stri
     const byl = zyc?.klubId === k.id ? zyc.osoby?.find((x) => x.id === id) : undefined;
     // DNA zapisane w życiu klubu mogło poprawić strażnik unikalności DNA — to wciąż ta sama osoba
     if (byl?.imie && byl.nazwisko && (wolne(`${byl.imie} ${byl.nazwisko}`) || (typeof byl.dna === "number" && ind.get(`${byl.imie} ${byl.nazwisko}`) === `d:${byl.dna >>> 0}`))) { imie = byl.imie; nazwisko = byl.nazwisko; }
-    else for (let p = 0; p < 40 && !wolne(`${imie} ${nazwisko}`); p++) { const L = new Los("wlasciciel-wolne", k.id, p); imie = L.z(IMIONA_WL); nazwisko = L.z(NAZW_WL); }
+    else {
+      for (let p = 0; p < 40 && !wolne(`${imie} ${nazwisko}`); p++) { const L = new Los("wlasciciel-wolne", k.id, p); imie = L.z(IMIONA_WL); nazwisko = L.z(NAZW_WL); }
+      if (!wolne(`${imie} ${nazwisko}`)) { const w = wolneImieWSwiecie(s, id, { imie, nazwisko, plec: "M" }); if (w) ({ imie, nazwisko } = w); } // pula 14 × 14 wyczerpana
+    }
   }
   return { id, imie, nazwisko, dna };
 }

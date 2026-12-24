@@ -15,6 +15,7 @@ import { archiwumKlubu, archiwumObejmuje, pucharyKlubu, type GrupaArchiwum } fro
 import { branzaRegionu, faktyKlubu, mediaKlubu, nazwaRocznicy, ogolnaNazwaLigi, type FaktyKlubu, type MediaKlubu } from "./fakty";
 import { Los } from "./los";
 import { indeksImion } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { nowaOsoba, pelne, potocznie, type OsobaSwiata } from "./osoby";
 import { poziomStartowy, stanSwiata } from "./stan";
 import {
@@ -175,6 +176,8 @@ function postacWolna(s: StanGry, k: Klub, o: OsobaSwiata, id: string, op: { rokU
   if (byl?.imie && byl.nazwisko) { const kto = ind.get(`${byl.imie} ${byl.nazwisko}`); if (kto === undefined || kto === ja || (typeof byl.dna === "number" && kto === `d:${byl.dna >>> 0}`)) return byl.imie === o.imie && byl.nazwisko === o.nazwisko ? o : { ...o, imie: byl.imie, nazwisko: byl.nazwisko, zdrobnienie: undefined }; }
   let x = o;
   for (let p = 0; p < 16; p++) { const kto = ind.get(`${x.imie} ${x.nazwisko}`); if (kto === undefined || kto === ja) break; x = { ...nowaOsoba(new Los("postac-wolne", id, p), `${id}#w${p}`, op), id: o.id, dna: o.dna }; }
+  const kto = ind.get(`${x.imie} ${x.nazwisko}`); // ostatni wariant też sprawdzony; pule wyczerpane — wolne imię z pul świata
+  if (kto !== undefined && kto !== ja) { const w = wolneImieWSwiecie(s, id, { imie: x.imie, nazwisko: x.nazwisko, plec: x.plec }); if (w) x = { ...x, ...w, zdrobnienie: undefined }; }
   return x;
 }
 
