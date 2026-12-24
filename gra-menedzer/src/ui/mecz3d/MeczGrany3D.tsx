@@ -42,6 +42,10 @@ import { poraMeczu } from "./poraMeczu";
 import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
 import { BuforPowtorki, kameraPowtorki, type Powtorka } from "./powtorka";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
+import { NapisySpikera } from "../spiker"; // 2.1.25: napisy powitania spikera w przedmeczu
+import { useTrwaPrzedmecz } from "./przedmecz/flaga";
+import { powitanieSpikera } from "../three/realizm3d/powitanieSpikera"; // 2.1.25: powitanie spikera — wspólne ze starą sceną
+import { grajMotywPrzedmeczu } from "../hymnPrzedmeczu"; // 2.1.25: motyw przedmeczowy — wspólny z ekranem „Rozpocznij mecz” // 2.1.25: jedna flaga „trwa przedmecz” (lekki plik, bez three.js)
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
 import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
@@ -166,6 +170,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const [zaslona, setZaslona] = useState<[number, number][]>([]);
   const [gotowa, setGotowa] = useState(false); // kurtyna do pierwszej narysowanej klatki (budowa porcjami, shadery)
   const [wPowtorce, setWPowtorce] = useState(false); // powtórka: HUD gry schowany (jak w transmisji)
+  const przedmecz = useTrwaPrzedmecz(); // Poprawka w obszarze sceny 3D (właściciel: sesja 4): napisy spikera tylko w przedmeczu (potem — most oprawy S7)
   const [ster, setSter] = useState<string | undefined>(o.sterowany);
   const znacznik = useRef<unknown>(null);
   const odRef = useRef<Odgrywacz | null>(null);
@@ -176,6 +181,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   useEffect(() => {
     const el = host.current; if (!el) return;
     let anul = false, raf = 0, u: UchwytRenderera | null = null;
+    const timerySpikera: ReturnType<typeof setTimeout>[] = []; // 2.1.25: powitanie spikera w przedmeczu (kwestie z opóźnieniem)
     let zrzutStu7: ((url: string) => void) | null = null, zapisStu7: (t: number) => void = () => undefined, ujecieStu7: ReturnType<typeof setTimeout> | undefined; // Poprawka w obszarze sceny 3D (właściciel: sesja 4): studio zrzutów
     const scena = new THREE.Scene();
     (async () => {
@@ -635,6 +641,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): hak sekwencji przedmeczowej — 2.1.24 (tunel i szpaler, PLAN_MECZ3D pkt 3 i 5):
       // mecz3d/przedmecz (jedna wersja 11 × 11 / hala / plaża) z własną mini-pętlą i kamerą PRZED pętlą meczu, potem kamera wraca do
       // reżysera; odgrywacz i silnik nietknięte (bez rnd()); pominięcie dotknięciem; narzędzia na stałym kroku czasu — bez przedmeczu
+      const dodatkiPM = { // przed hakiem (hak przedmeczu krótki — test sekcji 100)
+        // Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.25 — dzieci z eskorty (model podającego piłki, bez twarzy),
+        // losowanie stron z silnika (m.losowanie — bez rnd()), powitanie spikera (11 × 11; hala i plaża — spiker FP sesji 3)
+        // i motyw przedmeczowy: te same moduły co stara scena (realizm3d/losowanie3d, realizm3d/powitanieSpikera, ui/hymnPrzedmeczu)
+        eskortaModel: { lekka },
+        losowanie: m.losowanie && m.min === 0 && !m.koniec ? { los: m.losowanie, stroje: ([o.stroje?.dom.pole ?? { baza: barwy[0], dodatek: barwyKlubu(kD.nazwa)[1] }, o.stroje?.gosc.pole ?? { baza: barwy[1], dodatek: barwyKlubu(kG.nazwa)[1] }] as [{ baza: string; dodatek: string }, { baza: string; dodatek: string }]) } : null,
+        powitanie: () => { if (dys || !o.silnik || (o.widzowie ?? 0) <= 0 || anul) return;
+          powitanieSpikera(s, m, { odzew: true, wolno: () => (oRef.current.tempo ?? 1) <= 2 && !oRef.current.ukryta, timery: timerySpikera }); },
+        hymn: () => (o.silnik && !anul ? grajMotywPrzedmeczu(m.puchar?.nazwa) : () => undefined)
+      };
       if (!o.powtorkaAkcji) { const PM = await import("./przedmecz"); const dz = dys ? dys.dyscyplina : "11";
         if (PM.czyPrzedmecz({ min: m.min, koniec: m.koniec, narzedzia: o.czasNaKlatke !== undefined || o.stopMinuta !== undefined })) {
           const ids = (sd: 0 | 1) => [...od.ciala.values()].filter((c) => c.sd === sd).map((c) => c.id);
@@ -646,7 +662,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
             klatkaSceny: (cz, wy, dtP, cel) => { ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (slonce && offSlonca) { slonce.target.position.set(cel[0], 0, cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); } },
             hud: (w) => setWPowtorce(!w), gotowa: () => setGotowa(true), czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
-            stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul });
+            stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM });
           if (anul) return; } }
       raf = requestAnimationFrame(petla);
       { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
@@ -685,7 +701,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz, siatki,
         migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
-      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); u?.zwolnij(scena); };
     })().catch((e) => { console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
     return () => { anul = true; ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
@@ -716,6 +732,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {wPowtorce || o.powtorkaAkcji ? null : <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />}
       {wPowtorce || o.powtorkaAkcji ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />}
       {/* kurtyna: do pierwszej klatki (porcje budowy i shadery za nią — bez widoku półgotowej sceny) */}
+      {przedmecz && o.silnik ? <NapisySpikera wlaczony={!o.ukryta} /> : null}
       {gotowa ? null : <View testID="kurtyna-meczu" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", alignItems: "center", justifyContent: "center" }}>
         <Text style={{ color: "#cfd8e3", fontWeight: "800", fontSize: 14, letterSpacing: 1 }}>Przygotowuję mecz…</Text></View>}
     </View>
