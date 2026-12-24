@@ -404,6 +404,8 @@ function dziennik(r: "a" | "z", nazwa: string, gra: boolean) {
     const w = window as unknown as { __dzwiekLog?: [string, string, boolean, number][] }; (w.__dzwiekLog ??= []).push([r, nazwa, gra, Math.round(performance.now())]); } catch { /* — */ }
 }
 export const dzwiekMeczu = new DzwiekMeczu();
+try { if (typeof window !== "undefined" && localStorage.getItem("dz_dzwiek_log") === "1") (window as unknown as { __dzwiekTest?: unknown }).__dzwiekTest = {
+  wycisz: (v: boolean) => ustawWyciszenieMeczu(v), aktywny: () => dzwiekMeczu.aktywny, glosnosc: () => (dzwiekMeczu as unknown as { wyj?: GainNode }).wyj?.gain.value ?? null }; } catch { /* — */ }
 if (typeof window !== "undefined") (window as any).__dzwiekMeczu = dzwiekMeczu; // diagnostyka: __dzwiekMeczu.statystyki()
 /** Synchroniczny podgląd (np. przycisk „Test” w ustawieniach) — pojedynczy efekt bez meczu. */
 export function zagrajProbe(typ: TypZdarzenia, par: ParametryZdarzenia = {}) {
