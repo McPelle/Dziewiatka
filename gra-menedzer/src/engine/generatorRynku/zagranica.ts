@@ -23,6 +23,7 @@ import { bezImiennika } from "../osobyGenerowane/realne";
 import { mozeWyjechac } from "../przepisyPzpn/maloletni";
 import { premieUmowyAI } from "../aiKlubu/premieUmowy";
 import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
+import { SKALA_GT_ZAGRANICA } from "../generatorFinansow/stawki";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -94,7 +95,10 @@ export function doKierunku(k: Kierunek): string {
 export function kwotaZagraniczna(s: StanGry, z: Zawodnik, k: Kierunek, r: Rng): number {
   const baza = z.klubId ? cenaKupna(s, z.id) : 0;
   const mn = k.realny ? 1.05 + r.f() * 0.35 : 0.75 + r.f() * 0.4;
-  return Math.round(baza * mn / 10_000) * 10_000;
+  // 2.1.21 (MODEL, GT 2025/26: transfery Ekstraklasy 301 mln zł — głównie sprzedaże za granicę): rynek zagraniczny płaci
+  // ponad krajowy cennik (stawki.SKALA_GT_ZAGRANICA); stary zapis — od kolejnego sezonu (flaga skali GT)
+  const gt = s.skalaGT ? SKALA_GT_ZAGRANICA : 1;
+  return Math.round(baza * mn * gt / 10_000) * 10_000;
 }
 
 /** Kandydaci do wyjazdu: szczebel centralny, czołówka ligi (bez wypożyczonych i chronionych). */
@@ -163,7 +167,7 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   else z.kariera = [{ klub: skad, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(10, 60), gole: z.poz === "NAP" ? r.int(3, 20) : r.int(0, 5) }];
   k.kasa -= kw;
   z.klubId = k.id; k.zawodnicy.push(z.id);
-  z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+  z.pensja = pensjaDla(z.umiej, k.poziom, s); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
   premieUmowyAI(s, z, k); // 2.1.25: premie jak w umowach gracza (klubu gracza w karierze menedżera nie dotyczy)
   const skadEt = real ? etykietaUefa(real) : `${skad} (${z.kraj})`;
   przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, skadEt, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
