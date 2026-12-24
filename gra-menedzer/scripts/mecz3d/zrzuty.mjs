@@ -201,6 +201,38 @@ if (process.argv.includes("--wywolania")) {
       const k = sciezka.slice(0, 2).join("/"); licz[k] = (licz[k] ?? 0) + 1; }); return Object.entries(licz).sort((a, b) => b[1] - a[1]); });
   console.log(JSON.stringify(w)); console.log("scalone (przed → po):", JSON.stringify(await p.evaluate(() => window.__rdzen.narz.scalone))); await zapisz(p, "niska_W1"); await c.close(); await b.close(); srv.close(); process.exit(0);
 }
+// --s5: kadry arkusza sesji 5 (2.1.24) — 1600×900, DPR 1, studio (dz_studio: data 2026-12-05 15:00, śnieg): blisko0..3 (odl 3,4, wys 1,55,
+// cel 1,15, fov 40; kąt 0 / 0,9 / −0,9 / π względem obrotu zawodnika), twarz0/twarzPi (odl 1,9, wys 1,62, cel 1,5, fov 30), kamera TV.
+// ZBL_KAL jak w --noc-blisko (przed = "1,0,1"). DIAG=1: obiekty blisko kamery (szukanie czarnego prostokąta). NOC=1 — noc.
+if (process.argv.includes("--s5")) {
+  const NOC = process.env.NOC === "1", pre = (NOC ? "noc" : "dzien") + "_s5";
+  const c = await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1, userAgent: UA17 }); const p = await c.newPage();
+  p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
+  await p.addInitScript((noc) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, data: noc ? "2026-11-14" : "2026-12-05", godz: noc ? "20:45" : "15:00", jakosc: 3, bezWyjscia: true, dtMaks: 0.25 })); }, NOC);
+  await p.goto(URL0 + `#tempo=1&profil=komputer&pogoda=${process.env.POGODA ?? "snieg"}${NOC ? "&noc=1" : ""}`);
+  await p.waitForFunction(() => !!window.__rdzen && !!window.__studio, null, { timeout: 240000 }); await p.waitForTimeout(8000);
+  await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, pre + "_tv");
+  const ujecia = [["blisko0", 0, 3.4, 1.55, 1.15, 40], ["blisko1", 0.9, 3.4, 1.55, 1.15, 40], ["blisko2", -0.9, 3.4, 1.55, 1.15, 40], ["blisko3", Math.PI, 3.4, 1.55, 1.15, 40], ["twarz0", 0, 1.9, 1.62, 1.5, 30], ["twarzPi", Math.PI, 1.9, 1.62, 1.5, 30]];
+  for (const k of (process.env.ZBL_KAL || "").split(";")) {
+    const [e, pr, si] = k.split(",").map(Number);
+    if (k) await p.evaluate(([e, pr, si]) => Object.assign(window.__rdzen.narz.zblizenie, { ekspozycja: e, ekspozycjaNoc: e, prog: pr, sila: si }), [e, pr, si]);
+    for (const [n, kat, odl, wys, cy, fov] of ujecia) {
+      await p.evaluate(([kat, odl, wys, cy, fov]) => { const r = window.__rdzen, f = r.o.__f ?? 1; const g = [...r.o.ciala.values()].find((x) => !x.bramkarz); const gx = g.p[0] * f, gz = g.p[1] * f, gr = Math.atan2(g.h[0] * f, g.h[1] * f);
+        window.__studio.ujecie([gx + Math.sin(gr + kat) * odl, wys, gz + Math.cos(gr + kat) * odl], [gx, cy, gz], 30, fov); }, [kat, odl, wys, cy, fov]);
+      await p.waitForTimeout(1500); await zapisz(p, `${pre}_${n}_${k.replace(/,/g, "_")}`);
+      if (process.env.DIAG && (n === "blisko2" || n === "twarz0")) console.log("  DIAG", n, JSON.stringify(await p.evaluate(() => { const r = window.__rdzen, cam = r.kamera; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
+        const V = cam.position.constructor, dir = new V(); cam.getWorldDirection(dir); const out = [];
+        sc.traverseVisible((x) => { if (!(x.isMesh || x.isPoints || x.isSprite || x.isLine)) return; const g = x.geometry; if (!g) return; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; if (!bs) return;
+          const c = bs.center.clone().applyMatrix4(x.matrixWorld); const sk = x.matrixWorld.getMaxScaleOnAxis(); const rr = bs.radius * sk; const d = c.clone().sub(cam.position);
+          if (d.length() - rr > 2.5 || d.length() > 60 && rr < 30) return; if (d.dot(dir) < -rr) return; const sciezka = []; let q = x; while (q && q !== sc) { sciezka.unshift(q.name || q.type); q = q.parent; }
+          const m = Array.isArray(x.material) ? x.material[0] : x.material; out.push({ s: sciezka.slice(-4).join("/"), typ: g.type, d: +d.length().toFixed(2), r: +rr.toFixed(2), mat: m?.type, kol: m?.color?.getHexString?.(), przezr: m?.transparent, ro: x.renderOrder, ud: Object.keys(x.userData ?? {}).join(",") }); });
+        return { near: cam.near, poz: cam.position.toArray().map((v) => +v.toFixed(2)), obiekty: out.sort((a, b) => a.d - b.d).slice(0, 25) }; })));
+    }
+  }
+  await p.evaluate(() => { window.__rdzen.narz.kamera = null; }); await p.waitForTimeout(1500); await zapisz(p, pre + "_tv_po_zblizeniach");
+  console.log("  pora:", await p.evaluate(() => window.__rdzen.narz.pora), "bliskosc:", await p.evaluate(() => window.__rdzen.narz.bliskosc));
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
 if (process.argv.includes("--noc-blisko")) {
   const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
@@ -209,7 +241,19 @@ if (process.argv.includes("--noc-blisko")) {
   await p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
     r.narz.kamera = { poz: [c.p[0] * f + 3.2, 1.7, c.p[1] * f + 3.2], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 34 }; });
   await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
-  await zapisz(p, pre + "_zblizenie");
+  // ZBL_KAL="mnożnik ekspozycji,próg,siła;…" — strojenie ekspozycji zbliżeń (narz.zblizenie); "1,0,1" = jak przed 2.1.24
+  const kal = (process.env.ZBL_KAL || "").split(";").filter(Boolean);
+  if (!kal.length) await zapisz(p, pre + "_zblizenie");
+  const twarz = () => p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
+    r.narz.kamera = { poz: [c.p[0] * f + 0.9, 1.75, c.p[1] * f + 1.1], cel: [c.p[0] * f, 1.55, c.p[1] * f], fov: 34 }; });
+  const cialo = () => p.evaluate(() => { const r = window.__rdzen, f = r.o.__f ?? 1; const c = [...r.o.ciala.values()].find((x) => !x.bramkarz);
+    r.narz.kamera = { poz: [c.p[0] * f + 3.2, 1.7, c.p[1] * f + 3.2], cel: [c.p[0] * f, 1.1, c.p[1] * f], fov: 34 }; });
+  for (const k of kal) { const [e, pr, si] = k.split(",").map(Number);
+    await p.evaluate(([e, pr, si]) => Object.assign(window.__rdzen.narz.zblizenie, { ekspozycja: e, ekspozycjaNoc: e, prog: pr, sila: si }), [e, pr, si]);
+    await cialo(); await p.waitForTimeout(1500); await zapisz(p, `${pre}_zblizenie_${k.replace(/,/g, "_")}`);
+    await twarz(); await p.waitForTimeout(1500); await zapisz(p, `${pre}_twarz_${k.replace(/,/g, "_")}`);
+    console.log("  bliskosc", await p.evaluate(() => window.__rdzen.narz.bliskosc), "ekspozycja", await p.evaluate(() => window.__rdzen.renderer?.toneMappingExposure ?? null)); }
+  if (kal.length) { await p.evaluate(() => { window.__rdzen.narz.kamera = null; }); await p.waitForTimeout(1500); await zapisz(p, pre + "_W1_po_zblizeniu"); }
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
 // --sfg: stałe fragmenty (etap C) — po zdarzeniu wolny / rożny / karny zwolnienie czasu i zrzut ujęcia reżysera (kamera, mur, napis)
