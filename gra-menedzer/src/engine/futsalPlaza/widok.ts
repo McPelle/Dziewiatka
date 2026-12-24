@@ -145,7 +145,7 @@ export function historiaFP(w: Pick<WidokFP, "historia" | "turnieje" | "kadry" | 
   };
   const MED = ["🥇", "🥈", "🥉"];
   const gablota = w.turnieje.filter((t) => t.miejsce >= 1 && t.miejsce <= 3).map((t) => ({ znak: MED[t.miejsce - 1], nazwa: t.nazwa, miejsce: t.miejsce, dysc: t.dysc }));
-  const sezony = w.historia.map((h) => ({ dysc: h.dysc, tekst: `${h.druzyna} · ${h.ligaNazwa}`, wart: `${h.miejsce ? `${h.miejsce}. miejsce · ` : ""}${h.mecze} m., ${h.gole} g., ${h.asysty} as.${h.mvp ? ` · MVP ×${h.mvp}` : ""}` }));
+  const sezony = w.historia.map((h) => ({ dysc: h.dysc, tekst: `${h.druzyna} · ${h.ligaNazwa}`, wart: `${h.miejsce ? `${h.miejsce}. miejsce · ` : ""}${h.mecze} m., ${h.gole} g., ${h.asysty} as.${h.mvp ? ` · najlepszy zawodnik ×${h.mvp}` : ""}` }));
   // 2.1.15: nagrody indywidualne (król strzelców, najlepszy zawodnik, drużyna sezonu)
   const nagrody = (w.nagrody ?? []).map((n) => ({ znak: "🏅", nazwa: n.nazwa, opis: `${n.dysc === "futsal" ? "Futsal" : "Plaża"} · ${n.liga} ${n.sezon}`, wart: n.wart ?? "", dysc: n.dysc }));
   return { futsal: bilans("futsal"), plaza: bilans("plaza"), gablota, nagrody, sezony, tytuly: gablota.filter((g) => g.miejsce === 1).length };
