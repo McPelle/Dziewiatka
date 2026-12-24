@@ -37,6 +37,7 @@ import { raportTygodniaDnia } from "./raportTygodnia";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 import { spikerHaliPlazy } from "../spiker/hala";
+import { zarejestrujSpikeraFP } from "../spiker/osoba";
 import { ocenaDyscypliny } from "./kategorieMMP";
 export { ocenaDyscypliny } from "./kategorieMMP";
 
@@ -240,6 +241,12 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
   const zagrali = new Map<string, string>(); // 2.1.19 (H43): zid|data → dyscyplina (kalendarz bez kolizji: jeden mecz dziennie)
   const st = stanFP(s); const dzis = isoB(dataB(s)); const wczoraj = (() => { const d = dataB(s); d.setDate(d.getDate() - 1); return isoB(d); })();
   const aktywne = new Set(osoby.flatMap(({ o }) => Object.values(o.udzial).map((u) => u!.ligaKey)));
+  // 2.1.23 (rejestr spikerów FP): stary zapis — spikerzy obiektów, którzy już występowali (mecz u siebie w zapisanych ligach), dostają profil
+  // w rejestrze spikerów z dotychczasowym imieniem i głosem (raz; potem każdy nowy spiker rodzi się przy pierwszym meczu u siebie, niżej)
+  try { const sp = (s as StanGry & { spikerzy?: { profile: Record<string, unknown>; fpDopisane?: true } }).spikerzy;
+    if (!sp?.fpDopisane) { for (const key of Object.keys(st.ligi).sort()) { const L = st.ligi[key]; L.wyniki.forEach((w, k) => { if (w) for (const [a] of L.terminarz[k]) { const d = L.druzyny[a]; if (d) zarejestrujSpikeraFP(s, `${L.dysc}|${d.nazwa}`, { dopisz: true }); } }); }
+      ((s as StanGry & { spikerzy?: { profile: Record<string, unknown>; fpDopisane?: true } }).spikerzy ??= { profile: {} }).fpDopisane = true; }
+  } catch (e) { if (scisly()) throw e; }
   for (const key of [...aktywne].sort()) {
     const L = st.ligi[key]; if (!L) continue;
     const gracze = osoby.flatMap(({ z, o }) => { const u = o.udzial[L.dysc]; return u && u.ligaKey === key ? [{ z, o, u, idx: L.druzyny.findIndex((d) => d.nazwa === u.druzyna) }] : []; });
@@ -275,6 +282,8 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         return m;
       });
       L.wyniki[k] = wynikiK;
+      // 2.1.23 (rejestr spikerów FP): narodziny spikera obiektu przy pierwszym meczu drużyny u siebie (bez losowania — hasz jak 11 × 11)
+      try { for (const [a] of L.terminarz[k]) { const d = L.druzyny[a]; if (d) zarejestrujSpikeraFP(s, `${L.dysc}|${d.nazwa}`); } } catch (e) { if (scisly()) throw e; }
       // 2.1.19 (H27): obsada sędziowska meczów kolejki — licznik meczów sędziów (osobny los „sedziowieFP”, wyniki bez zmian)
       try { const S = sedziowieFP(s, L.sezon); for (const [a, b] of L.terminarz[k]) { const ob = obsadaFP(s, L, k, a, b); for (const x of [...S.futsal, ...S.plaza]) if (`${x.imie} ${x.nazwisko}` === ob.sedzia || `${x.imie} ${x.nazwisko}` === ob.drugi) { x.mecze++; if (L.kod === "fEkstra") x.meczeE++; } } } catch (e) { if (scisly()) throw e; }
     }

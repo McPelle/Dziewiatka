@@ -5614,6 +5614,34 @@ async function sekcja100HalaSesja3() {
       const okK = /from "\.\.\/\.\.\/engine\/spiker"/.test(kSp) && /import \{ czasKwestii, powiedzSpiker \} from "\.\.\/spiker"/.test(kSp) && /import \{ NapisySpikera \} from "\.\.\/spiker"/.test(k3) && /<NapisySpikera \/>/.test(k3)
         && /spikerScenyFP\(/.test(k3) && !/mow\([^)]*"spiker"/.test(k3) && /from "\.\/osoba"/.test(kE) && /from "\.\/przebieg"/.test(kE) && !/Math\.random|losFP\(/.test(kE + kSp);
       ok(okS && okK && JSON.stringify(s.spikerzy ?? null) === zapis0, `spiker hali i plaży — wspólny moduł spikera 11 × 11 (osoba, zwroty, głos, napisy): futsal bez doliczonego czasu, time-out i 6. faul akumulowany z danych meczu, plaża — tercje i bez remisu; gole tylko gospodarzy; bez zapisu do stanu gry (${wy.join("; ")})`); }
+    // 2.1.23 (rejestr spikerów FP): spiker hali i plaży we wspólnym rejestrze spikerów s.spikerzy.profile (jak 11 × 11) — narodziny przy pierwszej
+    // obsadzie obiektu (pierwszy mecz u siebie w silniku hali, każdy tryb), imię bez osoby świata (zajetaWSwiecie / zajmijWSwiecie, źródło osób
+    // indeksu), charakter i głos różne od innych spikerów; stary zapis bez profilu — ten sam spiker (imię, głos), profil tylko dopisany
+    { const SPK = await import("../../src/engine/spiker"), IX = await import("../../src/engine/osobyGenerowane/indeks");
+      const przygotuj = () => { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; delete s.spikerzy; s.okres = { start: "2026-08-20", dzien: 0 };
+        const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && FP.uprawnienie(s, x, "futsal", E.druzyny[2].nazwa).moze); s.mojKlub = z.klubId;
+        const o: any = FS.osobaFP(s, z.id); o.oferty = [{ id: "t1", dysc: "futsal", druzyna: E.druzyny[2].nazwa, miasto: E.druzyny[2].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 }]; FP.przyjmijOferteFP(s, z.id, "t1");
+        return { s, L: FS.stanFP(s).ligi[o.udzial.futsal.ligaKey] as any }; };
+      const sp = (s: any, L: any, a: number) => SPK.spikerMeczuFP(s, { L, kol: 0, m: { a, b: a } as any, nazwy: [L.druzyny[a].nazwa, ""] });
+      const os = (x: any) => JSON.stringify([x.imie, x.nazwisko, x.glos, x.cechy, x.styl, x.zwroty]);
+      const fpP = (s: any) => Object.entries(s.spikerzy?.profile ?? {}).filter(([k]) => k.startsWith("fp:")) as [string, any][];
+      const wSwiecie = (s: any, im: string, na: string) => Object.values(s.zawodnicy).some((x: any) => x.imie === im && x.nazwisko === na) || Object.values(s.ludzieSwiata?.osoby ?? {}).some((x: any) => x.imie === im && x.nazwisko === na);
+      // nowa gra: imię spikera gospodarzy 1. meczu nosi już zawodnik świata → nowy spiker omija imiennika (pętla zastępców)
+      const A = przygotuj(); const gosp = A.L.terminarz[0].map(([a]: number[]) => a) as number[], h = gosp[0], leg = sp(A.s, A.L, h);
+      const w: any = Object.values(A.s.zawodnicy).find((x: any) => !x.realny && x.klubId !== A.s.mojKlub); w.imie = leg.imie; w.nazwisko = leg.nazwisko; IX.odswiezIndeks(A.s);
+      const czyste0 = JSON.stringify(A.s.spikerzy ?? null); sp(A.s, A.L, gosp[1]); const czysty = JSON.stringify(A.s.spikerzy ?? null) === czyste0; // odczyt (scena 3D) nie zapisuje stanu
+      A.s.okres = { start: A.L.terminy[0], dzien: 0 }; FP.futsalPlazaDnia(A.s);
+      const PA = fpP(A.s), spH = sp(A.s, A.L, h), nazwyA = PA.map(([, x]) => `${x.imie} ${x.nazwisko}`);
+      const okA = czysty && gosp.every((a) => !!A.s.spikerzy.profile[`fp:futsal|${A.L.druzyny[a].nazwa}`]) && gosp.every((a) => { const x = sp(A.s, A.L, a), p = A.s.spikerzy.profile[`fp:futsal|${A.L.druzyny[a].nazwa}`]; return x.imie === p.imie && x.nazwisko === p.nazwisko && JSON.stringify(x.cechy) === JSON.stringify(p.cechy); })
+        && `${spH.imie} ${spH.nazwisko}` !== `${leg.imie} ${leg.nazwisko}` && PA.every(([, x]) => !wSwiecie(A.s, x.imie, x.nazwisko)) && new Set(nazwyA).size === nazwyA.length
+        && PA.every(([k, x], i) => PA.every(([k2, y], j) => i === j || SPK.odlegloscCech(x.cechy, y.cechy) >= SPK.ODLEGLOSC_CHARAKTERU) && !!k)
+        && IX.zajetaWSwiecie(A.s, spH.imie, spH.nazwisko) && (IX.odswiezIndeks(A.s), PA.every(([, x]) => IX.zajetaWSwiecie(A.s, x.imie, x.nazwisko))) && A.s.spikerzy.fpDopisane === true;
+      // stary zapis: mecze u siebie rozegrane bez rejestru → spiker zostaje ten sam (imię, nazwisko, głos, charakter), profil dopisany przy następnym dniu
+      const B = przygotuj(); B.s.okres = { start: B.L.terminy[0], dzien: 0 }; FP.futsalPlazaDnia(B.s); delete B.s.spikerzy;
+      const stare = [...new Set(B.L.wyniki.flatMap((wk: any, k: number) => (wk ? B.L.terminarz[k].map(([a]: number[]) => a) : [])))] as number[], przed = stare.map((a) => os(sp(B.s, B.L, a)));
+      B.s.okres = { start: B.L.terminy[1], dzien: 0 }; FP.futsalPlazaDnia(B.s); const po = stare.map((a) => os(sp(B.s, B.L, a)));
+      const okB = stare.length > 0 && przed.join() === po.join() && stare.every((a) => B.s.spikerzy.profile[`fp:futsal|${B.L.druzyny[a].nazwa}`]?.n === 0);
+      ok(okA && okB, `rejestr spikerów hali i plaży (s.spikerzy.profile, jak 11 × 11): ${PA.length} spikerów po 1. obsadzie obiektów, imiennik zawodnika ominięty (${leg.imie} ${leg.nazwisko} → ${spH.imie} ${spH.nazwisko}), imiona w indeksie świata, charaktery różne; stary zapis — ${stare.length} spikerów bez zmian (imię, głos), profil dopisany`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
