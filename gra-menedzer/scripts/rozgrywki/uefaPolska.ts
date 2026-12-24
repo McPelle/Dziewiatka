@@ -3,7 +3,7 @@
 // (start → gdzie doszły), punkty sezonu Polski (współczynnik sezonowy = suma punktów / liczba klubów), pozycja Polski w rankingu
 // federacji po sezonie, δ kalibracji siły (gra.kalibracjaPL, MODEL — zrodla KALIBRACJA_PL).
 // Pasmo realne (API UEFA comp.uefa.com/v2/coefficients, 2021/22–2025/26): 4,625 / 7,75 / 6,875 / 11,75 / 15,75; 1–4 drużyny w fazie ligowej.
-// Kod wyjścia 1, gdy: średnia punktów sezonu poza 6–14, którykolwiek sezon poza 3–19 albo średnio poza 1–4 drużyn w fazie ligowej.
+// Kod wyjścia 1, gdy: średnia punktów sezonu poza 6–14, którykolwiek sezon poza 2–19 (UEFA: Polska 2018/19 — 2,25, 2017/18 — 2,875; 2025/26 — 15,75) albo średnio poza 1–4 drużyn w fazie ligowej.
 //   npx tsx scripts/rozgrywki/uefaPolska.ts [--sezony 10] [--ziarno 2026] [--sciezka krakow-i] [--bez-kalibracji] [--kotwica 70.5]
 // --bez-kalibracji: zdejmuje δ z każdego nowego sezonu UEFA (jak stary zapis) — pomiar porównawczy;
 // Parytet gracz = AI (po N sezonach, w świeżym sezonie UEFA): najsilniejszy polski uczestnik przeciw 6 rywalom zagranicznym
@@ -50,7 +50,7 @@ async function main() {
     const lp = p.druzyny.filter((d) => wLP(keyPL(d.nazwa))).length;
     const kluby = p.druzyny.map((d) => `${d.nazwa} (${d.r} ${d.e} → ${d.doszedl}${wLP(keyPL(d.nazwa)) ? ", LP" : ""})`).join("; ");
     const delta = `δ ${sz.kalibracjaPL ?? 0}, siła PL ${silyPL.map((x) => Math.round(x)).join("/")}`;
-    wiersze.push({ rok, kluby, pkt: p.wsp, lp, poz, delta, ok: p.wsp >= 3 && p.wsp <= 19 });
+    wiersze.push({ rok, kluby, pkt: p.wsp, lp, poz, delta, ok: p.wsp >= 2 && p.wsp <= 19 });
     console.error(`  … ${rok}/${String(rok + 1).slice(2)} gotowy (${Math.round((Date.now() - t0) / 1000)} s)`);
   }
   console.log(`\nWspółczynnik UEFA Polski — ${N} sezonów, ziarno ${ziarno}, ścieżka ${sc.id}${bez ? ", BEZ kalibracji" : `, kotwica ${kotwica}`}`);
@@ -61,7 +61,7 @@ async function main() {
   const bledy: string[] = [];
   if (wiersze.length < N) bledy.push(`tylko ${wiersze.length}/${N} sezonów z wynikiem`);
   if (sr < 6 || sr > 14) bledy.push(`średnia pkt ${sr.toFixed(2)} poza 6–14`);
-  for (const w of wiersze) if (!w.ok) bledy.push(`${w.rok}/${String(w.rok + 1).slice(2)}: ${w.pkt} pkt poza 3–19`);
+  for (const w of wiersze) if (!w.ok) bledy.push(`${w.rok}/${String(w.rok + 1).slice(2)}: ${w.pkt} pkt poza 2–19`);
   if (srLP < 1 || srLP > 4) bledy.push(`średnio ${srLP.toFixed(1)} drużyn w fazie ligowej poza 1–4`);
   console.log(`\nŚrednio: ${sr.toFixed(2)} pkt/sezon (realnie 9,35), ${srLP.toFixed(1)} drużyn w fazie ligowej; pozycje PL: ${wiersze.map((w) => w.poz).join(", ")}`);
   if (!process.argv.includes("--bez-parytetu")) {
