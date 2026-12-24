@@ -22,7 +22,7 @@ pochodzą z istniejącego silnika (bez nowych liczb). Tester: `scripts/audyt-szk
 | dostęp do misji | poziom 0 (brak etatu i sieci) → odmowa; od poziomu 1 **wszystkie** 6 regionów (województwo, Polska, 2× Europa, Ameryka Płd., Afryka) | `skauting.ts: wyslijMisje` |
 | równoległe misje | etat: 0 / 1 (lvl ≤ 2) / 2 (lvl ≤ 4) / 3 (lvl 5) + 1 na każdego skauta sieci | `limitMisjiGlownego`, `limitMisji` |
 | czas misji | `round(max(3, śr(widełki regionu) × (1,18 − 0,06 × lvl)))` dni; widełki: woj. 5–9, Polska 12–20, Europa 16–26, dalej 24–38; ×0,85 specjalizacja „region”/„zagranica”; cel „kluby” +4/+7 | `planMisji` |
-| obejrzane mecze | `mecze = max(1, round(dni / 3·4·5))`, obserwacje w raporcie `obs = min(4, max(1, round(mecze / 2)))` | `planMisji`, `zakonczMisjeFiltr` |
+| obejrzane mecze | `mecze = max(1, round(dni bazowe / 3·4·5))` (2.1.22: z bazowego czasu misji, nie ze skróconych dni), obserwacje w raporcie `obs = min(4, max(1, round(mecze / 2)))` | `planMisji`, `zakonczMisjeFiltr` |
 | liczba talentów | `2 + round(0,9 × lvl + bonus specjalizacji) + [województwo] 1` (+ kontakty skauta sieci) | `zakonczMisjeFiltr` |
 | potencjał talentu | `min(94, max(pot. wylosowany, round(OVR + U(14, 26) + 2 × lvl)))`; Polacy dodatkowo `profilujTalent` (iskra ±3, profil ±2, perełka) | `talent`, `generujPasujacego`, `generatorTalentow/profil.ts` |
 | jakość bazowa (OVR) | `nowyZawodnik(szczebel 4–6)` — niezależnie od szczebla klubu; wiek: woj. 15–18, inne 35% 10–14 / 65% 15–18, młodszy −2,2 OVR za rok do 17 | `talent` |
@@ -90,7 +90,7 @@ też raporty ze sparingów (zawodnicy klubów AI: 25 / 23 / 17, najwięcej w war
 2. **Zasięg nie zależy od poziomu** — `wyslijMisje` (l. 233–253) dopuszcza każdy region od poziomu 1, choć kwalifikacje
    skauta (`sztab.ts:320`) mówią „obserwator lokalny … skaut międzynarodowy” (poziom 4). Propozycja (MODEL GRY):
    `if (!wykonawca && !["Moje województwo", "Polska"].includes(region) && lvl < 3) return "Wyjazdy zagraniczne — skaut z poziomem ≥ 3 (albo skaut sieci znający region).";`.
-3. **Lepszy skaut ogląda mniej meczów** — `planMisji` (l. 64): `mecze` liczone z dni już skróconych poziomem, więc `obs`
+3. ✅ (zastosowane w 2.1.22) **Lepszy skaut ogląda mniej meczów** — `planMisji` (l. 64): `mecze` liczone z dni już skróconych poziomem, więc `obs`
    spada (Polska: 5 meczów/obs 3 na poziomie 1, 4/obs 2 na poziomie 5) i dokładność rośnie wolniej. Propozycja:
    `const mecze = Math.max(1, Math.round(((a + b) / 2 + (f?.cel === "kluby" ? (region === "Moje województwo" ? 4 : 7) : 0)) / (region === "Moje województwo" ? 3 : region === "Polska" ? 4 : 5)));`.
 4. **Wiek przycinany po „odmłodzeniu” atrybutów** — `generujPasujacego` l. 294: talent 10–14 l. (35%) dostaje −2,2 OVR za rok
@@ -116,4 +116,10 @@ też raporty ze sparingów (zawodnicy klubów AI: 25 / 23 / 17, najwięcej w war
    Szansa na misję `min(1, lvl/5 × dni bazowe / 300)`; w ciągłej pracy w Polsce wychodzi na sezon 0,18 / 0,38 / 0,60 /
    0,85 / 1,14 (lvl 1–5), bo lepszy skaut częściej wraca. Limit 1 na kraj talentu (Polak = „Polska”) na sezon. Losowanie
    `szansa`/`losInt` z `losuj.ts` (jak cały moduł). Kluby AI nie prowadzą misji (bez zmian). Kontrola **O1** w testerze.
+2. **Lepszy skaut ogląda tyle samo albo więcej meczów** (propozycja 3). `planMisji`: `mecze` liczone z bazowego czasu
+   misji (`dniBazoweMisji` = środek widełek regionu + mecze ligowe dla celu „kluby”), bez skrócenia za poziom
+   i specjalizację — lepszy skaut wraca szybciej, a ogląda tyle samo meczów. Teraz: województwo 2, Polska 4, Europa 4,
+   Ameryka/Afryka 6 (cel „kluby”: 3 / 6) na każdym poziomie; dawniej Polska 5 (lvl 1) → 4 (lvl 5), Afryka 7 → 5.
+   Skaut 1–2 (misja dłuższa od bazowej) traci 1 mecz względem dawnego wzoru — świadomie, żeby obserwacje nie malały
+   z poziomem. Misje wysłane przed poprawką zachowują zapisane `m.mecze`. Kontrola **Z4** w testerze.
 

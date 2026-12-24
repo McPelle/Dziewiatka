@@ -61,7 +61,9 @@ export function planMisji(s: StanGry, region: RegionSkaut, f?: FiltrSkauta): { d
   const sp = s.kluby[s.mojKlub]?.sztab?.skaut?.specjalizacja;
   if ((sp === "region" && region === "Moje województwo") || (sp === "zagranica" && !["Moje województwo", "Polska"].includes(region))) dni *= 0.85;
   dni = Math.max(3, Math.round(dni));
-  const mecze = Math.max(1, Math.round(dni / (region === "Moje województwo" ? 3 : region === "Polska" ? 4 : 5)));
+  // obejrzane mecze z BAZOWEGO czasu misji (2.1.22): lepszy/wyspecjalizowany skaut wraca szybciej, ale ogląda tyle samo
+  // meczów (sprawniej organizuje wyjazdy) — nigdy mniej niż słabszy (wcześniej liczone ze skróconych dni)
+  const mecze = Math.max(1, Math.round(dniBazoweMisji(region, f) / (region === "Moje województwo" ? 3 : region === "Polska" ? 4 : 5)));
   return { dni, mecze };
 }
 /** Czy misja się skończyła (dni wg kalendarza; stare misje — kolejki). */
