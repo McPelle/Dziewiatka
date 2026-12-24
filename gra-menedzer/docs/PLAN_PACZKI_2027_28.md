@@ -53,6 +53,8 @@ czekamy i ponawiamy później; bez innych serwerów lustrzanych i bez obchodzeni
 Stan 24.12.2026 ok. 00:45 UTC: `https://overpass-api.de/api/status` zrywa połączenie (TLS „connection reset by peer”, dwie
 próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka otwarta — ponowienie później (co ok. godzinę, bez innych serwerów).**
 
+Próby: 24.12 ok. 00:45 UTC (3×: reset / 502), 24.12 01:39 UTC (reset). Następna ok. 03:40 UTC.
+
 ## 5. Luki w danych klubów: rok założenia, pojemność, adres (24.12.2026)
 
 Pomiar: `npx tsx scripts/dane-klubow/luki.ts [--lista N]` — świat nowej gry (ścieżka domyślna, 150 polskich klubów, poziomy 1–9).
