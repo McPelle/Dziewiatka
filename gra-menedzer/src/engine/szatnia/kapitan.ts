@@ -30,7 +30,7 @@ export function wyboryKapitana(s: StanGry, klubId: string, ktoZarzadzil: "trener
   const hier = lista.slice(0, 3).map((x) => x.id);
   (s.kapitanowie ??= {})[klubId] = hier;
   if (klubId === s.mojKlub) s.kapitan = hier[0] ?? null;
-  const wynik: WyboryKapitana = { sezon: s.sezon, licznik: dzienGry(s), glosy: lista, hierarchia: utrwalKapitanow(s, klubId), ktoZarzadzil };
+  const wynik: WyboryKapitana = { sezon: s.sezon, licznik: dzienGry(s), glosy: lista, hierarchia: [...utrwalKapitanow(s, klubId)], ktoZarzadzil }; // kopia: zapis nie dzieli tablicy z s.kapitanowie (po wczytaniu byłyby to dwie różne — sesja 2)
   if (klubId === s.mojKlub) { try { wynik.przemowa = scenkaWyborow(s, klubId, lista).map((l) => l.tekst); } catch { /* bez scenki */ } }
   stanSzatni(s).wybory[klubId] = wynik;
   if (ktoZarzadzil === "gracz") stanSzatni(s).kapitanRecznie[klubId] = s.sezon;

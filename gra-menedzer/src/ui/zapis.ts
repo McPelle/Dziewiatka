@@ -1,4 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
+import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
@@ -43,6 +44,7 @@ import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sez
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
 import { uporzadkujKariery } from "../engine/generatorKarier/sciezka";
 import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
+import { naprawB1 } from "../engine/generatorKarier/naprawaB1";
 import { odrealnijImiennikow, odrealnijNizsze } from "../engine/osobyGenerowane";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
@@ -275,6 +277,8 @@ function podepnijWejscie() {
  * jak dotąd (ostatni stan zawsze trafia do zapisu; w tle przeglądarka dławi zegary, a iOS może zaraz zamrozić kartę).
  */
 async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string; w?: string | WartoscGzip; suma?: string }> {
+  // kalibracja UEFA (2.1.22): mecz z nakładką — zapis jednym kawałkiem, z oryginalnymi umiejętnościami gości (bezNakladki)
+  if (nakladkaAktywna(st)) { if (pm) pm.sciezka = "całość"; return { t: bezNakladki(st, () => JSON.stringify(doZapisu(st))) }; }
   for (let proba = 1; proba <= 2 && !ukryta(); proba++) {
     podepnijWejscie();
     const start = zmianyStanu.n, sg = WEB && !_bezStrumienia ? strumienGzip() : null;
@@ -376,7 +380,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
-  const json = JSON.stringify(doZapisu(s));
+  const json = bezNakladki(s, () => JSON.stringify(doZapisu(s))); // kalibracja UEFA: w zapisie oryginalne umiejętności gości
   const meta: MetaZapisu = {
     id,
     nazwa: kz ? metaNazwaKZ(s) : klub?.nazwa ?? "Kariera",
@@ -397,6 +401,11 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   return meta;
 }
 
+/** B5 (2.1.22, sesja 2): nowa kariera przechodzi przez te same kroki co wczytanie zapisu (znaczniki jednorazowych migracji,
+ *  stany modułów, agenci, przynależność…) — inaczej pierwsze wczytanie zmieniało świat (gra bez przerwy ≠ zapis). Wołane raz,
+ *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
+export function przygotujNowaGre(s: StanGry): StanGry { return przygotuj(s); }
+
 function przygotuj(s: StanGry): StanGry {
   wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
@@ -415,6 +424,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("wycofane drużyny", () => { for (const k of Object.values(s.kluby ?? {})) if ((k.karaPunktowa ?? 0) >= 999) { k.karaPunktowa! -= 999; if (!k.karaPunktowa) delete k.karaPunktowa; k.wycofanaZRozgrywek = s.sezon; } }); // 2.1.11: dawne +999 pkt za wycofanie → znacznik
   krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
+  krok("naprawa B1", () => { const r = naprawB1(s); if (r.naprawionych) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🛠️ Poprawiono historię ${r.naprawionych} prawdziwych zawodników: mecze i gole w karierze klubowej i w reprezentacji nie są już liczone podwójnie.` }); }); // B1 (2.1.20): zapisy z podwojonym dorobkiem po pierwszym wczytaniu (tylko 1. sezon, tylko pewne) — PRZED „kariery realne”, raz na zapis
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
   krok("osoby generowane", () => { odrealnijNizsze(s, "migracja"); }); // III liga i niżej: osoby z dawnych danych niższych lig (rostery, trenerzy) → generowane; osób z E–II ligi nie rusza (zastępuje dawny krok „trenerzy”); PRZED „dna”
   // imiennicy prawdziwych osób dogenerowani w trakcie gry (juniorzy, wolni, regeneracja kadr AI, sztab, trenerzy — przed barierą
@@ -436,6 +446,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
   krok("kluby UEFA", () => { stanKlubowUefa(s); }); // engine/klubyUefa: prawdziwi zawodnicy LM/LE/LK na rynku (odeszli, propozycje) — stare zapisy: pusty stan
+  krok("kalibracja-uefa", () => nakladkaPoWczytaniu(s)); // pozostałość nakładki zdjęta; zapis z meczu UEFA na żywo — nakładka wraca
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
   krok("kibice — relacje", () => { zapewnijKibiceRelacji(s); });

@@ -45,12 +45,14 @@ export function meczRyzyka(s: StanGry, domId: string, goscId: string): boolean {
 const PAMIEC = new Map<string, DelegatMeczu>();
 przyNowejGrze(() => PAMIEC.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (delegat liczony z sezonem pierwszego użycia)
 function osobaDelegata(id: string, woj: string, organ: "PZPN" | "ZPN", kto: string, sezon: number): DelegatMeczu {
-  const c = PAMIEC.get(id); if (c) return c;
+  const kl = `${id}|${sezon}`; // sesja 2: klucz z sezonem — osoba zależy od sezonu (rok urodzenia); sam id dawał osobę z sezonu pierwszego użycia w tym uruchomieniu (po wczytaniu inną)
+  const c = PAMIEC.get(kl); if (c) return c;
   const los = new Los("delegat-osoba", id);
   const rokUr = 2026 - los.int(42, 68) + Math.max(0, sezon - 2026); // pula odmładza się z sezonami (stali delegaci, wiek 42–68 lat)
   const o = nowaOsoba(los, id, { rokUr, woj, plec: los.szansa(0.06) ? "K" : "M" });
   const d: DelegatMeczu = { id, imie: o.imie, nazwisko: o.nazwisko, dna: o.dna, rokUr, woj, profil: los.z(PROFILE), organ, kto };
-  PAMIEC.set(id, d); return d;
+  if (PAMIEC.size > 2000) PAMIEC.clear();
+  PAMIEC.set(kl, d); return d;
 }
 
 /** Delegat na mecz (deterministycznie): szczebel centralny — zawsze (PZPN, spoza województw obu klubów, gdy się da);

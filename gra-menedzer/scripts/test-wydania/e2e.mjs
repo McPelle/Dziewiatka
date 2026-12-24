@@ -75,6 +75,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   const kat = path.join(WYJ, profil); fs.mkdirSync(kat, { recursive: true });
   const kontekst = await przegl.newContext({ ...PROFILE_DEF[profil], locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
   const strona = await kontekst.newPage();
+  if (process.env.DZ_E2E_CPU) { const cdp = await kontekst.newCDPSession(strona); await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.DZ_E2E_CPU) }); } // pomiar na wolnym telefonie (np. 4 = SE2), domyślnie bez spowolnienia
   let krokNazwa = "start", padla = false;
   const zrodlo = new URL(url).origin;
   strona.on("pageerror", (e) => wynik.bledy.push({ krok: krokNazwa, tekst: `wyjątek: ${e.message}\n${(e.stack ?? "").split("\n").slice(1, 5).join("\n")}` }));
@@ -182,9 +183,9 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (await gr.isVisible().catch(() => false)) await klik(gr);
     }
     const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: T(60000) });
-    const n = await w.count(); await klik(w.nth(Math.min(3, n - 1)));
-    await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki();
-    return `${n} klubów do wyboru`;
+    const n = await w.count(); const tKlub = Date.now(); await klik(w.nth(Math.min(3, n - 1)));
+    await czekajNaTekst(/^Więcej$/, 90000); const msKariera = Date.now() - tKlub; await zamknijNakladki();
+    return `${n} klubów do wyboru · klub → kariera ${msKariera} ms`;
   });
   if (!okStart) { await kontekst.close(); return wynik; }
 
@@ -249,7 +250,14 @@ async function testProfilu(przegl, url, profil, pelny) {
         else kontOd = 0;
       }
       if (!sposob) throw new Error("po przeładowaniu ani wznowienia kariery, ani „Kontynuuj karierę” w menu (90 s)");
-      if (sposob === "menu") await kliknij("Kontynuuj karierę", 60000);
+      // „menu”: klikamy „Kontynuuj karierę”, ALE na wolnym urządzeniu gra może w tym czasie sama wznowić karierę (menu znika) —
+      // wtedy zamiast czekać na znikający przycisk przyjmujemy wznowienie (i tak dalej sprawdzamy tę samą datę)
+      if (sposob === "menu") for (const t0 = Date.now(); ; await strona.waitForTimeout(250)) {
+        if (await wiecejL.isVisible() && !(await kontL.isVisible())) break;
+        let k = false; for (const l of await strona.getByText("Kontynuuj karierę").all().catch(() => [])) if (await l.isVisible().catch(() => false)) { await klik(l).catch(() => {}); k = true; break; }
+        if (Date.now() - t0 > T(90000)) throw new Error("„Kontynuuj karierę” w menu nie wczytuje kariery (90 s)");
+        if (k) await strona.waitForTimeout(1000);
+      }
       await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");
       let po = await sygnatura();
       for (const t0 = Date.now(); !po && Date.now() - t0 < 60000; ) { await strona.waitForTimeout(500); await zamknijNakladki().catch(() => {}); po = await sygnatura(); }

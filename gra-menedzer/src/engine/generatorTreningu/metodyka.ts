@@ -115,7 +115,7 @@ export function jednostkaSzablonu(sz: KodSzablonu, md: number | null, mdPo: numb
 
 /** Auto-plan asystenta: szablon dopasowany do tygodnia (dwa mecze, przerwa, amatorzy, młoda kadra, ważny mecz). */
 export function autoSzablon(s: StanGry, tydzien: Dzien[], szczebel: Szczebel): KodSzablonu {
-  const mecze = tydzien.filter((d) => d.typ === "mecz" || d.typ === "europa" || d.typ === "puchar").length;
+  const mecze = tydzien.filter((d) => d.typ === "mecz" || d.typ === "zalegly" || d.typ === "europa" || d.typ === "puchar").length; // 2.1.22: zaległy mecz — tydzień z dwoma meczami
   if (mecze >= 2 && szczebel !== "amator") return "dwa_mecze";
   if (!tydzien.some((d) => d.typ === "mecz")) return "przerwa";
   if (szczebel === "amator") return "amatorski";

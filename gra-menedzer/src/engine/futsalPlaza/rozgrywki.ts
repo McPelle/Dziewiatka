@@ -40,6 +40,16 @@ export function terminy(kod: string, rok: number, n: number): string[] {
       if (!swieta) out.push(iso(d));
       d.setDate(d.getDate() + (kod === "fZPN" ? 14 : 7));
     }
+  } else if (kod === "pEkstra") {
+    // 2.1.22 (e): Ekstraklasa plażowa — dwa turnieje eliminacyjne (kpzpn.pl, 18.08.2026: „Droga do podium rozpoczęła się od dwóch turniejów
+    // Ekstraklasy w sezonie 2026”; regulamin II/29 z 19.02.2026 art. 2 ust. 3 pkt 2 — „po turniejach eliminacyjnych”), każdy z każdym jednorundowo
+    // (art. 2 ust. 1) = 9 kolejek; drużyna może grać więcej niż jeden mecz w ciągu dnia (art. 10 ust. 7: „gra więcej niż jeden mecze w ciągu dnia”).
+    // MODEL: daty (piątek–niedziela, pierwszy od 12.06, drugi od 17.07 — po Pucharze Polski z puchar.rundyPlazy, czwartek od 9.07 + 4 dni)
+    // i podział kolejek 2+2+1 / 1+2+1 — terminy i harmonogramy ustala Komisja ds. Futsalu i Piłki Plażowej PZPN (art. 3 ust. 3–4).
+    const PODZIAL = [[2, 2, 1], [1, 2, 1]];
+    for (const [t, dni] of PODZIAL.entries()) { const d = sobotaOd(rok, t === 0 ? 6 : 7, t === 0 ? 13 : 18); d.setDate(d.getDate() - 1);
+      for (const ile of dni) { for (let i = 0; i < ile && out.length < n; i++) out.push(iso(d)); d.setDate(d.getDate() + 1); } }
+    while (out.length < n) out.push(out[out.length - 1] ?? iso(sobotaOd(rok, 6, 13)));
   } else if (r.format === "zjazdy") {
     // zjazdy piątek–niedziela co 4 tygodnie od początku czerwca (po 3 kolejki), finał mistrzostw Polski pod koniec sierpnia
     const d = sobotaOd(rok, 6, 5); d.setDate(d.getDate() - 1);

@@ -43,8 +43,9 @@ import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia, polowaLigi } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
+import { dzienRozegranegoZaleglego, przesunZaleglyGracza, zapiszDzienZaleglegoGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
-import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke } from "./sezon";
+import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle } from "./sezon";
 import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
@@ -70,13 +71,13 @@ import { dzienTreningu } from "./generatorTreningu/tydzien"; // trening klubowy:
 import { intensywnosc } from "./trening";
 import { odnowaPrzedMeczem, zapiszZmeczenieTreningu } from "./rownowaga"; // równowaga gracz ↔ AI: zmęczenie zwykłego mikrocyklu odrabiane przed meczem
 
-export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
+export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "zalegly" | "wolne";
 import { przytnijSkrzynke } from "./skrzynka";
 import { dodatkiDnia } from "./dodatkiDnia";
 import { smaczkiDnia } from "./smaczki/dzien"; // łatka 2.0.6: smaczki codzienności (wspólne dla obu trybów)
 import { smaczkiBDnia } from "./smaczkiB/dzien"; // 2.0.6 B: smaczki 16–30 (obozy, kursy, podatki, kadra ZPN, rytuały, szatnia…) — wspólne dla obu trybów
 import { futsalPlazaDnia } from "./futsalPlaza/dzien"; // 2.0.6 B: futsal i piłka plażowa czynnego piłkarza
-export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
+export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc; /** 2.1.22: zaległy mecz ligowy (typ "zalegly") */ zalegly?: ZaleglyMecz }
 const DNI = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 export const fmtData = (d: Date) => `${d.getDate()} ${MIES[d.getMonth()]} ${d.getFullYear()}`;
@@ -112,12 +113,22 @@ export function planTygodnia(s: StanGry): Dzien[] {
   let treningow = 0;
   // mecze UEFA klubu gracza (generatorPucharowEuropejskich) — dzień pucharu kraju ustępuje im (środa → czwartek/wtorek)
   const euro = Array.from({ length: 7 }, (_, i) => { const d = new Date(pon); d.setDate(pon.getDate() + i); return i === mecz ? null : meczUefaDnia(s, d); });
-  const dzienPP = puchar ? ([2, 3, 1].find((i) => !euro[i] && i < mecz) ?? -1) : -1;
+  // [rozgrywki] 2.1.22 (d2, etap 1B): zaległy mecz ligowy klubu gracza — środa (czwartek, wtorek) przed meczem kolejki
+  const zal = przerwa ? undefined : zaleglyGraczaWTygodniu(s, pon);
+  const zalRozeg = przerwa ? -1 : dzienRozegranegoZaleglego(s, pon); // rozegrany już w tym tygodniu — dzień zostaje zajęty
+  // dzień pucharu kraju ma pierwszeństwo (runda PZPN/ZPN w swój dzień); zaległy mecz — co najmniej dzień przerwy od innych meczów
+  // (puchar, UEFA, kolejka), inaczej przesunięcie o tydzień (dalejDzien → przesunZaleglyGracza)
+  const dzienPP = puchar ? ([2, 3, 1].find((i) => !euro[i] && i < mecz && i !== zalRozeg) ?? -1) : -1;
+  const wolnyOdMeczow = (i: number) => euro.every((e, j) => !e || Math.abs(i - j) >= 2) && (dzienPP < 0 || Math.abs(i - dzienPP) >= 2);
+  const dzienZal = zal ? ([2, 3, 1].find((i) => !euro[i] && i < mecz - 1 && i !== zalRozeg && wolnyOdMeczow(i)) ?? -1) : zalRozeg;
   for (let i = 0; i < 7; i++) {
     const data = new Date(pon); data.setDate(pon.getDate() + i);
     let typ: TypDnia, tytul: string, ikona: string;
     const eu = euro[i];
-    if (eu) { typ = "europa"; tytul = `${eu.nazwa} · ${eu.etap} — ${eu.uSiebie ? "u siebie" : "wyjazd"}: ${eu.rywal} · ${eu.m.godz}`; ikona = "⭐"; }
+    let zalDnia: ZaleglyMecz | undefined;
+    if (!zal && i === dzienZal) { typ = "zalegly"; tytul = "Zaległy mecz ligowy — rozegrany"; ikona = "⚽"; }
+    else if (zal && i === dzienZal) { typ = "zalegly"; zalDnia = zal; const rywal = s.kluby[zal.dom === s.mojKlub ? zal.gosc : zal.dom]?.nazwa ?? ""; tytul = `Zaległy mecz ligowy (${zal.kolejka + 1}. kolejka) — ${zal.dom === s.mojKlub ? "u siebie" : "wyjazd"}: ${rywal}`; ikona = "⚽"; }
+    else if (eu) { typ = "europa"; tytul = `${eu.nazwa} · ${eu.etap} — ${eu.uSiebie ? "u siebie" : "wyjazd"}: ${eu.rywal} · ${eu.m.godz}`; ikona = "⭐"; }
     else if (i === mecz) { typ = "mecz"; const para = lg?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub); tytul = `Mecz ligowy${para ? ` · godz. ${godzinaMeczu(s, para[0], s.kolejka, data).godz}` : ""}`; ikona = "⚽"; }
     else if (i > mecz) { typ = "wolne"; tytul = "Odpoczynek po meczu · mecz juniorów"; ikona = "🛌"; }
     else if (i === 0) { typ = "regeneracja"; tytul = "Regeneracja i raport medyczny"; ikona = "🩺"; }
@@ -127,9 +138,9 @@ export function planTygodnia(s: StanGry): Dzien[] {
     else if (treningow < (przerwa ? 4 : 3)) { typ = "trening"; treningow++; tytul = przerwa ? `Trening — ${s.przerwaPoZmianieKlubu ? "pierwsze dni w nowym klubie" : "przerwa reprezentacyjna"}: ${["przygotowanie fizyczne", "taktyka", "gierki i stałe fragmenty", "gra wewnętrzna"][treningow - 1]}` : treningow === 1 ? "Trening — przygotowanie fizyczne" : treningow === 2 ? "Trening — taktyka i fokus tygodnia" : "Trening — gra w małych grach i stałe fragmenty"; ikona = "🏋"; }
     else { typ = "wolne"; tytul = "Dzień wolny"; ikona = "☕"; }
     // zaplanowane przez trenera zajęcia zastępują domyślne (poza meczem i pucharem)
-    const akt = typ !== "mecz" && typ !== "puchar" && typ !== "europa" ? s.planDni?.[kluczDnia(data)] : undefined;
+    const akt = typ !== "mecz" && typ !== "zalegly" && typ !== "puchar" && typ !== "europa" ? s.planDni?.[kluczDnia(data)] : undefined;
     if (akt) { tytul = opisAkt(akt).replace(/^\S+\s/, ""); ikona = KATALOG[akt.rodzaj].ikona; if (akt.rodzaj === "trening") typ = "trening"; }
-    plan.push({ idx: i, nazwa: DNI[i], data, typ, tytul, ikona, akt });
+    plan.push({ idx: i, nazwa: DNI[i], data, typ, tytul, ikona, akt, ...(zalDnia ? { zalegly: zalDnia } : {}) });
   }
   return plan;
 }
@@ -235,6 +246,11 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  try { rozegrajZalegle(s, s.okres ? dataOkresu(s) : dzisiaj(s).data); } catch (e) { console.warn("zaległe mecze", e); } // [rozgrywki] 2.1.22: zaległe mecze AI w terminie zastępczym
+  try { if (!s.okres && (s.dzien ?? 0) === 0) { // początek tygodnia: zaległy mecz gracza bez wolnego dnia — tydzień później (nie po cichu w tle)
+    const pt = planTygodnia(s), pon = pt[0].data, z = zaleglyGraczaWTygodniu(s, pon);
+    if (z && !pt.some((d) => d.typ === "zalegly")) { const t = przesunZaleglyGracza(s, z, s.ligi.find((l) => l.nazwa === z.liga)); if (t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }
+  } } catch (e) { console.warn("zaległy mecz gracza", e); }
   kalendarzGry(s); // [rozgrywki] podział rund kalendarza wg zapisu (stary sezon 2026/27 starego zapisu — stary podział)
   if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
@@ -337,6 +353,24 @@ function dalejDzienRdzen(s: StanGry): boolean {
     { const wM = wynikMojejKolejki(s); zapiszRaport(s, d, ["Mecz rozegrany — szczegóły w relacji i wiadomościach.", ...(wM ? wpisyPrzepisowMeczu(wM) : [])]); }
     poMeczuLigowym(s, d);
     return true;
+  }
+  if (d.typ === "zalegly" && d.zalegly) { // [rozgrywki] 2.1.22 (d2, etap 1B): zaległy mecz ligowy klubu gracza (szybka symulacja albo obejrzany na żywo)
+    const zLive = !!s.meczLive;
+    const w = rozegrajZalegle(s, d.data, undefined, d.zalegly)[0];
+    zapiszDzienZaleglegoGracza(s, d.data);
+    s.meczLive = undefined;
+    if (w) {
+      const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
+      s.ostatnieOceny = [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)].map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+      const nazwa = `Zaległy mecz ${d.zalegly.kolejka + 1}. kolejki`;
+      s.relacjaPuchar = { w, nazwa, licznik: (s.licznikDni ?? 0), sezon: s.sezon };
+      generujKonferencje(s, moje, ich, false, w);
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `📋 ${nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""}.` });
+      zapiszRaport(s, d, [`📋 ${nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""}.`, "Relacja, oceny i konferencja — zakładka Mecze; wynik już w tabeli.", ...wpisyPrzepisowMeczu(w)]);
+      s.dzien = (s.dzien ?? 0) + 1;
+      return true;
+    }
+    zapiszRaport(s, d, ["Zaległy mecz nie odbył się."]); s.dzien = (s.dzien ?? 0) + 1; return false;
   }
   let wpisy: string[] = [];
   if (d.akt) { wpisy = wykonajAktywnosc(s, d.akt, () => treningDnia(s, d)); if (d.akt.rodzaj !== "trening") s.treningiDni = Math.min(3, (s.treningiDni ?? 0) + 1); } // dzień bez treningu nie „dolicza się" przy meczu
@@ -476,7 +510,7 @@ export function dniDo(s: StanGry, cel: Date): number {
 export function dniDoMeczu(s: StanGry): number | null {
   if (s.okres) return null;
   const plan = planTygodnia(s); const d = dzisiaj(s);
-  for (const p of plan) if (p.idx >= d.idx && (p.typ === "mecz" || p.typ === "europa" || (p.typ === "puchar" && meczPucharuGracza(s)))) return p.idx - d.idx;
+  for (const p of plan) if (p.idx >= d.idx && (p.typ === "mecz" || p.typ === "zalegly" || p.typ === "europa" || (p.typ === "puchar" && meczPucharuGracza(s)))) return p.idx - d.idx;
   return null;
 }
 
@@ -494,6 +528,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     if (!s.okres) {
       const d = dzisiaj(s);
       if (!o.mecze && d.typ === "mecz") { w.powod = "⚽ Dzień meczu — zagraj na żywo albo rozegraj sam."; break; }
+      if (!o.mecze && d.typ === "zalegly" && !s.meczLive) { w.powod = "⚽ Zaległy mecz ligowy — zagraj na żywo albo rozegraj sam."; break; }
       if (!o.mecze && d.typ === "europa" && !s.meczLiveUefa) { w.powod = "⭐ Mecz europejski Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
       if (!o.mecze && d.typ === "puchar" && meczPucharuGracza(s) && !s.meczLivePuchar) { w.powod = "🏆 Mecz pucharowy Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
     }

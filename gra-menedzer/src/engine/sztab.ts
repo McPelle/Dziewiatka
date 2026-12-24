@@ -442,7 +442,7 @@ export function dzienWakatowSztabu(s: StanGry): void {
     if (!e || e.zastany) {
       e = w.role[b.rola] = { od: dz };
       wiad(s, `⏳ Wymóg licencyjny: ${b.opis} — ${b.obecny ? "kwalifikacje poniżej wymogu" : "wakat"}. ${DNI_NA_ZASTEPSTWO_SZTABU} dni na uzupełnienie (pełniący obowiązki: ${pelniacyObowiazki(k, b.rola)}). ` +
-        (s.kadrySam ? "Zatrudnij następcę: Sztab → Rynek." : "Dyrektor sportowy szuka następcy.") + " (przepisy licencyjne UEFA, art. 58)");
+        (s.kadrySam ? "Zatrudnij następcę: Sztab → Rynek." : "Dyrektor sportowy szuka następcy.") + " (przepisy licencyjne UEFA)");
       continue;
     }
     const dni = dz - e.od;

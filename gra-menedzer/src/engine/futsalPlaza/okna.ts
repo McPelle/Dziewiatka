@@ -4,7 +4,8 @@
 // Uchwała Zarządu PZPN nr II/25 z 11.08.2025 (I i II liga futsalu) art. 10 ust. 1–3 (Extranet) i ust. 5–7: okno letnie od 1 lipca do piątku przed
 // ogólnym terminem rozpoczęcia rundy jesiennej, okno zimowe od ostatniego meczu rundy jesiennej drużyny do piątku przed rundą wiosenną; zawodnicy
 // łączący grę z piłką 11-osobową mogą być uprawnieni tylko w tych oknach. Uchwała Zarządu PZPN nr VII/104 z 30.07.2024, art. 4 — w sezonie
-// najwyżej jeden klub drugiej dyscypliny (zmiana drużyny futsalu w trakcie sezonu niemożliwa — wypożyczeń w drugiej dyscyplinie nie ma).
+// najwyżej jeden klub drugiej dyscypliny (zmiana drużyny futsalu w trakcie sezonu niemożliwa — wypożyczeń w drugiej dyscyplinie nie ma; wypożyczenia zawodników
+// z dyscypliną główną futsal — wypozyczeniaFP.ts, 2.1.22).
 // Piłka plażowa 2026 (II/29 z 19.02.2026): listy zawodników najpóźniej 7 dni przed rozgrywkami (art. 5 ust. 5), w trakcie sezonu do 3 zawodników
 // spoza klubu (art. 6 ust. 4) — w grze: dołączenie do drużyny plażowej najpóźniej 7 dni przed pierwszym zjazdem, później — od kolejnego zjazdu.
 // MODEL GRY: okno zimowe Futsal Ekstraklasy — jak w I/II lidze (terminy Zarządu FE nieopublikowane); III liga ZPN — jak II liga (regulaminy ZPN);

@@ -51,6 +51,8 @@ export const ZRODLA_UEFA: ZrodloUefa[] = [
     opis: "Przeliczenie premii UEFA na złote — kurs ok. 4,25 zł/€ (NBP, 2026; w grze stały)" },
   { klucz: "MODEL_SILY", url: "scripts/puchary-europejskie/buduj_kluby.py", pewnosc: "model",
     opis: "Siła klubów zagranicznych z punktów UEFA i współczynnika federacji; ligi zagraniczne, mecze klubów zagranicznych i kolejność w ligach od 2027/28 — symulacja gry" },
+  { klucz: "KALIBRACJA_PL", url: "https://comp.uefa.com/v2/coefficients?coefficientRange=OVERALL&coefficientType=MEN_ASSOCIATION&seasonYear=2026", pewnosc: "model",
+    opis: "Kalibracja siły polskich klubów (kadra gry) do skali klubów zagranicznych (gra.kalibracjaPL): średnia top 5 Ekstraklasy ↦ 70 — poziom top 5 federacji z 12.–15. miejsca rankingu w danych gry; cel: współczynnik sezonowy Polski w realnym paśmie 2021/22–2025/26 (4,625 / 7,75 / 6,875 / 11,75 / 15,75 wg API UEFA), 1–4 drużyny w fazie ligowej; weryfikacja: scripts/rozgrywki/uefaPolska.ts" },
 ];
 
 export const zrodlo = (klucz: string): ZrodloUefa => ZRODLA_UEFA.find((z) => z.klucz === klucz) ?? ZRODLA_UEFA[0];

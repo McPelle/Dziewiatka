@@ -1,6 +1,7 @@
 // Lista wiadomości skrzynki (jak w FM: ikona tematu, treść, najnowsza wyróżniona, ważne przypięte). Wspólna dla Pulpitu
 // menedżera i Dziennika kariery zawodnika (tam lista z engine/skrzynka: wiadomosciZawodnika — bez spraw osoby decydującej).
 import { useState } from "react";
+import { tekstZAliasami } from "../data/aliasyNazwKlubow";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry, Wiadomosc } from "../engine/types";
 import { przypieteWiadomosci } from "../engine/skrzynka";
@@ -21,12 +22,12 @@ export function ListaWiadomosci({ s, lista, przypiete = true }: { s: StanGry; li
         {(przypiete ? przypieteWiadomosci(s, wszystkieWiad ? 12 : 5) : []).map((w, i) => (
           <View key={`p${i}`} style={[st.wiersz, { alignItems: "flex-start", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
             <Text style={{ color: M.akcent, fontSize: 10, fontWeight: "900", letterSpacing: 1.2, marginTop: 3 }}>WAŻNE</Text>
-            <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{ujednolicNazwyLig(w.tekst, s.ligi).replace(/ {2,}/g, " ")}</Text>
+            <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{tekstZAliasami(ujednolicNazwyLig(w.tekst, s.ligi)).replace(/ {2,}/g, " ")}</Text>
           </View>
         ))}
         {lista.slice(0, wszystkieWiad ? 12 : 5).map((w, i) => {
           const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
-          const ik = m ? m[1] : "📰"; const tekst = ujednolicNazwyLig(m ? w.tekst.slice(m[0].length) : w.tekst, s.ligi).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
+          const ik = m ? m[1] : "📰"; const tekst = tekstZAliasami(ujednolicNazwyLig(m ? w.tekst.slice(m[0].length) : w.tekst, s.ligi)).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
           return (
             <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 9, paddingHorizontal: i === 0 ? 8 : 0, marginHorizontal: i === 0 ? -8 : 0, borderRadius: i === 0 ? 10 : 0, borderTopWidth: i > 1 ? 1 : 0, borderTopColor: K.linia, backgroundColor: i === 0 ? akcentA(0.07) : "transparent" }, kaskada(i, 35)]}>
               <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>

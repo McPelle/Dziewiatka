@@ -558,6 +558,7 @@ export interface Europa {
 
 export interface StanGry {
   frekwencjaL1?: number; // sesja 6 (2.1.20): 1 = frekwencja I ligi wg raportu GT 2025/26 (swiat.widzowiePoziomu); stare zapisy — od kolejnego sezonu
+  prezesiRealni?: number; // sesja 7 (2.1.22): prawdziwi prezesi klubów E/I/II (data/prezesiKlubow) — tylko nowe gry (znacznik przy tworzeniu świata); stary zapis bez znacznika = prezes generowany jak dotąd
   aktualizacjaSwiata?: import("./aktualizacjaSwiata/rocznik/typy").StanAktualizacji; // sesja 7 (P119/#78): ostatnia zastosowana paczka zmian prawdziwego świata + krótkie raporty (engine/aktualizacjaSwiata/rocznik)
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
@@ -626,7 +627,7 @@ export interface StanGry {
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
   czasSprzetu?: { sezon: number; data?: string }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
   formacjeAI?: { klucz: string; m: Record<string, string> }; // rownowaga/formacjaAI: formacje trenerów AI w bieżącej kolejce (para klub>rywal)
-  budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
+  budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number, number?, WlasnoscKlubu?]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz
@@ -646,6 +647,8 @@ export interface StanGry {
   goscieJun?: { klubId: string; kat: KatJun; ids: string[] };
   meczLiveJun?: { kat: KatJun; sezon: number; kolejka: number; dom: string; gosc: string; gd: number; gg: number; xi: string[]; strzelcy: string[]; asysty: string[]; oceny: Record<string, number>; /** łatka 1.13: mecz pucharu juniorów (nazwa) */ puchar?: string; /** zwycięzca serii rzutów karnych (puchar) */ karne?: "dom" | "gosc" };
   meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
+  przelozeniaWersja?: number; // 2.1.22: zaległe mecze w terminie zastępczym (zalegleMecze.ts) — 1 od nowej gry / nowego sezonu
+  zalegle?: import("./zalegleMecze").ZaleglyMecz[]; // 2.1.22: zaległe mecze ligowe (bez wyniku w kolejce do terminu zastępczego)
   wersjaKalendarza?: number; // 2 — tydzień kolejki od poniedziałku, stałe dni od 2027/28, przełożenia z powodu pucharów (kalendarz.ts: migrujKalendarz)
   uefa?: import("./generatorPucharowEuropejskich/typy").SezonUefa; // bieżący sezon LM/LE/LK (generatorPucharowEuropejskich)
   uefaHist?: import("./generatorPucharowEuropejskich/typy").HistoriaUefa; // współczynniki, zwycięzcy, polskie kluby w Europie
@@ -739,6 +742,7 @@ export interface StanGry {
   pozycjeSezonu?: import("./pozycjeSezonu").PozycjeSezonu; // punkt 194: przebieg bieżącego sezonu (miejsce po kolejkach)
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)
   karieryWersja?: number; // wersja bazy prawdziwych karier, z którą zsynchronizowano zapis
+  naprawaB1?: 1; // B1 (2.1.20): zapis sprawdzony (i w 1. sezonie naprawiony) po podwojeniu dorobku prawdziwych zawodników przy pierwszym wczytaniu (generatorKarier/naprawaB1.ts) — raz na zapis
   xiKolejki?: XIKolejki; // najlepsza jedenastka ostatniej kolejki (Twoja liga)
   xiHistoria?: XIKolejki[]; // archiwum jedenastek kolejek z sezonu
   konferencja?: Konferencja;

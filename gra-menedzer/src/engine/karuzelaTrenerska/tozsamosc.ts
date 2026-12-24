@@ -58,7 +58,9 @@ export function tozsamoscTrenera(s: StanGry, klubId: string): TozsamoscTrenera {
   const ch = charakterTrenera(s, klubId);
   const k = s.kluby[klubId];
   const poziom = k?.poziom ?? 6;
-  const klucz = `${ch.dna}|${poziom}`;
+  // sesja 2: klucz ze WSZYSTKICH wejść (wiek, rezerwy, nazwisko, charakter) — sam dna|poziom zwracał tożsamość policzoną
+  // przy innym wieku/renomie; po wczytaniu (pusta pamięć) wychodziła inna niż w grze bez przerwy
+  const klucz = `${ch.dna}|${poziom}|${k?.trenerWiek ?? ""}|${k?.rezerwaId ? 1 : 0}|${k?.trenerImie ?? ""}|${k?.trenerNazwisko ?? ""}|${ch.styl}|${ch.styl2 ?? ""}|${ch.ryzyko}|${ch.temperament}|${ch.elastycznosc ?? ""}|${ch.opis ?? ""}`;
   const c = CACHE.get(klucz); if (c) return c;
   const r = losDna((ch.dna ^ 0x5bd1e995) >>> 0);
   const wiek = k?.trenerWiek ?? 45;
