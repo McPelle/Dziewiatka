@@ -811,8 +811,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const late = (a: Zawodnik[], b: Zawodnik[]) => Math.max(0.88, Math.min(1.15, 1 + (sredniaU(a, "wytrz") - sredniaU(b, "wytrz")) / 300 - obrK(b) / 220));
   mD2 *= reakcjaPoStracieSym(s, dom.klubId, pD.linia, gg1); mG2 *= reakcjaPoStracieSym(s, gosc.klubId, pG.linia, gd1); // sesja 6 P42: kapitan/lider po straconym golu
   const p2 = przebiegGoli(lamD * tempo2 * mD2 * late(xiDz, xiGz), lamG * tempo2 * mG2 * late(xiGz, xiDz), 61, 90, gd1, gg1, { aiD, aiG, gestosc: (t) => tempoWMinucie(t) });
-  const gd = p2.gd, gg = p2.gg;
+  let gd = p2.gd, gg = p2.gg;
   const minutyD = [...p1.minD, ...p2.minD], minutyG = [...p1.minG, ...p2.minG];
+  // B2 (2.1.21, Przepis 3 IFAB): mniej niż 7 zawodników na boisku (czerwone kartki, urazy bez wolnej zmiany) — sędzia kończy mecz,
+  // walkower 0:3 (wynik korzystniejszy dla rywala zostaje); ta sama reguła co mecz na żywo (meczNaZywo.ts: walkowerSiedmiu)
+  const walkower7 = pD.linia.length < 7 ? "dom" : pG.linia.length < 7 ? "gosc" : null;
+  if (walkower7 === "dom") { gd = 0; gg = Math.max(3, gg); minutyD.length = 0; } else if (walkower7 === "gosc") { gg = 0; gd = Math.max(3, gd); minutyG.length = 0; }
   // Minuty i rodzaje goli (rzut karny / wolny / rożny / z gry) wg udziałów stałych fragmentów obu drużyn.
   const listaGoli = (minuty: number[], u: typeof uD) => minuty.map((min) => {
     const r = Math.random() * u.razem;

@@ -121,6 +121,7 @@ export interface MeczLive {
   posStyl?: number;
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
   min: number; polowa: 1 | 2 | 3 | 4; dolicz: [number, number]; gd: number; gg: number; koniec: boolean;
+  /** B2: walkower — drużyna z mniej niż 7 zawodnikami na boisku (Przepis 3) */ walkower7?: "dom" | "gosc";
   gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   urazy: { min: number; klubId: string; id: string; tyg: number; dni?: number; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string; powod: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
@@ -428,9 +429,9 @@ const wykonawca = (s: StanGry, z: ZespolLive, r: "karne" | "wolne" | "rozne") =>
   return z.naBoisku.map((id) => s.zawodnicy[id]).filter((p) => p && p.poz !== "BR").sort((a, b) => ocen(b) - ocen(a))[0];
 };
 
-/** Szansa gola z rzutu karnego w trakcie meczu (umiejętność, opanowanie, presja vs bramkarz) — wspólna dla decyzji zawodnika. */
 /** 2.1.21: współczynnik częstości rzutów karnych na żywo (było 0,09) — parytet z meczem symulowanym (karne z udziału goli + niewykorzystane). */
 const KARNE_NA_ZYWO = 0.099;
+/** Szansa gola z rzutu karnego w trakcie meczu (umiejętność, opanowanie, presja vs bramkarz) — wspólna dla decyzji zawodnika. */
 function pGolKarnego(m: MeczLive, wyk: Zawodnik, gk: Zawodnik | undefined): number {
   const presjaMn = m.min >= 80 || m.puchar ? (u(wyk, "presja") - 50) / 300 : 0;
   return Math.max(0.55, Math.min(0.92, 0.76 + (uMix(wyk, [["karne", 0.6], ["opan", 0.25], ["presja", 0.15]]) - uMix(gk, [["ref", 0.5], ["jeden", 0.5]])) / 220 + presjaMn));
@@ -455,6 +456,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
   if (m.sekwencjaKonca) m.sekwencjaKonca = undefined;
+  for (const zz of [m.dom, m.gosc]) walkowerSiedmiu(s, m, zz, `${m.min}'`); // B2: także po urazach bez wolnej zmiany
   m.min++;
   if (m.karne) { m.min--; krokKarnych(s, m); if (m.oczy) sledzOczu(s, m, "karne"); return false; }
   // doliczony czas z przebiegu połowy (gole, zmiany, kontuzje, VAR, incydenty, gra na czas) — ogłaszany w 45./90./105./120. minucie
@@ -1293,13 +1295,19 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
   { const t = przekazanieOpaski(s, z, id, "czerwona", `${m.min}`); if (t) m.komentarz.unshift({ min: minTxt, typ: "info", strona, tekst: t }); }
   m.momentum += (strona === "dom" ? -1 : 1) * 0.25;
   m.wazne = { typ: "czerwona", strona, id, tekst: `Czerwona: ${nz(s, id)}` };
-  // IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem
-  if (z.naBoisku.length < 7 && !m.koniec) {
-    if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
-    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
-    if (m.polowa > 2) m.polowa = 2;
-    m.min = 90 + (m.dolicz?.[1] ?? 0);
-  }
+  walkowerSiedmiu(s, m, z, minTxt);
+}
+/** IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników (czerwone kartki, urazy bez wolnej zmiany)
+ *  — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem 0:3 (wynik korzystniejszy dla rywala zostaje). B2 (2.1.21): ta sama
+ *  reguła co mecz symulowany (mecz.ts: zagrajMecz). */
+function walkowerSiedmiu(s: StanGry, m: MeczLive, z: ZespolLive, minTxt: string) {
+  if (z.naBoisku.length >= 7 || m.koniec || m.walkower7) return;
+  const strona = z === m.dom ? "dom" : "gosc";
+  if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
+  m.walkower7 = strona;
+  m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
+  if (m.polowa > 2) m.polowa = 2;
+  m.min = 90 + (m.dolicz?.[1] ?? 0);
 }
 
 /** Kartka jako scena: przed kartką w akcji pojawia się faul (upadek rywala, gwizdek), o ile akcja nie skończyła się strzałem/golem. */
