@@ -91,6 +91,7 @@ import { PowlokaPozioma } from "./PowlokaPozioma";
 import { klinKameryTV } from "../three/klinKameryTV";
 import { tanaMurawa, ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
 import { widokMurawy } from "../../engine/murawa";
+import { NAPIS_POMINIECIA, stylNapisuPominiecia } from "./napisPominiecia";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
@@ -802,7 +803,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.25 — dzieci z eskorty (model podającego piłki, bez twarzy),
         // losowanie stron z silnika (m.losowanie — bez rnd()), powitanie spikera (11 × 11; hala i plaża — spiker FP sesji 3)
         // i motyw przedmeczowy: te same moduły co stara scena (realizm3d/losowanie3d, realizm3d/powitanieSpikera, ui/hymnPrzedmeczu)
-        eskortaModel: { lekka },
+        eskortaModel: { lekka }, noc, // 2.1.26: pora meczu dla tunelu przedmeczu (nocą ciemniejsze wnętrze, mocniejszy blask lamp)
         losowanie: m.losowanie && m.min === 0 && !m.koniec ? { los: m.losowanie, stroje: ([o.stroje?.dom.pole ?? { baza: barwy[0], dodatek: barwyKlubu(kD.nazwa)[1] }, o.stroje?.gosc.pole ?? { baza: barwy[1], dodatek: barwyKlubu(kG.nazwa)[1] }] as [{ baza: string; dodatek: string }, { baza: string; dodatek: string }]) } : null,
         powitanie: () => { if (dys || !o.silnik || (o.widzowie ?? 0) <= 0 || anul) return;
           powitanieSpikera(s, m, { odzew: true, wolno: () => (oRef.current.tempo ?? 1) <= 2 && !oRef.current.ukryta, timery: timerySpikera }); },
@@ -897,7 +898,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           <Text style={{ color: "#ffffff", fontWeight: "800", fontSize: 16, letterSpacing: 0.5 }}>{m.oczy?.moment ? "▶ Wznów grę · albo wybierz akcję przyciskiem" : "▶ Wznów grę"}</Text></Pressable></View> : null}
       {wPowtorce || o.powtorkaAkcji ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} nieaktywne={kopniecie ? undefined : KOPNIECIA} />}
       {/* powtórka (pkt 26): plansza z logo gry przelatuje przy wejściu i wyjściu; napis pominięcia w rogu (Gra B N1 @1:06) */}
-      <div ref={pominEl} style={{ position: "absolute", right: 14, top: 10, opacity: 0, pointerEvents: "none", color: "#fff", font: "700 11px system-ui, sans-serif", letterSpacing: 0.6, textShadow: "0 1px 2px #000a", transition: "opacity .2s" }}>DOTKNIJ, ABY POMINĄĆ</div>
+      {/* 2.1.26 (usterki 26.12): jeden styl napisu pominięcia z przedmeczem (mecz3d/napisPominiecia) — prawy dolny róg nad bezpieczną strefą, nie na tłumie */}
+      <div ref={pominEl} style={{ ...stylNapisuPominiecia(), opacity: 0, transition: "opacity .2s" }}>{NAPIS_POMINIECIA}</div>
       <div ref={planszaEl} style={{ position: "absolute", top: 0, bottom: 0, left: "-15%", width: "130%", display: "none", alignItems: "center", justifyContent: "center", flexDirection: "column", pointerEvents: "none", transform: "translateX(135%)",
         background: "#e5b53a", clipPath: "polygon(12% 0, 100% 0, 88% 100%, 0 100%)" }}>
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(100deg, #0b1622 0%, #123a63 42%, #1a4f86 50%, #123a63 58%, #0b1622 100%)", clipPath: "polygon(12.8% 0, 99.2% 0, 87.2% 100%, 0.8% 100%)" }} />
