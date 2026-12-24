@@ -112,3 +112,45 @@ Plan powstał na podstawie 9 filmów gracza. Zasada: ta sama mechanika, płynno�
 - na końcu H.
 
 Każdy etap wychodzi jako osobna łatka, żeby od razu było co testować.
+
+---
+
+## Stan punktów w nowej scenie (MeczGrany3D) — aktualizowany na bieżąco (sesja 4, 2.1.24)
+Ocena wg kodu na claude/sesja4-mecz. ✅ gotowe, 🟡 częściowo, ⬜ brak. Natywnie (Android/iOS) mecz jest dziś 2D — punkt 41a.
+
+- ✅ **GOTOWE:** 9 (kamera TV), 11 (sterowanie dotykowe), 12 (znacznik), 13 (mini-mapa), 14 (murawa), 15 (bandy LED), 22 (gol), 23 (plansza gola, oprawa sesji 7), 35 (bez reklam), 36 (KONIEC MECZU).
+- 🟡 **CZĘŚCIOWO:** 1, 2, 7, 10, 17–21, 24–26, 28–34a, 40–44, T.
+  - 10 — napisy AUT, RZUT ROŻNY, RZUT WOLNY, RZUT OD BRAMKI, POWTÓRKA także przy oprawie rozgrywek ✅ (d365bedbd); belka „+3” i reszta bez zmian.
+  - 24 — zbliżenie po golu działa znowu ✅ (5c9ad1514); brakuje cieszynek z ławką.
+  - 25 — powtórka z kilku kamer w nowej scenie: w toku (agent B, 2.1.24 e).
+- ⬜ **BRAK:** 2a, 3 (tunel — sesja 3 w toku), 4, 5 (szpaler — sesja 3 w toku), 6, 8, 16, 25a, 26a, 27, 34b, 37, 38, 39, 41a.
+
+### Błędy odczuwalne przez gracza (2.1.24) — strażnik: scripts/mecz3d/straznikSterowania.ts
+- ✅ (a) zawodnik grany: przycisk akcji w kluczowym momencie = panel decyzji (wybór + wznowienie), przy pauzie wyraźne „▶ Wznów grę” w scenie (3624f8a43).
+- ✅ (b) „Śledź zawodnika” w trakcie meczu od razu steruje; menedżer bez śledzenia — po pierwszym ruchu najbliższy przy piłce (3624f8a43).
+- ✅ (c) kariera zawodnika: ZMIANA nie przełącza na kolegę (3624f8a43).
+- ✅ (d) napisy przy oprawie rozgrywek (decyzja koordynatora): AUT, ROŻNY, WOLNY, OD BRAMKI ze sceny przez kolejkę plansz sesji 7 (wygląd oprawy, bez nakładania); PRZERWA, KONIEC, POWTÓRKA, SPALONY, KARNY daje oprawa sesji 7.
+- 🟡 (e) „Powtórka gola” i „Skróty” w nowej scenie — agent B w toku.
+
+### Audyt koordynatora 2.1.24 — regresje nowej sceny wobec starej
+- ✅ Opaska kapitana w barwach klubu / wg rozgrywek (strojMeczu, jak stara scena) i przejęcie po zmianie / czerwonej / urazie (268a176c0).
+- ✅ Haki dla sesji 5 (generator ubioru przy tworzeniu postaci) i sesji 7 (otoczenie: ludzie poza boiskiem, flagi, oprawy — założenie, klatka, jakość, sprzątanie): `src/ui/mecz3d/haki.ts` (268a176c0).
+- ✅ 2.1.x: strzał i podania kopią piłkę tylko w „momencie” silnika (albo jako wybór wznowienia bramkarza z piłką); poza tym przyciski są nieaktywne (przygaszone, bez reakcji).
+- ⬜ 2.3.0 — **prawdziwe granie** (propozycja S4, do akceptacji koordynatora):
+  1. Mecze nie grane przez gracza (symulowane, w tle, bez sceny) — bez zmian: silnik, wynik i strumień losów 1:1 (parytet trybów pilnuje).
+  2. Mecz grany w 3D: gdy sterowany zawodnik ma piłkę (rdzeń: `od.przy === sterowany`) i gracz kopie poza momentem, rdzeń 3D sam kopie piłkę (tor z siły, kierunku gałki i atrybutów zawodnika — te same wzory co odcinki silnika), a rezultat (podanie celne / przejęte, strzał obok / obroniony / gol) rozstrzyga fizyka sceny z **własnym ziarnem meczu** (`los` rdzenia, nie `rnd()` silnika).
+  3. Rozstrzygnięcie trafia do silnika jednym wejściem, np. `zdarzenieGracza(m, { typ, kto, wynik, minuta })`, które dopisuje zdarzenie do relacji i statystyk BEZ losowania i bez przesuwania strumienia `rnd()`; bieżący odcinek silnika (minuta) jest wtedy zastępowany tym zdarzeniem, następne liczą się od nowego stanu (kto przy piłce, wynik).
+  4. Wynik meczu granego może się więc różnić od symulacji tylko o to, co gracz zrobił sam — reszta kariery (tabela, inne mecze, RNG) bez rozjazdu. Strażnik: ten sam mecz bez dotknięcia przycisków = wynik identyczny z symulacją; z kopnięciem — różnica tylko w zdarzeniach gracza.
+  5. Menedżer grany bez śledzenia: to samo dla zawodnika najbliżej piłki (autoSter).
+
+### Strażnik „nic nie ginie” — `npx tsx scripts/mecz3d/nicNieGinie.ts [--braki]`
+Zasada gracza: nie budujemy na nowo, nowa scena zastępuje starą dopiero, gdy ma wszystko, co stara. Strażnik ma listę funkcji
+starej sceny (Mecz3D.tsx — wywołania gotowych modułów) i sprawdza, że nowa scena (mecz3d/**, ubiór stadionu sesji 7, moduły
+podpięte hakami, nakładki MeczNaZywo) każdą woła. Brak = ✗, chyba że jest na jawnej liście braków z wersją i właścicielem;
+pozycja z listy braków, która już działa = ✗ „zdejmij z listy”. Stan 2.1.24: 19 obecnych, 30 znanych braków (lista: `--braki`).
+
+### Kolejność prac nowej sceny z wersjami (koordynator, audyt 24.12)
+- **2.1.24:** ✅ błędy sterowania (a)–(d); ✅ zbliżenie po golu (5c9ad1514); ✅ opaska kapitana i haki S5 / S7 (268a176c0, 421c5b565); ✅ przyciski kopnięcia nieaktywne poza momentem; 🟡 „Powtórka gola” i „Skróty” uruchamiające powtórkę w MeczGrany3D (MeczNaZywo.tsx — przyciski przy wyniku, panel pauzy, ekran po meczu) z przerywnikiem — agent B; 🟡 ubiór zawodnika (S5), ławki, sztab, służby, flagi, oprawy, race (S7) przez haki; ⬜ napisy spikera na ekranie.
+- **26.12:** 3–4 ujęcia powtórki (zestawUjec), linia spalonego, IK stóp (mecz3d/ruch/{ik,dopasowanie}.ts — podłączyć albo zapisać powód), szeroki plan TV i kadr transmisji vs N1/N4/N5, tunel i szpaler (S3).
+- **2.2.0:** zmiana i czerwona kartka z zejściem zamiast znikania, kontuzja w 3D (z opatrunkiem), karne w 3D (seria), celowanie przy wolnym i karnym, powtórki spalonego / pudła / faulu, prędkość strzału, zejście na przerwę, reakcje po meczu, cieszynki zawodnika, emocje i zbliżenia twarzy przy kartkach, rękawy z naszywką, zasłony UEFA, stan stroju, zużycie murawy, charakter bramkarza, okazje meczu na strojach, debiut LM.
+- **2.3.0:** strzał i podanie naprawdę kopią piłkę (propozycja wyżej).

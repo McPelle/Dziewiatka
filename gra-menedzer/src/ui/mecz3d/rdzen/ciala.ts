@@ -7,6 +7,7 @@ export type Strona = 0 | 1; // 0 — gospodarze (atakują ku +x w 1. połowie), 
 export interface ProfilCiala {
   /** kg (budowa ciała z silnika) */ masa: number; /** cm */ wzrost: number;
   /** atrybuty 1–99 (umiejętności szczegółowe silnika) */ szyb: number; przysp: number; zwin: number; sila: number; rown: number; wytrz: number; skocz: number;
+  /** atrybuty ogólne silnika (czytanie gry, fizyczność) — tylko wybór rywala do główki (rdzen/glowka, kosztWyskoku) */ czy?: number; fiz?: number;
 }
 export interface Cialo {
   id: string; sd: Strona; bramkarz: boolean;
@@ -86,8 +87,9 @@ export function obrocKu(c: Cialo, x: number, z: number, k: number) {
   if (n > 1e-6) { c.h[0] = hx / n; c.h[1] = hz / n; }
 }
 
-/** Wyskok do główki (prędkość pionowa z atrybutu skoczności: ~2,6–3,4 m/s → 35–60 cm). MODEL. */
-export function wyskok(c: Cialo, skocz: number) { if (c.y <= 0) c.vy = lin(2.6, 3.4, (skocz - 30) / 65); }
+/** Wyskok do główki (prędkość pionowa z atrybutu skoczności: ~2,6–3,4 m/s → 35–60 cm). MODEL. `vy` — mniejszy wyskok
+ *  (piłka niżej; rdzen/glowka.planWyskoku), nigdy ponad skoczność. */
+export function wyskok(c: Cialo, skocz: number, vy?: number) { if (c.y <= 0) { const vm = lin(2.6, 3.4, (skocz - 30) / 65); c.vy = vy === undefined ? vm : Math.min(vy, vm); } }
 
 export interface Starcie { a: string; b: string; /** siła zderzenia (zmiana prędkości względnej) [m/s] */ dv: number; wygral: string }
 /** Zderzenia ciał (koła o promieniu RUCH.promien): rozsunięcie i impuls wzdłuż normalnej, ważone masą × krzepą.
@@ -119,7 +121,7 @@ export function kolizje(ciala: Cialo[], dt: number): Starcie[] {
 }
 
 /** Profil z danych silnika (umiejętności + budowa) — z zapasem dla brakujących danych (45 = przeciętny). */
-export function profilZAtrybutow(u: (k: "szyb" | "przysp" | "zwin" | "sila" | "rown" | "wytrz" | "skocz") => number | undefined, b?: { waga: number; wzrost: number }): ProfilCiala {
+export function profilZAtrybutow(u: (k: "szyb" | "przysp" | "zwin" | "sila" | "rown" | "wytrz" | "skocz") => number | undefined, b?: { waga: number; wzrost: number }, a?: { czy?: number; fiz?: number }): ProfilCiala {
   const g = (k: "szyb" | "przysp" | "zwin" | "sila" | "rown" | "wytrz" | "skocz") => u(k) ?? 45;
-  return { masa: b?.waga ?? 75, wzrost: b?.wzrost ?? 181, szyb: g("szyb"), przysp: g("przysp"), zwin: g("zwin"), sila: g("sila"), rown: g("rown"), wytrz: g("wytrz"), skocz: g("skocz") };
+  return { masa: b?.waga ?? 75, wzrost: b?.wzrost ?? 181, szyb: g("szyb"), przysp: g("przysp"), zwin: g("zwin"), sila: g("sila"), rown: g("rown"), wytrz: g("wytrz"), skocz: g("skocz"), czy: a?.czy, fiz: a?.fiz };
 }
