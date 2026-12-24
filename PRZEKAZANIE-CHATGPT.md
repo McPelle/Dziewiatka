@@ -180,3 +180,13 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 **Do przejęcia (ChatGPT):** portrety w paczce startowej zajmują 4,5 MB (pomiar S2); po wydzieleniu menu wczytywałoby się szybciej.
 
 **Łatka 2.1.19 (w toku):** `cbb8bae8` + patch S6 + patch S4 + d454f687e (+ ewentualnie c8f3508e1 zamiast d037c9b4); pełne testy w toku. Na stronie zostaje 2.1.18.
+
+## Łatka 2.1.19 — WYDANA 24.12.2026 ok. 06:35 PL
+
+- **Kod:** `claude/zrodla-gry` @ 957800505. Na niej jest commit strony 821c7236; strona to gh-pages 0b8edc41.
+- **Skład:** cbb8bae8 (S3–S7), patch S6 2119B (prowadziGracz, G6-77(i), „za”), tester S4 139/74, d454f687e (wiek spikera), revert d037c9b4 + c8f3508e1 (S2, `bezIndeksu`), f0815d76 (zapewnijDna po przemianowaniu na koniec dnia).
+- **Testy przed wydaniem:** wszystkie zielone (tsc, determinizm, pełny parytet 0 ✗, latka19 61/61, latka167 54/54, asystent 91,1%, bramka ×2 OTWARTA, pelny.sh).
+  - Bramka grafiki (studio-grafiki) przerwana przez awarię przeglądarki w narzędziu, zmierzone ekrany bez błędów. To obszar ChatGPT, do sprawdzenia przy następnej okazji.
+- **Test po wydaniu:** wersja, numer i PWA ✔. W e2e pada krok „zapis → przeładowanie → Kontynuuj karierę”. Ten sam błąd jest też na zbudowanej 2.1.18, a 23.12 wieczorem przechodził, więc to nie regres 2.1.19. Diagnoza: S2 (w toku).
+- **Do 2.1.20 (gotowe na gałęziach sesji):** S2 (wczytanie, finanse, paczka startowa −12 MB), S3 (juniorzy FP, rynek FP, asystent FP, zgodność), S4 (kalendarz 2027/28, baraże, rezerwy, urazy), S5 (przełączniki, wpływ sztabu, odnowa, juniorzy), S6 (rotacja 98,4%, rynek AI), S7 (paczka 2, pojemności, futsal, trenerzy).
+- **Do przejęcia (ChatGPT):** asystent FP podaje w `minutaFP` pola `naBoisku` i `lotny` (S3 eb89a8910), które scena 3D powinna czytać.
