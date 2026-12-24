@@ -566,6 +566,13 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Zasady na grafice: zmiany hokejowe bez limitu (Przepis 3 obu dyscyplin). Plaża nigdy nie kończy się remisem: dogrywka 3 min i rzuty karne, także w lidze (Przepis 10). Futsal: remis w lidze, w meczu pucharowym dogrywka 2 × 5 min i karne (`ROZSTRZYGNIECIE`).
 - Gesty sędziego futsalu: `GESTY_SEDZIEGO_FP` i `zdarzenieSedziegoFP(wpis)`. Wznowienie daje `futsalOdliczanie` (sędzia odlicza 4 s na widoku, Przepis 13), time-out daje `futsalCzas` (znak „T”, Przepis 7). Klipy pochodzą z pakietu ruchu sesji 4 (`gestStudia`). Scena meczu bierze je przez `stadionFP.gestSedziego(wpis)`.
 
+### Komentarz i oprawa TV meczu 3D tym samym kodem co 11 × 11 (2.1.23)
+- `ui/futsalPlaza/transmisjaFP.ts` (`TransmisjaFP`, `kontekstKomentarzaFP`, `planszaSkladuFP`, `planszaSedziowFP`) i `ui/futsalPlaza/OprawaZdarzenFP.tsx`. Scena hali nie nadaje minut i gwizdków na szynę zdarzeń 3D (MeczGrany3D robi to tylko dla 11 × 11), więc robi to transmisja z minut silnika hali (`minutaFP`), jak `nadajMinute`.
+- Komentarz: duet sprawozdawca + ekspert z puli świata (`duetMeczuSwiata`, profil futsal / plaża), napisy i głos `NapisyKomentarza` z opcją `wlasny`. Plaża: 3 tercje, bez „połowy”, dogrywki 2 × 15 i typu 1X2. Futsal: przerwa na żądanie z relacji, faule akumulowane z silnika hali (ten sam licznik co belka). Czerwona: osłabienie 2 min (futsal: albo do straconego gola). Głos relacji („komentator-hali”) zastąpiony duetem.
+- Belka: wynik rośnie dopiero po golu w 3D, zegar okresu odliczany (czas czysty, bez doliczonego czasu), faule akumulowane z minuty silnika; w powtórce belka schowana.
+- Grafiki wspólne z 11 × 11: belka strzelca i czerwonej kartki (`DolnaBelkaTV`), napisy PRZERWA / KONIEC 1. TERCJI / KONIEC MECZU (z karnymi lub „po dogrywce”), statystyki w przerwie i po meczu (`StatystykiTVKarta`: strzały, faule, faule akumulowane, czerwone kartki), lista składów i sędziowie przed meczem, przerywnik i stinger powtórki. Zmian lotnych nie podpisujemy (MODEL realizacji).
+- MODEL: szczebel komentarza wg realizacji (TV / internet — duet, stream — jeden głos, nagranie — amatorski), minuta na belce gola = minuta silnika hali. Test: parytet 100 („2.1.23 (audyt komentarza i belki FP)”).
+
 ### Morze i horyzont (2.1.19, etap 8e)
 - Shader morza bierze barwy odbicia i horyzontu z `koloryNieba` (pogodaSwiatlo, jak Mecz3D). Za falującą wodą (650 m) leży płaska woda do zasięgu kamery meczu (900 m). Perspektywa powietrzna kończy się przy 860 m w kolorze horyzontu nieba, więc woda i niebo łączą się bez pasa.
 - Trybuna S (strona kamery TV) nie dostaje dachu z generatora: nad nią stoi podest kamery głównej (MODEL), a membrana zasłaniała kadr operatora.
