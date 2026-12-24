@@ -239,6 +239,10 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
       const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;
+      // głowa 4K (zgłoszenie: Kobayashi, widok z boku): krótkie końcówki na brzegu dłuższej góry (undercut, boki) — z bliska
+      // pojedyncze, postrzępione ciemne „kropki” na malowanej skroni; pod opaską dociśnięte płasko do skóry. Tam wystarczą włosy
+      // malowane; pod opaską zostają tylko pasma dość długie, by wyjść spod materiału
+      if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (ps.dl < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
       const brzeg = ss(0.12, 0.75, m); // linia włosów: krótsze, cieńsze, przejrzyste karty
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
