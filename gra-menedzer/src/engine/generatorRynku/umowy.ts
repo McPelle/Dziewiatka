@@ -58,6 +58,10 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
     if (d.ekwiwalent > 0) return { kwota: d.ekwiwalent, typ: "ekwiwalent", opis: d.powod };
     return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "zgoda" : "wolny", opis: d.powod };
   }
+  // sesja 6 (2.1.20): rzadki wykup klauzuli odstępnego między klubami AI — kupiec z Ekstraklasy, klauzula nie wyżej niż 120% wyceny,
+  // kupca stać na całość od razu, szansa 15% (MODEL; w polskich umowach klauzule głównie w Ekstraklasie — rynekTransferowy/wycena.ts)
+  if (kupiec.poziom === 1 && z.klauzula && z.klauzula > 0 && kupiec.id !== s.mojKlub && sprzedajacy.id !== s.mojKlub
+    && z.klauzula <= kwotaAI(s, z, sprzedajacy, kupiec) * 1.2 && kupiec.kasa >= z.klauzula && r.szansa(0.15)) return { kwota: z.klauzula, typ: "klauzula" };
   const kwota = Math.min(sufitAmatorski(kupiec), sufitKupca(s, kupiec.poziom), Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100); // wycena: licytacja nie przebija sufitu szczebla
   const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };
   if (kwota <= 0) return w;

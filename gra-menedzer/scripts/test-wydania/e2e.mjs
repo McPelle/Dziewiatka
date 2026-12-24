@@ -239,9 +239,11 @@ async function testProfilu(przegl, url, profil, pelny) {
       // mignięcie i klikał znikający przycisk (zaliczał dopiero przez Esc → menu po 15 s); od 1.6.4 skrypty startowe ładują się po
       // zdarzeniu „load” i mignięcie przestało trafiać w okno testu. Teraz: stan USTALONY — kariera (wznowienie) albo menu
       // (przycisk widoczny ≥ 1,5 s bez „Wznawianie”), potem data gry; ścieżkę menu („Kontynuuj karierę”) sprawdzamy osobno niżej.
-      const wiecejL = strona.getByText(/^Więcej$/).last(), kontL = strona.getByText("Kontynuuj karierę").first(), wznL = strona.getByText(/^Wznawianie kariery/).first();
+      // którykolwiek WIDOCZNY element (nie tylko .first()/.last() — ukryty duplikat zakładki albo okna pod obciążeniem dawał 90 s czekania)
+      const widoczny = (re) => ({ isVisible: async () => { for (const l of await strona.getByText(re).all().catch(() => [])) if (await l.isVisible().catch(() => false)) return true; return false; } });
+      const wiecejL = widoczny(/^Więcej$/), kontL = widoczny("Kontynuuj karierę"), wznL = widoczny(/^Wznawianie kariery/);
       let sposob = null, kontOd = 0;
-      for (const t0 = Date.now(); !sposob && Date.now() - t0 < 90000; await strona.waitForTimeout(250)) {
+      for (const t0 = Date.now(); !sposob && Date.now() - t0 < T(90000); await strona.waitForTimeout(250)) {
         if (await wiecejL.isVisible().catch(() => false) && !(await kontL.isVisible().catch(() => false))) sposob = "wznowienie";
         else if (await kontL.isVisible().catch(() => false) && !(await wznL.isVisible().catch(() => false))) { kontOd ||= Date.now(); if (Date.now() - kontOd > 1500) sposob = "menu"; }
         else kontOd = 0;
@@ -257,8 +259,12 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (sposob === "wznowienie") {
         await strona.waitForTimeout(1500); await strona.keyboard.press("Escape");
         // od 2.1.18 wyjście do menu pyta „Wyjść do menu głównego?” → „Wyjdź”
-        const wyjdzL = strona.getByText(/^Wyjdź$/).first();
-        if (await wyjdzL.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await wyjdzL.click();
+        // okno „Wyjść do menu głównego?” bywa pod obciążeniem po kilku sekundach — czekamy dłużej i klikamy widoczny przycisk
+        for (const t0 = Date.now(); Date.now() - t0 < T(15000); await strona.waitForTimeout(250)) {
+          if (await kontL.isVisible()) break;
+          let klikniete = false; for (const l of await strona.getByText(/^Wyjdź$/).all().catch(() => [])) if (await l.isVisible().catch(() => false)) { await klik(l); klikniete = true; break; }
+          if (klikniete) break;
+        }
         await czekajNaTekst("Kontynuuj karierę", 30000); await strona.waitForTimeout(1000);
         await kliknij("Kontynuuj karierę", 60000);
         await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");

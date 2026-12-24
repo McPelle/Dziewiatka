@@ -1,7 +1,7 @@
 // Sklep kibica — rdzeń: stan, baza kibiców, popyt dzienny, magazyn, zamówienia, kanały sprzedaży, koszty stałe.
 // Dzień po dniu (hak w dzien.ts → dzienSklepuKibica), stoisko w dniu meczu u siebie (hak w sezon.ts → meczSklepuKibica).
 // Deterministycznie: los z ziarna kariery + dnia + produktu (bez Math.random) — wczytany zapis daje te same wyniki.
-import { WIDZOWIE } from "../swiat";
+import { widzowiePoziomu } from "../swiat";
 import { Los } from "../generatorSwiata/los";
 import { popularnoscZawodnika } from "../sklep";
 import { tozsamosc } from "../generatorKibicow/tozsamosc";
@@ -74,7 +74,7 @@ export const sezonSklepu = (st: StanSklepuKibica, sezon: number) => (st.sezony[S
 const MN_BAZY = [4.2, 3.6, 3.8, 3.6, 3.4, 3.1, 3, 3, 3, 3, 3, 3];
 /** Średnia frekwencja szacowana (jak bilans kolejki) — ograniczona pojemnością. */
 export function sredniaFrekwencja(s: StanGry, k = mojKlub(s)): number {
-  const w = WIDZOWIE[ip(k.poziom)] * (0.6 + k.renoma * 0.8);
+  const w = widzowiePoziomu(s, ip(k.poziom) + 1) * (0.6 + k.renoma * 0.8);
   const szac = Math.max(10, Math.min(w, (k.pojemnosc || w) * 0.95));
   // Audyt 9.12 (pkt 8, hak agenta finansów): po kilku meczach u siebie liczy się PRAWDZIWA frekwencja sezonu (wyniki, passa,
   // zaufanie kibiców) — popyt idzie za kibicami, nie za samym szczeblem. Średnia ważona: im więcej meczów, tym więcej faktów.

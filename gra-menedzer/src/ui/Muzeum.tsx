@@ -29,6 +29,7 @@ import type { RolaOsoby } from "../engine/dna";
 import { PrzyciskZamknij } from "./ds/zamknij";
 import { ArkuszEkranu } from "./ds/arkusz";
 import { komunikat } from "./okna";
+import { naTle } from "./kontrastTekstu";
 
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -37,6 +38,7 @@ const WYNIK: Record<string, { t: string; k: string }> = {
 };
 
 /** Oprawiona koszulka z zastrzeżonym numerem. */
+
 function Koszulka({ numer, nazwisko, sezon, kol1, kol2 }: { numer: number; nazwisko?: string; sezon: number; kol1: string; kol2: string }) {
   return (
     <View style={{ width: 92, alignItems: "center", marginRight: 10, marginBottom: 10, padding: 6, borderRadius: 8, backgroundColor: "#1d1a14", borderWidth: 2, borderColor: "#8a6d2f" }}>
@@ -114,12 +116,12 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
             <View style={{ borderRadius: 14, padding: 14, backgroundColor: kol1, borderWidth: 2, borderColor: kol2, flexDirection: "row", alignItems: "center", gap: 12 }}>
               <Herb klub={klub} rozmiar={58} />
               <View style={{ flex: 1 }}>
-                <TekstZIkona tekst="🏛 MUZEUM KLUBU" styl={{ color: kol2 === kol1 ? "#fff" : kol2, fontSize: 11, fontWeight: "900", letterSpacing: 1.5 }} kolorIkony={kol2 === kol1 ? "#fff" : kol2} rozmiarIkony={14} />
+                <TekstZIkona tekst="🏛 MUZEUM KLUBU" styl={{ color: naTle(kol2 === kol1 ? "#ffffff" : kol2, kol1), fontSize: 11, fontWeight: "900", letterSpacing: 1.5 }} kolorIkony={naTle(kol2 === kol1 ? "#ffffff" : kol2, kol1)} rozmiarIkony={14} />
                 <Text style={{ color: "#fff", fontSize: 20, fontWeight: "900", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 3 }} numberOfLines={2}>{klub.nazwa}</Text>
-                <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 2 }}>
+                <Text style={{ color: naTle("#ffffff", kol1), fontSize: 12, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 2 }}>
                   {klub.zalozony ? `Założony ${klub.zalozony} · ` : ""}{klub.miasto} · {klub.stadion}
                 </Text>
-                {klub.trybunaImienia ? <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}>Trybuna im. {klub.trybunaImienia}</Text> : null}
+                {klub.trybunaImienia ? <Text style={{ color: naTle("#ffffff", kol1), fontSize: 12 }}>Trybuna im. {klub.trybunaImienia}</Text> : null}
               </View>
               {/* zamknięcie 44 px jak w NaglowekArkusza (ds) */}
               <View style={{ alignSelf: "flex-start" }}><PrzyciskZamknij onPress={onClose} etykieta="Zamknij: Muzeum klubu" jasny /></View>

@@ -95,7 +95,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <KafelIkony znak="⚽" rozmiar={42} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>Ustaw skład na boisku</Text>
-          <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje na boisku.</Text>
+          <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągnij zawodników na pozycje na boisku.</Text>
         </View>
         <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>

@@ -12,7 +12,7 @@
 // Stan w polu StanGry.sklepKlubowy (do dodania w types.ts; tu lokalny typ + rzutowanie).
 import { barwyKlubu } from "../data/barwy";
 import { jestDerby } from "./derby";
-import { WIDZOWIE } from "./swiat";
+import { widzowiePoziomu } from "./swiat";
 import type { StanGry, Zawodnik } from "./types";
 
 export type WzorSzalika = "gladki" | "pasy" | "szachownica" | "polszalik" | "bloki" | "jodelka";
@@ -185,7 +185,7 @@ export function popytTygodnia(s: StanGry, projekt?: { szalik: ProjektSzalika; ko
   const sz = projekt?.szalik ?? st.szalik, ko = projekt?.koszulka ?? st.koszulka;
   const powody: string[] = [];
   // baza kibiców (szczebel × renoma × zaufanie)
-  const fani = WIDZOWIE[idx(k.poziom)] * 2.2 * (0.6 + k.renoma * 0.8) * (0.5 + (s.zaufanieKibicow ?? 60) / 100);
+  const fani = widzowiePoziomu(s, idx(k.poziom) + 1) * 2.2 * (0.6 + k.renoma * 0.8) * (0.5 + (s.zaufanieKibicow ?? 60) / 100);
   let mn = 1;
   const f = formaKlubu(s);
   mn *= f.mn;

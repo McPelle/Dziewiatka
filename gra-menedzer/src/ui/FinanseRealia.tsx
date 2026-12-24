@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   faktoringTV, kapitalWlasnyNetto, mnoznikGodzinyTV, ocenaKapitalu, ofertaFaktoringu, ofertaKredytu, ofertaPozyczki, opisDotacji,
-  podstawaUlgi, podzialPuliTV, pozyczkaWlasciciela, prawaMedialneKlubu, slotyTV, sprzedazBiletow, zaciagnijKredyt, type FinanseKlubuR,
+  podstawaUlgi, podzialPuliTV, pozyczkaWlasciciela, prawaMedialneKlubu, slotyTV, splacPozyczkeWlasciciela, sprzedazBiletow, zaciagnijKredyt, type FinanseKlubuR,
 } from "../engine/finanseRealia";
 import { wlascicielKlubu } from "../engine/generatorFinansow";
 import type { StanGry } from "../engine/types";
@@ -48,6 +48,7 @@ export function FinanseRealia({ s }: { s: StanGry }) {
       <Text style={[st.tekst, { fontWeight: "800", marginTop: 8 }]}>Kredyt, pożyczka, faktoring</Text>
       {f.kredyt && f.kredyt.saldo > 0 ? <WierszDanych pierwszy etyk={`Kredyt (${pr(f.kredyt.stopa)}), zostało rat: ${f.kredyt.zostalo}`} wart={zl(Math.round(f.kredyt.saldo))} kolor={K.czerwony} /> : null}
       {f.pozyczka && f.pozyczka.saldo > 0 ? <WierszDanych etyk={f.pozyczka.podporzadkowana ? "Pożyczka właściciela (podporządkowana, bez odsetek)" : `Pożyczka właściciela (${pr(f.pozyczka.stopa)})`} wart={zl(Math.round(f.pozyczka.saldo))} kolor={K.czerwony} /> : null}
+      {f.pozyczka && f.pozyczka.saldo > 0 ? <Przycisk et={`Spłać pożyczkę właściciela (${zl(Math.round(f.pozyczka.saldo))})`} na={() => akcja(splacPozyczkeWlasciciela(s, k))} /> : null}
       {f.faktoring && f.faktoring.doPotracenia > 0 ? <WierszDanych etyk="Faktoring: raty TV do faktora" wart={zl(Math.round(f.faktoring.doPotracenia))} kolor={K.czerwony} /> : null}
       {kr.odmowa ? <Text style={st.maly}>Bank: {kr.odmowa}.</Text> : (<>
         <Text style={st.maly}>Bank: do {zl(kr.maks)}, oprocentowanie {pr(kr.stopa)} rocznie (stopa referencyjna NBP + marża), rata co kolejkę.</Text>

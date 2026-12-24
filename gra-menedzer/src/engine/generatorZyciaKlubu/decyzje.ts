@@ -12,6 +12,11 @@ import { kwota, skalaKwot, zl } from "./kontekst";
 import { pelneImie } from "./ludzie";
 import { kluczPary, najostrzejszyKonflikt } from "./relacje";
 import { cz } from "./sprawy";
+import { kwestiaOsoby } from "../generatorRozmow/kwestiaOsoby";
+
+const SLOWA_OJCA = ["a mój syn mógłby z wami potrenować?", "dajcie chłopakowi spróbować z seniorami", "syn marzy o treningu z pierwszą drużyną",
+  "może jednak syn potrenowałby z wami?", "wesprzemy klub, jeśli syn dostanie szansę", "pytam znowu — chłopak dalej czeka na trening",
+  "syn ćwiczy codziennie, niech pokaże się trenerowi", "ostatni raz proszę o szansę dla syna"] as const;
 import type { DecyzjaZycia, KodWydarzenia, KontekstZycia, OpcjaZycia, OsobaKlubu, StanZyciaKlubu, WydarzenieKlubu } from "./typy";
 
 export interface Efekty {
@@ -219,7 +224,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
       const f = firmaLokalna(x.k.id, "syn", x.s.sezon);
       const kw = u(x, los.int(15, 40) * 100);
       return {
-        tytul: `${f.nazwa}: „a mój syn mógłby z wami potrenować?”`,
+        tytul: `${f.nazwa}: „${kwestiaOsoby(x.s, `ojciecSponsor|${f.nazwa}`, SLOWA_OJCA)}”`, // pkt 47: ten sam ojciec nie pyta w kółko tymi samymi słowami
         tekst: `Właściciel firmy ${f.nazwa} (${f.branza}) dorzuci ${zl(kw)} do budżetu, jeśli jego ${los.int(17, 20)}-letni syn będzie trenował z seniorami. Chłopak „biega dużo, ale z piłką różnie”. Szatnia na pewno zauważy.`,
         opcje: [{ id: "tak", etykieta: "Przyjąć na treningi z seniorami" }, { id: "juniorzy", etykieta: "Zaproponować treningi z juniorami starszymi" }, { id: "nie", etykieta: "Grzecznie odmówić" }],
         domyslna: "nie", osoby: [], dane: { f: f.nazwa, kw }, terminDni: 4,

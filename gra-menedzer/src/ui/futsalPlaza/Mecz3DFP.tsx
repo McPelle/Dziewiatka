@@ -17,7 +17,21 @@ import { dzwiekMeczu } from "../dzwiek/dzwiekMeczu";
 import { glosWlaczony, mow, zamilknij } from "../three/glos";
 import { wycisz as wyciszMuzyke } from "../muzyka";
 import { HERBY_FUTSAL } from "../../data/herbyFutsal";
+import { HERBY } from "../../data/herby";
+import { kluczHerbu } from "../Herb";
+import { uriObrazka } from "../three/Konferencja3D";
+import { naszywkiProjektu } from "../naszywkiObraz";
+import { naszywkiFP } from "../../engine/futsalPlaza/umowy";
+import { MostOprawyFP } from "../transmisja/most3d";
+import type { TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
+import { oprawaRozgrywekFP, profilOprawyFP, type MeczOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
+import { tablicaTV } from "../../engine/futsalPlaza/grafikaTV";
+import { relacjaMeczu } from "../../engine/futsalPlaza/relacja";
+import { herbBelki } from "./HerbFP";
 /** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
+/** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
+const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
+  const kk = k as { herbWlasny?: string; nazwa: string; herb?: string }; return kk.herbWlasny ?? (uriObrazka(HERBY[kluczHerbu(kk) ?? ""]) || null); };
 const herbUri = (n: string): string | null => { const a = HERBY_FUTSAL[n.trim()] as unknown; return typeof a === "string" ? a : (a as { uri?: string; default?: string } | undefined)?.uri ?? (a as { default?: string } | undefined)?.default ?? null; };
 
 /** Przycisk „Obejrzyj mecz w 3D” i scena na pełnym ekranie (zamknięcie po meczu albo przyciskiem). */
@@ -32,6 +46,11 @@ export function Mecz3DFP({ s, mecz }: { s: StanGry; mecz: { L: LigaFP; kol: numb
 }
 
 function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] }; zamknij: () => void }) {
+  // oprawa TV hali i plaży (MostOprawyFP sesji 7): tylko nakładka 2D nad sceną — belka (wynik, okres, czas, faule, time-out) i napisy;
+  // tablica z relacji meczu do minuty, którą scena właśnie gra (decyzja gracza 23.12: bez zmian w samej scenie 3D)
+  const tv = useMemo(() => { const mo: MeczOprawyFP = { dysc: mecz.L.dysc, poziom: mecz.L.poziom ?? 1, nazwa: mecz.L.nazwa, faza: "liga", etap: `${mecz.kol + 1}. KOLEJKA`, sezon: s.sezon };
+    try { return { o: oprawaRozgrywekFP(mo), prof: profilOprawyFP(mo), wpisy: relacjaMeczu(s, mecz.L, mecz.kol, mecz.m) }; } catch { return null; } }, [s, mecz]);
+  const [nTv, setNTv] = useState(1);
   const sc = useMemo(() => {
     const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, mecz.obiekt, mecz.nazwy);
     const widzow = Math.round(mecz.obiekt.pojemnosc * 0.6); // MODEL: zapełnienie trybun w relacji 3D (frekwencja ligi hali nie jest liczona per mecz)
@@ -42,16 +61,20 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
       return st; };
     // komentator i spiker w minucie, którą scena właśnie pobiera z silnika hali (ten sam tekst co relacja w panelu)
     const minuta = (min: number) => { const w = b.hala.zrodlo.minuta(min);
+      if (tv) setNTv(Math.max(1, tv.wpisy.filter((x) => Number(x.min.split(":")[0]) <= min).length));
       if (glosWlaczony()) { const t = mowy(min); t.komentator.forEach((x, k) => setTimeout(() => mow(x, "komentator", { kto: "komentator-hali" }), 1200 + k * 2500));
         t.spiker.forEach((x) => setTimeout(() => mow(x, "spiker", { kto: `spiker-${mecz.nazwy[0]}`, plec: "M", emocje: 0.9 }), 4000)); }
       return w; };
-    const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) });
+    const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) ?? herbSekcji(s, mecz.nazwy[sd]),
+      naszywki: (() => { try { return naszywkiProjektu(naszywkiFP(s, mecz.L, mecz.nazwy[sd])); } catch { return undefined; } })() });
     return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina };
-  }, [s, mecz]);
+  }, [s, mecz, tv]);
   useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
   return (
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: "#000" }}>
       <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} onKoniec={() => setTimeout(zamknij, 4000)} />
+      {tv ? (() => { const tb = tablicaTV(mecz.L, mecz.m.a, mecz.m.b, tv.wpisy, nTv) as TablicaHalowa;
+        return <MostOprawyFP o={tv.o} prof={tv.prof} tablica={tb} herb={herbBelki(tb)} />; })() : null}
       <Pressable onPress={zamknij} style={{ position: "absolute", top: 12, right: 12, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 }}>
         <Text style={{ color: "#fff", fontWeight: "800" }}>✕ Zamknij</Text>
       </Pressable>

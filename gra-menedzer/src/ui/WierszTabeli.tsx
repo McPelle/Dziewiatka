@@ -3,6 +3,7 @@
 // własny klub podświetlony (tło akcentu, pogrubiona nazwa, punkty w kolorze akcentu).
 // Strefy (awans/baraże/spadek) pokazujemy dyskretnie: cienki pasek przy lewej krawędzi i kolor numeru miejsca.
 import type { ReactNode } from "react";
+import { nazwaWyswietlana } from "../data/aliasyNazwKlubow";
 import { Pressable, Text, View } from "react-native";
 import type { WierszTabeli as Wiersz } from "../engine/swiat";
 import type { Klub } from "../engine/types";
@@ -45,7 +46,7 @@ export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
       <Text style={{ color: kolor ?? K.szary, width: strefa && trybDaltonizmu() !== "brak" ? 40 : 28, fontWeight: "800" }} numberOfLines={1}>{strefa && trybDaltonizmu() !== "brak" ? `${ZNAK_STREFY[strefa]} ` : ""}{nr}.</Text>
       <Herb klub={klub} rozmiar={20} />
       <Text style={[st.tekst, { flex: 1, minWidth: 0, fontSize: klub?.nazwa && klub.nazwa.length > 22 ? 12 : 13, lineHeight: 16, fontWeight: ja ? "900" : "500" }]} numberOfLines={2}>
-        {klub?.nazwa}{klub?.karaPunktowa ? ` (−${klub.karaPunktowa} pkt)` : ""}{klub?.wycofanaZRozgrywek != null ? " (wycofana)" : ""}
+        {nazwaWyswietlana(klub?.nazwa)}{klub?.karaPunktowa ? ` (−${klub.karaPunktowa} pkt)` : ""}{klub?.wycofanaZRozgrywek != null ? " (wycofana)" : ""}
       </Text>
       {kolumny ?? <Text style={[st.maly, { fontSize: 12 }]}>{w.m} m · {w.bz}:{w.bs}</Text>}
       <Text style={{ color: ja ? M.akcent : K.tekst, fontWeight: "900", width: 30, textAlign: "right" }}>{w.pkt}</Text>
@@ -53,6 +54,6 @@ export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
   );
   const styl = [st.wiersz, { gap: 8, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 8, backgroundColor: ja ? akcentA(0.14) : "transparent", overflow: "hidden" as const }];
   return onPress
-    ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${nr}. ${klub?.nazwa ?? ""}, ${w.pkt} pkt${strefa ? `, ${({ awans: "strefa awansu", lm: "Liga Mistrzów", le: "Liga Europy", lk: "Liga Konferencji", barazA: "baraż o awans", barazU: "baraż o utrzymanie", spadek: "strefa spadku" } as const)[strefa]}` : ""}`} style={[...styl, { minHeight: 32 }]}>{tresc}</Pressable>
+    ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${nr}. ${nazwaWyswietlana(klub?.nazwa) ?? ""}, ${w.pkt} pkt${strefa ? `, ${({ awans: "strefa awansu", lm: "Liga Mistrzów", le: "Liga Europy", lk: "Liga Konferencji", barazA: "baraż o awans", barazU: "baraż o utrzymanie", spadek: "strefa spadku" } as const)[strefa]}` : ""}`} style={[...styl, { minHeight: 32 }]}>{tresc}</Pressable>
     : <View style={styl}>{tresc}</View>;
 }

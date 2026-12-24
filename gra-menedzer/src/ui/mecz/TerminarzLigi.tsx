@@ -1,6 +1,7 @@
 // Terminarz i wyniki kolejki całej ligi (każdy szczebel Twojej piramidy): wybór ligi i kolejki, wszystkie mecze z herbami
 // i wynikami. Dotknięcie meczu → karta meczu (relacja albo zapowiedź) — src/ui/mecz/KartaMeczu.tsx.
 import { useState } from "react";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { KatJun, Liga, StanGry } from "../../engine/types";
 import { mojaLiga } from "../../engine/sezon";
@@ -68,17 +69,17 @@ export function TerminarzLigi({ s, otworz, juniorzy }: { s: StanGry; otworz: (m:
           <Pressable key={i} onPress={() => otworz(liga.jun ? { dom: d, gosc: g, wynik: null, wynikTekst: w ? `${w.gd}:${w.gg}` : undefined, kolejka: r, rozgrywki: liga.nazwa, data: data || undefined }
             : { dom: d, gosc: g, wynik: (w as Liga["wyniki"][number][number]) ?? null, liga: liga.liga, kolejka: r, rozgrywki: nazwaLigi(liga.nazwa), data })}
             style={({ pressed }) => [st.wiersz, { minHeight: 44, paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia, gap: 6, opacity: pressed ? 0.6 : 1 }, moj && { backgroundColor: akcentA(0.08), borderRadius: 8 }]}>
-            <Text numberOfLines={2} style={[st.tekst, { flex: 1, fontSize: 13, textAlign: "right", fontWeight: d === s.mojKlub ? "900" : "600" }]}>{kd.nazwa}</Text>
+            <Text numberOfLines={2} style={[st.tekst, { flex: 1, fontSize: 13, textAlign: "right", fontWeight: d === s.mojKlub ? "900" : "600" }]}>{nazwaWyswietlana(kd.nazwa)}</Text>
             <Herb klub={kd} rozmiar={20} />
             <View style={{ minWidth: 50, paddingVertical: 3, borderRadius: 6, backgroundColor: w ? "rgba(0,0,0,0.3)" : "transparent", borderWidth: 1, borderColor: w ? K.linia : "transparent" }}>
               <Text style={{ color: w ? K.tekst : K.szary, fontWeight: "900", textAlign: "center", fontSize: 14 }}>{w ? (w.anulowany ? "anul." : `${w.gd}:${w.gg}${w.walkower ? " vo" : ""}`) : "–:–"}</Text>
             </View>
             <Herb klub={kg} rozmiar={20} />
-            <Text numberOfLines={2} style={[st.tekst, { flex: 1, fontSize: 13, fontWeight: g === s.mojKlub ? "900" : "600" }]}>{kg.nazwa}</Text>
+            <Text numberOfLines={2} style={[st.tekst, { flex: 1, fontSize: 13, fontWeight: g === s.mojKlub ? "900" : "600" }]}>{nazwaWyswietlana(kg.nazwa)}</Text>
           </Pressable>
         );
       })}
-      {pauzuje.length > 0 && <Text style={[st.maly, { marginTop: 6 }]}>Pauzuje: {pauzuje.map((id) => s.kluby[id]?.nazwa).filter(Boolean).join(", ")}</Text>}
+      {pauzuje.length > 0 && <Text style={[st.maly, { marginTop: 6 }]}>Pauzuje: {pauzuje.map((id) => nazwaWyswietlana(s.kluby[id]?.nazwa)).filter(Boolean).join(", ")}</Text>}
     </View>
   );
 }

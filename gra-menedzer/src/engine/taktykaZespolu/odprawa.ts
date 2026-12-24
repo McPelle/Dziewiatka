@@ -44,7 +44,9 @@ const nz = (s: StanGry, id?: string) => (id && s.zawodnicy[id] ? imieINazwisko(s
 /** Odprawa na najbliższy mecz (albo z podanym rywalem). `nasi` — nasza przewidywana XI (domyślnie s.taktyka.sklad). */
 export function odprawaPrzedmeczowa(s: StanGry, rywal?: { klubId: string; uSiebie: boolean; puchar: boolean }): Odprawa | null {
   const r = rywal ?? najblizszyRywal(s); if (!r || !s.kluby[r.klubId]) return null;
-  const nasi = (s.taktyka?.sklad ?? []).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+  let nasi = (s.taktyka?.sklad ?? []).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+  // pusty skład (przed pierwszym ustawieniem / zmiana klubu): najlepsza jedenastka klubu — inaczej różnica sił liczona od zera
+  if (nasi.length < 11) nasi = (s.kluby[s.mojKlub]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean).sort((x, y) => y.umiej - x.umiej).slice(0, 11) as Zawodnik[];
   const a = analizujRywala(s, r, nasi);
   const { formacja, xi } = przewidywanaXI(s, r.klubId);
   const raport = bonusRaportuRywala(s, s.mojKlub, r.klubId) > 1;

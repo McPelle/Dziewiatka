@@ -43,6 +43,10 @@ export const KOL = {
 } as const;
 export { akcentA };
 
+/** 2.1.22 (sesja 2, przegląd ekranów G2-A): dolny próg rozmiaru tekstu w grze — 10 px. Mniejszy tylko celowo (grafika TV, mapa,
+ *  karta kolekcjonerska, edytor boiska) i z komentarzem „ds: drobny druk” w stylu; pilnuje tego test parytetu (sekcja 256). */
+export const TEKST_MIN = 10;
+
 /** Typografia: skala modułowa ~1.2; cyfry tabelaryczne ustawione globalnie w styl.ts. */
 type Tekst = { fontSize: number; fontWeight: "500" | "600" | "700" | "800" | "900"; letterSpacing?: number; lineHeight?: number; textTransform?: "uppercase"; fontFamily?: string };
 const t = (fontSize: number, fontWeight: Tekst["fontWeight"], reszta: Partial<Tekst> = {}): Tekst => ({ fontSize, fontWeight, fontFamily: CZCIONKA, ...reszta });

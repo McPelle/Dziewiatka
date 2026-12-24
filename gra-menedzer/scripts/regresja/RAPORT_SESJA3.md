@@ -951,3 +951,243 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Brak nazwisk (skład zastępczy bez osób) i naszywki rozgrywek hali i plaży.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Naszywka rozgrywek i herb sekcji na strojach hali i plaży (wspólny kod 11 × 11, 2.1.20, KONTROLA 125)
+- **Zrobione:** naszywkiFP, przekazanie naszywek do sceny (Mecz3DFP, harness, MeczGrany3D), herb sekcji klubu na plaży; test w sekcji 100, podgląd.
+- **Źródło:** zasada naszywek 11 × 11 (generatorNaszywek: liga bez emblematu → znak związku).
+- **Model gry:** —
+- **Ryzyka:** Futsal Ekstraklasa ma własne logo (Futsal Ekstraklasa sp. z o.o.); bez licencjonowanego pliku w zasobach zostaje znak PZPN.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kadry hali i plaży z prawdziwych osób świata: nazwiska na plecach, twarze z DNA (2.1.20, KONTROLA 126)
+- **Zrobione:** skladyFP.ts, podpięcie w scenaMeczuFP, test w sekcji 100 (unikalność, pełnoletni, bramkarz, numery, 7 ms), podgląd zbliżeń z nazwiskami.
+- **Źródło:** Futsal Ekstraklasa art. 32.2 (stałe numery).
+- **Model gry:** dobór z klubów miasta i województwa; kadra 12.
+- **Ryzyka:** Kadry służą scenie i nadrukom. Wyniki ligi hali dalej liczy siła drużyny (liga.ts), nie te osoby — wyrównanie przy kolejnym kroku (zarząd / transfery).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Budżet drużyn hali i plaży z umów sponsorskich i producenta (wspólny kod 11 × 11, 2.1.20, KONTROLA 127)
+- **Zrobione:** budzet.ts — sponsorzy i producent z umów; test H32 dopasowany (suma sponsorów wg szczebla).
+- **Źródło:** —
+- **Model gry:** kwoty z widełek 11 × 11 na szczeblu finansowym hali (liga + 3).
+- **Ryzyka:** Brak negocjacji umów sponsorskich dla drużyn hali (klub gracza w 11 × 11 negocjuje; drużyna hali — umowy jak klub AI).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Komentarz meczu 11 × 11 bez powtórzeń tej samej frazy (audyt komentarza, 2.1.20, KONTROLA 128)
+- **Zrobione:** Pomiar 12 + 12 meczów: EK 5,4 → 0,1 powtórzenia na mecz (zostaje chroniona linia gola tego samego strzelca), klasa C 9,4 → 0,3. Los.wez z pamięcią fraz (jedno losowanie jak dotąd, tylko zdania ≥ 30 znaków), wybierzFraze dla kibiców, zapora bezPowtorzen (akcja/kibice/info/taktyka; gole, kartki, VAR, urazy, przerwy i doliczony — zawsze), warianty słupka, tablicy zmian i VAR po golu (sedziowieLive, kolejno wg numeru), m.frazy w zapisie (P43: zapis w trakcie 12/12). Test w sekcji 100. Pokrycie zdarzeń: spalony, VAR, rożne, zmiany, kartki, karne, doliczony 12/12; kontuzje 3/12.
+- **Źródło:** —
+- **Model gry:** warianty fraz (teksty gry).
+- **Ryzyka:** Sekcja 18 (zgoda) pada od scalenia sesji 7 (strażnik imion c34ae7652/85a02fba1/b2b5c32dc) — zgłoszone sesji 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Głos i styl komentatorów z DNA, odmiana klubów ze skrótem, bramka LanguageTool komentarza (audyt komentarza, 2.1.20, KONTROLA 129)
+- **Zrobione:** 900 komentatorów świata: 900 różnych DNA i profili głosu, styl (cechy + powiedzonka) różny u 900/900. Widok 2D: zamiast ogólnego głosu „komentator” — sprawozdawca duetu (wspólne duetZMeczu dla napisów 3D i 2D). LanguageTool 6.6 lokalnie na 1831 liniach komentarza (24 mecze: EK, IV liga, klasa C): uwagi 96 → 83; prawdziwe błędy usunięte (dopełniacz po skrócie klubu, „Jr..”, mała litera po „!”). Zostają fałszywe alarmy LT: sam skrót po „dla” (MKS/LKS/TS — LT nie zna nieodmiennych skrótów), „Kontra Widzewa Łódź”, „chorągiewki rożne”, „3:2 Piast”. Testy w sekcji 73.
+- **Źródło:** Poradnia językowa PWN — nazwa po skrótowcu odmienia się („zawodnik MKS Pogoni Siedlce”); LanguageTool (LGPL) lokalnie.
+- **Model gry:** profil głosu z DNA (generator głosów gry).
+- **Ryzyka:** Odmiana dotyczy wszystkich tekstów z dopKlubu/narzKlubu (nie tylko komentarza) — rdzeń nieznany słownikowi zostaje bez zmian. Sekcja 18 (zgoda) — znany błąd z obszaru sesji 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Oprawa TV meczu 3D hali i plaży (MostOprawyFP sesji 7) jako nakładka 2D (2.1.20, KONTROLA 130)
+- **Zrobione:** MostOprawyFP (59bfdea31 sesji 7, przeniesione 1:1) podpięty w Mecz3DFP nad MeczGrany3D; tablica z relacji meczu do minuty sceny; herbBelki przeniesione do HerbFP (wspólne z panelem); HUD sceny nie rysuje drugiej tabelki dla hali/plaży (osobny commit w obszarze sesji 4). PODGLĄD: scripts/regresja/zrzuty_sesja3/oprawa/. Test w sekcji 100 (wynik końcowy tablicy = wynik ligi).
+- **Źródło:** Przepisy gry w futsal (time-out, faule akumulowane) — w oprawaTV sesji 7.
+- **Model gry:** —
+- **Ryzyka:** Nagłośnienie spikera (`naglosnienie`) czeka na wydanie 2.1.19 — mow() w mojej gałęzi jeszcze go nie ma; pełne scalenie sesji 7 dopiero po zrodla-gry 2.1.19.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Strój bramkarza hali i plaży wg Przepisu 4 (2.1.20, KONTROLA 131)
+- **Zrobione:** StrojDyscypliny.bramkarz: rekawice, ochraniaczeKolan („dozwolone”), kolorOchraniaczy; dlugieSpodnie potwierdzone; README tabela strojów; test w sekcji 100. Same dane, bez zmian w 3D.
+- **Źródło:** FIFA Futsal Laws of the Game 2025/26, Przepis 4 pkt 3–4, s. 38–39; FIFA Beach Soccer Laws of the Game 2024/25, Przepis 4 pkt 3–4, s. 38–39 (cytaty w komentarzu profilDyscypliny3d.ts).
+- **Model gry:** —
+- **Ryzyka:** Przepisy pozwalają, nie nakazują — czy bramkarz rzeczywiście ubiera rękawice/spodnie, wybiera model postaci (sesja 5).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Przejścia między drużynami hali i plaży oraz agent przy ofercie — poziom podstawowy wspólnym kodem 11 × 11 (2.1.20, KONTROLA 132)
+- **Zrobione:** OfertaFP.agent/prowizja/przejscie (pola opcjonalne); agentOferty (bez losowań); ofertyDnia — oferty przejścia dla dyscypliny głównej, AI przechodzi wyżej albo za lepszy zwrot; przyjmijOferteFP → przejdz (zakonczUdzial + dolacz, tylko w otwartym oknie); panel: agent, wynagrodzenie, przejście. Test w sekcji 100 w obu trybach.
+- **Źródło:** FE art. 9.3; PZPN II/25 art. 10 ust. 5–7; II/29 art. 5 ust. 5; VII/104 art. 4; regulamin agentów PZPN (agenciFifa).
+- **Model gry:** decyzja AI o przejściu; zwrot kosztów jako podstawa wynagrodzenia agenta; liczba meczów sezonu = liczba terminów ligi.
+- **Ryzyka:** Losowania ofert bez zmian (losFP z ziarna osoby i dnia); nowe oferty przejścia pojawiają się tylko u osób z dyscypliną główną.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Zarząd sekcji hali i plaży: cel sezonu i jego ocena — zasada zarządu 11 × 11 (2.1.20, KONTROLA 133)
+- **Zrobione:** zarzad.ts (czyste funkcje), widok + linia w panelu; test w sekcji 100.
+- **Źródło:** strefy tabeli z regulaminów (piramida.ts); zasada celu — swiat.celSezonu 11 × 11.
+- **Model gry:** ranga = siła drużyny (bez renomy); czołówka = 3 najsilniejsze; cel czołówki w lidze z play-off — czołowa czwórka.
+- **Ryzyka:** Brak konsekwencji niespełnienia (zwolnienie, budżet) — poziom podstawowy.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Komplety hali i plaży jako dane i ekonomia: liczba kompletów, kolizja barw, zgłoszenie kolorów, umowa sprzętowa (2.1.20, KONTROLA 134)
+- **Zrobione:** komplety.ts, stałe KOMPLETY_SPRZETU i UDZIAL_SPRZETU_DOMYSLNY wyjęte do generatorSponsorow/szczebel (osobny commit 999c5b437, wartości bez zmian), widok + panel; test w sekcji 100.
+- **Źródło:** Regulamin Futsal Ekstraklasy 2024/25 i kolejne (tekst jednolity 28.08.2024), art. 32.5, 32.1, 10.8; FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 4 pkt 3.
+- **Model gry:** niższe ligi futsalu jak FE; plaża — goście zmieniają; 2 komplety bramkarskie.
+- **Ryzyka:** zmieniajacyStrojFP — dane do doboru kompletów w scenie (wygląd po stronie ChatGPT).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Licencja hali w panelu (Przepisy Licencyjne futsalu V/85 I.04) (2.1.20, KONTROLA 135)
+- **Zrobione:** wiersz w panelu z istniejącego licencjaOK; po awansie obiekt liczony dla nowego szczebla (hala licencjonowana). Rozbudowa obiektu — pytanie do koordynatora (hale wynajmowane, nie budowane).
+- **Źródło:** PZPN V/85 z 25.05.2021, I.04; FIFA Futsal Laws 2025/26, Przepis 1.
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Audyt rozgrywek hali i plaży — 3 sezony (2.1.20, KONTROLA 136)
+- **Zrobione:** Audyt 3 sezonów: FE 16 drużyn, 30 kolejek, play-off 1–8 (ćwierćfinał i półfinał do 2 zwycięstw, finał do 3, o 3. miejsce do 2; pary i gospodarze wg art. 4.2.1), spadek 14–16 = 2 zwycięzców grup I ligi + zwycięzca barażu (art. 7.2); I liga 2 × 12 (awans 1, baraż 2, spadek 11–12); II liga 4 × 8 (awans 1, spadek 7–8); III liga ZPN — baraż mistrzów par ZPN; plaża Ekstraklasa 10 (każdy z każdym, MP 1–8, spadek 9–10) ↔ 1 Liga awans 1–2; Puchar Polski futsalu (etap ZPN → I runda … finał), plażowy (grupy → ćwierćfinał … finał). FE 2026/27: para Przemyśl–Katowice dwa razy w Przemyślu — jak w opublikowanym terminarzu (README). Test w sekcji 100.
+- **Źródło:** Regulamin Futsal Ekstraklasy (tekst jednolity 28.08.2024) art. 4, 7; uchwały PZPN II/25 (I/II liga), II/29 (plaża 2026).
+- **Model gry:** spadek z Ekstraklasy plażowej 9–10 (regulamin nie podaje liczby); regulaminy I/II ligi i plaży na 2026/27 — jak ostatnie opublikowane.
+- **Ryzyka:** Skład lig poza drużynami osób generowany co sezon (wersja streszczona) — awanse i spadki śledzone dla drużyn osób.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kalendarz hali i plaży: kolizje z meczem 11 × 11 u wszystkich łączących, okna kadr futsalu FIFA (2.1.20, KONTROLA 137)
+- **Zrobione:** meczLigowyKlubuWDniu (osobny commit w obszarze kalendarza, reguła bez zmian), warunek kolizji w dzien.ts dla klubów AI, OKNA_FIFA_FUTSAL + oknaFifaFutsal + naZgrupowaniu, PowolanieFP.od/do (opcjonalne). Test w sekcji 100; sekcje 66–69, 82 ✓; 18 — znany błąd sesji 7.
+- **Źródło:** FIFA Futsal International Match Calendar 2025–2028 (digitalhub.fifa.com, 28.08.2025); uchwała PZPN VII/104.
+- **Model gry:** okna po 2028; terminy U-19 i plaży.
+- **Ryzyka:** Wyniki lig hali u osób z klubów AI mogą się zmienić (osoba opuszcza mecz w dniu meczu 11 × 11) — losowania bez zmian (losFP z ziarna).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kadry hali i plaży wspólnym kodem powołań 11 × 11: prawo gry dla Polski, zgrupowanie 11 × 11 blokuje mecz hali (2.1.20, KONTROLA 138)
+- **Zrobione:** progKadry + kwalifikujeSieDoPolski; kadryFPDnia woła progKadry (te same warunki, bez dubla); naKadrze w filtrze meczu hali. Test w sekcji 100; 66–69 ✓.
+- **Źródło:** wspólne API powołań (generatorReprezentacji/powolaniaApi: zał. 1 RSTP FIFA — obowiązek zwolnienia).
+- **Model gry:** —
+- **Ryzyka:** Wcześniej kadry hali mogły powołać obcokrajowca — teraz nie.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kalibracja silnika futsalu z oficjalnymi sprawozdaniami Futsal Ekstraklasy 2025/26 (2.1.20, KONTROLA 139)
+- **Zrobione:** Norma z 240 sprawozdań FE 2025/26; poprawki tylko poza normą (remisy, czerwone); test w sekcji 100 (960 meczów w normie). Zgodność zapisów 2.1.18 (188738b48): III liga po 120 dniach i IV liga na koniec sezonu — wczytanie, 365 dni gry, 0 błędów i ostrzeżeń (scripts/zgodnosc-zapisow); widok hali i plaży (agent, cel zarządu, komplety, obiekt, kadry) na tych zapisach przed i po roku gry — 0 wyjątków, bez undefined/NaN.
+- **Źródło:** futsalekstraklasa.pl — terminarz i sprawozdania sezonu 2025/26.
+- **Model gry:** sposób uzyskania remisów (osobny los); plaża bez kalibracji.
+- **Ryzyka:** Wyniki lig futsalu się zmieniają (remisy, czerwone) — losowania bez zmian.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Mecz z modelu na żywo: zdarzenie zmiany z zawodnikiem schodzącym (protokół meczu) (2.1.20, KONTROLA 140)
+- **Zrobione:** meczZeScenariusza: `za: x.schodzi` w zdarzeniu zmiany (wcześniej brak — protokół P47 gubił zmienników: na wariancie B 2.1.19 sekcja 240 „bramki w protokole = wynik” 2/4). Diagnoza wariantu B dla sesji 6: 18/74/139 — zapasowe ziarnoPogody (S6), 249 — ziarno meczu gracza w tle (85415e6e1) przy logice asystenta zależnej od trybu.
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Brak — dodatkowe pole zdarzenia (opcjonalne w typie).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Żółte kartki w lidze futsalu wg normy FE 2025/26 (2.1.20, KONTROLA 141)
+- **Zrobione:** MeczFP.zolte (opcjonalne), ZOLTE_FUTSAL 1,63, los „zolteFE”; w kalibracji: 1,62 na mecz (960 meczów). Plaża — brak norm (luka).
+- **Źródło:** futsalekstraklasa.pl — sprawozdania sezonu 2025/26 (391 żółtych w 240 meczach).
+- **Model gry:** rozkład między drużynami (słabsza częściej).
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Trening hali i plaży wspólną jednostką rozwoju 11 × 11 (rozwinCel, fokusDotyczy) (2.1.20, KONTROLA 142)
+- **Zrobione:** treningDnia: fokusDotyczy (filtr celów, jedno losowanie jak dotąd) i rozwinCel zamiast rozwinUmiejetnosc; boost liczony z faktycznej zmiany. Akademia futsalu już bierze juniorów z akademii klubu 11 × 11. Licencje UEFA Futsal — propozycja sesji 5 (rozszerzyć typ Licencja w licencje.ts) do uzgodnienia z właścicielem pliku. Test w sekcji 100; 66–69 ✓.
+- **Źródło:** audyt sesji 5 (docs/AUDYT_SZKOLENIA_2120.md).
+- **Model gry:** —
+- **Ryzyka:** Bramkarze w hali rozwijają inne cechy niż wcześniej.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Finanse sekcji hali i plaży: plan budżetu jak kluby 11 × 11, wynagrodzenia, ochrona, kary regulaminowe (2.1.20, KONTROLA 143)
+- **Zrobione:** budzetDruzyny: fundusz zawodników z planu budżetu, ochrona, premie amatorów, pokrycie gminy/składek u amatorów, kara art. 14.2; szczebelFinansowyFP plaża +5. Test w sekcji 100 (3 sezony, 6 lig).
+- **Źródło:** Regulamin Futsal Ekstraklasy (tekst jednolity 28.08.2024) art. 14.2; uchwały II/24, II/25, II/29 (kwoty w H32).
+- **Model gry:** plan budżetu, szczebel finansowy, bilety.
+- **Ryzyka:** Kwoty sponsorów plaży w panelu spadają (szczebel +5).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Statystyki hali i plaży w historii kariery zawodnika (2.1.20, KONTROLA 144)
+- **Zrobione:** HistoriaKariery: blok „Futsal i piłka plażowa” pod etapami klubowymi (te same wiersze, sumy, flaga), odczyt stanu bez zapisu; ten sam komponent w ProfilZawodnika i KarieraZawodnika — układ menu bez zmian. Test w sekcji 100 (statyczny).
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Nie sprawdzone zrzutem ekranu (tylko tsc i test statyczny).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Juniorzy futsalu: akademie klubów z sekcją futsalu w MMP U-19 i U-17 (2.1.20, KONTROLA 145)
+- **Zrobione:** edycjaMMP: najpierw drużyny akademii w ZPN (losowanie drużyny z modelu zużyte jak dotąd), osoba-junior nie wypiera akademii innego klubu; U-15 i U-13 — tylko klub z zapisanymi juniorami. Test w sekcji 100 (11 / 11 drużyn akademii, bez duplikatów).
+- **Źródło:** uchwały PZPN II/28 (MMP) i V/85 S.01 (akademia futsalu).
+- **Model gry:** siła drużyny akademii z ligi juniorów 11 × 11; minimalny skład 8.
+- **Ryzyka:** Nowe edycje MMP (sezony od teraz) — zapisane edycje bez zmian.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Rynek hali i plaży: jedna liga preferowana na zawodnika, ciągłość kadr, bez duplikatów i pustych kadr (2.1.20, KONTROLA 146)
+- **Zrobione:** 3 sezony (2026–2028): duplikaty między ligami futsalu 93 → 0, puste kadry 0, emeryci i zawodnicy bez klubu 0, ciągłość kadr rok do roku 67% / 38% (emerytury, awanse i spadki klubów 11 × 11 — naturalna rotacja); bramkarz w każdej drużynie. Test w sekcji 100 (64 drużyny, 768 zawodników).
+- **Źródło:** uchwała PZPN VII/104 art. 4 (jeden klub drugiej dyscypliny w sezonie).
+- **Model gry:** dobór lig preferowanych (szczebel, województwo, hasz); uzupełnienie z puli ZPN.
+- **Ryzyka:** Kadry drużyn FP w istniejących zapisach zmienią się od razu (liczone z puli, nie zapisane).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Asystent AUTO meczu hali i plaży: skład, zmiany hokejowe, lotny bramkarz — ta sama funkcja dla gracza i AI (2.1.20, KONTROLA 147)
+- **Zrobione:** asystentFP.ts (czyste funkcje), skladMeczowyFP przez piatkaAuto, minutaFP: lotny i naBoisku (gdy ławki), scenaMeczuFP podaje ławki. Test w sekcji 100; 66–69 ✓.
+- **Źródło:** FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 3 (zmiany bez limitu); skuteczność 5 na 4 — aiZawodnika3d/hala.ts.
+- **Model gry:** cykl rotacji 7 min (4 + 3), próg lotnego bramkarza.
+- **Ryzyka:** Scena 3D (ChatGPT/sesja 4) musi odczytać naBoisku i lotny z minuty, żeby je pokazać.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Zgodność zapisów 2.1.18 z pracami FP 2.1.20 + kadry turniejów spoza piramidy (2.1.20, KONTROLA 148)
+- **Zrobione:** scripts/zgodnosc-zapisow (--ref 188738b48 — źródła 2.1.18): III liga po 120 dniach i IV liga na koniec sezonu, wczytanie + 365 dni: 0 błędów, 0 ostrzeżeń. Kontrola FP na tych zapisach przed i po roku: widok, kadry lig, budżet, minuta z asystentem — 0 wyjątków, bez undefined/NaN, duplikaty 0; puste kadry 12–29 → 0 (poprawka: turnieje spoza piramidy i ZPN bez województwa).
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Uwaga koordynatora sprzed: IV liga — „meczów ligowych +0” po przejściu sezonu (narzędzie, obszar 11 × 11 — przekazane sesji 4).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Prawdziwe hale Futsal Ekstraklasy 2026/27 w obiektach drużyn (2.1.20, KONTROLA 149)
+- **Zrobione:** obiektDruzyny: 15/16 klubów FE z prawdziwą halą (nazwa, adres, pojemność ze źródła; Bochnia 698, Olsztyn 500, Pniewy 420, Kazimierza Wielka 402, Bielsko-Biała 500); TEXOM Przemyśl — luka; Piast — pojemność z modelu (źródło nie mówi, która część areny). Losowania obiektu bez zmian. Plik danych 1:1 z 21e351616 (6be5fac05).
+- **Źródło:** data/haleFutsalu.ts (sesja 7) — strony klubów, operatorów hal, futsalekstraklasa.pl.
+- **Model gry:** wymiary boiska, wynajem, pojemność bez źródła.
+- **Ryzyka:** Pojemność hal z źródłem zmienia frekwencję i bilety tych drużyn.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Plaża: format turniejowy Ekstraklasy wg regulaminu II/29 — tester na 3 sezony (2.1.20, KONTROLA 150)
+- **Zrobione:** Tester sekcji 100 na 3 sezony plaży (2027–2029). Po scaleniu 2.1.19 (eb728f55d) format i punktacja zgodne z regulaminem; tekstu II/29 nie dało się pobrać ponownie (pzpn.pl: 403) — cytaty z README (wcześniej ze źródła).
+- **Źródło:** uchwała PZPN II/29 z 19.02.2026 art. 2 ust. 3, art. 8.
+- **Model gry:** terminy zjazdów (co 4 tygodnie od czerwca).
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kalendarz zawodnika w kilku sekcjach naraz: 0 kolizji przez 2 sezony; pełny parytet po scaleniu 2.1.19 (2.1.20, KONTROLA 151)
+- **Zrobione:** Po scaleniu claude/zrodla-gry (2.1.19, eb728f55d): pełny parytet OK (wszystkie sekcje, także 18), latka19 61/61, latka167 54/54. Kalendarz sekcji: 730 dni, 9 meczów FP + 31 meczów 11 × 11, 0 dni z dwoma meczami (skrypt scripts/futsalPlaza3d/kalendarzSekcji.ts, kod wyjścia 1 przy kolizji).
+- **Źródło:** uchwała PZPN VII/104 (łączenie dyscyplin).
+- **Model gry:** —
+- **Ryzyka:** Wielu meczów FP zawodnik łączący nie gra (pierwszeństwo 11 × 11 w weekendy) — zgodnie z zasadą, ale mało meczów hali przy klubie z wyższej ligi.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kariera zawodnika w hali i na plaży przez 3 sezony — kontrola ścieżki gracza (2.1.20, KONTROLA 152)
+- **Zrobione:** Skrypt kontrolny (kod wyjścia 1 przy wyjątku / undefined / braku ofert). Przebieg: 4 oferty, 2 prośby o zgodę, 1 odmowa klubu, letni turniej: 4 mecze, 2 gole, wpis w historii; 0 wyjątków, widok bez undefined/NaN. Ustalenie: zgoda w Extranecie wygasa 1 lipca (nowy sezon) w trakcie letniego turnieju — AI prosi sama, gracz przyciskiem „Poproś klub o zgodę” (bez prośby opuszcza mecze — zgodnie z zasadą, gracz decyduje).
+- **Źródło:** uchwała PZPN VII/104 (zgoda klubu macierzystego, sezon od 1 lipca).
+- **Model gry:** —
+- **Ryzyka:** Gracz, który nie poprosi o nową zgodę, opuszcza letnie mecze — panel pokazuje status „wygasła”.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Puchar Polski w futsalu 2026/27: format i terminy wg regulaminu — tester (2.1.20, KONTROLA 153)
+- **Zrobione:** Tester sekcji 100: pełna edycja 2026/27 (do zdobywcy). Regulamin PP w Futsalu Mężczyzn „na sezon 2025/2026 i następne” (II/29 z 11.08.2025) — obejmuje 2026/27; cytaty w README (pzpn.pl odpowiada 403). Terminy rund etapu II poza finałem — MODEL.
+- **Źródło:** uchwała Zarządu PZPN II/29 z 11.08.2025 (cytaty w README).
+- **Model gry:** daty rund 1/32–1/2, puchar ZPN 8 drużyn.
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Transfer 11 × 11 ↔ hala i plaża wg VII/104 — tester (2.1.20, KONTROLA 154)
+- **Zrobione:** Test sekcji 100 (bez zmian silnika — reguły działały): przejście zawodnika z kontraktem do klubu z sekcją futsalu i z powrotem przez granicę sezonu.
+- **Źródło:** uchwała Zarządu PZPN VII/104 z 30.07.2024, art. 3–4.
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

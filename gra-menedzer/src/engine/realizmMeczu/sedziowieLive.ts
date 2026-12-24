@@ -46,9 +46,12 @@ export function wpisySedziow(s: StanGry, m: MeczLive, R: StanRealizmu, op: Opraw
   for (let i = R.wid.zmiany; i < m.zmianyLog.length; i++) {
     const z = m.zmianyLog[i]; if (!L.szansa(0.35) || R.ileSedziow >= 9) continue;
     const we = s.zawodnicy[z.wchodzi], sch = s.zawodnicy[z.schodzi]; if (!we || !sch) continue;
-    const t = op?.tablicaZmian === "elektroniczna" ? `🔢 Sędzia techniczny${ob?.techniczny ? ` ${nzw(ob.techniczny)}` : ""} podnosi tablicę: zielone ${we.numer}, czerwone ${sch.numer}.`
-      : op?.tablicaZmian === "reczna" ? `🔢 Kierownik ${dopKlubu(s.kluby[z.klubId].nazwa)} unosi ręczną tabliczkę z numerami ${we.numer} i ${sch.numer} — sędzia przepuszcza zmianę przy linii środkowej.`
-      : m.zasady.powrotne ? `🔢 Zmiana powrotna zgłoszona sędziemu przy linii — ${we.numer} wchodzi, ${sch.numer} schodzi (może jeszcze wrócić).` : `🔢 Sędzia daje znak ręką — zmiana przy linii środkowej: ${we.numer} za ${sch.numer}.`;
+    // 2.1.20 (sesja 3, audyt komentarza): kilka wariantów każdej tablicy, kolejno wg numeru zmiany w meczu — bez powtórzeń tej samej frazy (bez losowania)
+    const tech = ob?.techniczny ? ` ${nzw(ob.techniczny)}` : "", kier = dopKlubu(s.kluby[z.klubId].nazwa), W = (t: string[]) => t[i % t.length];
+    const t = op?.tablicaZmian === "elektroniczna" ? W([`🔢 Sędzia techniczny${tech} podnosi tablicę: zielone ${we.numer}, czerwone ${sch.numer}.`, `🔢 Tablica w górze${tech ? ` — trzyma ją${tech}` : ""}: wchodzi ${we.numer}, schodzi ${sch.numer}.`, `🔢 Na elektronicznej tablicy zielone ${we.numer} i czerwone ${sch.numer} — zmiana.`, `🔢 Sędzia techniczny${tech} pokazuje zmianę: ${sch.numer} kończy, ${we.numer} wchodzi na boisko.`])
+      : op?.tablicaZmian === "reczna" ? W([`🔢 Kierownik ${kier} unosi ręczną tabliczkę z numerami ${we.numer} i ${sch.numer} — sędzia przepuszcza zmianę przy linii środkowej.`, `🔢 Ręczna tabliczka w górze: ${we.numer} za ${sch.numer}, zmiana przy linii środkowej.`, `🔢 Kierownik drużyny pokazuje tabliczkę — ${sch.numer} schodzi, ${we.numer} wchodzi.`])
+      : m.zasady.powrotne ? W([`🔢 Zmiana powrotna zgłoszona sędziemu przy linii — ${we.numer} wchodzi, ${sch.numer} schodzi (może jeszcze wrócić).`, `🔢 Kolejna zmiana powrotna: ${sch.numer} schodzi na ławkę, ${we.numer} wraca do gry.`, `🔢 Przy linii zmiana powrotna — ${we.numer} za ${sch.numer}, ten drugi może jeszcze wejść.`])
+      : W([`🔢 Sędzia daje znak ręką — zmiana przy linii środkowej: ${we.numer} za ${sch.numer}.`, `🔢 Zmiana przy linii środkowej: ${sch.numer} schodzi, ${we.numer} wchodzi.`, `🔢 Sędzia przepuszcza zmianę — na boisko wbiega ${we.numer}, zjeżdża ${sch.numer}.`, `🔢 ${we.numer} zastępuje ${sch.numer}, sędzia potwierdza zmianę gestem.`]);
     out.push({ min: minTxt, typ: "info", tekst: t }); R.ileSedziow++;
   }
   R.wid.zmiany = m.zmianyLog.length;
@@ -56,7 +59,7 @@ export function wpisySedziow(s: StanGry, m: MeczLive, R: StanRealizmu, op: Opraw
   if (op?.var && R.wid.kartki !== -1) {
     for (let i = 0; i < m.gole.length; i++) {
       const k = `var:check:${i}`; if (R.uzyte.includes(k)) continue; R.uzyte.push(k);
-      if (L.szansa(0.3) && m.gole[i].typ !== "karny") out.push({ min: minTxt, typ: "var", tekst: "📺 Krótka pauza przed wznowieniem — sędzia z palcem przy słuchawce, VAR sprawdza akcję bramkową. „Check complete” — gol uznany." });
+      if (L.szansa(0.3) && m.gole[i].typ !== "karny") out.push({ min: minTxt, typ: "var", tekst: ["📺 Krótka pauza przed wznowieniem — sędzia z palcem przy słuchawce, VAR sprawdza akcję bramkową. „Check complete” — gol uznany.", "📺 VAR sprawdza akcję bramkową — sędzia czeka z ręką przy słuchawce. Sprawdzenie zakończone, gol uznany.", "📺 Chwila ciszy na stadionie: wóz VAR przegląda akcję. „Check complete” — bramka zostaje.", "📺 Sędzia wstrzymuje wznowienie, VAR ogląda powtórki. Bez zastrzeżeń — gol uznany."][i % 4] }); // 2.1.20: warianty kolejno wg numeru gola (bez powtórzeń frazy)
     }
   }
   return out;
