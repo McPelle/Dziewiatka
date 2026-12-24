@@ -2,6 +2,7 @@
 // i mecz na żywo (MeczNaZywo: jeden mecz na stadionie mistrza, przy remisie od razu rzuty karne — bez dogrywki). Po meczu —
 // ceremonia wręczenia patery (MeczNaZywo → CeremoniaPucharu3D) i rozliczenie (engine/superpucharNaZywo.ts).
 import { useState } from "react";
+import { nazwaWyswietlana } from "../data/aliasyNazwKlubow";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import type { MeczLive } from "../engine/meczNaZywo";
@@ -24,7 +25,7 @@ export function PrzyciskSuperpucharu({ s, data, odswiez, onMecz, zawodnikId }: {
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: M.akcent, backgroundColor: K.karta2 }}>
       <Text style={[st.maly, { color: M.akcent, fontWeight: "900" }]}>🏆 STS SUPERPUCHAR POLSKI · {sp.data.split("-").reverse().join(".")}</Text>
-      <Text style={[st.tekst, { fontWeight: "800", marginTop: 2 }]}>{kd?.nazwa} — {kg?.nazwa} · 20:30</Text>
+      <Text style={[st.tekst, { fontWeight: "800", marginTop: 2 }]}>{nazwaWyswietlana(kd?.nazwa)} — {nazwaWyswietlana(kg?.nazwa)} · 20:30</Text>
       <Text style={st.maly}>Jeden mecz na stadionie mistrza. Remis po 90 minutach — od razu rzuty karne, bez dogrywki.</Text>
       <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
         <Pressable style={[st.przyciskMaly, { flex: 1, minHeight: 44, justifyContent: "center", alignItems: "center", borderColor: M.akcent }]} onPress={() => setLive(true)}>

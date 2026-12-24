@@ -1,4 +1,5 @@
 import { zl } from "./format";
+import { nazwaWyswietlana } from "../data/aliasyNazwKlubow";
 import { premiePucharuWoj } from "../engine/nagrody";
 import { odm } from "../engine/losuj";
 import { potwierdz } from "./okna";
@@ -181,7 +182,7 @@ function Drabinka({ s, otworz }: { s: StanGry; otworz: (m: MeczKarty) => void })
                 <View style={[st.wiersz, { gap: 6, marginTop: 1 }]}>
                   {s.kluby[wpis.przeciwnik] ? <Herb klub={s.kluby[wpis.przeciwnik]} rozmiar={16} /> : null}
                   <Text onPress={() => otworz(kartaPucharu(s, { dom: wpis.uSiebie ? s.mojKlub : wpis.przeciwnik, gosc: wpis.uSiebie ? wpis.przeciwnik : s.mojKlub, wynik: wpis.wynik }, nazwa))} style={[st.maly, { color: wpis.awans ? K.zielony : K.czerwony }]} numberOfLines={1}>
-                    {wpis.uSiebie ? "" : "@ "}{s.kluby[wpis.przeciwnik]?.nazwa ?? "?"} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}
+                    {wpis.uSiebie ? "" : "@ "}{nazwaWyswietlana(s.kluby[wpis.przeciwnik]?.nazwa) ?? "?"} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}
                   </Text>
                 </View>
               ) : jestBiezaca ? (
@@ -200,7 +201,7 @@ function Drabinka({ s, otworz }: { s: StanGry; otworz: (m: MeczKarty) => void })
             const moj = para.dom === s.mojKlub || para.gosc === s.mojKlub;
             return (
               <Text key={i} onPress={() => otworz(kartaPucharu(s, para, p.nazwaRundy))} style={[st.maly, { paddingVertical: 4, color: moj ? M.akcent : K.tekst, fontWeight: moj ? "700" : "400" }]} numberOfLines={1}>
-                {s.kluby[para.dom]?.nazwa ?? "?"} {para.wynik} {s.kluby[para.gosc]?.nazwa ?? "?"}
+                {nazwaWyswietlana(s.kluby[para.dom]?.nazwa) ?? "?"} {para.wynik} {nazwaWyswietlana(s.kluby[para.gosc]?.nazwa) ?? "?"}
               </Text>
             );
           })}
@@ -219,7 +220,7 @@ function PelnaDrabinka({ s, otworz }: { s: StanGry; otworz: (m: MeczKarty) => vo
   const nazwy = faza === "glowny" ? NAZWY_GLOWNY : pelnaDrabinka(s);
   const rozegrane = new Set(historia.map((h) => h.nazwa));
   const przyszle = nazwy.filter((n) => !rozegrane.has(n));
-  const nazwaKlubu = (id: string) => s.kluby[id]?.nazwa ?? "?";
+  const nazwaKlubu = (id: string) => nazwaWyswietlana(s.kluby[id]?.nazwa) ?? "?";
   const zdobywca = p.zdobywcaAI ?? (faza === "glowny" ? p.zdobywcaGlowny : p.zdobywcaRegion);
   return (
     <View style={st.karta}>
@@ -288,8 +289,8 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
           <LogoLigi nazwa="Superpuchar Polski" rozmiar={48} plakietka />
           <View style={{ flex: 1 }}>
             <Text style={st.naglowek}>Superpuchar Polski {s.superpuchar.sezon}</Text>
-            <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {s.superpuchar.zwyciezca}</Text>
-            <Text style={st.maly}>{s.superpuchar.zwyciezca} — {s.superpuchar.przegrany}: {s.superpuchar.wynik} · mistrz kontra zdobywca Pucharu Polski, przy remisie od razu rzuty karne</Text>
+            <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {nazwaWyswietlana(s.superpuchar.zwyciezca)}</Text>
+            <Text style={st.maly}>{nazwaWyswietlana(s.superpuchar.zwyciezca)} — {nazwaWyswietlana(s.superpuchar.przegrany)}: {s.superpuchar.wynik} · mistrz kontra zdobywca Pucharu Polski, przy remisie od razu rzuty karne</Text>
           </View>
           <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
         </Pressable>)}
@@ -347,7 +348,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
           <Herb klub={s.kluby[p.przeciwnik]} rozmiar={36} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={st.maly}>{p.ostatniMecz ? "Ostatni rywal" : "Rywal"}</Text>
-            <Text style={st.tekst}>{s.kluby[p.przeciwnik].nazwa}</Text>
+            <Text style={st.tekst}>{nazwaWyswietlana(s.kluby[p.przeciwnik].nazwa)}</Text>
             <Text style={st.maly}>{s.kluby[p.przeciwnik].pozaLiga ? "drużyna spoza lig" : nazwaLigi(s.ligi[s.kluby[p.przeciwnik].poziom - 1]?.nazwa)}</Text>
           </View>
           <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
