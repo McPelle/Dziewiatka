@@ -97,7 +97,6 @@ import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
-import { dopelnijSklad } from "./skladMinimum"; // B2: dopełnienie do 11 (akademia, rezerwy); walkower przy < 7 — ścieżka meczu S4
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
 import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
@@ -682,7 +681,7 @@ function* przygotujKolejkeEtapami(s: StanGry): Generator<void, void, undefined> 
     s.taktyka.reczneSloty = false;
   }
   if (s.taktyka.auto) for (const w of przedKolejkaSzatni(s)) wiadomosc(s, `🧑‍🏫 ${w}`); // 2.0.1: ustalenia z rozmów (SFG, obiecane minuty) — trener AI / asystent dotrzymuje słowa
-  dopelnijSklad(s); // B2: mniej niż 11 dostępnych — dopełnienie z kadry, akademii (16+) i rezerw (IFAB Przepis 3: min. 7)
+  // B2: dopełnienie do 11 dopiero przy ostatniej kontroli w dniu meczu (pzpnCykl.pzpnPrzedKolejka) — chwilowy brak ludzi w tygodniu nie zmienia kadry
   zapewnijBramkarza(s); // nigdy zawodnik z pola w bramce, gdy klub ma kogo powołać
   pilnujBramkarza(s); // poprawkiGracza: bramkarz w bramce, zawodnik z pola w bramce tylko świadomie, jeden bramkarz w XI
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca

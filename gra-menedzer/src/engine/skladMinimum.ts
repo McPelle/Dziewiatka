@@ -2,16 +2,23 @@
 // w bramce. Dopełnienie składu Twojego zespołu przy braku ludzi (przygotujKolejke, ostatnia kontrola pzpnPrzedKolejka).
 import { dostepny, przydzielSloty } from "./mecz";
 import { powodNieuprawnienia } from "./extranet";
-import { promujJuniora } from "./juniorzy";
+import { blokadaPowolania } from "./przepisyKadrowe/przyjeciaAkademii";
+import { blokadaZgloszenia } from "./kadryLimity";
 import { powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { imieINazwisko } from "./odmiana";
 import { wiadomoscP } from "./poprawkiGracza/stan";
 import type { StanGry, Zawodnik } from "./types";
 
+/** Junior z akademii powołany tylko na najbliższy mecz (przegląd kodu 2.1.22: bez trwałej promocji). Zwraca true, gdy powołany. */
+function powolajJunioraNaMecz(s: StanGry, z: Zawodnik): boolean {
+  if (blokadaZgloszenia(s, s.mojKlub, z) || blokadaPowolania(s, z.id)) return false;
+  const lista = s.powolaniKlubowi ?? []; if (!lista.includes(z.id)) s.powolaniKlubowi = [...lista, z.id];
+  return true;
+}
 /** IFAB Przepis 3 (B2): mecz nie może się rozpocząć, gdy drużyna ma mniej niż 7 zawodników. */
 export const MIN_ZAWODNIKOW_NA_MECZ = 7;
 /** Skład Twojego zespołu z mniej niż 11 zawodnikami (kontuzje, kartki, nieobecności): asystent dopełnia jedenastkę —
- *  najpierw dostępni z kadry pierwszego zespołu, potem juniorzy z akademii (16+, promocja jak przy bramkarzu), na końcu
+ *  najpierw dostępni z kadry pierwszego zespołu, potem juniorzy z akademii (16+, powołanie na mecz), na końcu
  *  zawodnicy innych zespołów klubu (rezerwy, PZPN IX/140 §4 — powołanie na mecz). Bez bramkarza pierwszeństwo ma bramkarz.
  *  Gdy w składzie i tak nie ma bramkarza, zawodnik z pola zostaje wyznaczony do bramki (koszulka bramkarza, Przepis 3).
  *  Ten sam kod dla kariery menedżera i zawodnika (AUTO i skład ręczny), meczu symulowanego i na żywo. */
@@ -34,9 +41,10 @@ export function dopelnijSklad(s: StanGry): void {
   };
   // 1) pierwszy zespół (także odpoczywający z rotacji — przy braku ludzi nikt nie odpoczywa)
   bierz(mk.zawodnicy.map((id) => s.zawodnicy[id]).filter(wolny).filter(uprawniony), () => true);
-  // 2) akademia: juniorzy 16+ zgłoszeni do seniorów (kadryLimity, blokady przyjęcia — promujJuniora). MODEL: wychowanek z własnej
+  // 2) akademia: juniorzy 16+ powołani na ten mecz (jak powołanie z rezerw — s.powolaniKlubowi, wracają po meczu), bez promocji,
+  //    umowy i pensji; blokady jak przy promocji (kadryLimity, przyjęcie do akademii). MODEL: wychowanek z własnej
   //    akademii (16+) jest już zarejestrowany w klubie, więc gra od razu — bez osobnej karty (brak dokładnego źródła PZPN co do wieku)
-  if (brak() > 0) bierz((mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(wolny).filter((z) => z.wiek >= 16 && uprawniony(z)), (z) => !promujJuniora(s, z.id));
+  if (brak() > 0) bierz((mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(wolny).filter((z) => z.wiek >= 16 && uprawniony(z)), (z) => powolajJunioraNaMecz(s, z));
   // 3) inne zespoły klubu (rezerwy): nie ci, którzy grają w swoim zespole; przepisy powołań (powolajZZespolu)
   if (brak() > 0) {
     const zajeci = new Set(zespolyKlubu(s, s.mojKlub).filter((k) => k.id !== s.mojKlub).flatMap((k) => s.ostatnieSklady?.[k.id] ?? []));
