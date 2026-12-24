@@ -70,7 +70,8 @@ const LISTA: Poz[] = [
   { nazwa: "ławka meczu: wyposażenie, siedziska", symbole: ["wyposazenieLawkiMeczu", "siedziskaLawki"] }, // 2.1.24 S7: hak otoczenia (otoczenieNowejSceny)
   { nazwa: "sztab na ławce: ubiór, akcesoria, osoby sztabu", symbole: ["ubiorSztabuKlubu", "dodajAkcesoriaSztabu", "osobaSztabuMeczu"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "otoczenie meczu wg szczebla (służby, media, podający)", symbole: ["planOtoczeniaMeczu"] }, // 2.1.24 S7: hak otoczenia
-  { nazwa: "reżyser trybun (fala, latarki, wychodzenie, reakcje) i rozgrzewka rezerwowych", symbole: ["nowyRezyserTrybun", "celRozgrzewki"], brak: B("26.12", "S7/S4", "scena wzorcowa: żywe trybuny — nowa scena nie woła stad.aktualizuj (kibice bez czasu animacji) — reżyser bez efektu; rozgrzewka: rezerwowi to osoby sceny") },
+  { nazwa: "reżyser trybun (fala, latarki, wychodzenie po meczu)", symbole: ["nowyRezyserTrybun"] },
+  { nazwa: "rozgrzewka rezerwowych", symbole: ["celRozgrzewki"], brak: B("26.12", "S7/S4", "scena wzorcowa — rezerwowi to osoby ławki z haka otoczenia; rozgrzewka przy linii") },
   // 2.1.24 (S7, otoczenie nowej sceny przez hak): elementy starej sceny jeszcze nieprzeniesione — z wersją docelową (koordynator 24.12)
   { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"], brak: B("2.2.0", "S7") },
   { nazwa: "intruz na murawie (wtargnięcie)", symbole: ["intruzT"], brak: B("2.2.0", "S7") },
