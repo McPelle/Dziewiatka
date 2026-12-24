@@ -10,7 +10,7 @@ import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import { sluchajZdarzen3D, type Strona } from "../three/zdarzenia3d";
 import { glosMeczu } from "./glosKomentatora";
-import { Komentator, type Wypowiedz } from "./komentator";
+import { Komentator, type KontekstKomentarza, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
 import { rundaPP, skladObsady } from "../../engine/generatorSedziow/zasady";
@@ -26,13 +26,34 @@ export interface OpcjeKomentarza { widzow: number; pojemnosc: number; derby?: bo
 
 const CZAS_NAPISU = (w: Wypowiedz) => Math.min(6500, 2200 + w.tekst.length * 55 + (w.prio >= 9 ? 1200 : 0));
 
-export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: MeczLive; o: OpcjeKomentarza; wlaczony?: boolean }) {
+/** 2.1.23 (hala i plaża): komentarz meczu, którego drużyny nie są klubami świata gry — kontekst (duet z puli świata, osoby, drużyny)
+ *  składa wywołujący (ui/futsalPlaza/komentarzFP); `klucz` — nowy mecz; `podlacz` dostaje komentatora (zdarzenia spoza szyny 3D:
+ *  przerwa na żądanie, faule akumulowane z silnika hali) i zwraca odpięcie. Reszta (napisy, głos, szyna zdarzeń 3D) — bez zmian. */
+export interface KomentarzWlasny { kontekst: KontekstKomentarza; klucz: string; podlacz?: (k: Komentator) => (() => void) | void }
+
+export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: StanGry; m?: MeczLive; o: OpcjeKomentarza; wlaczony?: boolean; wlasny?: KomentarzWlasny }) {
   const [tryb, setTryb] = useState(trybKomentarza());
   const [linie, setLinie] = useState<{ w: Wypowiedz; id: number; do: number }[]>([]);
   const nr = useRef(0);
   useEffect(() => subskrybujKomentarz(() => { setTryb(trybKomentarza()); if (!komentarzGlos()) glosMeczu.zatrzymaj(); }), []);
   useEffect(() => {
     if (!wlaczony || tryb === "wyl") return;
+    const wyjscie = (w: Wypowiedz) => {
+      try { const d = (window as unknown as { __komentarz3d?: { wypowiedzi: string[] } }).__komentarz3d; if (d) { d.wypowiedzi.push(`${Math.round(w.t / 100) / 10}s p${w.prio} ${w.osoba?.nazwisko ?? ""}: ${w.tekst}`); if (d.wypowiedzi.length > 200) d.wypowiedzi.shift(); } } catch { /* */ }
+      if (komentarzGlos()) glosMeczu.powiedz(w);
+      if (komentarzNapisy()) { const id = ++nr.current; setLinie((l) => [...l.slice(-1), { w, id, do: performance.now() + CZAS_NAPISU(w) }]); }
+    };
+    const uruchom = (k: Komentator, podlacz?: KomentarzWlasny["podlacz"]) => {
+      const diag = { zdarzenia: 0, wypowiedzi: [] as string[], statystyka: k.statystyka, duet: [k.duet.sprawozdawca, k.duet.ekspert].map((x) => `${x.rola}: ${x.imie} ${x.nazwisko}`) }; // diagnostyka (testery na buildzie): window.__komentarz3d
+      try { const w = window as unknown as { __komentarz3d?: { instancje: number } & typeof diag }; w.__komentarz3d = { ...diag, instancje: (w.__komentarz3d?.instancje ?? 0) + 1 }; } catch { /* */ }
+      if (komentarzGlos()) glosMeczu.przygotujMecz(); // K12: rozgrzanie głosów gry i tryb wg szybkości urządzenia
+      const odp = sluchajZdarzen3D((z, t) => { k.przyjmij(z, t); try { const d = (window as unknown as { __komentarz3d: typeof diag }).__komentarz3d; d.zdarzenia++; } catch { /* */ } });
+      const zegar = setInterval(() => { const t = performance.now(); k.tik(t); setLinie((l) => (l.some((x) => x.do < t) ? l.filter((x) => x.do >= t) : l)); }, 250);
+      let odpZew: (() => void) | void; try { odpZew = podlacz?.(k); } catch { /* */ }
+      return () => { odp(); clearInterval(zegar); glosMeczu.zatrzymaj(); try { odpZew?.(); } catch { /* */ } };
+    };
+    if (wlasny) return uruchom(new Komentator(wlasny.kontekst, wyjscie), wlasny.podlacz);
+    if (!m) return;
     const strona = (id: string): Strona | undefined => ([...m.dom.naBoisku, ...m.dom.lawka, ...m.dom.zagrali].includes(id) ? "dom" : [...m.gosc.naBoisku, ...m.gosc.lawka, ...m.gosc.zagrali].includes(id) ? "gosc" : undefined);
     const kD = s.kluby[m.dom.klubId];
     // K2: rodzaj meczu z danych meczu (kadra, UEFA, puchar centralny/wojewódzki, młodzież, sparing) i szczebel z nazwy ligi gospodarza
@@ -79,19 +100,10 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
       druzyny: { dom: s.kluby[m.dom.klubId]?.nazwa ?? "Gospodarze", gosc: s.kluby[m.gosc.klubId]?.nazwa ?? "Goście" },
       poziom: m.poziom ?? 5, widzow: o.widzow, pojemnosc: o.pojemnosc, uefa: o.uefa, derby: o.derby, liniowi: (m.poziom ?? 5) <= 6,
       ziarno: hasz(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`), gd: m.gd, gg: m.gg, min: m.min, polowa: m.polowa,
-    }, (w) => {
-      try { const d = (window as unknown as { __komentarz3d?: typeof diag }).__komentarz3d; if (d) { d.wypowiedzi.push(`${Math.round(w.t / 100) / 10}s p${w.prio} ${w.osoba?.nazwisko ?? ""}: ${w.tekst}`); if (d.wypowiedzi.length > 200) d.wypowiedzi.shift(); } } catch { /* */ }
-      if (komentarzGlos()) glosMeczu.powiedz(w);
-      if (komentarzNapisy()) { const id = ++nr.current; setLinie((l) => [...l.slice(-1), { w, id, do: performance.now() + CZAS_NAPISU(w) }]); }
-    });
-    const diag = { zdarzenia: 0, wypowiedzi: [] as string[], statystyka: k.statystyka, duet: [k.duet.sprawozdawca, k.duet.ekspert].map((x) => `${x.rola}: ${x.imie} ${x.nazwisko}`) }; // diagnostyka (testery na buildzie): window.__komentarz3d
-    try { const w = window as unknown as { __komentarz3d?: { instancje: number } & typeof diag }; w.__komentarz3d = { ...diag, instancje: (w.__komentarz3d?.instancje ?? 0) + 1 }; } catch { /* */ }
-    if (komentarzGlos()) glosMeczu.przygotujMecz(); // K12: rozgrzanie głosów gry i tryb wg szybkości urządzenia
-    const odp = sluchajZdarzen3D((z, t) => { k.przyjmij(z, t); try { const d = (window as unknown as { __komentarz3d: typeof diag }).__komentarz3d; d.zdarzenia++; } catch { /* */ } });
-    const zegar = setInterval(() => { const t = performance.now(); k.tik(t); setLinie((l) => (l.some((x) => x.do < t) ? l.filter((x) => x.do >= t) : l)); }, 250);
-    return () => { odp(); clearInterval(zegar); glosMeczu.zatrzymaj(); };
+    }, wyjscie);
+    return uruchom(k);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, wlaczony, tryb === "wyl"]);
+  }, [m, wlasny?.klucz, wlaczony, tryb === "wyl"]);
   if (!wlaczony || !komentarzNapisy(tryb) || !linie.length) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: "16%", alignItems: "center", paddingHorizontal: 12 }}>

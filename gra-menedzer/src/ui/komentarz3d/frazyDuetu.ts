@@ -119,6 +119,15 @@ export const FRAZY_DUETU = {
   // ——— K14: hala i plaża (Futsal / Beach Soccer Laws of the Game 2025/26, BSWW — źródła w zrodla.ts) ———
   fFaul5: ["Piąty faul {dD} w tej połowie. Kolejny to rzut z 10 metrów.", "{d}: pięć fauli w połowie. Następny — rzut z 10 metrów."],
   fFaul6: ["{n}. faul {dD} w połowie — rzut z 10 metrów, bez muru.", "Faul akumulowany numer {n}. Rzut z 10 metrów, bez muru."],
+  // 2.1.23: mecz hali i plaży w scenie 3D — tercje plaży, przerwa na żądanie i osłabienie po czerwonej kartce
+  plKoniecTercji: ["Koniec {t} tercji, na tablicy {w}.", "Gwizdek na koniec {t} tercji. Jest {w}.", "{w} po {t} tercji."],
+  plTercja: ["Zaczynamy {t} tercję przy wyniku {w}.", "Piłka w grze, {t} tercja rozpoczęta.", "Wracamy na piasek, {t} tercja, {w}."],
+  ePlTercja: ["Po {t} tercji {w}. Na piasku wynik zmienia się błyskawicznie.", "{w}, ale na plaży jedna akcja potrafi wszystko odwrócić.", "Tempo wysokie, a do końca jeszcze sporo grania."],
+  ePlPrzewaga: ["W tej tercji więcej z gry miała drużyna {dD}.", "Więcej sytuacji po stronie {dD} w tej części meczu."],
+  fTimeout: ["Przerwa na żądanie dla {dD}. Minuta na wskazówki trenera.", "Prośba {dD} o przerwę na żądanie, jedna minuta.", "Czas dla {dD}, trener zbiera zawodników przy ławce."],
+  eTimeout: ["Dobry moment na przerwę, trzeba było wybić rywala z rytmu.", "Trener coś zauważył, zobaczymy zmianę ustawienia.", "Ta minuta może zmienić obraz gry."],
+  fOslabienie: ["{d} w osłabieniu przez dwie minuty albo do straconego gola.", "Dwie minuty osłabienia {dD}, krócej tylko po straconym golu."],
+  plOslabienie: ["Osłabienie {dD}, po dwóch minutach skład może być uzupełniony.", "Dwie minuty gry w czwórkę dla {dD}, potem wejdzie rezerwowy."],
   plRemis: ["Remis, a na piasku remisów nie ma. Dogrywka: trzy minuty.", "Remis! Teraz dogrywka trzy minuty, a potem rzuty karne."],
   // ——— reprezentacje: fakty ze stanu gry (generatorReprezentacji); stawka z zasad rozgrywek (regulaminy UEFA) ———
   kKadraLN: ["Przed nami {f}.", "To mecz o punkty: {f}."],
