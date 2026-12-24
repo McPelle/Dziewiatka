@@ -46,7 +46,7 @@ import { korygujRece } from "./ruch/korektaRak";
 import { poraMeczu } from "./poraMeczu";
 import { nadajMinute, nadajZRdzenia } from "./szynaZdarzen";
 import { BuforPowtorki, nowaKlatka } from "./powtorka";
-import { CZAS_PLANSZY, kameraUjecia, nowyStanKamery, OdtwarzaczPowtorki, planPowtorki, type StanKamery } from "./powtorkaKamery";
+import { CZAS_PLANSZY, dobiegPilki, kameraUjecia, nowyStanKamery, OdtwarzaczPowtorki, planPowtorki, type StanKamery } from "./powtorkaKamery";
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
@@ -90,8 +90,8 @@ import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
-  /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
-  /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number; /** pomiar: piłka w obrazie z klatki bufora `n` (jak w powtórce) */ obrazBufora?: (n: number) => number[] | null; /** postęp ujęcia powtórki / planszy 0..1 */ powtorkaU?: number;
+  /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
+  /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number; /** pomiar: piłka w obrazie z klatki bufora `n` (jak w powtórce) */ obrazBufora?: (n: number) => number[] | null; /** postęp ujęcia powtórki / planszy 0..1 */ powtorkaU?: number; /** pomiar: piłka w obrazie powtórki (x, y, z), x bramki, klatka dobiegu (−1 — nagranie) */ powtorkaPilka?: number[];
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
   /** diagnostyka: ostatnia cieszynka strzelca (klip studia, czy gest się ustawił) */ cieszynka?: Record<string, unknown>;
@@ -469,7 +469,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // piłka w obrazie z klatki bufora (rdzeń + przesunięcie osłony) — jedna funkcja dla powtórki i pomiaru zgodności z grą
       const obrazPilki = (k: import("./powtorka").KlatkaPowtorki, out: THREE.Vector3) => out.set(k.pilka[0] + k.osl[0], k.pilka[1] + R_PILKI * 0.6, k.pilka[2] + k.osl[1]);
       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }
-      let powt: { odtw: OdtwarzaczPowtorki; xBramki: number; zGolu: number; kam: StanKamery; tkaniny: ReturnType<typeof stanTkanin>; tR: number; wrocila: boolean } | null = null;
+      let powt: { odtw: OdtwarzaczPowtorki; xBramki: number; zGolu: number; kam: StanKamery; tkaniny: ReturnType<typeof stanTkanin>; tR: number; wrocila: boolean; /** ostatnia klatka nagrania */ ostR: number; /** dobieg piłki do siatki (x, y, z po 1/60 s) */ ogon: Float64Array } | null = null;
+      const klPrev = nowaKlatka(bufor); // klatka przed ostatnią (ruch ciał w dobiegu)
       let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1;
       const pomin = () => { powt?.odtw.pomin(); }; window.addEventListener("pointerdown", pomin);
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
@@ -541,8 +542,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             // koniec nagrania: przed ustawieniem do wznowienia (rdzeń przenosi piłkę i ciała na środek — skok piłki > 3 m w klatce)
             let ostatni = bufor.licznik - 1; { const a = nowaKlatka(bufor), b = nowaKlatka(bufor); for (let n = Math.max(pierwszy, gol); n < ostatni; n++) { bufor.odczyt(n, a); bufor.odczyt(n + 1, b);
               if (Math.hypot(b.pilka[0] - a.pilka[0], b.pilka[2] - a.pilka[2]) > 3) { ostatni = n; break; } } }
-            const nS = strzalT >= 0 && golT - strzalT < 4 ? bufor.numerCzasu(strzalT) : -1, plan = planPowtorki({ pierwszy, ostatni, gol, strzal: nS >= 0 ? nS : gol - 42 });
-            if (plan.length) powt = { odtw: new OdtwarzaczPowtorki(plan), xBramki: golX, zGolu: golZ, kam: nowyStanKamery(), tkaniny: stanTkanin(siatki), tR: 0, wrocila: false }; } }
+            // dobieg piłki do siatki (obraz powtórki) za ostatnią klatką nagrania — rdzeń ustawia wznowienie zaraz po linii
+            const og = (() => { if (ostatni - 1 < pierwszy) return new Float64Array(0); const a = nowaKlatka(bufor), b = nowaKlatka(bufor); bufor.odczyt(ostatni - 1, a); bufor.odczyt(ostatni, b); return dobiegPilki([...a.pilka], [...b.pilka], golX, BRAMKA, R_PILKI * 1.6); })();
+            const nS = strzalT >= 0 && golT - strzalT < 4 ? bufor.numerCzasu(strzalT) : -1, plan = planPowtorki({ pierwszy, ostatni: ostatni + og.length / 3, gol, strzal: nS >= 0 ? nS : gol - 42 });
+            if (plan.length) powt = { odtw: new OdtwarzaczPowtorki(plan), xBramki: golX, zGolu: golZ, kam: nowyStanKamery(), tkaniny: stanTkanin(siatki), tR: 0, wrocila: false, ostR: ostatni, ogon: og }; } }
           let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
           _zaw.length = iz;
           krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
@@ -579,13 +582,15 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
         // powtórka: klatka z bufora wg odtwarzacza ujęć (zwolnienie, cięcia, plansza), siatki liczone z odtwarzanej piłki — przy cięciu
         // z migawki sprzed powtórki; od połowy planszy wyjścia gra (i siatki z migawki) wraca
-        let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1; const dtR = ck ?? Math.min(0.05, msK / 1000);
+        let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1, ogI = -1; const dtR = ck ?? Math.min(0.05, msK / 1000);
         if (powt) {
           const O = powt.odtw; O.krok(dtR); powt.tR += dtR;
           if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); }
           if (O.faza === "koniec") { powt = null; napis = null; napisT = 0; }
           else if (O.pokazuje) {
-            nrOdtw = O.numerKlatki; kl = bufor.odczyt(nrOdtw, klBuf); napis = "POWTÓRKA"; napisT = 0.5;
+            nrOdtw = O.numerKlatki; ogI = powt.ogon.length && nrOdtw > powt.ostR ? Math.min(nrOdtw - powt.ostR - 1, powt.ogon.length / 3 - 1) : -1;
+            kl = bufor.odczyt(ogI >= 0 ? powt.ostR : nrOdtw, klBuf); napis = "POWTÓRKA"; napisT = 0.5;
+            if (ogI >= 0) { const og = powt.ogon; kl.pilka[0] = og[ogI * 3]; kl.pilka[1] = og[ogI * 3 + 1]; kl.pilka[2] = og[ogI * 3 + 2]; kl.osl[0] = 0; kl.osl[1] = 0; bufor.odczyt(powt.ostR - 1, klPrev); }
             if (O.ciecie) przywrocTkaniny(siatki, powt.tkaniny);
             const bp0 = kl.pilka; _pil.set(bp0[0], bp0[1], bp0[2]); krokTkaninSceny(siatki, dtR * O.tempo, od.t + powt.tR, _pil, R_PILKI, [], wiatrSiatki);
           }
@@ -593,7 +598,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // postacie i piłka (układ wyświetlania)
         const f = flip();
         for (const [id, p] of postacie) {
-          if (kl) { const q = kl.cialo(id); if (!q) { p.g.visible = false; continue; } p.g.visible = !bezPostaci; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3]; animuj(p, q[4], dt * (powt?.odtw.tempo ?? 1)); continue; }
+          if (kl) { const q = kl.cialo(id); if (!q) { p.g.visible = false; continue; } p.g.visible = !bezPostaci; p.g.position.set(q[0], q[1], q[2]); p.g.rotation.y = q[3];
+            let vq = q[4]; if (ogI >= 0) { const qp = klPrev.cialo(id); if (qp) { const t = 0.94 * (1 - Math.pow(0.94, ogI + 1)) / 0.06; p.g.position.x += (q[0] - qp[0]) * t; p.g.position.z += (q[2] - qp[2]) * t; } vq *= Math.pow(0.94, ogI + 1); } // dobieg: ciała wyhamowują z ostatniego ruchu
+            animuj(p, vq, dt * (powt?.odtw.tempo ?? 1)); continue; }
           const c = od.ciala.get(id);
           if (!c) { p.g.visible = false; continue; }
           p.g.visible = !bezPostaci; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
@@ -670,7 +677,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // w powtórce przesunięcie z bufora (wyżej), a wygładzenie stoi — po powrocie do gry ciągnie się dalej bez skoku
           if (!kl) { const ko = 1 - Math.exp(-dt * 10); oslP[0] += (ox - oslP[0]) * ko; oslP[1] += (oz - oslP[1]) * ko;
             pilka.position.x += oslP[0] * f; pilka.position.z += oslP[1] * f; bufor.przesuniecie(Math.min(nrKl0, bufor.licznik - 1), oslP[0] * f, oslP[1] * f); } } // także bez kroku: klatka trzyma ostatni obraz
-        if (narz.diagPilki) narz.diagPilki.push([kl ? nrOdtw : bufor.licznik - 1, pilka.position.x, pilka.position.y, pilka.position.z, kl ? 1 : 0, kl ? Math.hypot(kl.osl[0], kl.osl[1]) : Math.hypot(oslP[0], oslP[1])]); // pomiar: piłka powtórki = piłka na żywo
+        if (narz.diagPilki) narz.diagPilki.push([kl ? nrOdtw : bufor.licznik - 1, pilka.position.x, pilka.position.y, pilka.position.z, kl ? (ogI >= 0 ? 2 : 1) : 0, kl ? Math.hypot(kl.osl[0], kl.osl[1]) : Math.hypot(oslP[0], oslP[1])]); // pomiar: piłka powtórki = piłka na żywo
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
@@ -678,6 +685,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
         { const O = powt?.odtw; narz.powtorka = O ? (O.faza === "ujecie" ? O.odcinek!.uj : "plansza") : null;
+          narz.powtorkaPilka = kl && powt ? [pilka.position.x, pilka.position.y, pilka.position.z, powt.xBramki, ogI] : undefined;
           narz.powtorkaU = O ? (O.faza === "ujecie" ? O.postep : O.tP / (CZAS_PLANSZY.we + CZAS_PLANSZY.stoj + CZAS_PLANSZY.wy)) : undefined;
           const pl = planszaEl.current; if (pl) { const ps = O?.plansza ?? null; pl.style.display = ps === null ? "none" : "flex"; if (ps !== null) pl.style.transform = `translateX(${(ps * 135).toFixed(2)}%)`; }
           const pm = pominEl.current; if (pm) pm.style.opacity = O?.pokazuje ? "1" : "0"; }
