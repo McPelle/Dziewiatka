@@ -334,3 +334,39 @@ Pozostałe luki (powód):
   **Decyzja 24.12 (sesja główna): wygrywa strona operatora obiektu** — w `src/data/pojemnosci.ts`: Jarosław 1374, Zamość 1749,
   Bochnia 400. Pojemność wchodzi do `klub.pojemnosc` przy tworzeniu świata — zmiana w nowych grach; stare zapisy bez zmian
   (jak Motor/Piast/I–II liga, pkt 10–11; zapis2119 nietknięty).
+
+## 18. Braki danych klubów — partia A (małopolskie, podkarpackie, świętokrzyskie, lubelskie)
+
+Licznik: `npx tsx scripts/dane-klubow/luki.ts --wszystkie --woj <klucz>` (wszystkie ścieżki, poziomy 4–9). Źródła wyłącznie
+oficjalne (strona klubu, gmina/miasto/OSiR/ZIS, okręgowy/wojewódzki ZPN); przy każdym wpisie komentarz z URL (sesja 7, 24.12).
+
+| Województwo | Kluby | Bez roku przed → po | Bez pojemności przed → po | Bez adresu przed → po |
+|---|---|---|---|---|
+| małopolskie | 672 | 225 → 214 | 154 → 154 | 51 → 49 |
+| podkarpackie | 553 | 186 → 183 | 133 → 133 | 0 → 0 |
+| świętokrzyskie | 124 | 19 → 19 | 26 → 26 | 0 → 0 |
+| lubelskie | 268 | 69 → 69 | 62 → 62 | 0 → 0 |
+
+Uzupełnione: małopolskie — rok: Prokocim Kraków 1921, Skawinka Skawina 1922, Nadwiślan Kraków 1923, Bieżanowianka Kraków 1925,
+Dragoons Kraków 2018, Zwierzyniecki KS Kraków 1921, Wieliczanka Wieliczka 1927, Nadwiślanka Nowe Brzesko 1921, Zaskawianka
+Zaskawie 1981 (rezerwy Bieżanowianki i Nadwiślana dziedziczą rok); adres: Dragoons Kraków (ul. Koletek 20 — ZIS), Szreniawa
+Nowy Wiśnicz (Podzamcze — archiwum UMiG). Podkarpackie — rok: KS Przybyszówka 1947, DAP Dębica 2010 (oba: Podkarpacki ZPN).
+Świętokrzyskie i lubelskie — brak nowych wartości (bez commitu).
+
+Typowe powody luk:
+* **Antybot / 403 / 503:** futbolowo.pl (strony wielu klubów), szpnkielce.pl (PDF „Piłkarski Skarb” IV ligi i okręgówki —
+  „One moment, please…”), zagnansk.pl, czarna.com.pl, labunie.com.pl (ekran weryfikacji), blekitnitarnow.pl, iskra.tarnow.pl,
+  archiwum.zegocina.pl, dzielnica.rzeszow.pl, ksolkusz.pl; malopolskizpn.pl / pzpn.pl / laczynaspilka.pl pominięte.
+* **Brak liczby miejsc na stronach oficjalnych:** wiejskie boiska — gminy opisują obiekt (murawa, szatnie), bez pojemności;
+  liczby są tylko w prasie (nowiny24, echodnia, kronikatygodnia) albo w 90minut/regiowyniki — niedozwolone.
+* **Niejednoznaczny rok:** reaktywacje i ciągłość (Ekoball Stal Sanok 1946/2007/2015, Olimpia Pysznica — gmina: „reaktywowany
+  w 2000”, początki „w połowie lat 60.”, Tęcza Gowarczów — gmina: „25-lecie” w 2020 vs 2000 w bazach, Korona Łaszczów —
+  rejestracja 1995 vs tradycja międzywojenna, Iskra Tarnów — „sezon 1937/38”, Huragan Hrubieszów — fuzja 2006); rok znany tylko
+  z KRS, Facebooka, stron innych klubów (kswisan.pl, gornik.leczna.pl, akademiagornika.pl) — nie wpisano.
+* **Siedziba ≠ boisko:** Michałowianka Michałowice (michalowianka.com — tylko adres klubu ul. Akacjowa 100), Zaskawianka
+  (ul. Zaskawie 9 — adres kontaktowy).
+* **Do decyzji (gra ≠ oficjalne źródło, wartości NIE zmienione):** Skawinka Skawina — w grze adres „ul. Torowa”, strona klubu:
+  „Stadion przy ul. Mickiewicza” (biuro: ul. Mickiewicza 52); Tempo Nienaszów — w grze 1955 (wojewodztwaGenDane) vs gmina Nowy
+  Żmigród (https://nowyzmigrod.eu/archiwum/index.php/pl/kluby-sportowe/576-ludowy-klub-sportowy-tempo-nienaszow): drużyna
+  „powstała w roku 1968”, reaktywacja 1978; pojemność Tempo — gmina (archiwum,
+  2005): 200 miejsc siedzących, prasa (nowa trybuna): 240 — nie wpisano (dane nieaktualne).
