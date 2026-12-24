@@ -224,3 +224,22 @@ BRAK: małopolskie (403), mazowieckie (regulamin bez grup LO). **Do decyzji (bez
   wpływa na piramidę i oprawę (pomorski ZPN zniósł V ligę?) — do weryfikacji z sesją piramidy.
 Źródła: pkt 16 raportu agenta (adresy dzpn.pl, kpzpn.pl, lzpn.pl, lzpn.org, pilkaopolska.pl, slzpn.pl, szpnkielce.pl, wmzpn.pl, zzpn.pl,
 podkarpackizpn.pl, podlaskizpn.org, pomorski-zpn.pl, wielkopolskizpn.pl, lubuskizpn.pl).
+
+### 16a. Decyzje 24.12 (sesja główna) i IV liga 2026/27 vs ZPN
+* **Łódź (klasa okręgowa, grupa Łódź):** zostaje 15 drużyn — **luka:** 16. drużyna według aneksu nr 1 ŁZPN nieznana w źródle.
+* **Pomorskie:** bez zmiany danych — poziom 6 już JEST klasą okręgową w grze: wyświetlana nazwa oficjalna z `nazwyLigOficjalne.ts`
+  („Gdańsk: Klasa okręgowa "R-GOL.com" Grupa 1” …), reguły ZPN (`regulyZpn.ts`: „V liga pomorska” = OKR) i teksty (`nazwaLigiTekst.ts`);
+  „V liga pomorska (…)” to tylko wewnętrzny klucz (id ligi i stare zapisy bez zmian); 3 grupy = uchwała 267/Z/2026.
+* **Nazwy klubów ze sponsorem:** zasada — nazwa rejestrowa bez marki sponsora. KSZO (gra: „KSZO Ostrowiec Świętokrzyski”, bez sponsora —
+  OK), Goczałkowice (gra: „LKS Goczałkowice-Zdrój”, oficjalnie „KS Panattoni Goczałkowice-Zdrój” — gra bez członu sponsora, OK).
+* **IV liga 2026/27 (agent, strony ZPN):** zgodne składy: kujawsko-pomorskie (18), mazowieckie (18), opolskie (14), śląskie (18), warmińsko-
+  mazurskie (16), wielkopolskie (18), zachodniopomorskie (16); częściowo: łódzkie (8/18 potwierdzonych), podlaskie (11/16), pomorskie (17/18);
+  BRAK (403 / antybot): dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie. Luki do decyzji: podlaskie —
+  „Dąb Dąbrowa Białostocka” na liście PodZPN, brak w grze (nie wiadomo, kogo zastępuje); kujawsko-pomorskie — „Tłuchovia” w grze,
+  „Tłuchowia” w obsadach KPZPN (nazwa używana też w herbach/barwach — bez zmiany do potwierdzenia na stronie klubu).
+
+### 16b. Zgodność starych zapisów (2.1.21)
+`npx tsx scripts/latka19/zapis2119.ts <zapisy z 2.1.19>` — zapis z 2.1.19 (drzewo origin/claude/zrodla-gry, symuluj 2 sezony) → wczytanie →
+10 dni → przełom, obie kariery: 0 zmienionych id / imion osób świata, 0 osieroconych slotów, 0 przemianowanych osób chronionych (widzianych,
+realnych, stałych), DNA bez powtórzeń ✓. Imiennicy z dawnych kategorii (602 / 667) ustępują jako „niewidoczni” (polityka 2.1.19, sekcja 86).
+Luka (także na czystej 2.1.19): życie klubu — slot roli przy nowym sezonie daje osobę z tym samym DNA i innym imieniem (1 przypadek).
