@@ -9,7 +9,7 @@
 // klub o sztabie/akademii/bazie jak średnia AI jego ligi = ×1. Przewagę dają decyzje: lepszy specjalista niż u rywali,
 // rozbudowana akademia i baza, minuty dla młodych, rezerwy, fokus i intensywność, liczba treningów, trening indywidualny.
 import type { Klub, StanGry, Zawodnik } from "../types";
-import { poziomSztabuKlubu, standardSztabu } from "./index";
+import { poziomSztabuKlubu, standardSztabu, standardySezonu } from "./index";
 
 const aktywny = (k?: Klub) => !!k && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany;
 /** Poziom akademii klubu (jak sezon.poziomAkademii — bez importu sezon.ts, żeby nie robić cyklu). */
@@ -17,13 +17,12 @@ const akademia = (k: Klub) => k.akademia ?? Math.max(1, Math.min(5, Math.round(k
 const baza = (k: Klub) => k.obiekty?.baza ?? 0;
 
 type Std = { akademia: number; baza: number };
-const cacheStd = new WeakMap<StanGry, { klucz: string; m: Map<number, Std> }>();
-/** Standard szczebla: średni poziom akademii i bazy treningowej klubów AI danego poziomu (cache na sezon). */
+/** Standard szczebla: średni poziom akademii i bazy treningowej klubów AI danego poziomu (raz na sezon — pierwsze użycie;
+ *  pamięć w stanie gry, s.standardySezonu: renoma i obiekty klubów zmieniają się w trakcie sezonu, a po wczytaniu standard
+ *  ma być ten sam co w grze bez przerwy). */
 export function standardRozwoju(s: StanGry, poziom: number): Std {
-  const klucz = `${s.sezon}`;
-  let c = cacheStd.get(s);
-  if (!c || c.klucz !== klucz) { c = { klucz, m: new Map() }; cacheStd.set(s, c); }
-  let v = c.m.get(poziom);
+  const c = standardySezonu(s);
+  let v = c.rozwoj[poziom];
   if (!v) {
     let a = 0, b = 0, n = 0;
     for (const k of Object.values(s.kluby)) {
@@ -31,20 +30,21 @@ export function standardRozwoju(s: StanGry, poziom: number): Std {
       n++; a += akademia(k); b += baza(k);
     }
     v = n ? { akademia: a / n, baza: b / n } : { akademia: 1, baza: 0 };
-    c.m.set(poziom, v);
+    c.rozwoj[poziom] = v;
   }
   return v;
 }
 
-const cacheWet = new WeakMap<StanGry, { klucz: string; m: Map<string, boolean> }>();
-/** Czy w kadrze klubu jest weteran (mentor młodych) — cache na kolejkę. */
+/** Czy w kadrze klubu jest weteran (mentor młodych) — raz na kolejkę. Pamięć kolejki w stanie gry (s.weteraniKolejki):
+ *  kadry zmieniają się z dnia na dzień (transfery), więc po wczytaniu w środku kolejki pamięć modułu liczyła od nowa
+ *  z innej kadry niż gra bez przerwy. */
 export function maWeteranaKlub(s: StanGry, klubId: string): boolean {
   const klucz = `${s.sezon}|${s.kolejka}`;
-  let c = cacheWet.get(s);
-  if (!c || c.klucz !== klucz) { c = { klucz, m: new Map() }; cacheWet.set(s, c); }
-  let v = c.m.get(klubId);
-  if (v == null) { v = !!s.kluby[klubId]?.zawodnicy.some((id) => s.zawodnicy[id]?.cechy?.includes("weteran")); c.m.set(klubId, v); }
-  return v;
+  if (!s.weteraniKolejki || s.weteraniKolejki.klucz !== klucz) s.weteraniKolejki = { klucz, m: {} };
+  const m = s.weteraniKolejki.m;
+  let v = m[klubId];
+  if (v == null) { v = s.kluby[klubId]?.zawodnicy.some((id) => s.zawodnicy[id]?.cechy?.includes("weteran")) ? 1 : 0; m[klubId] = v; }
+  return v === 1;
 }
 
 /** P58 (2.1.20): czynnik minut w rozwoju młodych (do 21 lat) — ta sama formuła co dotąd: 0,85 (bez gry) … 1,30 (gra co mecz),
