@@ -61,7 +61,7 @@ import { zaslonNaKoszulce, zaslonyDotycza } from "./realizm3d/zaslonySponsorow";
 import { NAZWY_KAMER, zestawUjec, type KameraPowtorki } from "./realizm3d/ujeciaTV"; // generator zestawów ujęć powtórki
 import { jakoscStartowa, profilLod, sprzetTeraz, telefonTeraz, zapamietajJakosc, zapamietanaJakosc, type ProfilLod } from "./realizm3d/profilLod"; // generator profilu LOD wg urządzenia
 import { planCieszynki, type PlanCieszynki } from "./realizm3d/cieszynki"; // generator cieszynek (DNA + sytuacja meczu)
-import { krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne
+import { kadrTransmisji, krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne; kadr transmisji (stała szerokość obrazu)
 import { ustawMeczReklam } from "./sponsorzyStadionu3d";
 import { planBandTV } from "../../engine/reklamyStadionu/bandyTV";
 import { elementyWgJakosci, planOprawyStadionu } from "../../engine/oprawaStadionu"; // łatka 1.11: oprawa stadionu wg rozgrywek
@@ -2355,8 +2355,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (tryb === "tv" || tryb === "auto") { // kamera TV: stały punkt na trybunie głównej, panorama za piłką i zoom wg odległości
         // obraz TV na małym boisku (bez trybuny, drzewa i płoty za linią): kamera na rusztowaniu tuż za linią, szerszy obiektyw
-        if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(opTV.x, 0, opTV.z); // panorama operatora (wyprzedzenie, strefa martwa)
-        const fovCel = opTV.fov; if (Math.abs(cam.fov - fovCel) > 0.02) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 6); cam.updateProjectionMatrix(); } // zoom operatora (odjazd przy długim podaniu) // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji)
+        // Astra test-7: obraz TV na ekranie poziomym (≥ 1,3) — kadr transmisji o stałej szerokości ~40 m na środku niezależnie od proporcji
+        // ekranu (kamera jedzie wzdłuż linii, przy bramce zostaje miejsce na pole karne, odjazd tylko przy wysokim wybiciu); wąski ekran — jak dotąd
+        let fovCel = opTV.fov;
+        if (tvObraz && !tvRusztowanie && cam.aspect >= 1.3) { const k = kadrTransmisji(opTV.x, opTV.z, cam.aspect, DL, SZ, opTV.vx, opTV.vz, pilka.position.y); camPoz.set(k.x, k.y, k.z); camCel.set(k.celX, 0, k.celZ); fovCel = k.fov; }
+        else { if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(opTV.x, 0, opTV.z); } // panorama operatora (wyprzedzenie, strefa martwa)
+        if (Math.abs(cam.fov - fovCel) > 0.02) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 6); cam.updateProjectionMatrix(); } // zoom operatora (odjazd przy długim podaniu)
       }
       else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 9), 8.5, bz * 0.3 + 6); camCel.set(bx * 0.8, 1, bz * 0.6); } // za bramką na podeście przed trybuną (dawniej w głębi trybuny — zasłaniały ją sektorówka i dach)
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
@@ -2388,7 +2392,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // płynne prowadzenie kamery liczone z prawdziwego czasu (niezależne od liczby klatek)
       cam.position.lerp(camPoz, 1 - Math.exp(-dtReal * (tryb === "blisko" ? 3 : 2.2)));
       klinTV?.ustaw(tryb === "tv" || tryb === "auto" ? cam.position : null); // tylko ujęcie TV z trybuny głównej (inne kamery widzą pełne otoczenie)
-      if ((tryb === "tv" || tryb === "auto") && opTV.ciecie) celKamery.copy(camCel); // nowa akcja (piłka przestawiona daleko): cięcie, bez przelotu kadru
+      if ((tryb === "tv" || tryb === "auto") && opTV.ciecie) { celKamery.copy(camCel); cam.position.copy(camPoz); } // nowa akcja (piłka przestawiona daleko): cięcie, bez przelotu kadru
       else celKamery.lerp(camCel, 1 - Math.exp(-dtReal * (tryb === "tv" || tryb === "auto" ? 12 : 5))); // TV: cel już wygładzony przez operatora
       cam.lookAt(celKamery);
       // głębia ostrości: powtórka, a w obrazie TV także zbliżenia i przebitki (drugi przebieg sceny — tylko najwyższa jakość)

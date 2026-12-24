@@ -68,3 +68,29 @@ export function fovBazowy(bx: number, vPilki: number, o: OpcjeOperatora = {}): n
   if (o.rusztowanie) return 30 + Math.min(12, Math.abs(bx) * 0.12) + szybko;
   return (o.tv ? 19 : 22) + Math.min(o.tv ? 10 : 12, Math.abs(bx) * 0.08) + szybko;
 }
+
+/** Stała szerokość obrazu na środku w głównej kamerze poziomej.
+ * Na wąskim ekranie pozostaje standardowa kamera. Odległość mierzymy po osi optycznej. */
+export function kadrTransmisji(x: number, z: number, aspekt: number, dl: number, szer: number, vx = 0, vz = 0, wysokoscPilki = 0) {
+  const d = szer / 2 + 46;
+  const y = d * Math.tan(Math.PI / 9);
+  const odBramki = Math.min(10, dl * 0.13);
+  const limit = dl / 2 - odBramki;
+  // Minimum szarpnięć w chwili zatrzymania panoramy i przy odejściu od bramki.
+  // Zostaw miejsce przed szybką akcją, wyłącznie w kierunku atakowanej bramki.
+  const atak = Math.max(0, Math.min(1, (Math.abs(x) / 0.92 - (dl / 2 - 38)) / 12));
+  const zapas = 9 * Math.tanh(Math.max(0, vx * Math.sign(x)) / 22);
+  const a = Math.abs(x) / 0.92 + zapas * atak * atak * (3 - 2 * atak);
+  const doKonca = Math.max(0, limit - a);
+  const celX = Math.sign(x) * (doKonca >= 4 ? a : limit - doKonca * doKonca * (8 - doKonca) / 16);
+  // Kompensacja opóźnienia panoramy przy przerzucie na drugie skrzydło.
+  const celZ = Math.max(-szer * 0.43, Math.min(szer * 0.43, z * 1.85 + 6 * Math.tanh(vz / 9)));
+  const odleglosc = Math.hypot(d, y);
+  const pole = Math.min(40, dl * 0.48);
+  // Minimalna wysokość kadru chroni lot piłki na panoramicznych telefonach.
+  // Płynny odjazd przy wysokim wybiciu. Bez zmian zoomu przy kozłach i płaskich podaniach.
+  const lot = Math.max(0, Math.min(1, (wysokoscPilki - 3) / 7));
+  const szerzej = 1 + 0.21 * lot * lot * (3 - 2 * lot);
+  const fov = 360 / Math.PI * Math.atan(pole * szerzej / (2 * odleglosc * Math.max(1.3, Math.min(1.98, aspekt))));
+  return { x: celX * 0.90, y, z: d + celZ, celX, celZ, fov };
+}
