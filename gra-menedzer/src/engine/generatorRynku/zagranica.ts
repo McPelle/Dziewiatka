@@ -22,6 +22,7 @@ import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { mozeWyjechac } from "../przepisyPzpn/maloletni";
 import { premieUmowyAI } from "../aiKlubu/premieUmowy";
+import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -106,6 +107,7 @@ export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
     for (const id of k.zawodnicy) {
       const z = s.zawodnicy[id];
       if (!z || z.macierzysty || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
+      if (chronionyBramkarzAI(s, k, z)) continue; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
       if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
       out.push(z);
     }

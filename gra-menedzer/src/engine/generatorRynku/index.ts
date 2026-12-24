@@ -33,6 +33,7 @@ import { wczytajDaneRynkuUefa } from "../klubyUefa/rynek";
 import { propozycjeZagrDnia } from "../klubyUefa/propozycje";
 import { mozeWyjechac, notaMaloletniego } from "../przepisyPzpn/maloletni";
 import { czTer } from "../audyt2026/rodzaj";
+import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -115,7 +116,7 @@ function zagranicaDnia(s: StanGry): void {
     const chron = chronieniZawodnicy(s);
     const kl = Object.values(s.kluby).filter((k) => k.poziom >= 6 && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && k.zawodnicy.length >= 17);
     const k = r.wazone(kl, (x) => (x.id === s.mojKlub ? 0.3 : 1));
-    const kand = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek >= 20 && z.wiek <= 32 && !z.macierzysty && !chron.has(z.id) && s.kapitan !== z.id) : [];
+    const kand = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek >= 20 && z.wiek <= 32 && !z.macierzysty && !chron.has(z.id) && s.kapitan !== z.id && !chronionyBramkarzAI(s, k, z) /* B5 */) : [];
     const z = r.wazone(kand, (x) => (x.prosiOTransfer ? 2 : 1) * (x.morale < 50 ? 1.5 : 1));
     if (z && k) {
       const t = emigracja(s, z, r);

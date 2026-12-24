@@ -37,6 +37,7 @@ import { oknoWDniu } from "./generatorRynku/okna";
 import { wolnoRejestrowac, zakazRejestracji } from "./nadzorFinansowy";
 import { sezonKontraktow } from "./kontrakty";
 import { zmianySwiataNaDzis } from "./aktualizacjaSwiata/rocznik"; // sesja 7: odłożone zmiany prawdziwego świata
+import { bramkarzAwaryjnyAI, chronionyBramkarzAI } from "./kadryLimity/bramkarze"; // B5: kluby AI bez bramkarza
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia, przegladKadrAI, przegladKadrAIEtapami, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
@@ -1193,6 +1194,9 @@ export function zagrajKolejke(s: StanGry) {
   try { powolaniWInnychKlubach(s); } catch { /* generatorSwiataReprezentacji: powołani zawodnicy klubów AI (okna FIFA, turnieje) — niedostępni */ }
   for (const t of synchronizujUrazy(s)) wiadomosc(s, t); // urazy w dniach: powroty wg kalendarza (engine/urazy.ts)
   const r = s.kolejka;
+  // B5: siatka bezpieczeństwa — klub AI bez bramkarza dobiera go przed meczem w tle (tygodniowa kontrola kadry działa tylko
+  // w tygodniu kolejki ligi gracza); ta sama ścieżka w obu karierach
+  for (const l of s.ligi) for (const [a, b] of l.terminarz[r] ?? []) for (const kid of [a, b]) bramkarzAwaryjnyAI(s, s.kluby[kid], uzupelnijKadreAI);
   // Kto pauzuje/leczy się PRZED tą kolejką (kara odbywana tylko w meczu, który klub faktycznie rozgrywa; nowe kary od następnej).
   zawieszeniPrzed = new Set(); kontuzjowaniPrzed = new Set();
   for (const l of s.ligi) for (const [a, b] of l.terminarz[r] ?? []) for (const kid of [a, b]) for (const zid of s.kluby[kid]?.zawodnicy ?? []) { const z = s.zawodnicy[zid]; if (z && z.zawieszenie > 0) zawieszeniPrzed.add(zid); }
@@ -2592,6 +2596,7 @@ function dograjDluzszeLigi(s: StanGry, przywroc: boolean) {
     const r = s.kolejka;
     for (const liga of s.ligi) {
       if (r >= liga.terminarz.length || liga.wyniki[r]?.length) continue;
+      for (const [dom, gosc] of liga.terminarz[r]) for (const kid of [dom, gosc]) bramkarzAwaryjnyAI(s, s.kluby[kid], uzupelnijKadreAI); // B5: mecz w tle nie bez bramkarza
       for (const id of liga.kluby) { const k = s.kluby[id]; if (k && !k.pozaPiramida && !k.pozaLiga && !k.wycofany) finanseKolejkiAI(s, k, Math.max(1, liga.terminarz.length), tvDogr, true); } // SIL-003 (bez meczu w kalendarzu — bilety z planu)
       liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) =>
         zagrajMecz(
@@ -3588,7 +3593,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     // Realizm (engine/rynekRealia.ts): kandydaci pasujący do szczebla kupca; młodzi z wyższych lig — tylko wypożyczenie,
     // zawodnik w sile wieku nie schodzi o kilka lig (chyba że bogaty klub), weterani — jak najbardziej.
     const kandydaci = seller.zawodnicy.map((id) => s.zawodnicy[id])
-      .filter((z) => z && z.id !== postac && !z.macierzysty && !juniorSet.has(z.id) && !(z.realny && klubGenerowany(buyer)) /* prawdziwi tylko w ligach z danych (E–II liga) — osobyGenerowane */ && z.umiej >= prog && !z.przyszlyKlub && !pozyskanyWTymSezonie(s, z) /* #78: bez odsprzedaży w tym samym sezonie */ && !maPrawoGracza(s, z.id)) // prawo pierwokupu/odkupu gracza — tylko przez licytację
+      .filter((z) => z && z.id !== postac && !z.macierzysty && !juniorSet.has(z.id) && !(z.realny && klubGenerowany(buyer)) /* prawdziwi tylko w ligach z danych (E–II liga) — osobyGenerowane */ && z.umiej >= prog && !z.przyszlyKlub && !pozyskanyWTymSezonie(s, z) /* #78: bez odsprzedaży w tym samym sezonie */ && !maPrawoGracza(s, z.id) && !chronionyBramkarzAI(s, seller, z) /* B5: dwóch bramkarzy zostaje */) // prawo pierwokupu/odkupu gracza — tylko przez licytację
       .sort((a, b) => wartoscDlaKupca(b, potrz) - wartoscDlaKupca(a, potrz) || b.umiej - a.umiej); // P41: brakująca rola w formacji trenera, nie tylko „najlepszy dostępny”
     let kand: Zawodnik | undefined; let forma: "kupno" | "wypozyczenie" | null = null;
     for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma && buyer.poziom <= 1 && blokadaZgloszenia(s, buyer.id, z)) forma = null; /* kadryLimity: lista A Ekstraklasy */ if (forma) { kand = z; break; } }
@@ -3652,7 +3657,7 @@ function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
 function wypozyczeniaMlodziezowcowAI(s: StanGry, kluby: Klub[], juniorSet: Set<string>) {
   for (const seller of kluby.filter((k) => k.poziom <= 2 && k.zawodnicy.length > 22)) {
     if (!szansa(0.5)) continue;
-    const mlody = seller.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.id !== s.karieraZawodnika?.zawodnikId && z.wiek <= 21 && !z.macierzysty && !juniorSet.has(z.id) && miejsceWKadrze(s, z) > 3).sort((a, b) => b.potencjal - a.potencjal)[0];
+    const mlody = seller.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.id !== s.karieraZawodnika?.zawodnikId && z.wiek <= 21 && !z.macierzysty && !juniorSet.has(z.id) && miejsceWKadrze(s, z) > 3 && !chronionyBramkarzAI(s, seller, z) /* B5 */).sort((a, b) => b.potencjal - a.potencjal)[0];
     if (!mlody) continue;
     const cele = kluby.filter((k) => !(mlody.realny && klubGenerowany(k)) /* prawdziwi tylko w ligach z danych (E–II liga) */ && oknoKlubu(s, k) && k.poziom > seller.poziom && k.poziom <= seller.poziom + 2 && k.zawodnicy.length < 24 && wolneMiejsca(s, k) > 1 && !k.pozaLiga && !k.pozaPiramida);
     if (!cele.length) continue;
@@ -3665,7 +3670,7 @@ function powrotyWeteranow(s: StanGry, kluby: Klub[]) {
   for (const z of Object.values(s.zawodnicy)) {
     if (z.wiek < 33 || !z.wychowanek || !z.klubId || z.klubId === s.mojKlub || z.macierzysty || !szansa(0.15)) continue;
     const obecny = s.kluby[z.klubId]; const dom = kluby.find((k) => k.nazwa === z.wychowanek);
-    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1 || !wolnoRejestrowac(s, dom.id, z)) continue;
+    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1 || !wolnoRejestrowac(s, dom.id, z) || chronionyBramkarzAI(s, obecny, z)) continue; // B5: ostatni bramkarze zostają
     obecny.zawodnicy = obecny.zawodnicy.filter((x) => x !== z.id);
     z.klubId = dom.id; dom.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, dom.poziom);
     z.kontraktTyp = kontraktTyp(dom.poziom); z.kontraktDo = koniecUmowy(s, 1, z.wiek); premieUmowyAI(s, z, dom); // 2.1.25

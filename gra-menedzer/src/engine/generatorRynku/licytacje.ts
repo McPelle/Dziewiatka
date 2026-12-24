@@ -22,6 +22,7 @@ import { kwotaAI, warunkiAI, wykonajTransferAI, type WarunkiAI } from "./umowy";
 import type { Licytacja, OfertaLic, StanRynku } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
+import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 
 const aktywnyKlub = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla;
 const wMojejLidze = (s: StanGry, k?: Klub) => !!k && k.poziom === s.kluby[s.mojKlub]?.poziom;
@@ -131,6 +132,9 @@ export function postepLicytacji(s: StanGry): void {
 
 function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng): void {
   l.faza = "koniec";
+  // B5: klub AI nie oddaje jednego z dwóch ostatnich bramkarzy — dwie licytacje tego samego dnia (Orlęta Kielce, ziarno 2120)
+  // zabierały mu obu bramkarzy naraz
+  if (chronionyBramkarzAI(s, sprz, z)) { l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false); return; }
   const ask = kwotaAI(s, z, sprz, sprz) * (z.umiej >= zakresUmiej(sprz.poziom)[1] - 3 && (z.kontraktDo ?? 0) > s.sezon + 1 ? 1.2 : 1);
   const akcept = l.of.filter((o) => { const k = s.kluby[o.k]; return k && !!oknoSzczebla(s, k.poziom) && !!oknoSzczebla(s, sprz.poziom) /* #78: rejestracja tylko w oknie obu szczebli */ && k.kasa >= o.kw / Math.max(1, o.raty ?? 1) && (jestAmatorem(z) || wartoscOferty(s, z, o) >= ask * 0.9); })
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));
