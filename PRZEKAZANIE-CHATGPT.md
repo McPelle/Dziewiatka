@@ -248,3 +248,11 @@ Kolejka 2.1.23: S2 sekcja 261 i szybszy start kariery; S3 hala i plaża; S4 33ab
 - S5 claude/sesja5-postac: obozy, skauting, bramkarze, licencje (c5fa7a8f3, parytet w toku).
 - S6 claude/sesja6-taktyka: 2d1accb89 zielone, brakuje poprawek z przeglądu i znikających zawodników.
 - S7 claude/sesja7-oprawa: prezesi, trenerzy tymczasowi (commity lokalne, parytet w toku).
+
+## Stan 24.12.2026 21:05 (czas polski)
+- Wydana wersja: 2.1.22. Kandydat 505c8ea0 (2.1.23) wstrzymany: kontrola ekranów wykrywa długie zadania 1,6–2,9 s na losowych ekranach kariery (próg 1,5 s), których 2.1.22 nie miała. Badana poprawka: fbbdcf3a0 (obrazy 3D w krótkich zadaniach).
+- 2.1.23 wyjdzie razem z gotową częścią 2.1.24: nowa scena meczu (sterowanie, główkowanie, kamera, opaska kapitana, spiker, zawodnik meczu, zbliżenie po golu), ucho i zęby, wyniki futsalu, napisy bez ucięć, szybsze wczytanie kariery, opis urazu zgodny po wczytaniu.
+- Wyjęte do poprawy: minimum 8 Polaków przy odejściach (0440c06f) — rotacja asystenta 92,5% zamiast 97,9%.
+- 2.1.25: powtórka gola i skróty w nowej scenie, tunel i szpaler z hymnem i losowaniem, ubiór i emocje w scenie, przepisy P123/P124/P127/P135/P143.
+- Od następnej łatki: 4 długie kariery (gra ciągła = gra z zapisem) jako pierwszy test, warunek 0 różnic; strażnik scripts/mecz3d/nicNieGinie.ts w kontroli wydania.
+- Scena wzorcowa 26.12: Lech Poznań – Cracovia, dzień 15:00 i noc 20:30.
