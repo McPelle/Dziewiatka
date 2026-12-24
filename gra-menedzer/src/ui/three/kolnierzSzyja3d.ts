@@ -17,19 +17,27 @@ export const KOLNIERZ_SZYI = { wysokosc: 0.014, luz: 0.004, grubosc: 0.0035, kie
 type Dane = { geo: THREE.BufferGeometry; cx: number; cz: number; prof: [number, number, number][][]; brzeg: number[] };
 const pamiec = new WeakMap<THREE.BufferGeometry, Dane | null>();
 
-const naj = (P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, x: number, y: number, z: number, filtr?: (i: number) => boolean) => {
+/** Położenia siatki przepisane raz do płaskiej tablicy (x, y, z) — szukanie najbliższego wierzchołka bez wywołań getX/getY/getZ. */
+const plaskie = (P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): Float64Array => {
+  const t = new Float64Array(P.count * 3); for (let i = 0; i < P.count; i++) { t[i * 3] = P.getX(i); t[i * 3 + 1] = P.getY(i); t[i * 3 + 2] = P.getZ(i); } return t;
+};
+/** Najbliższy wierzchołek (pierwszy przy remisie); `dy` — tylko wierzchołki o wysokości bliższej niż dy (m). */
+const naj = (T: Float64Array, x: number, y: number, z: number, dy = Infinity) => {
   let bi = -1, bd = 1e9;
-  for (let i = 0; i < P.count; i++) { if (filtr && !filtr(i)) continue; const d = (P.getX(i) - x) ** 2 + (P.getY(i) - y) ** 2 + (P.getZ(i) - z) ** 2; if (d < bd) { bd = d; bi = i; } }
+  for (let q = 0, i = 0; q < T.length; q += 3, i++) { const ry = T[q + 1] - y; if (!(Math.abs(ry) < dy)) continue; const rx = T[q] - x, rz = T[q + 2] - z, d = rx * rx + ry * ry + rz * rz; if (d < bd) { bd = d; bi = i; } }
   return bi;
 };
 const wygladz = (a: number[], n: number, it: number) => { for (let k = 0; k < it; k++) { const c = a.slice(); for (let i = 0; i < a.length; i++) { let s = 0; for (let j = -n; j <= n; j++) s += c[(i + j + a.length) % a.length]; a[i] = s / (2 * n + 1); } } };
 
 
 /** 2.1.20 (sesja 5): gładka funkcja kąta (pełny szereg cos/sin do rzędu h) — wygładzanie delt morfów wzdłuż pierścienia. */
+const TABLICE = new Map<string, { c: Float64Array; s: Float64Array }>(); // cos/sin rzędów 0…h dla N kierunków — liczone raz
 const fourier = (a: number[], h: number): void => {
-  const N = a.length, c: number[] = [], sn: number[] = [];
-  for (let m = 0; m <= h; m++) { let p = 0, q = 0; for (let k = 0; k < N; k++) { const t = (2 * Math.PI * m * k) / N; p += a[k] * Math.cos(t); q += a[k] * Math.sin(t); } c[m] = (p * (m ? 2 : 1)) / N; sn[m] = (q * 2) / N; }
-  for (let k = 0; k < N; k++) { let v = 0; for (let m = 0; m <= h; m++) { const t = (2 * Math.PI * m * k) / N; v += c[m] * Math.cos(t) + (m ? sn[m] * Math.sin(t) : 0); } a[k] = v; }
+  const N = a.length, kl = `${N}_${h}`; let T = TABLICE.get(kl);
+  if (!T) { T = { c: new Float64Array((h + 1) * N), s: new Float64Array((h + 1) * N) }; for (let m = 0; m <= h; m++) for (let k = 0; k < N; k++) { const t = (2 * Math.PI * m * k) / N; T.c[m * N + k] = Math.cos(t); T.s[m * N + k] = Math.sin(t); } TABLICE.set(kl, T); }
+  const C = T.c, S = T.s, c: number[] = [], sn: number[] = [];
+  for (let m = 0; m <= h; m++) { let p = 0, q = 0; for (let k = 0; k < N; k++) { p += a[k] * C[m * N + k]; q += a[k] * S[m * N + k]; } c[m] = (p * (m ? 2 : 1)) / N; sn[m] = (q * 2) / N; }
+  for (let k = 0; k < N; k++) { let v = 0; for (let m = 0; m <= h; m++) v += c[m] * C[m * N + k] + (m ? sn[m] * S[m * N + k] : 0); a[k] = v; }
 };
 /** Geometria kołnierza (poza spoczynkowa, układ modelu) — null, gdy siatki nie pozwalają (brak skóry szyi / dekoltu). */
 export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.SkinnedMesh): THREE.BufferGeometry | null {
@@ -167,6 +175,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = []; const zrodla: [number, number, number][] = []; // 2.1.20: źródła delt morfów (koszulka, skóra, waga koszulki)
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
+  const TK = plaskie(KP), TS = plaskie(SP);
   for (let k = 0; k <= NA; k++) {
     const kk = k % NA, a = (kk / NA) * 2 * Math.PI - Math.PI, sx = Math.sin(a), sz = Math.cos(a), pr = PROF[kk];
     // 2.1.18 (ciało 4K: szyja przy barku stroma): prążek ściągacza od górnego brzegu do miejsca, gdzie wypełnienie siada na koszulce
@@ -187,9 +196,10 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       // wypełnienie nie odrywa się od koszulki w ruchu, a wewnętrzna ściana ściągacza (rzędy > ZEWN) idzie tylko z szyją — wcześniej jej dolny rząd
       // miał wagi koszulki i w pozie bark wyciągał ją na zewnątrz („biały płat” na barku)
       const tK = j <= Math.max(1, jSz) ? 1 : j > ZEWN ? 0 : Math.max(0, 1 - (j - Math.max(1, jSz)) / (ZEWN + 1 - Math.max(1, jSz))) ** 1.5, mw = new Map<number, number>();
-      if (tK > 0) { const vi = naj(KP, x, y, z); for (let c = 0; c < 4; c++) { const b = vi >= 0 ? KSI.getComponent(vi, c) : 0, w = (vi >= 0 ? KSW.getComponent(vi, c) : c === 0 ? 1 : 0) * tK; if (w > 0) mw.set(b, (mw.get(b) ?? 0) + w); } }
-      if (tK < 1) { const vi = naj(SP, x, y, z, (i) => Math.abs(SP.getY(i) - y) < 0.02); for (let c = 0; c < 4; c++) { const b = vi >= 0 ? Math.max(0, kostKosz.indexOf(kostSkora[SSI.getComponent(vi, c)])) : 0, w = (vi >= 0 ? SSW.getComponent(vi, c) : c === 0 ? 1 : 0) * (1 - tK); if (w > 0) mw.set(b, (mw.get(b) ?? 0) + w); } }
-      zrodla.push([tK > 0 ? naj(KP, x, y, z) : -1, tK < 1 ? naj(SP, x, y, z, (i) => Math.abs(SP.getY(i) - y) < 0.02) : -1, tK]);
+      const viK = tK > 0 ? naj(TK, x, y, z) : -1, viS = tK < 1 ? naj(TS, x, y, z, 0.02) : -1;
+      if (tK > 0) { const vi = viK; for (let c = 0; c < 4; c++) { const b = vi >= 0 ? KSI.getComponent(vi, c) : 0, w = (vi >= 0 ? KSW.getComponent(vi, c) : c === 0 ? 1 : 0) * tK; if (w > 0) mw.set(b, (mw.get(b) ?? 0) + w); } }
+      if (tK < 1) { const vi = viS; for (let c = 0; c < 4; c++) { const b = vi >= 0 ? Math.max(0, kostKosz.indexOf(kostSkora[SSI.getComponent(vi, c)])) : 0, w = (vi >= 0 ? SSW.getComponent(vi, c) : c === 0 ? 1 : 0) * (1 - tK); if (w > 0) mw.set(b, (mw.get(b) ?? 0) + w); } }
+      zrodla.push([viK, viS, tK]);
       { const top = [...mw].sort((p2, q2) => q2[1] - p2[1]).slice(0, 4), sm2 = top.reduce((s2, e2) => s2 + e2[1], 0) || 1; for (let c = 0; c < 4; c++) { si.push(top[c]?.[0] ?? 0); sw.push((top[c]?.[1] ?? 0) / sm2); } }
     }
   }
