@@ -87,7 +87,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10, borderColor: br.length ? K.czerwony : K.zielony, borderWidth: 1 }]}>
                 <Text style={st.naglowek}>📑 Kryteria personalne licencji (PZPN)</Text>
                 {w.map((x) => { const ob = klub.sztab?.[x.rola]?.poziom ?? 0; return <Text key={x.rola} style={[st.maly, { color: ob >= x.minPoziom ? K.zielony : K.czerwony }]}>{ob >= x.minPoziom ? "✅" : "❌"} {NAZWA_ROLI[x.rola]} — {x.opis}</Text>; })}
-                {br.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Braki przy kontroli w 3. kolejce sezonu = kara finansowa Komisji ds. Licencji.</Text>}
+                {br.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Braki przy kontroli w 3. kolejce sezonu = kara finansowa Komisji ds. Licencji. Wakat po kontroli: 60 dni na następcę, potem kara co 4 tygodnie.</Text>}
               </View>); })()}
             {ROLE_SZTABU.slice(0, widoczne).map((r) => {
               const czlonek = sztab[r.rola];
@@ -136,7 +136,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       {czlonek && (
                         <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => {
                           const lic = wymogiLicencyjne(klub.poziom).some((x) => x.rola === r.rola);
-                          potwierdz(`Zwolnić: ${imieINazwisko(czlonek)} (${r.nazwa})?\n\nMoże to oznaczać odprawę z kasy klubu.${lic ? "\n⚠ Ta rola jest wymagana w licencji PZPN — brak przy kontroli w 3. kolejce = kara finansowa." : ""}`, () => { zwolnijSztab(s, r.rola); odswiez(); }, "Zwolnij");
+                          potwierdz(`Zwolnić: ${imieINazwisko(czlonek)} (${r.nazwa})?\n\nMoże to oznaczać odprawę z kasy klubu.${lic ? "\n⚠ Ta rola jest wymagana w licencji PZPN — w trakcie sezonu masz 60 dni na następcę (potem kara co 4 tygodnie); brak przy kontroli w 3. kolejce = kara finansowa." : ""}`, () => { zwolnijSztab(s, r.rola); odswiez(); }, "Zwolnij");
                         }}>
                           <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text>
                         </Pressable>
