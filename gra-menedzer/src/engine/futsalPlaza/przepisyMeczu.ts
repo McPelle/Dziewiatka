@@ -205,6 +205,19 @@ export function kolejnoscKarnych(a: WykonawcaFP[], b: WykonawcaFP[], rzutow: num
   return { a: kol(A), b: kol(B), uprawnionych: n };
 }
 
+// ——— P129: czerwona kartka w futsalu ———
+// Przepisy Gry w Futsal FIFA (Law 3 „Players and substitutes sent off”): rezerwowy może zastąpić wykluczonego i wejść po dwóch pełnych
+// minutach gry od wykluczenia, chyba że wcześniej padnie gol: 5 na 4 i gola strzela drużyna w przewadze — czwórka uzupełnia do pięciu;
+// obie drużyny w trójkę lub czwórkę — liczebność bez zmian; 5 na 3 albo 4 na 3 — trójka może zwiększyć skład tylko o jednego; gola
+// strzela drużyna w mniejszej liczbie — gra toczy się bez zmiany liczebności. Wykluczony zawodnik nie wraca do gry.
+dodaj({ kod: "P129", dysc: "futsal", tresc: "Czerwona kartka w futsalu: wykluczony zawodnik nie wraca, a drużyna gra w osłabieniu dwie pełne minuty — wcześniej uzupełnia skład tylko wtedy, gdy straci gola od drużyny w przewadze (przy 5 na 3 lub 4 na 3 tylko o jednego zawodnika). Gol przy równej liczbie zawodników albo gol drużyny w osłabieniu nie zmienia liczebności." });
+/** P129: liczebność po golu w czasie osłabienia (FIFA Futsal Law 3). `strzelaja`/`traca` — zawodnicy na boisku drużyny, która strzeliła,
+ *  i drużyny, która straciła; wynik — liczebność obu po wznowieniu (czas 2 minut uzupełnia skład osobno). */
+export function poGoluWOslabieniu(strzelaja: number, traca: number): { strzelaja: number; traca: number } {
+  if (strzelaja <= traca) return { strzelaja, traca };          // równa liczba (3–4) albo gol drużyny w mniejszej liczbie — bez zmian
+  return { strzelaja, traca: Math.min(5, traca + 1) };           // 5 na 4 → 5 na 5; 5 na 3 / 4 na 3 → tylko o jednego
+}
+
 // ——— P137: czerwona kartka na plaży ———
 // Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.8 — wykluczonego zastępuje rezerwowy po 2 minutach czystej gry (wcześniej, gdy
 // przeciwnik zdobędzie gola w przewadze — zasady jak w futsalu); wykluczenie w przerwie albo przed dogrywką — drużyna zaczyna kolejną część

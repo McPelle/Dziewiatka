@@ -66,10 +66,10 @@ export function kolnierzPunkt(typ: number, P: [number, number, number, number], 
   const dE = bezElipsy ? -1 : (e - 1) * 0.072;
   const yEdge = 1.586 + 0.036 * ss(0, 1.5, ak) - 0.010 * ss(1.8, 3.1, ak);
   let dist = Math.max(dE, yEdge - y);
-  const przod = z >= 0.03, ax = Math.abs(x), w = P[0], gl = P[1];
+  const przod = z >= 0.03, ax = Math.abs(x), w = P[0], gl = 0 * P[1]; // 2.1.18 (wymóg gracza): zawsze zapięty pod szyję
   let det = 0, list = 0, guz = 0;
   if (przod && ax < 0.075) {
-    if (typ === 1 || typ === 5 || typ === 8 || typ === 9) {
+    if (gl > 0 && (typ === 1 || typ === 5 || typ === 8 || typ === 9)) { // 2.1.18: gl = 0 — wyłączona
       const vE = 1.586 - gl * (1 - ax / 0.075), dV = (vE - y) * 0.8;
       if (typ === 9) {
         const dH = 1.586 - gl * 0.55 - y, dT = Math.max(dV, dH);
@@ -86,18 +86,18 @@ export function kolnierzPunkt(typ: number, P: [number, number, number, number], 
         }
       }
     }
-    if (typ === 10 && ax < 0.012) dist = Math.min(dist, (1.586 - gl * (1 - ax / 0.012) - y) * 0.7);
-    if (typ === 6 && ax < 0.0035 && dist >= 0 && dist < w) dist = -0.001;
+    if (gl > 0 && typ === 10 && ax < 0.012) dist = Math.min(dist, (1.586 - gl * (1 - ax / 0.012) - y) * 0.7);
+    // 2.1.18: mandaryn bez rozcięcia (dawniej szczelina 0.0035 m)
     if (typ === 7 && dist > 0 && dist < w && ax < w * 1.3 && Math.abs(x - (dist - w * 0.5) * 1.2) < 0.0008) det = 5;
     if ((typ === 2 || typ === 3 || typ === 4) && dist > 0) {
       const dol = 1.586 - gl;
-      list = ax < 0.013 && y >= dol ? 1 : 0;
+      list = 0 * (ax < 0.013 && y >= dol ? 1 : 0); // 2.1.18: bez listwy
       const ng = P[2];
       if (ng > 0.5) {
         const top = typ === 2 ? 1.562 : 1.556, sp = Math.min(0.026, (top - dol - 0.008) / Math.max(ng - 1, 1));
         let d = 1;
         for (let i = 0; i < 3; i++) if (i < ng) d = Math.min(d, Math.hypot(x, y - (top - i * sp)));
-        guz = 1 - ss(0.0034, 0.0046, d);
+        guz = 0 * (1 - ss(0.0034, 0.0046, d)); // 2.1.18: bez guzików
       }
     }
   }

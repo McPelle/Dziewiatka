@@ -92,3 +92,22 @@ export const tekst8s = (dlaD: string) => `bramkarz trzymał piłkę w rękach po
 export const tekstOpieki = (schodzi: boolean) => schodzi ? "opatrywany na boisku po faulu — zszedł na minutę" : "opatrywany na boisku — został (bramkarz albo faul ukarany kartką)";
 /** Czy kartka (opis „… — powód”) była za faul — wtedy przy opiece nad faulowanym obowiązuje wyjątek Law 5.3. */
 export const czyFaulKartki = (opis: string) => [...POWODY_ZOLTEJ, ...POWODY_CZERWONEJ].some((x) => x.faul && opis.endsWith(` — ${x.tekst}`));
+
+/** P6 (Przepis 5.3): sędzia puścił korzyść, a kartkę za przewinienie pokazał przy najbliższej przerwie w grze.
+ *  Model gry: 12% żółtych za faul przy przeciętnej skłonności sędziego do korzyści (profil obsady, P21). */
+export const kartkaPoKorzysci = (klucz: string, korzysc = 1) => u01(`${klucz}|kpk`) < 0.12 * Math.max(0.3, Math.min(2, korzysc));
+export const tekstKartkiPoKorzysci = (faulowaniD: string) => `korzyść dla ${faulowaniD} — kartka za faul pokazana przy najbliższej przerwie w grze`;
+
+/** P9 (Przepis 12.3): kartka przy rzucie karnym. Zagranie ręką — żółta, gdy przerwało obiecującą akcję (SPA), czerwona przy
+ *  pozbawieniu bramki (DOGSO; ręką bez złagodzenia). Faul z próbą gry piłką w polu karnym przy DOGSO — tylko żółta; czerwona
+ *  przy DOGSO bez próby gry piłką (trzymanie, pchnięcie). */
+/** Rodzaj karnego bez próby gry piłką (ręka, trzymanie, pchnięcie) — przy DOGSO czerwona. Model gry: częstość DOGSO tych
+ *  rodzajów (31% wobec dawnych 12% dla każdego) dobrana tak, by średnia czerwonych przy karnych została jak przed 2.1.20. */
+export const bezProbyGry = (rodzaj: string) => rodzaj === "reka" || rodzaj === "trzymanie" || rodzaj === "pchniecie";
+export function kartkaPrzyKarnym(rodzaj: string, dogso: boolean): { typ: "zolta" | "czerwona"; powod: string } {
+  if (rodzaj === "reka") return dogso ? { typ: "czerwona", powod: "pozbawienie bramki zagraniem ręką" } : { typ: "zolta", powod: "zagranie ręką przerywające obiecującą akcję" };
+  const proba = !bezProbyGry(rodzaj);
+  if (dogso) return proba ? { typ: "zolta", powod: "pozbawienie szansy na bramkę przy próbie gry piłką (w polu karnym — żółta)" } : { typ: "czerwona", powod: "pozbawienie bramki bez próby gry piłką" };
+  // obiecująca akcja przerwana próbą gry piłką w polu karnym — bez kartki; napomnienie tylko za faul nierozważny
+  return { typ: "zolta", powod: proba ? "faul nierozważny" : rodzaj === "trzymanie" ? "przytrzymywanie przerywające obiecującą akcję" : "faul przerywający obiecującą akcję" };
+}

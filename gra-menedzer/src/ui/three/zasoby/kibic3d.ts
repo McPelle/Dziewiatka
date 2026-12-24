@@ -6,7 +6,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
-import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibicow"; // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
+import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
+import { KIBIC4K_DANE, KIBIC4K_N, KIBIC4K_T } from "./kibic4kDane"; // 2.1.20 (sesja 5): kibic z modelu postaci 4K // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
 
 type V3 = [number, number, number];
 interface Czesc { cz: number; geo: () => THREE.BufferGeometry; pozy: [V3, V3, V3]; obr?: [V3, V3, V3] }
@@ -40,6 +41,12 @@ let _geo: THREE.BufferGeometry | null = null;
  *  0 szyja, 1 ramię, 1.1 przedramię, 1.25 tułów, 2 nogi i biodra, 3 buty, 4 głowa, 5 dłonie; aLok = położenie w części −0,5..0,5 — szalik, pasy). */
 export function geometriaKibica3D(): THREE.BufferGeometry {
   if (_geo) return _geo;
+  _geo = geometriaKibica4K() ?? geometriaKibicaBryly(); // 2.1.20 (sesja 5): kibic z modelu postaci 4K; bryły — awaryjnie
+  return _geo;
+}
+
+/** Dawna bryła kibica (~200 trójkątów z pudełek) — awaryjna, gdy dane 4K się nie wczytają; też do porównań przed/po. */
+export function geometriaKibicaBryly(): THREE.BufferGeometry {
   const czesciGeo: THREE.BufferGeometry[] = [];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), skala = new THREE.Vector3(SK, SK, SK);
   for (const c of czesci()) {
@@ -58,9 +65,26 @@ export function geometriaKibica3D(): THREE.BufferGeometry {
     g.deleteAttribute("uv");
     czesciGeo.push(g);
   }
-  _geo = mergeGeometries(czesciGeo)!;
-  _geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
-  return _geo;
+  const g = mergeGeometries(czesciGeo)!;
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
+  return g;
+}
+
+/** 2.1.20 (sesja 5, G5.18): kibic z bliska z modelu postaci 4K (scripts/postac4k/kibic4k.mts — ta sama anatomia co zawodnik,
+ *  ~900 trójkątów, pozy z klipów gry: siedzi / stoi / ręce z szalikiem w górze). Te same atrybuty i ten sam shader co bryły. */
+function geometriaKibica4K(): THREE.BufferGeometry | null {
+  try {
+    const bin = typeof atob === "function" ? Uint8Array.from(atob(KIBIC4K_DANE), (c) => c.charCodeAt(0)) : new Uint8Array((globalThis as unknown as { Buffer: { from(s: string, e: string): Uint8Array } }).Buffer.from(KIBIC4K_DANE, "base64"));
+    const n = KIBIC4K_N, t = KIBIC4K_T, I16 = new Int16Array(bin.buffer, bin.byteOffset, n * 3 * 7), IX = new Uint16Array(bin.buffer, bin.byteOffset + n * 3 * 7 * 2, t * 3);
+    const blok = (k: number, s: number) => { const a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) a[i] = (I16[k * n * 3 + i] / 32767) * s; return a; };
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(blok(0, 2.5), 3)); g.setAttribute("normal", new THREE.BufferAttribute(blok(1, 1), 3));
+    g.setAttribute("aP1", new THREE.BufferAttribute(blok(2, 2.5), 3)); g.setAttribute("aN1", new THREE.BufferAttribute(blok(3, 1), 3));
+    g.setAttribute("aP2", new THREE.BufferAttribute(blok(4, 2.5), 3)); g.setAttribute("aN2", new THREE.BufferAttribute(blok(5, 1), 3));
+    g.setAttribute("aCzL", new THREE.BufferAttribute(blok(6, 6), 3)); g.setIndex(new THREE.BufferAttribute(Uint16Array.from(IX), 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2); g.userData.kibic4k = true;
+    return g;
+  } catch { return null; }
 }
 
 /** Wspólny ruch kibica (siedzi/wstaje, skoki, kołysanie, doping, fala) — ten sam co sylwetek z atlasu. Wejście: aProg (próg wstawania, < 0 = młyn), aGosc, aDna, uniformy U_KIB. */
@@ -147,7 +171,9 @@ else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi —
 else if (vCz < 2.5) c = spodnie;
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
-  float wl = step(0.35, vNl.y) + step(vNl.z, -0.25) * step(0.0, vNl.y + 0.35);
+  // 2.1.20: głowa z modelu 4K — włosy z położenia w spoczynku (vLok: x = przód/tył, y = wysokość w głowie): czubek i tył od
+  // linii uszu; dawna reguła z normalnej (kula) malowała łaty na twarzy przy odchylonej głowie
+  float wl = step(0.18, vLok.y) + step(vLok.x, -0.12) * step(-0.18, vLok.y);
   c = mix(skora, czapka ? kolCzapki : wlosy, clamp(wl, 0.0, 1.0));
   if (czapka && vNl.y > -0.1) c = kolCzapki;
   if (zimowa && vNl.y > 0.85 && step(0.4, fract(vInd * 9.3)) > 0.5) c = barwa2(vGosc) * 0.5 + 0.45; // pompon

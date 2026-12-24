@@ -176,7 +176,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
     let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
-    uruchomScene(el, { nazwa: "menu-biuro", kadr: klKadru, antialias: !lekka, powerPreference: "low-power", tylkoWebGL: lekka })
+    uruchomScene(el, { nazwa: "menu-biuro", kadr: klKadru, antialias: !lekka, powerPreference: "low-power", tylkoWebGL: true /* ShaderMaterial — WebGPU nie rysuje (S5) */ })
       .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setAwaria(true); });
     return () => { anul = true; sprzataj?.(); };
     function buduj(sz: ScenaZywa): () => void {

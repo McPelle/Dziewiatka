@@ -26,12 +26,16 @@ export interface OpcjeKart {
   /** mnożnik długości (np. dłuższa/krótsza wersja tej samej fryzury) */ dlugosc?: number;
   /** poziom szczegółu: 1 portret, ~0.35 modele w scenach (mniej i szersze karty) */ lod?: number;
   /** 2.1.13: opaska na włosy — włosy w pasie opaski dociśnięte pod materiał, wychodzą spod niej (bez „kolca” przez opaskę) */ opaska?: boolean;
+  /** 2.1.20: kosmyki postaci 4K (długie fryzury): zewnętrzna warstwa szerszych kart na większym odstępie (masa, objętość),
+   *  pasma ucinane przed strefą twarzy (bez kosmyka przez czoło, oczy i policzki) */ kosmyki?: boolean;
+  /** 2.1.20: karty na czaszce postaci 4K (każda fryzura): gładki promień czaszki i korzenie bez odrzucania całych trójkątów */ czaszka4k?: boolean;
 }
 export interface KartyWlosow {
   nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array | Uint32Array;
   /** najbliższy wierzchołek skóry (karty podążają za morfami głowy) */ sk: Uint16Array;
   /** odległość od skóry (m) — cień kontaktowy */ dist: Float32Array;
   /** kierunek pasma (połysk anizotropowy) */ tan: Float32Array;
+  /** 2.1.20: położenie wzdłuż pasma 0 (nasada) … 1 (końcówka) — ciemniejsze nasady, jaśniejsze końce na modelach 4K */ t?: Float32Array;
 }
 
 /** Kolumny atlasu pasm (tekstura.ts). */
@@ -85,8 +89,11 @@ function kosz(q: V, r: number): number {
 /** Promień skóry w kierunku punktu (względem środka czaszki). */
 function promien(R: Float32Array, q: V): number { const r = len(q); return R[kosz(q, r)] || 0.1; }
 const HX = 32, HZ = 25; const wys = new Float32Array(HX * HZ);
+// 2.1.20 (E2): postać 4K — promień czaszki gładki (dylatacja 3×3 + interpolacja dwuliniowa, jak pod opaską): odczyt z najbliższej
+// komórki siatki wys./azymutu wypychał pasma skokowo — część kart przy czole za skórą, część przed nią, brzeg grzywki w prostokątne schodki
+let gladkiPromien = false;
 function wypchnij(R: Float32Array, p: V, odstep: number): V {
-  let q = sub(p, C); const r = len(q), rr = promien(R, q) + odstep;
+  let q = sub(p, C); const r = len(q), rr = (gladkiPromien ? promienOpaski(R, q) : promien(R, q)) + odstep;
   if (p[1] > -0.14 && r < rr) { q = mul(q, rr / (r || 1)); p = add(C, q); }
   // szyja (walec) i ramiona (mapa wysokości): włosy opadają na kark i barki, nie wchodzą w nie
   if (p[1] < -0.09 && p[1] > -0.26) { const dx = p[0], dz = p[2] + 0.07, rs = Math.hypot(dx, dz), min = 0.052 + odstep; if (rs < min) p = [dx / (rs || 1) * min, p[1], dz / (rs || 1) * min - 0.07]; }
@@ -170,12 +177,13 @@ function plan(styl: StylKart, dl: number): Plan {
 /** Generuje karty fryzury (deterministycznie: styl + ziarno + maska). */
 export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWlosow {
   const R = mapaPromieni(g); const P = plan(styl, o.dlugosc ?? 1); const lod = Math.max(0.15, Math.min(1, o.lod ?? 1));
+  gladkiPromien = !!(o.kosmyki || o.czaszka4k);
   const r = los(Math.floor(o.ziarno * 1e6) ^ hashStylu(styl));
-  const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [];
+  const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [], tt: number[] = [];
   const B = g.base, N = g.nBaza;
   const szerL = 1 / Math.sqrt(lod); // mniej kart w LOD — szersze
-  const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false) => {
-    const n = pts.length; if (n < 2) return;
+  const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false, odlMin = 0) => {
+    const n = pts.length; if (n < 2) return; const uc = !!(pts as V[] & { uciete?: boolean }).uciete;
     const u0 = (kol + 0.08 + r() * 0.42) / KOLUMNY, u1 = u0 + 0.42 / KOLUMNY;
     for (const obrot of krzyz ? [0, 1] : [0]) {
       const start = pos.length / 3;
@@ -184,9 +192,9 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
         const rad = norm(sub(p, C));
         let s = norm(cross(d, ramie ?? rad)); if (!Number.isFinite(s[0]) || len(cross(d, ramie ?? rad)) < 1e-6) s = norm(cross(d, GORA));
         if (obrot) s = norm(cross(d, s));
-        const t = i / (n - 1), w = szer * (1 - 0.55 * Math.pow(t, 1.6)) * 0.5;
-        const odl = Math.max(0, Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C))));
-        for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); }
+        const t = i / (n - 1), w = szer * (uc ? 1 - 0.9 * Math.pow(t, 1.25) : 1 - 0.55 * Math.pow(t, 1.6)) * 0.5; // ucięte przed twarzą: końcówka w szpic (bez płaskiego, szerokiego końca karty)
+        const odl = Math.max(odlMin, Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C)))); // odlMin: głębia (kolor nasady) jak warstwa wierzchnia
+        for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); tt.push(t); }
       }
       for (let i = 0; i < n - 1; i++) { const a = start + i * 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
@@ -194,7 +202,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   const sciezka = (start: V, u: V, ps: Pasmo, dlMn: number, cel?: V): V[] => {
     const pts: V[] = [start]; let p = start; const q0 = sub(start, C);
     let d = norm(add(mul(u, ps.lift), P.pole(q0, u, 0, q0), 1 - ps.lift));
-    const krok = ps.dl * dlMn / ps.seg; const faza = r() * 6.283, os1 = norm(cross(d, u)), os2 = norm(cross(d, os1));
+    const krok = ps.dl * dlMn / ps.seg; const faza = r() * 6.283, os1 = norm(cross(d, u)), os2 = norm(cross(d, os1)), jitT = 0.92 + 0.16 * Math.abs(Math.sin(faza * 3.7));
     for (let i = 1; i <= ps.seg; i++) {
       const t = i / ps.seg, q = sub(p, C), uu = norm(q);
       const cel2 = norm(add(P.pole(q, uu, t, q0), [0, -1, 0], ps.grawit * t));
@@ -205,6 +213,9 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       // 2.1.11: związanie (kucyk, kok) — odległość celu od CAŁEGO odcinka p→np, nie tylko od końca: w planie sceny (LOD 0,35,
       // mniej segmentów, dłuższy krok) pasmo przeskakiwało punkt związania i leciało dalej w bok — „kolce” nad głową
       if (cel && odlOdOdcinka(cel, p, np) < 0.012) { pts.push(cel); break; }
+      // strefa twarzy: kosmyk kończy się przed nią. 2.1.20: elipsa z rozrzutem na pasmo zamiast prostokąta — prostokąt ucinał karty
+      // na jednej linii poziomej i dwóch pionowych (schodkowy, „kanciasty” brzeg grzywki nad czołem w zbliżeniu)
+      if (o.kosmyki && np[2] > 0.02 && np[1] > -0.12 && (np[0] / (0.07 * jitT)) ** 2 + ((np[1] + 0.03) / (0.09 * jitT)) ** 2 < 1) { (pts as V[] & { uciete?: boolean }).uciete = true; break; }
       pts.push(np); p = np;
     }
     return pts;
@@ -216,7 +227,9 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     const A: V = [B[a * 3], B[a * 3 + 1], B[a * 3 + 2]], Bv: V = [B[b * 3], B[b * 3 + 1], B[b * 3 + 2]], Cv: V = [B[c * 3], B[c * 3 + 1], B[c * 3 + 2]];
     const sr = mul(add(add(A, Bv), Cv), 1 / 3);
     if (sr[1] < -0.12) continue;
-    const m0 = o.maska(sr[0], sr[1], sr[2]); if (m0 < 0.12) continue;
+    // 2.1.20 (E2): postać 4K — bez odrzucania całych trójkątów czaszki po masce w ich środku (brzeg korzeni szedł po krawędziach
+    // trójkątów: schodkowa linia włosów nad czołem); o korzeniu decyduje maska w jego punkcie (gładka). Trójkąty daleko poza włosami — pomijane
+    const m0 = o.maska(sr[0], sr[1], sr[2]); if (m0 < (o.kosmyki || o.czaszka4k ? 0.001 : 0.12)) continue;
     const pole = len(cross(sub(Bv, A), sub(Cv, A))) / 2;
     let ile = pole * gest; const calk = Math.floor(ile); ile = calk + (r() < ile - calk ? 1 : 0);
     for (let k = 0; k < ile; k++) {
@@ -230,6 +243,21 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
       pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz);
+      // 2.1.20 (E2): przedziałek zamknięty — pasma zaczesane na boki odsłaniały pas skóry (jasna kreska od czoła w górę; Gra B N10:
+      // równa masa). Korzeń w pasie środka głowy (przód i czubek): dodatkowe pasmo płasko po skórze wzdłuż przedziałka, do tyłu
+      if (o.kosmyki && Math.abs(q[0]) < 0.013 && q[1] > 0.0 && r() < 0.7) {
+        let kier = norm([0, u[1] > 0 ? u[2] : -u[2], -Math.abs(u[1])]); const pp: V[] = [add(p, nn, 0.0008)]; let pk = pp[0];
+        for (let i = 1; i <= 5; i++) { // po skórze: każdy krok rzutowany na czaszkę (gładki promień), kierunek styczny — bez grzebienia nad czubkiem
+          const q2 = sub(add(pk, kier, 0.011), C), rq = norm(q2); pk = add(C, mul(rq, promienOpaski(R, q2) + 0.0018 + 0.0004 * i));
+          kier = norm(sub(kier, mul(rq, kier[0] * rq[0] + kier[1] * rq[1] + kier[2] * rq[2]))); pp.push(pk); }
+        pasmoKarty(pp, ps.szer * szerL * 1.3, ps.kol, skv, 0.1, null, false, 0.014); // jasność jak pasma wierzchnie (przy skórze — ciemna łata na czubku)
+      }
+      // POWRÓT 1: obrys fryzury (boki i tył) gęściej kosmykami — mniej przerw między kartami na sylwetce (Gra B N10)
+      if (o.kosmyki && brzeg > 0.6 && r() < (0.35 + 0.4 * ss(0.3, 0.8, Math.abs(u[0]) + Math.max(0, -u[2]) * 0.6)) * (1 - ss(0.2, 0.55, u[2]))) { // 2.1.20: bez szerokich, płaskich kosmyków nad czołem — ich boki wchodziły w zakrzywione czoło (prostokątne schodki brzegu grzywki) // kosmyk: ta sama droga na większym odstępie, 2,4× szerszy — miękka masa nad nitkami
+        const P0 = P.odstep; P.odstep = (P0 ?? 0.002) * 2.2;
+        const pk = sciezka(add(p, nn, 0.0012), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * 0.8)) }, (0.45 + 0.55 * brzeg) * (0.9 + r() * 0.12), P.wiaz);
+        P.odstep = P0; pasmoKarty(pk, ps.szer * szerL * 2.4, ps.kol, skv, 0.2, null);
+      }
     }
   }
   const skT = najblizszy(g, P.wiaz ?? C);
@@ -271,7 +299,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     if (rr > lim) { pos[i] = C[0] + q[0] * lim / rr; pos[i + 1] = C[1] + q[1] * lim / rr; pos[i + 2] = C[2] + q[2] * lim / rr; }
   }
   const nV = pos.length / 3;
-  return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan) };
+  return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan), t: Float32Array.from(tt) };
 }
 
 /** Odległość punktu od odcinka a→b (m). */

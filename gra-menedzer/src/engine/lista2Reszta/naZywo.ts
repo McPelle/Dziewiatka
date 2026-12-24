@@ -26,10 +26,12 @@
 //    zmian). Dlatego PROTOKOL_WSTRZASNIEN jest pusty dla rozgrywek, które gra rozgrywa na żywo — mechanizm działa, gdy
 //    organizator go przyjmie (dopisanie kodu rozgrywek).
 import { ZDERZENIE_GLOW } from "../urazyMeczu"; // 2.1.22
+import { czasMinuty } from "../czasZdarzen";
 import { los, szansa, wybierz, rnd } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
 import { czKlubu } from "../audyt2026/rodzaj";
+import { tekstOcenyGlowy } from "../przepisyIfab/przebieg";
 
 /** Rozgrywki (kody), w których organizator przyjął protokół dodatkowych zmian z powodu wstrząśnienia mózgu. */
 export const PROTOKOL_WSTRZASNIEN: ReadonlySet<string> = new Set<string>([]);
@@ -70,13 +72,14 @@ function urazyGlowy(s: StanGry, m: MeczLive, p: PamL2R, minZap: number, minTxt: 
     if (kand.length) {
       const id = wybierz(kand), sd = strona(m, z), lekarz = m.poziom <= 4 ? "lekarz drużyny" : m.poziom <= 6 ? "fizjoterapeuta" : "kierownik drużyny z apteczką";
       dolicz(m, 2.5);
-      if (szansa(1 - ZDERZENIE_GLOW.wstrzasnienie)) {
+      const wraca = szansa(1 - ZDERZENIE_GLOW.wstrzasnienie); (m.przepisy ??= []).push({ min: minZap, klubId: z.klubId, zawodnikId: id, opis: tekstOcenyGlowy(wraca, m.poziom) }); // P15: protokół (ten sam wpis co mecz symulowany); 2.1.22: stałe w urazyMeczu.ts
+      if (wraca) {
         m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🤕 Zderzenie głowami! Sędzia od razu przerywa grę — ${lekarz} bada ${nz(s, id)} przy linii. Po ocenie ${m.poziom <= 4 ? "lekarz potwierdza sędziemu, że" : ""} zawodnik może grać dalej — wraca na boisko z opatrunkiem na głowie.`.replace("  ", " ") });
         (p.glowa ??= {})[id] = 1;
       } else {
         const dni = Math.round(los(7, 15));
         (p.glowa ??= {})[id] = 2;
-        m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg: Math.max(1, Math.ceil(dni / 7)), dni, opis: "wstrząśnienie mózgu" });
+        m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg: Math.max(1, Math.ceil(dni / 7)), dni, opis: "wstrząśnienie mózgu", ...czasMinuty(m.polowa, m.min) });
         p.ur = m.urazy.length; // już obsłużony tutaj
         m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🚑 Zderzenie głowami — ${nz(s, id)} długo leży. ${lekarz[0].toUpperCase()}${lekarz.slice(1)} nie ma wątpliwości: podejrzenie wstrząśnienia mózgu, zawodnik nie może wrócić do gry.${m.zasady.wstrzasnienie ? " Przysługuje dodatkowa zmiana z powodu wstrząśnienia mózgu." : ""}` });
         zejscieZGlowa(s, m, p, z, id, wykonaj);
@@ -197,12 +200,12 @@ function rezerwowi(s: StanGry, m: MeczLive, p: PamL2R, z: ZespolLive, minZap: nu
   p.ileKartek = (p.ileKartek ?? 0) + 1;
   if (z.zolte.includes(id)) { // druga żółta dla rezerwowego — czerwona, ale drużyna gra dalej w jedenastu
     z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.lawka = z.lawka.filter((x) => x !== id);
-    m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "czerwona", opis: `rezerwowy — druga żółta (${powod})` });
+    m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "czerwona", opis: `rezerwowy — druga żółta (${powod})`, ...czasMinuty(m.polowa, m.min) });
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona: sd, tekst: `🟨🟥 Druga żółta dla rezerwowego ${nz(s, id)} — ${powod}. Musi opuścić strefę techniczną; ${kl} gra dalej w jedenastu, ale nie może go już wprowadzić.` });
     return;
   }
   z.zolte.push(id);
-  m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "zolta", opis: `rezerwowy — ${powod}` });
+  m.kartki.push({ min: minZap, klubId: z.klubId, id, typ: "zolta", opis: `rezerwowy — ${powod}`, ...czasMinuty(m.polowa, m.min) });
   dolicz(m, 0.3);
   m.komentarz.unshift({ min: minTxt, typ: "kartka", strona: sd, tekst: `🟨 Żółta kartka dla rezerwowego: ${nz(s, id)} (${kl}) — ${powod}. Kartka liczy się w klasyfikacji kar jak każda inna.` });
 }

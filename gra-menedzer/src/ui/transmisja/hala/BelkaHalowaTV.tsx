@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 // Belka wyniku TV dla futsalu i piłki plażowej (sesja 7 dla sesji 3) — ten sam styl co belka transmisji (pozycja §9: góra
 // pośrodku, herb bez tła przez HerbTV), dane z tablicy sesji 3 (engine/futsalPlaza/grafikaTV.ts → TablicaTV).
 // Przepisy: Futsal FIFA 2025/26 — 2 × 20 min czystej gry, faule akumulowane drużyny w połowie (od 6. rzut z 10 m), time-out
@@ -19,13 +20,16 @@ const Faule = ({ n, prawa }: { n: number; prawa: boolean }) => (
   </View>);
 
 /** `prof` — pola profilu oprawy hali/plaży sesji 3 (profilOprawyFP: faule, timeout); brak = pokazuj, gdy tablica je ma. */
-export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d8f", rz = 12, prof }: { t: TablicaHalowa; klubA?: Klub; klubB?: Klub; kolA?: string; kolB?: string; rz?: number; prof?: { faule?: boolean; timeout?: boolean } }) {
+/** `herb` — herb drużyny hali/plaży z modułu sesji 3 (ui/futsalPlaza/HerbFP: prawdziwy herb klubu futsalowego wg nazwy z tabeli,
+ *  zastępczy w barwach, gdy go brak — decyzja gracza 23.12); wołany z nazwą drużyny z tablicy (t.a / t.b) i rozmiarem w px.
+ *  Bez `herb` — herb klubu piłkarskiego (HerbTV), gdy podany klubA/klubB. */
+export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d8f", rz = 12, prof, herb }: { t: TablicaHalowa; klubA?: Klub; klubB?: Klub; kolA?: string; kolB?: string; rz?: number; prof?: { faule?: boolean; timeout?: boolean }; herb?: (nazwa: string, rozmiar: number) => ReactNode }) {
   const pokFaule = prof?.faule !== false, pokTO = prof?.timeout !== false;
   const druzyna = (skr: string, k: Klub | undefined, kol: string, faule: number | undefined, to: boolean | undefined, prawa: boolean) => (
     <View style={{ alignItems: prawa ? "flex-end" : "flex-start", paddingHorizontal: 6, justifyContent: "center" }}>
       <View style={{ flexDirection: prawa ? "row-reverse" : "row", alignItems: "center", gap: 4 }}>
         <View style={{ width: 3, height: rz * 1.4, backgroundColor: kol }} />
-        {k ? <HerbTV klub={k} rozmiar={Math.round(rz * 1.3)} /> : null}
+        {herb ? herb(skr, Math.round(rz * 1.3)) : k ? <HerbTV klub={k} rozmiar={Math.round(rz * 1.3)} /> : null}
         <Text style={{ color: "#fff", fontSize: rz, fontWeight: "900", fontFamily: CZCIONKA, letterSpacing: 0.5 }}>{skr}</Text>
         {to && pokTO ? <View style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 3, borderRadius: 2 }}><Text style={{ color: "#fff", fontSize: 7.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>T</Text></View> : null}
       </View>

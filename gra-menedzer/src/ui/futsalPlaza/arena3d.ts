@@ -107,6 +107,8 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   const tab = new THREE.Mesh(new RoundedBoxGeometry(4.2, 1.7, 0.25, 2, 0.04), new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.5 })); tab.position.set(xT, 4.2, zT); tab.rotation.y = -Math.PI / 4; g.add(tab);
   const ekr = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.5), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tw ?? undefined, emissiveIntensity: 1.4 })); ekr.position.copy(tab.position).add(new THREE.Vector3(-Math.SQRT1_2, 0, Math.SQRT1_2).multiplyScalar(0.13)); ekr.rotation.y = -Math.PI / 4; g.add(ekr);
   for (const dx of [-1.5, 1.5]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.4, 12), mRura); s.position.set(xT + dx * Math.SQRT1_2, 1.7, zT + dx * Math.SQRT1_2); g.add(s); }
+  // 2.1.20: akustyka pleneru dla dźwięku meczu (sesja 7: plaza.morze — fale i promenada); tło areny z projektu (generatorObiektow)
+  g.userData.akustyka = { plaza: { morze: !PA || PA.otoczenie.tlo === "morze" || PA.otoczenie.tlo === "promenada" }, pojemnosc: nMiejsc, nazwaHali: o.nazwa };
   return { grupa: g, miejsca: nMiejsc, rzedy: boki.reduce((a, b) => a + b.rz, 0) };
 }
 

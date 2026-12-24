@@ -11,6 +11,7 @@ export type GrupaKomentatorow = "zawodowi" | "regionalni" | "lokalni" | "mlodzie
 
 /** Rodzaj rozgrywek meczu. Ten sam klub ma inny duet w lidze, w pucharze i w Europie. */
 export type RodzajRozgrywek = "liga" | "puchar" | "uefa" | "kadra";
+export type SkladKomentarza = "duet" | "jeden" | "amator";
 
 /** Kim ekspert był przed mikrofonem. Postać jest fikcyjna: bez prawdziwych klubów i bez zmyślonych liczb z kariery. */
 export type Rodowod = "dziennikarz" | "bylyPilkarz" | "bylyBramkarz" | "bylyTrener";
@@ -76,6 +77,10 @@ export interface DuetKomentatorow {
   rozgrywki: RodzajRozgrywek;
   sprawozdawca: OsobaKomentatora;
   ekspert: OsobaKomentatora;
+  /** pkt 48 (sesja 7, reguła z realizmMeczu zatwierdzona przez koordynatora 23.12): skład komentarza wg realizacji szczebla —
+   *  Ekstraklasa…II liga, puchary UEFA i kadry: duet TV; III–IV liga: jeden głos (region / stream); niżej: jeden amatorski głos
+   *  ze streamu klubowego. Nigdy bez komentarza. Przy „jeden” i „amator” ekspert milczy (mówi sam sprawozdawca). */
+  sklad: SkladKomentarza;
   /** K2: profil transmisji meczu (styl, atmosfera, oprawa) */
   profil: import("./profile").ProfilTransmisji;
   /** chemia duetu 0–1: niska oznacza częstszy spór (K3/K4: rośnie z liczbą wspólnych meczów) */

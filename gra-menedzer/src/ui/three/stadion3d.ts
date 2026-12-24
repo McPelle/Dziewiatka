@@ -3,10 +3,11 @@
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
+import { anizotropia4k, dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { cechyUrzadzenia, mapaCieni, parametryAktywne, tlumProfilu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
-import { BETON_TEX, BLACHA_TEX } from "./zasoby/konstrukcje";
+import { BETON_PH_TEX, BLACHA_PH_TEX } from "./zasoby/konstrukcjePHDane"; // sesja 7: baza z Blendera + detal Poly Haven (CC0)
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
@@ -66,12 +67,12 @@ function wariantMurawy(klub: Klub, deszcz: boolean): WariantMurawy {
 }
 function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w?: WariantMurawy): THREE.CanvasTexture {
   const wr = w ?? { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 };
-  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${JSON.stringify(wr)}|${DL}x${SZ}`; let t = _cacheMurawy.get(k);
+  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${zrodlo4k(664 / 1024)}|${JSON.stringify(wr)}|${DL}x${SZ}`; let t = _cacheMurawy.get(k);
   if (!t) { if (_cacheMurawy.size > 3) _cacheMurawy.clear(); t = rysujMurawe(sztuczna, Math.round(zuzycie * 20) / 20, snieg, lekka, wr); _cacheMurawy.set(k, t); }
   return t;
 }
 function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w: WariantMurawy = { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 }): THREE.CanvasTexture {
-  const S = lekka ? 1 : 2, c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
+  const S = lekka ? 1 : Math.max(1, Math.round(zrodlo4k(664 / 1024) / 1024)), c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
   const a = sztuczna ? "#2f8f45" : "#3c9c41", b = sztuczna ? "#2a8340" : "#327f36";
   const PASY = w.pasy; let hz = w.ziarno; const los = () => { hz = (Math.imul(hz ^ (hz >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((hz >>> 0) % 10000) / 10000; };
   for (let i = 0; i < PASY; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect((i * W) / PASY, 0, W / PASY + 1, H); }
@@ -139,13 +140,13 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
     gc.globalCompositeOperation = "destination-out"; for (let i = 0; i < 260 * w.krzywe; i++) { gc.fillStyle = `rgba(0,0,0,${0.3 + los() * 0.6})`; gc.beginPath(); gc.arc(los() * W, los() * H, (1 + los() * 4) * S, 0, Math.PI * 2); gc.fill(); }
     gL.globalAlpha = 0.88; gL.drawImage(cl, 0, 0); gL.globalAlpha = 1;
   }
-  const t = new THREE.CanvasTexture(c); t.anisotropy = lekka ? 4 : 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; dostosujTeksture(t, undefined, { nazwa: "murawa-plotno", scena: "stadion" }); if (lekka) t.anisotropy = Math.min(4, t.anisotropy); return t;
 }
 
 /** Wypukłość trawy (bump) — drobny szum, powtarzany; nadaje murawie fakturę w świetle reflektorów i niskiego słońca. */
 function teksturaFaktury(): THREE.Texture {
   // źdźbła trawy wyrenderowane w Blenderze (mapa wysokości) — powtarzane na całym boisku
-  const t = new THREE.TextureLoader().load(TRAWA_TEX); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 45); t.anisotropy = 8; return t;
+  const t = new THREE.TextureLoader().load(TRAWA_TEX); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 45); t.anisotropy = Math.max(8, anizotropia4k()); return t;
 }
 
 /** Trawa wokół boiska: pasy koszenia i szum (powtarzana). */
@@ -296,6 +297,8 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
 export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** P6: mini-miasto dnia meczowego wokół stadionu (bramy, kasy, parkingi, budki) — tylko widok stadionu z menu */ miniMiasto?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
+  /** 2.1.20 (sesja 5, G5.18): kibice 3D (postać 4K) w bliskich rzędach także w trybie lekkim — budżet osób na klatkę i zasięg [m]
+   *  od kamery (dalej sylwetki z atlasu). Brak: z profilu jakości (tlumProfilu), w trybie lekkim bez kibiców 3D jak dotąd. */ kibice3d?: { budzet: number; zasieg: number };
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
   /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
@@ -318,19 +321,23 @@ const U_LOD_SPRITE = { value: 0 };
 /** sesja 7: pasy koszenia w świetle jupiterów (wzorzec N4 @2:20 — wyraźne pasy): mocniejszy połysk nocą */
 function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined;
   if (U && k !== 1) U.uSheen.value *= k;
-  if (U && kol !== 1) (U.uKol.value as THREE.Color).multiplyScalar(kol); // nocą jupitery (~1500–2000 lx) wypalały jaśniejszą darń: wzorzec N4 L ≈ 0,51
+  // albedo darni stałe o każdej porze (uzgodnione z sesją 4): jasność nocą daje wyłącznie światło (jupitery, ekspozycja)
+  if (U && kol !== 1) (U.uKol.value as THREE.Color).multiplyScalar(kol);
   return m; }
 /** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
 const U_NOC_WYS = { value: 0 };
+/** sesja 7: siła rozproszonego światła jupiterów na tłumie dolnych rzędów nocą (kalibracja: porownanie-klatek ↔ N4) */
+export const U_ROZBLASK = { value: 0.8 };
 function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
-  m.onBeforeCompile = (sh) => {
+  const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m); // łańcuch (mipMozaikiKrzesel z trybuny3d)
+  m.onBeforeCompile = (sh, r) => { prev(sh, r);
     sh.uniforms.uNocWys = U_NOC_WYS;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYw;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wpK = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwpK = instanceMatrix * wpK;\n#endif\nvYw = (modelMatrix * wpK).y;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYw; uniform float uNocWys;")
       .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vYw) * uNocWys);");
   };
-  m.customProgramCacheKey = () => "krzesla-nocWys"; m.needsUpdate = true;
+  m.customProgramCacheKey = () => prevKey() + "|krzesla-nocWys"; m.needsUpdate = true;
 }
 /** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
 const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
@@ -360,8 +367,8 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
     for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy"] as const) sh.uniforms[k] = U_KIB[k];
-    sh.uniforms.uLodS = lodS; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
+    sh.uniforms.uLodS = lodS; sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uRozbl = U_ROZBLASK; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // ruch z DNA kibica (wspólny z kibicem 3D: zasoby/kibic3d.ts) — siedzi / wstaje, skacze, kołysze się, doping, „och”, gwizdy
 ${GLSL_RUCH}
@@ -372,11 +379,14 @@ transformed.y = transformed.y * hK - (1.0 - hK) * 0.52 + skok;
 #ifdef USE_INSTANCING
 vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y) * 0.25);
+vYk = (modelMatrix * wpK).y;
 if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // blisko: kibic 3D (ten sam próg per kibic co w kibic3d.ts)
 #endif`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nfloat kx = mod(aKafel, ${KIBICE_KOL}.0), ky = floor(aKafel / ${KIBICE_KOL}.0);\nfloat ux = aKafel >= 1000.0 ? 1.0 - vMapUv.x : vMapUv.x; kx = mod(mod(aKafel, 1000.0), ${KIBICE_KOL}.0); ky = floor(mod(aKafel, 1000.0) / ${KIBICE_KOL}.0);\nvMapUv = vec2((ux + kx) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - ky)) / ${KIBICE_WIER}.0);`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYk; uniform float uNocWys; uniform float uRozbl;\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+// sesja 7: nocą rozproszone światło jupiterów (odbite od murawy i band) na dolnych rzędach — wzorzec N4: jasne dolne rzędy, ciemna góra misy
+totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * (1.0 - smoothstep(3.0, 24.0, vYk));
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
 // UWAGA (three r170): we fragmencie kolor instancji to USE_COLOR — USE_INSTANCING_COLOR jest zdefiniowane tylko w wierzchołkach.
@@ -472,9 +482,9 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
   const opMur = o.lekka ? null : { poziom: klub.poziom, ...wariantKoszenia(klub.nazwa, klub.poziom), zuzycie, mokro: o.deszcz ? 1 : 0, kaluze: wariantMurawy(klub, o.deszcz).kaluze,
     snieg: o.snieg, szron: !o.snieg && (o.noc || o.wieczor) && [11, 12, 1, 2].includes(miesiacGry(s)) ? 0.55 : 0, sztuczna: klub.murawa === "sztuczna", ziarno: dnaStadionu("murawa-pbr:" + klub.nazwa)() * 1000 };
-  murawa.material = opMur ? nocnePasy(materialMurawy({ ...opMur, linie: false }), 1, o.noc ? 0.38 : o.wieczor ? 0.7 : 1) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
+  murawa.material = opMur ? materialMurawy({ ...opMur, linie: false }) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
   podklad(murawa.material as THREE.Material, 1);
-  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? nocnePasy(materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }), o.noc ? 1.3 : o.wieczor ? 1.15 : 1, o.noc ? 0.38 : o.wieczor ? 0.7 : 1) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
+  const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? nocnePasy(materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }), 1) /* sesja 7: nocny mnożnik pasów zbędny po kalibracji światła sesji 4 — noc 9,4% jak dzień */ : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
   pole.rotation.x = -Math.PI / 2; pole.position.y = 0.01; pole.receiveShadow = true; grupa.add(pole);
   const siatki: THREE.Mesh[] = [];
   const dnaS = dnaStadionu(klub.nazwa);
@@ -535,8 +545,8 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const matTryb = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
   // rzędy krzesełek z Blendera nakładane w shaderze na skośne płaszczyzny trybun (bez UV): u wzdłuż trybuny, v wzdłuż wysokości
   { const tk = new THREE.TextureLoader().load(KRZESLA_TEX); tk.wrapS = tk.wrapT = THREE.RepeatWrapping; tk.anisotropy = 4;
-    const tb = new THREE.TextureLoader().load(BETON_TEX); tb.wrapS = tb.wrapT = THREE.RepeatWrapping;
-    const tm = new THREE.TextureLoader().load(BLACHA_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping;
+    const tb = new THREE.TextureLoader().load(BETON_PH_TEX); tb.wrapS = tb.wrapT = THREE.RepeatWrapping; tb.anisotropy = 4;
+    const tm = new THREE.TextureLoader().load(BLACHA_PH_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping; tm.anisotropy = 4;
     matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
       sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
@@ -612,7 +622,8 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
   }).filter((o) => Number.isFinite(o.min.x));
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
-  const ile = Math.min(o.lekka ? 9000 : 22000, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
+  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; 4K 32 000, kibice 3D do 60 m)
+  const ile = Math.min(tl4k.maks, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
   if (ile > 0) {
     const frac = ile / wsz;
     // ubiór tłumu (zasoby/ubiorKibicow.ts): barwy klubu i gości w uniformach materiału; pora roku z daty gry (studio pogody
@@ -621,13 +632,14 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
     { let d = new Date(); try { if (s) d = dataGry(s); } catch { /* podgląd bez stanu gry */ } U_UBIOR.uZima.value = zimaZDaty(d); U_UBIOR.uCzapki.value = czapkiZDaty(d); }
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
-    const k3d = o.lekka ? null : materialKibica3D(U_KIB, barwyU), geo3d = o.lekka ? null : geometriaKibica3D(), LOD_3D = 40;
+    const bez3d = o.kibice3d ? o.kibice3d.budzet <= 0 : !!o.lekka; // G5.18: bliskie rzędy z postaci 4K także w trybie lekkim (opcja kibice3d)
+    const k3d = bez3d ? null : materialKibica3D(U_KIB, barwyU), geo3d = bez3d ? null : geometriaKibica3D(), LOD_3D = o.kibice3d?.zasieg ?? (tl4k.pelneDo || 40);
     // LOD kibiców 3D — wspólny budżet klatki (zgłoszenie agenta meczu: kamera TV z trybuny głównej miała w zasięgu 40 m
     // ok. 3 tys. kibiców 3D × 260 trójkątów ≈ 0,86 mln trójkątów na klatkę). Raz na klatkę (renderer.info.render.frame):
     // kafle poza stożkiem widzenia kamery odpadają, reszta od najbliższych, aż do BUDZET_3D osób; promień LOD R maleje do
     // odległości pierwszego kafla ponad budżet — i ten sam R dostają sylwetki z atlasu (shader zwija je tylko bliżej niż R),
     // więc nie ma dziur ani podwójnych postaci. Dalej zawsze sylwetka (2 trójkąty).
-    const BUDZET_3D = 700, lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
+    const BUDZET_3D = o.kibice3d?.budzet ?? (tl4k.budzet3d || 700), lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
     const kafle3d: { im: THREE.InstancedMesh; bx: THREE.Box3; bw?: THREE.Box3; idx: number[]; lim: (cam: THREE.Camera) => number; c: number }[] = [];
     const frustum = new THREE.Frustum(), pmK = new THREE.Matrix4();
     const wybierzLod = (r: THREE.WebGLRenderer, cam: THREE.Camera): number => {
@@ -706,9 +718,12 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
       // LOD: trybuna blisko kamery → najbliżsi kibice jako bryły 3D (shader zwija dalszych), reszta jako sylwetki z atlasu
       const bMin = new THREE.Vector3(Infinity, Infinity, Infinity), bMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
       for (let i = 0; i < n; i++) { bMin.min(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); bMax.max(v); }
-      const obrysK = new THREE.Box3(bMin, bMax); let blisko = false;
+      const obrysK = new THREE.Box3(bMin, bMax); let blisko = false, obrysW: THREE.Box3 | null = null;
+      // 2.1.20 (sesja 5): odległość w układzie świata (jak kafle 3D) — trybuna przesunięta/obrócona: obrys lokalny dawał „daleko”,
+      // sylwetki z atlasu nie zwijały się nad kibicami 3D (płaskie kafle na bryłach z bliska — „szachownica” w powtórce i zbliżeniu)
       im.onBeforeRender = (r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0; im.count = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-        blisko = !!k3d && obrysK.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? wybierzLod(r, cam) : 0; };
+        obrysW ??= obrysK.clone().applyMatrix4(im.matrixWorld);
+        blisko = !!k3d && obrysW.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? wybierzLod(r, cam) : 0; };
       limity.push(limit);
       im.castShadow = false; im.name = "kibice:" + z.klucz; grupa.add(im);
       const prog = progDna;
@@ -736,7 +751,8 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
           const p3 = new Float32Array(m), g3a = new Float32Array(m), d3 = new Float32Array(m * 4), ku3 = new Float32Array(m * 3);
           idx.forEach((i, j) => { im.getMatrixAt(i, mtx); im3.setMatrixAt(j, mtx); im.getColorAt(i, col); im3.setColorAt(j, col); p3[j] = aP.getX(i); g3a[j] = aG.getX(i); for (let c = 0; c < 4; c++) d3[j * 4 + c] = aD.array[i * 4 + c]; for (let c = 0; c < 3; c++) ku3[j * 3 + c] = aKurtka[i * 3 + c]; bx.expandByPoint(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); });
           g3.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(ku3, 3));
-          { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów) g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4));
+          { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów)
+          g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4)); // 2.1.20: DNA ruchu i wyglądu kibica 3D (było w komentarzu — wszyscy kibice 3D z DNA 0: jednakowi)
           im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
@@ -995,13 +1011,13 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   const slonce = new THREE.DirectionalLight(noc ? 0xfff4dd : wieczor ? 0xffa35a : 0xfff2d8, noc ? 1.6 : wieczor ? 2.6 : 2.4);
   if (noc) slonce.position.set(20, 90, 30); else if (wieczor) slonce.position.set(120, 32, 70); else slonce.position.set(60, 80, 45);
   hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
-  slonce.castShadow = true; slonce.shadow.mapSize.set(lekka ? 1024 : 2048, lekka ? 1024 : 2048);
+  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().maxTekstura); slonce.shadow.mapSize.set(m, m); } // 2.1.18: 4K 4096
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   objmijCieniemBoisko(slonce);
   scena.add(slonce);
   let kontra: THREE.DirectionalLight | undefined; const spoty: THREE.SpotLight[] = []; let gwiazdy: THREE.Points | undefined;
   if (wieczor) { kontra = new THREE.DirectionalLight(0x7f8cff, 0.35); kontra.position.set(-60, 40, -50); scena.add(kontra); }
-  if (noc || wieczor) for (const x of [-1, 1]) for (const z of [-1, 1]) { const sp = new THREE.SpotLight(0xfff3d6, noc ? 900 : 380, 220, 0.75, 0.6, 1.3); sp.position.set(x * (DL / 2 + 16), 34, z * (SZ / 2 + 16)); sp.target.position.set(-x * 8, 0, -z * 6); scena.add(sp, sp.target); spoty.push(sp); }
+  if (noc || wieczor) for (const x of [-1, 1]) for (const z of [-1, 1]) { const sp = new THREE.SpotLight(0xfff1e7, /* ok. 5800 K — UEFA Stadium Lighting Guide 2023 (temperatura barwowa 4200–6200 K) */ noc ? 900 : 380, 220, 0.75, 0.6, 1.3); sp.position.set(x * (DL / 2 + 16), 34, z * (SZ / 2 + 16)); sp.target.position.set(-x * 8, 0, -z * 6); scena.add(sp, sp.target); spoty.push(sp); }
   if (noc && !lekka && !mgla) {
     // gwiazdy na niebie
     const n = 400, poz = new Float32Array(n * 3);

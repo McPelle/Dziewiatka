@@ -1,5 +1,6 @@
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { zapewnijDna } from "./dna";
+import { wpisyPrzepisowMeczu, wynikMojejKolejki } from "./przepisyIfab/raport"; // P108: przepisy gry i VAR w raporcie dnia
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
 import { czasNaPrzelom, przelomSezonuWspolny, type WynikPrzelomu } from "./przelomSezonu";
 import { kronikaDnia } from "./kronikaSwiata";
@@ -209,7 +210,7 @@ export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
   try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
-  finally { try { ujednolicOsoby(s, "dzien", { bezIndeksu: true }); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+  finally { try { if (ujednolicOsoby(s, "dzien", { bezIndeksu: true }).zmienionych) zapewnijDna(s as any); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata); po przemianowaniu od razu strażnik DNA jak rano (determinizm: zapewnijDna po dniu bez zmian) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
 }
 /** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
  *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */
@@ -223,7 +224,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   try { zapewnijLudziSwiata(s); } catch { /* łatka 1.6.7: ludzie świata (nowa liga / stary zapis) — przed strażnikiem DNA */ }
   try { ujednolicOsoby(s); } catch { /* unikalność imion i nazwisk nowych osób dnia (osobyGenerowane/unikalnosc) */ }
-  zapewnijDna(s as any, osoby); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
+  zapewnijDna(s as any, osoby); // 2.1.19: strażnik imion sesji 7 (strazImion) wyłączony — zmieniał imiona istniejących osób; unikalność: ujednolicOsoby wyżej. Nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
   zapewnijBudowe(s, { lista: osoby }); // nowe osoby — wzrost i waga (engine/budowaGra.ts)
   zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
   przytnijSkrzynke(s); // skrzynka: wspólny limit + ochrona ważnych wiadomości (moduły dodające „na surowo”) — engine/skrzynka.ts
@@ -297,7 +298,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
     zagrajKolejke(s);
     // Mecz oglądany na żywo nie odbył się (walkower / przełożenie) — scenariusz przepada.
     if (s.meczLive) { s.meczLive = undefined; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: "⚠ Mecz obejrzany na żywo nie został zaliczony — decyzja wydziału gier (walkower / przełożenie). Sprawdź wiadomości." }); }
-    zapiszRaport(s, d, ["Mecz rozegrany — szczegóły w relacji i wiadomościach."]);
+    { const wM = wynikMojejKolejki(s); zapiszRaport(s, d, ["Mecz rozegrany — szczegóły w relacji i wiadomościach.", ...(wM ? wpisyPrzepisowMeczu(wM) : [])]); }
     poMeczuLigowym(s, d);
     return true;
   }
@@ -316,7 +317,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
       s.ostatnieOceny = [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)].map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: także rezerwowi, którzy weszli (nota z protokołu) */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
       s.relacjaPuchar = { w, nazwa: r.nazwa ?? "Puchar Polski", licznik: (s.licznikDni ?? 0), sezon: s.sezon };
       generujKonferencje(s, moje, ich, false, w);
-      zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem."}`, "Relacja, oceny i konferencja — zakładka Mecze."]);
+      zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem."}`, "Relacja, oceny i konferencja — zakładka Mecze.", ...wpisyPrzepisowMeczu(w)]);
       s.dzien = (s.dzien ?? 0) + 1;
       return true;
     }
@@ -324,7 +325,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   }
   else if (d.typ === "puchar" && rundaPucharuAI(s)) wpisy = ["🏆 Kolejna runda pucharu (bez naszego udziału) — wyniki w zakładce Puchary."];
   else if (d.typ === "puchar") wpisy = s.meczLivePuchar ? [`🏆 Mecz pucharowy obejrzany na żywo: ${s.kluby[s.meczLivePuchar.dom.klubId]?.nazwa} ${s.meczLivePuchar.gd}:${s.meczLivePuchar.gg} ${s.kluby[s.meczLivePuchar.gosc.klubId]?.nazwa}${s.meczLivePuchar.karne ? ` (karne ${s.meczLivePuchar.karne.d.filter(Boolean).length}:${s.meczLivePuchar.karne.g.filter(Boolean).length})` : ""} — wynik trafi do drabinki razem z kolejką.`] : ["Mecz pucharowy zostanie rozegrany w ramach tej kolejki — wynik w wiadomościach po weekendzie."];
-  else if (d.typ === "europa") wpisy = s.relacjaPuchar?.licznik === s.licznikDni ? [`⭐ ${s.relacjaPuchar.nazwa}: ${s.kluby[s.relacjaPuchar.w.dom]?.nazwa} ${s.relacjaPuchar.w.gd}:${s.relacjaPuchar.w.gg} ${s.kluby[s.relacjaPuchar.w.gosc]?.nazwa}.`, "Relacja, oceny i konferencja — zakładka Mecze; tabele i drabinki — Puchary › Europejskie puchary."] : ["⭐ Dzień meczu europejskiego — wynik w wiadomościach."];
+  else if (d.typ === "europa") wpisy = s.relacjaPuchar?.licznik === s.licznikDni ? [`⭐ ${s.relacjaPuchar.nazwa}: ${s.kluby[s.relacjaPuchar.w.dom]?.nazwa} ${s.relacjaPuchar.w.gd}:${s.relacjaPuchar.w.gg} ${s.kluby[s.relacjaPuchar.w.gosc]?.nazwa}.`, "Relacja, oceny i konferencja — zakładka Mecze; tabele i drabinki — Puchary › Europejskie puchary.", ...wpisyPrzepisowMeczu(s.relacjaPuchar.w)] : ["⭐ Dzień meczu europejskiego — wynik w wiadomościach."];
   else if (d.typ === "odprawa") wpisy = [...(generatorTreninguAktywny() ? opisDniaBezTreningu(s, d, planTygodnia(s)) : []), `Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
