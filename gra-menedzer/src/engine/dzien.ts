@@ -36,7 +36,7 @@ import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; 
 import { superpucharUefaDzien } from "./superpucharUefa"; // paczka P3: Superpuchar UEFA
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
-import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
@@ -205,6 +205,7 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  kalendarzGry(s); // [rozgrywki] podział rund kalendarza wg zapisu (stary sezon 2026/27 starego zapisu — stary podział)
   if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);

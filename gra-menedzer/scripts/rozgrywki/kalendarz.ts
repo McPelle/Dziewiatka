@@ -18,7 +18,7 @@ async function main() {
   for (let n = 0; n < N; n++) {
     const sez = 2026 + n, okna = K.oknaFifa(sez);
     for (const l of s.ligi) {
-      const kal = K.kalendarzSzczebla(l.nazwa, l.poziom), nK = l.terminarz.length, half = Math.ceil(nK / 2);
+      const kal = K.kalendarzSzczebla(l.nazwa, l.poziom), nK = l.terminarz.length, half = K.kolejekJesieni(sez, nK, kal);
       const daty = Array.from({ length: nK }, (_, k) => K.dateKolejki(sez, nK, k, kal));
       const tyg = new Set<number>(); let dup = 0; for (const d of daty) { const t = tydz(d); if (tyg.has(t)) dup++; tyg.add(t); }
       const wOknie = kal.przerwyFifa ? daty.filter((d) => okna.some(([a, b]) => d >= a && d <= b)).length : 0;
