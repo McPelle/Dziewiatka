@@ -62,6 +62,9 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
       if (await przeladowano()) { przeladO++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
       if (await wMenu()) { resetyO++; await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
       if (i === 1 || i % 20 === 0) await pomiar(i);
+      // DZ_MIGAWKI=katalog: migawka sterty (po odśmiecaniu) po 1., 20. i 40. obrocie → <katalog>/sterta-<i>.heapsnapshot (analiza: sterta.mjs)
+      if (process.env.DZ_MIGAWKI && [1, 20, 40].includes(i)) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const f = fs.openSync(path.join(process.env.DZ_MIGAWKI, `sterta-${i}.heapsnapshot`), 'w');
+        const h = (e) => fs.writeSync(f, e.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', h); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', h); fs.closeSync(f); }
       // DZ_PROBKI_STERTY: próbkowanie alokacji od 20. do 40. obrotu — po odśmiecaniu zostają obiekty żywe (miejsca alokacji bez limitu)
       if (process.env.DZ_PROBKI_STERTY && i === 20) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }).catch(() => {});
       if (process.env.DZ_PROBKI_STERTY && i === 40) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const { profile } = await cdp.send('HeapProfiler.getSamplingProfile'); await cdp.send('HeapProfiler.stopSampling').catch(() => {});
