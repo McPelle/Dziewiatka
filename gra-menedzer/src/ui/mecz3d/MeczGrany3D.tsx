@@ -552,8 +552,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           nadajZRdzenia(z, m, flip()); // szyna zdarzeń 3D: komentarz 3D, dźwięk, trybuny (jak przy starej scenie)
           if (z.kto && z.sd !== undefined && saHakiZdarzen()) { // [mecz3d] hak zdarzeń (sesja 5 — emocje twarzy), to samo źródło co reakcje sceny
             const rz: ZdarzenieHaka["rodzaj"] | null = z.typ === "gol" ? "gol" : z.typ === "obok" || z.typ === "slupek" ? "strzalObok" : z.typ === "obrona" ? "obrona" : z.typ === "faul" ? "faul" : null;
-            if (rz) wywolajHakiZdarzen({ rodzaj: rz, id: z.kto, sd: z.sd, minuta: m.min, m, ofiara: z.ofiara });
-            if (z.kartka) wywolajHakiZdarzen({ rodzaj: "kartka", id: z.kto, sd: z.sd, minuta: m.min, m, kartka: z.kartka }); }
+            if (rz) wywolajHakiZdarzen({ rodzaj: rz, id: z.kto, sd: z.sd, minuta: m.min, m, powtorka: !!powt, ofiara: z.ofiara });
+            if (z.kartka) wywolajHakiZdarzen({ rodzaj: "kartka", id: z.kto, sd: z.sd, minuta: m.min, m, powtorka: !!powt, kartka: z.kartka }); }
           if (z.typ === "strzal") strzalT = z.t;
           if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); golZ = z.z * flip(); golT = z.t; } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; (ubior as { ledGola?: (mm: MeczLive, st: "dom" | "gosc", k?: string) => void }).ledGola?.(m, z.sd === 0 ? "dom" : "gosc", z.kto); // LED gola wg rozgrywek (sesja 7, cf8068629: tylko gospodarze, UEFA czysto) rez.wymus("zblizenie", 3.2);
@@ -687,8 +687,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera });
         if (saHakiZdarzen()) { // kontuzja (nowy uraz w silniku) i koniec meczu — dla haka zdarzeń
           const ur = (m as { urazy?: { id: string }[] }).urazy ?? [];
-          for (; urazyHaka < ur.length; urazyHaka++) { const id = ur[urazyHaka].id, c = od.ciala.get(id); if (c) wywolajHakiZdarzen({ rodzaj: "kontuzja", id, sd: c.sd, minuta: m.min, m }); }
-          if (m.koniec && !koniecHaka) { koniecHaka = true; for (const sd of [0, 1] as const) wywolajHakiZdarzen({ rodzaj: "koniec", id: "", sd, minuta: m.min, m }); } }
+          for (; urazyHaka < ur.length; urazyHaka++) { const id = ur[urazyHaka].id, c = od.ciala.get(id); if (c) wywolajHakiZdarzen({ rodzaj: "kontuzja", id, sd: c.sd, minuta: m.min, m, powtorka: !!powt }); }
+          if (m.koniec && !koniecHaka) { koniecHaka = true; for (const sd of [0, 1] as const) wywolajHakiZdarzen({ rodzaj: "koniec", id: "", sd, minuta: m.min, m, powtorka: !!powt }); } }
         if ((klatek & 15) === 0) aktualizujOpaski(); // opaska kapitana przechodzi po zmianie / czerwonej / urazie (silnik: m[sd].opaska)
         // para z ust (sesja 7, 2bf82057a): usta ~1,62 m nad ciałem rdzenia, kierunek patrzenia, wysiłek z prędkości (sprint ≈ 7 m/s)
         const para = (ubior as { paraZUst?: (t: number, g: typeof glowyPary) => void }).paraZUst;

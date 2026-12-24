@@ -33,7 +33,7 @@ export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | und
 
 /** Zdarzenie meczu dla reakcji postaci (sesja 5 — emocje twarzy): jedno źródło — szyna zdarzeń rdzenia w scenie (+ urazy i koniec
  *  z silnika). `id` — zawodnik (przy „koniec” pusty, po jednym na drużynę), `sd` — strona rdzenia (0 gospodarze sceny, jak ciala). */
-export interface ZdarzenieHaka { rodzaj: "gol" | "strzalObok" | "obrona" | "faul" | "kontuzja" | "kartka" | "koniec"; id: string; sd: 0 | 1; minuta: number; m: MeczLive; kartka?: "zolta" | "czerwona"; ofiara?: string }
+export interface ZdarzenieHaka { rodzaj: "gol" | "strzalObok" | "obrona" | "faul" | "kontuzja" | "kartka" | "koniec"; id: string; sd: 0 | 1; minuta: number; m: MeczLive; kartka?: "zolta" | "czerwona"; ofiara?: string; /** w scenie trwa powtórka (np. gola) — reakcje twarzy pominąć, żeby strzelec nie cieszył się drugi raz */ powtorka: boolean }
 export type HakZdarzen = (z: ZdarzenieHaka) => void;
 const hakiZdarzen = new Set<HakZdarzen>();
 export function zarejestrujHakZdarzen(f: HakZdarzen): () => void { hakiZdarzen.add(f); return () => { hakiZdarzen.delete(f); }; }
