@@ -1135,7 +1135,8 @@ function pominAwans(s: StanGry, poziom: number): number[] | undefined {
 /** Jeden mecz barażowy wg PZPN: na boisku WYŻEJ sklasyfikowanego (przewaga własnego boiska).
  * Remis → dogrywka, dalej remis → rzuty karne (lekko po stronie gospodarza). Zwraca zwycięzcę (awansuje/zostaje). */
 let ostatniBaraz = ""; // tekst wyniku ostatniego meczu barażowego (do komunikatu)
-przyNowejGrze(() => { ostatniBaraz = ""; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (wynik barażu)
+let ostatniDwumecz = false; // ostatni baraż rozegrany jako dwumecz (pierwszy mecz u drużyny niżej sklasyfikowanej)
+przyNowejGrze(() => { ostatniBaraz = ""; ostatniDwumecz = false; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (wynik barażu)
 /** Czy w barażu przy remisie gra się dogrywkę (regulaminy 2026/27): baraże PZPN (o I, II, III ligę) i K-PZPN — dogrywka
  *  i karne; Pomorski, Zachodniopomorski i Małopolski ZPN (o IV/V ligę) — przy remisie od razu rzuty karne. */
 export function dogrywkaWBarazu(s: StanGry, poziomGorny: number): boolean {
@@ -1144,12 +1145,14 @@ export function dogrywkaWBarazu(s: StanGry, poziomGorny: number): boolean {
 }
 function meczBarazowy(s: StanGry, wyzej: string, nizej: string, poziomGorny = 1, format?: string): string {
   // mecz rozegrany wcześniej przez gracza (na żywo albo symulowany z ekranu baraży) — liczy się jego wynik
-  const z = s.barazeGracza?.mecze.find((m) => m.dom === wyzej && m.gosc === nizej && m.zwyc);
+  // [rozgrywki] tylko baraże TEGO sezonu (wcześniej para z zeszłorocznych baraży gracza przenosiła stary wynik)
+  const z = s.barazeGracza?.sezon === s.sezon ? s.barazeGracza.mecze.find((m) => m.dom === wyzej && m.gosc === nizej && m.zwyc) : undefined;
+  ostatniDwumecz = false;
   if (z) { ostatniBaraz = z.wynik ?? ""; return z.zwyc!; }
   if (format === "dwumecz" || (format !== "mecz" && poziomGorny >= 5 && zpnSciezki(s.sciezka).barazDwumecz)) {
     // WMZPN / Podlaski ZPN: baraż jako dwumecz — pierwszy mecz u drużyny z niższej ligi, dogrywka i karne na koniec rewanżu
     const d = dwumecz(silaKlubu(s, nizej), silaKlubu(s, wyzej));
-    ostatniBaraz = d.tekst; return d.zwyciezcaA ? nizej : wyzej;
+    ostatniBaraz = d.tekst; ostatniDwumecz = true; return d.zwyciezcaA ? nizej : wyzej;
   }
   const r = rozstrzygnij(silaKlubu(s, wyzej), silaKlubu(s, nizej), { dogrywka: dogrywkaWBarazu(s, poziomGorny) }); // 90' → (dogrywka) → karne
   ostatniBaraz = r.tekst;
@@ -1167,6 +1170,10 @@ function baraz(s: StanGry, klubIds: string[], ileZostaje: number, kontekst: "awa
     for (let i = 0; i < polowa; i++) {
       const wyzej = pula[i], nizej = pula[pula.length - 1 - i]; // rozstawienie: lepszy ↔ gorszy
       const zwyc = meczBarazowy(s, wyzej, nizej, kontekst === "awans" ? s.kluby[wyzej].poziom - 1 : s.kluby[wyzej].poziom, format);
+      // [rozgrywki] dziennik „Baraże sezonu” także dla baraży PZPN o Ekstraklasę i 1. Ligę (wcześniej tylko baraże ZPN)
+      { const [d, g] = ostatniDwumecz ? [nizej, wyzej] : [wyzej, nizej];
+        dziennikBaraz(s, { liga: s.ligi[s.kluby[wyzej].poziom - 1]?.nazwa ?? "", etap: `${kontekst === "awans" ? "baraż o awans" : "baraż o utrzymanie"} — ${pula.length === 2 ? "finał" : pula.length <= 4 ? "półfinał" : `runda ${pula.length} drużyn`}${ostatniDwumecz ? " (dwumecz)" : ""}`,
+          dom: s.kluby[d].nazwa, gosc: s.kluby[g].nazwa, wynik: ostatniBaraz, zwyciezca: s.kluby[zwyc].nazwa, gracza: s.mojKlub === wyzej || s.mojKlub === nizej }); }
       if (s.mojKlub === wyzej || s.mojKlub === nizej) {
         const rywal = s.mojKlub === wyzej ? nizej : wyzej;
         const uSiebie = s.mojKlub === wyzej;
@@ -2318,6 +2325,7 @@ function klubZGrupy(s: StanGry, grupy: string[], poziom: number): string | null 
   return dane.length ? wprowadzKlub(s, dane[0], poziom) : null;
 }
 
+const WICE_INNEJ_GRUPY = "wicemistrz innej grupy 3. Ligi";
 /** II liga ↔ III liga (VI/78 art. 11): mistrz Twojej grupy III ligi awansuje bezpośrednio; II liga 15–18 spada;
  *  I etap baraży — 4 wicemistrzów grup, 2 mecze (pary i gospodarze losowani, dogrywka i karne);
  *  II etap — zwycięzcy grają DWUMECZE z 13. i 14. drużyną II ligi (pierwszy mecz u drużyny z III ligi). */
@@ -2339,6 +2347,8 @@ function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: 
     const r = rozstrzygnij(a.sila, b.sila, { dogrywka: true });
     const w = r.zwyciezca === "dom" ? a : b;
     zwyc1.push(w);
+    { const nz = (u: U) => (u.id ? s.kluby[u.id].nazwa : WICE_INNEJ_GRUPY); // [rozgrywki] dziennik baraży o 2. Ligę
+      dziennikBaraz(s, { liga: nazwaD, etap: "baraż o 2. Ligę — I etap (wicemistrzowie grup)", dom: nz(a), gosc: nz(b), wynik: r.tekst, zwyciezca: nz(w), gracza: moj(a.id) || moj(b.id) }); }
     if (moj(a.id) || moj(b.id)) {
       const uSiebie = moj(a.id);
       wiadomosc(s, moj(w.id) ? `⚽ Baraże o II ligę — I etap (${uSiebie ? "u siebie" : "na wyjeździe"}, wicemistrz innej grupy): ${r.tekst} — wygrana! Teraz dwumecz z drużyną II ligi.`
@@ -2351,6 +2361,8 @@ function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: 
   for (const [u, g] of [[p1, g13], [p2, g14]] as [U, string][]) {
     const d = dwumecz(u.sila, silaKlubu(s, g));
     const wygralIII = d.zwyciezcaA;
+    { const nu = u.id ? s.kluby[u.id].nazwa : WICE_INNEJ_GRUPY;
+      dziennikBaraz(s, { liga: nazwaG, etap: `baraż o 2. Ligę — II etap (dwumecz z ${gorna.indexOf(g) + 1}. drużyną)`, dom: nu, gosc: s.kluby[g].nazwa, wynik: d.tekst, zwyciezca: wygralIII ? nu : s.kluby[g].nazwa, gracza: moj(u.id) || moj(g) }); }
     if (moj(u.id) || moj(g)) {
       const ja = moj(u.id) ? "III" : "II";
       const wygralem = ja === "III" ? wygralIII : !wygralIII;
@@ -2369,6 +2381,8 @@ function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: 
  *  reszta drabinki symulowana. */
 function granicaIIiIIIGracz(s: StanGry, bg: NonNullable<StanGry["barazeGracza"]>, gorna: string[], dolnaE: string[], awans: string[], wirt: string[], spadaja: string[], sV: () => number) {
   const g13 = gorna[gorna.length - 6], g14 = gorna[gorna.length - 5];
+  const nazwaG = s.ligi[2].nazwa, nazwaD = s.ligi[3].nazwa, N = (id?: string) => (id ? s.kluby[id]?.nazwa ?? id : WICE_INNEJ_GRUPY);
+  for (const m of bg.mecze) if (m.wynik) dziennikBaraz(s, { liga: m.runda === "I etap" ? nazwaD : nazwaG, etap: `baraż o 2. Ligę — ${m.runda === "I etap" ? "I etap (wicemistrzowie grup)" : `II etap, ${m.runda}`}`, dom: N(m.dom), gosc: N(m.gosc), wynik: m.wynik, zwyciezca: m.zwyc ? N(m.zwyc) : "—", gracza: true });
   const zwDwumeczu = bg.mecze.find((m) => m.noga === 2)?.zwyc;
   const etap1 = bg.mecze.find((m) => m.runda === "I etap");
   const gdzieII = bg.rywalII ?? (bg.rola === "II" ? s.mojKlub : undefined);
@@ -2383,10 +2397,12 @@ function granicaIIiIIIGracz(s: StanGry, bg: NonNullable<StanGry["barazeGracza"]>
   // gdy przegrałeś I etap: Twój rywal z I etapu gra dwumecz z jedną z drużyn II ligi
   const zwyciezcyI: { id?: string; sila: number }[] = [];
   if (bg.rola === "III" && etap1?.zwyc && etap1.zwyc !== s.mojKlub) zwyciezcyI.push({ id: etap1.zwyc, sila: silaKlubu(s, etap1.zwyc) });
-  if (bg.rola === "II") { const wice = dolnaE[1]; if (wice) { const r = rozstrzygnij(silaKlubu(s, wice), sV(), { dogrywka: true }); zwyciezcyI.push(r.zwyciezca === "dom" ? { id: wice, sila: silaKlubu(s, wice) } : { sila: sV() }); } }
+  if (bg.rola === "II") { const wice = dolnaE[1]; if (wice) { const r = rozstrzygnij(silaKlubu(s, wice), sV(), { dogrywka: true }); zwyciezcyI.push(r.zwyciezca === "dom" ? { id: wice, sila: silaKlubu(s, wice) } : { sila: sV() });
+    dziennikBaraz(s, { liga: nazwaD, etap: "baraż o 2. Ligę — I etap (wicemistrzowie grup)", dom: N(wice), gosc: N(), wynik: r.tekst, zwyciezca: r.zwyciezca === "dom" ? N(wice) : N() }); } }
   while (zwyciezcyI.length < lista2L.filter(Boolean).length) zwyciezcyI.push({ sila: sV() });
   lista2L.filter(Boolean).forEach((g, i) => {
     const u = zwyciezcyI[i]; const d = dwumecz(u.sila, silaKlubu(s, g!));
+    dziennikBaraz(s, { liga: nazwaG, etap: `baraż o 2. Ligę — II etap (dwumecz z ${gorna.indexOf(g!) + 1}. drużyną)`, dom: N(u.id), gosc: N(g), wynik: d.tekst, zwyciezca: d.zwyciezcaA ? N(u.id) : N(g) });
     if (!d.zwyciezcaA) return;
     spadaja.push(g!);
     if (u.id) { if (u.id !== dolnaE[1]) s.kluby[u.id].pozaPiramida = false; (u.id === dolnaE[1] ? awans : wirt).push(u.id); }
@@ -2754,10 +2770,16 @@ function nowySezonWlasciwy(s: StanGry) {
     if (gorna.length < n + rb) rb = 0; // za mało na baraż o utrzymanie
     // Awans: (n-b) bezpośrednio z czoła + b wyłonionych w barażu spośród kolejnych drużyn.
     const directUp = reg ? Math.min(reg.awans, dolnaE.length) : n - b;
-    const strefaAwans = b > 0 ? dolnaE.slice(directUp, directUp + 4 * b) : [];
+    // [rozgrywki] baraże PZPN o Ekstraklasę i 1. Ligę: klub bez licencji na wyższy szczebel nie awansuje i nie gra w barażach —
+    // miejsce (bezpośrednie i barażowe) przechodzi na kolejne drużyny tabeli (jak R101 dla gracza w przygotujBarazeGracza).
+    // Wcześniej klub AI bez licencji grał baraż, a po wygranej awans dostawał przegrany półfinalista lub 7. drużyna. MODEL.
+    const dolnaB = !reg && b > 0 && i <= 1 ? dolnaE.filter((x) => !brakLicencjiNaAwansKlubu(s, x)) : dolnaE;
+    for (const x of dolnaE.slice(0, directUp + 4 * b)) if (!dolnaB.includes(x))
+      wiadomosc(s, `⛔ Brak licencji na grę ${wLidze(s.ligi[i].nazwa)}: ${s.kluby[x].nazwa} (${dolna.indexOf(x) + 1}. miejsce ${dopLigi(s.ligi[i + 1].nazwa)}) nie awansuje i nie gra w barażach — miejsce przechodzi na kolejną drużynę tabeli.`);
+    const strefaAwans = b > 0 ? dolnaB.slice(directUp, directUp + 4 * b) : [];
     const bz = reg?.baraz ? barazZpn(s, reg, i, gorna, dolnaE) : null;
     const awansBaraz = bz ? bz.awans : b > 0 ? baraz(s, strefaAwans, b, "awans") : [];
-    let awansuja = [...dolnaE.slice(0, directUp), ...awansBaraz];
+    let awansuja = [...dolnaB.slice(0, directUp), ...awansBaraz];
     // Wycofania z rozgrywek (problemy finansowe) — amatorskie szczeble (V liga i niżej). W ligach o stałej liczbie drużyn
     // (do V ligi i klas okręgowych) lukę wypełnia KOLEJNA drużyna z tabeli niższej ligi tego okręgu (dodatkowy awans);
     // w klasach A/B/C grupa po prostu się zmniejsza.
@@ -2795,7 +2817,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (i === 2 && /2\.? ?Liga|II liga/i.test(s.ligi[2].nazwa) && rodzenstwo(s.ligi[2].nazwa, s.ligi[3].nazwa).length) { /* bez grup-rodzeństwa (np. „Losowy region") — ogólny bilans */ const g = granicaIIiIII(s, gorna, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; spadajaPZPN = g.spadaja; }
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     // R101: klub gracza bez licencji na wyższy szczebel nie awansuje — miejsce przechodzi na kolejną drużynę tabeli
-    const zLicencji: string[] = []; // B4: zastępcy za WSZYSTKIE kluby bez licencji (gracza i AI) — rejestr awansów spoza strefy
+    const zLicencji: string[] = dolnaB !== dolnaE ? awansuja.filter((x) => dolnaE.indexOf(x) > dolnaB.indexOf(x)) : []; // B4: zastępcy za WSZYSTKIE kluby bez licencji (gracza i AI) — rejestr awansów spoza strefy; [rozgrywki] także strefa baraży przesunięta za kluby bez licencji
     // 2.1.20 P89: ta sama ocena licencyjna dla klubów AI (pojemność, oświetlenie, murawa, monitoring — engine/licencjaKlubu)
     const bezLic = i <= 3 ? awansuja.filter((x) => brakLicencjiNaAwansKlubu(s, x)) : [];
     for (const odrzucony of bezLic) { // także licencja na 3. Ligę (IV liga → III liga, proces nadzwyczajny pkt 3.6)
@@ -5154,7 +5176,9 @@ function przygotujBarazeGraczaW(s: StanGry) {
       }
     } else {
       const { b } = regulyBarazy(i + 1, n);
-      if (b > 0 && dolnaE.length >= n + b) { const strefa = dolnaE.slice(n - b, n - b + 4 * b); if (strefa.includes(s.mojKlub)) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2] ? dopLigi(s.ligi[p - 2].nazwa) : "wyższej ligi"}`; } }
+      // [rozgrywki] jak nowySezonWlasciwy: kluby AI bez licencji (Ekstraklasa, 1. Liga) nie grają baraży — strefa przesuwa się w dół
+      const dolnaL = b > 0 && i <= 1 ? dolnaE.filter((x) => x === s.mojKlub || !brakLicencjiNaAwansKlubu(s, x)) : dolnaE;
+      if (b > 0 && dolnaL.length >= n + b) { const strefa = dolnaL.slice(n - b, n - b + 4 * b); if (strefa.includes(s.mojKlub)) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2] ? dopLigi(s.ligi[p - 2].nazwa) : "wyższej ligi"}`; } }
     }
   }
   if (!pula.length && p < s.ligi.length && !regulaGranicy(s, p - 1)) { // baraż o utrzymanie (np. II liga): drużyny tuż nad strefą bezpośredniego spadku
