@@ -167,12 +167,20 @@ const SKALA = 40;
 const WERSJA = "a";
 const KODY_ALF = Array.from(ALFABET, (c) => c.charCodeAt(0));
 const _kody = new Array<number>(1 + 2 * N_UM).fill(0);
+/** Próg zaokrąglenia w [0, 1) z haszu wartości i numeru umiejętności (zamiast Math.random): rozkład równomierny jak losowy —
+ *  bez systematycznego dryfu przy codziennych małych przyrostach — ale ta sama wartość zawsze koduje się tak samo, więc ponowne
+ *  wczytanie zapisu nie przesuwa umiejętności (parytet 252), a kodowanie nie zużywa globalnego strumienia losowań. */
+function ditherKodu(x: number, i: number): number {
+  let h = Math.imul(Math.round(x * 1048576) | 0, 0x9e3779b1) ^ Math.imul(i + 1, 0x85ebca6b);
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
 /** Kodowanie umiejętności; `zdekodowane` (opcjonalnie) dostaje od razu wartości, jakie dałoby dekoduj(wynik) — bez parsowania. */
 function koduj(arr: Float64Array, zdekodowane?: Float64Array): string {
   _kody[0] = WERSJA.charCodeAt(0);
   for (let i = 0; i < N_UM; i++) {
     const x = arr[i] * SKALA; const r = Math.round(x);
-    let n = Math.abs(x - r) < 1e-6 ? r : Math.floor(x + Math.random()); // zaokrąglenie losowe = bez dryfu przy małych przyrostach
+    let n = Math.abs(x - r) < 1e-6 ? r : Math.floor(x + ditherKodu(x, i)); // zaokrąglenie „losowe” bez dryfu przy małych przyrostach — deterministyczne (2.1.19: to samo wczytanie = ten sam stan)
     n = Math.max(0, Math.min(4095, n));
     const k = n | 0; // jak dawne ALFABET[n >> 6] + ALFABET[n & 63] (NaN → „AA” = 0)
     _kody[1 + 2 * i] = KODY_ALF[k >> 6]; _kody[2 + 2 * i] = KODY_ALF[k & 63];
