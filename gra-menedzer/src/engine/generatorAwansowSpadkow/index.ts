@@ -129,7 +129,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
       walkower: "Walkower orzeka Komisja Ligi Ekstraklasy SA.", licencja: `Licencja na Ekstraklasę: stadion min. ${minPojemnoscLicencji(1).toLocaleString("pl-PL")} miejsc siedzących (1000 zadaszonych), kryteria sportowe, finansowe, prawne, personalne.` };
     const t1 = TROFEA_CENTRALNE["ekstraklasa-1"];
     p.nagrody = [`${t1?.nazwa ?? "Trofeum Mistrza Polski"} + 45 złotych medali; 2. miejsce — 45 srebrnych, 3. — brązowe medale.`,
-      "Prawa TV (Ekstraklasa SA, budżet 2026/27 — pula 290 mln zł): 50% po równo, 33,5% wg wyników sezonu, 14% wg wyników historycznych, 2,5% na Młodzieżowca 2.0; podział za miejsce i ranking — model gry.",
+      "Prawa TV (model gry wg zasad podziału Ekstraklasy SA, rozliczenie 2025/26 — pula ok. 301 mln zł): 50% po równo, 33,5% wg miejsca w tabeli, 14% ranking historyczny.",
       "Młodzieżowiec 2.0: pula 10 mln zł za minuty młodzieżowców.", "Gala Ekstraklasy: Piłkarz, Trener, Bramkarz, Obrońca, Pomocnik, Napastnik, Młodzieżowiec Sezonu, Król strzelców."];
     p.zrodla = [{ ...PZPN.ekstraklasa, paragraf: "art. 5.2, 6, 7.1" }, PZPN.licencje];
     return p;

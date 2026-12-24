@@ -10,7 +10,6 @@
 //     podatku, wynajem obiektu, opłaty szkółki).
 //  4. Koszty: pensje (realne poziomy; niżej ryczałty i zwroty kosztów), sztab, obiekt, sędziowie i delegaci, wyjazdy,
 //     licencja i opłaty związkowe, młodzież, administracja.
-import { podzialEsa } from "../prawaMedialne"; // P84
 import type { Klub, StanGry, WlasnoscKlubu } from "../types";
 import { BILET, WIDZOWIE, tabelaLigi } from "../swiat";
 import { dnaOsoby, haszDna } from "../dna";
@@ -59,10 +58,15 @@ const CATERING_WIDZ = [9, 7, 6, 5, 4.5, 4, 3.5, 3, 3];
 // zysk netto sklepu na widza (po VAT, towarze i obsłudze) — jak sklep kibica gracza przy „Dalej” (scripts/ekonomia-rownowaga)
 const SKLEPIK_WIDZ = [7, 4, 1.5, 0.3, 0.15, 0.1, 0.05, 0.02, 0.02];
 
-/** Prawa TV na sezon: Ekstraklasa wg podziału ESA (P84: engine/prawaMedialne — jedno źródło z sezon.ts), wyżej ryczałt, niżej brak. */
+const PULA_TV_ESA = 301_000_000;
+/** Prawa TV na sezon: Ekstraklasa wg zasad podziału ESA (jak sezon.ts), wyżej ryczałt PZPN, niżej brak. */
 export function prawaTV(s: StanGry, k: Klub): number {
   if (k.poziom !== 1) return zPoziomu(PRAWA_TV, k.poziom);
-  return podzialEsa(s).get(k.id)?.razem ?? PRAWA_TV[0];
+  const liga = s.ligi[0]; if (!liga?.kluby.includes(k.id)) return PRAWA_TV[0];
+  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
+  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
+  const msc = Math.max(1, tab.findIndex((w) => w.klubId === k.id) + 1 || n);
+  return PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / ((n * (n + 1)) / 2) + PULA_TV_ESA * 0.14 * Math.max(0.05, k.renoma) / sumR;
 }
 
 /** Fundusz płac (zł/sezon) z bieżącej kadry. */

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { podatekKlubu } from "../engine/podatekNieruchomosci"; // punkt 108
 import { Text, View } from "react-native";
 import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu (nagłówek, liczby, 2 kolumny na tablecie)
@@ -13,13 +12,9 @@ import { BudzetZarzadu } from "./BudzetZarzadu";
 import { StrukturaBudzetu } from "./StrukturaBudzetu";
 import { RachunekSezonu } from "./RachunekSezonu";
 import { PustyStan, Sekcja, WierszDanych } from "./komponenty";
-import { PULA_ESA, UDZIALY_ESA, ZRODLO_ESA, podzialEsa } from "../engine/prawaMedialne"; // P84
-import { PRAWA_TV } from "../engine/generatorFinansow/stawki";
-import { FinansowanieKlubu } from "./FinansowanieKlubu"; // P88
 
 /** Centrum finansów klubu (R1): kasa, przychody/koszty na kolejkę, sponsorzy, bilety/karnety, kara PZPN, prognoza sezonu. */
 export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
-  const [, setOdsw] = useState(0); // P88: po kredycie / pożyczce odśwież kasę w nagłówku
   const k = s.kluby[s.mojKlub];
   if (!k) return null;
   const b = bilansKolejki(s);
@@ -43,8 +38,6 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             <BudzetZarzadu s={s} />
             <StrukturaBudzetu s={s} />
             <RachunekSezonu s={s} />
-            <PrawaMedialne s={s} /* P84 */ />
-            <FinansowanieKlubu s={s} onZmiana={() => setOdsw((x) => x + 1)} /* P88 */ />
             <PodatekNieruchomosci s={s} /* punkt 108 */ />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
             {wiersz("Sponsorzy i stałe wpływy (plan)", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
@@ -88,26 +81,6 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
   );
 }
 
-const proc = (x: number) => `${(Math.round(x * 1000) / 10).toLocaleString("pl-PL")}%`;
-/** P84: prawa medialne klubu — Ekstraklasa: podział ESA (część równa, wyniki sezonu, ranking historyczny) jako prognoza wg
- *  bieżącej tabeli; niżej: ryczałt szczebla (model gry). */
-function PrawaMedialne({ s }: { s: StanGry }) {
-  const k = s.kluby[s.mojKlub]; if (!k) return null;
-  if (k.poziom !== 1) {
-    const r = PRAWA_TV[k.poziom - 1] ?? 0; if (!r) return null;
-    return <Sekcja tytul="Prawa medialne" ikona="📺" styl={{ marginHorizontal: 0 }}><WierszDanych etyk="Ryczałt szczebla na sezon" wart={zl(r)} pierwszy /><Text style={[st.maly, { marginTop: 4 }]}>Kwota ryczałtowa — model gry (organizator nie publikuje zasad podziału dla tego szczebla).</Text></Sekcja>;
-  }
-  const c = podzialEsa(s).get(k.id); if (!c) return null;
-  return (
-    <Sekcja tytul="Prawa medialne — Ekstraklasa SA" ikona="📺" styl={{ marginHorizontal: 0 }}>
-      <WierszDanych etyk={`Część równa (${proc(UDZIALY_ESA.rowna)} puli)`} wart={zl(c.rowna)} pierwszy />
-      <WierszDanych etyk={`Wyniki sezonu (${proc(UDZIALY_ESA.wyniki)}) · ${c.miejsce}. miejsce`} wart={zl(c.wyniki)} />
-      <WierszDanych etyk={`Ranking historyczny (${proc(UDZIALY_ESA.historia)})`} wart={zl(c.historia)} />
-      <WierszDanych etyk="Razem (prognoza wg tabeli)" wart={zl(c.razem)} kolor={K.zielony} />
-      <Text style={[st.maly, { marginTop: 4 }]}>Pula {zl(PULA_ESA)} — {ZRODLO_ESA}. Młodzieżowiec 2.0 ({proc(UDZIALY_ESA.mlodziezowiec)}) wypłacany osobno za minuty młodzieżowców. Podział za miejsce i ranking historyczny ({c.zArchiwum} z 5 sezonów w archiwum gry, resztę uzupełnia renoma) — model gry.</Text>
-    </Sekcja>
-  );
-}
 
 function PodatekNieruchomosci({ s }: { s: StanGry }) {
   const k = s.kluby[s.mojKlub]; if (!k || s.karieraZawodnika || k.zakladanie?.obiekt !== "budowa") return null; // tylko własny obiekt klubu

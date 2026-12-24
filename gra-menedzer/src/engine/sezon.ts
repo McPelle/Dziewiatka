@@ -26,8 +26,6 @@ import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienL
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
 import { mnoznikTerminuNaFrekwencje, terminNadawcy } from "./terminyTV"; // P87
-import { podzialEsa, zapiszRankingEsa } from "./prawaMedialne"; // P84
-import { rozliczFinansowanieKolejki } from "./finansowanie"; // P88
 import { rozliczPodatekNieruchomosci } from "./podatekNieruchomosci"; // punkt 108
 import { oknoWDniu } from "./generatorRynku/okna";
 import { sezonKontraktow } from "./kontrakty";
@@ -1752,10 +1750,18 @@ function treningMn(freq: number): number {
 // Przychody z praw TV/transmisji na sezon wg szczebla (tylko ligi profesjonalne; niżej amatorzy bez TV).
 // (PRAWA_TV — generatorFinansow/stawki.ts)
 
-// P84: prawa TV Ekstraklasy — wspólny moduł engine/prawaMedialne (komunikat ESA 2026/27: pula 290 mln zł, 50% po równo,
-// 33,5% wyniki sezonu, 14% ranking historyczny z archiwum 5 sezonów; 2,5% Młodzieżowiec 2.0 — engine/mlodziezowiec20).
+// Prawa TV Ekstraklasy wg zasad podziału ESA (rozliczenie 2025/26: pula ok. 301 mln zł — 50% po równo, 33,5% za miejsce w tabeli, 14% ranking historyczny).
+const PULA_TV_ESA = 301_000_000;
 function tvEkstraklasy(s: StanGry): Map<string, number> {
-  return new Map([...podzialEsa(s)].map(([id, c]) => [id, c.razem]));
+  const liga = s.ligi[0]; const out = new Map<string, number>(); if (!liga) return out;
+  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
+  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
+  const sumM = (n * (n + 1)) / 2;
+  for (const id of liga.kluby) {
+    const msc = Math.max(1, tab.findIndex((w) => w.klubId === id) + 1 || n);
+    out.set(id, PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / sumM + PULA_TV_ESA * 0.14 * Math.max(0.05, s.kluby[id]?.renoma ?? 0.5) / sumR);
+  }
+  return out;
 }
 
 /** SIL-003: wpływy (sponsor, TV) i pensje klubu AI za jedną kolejkę jego ligi — wołane z tydzien() i przy dograwaniu
@@ -1775,7 +1781,6 @@ function tydzien(s: StanGry) {
     finanseKolejkiAI(s, k, kolejek, tvE);
     if (k.id !== s.mojKlub) continue;
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
-    try { for (const w of rozliczFinansowanieKolejki(s, (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek)) wiadomosc(s, w); } catch { /* P88: raty kredytu i faktoring praw TV */ }
     try { for (const w of rozliczPodatekNieruchomosci(s)) wiadomosc(s, w); } catch { /* punkt 108: podatek od nieruchomości za własny obiekt */ }
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
@@ -2486,7 +2491,6 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 }
 
 export function nowySezon(s: StanGry) {
-  try { zapiszRankingEsa(s); } catch { /* P84: kolejność końcowa Ekstraklasy do rankingu historycznego praw TV */ }
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami

@@ -72,7 +72,7 @@ export const PROFIL_KLUCZE = [
   "widzowieOstatniDom", "ostatnieZabezpieczenie", "sektorGosciProcent", "opiniaPolicji", "zgloszenie", "ekonomia",
   "frekwencjaSezonu", "sklepKlubowy", "sklepKibica", "murawa", "osrodek", "wydzial", "przetarg", "budowy", "europa",
   "kwalifikacjaPP", "barazeGracza", "statyLigowe", "xiKolejki", "xiHistoria", "kartyKolekcja", "poprawki", "lista2Reszta",
-  "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy", "finansowanie", // P88: kredyty i pożyczki klubu menedżera
+  "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy",
   // łatka 1.14 (audyt 45, pkt 40): księga finansów i wskaźnik kosztów kadry UEFA dotyczą klubu menedżera — każdy ma własne
   "ksiega", "uefaKoszty",
 ] as const;
