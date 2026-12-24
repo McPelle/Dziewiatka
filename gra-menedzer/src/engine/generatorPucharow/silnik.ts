@@ -1,7 +1,7 @@
 // Most generatora pucharów z silnikiem gry (engine/puchar.ts): skład STS PP wg regulaminu, kluby-goście (zdobywcy PP ZPN
 // i drużyny spoza świata gry), schemat rundy wstępnej, koszyki I rundy, zwycięzcy innych podokręgów i terminy rund (kolejki).
 import { przyNowejGrze } from "../resetModulow";
-import { dateKolejki, kalendarzSzczebla, rokJesieni } from "../kalendarz";
+import { dateKolejki, kalendarzSzczebla, polowaLigi, rokJesieni } from "../kalendarz";
 import { chronieniZawodnicy, generujStadion, nadajNumery, noweId, nowyZawodnik } from "../swiat";
 import { kadraDruzyny } from "./kadry";
 import { zpnSciezki } from "../zpn";
@@ -138,8 +138,11 @@ export function awansZInnychOkregow(s: StanGry, mojOkreg: string | undefined): s
   return out;
 }
 
-/** Kolejki ligowe gracza dla rund pucharu wg realnych terminów (STS PP — terminarz PZPN; PP ZPN — kalendarz związku). */
-export function harmonogramWgDat(s: StanGry, centralny: boolean, start: number, ile: number, ileI: number): number[] | null {
+/** Kolejki ligowe gracza dla rund pucharu wg realnych terminów (STS PP — terminarz PZPN; PP ZPN — kalendarz związku).
+ *  [rozgrywki] MODEL: mecz gracza gra się w dniu pucharowym tygodnia kolejki (pn–śr, przed weekendowym meczem ligowym), więc
+ *  finał STS PP klubu gracza wypada w środę tygodnia najbliższego 2 maja (2027: 5.05), nie w sam 2 maja — symulacja kraju
+ *  (centralny.ts) gra finał 2 maja na PGE Narodowym. Tester: scripts/rozgrywki/pucharPolski.ts (ostrzeżenie „MODEL”). */
+export function harmonogramWgDat(s: StanGry, centralny: boolean, start: number, ile: number, ileI: number, zima?: Record<number, string>): number[] | null {
   if (generatorWylaczony()) return null;
   const poziom = s.kluby[s.mojKlub]?.poziom ?? 1; const liga = s.ligi[poziom - 1]; if (!liga) return null;
   const kolejek = liga.terminarz.length; if (kolejek < ile + 1) return null;
@@ -147,6 +150,19 @@ export function harmonogramWgDat(s: StanGry, centralny: boolean, start: number, 
   const daty = centralny ? oknaSts(s.sezon).slice(start, start + ile).map(([a]) => new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1))
     : datyRundZpn(zpnSciezki(s.sciezka).kod, s.sezon, ileI, ile - ileI);
   const h = kolejkiDlaDat(daty, kolejek, (i) => dateKolejki(s.sezon, kolejek, i, kal));
+  // [rozgrywki] STS PP: runda w przerwie zimowej ligi gracza (2. liga kończy jesień w połowie listopada, a 1/8 PZPN gra 1–3.12;
+  // 2026/27 m.in. GKS Tychy, Górnik Łęczna, Sokół Kleczew grali 1/8 25.11–9.12 — pl.wikipedia, terminarz 90minut.pl).
+  // Wcześniej runda szła w tygodniu ostatniej jesiennej kolejki (3 tygodnie przed terminem PZPN). Teraz — w swoją środę w okresie
+  // zimowym (dzien.ts dzienPucharuWOkresie): kolejka = pierwsza wiosenna (w okresie zimowym s.kolejka = polowa), data w `zima`.
+  if (centralny && zima) {
+    const pol = polowaLigi(s, poziom, kolejek);
+    const koniecJesieni = srodaTygodnia(dateKolejki(s.sezon, kolejek, pol - 1, kal)), startWiosny = srodaTygodnia(dateKolejki(s.sezon, kolejek, pol, kal));
+    daty.forEach((d, j) => {
+      if (pol <= 0 || d.getTime() <= koniecJesieni.getTime() + 3 * 864e5 || d.getTime() >= startWiosny.getTime() - 2 * 864e5 || (j > 0 && h[j - 1] >= pol)) return;
+      zima[start + j] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; h[j] = pol;
+      for (let k = j + 1; k < h.length; k++) if (h[k] <= h[k - 1]) h[k] = Math.min(kolejek - 1, h[k - 1] + 1);
+    });
+  }
   // tydzień z meczem europejskim klubu gracza (LM/LE/LK wt–czw) — runda pucharu o tydzień obok, jeśli wolny
   const eu = new Set(s.europa?.faza === "w_toku" ? s.europa.harmonogram : []);
   for (let i = 0; i < h.length; i++) if (eu.has(h[i])) for (const k of [h[i] + 1, h[i] - 1]) if (k >= 0 && k < kolejek && !eu.has(k) && k > (h[i - 1] ?? -1) && k < (h[i + 1] ?? kolejek)) { h[i] = k; break; }
