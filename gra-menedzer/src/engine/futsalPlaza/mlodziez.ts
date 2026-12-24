@@ -18,18 +18,12 @@ import { tekstFP } from "./rozmowy";
 import { MIASTA, MAKROREGIONY } from "./puchar";
 import { GRUPY_II_LIGI, normWoj } from "./piramida";
 import type { OsobaFP } from "./typy";
-import { druzynaAkademii, nazwaSekcjiJuniorow } from "./akademia";
+import { KATEGORIE_MMP, MMP_ZASADY, druzynaAkademii, kategoriaOsoby, nazwaSekcjiJuniorow, ocenaDyscypliny, type KatMMP } from "./kategorieMMP";
 import { sekcjaFutsalu } from "./zgoda";
 import { wojKlubu } from "../regiony";
-import { ocenaDyscypliny } from "./dzien";
 import { silaJun } from "../ligaJuniorow";
+export { KATEGORIE_MMP, MMP_ZASADY, WIEK_MMP, kategoriaOsoby, type KatMMP } from "./kategorieMMP";
 
-export type KatMMP = "U-19" | "U-17" | "U-15" | "U-13";
-export const KATEGORIE_MMP: KatMMP[] = ["U-19", "U-17", "U-15", "U-13"];
-/** Art. 6: wiek ukończony w roku kalendarzowym startu sezonu (najstarszy — najmłodszy). */
-export const WIEK_MMP: Record<KatMMP, { max: number; min: number }> = { "U-19": { max: 18, min: 16 }, "U-17": { max: 16, min: 14 }, "U-15": { max: 14, min: 12 }, "U-13": { max: 12, min: 11 } };
-/** Regulamin MMP: 16 drużyn w finale (4 grupy po 4), 2 z grupy do ćwierćfinałów, kadra 14, czas gry w minutach. */
-export const MMP_ZASADY = { finalDruzyn: 16, grup: 4, zGrupy: 2, kadra: 14, minuty: { eliminacje: 20, finalGrupy: 20, finalPuchar: 24, u13: 20 }, pary: { cf: [["A", 1, "B", 2], ["B", 1, "A", 2], ["C", 1, "D", 2], ["D", 1, "C", 2]] } };
 /** Regulamin CLJ Futsalu U-19: 4 grupy po 6, mecz i rewanż, 1–2 → finał MMP U-19, 3–6 → III faza eliminacji, 6. spada. */
 export const CLJ_ZASADY = { grup: 4, druzyn: 6, doFinalu: 2, doIIIFazy: [3, 6] as [number, number], spadek: 6, rocznikiStarszych: 4 };
 /** Grupy CLJ — art. 1 ust. 1 (te same ZPN co grupy II ligi futsalu). */
@@ -133,7 +127,7 @@ function postepCLJ(s: StanGry, L: LigaCLJ, dzis: string) {
 }
 
 /** 2.1.20 (poziom podstawowy, akademia klubu 11 × 11): drużyny juniorów klubów z sekcją futsalu w kategorii `kat` (sezon R), wg województwa —
- *  nazwa „<klub> Futsal <kat>” (akademia.nazwaSekcjiJuniorow), siła z ocen halowych najlepszych juniorów kategorii (kadra turniejowa 14). */
+ *  nazwa „<klub> Futsal <kat>” (kategorieMMP.nazwaSekcjiJuniorow), siła z ocen halowych najlepszych juniorów kategorii (kadra turniejowa 14). */
 function druzynyAkademii(s: StanGry, kat: KatMMP, R: number): Map<string, DruzynaM[]> {
   const out = new Map<string, DruzynaM[]>();
   for (const k of Object.values(s.kluby)) {
@@ -168,11 +162,6 @@ export function edycjaMMP(s: StanGry, kat: KatMMP, R: number): EdycjaMMP {
   return (M.mmp[key] = { key, kat, sezon: R, nazwa: nazwaMMP(kat), druzyny, gospodarz, obronca, fazy, final: { data: dodaj(sobota(R + 1, TERMINY_MLODZIEZ.final[kat]), -1) }, osoby: {} });
 }
 
-/** Kategoria osoby (art. 6): wiek ukończony w roku startu sezonu. */
-export function kategoriaOsoby(s: StanGry, z: Zawodnik, R: number): KatMMP | undefined {
-  const ur = z.dataUr && /\d{4}$/.test(z.dataUr) ? Number(z.dataUr.slice(-4)) : dataB(s).getFullYear() - z.wiek;
-  const w = R - ur; return (["U-13", "U-15", "U-17", "U-19"] as KatMMP[]).find((k) => w <= WIEK_MMP[k].max && w >= WIEK_MMP[k].min);
-}
 const kolejnoscMakro = (D: DruzynaM[], ids: number[]) => [...ids].sort((a, b) => (MAKROREGIONY[D[a].woj] ?? 1) - (MAKROREGIONY[D[b].woj] ?? 1));
 const kawalki = (ids: number[], n: number) => Array.from({ length: Math.ceil(ids.length / n) }, (_, i) => ids.slice(i * n, i * n + n));
 

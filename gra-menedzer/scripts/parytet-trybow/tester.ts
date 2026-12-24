@@ -5351,6 +5351,15 @@ async function sekcja100HalaSesja3() {
       let ciezkie = 0, n = 0; { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.podatnosc = 400;
         for (let k = 0; k < 300; k++) { z.uraz = undefined; z.kontuzja = 0; const u = UM.urazMeczowyOsoby(s, z, { minuty: 40, ziarno: 7919 * k + 13 }); if (u) { n++; if (u.ciezki) ciezkie++; } } }
       ok(wspolny && okMin && okOsoba && okPauza && n > 100 && ciezkie > 0, `kontuzje w hali i na plaży = model 11 × 11 (urazyMeczu.urazMeczowyOsoby): szansa na minutę jak w 11 × 11 (pełny mecz futsalu ${(pF * 100).toFixed(2)}%, plaży ${(pP * 100).toFixed(2)}% przy wadze 1), ciężkie urazy możliwe (${ciezkie}/${n}), uraz z hali (${A.z.uraz?.typ}, ${A.z.uraz ? A.z.uraz.do - A.z.uraz.od : 0} dni) i z plaży (${C.z.uraz?.typ}) = wspólne z.uraz / z.kontuzja (pauza w 11 × 11), osobny strumień „urazMeczuFP” (powtarzalny), uraz 11 × 11 w kolejkach wyklucza z meczu hali`); }
+    // 2.1.22 (a): bez cyklu importów akademia ↔ mlodziez ↔ dzien — wspólne podstawy (kategorie MMP, zasady, nazwa sekcji juniorów,
+    //   drużyna akademii, ocena halowa/plażowa) w kategorieMMP.ts bez zależności zwrotnych; stare moduły re-eksportują te same funkcje
+    { const imp = (f: string) => [...czytaj(`src/engine/futsalPlaza/${f}.ts`).matchAll(/from "\.\/([\w]+)"/g)].map((m) => m[1]);
+      const Ak = imp("akademia"), Ml = imp("mlodziez"), Km = imp("kategorieMMP");
+      const bezCyklu = !Ak.includes("mlodziez") && !Ak.includes("dzien") && !Ml.includes("akademia") && !Ml.includes("dzien") && !Km.some((m) => ["akademia", "mlodziez", "dzien"].includes(m));
+      const KM = await import("../../src/engine/futsalPlaza/kategorieMMP"), AK = await import("../../src/engine/futsalPlaza/akademia"), ML = await import("../../src/engine/futsalPlaza/mlodziez");
+      const teSame = FP.ocenaDyscypliny === KM.ocenaDyscypliny && AK.druzynaAkademii === KM.druzynaAkademii && AK.nazwaSekcjiJuniorow === KM.nazwaSekcjiJuniorow
+        && ML.kategoriaOsoby === KM.kategoriaOsoby && ML.KATEGORIE_MMP === KM.KATEGORIE_MMP && ML.MMP_ZASADY === KM.MMP_ZASADY && ML.WIEK_MMP === KM.WIEK_MMP;
+      ok(bezCyklu && teSame, `bez cyklu importów futsalPlaza: akademia.ts i mlodziez.ts nie importują siebie nawzajem ani dzien.ts, wspólne podstawy w kategorieMMP.ts (importy: ${Km.join(", ")}), re-eksporty to te same funkcje`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
