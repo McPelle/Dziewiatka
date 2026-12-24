@@ -1,0 +1,43 @@
+// [mecz3d] 2.1.24 — haki nowej sceny meczu (MeczGrany3D, właściciel: sesja 4) dla innych sesji, bez edycji samej sceny:
+//  • postać (sesja 5, generator ubioru / model postaci): wołany przy tworzeniu KAŻDEJ postaci zawodnika (11 × 11, hala, plaża),
+//    po stworzPostac i opasce, przed dodaniem do sceny — tu idą opcjeModeluUbioru / warstwyPoUtworzeniu (spodnie i czapka bramkarza…);
+//  • otoczenie (sesja 7, ludzie poza boiskiem, flagi, oprawy): zaloz(…) raz po zbudowaniu stadionu, klatka(…) co klatkę rysowania
+//    (nie w powtórce — wtedy `powtorka: true`), zwolnij() przy zamknięciu sceny (geometrie, materiały, tekstury — po stronie haka).
+// Rejestracja przy imporcie modułu sesji (jak haki silnika), zwraca funkcję wyrejestrowania. Hak nie woła rnd() silnika (wynik i
+// strumień losów meczu zostają 1:1; do wariantów wyglądu — ziarno z id), błąd haka nie zatrzymuje meczu.
+// Budżet klatek (telefon): `profil` = "lekki" | "pelny" (lekka scena = słaby telefon) i `jakosc` 0–3 — ludzie poza boiskiem w
+// najniższym LOD albo instancjach (THREE.InstancedMesh), na profilu lekkim mniej.
+import type * as THREE from "three";
+import type { MeczLive } from "../../engine/meczNaZywo";
+import type { StanGry, Zawodnik } from "../../engine/types";
+import type { Postac } from "../three/zawodnik3d";
+
+export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zawodnik?: Zawodnik; s: StanGry; m: MeczLive; lekka: boolean; hala: boolean }
+export type HakPostaci = (p: Postac, k: KontekstPostaci) => void;
+
+export interface KontekstOtoczenia {
+  scena: THREE.Scene; s: StanGry; m: MeczLive; /** grupa stadionu (trybuny, dach, otoczenie) */ stadion: THREE.Object3D;
+  /** wymiary boiska w metrach (11 × 11 105 × 68; hala, plaża — z dyscypliny) */ boisko: { dl: number; sz: number };
+  profil: "lekki" | "pelny"; jakosc: number; noc: boolean; pogoda?: unknown; data?: Date; hala: boolean;
+}
+export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void }
+export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
+
+const hakiPostaci = new Set<HakPostaci>(), hakiOtoczenia = new Set<HakOtoczenia>();
+export function zarejestrujHakPostaci(f: HakPostaci): () => void { hakiPostaci.add(f); return () => { hakiPostaci.delete(f); }; }
+export function zarejestrujHakOtoczenia(f: HakOtoczenia): () => void { hakiOtoczenia.add(f); return () => { hakiOtoczenia.delete(f); }; }
+
+/** Scena: po utworzeniu postaci zawodnika. */
+export function wywolajHakiPostaci(p: Postac, k: KontekstPostaci): void {
+  for (const f of hakiPostaci) { try { f(p, k); } catch (e) { console.warn("[mecz3d] hak postaci:", e); } }
+}
+/** Scena: po zbudowaniu stadionu — zwraca jedno otoczenie łączące wszystkie haki (klatka / jakość / zwolnij po kolei). */
+export function zalozOtoczenie(k: KontekstOtoczenia): Required<OtoczenieSceny> {
+  const lista: OtoczenieSceny[] = [];
+  for (const f of hakiOtoczenia) { try { const o = f(k); if (o) lista.push(o); } catch (e) { console.warn("[mecz3d] hak otoczenia:", e); } }
+  return {
+    klatka: (t, dt, o) => { for (const x of lista) { try { x.klatka?.(t, dt, o); } catch { /* otoczenie nie zatrzymuje meczu */ } } },
+    ustawJakosc: (j, l) => { for (const x of lista) { try { x.ustawJakosc?.(j, l); } catch { /* — */ } } },
+    zwolnij: () => { for (const x of lista.splice(0)) { try { x.zwolnij?.(); } catch { /* — */ } } },
+  };
+}

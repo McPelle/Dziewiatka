@@ -21,6 +21,14 @@ ok(/<Tabelka t=\{tab\} tylkoNapis=\{mostOprawyAktywny\(\)\}/.test(mg) && /if \(t
   && ["AUT", "RZUT ROŻNY", "RZUT WOLNY", "RZUT OD BRAMKI"].every((n) => rz.includes(`"${n}"`)) && ["SPALONY", "RZUT KARNY", "PRZERWA", "KONIEC MECZU", "POWTÓRKA"].every((n) => new RegExp(`NAPISY_MOSTU = new Set\\(\\[[^\\]]*"${n}"`).test(hud)), "(d) napisy AUT / ROŻNY / WOLNY / OD BRAMKI także przy oprawie rozgrywek (bez dublowania tego, co daje oprawa sesji 7)");
 ok(/NAPISY_SCENY_PRZY_OPRAWIE = new Set\(\["aut", "rozny", "wolny", "obok"\]\)/.test(mg) && /mostOprawyAktywny\(\) && warstwaPlanszAktywna\(\)\) \{\s*try \{ pokazPlansze\("napisSytuacji", \{ tekst: napis \}/.test(mg),
   "(d) przy oprawie rozgrywek te 4 napisy idą kolejką plansz sesji 7 (wygląd oprawy, bez nakładania na jej plansze)");
+// audyt koordynatora 2.1.24: opaska kapitana i haki dla sesji 5 i 7
+ok(/strojMeczu\(s, m, z\.klubId, \{ bezEdycji: true \}\)\.opaski\(true\)\?\.kapitan/.test(mg) && /opaskaKapitana3D\(p\.rig, opaskaSd\[c\.sd\]/.test(mg) && !/opaskaKapitana3D\(p\.rig, \{ kolor: "#f2c418"/.test(mg),
+  "opaska kapitana w barwach klubu / wg rozgrywek (strojMeczu jak stara scena), liczona raz na drużynę");
+ok(/const aktualizujOpaski = /.test(mg) && /aktualizujOpaski\(\); \/\/ opaska kapitana przechodzi/.test(mg) && /kapitanowie\[sd\] = nowy; if \(stary\) nalozOpaske\(stary, false\); nalozOpaske\(nowy, true\)/.test(mg),
+  "opaska przechodzi na nowego kapitana po zmianie / czerwonej / urazie (m[sd].opaska)");
+const hk = czytaj("src/ui/mecz3d/haki.ts");
+ok(/wywolajHakiPostaci\(p, \{ id, sd: c\.sd/.test(mg) && /const otoczenie = zalozOtoczenie\(/.test(mg) && /otoczenie\.klatka\(teraz \/ 1000, dt/.test(mg) && /otoczenie\.zwolnij\(\); u\?\.zwolnij\(scena\)/.test(mg)
+  && /export function zarejestrujHakPostaci/.test(hk) && /export function zarejestrujHakOtoczenia/.test(hk), "haki sceny: postać (sesja 5, generator ubioru) i otoczenie (sesja 7: założenie, klatka, jakość, sprzątanie)");
 ok(!/rnd\(|szansa\(|Math\.random\(/.test(mg.slice(mg.indexOf("const akcja = "), mg.indexOf("const mojeSd"))), "sterowanie bez losowania (wynik i strumień losów bez zmian)");
 console.log(bledy ? `\n✗ ${bledy}` : "\n✓ strażnik sterowania MeczGrany3D");
 process.exit(bledy ? 1 : 0);
