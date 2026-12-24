@@ -45,6 +45,14 @@ export const TERMINY_F = {
 const iso = (d: Date) => isoB(d);
 const plus = (data: string, dni: number) => { const [y, m, d] = data.split("-").map(Number); return iso(new Date(y, m - 1, d + dni)); };
 const sobotaOd = (r: number, m: number, d: number) => { const x = new Date(r, m - 1, d); while (x.getDay() !== 6) x.setDate(x.getDate() + 1); return iso(x); };
+/** 2.1.22 (e): start turnieju finałowego MP w piłce plażowej — czwartek, 3 dni (kpzpn.pl, 18.08.2026: finały „w dniach 6–8 sierpnia na Stadionie
+ *  Letnim w Gdańsku” — 6.08.2026 to czwartek). MODEL: pierwszy czwartek od 1 sierpnia, nie wcześniej niż 7 dni po ostatnim turnieju Ekstraklasy.
+ *  Liga kończąca się po 25 lipca (zapisy sprzed 2.1.22 z trzecim zjazdem na przełomie lipca i sierpnia) — jak wcześniej, 14 dni po ostatniej kolejce. Bez losowań. */
+export function startMP(rok: number, ost: string): string {
+  if (ost > `${rok}-07-25`) return plus(ost, TERMINY_F.mp.start);
+  const od = plus(ost, 7) > `${rok}-08-01` ? plus(ost, 7) : `${rok}-08-01`; const [y, m, d] = od.split("-").map(Number); const x = new Date(y, m - 1, d);
+  while (x.getDay() !== 4) x.setDate(x.getDate() + 1); return iso(x);
+}
 const sezTxt = (d: Dyscyplina, s: number) => (d === "futsal" ? `${s}/${String(s + 1).slice(2)}` : String(s));
 const poisson = (r: ReturnType<typeof losFP>, lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
 export const wygrany = (m: MeczF) => (m.karne ? (m.karne[0] > m.karne[1] ? m.a : m.b) : m.ga > m.gb ? m.a : m.b);
@@ -158,7 +166,7 @@ export function rozliczLige(s: StanGry, L: LigaFP, osoby: { z: Zawodnik; o: Osob
   if (L.kod === "pEkstra" && n >= 8) {
     const key = `mp|${L.key}`;
     if (!F[key]) { const M: FinalFP = { key, typ: "mp", dysc: "plaza", sezon: L.sezon, nazwa: `${NAZWA_MP.plaza} ${L.sezon} — turniej finałowy`, druzyny: tab.slice(0, 8).map((w) => dr(L, w.i)), mecze: [], pokazane: 0, klasyfikacja: [], ligaKey: L.key, koniec: "" };
-      turniejMP(s, M, plus(ost, TERMINY_F.mp.start)); M.koniec = M.mecze[M.mecze.length - 1].data; F[key] = M; }
+      turniejMP(s, M, startMP(L.sezon, ost)); M.koniec = M.mecze[M.mecze.length - 1].data; F[key] = M; }
   }
   for (const { z, o } of osoby) {
     const h = o.historia.find((x) => x.ligaKey === L.key && x.miejsce !== undefined); if (!h || h.dysc !== L.dysc) continue;

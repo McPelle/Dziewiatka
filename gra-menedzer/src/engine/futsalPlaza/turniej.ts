@@ -25,6 +25,14 @@ export interface DefEtapu {
   grupyStale?: number[][]; grupaStala?: number[]; // grupy z regulaminu / jedna znana grupa (reszta losowana)            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
   losuj?: boolean; gospodarzSlabszy?: boolean; // losowanie par (bez rozstawienia) i gospodarz — słabsza drużyna (niższa klasa)
   pary?: [[number, number], [number, number]][]; // pary z tabel etapu źródłowego: [[grupa, miejsce], [grupa, miejsce]] (gospodarz 1. meczu — pierwsza)
+  /** 2.1.22: pary zakazane (kraje drużyn) — w grupach z losowania: zwycięzca etapu źródłowego (≥ 1000) wymieniany z drużyną na tej samej pozycji
+   *  następnej pasującej grupy; w losowaniu par i drabince — drużyna przesuwana do następnej pasującej pary (regulaminy UEFA). */
+  zakazane?: [string, string][];
+  /** 2.1.22: losowanie par z dwóch koszyków — pierwsze `rozstawieni` uczestników to rozstawieni (druga pozycja pary, rewanż u siebie),
+   *  reszta — nierozstawieni (pierwsza pozycja, 1. mecz u siebie); osobny los `tag`. */
+  pule?: { tag: string; rozstawieni: number };
+  /** 2.1.22: drabinka z poprzedniej rundy — zwycięzca pary 1 z 2, 3 z 4 … (bez nowego losowania). */
+  drabinka?: boolean;
 }
 export interface EtapT { kod: string; grupy?: number[][]; mecze: MeczT[]; awans: number[]; tabele?: WierszT[][] }
 export interface WierszT { i: number; m: number; pkt: number; bz: number; bs: number }
@@ -90,11 +98,35 @@ function uczestnicy(E: EdycjaT, defs: DefEtapu[], i: number): number[] | null {
   return [...out, ...(d.wchodza ?? [])];
 }
 
+const kraje = (E: EdycjaT, a: number, b: number, z: [string, string][]) => z.some(([x, y]) => (E.druzyny[a]?.kraj === x && E.druzyny[b]?.kraj === y) || (E.druzyny[a]?.kraj === y && E.druzyny[b]?.kraj === x));
+/** Grupy z losowania: zwycięzca z etapu źródłowego w grupie z parą zakazaną — wymiana z drużyną na tej samej pozycji następnej pasującej grupy. */
+function wymienZakazane(E: EdycjaT, z: [string, string][], grupy: number[][], stale: number[][]) {
+  const zle = (g: number[], j: number, x: number) => g.some((y, k) => k !== j && kraje(E, x, y, z));
+  for (let gi = 0; gi < grupy.length; gi++) for (let j = 0; j < grupy[gi].length; j++) {
+    if ((stale[gi]?.[j] ?? 0) < 1000 || !zle(grupy[gi], j, grupy[gi][j])) continue;
+    for (let k = 1; k < grupy.length; k++) { const h = (gi + k) % grupy.length; if ((stale[h]?.[j] ?? 0) < 1000) continue; const x = grupy[gi][j], y = grupy[h][j];
+      if (!zle(grupy[h], j, x) && !zle(grupy[gi], j, y)) { grupy[gi][j] = y; grupy[h][j] = x; break; } }
+  }
+}
+/** Losowanie par z dwóch koszyków (osobny los `pule.tag`); para zakazana — rozstawiony do następnej pasującej pary. */
+function losujPule(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[]): [number, number][] {
+  const r = losFP(s, d.pule!.tag, E.key, d.kod, "pule"); const n = d.pule!.rozstawieni;
+  const roz = r.tasuj(ucz.slice(0, n)), nie = r.tasuj(ucz.slice(n)); const druga: (number | undefined)[] = nie.map(() => undefined);
+  for (const x of roz) { let p = druga.findIndex((v, i) => v === undefined && !(d.zakazane && kraje(E, nie[i], x, d.zakazane))); if (p < 0) p = druga.findIndex((v) => v === undefined); if (p >= 0) druga[p] = x; }
+  return nie.map((a, i) => [a, druga[i]!] as [number, number]).filter(([, b]) => b !== undefined);
+}
+/** Drabinka: para zakazana — drużyna z drugiej pozycji wymieniana z drugą pozycją następnej pasującej pary. */
+function popraw(E: EdycjaT, z: [string, string][], pary: [number, number][]) {
+  for (let i = 0; i < pary.length; i++) { if (!kraje(E, pary[i][0], pary[i][1], z)) continue;
+    for (let k = 1; k < pary.length; k++) { const j = (i + k) % pary.length; if (!kraje(E, pary[i][0], pary[j][1], z) && !kraje(E, pary[j][0], pary[i][1], z)) { const t = pary[i][1]; pary[i][1] = pary[j][1]; pary[j][1] = t; break; } } }
+}
+
 function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 0, zrodlo?: EtapT): EtapT {
   const r = losFP(s, E.tag, E.key, d.kod, "losowanie"); const D = E.druzyny; const mecze: MeczT[] = [];
   const dni = d.dni ?? [0, 1, 2, 3, 4, 5];
   if (d.typ === "grupy") {
     const grupy = d.grupyStale?.map((g) => g.map((x) => (x >= 1000 ? ucz[x - 1000] : x))) ?? (d.grupaStala ? [d.grupaStala, ...doGrup(r, ucz.filter((x) => !d.grupaStala!.includes(x)), D, d.grupa ?? 4)] : doGrup(r, ucz, D, d.grupa ?? 4)); const tabele: WierszT[][] = [];
+    if (d.zakazane && d.grupyStale) wymienZakazane(E, d.zakazane, grupy, d.grupyStale);
     grupy.forEach((g, gi) => {
       const pary = kazdy(g.length); const mm: MeczT[] = [];
       const rund = g.length % 2 ? g.length : g.length - 1;
@@ -114,7 +146,9 @@ function zagrajEtap(s: StanGry, E: EdycjaT, d: DefEtapu, ucz: number[], zGrup = 
   // inaczej rozstawienie: najwyższy z najniższym (kolejność uczestników)
   if (d.losuj) ucz = r.tasuj([...ucz]);
   const n = ucz.length; const G = zGrup && n === 2 * zGrup && zGrup % 2 === 0 ? zGrup : 0; const pary: [number, number][] = [];
-  if (d.pary && zrodlo?.tabele) for (const [[g1, p1], [g2, p2]] of d.pary) pary.push([zrodlo.tabele[g1][p1 - 1].i, zrodlo.tabele[g2][p2 - 1].i]);
+  if (d.pule) pary.push(...losujPule(s, E, d, ucz));
+  else if (d.drabinka) { for (let i = 0; i + 1 < n; i += 2) pary.push([ucz[i], ucz[i + 1]]); if (d.zakazane) popraw(E, d.zakazane, pary); }
+  else if (d.pary && zrodlo?.tabele) for (const [[g1, p1], [g2, p2]] of d.pary) pary.push([zrodlo.tabele[g1][p1 - 1].i, zrodlo.tabele[g2][p2 - 1].i]);
   else if (G) for (let g = 0; g < G; g++) pary.push([ucz[g], ucz[G + (g ^ 1)]]);
   else for (let i = 0; i < Math.floor(n / 2); i++) pary.push([ucz[i], ucz[n - 1 - i]]);
   const czyste = pary;
