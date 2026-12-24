@@ -13,7 +13,7 @@ async function main() {
   const ocena = (f: string) => { const st = starcieKsztaltow(f, fB), r = starcieKsztaltow(fB, f); return st.atak / r.atak * (r.przeciek / st.przeciek) ; };
   const ranking = fs.map((f) => ({ f, o: ocena(f) })).sort((a, b) => b.o - a.o); const naj = ranking[0].f, najg = ranking[ranking.length - 1].f;
   console.log(`A ${s0.kluby[A].nazwa} (${sila(A).toFixed(1)}) vs B ${s0.kluby[B].nazwa} (${sila(B).toFixed(1)}), B gra ${fB}; najlepsze ${naj} (${ranking[0].o.toFixed(3)}), najgorsze ${najg} (${ranking[ranking.length - 1].o.toFixed(3)})`);
-  const graj = (fA: string, bonus = 0, n = 300) => { let pkt = 0, gz = 0, gs = 0;
+  const graj = (fA: string, bonus = 0, n = Number(process.argv[2] ?? 300)) => { let pkt = 0, gz = 0, gs = 0;
     for (let i = 0; i < n; i++) { const s = structuredClone(s0); ustawZiarno(10000 + i);
       if (bonus) for (const id of s.kluby[A].zawodnicy) { const z = s.zawodnicy[id]; if (z) z.umiej += bonus; }
       const dom = { klubId: A, sklad: autoSklad(s, A, fA), formacja: fA, nastawienie: "zrownowazone" as const }, gosc = { klubId: B, sklad: autoSklad(s, B, fB), formacja: fB, nastawienie: "zrownowazone" as const };
