@@ -19,6 +19,7 @@ import { korektaKibicow } from "../trudnosc/haki";
 import { przyNowejGrze } from "../resetModulow";
 import type { KatZmiany, PamiecZaufania, SezonZaufania, Skladnik, StanZaufania } from "./typy";
 import { swojDlaKlubu } from "../tozsamosc/pochodzenie"; // 2.1.10
+import { podpisKlubow } from "../podpisKlubow";
 
 type Z = StanGry & { kibiceZaufanie?: StanZaufania };
 
@@ -303,10 +304,10 @@ export function klubRywalaZ(s: StanGry, k: Klub, z: Zawodnik): string | null {
   try { return jestDerby(s, k.id, rid) ? ost : null; } catch { return null; }
 }
 
-let _nazwy: { n: number; m: Map<string, string> } | undefined;
+let _nazwy: { n: string; m: Map<string, string> } | undefined;
 przyNowejGrze(() => { _nazwy = undefined; }); // resetModulow: mapa nazw klubów poprzedniego świata
 export function idKlubu(s: StanGry, nazwa: string): string | undefined {
-  const n = Object.keys(s.kluby).length;
+  const n = podpisKlubow(s.kluby); // sesja 2: podpis klubów (zmiana nazwy klubu = nowa mapa), nie ich liczba
   if (!_nazwy || _nazwy.n !== n) { const m = new Map<string, string>(); for (const k of Object.values(s.kluby)) m.set(k.nazwa, k.id); _nazwy = { n, m }; }
   return _nazwy.m.get(nazwa);
 }
