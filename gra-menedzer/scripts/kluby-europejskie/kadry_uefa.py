@@ -12,7 +12,10 @@ Wynik: dopelnienia_kadry.json (w repo, obok skryptu) — dla id klubu z udziałe
   dopisz — zawodnicy zgłoszeni do UEFA, których nie ma w kadry.ts (wiersz WierszKadryEuro);
   uzupelnij — „nazwisko|data ur.” istniejącego wiersza → puste pola wypełnione z UEFA (data ur., kraj, poz. szczeg., numer,
            wzrost, waga); niczego nie nadpisuje;
-  usun   — „nazwisko|data ur.” wierszy błędnie przypisanych (tylko KOREKTA: zła mapa klub ↔ clubId UEFA w pierwszej budowie).
+  usun   — „nazwisko|data ur.” wierszy błędnie przypisanych (tylko KOREKTA: zła mapa klub ↔ clubId UEFA w pierwszej budowie);
+  doSprawdzenia — wiersze, których UEFA w listach 2026/27 prowadzi WYŁĄCZNIE pod innym clubId (klucz → clubId). NIE usuwane:
+           przy wypożyczeniach rekord UEFA podaje klub macierzysty (np. Bushchan w Dynamie Kijów — „on loan from Polissya”,
+           clubId Polissya), więc sam rekord nie mówi, który klub jest aktualny — luka do sprawdzenia na stronach klubów.
 Zastosowanie: dopelnij.py (kadry.ts + źródło w uzupelnienia.ts). Nic nie zgadujemy: pole, którego UEFA nie podaje, zostaje puste.
 `--puchar` ogranicza wynik do klubów, których pierwszy udział (LM > LE > LK) to dany puchar — partie; wpisy innych pucharów
 w dopelnienia_kadry.json zostają bez zmian.
@@ -118,6 +121,17 @@ def main():
         if m:
             szcz[json.loads(m.group(1))] = json.loads(m.group(2))
     hist_klucze = set(re.findall(r'^\s*"([^"]+)":', open(os.path.join(D, "historia.ts"), encoding="utf-8").read(), re.M))
+    gdzie = collections.defaultdict(set)  # (nazwisko, data ur.) → clubId wszystkich rekordów UEFA
+    for z in Z:
+        w = wiersz_uefa(z)
+        if w[2]:
+            gdzie[(n(w[1]), w[2])].add(z.get("clubId"))
+    cid_kid = {}
+    for k, r in uz.items():
+        for c in re.findall(r"clubId=(\d+)", " ".join(r.get("zrodla", []))):
+            cid_kid.setdefault(c, k)
+    for k, kor in KOREKTA.items():
+        cid_kid[kor["clubId"]] = k
     pd = os.path.join(TU, "dopelnienia_kadry.json")
     wyn = json.load(open(pd, encoding="utf-8")) if os.path.exists(pd) else {}
     licz = collections.Counter()
@@ -146,6 +160,12 @@ def main():
         if kor.get("bledny"):
             obce = [wiersz_uefa(z) for z in poklubie.get(kor["bledny"], [])]
             usun = [f"{r[1]}|{r[2]}" for r in stare if any(pasuje(r, o) for o in obce) and not any(pasuje(r, u) for u in nowe_u)]
+        przen = {}
+        for r in stare:
+            inne = gdzie.get((n(r[1]), r[2])) if r[2] else None
+            if inne and cid not in inne and not any(pasuje(r, u) for u in nowe_u) and f"{r[1]}|{r[2]}" not in usun:
+                c = sorted(inne)[0]
+                przen[f"{r[1]}|{r[2]}"] = f"clubId={c}" + (f" ({cid_kid[c]})" if c in cid_kid else "")
         zostaja = [r for r in stare if f"{r[1]}|{r[2]}" not in usun]
         dopisz, uzup = [], {}
         numery = {r[6] for r in zostaja if r[6]}
@@ -169,10 +189,18 @@ def main():
         puch = sorted({p for z in lista for p in z.get("_puchary", [])}, key=[p for p, _ in PUCHARY].index)
         zr = "; ".join(API.format(c=dict(PUCHARY)[p]) for p in puch) + f" (zgłoszenia UEFA 2026/27, clubId={cid}; uefa.com — skład klubu w edycji)"
         wpis = {"puchar": glowny, "zr": zr, "data": data, "clubId": cid, "uefa": len(nowe_u)}
+        # kadry.ts mogą już mieć zastosowane wcześniejsze dopełnienia (dopelnij.py) — zachowujemy je, by przebudowa od zera
+        # (buduj.py → dopelnij.py) dała ten sam wynik; nowe zmiany dokładamy
+        st = wyn.get(kid, {})
+        st_usun = [u for u in st.get("usun", []) if u not in st.get("przeniesieni", {})]  # reguła „przeniesieni” wycofana
+        dopisz = [r for r in st.get("dopisz", []) if f"{r[1]}|{r[2]}" not in usun] + [r for r in dopisz if all((x[1], x[2]) != (r[1], r[2]) for x in st.get("dopisz", []))]
+        uzup = {k: dict(st.get("uzupelnij", {}).get(k, {}), **uzup.get(k, {})) for k in {**st.get("uzupelnij", {}), **uzup}}
+        usun = list(dict.fromkeys(st_usun + usun))
         if dopisz: wpis["dopisz"] = dopisz
         if uzup: wpis["uzupelnij"] = uzup
         if usun: wpis["usun"] = usun
-        licz["klubów"] += 1; licz["dopisz"] += len(dopisz); licz["uzupelnij"] += len(uzup); licz["usun"] += len(usun)
+        if przen: wpis["doSprawdzenia"] = przen
+        licz["klubów"] += 1; licz["dopisz"] += len(dopisz); licz["uzupelnij"] += len(uzup); licz["usun"] += len(usun); licz["do sprawdzenia"] += len(przen)
         licz["zgłoszonych UEFA"] += len(nowe_u)
         if dopisz or uzup or usun:
             licz["klubów ze zmianą"] += 1
