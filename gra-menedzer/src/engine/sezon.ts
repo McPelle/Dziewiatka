@@ -2712,13 +2712,13 @@ function nowySezonWlasciwy(s: StanGry) {
     if (i === 2 && /2\.? ?Liga|II liga/i.test(s.ligi[2].nazwa) && rodzenstwo(s.ligi[2].nazwa, s.ligi[3].nazwa).length) { /* bez grup-rodzeństwa (np. „Losowy region") — ogólny bilans */ const g = granicaIIiIII(s, gorna, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; spadajaPZPN = g.spadaja; }
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     // R101: klub gracza bez licencji na wyższy szczebel nie awansuje — miejsce przechodzi na kolejną drużynę tabeli
-    let zLicencji: string | undefined;
+    const zLicencji: string[] = []; // B4: zastępcy za WSZYSTKIE kluby bez licencji (gracza i AI) — rejestr awansów spoza strefy
     // 2.1.20 P89: ta sama ocena licencyjna dla klubów AI (pojemność, oświetlenie, murawa, monitoring — engine/licencjaKlubu)
     const bezLic = i <= 3 ? awansuja.filter((x) => brakLicencjiNaAwansKlubu(s, x)) : [];
     for (const odrzucony of bezLic) { // także licencja na 3. Ligę (IV liga → III liga, proces nadzwyczajny pkt 3.6)
       const kolejny = dolnaE.find((x) => !bezLic.includes(x) && !awansuja.includes(x) && !brakLicencjiNaAwansKlubu(s, x));
       awansuja = awansuja.filter((x) => x !== odrzucony).concat(kolejny ? [kolejny] : []);
-      if (odrzucony === s.mojKlub) zLicencji = kolejny;
+      if (kolejny) zLicencji.push(kolejny);
       wiadomosc(s, `⛔ Brak licencji na grę ${wLidze(s.ligi[i].nazwa)}: mimo miejsca premiowanego awansem ${s.kluby[odrzucony].nazwa} zostaje ${wLidze(s.ligi[i + 1].nazwa)}${kolejny ? ` — awansuje ${s.kluby[kolejny].nazwa}` : ""}.`);
     }
     wGore[i + 1] = awansuja;

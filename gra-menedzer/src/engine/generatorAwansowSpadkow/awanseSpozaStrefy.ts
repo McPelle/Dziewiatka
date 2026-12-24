@@ -53,16 +53,18 @@ export function strefaRegulaminowa(i: number, bezposrednio: number, barazDo: num
  *  z dwóch lig granicy — wiadomość z wyjaśnieniem. Zwraca teksty wiadomości (wysyła je sezon.ts). */
 export function rozliczAwanseSpozaStrefy(s: StanGry, i: number, o: {
   dolna: string[]; dolnaE: string[]; awansuja: string[]; strefa: number;
-  dodatkowi: string[]; zastepcy: Iterable<string>; zLicencji?: string;
+  dodatkowi: string[]; zastepcy: Iterable<string>; zLicencji?: Iterable<string>;
 }): string[] {
   const ligaD = s.ligi[i + 1]?.nazwa ?? "", ligaG = s.ligi[i]?.nazwa ?? "";
-  const zastepcy = new Set(o.zastepcy);
+  const zastepcy = new Set(o.zastepcy), zLicencji = new Set(o.zLicencji ?? []);
+  const bezPrzyczyny = new Set<string>(); // B4: brak rozpoznanej przyczyny — „uzupelnienie” z ogólnym tekstem, bez fałszywego tekstu o rezerwach
   const nowe: AwansSpozaStrefy[] = [];
   for (const id of o.awansuja) {
     const miejsce = o.dolna.indexOf(id) + 1;
     if (miejsce <= o.strefa || miejsce <= 0) continue;
     const pominieteRezerwy = o.dolna.slice(0, miejsce - 1).filter((x) => !o.dolnaE.includes(x) && !!s.kluby[x]?.rezerwaDla);
-    const powod: PowodAwansuSpozaStrefy = zastepcy.has(id) ? "wycofanie" : id === o.zLicencji ? "licencja" : o.dodatkowi.includes(id) ? "uzupelnienie" : "rezerwy";
+    const powod: PowodAwansuSpozaStrefy = zastepcy.has(id) ? "wycofanie" : zLicencji.has(id) ? "licencja" : o.dodatkowi.includes(id) ? "uzupelnienie" : pominieteRezerwy.length ? "rezerwy" : "uzupelnienie";
+    if (powod === "uzupelnienie" && !o.dodatkowi.includes(id)) bezPrzyczyny.add(id);
     nowe.push({ sezon: s.sezon, i, liga: ligaD, ligaWyzej: ligaG, id, nazwa: s.kluby[id]?.nazwa ?? id, miejsce, druzyn: o.dolna.length, strefa: o.strefa, powod, pominieteRezerwy });
   }
   if (AWANSE_SPOZA_STREFY.sezon !== s.sezon) wyczyscAwanseSpozaStrefy(s.sezon);
@@ -81,7 +83,13 @@ export function rozliczAwanseSpozaStrefy(s: StanGry, i: number, o: {
     out.push(`${ja ? "🎉" : "📋"} ${ligaD}: awans do ${dopLigi(ligaG)} ${rez.length > 1 ? "wywalczyły" : rez[0].id === s.mojKlub ? "wywalczył" : czKlubu(rez[0].nazwa, "wywalczył", "wywalczyli")} ${kto}. Wyżej w tabeli ${rezerwy.length > 1 ? "były drużyny rezerw" : "była drużyna rezerw"} (${rezerwy.join(", ")}), a ${i + 1 <= 2 ? "drużyny rezerw nie mogą grać wyżej niż w 2. Lidze" : "rezerwy nie mogą grać w tej samej lidze co pierwszy zespół ani wyżej"} — prawo awansu i gry w barażach przeszło na kolejne drużyny tabeli.`);
     for (const w of rez) w.wyjasnienie = out[out.length - 1];
   }
-  const uz = nowe.filter((w) => w.powod === "uzupelnienie" && w.id !== s.mojKlub); // klub gracza dostaje osobną wiadomość (sezon.ts)
+  const inni = nowe.filter((w) => bezPrzyczyny.has(w.id));
+  if (inni.length) {
+    const kto = inni.map((w) => `${w.id === s.mojKlub ? "Twój klub" : w.nazwa} (${w.miejsce}. miejsce)`).join(", ");
+    out.push(`📋 ${ligaD}: do ${dopLigi(ligaG)} ${inni.length > 1 ? "awansują" : czTer(inni[0].nazwa, "awansuje", "awansują")} także ${kto} — prawo awansu przeszło na kolejne drużyny tabeli.`);
+    for (const w of inni) w.wyjasnienie = out[out.length - 1];
+  }
+  const uz = nowe.filter((w) => w.powod === "uzupelnienie" && w.id !== s.mojKlub && !bezPrzyczyny.has(w.id)); // klub gracza dostaje osobną wiadomość (sezon.ts)
   if (uz.length) {
     const kto = uz.map((w) => `${w.nazwa} (${w.miejsce}. miejsce)`).join(", ");
     out.push(`📋 ${ligaD}: do ${dopLigi(ligaG)} ${uz.length > 1 ? "awansują" : czTer(uz[0].nazwa, "awansuje", "awansują")} także ${kto}. Z ligi wyżej spadło mniej drużyn z okręgu, niż z niej awansowało, a liczba drużyn w grupie jest stała — wolne miejsca uzupełniają kolejne drużyny tabeli klasy niższej.`);
