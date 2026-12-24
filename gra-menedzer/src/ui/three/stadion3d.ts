@@ -398,7 +398,12 @@ if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYk; uniform float uNocWys; uniform float uRozbl;\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 // sesja 7: nocą rozproszone światło jupiterów (odbite od murawy i band) na dolnych rzędach — wzorzec N4: jasne dolne rzędy, ciemna góra misy
-totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * (1.0 - smoothstep(3.0, 24.0, vYk));
+// wzorzec Lech–Cracovia (26.12): górny poziom też w świetle (spadek do 0,45 jak albedo krzesełek — nocWysKrzesel 0,42), a jasność
+// liczona z albedo sprzed przyciemnienia tłumu sceny (TV ×0,25 działało tylko na kibiców, nie na krzesełka: nocą jasne puste
+// krzesełka i ciemni ludzie — trybuny „puste”); barwa po krokach sceny zostaje (ton sektora dalekiego tłumu), poza gośćmi
+{ float lPo = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), lPrzed = dot(albKib, vec3(0.2126, 0.7152, 0.0722));
+  vec3 kibNoc = mix(diffuseColor.rgb * min(6.0, lPrzed / max(lPo, 1e-4)), albKib, vGosc); // sektor gości we własnych barwach (ton sektora to barwa gospodarzy)
+  totalEmissiveRadiance += kibNoc * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYk)); }
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
 // UWAGA (three r170): we fragmencie kolor instancji to USE_COLOR — USE_INSTANCING_COLOR jest zdefiniowane tylko w wierzchołkach.
@@ -445,7 +450,8 @@ if (!gl_FrontFacing) { // widok od tyłu (kamera za trybuną): plecy kurtki i ty
     dalK = mix(dalK, glw, smoothstep(0.6, 0.7, yk) * 0.8);
     diffuseColor.rgb = mix(diffuseColor.rgb, dalK, dal);
     diffuseColor.a = mix(diffuseColor.a, step(yk, 0.9), dal); } }
-#endif`);
+#endif
+vec3 albKib = diffuseColor.rgb; // albedo kibica przed krokami sceny (np. przyciemnienie tłumu TV) — do nocnego światła trybun`);
   };
   m.customProgramCacheKey = () => "kibic-atlas";
   return m;
@@ -647,7 +653,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
   }).filter((o) => Number.isFinite(o.min.x));
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
-  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; 4K 32 000, kibice 3D do 60 m)
+  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; średni/wysoki/4K 32 000 — sesja 7; kibice 3D 40/60 m)
   const zajete = Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))); // Astra (test-7): zajęte miejsca osobno od limitu rysowania
   const limitWidowni = tl4k.maks;
   const ile = Math.min(limitWidowni, zajete);
@@ -659,7 +665,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
     const bez3d = o.kibice3d ? o.kibice3d.budzet <= 0 : !!o.lekka; // G5.18: bliskie rzędy z postaci 4K także w trybie lekkim (opcja kibice3d)
-    const k3d = bez3d ? null : materialKibica3D(U_KIB, barwyU), geo3d = bez3d ? null : geometriaKibica3D(), LOD_3D = o.kibice3d?.zasieg ?? (tl4k.pelneDo || 40);
+    const k3d = bez3d ? null : materialKibica3D(U_KIB, barwyU, { uNocWys: U_NOC_WYS, uRozbl: U_ROZBLASK }), geo3d = bez3d ? null : geometriaKibica3D(), LOD_3D = o.kibice3d?.zasieg ?? (tl4k.pelneDo || 40);
     // LOD kibiców 3D — wspólny budżet klatki (zgłoszenie agenta meczu: kamera TV z trybuny głównej miała w zasięgu 40 m
     // ok. 3 tys. kibiców 3D × 260 trójkątów ≈ 0,86 mln trójkątów na klatkę). Raz na klatkę (renderer.info.render.frame):
     // kafle poza stożkiem widzenia kamery odpadają, reszta od najbliższych, aż do BUDZET_3D osób; promień LOD R maleje do
@@ -688,6 +694,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r);
+
     for (let zi = 0; zi < zrodla.length; zi++) {
       const z = zrodla[zi];
       const dol = wybrane[zi].dol, gor = wybrane[zi].gor, n = dol.length + gor.length;
