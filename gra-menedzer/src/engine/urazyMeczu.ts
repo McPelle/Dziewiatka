@@ -9,7 +9,8 @@ import { KALIBRACJA } from "./kalibracja";
 import { modKontuzja } from "./sztab";
 import { mnoznikUrazowSztabuAI } from "./rownowaga";
 import { hakMurawyMeczu } from "./murawa/hak";
-import { ryzykoNawrotu, mnoznikUrazuWarunkow } from "./urazy";
+import { ryzykoNawrotu, mnoznikUrazuWarunkow, losujUraz, nadajUraz } from "./urazy";
+import { szansa, zLosem } from "./losuj";
 import { ryzykoUrazuBudowy } from "./budowaGra";
 import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw";
 import { detale, IDX } from "./umiejetnosci";
@@ -52,3 +53,32 @@ export function wagaPoszkodowanego(s: StanGry, p: Zawodnik, domId: string): numb
 
 /** Szansa, że uraz jest ciężki (podatni częściej). */
 export const szansaCiezkiegoUrazu = (p: Zawodnik) => 0.15 * Math.min(1.6, p.podatnosc ?? 1);
+
+// 2.1.20 (sesja 3, hala i plaża): uraz meczowy JEDNEJ osoby, która gra mecz poza silnikiem 11 × 11 (futsal, piłka plażowa —
+// futsalPlaza/rozwoj.ts). Ten sam model co zagrajMecz / meczNaZywo: szansa drużyny na mecz (szansaUrazuDruzyny — KALIBRACJA,
+// sztab medyczny klubu zawodnika), waga poszkodowanego (podatność, cechy, nawrót po urazie, sprawność, budowa; bez korków —
+// gospodarz "" = parkiet / piasek poza modelem obuwia), szansa ciężkiego urazu, typ i długość (losujUraz) i nadanie (nadajUraz —
+// wspólne z.uraz / z.kontuzja, więc ta sama osoba pauzuje też w 11 × 11). Lekkie urazy z puli 11 × 11 (losujUraz) przechodzą
+// tu automatycznie — bez kopii tabeli.
+// MODEL GRY (bez źródła na mnożnik dyscypliny): ryzyko na MINUTĘ gry takie jak w 11 × 11 — szansa drużyny / 11 zawodników
+// × waga osoby × minuty / 90 (Przepis 7 IFAB). Przy pełnym meczu futsalu (40 min) ≈ 0,0073, plaży (36 min) ≈ 0,0065 — tyle,
+// ile dotychczasowy model hali i plaży (0,007 / 0,006). `mnMeczu` — mnożniki dnia meczu (zmęczenie, mecz 11 × 11 nazajutrz).
+/** Szansa urazu jednej osoby w meczu (minuty gry, mnożnik dnia meczu). */
+export function szansaUrazuOsoby(s: StanGry, z: Zawodnik, minuty: number, mnMeczu = 1): number {
+  return szansaUrazuDruzyny(s, z.klubId ?? "", mnMeczu) / 11 * wagaPoszkodowanego(s, z, "") * Math.max(0, minuty) / MINUT_REGULAMINOWYCH;
+}
+/** Uraz meczowy jednej osoby: losowanie z podanego ziarna (osobny strumień wołającego — bez zużycia losu meczu 11 × 11),
+ *  nadaje uraz (nadajUraz) i zwraca go; `opis` może zmienić nazwę urazu (np. wg nawierzchni) — długość i ciężkość bez zmian. */
+export function urazMeczowyOsoby(s: StanGry, z: Zawodnik, o: { minuty: number; mnMeczu?: number; ziarno: number; opis?: (typ: string) => string }): { typ: string; dni: number; ciezki: boolean } | null {
+  if (z.uraz || (z.kontuzja ?? 0) > 0) return null;
+  const ur = zLosem({ ziarno: o.ziarno >>> 0 }, () => {
+    if (!szansa(szansaUrazuOsoby(s, z, o.minuty, o.mnMeczu ?? 1))) return null;
+    const ciezki = szansa(szansaCiezkiegoUrazu(z));
+    return { ...losujUraz(s, z, { ciezki }), ciezki }; // ciężkość jak w zagrajMecz: z losowania szansaCiezkiegoUrazu
+  });
+  if (!ur) return null;
+  const typ = o.opis ? o.opis(ur.typ) : ur.typ;
+  nadajUraz(s, z, typ, ur.dni, ur.ciezki);
+  z.urazy = (z.urazy ?? 0) + 1; // historia urazów (jak w zagrajMecz)
+  return { typ, dni: ur.dni, ciezki: ur.ciezki };
+}
