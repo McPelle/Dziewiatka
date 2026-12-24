@@ -115,8 +115,9 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   // 2.1.24 (jeden mechanizm): sztab jak pensje — właściciel widzi RZECZYWISTY rachunek etatów z gry (sztab.ts: rdzeń, personel,
   // sieć skautów), nie tylko plan. Obsada szczebla losuje się niezależnie od planu, więc u gracza bywała o 20–35% droższa niż
   // „pokrycie × plan” (3. Liga: Moravia 276 tys. przy planie 212) i ta nadwyżka szła wyłącznie z kasy gracza; u AI plan = rachunek.
-  const sztabPlan = b.koszty.find((x) => x.kod === "sztab")?.kwota ?? 0;
-  const sztabPonadPlan = Math.max(0, kosztSztabuNaKolejke(s) * kolejek - pokrycieSystemu("sztab", sztabPlan, k.poziom, skalaGT(s, k.poziom, "koszty")));
+  // skala GT 2.1.21: plan sztabu w Ekstraklasie i I lidze rośnie ×SKALA_GT, a etaty z gry nie — pokrycie liczone od planu bez skali
+  const sztabPlan = (b.koszty.find((x) => x.kod === "sztab")?.kwota ?? 0) / Math.max(1, skalaGT(s, k.poziom, "koszty"));
+  const sztabPonadPlan = Math.max(0, kosztSztabuNaKolejke(s) * kolejek - pokrycieSystemu("sztab", sztabPlan, k.poziom));
   const potrzeby = placeWyplacane(s, k) * kolejek + b.kosztyPozaplacowe + sztabPonadPlan;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
   // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
