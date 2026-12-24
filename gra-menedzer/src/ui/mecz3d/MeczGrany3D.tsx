@@ -339,8 +339,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // bez kołków; „IC” tylko gdy model postaci go zna (sesja 5), inaczej płaska podeszwa TF (to samo mapowanie co KORKI_3D sesji 5)
         const mp = (o.dyscyplina as { modelPostaci?: { boso?: true; korki?: string } } | undefined)?.modelPostaci;
         const strojDyscypliny = mp ? { ...(mp.boso ? { boso: true } : {}), ...(mp.korki ? { korki: ((RODZAJE_KORKOW as readonly string[]).includes(mp.korki) ? mp.korki : "TF") as RodzajKorkow } : {}) } : {};
+        // bramkarz (Przepis 4 IFAB / FIFA Futsal Laws 2025/26 / Beach Soccer Laws 2024/25 — rękawice dozwolone; uzgodnienie S3–S4 24.12):
+        // rękawice bramkarskie w każdej dyscyplinie (ta sama ścieżka stworzPostac w meczu oglądanym i granym). Długie spodnie, czapka
+        // i ochraniacze kolan bramkarza idą z generatora ubioru (generatorUbioru → opcjeModeluUbioru / warstwyPoUtworzeniu), którego
+        // ta scena jeszcze nie woła — do uzgodnienia z S5 (model postaci).
+        const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
         const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor) : undefined;
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...strojDyscypliny, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...strojDyscypliny, ...strojBramkarza, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: z?.numer ?? zh?.numer ?? 0, nazwisko: z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, { kolor: "#f2c418", napis: "C" }, lekka, kos); } catch { /* model bez rig */ } }
