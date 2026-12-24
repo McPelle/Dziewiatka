@@ -168,7 +168,13 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
       m.position.set(-16, 1.4, SZ / 2 + 4.2); m.rotation.y = Math.PI; m.name = "sciankaSponsorow"; g.add(m, tylNosnika(m, 4.2, 2.6, 0.04, 0x2a2d31));
       const stopa = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.12, 0.6), new THREE.MeshStandardMaterial({ color: 0x333333 })); stopa.position.set(-16, 0.06, SZ / 2 + 4.3); g.add(stopa);
     }
-    if (n.rodzaj === "telebim") { const z = S ? S.min.z + 2 : SZ / 2 + 10; const m = plaszczyzna(teksturaLogo([n.sponsor], 512, 128, "#101418", false), 8, 2, false); m.position.set(DL / 2 - 4, (S?.max.y ?? 8) + 1.5, z); m.rotation.y = Math.PI; m.name = "telebimSponsora"; g.add(m, tylNosnika(m, 8.3, 2.3, 0.35, 0x1b1f24)); } // ekran twarzą do boiska, z tyłu obudowa (z kamery głównej widać tył, nie napis w lustrze)
+    if (n.rodzaj === "telebim") { // 2.1.25 (scena 26.12): ekran podwieszony pod krawędzią dachu trybuny NAPRZECIW (N) — twarzą do boiska i kamery głównej
+      // za trybuną S (wcześniej wisiał w powietrzu przed dachem trybuny S i kamera widziała jego tył); bez trybuny N — dawne miejsce nad S
+      const m = plaszczyzna(teksturaLogo([n.sponsor], 512, 128, "#101418", false), 8, 2, false); m.name = "telebimSponsora";
+      if (N) { const y = N.max.y + 1.6, z = N.max.z - 0.8; m.position.set(DL / 2 - 4, y, z); g.add(m, tylNosnika(m, 8.3, 2.3, 0.35, 0x1b1f24));
+        const matL = new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: 0.6, metalness: 0.6 }); // cięgna do dźwigarów dachu
+        for (const dx of [-3.4, 3.4]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.2, 5), matL); l.position.set(DL / 2 - 4 + dx, y + 1.15 + 1.6, z - 0.2); g.add(l); } }
+      else { const z = S ? S.min.z + 2 : SZ / 2 + 10; m.position.set(DL / 2 - 4, (S?.max.y ?? 8) + 1.5, z); m.rotation.y = Math.PI; g.add(m, tylNosnika(m, 8.3, 2.3, 0.35, 0x1b1f24)); } } // ekran twarzą do boiska, z tyłu obudowa (z kamery głównej widać tył, nie napis w lustrze)
     if (n.rodzaj === "tunel" && !o.nisko) { // teleskopowy rękaw tunelu między ławkami: półwalec w barwach klubu, logo po bokach
       const dl = Math.max(4, Math.min(9, (S ? S.min.z : SZ / 2 + 9) - SZ / 2 - 1.2)), z0 = SZ / 2 + 1.2;
       const rek = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, dl, 14, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: kol1, roughness: 0.55, side: THREE.DoubleSide }));
