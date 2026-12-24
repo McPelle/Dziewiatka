@@ -4,7 +4,7 @@
 //   node scripts/zapis-migracje/generuj.mjs <katalog-wyjściowy> [wersja=commit ...]
 import { execFileSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import os from "node:os";
 const GRA = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.."), REPO = path.resolve(GRA, "..");
-export const WYDANIA = { "2.1.10": "d85013a00", "2.1.12": "337d79ebb", "2.1.14": "bec08f4d0", "2.1.17": "857f8b934" };
+export const WYDANIA = { "2.1.10": "d85013a00", "2.1.11": "04737988b", "2.1.12": "337d79ebb", "2.1.13": "48cce5058", "2.1.14": "bec08f4d0", "2.1.15": "575263d74", "2.1.16": "81eab9b9c", "2.1.17": "857f8b934", "2.1.18": "188738b48", "2.1.19": "821c7236e" }; // commity „Wersja 2.1.x”
 const wyj = path.resolve(process.argv[2] || path.join(os.tmpdir(), "dz-stare-zapisy")); fs.mkdirSync(wyj, { recursive: true });
 const lista = process.argv.slice(3).length ? Object.fromEntries(process.argv.slice(3).map((x) => x.split("="))) : WYDANIA;
 for (const [wersja, commit] of Object.entries(lista)) {
