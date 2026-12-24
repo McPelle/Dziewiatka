@@ -6,7 +6,8 @@
 import type { StanGry } from "../types";
 import { haszDna, losDna } from "../dna";
 import { osobaSwiata, zapewnijLudziKlubu, type OsobaSwiata } from "../ludzieSwiata";
-import { osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { osobaZKlucza, imieZSzerokiejPuli } from "../generatorRozmow/osobowosc";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { OBSERWATORZY_ZPN, REALNI_ZPN } from "../../data/sedziowieZpnRealni";
 import { NARODOWOSCI } from "../../data/narodowosci";
@@ -193,6 +194,13 @@ export function zarejestrujSpikeraFP(s: StanGry, klucz: string, o: { dopisz?: bo
   const zajete = (i: string, n: string) => nazwiskoPrawdziwe(s, i, n) || (!o.dopisz && (nazwyFP.has(norm(i, n)) || zajetaWSwiecie(s, i, n)));
   let imie = b.imie, nazwisko = b.nazwisko;
   for (let n = 1; n < 200 && zajete(imie, nazwisko); n++) { const z = osobaZKlucza(`spiker:fp:${klucz}:zastepca:${n}`, b.plec === "K" ? 1 : 0); imie = z.imie; nazwisko = z.nazwisko; }
+  // 2.1.23 (pełny parytet, sekcja 100): w świecie z tysiącami osób wąska pula osobaZKlucza (~1800 par) potrafi się wyczerpać — nowy spiker
+  // dostałby wtedy imię kogoś ze świata. Dalej szeroka pula (imieZSzerokiejPuli, sesja 7), na końcu wolne imię z indeksu świata.
+  // Spiker, któremu wystarczyła wąska pula, ma imię jak dotąd (bez zmian w zapisach); dopisywany profil starego zapisu — bez zmian.
+  if (!o.dopisz && zajete(imie, nazwisko)) {
+    for (let n = 1; n < 400 && zajete(imie, nazwisko); n++) { const z = imieZSzerokiejPuli(`spiker:fp:${klucz}:szer:${n}`, b.plec); imie = z.imie; nazwisko = z.nazwisko; }
+    if (zajete(imie, nazwisko)) { const w = wolneImieWSwiecie(s, `spiker-fp:${klucz}`, { imie, nazwisko, plec: b.plec }); if (w && !zajete(w.imie, w.nazwisko)) { imie = w.imie; nazwisko = w.nazwisko; } }
+  }
   let n = 0, cechy = cechyZ(dna, 0);
   if (!o.dopisz) { const inni = Object.entries(P).filter(([id]) => id !== pid).map(([, x]) => x); while (n < 500 && inni.some((x) => odlegloscCech(x.cechy, cechy) < ODLEGLOSC_CHARAKTERU)) cechy = cechyZ(dna, ++n); }
   P[pid] = { cechy, n, imie, nazwisko };
