@@ -10,11 +10,12 @@
 //     zwolnieniu), wiadomość Komisji wymienia brakującą funkcję.
 //  W4 brak wymaganego specjalisty (usunięty etat / poziom poniżej minimum) → kara w 3. kolejce (symulacja dalejDzien).
 //  W5 spełniony wymóg → brak kary (ta sama symulacja bez zmian w sztabie).
-//  W6 termin: wakat powstały PO kontroli (4. kolejka) — kiedy przychodzi konsekwencja (dni do kary; P.21 mówi o 10 dniach).
+//  W6 termin: wakat powstały PO kontroli (4. kolejka) — wiadomość od razu, kara po 60 dniach (UEFA CL&FS 2025 art. 58.01), potem co
+//     4 tygodnie; zatrudnienie kasuje licznik; dyrektor sportowy obsadza przed terminem (bez kary).
 //  W7 dyrektor sportowy (kadrySam = false): przełom sezonu naprawia za niskie kwalifikacje (komentarz sztab.ts:269–270).
 //  W8 kluby AI: spełniają wymogi swojego szczebla na starcie świata.
 //  W9 kluby AI po rotacji (wygasła umowa, sztabNowySezon) i po przełomie sezonu (awanse) nadal spełniają wymogi.
-// Kontrole W6, W7 i W9 opisują stan silnika — ✗ oznacza lukę z propozycją poprawki w raporcie (bez zmian w silniku).
+// ✗ oznacza lukę w silniku (opis w README).
 import { readFileSync } from "fs";
 import { join } from "path";
 import { ustawZiarno } from "../testy-gry/srodowisko";
@@ -143,20 +144,44 @@ const pokaz = (z?: Zdarzenie) => z ? `dzień ${z.dzien}, kolejka ${z.kolejka}: �
   ok("W5 wymóg spełniony → brak kary", dobrze, wyniki.join("; "));
 }
 
-// W6: wakat po kontroli — kiedy konsekwencja (I liga, gracz sam prowadzi kadry)
+// W6: wakat po kontroli — termin 60 dni (UEFA CL&FS 2025 art. 58.01; sztab.ts dzienWakatowSztabu), I liga
+//  (a) gracz sam prowadzi kadry: wiadomość od razu, kara dopiero po terminie, powtórna po 4 tygodniach, zatrudnienie kasuje licznik;
+//  (b) dyrektor sportowy (kadrySam = false): następca przed terminem, bez kary.
 let poSezonie: StanGry | undefined;
 {
+  const wakatowa = (z: Zdarzenie[]) => z.filter((x) => /Komisja ds\. Licencji: .* brak od \d+ dni/.test(x.tekst));
+  const termin = (z: Zdarzenie[]) => z.filter((x) => /Wymóg licencyjny: .* dni na uzupełnienie \(pełniący obowiązki: /.test(x.tekst));
   const s = gra(2, true); const k = s.kluby[s.mojKlub];
   przewin(s, (x) => !x.okres && x.kolejka >= 4);
   const sezon0 = s.sezon; delete k.sztab!.asystent;
   const dzien0 = s.licznikDni ?? 0;
-  const p21 = przewin(s, (x) => (x.licznikDni ?? 0) >= dzien0 + 17, 30);
-  const wP21 = kontrolaSztabu(p21.zd).length;
-  const dalej = przewin(s, (x) => x.sezon > sezon0 && !x.okres && x.kolejka >= 4, 600);
-  const kon = kontrolaSztabu(dalej.zd)[0];
-  const dni = kon ? p21.dni + kon.dzien : -1;
-  log(`  wakat I asystenta od 4. kolejki ${sezon0}/${(sezon0 + 1) % 100}: w 17 dni kar ${wP21}; pierwsza konsekwencja: ${kon ? `po ${dni} dniach, sezon ${kon.sezon}, ${pokaz(kon)}` : "brak"}`);
-  ok("W6 termin konsekwencji ≈ 10 dni (P.21)", wP21 > 0, kon ? `kara dopiero po ${dni} dniach (następny sezon, 3. kolejka) — brak terminu 10 dni dla etatów sztabu` : "brak konsekwencji");
+  const a1 = przewin(s, (x) => (x.licznikDni ?? 0) >= dzien0 + 95, 120);
+  const wiad0 = termin(a1.zd)[0]; const kary = wakatowa(a1.zd);
+  const przedTerminem = kary.filter((x) => x.dzien <= 60).length;
+  const k1 = kary[0], k2 = kary[1];
+  log(`  (a) wakat I asystenta od 4. kolejki ${sezon0}/${(sezon0 + 1) % 100}: wiadomość ${pokaz(wiad0)}`);
+  log(`      kary: ${kary.map((x) => `dzień ${x.dzien} (${zl(karaZ(x.tekst))})`).join(", ") || "brak"}; przed terminem ${przedTerminem}`);
+  // zatrudnienie następcy z rynku → licznik skasowany, brak dalszych kar
+  const p = nowyPracownik(s, "asystent", k.poziom, { poziom: 4 }); p.kraj = "Polska"; k.sztab!.asystent = p;
+  const a2 = przewin(s, (x) => (x.licznikDni ?? 0) >= dzien0 + 95 + 70, 80);
+  const poZatrudnieniu = wakatowa(a2.zd).length; const licznik = s.wakatySztabu?.role.asystent;
+  log(`      po zatrudnieniu ★4 (dzień 95): kar w 70 dni ${poZatrudnieniu}, licznik ${licznik ? "AKTYWNY" : "skasowany"}`);
+  const wA = !!wiad0 && wiad0.dzien <= 1 && !przedTerminem && !!k1 && k1.dzien > 60 && k1.dzien <= 62 && karaZ(k1.tekst) === 15000
+    && !!k2 && k2.dzien - k1.dzien === 28 && !poZatrudnieniu && !licznik;
+  // (b) dyrektor sportowy
+  const d = gra(2, false); const kd = d.kluby[d.mojKlub];
+  przewin(d, (x) => !x.okres && x.kolejka >= 4);
+  delete kd.sztab!.asystent; const dd0 = d.licznikDni ?? 0;
+  const b = przewin(d, (x) => (x.licznikDni ?? 0) >= dd0 + 90, 100);
+  const dyr = b.zd.find((x) => /Dyrektor sportowy obsadził/.test(x.tekst)); const karyB = wakatowa(b.zd).length + kontrolaSztabu(b.zd).length;
+  const po = kd.sztab?.asystent;
+  log(`  (b) dyrektor sportowy: wiadomość o terminie ${termin(b.zd).length ? "tak" : "NIE"}; ${pokaz(dyr)}; asystent ★${po?.poziom ?? 0}; kar w 90 dni ${karyB}`);
+  const wB = !!termin(b.zd).length && !!dyr && dyr.dzien < 60 && (po?.poziom ?? 0) >= minDla(kd.poziom, "asystent") && !karyB;
+  ok("W6 termin 60 dni (UEFA art. 58) na wakat etatu w trakcie sezonu", wA && wB,
+    `(a) wiadomość dzień ${wiad0?.dzien ?? "—"}, kary przed terminem ${przedTerminem}, pierwsza kara dzień ${k1?.dzien ?? "—"} (${k1 ? zl(karaZ(k1.tekst)) : "—"}), powtórna +${k1 && k2 ? k2.dzien - k1.dzien : "—"} dni, po zatrudnieniu ${poZatrudnieniu}; ` +
+    `(b) dyrektor obsadził w dniu ${dyr?.dzien ?? "—"}, kar ${karyB}`);
+  // dalej do 4. kolejki następnego sezonu (stan dla W9)
+  przewin(s, (x) => x.sezon > sezon0 && !x.okres && x.kolejka >= 4, 600);
   poSezonie = s;
 }
 
