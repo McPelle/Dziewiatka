@@ -16,6 +16,14 @@ const toz = (o: OsobaDoKontroli, zapas: string) => (typeof o.dna === "number" ? 
 /** Numer z licznika id (noweId: „z1f”, „sz3k” → liczba base36), -1 gdy id spoza licznika. */
 const nrId = (id?: string) => { const m = /^(?:sz|z)([0-9a-z]+)$/.exec(id ?? ""); if (!m) return -1; const n = parseInt(m[1], 36); return Number.isFinite(n) ? n : -1; };
 
+/** Poprawka S6 w obszarze S7: id zawodników widocznych dziś dla gracza (kadra jego klubu, postać kariery zawodnika i jej klub). */
+export function widoczniZawodnicy(s: Record<string, unknown>): string[] {
+  const kz = s.karieraZawodnika as { zawodnikId?: string } | undefined; const zaw = (s.zawodnicy ?? {}) as Record<string, { id: string; klubId?: string | null }>;
+  const kluby = new Set([s.mojKlub as string | undefined, kz?.zawodnikId ? zaw[kz.zawodnikId]?.klubId ?? undefined : undefined].filter(Boolean));
+  const out = Object.values(zaw).filter((z) => z && !!z.klubId && kluby.has(z.klubId)).map((z) => z.id);
+  if (kz?.zawodnikId && zaw[kz.zawodnikId]) out.push(kz.zawodnikId);
+  return out;
+}
 const st_ls = (s: Record<string, unknown>) => s.ludzieSwiata as { osoby?: unknown } | undefined;
 /** Wszystkie osoby stanu: stałe i do ewentualnej zmiany. */
 export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis[] {
@@ -31,7 +39,10 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
   // widoczni dla gracza: kadra jego klubu i postać kariery zawodnika (ich nie przemianowujemy po starcie)
   const kz = s.karieraZawodnika as { zawodnikId?: string } | undefined, mojZ = kz?.zawodnikId ? (s.zawodnicy as Record<string, { klubId?: string }> | undefined)?.[kz.zawodnikId] : undefined;
   const kluby = new Set([s.mojKlub as string | undefined, mojZ?.klubId].filter(Boolean));
-  const widoczny = (z: { id: string; klubId?: string }) => z.id === kz?.zawodnikId || (!!z.klubId && kluby.has(z.klubId));
+  // Poprawka S6 w obszarze S7 (2.1.21): kto raz był widoczny (kolega z drużyny, który odszedł do klubu AI albo został zwolniony),
+  // zostaje chroniony — lista s.unikalneOsoby.widziani (dopisywana w ujednolicOsoby), nie tylko dzisiejsza kadra
+  const widziani = new Set((s.unikalneOsoby as { widziani?: string[] } | undefined)?.widziani ?? []);
+  const widoczny = (z: { id: string; klubId?: string }) => z.id === kz?.zawodnikId || (!!z.klubId && kluby.has(z.klubId)) || widziani.has(z.id);
   for (const z of Object.values((s.zawodnicy ?? {}) as Record<string, OsobaDoKontroli & { id: string; realny?: boolean; kraj?: string; klubId?: string }>)) {
     if (!z?.imie) continue;
     // nowy (id po ostatnim przejściu) albo niewidoczny dla gracza (inne kluby — np. imię zmienione przez inny moduł w trakcie sezonu)

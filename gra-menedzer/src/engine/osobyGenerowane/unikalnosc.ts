@@ -19,7 +19,7 @@ import { imiennikRealnej } from "./bariera";
 import { IMIONA_K_MLODE, IMIONA_K_STARE, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE } from "../generatorSwiata/slowniki";
 import { nazwiskoZenskie } from "../generatorSwiata/osoby";
 
-import { klucz, zbierz, ustawIndeks, indeksImion, type Wpis } from "./indeks";
+import { klucz, zbierz, ustawIndeks, indeksImion, widoczniZawodnicy, type Wpis } from "./indeks";
 export { zarejestrujZrodloOsob, zajetaWSwiecie, zajmijWSwiecie, type OsobaDoKontroli } from "./indeks";
 
 // pule gry (imiona wg pokolenia: zawodnicy — młodsze; dorośli — wszystkie), nazwiska ogólne i regionalne
@@ -62,7 +62,7 @@ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty
  * przejścia). Zwraca liczbę zmian i pozostałych duplikatów (np. dwie osoby stałe — prawdziwi imiennicy albo stary zapis).
  */
 export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: { bezIndeksu?: boolean } = {}): WynikUnikalnosci {
-  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] } };
+  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[]; widziani?: string[] } };
   const licznik = typeof st.licznikId === "number" ? st.licznikId : 0;
   let granica: number | null;
   if (tryb === "start") granica = null;
@@ -104,7 +104,8 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: 
     duplikaty++;
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
-  st.unikalneOsoby = { licznik, znane: [...new Set(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number").map((d) => d >>> 0))] };
+  const widziani = tryb === "start" ? [] : [...new Set([...((st.unikalneOsoby as { widziani?: string[] } | undefined)?.widziani ?? []), ...widoczniZawodnicy(st)])].filter((id) => (st.zawodnicy as Record<string, unknown> | undefined)?.[id]); // Poprawka S6 w obszarze S7
+  st.unikalneOsoby = { licznik, znane: [...new Set(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number").map((d) => d >>> 0))], ...(widziani.length ? { widziani } : {}) };
   if (!o.bezIndeksu) { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // przejście na koniec dnia (dzien.ts, 2.1.19) indeksu generatorów nie przestawia
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }
