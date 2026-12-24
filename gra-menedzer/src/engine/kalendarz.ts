@@ -2,7 +2,6 @@
 // Silnik jest „kolejkowy", ale każdej kolejce przypisujemy realną datę (runda jesienna sie-gru,
 // przerwa zimowa, runda wiosenna mar-cze). Sezon 0 = 2026/27.
 import type { StanGry } from "./types";
-import { terminNadawcy } from "./terminyTV"; // P87
 
 import { KAL_GEN } from "../data/wojewodztwaGen";
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -237,8 +236,7 @@ export function dzienMeczuTygodnia(s: StanGry, kolejka: number = s.kolejka): num
   const para = liga?.terminarz[kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
   if (!para) return 5;
   let h = 0; for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const tv = terminNadawcy(s, para[0], kolejka); // P87: termin wyznaczony z nadawcą TV (Regulamin 1.–3. Ligi art. 16 ust. 3; Ekstraklasa SA)
-  const baza = tv ? tv.dzien : (h + (liga.poziom <= 3 ? kolejka : 0)) % 2 === 0 ? 5 : 6;
+  const baza = (h + (liga.poziom <= 3 ? kolejka : 0)) % 2 === 0 ? 5 : 6;
   if (kolejka !== s.kolejka) return s.uefa?.przelozenia?.[`${s.sezon}:${kolejka}`] ?? baza; // inna kolejka: zapisana decyzja albo termin bazowy
   return przelozenieZPowoduPucharow(s, liga, baza);
 }

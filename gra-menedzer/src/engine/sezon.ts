@@ -25,7 +25,6 @@ import { nowaNazwaSponsora, rozliczRatySponsorow, wzbogacOferty, zaliczkaPrzyPod
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
-import { mnoznikTerminuNaFrekwencje, terminNadawcy } from "./terminyTV"; // P87
 import { rozliczPodatekNieruchomosci } from "./podatekNieruchomosci"; // punkt 108
 import { oknoWDniu } from "./generatorRynku/okna";
 import { sezonKontraktow } from "./kontrakty";
@@ -1274,12 +1273,10 @@ export function zagrajKolejke(s: StanGry) {
       // Termin/pora meczu: przy reflektorach (oświetlenie + szczebel transmisyjny) mecz u siebie bywa wieczorną
       // transmisją — prime time podkręca atmosferę i daje premię TV; zimą najniższe klasy grają na orliku/w hali.
       let terminWieczorny = false;
-      const tvT = terminNadawcy(s, dom); // P87: termin z nadawcą TV zamiast losowego „prime time” — ta sama godzina co w kalendarzu i oprawie
-      if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && tvT && Number(tvT.godz.slice(0, 2)) >= 18) terminWieczorny = true;
+      if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && (derbyNazwa ? szansa(0.6) : szansa(0.22))) terminWieczorny = true;
       if (moj && kd.id === s.mojKlub && !maOswietlenie(kd) && kd.poziom <= 3 && szansa(0.3)) wiadomosc(s, `🕒 Brak masztów oświetleniowych — mecz w terminie popołudniowym (transmisje wolą prime time). Rozważ inwestycję w oświetlenie.`);
       if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę ${wMiejscowosci(kd.miasto)} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
       let widzowie = frekwencja(s, dom, gosc, bonusFrek);
-      widzowie = Math.round(widzowie * mnoznikTerminuNaFrekwencje(tvT, dataGry(s).getMonth() + 1)); // P87 (MODEL): piątek wieczorem, późny mecz zimą
       if (profK.frekwencja !== 1) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * profK.frekwencja)); // łatka 1.9: mobilizacja kibiców (zgoda, sojusz, kosa)
       // Dobra passa gospodarza przyciąga kibiców (do +12% przy serii 4+), zła lekko zniechęca.
       { const se = kd.seria ?? 0; if (se > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.12, se * 0.03))); else if (se <= -3) widzowie = Math.round(widzowie * 0.93); }

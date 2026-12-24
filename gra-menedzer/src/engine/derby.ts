@@ -109,13 +109,6 @@ function tabelaZPamieci(s: StanGry, liga: StanGry["ligi"][number] | undefined): 
 /** Frekwencja na meczu domowym: im lepiej drużyna gra i wyżej jest, tym więcej kibiców; derby/przyjaźń = komplet.
  * `bonus` dolicza się do mnożnika (derby ~0.45, mecz przyjaźni ~0.4). */
 export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0): number {
-  return frekwencjaZLosem(s, domId, goscId, bonus, los(0.9, 1.12));
-}
-/** P86: prognoza frekwencji bez losowania (środek przedziału ×1,01) — ekran cen biletów; `cena` — rozważana cena (×bazowa). */
-export function frekwencjaOczekiwana(s: StanGry, domId: string, goscId: string, bonus = 0, cena?: number): number {
-  return frekwencjaZLosem(s, domId, goscId, bonus, 1.01, cena);
-}
-function frekwencjaZLosem(s: StanGry, domId: string, goscId: string, bonus: number, rozrzut: number, cenaTestowa?: number): number {
   const k = s.kluby[domId];
   const liga = s.ligi[k.poziom - 1];
   const tab = tabelaZPamieci(s, liga);
@@ -132,24 +125,11 @@ function frekwencjaZLosem(s: StanGry, domId: string, goscId: string, bonus: numb
   const mult = 0.55 + posF * 0.35 + ppg * 0.35 + bonus + przeciwnikF + Math.min(0.08, trybF);
   // B3 (tylko klub gracza): cena biletu wpływa na frekwencję „z bramki" (elastyczność), karnety dają próg obecności.
   const moj = domId === s.mojKlub;
-  const cena = moj ? (cenaTestowa ?? s.cenaBiletu ?? 1) : 1;
-  // P86 (MODEL): elastyczność zależna od meczu — derby i mecz z wyżej notowanym rywalem mniej wrażliwe na cenę, słaba forma bardziej
-  const el = 0.4 * elastycznoscMeczu(s, domId, goscId, ppg);
-  const elast = moj ? Math.max(0.55, Math.min(1.25, 1 - (cena - 1) * el)) : 1; // drożej → mniej kibiców
-  const w = Math.round(base * mult * rozrzut * elast);
+  const cena = moj ? (s.cenaBiletu ?? 1) : 1;
+  const elast = moj ? Math.max(0.55, Math.min(1.25, 1 - (cena - 1) * 0.4)) : 1; // drożej → mniej kibiców
+  const w = Math.round(base * mult * los(0.9, 1.12) * elast);
   const karnF = moj ? Math.round((s.karnety ?? 0) * k.pojemnosc) : 0; // posiadacze karnetów przychodzą zawsze
   return Math.min(k.pojemnosc, Math.max(karnF, Math.max(30, w)));
-}
-
-/** P86 (MODEL, bez przepisu): mnożnik elastyczności cenowej biletów — derby ×0,5, rywal z wyższej ligi albo o dużo wyższej
- *  renomie ×0,75, forma punktowa: dobra (≥ 0,6 pkt możliwych) ×0,85, słaba (≤ 0,3) ×1,2. 1 = jak dotąd (0,4 na jednostkę ceny). */
-export function elastycznoscMeczu(s: StanGry, domId: string, goscId: string, ppg?: number): number {
-  const k = s.kluby[domId], g = s.kluby[goscId]; if (!k || !g) return 1;
-  let e = 1;
-  if (jestDerby(s, domId, goscId)) e *= 0.5;
-  else if (g.poziom < k.poziom || g.renoma - k.renoma >= 0.25) e *= 0.75;
-  if (ppg != null) { if (ppg >= 0.6) e *= 0.85; else if (ppg <= 0.3) e *= 1.2; }
-  return e;
 }
 
 /** Atut własnego boiska wg wypełnienia stadionu (pusty ~1.05, komplet ~1.17) + bonus derbowy. */

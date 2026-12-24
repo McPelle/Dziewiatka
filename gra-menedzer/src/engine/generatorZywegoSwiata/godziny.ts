@@ -9,7 +9,6 @@ import { typLigi } from "../regulyZpn";
 import type { StanGry } from "../types";
 import { hasz, hhmm, losZ } from "./los";
 import { slonceMiasta } from "./pora";
-import { terminNadawcy } from "../terminyTV"; // P87
 
 export interface GodzinaMeczu {
   godz: string;          // „HH:MM”
@@ -62,9 +61,7 @@ export function godzinaMeczuRealna(s: StanGry, domId: string, kolejka: number, d
   const sl = slonceMiasta(data, k?.miasto, k?.woj);
   const oswietlenie = k?.oswietlenie ?? p <= 3;
   let start: number; let urz: string | undefined;
-  const tv = terminNadawcy(s, domId, kolejka); // P87: mecz wybrany przez nadawcę — slot transmisji (MODEL slotów, engine/terminyTV)
-  if (tv) { start = min(tv.godz); r(); }
-  else if (sz === "E" || sz === "1L" || sz === "2L" || sz === "3L") {
+  if (sz === "E" || sz === "1L" || sz === "2L" || sz === "3L") {
     const t = SLOTY[sz][nd ? "nd" : "sob"];
     start = min(t[Math.floor(r() * t.length)]);
   } else {
@@ -96,7 +93,6 @@ export function godzinaMeczuRealna(s: StanGry, domId: string, kolejka: number, d
   const godz = hhmm(start);
   const opis = przesuniete ? `Bez masztów oświetleniowych mecz musi skończyć się za dnia — początek o ${godz} (zachód słońca ${hhmm(sl.zachod)}).`
     : swiatla ? (oswietlenie ? `Mecz pod światłami — zachód słońca o ${hhmm(sl.zachod)}.` : `Końcówka meczu o zmierzchu (zachód ${hhmm(sl.zachod)}).`)
-    : tv ? `Termin wyznaczony przez organizatora w uzgodnieniu z nadawcą TV (${tv.organ}).`
     : urz && godz === urz ? `Godzina urzędowa w tym miesiącu.` : urz ? `Gospodarz ustalił godzinę wcześniejszą niż urzędowa (${urz}).` : `Termin ustalony przez organizatora rozgrywek.`;
   return { godz, wieczor: swiatla, swiatla, zachod: hhmm(sl.zachod), urzedowa: urz, opis };
 }
