@@ -252,6 +252,9 @@ sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po prze�
   W grze nazwa klubu jest jednocześnie kluczem (herbyNazwy, barwy, stadiony, archiwum, adresy — 15+ plików danych), a warstwa nazwy
   wyświetlanej nie istnieje (`NAZWY_KLUBOW_OFICJALNE` nie jest używane w UI). Zmiana samej nazwy zerwałaby herb, barwy i stadion klubu
   i rozjechała stare zapisy. Do zrobienia: warstwa aliasów wyświetlanych (klucz → nazwa ekranowa), potem jedna linia danych.
+  **Zadanie na później (decyzja sesji głównej 24.12, nie teraz):** warstwa aliasów nazw klubów — nazwa wyświetlana ≠ klucz danych
+  (klucz zostaje w herbach/barwach/stadionach/archiwum/zapisach; ekran, tabele, komentarz i oprawa TV biorą alias). Pierwsze wpisy:
+  Tłuchovia → Tłuchowia (KPZPN).
 * **Podlaskie, „Dąb Dąbrowa Białostocka”:** LUKA — klub jest na liście PodZPN, nie ma go w grze, a lista PodZPN jest niepełna (11/16
   potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych.
 * **BRAK źródła (403 / antybot, bez obchodzenia):** dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie —
