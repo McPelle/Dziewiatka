@@ -72,8 +72,10 @@ export function ocenaWTrybie(s: StanGry, z: Zawodnik, baza: number, kt: Kontekst
     case "rotacja": {
       const swiez = Math.pow(Math.max(0.3, k / 100), 2.2);
       o = baza * (0.45 + 0.55 * swiez / Math.pow(0.95, 2.2));
-      if (grał) { o *= bliskoNast ? 0.86 : 0.92; }
-      else { o *= 1.04; }
+      // sesja 6 (2.1.20): rotujemy tylko tych, którzy po meczu nie odzyskali sił (kondycja < 97) — w pełni wypoczęty po meczu nie
+      // musi siadać na ławce za równie świeżego (wcześniej ×0,86–0,92 za grę i ×1,04 za niegranie przy kondycji 99–100: średnia
+      // świeżość XI rotacji spadała poniżej trybu auto). MODEL.
+      if (grał && k < 97) { o *= bliskoNast ? 0.86 : 0.92; }
       if (acw > 1.3) { o *= 0.85; powod = "obciążenia powyżej normy"; }
       if (ryzykoUrazu > 1.35) { o *= 0.9; powod = powod ?? "podwyższone ryzyko urazu"; }
       if (!grał && k >= 90) powod = powod ?? "świeży — dostaje szansę w rotacji";

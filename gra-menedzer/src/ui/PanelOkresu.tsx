@@ -20,6 +20,7 @@ import { odm } from "../engine/losuj";
 import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
 import type { MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
 import { komunikat, potwierdz } from "./okna";
+import { zasadySparingu } from "../engine/meczNaZywo"; // S6: sparing — IFAB 3.2 „Other matches”
 
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
@@ -144,7 +145,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
         </Pressable>
       </View>
       {!zawodnik && <View style={{ marginTop: 8 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} /></View>}
-      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} opcje={{ zasady: zasadySparingu(s) }} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
     </View>
   );
 }

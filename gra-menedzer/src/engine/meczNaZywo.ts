@@ -33,7 +33,7 @@ import { czyKrwawiacaRana, zmianaKoszulki, tekstZejsciaKrew, tekstPowrotuKrew } 
 import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory"; // podeszwa niedopasowana do nawierzchni (#1156)
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
-import { los, losInt, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
+import { los, losInt, odm, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
 import { autoSklad, czynnikiModelu, skladnikiSily, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
 import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
@@ -121,6 +121,15 @@ export function zasadyZmian(s: StanGry, kto: string | number = s.mojKlub): Zasad
   const nz = zs.zpn ?? "";
   if (zs.powrotne) return { limit: 99, okna: null, powrotne: true, lawka: zs.lawka, opis: `${nz}, klasa B: zmiany powrotne bez limitu (zawodnik może wrócić na boisko)` };
   return { limit: zs.limit, okna: null, powrotne: false, lawka: zs.lawka, opis: `${nz}: ${zs.limit} zmian w meczu` };
+}
+
+/** Sparing (mecz towarzyski klubu): IFAB Przepis 3.2 „Other matches” — więcej zmian tylko przy porozumieniu drużyn zgłoszonym
+ *  sędziemu przed meczem, inaczej najwyżej 6; bez limitu przerw na zmiany (ten dotyczy rozgrywek oficjalnych); zmiany powrotne
+ *  tylko w piłce młodzieżowej, weteranów i amatorskiej za zgodą związku — tu nie. Ławka jak w lidze szczebla. */
+export const ZMIANY_SPARINGU = 6;
+export function zasadySparingu(s: StanGry): ZasadyZmian {
+  const l = zasadyZmian(s);
+  return { limit: ZMIANY_SPARINGU, okna: null, powrotne: false, lawka: l.lawka, opis: `Sparing: do ${ZMIANY_SPARINGU} zmian (więcej tylko po porozumieniu drużyn zgłoszonym sędziemu przed meczem) — przepisy gry IFAB` };
 }
 
 export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
@@ -1378,7 +1387,7 @@ function zmianaGraczaWew(s: StanGry, m: MeczLive, schodzi: string, wchodzi: stri
   if (!z.naBoisku.includes(schodzi)) return "Tego zawodnika nie ma na boisku.";
   if (!z.lawka.includes(wchodzi)) return "Tego zawodnika nie ma na ławce.";
   if (z.zmiany >= m.zasady.limit + dodatkoweZmianyL2R(m)) return `Wykorzystano limit zmian (${m.zasady.limit}).`;
-  if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${m.zasady.okna} przerwy w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
+  if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${odm(m.zasady.okna, "przerwę", "przerwy", "przerw")} w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
   if (!m.zasady.powrotne && m.zmianyLog.some((x) => x.schodzi === wchodzi && x.klubId === z.klubId)) return "Zawodnik zmieniony nie może wrócić na boisko (w tej klasie nie ma zmian powrotnych).";
   { // przepis o młodzieżowcu: musi grać cały mecz — zejść może tylko za innego młodzieżowca
     const k = s.kluby[z.klubId]; const pz = k.poziom; const wym = m.puchar ? 0 : wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
@@ -1454,11 +1463,15 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
   const pos = m.staty.posN ? m.staty.posD / m.staty.posN : 0.5;
   const naszePos = m.moja === "dom" ? pos : 1 - pos;
   if (naszePos < 0.4 && m.min > 20) out.push("📊 Rywal dominuje w posiadaniu — rozważ zmianę ustawienia albo pressing.");
-  if (r < 0 && m.min >= 65 && z.nastawienie !== "ofensywne") out.push("⚔️ Przegrywamy — czas przejść na ofensywne i wpuścić napastnika.");
-  if (r > 0 && m.min >= 80 && z.nastawienie !== "obronne" && z.nastawienie !== "autobus") out.push("🛡 Prowadzimy — można zagęścić obronę i grać na czas.");
-  if (m.zasady.okna !== null) out.push(`🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}, przerwy na zmiany: ${z.oknaZmian.length}/${m.zasady.okna}.`);
-  else out.push(m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`);
-  return out.slice(0, 6);
+  // sesja 6: minuty z planu na wynik (odprawa: „Gdy przegrywamy / prowadzimy — od minuty”), domyślnie 65 / 80; „wpuść napastnika”
+  // tylko, gdy zostały zmiany i przerwy na nie; licznik zmian zawsze widoczny (nie wypada przy wielu podpowiedziach o zawodnikach)
+  const odP = s.taktyka?.plany?.przegrywamy?.odMinuty ?? 65, odW = s.taktyka?.plany?.prowadzimy?.odMinuty ?? 80;
+  const zmianyZostaly = z.zmiany < m.zasady.limit && (m.zasady.okna === null || z.oknaZmian.length < m.zasady.okna || przerwa(m));
+  if (r < 0 && m.min >= odP && z.nastawienie !== "ofensywne") out.push(zmianyZostaly ? "⚔️ Przegrywamy — czas przejść na ofensywne i wpuścić napastnika." : "⚔️ Przegrywamy — czas przejść na ofensywne (zmiany wykorzystane).");
+  if (r > 0 && m.min >= odW && z.nastawienie !== "obronne" && z.nastawienie !== "autobus") out.push("🛡 Prowadzimy — można zagęścić obronę i grać na czas.");
+  const licznik = m.zasady.okna !== null ? `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}, przerwy na zmiany: ${z.oknaZmian.length}/${m.zasady.okna}.`
+    : m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`;
+  return [...out.slice(0, 5), licznik];
 }
 /** Dograj do końca bez oglądania (albo do przerwy), bez decyzji gracza. Sesja 6 (zgłoszenie sesji 3, 2.1.19): na czas autogry zmiany w drużynie gracza robi asystent
  *  jak trener AI (m.asystent → zmieniaGracz: planZmian, okienka minutyZmian, zmiany po urazie); taktyka zostaje z planów gracza. */

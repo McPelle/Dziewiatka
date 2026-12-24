@@ -113,6 +113,15 @@ export { zakresUmiej };
 // Ekonomia poziomu (zł).
 export const WIDZOWIE = [11000, 3500, 1500, 600, 300, 180, 100, 60, 40, 30, 25, 20];
 export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
+/** Sesja 6 (2.1.20): średnia frekwencja I ligi wg „Finansowa pierwsza liga 2025/2026” (Grant Thornton z Pierwszą Ligą Piłkarską)
+ *  — 5 337 widzów na mecz w sezonie 2025/26; w grze 5 300. Nowe gry od startu, stare zapisy od kolejnego sezonu (flaga
+ *  `frekwencjaL1` ustawiana w nowaGra i w nowySezon). Pozostałe szczeble bez zmian (WIDZOWIE). */
+export const WIDZOWIE_L1_2026 = 5300;
+/** Bazowa frekwencja szczebla `poziom` (1 = Ekstraklasa) dla tej gry; indeks poza tabelą — ostatni szczebel. */
+export function widzowiePoziomu(s: { frekwencjaL1?: number } | undefined, poziom: number): number {
+  const i = Math.max(0, Math.min(WIDZOWIE.length - 1, Math.round(poziom) - 1));
+  return i === 1 && s?.frekwencjaL1 ? WIDZOWIE_L1_2026 : WIDZOWIE[i];
+}
 // SPONSOR_SEZON (skala sponsoringu), PENSJA_BAZA (zł za kolejkę dla średniaka) i KASA_START — po reformie finansów
 // w generatorFinansow/stawki.ts (realne pensje od Ekstraklasy do klasy C, przychody zbilansowane planem budżetu klubu).
 export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/stawki";
@@ -896,6 +905,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   try { s.karieryWersja = karieryWersja(); } catch { /* dane karier niewczytane — jak dotąd */ } // B1 (2.1.20): nowy świat ma już aktualne kariery realne — pierwsze wczytanie nie liczy ich drugi raz
+  s.frekwencjaL1 = 1; // sesja 6: frekwencja I ligi wg raportu GT 2025/26 od startu nowej gry
   return s;
 }
 

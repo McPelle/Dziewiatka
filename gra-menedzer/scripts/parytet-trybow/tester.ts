@@ -3723,13 +3723,16 @@ async function sekcja74PrzepisyIfab() {
     // P114: te same ustawienia taktyczne klubu gracza → ten sam kierunek i podobna siła efektu w meczu symulowanym (MS) i na żywo (MG)
     const lg = s.ligi[0], ja = lg.kluby[5]; s.mojKlub = ja; const tk0 = JSON.parse(JSON.stringify(s.taktyka));
     const T: Record<string, any> = { T0: { formacja: "4-4-2", nastawienie: "zrownowazone", pressing: "sredni", tempo: "normalne" }, T1: { formacja: "4-3-3", nastawienie: "ofensywne", pressing: "wysoki", tempo: "szybkie" }, T2: { formacja: "5-3-2", nastawienie: "obronne", pressing: "niski", tempo: "wolne" } };
-    const E: Record<string, [number, number, number, number]> = {}; const NT = 60; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
-    for (const [nm, tt] of Object.entries(T)) { const e: [number, number, number, number] = [0, 0, 0, 0];
-      for (let i = 0; i < NT; i++) { const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
+    // sesja 6 (2.1.21, jak S4 05e12d7ae w VAR): pierwsze 60 meczów na komórkę jak dotąd (ten sam strumień RNG dla dalszych kontroli),
+    // dodatkowe 120 na odizolowanym strumieniu i z migawką stanu — mniejszy szum przy tych samych kryteriach
+    const E: Record<string, [number, number, number, number]> = {}; const NT0 = 60, NT = 180; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
+    for (const [ti, [nm, tt]] of Object.entries(T).entries()) { const e: [number, number, number, number] = [0, 0, 0, 0]; let r0 = Math.random, t0 = Date.now, stan0 = "";
+      for (let i = 0; i < NT; i++) { if (i === NT0) { r0 = Math.random; t0 = Date.now; stan0 = JSON.stringify(s); ustawZiarno(11414 + 1000 * ti); } const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
         resetW(); const sk = autoSklad(s, ja, tt.formacja); Object.assign(s.taktyka, tt, { sklad: sk, auto: false });
         const w = cisza(() => zagrajMecz(s, { klubId: ja, sklad: sk, formacja: tt.formacja, nastawienie: tt.nastawienie }, { klubId: ryw, sklad: autoSklad(s, ryw, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true, { mojaStrona: "dom" }));
         resetW(); Object.assign(s.taktyka, tt, { sklad: sk }); const m = cisza(() => rozpocznijMeczNaZywo(s, ja, ryw)); cisza(() => dograjDoKonca(s, m));
         e[0] += w.gd / NT; e[1] += w.gg / NT; e[2] += m.gd / NT; e[3] += m.gg / NT; }
+      { Math.random = r0; Date.now = t0; const st = JSON.parse(stan0); for (const k of Object.keys(s)) if (!(k in st)) delete (s as any)[k]; Object.assign(s, st); } // stan i strumień sprzed dodatkowych meczów
       E[nm] = e; }
     s.taktyka = tk0; s.kolejka = kol0J; s.mojKlub = moj0;
     const dl = (a: string, j: number) => E[a][j] - E.T0[j];
@@ -5867,6 +5870,21 @@ async function sekcja187AutoAZ() {
       const zl = m.zmianyLog.filter((z) => z.klubId === lv.mojKlub).map((z) => [z.schodzi, z.wchodzi] as [string, string]);
       console.log(`   zmęczony skład: plan ${plan.length} zmian; wykonane — symulacja ${zgodne(zs, plan)}, mecz na żywo ${zgodne(zl, plan)}`);
       ok(plan.length >= 2 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1, "zmęczony skład: AUTO planuje zmiany i wykonuje je tak samo w meczu symulowanym i granym"); }
+    // rotacja przy RÓWNO zmęczonej kadrze (cała kadra 58%): asystent oszczędza najbardziej zmęczonych także słabszym zmiennikiem (MODEL)
+    { const pl = (tryb: string) => { const st = klonS6(baza); st.trenerLicencja = "PRO"; st.taktyka.auto = true; for (const id of st.kluby[st.mojKlub].zawodnicy) { const z = st.zawodnicy[id]; if (z) z.kondycja = 58; }
+        const ryw = l1.kluby.filter((k) => k !== st.mojKlub)[0]; GT.ustawDruzyneAZ(st, { rywalId: ryw, uSiebie: true, zastosuj: true, tryb } as never); return st.taktyka.asystent?.planZmian ?? []; };
+      const r = pl("rotacja"), a2 = pl("auto");
+      ok(r.length >= 1 && r.length >= a2.length, `rotacja przy równo zmęczonej kadrze (58%): plan ${r.length} zmian (auto ${a2.length}) — oszczędza najbardziej zmęczonych`); }
+    // podpowiedzi w meczu (sesja 6): licznik zmian zawsze na końcu listy, minuty z planu na wynik, „wpuść napastnika” tylko przy wolnych zmianach
+    { const src = (await import("node:fs")).readFileSync("src/engine/meczNaZywo.ts", "utf8");
+      ok(/return \[\.\.\.out\.slice\(0, 5\), licznik\]/.test(src) && /plany\?\.przegrywamy\?\.odMinuty \?\? 65/.test(src) && /zmianyZostaly \?/.test(src),
+        "podpowiedzi asystenta w meczu: licznik zmian zawsze widoczny, minuta z planu „gdy przegrywamy”, bez „wpuść napastnika” po wykorzystaniu zmian"); }
+    // sparing (sesja 6): IFAB Przepis 3.2 „Other matches” — do 6 zmian bez limitu przerw; asystent i mecz na żywo z tej samej reguły
+    { const fs = await import("node:fs"); const GP = await import("../../src/engine/generatorTaktyki/przepisy"); const st = klonS6(baza);
+      const MZs = await import("../../src/engine/meczNaZywo"); const r = GP.regulyZmianMeczu(st, "sparing"), zl = MZs.zasadySparingu(st);
+      const ui = ["src/ui/PanelDnia.tsx", "src/ui/PanelOkresu.tsx"].every((f) => /opcje=\{\{ zasady: zasadySparingu\(s\) \}\}/.test(fs.readFileSync(f, "utf8")));
+      ok(r.limit === 6 && r.okienka === null && zl.limit === 6 && zl.okna === null && r.rezerwowi === zl.lawka && ui,
+        "sparing: do 6 zmian bez limitu przerw (IFAB 3.2 „Other matches”) — ta sama reguła w planie asystenta i w meczu na żywo"); }
     // kluby AI: ten sam rdzeń oceny co AUTO gracza (ocena tygodnia, przydział węgierski, młodzieżowiec, limit spoza UE) — tania ścieżka
     { const W = await import("../../src/engine/generatorTaktyki/wybor"); const SZ = await import("../../src/engine/sezon");
       const st = klonS6(baza); const kluby = st.ligi.flatMap((l) => l.kluby).filter((k) => k !== st.mojKlub);
@@ -5969,6 +5987,23 @@ async function sekcja188Api3D() {
       const a1 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 1 }), a2 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 2 });
       ok(dupW === 0 && dupO === 0 && r6(a1) !== r6(a2) && r6(a1) === r6(CH.charakterOsoby({ imie: "X", nazwisko: "Y", dna: 1 })),
         `charakter z DNA: ${osoby.length} osób (zawodnicy, trenerzy) — 0 powtórzeń wektora (${dupW}), 0 identycznych opisów w klubie (${dupO}); ta sama nazwa, inne DNA → inny charakter`); }
+    { const PR = await import("../../src/engine/zarzad/prezes"), LS = await import("../../src/engine/ludzieSwiata"), TH = await import("../../src/engine/trudnosc/haki");
+      const w = klonS6(ms0) as any; cisza(() => LS.zapewnijLudziSwiata(w)); const kor = Object.keys(w.kluby).map((k) => PR.korektaProguZwolnienia(w, k));
+      const rozne = new Set(kor).size, wZakresie = kor.every((x) => x >= -4 && x <= 4), zPrezesem = kor.filter((x, i) => !!PR.prezesKlubu(w, Object.keys(w.kluby)[i])).length;
+      const k0 = Object.keys(w.kluby).find((k) => Math.abs(PR.korektaProguZwolnienia(w, k)) >= 1)!; w.mojKlub = k0; const kor0 = PR.korektaProguZwolnienia(w, k0);
+      const P0 = TH.progZwolnieniaPoSezonie(w);
+      ok(zPrezesem > 0 && rozne > 5 && wZakresie && !!k0 && r6(PR.korektaProguZwolnienia(w, k0)) === r6(kor0) && Math.abs(P0 - (P0 - kor0) - kor0) < 1e-9,
+        `charakter prezesa (DNA) w decyzjach zarządu: próg zwolnienia ±4 pkt (MODEL), ${rozne} różnych korekt w ${kor.length} klubach, deterministycznie`); }
+    { const TR = await import("../../src/engine/transfery"), TH = await import("../../src/engine/trudnosc/haki"); const w = ms0 as any;
+      const zz = Object.values(w.zawodnicy).slice(0, 400) as any[]; const bez = { ...zz[0], agent: undefined };
+      const progi = zz.map((z) => TR.progAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` })), rundy = zz.map((z) => TR.rundyAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` }));
+      ok(TR.progAgenta(w, bez) === TH.progZawodnika(w) && TR.rundyAgenta(w, bez) === TH.rundyZawodnika(w) && progi.every((p) => Math.abs(p - TH.progZawodnika(w)) <= 0.0300001) && new Set(progi.map((p) => p.toFixed(3))).size > 20 && new Set(rundy).size >= 2,
+        "charakter agenta (DNA) w negocjacjach: próg ±0,03 i cierpliwość ±1 runda od bazy poziomu trudności; bez agenta — baza"); }
+    { const PM = await import("../../src/engine/generatorRozmow/przemowy"), TZo = await import("../../src/engine/taktykaZespolu/odprawa"); const w = klonS6(ms0) as any; w.taktyka.sklad = [];
+      const ryw2 = w.ligi.find((l: any) => l.kluby.includes(w.mojKlub)).kluby.find((k: string) => k !== w.mojKlub); const o = TZo.odprawaPrzedmeczowa(w, { klubId: ryw2, uSiebie: true, puchar: false })!;
+      const txt = Array.from({ length: 6 }, (_, i) => PM.przemowaTrenera(w, { rodzaj: "przed", typ: "taktyka", rywalId: ryw2, uSiebie: true, ziarno: `t${i}` })).join(" ");
+      const znak = [o.gwiazda?.nazwisko, o.slabe[0]?.slice(1, 25)].filter(Boolean) as string[];
+      ok(Math.abs(o.silaWzgl) < 30 && znak.length > 0 && znak.some((t) => txt.includes(t)), `przemowa przed meczem zgodna z odprawą (groźny zawodnik / słaba strona rywala); odprawa przy pustym składzie: różnica sił ${o.silaWzgl.toFixed(1)} pkt`); }
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
@@ -6342,6 +6377,18 @@ async function sekcja199SedziowieSygnaly() {
         const s40 = HZ.SYSTEMY_HALI["4-0"];
         ok(HZ.systemHaliAuto("futsal", zPiv) === "3-1" && HZ.systemHaliAuto("plaza", zPiv) === "1-2-1" && HZ.systemHaliAuto("futsal", rowni) === "4-0" && HZ.systemHaliAuto("futsal", []) === "3-1" && s40.every((q) => q[0] === s40[0][0]) && !!HZ.SYSTEMY_HALI["1-3"],
           "hala AUTO: system 5×5 wg FIFA Futsal Coaching Manual (pivot → 3-1, bez pivota → 4-0 w jednej linii, 1-3), bez profili — domyślny"); }
+      // sesja 6 (2.1.20): podstawowa taktyka hali i plaży — asystent = 0 (wyniki ligi bez zmian), ręczny gorzej dopasowany = minus,
+      // te same nazwy systemów w 3D, wspólny komponent wyboru z 11-osobową, hak w symulacji ligi
+      { const TF = await import("../../src/engine/futsalPlaza/taktykaFP"); const fs = await import("node:fs");
+        const auto = { auto: true, system: "3-1", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
+        const zle = { auto: false, system: "2-2", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
+        const dobre = { auto: false, ...TF.autoTaktykaFP("futsal", -10) };
+        const wszystkie3d = (["futsal", "plaza"] as const).every((d) => TF.SYSTEMY_FP[d].every(([k]) => !!HZ.SYSTEMY_HALI[k]));
+        const dz = fs.readFileSync("src/engine/futsalPlaza/dzien.ts", "utf8"), tp = fs.readFileSync("src/ui/TaktykaPanel.tsx", "utf8"), th = fs.readFileSync("src/ui/taktyka/TaktykaHaliPlazy.tsx", "utf8");
+        ok(TF.efektTaktykiFP(auto, "futsal", -10) === 0 && TF.efektTaktykiFP(dobre, "futsal", -10) === 1.5 && TF.efektTaktykiFP(zle, "futsal", -10) === -3
+          && TF.autoTaktykaFP("plaza", 8).nastawienie === "ofensywne" && wszystkie3d && /efektTaktykiFP\(taktykaFP\(s, L\.dysc/.test(dz)
+          && /from "\.\/taktyka\/WyborOpcji"/.test(tp) && /from "\.\/WyborOpcji"/.test(th),
+          "taktyka hali/plaży: asystent = 0, ręczny dobrze dopasowany +1,5 pkt, źle −3 pkt (limit), systemy znane w 3D, hak w lidze, wspólny Wybor z 11-osobową"); }
       // G6-64: bramkarz w hali na własnej połowie pod naciskiem — zagrywa, nie osłania i nie prowadzi (4 s, Przepis 12 futsalu i plaży)
       { let n = 0, nOk = 0;
         for (const dysc of ["futsal", "plaza"] as const) { const H = SD.BOISKO_HALI[dysc], b1 = mf(dysc) as unknown as { pilka: object; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[] }, k1 = b1.druzyny[0].kier;

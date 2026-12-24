@@ -1,5 +1,6 @@
 // Haki poziomu trudności — małe, czyste funkcje wołane z istniejących modułów (jedna linia w miejscu użycia).
 // Bez importów silnika poza typami i taktyka.ts (starcie kształtów) — bez cykli.
+import { korektaProguZwolnienia } from "../zarzad/prezes"; // sesja 6 (zgoda koordynatora): charakter prezesa w decyzjach zarządu
 import type { StanGry } from "../types";
 import { parametryTrudnosci, poziomTrudnosci } from "./poziomy";
 
@@ -25,10 +26,10 @@ export const oczekiwaniaZarzadu = (s: StanGry, zasluzone: number) => kl(zasluzon
 /** Zwolnienie w trakcie sezonu: próg zaufania i najwcześniejsza kolejka. */
 export function zwolnienieWSezonie(s: StanGry, kolejek: number): boolean {
   const P = parametryTrudnosci(s);
-  return s.zarzad <= P.progZwolnienia && s.kolejka >= Math.min(16, Math.ceil(kolejek * P.odKolejki));
+  return s.zarzad <= P.progZwolnienia + korektaProguZwolnienia(s) && s.kolejka >= Math.min(16, Math.ceil(kolejek * P.odKolejki)); // sesja 6: charakter prezesa (zarzad/prezes.ts, MODEL)
 }
 /** Próg zwolnienia po sezonie. */
-export const progZwolnieniaPoSezonie = (s: StanGry) => parametryTrudnosci(s).progZwolnieniaKoniec;
+export const progZwolnieniaPoSezonie = (s: StanGry) => parametryTrudnosci(s).progZwolnieniaKoniec + korektaProguZwolnienia(s); // sesja 6: charakter prezesa
 
 // ——— kibice (zaufanieKibicow/model.ts: zmienZaufanie) ———
 export function korektaKibicow(s: StanGry, d: number): number {

@@ -17,6 +17,7 @@ import { HerbFP, herbBelki } from "./HerbFP";
 import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { K, st } from "../styl";
+import { TaktykaHaliPlazy } from "../taktyka/TaktykaHaliPlazy";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
 type Zak = "futsal" | "plaza" | "swiat" | "kadry" | "historia" | "zasady";
@@ -29,7 +30,7 @@ function Przycisk({ t, na, kolor }: { t: string; na: () => void; kolor?: string 
   return <Pressable onPress={na} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }, kolor ? { borderColor: kolor } : null]}><Text style={st.przyciskMalyTekst}>{t}</Text></Pressable>;
 }
 
-function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d: Dyscyplina; w: WidokFP; gracz: boolean; akcja: (t: string) => void; styl?: object }) {
+function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: string; d: Dyscyplina; w: WidokFP; gracz: boolean; akcja: (t: string) => void; odsw: () => void; styl?: object }) {
   const x = w[d]; const u = x.udzial;
   const oferty = w.oferty.filter((o) => o.dysc === d);
   return (
@@ -97,6 +98,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
         </Sekcja>
       ) : null}
+      {u ? <TaktykaHaliPlazy s={s} d={d} druzyna={u.druzyna} odswiez={odsw} styl={styl} /> : null}
       {x.budzet ? (
         <Sekcja tytul={`Budżet drużyny · sezon ${x.budzet.sezon}`} ikona="💰" styl={styl}>
           {x.budzet.przychody.map((p, i) => <WierszDanych key={`p${i}`} pierwszy={i === 0} etyk={`+ ${p.tytul}`} wart={zl(p.kwota)} kolor="#3fd47f" />)}
@@ -262,7 +264,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           {w.tydzien.najwazniejsze.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {t}</Text>)}
         </Sekcja>
       ) : null}
-      {zak === "futsal" || zak === "plaza" ? <Dysc s={s} zid={zid} d={zak} w={w} gracz={gracz} akcja={akcja} styl={styl} /> : null}
+      {zak === "futsal" || zak === "plaza" ? <Dysc s={s} zid={zid} d={zak} w={w} gracz={gracz} akcja={akcja} odsw={() => odswiez?.()} styl={styl} /> : null}
       {zak === "kadry" ? (
         <>
           <Sekcja tytul="Powołania" ikona="🇵🇱" styl={styl}>

@@ -36,6 +36,7 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 18 | Futsal i plaża: lotny bramkarz (gra 5 na 4) przy porażce, rzut za 6. faul bez muru, przewrotki i podania górą na piasku. | `parytet-trybow (199)` [łańcuch] |
 | 19 | Mecz 3D: zmęczenie — pod koniec meczu zawodnicy zwalniają (bieg > 14,4 km/h −22% jak w lidze), zmęczony w silniku biega wolniej; bramkarz gracza z piłką ma krótką opcję od stoperów. | `parytet-trybow (192)` [łańcuch] |
 | 20 | Futsal i plaża: bramkarz wprowadza piłkę ręką, na plaży nie wykopuje z rąk; bramkarz gracza w futsalu gra jako lotny dopiero po wyjściu z bramki. | `parytet-trybow (199)` [łańcuch] |
+| 21 | 2.1.20: kariera zawodnika i menedżera 1:1 (sędziowie, pogoda, plan zmian), charakter każdej osoby z DNA (prezes, agent, dziennikarz), systemy 5×5 wg FIFA, rezerwy bez dominacji. | `parytet-trybow (188, 199)`, `rezerwy` [łańcuch] |
 
 ## 2.1.21 (22.12.2026)
 

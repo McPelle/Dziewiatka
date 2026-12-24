@@ -78,7 +78,7 @@ export function planszaSkladuTV(s: StanGry, m: MeczSkladu, strona: "dom" | "gosc
   const rezerwowi = z.lawka.filter((id) => !!s.zawodnicy[id]).map((id) => osoba(id, false)).sort((a, b) => (a.br === b.br ? a.nr - b.nr : a.br ? -1 : 1));
   // kadry (świat reprezentacji: kluby podmienione na kadry) — selekcjoner z danych kadry, nie trener z kariery gracza
   const trenerKlubu = [k?.trenerImie, k?.trenerNazwisko].filter(Boolean).join(" ");
-  const trener = o.rodzaj === "reprezentacja" && trenerKlubu ? trenerKlubu : z.klubId === s.mojKlub ? (s.trener ?? trenerKlubu) : trenerKlubu;
+  const trener = o.rodzaj === "reprezentacja" && trenerKlubu ? trenerKlubu : z.klubId === s.mojKlub && s.trener && s.trener !== "Trener" ? s.trener : trenerKlubu; // „Trener” = imię zastępcze szybkiego meczu (SzybkiMecz: nowaGra("Trener")) — wtedy prawdziwy trener klubu
   const [b1, b2] = barwyKlubu(k?.nazwa ?? "");
   const koszulka: KoszulkaTV = { baza: b1, dodatek: b2, wzor: "jednolity" };
   const koszulkaBr: KoszulkaTV = { baza: "#2b2b2b", dodatek: "#9be15d", wzor: "jednolity" };

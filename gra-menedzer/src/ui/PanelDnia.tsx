@@ -11,7 +11,7 @@ import { PanelOkresu } from "./PanelOkresu";
 import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { KalendarzMiesiac } from "./KalendarzMiesiac";
 import { KartaDnia } from "./KartaDnia";
-import { paraMojegoMeczu } from "../engine/meczNaZywo";
+import { paraMojegoMeczu, zasadySparingu } from "../engine/meczNaZywo";
 import { meczPucharuGracza } from "../engine/puchar";
 import { TreningNaZywo } from "./TreningNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
@@ -145,7 +145,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
         onClose={() => setKarta(null)} />}
       {!zawodnik && treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
       {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { setPucharLive(null); s.meczLivePuchar = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
-      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} opcje={{ zasady: zasadySparingu(s) }} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
       {naZywo && <MeczNaZywo s={s} para={naZywo} onAnuluj={() => setNaZywo(null)} onKoniec={(m) => { setNaZywo(null); s.meczLive = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
     </View>
   );

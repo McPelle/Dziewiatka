@@ -266,11 +266,16 @@ export function ksztalt(formacja: string): Ksztalt {
 }
 /** Starcie rozstawień: przewaga w środku (posiadanie, kreowanie), trójka stoperów (obrona), szerokość (dośrodkowania).
  *  Zwraca mnożniki ataku A i „przecieku” (ataku rywala B) dla drużyny A. Małe (±5%) — kształt to niuans, nie loteria. */
+/** Sesja 6 (2.1.20): waga starcia kształtów (MODEL) — ×2 względem 2.1.19, żeby dobre dopasowanie do rywala przy tym samym
+ *  składzie dawało ok. +0,1 bramki na mecz (pomiar: scripts/ekonomia-rownowaga/dopasowanieTaktyki.ts). Jedna funkcja dla
+ *  symulacji, meczu na żywo, asystenta i trenerów AI. */
+export const WAGA_KSZTALTU = 2;
 export function starcieKsztaltow(a: string, b: string): { atak: number; przeciek: number; posiadanie: number; glowki: number } {
   const A = ksztalt(a), B = ksztalt(b);
   const dc = Math.max(-2, Math.min(2, A.srodek - B.srodek));
-  const atak = 1 + dc * 0.012 + (A.nap - B.stoperzy >= 1 ? 0.01 : 0) - (B.stoperzy >= 3 ? 0.012 : 0);
-  const przeciek = 1 - (A.stoperzy >= 3 ? 0.015 : 0) + (A.stoperzy <= 1 ? 0.03 : 0) - (A.dp >= 2 ? 0.01 : 0) + (A.szer <= 2 ? 0.015 : 0);
+  const atak0 = dc * 0.012 + (A.nap - B.stoperzy >= 1 ? 0.01 : 0) - (B.stoperzy >= 3 ? 0.012 : 0);
+  const przeciek0 = -(A.stoperzy >= 3 ? 0.015 : 0) + (A.stoperzy <= 1 ? 0.03 : 0) - (A.dp >= 2 ? 0.01 : 0) + (A.szer <= 2 ? 0.015 : 0);
+  const atak = 1 + atak0 * WAGA_KSZTALTU, przeciek = 1 + przeciek0 * WAGA_KSZTALTU;
   return { atak, przeciek, posiadanie: dc * 3, glowki: 1 + (A.szer - B.szer) * 0.05 };
 }
 /** Klucz znajomości ustawienia (zgranie taktyczne): standardowa — nazwa; własna — rozstawienie („~4-2-3-1”). */

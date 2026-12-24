@@ -11,7 +11,7 @@
 //  4. Koszty: pensje (realne poziomy; niżej ryczałty i zwroty kosztów), sztab, obiekt, sędziowie i delegaci, wyjazdy,
 //     licencja i opłaty związkowe, młodzież, administracja.
 import type { Klub, StanGry, WlasnoscKlubu } from "../types";
-import { BILET, WIDZOWIE, tabelaLigi } from "../swiat";
+import { BILET, tabelaLigi, widzowiePoziomu } from "../swiat";
 import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
@@ -184,7 +184,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
   // — wpływy meczowe i TV (plan) —
   // frekwencja planu ≈ derby.ts: frekwencja (niżej plan ostrożniejszy — deszcz, mecze w tygodniu, rywale bez kibiców)
-  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, zPoziomu(WIDZOWIE, p) * (0.6 + 0.8 * k.renoma) * (p <= 3 ? 1 : 0.88));
+  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, widzowiePoziomu(s, p) * (0.6 + 0.8 * k.renoma) * (p <= 3 ? 1 : 0.88));
   const bilety = widz * zPoziomu(BILET, p) * dom;
   const catering = widz * zPoziomu(CATERING_WIDZ, p) * dom;
   const sklepik = widz * zPoziomu(SKLEPIK_WIDZ, p) * dom;
@@ -237,7 +237,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   KOD_KOSZTU.forEach((kod, i) => {
     let x = kTyp[i] * skalaNizej * fK * (0.9 + 0.2 * new Los("koszt", k.id, kod, s.sezon).f());
     if (kod === "obiekt" && wl === "samorzad") x *= 0.65;                          // obiekt gminny/MOSiR — symboliczna dzierżawa
-    if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, zPoziomu(WIDZOWIE, p) * 3), 0.2), 0.8, 1.3);
+    if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, widzowiePoziomu(s, p) * 3), 0.2), 0.8, 1.3);
     // 2.1.24 (jeden mechanizm): plan obiektu nie schodzi poniżej budżetu murawy szczebla (murawa/dane.budzetMurawyPlanu —
     // ta sama kwota, którą klub gracza wydaje w module murawy: etatowy greenkeeper, pomocnicy, nawozy, woda). Murawa nie
     // tanieje ani na obiekcie gminnym, ani przy małych trybunach: wcześniej Siarka (gminny ×0,65) i Moravia (800 miejsc ×0,8)
