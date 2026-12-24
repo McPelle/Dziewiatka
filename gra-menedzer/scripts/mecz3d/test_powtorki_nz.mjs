@@ -71,6 +71,9 @@ if (jestPowt) {
   ok(await p.locator('[data-testid="powtorka-akcji-3d"]').count() > 0, "„🔁 Powtórka gola” otwiera powtórkę akcji w nowej scenie");
   ok(await p.waitForFunction(() => !!document.querySelector('[data-testid="powtorka-akcji-3d"] canvas') && !document.querySelector('[data-testid="powtorka-akcji-3d"] [data-testid="kurtyna-meczu"]'), null, { timeout: 300000 }).then(() => true, () => false), "scena powtórki rysuje obraz (kurtyna zdjęta)");
   await p.waitForTimeout(4000); await zrzut("02_powtorka_akcji");
+  { const d = await p.evaluate(() => window.__powtorkaAkcji3d?.() ?? null); console.log("  postacie w powtórce akcji:", JSON.stringify(d));
+    ok(!!d && d.ciala[0] >= 10 && d.ciala[1] >= 10 && d.widoczne[0] >= 10 && d.widoczne[1] >= 10, `w powtórce akcji obie drużyny (ciała ${d?.ciala.join("/")}, widoczne ${d?.widoczne.join("/")})`);
+    ok(!!d && d.bramkarze[0] === 1 && d.bramkarze[1] === 1, `w powtórce akcji obaj bramkarze (${d?.bramkarze.join("/")})`); }
   // gol w powtórce akcji → powtórka gola z planszą; dotknięcie ją pomija
   const pl = await p.waitForFunction(() => [...document.querySelectorAll("div")].some((d) => d.textContent === "DOTKNIJ, ABY POMINĄĆ" && getComputedStyle(d).opacity === "1"), null, { timeout: +(process.env.GOL_MS || 900000), polling: 500 }).then(() => true, () => false);
   ok(pl, "po golu w akcji: powtórka gola (napis „DOTKNIJ, ABY POMINĄĆ”)");
@@ -97,6 +100,7 @@ const kon = await stan(); console.log("  stan po końcu:", JSON.stringify(kon));
 let skrot = null; { const l = p.getByText(/^(⚽|🔥) \d+/); for (let i = 0; i < (await l.count()); i++) { const e = l.nth(i); if (await e.isVisible().catch(() => false)) { skrot = await e.textContent(); await e.scrollIntoViewIfNeeded().catch(() => {}); await e.click({ force: true }).catch(() => e.evaluate((x) => x.click())); break; } } }
 ok(!!skrot, `po końcu „📽 Skróty meczu” — klik skrótu (${skrot ?? "brak"})`); await p.waitForTimeout(2000);
 if (skrot) { ok(await p.locator('[data-testid="powtorka-akcji-3d"]').count() > 0, "skrót otwiera powtórkę akcji w nowej scenie"); await p.waitForTimeout(6000); await zrzut("05_skrot");
+  { const d = await p.evaluate(() => window.__powtorkaAkcji3d?.() ?? null); ok(!!d && d.widoczne[0] >= 10 && d.widoczne[1] >= 10 && d.bramkarze[0] === 1 && d.bramkarze[1] === 1, `skrót: obie drużyny i obaj bramkarze (ciała ${d?.ciala.join("/")}, widoczne ${d?.widoczne.join("/")}, bramkarze ${d?.bramkarze.join("/")})`); }
   ok(await klik('[data-testid="zamknij-powtorke-3d"]'), "„✕ Zamknij powtórkę” — klik"); await p.waitForTimeout(2000);
   const kon2 = await stan(); ok(!(await p.locator('[data-testid="powtorka-akcji-3d"]').count()) && kon2.wynik === kon.wynik, `po zamknięciu ten sam wynik końcowy (${kon.wynik} → ${kon2.wynik})`); }
 const bledy = [...new Set(bl)].filter((x) => !/favicon|404/.test(x)); ok(!bledy.length, `bez błędów strony${bledy.length ? ": " + bledy.slice(0, 3).join(" ; ") : ""}`);
