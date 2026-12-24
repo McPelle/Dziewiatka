@@ -459,3 +459,41 @@ II liga:
    wiek z generatora (`osobaZKlucza` → `Math.max(wiek, 42)`), z oznaczeniem „wiek szacunkowy”, bez udawania faktu. DNA/twarz: z klucza jak dziś.
 6. Stare zapisy: prezes widziany w rozmowach zmieniłby imię — decyzja właściciela: albo tylko nowe gry, albo migracja z wiadomością
    „zmiana na stanowisku prezesa” (wtedy przez paczkę). Parytet: tester 17 i 86 po podpięciu, oba tryby kariery.
+## 19. Braki danych klubów — partia B (mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie; 24.12.2026)
+
+Licznik: `npx tsx scripts/dane-klubow/luki.ts --wszystkie --woj <klucz>` (kluby poziomów 4–9 wszystkich ścieżek województwa).
+Nowe wpisy w osobnych blokach „sesja 7, partia B (24.12)” na końcu `ZALOZENIE_KLUBOW` i `POJEMNOSC_KLUBOW`, każdy z URL-em
+oficjalnego źródła (strona klubu). `REGIONALNE_DANE` bez zmian — nie znalazłem żadnego adresu boiska w oficjalnym źródle.
+
+| województwo | klubów | bez roku przed → po | bez pojemności przed → po | bez adresu przed → po |
+|---|---|---|---|---|
+| mazowieckie | 468 | 259 → 255 | 24 → 24 | 1 → 1 |
+| łódzkie | 333 | 205 → 198 | 84 → 84 | 2 → 2 |
+| wielkopolskie | 481 | 219 → 217 | 8 → 7 | 0 → 0 |
+| kujawsko-pomorskie | 216 | 31 → 31 | 43 → 42* | 17 → 17 |
+| pomorskie | 290 | 55 → 55 | 66 → 65* | 30 → 30 |
+| opolskie | 283 | 79 → 79 | 104 → 104 | 7 → 7 |
+
+\* Kotwica Kórnik (wielkopolskie, 500 miejsc) gra w III lidze wspólnej ze ścieżkami kuj.-pom. i pomorską.
+Spadki „bez roku” są większe niż liczba wpisów, bo rezerwy (II/III) dziedziczą rok pierwszej drużyny.
+
+Wpisane (10: 9 lat założenia + 1 pojemność): Ożarowianka 1924, Escola Varsovia 2012, Zryw Sobolew 1946; KKS Koluszki 1925, KAS Konstantynów Łódzki 2014,
+PSV Łódź 2018, UMKS Korab Łask 2017, Jutrzenka Bychlew 1946; Stal Pleszew 1927, Kotwica Kórnik 500 miejsc.
+
+**Typowe powody luk:**
+* kluby amatorskie (poziomy 6–9) zwykle mają tylko Facebooka (nie wolno go używać jako źródła) albo stronę bez historii;
+  domeny w rodzaju „nazwaklubu.pl” często nie istnieją, są zaparkowane, mają strony w budowie albo należą do kogoś innego
+  (np. juvenia.pl to klub pływacki z Wrocławia, lzszywocice.pl to tenis stołowy, wlynkowko.pl to deweloper);
+* strony ZPN (lzpn.org, wielkopolskizpn.pl) nie mają publicznego katalogu klubów z rokiem założenia ani stadionem
+  (WZPN ma tylko bazę herbów); pzpn.pl i laczynaspilka.pl są pominięte (403);
+* strony OSiR/MOSiR opisują obiekt, ale nie wymieniają klubu (np. KCSiR Kwidzyn, ul. Sportowa 6, bez wzmianki o Suprze),
+  więc nie da się przypisać adresu ani pojemności bez zgadywania; boiska wiejskie nie mają podanej pojemności;
+* niejednoznaczna data na stronie klubu, czyli dwie daty bez wskazania jednej (lista do decyzji niżej);
+* kilka luk to kluby z innych województw w tej samej lidze (Kluczevia Stargard, Ślęza Wrocław, Warta Gorzów) —
+  zostawione partii, która ma te województwa, żeby nie zdublować kluczy.
+
+**Do decyzji (źródło oficjalne podaje dwie daty, nic nie wpisano):**
+* LZS Justynów (lzsjustynow.pl/historia): Koło LZS i sekcja piłki 1953, formalny klub LZS Justynów od 1998.
+* Stoczniowiec Płock (stoczniowiecplock.pl/historia-klubu/): koło „Stal” faktycznie powołane w 1950, ale tradycyjnie podaje się 1949.
+* Mszczonowianka (mszczonowianka.pl/historia.html): „dzieje sięgają czasów przedwojennych”, 1957 to zmiana nazwy — bez roku założenia.
+* Kluczevia Stargard (kluczevia.pl/i/historia-klubu/6): „oficjalna data powstania 10 maja 1948” — w grze już jest rok (inne województwo, nie zmieniałem).
