@@ -125,7 +125,7 @@ import { poZmianieKlubuGracza } from "./karuzelaTrenerska/zmianaKlubu"; // punkt
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
 import { sztabWCzasieNowySezon } from "./generatorSztabu/rozwojSztabu"; // P5 (punkt 25): sztab w czasie
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
-import { ludzieNowySezon, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
+import { ludzieNowySezon, zamrozStalych, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
 import { jestKlubemCzekajacegoCzlowieka, taktykaCzlowieka } from "./hotseat/stan"; // gra wieloosobowa: taktyka czekających menedżerów
 import { meczGraczaModelemNaZywo, meczTlaModelemNaZywo } from "./silnikSymulacja/hakTla"; // hak bez zależności (implementację rejestruje silnikSymulacja/index)
 import { przerwanieMeczu } from "./modelWyniku"; // mecz przerwany z winy drużyny → weryfikacja PZPN (walkower / wynik z boiska)
@@ -2528,6 +2528,7 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 }
 
 export function nowySezon(s: StanGry) {
+  try { zamrozStalych(s); } catch { /* sesja 7: imiona osób stałych do narodzin ludzi świata w tym przełomie — zanim gałęzie trybu rozejdą losowania */ }
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami

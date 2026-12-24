@@ -28,7 +28,7 @@ export interface WejscieStadionu {
   plaza?: { morze?: boolean };
 }
 /** Hala sportowa: wymiary [m] i wykończenie sufitu. Domyślnie hala z boiskiem do futsalu 40 × 20 m z wybiegami (44 × 24 × 10 m). */
-export interface WymiaryHali { dl?: number; sz?: number; wys?: number; /** sufit akustyczny (nowe hale) — inaczej blacha / żelbet */ sufitAkustyczny?: boolean }
+export interface WymiaryHali { dl?: number; sz?: number; wys?: number; /** true — sufit akustyczny (płyty z wełny), false — goła blacha / żelbet, brak danych — typowy sufit hali sportowej (MODEL) */ sufitAkustyczny?: boolean }
 /** Pochłanianie [m² Sabine] i pogłos hali wzorem Sabine'a T60 = 0,161·V/A (pasmo 500 Hz). Współczynniki pochłaniania — typowe
  *  wartości tabelaryczne (np. F. A. Everest, „Master Handbook of Acoustics”): parkiet sportowy na legarach ~0,10, ściany z bloczków
  *  malowanych ~0,06, stropodach z blachy / żelbet ~0,10, sufit akustyczny (płyty z wełny) ~0,60, widz na trybunie ~0,45 m² Sabine
@@ -36,7 +36,10 @@ export interface WymiaryHali { dl?: number; sz?: number; wys?: number; /** sufit
 export function akustykaHali(h: WymiaryHali = {}, widzow = 0, miejsc = 0): { V: number; A: number; t60: number; flutter: number } {
   const dl = h.dl ?? 44, sz = h.sz ?? 24, wys = h.wys ?? 10, V = dl * sz * wys;
   // puste krzesełko plastikowe ~0,15 m² Sabine, zajęte ~0,45 (różnica 0,30 na widza); drzwi, okna, kosze, wentylacja ~0,04 ścian
-  const A = dl * sz * 0.1 + dl * sz * (h.sufitAkustyczny ? 0.6 : 0.1) + 2 * (dl + sz) * wys * 0.1 + Math.max(0, miejsc) * 0.15 + Math.max(0, widzow) * 0.3;
+  // sufit: akustyczny ~0,70, typowy hali sportowej (blacha trapezowa perforowana z wełną — MODEL przy braku danych) ~0,55, goły ~0,10;
+  // powietrze 4mV (m ≈ 0,0006 1/m przy 500 Hz) — w dużych halach już widoczne
+  const sufit = h.sufitAkustyczny === true ? 0.7 : h.sufitAkustyczny === false ? 0.1 : 0.55;
+  const A = dl * sz * 0.1 + dl * sz * sufit + 2 * (dl + sz) * wys * 0.1 + Math.max(0, miejsc) * 0.15 + Math.max(0, widzow) * 0.3 + 4 * 0.0006 * V;
   return { V, A, t60: (0.161 * V) / A, flutter: (2 * sz) / 343 };
 }
 export interface Odbicie { t: number; g: number; pan: number }
@@ -96,14 +99,16 @@ export function profilStadionu(w: WejscieStadionu): ProfilStadionu {
   // pkt 42: hala — pogłos z fizyki (Sabine, pusta hala), echo trzepoczące między równoległymi ścianami bocznymi (szerokość hali),
   // gęste wczesne odbicia od podłogi, sufitu i ścian, jaśniejsza barwa (twarde powierzchnie), bez odgłosów okolicy (wnętrze)
   if (w.hala) {
+    // miękkość wnętrza: sufit akustyczny 1, typowy hali sportowej (brak danych) 0,5, goły 0
+    const mieKk = w.hala.sufitAkustyczny === true ? 1 : w.hala.sufitAkustyczny === false ? 0 : 0.5;
     const ak = akustykaHali(w.hala, 0, poj), dl = w.hala.dl ?? 44, sz = w.hala.sz ?? 24, wys = w.hala.wys ?? 10;
     const odb: Odbicie[] = [];
     for (const [droga, g] of [[2 * 1.7, 0.5], [2 * (wys - 1.7), 0.42], [sz, 0.36], [dl * 0.6, 0.3], [Math.hypot(sz, wys), 0.28], [Math.hypot(dl * 0.5, sz), 0.24]] as const)
-      odb.push({ t: droga / 343, g: g * (w.hala.sufitAkustyczny ? 0.85 : 1), pan: r.z() });
+      odb.push({ t: droga / 343, g: g * (1 - 0.15 * mieKk), pan: r.z() });
     odb.sort((a, b) => a.t - b.t);
     return {
       klucz: w.klucz, ziarno, pojemnosc: poj, poziom: poz, dach: 1, skala: zakres(skala * 0.6, 0, 0.5), odleglosc: Math.max(8, sz * 0.55), rt60Pusty: ak.t60,
-      echo: { t: ak.flutter, g: w.hala.sufitAkustyczny ? 0.14 : 0.26, powt: w.hala.sufitAkustyczny ? 3 : 5 }, wczesne: odb, ciemnosc: w.hala.sufitAkustyczny ? 0.35 : 0.18,
+      echo: { t: ak.flutter, g: 0.26 - 0.12 * mieKk, powt: Math.round(5 - 2 * mieKk) }, wczesne: odb, ciemnosc: 0.18 + 0.17 * mieKk,
       meskie, f0: r.od(112, 132), mlyn: mlynSila * 0.8, tempo, beben, bebenF: r.od(52, 78), bebny: beben ? 1 : 0, gwizdacze: r.od(0.03, 0.08),
       okolica: { ptaki: 0, ruch: 0, pies: 0 }, slupekStal: true, slupekF: 0, murawa: "sztuczna", nazwaKlubu: w.nazwaKlubu ?? "",
       hala: { V: ak.V, A: ak.A }, stanowiskoOtwarte: true,

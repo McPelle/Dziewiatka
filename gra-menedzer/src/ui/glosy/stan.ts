@@ -65,7 +65,8 @@ export function silnikGlosow() { silnik ??= import("./silnik"); return silnik; }
 
 // pkt 42 (sesja 7): odpowiedź impulsowa obiektu meczu (stadion / hala) dla spikera — dźwięk meczu ma własny AudioContext,
 // więc oddaje surowe próbki IR, a silnik głosów składa z nich własny ConvolverNode. null = brak meczu (spiker na sucho).
-export interface PoglosObiektu { l: Float32Array; r: Float32Array; sr: number; rt60: number; /** komentator przy boisku (hala, plaża), nie w kabinie */ otwarte?: boolean }
+export interface PoglosObiektu { l: Float32Array; r: Float32Array; sr: number; rt60: number; /** komentator przy boisku (hala, plaża), nie w kabinie */ otwarte?: boolean;
+  /** sesja 7: geometria dla nagłośnienia spikera — średnia odległość widza od środka [m], pojemność, hala */ odleglosc?: number; pojemnosc?: number; hala?: boolean }
 let poglosObiektu: PoglosObiektu | null = null; const sluchaczePoglosu = new Set<(p: PoglosObiektu | null) => void>();
 export function ustawPoglosObiektu(p: PoglosObiektu | null) { poglosObiektu = p; for (const f of sluchaczePoglosu) f(p); }
 export function sluchajPoglosuObiektu(f: (p: PoglosObiektu | null) => void) { sluchaczePoglosu.add(f); f(poglosObiektu); return () => sluchaczePoglosu.delete(f); }

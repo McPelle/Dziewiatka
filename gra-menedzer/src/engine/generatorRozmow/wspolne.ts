@@ -96,11 +96,11 @@ export const MIEJSCA: Miejsce[] = [
     "Wąski korytarz pod trybuną. [Na ścianie wisi stara fotografia drużyny z awansu|Słychać kroki na schodach|Obok stoi kosz z brudnymi znacznikami].",
   ], waga: 2 },
   { id: "boisko", opis: [
-    "Boisko treningowe po zajęciach. [Pachołki jeszcze stoją w rzędzie|Siatka z piłkami leży przy linii|Z murawy unosi się para], reszta zeszła już do szatni.",
-    "Przy linii bocznej, po treningu. [Zraszacze właśnie ruszyły|Wiatr szarpie siatką bramki|Kierownik zbiera znaczniki] — tylko wy dwaj.",
+    "[Boisko treningowe po zajęciach.|Pusta płyta treningowa.|Boczne boisko, kwadrans po treningu.] [Pachołki jeszcze stoją w rzędzie|Siatka z piłkami leży przy linii|Z murawy unosi się para|Na bramce wisi czyjaś bluza|Wiatr przewraca znaczniki], reszta zeszła już do szatni.",
+    "[Przy linii bocznej, po treningu.|Przy ławce rezerwowych, po zajęciach.|Przy bramce, gdy reszta schodzi.] [Zraszacze właśnie ruszyły|Wiatr szarpie siatką bramki|Kierownik zbiera znaczniki|Gospodarz obiektu gasi część świateł|W oddali szczeka pies z działek] — tylko wy dwaj.",
   ], waga: 3 },
-  { id: "silownia", role: ["zawodnik", "kondycja", "fizjo"], opis: ["Siłownia klubowa. Brzęk talerzy, z głośnika leci radio. [Ktoś odkłada sztangę z hukiem|Na bieżni ktoś kończy interwały]."] },
-  { id: "gabinetFizjo", role: ["fizjo", "lekarz", "zawodnik"], opis: ["Gabinet fizjoterapii. [Kozetka, taśmy, zapach olejku arnikowego|Lód w misce, rolki, na ścianie plansza z mięśniami]. Cicho, tylko szum chłodziarki."] },
+  { id: "silownia", role: ["zawodnik", "kondycja", "fizjo"], opis: ["Siłownia klubowa. [Brzęk talerzy, z głośnika leci radio|Pachnie gumą mat i potem|Lustro zaparowane, na podłodze hantle|Z głośnika sączy się stary przebój, ktoś liczy powtórzenia na głos]. [Ktoś odkłada sztangę z hukiem|Na bieżni ktoś kończy interwały|Dwóch chłopaków rozciąga się na matach|Ktoś przewija playlistę na telefonie|Kondycyjny zapisuje coś w zeszycie]."] },
+  { id: "gabinetFizjo", role: ["fizjo", "lekarz", "zawodnik"], opis: ["Gabinet fizjoterapii. [Kozetka, taśmy, zapach olejku arnikowego|Lód w misce, rolki, na ścianie plansza z mięśniami|Na półce rzędem stoją maści i bandaże|Elektrostymulator mruga zieloną diodą|Ręczniki złożone w kostkę, na blacie kinesiotaping]. [Cicho, tylko szum chłodziarki.|Za ścianą słychać prysznice.|Zegar nad drzwiami tyka głośniej niż zwykle.|Przez uchylone okno wpada gwar z boiska.|Fizjo wyciera ręce i wychodzi na chwilę.]"] },
   { id: "autokar", szczeble: "zp", publicznie: true, opis: [
     "Autokar w drodze na mecz. [Za szybą przesuwają się pola|Ktoś z tyłu gra w karty|Ze słuchawek sąsiada sączy się rap]. Siedzicie z przodu.",
     "Autokar, postój na stacji benzynowej. Połowa drużyny poszła po kawę i drożdżówki.",
@@ -113,7 +113,7 @@ export const MIEJSCA: Miejsce[] = [
     "Parking pod stadionem po treningu. [Silnik jeszcze pracuje|Bagażnik otwarty, w środku torba z ciuchami|Latarnia mruga nad wjazdem].",
     "Przy samochodzie, po zajęciach. [Zaczyna kropić|Robi się ciemno|Z boiska obok słychać trening juniorów].",
   ] },
-  { id: "szatniaPusta", publicznie: true, opis: ["Pusta szatnia przed treningiem. [Koszulki wiszą na wieszakach z numerami|Na tablicy jeszcze kredą wypisane stałe fragmenty|Ktoś zostawił otwartą torbę na ławce]."] },
+  { id: "szatniaPusta", publicznie: true, opis: ["[Pusta szatnia przed treningiem.|Szatnia, pół godziny przed zajęciami.|Szatnia, jeszcze nikogo nie ma.] [Koszulki wiszą na wieszakach z numerami|Na tablicy jeszcze kredą wypisane stałe fragmenty|Ktoś zostawił otwartą torbę na ławce|Pachnie świeżo wypranymi strojami|Na podłodze leży rolka taśmy]."] },
   { id: "trybuna", opis: ["Pusta trybuna po treningu. Siedzicie w trzecim rzędzie, [na dole kosiarka robi kółka|wiatr przewraca reklamówkę po schodach|słońce świeci prosto w oczy]."] },
   { id: "klubowka", szczeble: "a", publicznie: true, opis: [
     "Klubowy barek pod trybuną, po meczu. [Na ladzie stoją kufle i talerz z kiełbasą z grilla|W telewizorze lecą skróty Ekstraklasy|Pani Ela liczy utarg z bufetu].",
@@ -186,8 +186,8 @@ export const SMALLTALK: Gramatyka = {
 export type TypZamkniecia = "uscisk" | "logistyka" | "zart" | "cisza" | "trzask" | "przerwanie" | "podziekowanie" | "przypomnienie" | "telefon";
 export const ZAMKNIECIA: Record<TypZamkniecia, { npc?: string[]; trener?: string[]; narracja?: string[]; nastroj: "plus" | "minus" | "oba" }> = {
   uscisk: { nastroj: "plus", npc: ["[Dobra, {zwrot}.|Dzięki, {zwrot}.|To lecę.|No to tyle.|To ja nie przeszkadzam.|Dobra, uciekam.] {doZobaczenia}"], narracja: ["(podaje rękę [mocno|krótko, po męsku|i przytrzymuje chwilę dłużej])", "(wstaje, [przybija piątkę|ściska dłoń|kiwa głową])"] },
-  logistyka: { nastroj: "oba", trener: ["[Dobra.|Okej.] [Jutro trening o {godzina}, nie spóźnij się.|Widzimy się jutro o {godzina}.|Odprawa w czwartek o {godzina}.]"], npc: ["[Będę.|Jasne.|Będę wcześniej.]"] },
-  zart: { nastroj: "plus", npc: ["[I niech pan nie mówi chłopakom, że byłem na dywaniku!|To ja lecę, zanim mnie pan zapisze na dodatkowe biegi.|Dobra, uciekam, zanim pan zmieni zdanie.|To ja spadam, bo jeszcze mnie pan wystawi na bramkę.]"], trener: ["[Spadaj już.|Zmykaj.|Leć, leć.] [Haha.|(śmiech)|]"] },
+  logistyka: { nastroj: "oba", trener: ["[Dobra.|Okej.|No to tyle.|Ustalone.] [Jutro trening o {godzina}, nie spóźnij się.|Widzimy się jutro o {godzina}.|Odprawa w czwartek o {godzina}.|Jutro o {godzina} na boisku, punktualnie.|Zbiórka jutro o {godzina}.|Do jutra, {godzina} w szatni.]"], npc: ["[Będę.|Jasne.|Będę wcześniej.|Będę na czas.|Jasne, trenerze.]"] },
+  zart: { nastroj: "plus", npc: ["[I niech pan nie mówi chłopakom, że byłem na dywaniku!|To ja lecę, zanim mnie pan zapisze na dodatkowe biegi.|Dobra, uciekam, zanim pan zmieni zdanie.|To ja spadam, bo jeszcze mnie pan wystawi na bramkę.|Lecę, zanim kierownik da mi do noszenia bramki.|To ja już pójdę, póki jest pan w dobrym humorze.|Dobra, znikam, bo zaraz będę zbierał pachołki.]"], trener: ["[Spadaj już.|Zmykaj.|Leć, leć.] [Haha.|(śmiech)|]"] },
   cisza: { nastroj: "minus", narracja: ["(wychodzi bez słowa)", "(długa cisza; kiwa głową i wychodzi)", "(wstaje powoli, nie patrzy w oczy)", "(zamyka za sobą drzwi — cicho, za cicho)"] },
   trzask: { nastroj: "minus", npc: ["[Dobra.|Jasne.|No to wszystko jasne.]"], narracja: ["(trzaska drzwiami)", "(wychodzi szybkim krokiem; drzwi odbijają się od framugi)", "(kopie w kosz na śmieci przy wyjściu)"] },
   przerwanie: { nastroj: "oba", narracja: ["#przerywacz#"] },

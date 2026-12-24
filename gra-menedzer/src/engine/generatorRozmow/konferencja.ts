@@ -78,11 +78,11 @@ const PYT: Gramatyka = {
     "[Dzień dobry.|Dobry wieczór.|Witam.] {redakcja}. ",
     "{redakcja}, krótko: ",
   ],
-  wstepStyl_dociekliwy: ["[Konkretnie:|Bez owijania w bawełnę:|Zapytam wprost:] ", ""],
-  wstepStyl_zyczliwy: ["[Gratuluję atmosfery wokół drużyny. |Kibice w regionie trzymają kciuki. |]", ""],
-  wstepStyl_prowokator: ["[Wiele osób pyta:|Nie będę <m:ukrywał|ukrywała>, że w mieście się mówi:|Kibice w internecie piszą wprost:] ", ""],
-  wstepStyl_analityk: ["[Patrząc na liczby —|Statystyki pokazują jedno:|Z danych wynika ciekawa rzecz:] ", ""],
-  wstepStyl_weteran: ["[Widział<m:em|am> w tej lidze niejedno, ale…|Pamiętam ten klub z lepszych czasów. |]", ""],
+  wstepStyl_dociekliwy: ["[Konkretnie:|Bez owijania w bawełnę:|Zapytam wprost:|Jedno konkretne pytanie:|Prosto z mostu:] ", ""],
+  wstepStyl_zyczliwy: ["[Gratuluję atmosfery wokół drużyny. |Kibice w regionie trzymają kciuki. |Miło znów pana widzieć. |Dziękuję za czas dla mediów. |]", ""],
+  wstepStyl_prowokator: ["[Wiele osób pyta:|Nie będę <m:ukrywał|ukrywała>, że w mieście się mówi:|Kibice w internecie piszą wprost:|Powiem, co słychać na trybunach:|Na forach kibiców wrze:] ", ""],
+  wstepStyl_analityk: ["[Patrząc na liczby —|Statystyki pokazują jedno:|Z danych wynika ciekawa rzecz:|Liczby nie kłamią:|Tabela mówi swoje:] ", ""],
+  wstepStyl_weteran: ["[Widział<m:em|am> w tej lidze niejedno, ale…|Pamiętam ten klub z lepszych czasów. |Piszę o tej lidze od lat, więc zapytam: |Za moich pierwszych lat w redakcji było inaczej. |Stara szkoła dziennikarstwa każe zapytać: |]", ""],
   // v2: sceny otwarcia i zamknięcia (szczebel × typ × wynik)
   scena_zawodowy: ["[Sala konferencyjna pod trybuną.|Ścianka sponsorów, mikrofony na stole, kilka kamer w ostatnim rzędzie.|Sala prasowa pełna — część dziennikarzy stoi pod ścianą.|Klimatyzacja szumi, flesze, butelki wody z logo klubu.] [Rzecznik klubu: „Trener ma dla państwa kwadrans, zaczynamy.”|Rzecznik prosi o krótkie pytania.|Rzecznik: „Pierwsze pytanie, proszę.”|Rzecznik stuka w mikrofon: „Zaczynamy.”]"],
   scena_polprof: ["[Mała salka w budynku klubowym.|Konferencja w klubowej świetlicy — na stole proporczyk i dzbanek kawy.|Pokój odpraw zamieniony na salę prasową; na tablicy jeszcze ślady po taktyce.] [Kierownik prosi o ciszę.|Dwie kamery, kilka dyktafonów na stole.|Ktoś z klubu rozkłada krzesła w ostatniej chwili.]"],
@@ -170,11 +170,14 @@ const DOPYTANIA: string[] = [
   "[Ale konkretnie?|To znaczy?|Rozumiem, ale…] [Czy pan nie odpowiada na pytanie?|Kibice chcieliby usłyszeć coś więcej.|Tak albo nie?]",
   "[Przepraszam, że drążę, ale|Jeszcze raz, bo nie usłyszałem odpowiedzi:|Wróćmy do pytania:] [jak to wygląda naprawdę?|co pan zrobi, jeśli to się powtórzy?|czy to oznacza zmianę?]",
   "[Unika pan odpowiedzi.|To dyplomatyczne, ale…] [Czytelnicy zapytają: co dalej?|Czy to nie jest ucieczka od tematu?]",
+  "[Ładnie powiedziane, ale|Dobrze, tylko że] [kibice chcą wiedzieć, co dalej.|nasi czytelnicy oczekują konkretów.|to nie jest odpowiedź na moje pytanie.]",
+  "[Spróbuję inaczej:|Zadam to pytanie jeszcze raz, prościej:|Ujmę to krócej:] [co się musi zmienić?|kto za to odpowiada?|jaki jest plan?]",
+  "[Trenerze,|Panie trenerze,] [to zbyt ogólne.|to brzmi jak formułka.|tego się <m:spodziewałem|spodziewałam>.] [Co konkretnie?|A szczegóły?|Proszę o konkret.]",
 ];
 const ODP_DOPYTANIE = {
-  konkret: ["[Dobrze, powiem wprost:|Skoro pan naciska:|Konkretnie:] [biorę za to odpowiedzialność.|w sobotę zobaczycie zmiany.|ten temat jest zamknięty, a decyzja podjęta.]"],
-  unik: ["[Powiedziałem, co miałem do powiedzenia.|Następne pytanie, proszę.|Nie będę tego rozwijał.]"],
-  zart: ["[Chce pan, żebym napisał panu ten artykuł? 😄|Jak pan przyjdzie na trening, to opowiem więcej 😄|Dobra próba, ale nie 😄]"],
+  konkret: ["[Dobrze, powiem wprost:|Skoro pan naciska:|Konkretnie:|Niech będzie:|Uczciwie:] [biorę za to odpowiedzialność.|w sobotę zobaczycie zmiany.|ten temat jest zamknięty, a decyzja podjęta.|zmienimy ustawienie i kilka nazwisk.|odpowiedzialność jest po mojej stronie, nie zawodników.]"],
+  unik: ["[Powiedziałem, co miałem do powiedzenia.|Następne pytanie, proszę.|Nie będę tego rozwijał.|Na ten temat to wszystko.|Zostawmy to, proszę o kolejne pytanie.|Więcej nie powiem — i to nie jest złośliwość.]"],
+  zart: ["[Chce pan, żebym napisał panu ten artykuł? 😄|Jak pan przyjdzie na trening, to opowiem więcej 😄|Dobra próba, ale nie 😄|Ładnie pan to podszedł, ale nie dam się złapać 😄|To pytanie za sto punktów — pas 😄]"],
 };
 const NAGLOWKI: Record<string, string[]> = {
   ogien: ["„{cytat}” — [trener {klubD} odpala bombę|ostre słowa trenera {klubD}|trener {klubD} nie przebiera w słowach]", "[Wojna na słowa przed meczem {zRywalN}|Gorąco przed meczem {zRywalN}]: „{cytat}”"],
@@ -395,7 +398,7 @@ function generatorKonf(s: StanGry, kx: Kontekst, dz: Dziennikarz, r: Los, d: Dan
     klubD: klub ? klubP(klub.nazwa, klub.miasto, "D") : null, klubMs: klub ? klubP(klub.nazwa, klub.miasto, "Ms") : null,
     derbyNazwa: (kx.nastepny?.derby ?? (p?.kontekst === "Przed derbami" ? "Derby" : null))?.replace(/\s*\(.*\)\s*$/, "") ?? null,
   };
-  return new Generator({ r, gram: PYT, sloty, plecMowiacego: dz.plec, plecAdresata: "M", pamiec: pamiecGlobalna });
+  return new Generator({ r, gram: PYT, sloty, plecMowiacego: dz.plec, plecAdresata: "M", pamiec: pamiecGlobalna, osoba: dz.dna ?? haszDna(`dziennikarz:${dz.imie} ${dz.nazwisko}`) }); // sesja 7: idiolekt dziennikarza z DNA
 }
 const PORZ = ["pierwsze", "drugie", "trzecie", "czwarte", "piąte", "szóste", "siódme", "ósme", "dziewiąte", "dziesiąte", "jedenaste", "dwunaste", "trzynaste", "czternaste", "piętnaste", "szesnaste", "siedemnaste", "osiemnaste"];
 

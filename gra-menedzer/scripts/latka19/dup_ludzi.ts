@@ -1,10 +1,11 @@
 // Sesja 7: unikalność ludzi świata — wszystkie kluby świata obsadzone (zapewnijLudziKlubu), 0 powtórzeń imion i DNA.
 import { swiat } from "./scenariusz";
 import { zapewnijLudziKlubu, stanLudziSwiata } from "../../src/engine/ludzieSwiata";
-import { zapewnijImiona } from "../../src/engine/strazImion";
+import { ujednolicOsoby, duplikatyOsob } from "../../src/engine/osobyGenerowane/unikalnosc";
 const s = swiat(1901);
 for (const id of Object.keys(s.kluby)) zapewnijLudziKlubu(s, id);
-const zmienionych = zapewnijImiona(s); // strażnik dnia (dzien.ts): imiennicy spoza rejestru ludzi świata dostają nowe imię
+const zmienionych = ujednolicOsoby(s).zmienionych; // przejście dnia (dzien.ts): nowe osoby z imiennikiem dostają nowe imię
+const glob = duplikatyOsob(s); console.log(`globalnie (wszystkie grupy): ${glob.osob} osób, imienników ${glob.duplikaty}${glob.przyklady.length ? " — " + glob.przyklady.join(", ") : ""}, DNA ${glob.dnaDuplikaty}`); if (glob.duplikaty || glob.dnaDuplikaty) process.exitCode = 1;
 const os = Object.values(stanLudziSwiata(s).osoby);
 const po = new Map<string, typeof os>(), pd = new Map<number, number>();
 for (const o of os) { const k = `${o.imie} ${o.nazwisko}`; po.set(k, [...(po.get(k) ?? []), o]); pd.set(o.dna, (pd.get(o.dna) ?? 0) + 1); }
