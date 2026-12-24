@@ -429,6 +429,8 @@ const wykonawca = (s: StanGry, z: ZespolLive, r: "karne" | "wolne" | "rozne") =>
 };
 
 /** Szansa gola z rzutu karnego w trakcie meczu (umiejętność, opanowanie, presja vs bramkarz) — wspólna dla decyzji zawodnika. */
+/** 2.1.21: współczynnik częstości rzutów karnych na żywo (było 0,09) — parytet z meczem symulowanym (karne z udziału goli + niewykorzystane). */
+const KARNE_NA_ZYWO = 0.099;
 function pGolKarnego(m: MeczLive, wyk: Zawodnik, gk: Zawodnik | undefined): number {
   const presjaMn = m.min >= 80 || m.puchar ? (u(wyk, "presja") - 50) / 300 : 0;
   return Math.max(0.55, Math.min(0.92, 0.76 + (uMix(wyk, [["karne", 0.6], ["opan", 0.25], ["presja", 0.15]]) - uMix(gk, [["ref", 0.5], ["jeden", 0.5]])) / 220 + presjaMn));
@@ -581,7 +583,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     if (rnd() < 0.6) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: `⚡ ${G.wez([`${s.kluby[atak.klubId].nazwa} wychodzi spod pressingu jednym podaniem — za plecami obrońców pełno miejsca!`, `Pressing ${dopKlubu(s.kluby[obr.klubId].nazwa)} przełamany — długie podanie za linię i jest przestrzeń!`, `${s.kluby[atak.klubId].nazwa} rozgrywa na jeden kontakt pod presją i ucieka z pułapki!`])}` });
   }
   // ——— rzut karny (faul w polu karnym) ———
-  if (!przerwana && rnd() < lamP * 0.09 / 0.78 * sedziaNaZywo(s, m).karne) { // karne: profil sędziego (średnio ×1)
+  if (!przerwana && rnd() < lamP * KARNE_NA_ZYWO / 0.78 * sedziaNaZywo(s, m).karne) { // 2.1.21: częstość = mecz symulowany (pomiar: przy 0,09 EK ok. 0,27 vs 0,29 sym, I liga 0,28 vs 0,33; przy 0,1125 EK 0,34 — za dużo) // karne: profil sędziego (średnio ×1)
     const faulujacy = wybierzZ(s, obr.naBoisku, (z) => (z.poz === "OBR" ? 3 : 1));
     const wyk = wykonawca(s, atak, "karne"), gk = bramkarz(s, obr);
     sek.push({ x: X(86), y: los(40, 60), nosnik: nosnik(["NAP"]), zdarzenie: "faul" });
