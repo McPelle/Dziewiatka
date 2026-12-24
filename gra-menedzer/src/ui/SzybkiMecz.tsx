@@ -8,7 +8,7 @@ import { rozpocznijKariere } from "../engine/sezon";
 import type { MeczLive } from "../engine/meczNaZywo";
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
-import { MeczNaZywo } from "./MeczNaZywo";
+import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec } from "./format";
@@ -58,6 +58,9 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
     w.okres = undefined;
     setGra(w); setWynik(null); setGram([dom, g]);
   };
+  // Po powrocie z meczu pojawia się wskazówka dla wybranej pary w tym samym regionie.
+  const doWznowienia = !gram && !wynik && dom && gosc && domR === goscR && gra && gra.mojKlub === dom
+    ? zapisanyMecz(gra, [dom, gosc])?.m : undefined;
   // strona zestawienia (ds/ekranyGry TablicaMeczu): herb albo pusta tarcza „wybierz”, nazwa, liga
   const strona = (id: string | null, r: number, rola: string) => { const k = id ? swiat(r).kluby[id] : null; return {
     znak: k ? <Herb klub={k} rozmiar={52} /> : <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: "dashed" as const, borderColor: akcentA(0.6), backgroundColor: akcentA(0.08) }}><Ikona nazwa={rola === "gospodarz" ? "dom" : "autobus"} rozmiar={24} kolor={M.akcent} /></View>,
@@ -80,7 +83,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
           <Text style={[st.tekst, { flex: 1, fontSize: 13.5 }]}>Mecz pucharowy — przy remisie dogrywka i rzuty karne</Text>
         </Pressable>
         <View style={{ opacity: dom && gosc ? 1 : 0.45 }} pointerEvents={dom && gosc ? "auto" : "none"}>
-          <PrzyciskMenu glowny ikona="pilka" tytul="Graj mecz" podpis="Na żywo w 3D: przedmecz, kibice, oprawa" prawy="▶" onPress={start} />
+          <PrzyciskMenu glowny ikona="pilka" tytul={doWznowienia ? "Wznów mecz" : "Graj mecz"} podpis={doWznowienia ? "Zapis z " + doWznowienia.min + ". minuty" : "Na żywo w 3D: przedmecz, kibice, oprawa"} prawy="▶" onPress={start} />
         </View>
         <TytulSekcji tytul="Region (województwo / podokręg)" styl={{ marginHorizontal: 0, marginBottom: ODST.s }} />
         <WyborRegionu region={region} onWybierz={(i) => { setRegion(i); setLiga(0); }} />

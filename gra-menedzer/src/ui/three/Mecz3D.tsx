@@ -52,6 +52,7 @@ import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbuduj
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczoweZycie, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
 import { NapisySpikera, powiedzSpiker } from "../spiker";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
 import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
@@ -827,7 +828,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       g.fillStyle = k1; g.fillRect(0, 0, 384, 96); g.fillStyle = k2; g.fillRect(0, 0, 384, 16); g.fillRect(0, 80, 384, 16);
       if (druga) { g.fillStyle = druga[0]; g.fillRect(192, 0, 192, 96); g.fillStyle = druga[1]; g.fillRect(192, 0, 192, 16); g.fillRect(192, 80, 192, 16); g.fillStyle = "#ffffff"; g.fillRect(189, 0, 6, 96); } // flaga zgody — pół na pół
       const jasny = new THREE.Color(k1); g.fillStyle = jasny.r * 0.3 + jasny.g * 0.59 + jasny.b * 0.11 > 0.55 ? "#111" : "#fff";
-      g.font = `bold ${tekst.length > 16 ? 28 : 38}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 24), 192, 50); }
+      g.font = `bold ${tekst.length > 16 ? 28 : 38}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekstZAliasami(tekst).slice(0, 24), 192, 50); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       let herbIm: HTMLImageElement | null = null;
       if (f) naFontyFlag(f, () => { rysujFlage(g, f, 384, c.height, herbIm); t.needsUpdate = true; });
@@ -933,7 +934,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (transparent) { scena.remove(transparent); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); }
       const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
       g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = sektor === "gosci" ? stroje.gosc.pole.baza : stroje.dom.pole.baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-      g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 32), 512, 66);
+      g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekstZAliasami(tekst).slice(0, 32), 512, 66); // aliasy nazw klubów: napis na płótnie, tekst w m.kultura bez zmian
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
       czytelnaZObuStron(transparent.material as THREE.Material);

@@ -73,6 +73,8 @@ export async function szybkiMecz(p, { dom = "Lech Poznań", gosc = "Legia Warsza
   // obciążona maszyna (kilka buildów i przeglądarek naraz): przycisk bywa gotowy dopiero po kilkudziesięciu sekundach
   await p.getByText("Zasymuluj przedmecz").first().waitFor({ timeout: 120000 }).catch(() => {});
   for (let i = 0; i < 10 && !(await klik("Zasymuluj przedmecz", 15000)); i++) await p.waitForTimeout(5000);
+  // 2.1.22: po przedmeczu plansze TV (składy, sędziowie…) z przyciskiem „Pomiń” — w zrzutach pomijamy
+  for (let i = 0; i < 3 && (await klik("Pomiń", 8000)); i++) await p.waitForTimeout(1500);
   await p.getByText("Rozpocznij mecz").first().waitFor({ timeout: 120000 }).catch(() => {});
   await klik("Rozpocznij mecz", 30000);
   await p.waitForTimeout(3000);

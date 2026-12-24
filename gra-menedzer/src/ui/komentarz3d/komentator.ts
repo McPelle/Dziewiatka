@@ -18,6 +18,7 @@ import { FRAZY_DUETU, type KategoriaDuetu } from "./frazyDuetu";
 import { duetMeczu, type DuetKomentatorow, type OsobaKomentatora, type RolaKomentatora } from "./duet";
 import type { FaktMeczu } from "./duet/kontekst";
 import { tekstDoWymowy } from "./wymowa";
+import { nazwaWyswietlana, tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { emocjaZTrybunami, reakcjaTrybun, type Trybuny } from "./trybuny";
 
 /** Kategoria zdania: zdania sprawozdawcy (frazy.ts), kwestie duetu (frazyDuetu.ts) i własne powiedzonka osoby. */
@@ -124,7 +125,9 @@ export class Komentator {
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
     this.los = new BezPowtorzen(k.ziarno);
     this.gd = k.gd ?? 0; this.gg = k.gg ?? 0; this.min = k.min ?? 0; this.polowa = k.polowa ?? 1; if (k.fauleAkum) this.fauleF = { ...k.fauleAkum };
-    this.krotkie = { dom: krotkaNazwa(k.druzyny.dom, k.druzyny.gosc), gosc: krotkaNazwa(k.druzyny.gosc, k.druzyny.dom) };
+    // aliasy nazw klubów: komentarz 3D powstaje na bieżąco (nie trafia do stanu ani zapisu) — zdania od razu z nazwą wyświetlaną
+    const nd = nazwaWyswietlana(k.druzyny.dom), ng = nazwaWyswietlana(k.druzyny.gosc);
+    this.krotkie = { dom: krotkaNazwa(nd, ng), gosc: krotkaNazwa(ng, nd) };
     this.duet = k.duet ?? duetMeczu({ dom: k.druzyny.dom, gosc: k.druzyny.gosc, poziom: k.poziom, rozgrywki: k.uefa ? "uefa" : "liga" });
   }
 
@@ -158,7 +161,7 @@ export class Komentator {
     const pula = kat === "powiedzonko" ? osoba.powiedzonka : kat === "porownanie" ? [osoba.porownanie] : pulaOsoby(kat, osoba.dna, PULE[kat]);
     const surowy = this.los.wybierz(`${kat}:${mowca}`, pula, { ...this.wspolne(), ...pola }, !o.scisle && (wymus || prio >= 7), MAKS_ZDANIA);
     if (!surowy) return false;
-    const tekst = wRodzaju(surowy, osoba.plec);
+    const tekst = tekstZAliasami(wRodzaju(surowy, osoba.plec)); // fakty/pamięć z kluczem nazwy → nazwa wyświetlana
     this.ostT = t; this.ostPrio = prio; if (prio >= 7) this.ostWazneT = t;
     this.statystyka[kat] = (this.statystyka[kat] ?? 0) + 1;
     // temperament: wybuchowy sprawozdawca mówi przy emocjach szybciej i wyżej, spokojny ekspert — łagodniej

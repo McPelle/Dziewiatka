@@ -173,7 +173,7 @@ export function dodatekRaportu(s: StanGry, z: Zawodnik, r: RaportSkauta, o: { lv
   }
   // koszty
   const kwota = z.klubId ? Math.round(wycenaTransferowa(s, z) / 1000) * 1000 : 0;
-  const pensja = pensjaDla(z.umiej, moj.poziom);
+  const pensja = pensjaDla(z.umiej, moj.poziom, s);
   const agent = z.agent ? Math.round(Math.max(pensja * 4, kwota * 0.08) / 100) * 100 : 0;
   const klauzula = z.klauzula;
   const ekw = z.wiek <= 23 && z.kariera?.length ? Math.round(Math.max(0, (23 - z.wiek) * (moj.poziom <= 3 ? 9000 : 2500) + 3000) / 500) * 500 : undefined;

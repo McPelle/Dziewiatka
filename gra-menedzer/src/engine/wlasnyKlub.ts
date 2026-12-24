@@ -7,7 +7,8 @@ import { DERBY } from "../data/derby";
 import { RENOMA_POZIOM } from "../data/renoma";
 import { MIASTA, wspolrzedneMiasta } from "../data/miasta";
 import { MIASTA_WOJ } from "../data/miastaWoj";
-import { KADRA, KASA_START, nadajNumery, noweId, nowyZawodnik, terminarz } from "./swiat";
+import { KADRA, nadajNumery, noweId, nowyZawodnik, terminarz } from "./swiat";
+import { kasaStartu } from "./generatorFinansow/stawki";
 import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
 import type { ProjektHerbu, StanGry, StrojBramkarskiWlasny, StrojPolaWlasny, TozsamoscKlubu, WlasnoscKlubu } from "./types";
 import { STROJE_KLUBOW } from "../data/stroje";
@@ -118,7 +119,7 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
     herb: undefined, prawdziwy: false, wlasny: true, barwyWlasne: o.barwy, zalozony: o.rokZalozenia,
     stadion: o.stadion.trim() || `Stadion Miejski w ${o.miasto.trim()}`, adres: undefined, pojemnosc: Math.max(100, Math.round(o.pojemnosc)),
     renoma: Math.max(0.05, bazaRen * 0.6), rezerwaId: undefined, rezerwaDla: undefined, wlasciciel: o.wlasciciel,
-    kasa: Math.round(KASA_START[k.poziom - 1] * { skromny: 0.6, sredni: 1, bogaty: 1.8 }[o.budzet]),
+    kasa: Math.round(kasaStartu(s, k.poziom) * { skromny: 0.6, sredni: 1, bogaty: 1.8 }[o.budzet]),
     obiekty: { gastronomia: 0, parking: 0, sklep: 0 }, zawodnicy: [], juniorzy: [], trenerReal: false, trenerHistoria: undefined,
     herbWlasny: o.herbWlasny, herbProjekt: o.herbProjekt, tozsamosc: o.tozsamosc,
     strojeBramkarskie: o.strojeBramkarskie?.length ? o.strojeBramkarskie.slice(0, 3).map((x) => ({ baza: x.baza, dodatek: x.dodatek, wzor: x.wzor })) : undefined,
@@ -128,7 +129,7 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
   });
   // Akademia, infrastruktura i tożsamość na start: łagodny wpływ (engine/tworzenieKlubu.wplywKlubu — ten sam opis widzi gracz w kreatorze).
   const wp = wplywKlubu(o, k.poziom);
-  k.kasa = Math.max(0, k.kasa - Math.round(KASA_START[k.poziom - 1] * wp.kosztUdzial));
+  k.kasa = Math.max(0, k.kasa - Math.round(kasaStartu(s, k.poziom) * wp.kosztUdzial));
   k.renoma = Math.max(0.05, k.renoma + wp.renoma);
   BARWY_WLASNE[k.nazwa] = o.barwy;
   zakotwiczMiejscowosc(s, k.id);

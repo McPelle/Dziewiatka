@@ -28,10 +28,10 @@ export function startRundy(rok: number, m: number, d: number, wiosna: boolean): 
 /** Surowa data danej kolejki (do okien transferowych i wyświetlania). */
 /** [rozgrywki] Podział kolejek na rundy: liczba kolejek jesieni z danych szczebla (Ekstraklasa 2026/27: 18 — terminarz PZPN/ESA),
  *  inaczej połowa. Zapis sprzed zmiany (wersjaKalendarza < 3) zostaje w trwającym sezonie przy starym podziale (połowa). */
-let staryPodzialSezon: number | null = null, stareWartosciSezon: number | null = null, stareOknaSezon: number | null = null, stare6Sezon: number | null = null, rokGry: number | null = null;
+let staryPodzialSezon: number | null = null, stareWartosciSezon: number | null = null, stareOknaSezon: number | null = null, stare6Sezon: number | null = null, stare7Sezon: number | null = null, rokGry: number | null = null;
 export function kalendarzGry(s: StanGry) {
-  const x = s as { kalStaryPodzial?: number; kalStareWartosci?: number; kalStareOknaFifa?: number; kalStare6?: number };
-  staryPodzialSezon = x.kalStaryPodzial ?? null; stareWartosciSezon = x.kalStareWartosci ?? null; stareOknaSezon = x.kalStareOknaFifa ?? null; stare6Sezon = x.kalStare6 ?? null; rokGry = s.sezon != null ? rokJesieni(s.sezon) : null;
+  const x = s as { kalStaryPodzial?: number; kalStareWartosci?: number; kalStareOknaFifa?: number; kalStare6?: number; kalStare7?: number };
+  staryPodzialSezon = x.kalStaryPodzial ?? null; stareWartosciSezon = x.kalStareWartosci ?? null; stareOknaSezon = x.kalStareOknaFifa ?? null; stare6Sezon = x.kalStare6 ?? null; stare7Sezon = x.kalStare7 ?? null; rokGry = s.sezon != null ? rokJesieni(s.sezon) : null;
 }
 /** [rozgrywki] Liczba kolejek rundy jesiennej ligi szczebla `poziom` (domyślnie ligi klubu gracza) w stanie gry — podział rund
  *  wg kalendarza szczebla (Ekstraklasa 2026/27: 18), nie połowa terminarza. Ustawia flagi kalendarza z tego stanu (stary zapis,
@@ -174,7 +174,7 @@ export function koniecPrzerwyZimowej(s: StanGry, liczbaKolejek: number): boolean
 // ——— Kalendarz szczebli: start rund i okresy przygotowawcze (lato / zima) ———
 // Wartości wg typowych terminarzy PZPN/ZPN (Ekstraklasa startuje pod koniec lipca, klasy A/B pod koniec sierpnia;
 // runda wiosenna: Ekstraklasa koniec stycznia/luty, niższe ligi marzec–kwiecień). Urlop i przygotowania liczone w dniach.
-export interface KalSzczebla { /** [rozgrywki] wartości sprzed wersji 4 kalendarza — trwający sezon starego zapisu */ stary?: Partial<KalSzczebla>; /** wartości sprzed wersji 6 (1. Liga: jesień 18 kolejek, przerwy FIFA) */ stary6?: Partial<KalSzczebla>; startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number; /** liga pauzuje w oknach FIFA (Ekstraklasa) */ przerwyFifa?: boolean; /** kolejek w rundzie jesiennej (gdy nie połowa) — terminarz ramowy */ jesienKolejek?: number }
+export interface KalSzczebla { /** [rozgrywki] wartości sprzed wersji 4 kalendarza — trwający sezon starego zapisu */ stary?: Partial<KalSzczebla>; /** wartości sprzed wersji 7 (2. Liga: wiosna) */ stary7?: Partial<KalSzczebla>; /** wartości sprzed wersji 6 (1. Liga: jesień 18 kolejek, przerwy FIFA) */ stary6?: Partial<KalSzczebla>; startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number; /** liga pauzuje w oknach FIFA (Ekstraklasa) */ przerwyFifa?: boolean; /** kolejek w rundzie jesiennej (gdy nie połowa) — terminarz ramowy */ jesienKolejek?: number }
 // Realne terminarze 2026/27 (PZPN B1L/B2L/B3L, ekstraklasa.org, ramowe terminarze ZPN i terminarze grup z regiowyniki.pl —
 // gdy wiosna 2027 nie jest jeszcze opublikowana, przyjęty typowy rytm szczebla). Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką danej rundy.
 const KAL: { re: RegExp; k: KalSzczebla }[] = [
@@ -253,7 +253,12 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   // [rozgrywki] wersja 6: 1. Liga 2026/27 — jesień 18 kolejek do 11–14.12, wiosna od 19. kolejki 6.02.2027 (en.wikipedia 2026–27 I liga,
   // meczyki.pl terminarz); przerwy w oknach FIFA (3 weekendy jesienią) — 18. kolejka 12.12. Stary zapis: trwający sezon jak dotąd (stary6).
   { re: /\b1\.? liga|\bi liga/i, k: { startJesien: [7, 25], startWiosna: [2, 6], urlopLato: 24, urlopZima: 21, przygLato: 33, przygZima: 35, przerwyFifa: true, jesienKolejek: 18, stary6: { przerwyFifa: undefined, jesienKolejek: undefined } } },
-  { re: /\b2\.? liga|\bii liga/i, k: { startJesien: [7, 25], startWiosna: [2, 20], urlopLato: 24, urlopZima: 28, przygLato: 33, przygZima: 49 } },
+  // [rozgrywki] wersja 7 (2.1.23): 2. Liga 2026/27 — sezon 24.07.2026 → 29.05.2027 (sezon zasadniczy), baraże o awans 1–2 i 5–6.06,
+  // o utrzymanie 2, 5–6 i 9.06.2027 (en.wikipedia „2026–27 II liga” — źródło wtórne; terminarz PZPN B2L, pzpn.pl 403). Wiosna od
+  // 6.02.2027 (17 kolejek co tydzień → 34. kolejka 29.05). Jesień: MODEL — silnik gra kolejkę co tydzień, realnie runda do ok. 10.12
+  // (pauzy); stary zapis: trwający sezon jak dotąd (stary7).
+  { re: /\b2\.? liga|\bii liga/i, k: { startJesien: [7, 25], startWiosna: [2, 6], urlopLato: 24, urlopZima: 28, przygLato: 33, przygZima: 52, stary7: { startWiosna: [2, 20], przygZima: 49 } } },
+  // 3. Liga: luka — brak oficjalnego terminu końca sezonu 2026/27 (terminarz PZPN B3L nieczytelny z tego środowiska); bez zmian.
   { re: /\b3\.? liga|\biii liga/i, k: { startJesien: [8, 1], startWiosna: [2, 27], urlopLato: 28, urlopZima: 35, przygLato: 36, przygZima: 56 } },
   { re: /iv liga/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 26, urlopZima: 55, przygLato: 30, przygZima: 49 } },
   { re: /v liga|okręgow/i, k: { startJesien: [8, 15], startWiosna: [3, 14], urlopLato: 30, urlopZima: 70, przygLato: 30, przygZima: 43 } },
@@ -267,6 +272,7 @@ export function kalendarzSzczebla(nazwaLigi: string, poziom: number): KalSzczebl
   const k = (KAL.find((x) => x.re.test(nazwaLigi)) ?? KAL_SZCZEBLE[Math.min(KAL_SZCZEBLE.length - 1, Math.max(0, poziom - 1))]).k;
   let w = k.stary && stareWartosciSezon !== null && stareWartosciSezon === rokGry ? { ...k, ...k.stary } : k;
   if (w.stary6 && stare6Sezon !== null && stare6Sezon === rokGry) w = { ...w, ...w.stary6 };
+  if (w.stary7 && stare7Sezon !== null && stare7Sezon === rokGry) w = { ...w, ...w.stary7 };
   return w;
 }
 /** Okres (lato/zima) dla poziomu: data startu urlopu, długość urlopu i przygotowań — tak, by kończyły się ze startem rundy. */
@@ -362,9 +368,11 @@ export function migrujKalendarz(s: StanGry): string | null {
   if ((x.wersjaKalendarza ?? 1) < 5 && !s.koniecSezonu && s.sezon != null) (s as { kalStareOknaFifa?: number }).kalStareOknaFifa = rokJesieni(s.sezon);
   // wersja 6: 1. Liga — jesień 18 kolejek i przerwy w oknach FIFA; zapis sprzed wersji 6 kończy trwający sezon na starym podziale
   if ((x.wersjaKalendarza ?? 1) < 6 && !s.koniecSezonu && s.sezon != null) (s as { kalStare6?: number }).kalStare6 = rokJesieni(s.sezon);
+  // wersja 7 (2.1.23): 2. Liga — wiosna od 6.02 (koniec 29.05, baraże 1–6.06); zapis sprzed wersji 7 kończy trwający sezon po staremu
+  if ((x.wersjaKalendarza ?? 1) < 7 && !s.koniecSezonu && s.sezon != null) (s as { kalStare7?: number }).kalStare7 = rokJesieni(s.sezon);
   kalendarzGry(s);
-  if ((x.wersjaKalendarza ?? 1) >= 2) { x.wersjaKalendarza = 6; return null; }
-  x.wersjaKalendarza = 6; // dalsza część: migracja z wersji 1 (flagi wersji 3–4 ustawione wyżej)
+  if ((x.wersjaKalendarza ?? 1) >= 2) { x.wersjaKalendarza = 7; return null; }
+  x.wersjaKalendarza = 7; // dalsza część: migracja z wersji 1 (flagi wersji 3–4 ustawione wyżej)
   if (s.okres || !s.ligi?.length || !s.kluby?.[s.mojKlub]) return null;
   const lg = s.ligi[(s.kluby[s.mojKlub].poziom ?? 1) - 1]; if (!lg) return null;
   const n = Math.max(1, lg.terminarz.length); const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); const kol = Math.min(s.kolejka, n - 1);

@@ -19,7 +19,7 @@ import { imiennikRealnej } from "./bariera";
 import { IMIONA_K_MLODE, IMIONA_K_STARE, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE } from "../generatorSwiata/slowniki";
 import { nazwiskoZenskie } from "../generatorSwiata/osoby";
 
-import { klucz, zbierz, ustawIndeks, indeksImion, type Wpis } from "./indeks";
+import { klucz, zbierz, ustawIndeks, indeksImion, widoczniZawodnicy, type Wpis } from "./indeks";
 export { zarejestrujZrodloOsob, zajetaWSwiecie, zajmijWSwiecie, type OsobaDoKontroli } from "./indeks";
 
 // pule gry (imiona wg pokolenia: zawodnicy — młodsze; dorośli — wszystkie), nazwiska ogólne i regionalne
@@ -77,8 +77,18 @@ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty
  * Przejście unikalności. `tryb` „start” (nowa gra: wolno zmienić każdą osobę generowaną) albo „dzien” (tylko nowe od ostatniego
  * przejścia). Zwraca liczbę zmian i pozostałych duplikatów (np. dwie osoby stałe — prawdziwi imiennicy albo stary zapis).
  */
+/** Poprawka S6 w obszarze S7: lista widzianych — bez zmian, gdy kadry się nie zmieniły (ta sama tablica); usunięci ze świata
+ *  wypadają przy dopisaniu; limit MAKS_WIDZIANYCH najnowszych (MODEL — ok. 70 sezonów pełnej kadry). */
+const MAKS_WIDZIANYCH = 3000;
+function dopiszWidzianych(byli: string[], dzis: string[], zawodnicy: Record<string, unknown> | undefined): string[] {
+  const zn = new Set(byli); const nowi = dzis.filter((id) => !zn.has(id));
+  if (!nowi.length) return byli;
+  const out = [...byli.filter((id) => zawodnicy?.[id]), ...new Set(nowi)];
+  return out.length > MAKS_WIDZIANYCH ? out.slice(out.length - MAKS_WIDZIANYCH) : out;
+}
+
 export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: { bezIndeksu?: boolean } = {}): WynikUnikalnosci {
-  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] | string } };
+  const st = s as Record<string, unknown> & { licznikId?: number; unikalneOsoby?: { licznik: number; znane?: number[] | string; widziani?: string[] } };
   const licznik = typeof st.licznikId === "number" ? st.licznikId : 0;
   let granica: number | null;
   if (tryb === "start") granica = null;
@@ -120,7 +130,9 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien", o: 
     duplikaty++;
     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
   }
-  st.unikalneOsoby = { licznik, znane: spakujZnane(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number")) };
+  // Poprawka S6 w obszarze S7: raz widziani przez gracza zawodnicy (lista z limitem; dopisywani tylko nowi z kadr widocznych klubów)
+  const widziani = tryb === "start" ? [] : dopiszWidzianych(st.unikalneOsoby?.widziani ?? [], widoczniZawodnicy(st), st.zawodnicy as Record<string, unknown> | undefined);
+  st.unikalneOsoby = { licznik, znane: spakujZnane(wpisy.map((w) => w.o.dna).filter((d): d is number => typeof d === "number")), ...(widziani.length ? { widziani } : {}) };
   if (!o.bezIndeksu) { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // przejście na koniec dnia (dzien.ts, 2.1.19) indeksu generatorów nie przestawia
   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
 }

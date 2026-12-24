@@ -8,7 +8,8 @@ import { zl } from "../format";
 import { imieINazwisko } from "../../engine/odmiana";
 import { kandydaciZgody, opisZgody, wystapOZgode, zgoda } from "../../engine/przepisyKadrowe/zgodySeniorskie";
 import { opisPrzyjecia, przyjeciaWToku } from "../../engine/przepisyKadrowe/przyjeciaAkademii";
-import { licznikFIFA, odrzucOferteZagr, ofertyZagr, przyjmijOferteZagr, umowaZawodnika, wykupZZagr } from "../../engine/przepisyKadrowe/wypozyczenia";
+import { licznikFIFA, odrzucOferteZagr, ofertyZagr, przyjmijOferteZagr, szukajWypozyczeniaZagr, umowaZawodnika, wykupZZagr } from "../../engine/przepisyKadrowe/wypozyczenia";
+import { stanOkna } from "../../engine/rynekTransferowy/przepisy";
 import { stanPKJesli } from "../../engine/przepisyKadrowe/stan";
 import { czyUE } from "../../engine/mecz";
 import { komunikat } from "../okna";
@@ -71,11 +72,14 @@ export function WypozyczeniaPanel({ s, odswiez }: { s: StanGry; odswiez: () => v
   const oferty = ofertyZagr(s);
   const umowy = (stanPKJesli(s)?.umowy ?? []).filter((u) => !u.koniec && (u.pl === s.mojKlub || u.wl === s.mojKlub) && s.zawodnicy[u.z]);
   const l = licznikFIFA(s);
-  if (!oferty.length && !umowy.length && !l.doMnie && !l.odeMnie) return null;
+  // zapytanie o wypożyczenie z zagranicy: w oknie, III liga i wyżej (silnik: szukajWypozyczeniaZagr — ten sam generator ofert)
+  const moznaSzukac = !s.karieraZawodnika && (s.kluby[s.mojKlub]?.poziom ?? 99) <= 4 && stanOkna(s).otwarte && !oferty.length;
+  if (!oferty.length && !umowy.length && !l.doMnie && !l.odeMnie && !moznaSzukac) return null;
   return (
     <View style={st.karta}>
       <Text style={st.naglowek}>Wypożyczenia — umowy i limity</Text>
       <Text style={st.maly}>Limit (zawodnicy powyżej 21 lat, poza wychowankami): do Was {l.doMnie}/{l.limit}{l.zagr ? ` (w tym z zagranicy: ${l.zagr})` : ""}, od Was {l.odeMnie}/{l.limit}; z jednym klubem najwyżej 3 w każdą stronę. Wcześniejszy powrót — tylko w oknie.</Text>
+      {moznaSzukac ? <View style={{ marginTop: 4 }}><Przycisk t="🌍 Szukaj wypożyczenia za granicą" kolor={M.akcent} onPress={() => { const b = szukajWypozyczeniaZagr(s); odswiez(); komunikat(b); }} /></View> : null}
       {oferty.map((o) => {
         const z = s.zawodnicy[o.z]; if (!z) return null;
         return (

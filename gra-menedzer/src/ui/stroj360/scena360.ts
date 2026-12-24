@@ -45,6 +45,7 @@ function renderer(): Wspolny | null {
   if (wspolny) return wspolny;
   if (!webgl360()) return null;
   try {
+    const tR = performance.now();
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
     podepnijDiagnostyke(r, "stroj-360");
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
@@ -53,7 +54,7 @@ function renderer(): Wspolny | null {
     Object.assign(r.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "inherit", outline: "none" });
     r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const w = wspolny; wspolny = null; try { w?.r.dispose(); } catch { /* nic */ } for (const v of stos) v.utrataKontekstu(); });
     const pm = new THREE.PMREMGenerator(r); const env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-    wspolny = { r, env };
+    wspolny = { r, env }; staty.msRenderera = Math.round(performance.now() - tR);
     return wspolny;
   } catch { brakWebgl = true; return null; }
 }
@@ -68,7 +69,7 @@ function planujZwolnienie() {
 }
 
 // ————————————————————————————— statystyki (pomiary, testy) —————————————————————————————
-interface Statystyki { /** łatka 1.12: czas ostatniej podmiany postaci (ms), liczba podmian, czy tekstury stroju z pamięci */ msPodmiany?: number; podmiany?: number; zPamieci?: boolean; ubior?: string; widoki: number; aktywny: number; fps: number; klatki: number; msKlatki: number; kat: number; zoom: number; pochyl: number; tryb: string; gotowy: boolean; pamiec?: { geometrie: number; tekstury: number }; pokrycie?: number; wywolania?: number; trojkaty?: number }
+interface Statystyki { /** pomiar pierwszego otwarcia (ms): etapy ostatniej budowy postaci — model, tekstury, budowa, kompilacja, pierwsza klatka */ etapy?: Record<string, number>; msRenderera?: number; /** łatka 1.12: czas ostatniej podmiany postaci (ms), liczba podmian, czy tekstury stroju z pamięci */ msPodmiany?: number; podmiany?: number; zPamieci?: boolean; ubior?: string; widoki: number; aktywny: number; fps: number; klatki: number; msKlatki: number; kat: number; zoom: number; pochyl: number; tryb: string; gotowy: boolean; pamiec?: { geometrie: number; tekstury: number }; pokrycie?: number; wywolania?: number; trojkaty?: number }
 const staty: Statystyki = { widoki: 0, aktywny: 0, fps: 0, klatki: 0, msKlatki: 0, kat: 0, zoom: 1, pochyl: 0, tryb: "", gotowy: false };
 if (typeof window !== "undefined") (window as unknown as { __stroj360?: unknown }).__stroj360 = {
   staty,
@@ -79,6 +80,23 @@ if (typeof window !== "undefined") (window as unknown as { __stroj360?: unknown 
   widok: () => stos[stos.length - 1],
   renderer: () => wspolny?.r,
 };
+
+/** Tekstury obiektu: mapy materiałów i tekstury w uniformach własnych shaderów (uniforms / userData { value }) —
+ *  tylko widocznych siatek (ukryte części, np. ciało w trybie „sam strój”, nie zajmują pamięci GPU). */
+function teksturyObiektu(g: THREE.Object3D): THREE.Texture[] {
+  const s = new Set<THREE.Texture>();
+  const dodaj = (v: unknown) => { const t = v as THREE.Texture | null; if (t && t.isTexture) s.add(t); };
+  const wartosc = (v: unknown) => { dodaj(v); if (v && typeof v === "object") dodaj((v as { value?: unknown }).value); };
+  g.traverseVisible((x) => {
+    const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    for (const m of !mm ? [] : Array.isArray(mm) ? mm : [mm]) {
+      for (const v of Object.values(m)) dodaj(v);
+      const u = (m as THREE.ShaderMaterial).uniforms; if (u) for (const v of Object.values(u)) wartosc(v);
+      for (const v of Object.values(m.userData ?? {})) { wartosc(v); if (v && typeof v === "object" && !(v as THREE.Texture).isTexture) for (const v2 of Object.values(v as Record<string, unknown>)) wartosc(v2); }
+    }
+  });
+  return [...s];
+}
 
 // ————————————————————————————— materiały trybu „sam strój” —————————————————————————————
 /** Getry bez ciała: ściągacz i pasek pod kolanem w kolorze dodatku, wnętrze w cieniu (jak stroj3d.ts). */
@@ -95,6 +113,9 @@ function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial
   nalozTkanine(m, "getry", { faldy: 0.6 });
   return m;
 }
+/** Części postaci bez cienia (wnętrze głowy i drobiazgi): mniej rysowań w przebiegu cienia (siatki z 81 morfami) i mniej
+ *  programów głębi do kompilacji przy pierwszym otwarciu — cienia oczu, zębów, rzęs czy sznurówek i tak nie widać. */
+const BEZ_CIENIA = new Set(["Oczy", "Rogowka", "Zeby", "Jezyk", "Rzesy", "Sznurowki", "KolnierzButa"]);
 const CZESCI_STROJU = new Set(["Koszulka", "KolnierzSzyi", "Przedramie", "Spodenki", "Getry", "Buty", "KolnierzButa", "Sznurowki", "Korki", "Dlonie", "Opaski", "Dodatek2110"]);
 /** Koszulka/spodenki modelu bez ciała: obie strony tkaniny (wnętrze ciemniejsze), nad gładkim dekoltem — brak materiału
  *  (model ma tam poszarpane cięcie siatki, które z postacią przykrywa kolor skóry). Dopisek do łańcucha onBeforeCompile. */
@@ -225,8 +246,7 @@ export class Widok360 {
       staty.gotowy = true; staty.tryb = k.tryb; staty.msPodmiany = Math.round(performance.now() - t00); staty.podmiany = (staty.podmiany ?? 0) + 1; staty.zPamieci = true;
       this.onGotowy?.(true); this.budz(); return true;
     }
-    const okModel = await ladujModelPilkarza();
-    if (this.zniszczony || nr !== this.wersja) return false;
+    const et: Record<string, number> = {}; let tE = t00; const etap = (n: string) => { const t = performance.now(); et[n] = Math.round(t - tE); tE = t; };
     const p = projektZOpcji(k.stroj);
     // iOS/iPadOS nie podaje deviceMemory — rozpoznanie po platformie (Safari na iPhonie ma ciasny limit pamięci WebGL)
     const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : null;
@@ -238,12 +258,16 @@ export class Widok360 {
     // łatka 1.12: tekstury stroju z pamięci, gdy projekt się nie zmienił (podgląd na żywo w kreatorze: twarz, włosy, ciało)
     const kT = k.cywil ? "cywil" : `${R}|${JSON.stringify(p)}`;
     const zPamieci = kT === this.kluczTex && this.tekstury.length === 2;
+    // pierwsze otwarcie: malowanie kompletu (herb, logotypy — dekodowanie obrazów poza wątkiem) RÓWNOLEGLE z wczytaniem modelu
+    const plotno = zPamieci ? null : document.createElement("canvas"), plotnoR = zPamieci ? null : document.createElement("canvas");
+    const malowanie = plotno && plotnoR && !k.cywil ? (async () => { try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR, { opaska3d: true, opaskiDrugie3d: true }); } catch { /* projekt z kolorów */ } })() : Promise.resolve();
+    const okModel = await ladujModelPilkarza(); etap("model");
+    await malowanie;
+    if (this.zniszczony || nr !== this.wersja) return false;
+    etap("teksturyStroju");
     let tex: THREE.Texture, texR: THREE.Texture;
-    if (zPamieci) [tex, texR] = this.tekstury as [THREE.Texture, THREE.Texture];
+    if (zPamieci || !plotno || !plotnoR) [tex, texR] = this.tekstury as [THREE.Texture, THREE.Texture];
     else {
-      const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
-      if (!k.cywil) { try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR, { opaska3d: true, opaskiDrugie3d: true }); } catch { /* projekt z kolorów */ } }
-      if (this.zniszczony || nr !== this.wersja) return false;
       tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8;
     }
@@ -258,10 +282,11 @@ export class Widok360 {
       else post = stworzPostac({ ...w, bezTwarzy: sam, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
         projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
     } catch { this.onGotowy?.(false); return false; }
+    etap("budowaPostaci");
     { const lq = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lod") : null; if (lq && post.g) ustawLod(post.g, (+lq as 0 | 1 | 2)); } // 2.1.20 (sesja 5): podgląd poziomów LOD (zrzuty360 &lod=)
     if (k.cywil) {
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); dodajCzapkeISzalik(post, ubCywila(k.cywil)); } catch { /* postać proceduralna */ }
-      return this.wstaw(post, k, tex, texR, kT, zPamieci, proba, t0, nr, klB);
+      return this.wstaw(post, k, tex, texR, kT, zPamieci, proba, t0, nr, klB, et, etap);
     }
     // getry: wysokość wg zwyczaju z DNA albo chipu (próg skóry w shaderze getra), potem warstwy (nagolennik pod getrem, taśma, lajkry)
     // (próg getra wg wariantu kompletu — wspólny ubior3d.synchronizujProgGetrow w warstwyPoUtworzeniu, 2.1.12)
@@ -288,18 +313,30 @@ export class Widok360 {
     }
     // poza: spokojne stanie (studio ruchu) — bez pozy T/A już w pierwszej klatce; dalej oddech i mikroruchy z klipu
     try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
-    return this.wstaw(post, k, tex, texR, kT, zPamieci, proba, t0, nr, klB);
+    return this.wstaw(post, k, tex, texR, kT, zPamieci, proba, t0, nr, klB, et, etap);
   }
   /** Najpierw kompilacja shaderów w tle (telefon nie zamiera, stara postać dalej się obraca), potem podmiana. */
-  private async wstaw(post: Postac, k: Komplet3D, tex: THREE.Texture, texR: THREE.Texture, kT: string, zPamieci: boolean, proba: boolean, t0: number, nr: number, klB: string): Promise<boolean> {
+  private async wstaw(post: Postac, k: Komplet3D, tex: THREE.Texture, texR: THREE.Texture, kT: string, zPamieci: boolean, proba: boolean, t0: number, nr: number, klB: string, et: Record<string, number>, etap: (n: string) => void): Promise<boolean> {
     const w = wspolny;
-    if (w && this.aktywny) { try { await Promise.race([w.r.compileAsync(post.g, this.kamera, this.scena), new Promise((ok) => setTimeout(ok, 6000))]); } catch { /* kompilacja w pierwszej klatce */ } }
+    etap("warstwy");
+    if (w && this.aktywny) {
+      try {
+        const kompilacja = w.r.compileAsync(post.g, this.kamera, this.scena);
+        // pierwsze otwarcie: tekstury postaci (atlas skóry, oczy, włosy, strój) wgrywane do GPU, gdy shadery kompilują się w tle —
+        // dotąd szły dopiero w pierwszej klatce, po kompilacji (te same tekstury, bez dodatkowej pamięci)
+        for (const t of teksturyObiektu(post.g)) { try { w.r.initTexture(t); } catch { /* wgra pierwsza klatka */ } }
+        await Promise.race([kompilacja, new Promise((ok) => setTimeout(ok, 6000))]);
+      } catch { /* kompilacja w pierwszej klatce */ }
+    }
+    etap("kompilacja");
     if (this.zniszczony || nr !== this.wersja) { // w międzyczasie nowszy komplet albo zamknięte okno
       this.zwolnijPostac(post, this.postac ? [this.postac, ...(this.zapas ? [this.zapas.post] : [])] : [], this.tekstury);
       if (!zPamieci) { tex.dispose(); texR.dispose(); }
       return false;
     }
-    return this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0, klB);
+    const wynik = this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0, klB);
+    if (wynik === true) { etap("pierwszaKlatka"); staty.etapy = et; }
+    return wynik;
   }
   /** Zwalnia tylko to, czego nie używają postacie z `zostaja` ani tekstury `chron` (geometrie modelu i materiały bywają wspólne). */
   private zwolnijPostac(stara: Postac, zostaja: Postac[], chron: readonly THREE.Texture[]) {
@@ -317,7 +354,7 @@ export class Widok360 {
    *  geometrie modelu są wspólne (bez ponownego wgrywania do GPU), tekstury stroju z pamięci zostają. */
   private podmienPostac(post: Postac, k: Komplet3D, tex: THREE.Texture, texR: THREE.Texture, kT: string, zPamieci: boolean, proba: boolean, t0: number, klB: string): boolean | Promise<boolean> {
     // decyzja gracza: sam strój, bez tła — bez plamy cienia kontaktowego pod stopami (stworzPostac dokłada ją dla scen)
-    post.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) m.visible = false; else if (m.userData?.czesc) m.castShadow = true; });
+    post.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) m.visible = false; else if (m.userData?.czesc) m.castShadow = !BEZ_CIENIA.has(m.userData.czesc as string); });
     const stara = this.postac;
     // zmienił się tylko tryb (z zawodnikiem ↔ sam strój): poprzednia wersja zostaje ukryta w scenie — powrót bez budowania od nowa
     const zostaw = !!stara && this.gotowy && !k.cywil && zPamieci && klB === this.kluczBez && this.tryb !== k.tryb;

@@ -10,10 +10,10 @@ import type { StanGry } from "../types";
 import { SZABLON_ZDARZENIA, SZABLONY_DECYZJI, szablonDecyzji, type Efekty, type X } from "./decyzje";
 import { dataSlownie, kalendarzKlubu, nadchodzace, nrIso } from "./kalendarz";
 import { kontekstZycia, kwota, skalaKwot, zl } from "./kontekst";
-import { osobyKlubu, Z_PERSONELU } from "./ludzie";
+import { osobyKlubu, wiekZyciaZGeneratora, Z_PERSONELU } from "./ludzie";
 import { atmosfera, kluczPary, relacjeKlubu, sympatiaDoTrenera } from "./relacje";
 import { sprawyDnia } from "./sprawy";
-import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, StanZyciaKlubu, WpisKroniki, WydarzenieKlubu } from "./typy";
+import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, StanZyciaKlubu, WpisKroniki, WydarzenieKlubu, ZycieDawne } from "./typy";
 import { ustrojKlubu, type Ustroj } from "./ustroj";
 import { doKroniki, zdarzeniaDnia } from "./zdarzenia";
 import { imieINazwisko } from "../odmiana";
@@ -33,12 +33,44 @@ export const zycieKlubuAktywne = () => _aktywne;
 export function stanZycia(s: StanGry): StanZyciaKlubu {
   const x = s as Z;
   if (!x.zycieKlubu || x.zycieKlubu.wersja !== 1 || x.zycieKlubu.klubId !== s.mojKlub) {
+    const stary = x.zycieKlubu;
+    if (stary?.wersja === 1 && stary.klubId && stary.klubId !== s.mojKlub && stary.osoby?.length) archiwizujZycie(s, stary); // sesja 7: dawny klub — tożsamości
     x.zycieKlubu = { wersja: 1, klubId: s.mojKlub, ostatniDzien: -1, licznik: 0, tydzien: -1, wiadTydz: 0, decyzje: [], pamiec: [], relacje: {}, sympatia: {}, zaliczone: {}, nastroj: 60, dziennik: [] };
+    przywrocZycie(s, x.zycieKlubu);
   }
   const st = x.zycieKlubu;
   st.decyzje ??= []; st.pamiec ??= []; st.relacje ??= {}; st.sympatia ??= {}; st.zaliczone ??= {}; st.dziennik ??= []; st.nastroj ??= 60;
   return st;
 }
+// ——— sesja 7 (2.1.23, decyzja 24.12): powrót do dawnego klubu — te same osoby, odpowiednio starsze ———
+// Przy zmianie klubu gracza tożsamości osób życia klubu (id, imię i nazwisko, rola, DNA, lata nieobecności) trafiają do
+// s.zycieDawne[klubId] — bez historii, tekstów i wydarzeń. Po powrocie wracają do s.zycieKlubu.osoby (nowa(), postacie kroniki,
+// właściciel i goście biorą stamtąd imię), starsze o lata nieobecności; kto przekroczyłby WIEK_EMERYTURY_ZYCIA, ustępuje następcy
+// (nowa osoba z nowym id wg obecnych reguł, przez s.zycieKlubu.zarzad). Stare zapisy bez archiwum — jak dotąd (osoby od nowa).
+type Dawne = Record<string, ZycieDawne>;
+const WIEK_EMERYTURY_ZYCIA = 76; // MODEL: działacze i społecznicy klubów zostają długo (prezesi stowarzyszeń po 70.)
+const MAKS_DAWNYCH = 12; // najwyżej tyle dawnych klubów w zapisie (najstarsze wypadają)
+function archiwizujZycie(s: StanGry, st: StanZyciaKlubu): void {
+  const d = ((s as { zycieDawne?: Dawne }).zycieDawne ??= {});
+  const poprz = d[st.klubId]; // klub prowadzony już wcześniej — osoby, których w tym pobycie nie zbudowano, zostają z poprzedniego archiwum
+  const osoby = new Map<string, ZycieDawne["osoby"][number]>((poprz?.osoby ?? []).map((o) => [o.id, { ...o, starszy: (o.starszy ?? 0) + Math.max(0, s.sezon - poprz!.sezon) }]));
+  for (const o of st.osoby ?? []) osoby.set(o.id, { id: o.id, imie: o.imie, nazwisko: o.nazwisko, rola: o.rola, dna: o.dna, ...(o.starszy ? { starszy: o.starszy } : {}) });
+  d[st.klubId] = { sezon: s.sezon, osoby: [...osoby.values()], ...(st.zarzad && Object.keys(st.zarzad).length ? { zarzad: { ...st.zarzad } } : {}) };
+  const klucze = Object.keys(d); if (klucze.length > MAKS_DAWNYCH) for (const k of klucze.sort((a, b) => d[a].sezon - d[b].sezon).slice(0, klucze.length - MAKS_DAWNYCH)) delete d[k];
+}
+function przywrocZycie(s: StanGry, st: StanZyciaKlubu): void {
+  const d = (s as { zycieDawne?: Dawne }).zycieDawne, a = d?.[st.klubId]; if (!a) return;
+  const lata = Math.max(0, s.sezon - a.sezon), zarzad: Record<string, string> = { ...(a.zarzad ?? {}) }, osoby: NonNullable<StanZyciaKlubu["osoby"]> = [];
+  for (const o of a.osoby) {
+    const starszy = (o.starszy ?? 0) + lata;
+    const m = /^(.+):zycie:([a-zA-Z]+):(\d+)$/.exec(o.id); // osoby z generatora życia klubu (nowa) — wiek z trwałego klucza
+    if (m && !/:gosc:/.test(o.id) && wiekZyciaZGeneratora(o.id, o.rola) + starszy > WIEK_EMERYTURY_ZYCIA) { zarzad[`${m[2]}:${m[3]}`] = `${o.id}#n${s.sezon}`; continue; } // następca
+    osoby.push({ id: o.id, imie: o.imie, nazwisko: o.nazwisko, rola: o.rola, dna: o.dna, ...(starszy ? { starszy } : {}) });
+  }
+  st.osoby = osoby; if (Object.keys(zarzad).length) st.zarzad = zarzad;
+  delete d![st.klubId];
+}
+
 /** Migracja zapisu (ui/zapis.ts): stare zapisy dostają pusty stan; poprawne pola zostają. */
 export function migrujZycieKlubu(s: StanGry): void { if (s.kluby?.[s.mojKlub]) stanZycia(s); }
 
@@ -87,7 +119,8 @@ export function zycieKlubuDnia(s: StanGry): void {
     const dnaPop = new Map((st.osoby ?? []).map((o) => [o.id, o.dna])); // DNA poprawione przez strażnika zostaje
     // sesja 7 (24.12): goście — także imię poprawione przez strażnika unikalności (ta sama osoba nie wraca do dawnego imienia)
     const imPop = new Map((st.osoby ?? []).filter((o) => /:gosc:/.test(o.id)).map((o) => [o.id, o]));
-    st.osoby = lista.map((o) => { const p = imPop.get(o.id); return { ...o, ...(p ? { imie: p.imie, nazwisko: p.nazwisko } : {}), dna: dnaPop.get(o.id) ?? o.dna }; }) as typeof st.osoby;
+    const starPop = new Map((st.osoby ?? []).filter((o) => o.starszy).map((o) => [o.id, o.starszy!])); // sesja 7: osoby po powrocie do dawnego klubu
+    st.osoby = lista.map((o) => { const p = imPop.get(o.id), ss = starPop.get(o.id); return { ...o, ...(p ? { imie: p.imie, nazwisko: p.nazwisko } : {}), dna: dnaPop.get(o.id) ?? o.dna, ...(ss ? { starszy: ss } : {}) }; }) as typeof st.osoby;
   }
   st.dziennik = st.dziennik.slice(0, 21);
   // 2) decyzje po terminie → wariant domyślny

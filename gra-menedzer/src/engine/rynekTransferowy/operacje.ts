@@ -4,7 +4,7 @@
 // (jednostronne albo za porozumieniem stron), odkup i pierwokup. Kluby AI odpowiadają po 1–2 dniach (przyjęcie,
 // kontroferta, odmowa) wg potrzeb kadrowych, budżetu szczebla i realiów polskiej piłki (rynekRealia, generatorRynku).
 import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
-import { ligaKlubuZawodnika } from "../sezon";
+import { ekwiwalentKlubu } from "../sezon";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { kwotaAI, sufitAmatorski } from "../generatorRynku/umowy";
 import { przyjmijOferteRynku } from "../generatorRynku";
@@ -12,7 +12,7 @@ import { oknoSzczebla } from "../generatorRynku/okna";
 import { stanRynku } from "../generatorRynku/stan";
 import { jestAmatorem } from "../generatorRynku/amatorzy";
 import { bogatyKlub, miejsceWKadrze, realnyPozaCentralnym, realnyTransfer } from "../rynekRealia";
-import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, oknoOtwarte, oplataWypozyczenia, wiadomosc, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
+import { cenaWywolawcza, latDoKonca, oknoOtwarte, oplataWypozyczenia, wiadomosc, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc, zakresUmiej } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { autoSklad } from "../mecz";
@@ -56,7 +56,7 @@ export function ofertaKlubuZa(s: StanGry, z: Zawodnik, k: Klub): number {
   const m = moj(s);
   const r = losStalyTr(`chetny|${k.id}|${z.id}|${tydzien(s)}`);
   if (jestAmatorem(z)) { // amator: zamiast odstępnego — ekwiwalent za wyszkolenie albo „porozumienie” (kilkaset złotych)
-    const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z)) : 0;
+    const ekw = z.wiek <= 23 ? ekwiwalentKlubu(s, z, k) : 0;
     return ekw > 0 ? ekw : r.int(2, 12) * 100;
   }
   const baza = kwotaAI(s, z, m, k) * potrzeba(s, k, z) * (0.9 + r.f() * 0.2);
@@ -331,7 +331,7 @@ function wykonajWymiane(s: StanGry, p: Propozycja, doplata: number): string | nu
   m.zawodnicy = m.zawodnicy.filter((x) => x !== mz.id); k.zawodnicy = k.zawodnicy.filter((x) => x !== tz.id);
   zapiszTransfer(s, mz, m.nazwa, k.nazwa, "wymiana", bw.dlaNich || undefined);
   mz.klubId = k.id; k.zawodnicy.push(mz.id); przejscieDoKlubu(s, mz, k.nazwa);
-  mz.pensja = Math.max(mz.pensja, pensjaDla(mz.umiej, k.poziom)); mz.kontraktTyp = kontraktTyp(k.poziom);
+  mz.pensja = Math.max(mz.pensja, pensjaDla(mz.umiej, k.poziom, s)); mz.kontraktTyp = kontraktTyp(k.poziom);
   mz.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, mz.wiek), mz.wiek); delete mz.wystawiony; mz.wystawionyWyp = false; delete mz.klauzula;
   nadajNumerNowemu(s, k, mz);
   // zawodnik partnera → do Ciebie

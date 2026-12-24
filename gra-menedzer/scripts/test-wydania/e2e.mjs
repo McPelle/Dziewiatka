@@ -183,8 +183,10 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (await gr.isVisible().catch(() => false)) await klik(gr);
     }
     const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: T(60000) });
+    if (process.env.DZ_E2E_CZASY) await strona.evaluate(() => { globalThis.__dzCzasyMigracji = {}; });
     const n = await w.count(); const tKlub = Date.now(); await klik(w.nth(Math.min(3, n - 1)));
     await czekajNaTekst(/^Więcej$/, 90000); const msKariera = Date.now() - tKlub; await zamknijNakladki();
+    if (process.env.DZ_E2E_CZASY) { await strona.waitForTimeout(T(8000)); const c = await strona.evaluate(() => globalThis.__dzCzasyMigracji); console.log("CZASY " + JSON.stringify(Object.entries(c ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 12))); } // pomiar kroków przygotowania nowej kariery
     return `${n} klubów do wyboru · klub → kariera ${msKariera} ms`;
   });
   if (!okStart) { await kontekst.close(); return wynik; }
