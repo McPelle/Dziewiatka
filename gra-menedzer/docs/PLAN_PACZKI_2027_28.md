@@ -51,9 +51,12 @@ Zakres: `leisure=sports_hall` i `building=sports_hall`, 16 województw; pola naz
 czekamy i ponawiamy później; bez innych serwerów lustrzanych i bez obchodzenia.
 
 Stan 24.12.2026 ok. 00:45 UTC: `https://overpass-api.de/api/status` zrywa połączenie (TLS „connection reset by peer”, dwie
-próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka otwarta — ponowienie później (co ok. godzinę, bez innych serwerów).**
+próby w odstępie 20 s i trzecia po 2 min; po HTTP 502; openstreetmap.org odpowiada 200 — awaria lub blokada po stronie serwera Overpass). **Luka — patrz ostatnia próba niżej.**
 
 Próby: 24.12 ok. 00:45 UTC (3×: reset / 502), 24.12 01:39 UTC (reset), 24.12 03:41 UTC (reset). Stałe zerwanie przez 3 h — prawdopodobnie serwer odrzuca nasz adres. Następna próba ok. 09:45 UTC; decyzja 24.12: bez Geofabrik (odpuszczamy — luka na kolejną paczkę danych); jedna próba Overpass o 09:42 UTC, przy niepowodzeniu luka zostaje.
+**Ostatnia próba 24.12 09:42 UTC: reset połączenia (curl 35, „Connection reset by peer”). Luka ZAMKNIĘTA dla tej paczki — przechodzi
+do kolejnej paczki danych; bez Geofabrik, bez kolejnych ponowień.** Hale futsalu z oficjalnych stron klubów są już w
+`src/data/haleFutsalu.ts` (15/16, pkt 13).
 
 ## 5. Luki w danych klubów: rok założenia, pojemność, adres (24.12.2026)
 
@@ -242,7 +245,10 @@ podkarpackizpn.pl, podlaskizpn.org, pomorski-zpn.pl, wielkopolskizpn.pl, lubuski
 `npx tsx scripts/latka19/zapis2119.ts <zapisy z 2.1.19>` — zapis z 2.1.19 (drzewo origin/claude/zrodla-gry, symuluj 2 sezony) → wczytanie →
 10 dni → przełom, obie kariery: 0 zmienionych id / imion osób świata, 0 osieroconych slotów, 0 przemianowanych osób chronionych (widzianych,
 realnych, stałych), DNA bez powtórzeń ✓. Imiennicy z dawnych kategorii (602 / 667) ustępują jako „niewidoczni” (polityka 2.1.19, sekcja 86).
-Luka (także na czystej 2.1.19): życie klubu — slot roli przy nowym sezonie daje osobę z tym samym DNA i innym imieniem (1 przypadek).
+**Naprawione 24.12 (2.1.21):** życie klubu gracza — osoba zapisana w s.zycieKlubu.osoby zachowuje imię (o ile indeks świata nie
+przypisuje go nikomu innemu); goście zdarzeń omijają zajęte imiona przy narodzinach i trzymają imię z migawki strażnika.
+Przypadek z 2.1.19: wolontariusz k2pu:zycie:wolontariusz:2 „Roman Adamczyk” → „Radosław Mazur” (48. dzień sezonu, kariera zawodnika).
+Test: `npx tsx scripts/latka19/test-zycie-ciaglosc.ts` — 3 przełomy, oba zapisy 2.1.19 i nowa gra: 0 zmian imion (przed: 0 / 11 / 7).
 Stałe w parytecie: sekcja **217** (`--tylko 217`) na zapisach wzorcowych `scripts/parytet-trybow/dane/zapis2119_{menedzer,zawodnik}.json.gz`
 (wygenerowane, ok. 1,5 MB każdy; nie trafiają do paczki gry). Imię prezesa klubu gracza zarezerwowane w puli ludzi świata (przypadek S4,
 sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po przełomie).
@@ -252,7 +258,61 @@ sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po prze�
   W grze nazwa klubu jest jednocześnie kluczem (herbyNazwy, barwy, stadiony, archiwum, adresy — 15+ plików danych), a warstwa nazwy
   wyświetlanej nie istnieje (`NAZWY_KLUBOW_OFICJALNE` nie jest używane w UI). Zmiana samej nazwy zerwałaby herb, barwy i stadion klubu
   i rozjechała stare zapisy. Do zrobienia: warstwa aliasów wyświetlanych (klucz → nazwa ekranowa), potem jedna linia danych.
+  **Zadanie na później (decyzja sesji głównej 24.12, nie teraz):** warstwa aliasów nazw klubów — nazwa wyświetlana ≠ klucz danych
+  (klucz zostaje w herbach/barwach/stadionach/archiwum/zapisach; ekran, tabele, komentarz i oprawa TV biorą alias). Pierwsze wpisy:
+  Tłuchovia → Tłuchowia (KPZPN).
 * **Podlaskie, „Dąb Dąbrowa Białostocka”:** LUKA — klub jest na liście PodZPN, nie ma go w grze, a lista PodZPN jest niepełna (11/16
-  potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych.
+  potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych. **Zamknięte 24.12 — Dąb to Klasa A gr. 2, patrz niżej.**
 * **BRAK źródła (403 / antybot, bez obchodzenia):** dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie —
   składy IV ligi 2026/27 niezweryfikowane; dane gry bez zmian.
+* **Łódź / Dąb — sprawdzenie 24.12** (agent, tylko strony ZPN; dane gry bez zmian):
+  * **Łódź, klasa okręgowa gr. 1 (Łódź):** 16. drużyna USTALONA — **GLKS Andrespolia (Wiśniowa Góra)**. Źródła oficjalne ŁZPN (200):
+    komunikat „Klasy okręgowe: Podział na grupy” z 01.07.2026 https://lzpn.org/aktualno%C5%9Bci/klasy-okr%C4%99gowe-podzia%C5%82-na-grupy/
+    i skan https://lzpn.org/documents/1922/Klasy_Okr%C4%99gowe_na_sezon_2026-2027_Grupa_1_i_3.pdf — gr. 1: 15 drużyn z gry + „GLKS
+    Andrespolia” (to inny klub niż „SAP Andrespolia Wiśniowa Góra” z gr. 4 / Skierniewice, który gra ma). Mimo to **bez dopisania**:
+    rundę jesienną gr. 1 rozegrało 15 drużyn (każda po 14 meczów — tabela regiowyniki.pl, źródło danych gry, nieoficjalne), więc
+    GLKS Andrespolia najpewniej wycofała się po 01.07 — oficjalnego komunikatu o wycofaniu nie znalazłem (analogiczny jest tylko dla
+    gr. 3: „Zawisza Pajęczno za MLKS Konopnica”, 06.07.2026, https://lzpn.org/aktualno%C5%9Bci/zawisza-paj%C4%99czno-za-mlks-konopnica/).
+    Dopisanie klubu, który nie gra, rozjechałoby terminarz z rzeczywistością; 15 w grze = stan faktyczny. **Luka (zawężona):** brak
+    komunikatu ŁZPN o wycofaniu GLKS Andrespolia. Sprawdzone też (200): aneks nr 1 https://storage.sbmsvc.com/lodzki-zpn/documents/Aneks_nr_1_do_RR_26_27.pdf
+    (tylko „po 16 zespołów”, bez listy), aneks nr 3 (Łódź) …/Aneks_nr_3_do_RR_26_27_%C5%81%C3%B3d%C5%BA.pdf (wyłącznie młodzież),
+    https://lzpn.org/terminarze-i-tabele/ (tabela ładowana z bazy PZPN: „brak możliwości pobrania danych”), https://lzpn.org/tags/?tags=Komunikat.
+    Uwaga: lzpn.pl to Lubelski ZPN, Łódzki ZPN = lzpn.org.
+  * **Podlaskie, „Dąb Dąbrowa Białostocka”:** luka ZAMKNIĘTA — fałszywy alarm. Dąb nie jest w IV lidze: komunikat WGiE PodZPN z 08.07.2026
+    „A klasa – podział na grupy w sezonie 2026-27” (https://podlaskizpn.org/index.php/2026/07/08/a-klasa-podzial-na-grupy-w-sezonie-2026-27/,
+    PDF https://podlaskizpn.org/wp-content/uploads/2026/07/KOMUNIKAT-WGiE-Podzial-grup-w-Klasie-A.pdf) — „LKS Dąb Dąbrowa Białostocka”
+    w **Klasie A gr. 2**; gra ma go w `POD_A_2` (src/data/podlaskie.ts). Wcześniejsza „lista PodZPN” to najpewniej komunikat PP z 08.07.2026
+    (https://podlaskizpn.org/index.php/2026/07/08/komunikat-wydzialu-gier-i-ewidencji-7/), gdzie Dąb figuruje w sekcji KLASA A.
+    Przy okazji Klasa A wg PodZPN 14/14/12: gr. 2 i gr. 3 zgodne z grą; gr. 1 — w grze 13, brak **KS Verta Suwałki** (jest
+    w komunikacie z 08.07 i w kalendarzu „14 zespołów”); niesprawdzone, czy się wycofał — nowa luka, dane bez zmian. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
+    (https://podlaskizpn.org/wp-content/uploads/2026/07/Kalendarz-rozgrywek-seniorskich-runda-jesienna-2026-27.pdf), imiennej obsady
+    PodZPN nie publikuje ani w kalendarzu, ani w regulaminie (…/Regulamin-Rozgrywek-26-27-zatwierdzony.pdf) — IV liga w grze (16) bez zmian.
+    podlaskizpn.pl nie rozwiązuje się (DNS); oficjalna domena to podlaskizpn.org (200 przez curl; WebFetch trafia na stronę weryfikacji).
+
+## 17. Braki danych klubów (24.12.2026)
+
+Licznik `npx tsx scripts/dane-klubow/luki.ts` (150 klubów, poziomy 1–9, świat nowej gry):
+
+| luka | przed | po | ubyło |
+|---|---|---|---|
+| bez roku założenia | 1 | 1 | 0 |
+| bez pojemności | 14 | 14 | 0 |
+| bez adresu | 14 | 8 | 6 |
+
+Dopisane adresy (`src/data/regionalne-adresy.ts`, URL przy wpisie; tylko strona klubu / operatora obiektu / gminy):
+Hetman Zamość (OSiR Zamość), JKS 1909 Jarosław (MOSiR Jarosław), BKS Bochnia (MOSiR Bochnia — bez numeru, strona go nie podaje),
+Garbarnia Kraków (strona klubu), KS Chełmek (MOKSiR Chełmek), Kabel Kraków (ZIS Kraków). Michałowianka Michałowice + II —
+NIE wpisane (sesja 7, przegląd): strona gminy podaje siedzibę klubu (ul. Akacjowa), nie adres boiska — zostaje luka.
+
+Pozostałe luki (powód):
+* **Adres (8):** Michałowianka Michałowice i Michałowianka II (tylko siedziba klubu na stronie gminy), Beskid Andrychów (aksbeskid.pl — ekran weryfikacji antybot; andrychow.eu — SiteGuarding), MKS Trzebinia (brak strony
+  klubu, trzebinia.pl nie podaje adresu stadionu), JKS Zelków (osrzabierzow.pl — antybot; zabierzow.org.pl bez danych),
+  Novi Narama (iwanowice.pl — 403), Olimpia Czaple Wielkie (golcza.pl/index.php/sport — rok 1999 zgodny, adresu brak),
+  Wierzbowianka Wierzbno (koniusza.pl — brak danych o klubie).
+* **Pojemność:** Kabel Kraków (ZIS i kskabel.pl — brak liczby miejsc), Ekler Baranówka, JKS Zelków, Jastrzębiec Książ Wielki
+  (ksiazwielki.eu — brak), Juvenia Prandocin (slomniki.pl — brak), Kosynierzy Łuczyce, Partyzant Dojazdów, Zawisza Sulechów,
+  Lesisko Kraków, Milenium Radziemice (radziemice.pl — 503), Novi Narama, Olimpia Czaple Wielkie, Sparta Skrzeszowice,
+  Trątnowianka Trątnowice — wiejskie boiska, żadna oficjalna strona nie podaje liczby miejsc; malopolskizpn.pl — 403.
+* **Rok:** Zawisza Sulechów — brak oficjalnego źródła (wyniki wyszukiwania dotyczą innego klubu, z Sulechowa w lubuskim).
+* **Do sprawdzenia (rozbieżności z oficjalnymi stronami, wartości w grze NIE zmienione):** JKS 1909 Jarosław 2074 w grze vs MOSiR
+  650 + 724 = 1374; Hetman Zamość 1760 vs OSiR 1749; BKS Bochnia 2000 vs MOSiR „w sumie ok. 400”.

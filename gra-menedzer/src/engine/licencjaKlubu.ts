@@ -11,6 +11,7 @@
 // 2.1.20 P89: także oświetlenie (PLE I.10 A: 1600 lx; PL1 I.10 A: 1400 lx; PL2/PL3 — przepisyPzpn/licencjaCykl), podgrzewana
 // murawa (PLE i PL1 I.16 A) i monitoring wizyjny (PLE I.23 A, PL1 I.23 A, PL2 I.22 A) — dla KAŻDEGO klubu, który wywalczył awans
 // (gracz i AI). Kryterium ocenia się tylko, gdy obiekt klubu jest opisany w grze (brak danych = bez zarzutu).
+import { polowaLigi } from "./kalendarz";
 import type { Klub, StanGry } from "./types";
 import { odm } from "./losuj";
 import { zKlubem } from "./odmiana";
@@ -77,7 +78,7 @@ export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] 
   const inne = brakiInfraObiektu(k, cel).filter((x) => !x.startsWith("pojemność")); // 2.1.20 P89: oświetlenie, murawa, monitoring
   const nazwaCel = s.ligi[cel - 1]?.nazwa ?? `${cel}. poziom`;
   const komisja = "Komisja ds. Licencji Klubowych PZPN";
-  const pol = Math.ceil(n / 2);
+  const pol = polowaLigi(s, undefined, n);
   if (r === pol - 1) {
     if (inne.length) out.push(`📑 Wniosek licencyjny (${komisja}): na grę ${wLidze(nazwaCel)} obiekt nie spełnia kryteriów infrastrukturalnych: ${inne.join(", ")}. Do decyzji wiosną — modernizacja albo umowa na stadion zastępczy.`);
     out.push(ma >= min

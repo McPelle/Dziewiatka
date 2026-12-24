@@ -45,7 +45,7 @@ export function Slupki({ wartosci, wys = 70, kolor = M.akcent2, podpisy, co = 1,
       </View>
       {podpisy ? (
         <View style={{ flexDirection: "row", gap: 2, marginTop: 3 }}>
-          {podpisy.map((p, i) => <Text key={i} style={{ flex: 1, color: K.szary, fontSize: 9, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{i % co === 0 ? p : ""}</Text>)}
+          {podpisy.map((p, i) => <Text key={i} style={{ flex: 1, color: K.szary, fontSize: 10, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{i % co === 0 ? p : ""}</Text>)}
         </View>
       ) : null}
     </View>

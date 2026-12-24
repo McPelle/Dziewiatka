@@ -2394,7 +2394,9 @@ async function sekcja219Bledy() {
     // 6 ziaren = 180 meczów na tryb (było 2 = 60): przy 60 meczach próg 6% to 4 mecze — szum strumienia losowania (sesja 6, 22.12)
     // 12 ziaren = 360 meczów (łączenie 2.1.18): przy 180 meczach próg „≥10 goli w >1%” to już 2 mecze — po scaleniu c161f04a
     // (obie strony osobno zielone) wypadły dwa 10:0 na 180 (1,1%), przy 360 jest 0,6%; ten sam szum próby co przy 2 → 6
-    const r = spawnSync("npx", ["tsx", "scripts/latka219/wyniki-dominatora.ts", "--plus", "25", "--ziarna", "2026,7,42,11,5,99,3,13,77,123,500,808", "--prog"], { cwd: GRA, encoding: "utf8", timeout: 900000 });
+    // 48 ziaren = 1440 meczów (2.1.20, sesja 4): przy 360 próg „≥10 goli w >1%” to 4 mecze — po zmianie urazów (inny strumień
+    // losowania) wypadło 7/360 (1,9%), a na 24 innych ziarnach 0,4% = baza; 48 ziaren: baza 0,4%, z urazami 0,8% — kryterium bez zmian
+    const r = spawnSync("npx", ["tsx", "scripts/latka219/wyniki-dominatora.ts", "--plus", "25", "--ziarna", "2026,7,42,11,5,99,3,13,77,123,500,808,1,2,4,6,8,9,10,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41", "--prog"], { cwd: GRA, encoding: "utf8", timeout: 2400000 });
     const lin = (r.stdout ?? "").trim().split("\n").filter((x) => x.startsWith("+")); for (const x of lin) console.log("   " + x.slice(0, 160));
     ok(r.status === 0 && lin.length === 3, "dominator IV ligi (+25 OVR): wygrywa zwykle 2–5 bramkami, 8+ rzadko, bez seryjnych dwucyfrowych wyników");
   }
@@ -3721,13 +3723,16 @@ async function sekcja74PrzepisyIfab() {
     // P114: te same ustawienia taktyczne klubu gracza → ten sam kierunek i podobna siła efektu w meczu symulowanym (MS) i na żywo (MG)
     const lg = s.ligi[0], ja = lg.kluby[5]; s.mojKlub = ja; const tk0 = JSON.parse(JSON.stringify(s.taktyka));
     const T: Record<string, any> = { T0: { formacja: "4-4-2", nastawienie: "zrownowazone", pressing: "sredni", tempo: "normalne" }, T1: { formacja: "4-3-3", nastawienie: "ofensywne", pressing: "wysoki", tempo: "szybkie" }, T2: { formacja: "5-3-2", nastawienie: "obronne", pressing: "niski", tempo: "wolne" } };
-    const E: Record<string, [number, number, number, number]> = {}; const NT = 60; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
-    for (const [nm, tt] of Object.entries(T)) { const e: [number, number, number, number] = [0, 0, 0, 0];
-      for (let i = 0; i < NT; i++) { const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
+    // sesja 6 (2.1.21, jak S4 05e12d7ae w VAR): pierwsze 60 meczów na komórkę jak dotąd (ten sam strumień RNG dla dalszych kontroli),
+    // dodatkowe 120 na odizolowanym strumieniu i z migawką stanu — mniejszy szum przy tych samych kryteriach
+    const E: Record<string, [number, number, number, number]> = {}; const NT0 = 60, NT = 180; // tolerancje ≈ 2 błędy standardowe różnicy (60 meczów na komórkę)
+    for (const [ti, [nm, tt]] of Object.entries(T).entries()) { const e: [number, number, number, number] = [0, 0, 0, 0]; let r0 = Math.random, t0 = Date.now, stan0 = "";
+      for (let i = 0; i < NT; i++) { if (i === NT0) { r0 = Math.random; t0 = Date.now; stan0 = JSON.stringify(s); ustawZiarno(11414 + 1000 * ti); } const ryw = lg.kluby.filter((x) => x !== ja)[i % (lg.kluby.length - 1)]; s.kolejka = 950 + i;
         resetW(); const sk = autoSklad(s, ja, tt.formacja); Object.assign(s.taktyka, tt, { sklad: sk, auto: false });
         const w = cisza(() => zagrajMecz(s, { klubId: ja, sklad: sk, formacja: tt.formacja, nastawienie: tt.nastawienie }, { klubId: ryw, sklad: autoSklad(s, ryw, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true, { mojaStrona: "dom" }));
         resetW(); Object.assign(s.taktyka, tt, { sklad: sk }); const m = cisza(() => rozpocznijMeczNaZywo(s, ja, ryw)); cisza(() => dograjDoKonca(s, m));
         e[0] += w.gd / NT; e[1] += w.gg / NT; e[2] += m.gd / NT; e[3] += m.gg / NT; }
+      { Math.random = r0; Date.now = t0; const st = JSON.parse(stan0); for (const k of Object.keys(s)) if (!(k in st)) delete (s as any)[k]; Object.assign(s, st); } // stan i strumień sprzed dodatkowych meczów
       E[nm] = e; }
     s.taktyka = tk0; s.kolejka = kol0J; s.mojKlub = moj0;
     const dl = (a: string, j: number) => E[a][j] - E.T0[j];
@@ -3985,6 +3990,19 @@ async function sekcjaK1DuetKomentatorow() {
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");
   ok(/duetMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /this\.duet = k\.duet \?\? duetMeczu/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "mecz grany: napisy przydzielają duet, komentator bez duetu i tak tworzy 2 osoby (nigdy sam spiker)");
+  { // 2.1.20 (sesja 3, pkt 4): każdy komentator ma własny głos i styl z DNA; lektor widoku 2D mówi głosem sprawozdawcy duetu, nie ogólnym „komentator”
+    const osoby = new Map<string, { dna: number; mowa: { tempo: number; ton: number; glos: number }; cechy: unknown; pow: string[] }>();
+    for (const d of dm) for (const o of [d.sprawozdawca, d.ekspert]) osoby.set(o.id, { dna: o.dna, mowa: o.mowa, cechy: o.cechy, pow: o.powiedzonka });
+    const dnaU = new Set([...osoby.values()].map((o) => o.dna)).size, glosU = new Set([...osoby.values()].map((o) => `${o.dna}|${o.mowa.tempo.toFixed(3)}|${o.mowa.ton.toFixed(3)}`)).size;
+    const styl = new Set([...osoby.values()].map((o) => JSON.stringify([o.cechy, o.pow]))).size;
+    ok(osoby.size > 50 && dnaU === osoby.size && glosU === osoby.size, `każdy komentator ma własne DNA i głos (${osoby.size} osób, ${dnaU} DNA, ${glosU} profili głosu)`);
+    ok(styl >= osoby.size * 0.9, `styl (cechy + powiedzonka) różny u ${styl}/${osoby.size} komentatorów`);
+    const mz = czytaj("src/ui/MeczNaZywo.tsx");
+    ok(/duetZMeczu\(/.test(mz) && /\.\.\.glosSprawozdawcy\(\)/.test(mz) && !/"komentator", \{[^}]*kto: "komentator", plec: "M" \}/.test(mz), "lektor widoku 2D: głos sprawozdawcy duetu (id, DNA, wiek, płeć, tempo mowy)");
+    const OD = await import("../../src/engine/odmiana");
+    ok(OD.dopKlubu("MKS Grom Michałowice") === "MKS Gromu Michałowice" && OD.narzKlubu("TS Wisła Limanowa") === "TS Wisłą Limanowa" && OD.dopKlubu("GKS Katowice") === "GKS Katowice" && OD.dopKlubu("LKS Wińsko") === "LKS Wińsko" && OD.dopKlubu("Widzew Łódź") === "Widzewa Łódź",
+      "odmiana klubu ze skrótem w komentarzu: skrót zostaje, rdzeń w przypadku („dla MKS Gromu Michałowice”, „z TS Wisłą Limanowa”; GKS Katowice, LKS Wińsko bez zmian)");
+  }
   // K3–K4: pula komentatorów świata w stanie gry (s.komentatorzy) — na kopiach światów (nie zmieniamy stanu innych sekcji)
   const km = structuredClone(m), kz = structuredClone(z);
   const pm = D.stanKomentatorow(km), pz = D.stanKomentatorow(kz);
@@ -4663,18 +4681,53 @@ async function sekcja100HalaSesja3() {
         for (const [d, kod] of [["futsal", "fEkstra"], ["plaza", "pEkstra"]] as const) { const L = LG.ligaFP(s2, kod, s2.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s2, L, 0, i, j);
           const nz: [string, string] = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const f = DZ.wypowiedziMinutyFP(s2, L, 0, m, nz); let gk = 0, sp = 0;
           for (let t = 0; t < (d === "futsal" ? 40 : 36); t++) { const w = f(t); gk += w.komentator.filter((x) => x.startsWith("GOL!")).length; sp += w.spiker.length; }
-          const st = DZ.startDzwiekuFP(L, nz, 300, 500, d === "futsal" ? { hala: { dl: 49, sz: 46, wys: 13.5, sufitAkustyczny: false }, pojemnosc: 1389, nazwaHali: "Hala" } : undefined);
+          const st = DZ.startDzwiekuFP(L, nz, 300, 500, d === "futsal" ? { hala: { dl: 49, sz: 46, wys: 13.5 }, pojemnosc: 1389, nazwaHali: "Hala" } : undefined);
           okD &&= gk === m.ga + m.gb && sp === m.ga && (d === "futsal" ? !!(st as any).hala && st.zadaszenie === "pelne" : st.pogoda === "slonce" && st.zadaszenie === "brak");
           wy.push(`${d}: komentator ${gk} goli, spiker ${sp} (gospodarze ${m.ga})`); }
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
+    { // 2.1.20 (sesja 3): strój bramkarza wg Przepisu 4 (FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, s. 38–39)
+      const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const bf = PD.szczegolyDyscypliny3d("futsal", 40, 20).stroj.bramkarz, bp = PD.szczegolyDyscypliny3d("plaza", 36, 27).stroj.bramkarz;
+      ok([bf, bp].every((b) => b.dlugieSpodnie && b.rekawice === "dozwolone" && b.ochraniaczeKolan === "dozwolone") && bp.czapka && !bf.czapka,
+        "bramkarz hali i plaży: długie spodnie, rękawice i miękkie ochraniacze kolan dozwolone (Przepis 4 pkt 4 obu dyscyplin); czapka bramkarza tylko na plaży"); }
+    { // 2.1.20 (sesja 3): oprawa TV meczu 3D hali i plaży — MostOprawyFP sesji 7 jako nakładka 2D; tablica z relacji do bieżącej minuty
+      const m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      const LG = await import("../../src/engine/futsalPlaza/liga"), GT = await import("../../src/engine/futsalPlaza/grafikaTV"), RL = await import("../../src/engine/futsalPlaza/relacja"); ustawZiarno(77); const s7 = nowaGra("Oprawa FP") as any; const wy: string[] = []; let okT = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = LG.ligaFP(s7, kod, s7.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s7, L, 0, i, j); const w = RL.relacjaMeczu(s7, L, 0, m);
+        const k = GT.tablicaTV(L, m.a, m.b, w, w.length), p = GT.tablicaTV(L, m.a, m.b, w, 1); const rem = L.dysc === "plaza" && m.dk;
+        okT &&= (rem || (k.ga === m.ga && k.gb === m.gb)) && p.ga + p.gb <= k.ga + k.gb; wy.push(`${kod}: ${k.ga}:${k.gb} (liga ${m.ga}:${m.gb})`); }
+      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && /!(\(o\.hala && )?mostOprawyAktywny\(\)\)? && <Tabelka/.test(g3),
+        `mecz 3D hali i plaży: belka oprawy TV (MostOprawyFP) jako nakładka 2D, wynik narasta z relacją do bieżącej minuty, bez drugiej tabelki HUD (${wy.join("; ")})`); }
+    { // 2.1.20 (audyt komentarza 11 × 11): bez powtórzeń tej samej frazy w meczu (EK i klasa C), pamięć fraz w meczu (zapis 1:1)
+      const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+      const MZ2 = await import("../../src/engine/meczNaZywo"); ustawZiarno(42); const s5 = nowaGra("Komentarz") as any; s5.mojKlub = s5.ligi[s5.ligi.length - 2].kluby[0]; const wy: string[] = []; let okP = true;
+      for (const li of [0, 8]) { const L = s5.ligi[li]; let dup = 0;
+        for (let i = 0; i < 6; i++) { const [d, g] = L.terminarz[i % L.terminarz.length][0]; const sx = JSON.parse(JSON.stringify(s5)); const m: any = cisza(() => MZ2.rozpocznijMeczNaZywo(sx, d, g, { ziarno: 900 + i })); cisza(() => MZ2.dograjDoKonca(sx, m));
+          const c = new Map<string, number>(); for (const x of m.komentarz) if (["akcja", "kibice", "info", "taktyka"].includes(x.typ)) { const n = String(x.tekst).replace(/\d+/g, "#"); c.set(n, (c.get(n) ?? 0) + 1); }
+          for (const v of c.values()) if (v > 1) dup += v - 1; okP &&= Array.isArray(m.frazy) && m.frazy.length > 0; }
+        okP &&= dup === 0; wy.push(`${L.nazwa}: powtórzeń ${dup} w 6 meczach`); }
+      ok(okP, `komentarz bez powtórzeń tej samej frazy w meczu (linie opisowe; gole, kartki, VAR, doliczony — zawsze): ${wy.join("; ")}`); }
+    { // 2.1.20: kadry hali i plaży z prawdziwych osób świata (skladyFP) — ta sama osoba co w 11 × 11
+      const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const LG3 = await import("../../src/engine/futsalPlaza/liga"); const SM = await import("../../src/ui/futsalPlaza/scenaMeczuFP");
+      const s4 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const wy: string[] = []; let okK = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = LG3.ligaFP(s4, kod, s4.sezon, undefined); const t0 = Date.now(); const K = SK.kadryLigiFP(s4, L); const ms = Date.now() - t0;
+        const wszy = K.flat(); const pelne = K.filter((k: string[]) => k.length >= 5).length;
+        okK &&= new Set(wszy).size === wszy.length && wszy.every((id: string) => !!s4.zawodnicy[id] && s4.zawodnicy[id].wiek >= 18) && K.every((k: string[]) => !k.length || s4.zawodnicy[k[0]].poz === "BR")
+          && K.every((k: string[]) => { const n = k.map((id) => s4.zawodnicy[id].numer).filter(Boolean); return new Set(n).size === n.length; }) && pelne === L.druzyny.length && ms < 4000;
+        const [i, j] = L.terminarz[0][0]; const m = LG3.symulujMecz(s4, L, 0, i, j); const sc = SM.scenaMeczuFP(s4, L, 0, m, { nazwa: "O", dysc: L.dysc, dl: 40, szer: 20, pojemnosc: 300 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
+        okK &&= sc.hala.zrodlo.sklady.every((x: string[]) => x.every((id) => !!s4.zawodnicy[id]));
+        wy.push(`${L.nazwa}: ${L.druzyny.length} kadr, ${wszy.length} osób, ${ms} ms`); }
+      ok(okK, `kadry hali i plaży z prawdziwych osób świata (DNA, nazwisko, numer — jak w 11 × 11; każdy w jednej drużynie, pełnoletni, bramkarz pierwszy, numery bez powtórzeń): ${wy.join("; ")}`); }
     { // 2.1.20: kontrakty strojowe hali i plaży ze wspólnego kodu 11 × 11 (umowyKlubu, umowaButowOsoby) — bez kopii
       const UM = await import("../../src/engine/futsalPlaza/umowy"); const SK = await import("../../src/engine/generatorReklamStroju/sponsorzyKlubu"); const KG = await import("../../src/engine/kompletMeczowy/getry");
       const LG2 = await import("../../src/engine/futsalPlaza/liga"); const s3 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = LG2.ligaFP(s3, "fEkstra", s3.sezon, undefined); const nz = L.druzyny[2].nazwa;
       const u = UM.umowyDruzynyFP(s3, L, nz), w = SK.umowyKlubu(s3, { id: `fp:${L.key}:2`, nazwa: nz, poziom: UM.szczebelFinansowyFP(L) });
       const zid = Object.keys(s3.zawodnicy).find((id) => s3.zawodnicy[id].klubId && s3.kluby[s3.zawodnicy[id].klubId])!, z = s3.zawodnicy[zid]; const b = UM.umowaButowFP(s3, zid), b11 = KG.umowaButowOsoby({ id: zid, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: s3.kluby[z.klubId].poziom });
       const kod = czytaj("src/engine/futsalPlaza/umowy.ts");
+      const nfp = UM.naszywkiFP(s3, L, nz); const rek = nfp.naszywki.filter((n: any) => n.miejsce === "rekawPrawy");
+      ok(rek.length === 1 && rek[0].emblemat.typ === "liga" && !/ekstraklas|betclic|^l[123]$/i.test(rek[0].id + JSON.stringify(rek[0].emblemat)) && !nfp.naszywki.some((n: any) => n.miejsce === "sliniak"),
+        `naszywka rozgrywek hali (wspólny kod 11 × 11): ${rek[0]?.nazwa} — znak związku (PZPN / wojewódzki ZPN), bez naszywek lig 11-osobowych`);
       ok(!!u.producent && u.producent === w.find((x: any) => x.typ === "producent")?.nazwa && u.sponsorzy.length === w.length - 1 && b?.marka === b11.marka && /umowyKlubu\(s,/.test(kod) && /umowaButowOsoby\(/.test(kod) && !/nazwaSponsoraGen|markaStrojowZPuli/.test(kod),
         `kontrakty strojowe hali i plaży ze wspólnego kodu 11 × 11: ${nz} — producent ${u.producent}, sponsorów ${u.sponsorzy.length}; buty osoby ${b?.marka} = te same co w 11 × 11`); }
     { const H3 = await import("../../src/ui/futsalPlaza/hala3d"); const h = H3.zbudujHale({ nazwa: "Hala Sportowa", dl: 40, szer: 20, pojemnosc: 1500 }, false); const ak = h.grupa.userData.akustyka;
@@ -5111,7 +5164,7 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), I = FP.ligaFP(s, "fI", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
       const bE = FP.budzetDruzyny(s, E, E.druzyny[0].nazwa, 150), bI = FP.budzetDruzyny(s, I, I.druzyny[0].nazwa, 100), bB = FP.budzetDruzyny(s, B, B.druzyny[0].nazwa, 100);
-      const sp = (b: any) => b.przychody.find((x: any) => x.tytul === "sponsor tytularny").kwota;
+      const sp = (b: any) => b.przychody.filter((x: any) => x.tytul.startsWith("sponsor — ")).reduce((a: number, x: any) => a + x.kwota, 0); // 2.1.20: sponsorzy z umów (wspólny kod 11 × 11)
       ok(bE.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota === 0 && bI.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota > 0 && sp(bE) > sp(bI) && bB.koszty.some((x: any) => x.tytul === "wpisowe" && x.kwota === 1000) && FP.NAGRODY_REGULAMINOWE.superpuchar.join() === "10000,5000" && bE.saldo === bE.przychody.reduce((a: number, x: any) => a + x.kwota, 0) - bE.koszty.reduce((a: number, x: any) => a + x.kwota, 0), "H32 — budżet: sędziów Ekstraklasy pokrywa PZPN, wpisowe plaży 1000 zł (regulamin), nagrody Superpucharu 10 000 / 5 000 zł, sponsorzy wg szczebla (model), saldo"); }
     // H33: okna rejestracyjne w futsalu (FE art. 9.3, PZPN II/25 art. 10) i plaży (II/29 art. 5 ust. 5); uprawnienie od okna
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
@@ -5141,6 +5194,196 @@ async function sekcja100HalaSesja3() {
         sg.push(`${przed}|${po.moze}`);
       }
       ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
+    // 2.1.20 (transfer 11 × 11 ↔ hala, uchwała PZPN VII/104, 3 sezony): zmiana klubu macierzystego wygasza zgodę (nowa zgoda w Extranecie),
+    //   klub z sekcją futsalu — gra tylko w sekcji własnego klubu (art. 3), w sezonie jeden klub drugiej dyscypliny (art. 4), nowy sezon — wolny wybór
+    { const ZG = await import("../../src/engine/futsalPlaza/zgoda"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-09-10", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && x.kontraktTyp && x.kontraktTyp !== "amator" && !ZG.sekcjaFutsalu(s, x.klubId)); const o: any = FS.osobaFP(s, z.id);
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); o.klauzula = "zaZgoda"; o.zgody.futsal = { dysc: "futsal", status: "udzielona", klubId: z.klubId, sezon: 2026, d: 0 };
+      o.oferty = [{ id: "t1", dysc: "futsal", druzyna: E.druzyny[2].nazwa, miasto: E.druzyny[2].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 }]; FP.przyjmijOferteFP(s, z.id, "t1");
+      const przed = FP.uprawnienie(s, z, "futsal", E.druzyny[2].nazwa).moze;
+      const sek: any = Object.values(s.kluby).find((k: any) => ZG.sekcjaFutsalu(s, k.id) && k.id !== z.klubId); const stary = z.klubId; z.klubId = sek.id; ZG.zgodyDnia(s, z);
+      const wygasla = o.zgody.futsal?.status === "wygasla"; const u2 = FP.uprawnienie(s, z, "futsal", E.druzyny[2].nazwa); const uSek = FP.uprawnienie(s, z, "futsal", `${sek.nazwa} Futsal`);
+      z.klubId = stary; const drugi = FP.uprawnienie(s, z, "futsal", E.druzyny[5].nazwa);
+      s.okres = { start: "2027-09-10", dzien: 0 }; const nowySez = FP.uprawnienie(s, z, "futsal", E.druzyny[5].nazwa);
+      ok(przed && wygasla && !u2.moze && (u2.wlasnaSekcja || /sekcj/.test(u2.powod)) && !drugi.moze && /drugi klub|już klub/.test(drugi.powod) && !/drugi klub|już klub/.test(nowySez.powod) && !/sekcj/.test(uSek.powod.replace("sekcja futsalu własnego klubu", "")) ,
+        `transfer 11 × 11 ↔ hala (VII/104): zgoda wygasa przy zmianie klubu macierzystego; klub z sekcją — tylko własna sekcja („${u2.powod}”); drugi klub w sezonie — nie („${drugi.powod}”); nowy sezon — bez blokady`); }
+    // 2.1.20 (poziom podstawowy): zarząd sekcji — cel sezonu wg rangi drużyny i stref regulaminu (zasada zarządu 11 × 11, wspólne celMiejsca)
+    { const ZR = await import("../../src/engine/futsalPlaza/zarzad"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const cel = (L: any, naj: boolean) => { const d = L.druzyny.slice().sort((a: any, b: any) => (naj ? b.sila - a.sila : a.sila - b.sila))[0]; return ZR.celZarzaduFP(L, d.nazwa)!; };
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), II = FP.ligaFP(s, "fII", 2026, "mazowieckie"), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie");
+      const e1 = cel(E, true), e2 = cel(E, false), i1 = cel(II, true), z2 = cel(Z, false);
+      E.wyniki = E.terminarz.map((_: any, k: number) => E.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, E, k, a, b))); const ek = cel(E, true);
+      ok(e1.cel === "Miejsce w pierwszej czwórce" && e1.prog === 4 && e2.cel === "Utrzymanie" && e2.prog === 13 && i1.cel === "Awans" && i1.prog === 1 && /^Miejsce w pierwszej/.test(z2.cel) && z2.prog < Z.druzyny.length && ["spełniony", "niespełniony"].includes(ek.stan) && !!ek.miejsce,
+        `zarząd sekcji: FE — czołówka „pierwsza czwórka”, najsłabszy — utrzymanie (13.), II liga — awans, III liga bez spadku — ${z2.cel.toLowerCase()}; po sezonie ocena (${ek.stan}, ${ek.miejsce}. miejsce)`); }
+    // 2.1.20 (audyt rozgrywek FP, 3 sezony): liczba drużyn, mecz i rewanż (plaża — każdy z każdym), strefy wg regulaminów; bilans awansów i spadków
+    //   FE art. 4.2 / 4.2.1 / 7.1–7.2 (tekst jednolity 28.08.2024): 16 drużyn, 1–8 play-off, 14–16 spadek ↔ 2 zwycięzców grup I ligi + zwycięzca barażu wicemistrzów
+    { const PI = await import("../../src/engine/futsalPlaza/piramida"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okR = true;
+      const ile = (kod: string, n: number, r: string) => Array.from({ length: n }, (_, i) => PI.strefa(kod, i + 1, n)).filter((x) => x === r).length;
+      for (const sez of [2026, 2027, 2028]) {
+        const L = (kod: string, woj?: string) => FP.ligaFP(s, kod, kod.startsWith("p") ? sez + 1 : sez, woj);
+        const E = L("fEkstra"), I = L("fI", "mazowieckie"), II = L("fII", "mazowieckie"), Z = L("fZPN", "mazowieckie"), PE = L("pEkstra"), P1 = L("pI");
+        const rr = (X: any, dwa: boolean) => { const c = new Map<string, number>(); for (const k of X.terminarz) for (const [a, b] of k) { const q = dwa ? `${a}-${b}` : [a, b].sort().join("-"); c.set(q, (c.get(q) ?? 0) + 1); } const n = X.druzyny.length; return c.size === (dwa ? n * (n - 1) : n * (n - 1) / 2) - (dwa && X.kod === "fEkstra" && sez === 2026 ? 1 : 0) && [...c.values()].every((v) => v === 1 || (X.kod === "fEkstra" && sez === 2026 && v === 2)); };
+        const n = (X: any) => X.druzyny.length;
+        okR &&= n(E) === 16 && n(I) === 12 && n(II) === 8 && n(PE) === 10 && rr(E, true) && rr(I, true) && rr(II, true) && rr(Z, true) && rr(PE, false) && rr(P1, false)
+          && ile("fEkstra", 16, "playoff") === 8 && ile("fEkstra", 16, "spadek") === 3 && 2 * ile("fI", 12, "awans") + 1 === ile("fEkstra", 16, "spadek")
+          && 2 * ile("fI", 12, "spadek") === 4 * ile("fII", 8, "awans") && 4 * ile("fII", 8, "spadek") === 8 && ile("pEkstra", 10, "spadek") === ile("pI", 8, "awans") && ile("pEkstra", 10, "mp") === 8;
+        wy.push(`${sez}: FE ${n(E)}/${E.terminarz.length} kol., I liga ${n(I)}, II liga ${n(II)}, plaża ${n(PE)}`); }
+      ok(okR, `rozgrywki hali i plaży w 3 sezonach: liczba drużyn, mecz i rewanż, strefy i bilans awansów i spadków między szczeblami (${wy.join("; ")}; FE 2026/27 — para Przemyśl–Katowice jak w opublikowanym terminarzu)`); }
+    // 2.1.20 (kalendarz FP): kolizja z meczem ligowym 11 × 11 także u zawodników klubów AI (VII/104) i okna kadr futsalu FIFA (IMC 2025–2028)
+    { const KA = await import("../../src/engine/kalendarz"), KD = await import("../../src/engine/futsalPlaza/kadry"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
+      const kl: any = Object.values(s.kluby).find((k: any) => k.id !== s.mojKlub && k.poziom === 5 && s.ligi[4]?.kluby.includes(k.id)); const liga = s.ligi[kl.poziom - 1];
+      const pon = KA.poniedzialekTygodnia(KA.dateKolejki(s.sezon, liga.terminarz.length, 3, KA.kalendarzSzczebla(liga.nazwa, liga.poziom)));
+      const dni = Array.from({ length: 7 }, (_, i) => { const d = new Date(pon); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+      const graWDni = dni.filter((d) => KA.meczLigowyKlubuWDniu(s, kl.id, d));
+      const o26 = KD.oknaFifaFutsal(2026), o30 = KD.oknaFifaFutsal(2030); const os: any = { kadry: [{ od: "2026-10-12", do: "2026-10-21" }] };
+      ok(graWDni.length === 1 && ["5", "6"].includes(String((new Date(graWDni[0]).getDay() + 6) % 7)) && o26.length === 4 && o26[0].od === "2026-04-06" && o26[3].typ === "II" && o30.length === 5 && KD.naZgrupowaniu(os, "2026-10-17") && !KD.naZgrupowaniu(os, "2026-10-22")
+        && /meczLigowyKlubuWDniu\(s, g\.z\.klubId/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /naZgrupowaniu\(g\.o/.test(czytaj("src/engine/futsalPlaza/dzien.ts")),
+        `kalendarz hali: klub AI gra mecz ligowy w ${graWDni[0]} (sobota/niedziela tygodnia kolejki) — zawodnik łączący opuszcza mecz hali tego dnia; okna FIFA futsalu 2026: ${o26.map((w) => w.od.slice(5)).join(", ")}; po 2028 — jak 2027 (MODEL); zgrupowanie blokuje mecz klubowy`); }
+    // 2.1.20 (kadry FP wspólnym kodem 11 × 11): prawo gry dla Polski (kwalifikujeSieDoPolski) w progu powołań hali i plaży; powołanie 11 × 11 (naKadrze) blokuje mecz hali
+    { const KD = await import("../../src/engine/futsalPlaza/kadry"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.wiek >= 22 && x.wiek <= 30 && (!x.kraj || x.kraj === "Polska")); const o: any = FS.osobaFP(s, z.id);
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); o.udzial.futsal = { dysc: "futsal", druzyna: E.druzyny[0].nazwa, ligaKey: E.key }; o.rating.futsal = 90; z.uraz = null;
+      const pl = KD.progKadry(s, z, o, "fA"); z.kraj = "Brazylia"; const br = KD.progKadry(s, z, o, "fA");
+      ok(pl && !br && /naKadrze\(s, g\.z\.id, L\.terminy\[k\]\)/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /progKadry\(s, z, o, kod\)/.test(czytaj("src/engine/futsalPlaza/kadry.ts")),
+        "kadry hali i plaży: powołanie tylko z prawem gry dla Polski (wspólna reguła 11 × 11), zgrupowanie reprezentacji 11 × 11 blokuje mecz hali (naKadrze)"); }
+    // 2.1.20 (kalibracja FE z oficjalnymi sprawozdaniami 2025/26, 240 meczów): gole 6,96 (dom 3,82, gość 3,14), W/R/P gospodarzy 0,48/0,15/0,37,
+    //   czerwone 0,183 na mecz — gra w normie (błąd próby 240 meczów: gole ±0,35, remisy ±0,045, czerwone ±0,055)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const W: any[] = [];
+      for (const rok of [2026, 2027, 2028, 2029]) { const L = FP.ligaFP(s, "fEkstra", rok, undefined); L.terminarz.forEach((k: any, ki: number) => k.forEach(([a, b]: [number, number]) => W.push(FP.symulujMecz(s, L, ki, a, b)))); }
+      const sr = (f: (m: any) => number) => W.reduce((x, m) => x + f(m), 0) / W.length;
+      const g = sr((m) => m.ga + m.gb), rem = sr((m) => +(m.ga === m.gb)), cz = sr((m) => (m.czerw?.[0] ?? 0) + (m.czerw?.[1] ?? 0)), dom = sr((m) => +(m.ga > m.gb)); const zo = sr((m) => (m.zolte?.[0] ?? 0) + (m.zolte?.[1] ?? 0));
+      ok(Math.abs(g - 6.96) <= 0.35 && Math.abs(rem - 0.15) <= 0.045 && Math.abs(cz - 0.183) <= 0.055 && Math.abs(dom - 0.48) <= 0.065 && Math.abs(zo - 1.63) <= 0.25,
+        `kalibracja FE (${W.length} meczów): gole ${g.toFixed(2)} (norma 6,96), remisy ${rem.toFixed(3)} (0,15), wygrane gospodarzy ${dom.toFixed(2)} (0,48), czerwone ${cz.toFixed(3)} (0,183), żółte ${zo.toFixed(2)} (1,63)`); }
+    // 2.1.20 (trening hali i plaży wspólną jednostką 11 × 11 — audyt sesji 5): fokusDotyczy + rozwinCel
+    { const KU = await import("../../src/engine/generatorTreningu/katalogUm"), TR = await import("../../src/engine/futsalPlaza/trening");
+      const tr = czytaj("src/engine/futsalPlaza/trening.ts"); const br: any = { poz: "BR", wiek: 24 } as any;
+      const techF = TR.PROGRAMY.futsal.flatMap((p: any) => p.cechy).filter((c: string) => !KU.fokusDotyczy(br, c as any));
+      ok(/rozwinCel\(z, k, dd\)/.test(tr) && /fokusDotyczy\(z, c\)/.test(tr) && !/rozwinUmiejetnosc/.test(tr), `trening hali i plaży: rozwój przez wspólne rozwinCel i fokusDotyczy (bramkarz pomija cele techniczne z pola: ${[...new Set(techF)].join(", ") || "—"})`); }
+    // 2.1.20 (finanse sekcji FP, 3 sezony): plan budżetu jak kluby 11 × 11 (fundusz zawodników z przychodów − koszty − MARGINES; amatorzy — gmina i składki),
+    //   ochrona (ochronaAI), premie amatorów (PREMIA_ZWYCIESTWA_AMATOROW), kara FE art. 14.2; deficyt ≤ 10% drużyn w każdej lidze
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okF = true;
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fII", "mazowieckie"], ["fZPN", "mazowieckie"], ["pEkstra", undefined], ["pI", undefined]] as const) { const sal: number[] = [];
+        for (const sez of [2026, 2027, 2028]) { const L = FP.ligaFP(s, kod, kod.startsWith("p") ? sez + 1 : sez, woj); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
+          for (const d of L.druzyny) { const b = FP.budzetDruzyny(s, L, d.nazwa, kod === "fEkstra" ? 150 : 60); sal.push(b.saldo); if (kod === "fEkstra") okF &&= b.koszty.some((x: any) => x.tytul.startsWith("wynagrodzenia") && x.kwota > 0) && b.koszty.some((x: any) => /bezpieczeństwo/.test(x.tytul)); } }
+        const minus = sal.filter((x) => x < -1000).length / sal.length; okF &&= minus <= 0.1; wy.push(`${kod} ${Math.round(minus * 100)}%`); }
+      ok(okF, `finanse sekcji hali i plaży (3 sezony): plan budżetu jak w 11 × 11, drużyny z deficytem ponad 1000 zł: ${wy.join(", ")}`); }
+    // 2.1.20: statystyki hali i plaży w historii kariery (wspólny komponent profilu menedżera i kariery zawodnika)
+    { const hk = czytaj("src/ui/HistoriaKariery.tsx"), pz = czytaj("src/ui/ProfilZawodnika.tsx"), kz = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
+      ok(/<HalaIPlaza s=\{s\} z=\{z\} \/>/.test(hk) && /statystykiKadry\(o\)/.test(hk) && /odczytFP\(s\)/.test(hk) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(pz) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(kz),
+        "historia kariery: sezony w hali i na plaży (mecze, gole, kartki), sumy i reprezentacje futsalu i plaży — ten sam komponent w profilu (menedżer) i karierze zawodnika"); }
+    // 2.1.20 (juniorzy FP z akademią klubu 11 × 11): drużyny akademii klubów z sekcją futsalu w eliminacjach MMP U-19 / U-17 (siła z ligi juniorów — silaJun)
+    { const MM = await import("../../src/engine/futsalPlaza/mlodziez"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-09-01", dzien: 0 };
+      const ile = (["U-19", "U-17"] as const).map((kat) => { const E = MM.edycjaMMP(s, kat, 2026); const n = E.druzyny.map((d: any) => d.nazwa); return { ak: E.druzyny.filter((d: any) => d.nazwa.endsWith(` Futsal ${kat}`)).length, dup: n.length - new Set(n).size, n: E.druzyny.length }; });
+      ok(ile.every((x) => x.ak > 0 && x.dup === 0 && x.n === 66), `MMP U-19 i U-17: drużyny akademii klubów z sekcją futsalu w eliminacjach (${ile.map((x) => x.ak).join(" / ")}), bez duplikatów, 66 drużyn`); }
+    // 2.1.20 (rynek FP): jedna liga preferowana na zawodnika i dyscyplinę — bez duplikatów między ligami futsalu, bez pustych kadr, bramkarz
+    { const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const c = new Map<string, number>(); let puste = 0, bezBR = 0, n = 0;
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fI", "śląskie"], ["fII", "mazowieckie"], ["fII", "małopolskie"], ["fZPN", "małopolskie"]] as const) {
+        const L = FP.ligaFP(s, kod, s.sezon, woj); for (const k of SK.kadryLigiFP(s, L)) { n++; if (!k.length) puste++; if (!k.some((id: string) => s.zawodnicy[id]?.poz === "BR")) bezBR++; for (const id of k) c.set(id, (c.get(id) ?? 0) + 1); } }
+      const dup = [...c.values()].filter((v) => v > 1).length;
+      ok(dup === 0 && puste === 0 && bezBR === 0, `kadry lig futsalu (${n} drużyn, ${c.size} zawodników): duplikaty ${dup}, puste ${puste}, bez bramkarza ${bezBR} — jedna drużyna futsalu na zawodnika w sezonie (VII/104 art. 4)`); }
+    // 2.1.20 (asystent AUTO meczu FP, ta sama funkcja dla gracza i AI): najlepsza piątka, zmiany hokejowe blokami, lotny bramkarz w końcówce
+    { const AS = await import("../../src/engine/futsalPlaza/asystentFP"), SK = await import("../../src/engine/futsalPlaza/skladyFP"), MF = await import("../../src/engine/futsalPlaza/minutaFP"), LG = await import("../../src/engine/futsalPlaza/liga");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const sk = SK.skladMeczowyFP(s, L, 0);
+      const pole = sk.piatka.slice(1); const okP = s.zawodnicy[sk.piatka[0]]?.poz === "BR" && sk.lawka.filter((id: string) => s.zawodnicy[id]?.poz !== "BR").every((id: string) => pole.every((x: string) => FP.ocenaDyscypliny(s.zawodnicy[x], "futsal") >= FP.ocenaDyscypliny(s.zawodnicy[id], "futsal")));
+      const n2 = AS.naBoiskuAuto(s, sk.piatka, sk.lawka, 5), n1 = AS.naBoiskuAuto(s, sk.piatka, sk.lawka, 2);
+      const okR = n1.join() === sk.piatka.join() && n2[0] === sk.piatka[0] && n2.slice(1).every((id: string) => !pole.includes(id) || sk.lawka.filter((x: string) => s.zawodnicy[x]?.poz !== "BR").length < 4);
+      const okL = AS.lotnyAuto("futsal", 37, 2, 3) && AS.lotnyAuto("futsal", 36, 1, 3) && !AS.lotnyAuto("futsal", 30, 2, 3) && !AS.lotnyAuto("futsal", 38, 1, 4) && !AS.lotnyAuto("plaza", 34, 1, 2) && !AS.lotnyAuto("futsal", 38, 3, 3);
+      const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s, L, 0, i, j); const mi = MF.minutaFP(s, L, 0, m, 37, [sk.piatka, sk.piatka], [sk.lawka, sk.lawka]);
+      ok(okP && okR && okL && Array.isArray(mi.lotny) && mi.naBoisku?.length === 2 && /piatkaAuto\(s, k, L\.dysc/.test(czytaj("src/engine/futsalPlaza/skladyFP.ts")),
+        "asystent AUTO hali: bramkarz + 4 najlepszych z pola, zmiany hokejowe blokami (cykl 7 min), lotny bramkarz przy stracie 1–2 goli w ostatnich 5 min (futsal) — ta sama funkcja dla obu drużyn"); }
+    // 2.1.20: prawdziwe hale Futsal Ekstraklasy 2026/27 (data/haleFutsalu, sesja 7) w obiektach drużyn — nazwa, adres, pojemność ze źródła
+    { const HF = await import("../../src/data/haleFutsalu"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
+      const ob = L.druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 1) as any); const bo = ob[L.druzyny.findIndex((d: any) => d.nazwa === "BSF ABJ Bochnia")];
+      const realne = ob.filter((o: any, i: number) => HF.HALE_FUTSAL_EKSTRAKLASY_2026.some((h) => h.klub === L.druzyny[i].nazwa && h.hala === o.nazwa)).length;
+      ok(realne === HF.HALE_FUTSAL_EKSTRAKLASY_2026.length && bo?.pojemnosc === 698 && /Poniatowskiego/.test(bo?.adres ?? ""), `obiekty FE 2026/27: ${realne} prawdziwych hal (nazwa, adres, pojemność ze źródła; TEXOM Przemyśl — luka, hala z modelu)`); }
+    // 2.1.20 (plaża, format turniejowy — regulamin PZPN II/29 z 19.02.2026, 3 sezony): zjazdy piątek–niedziela po 3 kolejki, każdy z każdym,
+    //   bez remisów (dogrywka 3 min, karne — P136), punkty 3 / 2 po dogrywce / 1 po karnych (art. 8), turniej MP: miejsca 1–8, punkty startowe 2/2/1/1 (art. 2 ust. 3)
+    { const FN = await import("../../src/engine/futsalPlaza/finaly"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okB = true;
+      for (const rok of [2027, 2028, 2029]) { const L = FP.ligaFP(s, "pEkstra", rok, undefined); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
+        const dni = L.terminy.map((d: string) => new Date(d).getDay()); const zjazdy = new Set(L.terminy.map((d: string, i: number) => Math.floor(i / 3))).size;
+        const weekend = L.terminy.every((d: string, i: number) => i % 3 === 0 || (new Date(d).getTime() - new Date(L.terminy[i - 1]).getTime()) === 864e5) && dni.every((x: number) => x === 5 || x === 6 || x === 0);
+        const mecze = L.wyniki.flat() as any[]; const bezRemisu = mecze.every((m) => FP.zwyciezcaFP(m) !== null);
+        const pk = mecze.map((m) => FP.punktyFP("plaza", m)); const okPkt = mecze.every((m, i) => { const w = Math.max(...pk[i]); return w === (m.roz === "karne" ? 1 : m.roz === "dogr" ? 2 : 3) && Math.min(...pk[i]) === 0; });
+        const tab = FP.tabelaFP(L); const M: any = { key: "t", typ: "mp", dysc: "plaza", sezon: rok, nazwa: "MP", druzyny: tab.slice(0, 8).map((w: any) => ({ nazwa: w.nazwa, miasto: "", sila: L.druzyny[w.i].sila })), mecze: [], pokazane: 0, klasyfikacja: [], koniec: "" };
+        FN.turniejMP(s, M, "2027-08-20"); const start = M.druzyny.map((d: any) => d.start).join(",");
+        okB &&= L.druzyny.length === 10 && L.terminarz.length === 9 && zjazdy === 3 && weekend && bezRemisu && okPkt && start === "2,2,1,1,0,0,0,0" && M.klasyfikacja.length === 8;
+        wy.push(`${rok}: ${mecze.filter((m) => m.roz === "dogr").length} po dogrywce, ${mecze.filter((m) => m.roz === "karne").length} po karnych`); }
+      ok(okB, `plaża — format turniejowy (3 sezony): 10 drużyn, 3 zjazdy po 3 kolejki (pt–nd), bez remisów, punkty 3/2/1, MP 8 drużyn z punktami startowymi (${wy.join("; ")})`); }
+    // 2.1.20 (Puchar Polski w futsalu 2026/27 — Regulamin PP w Futsalu Mężczyzn 2025/26 i następne, uchwała II/29 z 11.08.2025): etap ZPN → I runda
+    //   (32 z II ligi + 16 zdobywców ZPN) → 1/32 (24 + 24 z I ligi + 16 z FE) → … → 1/4 jednym meczem (gospodarz — niższa klasa), 1/2 i finał w dwumeczu, finał 1 i 3 maja
+    { const PU = await import("../../src/engine/futsalPlaza/puchar"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const P: any = PU.postepPucharu(s, "futsal", 2026, "2027-06-30", []); const R = (k: string) => P.rundy.find((r: any) => r.kod === k);
+      const meczy = (k: string) => (R(k)?.pary ?? []).length; const poz = (i: number) => P.druzyny[i].poz;
+      const r1 = R("r1"), r32 = R("r32"); const wchR1 = new Set((r1.pary ?? []).flat()), wchR32 = (r32.pary ?? []).flat();
+      const okR1 = meczy("r1") === 24 && [...wchR1].every((i: any) => poz(i) >= 3) && [...wchR1].filter((i: any) => poz(i) === 3).length === 32;
+      const okR32 = meczy("r32") === 32 && wchR32.filter((i: number) => poz(i) === 1).length === 16 && wchR32.filter((i: number) => poz(i) === 2).length === 24;
+      const jedna = ["r1", "r32", "r16", "r8", "r4"].every((k) => (R(k).pary ?? []).every(([a, b]: [number, number]) => poz(a) >= poz(b)));
+      const okKO = meczy("r16") === 16 && meczy("r8") === 8 && meczy("r4") === 4 && meczy("r2") === 2 && R("r2").daty.length === 2 && R("f").daty.join() === "2027-05-01,2027-05-03" && P.zwyciezca !== undefined;
+      ok(okR1 && okR32 && jedna && okKO, `Puchar Polski w futsalu 2026/27: I runda 24 mecze (32 z II ligi + 16 z ZPN), 1/32 — 32 mecze (16 z FE, 24 z I ligi), gospodarz niższej klasy, 1/16–1/4 jednym meczem, 1/2 i finał w dwumeczu (1 i 3 maja), zdobywca: ${P.druzyny[P.zwyciezca]?.nazwa}`); }
+    // 2.1.20 (audyt sędziów i kartek wg FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25): Przepis 5.1 — dwóch sędziów (sędzia i drugi
+    //   sędzia), Przepis 6.1 — do trzech asystentów (trzeci, czwarty, mierzący czas; obowiązkowi tylko w meczach międzynarodowych — 6.3);
+    //   Przepis 12.3 — tylko żółta i czerwona kartka (niebieskiej nie ma); Przepis 3.8 — osłabienie 2 min albo do gola rywala w przewadze (obie dyscypliny)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const bl: string[] = [];
+      const ligi = [FP.ligaFP(s, "fEkstra", 2026, undefined), FP.ligaFP(s, "fI", 2026, "mazowieckie"), FP.ligaFP(s, "fII", 2026, "mazowieckie"), FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), FP.ligaFP(s, "pEkstra", 2027, undefined), FP.ligaFP(s, "pI", 2027, undefined)];
+      for (const L of ligi) for (const [a, b] of L.terminarz[0]) { const o = FP.obsadaFP(s, L, 0, a, b) as any; const os = [o.sedzia, o.drugi, o.trzeci, o.czas].filter(Boolean);
+        const zpn = L.kod === "fZPN"; const pelna = L.dysc === "futsal" ? L.poziom <= 2 : L.poziom === 1;
+        if (!o.sedzia || !o.drugi || (!zpn && new Set(os).size !== os.length) || (pelna && (!o.trzeci || !o.czas)) || (!pelna && (o.trzeci || o.czas))) bl.push(`${L.kod} ${a}-${b}`); }
+      const K = FP.KARTKI_FP; const kolory = K.kolory.join(",") === "żółta,czerwona" && !(K.kolory as readonly string[]).includes("niebieska");
+      // plaża: przy pewnej czerwonej obu drużyn gol w przewadze kończy osłabienie — najwyżej o 1 gol więcej niż bez kartek (te same losowania)
+      const P = FP.ligaFP(s, "pEkstra", 2028, undefined); const CS = (await import("../../src/engine/futsalPlaza/liga")).CZERWONA_SZANSA; const stara = CS.plaza; let okPl = true, zKartka = 0;
+      try { for (const [ki, k] of P.terminarz.entries()) for (const [a, b] of k) { CS.plaza = 0; const m0 = FP.symulujMecz(s, P, ki, a, b); CS.plaza = 1; const m1 = FP.symulujMecz(s, P, ki, a, b);
+          if (m1.czerw) zKartka++; if (!m0.dk && !m1.dk && (m1.ga - m0.ga > 1 || m1.gb - m0.gb > 1 || m1.ga < m0.ga || m1.gb < m0.gb)) okPl = false; } } finally { CS.plaza = stara; }
+      const zrd = czytaj("src/engine/futsalPlaza/liga.ts"); const zrodla = /Beach Soccer Laws 2024\/25, Przepis 3\.8/.test(zrd) && /Przepis 12\.3/.test(zrd) && /czerwonaMinPlaza/.test(zrd);
+      ok(bl.length === 0 && kolory && okPl && zKartka > 0 && zrodla, `sędziowie i kartki hali i plaży wg FIFA: dwóch sędziów w każdym meczu, trzeci i mierzący czas w FE, I lidze futsalu i Ekstraklasie plażowej, tylko żółta i czerwona (bez niebieskiej), na plaży gol w przewadze kończy osłabienie (${zKartka} meczów z kartką${bl.length ? `; błędy: ${bl.slice(0, 3).join(", ")}` : ""})`); }
+    // 2.1.20: kontuzje w meczach hali i plaży tym samym modelem co 11 × 11 (urazyMeczu.ts: urazMeczowyOsoby — szansa drużyny,
+    //   waga poszkodowanego, ciężki uraz, losujUraz/nadajUraz); osobny strumień „urazMeczuFP”; ta sama osoba = ten sam uraz
+    { const UM = await import("../../src/engine/urazyMeczu"), { poMeczuRozwoj } = await import("../../src/engine/futsalPlaza/rozwoj");
+      const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Um = czytaj("src/engine/urazyMeczu.ts");
+      const wspolny = /urazMeczowyOsoby\(s, z, \{ minuty/.test(Rz) && !/from "\.\.\/urazy"|0\.007 : 0\.006/.test(Rz) && /losFP\(s, "urazMeczuFP"/.test(Rz)
+        && /szansaUrazuDruzyny\(s, z\.klubId/.test(Um) && /wagaPoszkodowanego\(s, z, ""\)/.test(Um) && /return urazMeczowy\(s, z, z\.klubId/.test(Um) && /nadajUraz\(s, z, typ, ur\.dni, ur\.ciezki\)/.test(Um);
+      // częstość na minutę = 11 × 11: pełny mecz 90 min osoby o wadze 1 → szansa drużyny / 11
+      const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s0.futsalPlaza; const z0: any = Object.values(s0.zawodnicy).find((x: any) => x.klubId && x.klubId !== s0.mojKlub);
+      z0.uraz = undefined; z0.kontuzja = 0; const w0 = UM.wagaPoszkodowanego(s0, z0, "");
+      const pOs = UM.szansaUrazuOsoby(s0, z0, 90), pDr = UM.szansaUrazuDruzyny(s0, z0.klubId, 1) / 11 * w0, pF = UM.szansaUrazuOsoby(s0, z0, 40) / w0, pP = UM.szansaUrazuOsoby(s0, z0, 36) / w0;
+      const okMin = Math.abs(pOs - pDr) < 1e-12 && Math.abs(UM.szansaUrazuOsoby(s0, z0, 45) * 2 - pOs) < 1e-12 && pF > 0.004 && pF < 0.02 && pP > 0.0035 && pP < 0.018; // przedział luźny: wartość idzie za szansaUrazuDruzyny 11 × 11 (sesja 4)
+      // ta sama osoba: uraz z hali / plaży = z.uraz i z.kontuzja (pauza w 11 × 11); determinizm strumienia; los „rozwoj” bez zmian
+      const proba = (dysc: "futsal" | "plaza") => { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId);
+        z.uraz = undefined; z.kontuzja = 0; z.podatnosc = 60; z.kondycja = 100; const o: any = FS.osobaFP(s, z.id); let i = 0;
+        for (; i < 60 && !z.uraz; i++) { o.licz[dysc] = i; z.kondycja = 100; poMeczuRozwoj(s, z, o, dysc, 30, 2027, false, 25); }
+        return { z, o, i, s }; };
+      const A = proba("futsal"), B = proba("futsal"), C = proba("plaza");
+      const okOsoba = [A, C].every(({ z, o }) => !!z.uraz && z.kontuzja >= 1 && o.urazyFP?.[0]?.typ === z.uraz.typ && o.urazyFP[0].dni === z.uraz.do - z.uraz.od && (z.urazy ?? 0) >= 1)
+        && A.i === B.i && A.z.uraz.typ === B.z.uraz.typ && A.z.uraz.do === B.z.uraz.do;
+      // osoba z urazem 11 × 11 zapisanym w kolejkach (bez z.uraz) nie gra meczu hali i nie dostaje drugiego urazu
+      const D = proba("futsal"); D.z.uraz = undefined; D.z.kontuzja = 2; const przed = D.o.urazyFP.length; const nic = UM.urazMeczowyOsoby(D.s, D.z, { minuty: 40, ziarno: 1 });
+      const okPauza = nic === null && D.o.urazyFP.length === przed && /\(g\.z\.kontuzja \?\? 0\) > 0/.test(czytaj("src/engine/futsalPlaza/dzien.ts"));
+      // ciężkie urazy możliwe jak w 11 × 11 (dawniej tylko lekkie, max 21 dni): przy podatności 1,6 ~24% ciężkich
+      let ciezkie = 0, n = 0; { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.podatnosc = 400;
+        for (let k = 0; k < 300; k++) { z.uraz = undefined; z.kontuzja = 0; const u = UM.urazMeczowyOsoby(s, z, { minuty: 40, ziarno: 7919 * k + 13 }); if (u) { n++; if (u.ciezki) ciezkie++; } } }
+      ok(wspolny && okMin && okOsoba && okPauza && n > 100 && ciezkie > 0, `kontuzje w hali i na plaży = model 11 × 11 (urazyMeczu.urazMeczowyOsoby): szansa na minutę jak w 11 × 11 (pełny mecz futsalu ${(pF * 100).toFixed(2)}%, plaży ${(pP * 100).toFixed(2)}% przy wadze 1), ciężkie urazy możliwe (${ciezkie}/${n}), uraz z hali (${A.z.uraz?.typ}, ${A.z.uraz ? A.z.uraz.do - A.z.uraz.od : 0} dni) i z plaży (${C.z.uraz?.typ}) = wspólne z.uraz / z.kontuzja (pauza w 11 × 11), osobny strumień „urazMeczuFP” (powtarzalny), uraz 11 × 11 w kolejkach wyklucza z meczu hali`); }
+    // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
+    { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
+      const kE = KP.kompletyDruzynyFP(s, E, E.druzyny[0].nazwa), kZ = KP.kompletyDruzynyFP(s, Z, Z.druzyny[0].nazwa), kB = KP.kompletyDruzynyFP(s, B, B.druzyny[0].nazwa);
+      ok(kE.pole === 2 && kE.zmienia === "gospodarz" && !!kE.zgloszenie && kE.przepis && kB.zmienia === "goscie" && !kZ.zgloszenie && !!kE.sprzet && kE.sprzet.komplety === SZ.KOMPLETY_SPRZETU[SZ.szczebelSponsorski(4)] && kE.sprzet.komplety > (kZ.sprzet?.komplety ?? 0) && kE.sprzet.wartosc > (kZ.sprzet?.wartosc ?? 0),
+        `komplety: FE — 2 z pola + 2 bramkarskie, przy kolizji zmienia gospodarz, kolory w Extranecie 10 dni przed meczem; plaża — zmieniają goście (MODEL); sprzęt ${kE.sprzet?.producent}: ${kE.sprzet?.komplety} kompletów (${kE.sprzet?.wartosc} zł) > III liga ${kZ.sprzet?.komplety}`); }
+    // 2.1.20 (poziom podstawowy): przejścia między drużynami hali w otwartym oknie (H33) i agent przy ofercie (wspólny profilAgenta + limity agenciFifa)
+    { const DZ = await import("../../src/engine/futsalPlaza/dzien"); const wy: string[] = [];
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-10", dzien: 0 };
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && x.wiek <= 30); z.klubId = null; FP.przejdzDoDyscypliny(s, z.id, "futsal");
+        const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const o: any = FS.osobaFP(s, z.id);
+        const of = (id: string, i: number) => ({ id, dysc: "futsal", druzyna: E.druzyny[i].nazwa, miasto: E.druzyny[i].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 });
+        o.oferty = [of("a", 2)]; FP.przyjmijOferteFP(s, z.id, "a"); o.oferty = [of("b", 3)]; const tb = FP.przyjmijOferteFP(s, z.id, "b");
+        const okP = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && o.historia[0]?.druzyna === E.druzyny[2].nazwa;
+        s.okres = { start: "2026-10-05", dzien: 0 }; o.oferty = [of("c", 4)]; const tc = FP.przyjmijOferteFP(s, z.id, "c");
+        const okZ = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && /otwartym oknie/.test(tc);
+        z.agent = "Jan Agentowski 7"; s.okres = { start: "2026-08-12", dzien: 0 }; const oa = DZ.nowaOfertaFP(s, z, "futsal", false);
+        const z17 = { ...z, wiek: 17, kontraktTyp: undefined }; const ob = DZ.nowaOfertaFP(s, z17, "futsal", false);
+        const okA = oa.agent === z.agent && (oa.prowizja ?? 0) > 0 && (oa.prowizja ?? 0) <= oa.zwrot * 40 * 0.05 + 10 && ob.prowizja === 0;
+        ok(okP && okZ && okA, `${tryb}: przejście do innej drużyny futsalu w oknie (${tb.slice(0, 40)}…), poza oknem odmowa; agent negocjuje zwrot ${oa.zwrot} zł, wynagrodzenie ${oa.prowizja} zł (≤ 5%), małoletni bez umowy zawodowej — 0 zł`);
+        wy.push(`${okP}|${okZ}|${okA}|${oa.agent}`); } // światy menedżera i kreatora zawodnika mają inne osoby — porównanie reguł, nie kwot
+      ok(wy[0] === wy[1], `przejścia i agent hali — to samo w obu światach (${wy.join(" / ")})`); }
     // H38: licencje trenerskie UEFA Futsal C → B → A (UEFA Coaching Convention 2025)
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-01", dzien: 0 };
       const k = "menedzer"; s.licznikDni = 0; const nB = FP.zapiszNaKurs(s, k, "UEFA Futsal B"); const nC = FP.zapiszNaKurs(s, k, "UEFA Futsal C");
@@ -5181,7 +5424,7 @@ async function sekcja100HalaSesja3() {
       const t = ["2027-07-10", "2027-07-17", "2027-08-07", "2027-06-12"].map((d) => FP.temperaturaPlazy(s, d));
       ok([...op].some((x) => /stóp|stopy/.test(x)) && FP.urazNawierzchni(s, z, "futsal", "zerwanie ścięgna Achillesa", 1) === "zerwanie ścięgna Achillesa" && t.every((x: number) => x >= 20 && x <= 36) && FP.upal(31) && !FP.upal(29), `H43 — urazy wg nawierzchni (plaża: ${[...op].slice(0, 3).join(" / ")}), ciężkie urazy bez zmian; temperatury lata ${t.join(", ")} °C, upał od 30 °C`);
       const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Dz2 = czytaj("src/engine/futsalPlaza/dzien.ts");
-      ok(/losujUraz\(s, z, \{ lekki: true \}\); const typ = urazNawierzchni/.test(Rz) && /zagrali\.has\(kz\)/.test(Dz2), "H43 — decyzja i długość urazu bez zmian (ten sam los), jeden mecz drugiej dyscypliny dziennie (kolizja futsal / plaża)"); }
+      ok(/urazMeczowyOsoby\(s, z, \{[^\n]*opis: \(typ\) => urazNawierzchni/.test(Rz) && /zagrali\.has\(kz\)/.test(Dz2), "H43 — opis urazu wg nawierzchni na wspólnym urazie meczowym 11 × 11 (decyzja i długość z urazyMeczu.ts), jeden mecz drugiej dyscypliny dziennie (kolizja futsal / plaża)"); }
     // H45: prasa i wywiady (redakcje fikcyjne)
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); const o: any = FS.osobaFP(s, z.id); const m0 = z.morale;
@@ -5668,6 +5911,21 @@ async function sekcja187AutoAZ() {
       const zl = m.zmianyLog.filter((z) => z.klubId === lv.mojKlub).map((z) => [z.schodzi, z.wchodzi] as [string, string]);
       console.log(`   zmęczony skład: plan ${plan.length} zmian; wykonane — symulacja ${zgodne(zs, plan)}, mecz na żywo ${zgodne(zl, plan)}`);
       ok(plan.length >= 2 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1, "zmęczony skład: AUTO planuje zmiany i wykonuje je tak samo w meczu symulowanym i granym"); }
+    // rotacja przy RÓWNO zmęczonej kadrze (cała kadra 58%): asystent oszczędza najbardziej zmęczonych także słabszym zmiennikiem (MODEL)
+    { const pl = (tryb: string) => { const st = klonS6(baza); st.trenerLicencja = "PRO"; st.taktyka.auto = true; for (const id of st.kluby[st.mojKlub].zawodnicy) { const z = st.zawodnicy[id]; if (z) z.kondycja = 58; }
+        const ryw = l1.kluby.filter((k) => k !== st.mojKlub)[0]; GT.ustawDruzyneAZ(st, { rywalId: ryw, uSiebie: true, zastosuj: true, tryb } as never); return st.taktyka.asystent?.planZmian ?? []; };
+      const r = pl("rotacja"), a2 = pl("auto");
+      ok(r.length >= 1 && r.length >= a2.length, `rotacja przy równo zmęczonej kadrze (58%): plan ${r.length} zmian (auto ${a2.length}) — oszczędza najbardziej zmęczonych`); }
+    // podpowiedzi w meczu (sesja 6): licznik zmian zawsze na końcu listy, minuty z planu na wynik, „wpuść napastnika” tylko przy wolnych zmianach
+    { const src = (await import("node:fs")).readFileSync("src/engine/meczNaZywo.ts", "utf8");
+      ok(/return \[\.\.\.out\.slice\(0, 5\), licznik\]/.test(src) && /plany\?\.przegrywamy\?\.odMinuty \?\? 65/.test(src) && /zmianyZostaly \?/.test(src),
+        "podpowiedzi asystenta w meczu: licznik zmian zawsze widoczny, minuta z planu „gdy przegrywamy”, bez „wpuść napastnika” po wykorzystaniu zmian"); }
+    // sparing (sesja 6): IFAB Przepis 3.2 „Other matches” — do 6 zmian bez limitu przerw; asystent i mecz na żywo z tej samej reguły
+    { const fs = await import("node:fs"); const GP = await import("../../src/engine/generatorTaktyki/przepisy"); const st = klonS6(baza);
+      const MZs = await import("../../src/engine/meczNaZywo"); const r = GP.regulyZmianMeczu(st, "sparing"), zl = MZs.zasadySparingu(st);
+      const ui = ["src/ui/PanelDnia.tsx", "src/ui/PanelOkresu.tsx"].every((f) => /opcje=\{\{ zasady: zasadySparingu\(s\) \}\}/.test(fs.readFileSync(f, "utf8")));
+      ok(r.limit === 6 && r.okienka === null && zl.limit === 6 && zl.okna === null && r.rezerwowi === zl.lawka && ui,
+        "sparing: do 6 zmian bez limitu przerw (IFAB 3.2 „Other matches”) — ta sama reguła w planie asystenta i w meczu na żywo"); }
     // kluby AI: ten sam rdzeń oceny co AUTO gracza (ocena tygodnia, przydział węgierski, młodzieżowiec, limit spoza UE) — tania ścieżka
     { const W = await import("../../src/engine/generatorTaktyki/wybor"); const SZ = await import("../../src/engine/sezon");
       const st = klonS6(baza); const kluby = st.ligi.flatMap((l) => l.kluby).filter((k) => k !== st.mojKlub);
@@ -5770,6 +6028,23 @@ async function sekcja188Api3D() {
       const a1 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 1 }), a2 = CH.charakterOsoby({ imie: "Jan", nazwisko: "Kowalski", dna: 2 });
       ok(dupW === 0 && dupO === 0 && r6(a1) !== r6(a2) && r6(a1) === r6(CH.charakterOsoby({ imie: "X", nazwisko: "Y", dna: 1 })),
         `charakter z DNA: ${osoby.length} osób (zawodnicy, trenerzy) — 0 powtórzeń wektora (${dupW}), 0 identycznych opisów w klubie (${dupO}); ta sama nazwa, inne DNA → inny charakter`); }
+    { const PR = await import("../../src/engine/zarzad/prezes"), LS = await import("../../src/engine/ludzieSwiata"), TH = await import("../../src/engine/trudnosc/haki");
+      const w = klonS6(ms0) as any; cisza(() => LS.zapewnijLudziSwiata(w)); const kor = Object.keys(w.kluby).map((k) => PR.korektaProguZwolnienia(w, k));
+      const rozne = new Set(kor).size, wZakresie = kor.every((x) => x >= -4 && x <= 4), zPrezesem = kor.filter((x, i) => !!PR.prezesKlubu(w, Object.keys(w.kluby)[i])).length;
+      const k0 = Object.keys(w.kluby).find((k) => Math.abs(PR.korektaProguZwolnienia(w, k)) >= 1)!; w.mojKlub = k0; const kor0 = PR.korektaProguZwolnienia(w, k0);
+      const P0 = TH.progZwolnieniaPoSezonie(w);
+      ok(zPrezesem > 0 && rozne > 5 && wZakresie && !!k0 && r6(PR.korektaProguZwolnienia(w, k0)) === r6(kor0) && Math.abs(P0 - (P0 - kor0) - kor0) < 1e-9,
+        `charakter prezesa (DNA) w decyzjach zarządu: próg zwolnienia ±4 pkt (MODEL), ${rozne} różnych korekt w ${kor.length} klubach, deterministycznie`); }
+    { const TR = await import("../../src/engine/transfery"), TH = await import("../../src/engine/trudnosc/haki"); const w = ms0 as any;
+      const zz = Object.values(w.zawodnicy).slice(0, 400) as any[]; const bez = { ...zz[0], agent: undefined };
+      const progi = zz.map((z) => TR.progAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` })), rundy = zz.map((z) => TR.rundyAgenta(w, { ...z, agent: `${z.imie} Agentowy ${z.id}` }));
+      ok(TR.progAgenta(w, bez) === TH.progZawodnika(w) && TR.rundyAgenta(w, bez) === TH.rundyZawodnika(w) && progi.every((p) => Math.abs(p - TH.progZawodnika(w)) <= 0.0300001) && new Set(progi.map((p) => p.toFixed(3))).size > 20 && new Set(rundy).size >= 2,
+        "charakter agenta (DNA) w negocjacjach: próg ±0,03 i cierpliwość ±1 runda od bazy poziomu trudności; bez agenta — baza"); }
+    { const PM = await import("../../src/engine/generatorRozmow/przemowy"), TZo = await import("../../src/engine/taktykaZespolu/odprawa"); const w = klonS6(ms0) as any; w.taktyka.sklad = [];
+      const ryw2 = w.ligi.find((l: any) => l.kluby.includes(w.mojKlub)).kluby.find((k: string) => k !== w.mojKlub); const o = TZo.odprawaPrzedmeczowa(w, { klubId: ryw2, uSiebie: true, puchar: false })!;
+      const txt = Array.from({ length: 6 }, (_, i) => PM.przemowaTrenera(w, { rodzaj: "przed", typ: "taktyka", rywalId: ryw2, uSiebie: true, ziarno: `t${i}` })).join(" ");
+      const znak = [o.gwiazda?.nazwisko, o.slabe[0]?.slice(1, 25)].filter(Boolean) as string[];
+      ok(Math.abs(o.silaWzgl) < 30 && znak.length > 0 && znak.some((t) => txt.includes(t)), `przemowa przed meczem zgodna z odprawą (groźny zawodnik / słaba strona rywala); odprawa przy pustym składzie: różnica sił ${o.silaWzgl.toFixed(1)} pkt`); }
     ok(!!zs.karieraZawodnika && pZ === pAI && pM === pS, "plan SFG na żywo: kariera zawodnika — klub jak u trenera AI; kariera menedżera — ten sam plan co mecz symulowany (G6-73)"); }
   ok(/krotkiRoznyLive\(s, m, atak\.klubId, /.test(czytaj("src/engine/meczNaZywo.ts")) && /rozegranieRoznego\(\(klubId === m\.dom\.klubId \? t\.pD : t\.pG\)\.sfg, klucz\)/.test(czytaj("src/engine/taktykaZespolu/hakiMeczu.ts")),
     "rożny na żywo: krótkie rozegranie (rozegranieRoznego, ~18%) w sekwencji — tylko sposób dla 3D, bez losowania i bez zmiany szansy gola (laboratorium: wyniki identyczne)");
@@ -6143,6 +6418,18 @@ async function sekcja199SedziowieSygnaly() {
         const s40 = HZ.SYSTEMY_HALI["4-0"];
         ok(HZ.systemHaliAuto("futsal", zPiv) === "3-1" && HZ.systemHaliAuto("plaza", zPiv) === "1-2-1" && HZ.systemHaliAuto("futsal", rowni) === "4-0" && HZ.systemHaliAuto("futsal", []) === "3-1" && s40.every((q) => q[0] === s40[0][0]) && !!HZ.SYSTEMY_HALI["1-3"],
           "hala AUTO: system 5×5 wg FIFA Futsal Coaching Manual (pivot → 3-1, bez pivota → 4-0 w jednej linii, 1-3), bez profili — domyślny"); }
+      // sesja 6 (2.1.20): podstawowa taktyka hali i plaży — asystent = 0 (wyniki ligi bez zmian), ręczny gorzej dopasowany = minus,
+      // te same nazwy systemów w 3D, wspólny komponent wyboru z 11-osobową, hak w symulacji ligi
+      { const TF = await import("../../src/engine/futsalPlaza/taktykaFP"); const fs = await import("node:fs");
+        const auto = { auto: true, system: "3-1", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
+        const zle = { auto: false, system: "2-2", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
+        const dobre = { auto: false, ...TF.autoTaktykaFP("futsal", -10) };
+        const wszystkie3d = (["futsal", "plaza"] as const).every((d) => TF.SYSTEMY_FP[d].every(([k]) => !!HZ.SYSTEMY_HALI[k]));
+        const dz = fs.readFileSync("src/engine/futsalPlaza/dzien.ts", "utf8"), tp = fs.readFileSync("src/ui/TaktykaPanel.tsx", "utf8"), th = fs.readFileSync("src/ui/taktyka/TaktykaHaliPlazy.tsx", "utf8");
+        ok(TF.efektTaktykiFP(auto, "futsal", -10) === 0 && TF.efektTaktykiFP(dobre, "futsal", -10) === 1.5 && TF.efektTaktykiFP(zle, "futsal", -10) === -3
+          && TF.autoTaktykaFP("plaza", 8).nastawienie === "ofensywne" && wszystkie3d && /efektTaktykiFP\(taktykaFP\(s, L\.dysc/.test(dz)
+          && /from "\.\/taktyka\/WyborOpcji"/.test(tp) && /from "\.\/WyborOpcji"/.test(th),
+          "taktyka hali/plaży: asystent = 0, ręczny dobrze dopasowany +1,5 pkt, źle −3 pkt (limit), systemy znane w 3D, hak w lidze, wspólny Wybor z 11-osobową"); }
       // G6-64: bramkarz w hali na własnej połowie pod naciskiem — zagrywa, nie osłania i nie prowadzi (4 s, Przepis 12 futsalu i plaży)
       { let n = 0, nOk = 0;
         for (const dysc of ["futsal", "plaza"] as const) { const H = SD.BOISKO_HALI[dysc], b1 = mf(dysc) as unknown as { pilka: object; druzyny: { kier: number; zawodnicy: { id: string; p: [number, number] }[] }[] }, k1 = b1.druzyny[0].kier;
@@ -6906,7 +7193,9 @@ async function sekcja95Dostepnosc() {
   const przed = WT.KOLOR_STREFY.awans; D.ustawDostepnosc({ daltonizm: "deuteranopia" });
   ok(WT.KOLOR_STREFY.awans === WT.STREFY_DALTONIZM.awans && przed !== WT.KOLOR_STREFY.awans && WT.ZNAK_STREFY.awans === "▲" && WT.ZNAK_STREFY.spadek === "▼", "tryb dla daltonistów: strefy tabeli w palecie Okabe–Ito + znaki ▲ ▼ (nie tylko kolor)");
   D.ustawDostepnosc({ daltonizm: "brak", skalaTekstu: 1.3 }); ok(WT.KOLOR_STREFY.awans === przed && D.dostepnosc().skalaTekstu === 1.3, "przełączenie wraca do barw podstawowych; rozmiar tekstu zapamiętany");
-  D.ustawDostepnosc({ skalaTekstu: 7 }); ok(D.dostepnosc().skalaTekstu === 1, "nieprawidłowy rozmiar → 100%"); D.ustawDostepnosc({ skalaTekstu: 1 });
+  // G2-C: suwak 85–160% co 5% — wartość spoza zakresu przycięta, nieliczbowa → „Systemowy” (rozmiar z ustawień systemu)
+  D.ustawDostepnosc({ skalaTekstu: 7 }); const s7 = D.dostepnosc().skalaTekstu; D.ustawDostepnosc({ skalaTekstu: 1.23 }); const s123 = D.dostepnosc().skalaTekstu;
+  D.ustawDostepnosc({ skalaTekstu: NaN }); ok(s7 === 1.6 && s123 === 1.25 && D.dostepnosc().skalaTekstu === "system" && D.skalaTekstu() === 1, `rozmiar spoza zakresu → 160%, 1,23 → krok 125%, nieprawidłowy → systemowy (poza Safari 100%)`); D.ustawDostepnosc({ skalaTekstu: 1 });
   const MZ = czytaj("src/ui/MeczNaZywo.tsx");
   ok(/accessibilityLiveRegion=\{zakl === "relacja" \? "polite"/.test(MZ) && /"aria-live": zakl === "relacja"/.test(MZ) && /przeczytajKomentarz\(/.test(MZ), "komentarz tekstowy: obszar na żywo (aria-live / accessibilityLiveRegion) + odczyt nowych linii czytnikiem");
   ok(/koloryDruzyn\("#ffce47", "#5aa9ff"\)/.test(MZ) && /koloryDruzyn\(M\.akcent, K\.niebieski\)/.test(MZ), "boisko 2D i paski statystyk meczu przez koloryDruzyn");
@@ -7067,7 +7356,7 @@ async function sekcja120ObciazeniaUrazy() {
   st.obc[z.id] = rek(Array(28).fill(40), 400) as never; ustawZiarno(53); const pOk = udzial(3000);
   ok(pPrz > pOk + 0.05, `udział urazów mięśniowych/ścięgien: ${(pOk * 100).toFixed(0)}% → ${(pPrz * 100).toFixed(0)}% przy przeciążeniu`);
   ok(/ustawWplywObciazen\(ryzykoObciazen\)/.test(czytaj("src/engine/generatorTreningu/obciazenia.ts")) && !/from "\.\/generatorTreningu/.test(czytaj("src/engine/urazy.ts")), "jeden mnożnik (ryzykoObciazen) — rejestracja bez cyklu importów; mecz.ts bez zmian (losujUraz woła każdy silnik)");
-  ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz/.test(czytaj("src/engine/generatorTreningu/rozliczenie.ts")), "to samo losowanie urazu w meczu (symulowanym i na żywo) i na treningu");
+  ok(/urazMeczowy\(s, z, d\.klubId, domMurawa\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz\(s, z, \{ ciezki, murawa \}\)/.test(czytaj("src/engine/urazyMeczu.ts")) && /losujUraz/.test(czytaj("src/engine/generatorTreningu/rozliczenie.ts")), "to samo losowanie urazu w meczu (symulowanym i na żywo — 2.1.20: urazMeczowy → losujUraz) i na treningu");
   // obie kariery: ten sam świat → ten sam wskaźnik
   const Z = JSON.parse(JSON.stringify(M)) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: z.id } as never;
   ok(r6(OB.ryzykoUrazuZawodnika(Z, Z.zawodnicy[z.id])) === r6(OB.ryzykoUrazuZawodnika(M, z)) && /ryzykoUrazuZawodnika\(s, z0\)/.test(czytaj("src/ui/szatnia/PanelSzatni.tsx")), "ten sam wskaźnik w karierze menedżera i zawodnika (wspólny panel szatni)");
@@ -7289,7 +7578,7 @@ async function sekcja129MechanizmUrazu() {
   const sr = kopia(() => {});
   ok(Math.abs(udzial(sr, /./) - 1) < 1e-9, "każde losowanie daje uraz (zmienia się rodzaj, nie częstość — tę liczy mecz.ts / trening)");
   const ur = U.losujUraz(M, gH); U.nadajUraz(M, gH, ur.typ, ur.dni); ok(!!gH.uraz?.mech && U.opisPowrotu(M, gH).includes(`(${gH.uraz!.mech})`), `mechanizm zapisany przy urazie i widoczny w opisie: „${U.opisPowrotu(M, gH).slice(0, 60)}…”`);
-  ok(/losujUraz\(s, z, \{ ciezki: ciezka, murawa: domMurawa \}\)/.test(czytaj("src/engine/mecz.ts")) && /losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka, murawa: s\.kluby\[m\.dom\.klubId\]\?\.murawa \}\)/.test(czytaj("src/engine/meczNaZywo.ts")), "to samo losowanie w meczu symulowanym i na żywo (od 2.1.21 także murawa gospodarza na żywo — sekcja 135), obie kariery");
+  ok(/urazMeczowy\(s, z, d\.klubId, domMurawa\)/.test(czytaj("src/engine/mecz.ts")) && /urazMeczowy\(s, s\.zawodnicy\[id\], z\.klubId, s\.kluby\[m\.dom\.klubId\]\?\.murawa\)/.test(czytaj("src/engine/meczNaZywo.ts")) && /losujUraz\(s, z, \{ ciezki, murawa \}\)/.test(czytaj("src/engine/urazyMeczu.ts")), "to samo losowanie w meczu symulowanym i na żywo (od 2.1.21 także murawa gospodarza na żywo — sekcja 135), obie kariery");
 }
 
 // ——— 130. P56 (2.1.20): rehabilitacja z decyzjami — operacja/zachowawczo, szybszy powrót z ryzykiem nawrotu, specjalista ———
@@ -7418,7 +7707,7 @@ async function sekcja135WarunkiUrazow() {
   ok(/mnoznikUrazuWarunkow\(pogoda, boisko\)/.test(czytaj("src/engine/urazyMeczu.ts")) && /mnoznikUrazowMeczu\(s, dom\.klubId, gosc\.klubId, pog, opcje\?\.boisko \?\? 1\)/.test(mecz), "formuła aury i boiska w jednym miejscu (urazy.ts → urazyMeczu.ts), mecz.ts z niej korzysta");
   ok(/mnoznikUrazowMeczu\(s, m\.dom\.klubId, m\.gosc\.klubId, m\.realizm\?\.pogoda\?\.gole \?\? 1, m\.realizm\?\.pogoda\?\.kontuzje \?\? 1\)/.test(live), "mecz na żywo: ta sama aura i boisko w szansie urazu (od 2.1.22 przez urazyMeczu.ts — sekcja 139)");
   ok(/kontuzje: p\.kontuzje \?\? 1/.test(pl), "pogoda meczu na żywo niesie stan boiska (Pogoda.kontuzje) — ta sama wartość co boisko w kolejce");
-  ok(/losujUraz\(s, s\.zawodnicy\[id\], \{ ciezki: ciezka, murawa: s\.kluby\[m\.dom\.klubId\]\?\.murawa \}\)/.test(live), "typ urazu na żywo zależy od murawy gospodarza (sztuczna) — jak w zagrajMecz");
+  ok(/urazMeczowy\(s, s\.zawodnicy\[id\], z\.klubId, s\.kluby\[m\.dom\.klubId\]\?\.murawa\)/.test(live) && /losujUraz\(s, z, \{ ciezki, murawa \}\)/.test(czytaj("src/engine/urazyMeczu.ts")), "typ urazu na żywo zależy od murawy gospodarza (sztuczna) — jak w zagrajMecz");
   ok(/uMix\(wyk, \[\["karne"/.test(live) && /uMix\(gk, \[\["ref", 0\.5\], \["jeden", 0\.5\]\]\)/.test(live), "trening przedmeczowy karnych/bramkarzy (P60) działa w meczu przez umiejętności karne / refleks / sam na sam");
 }
 
@@ -7492,8 +7781,8 @@ async function sekcja139ParytetUrazow() {
   const ME = await import("../../src/engine/mecz");
   const UM = await import("../../src/engine/urazyMeczu");
   const mecz = czytaj("src/engine/mecz.ts"), live = czytaj("src/engine/meczNaZywo.ts");
-  ok(/szansaUrazuDruzyny\(s, d\.klubId, kontuzjaMn\)/.test(mecz) && /mnoznikUrazowMeczu\(s, dom\.klubId, gosc\.klubId, pog, opcje\?\.boisko \?\? 1\)/.test(mecz) && /wagaPoszkodowanego\(s, p, dom\.klubId\)/.test(mecz) && /szansaCiezkiegoUrazu\(z\)/.test(mecz), "symulacja: szansa, mnożnik meczu, wybór poszkodowanego i ciężkość z urazyMeczu.ts");
-  ok(/minutaRegulaminowa\(m\.polowa, m\.min\) && szansa\(szansaUrazuNaMinute\(szansaUrazuDruzyny\(s, z\.klubId, mnoznikUrazowMeczu\(/.test(live) && /wagaPoszkodowanego\(s, p, m\.dom\.klubId\)/.test(live) && !/naZywoNaMinute/.test(live), "na żywo: ta sama szansa na mecz rozłożona na 90 minut regulaminowych, ten sam wybór i ciężkość");
+  ok(/szansaUrazuDruzyny\(s, d\.klubId, kontuzjaMn\)/.test(mecz) && /mnoznikUrazowMeczu\(s, dom\.klubId, gosc\.klubId, pog, opcje\?\.boisko \?\? 1\)/.test(mecz) && /wagaPoszkodowanego\(s, p, dom\.klubId\)/.test(mecz) && /urazMeczowy\(s, z, d\.klubId, domMurawa\)/.test(mecz), "symulacja: szansa, mnożnik meczu, wybór poszkodowanego i ciężkość z urazyMeczu.ts (2.1.20: urazMeczowy — drobne 1–3 dni i ciężkość wg szczebla)");
+  ok(/minutaRegulaminowa\(m\.polowa, m\.min\) && szansa\(szansaUrazuNaMinute\(szansaUrazuDruzyny\(s, z\.klubId, mnoznikUrazowMeczu\(/.test(live) && /wagaPoszkodowanego\(s, p, m\.dom\.klubId\)/.test(live) && /urazMeczowy\(s, s\.zawodnicy\[id\], z\.klubId, /.test(live) && !/naZywoNaMinute/.test(live), "na żywo: ta sama szansa na mecz rozłożona na 90 minut regulaminowych, ten sam wybór i ciężkość");
   ok(/ZDERZENIE_GLOW\.naMinute/.test(czytaj("src/engine/lista2Reszta/naZywo.ts")) && UM.urazyGlowyNaDruzyne() > 0, `wstrząśnienia ze zderzeń głowami (${UM.urazyGlowyNaDruzyne().toFixed(4)} / drużynę / mecz) z tej samej puli — bez podwójnego liczenia`);
   ustawZiarno(13939); const s = nowaGra("Parytet urazów", SCIEZKI.find((x) => x.id === SCIEZKA)!);
   // 240 par na szczebel (było 120): przy 120 jeden szczebel wypadał poza 3σ zależnie od pozycji strumienia RNG po scaleniu
@@ -8328,6 +8617,666 @@ async function sekcja2120CzteryKariery() {
   ok(/uPod > 0\.5 && diffuseColor\.r < -0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
 }
 
+
+async function sekcja242PowtorkaModele() {
+  console.log("\n242. 2.1.22 (partia 9) — P50 powtórka meczu z zapisu toru piłki, P52 różnice modelu szybkiego (przeniesione z agent-herby-2117)");
+  const PW = await import("../../src/engine/powtorkaMeczu"), MZ = await import("../../src/engine/meczNaZywo"), MM = await import("../../src/engine/modeleMeczu");
+  ustawZiarno(24242); const s = nowaGra("Powtórka", SCIEZKI.find((x) => x.id === SCIEZKA)!); if (!s.kluby[s.mojKlub]) s.mojKlub = s.ligi[0].kluby[0];
+  if (!s.taktyka.sklad.length) { const ME = await import("../../src/engine/mecz"); s.taktyka.sklad = ME.autoSklad(s, s.mojKlub, s.taktyka.formacja ?? "4-4-2"); }
+  const para = MZ.paraMojegoMeczu(s)!; const m = MZ.rozpocznijMeczNaZywo(s, para[0], para[1]); MZ.dograjDoKonca(s, m);
+  ok((m.powt?.minuty.length ?? 0) >= 90, `mecz oglądany zapisuje tor piłki każdej minuty (${m.powt?.minuty.length ?? 0} minut)`);
+  PW.zapiszPowtorke(s, m); const p = PW.powtorkaDlaWyniku(s, { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg });
+  const sy = p ? PW.sytuacja(p, p.minuty.length - 1) : null;
+  ok(!!p && !!sy && sy.wynik === `${m.gd}:${m.gg}` && sy.punkty.length > 0 && sy.punkty.every((q) => q.x >= -5 && q.x <= 105 && q.y >= -5 && q.y <= 105), "powtórka po meczu: ostatnia minuta ma wynik końcowy i tor piłki w granicach boiska");
+  const gole = p ? PW.wazneMinuty(p).length : 0;
+  ok(gole >= Math.min(1, m.gd + m.gg), `oś czasu wyróżnia minuty z akcjami (${gole})`);
+  const t = MZ.rozpocznijMeczNaZywo(s, para[0], para[1], { tlo: true }); MZ.dograjDoKonca(s, t);
+  ok(!t.powt, "mecze tła nie zapisują powtórki (pamięć i czas na słabych telefonach)");
+  ok(MM.POMIAR_MODELI.szczeble.length >= 4 && MM.POMIAR_MODELI.meczeNaSzczebel >= 300, `pomiar modeli zapisany skryptem (${MM.POMIAR_MODELI.szczeble.length} szczeble × ${MM.POMIAR_MODELI.meczeNaSzczebel} meczów)`);
+  const r = MM.roznicaModeli(2); ok(!!r && r.roznice.every((d) => d.szybki !== d.naZywo), `różnice istotne statystycznie (2. szczebel: ${r?.roznice.map((d) => d.miara).join(", ") || "brak"})`);
+  const mz = czytaj("src/engine/meczNaZywo.ts"), ui = czytaj("src/ui/MeczNaZywo.tsx"), rel = czytaj("src/ui/mecz/Relacja.tsx"), os = czytaj("src/ui/Osiagniecia.tsx");
+  ok(/if \(m\.tlo\) return gol;[^\n]*\n\s*try \{ zapiszMinutePowtorki\(m, m\.sekwencja\); \}/.test(mz) && /zapiszPowtorke\(s, m\)/.test(ui) && /<PowtorkaMeczu s=\{s\} w=\{w\}/.test(rel) && /ostrzezenieModelu\(/.test(os), "hak minuty (poza tłem), zapis po meczu (obie kariery), widok w relacji, ostrzeżenie w ustawieniu meczów tła");
+}
+
+async function sekcja248HistoriaHerby() {
+  console.log("\n248. 2.1.22 — historia kariery: przy klubie tylko herb (bez koszulki), brak herbu → neutralny zastępnik, „cz.k.” spójnie, wykres rozwoju z jednym pomiarem — jeden wiersz w obu karierach");
+  await import("../herby-brakujace/png");
+  const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
+  const h = czytaj("src/ui/HistoriaKariery.tsx"), hk = czytaj("src/ui/HerbKlubuNazwa.tsx"), pz = czytaj("src/ui/ProfilZawodnika.tsx");
+  const min = h.slice(h.indexOf("function Miniatura("), h.indexOf("function Sezony("));
+  ok(/<HerbKlubuNazwa s=\{s\} nazwa=\{klub\}/.test(min) && !/StrojSvg|kity\(|tylkoKoszulka/.test(h), "historia kariery: przy klubie tylko herb (HerbKlubuNazwa) — bez koszulki, bez StrojSvg w module");
+  ok(/HistoriaKariery/.test(pz) && /from "\.\.\/HistoriaKariery"/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "jeden wiersz historii: profil każdego zawodnika (podgląd klubu, skauting, transfery) i kariera zawodnika");
+  ok(/br \? ` · \$\{ck \?\? "–"\} cz\.k\.`/.test(h) && /br \? ` · \$\{x\.ck \?\? "–"\} cz\.k\.`/.test(h) && /br \? " · – cz\.k\." : ""/.test(h) && !/!br[^;\n]{0,40}cz\.k\./.test(h), "„cz.k.”: bramkarz zawsze (– gdy brak danych), zawodnik z pola nigdy");
+  ok(/if \(h\.typ === "nieznany"\) return <ZastepnikHerbu/.test(hk) && /export function ZastepnikHerbu/.test(hk), "klub bez herbu i barw → neutralna tarcza z inicjałem (nie zmyślony emblemat)");
+  ustawZiarno(4242); const s = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  let wpisy = 0, nz = 0, bezRozw = 0, zaw = 0;
+  for (const z of Object.values(s.zawodnicy)) { zaw++; if ((z.rozwoj?.length ?? 0) === 0) bezRozw++; for (const w of z.kariera ?? []) { wpisy++; if (herbDlaNazwy(s, w.klub).typ === "nieznany") nz++; } }
+  ok(wpisy > 1000 && nz < wpisy * 0.02, `herby w historii: ${wpisy} wpisów, z zastępnikiem ${nz} (kluby bez danych o herbie i barwach)`);
+  ok(/dane\.length < 2 \? <View accessibilityLabel=\{`Umiejętności teraz/.test(pz) && bezRozw > 0, `„Rozwój umiejętności” z jednym pomiarem (start = teraz) — punkt, nie słupek na całą szerokość (na starcie gry: ${bezRozw} z ${zaw} zawodników)`);
+}
+
+async function sekcja250PrzebiegSezonu() {
+  console.log("\n250. 2.1.22 — punkt 194: przebieg sezonu (miejsce w tabeli po każdej kolejce) w historii kariery — oba tryby, sim = live, zapis");
+  const SW = await import("../../src/engine/swiat");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const { zapisZTekstu } = await import("../../src/ui/zapis");
+  // kariera menedżera: po każdej kolejce miejsce = miejsce klubu w tabeli (ta sama funkcja co ekran tabeli)
+  const s = swiatKariery(2501, "menedzer");
+  const zgodne: boolean[] = []; let k0 = s.kolejka;
+  for (let d = 0; d < 120 && zgodne.length < 6; d++) {
+    dalejDzien(s);
+    if (s.kolejka !== k0) { k0 = s.kolejka; const l = s.ligi[s.kluby[s.mojKlub].poziom - 1]; const m = SW.tabelaLigi(s, l).findIndex((w) => w.klubId === s.mojKlub) + 1; const p = s.pozycjeSezonu; zgodne.push(!!p && p.miejsca[p.miejsca.length - 1] === m && p.miejsca.length === s.kolejka && p.druzyn === l.kluby.length); }
+  }
+  ok(zgodne.length >= 4 && zgodne.every(Boolean), `menedżer: po każdej z ${zgodne.length} kolejek miejsce w przebiegu = miejsce w tabeli (${s.pozycjeSezonu?.miejsca.join(", ")})`);
+  const PS = await import("../../src/engine/pozycjeSezonu"); const ligaM = s.ligi[s.kluby[s.mojKlub].poziom - 1].nazwa;
+  const doH = PS.przebiegDoHistorii(s, ligaM);
+  ok(doH?.pozycje.length === s.pozycjeSezonu?.miejsca.length && doH?.druzyn === s.pozycjeSezonu?.druzyn && !PS.przebiegDoHistorii(s, "inna liga"), "wpis historii sezonu dostaje przebieg tylko tej ligi i tego klubu (kopia, nie odwołanie)");
+  const kopia = zapisZTekstu(JSON.stringify(s));
+  ok(JSON.stringify(kopia.pozycjeSezonu) === JSON.stringify(s.pozycjeSezonu), "zapis i wczytanie: przebieg sezonu bez zmian");
+  // kariera zawodnika i widok menedżera tego samego świata krok w krok: ten sam przebieg (klub zawodnika = s.mojKlub)
+  const z = swiatKariery(2502, "zawodnik");
+  const w = krokWKrok(z, (_x, i) => (i < 75 ? "dzien" : null), 25020, (x) => JSON.stringify(x.pozycjeSezonu ?? null), { losZgodny: true });
+  ok(w.rozne === 0 && (z.pozycjeSezonu?.miejsca.length ?? 0) >= 2, `kariera zawodnika = menedżer krok w krok: ten sam przebieg (${w.kroki} dni, ${z.pozycjeSezonu?.miejsca.length ?? 0} kolejek, różnic 0, inny los ${w.innyLos})`);
+  // jeden zapis w silniku (wspólna kolejka) i wpis do historii sezonu; jeden klocek wykresu w obu karierach
+  const sz = czytaj("src/engine/sezon.ts");
+  ok(/s\.kolejka\+\+;\n\s*zapiszPozycjeKolejki\(s\);/.test(sz) && /\.\.\.przebiegDoHistorii\(s, stara\)/.test(sz), "silnik: zapis po s.kolejka++ we wspólnej kolejce (sim = live) i przebieg we wpisie historii sezonu");
+  ok(/<PrzebiegSezonu pozycje=\{s\.pozycjeSezonu\.miejsca\}/.test(czytaj("src/ui/KarieraTrenera.tsx")) && /<PrzebiegSezonu pozycje=\{h\.pozycje\}/.test(czytaj("src/ui/KarieraTrenera.tsx")) && /<PrzebiegSezonu pozycje=\{s\.pozycjeSezonu\.miejsca\}/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")),
+    "wykres: ten sam klocek (ui/historia/PrzebiegSezonu) w karierze trenera (bieżący sezon + każdy sezon historii) i w karierze zawodnika");
+}
+
+async function sekcja251PodatekNieruchomosci() {
+  console.log("\n251. 2.1.22 — punkt 108: podatek od nieruchomości za własny obiekt klubu (ustawa o podatkach i opłatach lokalnych, M.P. 2025 poz. 726)");
+  const PN = await import("../../src/engine/podatekNieruchomosci");
+  const { zastosujZakladanie } = await import("../../src/engine/zakladanieKlubu");
+  const { dataGry } = await import("../../src/engine/extranet");
+  const { sumySezonu } = await import("../../src/engine/ksiegaFinansow");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const s = swiatKariery(2511, "menedzer"); const k = s.kluby[s.mojKlub];
+  ok(PN.PODATEK_NIERUCHOMOSCI.budowle === 0.02 && PN.PODATEK_NIERUCHOMOSCI.dzienRaty === 15 && PN.PODATEK_NIERUCHOMOSCI.dzienRatyStyczen === 31 && !PN.podatekKlubu(k).naliczany,
+    "stawka od budowli 2% (art. 5 ust. 1 pkt 3), raty do 15. (za styczeń do 31.) — art. 6 ust. 9; klub bez własnego obiektu (prawdziwe kluby) — bez podatku");
+  zastosujZakladanie(s, k.id, { forma: "spzoo", obiekt: "budowa", kadra: "otwarty", sztab: "sam" });
+  const z = k.zakladanie!; const rok = dataGry(s).getFullYear();
+  ok((z.wartoscObiektu ?? 0) > 60000 && z.rokObiektu === rok, `zakładanie z budową boiska zapisuje wartość budowli (${z.wartoscObiektu} zł) i rok oddania (${z.rokObiektu})`);
+  const p = PN.podatekKlubu(k);
+  ok(p.naliczany && p.roczny === Math.round((z.wartoscObiektu ?? 0) * 0.02) && p.rata === Math.round(p.roczny / 12) && p.odRoku === rok + 1, `podatek roczny ${p.roczny} zł, rata ${p.rata} zł, obowiązek od stycznia ${p.odRoku} (art. 6 ust. 2)`);
+  ok(!PN.rozliczPodatekNieruchomosci(s).length && z.podatekDo == null, "w roku oddania obiektu — bez rat");
+  z.rokObiektu = rok - 1; // obiekt oddany rok wcześniej: zaległe raty od stycznia bieżącego roku
+  const d = dataGry(s), mies = d.getMonth(), dz = d.getDate();
+  const oczek = mies + 1 - (dz >= (mies === 0 ? 31 : 15) ? 0 : 1);
+  const ks = () => sumySezonu(s, k.id)?.sumy.obiekt?.[1] ?? null; // księga (gdy prowadzona dla klubu)
+  const przed = ks(), kasa0 = k.kasa;
+  const w = PN.rozliczPodatekNieruchomosci(s);
+  const po = ks(), placono = kasa0 - k.kasa;
+  ok((oczek <= 0 ? !w.length : w.length === 1 && placono === p.rata * oczek && (przed == null || po! - przed === placono)) && !PN.rozliczPodatekNieruchomosci(s).length,
+    `raty za miesiące po terminie (${d.toISOString().slice(0, 10)}: ${Math.max(0, oczek)} × ${p.rata} zł = ${placono} zł z kasy${przed == null ? "" : ", w księdze „obiekt”"}), drugie wywołanie tego dnia — nic`);
+  // klub AI z własnym obiektem — te same zasady (1:1): raty z jego kasy, bez wpisu w skrzynce gracza
+  const ai = s.ligi[k.poziom - 1].kluby.map((id) => s.kluby[id]).find((x) => x && x.id !== k.id)!;
+  zastosujZakladanie(s, ai.id, { forma: "spzoo", obiekt: "budowa", kadra: "otwarty", sztab: "sam" }); ai.zakladanie!.rokObiektu = rok - 1;
+  const kasaAi = ai.kasa, wAi = PN.rozliczPodatekNieruchomosci(s), pAi = PN.podatekKlubu(ai);
+  ok(oczek <= 0 || (kasaAi - ai.kasa === pAi.rata * oczek && !wAi.length), `klub AI z własnym obiektem (${ai.nazwa}) płaci na tych samych zasadach: ${kasaAi - ai.kasa} zł (${Math.max(0, oczek)} × ${pAi.rata} zł), bez wpisu w skrzynce gracza`);
+  zastosujZakladanie(s, k.id, { forma: "uks", obiekt: "budowa", kadra: "otwarty", sztab: "sam" });
+  ok(!PN.podatekKlubu(k).naliczany && /dzieci i młodzieży/.test(PN.podatekKlubu(k).powod), "UKS z własnym obiektem — zwolnienie z art. 7 ust. 1 pkt 5 (obiekt stowarzyszenia na sport dzieci i młodzieży)");
+  zastosujZakladanie(s, k.id, { forma: "stowarzyszenie", obiekt: "gminny", kadra: "otwarty", sztab: "sam" });
+  ok(!PN.podatekKlubu(k).naliczany, "obiekt gminny w użyczeniu — podatek płaci właściciel (gmina), nie klub");
+  ok(/rozliczPodatekNieruchomosci\(s\)/.test(czytaj("src/engine/sezon.ts")) && /<PodatekNieruchomosci s=\{s\}/.test(czytaj("src/ui/Finanse.tsx")), "rozliczenie co kolejkę we wspólnej kolejce silnika; sekcja w Finansach (tylko klub z własnym obiektem)");
+}
+
+async function sekcja252ZapisyStarychWersji() {
+  console.log("\n252. 2.1.22 — G2-B: zapisy starych wersji (2.1.10 → teraz) wczytują się i grają dalej, ucięty zapis → kopia + komunikat");
+  const zlib = await import("node:zlib"); const os = await import("node:os"); const { execFileSync } = await import("node:child_process");
+  const Z = await import("../../src/ui/zapis"); const O = await import("../../src/ui/zapisOdporny");
+  const { dalejDzienZawodnika, mojZawodnik } = await import("../../src/engine/karieraZawodnika");
+  const KAT = process.env.DZ_STARE_ZAPISY || path.join(os.tmpdir(), "dz-stare-zapisy");
+  const WYM = { "2.1.10": "d85013a00", "2.1.17": "857f8b934" } as Record<string, string>; // najstarsza i ostatnia wydana (pełna lista: scripts/zapis-migracje/generuj.mjs)
+  const brak = Object.entries(WYM).filter(([w]) => !fs.existsSync(path.join(KAT, `${w}-menedzer.json.gz`)) || !fs.existsSync(path.join(KAT, `${w}-zawodnik.json.gz`)));
+  if (brak.length) try { execFileSync("node", [path.join(GRA, "scripts/zapis-migracje/generuj.mjs"), KAT, ...brak.map(([w, c]) => `${w}=${c}`)], { stdio: "ignore", timeout: 1500000 }); } catch { /* sprawdzenie niżej */ }
+  const pliki = fs.existsSync(KAT) ? fs.readdirSync(KAT).filter((f) => /^2\.\d+\.\d+-(menedzer|zawodnik)\.json\.gz$/.test(f)).sort() : [];
+  ok(Object.keys(WYM).every((w) => pliki.includes(`${w}-menedzer.json.gz`) && pliki.includes(`${w}-zawodnik.json.gz`)), `zapisy wygenerowane kodem wydań (git worktree): ${pliki.length} plików (${[...new Set(pliki.map((f) => f.split("-")[0]))].join(", ")})`);
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  for (const f of pliki) {
+    const [wersja, tr] = f.replace(".json.gz", "").split("-"); const kz = tr === "zawodnik";
+    const tekst = zlib.gunzipSync(fs.readFileSync(path.join(KAT, f))).toString("utf8"); const surowy = JSON.parse(tekst) as StanGry;
+    let s: StanGry | null = null, blad = "";
+    try { s = cisza(() => Z.zapisZTekstu(tekst)); } catch (e) { blad = (e as Error).message; }
+    const okWcz = !!s && s.sezon === surowy.sezon && Object.keys(s.kluby).length === Object.keys(surowy.kluby).length && !!s.kluby[s.mojKlub] && (!kz || (!!s.karieraZawodnika && !!mojZawodnik(s)));
+    let dni = 0; if (s && okWcz) try { for (; dni < 10; dni++) cisza(() => (kz ? dalejDzienZawodnika(s!) : dalejDzien(s!))); } catch (e) { blad = `dzień ${dni}: ${(e as Error).message.slice(0, 100)}`; }
+    let obieg = false; if (s && !blad) { try { const t2 = JSON.stringify(s); obieg = JSON.stringify(cisza(() => Z.zapisZTekstu(t2))) === JSON.stringify(cisza(() => Z.zapisZTekstu(JSON.stringify(cisza(() => Z.zapisZTekstu(t2)))))); } catch (e) { blad = `obieg: ${(e as Error).message.slice(0, 100)}`; } }
+    ok(okWcz && dni === 10 && obieg && !blad, `zapis ${wersja} (${kz ? "kariera zawodnika" : "menedżer"}, ${Math.round(tekst.length / 1024)} KB): wczytany, 10 dni gry, zapis → wczytanie stabilne${blad ? ` — ${blad}` : ""}`);
+  }
+  // ucięty zapis: główny przerwany w połowie (bez znacznika), brak roboczego → kopia zapasowa + wpis w skrzynce
+  const ost = pliki.find((f) => f.endsWith("-menedzer.json.gz")); if (!ost) return;
+  const dobry = zlib.gunzipSync(fs.readFileSync(path.join(KAT, ost))).toString("utf8");
+  const m = O.magazynWPamieci(); const KL = "menedzer-zapis-1", KOP = "menedzer-zapis-1-kopia";
+  await O.zapiszBezpiecznie(m, KL, dobry); await m.wstaw(KOP, dobry); await m.wstaw(KL, dobry.slice(0, Math.floor(dobry.length / 2)));
+  const o = await O.odczytajBezpiecznie(m, KL, "menedzer", [KOP]);
+  const s = o ? cisza(() => Z.poOdzysku(Z.zapisZTekstu(o.tekst), o.zrodlo)) : null;
+  const wpis = s?.wiadomosci?.find((w) => /Główny zapis był uszkodzony/.test(typeof w === "string" ? w : (w as { tekst?: string }).tekst ?? ""));
+  ok(!!o && o.zrodlo === KOP && !!wpis, `ucięty główny zapis (połowa JSON) → wczytana kopia zapasowa (${o?.zrodlo}) i wpis w skrzynce gracza`);
+  ok(Z.opisOdzysku("glowny") === null && /przerwany/.test(Z.opisOdzysku("roboczy") ?? "") && /autozapis nr 2/.test(Z.opisOdzysku("auto-2") ?? ""), "komunikat wg źródła: główny — brak, roboczy — „przerwany, nic nie przepadło”, autozapis — numer");
+  ok(/poOdzysku\(przygotuj\(JSON\.parse\(o\.tekst\) as StanGry\), o\.zrodlo\)/.test(czytaj("src/ui/zapis.ts")) && (czytaj("src/ui/zapis.ts").match(/poOdzysku\(/g) ?? []).length >= 4, "wczytanie autozapisu i slotu (menedżer i zawodnik) — ten sam komunikat odzysku");
+}
+
+async function sekcja253DostepnoscG2C() {
+  console.log("\n253. 2.1.22 — G2-C: tryb dla daltonistów (barwy drużyn na minimapie, w statystykach i barwy klubów ligi) i rozmiar tekstu z systemu + suwak");
+  const KO = await import("../../src/ui/dostepnosc/kolory");
+  const { barwyKlubu } = await import("../../src/data/barwy");
+  const TRYBY = ["deuteranopia", "protanopia", "tritanopia"] as const;
+  const minimapa = TRYBY.map((tr) => KO.deltaEWidziana(...KO.paraDruzyn("#ffce47", "#5aa9ff", tr), tr));
+  ok(minimapa.every((d) => d >= KO.PROG_ROZROZNIENIA), `minimapa meczu na żywo (żółty/niebieski): ΔE widziane ${minimapa.map((d) => d.toFixed(0)).join(" / ")} (deuter./prot./tryt.) ≥ ${KO.PROG_ROZROZNIENIA}`);
+  // barwy klubów: każda para drużyn ligi (gospodarz–gość) po korekcie paraDruzyn rozróżnialna w każdym trybie
+  const s = swiatMenedzera(); let par = 0, korekt = 0; const zle: string[] = [];
+  for (const l of s.ligi.slice(0, 4)) for (const a of l.kluby) for (const b of l.kluby) { if (a >= b) continue; par++;
+    const ka = barwyKlubu(s.kluby[a].nazwa)[0], kb = barwyKlubu(s.kluby[b].nazwa)[0];
+    for (const tr of TRYBY) { const [x, y] = KO.paraDruzyn(ka, kb, tr); if (y !== kb) korekt++; if (KO.deltaEWidziana(x, y, tr) < KO.PROG_ROZROZNIENIA) zle.push(`${s.kluby[a].nazwa}–${s.kluby[b].nazwa} (${tr})`); } }
+  ok(par > 300 && !zle.length, `barwy klubów: ${par} par drużyn (4 szczeble) × 3 tryby — wszystkie rozróżnialne po korekcie (poprawionych ${korekt}; zostało złych ${zle.length}${zle.length ? ": " + zle.slice(0, 3).join(", ") : ""})`);
+  // koszulki meczu (dobór strojów z kolizją wg uchwały PZPN) na mapie 2D meczu na żywo: para gospodarz–gość po korekcie
+  const { dobierzStroje } = await import("../../src/ui/strojeDane");
+  let mecze = 0; const zleK: string[] = [];
+  for (const l of s.ligi.slice(0, 2)) for (const a of l.kluby) for (const b of l.kluby) { if (a === b) continue; mecze++;
+    const st = dobierzStroje(s.kluby[a], s.kluby[b], "dom");
+    for (const tr of TRYBY) { const [x, y] = KO.paraDruzyn(st.dom.pole.baza, st.gosc.pole.baza, tr); if (KO.deltaEWidziana(x, y, tr) < KO.PROG_ROZROZNIENIA) zleK.push(`${s.kluby[a].nazwa}–${s.kluby[b].nazwa} (${tr})`); } }
+  ok(mecze > 500 && !zleK.length && /const st = dobierzStroje\(kd, kg/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /koloryDruzyn\(st\.dom\.pole\.baza, st\.gosc\.pole\.baza\)/.test(czytaj("src/ui/MeczNaZywo.tsx")),
+    `mapa 2D meczu na żywo w barwach koszulek meczu: ${mecze} meczów (2 szczeble) × 3 tryby — rozróżnialne po korekcie (złych ${zleK.length}${zleK.length ? ": " + zleK.slice(0, 3).join(", ") : ""})`);
+  const D = await import("../../src/ui/dostepnosc");
+  ok(D.skalaSystemowa() === 1 && D.SKALA_MIN === 0.85 && D.SKALA_MAX === 1.6 && D.SKALA_KROK === 0.05, "rozmiar systemowy (poza Safari z Dynamic Type — 100%), suwak 85–160% co 5%");
+  const pd = czytaj("src/ui/dostepnosc/PanelDostepnosci.tsx"), di = czytaj("src/ui/dostepnosc/index.ts");
+  ok(/accessibilityRole="adjustable"/.test(pd) && /name: "increment"/.test(pd) && /Systemowy \(/.test(pd) && /CSS\.supports\?\.\("font", "-apple-system-body"\)/.test(di) && /skalaTekstu: "system"/.test(di),
+    "panel: opcja „Systemowy” (Dynamic Type przez -apple-system-body), suwak z rolą „adjustable” (czytnik: zwiększ/zmniejsz), domyślnie systemowy");
+}
+
+async function sekcja254PrzebiegUrazu() {
+  console.log("\n254. 2.1.22 — G2-D: przebieg urazu (etapy, dni do powrotu) i okno ryzyka nawrotu w szatni — obie kariery, dane z silnika");
+  const U = await import("../../src/engine/urazy");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const s = swiatKariery(2541, "menedzer"); const k = s.kluby[s.mojKlub]; const z = s.zawodnicy[k.zawodnicy[5]];
+  const dz = U.dzisiaj(s);
+  U.nadajUraz(s, z, "Naderwanie mięśnia dwugłowego uda", 28);
+  const u = z.uraz!;
+  ok(!!u && u.od === dz && u.do === dz + 28 && u.od <= (u.indyw ?? u.do) && (u.indyw ?? u.do) <= (u.pelny ?? u.do) && (u.pelny ?? u.do) <= u.do, `uraz ${u?.typ}: etapy rosnąco — leczenie od ${u?.od}, indywidualny od ${u?.indyw}, pełny trening od ${u?.pelny}, gotowy ${u?.do}`);
+  // okno nawrotu: ta sama funkcja co w silniku, dzień po dniu
+  const zw = s.zawodnicy[k.zawodnicy[6]]; zw.powrotPoUrazie = dz - 3; zw.skrotRehab = 5;
+  const zgodne = Array.from({ length: 23 }, (_, d) => { zw.powrotPoUrazie = dz - d; return Math.abs(U.ryzykoNawrotu(s, zw) - U.ryzykoNawrotuWDniu(s, zw, d)) < 1e-12; }).every(Boolean);
+  const krzywa = Array.from({ length: 22 }, (_, d) => U.ryzykoNawrotuWDniu(s, zw, d));
+  ok(zgodne && krzywa.every((v, i) => i === 0 || v <= krzywa[i - 1]) && krzywa[21] === 1 && U.ryzykoNawrotuWDniu(s, zw, 22) === 1 && krzywa[0] > 1, `ryzyko nawrotu na wykresie = funkcja silnika (dni 0–22), maleje od ×${krzywa[0].toFixed(2)} do ×1 w 21 dni`);
+  zw.powrotPoUrazie = undefined; zw.skrotRehab = undefined;
+  const ps = czytaj("src/ui/szatnia/PanelSzatni.tsx"), pu = czytaj("src/ui/szatnia/PrzebiegUrazu.tsx");
+  ok(/<PrzebiegUrazu s=\{s\} zid=\{zid\}/.test(ps) && /<PanelSzatni s=\{s\} zid=\{z\.id\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /<PanelSzatni s=\{s\} zid=\{z\.id\}/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")),
+    "przebieg urazu w szatni — ten sam klocek w profilu zawodnika (menedżer) i zakładce „Szatnia” (kariera zawodnika)");
+  ok(/ryzykoNawrotuWDniu\(s, z, d\)/.test(pu) && /OKNO_NAWROTU/.test(pu) && !/Math\.random/.test(pu), "wykres bez własnych liczb: etapy z Uraz (od, indyw, pelny, do), ryzyko z ryzykoNawrotuWDniu, okno z OKNO_NAWROTU");
+  z.uraz = undefined; z.kontuzja = 0;
+}
+
+async function sekcja267JedenMeczSeniorowDziennie() {
+  console.log("\n267. Łowca B3 — jeden kalendarz: runda pucharu w swój dzień pucharowy (albo najbliższy wolny), nigdy w dniu meczu ligowego (oba tryby)");
+  const D = await import("../../src/engine/dzien"), KZW = await import("../../src/engine/karieraZawodnika/wspolne"), { swiatKariery } = await import("../latka19/scenariusz"), { rozpocznijKariere } = await import("../../src/engine/sezon");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  /** Sezon dzień po dniu: dni, w których drużyna gracza zagrała mecz ligowy i mecz pucharu kraju (s.puchar.ostatniMecz). */
+  const przebieg = (s: StanGry, krok: () => void, maxDni = 420) => {
+    const sez0 = s.sezon; const podwojne: string[] = []; let puchar = 0, pucharWOkresie = 0, dni = 0;
+    while (s.sezon === sez0 && dni < maxDni && !(s.karieraZawodnika && KZW.kzStan(s).koniec)) {
+      const kol = s.kolejka, om = s.puchar?.ostatniMecz, okres = !!s.okres, d = s.okres ? null : D.dzisiaj(s);
+      cisza(krok); dni++;
+      const liga = !!d && d.typ === "mecz" && (s.kolejka !== kol || s.sezon !== sez0 || !!s.koniecSezonu);
+      const pp = !!s.puchar?.ostatniMecz && s.puchar.ostatniMecz !== om;
+      if (pp) { puchar++; if (okres) pucharWOkresie++; }
+      if (liga && pp) podwojne.push(`${d!.data.toLocaleDateString("pl-PL")} (kolejka ${kol + 1})`);
+    }
+    return { podwojne, puchar, pucharWOkresie, dni };
+  };
+  const dubleRejestru = (s: StanGry) => { const m = new Map<string, string[]>(); for (const x of KZW.kzStan(s).mecze) if (x.druzyna === "seniorzy") m.set(`${x.sezon}|${x.data}`, [...(m.get(`${x.sezon}|${x.data}`) ?? []), x.rozgrywki]); return [...m].filter(([, v]) => v.length > 1).map(([k, v]) => `${k.split("|")[1]}: ${v.join(" + ")}`); };
+  // a) kariera zawodnika w klasie B (PP na szczeblu ZPN: I runda w środę 12.08 — jeszcze w okresie przygotowawczym, liga od 15.08)
+  for (const [ziarno, ktory] of [[2120, -1], [3377, 0]] as const) {
+    ustawZiarno(ziarno);
+    let s = nowaGra("Jan Testowy", SCIEZKI.find((x) => x.id === "krakow-i")!);
+    const kl = klubyStartowe(s, "amator"); const k0 = kl[ktory < 0 ? kl.length - 1 : ktory];
+    s = cisza(() => stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `01.03.${s.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: k0.klubId })) ?? s;
+    ustawZiarno(ziarno + 1);
+    const r = przebieg(s, () => dalejDzienZawodnika(s)); const dub = dubleRejestru(s);
+    ok(r.puchar >= 1 && r.podwojne.length === 0, `kariera zawodnika, ziarno ${ziarno}, ${k0.nazwa} (${k0.liga}): ${r.dni} dni sezonu, mecze PP ZPN: ${r.puchar} (w okresie przygotowawczym: ${r.pucharWOkresie}) — żaden w dniu meczu ligowego${r.podwojne.length ? `; liga + puchar: ${r.podwojne.join(", ")}` : ""}`);
+    const ppWRejestrze = KZW.kzStan(s).mecze.filter((x) => x.druzyna === "seniorzy" && x.rozgrywki !== "Liga" && !/Sparing/.test(x.rozgrywki)).length;
+    ok(dub.length === 0 && ppWRejestrze >= 1, `rejestr meczów zawodnika (ziarno ${ziarno}): najwyżej jeden mecz seniorów dziennie, mecze pucharu w rejestrze: ${ppWRejestrze}${dub.length ? ` — dwa jednego dnia: ${dub.join("; ")}` : ""}`);
+  }
+  // b) ten sam kalendarz w karierze menedżera: ten sam klub i ziarno 2120 — I runda PP ZPN w środę, nie razem z 1. kolejką
+  { ustawZiarno(2120);
+    const s = nowaGra("Jan Testowy", SCIEZKI.find((x) => x.id === "krakow-i")!); const kl = klubyStartowe(s, "amator"); const k0 = kl[kl.length - 1];
+    cisza(() => rozpocznijKariere(s, k0.klubId)); s.taktyka.auto = true; ustawZiarno(2121);
+    const r = przebieg(s, () => dalejDzien(s), 60);
+    ok(r.puchar >= 1 && r.podwojne.length === 0, `kariera menedżera, ${k0.nazwa}, pierwsze ${r.dni} dni: mecze PP ZPN: ${r.puchar} (w okresie przygotowawczym: ${r.pucharWOkresie}) — żaden w dniu meczu ligowego${r.podwojne.length ? `; liga + puchar: ${r.podwojne.join(", ")}` : ""}`); }
+  // c) STS PP (szczebel centralny, akademia U-19 klubu II ligi — swiatKariery): ten sam strażnik
+  { const s = swiatKariery(2120, "zawodnik"); const r = przebieg(s, () => dalejDzienZawodnika(s), 130); // do listopada: runda wstępna, I runda i 1/16 STS PP
+    ok(r.podwojne.length === 0 && dubleRejestru(s).length === 0, `kariera zawodnika (swiatKariery 2120, ${s.kluby[s.mojKlub].nazwa}), ${r.dni} dni: mecze pucharu kraju: ${r.puchar} — żaden w dniu meczu ligowego`); }
+  const kod = czytaj("src/engine/dzien.ts");
+  ok(/function dzienPucharuWOkresie\(/.test(kod) && /const dPP = dzienPucharuWOkresie\(s, dzO\)/.test(kod) && !/karieraZawodnika/.test(kod.split("function dzienPucharuWOkresie(")[1]?.split("\n}\n")[0] ?? "x"),
+    "dzień pucharowy w okresie przygotowawczym: jedna funkcja kalendarza (dzien.ts), bez rozróżniania trybów");
+}
+
+async function sekcja268SkladBezOdeszlych() {
+  console.log("\n268. Łowca B6 — po odejściu z klubu gracza zawodnika nie ma w taktyce (XI, ławka) ani w zapisanym planie najpóźniej na koniec dnia (oba tryby)");
+  const { swiatKariery } = await import("../latka19/scenariusz"), SZ = await import("../../src/engine/sezon"), KZP = await import("../../src/engine/kontrakty/zapisy"), M = await import("../../src/engine/mecz");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const przygotuj = (s: StanGry, auto: boolean) => {
+    const t = s.taktyka; if (t.sklad.length !== 11) t.sklad = M.autoSklad(s, s.mojKlub, t.formacja);
+    t.auto = auto; t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; s.kluby[s.mojKlub].kasa += 5e7;
+    return t.sklad.find((id) => s.zawodnicy[id]?.poz !== "BR" && (!s.karieraZawodnika || id !== s.karieraZawodnika.zawodnikId))!;
+  };
+  const gdzie = (s: StanGry, id: string) => [s.taktyka.sklad.includes(id) && "XI", (s.taktyka.lawka ?? []).includes(id) && "ławka", (s.taktyka.plan?.sklad ?? []).includes(id) && "plan"].filter(Boolean).join(", ");
+  // a) menedżer, ręczny plan: rozwiązanie umowy na mocy klauzuli (ścieżka bez sprzątania składu) → koniec dnia
+  { const s = swiatKariery(2681, "menedzer"); const id = przygotuj(s, false); const z = s.zawodnicy[id];
+    cisza(() => KZP.zwolnijPoKlauzuli(s, z, s.kluby[s.mojKlub])); cisza(() => dalejDzien(s));
+    const g = gdzie(s, id);
+    ok(!g && s.taktyka.sklad.length === 11 && s.taktyka.plan?.sklad.length === 11, `menedżer (ręczny skład): ${z.nazwisko} po rozwiązaniu umowy — po dniu nie ma go w składzie ani planie${g ? ` (jest: ${g})` : ""}; XI i plan pełne (zastępstwo z planu)`); }
+  // b) menedżer, automat z zapisanym planem: zwolnienie zawodnika
+  { const s = swiatKariery(2682, "menedzer"); const id = przygotuj(s, true); const z = s.zawodnicy[id];
+    const e = cisza(() => SZ.zwolnijZawodnika(s, id)); cisza(() => dalejDzien(s));
+    const g = gdzie(s, id);
+    ok(e === null && !g && s.taktyka.sklad.length === 11, `menedżer (asystent, zapisany plan): ${z.nazwisko} zwolniony — po dniu nie ma go w taktyce ani planie${e ? ` (zwolnienie: ${e})` : ""}${g ? ` (jest: ${g})` : ""}`); }
+  // c) kariera zawodnika: kolega z XI odchodzi (rozwiązanie umowy) — ten sam strażnik końca dnia
+  { const s = swiatKariery(2683, "zawodnik"); const id = przygotuj(s, true); const z = s.zawodnicy[id];
+    cisza(() => KZP.zwolnijPoKlauzuli(s, z, s.kluby[s.mojKlub])); cisza(() => dalejDzienZawodnika(s));
+    const g = gdzie(s, id);
+    ok(!g && s.taktyka.sklad.length === 11, `kariera zawodnika: ${z.nazwisko} (kolega z XI) odchodzi — po dniu nie ma go w taktyce ani planie${g ? ` (jest: ${g})` : ""}`); }
+  const kod = czytaj("src/engine/dzien.ts");
+  ok(/skladBezOdeszlych\(s\)/.test(kod.split("export function dalejDzien(")[1]?.split("\n}\n")[0] ?? "") && !/karieraZawodnika/.test(czytaj("src/engine/poprawkiGracza/sklad.ts")),
+    "jeden strażnik końca dnia (dalejDzien → poprawkiGracza/sklad: skladBezOdeszlych) dla wszystkich ścieżek odejścia, bez rozróżniania trybów");
+}
+
+async function sekcja266KarieryRealnePierwszeWczytanie() {
+  console.log("\n266. 2.1.20 — B1: pierwsze wczytanie nowej gry nie podwaja dorobku prawdziwych zawodników (kariera klubowa i reprezentacja)");
+  const Z = await import("../../src/ui/zapis"), SW = await import("../../src/engine/swiat");
+  ustawZiarno(2120); const s = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); if (!s.kluby[s.mojKlub]) s.mojKlub = s.ligi[0].kluby[0];
+  const realni = Object.values(s.zawodnicy).filter((z) => z.realny && z.dataUr);
+  const obraz = (x: StanGry) => JSON.stringify(realni.map((z) => [z.id, x.zawodnicy[z.id]?.kariera, x.zawodnicy[z.id]?.kadry]));
+  const przed = obraz(s); const l = console.log; console.log = () => {};
+  let po = ""; try { po = obraz(Z.zapisZTekstu(JSON.stringify(s))); } finally { console.log = l; }
+  ok(s.karieryWersja === SW.karieryWersja(), `nowy świat ma aktualną wersję karier realnych (${s.karieryWersja})`);
+  let rozne = 0; if (po !== przed) { const a = JSON.parse(przed) as unknown[][], b = JSON.parse(po) as unknown[][]; rozne = a.filter((x, i) => JSON.stringify(x) !== JSON.stringify(b[i])).length; }
+  ok(realni.length > 300 && po === przed, `pierwsze wczytanie: ${realni.length} prawdziwych zawodników — kariera i kadry bez zmian (różnych: ${rozne})`);
+}
+
+async function sekcja269EkranyTylkoOdczyt() {
+  console.log("\n269. 2.1.21 — ekrany sponsorów i sprzętu tylko czytają stan (warunki umów i zegar butów w logice dnia); kołnierze nowych klubów na przełomie");
+  const SP = await import("../../src/engine/generatorSponsorow"), K = await import("../../src/engine/generatorKorkow");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  for (const tryb of ["menedzer", "zawodnik"] as const) {
+    const s = swiatKariery(269, tryb); const l = console.log; console.log = () => {};
+    try { for (let i = 0; i < 3; i++) (tryb === "zawodnik" ? dalejDzienZawodnika(s) : dalejDzien(s)); } finally { console.log = l; }
+    const kanon = () => JSON.stringify(s, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+    const przed = kanon(), zegar = JSON.stringify(K.czasSprzetu());
+    SP.podsumowanieSponsorow(s); // ekran sponsorów (EkranSponsorow)
+    const k = s.kluby[s.mojKlub]; for (const id of (k?.zawodnicy ?? []).slice(0, 5)) { const z = s.zawodnicy[id]; K.rejestrujKlubSprzetu(s as never, k.id); K.sprzetZRejestru({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: k.poziom, umiej: z.umiej, kraj: z.kraj, poz: z.poz }, { sezon: s.sezon }); } // ekran sprzętu (SprzetZawodnika)
+    ok(kanon() === przed && JSON.stringify(K.czasSprzetu()) === zegar, `${tryb}: otwarcie ekranów sponsorów i sprzętu — skrót stanu i zegar sprzętu bez zmian`);
+  }
+  const sp = czytaj("src/ui/SprzetZawodnika.tsx"), ix = czytaj("src/engine/generatorSponsorow/index.ts"), dz = czytaj("src/engine/dzien.ts"), sz = czytaj("src/engine/sezon.ts");
+  ok(/rejestrujKlubSprzetu\(s as never, k\.id\);/.test(sp) && !/function podsumowanieSponsorow\(s: StanGry\) \{\n\s*zapewnijWarunki/.test(ix) && /try \{ zapewnijWarunki\(s\); \}/.test(dz) && /try \{ kolnierzePrzyWczytaniu\(s\.kluby\); \}/.test(sz),
+    "ekrany bez zapisu do stanu; warunki umów na koniec dnia; kołnierze nowych klubów na koniec przełomu (jak przy wczytaniu)");
+}
+
+async function sekcja263ZapisJakGraCiagla() {
+  console.log("\n263. 2.1.20 — zapis i wczytanie = gra bez przerwy (plan budżetu, formacje AI, trening, nowe osoby); test 4 karier");
+  const B = await import("../../src/engine/generatorFinansow"), { swiatKariery } = await import("../latka19/scenariusz");
+  const { execFileSync } = await import("node:child_process"); const os = await import("node:os");
+  // plan budżetu: liczony raz w sezonie z wartości z tej chwili — po zapisie (JSON) i nowej pamięci modułu ten sam plan
+  const s = swiatKariery(263, "menedzer"); const kl = Object.values(s.kluby).filter((k) => k && !k.pozaLiga).slice(0, 40);
+  const przed = JSON.stringify(kl.map((k) => B.budzetKlubu(s, k)));
+  for (const k of kl) { k.renoma = Math.min(1, k.renoma + 0.07); k.pojemnosc = (k.pojemnosc || 500) + 900; } // zmiana w trakcie sezonu
+  const s2 = JSON.parse(JSON.stringify(s)) as StanGry; // wczytanie: nowy obiekt stanu = pusta pamięć modułu
+  const po = JSON.stringify(Object.values(s2.kluby).filter((k) => k && !k.pozaLiga).slice(0, 40).map((k) => B.budzetKlubu(s2, k)));
+  ok(przed === po && !!s2.budzetyWe?.k && Object.keys(s2.budzetyWe.k).length >= 40, `plan budżetu ${kl.length} klubów po zapisie identyczny mimo zmian renomy i pojemności (wejścia planu w zapisie: ${Object.keys(s2.budzetyWe?.k ?? {}).length})`);
+  // plany okresu przygotowawczego klubów AI: liczone raz (kasa klubów, terminy UEFA z tej chwili) — po zapisie te same
+  const OP = await import("../../src/engine/generatorOkresuPrzygotowawczego/ai"), RM = await import("../../src/engine/resetModulow");
+  const p0 = JSON.stringify(OP.planyAI(s2, "zima")); for (const k of Object.values(s2.kluby)) if (k) k.kasa = k.kasa * 3 + 1e6;
+  const s3 = JSON.parse(JSON.stringify(s2)) as StanGry; RM.wyczyscPamiecModulow(); const p1 = JSON.stringify(OP.planyAI(s3, "zima"));
+  ok(p0 === p1 && Object.keys(s3.okresAIWe ?? {}).length >= 1, "plany okresu przygotowawczego klubów AI po zapisie i wyczyszczeniu pamięci modułów te same mimo zmiany kasy (wejścia planów w zapisie)");
+  const fa = czytaj("src/engine/rownowaga/formacjaAI.ts"), zp = czytaj("src/ui/zapis.ts"), tr = czytaj("src/engine/generatorTreningu/stan.ts");
+  ok(/s\.formacjeAI = \{ klucz, m: \{\} \}/.test(fa) && !/new WeakMap/.test(fa), "formacje trenerów AI w kolejce: w stanie gry (s.formacjeAI), nie w pamięci modułu");
+  ok(/filter\(\(z\) => z\?\.at\)/.test(zp) && /if \(!s\.talenty\) zapewnijTalenty/.test(zp) && /if \(s\.budowaWersja == null\) zapewnijBudowe\(s\)/.test(zp) && /some\(\(z\) => z\?\.bio\)\) zapewnijBiografie/.test(zp) && !/^\s*sprzatnijTrening\(s\);/m.test(tr.split("export function migrujTrening")[1] ?? ""),
+    "wczytanie: osoby z ostatniego dnia — umiejętności, budowa i biografia następnego dnia (jak bez przerwy); kotwice talentów tylko przy 1. migracji; sprzątanie treningu tylko co tydzień");
+  // krótki przebieg: 110 dni kariery menedżera ze startu z zapisu 2.1.18, w trybie „zapisy” zapis i wczytanie co miesiąc
+  const KAT = process.env.DZ_STARE_ZAPISY || path.join(os.tmpdir(), "dz-stare-zapisy");
+  if (!fs.existsSync(path.join(KAT, "2.1.18-menedzer.json.gz"))) try { execFileSync("node", [path.join(GRA, "scripts/zapis-migracje/generuj.mjs"), KAT, "2.1.18=188738b48"], { stdio: "ignore", timeout: 1500000 }); } catch { /* raport niżej */ }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dz263-")); const wyn: Record<string, { skroty: { hasz: number }[] }> = {};
+  for (const tryb of ["ciagly", "zapisy"]) {
+    try { execFileSync("npx", ["tsx", path.join(GRA, "scripts/zapis-migracje/czteryKariery.ts"), "menedzer", tryb, path.join(tmp, `${tryb}.json`), "1"], { cwd: GRA, env: { ...process.env, DZ_MAX_DNI: "110", DZ_STARE_ZAPISY: KAT }, stdio: "ignore", timeout: 3000000 }); wyn[tryb] = JSON.parse(fs.readFileSync(path.join(tmp, `${tryb}.json`), "utf8")); } catch { /* raport niżej */ }
+  }
+  const a = wyn.ciagly?.skroty ?? [], b = wyn.zapisy?.skroty ?? [];
+  ok(a.length >= 3 && a.length === b.length && a.every((x, i) => x.hasz === b[i].hasz), `kariera menedżera 110 dni: ${b.length} zapisów i wczytań, stan na koniec każdego miesiąca = gra bez przerwy (pełny test 4 karier × 2 sezony: scripts/zapis-migracje/czteryKariery.ts)`);
+}
+
+async function sekcja262SplataPozyczki() {
+  console.log("\n262. 2.1.20 — finanseRealia: spłata pożyczki właściciela przez gracza (podporządkowana po sezonie), jedno rozliczenie finansowania");
+  const F = await import("../../src/engine/finanseRealia"), { swiatKariery } = await import("../latka19/scenariusz");
+  const s = swiatKariery(262, "menedzer"), k = s.kluby[s.mojKlub];
+  const po = F.ofertaPozyczki(s, k); const kw = Math.max(1000, po.maks || 100000);
+  F.finanseK(k).pozyczka = { saldo: kw, podporzadkowana: true, stopa: 0, od: s.sezon, rata: 0, zostalo: 0 }; k.kasa = kw * 3;
+  const r1 = F.splacPozyczkeWlasciciela(s, k);
+  s.sezon += 1; const kasa0 = k.kasa; const r2 = F.splacPozyczkeWlasciciela(s, k);
+  ok(!r1.ok && r2.ok && F.finanseK(k).pozyczka!.saldo === 0 && k.kasa === kasa0 - kw, `podporządkowana: spłata w sezonie udzielenia odmówiona, po sezonie — całe saldo z kasy (${kw.toLocaleString("pl-PL")} zł)`);
+  F.finanseK(k).pozyczka = { saldo: kw, podporzadkowana: false, stopa: 0.07, od: s.sezon, rata: 100, zostalo: 10 }; k.kasa = kw - 1;
+  const r3 = F.splacPozyczkeWlasciciela(s, k); k.kasa = kw * 2; const r4 = F.splacPozyczkeWlasciciela(s, k);
+  ok(!r3.ok && r4.ok && F.finanseK(k).pozyczka!.zostalo === 0, "na odsetkach: od razu, gdy kasa wystarcza; za mało pieniędzy — odmowa");
+  const sez = czytaj("src/engine/sezon.ts"), fin = czytaj("src/ui/Finanse.tsx") + czytaj("src/ui/FinanseRealia.tsx");
+  ok((sez.match(/obslugaFinansowania\(/g) ?? []).length === 1 && !/rozliczFinansowanieKolejki|FinansowanieKlubu/.test(sez + fin) && /splacPozyczkeWlasciciela\(s, k\)/.test(fin),
+    "jedno rozliczenie finansowania w sezonie (finanseRealia) i jedna sekcja w Finansach; przycisk „Spłać pożyczkę właściciela”");
+}
+
+async function sekcja261KolnierzeZZapisu() {
+  console.log("\n261. 2.1.22 — czas wczytania: kołnierze z zapisu (szybka ścieżka) dają te same stroje co pełne rozstrzygnięcie");
+  const ZK = await import("../../src/ui/zapisKolnierze"), KS = await import("../../src/ui/kolnierzeSwiata"), SD = await import("../../src/ui/strojeDane");
+  const { swiatKariery } = await import("../latka19/scenariusz"); const zlib = await import("node:zlib"); const os = await import("node:os"); const { execFileSync } = await import("node:child_process");
+  const KAT = process.env.DZ_STARE_ZAPISY || path.join(os.tmpdir(), "dz-stare-zapisy");
+  if (!fs.existsSync(path.join(KAT, "2.1.18-menedzer.json.gz"))) try { execFileSync("node", [path.join(GRA, "scripts/zapis-migracje/generuj.mjs"), KAT, "2.1.18=188738b48"], { stdio: "ignore", timeout: 1500000 }); } catch { /* raport niżej */ }
+  const P10 = process.env.DZ_ZAPIS_SEZON10 || path.join(os.tmpdir(), "dz-sezony", "menedzer-sezon10.json.gz");
+  if (!fs.existsSync(P10)) try { fs.mkdirSync(path.dirname(P10), { recursive: true }); execFileSync("npx", ["tsx", path.join(GRA, "scripts/zapis-migracje/rozmiar.ts"), "10", "menedzer"], { cwd: GRA, env: { ...process.env, DZ_ZRZUT: path.dirname(P10) }, stdio: "ignore", timeout: 7000000 }); } catch { /* raport niżej */ }
+  const czytajGz = (p: string) => (fs.existsSync(p) ? (JSON.parse(zlib.gunzipSync(fs.readFileSync(p)).toString("utf8")) as StanGry) : null);
+  const zapisy: [string, StanGry | null][] = [["świeży (nowa kariera)", swiatKariery(261, "menedzer")], ["2.1.18 (stary kod)", czytajGz(path.join(KAT, "2.1.18-menedzer.json.gz"))], ["po 10 sezonach", czytajGz(P10)]];
+  const stroje = (kluby: StanGry["kluby"]) => JSON.stringify(Object.values(kluby).filter((k) => k?.nazwa).map((k) => [k.nazwa, SD.kity(k)]));
+  for (const [opis, s] of zapisy) {
+    if (!s) { ok(false, `${opis}: brak zapisu do porównania`); continue; }
+    // 1. wczytanie po aktualizacji: pełna ścieżka zapisuje kolnierzSol wszystkim klubom → zapis → 2. wczytanie: szybka ścieżka
+    const pierwsze = structuredClone(s.kluby); const s1 = ZK.kolnierzePrzyWczytaniu(pierwsze); const pelna = stroje(pierwsze);
+    const zapisane = JSON.parse(JSON.stringify(pierwsze)) as StanGry["kluby"]; // jak zapis do IndexedDB
+    const s2 = ZK.kolnierzePrzyWczytaniu(zapisane); const szybka = stroje(zapisane);
+    const wzor = structuredClone(s.kluby); KS.rozstrzygnijKolnierzeSwiata(wzor as never);
+    ok(s2 === "zapis" && pelna === szybka && szybka === stroje(wzor),
+      `${opis}: ${Object.keys(s.kluby).length} klubów — 1. wczytanie ${s1}, 2. wczytanie ${s2}: kity() wszystkich klubów identyczne z pełnym rozstrzygnięciem`);
+  }
+  const s0 = swiatKariery(261, "menedzer"); KS.rozstrzygnijKolnierzeSwiata(s0.kluby as never); const wzor = stroje(s0.kluby);
+  const stary = structuredClone(s0.kluby); for (const k of Object.values(stary)) if (k) delete k.kolnierzSol;
+  ok(ZK.kolnierzePrzyWczytaniu(stary) === "pelna" && stroje(stary) === wzor, "stary zapis bez kolnierzSol → pełne rozstrzygnięcie (te same stroje)");
+  ok(/krok\("kołnierze świata", \(\) => \{ kolnierzePrzyWczytaniu\(s\.kluby\); \}\)/.test(czytaj("src/ui/zapis.ts")), "ui/zapis.ts przygotuj: kołnierze przez szybką ścieżkę");
+}
+
+async function sekcja264ZapisWTle() {
+  console.log("\n264. 2.1.22 — autozapis w tle bez zacięć (Android): JSON stanu po kawałku, gzip i suma kontrolna w workerze, jedna kompresja na zapis — format zapisu bez zmian");
+  const K = await import("../../src/ui/zapisWKawalkach"), G = await import("../../src/ui/zapisGzip"), O = await import("../../src/ui/zapisOdporny");
+  const Z = await import("../../src/ui/zapis"), { swiatKariery } = await import("../latka19/scenariusz");
+  const AS = (await import("node:module")).createRequire(__filename)("@react-native-async-storage/async-storage") as { getItem(k: string): Promise<string | null> }; // zaślepka (srodowisko.ts) — ta sama co w ui/zapis.ts
+  const sm = swiatKariery(264, "menedzer"), sz = swiatKariery(264, "zawodnik");
+  // 1. ten sam tekst co JSON.stringify — prawdziwe światy obu karier (kawałki co 2 ms, żeby było ich dużo)
+  for (const [nazwa, s] of [["menedżer", sm], ["zawodnik", sz]] as const) {
+    const wzor = JSON.stringify(s); let oddan = 0;
+    const cz = await K.tekstWKawalkach(s, { budzetMs: 2, oddaj: async () => { oddan++; } });
+    ok(!!cz && cz.join("") === wzor && cz.length >= 5 && oddan === cz.length, `kariera ${nazwa}: ${(wzor.length / 1048576).toFixed(2)} MB w ${cz?.length} kawałkach, złączone === JSON.stringify (bajt w bajt)`);
+  }
+  // 2. przypadki brzegowe JSON (kolejność kluczy liczbowych, undefined, funkcje, Date i toJSON z kluczem, Map, NaN, znaki specjalne)
+  class Klasa { x = 1; y = undefined; }
+  const trudny: Record<string, unknown> = {
+    b: 1, "2": "dwa", a: undefined, f: () => 1, d: new Date(0), n: NaN, inf: -Infinity, "1": "jeden", sym: Symbol("s"),
+    t: [undefined, () => 2, null, new Date(5), { toJSON: (k: string) => `klucz=${k}` }, [1, [2, { g: undefined }]], NaN],
+    tj: { toJSON: (k: string) => (k === "tj" ? { ok: k } : "źle") }, pom: { toJSON: () => undefined }, m: new Map([[1, 2]]), set: new Set([1]),
+    pusty: {}, pustaT: [], bezProto: Object.assign(Object.create(null), { p: 1, q: { r: [] } }), kl: new Klasa(),
+    gl: { x: { y: { z: [1, { w: undefined, v: "\u2028\"\\\ud83d\ude00" }] } }, "": { "": "" } }, liczby: new Number(3), napis: new String("s"),
+  };
+  const przyp = [trudny, [trudny, undefined, 1, "x", [trudny]], {}, [], 5, "napis", null, { tylko: undefined }, [{}], { a: [{}, []] }];
+  let zgodne = 0; for (const v of przyp) { const cz = await K.tekstWKawalkach(v, { budzetMs: 0, oddaj: async () => {} }); if (cz && cz.join("") === JSON.stringify(v)) zgodne++; }
+  ok(zgodne === przyp.length, `przypadki brzegowe (undefined, funkcje, Symbol, Date, toJSON z kluczem właściwości/indeksu, Map/Set, NaN, klucze liczbowe, obiekt bez prototypu, U+2028, emoji): ${zgodne}/${przyp.length} === JSON.stringify`);
+  // 3. spójność: zmiana stanu w trakcie → null (zapis od nowa), bez zmiany → pełny tekst; start dopiero po oddaniu wątku
+  const kopia = JSON.parse(JSON.stringify(sm)) as StanGry; let nr = 0, start = K.zmianyStanu.n;
+  const przerwane = await K.tekstWKawalkach(kopia, { budzetMs: 1, przerwij: () => K.zmianyStanu.n !== start, oddaj: async () => { if (++nr === 3) { kopia.sezon += 1; K.zglosZmianeStanu(); } } });
+  let przed = ""; start = K.zmianyStanu.n;
+  const cz2 = await K.tekstWKawalkach(kopia, { przed: () => { przed = JSON.stringify(kopia.sezon); }, oddaj: async () => {} });
+  ok(przerwane === null && !!cz2 && cz2.join("") === JSON.stringify(kopia) && przed === String(kopia.sezon), "zmiana stanu między kawałkami (planujAutozapis / klik → zglosZmianeStanu) → kawałki porzucone; ponowny zapis = cały nowy stan (bez mieszanki dwóch chwil gry)");
+  const wz = czytaj("src/ui/stabilnosc/wznowienie.ts"), zp = czytaj("src/ui/zapis.ts");
+  ok(/export function planujAutozapis\(zapis: Zapis\) \{\n  zglosZmianeStanu\(\);/.test(wz) && /\["pointerup", "click", "keydown", "input", "change"\]/.test(zp) && /if \(_wToku\) \{ _nastepny = s; zglosZmianeStanu\(\);/.test(zp),
+    "zmiana stanu zgłaszana przez planujAutozapis (każde odswiez gry), kliknięcia/klawisze i nowy zapis w trakcie");
+  ok(/for \(let proba = 1; proba <= 2 && !ukryta\(\); proba\+\+\)/.test(zp) && /return \{ t: JSON\.stringify\(doZapisu\(st\)\) \};/.test(zp) && /przerwij: \(\) => zmianyStanu\.n !== start \|\| ukryta\(\)/.test(zp),
+    "po drugiej zmianie w trakcie albo w tle (strona ukryta: zegary dławione, iOS zamraża kartę) — tekst jednym kawałkiem jak dotąd; ostatni stan zawsze trafia do zapisu (kolejka _nastepny bez zmian)");
+  // 4. worker kompresji uruchomiony w Node (podstawione self): kawałki → gz1 + suma === sumaKontrolna; stara wiadomość { id, t } bez zmian
+  const wysl: { id: number; b?: ArrayBuffer; suma?: string; blad?: string }[] = [];
+  const self: { onmessage?: (e: { data: unknown }) => Promise<void>; postMessage: (m: never) => void } = { postMessage: (m) => { wysl.push(m); } };
+  new Function("self", G.kodWorkeraGzip())(self);
+  const wzor = JSON.stringify(sm), czW = (await K.tekstWKawalkach(sm, { budzetMs: 3, oddaj: async () => {} }))!;
+  for (const k of czW) await self.onmessage!({ data: { id: 7, k: [k] } });
+  await self.onmessage!({ data: { id: 7, koniec: true } });
+  await self.onmessage!({ data: { id: 8, t: wzor } });
+  await self.onmessage!({ data: { id: 9, k: ["{\"porzucony\":"] } }); await self.onmessage!({ data: { id: 9, porzuc: true } }); await self.onmessage!({ data: { id: 9, koniec: true } });
+  const w7 = wysl.find((x) => x.id === 7), w8 = wysl.find((x) => x.id === 8), w9 = wysl.find((x) => x.id === 9);
+  const r7 = w7?.b ? await G.rozpakuj({ f: G.FORMAT_GZIP, b: w7.b, n: wzor.length }) : null, r8 = w8?.b ? await G.rozpakuj({ f: G.FORMAT_GZIP, b: w8.b, n: wzor.length }) : null;
+  ok(r7 === wzor && w7?.suma === O.sumaKontrolna(wzor) && czW.length > 3, `worker: ${czW.length} kawałków → gz1 ${((w7?.b?.byteLength ?? 0) / 1048576).toFixed(2)} MB, rozpakowane === tekst, suma FNV-1a z kawałków === sumaKontrolna całości (${w7?.suma})`);
+  ok(r8 === wzor && w8?.suma === undefined && !!w9?.b && (await G.rozpakuj({ f: G.FORMAT_GZIP, b: w9.b, n: 0 })) === "", "stara wiadomość { id, t } (spakuj, sloty) — ta sama odpowiedź { id, b }; porzucone kawałki nie mieszają się z następnym zapisem");
+  ok(G.strumienGzip() === null, "bez Workera (Node, stara przeglądarka): brak strumienia — zapis zwykłą ścieżką (spakuj w całości, suma w wątku)");
+  // 5. znacznik z gotową sumą = znacznik liczony w wątku; odczyt odporny przyjmuje zapis jako główny
+  const m1 = O.magazynWPamieci(), m2 = O.magazynWPamieci();
+  await O.zapiszBezpiecznie(m1, "menedzer-zapis-1", wzor); await O.zapiszBezpiecznie(m2, "menedzer-zapis-1", wzor, w7?.suma);
+  const zn = (m: typeof m1) => { const z = JSON.parse(m.mapa.get("menedzer-zapis-1-znacznik") ?? "{}"); delete z.kiedy; return JSON.stringify(z); };
+  const o2 = await O.odczytajBezpiecznie(m2, "menedzer-zapis-1", "menedzer");
+  ok(zn(m1) === zn(m2) && o2?.zrodlo === "glowny" && o2.tekst === wzor && [...m2.mapa.keys()].sort().join() === [...m1.mapa.keys()].sort().join(), "zapiszBezpiecznie z sumą z workera: ten sam znacznik (dl, suma) i te same klucze; odczyt = główny zapis");
+  // 6. zapisz() od początku do końca (magazyn AsyncStorage z Node): zapisany tekst === JSON.stringify stanu, wczytanie bez zmian
+  const cisza = async <T,>(f: () => Promise<T>): Promise<T> => { const w = console.warn; console.warn = () => {}; try { return await f(); } finally { console.warn = w; } };
+  const sa = JSON.parse(JSON.stringify(sm)) as StanGry;
+  await cisza(() => Z.zapisz(sa));
+  const zap = (await AS.getItem("menedzer-zapis-1")) ?? "", znz = JSON.parse((await AS.getItem("menedzer-zapis-1-znacznik")) ?? "{}") as { dl?: number; suma?: string };
+  const wcz = Z.zapisZTekstu(zap);
+  ok(zap === JSON.stringify(sa) && znz.dl === zap.length && znz.suma === O.sumaKontrolna(zap) && Z.stanAutozapisu.bledyZRzedu === 0 && wcz.mojKlub === sa.mojKlub && wcz.sezon === sa.sezon,
+    `zapisz(): zapis === JSON.stringify(stanu) (${(zap.length / 1048576).toFixed(2)} MB, z zegarem sprzętu), znacznik zgodny, zapisZTekstu wczytuje (klub, sezon)`);
+  // zmiana stanu w trakcie zapisu: w magazynie cały stan sprzed albo cały stan po zmianie (nigdy mieszanka); kolejny zapis — najnowszy
+  const sb = JSON.parse(JSON.stringify(sm)) as StanGry; const ids = Object.keys(sb.zawodnicy);
+  const pz = cisza(() => Z.zapisz(sb)); const przedZm = JSON.stringify(sb);
+  await new Promise((r) => setTimeout(r, 3));
+  sb.sezon += 1; (sb.zawodnicy[ids[ids.length - 1]] as { imie: string }).imie = "Zmieniony"; K.zglosZmianeStanu();
+  const poZm = JSON.stringify(sb); await pz;
+  const zap2 = (await AS.getItem("menedzer-zapis-1")) ?? "";
+  await cisza(() => Z.zapisz(sb)); const zap3 = (await AS.getItem("menedzer-zapis-1")) ?? "";
+  ok((zap2 === przedZm || zap2 === JSON.stringify(sb)) && zap2 !== "" && zap3 === JSON.stringify(sb) && poZm.length > 0, `zmiana w trakcie zapisu (sezon + zawodnik na końcu stanu): zapisany cały stan ${zap2 === przedZm ? "sprzed zmiany" : "po zmianie"}, następny zapis — najnowszy`);
+  // 7. format i odczyt bez zmian
+  const zg = czytaj("src/ui/zapisGzip.ts");
+  ok(/export const FORMAT_GZIP = "gz1";/.test(zg) && /return \{ f: FORMAT_GZIP, b, n: tekst\.length \};/.test(zg) && /w: \{ f: FORMAT_GZIP, b: d\.b, n \}/.test(zg) && /return t\.length === v\.n \? t : null;/.test(zg) && /return rozpakuj\(v\);/.test(zp),
+    "format gz1 { f, b, n } bez zmian (strumień daje ten sam kształt, n = długość tekstu); odczyt (rozpakuj, wczytaj, zapisZTekstu) nietknięty");
+  ok(/if \(WEB\) _spakowany = \{ tekst: t, w: w \?\? \(await spakuj\(t\)\) \};/.test(zp) && /_spakowany && _spakowany\.tekst === v \? _spakowany\.w : null/.test(zp) && /\} finally \{\n      _spakowany = null;/.test(zp),
+    "jedna kompresja na zapis: klucz roboczy, główny, kopia (co 10.) i pierścień dostają tę samą wartość gz1 (było 2–4 kopiowań 9 MB do workera i 2–4 kompresji)");
+  ok(fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/zapisWTle.js")), "pomiar w przeglądarce: scripts/testy-gry/e2e4/zapisWTle.js (profil Android, CPU ×4, najdłuższa klatka przed/po)");
+}
+
+async function sekcja260ZapisGzip() {
+  console.log("\n260. 2.1.22 — G2-F: zapis gry w IndexedDB kompresowany gzipem (CompressionStream), format z wersją, stare zapisy bez zmian");
+  const G = await import("../../src/ui/zapisGzip"), { swiatKariery } = await import("../latka19/scenariusz");
+  const tekst = JSON.stringify(swiatKariery(260, "menedzer"));
+  const t0 = Date.now(), w = await G.spakuj(tekst), t1 = Date.now(), back = await G.rozpakuj(w), t2 = Date.now();
+  const gz = G.jestGzip(w) ? w.b.byteLength : 0;
+  ok(G.jestGzip(w) && back === tekst && gz > 0 && gz < tekst.length / 4,
+    `nowy zapis kariery: ${(tekst.length / 1048576).toFixed(2)} MB → gzip ${(gz / 1048576).toFixed(2)} MB (×${(tekst.length / Math.max(1, gz)).toFixed(1)}), kompresja ${t1 - t0} ms, odczyt ${t2 - t1} ms; odczyt = ten sam tekst`);
+  ok((await G.spakuj("{\"maly\":1}")) === "{\"maly\":1}" && (await G.rozpakuj(tekst)) === tekst, "małe wartości (indeks, meta) zostają napisem; stary zapis (napis) czytany bez zmian");
+  const uciety = G.jestGzip(w) ? { ...w, b: w.b.slice(0, Math.floor(w.b.byteLength / 2)) } : w;
+  ok((await G.rozpakuj(uciety)) === null && (await G.rozpakuj({ f: "gz9", b: new ArrayBuffer(4), n: 1 })) === null, "ucięty gzip albo nieznana wersja formatu → null (odczyt odporny bierze roboczy/autozapis/kopię)");
+  const CS = (globalThis as { CompressionStream?: unknown }).CompressionStream; delete (globalThis as { CompressionStream?: unknown }).CompressionStream;
+  let bez: unknown; try { bez = await G.spakuj(tekst); } finally { (globalThis as { CompressionStream?: unknown }).CompressionStream = CS; }
+  ok(bez === tekst, "przeglądarka bez CompressionStream: zapis zwykłym napisem (jak dotąd)");
+  const zg = czytaj("src/ui/zapisGzip.ts");
+  ok(/new Worker\(URL\.createObjectURL/.test(zg) && /self\.postMessage\(\{ id, b \}, \[b\]\)/.test(zg) && /\?\? \(await gzipWWatku\(tekst\)\)/.test(zg),
+    "kompresja w Web Workerze (A/B e2e4/gzipAB.js, 4,3 MB, CPU ×4: najdłuższa klatka 342 → 23 ms, zapis 452 → 166 ms); bez workera — w wątku");
+  ok(/\(odesłanie 13 MB tekstu do głównego wątku/.test(zg) && /if \(!s\.migracjaMarek\) \{ migrujNazwyMarek\(s\); s\.migracjaMarek = 1; \}/.test(czytaj("src/ui/zapis.ts")),
+    "czas wczytania: rozpakowanie gzip w wątku (worker wolniejszy — odesłanie tekstu); migracja nazw marek (przejście całego stanu, 0,3–0,6 s na SE2) raz na zapis");
+  const z = czytaj("src/ui/zapis.ts");
+  ok(/return rozpakuj\(v\);/.test(z) && /const w = await spakuj\(v\);/.test(z) && /st\.put\(w, k\)/.test(z), "magazyn IndexedDB (ui/zapis.ts pobierz/wstaw): wszystkie zapisy (główny, roboczy, autozapisy, sloty, kopia) przez gzip — odczyt odporny bez zmian");
+}
+
+async function sekcja259KwestieBezPowtorek() {
+  console.log("\n259. 2.1.22 — pkt 47 cz. 2: ta sama osoba nie powtarza tej samej kwestii w sezonie (pamięć zapisu, bez losowania)");
+  const KO = await import("../../src/engine/generatorRozmow/kwestiaOsoby"), { swiatKariery } = await import("../latka19/scenariusz");
+  const s = swiatKariery(259, "menedzer"), pula = Array.from({ length: 10 }, (_, i) => `Kwestia testowa numer ${i + 1} dla sprawdzianu.`);
+  const a = Array.from({ length: 10 }, () => KO.kwestiaOsoby(s, "trenerAkademii|U19", pula)), b = KO.kwestiaOsoby(s, "trenerAkademii|U17", pula);
+  const s2 = swiatKariery(259, "menedzer"), a2 = Array.from({ length: 10 }, () => KO.kwestiaOsoby(s2, "trenerAkademii|U19", pula));
+  ok(new Set(a).size === 10 && pula.includes(b) && JSON.stringify(a) === JSON.stringify(a2),
+    "kwestiaOsoby: 10 wypowiedzi tej samej osoby — 10 różnych kwestii; inna osoba może powiedzieć to samo; ten sam zapis → ta sama kolejność (sim = live)");
+  const lj = czytaj("src/engine/ligaJuniorow.ts"), dz = czytaj("src/engine/generatorZyciaKlubu/decyzje.ts"), tz = czytaj("src/engine/karuzelaTrenerska/tozsamosc.ts"), sc = czytaj("src/engine/generatorRozmow/sceny.ts");
+  const warianty = (klucz: string) => (sc.match(new RegExp(`${klucz}: \\["\\[([^\\]]*)\\]`))?.[1] ?? "").split("|").length;
+  ok(/kwestiaOsoby\(s, `trenerAkademii\|\$\{kat\}`/.test(lj) && /kwestiaOsoby\(x\.s, `ojciecSponsor\|/.test(dz) && /kwestiaOsoby\(s, `trenerKryzys\|\$\{t\.trener\}`/.test(tz),
+    "podpięte: trener akademii (junior miesiąca), ojciec-sponsor, trener rywala po serii porażek — kwestie per osoba");
+  ok(/tekst: reakcja\(`z_reak_\$\{d\.ocena\}`\)/.test(sc) && /tekst: reakcja\(`z_reak_budzet_/.test(sc) && /\{ zapisz: o\.zapisz, max: 9 \}/.test(sc) && ["z_reak_zadowolony", "z_reak_neutralny"].every((k) => warianty(k) >= 8) && warianty("z_reak_niezadowolony") >= 6,
+    `reakcje trenera na kwartalnym spotkaniu z zarządem przez strażnika osoby (unikalnie «zarzad|trener», bez zużycia w podglądzie): ${warianty("z_reak_zadowolony")}/${warianty("z_reak_neutralny")}/${warianty("z_reak_niezadowolony")} wariantów (było 3/3/3 — powtórka w sezonie)`);
+}
+
+async function sekcja258OdmianaMorfeusz() {
+  console.log("\n258. 2.1.22 — pkt 47: odmiana imion, nazwisk, klubów i miejscowości w dialogach sprawdzona słownikiem Morfeusz 2 (SGJP)");
+  const O = await import("../../src/engine/generatorRozmow/odmiana");
+  // wzorce potwierdzone Morfeuszem 2 (scripts/jezyk/sprawdzOdmiane.py); przed poprawką gra mówiła: Cezary'ego, Marceliego,
+  // Wróbela, Oleka, Binieka, Chowanca, Niedźwiedźa, Spójnii, Kanii, w Bochnii, w Chełmiu, w Chełmeku, w Bobreku
+  const W: [string, string, string][] = [
+    [O.imieP("Cezary", "D") ?? "", "Cezarego", "Cezary D"], [O.imieP("Cezary", "C") ?? "", "Cezaremu", "Cezary C"], [O.imieP("Marceli", "D") ?? "", "Marcelego", "Marceli D"],
+    [O.imieP("Antoni", "D") ?? "", "Antoniego", "Antoni D"], [O.imieP("Jeremy", "D") ?? "", "Jeremy'ego", "Jeremy D (obce)"],
+    [O.nazwiskoP("Wróbel", "D") ?? "", "Wróbla", "Wróbel D"], [O.nazwiskoP("Olek", "N") ?? "", "Olkiem", "Olek N"], [O.nazwiskoP("Biniek", "D") ?? "", "Bińka", "Biniek D"],
+    [O.nazwiskoP("Chowaniec", "C") ?? "", "Chowańcowi", "Chowaniec C"], [O.nazwiskoP("Niedźwiedź", "D") ?? "", "Niedźwiedzia", "Niedźwiedź D"],
+    [O.nazwiskoP("Kania", "D") ?? "", "Kani", "Kania D"], [O.nazwiskoP("Wieczorek", "D") ?? "", "Wieczorka", "Wieczorek D"], [O.nazwiskoP("Krawiec", "C") ?? "", "Krawcowi", "Krawiec C"],
+    [O.klubP("Spójnia Landek", "Landek", "D") ?? "", "Spójni", "Spójnia D"], [O.klubP("Legia Warszawa", "Warszawa", "N") ?? "", "Legią", "Legia N"],
+    [O.miastoMs("Bochnia") ?? "", "Bochni", "w Bochni"], [O.miastoMs("Chełmek") ?? "", "Chełmku", "w Chełmku"], [O.miastoMs("Bobrek") ?? "", "Bobrku", "w Bobrku"],
+    [O.miastoMs("Bytom") ?? "", "Bytomiu", "w Bytomiu"], [String(O.miastoMs("Chełm")), "null", "Chełm — niepewne (nie „Chełmiu”)"],
+  ];
+  const zle = W.filter(([a, b]) => a !== b);
+  ok(zle.length === 0, `${W.length} wzorców odmiany zgodnych ze słownikiem${zle.length ? " · źle: " + zle.map(([a, b, c]) => `${c}: ${a} ≠ ${b}`).join(", ") : ""}`);
+  const kr = czytaj("src/engine/kronikaSwiata/index.ts"), pl = czytaj("src/engine/statystykiLigowe/plan.ts");
+  ok(O.osobaZNapisuP("Piotr Plewnia", "B") === "Piotra Plewnię" && O.osobaP("Maksymilian", "Soja", "D") === "Maksymiliana Soi" && O.zZe("Śląska") === "ze" && O.zZe("Stali") === "ze" && O.zZe("Sokoła") === "z" && O.zZe("Wisły") === "z" && O.zZe("Wrocławia") === "ze" && O.nazwiskoP("Suleja", "C") === "Sulei"
+    && /\$\{zZe\(od\)\} \$\{od\} do \$\{dd\}/.test(kr) && /zastępuje \$\{osobaZNapisuP\(t\.stary, "B"\)\}/.test(kr) && /Warto zacząć od \$\{mlodzi\.map\(\(z\) => `\$\{osobaP\(/.test(pl),
+    "po przyimkach właściwy przypadek (LanguageTool PREP_CASUS 63 → 11 w 120 dniach gry): „ze Śląska Wrocław do Lecha Poznań”, „zastępuje Piotra Plewnię”, „od Maksymiliana Soi”");
+  ok(O.klubP("Hetman Zamość", "Zamość", "D", false) === "Hetmana Zamość" && O.klubP("Przebój Wolbrom", "Wolbrom", "D", false) === "Przeboju Wolbrom" && O.klubP("Bruk-Bet Termalica Nieciecza", "Nieciecza", "D", false) === "Bruk-Betu Termaliki Nieciecza"
+    && /spierają się o \$\{o\}/.test(czytaj("src/engine/generatorSztabu/zycieRozbudowa.ts")) && /klubP: klubP\(k\.nazwa, k\.miasto, "Ms", false\)/.test(czytaj("src/engine/smaczki/rekordy.ts")),
+    "bramka LanguageTool znalazła i poprawiono: „z Hetman Zamość”, „do Przebój Wolbrom”, „do Bruk-Bet Termaliki”, „w Hutnik Kraków”, „co do kto zamawia” (13 rdzeni klubów z Morfeusza 2)");
+  const pr = JSON.parse(czytaj("scripts/jezyk/progi.json")) as { suma: number; reguly: Record<string, number>; ostre: Record<string, string[]> };
+  ok(fs.existsSync(path.join(GRA, "scripts/jezyk/bramka.sh")) && pr.suma <= 63 && pr.reguly.PREP_CASUS <= 5 && pr.ostre.PREP_CASUS.length <= 3 && Array.isArray(pr.ostre.Z_ZE),
+    `bramka polszczyzny (scripts/jezyk/bramka.sh, LanguageTool lokalnie): suma ≤ ${pr.suma}, reguły ostre — każde trafienie spoza listy (${pr.ostre.PREP_CASUS.join(", ")}) oblewa`);
+  ok(fs.existsSync(path.join(GRA, "scripts/jezyk/sprawdzOdmiane.py")) && /morfeusz\.sgjp\.pl\/doc\/license/.test(czytaj("scripts/jezyk/sprawdzOdmiane.py")),
+    "pełny sprawdzian (6193 formy świata gry) — scripts/jezyk: zrzutOdmiany.ts + sprawdzOdmiane.py (Morfeusz 2, BSD-2, poza grą)");
+}
+
+async function sekcja257GlosyAZ() {
+  console.log("\n257. 2.1.22 — pkt 46 GŁOSY A–Z (część 1): spis mówiących miejsc z kodu, barwa z roli rozmówcy, rozmowa tekstowa z głosem");
+  const R = await import("../../src/ui/glosy/rolaRozmowcy"), SP = await import("../glosy/spisGlosow");
+  const role = R.ROLA_GLOSU_ROZMOWCY, rozne = new Set(Object.values(role));
+  ok(role.prezes === "prezes" && role.lekarz === "sztab" && role.sedzia === "sedzia" && role.kibic === "kibic" && role.dziennikarz === "dziennikarz" && role.rywalTrener === "trener" && rozne.size >= 6,
+    `każdy rozmówca ma barwę ze swojej roli (${Object.keys(role).length} ról rozmówcy → ${rozne.size} głosów; prezes/sztab/sędzia nie mówią głosem zawodnika)`);
+  const rz = czytaj("src/ui/Rozmowa.tsx");
+  ok(/mow\(k\.tekst, ROLA_GLOSU_ROZMOWCY\[r\.rola\]/.test(rz) && /dna: r\.dna, wiek: r\.wiek/.test(rz) && !/else mow\(k\.tekst, "zawodnik"/.test(rz), "rozmowa 1:1: głos rozmówcy z roli, DNA i wieku (ten sam człowiek — ten sam głos)");
+  const rw = czytaj("src/ui/szatnia/RozmowaWidok.tsx"), pr = czytaj("src/ui/szatnia/ProsbaDoMenedzera.tsx");
+  ok(/Odsłuchaj/.test(rw) && /if \(l\.kto === "narracja"\) continue/.test(rw) && /ROLA_GLOSU_LINII\[l\.kto\]/.test(rw) && (pr.match(/glosy=\{glosy\}/g) ?? []).length === 2,
+    "rozmowa tekstowa (bez 3D): „🔊 Odsłuchaj” czyta kwestie po kolei głosami osób, narracji nie czyta; prośba zawodnika — głos z DNA jak w 3D");
+  const sp = SP.spisSystemow(), nieme = [...new Set(sp.flatMap((w) => w.nieme))].sort(), znane = Object.keys(SP.DO_ZROBIENIA).sort();
+  ok(sp.length === 24 && JSON.stringify(nieme) === JSON.stringify(znane), `spis A–Z: ${sp.length} systemów rozmów; nieme ekrany tylko znane z listy do zrobienia (${nieme.join(", ") || "—"}) — nowe nieme miejsce zatrzyma test`);
+  const mw = SP.wywolaniaMow(), uz = new Set([...mw.map((x) => x.rola.replace(/"/g, "")), ...Object.values(role)]);
+  ok(["prezes", "sztab", "kibic", "sedzia", "dziennikarz", "trener", "zawodnik", "spiker", "komentator"].every((r) => uz.has(r)), `role głosu w użyciu: ${[...uz].filter((r) => /^[a-z]+$/.test(r)).sort().join(", ")} (${mw.length} wywołań mow())`);
+}
+
+async function sekcja256PrzegladEkranow() {
+  console.log("\n256. 2.1.22 — uwagi 1–8 z przeglądu ekranów (G2-A): próg 10 px, kontrast AA, zawijanie zamiast ucinania na SE2");
+  const NW = await import("../../src/ui/naszywkiWektorowe"), MU = await import("../../src/ui/kontrastTekstu"), BR = await import("../../src/data/barwy");
+  const tok = czytaj("src/ui/ds/tokeny.ts"), skala = [...tok.matchAll(/: t\((\d+(?:\.\d+)?), "/g)].map((m) => Number(m[1]));
+  ok(/export const TEKST_MIN = 10;/.test(tok) && skala.length >= 10 && skala.every((x) => x >= 10), "tokeny ds: TEKST_MIN = 10 px, cała skala typografii nie schodzi niżej");
+  const zle: string[] = [];
+  for (const f of pliki(path.join(GRA, "src/ui")).filter((x) => x.endsWith(".tsx")))
+    fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { for (const m of l.matchAll(/fontSize: ?([0-9](?:\.[0-9]+)?)(?![.\d])(?! \/\* ds: drobny druk)/g)) zle.push(`${path.relative(GRA, f)}:${i + 1} (${m[1]} px)`); });
+  ok(zle.length === 0, `tekst < 10 px tylko jako oznaczony wyjątek „ds: drobny druk” (grafika TV, mapa, karta, boisko) — bez oznaczenia: ${zle.length}${zle.length ? " · " + zle.slice(0, 3).join(", ") : ""}`);
+  const nk = czytaj("src/ui/ds/naglowekKariery.tsx");
+  ok(/Math\.max\(TEKST_MIN, fs\(8\.5\)\)/.test(nk) && !/fontSize: fs\((8|9)(\.\d)?\)/.test(nk), "nagłówek kariery: „EST.” i podpisy skalowane na SE2 nie schodzą poniżej progu");
+  ok(/ust === o\.v \? "#0b1a10"/.test(czytaj("src/ui/three/renderer/UstawieniaRenderera.tsx")), "Ustawienia grafiki: wybrany chip („Automatycznie”) — ciemny napis zamiast białego (1,92:1 → ≥ 4,5:1)");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const sw = swiatKariery(256, "menedzer"); let bez = 0, ile = 0;
+  for (const id of Object.keys(sw.kluby)) { const [k1, k2] = BR.barwyKlubu(sw.kluby[id].nazwa); ile++; if (NW.kontrastKolorow(MU.naTle(k2, k1), k1) < 4.5 || NW.kontrastKolorow(MU.naTle("#ffffff", k1), k1) < 4.5) bez++; }
+  ok(bez === 0, `Muzeum: napisy na barwach klubu ≥ 4,5:1 dla ${ile} klubów (Jagiellonia: żółty 3,30 → biały ${NW.kontrastKolorow(MU.naTle("#f6c700", "#d21f27"), "#d21f27").toFixed(2)})`);
+  const tr = czytaj("src/ui/Transfery.tsx"), pk = czytaj("src/ui/sztab/PersonelKlubu.tsx"), rh = czytaj("src/ui/szatnia/BlokRehabilitacji.tsx"), kk = czytaj("src/ui/KartaKolekcjonerska.tsx");
+  ok(/numberOfLines=\{2\}>\{imieINazwisko\(z\)\}/.test(tr) && /numberOfLines=\{2\}>\{z\.wiek\} l\.\{z\.wzrost/.test(tr), "lista transferów: nazwisko i dane (wiek · wzrost/waga · klub) zawijają się do 2 linii zamiast wielokropka");
+  ok((pk.match(/numberOfLines=\{2\}/g) ?? []).length >= 4, "Sztab: nazwy ról, tytuły i kwalifikacje personelu w 2 liniach");
+  ok(/maxWidth: "100%"/.test(rh) && /flexShrink: 1/.test(rh), "szatnia: „szybszy powrót (−N dni, większe ryzyko nawrotu)” zawija się w przycisku (SE2)");
+  ok(/numberOfLines=\{2\} style=\{\[TYP\.h3, \{ color: tekst, fontSize: 17/.test(czytaj("src/ui/ds/ekranyGry.tsx")) && /numberOfLines=\{2\}>\{kluczowy \? "★ " : ""\}\{et\}/.test(czytaj("src/ui/ProfilZawodnika.tsx")),
+    "SE2: tytuł karty ekranu i nazwa umiejętności w profilu („Naturalna sprawność”) — 2 linie zamiast wielokropka");
+  const TX = await import("../../src/ui/ds/tekst");
+  ok(TX.stylTytuluBelki("PKO BP Ekstraklasa", 160).linie === 2 && TX.stylTytuluBelki("PKO BP Ekstraklasa", 260).linie === 1 && TX.stylTytuluBelki("Tabela", 160).linie === 1,
+    "belka zakładki: krótki tytuł, który się nie mieści („PKO BP Ekstraklasa” na SE2 obok logo i przycisku), dostaje 2. linię; szeroki ekran i krótkie tytuły bez zmian");
+  ok(/\(W - 14 \* f - 0\.3 \* z\.nazwisko\.length\) \/ 1\.1/.test(kk), "karta kolekcjonerska: rozmiar nazwiska liczy wersaliki 900 i rozstrzelenie (Konstantopoulos mieści się)");
+}
+
+async function sekcja255DotykWykresow() {
+  console.log("\n255. 2.1.22 — G2-E: wykresy interaktywne (podpowiedź po dotknięciu) — przebieg sezonu i ryzyko nawrotu, bez nowych zależności");
+  const DW = await import("../../src/ui/historia/dotykWykresu");
+  ok(DW.punktZX(4, 4, 300, 10) === 0 && DW.punktZX(304, 4, 300, 10) === 9 && DW.punktZX(154, 4, 300, 10) === 5 && DW.punktZX(-50, 4, 300, 10) === 0 && DW.punktZX(999, 4, 300, 10) === 9 && DW.punktZX(100, 4, 300, 1) === 0 && DW.punktZX(100, 4, 0, 5) === 0,
+    "wybór punktu z położenia palca: krańce, środek, poza wykresem, jeden punkt, wykres bez szerokości");
+  const ps = czytaj("src/ui/historia/PrzebiegSezonu.tsx"), pu = czytaj("src/ui/szatnia/PrzebiegUrazu.tsx");
+  { // podpowiedź nie zasłania wybranego punktu (koło r≤6) i mieści się w wykresie — wysokości 96 (sezon) i 64 (ryzyko), SE2 i Pro
+    let zle = 0, prob = 0;
+    for (const [H, w] of [[96, 132], [64, 150]] as const) for (const szer of [280, 335, 400]) for (let y = 0; y <= H; y += 4) for (let x = 0; x <= szer; x += 7) {
+      prob++; const { top, left } = DW.polozeniePodpowiedzi(x, y, szer, H, w);
+      const nachodzi = x + 6 > left && x - 6 < left + w && y + 6 > top && y - 6 < top + 26;
+      if (nachodzi || top < 0 || top + 26 > H || left < 0 || left + w > szer) zle++;
+    }
+    ok(zle === 0, `podpowiedź nigdy nie zasłania punktu i nie wychodzi poza wykres (${prob} położeń, złych ${zle})`);
+    ok(/polozeniePodpowiedzi\(x\(dot\.idx\)/.test(ps) && /polozeniePodpowiedzi\(px\(dot\.idx\)/.test(pu), "oba wykresy liczą położenie podpowiedzi tą samą funkcją");
+  }
+  ok(/useDotykWykresu\(maly \? 0 : n, 4/.test(ps) && /\{\.\.\.\(maly \? \{\} : dot\.uchwyt\)\}/.test(ps) && /Kolejka \$\{dot\.idx \+ 1\}: \$\{pozycje\[dot\.idx\]\}\. miejsce/.test(ps),
+    "przebieg sezonu: dotknięcie/przeciągnięcie → „Kolejka N: X. miejsce” z linią pomocniczą (mały wykres w historii — bez dotyku)");
+  ok(/useDotykWykresu\(OKNO_NAWROTU \+ 1, 4/.test(pu) && /Dzień \$\{dot\.idx\}: ryzyko ×/.test(pu), "ryzyko nawrotu: dotknięcie → „Dzień N: ryzyko ×…”");
+  const pkg = JSON.parse(czytaj("package.json")) as { dependencies?: Record<string, string> };
+  ok(!!pkg.dependencies?.["react-native-svg"] && !/from "(react-native-gifted-charts|victory-native|react-native-chart-kit|react-native-responsive-linechart|react-native-wagmi-charts)"/.test(ps + pu + czytaj("src/ui/historia/dotykWykresu.ts")), "bez nowych zależności — własny klocek na react-native-svg i responderach React Native");
+}
+
+async function sekcja265KontynuujPonizejSekundy() {
+  console.log("\n265. 2.1.22 (c) — „Kontynuuj karierę” w menu poniżej 1 s po przeładowaniu (ciepła pamięć): paczka startowa bez 3D i portretów, start bez drugiego pobierania skryptów");
+  const app = czytaj("App.tsx"), ih = czytaj("scripts/paczka/indexHtml.mjs"), rz = czytaj("src/ui/magazyn/Rozgrzewka.tsx"), zr = czytaj("src/ui/magazyn/ZaslonaRozgrzewki.tsx");
+  // 1. App.tsx: okna przywracane po restarcie i ekran rozgrzewki tylko leniwie (statyczny import wciągał three.js, model piłkarza i pulę portretów)
+  for (const [plik, nazwa] of [["./src/ui/WidokKlubu", "WidokKlubu"], ["./src/ui/ProfilZawodnika", "ProfilZawodnika"], ["./src/ui/magazyn/Rozgrzewka", "EkranRozgrzewki"]] as const) {
+    const statyczny = new RegExp(`^import (?!type )[^\\n]*from "${plik.replace(/[./]/g, "\\$&")}"`, "m").test(app);
+    const lw = new RegExp(`const ${nazwa} = leniwy<[^\\n]*import\\("${plik.replace(/[./]/g, "\\$&")}"\\)\\.then\\(\\(m\\) => m\\.${nazwa}\\)`).test(app);
+    ok(!statyczny && lw, `App.tsx: ${nazwa} wczytywany leniwie (import() zamiast importu statycznego)`);
+  }
+  ok(/import \{ portretyStartu \} from "\.\/src\/ui\/magazyn\/rozgrzewkaDane"/.test(app) && /<EkranRozgrzewki s=\{rozgrzewka\.s\}/.test(app), "App.tsx: wybór portretów startu z lekkiego rozgrzewkaDane, ekran rozgrzewki ten sam (EkranRozgrzewki)");
+  // zastępnik rozgrzewki = ten sam wygląd (style zasłony i paska 1:1 z Rozgrzewka.tsx)
+  const styl = (t: string) => /<View style=\{(\{ position: "absolute"[^\n]*?\})\} accessibilityLabel="Wczytywanie">/.exec(t)?.[1];
+  ok(!!styl(rz) && styl(rz) === styl(zr) && /<PasekPobierania postep=\{postep\} opis=\{opis\} \/>/.test(zr) && /zastepczy: \(p\) => <ZaslonaRozgrzewki postep=\{0\}/.test(app),
+    "zastępnik EkranRozgrzewki (ZaslonaRozgrzewki): ta sama zasłona i pasek co Rozgrzewka.tsx — wygląd bez zmian");
+  // 2. graf importów: do menu nie trafia silnik 3D ani pula portretów; paczka startowa ≤ 22 MB źródeł (przed: 44,9 MB)
+  const { execFileSync } = await import("node:child_process");
+  const graf = (arg: string[]) => execFileSync("node", [path.join(GRA, "scripts/paczka/graf.mjs"), ...arg], { cwd: GRA, encoding: "utf8", timeout: 300000 });
+  for (const f of ["src/ui/three/modelPilkarza.ts", "src/ui/three/stadion3d.ts", "src/ui/zasoby/portrety.ts", "src/ui/Twarz.tsx", "src/ui/ProfilZawodnika.tsx"]) {
+    const w = graf(["--sciezka", f]);
+    ok(/plik nie jest w paczce startowej/.test(w), `${f} poza paczką startową${/plik nie jest/.test(w) ? "" : `: ${w.split("\n").slice(1).join(" ").slice(0, 200)}`}`);
+  }
+  const mb = Number(/Źródła w paczce startowej: \d+ plików, ([\d.]+) MB/.exec(graf(["--top", "1"]))?.[1] ?? NaN);
+  ok(mb > 5 && mb <= 22, `paczka startowa: ${mb} MB źródeł (próg 22 MB; przed poprawką 44,9 MB)`);
+  // 3. menu: wizytówka „Kontynuuj karierę” z localStorage dz_meta od razu (zapis z IndexedDB wczytuje się w tle)
+  ok(/meta=\{laduje \? metaMenu\(\) : null\}/.test(app) && /export function metaMenu\(\): MetaMenu \| null \{ try \{ return JSON\.parse\(window\.localStorage\.getItem\("dz_meta"\)/.test(czytaj("src/ui/zapis.ts")),
+    "menu: „Kontynuuj karierę” z dz_meta (localStorage) bez czekania na wczytanie zapisu");
+  // 4. index.html: powracający gracz bez service workera — ta sama wersja skryptów już raz wczytana (znacznik) → od razu <script src>,
+  //    bez drugiego pobierania całych skryptów (fetch do bloba tylko dla paska postępu)
+  ok(/localStorage\.setItem\(ZNACZNIK, lista\)/.test(ih) && /localStorage\.getItem\(ZNACZNIK\) === lista/.test(ih) && /localStorage\.removeItem\(ZNACZNIK\)/.test(ih)
+    && /if \(wPamieci && !\(navigator\.serviceWorker && navigator\.serviceWorker\.controller\)\) \{ L\.bezPostepu = true; wstaw\(0\); \}/.test(ih),
+    "index.html: znacznik dz_skrypty po pełnym starcie; przy kolejnym (bez service workera) skrypty od razu; „Napraw” kasuje znacznik");
+  ok(/if \(L\.bezPostepu\) \{ if \(Date\.now\(\) - L\.ostatni > 25000\) pokazNaprawe\(\); return; \}/.test(ih) && /L\.bezPostepu = false; laduj\(true\)/.test(ih),
+    "bez paska postępu przy starcie z pamięci; gdy stoi 25 s — „Napraw” (ponowne pobieranie z postępem)");
+  // 5. praca bez gestu i próba WebGL nie wchodzą przed menu: muzyka (pageshow/focus) i auto-jakość grafiki dopiero po pierwszym obrazie
+  const mz = czytaj("src/ui/muzyka.ts"), aj = czytaj("src/ui/ds/autoJakosc.ts");
+  ok(/window\.addEventListener\("pageshow", bezGestu\); window\.addEventListener\("focus", bezGestu\);/.test(mz) && /if \(Date\.now\(\) - t0 > 3000\) \{ wznowMuzyke\(\); return; \}/.test(mz)
+    && ["pointerdown", "pointerup", "touchend", "click", "keydown"].every((e) => mz.includes(`"${e}"`)) && /window\.addEventListener\(ev, gest, \{ capture: true, passive: true \}\)/.test(mz),
+    "muzyka: pageshow/focus zaraz po starcie (bez gestu) — w wolnej chwili; gest wznawia od razu (jak dotąd)");
+  ok(/const korzen = document\.getElementById\("root"\);/.test(aj) && /if \(korzen\.childElementCount\) \{ obs\.disconnect\(\); setTimeout\(poBezczynnosci, 0\); \}/.test(aj) && /ric\(profil, \{ timeout: 4000 \}\)/.test(aj),
+    "auto-jakość: próba WebGL i test procesora po pierwszym obrazie gry (menu), potem w wolnej chwili");
+  // 6. build-strona: skrypt startowy w częściach ≤ 6 MB na granicach modułów, części składają się w całość
+  const bs = czytaj("scripts/build-strona.mjs");
+  ok(/const CZESC_STARTU = 6 \* 1048576;/.test(bs) && /js\.indexOf\("\\n__d\(", /.test(bs) && /if \(czesci\.join\(""\) !== js\) throw/.test(bs) && /startowe\.flatMap\(\(f\) => czesciStartu\.get\(nazwy\.get\(f\)\) \?\? \[nazwy\.get\(f\)\]\)/.test(bs),
+    "build-strona: skrypt startowy dzielony na części do 6 MB (pamięć podręczna bez dysku przyjmuje plik ≤ 1/8 pojemności), w kolejności");
+  ok(/L\.skrypty\.slice\(i\)\.forEach\(function \(sk\) \{/.test(ih) && /s\.async = false;/.test(ih), "index.html: części wstawiane naraz z async = false — pobierane równolegle, uruchamiane po kolei");
+  const { kodIndexHtml } = await import("../paczka/indexHtml.mjs" as string) as { kodIndexHtml: (o: Record<string, unknown>) => string };
+  const html = kodIndexHtml({ wIk: "x", ikonaStartu: "data:,", skrypty: [["_expo/a.js", 10], ["_expo/b.js", 20]], hash: "abcdef1234", numer: "0", wersjaSw: "s" });
+  // logika ładowania w node: atrapy DOM/fetch — bez znacznika (pobieranie z postępem), ze znacznikiem tej wersji, ze znacznikiem starej wersji
+  const kod = /<script>\n  \(function \(\) \{\n    var start = [\s\S]*?\n  \}\)\(\);\n<\/script>/.exec(html)?.[0].replace(/^<script>|<\/script>$/g, "");
+  const uruchom = async (znacznik: string | null) => {
+    const zapytania: string[] = [], skrypty: string[] = [], ls = new Map<string, string>(znacznik ? [["dz_skrypty", znacznik]] : []);
+    const el = () => ({ style: {}, classList: { add() {} }, isConnected: true, children: [], textContent: "", complete: true, naturalWidth: 1, appendChild(s: { src: string; onload?: () => void }) { skrypty.push(s.src); setTimeout(() => s.onload?.(), 0); }, remove() {} });
+    const body = el();
+    const okno: Record<string, unknown> = { addEventListener() {}, localStorage: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k) }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      fetch: (u: string) => { zapytania.push(u); return Promise.resolve({ ok: true, body: null, blob: () => Promise.resolve({ size: 10 }) }); },
+      Promise, Blob: class {}, setTimeout, setInterval: () => 0, clearInterval() {}, MutationObserver: class { observe() {} disconnect() {} }, navigator: {}, location: { href: "http://x/" }, Date };
+    const doc = { getElementById: () => el(), createElement: () => ({}), body };
+    const zegar = (f: () => void, ms?: number) => ((ms ?? 0) >= 1000 ? 0 : setTimeout(f, ms)); // bez 20-sekundowych zegarów „Napraw”
+    new Function("window", "document", "navigator", "localStorage", "sessionStorage", "fetch", "MutationObserver", "location", "setInterval", "clearInterval", "setTimeout", kod!)(okno, doc, okno.navigator, okno.localStorage, okno.sessionStorage, okno.fetch, okno.MutationObserver, okno.location, okno.setInterval, okno.clearInterval, zegar);
+    for (let i = 0; i < 20 && skrypty.length < 2; i++) await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, 10));
+    return { zapytania, skrypty, znacznik: ls.get("dz_skrypty") };
+  };
+  if (!kod) ok(false, "index.html: nie znaleziono skryptu ładowania");
+  else {
+    const a = await uruchom(null), b = await uruchom("_expo/a.js|_expo/b.js"), d = await uruchom("_expo/stary.js|_expo/b.js");
+    ok(a.zapytania.join(",") === "_expo/a.js,_expo/b.js" && a.skrypty.join(",") === "_expo/a.js,_expo/b.js" && a.znacznik === "_expo/a.js|_expo/b.js", `pierwszy start: pobieranie z postępem, potem <script src> po kolei i znacznik (${a.zapytania.join(", ")})`);
+    ok(!b.zapytania.length && b.skrypty.join(",") === "_expo/a.js,_expo/b.js", `powrót (ta sama wersja): bez pobierania z postępem, od razu <script src> po kolei (zapytań fetch: ${b.zapytania.length})`);
+    ok(d.zapytania.join(",") === "_expo/a.js,_expo/b.js" && d.znacznik === "_expo/a.js|_expo/b.js", "znacznik innej wersji (aktualizacja) → zwykłe pobieranie z postępem, potem znacznik nowej");
+  }
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -8336,7 +9285,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

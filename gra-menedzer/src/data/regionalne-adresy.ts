@@ -1282,6 +1282,12 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Glinik Gorlice": { stadion: "Stadion Sportowy OSiR", adres: "Sportowa 9, 38-300 Gorlice" }, // sesja 7, 24.12: https://osir.gorlice.pl/obiekty/stadion-sportowy (OSiR Gorlice — stadion GKS Glinik)
   "Limanovia Limanowa": { adres: "Józefa Marka 34, 34-600 Limanowa" }, // sesja 7, 24.12: http://www.limanovia.net/klub/stadion.html (strona klubu)
   "Unia Tarnów": { adres: "Traugutta 5a, 33-100 Tarnów" }, // sesja 7, 24.12: https://zksuniatarnow.pl/kontakt/ (strona klubu, siedziba)
+  "Hetman Zamość": { adres: "ul. Królowej Jadwigi 8, 22-400 Zamość" }, // sesja 7, 24.12: https://osir.zamosc.pl//page/12-stadion (OSiR Zamość — operator stadionu)
+  "JKS 1909 Jarosław": { adres: "ul. Bandurskiego 2, 37-500 Jarosław" }, // sesja 7, 24.12: https://mosir.jaroslaw.pl/obiekty/stadion-pilkarski (MOSiR Jarosław — stadion piłkarski)
+  "BKS Bochnia": { adres: "ul. Kazimierza Wielkiego, Bochnia" }, // sesja 7, 24.12: https://mosir.bochnia.pl/obiekty/stadion-miejski-im-dr-w-krupy/ (MOSiR Bochnia — Stadion Miejski im. dr. W. Krupy; strona nie podaje numeru)
+  "Garbarnia Kraków": { adres: "ul. Rydlówka 23, Kraków" }, // sesja 7, 24.12: https://garbarnia.krakow.pl/stadion (strona klubu)
+  "KS Chełmek": { adres: "ul. Krakowska 22, Chełmek" }, // sesja 7, 24.12: https://moksir.chelmek.pl/centrum-sportowe/ (MOKSiR Chełmek — Centrum Sportowe)
+  "Kabel Kraków": { stadion: "Centrum Sportu Parkowa", adres: "ul. Parkowa 12a, 30-538 Kraków" }, // sesja 7, 24.12: https://zis.krakow.pl/centrum-sportu-parkowa?parent=baza-obiektow-sportowych (ZIS Kraków; dzierżawca: KS Kabel Kraków)
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

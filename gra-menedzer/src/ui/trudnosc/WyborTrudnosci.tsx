@@ -39,7 +39,7 @@ export function TabelaRoznic({ wybrany }: { wybrany?: PoziomTrudnosci }) {
   return (
     <View style={{ marginHorizontal: ODST.m, marginTop: ODST.s, borderRadius: PROM.l, borderWidth: 1, borderColor: KOL.linia, overflow: "hidden", backgroundColor: KOL.pow1, ...CIEN[1], ...web({ backgroundImage: GRAD.karta }) }}>
       <View style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: KOL.liniaMocna }}>
-        <View style={{ flex: 1.6, padding: 6 }}><Text style={[TYP.etykieta, { fontSize: 9.5, color: KOL.tekst3 }]}>Różnice</Text></View>
+        <View style={{ flex: 1.6, padding: 6 }}><Text style={[TYP.etykieta, { fontSize: 10, color: KOL.tekst3 }]}>Różnice</Text></View>
         {POZIOMY.map((p) => (
           <View key={p} style={[{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 6 }, kol(p)]}>
             <Ikona nazwa={OPISY[p].ikona} rozmiar={14} kolor={OPISY[p].kolor} />
@@ -52,7 +52,7 @@ export function TabelaRoznic({ wybrany }: { wybrany?: PoziomTrudnosci }) {
           <View style={{ flex: 1.6, paddingHorizontal: 6, paddingVertical: 5, justifyContent: "center" }}><Text numberOfLines={2} style={[TYP.maly, { fontSize: 11, lineHeight: 13, color: KOL.tekst2 }]}>{w.etykieta}</Text></View>
           {w.wartosci.map((v, j) => (
             <View key={j} style={[{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 5, paddingHorizontal: 1 }, kol(POZIOMY[j])]}>
-              <Text numberOfLines={2} style={[TYP.mikro, { fontSize: 9.5, lineHeight: 11, textAlign: "center", color: POZIOMY[j] === wybrany ? "#fff" : KOL.tekst3 }]}>{v}</Text>
+              <Text numberOfLines={2} style={[TYP.mikro, { fontSize: 10, lineHeight: 12, textAlign: "center", color: POZIOMY[j] === wybrany ? "#fff" : KOL.tekst3 }]}>{v}</Text>
             </View>
           ))}
         </View>

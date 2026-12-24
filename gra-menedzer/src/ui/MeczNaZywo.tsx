@@ -32,6 +32,7 @@ import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
 import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
 import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
+import { MostOprawy3D } from "./transmisja/most3d";
 import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
 import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
@@ -50,11 +51,13 @@ import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
 import { MenuPauzy, WstepnePortrety } from "./mecz/MenuPauzy"; // 2.1.22
 import { EkranRozgrzewki, pierwszaKlatkaSceny } from "./magazyn/Rozgrzewka";
 import { AnalizaPrzerwy } from "./mecz/AnalizaPrzerwy"; // P48
+import { zapiszPowtorke } from "../engine/powtorkaMeczu"; // P50
 import { kluczSceny, przygotujWznowienie, przySchowaniuKarty, usunZapisSceny, zapiszScene, zarejestrujScene } from "./magazyn/zapisMeczuKrok"; // 2.1.22 (sesja 2)
 import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./three/dzwiek";
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
 import { dzwiek3DNowy } from "./dzwiek/zgodnosc";
+import { duetZMeczu } from "./komentarz3d/duetZMeczu";
 import { NAZWY_TRYBOW, komentarzGlos, subskrybujKomentarz, trybKomentarza, ustawTrybKomentarza, type TrybKomentarza } from "./komentarz3d/ustawienia";
 import { wlaczDzwiekPrzestrzenny } from "./leniwe/dzwiekPrzestrzenny";
 import { glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
@@ -293,6 +296,11 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
   const [odslon, setOdslon] = useState<{ gd: number; gg: number; ukryj: number } | null>(null);
   const [golNapis, setGolNapis] = useState(false);
+  // lektor 2D mówi głosem sprawozdawcy z duetu meczu (DNA osoby) — ten sam człowiek co w widoku 3D
+  const sprawozdawca = useMemo(() => { try { return duetZMeczu(s, m, { uefa: zewn?.kitSedziow === "uefa" }).sprawozdawca; } catch { return undefined; } }, []);
+  const glosSprawozdawcy = () => sprawozdawca
+    ? { kto: sprawozdawca.id, dna: sprawozdawca.dna, wiek: sprawozdawca.wiek, plec: sprawozdawca.plec, intonacja: { tempo: (sprawozdawca.mowa.tempo - 1) * 0.5 } }
+    : { kto: "komentator", plec: "M" as const };
   const zalegle = useRef<(() => void)[]>([]), czekaGol = useRef(false);
   const timery = useRef<ReturnType<typeof setTimeout>[]>([]); // B68: timery spikera/napisów czyszczone przy wyjściu
   useEffect(() => () => { timery.current.forEach(clearTimeout); }, []);
@@ -318,7 +326,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       const wazny = c.typ === "gol" || c.typ === "karny" || c.typ === "var" || (c.typ === "kartka" && c.tekst.includes("🟥")) || (c.typ === "info" && /Koniec|Przerwa/.test(c.tekst));
       if (wazny || c.typ === "kartka" || predkosc <= 1) mowNa(() => przeczytajKomentarz(`${c.min} ${c.tekst}`)); // P118: czytnik ekranu — komentarz tekstowy (po bramce w 3D, nie przed)
       // łatka 1.8: w widoku 3D komentuje komentarz3d (zdarzenia 3D, w chwili akcji); stary lektor minut tylko w widoku 2D i tylko z głosem w ustawieniach
-      if (bez3D && komentarzGlos() && glosWlaczony() && (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5))) mowNa(() => mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", kto: "komentator", plec: "M" }));
+      if (bez3D && komentarzGlos() && glosWlaczony() && (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5))) mowNa(() => mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", ...glosSprawozdawcy() }));
     }
     if (m.wazne?.typ === "gol" && m.wazne.strona === "dom" && m.wazne.id) {
       const z = s.zawodnicy[m.wazne.id];
@@ -416,6 +424,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {/* grafiki transmisji nad nową sceną (sesja 7: napisy sytuacji, GOL! ze strzelcem, kontuzje, kartki; oprawa: zmiany, VAR, statystyki) */}
             {!przed && !startTxt && opr && tvOpr ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 40 }}><WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} /></View> : null}
             {!przed && !startTxt && opr ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 41 }}><WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} /></View> : null}
+            {/* sesja 7 (807952951): belka rozgrywek zamiast tabelki HUD, napisy SPALONY / RZUT KARNY, belka strzału ze zdarzeń 3D; wynik jak w scenie (odsłonięty po golu) */}
+            {!przed && !startTxt && opr ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 42 }}><MostOprawy3D s={s} m={m} o={opr} wynik={odslon ? [odslon.gd, odslon.gg] : [m.gd, m.gg]} powt={powt} /></View> : null}
             {startTxt && !przed ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
             {przed ? null : <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>
@@ -489,9 +499,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
                 <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end" }}>
                   <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: g.tlo, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: g.akcent, opacity: 0.92 }}>
                     <Text style={{ color: g.akcent, fontWeight: "900", fontSize: 11, letterSpacing: 0.5 }}>{g.skrot}</Text>
-                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9, marginLeft: 5 }}>● NA ŻYWO</Text>
+                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, marginLeft: 5 }}>● NA ŻYWO</Text>
                   </View>
-                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5, fontWeight: "800" }}>{g.belka}</Text></View>}
+                  {g.belka && <View style={{ marginTop: 3, backgroundColor: "rgba(0,0,0,0.65)", borderLeftWidth: 3, borderLeftColor: g.akcent, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800" }}>{g.belka}</Text></View>}
                 </View>
               );
             })()}
@@ -500,7 +510,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!bez3D && !powt && !startTxt && prof.poziom !== "brak" && prof.poziom !== "amatorska" && m.realizm?.pogoda?.temp != null && ((m.polowa === 1 && m.min <= 4) || (m.polowa === 2 && m.min >= 46 && m.min <= 49)) && (
               <View pointerEvents="none" style={{ position: "absolute", top: 34, alignSelf: "center", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(8,14,24,0.78)", borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: m.realizm.pogoda.temp <= 0 ? "#8fc1ff" : m.realizm.pogoda.temp >= 28 ? "#ffa25a" : "#e8eef5" }}>
                 <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "900", fontFamily: CZCIONKA }}>{m.realizm.pogoda.temp}°C</Text>
-                <Text style={{ color: "#c9d4e2", fontSize: 9.5, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
+                <Text style={{ color: "#c9d4e2", fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
               </View>
             )}
             {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} s={s} />}
@@ -629,13 +639,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Text style={st.naglowek}>Asystent podpowiada</Text>
               {podpowiedzi(s, m).map((p, i) => <Text key={i} style={[st.maly, { marginVertical: 2 }]}>{p}</Text>)}
               <Text style={[st.naglowek, { marginTop: 10 }]}>Nastawienie</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(Object.keys(NAZWA_NAST) as Nastawienie[]).map((n) => <Btn key={n} t={NAZWA_NAST[n]} akt={moj.nastawienie === n} on={() => { zmienTaktyke(s, m, { nastawienie: n }); odswiez(); }} />)}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(Object.keys(NAZWA_NAST) as Nastawienie[]).map((n) => <Btn key={n} t={NAZWA_NAST[n].charAt(0).toUpperCase() + NAZWA_NAST[n].slice(1)} akt={moj.nastawienie === n} on={() => { zmienTaktyke(s, m, { nastawienie: n }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Ustawienie</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{formacjeGry(Object.keys(FORMACJE)).map((f) => <Btn key={f} t={f} akt={moj.formacja === f} on={() => { zmienTaktyke(s, m, { formacja: f }); odswiez(); }} />)}</View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Tempo i pressing</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>
-                {(["wolne", "normalne", "szybkie"] as const).map((t) => <Btn key={t} t={`tempo ${t}`} akt={(s.taktyka.tempo ?? "normalne") === t} on={() => { s.taktyka.tempo = t; odswiez(); }} />)}
-                {(["niski", "sredni", "wysoki"] as const).map((t) => <Btn key={t} t={`pressing ${t === "sredni" ? "średni" : t}`} akt={(s.taktyka.pressing ?? "sredni") === t} on={() => { s.taktyka.pressing = t; odswiez(); }} />)}
+                {(["wolne", "normalne", "szybkie"] as const).map((t) => <Btn key={t} t={`Tempo ${t}`} akt={(s.taktyka.tempo ?? "normalne") === t} on={() => { s.taktyka.tempo = t; odswiez(); }} />)}
+                {(["niski", "sredni", "wysoki"] as const).map((t) => <Btn key={t} t={`Pressing ${t === "sredni" ? "średni" : t}`} akt={(s.taktyka.pressing ?? "sredni") === t} on={() => { s.taktyka.pressing = t; odswiez(); }} />)}
               </View>
               <Text style={[st.naglowek, { marginTop: 6 }]}>Okrzyk z ławki (~10 min)</Text>
               {(Object.keys(OKRZYKI) as Okrzyk[]).map((o) => (
@@ -646,7 +656,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {zakl === "zmiany" && !kz && (<>
               <Text style={st.maly}>{m.zasady.opis}. {m.zasady.okna !== null ? `Przerwy na zmiany: ${moj.oknaZmian.length}/${m.zasady.okna}.` : ""}</Text>
               <Text style={[st.naglowek, { marginTop: 8 }]}>1. Kto schodzi?</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.naBoisku.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.numer ?? ""} ${nz(id)} ${Math.round(p?.kondycja ?? 0)}%${m.urazy.some((u) => u.id === id) ? " 🚑" : ""}${urazGlowyNaBoisku(m).includes(id) ? " 🤕" : ""}`} akt={schodzi === id} on={() => setSchodzi(id)} />; })}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.naBoisku.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.poz ?? ""} ${nz(id)} · ${Math.round(p?.kondycja ?? 0)}%${m.urazy.some((u) => u.id === id) ? " 🚑" : ""}${urazGlowyNaBoisku(m).includes(id) ? " 🤕" : ""}`} akt={schodzi === id} on={() => setSchodzi(id)} />; })}</View>
               <Text style={[st.naglowek, { marginTop: 8 }]}>2. Kto wchodzi?</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.lawka.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.poz} ${nz(id)} (${Math.floor(p?.umiej ?? 0)})`} on={() => { if (!schodzi) { setKom("Najpierw wybierz, kto schodzi."); return; } const wst = !!m.zasady.wstrzasnienie && urazGlowyNaBoisku(m).includes(schodzi); const b = wst ? zmianaWstrzasnieniaGracza(s, m, schodzi, id) : zmianaGracza(s, m, schodzi, id); setKom(b ?? `🔄 ${nz(id)} za ${nz(schodzi)}${wst ? " (dodatkowa zmiana — wstrząśnienie mózgu)" : ""}`); setSchodzi(null); odswiez(); }} />; })}</View>
               {!moj.lawka.length && <Text style={st.maly}>Ławka pusta.</Text>}
@@ -666,7 +676,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {ceremonia && m.puchar && (() => { const wD = m.karne?.zwyciezca ? m.karne.zwyciezca === "dom" : m.gd > m.gg; const zw = wD ? m.dom.klubId : m.gosc.klubId, fi = wD ? m.gosc.klubId : m.dom.klubId;
             return <Modal visible animationType="fade" onRequestClose={() => setCeremonia(false)}><CeremoniaPucharu3D s={s} zwyciezca={zw} finalista={fi} rodzaj={/Superpuchar UEFA/i.test(m.puchar.nazwa) ? "superpucharUefa" : /superpuchar/i.test(m.puchar.nazwa) ? "superpuchar" : "pp"} obiektNazwa={m.puchar.obiekt} wynik={`${m.gd}:${m.gg}${m.karne ? ` k. ${(m.karne.d.filter(Boolean).length)}:${m.karne.g.filter(Boolean).length}` : ""}`} onZamknij={() => setCeremonia(false)} /></Modal>; })()}
           {m.koniec ? (
-            <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><TekstZIkona tekst={`✅ Zakończ i zapisz wynik (${m.gd}:${m.gg})`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
+            <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) { try { zapiszPowtorke(s, m); } catch { /* P50: powtórka nie blokuje końca meczu */ } } if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><TekstZIkona tekst={`✅ Zakończ i zapisz wynik (${m.gd}:${m.gg})`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
           ) : m.min > 0 ? (
             <Pressable onPress={() => { zapiszMecz(s, para, m); for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); onAnuluj(); }} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.niebieski }]}>
               <Text style={[st.przyciskMalyTekst, { color: K.niebieski, fontSize: 13 }]}>⏏ Wyjdź — mecz zapisany, dokończysz później („▶ Wznów”)</Text>
@@ -696,6 +706,9 @@ function webglDostepny(): boolean {
 /** Awaryjny widok 2D (tylko bez WebGL / po awarii 3D): boisko z kropkami w miejscu akcji. */
 function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
   const b = m.pilka;
+  // G2-C: kropki w barwach koszulek meczu (dobór strojów wg uchwały PZPN — kolizja rozstrzygnięta), w trybie dla daltonistów
+  // skorygowane (koloryDruzyn → paleta Okabe–Ito, gdy pary nie da się rozróżnić); bez danych — dotychczasowa para
+  const [kD, kG] = (() => { try { const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId]; if (!kd || !kg) throw 0; const st = dobierzStroje(kd, kg, m.dom.klubId === s.mojKlub ? "dom" : "gosc"); return koloryDruzyn(st.dom.pole.baza, st.gosc.pole.baza); } catch { return koloryDruzyn("#ffce47", "#5aa9ff"); } })();
   return (
     <Svg width="100%" viewBox="0 0 105 68" style={{ aspectRatio: 105 / 68, backgroundColor: "#2f9a4c", borderRadius: 8 }}>
       <Rect x={0.5} y={0.5} width={104} height={67} fill="none" stroke="#e9f5ea" strokeWidth={0.4} />
@@ -707,7 +720,7 @@ function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
       {[m.dom, m.gosc].map((z, j) => z.naBoisku.map((id, i) => {
         const x = j === 0 ? 8 + (i / 11) * 40 + (b.x - 50) * 0.3 : 97 - (i / 11) * 40 + (b.x - 50) * 0.3;
         const y = 8 + ((i * 37) % 52);
-        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={koloryDruzyn("#ffce47", "#5aa9ff")[j === 0 ? 0 : 1]} stroke="#000" strokeWidth={0.2} />;
+        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={j === 0 ? kD : kG} stroke="#000" strokeWidth={0.2} />;
       }))}
       <Circle cx={b.x * 1.05} cy={b.y * 0.68} r={1} fill="#fff" stroke="#000" strokeWidth={0.2} />
     </Svg>
@@ -746,7 +759,7 @@ const Probka = ({ k, wybrany, blokada, on, bramkarz, o360 }: { k: Kit; wybrany: 
       <StrojSvg kit={k} szer={42} bramkarz={bramkarz} />
       {/* stuknięcie w kartę wybiera komplet; plakietka 360° otwiera obrót całego stroju */}
       <Dotknij360 opcje={{ ...o360, komplety: [{ etykieta: k.nazwa, kit: k, bramkarz }], tytul: `Komplet: ${k.nazwa}` }} style={{ position: "absolute", top: 2, right: 2, paddingHorizontal: 3, borderRadius: 6, backgroundColor: "rgba(5,8,13,0.7)" }}>
-        <Text style={{ color: K.tekst, fontSize: 8.5, fontWeight: "800" }}>360°</Text>
+        <Text style={{ color: K.tekst, fontSize: 8.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800" }}>360°</Text>
       </Dotknij360>
     </View>
     <Text style={{ color: wybrany ? M.akcent : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>{k.nazwa}{blokada ? " 🚫" : ""}</Text>

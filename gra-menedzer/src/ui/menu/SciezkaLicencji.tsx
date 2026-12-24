@@ -36,10 +36,10 @@ export function SciezkaLicencji({ s, wymagana }: { s: StanGry; wymagana: Licencj
                 <View style={{ flex: 1, height: 3, backgroundColor: i === KROKI.length - 1 ? "transparent" : RANGA[k.l] < RANGA[ma] ? M.akcent : "rgba(255,255,255,0.15)" }} />
               </View>
               <Text style={{ color: zdobyta ? K.tekst : K.szary, fontSize: 11, fontWeight: "800", marginTop: 4, fontFamily: CZCIONKA }}>{k.nazwa}</Text>
-              <Text style={{ color: K.szary, fontSize: 9.5, textAlign: "center", marginTop: 1, fontFamily: CZCIONKA }}>{k.gdzie}</Text>
-              {wym && <Text style={{ color: RANGA[ma] >= RANGA[wymagana] ? K.zielony : K.czerwony, fontSize: 9.5, fontWeight: "800", marginTop: 2, fontFamily: CZCIONKA }}>wymóg ligi</Text>}
+              <Text style={{ color: K.szary, fontSize: 10, textAlign: "center", marginTop: 1, fontFamily: CZCIONKA }}>{k.gdzie}</Text>
+              {wym && <Text style={{ color: RANGA[ma] >= RANGA[wymagana] ? K.zielony : K.czerwony, fontSize: 10, fontWeight: "800", marginTop: 2, fontFamily: CZCIONKA }}>wymóg ligi</Text>}
               {wTrakcie && <View style={{ width: "80%", height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.12)", marginTop: 3, overflow: "hidden" }}><View style={{ width: `${Math.round(Math.max(0.05, postep) * 100)}%`, height: 4, backgroundColor: K.niebieski }} /></View>}
-              {!zdobyta && !wTrakcie && k.l !== "C" && <Text style={{ color: dorobek >= KURSY[k.l as Exclude<Licencja, "C">].pkt ? K.zielony : K.szary, fontSize: 9.5, marginTop: 2, fontFamily: CZCIONKA }}>dorobek {Math.min(dorobek, KURSY[k.l as Exclude<Licencja, "C">].pkt)}/{KURSY[k.l as Exclude<Licencja, "C">].pkt}</Text>}
+              {!zdobyta && !wTrakcie && k.l !== "C" && <Text style={{ color: dorobek >= KURSY[k.l as Exclude<Licencja, "C">].pkt ? K.zielony : K.szary, fontSize: 10, marginTop: 2, fontFamily: CZCIONKA }}>dorobek {Math.min(dorobek, KURSY[k.l as Exclude<Licencja, "C">].pkt)}/{KURSY[k.l as Exclude<Licencja, "C">].pkt}</Text>}
             </View>
           );
         })}

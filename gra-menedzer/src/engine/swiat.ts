@@ -113,6 +113,15 @@ export { zakresUmiej };
 // Ekonomia poziomu (zł).
 export const WIDZOWIE = [11000, 3500, 1500, 600, 300, 180, 100, 60, 40, 30, 25, 20];
 export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
+/** Sesja 6 (2.1.20): średnia frekwencja I ligi wg „Finansowa pierwsza liga 2025/2026” (Grant Thornton z Pierwszą Ligą Piłkarską)
+ *  — 5 337 widzów na mecz w sezonie 2025/26; w grze 5 300. Nowe gry od startu, stare zapisy od kolejnego sezonu (flaga
+ *  `frekwencjaL1` ustawiana w nowaGra i w nowySezon). Pozostałe szczeble bez zmian (WIDZOWIE). */
+export const WIDZOWIE_L1_2026 = 5300;
+/** Bazowa frekwencja szczebla `poziom` (1 = Ekstraklasa) dla tej gry; indeks poza tabelą — ostatni szczebel. */
+export function widzowiePoziomu(s: { frekwencjaL1?: number } | undefined, poziom: number): number {
+  const i = Math.max(0, Math.min(WIDZOWIE.length - 1, Math.round(poziom) - 1));
+  return i === 1 && s?.frekwencjaL1 ? WIDZOWIE_L1_2026 : WIDZOWIE[i];
+}
 // SPONSOR_SEZON (skala sponsoringu), PENSJA_BAZA (zł za kolejkę dla średniaka) i KASA_START — po reformie finansów
 // w generatorFinansow/stawki.ts (realne pensje od Ekstraklasy do klasy C, przychody zbilansowane planem budżetu klubu).
 export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/stawki";
@@ -388,6 +397,7 @@ function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number
   if (w.sez?.length) return { mecze: w.sez.reduce((a, x) => a + x[1], 0), gole: w.sez.reduce((a, x) => a + x[2], 0), sez: w.sez };
   const st = (KARIERY_STARE_DANE.dane() as unknown as Record<string, { klub: string; od: number; mecze?: number; gole?: number }[]>)[`${z.imie} ${z.nazwisko}|${z.dataUr ?? ""}`];
   const bazowy = st?.find((x) => x.klub === w.klub && x.od === w.od);
+  if (!bazowy) return { mecze: 0, gole: 0 }; // B1 (2.1.20): etap sprzed startu gry bez wpisu w dawnej bazie — cały dorobek to prawdziwe dane, nie gra
   return { mecze: Math.max(0, w.mecze - (bazowy?.mecze ?? 0)), gole: Math.max(0, w.gole - (bazowy?.gole ?? 0)) };
 }
 
@@ -710,7 +720,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
   const s: StanGry = {
     wersja: 1,
-    wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
+    wersjaKalendarza: 6, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu (3: jesień EK 18 kolejek; 4: IV liga i klasy B MZPN do końca czerwca; 5: okna FIFA 2026–2030 z kalendarza FIFA; 6: 1. Liga jesień 18 kolejek)
     trener,
     sciezka: sciezka.nazwa,
     wymiana: [...wymianaSciezki(sciezka)], // kopia — reorganizacje/reforma zmieniają s.wymiana, nie dane ścieżki
@@ -895,6 +905,8 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   yield etap("Stroje");
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
+  try { s.karieryWersja = karieryWersja(); } catch { /* dane karier niewczytane — jak dotąd */ } // B1 (2.1.20): nowy świat ma już aktualne kariery realne — pierwsze wczytanie nie liczy ich drugi raz
+  s.frekwencjaL1 = 1; // sesja 6: frekwencja I ligi wg raportu GT 2025/26 od startu nowej gry
   return s;
 }
 

@@ -6,9 +6,12 @@
 // Czysty TS, bez DOM: na Androidzie/iOS (Metro, Hermes) import() działa tak samo.
 //   • noweKluby       — pula prawdziwych miejscowości generatora nowych klubów + boiska OSM (ok. 1,8 MB),
 //   • karieryRealne   — prawdziwe kariery zawodników Ekstraklasy, I i II ligi (ok. 1,2 MB),
+//   • otoczenieOsm    — prawdziwe otoczenie stadionów z OSM do scen 3D i planu 2D (ok. 12,3 MB — największa część paczki
+//                       startowej wg scripts/paczka/rozbicie.mjs; menu go nie używa),
 //   • karieryStare    — dawna baza karier (assets/kariery-realne.json, 0,5 MB): migracja starych zapisów i indeks prawdziwych osób.
 import type * as NoweKlubyT from "../data/noweKluby";
 import type * as KarieryRealneT from "../data/karieryRealne";
+import type * as OtoczenieOsmT from "../data/otoczenieOsm";
 
 declare const module: { require?: (p: string) => unknown } | undefined;
 /** Synchroniczne wczytanie w node (tsx); w przeglądarce/aplikacji zwraca undefined. */
@@ -37,7 +40,9 @@ export const NOWE_KLUBY = daneLeniwe<typeof NoweKlubyT>("noweKluby", () => impor
 export const KARIERY_REALNE_DANE = daneLeniwe<typeof KarieryRealneT>("karieryRealne", () => import("../data/karieryRealne"), () => wNode("../data/karieryRealne"));
 export const KARIERY_STARE_DANE = daneLeniwe<Record<string, unknown>>("karieryStare", () => import("../../assets/kariery-realne.json").then((m) => domyslny<Record<string, unknown>>(m)), () => { const m = wNode<unknown>("../../assets/kariery-realne.json"); return m ? domyslny<Record<string, unknown>>(m) : undefined; });
 
-export const DANE_LENIWE: DaneLeniwe<unknown>[] = [NOWE_KLUBY, KARIERY_REALNE_DANE, KARIERY_STARE_DANE] as DaneLeniwe<unknown>[];
+export const OTOCZENIE_OSM_DANE = daneLeniwe<typeof OtoczenieOsmT>("otoczenieOsm", () => import("../data/otoczenieOsm"), () => wNode("../data/otoczenieOsm"));
+
+export const DANE_LENIWE: DaneLeniwe<unknown>[] = [NOWE_KLUBY, KARIERY_REALNE_DANE, KARIERY_STARE_DANE, OTOCZENIE_OSM_DANE] as DaneLeniwe<unknown>[];
 /** Wczytuje wszystkie leniwe dane silnika (raz; bezpieczne do wielokrotnego wołania). */
 export const wczytajDaneLeniwe = (): Promise<void> => Promise.all(DANE_LENIWE.map((x) => x.wczytaj())).then(() => undefined);
 export const daneLeniweWczytane = (): boolean => DANE_LENIWE.every((x) => x.wczytane());

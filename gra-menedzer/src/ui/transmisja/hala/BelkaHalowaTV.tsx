@@ -15,7 +15,7 @@ export interface TablicaHalowa { dysc: "futsal" | "plaza"; a: string; b: string;
 
 const Faule = ({ n, prawa }: { n: number; prawa: boolean }) => (
   <View style={{ flexDirection: prawa ? "row-reverse" : "row", gap: 2, alignItems: "center", marginTop: 2 }}>
-    {n >= 6 ? <View style={{ backgroundColor: "#d6262b", paddingHorizontal: 3, borderRadius: 1.5 }}><Text style={{ color: "#fff", fontSize: 7, fontWeight: "900", fontFamily: CZCIONKA }}>10 M</Text></View>
+    {n >= 6 ? <View style={{ backgroundColor: "#d6262b", paddingHorizontal: 3, borderRadius: 1.5 }}><Text style={{ color: "#fff", fontSize: 7 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900", fontFamily: CZCIONKA }}>10 M</Text></View>
       : Array.from({ length: 5 }, (_, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: i < n ? "#f2c230" : "rgba(255,255,255,0.22)" }} />)}
   </View>);
 
@@ -31,7 +31,7 @@ export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d
         <View style={{ width: 3, height: rz * 1.4, backgroundColor: kol }} />
         {herb ? herb(skr, Math.round(rz * 1.3)) : k ? <HerbTV klub={k} rozmiar={Math.round(rz * 1.3)} /> : null}
         <Text style={{ color: "#fff", fontSize: rz, fontWeight: "900", fontFamily: CZCIONKA, letterSpacing: 0.5 }}>{skr}</Text>
-        {to && pokTO ? <View style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 3, borderRadius: 2 }}><Text style={{ color: "#fff", fontSize: 7.5, fontWeight: "900" }}>T</Text></View> : null}
+        {to && pokTO ? <View style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 3, borderRadius: 2 }}><Text style={{ color: "#fff", fontSize: 7.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>T</Text></View> : null}
       </View>
       {faule != null && pokFaule ? <Faule n={faule} prawa={prawa} /> : null}
     </View>);
@@ -45,7 +45,7 @@ export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d
         {druzyna(t.b, klubB, kolB, t.faule?.[1], t.timeout?.[1], true)}
         <View style={{ backgroundColor: "#1c2a3a", paddingHorizontal: 6, justifyContent: "center", alignItems: "center" }}>
           <Text style={{ color: "#fff", fontSize: rz - 1, fontWeight: "800", fontFamily: CZCIONKA, fontVariant: ["tabular-nums"] }}>{t.czas}</Text>
-          <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 7.5, fontWeight: "800", fontFamily: CZCIONKA }}>{t.okres.toUpperCase()}</Text>
+          <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 7.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "800", fontFamily: CZCIONKA }}>{t.okres.toUpperCase()}</Text>
         </View>
       </View>
     </View>);

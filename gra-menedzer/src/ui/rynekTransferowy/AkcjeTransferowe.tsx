@@ -24,6 +24,7 @@ import {
   bilansWymiany, chetniNaZawodnika, klubyDoWypozyczenia, naListeTransferowa, odrzucPropozycje, OPIS_WARUNKU, prawoGracza, przyjmijKontre,
   rozwiazZaPorozumieniem, stanRynkuTr, warunkiRozwiazania, wykonajOdkup, zakonczWypozyczenieTeraz, zaproponujSprzedaz, zaproponujWymiane,
   zaproponujWypozyczenie, zaproponujWypozyczenieDoSiebie, gotowoscWypozyczenia, stanOkna, type WarunkiWypozyczenia,
+  dataTxt,
 } from "../../engine/rynekTransferowy";
 import { zwolnijZawodnika } from "../../engine/sezon";
 import type { Klub, StanGry, Zawodnik } from "../../engine/types";
@@ -125,7 +126,7 @@ export function AkcjeTransferowe({ s, z, odswiez, onClose }: { s: StanGry; z: Za
     <View style={{ marginTop: ODST.m, padding: ODST.m, borderRadius: PROM.l, borderWidth: 1, borderColor: akcentA(0.35), backgroundColor: "rgba(255,255,255,0.035)" }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: ODST.s }}>
         <Text style={[TYP.etykieta, { color: KOL.akcent }]} numberOfLines={1}>Transfery i kontrakt</Text>
-        <Odznaka tekst={okno.otwarte ? (okno.ostatniDzien ? "ostatni dzień okna" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`) : "okno zamknięte"} kolor={okno.otwarte ? (okno.ostatniTydzien ? KOL.ostrzezenie : KOL.sukces) : KOL.tekst3} puls={okno.ostatniTydzien} />
+        <Odznaka tekst={okno.otwarte ? (okno.ostatniDzien ? "ostatni dzień okna" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.biezace && !okno.ostatniTydzien ? `do ${dataTxt(okno.biezace.do)}: ` : ""}${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`) : "okno zamknięte"} kolor={okno.otwarte ? (okno.ostatniTydzien ? KOL.ostrzezenie : KOL.sukces) : KOL.tekst3} puls={okno.ostatniTydzien} />
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: ODST.xs, marginTop: ODST.s }}>
         {statusy.map(([t, k]) => <Text key={t} style={[TYP.mikro, { color: k, paddingHorizontal: ODST.s, paddingVertical: 3, borderRadius: PROM.pelny, borderWidth: 1, borderColor: KOL.linia }]}>{t}</Text>)}

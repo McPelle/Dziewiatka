@@ -73,7 +73,7 @@ async function przygotujZapis() {
     const wyb = p.getByText("Wybierz ›").last(); if (await wyb.isVisible().catch(() => false)) await wyb.click().catch(() => {}); // niektóre wersje startują od razu po dotknięciu klubu
   } catch (e) { await p.screenshot({ path: path.join(WY, "zapis_blad.png") }); throw e; }
   await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await zamknijNakladki(p); await p.waitForTimeout(5000);
-  const z = await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open("dziewiatka", 1); r.onsuccess = () => { const q = r.result.transaction("kv", "readonly").objectStore("kv").get("menedzer-zapis-1"); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }; r.onerror = () => ok(null); }));
+  const z = await p.evaluate(() => new Promise((ok) => { const r = indexedDB.open("dziewiatka", 1); r.onsuccess = () => { const q = r.result.transaction("kv", "readonly").objectStore("kv").get("menedzer-zapis-1"); q.onsuccess = () => { const v = q.result ?? null; /* G2-F: gzip (ui/zapisGzip.ts) */ (v && v.f === "gz1" ? new Response(new Blob([v.b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : Promise.resolve(v)).then(ok, () => ok(null)); }; q.onerror = () => ok(null); }; r.onerror = () => ok(null); }));
   await ctx.close();
   if (typeof z !== "string") throw new Error("nie udało się odczytać zapisu kariery z IndexedDB");
   fs.writeFileSync(PLIK_ZAPISU, z); return z;

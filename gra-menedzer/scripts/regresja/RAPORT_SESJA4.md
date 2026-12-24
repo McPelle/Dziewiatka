@@ -380,3 +380,21 @@ tylko w parze stary ↔ nowy.
 - sprawdzenie przyrostu wywołań (`zrzuty.mjs --wywolania`, widoczne siatki wg grup sceny na profilu SE/XR): stary 219 =
   nowy 219 — 105 → 114 wywołań to różnica kadru w chwili pomiaru (odrzucanie poza widokiem), nie nowe obiekty; różnica
   czasu klatki stary ↔ nowy mieści się w szumie pomiaru (rozkład SE2: stary 32,3, nowy 30,6 ms).
+
+## 23.12 wieczór — podsumowanie (2.1.19 / 2.1.20)
+
+| zakres | commit | wynik |
+|---|---|---|
+| dystans, cieszynka, zamiar bramkarza | 38ac2aa4e | 10,05 km; sprinty 75′+ −24% |
+| most hali i plaży, scena hali | 200b17ba8, 765317545, c094d4794, 4dc078437 | gole 3D = silnik; osłabienie 2 min; światło obiektu |
+| SFG etap C (wolny, rożny, karny, kursor) | 2f34220d5, 125a63ea2, d21e957af | mur 4, „RZUT WOLNY · 26 m”, Przepis 14 w wykonaniu |
+| noc | 4d2730518 | vs N4:9 jasn −2,0, B−Y +1,8 (było −24 / +17) |
+| niska: scalanie siatek | 5d89c9d21 | wywołania SE2 114 → 104 |
+| opady i śnieg (poprawki S4 w obszarze S7) | 3703b2c08 … 5d0100562 | śnieg z datą meczu, druga i bliska warstwa, szron biały |
+| G4.25 wygładzanie inercyjne | 7b01c3338, 329ba8ffa, be290c551 | szarpnięcia pozy 2912 → 1159 / 12 s (−60%); naprawa miksera dalekich postaci |
+| sędziowie hali/plaży, opaska kapitana | 91f0d031a | Law 5–6, Przepis 4 |
+| most oprawy TV S7 | 9e10e71c7 | belka rozgrywek zamiast Tabelki |
+| tester: przywrócone main | 6ded01713 | — |
+
+Otwarte (po 02:00, po zrodla-gry): posiadanie > 60% w 3D vs silnik (d1fd243e9), linie odśnieżone pod warstwą śniegu S7,
+bliskie płatki w kadrze TV, ≥ 34 kl./s na „niskiej” liczone względem starego commitu, Worker (po 2.1.20).

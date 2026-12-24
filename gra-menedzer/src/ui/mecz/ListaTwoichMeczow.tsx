@@ -3,6 +3,7 @@
 // „u siebie / na wyjeździe”, wynik w kolorowej plakietce (ZnakWyniku); grupy miesięcy (TytulSekcji). Kariera zawodnika dokłada
 // w wierszu swoją notę i minuty (`dodatek`) — reszta wiersza jest ta sama.
 import React, { type ReactNode } from "react";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
 import { dataMeczuKolejki, dateKolejki, kalendarzSzczebla } from "../../engine/kalendarz";
@@ -86,7 +87,7 @@ export function WierszTwojegoMeczu({ p, onLayout }: { p: PozycjaMeczu; onLayout?
       </View>
       <Herb klub={rywal} rozmiar={26} />
       <View style={{ flex: 1, minWidth: 0, marginLeft: 8 }}>
-        <Text numberOfLines={2} style={[st.tekst, { fontSize: 14, fontWeight: "700", lineHeight: 17 }]}>{rywal.nazwa}</Text>
+        <Text numberOfLines={2} style={[st.tekst, { fontSize: 14, fontWeight: "700", lineHeight: 17 }]}>{nazwaWyswietlana(rywal.nazwa)}</Text>
         <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11 }}>{p.uSiebie ? "u siebie" : "na wyjeździe"}</Text>
       </View>
       {p.dodatek ? <View style={{ marginLeft: 6, alignItems: "flex-end" }}>{p.dodatek}</View> : null}

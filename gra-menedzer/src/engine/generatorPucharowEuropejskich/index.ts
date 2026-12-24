@@ -3,7 +3,7 @@
 export * from "./typy";
 export { ZRODLA_UEFA, zrodlo } from "./zrodla";
 export { miejscaLigowe, miejscePucharu, przydzielFederacji, tabelaDostepu, nazwaEtapu, NAZWA_R, NAZWA_R_DOP } from "./dostep";
-export { datyEtapu, etapyRozgrywek, finalSezonu, przesunDate, LOSOWANIA_2026 } from "./terminy";
+export { datyEtapu, etapyRozgrywek, finalSezonu, przesunDate, LOSOWANIA_2026, LOSOWANIA_2026_ROZG } from "./terminy";
 export { ZASADY_MECZU, varWMeczu, wymaganaKategoria, kategoriaStadionu, pauzaZaZolta, karaPirotechnika, opisPrzepisow, KARY_KIBICOW } from "./regulamin";
 export { PREMIE, KURS_EUR, fmtEur, zl, premiaMiejsca, premiaFilaru } from "./premie";
 export { rankingDlaSezonu, wspKraju5, wspSezonowyKraju, wspKlubu, federacjeEPS, KRAJE } from "./wspolczynniki";

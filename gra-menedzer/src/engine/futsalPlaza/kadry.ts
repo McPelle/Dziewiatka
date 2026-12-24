@@ -7,10 +7,27 @@ import { odm } from "../losuj";
 import { tekstFP } from "./rozmowy";
 import { KADRY_FP } from "./rozgrywki";
 import type { Dyscyplina, OsobaFP } from "./typy";
+import { kwalifikujeSieDoPolski } from "../generatorReprezentacji/powolaniaApi";
 
-/** Okna zgrupowań (miesiąc, dzień) — model. */
+/** 2.1.20: FIFA Futsal International Match Calendar 2025–2028 (FIFA, wersja ostateczna 28.08.2025) — okna reprezentacji A:
+ *  Type I — zwolnienie zawodników od poniedziałku rano do środy wieczorem następnego tygodnia, najwyżej 4 mecze; Type II — od niedzieli
+ *  rano do środy, najwyżej 2 mecze. Turnieje finałowe (EURO 21.01–8.02.2026 i 24.01–6.02.2028, MŚ 7–29.10.2028) — swiat.ts / reprezentacje.ts.
+ *  MODEL: po 2028 — okna jak w 2027 (kalendarz na kolejny cykl nieopublikowany). */
+export const OKNA_FIFA_FUTSAL: Record<number, { od: string; do: string; typ: "I" | "II"; mecze: number }[]> = {
+  2025: [["01-27", "02-05"], ["03-03", "03-12"], ["04-07", "04-16"], ["09-15", "09-24"], ["10-13", "10-22"], ["11-09", "11-12", "II"], ["12-15", "12-24"]].map(o),
+  2026: [["04-06", "04-15"], ["10-12", "10-21"], ["11-02", "11-11"], ["12-06", "12-09", "II"]].map(o),
+  2027: [["02-22", "03-03"], ["04-12", "04-21"], ["09-06", "09-15"], ["10-11", "10-20"], ["12-13", "12-22"]].map(o),
+  2028: [["04-10", "04-19"], ["09-03", "09-06", "II"], ["12-10", "12-13", "II"]].map(o),
+};
+function o(x: string[]) { const typ = x[2] === "II" ? "II" : "I"; return { od: x[0], do: x[1], typ, mecze: typ === "I" ? 4 : 2 } as const; }
+/** Okna FIFA w roku `rok` (ISO od–do). */
+export const oknaFifaFutsal = (rok: number) => (OKNA_FIFA_FUTSAL[rok] ?? (rok > 2028 ? OKNA_FIFA_FUTSAL[2027] : [])).map((w) => ({ ...w, od: `${rok}-${w.od}`, do: `${rok}-${w.do}` }));
+/** Zawodnik na zgrupowaniu kadry w dniu `iso` (okno FIFA z powołania) — mecz klubowy hali tego dnia opuszcza. */
+export const naZgrupowaniu = (o: OsobaFP, iso: string) => o.kadry.some((k) => !!k.od && !!k.do && k.od <= iso && iso <= k.do);
+
+/** Okna zgrupowań (miesiąc, dzień): kadra A futsalu — początki okien FIFA (wyżej); U-19 futsalu i plaża — MODEL. */
 export const OKNA: Record<string, [number, number][]> = {
-  fA: [[9, 21], [10, 19], [11, 16], [2, 22], [3, 22], [4, 12]],
+  fA: [], // z OKNA_FIFA_FUTSAL (rok bieżący) — kadryFPDnia
   fU19: [[10, 6], [3, 3], [4, 20]],
   pA: [[6, 22], [7, 13], [8, 10], [9, 7]],
 };
@@ -24,19 +41,20 @@ const PROGI: Record<string, { min: number; poziomMax: number; wiekMax?: number; 
 export function progKadry(s: StanGry, z: Zawodnik, o: OsobaFP, kod: string): boolean {
   const pr = PROGI[kod]; if (!pr) return false; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc); if (!u || z.uraz) return false;
   const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
-  return poziom <= pr.poziomMax && !(pr.wiekMax && z.wiek > pr.wiekMax) && !(pr.wiekMin && z.wiek < pr.wiekMin) && o.rating[pr.dysc] >= pr.min;
+  // 2.1.20: prawo gry dla Polski — wspólna reguła powołań 11 × 11 (generatorReprezentacji/powolaniaApi.kwalifikujeSieDoPolski)
+  return kwalifikujeSieDoPolski(z) && poziom <= pr.poziomMax && !(pr.wiekMax && z.wiek > pr.wiekMax) && !(pr.wiekMin && z.wiek < pr.wiekMin) && o.rating[pr.dysc] >= pr.min;
 }
 export const nazwaKadry = (kod: string) => [...KADRY_FP.futsal, ...KADRY_FP.plaza].find((k) => k.kod === kod)?.nazwa ?? kod;
 
 export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
   const dt = dataB(s);
-  for (const [kod, okna] of Object.entries(OKNA)) {
-    if (!okna.some(([mm, d]) => terminDzis(o, dt, mm, d, kod))) continue;
-    const pr = PROGI[kod]; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc);
-    if (!u) continue;
-    const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
-    if (poziom > pr.poziomMax || (pr.wiekMax && z.wiek > pr.wiekMax) || (pr.wiekMin && z.wiek < pr.wiekMin)) continue;
-    if (o.rating[pr.dysc] < pr.min || z.uraz) continue;
+  const fifa = oknaFifaFutsal(dt.getFullYear());
+  for (const [kod, okna0] of Object.entries(OKNA)) {
+    const okna: [number, number][] = kod === "fA" ? fifa.map((w) => [Number(w.od.slice(5, 7)), Number(w.od.slice(8, 10))]) : okna0;
+    const ok = okna.findIndex(([mm, d]) => terminDzis(o, dt, mm, d, kod)); if (ok < 0) continue;
+    const okno = kod === "fA" ? fifa[ok] : undefined;
+    const pr = PROGI[kod];
+    if (!progKadry(s, z, o, kod)) continue; // ten sam próg co turnieje reprezentacji (+ prawo gry dla Polski)
     const r = losFP(s, "kadraFP", z.id, kod, dzienB(s));
     if (!r.szansa(0.55 + (o.rating[pr.dysc] - pr.min) / 40)) continue;
     const rywal = r.wybierz(RYWALE); const kadra = nazwaKadry(kod);
@@ -44,7 +62,7 @@ export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
     const zagral = r.szansa(0.75); const gole = zagral ? r.int(0, pr.dysc === "plaza" ? 2 : 1) : 0;
     const ga = r.int(0, pr.dysc === "plaza" ? 7 : 5) + gole, gb = r.int(0, pr.dysc === "plaza" ? 7 : 5);
     const wynik = `${ga}:${gb}`;
-    o.kadry.unshift({ d: dzienB(s), data: txtB(dt), kadra, dysc: pr.dysc, rywal, wynik, gole, zagral });
+    o.kadry.unshift({ d: dzienB(s), data: txtB(dt), kadra, dysc: pr.dysc, rywal, wynik, gole, zagral, ...(okno ? { od: okno.od, do: okno.do } : {}) });
     if (o.kadry.length > 30) o.kadry.length = 30;
     if (zagral) logB(s, osobaB(s, z.id), 31, "🏟", tekstFP(s, "kadra_mecz", `km|${z.id}|${kod}|${dzienB(s)}`, { kadra, rywal, wynik, imie: pelne(z), gole_t: gole ? odm(gole, "gol", "gole", "goli") : "bez gola", minuty: r.int(12, 34) }), 2);
     z.morale = Math.min(100, z.morale + 4);

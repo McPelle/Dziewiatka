@@ -1,3 +1,4 @@
+import { podatekKlubu } from "../engine/podatekNieruchomosci"; // punkt 108
 import { Text, View } from "react-native";
 import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu (nagłówek, liczby, 2 kolumny na tablecie)
 import { kwotaSkrot } from "./ds/ekrany";
@@ -39,6 +40,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             <StrukturaBudzetu s={s} />
             <FinanseRealia s={s} />
             <RachunekSezonu s={s} />
+            <PodatekNieruchomosci s={s} /* punkt 108 */ />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
             {wiersz("Sponsorzy i stałe wpływy (plan)", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
             {wiersz("Bilety (dzień meczowy)", `+${zl(Math.round(b.bilety))}`, K.zielony)}
@@ -80,3 +82,21 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
     </ArkuszEkranu>
   );
 }
+
+
+function PodatekNieruchomosci({ s }: { s: StanGry }) {
+  const k = s.kluby[s.mojKlub]; if (!k || s.karieraZawodnika || k.zakladanie?.obiekt !== "budowa") return null; // tylko własny obiekt klubu
+  const p = podatekKlubu(k);
+  return (
+    <Sekcja tytul="Podatek od nieruchomości — własny stadion" ikona="🏟" styl={{ marginHorizontal: 0 }}>
+      {p.naliczany ? (<>
+        <WierszDanych etyk="Wartość budowli (boisko z trybuną)" wart={zl(p.wartosc)} pierwszy />
+        <WierszDanych etyk="Podatek roczny (2% wartości)" wart={zl(p.roczny)} />
+        <WierszDanych etyk={`Rata miesięczna (od stycznia ${p.odRoku})`} wart={zl(p.rata)} />
+        <Text style={[st.maly, { marginTop: 4 }]}>Ustawa o podatkach i opłatach lokalnych: od budowli 2% wartości rocznie, obowiązek od 1 stycznia roku po oddaniu obiektu, raty na rachunek gminy do 15. dnia miesiąca (za styczeń do 31 stycznia). Rada gminy może uchwalić niższą stawkę albo zwolnienie.</Text>
+      </>) : <Text style={st.maly}>Bez podatku — {p.powod}.</Text>}
+      <Text style={[st.maly, { fontSize: 10.5, color: K.szary }]}>Model gry: wartość budowli = koszt budowy z zakładania klubu; grunt i szatnie poza modelem.</Text>
+    </Sekcja>
+  );
+}
+

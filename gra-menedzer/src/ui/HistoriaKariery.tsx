@@ -10,10 +10,10 @@ import { sumyKariery, tenSamKlub } from "../engine/generatorKarier/sciezka";
 import { klubyJuniorskie, sezonyEtapu } from "../engine/generatorKarier/realne";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { FlagaKraju } from "./reprezentacje/FlagaKraju";
-import { klubPoNazwie, pierwszaDruzyna } from "./strojOsoby";
-import { kity } from "./strojeDane";
-import { StrojSvg } from "./StrojSvg";
 import { K, st } from "./styl";
+import { odczytFP } from "../engine/futsalPlaza/stan";
+import { statystykiKadry } from "../engine/futsalPlaza/kadry";
+import type { UdzialFP } from "../engine/futsalPlaza/typy";
 
 const odmM = (n: number) => (n === 1 ? "mecz" : "mecz.");
 const lata = (w: { od?: number | null; do?: number | null }, teraz = "teraz") =>
@@ -23,25 +23,18 @@ const LIGA: Record<string, string> = { E: "Ekstraklasa", "1L": "I liga", "2L": "
 
 function Statystyki({ m, g, ck, br, nieznane, czesc, mocno }: { m: number; g: number; ck?: number; br: boolean; nieznane?: boolean; czesc?: boolean; mocno?: boolean }) {
   const kolor = mocno ? K.tekst : K.szary;
-  if (nieznane) return <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>– mecz.</Text>;
+  if (nieznane) return <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>– mecz.{br ? " · – cz.k." : ""}</Text>;
   return (
     <Text style={[st.tekst, { fontSize: 13, color: kolor, fontWeight: mocno ? "700" : "400" }]}>
-      {m}{czesc ? "+" : ""} {odmM(m)}{br ? (ck !== undefined ? ` · ${ck} cz.k.` : "") : ` · ${g}${czesc ? "+" : ""} gol.`}
+      {m}{czesc ? "+" : ""} {odmM(m)}{br ? ` · ${ck ?? "–"} cz.k.` : ` · ${g}${czesc ? "+" : ""} gol.`}
     </Text>
   );
 }
 
-function Miniatura({ s, z, klub, i }: { s: StanGry; z: Zawodnik; klub: string; i: number }) {
-  // herb (resolver po nazwie) + koszulka klubu z numerem noszonym w klubie (pamięć koszulek zawodnika)
-  const kl = klubPoNazwie(s, klub);
-  const kp = kl ? pierwszaDruzyna(s, kl) : undefined;
-  const nr = kl ? z.koszulka?.numery?.[kl.id] : undefined;
-  return (
-    <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}>
-      <HerbKlubuNazwa s={s} nazwa={klub} rozmiar={18} />
-      {kp && i < 10 ? (() => { const kt = kity(kp); return <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} podglad360={{ nazwisko: z.nazwisko, zawodnik: z, poziom: kp.poziom, tryb: "postac", tytul: `${z.nazwisko} — ${kp.nazwa}${nr ? ` (nr ${nr})` : ""}` }} />; })() : null}
-    </View>
-  );
+function Miniatura({ s, klub }: { s: StanGry; klub: string }) {
+  // 2.1.22: w historii kariery tylko herb (bez koszulki przy każdym klubie) — jeden wiersz dla wszystkich profili
+  // (obie kariery, podgląd klubu, skauting, transfery); klub bez herbu → neutralny zastępnik z HerbKlubuNazwa
+  return <View style={{ width: 26, marginRight: 8, alignItems: "center" }}><HerbKlubuNazwa s={s} nazwa={klub} rozmiar={22} /></View>;
 }
 
 function Sezony({ z, w, obecny, sezonGry }: { z: Zawodnik; w: WpisKariery; obecny: boolean; sezonGry?: number }) {
@@ -61,14 +54,14 @@ function Sezony({ z, w, obecny, sezonGry }: { z: Zawodnik; w: WpisKariery; obecn
       {wiersze.map((x, i) => (
         <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 1 }]}>
           <Text style={st.maly}>{x.r < 0 ? x.opis : `${sezonTxt(x.r)}${x.opis ? ` · ${x.opis}` : ""}`}{x.rm ? ` · rezerwy ${x.rm} m.` : ""}</Text>
-          <Text style={st.maly}>{x.m} {odmM(x.m)}{br ? (x.ck !== undefined ? ` · ${x.ck} cz.k.` : "") : ` · ${x.g} gol.`}</Text>
+          <Text style={st.maly}>{x.m} {odmM(x.m)}{br ? ` · ${x.ck ?? "–"} cz.k.` : ` · ${x.g} gol.`}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-function WierszEtapu({ s, z, w, i, wcieta, obecny }: { s: StanGry; z: Zawodnik; w: WpisKariery; i: number; wcieta?: boolean; obecny: boolean }) {
+function WierszEtapu({ s, z, w, wcieta, obecny }: { s: StanGry; z: Zawodnik; w: WpisKariery; i?: number; wcieta?: boolean; obecny: boolean }) {
   const [otw, setOtw] = useState(false);
   const br = z.poz === "BR";
   const m = w.mecze + (obecny ? z.mecze : 0), g = w.gole + (obecny ? z.gole : 0);
@@ -80,7 +73,7 @@ function WierszEtapu({ s, z, w, i, wcieta, obecny }: { s: StanGry; z: Zawodnik; 
     <View style={{ borderTopWidth: wcieta ? 0 : 1, borderTopColor: K.linia }}>
       <Pressable onPress={() => setOtw(!otw)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, paddingLeft: wcieta ? 18 : 0 }]}>
         {wcieta ? <Text style={[st.maly, { width: 14, marginLeft: -14 }]}>↳</Text> : null}
-        <Miniatura s={s} z={z} klub={w.klub} i={i} />
+        <Miniatura s={s} klub={w.klub} />
         <View style={{ flex: 1, marginRight: 8 }}>
           <Text style={[st.tekst, { fontSize: wcieta ? 13 : 14, fontWeight: obecny ? "700" : "400", color: obecny ? K.tekst : K.szary }]} numberOfLines={1}>
             {obecny ? "▸ " : ""}{w.klub}
@@ -131,6 +124,41 @@ export function HistoriaKariery({ s, z }: { s: StanGry; z: Zawodnik }) {
         </View>
       )}
       {k.length === 0 && <Text style={st.maly}>Bez wcześniejszych klubów seniorskich.</Text>}
+      <HalaIPlaza s={s} z={z} />
+    </>
+  );
+}
+
+/** 2.1.20: futsal i piłka plażowa w historii kariery — te same wiersze statystyk co piłka 11-osobowa (sezony drużyn hali i plaży, sumy,
+ *  reprezentacje futsalu i plaży). Dane: stan hali i plaży (odczyt bez zapisu), ta sama osoba w obu karierach. */
+function HalaIPlaza({ s, z }: { s: StanGry; z: Zawodnik }) {
+  const o = odczytFP(s)?.osoby?.[z.id]; if (!o) return null;
+  const br = z.poz === "BR";
+  const wpisy: UdzialFP[] = [...Object.values(o.udzial ?? {}).filter(Boolean) as UdzialFP[], ...(o.historia ?? [])].filter((u) => u.mecze > 0 || !u.do).sort((a, b) => b.sezon - a.sezon || b.od - a.od);
+  const kadry = statystykiKadry(o).filter((x) => x.powolania > 0);
+  if (!wpisy.length && !kadry.length) return null;
+  const suma = (d: string) => wpisy.filter((u) => u.dysc === d).reduce((a, u) => ({ m: a.m + u.mecze, g: a.g + u.gole }), { m: 0, g: 0 });
+  return (
+    <>
+      <Text style={[st.naglowek, { marginTop: 16 }]}>Futsal i piłka plażowa</Text>
+      {wpisy.map((u, i) => (
+        <View key={`${u.dysc}|${u.druzyna}|${u.sezon}|${i}`} style={[st.wiersz, { justifyContent: "space-between", gap: 8, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]} numberOfLines={1}>{u.dysc === "futsal" ? "🏟" : "🏖"} {u.druzyna} <Text style={st.maly}>{u.dysc === "futsal" ? sezonTxt(u.sezon) : u.sezon} · {u.ligaNazwa}{!u.do ? " · teraz" : ""}</Text></Text>
+          <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>{u.mecze} {odmM(u.mecze)}{br ? "" : ` · ${u.gole} gol.`}{u.zolte ? ` · ${u.zolte} ż.k.` : ""}{u.czerwone ? ` · ${u.czerwone} cz.` : ""}</Text>
+        </View>
+      ))}
+      {(["futsal", "plaza"] as const).filter((d) => wpisy.filter((u) => u.dysc === d).length > 1).map((d) => { const x = suma(d); return (
+        <View key={d} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6, borderTopWidth: 2, borderTopColor: K.linia }]}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>Łącznie — {d === "futsal" ? "futsal" : "piłka plażowa"}</Text>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>{x.m} mecz.{br ? "" : ` · ${x.g} gol.`}</Text>
+        </View>); })}
+      {kadry.map((k) => (
+        <View key={k.kadra} style={[st.wiersz, { justifyContent: "space-between", gap: 8, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <FlagaKraju kraj="Polska" wys={14} />
+          <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]} numberOfLines={1}>{k.kadra}{k.debiut ? <Text style={st.maly}> · debiut {k.debiut}</Text> : null}</Text>
+          <Text style={[st.tekst, { fontSize: 13 }]}>{k.powolania} pow. · {k.mecze} {odmM(k.mecze)}{!br ? ` · ${k.gole} gol.` : ""}</Text>
+        </View>
+      ))}
     </>
   );
 }

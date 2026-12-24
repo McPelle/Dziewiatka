@@ -94,6 +94,10 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
     const dataF = ost.data || iso(finalZpn(w.kod, s.sezon));
     if (dataF > d && !(w.kod === mojKod && s.puchar?.zdobywcaRegion) && !(koncowka && (w.kod !== mojKod || s.puchar?.fazaGry !== "regionalny"))) continue;
     if (!juz) { zapis.zpn[w.kod] = { zw: w.zwyciezca.nazwa, ...(w.finalista ? { fin: w.finalista.nazwa } : {}) };
+      // [rozgrywki] klub gracza nie gra (już) w PP swojego ZPN — szczebel centralny albo odpadł, a drabinka nie dała zdobywcy:
+      // PP ZPN rozgrywa generator kraju, zdobywca trafia też do stanu pucharu (żywy świat; losowania klubu gracza bez zmian)
+      if (w.kod === mojKod && s.puchar && !s.puchar.zdobywcaRegion && s.puchar.faza !== "regionalny") {
+        const id = Object.values(s.kluby).find((x) => x.nazwa === w.zwyciezca!.nazwa && !x.pozaPiramida)?.id; if (id) s.puchar.zdobywcaRegion = id; }
       if (w.kod !== mojKod && (dataF > od || koncowka)) finaly.push(`${ZPN[w.kod as KodZpn].woj}: ${w.zwyciezca.nazwa}${ost.mecze[0] && !ost.mecze[0].zKariery ? `, w finale ${tekstWyniku(ost.mecze[0], ost.mecze[0].zwyciezca === ost.mecze[0].dom.klucz ? "dom" : "gosc")}` : ""}`); }
   }
   if (finaly.length) nowe.push(`🏆 Finały Pucharu Polski na szczeblu ZPN — zdobywcy (zagrają w I rundzie STS PP ${r + 1}/${String((r + 2) % 100).padStart(2, "0")}, premia PZPN 50 tys. zł): ${finaly.join(" · ").replace(/\.$/, "")}.`);

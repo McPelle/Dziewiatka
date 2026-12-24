@@ -36,6 +36,7 @@ import { komunikat, potwierdz } from "../okna";
 import { KartaKolekcjonerska } from "../KartaKolekcjonerska";
 import { SprzetZawodnika } from "../SprzetZawodnika";
 import { HistoriaKariery } from "../HistoriaKariery";
+import { PrzebiegSezonu } from "../historia/PrzebiegSezonu"; // punkt 194
 import { PierscienOVR } from "../WykresyZawodnika";
 import { ProfilZawodnika } from "../ProfilZawodnika"; // pełna karta menedżera (uraz, biografia, statystyki w barwach klubu, kadra) — na kopii stanu
 import { KartaWychowankaModal } from "../akademia/KartaWychowanka"; // karta wychowanka akademii (szkoła, testy, urazy wzrostowe)
@@ -453,6 +454,12 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
       </Sekcja>
       <View style={{ marginHorizontal: 12 }}><SprzetZawodnika s={s} z={z} /></View>
       <Sekcja tytul="Historia kariery" ikona="📜"><HistoriaKariery s={s} z={z} /></Sekcja>
+      {s.pozycjeSezonu?.miejsca.length && s.pozycjeSezonu.sezon === s.sezon ? ( /* punkt 194: ten sam klocek co w karierze trenera */
+        <Sekcja tytul={`Przebieg sezonu — ${s.kluby[s.pozycjeSezonu.klubId]?.nazwa ?? "klub"}`} ikona="📈">
+          <Text style={st.maly}>{s.pozycjeSezonu.liga} · miejsce po kolejkach</Text>
+          <PrzebiegSezonu pozycje={s.pozycjeSezonu.miejsca} druzyn={s.pozycjeSezonu.druzyn} />
+        </Sekcja>
+      ) : null}
       <Gablota s={s} />
       <Sekcja tytul="Biografia" ikona="📘"><BiografiaZawodnika s={s} z={z} /></Sekcja>
 

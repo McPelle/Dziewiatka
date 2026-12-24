@@ -85,7 +85,9 @@ export function zycieKlubuDnia(s: StanGry): void {
   for (const g of st.goscie ?? []) if (!lista.some((o) => o.id === g.id)) lista.push({ id: g.id, imie: g.imie, nazwisko: g.nazwisko, rola: g.rola, dna: g.dna });
   if (!st.osoby || st.osoby.length !== lista.length || st.osoby.some((o, i) => o.id !== lista[i].id)) {
     const dnaPop = new Map((st.osoby ?? []).map((o) => [o.id, o.dna])); // DNA poprawione przez strażnika zostaje
-    st.osoby = lista.map((o) => ({ ...o, dna: dnaPop.get(o.id) ?? o.dna })) as typeof st.osoby;
+    // sesja 7 (24.12): goście — także imię poprawione przez strażnika unikalności (ta sama osoba nie wraca do dawnego imienia)
+    const imPop = new Map((st.osoby ?? []).filter((o) => /:gosc:/.test(o.id)).map((o) => [o.id, o]));
+    st.osoby = lista.map((o) => { const p = imPop.get(o.id); return { ...o, ...(p ? { imie: p.imie, nazwisko: p.nazwisko } : {}), dna: dnaPop.get(o.id) ?? o.dna }; }) as typeof st.osoby;
   }
   st.dziennik = st.dziennik.slice(0, 21);
   // 2) decyzje po terminie → wariant domyślny

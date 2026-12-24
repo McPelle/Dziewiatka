@@ -88,7 +88,7 @@ export function Galka({ onZmiana }: { onZmiana: (x: number, y: number, sprint: b
             : w > 0.05 ? <Circle cx={C} cy={C} r={R + 4} fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth={2} strokeDasharray={`${2 * Math.PI * (R + 4) * (w / PROG_SPRINTU)} 9999`} transform={`rotate(-90 ${C} ${C})`} strokeLinecap="round" /> : null}
           <Circle cx={C + p[0]} cy={C + p[1]} r={K} fill={sprint ? "#ffd24a" : "rgba(240,244,250,0.92)"} stroke="rgba(255,255,255,0.9)" strokeWidth={1} />
         </Svg>
-        {sprint ? <Text style={{ position: "absolute", top: -14, width: S, textAlign: "center", color: "#ffc61a", fontWeight: "800", fontSize: 9, letterSpacing: 2.5 }}>SPRINT</Text> : null}
+        {sprint ? <Text style={{ position: "absolute", top: -14, width: S, textAlign: "center", color: "#ffc61a", fontWeight: "800", fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, letterSpacing: 2.5 }}>SPRINT</Text> : null}
       </View>
     </View>
   );

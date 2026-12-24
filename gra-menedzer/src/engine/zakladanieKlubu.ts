@@ -23,6 +23,7 @@
 //  5. Pierwsza kadra i 6. sztab — nabór, trener z licencją wymaganą na szczeblu (engine/licencje.ts).
 // LUKI: dokładnych opłat za przystąpienie do ZPN (poza tabelami opłat MZPN/ŚlZPN) i wymogów licencyjnych IV ligi w każdym ZPN
 // nie znaleziono w oficjalnych źródłach — gra używa szacunków (README łatki).
+import { dataGry } from "./extranet"; // punkt 108: rok oddania obiektu
 import type { StanGry, WlasnoscKlubu } from "./types";
 import { typLigi } from "./regulyZpn";
 import { minPojemnoscLicencji } from "./licencjaKlubu";
@@ -35,7 +36,9 @@ export type FormaPrawna = "stowarzyszenie" | "uks" | "spzoo" | "sa";
 export type ObiektKlubu = "gminny" | "wynajem" | "budowa";
 export type NaborKadry = "otwarty" | "weterani" | "wolni";
 export type SztabStart = "sam" | "wolontariusze" | "pelny";
-export interface ZakladanieKlubu { forma: FormaPrawna; obiekt: ObiektKlubu; kadra: NaborKadry; sztab: SztabStart }
+export interface ZakladanieKlubu { forma: FormaPrawna; obiekt: ObiektKlubu; kadra: NaborKadry; sztab: SztabStart;
+  /** punkt 108: własny obiekt („budowa”) — wartość budowli (koszt budowy, MODEL), rok oddania i ostatni opłacony miesiąc podatku */
+  wartoscObiektu?: number; rokObiektu?: number; podatekDo?: number }
 export const ZAKLADANIE_DOMYSLNE: ZakladanieKlubu = { forma: "stowarzyszenie", obiekt: "gminny", kadra: "otwarty", sztab: "wolontariusze" };
 
 export const FORMY: Record<FormaPrawna, { et: string; opis: string; koszt: number; tygodnie: number; wlasciciel: WlasnoscKlubu; dotacje: boolean; renoma: number }> = {
@@ -117,6 +120,7 @@ export function zastosujZakladanie(s: StanGry, klubId: string, z: ZakladanieKlub
   const spolka = z.forma === "spzoo" || z.forma === "sa";
   if (spolka !== (k.wlasciciel === "spolka" || k.wlasciciel === "inwestor")) k.wlasciciel = f.wlasciciel;
   k.zakladanie = { ...z };
+  if (z.obiekt === "budowa") { k.zakladanie.wartoscObiektu = pr.kroki.find((x) => x.id === "obiekt")?.koszt ?? 0; k.zakladanie.rokObiektu = dataGry(s).getFullYear(); } // punkt 108: podstawa podatku od budowli
   k.kasa = Math.max(0, k.kasa - pr.kroki.filter((x) => x.id !== "zgloszenie").reduce((a, x) => a + x.koszt, 0)); // wpisowe pobiera engine/zgloszenie w terminie
   k.renoma = Math.max(0.05, k.renoma + f.renoma);
   if (z.obiekt === "wynajem") { const sas = s.ligi[idx]?.kluby.map((id) => s.kluby[id]).filter((x) => x && x.id !== k.id).sort((a, b) => (b.pojemnosc ?? 0) - (a.pojemnosc ?? 0))[0]; if (sas) k.pojemnosc = Math.max(k.pojemnosc ?? 0, Math.round((sas.pojemnosc ?? 0) * 0.75)); }

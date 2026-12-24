@@ -637,5 +637,7 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 ## Zgodność zapisów 2.1.19 — sekcja parytetu 217 (24.12)
 Zapis z 2.1.19 (menedżer i zawodnik) → wczytanie → 10 dni → przełom sezonu: 0 zmian id i imion osób świata, 0 osieroconych slotów,
 0 przemianowanych osób chronionych, DNA bez powtórzeń ✓. Zapisy wzorcowe: `scripts/parytet-trybow/dane/zapis2119_*.json.gz`.
-**Luka (także na czystej 2.1.19, nie regresja):** życie klubu — przy nowym sezonie slot roli może dać osobę o tym samym DNA i innym
-imieniu (1 przypadek). Próba poprawki (znana osoba zachowuje imię) dała duplikat imion w sekcji 17(2), więc ją wycofano. Do 2.1.21+.
+**Naprawione 24.12 (2.1.21):** życie klubu gracza — osoba zapisana w s.zycieKlubu.osoby zachowuje imię (o ile indeks świata nie
+przypisuje go nikomu innemu); goście zdarzeń omijają zajęte imiona przy narodzinach i trzymają imię z migawki strażnika.
+Przypadek z 2.1.19: wolontariusz k2pu:zycie:wolontariusz:2 „Roman Adamczyk” → „Radosław Mazur” (48. dzień sezonu, kariera zawodnika).
+Test: `npx tsx scripts/latka19/test-zycie-ciaglosc.ts` — 3 przełomy, oba zapisy 2.1.19 i nowa gra: 0 zmian imion (przed: 0 / 11 / 7).

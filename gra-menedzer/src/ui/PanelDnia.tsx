@@ -11,7 +11,7 @@ import { PanelOkresu } from "./PanelOkresu";
 import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { KalendarzMiesiac } from "./KalendarzMiesiac";
 import { KartaDnia } from "./KartaDnia";
-import { paraMojegoMeczu } from "../engine/meczNaZywo";
+import { paraMojegoMeczu, zasadySparingu } from "../engine/meczNaZywo";
 import { meczPucharuGracza } from "../engine/puchar";
 import { TreningNaZywo } from "./TreningNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
@@ -83,7 +83,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
             <Pressable key={p.idx} onPress={() => setKarta(p.idx)} style={{ flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: teraz ? akcentA(0.18) : K.karta2, borderWidth: teraz ? 1 : (p.akt || zawodnik?.wlasnyPlan(p.data)) ? 1 : 0, borderColor: p.akt || zawodnik?.wlasnyPlan(p.data) ? K.niebieski : M.akcent, opacity: minal ? 0.45 : 1 }}>
               <Text style={{ fontSize: 10, color: K.szary, fontWeight: "800", fontFamily: CZCIONKA }}>{p.nazwa.slice(0, 3)}</Text>
               <Text style={{ fontSize: 15 }}>{p.ikona}</Text>
-              <Text style={{ fontSize: 9.5, color: K.szary, fontFamily: CZCIONKA }}>{p.data.getDate()}</Text>
+              <Text style={{ fontSize: 10, color: K.szary, fontFamily: CZCIONKA }}>{p.data.getDate()}</Text>
             </Pressable>
           );
         })}
@@ -145,7 +145,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
         onClose={() => setKarta(null)} />}
       {!zawodnik && treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
       {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { setPucharLive(null); s.meczLivePuchar = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
-      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} opcje={{ zasady: zasadySparingu(s) }} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
       {naZywo && <MeczNaZywo s={s} para={naZywo} onAnuluj={() => setNaZywo(null)} onKoniec={(m) => { setNaZywo(null); s.meczLive = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
     </View>
   );

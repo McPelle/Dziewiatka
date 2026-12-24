@@ -179,8 +179,8 @@ export const rozmowcaKierownik = (s: StanGry) => rozmowcaWirtualny(s, "kierownik
 export function rozmowcaAgent(s: StanGry, z: Zawodnik): Rozmowca {
   if (z.agent) {
     const [imie, ...n] = z.agent.split(" ");
-    const dna = haszDna("agent:" + z.agent);
-    return { klucz: "agent:" + z.agent, rola: "agent", imie, nazwisko: n.join(" ") || imie, plec: plecZImienia(imie), wiek: 40, dna, os: osobowoscOsoby(s, "agent", dna, { wiek: 40 }), opis: `agent: ${z.imie} ${z.nazwisko}` };
+    const dna = haszDna("agent:" + z.agent), wiek = 30 + (dna % 35); // wiek z DNA agenta (wcześniej każdy agent miał 40 lat)
+    return { klucz: "agent:" + z.agent, rola: "agent", imie, nazwisko: n.join(" ") || imie, plec: plecZImienia(imie), wiek, dna, os: osobowoscOsoby(s, "agent", dna, { wiek }), opis: `agent: ${z.imie} ${z.nazwisko}` };
   }
   return rozmowcaWirtualny(s, "agent", z.id, `agent: ${z.imie} ${z.nazwisko}`, 0.15);
 }

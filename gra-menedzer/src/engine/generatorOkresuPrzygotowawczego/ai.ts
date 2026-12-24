@@ -22,12 +22,26 @@ export function planyAI(s: StanGry, rodzaj: Rodzaj): Record<string, PlanAI> {
   const kluby = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== s.mojKlub && s.ligi[k.poziom - 1]);
   const klucz = `${ziarnoKariery(s)}|${s.sezon}|${rodzaj}|${s.mojKlub}|${kluby.length}|${s.uefa?.rok ?? ""}`;
   const z = pamiec.get(klucz); if (z) return z;
-  const out = budujPlany(s, kluby, rodzaj);
+  const out = budujPlany(s, kluby, rodzaj, wejsciaPlanow(s, klucz, kluby));
   if (pamiec.size > 6) pamiec.clear();
   pamiec.set(klucz, out); return out;
 }
 
-function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj): Record<string, PlanAI> {
+const PROG_BOGATEGO: Record<number, number> = { 1: 5e6, 2: 2e6, 3: 7e5, 4: 2.2e5, 5: 7.5e4, 6: 2.8e4, 7: 9e3, 8: 3.7e3, 9: 2.5e3 };
+type WejsciaPlanow = { b: string[]; u: Record<string, string[]> };
+/** Sesja 2 (zapis = gra bez przerwy): plany liczone są raz, przy pierwszym użyciu, z kasy klubów i terminów UEFA z tej
+ *  chwili — te wejścia idą do zapisu (s.okresAIWe), żeby plany po wczytaniu były te same co w grze bez przerwy. */
+function wejsciaPlanow(s: StanGry, klucz: string, kluby: Klub[]): WejsciaPlanow {
+  const juz = s.okresAIWe?.[klucz]; if (juz) return juz;
+  const we: WejsciaPlanow = { b: kluby.filter((k) => k.kasa > PROG_BOGATEGO[k.poziom]).map((k) => k.id), u: {} };
+  for (const k of kluby) { const d = datyUefaKlubu(s, k.id); if (d.length) we.u[k.id] = [...d]; }
+  const sez = `|${s.sezon}|`; // tylko bieżący sezon (lato, zima)
+  s.okresAIWe = { ...Object.fromEntries(Object.entries(s.okresAIWe ?? {}).filter(([kl]) => kl.includes(sez))), [klucz]: we };
+  return we;
+}
+
+function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj, we: WejsciaPlanow): Record<string, PlanAI> {
+  const bogaci = new Set(we.b);
   const ram = new Map<number, RamyOkresu>(); const ramy = (p: number) => { let r = ram.get(p); if (!r) { r = ramyOkresu(s, p, rodzaj); ram.set(p, r); } return r; };
   const plany: Record<string, PlanAI> = {};
   const wolne: Record<string, Set<string>> = {}; // dni dozwolone na sparing
@@ -38,9 +52,9 @@ function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj): Record<string, P
   for (const k of kluby) {
     const r = rng(z0, "ai", s.sezon, rodzaj, k.id); const p = profil(k.poziom); const rm = ramy(k.poziom);
     const prz0 = plusDni(rm.start, rm.urlop);
-    const uefa = new Set(datyUefaKlubu(s, k.id)); const wEuropie = [...uefa].some((d) => d >= iso(prz0) && d < iso(rm.koniec));
+    const uefa = new Set(we.u[k.id] ?? []); const wEuropie = [...uefa].some((d) => d >= iso(prz0) && d < iso(rm.koniec));
     // obóz: szansa wg szczebla, skorygowana kasą względem mediany szczebla (bogaci częściej za granicą)
-    const bogaty = k.kasa > ({ 1: 5e6, 2: 2e6, 3: 7e5, 4: 2.2e5, 5: 7.5e4, 6: 2.8e4, 7: 9e3, 8: 3.7e3, 9: 2.5e3 } as Record<number, number>)[k.poziom] ? 1.15 : 0.85;
+    const bogaty = bogaci.has(k.id) ? 1.15 : 0.85;
     let oboz: PlanAI["oboz"];
     const x = r();
     const pz = wEuropie && rodzaj === "lato" ? 0 : Math.min(0.99, p.zagr[rodzaj] * bogaty), pk = Math.min(0.99, p.kraj[rodzaj] * bogaty);

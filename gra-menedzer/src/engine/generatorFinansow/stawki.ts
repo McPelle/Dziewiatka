@@ -30,7 +30,10 @@ export const KASA_START_STARA = [6_000_000, 1_500_000, 400_000, 120_000, 40_000,
 
 /** Prawa TV / centralne wpływy z rozgrywek na sezon (Ekstraklasa liczona osobno wg podziału ESA). III liga: drobne
  *  wpływy z transmisji i dotacji PZPN; od IV ligi w dół — brak. */
-export const PRAWA_TV = [15_000_000, 3_000_000, 800_000, 250_000, 0, 0, 0, 0, 0, 0, 0, 0];
+// I liga: 2 690 000 zł = 48,5 mln zł scentralizowanych praw mediowych i marketingowych / 18 klubów w sezonie 2025/26 (raport
+// „Finansowa pierwsza liga 2025/2026”, Grant Thornton we współpracy z Pierwszą Ligą Piłkarską, dane klubów, s. „Przychody
+// w podziale na segmenty”; grantthornton.pl). II i III liga — MODEL (brak opublikowanych kwot).
+export const PRAWA_TV = [15_000_000, 2_690_000, 800_000, 250_000, 0, 0, 0, 0, 0, 0, 0, 0];
 
 /** Typowe koszty pozapłacowe klubu szczebla (zł/sezon). Kolejno: sztab (trenerzy, medycy, kierownik), obiekt (murawa, media,
  *  dzierżawa), sędziowie i delegaci (opłaty za obsadę), wyjazdy (autokar, noclegi), licencja i opłaty związkowe

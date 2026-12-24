@@ -257,7 +257,17 @@ export function zainstalujMuzyke() {
     if (document.visibilityState === "visible") wznowMuzyke();
     else if (ctx && ctx.state === "running") { try { void ctx.suspend(); } catch { /* */ } } // w tle cisza (iOS i tak wstrzymuje); po powrocie — wznowienie
   });
-  window.addEventListener("pageshow", gest); window.addEventListener("focus", gest);
+  // 2.1.22 (c): „pageshow”/„focus” przychodzą zaraz po starcie strony, BEZ gestu — wtedy kontekst audio i tak nie zagra (iOS,
+  // Android), a budowa łańcucha (m.in. 2,4 s odpowiedzi impulsowej pogłosu liczonej w JS) zajmowała wątek akurat, gdy pokazuje się
+  // menu z „Kontynuuj karierę” (ok. 0,2 s na iPhonie SE). W pierwszych sekundach po instalacji — dopiero, gdy wątek jest wolny;
+  // gest (dotyk, klawisz) wznawia od razu, jak dotąd.
+  const t0 = Date.now();
+  const bezGestu = () => {
+    if (Date.now() - t0 > 3000) { wznowMuzyke(); return; }
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (ric) ric(() => wznowMuzyke(), { timeout: 2500 }); else setTimeout(wznowMuzyke, 1500);
+  };
+  window.addEventListener("pageshow", bezGestu); window.addEventListener("focus", bezGestu);
   (window as unknown as { __dzMuzyka?: typeof stanMuzyki }).__dzMuzyka = stanMuzyki; // odczyt stanu dla testu regresji (scripts/testy-gry/e2e4/muzyka.js)
 }
 /** Stan menedżera (testy, odtwarzacz). */

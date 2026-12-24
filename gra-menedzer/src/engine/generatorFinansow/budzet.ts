@@ -11,7 +11,7 @@
 //  4. Koszty: pensje (realne poziomy; niżej ryczałty i zwroty kosztów), sztab, obiekt, sędziowie i delegaci, wyjazdy,
 //     licencja i opłaty związkowe, młodzież, administracja.
 import type { Klub, StanGry, WlasnoscKlubu } from "../types";
-import { BILET, WIDZOWIE, tabelaLigi } from "../swiat";
+import { BILET, tabelaLigi, widzowiePoziomu } from "../swiat";
 import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
@@ -103,16 +103,33 @@ function pamiec(s: StanGry): Pamiec {
   let p = PAMIEC.get(s);
   if (!p || p.sezon !== s.sezon) {
     p = { sezon: s.sezon, plany: new Map(), pasma: new Map() };
-    for (const l of s.ligi) {
-      const r = l.kluby.map((id) => s.kluby[id]?.renoma).filter((x): x is number => typeof x === "number");
-      if (r.length) p.pasma.set(l.poziom, [Math.min(...r), Math.max(...r)]);
+    const we = s.budzetyWe?.sezon === s.sezon ? s.budzetyWe : undefined;
+    if (we) for (const [poz, w] of Object.entries(we.pasma)) p.pasma.set(Number(poz), w);
+    else {
+      for (const l of s.ligi) {
+        const r = l.kluby.map((id) => s.kluby[id]?.renoma).filter((x): x is number => typeof x === "number");
+        if (r.length) p.pasma.set(l.poziom, [Math.min(...r), Math.max(...r)]);
+      }
+      s.budzetyWe = { sezon: s.sezon, pasma: Object.fromEntries(p.pasma), k: {} };
     }
     PAMIEC.set(s, p);
   }
   return p;
 }
 /** Unieważnia zapamiętane plany (np. po migracji zapisu albo zmianie właściciela). */
-export function odswiezBudzety(s: StanGry) { PAMIEC.delete(s); }
+export function odswiezBudzety(s: StanGry) { PAMIEC.delete(s); delete s.budzetyWe; }
+/** Sesja 2 (zapis = gra bez przerwy): plan sezonu liczony jest raz, przy pierwszym użyciu, z wartości klubu z tej chwili
+ *  (renoma, pojemność, akademia, płace, prawa TV, kluby w mieście) — te wejścia idą do zapisu (s.budzetyWe), żeby plan
+ *  po wczytaniu był ten sam co w grze bez przerwy (wcześniej po wczytaniu liczył się od nowa z bieżących wartości). */
+type WejsciePlanu = [renoma: number, pojemnosc: number | null, akademia: number | null, place: number, tv: number, klubowMiasta: number];
+function wejsciePlanu(s: StanGry, k: Klub, klucz: string): WejsciePlanu {
+  const pm = s.budzetyWe; const juz = pm?.k[klucz]; if (juz) return juz;
+  const p = Math.max(1, k.poziom);
+  const w: WejsciePlanu = [k.renoma, k.pojemnosc ?? null, k.akademia ?? null, placeWyplacane(s, k), prawaTV(s, k),
+    Object.values(s.kluby).filter((x) => x.miasto === k.miasto && !x.rezerwaDla && !x.pozaLiga && x.poziom <= p + 2).length || 1];
+  if (pm) pm.k[klucz] = w;
+  return w;
+}
 
 const IMIONA_WL = ["Andrzej", "Krzysztof", "Tomasz", "Marek", "Paweł", "Grzegorz", "Jacek", "Dariusz", "Rafał", "Zbigniew", "Mariusz", "Robert", "Janusz", "Wojciech"];
 const NAZW_WL = ["Wilk", "Sobczak", "Ryba", "Gajewski", "Kubacki", "Lewandowicz", "Pasternak", "Zalewski", "Borowiec", "Nawrot", "Grabowiecki", "Kmita", "Piątek", "Stachura"];
@@ -136,6 +153,8 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const pm = pamiec(s);
   const klucz = `${k.id}|${k.poziom}`;
   const juz = pm.plany.get(klucz); if (juz) return juz;
+  const we = wejsciePlanu(s, k, klucz);
+  k = { ...k, renoma: we[0], pojemnosc: we[1] ?? undefined, akademia: we[2] ?? undefined } as Klub; // wejścia z chwili pierwszego planu
   const p = Math.max(1, k.poziom), kolejek = kolejekKlubu(s, k), dom = kolejek / 2;
   const wl = wlascicielKlubu(k);
   const gmina = gminaKlubu(k.miasto);
@@ -165,16 +184,16 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
   // — wpływy meczowe i TV (plan) —
   // frekwencja planu ≈ derby.ts: frekwencja (niżej plan ostrożniejszy — deszcz, mecze w tygodniu, rywale bez kibiców)
-  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, zPoziomu(WIDZOWIE, p) * (0.6 + 0.8 * k.renoma) * (p <= 3 ? 1 : 0.88));
+  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, widzowiePoziomu(s, p) * (0.6 + 0.8 * k.renoma) * (p <= 3 ? 1 : 0.88));
   const bilety = widz * zPoziomu(BILET, p) * dom;
   const catering = widz * zPoziomu(CATERING_WIDZ, p) * dom;
   const sklepik = widz * zPoziomu(SKLEPIK_WIDZ, p) * dom;
-  const tv = prawaTV(s, k);
+  const tv = we[4];
   const reszta = Math.max(budzet * 0.15, budzet - bilety - catering - sklepik - tv);
 
   // — podział wpływów pozameczowych —
   const [uD, uS, uW, uI] = UDZIALY[wl];
-  const klubowMiasta = Object.values(s.kluby).filter((x) => x.miasto === k.miasto && !x.rezerwaDla && !x.pozaLiga && x.poziom <= p + 2).length || 1;
+  const klubowMiasta = we[5];
   const gminaF = p <= 3
     ? ogr(Math.pow(gmina.tys / 120, 0.3), 0.55, 1.7) / Math.sqrt(Math.max(1, klubowMiasta - 1) * 0.5 + 1)
     : ogr(Math.pow(gmina.tys / 10, 0.22), 0.75, 1.6) / Math.sqrt(Math.max(1, klubowMiasta) * 0.6 + 0.4);
@@ -213,12 +232,12 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   // — koszty —
   const fK = Math.pow(zamoznosc, 0.85);
   const ochrona = ochronaAI(widz, dom, p);
-  const placeTeraz = placeWyplacane(s, k) * kolejek;
+  const placeTeraz = we[3] * kolejek;
   const koszty: Pozycja<KodKosztu>[] = [{ kod: "pensje", nazwa: NAZWY_KOSZTOW.pensje(p), kwota: zaokrPlan(placeTeraz) }];
   KOD_KOSZTU.forEach((kod, i) => {
     let x = kTyp[i] * skalaNizej * fK * (0.9 + 0.2 * new Los("koszt", k.id, kod, s.sezon).f());
     if (kod === "obiekt" && wl === "samorzad") x *= 0.65;                          // obiekt gminny/MOSiR — symboliczna dzierżawa
-    if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, zPoziomu(WIDZOWIE, p) * 3), 0.2), 0.8, 1.3);
+    if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, widzowiePoziomu(s, p) * 3), 0.2), 0.8, 1.3);
     // 2.1.24 (jeden mechanizm): plan obiektu nie schodzi poniżej budżetu murawy szczebla (murawa/dane.budzetMurawyPlanu —
     // ta sama kwota, którą klub gracza wydaje w module murawy: etatowy greenkeeper, pomocnicy, nawozy, woda). Murawa nie
     // tanieje ani na obiekcie gminnym, ani przy małych trybunach: wcześniej Siarka (gminny ×0,65) i Moravia (800 miejsc ×0,8)

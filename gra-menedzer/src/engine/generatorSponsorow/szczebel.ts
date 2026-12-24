@@ -31,6 +31,11 @@ export function szczebelSponsorski(poziom: number, nazwaLigi = ""): SzczebelSpon
   return "klasaB";
 }
 
+/** Umowa sprzętowa (producent / sponsor techniczny): liczba kompletów dostarczanych w sezonie wg szczebla (wspólna dla 11 × 11 i hali/plaży). */
+export const KOMPLETY_SPRZETU: Record<SzczebelSponsorski, number> = { ekstraklasa: 1500, liga1: 800, liga2: 500, liga3: 300, liga4: 150, liga5: 100, okregowa: 80, klasaA: 50, klasaB: 30 };
+/** Wartość roczna sprzętu w domyślnej umowie sprzętowej (klub AI / start gry): 8% górnej widełki sponsora głównego. */
+export const UDZIAL_SPRZETU_DOMYSLNY = 0.08;
+
 /** Widełki gotówki sponsora GŁÓWNEGO (zł za sezon). */
 export const WIDELKI_GLOWNY: Record<SzczebelSponsorski, [number, number]> = {
   ekstraklasa: [1_000_000, 15_000_000], liga1: [200_000, 3_000_000], liga2: [60_000, 800_000], liga3: [20_000, 300_000],

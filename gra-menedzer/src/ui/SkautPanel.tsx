@@ -299,7 +299,7 @@ function ZapisaneFiltry({ s, f, ustaw, odswiez }: { s: StanGry; f: FiltrSkauta; 
         {l.map((x) => <Chip key={`u${x.nazwa}`} on={false} t={`✕ ${x.nazwa}`} onPress={() => { usunFiltr(s, x.nazwa); odswiez(); }} kolor={K.czerwony} />)}
       </View>
       <View style={[st.wiersz, { gap: 6, marginTop: 6 }]}>
-        <TextInput value={nazwa} onChangeText={setNazwa} placeholder="Nazwa filtra (np. lewy obrońca do 21 lat)" placeholderTextColor={K.szary} style={[st.input, { flex: 1 }]} accessibilityLabel="Nazwa zapisywanego filtra" maxLength={40} />
+        <TextInput value={nazwa} onChangeText={setNazwa} placeholder="Nazwa filtra (np. lewy obrońca do 21 lat)" placeholderTextColor={K.szary} style={[st.input, { flex: 1, minWidth: 0 }]} accessibilityLabel="Nazwa zapisywanego filtra" maxLength={40} />
         <Chip on={false} t="Zapisz filtr" onPress={() => { const e = zapiszFiltr(s, nazwa, f); if (e) komunikat(e); else { setNazwa(""); odswiez(); } }} kolor={K.zielony} />
       </View>
     </View>

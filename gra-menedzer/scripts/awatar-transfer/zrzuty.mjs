@@ -38,7 +38,7 @@ async function zamknijOkna() { for (let i = 0; i < 4 && (await okna()) > 0; i++)
 async function stan(kod, dane = null) {
   return p.evaluate(async ([kod, dane]) => {
     const db = await new Promise((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => zle(r.error); });
-    const t = await new Promise((ok) => { const r = db.transaction("kv").objectStore("kv").get("menedzer-zapis-1"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+    const t = await new Promise((ok) => { const r = db.transaction("kv").objectStore("kv").get("menedzer-zapis-1"); r.onsuccess = () => { const v = r.result; /* G2-F: gzip (ui/zapisGzip.ts) */ (v && v.f === "gz1" ? new Response(new Blob([v.b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : Promise.resolve(v)).then(ok, () => ok(null)); }; r.onerror = () => ok(null); });
     if (!t) { db.close(); return { brak: true }; }
     const s = JSON.parse(t);
     const wynik = new Function("s", "dane", kod)(s, dane);

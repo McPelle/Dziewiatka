@@ -1,11 +1,11 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
+import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
-import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa, wczytajDaneRynkuUefa } from "../engine/klubyUefa/rynek";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
@@ -17,7 +17,7 @@ import { migrujMurawe } from "../engine/murawa/gra";
 import { migrujPensjeMiesieczne } from "../engine/przepisyKadrowe/pensje"; // punkt 43
 import { wlaczWiekWgUrodzin } from "../engine/urodziny";
 import { naprawHotseat } from "../engine/hotseat";
-import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
+import { ZMIANY_NAZW_SPONSOROW, wiadomosc } from "../engine/sezon";
 import { migrujRynek } from "../engine/generatorRynku";
 import { pamiecTransmisji } from "../engine/generatorTransmisji";
 import { stanRezysera } from "../engine/generatorWydarzen";
@@ -67,7 +67,7 @@ import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
 import { migrujKoniecKariery } from "../engine/koniecKariery/swiat";
 import { migrujDyrektorow } from "../engine/dyrektorzy"; // 2.1.20 [sztab][akademia]: stare kariery — sztab i nabór dalej prowadzi gracz
 import { dataBiezaca } from "../engine/dzien";
-import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
+import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, sumaKontrolna, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
@@ -79,6 +79,9 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 // ——— Magazyn ———
 // Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
 // Dlatego na webie używamy IndexedDB (setki MB). Na telefonach (natywnie) zostaje AsyncStorage.
+import { kolnierzePrzyWczytaniu } from "./zapisKolnierze"; // czas wczytania: kołnierze z zapisu
+import { rozpakuj, spakuj, strumienGzip, type WartoscGzip } from "./zapisGzip"; // G2-F: kompresja zapisu
+import { tekstWKawalkach, zglosZmianeStanu, zmianyStanu } from "./zapisWKawalkach"; // autozapis w tle bez zacięć
 const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
 let _db: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
@@ -139,12 +142,18 @@ async function pobierz(k: string): Promise<string | null> {
   if (!WEB) return AsyncStorage.getItem(k);
   await migrujZLocalStorage();
   const v = await idb<unknown>("readonly", (st) => st.get(k));
-  return typeof v === "string" ? v : null;
+  return rozpakuj(v); // G2-F: gzip (gz1) albo zwykły napis (stare zapisy)
 }
+/** Autozapis: tekst spakowany RAZ (w workerze) — klucz roboczy, główny, kopia i pierścień dostają tę samą wartość gz1
+ *  (wcześniej każdy wstaw kompresował od nowa: 2–4 kopiowania 9 MB napisu do workera i 2–4 kompresje na jeden zapis). */
+let _spakowany: { tekst: string; w: string | WartoscGzip } | null = null;
 async function wstaw(k: string, v: string): Promise<void> {
   if (!WEB) return AsyncStorage.setItem(k, v);
   await migrujZLocalStorage();
-  await idb("readwrite", (st) => st.put(v, k));
+  const gotowy = _spakowany && _spakowany.tekst === v ? _spakowany.w : null; // ten sam napis: porównanie wskaźników, bez przejścia tekstu
+  if (gotowy !== null) { await idb("readwrite", (st) => st.put(gotowy, k)); return; }
+  const w = await spakuj(v); // G2-F: duże wartości jako gzip; bez CompressionStream — napis jak dotąd
+  await idb("readwrite", (st) => st.put(w, k));
 }
 async function usun(k: string): Promise<void> {
   if (!WEB) return AsyncStorage.removeItem(k);
@@ -174,12 +183,29 @@ export async function wczytajDaneGry(): Promise<void> {
 }
 
 export async function wczytaj(): Promise<StanGry | null> {
+  // fazy wczytania (ms) tylko pod pomiarem: e2e4/czasWczytania.js ustawia globalThis.__dzCzasyWczytania = {}
+  const fz = (globalThis as { __dzCzasyWczytania?: Record<string, number> }).__dzCzasyWczytania;
+  let t0 = fz ? performance.now() : 0; const faza = (n: string) => { if (fz) { const t = performance.now(); fz[n] = Math.round(t - t0); t0 = t; } };
   await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
+  faza("dane gry");
   // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
   // P117: główny (z kontrolą znacznika) → roboczy (przerwany zapis) → pierścień autozapisów → dawna kopia
-  try { const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); if (o) return przygotuj(JSON.parse(o.tekst) as StanGry); } catch { /* uszkodzony */ }
+  try {
+    const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); faza("odczyt i rozpakowanie");
+    if (o) { const st = JSON.parse(o.tekst) as StanGry; faza("parse"); const w = poOdzysku(przygotuj(st), o.zrodlo); faza("przygotuj"); return w; }
+  } catch { /* uszkodzony */ }
   return null;
 }
+
+/** G2-B: wczytano nie główny zapis (uszkodzony albo ucięty) — gracz dostaje wpis w skrzynce, skąd przyszedł stan gry. */
+export function opisOdzysku(zrodlo: string): string | null {
+  if (zrodlo === "glowny") return null;
+  if (zrodlo === "roboczy") return "💾 Ostatni zapis został przerwany (np. zamknięta aplikacja) — wczytano jego kompletną wersję roboczą. Nic nie przepadło.";
+  const a = /^auto-(\d+)$/.exec(zrodlo);
+  if (a) return `💾 Główny zapis był uszkodzony — wczytano autozapis nr ${a[1]}. Ostatnie dni przed awarią mogą wymagać powtórzenia.`;
+  return "💾 Główny zapis był uszkodzony — wczytano kopię zapasową. Ostatnie dni przed awarią mogą wymagać powtórzenia.";
+}
+export const poOdzysku = (s: StanGry, zrodlo: string): StanGry => { const t = opisOdzysku(zrodlo); if (t) wiadomosc(s, t); return s; };
 
 /** Stare zapisy miały karierę jako listę nazw klubów — zamień na wpisy z sezonami. */
 function migrujKariere(s: StanGry) {
@@ -208,9 +234,13 @@ function migrujTrenera(s: StanGry) {
     s.trenerPensja = wartoscKontraktuTrenera(klub.poziom, klub.renoma);
   }
   if (!s.trenerAgent) s.trenerAgent = losujAgenta();
-  // Dołóż agentów istniejącym profesjonalistom bez agenta.
-  for (const z of Object.values(s.zawodnicy ?? {})) {
-    if (!z.agent && z.klubId && s.kluby?.[z.klubId] && maAgenta(s.kluby[z.klubId].poziom)) z.agent = losujAgenta();
+  // Dołóż agentów istniejącym profesjonalistom bez agenta — RAZ na zapis (G2-B: maAgenta losuje dla lig 4+, więc przy każdym
+  // wczytaniu przybywało agentów i dwa wczytania tego samego zapisu dawały różne stany)
+  if (!s.migracjaAgentow) {
+    for (const z of Object.values(s.zawodnicy ?? {})) {
+      if (!z.agent && z.klubId && s.kluby?.[z.klubId] && maAgenta(s.kluby[z.klubId].poziom)) z.agent = losujAgenta();
+    }
+    s.migracjaAgentow = 1;
   }
 }
 
@@ -222,14 +252,57 @@ export const stanAutozapisu = { ostatniOk: 0, ostatniBlad: "" as string, bledyZR
 let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
 /** Autozapis kariery. Zapisy idą po kolei (nowszy czeka na skończenie poprzedniego, pośrednie są pomijane); co 10. zapis
  *  odkłada też kopię zapasową, z której `wczytaj` skorzysta, gdyby główny zapis był uszkodzony. */
+/** Sesja 2 (zapis = gra bez przerwy): pamięć modułów, od której zależy dalsza gra, idzie do zapisu. Zegar sprzętu
+ *  (generatorKorkow: ostatnia data rejestru butów — zużycie butów, a z nim ryzyko urazu w meczu) — po wczytaniu ten sam. */
+export function doZapisu(st: StanGry): StanGry {
+  try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}) }; } catch { /* zapis bez zegara — jak dotąd */ }
+  return st;
+}
+/** Pomiar (scripts/testy-gry/e2e4/zapisWTle.js ustawia globalThis.__dzCzasyZapisu = []): początek, koniec, ścieżka zapisu. */
+type PomiarZapisu = { od: number; do?: number; sciezka?: string; proby?: number };
+const pomiarZapisu = () => (globalThis as { __dzCzasyZapisu?: PomiarZapisu[] }).__dzCzasyZapisu;
+const ukryta = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+let _wejscie = false, _sumaSprawdzona = false, _bezStrumienia = false;
+/** Kliknięcia i klawisze w trakcie zapisu po kawałku = możliwa zmiana stanu (obok planujAutozapis) — kawałki porzucane. */
+function podepnijWejscie() {
+  if (_wejscie || typeof window === "undefined" || !window.addEventListener) return; _wejscie = true;
+  for (const ev of ["pointerup", "click", "keydown", "input", "change"]) window.addEventListener(ev, zglosZmianeStanu, { capture: true, passive: true });
+}
+/**
+ * Tekst zapisu bez zacięć: JSON stanu po kawałku (~8 ms pracy, potem oddanie wątku — zapisWKawalkach.ts), kawałki od razu do
+ * workera, który liczy sumę kontrolną i kompresuje; tekst identyczny z JSON.stringify (ten sam format zapisu). Gdy stan
+ * zmieni się w trakcie (planujAutozapis, klik) — od nowa; po drugiej zmianie albo gdy strona idzie w tło — jednym kawałkiem,
+ * jak dotąd (ostatni stan zawsze trafia do zapisu; w tle przeglądarka dławi zegary, a iOS może zaraz zamrozić kartę).
+ */
+async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string; w?: string | WartoscGzip; suma?: string }> {
+  for (let proba = 1; proba <= 2 && !ukryta(); proba++) {
+    podepnijWejscie();
+    const start = zmianyStanu.n, sg = WEB && !_bezStrumienia ? strumienGzip() : null;
+    const czesci = await tekstWKawalkach(st, { przed: () => doZapisu(st), naKawalek: sg ? (k) => sg.dopisz(k) : undefined, przerwij: () => zmianyStanu.n !== start || ukryta() });
+    if (!czesci) { sg?.porzuc(); continue; }
+    // złączenie bez kopiowania: `+=` składa napis-linę (V8 ConsString), a czesci.join("") kopiował 9 MB w jednym zadaniu
+    // (~90 ms, CPU ×4). Lina jest zwykłym napisem: przy autozapisie przez worker nikt jej nie czyta (magazyn bierze gotowe gz1),
+    // na innych ścieżkach (AsyncStorage, spakuj) przeglądarka spłaszcza ją przy pierwszym odczycie.
+    let t = ""; for (const c of czesci) t += c;
+    const g = sg ? await sg.zakoncz(t.length) : null;
+    if (pm) { pm.sciezka = g ? "kawałki+worker" : "kawałki"; pm.proby = proba; }
+    // raz na sesję: suma z workera = suma z wątku (gdyby nie — do końca sesji suma w wątku; znacznik musi się zgadzać)
+    if (g && !_sumaSprawdzona) { _sumaSprawdzona = true; if (g.suma !== sumaKontrolna(t)) { _bezStrumienia = true; return { t, w: g.w }; } }
+    return g ? { t, w: g.w, suma: g.suma } : { t };
+  }
+  if (pm) pm.sciezka = "całość";
+  return { t: JSON.stringify(doZapisu(st)) };
+}
 export function zapisz(s: StanGry): Promise<void> {
-  if (_wToku) { _nastepny = s; return _wToku; }
+  if (_wToku) { _nastepny = s; zglosZmianeStanu(); return _wToku; } // nowszy stan: trwający zapis po kawałku zaczyna od nowa
   const jeden = async (st: StanGry) => {
+    const pm: PomiarZapisu | undefined = pomiarZapisu() ? { od: performance.now() } : undefined;
     try {
       const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
       try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
-      const t = JSON.stringify(st);
-      await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
+      const { t, w, suma } = await tekstZapisu(st, pm);
+      if (WEB) _spakowany = { tekst: t, w: w ?? (await spakuj(t)) }; // jedna kompresja na zapis (roboczy, główny, kopia, pierścień)
+      await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t, suma); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
       if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
       if (stanAutozapisu.zapisow++ % CO_ILE === 0) {
         await wstaw(kz ? KLUCZ_KZ_KOPII : KLUCZ_KOPII, t).catch(() => {});
@@ -241,6 +314,9 @@ export function zapisz(s: StanGry): Promise<void> {
       // autozapis nieudany — gra działa dalej; ręczny zapis zgłosi błąd
       stanAutozapisu.bledyZRzedu++; stanAutozapisu.ostatniBlad = String((e as Error)?.name || e);
       console.warn("Autozapis kariery nieudany:", e);
+    } finally {
+      _spakowany = null;
+      if (pm) { pm.do = performance.now(); pomiarZapisu()?.push(pm); }
     }
   };
   _wToku = (async () => {
@@ -300,7 +376,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
-  const json = JSON.stringify(s);
+  const json = JSON.stringify(doZapisu(s));
   const meta: MetaZapisu = {
     id,
     nazwa: kz ? metaNazwaKZ(s) : klub?.nazwa ?? "Kariera",
@@ -323,6 +399,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 
 function przygotuj(s: StanGry): StanGry {
   wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
+  try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
   // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)
@@ -347,8 +424,8 @@ function przygotuj(s: StanGry): StanGry {
   krok("spójność karier", () => { uporzadkujKariery(s); }); // generatorKarier/sciezka.ts: bez nakładania etapów, wypożyczenia tylko do innych klubów, rezerwy w ramach klubu, jeden otwarty etap
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
-  krok("kontrakty", () => aktualizujTypyKontraktow(s));
-  krok("umiejetnosci", () => { zapewnijUmiejetnosci(s); }); // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
+  krok("kontrakty", () => { if (Object.values(s.zawodnicy ?? {}).some((z) => z && !z.kontraktTyp)) aktualizujTypyKontraktow(s); }); // stare zapisy bez typu umowy; gra bez przerwy wyrównuje typy na przełomie sezonu (sezon.ts) — wczytanie nie robi tego w trakcie sezonu
+  krok("umiejetnosci", () => { { const wsz = Object.values(s.zawodnicy ?? {}); zapewnijUmiejetnosci(s, wsz.some((z) => z?.at) ? wsz.filter((z) => z?.at) : wsz, { stabilnie: true }); } }); // osoby bez kodu (urodzone w ostatnim dniu przed zapisem) — jak w grze bez przerwy: następny dzień (dzien.ts), widok wyprowadza je w locie // wczytanie idempotentne: kodowanie bez losowego zaokrąglenia // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
   krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
   krok("nazwy klubów", () => migrujNazwyKlubow(s as any)); // nazwy drużyn jak w tabelach ZPN 2026/27 (słowniki kluczowane nazwą)
   krok("przynależność", () => { zapewnijPrzynaleznosc(s); }); // generatorPrzynaleznosci: stała przynależność klubów (ZPN / podokręg / gmina) — PO „nazwy klubów”
@@ -365,10 +442,10 @@ function przygotuj(s: StanGry): StanGry {
   krok("kibice — trybuny", () => { zapewnijTrybuny(s); }); // łatka 1.10: hasze opraw, rejestr zdarzeń i kar, sankcje UEFA; dawna wędrująca oprawa → wersja 2 (historia trasy) // łatka 1.9: recydywa kar, transfery do klubów z kosą (stary zapis — czysty stan, uszkodzony — naprawiony)
   krok("ludzie świata", () => { zapewnijLudziSwiata(s); }); // łatka 1.6.7: trwali kibice, stewardzi, policja, dziennikarze, prezesi (stare zapisy — obsadzeni z tożsamości rozmów i życia klubu); PRZED „dna”
   krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
-  krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
-  krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
-  krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
-  krok("kariery regionalne", () => { uregulujKarieryFikcyjne(s); }); // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
+  krok("budowa", () => { if (s.budowaWersja == null) zapewnijBudowe(s); }); // wzrost i waga każdej osoby (pierwsza migracja); osoby z ostatniego dnia przed zapisem (zawodnicy, trenerzy, sztaby) — jak w grze bez przerwy: następny dzień (dzien.ts, umiejętności → budowa)
+  krok("talenty", () => { if (!s.talenty) zapewnijTalenty(s); }); // tylko pierwsza migracja (gra bez przerwy nie dopisuje kotwic juniorom spoza naboru — wczytanie też nie) // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
+  krok("biografie", () => { if (!Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
+  krok("kariery regionalne", () => { if (!s.karieryRegionalne) { uregulujKarieryFikcyjne(s); s.karieryRegionalne = 1; } }); // raz na zapis (sesja 2): każde wczytanie przepisywało historię — klub, który wypadł z gry (np. na przełomie), stawał się „fikcyjny” i dostawał zamiennik; gra bez przerwy reguluje tylko nowych zawodników (biografie) // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
   krok("kronika świata", () => { zapewnijKronikeSwiata(s); });
   krok("rynek", () => { migrujRynek(s); }); // generatorRynku: stan rynku (licytacje, plotki, bonusy) + wymyśleni agenci zamiast prawdziwych // generator świata: ziarno historii klubów + kronika (stare zapisy)
   krok("stadion miejscownik", () => { for (const k of Object.values(s.kluby ?? {})) if (k?.stadion === `Stadion Miejski w ${k.miasto}`) k.stadion = nazwaStadionuMiejskiego(k.miasto) ?? "Stadion Miejski"; }); // scripts/spojnosc: „w Strzyżów” → „w Strzyżowie”
@@ -378,7 +455,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("poprawki gracza", () => { migrujPoprawkiGracza(s); }); // poprawkiGracza: stan (sieć skautów, zaproszenia na sparingi, księga sponsorów), nazwy sponsorów bez podobieństwa do prawdziwych firm
   krok("glosy", () => { zarejestrujGlosyZeStanu(s); }); // generator głosów (ui/glosy): głos trenera gracza (własny/z DNA) i DNA własnej kadry dla mow() // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
   krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
-  krok("nazwy marek", () => { migrujNazwyMarek(s); }); // 1.6.3: dawne nazwy fikcyjnych marek (Pumax → Wichura) — PRZED sponsoringiem
+  krok("nazwy marek", () => { if (!s.migracjaMarek) { migrujNazwyMarek(s); s.migracjaMarek = 1; } }); // raz na zapis: przejście całego stanu kosztowało 0,3–0,6 s każdego wczytania na SE2 // 1.6.3: dawne nazwy fikcyjnych marek (Pumax → Wichura) — PRZED sponsoringiem
   krok("sponsoring", () => { migrujSponsoring(s); }); // generatorSponsorow: stan (oferty, sprawy, raporty), warunki umów, sponsor techniczny = marka sprzętu
   krok("sklep kibica", () => { migrujSklepKibica(s); }); // sklep kibica: stary sklep klubowy (szalik autorski, statystyki) → pełny fanshop (asortyment, magazyn, kanały)
   krok("trening klubowy", () => { migrujTrening(s); }); // generatorTreningu/stan.ts: plan tygodnia, monitoring obciążeń, plany indywidualne (stare zapisy — tworzony przy pierwszym dniu)
@@ -394,7 +471,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("statystyki ligowe", () => { migrujStatystykiLigowe(s); }); // engine/statystykiLigowe: dorobek sezonu ligi gracza → agregat (bez minut sprzed aktualizacji)
   krok("księga finansów", () => { migrujKsiegeFinansow(s); }); // engine/ksiegaFinansow: księga kategorii finansów — start z kasy i znanych sum sezonu (sponsorzy, sklep)
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
-  krok("kołnierze świata", () => { rozstrzygnijKolnierzeSwiata(s.kluby); }); // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
+  krok("kołnierze świata", () => { kolnierzePrzyWczytaniu(s.kluby); }); // szybka ścieżka z kolnierzSol zapisu (ui/zapisKolnierze); stary zapis — pełne rozstrzygnięcie // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
   krok("koniec kariery", () => { migrujKoniecKariery(s); });
   krok("dyrektorzy", () => { migrujDyrektorow(s); }); // 2.1.20: zapis bez kadrySam / naborDyrektor = gracz prowadzi sam (bez automatu bez jego decyzji) // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
@@ -410,7 +487,7 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
   try {
     const o = await odczytajBezpiecznie(MAG, SLOT(id)); // P117: ucięty slot → kompletny klucz roboczy
     if (!o) return null;
-    const s = przygotuj(JSON.parse(o.tekst) as StanGry);
+    const s = poOdzysku(przygotuj(JSON.parse(o.tekst) as StanGry), o.zrodlo);
     odmowaWczytania = odmowaJednegoZapisu(s); if (odmowaWczytania) return null; // trudnosc: Legendarny „jeden zapis”
     s.slotId = id;
     return s;
@@ -423,12 +500,12 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
 /** Autozapis kariery zawodnika (null = brak). Zapisuje go `zapisz(s)` (rozpoznaje tryb po s.karieraZawodnika). */
 export async function wczytajKarieraZawodnika(): Promise<StanGry | null> {
   await wczytajDaneGry();
-  try { const o = await odczytajBezpiecznie(MAG, KLUCZ_KZ, PIERSCIEN(true), [KLUCZ_KZ_KOPII]); if (o) { const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (jestKZ(s)) return s; } } catch { /* uszkodzony */ } // P117
+  try { const o = await odczytajBezpiecznie(MAG, KLUCZ_KZ, PIERSCIEN(true), [KLUCZ_KZ_KOPII]); if (o) { const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (jestKZ(s)) return poOdzysku(s, o.zrodlo); } } catch { /* uszkodzony */ } // P117
   return null;
 }
 export async function wczytajSlotZawodnika(id: string): Promise<StanGry | null> {
   await wczytajDaneGry();
-  try { const o = await odczytajBezpiecznie(MAG, SLOT_KZ(id)); if (!o) return null; const s = przygotuj(JSON.parse(o.tekst) as StanGry); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; } // P117
+  try { const o = await odczytajBezpiecznie(MAG, SLOT_KZ(id)); if (!o) return null; const s = poOdzysku(przygotuj(JSON.parse(o.tekst) as StanGry), o.zrodlo); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; } // P117
 }
 export async function usunSlotZawodnika(id: string) {
   try { await usunBezpiecznie(MAG, SLOT_KZ(id)); await wstaw(INDEKS_KZ, JSON.stringify((await listaZapisowZawodnika()).filter((x) => x.id !== id))); } catch { /* nic */ }
