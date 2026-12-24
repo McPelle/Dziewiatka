@@ -110,7 +110,7 @@ import type { OprawaGen } from "../../engine/generatorKibicow/typy";
 import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
 import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
 import { krokPedu, nowyPed, type Ped } from "./ruch3d/pedCiala"; // 1.7: pęd całego ciała we wślizgu i upadku
-import { czasToczenia, oslonaPilki } from "./mechanika/kontaktPrzyPilce"; // Astra test-7: kontakt przy piłce (toczenie przy prowadzeniu, osłona piłki)
+import { czasToczenia, kosztWyskoku, oslonaPilki } from "./mechanika/kontaktPrzyPilce"; // Astra test-7: kontakt przy piłce (toczenie przy prowadzeniu, osłona piłki, rywal do główki)
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 // łatka 1.11.1 — mechanika gry 3D: plan minuty z symulacji (strzały, faule, pojedynki, bramkarz), ustawienie bez piłki wg taktyki
 import { SLOT_XY } from "./mechanika/formacja";
@@ -1531,9 +1531,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             else if (n && !sg.prow) ustawKopniecie(sg, n, kId);
             else sg.zamach = 0;
             if (n && sg.prow && los01(kluczMin, si, "zwod") < 0.4) { n.poza = "zwod"; n.pozaT = 0.7; } // zwód na starcie prowadzenia
-            // łatka 1.11.1: pojedynek w powietrzu — przy główce (strzał lub zgranie) najbliższy rywal w promieniu 2,5 m skacze razem
-            if (n && n.poza === "glowka" && kId) { const sdK = strona.get(kId); let rw: Postac | undefined, bd = 6.25;
-              for (const u of ukladCache) if (u.sd !== sdK && !u.br) { const q = postacie.get(u.id); if (!q) continue; const dd = q.g.position.distanceToSquared(n.g.position); if (dd < bd) { bd = dd; rw = q; } }
+            // łatka 1.11.1: pojedynek w powietrzu — przy główce (strzał lub zgranie) rywal w promieniu 2,5 m skacze razem
+            // Astra test-7: skacze rywal, który zdąży (pozycja za 0,22 s, zasięg ze wzrostu i fizyczności, czytanie gry) — nie leżący ani daleki
+            if (n && n.poza === "glowka" && kId) { const sdK = strona.get(kId); let rw: Postac | undefined, najlepszy = Infinity;
+              for (const u of ukladCache) if (sdK && u.sd !== sdK && !u.br) { const q = postacie.get(u.id); if (!q || lezyT.has(q) || !q.g.visible) continue;
+                const z = s.zawodnicy[u.id], v = predkV.get(q);
+                const koszt = kosztWyskoku(q.g.position.x - n.g.position.x, q.g.position.z - n.g.position.z, v?.x ?? 0, v?.z ?? 0, z?.wzrost, z?.atrybuty?.czy, z?.atrybuty?.fiz);
+                if (koszt < najlepszy) { najlepszy = koszt; rw = q; } }
               if (rw) { rw.poza = "glowka"; rw.pozaT = 0.5; } }
             // łatka 1.11.1: bramkarz przy dośrodkowaniu — wyjście (chwyt / piąstka) tylko zgodnie z planem minuty (kto dalej ma piłkę w silniku)
             { const dec = planTeraz?.odcinki[si]?.bramkarz?.dosr;
