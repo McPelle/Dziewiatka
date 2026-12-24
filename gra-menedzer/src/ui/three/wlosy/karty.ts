@@ -208,6 +208,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   };
   // dred jako tuba o przekroju trójkąta (3 ściany + szew UV: 4 wierzchołki na pierścień, 6 trójkątów na segment — przy 5 segmentach
   // 30 trójkątów wobec 32 dwóch kart na krzyż przy 8): objętość i cieniowanie walca zamiast płaskich wstążek; koniec zwężony
+  const przytul = !!o.czaszka4k && styl === "krotkie";
   const tuba = (pts: V[], szer: number, skv: number, u0: number, u1: number, v0: number) => {
     const n = pts.length, start = pos.length / 3; let s0: V | null = null;
     for (let i = 0; i < n; i++) {
@@ -230,6 +231,9 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       let np = add(p, d, krok);
       if (ps.skret > 0) { const a = faza + t * ps.czest * 6.283; np = add(add(np, os1, Math.cos(a) * ps.skret * (0.4 + t)), os2, Math.sin(a) * ps.skret * (0.4 + t)); }
       np = wypchnij(R, np, (P.odstep ?? 0.002) * (0.6 + t * 1.6));
+      // sesja 5 (24.12, B2 pkt 3): krótkie na czaszce 4K — pasmo przy skórze. Gładki promień (maks. 3×3 koszy) na karku i za uchem
+      // (skóra wklęsła pod wypukłą potylicą) wypychał 6–8 mm karty o kilka mm od skóry: płatki odstające od sylwetki, ciemne od spodu
+      if (przytul) { const qn = sub(np, C), ln = len(qn), lim = Math.max(r0, promien(R, qn)) + 0.0022; if (ln > lim) np = add(C, mul(qn, lim / ln)); }
       // 2.1.11: związanie (kucyk, kok) — odległość celu od CAŁEGO odcinka p→np, nie tylko od końca: w planie sceny (LOD 0,35,
       // mniej segmentów, dłuższy krok) pasmo przeskakiwało punkt związania i leciało dalej w bok — „kolce” nad głową
       if (cel && odlOdOdcinka(cel, p, np) < 0.012) { pts.push(cel); break; }
@@ -274,6 +278,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
       const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;
+      if (przytul) { ps.lift = 0.05; ps.szer *= 0.62; } // B2: krótkie 4K płasko po skórze i węższe — bez kwadratowych „klocków” (6 mm × 12 mm)
       // głowa 4K (zgłoszenie: Kobayashi, widok z boku): krótkie końcówki na brzegu dłuższej góry (undercut, boki) — z bliska
       // pojedyncze, postrzępione ciemne „kropki” na malowanej skroni; pod opaską dociśnięte płasko do skóry. Tam wystarczą włosy
       // malowane; pod opaską zostają tylko pasma dość długie, by wyjść spod materiału
