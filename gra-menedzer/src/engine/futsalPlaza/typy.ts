@@ -42,7 +42,7 @@ export interface OsobaFP {
   nastepny?: Partial<Record<Dyscyplina, import("./finaly").NastepnyFP>>; // 2.1.18: ta sama drużyna w następnym sezonie (po awansie / spadku / w tej samej lidze)
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
-export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; /** 2.1.20: żółte kartki drużyn (futsal) */ zolte?: [number, number]; z10m?: [number, number];
+export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; /** 2.1.20: żółte kartki drużyn (futsal) */ zolte?: [number, number]; z10m?: [number, number]; /** 2.1.24: gole z rzutów z 10 m po faulach drużyny i (indeks jak z10m; brak w starszych zapisach) */ z10mG?: [number, number];
   /** 2.1.19: faule drużyn w połowach [a: [I, II], b: [I, II]] (futsal; z tych samych losowań co wynik) */ fa?: [[number, number], [number, number]];
   /** plaża (P136): rozstrzygnięcie remisu — „dogr” (dogrywka 3 min) albo „karne” (wynik ga:gb to remis po dogrywce, `karne` — seria) */
   roz?: "dogr" | "karne"; karne?: [number, number];

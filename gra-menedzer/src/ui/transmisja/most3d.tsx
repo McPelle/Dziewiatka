@@ -71,7 +71,7 @@ export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanG
 // ——— hala i plaża (sesja 7, poziom podstawowy; scena Mecz3DFP sesji 3 na MeczGrany3D) ———
 // Belka ligi halowej / plażowej (BelkaHalowaTV: wynik, okres, czas czystej gry, faule akumulowane, time-out — wg profilu oprawy
 // dyscypliny sesji 3: profilOprawyFP) zamiast tabelki HUD (`mostOprawyAktywny()`), w barwach oprawy rozgrywek (oprawaRozgrywekFP).
-// Napisy pod belką ze zdarzeń szyny 3D: RZUT KARNY; TIME-OUT przy zmianie znacznika time-outu w tablicy (futsal: Przepis 3 —
+// Napisy pod belką ze zdarzeń szyny 3D: RZUT KARNY; PRZERWA NA ŻĄDANIE (2.1.24: dawniej „TIME-OUT”) przy zmianie znacznika przerwy w tablicy (futsal: Przepis 7 —
 // jedna przerwa na żądanie w połowie). Spalonego w futsalu i piłce plażowej nie ma — nie ma też napisu. Realizacja bez napisów
 // (profil: planszaSkladu „brak” / nagranie) — bez napisów. Podpięcie (sesja 3, nad MeczGrany3D w Mecz3DFP):
 //   <MostOprawyFP o={oprawaRozgrywekFP(mo)} prof={profilOprawyFP(mo)} tablica={tablicaTV(...)} klubA={…} klubB={…} herb={…} />
@@ -88,7 +88,7 @@ export function MostOprawyFP({ o, prof, tablica, klubA, klubB, herb, powt }: { o
     return () => { zamontowane--; zHudem--; od(); };
   }, []);
   useEffect(() => { const t = tablica.timeout ?? [false, false];
-    if ((t[0] && !to.current[0]) || (t[1] && !to.current[1])) pokaz(`TIME-OUT · ${(t[0] && !to.current[0] ? tablica.a : tablica.b).toUpperCase()}`, `to:${t[0]}${t[1]}`, 1000);
+    if ((t[0] && !to.current[0]) || (t[1] && !to.current[1])) pokaz(`PRZERWA NA ŻĄDANIE · ${(t[0] && !to.current[0] ? tablica.a : tablica.b).toUpperCase()}`, `to:${t[0]}${t[1]}`, 1000);
     to.current = [!!t[0], !!t[1]]; }, [tablica.timeout?.[0], tablica.timeout?.[1]]);
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>

@@ -10,6 +10,13 @@ import type { Obiekt } from "./obiekt3dBudowa";
 import { reklamyStrojuFP } from "../../engine/futsalPlaza/umowy";
 import { skladMeczowyFP } from "../../engine/futsalPlaza/skladyFP";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
+import { decyzjeTicku } from "../../engine/aiZawodnika3d/decyzje";
+import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
+
+/** 2.1.24: ustawienie przy rzucie z 10 m (DFKSAF) z gotowego modułu AI hali (engine/aiZawodnika3d/hala — ustawSfgHali, Futsal Laws
+ *  2025/26, Przepis 13: bez muru, pozostali za linią piłki ≥ 5 m i poza polem karnym, bramkarz ≥ 5 m) — tylko w przerwie przed rzutem
+ *  („dfksaf” w migawce rdzenia); poza nią brak intencji = ruch rdzenia jak dotąd. */
+export const aiRzutu10mFP = (s: StanGry): AiZewnetrzne => (mig) => (mig.przepis?.rodzaj === "dfksaf" && mig.dyscyplina === "futsal" ? decyzjeTicku(s, mig) : []);
 
 /** Źródło sceny dla meczu `m` kolejki `kol` ligi `L` w obiekcie gospodarza: minuty silnika hali + profil dyscypliny z obiektem. */
 export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string]): { hala: HalaSceny; dyscyplina: ProfilSceny } {
@@ -18,7 +25,7 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
   const hala: HalaSceny = {
-    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined) },
+    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }), ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
     projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }), // naszywki rozgrywek i herb dokłada widok (Mecz3DFP — moduły obrazów tylko w przeglądarce)
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)

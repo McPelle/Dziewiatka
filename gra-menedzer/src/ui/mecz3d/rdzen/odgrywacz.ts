@@ -324,6 +324,7 @@ export class Odgrywacz {
     krokAI(this.druzyny, syt);
     if (this.o.ai) this.aiZewnetrzne(syt);
     if (this.stoi > 0 && this.sfgAkt?.rodzaj === "karny") this.przepisKarnego();
+    else if (this.stoi > 0 && this.sfgAkt?.rodzaj === "dfksaf" && this.karnyKto) { const c = this.ciala.get(this.karnyKto); if (c) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; } } // 2.1.24: wykonawca rzutu z 10 m stoi na rozbiegu
     if (this.ustawSfg) { this.ustawSfg = false; this.ustawNaCelach(); }
     if (this.cieszy && this.t < this.cieszy.do) this.biegCieszynki(this.cieszy);
     if (this.o.aiSedziow) this.tickSedziow();
@@ -464,7 +465,9 @@ export class Odgrywacz {
       if (z.kto && this.ciala.has(z.kto)) { const c = this.ciala.get(z.kto)!, sx = Math.sign(this.pilka.p[0] || 1);
         // karny (Przepis 14): strzelec na rozbiegu — 2,2 m za piłką i 1,1 m z boku (po lewej strzelca patrząc na bramkę; MODEL: typowy rozbieg), przodem do bramki
         // piłka leży na punkcie (nikt jej nie prowadzi), przy wykonaniu strzelec dobiega do niej — rozbieg
-        if (z.typ === "karny") { c.p = [this.pilka.p[0] - sx * 2.2, this.pilka.p[2] + sx * 1.1]; c.v = [0, 0]; obrocKu(c, sx, 0, 1); this.karnyKto = z.kto; this.przy = null; }
+        // 2.1.24 (sesja 3): futsal — rzut z 10 m (DFKSAF, Przepis 13) tą samą sekwencją co karny: piłka leży na punkcie 10 m z sekwencji
+        // silnika (z.gdzie), wykonawca na rozbiegu przodem do bramki; ustawienie pozostałych — AI hali (dfksaf), nie Przepis 14
+        if (z.typ === "karny" || this.sfgAkt?.rodzaj === "dfksaf") { c.p = [this.pilka.p[0] - sx * 2.2, this.pilka.p[2] + sx * 1.1]; c.v = [0, 0]; obrocKu(c, sx, 0, 1); this.karnyKto = z.kto; this.przy = null; }
         else { c.p = [this.pilka.p[0] - sx * 0.6, this.pilka.p[2]]; this.przy = z.kto; }
         this.ostSd = this.sd(z.kto)!; }
       if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
