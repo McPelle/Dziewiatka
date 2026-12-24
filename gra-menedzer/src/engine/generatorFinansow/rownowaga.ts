@@ -45,15 +45,18 @@ const POKRYCIE: Record<Exclude<KodKosztu, "pensje">, number[]> = {
   administracja: [0, 0, 0, 0, 0, 0, 0, 0, 0],                         // biuro, księgowość, marketing — brak systemu w grze
 };
 /** Część planu kategorii, którą u gracza pokrywają systemy gry (zł/sezon) — oczekiwany koszt systemu przy „Dalej”. */
-export function pokrycieSystemu(kod: Exclude<KodKosztu, "pensje">, kwotaPlanu: number, poziom: number): number {
+// 2.1.21: `skala` — mnożnik skali GT kosztów planu (stawki.skalaGT "koszty"). Systemy gry (sztab, murawa, ochrona, przejazdy)
+// kosztują tyle samo co przed skalą, więc pokrywają mniejszą część większego planu: pokrycie / skala; cała różnica planu to
+// narzut gracza — ta sama luka, co u klubu AI (bez zysku gracza na skali planu).
+export function pokrycieSystemu(kod: Exclude<KodKosztu, "pensje">, kwotaPlanu: number, poziom: number, skala = 1): number {
   const t = POKRYCIE[kod];
-  return kwotaPlanu * t[Math.max(0, Math.min(t.length - 1, poziom - 1))];
+  return kwotaPlanu * t[Math.max(0, Math.min(t.length - 1, poziom - 1))] / Math.max(1, skala);
 }
 /** Narzut kosztu kategorii dla klubu gracza (zł/sezon) — część planu, której gra nie liczy osobnymi systemami. */
-export function narzutGracza(kod: KodKosztu, kwotaPlanu: number, poziom: number): number {
+export function narzutGracza(kod: KodKosztu, kwotaPlanu: number, poziom: number, skala = 1): number {
   if (kod === "pensje") return 0;
   const t = POKRYCIE[kod];
-  const pokrycie = t[Math.max(0, Math.min(t.length - 1, poziom - 1))];
+  const pokrycie = t[Math.max(0, Math.min(t.length - 1, poziom - 1))] / Math.max(1, skala);
   return Math.max(0, kwotaPlanu * (1 - pokrycie));
 }
 

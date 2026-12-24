@@ -16,7 +16,7 @@ import { WOJ_GEN } from "../data/wojewodztwaGen";
 import { czKlubu } from "./audyt2026/rodzaj";
 import { dotacjaInwestycyjna, ksieguj } from "./ksiegaFinansow/ksiega";
 import { dopLigi as dopLigiTekst } from "./generatorAwansowSpadkow/tekst";
-type Pamiec = { dlugTyg?: number; solid?: number; ubezp?: number; godziny?: number; minPlaca?: number };
+type Pamiec = { dlugTyg?: number; solid?: number /* stary zapis (#9/#10) */; ubezp?: number; godziny?: number; minPlaca?: number };
 const pam = (s: StanGry): Pamiec => ((s as unknown as { _lista2?: Pamiec })._lista2 ??= {});
 
 /** Minimalne wynagrodzenie za pracę w 2026 r. (brutto/mies.) — dolna granica umowy zawodowej. */
@@ -74,20 +74,10 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
     if (zaw) { const kw = zaw * (k.poziom === 1 ? 2400 : k.poziom === 2 ? 1500 : 900); k.kasa -= kw; out.push(`🛡 Polisa od następstw kontuzji dla ${zaw} zawodników z umowami zawodowymi (wymóg licencyjny): ${zl(kw)} za sezon.`); }
   }
 
-  // #9/#10 Mechanizm solidarnościowy i ekwiwalent za wyszkolenie FIFA: wychowanek przechodzi za granicą — wpływa część kwoty.
-  if (k.poziom >= 3 && p.solid !== s.sezon && r > 3 && szansa(0.006 + k.renoma * 0.01)) {
-    p.solid = s.sezon;
-    const kraj = wybierz(["Niemiec", "Holandii", "Belgii", "Austrii", "Czech", "Danii", "Szwecji", "Szwajcarii"]);
-    // R009: wkład solidarnościowy FIFA (RSTP, zał. 5): 5% kwoty transferu międzynarodowego dzielone na kluby szkolące —
-    // 0,25% za każdy sezon między 12. a 15. urodzinami i 0,5% za każdy sezon między 16. a 23. urodzinami.
-    const odW = losInt(12, 16), doW = Math.min(23, odW + losInt(1, 5)); // sezony w waszej akademii (wiek)
-    let proc = 0; for (let w = odW; w < doW; w++) proc += w <= 15 ? 0.25 : 0.5;
-    const oplata = Math.round(los(300_000, 6_000_000) / 10_000) * 10_000; // kwota transferu za granicą (euro przeliczone na zł)
-    const kwota = Math.round(oplata * proc / 100 / 100) * 100;
-    const kto = `${wybierz(IMIONA)} ${wybierz(["Nowak", "Kowalczyk", "Wiśniewski", "Mazur", "Krawczyk", "Zając", "Pawlak", "Sikora"])}`;
-    k.kasa += kwota; ksieguj(s, k.id, kwota, "transfery"); // wpływ transferowy (księga finansów)
-    out.push(`🌍 ${kto}, który trenował w waszej akademii od ${odW}. do ${doW}. roku życia, przeszedł między klubami z ${kraj} za ${zl(oplata)}. Wkład solidarnościowy FIFA: ${odm(doW - odW, "sezon", "sezony", "sezonów")} szkolenia = ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(kwota)}.`);
-  }
+  // #9/#10 Mechanizm solidarnościowy FIFA (RSTP zał. 5) — 2.1.21: już nie losowy „wychowanek” z kwotą 0,3–6 mln zł tylko
+  // dla klubu gracza (pieniądze spoza świata gry, których kluby AI nie dostawały), lecz dalsze transfery za granicą
+  // zawodników, którzy naprawdę wyjechali ze świata gry, dla każdego klubu, który ich szkolił (generatorRynku/zagranica.ts:
+  // dalszeTransferyZagranica). Ekwiwalent za wyszkolenie przy krajowych transferach — sezon.ts / kontrakty.
 
   // #29 Dwie ostatnie kolejki rozgrywane w tym samym dniu i o tej samej godzinie (uczciwość rywalizacji).
   if (r === n - 3) out.push(`🕓 ${z.skrot}: ostatnie dwie kolejki ${typ === "OKR" || typ === "A" || typ === "B" || typ === "C" ? "w grupie" : "w lidze"} zostaną rozegrane jednego dnia, o tej samej godzinie we wszystkich meczach.`);

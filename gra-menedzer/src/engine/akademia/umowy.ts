@@ -125,7 +125,7 @@ export function odejsciaPoSezonie(s: StanGry, st: StanAkademii, ekw: FunkcjaEkwi
     if (cel) {
       cel.zawodnicy.push(z.id); z.klubId = cel.id; przejscieDoKlubu(s, z, cel.nazwa);
       zapiszTransfer(s, z, k.nazwa, cel.nazwa, "ekwiwalent", kwota);
-      z.kontraktTyp = kontraktTyp(cel.poziom); z.kontraktDo = s.sezon + Math.min(3, z.wiek < 18 ? 3 : 4); z.pensja = Math.round(pensjaDla(z.umiej, cel.poziom) * 0.5);
+      z.kontraktTyp = kontraktTyp(cel.poziom); z.kontraktDo = s.sezon + Math.min(3, z.wiek < 18 ? 3 : 4); z.pensja = Math.round(pensjaDla(z.umiej, cel.poziom, s) * 0.5);
       nadajNumerNowemu(s, cel, z);
     } else {
       zapiszTransfer(s, z, k.nazwa, `klub ${a.zagr}`, "transfer", kwota);

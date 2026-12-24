@@ -73,7 +73,7 @@ function wypozycz(s: StanGry, z: Zawodnik, k: Klub, r: Rng): Klub | null {
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = c.id; c.zawodnicy.push(z.id);
   z.macierzysty = k.id; z.wypozyczenieDo = s.koniecSezonu ? s.sezon + 1 : s.sezon;
-  z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, c.poziom));
+  z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, c.poziom, s));
   zapiszTransfer(s, z, k.nazwa, c.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, c, z);
   return c;
@@ -232,7 +232,7 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
     const poz = brak ?? (["OBR", "POM", "POM", "NAP"] as Pozycja[])[k.zawodnicy.length % 4];
     const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
     m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id); szlifStyluAkademii(s, k, m); // 2.1.22 P40
-    m.pensja = pensjaDla(m.umiej, k.poziom); m.kontraktTyp = kontraktTyp(k.poziom);
+    m.pensja = pensjaDla(m.umiej, k.poziom, s); m.kontraktTyp = kontraktTyp(k.poziom);
     m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
     przejscieDoKlubu(s, m, k.nazwa); zapiszTransfer(s, m, undefined, k.nazwa, "akademia"); nadajNumerNowemu(s, k, m);
     STAT_KADR.wychowankowie++;
@@ -242,7 +242,7 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
   s.wolni = s.wolni.filter((x) => x !== z.id);
   zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
   z.klubId = k.id; k.zawodnicy.push(z.id); z.klauzula = undefined;
-  z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom);
+  z.pensja = pensjaDla(z.umiej, k.poziom, s); z.kontraktTyp = kontraktTyp(k.poziom);
   z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
   przejscieDoKlubu(s, z, k.nazwa); nadajNumerNowemu(s, k, z);
   STAT_KADR.dobrani++;

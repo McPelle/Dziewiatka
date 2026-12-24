@@ -433,3 +433,8 @@ sesja 2; tozsamosc.ts) jako minimalne, opisane hooki — do zatwierdzenia przez 
   220–301 mln zł w raportach Grant Thornton / Ekstraklasa SA (2024/25–2025/26) — kalibracja sprzedaży za granicę do decyzji.
 * Zrobione: limit 4 wypożyczeń na sezon w klubach AI III ligi, rzadkie wykupy klauzul przez AI w Ekstraklasie, waga kształtu ×2
   (efekt dobrego dopasowania ≈ +0,1 bramki/mecz, średnia bramek w ligach bez zmian), rotacja asystenta 97,9–98,4%.
+
+## 2.1.21 (24.12) — dopełnienie składu (B2) bez własnego walkowera
+- Walkower przy < 7 zawodnikach (IFAB Przepis 3) jest jeden: ścieżka meczu S4 (ba6c2b610). Wersję S6 z sezon.zagrajKolejke i meczNaZywo usunięto.
+- S6 zostawia tylko dopełnienie do 11 (I zespół → akademia 16+ → rezerwy) i zawodnika z pola w bramce (skladMinimum.dopelnijSklad).
+- Luka (do PRZEKAZANIA): brak dokładnego źródła PZPN, od jakiego wieku wychowanek z własnej akademii może zagrać w seniorach bez osobnego potwierdzenia. MODEL: junior 16+ z akademii klubu jest już zarejestrowany w klubie — bez osobnej karty (usunięto extranet.kartaWychowanka).

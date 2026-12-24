@@ -133,7 +133,7 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
   z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
   z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
-  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, k.poziom) * 0.6); // 2.0.2: amator bez pensji (deklaracja gry)
+  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, k.poziom, s) * 0.6); // 2.0.2: amator bez pensji (deklaracja gry)
   z.numer = numerWolny(s, k, z);
   wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
   // Lista 2 #153: pierwszy kontrakt zawodowy wychowanka (szczebel centralny) — wydarzenie medialne
@@ -160,7 +160,7 @@ export function promujJunioraDoRezerw(s: StanGry, id: string): string | null {
   z.wychowanek ??= k.nazwa;
   z.kontraktTyp = kontraktTyp(rez.poziom);
   z.kontraktDo = koniecUmowy(s, 2, z.wiek); // 2 lata ≤ 3 (limit dla niepełnoletnich)
-  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom) * 0.6);
+  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom, s) * 0.6);
   z.numer = numerWolny(s, rez, z);
   wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) przechodzi z akademii do rezerw (${rez.nazwa}) — ${z.kontraktTyp === "amator" ? "deklaracja amatorska" : "pierwsza umowa"} do ${z.kontraktDo}.`);
   return null;
@@ -217,7 +217,7 @@ export function juniorzyNowySezon(s: StanGry): void {
         k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
         z.kontraktTyp = kontraktTyp(k.poziom);
         z.kontraktDo = s.sezon + 2;
-        z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.7);
+        z.pensja = Math.round(pensjaDla(z.umiej, k.poziom, s) * 0.7);
         z.numer = numerWolny(s, k, z);
         wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i zostaje w pierwszym zespole.`);
       } else {
@@ -226,7 +226,7 @@ export function juniorzyNowySezon(s: StanGry): void {
         if (rez && z.umiej >= zakresUmiej(rez.poziom)[0] - 6 && !blokadaZgloszenia(s, rez.id, z)) {
           rez.zawodnicy.push(id); z.klubId = rez.id; zapiszTransfer(s, z, undefined, rez.nazwa, "akademia");
           z.kontraktTyp = kontraktTyp(rez.poziom); z.kontraktDo = s.sezon + 1;
-          z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom) * 0.6);
+          z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom, s) * 0.6);
           z.numer = numerWolny(s, rez, z);
           wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i przechodzi do rezerw (${rez.nazwa}).`);
           continue;
