@@ -29,6 +29,10 @@ ok(/const aktualizujOpaski = /.test(mg) && /aktualizujOpaski\(\); \/\/ opaska ka
 const hk = czytaj("src/ui/mecz3d/haki.ts");
 ok(/wywolajHakiPostaci\(p, \{ id, sd: c\.sd/.test(mg) && /const otoczenie = zalozOtoczenie\(/.test(mg) && /otoczenie\.klatka\(teraz \/ 1000, dt/.test(mg) && /otoczenie\.zwolnij\(\); u\?\.zwolnij\(scena\)/.test(mg)
   && /export function zarejestrujHakPostaci/.test(hk) && /export function zarejestrujHakOtoczenia/.test(hk), "haki sceny: postać (sesja 5, generator ubioru) i otoczenie (sesja 7: założenie, klatka, jakość, sprzątanie)");
+const sterow = czytaj("src/ui/mecz3d/hud/Sterowanie.tsx");
+ok(/const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>\(\["strzal", "podanieZiemia", "prostopadle", "podanieGora"\]\)/.test(mg) && /setKopniecie\(!!m\.oczy\?\.moment \|\| /.test(mg)
+  && /nieaktywne=\{kopniecie \? undefined : KOPNIECIA\}/.test(mg) && /onStartShouldSetResponder=\{\(\) => !nieaktywny\}/.test(sterow),
+  "2.1.x: strzał i podania poza momentem silnika (i poza wznowieniem bramkarza) — przycisk nieaktywny, nie udaje");
 ok(!/rnd\(|szansa\(|Math\.random\(/.test(mg.slice(mg.indexOf("const akcja = "), mg.indexOf("const mojeSd"))), "sterowanie bez losowania (wynik i strumień losów bez zmian)");
 console.log(bledy ? `\n✗ ${bledy}` : "\n✓ strażnik sterowania MeczGrany3D");
 process.exit(bledy ? 1 : 0);

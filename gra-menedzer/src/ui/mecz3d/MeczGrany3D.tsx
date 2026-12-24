@@ -138,6 +138,8 @@ export interface OpcjeMeczuGranego {
 }
 
 /** Przycisk → decyzja silnika (rozstrzygnięcie w silniku: „mecz z oczu zawodnika”). ZMIANA i WYJŚCIE BR. — tylko sterowanie w 3D. */
+/** Przyciski kopnięcia piłki — działają tylko w momencie decyzji silnika albo u bramkarza z piłką (2.1.x; prawdziwe kopnięcie 2.3.0). */
+const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>(["strzal", "podanieZiemia", "prostopadle", "podanieGora"]);
 const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostopadle: "podanie", podanieGora: "dosrodkowanie", strzal: "strzal", zwod: "drybling", oslona: "drybling", pressing: "pressing", podwojenie: "pressing", wslizg: "odbior", odbior: "odbior" };
 const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
 
@@ -171,6 +173,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
   const [tab, setTab] = useState<StanTabelki>({ skroty: [skrotKlubu(kD.nazwa), skrotKlubu(kG.nazwa)], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, wynik: [0, 0], zegar: "0'" });
   const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; /** ujęcie wolnego / karnego — czysty kadr */ ukryj?: boolean }>({ kropki: [], pilka: [0, 0] });
   const [tryb, setTryb] = useState<"atak" | "obrona">("atak");
+  // [mecz3d] 2.1.24 (audyt): strzał i podania kopią piłkę tylko w „momencie” silnika (decyzja) albo jako wybór wznowienia
+  // bramkarza z piłką — poza tym przycisk jest nieaktywny (przygaszony, bez reakcji), a nie udaje. Prawdziwe kopnięcie: 2.3.0.
+  const [kopniecie, setKopniecie] = useState(true);
   const [zaslona, setZaslona] = useState<[number, number][]>([]);
   const [gotowa, setGotowa] = useState(false); // kurtyna do pierwszej narysowanej klatki (budowa porcjami, shadery)
   const [wPowtorce, setWPowtorce] = useState(false); // powtórka: HUD gry schowany (jak w transmisji)
@@ -678,6 +683,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           setMapa({ kropki: [...od.ciala.values()].map((c) => ({ x: c.p[0] * f, z: c.p[1] * f, sd: c.sd, ja: c.id === st.id })), pilka: [bp[0] * f, bp[2] * f], ukryj: rez.wymuszoneTeraz === "karny" || rez.wymuszoneTeraz === "wolny" });
           const mojSd = st.id ? od.sd(st.id) : m.moja === "dom" ? 0 : 1;
           setTryb(od.ostSd === mojSd ? "atak" : "obrona");
+          { const sc = st.id ? od.ciala.get(st.id) : undefined; setKopniecie(!!m.oczy?.moment || !!(sc?.bramkarz && od.przy === sc.id)); }
           // piłka i zawodnik z piłką na ekranie (układ poziomy) — przycisk nad nimi przygasa
           const ek = (x: number, y: number, z: number): [number, number] => { const v = new THREE.Vector3(x, y, z).project(kamera); return [((v.x + 1) / 2) * W(), ((1 - v.y) / 2) * H()]; };
           const pz: [number, number][] = [ek(bp[0] * f, bp[1], bp[2] * f)]; const cp = od.przy ? od.ciala.get(od.przy) : undefined; if (cp) pz.push(ek(cp.p[0] * f, 1, cp.p[1] * f));
@@ -773,7 +779,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {o.onWznow && (o.tempo ?? 1) === 0 && !wPowtorce && !o.powtorkaAkcji && !o.wstrzymajRender ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: "38%", alignItems: "center" }}>
         <Pressable testID="wznow-gre-3d" accessibilityRole="button" accessibilityLabel="Wznów grę" onPress={() => o.onWznow?.()} style={{ backgroundColor: "rgba(11,22,34,0.82)", borderRadius: 24, paddingHorizontal: 22, paddingVertical: 12, borderWidth: 1, borderColor: "#cfd8e3" }}>
           <Text style={{ color: "#ffffff", fontWeight: "800", fontSize: 16, letterSpacing: 0.5 }}>{m.oczy?.moment ? "▶ Wznów grę · albo wybierz akcję przyciskiem" : "▶ Wznów grę"}</Text></Pressable></View> : null}
-      {wPowtorce || o.powtorkaAkcji ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} />}
+      {wPowtorce || o.powtorkaAkcji ? null : <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} zaslona={zaslona} nieaktywne={kopniecie ? undefined : KOPNIECIA} />}
       {/* kurtyna: do pierwszej klatki (porcje budowy i shadery za nią — bez widoku półgotowej sceny) */}
       {gotowa ? null : <View testID="kurtyna-meczu" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", alignItems: "center", justifyContent: "center" }}>
         <Text style={{ color: "#cfd8e3", fontWeight: "800", fontSize: 14, letterSpacing: 1 }}>Przygotowuję mecz…</Text></View>}
