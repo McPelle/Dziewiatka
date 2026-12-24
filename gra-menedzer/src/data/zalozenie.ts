@@ -2360,6 +2360,11 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Ożarowianka Ożarów Mazowiecki": 1924, /* sesja 7, 24.12: https://ozarowianka.pl/klub/historia/ (klub: „Za początek klubu przyjmujemy rok 1924”) */
   "Escola Varsovia": 2012, /* sesja 7, 24.12: https://escolavarsovia.pl/ (klub: „założona w 2012 roku”) */
   "Zryw Sobolew": 1946, /* sesja 7, 24.12: https://zrywsobolew.pl/ (klub: „Datę założenia klubu przyjęto na lipiec 1946”) */
+  "KKS Koluszki": 1925, /* sesja 7, 24.12: https://kkskoluszki.pl/ (klub: „Klub piłkarski od 1925 roku”) */
+  "KAS Konstantynów Łódzki": 2014, /* sesja 7, 24.12: https://kaskonstantynow.pl/historia/ (klub: „powstała w 2014 roku”) */
+  "PSV Łódź": 2018, /* sesja 7, 24.12: https://psvlodz.pl/o-klubie (klub: „W sierpniu 2018 roku … klub PSV Łódź został założony”; poprzednik — stowarzyszenie „Viking”, 2017) */
+  "UMKS Korab Łask": 2017, /* sesja 7, 24.12: https://korab-lask.pl/klub/ (klub: „Klub powstał w 2017 roku”) */
+  "Jutrzenka Bychlew": 1946, /* sesja 7, 24.12: https://jutrzenkabychlew.pl/o-klubie/ (klub: „bogatą historią sięgającą 1946 roku”) */
 };
 
 /** Rok założenia klubu (jeśli znany). */
