@@ -13,10 +13,13 @@ import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { StanGry } from "../../../engine/types";
 import { czyKadry } from "../../transmisja/kadry/dane";
 import { NakladkaKadr } from "../../transmisja/kadry/KadryTV";
+import { useTrwaPrzedmecz } from "../../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 
 type Wpis = { g: GrafikaZdarzenia; etap: "tablica" | "belka" };
 
 export function WarstwaOprawyTV({ s, m, o, powt, ukryjWynik, wersja }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; powt: boolean; ukryjWynik?: boolean; wersja?: number }) {
+  const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
+  if (cisza && czyKadry(o)) return null;
   if (czyKadry(o)) return <NakladkaKadr s={s} m={m} o={o} powt={powt} ukryjWynik={ukryjWynik} />; // mecze kadr: skórka turnieju (ui/transmisja/kadry); o stałe w meczu
   const p = useMemo(() => profilOprawyTV(o, s.sezon), [o]);
   const [rozm, setRozm] = useState({ w: 390, h: 244 }); const szer = rozm.w;
@@ -60,6 +63,7 @@ export function WarstwaOprawyTV({ s, m, o, powt, ukryjWynik, wersja }: { s: Stan
     else if (g.typ === "doliczony") tresc = <PasekDoliczonego key={g.klucz} o={o} p={p} min={g.minuty} onKoniec={nastepny} />;
     else tresc = <DolnaBelkaTV key={g.klucz} s={s} o={o} p={p} g={g} szer={szer} onKoniec={nastepny} />;
   }
+  if (cisza) return null;
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
       {tresc}

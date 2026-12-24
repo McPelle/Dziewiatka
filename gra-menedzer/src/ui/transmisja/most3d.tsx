@@ -20,6 +20,7 @@ import type { OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek"
 import { BelkaRozgrywek } from "../realizm/OprawaTV";
 import { sluchajZdarzen3D, type Zdarzenie3D } from "../three/zdarzenia3d";
 import { pokazPlansze } from "./plansze/kolejka";
+import { trwaPrzedmecz, useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 import { BelkaHalowaTV, type TablicaHalowa } from "./hala/BelkaHalowaTV";
 import { NapisSytuacjiTV, type StylPlansz } from "./plansze/WarstwaPlanszTV";
 import type { ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV";
@@ -52,19 +53,20 @@ export function grafikiZeZdarzenia3D(st: { strzaly: Map<string, { s: number; c: 
 export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; wynik?: [number, number]; powt?: boolean; /** sterowanie zawodnikiem na ekranie (domyślnie tak) */ hudGry?: boolean }) {
   const stan = useRef({ strzaly: new Map<string, { s: number; c: number }>(), ostatni: new Map<string, number>() });
   const powtRef = useRef(!!powt); powtRef.current = !!powt;
+  const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   useEffect(() => {
     zamontowane++; if (hudGry) zHudem++;
     const od = sluchajZdarzen3D((z) => {
       try {
         const g = grafikiZeZdarzenia3D(stan.current, z, Date.now());
-        if (g && !powtRef.current) pokazPlansze(g.typ, g.dane as never);
+        if (g && !powtRef.current && !trwaPrzedmecz()) pokazPlansze(g.typ, g.dane as never);
       } catch { /* oprawa nie zatrzymuje meczu */ }
     });
     return () => { zamontowane--; if (hudGry) zHudem--; od(); };
   }, []);
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>
-      {!powt && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
+      {!powt && !cisza && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
     </View>);
 }
 

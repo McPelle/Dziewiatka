@@ -7,14 +7,20 @@
 import * as THREE from "three";
 import { kameraPrzedmeczu, obiektPrzedmeczu, planPrzedmeczu, polozenie, spoczynekSedziego, type Dyscyplina3D, type PlanPrzedmeczu, type Punkt } from "./plan";
 import { zbudujTunel } from "./tunel";
-import { eskortaPlanu, klatkaUczestnikow } from "./szpaler";
+import { UJECIA_BLISKIE, eskortaPlanu, klatkaUczestnikow } from "./szpaler";
 import { warstwaPrzedmeczu, type DaneBelki } from "./belka";
-import type { Postac } from "../../three/zawodnik3d";
+import { animuj, type Postac } from "../../three/zawodnik3d";
 import { czyEskorta } from "../../three/realizm3d/eskorta3d";
 import { oprawaRozgrywek } from "../../../engine/realizmMeczu/oprawaRozgrywek";
 import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { StanGry, Zawodnik } from "../../../engine/types";
 import { kolejnoscWyjscia } from "../../three/realizm3d/wyjscieDruzyn";
+import { S_KAP, S_REF, idzDoCelu, kadrLosowania, monetaLosowania, proporczykiLosowania, scenaLosowania3D } from "../../three/realizm3d/losowanie3d";
+import type { Losowanie } from "../../../engine/kapitanowie";
+import type { WarunkiOsoby } from "../../ubiorOsob";
+import { zacznijPrzedmecz } from "./flaga";
+// 2.1.25: JEDNA flaga „trwa przedmecz” (nakładki oprawy TV milczą) — lekki plik bez three.js, tu tylko eksport dla wygody
+export { trwaPrzedmecz, useTrwaPrzedmecz, subskrybujPrzedmecz } from "./flaga";
 
 export interface KontekstPrzedmeczu {
   host: HTMLElement; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; rysuj: () => void; W: () => number; H: () => number;
@@ -23,6 +29,11 @@ export interface KontekstPrzedmeczu {
   druzyny: [readonly string[], readonly string[]]; kapitanowie: [string | null, string | null]; zawodnik: (id: string) => Zawodnik | undefined; sedziowie: readonly string[];
   postacie: Map<string, Postac>; sedziowie3d: Map<string, Postac>;
   /** koszulki dzieci z eskorty (akademia gospodarzy) albo false — bez eskorty */ eskorta: [string, string] | false;
+  /** 2.1.25: dzieci z eskorty — model podającego piłki (lekki profil, warunki ubioru); model: false — zapasowa sylwetka */ eskortaModel?: { lekka?: boolean; warunki?: WarunkiOsoby; model?: boolean };
+  /** 2.1.25: losowanie stron z silnika (m.losowanie; kapitanowie z losowania albo z opaski) i barwy proporczyków [gospodarze, goście] */
+  losowanie?: { los: Losowanie; stroje: [{ baza: string; dodatek: string }, { baza: string; dodatek: string }] } | null;
+  /** 2.1.25: powitanie spikera (realizm3d/powitanieSpikera — ten sam kod co stara scena) */ powitanie?: () => void;
+  /** 2.1.25: motyw przedmeczowy (ui/hymnPrzedmeczu — ten sam co ekran „Rozpocznij mecz”); zwraca zatrzymanie */ hymn?: () => () => void;
   belka: DaneBelki;
   /** start sekwencji (czas trwania [s]) — np. plansza rozgrywek na bandach LED */ start?: (T: number) => void;
   /** co klatkę: oprawa obiektu (łuk wejściowy, baner koła — `wyjscie` w skali 10 → 0 jak w starej scenie), LED, cień słońca za kadrem */
@@ -53,19 +64,36 @@ export function podpisBelki(s: StanGry, m: MeczLive, d: Dyscyplina3D): string {
 }
 
 /** Plan dla kontekstu (też dla testów i diagnostyki). */
-export const planKontekstu = (k: Pick<KontekstPrzedmeczu, "dyscyplina" | "boisko" | "druzyny" | "kapitanowie" | "zawodnik" | "sedziowie" | "eskorta">): PlanPrzedmeczu =>
-  planPrzedmeczu(obiektPrzedmeczu(k.dyscyplina, k.boisko), k.druzyny, k.kapitanowie, (ids, kap) => kolejnoscWyjscia(ids, kap, k.zawodnik), k.sedziowie, !!k.eskorta);
+export const planKontekstu = (k: Pick<KontekstPrzedmeczu, "dyscyplina" | "boisko" | "druzyny" | "kapitanowie" | "zawodnik" | "sedziowie" | "eskorta" | "losowanie">): PlanPrzedmeczu =>
+  planPrzedmeczu(obiektPrzedmeczu(k.dyscyplina, k.boisko), k.druzyny, k.kapitanowie, (ids, kap) => kolejnoscWyjscia(ids, kap, k.zawodnik), k.sedziowie, !!k.eskorta, !!kapitanowieLosowania(k));
+
+/** Kapitanowie losowania (jak w starej scenie: z m.losowanie, gdy są na boisku, inaczej z opaski) i sędzia główny — albo null. */
+export function kapitanowieLosowania(k: Pick<KontekstPrzedmeczu, "druzyny" | "kapitanowie" | "sedziowie" | "losowanie">): { dom: string; gosc: string; S: string } | null {
+  const l = k.losowanie?.los; if (!l) return null;
+  const dom = l.kapitanDom && k.druzyny[0].includes(l.kapitanDom) ? l.kapitanDom : k.kapitanowie[0], gosc = l.kapitanGosc && k.druzyny[1].includes(l.kapitanGosc) ? l.kapitanGosc : k.kapitanowie[1];
+  const S = k.sedziowie.includes("S") ? "S" : k.sedziowie[0];
+  return dom && gosc && S ? { dom, gosc, S } : null;
+}
 
 /** Odegranie przedmeczu; kończy się (resolve) po sekwencji, po pominięciu albo przy zwolnieniu sceny. */
 export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   const p = planKontekstu(k);
   const tunel = zbudujTunel(p.ob, k.belka.barwy[0]); if (tunel) k.scena.add(tunel);
-  const eskorta = k.eskorta ? eskortaPlanu(p, k.eskorta, k.scena) : null;
+  const koniecFlagi = zacznijPrzedmecz(); // nakładki oprawy TV milczą od budowy sekwencji (także pod ekranem przedmeczowym)
+  const eskorta = k.eskorta ? eskortaPlanu(p, k.eskorta, k.scena, k.eskortaModel) : null;
+  // losowanie stron: moneta, proporczyki i choreografia ze starej sceny (realizm3d/losowanie3d)
+  const kapL = p.losowanie ? kapitanowieLosowania(k) : null, losD = kapL && k.losowanie ? k.losowanie : null;
+  const moneta = losD ? monetaLosowania(k.scena) : null, proporczyki = losD?.los.proporczyki ? proporczykiLosowania(losD.stroje, k.scena) : null;
+  const cialoLos = (id: string | undefined) => (id === kapL?.S ? k.sedziowie3d.get(id ?? "") : k.postacie.get(id ?? ""));
+  const choreo = losD && moneta ? scenaLosowania3D({ los: losD.los, moneta, proporczyki, dl: k.boisko.dl, kapitan: (sd) => cialoLos(sd === "dom" ? kapL?.dom : kapL?.gosc),
+    idzDo: (pc, cel, v, dtL, patrz) => idzDoCelu(pc, cel, v, dtL, patrz, animuj), naPozycje: (pc, _id, _v, dtL) => animuj(pc, 0, dtL) }) : null;
+  const pominLos = new Set<string>(kapL ? [kapL.dom, kapL.gosc, kapL.S] : []);
+  let losStart = false, powitano = false, stopHymn: (() => void) | null = null, hymnBylo = false;
   const warstwa = warstwaPrzedmeczu(k.host, k.belka);
   const tab = k.host.parentElement?.querySelector<HTMLElement>('[data-testid="tabelka-wyniku"]') ?? null; const tabWid = tab?.style.visibility ?? "";
   if (tab) tab.style.visibility = "hidden"; k.hud?.(false);
   // narzędzia (zrzuty sekwencji, dz_przedmecz = 1): window.__przedmecz — plan, bieżący czas i ujęcie, ustawienie czasu (stop-klatka)
-  const narz: { T: number; t: number; uj: string; kolejnosc: string[]; stop?: number; pomin: () => void } = { T: p.T, t: 0, uj: "", kolejnosc: [...p.uczestnicy].sort((a, b) => a.nr - b.nr).map((u) => `${u.rola}:${u.id}`), pomin: () => undefined };
+  const narz: { T: number; t: number; uj: string; kolejnosc: string[]; ujecia: PlanPrzedmeczu["ujecia"]; stop?: number; pomin: () => void } = { T: p.T, t: 0, uj: "", ujecia: p.ujecia, kolejnosc: [...p.uczestnicy].sort((a, b) => a.nr - b.nr).map((u) => `${u.rola}:${u.id}`), pomin: () => undefined };
   let test = false; try { test = localStorage.getItem("dz_przedmecz") === "1"; } catch { /* */ }
   if (test) (window as unknown as { __przedmecz?: typeof narz }).__przedmecz = narz;
   const czolo = p.uczestnicy.filter((u) => u.rola === "kapitan" || (u.kol !== -1 && u.rola === "zawodnik")).slice(0, 2);
@@ -76,7 +104,9 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
     const zakoncz = () => {
       if (koniec) return; koniec = true; cancelAnimationFrame(raf); window.removeEventListener("pointerdown", pomin);
       if (tunel) { k.scena.remove(tunel); tunel.geometry.dispose(); (tunel.material as THREE.Material).dispose(); }
-      if (eskorta) { k.scena.remove(eskorta.obiekt); eskorta.obiekt.geometry.dispose(); (eskorta.obiekt.material as THREE.Material).dispose(); eskorta.obiekt.dispose(); }
+      eskorta?.zwolnij();
+      for (const x of [moneta, ...(proporczyki ?? [])]) if (x) { k.scena.remove(x); x.geometry.dispose(); const mt = x.material as THREE.MeshStandardMaterial; mt.map?.dispose(); mt.dispose(); }
+      stopHymn?.(); stopHymn = null; koniecFlagi();
       if (tab) tab.style.visibility = tabWid; k.hud?.(true);
       // sędziowie spoza boiska (czwarty, mierzący czas) zostają przy linii, nie w szeregu — trzech na boisku przejmie AI sędziów
       p.uczestnicy.filter((u) => u.rola === "sedzia").forEach((u, i) => { const pc = k.sedziowie3d.get(u.id); if (pc) { const [x, z] = spoczynekSedziego(p.ob, i); pc.g.position.set(x, 0, z); pc.g.rotation.y = i < 3 ? 0 : Math.PI; } });
@@ -96,8 +126,21 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
       t = narz.stop ?? t + (klatki ? dt : 0); narz.t = t;
       if (t >= p.T && narz.stop === undefined) { zakoncz(); return; }
       const kam = kameraPrzedmeczu(p, t, srodek); narz.uj = kam.uj;
+      // 2.1.25: powitanie spikera (drużyny wychodzą), motyw przedmeczowy w szeregu (cichnie przed losowaniem / z cięciem do gwizdka)
+      if (!powitano && t >= p.powitanie && narz.stop === undefined) { powitano = true; try { k.powitanie?.(); } catch { /* bez spikera */ } }
+      if (!hymnBylo && t >= p.hymn[0] && t < p.hymn[1] && narz.stop === undefined) { hymnBylo = true; try { stopHymn = k.hymn?.() ?? null; } catch { stopHymn = null; } }
+      if (stopHymn && t >= p.hymn[1]) { stopHymn(); stopHymn = null; }
+      if (eskorta && !eskorta.model) eskorta.widoczne(!UJECIA_BLISKIE.includes(kam.uj)); // zapasowa sylwetka dzieci — tylko w planie dalekim
+      const tL = p.losowanie && kam.uj === "losowanie" ? t - p.losowanie[0] : -1;
+      if (tL >= 0 && kapL && choreo) {
+        if (!losStart) { losStart = true; choreo.reset(); // cięcie montażowe: sędzia i kapitanowie już w kole środkowym (reszta w szeregu, za kamerą)
+          for (const [id, poz, ry] of [[kapL.S, S_REF, 0], [kapL.dom, S_KAP.dom, Math.PI / 2], [kapL.gosc, S_KAP.gosc, -Math.PI / 2]] as const) { const pc = cialoLos(id); if (pc) { pc.g.visible = true; pc.g.position.copy(poz); pc.g.rotation.y = ry; } } }
+        const S = cialoLos(kapL.S), kd = cialoLos(kapL.dom), kg = cialoLos(kapL.gosc);
+        if (S) choreo.klatka(S, null, tL, dt); if (kd) choreo.klatka(kd, "dom", tL, dt, kapL.dom); if (kg) choreo.klatka(kg, "gosc", tL, dt, kapL.gosc);
+        const kl = kadrLosowania(tL, moneta?.position.y ?? 0, k.boisko.sz); kam.poz = kl.poz; kam.cel = kl.cel;
+      }
       if (tunel) tunel.visible = kam.uj === "tunel" || kam.uj === "wyjscie"; // z wysoka korytarz za trybuną byłby widać jako bryła — tylko w ujęciach przy wylocie
-      klatkaUczestnikow(p, { postacie: k.postacie, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik }, t, teraz / 1000, dt, kam.uj === "szpaler" || kam.uj === "sklad");
+      klatkaUczestnikow(p, { postacie: k.postacie, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik }, t, teraz / 1000, dt, kam.uj === "szpaler" || kam.uj === "sklad", tL >= 0 ? pominLos : undefined);
       const c = k.kamera; c.position.set(...kam.poz); c.lookAt(...kam.cel);
       const asp = k.W() / k.H(); if (Math.abs(c.fov - kam.fov) > 0.01 || Math.abs(c.aspect - asp) > 0.001) { c.fov = kam.fov; c.aspect = asp; c.updateProjectionMatrix(); }
       try { k.klatkaSceny?.(teraz / 1000, Math.max(0.01, 10 * (1 - t / p.T)), dt, kam.cel); } catch { /* */ }
