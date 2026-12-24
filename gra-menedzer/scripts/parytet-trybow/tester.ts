@@ -767,10 +767,12 @@ async function sekcjaLudzieSwiata() {
       const rozneKluby = k === "przelom" && (A["_moj"] as unknown) !== (B["_moj"] as unknown);
       if (rozneKluby) przelomyZmianyKlubu++;
       if (!rozneKluby && (!A[`k:${s.mojKlub}`] || !B[`k:${s.mojKlub}`])) return false;
-      return Object.keys(A).filter((x) => !x.startsWith("_") && B[x] && (k !== "przelom" || P[x])).every((x) => (porownan++, r6(A[x]) === r6(B[x])));
+      // ograniczenie TYLKO dla klubu gracza (oba kluby: z trybu A i B); cała reszta świata porównywana jak zawsze
+      const klubGracza = (x: string) => rozneKluby && (x === `k:${A["_moj"] as unknown as string}` || x === `k:${B["_moj"] as unknown as string}`);
+      return Object.keys(A).filter((x) => !x.startsWith("_") && B[x] && (k !== "przelom" || P[x]) && !klubGracza(x)).every((x) => (porownan++, r6(A[x]) === r6(B[x])));
     };
     const w = krokWKrok(s, kroki, 9100, zakresy, { rowne: rowneZakresy });
-    ok(w.rozne === 0 && s.sezon === sezon0 + SEZONY && w.zmian >= SEZONY, `krok w krok przez ${SEZONY} przełomów sezonu (${w.kroki} kroków, ${w.zmian} ze zmianą rejestru, ${porownan} porównań zakresów${przelomyZmianyKlubu ? `, ${przelomyZmianyKlubu} przełom(y) ze zmianą klubu gracza tylko w jednym trybie — porównane zakresy sprzed kroku` : ""}): identyczni ludzie świata w obu trybach${w.gdzie.length ? `; różnice: ${w.gdzie.join(", ")}` : ""}`);
+    ok(w.rozne === 0 && s.sezon === sezon0 + SEZONY && w.zmian >= SEZONY && przelomyZmianyKlubu <= Math.max(1, Math.floor(SEZONY / 5)), `krok w krok przez ${SEZONY} przełomów sezonu (${w.kroki} kroków, ${w.zmian} ze zmianą rejestru, ${porownan} porównań zakresów${przelomyZmianyKlubu ? `, ${przelomyZmianyKlubu} przełom(y) ze zmianą klubu gracza tylko w jednym trybie — porównane zakresy sprzed kroku` : ""}): identyczni ludzie świata w obu trybach${w.gdzie.length ? `; różnice: ${w.gdzie.join(", ")}` : ""}`);
   }
   const M = z.migawki; const a = M[0], b = M[M.length - 1];
   const wsp = Object.keys(a.ludzie).filter((id) => b.ludzie[id]);

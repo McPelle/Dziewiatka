@@ -118,7 +118,10 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
   const wlasna = tz.dna != null; // tożsamość przejęta z innej struktury (ta sama osoba, to samo DNA) — zajęte przez nią samą
   while ((!wlasna && zajete.has(dna)) || wRejestrze(dna)) dna = haszDna(`${tz.klucz}#u${++i}`);
   zajete.add(dna);
-  let id = `ls:${haszDna(`${tz.klucz}|${zakres}`).toString(36)}`;
+  // id z klucza, zakresu ORAZ imienia i nazwiska (2.1.20, zgłoszenia S4/S5 do parytetu 17(3)): imię przejętej osoby z życia klubu albo
+  // z puli wolnych imion zależy od chwili obsadzenia (świat gry idzie swoją drogą) — inne imię = inna osoba (inne id), a nie ta sama
+  // osoba pod innym imieniem; w tym samym świecie (oba tryby krok w krok) — to samo imię i to samo id
+  let id = `ls:${haszDna(`${tz.klucz}|${zakres}|${tz.imie} ${tz.nazwisko}`).toString(36)}`;
   while (L.osoby[id]) id += "x";
   return { id, klucz: tz.klucz, funkcja: f, zakres, nr, imie: tz.imie, nazwisko: tz.nazwisko, plec: tz.plec, wiek, dna, od: s.sezon, zSezonu: s.sezon };
 }
