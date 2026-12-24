@@ -18,6 +18,7 @@ import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
 import { useEffect, useState } from "react";
+import { rozgrzejPostacNaEkranie } from "./three/pilkarzModel"; // 2.1.23: rozgrzanie postaci 4K dopiero na ekranie zawodnika (nie w menu)
 import { oknoOtwarte } from "./stabilnosc/oknoPrzywrocenia";
 import { Pressable, Text, View } from "react-native";
 import { liczba, dec, zl, sezonTxt, ovrInt } from "./format";
@@ -281,6 +282,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
   const [edycja, setEdycja] = useState(false);
   const [numerOkno, setNumerOkno] = useState(false);
   const [rozmowa, setRozmowa] = useState(false);
+  useEffect(() => { const t0 = setTimeout(rozgrzejPostacNaEkranie, 800); return () => clearTimeout(t0); }, []); // 2.1.23: w bezczynności, po wyrenderowaniu ekranu
   useEffect(() => (zawodnikId && z ? oknoOtwarte("zawodnik", zawodnikId) : undefined), [zawodnikId]); // eslint-disable-line react-hooks/exhaustive-deps -- 2.1.22: po restarcie strony wracamy do profilu
   const widoczny = !!z;
   const mojKlubowicz = z?.klubId === s.mojKlub;
