@@ -284,10 +284,25 @@ sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po prze�
     w **Klasie A gr. 2**; gra ma go w `POD_A_2` (src/data/podlaskie.ts). Wcześniejsza „lista PodZPN” to najpewniej komunikat PP z 08.07.2026
     (https://podlaskizpn.org/index.php/2026/07/08/komunikat-wydzialu-gier-i-ewidencji-7/), gdzie Dąb figuruje w sekcji KLASA A.
     Przy okazji Klasa A wg PodZPN 14/14/12: gr. 2 i gr. 3 zgodne z grą; gr. 1 — w grze 13, brak **KS Verta Suwałki** (jest
-    w komunikacie z 08.07 i w kalendarzu „14 zespołów”); niesprawdzone, czy się wycofał — nowa luka, dane bez zmian. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
+    w komunikacie z 08.07 i w kalendarzu „14 zespołów”) — **dodany 24.12, patrz podpunkt Verta niżej**. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
     (https://podlaskizpn.org/wp-content/uploads/2026/07/Kalendarz-rozgrywek-seniorskich-runda-jesienna-2026-27.pdf), imiennej obsady
     PodZPN nie publikuje ani w kalendarzu, ani w regulaminie (…/Regulamin-Rozgrywek-26-27-zatwierdzony.pdf) — IV liga w grze (16) bez zmian.
     podlaskizpn.pl nie rozwiązuje się (DNS); oficjalna domena to podlaskizpn.org (200 przez curl; WebFetch trafia na stronę weryfikacji).
+* **Verta Suwałki — Klasa A podlaska gr. 1 (24.12, decyzja sesji głównej: nowe gry tak, trwający sezon starych zapisów bez zmian):**
+  * Źródło (200, PDF): komunikat WGiE PodZPN z 08.07.2026 „dotyczący podziału grup w podlaskiej Klasie A w sezonie 2026-2027”
+    https://podlaskizpn.org/wp-content/uploads/2026/07/KOMUNIKAT-WGiE-Podzial-grup-w-Klasie-A.pdf — Grupa 1, poz. 1: **„KS Verta Suwałki”**,
+    grupa liczy 14 drużyn (zgodnie z ramowym kalendarzem PodZPN: „KLASA A GRUPA 1 (14 ZESPOŁÓW)”).
+  * Dane: `POD_A_1` w `src/data/podlaskie.ts` — `k("Verta Suwałki", "Suwałki", "VS")` (nazwa bez przedrostka KS, jak „Klonowa Suwałki”
+    / „Polonia Raczki”; tak samo zapisana w archiwum gry `archiwum/podlaskie.ts`). Bez stadionu, adresu, herbu, barw, roku założenia,
+    pojemności i siły — brak oficjalnego źródła (strony klubu nie znalazłem); działają mechanizmy zastępcze jak dla innych klubów bez danych:
+    stadion generowany (`generujStadion`), herb generowany w barwach klubu, barwy z palety po nazwie, siła — losowa klasa (brak w `silaKlubow`),
+    przynależność POD/Białystok z reguły województwa.
+  * Stare zapisy: kluby i ligi trwającego sezonu pochodzą z zapisu, dane ligi czyta tylko przełom (`uzupelnijLige` i awanse w `sezon.ts`)
+    oraz prognoza awansów (liczba kandydatów z danych ograniczona do 3, wynik bez zmian). Próba (skrypt w scratchpadzie): świat bez Verty →
+    zapis → dane z Vertą → wczytanie → 30 dni i cały sezon: Verty brak, gr. 1 = 13; po przełomie Verta dociąga się z danych jako zgłoszenie
+    do Klasy A (dopuszczalne od nowego sezonu). Nowa gra `podlaskie-a1`: gr. 1 = 14, terminarz 26 kolejek × 7 par, Verta 26 meczów, 30 dni gry OK.
+  * Testy: `npx tsc --noEmit -p .` czysty; `scripts/latka19/zapis2119.ts` (oba zapisy wzorcowe) — OK. Pełnego parytetu nie puszczano.
+    Nie przebudowano `src/data/przynaleznosc/podlaskie.ts` (generowany z geo.json — brak wejścia; klub dostaje przynależność z reguły).
 
 ## 17. Braki danych klubów (24.12.2026)
 
