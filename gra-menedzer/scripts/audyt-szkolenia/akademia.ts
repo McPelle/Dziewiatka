@@ -4,13 +4,15 @@
 //  E1 przyrost: co sezon dochodzą nowi juniorzy (nabór), skład ≤ LIMIT_JUNIOROW.
 //  E2 kategorie PZPN: junior starszy A (U-19) ≤ 19 lat, junior młodszy B (U-17) ≤ 17 — nikt w akademii ponad WIEK_MAKS_JUNIORA.
 //  E3 zwolnieni i absolwenci, którzy nie zostali w klubie, ZNIKAJĄ: brak w s.zawodnicy i w żadnej liście klubu.
+//  E5 bierny gracz: dyrektor akademii utrzymuje minimum U-17 i U-19 (minimumGrupyJuniorow — model gry).
 //  E4 ekwiwalent V/88 (t.j. 2021): E = Σ W(wiek) × M(kategoria nabywcy) × redukcja(22: 75%, 23: 50%, 24+: 0).
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
 import { ekwiwalentPZPN, nowySezon, przejmijKlub, rozpocznijKariere, wolneKlubyDlaZwolnionego } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
-import { LIMIT_JUNIOROW, WIEK_MAKS_JUNIORA, eligibleJun, zwolnijJuniora } from "../../src/engine/juniorzy";
+import { LIMIT_JUNIOROW, WIEK_MAKS_JUNIORA, eligibleJun, minimumGrupyJuniorow, zwolnijJuniora } from "../../src/engine/juniorzy";
+import { stanAkademii } from "../../src/engine/akademia";
 import type { StanGry } from "../../src/engine/types";
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -37,7 +39,7 @@ const s: StanGry = nowaGra("Audyt akademii", SCIEZKI.find((x) => x.id === "krako
 const liga = s.ligi[POZIOM - 1]; rozpocznijKariere(s, [...liga.kluby].sort()[ZIARNO % liga.kluby.length]);
 const wszystkieListy = (id: string) => Object.values(s.kluby).some((k) => k.zawodnicy.includes(id) || (k.juniorzy ?? []).includes(id));
 
-let przyrostOk = true, limitOk = true, wiekZle: string[] = [], znikZle: string[] = []; const opisy: string[] = [];
+let przyrostOk = true, limitOk = true, minOk = true, minOpis = "", wiekZle: string[] = [], znikZle: string[] = []; const opisy: string[] = [];
 for (let sez = 0; sez < SEZONY; sez++) {
   if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s); if (w.length) przejmijKlub(s, w[0]); }
   const k = () => s.kluby[s.mojKlub];
@@ -54,12 +56,15 @@ for (let sez = 0; sez < SEZONY; sez++) {
   for (const id of po) { const z = s.zawodnicy[id]; if (!z) { znikZle.push(`martwy wpis ${id} w k.juniorzy`); continue; }
     if (z.wiek > WIEK_MAKS_JUNIORA) wiekZle.push(`${id} ${z.wiek} l.`);
     if (!eligibleJun(z, "U19")) wiekZle.push(`${id} poza U-19`); }
+  const mn = minimumGrupyJuniorow(stanAkademii(s)?.cert.poziom), u19t = po.filter((id) => (s.zawodnicy[id]?.wiek ?? 0) >= 18).length, u17t = po.length - u19t;
+  if ((u17t < mn || u19t < mn) && po.length < LIMIT_JUNIOROW) { minOk = false; minOpis += ` s${s.sezon}: U-17 ${u17t}, U-19 ${u19t} < ${mn};`; }
   if (nowi <= 0) przyrostOk = false; if (po.length > LIMIT_JUNIOROW) limitOk = false;
   const u17 = po.filter((id) => s.zawodnicy[id] && eligibleJun(s.zawodnicy[id], "U17")).length;
   opisy.push(`s${s.sezon}: ${po.length} juniorów (U-17 ${u17}, U-19 ${po.length - u17}), nowi ${nowi}, odeszli ${odeszli.length}`);
 }
 log("  " + opisy.join(" | "));
 ok("E1 przyrost juniorów co sezon, skład ≤ limit", przyrostOk && limitOk, `${opisy.join("; ")}; limit ${LIMIT_JUNIOROW}`);
+ok("E5 dyrektor akademii: minimum U-17 i U-19 (bierny gracz)", minOk, minOpis || `obie grupy ≥ minimum po każdym przełomie sezonu`);
 ok("E2 kategorie PZPN (A U-19, B U-17), wiek ≤ " + WIEK_MAKS_JUNIORA, !wiekZle.length, wiekZle.length ? wiekZle.slice(0, 5).join(", ") : "wszyscy juniorzy w wieku kategorii");
 ok("E3 zwolnieni i odchodzący znikają", !znikZle.length, znikZle.length ? znikZle.slice(0, 5).join(", ") : "zwolniony usunięty ze świata, odchodzący absolwenci bez wiszących wpisów");
 log(wyn.every(Boolean) ? "OK — audyt akademii" : `BŁĘDY: ${wyn.filter((x) => !x).length}`);

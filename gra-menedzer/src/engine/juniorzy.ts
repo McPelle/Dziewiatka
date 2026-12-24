@@ -14,7 +14,7 @@ import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensja
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
 import { komunikatOdkrycia, mnoznikRozwojuTalentu, profilujTalent, tydzienTalentow } from "./generatorTalentow";
-import { mnoznikNaboru, mnoznikRozwojuAkademii, poNaborzeAkademii, tydzienAkademii } from "./akademia";
+import { GWIAZDKI_CERT, mnoznikNaboru, mnoznikRozwojuAkademii, poNaborzeAkademii, stanAkademii, tydzienAkademii, type PoziomCertyfikatu } from "./akademia";
 import { dataGry } from "./extranet";
 
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
@@ -211,6 +211,28 @@ export function zasiejAkademie(s: StanGry): void {
     const z = adept(s, k, losInt(14, 19), "start"); // pełne spektrum wieku akademii
     k.juniorzy.push(z.id);
   }
+}
+
+/** 2.1.20 [akademia]: minimum liczebności każdej z dwóch grup juniorskich (U-17 i U-19) — MODEL GRY: skład do rozgrywek
+ *  ligi juniorów (11 + rezerwowi), wyższy przy wyższym certyfikacie klubu. Program Certyfikacji PZPN obejmuje drużyny
+ *  dziecięce do U-13 (skrzat–młodzik) i nie podaje liczebności grup U-17/U-19 — stąd model, nie przepis. */
+export function minimumGrupyJuniorow(cert?: PoziomCertyfikatu): number { return 11 + (GWIAZDKI_CERT[cert ?? "brak"] ?? 0); }
+
+/** 2.1.20 [akademia]: nabór dyrektora akademii na przełomie sezonu — gdy gracz nie prowadzi naboru sam (polityka
+ *  `naborDyrektor` ≠ false), akademia uzupełnia grupy U-17 i U-19 do minimum tym samym generatorem adeptów co start akademii
+ *  (jak w klubach AI: nabór bez decyzji gracza). Limit akademii bez zmian. */
+export function naborDyrektoraAkademii(s: StanGry): number {
+  const k = s.kluby[s.mojKlub]; if (!k) return 0;
+  const st = stanAkademii(s); if (st?.polityka.naborDyrektor === false) return 0;
+  k.juniorzy ??= [];
+  const min = minimumGrupyJuniorow(st?.cert.poziom);
+  const jun = () => k.juniorzy!.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z);
+  let u17 = jun().filter((z) => z.wiek <= 17).length, u19 = jun().filter((z) => z.wiek >= 18 && z.wiek <= WIEK_MAKS_JUNIORA).length, dod = 0;
+  const dodaj = (wiek: number) => { const z = adept(s, k, wiek, "start"); (z as { _nabor?: number })._nabor = s.sezon; k.juniorzy!.push(z.id); dod++; };
+  while (u17 < min && k.juniorzy.length < LIMIT_JUNIOROW) { dodaj(losInt(15, 17)); u17++; }
+  while (u19 < min && k.juniorzy.length < LIMIT_JUNIOROW) { dodaj(18); u19++; } // 18 l.: z urodzinami w sezonie (wiekUr) nie przekroczy wieku juniora przed przełomem
+  if (dod) wiadomosc(s, `🧑‍🏫 Dyrektor akademii uzupełnił grupy juniorów o ${dod} ${dod === 1 ? "zawodnika" : "zawodników"} — minimum ${min} w U-17 i U-19, żeby obie drużyny mogły grać w lidze juniorów. Nabór możesz prowadzić sam (polityka akademii).`);
+  return dod;
 }
 
 /** Nabór akademii na starcie sezonu wchodzi do U-21 (zamiast prosto do pierwszego zespołu). */

@@ -131,7 +131,7 @@ import { karaZaKrytyke, ostroscKrytyki } from "./generatorSedziow/kary";
 import { prestizKlubu } from "../data/renoma";
 import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from "./skauting";
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
-import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
+import { juniorzyNowySezon, naborDyrektoraAkademii, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
 import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from "./generatorTalentow";
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
@@ -3417,6 +3417,7 @@ function nowySezonWlasciwy(s: StanGry) {
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
   try { sezonAkademii(s, { ekwiwalent: ekwiwalentPZPN, tabelaJun }); } catch (e) { console.warn("Akademia — przełom sezonu", e); } // engine/akademia: mistrzostwa juniorów, agenci, certyfikat, obóz, zdjęcie roczników, złoty rocznik
+  naborDyrektoraAkademii(s); // 2.1.20 [akademia]: po odejściach (agenci, umowy) dyrektor akademii uzupełnia U-17/U-19 do minimum, gdy gracz nie prowadzi naboru
   awanseSpadkiJun(s);     // awanse/spadki w piramidzie juniorskiej wg minionych tabel (PZPN)
   inicjujRozgrywkiJun(s); // nowe ligi/puchary juniorów wg zaktualizowanych szczebli juniorskich
   // Europejska kampania, jeśli zakwalifikowani w minionym sezonie.
