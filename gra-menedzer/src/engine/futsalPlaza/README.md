@@ -720,6 +720,25 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 
 ### Kalibracja futsalu (2.1.20)\n| miara | norma FE 2025/26 (240 meczów, sprawozdania futsalekstraklasa.pl) | gra przed | gra po |\n|---|---|---|---|\n| gole na mecz | 6,96 (dom 3,82, gość 3,14) | 7,27 (3,94 / 3,33) | 6,91–7,24 |\n| wygrane gosp. / remisy / wygrane gości | 0,48 / 0,15 / 0,37 | 0,50 / **0,10** / 0,41 | 0,47–0,48 / 0,14–0,15 / 0,39 |\n| czerwone kartki na mecz | 0,183 | **0,125** | 0,17–0,19 |\n| żółte kartki na mecz | 1,63 | — (silnik ligi nie liczy żółtych) | — |\nPoprawione tylko miary poza normą (błąd próby 240 meczów): `CZERWONA_SZANSA.futsal` 0,06 → 0,09 na drużynę; `REMIS_FUTSAL` 0,24 — osobny los „remisFE”: część meczów wygranych jednym golem kończy się remisem (zwycięzcy ubywa gola). Losowania wyniku, kartek i fauli bez zmian. Plaża: brak opublikowanych statystyk Ekstraklasy plażowej 2026 — bez zmian (MODEL, luka).
 
+### Rozkład różnicy bramek (2.1.24)
+Dane: oficjalne terminarze fazy zasadniczej Futsal Ekstraklasy z wynikami (futsalekstraklasa.pl/terminarz/sezonRRRRRRRR, Futsal Ekstraklasa sp. z o.o.), sezony 2023/24, 2024/25 (bez 1 meczu bez wyniku), 2025/26 i 2026/27 do 24.12.2026 — 837 meczów, plik `scripts/futsalPlaza3d/daneWynikowFE.json`. Porównanie: `scripts/futsalPlaza3d/rozkladWynikow.ts` (40 sezonów gry).
+
+| miara | dane FE (837) | gra przed — FE / I / II / III liga ZPN | gra po (K = 1,6) — FE / I / II / III |
+|---|---|---|---|
+| gole na mecz | 7,01 (sezony 6,70–7,25) | 7,23 / 7,24 / 7,26 / 7,16 | 7,14 / 7,16 / 7,17 / 7,08 |
+| remisy | 12,5% (11,3–14,6%) | 14,2 / 13,6 / 14,6 / 14,7% | 14,5 / 13,9 / 14,9 / 15,1% |
+| \|różnica\| = 1 | 20,3% | 14,5 / 13,7 / 14,8 / 14,4% | 14,6 / 14,2 / 15,1 / 14,8% |
+| \|różnica\| ≥ 8 | 7,8% | 9,2 / 9,1 / 8,9 / 9,2% | 7,8 / 7,6 / 7,5 / 7,8% |
+| \|różnica\| ≥ 10 | 3,2% (27 meczów) | 3,6 / 3,4 / 3,3 / 3,7% | 2,7 / 2,7 / 2,5 / 2,8% |
+| \|różnica\| ≥ 12 | 0,7% (6) | 1,4 / 1,3 / 1,1 / 1,2% | 0,9 / 0,8 / 0,6 / 0,9% |
+| \|różnica\| ≥ 15 | 0 | 0,2 / 0,3 / 0,2 / 0,2% | 0,1% |
+| maks. | 15:1 (Piast Gliwice – RED DEVILS Chojnice 2024/25); ≥ 12: także 14:1, 13:0 ×2, 13:1, 12:0 | 20:0 | 19:0 |
+
+- Zmiana: `ROZNICA_SIL_FP` / `tlumRoznicy` w liga.ts — wykładnik siły x = Δ/45 tłumiony x → K·tanh(x/K) (x = 0,4 → 0,39; x = 1,18 → 1,00). Te same losowania („mecz” i pozostałe strumienie, ta sama kolejność); rozegrane mecze w zapisach bez zmian.
+- Wynik 0:15 to rzadki skrajny wynik przy dużej różnicy sił, nie błąd modelu: w danych 6 meczów z różnicą ≥ 12 (15:1, 14:1, 13:0 ×2, 13:1, 12:0), średnio 1–2 na sezon; w grze po zmianie ≥ 15 goli różnicy ok. 1 mecz na 1000.
+- Zostaje (MODEL): za mało wyników jednym golem (gra ok. 15%, dane 20%) — gole obu drużyn losowane niezależnie, bez efektu końcówki (lotny bramkarz). REMIS_FUTSAL bez zmian (norma 2.1.20).
+- Luki: I/II liga futsalu i III liga ZPN — brak dostępnych oficjalnych wyników (pzpn.pl i laczynaspilka.pl odpowiadają 403, Wikipedia — 429; nie obchodzono); w niższych ligach ten sam model. Plaża — brak opublikowanych wyników Ekstraklasy plażowej; tłumienie obejmuje też plażę (MODEL): Ekstraklasa plażowa po zmianie 9,04 gola, ≥ 10 — 4,4%.
+
 ### Finanse sekcji — 3 sezony (2.1.20)\n| liga | przychody śr. | saldo śr. (min / max) | deficyt |\n|---|---|---|---|\n| Futsal Ekstraklasa | 699 tys. zł | +15 tys. (+6 / +24 tys.) | 0% |\n| I liga futsalu | 159 tys. | +3 tys. | 0% |\n| II liga futsalu | 54 tys. | +1 tys. (−0,6 / +1,7 tys.) | 8% (do 625 zł) |\n| III liga ZPN | 27 tys. | 0 | 0% |\n| Ekstraklasa plażowa | 67 tys. | +22 tys. | 0% |\n| 1 Liga plażowa | 21 tys. | +1 tys. | 0% |\nPrzed: FE +441 tys. zł na drużynę (brak wynagrodzeń), III liga ZPN 100% na minusie, plaża +237 tys. (sponsorzy na szczeblu III ligi).\n- Zasada planu budżetu klubów 11 × 11 (generatorFinansow): ligi centralne futsalu — fundusz zawodników (wynagrodzenia + premie, premie ≤ 30%) = przychody − pozostałe koszty − `MARGINES` szczebla; amatorzy (III liga ZPN, plaża) — zwrot kosztów, premia `PREMIA_ZWYCIESTWA_AMATOROW.A` × 14, brak pokrywają gmina i składki członków; ochrona meczów — `ochronaAI`.\n- Kwoty z regulaminów: kara 500 zł, gdy co najmniej 5 zawodników drużyny ma kartkę w meczu (Regulamin FE art. 14.2), Superpuchar 10/5 tys. zł, wpisowe plaży, kary za niestawienie.\n- MODEL: szczebel finansowy plaży = liga + 5 (wcześniej + 3), bilety i frekwencja (frekwencja.ts).
 
 ## Luki
