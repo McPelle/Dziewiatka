@@ -161,7 +161,7 @@ import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar"
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
 import { bonusTrudnosci, sprawdzOsiagniecia } from "./osiagniecia";
-import { oczekiwaniaZarzadu, ofertaKupcaAI, premiaRegeneracji, progZwolnieniaPoSezonie, szansaPrzeciazenia, zwolnienieWSezonie } from "./trudnosc/haki";
+import { naciskWspolnikow, oczekiwaniaZarzadu, ofertaKupcaAI, premiaRegeneracji, progZwolnieniaPoSezonie, szansaPrzeciazenia, wlascicielZalozyciel, zwolnienieWSezonie } from "./trudnosc/haki";
 import { rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje, rozrobySwiata, karaZaOprawe, zarejestrujAkcje, karaZaSektorGosci, organDyscyplinarny, planZabezpieczenia } from "./bezpieczenstwo";
 import { meczRelacji, opisMeczuRelacji, planSluzb, opisSluzb, pokazWedrujaca, wedrujacaTydzien, zapewnijTrybuny } from "./trybunyKibicow"; // łatka 1.10: kibice cz. 2 (oba tryby)
 import { profilKibicowMeczu, wiadomosciPrzedMeczem, poMeczuKibicow, gwizdyZaTransfer } from "./kibiceRelacje"; // łatka 1.9: zgody, układy, kosy pierwszych drużyn (oba tryby)
@@ -2024,7 +2024,9 @@ function tydzien(s: StanGry) {
     wiadomosc(s, "Zarząd: klub jest pod kreską! Sprzedaj kogoś albo obetnij pensje.");
   }
   // Zwolnienie dopiero przy naprawdę złej rundzie, w drugiej połowie sezonu.
-  if (zwolnienieWSezonie(s, ileKolejek(s))) { // trudnosc: próg i najwcześniejsza kolejka wg poziomu (Średni: ≤ 8 od 55% sezonu)
+  if (zwolnienieWSezonie(s, ileKolejek(s)) && wlascicielZalozyciel(s)) { // sesja 6: właściciel-założyciel — nacisk zamiast zwolnienia
+    if (naciskWspolnikow(s)) wiadomosc(s, "🏛 Wspólnicy i sponsorzy tracą cierpliwość — wyniki są daleko od celu. Jako właściciel nie możesz zostać zwolniony, ale kibice i pieniądze odejdą, jeśli to się nie zmieni.");
+  } else if (zwolnienieWSezonie(s, ileKolejek(s))) { // trudnosc: próg i najwcześniejsza kolejka wg poziomu (Średni: ≤ 8 od 55% sezonu)
     const o = trenerOtwarty(s); if (o) o.do = s.sezon;
     s.zwolniony = true;
     s.powodWolny = "zwolniony";
@@ -3457,7 +3459,7 @@ function nowySezonWlasciwy(s: StanGry) {
     s.wypadlZPiramidy = undefined;
     s.propozycjaTrenera = undefined;
     ofertyPoWygasnieciu(s);
-  } else if (s.zarzad <= progZwolnieniaPoSezonie(s) || (zarzadPrzedOcena <= 10 && wynik === "spadek") || wygaslKontrakt) { // trudnosc: próg po sezonie wg poziomu (Średni: 5)
+  } else if (!wlascicielZalozyciel(s) && (s.zarzad <= progZwolnieniaPoSezonie(s) || (zarzadPrzedOcena <= 10 && wynik === "spadek") || wygaslKontrakt)) { // sesja 6: właściciel-założyciel nie zwalnia sam siebie // trudnosc: próg po sezonie wg poziomu (Średni: 5)
     const o = trenerOtwarty(s); if (o) o.do = s.sezon - 1; // zamknij etap na ostatnim prowadzonym sezonie
     s.zwolniony = true;
     s.powodWolny = s.zarzad <= progZwolnieniaPoSezonie(s) || zarzadPrzedOcena <= 10 ? "zwolniony" : "wygasl";
@@ -3467,6 +3469,13 @@ function nowySezonWlasciwy(s: StanGry) {
     s.propozycjaTrenera = undefined;
     if (s.powodWolny === "wygasl") ofertyPoWygasnieciu(s);
   } else {
+    if (wlascicielZalozyciel(s) && (s.zarzad <= progZwolnieniaPoSezonie(s) || (zarzadPrzedOcena <= 10 && wynik === "spadek") || wygaslKontrakt)) {
+      // sesja 6: właściciel-założyciel — kontrakt przedłużony, zła ocena sezonu zostaje naciskiem (MODEL)
+      if (wygaslKontrakt) s.trenerKontraktDo = s.sezon + 1;
+      wiadomosc(s, wygaslKontrakt && s.zarzad > progZwolnieniaPoSezonie(s)
+        ? "🏛 Jako właściciel klubu przedłużasz swój kontrakt trenera o kolejny sezon."
+        : "🏛 Wspólnicy są rozczarowani sezonem — jako właściciel zostajesz na ławce, ale cierpliwość sponsorów i kibiców ma granice.");
+    }
     wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${(s.ligi[(s.kluby[s.mojKlub]?.poziom ?? nowyPoziom) - 1] ?? s.ligi[nowyPoziom - 1]).nazwa}. Cel zarządu: ${s.cel}.`);
   }
   try { kapitanowieNowySezon(s); } catch (e) { console.warn("kapitanowie — nowy sezon", e); } // odejścia kapitanów: wicekapitan awansuje, AI dobiera kolejnych
