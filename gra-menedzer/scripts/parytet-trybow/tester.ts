@@ -8671,7 +8671,7 @@ async function sekcja263ZapisJakGraCiagla() {
   ok(przed === po && !!s2.budzetyWe?.k && Object.keys(s2.budzetyWe.k).length >= 40, `plan budżetu ${kl.length} klubów po zapisie identyczny mimo zmian renomy i pojemności (wejścia planu w zapisie: ${Object.keys(s2.budzetyWe?.k ?? {}).length})`);
   const fa = czytaj("src/engine/rownowaga/formacjaAI.ts"), zp = czytaj("src/ui/zapis.ts"), tr = czytaj("src/engine/generatorTreningu/stan.ts");
   ok(/s\.formacjeAI = \{ klucz, m: \{\} \}/.test(fa) && !/new WeakMap/.test(fa), "formacje trenerów AI w kolejce: w stanie gry (s.formacjeAI), nie w pamięci modułu");
-  ok(/filter\(\(z\) => z\?\.at\)/.test(zp) && /if \(!s\.talenty\) zapewnijTalenty/.test(zp) && /if \(s\.budowaWersja == null\) zapewnijBudowe\(s\)/.test(zp) && /some\(\(z\) => z\?\.bio\)\)\) zapewnijBiografie/.test(zp) && !/^\s*sprzatnijTrening\(s\);/m.test(tr.split("export function migrujTrening")[1] ?? ""),
+  ok(/filter\(\(z\) => z\?\.at\)/.test(zp) && /if \(!s\.talenty\) zapewnijTalenty/.test(zp) && /if \(s\.budowaWersja == null\) zapewnijBudowe\(s\)/.test(zp) && /some\(\(z\) => z\?\.bio\)\) zapewnijBiografie/.test(zp) && !/^\s*sprzatnijTrening\(s\);/m.test(tr.split("export function migrujTrening")[1] ?? ""),
     "wczytanie: osoby z ostatniego dnia — umiejętności, budowa i biografia następnego dnia (jak bez przerwy); kotwice talentów tylko przy 1. migracji; sprzątanie treningu tylko co tydzień");
   // krótki przebieg: 110 dni kariery menedżera ze startu z zapisu 2.1.18, w trybie „zapisy” zapis i wczytanie co miesiąc
   const KAT = process.env.DZ_STARE_ZAPISY || path.join(os.tmpdir(), "dz-stare-zapisy");
