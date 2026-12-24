@@ -66,7 +66,7 @@ function tekstury() {
   const ld = new THREE.TextureLoader();
   const t = (url: string, srgb = false, powt = true) => {
     const x = ld.load(url); x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = Math.max(16, anizotropia4k()); // sesja 7: 16 (renderer przycina do maksimum urządzenia) }
+    if (powt) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = Math.max(16, anizotropia4k()); } // sesja 7: 16 (renderer przycina do maksimum urządzenia)
     x.userData.wspolna = true; zarejestrujTeksture(x, { nazwa: "murawa", scena: "wspolne" }); return x;
   };
   _tex = { ta: t(MUR_TRAWA_A), tn: t(MUR_TRAWA_N), za: t(MUR_ZIEMIA_A, true), zn: t(MUR_ZIEMIA_N), mapa: t(MUR_MAPA, false, false) };
