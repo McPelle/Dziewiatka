@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { akceptujPropozycjeSparingu, dataOkresu, nazwaDnia, odwolajSparing, rywaleSparingowi, zaplanujSparing, OBOZY_PRZYG } from "../engine/okres";
-import { dataDniaOkresu, dziennikOkresu, genOkresu, odrzucPropozycje, planDniaOkresu, przelaczNaObozie, sprawdzTerminSparingu, ustawObciazenie, wybierzObozGen, zaplanujDzienMedialny, zaplanujPrezentacje, zaprosJuniora, domyslnySkladObozu } from "../engine/generatorOkresuPrzygotowawczego/gra";
+import { dataDniaOkresu, dziennikOkresu, genOkresu, odrzucPropozycje, planDniaOkresu, przelaczNaObozie, sprawdzTerminSparingu, ustawObciazenie, wybierzObozGen, zaplanujDzienMedialny, zaplanujPrezentacje, zaprosJuniora, domyslnySkladObozu, przelaczTurniejHalowy } from "../engine/generatorOkresuPrzygotowawczego/gra";
 import { OBCIAZENIA, type Obciazenie } from "../engine/generatorOkresuPrzygotowawczego/szczeble";
 import { planyAI } from "../engine/generatorOkresuPrzygotowawczego/ai";
 import { promujJuniora } from "../engine/juniorzy";
@@ -54,8 +54,18 @@ export function SekcjeOkresu({ s, odswiez, odczyt }: { s: StanGry; odswiez: () =
   const skladObozu = new Set(g.skladObozu ?? (g.oboz?.dni ? domyslnySkladObozu(s) : []));
   const dz = dziennikOkresu(s);
   const extraRywale = rywaleSparingowi(s).filter((r) => r.typ === "orlik" || r.typ === "test");
+  const hal = g.halowy; const jaId = s.karieraZawodnika?.zawodnikId;
   return (
     <View>
+      {hal ? (<>
+        {/* P103: turniej halowy w przerwie zimowej (niższe ligi) — mecze poza oficjalnymi statystykami */}
+        <Text style={[st.naglowek, { marginTop: 12 }]}>🏟 Turniej halowy</Text>
+        <Text style={[st.maly, { color: K.tekst }]}>{fmtData(dataDniaOkresu(o, hal.dzien))} · {hal.miejsce} · rywale: {hal.rywale.map((x) => x.nazwa).join(", ")}</Text>
+        {hal.tabela ? hal.tabela.map((w, i) => <Text key={w.nazwa} style={[st.maly, { color: w.nazwa === k.nazwa ? M.akcent : K.tekst }]}>{i + 1}. {w.nazwa} — {w.pkt} pkt, {w.bz}:{w.bs}</Text>)
+          : <Text style={st.maly}>{hal.rezygnacja ? "Klub wycofał zgłoszenie." : "Format i regulamin — organizatora. Mecze poza oficjalnymi statystykami."}</Text>}
+        {jaId ? <Text style={[st.maly, { marginTop: 2 }]}>{hal.sklad.includes(jaId) ? "Jesteś w składzie na turniej (ustala trener)." : "Nie ma Cię w składzie na turniej (ustala trener)."}</Text> : null}
+        {dec && !hal.mecze ? <View style={{ flexDirection: "row", marginTop: 6 }}><Przycisk t={hal.rezygnacja ? "Zgłoś drużynę" : "Wycofaj zgłoszenie"} onPress={() => { const e = przelaczTurniejHalowy(s); if (e) komunikat(e, "Turniej halowy"); odswiez(); }} /></View> : null}
+      </>) : null}
       {terminy.length > 0 && (<>
         <Text style={[st.naglowek, { marginTop: 12 }]}>📅 Najważniejsze terminy</Text>
         {terminy.map((t, i) => <Text key={i} style={st.maly}>• {t.data.slice(8, 10)}.{t.data.slice(5, 7)} — {t.tekst}</Text>)}

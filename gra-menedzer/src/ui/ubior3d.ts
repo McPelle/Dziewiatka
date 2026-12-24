@@ -123,7 +123,7 @@ export function synchronizujProgGetrow(rig: Rig, g: { wariant: string; gora: num
 }
 export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   if (!rig) return;
-  if (ub.nogi) { synchronizujProgGetrow(rig, ub.nogi.getry); getryKompletu(rig, ub); }
+  if (ub.nogi && !rig.korzen.userData.boso) { synchronizujProgGetrow(rig, ub.nogi.getry); getryKompletu(rig, ub); } // 2.1.20 (sesja 5): plaża boso — bez getrów, ochraniaczy i ich opasek
   if (ub.czapka?.rodzaj === "zimowa") czapkaZimowa3d(rig, ub.czapka.kolor); else czapkaBramkarza(rig, ub.czapka?.kolor ?? null); // 1.19 C: czapka zimowa z nawyku
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)

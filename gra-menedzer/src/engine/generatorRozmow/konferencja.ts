@@ -58,7 +58,7 @@ export function dziennikarzGosc(s: StanGry, ziarno: string): Dziennikarz {
 }
 function dziennikarz(s: StanGry, klucz: string, p: number, i: number, trwala?: { imie: string; nazwisko: string; plec: "M" | "K"; wiek: number; dna: number }): Dziennikarz {
   const o = trwala ?? osobaZKlucza(klucz, 0.4);
-  const r = losDna(haszDna(`dz:${klucz.replace(/^dziennikarz:/, "")}`));
+  const r = losDna(o.dna != null ? (o.dna ^ 0x9e3779b9) >>> 0 : haszDna(`dz:${klucz.replace(/^dziennikarz:/, "")}`)); // styl pytań i redakcja z DNA osoby (nadrzędne gracza 23.12; DNA ze stałego klucza osoby)
   // styl zależy od wieku (DNA → wiek): weteran to ktoś po pięćdziesiątce, „młody” nagrywa telefonem przed trzydziestką
   const pulaStyli = STYLE.filter((x) => (x !== "weteran" || o.wiek >= 50) && (x !== "mlody" || o.wiek < 33));
   const styl = pulaStyli[Math.floor(r() * pulaStyli.length)];

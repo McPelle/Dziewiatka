@@ -8,6 +8,23 @@
 import { KRAJE_UEFA_DANE, PIERWSZY_SEZON_DANYCH, RANKING_2025, PUNKTY_POLSKICH, type KrajUefa } from "../../data/kluby-europejskie";
 import type { Etap, HistoriaUefa, Rozg } from "./typy";
 
+/** Annex D.7: współczynniki liczone do tysięcznych części, bez zaokrąglania w górę (obcięcie). */
+export const doTysiecznych = (x: number): number => Math.floor(x * 1000 + 1e-6) / 1000;
+/** Annex D.8 — równe współczynniki klubów: współczynnik z najnowszego sezonu okresu, potem z kolejnych (do pierwszej różnicy),
+ *  potem współczynnik federacji. (Ostatnie kryterium — miejsce w lidze krajowej w ostatnim sezonie — gra pomija: niezależna
+ *  historia lig zagranicznych; przy pełnej równości dalej decyduje klucz klubu.) */
+export function kryteriaRownegoWsp(h: HistoriaUefa | undefined, klucz: string, kraj: string, rok: number, punktyDanych?: number[]): number[] {
+  const out: number[] = []; for (let r = rok - 1; r >= rok - 5; r--) out.push(punktyKlubu(h, klucz, r, punktyDanych));
+  out.push(wspKraju5(h, kraj, rok - 1)); return out;
+}
+/** Porządek rozstawień (malejąco): współczynnik 5-letni, przy równości kryteria Annex D.8 (`tb`). */
+export function porownajWsp(a: { wsp: number; tb?: number[] } | undefined, b: { wsp: number; tb?: number[] } | undefined): number {
+  const d = (b?.wsp ?? 0) - (a?.wsp ?? 0); if (d) return d;
+  const ta = a?.tb ?? [], tb = b?.tb ?? [];
+  for (let i = 0; i < Math.max(ta.length, tb.length); i++) { const x = (tb[i] ?? 0) - (ta[i] ?? 0); if (x) return x; }
+  return 0;
+}
+
 export const KRAJE: Record<string, KrajUefa> = Object.fromEntries(KRAJE_UEFA_DANE.map((k) => [k.kod, k]));
 export const ELIM: Etap[] = ["Q1", "Q2M", "Q2L", "Q3M", "Q3L", "POM", "POL"];
 export const czyElim = (e: Etap) => ELIM.includes(e);
@@ -40,7 +57,7 @@ export function wspSezonowyKraju(h: HistoriaUefa | undefined, kod: string, rok: 
 }
 /** Współczynnik 5-letni federacji po sezonie `rokKonca` (sezony rokKonca-4 … rokKonca). */
 export function wspKraju5(h: HistoriaUefa | undefined, kod: string, rokKonca: number): number {
-  let s = 0; for (let r = rokKonca - 4; r <= rokKonca; r++) s += wspSezonowyKraju(h, kod, r); return Math.round(s * 1000) / 1000;
+  let s = 0; for (let r = rokKonca - 4; r <= rokKonca; r++) s += wspSezonowyKraju(h, kod, r); return doTysiecznych(s);
 }
 /** Ranking federacji, który wyznacza listę dostępu sezonu `rok` (ranking z końca sezonu rok-2). */
 export function rankingDlaSezonu(h: HistoriaUefa | undefined, rok: number): { kolejnosc: string[]; zrodlo: string; punkty: Record<string, number> } {
@@ -51,7 +68,9 @@ export function rankingDlaSezonu(h: HistoriaUefa | undefined, rok: number): { ko
   }
   const punkty: Record<string, number> = {};
   for (const k of KRAJE_UEFA_DANE) punkty[k.kod] = wspKraju5(h, k.kod, koniec);
-  const kolejnosc = KRAJE_UEFA_DANE.map((k) => k.kod).sort((a, b) => punkty[b] - punkty[a] || wspSezonowyKraju(h, b, koniec) - wspSezonowyKraju(h, a, koniec) || a.localeCompare(b));
+  // Annex D.8: przy równych punktach — współczynnik najnowszego sezonu, potem kolejnych (do pierwszej różnicy)
+  const sezonami = (a: string, b: string) => { for (let r = koniec; r >= koniec - 4; r--) { const x = wspSezonowyKraju(h, b, r) - wspSezonowyKraju(h, a, r); if (x) return x; } return 0; };
+  const kolejnosc = KRAJE_UEFA_DANE.map((k) => k.kod).sort((a, b) => punkty[b] - punkty[a] || sezonami(a, b) || a.localeCompare(b));
   const gra = koniec >= PIERWSZY_SEZON_DANYCH + 5;
   return { kolejnosc, zrodlo: gra ? `ranking ${koniec + 1} (sezony ${koniec - 4}/${String(koniec - 3).slice(2)}–${koniec}/${String(koniec + 1).slice(2)}, w tym wyniki z gry)` : `ranking UEFA ${koniec + 1} (oficjalne współczynniki)`, punkty };
 }
@@ -69,7 +88,7 @@ export function punktyKlubu(h: HistoriaUefa | undefined, klucz: string, rok: num
 /** Współczynnik klubowy do rozstawień w sezonie `rok`: suma 5 sezonów rok-5 … rok-1 lub 20% współczynnika federacji. */
 export function wspKlubu(h: HistoriaUefa | undefined, klucz: string, kraj: string, rok: number, punktyDanych?: number[]): number {
   let s = 0; for (let r = rok - 5; r <= rok - 1; r++) s += punktyKlubu(h, klucz, r, punktyDanych);
-  return Math.round(Math.max(s, 0.2 * wspKraju5(h, kraj, rok - 1)) * 1000) / 1000;
+  return doTysiecznych(Math.max(s, 0.2 * wspKraju5(h, kraj, rok - 1)));
 }
 /** Punkty polskiego klubu z danych UEFA 2021/22–2025/26 (ranking klubowy 2026). */
 export const punktyPolskiegoKlubu = (nazwa: string): number[] | undefined => PUNKTY_POLSKICH[nazwa];

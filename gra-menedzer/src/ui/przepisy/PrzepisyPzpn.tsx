@@ -12,6 +12,7 @@ import { przepisyStanBez } from "../../engine/przepisyPzpn/typy";
 import type { Cennik } from "../../engine/przepisyPzpn/typy";
 import { K, st } from "../styl";
 import { M } from "../motyw";
+import { SEZON_PRZEPISOW, protokolyMojejDruzyny, zmianySezonuDlaGracza } from "../../engine/centrumPrzepisow"; // P120: centrum przepisów sezonu
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const ETAP: Record<string, string> = { brak: "przed procedurą", wniosek: "zbieranie dokumentów (do 31 marca)", zlozony: "wniosek złożony — czeka na decyzję komisji", decyzja: "decyzja pierwszej instancji — trwa odwołanie", odwolanie: "odwołanie", ostateczna: "decyzja ostateczna" };
@@ -35,9 +36,25 @@ export function PrzepisyPzpn({ s, odswiez }: { s: StanGry; odswiez: () => void }
   const piwo = piwoDozwolone(s);
   const bil = stan?.cennikBilans?.sezon === s.sezon ? stan.cennikBilans : undefined;
   const przerwane = (stan?.przerwane ?? []).slice(0, 6);
+  const [otwarta, setOtwarta] = useState<string | null>(null); // P120
+  const zmiany = zmianySezonuDlaGracza(s), zdarzPrzepisow = protokolyMojejDruzyny(s).length;
   const przelacz = (k: keyof Cennik) => { ustawCennik(s, { [k]: !c[k] }); setT((x) => x + 1); odswiez(); };
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}>
+      {/* P120: centrum przepisów sezonu — zmiany IFAB / PZPN / ZPN i ich skutki w grze */}
+      <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
+        <Text style={st.naglowek}>📘 Nowe przepisy sezonu {SEZON_PRZEPISOW}/{String((SEZON_PRZEPISOW + 1) % 100).padStart(2, "0")}</Text>
+        <Text style={st.maly}>Co się zmieniło i jak działa w grze — tak samo w meczu symulowanym i granym.{zdarzPrzepisow ? ` W Twoich meczach w tym sezonie sędziowie stosowali Przepisy Gry w szczególnych sytuacjach ${zdarzPrzepisow} ${zdarzPrzepisow === 1 ? "raz" : "razy"}.` : ""}</Text>
+        {zmiany.map((z) => (
+          <Pressable key={z.id} onPress={() => setOtwarta(otwarta === z.id ? null : z.id)} accessibilityRole="button" accessibilityState={{ expanded: otwarta === z.id }} style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", minHeight: 40 }}>
+            <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}><Text style={{ color: M.akcent }}>{z.organ}</Text> · {z.tytul} {otwarta === z.id ? "▴" : "▾"}</Text>
+            {otwarta === z.id ? (<>
+              <Text style={[st.maly, { color: K.tekst, marginTop: 3 }]}>{z.co}</Text>
+              <Text style={[st.maly, { marginTop: 3 }]}>🎮 W grze: {z.wGrze}</Text>
+            </>) : null}
+          </Pressable>
+        ))}
+      </View>
       {licencjaCyklAktywny(s) && (
         <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
           <Text style={st.naglowek}>📑 Licencja na przyszły sezon</Text>

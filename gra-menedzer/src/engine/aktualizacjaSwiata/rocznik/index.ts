@@ -70,7 +70,7 @@ export function zastosujPaczkiSwiata(s: StanGry, paczki: readonly PaczkaSwiata[]
   for (const p of zalegle) {
     raport.paczki.push(p.numer);
     for (const z of p.zmiany) {
-      if (!p.zrodla.some((x) => x.id === z.zrodlo)) { raport.pominiete.push({ zmiana: opisZmiany(z), powod: "brak źródła w paczce" }); continue; }
+      if (!p.zrodla.some((x) => x.id === z.zrodlo)) { raport.pominiete.push({ zmiana: opisZmiany(z), powod: "zmiana spoza tej paczki" }); continue; }
       jedna(p.numer, z);
     }
     raport.luki.push(...p.luki);

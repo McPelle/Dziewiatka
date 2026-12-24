@@ -3,6 +3,7 @@
 // (bez sortowania przezroczystości — tanio na iPhonie). Krótkie fryzury zostają malowane na „czapce” modelu.
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
+import { atlasWlosow } from "./tekstura";
 import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
@@ -38,6 +39,34 @@ export function teksturaWlosowModelu(): THREE.Texture | null {
   const t = new THREE.CanvasTexture(z.image as HTMLCanvasElement); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   texModelu = t; return t;
 }
+let texModelu4k: THREE.Texture | null = null;
+/** 2.1.20 (E2): atlas pasm postaci 4K (tekstura.atlasWlosow(3): 1152×768, podkład kosmyka, węższy zakres jasności nitek). */
+export function teksturaWlosowModelu4k(): THREE.Texture | null {
+  if (texModelu4k) return texModelu4k;
+  const c = atlasWlosow(3); if (!c) return teksturaWlosowModelu();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  texModelu4k = t; return t;
+}
+let texRdzenia4k: THREE.Texture | null = null;
+/** 2.1.20 (E2 POWRÓT 1, pkt 4): rdzeń długiej fryzury — z atlasu 4K: alfa pasm rozmyta (okno ~11 px) i progowana: wnętrze każdej
+ *  karty pełne (bez prześwitów tła między nitkami), brzegi karty (zewnętrzne ~10–15 %) puste — tam miękka alfa kart zewnętrznych. */
+export function teksturaRdzenia4k(): THREE.Texture | null {
+  if (texRdzenia4k) return texRdzenia4k;
+  const src = atlasWlosow(3); if (!src) return null;
+  const W = src.width, H = src.height, g = src.getContext("2d"); if (!g) return null;
+  const d = g.getImageData(0, 0, W, H), A = new Float32Array(W * H), B = new Float32Array(W * H), R = 7;
+  for (let i = 0; i < W * H; i++) A[i] = d.data[i * 4 + 3] / 255;
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = -R; x <= R; x++) s += A[y * W + Math.min(W - 1, Math.max(0, x))];
+    for (let x = 0; x < W; x++) { B[y * W + x] = s / (2 * R + 1); s += A[y * W + Math.min(W - 1, x + R + 1)] - A[y * W + Math.max(0, x - R)]; } }
+  for (let x = 0; x < W; x++) { let s = 0; for (let y = -R; y <= R; y++) s += B[Math.min(H - 1, Math.max(0, y)) * W + x];
+    for (let y = 0; y < H; y++) { A[y * W + x] = s / (2 * R + 1); s += B[Math.min(H - 1, y + R + 1) * W + x] - B[Math.max(0, y - R) * W + x]; } }
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g2 = c.getContext("2d"); if (!g2) return null;
+  const o = g2.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const pel = A[i] > 0.3 ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = 150; o.data[i * 4 + 3] = pel; }
+  g2.putImageData(o, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  texRdzenia4k = t; return t;
+}
 const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
 /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy
  *  i czapka włosów (korzenie, mapa promieni czaszki) + barki koszulki (mapa wysokości ramion). Karty rosną z prawdziwej czaszki
@@ -67,7 +96,9 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // korzenie nie na małżowinie 4K (maska portretu zna ucho głowy portretu — niżej i mniejsze): ta sama elipsoida co farba włosów
   const ucho = (x: number, y: number, z2: number) => ss(1.25, 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
-  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod, opaska: p.opaska > 0 });
+  // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
+  const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1;
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF, dlugosc: dlug, lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
@@ -76,14 +107,23 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
  *  `g4k` — głowa postaci 4K (glowaKart4k): karty na jej czaszce. */
 export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?: GlowaKart | null): THREE.Mesh | null {
   if (!maKartyWScenie(p)) return null;
-  const tex = teksturaWlosowModelu(); if (!tex) return null;
+  const tex = g4k ? teksturaWlosowModelu4k() : teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
   // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
   const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
-    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.35, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
+    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.15, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
+  if (g4k && geo.getAttribute("tangent")) { mat.anisotropy = 0.85; mat.specularIntensity = 0.45; mat.roughness = 0.45; } // 2.1.20 (E2): pas połysku wzdłuż włosów (jak Gra B N10), styczne = kierunek pasma
   mat.name = "WlosyKarty";
   const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
+  // 2.1.20 (E2 POWRÓT 1, pkt 4): długie fryzury 4K — nieprzezroczysty rdzeń pod kartami (ta sama geometria, pełne wnętrza kart,
+  // ciemniejszy jak głąb włosów, cofnięty polygonOffset): masa włosów bez prześwitów tła, miękka alfa tylko na brzegach (Gra B N10)
+  const tR = g4k && ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? teksturaRdzenia4k() : null;
+  if (tR) {
+    const mr = new THREE.MeshStandardMaterial({ color: kolor.clone().multiplyScalar(0.72), map: tR, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75, metalness: 0,
+      vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.08, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+    mr.name = "WlosyRdzen"; const r = new THREE.Mesh(geo, mr); r.name = "wlosyRdzen"; r.castShadow = false; r.receiveShadow = false; r.renderOrder = -1; r.userData.czesc = "WlosyKarty"; m.add(r);
+  }
   return m;
 }
 
@@ -101,9 +141,16 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
     const ix = Array.from(w.idx), B = w.base, wUchu = (i: number) => !g4k && Math.hypot((Math.abs(B[i * 3]) - 0.077) / 0.026, (B[i * 3 + 1] + 0.011) / 0.05, (B[i * 3 + 2] + 0.08) / 0.036) < 1;
     const zost: number[] = []; for (let t = 0; t < ix.length; t += 3) if (!wUchu(ix[t]) && !wUchu(ix[t + 1]) && !wUchu(ix[t + 2])) zost.push(ix[t], ix[t + 1], ix[t + 2]);
     geo.setIndex(new THREE.BufferAttribute(w.nV > 65535 ? Uint32Array.from(zost) : Uint16Array.from(zost), 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    if (g4k) { // 2.1.20 (E2): fryzura cieniowana jak jedna objętość — normalna promieniowa od środka czaszki (×0,75) + normalna karty;
+      // same normalne cienkich kart dawały przypadkowe błyski pasm („słoma”), w Grze B (N10) włosy mają miękki gradient bryły
+      const N = geo.getAttribute("normal") as THREE.BufferAttribute, v = new THREE.Vector3(), q = new THREE.Vector3();
+      for (let i = 0; i < w.nV; i++) { q.set(B[i * 3], B[i * 3 + 1] - 0.012, B[i * 3 + 2] + 0.072).normalize(); v.set(N.getX(i), N.getY(i), N.getZ(i)); if (v.dot(q) < 0) v.negate(); v.multiplyScalar(0.25).addScaledVector(q, 0.75).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
+    }
+    if (g4k && w.tan) { const T = new Float32Array(w.nV * 4); for (let i = 0; i < w.nV; i++) { T[i * 4] = w.tan[i * 3]; T[i * 4 + 1] = w.tan[i * 3 + 1]; T[i * 4 + 2] = w.tan[i * 3 + 2]; T[i * 4 + 3] = 1; } geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4)); } // 2.1.20: połysk anizotropowy wzdłuż pasma
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
-      for (let i = 0; i < w.nV; i++) { const t = w.t[i], f = 0.38 + 0.62 * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+      for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)
+        const f = (0.38 + 0.62 * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * glab; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
       geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
     }
     geometrie.set(k, geo);

@@ -261,8 +261,9 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   // getry nad kolano z wyboru (sceny bez pełnego ubioru meczowego; z ubiorem robi to warstwyPoUtworzeniu tym samym silnikiem)
   const g = wariantGetrow(id, o.dna, { temp: 15 }, o.rola === "bramkarz", o.wiek);
   // 2.1.11: do kolana — kolor getra na skórze tuż pod rzepkę (nad siatką getra 0,506 m); nad kolano — także rękaw getra (geometria, WebGPU)
-  if (g.wariant !== "zrolowane" && g.gora > WYSOKOSC_GETRA.siatka + 0.001) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
-  if (g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
+  const boso = !!rig.korzen.userData.boso; // 2.1.20: plaża (Przepis 4 BSWW) — bez getrów i ochraniaczy
+  if (!boso && g.wariant !== "zrolowane" && g.gora > WYSOKOSC_GETRA.siatka + 0.001) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
+  if (!boso && g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
   // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
   if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);
   return { wpuszczona: wp, tejpy: tj, opaska: op, fryzura: fm, plaster: c.plasterNos, tatuaz: c.tatuazMiejsce } as ReturnType<typeof nalozSprzetOsoby>;

@@ -35,6 +35,30 @@ export function startZHali(s: StanGry, domId: string, goscId: string, widzow: nu
   return { ...b, klucz: `${domId}:hala:${o.nazwaHali ?? ""}`, pojemnosc: poj, zadaszenie: "pelne", hala: o.hala ?? {}, pogoda: undefined, noc: undefined };
 }
 
+/** Sesja 7: start dźwięku meczu piłki plażowej — plener na piasku (krótki pogłos, ptaki, gwar promenady, wiatr z pogody),
+ *  trybuna z rusztowania. `morze: false` — boisko plażowe w głębi lądu (mniej ptaków). Pojemność domyślnie 800 (typowa arena). */
+export function startZPlazy(s: StanGry, domId: string, goscId: string, widzow: number, pogoda?: KodPogody | string, o: { pojemnosc?: number; nazwa?: string; morze?: boolean } = {}): StartDzwieku {
+  const b = startZMeczu(s, domId, goscId, widzow, pogoda, false), poj = Math.max(widzow, o.pojemnosc ?? 800);
+  return { ...b, klucz: `${domId}:plaza:${o.nazwa ?? ""}`, pojemnosc: poj, zadaszenie: "brak", konstrukcja: "modulowa", plaza: { morze: o.morze }, noc: undefined };
+}
+
+/** Sesja 7: start dźwięku hali (futsal) albo plaży z samego obiektu — dla drużyn, które nie są klubami świata (ligi hali i plaży
+ *  sesji 3). Futsal: pogłos z wymiarów hali (Sabine, echo trzepoczące), plaża: plener na piasku (`plaza`). Atmosfera wg szczebla. */
+export function startZObiektuFP(o: {
+  dysc: "futsal" | "plaza"; gospodarz: string; gosc: string; poziom: number; widzow: number; pojemnosc: number;
+  hala?: WymiaryHali; nazwaHali?: string; pogoda?: KodPogody | string; morze?: boolean; sedzia?: string; klucz?: string; uefa?: boolean; derby?: boolean;
+}): StartDzwieku {
+  const fut = o.dysc === "futsal", poj = Math.max(o.widzow, o.pojemnosc || 0, 50);
+  const kp = ["slonce", "pochmurno", "wiatr", "deszcz", "sztorm", "snieg", "mroz", "mgla", "upal"].includes(String(o.pogoda)) ? (o.pogoda as KodPogody) : undefined;
+  const a = atmosferaMeczu({ poziom: o.poziom, pojemnosc: poj, widzow: o.widzow, uefa: o.uefa, derby: o.derby });
+  return {
+    klucz: o.klucz ?? `fp:${o.dysc}:${o.gospodarz}:${o.nazwaHali ?? ""}`, pojemnosc: poj, poziom: o.poziom, zadaszenie: fut ? "pelne" : "brak",
+    konstrukcja: fut ? undefined : "modulowa", nazwaKlubu: o.gospodarz, gospodarz: o.gospodarz, gosc: o.gosc, widzow: o.widzow,
+    sedzia: o.sedzia ?? `sedziaFP:${o.dysc}:${o.gospodarz}:${o.gosc}`, mlyn: a.mlyn || undefined, zapal: a.zapal, emocja: a.emocja,
+    ...(fut ? { hala: o.hala ?? {} } : { plaza: { morze: o.morze }, pogoda: kp }),
+  };
+}
+
 /** Dźwięki jednej minuty meczu (wołać po krokMinuty). `czasMs` — ile trwa minuta na ekranie. */
 export function dzwiekMinuty(s: StanGry, m: MeczLive, czasMs: number, o: { boisko: boolean; pozniej: (f: () => void, ms: number) => void }) {
   if (!dzwiekMeczu.aktywny) return;

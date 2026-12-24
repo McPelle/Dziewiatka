@@ -38,11 +38,7 @@ export const KURSY_TRENERA: Record<"C" | "B" | "A" | "PRO" | "BA", { nazwa: stri
   PRO: { nazwa: "Kurs UEFA Pro", tygodnie: KURSY.PRO.tygodnie, koszt: KURSY.PRO.koszt, daje: "PRO" },
   BA: { nazwa: "Kurs UEFA B+A dla byłych zawodników", tygodnie: KURSY.PRO.tygodnie, koszt: KURSY.A.koszt, daje: "A" },
 };
-/** Wymagany odstęp (sezony) między dyplomem a kolejnym kursem: „co najmniej rok przed rozpoczęciem”. */
-export const ODSTEP_KURSOW = 1;
-/** Staż zawodniczy uprawniający do skrótów: 5 lat na III lidze lub wyżej (poziom ≤ 4) → od razu UEFA B; 7 lat
- *  Ekstraklasa/I liga (poziom ≤ 2) → kurs B+A. */
-export const STAZ_B = { lat: 5, poziomMaks: 4 }, STAZ_BA = { lat: 7, poziomMaks: 2 };
+export { ODSTEP_KURSOW, STAZ_B, STAZ_BA } from "./staleKursow"; // P111: osobny moduł (bez cyklu z licencje.ts)
 /** Ważność licencji trenerskiej (lata). */
 export const WAZNOSC_LICENCJI = 3;
 

@@ -20,6 +20,13 @@ import { TablicaMeczu } from "../ds/ekranyGry";
 import { TytulSekcji, ZnakWyniku, rodzajWyniku } from "../ds/ekrany";
 import { Ikona } from "../Ikona";
 import { KOL, PROM } from "../ds/tokeny";
+import { Pressable } from "react-native";
+import { useState } from "react";
+import { RozbicieNoty } from "./RozbicieNoty"; // P46: plusy i minusy noty
+import { StatystykiMeczu } from "./StatystykiMeczu"; // P44
+import { ProtokolMeczu } from "./ProtokolMeczu"; // P47
+import { statystykiWyniku } from "../../engine/statystykiMeczu";
+import { rozbicieZWyniku } from "../../engine/rozbicieNoty";
 import { kaskada } from "../ds/ruch";
 
 /** Znak zdarzenia w przebiegu meczu: ikona wektorowa (gol, zmiana, kontuzja, VAR) albo kartka w kolorze (zamiast emoji). */
@@ -73,7 +80,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             const gol = z.typ === "gol" || z.typ === "samoboj";
             const opis = z.typ === "gol" ? `${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
               : z.typ === "samoboj" ? z.opis
-              : z.typ === "var" || z.typ === "przepis" ? `${z.opis}${numerPrzepisu(z) ? ` · ${numerPrzepisu(z)}` : ""}` // P18: numer przepisu IFAB; przepis: rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu (engine/przepisyIfab)
+              : z.typ === "var" || z.typ === "przepis" ? `${z.typ === "przepis" && zaw && /^opatrywany/.test(z.opis) ? `${nazw} — ${z.opis}` : z.opis}${numerPrzepisu(z) ? ` · ${numerPrzepisu(z)}` : ""}` // P18: numer przepisu IFAB; przepis: rzut sędziowski, procedura karnego, wolny pośredni, gol z wrzutu (engine/przepisyIfab); 2.1.22: opieka po faulu — z nazwiskiem zawodnika
               : (z.typ === "zolta" || z.typ === "czerwona") && powodKartkiZOpisu(z) ? `${nazw} (${powodKartkiZOpisu(z)})` // #38 rezerwowy; P8/P108: powód kartki (Przepis 12)
               : nazw;
             const Opis = <View style={{ flex: 1, flexDirection: lewo ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
@@ -114,24 +121,8 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
           {(() => { let t: string | undefined; try { t = kartaObserwatora(s, w); } catch { t = undefined; } return t ? <Text style={[st.maly, { textAlign: "center", color: K.szary, marginTop: 2 }]}>{t}</Text> : null; })() /* studio sędziów: historia ocen obserwatora */}
         </View>
       )}
-      {w.staty && (
-        <View style={{ marginTop: 6 }}>
-          <TytulSekcji wKarcie tytul="Statystyki meczu" />
-          {([
-            ["Posiadanie", `${w.staty.pos[0]}%`, `${w.staty.pos[1]}%`],
-            ...(w.staty.xg ? [["xG (oczek. gole)", dec(w.staty.xg[0], 1), dec(w.staty.xg[1], 1)] as const] : []),
-            ["Strzały", w.staty.strz[0], w.staty.strz[1]],
-            ["Celne", w.staty.celne[0], w.staty.celne[1]],
-            ...(w.staty.obronione ? [["Obrony bramkarza", w.staty.obronione[0], w.staty.obronione[1]] as const] : []),
-            ...(w.staty.slupki && (w.staty.slupki[0] || w.staty.slupki[1]) ? [["Słupki/poprzeczki", w.staty.slupki[0], w.staty.slupki[1]] as const] : []),
-            ["Rożne", w.staty.rozne[0], w.staty.rozne[1]],
-            ...(w.staty.spalone ? [["Spalone", w.staty.spalone[0], w.staty.spalone[1]] as const] : []),
-            ...(w.staty.faule ? [["Faule", w.staty.faule[0], w.staty.faule[1]] as const] : []),
-          ] as const).map(([et, a, b], i) => (
-            <PasekStatystyki key={i} et={et} a={a} b={b} />
-          ))}
-        </View>
-      )}
+      {(() => { const sm = statystykiWyniku(w); return sm ? <View style={{ marginTop: 6 }}><TytulSekcji wKarcie tytul="Statystyki meczu" /><StatystykiMeczu st={sm} /></View> : null; })() /* P44: wspólne pełne statystyki (engine/statystykiMeczu) */}
+      <ProtokolMeczu s={s} w={w} /* P47: protokół jak w Extranecie */ />
       <OcenyMeczu s={s} w={w} />
       <AnalizaPoMeczu s={s} a={analizaDlaWyniku(s, w)} /* realizm meczu: heatmapy, xG, skróty (mecze obejrzane na żywo) */ />
     </View>
@@ -139,26 +130,9 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
 }
 
 /** Statystyka meczu jak w grach konsolowych: wartości po bokach, etykieta pośrodku, pod spodem dwustronny pasek proporcji. */
-function PasekStatystyki({ et, a, b }: { et: string; a: string | number; b: string | number }) {
-  const na = parseFloat(String(a).replace(",", ".")) || 0, nb = parseFloat(String(b).replace(",", ".")) || 0;
-  const suma = na + nb; const pa = suma > 0 ? (na / suma) * 100 : 50;
-  return (
-    <View style={{ paddingVertical: 4 }}>
-      <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-        <Text style={[st.tekst, { width: 44, fontWeight: "800", color: na > nb ? K.tekst : K.szary }]}>{a}</Text>
-        <Text style={[st.maly, { flex: 1, textAlign: "center", fontSize: 12.5 }]} numberOfLines={1}>{et}</Text>
-        <Text style={[st.tekst, { width: 44, textAlign: "right", fontWeight: "800", color: nb > na ? K.tekst : K.szary }]}>{b}</Text>
-      </View>
-      <View style={{ flexDirection: "row", height: 5, marginTop: 3, gap: 3 }}>
-        <View style={{ flex: 1, alignItems: "flex-end", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${pa}%`, height: 5, backgroundColor: na >= nb ? M.akcent : "#8a9bb0", borderRadius: 3 }} /></View>
-        <View style={{ flex: 1, backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}><View style={{ width: `${100 - pa}%`, height: 5, backgroundColor: nb >= na ? K.niebieski : "#8a9bb0", borderRadius: 3 }} /></View>
-      </View>
-    </View>
-  );
-}
-
 /** Oceny Twoich zawodników z ostatniego meczu (1–10) + zawodnik meczu. */
 function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
+  const [otwarty, setOtwarty] = useState<string | null>(null); // P46: rozbicie noty po dotknięciu wiersza
   // oceny zapisane przy tym meczu; starsze zapisy gry — tylko gdy to ostatni mecz
   const ost = ostatniMecz(s);
   const zrodlo = w.oceny ?? (ost && ost.dom === w.dom && ost.gosc === w.gosc && ost.gd === w.gd && ost.gg === w.gg ? s.ostatnieOceny : undefined);
@@ -177,14 +151,18 @@ function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
       )}
       {oceny.map((o, i) => {
         const z = s.zawodnicy[o.id];
+        const rb = otwarty === o.id ? rozbicieZWyniku(s, { ...w, oceny: zrodlo }, o.id) : null;
         return (
-          <View key={o.id} style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, ...kaskada(i, 25) }]}>
+          <View key={o.id}>
+          <Pressable onPress={() => setOtwarty(otwarty === o.id ? null : o.id)} accessibilityRole="button" accessibilityLabel={`${z.imie} ${z.nazwisko}, nota ${dec(o.ocena, 1)} — pokaż rozbicie noty`} style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, ...kaskada(i, 25) }]}>
             <TwarzZawodnika s={s} z={z} rozmiar={30} />
             <View style={{ marginHorizontal: 8 }}><PlakietkaPoz poz={z.poz} maly /></View>
             <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
             <View style={{ width: 44, height: 26, borderRadius: PROM.xs, backgroundColor: KOLOR_OCENY(o.ocena), alignItems: "center", justifyContent: "center", ...web({ boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.4)" }) }}>
               <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 13 }}>{dec(o.ocena, 1)}</Text>
             </View>
+          </Pressable>
+          {rb ? <View style={{ paddingHorizontal: 6, paddingBottom: 6 }}><RozbicieNoty r={rb} /></View> : null}
           </View>
         );
       })}

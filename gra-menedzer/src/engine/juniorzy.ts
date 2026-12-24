@@ -3,6 +3,7 @@
 //  - juniorzy szybko rozwijają się (gra U-21 + szkolenie), poziom akademii przyspiesza,
 //  - możesz promować juniora do pierwszego zespołu; absolwenci (>21 l.) awansują albo odchodzą.
 // Juniorzy mają klubId = Twój klub, ale NIE są w k.zawodnicy (dopóki ich nie promujesz) — stąd osobna lista k.juniorzy.
+import { szlifStyluAkademii } from "./aiKlubu/stylKlubu";
 import { blokadaPowolania, rozpocznijPrzyjecie } from "./przepisyKadrowe/przyjeciaAkademii"; // punkt 43 (#24)
 import { mozeGracWSeniorach } from "./mecz";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -68,6 +69,7 @@ function adept(s: StanGry, k: Klub, wiekZadany?: number, wejscie: "start" | "uli
   z.zawieszenie = 0;
   z.kariera = [{ klub: k.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
   z.wychowanek = k.nazwa; // adept Twojej akademii = wychowanek klubu
+  szlifStyluAkademii(s, k, z); // 2.1.22 P40: akademia uczy pod styl klubu (każdy klub)
   profilujTalent(s, z, k, wejscie); // generatorTalentow: chłopiec z rocznika akademii — miejscowość, szkółka, profil rozwoju, perełka
   z.pochodzenie ??= miastoRegionu(s, k); // wychowanek pochodzi z miasta w województwie klubu (B2)
   return z;

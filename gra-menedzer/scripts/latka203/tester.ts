@@ -408,6 +408,8 @@ function przebiegKondycji(R: ReturnType<typeof nowyRaport>, s: StanGry, m: MeczL
   while (!m.koniec && n++ < 400) {
     const byl = naBoiskuZ(m, id);
     krokMinuty(s, m); if (m.oczy?.moment) decyzjaAuto(m);
+    // uraz śledzonego w meczu (np. protokół wstrząśnienia: kondycja ~30%) to nie zmęczenie — koniec pomiaru tego meczu (bez 90′)
+    if ((m.urazy ?? []).some((u) => u.id === id)) return { start, k90: undefined, seria };
     if (!byl || !naBoiskuZ(m, id)) { pop = s.zawodnicy[id].kondycja; popPol = m.polowa; continue; }
     const k = s.zawodnicy[id].kondycja;
     if (kondycjaNaZywo(s, id) !== Math.round(k)) R.dodaj(`${tag}: HUD ${kondycjaNaZywo(s, id)}% ≠ silnik ${Math.round(k)}%`);

@@ -911,3 +911,43 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Obraz hali jest prześwietlony (ekspozycja sceny 11 × 11 w hali — do uzgodnienia z sesją 4). Na plaży kadr powtórki jest nisko i daleko. Opcje stroju (modelPostaci: boso / IC) musi odczytać scena sesji 4 przy stworzModel.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Dźwięk meczu 3D w hali i na plaży: trybuny, pogłos prawdziwej hali, komentator i spiker z relacji (2.1.20, KONTROLA 120)
+- **Zrobione:** dzwiekFP.ts (start dźwięku, wypowiedzi z relacji), podpięcie w Mecz3DFP, kontrola w sekcji 100.
+- **Źródło:** akustyka hali: sesja 7 (Sabine); relacja: engine/futsalPlaza/relacja.
+- **Model gry:** zapełnienie trybun 60%, pogoda plaży słońce, opóźnienia wypowiedzi.
+- **Ryzyka:** Głosy neuronowe (glosy/) przygotowują kwestie w tle tylko dla 11 × 11. W hali pierwsza kwestia może zabrzmieć z opóźnieniem syntezy. Muzyka plażowa czeka na sesję 7.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Gole Ekstraklasy: mecz na żywo = symulowany (NA_ZYWO.korekta EK 0,86 → 0,785, KONTROLA 121)
+- **Zrobione:** Laboratorium EK po scaleniach: sim 2,82 / live 3,09 (przed scaleniem 2,83 / 3,14). korekta[0] 0,86 → 0,785 (proporcja 2,82 / 3,09). Po zmianie, 2 × 500 meczów na żywo (ziarna 42, 43): 2,75 i 2,76; symulacja 2,84 / 2,57 (średnio ok. 2,76 z wcześniejszymi 801 meczami: 2,82). Norma 2,75 ± 0,2 [E]. Żółte bez zmian (4,06 / 4,11 na żywo).
+- **Źródło:** Ekstraklasa 2018–2025 [E] (README laboratorium).
+- **Model gry:** korekta modelu minutowego (MODEL, mierzona symulatorem).
+- **Ryzyka:** Mecz gracza w tle (model na żywo) też strzela mniej — tak samo jak mecz symulowany.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Tabela strojów futsalu i plaży: przepis → stan w grze → ✓/✗ (zbliżenia, 2.1.19, KONTROLA 122)
+- **Zrobione:** Zbliżenia stroju w hali i na plaży (przód, plecy, stopy) na gałęzi sesji 3 i z kodem sesji 5 scalonym tylko do podglądu; tabela w README.
+- **Źródło:** FIFA Futsal 2025/26 Law 2, 4, 6; FIFA Beach Soccer 2024/25 Law 2, 4, 6; Futsal Ekstraklasa art. 32; PZPN piłka plażowa 2026; UEFA Futsal CL 2026/27 art. 37.
+- **Model gry:** sędzia na plaży boso (praktyka BSWW, brak tekstu przepisu).
+- **Ryzyka:** Opaska kapitana i sędziowie nie występują w scenie hali — sesja 4 / 5.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Kontrakty strojowe i sponsorzy hali i plaży ze wspólnego kodu piłki 11-osobowej (2.1.20, KONTROLA 123)
+- **Zrobione:** umowy.ts (bez kopii — tylko wywołania wspólnych funkcji), widok i linia w panelu, kontrola w sekcji 100 (te same umowy co umowyKlubu, ta sama marka butów co 11 × 11).
+- **Źródło:** —
+- **Model gry:** szczebel finansowy = liga + 3.
+- **Ryzyka:** Przychody z tych umów nie zasilają jeszcze budzet.ts (następny krok wyrównania). Sponsor i producent nie są jeszcze nadrukowane na strojach w scenie 3D hali — scena sesji 4 bierze barwy drużyn.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
+
+## Nadruki na strojach hali i plaży w scenie 3D: sponsorzy, producent, herb — wspólny malarz 11 × 11 (2.1.19, KONTROLA 124)
+- **Zrobione:** reklamyStrojuFP, HalaSceny.projekt, malowanie kompletu w MeczGrany3D (poprawka w obszarze sesji 4, 626fb1c92), herb w Mecz3DFP i w harnessie; podgląd zbliżeń.
+- **Źródło:** herby: futsalekstraklasa.pl (KONTROLA 100); zasady reklam: generatorReklamStroju (PZPN, liga).
+- **Model gry:** zasady reklam ligi na szczeblu finansowym drużyny.
+- **Ryzyka:** Brak nazwisk (skład zastępczy bez osób) i naszywki rozgrywek hali i plaży.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

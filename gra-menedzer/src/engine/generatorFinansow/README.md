@@ -27,6 +27,15 @@ ma **własny, realny plan budżetu na sezon**: skąd ma pieniądze i na co je wy
    Kasa ponad roczny budżet idzie w inwestycje/spłatę pożyczek (nie rośnie w nieskończoność).
 5. Klub gracza: dotacja + stali partnerzy (70% puli planu) + dopłata właściciela **zatwierdzona na start sezonu**;
    bilety, bufet, sklep, sztab i koszty dnia meczowego liczą istniejące systemy gry, umowy sponsorskie negocjuje gracz.
+   **2.1.23:** dopłata gracza z tej samej luki co u AI: płace + koszty pozapłacowe planu (`ulozPlanGracza`). Dawniej do potrzeb
+   dodawany był jeszcze sztab z gry, który plan „sztab” już obejmuje (POKRYCIE) — właściciel gracza w 3. Lidze dopłacał ~270 tys.
+   zł więcej niż właściciel porównywalnego klubu AI (`ekonomia-rownowaga --szczeble 4`: +10,1% → −5,4%).
+   **2.1.24:** sztab jak pensje — do potrzeb planu dochodzi nadwyżka rzeczywistego rachunku sztabu z gry ponad
+   „pokrycie × plan” (`pokrycieSystemu`). Obsada szczebla (generatorSztabu) losuje się niezależnie od planu i bywała
+   o 20–35% droższa (Moravia: 276 tys. przy planie 212). Plan obiektu (`budzetKlubu`) nie schodzi poniżej budżetu murawy
+   (`murawa/dane.budzetMurawyPlanu`, szczeble 1–6 — tam moduł murawy płaci etat greenkeepera i pomocników): mnożniki
+   „obiekt gminny ×0,65” i „małe trybuny ×0,8” obcinały u AI także murawę, której u gracza nic nie obcina.
+   Wynik `--szczeble 4`: −5,4% → +1,1% (ziarna +5,8 / −0,8 / −1,6); `--szczeble 1`: −7,7% → −7,3%.
 6. Przełom sezonu: kluby AI z kadrą opłacaną ponad stan szczebla (np. po spadku) — klauzula spadkowa (pensje ku stawkom
    ligi, maks. −35%); zadłużone ≥12% budżetu mogą zostać oddłużone (gmina 55%, inwestor 45%, spółka 40%,
    stowarzyszenie 30% szans). Potem kary PZPN: −3 pkt przy długu > 20% budżetu, −6 > 40%, −9 > 70%.
@@ -178,3 +187,85 @@ do zbadania w następnej łatce.
 Pomiar: klasa A +16,2% → **+1,7%** (wynik sezonu gracza −1,9%); ziarno 42 (Szreniawa) −22,1% — szum jednego sezonu:
 Program „KLUB” (4,5–9 tys. zł, przyznawany z szansą 50–70%) tym razem nie przyszedł (dotacje 28 → 19 tys. zł), a plan AI liczy
 go jako wartość oczekiwaną. Klasa B −7,7%, III liga −2,2%, Ekstraklasa −2,6%.
+
+## Ratunek zadłużonego klubu (2.1.19) — jeden model dla wszystkich
+
+`ratunekKlubu(s, k, budżet)` w `rozliczenie.ts`, wołany na przełomie sezonu (`przelomSezonuFinanse`) dla **każdego** klubu
+piramidy — także klubu gracza w karierze menedżera i zawodnika (dotąd pomijanego). Model gry (brak źródła na częstość
+oddłużeń w Polsce — wartości są założeniem, jawnie opisanym):
+
+* warunek: dług ≥ 12% rocznych przychodów planu klubu;
+* szansa: samorząd 55%, inwestor 45%, spółka 40%, stowarzyszenie 30% × (0,7 + 0,5 × gotowość właściciela);
+* pokrycie: 50–100% długu; los z hasza (id klubu, sezon) — bez losowania silnika, powtarzalny przy wczytaniu;
+* wpływ księgowany jako „właściciel”; gracz dostaje komunikat.
+
+Obniżka pensji po spadku: kluby AI — klauzula renegocjacji w tej samej funkcji (kadra opłacana > 145% typowej dla szczebla);
+klub gracza — zapisy umów (`kontrakty/zapisy`: `obnizkaPoSpadku`), które negocjuje gracz. Parytet: sekcja 85.
+
+## Zmiana właściciela (2.1.20, P85) — `engine/zmianaWlasciciela.ts`
+
+Jedna reguła dla każdego klubu (gracz i AI), na przełomie sezonu, tylko dla klubów-spółek i klubów inwestora. Źródło
+procedury: System licencyjny dla klubów Ekstraklasy 2026/27 (uchwała PZPN VI/133), pkt 4.1.11–4.1.14 i 12.16 lit. k:
+zbycie akcji dopuszczalne na zasadach ogólnych; klub zawiadamia Komisję ds. Licencji Klubowych w 3 dni robocze; przy
+zbyciu ≥ 20% akcji (lub zmianie podmiotu kontrolującego) komisja z urzędu weryfikuje licencję (do 14 dni).
+Model gry (bez źródła na częstość): szansa 3% na sezon (6% przy długu); nabywca — wymyślona firma; profil 55% „szybki
+awans” (dokapitalizowanie 20–35% rocznych przychodów planu, księga: „właściciel”), 45% „oszczędności” (bez dopłat).
+Klub staje się klubem inwestora. W karierze menedżera: zaufanie zarządu −6/−3, przy oszczędnościach zaufanie kibiców −8.
+
+## Licencja na awans (2.1.20, P89) — `engine/licencjaKlubu.ts`
+
+`ocenaLicencjiAwansu` — ta sama dla klubu gracza i klubów AI, które wywalczyły awans: pojemność, oświetlenie (Ekstraklasa
+PLE I.10 A 1600 lx, 1. Liga PL1 I.10 A 1400 lx, 2./3. Liga — `przepisyPzpn/licencjaCykl`), podgrzewana murawa (PLE/PL1 I.16 A)
+i monitoring wizyjny (PLE I.23 A, PL1 I.23 A, PL2 I.22 A). Kryterium liczy się tylko, gdy obiekt jest w grze opisany (brak
+danych = bez zarzutu). Braki → stadion zastępczy w województwie, który je spełnia (licencja z nadzorem), inaczej odmowa
+i awans przechodzi na kolejną drużynę.
+
+## Kary za trybuny i premie w umowach — gracz = AI (2.1.25)
+
+- `engine/karyTrybunSwiata.ts`: w meczach świata kluby AI płacą za oprawy z pirotechniką i za akcje kibiców tak jak w meczu
+  gracza. Te same sloty opraw (`generatorKibicow/slotyOpraw`), ta sama szansa pirotechniki (`szansaPirotechnikiRodzaju`, wartość
+  oczekiwana po wagach rodzajów), ten sam taryfikator kar z recydywą (`bezpieczenstwo.karaZaOprawe`) i katalog akcji.
+  Działa bez projektowania opraw, więc rejestr opraw zostaje bez zmian. Deterministycznie z ziarna meczu (`zLosem` + `losZ`).
+  Księga: „Kary i grzywny”.
+- `aiKlubu/premieUmowy.ts`: umowy klubów AI (transfer, wolny, wykup, powrót wychowanka, przedłużenie, zagranica) dostają premie
+  za gole i mecze z tej samej reguły co oczekiwania zawodnika wobec gracza (`zadaniaKontraktowe`). Umowa amatorska jest bez premii.
+  Wypłata bez zmian (`rozliczPremieKontraktowe`, każdy klub).
+- Wynik `ekonomia-rownowaga`: Ekstraklasa −7,3% → +0,8% (ziarna +0,4 / +2,4 / −0,5). 3. Liga +3,4% (+7,2 / +0,4 / +2,5).
+
+## Kalibracja wobec źródeł publicznych (2.1.25 — pełne raporty Grant Thornton 2025/26, mediany)
+
+Źródło: Grant Thornton, „Finansowa Ekstraklasa 2025/26” (wersja angielska PDF) i „Finansowa pierwsza liga 2025/26”. Przychody
+bez transferów, mediana 18 klubów:
+- Ekstraklasa: mediana ≈ 47,0 mln zł (Lechia 47,8 / Motor 46,2). Gra: średni plan 46,7 mln, czyli **zgodnie z medianą**. Struktura
+  ligi wg źródła: komercyjne 41%, prawa centralne 37%, dzień meczowy 22%. Gra: komercyjne ok. 35%, TV ok. 35%, dzień meczowy
+  ok. 30%. Dzień meczowy w źródle to suma ligi zawyżana przez Lecha i Legię, a podziału na klub dla mediany nie ma, więc
+  bez korekty (luka).
+- 1. Liga: mediana ≈ 13,3 mln zł (Pogoń Siedlce 14,0 / GKS Tychy 12,6). Gra: 10,7 mln, ok. 20% poniżej mediany. Struktura
+  źródła: komercyjne 67%, prawa centralne 13% (48,5 mln = 2,7 mln na klub), dzień meczowy 14%. Gra: TV 3,0 mln na klub,
+  zgodnie. Niedobór gry dotyczy przychodów komercyjnych. Korekta zmienia skalę płac całego szczebla, więc pozostaje do
+  osobnej łatki: luka opisana, nie poprawiona.
+- Płace: wskaźnik wynagrodzeń wszystkich pracowników do przychodów — Ekstraklasa np. Górnik 41%, GKS Katowice 75%, Korona 84%;
+  1. Liga: 7 klubów powyżej 100%, straty pokrywane podwyższeniem kapitału. Gra liczy piłkarzy i sztab razem: ok. 52% (Ekstraklasa)
+  i ok. 61% (1. Liga), a plan bilansuje się bliżej zera. Realne kluby 1. Ligi żyją z dokapitalizowania, czego plan nie odwzorowuje
+  (luka).
+
+## Kalibracja wobec źródeł publicznych (2.1.24)
+
+Źródła sprawdzone (oficjalne raporty, dostęp bez logowania):
+- Deloitte i PZPN, „1 Liga finansowa” (edycja 2019, rok 2018, pzpn.pl): przychody 18 klubów bez transferów 90,6 mln zł
+  (śr. 5,0 mln), dzień meczu 6,44 mln (7%), transmisje 14,13 mln (16%), komercyjne 70,0 mln (77%); śr. frekwencja 1 870.
+- Grant Thornton, „Finansowa pierwsza liga 2025/26” (streszczenia prasowe; PDF zwracał 503): przychody 360,2 mln zł.
+  Transmisje 50 mln (≈2,8 mln na klub), dzień meczu 43 mln (≈2,4 mln na klub), akademie 58,9 mln.
+- Grant Thornton, „Finansowa Ekstraklasa 2025/26” (streszczenia): przychody 1 587 mln zł, w tym transfery 301 mln
+  (bez transferów ≈1 286 mln, ≈71 mln na klub). Dzień meczu 278 mln (≈15,4 mln na klub), frekwencja śr. 13 577.
+
+Porównanie z planem gry (`budzetKlubu`, świat startowy):
+- Zgodne: prawa TV 1. Ligi (gra 3,0 mln na klub, źródło ≈2,8 mln); dzień meczu 1. Ligi (gra ≈2,4 mln, źródło ≈2,4 mln)
+  i Ekstraklasy (gra ≈14 mln, źródło ≈15,4 mln).
+- Niezgodne, bez korekty w tej łatce: łączne przychody. Gra: Ekstraklasa śr. 46,7 mln, 1. Liga 10,7 mln. Źródła 2025/26:
+  ≈71 mln i ≈20 mln, ale średnią windują kluby z czołówki (Wisła 56 mln, Wieczysta 49 mln). Streszczenia podają też
+  sprzeczne kwoty przychodów komercyjnych 1. Ligi (172 mln albo 241 mln). Bez pełnego raportu (mediana, struktura
+  kosztów) nie ma podstawy do zmiany skali budżetów; zmiana skali pociąga też płace.
+- Luki (brak źródła): 2. i 3. Liga oraz niższe szczeble — PZPN/ZPN nie publikują zbiorczych sprawozdań finansowych.
+  Brak też źródła na strukturę kosztów (obiekt, sztab, wyjazdy), więc tablice `KOSZTY_TYP` i `POKRYCIE` pozostają kalibracją
+  z testera równowagi, nie z danych.

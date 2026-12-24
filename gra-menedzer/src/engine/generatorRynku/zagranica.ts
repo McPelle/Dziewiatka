@@ -5,6 +5,7 @@
 //  • przyjazdy: kluby szczebla centralnego biorą cudzoziemców (wolnych albo za niewielkie kwoty),
 //  • emigracja zarobkowa w niższych ligach: amator wyjeżdża do pracy (Niemcy, Holandia, Anglia…) i gra tam w okręgówce;
 //    po roku–dwóch część wraca i szuka klubu (lista wolnych).
+import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/europa-kluby";
 import { losujNarodowosc } from "../../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
@@ -20,6 +21,7 @@ import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { mozeWyjechac } from "../przepisyPzpn/maloletni";
+import { premieUmowyAI } from "../aiKlubu/premieUmowy";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -138,6 +140,7 @@ function przytnijZagr(s: StanGry) { const st = stanRynku(s); if (st.zagr.length 
 const POZ_MIN: Record<Pozycja, number> = { BR: 2, OBR: 6, POM: 6, NAP: 3 };
 /** Przyjazd cudzoziemca do klubu szczebla centralnego (wolny albo za niewielką kwotę). */
 export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null {
+  if (!wolnoRejestrowac(s, k.id)) return null; // 2.1.19: zakaz rejestracji (nadzorFinansowy)
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const brak = (Object.keys(POZ_MIN) as Pozycja[]).find((p) => kadra.filter((z) => z.poz === p).length < POZ_MIN[p]) ?? r.wybierz(KADRA);
   const z = nowyZawodnik(s, k.poziom, brak);
@@ -159,6 +162,7 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   k.kasa -= kw;
   z.klubId = k.id; k.zawodnicy.push(z.id);
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+  premieUmowyAI(s, z, k); // 2.1.25: premie jak w umowach gracza (klubu gracza w karierze menedżera nie dotyczy)
   const skadEt = real ? etykietaUefa(real) : `${skad} (${z.kraj})`;
   przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, skadEt, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
   nadajNumerNowemu(s, k, z);

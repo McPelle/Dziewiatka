@@ -58,9 +58,18 @@ export interface OsobaKomentatora {
   rodowod: Rodowod;
   cechy: CechyKomentatora;
   mowa: ProfilMowy;
-  /** własne powiedzonka (oryginalne, z puli gry; K3 rozbuduje słownik osoby) */
+  /** własne powiedzonka (oryginalne, z puli gry) */
   powiedzonka: string[];
+  /** K3: ulubione porównanie osoby („Podanie jak po sznurku!”) — razem z powiedzonkami tworzy jej niepowtarzalny słownik */
+  porownanie: string;
+  /** K4: ekspert, który był zawodnikiem w naszym świecie gry (emerytura z s.emerytury) */
+  byly?: BylyZawodnik;
+  /** K4: sezon, od którego pracuje w obecnej grupie (chemia duetu, doświadczenie) */
+  od?: number;
 }
+
+/** K4: kariera zawodnicza eksperta w świecie gry (prawdziwe dane z archiwum emerytur, nic zmyślonego). */
+export interface BylyZawodnik { zid: string; klubId: string; klub: string; poziom: number; mecze: number; sezon: number }
 
 export interface DuetKomentatorow {
   klucz: string;
@@ -76,6 +85,8 @@ export interface DuetKomentatorow {
   profil: import("./profile").ProfilTransmisji;
   /** chemia duetu 0–1: niska oznacza częstszy spór (K3/K4: rośnie z liczbą wspólnych meczów) */
   chemia: number;
+  /** K5: mecz wyróżniony (kadra, UEFA, derby, hit) — dostał najlepszy duet grupy */
+  waga?: WagaMeczu;
 }
 
 /** Dane meczu potrzebne do przydziału duetu. Bez trybu kariery: ten sam mecz daje ten sam duet w 4 karierach. */
@@ -95,6 +106,13 @@ export interface MeczDoPrzydzialu {
   /** rozgrywki młodzieżowe (CLJ, juniorzy, kadry U15–U21) */
   mlodziez?: boolean;
   dyscyplina?: "pilka" | "futsal" | "plaza";
+  /** K5: derby (z danych gry, jak oprawa 3D) — najlepszy duet grupy */
+  derby?: boolean;
+  /** K5: hit kolejki — obie drużyny w czołówce tabeli z silnika (duet/wazne: hitMeczu) */
+  hit?: boolean;
   /** województwo gospodarza: nazwiska regionalne u lokalnych i regionalnych komentatorów */
   woj?: string;
 }
+
+/** K5: powód przydziału najlepszego duetu. */
+export type WagaMeczu = "kadra" | "uefa" | "derby" | "hit";

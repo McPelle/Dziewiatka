@@ -44,7 +44,7 @@ function szczebel(s: StanGry, poziom: number): Szczebel {
   if (t === "B" || t === "C") return "BC";
   return poziom === 5 ? "IV" : poziom === 6 ? "OKR" : poziom === 7 ? "A" : "BC";
 }
-const SLOTY: Record<"E" | "1L" | "2L" | "3L", { sob: string[]; nd: string[] }> = {
+export const SLOTY: Record<"E" | "1L" | "2L" | "3L", { sob: string[]; nd: string[] }> = {
   E: { sob: ["14:45", "17:30", "20:15"], nd: ["12:15", "14:45", "17:30", "14:45", "17:30"] },
   "1L": { sob: ["12:40", "15:00", "17:30", "20:00"], nd: ["12:40", "15:00", "17:30"] },
   "2L": { sob: ["12:00", "13:00", "15:00", "16:00", "17:00", "18:00"], nd: ["12:00", "13:00", "15:00", "16:00"] },

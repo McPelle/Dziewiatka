@@ -133,7 +133,7 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
   const sloty = (FORMACJE_SLOTY[formacja] ?? FORMACJE_SLOTY["4-4-2"]) as PozycjaSzczegolowa[];
   const bledy: string[] = [];
   // strażnik: wynik niezgodny z przepisami → stary dobór silnika (ten sam, którego używa AI)
-  if (bledySkladu(s, klubId, skladIds, [], rodzaj).length && rodzaj !== "uefa" && rodzaj !== "reprezentacja") { skladIds = autoSklad(s, klubId, formacja, s.powolaniKlubowi); bledy.push(...bledySkladu(s, klubId, skladIds, [], rodzaj)); }
+  if (bledySkladu(s, klubId, skladIds, [], rodzaj).length && rodzaj !== "uefa" && rodzaj !== "reprezentacja") { skladIds = autoSklad(s, klubId, formacja, s.powolaniKlubowi, rodzaj === "puchar" ? "puchar" : "liga"); bledy.push(...bledySkladu(s, klubId, skladIds, [], rodzaj)); }
   const xi = skladIds.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   // nastawienie: z modelu silnika najwięcej oczekiwanych punktów (w granicach tego, na co pozwala tryb i rodzaj meczu);
   // pomysł trenera (mentalność pod rywala) zostaje, gdy różnica jest znikoma

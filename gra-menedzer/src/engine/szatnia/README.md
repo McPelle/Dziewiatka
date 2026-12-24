@@ -35,3 +35,25 @@ sezon menedżera z asystentem AUTO, kamizelka GPS w Ekstraklasie, determinizm (d
   ok. 45% zgód i obietnic w modelu, uzasadnione ~85%, nieuzasadnione <10%.
 - Morale: `dryfMorale` (codziennie, klub gracza) i `dryfKlubu(..., "tydzien")` (kluby AI w `rownowaga/morale.ts`) — ten sam powrót
   ku poziomowi z `poziomMorale` (rola wg udziału w meczach, zaufanie, seria, zdrowie). Mediana kadry gracza ≈ klubów AI (~75).
+
+## P110 (2.1.18) — relacja z trenerem zmienia rolę i minuty (`relacjaTrenera.ts`)
+
+KROK 0 — źródła: brak przepisu (skład ustala trener); to MODEL GRY. Liczby: `MARGINES_OCENY` 3% oceny na mecz
+(`mecz.ts: ocenaNaMecz`) — „wyrównana rywalizacja”; `PROG_ZAUFANIA` 20 pkt zaufania (`z.relacja`, 0–100).
+
+* `korektaZaufania(s)` — po obiecanych minutach w `przedKolejkaSzatni` (tylko automat składu: trener AI w karierze zawodnika,
+  asystent AUTO u menedżera; ręczny skład menedżera bez zmian). Najwyżej jedna zamiana na grupę pozycji; zawodnik z obietnicą
+  zostaje. Wywołanie w `przygotujKolejke` → ten sam skład dla meczu symulowanego i granego.
+* `rywalizacjaOPozycje(s, zid)` — hierarchia grupy pozycji, różnica oceny na mecz (%), zaufanie, „co trzeba, by wyprzedzić”.
+  UI: `ui/szatnia/PanelSzatni` (Szatnia kariery zawodnika i profil zawodnika u menedżera).
+* Bez zmian (już były): prośby i rozmowy (`prosby.ts`, ultimatum −10 zaufania), obietnica minut (`ustalenia.ts`), rozliczenie
+  obietnicy (`rozmowy.ts`: dotrzymana +6, złamana −15). Parytet 97.
+
+## P66 (2.1.20) — kryzys mentalny i psycholog (`kryzys.ts`)
+
+KROK 0 — źródła: brak przepisu; MODEL GRY bez nowych liczb — progi i wielkości wzięte z istniejących zdarzeń: wyzwalacz
+nota < 5 („nieudany występ”, `opisNoty`; od tej noty mecz trafia do mediów i kibiców — `rozglos/media: poMeczuMedia`),
+impuls pewności −6 / presji +5 na 21 dni (odmowa po ultimatum — `prosby.ts`), forma −0,5 (przeciążenie 1:1 —
+`karieraZawodnika/trening.ts`), pomoc psychologa +6 pewności (zgoda trenera), koniec po nocie ≥ 7 („dobry mecz”) albo 21 dniach.
+Hak: `ustalenia.ts: poKolejceSzatni` (po meczu ligowym klubu gracza — obie kariery, mecz symulowany i na żywo). Psycholog:
+rola w sztabie albo współpraca w planie treningu. UI: `ui/szatnia/BlokKryzysu.tsx`. Parytet 128.

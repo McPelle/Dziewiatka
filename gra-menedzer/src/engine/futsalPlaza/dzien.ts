@@ -28,7 +28,8 @@ import { graWOkresiePrzygotowawczym } from "./oboz";
 import { kontrolaPoMeczu } from "./antydopingFP";
 import { raportTygodniaDnia } from "./raportTygodnia";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
-import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
+import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
+import { spikerHaliPlazy } from "../spiker/hala";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
 export const ZMECZENIE_TURNIEJU = { ocena: 0.2, kondycja: 4 };
@@ -131,7 +132,7 @@ export function zakonczUdzial(s: StanGry, zid: string, dysc: Dyscyplina, miejsce
   return `Koniec gry w drużynie ${u.druzyna}.`;
 }
 
-function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, kol: number, mecz: { a: number; b: number; ga: number; gb: number }, idx: number, flagi: FlagiDniaFP) {
+function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, kol: number, mecz: MeczFP, idx: number, flagi: FlagiDniaFP) {
   const r = losFP(s, "graFP", z.id, L.key, kol);
   const nasz = mecz.a === idx ? mecz.ga : mecz.gb, ich = mecz.a === idx ? mecz.gb : mecz.ga;
   const rywal = L.druzyny[mecz.a === idx ? mecz.b : mecz.a].nazwa;
@@ -150,12 +151,14 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   if (r.szansa(0.012)) { u.czerwone++; u.pauza = (u.pauza ?? 0) + 1; }
   o.rating[L.dysc] = Math.round((o.rating[L.dysc] ? o.rating[L.dysc] * 0.8 : 50) + ocena * 10 * 0.2 * (1 - (L.poziom - 1) * 0.05));
   const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo += u.zwrot;
-  const wynik = `${nasz}:${ich}`;
+  const kn = mecz.karne ? (mecz.a === idx ? mecz.karne : [mecz.karne[1], mecz.karne[0]]) : null; // P136: plaża — dogrywka / karne
+  const wynik = `${nasz}:${ich}${mecz.roz === "dogr" ? " po dogrywce" : kn ? `, karne ${kn[0]}:${kn[1]}` : ""}`;
   const gole_t = g ? odm(g, "gol", "gole", "goli") : "bez gola";
   logB(s, osobaB(s, z.id), 31, L.dysc === "futsal" ? "🥅" : "🏖", tekstFP(s, L.dysc === "plaza" && r.szansa(0.5) ? "mecz_plaza" : "mecz", `m|${z.id}|${L.key}|${kol}`, { imie: pelne(z), druzyna: u.druzyna, rywal, wynik, gole_t, ocena: String(ocena).replace(".", ","), minuty, liga: L.nazwa, dysc_m: L.dysc === "futsal" ? "Futsal" : "Plaża" }), g >= 2 ? 2 : 1);
   const temp = L.dysc === "plaza" ? temperaturaPlazy(s, L.terminy[kol]) : undefined; // 2.1.19 (H43)
   if (temp !== undefined && upal(temp)) logB(s, osobaB(s, z.id), 31, "🌡", `Upał na plaży (${temp} °C) — ${pelne(z)} kończy mecz wyraźnie bardziej zmęczony.`, 1);
   if (seria) z.kondycja = Math.max(0, (z.kondycja ?? 100) - ZMECZENIE_TURNIEJU.kondycja * seria);
+  { const sp = spikerHaliPlazy(L.dysc, mecz, idx); if (sp) logB(s, osobaB(s, z.id), 31, "📢", sp, 1); } // 2.1.18 S8: spiker w hali i na plaży (streszczenie)
   poMeczuRozwoj(s, z, o, L.dysc, minuty, sezonDaty(dataB(s)), !!flagi.mecz11Jutro && z.klubId === s.mojKlub, temp);
   kontrolaPoMeczu(s, z, o, L, kol); // P147: kontrola antydopingowa (wspólne zasady z piłką 11-osobową, osobny los)
 }

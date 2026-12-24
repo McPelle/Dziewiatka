@@ -1,7 +1,9 @@
 import { wplywProjektu } from "./projektTrybuny";
+import { elastycznosc, mnoznikPopytu, type KontekstPopytu } from "./finanseRealia/bilety";
 import { AFILIACJE, DERBY, PRZYJAZNIE, RYWALE_PATRONOW } from "../data/derby";
 import type { StanGry } from "./types";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { druzynaKibicowId } from "./kibiceRelacje/druzyna";
 import { AFILIACJE_DODATKOWE, WROGIE_OBOZY, ZGODNE_OBOZY } from "../data/obozy";
 // Wydajność (scripts/wydajnosc): jestDerby/jestPrzyjazn są wołane tysiące razy na kolejkę (kronika świata, rywalizacje,
 // frekwencja) — zamiast przeglądać za każdym razem całe listy relacji (~1000 par) i Object.values(AFILIACJE), trzymamy
@@ -49,8 +51,10 @@ function wrogiePatrony(x: string, y: string): boolean {
 
 /** Zwraca nazwę derbów, jeśli mecz dwóch klubów to mecz podwyższonego ryzyka (albo null). */
 export function jestDerby(s: StanGry, domId: string, goscId: string): string | null {
-  const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
-  if (!a || !b) return null;
+  // rezerwy (II, III) = kibice pierwszej drużyny (kibiceRelacje/druzyna.ts, sprzed łatki 1.9); własne rezerwy — nie derby
+  const fa = druzynaKibicowId(s, domId), fb = druzynaKibicowId(s, goscId);
+  if (!fa || !fb || fa.id === fb.id) return null;
+  const a = fa.nazwa, b = fb.nazwa;
   const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? `Mecz podwyższonego ryzyka (zerwana zgoda ${a} – ${b})` : null;
   // zgoda / układ wg potwierdzonych relacji ma pierwszeństwo — taki mecz nie jest meczem podwyższonego ryzyka
@@ -76,8 +80,9 @@ export function jestDerby(s: StanGry, domId: string, goscId: string): string | n
 
 /** Zwraca nazwę meczu przyjaźni (zgoda kibicowska), jeśli to taki mecz — inaczej null. */
 export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string | null {
-  const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
-  if (!a || !b) return null;
+  const fa = druzynaKibicowId(s, domId), fb = druzynaKibicowId(s, goscId); // rezerwy = pierwsza drużyna (jak jestDerby)
+  if (!fa || !fb || fa.id === fb.id) return null;
+  const a = fa.nazwa, b = fb.nazwa;
   const dyn = relacjaDyn(s, a, b);
   if (dyn) return dyn.typ === "kosa" ? null : dyn.typ === "zgoda" ? `Nowa zgoda kibicowska ${a} – ${b}` : `Nowy układ kibicowski ${a} – ${b}`;
   const ix = indeks(), para = parA(a, b);
@@ -104,7 +109,7 @@ function tabelaZPamieci(s: StanGry, liga: StanGry["ligi"][number] | undefined): 
 }
 /** Frekwencja na meczu domowym: im lepiej drużyna gra i wyżej jest, tym więcej kibiców; derby/przyjaźń = komplet.
  * `bonus` dolicza się do mnożnika (derby ~0.45, mecz przyjaźni ~0.4). */
-export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0): number {
+export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0, kont: KontekstPopytu = {}): number {
   const k = s.kluby[domId];
   const liga = s.ligi[k.poziom - 1];
   const tab = tabelaZPamieci(s, liga);
@@ -122,7 +127,7 @@ export function frekwencja(s: StanGry, domId: string, goscId: string, bonus = 0)
   // B3 (tylko klub gracza): cena biletu wpływa na frekwencję „z bramki" (elastyczność), karnety dają próg obecności.
   const moj = domId === s.mojKlub;
   const cena = moj ? (s.cenaBiletu ?? 1) : 1;
-  const elast = moj ? Math.max(0.55, Math.min(1.25, 1 - (cena - 1) * 0.4)) : 1; // drożej → mniej kibiców
+  const elast = moj ? mnoznikPopytu(cena, elastycznosc({ forma: ppg, ...kont })) : 1; // drożej → mniej kibiców; 2.1.19 P86: elastyczność wg meczu (derby, forma, pogoda, pora)
   // 2.1.19 (zgłoszenie sesji 2): rozrzut frekwencji z ziarna meczu (sezon, kolejka, gospodarz, gość), nie z globalnego strumienia —
   // kariera zawodnika i menedżera zużywają losowania w innej kolejności, a ten sam mecz ma mieć tę samą frekwencję (jak kara w bezpieczenstwo).
   // Jedno losowanie ze strumienia zużyte jak dotąd (dawny los(0.9, 1.12)) — reszta gry losuje dalej bez przesunięcia.

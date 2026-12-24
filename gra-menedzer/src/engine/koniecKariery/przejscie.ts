@@ -8,7 +8,8 @@ import { uwolnijTrenera } from "../../data/trenerzy";
 import { wymaganaLicencja } from "../licencje";
 import { ustawWygladOsoby } from "../wygladOsoby";
 import { odm } from "../losuj";
-import { licencjaTrenera } from "./sciezki";
+import { licencjaTrenera, stazZawodniczy } from "./sciezki";
+import { KURSY_TRENERA } from "./zasady";
 import { RANGA_LIC, type KodLicencji } from "./zasady";
 
 /** Czy postać gracza może objąć klub `klubId` (licencja ≥ wymaganej przez ligę). Zwraca powód odmowy albo null. */
@@ -23,6 +24,15 @@ export function mozeObjac(s: StanGry, klubId: string): string | null {
   if (RANGA_LIC[wym] > RANGA_LIC[lic.kod]) return `Ta liga wymaga licencji ${wym === "PRO" ? "UEFA Pro" : `UEFA ${wym}`}.`;
   if (s.koniecSezonu) return "Przełom sezonu — klub obejmiesz po rozpoczęciu nowego sezonu.";
   return null;
+}
+
+/** P111: kurs licencyjny PZPN w toku po karierze → kurs trenera w karierze menedżera (pozostałe tygodnie). Kurs B+A daje UEFA A. */
+export function kursWToku(s: StanGry): { cel: "B" | "A" | "PRO"; pozostalo: number } | null {
+  const k = s.poKarierze?.kurs; if (!k || !k.kod.startsWith("lic-")) return null;
+  const daje = KURSY_TRENERA[k.kod.slice(4) as keyof typeof KURSY_TRENERA]?.daje;
+  if (!daje || daje === "C") return null; // kurs UEFA C kończy się przed objęciem klubu (bez licencji nie można go objąć)
+  const zostalo = Math.max(1, Math.ceil((k.startDzien + k.dni - (s.licznikDni ?? 0)) / 7));
+  return { cel: daje, pozostalo: zostalo };
 }
 
 /** Przejście z kariery zawodnika do kariery menedżera (mutuje i zwraca ten sam stan; rzuca przy błędzie). */
@@ -52,6 +62,12 @@ export function przejdzDoKarieryMenedzera(s: StanGry, klubId: string): StanGry {
   const p = pk.podsumowanie;
   s.trenerBylyPilkarz = `${p.najwyzszaLiga}, ${p.poz} — ${odm(p.mecze, "mecz", "mecze", "meczów")}, ${odm(p.gole, "gol", "gole", "goli")} (${p.kluby.map((x) => x.klub).join(", ")})`;
   s.trenerLicencja = lic.kod; s.trenerLicencjaOd = lic.od; s.kursLicencji = undefined;
+  // P111: dyplomy i staż zawodniczy przechodzą do kariery trenera (odstęp między kursami, skrót UEFA B dla byłego zawodnika),
+  // a kurs PZPN w toku trwa dalej jako kurs licencyjny trenera (bez utraty postępu i bez drugiej opłaty)
+  s.trenerDyplomy = {}; for (const u of pk.uprawnienia) { const m = /^lic-(C|B|A|PRO)$/.exec(u.kod); if (m) s.trenerDyplomy[m[1] as "C" | "B" | "A" | "PRO"] = u.od; }
+  s.trenerStaz = stazZawodniczy(s, z, pk.poziomy);
+  const kurs = kursWToku(s);
+  if (kurs) { s.kursLicencji = kurs; pk.kurs = undefined; }
   // kariera trenera od zera (w karierze zawodnika te pola opisywały trenera AI klubu zawodnika)
   s.trenerKariera = []; s.historia = []; s.trofeaTrenera = []; s.trenerAgent = undefined; s.trenerKontraktDo = undefined; s.trenerPensja = undefined;
   s.zwolniony = false; s.propozycjaTrenera = undefined; s.trenerStres = 0;

@@ -12,6 +12,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
 import { dopasujKrojStroju } from "./krojStroju";
+import { przygotujKoszulke } from "./koszulkaHD";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
@@ -59,7 +60,7 @@ function ladujCzesci(): Promise<Model | null> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
-        dopasujKrojStroju(g.scene); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju)
+        dopasujKrojStroju(g.scene); przygotujKoszulke(g.scene); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;

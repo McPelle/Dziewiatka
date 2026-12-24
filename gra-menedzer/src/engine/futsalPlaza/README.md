@@ -39,7 +39,7 @@ reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „H
 ## Czerwona kartka drużyny (2.1.16, model gry)
 - Przepisy FIFA: w futsalu drużyna gra w osłabieniu 2 minuty albo do straconego gola; w piłce plażowej zawodnik wykluczony może być zastąpiony po 2 minutach.
 - Model: szansa na czerwoną drużyny w meczu (CZERWONA_FP.szansa), tempo goli rywala w przewadze ×2,5 przez 2 minuty meczu (futsal 40 min, plaża 36 min); w futsalu najwyżej 1 gol w przewadze.
-- Osobny los (losFP "czerwona") — podstawowe wyniki bez zmian; na plaży dalej bez remisów.
+- Osobny los (losFP "czerwona") — podstawowe wyniki bez zmian; na plaży dalej bez remisów (dogrywka / karne — P136).
 
 ## Faule akumulowane i 4 sekundy — futsal (2.1.17, model gry)
 - Przepisy FIFA (futsal): 5 fauli drużyny na połowę bez kary; od 6. faulu rywal wykonuje rzut z drugiego punktu karnego (10 m) bez muru. Przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala.
@@ -521,6 +521,18 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Odbicie piłki od parkietu e = √(h₂/h₁) = 0,535 wynika z badania z Przepisu 2 futsalu (z 2 m odbija się na 50–65 cm). Podłoże plaży (odbicie 0,2, toczenie 0,35) to MODEL, bo przepisy nie podają liczb.
 - Bez DOM (testy w Node) arena nie buduje drzew ani band LED, bo to płótna; obraz w przeglądarce się nie zmienia.
 
+## Tabele i punktacja (2.1.18 — P121, P136; KROK 0)
+- **Futsal** — Regulamin Rozgrywek o Mistrzostwo Futsal Ekstraklasy na sezon 2024/25 i lata następne (Futsal Ekstraklasa sp. z o.o.,
+  tekst jednolity 28.08.2024), art. 4 (3/1/0) i art. 5.2–5.4: przy równej liczbie punktów — punkty i bilans w meczach między
+  drużynami (przy więcej niż dwóch także bramki w tych meczach), potem bilans i bramki całego cyklu, zwycięstwa, zwycięstwa na
+  wyjeździe, losowanie Komisji Ligi; w trakcie sezonu mecze bezpośrednie liczą się tylko po rozegraniu wszystkich meczów między
+  drużynami (5.3–5.4). I i II liga futsalu, ligi ZPN — te same kryteria (model: regulaminów tych lig nie sprawdzono).
+- **Plaża** — Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026), art. 8: zwycięstwo 3 pkt,
+  po dogrywce 2, po rzutach karnych 1, porażka 0; przy równej liczbie punktów — dwie drużyny: wynik meczu bezpośredniego, więcej:
+  punkty i bilans w meczach między nimi, bilans i bramki całego cyklu; dalej losowanie Komisji Technicznej Turnieju. Model: przed
+  meczem bezpośrednim (tabela w trakcie) — bilans i bramki całego cyklu; dogrywka 3 min, seria karnych po 3 strzały i dalej do
+  skutku (`DOGRYWKA_PLAZA`). Losowanie: deterministyczne (`tabelaLosowanie.losTabeli`, sezon + liga + drużyna).
+
 ### Przepis 8.1 — losowanie stron (2.1.19)
 - Źródło: IFAB, Laws of the Game 2025/26, Law 8.1 (theifab.com): drużyna, która wygra losowanie monetą, wybiera bramkę w 1. połowie albo rozpoczęcie; druga drużyna rozpoczyna 2. połowę, drużyny zmieniają strony.
 - Gra: engine/kapitanowie.losowanieKapitanow (hasz meczu — strumień RNG bez zmian), wpisLosowania → Wynik.zdarzenia (typ „przepis”, min. 0) w meczu symulowanym i na żywo. MODEL: jak często zwycięzca wybiera bramkę (0,72 + wiatr/słońce).
@@ -566,6 +578,48 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - `ui/futsalPlaza/Mecz3DFP.tsx`: przycisk „Obejrzyj mecz w 3D” w panelu hali i plaży (ostatni mecz drużyny osoby, `engine/futsalPlaza.ostatniMeczFP`). Scena na pełnym ekranie zamyka się po meczu albo przyciskiem.
 - `StadionFP.tablica` ma podpis jak Stadion3D: 6. argument to wynik serii karnych, a okres przeszedł na 8. miejsce.
 - Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs` (harness `harnessHali.tsx`), pliki w `scripts/regresja/zrzuty_sesja3/mecz3d/`.
+
+### Dźwięk meczu 3D hali i plaży (2.1.20)
+- `ui/futsalPlaza/dzwiekFP.ts`:
+  - `startDzwiekuFP(L, nazwy, widzow, pojemnosc, akustyka)` składa start dźwięku: atmosfera wg szczebla (`atmosferaMeczu`), w hali pogłos z prawdziwej hali (`stadionFP.akustyka` → dźwięk sesji 7), na plaży plener z pogodą (MODEL: słońce). Drużyny hali nie są klubami świata, więc `startZMeczu` / `startZHali` (czytają `s.kluby`) nie da się tu użyć wprost.
+  - `wypowiedziMinutyFP` podaje komentatorowi gole, czerwone kartki, time-outy, 5. faul akumulowany i karne z relacji meczu, w minucie, którą gra scena. Spiker ogłasza gole gospodarzy, jak spiker stadionu 11 × 11.
+- `Mecz3DFP` startuje dźwięk po zbudowaniu obiektu, wycisza muzykę menu i podpina wypowiedzi pod pobieranie minuty przez scenę. Reakcje trybun na strzały, gole i kartki daje scena (`dzwiek/most3d`).
+- MODEL: zapełnienie trybun 60%. Muzyka plażowa w przerwach tercji czeka na utwory sesji 7.
+
+### Stroje: przepis → stan w grze (2.1.19, zbliżenia 23.12)
+Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z każdej drużyny, bramkarz, sędzia; przód i plecy). Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_*` (z kodem sesji 5 scalonym tylko do podglądu).
+
+| Przepis (źródło) | Futsal: stan w grze | | Plaża: stan w grze | |
+|---|---|---|---|---|
+| Obuwie — futsal obowiązkowe (FIFA Futsal 2025/26, Law 4.2); plaża „Footwear is not permitted” (FIFA Beach Soccer 2024/25, Law 4.4) | buty, podeszwa halowa IC (profil → MeczGrany3D, a7bccfefb; IC z sesji 5) | ✓ | boso (sesja 5, 93b7484fc — po scaleniu); dziś na gałęzi sesji 3: buty i getry | ✗ → ✓ po sesji 5 |
+| Getry i ochraniacze zakryte getrami (Futsal Law 4.2; FE art. 32.1 d) | getry do kolan | ✓ | brak getrów (po sesji 5) | ✗ → ✓ po sesji 5 |
+| Koszulka z rękawem, spodenki (Law 4.2 obu) | tak | ✓ | tak | ✓ |
+| Numer na plecach, widoczny i odróżniający się od koloru koszulki (Law 4, „Principles”: number visible on the back) | numer na plecach | ✓ | numer na plecach | ✓ |
+| Numery 1–99, stałe (FE art. 32.2; UEFA Futsal CL art. 37.01: „1” tylko bramkarz) | 1–5 w meczu z protokołu, bramkarz „1” | ✓ | to samo | ✓ |
+| Bramkarz w barwach innych niż drużyny i sędziowie (Law 4.3); długie spodnie dozwolone (Law 4.4) | żółty wobec zielonych i czerwonych; spodenki (dozwolone) | ✓ | żółty wobec bordowych i białych | ✓ |
+| Opaska kapitana (Law 4.2) | brak w scenie hali | ✗ (sesja 4/5) | brak | ✗ (sesja 4/5) |
+| Termika w kolorze rękawa / spodenek (Law 4.3) | nie występuje (dozwolona, nie obowiązkowa) | ✓ | to samo | ✓ |
+| Biżuteria zakazana (Law 4.1) | brak biżuterii | ✓ | brak | ✓ |
+| Okulary sportowe, ochraniacze miękkie, rękawice — dozwolone (Law 4.4) | nie występują (dozwolone, nie obowiązkowe) | ✓ | to samo; czapka bramkarza dozwolona | ✓ |
+| Opaski elastyczne na stopach, bez zakrycia pięty i palców (Beach Law 4.4; PZPN 2026: „w miękkich ściągaczach”) | — | — | nie występują (dozwolone) | ✓ |
+| Sędziowie: wyposażenie Law 6 (gwizdek, kartki, notes, zegarek), bez biżuterii; strój i obuwie — przepisy milczą (plaża boso: praktyka BSWW = MODEL) | brak sędziów w scenie hali (odgrywaczFP bez sędziów) | ✗ (sesja 4) | brak | ✗ (sesja 4) |
+| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,375–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
+
+Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
+
+### Kontrakty strojowe i sponsorzy (2.1.20, wspólny kod 11 × 11)
+- `engine/futsalPlaza/umowy.ts`:
+  - `umowyDruzynyFP(s, L, nazwa)` woła `generatorReklamStroju/sponsorzyKlubu.umowyKlubu`, tę samą funkcję co dla klubów AI: sponsorzy według szczebla, producent strojów z przetargiem co 3–5 sezonów, katalog marek własnych gry;
+  - `umowaButowFP(s, zid)` woła `kompletMeczowy/getry.umowaButowOsoby`, więc ta sama osoba ma tę samą markę butów, skarpet, frotek i opaski w 11 × 11, w hali i na plaży.
+- Widok dyscypliny (`umowy`) i jedna linia w panelu: producent, sponsorzy, Twoje buty.
+- MODEL: szczebel finansowy drużyny hali i plaży = szczebel ligi + 3 (Futsal Ekstraklasa i Ekstraklasa plażowa ≈ III liga w budżecie; brak publicznych danych o umowach lig halowych i plażowych).
+
+### Nadruki na strojach w scenie 3D (2.1.19)
+- `umowy.reklamyStrojuFP(s, L, nazwa)`: rozmieszczenie reklam na stroju (`generatorReklamStroju.rozmiescUmowy` + `zasadyReklam` ligi), czyli te same miejsca i producent na piersi co w 11 × 11.
+- `scenaMeczuFP` → `HalaSceny.projekt(sd)` (sponsorzy); `Mecz3DFP` dokłada herb klubu futsalowego (HERBY_FUTSAL; plaża — brak oficjalnych herbów, więc bez herbu).
+- `MeczGrany3D` (ścieżka hali) maluje komplet tym samym malarzem co 11 × 11 (`wzorStroju.projektZOpcji` → `malujProjekt`).
+- Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_*_nadruki.jpg`.
+- Bez nazwisk na plecach: drużyny hali grają składem zastępczym (bez osób). Naszywka rozgrywek hali: brak w `naszywkiProjektu` dla lig hali i plaży — luka.
 
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).

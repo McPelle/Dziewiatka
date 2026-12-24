@@ -21,7 +21,8 @@ export { prognozaNaDzien, prognozaDni, slowoRyzyka, type PrognozaDnia } from "./
 
 /** Ziarno pogody świata (stałe dla kariery; stare zapisy dostają je przy pierwszym użyciu). */
 export function ziarnoPogody(s: StanGry): number {
-  if (!s.ziarnoPogody) s.ziarnoPogody = s.trenerSeed ?? s.slotId ?? `${s.mojKlub}|${s.sezon}`;
+  // sesja 6 (zgłoszenie sesji 3): zapasowo ścieżka świata, nie klub gracza — ta sama pogoda w karierze menedżera i zawodnika
+  if (!s.ziarnoPogody) s.ziarnoPogody = s.trenerSeed ?? s.slotId ?? `${s.sciezka ?? ""}|${s.sezon}`;
   return hashTekstu(`pogoda|${s.ziarnoPogody}`);
 }
 

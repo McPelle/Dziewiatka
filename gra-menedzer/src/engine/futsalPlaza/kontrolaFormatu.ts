@@ -24,7 +24,7 @@ export function kontrolaFinalu(F: FinalFP): string[] {
   const bl: string[] = []; const B = (w: boolean, t: string) => { if (!w) bl.push(`${F.nazwa}: ${t}`); };
   if (F.typ === "playoff") {
     B(F.druzyny.length === 8 && new Set(F.klasyfikacja).size === 8, "8 drużyn, 8 miejsc końcowych");
-    B(F.mecze.every(rozstrzygniety), "każdy mecz z rozstrzygnięciem (art. 4.2.2)");
+    B(F.mecze.every(rozstrzygniety), "każdy mecz z rozstrzygnięciem");
     B(F.mecze.every((m) => !m.karne || m.dogr), "karne dopiero po dogrywce");
     const etapy = new Map<string, MeczF[]>();
     for (const m of F.mecze) { const k = `${m.etap.replace(/ — mecz \d+$/, "")}|${[m.a, m.b].sort().join("-")}`; etapy.set(k, [...(etapy.get(k) ?? []), m]); }
@@ -37,16 +37,16 @@ export function kontrolaFinalu(F: FinalFP): string[] {
     }
     B(etapy.size === 8, `8 serii (4 ćwierćfinały, 2 półfinały, finał, o 3. miejsce) — jest ${etapy.size}`);
   } else if (F.typ === "superpuchar") {
-    B(F.mecze.length === 1 && rozstrzygniety(F.mecze[0]) && !F.mecze[0].dogr, "jeden mecz, remis → od razu rzuty karne (II/24 art. 6)");
+    B(F.mecze.length === 1 && rozstrzygniety(F.mecze[0]) && !F.mecze[0].dogr, "jeden mecz, remis → od razu rzuty karne");
   } else if (F.typ === "baraz" && F.mecze.length) {
     const [m1, m2] = F.mecze; B(F.mecze.length === 2 && m2.a === m1.b && m2.b === m1.a, "mecz i rewanż");
     const pts = (g: number, h: number) => (g > h ? 3 : g === h ? 1 : 0);
     const pa = pts(m1.ga, m1.gb) + pts(m2.gb, m2.ga), pb = pts(m1.gb, m1.ga) + pts(m2.ga, m2.gb);
     const ba = m1.ga + m2.gb, bb = m1.gb + m2.ga;
     const ocz = m2.karne ? wygrany(m2) : m2.dogr ? (bb > ba ? m1.b : m1.a) : pa !== pb ? (pa > pb ? m1.a : m1.b) : ba !== bb ? (ba > bb ? m1.a : m1.b) : -1;
-    B(F.klasyfikacja[0] === ocz, "awans: punkty, różnica bramek, dogrywka 2×5 min, karne (II/25 art. 7 ust. 4)");
+    B(F.klasyfikacja[0] === ocz, "awans: punkty, różnica bramek, dogrywka 2×5 min, karne");
   } else if (F.typ === "mp" && F.mecze.length) {
-    B(JSON.stringify(F.grupy) === JSON.stringify(FORMATY_FP.mp.grupy), "grupy 1-4-5-8 i 2-3-6-7 (II/29 art. 2 ust. 3)");
+    B(JSON.stringify(F.grupy) === JSON.stringify(FORMATY_FP.mp.grupy), "grupy 1-4-5-8 i 2-3-6-7");
     B(F.druzyny.map((d) => d.start ?? 0).join() === FORMATY_FP.mp.startowe.join(), "punkty startowe 2, 2, 1, 1");
     B(F.mecze.every(rozstrzygniety) && F.mecze.every((m) => !m.karne || m.dogr), "bez remisów: dogrywka 3 min, potem karne");
   }

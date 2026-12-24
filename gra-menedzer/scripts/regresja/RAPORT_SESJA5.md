@@ -198,3 +198,134 @@ Zrobione (commity 2b2af738, 4d420f24, bf44f37f, 0a952828, 68f43f83):
 
 **Luki (uczciwie):** karty długich włosów z głowy portretu (luka 1 wyżej); G5.14 — próba przeniesienia wagi ramienia na obojczyk/spine_03 przy barku odrzucona i cofnięta (skóra przebijała koszulkę do 13,6 mm w teście 164, zysk wzrokowy znikomy); przy uniesionej ręce „rura” rękawa to szeroki brzeg rękawa (szpara brzeg–ramię), nie wagi — do zrobienia zwężenie brzegu w ruchu; skóra w półcieniu
 nadal trochę cieplejsza niż w Grze B (G/B 1,32–1,36) — część to światło sceny (biel kołnierza G/B 1,06).
+
+## Etap E2 — domykanie przed zgłoszeniem (23.12, po południu)
+Zrobione (commity d1f4aff5, b700677f, 34a4b8e6, 92ec429f, 9dbc6669, 46b285e8, f5ec2c84):
+* **Bliskie rzędy z kibiców 4K (dla sesji 4)** — opcja `zbudujStadion({ kibice3d: { budzet, zasieg } })`: kibice 3D także w
+  trybie lekkim (dotąd z bliska same sylwetki = „szachownica”); poprawki LOD tłumu (sylwetki zwijane wg odległości w świecie,
+  aDna kibica 3D faktycznie ustawiony); głowa kibica jako bryła bez „oczodołów”, włosy z położenia w spoczynku.
+* **Wzór koszulki na LOD 1/2 na piksel** (pasy, rękawy, projekt kompletu) — shader + port WebGPU `strojLod`; bez plam i skoku.
+* **Koszulka bez bąbli** — łatka agenta stroju 4K (05e4b366) przeniesiona.
+* **Długie włosy** — atlas pasm 4K (1152×768, podkład kosmyka, węższy zakres jasności nitek), ×1,5 kart, cieniowanie bryły
+  (normalna od środka czaszki), głębia przy czaszce. Próby odrzucone: alphaTest 0,5, kolumna „pasma”, odstęp ×1,6.
+* **Linia włosów** — miękkie przejście z pojedynczymi włoskami (GLSL + WebGPU); brzeg czapki na skórze z normalnymi skóry.
+* **Arkusz KONTROLI** — `zrzuty_sesja5/e2_kontrola_arkusz.jpg`.
+
+**Werdykt własny (vs N10/N1):** twarz RÓWNO, materiały RÓWNO, ludzie LEPIEJ, włosy krótkie RÓWNO, włosy długie „prawie równo”
+(mniej objętości), światło twarzy płytsze (w części światło sceny). Bryły/prześwity/przenikanie = 0.
+
+### E2 (b) + (a) — „kask” na czole i głębia twarzy w świetle meczu
+* **Kask (przyczyna):** czapka włosów 4K ma rampę odsunięcia 0,8→16 mm na 35 mm od brzegu; normalne liczone z rampy patrzyły
+  ku górze i świeciły jaśniejszym pasem z poszarpaną krawędzią nad czołem i skroniami. Teraz cała czapka ma normalne skóry spod niej
+  (`generuj.py`, przebudowa `buduj.sh`) — pas znika (osoby 0, 4, 5 w świetle meczu).
+* **Okluzja wnęk** (GLSL `twarzModelu.ts` + port TSL): oczodół pod łukiem brwiowym i kącik przy nosie, skrzydełka nosa,
+  fałda nosowo-wargowa, cień pod kością policzkową (mnożnik albedo, dolna granica 0,45).
+* **Połysk strefy T** (czoło, grzbiet nosa, kości policzkowe): szorstkość ×(1−0,32·strefa) — tylko postać 4K.
+* Zrzut: `zrzuty_sesja5/e2_twarz_kask_okluzja_przed_po.jpg`. Testy: tsc czysto, parytet 20 + 160–169 OK, jakosc4k 46 OK.
+* **Werdykt własny:** kask LEPIEJ (zniknął), głębia oczodołów LEPIEJ (umiarkowanie), połysk strefy T — ledwie widoczny w tym świetle.
+* **Sylwetka całej postaci (E2, obok Gra B N3 00:48 — kadr tylko lokalnie):** `zrzuty_sesja5/e2_sylwetka_cala.jpg` (stroje 360°,
+  dwa komplety). Proporcje (głowa/tułów/nogi, długość spodenek, getry, korki) RÓWNO; poza studyjna (A), w meczu animacja.
+
+### E2 (a) — linia włosów bez szwu (uwaga sesji głównej do 988ae580)
+* **Szew przez czoło (przyczyna):** pod czapką 4K jest pełna skóra głowy z tą samą farbą włosów; z czapki widać było tylko
+  pierścień brzegu (cienka linia przez czoło) i łaty na skroni, gdzie przebijała przez skórę; ostra, ząbkowana krawędź włosów
+  brała się z farby liczonej na czapce odsuniętej o 16 mm (wzór rozjeżdżał się ze skórą). Teraz czapka 4K ukryta
+  (`twarzModelu.ts`, geometria zostaje dla korzeni kart — długie włosy bez zmian).
+* **Miękki brzeg + cień linii włosów** (GLSL + TSL): gęsta farba na ~3 mm, rzadkie włoski dalej w czoło, skóra tuż pod
+  brzegiem ciemniejsza o ≤15%.
+* Zrzut: `zrzuty_sesja5/e2_linia_wlosow_v2_przed_po.jpg` (988ae580 → c2d923fb → teraz). Testy: tsc, parytet 20+160–169, jakosc4k 46 OK.
+* **Werdykt własny:** szew LEPIEJ (zniknął), brzeg LEPIEJ (przerzedzony, z cieniem). Zostaje drobny jasny ślad na jednej skroni —
+  cieniowanie samej skóry (UV ciągłe, nie tekstura) — do zbadania.
+
+### E2 POWRÓT 1 — (1) mora tkanin, (1a) kołnierz idealnie prosty
+* **Mora (przyczyna):** dzianina koszulki/spodenek (kafel 256 px, oczko ~2 mm, powt. 32) aliasowała z mapami normalnych, okluzji
+  i szorstkości w „mapę poziomicową” na całym stroju (mipmapy zachowują oczka do poziomu, gdzie mają 2–3 px). Teraz splot wygaszany
+  z gęstości tekseli na piksel (pochodne UV, próg 1,5–3): z daleka gładki materiał ze średnią szorstkością ORM, z bliska oczka;
+  anizotropia 8. GLSL (`zasoby/tkaniny.ts`) i WebGPU (`portyPostaci.tkaninaZOdlegloscia`: normalNode, aoNode, roughnessNode).
+* **Kołnierz:** (a) brzegi pierścienia z danych siatek (dekolt, szyja, bark) jako symetryczne łuki — niski szereg Fouriera zamiast
+  lokalnego wygładzania; (b) gładkie max/min w profilu (bez narożników); (c) delty morfów ciała wygładzone wzdłuż pierścienia
+  (najbliższe wierzchołki dawały „trapez” z przodu u góry i schodki na dole — to była główna przyczyna); (d) koszulka 4K z kołnierzem
+  3D bez malowanego dawnego dekoltu (`uKol3D`: elipsa „skóry” z obwódką na karku, ciemny pas pod ściągaczem); (e) cień szwu
+  (kolor wierzchołków, 2–3 mm), warga na koszulce 7 mm.
+* Przy okazji: farba oczodołu tylko z przodu głowy — wcześniej dwa owale skóry na potylicy we włosach.
+* Zrzuty: `e2_mora_przed_po.jpg`, `e2_kolnierz_przed_po.jpg` (przód 4×, tył — 2 komplety), `e2_kolnierz_przod_bok.jpg`.
+  Testy: tsc, parytet pełny OK (w tym nowe kontrole w 169), jakosc4k 46.
+* **Werdykt własny:** mora LEPIEJ (zniknęła), kołnierz LEPIEJ (0 wcięć z przodu/tyłu/boku; zostają pojedyncze piksele na styku
+  z barkiem w 3/4). Port WebGPU: kod dopisany, sprawdzony tylko kompilacją i sceną bez błędów (SwiftShader).
+
+### E2 POWRÓT 1 — (3) linia na czole i ślad na skroni
+* **Linia przez czoło (przyczyna):** cięcie siatki po linii włosów (y ≈ 1,83 m) zostawia cienkie trójkąty po obu stronach — normalne
+  ważone polem skakały o ~15° na 1,5 mm (pomiar GLB: 18,4°/mm) → grzbiet światła przez całe czoło. Generator: normalne do wnętrza
+  głowy w pasie cięcia → średnia dobrych sąsiadów, potem wygładzenie normalnych w pasie (6 przebiegów) → 6,7°/mm.
+* **Ślad na skroni:** jasne smugi w teksturze MakeHuman (dawny model) w obszarze czoła/skroni, wyciągane przez światło meczu —
+  w UV tych trójkątów (884) jasne detale obcięte do lokalnej średniej, ciemne pory zostają (raz; obraz „skora_e2czolo”).
+* Zrzut `e2_czolo_linia_przed_po.jpg` (osoby 0/4/5, światło meczu). Testy: tsc, parytet 20+150–169, jakosc4k 46 OK.
+* **Werdykt własny:** linia LEPIEJ (zniknęła), ślad na skroni LEPIEJ (prawie zero, bardzo słaby u jednej osoby).
+
+### E2 POWRÓT 1 — (2) spodenki, rękawy, barki
+* **Spodenki („pielucha”, wybrzuszenie w kroku):** wypukłość to bryła ciała MakeHuman pod spodenkami (niewidoczna) — skóra przodu
+  krocza spłaszczona do płaszczyzny przodu ud (dołek między udami wypełniony), a przód spodenek wisi prosto z bioder/podbrzusza
+  (z ≥ najbardziej wysunięty punkt powyżej − 0,15·dy, jak opadanie koszulki). Bez zmiany pasa i zakładki koszulki (y < 0,95).
+  Zrzut `e2_spodenki_krocze_przed_po.jpg`. Werdykt: LEPIEJ (bez wybrzuszenia; zostaje lekki cień w rozwidleniu nóg).
+* **Rękawy:** pomiar w generatorze — odstęp rękawa od ramienia: mediana 10,7 mm, p90 14,6 mm (≤ 1,5 cm jak N3). Ciaśniejszy rękaw
+  (7–11 mm) łamał strażnika 164 (parada z ręką w górze: skóra barku wychodzi ponad rękaw) — zostaje obecny krój. Werdykt: RÓWNO.
+* **Barki:** odstęp 11 mm (mediana); kształt barku to bryła ciała (mięśnie naramienne typu „umięśniony”) — bez zmian w tym kroku.
+* Testy: tsc, parytet 20+150–169 (strażnik 164: 0 przebić), jakosc4k 46.
+
+### E2 POWRÓT 1 — (4) długie włosy: masa zamiast pojedynczych linii
+* **Rdzeń:** pod kartami długich fryzur 4K nieprzezroczysta warstwa z tej samej geometrii — tekstura z atlasu, alfa pasm rozmyta
+  (okno 15 px) i progowana: wnętrze każdej karty pełne, brzegi karty (zewnętrzne ~10–15 %) puste, gdzie miękka alfa kart zewnętrznych;
+  kolor ×0,72 (głąb włosów), polygonOffset (karty zewnętrzne na wierzchu). Zwykły materiał PBR (WebGL i WebGPU bez portu), LOD kart
+  przełącza też rdzeń, materiał zwalniany razem z kartami.
+* Skóra głowy 4K pod kartami: pełna farba włosów w linii włosów (tryb 1,25 dla fryzur z kart).
+* Pomiar (podgląd 5 fryzur): prześwity tła w obrysie fryzury 2,83 → 1,63 %, 2,30 → 1,38 %, 0,91 → 0,59 % (−30…40 %).
+* Zrzut `e2_wlosy_dlugie_rdzen_przed_po.jpg`. Testy: tsc, parytet 20+150–169, jakosc4k.
+* **Werdykt własny:** LEPIEJ niż poprzednio; wobec N10 nadal GORZEJ na brzegu (przerwy między kartami na obrysie, jasna
+  przerwa na przedziałku — była już przed zmianą). Następny krok: karty obrysu gęściej + domknięcie przedziałka w generatorze kart.
+
+### E2 POWRÓT 1 — (5) twarz w świetle meczu
+* Rzeźba (GLSL + TSL): cień pod kością policzkową mocniej i szerzej (0,24 → 0,34), cień pod linią żuchwy (0,22), szczyt kości
+  policzkowej jaśniejszy (+7 %), połysk strefy T ×(1 − 0,45·strefa) (było 0,32). Zrzut `e2_twarz_forma_przed_po.jpg`.
+* **Werdykt własny:** LEPIEJ (umiarkowanie — wyraźniejsza bryła policzków i żuchwy); wobec N10 nadal nieco płaściej w tym świetle.
+
+### E2 po przyjęciu POWROTU 1 — uwagi do bc619ae0 i od agenta 4K (punkty po mojej stronie)
+* Lamówka rękawa bez zygzaka: wewnętrzna ścianka obrąbka koszulki 6 → 2,2 mm (przecinała skórę ramienia — ciemna poszarpana linia).
+* Resztki mory na barkach: trójkąty szczytu barku daleko od osi ramienia nie dostają już UV walca ramienia (rozciągnięta dzianina
+  ze schodkowym brzegiem po trójkątach); drobne fałdy tkaniny też wygaszane z odległością.
+* Kołnierz przy barku: delty morfów koszulki i szyi mieszane wagą rzędu przekroju (bez fałdy przy przejściu).
+* Numer na plecach: płaski numer znika, gdy projekt kompletu ma nadrukowany numer (`wzorStroju`: `dataset.numer`) — bez „ducha 110”.
+* Dół koszulki gładszy (fałdy pasa ×0,35).
+* Zrzut `e2_lamowka_bark_kolnierz_przed_po.jpg`. Testy: tsc, parytet 20+150–169 (164 OK), jakosc4k.
+* **Jasna obwódka na linii włosów (uwaga do db63e4bb):** skóra skalpu z tekstury MakeHuman jaśniejsza od czoła prześwitywała przez
+  rzadką farbę — teraz skóra głowy = ciemniejsza skóra + kolor nasad; ciągłe gęstnienie włosów zamiast binarnych włosków, mniejsze
+  ząbki linii (4K). Zrzut `e2_linia_wlosow_obwodka_przed_po.jpg`. Werdykt: LEPIEJ (umiarkowanie).
+* Przedziałek długich fryzur: jasny pas to czoło odsłonięte między grzywkami (poniżej malowanej linii włosów) — otwarte.
+* **Obrys długich fryzur:** kosmyki (szerokie karty kępek) częściej na bokach i z tyłu (35 → do 75 % korzeni) — prześwity tła
+  w obrysie 1,63 → 0,75 %, 1,38 → 1,06 % (wobec stanu przed rdzeniem: 2,83 i 2,30 %). Zrzut `e2_wlosy_obrys_przed_po.jpg`.
+  Zwiad: three.js `alphaHash` (Wyman 2017, stochastyczna alfa) — stabilniejszy niż alpha-to-coverage przy nakładających się kartach,
+  ale bez TAA szumi; zostaje alpha-to-coverage + rdzeń.
+
+### Stroje według dyscypliny (decyzja d1899399) — plaża i futsal
+* **Plaża boso:** nowa część „Stopy” postaci 4K (łydka + stopa z palcami i paznokciami ze skóry MakeHuman) — własne kopie trójkątów
+  z UV skóry (UV getra/skarpety/buta nadpisywała pętla walców dzianiny: rozciągnięte prążki), pozycje sprzed wciśnięcia zakładki
+  2,5 mm (bez stopnia światła pod kolanem i nad kostką), normalne wygładzone w pasie kostki. Opcja `boso` w `stworzModel`: ukryte
+  buty, kołnierz buta, sznurówki, getry, skarpety i kołki; na LOD 1/2 te części w kolorze skóry. Stopy dostają materiał skóry
+  ciała (`skoraJednolita`, hak) — wcześniej szew tonu przy kostce. Zrzut `e2_plaza_boso.jpg`.
+* **Futsal:** podeszwa halowa `IC` (ten kod co w silniku: generatorKorkow / ocenaPodeszwy) — płaska guma do podłoża, bez kołków,
+  matowa; getry i ochraniacze zostają. Zrzut `e2_futsal_hala.jpg`.
+* Kto gra boso / w IC — z profilu dyscypliny sesji 3 (`stworzModel({ boso: true })`, `korki: "IC"`); bez zmian w meczu.
+* **Werdykt własny:** plaża LEPIEJ (stopy z palcami, jednolita skóra; lekka linia światła pod kolanem z boku), futsal RÓWNO z
+  przepisami (płaska podeszwa). Piasek na skórze — następny krok (punkt 31: brud/pot).
+
+### Długie włosy — brzeg grzywki i przedziałek (cel RÓWNO z N10)
+* Przyczyna schodków nad czołem (zbliżenie): szerokie, płaskie karty „kosmyków” (2,4×) nad czołem — ich boki wchodziły
+  w zakrzywione czoło, przecięcie ze skórą dawało prostokątne schodki. Kosmyki tylko na bokach i z tyłu.
+* Generator kart dla czaszki 4K (`czaszka4k`): gładki promień czaszki (dylatacja 3×3 + interpolacja jak pod opaską, zamiast
+  najbliższej komórki), korzenie bez odrzucania całych trójkątów po masce w środku, strefa twarzy elipsą z rozrzutem.
+* Przedziałek zamknięty: korzenie w pasie środka głowy dostają pasmo płasko po skórze do tyłu (rzut na czaszkę co krok, jasność
+  warstwy wierzchniej) — bez jasnej kreski skóry od czoła w górę.
+* Zrzut `e2_przedzialek_grzywka_przed_po.jpg`. **Werdykt własny:** LEPIEJ (gładki łuk grzywki, przedziałek domknięty); wobec N10
+  blisko RÓWNO z przodu, na czubku widać pas pasm zaczesanych do tyłu. Upięte włosy (zaczes) — schodki przy linii włosów otwarte.
+* Lamówka rękawa: obrąbek koszulki 2,2 → 3 mm — test A4.3 (cięcie −1…5 mm) znów zielony (−0,9…3,7 mm; przy 2,2 mm było −1,4).
+* Zwiad: Unreal HairCardGenerator, Houdini Apprentice (Hair Card), HairDeck (Apache 2.0, AI z portretu) — wymagają silnika,
+  Houdini/Blendera albo GPU i nie pasują do generatora w przeglądarce; zostaje własny `karty.ts`.

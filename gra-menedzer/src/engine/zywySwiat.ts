@@ -1,5 +1,6 @@
 // Żywy świat wokół klubu: lokalna prasa (artykuł po każdym meczu), media społecznościowe kibiców, realne godziny
 // meczów wg szczebla, wyjazdy busem (koszt wg odległości, korki, awarie), dotacje z gminy dla klubów amatorskich.
+import { dotacjaCelowaPrzysluguje, umowaDotacji } from "./finanseRealia/dotacje";
 import { mediaRegionu } from "./region";
 import { dataGry } from "./extranet";
 import { godzinaMeczuRealna, type GodzinaMeczu } from "./generatorZywegoSwiata/godziny";
@@ -100,11 +101,13 @@ export function dotacjaGminy(s: StanGry) {
   // SIL-089: jedna dotacja z gminy na sezon — klub gminny/miejski dostaje dotację podmiotową (ocena sezonu w sezon.ts),
   // a gdy gmina jest już „głównym sponsorem” (umowa dotacyjna), nie ma drugiego wniosku konkursowego.
   if (k.wlasciciel === "samorzad") return;
+  if (!dotacjaCelowaPrzysluguje(k)) return; // 2.1.19 P91: spółka działająca dla zysku nie dostaje dotacji celowej (ustawa o sporcie, art. 28 ust. 1)
   if ((s.sponsorzy ?? []).some((sp) => /^(Dotacja —|Budżet Gminy)/.test(sp.nazwa))) return;
   const baza = [0, 0, 0, 120000, 70000, 40000, 25000, 15000, 10000][Math.min(8, k.poziom - 1)];
   const kibice = (s.zaufanieKibicow ?? 60) / 60;
   const kwota = Math.round(baza * (0.7 + Math.random() * 0.5) * Math.min(1.3, Math.max(0.6, kibice)) / 500) * 500;
   k.kasa += kwota;
+  { const d = umowaDotacji(s, k); if (d) d.kwota += kwota; } // 2.1.19 P91: dotacja z konkursu rozliczana jak każda dotacja celowa
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏛 Rada Gminy przyznała klubowi dotację na sezon: ${kwota.toLocaleString("pl")} zł (wniosek na upowszechnianie sportu). Ocena wniosku zależy od działalności klubu i zaangażowania kibiców.` });
 }
 

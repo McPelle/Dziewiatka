@@ -7,6 +7,7 @@
 import type { PunktAkcji } from "../../engine/meczNaZywo";
 import type { PozycjaSzczegolowa } from "../../engine/types";
 import type { ProfilCiala } from "./rdzen/ciala";
+import { systemHaliAuto } from "../../engine/aiZawodnika3d/hala";
 import { Odgrywacz, type OpcjeOdgrywacza, type SkladOdgrywacza, type WejscieMinuty } from "./rdzen/odgrywacz";
 
 /** Minuta silnika hali / plaży — kształt zgodny z MinutaFP sesji 3 (engine/futsalPlaza/minutaFP). */
@@ -94,14 +95,19 @@ export interface HalaSceny {
   zrodlo: ZrodloFP; nazwy: [string, string];
   /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
   /** kapitanowie z protokołu [dom, gość] (Przepis 4: opaska obowiązkowa); brak → pierwszy zawodnik z pola */ kapitanowie?: [string | undefined, string | undefined];
+  /** 2.1.20 (sesja 3): nadruki kompletu drużyny (wspólny malarz 11 × 11 — wzorStroju.projektZOpcji/malujProjekt): sponsorzy na miejscach stroju
+   *  (rozmiescUmowy), producent, herb (URI obrazka) */ projekt?: (sd: 0 | 1) => { sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; herb?: string | null };
 }
 
 /** Stan meczu w kształcie pól MeczLive, których scena używa (strona gracza, połowa → zmiana stron, wynik, minuta, koniec).
  *  Każdy `start()` zaczyna mecz od nowa (nowy MeczFP3D) — budowa sceny od zera = ten sam przebieg z klucza. */
 export function meczHali(h: HalaSceny) {
   const [a, b] = h.nazwy, z = h.zrodlo;
-  const m = { dom: { klubId: `fp|${z.klucz}|0`, nazwa: a, naBoisku: [...z.sklady[0]], formacja: "1-2-1", nastawienie: "zrownowazony" },
-    gosc: { klubId: `fp|${z.klucz}|1`, nazwa: b, naBoisku: [...z.sklady[1]], formacja: "1-2-1", nastawienie: "zrownowazony" },
+  // 2.1.19: system 5×5 przy starcie meczu wybiera asystent AUTO sesji 6 (systemHaliAuto: pivot → 3-1 / 1-2-1, bez pivota → 4-0;
+  // FIFA Futsal Coaching Manual 11.3.1) — z profili zawodników z pola (bramkarz = pierwszy w składzie, jak skladyFP)
+  const system = (sd: 0 | 1) => systemHaliAuto(z.dyscyplina, z.sklady[sd].slice(1, 5).map((id) => { const p = z.profil?.(id, sd) ?? PROFIL_FP; return { sila: p.sila, wzrost: p.wzrost }; }));
+  const m = { dom: { klubId: `fp|${z.klucz}|0`, nazwa: a, naBoisku: [...z.sklady[0]], formacja: system(0), nastawienie: "zrownowazony" },
+    gosc: { klubId: `fp|${z.klucz}|1`, nazwa: b, naBoisku: [...z.sklady[1]], formacja: system(1), nastawienie: "zrownowazony" },
     moja: "dom" as const, polowa: 1, min: 0, gd: 0, gg: 0, koniec: false, poziom: 1, zmianyLog: [] as unknown[], kartki: [] as unknown[], przepisy: [] as unknown[] };
   let M = new MeczFP3D(z);
   const sync = () => { m.min = M.min; m.polowa = M.flip === -1 ? 2 : 1; m.gd = M.gole[0]; m.gg = M.gole[1]; m.koniec = M.koniec;

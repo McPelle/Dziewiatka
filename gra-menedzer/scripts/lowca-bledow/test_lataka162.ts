@@ -86,12 +86,13 @@ bledy += zle + slabaLam;
   const SKARPETA = [0.113, 0.188]; let dlugich = 0, skora = 0; const przyk: string[] = [];
   for (let i = 0; i < 20000; i++) {
     const t = -10 + (i % 15); const u = ubiorZawodnika({ id: `l${i}`, dna: i * 7919 }, { temp: t }, { koszulka: "#ffffff", dodatek: "#000000", spodenki: "#1d428a", getry: "#c8102e" }, i % 11 === 0 ? "bramkarz" : "pole");
-    const dl = u.spodnieBramkarza ? "spodnie" : u.lajkry?.dlugosc; if (!dl || dl === "krotkie" || dl === "udo") continue;
+    // 2.1.18 (decyzja gracza 22.12): do kostki tylko spodnie bramkarza; lajkry każdej długości kończą się z nogawką
+    const dl = u.spodnieBramkarza ? "spodnie" : u.lajkry?.dlugosc; if (!dl || dl !== "spodnie") { if (dl && ciecieLajkr(dl, i) !== BRZEG_SPODENEK) { skora++; if (przyk.length < 3) przyk.push(`${dl} spod spodenek`); } continue; }
     dlugich++;
     for (let h = 0; h < 1 << 16; h += 4099) { const c = ciecieLajkr(dl, h + i); if (c < SKARPETA[0] || c > SKARPETA[1]) { skora++; if (przyk.length < 3) przyk.push(`${dl} ${c.toFixed(3)}`); } }
   }
-  const ok = dlugich > 1000 && skora === 0 && KOSTKA_LAJKR >= SKARPETA[0];
-  console.log(`${ok ? "✓" : "✗"} długie lajkry do kostki: ${dlugich} ubiorów z długimi lajkrami/spodniami, cięć z widoczną skórą łydki ${skora} ${przyk.join(", ")}`);
+  const ok = dlugich > 100 && skora === 0 && KOSTKA_LAJKR >= SKARPETA[0];
+  console.log(`${ok ? "✓" : "✗"} spodnie bramkarza do kostki, lajkry nigdy spod spodenek: ${dlugich} spodni bramkarza, cięć z widoczną skórą łydki ${skora} ${przyk.join(", ")}`);
   if (!ok) bledy++;
 }
 console.log(bledy ? `✗ łatka 1.6.2: błędów ${bledy}` : "✓ łatka 1.6.2: wszystko w porządku");

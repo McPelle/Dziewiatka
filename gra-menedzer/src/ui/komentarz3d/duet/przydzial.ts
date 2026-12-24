@@ -3,8 +3,8 @@
 // więc ten sam klub u siebie w lidze ma tych samych komentatorów co tydzień, a w pucharze i w Europie inny duet.
 // Lokalnie (klasa A–C) jeden duet klubu na wszystkie mecze u siebie: plan „stały duet przypisany do klubu”.
 // Funkcja nie zna trybu kariery, więc 4 kariery (menedżer i zawodnik, mecz symulowany i grany) dostają ten sam duet.
-// K2: grupa i profil z profilMeczu (szczebel z nazwy ligi wg struktury województwa); K5 (najlepsze duety
-// na hity, derby, UEFA i kadrę) podmieni wybór osób w grupie zawodowej. Kształt wyniku zostaje.
+// K2: grupa i profil z profilMeczu (szczebel z nazwy ligi wg struktury województwa). K5 (najlepsze duety na hity, derby,
+// UEFA i kadrę) wybiera osoby z puli świata (duet/pula: duetMeczuSwiata); tu zostaje wariant bez stanu gry.
 import { haszDna } from "../../../engine/dna";
 import { osobaKomentatora } from "./osoby";
 import { profilMeczu, type MeczDoProfilu } from "./profile";

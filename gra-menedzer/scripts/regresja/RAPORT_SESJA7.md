@@ -400,3 +400,117 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Spiker: głosy mają własny AudioContext, więc dźwięk meczu oddaje IR obiektu (`glosy/stan.ts` `ustawPoglosObiektu`),
   a `glosy/silnik.ts` składa z niej ConvolverNode dla roli „spiker” (wysyłka 0,12 + 0,14·RT60, maks. 0,55; HP 160 Hz). Na stadionie też.
 - Zwiad: tabele pochłaniania (Everest, „Master Handbook of Acoustics”), wzór Sabine'a — bez nowych zależności.
+
+## Unikalność ludzi świata (błąd z testów 2.1.18: 233 imienników przy zapewnijLudziKlubu dla wszystkich klubów)
+- Przyczyna u źródła: osoby świata brały imię i nazwisko z wąskiej puli `osobaZKlucza` (~1840 par) bez sprawdzania imienników;
+  przy 4026 osobach (165 klubów + miasta) zderzenia są nieuniknione. W lidze gracza (~400 osób) po prostu ich nie było widać.
+- Naprawa (`engine/ludzieSwiata/index.ts` `nowaOsoba`): imiennik → nowe imię i nazwisko z szerokiej puli `imieZSzerokiejPuli`
+  (`generatorRozmow/osobowosc.ts`: imiona gry + popularne imiona żeńskie z wykazu PESEL, nazwiska z list gry, także regionalne),
+  ta sama płeć i klucz osoby (DNA i id bez zmian). Wąska pula zostaje — z niej żyją klucze rozmów starych zapisów.
+- Parytet trybów: osoba omija imiona ludzi z zakresów obsadzonych nie później niż jej własny (nie zależy od klubów, które jeden
+  przebieg obsadził później po innych awansach). Przy obsadzaniu to pełna unikalność; następca w starym zakresie może rzadko
+  trafić imiennika z zakresu nowszego.
+- Test `scripts/latka19/dup_ludzi.ts`: wszystkie kluby świata → 4026 osób, 0 powtórzeń imion, 0 powtórzeń DNA (wcześniej 992 grupy).
+  Testy: latka167 54/54, latka19 61/61, parytet trybów OK, tsc czysto.
+
+## Każda osoba unikalna — imiona we wszystkich grupach (zawodnicy, juniorzy, sztaby, sędziowie, ludzie świata), 10 sezonów
+- Stan wyjściowy: po 1 sezonie 742 grupy imienników (głównie zawodnicy między sobą — pula generatora ~70 nazwisk × 40 imion
+  dla młodych jest nasycona), 353 ludzi świata o imieniu zawodnika.
+- `engine/strazImion.ts` `zapewnijImiona(s)` — strażnik jak strażnik DNA, w tych samych miejscach (nowaGra „Twarze”, każdy
+  dzień w dzien.ts, wczytanie zapisu): ta sama para imię + nazwisko u różnych DNA → nowe imię (wg roku urodzenia i płci,
+  generatorSwiata/osoby), od 4. próby też nazwisko z szerokiej puli; obcokrajowiec — imiona i nazwiska rodaków z tego kraju.
+  Zostają: prawdziwe osoby z danych (`realny`), postać gracza i trener gracza, ludzie świata; reszta w kolejności stanu (starsi).
+  Kopie jednej osoby (to samo DNA) zmieniają się razem. Szybka ścieżka bez imienników: ~8,5 ms/dzień (komputer).
+- Ludzie świata (`ludzieSwiata.nowaOsoba`): pula par podzielona na dwie rozłączne połowy (hasz pary) — zakresy startowe
+  i późniejsze; startowy omija imiona zakresów startowych (te same w obu trybach), późniejszy — cały rejestr. Następca w starym
+  zakresie nie trafi na osobę z nowszego; nikt istniejący nie zmienia imienia (test ciągłości 1.6.7).
+- Prawdziwi imiennicy z danych (np. dwóch piłkarzy Michał Nalepa, ur. 1993 i 1995) zostają — tak jest w rzeczywistości.
+- Testy: `scripts/latka19/imiennicy10.ts` — 10 sezonów, menedżer 5043 i zawodnik 5058 wpisów osób: 0 imienników, 0 powtórzeń DNA;
+  `dup_ludzi.ts` (wszystkie kluby) 0/0, 0 ludzi świata o imieniu zawodnika; latka167 54/54, latka19 61/61, parytet trybów OK, tsc.
+- Koszt dnia (dalszy krok): strażnik DNA w tym samym przejściu zbiera skrót „imię+nazwisko 32 b · prawdziwa 1 b · DNA 20 b”,
+  po sortowaniu wykrywa możliwych imienników; bez nich `zapewnijImiona(s, { poDna: true })` nie chodzi po stanie drugi raz.
+  Pomiar (komputer): sam strażnik DNA 4,5 ms → razem 4,5 ms (dawniej +8,4 ms osobno); celowo podstawiony imiennik wykryty i zmieniony.
+  Pierwsza wersja (20-bitowy skrót imienia) miała przypadkowe kolizje przy ~4600 osobach — stąd 32 bity.
+
+## Dźwięk w hali i na plaży — spiker i komentator (dla sesji 3)
+- `profil.ts` `plaza` + `relacja.ts` `startZPlazy(s, dom, gosc, widzow, pogoda, { pojemnosc, nazwa, morze })`: plener na piasku —
+  RT60 ~0,36 s (z widzami 0,28), słabe echo od rusztowania i zabudowy (~460 ms, 0,08), mało wczesnych odbić, ptaki i gwar
+  promenady, bez dachu; wiatr i deszcz z pogody jak na stadionie. Dotąd plaża szła przez `startZMeczu` (okolica stadionu klubu).
+- Spiker: w pogłosie obiektu (z pkt 42) — także na plaży (krótki pogłos + echo).
+- Komentator: hala i plaża mają `stanowiskoOtwarte` (stolik przy linii, nie kabina) — mikrofon kierunkowy łapie trochę
+  akustyki obiektu (wysyłka ~⅓ spikera: hala ok. 0,19, plaża ok. 0,04); na stadionie kabina — bez zmian (sucho).
+
+## Muzyka — 50 własnych utworów (werdykt gracza: styl pilotów FluidSynth + FluidR3_GM, zastępują 21 syntezowanych)
+- `scripts/generatory/muzyka/kompozytor.py`: każdy utwór z ziarna — własny motyw (2 takty → sekwencja wg harmonii → odwrócenie
+  → kadencja), progresja z tonacji, tempo, metrum (4/4, 3/4 — walc, mazurek, pastorałka) i obsada GM według przeznaczenia;
+  forma intro–A–B–A′ z kontrapunktem–outro. Unikalność pilnuje kompozytor: żadne dwa utwory nie mają wspólnego ciągu
+  6 interwałów z rytmem w melodii (inaczej nowe ziarno) ani tej samej trójki tonacja + tempo + styl. Trzy piloty
+  zaakceptowane przez gracza (menu, przed meczem, ceremonia) wchodzą bez zmian (`pilot_menu.py`, `pilot_mecz_trofeum.py`).
+- `buduj.sh`: FluidSynth (FluidR3_GM, MIT) → pomiar EBU R128 i wzmocnienie do −16 LUFS (wynik −16,7…−16,4), limiter −1 dBFS,
+  przycięte wybrzmienie, MP3 64 kb/s. Razem 62,6 min, 29 MB w `muzyka-pliki/` (paczka: `muzyka/`, poza sw.js i paczką startową).
+- `ui/muzyka.ts`: utwór z pliku przez `<audio>` → ten sam łańcuch (wyciszenie w meczu, suwak głośności); wczytywany tylko ten,
+  który gra (na start gry motyw menu). Bez pliku (dev, brak sieci) ten sam utwór gra synteza w jego tonacji i tempie.
+  `muzykaKontekstu(przeznaczenie)` — utwór dla chwili gry (hak dla scen: hala, plaża, przed meczem…); `motywWydarzenia`
+  (trofeum, awans, spadek) gra utwór wydarzenia, gdy gra playlista. Losowo: święta tylko w grudniu i styczniu; bez powtórek
+  (ostatnie 40%), ważenie nastrojem kariery bez zmian. Lista: `ui/muzykaLista.ts` (generowana z lista.json).
+
+| # | Przeznaczenie | Utwór | Styl | Tonacja | BPM | Metrum | Długość |
+|---|---|---|---|---|---|---|---|
+| 1 | menu | „Dziewiątka” — Orkiestra Dziewiątki | pilot ✓ orkiestra | D-dur | 104 | 4/4 | 57 s |
+| 2 | menu | „Neon nad Bałtykiem” — Kapitan Retro | synth | A-moll | 100 | 4/4 | 83 s |
+| 3 | menu | „Stadion o świcie” — Biała Linia | indie | E-dur | 126 | 4/4 | 65 s |
+| 4 | menu | „Klubowy korytarz” — Funk Okręgówki | funk | D dorycki | 108 | 4/4 | 75 s |
+| 5 | przed meczem | „Wyjście z tunelu” — Orkiestra Dziewiątki | pilot ✓ orkiestra | A-moll | 124 | 4/4 | 50 s |
+| 6 | przed meczem | „Rozgrzewka” — Młyn | rock | E-moll | 138 | 4/4 | 59 s |
+| 7 | przed meczem | „Wieczór meczowy” — Sektorówka | epicki | D-moll | 132 | 4/4 | 62 s |
+| 8 | przed meczem | „Odliczanie” — DJ Orlik | elektro | F-moll | 128 | 4/4 | 64 s |
+| 9 | przed meczem | „Trybuna Północ” — Trybuna Północ | bebny | G-dur | 112 | 4/4 | 73 s |
+| 10 | przerwa | „Szatnia o 22:00” — Lo-Fi Ławka | lofi | D-dur | 82 | 4/4 | 99 s |
+| 11 | przerwa | „Herbata w przerwie” — Kwartet Ławki | jazz | F-dur | 96 | 4/4 | 85 s |
+| 12 | przerwa | „Kwadrans” — Mgła nad Wodą | ambient | C-dur | 72 | 4/4 | 114 s |
+| 13 | wygrana | „Złota bramka” — Funk Okręgówki | funk | D-dur | 112 | 4/4 | 73 s |
+| 14 | wygrana | „Trzy punkty” — Biała Linia | poprock | G-dur | 132 | 4/4 | 62 s |
+| 15 | wygrana | „Taniec przy chorągiewce” — Sol y Gol | latin | C-dur | 120 | 4/4 | 67 s |
+| 16 | wygrana | „Pod jupiterami” — Kapitan Retro | synth | E-dur | 124 | 4/4 | 68 s |
+| 17 | porażka | „Pusta trybuna” — Mgła nad Wodą | ambient | A-moll | 70 | 4/4 | 117 s |
+| 18 | porażka | „Powrót autokarem” — Trio Kalendarz | dramat | G-moll | 76 | 4/4 | 108 s |
+| 19 | porażka | „Kawa z prezesem” — Lo-Fi Ławka | lofi | H-moll | 78 | 4/4 | 104 s |
+| 20 | remis | „Punkt na wyjeździe” — Trampki | indie | D miksolidyjski | 110 | 4/4 | 74 s |
+| 21 | awans | „Noc awansu” — Baraż | epicki | D-dur | 128 | 4/4 | 64 s |
+| 22 | awans | „Wyżej” — Chór Kibiców | hymn | B-dur | 92 | 4/4 | 89 s |
+| 23 | spadek | „Ostatnia kolejka” — Trio Kalendarz | dramat | D-moll harm. | 66 | 4/4 | 124 s |
+| 24 | spadek | „Po sezonie” — Mgła nad Wodą | ambient | E-moll | 60 | 4/4 | 136 s |
+| 25 | puchar | „Finał” — Sektorówka | epicki | G-moll | 140 | 4/4 | 59 s |
+| 26 | puchar | „Ceremonia” — Orkiestra Dziewiątki | pilot ✓ orkiestra | Es-dur | 88 | 4/4 | 49 s |
+| 27 | puchar | „Puchar na wsi” — Spalony | rock | A-dur | 134 | 4/4 | 61 s |
+| 28 | transfery | „Okno transferowe” — Klauzula | elektro | D-moll | 126 | 4/4 | 65 s |
+| 29 | transfery | „Negocjacje” — Funk Okręgówki | funk | A miksolidyjski | 104 | 4/4 | 78 s |
+| 30 | sezon | „Pierwsza kolejka” — Orkiestra Dziewiątki | orkiestra | C-dur | 120 | 4/4 | 69 s |
+| 31 | sezon | „Kronika sezonu” — Chór Kibiców | hymn | F-dur | 84 | 4/4 | 97 s |
+| 32 | sezon | „Przedsezonowy obóz” — Dwa Treningi | funk | E-moll | 100 | 4/4 | 82 s |
+| 33 | sezon | „Zimowa przerwa” — Kalendarz | pastoralka | G-dur | 90 | 3/4 | 68 s |
+| 34 | święta | „Opłatek w szatni” — Kapela Spod Trybuny | pastoralka | F-dur | 96 | 3/4 | 64 s |
+| 35 | święta | „Cicha szatnia” — Chór Kibiców | koleda | C-dur | 72 | 3/4 | 85 s |
+| 36 | święta | „Śnieg na murawie” — Orkiestra Dziewiątki | walc | D-dur | 150 | 3/4 | 41 s |
+| 37 | hala | „Parkiet” — DJ Orlik | elektro | A-moll | 128 | 4/4 | 64 s |
+| 38 | hala | „Pięciu na pięciu” — Kapitan Retro | synth | C-dur | 120 | 4/4 | 70 s |
+| 39 | hala | „Bandy” — Spalony | rock | E miksolidyjski | 146 | 4/4 | 56 s |
+| 40 | plaża | „Piasek” — Sol y Gol | latin | F-dur | 104 | 4/4 | 77 s |
+| 41 | plaża | „Promenada” — Bryza | reggae | G-dur | 92 | 4/4 | 88 s |
+| 42 | plaża | „Bałtycka plaża” — Sol y Gol | latin | D miksolidyjski | 116 | 4/4 | 70 s |
+| 43 | derby | „Derby” — Młyn | rock | E-moll | 150 | 4/4 | 55 s |
+| 44 | derby | „Miasto na dwa kolory” — Sektorówka | epicki | A-moll harm. | 136 | 4/4 | 60 s |
+| 45 | kadra | „Z orłem na piersi” — Orkiestra Dziewiątki | orkiestra | B-dur | 100 | 4/4 | 82 s |
+| 46 | kadra | „Mazurek trybun” — Kapela Spod Trybuny | folk | D-dur | 132 | 3/4 | 47 s |
+| 47 | puchary europejskie | „Europejska noc” — Sektorówka | epicki | F-moll | 120 | 4/4 | 68 s |
+| 48 | akademia | „Wiosna w akademii” — Trampki | indie | G-dur | 128 | 4/4 | 64 s |
+| 49 | gala i nagrody | „Gala Dziewiątki” — Big Band Ławka | bigband | B-dur | 132 | 4/4 | 62 s |
+| 50 | historia klubu | „Dawne mecze” — Trio Kalendarz | dramat | D dorycki | 80 | 4/4 | 102 s |
+
+## Hala i plaża sesji 3 — start z obiektu i muzyka przerwy
+- `dzwiek/relacja.ts` `startZObiektuFP({ dysc, gospodarz, gosc, poziom, widzow, pojemnosc, hala?, nazwaHali?, pogoda?, morze? })`:
+  start dźwięku bez `s.kluby` (drużyny hali i plaży nie są klubami świata); futsal — pogłos z wymiarów hali, plaża — profil
+  `plaza` (dotąd sesja 3 składała plażę jak boisko otwarte z pogodą). Hala 49×46×13,5 m, 1389 miejsc, sufit nieakustyczny:
+  T60 pusta 5,35 s, przy 800 widzach 4,24 s; plaża 0,36 / 0,31 s.
+- `muzyka.ts` `przerwaMeczuFP(dysc, trwa)`: przerwa futsalu / tercji plażowej — z nagłośnienia utwór „hala” / „plaża”, po
+  wznowieniu cisza (wyciszenie meczu jak dotąd).

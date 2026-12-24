@@ -129,7 +129,8 @@ console.log("• atmosfera wg szczebla w ciszy (klasa C, Ekstraklasa, UEFA)");
   const u = mecz(31, { poziom: 1, widzow: 40000, pojemnosc: 42000, uefa: true }).wyp.map((w) => w.kat);
   ok(c.includes("ciszaNiskie") && !c.includes("ciszaPelne"), "klasa C: kameralnie, bez „pełnych trybun”");
   ok(e.includes("ciszaPelne") && !e.includes("ciszaNiskie"), "Ekstraklasa przy komplecie: pełne trybuny");
-  ok(u.includes("ciszaUefa"), "puchary UEFA: pucharowy wieczór");
+  const u2 = [32, 33].flatMap((z) => mecz(z, { poziom: 1, widzow: 40000, pojemnosc: 42000, uefa: true }).wyp.map((w) => w.kat)); // K6: większy słownik zmienia strumień losowy — 3 mecze
+  ok([...u, ...u2].includes("ciszaUefa"), "puchary UEFA: pucharowy wieczór");
 }
 console.log("• moduł bez powtórzeń");
 {

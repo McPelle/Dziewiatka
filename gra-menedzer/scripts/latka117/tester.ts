@@ -172,7 +172,7 @@ ok(bramkiH2HWKryteriach(1, 3) && !bramkiH2HWKryteriach(1, 2) && !bramkiH2HWKryte
 console.log("6. Licencje klubowe i stadion");
 ok(punktyF09(1, 0) === 0 && punktyF09(1, 250_000) === 3 && punktyF09(4, 10_000_000) === 6 && WIDELKI_KAR_LICENCYJNYCH[1].kwota[1] === 1_000_000 && WIDELKI_KAR_LICENCYJNYCH[4].kwota[0] === 100,
   "pkt 113: F.09 na 30 września — zaległości dają punkty ujemne w widełkach szczebla; widełki kar ESA / 1L-2L / 3L");
-ok(/punktyF09\(k\.poziom, zal\)/.test(czytaj("src/engine/przepisyPzpn/licencjaCykl.ts")), "pkt 95: Komisja ds. Licencji — kontrola F.09 w cyklu licencyjnym klubu gracza");
+ok(/punktyF09\(k\.poziom, zal\)/.test(czytaj("src/engine/nadzorFinansowy/index.ts")), "pkt 95: Komisja ds. Licencji — kontrola F.09 w cyklu licencyjnym klubu gracza");
 { const kopia = JSON.parse(JSON.stringify(s)) as StanGry; const kk = kopia.kluby[kid]; kk.oswietlenieLx = 300; kk.monitoring = false; kk.akademia = 1;
   const b = brakiLicencyjne(kopia);
   ok(wymogLuksow(1) === 1600 && wymogLuksow(2) === 1400 && wymogLuksow(3) === 800 && wymogLuksow(4) === 500 && luksyKlubu(kk) === 300 && b.infra.some((x) => /lx/.test(x)), "pkt 104: oświetlenie w luksach 1600/1400/800/500, osobno od podgrzewania");

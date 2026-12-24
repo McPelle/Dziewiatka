@@ -9,8 +9,8 @@
 //   relacjaMeczu(s, kd, kg)                                                         → zgoda / układ / kosa / derby / neutralna.
 //   doping(...) / realnaPrzyspiewka(...) / przyspiewkiKlubu(k)                     → przyśpiewki (dane, filtrowane) i szablony.
 //   wpisyPrzedmeczowe / kibiceNaMinute / kibicePoMeczu / linijkaKomentatora         → wpisy do relacji i transmisji.
-export { planOprawGen, type OpcjePlanu } from "./plan";
-export { generujOprawe, NAZWA_RODZAJU_GEN, type OpcjeOprawy } from "./oprawa";
+export { planOprawGen, slotyOpraw, type OpcjePlanu, type SlotOprawy } from "./plan";
+export { generujOprawe, NAZWA_RODZAJU_GEN, szansaPirotechnikiOprawy, szansaPirotechnikiRodzaju, type OpcjeOprawy } from "./oprawa";
 export { okazjeMeczu, meczeDomowe } from "./okazje";
 export { atmosferaMeczu, type StanTrybun } from "./atmosfera";
 export { wyjazdKibicow } from "./wyjazd";
