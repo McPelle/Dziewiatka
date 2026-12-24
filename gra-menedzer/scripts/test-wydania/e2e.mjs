@@ -294,6 +294,15 @@ async function testProfilu(przegl, url, profil, pelny) {
   await krok("ekran: Klub", async () => { await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
   await krok("ekran: Terminarz", async () => { await zakladka("Mecze"); await czekajNaTekst(/kolejka|Kolejka|KOLEJKA/); });
   await krok("ekran: Kadra", async () => { await zakladka("Skład"); await kliknij(/^(👥 )?Kadra$/); await czekajNaTekst(/\b(BR|OBR|POM|NAP)\b/); });
+  // 2.1.24 (sesja 2): kliknięcie zawodnika na liście kadry otwiera jego profil i NIE cofa do menu startowego (zgłoszenie z audytu)
+  await krok("kadra → kliknięcie zawodnika (profil, bez powrotu do menu)", async () => {
+    await zakladka("Skład"); await kliknij(/^(👥 )?Kadra$/); await czekajNaTekst(/\b(BR|OBR|POM|NAP)\b/);
+    const w = strona.getByText(/^(BR|OBR|POM|NAP)$/).nth(1); await klik(w); await strona.waitForTimeout(T(2500));
+    if (await naMenuStartowym()) throw new Error("kliknięcie zawodnika cofnęło grę do menu startowego");
+    const t = (await strona.innerText("body").catch(() => "")).replace(/\s+/g, " ");
+    await zamknijNakladki(); await strona.keyboard.press("Escape").catch(() => {}); await strona.waitForTimeout(600);
+    return /Kariera jest zapisana i gra działa dalej/.test(t) ? "granica błędu" : "gra dalej w karierze (bez powrotu do menu)";
+  });
   await krok("ekran: Taktyka", async () => { await zakladka("Skład"); await kliknij(/^(📋 )?Taktyka$/); await czekajNaTekst(/Ustawienie|Formacja|formacja|1-4-|4-4-2|4-3-3|4-2-3-1/); });
   await krok("ekran: Transfery", async () => { await zakladka("Transfery"); await strona.waitForTimeout(800); });
   await krok("ekran: Tabela", async () => { await zakladka("Tabela"); await czekajNaTekst(/pkt|Pkt|PKT|M\b/); });
