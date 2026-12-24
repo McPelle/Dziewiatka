@@ -121,6 +121,14 @@ export interface OpcjeTekstu { zapisz?: boolean; /** gdzie dokleić ramę przy k
  * Zwraca tekst nowy w tym zapisie (i zapamiętuje go, chyba że `zapisz: false`).
  */
 export function tekstRozmowy(s: StanGry, system: SystemRozmowy, ziarno: string, tekst: string | ((proba: number) => string), o: OpcjeTekstu = {}): { tekst: string; proby: number; rama: boolean } {
+  const w = tekstRozmowyBez(s, system, ziarno, tekst, o);
+  for (const f of PODSLUCH) { try { f(system, ziarno, w.tekst, s); } catch { /* */ } }
+  return w;
+}
+/** Sesja 7: podsłuch tekstów dla audytu powtórzeń fraz (scripts/dialogi) — bez słuchaczy nic nie robi. */
+const PODSLUCH = new Set<(system: SystemRozmowy, ziarno: string, tekst: string, s: StanGry) => void>();
+export function sluchajTekstowRozmow(f: (system: SystemRozmowy, ziarno: string, tekst: string, s: StanGry) => void) { PODSLUCH.add(f); return () => { PODSLUCH.delete(f); }; }
+function tekstRozmowyBez(s: StanGry, system: SystemRozmowy, ziarno: string, tekst: string | ((proba: number) => string), o: OpcjeTekstu): { tekst: string; proby: number; rama: boolean } {
   uzycia[system] = (uzycia[system] ?? 0) + 1;
   const gen = typeof tekst === "function" ? tekst : () => tekst;
   const maxGen = typeof tekst === "function" ? (o.max ?? 6) : 1;
