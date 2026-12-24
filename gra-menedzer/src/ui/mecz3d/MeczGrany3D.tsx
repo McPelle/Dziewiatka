@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import * as THREE from "three";
 import type { MeczLive } from "../../engine/meczNaZywo";
-import { wybierzDecyzje } from "../../engine/meczNaZywo";
+import { przerwa as przerwaMeczu, wybierzDecyzje } from "../../engine/meczNaZywo";
 import type { Decyzja } from "../../engine/silnikSymulacja/decyzje";
 import { stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import type { StanGry } from "../../engine/types";
@@ -34,7 +34,7 @@ import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejk
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { strojMeczu } from "../naszywkiObraz";
-import { opcjeZHakow, saHakiZdarzen, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
+import { opcjeZHakow, saHakiZdarzen, wywolajHakiFazy, type FazaMeczu, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, ustawDyscypline } from "./rdzen/stale";
 import { PILNE, wBezczynnosci } from "../magazyn/planer";
@@ -467,6 +467,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); otoczenie.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
+      const fazyNadane = new Set<FazaMeczu>();
       let urazyHaka = ((m as { urazy?: unknown[] }).urazy ?? []).length, koniecHaka = !!m.koniec;
       let klatek = 0, autoT = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       const KLIP_Z_MIEJSCA = 0.46; // studio ruchu: przyjecieGlowa — kontakt 0,46 s (RUCH_STUDIO_KONTAKT)
@@ -662,6 +663,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         stad.ledy?.aktualizuj(dt);
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
         otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera });
+        { // fazy meczu dla haków (sesja 5: dresy zdjęte najpóźniej przy pierwszej minucie gry); przedmecz (sesja 3) nadaje „wyjscie” i „hymn”
+          const fz: FazaMeczu | null = m.koniec ? "koniec" : m.min <= 0 ? null : przerwaMeczu(m) ? "przerwa" : m.polowa === 2 ? "drugaPolowa" : "start";
+          if (fz && !fazyNadane.has(fz)) { fazyNadane.add(fz); wywolajHakiFazy(fz, m); } }
         if (saHakiZdarzen()) { // kontuzja (nowy uraz w silniku) i koniec meczu — dla haka zdarzeń
           const ur = (m as { urazy?: { id: string }[] }).urazy ?? [];
           for (; urazyHaka < ur.length; urazyHaka++) { const id = ur[urazyHaka].id, c = od.ciala.get(id); if (c) wywolajHakiZdarzen({ rodzaj: "kontuzja", id, sd: c.sd, minuta: m.min, m, powtorka: !!powt }); }
