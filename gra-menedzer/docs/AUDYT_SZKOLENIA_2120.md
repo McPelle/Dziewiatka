@@ -78,3 +78,19 @@ jest wymóg dla asystenta i trenerów juniorów.
 | Uchwała PZPN III/42 z 31.03.2025 (zmiana VIII/124, od 1.07.2025) | treść zmian nieodczytana | czy zmienia zasady ekwiwalentu za wyszkolenie |
 | Uchwała PZPN VII/104 z 30.07.2024 (łączenie piłki nożnej i futsalu) | obszar sesji 3 | ekwiwalent za okres łączenia — tylko klub macierzysty |
 | Załącznik 2A K-PZPN 2025/26 i 2026 (ryczałtowy ekwiwalent wolnego zawodnika) | treść nieodczytana | czy ryczałt ZPN różni się od tabeli V/88 |
+
+## 4. Kontrakty sztabu i przedłużenia — 10 sezonów (`kontraktySztabu.ts`, klub I ligi, gracz bierny)
+
+| kontrola | wynik | szczegóły |
+|---|---|---|
+| S1 brak pracy na wygasłej umowie | ✓ | 10 przełomów sezonu: etaty `Klub.sztab` i personel |
+| S2 kluby AI: obsada etatów | ✓ | ≥ 100% obsady ze startu (rośnie do 136%: kluby uzupełniają role do kompletu 6) |
+| S3 pensje i wiek | ✓ | pensje > 0, etaty < 64 l. (emerytura), personel < 75 l. |
+| S4 klub gracza bierny | ✗ | etaty 6 → 3 → 1 → 0 … 1 po 10 sezonach; personel 12–26 osób |
+| S5 lustro etatu w personelu | ✓ | umowa i pensja zgodne co sezon |
+
+S4: w klubie gracza wygasła umowa etatu oznacza odejście (`sztab.ts: sztabNowySezon`), bo gracz ma zatrudnić następcę.
+Kluby AI przedłużają umowę w 70% przypadków, a w 30% biorą nowego specjalistę. Gracz, który nie zarządza sztabem,
+traci asystenta, trenera bramkarzy, fizjoterapeutę i innych, a w ślad za tym przychodzą kary licencyjne.
+Propozycja (jak przy akademii): gdy gracz nie prowadzi kadr sam, dyrektor sportowy (zarząd) przedłuża albo rotuje
+wygasłe etaty tą samą regułą co w klubach AI, z komunikatem. Czeka na decyzję koordynatora.
