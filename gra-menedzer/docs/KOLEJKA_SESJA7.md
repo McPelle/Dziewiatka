@@ -40,3 +40,23 @@ Niedokończonych zmian (WIP) w chwili wstrzymania: brak — drzewo czyste, wszys
 ## C. Zakres sesji 7 od 24.12 — dane i aktualizacja świata
 
 Aktualizacja świata (rocznik, paczki 2026/27 i 2027/28), transfery w sezonie, luki danych (osobno), zgodność ze starszymi karierami; hale sportowe OSM dla futsalu (luka danych dla sesji 3).
+
+## D. Audyt próśb gracza (koordynator, 24.12 wieczór) — z wersjami
+
+Zasada gracza (nadrzędna): nie budujemy na nowo tego, co już jest — najpierw gotowy moduł i PODŁĄCZENIE; nowe zastępuje stare dopiero, gdy ma wszystko, co stare.
+
+| Punkt | Wersja | Stan / skąd brać |
+|---|---|---|
+| Spiker w nowej scenie MeczGrany3D w pełnym zakresie S1–S8 (składy, zmiany, race, zadymy + napisy) — ten sam moduł co w starej Mecz3D.tsx | 2.1.24 (pierwszeństwo) | czeka na hak „otoczenie” sesji 4 |
+| Ludzie wokół boiska w MeczGrany3D: ławki z rezerwowymi i trenerami, stewardzi, policja, fotoreporterzy, podający piłki — z Mecz3D.tsx | 2.1.24 | jw.; budżet telefonu: instancje, najniższy LOD, mniej na słabym profilu |
+| Flagi kibiców z napisami, oprawy, race, rytuały — z Mecz3D.tsx | 2.1.24 | jw.; zrzuty z kamery TV w dzień i w nocy |
+| Plansza „zawodnik meczu” (WarstwaPlanszTV) — gotowa, nikt jej nie wołał | 2.1.24 | podłączona: po „KONIEC MECZU”, wg profilu oprawy (kp.zawodnikMeczu) |
+| Karty składu nad murawą i porównanie zawodników przed meczem | 26.12 | razem z tunelem i wyjściem drużyn (sesja 3) |
+| Wywiad po meczu, przelot nad miastem | 2.2.0 | — |
+| Osobne osoby z DNA dla służb, maskotki, podających, VIP; charakter stewardów i policji wpływający na grę | 2.2.x | — |
+| Komentarz głosowy: tylko 3 głosy bazowe, domyślnie wyłączony — propozycja większej różnorodności bez płatnych usług | propozycja do 2.1.24 | wolne licencje (zwiad a8d3a5a90); każda osoba nadal z jednym własnym głosem |
+| Ucięte i brakujące napisy (mecz 3D, oprawa TV) | 2.1.24 | agent w toku |
+| 220 wspólnych kwestii zawodników → idiolekty z DNA | 2.1.24 | agent w toku |
+| Spiker hali i plaży (nagłośnienie) + unikalne głosy nowych osób | 2.1.24 | agent w toku |
+| Nazwa stadionu na czołowej krawędzi dachu (Gdynia i inne) | 2.1.24 | po spikerze i otoczeniu |
+| Mozaika krzesełek Gdyni (powrót) | 2.1.24 | gdy z daleka średni kolor sektora = dawny (uśredniać gotowy kolor sektora) |

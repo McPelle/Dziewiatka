@@ -25,6 +25,9 @@ import { BelkaHalowaTV, type TablicaHalowa } from "./hala/BelkaHalowaTV";
 import { NapisSytuacjiTV, type StylPlansz } from "./plansze/WarstwaPlanszTV";
 import type { ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV";
 import type { Klub } from "../../engine/types";
+import { useSpikerZawodow, type OpcjeSpikeraZawodow } from "../spiker/spikerZawodow";
+import { NapisySpikera } from "../spiker";
+const BEZ_SPIKERA: OpcjeSpikeraZawodow = { wlaczony: false, widzowie: 0, tempo: () => 1 };
 
 let zamontowane = 0, zHudem = 0;
 /** Czy most oprawy TV jest na ekranie — wtedy HUD sceny 3D nie rysuje własnej tabelki wyniku (bez dublowania). */
@@ -50,7 +53,9 @@ export function grafikiZeZdarzenia3D(st: { strzaly: Map<string, { s: number; c: 
 }
 
 /** Belka wyniku w stylu rozgrywek + grafiki ze zdarzeń sceny 3D. `wynik` — wynik widoczny w scenie (odsłonięty po golu). */
-export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; wynik?: [number, number]; powt?: boolean; /** sterowanie zawodnikiem na ekranie (domyślnie tak) */ hudGry?: boolean }) {
+export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true, spiker }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; wynik?: [number, number]; powt?: boolean; /** sterowanie zawodnikiem na ekranie (domyślnie tak) */ hudGry?: boolean;
+  /** 2.1.24: spiker zawodów S1–S8 nad nową sceną (ten sam moduł co Mecz3D: ui/spiker/spikerZawodow); brak → bez spikera */ spiker?: OpcjeSpikeraZawodow }) {
+  useSpikerZawodow(s, m, spiker ?? BEZ_SPIKERA);
   const stan = useRef({ strzaly: new Map<string, { s: number; c: number }>(), ostatni: new Map<string, number>() });
   const powtRef = useRef(!!powt); powtRef.current = !!powt;
   useEffect(() => {
@@ -66,6 +71,7 @@ export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanG
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>
       {!powt && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
+      {spiker?.wlaczony ? <NapisySpikera wlaczony={!powt} /> : null}
     </View>);
 }
 

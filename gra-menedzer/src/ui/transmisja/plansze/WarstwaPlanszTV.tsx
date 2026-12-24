@@ -301,12 +301,21 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja, gol }: { s: StanGry; m:
   // koniec okresu z silnika: „PRZERWA” / „KONIEC MECZU” pod belką (zbocze stanu, raz)
   const okres = m.koniec ? "koniec" : wPrzerwie(m) ? "przerwa" : "gra";
   const bylOkres = useRef(okres);
+  const zawodnikMeczuPokazany = useRef(false);
   useEffect(() => {
     if (okres !== bylOkres.current && okres !== "gra" && kp.napisSytuacji !== "brak") {
       const tekst = NAPISY_SYTUACJI[okres];
       dodaj({ klucz: `okres:${okres}:${m.polowa}`, miejsce: "gora", czas: 4000, tresc: (st2, _s, _h, k) => <NapisSytuacjiTV st={st2} tekst={tekst} czas={4000} onKoniec={k} /> });
     }
+    // 2.1.24 (audyt próśb gracza): po końcowym gwizdku plansza „zawodnik meczu” (gotowa, nikt jej nie wołał) — wg profilu
+    // oprawy (kp.zawodnikMeczu: pełny pakiet TV lub uroczystość), po napisie „KONIEC MECZU”, raz na mecz
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (okres === "koniec" && bylOkres.current !== "koniec" && kp.zawodnikMeczu !== "brak" && !zawodnikMeczuPokazany.current) {
+      zawodnikMeczuPokazany.current = true;
+      t = setTimeout(() => { const x = wpisZApi(s, m, o, st, kp, { id: 0, typ: "zawodnikMeczu", dane: {} } as never); if (x) dodaj(x); }, 4500);
+    }
     bylOkres.current = okres;
+    return () => { if (t) clearTimeout(t); };
   }, [okres]);
 
   // gol odsłonięty w obrazie — plansza zdarzenia „GOL!” z kartą strzelca (raz na gola; samobój — bez karty strzelca)
