@@ -76,7 +76,7 @@ const SCEN = [
   // zgłoszenie #1151: AKS 1947 Busko Zdrój (Betclic 3. Liga), domowy — „Betclic” pod linią herbu, nad sponsorem; + Ekstraklasa i II liga
   { id: "betclic_busko", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&getry=%23e0262b&wzor=jednolity&kol=V&rekaw=Gajewski%20Transport", kadry: [["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "betclic_busko_sam", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V&tryb=stroj&rekaw=Gajewski%20Transport", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
-  { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Kamionylan%20Ogrody", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "liga2_polo", q: "betclic=1&liga=l2&baza=%23ffd400&dod=%23111111&spod=%23111111&wzor=jednolity&kol=polo", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   // #1154: rozgrywki świata — Lech w LM, klub zagraniczny w LE, Polska A el. MŚ i towarzyski, CONMEBOL (Brazylia, 5 gwiazdek), CAF (Senegal)
   { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
