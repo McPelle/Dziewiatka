@@ -29,7 +29,7 @@ import { postacOsoby, postacZUbioru } from "../osoby3d";
 import { uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
-import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki } from "../otoczenieMeczu";
+import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki, celRozgrzewki } from "../otoczenieMeczu";
 import { aparatFoto, rekwizytyPrzyBoisku } from "../otoczenieMeczu/sceneria3d";
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
@@ -40,7 +40,8 @@ export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny 
 const LOD_SYLWETKI = [25, 35, 45, 45];
 
 /** Osoba poza boiskiem: indeks sylwetki (zawsze) i — na profilu pełnym — postać w LOD 2. */
-interface Osoba { i: number; p?: Postac; siedzi?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean }
+interface Osoba { i: number; p?: Postac; siedzi?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
+  /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number }
 
 /** Wspólne dane meczu dla otoczenia: kluby, stadion, widzowie, plan otoczenia wg szczebla, młyn gospodarzy. */
 export function daneMeczu(k: KontekstOtoczenia) {
@@ -65,6 +66,7 @@ export type DaneMeczu = NonNullable<ReturnType<typeof daneMeczu>>;
 
 export interface LudzieOtoczenia {
   klatka: (dt: number, kam: THREE.Vector3) => void;
+  /** studio / tester: rozgrzewka rezerwowych od razu */ wymusRozgrzewke: () => void;
   /** kordon przy incydencie / zadymie: policja przed sektorem gości, stewardzi przed trybuną gospodarzy; null — powrót na miejsca */
   kordon: (cel: THREE.Vector3 | null, dt: number) => void;
   ustawJakosc: (j: number, lekka: boolean) => void;
@@ -118,9 +120,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     m[sd].lawka.slice(0, 7).forEach((id, i) => {
       const z = s.zawodnicy[id];
       let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kt.baza, dodatek: kt.dodatek, wzor: kt.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kt.baza, kt.dodatek ?? kt.baza]); } catch { wz = null; }
-      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza },
-        () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kt.baza, dodatek: kt.dodatek, spodenki: kt.spodenki ?? kt.dodatek, getry: kt.getry ?? kt.baza, wzor: kt.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
-          if (p.rig) nalozWierzch(p.rig, wz, lekki, kl ? herbKlubu(kl) : undefined); return p; }, { siedzi: true, sd, idZaw: id });
+      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kt.baza, dodatek: kt.dodatek, spodenki: kt.spodenki ?? kt.dodatek, getry: kt.getry ?? kt.baza, wzor: kt.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+          if (p.rig) nalozWierzch(p.rig, wz, lekki, kl ? herbKlubu(kl) : undefined); return p; };
+      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id });
+      // rozgrzewka (otoczenieMeczu/plan: rozgrzewka.ile, odMin, miejsce) — stojący bliźniak, ukryty do startu rozgrzewki
+      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { sd, idZaw: id, widoczna: false, nr: i + 1 });
       lawka.push(os);
     });
   }
@@ -215,24 +219,38 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     sylw.ustaw(o.i, { widoczna: o.widoczna && !rig }); };
   const sluzby = [...policja, ...stewardzi]; let rozproszeni = false; // po kordonie wracają na swoje miejsca
   const naLawce = (o: Osoba) => !o.idZaw || (o.sd ? m[o.sd].lawka.includes(o.idZaw) : true);
+  for (const o of lawka) if (o.blizniak) pokazOsobe(o.blizniak); // bliźniacy rozgrzewki ukryci do startu
+  let czasR = 0, rozgrzewkaStart = false, rozgWymus = false;
   return {
     klatka(dt, kam) {
       klatkaNr++;
       // rezerwowy wszedł na boisko — znika z ławki (scena ma go już wśród zawodników)
-      if (klatkaNr % 30 === 0) for (const o of lawka) { const w = naLawce(o); if (w !== o.widoczna) { o.widoczna = w; pokazOsobe(o); } }
+      if (klatkaNr % 30 === 0) for (const o of lawka) { const w = naLawce(o) && !o.rozgrzewa; if (w !== o.widoczna) { o.widoczna = w; pokazOsobe(o); }
+        const b = o.blizniak; if (b && o.rozgrzewa) { const wb = naLawce(o); if (wb !== b.widoczna) { b.widoczna = wb; pokazOsobe(b); } } }
+      // rozgrzewka (jak Mecz3D): od rozgrzewka.odMin w 2. połowie po `ile` rezerwowych z każdej drużyny truchta w strefie wg szczebla
+      czasR += dt;
+      if (!rozgrzewkaStart && ((m.polowa === 2 && m.min >= otoP.rozgrzewka.odMin) || rozgWymus) && !m.koniec) { rozgrzewkaStart = true;
+        for (const o of lawka) if (o.blizniak && naLawce(o)) { o.rozgrzewa = true; o.widoczna = false; pokazOsobe(o); o.blizniak.widoczna = true; pokazOsobe(o.blizniak); } }
+      if (rozgrzewkaStart) { let zmiana = false; for (const o of lawka) { const b = o.blizniak; if (!b || !o.rozgrzewa || !b.widoczna) continue;
+        const [rx, rz] = celRozgrzewki(otoP, b.sd ?? "dom", b.nr ?? 1, czasR, DL, SZ); const c = sylw.polozenie(b.i), d = Math.hypot(rx - c.x, rz - c.z);
+        const kr = d > 0.2 ? Math.min(d, 2.6 * dt) / d : 0, nx = c.x + (rx - c.x) * kr, nz = c.z + (rz - c.z) * kr, ry = d > 0.2 ? Math.atan2(rx - c.x, rz - c.z) : c.ry;
+        sylw.ustaw(b.i, { x: nx, z: nz, ry }); zmiana = true;
+        if (b.p) { b.p.g.position.set(nx, 0, nz); b.p.g.rotation.y = ry; if (b.p.g.visible) animuj(b.p, d > 0.2 ? 2.6 : 0, dt); } }
+        if (zmiana) sylw.odswiez(); }
       // LOD: z daleka sylwetka zamiast postaci (co 10. klatkę; po cięciu kamery też wystarcza — postać i sylwetka w tym samym miejscu)
       const skok = kam.distanceToSquared(ostKam) > 64; if (skok) ostKam.copy(kam); // cięcie kamery (> 8 m) — od razu, jak Mecz3D
       if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); } }
       // animacja: lekki oddech i maniery — po kolei 3 postacie na klatkę (pozostałe stoją w ostatniej pozie)
       for (const o of postacie) o.akum += dt;
       for (let n = 0; n < Math.min(3, postacie.length); n++) {
-        const o = postacie[kolej++ % postacie.length], p = o.p!; if (!p.g.visible) { o.akum = 0; continue; }
+        const o = postacie[kolej++ % postacie.length], p = o.p!; if (!p.g.visible || (o.nr && rozgrzewkaStart)) { o.akum = 0; continue; } // rozgrzewka animowana wyżej (trucht)
         if (o.siedzi) { p.poza = "siedzi"; p.pozaT = 1; }
         animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0;
       }
       sylw.odswiez();
     },
     stan: () => ({ kam: ostKam.toArray().map((v) => Math.round(v)), dal: postacie.filter((o) => o.dal).length, osoby: osoby.length, postacie: postacie.length, widocznePostacie: postacie.filter((o) => o.p!.g.visible).length, tylkoSylwetki, bledy: bledyPostaci.slice(0, 5) }),
+    wymusRozgrzewke: () => { rozgWymus = true; }, // studio / tester (jak Mecz3D rozgWymus)
     dopnijWszystko: () => { for (const o of postacie) if (!o.p!.g.parent) rigi.add(o.p!.g); },
     kordon(interwencja, dt) {
       if (interwencja) { rozproszeni = true;
