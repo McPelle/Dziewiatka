@@ -13,3 +13,9 @@ export function HerbFP({ nazwa, rozmiar = 16 }: { nazwa: string; rozmiar?: numbe
   const [t, a] = barwyKlubu(nazwa);
   return <HerbGenerowany nazwa={nazwa} tlo={t} akcent={a} rozmiar={rozmiar} />;
 }
+/** Herb na belce TV (BelkaHalowaTV, parametr sesji 7): belka podaje skrót z tablicy, herb szukamy po pełnej nazwie z tabeli ligi
+ *  (prawdziwy herb klubu futsalowego albo zastępczy w barwach — decyzja gracza 23.12). Drużyna A jest rysowana pierwsza. */
+export function herbBelki(t: { a: string; b: string; nazwaA?: string; nazwaB?: string }) {
+  let i = 0;
+  return (skr: string, r: number) => { const nz = t.a === t.b ? (i++ === 0 ? t.nazwaA : t.nazwaB) : skr === t.a ? t.nazwaA : t.nazwaB; return <HerbFP nazwa={nz ?? skr} rozmiar={r} />; };
+}

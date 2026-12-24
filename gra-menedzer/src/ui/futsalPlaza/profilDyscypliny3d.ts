@@ -45,7 +45,13 @@ export interface StrojDyscypliny {
   /** plaża: elastyczne opaski na stopach dozwolone, jeśli nie zakrywają całej pięty ani palców (PZPN: „boso lub w miękkich ściągaczach”) */ opaskiStop: boolean;
   /** koszulka z rękawem, spodenki (plaża: nie podwijane) */ koszulkaZRekawem: true;
   /** warstwy termo: podkoszulek w kolorze rękawa (albo dokładnie jego wzór), spodenki/legginsy w kolorze spodenek — jeden kolor w drużynie */ termo: { podkoszulek: "kolor rękawa"; spodenki: "kolor spodenek" };
-  /** bramkarz: barwy różne od zawodników i sędziów; dozwolone długie spodnie; plaża — czapka bramkarza */ bramkarz: { inneBarwy: true; dlugieSpodnie: true; czapka: boolean };
+  /** bramkarz (Przepis 4 pkt 3–4: FIFA Futsal Laws 2025/26 s. 38–39; FIFA Beach Soccer Laws 2024/25 s. 38–39):
+   *  barwy różne od zawodników i sędziów (pkt 3); „Goalkeepers may wear trousers” — długie spodnie dozwolone w obu dyscyplinach (pkt 4);
+   *  „Non-dangerous protective equipment – for example, gloves, headgear, facemasks and knee and arm protectors made of soft,
+   *  lightweight padded material – is permitted” — rękawice i miękkie ochraniacze kolan dozwolone (nie obowiązkowe) w obu (pkt 4);
+   *  ochraniacze kolan w kolorze spodenek/spodni, a gdy się nie da — czarne lub białe (wszystkie w jednym kolorze);
+   *  czapka bramkarza („goalkeepers' caps”) wymieniona tylko w przepisach plażowych (futsal: nakrycie głowy „head cover” — czarne lub w kolorze koszulki) */
+  bramkarz: { inneBarwy: true; dlugieSpodnie: true; czapka: boolean; rekawice: "dozwolone"; ochraniaczeKolan: "dozwolone"; kolorOchraniaczy: "kolor spodenek/spodni albo czarne/białe" };
   /** opaska kapitana: wydana przez organizatora albo jednokolorowa (może mieć „C”) */ kapitan: "opaska";
   /** numery: stałe na sezon/turniej, 1–99 (Futsal Ekstraklasa art. 32.2; UEFA Futsal CL art. 37.01 — „1” tylko bramkarz); zgodne z protokołem */ numery: { od: 1; do: 99; jedynkaBramkarz: boolean };
   /** rezerwowi w znacznikach (bib) innego koloru niż obie drużyny */ znacznikRezerwowych: true;
@@ -72,7 +78,7 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
       podloze: { rodzaj: "parkiet", odbicie: Math.round(((odb[0] + odb[1]) / 2) * 1000) / 1000, toczenie: 0.02 },
       // Przepis 4 Futsal FIFA 2025/26: koszulka z rękawem, spodenki, getry, ochraniacze (zakryte getrami), obuwie; PZPN — Regulamin Futsal Ekstraklasy art. 32
     stroj: { obuwie: "halowe", model: { korki: "IC" }, getry: true, ochraniacze: true, opaskiStop: false, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },
-      bramkarz: { inneBarwy: true, dlugieSpodnie: true, czapka: false }, kapitan: "opaska", numery: { od: 1, do: 99, jedynkaBramkarz: true }, znacznikRezerwowych: true, bizuteria: false, ochraniaczeMiekkie: true },
+      bramkarz: { inneBarwy: true, dlugieSpodnie: true, czapka: false, rekawice: "dozwolone", ochraniaczeKolan: "dozwolone", kolorOchraniaczy: "kolor spodenek/spodni albo czarne/białe" }, kapitan: "opaska", numery: { od: 1, do: 99, jedynkaBramkarz: true }, znacznikRezerwowych: true, bizuteria: false, ochraniaczeMiekkie: true },
     kamery: { tv: { poz: [0, 7, S / 2 + 6.5], cel: [0, 0, 0], fov: 30, opis: "TV — galeria nad trybuną po stronie ławek (wewnątrz hali)" }, niska: { poz: [0, 3.2, S / 2 + 3.6], cel: [0, 2.2, -S / 2], fov: 42, opis: "niska przy linii środkowej (N4 01:38)" } },
     };
   }
@@ -93,7 +99,7 @@ export function szczegolyDyscypliny3d(dysc: Dyscyplina, dl: number, szer: number
     podloze: { rodzaj: "piasek", odbicie: 0.2, toczenie: 0.35 }, // MODEL: piasek ≥ 40 cm wytraca odbicie i toczenie (brak liczb w przepisach)
     // Przepis 4 Beach Soccer FIFA 2024/25: „Footwear is not permitted”, opaski elastyczne bez pełnego zakrycia pięty i palców; PZPN — Regulamin Rozgrywek Piłki Plażowej 2026 (boso lub w miękkich ściągaczach)
     stroj: { obuwie: "boso", model: { boso: true }, getry: false, ochraniacze: false, opaskiStop: true, koszulkaZRekawem: true, termo: { podkoszulek: "kolor rękawa", spodenki: "kolor spodenek" },
-      bramkarz: { inneBarwy: true, dlugieSpodnie: true, czapka: true }, kapitan: "opaska", numery: { od: 1, do: 99, jedynkaBramkarz: false }, znacznikRezerwowych: true, bizuteria: false, ochraniaczeMiekkie: true },
+      bramkarz: { inneBarwy: true, dlugieSpodnie: true, czapka: true, rekawice: "dozwolone", ochraniaczeKolan: "dozwolone", kolorOchraniaczy: "kolor spodenek/spodni albo czarne/białe" }, kapitan: "opaska", numery: { od: 1, do: 99, jedynkaBramkarz: false }, znacznikRezerwowych: true, bizuteria: false, ochraniaczeMiekkie: true },
     kamery: { tv: { poz: [0, 9, S / 2 + 13], cel: [0, 0, 0], fov: 30, opis: "TV — podest nad trybuną po stronie ławek (operatorTV, małe boisko)" }, niska: { poz: [0, 3.2, S / 2 + 3.6], cel: [0, 2.2, -S / 2], fov: 42, opis: "niska przy linii środkowej (N4 01:38)" } },
   };
 }

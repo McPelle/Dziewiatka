@@ -3978,6 +3978,19 @@ async function sekcjaK1DuetKomentatorow() {
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");
   ok(/duetMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /this\.duet = k\.duet \?\? duetMeczu/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "mecz grany: napisy przydzielają duet, komentator bez duetu i tak tworzy 2 osoby (nigdy sam spiker)");
+  { // 2.1.20 (sesja 3, pkt 4): każdy komentator ma własny głos i styl z DNA; lektor widoku 2D mówi głosem sprawozdawcy duetu, nie ogólnym „komentator”
+    const osoby = new Map<string, { dna: number; mowa: { tempo: number; ton: number; glos: number }; cechy: unknown; pow: string[] }>();
+    for (const d of dm) for (const o of [d.sprawozdawca, d.ekspert]) osoby.set(o.id, { dna: o.dna, mowa: o.mowa, cechy: o.cechy, pow: o.powiedzonka });
+    const dnaU = new Set([...osoby.values()].map((o) => o.dna)).size, glosU = new Set([...osoby.values()].map((o) => `${o.dna}|${o.mowa.tempo.toFixed(3)}|${o.mowa.ton.toFixed(3)}`)).size;
+    const styl = new Set([...osoby.values()].map((o) => JSON.stringify([o.cechy, o.pow]))).size;
+    ok(osoby.size > 50 && dnaU === osoby.size && glosU === osoby.size, `każdy komentator ma własne DNA i głos (${osoby.size} osób, ${dnaU} DNA, ${glosU} profili głosu)`);
+    ok(styl >= osoby.size * 0.9, `styl (cechy + powiedzonka) różny u ${styl}/${osoby.size} komentatorów`);
+    const mz = czytaj("src/ui/MeczNaZywo.tsx");
+    ok(/duetZMeczu\(/.test(mz) && /\.\.\.glosSprawozdawcy\(\)/.test(mz) && !/"komentator", \{[^}]*kto: "komentator", plec: "M" \}/.test(mz), "lektor widoku 2D: głos sprawozdawcy duetu (id, DNA, wiek, płeć, tempo mowy)");
+    const OD = await import("../../src/engine/odmiana");
+    ok(OD.dopKlubu("MKS Grom Michałowice") === "MKS Gromu Michałowice" && OD.narzKlubu("TS Wisła Limanowa") === "TS Wisłą Limanowa" && OD.dopKlubu("GKS Katowice") === "GKS Katowice" && OD.dopKlubu("LKS Wińsko") === "LKS Wińsko" && OD.dopKlubu("Widzew Łódź") === "Widzewa Łódź",
+      "odmiana klubu ze skrótem w komentarzu: skrót zostaje, rdzeń w przypadku („dla MKS Gromu Michałowice”, „z TS Wisłą Limanowa”; GKS Katowice, LKS Wińsko bez zmian)");
+  }
   // K3–K4: pula komentatorów świata w stanie gry (s.komentatorzy) — na kopiach światów (nie zmieniamy stanu innych sekcji)
   const km = structuredClone(m), kz = structuredClone(z);
   const pm = D.stanKomentatorow(km), pz = D.stanKomentatorow(kz);
@@ -4656,18 +4669,53 @@ async function sekcja100HalaSesja3() {
         for (const [d, kod] of [["futsal", "fEkstra"], ["plaza", "pEkstra"]] as const) { const L = LG.ligaFP(s2, kod, s2.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s2, L, 0, i, j);
           const nz: [string, string] = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const f = DZ.wypowiedziMinutyFP(s2, L, 0, m, nz); let gk = 0, sp = 0;
           for (let t = 0; t < (d === "futsal" ? 40 : 36); t++) { const w = f(t); gk += w.komentator.filter((x) => x.startsWith("GOL!")).length; sp += w.spiker.length; }
-          const st = DZ.startDzwiekuFP(L, nz, 300, 500, d === "futsal" ? { hala: { dl: 49, sz: 46, wys: 13.5, sufitAkustyczny: false }, pojemnosc: 1389, nazwaHali: "Hala" } : undefined);
+          const st = DZ.startDzwiekuFP(L, nz, 300, 500, d === "futsal" ? { hala: { dl: 49, sz: 46, wys: 13.5 }, pojemnosc: 1389, nazwaHali: "Hala" } : undefined);
           okD &&= gk === m.ga + m.gb && sp === m.ga && (d === "futsal" ? !!(st as any).hala && st.zadaszenie === "pelne" : st.pogoda === "slonce" && st.zadaszenie === "brak");
           wy.push(`${d}: komentator ${gk} goli, spiker ${sp} (gospodarze ${m.ga})`); }
         ok(okD, `dźwięk meczu 3D hali i plaży: komentator czyta gole z relacji, spiker gole gospodarzy, hala — pogłos z prawdziwej hali, plaża — plener (${wy.join("; ")})`); }
       ok(zgodne && /<Mecz3DFP s=\{s\} mecz=\{ostatniMeczFP\(s, zid, d\)\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), `mecz w 3D w prawdziwym obiekcie (MeczGrany3D + minutaFP + stadionFP): wynik sceny = wynik ligi (${wyn.join("; ")}); przycisk w panelu hali i plaży`); }
     const A3m = await import("../../src/ui/futsalPlaza/arena3d"); const A3zb = () => (A3m.zbudujArene({ nazwa: "Arena plażowa w Ustce", dl: 36, szer: 27, pojemnosc: 1200 }, true, () => 0).grupa.userData.akustyka as { plaza?: { morze: boolean }; hala?: unknown } | undefined);
+    { // 2.1.20 (sesja 3): strój bramkarza wg Przepisu 4 (FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, s. 38–39)
+      const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const bf = PD.szczegolyDyscypliny3d("futsal", 40, 20).stroj.bramkarz, bp = PD.szczegolyDyscypliny3d("plaza", 36, 27).stroj.bramkarz;
+      ok([bf, bp].every((b) => b.dlugieSpodnie && b.rekawice === "dozwolone" && b.ochraniaczeKolan === "dozwolone") && bp.czapka && !bf.czapka,
+        "bramkarz hali i plaży: długie spodnie, rękawice i miękkie ochraniacze kolan dozwolone (Przepis 4 pkt 4 obu dyscyplin); czapka bramkarza tylko na plaży"); }
+    { // 2.1.20 (sesja 3): oprawa TV meczu 3D hali i plaży — MostOprawyFP sesji 7 jako nakładka 2D; tablica z relacji do bieżącej minuty
+      const m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      const LG = await import("../../src/engine/futsalPlaza/liga"), GT = await import("../../src/engine/futsalPlaza/grafikaTV"), RL = await import("../../src/engine/futsalPlaza/relacja"); ustawZiarno(77); const s7 = nowaGra("Oprawa FP") as any; const wy: string[] = []; let okT = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = LG.ligaFP(s7, kod, s7.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s7, L, 0, i, j); const w = RL.relacjaMeczu(s7, L, 0, m);
+        const k = GT.tablicaTV(L, m.a, m.b, w, w.length), p = GT.tablicaTV(L, m.a, m.b, w, 1); const rem = L.dysc === "plaza" && m.dk;
+        okT &&= (rem || (k.ga === m.ga && k.gb === m.gb)) && p.ga + p.gb <= k.ga + k.gb; wy.push(`${kod}: ${k.ga}:${k.gb} (liga ${m.ga}:${m.gb})`); }
+      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && /!\(o\.hala && mostOprawyAktywny\(\)\) && <Tabelka/.test(g3),
+        `mecz 3D hali i plaży: belka oprawy TV (MostOprawyFP) jako nakładka 2D, wynik narasta z relacją do bieżącej minuty, bez drugiej tabelki HUD (${wy.join("; ")})`); }
+    { // 2.1.20 (audyt komentarza 11 × 11): bez powtórzeń tej samej frazy w meczu (EK i klasa C), pamięć fraz w meczu (zapis 1:1)
+      const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+      const MZ2 = await import("../../src/engine/meczNaZywo"); ustawZiarno(42); const s5 = nowaGra("Komentarz") as any; s5.mojKlub = s5.ligi[s5.ligi.length - 2].kluby[0]; const wy: string[] = []; let okP = true;
+      for (const li of [0, 8]) { const L = s5.ligi[li]; let dup = 0;
+        for (let i = 0; i < 6; i++) { const [d, g] = L.terminarz[i % L.terminarz.length][0]; const sx = JSON.parse(JSON.stringify(s5)); const m: any = cisza(() => MZ2.rozpocznijMeczNaZywo(sx, d, g, { ziarno: 900 + i })); cisza(() => MZ2.dograjDoKonca(sx, m));
+          const c = new Map<string, number>(); for (const x of m.komentarz) if (["akcja", "kibice", "info", "taktyka"].includes(x.typ)) { const n = String(x.tekst).replace(/\d+/g, "#"); c.set(n, (c.get(n) ?? 0) + 1); }
+          for (const v of c.values()) if (v > 1) dup += v - 1; okP &&= Array.isArray(m.frazy) && m.frazy.length > 0; }
+        okP &&= dup === 0; wy.push(`${L.nazwa}: powtórzeń ${dup} w 6 meczach`); }
+      ok(okP, `komentarz bez powtórzeń tej samej frazy w meczu (linie opisowe; gole, kartki, VAR, doliczony — zawsze): ${wy.join("; ")}`); }
+    { // 2.1.20: kadry hali i plaży z prawdziwych osób świata (skladyFP) — ta sama osoba co w 11 × 11
+      const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const LG3 = await import("../../src/engine/futsalPlaza/liga"); const SM = await import("../../src/ui/futsalPlaza/scenaMeczuFP");
+      const s4 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const wy: string[] = []; let okK = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = LG3.ligaFP(s4, kod, s4.sezon, undefined); const t0 = Date.now(); const K = SK.kadryLigiFP(s4, L); const ms = Date.now() - t0;
+        const wszy = K.flat(); const pelne = K.filter((k: string[]) => k.length >= 5).length;
+        okK &&= new Set(wszy).size === wszy.length && wszy.every((id: string) => !!s4.zawodnicy[id] && s4.zawodnicy[id].wiek >= 18) && K.every((k: string[]) => !k.length || s4.zawodnicy[k[0]].poz === "BR")
+          && K.every((k: string[]) => { const n = k.map((id) => s4.zawodnicy[id].numer).filter(Boolean); return new Set(n).size === n.length; }) && pelne === L.druzyny.length && ms < 4000;
+        const [i, j] = L.terminarz[0][0]; const m = LG3.symulujMecz(s4, L, 0, i, j); const sc = SM.scenaMeczuFP(s4, L, 0, m, { nazwa: "O", dysc: L.dysc, dl: 40, szer: 20, pojemnosc: 300 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
+        okK &&= sc.hala.zrodlo.sklady.every((x: string[]) => x.every((id) => !!s4.zawodnicy[id]));
+        wy.push(`${L.nazwa}: ${L.druzyny.length} kadr, ${wszy.length} osób, ${ms} ms`); }
+      ok(okK, `kadry hali i plaży z prawdziwych osób świata (DNA, nazwisko, numer — jak w 11 × 11; każdy w jednej drużynie, pełnoletni, bramkarz pierwszy, numery bez powtórzeń): ${wy.join("; ")}`); }
     { // 2.1.20: kontrakty strojowe hali i plaży ze wspólnego kodu 11 × 11 (umowyKlubu, umowaButowOsoby) — bez kopii
       const UM = await import("../../src/engine/futsalPlaza/umowy"); const SK = await import("../../src/engine/generatorReklamStroju/sponsorzyKlubu"); const KG = await import("../../src/engine/kompletMeczowy/getry");
       const LG2 = await import("../../src/engine/futsalPlaza/liga"); const s3 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = LG2.ligaFP(s3, "fEkstra", s3.sezon, undefined); const nz = L.druzyny[2].nazwa;
       const u = UM.umowyDruzynyFP(s3, L, nz), w = SK.umowyKlubu(s3, { id: `fp:${L.key}:2`, nazwa: nz, poziom: UM.szczebelFinansowyFP(L) });
       const zid = Object.keys(s3.zawodnicy).find((id) => s3.zawodnicy[id].klubId && s3.kluby[s3.zawodnicy[id].klubId])!, z = s3.zawodnicy[zid]; const b = UM.umowaButowFP(s3, zid), b11 = KG.umowaButowOsoby({ id: zid, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: s3.kluby[z.klubId].poziom });
       const kod = czytaj("src/engine/futsalPlaza/umowy.ts");
+      const nfp = UM.naszywkiFP(s3, L, nz); const rek = nfp.naszywki.filter((n: any) => n.miejsce === "rekawPrawy");
+      ok(rek.length === 1 && rek[0].emblemat.typ === "liga" && !/ekstraklas|betclic|^l[123]$/i.test(rek[0].id + JSON.stringify(rek[0].emblemat)) && !nfp.naszywki.some((n: any) => n.miejsce === "sliniak"),
+        `naszywka rozgrywek hali (wspólny kod 11 × 11): ${rek[0]?.nazwa} — znak związku (PZPN / wojewódzki ZPN), bez naszywek lig 11-osobowych`);
       ok(!!u.producent && u.producent === w.find((x: any) => x.typ === "producent")?.nazwa && u.sponsorzy.length === w.length - 1 && b?.marka === b11.marka && /umowyKlubu\(s,/.test(kod) && /umowaButowOsoby\(/.test(kod) && !/nazwaSponsoraGen|markaStrojowZPuli/.test(kod),
         `kontrakty strojowe hali i plaży ze wspólnego kodu 11 × 11: ${nz} — producent ${u.producent}, sponsorów ${u.sponsorzy.length}; buty osoby ${b?.marka} = te same co w 11 × 11`); }
     { const H3 = await import("../../src/ui/futsalPlaza/hala3d"); const h = H3.zbudujHale({ nazwa: "Hala Sportowa", dl: 40, szer: 20, pojemnosc: 1500 }, false); const ak = h.grupa.userData.akustyka;
@@ -5104,7 +5152,7 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), I = FP.ligaFP(s, "fI", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
       const bE = FP.budzetDruzyny(s, E, E.druzyny[0].nazwa, 150), bI = FP.budzetDruzyny(s, I, I.druzyny[0].nazwa, 100), bB = FP.budzetDruzyny(s, B, B.druzyny[0].nazwa, 100);
-      const sp = (b: any) => b.przychody.find((x: any) => x.tytul === "sponsor tytularny").kwota;
+      const sp = (b: any) => b.przychody.filter((x: any) => x.tytul.startsWith("sponsor — ")).reduce((a: number, x: any) => a + x.kwota, 0); // 2.1.20: sponsorzy z umów (wspólny kod 11 × 11)
       ok(bE.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota === 0 && bI.koszty.find((x: any) => /sędziowie/.test(x.tytul)).kwota > 0 && sp(bE) > sp(bI) && bB.koszty.some((x: any) => x.tytul === "wpisowe" && x.kwota === 1000) && FP.NAGRODY_REGULAMINOWE.superpuchar.join() === "10000,5000" && bE.saldo === bE.przychody.reduce((a: number, x: any) => a + x.kwota, 0) - bE.koszty.reduce((a: number, x: any) => a + x.kwota, 0), "H32 — budżet: sędziów Ekstraklasy pokrywa PZPN, wpisowe plaży 1000 zł (regulamin), nagrody Superpucharu 10 000 / 5 000 zł, sponsorzy wg szczebla (model), saldo"); }
     // H33: okna rejestracyjne w futsalu (FE art. 9.3, PZPN II/25 art. 10) i plaży (II/29 art. 5 ust. 5); uprawnienie od okna
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
@@ -5134,6 +5182,142 @@ async function sekcja100HalaSesja3() {
         sg.push(`${przed}|${po.moze}`);
       }
       ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
+    // 2.1.20 (poziom podstawowy): zarząd sekcji — cel sezonu wg rangi drużyny i stref regulaminu (zasada zarządu 11 × 11, wspólne celMiejsca)
+    { const ZR = await import("../../src/engine/futsalPlaza/zarzad"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const cel = (L: any, naj: boolean) => { const d = L.druzyny.slice().sort((a: any, b: any) => (naj ? b.sila - a.sila : a.sila - b.sila))[0]; return ZR.celZarzaduFP(L, d.nazwa)!; };
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), II = FP.ligaFP(s, "fII", 2026, "mazowieckie"), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie");
+      const e1 = cel(E, true), e2 = cel(E, false), i1 = cel(II, true), z2 = cel(Z, false);
+      E.wyniki = E.terminarz.map((_: any, k: number) => E.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, E, k, a, b))); const ek = cel(E, true);
+      ok(e1.cel === "Miejsce w pierwszej czwórce" && e1.prog === 4 && e2.cel === "Utrzymanie" && e2.prog === 13 && i1.cel === "Awans" && i1.prog === 1 && /^Miejsce w pierwszej/.test(z2.cel) && z2.prog < Z.druzyny.length && ["spełniony", "niespełniony"].includes(ek.stan) && !!ek.miejsce,
+        `zarząd sekcji: FE — czołówka „pierwsza czwórka”, najsłabszy — utrzymanie (13.), II liga — awans, III liga bez spadku — ${z2.cel.toLowerCase()}; po sezonie ocena (${ek.stan}, ${ek.miejsce}. miejsce)`); }
+    // 2.1.20 (audyt rozgrywek FP, 3 sezony): liczba drużyn, mecz i rewanż (plaża — każdy z każdym), strefy wg regulaminów; bilans awansów i spadków
+    //   FE art. 4.2 / 4.2.1 / 7.1–7.2 (tekst jednolity 28.08.2024): 16 drużyn, 1–8 play-off, 14–16 spadek ↔ 2 zwycięzców grup I ligi + zwycięzca barażu wicemistrzów
+    { const PI = await import("../../src/engine/futsalPlaza/piramida"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okR = true;
+      const ile = (kod: string, n: number, r: string) => Array.from({ length: n }, (_, i) => PI.strefa(kod, i + 1, n)).filter((x) => x === r).length;
+      for (const sez of [2026, 2027, 2028]) {
+        const L = (kod: string, woj?: string) => FP.ligaFP(s, kod, kod.startsWith("p") ? sez + 1 : sez, woj);
+        const E = L("fEkstra"), I = L("fI", "mazowieckie"), II = L("fII", "mazowieckie"), Z = L("fZPN", "mazowieckie"), PE = L("pEkstra"), P1 = L("pI");
+        const rr = (X: any, dwa: boolean) => { const c = new Map<string, number>(); for (const k of X.terminarz) for (const [a, b] of k) { const q = dwa ? `${a}-${b}` : [a, b].sort().join("-"); c.set(q, (c.get(q) ?? 0) + 1); } const n = X.druzyny.length; return c.size === (dwa ? n * (n - 1) : n * (n - 1) / 2) - (dwa && X.kod === "fEkstra" && sez === 2026 ? 1 : 0) && [...c.values()].every((v) => v === 1 || (X.kod === "fEkstra" && sez === 2026 && v === 2)); };
+        const n = (X: any) => X.druzyny.length;
+        okR &&= n(E) === 16 && n(I) === 12 && n(II) === 8 && n(PE) === 10 && rr(E, true) && rr(I, true) && rr(II, true) && rr(Z, true) && rr(PE, false) && rr(P1, false)
+          && ile("fEkstra", 16, "playoff") === 8 && ile("fEkstra", 16, "spadek") === 3 && 2 * ile("fI", 12, "awans") + 1 === ile("fEkstra", 16, "spadek")
+          && 2 * ile("fI", 12, "spadek") === 4 * ile("fII", 8, "awans") && 4 * ile("fII", 8, "spadek") === 8 && ile("pEkstra", 10, "spadek") === ile("pI", 8, "awans") && ile("pEkstra", 10, "mp") === 8;
+        wy.push(`${sez}: FE ${n(E)}/${E.terminarz.length} kol., I liga ${n(I)}, II liga ${n(II)}, plaża ${n(PE)}`); }
+      ok(okR, `rozgrywki hali i plaży w 3 sezonach: liczba drużyn, mecz i rewanż, strefy i bilans awansów i spadków między szczeblami (${wy.join("; ")}; FE 2026/27 — para Przemyśl–Katowice jak w opublikowanym terminarzu)`); }
+    // 2.1.20 (kalendarz FP): kolizja z meczem ligowym 11 × 11 także u zawodników klubów AI (VII/104) i okna kadr futsalu FIFA (IMC 2025–2028)
+    { const KA = await import("../../src/engine/kalendarz"), KD = await import("../../src/engine/futsalPlaza/kadry"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
+      const kl: any = Object.values(s.kluby).find((k: any) => k.id !== s.mojKlub && k.poziom === 5 && s.ligi[4]?.kluby.includes(k.id)); const liga = s.ligi[kl.poziom - 1];
+      const pon = KA.poniedzialekTygodnia(KA.dateKolejki(s.sezon, liga.terminarz.length, 3, KA.kalendarzSzczebla(liga.nazwa, liga.poziom)));
+      const dni = Array.from({ length: 7 }, (_, i) => { const d = new Date(pon); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+      const graWDni = dni.filter((d) => KA.meczLigowyKlubuWDniu(s, kl.id, d));
+      const o26 = KD.oknaFifaFutsal(2026), o30 = KD.oknaFifaFutsal(2030); const os: any = { kadry: [{ od: "2026-10-12", do: "2026-10-21" }] };
+      ok(graWDni.length === 1 && ["5", "6"].includes(String((new Date(graWDni[0]).getDay() + 6) % 7)) && o26.length === 4 && o26[0].od === "2026-04-06" && o26[3].typ === "II" && o30.length === 5 && KD.naZgrupowaniu(os, "2026-10-17") && !KD.naZgrupowaniu(os, "2026-10-22")
+        && /meczLigowyKlubuWDniu\(s, g\.z\.klubId/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /naZgrupowaniu\(g\.o/.test(czytaj("src/engine/futsalPlaza/dzien.ts")),
+        `kalendarz hali: klub AI gra mecz ligowy w ${graWDni[0]} (sobota/niedziela tygodnia kolejki) — zawodnik łączący opuszcza mecz hali tego dnia; okna FIFA futsalu 2026: ${o26.map((w) => w.od.slice(5)).join(", ")}; po 2028 — jak 2027 (MODEL); zgrupowanie blokuje mecz klubowy`); }
+    // 2.1.20 (kadry FP wspólnym kodem 11 × 11): prawo gry dla Polski (kwalifikujeSieDoPolski) w progu powołań hali i plaży; powołanie 11 × 11 (naKadrze) blokuje mecz hali
+    { const KD = await import("../../src/engine/futsalPlaza/kadry"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.wiek >= 22 && x.wiek <= 30 && (!x.kraj || x.kraj === "Polska")); const o: any = FS.osobaFP(s, z.id);
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); o.udzial.futsal = { dysc: "futsal", druzyna: E.druzyny[0].nazwa, ligaKey: E.key }; o.rating.futsal = 90; z.uraz = null;
+      const pl = KD.progKadry(s, z, o, "fA"); z.kraj = "Brazylia"; const br = KD.progKadry(s, z, o, "fA");
+      ok(pl && !br && /naKadrze\(s, g\.z\.id, L\.terminy\[k\]\)/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /progKadry\(s, z, o, kod\)/.test(czytaj("src/engine/futsalPlaza/kadry.ts")),
+        "kadry hali i plaży: powołanie tylko z prawem gry dla Polski (wspólna reguła 11 × 11), zgrupowanie reprezentacji 11 × 11 blokuje mecz hali (naKadrze)"); }
+    // 2.1.20 (kalibracja FE z oficjalnymi sprawozdaniami 2025/26, 240 meczów): gole 6,96 (dom 3,82, gość 3,14), W/R/P gospodarzy 0,48/0,15/0,37,
+    //   czerwone 0,183 na mecz — gra w normie (błąd próby 240 meczów: gole ±0,35, remisy ±0,045, czerwone ±0,055)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const W: any[] = [];
+      for (const rok of [2026, 2027, 2028, 2029]) { const L = FP.ligaFP(s, "fEkstra", rok, undefined); L.terminarz.forEach((k: any, ki: number) => k.forEach(([a, b]: [number, number]) => W.push(FP.symulujMecz(s, L, ki, a, b)))); }
+      const sr = (f: (m: any) => number) => W.reduce((x, m) => x + f(m), 0) / W.length;
+      const g = sr((m) => m.ga + m.gb), rem = sr((m) => +(m.ga === m.gb)), cz = sr((m) => (m.czerw?.[0] ?? 0) + (m.czerw?.[1] ?? 0)), dom = sr((m) => +(m.ga > m.gb)); const zo = sr((m) => (m.zolte?.[0] ?? 0) + (m.zolte?.[1] ?? 0));
+      ok(Math.abs(g - 6.96) <= 0.35 && Math.abs(rem - 0.15) <= 0.045 && Math.abs(cz - 0.183) <= 0.055 && Math.abs(dom - 0.48) <= 0.065 && Math.abs(zo - 1.63) <= 0.25,
+        `kalibracja FE (${W.length} meczów): gole ${g.toFixed(2)} (norma 6,96), remisy ${rem.toFixed(3)} (0,15), wygrane gospodarzy ${dom.toFixed(2)} (0,48), czerwone ${cz.toFixed(3)} (0,183), żółte ${zo.toFixed(2)} (1,63)`); }
+    // 2.1.20 (trening hali i plaży wspólną jednostką 11 × 11 — audyt sesji 5): fokusDotyczy + rozwinCel
+    { const KU = await import("../../src/engine/generatorTreningu/katalogUm"), TR = await import("../../src/engine/futsalPlaza/trening");
+      const tr = czytaj("src/engine/futsalPlaza/trening.ts"); const br: any = { poz: "BR", wiek: 24 } as any;
+      const techF = TR.PROGRAMY.futsal.flatMap((p: any) => p.cechy).filter((c: string) => !KU.fokusDotyczy(br, c as any));
+      ok(/rozwinCel\(z, k, dd\)/.test(tr) && /fokusDotyczy\(z, c\)/.test(tr) && !/rozwinUmiejetnosc/.test(tr), `trening hali i plaży: rozwój przez wspólne rozwinCel i fokusDotyczy (bramkarz pomija cele techniczne z pola: ${[...new Set(techF)].join(", ") || "—"})`); }
+    // 2.1.20 (finanse sekcji FP, 3 sezony): plan budżetu jak kluby 11 × 11 (fundusz zawodników z przychodów − koszty − MARGINES; amatorzy — gmina i składki),
+    //   ochrona (ochronaAI), premie amatorów (PREMIA_ZWYCIESTWA_AMATOROW), kara FE art. 14.2; deficyt ≤ 10% drużyn w każdej lidze
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okF = true;
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fII", "mazowieckie"], ["fZPN", "mazowieckie"], ["pEkstra", undefined], ["pI", undefined]] as const) { const sal: number[] = [];
+        for (const sez of [2026, 2027, 2028]) { const L = FP.ligaFP(s, kod, kod.startsWith("p") ? sez + 1 : sez, woj); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
+          for (const d of L.druzyny) { const b = FP.budzetDruzyny(s, L, d.nazwa, kod === "fEkstra" ? 150 : 60); sal.push(b.saldo); if (kod === "fEkstra") okF &&= b.koszty.some((x: any) => x.tytul.startsWith("wynagrodzenia") && x.kwota > 0) && b.koszty.some((x: any) => /bezpieczeństwo/.test(x.tytul)); } }
+        const minus = sal.filter((x) => x < -1000).length / sal.length; okF &&= minus <= 0.1; wy.push(`${kod} ${Math.round(minus * 100)}%`); }
+      ok(okF, `finanse sekcji hali i plaży (3 sezony): plan budżetu jak w 11 × 11, drużyny z deficytem ponad 1000 zł: ${wy.join(", ")}`); }
+    // 2.1.20: statystyki hali i plaży w historii kariery (wspólny komponent profilu menedżera i kariery zawodnika)
+    { const hk = czytaj("src/ui/HistoriaKariery.tsx"), pz = czytaj("src/ui/ProfilZawodnika.tsx"), kz = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
+      ok(/<HalaIPlaza s=\{s\} z=\{z\} \/>/.test(hk) && /statystykiKadry\(o\)/.test(hk) && /odczytFP\(s\)/.test(hk) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(pz) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(kz),
+        "historia kariery: sezony w hali i na plaży (mecze, gole, kartki), sumy i reprezentacje futsalu i plaży — ten sam komponent w profilu (menedżer) i karierze zawodnika"); }
+    // 2.1.20 (juniorzy FP z akademią klubu 11 × 11): drużyny akademii klubów z sekcją futsalu w eliminacjach MMP U-19 / U-17 (siła z ligi juniorów — silaJun)
+    { const MM = await import("../../src/engine/futsalPlaza/mlodziez"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-09-01", dzien: 0 };
+      const ile = (["U-19", "U-17"] as const).map((kat) => { const E = MM.edycjaMMP(s, kat, 2026); const n = E.druzyny.map((d: any) => d.nazwa); return { ak: E.druzyny.filter((d: any) => d.nazwa.endsWith(` Futsal ${kat}`)).length, dup: n.length - new Set(n).size, n: E.druzyny.length }; });
+      ok(ile.every((x) => x.ak > 0 && x.dup === 0 && x.n === 66), `MMP U-19 i U-17: drużyny akademii klubów z sekcją futsalu w eliminacjach (${ile.map((x) => x.ak).join(" / ")}), bez duplikatów, 66 drużyn`); }
+    // 2.1.20 (rynek FP): jedna liga preferowana na zawodnika i dyscyplinę — bez duplikatów między ligami futsalu, bez pustych kadr, bramkarz
+    { const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const c = new Map<string, number>(); let puste = 0, bezBR = 0, n = 0;
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fI", "śląskie"], ["fII", "mazowieckie"], ["fII", "małopolskie"], ["fZPN", "małopolskie"]] as const) {
+        const L = FP.ligaFP(s, kod, s.sezon, woj); for (const k of SK.kadryLigiFP(s, L)) { n++; if (!k.length) puste++; if (!k.some((id: string) => s.zawodnicy[id]?.poz === "BR")) bezBR++; for (const id of k) c.set(id, (c.get(id) ?? 0) + 1); } }
+      const dup = [...c.values()].filter((v) => v > 1).length;
+      ok(dup === 0 && puste === 0 && bezBR === 0, `kadry lig futsalu (${n} drużyn, ${c.size} zawodników): duplikaty ${dup}, puste ${puste}, bez bramkarza ${bezBR} — jedna drużyna futsalu na zawodnika w sezonie (VII/104 art. 4)`); }
+    // 2.1.20 (asystent AUTO meczu FP, ta sama funkcja dla gracza i AI): najlepsza piątka, zmiany hokejowe blokami, lotny bramkarz w końcówce
+    { const AS = await import("../../src/engine/futsalPlaza/asystentFP"), SK = await import("../../src/engine/futsalPlaza/skladyFP"), MF = await import("../../src/engine/futsalPlaza/minutaFP"), LG = await import("../../src/engine/futsalPlaza/liga");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const sk = SK.skladMeczowyFP(s, L, 0);
+      const pole = sk.piatka.slice(1); const okP = s.zawodnicy[sk.piatka[0]]?.poz === "BR" && sk.lawka.filter((id: string) => s.zawodnicy[id]?.poz !== "BR").every((id: string) => pole.every((x: string) => FP.ocenaDyscypliny(s.zawodnicy[x], "futsal") >= FP.ocenaDyscypliny(s.zawodnicy[id], "futsal")));
+      const n2 = AS.naBoiskuAuto(s, sk.piatka, sk.lawka, 5), n1 = AS.naBoiskuAuto(s, sk.piatka, sk.lawka, 2);
+      const okR = n1.join() === sk.piatka.join() && n2[0] === sk.piatka[0] && n2.slice(1).every((id: string) => !pole.includes(id) || sk.lawka.filter((x: string) => s.zawodnicy[x]?.poz !== "BR").length < 4);
+      const okL = AS.lotnyAuto("futsal", 37, 2, 3) && AS.lotnyAuto("futsal", 36, 1, 3) && !AS.lotnyAuto("futsal", 30, 2, 3) && !AS.lotnyAuto("futsal", 38, 1, 4) && !AS.lotnyAuto("plaza", 34, 1, 2) && !AS.lotnyAuto("futsal", 38, 3, 3);
+      const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s, L, 0, i, j); const mi = MF.minutaFP(s, L, 0, m, 37, [sk.piatka, sk.piatka], [sk.lawka, sk.lawka]);
+      ok(okP && okR && okL && Array.isArray(mi.lotny) && mi.naBoisku?.length === 2 && /piatkaAuto\(s, k, L\.dysc/.test(czytaj("src/engine/futsalPlaza/skladyFP.ts")),
+        "asystent AUTO hali: bramkarz + 4 najlepszych z pola, zmiany hokejowe blokami (cykl 7 min), lotny bramkarz przy stracie 1–2 goli w ostatnich 5 min (futsal) — ta sama funkcja dla obu drużyn"); }
+    // 2.1.20: prawdziwe hale Futsal Ekstraklasy 2026/27 (data/haleFutsalu, sesja 7) w obiektach drużyn — nazwa, adres, pojemność ze źródła
+    { const HF = await import("../../src/data/haleFutsalu"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
+      const ob = L.druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 1) as any); const bo = ob[L.druzyny.findIndex((d: any) => d.nazwa === "BSF ABJ Bochnia")];
+      const realne = ob.filter((o: any, i: number) => HF.HALE_FUTSAL_EKSTRAKLASY_2026.some((h) => h.klub === L.druzyny[i].nazwa && h.hala === o.nazwa)).length;
+      ok(realne === HF.HALE_FUTSAL_EKSTRAKLASY_2026.length && bo?.pojemnosc === 698 && /Poniatowskiego/.test(bo?.adres ?? ""), `obiekty FE 2026/27: ${realne} prawdziwych hal (nazwa, adres, pojemność ze źródła; TEXOM Przemyśl — luka, hala z modelu)`); }
+    // 2.1.20 (plaża, format turniejowy — regulamin PZPN II/29 z 19.02.2026, 3 sezony): zjazdy piątek–niedziela po 3 kolejki, każdy z każdym,
+    //   bez remisów (dogrywka 3 min, karne — P136), punkty 3 / 2 po dogrywce / 1 po karnych (art. 8), turniej MP: miejsca 1–8, punkty startowe 2/2/1/1 (art. 2 ust. 3)
+    { const FN = await import("../../src/engine/futsalPlaza/finaly"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okB = true;
+      for (const rok of [2027, 2028, 2029]) { const L = FP.ligaFP(s, "pEkstra", rok, undefined); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
+        const dni = L.terminy.map((d: string) => new Date(d).getDay()); const zjazdy = new Set(L.terminy.map((d: string, i: number) => Math.floor(i / 3))).size;
+        const weekend = L.terminy.every((d: string, i: number) => i % 3 === 0 || (new Date(d).getTime() - new Date(L.terminy[i - 1]).getTime()) === 864e5) && dni.every((x: number) => x === 5 || x === 6 || x === 0);
+        const mecze = L.wyniki.flat() as any[]; const bezRemisu = mecze.every((m) => FP.zwyciezcaFP(m) !== null);
+        const pk = mecze.map((m) => FP.punktyFP("plaza", m)); const okPkt = mecze.every((m, i) => { const w = Math.max(...pk[i]); return w === (m.roz === "karne" ? 1 : m.roz === "dogr" ? 2 : 3) && Math.min(...pk[i]) === 0; });
+        const tab = FP.tabelaFP(L); const M: any = { key: "t", typ: "mp", dysc: "plaza", sezon: rok, nazwa: "MP", druzyny: tab.slice(0, 8).map((w: any) => ({ nazwa: w.nazwa, miasto: "", sila: L.druzyny[w.i].sila })), mecze: [], pokazane: 0, klasyfikacja: [], koniec: "" };
+        FN.turniejMP(s, M, "2027-08-20"); const start = M.druzyny.map((d: any) => d.start).join(",");
+        okB &&= L.druzyny.length === 10 && L.terminarz.length === 9 && zjazdy === 3 && weekend && bezRemisu && okPkt && start === "2,2,1,1,0,0,0,0" && M.klasyfikacja.length === 8;
+        wy.push(`${rok}: ${mecze.filter((m) => m.roz === "dogr").length} po dogrywce, ${mecze.filter((m) => m.roz === "karne").length} po karnych`); }
+      ok(okB, `plaża — format turniejowy (3 sezony): 10 drużyn, 3 zjazdy po 3 kolejki (pt–nd), bez remisów, punkty 3/2/1, MP 8 drużyn z punktami startowymi (${wy.join("; ")})`); }
+    // 2.1.20 (Puchar Polski w futsalu 2026/27 — Regulamin PP w Futsalu Mężczyzn 2025/26 i następne, uchwała II/29 z 11.08.2025): etap ZPN → I runda
+    //   (32 z II ligi + 16 zdobywców ZPN) → 1/32 (24 + 24 z I ligi + 16 z FE) → … → 1/4 jednym meczem (gospodarz — niższa klasa), 1/2 i finał w dwumeczu, finał 1 i 3 maja
+    { const PU = await import("../../src/engine/futsalPlaza/puchar"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const P: any = PU.postepPucharu(s, "futsal", 2026, "2027-06-30", []); const R = (k: string) => P.rundy.find((r: any) => r.kod === k);
+      const meczy = (k: string) => (R(k)?.pary ?? []).length; const poz = (i: number) => P.druzyny[i].poz;
+      const r1 = R("r1"), r32 = R("r32"); const wchR1 = new Set((r1.pary ?? []).flat()), wchR32 = (r32.pary ?? []).flat();
+      const okR1 = meczy("r1") === 24 && [...wchR1].every((i: any) => poz(i) >= 3) && [...wchR1].filter((i: any) => poz(i) === 3).length === 32;
+      const okR32 = meczy("r32") === 32 && wchR32.filter((i: number) => poz(i) === 1).length === 16 && wchR32.filter((i: number) => poz(i) === 2).length === 24;
+      const jedna = ["r1", "r32", "r16", "r8", "r4"].every((k) => (R(k).pary ?? []).every(([a, b]: [number, number]) => poz(a) >= poz(b)));
+      const okKO = meczy("r16") === 16 && meczy("r8") === 8 && meczy("r4") === 4 && meczy("r2") === 2 && R("r2").daty.length === 2 && R("f").daty.join() === "2027-05-01,2027-05-03" && P.zwyciezca !== undefined;
+      ok(okR1 && okR32 && jedna && okKO, `Puchar Polski w futsalu 2026/27: I runda 24 mecze (32 z II ligi + 16 z ZPN), 1/32 — 32 mecze (16 z FE, 24 z I ligi), gospodarz niższej klasy, 1/16–1/4 jednym meczem, 1/2 i finał w dwumeczu (1 i 3 maja), zdobywca: ${P.druzyny[P.zwyciezca]?.nazwa}`); }
+    // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
+    { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
+      const kE = KP.kompletyDruzynyFP(s, E, E.druzyny[0].nazwa), kZ = KP.kompletyDruzynyFP(s, Z, Z.druzyny[0].nazwa), kB = KP.kompletyDruzynyFP(s, B, B.druzyny[0].nazwa);
+      ok(kE.pole === 2 && kE.zmienia === "gospodarz" && !!kE.zgloszenie && kE.przepis && kB.zmienia === "goscie" && !kZ.zgloszenie && !!kE.sprzet && kE.sprzet.komplety === SZ.KOMPLETY_SPRZETU[SZ.szczebelSponsorski(4)] && kE.sprzet.komplety > (kZ.sprzet?.komplety ?? 0) && kE.sprzet.wartosc > (kZ.sprzet?.wartosc ?? 0),
+        `komplety: FE — 2 z pola + 2 bramkarskie, przy kolizji zmienia gospodarz, kolory w Extranecie 10 dni przed meczem; plaża — zmieniają goście (MODEL); sprzęt ${kE.sprzet?.producent}: ${kE.sprzet?.komplety} kompletów (${kE.sprzet?.wartosc} zł) > III liga ${kZ.sprzet?.komplety}`); }
+    // 2.1.20 (poziom podstawowy): przejścia między drużynami hali w otwartym oknie (H33) i agent przy ofercie (wspólny profilAgenta + limity agenciFifa)
+    { const DZ = await import("../../src/engine/futsalPlaza/dzien"); const wy: string[] = [];
+      for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+        const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-10", dzien: 0 };
+        const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && x.wiek <= 30); z.klubId = null; FP.przejdzDoDyscypliny(s, z.id, "futsal");
+        const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const o: any = FS.osobaFP(s, z.id);
+        const of = (id: string, i: number) => ({ id, dysc: "futsal", druzyna: E.druzyny[i].nazwa, miasto: E.druzyny[i].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 });
+        o.oferty = [of("a", 2)]; FP.przyjmijOferteFP(s, z.id, "a"); o.oferty = [of("b", 3)]; const tb = FP.przyjmijOferteFP(s, z.id, "b");
+        const okP = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && o.historia[0]?.druzyna === E.druzyny[2].nazwa;
+        s.okres = { start: "2026-10-05", dzien: 0 }; o.oferty = [of("c", 4)]; const tc = FP.przyjmijOferteFP(s, z.id, "c");
+        const okZ = o.udzial.futsal?.druzyna === E.druzyny[3].nazwa && /otwartym oknie/.test(tc);
+        z.agent = "Jan Agentowski 7"; s.okres = { start: "2026-08-12", dzien: 0 }; const oa = DZ.nowaOfertaFP(s, z, "futsal", false);
+        const z17 = { ...z, wiek: 17, kontraktTyp: undefined }; const ob = DZ.nowaOfertaFP(s, z17, "futsal", false);
+        const okA = oa.agent === z.agent && (oa.prowizja ?? 0) > 0 && (oa.prowizja ?? 0) <= oa.zwrot * 40 * 0.05 + 10 && ob.prowizja === 0;
+        ok(okP && okZ && okA, `${tryb}: przejście do innej drużyny futsalu w oknie (${tb.slice(0, 40)}…), poza oknem odmowa; agent negocjuje zwrot ${oa.zwrot} zł, wynagrodzenie ${oa.prowizja} zł (≤ 5%), małoletni bez umowy zawodowej — 0 zł`);
+        wy.push(`${okP}|${okZ}|${okA}|${oa.agent}`); } // światy menedżera i kreatora zawodnika mają inne osoby — porównanie reguł, nie kwot
+      ok(wy[0] === wy[1], `przejścia i agent hali — to samo w obu światach (${wy.join(" / ")})`); }
     // H38: licencje trenerskie UEFA Futsal C → B → A (UEFA Coaching Convention 2025)
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-01", dzien: 0 };
       const k = "menedzer"; s.licznikDni = 0; const nB = FP.zapiszNaKurs(s, k, "UEFA Futsal B"); const nC = FP.zapiszNaKurs(s, k, "UEFA Futsal C");

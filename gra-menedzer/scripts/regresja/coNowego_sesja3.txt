@@ -118,3 +118,26 @@ Mecz w hali i na plaży w 3D słychać: trybuny, pogłos hali, komentator przy g
 Mecz na żywo w Ekstraklasie daje tyle goli co mecz symulowany (ok. 2,75 na mecz, jak w lidze).
 Hala i plaża: drużyna ma producenta strojów i sponsorów, a Ty grasz w butach z tej samej umowy co na boisku 11-osobowym.
 Mecz w hali i na plaży w 3D: koszulki z herbem, sponsorami i logo producenta, jak na boisku 11-osobowym.
+Na rękawie koszulki w hali i na plaży jest znak związku organizującego rozgrywki.
+W meczu hali i plaży grają prawdziwi zawodnicy z Twojego świata — z nazwiskami na plecach i swoimi twarzami.
+Budżet drużyny w hali i na plaży pokazuje konkretnych sponsorów i producenta strojów z ich kwotami.
+Komentarz meczu nie powtarza już tych samych zdań — każda akcja, słupek i zmiana brzmi inaczej.
+Komentator w widoku 2D mówi tym samym, własnym głosem co w 3D; nazwy klubów ze skrótem odmieniają się poprawnie („dla MKS Gromu Michałowice”).
+Mecz 3D w hali i na plaży ma belkę telewizyjną ligi: wynik, czas, faule i time-out jak w transmisji.
+Bramkarz w hali i na plaży może grać w długich spodniach, rękawicach i ochraniaczach kolan — tak jak pozwalają przepisy FIFA.
+Halówka i plażówka: można zmienić drużynę w otwartym oknie, a agent negocjuje zwrot kosztów i bierze swoją część.
+Drużyna hali i plaży ma cel od zarządu sekcji — widać, czy jest na kursie.
+W hali gospodarz zmienia strój, gdy barwy są podobne — jak w regulaminie Futsal Ekstraklasy; panel pokazuje komplety i dostawę od producenta.
+Panel hali pokazuje, czy hala spełnia wymóg licencyjny boiska.
+Kadra futsalu zbiera się w prawdziwych oknach FIFA, a zawodnik na zgrupowaniu nie gra wtedy w klubie; mecz w piłce 11-osobowej ma pierwszeństwo także w klubach AI.
+Do kadr futsalu i plażówki powoływani są tylko zawodnicy z prawem gry dla Polski; powołany do reprezentacji opuszcza mecz w hali.
+Mecze w hali częściej kończą się remisem, a czerwone kartki padają tak często jak w prawdziwej Futsal Ekstraklasie.
+Protokół meczu pokazuje zmienników razem z ich golami i kartkami także w meczu symulowanym.
+W meczach ligi futsalu liczą się żółte kartki drużyn — tyle, ile w prawdziwej Futsal Ekstraklasie.
+Trening w hali i na plaży rozwija zawodnika tymi samymi zasadami co trening w klubie, a bramkarz nie ćwiczy dryblingu z pola.
+Budżety drużyn hali i plaży wyglądają jak w prawdziwych klubach: płace z tego, co klub zarobi, bez absurdalnych nadwyżek i bez masowych długów.
+W historii kariery zawodnika widać też jego sezony w hali i na plaży oraz mecze w reprezentacjach futsalu i plażówki.
+W młodzieżowych mistrzostwach Polski w futsalu grają drużyny akademii klubów, które mają sekcję futsalu.
+Zawodnik gra w sezonie tylko w jednej drużynie halowej, a składy drużyn z roku na rok w dużej części zostają te same.
+W meczu hali asystent wystawia najlepszą piątkę, rotuje czwórki i w końcówce, przy stracie gola, wycofuje bramkarza do gry w pięciu w polu.
+Drużyny Futsal Ekstraklasy grają w swoich prawdziwych halach — z nazwą i adresem.

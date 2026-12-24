@@ -14,6 +14,9 @@ import { klubPoNazwie, pierwszaDruzyna } from "./strojOsoby";
 import { kity } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
 import { K, st } from "./styl";
+import { odczytFP } from "../engine/futsalPlaza/stan";
+import { statystykiKadry } from "../engine/futsalPlaza/kadry";
+import type { UdzialFP } from "../engine/futsalPlaza/typy";
 
 const odmM = (n: number) => (n === 1 ? "mecz" : "mecz.");
 const lata = (w: { od?: number | null; do?: number | null }, teraz = "teraz") =>
@@ -131,6 +134,41 @@ export function HistoriaKariery({ s, z }: { s: StanGry; z: Zawodnik }) {
         </View>
       )}
       {k.length === 0 && <Text style={st.maly}>Bez wcześniejszych klubów seniorskich.</Text>}
+      <HalaIPlaza s={s} z={z} />
+    </>
+  );
+}
+
+/** 2.1.20: futsal i piłka plażowa w historii kariery — te same wiersze statystyk co piłka 11-osobowa (sezony drużyn hali i plaży, sumy,
+ *  reprezentacje futsalu i plaży). Dane: stan hali i plaży (odczyt bez zapisu), ta sama osoba w obu karierach. */
+function HalaIPlaza({ s, z }: { s: StanGry; z: Zawodnik }) {
+  const o = odczytFP(s)?.osoby?.[z.id]; if (!o) return null;
+  const br = z.poz === "BR";
+  const wpisy: UdzialFP[] = [...Object.values(o.udzial ?? {}).filter(Boolean) as UdzialFP[], ...(o.historia ?? [])].filter((u) => u.mecze > 0 || !u.do).sort((a, b) => b.sezon - a.sezon || b.od - a.od);
+  const kadry = statystykiKadry(o).filter((x) => x.powolania > 0);
+  if (!wpisy.length && !kadry.length) return null;
+  const suma = (d: string) => wpisy.filter((u) => u.dysc === d).reduce((a, u) => ({ m: a.m + u.mecze, g: a.g + u.gole }), { m: 0, g: 0 });
+  return (
+    <>
+      <Text style={[st.naglowek, { marginTop: 16 }]}>Futsal i piłka plażowa</Text>
+      {wpisy.map((u, i) => (
+        <View key={`${u.dysc}|${u.druzyna}|${u.sezon}|${i}`} style={[st.wiersz, { justifyContent: "space-between", gap: 8, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]} numberOfLines={1}>{u.dysc === "futsal" ? "🏟" : "🏖"} {u.druzyna} <Text style={st.maly}>{u.dysc === "futsal" ? sezonTxt(u.sezon) : u.sezon} · {u.ligaNazwa}{!u.do ? " · teraz" : ""}</Text></Text>
+          <Text style={[st.tekst, { fontSize: 13, color: K.szary }]}>{u.mecze} {odmM(u.mecze)}{br ? "" : ` · ${u.gole} gol.`}{u.zolte ? ` · ${u.zolte} ż.k.` : ""}{u.czerwone ? ` · ${u.czerwone} cz.` : ""}</Text>
+        </View>
+      ))}
+      {(["futsal", "plaza"] as const).filter((d) => wpisy.filter((u) => u.dysc === d).length > 1).map((d) => { const x = suma(d); return (
+        <View key={d} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6, borderTopWidth: 2, borderTopColor: K.linia }]}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>Łącznie — {d === "futsal" ? "futsal" : "piłka plażowa"}</Text>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>{x.m} mecz.{br ? "" : ` · ${x.g} gol.`}</Text>
+        </View>); })}
+      {kadry.map((k) => (
+        <View key={k.kadra} style={[st.wiersz, { justifyContent: "space-between", gap: 8, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <FlagaKraju kraj="Polska" wys={14} />
+          <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]} numberOfLines={1}>{k.kadra}{k.debiut ? <Text style={st.maly}> · debiut {k.debiut}</Text> : null}</Text>
+          <Text style={[st.tekst, { fontSize: 13 }]}>{k.powolania} pow. · {k.mecze} {odmM(k.mecze)}{!br ? ` · ${k.gole} gol.` : ""}</Text>
+        </View>
+      ))}
     </>
   );
 }

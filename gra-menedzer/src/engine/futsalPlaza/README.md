@@ -554,7 +554,7 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 | Opaski i bandaże stóp | — | „Elastic foot bindings are permitted provided that they do not fully cover the heels or toes”; PZPN: „boso lub w miękkich ściągaczach” |
 | Koszulka, spodenki | koszulka z rękawem, spodenki | koszulka z rękawem, spodenki „may not be rolled up” |
 | Warstwy termo | podkoszulek w kolorze rękawa (albo dokładnie jego wzór), spodenki/legginsy w kolorze spodenek, cała drużyna w jednym kolorze | to samo |
-| Bramkarz | barwy różne od zawodników i sędziów, dozwolone długie spodnie | to samo + czapka bramkarza |
+| Bramkarz | barwy różne od zawodników i sędziów; długie spodnie dozwolone („Goalkeepers may wear trousers”); rękawice i miękkie ochraniacze kolan dozwolone, nie obowiązkowe (ochraniacze w kolorze spodenek/spodni albo czarne/białe) — FIFA Futsal Laws 2025/26, Przepis 4, s. 38–39 | to samo + czapka bramkarza („goalkeepers’ caps”); boso, elastyczne opaski stóp bez zakrycia pięt i palców — FIFA Beach Soccer Laws 2024/25, Przepis 4, s. 38–39 |
 | Kapitan | opaska od organizatora albo jednokolorowa (może mieć „C”) | to samo |
 | Numery | 1–99, stałe na sezon (FE art. 32.2), zgodne z protokołem (art. 32.4.2); UEFA Futsal CL art. 37.01: 1–99, „1” tylko bramkarz | stałe numery w turnieju, zgodne z protokołem (PZPN 2026) |
 | Rezerwowi | znacznik (bib) innego koloru niż obie drużyny | to samo |
@@ -570,7 +570,7 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 
 ### Akustyka hali dla dźwięku meczu (2.1.20)
 - `hala3d` zapisuje `grupa.userData.akustyka` = `{ hala: { dl, sz, wys, sufitAkustyczny }, pojemnosc, nazwaHali }`: wnętrze między ścianami, wysokość pod poszycie, liczba krzesełek. Kształt jest zgodny z opcjami `startZHali(s, dom, gosc, widzow, o)` sesji 7 (11551b8b2: pogłos Sabine, echo trzepoczące). `stadionFP(...).akustyka` udostępnia to scenie meczu (futsal). Plaża nie ma akustyki hali: plener, `startZMeczu` z pogodą.
-- `sufitAkustyczny: false`, bo model budynku ma poszycie z blachy trapezowej albo dźwigary bez płyt akustycznych.
+- `sufitAkustyczny` pominięty: model budynku nie opisuje sufitu, więc dźwięk sesji 7 liczy typowy sufit hali (MODEL).
 
 ### Mecz w nowej scenie 3D (2.1.20)
 - `ui/futsalPlaza/scenaMeczuFP.ts` → `scenaMeczuFP(s, L, kol, m, obiekt, nazwy)` = `{ hala, dyscyplina }` dla `MeczGrany3D` (sesja 4, `mecz3d/mostFP`). `hala` to źródło minut z `minutaFP`: gole w minutach relacji, faule akumulowane, czerwona kartka; składy `skladZastepczyFP`, numery 1–5 (bramkarz „1”). `dyscyplina` to `profilDyscypliny3d` z obiektem gospodarza (`obiektDruzyny` → `stadionFP`).
@@ -621,7 +621,38 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_*_nadruki.jpg`.
 - Bez nazwisk na plecach: drużyny hali grają składem zastępczym (bez osób). Naszywka rozgrywek hali: brak w `naszywkiProjektu` dla lig hali i plaży — luka.
 
+### Naszywka rozgrywek i herb sekcji (2.1.20)
+- `umowy.naszywkiFP(s, L, nazwa)` woła `generatorNaszywek.naszywkiDlaRozgrywek`, tę samą funkcję co 11 × 11. Liga hali bez naszywki w zasobach dostaje znak związku: wojewódzki ZPN dla ligi regionalnej, PZPN dla centralnej. `nazwaLigi` to wewnętrzny klucz ligi hali, bo nazwa handlowa „Futsal Ekstraklasa” dopasowałaby logo Ekstraklasy 11 × 11. Poziom ≥ 5, bo szczeble 1–4 to naszywki lig 11-osobowych.
+- Herb plażowy: drużyna o nazwie klubu świata gry (sekcja klubu) nosi herb tego klubu (`Herb.kluczHerbu`, jak 11 × 11). Inne drużyny plażowe zostają bez herbu (luka, bez wymyślania).
+- Podgląd: `scripts/regresja/zrzuty_sesja3/stroje/PODGLAD_naszywka_rekaw.jpg`.
+
+### Kadry z prawdziwych osób (2.1.20)
+- `engine/futsalPlaza/skladyFP.ts` → `kadryLigiFP(s, L)` i `skladMeczowyFP(s, L, i)`. Kadra drużyny hali / plaży (12 osób) składa się kolejno z:
+  - osób świata grających w tej drużynie (udział w dyscyplinie);
+  - pełnoletnich zawodników klubów z miasta drużyny;
+  - zawodników z województwa i z kraju.
+- Ta sama osoba ma tę samą twarz, DNA, głos, imię i nazwisko co w 11 × 11. Każdy gra w lidze w jednej drużynie, numery w drużynie się nie powtarzają, bramkarz jest pierwszy. Dobór jest deterministyczny (hasz), bez losowania świata, ok. 7 ms na ligę.
+- MODEL: dobór z klubów regionu (futsal i plaża w Polsce to głównie zawodnicy klubów amatorskich i półzawodowych) i kadra 12 osób.
+- `scenaMeczuFP` gra tymi osobami (piątka i ławka). Przy niepełnej kadrze zostaje skład zastępczy.
+
+### Budżet z umów (2.1.20)
+- `budzet.budzetDruzyny`: przychody od sponsorów i producenta strojów są teraz pozycjami z umów drużyny (`umowyDruzynyFP` — wspólny `umowyKlubu`), z nazwą firmy i typem umowy. Kwoty idą z widełek generatora sponsorów 11 × 11 (`generatorSponsorow.widelki`) dla szczebla finansowego drużyny. Dotacja miasta, bilety, nagrody i koszty bez zmian; strumień losowań budżetu bez zmian.
+- Przykład (Futsal Ekstraklasa): sponsor główny ok. 165 tys. zł, rękaw 46 tys., plecy 31 tys., bandy, napoje, medialny, producent strojów.
+
+### Przejścia i agenci (2.1.20, poziom podstawowy)\n- Zawodnik z dyscypliną główną (bez klubu 11-osobowego) może przejść do innej drużyny tej samej dyscypliny — tylko w otwartym oknie uprawnień (H33: FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem). Łączący grę z piłką 11-osobową: w sezonie najwyżej jeden klub drugiej dyscypliny (uchwała PZPN VII/104 art. 4 — bez zmian).\n- AI przechodzi do wyższej ligi albo za zwrot ≥ 125% obecnego (MODEL).\n- Agent zawodnika (wspólny `profilAgenta` 11 × 11) negocjuje zwrot wg charakteru (`chciwosc`), wynagrodzenie wg stawki profilu w limitach regulaminu agentów PZPN (`rozliczenieAgenta`: 5% / 3%, małoletni bez umowy zawodowej — 0 zł); podstawa — zwroty za mecze sezonu (MODEL: zwrot kosztów jako wynagrodzenie klienta).
+
+### Zarząd sekcji (2.1.20, poziom podstawowy)\n- `zarzad.celZarzaduFP(L, druzyna)`: cel sezonu wg rangi drużyny w lidze (punkty siły) tą samą zasadą co zarząd klubu 11 × 11 (`swiat.celSezonu`): czołówka (3 najsilniejsze) — awans / baraż albo, w ligach z play-off i turniejem MP, czołowa czwórka (MODEL); górna połowa; utrzymanie (próg = miejsce przed strefą spadku); liga bez spadku — wspólne `celMiejsca(progMiejscaNajnizszej(n))`.\n- Strefy z regulaminów (piramida.strefa: Regulamin Futsal Ekstraklasy art. 4.2.1 i 7.1; uchwały PZPN II/25 i II/29).\n- Stan: na kursie / zagrożony w trakcie, spełniony / niespełniony po ostatniej kolejce. Bez losowań i bez zapisu w stanie.
+
+### Komplety — dane i ekonomia (2.1.20)\n- `komplety.kompletyDruzynyFP(s, L, druzyna)`: 2 komplety z pola (podstawowy i rezerwowy) i 2 bramkarskie na mecz; przy podobnych barwach w futsalu zmienia GOSPODARZ, na plaży — goście; w Futsal Ekstraklasie kolory w Extranecie najpóźniej 10 dni przed meczem.\n- Źródła: Regulamin Futsal Ekstraklasy (tekst jednolity 28.08.2024) art. 32.5, 32.1 a–c, 10.8; Przepis 4 pkt 3 (FIFA Futsal Laws 2025/26, Beach Soccer Laws 2024/25).\n- Umowa sprzętowa wspólnym kodem sponsorów 11 × 11: producent z `umowyKlubu`, liczba kompletów w sezonie `KOMPLETY_SPRZETU`, wartość sprzętu `UDZIAL_SPRZETU_DOMYSLNY` × górna widełka sponsora głównego (szczebel finansowy FP).\n- MODEL: I/II liga i III liga ZPN jak Futsal Ekstraklasa; plaża — zmiana stroju przez gości jak w 11 × 11; dwa komplety bramkarskie (z art. 32.1 c). Wygląd strojów — poza tym modułem.
+
+### Kalendarz: kolizje i okna FIFA (2.1.20)\n- Mecz ligowy 11 × 11 tego samego dnia ma pierwszeństwo przed meczem hali i plaży u każdego zawodnika łączącego dyscypliny (uchwała PZPN VII/104): klub gracza — z planu tygodnia, kluby AI — `kalendarz.meczLigowyKlubuWDniu` (tydzień kolejki z kalendarza szczebla, dzień z tej samej reguły co plan tygodnia). Wcześniej kolizję liczono tylko u zawodników klubu gracza.\n- Okna reprezentacji A futsalu z FIFA Futsal International Match Calendar 2025–2028 (wersja ostateczna 28.08.2025): Type I (zwolnienie pon. → śr. następnego tygodnia, do 4 meczów), Type II (niedz. → śr., do 2). Powołanie zapisuje okno (od–do); mecz klubowy hali w tym czasie zawodnik opuszcza. MODEL: po 2028 — okna jak w 2027; U-19 futsalu i plaża — terminy modelowe.
+
+### Kalibracja futsalu (2.1.20)\n| miara | norma FE 2025/26 (240 meczów, sprawozdania futsalekstraklasa.pl) | gra przed | gra po |\n|---|---|---|---|\n| gole na mecz | 6,96 (dom 3,82, gość 3,14) | 7,27 (3,94 / 3,33) | 6,91–7,24 |\n| wygrane gosp. / remisy / wygrane gości | 0,48 / 0,15 / 0,37 | 0,50 / **0,10** / 0,41 | 0,47–0,48 / 0,14–0,15 / 0,39 |\n| czerwone kartki na mecz | 0,183 | **0,125** | 0,17–0,19 |\n| żółte kartki na mecz | 1,63 | — (silnik ligi nie liczy żółtych) | — |\nPoprawione tylko miary poza normą (błąd próby 240 meczów): `CZERWONA_SZANSA.futsal` 0,06 → 0,09 na drużynę; `REMIS_FUTSAL` 0,24 — osobny los „remisFE”: część meczów wygranych jednym golem kończy się remisem (zwycięzcy ubywa gola). Losowania wyniku, kartek i fauli bez zmian. Plaża: brak opublikowanych statystyk Ekstraklasy plażowej 2026 — bez zmian (MODEL, luka).
+
+### Finanse sekcji — 3 sezony (2.1.20)\n| liga | przychody śr. | saldo śr. (min / max) | deficyt |\n|---|---|---|---|\n| Futsal Ekstraklasa | 699 tys. zł | +15 tys. (+6 / +24 tys.) | 0% |\n| I liga futsalu | 159 tys. | +3 tys. | 0% |\n| II liga futsalu | 54 tys. | +1 tys. (−0,6 / +1,7 tys.) | 8% (do 625 zł) |\n| III liga ZPN | 27 tys. | 0 | 0% |\n| Ekstraklasa plażowa | 67 tys. | +22 tys. | 0% |\n| 1 Liga plażowa | 21 tys. | +1 tys. | 0% |\nPrzed: FE +441 tys. zł na drużynę (brak wynagrodzeń), III liga ZPN 100% na minusie, plaża +237 tys. (sponsorzy na szczeblu III ligi).\n- Zasada planu budżetu klubów 11 × 11 (generatorFinansow): ligi centralne futsalu — fundusz zawodników (wynagrodzenia + premie, premie ≤ 30%) = przychody − pozostałe koszty − `MARGINES` szczebla; amatorzy (III liga ZPN, plaża) — zwrot kosztów, premia `PREMIA_ZWYCIESTWA_AMATOROW.A` × 14, brak pokrywają gmina i składki członków; ochrona meczów — `ochronaAI`.\n- Kwoty z regulaminów: kara 500 zł, gdy co najmniej 5 zawodników drużyny ma kartkę w meczu (Regulamin FE art. 14.2), Superpuchar 10/5 tys. zł, wpisowe plaży, kary za niestawienie.\n- MODEL: szczebel finansowy plaży = liga + 5 (wcześniej + 3), bilety i frekwencja (frekwencja.ts).
+
 ## Luki
+- **Do decyzji gracza (2.1.20):** futsal juniorek (młodzieżowe rozgrywki dziewcząt PZPN) — brak w modelu. Rozgrywki kobiet są (Ekstraliga i I liga futsalu kobiet, Puchar Polski kobiet; plaża: Ekstraklasa, Puchar i MP kobiet — w tle, bez postaci, bo postacie gry to mężczyźni). Juniorek nie dodano bez decyzji: wymagają osobnych drużyn i regulaminu kategorii dziewcząt; młodzieżowe rozgrywki chłopców (MMP U-13–U-19, CLJ U-19, MMP plaży U-21) są.
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
 - Nazwy i liczebność I/II ligi futsalu 2026/27, ligi ZPN — model; terminy kolejek niższych lig — model (Ekstraklasa 2026/27 — z terminarza, wyżej).
