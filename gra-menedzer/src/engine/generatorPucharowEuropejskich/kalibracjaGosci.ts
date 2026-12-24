@@ -43,3 +43,14 @@ export function zdejmijKalibracjeRywala(s: StanGry): void {
   }
   delete x._kalibracjaUefa;
 }
+/** Zapis gry w trakcie meczu z nakładką: do zapisu trafiają oryginalne umiejętności rywala (nakładka zdjęta na czas `f`,
+ *  potem nałożona ponownie z tym samym δ) — w kadrach gości nic z nakładki nie zostaje zapisane (decyzja koordynatora 24.12). */
+export function bezNakladki<T>(s: StanGry, f: () => T): T {
+  const n = stan(s)._kalibracjaUefa; if (!n) return f();
+  zdejmijKalibracjeRywala(s);
+  try { return f(); } finally {
+    const m: Nakladka = { klub: n.klub, d: n.d, z: {} };
+    for (const id of Object.keys(n.z)) { const z = s.zawodnicy[id]; if (!z) continue; m.z[id] = [z.at, z.atrybuty ? { ...z.atrybuty } : undefined, z.umiej]; przesunUmiejetnosci(z, n.d); }
+    stan(s)._kalibracjaUefa = m;
+  }
+}
