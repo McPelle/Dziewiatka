@@ -63,17 +63,18 @@ const LISTA: Poz[] = [
   { nazwa: "opaska: przejęcie (zmiana / czerwona / uraz)", symbole: ["aktualizujOpaski"] },
   { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"], brak: B("2.2.0", "S5") },
   { nazwa: "opatrunek na głowie (wstrząśnienie)", symbole: ["opatrunek3d"], brak: B("2.2.0", "S4", "z kontuzją w 3D") },
-  { nazwa: "znaczniki i wierzch rezerwowych", symbole: ["znacznikiMeczu", "wierzchRezerwowego"], brak: B("2.1.24", "S7", "ławka przez hak otoczenia") },
+  { nazwa: "znaczniki i wierzch rezerwowych", symbole: ["znacznikiMeczu", "wierzchRezerwowego"] }, // 2.1.24 S7: wierzch na ławce przez hak otoczenia (otoczenieNowejSceny); znaczniki rozgrzewki — brak rozgrzewki w nowej scenie
   { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"], brak: B("2.1.24", "S7", "otoczenie przez hak") },
   { nazwa: "debiut LM (naszywka debiutanta)", symbole: ["debiutantLM"], brak: B("2.2.0", "S4") },
   // ławki, sztab, służby, otoczenie
-  { nazwa: "ławka meczu: wyposażenie, siedziska", symbole: ["wyposazenieLawkiMeczu", "siedziskaLawki"], brak: B("2.1.24", "S7", "lawkaMeczu3d przez hak otoczenia") },
-  { nazwa: "sztab na ławce: ubiór, akcesoria, osoby sztabu", symbole: ["ubiorSztabuKlubu", "dodajAkcesoriaSztabu", "osobaSztabuMeczu"], brak: B("2.1.24", "S7") },
-  { nazwa: "otoczenie meczu wg szczebla (służby, media, podający, rozgrzewka) + reżyser trybun", symbole: ["planOtoczeniaMeczu", "nowyRezyserTrybun"], brak: B("2.1.24", "S7", "otoczenieMeczu przez hak") },
-  { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"], brak: B("2.1.24", "S7") },
-  { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"], brak: B("2.1.24", "S7") },
-  { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"], brak: B("2.1.24", "S7", "zasoby/oprawaRender przez hak") },
-  { nazwa: "race (tylko gdzie realia)", symbole: ["stworzRace", "pozycjeRac"], brak: B("2.1.24", "S7", "zasoby/race przez hak") },
+  { nazwa: "ławka meczu: wyposażenie, siedziska", symbole: ["wyposazenieLawkiMeczu", "siedziskaLawki"] }, // 2.1.24 S7: hak otoczenia (otoczenieNowejSceny)
+  { nazwa: "sztab na ławce: ubiór, akcesoria, osoby sztabu", symbole: ["ubiorSztabuKlubu", "dodajAkcesoriaSztabu", "osobaSztabuMeczu"] }, // 2.1.24 S7: hak otoczenia
+  { nazwa: "otoczenie meczu wg szczebla (służby, media, podający)", symbole: ["planOtoczeniaMeczu"] }, // 2.1.24 S7: hak otoczenia
+  { nazwa: "reżyser trybun (fala, latarki, wychodzenie, reakcje) i rozgrzewka rezerwowych", symbole: ["nowyRezyserTrybun", "celRozgrzewki"], brak: B("2.2.0", "S4/S7", "nowa scena nie woła stad.aktualizuj (kibice bez czasu animacji) — reżyser bez efektu; rozgrzewka: rezerwowi to osoby sceny") },
+  { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"] }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
+  { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia (tablica ręczna — jeszcze nie)
+  { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"] }, // 2.1.24 S7: otoczenieMeczu/flagiKibicow + oprawyKibicow (wspólne z Mecz3D) przez hak
+  { nazwa: "race (tylko gdzie realia)", symbole: ["stworzRace", "pozycjeRac"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "oprawa stadionu wg rozgrywek (3D, przez ubiór stadionu sesji 7)", symbole: ["zbudujOpraweStadionu"] },
   { nazwa: "reklamy stadionu: umowy na bandach, plan band TV", symbole: ["przygotujUbiorStadionu"] },
   { nazwa: "eskorta dzieci i rytuał przy wyjściu, wyjście drużyny w dresach", symbole: ["stworzEskorte", "gestRytualu3d", "wyjscieDruzyny"], brak: B("26.12", "S3", "tunel i szpaler — mecz3d/przedmecz") },
