@@ -2,6 +2,7 @@
 // sen faktyczny = cel minus to, co go zabiera (praca zmianowa, dojazdy, nauka i matura, małe dzieci, nocne wyjścia, stres).
 // Dług snu i nawyki → regeneracja (kondycja), forma, podatność na urazy, waga (wspólny model wagi budowaGra: z.waga /
 // z.wagaMeczowa), atrybuty wytrzymałości i sprawności, koszt jedzenia i suplementów (portfel). Dietetyk klubu pomaga.
+import { kondycjaZSufitem } from "../generatorOkresuPrzygotowawczego/przygotowanie";
 import type { StanGry, Zawodnik } from "../types";
 import { cechaOsoby, cl, decydujeGraczKlub, logS, losS, niedawno, odczytSmaczkow } from "./stan";
 import { ustawZrodloSnu } from "../generatorTreningu/obciazenia"; // P64
@@ -65,7 +66,7 @@ function dzienDiety(s: StanGry, z: Zawodnik, o: OsobaS, c: KontekstDnia, k: Kont
   if (d.suple !== "brak" && c.dzienMies === 1) ksiegujS(o, c.iso, "suplementy", d.suple === "certyfikowane" ? -120 : -60);
   // regeneracja: dzień po dniu (kondycja), raz w tygodniu forma i podatność
   const reg = plan.reg + (d.jakosc - 50) / 160 - Math.min(2, d.dlugSnu / 6) * 0.5;
-  z.kondycja = cl(Math.round((z.kondycja + reg) * 10) / 10, 0, 100);
+  z.kondycja = kondycjaZSufitem(s, z, cl(Math.round((z.kondycja + reg) * 10) / 10, 0, 100)); // sesja 5 (L1): przyrost do sufitu z przygotowania
   if (c.tydzien) {
     const forma = d.dlugSnu > 9 ? -0.2 : d.dlugSnu < 3 && d.jakosc > 55 ? 0.06 : 0;
     zastosujSkutki(s, z, o, { forma, podatnosc: d.dlugSnu > 12 ? 0.006 : d.dlugSnu < 3 && d.jakosc > 60 ? -0.003 : 0 }, c.iso, "dieta");
