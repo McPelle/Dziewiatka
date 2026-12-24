@@ -119,8 +119,8 @@ function stanStrojowMeczu(m: Mecz, s: KontekstPostaci["s"], p: PamiecMeczu, tylk
 const stanyMeczow = new WeakMap<object, KontekstPostaci["s"]>();
 
 /** 2.1.24 (sesja 5): bluzy przedmeczowe na wyjście z tunelu (hak faz S4: „wyjscie” nadaje przedmecz S3, „start” scena przy 1. minucie).
- *  Jak w Ekstraklasie zimą: bluza z długim rękawem w barwach kompletu, z herbem i znakiem producenta z umowy, zdejmowana po hymnie /
- *  zdjęciu — najpóźniej przy pierwszym gwizdku. Tylko w chłodzie (≤ 10 °C) albo w opadzie; w cieple wychodzą w samych strojach.
+ *  Jak w Ekstraklasie zimą: bluza z długim rękawem w barwach kompletu, z herbem i znakiem producenta z umowy, zdejmowana ok. 6 s po „hymn”
+ *  (przed losowaniem i zdjęciem drużyn) — najpóźniej przy „start”. Tylko w chłodzie (≤ 10 °C) albo w opadzie; w cieple wychodzą w samych strojach.
  *  Mecz wczytany w trakcie dostaje od razu „start” (bez „wyjscie”) — nic się nie zakłada. Koszt: raz na fazę, kilkanaście postaci. */
 function bluzaWyjscia(p: Postac, k: KontekstPostaci, pm: PamiecMeczu): void {
   nalozWierzch(p.rig, { rodzaj: "bluza", kolor: k.kit.baza, dodatek: k.kit.dodatek, herb: true, dlugi: false, rekaw: "dlugi", marka: pm.producent[k.sd] }, k.lekka);
@@ -130,9 +130,14 @@ export function fazaUbioru(f: FazaMeczu, m: Mecz): void {
   if (f === "wyjscie") {
     const w = pm.warunki; if (!w || !(w.temp <= 10 || !!w.opad)) return;
     pm.wBluzach = true; for (const [p, k] of pm.wyjscie) bluzaWyjscia(p, k, pm);
-  } else if (f === "start" && pm.wBluzach) {
-    pm.wBluzach = false; for (const p of pm.wyjscie.keys()) zdejmijWierzch(p.rig);
-  }
+  } else if (f === "hymn" && pm.wBluzach) {
+    setTimeout(() => zdejmijBluzy(pm), PO_HYMNIE_MS); // jak w transmisjach: bluzy schodzą po hymnie, przed losowaniem i zdjęciem drużyn
+  } else if (f === "start") zdejmijBluzy(pm); // najpóźniej przy pierwszym gwizdku (mecz bez fazy „hymn”)
+}
+const PO_HYMNIE_MS = 6000;
+function zdejmijBluzy(pm: PamiecMeczu): void {
+  if (!pm.wBluzach) return;
+  pm.wBluzach = false; for (const p of pm.wyjscie.keys()) zdejmijWierzch(p.rig);
 }
 
 let zarejestrowane = false;
