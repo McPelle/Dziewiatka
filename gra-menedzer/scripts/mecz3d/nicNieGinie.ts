@@ -89,7 +89,7 @@ const LISTA: Poz[] = [
   { nazwa: "reklamy stadionu: umowy na bandach, plan band TV", symbole: ["przygotujUbiorStadionu"] },
   // 2.1.25 (S3): pozycja rozdzielona — eskorta i rytuał są w przedmeczu (mecz3d/przedmecz, wspólne realizm3d/wyjscieDruzyn); dresy czekają na S5
   { nazwa: "eskorta dzieci i rytuał przy wyjściu (kolejność kolumny, rytuał przy linii)", symbole: ["stworzEskorte", "gestRytualu3d", "kolejnoscWyjscia", "rytualPrzyLinii"] },
-  { nazwa: "wyjście drużyny w dresach (wierzch zdejmowany przy hymnie / powitaniu)", symbole: ["wyjscieDruzyny", "nalozWierzch"], brak: B("26.12", "S3", "przedmecz gotowy; nakładanie wierzchu na model — moduł S5 (nalozWierzch)") },
+  { nazwa: "wyjście drużyny w dresach (wierzch zdejmowany przy hymnie / powitaniu)", symbole: ["wyjscieDruzyny", "nalozWierzch"] }, // 2.1.25: JEST (otoczenieNowejSceny/ludzie.ts S7 + bluzy S5 przez hak faz S4)
   { nazwa: "losowanie stron w kole środkowym (moneta, proporczyki, uścisk dłoni)", symbole: ["scenaLosowania3D", "monetaLosowania", "kadrLosowania"] },
   { nazwa: "powitanie spikera przy wyjściu drużyn", symbole: ["powitanieSpikera"] },
   // dźwięk, spiker, komentarz
