@@ -9885,6 +9885,10 @@ async function sekcja288PamieciKluczowaneStanem() {
   ok(/indeks\.n === ids\.length && indeks\.h === h\) return indeks\.mapa;/.test(U), "urodziny: indeks „DD.MM → id” z podpisem zbioru id (ta sama liczba, inny skład — przebudowa)");
   ok(/\$\{s\.licznikDni \?\? 0\}\|\$\{Object\.keys\(s\.kluby\)\.length\}`;/.test(RZ), "rezerwy: indeks zespołów z dniem gry i liczbą klubów");
   ok(/c && c\.dzien === dzien && c\.n === n && c\.m === m \? c\.z : undefined;/.test(KF), "konferencja: zbiór nazw własnych z dniem gry i liczbami zawodników i klubów");
+  // opaski na ochraniaczach (Klub, zdjęcie, portrety): przekrój getra — zakres y trójkątów raz na siatkę, pamięć przekrojów dla dokładnego y;
+  // wynik bit w bit (sprawdzone porównaniem ze starą funkcją na siatce testowej: position, normal, skin*, aOp, index — Object.is)
+  const OP = czytaj("src/ui/three/opaski3d.ts");
+  ok(/if \(!\(mn\[f\] < y && mx\[f\] >= y\)\) continue;/.test(OP) && /const gotowy = pm\.m\.get\(y\); if \(gotowy\) return gotowy;/.test(OP) && /pm\.wersja !== wer/.test(OP), "opaski: przekrój getra pomija trójkąty poza poziomem y (min < y ≤ max) i pamięta przekrój dla dokładnego y i wersji siatki");
   const doc = czytaj("docs/AUDYT_PAMIECI_MODULOW.md");
   ok(/urodziny\/index\.ts/.test(doc) && /rezerwy\.ts/.test(doc) && /konferencja\.ts/.test(doc), "docs/AUDYT_PAMIECI_MODULOW.md: przegląd pamięci kluczowanych obiektem stanu");
 }
