@@ -158,3 +158,5 @@ pozycja z listy braków, która już działa = ✗ „zdejmij z listy”. Stan 2
 ### Odłożone do odbioru sceny wzorcowej 26.12 (zasada „jedna scena do końca”) — z wersją
 - **2.1.26 (S3, hala i plaża):** hak `HalaSceny.aiSedziow` w mostFP i MeczGrany3D (`aiSedziow: HALA.h.aiSedziow ?? aiSedziowFP(…)` — sędziowie S6 hali z obsadą); rezerwowi i sztab na ławkach hali i plaży przez hak otoczenia (ścieżka hali z profil.szczegoly.lawki i strefyZmian, z S7); reżyser trybun w hali; sędziowie przy stoliku siedzą (ruch rdzenia).
 - **2.1.25 (S7):** biały nalot śniegu tylko na płytach bez podgrzewania, z maską w zdzbla3d.
+- **2.1.25, po scenie 26.12 (S4):** mnożnik ekspozycji zbliżeń w dyscyplinach — futsal ~1,0, plaża ~0,85 (decyzja koordynatora 25.12).
+- **2.3.0, po 2.2.0 (S4):** prawdziwe kopnięcie (zdarzenieGracza z własnym ziarnem) — warunek: zapis i mecze bez udziału gracza bit w bit jak dziś.
