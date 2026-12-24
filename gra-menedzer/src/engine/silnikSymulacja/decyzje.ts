@@ -7,23 +7,26 @@ import type { PozycjaSzczegolowa, StanGry, Zawodnik, Zdarzenie } from "../types"
 import { detale, IDX, pozSZaw, type KluczUm } from "../umiejetnosci";
 import { minutyDruzyny } from "../statystykiLigowe/rejestr";
 
-export type RodzajDecyzji = "podanie" | "strzal" | "drybling" | "dosrodkowanie" | "odbior" | "pressing";
+export type RodzajDecyzji = "podanie" | "strzal" | "drybling" | "dosrodkowanie" | "odbior" | "pressing"
+  // P109 (Przepis 12 — zachowanie wobec sędziego): symulowanie faulu, reakcja na decyzję (spokój / rozmowa / protest)
+  | "symulacja" | "spokoj" | "rozmowa" | "protest";
 export type WyborKarnego = "lewo" | "prawo" | "srodek" | "panenka" | "mocno";
 export type Decyzja = RodzajDecyzji | WyborKarnego;
 
 export const NAZWA_DECYZJI: Record<Decyzja, string> = {
   podanie: "Podanie", strzal: "Strzał", drybling: "Drybling", dosrodkowanie: "Dośrodkowanie", odbior: "Odbiór", pressing: "Pressing",
+  symulacja: "Padnij w polu karnym", spokoj: "Spokojnie przyjmij decyzję", rozmowa: "Porozmawiaj z sędzią", protest: "Protestuj",
   lewo: "W lewy róg", prawo: "W prawy róg", srodek: "Środek", panenka: "Panenka", mocno: "Mocno pod poprzeczkę",
 };
 export const IKONA_DECYZJI: Record<Decyzja, string> = {
-  podanie: "🎯", strzal: "⚽", drybling: "🕺", dosrodkowanie: "↗️", odbior: "🦵", pressing: "🔥", lewo: "↖️", prawo: "↗️", srodek: "⬆️", panenka: "🥄", mocno: "💥",
+  podanie: "🎯", strzal: "⚽", drybling: "🕺", dosrodkowanie: "↗️", odbior: "🦵", pressing: "🔥", symulacja: "🎭", spokoj: "🤐", rozmowa: "🗣️", protest: "😤", lewo: "↖️", prawo: "↗️", srodek: "⬆️", panenka: "🥄", mocno: "💥",
 };
 export const czyKarny = (d: Decyzja): d is WyborKarnego => d === "lewo" || d === "prawo" || d === "srodek" || d === "panenka" || d === "mocno";
 
 export interface OpcjaDecyzji { rodzaj: Decyzja; nazwa: string; szansa: number; opis: string }
 /** Kluczowy moment: piłka trafia do zawodnika (atak) albo jest blisko, gdy ma ją rywal (obrona); karny — strzał pod presją. */
 export interface MomentDecyzji {
-  min: number; minTxt: string; typ: "atak" | "obrona" | "karny";
+  min: number; minTxt: string; typ: "atak" | "obrona" | "karny" | "sedzia";
   /** miejsce akcji na osi boiska (0–100, jak PunktAkcji) i postęp w kierunku bramki rywala zawodnika (0 = własna bramka) */
   x: number; y: number; v: number;
   /** najbliższy rywal (krycie / dryblowany / bramkarz przy karnym) i kolega, od którego przyszła piłka */
@@ -62,6 +65,9 @@ export interface KontekstDecyzji {
   v: number; y: number; rywal?: Zawodnik; kolega?: Zawodnik; bramkarz?: Zawodnik;
   /** 0–100 */ kondycja: number; /** −5…+5 */ forma: number; /** pewność siebie w tym meczu −1…1 */ pewnosc: number;
   /** presja chwili 0–1 (końcówka, wynik na styk, seria karnych) */ presja: number;
+  /** P109: surowość sędziego tego meczu (profil z generatorSedziow, średnio 1), VAR w meczu, czy zawodnik może rozmawiać
+   *  z sędzią (kapitan / wyznaczony zawodnik — „tylko kapitan rozmawia z sędzią”, przepisyGry2026) */
+  sedzia?: number; varMecz?: boolean; mowiZSedzia?: boolean;
 }
 
 /** Mnożnik stanu zawodnika: zmęczenie, forma, pewność siebie (jak `at`/`u` w silniku: ×(1 + 0,06·pewność)). */
@@ -83,7 +89,13 @@ export function xgMiejsca(v: number, y: number): number {
 export function szansaDecyzji(z: Zawodnik, r: RodzajDecyzji, k: KontekstDecyzji): number {
   const mn = stanZawodnikaMn(k), pr = karaPresji(z, k.presja);
   const ryw = k.rywal;
+  const sur = kl(k.sedzia ?? 1, 0.5, 1.6);
   switch (r) {
+    // P109 — szansa: symulacja = sędzia daje rzut karny (VAR może to wychwycić); reakcje = obejście się bez kartki
+    case "symulacja": return kl((0.12 + (u(z, "zwin") - 50) / 500 + (u(z, "opan") - 50) / 700) * (1.35 - 0.45 * sur) * (k.varMecz ? 0.6 : 1), 0.02, 0.25);
+    case "spokoj": return 1;
+    case "rozmowa": return k.mowiZSedzia ? 0.97 : kl(1 - kartkaReakcji(z, "rozmowa", k), 0, 1);
+    case "protest": return kl(1 - kartkaReakcji(z, "protest", k), 0, 1);
     case "strzal": {
       const atS = k.v >= 80 ? mix(z, [["wyk", 0.55], ["opan", 0.25], ["tech", 0.1], ["bezP", 0.1]]) : mix(z, [["dyst", 0.65], ["tech", 0.2], ["wyk", 0.15]]);
       const obG = mix(k.bramkarz, k.v >= 88 ? [["jeden", 0.55], ["ref", 0.45]] : [["ref", 0.65], ["reka", 0.35]]);
@@ -113,6 +125,17 @@ export function szansaDecyzji(z: Zawodnik, r: RodzajDecyzji, k: KontekstDecyzji)
     }
   }
 }
+
+/** P109 (Przepis 12): szansa żółtej kartki za reakcję na decyzję sędziego. Protest słowem lub gestem = napomnienie za
+ *  niesportowe zachowanie (okazywanie dezaprobaty); podejście do sędziego zawodnika, który nie jest kapitanem — tak samo,
+ *  ale rzadziej; kapitan (lub wyznaczony zawodnik, gdy kapitanem jest bramkarz) może rozmawiać. Surowość sędziego i temperament. */
+export function kartkaReakcji(z: Zawodnik, r: "rozmowa" | "protest", k: Pick<KontekstDecyzji, "sedzia" | "mowiZSedzia">): number {
+  if (r === "rozmowa" && k.mowiZSedzia) return 0.03;
+  const sur = kl(k.sedzia ?? 1, 0.5, 1.6), temp = (50 - u(z, "temper")) / 250 + (u(z, "agr") - 50) / 400;
+  return kl((r === "protest" ? 0.55 : 0.3) * sur + temp, 0.05, 0.92);
+}
+/** P109: szansa żółtej kartki za nieudaną symulację (próba wprowadzenia sędziego w błąd — napomnienie, Przepis 12). */
+export function kartkaSymulacji(k: Pick<KontekstDecyzji, "sedzia">): number { return kl(0.5 * kl(k.sedzia ?? 1, 0.5, 1.6), 0.2, 0.8); }
 
 /** Ryzyko faulu (i kartki) przy nieudanym odbiorze / pressingu: agresja w górę, temperament i sportowa postawa w dół. */
 export function ryzykoFaulu(z: Zawodnik, r: "odbior" | "pressing"): number {
@@ -146,7 +169,9 @@ export function strefaZawodnika(z: Zawodnik, vPilki: number): { v: number; y: nu
 export function opcjeMomentu(typ: MomentDecyzji["typ"], v: number, y: number): Decyzja[] {
   if (typ === "karny") return ["lewo", "prawo", "srodek", "mocno", "panenka"];
   if (typ === "obrona") return ["odbior", "pressing"];
+  if (typ === "sedzia") return ["spokoj", "rozmowa", "protest"];
   const skrzydlo = Math.abs(y - 50) > 26;
+  if (v >= 84) return skrzydlo ? ["strzal", "dosrodkowanie", "podanie", "drybling", "symulacja"] : ["strzal", "podanie", "drybling", "dosrodkowanie", "symulacja"];
   if (v >= 72) return skrzydlo ? ["strzal", "dosrodkowanie", "podanie", "drybling"] : ["strzal", "podanie", "drybling", "dosrodkowanie"];
   if (v >= 50) return skrzydlo ? ["dosrodkowanie", "podanie", "drybling", "strzal"] : ["podanie", "drybling", "strzal", "dosrodkowanie"];
   return ["podanie", "drybling"];
@@ -155,6 +180,8 @@ export function opcjeMomentu(typ: MomentDecyzji["typ"], v: number, y: number): D
 const OPIS_RYZYKA: Record<Decyzja, string> = {
   podanie: "bezpiecznie — kolega dostaje piłkę w lepszym miejscu", strzal: "gol albo strata — liczy się wykończenie i miejsce", drybling: "minięcie rywala — strata pod presją kosztuje",
   dosrodkowanie: "główka kolegi — z boku boiska", odbior: "czysty odbiór albo faul i kartka", pressing: "wysoki odbiór — kosztuje siły",
+  symulacja: "rzut karny, jeśli sędzia się nabierze — inaczej żółta kartka za symulowanie (VAR też patrzy)", spokoj: "bez ryzyka — gra toczy się dalej",
+  rozmowa: "kapitan może rozmawiać z sędzią; inny zawodnik ryzykuje kartkę", protest: "protest słowem lub gestem — żółta kartka za dezaprobatę",
   lewo: "klasycznie, wybór bramkarza", prawo: "klasycznie, wybór bramkarza", srodek: "gdy bramkarz rzuca się wcześnie", panenka: "zimna krew — albo bohater, albo pośmiewisko", mocno: "mniej obron, więcej pudeł",
 };
 
@@ -167,6 +194,10 @@ function wartosc(r: Decyzja, p: number, v: number): number {
     case "dosrodkowanie": return p * 0.42 - (1 - p) * 0.05;
     case "odbior": return p * 0.75 - (1 - p) * 0.22;
     case "pressing": return p * 0.68 - (1 - p) * 0.2;
+    case "symulacja": return p * 2.2 - (1 - p) * 0.9; // AI (i kariera symulowana) nie oszukuje, gdy to się nie opłaca
+    case "spokoj": return 0;
+    case "rozmowa": return p >= 0.95 ? 0.02 : -(1 - p) * 0.6;
+    case "protest": return -(1 - p) * 0.8 - 0.05;
     default: return p;
   }
 }
@@ -183,7 +214,7 @@ export function zbudujMoment(z: Zawodnik, typ: MomentDecyzji["typ"], k: Kontekst
     rodzaj: r, nazwa: NAZWA_DECYZJI[r], opis: OPIS_RYZYKA[r],
     szansa: Math.round((czyKarny(r) ? (pKarny ? pKarny(r) : 0.75) : szansaDecyzji(z, r, k)) * 1000) / 1000,
   }));
-  const opis = typ === "karny" ? (baza.seria ? "Seria rzutów karnych — Twoja kolej" : "Rzut karny — podchodzisz do piłki")
+  const opis = typ === "sedzia" ? "Sędzia odgwizdał przeciwko Tobie — jak reagujesz?" : typ === "karny" ? (baza.seria ? "Seria rzutów karnych — Twoja kolej" : "Rzut karny — podchodzisz do piłki")
     : typ === "obrona" ? (k.v < 30 ? "Rywal z piłką przed Twoim polem karnym" : "Rywal z piłką w Twojej strefie")
     : k.v >= 80 ? "Piłka u Ciebie w polu karnym" : k.v >= 62 ? "Piłka u Ciebie przed polem karnym" : k.v >= 40 ? "Piłka u Ciebie w środku pola" : "Piłka u Ciebie na własnej połowie";
   return { ...baza, typ, v: Math.round(k.v * 10) / 10, y: Math.round(k.y * 10) / 10, opcje, opis };

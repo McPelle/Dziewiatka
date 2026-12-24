@@ -10,5 +10,5 @@ export { blokDruzyny, NAZWA_BLOKU } from "./blok";
 export { ocenSpalonego, opisSpalonego, marginesGoluZeSpalonego, zgranieLinii } from "./spalony";
 export { uzupelnijFizyke, rotacja3D } from "./fizykaZagran";
 export { formacjaNaWynik, bystroscAI } from "./trenerMeczu";
-export { trybTla, ustawTrybTla, wymusTrybTla, meczTlaModelemNaZywo, NAZWA_TRYBU_TLA, type TrybTla } from "./hakTla";
+export { trybTla, ustawTrybTla, wymusTrybTla, meczTlaModelemNaZywo, meczGraczaModelemNaZywo, NAZWA_TRYBU_TLA, type TrybTla } from "./hakTla";
 export { zagrajMeczTla } from "./meczTla";

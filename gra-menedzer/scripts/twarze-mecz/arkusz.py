@@ -6,8 +6,7 @@ Wynik: <katalog>/arkusz_emocje.png, arkusz_osoby.png, arkusz_lod.png."""
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
-SCR = os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")
-K = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("TWARZE_MECZ_TMP", os.path.join(SCR, "twarze_mecz"))
+K = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("TWARZE_MECZ_TMP", "zrzuty_twarze_mecz")
 W = json.load(open(os.path.join(K, "wyniki.json")))
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 fnt, fntB = ImageFont.truetype(F, 22), ImageFont.truetype(F.replace("Sans.ttf", "Sans-Bold.ttf"), 26)

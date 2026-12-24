@@ -167,7 +167,8 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     if (!o.lekka && wilgoc > 0.2) { wiazkiM = wiazki(glowice, (o.noc ? 0.055 : 0.03) * wilgoc); scena.add(wiazkiM); }
   }
   // ——— mgła warstwowa ———
-  const mgla = !o.lekka && (o.pogoda === "mgla" || o.pogoda === "deszcz" || (o.noc && temp < 6))
+  // mgła tylko z pogody (studio pogody: mgła, deszcz) — nigdy z samej temperatury nocą (Gra B N4, listopad: bez mgły)
+  const mgla = !o.lekka && (o.pogoda === "mgla" || o.pogoda === "deszcz")
     ? mglaWarstwy(scena, o.pogoda === "mgla" ? 0.32 : o.pogoda === "deszcz" ? 0.12 : 0.1, (scena.fog as THREE.Fog | null)?.color ?? new THREE.Color(0xb9c2c8)) : undefined;
 
   // ——— kaskada cieni ———

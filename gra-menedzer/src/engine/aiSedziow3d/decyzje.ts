@@ -81,6 +81,18 @@ function ustawienieSfg(m: MigawkaSedziow, z: ZespolSedziow3D, g: Geom, rola: Rol
   }
 }
 
+/** IFAB Przepis 13 (rzut wolny pośredni): ręka w górze „is maintained until the kick has been taken and the ball touches another
+ *  player, goes out of play or it is clear that a goal cannot be scored directly”. Bez pamięci (czysta funkcja migawki): najmniej
+ *  koniec = pierwsze zdarzenie po wykonaniu (wolny / podanie / strzał): dotknięcie innego zawodnika (przyjęcie, odbiór, obrona,
+ *  mur, zagranie innego) albo wyjście z gry / gwizdek; do tego czasu ręka w górze (co najmniej CZASY.posredniTrzyma). Limit 20 s — MODEL. */
+export function trzymajPosredni(m: Pick<MigawkaSedziow, "t" | "zdarzenia">, od: number): number {
+  const KOPN = new Set(["wolny", "podanie", "strzal"]), KONIEC = new Set(["przyjecie", "odbior", "obrona", "mur", "wslizg", "aut", "rozny", "obok", "rzutOdBramki", "gol", "gwizdek", "spalony", "faul", "koniecPolowy"]);
+  const kop = m.zdarzenia.find((e) => e.t > od && KOPN.has(e.typ));
+  const kon = kop && m.zdarzenia.find((e) => e.t > kop.t && (KONIEC.has(e.typ) || (KOPN.has(e.typ) && e.kto !== kop.kto)));
+  const d = kon ? kon.t - od + 0.3 : Math.max(CZASY.posredniTrzyma, m.t - od + 0.5);
+  return Math.min(20, Math.max(0.5, d));
+}
+
 /** Ustawienie przy serii rzutów karnych (grafika IFAB „Kicks from the penalty mark”, bez AAR): sędzia 10,3 m od linii, 13,7 m
  *  w poprzek; asystent na przecięciu linii bramkowej z linią pola bramkowego; drugi asystent w kole środkowym. */
 export function ustawienieSeriiKarnych(h: 1 | -1, b?: { dl: number; sz: number }): Record<"S" | "A1" | "A2", V2> {
@@ -134,7 +146,7 @@ function kandydaci(m: MigawkaSedziow, z: ZespolSedziow3D, g: Geom, k: number): M
         }
         const tg = zw ? tk + CZASY.flagaDoGwizdka : t0 + R;
         dodaj("S", { od: t0, gwizdek: { t: tg, rodzaj: "krotki" }, zadanie: zw ? "gwiżdże spalonego po sygnale asystenta" : "sam odgwizduje spalonego",
-          gest: gest("sedziaPosredni", tg + 0.5, CZASY.posredniTrzyma) });
+          gest: gest("sedziaPosredni", tg + 0.5, trzymajPosredni(m, tg + 0.5)) });
         break;
       }
       case "aut": {
@@ -198,6 +210,15 @@ function kandydaci(m: MigawkaSedziow, z: ZespolSedziow3D, g: Geom, k: number): M
   }
   if (m.doliczony && m.doliczony.t <= m.t && z.techniczny)
     dodaj("T", { od: m.doliczony.t, cel: [0, z.stronaLawek * (g.W2 + 1.5)], patrz: [0, 0], zadanie: "tablica doliczonego czasu", gest: gest("technicznyTablica", m.doliczony.t, CZASY.tablica, { tablica: `+${m.doliczony.min}` }) });
+  // IFAB Przepis 12.3: bramkarz kontroluje piłkę rękami — sędzia „will visually count down the last five seconds with a raised hand”
+  // (8 s, potem rzut rożny — decyzja silnika); Przepis 15.2 / 16.2: przy celowym opóźnianiu wrzutu / rzutu od bramki gwizdek
+  // i odliczanie 5 s uniesioną ręką. Licznik palców 5 → 1 co sekundę.
+  const odlicz = (od: number, zadanie: string, gw: boolean) => {
+    const n = 5 - Math.floor(m.t - od); if (m.t < od || n < 1) return;
+    dodaj("S", { od, stoi: true, zadanie, ...(gw ? { gwizdek: { t: od, rodzaj: "krotki" as const } } : {}), gest: gest("sedziaOdliczanie", od, 5.2, { licznik: n }) });
+  };
+  if (m.bramkarzZPilka) odlicz(m.bramkarzZPilka.od + 3, "odlicza ostatnie 5 s bramkarza (Przepis 12.3)", false);
+  if (m.opoznienie) odlicz(m.opoznienie.od, m.opoznienie.rodzaj === "wrzut" ? "odlicza 5 s przy wrzucie (Przepis 15.2)" : "odlicza 5 s przy rzucie od bramki (Przepis 16.2)", true);
   return out;
 }
 

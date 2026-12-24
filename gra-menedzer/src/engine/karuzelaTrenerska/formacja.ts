@@ -7,6 +7,7 @@ import type { Nastawienie, StanGry } from "../types";
 import { formacjaAIPodRywala, formacjaBazowaAI } from "../rownowaga/formacjaAI";
 import { formacjaPrzeciwGraczowi } from "../trudnosc/taktykaRywala";
 import { formacjaTrenera, korektaNastawienia } from "./tozsamosc";
+import { planPodRywala } from "./planMeczu";
 
 export function formacjaKlubuAI(s: StanGry | undefined, klubId: string, rywalId?: string): string {
   if (!s || !s.kluby?.[klubId]) return formacjaBazowaAI(klubId);
@@ -20,5 +21,7 @@ export function nastawienieKlubuAI(s: StanGry, klubId: string, rywalId: string):
   const a = s.kluby[klubId]?.renoma ?? 0, b = s.kluby[rywalId]?.renoma ?? 0;
   if (a - b > 0.25) return "ofensywne";
   if (b - a > 0.25) return "obronne";
-  try { return korektaNastawienia(s, klubId, "zrownowazone"); } catch { return "zrownowazone"; }
+  let n: Nastawienie = "zrownowazone"; try { n = korektaNastawienia(s, klubId, "zrownowazone"); } catch { /* bez tożsamości */ }
+  if (n !== "zrownowazone") return n;
+  try { return planPodRywala(s, klubId, rywalId).nastawienie; } catch { return n; } // P33: plan na rywala (forma, styl, dom/wyjazd)
 }

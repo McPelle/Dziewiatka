@@ -1,0 +1,35 @@
+Nowy mecz 3D — etap 0 i 1 (sesja 4):
+- Nowy rdzeń meczu 3D: wynik zawsze liczy ten sam silnik co w symulacji, a w 3D piłka i zawodnicy poruszają się według fizyki. Gole i strzały są dokładnie te same w meczu granym i symulowanym, w obu karierach.
+- Piłka zachowuje się jak prawdziwa: hamuje w powietrzu, podkręcona skręca, odbija się i toczy inaczej na trawie, na sztucznej murawie, w deszczu i na mrozie (zgodnie z normami FIFA).
+- Zawodnicy mają masę i bezwładność: szybcy szybciej przyspieszają, ciężcy wygrywają starcia bark w bark, przy pełnej prędkości trudniej skręcić.
+- Drużyny bez piłki trzymają ustawienie, przesuwają linię obrony, doskakują do rywala z piłką i wbiegają za linię obrony bez spalonego.
+- Mecz jest powtarzalny: ten sam mecz wygląda zawsze tak samo.
+- Laboratorium meczu: gra rozgrywa tysiące meczów i porównuje je z oficjalnymi statystykami Ekstraklasy, mistrzostw świata FIFA i Ligi Mistrzów UEFA (dystans, sprinty, prędkość, podania).
+- Licznik klatek pokazuje profil telefonu: iPhone 17 Pro Max w jakości 4K i 60 klatkach, a słabsze telefony same płynnie obniżają jakość, najpierw rozdzielczość, potem detale.
+
+Nowy mecz 3D — etap B (sesja 4):
+- Nowy widok meczu: kamera jak w transmisji telewizyjnej, a pod polem karnym ujęcie zza bramki.
+- Tabelka wyniku u góry (herby, skróty, zegar, doliczony czas) i napisy pod nią: SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY.
+- Sterowanie: gałka pojawia się pod kciukiem, a pełne wychylenie to sprint (bez osobnego przycisku).
+- Przyciski zmieniają się w ataku i w obronie. Przytrzymanie ładuje siłę strzału albo podania. Nowe akcje: prostopadłe, zwód, osłona piłki, podwojenie krycia, wyjście bramkarza.
+- Mini-mapa z ustawieniem i stylem gry, nazwisko nad Twoim zawodnikiem.
+- Grafika w jakości 4K: ostrzejsza murawa, miękkie cienie, odbicia, blask reflektorów nocą, oficjalna piłka rozgrywek, pełne trybuny.
+Siatka bramki żyje: mocny strzał wypycha głęboki worek, który faluje i wraca, lekki ledwo ją porusza; piłka odbija się też od bocznej siatki i dachu.
+Ręce piłkarzy nie wchodzą już w spodenki i uda — nawet w pełnym sprincie.
+Przy akcji pod polem karnym kamera wznosi się i pokazuje całe pole karne, a bramka nie chowa się pod przyciskami.
+Mecz na żywo startuje od razu po odprawie — scena buduje się już za ekranem przedmeczowym.
+Noc pod jupiterami jak w transmisji: ciemne trybuny, jasne boisko; daleki tłum bez mozaiki.
+Futsal i piłka plażowa grają tym samym rdzeniem meczu 3D co 11 na 11 (wymiary, parkiet / piasek, kamera hali — z profilu dyscypliny).
+Po golu strzelec biegnie świętować — do narożnika, pod ławkę albo przy linii — a koledzy dołączają do niego.
+Bramkarz z piłką pokazuje, czy wybije daleko, czy rozegra krótko — rywale mogą to przeczytać.
+Zawodnicy pokonują w meczu realne ok. 10 km, a pod koniec sprintują wyraźnie mniej (zmęczenie).
+Mecz w hali i na plaży gra ten sam silnik 3D co boisko 11×11 — wynik z ligi, a po czerwonej kartce drużyna gra w osłabieniu (2 minuty albo do gola rywala).
+Futsal i plaża mają w 3D własny zegar okresu (20:00 w połowie, 12:00 w tercji) i minimapę w proporcjach małego boiska.
+Rzut wolny w zasięgu strzału pokazuje kamerę zza wykonawcy z murem i odległością do bramki (np. „RZUT WOLNY · 26 m”); przy rożnym zawodnicy od razu stoją w polu karnym.
+Rzut karny jak w telewizji: piłka na punkcie, bramkarz na linii, strzelec bierze rozbieg, kamera za jego plecami.
+Mecz nocą: zawodnicy i linie już nie świecą poświatą, a murawa w świetle jupiterów jest jaśniejsza i cieplejsza, jak w transmisji.
+Na słabszych telefonach murawa używa lżejszego materiału, a deszcz i śnieg idą za porą meczu.
+Przy rzucie rożnym na murawie widać miejsce, w które poleci dośrodkowanie; posiadanie piłki w 3D trzyma się wyniku silnika.
+W śnieżny dzień boisko jest odśnieżone (śnieg tylko wokół), a zawodnikom i sędziom w mrozie leci para z ust.
+Na słabszych telefonach stadion rysuje się mniejszą liczbą wywołań (scalone statyczne elementy), przy tym samym wyglądzie.
+Mecz w hali nie jest już prześwietlony, a powtórka gola na plaży pokazuje bramkę z bliska.

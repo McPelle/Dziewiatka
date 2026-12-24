@@ -381,7 +381,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const rywD = { klubId: rywId, sklad: autoSklad(s, rywId, "4-3-3"), formacja: "4-3-3", nastawienie: "zrownowazone" as const };
   const live = s.meczLiveUefa; s.meczLiveUefa = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === domId && live.gosc.klubId === goscId;
-  let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
+  let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", rozgrywki: `${NAZWA_R[m.r]} — ${nazwaEtapu(m.r, m.e)}`, mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
   { const k3 = liveOk ? zakonczenieKrokiem3(s, live!) : undefined; if (k3) { w = { ...w, gd: k3.gd, gg: k3.gg }; wiad(s, k3.tekst); } }
   if (liveOk) for (const sd of ["gospodarzy", "gosci"] as const) { // 2.1.21 (P27): kary po meczu za dyskryminację (UEFA DR art. 14) — klub, którego sektor
     const i = (live!.incydenty ?? []).find((x) => x.dyskryminacja && x.sektor === sd); if (!i) continue;

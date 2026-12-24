@@ -5,6 +5,7 @@
 // Zasady (KROK 0 — README.md obok): źródła tylko oficjalne lub dozwolone (komunikaty klubów i związków, uchwały PZPN, regulaminy
 // UEFA, IFAB); NIC NIE ZMYŚLAMY. Klubu gracza paczka nie zmienia (jego kadrę prowadzi gracz) — taka zmiana trafia do raportu.
 import type { StanGry } from "../../types";
+import { dataGry } from "../../extranet";
 import { PACZKI_SWIATA } from "./paczki";
 import type { PaczkaSwiata, RaportAktualizacji, StanAktualizacji, ZmianaSwiata } from "./typy";
 
@@ -16,9 +17,19 @@ export const NUMER_PACZKI = (): number => PACZKI_SWIATA.reduce((a, p) => Math.ma
 
 const znajdzKlub = (s: StanGry, nazwa: string) => Object.values(s.kluby ?? {}).find((k) => k.nazwa === nazwa);
 
+const dzien = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** Czy zmiana musi jeszcze poczekać: sezon gry przed `odSezonu` albo dzień gry przed prawdziwą datą transferu
+ *  (potwierdzenie w oknie PZPN — zawodnik nie zmienia klubu w grze wcześniej niż naprawdę). */
+function czeka(s: StanGry, z: ZmianaSwiata, dzis: string): string | null {
+  if (z.odSezonu != null && (s.sezon ?? 0) < z.odSezonu) return `od sezonu ${z.odSezonu}/${String((z.odSezonu + 1) % 100).padStart(2, "0")}`;
+  if (z.typ === "transfer" && dzis && z.data > dzis) return `od ${z.data}`;
+  return null;
+}
+/** Dzień gry (RRRR-MM-DD); świat bez kalendarza — pusty (czeka tylko na sezon). */
+function dzisGry(s: StanGry, d?: Date): string { try { return dzien(d ?? dataGry(s)); } catch { return ""; } }
+
 /** Jedna zmiana na stanie (true — zastosowana, string — powód pominięcia). */
 function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
-  if (z.odSezonu != null && (s.sezon ?? 0) < z.odSezonu) return `od sezonu ${z.odSezonu}/${String((z.odSezonu + 1) % 100).padStart(2, "0")}`;
   switch (z.typ) {
     case "nazwaLigi": {
       const l = (s.ligi ?? []).filter((x) => x.nazwa === z.stara); if (!l.length) return "liga nie występuje w tym świecie";
@@ -42,22 +53,31 @@ function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
   }
 }
 
-/** Stosuje zaległe paczki (numer > s.aktualizacjaSwiata.paczka). Idempotentne. Zwraca raport ostatniego przebiegu. */
-export function zastosujPaczkiSwiata(s: StanGry, paczki: readonly PaczkaSwiata[] = PACZKI_SWIATA): RaportAktualizacji {
+/** Stosuje zaległe paczki (numer > s.aktualizacjaSwiata.paczka) i odłożone zmiany, których sezon albo dzień już nadszedł.
+ *  Idempotentne. `dzis` — dzień gry (domyślnie z kalendarza gry). Zwraca raport ostatniego przebiegu. */
+export function zastosujPaczkiSwiata(s: StanGry, paczki: readonly PaczkaSwiata[] = PACZKI_SWIATA, dzis?: Date): RaportAktualizacji {
   const st: StanAktualizacji = s.aktualizacjaSwiata ?? { paczka: 0, raporty: [] };
   const zalegle = [...paczki].filter((p) => p.numer > st.paczka).sort((a, b) => a.numer - b.numer);
-  const raport: RaportAktualizacji = { paczki: [], zastosowane: [], pominiete: [], luki: [] };
+  const raport: RaportAktualizacji = { paczki: [], zastosowane: [], pominiete: [], luki: [], odlozone: [] };
+  const d = dzisGry(s, dzis), czekaja: { paczka: number; zmiana: ZmianaSwiata }[] = [];
+  const jedna = (numer: number, z: ZmianaSwiata) => {
+    const c = czeka(s, z, d); if (c) { czekaja.push({ paczka: numer, zmiana: z }); raport.odlozone.push(`${opisZmiany(z)} (${c})`); return; }
+    const w = zastosuj(s, z);
+    if (w === true) raport.zastosowane.push(opisZmiany(z)); else raport.pominiete.push({ zmiana: opisZmiany(z), powod: w });
+  };
+  const bylo = st.oczekujace ?? [];
+  for (const o of bylo) jedna(o.paczka, o.zmiana); // najpierw odłożone ze starszych paczek (kolejność prawdziwych zdarzeń)
   for (const p of zalegle) {
     raport.paczki.push(p.numer);
     for (const z of p.zmiany) {
       if (!p.zrodla.some((x) => x.id === z.zrodlo)) { raport.pominiete.push({ zmiana: opisZmiany(z), powod: "zmiana spoza tej paczki" }); continue; }
-      const w = zastosuj(s, z);
-      if (w === true) raport.zastosowane.push(opisZmiany(z)); else raport.pominiete.push({ zmiana: opisZmiany(z), powod: w });
+      jedna(p.numer, z);
     }
     raport.luki.push(...p.luki);
     st.paczka = p.numer;
   }
-  if (zalegle.length) st.raporty = [...st.raporty, { paczki: raport.paczki, zastosowane: raport.zastosowane.length, pominiete: raport.pominiete.length, sezon: s.sezon }].slice(-10);
+  if (czekaja.length) st.oczekujace = czekaja; else delete st.oczekujace;
+  if (zalegle.length || raport.zastosowane.length) st.raporty = [...st.raporty, { paczki: raport.paczki, zastosowane: raport.zastosowane.length, pominiete: raport.pominiete.length, sezon: s.sezon }].slice(-10);
   s.aktualizacjaSwiata = st;
   return raport;
 }
@@ -76,4 +96,13 @@ export function wiadomoscAktualizacji(r: RaportAktualizacji): string | null {
   if (!r.zastosowane.length) return null;
   const n = r.zastosowane.length;
   return `🌍 Aktualizacja świata: ${n} ${n === 1 ? "zmiana" : n < 5 ? "zmiany" : "zmian"} z prawdziwego futbolu (${r.zastosowane.slice(0, 3).join("; ")}${n > 3 ? "…" : ""}).`;
+}
+
+/** Hak tygodnia i przełomu sezonu (sezon.ts): odłożone zmiany, których sezon albo dzień nadszedł; wiadomość dla gracza.
+ *  Tani, gdy nic nie czeka (bez przebiegu po paczkach). */
+export function zmianySwiataNaDzis(s: StanGry): RaportAktualizacji | null {
+  if (!s.aktualizacjaSwiata?.oczekujace?.length) return null;
+  const r = zastosujPaczkiSwiata(s);
+  const w = wiadomoscAktualizacji(r); if (w) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: w });
+  return r;
 }

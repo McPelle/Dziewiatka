@@ -1,25 +1,38 @@
 {
-  "numer": "2.1.18",
-  "data": "23.12.2026",
+  "numer": "2.1.19",
+  "data": "24.12.2026",
   "wydana": true,
   "coNowego": [
-    "Komentatorzy z prawdziwego świata gry: ok. 400 wymyślonych Polaków z własnym charakterem i głosem, w duetach dobranych do rangi meczu. Mają ok. 3000 zdań bez powtórzeń, znają tabelę, formę i serie, a po spornych sytuacjach ekspert wyjaśnia przepisy.",
-    "Spiker na każdym stadionie: wita drużyny, ogłasza składy, gole, zmiany i frekwencję, apeluje przy racach i reaguje na rasizm według procedury UEFA. Za granicą mówi w języku gospodarza, a w klasie C ma tylko megafon.",
-    "Każda wymyślona osoba w grze jest jedyna — inne imię i nazwisko oraz inna twarz w swojej grupie (zawodnicy, ludzie świata, sztaby, sędziowie, komentatorzy, spikerzy), także po wielu sezonach.",
-    "Hala i plaża w pełni: play-off i Superpuchar futsalu, turniej finałowy mistrzostw Polski na plaży, prawdziwe kluby i terminarz Futsal Ekstraklasy, juniorzy U-13–U-19, rozgrywki kobiet, Liga Mistrzów futsalu, Euro Winners Cup oraz reprezentacje w eliminacjach ME i MŚ.",
-    "Hala i plaża według regulaminów: protokół, okna rejestracji, licencje, walkowery i kary, dogrywka i karne, czerwona kartka na plaży, pogoda i zjazdy dzień po dniu; tabela futsalu przy równych punktach jak w Futsal Ekstraklasie, a na plaży 3/2/1 pkt za wygraną w czasie gry, po dogrywce i po karnych.",
-    "Hala i plaża w obrazie: własna hala i arena każdej drużyny w 3D (parkiet, piasek, morze, trybuny z kibicami, bandy LED), grafika transmisji z tercjami, faulami akumulowanymi i time-outami, relacja „na żywo” ostatniego meczu.",
-    "Puchary europejskie: przy równym współczynniku UEFA o rozstawieniu decyduje wynik z ostatniego sezonu (potem wcześniejszych i współczynnik kraju), a współczynniki liczą się do tysięcznych — jak w regulaminie UEFA.",
-    "Taktyka: nowe ustawienia (4-3-1-2, 4-2-2-2, 3-4-2-1, 3-2-4-1), siedem nowych zadań zawodnika, edytor stałych fragmentów, odprawa przed meczem i kapitan, który podnosi drużynę po straconym golu. Trener rywala odpowiada na Twoje zmiany, a asystent AUTO ustawia wszystko od A do Z.",
-    "Mecz 3D gra Twoją taktyką: zawodnicy sami szukają wolnego kolegi, pressują i kontrują po stracie, linia obrony wychodzi i się cofa, a sędziowie i asystenci pracują jak na boisku (w Ekstraklasie i I lidze z VAR-em).",
-    "Transmisja jak w telewizji: napisy SPALONY, AUT, RZUT ROŻNY i inne, plansze kontuzji, kartki i zawodnika meczu, komplet grafik w stylu każdych rozgrywek, bandy LED w 4K z „GOL!” i nazwiskiem strzelca, „czysty” stadion w Lidze Mistrzów; trybuny i ławki jak na prawdziwym stadionie.",
-    "Kariera zawodnika: w poniedziałek „Mój tydzień”, relacja z trenerem decyduje przy wyrównanej rywalizacji, potencjał jako przedział, mentoring, a po karierze droga trenerska UEFA C → Pro z dyplomami, które przechodzą do kariery menedżera.",
-    "Zdrowie i trening: urazy zależą od sposobu gry, obciążenia, pogody i boiska (tak samo w meczu oglądanym i symulowanym), leczenie z decyzjami, sen i dieta, kryzys pewności siebie, choroby jesienią i zimą oraz antydoping z kontrolami także poza meczami.",
-    "Wygoda: zapis odporny na przerwanie (3 autozapisy, eksport do pliku), mecz na żywo zapisuje się w każdej chwili, wyszukiwarka „🔎 Szukaj”, porównanie zawodników, nota meczu z rozbiciem, dostępność (większy tekst, tryb dla daltonistów), menu pauzy w meczu i płynniejsza gra na słabszych telefonach.",
-    "Mecz i świat: pełne statystyki obu drużyn, protokół meczu jak w Extranecie, analiza na przerwie z podpowiedzią asystenta, przełożenia meczów w terminarzu, zimowy turniej halowy niższych lig, kadry rywali na pełny protokół i nowe kluby co sezon w najniższej klasie.",
-    "Rezerwy (II, III) znów mają kibiców pierwszej drużyny — te same zgody, kosy, młyn i flagi — a dwa zespoły jednego klubu nigdy nie grają w tej samej klasie, także po awansie rezerw."
+    "Muzyka: 50 nowych, własnych utworów zamiast dawnych syntezowanych — motyw menu na start, fanfara po trofeum, inne nuty po awansie i spadku, a playlista dobiera nastrój do serii wyników.",
+    "Nowy mecz 3D: wynik liczy ten sam silnik co w symulacji, a piłka i zawodnicy ruszają się według fizyki — piłka hamuje, skręca i odbija się inaczej na trawie, sztucznej murawie, w deszczu i na mrozie.",
+    "Mecz 3D jak w telewizji: kamera transmisyjna i ujęcie zza bramki, rzut karny z rozbiegiem i kamerą za strzelcem, rzut wolny z murem i odległością do bramki, cieszynka strzelca z kolegami.",
+    "Pogoda w meczu 3D: wyraźniejsza śnieżyca, odśnieżone boisko, mokra murawa i mgiełka w deszczu, para z ust na mrozie; nocą jasne boisko i ciemne trybuny.",
+    "Zawodnicy w 3D biegają jak na swoich pozycjach i pokonują ok. 10 km, pod koniec meczu zwalniają; bramkarz wybija daleko albo rozgrywa krótko według taktyki i skraca kąt w sytuacji sam na sam.",
+    "Nowa postać piłkarza: każdy ma inną twarz i budowę ciała, żywe oczy z błyskiem, skórę z porami, stroje leżące jak tkanina i korki jak prawdziwe.",
+    "Hala i plaża w 3D: ostatni mecz drużyny obejrzysz w prawdziwej hali albo na arenie plażowej, z tym samym wynikiem co w tabeli, z pogłosem hali, komentatorem i spikerem; asystent dobiera ustawienie 5 na 5 do składu.",
+    "Hala i plaża zgodnie z przepisami: na plaży gra się boso, w hali w butach halowych; przegrywająca drużyna futsalu gra z lotnym bramkarzem, a bramkarz wprowadza piłkę ręką.",
+    "Mecz według przepisów: losowanie stron w raporcie meczu, VAR tylko tam, gdzie jest w rozgrywkach, doliczony czas z przerw w grze, powody kartek i decyzje sędziego w relacji — tak samo w meczu oglądanym i symulowanym.",
+    "Każdy zawodnik ma statystyki meczu: strzały, celne, xG, podania, kluczowe podania, przechwyty i pojedynki.",
+    "Każda osoba ma charakter z własnego DNA — inne cechy i opis, a dziennikarz pyta we własnym stylu."
   ],
   "historia": [
+    {
+      "numer": "2.1.19",
+      "data": "24.12.2026",
+      "coNowego": [
+        "Muzyka: 50 nowych, własnych utworów zamiast dawnych syntezowanych — motyw menu na start, fanfara po trofeum, inne nuty po awansie i spadku, a playlista dobiera nastrój do serii wyników.",
+        "Nowy mecz 3D: wynik liczy ten sam silnik co w symulacji, a piłka i zawodnicy ruszają się według fizyki — piłka hamuje, skręca i odbija się inaczej na trawie, sztucznej murawie, w deszczu i na mrozie.",
+        "Mecz 3D jak w telewizji: kamera transmisyjna i ujęcie zza bramki, rzut karny z rozbiegiem i kamerą za strzelcem, rzut wolny z murem i odległością do bramki, cieszynka strzelca z kolegami.",
+        "Pogoda w meczu 3D: wyraźniejsza śnieżyca, odśnieżone boisko, mokra murawa i mgiełka w deszczu, para z ust na mrozie; nocą jasne boisko i ciemne trybuny.",
+        "Zawodnicy w 3D biegają jak na swoich pozycjach i pokonują ok. 10 km, pod koniec meczu zwalniają; bramkarz wybija daleko albo rozgrywa krótko według taktyki i skraca kąt w sytuacji sam na sam.",
+        "Nowa postać piłkarza: każdy ma inną twarz i budowę ciała, żywe oczy z błyskiem, skórę z porami, stroje leżące jak tkanina i korki jak prawdziwe.",
+        "Hala i plaża w 3D: ostatni mecz drużyny obejrzysz w prawdziwej hali albo na arenie plażowej, z tym samym wynikiem co w tabeli, z pogłosem hali, komentatorem i spikerem; asystent dobiera ustawienie 5 na 5 do składu.",
+        "Hala i plaża zgodnie z przepisami: na plaży gra się boso, w hali w butach halowych; przegrywająca drużyna futsalu gra z lotnym bramkarzem, a bramkarz wprowadza piłkę ręką.",
+        "Mecz według przepisów: losowanie stron w raporcie meczu, VAR tylko tam, gdzie jest w rozgrywkach, doliczony czas z przerw w grze, powody kartek i decyzje sędziego w relacji — tak samo w meczu oglądanym i symulowanym.",
+        "Każdy zawodnik ma statystyki meczu: strzały, celne, xG, podania, kluczowe podania, przechwyty i pojedynki.",
+        "Każda osoba ma charakter z własnego DNA — inne cechy i opis, a dziennikarz pyta we własnym stylu."
+      ]
+    },
     {
       "numer": "2.1.18",
       "data": "23.12.2026",

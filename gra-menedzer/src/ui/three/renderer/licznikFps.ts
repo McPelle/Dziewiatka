@@ -9,6 +9,10 @@ let ostatnie: Zgloszenie | null = null;
 let el: HTMLDivElement | null = null, raf = 0, odsw = 0;
 const czasy: number[] = [];
 
+/** Dopisek sceny (nowy mecz 3D, sesja 4: profil urządzenia i szczebel jakości regulatora), np. „iPhone 17 Pro Max · 4K · jakość 4K · 100%”. */
+let dopisek: string | null = null;
+export function ustawDopisekFps(t: string | null) { dopisek = t; }
+
 /** Fabryka renderera woła to przy każdej wyrenderowanej klatce (tanie: przypisanie). */
 export function zglosKlatke(nazwa: string, tryb: string) { if (el) ostatnie = { nazwa, tryb, t: performance.now() }; }
 
@@ -22,7 +26,7 @@ function opis(): string {
   const pam = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   const mb = pam ? ` · ${Math.round(pam.usedJSHeapSize / 1048576)} MB` : "";
   const f = (x: number) => x.toFixed(1).replace(".", ",");
-  return `${tryb} · ${Math.round(1000 / sr)} kl./s · ${f(sr)} ms (p95 ${Math.round(p95)})${scena ? " · " + scena : ""}${mb}`;
+  return `${tryb} · ${Math.round(1000 / sr)} kl./s · ${f(sr)} ms (p95 ${Math.round(p95)})${scena ? " · " + scena : ""}${mb}${dopisek ? " · " + dopisek : ""}`;
 }
 
 function petla(t: number) {

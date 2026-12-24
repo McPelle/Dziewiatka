@@ -256,6 +256,9 @@ async function testProfilu(przegl, url, profil, pelny) {
       // menu główne → „Kontynuuj karierę” (Esc na zakładce Klub = wyjście do menu, jak „‹ Menu”)
       if (sposob === "wznowienie") {
         await strona.waitForTimeout(1500); await strona.keyboard.press("Escape");
+        // od 2.1.18 wyjście do menu pyta „Wyjść do menu głównego?” → „Wyjdź”
+        const wyjdzL = strona.getByText(/^Wyjdź$/).first();
+        if (await wyjdzL.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) await wyjdzL.click();
         await czekajNaTekst("Kontynuuj karierę", 30000); await strona.waitForTimeout(1000);
         await kliknij("Kontynuuj karierę", 60000);
         await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");

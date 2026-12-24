@@ -15,8 +15,8 @@
 // Logo: logoSponsora (znak + krój z DNA nazwy, przezroczyste tło) — to samo, co na koszulkach, bandach i ekranie sponsorów.
 import { zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import * as THREE from "three";
-import { dostosujTeksture, skala4k, zrodlo4k, ZRODLO_4K } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — banery w rozdzielczości profilu
 import { UKLAD_MECZ3D, pasSponsoraLawki, type UkladLawek } from "./lawkaRezerwowych3d";
+import { dostosujTeksture, skala4k, zrodlo4k, ZRODLO_4K } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — banery w rozdzielczości profilu
 import type { Klub, StanGry } from "../../engine/types";
 import type { MeczOpis } from "../../engine/generatorNaszywek/typy";
 import { planReklamStadionu as planSilnika, type NosnikReklamy, type PlanReklamStadionu } from "../../engine/reklamyStadionu";

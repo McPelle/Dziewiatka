@@ -6,7 +6,10 @@
 #     pl_PL-darkman-medium (męski) i pl_PL-gosia-medium (żeński) — licencje: repozytorium MIT, nagrania CC0
 #     (Nabu Casa / OHF-Voice voice-datasets, crowdsourcing), modele bazowe do dostrajania: rdh nl_BE (CC0) oraz
 #     hifi_tts_92 (Hi-Fi TTS, CC BY 4.0 — wymaga uznania autorstwa: ekran licencji gry).
-#     Odrzucone (licencje): mc_speech i bass (bazą jest en_US-lessac — zbiór Blizzard 2013, tylko do badań),
+#     Sesja 7 (23.12.2026): pl_PL-mc_speech-medium (męski, druga barwa dla komentatorów i spikerów) — w rewizji 97f2183
+#     repozytorium model wytrenowano od nowa z bazy rdh (CC0; karta modelu), nagrania „The MC Speech Dataset” (czyzi0) są
+#     w domenie publicznej (README autora: github.com/czyzi0/the-mc-speech-dataset). Wcześniejszą wersję (baza lessac) odrzucano.
+#     Odrzucone (licencje): bass (bazą jest en_US-lessac — zbiór Blizzard 2013, tylko do badań),
 #     mls_6892 (bazą jest en_US-ryan — RyanSpeech, licencja niekomercyjna).
 #  2. Sprawdza SHA-256 oryginałów.
 #  3. Kwantyzuje „tylko wagi”: int8 na kanał wyjściowy + DequantizeLinear (obliczenia nadal w float32) — 63 MB → 16,6 MB
@@ -27,6 +30,7 @@ HF_REW = "9642c3d66c983be64ac78d7c95eaa30aee17f638"
 MODELE = {
     "darkman": {"sciezka": "pl/pl_PL/darkman/medium/pl_PL-darkman-medium", "sha256": "cf757ee307e3a7c23d5d8f69934deab51683d01c1c6be376d3e13146020f1530", "plec": "M"},
     "gosia": {"sciezka": "pl/pl_PL/gosia/medium/pl_PL-gosia-medium", "sha256": "d322ded1f1daffeab41bbacd43d6f62ac83a4a5d4d63a297aa39f345f506b358", "plec": "K"},
+    "mc": {"sciezka": "pl/pl_PL/mc_speech/medium/pl_PL-mc_speech-medium", "sha256": "4c926111b26753c1b0804bebc239ab490e9d5a16d1b1f5b6aed291cd884e370a", "plec": "M", "rew": "97f2183611472245675bc257b5849a85ad0e853e"},
 }
 ORT_WERSJA = "1.31.1"
 ORT_TGZ = f"https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-{ORT_WERSJA}.tgz"
@@ -88,8 +92,14 @@ def zapisz_gz(src_bytes, dst):
 def main():
     os.makedirs(os.path.join(WY, "ort"), exist_ok=True)
     manifest = {"wersja": 1, "modele": {}, "pliki": []}
+    try: stary = json.load(open(os.path.join(WY, "manifest.json")))
+    except Exception: stary = {"modele": {}}
     for nazwa, m in MODELE.items():
-        base = f"https://huggingface.co/rhasspy/piper-voices/resolve/{HF_REW}/{m['sciezka']}"
+        # model już przygotowany (plik .gz i wpis w manifeście) — bez ponownego pobierania (PRZEBUDUJ=1 wymusza);
+        # oszczędza serwery Hugging Face (limit 429) przy dopisywaniu kolejnego głosu
+        if not os.environ.get("PRZEBUDUJ") and nazwa in stary.get("modele", {}) and os.path.exists(os.path.join(WY, f"{nazwa}.onnx.gz")):
+            manifest["modele"][nazwa] = stary["modele"][nazwa]; continue
+        base = f"https://huggingface.co/rhasspy/piper-voices/resolve/{m.get('rew', HF_REW)}/{m['sciezka']}"
         onx = pobierz(base + ".onnx", os.path.join(CACHE, nazwa + ".onnx"))
         js = pobierz(base + ".onnx.json", os.path.join(CACHE, nazwa + ".onnx.json"))
         if sha(onx) != m["sha256"]: sys.exit(f"Zła suma SHA-256: {onx}")
@@ -150,8 +160,12 @@ LICENCJE = """Głosy gry „Dziewiątka” — licencje składników (pliki w ty
    Model bazowy darkman: rdh (nl_BE) — CC0. Model bazowy gosia: hifi_tts_92 (Hi-Fi TTS, czytała Cori Samuel) — CC BY 4.0,
    https://www.openslr.org/109/ — Bakhturina E., Lavrukhin V., Ginsburg B., Zhang Y., „Hi-Fi Multi-Speaker English TTS Dataset”, 2021.
    Zmiany: kwantyzacja wag do int8 (na kanał) i kompresja gzip; brak innych zmian.
-2. onnxruntime-web """ + ORT_WERSJA + """ — Microsoft Corporation, licencja MIT (plik ort/LICENSE).
-3. Fonetyzacja, generator głosów i przetwarzanie dźwięku — kod gry (src/ui/glosy/), bez espeak-ng.
+2. Model głosu pl_PL-mc_speech-medium (Piper, VITS; w grze: „mc”, męski)
+   Źródło: https://huggingface.co/rhasspy/piper-voices (rewizja 97f2183611472245675bc257b5849a85ad0e853e), licencja repozytorium: MIT.
+   Nagrania: „The MC Speech Dataset” (czyzi0, https://github.com/czyzi0/the-mc-speech-dataset) — domena publiczna (teksty i nagrania).
+   Model bazowy: rdh (nl_BE) — CC0 (karta modelu). Zmiany: kwantyzacja wag do int8 (na kanał) i kompresja gzip.
+3. onnxruntime-web """ + ORT_WERSJA + """ — Microsoft Corporation, licencja MIT (plik ort/LICENSE).
+4. Fonetyzacja, generator głosów i przetwarzanie dźwięku — kod gry (src/ui/glosy/), bez espeak-ng.
 """
 
 if __name__ == "__main__":

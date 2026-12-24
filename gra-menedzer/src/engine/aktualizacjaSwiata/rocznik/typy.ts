@@ -21,6 +21,9 @@ export interface PaczkaSwiata {
   /** czego nie zmieniono, bo nie ma jeszcze oficjalnego źródła (raport) */ luki: string[];
 }
 
-export interface RaportAktualizacji { paczki: number[]; zastosowane: string[]; pominiete: { zmiana: string; powod: string }[]; luki: string[] }
+export interface RaportAktualizacji { paczki: number[]; zastosowane: string[]; pominiete: { zmiana: string; powod: string }[]; luki: string[];
+  /** zmiany czekające na swój sezon albo datę (transfer z prawdziwą datą potwierdzenia) — wejdą, gdy gra do nich dojdzie */ odlozone: string[] }
 /** Stan w zapisie gry (StanGry.aktualizacjaSwiata). */
-export interface StanAktualizacji { paczka: number; raporty: { paczki: number[]; zastosowane: number; pominiete: number; sezon: number }[] }
+export interface StanAktualizacji { paczka: number;
+  /** zmiany odłożone do sezonu (`odSezonu`) albo dnia (`data` transferu) — sprawdzane przy wczytaniu, co tydzień i na przełomie sezonu */
+  oczekujace?: { paczka: number; zmiana: ZmianaSwiata }[]; raporty: { paczki: number[]; zastosowane: number; pominiete: number; sezon: number }[] }

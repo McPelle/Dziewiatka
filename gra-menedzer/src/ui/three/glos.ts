@@ -13,7 +13,7 @@
 import { czyWyciszony } from "./dzwiek";
 import { nadajMowe } from "./zywePostacie/sygnalMowy";
 import { parametryWebSpeech, profilGlosu, rozsunGlos, type RolaGlosu } from "../glosy/generator";
-import { glosyAktywne, osobaGlosu, silnikGlosow, wlasnyGlos } from "../glosy/stan";
+import { glosyAktywne, osobaGlosu, silnikGlosow, wlasnyGlos, glosnoscGlosow } from "../glosy/stan";
 
 export type Rola = "dziennikarz" | "trener" | "komentator" | "zawodnik" | "spiker" | "prezes" | "sztab" | "kibic" | "kibice" | "sedzia" | "tlumacz";
 export type Plec = "M" | "K";
@@ -100,7 +100,7 @@ function mowSystemowo(czysty: string, rola: Rola, o: Parameters<typeof mow>[2] &
     const ws = parametryWebSpeech(profil, rolaG, { emocje: o.emocje, intonacja: o.intonacja, naglosnienie: o.naglosnienie });
     u.pitch = Math.max(0.1, Math.min(2, ws.pitch * bazaTonu / (plec === "M" ? 0.92 : 1.05)));
     u.rate = ws.rate;
-    u.volume = ws.volume;
+    u.volume = Math.max(0, Math.min(1, ws.volume * glosnoscGlosow())); // 2.1.19: głośność z profilu głosu × suwak głosów (sesja 3)
     // synchronizacja ust w scenach 3D: start (od razu i ponownie, gdy głos naprawdę ruszy), granice słów, koniec
     const zd = { rola, kto: o.kto, tekst: czysty, tempo: u.rate, dzwiek: true };
     nadajMowe({ typ: "start", ...zd });
