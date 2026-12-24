@@ -3636,16 +3636,19 @@ async function sekcja74PrzepisyIfab() {
       V.varWMeczu(s, d0, "Liga Europy UEFA — I runda eliminacji"), V.varWMeczu(s, d0, "Liga Mistrzów UEFA — I runda eliminacji"), !V.varWMeczu(s, d0, "Sparing — X"), V.varWMeczu(s, d0, "Szybki mecz — puchar")];
     ok(tab.every(Boolean), `P20 — gdzie jest VAR (${tab.filter(Boolean).length}/${tab.length}): Ekstraklasa i I liga tak, od II ligi nie; STS PP od 1/32 (wstępna nie), puchary ZPN nie, Superpuchar tak; LM wszystkie, LE od I el., LK od play-off; sparingi nie`);
     // oba silniki: te same kategorie i częstości na mecz (Ekstraklasa), zero wpisów VAR w II lidze
-    const N = 120, kat = (o: string) => o.replace(/^VAR · ([^:]+): (sprawdzenie|przegląd przy monitorze|przegląd na podstawie).*/, "$1|$2");
+    // 360 meczów Ekstraklasy (było 120): VAR przy bezpośredniej czerwonej to ~0,015 wpisu na mecz (≈6 czerwonych × 0,25 na 120
+    // meczów) — przy 120 zero wpisów w jednym silniku zdarzało się w ~1/5 przebiegów; kryterium bez zmian. Pierwsze 120 meczów
+    // jak dotąd (ten sam strumień RNG dla dalszych kontroli sekcji), dodatkowe 240 na osobnym, odizolowanym strumieniu.
+    const N0 = 120, N = 360, kat = (o: string) => o.replace(/^VAR · ([^:]+): (sprawdzenie|przegląd przy monitorze|przegląd na podstawie).*/, "$1|$2");
     const A: Record<string, number> = {}, B: Record<string, number> = {}; let var2 = 0, czasA = 0, czasB = 0;
     const kol0 = s.kolejka; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
-    for (const [li, n] of [[0, N], [2, 30]] as const) { const lg = s.ligi[li]; for (let i = 0; i < n; i++) {
+    for (const [li, od, n] of [[0, 0, N0], [2, 0, 30], [0, N0, N]] as const) { const izol = od > 0, r0 = Math.random, t0 = Date.now, stan0 = izol ? JSON.stringify(s) : ""; if (izol) ustawZiarno(7474); const lg = s.ligi[li]; for (let i = od; i < n; i++) {
       reset(); s.kolejka = 500 + i; const d = lg.kluby[i % lg.kluby.length], g = lg.kluby[(i + 1 + Math.floor(i / lg.kluby.length)) % lg.kluby.length]; if (d === g) continue;
       const w = cisza(() => zagrajMecz(s, { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
       reset(); const m = cisza(() => rozpocznijMeczNaZywo(s, d, g, { tlo: true })); cisza(() => dograjDoKonca(s, m)); const w2 = cisza(() => meczZeScenariusza(s, m));
       for (const [x, T] of [[w, A], [w2, B]] as const) for (const e of x.zdarzenia ?? []) if (e.typ === "var" && /^VAR · /.test(e.opis)) { if (li) var2++; else T[kat(e.opis)] = (T[kat(e.opis)] ?? 0) + 1; }
       if (!li) { czasA += (w.zdarzenia ?? []).some((e) => e.typ === "var" && /OFR/.test(e.opis)) ? 1 : 0; czasB += (m.varZd ?? []).some((e) => /OFR/.test(e.opis)) ? 1 : 0; }
-    } }
+    } if (izol) { Math.random = r0; Date.now = t0; const st = JSON.parse(stan0); for (const k of Object.keys(s)) if (!(k in st)) delete (s as any)[k]; Object.assign(s, st); } } // stan gry sprzed dodatkowych meczów
     s.kolejka = kol0; s.mojKlub = moj0;
     const klucze = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort(), zg = klucze.filter((k) => { const a = (A[k] ?? 0) / N, b = (B[k] ?? 0) / N; return a > 0 && b > 0 && Math.abs(a - b) <= 0.05 + 0.4 * Math.max(a, b); });
     ok(klucze.length >= 6 && zg.length === klucze.length && var2 === 0,
@@ -7477,14 +7480,18 @@ async function sekcja139ParytetUrazow() {
   ok(/minutaRegulaminowa\(m\.polowa, m\.min\) && szansa\(szansaUrazuNaMinute\(szansaUrazuDruzyny\(s, z\.klubId, mnoznikUrazowMeczu\(/.test(live) && /wagaPoszkodowanego\(s, p, m\.dom\.klubId\)/.test(live) && !/naZywoNaMinute/.test(live), "na żywo: ta sama szansa na mecz rozłożona na 90 minut regulaminowych, ten sam wybór i ciężkość");
   ok(/ZDERZENIE_GLOW\.naMinute/.test(czytaj("src/engine/lista2Reszta/naZywo.ts")) && UM.urazyGlowyNaDruzyne() > 0, `wstrząśnienia ze zderzeń głowami (${UM.urazyGlowyNaDruzyne().toFixed(4)} / drużynę / mecz) z tej samej puli — bez podwójnego liczenia`);
   ustawZiarno(13939); const s = nowaGra("Parytet urazów", SCIEZKI.find((x) => x.id === SCIEZKA)!);
-  const N = 120; const wyn: string[] = []; let sumS = 0, sumL = 0, zle = 0;
+  // 240 par na szczebel (było 120): przy 120 jeden szczebel wypadał poza 3σ zależnie od pozycji strumienia RNG po scaleniu
+  // (L2: 0,27/0,53 przy ziarnie 13939, a 0,28/0,31 i 0,33/0,33 przy 13940/13941) — kryterium bez zmian. Pierwsze 120 par jak
+  // dotąd, dodatkowe 120 na odizolowanym strumieniu RNG (dalsze sekcje dostają ten sam strumień co przed zmianą).
+  const N0 = 120, N = 240; const wyn: string[] = []; let sumS = 0, sumL = 0, zle = 0;
   const czysc = (ids: string[]) => { for (const id of ids) { const z = s.zawodnicy[id]; if (!z) continue; z.uraz = undefined; z.kontuzja = 0; z.urazy = 0; z.kondycja = 95; z.zawieszenie = 0; z.kartki = 0; z.powrotPoUrazie = undefined; } s.niedostepni = {}; };
   for (const l of s.ligi) {
     const [a, b] = l.kluby.filter((id) => id !== s.mojKlub); if (!a || !b) continue;
     const kadry = [...s.kluby[a].zawodnicy, ...s.kluby[b].zawodnicy];
     const pm = s.mojKlub; s.mojKlub = a; const zas = MZ.zasadyZmian(s); s.mojKlub = pm;
-    let us = 0, ul = 0;
+    let us = 0, ul = 0; const r0 = Math.random, t0 = Date.now;
     for (let i = 0; i < N; i++) {
+      if (i === N0) ustawZiarno(13939 + 100 * l.poziom);
       czysc(kadry);
       const dA = { klubId: a, sklad: ME.autoSklad(s, a, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const }, dB = { klubId: b, sklad: ME.autoSklad(s, b, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
       const m = MZ.rozpocznijMeczNaZywo(s, a, b, { tlo: true, dom: dA, gosc: dB, zasady: zas }); MZ.dograjDoKonca(s, m); ul += m.urazy.length;
@@ -7492,6 +7499,7 @@ async function sekcja139ParytetUrazow() {
       ME.zagrajMecz(s, dA, dB, false, { pogoda: pw?.gole ?? 1, boisko: pw?.kontuzje ?? 1 }); // jak sezon.ts: ta sama aura i stan boiska
       us += kadry.filter((id) => s.zawodnicy[id]?.uraz).length;
     }
+    Math.random = r0; Date.now = t0;
     const tol = 3 * Math.sqrt((us + ul) / 2) / N * Math.SQRT2; const d = (us - ul) / N;
     if (Math.abs(d) > tol) zle++; sumS += us; sumL += ul;
     wyn.push(`L${l.poziom} ${(us / N).toFixed(2)}/${(ul / N).toFixed(2)}`);
