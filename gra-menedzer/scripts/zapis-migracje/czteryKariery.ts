@@ -32,6 +32,9 @@ let m0 = miesiac(s); const t0 = Date.now();
 const MAX = Number(process.env.DZ_MAX_DNI || 900); // DZ_MAX_DNI: krótki przebieg (tester, sekcja 263)
 while (sezonow < SEZ && d < MAX) {
   ustawZiarno(2118_000 + d);
+  // diagnoza: DZ_SLEDZ="id:pole,pole" od dnia DZ_SLEDZ_OD — każda zmiana pola osoby wypisuje stos wywołań (skąd decyzja)
+  if (process.env.DZ_SLEDZ && d === Number(process.env.DZ_SLEDZ_OD ?? 0)) { const [id, pola] = process.env.DZ_SLEDZ.split(":"); const o = s.zawodnicy[id] as unknown as Record<string, unknown>;
+    if (o) for (const pole of pola.split(",")) { let v = o[pole]; Object.defineProperty(o, pole, { configurable: true, enumerable: true, get: () => v, set: (x) => { if (x !== v) process.stderr.write(`ŚLAD dzień ${d + 1} ${id}.${pole}: ${JSON.stringify(v)} → ${JSON.stringify(x)}\n${(new Error().stack ?? "").split("\n").slice(2, 12).join("\n")}\n`); v = x; } }); } }
   if (s.zwolniony && !kz) { zwolniony = dataGry(s).toISOString().slice(0, 10); break; } // trener zwolniony: gra czeka na wybór pracy (UI) — koniec przebiegu
   if (s.koniecSezonu) { cisza(() => (kz ? dalejDzienZawodnika(s) : nowySezon(s))); if (!kz) s.koniecSezonu = false; sezonow++; }
   else cisza(() => (kz ? dalejDzienZawodnika(s) : dalejDzien(s)));

@@ -14,7 +14,7 @@ import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { zwolnijScene } from "../three/sprzatanie";
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { rozluznijRece } from "../stroj360/poza360";
-import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
+import { nowyTakt, poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
 import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import { poGpu } from "./gpu";
 import type { OpcjePostaci3D } from "./typy";
@@ -67,11 +67,13 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       const { nazwisko: _bezN, ...warstwy } = opcjeModeluUbioru(ub);
       const post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
         projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
+      await nowyTakt(); // 2.1.23: oddech między krokami (budowa postaci, warstwy, kadr) — ten sam obraz, krótsze zadania
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* model bez rig */ }
       try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p), drugaOpaska3D(p)); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
+      await nowyTakt();
       post.g.traverse((x) => {
         const m = x as THREE.Mesh; if (!m.isMesh) return;
         if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) { m.visible = false; return; } // plama cienia pod stopami
@@ -80,8 +82,10 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       scena.add(post.g); post.g.rotation.y = o.kat ?? 0.32; // lekko z boku: bryła sylwetki i naszywka na rękawie
       post.g.updateMatrixWorld(true);
       odc("postac");
-      // kadr: cała postać (od korków po czubek głowy) z niewielkim marginesem
+      await nowyTakt();
+      // kadr: cała postać (od korków po czubek głowy) z niewielkim marginesem (Box3 ze skóry — ten sam kadr co dotąd)
       const box = new THREE.Box3().setFromObject(post.g);
+      await nowyTakt();
       const wysP = Math.max(1.4, Math.min(2.3, box.max.y - Math.min(0, box.min.y)));
       const W = o.szer, H = o.wys, aspekt = W / H;
       const kam = new THREE.PerspectiveCamera(22, aspekt, 0.1, 40);

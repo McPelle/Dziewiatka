@@ -46,12 +46,14 @@ export class Geo {
   p: number[] = []; c: number[] = []; r: number[] = [];
   /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli */
   rodzaj = 0;
+  /** rodzaj w wierzchołkach trójkąta (zamiast stałego `rodzaj`) — dach: 1000 + położenie wzdłuż trybuny [m] (fale blachy od spodu) */
+  rw: [number, number, number] | null = null;
   tri(a: V3, b: V3, d: V3, k: THREE.Color) {
     // trójkąt o zerowym polu (zbiegające się krawędzie schodów/dachów) daje normalną 0 — czarna plama w świetle (audyt 3D)
     const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2];
     if ((e1y * e2z - e1z * e2y) ** 2 + (e1z * e2x - e1x * e2z) ** 2 + (e1x * e2y - e1y * e2x) ** 2 < 1e-14) return;
     this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], d[0], d[1], d[2]);
-    for (let i = 0; i < 3; i++) { this.c.push(k.r, k.g, k.b); this.r.push(this.rodzaj); }
+    for (let i = 0; i < 3; i++) { this.c.push(k.r, k.g, k.b); this.r.push(this.rw ? this.rw[i] : this.rodzaj); }
   }
   quad(a: V3, b: V3, c: V3, d: V3, k: THREE.Color) { this.tri(a, b, c, k); this.tri(a, c, d, k); }
   /** czworokąt z jasnością w wierzchołkach (fa…fd × kolor) — zacienienie kontaktowe (AO) wypalone w kolorach wierzchołków */
@@ -81,6 +83,9 @@ export class Geo {
     return g;
   }
 }
+
+/** Próg atrybutu „rodzaj” dachu z drogą wzdłuż trybuny (shader stadion3d: vRodzaj > 500 → dach, droga = vRodzaj − 1000). */
+export const DACH_FALE = 1000;
 
 /** Ścieżka, wzdłuż której ciągniemy przekrój: t = x wzdłuż trybuny (prosta) albo kąt (łuk). u — odległość od frontu, y — wysokość. */
 interface Sciezka { ts: number[]; map: (t: number, u: number, y: number) => V3; luk: boolean; r0: number; t0: number; t1: number }
@@ -113,6 +118,13 @@ function ciagnij(g: Geo, s: Sciezka, segs: Seg[], yOff?: (t: number) => number, 
       if ((z.ao || zac) && !z.dach) {
         const fa = (z.ao?.[0] ?? 1) * (zac ? zac(z.a[0]) : 1), fb = (z.ao?.[1] ?? 1) * (zac ? zac(z.b[0]) : 1);
         g.quadF(A0, A1, B1, B0, z.kol(k), fa, fa, fb, fb);
+      } else if (z.dach) { // sesja 7: rodzaj w wierzchołkach = 1000 + droga wzdłuż trybuny (prosta: t, łuk: promień × kąt) — fale blachy od spodu (shader)
+        // łuk (dach narożnika): droga po promieniu środka pasa dla obu krawędzi — fale promieniście. Dawniej (r0 + u) × kąt osobno
+        // na krawędzi wewnętrznej i zewnętrznej: każdy czworokąt dzielony na dwa trójkąty miał inną pochodną drogi w każdym
+        // trójkącie — fale łamały się na przekątnej (zygzaki pod dachem narożników nocą, uwaga koordynatora ze zrzutów sesji 3)
+        const rm = s.luk ? s.r0 + (z.a[0] + z.b[0]) / 2 : 1, w = (t: number) => DACH_FALE + rm * t;
+        const a0 = w(t0), a1 = w(t1), b1 = a1, b0 = a0;
+        g.rw = [a0, a1, b1]; g.tri(A0, A1, B1, z.kol(k)); g.rw = [a0, b1, b0]; g.tri(A0, B1, B0, z.kol(k)); g.rw = null;
       } else g.quad(A0, A1, B1, B0, z.kol(k));
     }
   }

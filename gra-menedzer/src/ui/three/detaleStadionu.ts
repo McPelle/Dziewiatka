@@ -94,7 +94,7 @@ function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: str
   x.textAlign = "center"; x.textBaseline = "middle";
   if (led && o) { // oprawa rozgrywek: pasek z nazwą u góry, skróty w akcencie, wynik na polach wynikTlo, zegar ze stanu belki
     x.fillStyle = o.tlo; x.fillRect(0, 0, W, H * 0.2); x.fillStyle = o.akcent; x.fillRect(0, H * 0.2, W, 3);
-    x.fillStyle = "#ffffff"; x.font = "bold 18px Arial"; x.fillText((o.napis ?? "").toUpperCase(), W * 0.5, H * 0.11, W * 0.94);
+    x.fillStyle = "#ffffff"; { const nap = (o.napis ?? "").toUpperCase(); let f = 18; x.font = `bold ${f}px Arial`; while (x.measureText(nap).width > W * 0.94 && f > 12) { f--; x.font = `bold ${f}px Arial`; } x.fillText(nap, W * 0.5, H * 0.11, W * 0.94); } // 2.1.24: długa nazwa rozgrywek z fazą — mniejszy krój zamiast mocnego ściśnięcia
     x.fillStyle = o.akcent; x.font = "bold 28px Arial"; x.fillText(dom.slice(0, 4).toUpperCase(), W * 0.25, H * 0.33, W * 0.42); x.fillText(gosc.slice(0, 4).toUpperCase(), W * 0.75, H * 0.33, W * 0.42);
     for (const [v, cx] of [[gd, 0.3], [gg, 0.7]] as [number, number][]) { x.fillStyle = o.wynikTlo; x.fillRect(W * cx - 34, H * 0.44, 68, H * 0.36); x.fillStyle = o.wynikTekst; x.font = "bold 58px Arial"; x.fillText(String(v), W * cx, H * 0.63); }
     x.fillStyle = "#ffffff"; x.font = "bold 50px Arial"; x.fillText(":", W * 0.5, H * 0.6);

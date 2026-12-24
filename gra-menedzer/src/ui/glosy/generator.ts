@@ -183,6 +183,11 @@ export interface Wypowiedz {
 }
 export interface Emocje { emocje?: number; intonacja?: { ton?: number; tempo?: number }; /** 2.1.18: nagłośnienie spikera wg szczebla — pełne (głośniki stadionu), skromne (kilka głośników), megafon (klasa C) */ naglosnienie?: "pelne" | "skromne" | "megafon" ; /** sesja 7: obiekt meczu (z dźwięku meczu) — spiker przez nagłośnienie tego stadionu / hali */ obiekt?: { rt60: number; odleglosc?: number; pojemnosc?: number; hala?: boolean; otwarte?: boolean } }
 
+/** Sesja 7 (2.1.24): obiekt meczu dla nagłośnienia spikera z pogłosu dźwięku meczu (glosy/stan.ustawPoglosObiektu) — jedno miejsce dla
+ *  silnika głosów (silnik.zObiektem) i testów; ta sama droga dla stadionu 11 × 11, hali i plaży (dzwiekFP → dzwiekMeczu). Zaokrąglone
+ *  (rt60 do 0,1 s, odległość do 1 m), żeby pamięć kwestii trafiała. */
+export const obiektZPoglosu = (p: { rt60: number; odleglosc?: number; pojemnosc?: number; hala?: boolean; otwarte?: boolean }): NonNullable<Emocje["obiekt"]> =>
+  ({ rt60: Math.round(p.rt60 * 10) / 10, odleglosc: p.odleglosc != null ? Math.round(p.odleglosc) : undefined, pojemnosc: p.pojemnosc, hala: p.hala, otwarte: p.otwarte });
 /** Sesja 7: nagłośnienie spikera na konkretnym obiekcie. Opóźnienia z geometrii (prędkość dźwięku 343 m/s; MODEL rozmieszczenia):
  *  — pełne (stadion): głośniki na wszystkich trybunach, słuchacz na trybunie słyszy też te naprzeciw (≈ 2 × odległość widza od środka)
  *    i za bramkami (≈ 1,5 ×); nowoczesny system z opóźnieniami stref — słabe echo, maleje z dachem (mniejszy rozrzut);

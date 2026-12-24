@@ -47,6 +47,10 @@ export const SCENARIUSZE: Scen[] = [
   { id: "kadra_pna", tytul: "Puchar Narodów Afryki", kadra: { e: { id: "pna2027", def: "turniej", skrot: "Puchar Narodów Afryki 2027", konf: "CAF", kat: "A", rok: 2027, nazwa: "Puchar Narodów Afryki 2027", gosp: ["KEN", "UGA", "TAN"] }, f: "Ćwierćfinał", a: "SEN", b: "CIV" } },
   { id: "kadra_euro", tytul: "EURO — faza grupowa", kadra: { e: { id: "euro2028", def: "turniej", skrot: "EURO 2028", konf: "UEFA", kat: "A", rok: 2028, nazwa: "EURO 2028", gosp: ["ENG", "IRL", "SCO", "WAL"] }, f: "Grupa B — 2. kolejka", a: "POL", b: "ESP" } },
   { id: "kadra_tow", tytul: "Mecz towarzyski kadr", kadra: { e: { id: "tow2026", def: "tow", skrot: "", konf: "UEFA", kat: "A", rok: 2026, nazwa: "Mecze towarzyskie" }, f: "towarzyski", a: "POL", b: "JPN" } },
+  // 2.1.24: najdłuższe nazwy klubów w danych (nazwaWyswietlana) — kontrola napisów uciętych / wychodzących poza ramkę
+  { id: "1liga_dlugie", tytul: "Betclic 1. Liga — najdłuższe nazwy", liga: 2, dom: "Bruk-Bet Termalica Nieciecza", gosc: "Podbeskidzie Bielsko-Biała", kolejka: 6 },
+  { id: "2liga_leczna", tytul: "Betclic 2. Liga — polskie znaki", liga: 3, dom: "Górnik Łęczna", gosc: "Chojniczanka Chojnice", kolejka: 6 },
+  { id: "le_dlugie", tytul: "Liga Europy — długa nazwa rywala", liga: 1, dom: "Jagiellonia Białystok", obcy: "ROU-universitatea-craiova", puchar: { nazwa: "Liga Europy — 1/8 finału", dogrywka: true, bilans: { d: 0, g: 1 } } },
   { id: "sparing", tytul: "Sparing", liga: 2, dom: "Ruch Chorzów", gosc: "Odra Opole", puchar: { nazwa: "Sparing", dogrywka: false } },
 ];
 

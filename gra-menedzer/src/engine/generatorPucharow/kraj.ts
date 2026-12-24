@@ -22,7 +22,10 @@ export const zapisKraju = (s: StanGry) => ((s as unknown as { pucharyKraju?: Rec
 
 const bazowe = new Map<string, SezonPucharow>();
 przyNowejGrze(() => bazowe.clear()); // łatka 1.14: baza sezonu pucharów liczona od nowa dla nowej gry
-const kluczBazy = (s: StanGry, sezon: number) => `${ziarnoPucharow(s)}|${sezon}|${s.sciezka}|${s.mojKlub}|${s.ligi.map((l) => l.kluby.length).join(",")}|${polskieDruzynyUefa(s, sezon)?.join(",") ?? ""}`;
+// 2.1.23 (sesja 2): w kluczu także „liczone w bieżącym sezonie gry czy wcześniej” — kadry pucharowe bieżącego sezonu bierze się ze
+// składów (s.kadryPPWe), a sezonu przyszłego z danych; baza sezonu policzona zawczasu (np. w poprzednim sezonie) nie może przetrwać
+// w pamięci po przełomie, bo po wczytaniu zapisu liczy się od nowa ze składami (inni strzelcy niż w grze bez przerwy).
+const kluczBazy = (s: StanGry, sezon: number) => `${ziarnoPucharow(s)}|${sezon}|${s.sciezka}|${s.mojKlub}|${s.ligi.map((l) => l.kluby.length).join(",")}|${polskieDruzynyUefa(s, sezon)?.join(",") ?? ""}|${sezon === s.sezon ? "biez" : "inny"}`;
 
 /** Obrońca trofeum PP ZPN (zdobywca z poprzedniego sezonu). */
 function obronca(s: StanGry, kod: string, sezon: number): string | undefined {

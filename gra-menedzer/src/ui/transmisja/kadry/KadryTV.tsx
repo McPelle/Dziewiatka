@@ -18,7 +18,7 @@ import { planszaSedziowTV, statystykiTV, zdarzeniaTV, type GrafikaZdarzenia, typ
 import { kodKraju, nazwaRz } from "../../../engine/generatorSwiataReprezentacji/kraje";
 import { flagaSvg, reprezentacjaZTeraz } from "../../../engine/reprezentacjeZagraniczne";
 import { BARWY_FLAG } from "../../../engine/naszywkiReprezentacji/barwyFlag";
-import { KolkoKapitana, KoszulkaWektor, MurawaTV, ZnakRealizatora, kaskada, nazwiskoNaPlansze, tekstTV, useOs, NATYWNIE } from "../../realizm/oprawaTV/wspolne";
+import { KolkoKapitana, KoszulkaWektor, MurawaTV, ZnakRealizatora, kaskada, nazwiskoNaPlansze, tekstTV, useOs, NATYWNIE, NapisDopasowany } from "../../realizm/oprawaTV/wspolne";
 import { TablicaSedziegoTV } from "../../realizm/oprawaTV/ElementyTV";
 import { LogoEdycji } from "../../reprezentacje/NaszywkiMeczuR";
 import { EmblematFederacji } from "../../reprezentacje/EmblematFederacji";
@@ -239,7 +239,7 @@ function NaglowekKadry({ sk, o, k, wys, a, prawa, szer }: { sk: SkorkaKadr; o: O
       <View style={{ height: wys, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, backgroundColor: tlo }}>
         <HerbFederacji kraj={k} wys={wys * 0.82} />
         <FlagaTV kraj={k} wys={wys * 0.42} />
-        <Text style={tk(sk, { flex: 1, color: nap, fontSize: fs })} numberOfLines={1}>{k.nazwa}</Text>
+        <NapisDopasowany dwaWiersze style={tk(sk, { flex: 1, color: nap, fontSize: fs })}>{k.nazwa}</NapisDopasowany>
         {prawa}
         {o.logoObraz && <View style={{ height: wys, justifyContent: "center", paddingLeft: 6 }}><LogoTurnieju o={o} wys={wys * 0.78} /></View>}
       </View>
@@ -259,7 +259,7 @@ function KoszulkiKadr({ sk, pk, w, h, pionowo, a, fs }: { sk: SkorkaKadr; pk: Pl
       <Animated.View key={z.id} style={{ position: "absolute", left: pos.left - r * 1.4, top: pos.top - r / 2, width: r * 2.8, alignItems: "center", opacity: k.opacity, transform: [{ scale: k.sk }] }}>
         <KoszulkaWektor kit={z.br ? pk.kit.br : pk.kit.pole} nr={z.nr} rozmiar={r} />
         {z.k && sk.plansza.kapitan === "kolko" && <View style={{ position: "absolute", top: -2, left: r * 1.4 + r * 0.32 }}><KolkoKapitana rozmiar={Math.max(11, r * 0.36)} kolor={sk.paleta.akcent} /></View>}
-        <Text style={plotno(tk(sk, { color: "#fff", fontSize: fs, textAlign: "center", marginTop: -1 }))} numberOfLines={1}>{z.nazwisko}</Text>
+        <NapisDopasowany min={0.6} style={plotno(tk(sk, { alignSelf: "stretch", color: "#fff", fontSize: fs, textAlign: "center", marginTop: -1 }))}>{z.nazwisko}</NapisDopasowany>
       </Animated.View>);
   })}</>;
 }
@@ -345,7 +345,7 @@ export function PlanszaRezerwowychKadr({ o, sk, pl, szer, wys: wysMax }: { o: Op
         {pl.map((x) => (
           <View key={x.pl.strona} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4, paddingBottom: 3, borderBottomWidth: 2, borderBottomColor: x.kraj.barwy[0] }}>
-              <FlagaTV kraj={x.kraj} wys={fs * 1.1} /><Text style={tk(sk, { flex: 1, color: P.tekst, fontSize: fs })} numberOfLines={1}>{x.kraj.nazwa}</Text>
+              <FlagaTV kraj={x.kraj} wys={fs * 1.1} /><NapisDopasowany style={tk(sk, { flex: 1, color: P.tekst, fontSize: fs })}>{x.kraj.nazwa}</NapisDopasowany>
             </View>
             {x.pl.rezerwowi.map((z, i) => { const k = kaskada(a, i, x.pl.rezerwowi.length, 0.1, 0.9); return (
               <Animated.View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 1.5, opacity: k.opacity }}>
@@ -627,14 +627,14 @@ export function StatystykiKadr({ s, m, o, etap, szer: szer0, wynik }: { s: StanG
     <View style={{ width: W, borderRadius: 6, overflow: "hidden", backgroundColor: P.tlo, marginTop: 6 }}>
       <OzdobaKadr sk={sk} szer={W} wys={120} slabo />
       <View style={{ flexDirection: "row", alignItems: "center", padding: 10, gap: 8 }}>
-        <View style={{ flex: 1, alignItems: "center", gap: 4 }}><FlagaTV kraj={kd} wys={fs * 1.8} /><Text style={tk(sk, { color: P.tekst, fontSize: fs * 1.05 })} numberOfLines={1}>{kd.nazwa}</Text></View>
+        <View style={{ flex: 1, alignItems: "center", gap: 4 }}><FlagaTV kraj={kd} wys={fs * 1.8} /><NapisDopasowany style={tk(sk, { alignSelf: "stretch", textAlign: "center", color: P.tekst, fontSize: fs * 1.05 })}>{kd.nazwa}</NapisDopasowany></View>
         <View style={{ alignItems: "center" }}>
           <LogoTurnieju o={o} wys={fs * 2.2} />
           <View style={{ backgroundColor: P.wynikTlo, borderRadius: 4, paddingHorizontal: 10, marginTop: 3 }}><Text style={tk(sk, { color: P.wynikTekst, fontSize: fs * 2 })}>{gd}{sk.belka.separator}{gg}</Text></View>
           {kar && <Text style={tk(sk, { color: P.akcent, fontSize: fs * 0.8, marginTop: 2 })}>KARNE {kar.wynik[0]}{sk.belka.separator}{kar.wynik[1]}</Text>}
           <Text style={tk(sk, { color: P.akcent, fontSize: fs * 0.75, marginTop: 2 })}>{etap === "przerwa" ? "PRZERWA" : "KONIEC MECZU"}</Text>
         </View>
-        <View style={{ flex: 1, alignItems: "center", gap: 4 }}><FlagaTV kraj={kg} wys={fs * 1.8} /><Text style={tk(sk, { color: P.tekst, fontSize: fs * 1.05 })} numberOfLines={1}>{kg.nazwa}</Text></View>
+        <View style={{ flex: 1, alignItems: "center", gap: 4 }}><FlagaTV kraj={kg} wys={fs * 1.8} /><NapisDopasowany style={tk(sk, { alignSelf: "stretch", textAlign: "center", color: P.tekst, fontSize: fs * 1.05 })}>{kg.nazwa}</NapisDopasowany></View>
       </View>
       <View style={{ flexDirection: "row", paddingHorizontal: 10, gap: 8 }}>
         <Text style={tk(sk, { flex: 1, color: rgba(P.tekst, 0.8), fontSize: fs * 0.78, textTransform: "none" })}>{strzelcy(m.dom.klubId).join(", ")}</Text>

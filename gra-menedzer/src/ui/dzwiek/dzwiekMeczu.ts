@@ -134,7 +134,7 @@ class DzwiekMeczu {
   napiecie(n: number) { this.emocjaCel = zakres(0.15 + n * 0.7, 0, 1); }
 
   /** Zdarzenie dźwiękowe meczu. */
-  zdarzenie(typ: TypZdarzenia, par: ParametryZdarzenia = {}) { const t0 = teraz(); try { this.zdarzenieW(typ, par); } finally { this.licz_(t0); } }
+  zdarzenie(typ: TypZdarzenia, par: ParametryZdarzenia = {}) { const t0 = teraz(); dziennik("z", typ, this.dziala); try { this.zdarzenieW(typ, par); } finally { this.licz_(t0); } }
   private zdarzenieW(typ: TypZdarzenia, par: ParametryZdarzenia) {
     if (!this.dziala || !this.ctx || !this.p) return;
     if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => undefined);
@@ -215,12 +215,14 @@ class DzwiekMeczu {
     g.cancelScheduledValues(t); g.setTargetAtTime(Math.pow(10, db / 20), t, 0.2); g.setTargetAtTime(1, t + sek, 0.15);
   }
   /** Reakcja dźwiękowa na akcję (scenariusz z przestrzen/reakcje.ts): okazja, gol, nieuznany gol, faul, karny… */
-  akcja(rodzaj: RodzajAkcji, k: Omit<KontekstReakcji, "widzow" | "gosci"> & { gosci?: number }) {
+  akcja(rodzaj: RodzajAkcji, k: Omit<KontekstReakcji, "widzow" | "gosci"> & { gosci?: number }, bezGwizdka = false) {
+    dziennik("a", rodzaj, this.dziala);
     if (!this.dziala || !this.ctx) return;
     const sc = reakcjaNaAkcje(rodzaj, { ...k, widzow: this.widzow, gosci: k.gosci ?? this.gosci }, `${this.p?.klucz}|${this.nast(`akcja:${rodzaj}`)}`);
     if (sc.emocja != null) this.emocjaCel = Math.max(this.emocjaCel, sc.emocja);
     if (sc.cisza) setTimeout(() => this.cisza(sc.cisza!.db, sc.cisza!.sek), sc.cisza.od * 1000);
     for (const kr of sc.kroki) {
+      if (bezGwizdka && kr.typ === "gwizdek") continue; // gwizdki sędziego gra scena (bez dublowania)
       const f = () => this.zdarzenie(kr.typ, { ...kr.par, skad: kr.skad });
       if (kr.t <= 0.01) f(); else setTimeout(f, kr.t * 1000);
     }
@@ -396,7 +398,14 @@ class DzwiekMeczu {
 }
 
 /** Jedyny silnik dźwięku meczu w aplikacji. */
+/** Diagnostyka (tester w przeglądarce): localStorage „dz_dzwiek_log” = "1" → window.__dzwiekLog [rodzaj „a” akcja / „z” zdarzenie, nazwa, czy gra, ms]. */
+function dziennik(r: "a" | "z", nazwa: string, gra: boolean) {
+  try { if (typeof window === "undefined" || localStorage.getItem("dz_dzwiek_log") !== "1") return;
+    const w = window as unknown as { __dzwiekLog?: [string, string, boolean, number][] }; (w.__dzwiekLog ??= []).push([r, nazwa, gra, Math.round(performance.now())]); } catch { /* — */ }
+}
 export const dzwiekMeczu = new DzwiekMeczu();
+try { if (typeof window !== "undefined" && localStorage.getItem("dz_dzwiek_log") === "1") (window as unknown as { __dzwiekTest?: unknown }).__dzwiekTest = {
+  wycisz: (v: boolean) => ustawWyciszenieMeczu(v), aktywny: () => dzwiekMeczu.aktywny, glosnosc: () => (dzwiekMeczu as unknown as { wyj?: GainNode }).wyj?.gain.value ?? null }; } catch { /* — */ }
 if (typeof window !== "undefined") (window as any).__dzwiekMeczu = dzwiekMeczu; // diagnostyka: __dzwiekMeczu.statystyki()
 /** Synchroniczny podgląd (np. przycisk „Test” w ustawieniach) — pojedynczy efekt bez meczu. */
 export function zagrajProbe(typ: TypZdarzenia, par: ParametryZdarzenia = {}) {

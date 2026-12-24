@@ -10,11 +10,12 @@ import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from ".
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
 import { BETON_PH_TEX, BLACHA_PH_TEX } from "./zasoby/konstrukcjePHDane"; // sesja 7: baza z Blendera + detal Poly Haven (CC0)
+import { BLACHA_TRAPEZ_TEX, BLACHA_TRAPEZ_FAL } from "./zasoby/blachaTrapezDane"; // sesja 7: profil blachy trapezowej spodu dachów (ambientCG, CC0)
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
-import { DL, SZ, DL as DL_SC, SZ as SZ_SC, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
+import { DL, SZ, DL as DL_SC, SZ as SZ_SC, DACH_FALE, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
@@ -216,7 +217,16 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   let i = 0; const segs: SegmentBandy[] = [];
   const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
-  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, zZaLawkami(strefa, x, SZ / 2 + odl, (W - 0.2) / 2), Math.PI, W - 0.2); }
+  // 2.1.24 (sesja 3, wyjście drużyn): przy wylocie tunelu (środek linii bocznej od strony ławek, x = 0) przerwa w bandach jak na
+  // prawdziwych stadionach — kolumny drużyn i rękaw tunelu nie przechodzą przez bandy (tylko boisko 11 × 11; hala/plaża — `pole`)
+  const TUNEL = pole ? 0 : 2.2;
+  const bliska = (x: number, w: number) => {
+    const a = x - w / 2, b = x + w / 2; const z = (xx: number, ww: number) => zZaLawkami(strefa, xx, SZ / 2 + odl, ww / 2);
+    if (!TUNEL || b <= -TUNEL || a >= TUNEL) { segment(x, z(x, w), Math.PI, w); return; }
+    if (-TUNEL - a > 0.5) { const ww = -TUNEL - a, xx = a + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+    if (b - TUNEL > 0.5) { const ww = b - TUNEL, xx = TUNEL + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+  };
+  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); bliska(x, W - 0.2); }
   const zKonca = SZ >= 50 ? [-24, -14, 14, 24] : [-SZ / 4, SZ / 4]; // za bramkami: po dwie bandy z każdej strony bramki (hala: po jednej)
   for (const sx of [-1, 1]) for (const z of zKonca) segment(sx * (DL / 2 + (pole ? odl : 4.5)), z, sx * Math.PI / 2, Math.min(W - 0.2, SZ / 4));
   if (typeof document !== "undefined") {
@@ -375,12 +385,16 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
 // ruch z DNA kibica (wspólny z kibicem 3D: zasoby/kibic3d.ts) — siedzi / wstaje, skacze, kołysze się, doping, „och”, gwizdy
 ${GLSL_RUCH}
 vMlyn = mlyn; vKurtka = aKurtka;
-float hK = mix(0.66, 1.0, wstal);
+// pokrycie trybun (sesja 7, Lech–Cracovia 80%): kafel atlasu = głowa…połowa ud. Dawniej siedzący miał 0,79 m od −0,57 do +0,22 m
+// względem punktu miejsca (stopień +0,45 m): czubek głowy 0,21 m nad siedziskiem (0,455), a wszystko poniżej siedziska zasłaniało
+// samo krzesełko — z kamery TV widać było tylko głowy (kropki) na tle krzesełek. Teraz siedzący: dół kafla tuż nad siedziskiem,
+// czubek głowy 0,87 m nad nim (dorosły 1,79 m: 0,85–0,90 m), stojący: czubek ~1,79 m nad stopniem (punkt instancji = stopień + 0,45).
+float hK = mix(0.70, 1.0, wstal);
 transformed.x += kol * (transformed.y + 0.6) + (fract(ind * 13.7) - 0.5) * 0.08 * (transformed.y + 0.6);
-transformed.y = transformed.y * hK - (1.0 - hK) * 0.52 + skok;
+transformed.y = (transformed.y + 0.6) * hK + mix(0.03, 0.14, wstal) + skok;
 #ifdef USE_INSTANCING
 vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
-float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y) * 0.25);
+float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y - 0.4) * 0.25);
 vYk = (modelMatrix * wpK).y;
 if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // blisko: kibic 3D (ten sam próg per kibic co w kibic3d.ts)
 #endif`)
@@ -388,7 +402,14 @@ if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYk; uniform float uNocWys; uniform float uRozbl;\nuniform sampler2D uMaska; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;\n" + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 // sesja 7: nocą rozproszone światło jupiterów (odbite od murawy i band) na dolnych rzędach — wzorzec N4: jasne dolne rzędy, ciemna góra misy
-totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * (1.0 - smoothstep(3.0, 24.0, vYk));
+// wzorzec Lech–Cracovia (26.12): górny poziom też w świetle (spadek do 0,45 jak albedo krzesełek — nocWysKrzesel 0,42), a jasność
+// liczona z albedo sprzed przyciemnienia tłumu sceny (TV ×0,25 działało tylko na kibiców, nie na krzesełka: nocą jasne puste
+// krzesełka i ciemni ludzie — trybuny „puste”); barwa po krokach sceny zostaje (ton sektora dalekiego tłumu), poza gośćmi
+{ float lPo = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), lPrzed = dot(albKib, vec3(0.2126, 0.7152, 0.0722));
+  // pokrycie (sesja 7): ton sektora sceny TV (barwa gospodarzy) nocą robił z ciemnych kurtek niebieską fakturę jak krzesełka Lecha —
+  // światło trybun bierze barwę w połowie z ubrania (ta sama jasność), sektor gości w całości
+  vec3 kibNoc = mix(diffuseColor.rgb * min(6.0, lPrzed / max(lPo, 1e-4)), albKib, max(vGosc, 0.5));
+  totalEmissiveRadiance += kibNoc * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYk)); }
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
 // UWAGA (three r170): we fragmencie kolor instancji to USE_COLOR — USE_INSTANCING_COLOR jest zdefiniowane tylko w wierzchołkach.
@@ -427,6 +448,11 @@ if (!gl_FrontFacing) { // widok od tyłu (kamera za trybuną): plecy kurtki i ty
 // miękki „dywan” ludzi jak w transmisji: pełny kafel, ubranie (koszulka/kurtka), szalik, ciemniejszy dół (spodnie, cień rzędu
 // niżej), głowa ze skórą/włosami z DNA albo czapką, wąska szczelina na górze (rytm rzędów). Bliżej (> ~12 px) — pełny detal atlasu.
 { float pxK = fwidth(vMapUv.y) * ${KIBICE_WIER}.0, dal = smoothstep(0.075, 0.2, pxK);
+  // pokrycie trybun (sesja 7): w średnim LOD (kafel ~8–30 px) mipmapa alfy i alphaTest 0,5 zjadały ręce, boki tułowia i kolana
+  // (kafel w pasie tułowia ma tylko ~65% pełnych pikseli) — między siedzącymi prześwitywały krzesełka. Tułów i kolana (pas
+  // yk 0,1–0,64, 88% szerokości kafla ≈ 0,53 m: barki z rękami siedzącego) dopełniamy kurtką, zanim wejdzie „dywan” dalekiego tłumu.
+  float wyp = smoothstep(0.035, 0.08, pxK) * (1.0 - dal) * step(abs(xk - 0.5), 0.44) * step(0.1, yk) * step(yk, 0.64) * step(diffuseColor.a, 0.5);
+  if (wyp > 0.0) { diffuseColor.rgb = mix(tulow * (0.78 + 0.3 * vInd), vec3(0.05, 0.055, 0.07), smoothstep(0.36, 0.2, yk) * 0.85); diffuseColor.a = mix(diffuseColor.a, 1.0, wyp); }
   if (dal > 0.0) {
     vec3 dalK = tulow * (0.78 + 0.3 * vInd);
     dalK = mix(dalK, kolorSzalika(xk * 3.0, vGosc), szal * smoothstep(0.56, 0.6, yk) * 0.9);
@@ -435,7 +461,8 @@ if (!gl_FrontFacing) { // widok od tyłu (kamera za trybuną): plecy kurtki i ty
     dalK = mix(dalK, glw, smoothstep(0.6, 0.7, yk) * 0.8);
     diffuseColor.rgb = mix(diffuseColor.rgb, dalK, dal);
     diffuseColor.a = mix(diffuseColor.a, step(yk, 0.9), dal); } }
-#endif`);
+#endif
+vec3 albKib = diffuseColor.rgb; // albedo kibica przed krokami sceny (np. przyciemnienie tłumu TV) — do nocnego światła trybun`);
   };
   m.customProgramCacheKey = () => "kibic-atlas";
   return m;
@@ -556,16 +583,22 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   { const tk = new THREE.TextureLoader().load(KRZESLA_TEX); tk.wrapS = tk.wrapT = THREE.RepeatWrapping; tk.anisotropy = 4;
     const tb = new THREE.TextureLoader().load(BETON_PH_TEX); tb.wrapS = tb.wrapT = THREE.RepeatWrapping; tb.anisotropy = 4;
     const tm = new THREE.TextureLoader().load(BLACHA_PH_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping; tm.anisotropy = 4;
-    matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
+    const tt = new THREE.TextureLoader().load(BLACHA_TRAPEZ_TEX); tt.wrapS = tt.wrapT = THREE.RepeatWrapping; tt.anisotropy = 4; // 256 × 4 px (1 KB pamięci GPU z mipmapami)
+    matTryb.userData.tekstury = [tk, tb, tm, tt]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
+      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm }; sh.uniforms.uTrap = { value: tt };
       // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
         .replace("#include <color_fragment>", `#include <color_fragment>
 float ny = abs(vNorW.y); float odbicieDach = 0.0;
-if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
+if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE + droga): blacha z góry, od spodu fale trapezu (ambientCG), światło odbite
+  if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
+  if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) { odbicieDach = uOdbicie;${o.lekka ? "" : `
+    float tcT = (vRodzaj - ${DACH_FALE}.0) / ${(BLACHA_TRAPEZ_FAL * 0.3).toFixed(2)}, falNaPx = fwidth(tcT) * ${BLACHA_TRAPEZ_FAL}.0; // fala 0,3 m (T-135/T-160 na dachach stadionów)
+    diffuseColor.rgb *= 1.0 + (texture2D(uTrap, vec2(tcT, 0.5)).r - 0.5) * (1.0 - smoothstep(0.2, 0.45, falNaPx));`} } // z daleka (fala < ~3 px) średnia — bez mory; tryb lekki (słabe telefony): bez fal
+} else if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
   float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
   float odc = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
@@ -587,9 +620,9 @@ if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }
 // sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
-if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
+if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
     };
-    matTryb.customProgramCacheKey = () => "trybuna-krzesla"; matTryb.userData.shaderDlaLamberta = true; }
+    matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla-l" : "trybuna-krzesla"); matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
   let tryb: Trybuny3D | undefined;
   if (poj < 150) {
@@ -631,7 +664,7 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
   }).filter((o) => Number.isFinite(o.min.x));
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
-  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; 4K 32 000, kibice 3D do 60 m)
+  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; średni/wysoki/4K 32 000 — sesja 7; kibice 3D 40/60 m)
   const zajete = Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))); // Astra (test-7): zajęte miejsca osobno od limitu rysowania
   const limitWidowni = tl4k.maks;
   const ile = Math.min(limitWidowni, zajete);
@@ -643,7 +676,7 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
     const bez3d = o.kibice3d ? o.kibice3d.budzet <= 0 : !!o.lekka; // G5.18: bliskie rzędy z postaci 4K także w trybie lekkim (opcja kibice3d)
-    const k3d = bez3d ? null : materialKibica3D(U_KIB, barwyU), geo3d = bez3d ? null : geometriaKibica3D(), LOD_3D = o.kibice3d?.zasieg ?? (tl4k.pelneDo || 40);
+    const k3d = bez3d ? null : materialKibica3D(U_KIB, barwyU, { uNocWys: U_NOC_WYS, uRozbl: U_ROZBLASK, realny: true }), geo3d = bez3d ? null : geometriaKibica3D(), LOD_3D = o.kibice3d?.zasieg ?? (tl4k.pelneDo || 40);
     // LOD kibiców 3D — wspólny budżet klatki (zgłoszenie agenta meczu: kamera TV z trybuny głównej miała w zasięgu 40 m
     // ok. 3 tys. kibiców 3D × 260 trójkątów ≈ 0,86 mln trójkątów na klatkę). Raz na klatkę (renderer.info.render.frame):
     // kafle poza stożkiem widzenia kamery odpadają, reszta od najbliższych, aż do BUDZET_3D osób; promień LOD R maleje do
@@ -672,6 +705,7 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r);
+
     for (let zi = 0; zi < zrodla.length; zi++) {
       const z = zrodla[zi];
       const dol = wybrane[zi].dol, gor = wybrane[zi].gor, n = dol.length + gor.length;
@@ -748,8 +782,11 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
         }
       }
       if (o.goscie) goscieDiag.push(`${z.klucz}:${aGosc.reduce((a, b) => a + b, 0)}/${n}`);
-      const ileSz = Math.round(n * (mlyn ? 0.6 : 0.12)), szalIdx = new Int32Array(ileSz); // poza młynem szalik ma co ósmy kibic
-      for (let i = 0; i < ileSz; i++) szalIdx[i] = Math.floor(r() * n);
+      // szalik tylko u zajętego, widocznego kibica (uwaga koordynatora, zrzuty sesji 3: szaliki „nad pustymi miejscami”): indeksy
+      // bez powtórzeń i rosnąco — liczba rysowanych = szaliki osób o indeksie < bieżącej liczby kibiców (wychodzenie, schowany górny poziom)
+      const ileSz0 = Math.round(n * (mlyn ? 0.6 : 0.12)); // poza młynem szalik ma co ósmy kibic
+      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
+      const ileSz = szalIdx.length;
       let szal: THREE.InstancedMesh | undefined;
       if (ileSz && !o.lekka) {
         // szalik: gruby (17 cm), oświetlony, w pasy barw klubu z frędzlami na końcach
@@ -774,7 +811,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         for (let i = 0; i < ileSz; i++) { const b = szalIdx[i]; szal.setColorAt(i, col.set(aGosc[b] && o.goscie ? o.goscie.kolory[0] : kol1));
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
-        szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { sz0.count = (!ukryj || ukryj(cam) === 0) && obrysK.distanceToPoint(cam.position) < 110 ? ileSz : 0; }; } // trybuna przy kamerze schowana → bez „latających” szalików; LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
+        szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
+          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) while (c < ileSz && szalIdx[c] < wid) c++; sz0.count = c; }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
         grupa.add(szal);
       }
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
@@ -952,6 +990,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   fala(0); latarki(false);
   try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); const gs = grupa.getObjectByName("sponsorzyStadionu"); if (gs) oznaczWyposazenie(gs, "reklamy"); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
   if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
+  grupa.userData.trybuny = { fala, latarki, kibiceWychodza }; // 2.1.24: reżyser trybun nowej sceny (hak otoczenia) — fala, latarki, wychodzenie
+  grupa.userData.obrysy = obrysy; // 2.1.24: obrysy trybun dla haka otoczenia nowej sceny (mecz3d/haki — kontekst daje samą grupę): młyn, race, oprawy
   return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr };
 }
 

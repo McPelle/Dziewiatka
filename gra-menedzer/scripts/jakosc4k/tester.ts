@@ -64,7 +64,7 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
   ok(mapaCieni(PARAMETRY.wysoki, 2048) === 2048 && mapaCieni(PARAMETRY.sredni, 2048) === 1024 && mapaCieni(PARAMETRY.slaby, 1024) === 1024, "cienie: wysoki jak dotąd, średni do 1024");
   ok(probkiMsaa(PARAMETRY.ultra, 3) === 2 && probkiMsaa(PARAMETRY.ultra, 2) === 4 && probkiMsaa(PARAMETRY.wysoki, 2) === 4 && probkiMsaa(PARAMETRY.slaby, 1) === 0, "MSAA: 4 próbki jak dotąd, 4K przy natywnym 3× — 2 (gęstość pikseli wygładza)");
   ok(tlumProfilu(PARAMETRY.ultra, true).maks === 9000 && tlumProfilu(PARAMETRY.ultra, true).budzet3d === 0, "tłum w lekkiej grafice jak dotąd (9000 sylwetek, bez kibiców 3D)");
-  ok(tlumProfilu(PARAMETRY.wysoki, false).maks === 22000 && tlumProfilu(PARAMETRY.wysoki, false).pelneDo === 40 && tlumProfilu(PARAMETRY.wysoki, false).budzet3d === 700, "tłum wysoki/średni jak dotąd (22 000, kibice 3D do 40 m, 700 na klatkę)");
+  ok(tlumProfilu(PARAMETRY.wysoki, false).maks === 32000 && tlumProfilu(PARAMETRY.sredni, false).maks === 22000 && tlumProfilu(PARAMETRY.wysoki, false).pelneDo === 40 && tlumProfilu(PARAMETRY.wysoki, false).budzet3d === 700, "tłum wysoki/średni: 32 000 sylwetek (sesja 7: 22 000 przerzedzało 80% Bułgarskiej do 51% miejsc), kibice 3D do 40 m, 700 na klatkę");
   ok(tlumProfilu(PARAMETRY.ultra, false).maks > 22000 && tlumProfilu(PARAMETRY.ultra, false).pelneDo === 60 && tlumProfilu(PARAMETRY.ultra, false).budzet3d === 1400, "tłum 4K: 32 000 sylwetek, kibice 3D do 60 m, 1400 na klatkę");
   // 5. budżet pamięci
   const B = new BudzetTekstur(100 * 1048576);

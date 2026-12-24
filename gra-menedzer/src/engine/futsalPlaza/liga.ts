@@ -90,10 +90,12 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
 
 /** Czerwona kartka drużyny w meczu (2.1.16, model): szansa na mecz, minuty osłabienia z przepisów FIFA, długość meczu (futsal 2×20, plaża 3×12), mnożnik tempa goli w przewadze. */
 /** 2.1.20 (kalibracja z oficjalnymi sprawozdaniami Futsal Ekstraklasy 2025/26 — futsalekstraklasa.pl, terminarz sezonu, 240 meczów):
- *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę; remisy 15% (Poisson niezależny daje ok. 10%) → REMIS_FUTSAL. Plaża — brak
+ *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę. Remisy (2.1.24, decyzja koordynatora): norma 12,5% z 837 meczów fazy zasadniczej
+ *  FE 2023/24–2026/27 (futsalekstraklasa.pl, terminarze; scripts/futsalPlaza3d/daneWynikowFE.json) zamiast 15% z samego 2025/26 —
+ *  REMIS_FUTSAL 0,145 (z 0,24) daje w grze 12–13% (rozkladWynikow.ts, 20 sezonów). Plaża — brak
  *  opublikowanych statystyk Ekstraklasy plażowej 2026: bez zmian (MODEL). */
 export const CZERWONA_SZANSA: Record<string, number> = { futsal: 0.09, plaza: 0.06 };
-export const REMIS_FUTSAL = 0.24;
+export const REMIS_FUTSAL = 0.145;
 /** 2.1.20: żółte kartki w futsalu — norma 1,63 na mecz (391 w 240 sprawozdaniach FE 2025/26); drużyna słabsza fauluje częściej (MODEL rozkładu). */
 export const ZOLTE_FUTSAL = 1.63;
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
@@ -121,12 +123,20 @@ export function punktyFP(dysc: "futsal" | "plaza", m: MeczFP): [number, number] 
   return z === 0 ? [w, 0] : [0, w];
 }
 
+/** 2.1.24 (kalibracja rozkładu różnicy bramek z oficjalnymi terminarzami Futsal Ekstraklasy 2023/24–2026/27 — futsalekstraklasa.pl,
+ *  837 meczów fazy zasadniczej, scripts/futsalPlaza3d/daneWynikowFE.json): wykładnik exp(Δ/45) bez ograniczenia dawał przy skrajnych
+ *  parach (siły 30 i 78) za długi ogon — różnica ≥ 12 goli 1,4% meczów wobec 0,7% w danych, maks. 20:0 (w danych 15:1). Tłumienie
+ *  x → K·tanh(x/K) (małe różnice prawie bez zmian). Plaża — ten sam model (brak opublikowanych wyników, MODEL). */
+export const ROZNICA_SIL_FP = { K: 1.6 };
+export const tlumRoznicy = (x: number) => ROZNICA_SIL_FP.K * Math.tanh(x / ROZNICA_SIL_FP.K);
 /** Symulacja meczu: gole ~ Poisson; futsal ok. 6 goli na mecz, plaża ok. 8 (model). */
 export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: number, bonusA = 0, bonusB = 0): MeczFP {
   const r = losFP(s, "mecz", L.key, kol, a, b);
   const sr = L.dysc === "futsal" ? 3 : 4; const sa = L.druzyny[a].sila + bonusA + 3, sb = L.druzyny[b].sila + bonusB;
   const poisson = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
-  let ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
+  // 2.1.24 (rozkład wyników): wpływ różnicy sił na oczekiwane gole tłumiony przy dużych różnicach (ROZNICA_SIL_FP) — te same losowania „mecz”
+  const x = tlumRoznicy((sa - sb) / 45);
+  let ga = poisson(sr * Math.exp(x)), gb = poisson(sr * Math.exp(-x));
   // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal i plaża — do 2 min albo do straconego gola, Przepis 3.8).
   // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
   const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];

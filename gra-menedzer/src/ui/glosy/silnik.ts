@@ -7,7 +7,7 @@ import { glosnoscGlosow, sluchajGlosnosciGlosow, sluchajPoglosuObiektu } from ".
 import { KOD_WORKERA_GLOSOW } from "./workerKod";
 import type { DoWorkeraGlosu, ZWorkeraGlosu } from "./worker";
 import { CACHE_GLOSOW, bazaGlosow, glosyAktywne, kontekstAudio, manifestPobranych, powiadom, zapiszManifest, zglosAwarie, type ZapisanyManifest } from "./stan";
-import { parametryWypowiedzi, type Emocje, type ModelGlosu, type ProfilGlosu, type RolaGlosu, type Wypowiedz } from "./generator";
+import { obiektZPoglosu, parametryWypowiedzi, type Emocje, type ModelGlosu, type ProfilGlosu, type RolaGlosu, type Wypowiedz } from "./generator";
 import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
 import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 
@@ -142,7 +142,7 @@ function zObiektem<T extends Emocje>(rola: RolaGlosu, o: T): T {
   if (rola !== "spiker") return o;
   if (!sluchaPoglosu) { sluchaPoglosu = true; sluchajPoglosuObiektu((p) => { irSpikera = p; if (splotSpikera) ustawIrSpikera(); }); }
   const p = irSpikera; if (!p || o.obiekt) return o;
-  return { ...o, obiekt: { rt60: Math.round(p.rt60 * 10) / 10, odleglosc: p.odleglosc != null ? Math.round(p.odleglosc) : undefined, pojemnosc: p.pojemnosc, hala: p.hala, otwarte: p.otwarte } };
+  return { ...o, obiekt: obiektZPoglosu(p) };
 }
 let splotSpikera: { ctx: BaseAudioContext; wej: GainNode; spl: ConvolverNode } | null = null, irSpikera: Parameters<Parameters<typeof sluchajPoglosuObiektu>[0]>[0] = null, sluchaPoglosu = false;
 function wysylkaSpikera(ctx: AudioContext, wyj: AudioNode): GainNode | null {

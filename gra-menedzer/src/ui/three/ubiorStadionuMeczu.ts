@@ -30,6 +30,7 @@ import { DL, SZ, type Stadion3D } from "./stadion3d";
 import { planSprzetuRealizacji, zbudujSprzetRealizacji } from "./sprzetRealizacji3d";
 import { dzisiaj } from "../../engine/dzien";
 import { planMeczu, type PlanPogodySwiatla } from "./pogodaSwiatlo/plan";
+import { ustawieniaStudia } from "./tv/studio";
 import { zbudujSezon, type Sezon3D } from "./pogodaSwiatlo/sezon3d";
 import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
 import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
@@ -93,7 +94,9 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       const lapKamere = (g: THREE.Object3D | undefined) => g?.traverse((x) => { x.onBeforeRender = (rr, _sc, cam) => { kamOp = cam; oOp.renderer = rr as THREE.WebGLRenderer; }; });
       let pl: PlanPogodySwiatla | null = null;
       try {
-        let data: Date; try { data = o.data ?? dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
+        // studio zrzutów (dz_studio.data, jak pora meczu w scenie): bez tego plan brał datę stanu gry — zrzut 26.12 miał letnie koszulki
+        const stuD = ustawieniaStudia()?.data, dataStu = stuD ? new Date(`${stuD}T12:00:00`) : undefined;
+        let data: Date; try { data = o.data ?? (dataStu && !isNaN(+dataStu) ? dataStu : dzisiaj(s).data); } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
         // pora jak w scenie: noc wymuszona — noc; dzień wymuszony — godzina dzienna (plan sam nie wymusza dnia)
         const kat = o.pogoda === "deszcz" || o.pogoda === "snieg" || o.pogoda === "mgla" || o.pogoda === "slonce" ? o.pogoda : undefined;
         pl = planMeczu(s, obiekt, data, o.noc === false ? "15:00" : undefined, { pogoda: kat, noc: o.noc === true, lekka, telefon: lekka });
