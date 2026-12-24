@@ -12,9 +12,9 @@ const RODZAJ: Record<string, RodzajKopniecia> = { strzal: "strzal", podanie: "po
 const zakres = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Podłącza dźwięk do szyny zdarzeń 3D; zwraca odpięcie. `derby` — mocniejsze reakcje. */
-export function podlaczDzwiek3D(o: { derby?: boolean } = {}): () => void {
+export function podlaczDzwiek3D(o: { derby?: boolean; /** gwizdki sędziego gra scena (MeczGrany3D: gwizdek rdzenia) — tu bez gwizdków ze scenariuszy reakcji */ bezGwizdka?: boolean } = {}): () => void {
   let wynik = 0, min = 0, ostMurawa = -1e9;
-  const ak = (r: Parameters<typeof dzwiekMeczu.akcja>[0], nasi: boolean) => dzwiekMeczu.akcja(r, { nasi, wynik, min, derby: !!o.derby });
+  const ak = (r: Parameters<typeof dzwiekMeczu.akcja>[0], nasi: boolean) => dzwiekMeczu.akcja(r, { nasi, wynik, min, derby: !!o.derby }, o.bezGwizdka);
   const pilka = (x: number, z: number) => dzwiekMeczu.ustawPilke(zakres(x / 52.5, -1, 1), zakres(z / 34, -1, 1));
   const f = (e: Zdarzenie3D, t: number) => {
     if (!dzwiekMeczu.aktywny) return;
