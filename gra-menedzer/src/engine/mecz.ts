@@ -61,7 +61,7 @@ import { h32 as h32Syt } from "./generatorKorkow/kolory";
 import { karnyNiewykorzystany, karnyZPrzepisem, kluczMinuty, przebiegKarnegoZWynikiem, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty } from "./przepisyIfab"; // P1–P4: ten sam model co mecz na żywo
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 import { mnoznikZmeczenia } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie (symulacja = na żywo)
-import { mnoznikUrazowMeczu, szansaUrazuDruzyny, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów (symulacja = na żywo)
+import { mnoznikUrazowMeczu, szansaUrazuDruzyny, wagaPoszkodowanego, urazMeczowy } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów (symulacja = na żywo)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
 import { organyLigi } from "./generatorDyscypliny/organy";
 import { bezOdpoczywajacych, planMinut60, type RodzajMeczuAI } from "./aiKlubu/rotacja"; // 2.1.22 P34 (hak: lekki moduł, bez cyklu)
@@ -614,14 +614,14 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const kandydaci = d.sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
       const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => wagaPoszkodowanego(s, p, dom.klubId)) : undefined; // 2.1.22: urazyMeczu.ts (budowa, korki, nawrót, cechy)
       if (z) {
-        const ciezka = szansa(szansaCiezkiegoUrazu(z)); // podatni częściej łapią poważny uraz (2.1.22: urazyMeczu.ts)
         // uraz w DNIACH (engine/urazy.ts): realny typ i czas przerwy; fizjo i baza skracają, naturalna sprawność pomaga
-        const ur = losujUraz(s, z, { ciezki: ciezka, murawa: domMurawa });
+        // 2.1.20: drobne urazy 1–3 dni i ciężkość wg szczebla (urazyMeczu.ts: urazMeczowy — wspólne z meczem na żywo)
+        const ur = urazMeczowy(s, z, d.klubId, domMurawa), ciezka = ur.ciezki;
         nadajUraz(s, z, ur.typ, ur.dni, ciezka);
         z.urazy = (z.urazy ?? 0) + 1; // historia urazów
         const opis = ur.typ;
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${opis} — ok. ${ur.dni} dni` });
-        kontuzjowani.push(z.id);
+        if (ur.dni > 3) kontuzjowani.push(z.id); // 2.1.20: drobny uraz (1–3 dni) — dogrywa mecz po opatrzeniu, pauza po meczu
         if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${imieINazwisko(z)} — ${opis}, przerwa ok. ${ur.dni} dni (${ur.dni >= 60 ? `${Math.round(ur.dni / 30)} mies.` : `${Math.round(ur.dni / 7)} tyg.`}): leczenie, potem trening indywidualny i powrót do zajęć z drużyną. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
       }
     }

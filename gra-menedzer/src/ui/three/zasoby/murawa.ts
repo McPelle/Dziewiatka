@@ -173,7 +173,7 @@ gl = mix(gl, mix(gl, vec3(0.055, 0.042, 0.03), 0.6), uMokro); // mokra gleba: ci
 kol = mix(kol, gl, lysa);
 // szron: biel na czubkach źdźbeł
 float szr = uSzron <= 0.0 ? 0.0 : uSzron * (0.45 + 0.4 * smoothstep(0.35, 0.75, tA.b) + 0.3 * (mFbm(pp * 0.25) - 0.5)) * (1.0 - lysa) * (1.0 - 0.6 * zm.r * uZuz);
-kol = mix(kol, vec3(0.4, 0.46, 0.46), clamp(szr, 0.0, 1.0) * 0.6); // szron: siwy nalot, gęstszy na czubkach
+kol = mix(kol, vec3(0.78, 0.82, 0.86), clamp(szr, 0.0, 1.0) * 0.7); // szron: biały nalot, gęstszy na czubkach (poprawka S4 w obszarze S7: biel zamiast siwizny)
 // śnieg: pokrywa, wydeptany tam, gdzie się gra
 float snieg = uSnieg <= 0.0 ? 0.0 : uSnieg * clamp(1.0 - smoothstep(0.25, 0.75, zm.r * 1.4 + (mFbm(pp * 0.8) - 0.5) * 0.5), 0.0, 1.0);
 kol = mix(kol, vec3(0.86, 0.88, 0.92) * (0.93 + 0.07 * mSzum(pp * 6.0)), snieg);
@@ -194,6 +194,8 @@ if (uLinie > 0.5) {
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
   farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
   farba *= 1.0 - woda * 0.7;
+  // poprawka S4 w obszarze S7: linie odśnieżone — pas trawy (~3 szerokości linii) wolny od śniegu pod linią, jak odśnieżają gospodarze
+  if (snieg > 0.0) { float pas = 1.0 - smoothstep(hw * 3.0, hw * 3.0 + max(aa, 0.08), dL); kol = mix(kol, vec3(0.13, 0.2, 0.1) * (0.85 + 0.15 * tA.g), pas * snieg * 0.9); }
   vec3 kolL = uSnieg > 0.5 ? vec3(0.9, 0.22, 0.04) : vec3(0.86, 0.87, 0.85) * (0.9 + 0.1 * tA.r);
   kol = mix(kol, kolL, farba);
 }
