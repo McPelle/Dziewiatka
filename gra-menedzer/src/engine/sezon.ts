@@ -116,7 +116,8 @@ import { atmosferaMeczuAI } from "./rownowaga/kalendarzAI";
 import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja";
 import { planPodRywala } from "./karuzelaTrenerska/planMeczu"; // P33: plan trenera AI na rywala // N33 + punkt 43: formacja AI (tożsamość trenera, pod rywala, poziom trudności)
 import { dopisekStylu, raportSkautaTrenera, tydzienTozsamosci } from "./karuzelaTrenerska/tozsamosc"; // punkt 43: tożsamość taktyczna trenerów AI
-import { zwolnienieAI, tydzienTymczasowych } from "./karuzelaTrenerska/tymczasowi"; // punkt 43: trenerzy tymczasowi klubów AI
+import { zwolnienieAI, tydzienTymczasowych } from "./karuzelaTrenerska/tymczasowi";
+import { przegladTrenerowLigi } from "./karuzelaTrenerska/przeglad"; // sesja 6: przegląd trenerów AI zimą i latem // punkt 43: trenerzy tymczasowi klubów AI
 import { egzekwujLimitUE } from "./przepisyKadrowe/limitSpozaUe";
 import { wykonajDegradacje } from "./przepisyKadrowe/wycofanie";
 import { warunkiPrzerwania, poPrzerwaniu } from "./przepisyKadrowe/wypozyczenia"; // punkt 43 (#29): umowa wypożyczenia // punkt 43: degradacja po wycofaniu drużyny // punkt 43: egzekwowanie limitu spoza UE wg szczebla
@@ -1655,7 +1656,7 @@ export function trenerzyWTrakcie(s: StanGry) {
   try { tydzienTymczasowych(s); tydzienTozsamosci(s); } catch (e) { if (typeof console !== "undefined") console.warn("karuzelaTrenerska:", e); } // punkt 43: tymczasowi (licencje, 60 dni) i zmiany stylu rywali
   const mL = mojaLiga(s);
   // sesja 6 (2.1.21, MODEL): limit 2 zwolnień na kolejkę liczony na ligę (wcześniej na cały świat — Ekstraklasa ~6 zmian/sezon wobec
-  // ~14 w rzeczywistości; scripts/ekonomia-rownowaga/trenerzyDziesiec.ts), strefa dolne 35% tabeli, rozczarowanie ≥ 3 miejsca
+  // ~14 w rzeczywistości; scripts/ekonomia-rownowaga/trenerzyDziesiec.ts), strefa dolne 35% tabeli, rozczarowanie ≥ 4 miejsca; przerwy — karuzelaTrenerska/przeglad
   for (const liga of s.ligi) {
     let zwolnien = 0; // limit na kolejkę w lidze, by nie zasypać wiadomości
     const total = liga.terminarz.length || 30;
@@ -1664,6 +1665,8 @@ export function trenerzyWTrakcie(s: StanGry) {
     const tab = tabelaLigi(s, liga);
     const n = tab.length;
     if (n < 6) continue;
+    // sesja 6 (MODEL): przerwa zimowa — po rundzie jesiennej zarząd ocenia trenera (przegladTrenerowLigi)
+    if ((s.kolejka - 1) / total < 0.5 && frac >= 0.5) { przegladTrenerowLigi(s, liga, tab.map((w) => w.klubId), "zima", (id) => jestKlubemCzekajacegoCzlowieka(s, id)); continue; }
     // oczekiwana pozycja wg renomy (najmocniejszy = 1.)
     const wgRenomy = [...liga.kluby].sort((a, b) => (s.kluby[b]?.renoma ?? 0) - (s.kluby[a]?.renoma ?? 0));
     const oczek = new Map(wgRenomy.map((id, i) => [id, i + 1]));
@@ -1675,7 +1678,7 @@ export function trenerzyWTrakcie(s: StanGry) {
       if (!klub) continue;
       const rank = pos + 1;
       const rozczarowanie = rank - (oczek.get(kid) ?? rank); // dodatnie = gorzej niż oczekiwano
-      if (rozczarowanie < 3) continue; // słaby, ale mniej-więcej zgodnie z rangą — trener zostaje (MODEL, sesja 6: próg 3)
+      if (rozczarowanie < 4) continue; // słaby, ale mniej-więcej zgodnie z rangą — trener zostaje (MODEL, sesja 6: próg 4 — ~7 zmian w trakcie rundy)
       // świeżo zatrudniony dostaje czas
       if (klub.trenerOd != null && klub.trenerOd >= s.sezon && frac < 0.6) continue;
       const szansaZwol = (0.04 + Math.min(0.12, rozczarowanie * 0.02)) * mnoznikZwolnieniaStylu(s, klub.id); // im większe rozczarowanie, tym bardziej gorąca posada; P40: trener wbrew stylowi klubu — krótsza cierpliwość
@@ -2536,6 +2539,7 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 export function nowySezon(s: StanGry) {
   try { zamrozStalych(s); } catch { /* sesja 7: imiona osób stałych do narodzin ludzi świata w tym przełomie — zanim gałęzie trybu rozejdą losowania */ }
   s.frekwencjaL1 = 1; // sesja 6: stare zapisy — frekwencja I ligi wg raportu GT od kolejnego sezonu (swiat.widzowiePoziomu)
+  try { for (const liga of s.ligi) przegladTrenerowLigi(s, liga, tabelaLigi(s, liga).map((w) => w.klubId), "lato", (id) => jestKlubemCzekajacegoCzlowieka(s, id)); } catch (e) { console.warn("przegląd trenerów — lato", e); } // sesja 6 (MODEL): zarządy oceniają sezon — zmiany przed przygotowaniami
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
