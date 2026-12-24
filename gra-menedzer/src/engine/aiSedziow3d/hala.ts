@@ -153,20 +153,30 @@ export function decyzjeHali(m: MigawkaSedziow, z: ZespolHali): DecyzjeSedziow {
       const licz = m.przepis && m.gotowyOd != null && ["rozny", "aut", "rzutOdBramki", "wolny", "dfksaf"].includes(m.przepis.rodzaj) && !(z.dyscyplina === "plaza" && m.przepis.rodzaj === "rozny") ? m.gotowyOd
         : m.bramkarzZPilka ? m.bramkarzZPilka.od : undefined;
       const liczy = licz != null && S === (m.przepis ? (strona(z, "S") === sgn(m.przepis.miejsce[1]) ? "S" : "S2") : prowadzacy(z, sgn(ball[0])));
-      if (liczy && m.t >= licz + RUCH_HALI.odliczanieOd) { const n = Math.min(4, 1 + Math.floor(m.t - licz - RUCH_HALI.odliczanieOd)); gest = g("sedziaOdliczanie4s", licz + RUCH_HALI.odliczanieOd, 4.6, { licznik: n }); zadanie = `odlicza 4 s (${n})`; }
+      if (liczy && m.t >= licz + RUCH_HALI.odliczanieOd) { const n = Math.min(4, 1 + Math.floor(m.t - licz - RUCH_HALI.odliczanieOd)); gest = g("futsalOdliczanie", licz + RUCH_HALI.odliczanieOd, 4.6, { licznik: n }); zadanie = `odlicza 4 s (${n})`; }
       // piąty faul akumulowany: sygnał sędziego bliższego stolika (ręka w górze, otwarta dłoń); szósty i kolejne — DFKSAF z 10 m (silnik)
       if (m.faulAkumulowany && m.faulAkumulowany.ile === 5 && m.t - m.faulAkumulowany.t < 4 * k && sd === z.stronaStolika) { gest = g("sedziaPiatyFaul", m.faulAkumulowany.t + 0.8, 2.5); zadanie = "sygnał: piąty faul akumulowany"; }
-      if (m.czasDlaDruzyny && m.t - m.czasDlaDruzyny.t < 3 * k && sd === z.stronaStolika) { gest = g("sedziaCzas", m.czasDlaDruzyny.t, 2.5); zadanie = "czas dla drużyny (time-out)"; }
+      if (m.czasDlaDruzyny && m.t - m.czasDlaDruzyny.t < 3 * k && sd === z.stronaStolika) { gest = g("futsalCzas", m.czasDlaDruzyny.t, 2.5); zadanie = "czas dla drużyny (time-out)"; }
     }
     if (id === "CZ") {
       if (m.faulAkumulowany && m.faulAkumulowany.ile === 5 && m.t - m.faulAkumulowany.t < 3 * k) { gest = g("czasowySygnal", m.faulAkumulowany.t + 0.5, 1.5); zadanie = "sygnał dźwiękowy: piąty faul akumulowany"; }
       if (m.czasDlaDruzyny && m.t - m.czasDlaDruzyny.t < 3 * k) { gest = g("czasowySygnal", m.czasDlaDruzyny.t, 1.5); zadanie = "sygnał dźwiękowy: czas dla drużyny"; }
     }
     const kond = me?.kondycja ?? 1;
-    const stoi = id === "CZ" || (gest && (gest.klip === "sedziaOdliczanie4s" || gest.klip === "sedziaKartka")) ? true : false;
+    const stoi = id === "CZ" || (gest && (gest.klip === "futsalOdliczanie" || gest.klip === "sedziaKartka")) ? true : false;
     if (stoi) cel = p0;
     const r = ruchKu(p0, cel, patrz, id === "CZ" ? 0 : RUCH_HALI.vMax, kond, id === "S" || id === "S2" ? (Math.abs(cel[0] - p0[0]) < RUCH_HALI.bokiemDo ? RUCH_HALI.vBokiem : 0) : 0);
     out.push({ id, ruch: { cel, v: r.v, patrz, chod: r.chod }, ...(gest && m.t >= gest.od && m.t < gest.do ? { gest } : {}), ...(gwizdek ? { gwizdek } : {}), zadanie });
   }
   return { intencje: out };
+}
+
+/** G6-69 (prośba sesji 4): sędziowie hali / plaży dla rdzenia bez MeczLive — zespół z profilu dyscypliny i obsady meczu
+ *  (futsalPlaza/sedziowie.obsadaFP: sedzia, drugi, trzeci?, czas?). Futsal: Przepisy Gry w Futsal FIFA 2025/26, Przepis 5–6
+ *  (sędzia i drugi sędzia na boisku; trzeci sędzia i mierzący czas przy stoliku). Plaża: Przepisy Gry w Piłkę Nożną Plażową FIFA
+ *  2024/25, Przepis 5–6 (dwóch sędziów, trzeci sędzia, mierzący czas). Bez obsady — dwóch sędziów na boisku. Wyjątek nie zatrzymuje
+ *  meczu (pusta lista). */
+export function aiSedziowHaliDlaRdzenia(dyscyplina: DyscyplinaHali, opcje: { obsada?: { trzeci?: string; czas?: string }; stronaStolika?: 1 | -1 } = {}): (mr: MigawkaSedziow) => DecyzjeSedziow {
+  const z: ZespolHali = { dyscyplina, stronaStolika: opcje.stronaStolika ?? 1, trzeci: !!opcje.obsada?.trzeci, czasowy: !!opcje.obsada?.czas };
+  return (mr) => { try { return decyzjeHali(mr, z); } catch { return { intencje: [] }; } };
 }

@@ -4,18 +4,20 @@
 import { KOLUMNY } from "./karty";
 
 export const ATLAS_W = 384, ATLAS_H = 256;
-let atlas: HTMLCanvasElement | null = null;
+let atlas: HTMLCanvasElement | null = null, atlas4k: HTMLCanvasElement | null = null;
 
 function los(z: number) { let a = z >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-/** Płótno atlasu (tworzone raz). null bez DOM. */
-export function atlasWlosow(): HTMLCanvasElement | null {
-  if (atlas) return atlas;
+/** Płótno atlasu (tworzone raz). null bez DOM. `skala` 3 — atlas postaci 4K (1152×768: 3× więcej i węższy zakres jasności nitek,
+ *  półprzezroczysty podkład kosmyka w środku karty — z bliska bez ziarna jasnych nitek i prześwitów między kartami, vs Gra B N10). */
+export function atlasWlosow(skala = 1): HTMLCanvasElement | null {
+  if (skala === 1 && atlas) return atlas;
+  if (skala !== 1 && atlas4k) return atlas4k;
   if (typeof document === "undefined") return null;
-  const c = document.createElement("canvas"); c.width = ATLAS_W; c.height = ATLAS_H;
+  const S = skala, c = document.createElement("canvas"); c.width = ATLAS_W * S; c.height = ATLAS_H * S;
   const g = c.getContext("2d"); if (!g) return null;
-  g.clearRect(0, 0, ATLAS_W, ATLAS_H); g.lineCap = "round";
-  const W = ATLAS_W / KOLUMNY, H = ATLAS_H;
+  g.clearRect(0, 0, ATLAS_W * S, ATLAS_H * S); g.lineCap = "round";
+  const W = ATLAS_W * S / KOLUMNY, H = ATLAS_H * S;
   const r = los(0x5eed1234);
   const wlos = (x0: number, kol: number, f: (t: number) => number, gr: number, jas: number, alfa: number, dlug = 1) => {
     const n = 24; let px = x0 + f(0), py = 0;
@@ -24,12 +26,17 @@ export function atlasWlosow(): HTMLCanvasElement | null {
       const x = x0 + f(t), y = t * H;
       const brzeg = Math.min(1, Math.min(x - kol * W, (kol + 1) * W - x) / (W * 0.18)); // miękkie brzegi karty
       const a = alfa * Math.max(0, brzeg) * (t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3 * 0.85);
-      g.strokeStyle = `rgba(${jas},${jas},${jas},${a.toFixed(3)})`; g.lineWidth = gr * (1 - t * 0.35);
+      g.strokeStyle = `rgba(${jas},${jas},${jas},${a.toFixed(3)})`; g.lineWidth = gr * S * (1 - t * 0.35);
       g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); px = x; py = y;
     }
   };
   for (let kol = 0; kol < KOLUMNY; kol++) {
     const x0 = kol * W;
+    if (S > 1 && kol <= 3) { // 4K: podkład kosmyka — miękka masa włosów pod nitkami (środek karty, zanika ku brzegom i końcówce)
+      for (let y = 0; y < H; y += 2) { const t = y / H, a = 0.42 * (t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28);
+        const gr = g.createLinearGradient(x0, 0, x0 + W, 0); gr.addColorStop(0, "rgba(150,150,150,0)"); gr.addColorStop(0.28, `rgba(150,150,150,${a.toFixed(3)})`); gr.addColorStop(0.72, `rgba(150,150,150,${a.toFixed(3)})`); gr.addColorStop(1, "rgba(150,150,150,0)");
+        g.fillStyle = gr; g.fillRect(x0, y, W, 2); }
+    }
     if (kol === 4) { // warkocz: zachodzące na siebie „ogniwa” splotu z pasmami
       for (let s = 0; s < 9; s++) { const yc = (s + 0.5) * H / 9, strona = s % 2 ? 1 : -1;
         for (let k = 0; k < 26; k++) { const o = (r() - 0.5) * 6, j = Math.round(120 + r() * 135);
@@ -37,11 +44,11 @@ export function atlasWlosow(): HTMLCanvasElement | null {
           g.beginPath(); g.moveTo(x0 + W / 2 - strona * W * 0.36 + o, yc - H / 18 + o); g.quadraticCurveTo(x0 + W / 2 + strona * W * 0.1, yc + o, x0 + W / 2 + strona * W * 0.34 + o * 0.5, yc + H / 14 + o); g.stroke(); } }
       continue;
     }
-    const ile = [70, 46, 56, 60, 0, 34][kol];
+    const ile = [70, 46, 56, 60, 0, 34][kol] * (S > 1 ? 3 : 1);
     for (let k = 0; k < ile; k++) {
       const kepka = kol === 1 ? Math.floor(r() * 5) : -1;
       const xs = kepka >= 0 ? x0 + W * (0.18 + kepka * 0.16) + (r() - 0.5) * W * 0.12 : x0 + W * (0.12 + r() * 0.76);
-      const faza = r() * 6.28, dr = (r() - 0.5) * W * 0.12, jas = Math.round(110 + r() * 145), alfa = 0.55 + r() * 0.45;
+      const faza = r() * 6.28, dr = (r() - 0.5) * W * 0.12, jas = Math.round(S > 1 ? 135 + r() * 85 : 110 + r() * 145), alfa = 0.55 + r() * 0.45;
       const f = kol === 0 ? (t: number) => dr * t + Math.sin(t * 3 + faza) * 0.6
         : kol === 1 ? (t: number) => dr * t * 0.6 + (W * 0.5 + x0 - xs) * t * t * 0.25
         : kol === 2 ? (t: number) => Math.sin(t * 9 + faza) * W * 0.08 + dr * t
@@ -50,5 +57,5 @@ export function atlasWlosow(): HTMLCanvasElement | null {
       wlos(xs, kol, f, kol === 5 ? 2.2 + r() * 1.6 : kol === 3 ? 1.1 + r() * 0.7 : 0.7 + r() * 0.7, jas, alfa, kol === 0 || kol === 1 ? 0.75 + r() * 0.25 : 1);
     }
   }
-  atlas = c; return c;
+  if (S === 1) atlas = c; else atlas4k = c; return c;
 }

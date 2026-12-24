@@ -224,9 +224,9 @@ export function startMuzyki() {
   if (!muzykaWlaczona() || timer) return;
   const c = ac(); if (!c) return;
   if (!master) zbudujLancuch(c);
+  if (duck) duck.gain.value = licznikWyciszen > 0 ? 0 : 1;
   // na start gry motyw menu (jeden plik); potem playlista od zapisanego miejsca
   if (pierwszyStart) { pierwszyStart = false; const m = UTWORY.findIndex((u) => u.id === "menu-glowne"); if (m >= 0) idx = m; }
-  if (duck) duck.gain.value = licznikWyciszen > 0 ? 0 : 1;
   uruchomUtwor(idx);
   timer = setInterval(petla, 50);
   powiadom();
@@ -380,12 +380,11 @@ export function muzykaKontekstu(przeznaczenie: string, id?: string): boolean {
 }
 /** Sesja 7: przerwa w meczu hali / plaży (przerwa między połowami futsalu, między tercjami piłki plażowej) — jak na arenie:
  *  z nagłośnienia leci muzyka (utwór „plaża” / „hala”), po wznowieniu gry znów cisza. `trwa=false` — koniec przerwy. */
-let przerwaFP = false; // para wywołań: licznik wyciszeń (wycisz) zdejmuje i przywraca jedno wyciszenie meczu
 export function przerwaMeczuFP(dysc: "futsal" | "plaza", trwa: boolean): void {
-  if (!trwa) { if (przerwaFP) { przerwaFP = false; wycisz(true); } return; }
-  if (przerwaFP || !muzykaWlaczona()) return;
+  if (!trwa) { wycisz(true); return; }
+  if (!muzykaWlaczona()) return;
   if (!timer) startMuzyki();
-  muzykaKontekstu(dysc === "plaza" ? "plaża" : "hala"); przerwaFP = true; wycisz(false);
+  muzykaKontekstu(dysc === "plaza" ? "plaża" : "hala"); wycisz(false);
 }
 /** Nazwa stylu utworu do odtwarzacza. */
 export const nazwaStylu = (u: Utwor) => u.styl ?? NAZWA_GATUNKU[u.gatunek];

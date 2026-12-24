@@ -74,7 +74,7 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 ## Sygnały — IFAB Przepis 5.6 i 6.6 (grafiki), „Body language, communication and whistle”
 
 **Sygnały z grafik IFAB:**
-- sędzia: wrzut, karny, wolny pośredni (ręka w górze do dotknięcia piłki przez innego zawodnika), wolny bezpośredni, korzyść, rożny, od bramki, kartki, „Check” (palec przy słuchawce, druga ręka wyciągnięta), „Review” (sygnał TV);
+- sędzia: wrzut, karny, wolny pośredni (ręka w górze do wykonania i dotknięcia piłki przez innego zawodnika — `trzymajPosredni` ze zdarzeń: wykonanie, potem przyjęcie / odbiór / obrona / mur / zagranie innego / wyjście z gry; IFAB Przepis 13: „is maintained until the kick has been taken and the ball touches another player, goes out of play or it is clear that a goal cannot be scored directly”, theifab.com/laws/latest/free-kicks; pkt 38), wolny bezpośredni, korzyść, rożny, od bramki, kartki, „Check” (palec przy słuchawce, druga ręka wyciągnięta), „Review” (sygnał TV);
 - asystent: zmiana, wrzut, rożny, rzut wolny (chorągiewka w górę z machnięciem, potem kierunek), od bramki, spalony (1, potem 2a/2b/2c: bliższa / środek / dalsza część boiska).
 
 **Zasady wykonania (tekst wytycznych):**
@@ -137,6 +137,14 @@ Działanie jest deterministyczne: czysta funkcja migawki, bez `Math.random`, ten
 Piłka idzie tam po prostych między punktami sekwencji silnika, a linia obrony to piłka − 12 m.
 Wynik: sędzia ok. 9,3 km, asystenci 4,3–4,5 km.
 
+## Odliczanie 5 s (11-os.)
+
+Klip studia: `sedziaOdliczanie` (uniesiona ręka, palce 5 → 1, pole `licznik`). Sędzia odlicza:
+- gdy bramkarz kontroluje piłkę rękami, od 3. do 8. sekundy (`bramkarzZPilka.od` z rdzenia). IFAB Przepis 12.3: „The referee will decide when the goalkeeper has control of the ball and the eight seconds begin … will visually count down the last five seconds with a raised hand”, potem rzut rożny (decyzja silnika);
+- przy celowym opóźnianiu wrzutu albo rzutu od bramki (`opoznienie` z rdzenia, gdy silnik zgłosi `odliczanie5s`): gwizdek i 5 s. Przepisy 15.2 / 16.2: „the referee will whistle and signal the start of a five-second countdown … visually count down the five seconds with a raised hand”.
+
+Do sesji 4: rdzeń 11-os. powinien wypełniać `bramkarzZPilka` i `opoznienie` w migawce sędziów. Parytet 199.
+
 ## Futsal i piłka plażowa (`hala.ts`)
 
 Mechanizm jest ten sam: czysta funkcja migawki, decyzje z silnika, tylko sposób.
@@ -169,7 +177,7 @@ API: `decyzjeHali(migawka, { dyscyplina, stronaStolika, trzeci, czasowy })`, rol
 - czas dla drużyny (time-out);
 - faul akumulowany po korzyści.
 
-**Brakujące klipy:** `sedziaOdliczanie4s`, `sedziaPiatyFaul`, `sedziaCzas`, `sedziaFaulAkumulowany`, `czasowySygnal`.
+**Brakujące klipy:** `futsalOdliczanie`, `sedziaPiatyFaul`, `futsalCzas`, `sedziaFaulAkumulowany`, `czasowySygnal`.
 Intencja niesie dla nich klip zastępczy (lista dla studia ruchu sesji 4).
 
 ## Luki (MODEL GRY, do weryfikacji)
@@ -196,3 +204,10 @@ Intencja niesie dla nich klip zastępczy (lista dla studia ruchu sesji 4).
 **Laboratorium:**
 - próba na odgrywaczu to 4 mecze (34 s na mecz) — do powtórzenia na 200 meczach razem z laboratorium sesji 4;
 - przyspieszenie sędziego powyżej 26 m i przyrost 0,4 m/s na metr dobrano na odgrywaczu (MODEL).
+
+## Sędziowie hali dla rdzenia bez MeczLive (G6-69)
+
+`aiSedziowHaliDlaRdzenia(dyscyplina, { obsada, stronaStolika })` buduje zespół z obsady meczu (`futsalPlaza/sedziowie.obsadaFP`:
+trzeci sędzia i mierzący czas, gdy są) i zwraca funkcję migawka → intencje (`decyzjeHali`). Bez obsady na boisku jest dwóch
+sędziów. Źródła: Przepisy Gry w Futsal FIFA 2025/26 i Piłki Nożnej Plażowej FIFA 2024/25, Przepis 5 („The Referees”, s. 43)
+i 6 („The Other Match Officials”, s. 50). Test: sekcja 199.

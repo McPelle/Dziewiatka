@@ -20,7 +20,7 @@ export const SZORSTKOSC_SKORY = 0.75;
 export const GLSL_SKORA_JEDNOLITA = /* glsl */ `
 vec3 skoraJednolita(vec3 alb, float jas){
   if (jas <= 0.0) return alb;
-  return max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, mix(1.08, 1.38, smoothstep(0.05, 0.2, jas))), 0.0) * 1.08;
+  return max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, mix(1.0, 1.04, smoothstep(0.05, 0.2, jas))), 0.0) * 1.03; // 2.1.20 (sesja 5, E2): było ×1,38 nasycenia i ×1,08 jasności — jasna karnacja żółto-pomarańczowa, „plastik” (pomiar vs Gra B N10)
 }
 `;
 
@@ -28,8 +28,8 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
   if (jas <= 0) return alb.clone();
-  const l = alb.r * 0.3 + alb.g * 0.55 + alb.b * 0.15, k = 1.08 + (1.38 - 1.08) * smooth(0.05, 0.2, jas);
-  const f = (c: number) => Math.max(0, l + (c - l) * k) * 1.08;
+  const l = alb.r * 0.3 + alb.g * 0.55 + alb.b * 0.15, k = 1.0 + (1.04 - 1.0) * smooth(0.05, 0.2, jas);
+  const f = (c: number) => Math.max(0, l + (c - l) * k) * 1.03;
   return new THREE.Color(f(alb.r), f(alb.g), f(alb.b));
 }
 /** Jasność karnacji dla ożywienia (z płaskiej karnacji twarzModelu: skoraPlaska). */
@@ -84,6 +84,9 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
     else if ((czesc === "Dlonie" || czesc === "Przedramie") && m.map && m.userData?.skoraPostaci) reczne.push(ms);
   });
   if (!skora) return;
+  // 2.1.20: bose stopy (plaża) — ten sam materiał co skóra ciała (po twarzModelu: shader twarzy, nasycenie, pory); osobny materiał
+  // dawał szew tonu przy kostce (granica części Skora/Stopy)
+  korzen.traverse((o) => { const ms = o as THREE.Mesh; if (ms.isMesh && o.userData.czesc === "Stopy") ms.material = skora!.material; });
   const matS = skora.material as THREE.MeshStandardMaterial, mnoznik = matS.color, mapa = matS.map;
   const sNogi = (mapa && sredniaTekstury(skora.geometry, mapa, PAS_NOGI)) || SREDNIA_DOMYSLNA;
   // wzorzec: średnia tekstury skóry nóg (siatka „Skora”, ten sam materiał co twarz) — pomiar: twarz/szyja ±1–2% od uda

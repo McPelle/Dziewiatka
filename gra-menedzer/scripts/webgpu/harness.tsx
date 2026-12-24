@@ -11,12 +11,17 @@ import { ScenaNaglowka } from "../../src/ui/tlo3d/ScenaNaglowka";
 import { BiuroTrenera3D } from "../../src/ui/menu/BiuroTrenera3D";
 import { Stadion3DMenu } from "../../src/ui/three/Stadion3DMenu";
 import { MapaWojewodztwa } from "../../src/ui/MapaWojewodztwa";
+import { wczytajDaneGry } from "../../src/ui/zapis";
 
 const q = new URLSearchParams(location.hash.slice(1));
-const s: any = nowaGra("Pomiar");
-const nazwa = q.get("klub") ?? "Lech Poznań";
-const klub: any = Object.values(s.kluby).find((k: any) => k.nazwa === nazwa) ?? Object.values(s.kluby)[0];
-s.mojKlub = klub.id;
+// dane leniwe (kariery, przynależność, UEFA…) przed nowaGra — jak w grze (zapis.ts); bez tego menu-stadion: „karieryStare nie są wczytane”
+let s: any, klub: any;
+function przygotujGre() {
+  s = nowaGra("Pomiar");
+  const nazwa = q.get("klub") ?? "Lech Poznań";
+  klub = Object.values(s.kluby).find((k: any) => k.nazwa === nazwa) ?? Object.values(s.kluby)[0];
+  s.mojKlub = klub.id;
+}
 
 /** Scena kontrolna: wyłącznie zgodna z WebGPU — niebo studia pogody (port TSL), 400 brył MeshStandard, cienie słońca, mgła. */
 function Kontrolna() {
@@ -74,4 +79,4 @@ function Aplikacja() {
   (window as any).__harness = { ustaw: (w: boolean) => { setWid(w); if (w) setKlucz((k) => k + 1); } };
   return <div style={{ position: "fixed", inset: 0, background: "#0b1622" }}>{wid && <Scena key={klucz} id={q.get("scena") ?? "kontrolna"} />}</div>;
 }
-createRoot(document.getElementById("root")!).render(<Aplikacja />);
+wczytajDaneGry().catch((e) => console.error("dane gry:", e)).then(() => { przygotujGre(); createRoot(document.getElementById("root")!).render(<Aplikacja />); });

@@ -14,7 +14,7 @@ for _s, _x in (('L', 1), ('R', -1)):
     NEUTRAL.update({_s + '_gx': _x * 0.125, _s + '_gy': -0.13, _s + '_lift': 0.0, _s + '_pitch': 0.0, _s + '_yaw': _x * 6.0, _s + '_roll': 0.0,
                     _s + '_kp': _x * 4.0, _s + '_kpe': 0.0, _s + '_w': 0.0, _s + '_bx': _x * 0.1, _s + '_by': -0.05, _s + '_bz': -0.9,
                     _s + '_abd': 52.0, _s + '_sw': 0.0, _s + '_tw': 0.0, _s + '_el': 14.0, _s + '_ik': 0.0,
-                    _s + '_hx': _x * 0.16, _s + '_hy': -0.3, _s + '_hz': 1.2, _s + '_ex': _x * 1.0, _s + '_ez': -0.5, _s + '_piesc': 0.0})
+                    _s + '_hx': _x * 0.16, _s + '_hy': -0.3, _s + '_hz': 1.2, _s + '_ex': _x * 1.0, _s + '_ez': -0.5, _s + '_piesc': 0.0, _s + '_wskaz': 0.0})
 
 
 def monotoniczny(klucze, t):
@@ -91,6 +91,7 @@ class Akcja:
                     obecna = sz.pozycja('hand_' + st); cel = obecna.lerp(cel, w[S_ + '_ik'])
                 sz.reka(st, cel, Vector((w[S_ + '_ex'], 0.35, w[S_ + '_ez'])).normalized())
             if w[S_ + '_piesc'] > 0.01: piesc(sz, st, w[S_ + '_piesc'])
+            elif w.get(S_ + '_wskaz', 0) > 0.01: piesc(sz, st, w[S_ + '_wskaz'], bez=('index',))  # palec wskazujący wyprostowany
         # —— nogi: punkt palców na murawie (blokada) albo względem miednicy; blend wagą _w
         cele = []
         for st, S_, sx in (('l', 'L', 1), ('r', 'R', -1)):
@@ -128,8 +129,9 @@ class Akcja:
         return {'brak_zasiegu': brak}
 
 
-def piesc(sz, st, k):
+def piesc(sz, st, k, bez=()):
     for pal in ('index', 'middle', 'ring', 'pinky'):
+        if pal in bez: continue
         for i, kat in (('01', 70), ('02', 85), ('03', 55)):
             n = f'{pal}_{i}_{st}'
             if n in sz.lok: sz.ustaw(n, sz.lok[n] @ Quaternion(Vector((1, 0, 0)), math.radians(kat * k)))

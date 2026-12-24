@@ -307,6 +307,90 @@ Lab 40 meczów z polem: dystans 10,81 km, > 20 km/h 989 m, sprinty 50,1, gole 3,
   
   Parytet 199 ma +3 kontrole (10/10 sytuacji). Luka: DFKSAF — brak rodzaju w migawce.
 
+## Rozegranie bramkarza w AI sesji 6 (prośba sesji 4)
+
+Sesja 4 (e4b8bb7b8) przekazuje decyzję nosiciela do rdzenia. Moje AI dawało bramkarzowi tylko krótkie podania. Powody:
+- przy podaniu „ktokolwiek” celowało w odbiorcę z sekwencji;
+- przy wolnym wyborze bramkarz prowadził piłkę (227 z 773 decyzji).
+
+Zmiany:
+- bramkarz bez prowadzenia i dryblingu;
+- swobodny wybór przy kto = „?”;
+- premia za długie podanie do przodu 0,026 × styl.
+
+Lab sesji 4, 40 meczów, `DLUGIE_BRAMKARZA` = 0:
+- podania bramkarza ≥ 32 m: 45,1% (norma 47 ± 5);
+- podania 970, celność 82,3%, gole 3,02;
+- dystans 10,08 km, > 20 km/h 756 m, sprinty 44,1;
+- parytet 3D = silnik.
+
+Parytet 191 ma +1 kontrolę. Sesja 4 może usunąć stałą. Bez tego oba mechanizmy się sumują.
+
+## Klipy sygnałów sędziów (studio ruchu sesji 4)
+
+`sedziaAut`, `asystentFaul` i `technicznyTablica` działają już bez zastępczych. Futsalowe sygnały mają nazwy z GLB: `futsalOdliczanie`, `futsalCzas`.
+
+Luki:
+- `asystentWrzut`: studio ma tylko warianty L/P, a renderer nie dobiera wariantu, więc do tego czasu klip zastępczy `asystentChoragiewka`;
+- piąty faul akumulowany: grafika „Fifth accumulated foul” w *Futsal Laws of the Game 2025/26*, Practical Guidelines, Signalling, s. 127 — jedna ręka wyprostowana wysoko nad głową, lekko w bok, otwarta dłoń z rozłożonymi pięcioma palcami, druga ręka wzdłuż ciała;
+- tekst s. 165 („Assistant referee signals (mandatory)”): asystenci (trzeci sędzia i mierzący czas) „must give the signals for a team’s fifth accumulated foul … indicating with their arms the bench of the team that has committed its fifth accumulated foul”;
+- faul akumulowany po korzyści (sygnał do mierzącego czas i trzeciego sędziego, gdy piłka wyjdzie z gry): s. 129. Kroki I–II: przedramiona poziomo jedno nad drugim przed klatką, ruch na zmianę w górę i w dół (oba warianty). Krok III: jedna ręka w górze z wyprostowanym palcem wskazującym, druga poziomo w bok, w stronę faulującej drużyny (dwa warianty lustrzane).
+
+## Kolejka (7)–(11)
+
+- **(7) DFKSAF:** rodzaj `dfksaf` w `PrzepisMigawki` i `StalyFragment`; ustawienie wg Przepisu 13 s. 96 (bez muru, 5 m, za piłką, poza polem karnym). W 11-os. traktowany jak wolny. Do sesji 4: podawać rodzaj w migawce hali.
+- **(8) Lotny bramkarz:** „U” 5 na 4 na połowie rywala, sprint do bramki po stracie, decyzja `uzyjLotnegoBramkarza` (MODEL; FIFA TSG 2024: 4,2% / 6,5%).
+- **(9) Plaża:** przewrotka i wolej (`technika`), podania górą na piasku (FIFA TSG 2024: 245 przewrotek w 16 meczach). N1–N14 nie pokazują plaży.
+- **(10) Rzut od bramki:** Przepis 16, krótko albo długo z instrukcji „wznowienie” (wrzut z Przepisem 15.2 był już wcześniej).
+- **(11) Bramkarz sam na sam:** skraca kąt (4,2 m przy piłce 12 m), gotowość przed strzałem, wyjście do wypuszczonej piłki.
+
+Lab sesji 4 (40 meczów, `DLUGIE_BRAMKARZA` = 0):
+- gole 3,02, podania 970, celność 82,2%, faule 26,5, spalone 3,3;
+- dystans 10,07 km, > 20 km/h 753 m, sprinty 43,7;
+- podania bramkarza ≥ 32 m 44,4%;
+- parytet 3D = silnik.
+
+## G6-31: bieg wg pozycji (Bradley i in. 2009) i odliczanie 5 s sędziego
+
+**Bieg > 14,4 km/h na 90 min** (przed → po, Bradley 2009):
+- boczni pomocnicy: 4156 → 3136 m (3138);
+- środkowi pomocnicy: 4224 → 3125 m (2825);
+- boczni obrońcy: 3478 → 2538 m (2605);
+- napastnicy: 3538 → 2386 m (2341);
+- środkowi obrońcy: 3076 → 1939 m (1834).
+
+Zmiany: tempo dojścia 0,3 / 0,07 i mnożniki pozycji (MODEL). Lab 40 meczów: 9,82 km, > 20 km/h 713 m, sprinty 43,5, podania bramkarza ≥ 32 m 50,6%, wszystko w normie.
+
+**Odliczanie 5 s** (e14b17fbe), klip `sedziaOdliczanie` z licznikiem 5 → 1:
+- bramkarz z piłką w rękach od 3. do 8. s (IFAB 12.3);
+- celowe opóźnianie wrzutu i rzutu od bramki, z gwizdkiem (IFAB 15.2 / 16.2).
+
+**Regresja świeżości w karierze zawodnika** (e4322c6fe): plan asystenta działa tylko w karierze menedżera. latka203 G: 57,4% wobec 67,6% (limit 15 pp).
+
+## G6-52…G6-55: bramkarz gracza, zmęczenie w 3D, zmiany w autogrze (23.12)
+
+| Punkt | Commit | Było → jest | Źródło |
+|---|---|---|---|
+| G6-53 zmęczenie w tempie AI 3D | ff31bddc3 | bieg > 14,4 km/h, ostatnie 15 vs pierwsze 15 min: −6% → −22% | Bradley i in. 2009 (−20…−26%) |
+| G6-52 bramkarz gracza z piłką | b4d0600b1 | stoperzy na boki pola karnego 0 → 30/30, pole bramkowe wolne | IFAB Przepis 1; MODEL |
+| G6-54 sprinty 75–90′ | 324975b1f | pomiar −5% (dane −15…−30%); poprawki AI w szumie → nie wprowadzone, przekazane sesji 4 (vMax rdzenia) | Bradley 2009 |
+| G6-55 kondycja z silnika w 3D | bff60ee8e | zmęczony w silniku (40) wolniej w 3D 0/111 → 111/111 | kondycja silnika |
+
+| G6-57 wybór wznowienia bramkarza gracza | e860bd49b | wykop → koledzy pod wykop 0/30 → 30/30 (pole `zamiarBramkarza`, wypełnia rdzeń sesji 4) | IFAB Przepis 11; MODEL |
+| G6-58 lotny bramkarz gracza (futsal) | b93929a7c | w bramce: system 5 na 4 → zwykły | MODEL |
+| G6-60 poprawka G6-52/57 w hali | 95252eab6 | cele 11-osobowe na boisku 40 × 20 → system hali | IFAB Przepis 1 |
+| G6-62 wprowadzenie ręką, plaża bez wykopu z rąk | 86d80ee3d, 225f59268 | rzut od bramki w hali: kopnięcie → wyrzut; plaża ≥ 30 m: wykop → wyrzut | Piłka Plażowa FIFA 2024/25 P16 s. 104, P12 s. 75; Futsal FIFA 2025/26 P16 s. 111 |
+| G6-63 wydajność A/B | — | ten sam stan.json, 3 przebiegi: mediana iPhone ×4 1,20 → 0,79, Android ×6 0,93 → 0,98 ms/tick (rozrzut) | pomiar |
+| G6-64 bramkarz hali 4 s | b5f4664df | test 6/6 (AI już zgodne, bez zmiany kodu) | P12 plaży s. 75, futsalu s. 76 |
+| G6-66 pomiar wydajności w repo | ef88a7580 | rozgrzewka 500 ticków + mediana z 5: rozrzut Android ×6 ±100% → ±6% (0,53–0,59 ms/tick) | `scripts/mecz3d-ai/wydajnosc` |
+| G6-67 sankcja za wykop z rąk (plaża) | — | 3D: przewinienie nie występuje (od G6-62). W silniku sesji 3 go nie ma; brak danych o częstości, bez modelu na oko | P12 plaży s. 75 |
+
+* **Uzgodnienie BR ≥ 32 m z sesją 4:** czysty aac74d69d 29,9%, po scaleniu z tą gałęzią 45,5% (norma 47 ± 5). Różnica tylko w
+  `BAZA_DLUGIE_BR` (−0,01 na stanie sesji 4, +0,03 tutaj).
+* **Zmiany w autogrze (zgłoszenie sesji 3):** `dograjDoKonca` ustawia `m.asystent` na czas autogry. Pomiar (EK, 300 par, gracz − ta sama
+  drużyna AI): −0,05:−0,20 → −0,14:−0,05, zmiany 0,03 → 3,91 na mecz (AI 3,92). Kod przekazany sesji 3, bo hak `zmieniaGracz` jest na
+  jej gałęzi. Zostaje −0,14 w strzelonych (nie zmiany ani taktyka trenera) — do sprawdzenia przez sesję 3.
+
 ## Znalezione u innych (przegląd ostatniego wydania, https://mcpelle.github.io/Dziewiatka/, 22.12)
 
 * Wydanie ładuje się bez błędów strony i konsoli (przeglądarka 1600 px i iPhone 390×844).

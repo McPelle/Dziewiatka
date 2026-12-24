@@ -1,0 +1,109 @@
+// Łatka 2.1.18 — FUNDAMENT 4K: profile auto-jakości (słaby / średni / wysoki / 4K), rozgrzewka, rozdzielczość tekstur,
+// gęstość pikseli renderu, budżet pamięci tekstur (iOS: limit Safari). Czyste funkcje bez three.js i bez przeglądarki.
+//   npx tsx scripts/jakosc4k/tester.ts
+// Ten sam zestaw woła parytet trybów (sekcja 76) — sprawdzenieJakosci4k() zwraca listę [warunek, opis].
+import {
+  PARAMETRY, PROFILE, wykryjProfil, krokRozgrzewki, nowaRozgrzewka, rozmiarTekstury, dprSceny, budzetTeksturMB, bajtyTekstury,
+  obnizProfil, iosProMax, mapaCieni, probkiMsaa, tlumProfilu, ustawCechy, profilAktywny, ustawUstawienieProfilu, zapiszKorekte, lekkaDomyslna, type CechyUrzadzenia,
+} from "../../src/ui/jakosc4k/profil";
+import { BudzetTekstur } from "../../src/ui/jakosc4k/budzet";
+import { INWENTARZ_4K, licznik4K } from "../../src/ui/jakosc4k/inwentarz";
+import * as fs from "node:fs";
+
+const baza: CechyUrzadzenia = { ios: false, android: false, iosWersja: 0, rdzenie: 8, pamiecGB: 8, dpr: 1, ekranW: 1920, ekranH: 1080, gpu: "ANGLE (Intel, Intel(R) UHD Graphics 620)", webgpu: false, maxTekstura: 16384 };
+export const URZADZENIA: Record<string, CechyUrzadzenia> = {
+  iphone17ProMax: { ...baza, ios: true, iosWersja: 26, rdzenie: 6, pamiecGB: undefined, dpr: 3, ekranW: 440, ekranH: 956, gpu: "Apple GPU", webgpu: true, maxTekstura: 16384 },
+  iphone13: { ...baza, ios: true, iosWersja: 18, rdzenie: 6, pamiecGB: undefined, dpr: 3, ekranW: 390, ekranH: 844, gpu: "Apple GPU", webgpu: false, maxTekstura: 16384 },
+  androidSlaby: { ...baza, android: true, rdzenie: 8, pamiecGB: 3, dpr: 2, ekranW: 360, ekranH: 800, gpu: "Mali-G52 MC2", maxTekstura: 8192 },
+  androidSredni: { ...baza, android: true, rdzenie: 8, pamiecGB: 6, dpr: 2.625, ekranW: 412, ekranH: 915, gpu: "Adreno (TM) 619", maxTekstura: 16384 },
+  androidMocny: { ...baza, android: true, rdzenie: 8, pamiecGB: 8, dpr: 3, ekranW: 412, ekranH: 915, gpu: "Adreno (TM) 750", maxTekstura: 16384 },
+  komputer4k: { ...baza, rdzenie: 16, pamiecGB: 8, dpr: 1.5, ekranW: 2560, ekranH: 1440, gpu: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)", maxTekstura: 16384 },
+  komputer: { ...baza },
+  programowy: { ...baza, gpu: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))" },
+};
+
+export function sprawdzenieJakosci4k(): [boolean, string][] {
+  const w: [boolean, string][] = []; const ok = (c: boolean, t: string) => w.push([c, t]);
+  const P = (k: string) => wykryjProfil(URZADZENIA[k]).profil;
+  // 1. wykrywanie
+  ok(P("iphone17ProMax") === "ultra" && iosProMax(URZADZENIA.iphone17ProMax), "iPhone 17 Pro Max (440×956 pt, DPR 3, WebGPU/iOS 26) → 4K");
+  ok(P("iphone13") === "slaby", "starszy iPhone → słaby (lekka grafika jak dotąd — bezpieczna pamięć Safari)");
+  ok(P("androidSlaby") === "slaby" && P("programowy") === "slaby", "słaby Android (3 GB) i renderer programowy → słaby");
+  ok(P("androidSredni") === "sredni" && P("androidMocny") === "wysoki", "Android średni (Adreno 619) → średni, flagowiec (Adreno 750, 8 GB) → wysoki");
+  ok(P("komputer4k") === "ultra" && P("komputer") === "wysoki", "komputer z mocnym GPU i ekranem 4K → 4K, zwykły komputer → wysoki");
+  ok(wykryjProfil({ ...URZADZENIA.komputer4k, maxTekstura: 2048 }).profil === "wysoki", "GPU bez tekstur 4096 nie dostaje 4K");
+  // 2. rozgrzewka
+  const st = nowaRozgrzewka("ultra", "ultra", 0); let t = 10000, z: string | null = null;
+  for (let i = 0; i < 200 && !z; i++) { t += 16; z = krokRozgrzewki(st, i % 30 === 0 ? 80 : 16.6, t); }
+  ok(z === null, "60 kl./s z pojedynczymi przycięciami — profil bez zmian (mediana)");
+  for (let i = 0; i < 200 && !z; i++) { t += 28; z = krokRozgrzewki(st, 28, t); }
+  ok(z === "wysoki", "4K poniżej ~48 kl./s → automatycznie wysoki");
+  const tDol = st.ostZmiana; let z2: string | null = null; for (let i = 0; i < 8000 && !z2; i++) { t += 7; z2 = krokRozgrzewki(st, 7, t); }
+  ok(z2 === "ultra" && st.ostZmiana - tDol >= 30000, "duży zapas przez ≥ 30 s → z powrotem 4K (nie wcześniej)");
+  let z3: string | null = null; for (let i = 0; i < 8000 && !z3; i++) { t += 7; z3 = krokRozgrzewki(st, 7, t); }
+  ok(z3 === null, "nigdy powyżej wykrytego sufitu");
+  const sl = nowaRozgrzewka("slaby", "slaby", 0); let z4: string | null = null; for (let i = 0; i < 300; i++) z4 = krokRozgrzewki(sl, 90, 10000 + i * 90) ?? z4;
+  ok(z4 === null && obnizProfil("slaby") === "slaby", "słaby to dno — bez dalszego obniżania");
+  // 3. tekstury
+  const R = (p: keyof typeof PARAMETRY, b: number, o = {}) => rozmiarTekstury(PARAMETRY[p], b, o);
+  ok(R("ultra", 1024) === 2048 && R("ultra", 2048) === 4096 && R("ultra", 4096) === 4096, "4K: ×2, maks. 4096");
+  ok(R("wysoki", 1024) === 1024 && R("sredni", 2048) === 2048 && R("wysoki", 4096) === 2048, "wysoki/średni: dzisiejsze rozmiary (bez regresji), maks. 2048");
+  ok(R("slaby", 2048) === 1024 && R("slaby", 512) === 512, "słaby: maks. 1024, mniejsze bez zmian");
+  ok(R("ultra", 2048, { gpuMax: 2048 }) === 2048, "4K ograniczone przez MAX_TEXTURE_SIZE GPU");
+  ok(R("ultra", 2048, { wolneB: bajtyTekstury(2048, 2048) }) === 2048 && R("ultra", 2048, { wolneB: 1 }) === 128, "brak miejsca w budżecie → bok połówkowany (min. 128)");
+  ok(Math.abs(bajtyTekstury(4096, 4096) / 1048576 - 85.3) < 0.2, "4096² RGBA z mipmapami ≈ 85 MB");
+  // 4. rozdzielczość renderu
+  const ip = URZADZENIA.iphone17ProMax;
+  ok(dprSceny(PARAMETRY.ultra, 3, ip.ekranW, ip.ekranH, 2) === 3, "4K na iPhonie Pro Max: natywne 3× (1320×2868)");
+  ok(dprSceny(PARAMETRY.ultra, 2, 3840, 2160, 2) === 2 && dprSceny(PARAMETRY.ultra, 1, 3840, 2160, 2) === 1, "4K nie schodzi poniżej sufitu sceny ani DPR urządzenia");
+  ok(Math.abs(dprSceny(PARAMETRY.ultra, 3, 1920, 1080, 1) - Math.sqrt(8.3e6 / (1920 * 1080))) < 0.01, "4K ponad sufit sceny — tylko w limicie 4K (8,3 Mpx)");
+  ok(dprSceny(PARAMETRY.wysoki, 3, 412, 915, 2) === 2 && dprSceny(PARAMETRY.sredni, 3, 412, 915, 2) === 2 && dprSceny(PARAMETRY.slaby, 3, 412, 915, 1.25) === 1.25, "niższe profile: ostrość scen jak dotąd");
+  ok(PROFILE.every((p) => dprSceny(PARAMETRY[p], 0.5, 300, 200, 2) >= 1), "nigdy poniżej 1 piksela na punkt");
+  // 4b. cienie, MSAA, tłum (2.1.18 krok 2)
+  ok(mapaCieni(PARAMETRY.ultra, 2048, 16384) === 4096 && mapaCieni(PARAMETRY.ultra, 1024, 16384) === 2048 && mapaCieni(PARAMETRY.ultra, 2048, 2048) === 2048, "cienie 4K: mapa ×2 (do 4096, w limicie GPU; auto-jakość meczu dalej schodzi)");
+  ok(mapaCieni(PARAMETRY.wysoki, 2048) === 2048 && mapaCieni(PARAMETRY.sredni, 2048) === 1024 && mapaCieni(PARAMETRY.slaby, 1024) === 1024, "cienie: wysoki jak dotąd, średni do 1024");
+  ok(probkiMsaa(PARAMETRY.ultra, 3) === 2 && probkiMsaa(PARAMETRY.ultra, 2) === 4 && probkiMsaa(PARAMETRY.wysoki, 2) === 4 && probkiMsaa(PARAMETRY.slaby, 1) === 0, "MSAA: 4 próbki jak dotąd, 4K przy natywnym 3× — 2 (gęstość pikseli wygładza)");
+  ok(tlumProfilu(PARAMETRY.ultra, true).maks === 9000 && tlumProfilu(PARAMETRY.ultra, true).budzet3d === 0, "tłum w lekkiej grafice jak dotąd (9000 sylwetek, bez kibiców 3D)");
+  ok(tlumProfilu(PARAMETRY.wysoki, false).maks === 22000 && tlumProfilu(PARAMETRY.wysoki, false).pelneDo === 40 && tlumProfilu(PARAMETRY.wysoki, false).budzet3d === 700, "tłum wysoki/średni jak dotąd (22 000, kibice 3D do 40 m, 700 na klatkę)");
+  ok(tlumProfilu(PARAMETRY.ultra, false).maks > 22000 && tlumProfilu(PARAMETRY.ultra, false).pelneDo === 60 && tlumProfilu(PARAMETRY.ultra, false).budzet3d === 1400, "tłum 4K: 32 000 sylwetek, kibice 3D do 60 m, 1400 na klatkę");
+  // 5. budżet pamięci
+  const B = new BudzetTekstur(100 * 1048576);
+  const a = B.zarejestruj(bajtyTekstury(2048, 2048), "murawa", "mecz"), b = B.zarejestruj(bajtyTekstury(1024, 1024), "baner", "mecz");
+  B.zarejestruj(bajtyTekstury(1024, 1024), "herb", "menu");
+  ok(B.stan().wpisy === 3 && Math.abs(B.stan().uzyteMB - 32) < 0.2 && B.odmowy === 0, "licznik: 3 tekstury ≈ 32 MB");
+  B.zwolnij(a); B.zwolnij(a); ok(Math.abs(B.stan().uzyteMB - 10.7) < 0.2, "dispose zwalnia raz (podwójne zwolnienie bez skutku)");
+  ok(B.zwolnijScene("mecz") > 0 && B.stan().wpisy === 1 && B.wpisySceny("mecz").length === 0 && b > 0, "zmiana sceny: wpisy sceny zwolnione, inne zostają");
+  B.zarejestruj(bajtyTekstury(4096, 4096), "x", "mecz"); B.zarejestruj(bajtyTekstury(4096, 4096), "y", "mecz");
+  ok(B.odmowy === 1 && B.szczytB > B.limitB && B.wolneB === 0, "przekroczenie limitu liczone (odmowy), wolne = 0 → nowe tekstury się zmniejszają");
+  ok(budzetTeksturMB(PARAMETRY.ultra, true) === 512 && budzetTeksturMB(PARAMETRY.ultra, false) === 768 && budzetTeksturMB(PARAMETRY.slaby, true) <= 96, "iOS: niższy sufit budżetu (Safari) — 4K 512 MB");
+  // 6. ustawienie gracza / Auto (localStorage zastępczy)
+  const mapa = new Map<string, string>(); const g = globalThis as unknown as { window?: unknown };
+  const stary = g.window; g.window = { localStorage: { getItem: (k: string) => mapa.get(k) ?? null, setItem: (k: string, v: string) => void mapa.set(k, v), removeItem: (k: string) => void mapa.delete(k) } };
+  try {
+    ustawCechy(URZADZENIA.iphone17ProMax);
+    ok(profilAktywny().profil === "ultra" && !profilAktywny().reczny && lekkaDomyslna(true) === false, "Auto na iPhonie Pro Max: 4K i pełna grafika (bez domyślnej lekkiej)");
+    zapiszKorekte("wysoki"); ok(profilAktywny().profil === "wysoki" && mapa.get("dz_profil_korekta") === "1", "korekta rozgrzewki zapamiętana (następne sceny: wysoki)");
+    ustawUstawienieProfilu("slaby"); ok(profilAktywny().profil === "slaby" && profilAktywny().reczny && mapa.get("dz_lekka") === "1" && !mapa.has("dz_profil_korekta"), "wybór gracza: słaby = lekka grafika");
+    zapiszKorekte("sredni"); ok(profilAktywny().profil === "slaby", "rozgrzewka nie zmienia wyboru gracza");
+    ustawUstawienieProfilu("ultra"); ok(mapa.get("dz_lekka") === "0" && profilAktywny().profil === "ultra", "wybór 4K wyłącza lekką grafikę");
+    ustawUstawienieProfilu("auto"); ok(!mapa.has("dz_profil") && !mapa.has("dz_lekka") && profilAktywny().profil === "ultra", "Auto oddaje decyzję auto-jakości");
+    ustawCechy(URZADZENIA.iphone13); ok(lekkaDomyslna(true) === true, "starszy iPhone w Auto: lekka grafika jak dotąd");
+  } finally { g.window = stary; ustawCechy(null); }
+  // ——— ŹRÓDŁO 4K (wymóg gracza 22.12): każdy element ma wersję 4096 px; niższe profile tylko zmniejszają ———
+  ok(R("ultra", 4096) === 4096 && R("wysoki", 4096) === 2048 && R("sredni", 4096) === 2048 && R("slaby", 4096) === 1024, "źródło 4096: profil 4K 4096, wysoki/średni 2048, słaby 1024 (automatyczne zmniejszenie)");
+  ok(PARAMETRY.ultra.etykieta === "4K", "najwyższy profil nazywa się „4K”");
+  { const T = fs.readFileSync("src/ui/jakosc4k/tekstury3d.ts", "utf8"); ok(/export const ZRODLO_4K = 4096/.test(T) && /export function zrodlo4k\(proporcja = 1\): number \{ return rozmiar4k\(ZRODLO_4K, proporcja\); \}/.test(T), "zrodlo4k(): jedno źródło 4096 dla wszystkich elementów"); }
+  // inwentarz: element ze statusem 4K musi mieć potwierdzenie w kodzie; liczba N/M rośnie z łatkami (próg = stan po 2.1.18)
+  { const zle = INWENTARZ_4K.filter((e) => e.status === "4K" && !(e.kontrola && new RegExp(e.kontrola).test(fs.readFileSync(e.plik, "utf8"))));
+    const { n, m } = licznik4K(), md = fs.readFileSync("src/ui/jakosc4k/INWENTARZ_4K.md", "utf8");
+    ok(!zle.length, `elementy ze źródłem 4K: ${n}/${m} — każdy potwierdzony w kodzie${zle.length ? ` — BEZ POTWIERDZENIA: ${zle.map((e) => e.element).join("; ")}` : ""}`);
+    ok(n >= 9 && m >= 47, `inwentarz nie maleje (próg 2.1.18: 9/47; dziś ${n}/${m})`);
+    ok(md.includes(`Elementy ze źródłem 4K: ${n}/${m}`) && INWENTARZ_4K.every((e) => md.includes(e.element)), "INWENTARZ_4K.md zgodny z danymi (wszystkie elementy, licznik)"); }
+  return w;
+}
+
+if (process.argv[1]?.includes("jakosc4k")) {
+  const w = sprawdzenieJakosci4k(); let bl = 0;
+  for (const [c, t] of w) { console.log(`${c ? "✓" : "✗"} ${t}`); if (!c) bl++; }
+  console.log(bl ? `\nBŁĘDY: ${bl}` : `\nOK — fundament 4K (${w.length} kontroli)`); process.exit(bl ? 1 : 0);
+}

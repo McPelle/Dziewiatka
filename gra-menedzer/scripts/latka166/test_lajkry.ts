@@ -30,11 +30,11 @@ const ok = (w: boolean, t: string) => { testy++; console.log(`${w ? "✓" : "✗
     const dl = u.spodnieBramkarza ? "spodnie" : u.lajkry?.dlugosc; if (!dl) continue;
     licz[dl] = (licz[dl] ?? 0) + 1;
     const c = ciecieLajkr(dl, i * 104729);
-    if (dl === "krotkie" || dl === "udo") { const mm = Math.round((BRZEG_SPODENEK - c) * 1000); if (mm !== 0) { wystaje++; if (przyk.length < 3) przyk.push(`${dl} ${mm} mm`); } }
+    if (dl !== "spodnie") { /* 2.1.18: lajkry każdej długości (też kolano/łydka z DNA) = dół nogawki — decyzja gracza 22.12 */ const mm = Math.round((BRZEG_SPODENEK - c) * 1000); if (mm !== 0) { wystaje++; if (przyk.length < 3) przyk.push(`${dl} ${mm} mm`); } }
     else if (c > 0.19 || c < 0.113) { dlugieZle++; if (przyk.length < 3) przyk.push(`${dl} ${c.toFixed(3)}`); }
   }
-  ok(wystaje === 0, `krótkie i do połowy uda: dół lajkr = dół nogawki (${(licz.krotkie ?? 0) + (licz.udo ?? 0)} ubiorów, wystaje: ${wystaje}) ${przyk.join(", ")}`);
-  ok(dlugieZle === 0 && (licz.kolano ?? 0) + (licz.lydka ?? 0) + (licz.spodnie ?? 0) > 1000, `długie (kolano ${licz.kolano ?? 0}, łydka ${licz.lydka ?? 0}, spodnie BR ${licz.spodnie ?? 0}): legginsy do kostki pod skarpetą (0,113–0,19 m), złych ${dlugieZle}`);
+  ok(wystaje === 0, `lajkry każdej długości: dół = dół nogawki (${(licz.krotkie ?? 0) + (licz.udo ?? 0) + (licz.kolano ?? 0) + (licz.lydka ?? 0)} ubiorów, wystaje: ${wystaje}) ${przyk.join(", ")}`);
+  ok(dlugieZle === 0 && (licz.spodnie ?? 0) > 100, `spodnie bramkarza ${licz.spodnie ?? 0}: do kostki pod skarpetą (0,113–0,19 m), złych ${dlugieZle}`);
   ok(CIECIE_LAJKR.udo === BRZEG_SPODENEK, `CIECIE_LAJKR.udo = BRZEG_SPODENEK (${CIECIE_LAJKR.udo})`);
 }
 

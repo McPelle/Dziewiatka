@@ -230,7 +230,7 @@ export function duetMeczuSwiata(s: SwiatPuli & object, m: MeczDoPrzydzialu): Due
   const waga = wagaMeczu(m, grupa);
   const [a, b] = slotyDuetu(st, grupa, klucz, m.woj, waga, s.sezon);
   const spr = st.osoby[st.sloty[a]], eks = st.osoby[st.sloty[b]];
-  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca: osobaZZapisu(spr, s.sezon), ekspert: osobaZZapisu(eks, s.sezon), chemia: chemiaDuetu(st, spr, eks, s.sezon), sklad: skladKomentarza(m.poziom, rozgrywki), ...(waga ? { waga } : {}) }; // skład wg realizacji szczebla (sesja 7)
+  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca: osobaZZapisu(spr, s.sezon), ekspert: osobaZZapisu(eks, s.sezon), chemia: chemiaDuetu(st, spr, eks, s.sezon), sklad: skladKomentarza(m.poziom, rozgrywki), ...(waga ? { waga } : {}) };
 }
 
 /** Pamięć duetu do komentarza: poprzedni mecz tych samych drużyn, licznik meczów gospodarza, typy eksperta w sezonie. */

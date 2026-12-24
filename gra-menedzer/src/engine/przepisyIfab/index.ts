@@ -122,7 +122,12 @@ export function tekstyKarnego(p: PrzebiegKarnego, o: { strzelec: string; bramkar
 export type KodPrzepisu =
   | "rzutSedziowski"     // Przepis 8.2 (bez urazu: piłka trafiła sędziego i zmieniła posiadanie, obca piłka, uszkodzona piłka)
   | "pGraNiebezpieczna" | "pPrzeszkadzanie" | "pZwrotna" | "pZWrzutu" | "pPonowneDotkniecie" // Przepis 12.2 → rzut wolny pośredni (13)
-  | "wrzutDoBramki" | "wrzutDoWlasnej" | "rzutOdBramkiDoWlasnej"; // Przepisy 15 i 16
+  | "wrzutDoBramki" | "wrzutDoWlasnej" | "rzutOdBramkiDoWlasnej" // Przepisy 15 i 16
+  // 2.1.20 (dopisane NA KOŃCU — wcześniejsze kody mają te same progi hasza, więc dotychczasowe zdarzenia meczu się nie zmieniają)
+  | "korzyscPowrot"      // P6 — Przepis 5.3: korzyść nie nastąpiła w ciągu kilku sekund → powrót do przewinienia
+  | "rekaObrys" | "rekaNaturalna" // P9 — Przepis 12.1: ręka powiększająca obrys ciała (rzut wolny bezpośredni) / ręka przy ciele, nie karana
+  | "spalonyBramkarz" | "spalonyCelowe" | "spalonyStaly" // P10 — Przepis 11: przeszkadzanie bramkarzowi, celowe zagranie obrońcy, brak spalonego ze stałego fragmentu
+  | "osobaZZewnatrz" | "wejscieBezZgody"; // P17 — Przepis 3.9: osoba z zewnątrz na boisku, zawodnik wraca bez zgody sędziego
 export interface ZdarzenieMinuty { kod: KodPrzepisu; /** 0 = gospodarze, 1 = goście: drużyna, która gra dalej (dostaje piłkę / wznowienie) */ dla: 0 | 1; wariant: number; polePrzyBramce: boolean }
 
 /** Model gry — średnio na mecz (brak oficjalnych statystyk; wartości konserwatywne, opis w README). */
@@ -130,8 +135,15 @@ export const NA_MECZ: Record<KodPrzepisu, number> = {
   rzutSedziowski: 0.25,
   pGraNiebezpieczna: 0.45, pPrzeszkadzanie: 0.2, pZwrotna: 0.03, pZWrzutu: 0.01, pPonowneDotkniecie: 0.01,
   wrzutDoBramki: 0.005, wrzutDoWlasnej: 0.001, rzutOdBramkiDoWlasnej: 0.0005,
+  korzyscPowrot: 0.25, rekaObrys: 0.5, rekaNaturalna: 0.4, spalonyBramkarz: 0.05, spalonyCelowe: 0.15, spalonyStaly: 0.3, osobaZZewnatrz: 0.01, wejscieBezZgody: 0.01,
 };
-const KODY = Object.keys(NA_MECZ) as KodPrzepisu[];
+/** Przepis IFAB, którego dotyczy kod (P18 — asystent przepisów w relacji). */
+export const PRZEPIS_KODU: Record<KodPrzepisu, number> = {
+  rzutSedziowski: 8, pGraNiebezpieczna: 12, pPrzeszkadzanie: 12, pZwrotna: 12, pZWrzutu: 12, pPonowneDotkniecie: 12,
+  wrzutDoBramki: 15, wrzutDoWlasnej: 15, rzutOdBramkiDoWlasnej: 16,
+  korzyscPowrot: 5, rekaObrys: 12, rekaNaturalna: 12, spalonyBramkarz: 11, spalonyCelowe: 11, spalonyStaly: 11, osobaZZewnatrz: 3, wejscieBezZgody: 3,
+};
+export const KODY = Object.keys(NA_MECZ) as KodPrzepisu[];
 /** Klucz minuty — ten sam schemat w obu silnikach (połowa i minuta zegara), więc ten sam mecz ma te same zdarzenia minut. */
 export const kluczMinuty = (dom: string, gosc: string, sezon: number, kolejka: number, polowa: number, min: number) => `ifab|${dom}|${gosc}|${sezon}|${kolejka}|${polowa}|${min}`;
 
@@ -175,6 +187,15 @@ export function tekstZdarzenia(z: ZdarzenieMinuty, o: { dla: string; ryw: string
     case "pZwrotna": return posr(`${o.gk} łapie w polu karnym piłkę celowo podaną nogą przez partnera`, "bramkarz złapał podanie nogą od partnera");
     case "pZWrzutu": return posr(`${o.gk} łapie w rękach piłkę wprost z wrzutu partnera`, "bramkarz złapał piłkę z wrzutu partnera");
     case "pPonowneDotkniecie": return posr(`${o.gk} wypuszcza piłkę i znowu chwyta ją w ręce, zanim dotknął jej inny zawodnik`, "bramkarz ponownie dotknął piłki rękami");
+    case "korzyscPowrot": return { komentarz: `👐 Sędzia puścił korzyść po faulu ${o.zaw} (${o.ryw}), ale drużyna ${o.dla} nie zdołała jej wykorzystać — po kilku sekundach wraca do przewinienia: RZUT WOLNY dla ${o.dla}.`, krotki: `korzyść nie nastąpiła — sędzia wrócił do przewinienia, rzut wolny dla ${o.dla}` };
+    case "rekaObrys": return { komentarz: `✋ ${o.zaw} blokuje piłkę ręką odsuniętą od tułowia — ręka powiększa obrys ciała: RZUT WOLNY BEZPOŚREDNI dla ${o.dla}.`, krotki: `zagranie ręką (ręka powiększała obrys ciała) — rzut wolny bezpośredni dla ${o.dla}` };
+    case "rekaNaturalna": return { komentarz: `✋ Piłka po rykoszecie trafia ${o.zaw} w rękę przyciśniętą do ciała — ręka w naturalnej pozycji, sędzia każe grać dalej.`, krotki: `piłka w rękę przy ciele (${o.zaw}) — bez przewinienia, gra toczy się dalej` };
+    case "spalonyBramkarz": return { komentarz: `🚩 Strzał ${o.ryw} — zawodnik na pozycji spalonej stoi tuż przed bramkarzem i zasłania mu piłkę: przeszkadzanie rywalowi, SPALONY. Rzut wolny pośredni dla ${o.dla}.`, krotki: `spalony — zawodnik na pozycji spalonej zasłonił bramkarzowi pole widzenia; rzut wolny pośredni dla ${o.dla}` };
+    case "spalonyCelowe": return { komentarz: `🚩 Chorągiewka w górze, ale ${o.zaw} celowo zagrał piłkę nogą — po celowym zagraniu obrońcy nie ma spalonego, sędzia każe grać dalej.`, krotki: `bez spalonego — piłka po celowym zagraniu obrońcy (${o.zaw})` };
+    case "spalonyStaly": { const sf = ["wrzutu", "rzutu rożnego", "rzutu od bramki"][z.wariant % 3];
+      return { komentarz: `🚩 Napastnik ${o.dla} przyjmuje piłkę bezpośrednio z ${sf} za linią obrony — z ${sf} nie ma spalonego, gra toczy się dalej.`, krotki: `bez spalonego — piłka otrzymana bezpośrednio z ${sf}` }; }
+    case "osobaZZewnatrz": return { komentarz: `🚷 Kibic wbiega na boisko — sędzia przerywa grę, porządkowi wyprowadzają intruza. Osoba z zewnątrz nie dotknęła piłki: RZUT SĘDZIOWSKI dla ${o.dla}.`, krotki: `osoba z zewnątrz na boisku — gra przerwana, rzut sędziowski dla ${o.dla}` };
+    case "wejscieBezZgody": return { komentarz: `🟨 ${o.zaw} wraca na boisko po opatrzeniu bez zgody sędziego i włącza się do gry — gwizdek, napomnienie i RZUT WOLNY POŚREDNI dla ${o.dla}.`, krotki: `wejście na boisko bez zgody sędziego (${o.zaw}) — napomnienie, rzut wolny pośredni dla ${o.dla}` };
     case "wrzutDoBramki": return { komentarz: `↗️ Długi wrzut ${o.ryw}: ${o.zaw} wrzuca piłkę wprost do siatki, nikt jej nie dotknął — z wrzutu nie można zdobyć bramki: gol NIEUZNANY, RZUT OD BRAMKI dla ${o.dla}.`, krotki: `gol bezpośrednio z wrzutu nieuznany — rzut od bramki dla ${o.dla}` };
     case "wrzutDoWlasnej": return { komentarz: `↩️ Wrzut ${o.ryw} do własnego bramkarza mija wszystkich i wpada do siatki — samobój z wrzutu się nie liczy: RZUT ROŻNY dla ${o.dla}.`, krotki: `wrzut wprost do własnej bramki nieuznany — rzut rożny dla ${o.dla}` };
     case "rzutOdBramkiDoWlasnej": return { komentarz: `↩️ Rzut od bramki ${o.ryw}: piłka zawija i wpada do własnej siatki — bramki samobójczej z rzutu od bramki nie ma: RZUT ROŻNY dla ${o.dla}.`, krotki: `rzut od bramki do własnej siatki nieuznany — rzut rożny dla ${o.dla}` };

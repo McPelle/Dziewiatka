@@ -29,8 +29,10 @@ export interface Punkt { x: number; y: number }
 export type ZadanieGracza = "pozycja" | "pressing" | "kryje" | "asekuracja" | "wykonawca" | "mur" | "zaslona" | "naGlowki" | "slupek"
   | "strefa" | "kontra" | "bramka" | "bieg";
 export interface StalyFragment {
-  rodzaj: "rozny" | "wolny" | "karny" | "aut";
+  /** „dfksaf” — tylko futsal: rzut wolny bezpośredni od 6. faulu akumulowanego (Futsal Laws 2025/26, Przepis 13, s. 96) */
+  rodzaj: "rozny" | "wolny" | "karny" | "aut" | "dfksaf" | "rzutOdBramki";
   /** czy ta drużyna wykonuje */ atakujemy: boolean;
+  /** rożny: rozegranie z silnika (rozegranieRoznego) — brak = wg planu SFG */ krotko?: boolean;
   /** miejsce piłki w ramce TEJ drużyny */ miejsce: Punkt;
 }
 export interface ZapytanieTaktyki3D {
@@ -43,6 +45,7 @@ export interface ZapytanieTaktyki3D {
   sfg?: StalyFragment;
   boisko?: Boisko;
   /** ręczne sloty (edytor boiska) — tylko klub gracza, tak jak w silniku */ reczne?: boolean;
+  /** stan meczu tej drużyny (różnica bramek, minuta) — ustawienie przy rożnym wg wyniku (Casal i in. 2017) */ stan?: { roznica: number; minuta: number };
 }
 export interface ZawodnikIntencja {
   id: string; slot: PozycjaSzczegolowa; slotSiatki: string;
@@ -187,15 +190,20 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
     if (sf.atakujemy) {
       const wyk = gora < 0 ? (o.rozneLewa ?? plan.sfg.karne[0]) : (o.rozneP ?? o.rozneLewa);
       ustaw(wyk, M, "wykonawca"); w.sfg.wykonawca = wyk;
-      w.sfg.wariant = plan.sfg.rozne.krotko ? "krotko" : plan.sfg.rozne.strefa;
+      w.sfg.wariant = (sf.krotko ?? plan.sfg.rozne.krotko) ? "krotko" : plan.sfg.rozne.strefa;
       const miejsca: Punkt[] = [{ x: gl - 6, y: srodek + gora * 3 }, { x: gl - pk.punktKarny, y: srodek }, { x: gl - 6, y: srodek - gora * 3 }, { x: gl - 8, y: srodek }, { x: gl - 13, y: srodek - gora * 6 }];
       plan.sfg.rozne.naGlowki.filter((id) => id !== wyk).slice(0, 5).forEach((id, i) => ustaw(id, miejsca[i], "naGlowki"));
-      if (plan.sfg.rozne.blok) { const z = wolni()[0]; if (z) ustaw(z.id, { x: gl - 1.5, y: srodek + gora * 1 }, "zaslona"); } // stoi przed bramkarzem (bez kontaktu)
-      if (plan.sfg.rozne.krotko) { const z = wolni().sort((a, b) => b.cel.x - a.cel.x)[0]; if (z) ustaw(z.id, { x: gl - 4, y: M.y - gora * 12 }, "bieg"); }
+      if (plan.sfg.rozne.blok && !(sf.krotko ?? plan.sfg.rozne.krotko)) { const z = wolni()[0]; if (z) ustaw(z.id, { x: gl - 1.5, y: srodek + gora * 1 }, "zaslona"); } // stoi przed bramkarzem (bez kontaktu)
+      if (sf.krotko ?? plan.sfg.rozne.krotko) { const z = wolni().sort((a, b) => b.cel.x - a.cel.x)[0]; if (z) ustaw(z.id, { x: gl - 4, y: M.y - gora * 12 }, "bieg"); }
       // asekuracja: dwaj z tyłu na połowie rywala, reszta na skraju pola karnego
       const reszta = wolni().filter((z) => z.slot !== "BR").sort((a, b) => a.cel.x - b.cel.x);
-      reszta.slice(0, 2).forEach((z, i) => ustaw(z.id, { x: B.dl * 0.55, y: srodek + (i ? 10 : -10) }, "asekuracja"));
-      reszta.slice(2).forEach((z, i) => ustaw(z.id, { x: gl - pk.poleKarne.glebokosc - 2, y: srodek + (i - 1) * 9 }, "pozycja"));
+      // G4.24 C (zgłoszenie sesji 4): liczba w polu strzału wg wyniku i czasu — Casal, Losada, Maneiro, Ardá 2017 (RIMCAFD 17(68):715–728,
+      // 902 rożne Euro 2012 i MŚ 2010): przy remisie i prowadzeniu 2–5 atakujących w pozycji do strzału, przy porażce w 60–90′ — 6 i więcej
+      // (wtedy jeden asekurujący, reszta w polu karnym między punktem karnym a polem bramkowym — miejsca MODEL)
+      const goni = !!q.stan && q.stan.roznica < 0 && q.stan.minuta >= 60;
+      const ileAsek = goni ? 1 : 2;
+      reszta.slice(0, ileAsek).forEach((z, i) => ustaw(z.id, { x: B.dl * 0.55, y: srodek + (i ? 10 : -10) }, "asekuracja"));
+      reszta.slice(ileAsek).forEach((z, i) => ustaw(z.id, goni ? { x: gl - 9 - (i % 2) * 3, y: srodek + (i - 1) * 5 } : { x: gl - pk.poleKarne.glebokosc - 2, y: srodek + (i - 1) * 9 }, goni ? "naGlowki" : "pozycja"));
     } else {
       // obrona rożnego (piłka przy NASZEJ linii bramkowej: x ≈ 0)
       w.sfg.wariant = plan.sfg.rozne.obrona;
@@ -203,7 +211,13 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       strefa.forEach((id, i) => ustaw(id, { x: pk.poleBramkowe.glebokosc, y: srodek + (i - (strefa.length - 1) / 2) * 4 }, "strefa"));
       if (o.slupekBliski) ustaw(o.slupekBliski, { x: 0.5, y: srodek + gora * (pk.bramka.szer / 2 - 0.3) }, "slupek");
       if (o.slupekDaleki) ustaw(o.slupekDaleki, { x: 0.5, y: srodek - gora * (pk.bramka.szer / 2 - 0.3) }, "slupek");
-      if (o.naKontre) ustaw(o.naKontre, { x: B.dl * 0.5 + 2, y: srodek }, "kontra");
+      // G6-45: kto zostaje wysoko na kontrę — wg nastawienia: autobus / obronne nikt (wszyscy w polu karnym), zrównoważone jeden,
+      // ofensywne dwóch (drugi: najlepszy wolny napastnik / skrzydłowy, bliżej linii bocznej po drugiej stronie) — MODEL
+      const ileKontra = q.nastawienie === "autobus" || q.nastawienie === "obronne" ? 0 : q.nastawienie === "ofensywne" ? 2 : 1;
+      if (o.naKontre && ileKontra >= 1) ustaw(o.naKontre, { x: B.dl * 0.5 + 2, y: srodek }, "kontra");
+      else if (o.naKontre) ustaw(o.naKontre, { x: pk.poleKarne.glebokosc - 2, y: srodek - gora * 8 }, "strefa");
+      if (ileKontra >= 2) { const drugi = zaw.filter((z) => z.slot !== "BR" && z.id !== o.naKontre && z.zadanie !== "slupek" && ["NAP", "DN", "LS", "PS"].includes(z.slot)).sort((a, b) => (xi.find((x) => x.id === b.id)?.umiej ?? 0) - (xi.find((x) => x.id === a.id)?.umiej ?? 0) || (a.id < b.id ? -1 : 1))[0];
+        if (drugi) ustaw(drugi.id, { x: B.dl * 0.42, y: srodek - gora * 18 }, "kontra"); }
       // krycie indywidualne: najgroźniejsi w powietrzu u rywala (rdzeń 3D dostaje id w `kryje`)
       if (plan.sfg.rozne.obrona !== "strefowe") {
         const groz = [...xiR].filter((z) => z.poz !== "BR").sort((a, b) => (b.wzrost ?? 180) - (a.wzrost ?? 180) || (a.id < b.id ? -1 : 1));
@@ -242,6 +256,32 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       ustaw(z.id, { x: sf.atakujemy ? Math.min(xPola, xPunktu - minX) : Math.max(xPola, xPunktu + minX), y }, "pozycja");
     });
     if (!sf.atakujemy) { const br = zaw.find((z) => z.slot === "BR"); if (br) br.cel = { x: 0, y: srodek }; } // bramkarz na linii (Przepis 14.1)
+  } else if (sf.rodzaj === "rzutOdBramki") {
+    // Przepis 16 (IFAB): przeciwnicy poza polem karnym, dopóki piłka nie jest w grze (kopnięta i wyraźnie w ruchu); koledzy mogą
+    // stać w polu karnym. Wariant: krótko (stoperzy rozchodzą się do narożników pola karnego, defensywny pomocnik schodzi) albo
+    // długo (drużyna wychodzi, napastnicy przy linii środkowej) — z instrukcji „wznowienie”; „mieszane”: długo, gdy rywal pressuje wysoko.
+    const t = taktykaKlubu(s, q.klubId), tR = taktykaKlubu(s, q.rywalId);
+    const wz = t.wznowienie ?? (t.rozegranie === "krotkie" ? "krotko" : t.rozegranie === "dlugie" || t.rozegranie === "bezposrednie" ? "dlugo" : "mieszane");
+    if (sf.atakujemy) {
+      const br = zaw.find((z) => z.slot === "BR"); if (br) { br.cel = { x: M.x, y: M.y }; br.zadanie = "wykonawca"; w.sfg.wykonawca = br.id; }
+      const dlugo = wz === "dlugo" || (wz === "mieszane" && tR.pressing === "wysoki");
+      w.sfg.wariant = dlugo ? "dlugo" : "krotko";
+      const pole = zaw.filter((z) => z.slot !== "BR").sort((a, b) => a.cel.x - b.cel.x || (a.id < b.id ? -1 : 1));
+      if (dlugo) pole.forEach((z) => { z.cel = { x: zakres(z.cel.x + 12, 18, B.dl / 2 + 4), y: z.cel.y }; });
+      else {
+        const [s1, s2, dp] = pole; const pkSz = pk.szerPolaKarnego / 2;
+        if (s1 && s2) { const lewy = s1.cel.y < s2.cel.y ? s1 : s2, prawy = lewy === s1 ? s2 : s1; lewy.cel = { x: 4, y: srodek - pkSz + 1 }; prawy.cel = { x: 4, y: srodek + pkSz - 1 }; }
+        if (dp) dp.cel = { x: pk.poleKarne.glebokosc + 3, y: srodek };
+      }
+    } else {
+      const xMax = gl - pk.poleKarne.glebokosc - 0.5, pkSz = pk.szerPolaKarnego / 2;
+      w.sfg.wariant = t.pressing === "wysoki" ? "pressing" : "blok";
+      for (const z of zaw) {
+        if (z.slot === "BR") continue;
+        if (t.pressing !== "wysoki") z.cel = { x: Math.min(z.cel.x, gl - 35), y: z.cel.y }; // średni blok: rywal rozgrywa, my czekamy
+        if (z.cel.x > xMax && Math.abs(z.cel.y - srodek) < pkSz + 0.5) z.cel = { x: xMax, y: z.cel.y };
+      }
+    }
   } else if (sf.rodzaj === "aut") {
     if (sf.atakujemy) {
       const wyk = plan.sfg.auty.wykonawca && zaw.some((z) => z.id === plan.sfg.auty.wykonawca) ? plan.sfg.auty.wykonawca : wolni().filter((z) => z.slot !== "BR").sort((a, b) => odl(a.cel, M) - odl(b.cel, M))[0]?.id;
@@ -250,6 +290,17 @@ function ustawSfg(s: StanGry, w: IntencjaZespolu3D, q: ZapytanieTaktyki3D, plan:
       w.sfg.wariant = dlugi ? "dlugi" : "krotki";
       if (dlugi) plan.sfg.rozne.naGlowki.filter((id) => id !== wyk).slice(0, 4).forEach((id, i) => ustaw(id, { x: gl - 6 - i * 2.5, y: srodek + (i - 1.5) * 3.5 }, "naGlowki"));
     } else {
+      // G6-44: wrzut rywala blisko naszego pola karnego (< 30 m od bramki) — obrona strefowa jak przy dośrodkowaniu: stoperzy na
+      // bliższym słupku (5,5 m), w środku (8,5 m) i na dalszym (7 m), jeden zawodnik w strefie zgrania (12,5 m) — MODEL
+      if (M.x < 30) {
+        const bok = M.y < srodek ? -1 : 1;
+        const so = zaw.filter((z) => z.slot === "SO" && z.zadanie !== "kryje").sort((a, b) => (a.id < b.id ? -1 : 1));
+        const miejsca: Punkt[] = [{ x: 5.5, y: srodek + bok * 2.5 }, { x: 8.5, y: srodek }, { x: 7, y: srodek - bok * 3 }];
+        so.slice(0, 3).forEach((z, i) => { z.cel = miejsca[i]; z.zadanie = "pozycja"; });
+        const dp = zaw.filter((z) => (z.slot === "DP" || z.slot === "SP") && z.zadanie !== "kryje").sort((a, b) => odl(a.cel, { x: 12.5, y: srodek }) - odl(b.cel, { x: 12.5, y: srodek }) || (a.id < b.id ? -1 : 1))[0];
+        if (dp) dp.cel = { x: 12.5, y: srodek + bok * 3 };
+        w.sfg.wariant = "obrona wrzutu w polu karnym";
+      }
       // Przepis 15.2: przeciwnicy ≥ 2 m od miejsca wrzutu
       for (const z of zaw) {
         const d = odl(z.cel, M); if (d >= WRZUT_ODLEGLOSC_M + 0.2) continue;
