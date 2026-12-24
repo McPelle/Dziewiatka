@@ -3551,6 +3551,8 @@ async function sekcja2120Osoby4k() {
       ok(/for \(const m of \[skora, kosz\]\)/.test(wm), "karty włosów 4K: mapa promieni czaszki ze skóry głowy (nie z czapki w pozie spoczynkowej) — korzenie na farbie, bez kasku"); }
     ok(/styl === "krotkie" \? Math\.min\(0\.3, P\.minMaska \?\? 0\) : 0\.35\)/.test(kt) && /szpicK = 0\) =>/.test(kt) && /kG \*= 0\.62;/.test(czytaj("src/ui/three/twarzModelu.ts")) && /kG\.mulAssign\( 0\.62 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "linia włosów 4K: nasady kart za malowaną linią (bez „piły”), nasada w szpic, pełna farba pod kartami w tonie kart — WebGL i WebGPU");
+    ok(/"Spodnie", "Stopy", "Zeby", "Jezyk"\]/.test(gen) && /c === "Zeby" \|\| c === "Jezyk"/.test(czytaj("src/ui/three/twarzModelu.ts")) && /Zeby: \[null, null\], Jezyk: \[null, null\]/.test(czytaj("scripts/postac4k/lod.mjs")),
+      "G5.16: zęby i język 4K (MakeHuman CC0) w ustach — kość słoniowa z wiekiem z DNA, wnętrze ust zamiast płaskiej plamy; tylko LOD0");
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),

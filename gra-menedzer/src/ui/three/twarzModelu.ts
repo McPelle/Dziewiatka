@@ -591,6 +591,15 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
       const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.02, metalness: 0, depthWrite: false, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.376 }); // wilgotna rogówka: ostry blik (K8)
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.renderOrder = 2; m.castShadow = false;
+    } else if (c === "Zeby" || c === "Jezyk") {
+      const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
+      // 2.1.20 (G5.16): zęby i język z pomocników MakeHuman (CC0). Zęby: kość słoniowa (nie biel, nie szarość), z wiekiem z DNA
+      // cieplejsze i żółtsze; przygaszone, bo wnętrze ust jest w cieniu (bez „świecących” zębów). Język: ciemnoróżowy, wilgotny
+      const wiek = Math.max(16, Math.min(80, p.wiek ?? 28)), st = Math.max(0, Math.min(1, (wiek - 25) / 45));
+      const mat = c === "Zeby"
+        ? new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.35, metalness: 0, envMapIntensity: 0.25 })
+        : new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.5, 0.25, 0.25, THREE.SRGBColorSpace), roughness: 0.42, metalness: 0, envMapIntensity: 0.3 });
+      mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.castShadow = false;
     }
   });
 }
