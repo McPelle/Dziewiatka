@@ -66,7 +66,9 @@ export function klatkaUczestnikow(p: PlanPrzedmeczu, sc: UczestnicyScena, t: num
     const pc = u.kol === -1 ? sc.sedziowie.get(u.id) : sc.postacie.get(u.id); if (!pc) continue;
     pc.g.visible = true; pc.g.position.set(q.x, 0, q.z); pc.g.rotation.y = q.ry;
     animuj(pc, q.v, dt);
-    // w szeregu: rytuał przy linii (przeżegnanie, klaśnięcie, getry, machanie) — ten sam kod co wyjście w starej scenie (po animuj)
-    if (q.naMiejscu && u.kol !== -1) rytualPrzyLinii(pc, sc.zawodnik(u.id), nrKol.get(u.id) ?? 0, czas, szpaler);
+    // w szeregu: rytuał przy linii (przeżegnanie, klaśnięcie, getry, machanie) — ten sam kod co wyjście w starej scenie (po animuj).
+    // 2.1.26 (usterki 26.12): kapitan bez rytuału — stoi jak reszta szeregu, ręce wzdłuż ciała (gest z jego tożsamości, np.
+    // klaśnięcie, w stop-klatce przejazdu kamery wyglądał jak rozłożone ręce); proporczyk dostaje dopiero przy losowaniu
+    if (q.naMiejscu && u.kol !== -1) rytualPrzyLinii(pc, sc.zawodnik(u.id), nrKol.get(u.id) ?? 0, czas, szpaler && u.rola !== "kapitan");
   }
 }

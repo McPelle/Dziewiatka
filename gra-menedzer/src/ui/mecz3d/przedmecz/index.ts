@@ -6,7 +6,7 @@
 // Nie dotyka odgrywacza ani silnika (bez rnd(), bez Math.random): wynik meczu i losowania bez zmian.
 import * as THREE from "three";
 import { kameraPrzedmeczu, obiektPrzedmeczu, planPrzedmeczu, polozenie, spoczynekSedziego, type Dyscyplina3D, type PlanPrzedmeczu, type Punkt } from "./plan";
-import { zbudujTunel } from "./tunel";
+import { nocSceny, zbudujTunel, zwolnijTunel } from "./tunel";
 import { UJECIA_BLISKIE, eskortaPlanu, klatkaUczestnikow } from "./szpaler";
 import { warstwaPrzedmeczu, type DaneBelki } from "./belka";
 import { animuj, type Postac } from "../../three/zawodnik3d";
@@ -35,6 +35,7 @@ export interface KontekstPrzedmeczu {
   /** 2.1.25: powitanie spikera (realizm3d/powitanieSpikera — ten sam kod co stara scena) */ powitanie?: () => void;
   /** 2.1.25: motyw przedmeczowy (ui/hymnPrzedmeczu — ten sam co ekran „Rozpocznij mecz”); zwraca zatrzymanie */ hymn?: () => () => void;
   belka: DaneBelki;
+  /** 2.1.26: pora meczu (tunel: nocą ciemniejsze wnętrze i mocniejszy blask lamp); bez — z tła sceny */ noc?: boolean;
   /** start sekwencji (czas trwania [s]) — np. plansza rozgrywek na bandach LED */ start?: (T: number) => void;
   /** co klatkę: oprawa obiektu (łuk wejściowy, baner koła — `wyjscie` w skali 10 → 0 jak w starej scenie), LED, cień słońca za kadrem */
   klatkaSceny?: (czas: number, wyjscie: number, dt: number, cel: [number, number, number]) => void;
@@ -78,7 +79,7 @@ export function kapitanowieLosowania(k: Pick<KontekstPrzedmeczu, "druzyny" | "ka
 /** Odegranie przedmeczu; kończy się (resolve) po sekwencji, po pominięciu albo przy zwolnieniu sceny. */
 export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   const p = planKontekstu(k);
-  const tunel = zbudujTunel(p.ob, k.belka.barwy[0]); if (tunel) k.scena.add(tunel);
+  const tunel = zbudujTunel(p.ob, k.belka.barwy[0], nocSceny(k.scena, k.noc)); if (tunel) k.scena.add(tunel);
   const koniecFlagi = zacznijPrzedmecz(); // nakładki oprawy TV milczą od budowy sekwencji (także pod ekranem przedmeczowym)
   const eskorta = k.eskorta ? eskortaPlanu(p, k.eskorta, k.scena, k.eskortaModel) : null;
   // losowanie stron: moneta, proporczyki i choreografia ze starej sceny (realizm3d/losowanie3d)
@@ -103,7 +104,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
     let t = 0, ost = performance.now(), raf = 0, koniec = false, klatki = 0;
     const zakoncz = () => {
       if (koniec) return; koniec = true; cancelAnimationFrame(raf); window.removeEventListener("pointerdown", pomin);
-      if (tunel) { k.scena.remove(tunel); tunel.geometry.dispose(); (tunel.material as THREE.Material).dispose(); }
+      if (tunel) zwolnijTunel(tunel);
       eskorta?.zwolnij();
       for (const x of [moneta, ...(proporczyki ?? [])]) if (x) { k.scena.remove(x); x.geometry.dispose(); const mt = x.material as THREE.MeshStandardMaterial; mt.map?.dispose(); mt.dispose(); }
       stopHymn?.(); stopHymn = null; koniecFlagi();

@@ -2,6 +2,8 @@
 // aby pominąć” (pkt 7) — warstwa DOM nad płótnem sceny (scena meczu działa w przeglądarce / PWA), własny styl gry: granat,
 // akcent w barwach gospodarzy, polskie napisy. Herb z obrazka klubu; bez obrazka — krążek z inicjałami.
 
+import { NAPIS_POMINIECIA, stylNapisuPominiecia } from "../napisPominiecia";
+
 export interface DaneBelki { nazwy: [string, string]; herby: [string | undefined, string | undefined]; barwy: [string, string]; podpis: string }
 
 const herbEl = (uri: string | undefined, nazwa: string, barwa: string) => {
@@ -16,7 +18,7 @@ export function warstwaPrzedmeczu(host: HTMLElement, b: DaneBelki) {
   const w = document.createElement("div"); w.setAttribute("data-testid", "przedmecz"); Object.assign(w.style, { position: "absolute", inset: "0", pointerEvents: "none", overflow: "hidden" });
   const belka = document.createElement("div"); belka.setAttribute("data-testid", "belka-przedmeczu");
   Object.assign(belka.style, { position: "absolute", left: "50%", bottom: "7%", transform: "translate(-50%, 140%)", transition: "transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s",
-    opacity: "0", display: "flex", alignItems: "stretch", background: "linear-gradient(180deg, rgba(14,26,44,.96), rgba(8,16,30,.96))", borderRadius: "6px", boxShadow: "0 6px 24px rgba(0,0,0,.45)", minWidth: "min(78%, 620px)" });
+    opacity: "0", display: "flex", alignItems: "stretch", background: "linear-gradient(180deg, rgba(14,26,44,.96), rgba(8,16,30,.96))", borderRadius: "6px", boxShadow: "0 6px 24px rgba(0,0,0,.45)", minWidth: "min(78%, 620px, calc(100% - 360px))" }); // 2.1.26: wolne prawe dolne rogi na napis pominięcia (z bezpieczną strefą)
   const strona = (i: 0 | 1) => { const s = document.createElement("div"); Object.assign(s.style, { flex: "1", display: "flex", alignItems: "center", gap: "10px", padding: "8px 14px", flexDirection: i ? "row-reverse" : "row", borderBottom: `3px solid ${b.barwy[i]}` });
     const n = document.createElement("div"); n.textContent = b.nazwy[i].toUpperCase(); Object.assign(n.style, { color: "#f4f6fa", font: "800 15px system-ui, sans-serif", letterSpacing: ".5px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textAlign: i ? "right" : "left" });
     s.append(herbEl(b.herby[i], b.nazwy[i], b.barwy[i]), n); return s; };
@@ -26,7 +28,8 @@ export function warstwaPrzedmeczu(host: HTMLElement, b: DaneBelki) {
   belka.append(strona(0), srodek, strona(1));
   const pod = document.createElement("div"); pod.textContent = b.podpis; Object.assign(pod.style, { position: "absolute", left: "0", right: "0", top: "-20px", textAlign: "center", color: "#dfe6ee", font: "700 11px system-ui, sans-serif", letterSpacing: "1.2px", textShadow: "0 1px 3px rgba(0,0,0,.8)" });
   belka.append(pod);
-  const pomin = document.createElement("div"); pomin.textContent = "Dotknij, aby pominąć"; Object.assign(pomin.style, { position: "absolute", right: "14px", top: "12px", color: "rgba(240,244,250,.85)", font: "700 11px system-ui, sans-serif", letterSpacing: ".6px", background: "rgba(0,0,0,.35)", padding: "4px 9px", borderRadius: "11px" });
+  // 2.1.26 (usterki 26.12): napis pominięcia nie w prawym górnym rogu (wchodził na tłum) — wspólny styl sceny meczu (napisPominiecia)
+  const pomin = document.createElement("div"); pomin.setAttribute("data-testid", "pomin-przedmecz"); pomin.textContent = NAPIS_POMINIECIA; Object.assign(pomin.style, stylNapisuPominiecia());
   const zaslona = document.createElement("div"); Object.assign(zaslona.style, { position: "absolute", inset: "0", background: "#000", opacity: "0" });
   w.append(zaslona, belka, pomin); host.appendChild(w);
   let wid = false;
