@@ -176,6 +176,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 7 | Sponsorzy nie grożą klauzulą etyczną po szkoleniu z uczciwości ani po aferze na stadionie rywala — tylko po aferach własnego klubu… | `parytet-trybow (85)` [łańcuch] |
 | 8 | Ekstraklasa plażowa (3 sezony): 10 drużyn, 3 zjazdy pt–nd po 3 kolejki, bez remisów (dogrywka, karne), punkty 3/2/1 (II/29 art. 8), turniej MP 8 drużyn z punktami startowymi 2/2/1/1 (art. 2 ust. 3) [łańcuch: rozgrywki.terminy → liga.symulujMecz/punktyFP → finaly.turniejMP] | `parytet-trybow (100)` [łańcuch] |
 | 9 | Kalendarz: zawodnik klubu 11 × 11 grający też w III lidze futsalu ZPN i w 1 Lidze plażowej — 730 dni bez dnia z dwoma meczami (mecz 11 × 11 ma pierwszeństwo) [łańcuch: scripts/futsalPlaza3d/kalendarzSekcji.ts → dzien.rozegrajLigi (zagrali, meczLigowyKlubuWDniu, naKadrze, naZgrupowaniu)] | `parytet-trybow (100)` [łańcuch] |
+| 10 | Kariera zawodnika (gracz) w hali i na plaży przez 3 sezony: oferty, wnioski o zgodę klubu (także po wygaśnięciu zgody z nowym sezonem), odmowy, dołączenie, mecze, gole, historia — ta sama ścieżka dnia co w 11 × 11 [łańcuch: scripts/futsalPlaza3d/karieraZawodnikaFP.ts → dalejDzienZawodnika → futsalPlazaDnia] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.19
 

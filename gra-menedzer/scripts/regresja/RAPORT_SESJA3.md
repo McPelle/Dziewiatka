@@ -1167,3 +1167,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Wielu meczów FP zawodnik łączący nie gra (pierwszeństwo 11 × 11 w weekendy) — zgodnie z zasadą, ale mało meczów hali przy klubie z wyższej ligi.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kariera zawodnika w hali i na plaży przez 3 sezony — kontrola ścieżki gracza (2.1.20, KONTROLA 152)
+- **Zrobione:** Skrypt kontrolny (kod wyjścia 1 przy wyjątku / undefined / braku ofert). Przebieg: 4 oferty, 2 prośby o zgodę, 1 odmowa klubu, letni turniej: 4 mecze, 2 gole, wpis w historii; 0 wyjątków, widok bez undefined/NaN. Ustalenie: zgoda w Extranecie wygasa 1 lipca (nowy sezon) w trakcie letniego turnieju — AI prosi sama, gracz przyciskiem „Poproś klub o zgodę” (bez prośby opuszcza mecze — zgodnie z zasadą, gracz decyduje).
+- **Źródło:** uchwała PZPN VII/104 (zgoda klubu macierzystego, sezon od 1 lipca).
+- **Model gry:** —
+- **Ryzyka:** Gracz, który nie poprosi o nową zgodę, opuszcza letnie mecze — panel pokazuje status „wygasła”.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
