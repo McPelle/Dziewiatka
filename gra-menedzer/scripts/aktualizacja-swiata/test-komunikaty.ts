@@ -43,6 +43,7 @@ const imie = (s: StanGry, id: string) => `${s.zawodnicy[id].imie} ${s.zawodnicy[
     const w = paczkaZKomunikatow(czytajCsv(csv), { numer: 901, sezon: 2026, opis: "PRÓBNE — nie do gry", okno: "zima", swiat });
     ok(w.paczka.zmiany.length === 6 && w.bledy.length === 3, `${tryb}: walidacja — 6 zmian, 3 odrzucone (bez https, po oknie, powtórka): ${w.bledy.map((b) => b.split(": ")[1].slice(0, 30)).join(" | ")}`);
     // odłożenie: dzień gry 2027-02-13 → 3 pierwsze wchodzą, reszta czeka do swojej daty
+    const staryD = [D.trenerImie, D.trenerNazwisko];
     const r1 = zastosujPaczkiSwiata(s, [w.paczka], new Date(2027, 1, 13));
     ok(r1.zastosowane.length === 2 && r1.odlozone.length === 3 && r1.pominiete.length === 1, `${tryb}: 13.02 — zastosowane ${r1.zastosowane.length}, odłożone ${r1.odlozone.length}, pominięte ${r1.pominiete.length} (${r1.pominiete[0]?.powod})`);
     ok(B.zawodnicy.includes(pT) && !A.zawodnicy.includes(pT) && s.zawodnicy[pT].klubId === B.id, `${tryb}: transfer w grze`);
@@ -51,6 +52,7 @@ const imie = (s: StanGry, id: string) => `${s.zawodnicy[id].imie} ${s.zawodnicy[
     if (r2.zastosowane.length !== 3) console.log("   r2:", JSON.stringify(r2.pominiete), JSON.stringify(r2.zastosowane));
     ok(r2.zastosowane.length === 3 && !s.aktualizacjaSwiata?.oczekujace?.length, `${tryb}: 01.03 — odłożone weszły (${r2.zastosowane.length}), nic nie czeka`);
     ok(!B.zawodnicy.includes(pO) && s.zawodnicy[pO].klubId === null && s.wolni.includes(pO), `${tryb}: odejście za granicę → wolni`);
+    ok((s.trenerzyWolni ?? []).some((t) => t.imie === staryD[0] && t.nazwisko === staryD[1] && t.historia[0]?.klub === D.nazwa), `${tryb}: poprzedni trener (${staryD.join(" ")}) na rynku wolnych trenerów z wpisem ${D.nazwa}`);
     ok(D.trenerImie === "Testowy" && D.trenerNazwisko === "Trenerski" && D.trenerReal === true && D.trenerKraj === "Słowacja", `${tryb}: nowy trener klubu`);
     ok(s.kluby[s.mojKlub].zawodnicy.includes(mojZ), `${tryb}: klub gracza bez zmian`);
     const r3 = zastosujPaczkiSwiata(s, [w.paczka], new Date(2027, 2, 2));

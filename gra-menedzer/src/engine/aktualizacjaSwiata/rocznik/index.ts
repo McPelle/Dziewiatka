@@ -6,6 +6,7 @@
 // UEFA, IFAB); NIC NIE ZMYŚLAMY. Klubu gracza paczka nie zmienia (jego kadrę prowadzi gracz) — taka zmiana trafia do raportu.
 import type { StanGry } from "../../types";
 import { dataGry } from "../../extranet";
+import { uwolnijTrenera } from "../../../data/trenerzy";
 import { PACZKI_SWIATA } from "./paczki";
 import type { PaczkaSwiata, RaportAktualizacji, StanAktualizacji, ZmianaSwiata } from "./typy";
 
@@ -71,10 +72,17 @@ function zastosuj(s: StanGry, z: ZmianaSwiata): true | string {
       const k = znajdzKlub(s, z.klub); if (!k) return "klub nie występuje w tym świecie";
       if (k.id === s.mojKlub) return "klub gracza — trenerem jest gracz";
       if (k.trenerImie === z.imie && k.trenerNazwisko === z.nazwisko) return "ten trener już prowadzi klub";
-      // prawdziwa osoba z komunikatu klubu: imię i nazwisko z paczki, DNA i wygląd nada strażnik osób (bez starego trenerId/DNA)
+      // poprzedni trener na rynek wolnych trenerów (karuzela: historia, licencja, DNA — może objąć inny klub)
+      uwolnijTrenera(s, k);
+      // nowy — prawdziwa osoba z komunikatu klubu; jeśli czekał na rynku, zdejmujemy go z listy wolnych (bierze swoją historię i DNA)
+      const zRynku = (s.trenerzyWolni ?? []).findIndex((t) => t.imie === z.imie && t.nazwisko === z.nazwisko);
+      const wolny = zRynku >= 0 ? s.trenerzyWolni!.splice(zRynku, 1)[0] : undefined;
+      k.trenerHistoria = wolny?.historia ?? [];
       k.trenerImie = z.imie; k.trenerNazwisko = z.nazwisko; k.trenerReal = true; k.trenerOd = s.sezon;
       if (z.kraj) k.trenerKraj = z.kraj; else delete k.trenerKraj;
       delete k.trenerDna; delete (k as { trenerId?: string }).trenerId;
+      if (wolny?.dna != null) k.trenerDna = wolny.dna;
+      if (wolny?.wiek != null) k.trenerWiek = wolny.wiek; else delete k.trenerWiek;
       return true;
     }
     case "przepis": return true; // przepis działa przez moduł przepisów (klucz) — paczka tylko go ogłasza

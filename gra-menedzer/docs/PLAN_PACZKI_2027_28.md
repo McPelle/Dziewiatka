@@ -126,7 +126,7 @@ Rozbieżności / niepewne (II liga):
   nowy pierwszy trener (prawdziwa osoba, DNA nada strażnik). Walidacja: źródło https, daty, okno zimowe z `konfig/sezony` (E–II: zawodowe,
   niżej: amatorskie), powtórki; ostrzeżenia, gdy klubu / zawodnika nie ma w danych gry (gra pominie z powodem).
 * Poprawka silnika przy okazji: dopasowanie zawodnika bez nadmiarowych spacji (zawodnicy z jednym członem nazwy, np. „Josema”).
-* Luka: poprzedni trener po zmianie nie trafia do puli trenerów bez klubu (karuzela) — znika ze świata gry.
+* Poprzedni trener po zmianie trafia do rynku wolnych trenerów (`uwolnijTrenera`: historia, licencja, DNA) — może objąć inny klub; nowy trener z rynku zabiera swoją historię i DNA.
 * Test na danych PRÓBNYCH (`test.invalid`, paczka nr 901, nie do gry): `npx tsx scripts/aktualizacja-swiata/test-komunikaty.ts` — obie
   kariery ✓; e2e #78 OK; parytet 215 OK.
 
@@ -136,7 +136,7 @@ Rozbieżności / niepewne (II liga):
   dopiero na okno marcowe 2027 — **nowszych oficjalnych powołań nie ma**, stan gry = stan ostatniego zgrupowania (bez zmian).
 * Porównanie z oficjalną listą **niemożliwe dziś:** pzpn.pl i laczynaspilka.pl (cały serwis) odpowiadają naszemu klientowi 403 —
   bez obchodzenia; komunikaty klubów to tylko pojedyncze nazwiska (niepełna lista) — nie zastępują listy PZPN.
-* **Reprezentacja kobiet: luka modelu** — gra nie ma kadr kobiecych (`KATEGORIE`: A, U-21 … U-15 mężczyzn). Do decyzji, czy dodać.
+* **Reprezentacja kobiet: luka modelu — do decyzji gracza** (24.12: nie dodajemy teraz) — gra nie ma kadr kobiecych (`KATEGORIE`: A, U-21 … U-15 mężczyzn).
 * Paczka na marzec 2027: powołania na okno marcowe (A, U-21) — przez narzędzie paczek, gdy źródło PZPN będzie dostępne.
 
 ## 10. Pojemności stadionów Ekstraklasy wg źródeł oficjalnych (24.12.2026; I i II liga — kolejna runda)
@@ -147,7 +147,7 @@ Tylko strony klubów i operatorów stadionów (pzpn.pl / laczynaspilka.pl — 40
 |---|---|---|---|---|
 | Motor Lublin | 15 247 | 15 243 (MOSiR) | **15 243** | https://mosir.lublin.pl/obiekty/arena-lublin/dla-kibica/ |
 | Piast Gliwice | 9 913 | 9 736 (strona stadionu klubu) | **9 736** | https://piast-gliwice.eu/stadion-1/stadion-miejski-im-piotra-wieczorka-w-gliwicach |
-| Korona Kielce | 15 550 | 15 550 całkowita (MOSiR); klub: 13 823 + 777 gości na mecze ligowe | 15 550 | mosir.kielce.eu — do decyzji: pojemność ligowa vs całkowita |
+| Korona Kielce | 15 550 | 15 550 całkowita (MOSiR); klub: 13 823 + 777 gości na mecze ligowe | 15 550 | mosir.kielce.eu — decyzja 24.12: zostaje pojemność całkowita |
 
 Zgodne: Lech, Górnik (28 236; trybuna zachodnia w budowie), Śląsk, Jagiellonia, Pogoń, Cracovia, Widzew, Zagłębie, Wisła Płock, Radomiak.
 Niepotwierdzone (brak dokładnej liczby w źródle oficjalnym albo strona 403/JS): Legia („ok. 31 tys.”), Wisła Kraków i Wieczysta (wspólny
