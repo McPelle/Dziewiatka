@@ -257,6 +257,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [bez3D, setBez3D] = useState(() => Platform.OS !== "web" || !webglDostepny());
   // nowa scena meczu (mecz3d/MeczGrany3D) — domyślna; stara three/Mecz3D tylko jako zapas po błędzie WebGL / utracie kontekstu
   const [staraScena, setStaraScena] = useState(() => { try { return localStorage.getItem("dz_scena_meczu") === "stara"; } catch { return false; } });
+  const nowaScena = !bez3D && !staraScena; // [mecz3d] 2.1.24 (e): powtórki i skróty w nowej scenie (MeczGrany3D)
   const [panelMeczu, setPanelMeczu] = useState(false);
   // strona meczu (komentarz, statystyki, zmiany — pod nową sceną, widoczna w „☰”) montowana chwilę po GRAJ: osobne zadanie,
   // nie w tej samej klatce co zdjęcie ekranu przedmeczowego (długie zadanie po GRAJ na słabym telefonie)
@@ -436,10 +437,19 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           // po GRAJ obraz jest od razu; inny skład / stroje po odprawie → jedna przebudowa (klucz)
           <View pointerEvents={przed ? "none" : "auto"} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: przed ? 0 : panelMeczu ? 0 : 5, opacity: przed ? 0 : 1 }}>
             <MeczGrany3D key={kluczSceny3d} ukryta={przed} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
-              onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined} wstrzymajRender={panelMeczu}
+              onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined} wstrzymajRender={panelMeczu || !!powtAkcji}
               onDecyzja={decyduj} onWznow={() => graj(ostatniaPr || 1)} /* 2.1.24: przycisk sceny = panel decyzji (z wznowieniem); wyraźne wznowienie w scenie */
               onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m), { migawka: () => g.migawka(), przywroc: (x) => g.przywroc(x as Parameters<typeof g.przywroc>[0]) }); }}
               pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} noc={ust.noc ? true : undefined} widzowie={ust.pusto ? 0 : ust.widzowie} />
+            {/* [mecz3d] 2.1.24 (e): „Powtórka gola” i „Skróty” w nowej scenie — ten sam gotowy tryb powtórki akcji MeczGrany3D co Analiza
+                meczu (PowtorkaSkrotu3D); mecz na żywo stoi pod spodem (tempo 0, bez rysowania), „Wróć do meczu” wznawia */}
+            {powtAkcji && !przed ? <View testID="powtorka-akcji-3d" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 45, backgroundColor: "#0b1622" }}>
+              <MeczGrany3D key={`powt-${powtAkcji.id}`} bezPowloki s={s} m={m} stroje={stroje} tempo={1} powtorkaAkcji={powtAkcji} onBlad={() => setPowtAkcji(null)}
+                pogoda={ust.pogoda as "slonce" | "deszcz" | "snieg" | "mgla"} godz={ust.godz} noc={ust.noc ? true : undefined} widzowie={ust.pusto ? 0 : ust.widzowie} />
+              <View pointerEvents="box-none" style={{ position: "absolute", left: 10, bottom: 12, flexDirection: "row", gap: 8 }}>
+                <Pressable testID="powtorka-jeszcze-raz" onPress={() => setPowtAkcji({ sek: powtAkcji.sek.map((p) => ({ ...p })), id: Date.now() })} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, backgroundColor: "rgba(36,50,74,0.92)" }}><Text style={{ color: "#fff", fontWeight: "800" }}>↻ Jeszcze raz</Text></Pressable>
+                <Pressable testID="zamknij-powtorke-3d" onPress={() => { setPowtAkcji(null); if (!m.koniec) graj(ostatniaPr || 1); }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, backgroundColor: M.akcent }}><Text style={{ color: "#fff", fontWeight: "800" }}>{m.koniec ? "✕ Zamknij powtórkę" : "▶ Wróć do meczu"}</Text></Pressable>
+              </View></View> : null}
             {/* grafiki transmisji nad nową sceną (sesja 7: napisy sytuacji, GOL! ze strzelcem, kontuzje, kartki; oprawa: zmiany, VAR, statystyki) */}
             {!przed && !startTxt && opr && tvOpr ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 40 }}><WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} /></View> : null}
             {!przed && !startTxt && opr ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 41 }}><WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} /></View> : null}
@@ -578,7 +588,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             </View>
           )}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
-            {!bez3D && !m.koniec && (m.skroty ?? []).some((k) => k.gol) && <Btn t="🔁 Powtórka gola" on={() => { const g = [...(m.skroty ?? [])].reverse().find((k) => k.gol)!; setPowtAkcji({ sek: g.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera("obrot"); setKom(`🔁 Powtórka (${g.min}) — przeciągnij obraz, by obrócić kamerę. ${g.tekst}`); graj(0.25); }} />}
+            {!bez3D && !m.koniec && (m.skroty ?? []).some((k) => k.gol) && <Btn t="🔁 Powtórka gola" on={() => { const g = [...(m.skroty ?? [])].reverse().find((k) => k.gol)!; setPowtAkcji({ sek: g.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera("obrot"); setKom(`🔁 Powtórka (${g.min}) — przeciągnij obraz, by obrócić kamerę. ${g.tekst}`); if (nowaScena) { setPanelMeczu(false); graj(0); } else graj(0.25); }} />}
           </View>
           {!bez3D && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 2 }} contentContainerStyle={{ gap: 6, paddingRight: 10 }}>{KAMERY.map(([k, t]) => <Btn key={k} t={t} on={() => setKamera(k)} akt={kamera === k} />)}</ScrollView>}
           {!kz && !m.koniec && (
@@ -637,7 +647,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Stat et="Słupki / poprzeczki" a={m.staty.slupki[0]} b={m.staty.slupki[1]} />
               <Stat et="Obrony bramkarza" a={m.staty.obrony[0]} b={m.staty.obrony[1]} />
               <Text style={[st.naglowek, { marginTop: 8 }]}>Analiza: strzały, xG, heatmapy, skróty</Text>
-              <AnalizaMeczu s={s} a={analizaMeczu(s, m)} on3D={bez3D ? undefined : (k) => { if (!k.sek) return; setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera("bramka"); setKom(`📽 ${k.min} ${k.tytul}: ${k.tekst}`); if (predkosc <= 0) setPredkosc(1); }} />
+              <AnalizaMeczu s={s} a={analizaMeczu(s, m)} on3D={bez3D ? undefined : (k) => { if (!k.sek) return; setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera("bramka"); setKom(`📽 ${k.min} ${k.tytul}: ${k.tekst}`); if (nowaScena) { setPanelMeczu(false); if (!m.koniec) graj(0); } else if (predkosc <= 0) setPredkosc(1); }} />
               <Text style={[st.naglowek, { marginTop: 8 }]}>Aktywność zawodników (kontakty z piłką)</Text>
               {[m.dom, m.gosc].map((z, j) => (
                 <View key={j} style={{ marginTop: 4 }}>
@@ -688,7 +698,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           {m.koniec && !bez3D && (m.skroty ?? []).length > 0 && (
             <View style={{ marginTop: 6 }}>
               <Text style={[st.maly, { fontWeight: "800" }]}>📽 Skróty meczu — odtwórz w 3D (kamera zza bramki)</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(m.skroty ?? []).map((k, i) => <Btn key={i} t={`${k.gol ? "⚽" : "🔥"} ${k.min}`} on={() => { setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera(i % 2 ? "blisko" : "bramka"); setKom(k.tekst); if (predkosc <= 0) setPredkosc(1); }} />)}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(m.skroty ?? []).map((k, i) => <Btn key={i} t={`${k.gol ? "⚽" : "🔥"} ${k.min}`} on={() => { setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera(i % 2 ? "blisko" : "bramka"); setKom(k.tekst); if (nowaScena) setPanelMeczu(false); else if (predkosc <= 0) setPredkosc(1); }} />)}</View>
             </View>)}
           {m.koniec && m.puchar && (/PGE Narodowy/.test(m.puchar.obiekt ?? "") || /superpuchar/i.test(m.puchar.nazwa)) && (
             <Pressable style={[st.przycisk, { backgroundColor: "#9c0d22" }]} onPress={() => setCeremonia(true)}><TekstZIkona tekst={`🏆 Ceremonia wręczenia trofeum (3D)`} styl={[st.przyciskTekst, { color: "#fff" }]} kolorIkony={"#fff"} /></Pressable>)}
