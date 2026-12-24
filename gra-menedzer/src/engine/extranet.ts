@@ -89,6 +89,13 @@ function zZagranicy(s: StanGry, z: Zawodnik, nazwyKlubow: () => Set<string>): bo
   return !poprz || !nazwyKlubow().has(poprz.klub);
 }
 
+/** B2: junior z akademii Twojego klubu przesunięty do seniorów na najbliższy mecz — jest już zawodnikiem klubu w Extranecie
+ *  (jedna karta na klub, nie na drużynę) z badaniami juniora, więc może zagrać od razu (bez wniosku „potwierdzenie jutro”). */
+export function kartaWychowanka(s: StanGry, z: Zawodnik) {
+  const e = extranetStan(s); if (!e || e.karty[z.id]) return;
+  e.karty[z.id] = { potwierdzony: e.dzis, badaniaDo: e.dzis + waznoscBadan(z) };
+}
+
 /** Nowa karta dla zawodnika, który właśnie pojawił się w kadrze. */
 function nowaKarta(s: StanGry, z: Zawodnik, dzis: number, start: boolean, nazwyKlubow: () => Set<string>): KartaZawodnika {
   // łatka 1.12: zawodnik stworzony w kreatorze (oba tryby) — karta z rejestracji (engine/rejestracjaZawodnika), deterministycznie

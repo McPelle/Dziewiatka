@@ -92,6 +92,7 @@ import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
+import { dopelnijSklad, MIN_ZAWODNIKOW_NA_MECZ } from "./skladMinimum"; // B2: dopełnienie do 11 (akademia, rezerwy), IFAB Przepis 3: min. 7
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
 import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
@@ -674,6 +675,7 @@ function* przygotujKolejkeEtapami(s: StanGry): Generator<void, void, undefined> 
     s.taktyka.reczneSloty = false;
   }
   if (s.taktyka.auto) for (const w of przedKolejkaSzatni(s)) wiadomosc(s, `🧑‍🏫 ${w}`); // 2.0.1: ustalenia z rozmów (SFG, obiecane minuty) — trener AI / asystent dotrzymuje słowa
+  dopelnijSklad(s); // B2: mniej niż 11 dostępnych — dopełnienie z kadry, akademii (16+) i rezerw (IFAB Przepis 3: min. 7)
   zapewnijBramkarza(s); // nigdy zawodnik z pola w bramce, gdy klub ma kogo powołać
   pilnujBramkarza(s); // poprawkiGracza: bramkarz w bramce, zawodnik z pola w bramce tylko świadomie, jeden bramkarz w XI
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca
@@ -1235,6 +1237,16 @@ export function zagrajKolejke(s: StanGry) {
         return w;
       }
       const skladMoj = live ? (live.dom.klubId === s.mojKlub ? live.dom.start : live.gosc.start) : s.taktyka.sklad;
+      // IFAB Przepis 3 (B2): mniej niż 7 zawodników — mecz się nie rozpoczyna, weryfikacja walkowerem 0:3 przeciw tej drużynie
+      // (także gdy „mecz na żywo” wystartował w niepełnym składzie — sędzia nie rozpoczął zawodów)
+      if (moj && skladMoj.filter((id) => s.zawodnicy[id]).length < MIN_ZAWODNIKOW_NA_MECZ) {
+        const uSiebie = dom === s.mojKlub;
+        const w = { dom, gosc, gd: uSiebie ? 0 : 3, gg: uSiebie ? 3 : 0, zdarzenia: [], walkower: true };
+        s.ostatnieOceny = [];
+        po_meczu(s, uSiebie, w.gd, w.gg, dom, gosc);
+        wiadomosc(s, `Walkower 0:3 — do meczu z ${s.kluby[uSiebie ? gosc : dom].nazwa} nie zebraliśmy minimum ${MIN_ZAWODNIKOW_NA_MECZ} zawodników (do dyspozycji ${skladMoj.length}, mimo dopełnienia z akademii i rezerw). Sędzia nie rozpoczął zawodów (Przepisy Gry, Przepis 3).`);
+        return w;
+      }
       // Przepis PZPN: za mało młodzieżowców w jedenastce = walkower 0:3 (I liga 1, II/III liga 2, IV+ 1).
       const pM = s.kluby[s.mojKlub].poziom; const wymogM = moj ? wymogMlodziezowca(pM, s.sciezka, s.ligi[pM - 1]?.nazwa) : 0;
       const maM = skladMoj.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pM, s.sciezka)).length;
