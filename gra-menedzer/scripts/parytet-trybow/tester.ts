@@ -5259,8 +5259,8 @@ async function sekcja100HalaSesja3() {
       for (const rok of [2026, 2027, 2028, 2029]) { const L = FP.ligaFP(s, "fEkstra", rok, undefined); L.terminarz.forEach((k: any, ki: number) => k.forEach(([a, b]: [number, number]) => W.push(FP.symulujMecz(s, L, ki, a, b)))); }
       const sr = (f: (m: any) => number) => W.reduce((x, m) => x + f(m), 0) / W.length;
       const g = sr((m) => m.ga + m.gb), rem = sr((m) => +(m.ga === m.gb)), cz = sr((m) => (m.czerw?.[0] ?? 0) + (m.czerw?.[1] ?? 0)), dom = sr((m) => +(m.ga > m.gb)); const zo = sr((m) => (m.zolte?.[0] ?? 0) + (m.zolte?.[1] ?? 0));
-      ok(Math.abs(g - 6.96) <= 0.35 && Math.abs(rem - 0.15) <= 0.045 && Math.abs(cz - 0.183) <= 0.055 && Math.abs(dom - 0.48) <= 0.065 && Math.abs(zo - 1.63) <= 0.25,
-        `kalibracja FE (${W.length} meczów): gole ${g.toFixed(2)} (norma 6,96), remisy ${rem.toFixed(3)} (0,15), wygrane gospodarzy ${dom.toFixed(2)} (0,48), czerwone ${cz.toFixed(3)} (0,183), żółte ${zo.toFixed(2)} (1,63)`); }
+      ok(Math.abs(g - 6.96) <= 0.35 && Math.abs(rem - 0.125) <= 0.045 && Math.abs(cz - 0.183) <= 0.055 && Math.abs(dom - 0.48) <= 0.065 && Math.abs(zo - 1.63) <= 0.25,
+        `kalibracja FE (${W.length} meczów): gole ${g.toFixed(2)} (norma 6,96), remisy ${rem.toFixed(3)} (0,125 — 837 meczów FE 2023–2026, 2.1.24), wygrane gospodarzy ${dom.toFixed(2)} (0,48), czerwone ${cz.toFixed(3)} (0,183), żółte ${zo.toFixed(2)} (1,63)`); }
     // 2.1.20 (trening hali i plaży wspólną jednostką 11 × 11 — audyt sesji 5): fokusDotyczy + rozwinCel
     { const KU = await import("../../src/engine/generatorTreningu/katalogUm"), TR = await import("../../src/engine/futsalPlaza/trening");
       const tr = czytaj("src/engine/futsalPlaza/trening.ts"); const br: any = { poz: "BR", wiek: 24 } as any;
@@ -5758,6 +5758,18 @@ async function sekcja100HalaSesja3() {
         && ["DolnaBelkaTV", "StatystykiTVKarta", "PlanszaListySkladowTV", "PlanszaSedziowTVKarta", "NapisSytuacjiTV", "PrzerywnikPowtorki", "StingerTV"].every((x) => new RegExp(`<${x} `).test(oz))
         && /if \(wlasny\) return uruchom\(new Komentator\(wlasny\.kontekst, wyjscie\), wlasny\.podlacz\);/.test(nk) && /duet = duetMeczuSwiata\(s, mp\)/.test(nk) && /<NapisyKomentarza s=\{o\.s\} m=\{m\}/.test(g3);
       ok(okW && okK, `mecz 3D hali i plaży — komentarz duetu i oprawa TV wspólnym kodem 11 × 11: minuty i gwizdki z silnika hali na szynę 3D, plaża w tercjach (bez „połowy” i dogrywki 2 × 15), przerwa na żądanie i faule akumulowane z silnika hali, osłabienie po czerwonej, belka bez doliczonego czasu i bez zdradzania gola, grafiki zdarzeń, składy i sędziowie; silnik i losy bez zmian (${wy.join("; ")})${bledy.length ? ` BŁĘDY: ${bledy.join(" || ")}` : ""}${okK ? "" : " [źródła UI]"}`); }
+    // 2.1.24 (rozkład wyników futsalu): średnia goli, remisy i odsetek różnic ≥10 (oraz ≥12) w lidze futsalu gry w przedziale z oficjalnych
+    // terminarzy Futsal Ekstraklasy 2023/24–2026/27 (futsalekstraklasa.pl, 837 meczów — scripts/futsalPlaza3d/daneWynikowFE.json); tłumienie
+    // różnicy sił (ROZNICA_SIL_FP) — małe różnice bez zmian; świeży świat (niezależnie od kolejności sekcji)
+    { const LG = await import("../../src/engine/futsalPlaza/liga"), RW = await import("../futsalPlaza3d/rozkladWynikow"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const D = RW.statWynikow(Object.values(RW.daneFE()).flat()); const w: [number, number][] = [];
+      for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"], ["fII", "śląskie"], ["fZPN", "mazowieckie"]] as [string, string | undefined][]) for (let sez = 2026; sez < 2031; sez++) {
+        const L = LG.ligaFP(s, kod, sez, woj); for (let ki = 0; ki < L.terminarz.length; ki++) for (const [a, b] of L.terminarz[ki]) { const m = LG.symulujMecz(s, L, ki, a, b); w.push([m.ga, m.gb]); } }
+      const G = RW.statWynikow(w); const t = LG.tlumRoznicy;
+      const okD = D.n >= 800 && Math.abs(D.gole - 7.01) < 0.05 && D.ge10 > 0.02 && D.ge10 < 0.045 && D.max === 14;
+      const okG = G.gole > 6.7 && G.gole < 7.3 && G.remisy > 0.11 && G.remisy < 0.17 && G.ge10 > 0.018 && G.ge10 < 0.046 && G.ge12 < 0.013 && G.ge8 > 0.06 && G.ge8 < 0.098;
+      const okT = Math.abs(t(0.2) - 0.2) < 0.002 && Math.abs(t(-0.4) + 0.4) < 0.01 && t(1.2) < 1.06 && t(1.2) > 0.95 && t(-1.2) === -t(1.2);
+      ok(okD && okG && okT, `rozkład wyników futsalu — dane FE ${D.n} meczów: gole ${D.gole.toFixed(2)}, remisy ${(D.remisy * 100).toFixed(1)}%, ≥10 ${(D.ge10 * 100).toFixed(1)}%, ≥12 ${(D.ge12 * 100).toFixed(1)}%, maks. ${D.maxWynik}; gra ${G.n} meczów (4 szczeble, 5 sezonów): gole ${G.gole.toFixed(2)}, remisy ${(G.remisy * 100).toFixed(1)}%, ≥8 ${(G.ge8 * 100).toFixed(1)}%, ≥10 ${(G.ge10 * 100).toFixed(1)}%, ≥12 ${(G.ge12 * 100).toFixed(1)}%, maks. ${G.maxWynik}; tłumienie x=1,2 → ${t(1.2).toFixed(2)}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
