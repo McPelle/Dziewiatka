@@ -10,6 +10,7 @@ import type { StanGry } from "../../../engine/types";
 import type { GrafikaZdarzenia, PlanszaSedziowTV, PlanszaSkladuTV, ProfilOprawyTV, StatystykiTV } from "../../../engine/realizmMeczu/oprawaTV";
 import { miesz, planszaOtwarcia, rgba, type OprawaRozgrywek } from "../../../engine/realizmMeczu/oprawaRozgrywek";
 import { barwyKlubu } from "../../../data/barwy";
+import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { HerbTV } from "../../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA } from "../../styl";
 import { LogoOprawy } from "./LogoOprawy";
@@ -169,7 +170,7 @@ export function ZapowiedzMeczuTV({ s, m, o, p, szer, sedzia }: { s: StanGry; m: 
   const druzyna = (k: typeof kd, kk: typeof k1) => (
     <Animated.View style={{ flex: 1, alignItems: "center", gap: 6, opacity: kk.opacity, transform: [{ scale: kk.sk }] }}>
       {k && <HerbTV klub={k} rozmiar={hb} />}
-      <Text style={tekstTV(p, { color: P.tekst, fontSize: Math.max(12, W / 32), textAlign: "center", textTransform: "uppercase" })} numberOfLines={2}>{k?.nazwa}</Text>
+      <Text style={tekstTV(p, { color: P.tekst, fontSize: Math.max(12, W / 32), textAlign: "center", textTransform: "uppercase" })} numberOfLines={2}>{nazwaWyswietlana(k?.nazwa)}</Text>
     </Animated.View>);
   return (
     <View style={{ width: W, borderRadius: 8, overflow: "hidden", backgroundColor: P.tlo, borderWidth: o.uroczystosc >= 2 ? 1.5 : 0, borderColor: "#e0b84a" }}>

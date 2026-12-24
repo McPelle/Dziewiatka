@@ -18,6 +18,7 @@ import { tozsamoscLigi, tozsamoscPucharuPolski, tozsamoscSuperpucharu, tozsamosc
 import { tozsamoscReprezentacji } from "../realizmMeczu/oprawaRozgrywek/reprezentacje";
 import { planReklamStadionu, type RodzajBand } from "./index";
 import { barwyKlubu } from "../../data/barwy";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow"; // napis na bandzie: nazwa wyświetlana (plan band nie trafia do zapisu)
 import { umowyKlubu } from "../generatorReklamStroju/sponsorzyKlubu";
 
 export interface PlanszaBandy { tekst: string; pod?: string; tlo: string; akcent: string; rodzaj: "klub" | "liga" | "rozgrywki" | "apel" | "wolne" }
@@ -109,9 +110,9 @@ export function planBandTV(s: (Pick<StanGry, "ligi" | "kluby" | "sezon" | "mojKl
   const kl = { tlo: pk[0] ?? "#1d2a44", akcent: pk[1] ?? "#ffffff" };
   const pl = pal(ligi);
   const wlasne: string[] = [
-    kodujPlansze({ tekst: `KARNETY ${sezon}/${String((sezon + 1) % 100).padStart(2, "0")}`, pod: klub.nazwa.toUpperCase(), ...kl, rodzaj: "klub" }),
+    kodujPlansze({ tekst: `KARNETY ${sezon}/${String((sezon + 1) % 100).padStart(2, "0")}`, pod: nazwaWyswietlana(klub.nazwa).toUpperCase(), ...kl, rodzaj: "klub" }),
     kodujPlansze({ tekst: CENTR.includes(sz) ? "SKLEP KIBICA" : "ZAPRASZAMY NA MECZE", pod: skrot, tlo: kl.akcent, akcent: kl.tlo, rodzaj: "klub" }),
-    kodujPlansze({ tekst: CENTR.includes(sz) ? "AKADEMIA" : "NABÓR DO DRUŻYN MŁODZIEŻOWYCH", pod: CENTR.includes(sz) ? klub.nazwa.toUpperCase() : klub.miasto?.toUpperCase(), ...kl, rodzaj: "klub" }),
+    kodujPlansze({ tekst: CENTR.includes(sz) ? "AKADEMIA" : "NABÓR DO DRUŻYN MŁODZIEŻOWYCH", pod: CENTR.includes(sz) ? nazwaWyswietlana(klub.nazwa).toUpperCase() : klub.miasto?.toUpperCase(), ...kl, rodzaj: "klub" }),
   ];
   const liga = kodujPlansze({ tekst: ligi ? nazwaNaBande(ligi, sz) : NAZWA_SZCZEBLA[sz].toUpperCase(), pod: ligi?.znak, ...pl, rodzaj: "liga" });
   const wolne = kodujPlansze({ tekst: "TU MOŻE BYĆ TWOJA REKLAMA", pod: `${skrot} · SEKRETARIAT KLUBU`, tlo: "#f4f2ea", akcent: "#1b1f24", rodzaj: "wolne" });

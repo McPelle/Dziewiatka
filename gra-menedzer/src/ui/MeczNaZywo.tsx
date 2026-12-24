@@ -40,6 +40,7 @@ import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
 import { barwyKlubu } from "../data/barwy";
+import { nazwaWyswietlana, tekstZAliasami } from "../data/aliasyNazwKlubow"; // aliasy nazw: tylko ekran i głos (m.komentarz, m.transmisja w zapisie — z kluczem)
 import { kulturaTrybun } from "../engine/flagi";
 import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
 import { doGlosu } from "../engine/przyspiewki";
@@ -392,7 +393,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   };
   const Sklad = ({ z, nazwa }: { z: typeof m.dom; nazwa: string }) => (
     <View style={{ flex: 1 }}>
-      <Text style={[st.naglowek, { fontSize: 10 }]}>{nazwa} · {etykietaFormacji(z.formacja).krotka}</Text>
+      <Text style={[st.naglowek, { fontSize: 10 }]}>{nazwaWyswietlana(nazwa)} · {etykietaFormacji(z.formacja).krotka}</Text>
       {[...z.naBoisku, ...z.czerwoni].map((id) => { const p = s.zawodnicy[id]; if (!p) return null; const oc = m.oceny[id] ?? 6; const cz = z.czerwoni.includes(id);
         return (
           <View key={id} style={{ paddingVertical: 2.5, opacity: cz ? 0.5 : 1 }}>
@@ -441,9 +442,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
         <View style={[st.wiersz, { padding: 10, paddingTop: 14, gap: 8, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.12)" },
           web({ backgroundImage: `linear-gradient(90deg, ${barwyKlubu(kd.nazwa)[0]}99 0%, rgba(11,20,32,0.9) 32%, rgba(11,20,32,0.9) 68%, ${barwyKlubu(kg.nazwa)[0]}99 100%)`, boxShadow: "0 8px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)" })]}>
           <Herb klub={kd} rozmiar={34} />
-          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: kd.nazwa.length > 16 ? 11.5 : 13, lineHeight: kd.nazwa.length > 16 ? 14 : undefined, fontFamily: CZCIONKA }} numberOfLines={2}>{kd.nazwa}</Text>
+          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: kd.nazwa.length > 16 ? 11.5 : 13, lineHeight: kd.nazwa.length > 16 ? 14 : undefined, fontFamily: CZCIONKA }} numberOfLines={2}>{nazwaWyswietlana(kd.nazwa)}</Text>
           <View style={[{ backgroundColor: "#000", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }, web({ backgroundImage: "linear-gradient(180deg, #2a2f36 0%, #07090c 55%, #000 100%)", boxShadow: "0 4px 0 #000, 0 8px 16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25)" })]}><Text style={[{ color: "#fff", fontWeight: "900", fontSize: 24, fontFamily: CZCIONKA, letterSpacing: 1 }, web({ textShadow: "0 0 10px rgba(255,255,255,0.35)" })]}>{odslon ? odslon.gd : m.gd}:{odslon ? odslon.gg : m.gg}</Text></View>
-          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: kg.nazwa.length > 16 ? 11.5 : 13, lineHeight: kg.nazwa.length > 16 ? 14 : undefined, textAlign: "right", fontFamily: CZCIONKA }} numberOfLines={2}>{kg.nazwa}</Text>
+          <Text style={{ flex: 1, color: K.tekst, fontWeight: "800", fontSize: kg.nazwa.length > 16 ? 11.5 : 13, lineHeight: kg.nazwa.length > 16 ? 14 : undefined, textAlign: "right", fontFamily: CZCIONKA }} numberOfLines={2}>{nazwaWyswietlana(kg.nazwa)}</Text>
           <Herb klub={kg} rozmiar={34} />
         </View>
         <View style={[st.wiersz, { justifyContent: "center", gap: 10, paddingVertical: 4, backgroundColor: K.tlo }]}>
@@ -594,7 +595,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               </View>
             </View>
           )}
-          {kom && <Text style={[st.maly, { color: M.akcent, marginVertical: 4 }]}>{kom}</Text>}
+          {kom && <Text style={[st.maly, { color: M.akcent, marginVertical: 4 }]}>{tekstZAliasami(kom)}</Text>}
 
           {/* zakładki */}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
@@ -603,7 +604,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           <View style={[st.karta, { marginHorizontal: 0 }]} accessibilityLiveRegion={zakl === "relacja" ? "polite" : "none"} {...({ "aria-live": zakl === "relacja" ? "polite" : "off" } as object)}>
             {zakl === "relacja" && m.komentarz.slice(odslon?.ukryj ?? 0, 40 + (odslon?.ukryj ?? 0)).map((c, i) => (
               <Text key={i} style={{ color: c.typ === "gol" ? M.akcent : c.typ === "kartka" ? "#ffd84d" : c.typ === "var" ? K.niebieski : K.tekst, fontSize: 12.5, marginVertical: 2.5, fontWeight: c.typ === "gol" ? "800" : "400", fontFamily: CZCIONKA }}>
-                <Text style={{ color: K.szary, fontWeight: "800" }}>{c.min} </Text>{c.tekst}
+                <Text style={{ color: K.szary, fontWeight: "800" }}>{c.min} </Text>{tekstZAliasami(c.tekst)}
               </Text>))}
             {zakl === "oczy" && <DziennikOczu s={s} m={m} ile={10} />}
             {zakl === "transmisja" && m.transmisja && <Transmisja m={m} ukryj={odslon ? 1 : 0} />}
@@ -622,7 +623,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
               <Text style={[st.naglowek, { marginTop: 8 }]}>Aktywność zawodników (kontakty z piłką)</Text>
               {[m.dom, m.gosc].map((z, j) => (
                 <View key={j} style={{ marginTop: 4 }}>
-                  <Text style={st.maly}>{s.kluby[z.klubId].nazwa}</Text>
+                  <Text style={st.maly}>{nazwaWyswietlana(s.kluby[z.klubId].nazwa)}</Text>
                   {z.zagrali.map((id) => ({ id, n: m.dotkniecia[id] ?? 0 })).sort((a, b) => b.n - a.n).slice(0, 5).map(({ id, n }) => {
                     const max = Math.max(1, ...Object.values(m.dotkniecia));
                     return (<View key={id} style={[st.wiersz, { gap: 6, marginVertical: 1.5 }]}>
@@ -798,28 +799,28 @@ function Transmisja({ m, ukryj }: { m: MeczLive; ukryj: number }) {
   const t = m.transmisja!; const ek = t.ekipa;
   const linie = ukryj ? t.linie.filter((l) => l.typ !== "gol" || l.min !== t.linie[0]?.min) : t.linie;
   return (<>
-    <Text style={[st.maly, { fontWeight: "800" }]}>{{ tv: "📺", region: "📺", stream: "💻", radio: "📻", tekst: "📱", kibic: "📹" }[ek.medium]} {ek.stacja} · {ek.format}</Text>
+    <Text style={[st.maly, { fontWeight: "800" }]}>{{ tv: "📺", region: "📺", stream: "💻", radio: "📻", tekst: "📱", kibic: "📹" }[ek.medium]} {tekstZAliasami(ek.stacja)} · {ek.format}</Text>
     <Text style={[st.maly, { marginBottom: 4 }]}>{ek.medium === "tekst" ? `Relację prowadzi ${ek.s.imie} (admin profilu), pod spodem komentarze kibiców.` : ek.medium === "kibic" ? `Nagrywa ${imieINazwisko(ek.s)}, obok szwagier ${ek.e.imie}.` : `${imieINazwisko(ek.s)} (${ek.s.rola}) i ${imieINazwisko(ek.e)} (${ek.e.rola}).`}</Text>
     {t.po && m.koniec && (<View style={{ marginVertical: 4 }}>
       <Text style={st.naglowek}>📰 Nagłówki</Text>
-      {t.po.naglowki.map((h, i) => <Text key={i} style={[st.tekst, { fontSize: 13, fontWeight: i === 0 ? "800" : "400" }]}>{h}</Text>)}
+      {t.po.naglowki.map((h, i) => <Text key={i} style={[st.tekst, { fontSize: 13, fontWeight: i === 0 ? "800" : "400" }]}>{tekstZAliasami(h)}</Text>)}
       <Text style={[st.naglowek, { marginTop: 6 }]}>🎙 Studio po meczu</Text>
-      {t.po.zawodnikMeczu && <Text style={[st.tekst, { fontSize: 13, color: M.akcent }]}>⭐ {t.po.zawodnikMeczu.tekst}</Text>}
-      {t.po.analiza.map((a, i) => <Text key={i} style={st.maly}>• {a}</Text>)}
+      {t.po.zawodnikMeczu && <Text style={[st.tekst, { fontSize: 13, color: M.akcent }]}>⭐ {tekstZAliasami(t.po.zawodnikMeczu.tekst)}</Text>}
+      {t.po.analiza.map((a, i) => <Text key={i} style={st.maly}>• {tekstZAliasami(a)}</Text>)}
       <Text style={[st.maly, { marginTop: 4 }]}>Oceny: {t.po.oceny.slice(0, 6).map((o) => `${o.nazwisko} ${o.ocena.toFixed(1).replace(".", ",")}`).join(" · ")}</Text>
     </View>)}
     {m.min === 0 && t.przed && (<View style={{ marginVertical: 4 }}>
       <Text style={st.naglowek}>🎙 Studio przed meczem</Text>
-      {t.przed.zapowiedz.map((z, i) => <Text key={i} style={st.maly}>{z}</Text>)}
+      {t.przed.zapowiedz.map((z, i) => <Text key={i} style={st.maly}>{tekstZAliasami(z)}</Text>)}
       <Text style={[st.naglowek, { marginTop: 6 }]}>Przewidywane składy</Text>
-      {t.przed.sklady.map((sk, i) => <Text key={i} style={st.maly}><Text style={{ fontWeight: "800" }}>{sk.klub} ({sk.formacja}): </Text>{sk.xi.join(", ")}{sk.uwagi.length ? ` — ${sk.uwagi.join("; ")}` : ""}</Text>)}
+      {t.przed.sklady.map((sk, i) => <Text key={i} style={st.maly}><Text style={{ fontWeight: "800" }}>{nazwaWyswietlana(sk.klub)} ({sk.formacja}): </Text>{sk.xi.join(", ")}{sk.uwagi.length ? ` — ${tekstZAliasami(sk.uwagi.join("; "))}` : ""}</Text>)}
       <Text style={[st.naglowek, { marginTop: 6 }]}>Klucz do meczu</Text>
-      {t.przed.klucz.map((k, i) => <Text key={i} style={st.maly}>• {k}</Text>)}
-      <Text style={[st.maly, { fontStyle: "italic" }]}>{ek.e.nazwisko}: „{t.przed.typ}”</Text>
+      {t.przed.klucz.map((k, i) => <Text key={i} style={st.maly}>• {tekstZAliasami(k)}</Text>)}
+      <Text style={[st.maly, { fontStyle: "italic" }]}>{ek.e.nazwisko}: „{tekstZAliasami(t.przed.typ)}”</Text>
     </View>)}
     {linie.slice(0, 60).map((l, i) => (
       <Text key={i} style={{ color: l.typ === "gol" ? M.akcent : l.typ === "kartka" ? "#ffd84d" : l.kto === "e" ? K.niebieski : K.tekst, fontSize: 12.5, marginVertical: 2.5, fontWeight: l.typ === "gol" ? "800" : "400", fontStyle: l.kto === "e" ? "italic" : "normal", fontFamily: CZCIONKA }}>
-        <Text style={{ color: K.szary, fontWeight: "800" }}>{l.min} {podpisGlosu(ek, l.kto)}: </Text>{l.tekst}
+        <Text style={{ color: K.szary, fontWeight: "800" }}>{l.min} {podpisGlosu(ek, l.kto)}: </Text>{tekstZAliasami(l.tekst)}
       </Text>))}
   </>);
 }

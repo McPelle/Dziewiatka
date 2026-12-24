@@ -47,7 +47,7 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
         ustaw: (imie, nazwisko) => { k.trenerImie = imie; k.trenerNazwisko = nazwisko; delete k.trenerDna; delete (k as { trenerId?: string }).trenerId; } });
     }
   }
-  const st = s as { juniorzy?: unknown; ludzieSwiata?: { osoby?: unknown }; personel?: unknown; zycieKlubu?: { osoby?: unknown }; akademiaKlubu?: unknown; kadraSedziow?: unknown; komentatorzy?: { osoby?: unknown } };
+  const st = s as { juniorzy?: unknown; ludzieSwiata?: { osoby?: unknown }; personel?: unknown; zycieKlubu?: { osoby?: unknown }; zycieDawne?: Record<string, { osoby?: unknown[] }>; akademiaKlubu?: unknown; kadraSedziow?: unknown; komentatorzy?: { osoby?: unknown } };
   // ludzie świata (stewardzi, kibice, policja, prezesi…): imię i nazwisko zapisane w osobie; po starcie zmieniamy tylko osoby
   // tylko na starcie (nowa gra); potem NIGDY — ludzie świata są unikalni w swojej kategorii już przy tworzeniu (ludzieSwiata:
   // rejestr, ten sam w obu trybach — parytet 17), a ich tożsamość jest trwała (latka167). Przy kolizji ustępuje druga strona.
@@ -56,7 +56,7 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
     out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && !(o as { realny?: boolean }).realny && granica === null, nr: -1, gdzie: "ludzie", plec: o.plec });
   }
   odwiedz((s as { trenerzyWolni?: unknown }).trenerzyWolni, "trenerWolny");
-  odwiedz(st.juniorzy, "junior"); odwiedz(st.personel, "personel"); odwiedz(st.zycieKlubu?.osoby, "zycie");
+  odwiedz(st.juniorzy, "junior"); odwiedz(st.personel, "personel"); odwiedz(st.zycieKlubu?.osoby, "zycie"); odwiedz(Object.values(st.zycieDawne ?? {}).flatMap((x) => x?.osoby ?? []), "zycie"); // sesja 7: osoby dawnych klubów gracza (powrót) — imiona zarezerwowane
   odwiedz(st.akademiaKlubu, "akademia"); // sędziowie generowani: po starcie tylko ci bez ocen z meczów gracza w tym sezonie (kolizja z osobą stałą — np. postacią nowego klubu)
   const kad = (st.kadraSedziow ?? {}) as { osoby?: Record<string, OsobaDoKontroli & { id: string; plec?: "M" | "K"; oc?: unknown; hist?: unknown[]; odSezonu?: number }> };
   for (const o of Object.values(kad.osoby ?? {})) if (o?.imie) out.push({ o, id: toz(o, `sg:${o.id}`), zmien: granica === null || (granica !== Infinity && !o.oc), nr: -1, gdzie: "sedzia", plec: o.plec }); odwiedz(st.komentatorzy?.osoby, "komentator");
