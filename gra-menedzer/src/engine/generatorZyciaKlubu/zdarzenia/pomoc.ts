@@ -65,8 +65,11 @@ export const firma = (x: XZ, ...klucz: (string | number)[]) => firmaLokalna(x.k.
 const _media = new WeakMap<object, Map<string, MediaKlubu>>();
 export function media(x: XZ): MediaKlubu {
   let m = _media.get(x.s); if (!m) { m = new Map(); _media.set(x.s, m); }
-  let r = m.get(x.k.id);
-  if (!r) { r = mediaKlubu(x.s, faktyKlubu(x.s, x.k)); m.set(x.k.id, r); }
+  // sesja 2: klucz ze wszystkich wejść mediów (szczebel, nazwa, miasto) — dawniej samo id: po awansie gra bez przerwy pisała
+  // w mediach sprzed awansu, a po wczytaniu (nowa pamięć) w mediach nowego szczebla
+  const kl = `${x.k.id}|${x.k.poziom}|${x.k.nazwa}|${x.k.miasto}`;
+  let r = m.get(kl);
+  if (!r) { r = mediaKlubu(x.s, faktyKlubu(x.s, x.k)); m.set(kl, r); }
   return r;
 }
 /** „gminy Kołbaskowo” / „miasta Opola” — dopełniacz nazwy samorządu z kontekstu. */
