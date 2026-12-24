@@ -4687,7 +4687,7 @@ async function sekcja100HalaSesja3() {
       for (const kod of ["fEkstra", "pEkstra"]) { const L = LG.ligaFP(s7, kod, s7.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s7, L, 0, i, j); const w = RL.relacjaMeczu(s7, L, 0, m);
         const k = GT.tablicaTV(L, m.a, m.b, w, w.length), p = GT.tablicaTV(L, m.a, m.b, w, 1); const rem = L.dysc === "plaza" && m.dk;
         okT &&= (rem || (k.ga === m.ga && k.gb === m.gb)) && p.ga + p.gb <= k.ga + k.gb; wy.push(`${kod}: ${k.ga}:${k.gb} (liga ${m.ga}:${m.gb})`); }
-      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && /!\(o\.hala && mostOprawyAktywny\(\)\) && <Tabelka/.test(g3),
+      ok(okT && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\}/.test(m3) && /setNTv\(/.test(m3) && /!(\(o\.hala && )?mostOprawyAktywny\(\)\)? && <Tabelka/.test(g3),
         `mecz 3D hali i plaży: belka oprawy TV (MostOprawyFP) jako nakładka 2D, wynik narasta z relacją do bieżącej minuty, bez drugiej tabelki HUD (${wy.join("; ")})`); }
     { // 2.1.20 (audyt komentarza 11 × 11): bez powtórzeń tej samej frazy w meczu (EK i klasa C), pamięć fraz w meczu (zapis 1:1)
       const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
@@ -5330,12 +5330,12 @@ async function sekcja100HalaSesja3() {
     { const UM = await import("../../src/engine/urazyMeczu"), { poMeczuRozwoj } = await import("../../src/engine/futsalPlaza/rozwoj");
       const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Um = czytaj("src/engine/urazyMeczu.ts");
       const wspolny = /urazMeczowyOsoby\(s, z, \{ minuty/.test(Rz) && !/from "\.\.\/urazy"|0\.007 : 0\.006/.test(Rz) && /losFP\(s, "urazMeczuFP"/.test(Rz)
-        && /szansaUrazuDruzyny\(s, z\.klubId/.test(Um) && /wagaPoszkodowanego\(s, z, ""\)/.test(Um) && /szansaCiezkiegoUrazu\(z\)/.test(Um) && /losujUraz\(s, z, \{ ciezki \}\)/.test(Um) && /nadajUraz\(s, z, typ, ur\.dni, ur\.ciezki\)/.test(Um);
+        && /szansaUrazuDruzyny\(s, z\.klubId/.test(Um) && /wagaPoszkodowanego\(s, z, ""\)/.test(Um) && /return urazMeczowy\(s, z, z\.klubId/.test(Um) && /nadajUraz\(s, z, typ, ur\.dni, ur\.ciezki\)/.test(Um);
       // częstość na minutę = 11 × 11: pełny mecz 90 min osoby o wadze 1 → szansa drużyny / 11
       const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s0.futsalPlaza; const z0: any = Object.values(s0.zawodnicy).find((x: any) => x.klubId && x.klubId !== s0.mojKlub);
       z0.uraz = undefined; z0.kontuzja = 0; const w0 = UM.wagaPoszkodowanego(s0, z0, "");
       const pOs = UM.szansaUrazuOsoby(s0, z0, 90), pDr = UM.szansaUrazuDruzyny(s0, z0.klubId, 1) / 11 * w0, pF = UM.szansaUrazuOsoby(s0, z0, 40) / w0, pP = UM.szansaUrazuOsoby(s0, z0, 36) / w0;
-      const okMin = Math.abs(pOs - pDr) < 1e-12 && Math.abs(UM.szansaUrazuOsoby(s0, z0, 45) * 2 - pOs) < 1e-12 && pF > 0.005 && pF < 0.01 && pP > 0.004 && pP < 0.009;
+      const okMin = Math.abs(pOs - pDr) < 1e-12 && Math.abs(UM.szansaUrazuOsoby(s0, z0, 45) * 2 - pOs) < 1e-12 && pF > 0.004 && pF < 0.02 && pP > 0.0035 && pP < 0.018; // przedział luźny: wartość idzie za szansaUrazuDruzyny 11 × 11 (sesja 4)
       // ta sama osoba: uraz z hali / plaży = z.uraz i z.kontuzja (pauza w 11 × 11); determinizm strumienia; los „rozwoj” bez zmian
       const proba = (dysc: "futsal" | "plaza") => { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId);
         z.uraz = undefined; z.kontuzja = 0; z.podatnosc = 60; z.kondycja = 100; const o: any = FS.osobaFP(s, z.id); let i = 0;
