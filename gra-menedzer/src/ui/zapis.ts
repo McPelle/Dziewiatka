@@ -1,6 +1,7 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
+import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
@@ -244,13 +245,19 @@ export const stanAutozapisu = { ostatniOk: 0, ostatniBlad: "" as string, bledyZR
 let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
 /** Autozapis kariery. Zapisy idą po kolei (nowszy czeka na skończenie poprzedniego, pośrednie są pomijane); co 10. zapis
  *  odkłada też kopię zapasową, z której `wczytaj` skorzysta, gdyby główny zapis był uszkodzony. */
+/** Sesja 2 (zapis = gra bez przerwy): pamięć modułów, od której zależy dalsza gra, idzie do zapisu. Zegar sprzętu
+ *  (generatorKorkow: ostatnia data rejestru butów — zużycie butów, a z nim ryzyko urazu w meczu) — po wczytaniu ten sam. */
+export function doZapisu(st: StanGry): StanGry {
+  try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}) }; } catch { /* zapis bez zegara — jak dotąd */ }
+  return st;
+}
 export function zapisz(s: StanGry): Promise<void> {
   if (_wToku) { _nastepny = s; return _wToku; }
   const jeden = async (st: StanGry) => {
     try {
       const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
       try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
-      const t = JSON.stringify(st);
+      const t = JSON.stringify(doZapisu(st));
       await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
       if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
       if (stanAutozapisu.zapisow++ % CO_ILE === 0) {
@@ -322,7 +329,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
-  const json = JSON.stringify(s);
+  const json = JSON.stringify(doZapisu(s));
   const meta: MetaZapisu = {
     id,
     nazwa: kz ? metaNazwaKZ(s) : klub?.nazwa ?? "Kariera",
@@ -345,6 +352,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 
 function przygotuj(s: StanGry): StanGry {
   wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
+  try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
   // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)
@@ -370,7 +378,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
   krok("kontrakty", () => aktualizujTypyKontraktow(s));
-  krok("umiejetnosci", () => { zapewnijUmiejetnosci(s, undefined, { stabilnie: true }); }); // wczytanie idempotentne: kodowanie bez losowego zaokrąglenia // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
+  krok("umiejetnosci", () => { { const wsz = Object.values(s.zawodnicy ?? {}); zapewnijUmiejetnosci(s, wsz.some((z) => z?.at) ? wsz.filter((z) => z?.at) : wsz, { stabilnie: true }); } }); // osoby bez kodu (urodzone w ostatnim dniu przed zapisem) — jak w grze bez przerwy: następny dzień (dzien.ts), widok wyprowadza je w locie // wczytanie idempotentne: kodowanie bez losowego zaokrąglenia // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
   krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
   krok("nazwy klubów", () => migrujNazwyKlubow(s as any)); // nazwy drużyn jak w tabelach ZPN 2026/27 (słowniki kluczowane nazwą)
   krok("przynależność", () => { zapewnijPrzynaleznosc(s); }); // generatorPrzynaleznosci: stała przynależność klubów (ZPN / podokręg / gmina) — PO „nazwy klubów”
@@ -387,9 +395,9 @@ function przygotuj(s: StanGry): StanGry {
   krok("kibice — trybuny", () => { zapewnijTrybuny(s); }); // łatka 1.10: hasze opraw, rejestr zdarzeń i kar, sankcje UEFA; dawna wędrująca oprawa → wersja 2 (historia trasy) // łatka 1.9: recydywa kar, transfery do klubów z kosą (stary zapis — czysty stan, uszkodzony — naprawiony)
   krok("ludzie świata", () => { zapewnijLudziSwiata(s); }); // łatka 1.6.7: trwali kibice, stewardzi, policja, dziennikarze, prezesi (stare zapisy — obsadzeni z tożsamości rozmów i życia klubu); PRZED „dna”
   krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
-  krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
-  krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
-  krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
+  krok("budowa", () => { if (s.budowaWersja == null) zapewnijBudowe(s); }); // wzrost i waga każdej osoby (pierwsza migracja); osoby z ostatniego dnia przed zapisem (zawodnicy, trenerzy, sztaby) — jak w grze bez przerwy: następny dzień (dzien.ts, umiejętności → budowa)
+  krok("talenty", () => { if (!s.talenty) zapewnijTalenty(s); }); // tylko pierwsza migracja (gra bez przerwy nie dopisuje kotwic juniorom spoza naboru — wczytanie też nie) // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
+  krok("biografie", () => { if (!Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { uregulujKarieryFikcyjne(s); }); // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
   krok("kronika świata", () => { zapewnijKronikeSwiata(s); });
   krok("rynek", () => { migrujRynek(s); }); // generatorRynku: stan rynku (licytacje, plotki, bonusy) + wymyśleni agenci zamiast prawdziwych // generator świata: ziarno historii klubów + kronika (stare zapisy)

@@ -30,3 +30,4 @@ Polszczyzna w rozmowach i wiadomościach: poprawna odmiana imion, nazwisk, klub�
 Rozmowy mniej się powtarzają: trener akademii, rodzic sponsora, trenerzy rywali i Ty na spotkaniach z zarządem mówicie za każdym razem innymi słowami.
 Kolejne poprawki polszczyzny: „z Hetmana Zamość”, „do Bruk-Betu Termaliki Nieciecza”, „w Hutniku Kraków”, a sztab „spiera się o to, kto zamawia busa”; zniknęła też podwójna kropka w raporcie asystenta.
 Zapis gry zajmuje kilka razy mniej miejsca w telefonie (kompresja), a autozapis nie zacina gry; stare zapisy wczytują się jak dawniej.
+Zapis i wczytanie nie zmieniają już przebiegu kariery: po wczytaniu kluby mają te same budżety, trenerzy rywali te same ustawienia na kolejkę, a nowi zawodnicy i plan treningu są takie same jak przy grze bez przerwy.
