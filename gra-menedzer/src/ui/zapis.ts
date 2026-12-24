@@ -396,6 +396,11 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   return meta;
 }
 
+/** B5 (2.1.22, sesja 2): nowa kariera przechodzi przez te same kroki co wczytanie zapisu (znaczniki jednorazowych migracji,
+ *  stany modułów, agenci, przynależność…) — inaczej pierwsze wczytanie zmieniało świat (gra bez przerwy ≠ zapis). Wołane raz,
+ *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
+export function przygotujNowaGre(s: StanGry): StanGry { return przygotuj(s); }
+
 function przygotuj(s: StanGry): StanGry {
   wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
