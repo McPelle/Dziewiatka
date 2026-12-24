@@ -189,6 +189,7 @@ import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
 import { ogloszenieLosowania } from "./tabelaLosowanie";
 import { przyNowejGrze } from "./resetModulow";
+import { kondycjaPoRegeneracji } from "./generatorOkresuPrzygotowawczego/przygotowanie"; // sesja 5 (L1)
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -1852,7 +1853,7 @@ function tydzien(s: StanGry) {
     // Wcześniej jedenastka gracza odzyskiwała 10 pkt (rezerwy 12), a kluby AI — 18 wszyscy (silnik nie wie, kto u nich grał):
     // gracz bez decyzji wychodził na mecz zmęczony (klasa B: ~58% vs ~87%). Różnice robią decyzje: sztab ponad standard
     // szczebla (engine/rownowaga), liczba i intensywność treningów, fokus kondycyjny, rotacja (zmęczenie sezonowe).
-    z.kondycja = Math.min(100, z.kondycja + 18 * amatorFit + kondBonus - zmeczenie - zmeczSez + (z.klubId ? regeneracjaSztabu(s, z.klubId) : 0) + (moj ? premiaRegeneracji(s) : 0)); // trudnosc: regeneracja klubu gracza
+    z.kondycja = kondycjaPoRegeneracji(s, z, z.kondycja + 18 * amatorFit + kondBonus - zmeczenie - zmeczSez + (z.klubId ? regeneracjaSztabu(s, z.klubId) : 0) + (moj ? premiaRegeneracji(s) : 0)); // trudnosc: regeneracja klubu gracza · sesja 5 (L1): sufit z przygotowania (generatorOkresuPrzygotowawczego/przygotowanie.ts)
     // Przeciążenie: ogrywany zawodnik z niską kondycją późną wiosną łapie uraz mięśniowy (rotuj skład!).
     if (moj && zmeczSez >= 3 && z.kondycja < 50 && z.kontuzja === 0 && z.zawieszenie === 0 && szansa(szansaPrzeciazenia(s, 0.05))) {
       z.kontuzja = losInt(1, 2);

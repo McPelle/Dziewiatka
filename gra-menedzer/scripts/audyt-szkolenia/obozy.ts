@@ -6,18 +6,25 @@
 // Porównanie parami (te same ziarna świata, ten sam klub 1. ligi, te same losowania urazów — rng z ziarna kariery i dnia):
 //   A „bez obozu” (oferta gen:dom:0), B „obóz” (oferta o największym efekcie kondycji), C „obóz + plan wysoki”.
 //   Bez umówionych sparingów (izolacja efektu obozu). Pomiar: koniec okresu (start sezonu) i pierwsze tygodnie sezonu.
+// Sesja 5 — decyzje L1–L3 (przygotowanie.ts): sufit kondycji 85 + 15 × P, wyrównanie w rundzie, ochrona przed urazami
+// mięśniowymi w meczu (urazyMeczu.ts), kluby AI tą samą ścieżką (ai.ts: efektPrzygotowanAI — urazy treningowe, P, sufit).
 // Kontrole (✓/✗):
-//  B1 obóz przyspiesza budowę kondycji w trakcie okresu: maks. dzienna przewaga B − A w (0; 15] pkt, próg 95% nie później.
-//  B1s sufit (stan modelu, luka L1): na start sezonu obie drużyny ≥ 90%, |B − A| ≤ 2 — kondycja dobija do 100 bez obozu.
+//  B1 obóz przyspiesza budowę kondycji w trakcie okresu: maks. dzienna przewaga B − A w (0; 20] pkt, próg 95% nie później.
+//  L1a bez obozu (pełny okres): przygotowanie P ≈ 1/3, kondycja na start 85–90,5; bez przygotowań (P = 0) sufit 85.
+//  L1b pełny okres z obozem: mediana P ≥ 0,95, kondycja na start ≥ 97 (sufit 100).
+//  L1c wyrównanie: na start B − A ≥ 5 pkt, sufit bez przygotowań dochodzi do 100 po 4.–6. kolejce, po 6 kolejkach |B − A| ≤ 3.
+//  L2 urazy mięśniowe w meczu przy P = 1 (kolejki 1–6): −10…−20% (wzór: −18%) (szansa drużyny × udział mięśniowych, Monte Carlo
+//     urazMeczowy), pozostałe urazy ±4%, po 12 kolejkach bez ochrony.
+//  L3 kluby AI: urazy treningowe w okresie (0,03–0,3 na zawodnika, ta sama baza co gracz), przygotowanie u wszystkich,
+//     kondycja z sufitu (zagranica ≥ kraj ≥ bez obozu; bez obozu 85–91), deterministycznie (dwa przebiegi identyczne).
 //  B2 obóz podnosi zgranie (B − A w (0; 15] pkt).
 //  B3 obóz nie zmienia formy bezpośrednio (|B − A| ≤ 0,5) — forma w okresie idzie tylko ze sparingów i urlopu.
 //  B4 granice: kondycja 0–100, zgranie ≤ 100, forma −5…+5 u wszystkich zawodników klubu w każdym wariancie.
 //  B5 urazy na treningach w okresie: 0–0,6 na zawodnika i obóz z dwoma treningami dziennie nie zmniejsza ich (B ≥ A).
 //  B6 plan „wysoki” zwiększa urazy w okresie względem planu zrównoważonego na obozie (C ≥ B, suma po ziarnach, C > A).
 //  B7 przewaga kondycji z obozu nie rośnie w sezonie (|B − A| po N tygodniach ≤ |B − A| na starcie + 1).
-//  B8 kluby AI (sztuczny start z kondycji 60): zagranica ≥ kraj ≥ bez obozu, kondycja 80–99% (efektPrzygotowanAI).
 //  B9 urazy w pierwszych N tygodniach sezonu w granicach (0–1,5 na zawodnika) w każdym wariancie.
-//  ℹ asymetria (bez kontroli): urazy treningowe w okresie u klubu gracza vs kluby AI (luka L3).
+//  ℹ urazy mięśniowe w pierwszych N tygodniach sezonu A / B / C (mała próba — bez kontroli; L2 sprawdza wzór).
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
@@ -28,9 +35,12 @@ import { genOkresu, ustawObciazenie } from "../../src/engine/generatorOkresuPrzy
 import { efektPrzygotowanAI, planyAI } from "../../src/engine/generatorOkresuPrzygotowawczego/ai";
 import { MIEJSCA, zagraniczne } from "../../src/engine/generatorOkresuPrzygotowawczego/osrodki";
 import type { StanGry, Zawodnik } from "../../src/engine/types";
+import { PRZYGOTOWANIE, sufitKondycjiSezonu, sufitZPrzygotowania, ochronaMiesniowaKlubu } from "../../src/engine/generatorOkresuPrzygotowawczego/przygotowanie";
+import { szansaUrazuDruzyny, urazMeczowy } from "../../src/engine/urazyMeczu";
+import { URAZ_PRZECIAZENIOWY } from "../../src/engine/urazy";
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const ZIARNA = Number(arg("--ziarna", "1")), TYG = Number(arg("--tygodnie", "4")), OD = Number(arg("--od", "2026"));
+const ZIARNA = Number(arg("--ziarna", "1")), TYG = Number(arg("--tygodnie", "7")), OD = Number(arg("--od", "2026"));
 console.warn = () => {}; const log = console.log; console.log = () => {};
 const wyn: boolean[] = [];
 const ok = (k: string, w: boolean, opis: string) => { wyn.push(w); log(`${w ? "✓" : "✗"} ${k}: ${opis}`); };
@@ -40,7 +50,9 @@ const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)
 type Wariant = "A" | "B" | "C";
 interface Pomiar {
   kond: number; zgr: number; forma: number; morale: number; urazyOkres: number; kadra: number; oboz: string;
-  kondPoTyg: number; urazySezon: number; bledy: string[]; traj: number[]; urazyAIokres: number; zawAI: number;
+  kondPoTyg: number; urazySezon: number; urazySezonMiesn: number; bledy: string[]; traj: number[]; P: number;
+  /** po każdej kolejce (po regeneracji tygodnia): rozegrane kolejki rundy, średnia kondycja kadry */
+  kolejki: { n: number; kond: number }[]; Pmed: number;
 }
 
 const kadraKlubu = (s: StanGry): Zawodnik[] => s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
@@ -69,43 +81,62 @@ function przebieg(ziarno: number, w: Wariant): Pomiar {
   }
   const bl: string[] = [];
   let n = 0; const traj: number[] = [];
-  const obcy = Object.values(s.zawodnicy).filter((z) => z.klubId && z.klubId !== s.mojKlub && s.kluby[z.klubId] && !s.kluby[z.klubId].pozaLiga);
-  const ostAI = new Map<string, number | undefined>(obcy.map((z) => [z.id, z.uraz?.od])); let urazyAIokres = 0;
-  while (s.okres && n++ < 200) {
-    dalejDzien(s); granice(s, `okres d${n}`, bl); traj.push(sr(kadraKlubu(s).map((z) => z.kondycja)));
-    for (const z of obcy) { const od = z.uraz?.od; if (od != null && od !== ostAI.get(z.id)) urazyAIokres++; ostAI.set(z.id, od); }
-  }
+  while (s.okres && n++ < 200) { dalejDzien(s); granice(s, `okres d${n}`, bl); traj.push(sr(kadraKlubu(s).map((z) => z.kondycja))); }
   const kad = kadraKlubu(s);
   const arch = (s as StanGry & { okresyArchiwum?: { urazy: number }[] }).okresyArchiwum ?? [];
   const urazyOkres = arch[arch.length - 1]?.urazy ?? 0;
   const pom: Pomiar = { kond: sr(kad.map((z) => z.kondycja)), zgr: sr(kad.map((z) => z.zgranie ?? 70)), forma: sr(kad.map((z) => z.forma)), morale: sr(kad.map((z) => z.morale)),
-    urazyOkres, kadra: kad.length, oboz, kondPoTyg: 0, urazySezon: 0, bledy: bl, traj, urazyAIokres, zawAI: obcy.length };
+    urazyOkres, kadra: kad.length, oboz, kondPoTyg: 0, urazySezon: 0, urazySezonMiesn: 0, bledy: bl, traj, P: sr(kad.map((z) => z.przygotowanie?.p ?? -1)), Pmed: [...kad.map((z) => z.przygotowanie?.p ?? -1)].sort((a, b) => a - b)[Math.floor(kad.length / 2)], kolejki: [] };
+  const k0 = s.kolejka;
   // pierwsze tygodnie sezonu: nowe urazy (nowy obiekt urazu = nowe „od”)
   const ost = new Map<string, number | undefined>(kad.map((z) => [z.id, z.uraz?.od]));
   for (let d = 0; d < TYG * 7; d++) {
     dalejDzien(s); granice(s, `sezon d${d + 1}`, bl);
-    for (const z of kadraKlubu(s)) { const od = z.uraz?.od; if (od != null && od !== ost.get(z.id)) pom.urazySezon++; ost.set(z.id, od); }
+    for (const z of kadraKlubu(s)) { const od = z.uraz?.od; if (od != null && od !== ost.get(z.id)) { pom.urazySezon++; if (URAZ_PRZECIAZENIOWY.test(z.uraz!.typ)) pom.urazySezonMiesn++; } ost.set(z.id, od); }
+    if (s.kolejka - k0 > (pom.kolejki[pom.kolejki.length - 1]?.n ?? 0)) pom.kolejki.push({ n: s.kolejka - k0, kond: sr(kadraKlubu(s).map((z) => z.kondycja)) });
   }
   pom.kondPoTyg = sr(kadraKlubu(s).map((z) => z.kondycja));
   return pom;
 }
 
-/** Kluby AI: kondycja po efektPrzygotowanAI przy sztucznym starcie z 60% (bez tego sufit 100 z początku kariery maskuje efekt). */
-function efektAI(ziarno: number): { zagr: number[]; kraj: number[]; bez: number[]; max: number; min: number } {
+/** Kluby AI: efektPrzygotowanAI na starcie kariery (kondycja sztucznie 60 — wynik ma nie zależeć od stanu sprzed okresu). */
+function efektAI(ziarno: number): { zagr: number[]; kraj: number[]; bez: number[]; max: number; min: number; urazy: number; zaw: number; poz2: [number, number]; bezPrzyg: number; Pzagr: number[]; slad: string; ochrona: number } {
   ustawZiarno(ziarno);
   const s: StanGry = nowaGra("Audyt obozów AI", SCIEZKI.find((x) => x.id === "krakow-i")!);
   rozpocznijKariere(s, [...s.ligi[1].kluby].sort()[ziarno % s.ligi[1].kluby.length]);
   const plany = planyAI(s, "lato");
   for (const p of Object.values(plany)) for (const id of s.kluby[p.klubId]?.zawodnicy ?? []) { const z = s.zawodnicy[id]; if (z) z.kondycja = 60; }
-  efektPrzygotowanAI(s, "lato");
-  const out = { zagr: [] as number[], kraj: [] as number[], bez: [] as number[], max: 0, min: 100 };
+  const e = efektPrzygotowanAI(s, "lato");
+  const out = { zagr: [] as number[], kraj: [] as number[], bez: [] as number[], max: 0, min: 100, urazy: e.urazy, zaw: e.zawodnikow, poz2: e.wgPoziomu[2] ?? [0, 0], bezPrzyg: 0, Pzagr: [] as number[], slad: "", ochrona: 0 };
+  let slad = 0;
   for (const p of Object.values(plany)) {
-    const zs = (s.kluby[p.klubId]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0) as Zawodnik[]; if (!zs.length) continue;
+    const wsz = (s.kluby[p.klubId]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+    out.bezPrzyg += wsz.filter((z) => !z.przygotowanie).length;
+    for (const z of wsz) slad += z.kondycja * 7 + (z.przygotowanie?.p ?? 0) * 1000 + (z.uraz?.do ?? 0);
+    const zs = wsz.filter((z) => z.kontuzja === 0); if (!zs.length) continue;
     const kd = sr(zs.map((z) => z.kondycja)); out.max = Math.max(out.max, ...zs.map((z) => z.kondycja)); out.min = Math.min(out.min, kd);
     const m = p.oboz ? MIEJSCA.find((x) => x.id === p.oboz!.miejsceId) : undefined;
     (m ? (zagraniczne(m) ? out.zagr : out.kraj) : out.bez).push(kd);
+    if (m && zagraniczne(m)) out.Pzagr.push(sr(zs.map((z) => z.przygotowanie?.p ?? 0)));
   }
+  out.slad = `${e.urazy}|${slad.toFixed(3)}`;
+  s.okres = undefined; // runda: ochrona L2 u klubów AI (średnio)
+  const ids = Object.keys(plany); out.ochrona = sr(ids.map((id) => ochronaMiesniowaKlubu(s, id)));
   return out;
+}
+
+/** L2: ryzyko urazu mięśniowego / pozostałych w meczu przy danym przygotowaniu całej kadry (n — kolejki rundy). */
+function ryzykoMeczu(ziarno: number, P: number | null, n: number, N = 30000): { miesn: number; inne: number } {
+  ustawZiarno(ziarno);
+  const s: StanGry = nowaGra("Audyt L2", SCIEZKI.find((x) => x.id === "krakow-i")!);
+  rozpocznijKariere(s, [...s.ligi[1].kluby].sort()[ziarno % s.ligi[1].kluby.length]);
+  s.okres = undefined; s.kolejka = 12;
+  const kl = s.mojKlub; const kad = kadraKlubu(s);
+  for (const z of kad) { if (P == null) delete z.przygotowanie; else z.przygotowanie = { p: P, k0: s.kolejka - n, sez: s.sezon }; z.kontuzja = 0; z.uraz = undefined; }
+  const pT = szansaUrazuDruzyny(s, kl, 1);
+  ustawZiarno(ziarno + 77); let m = 0;
+  for (let i = 0; i < N; i++) { const z = kad[i % kad.length]; if (URAZ_PRZECIAZENIOWY.test(urazMeczowy(s, z, kl).typ)) m++; }
+  return { miesn: pT * m / N, inne: pT * (N - m) / N };
 }
 
 const t0 = performance.now();
@@ -127,10 +158,27 @@ log(`  średnio: kondycja A ${f1(S("A", (p) => p.kond))} / B ${f1(S("B", (p) => 
 const dzien95 = (tr: number[]) => { const d = tr.findIndex((x) => x >= 95); return d < 0 ? tr.length + 1 : d + 1; };
 const dMax = wyniki.B.map((b, i) => Math.max(...b.traj.slice(0, Math.min(b.traj.length, wyniki.A[i].traj.length)).map((x, d) => x - wyniki.A[i].traj[d])));
 const d95 = wyniki.B.map((b, i) => [dzien95(wyniki.A[i].traj), dzien95(b.traj)]);
-ok("B1 obóz przyspiesza budowę kondycji w okresie (maks. B − A w (0; 15], ≥ 95% nie później)", dMax.every((x) => x > 0 && x <= 15) && d95.every(([a, b]) => b <= a),
+ok("B1 obóz przyspiesza budowę kondycji w okresie (maks. B − A w (0; 20], ≥ 95% nie później)", dMax.every((x) => x > 0 && x <= 20) && d95.every(([a, b]) => b <= a),
   `maks. przewaga w trakcie okresu ${dMax.map(f1).join(" / ")} pkt; dzień przygotowań z kondycją ≥ 95%: A ${d95.map((x) => x[0]).join("/")}, B ${d95.map((x) => x[1]).join("/")}`);
-ok("B1s sufit 100: na start sezonu obie drużyny ≥ 90%, |B − A| ≤ 2 (stan modelu — README, luka L1)", dK.every((x) => Math.abs(x) <= 2) && wyniki.A.every((p) => p.kond >= 90) && wyniki.B.every((p) => p.kond >= 90),
-  `B − A na start sezonu: ${dK.map(f1).join(" / ")} pkt (A ${f1(S("A", (p) => p.kond))}, B ${f1(S("B", (p) => p.kond))})`);
+ok("L1a bez obozu (pełny okres): P ≈ 1/3, kondycja na start 85–90,5; P = 0 → sufit 85", sufitZPrzygotowania(0) === 85 && wyniki.A.every((p) => p.kond >= 85 && p.kond <= 90.5 && p.P >= 0.25 && p.P <= 0.34),
+  `A: kondycja ${wyniki.A.map((p) => f1(p.kond)).join(" / ")}, P ${wyniki.A.map((p) => f2(p.P)).join(" / ")}; sufit P = 0: ${sufitZPrzygotowania(0)}, P = 1/3: ${f1(sufitZPrzygotowania(1 / 3))}`);
+ok("L1b pełny okres z obozem: mediana P ≥ 0,95, kondycja na start ≥ 97 (sufit 100)", wyniki.B.every((p) => p.Pmed >= 0.95 && p.kond >= 97),
+  `B: kondycja ${wyniki.B.map((p) => f1(p.kond)).join(" / ")}, P średnio ${wyniki.B.map((p) => f2(p.P)).join(" / ")} (mediana ${wyniki.B.map((p) => f2(p.Pmed)).join(" / ")}; niżej: urazy, zostali w domu); C (plan wysoki): ${wyniki.C.map((p) => f1(p.kond)).join(" / ")}`);
+{
+  const zt = { przygotowanie: { p: 0, k0: 0, sez: 0 } } as Zawodnik; const st = { sezon: 0, kolejka: 0 } as StanGry;
+  const sufity = [1, 2, 3, 4, 5, 6, 7].map((r) => { st.kolejka = r - 1; return sufitKondycjiSezonu(st, zt); }); // regeneracja po meczu r-tej kolejki
+  const r100 = sufity.findIndex((x) => x >= 100) + 1;
+  const po6 = wyniki.B.map((b, i) => { const a = wyniki.A[i]; const kb = b.kolejki.find((x) => x.n >= 6), ka = a.kolejki.find((x) => x.n >= 6); return kb && ka ? kb.kond - ka.kond : NaN; });
+  ok("L1c wyrównanie: start B − A ≥ 5, sufit P = 0 → 100 po 4.–6. kolejce, po 6 kolejkach |B − A| ≤ 3", dK.every((x) => x >= 5) && r100 >= 4 && r100 <= 6 && po6.every((x) => Math.abs(x) <= 3),
+    `sufit po kolejkach 1–7 (P = 0): ${sufity.map(f1).join(" → ")}; B − A start ${dK.map(f1).join(" / ")}, po 6 kolejkach ${po6.map(f1).join(" / ")}; A po kolejkach: ${wyniki.A[0].kolejki.map((x) => f1(x.kond)).join(" ")}, B: ${wyniki.B[0].kolejki.map((x) => f1(x.kond)).join(" ")}`);
+}
+{
+  const r0 = ryzykoMeczu(OD, null, 0), r1 = ryzykoMeczu(OD, 1, 0), r13 = ryzykoMeczu(OD, 1 / 3, 0), r12 = ryzykoMeczu(OD, 1, 12);
+  const dm = r1.miesn / r0.miesn - 1, di = r1.inne / r0.inne - 1, dm13 = r13.miesn / r0.miesn - 1, dm12 = r12.miesn / r0.miesn - 1;
+  const pr = (x: number) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1).replace(".", ",")}%`;
+  ok("L2 urazy mięśniowe w meczu przy P = 1: −10…−20% (kolejki 1–6), pozostałe ±4%, po 12 kolejkach bez ochrony", dm <= -0.1 && dm >= -0.22 && Math.abs(di) <= 0.04 && Math.abs(dm12) <= 0.03,
+    `mięśniowe ${pr(dm)} (P = 1/3, bez obozu: ${pr(dm13)}; 12. kolejka: ${pr(dm12)}), pozostałe ${pr(di)}; szansa na mecz bez przygotowania: mięśniowe ${f2(r0.miesn * 100)}%, inne ${f2(r0.inne * 100)}%`);
+}
 ok("B2 obóz podnosi zgranie (0; 15]", dZ.every((x) => x > 0 && x <= 15), `B − A: ${dZ.map(f1).join(" / ")} pkt`);
 ok("B3 obóz nie zmienia formy bezpośrednio (|Δ| ≤ 0,5)", dF.every((x) => Math.abs(x) <= 0.5), `B − A: ${dF.map(f2).join(" / ")}`);
 const bledy = (["A", "B", "C"] as Wariant[]).flatMap((w) => wyniki[w].flatMap((p) => p.bledy));
@@ -141,14 +189,16 @@ ok("B5 urazy w okresie 0–0,6/zawodnika, obóz ≥ bez obozu", (["A", "B", "C"]
 ok("B6 plan wysoki na obozie zwiększa urazy (C ≥ B, C > A)", Sum("C", (p) => p.urazyOkres) >= Sum("B", (p) => p.urazyOkres) && Sum("C", (p) => p.urazyOkres) > Sum("A", (p) => p.urazyOkres),
   `urazy w okresie: A ${Sum("A", (p) => p.urazyOkres)}, B ${Sum("B", (p) => p.urazyOkres)}, C ${Sum("C", (p) => p.urazyOkres)}`);
 ok(`B7 przewaga kondycji nie rośnie w sezonie (po ${TYG} tyg.)`, dKT.every((x, i) => Math.abs(x) <= Math.abs(dK[i]) + 1), `B − A start → po ${TYG} tyg.: ${dK.map((x, i) => `${f1(x)} → ${f1(dKT[i])}`).join(" / ")}`);
-const ai = efektAI(OD);
-ok("B8 kluby AI (start z kondycji 60): zagranica ≥ kraj ≥ bez obozu, 80–99%", sr(ai.zagr) >= sr(ai.kraj) && sr(ai.kraj) >= sr(ai.bez) && ai.max <= 99 && ai.min >= 75 && sr(ai.bez) >= 80,
-  `średnia kondycja AI: zagranica ${f1(sr(ai.zagr))} (${ai.zagr.length} kl.), kraj ${f1(sr(ai.kraj))} (${ai.kraj.length}), bez ${f1(sr(ai.bez))} (${ai.bez.length}); zakres ${f1(ai.min)}–${f1(ai.max)}`);
+const ai = efektAI(OD), ai2 = efektAI(OD);
+const aiNaZaw = ai.urazy / Math.max(1, ai.zaw);
+ok("L3 kluby AI: urazy treningowe 0,03–0,3/zawodnika, przygotowanie u wszystkich, kondycja z sufitu (zagranica ≥ kraj ≥ bez; bez 85–91), deterministycznie",
+  aiNaZaw >= 0.03 && aiNaZaw <= 0.3 && ai.bezPrzyg === 0 && sr(ai.zagr) >= sr(ai.kraj) && sr(ai.kraj) >= sr(ai.bez) && sr(ai.bez) >= 85 && sr(ai.bez) <= 91 && ai.max <= 100 && ai.slad === ai2.slad && ai.ochrona > 0,
+  `urazy w okresie ${ai.urazy} na ${ai.zaw} zawodników (${f2(aiNaZaw)}; kluby AI 1. Ligi ${ai.poz2[0]}/${ai.poz2[1]} = ${f2(ai.poz2[0] / Math.max(1, ai.poz2[1]))}; gracz A ${f2(naZaw("A"))}, bez pogody u AI); kondycja: zagranica ${f1(sr(ai.zagr))} (${ai.zagr.length} kl., P ${f2(sr(ai.Pzagr))}), kraj ${f1(sr(ai.kraj))} (${ai.kraj.length}), bez ${f1(sr(ai.bez))} (${ai.bez.length}); bez przygotowania ${ai.bezPrzyg}; ochrona L2 średnio ${(ai.ochrona * 100).toFixed(1).replace(".", ",")}%; powtórka ${ai.slad === ai2.slad ? "identyczna" : "RÓŻNA"}`);
 const naZawS = (w: Wariant) => Sum(w, (p) => p.urazySezon) / Math.max(1, Sum(w, (p) => p.kadra));
 ok(`B9 urazy w ${TYG} tyg. sezonu 0–1,5/zawodnika`, (["A", "B", "C"] as Wariant[]).every((w) => naZawS(w) <= 1.5),
   `na zawodnika: A ${f2(naZawS("A"))}, B ${f2(naZawS("B"))}, C ${f2(naZawS("C"))} (suma ${Sum("A", (p) => p.urazySezon)}/${Sum("B", (p) => p.urazySezon)}/${Sum("C", (p) => p.urazySezon)})`);
 
-const aiNaZaw = Sum("A", (p) => p.urazyAIokres) / Math.max(1, Sum("A", (p) => p.zawAI));
-log(`ℹ asymetria: urazy w okresie na zawodnika — klub gracza A ${f2(naZaw("A"))} / C ${f2(naZaw("C"))}, kluby AI ${aiNaZaw.toFixed(4).replace(".", ",")} (${Sum("A", (p) => p.urazyAIokres)} na ${Sum("A", (p) => p.zawAI)} zawodników; luka L3 w README)`);
+log(`ℹ urazy mięśniowe w ${TYG} tyg. sezonu: A ${Sum("A", (p) => p.urazySezonMiesn)} / B ${Sum("B", (p) => p.urazySezonMiesn)} / C ${Sum("C", (p) => p.urazySezonMiesn)} (z wszystkich ${Sum("A", (p) => p.urazySezon)} / ${Sum("B", (p) => p.urazySezon)} / ${Sum("C", (p) => p.urazySezon)}; mała próba — bez kontroli)`);
+log(`ℹ parametry: ${JSON.stringify(PRZYGOTOWANIE)}`);
 log(`\n${wyn.filter(Boolean).length}/${wyn.length} ✓  (${ZIARNA} ziaren × 3 warianty, ${Math.round((performance.now() - t0) / 1000)} s)`);
 process.exit(wyn.every(Boolean) ? 0 : 1);

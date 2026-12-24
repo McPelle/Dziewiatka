@@ -83,6 +83,7 @@ export interface Zawodnik {
   umiej: number; // OVERALL 1–100 — liczony z atrybutów (ułamki = postęp treningu)
   potencjal: number;
   kondycja: number; // 0–100
+  przygotowanie?: import("./generatorOkresuPrzygotowawczego/przygotowanie").PrzygotowanieZawodnika; // sesja 5 (L1–L3): przygotowanie na rundę — sufit kondycji i ochrona przed urazami mięśniowymi (brak = jak przed zmianą)
   forma: number; // -5..+5
   pensja: number; // zł za kolejkę
   klubId: string | null;

@@ -11,6 +11,7 @@
 // nie trenują „w dniach” — gracz wychodził na mecz zmęczony (klasa B: kondycja ~58 vs ~87 w AI). Teraz zmęczenie
 // zwykłego mikrocyklu sztab odrabia do dnia meczu (rozruch, odnowa — realny tydzień MD-1), a koszt zostaje tylko
 // z treningu ponad standard (intensywny / więcej jednostek) — to decyzja gracza.
+import { kondycjaZSufitem } from "../generatorOkresuPrzygotowawczego/przygotowanie";
 import { poziomSztabu } from "../sztab";
 import type { Klub, RolaSztabu, StanGry } from "../types";
 
@@ -117,7 +118,7 @@ export function odnowaPrzedMeczem(s: StanGry, intensZmeczenie = 1): number {
   if (!m) return 0;
   const czesc = 1 / Math.max(1, intensZmeczenie * 0.6 + 0.4); // ta część zmęczenia, którą dałby zwykły (normalny) tydzień
   let n = 0;
-  for (const [id, d] of Object.entries(m)) { const z = s.zawodnicy[id]; if (z && z.klubId === s.mojKlub && d > 0) { z.kondycja = Math.min(100, z.kondycja + d * czesc); n++; } }
+  for (const [id, d] of Object.entries(m)) { const z = s.zawodnicy[id]; if (z && z.klubId === s.mojKlub && d > 0) { z.kondycja = kondycjaZSufitem(s, z, z.kondycja + d * czesc); n++; } } // sesja 5 (L1): odnowa nie przebija sufitu z przygotowania
   (s as ZTreningu).zmeczenieTreningu = undefined;
   return n;
 }
