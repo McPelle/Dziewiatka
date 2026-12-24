@@ -105,15 +105,18 @@ export function Stroj360(p0: PropsStroj360) {
   const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba, odswiez: p.odswiez, cywil: p.cywil } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.odswiez, p.cywil ? JSON.stringify(p.cywil) : "", p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
+  // obraz zastępczy 2D od razu; gdy 3D gotowe — płynne przejście (płótno pojawia się, 2D znika, potem odmontowany)
+  const [zniknal2D, setZniknal2D] = useState(false);
+  useEffect(() => { if (stan !== "gotowy") { setZniknal2D(false); return; } const t = setTimeout(() => setZniknal2D(true), 420); return () => clearTimeout(t); }, [stan]);
   if (!k || !komplet) return null;
   const szer = p.szer ?? 300, wys = p.wys ?? Math.round(szer * 1.45);
-  const pokaz2D = !w3d || stan !== "gotowy";
+  const pokaz2D = !w3d || stan !== "gotowy" || !zniknal2D;
   return (
     <View style={[{ width: pelny ? "100%" : szer }, p.style]}>
       <View style={{ width: "100%", height: wys }} /* decyzja gracza: bez tła, ramki i strzałek — sam strój, obrót palcem */
         accessibilityLabel={`Strój ${k.etykieta} — przeciągnij, aby obrócić o 360 stopni`}>
         {pokaz2D && p.cywil ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{w3d && stan === "laduje" ? "Wczytywanie postaci 3D…" : "Podgląd 3D niedostępny na tym urządzeniu"}</Text></View>
-          : pokaz2D ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "laduje" ? 0.85 : 1 }}><Obrot2D key={idx} chwilowy={w3d && stan === "laduje"} o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : ustawApi} onStukniecie={kompakt ? () => setOkno(true) : undefined} /></View> : null}
+          : pokaz2D ? <View pointerEvents={w3d && stan === "gotowy" ? "none" : "auto"} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "gotowy" ? 0 : w3d && stan === "laduje" ? 0.85 : 1, ...web({ transition: "opacity 0.35s ease" }) }}><Obrot2D key={idx} chwilowy={w3d && stan !== "blad"} /* także w czasie przejścia do 3D: bez miniatury w drugim kontekście WebGL */ o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : ustawApi} onStukniecie={kompakt ? () => setOkno(true) : undefined} /></View> : null}
         {w3d && stan !== "blad" ? <Scena komplet={komplet} pelny={!!pelny} api={ustawApi} onStan={(s) => setStan(s)} onUbior={setOpisUb} onStukniecie={kompakt ? () => setOkno(true) : undefined} /> : null}
       </View>
       {/* przełączniki: komplet, z zawodnikiem / sam strój, pogoda, kadry */}
