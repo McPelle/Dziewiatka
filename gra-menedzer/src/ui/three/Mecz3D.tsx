@@ -829,7 +829,9 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       g.fillStyle = k1; g.fillRect(0, 0, 384, 96); g.fillStyle = k2; g.fillRect(0, 0, 384, 16); g.fillRect(0, 80, 384, 16);
       if (druga) { g.fillStyle = druga[0]; g.fillRect(192, 0, 192, 96); g.fillStyle = druga[1]; g.fillRect(192, 0, 192, 16); g.fillRect(192, 80, 192, 16); g.fillStyle = "#ffffff"; g.fillRect(189, 0, 6, 96); } // flaga zgody — pół na pół
       const jasny = new THREE.Color(k1); g.fillStyle = jasny.r * 0.3 + jasny.g * 0.59 + jasny.b * 0.11 > 0.55 ? "#111" : "#fff";
-      g.font = `bold ${tekst.length > 16 ? 28 : 38}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekstZAliasami(tekst).slice(0, 24), 192, 50); }
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.24: napis flagi bez ucinania po 24 znakach (krój zmniejszany do szerokości płótna)
+      { const tf = tekstZAliasami(tekst); let px = tf.length > 16 ? 28 : 38; g.font = `bold ${px}px Arial`; while (g.measureText(tf).width > 368 && px > 16) { px -= 1; g.font = `bold ${px}px Arial`; }
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tf, 192, 50, 368); } }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       let herbIm: HTMLImageElement | null = null;
       if (f) naFontyFlag(f, () => { rysujFlage(g, f, 384, c.height, herbIm); t.needsUpdate = true; });
@@ -935,7 +937,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (transparent) { scena.remove(transparent); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); }
       const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
       g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = sektor === "gosci" ? stroje.gosc.pole.baza : stroje.dom.pole.baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-      g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekstZAliasami(tekst).slice(0, 32), 512, 66); // aliasy nazw klubów: napis na płótnie, tekst w m.kultura bez zmian
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.24: transparent bez ucinania po 32 znakach (krój do szerokości płótna)
+      { const tt = tekstZAliasami(tekst); let px = 58; g.font = `bold ${px}px Arial`; while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = `bold ${px}px Arial`; }
+        g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); } // aliasy nazw klubów: napis na płótnie, tekst w m.kultura bez zmian
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
       czytelnaZObuStron(transparent.material as THREE.Material);

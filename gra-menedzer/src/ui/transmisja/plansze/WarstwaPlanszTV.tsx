@@ -22,7 +22,7 @@ import { barwyKlubu } from "../../../data/barwy";
 import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { HerbTV } from "../HerbTV"; // herb na grafice TV — zawsze bez tła
 import { TwarzZawodnika } from "../../Twarz"; // popiersie 3D strzelca (decyzja gracza 23.12)
-import { NATYWNIE, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
+import { NATYWNIE, NapisDopasowany, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
 import { StatystykiTVKarta, StingerTV } from "../../realizm/oprawaTV/ElementyTV";
 import { LogoOprawy } from "../../realizm/oprawaTV/LogoOprawy";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
@@ -167,8 +167,8 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
             {k ? <HerbTV klub={k} rozmiar={Math.round(fs * 3.6)} /> : null}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })} numberOfLines={1}>{nazwaWyswietlana(k?.nazwa) ?? ""}</Text>
-            <Text style={tekstTV(st.p, { color: st.tekst, fontSize: fs * 1.25 })} numberOfLines={1}>{osoba.nr != null ? `${osoba.nr}  ` : ""}{nazwiskoNaPlansze(osoba.imie, osoba.nazwisko.toUpperCase(), 20)}</Text>
+            <NapisDopasowany style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })}>{nazwaWyswietlana(k?.nazwa) ?? ""}</NapisDopasowany>
+            <NapisDopasowany style={tekstTV(st.p, { color: st.tekst, fontSize: fs * 1.25 })}>{`${osoba.nr != null ? `${osoba.nr}  ` : ""}${nazwiskoNaPlansze(osoba.imie, osoba.nazwisko.toUpperCase(), 20)}`}</NapisDopasowany>
             {dop ? <Text style={tekstTV(st.p, { color: st.akcent, fontSize: fs * 0.8 })}>{dop}</Text> : null}
           </View>
           <View style={{ alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5, backgroundColor: st.wynikTlo }}>

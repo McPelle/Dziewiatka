@@ -19,6 +19,7 @@ Kod:
 | `node scripts/oprawa-tv/zrzuty.mjs --url file://<kat>/podglad.html --wyjscie <zrzuty> [--scen id,id] [--orient pion,poziomo]` | arkusz jednego meczu na scenariusz, pełna strona, DPR 2, pion 390×844 i poziom 844×390 |
 | `python3 -I scripts/oprawa-tv/arkusz.py <zrzuty>` | zestawienie miniatur (`arkusz_pion.png`, `arkusz_poziomo.png`) |
 | `npx tsx scripts/oprawa-tv/tester.ts [--szybko]` | sprawdza komplet grafik każdych rozgrywek na prawdziwych meczach (szczegóły niżej) |
+| `node scripts/oprawa-tv/ucinki.mjs file://<kat>/podglad.html <id,id> [--zrzut <kat>] [--surowe]` | 2.1.24: wykrywa ucięte napisy (wielokropek, tekst poza ramką planszy) w arkuszu; kod 1, gdy są. Scenariusze z najdłuższymi nazwami klubów: `1liga_dlugie`, `2liga_leczna`, `le_dlugie` |
 
 Tester sprawdza:
 - XI liczy 11 zawodników, numery są unikalne, jest dokładnie jeden bramkarz i jeden kapitan;
