@@ -9955,7 +9955,9 @@ async function sekcja283ObrazyWOsobnychZadaniach() {
   const rd = czytaj("src/ui/obraz3d/renderer.ts"), po = czytaj("src/ui/obraz3d/postac.ts");
   ok(/export const nowyTakt = \(\) => new Promise<void>\(\(ok\) => setTimeout\(ok, 0\)\);/.test(rd) && /const zad = lancuch\.then\(async \(\) => \{\n\s*await nowyTakt\(\);/.test(rd), "kolejka renderera obrazów: każda praca zaczyna się w nowym zadaniu (koniec poprzedniej i początek następnej nie łączą się)");
   const kroki = (po.match(/await nowyTakt\(\);/g) ?? []).length;
-  ok(kroki === 4 && /const box = new THREE\.Box3\(\)\.setFromObject\(post\.g\);/.test(po), `postać w stroju: ${kroki} oddechy między krokami (budowa, warstwy i poza, przed i po kadrze), kadr bez zmian (Box3 ze skóry)`);
+  ok(kroki === 5 && /const box = new THREE\.Box3\(\)\.setFromObject\(post\.g\);/.test(po), `postać w stroju: ${kroki} oddechy między krokami (budowa, warstwy i poza, przed i po kadrze, po przygotowaniu renderu), kadr bez zmian (Box3 ze skóry)`);
+  const rdP = czytaj("src/ui/obraz3d/renderer.ts"); // 2.1.23: wspólne przygotujRender (tekstury po jednej na zadanie, siatki porcjami, haczyki klatki wyłączone)
+  ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*await nowyTakt\(\); \}/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(czytaj("src/ui/zdjecie/scena3d.ts")) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
   // te same obrazy: oddech nie zmienia danych ani kolejności — między krokami nic nie rusza sceny (lokalna) ani renderera (zajęty)
   const praca = po.slice(po.indexOf('zRendererem("postac"'), po.indexOf("return await kopiaKlatki"));
   ok(!/Math\.random|Date\.now|performance\.now\(\)\s*[-+*/]/.test(praca.replace(/odc\("[^"]+"\)/g, "")), "praca postaci bez losu i czasu (oddech nie zmienia obrazu)");
