@@ -1,5 +1,0 @@
-Po aktualizacji gry przyciski działają od razu — nowa wersja nie blokuje już ekranu przez kilka sekund
-Porządki w pamięci gry po aktualizacji robią się w tle, gdy już grasz
-Szybszy start na telefonie: menu główne pokazuje się wcześniej, reszta gry wczytuje się w tle
-Kalendarz: strzałki « » przewijają o cały rok — widać planowe kolejki trzech kolejnych sezonów i święta
-Nowa ikona na Androidzie: tablica z „9” w aluminiowej ramie, dobrze wygląda w kółku, kwadracie i ikonach tematycznych

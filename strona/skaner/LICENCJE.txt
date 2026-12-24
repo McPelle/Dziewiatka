@@ -1,5 +1,0 @@
-Skaner twarzy (łatka 1.17.1) — pliki zewnętrzne, liczone wyłącznie lokalnie w urządzeniu gracza:
-- vision_bundle.cjs, vision_wasm_internal.js, vision_wasm_internal.wasm.gz — MediaPipe Tasks Vision 1.4.0
-  (npm @mediapipe/tasks-vision), © Google LLC, licencja Apache 2.0 (LICENSE, informacje o składnikach: NOTICE.gz).
-- face_landmarker.task — model MediaPipe Face Landmarker (float16, wersja 1), © Google LLC, licencja Apache 2.0.
-Pliki nie są modyfikowane (wasm spakowany gzip; z vision_bundle.cjs usunięty tylko odnośnik do mapy źródeł).

@@ -1,9 +1,0 @@
-Twarze prawdziwych piłkarzy i trenerów są bardziej podobne: kształt twarzy (szerokość szczęki, podbródek, długość twarzy, nos, usta, oczy) jest teraz dopasowany do proporcji ze zdjęcia, a nie „przeciętny”.
-Ponad 140 najważniejszych osób – zawodnicy i trenerzy Ekstraklasy, Polacy z kadry i kilka gwiazd – zostało sprawdzonych ręcznie: kolor włosów, fryzura, broda, zakola i łysina oraz karnacja zgadzają się z wyglądem.
-Trenerzy noszą okulary tylko wtedy, gdy noszą je naprawdę (np. Marek Papszun), reszta już ich nie dostaje przypadkiem.
-Łysiejący i ogoleni na łyso trenerzy (np. Mariusz Jop, Niels Frederiksen) wyglądają jak w rzeczywistości.
-Broda i zarost są odczytywane trafniej – mniej przypadkowych bród u gładko ogolonych zawodników.
-Kolor włosów jest odczytywany z samych włosów, a nie z tła czy czapki – mniej blondynów z ciemnymi włosami i odwrotnie.
-Osoby sprawdzone ręcznie nie siwieją już przedwcześnie – siwizna rośnie z wiekiem od tego, co widać dziś.
-Kilka błędnie przypisanych twarzy (inna osoba na zdjęciu) zostało usuniętych – te osoby mają twarz generowaną.
-Twarz osoby jest ta sama wszędzie: na karcie, na konferencji, w scenach 3D i w meczu – w karierze menedżera i zawodnika.
