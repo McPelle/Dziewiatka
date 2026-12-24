@@ -243,3 +243,16 @@ podkarpackizpn.pl, podlaskizpn.org, pomorski-zpn.pl, wielkopolskizpn.pl, lubuski
 10 dni → przełom, obie kariery: 0 zmienionych id / imion osób świata, 0 osieroconych slotów, 0 przemianowanych osób chronionych (widzianych,
 realnych, stałych), DNA bez powtórzeń ✓. Imiennicy z dawnych kategorii (602 / 667) ustępują jako „niewidoczni” (polityka 2.1.19, sekcja 86).
 Luka (także na czystej 2.1.19): życie klubu — slot roli przy nowym sezonie daje osobę z tym samym DNA i innym imieniem (1 przypadek).
+Stałe w parytecie: sekcja **217** (`--tylko 217`) na zapisach wzorcowych `scripts/parytet-trybow/dane/zapis2119_{menedzer,zawodnik}.json.gz`
+(wygenerowane, ok. 1,5 MB każdy; nie trafiają do paczki gry). Imię prezesa klubu gracza zarezerwowane w puli ludzi świata (przypadek S4,
+sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po przełomie).
+
+### 16c. Luki IV ligi do 2.1.21 (decyzje sesji głównej 24.12)
+* **Kujawsko-pomorskie, „Tłuchovia” → „Tłuchowia” (KPZPN):** LUKA techniczna. Polecenie: zmienić tylko nazwę wyświetlaną, id bez zmian.
+  W grze nazwa klubu jest jednocześnie kluczem (herbyNazwy, barwy, stadiony, archiwum, adresy — 15+ plików danych), a warstwa nazwy
+  wyświetlanej nie istnieje (`NAZWY_KLUBOW_OFICJALNE` nie jest używane w UI). Zmiana samej nazwy zerwałaby herb, barwy i stadion klubu
+  i rozjechała stare zapisy. Do zrobienia: warstwa aliasów wyświetlanych (klucz → nazwa ekranowa), potem jedna linia danych.
+* **Podlaskie, „Dąb Dąbrowa Białostocka”:** LUKA — klub jest na liście PodZPN, nie ma go w grze, a lista PodZPN jest niepełna (11/16
+  potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych.
+* **BRAK źródła (403 / antybot, bez obchodzenia):** dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie —
+  składy IV ligi 2026/27 niezweryfikowane; dane gry bez zmian.

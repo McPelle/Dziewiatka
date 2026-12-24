@@ -633,3 +633,9 @@ Polskie głosy Piper to darkman, gosia i mc_speech. Mc_speech odrzucano dotąd, 
 - Dopisane warianty: wstępy stylów dziennikarzy, dopytania, odpowiedzi trenera na dopytania, opisy miejsc (siłownia, gabinet fizjo, boisko treningowe, linia boczna, szatnia), zamknięcia rozmów; poprawka „chwila radości / oddechu” → „chwila oddechu”.
 - Wynik (10 sezonów, % zdań będących powtórką w sezonie; przed → po): pytania dziennikarzy 30,9 → 25,0 (ozdobne 40,1 → 26,4); odpowiedzi trenera na konferencji 27,5 → 25,5; narracja rozmów 47,4 → 30,5; trener w rozmowach 12,9 → 12,5; zawodnik w rozmowach 10,2 → 10,0; spiker ozdobne 91,8 → 85,2 (formuły spikera powtarzają się z natury — jak na prawdziwym stadionie). Bramka językowa: 5252 zdania, 2 uwagi (zamierzone „Hobby hobby, ale…”, „Granie granie, ale…”).
 - Testy: parytet 17 i 18 OK, latka201 test_rozmowy ✓ (0 identycznych pełnych tekstów, determinizm, zapis), tsc czysty.
+
+## Zgodność zapisów 2.1.19 — sekcja parytetu 217 (24.12)
+Zapis z 2.1.19 (menedżer i zawodnik) → wczytanie → 10 dni → przełom sezonu: 0 zmian id i imion osób świata, 0 osieroconych slotów,
+0 przemianowanych osób chronionych, DNA bez powtórzeń ✓. Zapisy wzorcowe: `scripts/parytet-trybow/dane/zapis2119_*.json.gz`.
+**Luka (także na czystej 2.1.19, nie regresja):** życie klubu — przy nowym sezonie slot roli może dać osobę o tym samym DNA i innym
+imieniu (1 przypadek). Próba poprawki (znana osoba zachowuje imię) dała duplikat imion w sekcji 17(2), więc ją wycofano. Do 2.1.21+.

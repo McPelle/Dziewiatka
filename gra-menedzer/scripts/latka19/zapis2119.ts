@@ -1,9 +1,11 @@
 // Sesja 7 (2.1.21): zgodność starych zapisów po zmianie id osoby świata (klucz + zakres + imię). Zapis z 2.1.19 → wczytanie na tej
 // wersji → dni gry i przełom sezonu: 0 zmienionych id / imion osób już obsadzonych, 0 osieroconych slotów, 0 duplikatów osób.
 // Zapisy tworzy się w drzewie 2.1.19 (git worktree origin/claude/zrodla-gry): symuluj(tryb, { sezony: 2, ziarno: 2119 }) → JSON.stringify(s).
-//   npx tsx scripts/latka19/zapis2119.ts <zapis_menedzer.json> [<zapis_zawodnik.json> …]
+//   npx tsx scripts/latka19/zapis2119.ts <zapis_menedzer.json[.gz]> [<zapis_zawodnik.json[.gz]> …]
+// Zapisy wzorcowe 2.1.19 (generowane, nie do gry): scripts/parytet-trybow/dane/zapis2119_{menedzer,zawodnik}.json.gz — sekcja parytetu.
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import type { StanGry } from "../../src/engine/types";
 import { przygotujZTekstu } from "../../src/ui/zapis";
 import { dalejDzien } from "../../src/engine/dzien";
@@ -16,7 +18,7 @@ const ludzie = (s: StanGry) => (s as unknown as { ludzieSwiata?: L }).ludzieSwia
 const pliki = process.argv.slice(2); if (!pliki.length) { console.log("podaj pliki zapisów 2.1.19"); process.exit(1); }
 ustawZiarno(2119);
 for (const f of pliki) {
-  const tekst = readFileSync(f, "utf8"); const przed = JSON.parse(tekst) as StanGry; const L0 = ludzie(przed)!; let dup0: number | undefined;
+  const tekst = f.endsWith(".gz") ? gunzipSync(readFileSync(f)).toString("utf8") : readFileSync(f, "utf8"); const przed = JSON.parse(tekst) as StanGry; const L0 = ludzie(przed)!; let dup0: number | undefined;
   const imiona0 = new Map<number, string>(); for (const w of zbierz(przed as unknown as Record<string, unknown>, null)) if (typeof w.o.dna === "number") imiona0.set(w.o.dna >>> 0, `${w.o.imie} ${w.o.nazwisko}`);
   const log = console.log; console.log = () => {};
   let s: StanGry; try { const r = przygotujZTekstu(tekst) as unknown as { s?: StanGry }; s = (r.s ?? r) as StanGry; } finally { console.log = log; }

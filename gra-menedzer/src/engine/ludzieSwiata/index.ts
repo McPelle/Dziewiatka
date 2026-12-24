@@ -79,7 +79,10 @@ const imionaStalych = (s: StanGry) => {
   for (const w of zbierz(s as unknown as Record<string, unknown>, Infinity)) stali.add(klucz(w.o)); // cały świat gry (w przełomie — zamrożony na jego początku)
   return stali;
 };
-const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`));
+// prezes klubu gracza (prezes:<mojKlub>) to ta sama osoba co w rozmowach starych zapisów — nie zmienia imienia, więc jego imię jest
+// zarezerwowane z góry: inni ludzie świata go omijają, nawet gdy jego zakres jest obsadzany później w tym samym przełomie (S4, parytet 86)
+const prezesGracza = (s: StanGry) => { if (!s.mojKlub) return ""; const p = osobaZKlucza(`prezes:${s.mojKlub}`, 0.12); return `${p.imie} ${p.nazwisko}`; };
+const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`) || prezesGracza(s) === `${imie} ${nazwisko}`);
 // tożsamości przejęte (prezes, dziennikarze, działacze i spiker z życia klubu) są w świecie same sobą — sprawdzane tylko z rejestrem
 const zajetaRej = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && imionaLudzi(s).has(`${imie} ${nazwisko}`);
 const zajmijL = (s: StanGry, imie?: string, nazwisko?: string) => { if (imie && nazwisko) { imionaLudzi(s).add(`${imie} ${nazwisko}`); zajmijWSwiecie(s, imie, nazwisko); } };
