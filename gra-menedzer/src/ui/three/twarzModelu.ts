@@ -614,7 +614,10 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
       // cieplejsze i żółtsze; przygaszone, bo wnętrze ust jest w cieniu (bez „świecących” zębów). Język: ciemnoróżowy, wilgotny
       const wiek = Math.max(16, Math.min(80, p.wiek ?? 28)), st = Math.max(0, Math.min(1, (wiek - 25) / 45));
       const mat = c === "Zeby"
-        ? new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.35, metalness: 0, envMapIntensity: 0.25 })
+        // sesja 5 (24.12): z teksturą łuku z generatora (tekstura_zebow: 16 zębów, szczeliny, dziąsło, brzeg sieczny) — bez niej
+        // zęby były jednolitym pasem; kolor = mnożnik wieku na teksturze (szkliwo w teksturze już kremowe)
+        ? new THREE.MeshStandardMaterial({ map: zr.map ?? null, color: zr.map ? new THREE.Color().setRGB(1.0 - 0.03 * st, 1.0 - 0.06 * st, 1.0 - 0.12 * st, THREE.SRGBColorSpace)
+          : new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.35, metalness: 0, envMapIntensity: 0.25 })
         : new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.5, 0.25, 0.25, THREE.SRGBColorSpace), roughness: 0.42, metalness: 0, envMapIntensity: 0.3 });
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.castShadow = false;
     }
