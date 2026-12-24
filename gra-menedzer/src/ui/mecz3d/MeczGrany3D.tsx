@@ -484,7 +484,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           const z = od.zdarzenia[ostZd];
           nadajZRdzenia(z, m, flip()); // szyna zdarzeń 3D: komentarz 3D, dźwięk, trybuny (jak przy starej scenie)
           if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
-          if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; (ubior as { ledGola?: (mm: MeczLive, st: "dom" | "gosc", k?: string) => void }).ledGola?.(m, z.sd === 0 ? "dom" : "gosc", z.kto); // LED gola wg rozgrywek (sesja 7, cf8068629: tylko gospodarze, UEFA czysto) rez.wymus("zblizenie", 3.2);
+          if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; (ubior as { ledGola?: (mm: MeczLive, st: "dom" | "gosc", k?: string) => void }).ledGola?.(m, z.sd === 0 ? "dom" : "gosc", z.kto); // LED gola wg rozgrywek (sesja 7, cf8068629: tylko gospodarze, UEFA czysto)
+            rez.wymus("zblizenie", 3.2); // [mecz3d] 2.1.24: zbliżenie po golu — wywołanie przypadkiem trafiło do komentarza przy scaleniu haka LED (509a56a1e)
             }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           // rzut wolny (PLAN_MECZ3D pkt 18, film 6): w zasięgu strzału (≤ 35 m od środka bramki — MODEL) kamera nisko za wykonawcą
