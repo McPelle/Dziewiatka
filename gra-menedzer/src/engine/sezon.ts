@@ -54,6 +54,7 @@ import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
 import { tydzienSklepu } from "./sklep";
 import { meczSklepuKibica, poDerbach } from "./sklepKibica";
+import { kolnierzePrzyWczytaniu } from "../ui/zapisKolnierze"; // sesja 2: kołnierze nowych klubów na koniec przełomu (jak przy wczytaniu; precedens: swiat.ts → ui/kolnierzeSwiata)
 import { zapewnijWarunki } from "./generatorSponsorow/obsluga"; // sesja 2: koniec przełomu — umowy nowych sponsorów od razu (jak przy wczytaniu)
 import { meczDomowySponsorow, przelomSezonuSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: frekwencja/TV dla sponsorów, przełom sezonu (premie, klauzule, przedłużenia) // sklep kibica: stoisko w dniu meczu u siebie
 import { tydzienKart } from "./karty";
@@ -2548,6 +2549,7 @@ export function nowySezon(s: StanGry) {
   // dopiero przy pierwszym użyciu (zapis tuż po przełomie wczytywał się z przynależnością nowych klubów spoza lig,
   // nowym sezonem trybun i umową nowego sponsora, a gra bez przerwy dostawała je później). Wartości te same.
   try { zapewnijPrzynaleznosc(s); zapewnijTrybuny(s); zapewnijKibiceRelacji(s); stanStatystyk(s); zapewnijWarunki(s); } catch { /* strażnicy nie zatrzymują przełomu */ }
+  try { kolnierzePrzyWczytaniu(s.kluby); } catch { /* strażnicy nie zatrzymują przełomu */ }
   przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie

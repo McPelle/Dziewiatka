@@ -25,15 +25,14 @@ if (kariera === "halaPlaza") { const z = mojZawodnik(s)!; const k = z.klubId ? s
 // start obu trybów z tego samego zapisu po przygotowaniu (wczytanie raz — jak gracz po aktualizacji)
 s = cisza(() => Z.zapisZTekstu(JSON.stringify(s)));
 // skrót stanu niezależny od kolejności kluczy (kolejność pól obiektu to nie stan gry: np. uraz usunięty i dodany na nowo)
-// kolnierzSol (pamięć rozstrzygnięcia kołnierzy, tylko grafika strojów) poza skrótem: nowe kluby z przełomu dostają ją
-// dopiero przy wczytaniu (ui/zapisKolnierze → kolnierzeSwiata) — zgłoszone do obszaru strojów, bez wpływu na grę
-const kanon = (x: unknown): string => JSON.stringify(x, (_k, v) => _k === "kolnierzSol" ? undefined : v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
-const skroty: { miesiac: string; hasz: number; kb: number }[] = []; let d = 0, sezonow = 0;
+const kanon = (x: unknown): string => JSON.stringify(x, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+const skroty: { miesiac: string; hasz: number; kb: number }[] = []; let d = 0, sezonow = 0; let zwolniony: string | undefined;
 const miesiac = (x: StanGry) => { const t = dataGry(x); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}`; };
 let m0 = miesiac(s); const t0 = Date.now();
 const MAX = Number(process.env.DZ_MAX_DNI || 900); // DZ_MAX_DNI: krótki przebieg (tester, sekcja 263)
 while (sezonow < SEZ && d < MAX) {
   ustawZiarno(2118_000 + d);
+  if (s.zwolniony && !kz) { zwolniony = dataGry(s).toISOString().slice(0, 10); break; } // trener zwolniony: gra czeka na wybór pracy (UI) — koniec przebiegu
   if (s.koniecSezonu) { cisza(() => (kz ? dalejDzienZawodnika(s) : nowySezon(s))); if (!kz) s.koniecSezonu = false; sezonow++; }
   else cisza(() => (kz ? dalejDzienZawodnika(s) : dalejDzien(s)));
   d++;
@@ -48,5 +47,5 @@ while (sezonow < SEZ && d < MAX) {
     m0 = m;
   }
 }
-fs.writeFileSync(wyj, JSON.stringify({ kariera, tryb, dni: d, sezonow, s: Math.round((Date.now() - t0) / 1000), skroty }));
+fs.writeFileSync(wyj, JSON.stringify({ kariera, tryb, dni: d, sezonow, zwolniony, s: Math.round((Date.now() - t0) / 1000), skroty }));
 console.log(`${kariera} ${tryb}: ${d} dni, ${sezonow} sezony, ${skroty.length} miesięcy`);
