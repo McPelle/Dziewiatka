@@ -1175,3 +1175,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Gracz, który nie poprosi o nową zgodę, opuszcza letnie mecze — panel pokazuje status „wygasła”.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Puchar Polski w futsalu 2026/27: format i terminy wg regulaminu — tester (2.1.20, KONTROLA 153)
+- **Zrobione:** Tester sekcji 100: pełna edycja 2026/27 (do zdobywcy). Regulamin PP w Futsalu Mężczyzn „na sezon 2025/2026 i następne” (II/29 z 11.08.2025) — obejmuje 2026/27; cytaty w README (pzpn.pl odpowiada 403). Terminy rund etapu II poza finałem — MODEL.
+- **Źródło:** uchwała Zarządu PZPN II/29 z 11.08.2025 (cytaty w README).
+- **Model gry:** daty rund 1/32–1/2, puchar ZPN 8 drużyn.
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
