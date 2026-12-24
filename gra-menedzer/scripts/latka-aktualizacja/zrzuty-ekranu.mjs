@@ -11,7 +11,7 @@ const { chromium, devices } = require("playwright");
 const GRA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const { zlozWersje } = await import(pathToFileURL(path.join(GRA, "scripts/paczka/wydanie.mjs")).href);
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const WY = path.resolve(arg("--wyjscie", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")); fs.mkdirSync(WY, { recursive: true });
+const WY = path.resolve(arg("--wyjscie", (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad"))); fs.mkdirSync(WY, { recursive: true });
 const sha = (b, n = 16) => createHash("sha1").update(b).digest("hex").slice(0, n);
 const spij = (ms) => new Promise((r) => setTimeout(r, ms));
 let bledy = 0, testow = 0; const zrzuty = [];

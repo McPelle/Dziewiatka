@@ -9,7 +9,7 @@ import fs from "node:fs"; import path from "node:path"; import { spawn } from "n
 import { PROFILE, playwright, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const OUT = path.resolve(arg("--wyj", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/3d_wszedzie/pomiar")); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.resolve(arg("--wyj", (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/3d_wszedzie/pomiar")); fs.mkdirSync(OUT, { recursive: true });
 const profile = arg("--profile", "iphone,android,desktop").split(",");
 const warianty = process.argv.includes("--bez-przed") ? ["po"] : ["przed", "po"];
 

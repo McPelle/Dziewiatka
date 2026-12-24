@@ -3,7 +3,7 @@
 #   bash scripts/studio-grafiki/buduj.sh [katalog_wyjścia]   (domyślnie $STUDIO_TMP/strona)
 set -e
 GRA="$(cd "$(dirname "$0")/../.." && pwd)"
-SCR=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+SCR=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 TMP="${STUDIO_TMP:-$( [ -d $SCR ] && echo $SCR/studio_grafiki || echo ${TMPDIR:-/tmp}/studio_grafiki )}"
 OUT="${1:-$TMP/strona}"
 mkdir -p "$TMP"

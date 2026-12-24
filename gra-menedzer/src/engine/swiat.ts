@@ -684,6 +684,7 @@ import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
 import { losTabeli, zapiszLosowania } from "./tabelaLosowanie";
+import { wychowankowieStartu } from "./akademia/wychowankowieStartu"; // 2.1.20 [akademia]: hak — reguła wychowanka na prehistorii kariery
 import { rozstrzygnijKolnierzeSwiataEtapami } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
@@ -895,7 +896,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   generujPuleSedziow(s); yield etap("Sędziowie"); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
-  uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
+  uporzadkujKariery(s); wychowankowieStartu(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig; 2.1.20 [akademia]: wychowankowie z prehistorii (reguła R015)
   zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób

@@ -60,6 +60,7 @@ import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
 import { decyzjeZycia, zycieKlubuDnia } from "./generatorZyciaKlubu";
 import { dzienStatystykLigowych } from "./statystykiLigowe/codzienne"; // plany rozwoju, raport DS, statystyki ligi gracza
 import { dzienSztabu, zglosBladSztabu } from "./generatorSztabu"; // sztab i personel klubu: każda osoba z atrybutami, licencją, umową i smaczkami
+import { dzienWakatowSztabu } from "./sztab"; // 2.1.21 [sztab] W6: termin 60 dni na etat wymagany licencją (UEFA CL&FS art. 58)
 import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { swiatReprezentacjiDnia } from "./generatorSwiataReprezentacji"; // świat reprezentacji: rozgrywki FIFA/konfederacji, ranking SUM, powołania obcokrajowców
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
@@ -303,6 +304,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   try { trudnoscDzien(s); } catch (e) { console.warn("trudnosc:", e); } // poziom trudności (#1159): skala zmian zaufania zarządu, cel, media, pamięć kibiców, asystent (engine/trudnosc)
   uzgodnij(s, "inne", "zycie-klubu");
   try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
+  try { dzienWakatowSztabu(s); } catch (e) { console.warn("wakaty sztabu:", e); } // wakat etatu wymaganego licencją: termin, kara co 4 tygodnie, dyrektor sportowy
   try { dzienStatystykLigowych(s); } catch { /* statystyki ligowe: rozliczenie planów rozwoju, raport dyrektora sportowego (engine/statystykiLigowe) */ }
   uzgodnij(s, "sztab", "zycie-sztab");
   dodatkiDnia(s); // engine/dodatkiDnia: urodziny (wiek z daty), fair play na koniec sezonu, piłka kobieca w tle

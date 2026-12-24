@@ -8,6 +8,9 @@ import { calk, rng, tasuj, ziarnoKariery } from "./los";
 
 const zaokr = (x: number, n = 100) => Math.round(x / n) * n;
 
+/** Premia kondycji obozu na dzień (MODEL GRY): zagranica 2 / kraj 1,4, + 0,8 wysokość ≥ 600 m, + 0,4 góry. */
+export const efektKondycjiMiejsca = (m: Miejsce): number => (zagraniczne(m) ? 2 : 1.4) + ((m.wysokosc ?? 0) >= 600 ? 0.8 : 0) + (m.region === "gory" ? 0.4 : 0);
+
 /** Koszt obozu (zł): osobodni × grupa + transport + organizacja sparingów (sędziowie, boiska), z rabatem za standard. */
 export function kosztObozu(m: Miejsce, dni: number, grupa: number, standard: number): number {
   const transport = zagraniczne(m) ? (m.przelot ? m.przelot : 380) : (m.dojazd ?? 3) * 45;
@@ -43,7 +46,7 @@ export function ofertyObozow(s: StanGry, k: Klub, rodzaj: Rodzaj, dniPrzyg: numb
     const zag = zagraniczne(m);
     const wys = (m.wysokosc ?? 0) >= 600;
     const efekty = {
-      kondycja: (zag ? 2 : 1.4) + (wys ? 0.8 : 0) + (m.region === "gory" ? 0.4 : 0),
+      kondycja: efektKondycjiMiejsca(m), // wspólne z klubami AI (ai.ts: efektPrzygotowanAI)
       zgranie: zag ? 4 : m.id === "lokalny" ? 2.5 : 3,
       morale: zag ? 2 : m.region === "morze" || m.region === "kurort" ? 1.2 : m.region === "gory" ? 0 : 0.6,
       rozwoj: zag ? (rodzaj === "zima" ? 0.45 : 0.38) : wys ? 0.33 : 0.27,

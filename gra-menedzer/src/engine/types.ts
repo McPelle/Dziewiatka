@@ -83,6 +83,7 @@ export interface Zawodnik {
   umiej: number; // OVERALL 1–100 — liczony z atrybutów (ułamki = postęp treningu)
   potencjal: number;
   kondycja: number; // 0–100
+  przygotowanie?: import("./generatorOkresuPrzygotowawczego/przygotowanie").PrzygotowanieZawodnika; // sesja 5 (L1–L3): przygotowanie na rundę — sufit kondycji i ochrona przed urazami mięśniowymi (brak = jak przed zmianą)
   forma: number; // -5..+5
   pensja: number; // zł za kolejkę
   klubId: string | null;
@@ -676,6 +677,13 @@ export interface StanGry {
   trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
   trenerDyplomy?: Partial<Record<"C" | "B" | "A" | "PRO", number>>; // P111 (2.1.18): sezon dyplomu każdej licencji (odstęp między kursami; stare zapisy bez pola)
   trenerStaz?: { centralny: number; doIII: number };
+  /** 2.1.20 [sztab]: true — gracz prowadzi kadry sam (wygasłe etaty i umowy personelu odchodzą, zatrudnia następców);
+   *  brak/false (także stare zapisy) — dyrektor sportowy przedłuża albo rotuje wygasłe umowy regułą klubów AI */
+  kadrySam?: boolean;
+  /** 2.1.21 [sztab] W6: wakaty etatów wymaganych licencją (wymogiLicencyjne) w klubie gracza — licznik terminu 60 dni
+   *  (UEFA CL&FS Regulations 2025, art. 58.01). `od`/`kara` = licznikDni; `zastany` — brak sprzed kontroli w 3. kolejce
+   *  (okres letni, kolejki do kontroli): rozlicza go kontrola coroczna. Stare zapisy bez pola: licznik startuje od wczytania. */
+  wakatySztabu?: { klub: string; role: Partial<Record<RolaSztabu, { od: number; kara?: number; zastany?: true }>> };
   brakLicencji?: { od: number; wym: string; info?: boolean }; // P112 (2.1.18): od kiedy (licznikDni) trener I ligi nie ma wymaganej licencji — termin P.21 // P111: staż zawodniczy byłego piłkarza (skróty kursów PZPN — uchwała V/75 § 17–20, § 30)
   trenerDoszkalanie?: { sezon: number; kolejka: number; h: number; forma?: string }[]; // szkolenia uzupełniające w cyklu licencji: h = punkty (15 pkt → przedłużenie; Konwencja Trenerska PZPN 2025, art. 42 i zał. 4); wpisy bez `forma` — dawne konferencje (5)
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
@@ -702,6 +710,7 @@ export interface StanGry {
   akademiaKlubu?: import("./akademia/typy").StanAkademii; // akademia klubu gracza (engine/akademia): certyfikacja PZPN, umowy, agenci, szkoła, finanse, kronika
   talenty?: import("./generatorTalentow/typy").StanTalentow; // generator talentów: liczniki wirtualnych roczników akademii (engine/generatorTalentow)
   odkryci?: string[]; // id odkrytych talentów (bezklubowi, obserwowani — watchlista skauta)
+  perelkiSkauta?: Record<string, number>; // „odkrycie życia” skautów gracza: kraj talentu → sezon ostatniego (maks. 1 na kraj na sezon; engine/skauting)
   sciezka: string; // nazwa ścieżki (region)
   wymiana: number[]; // [i] = ile drużyn awansuje z poziomu i+2 do i+1 (= ile spada)
   sezon: number;

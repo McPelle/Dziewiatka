@@ -26,7 +26,7 @@ const argv = process.argv.slice(2);
 const TRYB = argv.find((a) => !a.startsWith("--") && !/^\d+$/.test(a) && argv[argv.indexOf(a) - 1] !== "--svg") ?? "model";
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
 const LATA = Number(arg("lata", "12"));
-const SVG_DOM = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/murawa";
+const SVG_DOM = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/murawa";
 const SVG = ((x?: string) => (x && !x.startsWith("--") ? x : SVG_DOM))(arg("svg", SVG_DOM));
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 let bledy = 0;

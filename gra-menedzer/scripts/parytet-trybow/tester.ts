@@ -8519,6 +8519,9 @@ function jsonModeluPostaci(): { meshes: { extras?: { targetNames?: string[]; pos
   const buf = Buffer.from(b64, "base64"); const jl = buf.readUInt32LE(12);
   return JSON.parse(buf.subarray(20, 20 + jl).toString("utf8"));
 }
+
+// ——— sesja 5 (postać 4K, łatka 2.1.20): sekcje 160–162 ———
+/** JSON modelu postaci z paczki gry (GLB w base64: src/ui/three/modelPilkarza.ts). */
 async function sekcja2120WygladUnikalny() {
   console.log("\n160. Łatka 2.1.20 (postać 4K) — każda osoba niepowtarzalna: DNA → morfy twarzy i ciała nowej siatki (80 morfów), różne dla różnych osób");
   const J = jsonModeluPostaci(); const nazwy = new Set(J.meshes[0].extras?.targetNames ?? []);
@@ -8542,6 +8545,7 @@ async function sekcja2120WygladUnikalny() {
   const czesci = new Set(J.materials.map((m) => m.name));
   ok(["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa", "Sznurowki", "Rzesy"].every((n) => czesci.has(n)), "części modelu: kontrakt strojów (10) + oczy, rogówka, kołnierz korka, sznurówki 3D, rzęsy");
 }
+
 async function sekcja2120Determinizm() {
   console.log("\n161. Łatka 2.1.20 (postać 4K) — determinizm: ta sama osoba = ten sam wygląd (dzień po dniu, po zapisie i wczytaniu); szkielet i klipy bez zmian (animacje sesji meczu)");
   ustawZiarno(16116); const sw = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); const sw2 = JSON.parse(JSON.stringify(sw)) as typeof sw; // „zapis i wczytanie”
@@ -8560,6 +8564,7 @@ async function sekcja2120Determinizm() {
   const gen = czytaj("scripts/postac4k/generuj.py");
   ok(/orientacje ze starego modelu/.test(gen) && /rig_game_engine/.test(gen) && /wagi_game_engine/.test(gen), "generator: orientacje kości z dotychczasowego szkieletu, położenia stawów z nowej siatki, wagi game_engine (MPFB CC0)");
 }
+
 async function sekcja2120Korki4k() {
   console.log("\n163. Łatka 2.1.20 (postać 4K) — korki jak prawdziwe: cholewka do języka, sznurówki 3D, cienka płyta z kołkami, podeszwa do pogody i nawierzchni");
   const { sznurowkiWidoczne } = await import("../../src/ui/three/postac4k/buty4k");
@@ -8575,6 +8580,7 @@ async function sekcja2120Korki4k() {
     && ocenaPodeszwy("AG", { ...tr, nawierzchnia: "sztuczna" }) === "idealne" && ocenaPodeszwy("TF", { ...tr, twardo: true }) === "idealne" && ocenaPodeszwy("IC", { ...tr, nawierzchnia: "hala" }) === "idealne",
     "podeszwa do warunków: sucha trawa — lanki FG, deszcz — wkręty SG, sztuczna — AG (wkręty zakazane), zmrożona — turfy, hala — IC");
 }
+
 async function sekcja2120StraznikStroju() {
   console.log("\n164. Łatka 2.1.20 (postać 4K) — strażnik dopasowania stroju: 13 póz ruchu × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja)");
   const S = await import("./straznikStroju"); const { PILKARZ_GLB } = await import("../../src/ui/three/modelPilkarza"); const { ODWIEDZENIE_4K } = await import("../../src/ui/three/sylwetka3d");
@@ -8597,6 +8603,7 @@ async function sekcja2120StraznikStroju() {
   ok(/zr\.userData\.postac4k/.test(sp) && /PAS_SPODENEK_4K = 1\.046/.test(sp) && /koszulkaWpuszczona4k/.test(sp), "koszulka na wierzchu / wpuszczona na ciele 4K: bez przekształceń starego modelu (pas 1,009 m — spodenki przebijały koszulkę), wpuszczona schowana pod pasem 1,046 m");
   ok(receMm <= 25 && rece <= 1300, `ręce w stroju (przedramię/dłoń w bryle koszulki lub spodenek; odwiedzenie ramion ≥ ${ODWIEDZENIE_4K} rad): ${rece} wierzch. w ${pomiarow} pomiarach, najgłębiej ${najg[0] ?? "—"} — próg regresji ≤ 25 mm (2.1.20: odwiedzenie 0,13 rad), docelowo 0 (korekta rąk Mecz3D, sesja 4)`);
 }
+
 async function sekcja2120Skora4k() {
   console.log("\n165. Łatka 2.1.20 (postać 4K, E2) — skóra 4K: mikrostruktura (pory, relief naskórka) deterministyczna, jedna dla wszystkich postaci i scen");
   const S = await import("../../src/ui/three/postac4k/skora4k");
@@ -8606,6 +8613,7 @@ async function sekcja2120Skora4k() {
   const pm = czytaj("src/ui/three/pilkarzModel.ts");
   ok(/if \(!lekka\) nalozMikrostruktureSkory\(matSkory\)/.test(pm) && /!mm\.userData\.skora4k\)/.test(pm), "skóra całego ciała (twarz, ręce, nogi) z mikrostrukturą w pełnym profilu; profil słaby bez map (Lambert) — automatyczne obniżenie");
 }
+
 async function sekcja2120Oczy4k() {
   console.log("\n166. Łatka 2.1.20 (postać 4K, E2) — oczy: tęczówka z DNA (włókna, kołnierz, rąbek), wilgotna rogówka, rzęsy 3D, film łzowy, cień oczodołu");
   const J = jsonModeluPostaci(); const mi = J.materials.findIndex((m) => m.name === "Rzesy");
@@ -8625,6 +8633,7 @@ async function sekcja2120Oczy4k() {
   const zakres = Array.from({ length: 200 }, (_, i) => tk(i)).every((t) => t.srodek >= 0.2 && t.srodek <= 0.65 && t.kolor.every((v) => v >= 0 && v <= 1));
   ok(zakres && kol.size >= 150 && JSON.stringify(tk(5)) === JSON.stringify(tk(5)), `tęczówka 3D z DNA (kolor portretu + odcień, jasność, pierścień przy źrenicy): ${kol.size} różnych u 200 osób, deterministycznie`);
 }
+
 async function sekcja2120Lod() {
   console.log("\n167. Łatka 2.1.20 (postać 4K) — poziomy szczegółu dla słabych urządzeń (SE2/XR, Mali-G52): LOD 1 ~6 tys., LOD 2 ~3 tys. trójkątów, po 2 siatki (wywołania rysowania), przełączanie w locie");
   const glb = (await import("../../src/ui/three/modelPilkarza")).PILKARZ_GLB;
@@ -8641,6 +8650,7 @@ async function sekcja2120Lod() {
   ok(/function wzorStrojuLod\(/.test(pm) && /oznaczTSL\(m, "strojLod"/.test(pm) && /geo\.setAttribute\("aWzorL"/.test(pm) && pp.includes('PORTY.set("strojLod"') && Zg2.PORTY_ZNANE.has("strojLod"),
     "wzór koszulki na LOD 1/2 na piksel (pasy, rękawy, projekt kompletu z tekstury — ten sam rzut), WebGL i WebGPU (port strojLod) — bez plam z rzadkich wierzchołków");
 }
+
 async function sekcja2120Kibic4k() {
   console.log("\n168. Łatka 2.1.20 (postać 4K) — kibic z bliska z modelu postaci 4K (ta sama anatomia co zawodnik, 3 pozy z klipów gry) zamiast brył-pudełek");
   const { geometriaKibica3D, geometriaKibicaBryly, PODLOGA_KIBICA } = await import("../../src/ui/three/zasoby/kibic3d");
@@ -8661,6 +8671,7 @@ async function sekcja2120Kibic4k() {
   ok(/kibice3d\?: \{ budzet: number; zasieg: number \}/.test(st3) && /obrysW \?\?= obrysK\.clone\(\)\.applyMatrix4\(im\.matrixWorld\)/.test(st3) && /g3\.setAttribute\("aDna"/.test(st3),
     "bliskie rzędy z kibiców 4K także w trybie lekkim (opcja kibice3d: budżet, zasięg); sylwetki zwijane nad kibicami 3D wg odległości w świecie; DNA kibica 3D (ruch, wygląd)");
 }
+
 async function sekcja2120Osoby4k() {
   console.log("\n169. Łatka 2.1.20 (postać 4K) — osoby spoza drużyn (sztab, trener, ochrona, policja, dziennikarze) z tej samej postaci 4K: długi rękaw, długie spodnie");
   const S = await import("./straznikStroju"); const { PILKARZ_GLB } = await import("../../src/ui/three/modelPilkarza");
@@ -8703,6 +8714,33 @@ async function sekcja2120Osoby4k() {
     const kt = czytaj("src/ui/three/wlosy/karty.ts");
     ok(/\(1 - ss\(0\.2, 0\.55, u\[2\]\)\)/.test(kt) && /Math\.abs\(q\[0\]\) < 0\.013 && q\[1\] > 0\.0/.test(kt) && /gladkiPromien \? promienOpaski\(R, q\)/.test(kt) && /czaszka4k: true/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")),
       "długie włosy 4K: brzeg grzywki gładkim łukiem (bez płaskich kosmyków nad czołem, gładki promień czaszki), przedziałek zamknięty pasmem po skórze");
+    { const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), sj = czytaj("src/ui/three/skoraJednolita.ts");
+      ok(/tkPot = smoothstep\(1\.0 - uTkPot, 1\.5 - uTkPot, mP\)/.test(tk) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
+        && /WILGOC_SKORY\.value = t\.mokro\.value/.test(tk) && /export const WILGOC_SKORY/.test(sj) && /uSkMokro: WILGOC_SKORY/.test(czytaj("src/ui/three/twarzModelu.ts")) && /mix\(1\.0, 0\.78, uTkMokro\)/.test(tk) && /mix\(1\.0, 0\.78, uM\)/.test(pp),
+        "stan meczu 4K: pot koszulki (mostek, kręgosłup, pachy), brud, błoto i mokry strój także w WebGPU; deszcz moczy skórę — WebGL i WebGPU"); }
+    ok(!/: W = materialColor;/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /const c0: W = vec4\(materialColor\);/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "porty TSL postaci: kolor materiału jako vec4(materialColor) — getry z gałęzią select (skóra spod getra 4K) budują się w WebGPU");
+    ok(/r\.wSkan = \(r\.wSkan \?\? 0\) \+/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /\(rig\?\.wSkan \?\? 0\) > 0\.3\) cel = null/.test(czytaj("src/ui/three/twarzMeczu/twarzZywa.ts")),
+      "postać żywa: skanowanie boiska (spojrzenie przez ramię co kilka s, z DNA; oczy z głową) — tylko obraz, ten sam rig w obu trybach");
+    { const wm = czytaj("src/ui/three/wlosy/wlosyModelu.ts");
+      ok(/const krotkie4k = !!g4k && p\.fryzura3d === "krotkie"/.test(wm) && /if \(!maKartyWScenie\(p\) && !krotkie4k\) return null/.test(wm) && /const KOLOR_KROTKICH = /.test(wm) && /o\.czaszka4k \? \(o\.kosmyki \|\| styl === "krotkie" \? Math\.min\(0\.3, P\.minMaska/.test(kt),
+        "krótkie włosy 4K wg N10: niskie, gęste karty pasm w kolorze farby z DNA (bez prześwitów skóry)");
+      ok(/for \(const m of \[skora, kosz\]\)/.test(wm), "karty włosów 4K: mapa promieni czaszki ze skóry głowy (nie z czapki w pozie spoczynkowej) — korzenie na farbie, bez kasku"); }
+    ok(/styl === "krotkie" \? Math\.min\(0\.3, P\.minMaska \?\? 0\) : 0\.35\)/.test(kt) && /szpicK = 0\) =>/.test(kt) && /kG \*= 0\.62;/.test(czytaj("src/ui/three/twarzModelu.ts")) && /kG\.mulAssign\( 0\.62 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "linia włosów 4K: nasady kart za malowaną linią (bez „piły”), nasada w szpic, pełna farba pod kartami w tonie kart — WebGL i WebGPU");
+    ok(/"Spodnie", "Stopy", "Zeby", "Jezyk"\]/.test(gen) && /c === "Zeby" \|\| c === "Jezyk"/.test(czytaj("src/ui/three/twarzModelu.ts")) && /Zeby: \[null, null\], Jezyk: \[null, null\]/.test(czytaj("scripts/postac4k/lod.mjs")),
+      "G5.16: zęby i język 4K (MakeHuman CC0) w ustach — kość słoniowa z wiekiem z DNA, wnętrze ust zamiast płaskiej plamy; tylko LOD0");
+    ok(/#include <normal_fragment_maps>\n  if \(uOczy3d > 0\.5 && uZSkora\.x > 0\.5\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /pory \(~1 mm\) i ziarno skóry/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /n\.normalNode = FnL/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "skóra 4K w zbliżeniu: pory i ziarno skóry (zaburzenie normalnej, wygaszone poniżej piksela) — WebGL i WebGPU");
+    ok(/etyk="Nabór prowadzę sam"[^\n]*na=\{\(v\) => ustaw\(\{ naborDyrektor: !v \}\)\}/.test(czytaj("src/ui/akademia/Widoki.tsx")) && /zmiana\.naborDyrektor != null/.test(czytaj("src/engine/akademia/index.ts"))
+      && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = !s\.kadrySam/.test(czytaj("src/ui/Sztab.tsx")) && /!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")),
+      "przełączniki gracza: „Prowadzę sztab sam” (kadrySam) w Sztabie i „Nabór prowadzę sam” (naborDyrektor) w Akademii — bez nich dyrektorzy");
+    { const ju = czytaj("src/engine/juniorzy.ts");
+      ok(/export function promujJunioraDoRezerw/.test(ju) && /if \(!mozeGracWSeniorach\(z\)\) return "Za młody na grę w seniorach/.test(ju) && /przechodzi do rezerw \(\$\{rez\.nazwa\}\)/.test(ju) && /promujJunioraDoRezerw\(s, z\.id\)/.test(czytaj("src/ui/Akademia.tsx")),
+        "juniorzy: awans do pierwszej drużyny od wieku seniora, przejście do rezerw (bez transferu i ekwiwalentu), absolwent do rezerw"); }
+    ok(/krok\("dyrektorzy", \(\) => \{ migrujDyrektorow\(s\); \}\)/.test(czytaj("src/ui/zapis.ts")) && /if \(s\.kadrySam === undefined\) \{ s\.kadrySam = true;/.test(czytaj("src/engine/dyrektorzy.ts"))
+      && /s\.kadrySam \?\?= false;/.test(czytaj("src/engine/sezon.ts")) && /naborDyrektor: s\.kadrySam !== true/.test(czytaj("src/engine/akademia/stan.ts")) && /if \(!k \|\| s\.karieraZawodnika\) return 0;/.test(czytaj("src/engine/juniorzy.ts")),
+      "dyrektorzy a stare kariery: zapis bez pól → gracz prowadzi sztab i nabór sam (migracja + wiadomość), nowa gra — automaty jawnie; nabór dyrektora nie w karierze zawodnika (scripts/audyt-szkolenia/migracjaDyrektorow.ts)");
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
@@ -8711,10 +8749,14 @@ async function sekcja2120Osoby4k() {
       "oczy 4K żywe: wilgotny refleks oka w układzie kamery, wygaszony pod powieką — WebGL i WebGPU");
     ok(/float wUst = exp\(-pow\(ax \/ 0\.029, 2\.0\) - pow\(\(p\.y \+ 0\.072\) \/ 0\.012, 2\.0\)\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wUst = ex\( ax, 0\.029 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "usta 4K: mniej różu, miękki brzeg warg (maska gaussowska) — WebGL i WebGPU");
+    ok(/float wLin = exp/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wPdW = ex/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /pow\(\(p\.y \+ 0\.0775\) \/ 0\.0045, 2\.0\)/.test(czytaj("src/ui/three/twarzModelu.ts"))
+      && /\(1\.0 - 0\.4 \* wPdW\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /float wRef = exp/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wRef = ex/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "bryła ust 4K wg N10: linia między wargami, wyraźny cień pod dolną wargą (×2), połysk i refleks wilgotnej dolnej wargi — WebGL i WebGPU");
     ok(/if \(\$\{kosz\}\.0 > 0\.5\) roughnessFactor = max\(roughnessFactor, 0\.68\)/.test(czytaj("src/ui/three/zasoby/tkaniny.ts")) && /rodzajTkaniny === "koszulka" \? 0\.68/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "dżersej matowy (szorstkość ≥ 0,68, spodenki ≥ 0,72) — WebGL i WebGPU");
   }
 }
+
 async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
   const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];

@@ -207,6 +207,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
         // piłka za plecami — patrzy przed siebie (nie wykręca oczu)
         cel = Math.abs(ziel.yaw) < 1.6 ? ziel : null;
       } else if (celS && lod === 1) cel = { yaw: wz.celYaw, pitch: wz.celPitch };
+      if ((rig?.wSkan ?? 0) > 0.3) cel = null; // 2.1.20 (pkt 37): spojrzenie przez ramię — oczy idą z głową (nie zostają na piłce)
       const skok = krokWzroku(wz, dt, cel, e);
       // głowa dogania wzrok w zbliżeniu (lekko, tylko gdy cel poza wygodnym zakresem oka)
       if (lod === 2 && rig) {

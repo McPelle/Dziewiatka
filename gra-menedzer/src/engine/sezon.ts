@@ -140,7 +140,7 @@ import { karaZaKrytyke, ostroscKrytyki } from "./generatorSedziow/kary";
 import { prestizKlubu } from "../data/renoma";
 import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from "./skauting";
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
-import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
+import { juniorzyNowySezon, naborDyrektoraAkademii, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
 import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from "./generatorTalentow";
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
@@ -191,6 +191,7 @@ import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
 import { ogloszenieLosowania } from "./tabelaLosowanie";
 import { przyNowejGrze } from "./resetModulow";
+import { kondycjaPoRegeneracji } from "./generatorOkresuPrzygotowawczego/przygotowanie"; // sesja 5 (L1)
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -493,6 +494,7 @@ export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator
   { const ids = Object.keys(s.kluby); for (let i = 0; i < ids.length; i++) { unikalneNazwiska(s, ids[i]); if (i % 40 === 39) yield { krok, razem, opis: "Nazwiska" }; } }
   yield etap("Nazwiska");
   s.startPoziom ??= s.kluby[klubId]?.poziom;
+  s.kadrySam ??= false; // 2.1.20 [sztab]: nowa kariera — dyrektor sportowy domyślnie włączony (stare zapisy: engine/dyrektorzy.ts)
   // Początek sezonu (nowa kariera) vs przejęcie klubu w trakcie / po sezonie — wtedy NIE restartujemy sezonu, pucharu i juniorów.
   // łowca N26: zmiana klubu przed 1. kolejką NOWEGO sezonu (okres przygotowawczy) to nie start kariery — wcześniej odtwarzało to
   // okres przygotowawczy od zera (kalendarz cofał się o tydzień, nowy Puchar Polski); start kariery = brak dotychczasowego klubu.
@@ -1884,7 +1886,7 @@ function tydzien(s: StanGry) {
     // Wcześniej jedenastka gracza odzyskiwała 10 pkt (rezerwy 12), a kluby AI — 18 wszyscy (silnik nie wie, kto u nich grał):
     // gracz bez decyzji wychodził na mecz zmęczony (klasa B: ~58% vs ~87%). Różnice robią decyzje: sztab ponad standard
     // szczebla (engine/rownowaga), liczba i intensywność treningów, fokus kondycyjny, rotacja (zmęczenie sezonowe).
-    z.kondycja = Math.min(100, z.kondycja + 18 * amatorFit + kondBonus - zmeczenie - zmeczSez + (z.klubId ? regeneracjaSztabu(s, z.klubId) : 0) + (moj ? premiaRegeneracji(s) : 0)); // trudnosc: regeneracja klubu gracza
+    z.kondycja = kondycjaPoRegeneracji(s, z, z.kondycja + 18 * amatorFit + kondBonus - zmeczenie - zmeczSez + (z.klubId ? regeneracjaSztabu(s, z.klubId) : 0) + (moj ? premiaRegeneracji(s) : 0)); // trudnosc: regeneracja klubu gracza · sesja 5 (L1): sufit z przygotowania (generatorOkresuPrzygotowawczego/przygotowanie.ts)
     // Przeciążenie: ogrywany zawodnik z niską kondycją późną wiosną łapie uraz mięśniowy (rotuj skład!).
     if (moj && zmeczSez >= 3 && z.kondycja < 50 && z.kontuzja === 0 && z.zawieszenie === 0 && szansa(szansaPrzeciazenia(s, 0.05))) {
       z.kontuzja = losInt(1, 2);
@@ -3536,6 +3538,7 @@ function nowySezonWlasciwy(s: StanGry) {
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
   try { sezonAkademii(s, { ekwiwalent: ekwiwalentPZPN, tabelaJun }); } catch (e) { console.warn("Akademia — przełom sezonu", e); } // engine/akademia: mistrzostwa juniorów, agenci, certyfikat, obóz, zdjęcie roczników, złoty rocznik
+  naborDyrektoraAkademii(s); // 2.1.20 [akademia]: po odejściach (agenci, umowy) dyrektor akademii uzupełnia U-17/U-19 do minimum, gdy gracz nie prowadzi naboru
   awanseSpadkiJun(s);     // awanse/spadki w piramidzie juniorskiej wg minionych tabel (PZPN)
   inicjujRozgrywkiJun(s); // nowe ligi/puchary juniorów wg zaktualizowanych szczebli juniorskich
   // Europejska kampania, jeśli zakwalifikowani w minionym sezonie.

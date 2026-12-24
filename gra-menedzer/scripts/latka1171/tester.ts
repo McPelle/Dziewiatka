@@ -17,7 +17,7 @@ import { tylkoZmiany, wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat
 import { FRYZURY_EDYTORA, KOLORY_OCZU_EDYTOR, KOLORY_WLOSOW_EDYTOR, zakresMorfu } from "../../src/ui/three/twarzParametry";
 
 const GRA = path.resolve(__dirname, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const arg = (n: string, d = "") => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] ?? d : d; };
 const jest = (n: string) => process.argv.includes("--" + n);
 const bledy: string[] = [];

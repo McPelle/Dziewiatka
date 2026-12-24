@@ -14,7 +14,7 @@ let pw;
 try { pw = require("playwright"); } catch { pw = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright")); }
 const { chromium, devices } = pw;
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const TMP = fs.existsSync("/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") ? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad" : os.tmpdir();
+const TMP = fs.existsSync((process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")) ? (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") : os.tmpdir();
 const WY = path.resolve(arg("--wyjscie", path.join(TMP, "pogoda_swiatlo")));
 const STRONA = path.resolve(arg("--strona", path.join(WY, "strona")));
 const PORT = +arg("--port", 8771);

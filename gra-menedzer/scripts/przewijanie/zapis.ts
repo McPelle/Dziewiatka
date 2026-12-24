@@ -10,7 +10,7 @@ import { ustawZiarno, przywrocLosowosc } from "../testy-gry/srodowisko";
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 
 async function main() {
-  const plik = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/przewijanie/zapis.json";
+  const plik = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/przewijanie/zapis.json";
   const poziom = arg("--poziom", "ekstraklasa"), sezony = Number(arg("--sezony", "0")), dni = Number(arg("--dni", "60"));
   const { nowaGra } = await import("../../src/engine/swiat");
   const { rozpocznijKariere, nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego } = await import("../../src/engine/sezon");

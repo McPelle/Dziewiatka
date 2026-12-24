@@ -29,7 +29,7 @@ import { naprawyLowcy } from "./regresje"; // testy regresji poprawek łowcy (9.
 
 const argv = process.argv.slice(2);
 const arg = (n: string, d?: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const WYJ = path.resolve(arg("wyjscie", fs.existsSync(SCR) ? `${SCR}/lowca` : "/tmp/lowca")!);
 const SEZONY = Number(arg("sezony", "2"));
 const ZIARNO = Number(arg("ziarno", "20261209"));

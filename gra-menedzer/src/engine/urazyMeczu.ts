@@ -9,7 +9,8 @@ import { KALIBRACJA } from "./kalibracja";
 import { modKontuzja } from "./sztab";
 import { mnoznikUrazowSztabuAI } from "./rownowaga";
 import { hakMurawyMeczu } from "./murawa/hak";
-import { ryzykoNawrotu, mnoznikUrazuWarunkow, losujUraz, nadajUraz } from "./urazy";
+import { ryzykoNawrotu, mnoznikUrazuWarunkow, losujUraz, nadajUraz, TYPY_URAZOW, URAZ_PRZECIAZENIOWY } from "./urazy";
+import { ochronaMiesniowa, ochronaMiesniowaKlubu } from "./generatorOkresuPrzygotowawczego/przygotowanie";
 import { szansa, losInt, zLosem } from "./losuj";
 import { ryzykoUrazuBudowy } from "./budowaGra";
 import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw";
@@ -36,9 +37,20 @@ export function mnoznikUrazowMeczu(s: StanGry, domId: string, goscId: string, po
 export const UDZIAL_LEKKICH = (poziom: number) => (poziom <= 3 ? 0.28 : 0.1);
 const CIEZKI_BAZA = (poziom: number) => (poziom <= 3 ? 0.06 : 0.1);
 
+// Sesja 5 (L2, MODEL GRY): przygotowanie do rundy chroni przed urazami MIĘŚNIOWYMI (tkanki miękkie bez kontaktu —
+// urazy.ts: URAZ_PRZECIAZENIOWY), nie przed stłuczeniami i skręceniami. Ochrona f (0–0,18, przygotowanie.ts: ochronaMiesniowa)
+// zmniejsza szansę drużyny o f̄ × m (f̄ — średnia kadry, m — udział urazów mięśniowych w puli), a w urazMeczowy uraz mięśniowy
+// zostaje z prawdopodobieństwem (1 − f) / (1 − f × m), inaczej losowany jest uraz niemięśniowy: urazy mięśniowe × (1 − f),
+// pozostałe bez zmian. Bez przygotowania (stare zapisy, rundy po 12. kolejce) f = 0 — losowania jak przed zmianą.
+const wagaPuli = (re?: RegExp) => TYPY_URAZOW.filter((t) => !t.tylkoSztuczna && (!re || re.test(t.typ))).reduce((a, t) => a + t.waga, 0);
+/** Udział urazów mięśniowych wśród urazów meczowych (drobne: połowa „przeciążenie mięśnia”, reszta wg wag puli). */
+export const udzialUrazowMiesniowych = (poziom: number) => UDZIAL_LEKKICH(poziom) * 0.5 + (1 - UDZIAL_LEKKICH(poziom)) * wagaPuli(URAZ_PRZECIAZENIOWY) / wagaPuli();
+
 /** Szansa urazu drużyny w meczu (symulacja: jedno losowanie; na żywo: rozłożona na minuty). */
 export function szansaUrazuDruzyny(s: StanGry, klubId: string, mnMeczu: number): number {
-  return KALIBRACJA.urazy.meczBaza * mnMeczu * (klubId === s.mojKlub ? modKontuzja(s) : mnoznikUrazowSztabuAI(s, klubId)) / (1 - UDZIAL_LEKKICH(s.kluby[klubId]?.poziom ?? 9));
+  const poziom = s.kluby[klubId]?.poziom ?? 9;
+  const ochrona = 1 - ochronaMiesniowaKlubu(s, klubId) * udzialUrazowMiesniowych(poziom); // L2: przygotowanie do rundy
+  return KALIBRACJA.urazy.meczBaza * mnMeczu * (klubId === s.mojKlub ? modKontuzja(s) : mnoznikUrazowSztabuAI(s, klubId)) * ochrona / (1 - UDZIAL_LEKKICH(poziom));
 }
 
 /** Zderzenie głowami na żywo (lista2Reszta/naZywo.ts: urazyGlowy) — szansa na minutę i odsetek kończący się wstrząśnieniem
@@ -66,10 +78,14 @@ export const szansaCiezkiegoUrazu = (p: Zawodnik, poziom = 9) => CIEZKI_BAZA(poz
  *  uraz z puli (losujUraz) z ciężkością wg szczebla. */
 export function urazMeczowy(s: StanGry, z: Zawodnik, klubId: string, murawa?: "podgrzewana" | "naturalna" | "sztuczna"): { typ: string; dni: number; ciezki: boolean } {
   const poziom = s.kluby[klubId]?.poziom ?? 9;
+  const f = ochronaMiesniowa(s, z); // L2 (sesja 5): 0 bez przygotowania — wtedy bez dodatkowych losowań
+  const zostaje = () => f <= 0 || szansa((1 - f) / (1 - f * udzialUrazowMiesniowych(poziom)));
   // losowanie silnika (losuj.ts: rnd) — w meczu na żywo strumień meczu z ziarnem (zLosem), nie Math.random
-  if (szansa(UDZIAL_LEKKICH(poziom))) return { typ: szansa(0.5) ? "stłuczenie" : "przeciążenie mięśnia", dni: losInt(1, 3), ciezki: false };
+  if (szansa(UDZIAL_LEKKICH(poziom))) { const typ = szansa(0.5) ? "stłuczenie" : "przeciążenie mięśnia"; return { typ: typ !== "stłuczenie" && !zostaje() ? "stłuczenie" : typ, dni: losInt(1, 3), ciezki: false }; }
   const ciezki = szansa(szansaCiezkiegoUrazu(z, poziom));
-  return { ...losujUraz(s, z, { ciezki, murawa }), ciezki };
+  let u = losujUraz(s, z, { ciezki, murawa });
+  if (URAZ_PRZECIAZENIOWY.test(u.typ) && !zostaje()) for (let i = 0; i < 12 && URAZ_PRZECIAZENIOWY.test(u.typ); i++) u = losujUraz(s, z, { ciezki, murawa }); // uraz niemięśniowy z tej samej puli
+  return { ...u, ciezki };
 }
 
 // 2.1.20 (sesja 3, hala i plaża): uraz meczowy JEDNEJ osoby, która gra mecz poza silnikiem 11 × 11 (futsal, piłka plażowa —

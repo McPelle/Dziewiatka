@@ -4,7 +4,7 @@
 #   bash scripts/kluby-europejskie/arkusz_herbow.sh [katalog_wyjścia]
 set -e
 GRA="$(cd "$(dirname "$0")/../.." && pwd)"
-SCR=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+SCR=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 OUT="${1:-$SCR/herby_euro}"; B="$OUT/arkusz_build"
 P=scripts/studio-grafiki/podglad
 mkdir -p "$B"; rm -f "$B"/*.js

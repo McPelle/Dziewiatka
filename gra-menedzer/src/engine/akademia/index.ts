@@ -75,5 +75,6 @@ export function ustawPolitykeAkademii(s: StanGry, zmiana: Partial<PolitykaAkadem
   if (zmiana.obozy != null) st.polityka.obozy = zmiana.obozy;
   if (zmiana.internat != null) st.polityka.internat = zmiana.internat;
   if (zmiana.sms != null) st.polityka.sms = zmiana.sms;
+  if (zmiana.naborDyrektor != null) st.polityka.naborDyrektor = zmiana.naborDyrektor; // 2.1.20: false — nabór prowadzi gracz
   return null;
 }

@@ -6,7 +6,7 @@
 # rysowania, trójkąty, pamięć, konteksty WebGL, utrata kontekstu, CPU ×4). Wynik: <studio>/<nazwa>/index.html; kod 1 = bramka nie przeszła.
 set -u
 GRA="$(cd "$(dirname "$0")/../.." && pwd)"
-SCR=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+SCR=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 TMP="${STUDIO_TMP:-$( [ -d $SCR ] && echo $SCR/studio_grafiki || echo ${TMPDIR:-/tmp}/studio_grafiki )}"
 N="${1:-bramka}"; shift || true
 KAT=""; POR=""
