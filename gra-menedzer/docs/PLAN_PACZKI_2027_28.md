@@ -213,3 +213,14 @@ II i III liga (nazwy, miasta, stadiony) — następna runda (II liga: pojemnośc
 * **II i III liga (90 klubów, strony klubów):** zmienione 9 nazw stadionów potwierdzonych na stronie TEGO klubu (Znicz, GKS Tychy, Olimpia,
   Pelikan, Błękitni, Barycz, Naprzód, Wisłoka — Park Arena, KSZO); nazwy klubów bez zmian (KSZO 1929, KS Panattoni Goczałkowice — do
   decyzji: nazwa ze sponsorem); stadiony rywali z cudzych terminarzy — nie nanoszone; BRAK: 51 klubów (strony bez nazwy obiektu / 403).
+
+## 16. Klasa okręgowa 2026/27 — liczba grup i drużyn vs ZPN (24.12.2026)
+Zgodne (grupy i drużyny): dolnośląskie (4×16), kujawsko-pomorskie (2×16), lubelskie (16/14/14/16), opolskie (2×16), śląskie
+(17/16/16/16/16/14), świętokrzyskie (1×16), warmińsko-mazurskie (2×16), zachodniopomorskie (4×16) — regulaminy / komunikaty ZPN.
+Zgodna liczba grup, liczba drużyn nieustalona: lubuskie, podkarpackie (5 grup), podlaskie (1), wielkopolskie (gr. VI w grze 15), pomorskie.
+BRAK: małopolskie (403), mazowieckie (regulamin bez grup LO). **Do decyzji (bez zmian w danych):**
+* łódzkie, grupa Łódź — w grze 15, aneks nr 1 ŁZPN (lipiec 2026) — 16; brakującej drużyny źródło nie wskazuje;
+* pomorskie — poziom 6 w grze nazwany „V liga pomorska”, Pomorski ZPN: Klasa okręgowa (3 grupy, uchwała 267/Z/2026) — zmiana nazwy
+  wpływa na piramidę i oprawę (pomorski ZPN zniósł V ligę?) — do weryfikacji z sesją piramidy.
+Źródła: pkt 16 raportu agenta (adresy dzpn.pl, kpzpn.pl, lzpn.pl, lzpn.org, pilkaopolska.pl, slzpn.pl, szpnkielce.pl, wmzpn.pl, zzpn.pl,
+podkarpackizpn.pl, podlaskizpn.org, pomorski-zpn.pl, wielkopolskizpn.pl, lubuskizpn.pl).
