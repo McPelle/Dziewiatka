@@ -34,6 +34,7 @@ import { NaglowekZakladki, kwotaSkrot } from "./ds/ekrany";
 import { ArkuszEkranu } from "./ds/arkusz";
 import { KolumnyUkladu } from "./ds/uklad";
 import { komunikat as oknoGry } from "./okna";
+import { przepisyKadry } from "../engine/kadryLimity/przepisy";
 
 const komunikat = (t: string) => oknoGry(t, "Transfer"); // okno w stylu gry (ui/okna)
 
@@ -74,6 +75,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [neg, setNeg] = useState<Zawodnik | null>(null);
 
   const klub = s.kluby[s.mojKlub];
+  const limitKadry = przepisyKadry(s, klub.poziom).limit; // S6: limit kadry szczebla (Ekstraklasa: lista A 25 + lista B)
   const r = rynek(s);
   const wyp = zrodlo === "wypozyczenia";
   const sprzedaz = zrodlo === "sprzedaz";
@@ -143,7 +145,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         podtytul={`${okno.zawodowe ? "Liga zawodowa" : "Liga amatorska"} · ${okno.zakres}`}
         statystyki={[
           { e: "Budżet", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : M.akcent },
-          { e: "Kadra", v: `${klub.zawodnicy.length}/26`, kolor: klub.zawodnicy.length > 26 ? K.czerwony : K.tekst },
+          { e: "Kadra", v: `${klub.zawodnicy.length}/${limitKadry}`, kolor: klub.zawodnicy.length > limitKadry ? K.czerwony : K.tekst }, // S6: limit szczebla (kadryLimity), nie stałe 26
           { e: "Bilans/kol.", v: kwotaSkrot(bilKol), kolor: bilKol < 0 ? K.czerwony : K.zielony },
           { e: "FFP płace", v: `${Math.round(ffp.ratio * 100)}%`, kolor: ffp.przekroczony ? K.czerwony : ffp.ratio > 1 ? M.akcent : K.zielony },
         ]} />
