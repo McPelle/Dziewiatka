@@ -129,5 +129,5 @@ Ocena wg kodu na claude/sesja4-mecz. ✅ gotowe, 🟡 częściowo, ⬜ brak. Nat
 - ✅ (a) zawodnik grany: przycisk akcji w kluczowym momencie = panel decyzji (wybór + wznowienie), przy pauzie wyraźne „▶ Wznów grę” w scenie (3624f8a43).
 - ✅ (b) „Śledź zawodnika” w trakcie meczu od razu steruje; menedżer bez śledzenia — po pierwszym ruchu najbliższy przy piłce (3624f8a43).
 - ✅ (c) kariera zawodnika: ZMIANA nie przełącza na kolegę (3624f8a43).
-- 🟡 (d) napisy przy oprawie rozgrywek: AUT, ROŻNY, WOLNY, OD BRAMKI ze sceny (d365bedbd); PRZERWA, KONIEC, POWTÓRKA, SPALONY, KARNY daje oprawa sesji 7 — sesja 7 prosi też o zdjęcie AUT/ROŻNY/OD BRAMKI (realia TV), decyzja koordynatora.
+- ✅ (d) napisy przy oprawie rozgrywek (decyzja koordynatora): AUT, ROŻNY, WOLNY, OD BRAMKI ze sceny przez kolejkę plansz sesji 7 (wygląd oprawy, bez nakładania); PRZERWA, KONIEC, POWTÓRKA, SPALONY, KARNY daje oprawa sesji 7.
 - 🟡 (e) „Powtórka gola” i „Skróty” w nowej scenie — agent B w toku.

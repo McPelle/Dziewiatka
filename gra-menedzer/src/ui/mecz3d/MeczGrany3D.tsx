@@ -29,6 +29,9 @@ import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { mostOprawyAktywny } from "../transmisja/most3d";
+import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejka";
+/** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
+const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, ustawDyscypline } from "./rdzen/stale";
@@ -504,6 +507,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // i odległość w metrach pod wynikiem („RZUT WOLNY · 22 m”); dalej — ujęcie TV (dośrodkowanie / rozegranie)
           const dWolny = z.typ === "wolny" && z.sd !== undefined ? odlegloscWolnego(z.x, z.z, z.sd) : Infinity;
           if (z.typ === "wolny" && dWolny <= ZASIEG_WOLNEGO) { napis = `RZUT WOLNY · ${Math.round(dWolny)} m`; napisT = 3.4; }
+          // [mecz3d] 2.1.24 (d, decyzja koordynatora): przy oprawie rozgrywek AUT / RZUT ROŻNY / RZUT WOLNY / RZUT OD BRAMKI idą
+          // kolejką plansz sesji 7 (miejsce „góra” pod belką rozgrywek, w jej barwach i kroju) — nigdy nie nakładają się na jej plansze
+          if (napis && NAPISY_SCENY_PRZY_OPRAWIE.has(z.typ) && mostOprawyAktywny() && warstwaPlanszAktywna()) {
+            try { pokazPlansze("napisSytuacji", { tekst: napis }, { czas: Math.round(napisT * 1000) }); } catch { /* oprawa nie zatrzymuje meczu */ }
+            napis = null; napisT = 0; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ] && (z.typ !== "wolny" || dWolny <= ZASIEG_WOLNEGO)) rez.wymus(uj[z.typ]!, z.typ === "wolny" ? 3.2 : 2.2);
           const p = z.kto ? postacie.get(z.kto) : undefined;
           if (p && (z.typ === "strzal" || z.typ === "podanie")) { const pz = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = p.poza === pz ? Math.max(p.pozaT, 0.4) : 0.45; p.poza = pz; } // zamach zaczęty wcześniej (od.zamach) — bez restartu klipu

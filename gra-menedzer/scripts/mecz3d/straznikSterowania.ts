@@ -19,6 +19,8 @@ ok(/if \(a === "zmiana" && s\.karieraZawodnika\) return;/.test(mg), "(c) kariera
 const hud = czytaj("src/ui/mecz3d/hud/Hud.tsx"), rz = czytaj("src/ui/mecz3d/rdzen/rezyser.ts");
 ok(/<Tabelka t=\{tab\} tylkoNapis=\{mostOprawyAktywny\(\)\}/.test(mg) && /if \(tylkoNapis\) return t\.napis && !NAPISY_MOSTU\.has\(t\.napis\)/.test(hud)
   && ["AUT", "RZUT ROŻNY", "RZUT WOLNY", "RZUT OD BRAMKI"].every((n) => rz.includes(`"${n}"`)) && ["SPALONY", "RZUT KARNY", "PRZERWA", "KONIEC MECZU", "POWTÓRKA"].every((n) => new RegExp(`NAPISY_MOSTU = new Set\\(\\[[^\\]]*"${n}"`).test(hud)), "(d) napisy AUT / ROŻNY / WOLNY / OD BRAMKI także przy oprawie rozgrywek (bez dublowania tego, co daje oprawa sesji 7)");
+ok(/NAPISY_SCENY_PRZY_OPRAWIE = new Set\(\["aut", "rozny", "wolny", "obok"\]\)/.test(mg) && /mostOprawyAktywny\(\) && warstwaPlanszAktywna\(\)\) \{\s*try \{ pokazPlansze\("napisSytuacji", \{ tekst: napis \}/.test(mg),
+  "(d) przy oprawie rozgrywek te 4 napisy idą kolejką plansz sesji 7 (wygląd oprawy, bez nakładania na jej plansze)");
 ok(!/rnd\(|szansa\(|Math\.random\(/.test(mg.slice(mg.indexOf("const akcja = "), mg.indexOf("const mojeSd"))), "sterowanie bez losowania (wynik i strumień losów bez zmian)");
 console.log(bledy ? `\n✗ ${bledy}` : "\n✓ strażnik sterowania MeczGrany3D");
 process.exit(bledy ? 1 : 0);
