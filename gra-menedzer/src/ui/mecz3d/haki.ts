@@ -40,6 +40,14 @@ export function zarejestrujHakZdarzen(f: HakZdarzen): () => void { hakiZdarzen.a
 export function wywolajHakiZdarzen(z: ZdarzenieHaka): void { for (const f of hakiZdarzen) { try { f(z); } catch (e) { console.warn("[mecz3d] hak zdarzeń:", e); } } }
 export const saHakiZdarzen = (): boolean => hakiZdarzen.size > 0;
 
+/** Fazy meczu w scenie (sesja 5 — dresy na wyjście; nadają: przedmecz sesji 3 „wyjscie”, „hymn”, scena „start” przy pierwszej
+ *  minucie gry, „przerwa” i „drugaPolowa”, „koniec”). Jedna faza nadana raz na mecz (poza przerwą przy dogrywce). */
+export type FazaMeczu = "wyjscie" | "hymn" | "start" | "przerwa" | "drugaPolowa" | "koniec";
+export type HakFazy = (faza: FazaMeczu, m: MeczLive) => void;
+const hakiFazy = new Set<HakFazy>();
+export function zarejestrujHakFazy(f: HakFazy): () => void { hakiFazy.add(f); return () => { hakiFazy.delete(f); }; }
+export function wywolajHakiFazy(faza: FazaMeczu, m: MeczLive): void { for (const f of hakiFazy) { try { f(faza, m); } catch (e) { console.warn("[mecz3d] hak fazy:", e); } } }
+
 const hakiPostaci = new Set<HakPostaci>(), hakiOtoczenia = new Set<HakOtoczenia>(), hakiOpcji = new Set<HakOpcjiPostaci>();
 /** Hak PRZED stworzPostac (sesja 5 — opcjeModeluUbioru): wynik scalany po wyglądzie (wyglad3D), a PRZED regułami dyscypliny
  *  (plaża boso, podeszwa halowa), rękawicami bramkarza, projektem, kolorami kompletu i numerem — tych nie nadpisze.
