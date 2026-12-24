@@ -22,11 +22,24 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
   if (ktore === 'menu') await kont.click({ timeout: 60000 });
   await p.getByText(/kolejka \d+\/\d+ · sezon/).first().waitFor({ timeout: 120000 }); await p.waitForTimeout(6000);
   await p.getByText(/^Więcej$/).last().click({ force: true, timeout: 60000 }); await p.waitForTimeout(1500);
-  if (process.env.DZ_PROFIL_CPU) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
+  if (process.env.DZ_PROFIL_CPU && !process.env.DZ_PRZEWIN) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
   const d0 = await p.evaluate(() => globalThis.__dzDlugie.length); const tKlik = await p.evaluate(() => performance.now());
   await p.getByText(/^Mój klub$/).first().click({ force: true, timeout: 60000 }); await p.waitForTimeout(10000);
   const d = await p.evaluate(() => globalThis.__dzDlugie); const po = d.slice(d0);
   console.log(`MOJ_KLUB klik@${Math.round(tKlik)} długie zadania: ${po.map(([t, ms]) => `${t - Math.round(tKlik)}+${ms}`).join(' ')} · maks. ${Math.max(0, ...po.map((x) => x[1]))} ms · stadion: ${JSON.stringify(await p.evaluate(() => globalThis.__dzStadionInfo ?? null))}`);
+  if (process.env.DZ_OBRAZY) { await p.waitForTimeout(15000); // obrazy 3D na ekranie (blob:) — skróty SHA-1 pikseli, porównanie wersji piksel w piksel
+    const h = await p.evaluate(async () => { const out = []; const srcs = [...new Set([...document.querySelectorAll('img')].map((i) => i.currentSrc || i.src).filter((s) => s.startsWith('blob:')))];
+      for (const s of srcs) { try { const bm = await createImageBitmap(await (await fetch(s)).blob()); const c = new OffscreenCanvas(bm.width, bm.height); const g = c.getContext('2d'); g.drawImage(bm, 0, 0); const px = g.getImageData(0, 0, bm.width, bm.height).data;
+        const d = await crypto.subtle.digest('SHA-1', px); out.push(`${bm.width}x${bm.height}:` + [...new Uint8Array(d)].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('')); } catch (e) { out.push('błąd'); } }
+      return out.sort(); });
+    console.log(`OBRAZY ${h.length}: ${h.join(' ')}`); }
+  if (process.env.DZ_PRZEWIN) { // przewinięcie do podglądu stadionu (leży nisko na liście) — budowa sceny przy zbliżeniu do ekranu
+    const d1 = await p.evaluate(() => globalThis.__dzDlugie.length); const t2 = await p.evaluate(() => performance.now());
+    if (process.env.DZ_PROFIL_CPU) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
+    await p.getByText(/Stadion z lotu ptaka/).first().scrollIntoViewIfNeeded({ timeout: 60000 });
+    await p.waitForTimeout(8000); const dd = (await p.evaluate(() => globalThis.__dzDlugie)).slice(d1);
+    console.log(`STADION po przewinięciu: ${dd.map(([t, ms]) => `${t - Math.round(t2)}+${ms}`).join(' ')} · maks. ${Math.max(0, ...dd.map((x) => x[1]))} ms · ${JSON.stringify(await p.evaluate(() => globalThis.__dzStadionInfo ?? null))}`);
+  }
   if (process.env.DZ_PROFIL_CPU) { const { profile } = await cdp.send('Profiler.stop'); const byId = new Map(profile.nodes.map((n) => [n.id, n])); const self = new Map();
     profile.samples.forEach((id, i) => { const f = byId.get(id).callFrame; const kk = `${f.functionName || '(anon)'} ${(f.url || '').split('/').pop().slice(0, 18)}:${f.lineNumber}:${f.columnNumber}`; self.set(kk, (self.get(kk) || 0) + (profile.timeDeltas[i] || 0) / 1000); });
     const rodzic = new Map(); for (const n of profile.nodes) for (const c of n.children || []) rodzic.set(c, n.id);
