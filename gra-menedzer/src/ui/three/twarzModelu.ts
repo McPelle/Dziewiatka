@@ -207,16 +207,22 @@ vec3 twarzKolor(vec3 alb){
     if (uOczy3d > 0.5) alb *= 1.0 - 0.22 * exp(-pow((pole + 0.01) / 0.014, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
     alb = mix(alb, kG, pokrycie);
   }
-  // brwi
-  // brwi jak na portrecie (twarz3d FS_SKORA): łuk z opadającym ogonem, pojedyncze włoski, miękki podkład — bez twardej „kreski” przez czoło
+  // ——— [B2 brwi] sesja 5 (24.12): kształt neutralny — prawie poziomy łuk (początek przy nosie na ~85 % wysokości szczytu), wcześniej
+  // sin(u·2,5) od zera: początek nisko przy nosie, brew ukośna w dół do środka („wszyscy źli”). Unoszenie/marszczenie — mimika (morfy e_brwi*).
+  // Włoski: wąskie, wydłużone pasma wzdłuż kierunku wzrostu (przy nosie w górę, dalej ku skroni) na ciemnym podkładzie — bez
+  // jasnych kresek skóry między włoskami w środku brwi (szczeliny szumu przy 0,1 podkładu wyglądały jak jasne włoski)
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
-  float yb = 0.0108 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
-  float gr = (0.0032 + 0.0026 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
+  float yb = 0.0124 + 0.0034 * sin(clamp(u * 0.8 + 0.3, 0.0, 1.3) * 2.4) * (1.0 + 0.6 * uBrwiT.y) + uBrwiT.z * 0.0025 * (u - 0.4) - smoothstep(0.8, 1.15, u) * 0.003;
+  float gr = (0.0030 + 0.0022 * uBrwiT.x) * (1.08 - 0.42 * clamp(u, 0.0, 1.0));
   float zasB = smoothstep(-0.08, 0.06, u) * smoothstep(0.98, 0.78, u) * smoothstep(-0.03, -0.005, p.z) * smoothstep(0.062, 0.05, ax); // ogon brwi nie wchodzi na skroń
-  float br = smoothstep(gr * 1.15, gr * 0.2, abs(p.y - yb)) * zasB * smoothstep(0.2, 0.6, szumT(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0)) + 0.3);
-  float brMiek = smoothstep(gr * 2.4, gr * 0.6, abs(p.y - yb)) * zasB;
-  alb *= 1.0 - brMiek * 0.1;
-  alb = mix(alb, mix(min(uWlosyT * uWlosyT * 0.7, alb * 0.42), vec3(0.3), uSiwT * 0.45), br * 0.8);
+  float dyB = abs(p.y - yb), kierB = mix(0.9, 0.25, smoothstep(0.0, 0.35, u)); // nachylenie włosków: przy nosie strome, dalej płaskie
+  float wlB = smoothstep(0.3, 0.8, szumT(vec3((ax - (p.y - yb) * kierB * 1.6) * 1100.0, (p.y - yb) * 220.0 + u * 3.0, p.z * 300.0)));
+  float br = smoothstep(gr * 1.2, gr * 0.3, dyB * (0.8 + 0.4 * szumT(p * 700.0))) * zasB * mix(0.72, 1.0, wlB);
+  float brMiek = smoothstep(gr * 2.2, gr * 0.5, dyB) * zasB;
+  vec3 kBr = mix(min(uWlosyT * uWlosyT * 0.65, alb * 0.4), vec3(0.3), uSiwT * 0.45);
+  alb = mix(alb, kBr, brMiek * 0.28); // podkład: skóra pod brwią przyciemniona (szczeliny między włoskami nie są jaśniejsze od otoczenia)
+  alb = mix(alb, kBr, br * 0.85);
+  // ——— [/B2 brwi]
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, powieki, cień oczodołu)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
   // zamknięty oczodół ma trójkąty z ciemnym fragmentem tekstury MakeHuman (rzęsy, wnętrze oka) — poszarpane plamy pod okiem i pas
@@ -266,14 +272,25 @@ vec3 twarzKolor(vec3 alb){
   wasy *= przodZ; brodka *= przodZ;
   float z = zs < 0.5 ? 0.0 : zs < 3.5 ? region : zs < 4.5 ? max(brodka, wasy) : zs < 5.5 ? max(region * 0.45, wasy) : wasy;
   float g = zs < 1.5 ? 0.6 : zs < 2.5 ? 0.75 : 0.9;
-  // zarost jak na portrecie: kropki włosków (prześwituje skóra), kolor włosów z DNA, nigdy „czarna dziura” w cieniu
+  // ——— [B2 zarost] sesja 5 (24.12): z bliska kilkudniowy był niewidoczny (plamy szumu 420/m w kolorze zbliżonym do skóry). Teraz:
+  // (1) cień zarostu — skóra w regionie szarzeje/sinieje (cebulki pod skórą), silniej przy zarostCien; (2) ziarno włosków —
+  // komórki ~0,65 mm, w każdej kropka w losowym miejscu (gęstość wg stylu), z daleka (komórka < ~1,5 px) uśredniona do pokrycia
+  // (bez migotania); (3) kolor kropek ciemniejszy od skóry także u rudych/blond (brąz z koloru włosów). Krótka i pełna broda jak dotąd + ziarno.
   float szB = szumT(p * 380.0);
   float kropki = mix(0.55, 1.0, szumT(p * 420.0 + 7.0)) * mix(0.7, 1.0, szumT(p * 140.0));
   float pokrZ = z * mix(kropki * g, kropki, smoothstep(0.75, 0.95, g)) * mix(0.75, 0.95, smoothstep(0.5, 0.9, g));
-  alb *= mix(vec3(1.0), vec3(0.9, 0.91, 0.93), region * uZarT.z * 0.45);
+  vec3 cZ = p * 1550.0, iZ = floor(cZ); float hZ = h13t(iZ);
+  float kZ = smoothstep(0.3, 0.14, length(fract(cZ) - 0.5 - (fract(vec3(hZ * 13.1, hZ * 71.7, hZ * 37.3)) - 0.5) * 0.45)) * step(hZ, mix(0.6, 0.85, uZarT.y));
+  float ziarno = mix(kZ, 0.17 * mix(0.6, 0.85, uZarT.y), smoothstep(0.5, 1.1, fwidth(cZ.x) + fwidth(cZ.y)));
+  float zarZ = zs > 0.5 && zs < 1.5 ? region : zs > 4.5 && zs < 5.5 ? region * 0.6 : 0.0; // kilkudniowy (sam albo pod wąsami)
+  alb *= mix(vec3(1.0), vec3(0.9, 0.91, 0.93), region * uZarT.z * 0.45 * (zs < 0.5 ? 1.0 : 0.0)); // sinienie po goleniu (gładko ogolony)
+  alb *= mix(vec3(1.0), vec3(0.8, 0.82, 0.86), max(zarZ, z * 0.6) * (0.35 + 0.4 * uZarT.z)); // cień zarostu
   vec3 kz = mix(alb * vec3(0.55, 0.56, 0.6), kW, smoothstep(0.35, 0.9, g)) * (0.75 + 0.5 * szB);
   kz = max(kz, alb * 0.12 + kW * 1.2); // ciemny zarost nie zlewa się w czarną plamę (portret: jasne światło wypełniające) — brąz w kolorze włosów z DNA
-  alb = mix(alb, kz, pokrZ);
+  vec3 kZw = mix(alb * 0.38, min(kW, alb * 0.75), 0.45); // włoski kilkudniowe: zawsze ciemniejsze od skóry
+  alb = mix(alb, kz, pokrZ * mix(0.55, 1.0, step(1.5, zs)));
+  alb = mix(alb, kZw, max(zarZ, z * 0.5) * ziarno * 0.85);
+  // ——— [/B2 zarost]
   // wnętrze ust (otwarte usta: krzyk, zadyszka) — ciemne, nie różowy „język” z wewnętrznej strony wargi
   float wn = max(smoothstep(1.25, 0.9, length(vec2(ax / 0.026, (p.y + 0.071) / 0.013))) * smoothstep(0.0, -0.4, vTwN.z) * step(-0.04, p.z), zUsta(p, ax));
   return mix(alb, vec3(0.09, 0.03, 0.03), wn * 0.85);
