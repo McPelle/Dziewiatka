@@ -729,6 +729,7 @@ export interface StanGry {
   pozycjeSezonu?: import("./pozycjeSezonu").PozycjeSezonu; // punkt 194: przebieg bieżącego sezonu (miejsce po kolejkach)
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)
   karieryWersja?: number; // wersja bazy prawdziwych karier, z którą zsynchronizowano zapis
+  naprawaB1?: 1; // B1 (2.1.20): zapis sprawdzony (i w 1. sezonie naprawiony) po podwojeniu dorobku prawdziwych zawodników przy pierwszym wczytaniu (generatorKarier/naprawaB1.ts) — raz na zapis
   xiKolejki?: XIKolejki; // najlepsza jedenastka ostatniej kolejki (Twoja liga)
   xiHistoria?: XIKolejki[]; // archiwum jedenastek kolejek z sezonu
   konferencja?: Konferencja;
