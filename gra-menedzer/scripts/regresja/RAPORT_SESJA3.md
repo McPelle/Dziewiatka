@@ -1087,3 +1087,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Trening hali i plaży wspólną jednostką rozwoju 11 × 11 (rozwinCel, fokusDotyczy) (2.1.20, KONTROLA 142)
+- **Zrobione:** treningDnia: fokusDotyczy (filtr celów, jedno losowanie jak dotąd) i rozwinCel zamiast rozwinUmiejetnosc; boost liczony z faktycznej zmiany. Akademia futsalu już bierze juniorów z akademii klubu 11 × 11. Licencje UEFA Futsal — propozycja sesji 5 (rozszerzyć typ Licencja w licencje.ts) do uzgodnienia z właścicielem pliku. Test w sekcji 100; 66–69 ✓.
+- **Źródło:** audyt sesji 5 (docs/AUDYT_SZKOLENIA_2120.md).
+- **Model gry:** —
+- **Ryzyka:** Bramkarze w hali rozwijają inne cechy niż wcześniej.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

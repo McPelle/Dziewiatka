@@ -4338,6 +4338,11 @@ async function sekcja100HalaSesja3() {
       const g = sr((m) => m.ga + m.gb), rem = sr((m) => +(m.ga === m.gb)), cz = sr((m) => (m.czerw?.[0] ?? 0) + (m.czerw?.[1] ?? 0)), dom = sr((m) => +(m.ga > m.gb)); const zo = sr((m) => (m.zolte?.[0] ?? 0) + (m.zolte?.[1] ?? 0));
       ok(Math.abs(g - 6.96) <= 0.35 && Math.abs(rem - 0.15) <= 0.045 && Math.abs(cz - 0.183) <= 0.055 && Math.abs(dom - 0.48) <= 0.065 && Math.abs(zo - 1.63) <= 0.25,
         `kalibracja FE (${W.length} meczów): gole ${g.toFixed(2)} (norma 6,96), remisy ${rem.toFixed(3)} (0,15), wygrane gospodarzy ${dom.toFixed(2)} (0,48), czerwone ${cz.toFixed(3)} (0,183), żółte ${zo.toFixed(2)} (1,63)`); }
+    // 2.1.20 (trening hali i plaży wspólną jednostką 11 × 11 — audyt sesji 5): fokusDotyczy + rozwinCel
+    { const KU = await import("../../src/engine/generatorTreningu/katalogUm"), TR = await import("../../src/engine/futsalPlaza/trening");
+      const tr = czytaj("src/engine/futsalPlaza/trening.ts"); const br: any = { poz: "BR", wiek: 24 } as any;
+      const techF = TR.PROGRAMY.futsal.flatMap((p: any) => p.cechy).filter((c: string) => !KU.fokusDotyczy(br, c as any));
+      ok(/rozwinCel\(z, k, dd\)/.test(tr) && /fokusDotyczy\(z, c\)/.test(tr) && !/rozwinUmiejetnosc/.test(tr), `trening hali i plaży: rozwój przez wspólne rozwinCel i fokusDotyczy (bramkarz pomija cele techniczne z pola: ${[...new Set(techF)].join(", ") || "—"})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
