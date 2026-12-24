@@ -105,3 +105,14 @@ Rozbieżności / niepewne (II liga):
 * **Avia Świdnik** — strona klubu z weryfikacją antybotową (pominięta) → bez źródła, gra bez zmian.
 * Znicz Pruszków, Świt Szczecin — potwierdzone tylko przez opis strony klubu w indeksie wyszukiwarki (strony 403 / brak odpowiedzi
   bezpośrednio) — zgodne z grą, słabsze potwierdzenie.
+
+### 6a. Mechanizm prawdziwego składu CLJ (decyzja: tak, gdy będzie oficjalne źródło)
+* Format: pole `clj` w `scripts/aktualizacja-swiata/konfig/sezony/RRRR-RR.json` —
+  `{ "potwierdzone": true, "zrodlo": { "tytul", "url": "https://…", "data": "RRRR-MM-DD" }, "U19": [ { "nazwa": "Grupa A", "kluby": [ … ] } ], "U17": [ … ] }`
+  (nazwy klubów jak w danych gry). Generator: `npx tsx scripts/aktualizacja-swiata/clj.ts` → `src/data/cljSklad.ts` (bierze tylko
+  potwierdzone, ze źródłem https; dziś 0 sezonów → wszędzie model).
+* Gra (`ligaJuniorow.ts`, `prawdziwaClj`): na starcie sezonu, gdy jest skład na ten sezon i kategorię, a klub gracza jest w grupie —
+  liga juniorów gracza = ta grupa (kluby spoza świata gry pomijane i raportowane, nikt w dwóch ligach); inaczej model. Trwająca liga
+  starego zapisu się nie zmienia — podmiana od kolejnego sezonu gry.
+* Test: `npx tsx scripts/aktualizacja-swiata/test-clj.ts` — obie kariery, 17/17 (bez danych = model, z danymi = grupa, klub gracza
+  poza listą = model, stary zapis bez zmian).
