@@ -35,7 +35,8 @@ const u01 = (t: string) => h32(t) / 4294967296;
 export const skladZastepczyFP = (L: LigaFP, i: number) => Array.from({ length: 5 }, (_, n) => `fp:${L.key}:${i}:${n}`);
 
 /** Minuta `min` (0 … długość−1) meczu `m` kolejki `kol` ligi `L`. `sklady` — 5 z protokołu każdej drużyny, bramkarz pierwszy. */
-export function minutaFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, min: number, sklady?: [string[], string[]], lawki?: [string[], string[]]): MinutaFP {
+export function minutaFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, min: number, sklady?: [string[], string[]], lawki?: [string[], string[]]): MinutaFP {
+  const m: MeczFP = m0.wo?.boisko ? { ...m0.wo.boisko } : m0; // 2.1.25 (P127): walkower po proteście — scena gra mecz z boiska (jak relacja)
   const fut = L.dysc === "futsal"; const P = planRelacjiFP(s, L, kol, m);
   const okresMin = P.okres / 60, okres = Math.min(fut ? 2 : 3, Math.floor(min / okresMin) + 1);
   const t0 = min * 60, t1 = t0 + 60, start = (okres - 1) * P.okres;

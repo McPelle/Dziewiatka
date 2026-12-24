@@ -475,6 +475,37 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P143 — walkower na plaży**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 7 (walkower 0:5 wg IX/140), art. 12 ust. 1 (nieusprawiedliwione niestawienie — 0:5 i 1000 zł), ust. 1a–1b (wycofanie — wykluczenie, 2000 / 5000 zł), jedna drużyna w sezonie (gra w drugiej — 0:5), art. 10 ust. 6 (trzecia jednoczesna czerwona — 0:5), art. 6 ust. 7 (mniej niż 3 Polaków — jak nieuprawniony), art. 8 ust. 1 (3 pkt za zwycięstwo w czasie regulaminowym). Gra: `walkowerPlaza`. MODEL zapisu: walkower jako 5:0 bez dogrywki (3 pkt).
 
+### Przepisy meczowe w silniku ligi (2.1.25 — P123, P124, P127, P135, P143 podłączone)
+Funkcje z `przepisyMeczu.ts` (bez zmian) wołane z silnika ligi hali i plaży — jeden kod w symulacji, relacji i scenie 3D (sim = live = 3D):
+- **Protokół meczu (P124, P122, P140)** — `skladyFP.protokolMeczuFP` (i `skladMeczowyFP` na nim): kadra ligi w kolejności asystenta AUTO, potem
+  `LIMITY_PROTOKOLU` (najwyżej 2 spoza UE w futsalu — FE art. 32.6, II/25 art. 10 ust. 8; 1 na plaży — II/29 art. 6 ust. 5; nadmiarowi, najsłabsi,
+  poza protokołem), `brakMlodziezowcow` (FE art. 32.7, II/29 art. 6 ust. 9 — mniej miejsc, wypadają najsłabsi nie-młodzieżowcy), `polacyNaBoisku`
+  (II/29 art. 6 ust. 7 — 3 Polaków w piątce i w drugiej czwórce zmian hokejowych: zamiana z ławki, a gdy Polaków brak — obcokrajowcy z ławki poza
+  rotacją), na koniec `sprawdzProtokol`. Polak / UE — ta sama reguła co `mecz.czyUE` 11 × 11 (`maObywatelstwoPolskie`, `data/narodowosci`).
+  MODEL: obywatele Ukrainy liczą się do limitu spoza UE (wyjątek uchwały XI/200 dotyczy piłki 11-osobowej; regulaminy FE, II/25 i II/29 go nie powtarzają).
+- **Walkower bez gry (P123, P143)** — `dzien.przepisyMeczuLigi` → `liga.walkowerMeczuFP` (`walkowerFutsal`, `walkowerPlaza`): drużyna z protokołem
+  poniżej 3 zawodników nie może rozpocząć meczu (Przepis 3.1 futsalu i plaży) — walkower 0:5; futsal: kara za niestawienie z `WALKOWER`
+  (II/25 art. 9 ust. 4: I liga 5000 zł, II liga 2000 zł; FE — bez kwoty w regulaminie), plaża 1000 zł (II/29 art. 12 ust. 1); obie drużyny —
+  walkower obustronny (FE art. 5.7; zapis 0:0, bez punktów, w tabeli porażka obu — MODEL, na plaży jak w futsalu). Mecz się nie odbył: bez
+  statystyk osób, relacja — jeden wpis.
+- **Protest (P127)** — protokół z błędem, którego asystent nie usunął (np. plaża: mniej niż 3 Polaków w całym protokole): mecz się odbywa,
+  poszkodowany składa protest — `rozpatrzProtest` (FE art. 16, II/25 art. 20: 48 h; II/29 art. 16: 2 h; kaucja 500 zł). MODEL: godzina złożenia
+  (futsal 1–60 h, plaża 0–3 h) i kaucja (95%) z nowego strumienia `losFP(s, "protestFP", …)`, losowanego tylko przy naruszeniu. Uwzględniony —
+  walkower (futsal: art. 5.8 — korzystniejszy wynik z boiska zostaje; plaża — 0:5); mecz z boiska w `MeczFP.wo.boisko` (statystyki osób, relacja,
+  scena 3D — mecz rozegrany; tabela — walkower).
+- **Kolejność karnych (P135)** — `skladyFP.karneMeczuFP` → `kolejnoscKarnych`: uprawnieni z protokołu obu drużyn, bez wykluczonego czerwoną kartką
+  (ten sam zawodnik co w scenie 3D — `wykluczonyFP`, wybór jak w `minutaFP`); wpis w relacji przed końcem meczu. Liczba rzutów — dłuższa seria
+  wyniku, co najmniej 3 (MODEL serii plaży z symulacji).
+- Zwykłe mecze (protokoły bez błędów) — wynik symulacji bez zmian (ten sam obiekt, bez losowania); sprawdzone na pełnej piramidzie (1305 meczów,
+  18 lig) i na roku gry (wyniki lig, pucharów i finałów identyczne przed i po). Nowe pole zapisu `MeczFP.wo` — opcjonalne.
+- **Luki (silnik nie ma danych):** spóźnienie ponad 15 minut i wykluczony, który nie zszedł w 2 minuty (P123) — silnik nie modeluje przyjazdu
+  drużyn ani czasu zejścia; nieuprawniony zawodnik w protokole — silnik nie dopuszcza osób bez uprawnienia (dzien: `uprawnienie`, okna), więc
+  protest „o nieuprawnionego” nie powstaje; gra w drugiej drużynie w sezonie (P143) — zablokowana przy dołączaniu (jeden klub drugiej dyscypliny);
+  trzecia jednoczesna czerwona (P143, `czerwonePlaza`) — symulacja losuje najwyżej jedną czerwoną na drużynę; kontuzja w trakcie meczu (P135) —
+  silnik nie zna kontuzjowanych w meczu; walkower i kolejność karnych w Pucharze Polski, finałach, turniejach (puchar.ts, finaly.ts, turniej.ts) —
+  drużyny tych rozgrywek nie mają kadr z osób (tylko ligi — `kadryLigiFP`); kary za walkower trafiają do dziennika, nie do budżetu drużyny
+  (budżet liczony z modelu, bez księgowania kar); decyzja sędziego jako przedmiot protestu (P127) — silnik nie ma spornych decyzji.
+
 ## Okres przygotowawczy w klubie 11-osobowym (2.1.19 — P144)
 Moduł `oboz.ts` (los `obozFP`, nowe pole opcjonalne `oboz`); wpływ na grę: mecz drugiej dyscypliny w okresie przygotowawczym klubu macierzystego opuszczony, gdy zawodnik wybrał obóz albo klub go nie puszcza (wpis w raporcie dnia).
 - Źródło: uchwała Zarządu PZPN nr VII/104 z 30.07.2024 — prawo gry w drugiej dyscyplinie zależy od klubu macierzystego (art. 5: zawodnik z kontraktem — zgoda klubu w Extranecie, cofnięcie → utrata prawa po 7 dniach); zapis w umowie o hali i plaży (kontrakty/zapisy.ts, 2.1.9).

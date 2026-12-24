@@ -46,7 +46,11 @@ export interface MeczFP { a: number; b: number; ga: number; gb: number; data: st
   /** 2.1.19: faule drużyn w połowach [a: [I, II], b: [I, II]] (futsal; z tych samych losowań co wynik) */ fa?: [[number, number], [number, number]];
   /** plaża (P136): rozstrzygnięcie remisu — „dogr” (dogrywka 3 min) albo „karne” (wynik ga:gb to remis po dogrywce, `karne` — seria) */
   roz?: "dogr" | "karne"; karne?: [number, number];
-  /** plaża: remis rozstrzygnięty w dogrywce/karnych (spiker 2.1.18; przy łączeniu — wynika z `roz`) */ dk?: true }
+  /** plaża: remis rozstrzygnięty w dogrywce/karnych (spiker 2.1.18; przy łączeniu — wynika z `roz`) */ dk?: true;
+  /** 2.1.25 (P123 futsal, P143 plaża, P127 protest): walkower — drużyna winna (0 = gospodarz, 1 = gość, 2 = obie — walkower obustronny),
+   *  powód (PowodWalkowera / PowodWalkoweraPlazy), kara zł (niestawienie), `boisko` — mecz rozegrany na boisku, gdy walkower orzeczono
+   *  po proteście (relacja i scena 3D pokazują mecz z boiska). Pole opcjonalne — stare zapisy bez zmian. */
+  wo?: { winna: 0 | 1 | 2; powod: string; kara?: number; protest?: { godzin: number; kaucjaZwrot: boolean; odwolanie: boolean }; boisko?: Omit<MeczFP, "wo"> } }
 export interface LigaFP {
   key: string; kod: string; dysc: Dyscyplina; nazwa: string; poziom: number; sezon: number;
   druzyny: { nazwa: string; miasto: string; sila: number }[];
