@@ -59,11 +59,21 @@ export function sponsorzyLig(s: StanGry, e: StanEpoki, ziarno: number): { rodzin
   return out;
 }
 
+/** Czy umowa rodziny zmienia nazwy handlowe jej lig. Nie zmienia: brak umowy, sponsor z danych (DANE) i umowa „pierwszego
+ *  zobaczenia” bez sponsora (od = start epoki) — ta tylko odnotowuje, że przedstawiciel rodziny nie miał sponsora w danych,
+ *  a pozostałe ligi rodziny (np. „Klasa A „Keeza Grupa 1””) zachowują nazwy z danych aż do pierwszej prawdziwej zmiany umowy.
+ *  Dawniej rejestr nazw odtwarzany przy wczytaniu zdejmował im sponsora, a gra bez przerwy nie (rejestr przebudowywany tylko
+ *  przy zmianie umowy) — nazwa zależała od chwili przebudowy rejestru. */
+function nadpisujeNazwe(e: StanEpoki, u: StanEpoki["ligi"][string] | undefined): boolean {
+  if (!u || u.sponsor === DANE) return false;
+  return !(u.sponsor === null && u.od === e.startSezon);
+}
+
 /** Wyświetlana nazwa ligi `i` w bieżącym sezonie epoki. */
 export function nazwaLigiEpoki(s: StanGry, e: StanEpoki, i: number): string {
   const n = s.ligi[i]?.nazwa ?? "";
   const u = e.ligi[rodzinaSponsorska(s, i)];
-  if (!u || u.sponsor === DANE) return oficjalna(n);
+  if (!nadpisujeNazwe(e, u)) return oficjalna(n);
   return nazwaZeSponsorem(bezSponsora(oficjalna(n)), u.sponsor);
 }
 
@@ -73,7 +83,7 @@ export function odtworzNazwyLig(s: StanGry): void {
   const e = (s as { epoka?: StanEpoki }).epoka; if (!e) return;
   for (let i = 0; i < s.ligi.length; i++) {
     const u = e.ligi[rodzinaSponsorska(s, i)];
-    if (!u || u.sponsor === DANE) continue;
+    if (!nadpisujeNazwe(e, u)) continue;
     NAZWY_EPOKI[s.ligi[i].nazwa] = nazwaZeSponsorem(bezSponsora(oficjalna(s.ligi[i].nazwa)), u.sponsor);
   }
 }
