@@ -1,8 +1,7 @@
 import { Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { tekstWersji } from "./wersja";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
-import { mojaLiga } from "../engine/sezon";
-import { SCIEZKI } from "../data/sciezki";
+import { silnikGry } from "./zapisMenu"; // liga klubu z silnika (wczytany razem ze stanem gry); menu rysuje się bez niego
 import type { StanGry } from "../engine/types";
 import { HerbGry } from "./Grafika";
 import { Herb } from "./Herb";
@@ -15,6 +14,9 @@ import type { Klub } from "../engine/types";
 import { useUklad } from "./ds/responsywnosc";
 import { PrzyciskMenu } from "./ds/ekranyGry";
 
+/** Liczba województw w grze (SCIEZKI bez „losowych”) do stopki menu — stała, bo import SCIEZKI wciągał do paczki startowej
+ *  dane lig wszystkich województw (ok. 0,9 MB źródeł do skompilowania przed menu). Zgodność z SCIEZKI: parytet-trybow sekcja 265. */
+export const LICZBA_WOJEWODZTW_MENU = 16;
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;
 import { CZCIONKA, K, web } from "./styl";
 import { useEffect, useState } from "react";
@@ -64,7 +66,8 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const setTryb = (t: TrybMenu) => { setTrybS(t); try { window.localStorage?.setItem(KLUCZ_TRYBU, t); } catch { /* */ } };
   // zapis jeszcze się wczytuje → wizytówka klubu z szybkiego „meta” (menu od razu gotowe)
   const klub = stan ? stan.kluby[stan.mojKlub] : meta ? ({ nazwa: meta.nazwa, herb: meta.herb } as unknown as Klub) : null;
-  const liga = stan ? mojaLiga(stan) : meta ? { nazwa: meta.liga } : null;
+  // stan gry jest zawsze po silniku (ui/silnikGry.ts), więc mojaLiga jest już dostępna; awaryjnie — liga z wizytówki
+  const liga = stan ? silnikGry()?.mojaLiga(stan) ?? (meta ? { nazwa: meta.liga } : null) : meta ? { nazwa: meta.liga } : null;
   const sezonMenu = stan ? stan.sezon : meta?.sezon;
   const [ciek, setCiek] = useState(losowaCiekawostka);
   const [muz, setMuz] = useState(muzykaWlaczona);
@@ -138,7 +141,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {(tryb === "zawodnik" && naNowyZawodnik ? !!metaKZ : !!stan) && <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 12, opacity: 0.8, fontFamily: CZCIONKA }}>{tryb === "zawodnik" && naNowyZawodnik ? "Nowy zawodnik nadpisze autozapis kariery zawodnika (zapisy w „Wczytaj zawodnika” i kariera menedżera zostają)." : "Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają)."}</Text>}
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 22, opacity: 0.55, fontFamily: CZCIONKA }}>
-          {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
+          {LICZBA_WOJEWODZTW_MENU} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
         </Text>
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 6, marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA }}>
           © {new Date().getFullYear()} McPelle. All rights reserved.

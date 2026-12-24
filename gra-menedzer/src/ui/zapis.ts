@@ -2,6 +2,7 @@ import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
+import { ustawPrzedDniem } from "../engine/przedDniem"; // B5
 import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
@@ -246,9 +247,9 @@ function migrujTrenera(s: StanGry) {
   }
 }
 
-/** Krótka wizytówka zapisu (klub, liga, sezon) — menu pokazuje ją od razu, zanim wczyta się cała kariera. */
-export type MetaMenu = { nazwa: string; herb?: string; liga: string; sezon: number };
-export function metaMenu(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta") ?? "null"); } catch { return null; } }
+/** Wizytówka zapisu dla menu (dz_meta) — w lekkim ui/zapisMenu.ts (menu bez silnika gry); tu dla dawnego API. */
+import { metaMenu, metaMenuZawodnika, type MetaMenu } from "./zapisMenu";
+export { metaMenu, metaMenuZawodnika, type MetaMenu };
 /** Stan autozapisu (dla wskaźnika w grze i testu stabilności: scripts/stabilnosc). */
 export const stanAutozapisu = { ostatniOk: 0, ostatniBlad: "" as string, bledyZRzedu: 0, zapisow: 0 };
 let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
@@ -298,6 +299,7 @@ async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string;
   return { t: JSON.stringify(doZapisu(st)) };
 }
 export function zapisz(s: StanGry): Promise<void> {
+  dokonczPrzygotowanieNowejGry(); // B5: odroczone przygotowanie nowej kariery przed pierwszym zapisem
   if (_wToku) { _nastepny = s; zglosZmianeStanu(); return _wToku; } // nowszy stan: trwający zapis po kawałku zaczyna od nowa
   const jeden = async (st: StanGry) => {
     const pm: PomiarZapisu | undefined = pomiarZapisu() ? { od: performance.now() } : undefined;
@@ -377,6 +379,7 @@ function metaZeStanu(s: StanGry, id: string, dl: number): MetaZapisu {
 /** Zapisuje bieżący stan do slotu. Bez `id` nadpisuje slot tej kariery (s.slotId), a gdy go nie ma — tworzy nowy.
  *  `nowy: true` wymusza nowy slot. Zwraca metę albo rzuca czytelny błąd. */
 export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: string } = {}): Promise<MetaZapisu> {
+  dokonczPrzygotowanieNowejGry();
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
@@ -404,10 +407,24 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 /** B5 (2.1.22, sesja 2): nowa kariera przechodzi przez te same kroki co wczytanie zapisu (znaczniki jednorazowych migracji,
  *  stany modułów, agenci, przynależność…) — inaczej pierwsze wczytanie zmieniało świat (gra bez przerwy ≠ zapis). Wołane raz,
  *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
-export function przygotujNowaGre(s: StanGry): StanGry { return przygotuj(s); }
+export function przygotujNowaGre(s: StanGry): StanGry {
+  s.naprawaB1 = 1; // nowy świat ma aktualne kariery realne (B1) — sprawdzanie każdego prawdziwego zawodnika zbędne
+  return przygotuj(s, { nowaGra: true }); // bez czyszczenia pamięci modułów: zbudowana razem z tym światem (czyszczenie kazało UI liczyć od nowa m.in. stroje — kilka sekund na słabym telefonie)
+}
 
-function przygotuj(s: StanGry): StanGry {
-  wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
+let _oczekujacaNowaGra: StanGry | null = null;
+/** B5: jak przygotujNowaGre, ale po pierwszym obrazie kariery (na słabym telefonie kroki wczytania to kilka sekund) —
+ *  najpóźniej przed pierwszym dniem gry (engine/przedDniem) i przed każdym zapisem. Wynik ten sam co od razu. */
+export function przygotujNowaGrePozniej(s: StanGry): void {
+  _oczekujacaNowaGra = s; ustawPrzedDniem(dokonczPrzygotowanieNowejGry);
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(dokonczPrzygotowanieNowejGry, 30)); else dokonczPrzygotowanieNowejGry();
+}
+export function dokonczPrzygotowanieNowejGry(): void {
+  const s = _oczekujacaNowaGra; if (!s) return; _oczekujacaNowaGra = null; ustawPrzedDniem(null); przygotujNowaGre(s);
+}
+
+function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
+  if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
@@ -548,7 +565,6 @@ export async function eksportujSlot(id: string, kz: boolean): Promise<string | n
   if (!o) return "Nie udało się odczytać tego zapisu.";
   return eksportujDoPliku(JSON.parse(o.tekst) as StanGry);
 }
-export function metaMenuZawodnika(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta_kz") ?? "null"); } catch { return null; } }
 /** Przygotowanie (migracje) stanu z tekstu bez magazynu — testy i import. */
 export function przygotujZTekstu(t: string): StanGry { return przygotuj(JSON.parse(t) as StanGry); }
 
